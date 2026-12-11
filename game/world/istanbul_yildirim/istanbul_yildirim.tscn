@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_street_life.gd" id="2_life"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_dressing.gd" id="3_dress"]
 [ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_vista.gd" id="4_vista"]
+[ext_resource type="Script" path="res://world/istanbul_yildirim/yildirim_party_walls.gd" id="5_walls"]
 
 [node name="IstanbulYildirim" type="Node3D"]
 script = ExtResource("1_builder")
@@ -28,8 +29,14 @@ ambient_energy = 2.0
 glow_intensity = 0.75
 glow_bloom = 0.11
 glow_threshold = 1.15
-sky_glow_colour = Color(0.3, 0.18, 0.09, 1)
-sky_mid_colour = Color(0.08, 0.09, 0.16, 1)
+sky_glow_colour = Color(0.5, 0.24, 0.24, 1)
+sky_mid_colour = Color(0.2, 0.11, 0.27, 1)
+night_sky = {
+"sky_saturation": 0.8,
+"zenith_colour": Color(0.05, 0.04, 0.16, 1),
+"cloud_strength": 0.75,
+"cloud_cover": 0.55
+}
 moon_energy = 0.35
 lod0_end_m = 18.0
 lod1_end_m = 140.0
@@ -314,3 +321,6 @@ script = ExtResource("3_dress")
 
 [node name="Vista" type="Node3D" parent="."]
 script = ExtResource("4_vista")
+
+[node name="PartyWalls" type="Node3D" parent="."]
+script = ExtResource("5_walls")

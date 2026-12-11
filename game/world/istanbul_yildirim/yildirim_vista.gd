@@ -15,23 +15,34 @@ const D0: float = 400.0  ## hill foot: at 430-840 m and 123 m high it was a 40 p
 const D1: float = 620.0  ## hill crest, about 10 degrees up from the car at 10 s
 const U_HALF: float = 180.0
 const GRID_M: float = 18.0
-const HOUSES: int = 700
-const HOUSES_LOW: int = 420  ## Low preset: day Low drew 234k with 700 (budget 230k)
+const HOUSES: int = 900  ## round 2: the slope inside the canyon window read bare (a grey cone under the mosque)
+const HOUSES_LOW: int = 620  ## Low preset: day Low drew 234k with 700 in an older build (budget 230k); 152k base in round 2
+const CANYON_U: float = -40.0  ## where the street canyon looks at the hill: the houses crowd there, not off-screen
+const TREES: int = 220  ## dark crowns between the houses (one 5-sided cone each)
 const MOSQUE_AT: Vector2 = Vector2(-14.0, 600.0)  ## u, d: the canyon centre is near u -40; 26 m right keeps the dome off centre as in concept07 and inside the canyon (at u 0 the right facades hid the dome, at u 45 all of it)
 const MOSQUE_SCALE: float = 1.4
 const KNOLL_M: float = 52.0  ## round 4: the dome has to clear the far rooftops in the 10 s race view
-const BRIDGE_D: float = 900.0
-const BRIDGE_TOWERS_U: Array[float] = [-190.0, -10.0]  ## left of the axis, clear of the mosque
-const BRIDGE_DECK_Y: float = 95.0  ## the 10 s race view (heading 11.6 deg left of the axis) sees sky left of the mosque only above the far left roofline, 12.5 deg up: a bridge that clears it there is 430 m tall, so it stays at true scale for the later views
-const BRIDGE_TOWER_Y: float = 175.0
+## Round 2: at 900 m and 95 / 175 m the bridge stood behind the hill and the far left roofline (deck at y 448, tower tops at
+## y 375 in the 10 s race frame, measured with unproject_position): never seen. The concept hangs it over the hillside left
+## of the mosque, so it moves far out and up into the sky gap above the left roofline (deck about y 290, tops about y 240,
+## towers at x 845 and 1015); far enough that it keeps its size on screen as the car runs the straight, and in the haze.
+const BRIDGE_D: float = 1500.0
+const BRIDGE_TOWERS_U: Array[float] = [-533.0, -212.0]  ## left of the mosque in the 10 s race view
+## Fix round: at deck 455 / towers 550 the bridge hung in open sky above the mosque's base and its deck ended in mid-air
+## (review). Now the deck sits just under the far left roofline and the mosque terrace (about y 340 at the right tower,
+## about 0.57 px per metre at 1.5 km), the towers peek over the roofs, and the side spans fall away to land (BRIDGE_DROP).
+const BRIDGE_DECK_Y: float = 360.0
+const BRIDGE_TOWER_Y: float = 462.0
+const BRIDGE_DROP: float = 80.0  ## the side spans fall this far to the deck ends: the ends hide behind the roofs and the hill
+const BRIDGE_HAZE: float = 0.35  ## haze share on the bridge (vertex alpha): at full haze it read as a pale ghost by day
 const LOOK: Dictionary = {
-	"night": {"glow": 1.8, "flood": 1.0, "haze": Color(0.05, 0.05, 0.09), "lit": 0.6, "bridge": 1.0},
+	"night": {"glow": 1.8, "flood": 1.0, "haze": Color(0.14, 0.09, 0.18), "lit": 0.6, "bridge": 1.0},
 	"sunset": {"glow": 1.2, "flood": 0.25, "haze": Color(0.5, 0.36, 0.3), "lit": 0.4, "bridge": 0.7},
 	"day": {"glow": 0.0, "flood": 0.0, "haze": Color(0.62, 0.68, 0.76), "lit": 0.0, "bridge": 0.0},
 }
 const PLASTER: Array[Color] = [Color(0.72, 0.64, 0.52), Color(0.66, 0.5, 0.4), Color(0.6, 0.58, 0.54), Color(0.74, 0.58, 0.46), Color(0.55, 0.5, 0.46), Color(0.7, 0.66, 0.6)]
 const ROOF: Color = Color(0.42, 0.2, 0.14)
-const GROUND: Color = Color(0.17, 0.16, 0.12)
+const GROUND: Color = Color(0.09, 0.1, 0.06)  ## round 2: 0.17 sunlit read as a pale bare cone under the mosque
 const STONE: Color = Color(0.8, 0.77, 0.7)
 const LEAD: Color = Color(0.34, 0.37, 0.42)  ## the domes: stone darkened 0.32 read as one pale blob with the walls by day (fix round review)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
@@ -83,6 +94,7 @@ func _physics_process(_delta: float) -> void:
 	_sample_street()
 	_hill_street(st, float(look["lit"]) > 0.0, float(look["bridge"]))
 	_houses(st, float(look["lit"]))
+	_trees(st)
 	_mosque(st)
 	_bridge(st, float(look["bridge"]))
 	var mesh: ArrayMesh = st.commit()
@@ -138,9 +150,9 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 	# day (no lit windows) uses the Low set too: High day with an AI car beside the camera drew 514k (budget 450k)
 	for i: int in (HOUSES_LOW if Settings.get_preset_id() == "low" or lit <= 0.0 else HOUSES):
 		var x: float = _rng.randf_range(-1.0, 1.0)
-		var u: float = signf(x) * pow(absf(x), 1.6) * U_HALF
+		var u: float = CANYON_U + signf(x) * pow(absf(x), 1.3) * (U_HALF + 20.0)
 		var d: float = _rng.randf_range(D0, D1 - 15.0)
-		if Vector2(u, d).distance_to(MOSQUE_AT) < 40.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 9.0):
+		if Vector2(u, d).distance_to(MOSQUE_AT) < 30.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 9.0):
 			continue
 		var w: float = _rng.randf_range(9.0, 16.0)
 		var dd: float = _rng.randf_range(7.0, 10.0)
@@ -152,15 +164,17 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 		var c: Vector3 = _w(u, d, _h(u, d) - 2.0)
 		h += 2.0
 		var col: Color = PLASTER[_rng.randi() % PLASTER.size()]
-		YdMesh.box(st, c, ax, az, w, dd, h, col)
-		YdMesh.hip_roof(st, c + Vector3.UP * h, ax, az, w + 0.6, dd + 0.6, 2.2, ROOF)
+		# after dark the walls go near-black so the windows carry the houses: lit plaster read as one brown slab
+		YdMesh.box(st, c, ax, az, w, dd, h, col.darkened(0.7) if lit > 0.0 else col)
+		YdMesh.hip_roof(st, c + Vector3.UP * h, ax, az, w + 0.6, dd + 0.6, 2.2, ROOF.darkened(0.6) if lit > 0.0 else ROOF)
+		var house_lit: float = lit * _rng.randf_range(0.15, 1.5)  # per house: a regular grid of lit dots read as one tower facade
 		houses += 1
 		# lit windows on the face toward the street, a few on the side
 		var fc: Vector3 = c - az * (dd * 0.5 + 0.06)
 		var cols: int = maxi(1, int((w - 1.0) / 2.8))
 		for k: int in storeys:
 			for j: int in cols:
-				var on: bool = _rng.randf() <= lit
+				var on: bool = _rng.randf() <= house_lit
 				if not on and lit > 0.0:
 					continue
 				var cx: float = (float(j) - float(cols - 1) * 0.5) * 2.8
@@ -170,6 +184,23 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 				var wc: Color = WINDOW[_rng.randi() % WINDOW.size()] if on else DAY_GLASS
 				YdMesh.quad(st, p - ax * 0.75, p + ax * 0.75, p + ax * 0.75 + Vector3.UP * 1.6, p - ax * 0.75 + Vector3.UP * 1.6, -az, wc, 1.0 if on else 0.0)
 				lit_windows += 1 if on else 0
+
+
+## Dark tree crowns between the houses and a ring of cypresses round the mosque terrace: the knoll read as bare ground.
+func _trees(st: SurfaceTool) -> void:
+	for i: int in TREES:
+		var x: float = _rng.randf_range(-1.0, 1.0)
+		var u: float = CANYON_U + signf(x) * pow(absf(x), 1.2) * U_HALF
+		var d: float = _rng.randf_range(D0 - 20.0, D1)
+		if Vector2(u, d).distance_to(MOSQUE_AT) < 27.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 2.0):
+			continue
+		var r: float = _rng.randf_range(5.0, 8.0)  # 3-5.5 m crowns hid behind the 11-20 m houses: never seen from the car
+		var col: Color = Color(0.06, 0.1, 0.045).lerp(Color(0.12, 0.15, 0.07), _rng.randf())
+		YdMesh.cone(st, _w(u, d, _h(u, d) - 1.0), r, r * _rng.randf_range(2.0, 2.8), 5, col)
+	for i: int in 14:  # cypresses: tall and thin, round the terrace
+		var a: float = TAU * float(i) / 14.0 + _rng.randf_range(-0.1, 0.1)
+		var p: Vector2 = MOSQUE_AT + Vector2(cos(a), sin(a)) * 28.0 * MOSQUE_SCALE
+		YdMesh.cone(st, _w(p.x, p.y, _h(p.x, p.y) - 1.0), 2.6, _rng.randf_range(20.0, 26.0), 5, Color(0.05, 0.08, 0.04))  # 13-17 m stayed under the terrace and front houses
 
 
 func _sample_street() -> void:
@@ -297,38 +328,72 @@ func _mosque(st: SurfaceTool) -> void:
 
 
 func _bridge(st: SurfaceTool, light: float) -> void:
-	var dark := Color(0.2, 0.21, 0.23)
+	var dark := Color(0.2, 0.21, 0.23, BRIDGE_HAZE) if light > 0.0 else Color(0.06, 0.065, 0.08, BRIDGE_HAZE)  # alpha = haze share (yd_vista.gdshader)
 	var u0: float = BRIDGE_TOWERS_U[0]
 	var u1: float = BRIDGE_TOWERS_U[1]
 	var span: float = u1 - u0
 	var ua: float = u0 - span * 0.45
 	var ub: float = u1 + span * 0.45
 	var d: float = BRIDGE_D
-	var a: Vector3 = _w(ua, d, BRIDGE_DECK_Y)
-	var b: Vector3 = _w(ub, d, BRIDGE_DECK_Y)
-	YdMesh.quad(st, a, b, b + Vector3.DOWN * 4.0, a + Vector3.DOWN * 4.0, -_f, dark)  # deck edge
+	_far_shore(st, ua - 120.0, ub + 120.0, light)
 	for tu: float in BRIDGE_TOWERS_U:
 		for side: float in [-1.0, 1.0]:
-			var leg: Vector3 = _w(tu, d + side * 12.0, BRIDGE_DECK_Y - 60.0)
-			YdMesh.box(st, leg, _r, _f, 5.0, 5.0, BRIDGE_TOWER_Y - BRIDGE_DECK_Y + 60.0, dark)
-		YdMesh.box(st, _w(tu, d, BRIDGE_TOWER_Y - 6.0), _r, _f, 5.0, 29.0, 4.0, dark)
-		_light(st, _w(tu, d - 14.0, BRIDGE_TOWER_Y + 1.0), 3.0, Color(1.0, 0.15, 0.1), light)
-	if light <= 0.0:
-		return
-	# main cable light lines (sagging between the towers, falling to the deck ends on the side spans) and deck lamps
-	var step: float = 9.0
+			var leg: Vector3 = _w(tu, d + side * 12.0, BRIDGE_DECK_Y - BRIDGE_DROP)
+			YdMesh.box(st, leg, _r, _f, 8.5, 8.5, BRIDGE_TOWER_Y - BRIDGE_DECK_Y + BRIDGE_DROP, dark)
+		YdMesh.box(st, _w(tu, d, BRIDGE_TOWER_Y - 10.0), _r, _f, 8.5, 29.0, 7.0, dark)
+		_light(st, _w(tu, d - 14.0, BRIDGE_TOWER_Y + 2.0), 5.0, Color(1.0, 0.15, 0.1), light)
+	# deck (flat between the towers, falling to land on the side spans), main cable and deck lamps, every 12 m
+	var step: float = 12.0
 	var u: float = ua
-	while u <= ub:
+	var prev: Vector3 = Vector3.ZERO
+	var prev_deck: Vector3 = Vector3.ZERO
+	var has_prev: bool = false
+	while u <= ub + 0.01:
 		var y: float
+		var dy: float = BRIDGE_DECK_Y - BRIDGE_DROP * ((1.0 - smoothstep(ua, u0, u)) + smoothstep(u1, ub, u))
 		if u < u0:
-			y = lerpf(BRIDGE_DECK_Y + 4.0, BRIDGE_TOWER_Y, pow((u - ua) / (u0 - ua), 1.6))
+			y = lerpf(dy + 4.0, BRIDGE_TOWER_Y, pow((u - ua) / (u0 - ua), 1.6))
 		elif u > u1:
-			y = lerpf(BRIDGE_TOWER_Y, BRIDGE_DECK_Y + 4.0, pow((u - u1) / (ub - u1), 0.62))
+			y = lerpf(BRIDGE_TOWER_Y, dy + 4.0, pow((u - u1) / (ub - u1), 0.62))
 		else:
 			var t: float = (u - u0) / span
 			y = BRIDGE_DECK_Y + 6.0 + (BRIDGE_TOWER_Y - BRIDGE_DECK_Y - 6.0) * pow(2.0 * t - 1.0, 2.0)
-		_light(st, _w(u, d - 14.0, y), 2.4, Color(0.85, 0.9, 1.0), light)
-		_light(st, _w(u, d - 14.0, BRIDGE_DECK_Y + 1.0), 1.8, Color(1.0, 0.7, 0.35), light)
+		var c: Vector3 = _w(u, d - 14.0, y)
+		var dk: Vector3 = _w(u, d, dy)
+		if has_prev:
+			YdMesh.quad(st, prev_deck, dk, dk + Vector3.DOWN * 7.0, prev_deck + Vector3.DOWN * 7.0, -_f, dark)  # deck edge
+			if light <= 0.0:  # by day the main cable is one continuous dark strip, 5 m: 2.4 m broke into dashes on Low
+				YdMesh.quad(st, prev + Vector3.UP * 2.5, c + Vector3.UP * 2.5, c + Vector3.DOWN * 2.5, prev + Vector3.DOWN * 2.5, -_f, dark)
+		if light > 0.0:
+			_light(st, c, 4.0, Color(0.85, 0.9, 1.0), light)
+			_light(st, _w(u, d - 14.0, dy + 1.0), 3.0, Color(1.0, 0.7, 0.35), light)
+		prev = c
+		prev_deck = dk
+		has_prev = true
+		u += step
+
+
+## The far shore behind the bridge: a hazy ridge just under the deck, with a scatter of lit windows after dark.
+## Without it the sky showed under the deck and the bridge read as hanging over the city (fix round review).
+func _far_shore(st: SurfaceTool, u_from: float, u_to: float, light: float) -> void:
+	var d: float = BRIDGE_D + 70.0
+	var bottom: float = BRIDGE_DECK_Y - BRIDGE_DROP - 80.0
+	var col := Color(0.2, 0.24, 0.22) if light <= 0.0 else Color(0.03, 0.03, 0.05)
+	var step: float = 24.0
+	var u: float = u_from
+	while u < u_to:
+		var t0: float = BRIDGE_DECK_Y - 16.0 + 9.0 * sin(u * 0.013) + 5.0 * sin(u * 0.041 + 1.3)
+		var t1: float = BRIDGE_DECK_Y - 16.0 + 9.0 * sin((u + step) * 0.013) + 5.0 * sin((u + step) * 0.041 + 1.3)
+		YdMesh.quad(st, _w(u, d, bottom), _w(u + step, d, bottom), _w(u + step, d, t1), _w(u, d, t0), -_f, col)
+		for k: int in 3:
+			var wu: float = u + _rng.randf() * step
+			var at: Vector3 = _w(wu, d - 1.0, lerpf(bottom + 40.0, minf(t0, t1) - 4.0, _rng.randf()))
+			if light > 0.0:
+				_glow(st, at, 2.6, WINDOW[_rng.randi() % WINDOW.size()], light * 0.7)
+			else:  # by day a speckle of pale far houses: one flat grey band read as a wall
+				var hx: Vector3 = _r * 4.0
+				var hy: Vector3 = Vector3.UP * 2.5
+				YdMesh.quad(st, at - hx - hy, at + hx - hy, at + hx + hy, at - hx + hy, -_f, PLASTER[_rng.randi() % PLASTER.size()])
 		u += step
 
 
@@ -337,3 +402,4 @@ func _light(st: SurfaceTool, at: Vector3, size: float, col: Color, light: float)
 	var y: Vector3 = Vector3.UP * size * 0.5
 	YdMesh.quad(st, at - x - y, at + x - y, at + x + y, at - x + y, -_f, col, 1.4 * light)
 	bridge_lights += 1
+

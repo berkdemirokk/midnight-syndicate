@@ -24,7 +24,7 @@ void vertex() {
 
 void fragment() {
 	vec3 a = COLOR.rgb;
-	float hz = clamp((dist - haze_begin_m) / (haze_end_m - haze_begin_m), 0.0, 1.0) * haze_max;
+	float hz = clamp((dist - haze_begin_m) / (haze_end_m - haze_begin_m), 0.0, 1.0) * haze_max * COLOR.a;  // vertex alpha = haze share (the bridge keeps its steel at 1.5 km)
 	ALBEDO = mix(a, haze_colour, hz);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
