@@ -37,7 +37,7 @@ const TREE_NIGHT_GLOW: float = 0.45  ## of the photo's uplit night picture (Gree
 const CAFE: String = "res://assets/world/props_cc0/cafe_set.glb"
 const CAFE_EVERY: int = 3        ## a terrace in front of every third shop front
 const CAFE_OUT_M: float = 1.7    ## set centre in front of the facade
-const CAFE_RANGE_M: Array[float] = [90.0, 50.0]  ## High/Medium, Low
+const CAFE_RANGE_M: Array[float] = [55.0, 50.0]  ## High/Medium, Low. A set is 3,000 triangles: 90 m on High drew sets too small to read (High night prims, round 2)
 
 const CROWD_ATLAS: String = "res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png"
 const CROWD_SHADER: String = "res://world/istanbul_taksim/taksim_crowd.gdshader"
@@ -678,9 +678,9 @@ func _banner_mesh() -> Mesh:
 ## Kerb bollard: a 0.95 m black steel post with a domed cap and a warm ring light under the cap.
 func _bollard_mesh() -> Mesh:
 	var mesh := ArrayMesh.new()
-	_lathe(mesh, [Vector2(0.11, 0.0), Vector2(0.105, 0.74), Vector2(0.105, 0.86), Vector2(0.1, 0.92), Vector2(0.06, 0.96), Vector2(0.0, 0.97)], 16, true)
+	_lathe(mesh, [Vector2(0.11, 0.0), Vector2(0.105, 0.74), Vector2(0.105, 0.86), Vector2(0.1, 0.92), Vector2(0.06, 0.96), Vector2(0.0, 0.97)], 10, true)
 	mesh.surface_set_material(0, _dark(0.32, 0.85))
-	_lathe(mesh, [Vector2(0.108, 0.76), Vector2(0.108, 0.84)], 16, true)
+	_lathe(mesh, [Vector2(0.108, 0.76), Vector2(0.108, 0.84)], 10, true)
 	var ring := StandardMaterial3D.new()
 	ring.albedo_color = Color(0.9, 0.82, 0.66)
 	ring.emission_enabled = true

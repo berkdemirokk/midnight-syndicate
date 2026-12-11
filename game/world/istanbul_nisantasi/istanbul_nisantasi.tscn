@@ -40,12 +40,12 @@ second_row_cell_m = 300.0
 ground_cell_m = 150.0
 sign_lod1_begin_low_m = 1.0
 prop_lod1_begin_m = 20.0
-prop_lod1_begin_desktop_m = 60.0
+prop_lod1_begin_desktop_m = 35.0
 prop_far_end_m = 110.0
 prop_far_end_desktop_m = 200.0
 sign_cell_m = 45.0
 parked_car_count = 64
-parked_car_count_desktop = 110
+parked_car_count_desktop = 80
 parked_spacing_m = 9.5
 impostor_walls = true
 lod1_rails = true
@@ -66,7 +66,8 @@ material_looks = {
 "albedo_mul": Color(1.4, 1.4, 1.45, 1)
 },
 "M_ImpostorAtlas": {
-"glow_energy_mul": 0.9
+"glow_energy_mul": 0.9,
+"tint_mul": Color(0.78, 0.68, 0.56, 1)
 },
 "M_Lamp_Interior": {
 "energy_mul": 0.5
@@ -83,7 +84,7 @@ material_looks = {
 "bay_variation": 0.25
 },
 "M_Plaster_Limestone": {
-"albedo_mul": Color(0.88, 0.91, 0.97, 1),
+"albedo_mul": Color(0.86, 0.8, 0.7, 1),
 "albedo_tex": "res://assets/textures/cc0/sandstone_blocks_05/basecolor.jpg",
 "normal_tex": "res://assets/textures/cc0/sandstone_blocks_05/normal.jpg",
 "roughness_tex": "res://assets/textures/cc0/sandstone_blocks_05/roughness.jpg",
@@ -91,7 +92,7 @@ material_looks = {
 "bay_variation": 0.25
 },
 "M_Plaster_Stone_White": {
-"albedo_mul": Color(0.86, 0.9, 0.96, 1),
+"albedo_mul": Color(0.84, 0.78, 0.68, 1),
 "albedo_tex": "res://assets/textures/cc0/sandstone_blocks_05/basecolor.jpg",
 "normal_tex": "res://assets/textures/cc0/sandstone_blocks_05/normal.jpg",
 "roughness_tex": "res://assets/textures/cc0/sandstone_blocks_05/roughness.jpg",
@@ -156,6 +157,10 @@ script = ExtResource("2_shop_light")
 [node name="NisantasiKit" type="Node3D" parent="."]
 script = ExtResource("3_ns_kit")
 shop_room = true
+side_windows = true
+stone_vary = 0.85
+front_glow = 1.5
+awning_palette = PackedColorArray(0.16, 0.025, 0.04, 1, 0.075, 0.072, 0.07, 1, 0.075, 0.072, 0.07, 1, 0.2, 0.03, 0.05, 1)
 aliases = {
 "bld_apt_c1": "bld_ns_a1r",
 "bld_apt_c2": "bld_ns_a4r",
@@ -164,9 +169,10 @@ aliases = {
 wash_strength = 0.85
 window_emission = 3.3
 shop_emission = 2.2
-shop_emission_day = 0.35
+shop_emission_day = 0.5
 shop_depth_m = 2.8
 night_stone_mul = Vector3(0.76, 0.73, 0.68)
+day_stone_mul = Vector3(0.82, 0.8, 0.76)
 shop_cards = "res://assets/world/kits/photo_fronts/nisantasi_shop_cards.jpg"
 shop_albedo = 0.15
 sign_end_m = 70.0

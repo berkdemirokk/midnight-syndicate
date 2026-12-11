@@ -47,6 +47,19 @@ uniform float grain = 1.0;             // detail contrast
 uniform float wall_lum = 0.5;          // linear luminance of the wall base colour the palette replaces
 uniform float storey_m = 3.4;          // kit floor height: streaks start under each floor's sills and ledges
 
+// Flank walls (Nisantasi): the kit's side walls (block-space normal +-X) were blank plaster where a block ends or steps
+// past its neighbour. side_windows gives them corner quoins (all a 1.3 m setback return shows), a string course per
+// floor, a framed window grid above the shop storey and a rusticated ground floor; some rooms lit at night. top_m (per kit block, ns_kit) is the block's height: no window within 2.8 m of the eave.
+uniform bool side_windows = false;
+uniform float side_lit = 0.55;         // night emission of a lit flank room: 1.8 clipped to white where a flank sliver shows between oriel and cornice
+uniform float top_m = 0.0;
+// Stone tone per building (Nisantasi): honey, warm grey, ochre sandstone and cream limestone, so the row is not one pale
+// cream. 0 = the old slight warm/cool cast only.
+uniform float stone_vary = 0.0;
+// Night uplight on the street front (Nisantasi concept: cream fronts washed warm from the pavement, a cone up each pier
+// every 4 m, fading by the attic). Emission only, no light: 0 = off.
+uniform float front_glow = 0.0;
+
 varying vec3 v_lp;                     // block-space position and normal (multimesh: per instance)
 varying vec3 v_ln;
 varying float v_up;                    // height above the block origin (street level)
@@ -129,6 +142,7 @@ void fragment() {
 	}
 	vec3 nmap = use_normal ? texture(normal_tex, UV).rgb : vec3(0.5, 0.5, 1.0);
 	float dirt = mix(0.2, 1.0, v_id.y);
+	vec3 side_em = vec3(0.0);
 	if (photo_mode == 3) {
 		// impostor: the baked picture is the cream stone; take it to this building's plaster colour, weathered
 		base = mix(base, luma(base) * plaster(v_id.x) / wall_lum, 0.65) * (1.0 - 0.18 * dirt);
@@ -156,6 +170,10 @@ void fragment() {
 		} else {
 			// stone: the trim sheet's yellow fill becomes pale limestone, a slight warm/cool cast per building
 			base = mix(base, luma(base) * vec3(1.07, 1.0, 0.88), 0.45) * mix(vec3(0.96, 0.98, 1.03), vec3(1.04, 1.0, 0.95), v_id.x);
+			int t = int(fract(v_id.w * 7.31) * 5.0);
+			vec3 tone = t == 0 ? vec3(0.93, 0.83, 0.67) : t == 1 ? vec3(0.78, 0.77, 0.75) : t == 2 ? vec3(0.88, 0.76, 0.58) :
+					t == 3 ? vec3(0.70, 0.67, 0.62) : vec3(1.0);
+			base *= mix(vec3(1.0), tone, stone_vary);
 		}
 		base *= k;
 		rough = clamp(rough + (0.5 - g) * 0.35 + 0.04, 0.3, 1.0);
@@ -166,6 +184,43 @@ void fragment() {
 		base = mix(base, grime, foot * 0.65 * dirt);
 		base *= 1.0 - 0.7 * streak * dirt;
 		rough = mix(rough, 1.0, foot * 0.3 * dirt);
+		if (side_windows && photo_mode == 2 && top_m > 0.0 && abs(v_ln.x) > 0.7) {
+			float u = -v_lp.z;   // metres back from the street front
+			float calm = luma(plaster(v_id.x) * albedo_mul) * (use_vertex_colour ? luma(COLOR.rgb) : 1.0);
+			base = mix(base / k * mix(1.0, k, 0.4), vec3(calm) * vec3(1.08, 1.0, 0.86), 0.6);   // calmer, limestone-cream: the full scan mottle and pink plaster read as blotches on a whole flank
+			vec3 ashlar = vec3(luma(base) * 1.2) * vec3(1.06, 1.0, 0.9);
+			float course = floor(v_up / 0.56);
+			float qlen = mod(course, 2.0) < 1.0 ? 1.35 : 0.8;   // corner quoins, long and short courses: a setback step bares this return
+			if (u < qlen && v_up < top_m - 0.6) {
+				base = ashlar * (1.0 - 0.45 * max(step(fract(v_up / 0.56), 0.07), step(qlen - 0.05, u)));
+				nmap = vec3(0.5, 0.5, 1.0);
+			} else if (v_up < 4.5) {
+				base *= 1.0 - 0.3 * step(fract(v_up / 0.62), 0.07);   // rusticated joints on the shop storey
+			} else if (fract((v_up - 4.5) / storey_m) < 0.06 && v_up < top_m - 2.0) {
+				base = ashlar;   // string course at each floor line, as on the street front
+				nmap = vec3(0.5, 0.5, 1.0);
+			} else if (u > 3.0 && u < 13.4 && v_up < top_m - 2.8 && abs(dot(NORMAL, VIEW)) > 0.2) {   // from 3 m back and not edge-on: thin flank slivers between an oriel and the cornice should not carry a window
+				vec2 c = vec2((u - 3.0) / 2.6, (v_up - 4.7) / storey_m);
+				vec2 f = fract(c);
+				vec2 e = abs(f - 0.5);
+				float h = fract(sin(dot(floor(c) + v_id.zw * 31.0 + sign(v_ln.x), vec2(12.9898, 78.233))) * 43758.5453);
+				if (e.x < 0.26 && e.y < 0.33) {   // stone surround
+					base = mix(base, vec3(luma(base) * 1.25) * vec3(1.05, 1.0, 0.92), 0.8);
+					nmap = vec3(0.5, 0.5, 1.0);
+				}
+				if (e.x < 0.3 && f.y > 0.13 && f.y < 0.19) {   // projecting sill with its shadow line under it
+					base = f.y < 0.145 ? base * 0.45 : vec3(luma(base) * 1.4) * vec3(1.05, 1.0, 0.92);
+				}
+				if (e.x < 0.2 && e.y < 0.28) {   // the glass, a drawn curtain in some, set back in a shaded reveal
+					vec2 g = vec2((f.x - 0.3) / 0.4, (f.y - 0.22) / 0.56);
+					float reveal = mix(0.35, 1.0, smoothstep(0.0, 0.12, g.x) * smoothstep(1.0, 0.86, g.y));
+					base = h < 0.3 ? vec3(0.46, 0.39, 0.3) * (0.85 + 0.15 * sin(g.x * 38.0)) : vec3(0.03, 0.034, 0.04) * (1.0 + 1.5 * g.y);
+					base *= reveal;
+					rough = 0.5;
+					side_em = h < 0.5 ? vec3(1.0, 0.58, 0.28) * side_lit * night * (0.7 + 0.6 * fract(h * 13.0)) * reveal : vec3(0.0);
+				}
+			}
+		}
 	}
 	ALBEDO = base;
 	ROUGHNESS = rough;
@@ -185,5 +240,11 @@ void fragment() {
 	if (use_vertex_colour) {
 		em += base * wash_colour * COLOR.a * wash_strength * night;
 	}
-	EMISSION = em;
+	if (front_glow > 0.0 && photo_mode > 0 && photo_mode < 3 && v_ln.z > 0.5) {
+		float dx = abs(fract(v_lp.x / 4.0) - 0.5) * 4.0;   // metres to the nearest uplight axis
+		float w = 0.45 + 0.13 * max(v_up - 4.5, 0.0);       // the cone widens with height
+		float cone = exp(-dx * dx / (w * w)) * smoothstep(4.0, 6.5, v_up);
+		em += base * wash_colour * night * front_glow * (0.15 + 1.1 * cone) * (1.0 - smoothstep(10.0, 24.0, v_up));   // distinct cones, not an even wash
+	}
+	EMISSION = em + side_em;
 }
