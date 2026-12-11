@@ -22,7 +22,7 @@ const MOSQUE_SCALE: float = 1.4
 const KNOLL_M: float = 52.0  ## round 4: the dome has to clear the far rooftops in the 10 s race view
 const BRIDGE_D: float = 900.0
 const BRIDGE_TOWERS_U: Array[float] = [-190.0, -10.0]  ## left of the axis, clear of the mosque
-const BRIDGE_DECK_Y: float = 95.0
+const BRIDGE_DECK_Y: float = 95.0  ## the 10 s race view (heading 11.6 deg left of the axis) sees sky left of the mosque only above the far left roofline, 12.5 deg up: a bridge that clears it there is 430 m tall, so it stays at true scale for the later views
 const BRIDGE_TOWER_Y: float = 175.0
 const LOOK: Dictionary = {
 	"night": {"glow": 1.8, "flood": 1.0, "haze": Color(0.05, 0.05, 0.09), "lit": 0.6, "bridge": 1.0},
@@ -33,6 +33,7 @@ const PLASTER: Array[Color] = [Color(0.72, 0.64, 0.52), Color(0.66, 0.5, 0.4), C
 const ROOF: Color = Color(0.42, 0.2, 0.14)
 const GROUND: Color = Color(0.17, 0.16, 0.12)
 const STONE: Color = Color(0.8, 0.77, 0.7)
+const LEAD: Color = Color(0.34, 0.37, 0.42)  ## the domes: stone darkened 0.32 read as one pale blob with the walls by day (fix round review)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
 ## mosque, as in the concept. A dark ribbon on the hill with its street lamps, a few cars' lights on it, houses kept off
 ## it. (u, d) control points of a Catmull-Rom path; the first one sits on the axis where the canyon frames it.
@@ -42,6 +43,7 @@ const HILL_STREET_STEP: float = 7.0
 const HILL_LAMP_EVERY: float = 9.0  ## dense, so the lamp line draws the bend from the race camera
 const HILL_CARS: Array = [[0.22, true], [0.48, false], [0.7, true]]  ## [path fraction, tail lights (away from the camera)]
 const ASPHALT: Color = Color(0.07, 0.07, 0.075)
+const DAY_GLASS: Color = Color(0.13, 0.14, 0.17)
 const WINDOW: Array[Color] = [Color(1.0, 0.74, 0.42), Color(1.0, 0.82, 0.55), Color(0.95, 0.66, 0.36), Color(0.9, 0.88, 0.8)]
 
 var houses: int = 0
@@ -158,14 +160,16 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 		var cols: int = maxi(1, int((w - 1.0) / 2.8))
 		for k: int in storeys:
 			for j: int in cols:
-				if _rng.randf() > lit:
+				var on: bool = _rng.randf() <= lit
+				if not on and lit > 0.0:
 					continue
 				var cx: float = (float(j) - float(cols - 1) * 0.5) * 2.8
 				var y0: float = 2.0 + 3.0 * float(k) + 1.0
 				var p: Vector3 = fc + ax * cx + Vector3.UP * y0
-				var wc: Color = WINDOW[_rng.randi() % WINDOW.size()]
-				YdMesh.quad(st, p - ax * 0.75, p + ax * 0.75, p + ax * 0.75 + Vector3.UP * 1.6, p - ax * 0.75 + Vector3.UP * 1.6, -az, wc, 1.0)
-				lit_windows += 1
+				# by day every window is dark glass: without them the slope read as pale blank boxes
+				var wc: Color = WINDOW[_rng.randi() % WINDOW.size()] if on else DAY_GLASS
+				YdMesh.quad(st, p - ax * 0.75, p + ax * 0.75, p + ax * 0.75 + Vector3.UP * 1.6, p - ax * 0.75 + Vector3.UP * 1.6, -az, wc, 1.0 if on else 0.0)
+				lit_windows += 1 if on else 0
 
 
 func _sample_street() -> void:
@@ -261,13 +265,13 @@ func _mosque(st: SurfaceTool) -> void:
 	var floor_y: Vector3 = base + Vector3.UP * 6.0 * k
 	YdMesh.box(st, floor_y, ax, az, 34.0 * k, 30.0 * k, 14.0 * k, STONE, 0.0, 1.0)
 	YdMesh.cyl(st, floor_y + Vector3.UP * 14.0 * k, 12.0 * k, 5.0 * k, 16, STONE, 0.0, 1.0)  # drum
-	YdMesh.dome(st, floor_y + Vector3.UP * 19.0 * k, 12.5 * k, 6, 16, STONE.darkened(0.32), 0.0, 0.55)  # lead domes: darker and less floodlit than the walls
+	YdMesh.dome(st, floor_y + Vector3.UP * 19.0 * k, 12.5 * k, 6, 16, LEAD, 0.0, 0.55)  # lead domes: darker and less floodlit than the walls
 	YdMesh.cone(st, floor_y + Vector3.UP * 31.5 * k, 0.7 * k, 5.0 * k, 6, Color(0.75, 0.62, 0.32), 0.0, 1.0)  # finial
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var cc: Vector3 = floor_y + ax * sx * 13.0 * k + az * sz * 11.0 * k + Vector3.UP * 14.0 * k
 			YdMesh.cyl(st, cc, 3.6 * k, 1.6 * k, 10, STONE, 0.0, 1.0)
-			YdMesh.dome(st, cc + Vector3.UP * 1.6 * k, 3.8 * k, 3, 10, STONE.darkened(0.32), 0.0, 0.55)
+			YdMesh.dome(st, cc + Vector3.UP * 1.6 * k, 3.8 * k, 3, 10, LEAD, 0.0, 0.55)
 	# lit window slits: a row on the prayer hall front above the portico, a ring round the drum (self-lit, warm)
 	var lit := Color(1.0, 0.76, 0.44)
 	for i: int in 7:
