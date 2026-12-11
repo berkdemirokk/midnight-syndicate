@@ -934,7 +934,9 @@ def build_ground():
                 cx, cy = px[b0:b0 + 500], py[b0:b0 + 500]
                 d = np.sqrt((cx[:, None] - Pn[None, :, 0]) ** 2 + (cy[:, None] - Pn[None, :, 1]) ** 2)
                 w = np.exp(-(d - d.min(1, keepdims=True)) / 15.0)
-                out[b0:b0 + 500] = (w * Zn[None, :]).sum(1) / w.sum(1) + GZ
+                # never above the nearest street: at the Dolapdere hairpin the upper leg pulled the 12 m ground quads up to
+                # 0.76 m over the lower leg's asphalt (a brown square on the road by day, s 660-744 m)
+                out[b0:b0 + 500] = np.minimum((w * Zn[None, :]).sum(1) / w.sum(1), Zn[d.argmin(1)]) + GZ
             return out
 
         qa = np.array(quads)

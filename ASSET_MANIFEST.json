@@ -19457,8 +19457,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 17919396,
-      "sha256": "d632b22ee2faef1109610cffca2dc622864d9e44455f1ed13e2deae5ef30277e",
+      "bytes": 12148428,
+      "sha256": "c6bbcfd1afd82eeb2ac6ea6c4e0dce415fc1ba4d5dc18c2a642ffac3125dcc3e",
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
