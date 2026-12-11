@@ -73,6 +73,15 @@ const INFILL_MAX_M: float = 9.5
 const INFILL_OVERLAP_M: float = 0.3  ## the slice runs this far behind each neighbour's corner pilaster: no sliver of sky
 const INFILL_BACK_M: float = 0.15  ## set back from the front line, behind the neighbours' pilasters
 const INFILL_RANGE: Dictionary = {"high": 400.0, "medium": 320.0, "low": 260.0}
+## Relief of the infill (round 2: at a slant by day the slice read as a flat print beside the kit's 3D pilasters). Rows of
+## the picture shared by both houses: the string course over the shop awning, the awning foot, the cornice's underside.
+const INFILL_SHOP_V: float = 0.735
+const INFILL_GLASS_V: float = 0.81
+const INFILL_CORNICE_V: float = 0.045
+const INFILL_RECESS_M: float = 0.15  ## shop glass set back behind the wall plane (0.3 bared a 0.45 m pale jamb column at a slant, fix round)
+const INFILL_AWNING_M: float = 0.9  ## awning reach from the wall
+const INFILL_COURSE_M: float = 0.15
+const INFILL_CORNICE_M: float = 0.35
 ## Night light pool on the pavement in front of each infill shop (fix round: the lit glass cast no light, so it read
 ## pasted on): an additive quad from the front line to the kerb, the beam shader's soft core and falloff. One draw a chunk.
 const POOL_COLOUR: Color = Color(1.0, 0.6, 0.3)
@@ -81,6 +90,11 @@ const POOL_SPILL_M: float = 1.6  ## the pool runs this far past each side of the
 const POOL_RANGE: Dictionary = {"high": 120.0, "medium": 100.0, "low": 80.0}
 const BLOOMS: Array = [Color(0.72, 0.06, 0.08), Color(0.85, 0.32, 0.5), Color(0.86, 0.84, 0.78), Color(0.9, 0.45, 0.1)]
 const STONE_TONES: Array = [Vector3(1.04, 0.9, 0.7), Vector3(1.0, 1.0, 1.0), Vector3(0.8, 0.83, 0.88)]
+## Shopfront fascias and window frames of the kit (ns_kit M_Frame, near black): round 2, the black fascia over every bay
+## read as a row of holes by day. Lacquer per block, by the stone tone: bottle green, oxblood, black.
+const KIT_FRAME: Color = Color(0.02, 0.02, 0.022)
+const FRAME_TONES: Array = [Color(0.06, 0.14, 0.09), Color(0.2, 0.045, 0.04), Color(0.03, 0.026, 0.024)]
+const FRAME_NIGHT_GLOW: float = 1.4  ## lacquer self light at night (fix round: unlit, the painted fascias read as black holes again)
 const TOD: Dictionary = {  # tone, garland glow, flag fill, tower wash, tower lamps
 	"day": [Vector3(1.0, 1.0, 1.0), 0.0, 0.0, 0.0, 0.0],
 	"sunset": [Vector3(0.92, 0.88, 0.84), 1.2, 0.06, 0.3, 1.2],
@@ -131,7 +145,7 @@ func _build() -> void:
 	_place_garlands(track, float(GARLAND_STEP.get(preset, 25.0)))
 	_place_flags(track)
 	_place_balcony_flags(track)
-	_tone_facades()
+	_tone_facades(float(BAY_NIGHT.get(tod, 1.0)))
 	_place_flower_boxes(track, preset)
 	_place_bay_glass(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
 	_place_infills(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
@@ -264,7 +278,7 @@ func _place_balcony_flags(track: Track) -> void:
 ## Stone tone per kit block: each first-row LOD0 / LOD1 / shadow instance of the BeyogluKit swaps its trim-stone
 ## surface (ns_facade photo_mode 1) for one of three tinted copies, picked by the block's position. Same shader, so no
 ## new pipeline; the instance was already its own draw. The far impostors keep the kit's own per-building colour.
-func _tone_facades() -> void:
+func _tone_facades(night: float) -> void:
 	var kit: Node = get_parent().get_node_or_null("BeyogluKit")
 	if kit == null:
 		return
@@ -280,6 +294,19 @@ func _tone_facades() -> void:
 		var tone: int = posmod(h, STONE_TONES.size())
 		var win: int = posmod(h / 7, WINDOW_LEVELS.size())
 		for i: int in mi.mesh.get_surface_count():
+			var fr: StandardMaterial3D = mi.mesh.surface_get_material(i) as StandardMaterial3D
+			if fr != null and fr.albedo_color.is_equal_approx(KIT_FRAME):
+				var fk: String = "frame_%d_%d" % [fr.get_instance_id(), tone]
+				if not copies.has(fk):
+					var lacquer: StandardMaterial3D = fr.duplicate()
+					lacquer.albedo_color = FRAME_TONES[tone]
+					lacquer.metallic = 0.15  # painted wood: at 0.5 the near-black boards mirrored nothing and read as holes
+					lacquer.emission_enabled = night > 0.0
+					lacquer.emission = FRAME_TONES[tone]
+					lacquer.emission_energy_multiplier = FRAME_NIGHT_GLOW * night
+					copies[fk] = lacquer
+				mi.set_surface_override_material(i, copies[fk])
+				continue
 			var m: ShaderMaterial = mi.mesh.surface_get_material(i) as ShaderMaterial
 			if m == null:
 				continue
@@ -490,6 +517,7 @@ func _place_infills(track: Track, preset: String, night: float) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	quad.center_offset = Vector3(0.5, 0.5, 0.0)  # local 0..1, scaled to the slot in the shader
+	var relief: ArrayMesh = _infill_mesh()
 	var mat := ShaderMaterial.new()
 	mat.shader = INFILL_SHADER
 	mat.set_shader_parameter("albedo_tex", load(INFILL_TEX + ".jpg"))
@@ -515,7 +543,7 @@ func _place_infills(track: Track, preset: String, night: float) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = true
-		mm.mesh = quad
+		mm.mesh = relief
 		mm.instance_count = list.size()
 		var lo := Vector3.INF
 		var hi := -Vector3.INF
@@ -551,6 +579,69 @@ func _place_infills(track: Track, preset: String, night: float) -> void:
 			pmi.visibility_range_end_margin = 10.0
 			add_child(pmi)
 	infills = xfs.size()
+
+
+## The infill's relief mesh, one per track (36 triangles, same single draw per chunk): upper wall, shop recess with its
+## soffit and side jambs, sloped awning (top and underside) with a valance and side cheeks, string course and cornice with end caps. A corner is
+## [x anchor (slot fraction), x metres, y anchor, y metres, z metres, picture v]; the shader places it (UV2 = anchors).
+## Projecting parts stop short of the slot ends, which run behind the neighbours' corner pilasters.
+func _infill_mesh() -> ArrayMesh:
+	var ys: float = 1.0 - INFILL_SHOP_V
+	var yg: float = 1.0 - INFILL_GLASS_V
+	var yc: float = 1.0 - INFILL_CORNICE_V
+	var e: float = INFILL_OVERLAP_M + 0.05
+	var r: float = -INFILL_RECESS_M
+	var a: float = INFILL_AWNING_M
+	var k: float = INFILL_CORNICE_M
+	var c: float = INFILL_COURSE_M
+	var sv: float = INFILL_SHOP_V
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_relief(st, [[0, 0, ys, 0, 0, sv], [1, 0, ys, 0, 0, sv], [1, 0, 1, 0, 0, 0], [0, 0, 1, 0, 0, 0]], 1.0)  # upper wall
+	_relief(st, [[0, 0, 0, 0, r, 1], [1, 0, 0, 0, r, 1], [1, 0, ys, 0, r, sv], [0, 0, ys, 0, r, sv]], 0.8)  # shop recess
+	_relief(st, [[0, 0, ys, 0, r, sv], [1, 0, ys, 0, r, sv], [1, 0, ys, 0, 0, sv], [0, 0, ys, 0, 0, sv]], 0.45)  # recess soffit
+	# recess jambs just inside the neighbours' corners: without them the set-back glass bared the next block's plain side
+	# wall as a flat pale (day) or black (night) column beside the shop (fix round); they run out to the front line
+	var j: float = INFILL_OVERLAP_M + 0.02
+	var f: float = INFILL_BACK_M
+	_relief(st, [[0, j, 0, 0, f, 1], [0, j, 0, 0, r, 1], [0, j, ys, 0, r, sv], [0, j, ys, 0, f, sv]], 0.4, 1.0)  # left jamb
+	_relief(st, [[1, -j, 0, 0, r, 1], [1, -j, 0, 0, f, 1], [1, -j, ys, 0, f, sv], [1, -j, ys, 0, r, sv]], 0.4, 1.0)  # right jamb
+	var gv: float = INFILL_GLASS_V
+	var ea: float = e + 0.1  # the awning stops a hand short of the pilasters and is closed by side cheeks, not cut off
+	_relief(st, [[0, ea, yg, 0, a, gv], [1, -ea, yg, 0, a, gv], [1, -ea, ys, 0, 0, sv], [0, ea, ys, 0, 0, sv]], 1.0)  # awning
+	_relief(st, [[0, ea, ys, 0, 0, sv], [1, -ea, ys, 0, 0, sv], [1, -ea, yg, 0, a, gv], [0, ea, yg, 0, a, gv]], 0.5)  # its underside
+	_relief(st, [[0, ea, yg, -0.28, a, gv], [1, -ea, yg, -0.28, a, gv], [1, -ea, yg, 0, a, gv - 0.012], [0, ea, yg, 0, a, gv - 0.012]], 0.9)  # valance
+	# side cheeks: triangles (fourth corner repeats the third) from the wall foot to the awning tip and valance hem
+	_relief(st, [[0, ea, ys, 0, 0, sv], [0, ea, yg, -0.28, a, gv], [0, ea, yg, 0, a, gv - 0.012], [0, ea, yg, 0, a, gv - 0.012]], 0.8, 2.0)
+	_relief(st, [[1, -ea, ys, 0, 0, sv], [1, -ea, yg, 0, a, gv - 0.012], [1, -ea, yg, -0.28, a, gv], [1, -ea, yg, -0.28, a, gv]], 0.8, 2.0)
+	# string course over the awning (0.3 m tall) and the cornice (to the top): [foot anchor, top anchor, top metres, depth, foot v, top v]
+	for band: Array in [[ys, ys, 0.3, c, sv, sv - 0.015], [yc, 1.0, 0.0, k, INFILL_CORNICE_V, 0.0]]:
+		var y0: float = band[0]
+		var ya: float = band[1]
+		var ym: float = band[2]
+		var dz: float = band[3]
+		var v0: float = band[4]
+		var v1: float = band[5]
+		_relief(st, [[0, e, y0, 0, dz, v0], [1, -e, y0, 0, dz, v0], [1, -e, ya, ym, dz, v1], [0, e, ya, ym, dz, v1]], 1.0)  # front
+		_relief(st, [[0, e, y0, 0, 0, v0], [1, -e, y0, 0, 0, v0], [1, -e, y0, 0, dz, v0], [0, e, y0, 0, dz, v0]], 0.5)  # underside
+		_relief(st, [[0, e, y0, 0, 0, v0], [0, e, y0, 0, dz, v0], [0, e, ya, ym, dz, v1], [0, e, ya, ym, 0, v1]], 0.75)  # left end
+		_relief(st, [[1, -e, y0, 0, dz, v0], [1, -e, y0, 0, 0, v0], [1, -e, ya, ym, 0, v1], [1, -e, ya, ym, dz, v1]], 0.75)  # right end
+	return st.commit()
+
+
+## One quad of the infill relief, corners counter-clockwise seen from its front. The normal is taken on a 6 x 20 m slot
+## (only the awning's slope depends on the size). side 1 / 2: a recess jamb / awning cheek, its picture u runs with depth.
+func _relief(st: SurfaceTool, q: Array, ao: float, side: float = 0.0) -> void:
+	var p: Array[Vector3] = []
+	for v: Array in q:
+		p.append(Vector3(float(v[0]) * 6.0 + float(v[1]), float(v[2]) * 20.0 + float(v[3]), float(v[4])))
+	st.set_normal((p[1] - p[0]).cross(p[3] - p[0]).normalized())
+	st.set_color(Color(ao, ao, ao))
+	for i: int in [0, 2, 1, 0, 3, 2]:  # Godot front faces wind clockwise
+		var v: Array = q[i]
+		st.set_uv(Vector2(side, float(v[5])))
+		st.set_uv2(Vector2(float(v[0]), float(v[2])))
+		st.add_vertex(Vector3(float(v[1]), float(v[3]), float(v[4])))
 
 
 ## Flower boxes on about a third of the balconies: a painted box hung on the rail, a green mound in it and a flower
@@ -734,6 +825,13 @@ func _feed_road_lights(track: Track) -> void:
 	var feed: Node = track.get_parent().get_node_or_null("RoadLightFeed") if track.get_parent() != null else null
 	if feed == null or not feed.has_method("add_source"):
 		return
+	# the layout's cyan sign fills (now warm letters, istanbul_taksim.tscn material_looks) drew teal specks on the setts
+	var warm: Color = WARM_NEON.srgb_to_linear()
+	var cols: Array = feed.get("_col")
+	for i: int in cols.size():
+		var c: Vector4 = cols[i]
+		if c.z > 0.7 and c.x < 0.4:
+			cols[i] = Vector4(warm.r, warm.g, warm.b, c.w)
 	for b: Array in _glazed:
 		var xf: Transform3D = b[0]
 		feed.call("add_source", xf * Vector3(float(b[1]) * 0.5, float(b[2]) * 0.55, 0.0), BAY_STREAK_RADIUS_M, BAY_STREAK_COLOUR, BAY_STREAK_BRIGHTNESS, 1.0)
