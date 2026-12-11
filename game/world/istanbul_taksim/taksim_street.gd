@@ -117,6 +117,11 @@ func _setts(asphalt: ShaderMaterial) -> ShaderMaterial:
 				sm.set_shader_parameter(k, v2)
 	sm.set_shader_parameter("specular_scale", 1.0)
 	sm.set_shader_parameter("near_guard_m", NEAR_GUARD_M)
+	# This node builds after the track's own hour pass (its _build waits for the parent's _ready), so by day these setts kept the
+	# wet night recipe above (wetness 1, specular 1): a polished sheet that threw the sun back as a gold glare (A/B 2026-12-11).
+	var city: CityBuilder = get_parent() as CityBuilder
+	if city != null and city.time_of_day == TimeOfDay.DAY:
+		TimeOfDay.preset(city.time_of_day, city.weather).for_track(city.scene_file_path).tune_material(sm)
 	return sm
 
 

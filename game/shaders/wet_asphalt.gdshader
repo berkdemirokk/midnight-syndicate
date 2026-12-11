@@ -123,7 +123,22 @@ uniform int road_light_count = 0;
 uniform float road_light_spread : hint_range(0.0, 0.3) = 0.04;
 uniform float road_light_gain : hint_range(0.0, 8.0) = 1.0;
 
-const vec3 DRY_NEUTRAL = vec3(0.89, 1.01, 1.44);  // same brightness under that sun as the plain scan
+// Albedo cast of dry asphalt (not setts), same brightness as the plain scan. It cancels the warm sun, but it multiplies the
+// ambient too: the full-strength 0.89/1.01/1.44 turned every building-shaded patch navy by day (Maslak shade B/R 1.42, cast off
+// 0.83; 2026-12-11 A/B). TimeOfDay.dry_road_cast() sets it per hour: day = half-strength of this sun's own warmth, sunset and night keep this value.
+uniform vec3 dry_cast = vec3(0.89, 1.01, 1.44);
+// Roughness floor of the DRY surface (0 = off; setts by day). The scan's setts are smooth enough to throw the low sun back as a
+// gold sheet and the blue sky as a pale sheen at a grazing angle ("wet polished plastic", Taksim day, referee 2026-12-11).
+// Wet stone keeps the authored roughness.
+uniform float dry_rough_min : hint_range(0.0, 1.0) = 0.0;
+// Share of a directional light's own colour that dry asphalt (not setts) cancels, 0 = off. Direct light only: the ambient is
+// left alone. An albedo cast cannot do this: it also multiplies the shade, and the full 0.89/1.01/1.44 cast made every
+// building-shaded patch navy by day (Maslak shade B/R 1.42) while a weaker one left the sunlit road khaki (A/B 2026-12-11).
+uniform float sun_neutral : hint_range(0.0, 1.0) = 0.0;
+// Bounce light of the dry street (rgb, linear; 0 = off): the sunlit walls and ground throw light into the shade, which the
+// renderer has no GI for, so building-shaded asphalt sat near black (Maslak and Nisantasi shade 26 of 255, A/B 2026-12-11).
+// Added as emission times the albedo, so it follows the road's own tone and the baked contact AO. By day only.
+uniform vec3 bounce_fill = vec3(0.0);
 
 varying vec3 world_pos;
 
@@ -193,7 +208,7 @@ void fragment() {
 	// two reads blended at tb keep sqrt(tb^2 + (1 - tb)^2) of the grain contrast (0.71 at an even mix): put it back
 	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb))), vec3(0.0));
 	// Dry asphalt (not setts) leans cool: the warm sun (linear 1.0, 0.79, 0.54) turned the neutral scan yellow-brown by day.
-	alb.rgb *= mix(vec3(1.0), DRY_NEUTRAL, (1.0 - wetness) * anti_tile);
+	alb.rgb *= mix(vec3(1.0), dry_cast, (1.0 - wetness) * anti_tile);
 	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
 	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
 	float px = length(fwidth(wp));
@@ -344,7 +359,7 @@ void fragment() {
 	vec2 ao_uv = ao_world_rect.z > 0.0 ? (world_pos.xz - ao_world_rect.xy) * ao_world_rect.zw : UV2;
 	float ao = mix(1.0, texture(ao_tex, ao_uv).r, ao_strength);
 	ALBEDO = col * ao;
-	ROUGHNESS = rough;
+	ROUGHNESS = mix(max(rough, dry_rough_min), rough, wetness);
 	// Specular is left on: real lamp lights give long GGX streaks on the low-roughness puddles.
 	SPECULAR = 0.5 * specular_scale;
 	METALLIC = 0.0;
@@ -554,5 +569,41 @@ void fragment() {
 			float brk_l = mix(clamp(glint, 0.5, 1.6) * (mix(0.08, 1.8, cut) + fleck * 2.0), 1.0, puddle * 0.5);
 			EMISSION += acc * road_light_gain * fres_l * brk_l * mix(patchy, 1.0, puddle) * wetness * ao;
 		}
+	}
+	EMISSION += ALBEDO * bounce_fill * (1.0 - wetness);
+}
+
+// Direct light, the engine's own model (Burley diffuse, Schlick-GGX specular) written out, so that the sun alone can be
+// neutralised on dry asphalt (sun_neutral). Every other light, and the sun with sun_neutral 0, shades as the built-in does.
+void light() {
+	float rg = ROUGHNESS;
+	float cnl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	float cnv = max(dot(NORMAL, VIEW), 1e-4);
+	vec3 h = normalize(VIEW + LIGHT);
+	float clh = clamp(dot(LIGHT, h), 0.0, 1.0);
+	float fd90m1 = 2.0 * clh * clh * rg - 0.5;
+	float fdv = 1.0 + fd90m1 * pow(1.0 - cnv, 5.0);
+	float fdl = 1.0 + fd90m1 * pow(1.0 - cnl, 5.0);
+	vec3 lc = LIGHT_COLOR * ATTENUATION;
+	vec3 diff = lc * (fdv * fdl * cnl / PI);
+	float k = sun_neutral * (1.0 - wetness) * anti_tile;
+	if (LIGHT_IS_DIRECTIONAL && k > 0.0) {
+		float ll = dot(LIGHT_COLOR, vec3(0.2126, 0.7152, 0.0722));
+		vec3 f = pow(vec3(ll) / max(LIGHT_COLOR, vec3(1e-3)), vec3(k));
+		diff *= f * ll / max(dot(LIGHT_COLOR * f, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+	}
+	DIFFUSE_LIGHT += diff;
+	if (rg > 0.0) {
+		float a = rg * rg;
+		float a2 = a * a;
+		float cnh = clamp(dot(NORMAL, h), 0.0, 1.0);
+		float d = cnh * cnh * (a2 - 1.0) + 1.0;
+		float dd = a2 / (PI * d * d);
+		float g = 0.5 / mix(2.0 * cnl * cnv, cnl + cnv, a);
+		float sp = 0.5 * specular_scale;
+		float f0 = 0.16 * sp * sp;
+		float f90 = clamp(f0 * 49.5, 0.0, 1.0);
+		float fr = f0 + (f90 - f0) * pow(1.0 - clh, 5.0);
+		SPECULAR_LIGHT += cnl * dd * g * fr * lc * SPECULAR_AMOUNT;
 	}
 }

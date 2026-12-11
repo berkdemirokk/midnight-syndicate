@@ -113,7 +113,7 @@ func set_time_of_day(tod_id: String) -> void:
 	var m: ShaderMaterial = _rect.material as ShaderMaterial
 	match tod_id:
 		"day":
-			_grade(m, 1.06, 1.05, Color(0.97, 0.99, 1.04), Color(1.02, 1.0, 0.97), 0.18)
+			_grade(m, 1.02, 1.05, Color(0.99, 1.0, 1.02), Color(1.02, 1.0, 0.97), 0.18)
 		"sunset":
 			# Warm-neutral shadows: the cool 0.95/0.93/1.06 tint turned building-shaded asphalt navy on High (PostFx is hidden on Low, which stays grey).
 			_grade(m, 1.1, 1.07, Color(1.0, 0.98, 0.96), Color(1.07, 1.0, 0.92), 0.26)
@@ -128,3 +128,4 @@ func _grade(m: ShaderMaterial, sat: float, con: float, shadows: Color, highlight
 	m.set_shader_parameter("highlight_tint", highlights)
 	_vig_base = vig
 	m.set_shader_parameter("vignette", vig + _vig_add)
+

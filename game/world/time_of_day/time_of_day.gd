@@ -22,6 +22,11 @@ const MOON_SKY: Shader = preload("res://world/time_of_day/moon_night_sky.gdshade
 const WINDOW_SHADER: String = "res://world/materials/window_atlas.gdshader"
 const WATER_SHADER: String = "res://world/materials/water.gdshader"
 const NEON_SHADER: String = "res://shaders/neon.gdshader"
+const DRY_CAST_NIGHT: Vector3 = Vector3(0.89, 1.01, 1.44)  ## the plain dry-road albedo cast (wet_asphalt.gdshader default)
+const DRY_CAST_DAY: Vector3 = Vector3(0.96, 1.003, 1.075)  ## day dry-road albedo cast: only the scan's own warm tint (mean linear B/R 0.88), B/R 1.12; the 1.62 that also had to cancel the sun turned the shade navy
+const DAY_SETT_ROUGH_MIN: float = 0.6  ## day: roughness floor of dry granite setts (A/B Taksim 2026-12-11: sun glare on 5.8 % of the road pixels -> 0.06 %)
+const DAY_ROAD_BOUNCE: float = 0.55  ## day: bounce light on dry asphalt, a share of its own albedo as emission (wet_asphalt.gdshader bounce_fill): the shade has no GI and read near black
+const DAY_SUN_NEUTRAL: float = 0.75  ## day: share of the sun's own warmth that dry asphalt cancels, in the direct light only (wet_asphalt.gdshader sun_neutral)
 const ASPHALT_SHADER: String = "res://shaders/wet_asphalt.gdshader"
 const FACADE_SHADER: String = "res://shaders/wet_facade.gdshader"
 const PAVING_SHADER: String = "res://shaders/paving.gdshader"
@@ -115,7 +120,7 @@ const TRACK_HOURS: Dictionary = {
 	# road_streak_break 0.85 keep soft, broken coloured streaks like the concepts, not columns (pass 3 sheet, 2026-12-08).
 	# Taksim day (feel pass 2026-12-08): high warm sun down the 20 m street, warm fill, saturated grade, thinner haze.
 	# Round 2 (2026-12-11): the frame read flat and pale: a lower sun models the fronts, less fill and haze, more contrast.
-	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.86, 0.8), "exposure": 1.06, "grade_contrast": 1.2, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.44, "sett_contrast": 1.4, "road_specular": 0.12},
+	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.12, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
 		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
 		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
 	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_specular": 1.0, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6,
@@ -132,8 +137,8 @@ const TRACK_HOURS: Dictionary = {
 			"cloud_cover": 0.4, "cloud_dark": Color(0.22, 0.23, 0.36), "cloud_lit": Color(0.3, 0.31, 0.45), "lining_energy": 0.3}},
 		# Nisantasi day and sunset (owner after the iPhone test, 2026-12-08: bright, warm, saturated): warm afternoon sun over the
 		# widened boulevard, warm-neutral fill instead of the cool one, a clear deep sky
-		"day": {"ambient_color": Color(0.88, 0.85, 0.84), "road_vertical_streak": 1.0, "sun_elevation_deg": 46.0, "sun_energy": 3.6,
-			"sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 1.4, "ambient_sky_mix": 0.4, "exposure": 1.16, "grade_contrast": 1.08,
+		"day": {"ambient_color": Color(0.82, 0.85, 0.90), "road_vertical_streak": 1.0, "sun_elevation_deg": 46.0, "sun_energy": 3.6,
+			"sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 1.4, "ambient_sky_mix": 0.4, "exposure": 1.16, "grade_contrast": 1.03,
 			"grade_saturation": 1.16, "fog_density": 0.4, "sky": {"zenith_colour": Color(0.05, 0.23, 0.7), "horizon_colour": Color(0.74, 0.82, 0.92),
 				"haze_amount": 0.35, "cloud_cover": 0.32}},
 		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
@@ -149,8 +154,8 @@ const TRACK_HOURS: Dictionary = {
 	# hazy. A near-neutral sun and a cool fill take the olive off the asphalt, sun 3.5 -> 3.3, ambient 1.25 -> 0.95, specular 0.12 -> 0.04, exposure 1.1 and contrast 1.2 darken
 	# it at the ROAD_TONE floor; a deeper zenith and thinner haze give the glass a blue sky to mirror instead of a white one.
 	# Fix round: scan contrast 1.6 -> 1.4, the coarse cracks showed at full contrast (the scan's mean is above 0.10, so it also darkens a little).
-	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.95, 0.88), "sun_energy": 3.3, "ambient_energy": 0.95, "ambient_color": Color(0.84, 0.87, 0.93),
-		"exposure": 1.1, "grade_contrast": 1.2, "grade_saturation": 1.16, "fog_density": 0.28, "road_tile_scale": 0.7, "road_scan_contrast": 1.4, "road_specular": 0.04,
+	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.95, 0.88), "sun_energy": 3.3, "ambient_energy": 1.05, "ambient_color": Color(0.84, 0.87, 0.93),
+		"exposure": 1.1, "grade_contrast": 1.1, "grade_saturation": 1.16, "fog_density": 0.28, "road_tile_scale": 0.7, "road_scan_contrast": 1.4, "road_specular": 0.04,
 		"sky": {"zenith_colour": Color(0.04, 0.2, 0.66), "horizon_colour": Color(0.66, 0.78, 0.92), "haze_amount": 0.3, "cloud_cover": 0.3}},
 		"sunset": {"sun_elevation_deg": 22.0, "sun_energy": 3.4, "ambient_energy": 1.5, "ambient_color": Color(0.82, 0.7, 0.62), "exposure": 1.15, "grade_contrast": 1.08, "grade_saturation": 1.2, "road_tile_scale": 0.7},
 		# Round 3 (2026-12-11, maslak_night_low): the Low night road read dry. ROAD_TONE low 0.6 (under the Medium/High 1.0) doubles
@@ -179,7 +184,7 @@ const TRACK_HOURS: Dictionary = {
 		# Dolapdere day was overcast (owner bar 2026-12-07); after the iPhone test (2026-12-08) the owner wants it bright, warm and
 		# saturated: a warm afternoon sun high enough to reach the valley street, a clear blue sky with a warm horizon haze
 		"day": {"sun_energy": 3.5, "sun_elevation_deg": 44.0, "sun_color": Color(1.0, 0.88, 0.7), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
-			"ambient_color": Color(0.88, 0.84, 0.8), "exposure": 1.1, "grade_contrast": 1.08, "grade_saturation": 1.15, "fog_density": 0.4,
+			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.1, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.4,
 			"sky": {"zenith_colour": Color(0.06, 0.24, 0.68), "horizon_colour": Color(0.8, 0.8, 0.82), "cloud_cover": 0.35,
 				"haze_colour": Color(0.92, 0.86, 0.78), "haze_amount": 0.38}},
 		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
@@ -197,7 +202,7 @@ const TRACK_HOURS: Dictionary = {
 		# Yildirim day and sunset (owner after the iPhone test, 2026-12-08: feel-first, bright, warm, saturated, open): a higher warm
 		# sun reaches into the three-lane street, warmer sky fill, a deeper blue zenith over a clear horizon, less haze, more colour
 		"day": {"sun_elevation_deg": 48.0, "sun_energy": 3.6, "sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
-			"ambient_color": Color(0.88, 0.85, 0.84), "exposure": 1.12, "grade_contrast": 1.08, "grade_saturation": 1.2, "fog_density": 0.35,
+			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.12, "grade_contrast": 1.03, "grade_saturation": 1.2, "fog_density": 0.35,
 			"sky": {"zenith_colour": Color(0.04, 0.22, 0.72), "horizon_colour": Color(0.72, 0.82, 0.94), "haze_amount": 0.32, "cloud_cover": 0.3}},
 		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
 }
@@ -416,7 +421,7 @@ func _make_day() -> void:
 	exposure = 1.08  # with white 6 (ACES midtones about 0.8 of white 1); 0.8 at white 1 clipped the walls anyway
 	tonemap_white = 6.0
 	glow_bloom = 0.0
-	grade_contrast = 1.12  # the haze and white 6 flatten the frame; arcade-bright colour like the reference frames
+	grade_contrast = 1.08  # the haze and white 6 flatten the frame; arcade-bright colour like the reference frames
 	grade_saturation = 1.08
 	glow_scale = 0.35
 	glow_threshold = 2.2
@@ -797,6 +802,14 @@ func _tune_parked_paint(m: Material) -> void:
 	st.metallic = float(b["m"]) * parked_metal
 
 
+## Albedo cast of dry asphalt (wet_asphalt.gdshader dry_cast). Night and sunset keep the authored 0.89/1.01/1.44. By day it only
+## undoes the scan's own warm tint: an albedo cast also multiplies the shade, so the 1.62 cast that had to cancel the sun as well
+## made building shade navy (Maslak B/R 1.42), and half of it left the sunlit road khaki. The sun's warmth is cancelled in the
+## direct light only (sun_neutral, DAY_SUN_NEUTRAL).
+func dry_road_cast() -> Vector3:
+	return DRY_CAST_NIGHT if id != DAY else DRY_CAST_DAY
+
+
 ## One material, set for this hour from its authored values.
 func tune_material(m: Material) -> void:
 	if m is ShaderMaterial:
@@ -830,6 +843,10 @@ func tune_material(m: Material) -> void:
 				# A plain float, not the source_color tint: Godot converts a Color from sRGB to linear, so 1.2 became x1.52.
 				sm.set_shader_parameter("albedo_scale", sett_albedo if setts else road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
+				sm.set_shader_parameter("dry_cast", dry_road_cast())
+				sm.set_shader_parameter("sun_neutral", DAY_SUN_NEUTRAL if id == DAY else 0.0)
+				sm.set_shader_parameter("bounce_fill", Vector3.ONE * (DAY_ROAD_BOUNCE if id == DAY else 0.0))
+				sm.set_shader_parameter("dry_rough_min", DAY_SETT_ROUGH_MIN if setts and id == DAY else 0.0)
 				# setts drain into their joints: a full asphalt mirror turned the Galata lane into a white sheet (city_quality r3)
 				sm.set_shader_parameter("reflection_strength", road_reflection * (SETT_REFLECTION if setts else 1.0))
 				sm.set_shader_parameter("damp_reflectivity", road_damp_reflect)

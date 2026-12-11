@@ -15,6 +15,13 @@ const D0: float = 400.0  ## hill foot: at 430-840 m and 123 m high it was a 40 p
 const D1: float = 620.0  ## hill crest, about 10 degrees up from the car at 10 s
 const U_HALF: float = 180.0
 const GRID_M: float = 18.0
+## The hill is a heightfield above the start line; the lap's later road (s 380-720) runs through its foot and flank, so by
+## day the car drove inside the hill and saw its underside as a flat olive ceiling. Within CLEAR_NEAR_M of the road the
+## ground sinks to SINK_M under the road surface; the full height returns at CLEAR_FAR_M. Houses and trees keep off it.
+const CLEAR_NEAR_M: float = 34.0
+const CLEAR_FAR_M: float = 80.0
+const SINK_M: float = 4.0
+const CLEAR_HOUSE: float = 0.4  ## houses and trees stand from about 52 m off the road (clear share 0.4): the cleared flank is dressed, not bare
 const HOUSES: int = 900  ## round 2: the slope inside the canyon window read bare (a grey cone under the mosque)
 const HOUSES_LOW: int = 620  ## Low preset: day Low drew 234k with 700 in an older build (budget 230k); 152k base in round 2
 const CANYON_U: float = -40.0  ## where the street canyon looks at the hill: the houses crowd there, not off-screen
@@ -42,7 +49,8 @@ const LOOK: Dictionary = {
 }
 const PLASTER: Array[Color] = [Color(0.72, 0.64, 0.52), Color(0.66, 0.5, 0.4), Color(0.6, 0.58, 0.54), Color(0.74, 0.58, 0.46), Color(0.55, 0.5, 0.46), Color(0.7, 0.66, 0.6)]
 const ROOF: Color = Color(0.42, 0.2, 0.14)
-const GROUND: Color = Color(0.09, 0.1, 0.06)  ## round 2: 0.17 sunlit read as a pale bare cone under the mosque
+const GROUND: Color = Color(0.07, 0.1, 0.045)  ## round 2: 0.17 sunlit read as a pale bare cone under the mosque
+const EARTH: Color = Color(0.15, 0.11, 0.07)
 const STONE: Color = Color(0.8, 0.77, 0.7)
 const LEAD: Color = Color(0.34, 0.37, 0.42)  ## the domes: stone darkened 0.32 read as one pale blob with the walls by day (fix round review)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
@@ -66,6 +74,7 @@ var _street: PackedVector2Array = PackedVector2Array()  ## the hill street sampl
 var _o: Vector3
 var _r: Vector3
 var _f: Vector3
+var _road: PackedVector3Array = PackedVector3Array()  ## road points near the hill in (u, d, y over the start line)
 var _done: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -85,6 +94,7 @@ func _physics_process(_delta: float) -> void:
 	_f.y = 0.0
 	_f = _f.normalized()
 	_r = _f.cross(Vector3.UP)
+	_sample_road(track)
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var look: Dictionary = LOOK.get(tod, LOOK["night"])
 	_rng.seed = 20261208
@@ -104,6 +114,8 @@ func _physics_process(_delta: float) -> void:
 	mat.set_shader_parameter("flood", float(look["flood"]))
 	mat.set_shader_parameter("flood_height_m", 62.0 * MOSQUE_SCALE)  # the gradient spans the mosque to the minaret tips
 	mat.set_shader_parameter("haze_colour", look["haze"])
+	if tod == "day":
+		mat.set_shader_parameter("haze_begin_m", 110.0)  # atmospheric perspective from the near flank on: the 80-200 m slope was the only unhazed mass
 	mat.set_shader_parameter("flood_base_y", _w(MOSQUE_AT.x, MOSQUE_AT.y, _h(MOSQUE_AT.x, MOSQUE_AT.y)).y)
 	var mi := MeshInstance3D.new()
 	mi.name = "vista_far"
@@ -120,12 +132,39 @@ func _w(u: float, d: float, y: float) -> Vector3:
 	return _o + _r * u + _f * d + Vector3.UP * y
 
 
+## Road points (u, d, y) within reach of the hill's footprint, every 6 m.
+func _sample_road(track: Track) -> void:
+	var pad: float = CLEAR_FAR_M + 20.0
+	var s: float = 0.0
+	while s < track.length:
+		var p: Vector3 = track.get_point_at(s) - _o
+		var u: float = p.dot(_r)
+		var d: float = p.dot(_f)
+		if absf(u) < U_HALF + 60.0 + pad and d > D0 - 80.0 - pad and d < D1 + 40.0 + pad:
+			_road.append(Vector3(u, d, p.y))
+		s += 6.0
+
+
+## 1 on the open hill, 0 on the road: x = share of the hill's height, y = road height over the start line there.
+func _clear(u: float, d: float) -> Vector2:
+	var best: float = CLEAR_FAR_M * CLEAR_FAR_M
+	var y: float = 0.0
+	for q: Vector3 in _road:
+		var dd: float = (q.x - u) * (q.x - u) + (q.y - d) * (q.y - d)
+		if dd < best:
+			best = dd
+			y = q.z
+	return Vector2(smoothstep(CLEAR_NEAR_M, CLEAR_FAR_M, sqrt(best)), y)
+
+
 func _h(u: float, d: float) -> float:
 	var t: float = smoothstep(D0, D1, d)
 	var side: float = 0.6 + 0.4 * smoothstep(-150.0, 100.0, u)
 	var foot: float = smoothstep(D0 - 80.0, D0, d)
 	var knoll: float = KNOLL_M * exp(-Vector2(u, d).distance_squared_to(MOSQUE_AT) / (55.0 * 55.0))  # the mosque's hilltop: the houses on the slope hid its dome
-	return ((20.0 + 68.0 * t) * side + 6.0 * sin(u * 0.031 + d * 0.017) + 4.0 * sin(u * 0.07 - d * 0.05) + knoll) * foot
+	var h: float = ((20.0 + 68.0 * t) * side + 6.0 * sin(u * 0.031 + d * 0.017) + 4.0 * sin(u * 0.07 - d * 0.05) + knoll) * foot
+	var c: Vector2 = _clear(u, d)
+	return lerpf(c.y - SINK_M, h, c.x) if c.x < 1.0 else h
 
 
 func _hill(st: SurfaceTool) -> void:
@@ -140,19 +179,35 @@ func _hill(st: SurfaceTool) -> void:
 			var n: Vector3 = (c - a).cross(b - e).normalized()
 			if n.y < 0.0:
 				n = -n
-			YdMesh.quad(st, a, b, c, e, n, GROUND)
+			YdMesh.quad(st, a, b, c, e, n, _ground_col(u, d))
 			d += GRID_M
 		u += GRID_M
+
+
+## Patchy turf and bare earth instead of one flat olive: the cleared flank by the road read as a bare slab from the race camera.
+func _ground_col(u: float, d: float) -> Color:
+	var k: float = 0.5 + 0.5 * sin(u * 0.11 + d * 0.07) * sin(u * 0.05 - d * 0.09)
+	var j: float = 0.82 + 0.36 * fposmod(sin(u * 12.9898 + d * 78.233) * 43758.5453, 1.0)
+	return GROUND.lerp(EARTH, k * 0.7) * j
 
 
 func _houses(st: SurfaceTool, lit: float) -> void:
 	var front: Vector3 = -_f
 	# day (no lit windows) uses the Low set too: High day with an AI car beside the camera drew 514k (budget 450k)
-	for i: int in (HOUSES_LOW if Settings.get_preset_id() == "low" or lit <= 0.0 else HOUSES):
+	var base: int = HOUSES_LOW if Settings.get_preset_id() == "low" or lit <= 0.0 else HOUSES
+	for i: int in base + base / 3:
 		var x: float = _rng.randf_range(-1.0, 1.0)
 		var u: float = CANYON_U + signf(x) * pow(absf(x), 1.3) * (U_HALF + 20.0)
 		var d: float = _rng.randf_range(D0, D1 - 15.0)
-		if Vector2(u, d).distance_to(MOSQUE_AT) < 30.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 9.0):
+		if i >= base and not _road.is_empty():  # the extra third stands on the cleared flank 56-100 m off the road
+			var q: Vector3 = _road[_rng.randi() % _road.size()]
+			var ang: float = _rng.randf() * TAU
+			var rr: float = _rng.randf_range(56.0, 100.0)
+			u = q.x + cos(ang) * rr
+			d = q.y + sin(ang) * rr
+			if d < D0 or d > D1 - 15.0 or absf(u) > U_HALF + 40.0:
+				continue
+		if Vector2(u, d).distance_to(MOSQUE_AT) < 30.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 9.0) or _clear(u, d).x < CLEAR_HOUSE:
 			continue
 		var w: float = _rng.randf_range(9.0, 16.0)
 		var dd: float = _rng.randf_range(7.0, 10.0)
@@ -192,7 +247,7 @@ func _trees(st: SurfaceTool) -> void:
 		var x: float = _rng.randf_range(-1.0, 1.0)
 		var u: float = CANYON_U + signf(x) * pow(absf(x), 1.2) * U_HALF
 		var d: float = _rng.randf_range(D0 - 20.0, D1)
-		if Vector2(u, d).distance_to(MOSQUE_AT) < 27.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 2.0):
+		if Vector2(u, d).distance_to(MOSQUE_AT) < 27.0 * MOSQUE_SCALE or _near_street(Vector2(u, d), HILL_STREET_W * 0.5 + 2.0) or _clear(u, d).x < CLEAR_HOUSE:
 			continue
 		var r: float = _rng.randf_range(5.0, 8.0)  # 3-5.5 m crowns hid behind the 11-20 m houses: never seen from the car
 		var col: Color = Color(0.06, 0.1, 0.045).lerp(Color(0.12, 0.15, 0.07), _rng.randf())

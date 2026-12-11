@@ -46,8 +46,9 @@ static func paint_material(i: int) -> StandardMaterial3D:
 	if _paints.is_empty():
 		for c: Color in ParkedCars.paint_colours():
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = c
-			mat.metallic = 0.7
+			# Traffic gets no daylight albedo boost, but 0.72 white at metallic 0.7 blew out, 0.45 read as chrome: pull white and silver in.
+			mat.albedo_color = Color(c.r * 0.6, c.g * 0.6, c.b * 0.6) if c.get_luminance() > 0.4 else c
+			mat.metallic = 0.12 if c.get_luminance() > 0.4 else 0.7
 			mat.roughness = 0.3
 			mat.clearcoat_enabled = true
 			mat.clearcoat = 1.0

@@ -123,6 +123,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _vistas(track: Track) -> void:
+	if String(track.get("time_of_day")) == "day":
+		return  # the cards are night art (black hills, lit windows): under a noon sky they read as a night skyline; the 3D vista carries the day end
 	for v: Array in VISTAS:
 		var s: float = fposmod(float(v[0]) * track.length / 1615.436, track.length)
 		var p: Vector3 = track.get_point_at(s)
