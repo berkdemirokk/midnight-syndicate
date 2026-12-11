@@ -74,3 +74,17 @@ func test_phone_hero_car_runs_behind_the_card() -> void:
 	check(is_equal_approx(Menu.hero_right(0.6), 0.6 + Menu.PHONE_CAR_UNDER_CARD), "hero span ends past the card edge")
 	check(Menu.hero_right(0.95) <= 0.98, "hero span stays on screen")
 	check(Menu.PHONE_CAR_UNDER_CARD > 0.0 and Menu.PHONE_CAR_UNDER_CARD <= 0.15, "the car runs only a little behind the card")
+	check(is_equal_approx(Menu.hero_fill(2556.0 / 1179.0), Menu.PHONE_CAR_GAP_FILL), "a wide phone keeps the full hero fill")
+	check(Menu.hero_fill(1334.0 / 750.0) < Menu.PHONE_CAR_GAP_FILL * 0.9, "a 16:9 phone frames the car smaller, nose in frame")
+
+
+## Apple rejects quit buttons: QUIT never shows on iOS (or Android), and stays on desktop.
+func test_quit_hidden_on_ios_kept_on_desktop() -> void:
+	check(not MainMenu.quit_allowed("iOS"), "no QUIT on iOS")
+	check(not MainMenu.quit_allowed("Android"), "no QUIT on Android")
+	for os_name: String in ["Windows", "macOS", "Linux"]:
+		check(MainMenu.quit_allowed(os_name), "QUIT stays on " + os_name)
+	var menu: Node = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(1)
+	check((menu.get("_quit_btn") as Button).visible == (MainMenu.quit_allowed(OS.get_name()) and not MSTheme.phone), "the QUIT button follows the platform rule")
+	await cleanup([menu as Node])

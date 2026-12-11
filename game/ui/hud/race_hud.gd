@@ -271,7 +271,7 @@ func _build_texts() -> void:
 		_lb_place.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
 		_lb_name.append(_text("bold", ROW_PX, MSTheme.TITANIUM, ""))
 		_lb_gap.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
-	_pct = _text("tracked", PCT_PX, MSTheme.STEEL, "% 0")
+	_pct = _text("tracked", PCT_PX, MSTheme.STEEL, "")
 	_clock = _text("digits", CLOCK_PX, MSTheme.PEARL, I18n.t("hud.no_time"))
 	_lap_cap = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.lap"))
 	_lap_val = _text("display", MID_PX, MSTheme.PEARL, "1 / 1")

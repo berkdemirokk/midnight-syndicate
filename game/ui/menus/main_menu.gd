@@ -35,6 +35,7 @@ const PHONE_CAR_GAP_FILL: float = 0.86  ## share of the free span left of the ti
 ## Hero car: framed in the span left of the tile column, running this share of the screen width behind the tiles' left
 ## edge (a hero shot that bleeds under the UI).
 const PHONE_CAR_UNDER_CARD: float = 0.12
+const HERO_FULL_ASPECT: float = 2.1  ## at and above this aspect the hero takes the full PHONE_CAR_GAP_FILL
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
 const INTRO_S: float = 0.45
@@ -230,13 +231,20 @@ func _fit_car_gap() -> void:
 		return
 	var left: float = MSTheme.safe_insets().x / size.x
 	var right: float = col.position.x / size.x
-	stage.call("fit_gap", left, hero_right(right), size.x / size.y, PHONE_CAR_GAP_FILL)
+	var fill: float = hero_fill(size.x / size.y) if MSTheme.phone else PHONE_CAR_GAP_FILL  # desktop framing was fine: unchanged
+	stage.call("fit_gap", left, hero_right(right), size.x / size.y, fill)
 
 
 ## Right edge (screen fraction) of the span the hero car is framed in: the tile column's left edge plus the share it
 ## may run behind the tiles.
 static func hero_right(card_left: float) -> float:
 	return minf(card_left + PHONE_CAR_UNDER_CARD, 0.98)
+
+
+## Share of the hero span the car may fill: PHONE_CAR_GAP_FILL on a wide phone (19.5:9), less on a 16:9 screen
+## (1334x750), where the full share pushed the nose past the left edge as the stage orbits.
+static func hero_fill(aspect: float) -> float:
+	return PHONE_CAR_GAP_FILL * clampf(aspect / HERO_FULL_ASPECT, 0.8, 1.0)
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
@@ -348,7 +356,7 @@ func _build_foreground() -> void:
 	if IAPService.store_visible():
 		_link(bar, "menu.store", _on_store)
 	_quit_btn = _link(bar, "menu.quit", _on_quit)
-	_quit_btn.visible = not (OS.has_feature("ios") or OS.has_feature("android"))
+	_quit_btn.visible = quit_allowed(OS.get_name()) and not MSTheme.phone  # the phone layout previews iOS: no QUIT there either
 	var spring := Control.new()
 	spring.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spring.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1080,6 +1088,11 @@ func _on_records() -> void:
 
 func _on_map() -> void:
 	_open(DISTRICT_MAP_SCENE)
+
+
+## QUIT only on desktop: App Review rejects an iOS app that quits itself, and mobile apps have no quit.
+static func quit_allowed(os_name: String) -> bool:
+	return not (os_name in ["iOS", "Android"])
 
 
 func _on_quit() -> void:
