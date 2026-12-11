@@ -90,6 +90,13 @@ func test_tram_beside_the_line() -> void:
 	check(absf(track.get_curvature(tram.TRAM_S)) < 1.0 / 1000.0, "tram stands on a bend")
 	var obstacles: Array = track.get_tree().get_nodes_in_group(AIDriver.STATIC_OBSTACLE_GROUP)
 	check(obstacles.size() == tram.OBSTACLE_POINTS.size(), "AI obstacle points: %d" % obstacles.size())
+	# the AI finds each point where it stands, on the forward and on the reversed route (taksim_reverse, 2026-12-11)
+	for rev: bool in [false, true]:
+		track.set_reversed(rev)
+		for o: Node3D in obstacles:
+			var at: float = track.get_progress(o.global_position)
+			check(absf(wrapf(o.s - at, -track.length * 0.5, track.length * 0.5)) < 2.0, "obstacle s %.0f, stands at %.0f (reversed %s)" % [o.s, at, rev])
+	track.set_reversed(false)
 	# no one stands under the arch piers
 	var spans: Array = (track.get_node("Dressing") as Node).span_offsets()
 	check(spans.size() == 1, "spanning landmarks: %d" % spans.size())

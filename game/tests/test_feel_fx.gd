@@ -40,6 +40,23 @@ func test_air_trail_length_is_capped() -> void:
 	await cleanup([t])
 
 
+## Career bot taksim_reverse 2026-12-11: "No vertices were added, surface can't be created" (air_trail.gd _build). Nitro
+## on and the car pinned (nose-on against the tram) while still reporting speed: every sample sat on one point and the
+## surface closed empty. A trail with only zero-length segments draws no surface.
+func test_air_trail_held_still_draws_no_empty_surface() -> void:
+	var t := AirTrail.new()
+	t.corners = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT])
+	add(t)
+	await frames(1)
+	t._fade = 1.0
+	t._active = true
+	for k: int in AirTrail.SAMPLES:
+		t._hist.append(PackedVector3Array([Vector3(1.0, 0.5, 2.0), Vector3(2.0, 0.5, 2.0)]))
+	t._build(true)
+	check(t._im.get_surface_count() == 0, "a still trail built %d surface(s)" % t._im.get_surface_count())
+	await cleanup([t])
+
+
 func test_player_car_fx_builds_trail_rivals_do_not() -> void:
 	for rival: bool in [false, true]:
 		var car := ArcadeCar.new()
