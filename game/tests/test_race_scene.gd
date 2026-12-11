@@ -60,6 +60,9 @@ func test_countdown_runs_and_race_starts() -> void:
 	_race_started_count = 0
 	var scene: RaceScene = _make_scene(_cfg(true, 1, 3))
 	await frames(2)
+	# the default view, not the one the user's profile saved (user://camera_view.cfg "bumper" puts GO in HOOD)
+	scene.camera.view_store_path = "user://test_race_scene_camera_view.cfg"
+	scene.camera.apply_view(ChaseCamera.DEFAULT_VIEW)
 	scene.race.countdown_tick.connect(_on_tick)
 	scene.race.race_started.connect(_on_started)
 	await frames(GRID_WAIT_FRAMES)
