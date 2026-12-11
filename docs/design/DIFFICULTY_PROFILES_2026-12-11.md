@@ -86,20 +86,36 @@ Turning the rubber band off moves the results by one or two wins in ten. It is n
 
 The tuning is too easy from the mid level up on the first career events. The beginner end is right.
 
-## Smallest change proposed (not measured yet, defaults untouched)
+## Tuning A/B (2026-12-11): both levers fail, difficulty stays as it is for v1.0
 
-Raise rival skill on the first golden-path events, ortakoy_night and yildirim_simit first, by about +0.06. For ortakoy_night that is 0.78/0.76/0.74 to 0.84/0.82/0.80.
+Both A/Bs ran on ortakoy_night and yildirim_simit, 4 profiles x 2 grid slots, full races. The base runs are the 89bbd8d6 rows above. Nothing merged since changes these tracks' AI.
 
-- The rubber band stays as it is: the diagnostic shows it is not the lever.
-- The pack factor stays as it is.
+**Rival skill +0.06** (rivals 0.78/0.76/0.74 to 0.84/0.82/0.80):
 
-Acceptance:
+| Profile | Base places | +0.06 places | Gate |
+|---|---|---|---|
+| beginner | P2, P2, P2, P3 | P4, P4, P3, P3 (last on ortakoy_night from both slots) | fail: no longer mid-pack |
+| mid | 4/4 wins | 3/4 wins; still leads ortakoy_night 44-45 of 57 s | fail: more than half |
+| advanced | 4/4 wins | 4/4 wins | pass |
 
-- the beginner still finishes P2-P3 of 4;
-- the mid player wins at most about half the races, and leads for less than half the race time;
-- the advanced player wins most races.
+**Stronger in-race rubber band** (rivals `rubber_band_max` 0.20, `rubber_band_gap` 20 m, set through the probe's `--ai-rivals --ai=`):
 
-The before/after run is 30 full races. It is queued behind the P0 work (CI, taksim_reverse) and is not on any branch yet.
+| Profile | Base places | Rubber 0.20 / 20 m places | Gate |
+|---|---|---|---|
+| beginner | P2, P2, P2, P3 | P2, P2, P1, P3 | pass |
+| mid | 4/4 wins | 4/4 wins | fail |
+| advanced | 4/4 wins | 4/4 wins | pass |
+
+- Stuck, resets and wall hits did not rise in either A/B. They were 0, apart from 2 mid wall hits.
+- The rival speed stayed believable. The probe now logs `peak_kmh`, `top_kmh` and `peak_band` per car. The highest rival peak was 211.6 km/h against a 262 km/h spec top (0.81). The band reached its 1.20 cap. No rival teleported.
+
+Neither lever slows a mid player who leads from about 10 s:
+
+- The band acts only past its gap.
+- `configure_rival` caps the band at 0.98 of the planned speed by design.
+- Rivals strong enough to hold the mid player put the beginner last.
+
+Decision (lead, 2026-12-11): difficulty stays as it is for v1.0. It is a design question for a later version, for example a faster rival car class on these events, not a tuning bug.
 
 ## Side findings
 
