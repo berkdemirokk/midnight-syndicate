@@ -150,6 +150,8 @@ class NearCar extends RefCounted:
 @export var lane_rate_ms: float = 2.5 ## m/s, fastest move of the lane target the steering follows (the clamps and releases jump)
 @export var pursuit_slip_comp: float = 0.0  ## 0..1. Share of the smoothed body slip angle the pure-pursuit frame turns by (0 = aim from the nose, 1 = from the velocity heading)
 @export var pursuit_slip_tau_s: float = 0.6  ## s, smoothing of that slip angle
+@export var pursuit_slip_k0: float = 0.002  ## 1/m: no slip compensation below this curvature (half-way to the look-ahead point). On near-straight road at 200 km/h the compensation turned every lane change into a 2-3 m overshoot (Bogaz probe G, 2026-12-11)
+@export var pursuit_slip_k1: float = 0.005  ## 1/m: full compensation from this curvature
 @export var front_slip_limit: float = 0.7  ## x the car's peak slip angle: the steer is cut so the front tyres are not asked for more. 0 = off
 @export var slide_lift_deg: float = 5.0  ## deg of body slip angle (velocity vs the car's own heading) where the throttle starts to ease off (sliding). Tyre peak is about 8 deg: ordinary cornering and lane changes stay below it
 @export var slide_cut_deg: float = 9.0  ## deg of body slip at which the throttle is fully lifted; ramps in between (no step)
@@ -479,7 +481,8 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 		# Aim from where the car is going, not where its nose points: a bend's body slip turned the nose inside the path,
 		# the target read further outside than it was, and the car settled 1-2 m outside its lane. The slip is a slow
 		# average (pursuit_slip_tau_s): the raw velocity heading lags the yaw and made the lane loop weave +-2.4 m.
-		var a: float = _slip_f * pursuit_slip_comp
+		var k: float = absf(_track.get_curvature(s + 0.5 * (o - s)))
+		var a: float = _slip_f * pursuit_slip_comp * clampf((k - pursuit_slip_k0) / maxf(pursuit_slip_k1 - pursuit_slip_k0, 1.0e-5), 0.0, 1.0)
 		var f2: Vector3 = fwd * cos(a) + rgt * sin(a)
 		rgt = rgt * cos(a) - fwd * sin(a)
 		fwd = f2
