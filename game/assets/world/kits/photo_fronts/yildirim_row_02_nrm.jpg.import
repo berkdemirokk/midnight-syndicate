@@ -3,25 +3,27 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d37ggm825ctn8"
-path="res://.godot/imported/yildirim_row_02_nrm.jpg-da62b3c3b5d4208589531248555f50e1.ctex"
+path.s3tc="res://.godot/imported/yildirim_row_02_nrm.jpg-da62b3c3b5d4208589531248555f50e1.s3tc.ctex"
+path.etc2="res://.godot/imported/yildirim_row_02_nrm.jpg-da62b3c3b5d4208589531248555f50e1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/kits/photo_fronts/yildirim_row_02_nrm.jpg"
-dest_files=["res://.godot/imported/yildirim_row_02_nrm.jpg-da62b3c3b5d4208589531248555f50e1.ctex"]
+dest_files=["res://.godot/imported/yildirim_row_02_nrm.jpg-da62b3c3b5d4208589531248555f50e1.s3tc.ctex", "res://.godot/imported/yildirim_row_02_nrm.jpg-da62b3c3b5d4208589531248555f50e1.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1

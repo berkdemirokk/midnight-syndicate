@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hiri5b0oqrfk"
-path="res://.godot/imported/yildirim_row_01_pbr.jpg-8ba639a095d5b74747b07d05e7cffa91.ctex"
+path.s3tc="res://.godot/imported/yildirim_row_01_pbr.jpg-8ba639a095d5b74747b07d05e7cffa91.s3tc.ctex"
+path.etc2="res://.godot/imported/yildirim_row_01_pbr.jpg-8ba639a095d5b74747b07d05e7cffa91.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/world/kits/photo_fronts/yildirim_row_01_pbr.jpg"
-dest_files=["res://.godot/imported/yildirim_row_01_pbr.jpg-8ba639a095d5b74747b07d05e7cffa91.ctex"]
+dest_files=["res://.godot/imported/yildirim_row_01_pbr.jpg-8ba639a095d5b74747b07d05e7cffa91.s3tc.ctex", "res://.godot/imported/yildirim_row_01_pbr.jpg-8ba639a095d5b74747b07d05e7cffa91.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
