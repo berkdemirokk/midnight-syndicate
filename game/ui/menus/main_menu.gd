@@ -852,6 +852,8 @@ func _refresh_text() -> void:
 	_hint.text = I18n.t("menu.drag_hint")
 	_districts_title.text = I18n.t("menu.districts")
 	_version.text = I18n.t("menu.version") % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
+	if not BuildInfo.tag().is_empty():
+		_version.text += "  ·  " + BuildInfo.tag()
 	_refresh_stats()
 
 

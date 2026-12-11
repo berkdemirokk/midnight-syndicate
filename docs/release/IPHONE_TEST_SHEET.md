@@ -18,6 +18,9 @@ Bu sayfa yalnızca bir yöntemdir. Henüz hiçbir iPhone sonucu yok. Bilgisayard
 2. **Street Empire**'a dokun. Yapı numarası (build) en yüksek olanı seç.
 3. **Yükle** (ya da **Güncelle**) düğmesine bas. Bitince **Aç**'a bas.
 4. Yapı numarasını bir yere yaz. TestFlight'ta uygulama adının altında yazar (örnek: "1.0 (57)").
+5. Ana menünün sağ alt köşesindeki sürüm satırının fotoğrafını çek. 2026-12-11 sonrası yapılarda orada commit de yazar
+   (örnek: "v1.0  ·  83b7e978 production/visual-reconstruction run 41"). Performans kartının ilk satırı da aynı commit'i
+   gösterir. Commit yazmıyorsa bu yapı 2026-12-11'den eskidir.
 
 ## 2. Ayarlar (2 dakika)
 

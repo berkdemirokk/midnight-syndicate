@@ -167,7 +167,7 @@ func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
 		c.record(float(i))
 	var t: String = PerfCard.card_text(c.stats())
 	for part: String in ["PERF " + Settings.get_preset_id(), "p50", "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
-			"mem warnings 0", "thermal n/a", "step 0", "min20", OS.get_name(), "gpu ", "msaa ", "mirror off", "lightmaps 0"]:
+			"mem warnings 0", "thermal n/a", "step 0", "min20", OS.get_name(), "gpu ", "msaa ", "mirror off", "lightmaps 0", "dev build"]:  # no build_info.txt outside a CI export
 		check(t.contains(part), "card text shows '%s'" % part)
 	check(t.split("\n").size() == 6, "six lines")
 	c.free()
