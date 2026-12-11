@@ -32659,6 +32659,28 @@
       "notes": "Built by assets_src/ai_generated/chatgpt/build_dolapdere_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/dolapdere_facades/ (flat light, no text or logos)."
     },
     {
+      "id": "dd_blades",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/dd_blades.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dd_blades.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 305778,
+      "sha256": "b5a8d7ccebb29be3001af5205c8663b5bb6b1eca870b2ca126fa8b236347ca35",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Fan/shutter blade atlas drawn by assets_src/world/tracks/istanbul_dolapdere/make_dd_blades.py."
+    },
+    {
       "id": "photo_front_dolapdere_row_01_night",
       "kind": "texture",
       "path": "game/assets/world/kits/photo_fronts/dolapdere_row_01_night.jpg",

@@ -113,11 +113,12 @@ const TRACK_HOURS: Dictionary = {
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and
 	# road_streak_break 0.85 keep soft, broken coloured streaks like the concepts, not columns (pass 3 sheet, 2026-12-08).
-	# Taksim day (feel pass 2026-12-08): high warm sun down the 20 m street, warm fill, saturated grade, thinner haze
-	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 58.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.9, 0.74), "sun_energy": 3.6, "ambient_energy": 1.4, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.88, 0.86), "exposure": 1.16, "grade_contrast": 1.1, "grade_saturation": 1.24, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.35, "road_vertical_streak": 1.0, "sett_albedo": 0.5, "sett_contrast": 1.3, "road_specular": 0.12},
+	# Taksim day (feel pass 2026-12-08): high warm sun down the 20 m street, warm fill, saturated grade, thinner haze.
+	# Round 2 (2026-12-11): the frame read flat and pale: a lower sun models the fronts, less fill and haze, more contrast.
+	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.92, 0.86, 0.8), "exposure": 1.06, "grade_contrast": 1.2, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.44, "sett_contrast": 1.4, "road_specular": 0.12},
 		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
 		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
-	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}, 
+	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6}, 
 		# Nisantasi day and sunset (owner after the iPhone test, 2026-12-08: bright, warm, saturated): warm afternoon sun over the
 		# widened boulevard, warm-neutral fill instead of the cool one, a clear deep sky
 		"day": {"ambient_color": Color(0.88, 0.85, 0.84), "road_vertical_streak": 1.0, "sun_elevation_deg": 46.0, "sun_energy": 3.6,
@@ -133,8 +134,13 @@ const TRACK_HOURS: Dictionary = {
 	# a higher sun reaches the street, warm fill lifts the shaded glass, finer asphalt grain (see Bogaz).
 	# Maslak art pass (2026-12-11): the Low day road read as a pale flat slab; ROAD_TONE low 0.44 (the real-asphalt floor) and
 	# scan contrast 1.6 give dark grainy asphalt (1.75 and 2.0 pushed the scan's olive tint); road_specular 0.12 and ambient 1.25 (was 1.45) take the pale lift off it.
-	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.92, 0.8), "sun_energy": 3.5, "ambient_energy": 1.25, "ambient_color": Color(0.9, 0.88, 0.88),
-		"exposure": 1.15, "grade_contrast": 1.1, "grade_saturation": 1.16, "fog_density": 0.4, "road_tile_scale": 0.7, "road_scan_contrast": 1.6, "road_specular": 0.12},
+	# Round 2 (2026-12-11, maslak_day_low): the road still read pale and olive (93-100 grey, blue under red) and the glass skyline
+	# hazy. A near-neutral sun and a cool fill take the olive off the asphalt, sun 3.5 -> 3.3, ambient 1.25 -> 0.95, specular 0.12 -> 0.04, exposure 1.1 and contrast 1.2 darken
+	# it at the ROAD_TONE floor; a deeper zenith and thinner haze give the glass a blue sky to mirror instead of a white one.
+	# Fix round: scan contrast 1.6 -> 1.4, the coarse cracks showed at full contrast (the scan's mean is above 0.10, so it also darkens a little).
+	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.95, 0.88), "sun_energy": 3.3, "ambient_energy": 0.95, "ambient_color": Color(0.84, 0.87, 0.93),
+		"exposure": 1.1, "grade_contrast": 1.2, "grade_saturation": 1.16, "fog_density": 0.28, "road_tile_scale": 0.7, "road_scan_contrast": 1.4, "road_specular": 0.04,
+		"sky": {"zenith_colour": Color(0.04, 0.2, 0.66), "horizon_colour": Color(0.66, 0.78, 0.92), "haze_amount": 0.3, "cloud_cover": 0.3}},
 		"sunset": {"sun_elevation_deg": 22.0, "sun_energy": 3.4, "ambient_energy": 1.5, "ambient_color": Color(0.82, 0.7, 0.62), "exposure": 1.15, "grade_contrast": 1.08, "grade_saturation": 1.2, "road_tile_scale": 0.7},
 		"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}},
 	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
