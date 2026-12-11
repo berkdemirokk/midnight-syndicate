@@ -436,6 +436,7 @@ func _build_race() -> void:
 			dressing.low_life = true  # spectators and flags on the quay too, inside the same range
 		dressing.open_side = -1.0  # the Bosphorus is on the left of the race direction: no barrier row along the open quay
 		dressing.open_both = true  # nor along the cafe row on the land side: the boards hid the shop fronts
+		dressing.open_keep_after_m = 0.0  # Bogaz: the mosque quay right after the start line stays open: a sponsor board stood in the mosque view (score 2026-12-11)
 		dressing.name = "EventDressing"
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)

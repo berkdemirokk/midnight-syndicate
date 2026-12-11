@@ -23,6 +23,8 @@ uniform vec3 shore_colour : source_color = vec3(0.16, 0.22, 0.2);  // mirror ima
 uniform float shore_x = 652.0;  // far shore: world x of the water line
 uniform float shore_back_m = 420.0;  // its crest lies this far behind the water line
 uniform float shore_top_m = 200.0;
+uniform vec3 shore_base_colour : source_color = vec3(0.4, 0.37, 0.33);  // mirror image of the town at the foot of the hills
+uniform float shore_base_mix : hint_range(0.0, 1.0) = 0.0;  // its share; 0: the whole hill mirrors as shore_colour
 
 uniform sampler2D swell_tex : filter_linear_mipmap, repeat_enable, hint_default_black;
 uniform sampler2D chop_tex : filter_linear_mipmap, repeat_enable, hint_default_black;
@@ -35,6 +37,9 @@ uniform float chop_strength : hint_range(0.0, 2.0) = 0.26;
 uniform float far_calm : hint_range(0.0, 1.0) = 0.4;  // share of the ripple shading left beyond 250 m
 uniform float ripple_lod : hint_range(0.0, 4.0) = 2.0;  // fixed mip of the slope maps: 1 is finer and noisier
 uniform float far_stretch : hint_range(0.0, 0.05) = 0.012;  // tile growth at a grazing view: tiles per (distance squared over eye height)
+uniform float octave_turn = 0.0;  // each distance octave is turned and shifted by this much more (rad): the octaves never line up into a visible repeat
+uniform float patch_m = 0.0;  // wind patches (calm slicks, rough lanes) about this big, m; 0: none
+uniform float patch_calm : hint_range(0.0, 1.0) = 1.0;  // ripple share left in the calmest slick
 
 uniform vec3 sun_dir = vec3(0.0, 1.0, 0.0);  // world, toward the sun or the moon
 uniform vec3 sun_colour = vec3(0.0);  // linear, with its energy
@@ -62,6 +67,10 @@ void vertex() {
 
 vec2 decode_slope(vec4 t) {
 	return t.rg * 2.0 - 1.0;
+}
+
+mat2 turn(float a) {
+	return mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));
 }
 
 float hash(float n) {
@@ -101,13 +110,21 @@ void fragment() {
 	float f = fract(oct);
 	float tile = chop_tile_m * exp2(floor(oct));
 	vec2 drift = chop_scroll * TIME;
-	vec2 rip = mix(decode_slope(textureLod(chop_tex, p / tile + drift, ripple_lod)),
-		decode_slope(textureLod(chop_tex, p / (tile * 2.0) + drift, ripple_lod)), f);
+	// octave k is turned by k * octave_turn and shifted by 0.6 k * octave_turn tiles, so octave k + 1 at f = 0 is the same sample as at f = 1
+	float k0 = floor(oct);
+	vec2 rip = mix(decode_slope(textureLod(chop_tex, turn(k0 * octave_turn) * p / tile + drift + k0 * octave_turn * 0.6, ripple_lod)),
+		decode_slope(textureLod(chop_tex, turn((k0 + 1.0) * octave_turn) * p / (tile * 2.0) + drift + (k0 + 1.0) * octave_turn * 0.6, ripple_lod)), f);
 	float big = tile * swell_ratio;
 	vec2 roll = swell_scroll * TIME;
-	vec2 swl = mix(decode_slope(textureLod(swell_tex, p.yx / big + roll, ripple_lod)),
-		decode_slope(textureLod(swell_tex, p.yx / (big * 2.0) + roll, ripple_lod)), f);
+	vec2 swl = mix(decode_slope(textureLod(swell_tex, turn(-0.7 * k0 * octave_turn) * p.yx / big + roll + k0 * octave_turn, ripple_lod)),
+		decode_slope(textureLod(swell_tex, turn(-0.7 * (k0 + 1.0) * octave_turn) * p.yx / (big * 2.0) + roll + (k0 + 1.0) * octave_turn, ripple_lod)), f);
 	vec2 slope = (rip * chop_strength + swl * swell_strength) * mix(1.0, far_calm, smoothstep(30.0, 250.0, dist));
+	if (patch_m > 0.0) {
+		// wind patches: two big slow fields (the swell map at a few hundred metres, crossed) mark calm slicks and rough lanes
+		vec2 w1 = decode_slope(textureLod(swell_tex, p / patch_m + roll * 0.1, 4.0));
+		vec2 w2 = decode_slope(textureLod(swell_tex, turn(1.1) * p / (patch_m * 0.43) + 0.5, 4.0));
+		slope *= mix(patch_calm, 1.0, smoothstep(-0.35, 0.35, w1.x + 0.6 * w2.y));
+	}
 	vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
 	vec3 r = reflect(-v, n);
 
@@ -117,7 +134,8 @@ void fragment() {
 	// far hills: the mirrored ray is still under the crest when it gets there
 	float rise = up * (shore_x + shore_back_m - world_pos.x) / max(r.x, 0.001);
 	float hill = step(0.0, r.x) * (1.0 - smoothstep(0.55, 1.0, rise / shore_top_m));
-	mirror = mix(mirror, shore_colour, hill);
+	vec3 hill_col = mix(shore_colour, shore_base_colour, shore_base_mix * (1.0 - smoothstep(0.08, 0.4, rise / shore_top_m)));
+	mirror = mix(mirror, hill_col, hill);
 	// the blocker's own wall: the mirrored ray runs into it below its top
 	vec2 to_wall = blocker.xy - p;
 	float t_wall = dot(to_wall, r.xz) / max(dot(r.xz, r.xz), 0.0001);

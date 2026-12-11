@@ -40,6 +40,8 @@ void fragment() {
 	plaster = mix(plaster, vec3(0.78, 0.85, 0.94), step(0.82, hu));
 	plaster *= mix(0.68, 1.08, hash21(vec2(unit * 1.7, cust.z)));
 	vec3 base = COLOR.rgb * albedo_k * plaster * mix(1.0, 0.68, abs(wnrm.z) * side) * mix(0.7, 1.0, smoothstep(0.0, 5.0, ly));
+	// by day the foot (and the wall bared below the ground line on the downhill side) sits in shrubs and shade: a clean pale edge read as a box floating on the slope
+	base *= mix(vec3(1.0), vec3(0.4, 0.48, 0.36), (1.0 - smoothstep(-1.5, 2.0, ly)) * (1.0 - night));
 	// per house: window pitch and opening size vary (2026-12-08 lead look note: one uniform grid of identical windows)
 	float hs = hash21(vec2(cust.z * 17.0, 3.7));
 	vec2 pitch = vec2(mix(2.7, 4.3, hs), mix(2.9, 3.4, hash21(vec2(cust.z * 5.0, 9.1))));

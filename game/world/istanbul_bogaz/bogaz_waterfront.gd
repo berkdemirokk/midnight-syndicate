@@ -62,9 +62,14 @@ const WATER_TRIES: int = 120  ## frames to wait for the builder's water meshes
 ## the glitter of the sun or the moon (linear, with its energy); its direction is read from the sky, see _aim_glitter.
 const WATER_LOOK: Dictionary = {
 	## day: a darker, hazier mirror and broader, calmer ripples; the bright sky blue on fine facets read as noise at speed
-	"day": {"deep_colour": Color(0.05, 0.2, 0.3), "shore_colour": Color(0.28, 0.35, 0.36), "zenith_colour": Color(0.06, 0.22, 0.6),
-		"horizon_colour": Color(0.52, 0.66, 0.82), "sun_colour": Vector3(1.4, 1.3, 1.1), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2),
-		"chop_tile_m": 6.0, "chop_strength": 0.2, "ripple_lod": 2.5},
+	## round 3 (score 2026-12-11: the day sea tiled and read noisy): turned octaves and wind patches break the repeat, a
+	## softer zenith blue and calmer chop stop the saturated speckle
+	## fix pass: a warm town mirror (0.42, 0.38, 0.33 at 0.55) read as khaki mud, a cobalt zenith (0.1, 0.24, 0.48) as near
+	## speckle, chop 0.18 at far_calm 0.35 caught the sky over the crest as a dashed white line: a teal-grey town mirror,
+	## a grey-blue zenith, calmer near and far facets
+	"day": {"deep_colour": Color(0.04, 0.15, 0.2), "shore_colour": Color(0.22, 0.29, 0.3), "shore_base_colour": Color(0.27, 0.3, 0.3), "shore_base_mix": 0.4, "zenith_colour": Color(0.13, 0.23, 0.37),
+		"horizon_colour": Color(0.5, 0.62, 0.74), "sun_colour": Vector3(1.4, 1.3, 1.1), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2),
+		"chop_tile_m": 6.0, "chop_strength": 0.15, "ripple_lod": 3.0, "far_calm": 0.27, "octave_turn": 0.9, "patch_m": 240.0, "patch_calm": 0.45},
 	"sunset": {"deep_colour": Color(0.05, 0.14, 0.22), "shore_colour": Color(0.2, 0.18, 0.2), "zenith_colour": Color(0.12, 0.26, 0.58),
 		"horizon_colour": Color(0.98, 0.7, 0.44), "sun_colour": Vector3(3.4, 2.0, 0.9), "sun_sharp": 160.0, "streak_energy": 0.5,
 		"blocker_glow": Vector3(0.5, 0.38, 0.24)},

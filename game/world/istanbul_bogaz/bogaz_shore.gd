@@ -27,8 +27,14 @@ const DAY_RELIEF_KEY: Vector3 = Vector3(-0.55, 0.7, 0.45)  ## day terrain: a bak
 const DAY_RELIEF: Vector2 = Vector2(0.5, 1.3)  ## day terrain shade from the slope facing away from DAY_RELIEF_KEY to the slope facing it
 const DAY_SHADE_GAIN: float = 1.7  ## day: the sun stands behind this shore (TimeOfDay azimuth 30), so the slopes and walls the road sees are in shade and fell to charcoal under a bright sky; ALBEDO_BY_TOD stays as tested
 const DAY_SLOPE_TINT: Color = Color(0.95, 1.0, 1.04)  ## day terrain: the warm sun (1.0, 0.9, 0.76) turned the blue haze of the upper slopes to a bare grey; 1.1 blue then read cyan
-const DAY_HAZE_K: float = 0.7  ## day terrain haze share: at the full share the upper slope was one smooth airbrushed band, the woods gone
+const DAY_HAZE_K: float = 0.85  ## day terrain haze share: at the full share the upper slope was one smooth airbrushed band, the woods gone (0.7 before the canopy texture carried the woods)
 const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
+## Day canopy (score 2026-12-11: the hill read as a flat green fill): a runtime cellular-noise texture of tree crowns on the
+## terrain, projected along the shore (z) and up the slope; the vertex colour still sets the patch hue and the haze.
+const CANOPY_TILE_M: float = 110.0  ## one texture repeat: crowns 5-7 m, a few pixels each from the road at 700 m (10 m crowns read as a lumpy blanket)
+const CANOPY_GAIN: float = 1.45  ## day terrain colour lift against the darker crown and grove textures (about 0.5 and 0.85 linear on average); the slope may read darker, as a wood (1.3 before the grove layer)
+const GROVE_TILE_M: float = 420.0  ## second, larger canopy scale (UV2): darker groves and lighter clearings 60-150 m across, so the crown tile does not read as one even carpet
+const GARDEN_TREE_SHARE: float = 0.85  ## chance of a garden crown in front of each hillside house: its ground floor sits in trees, not a box on grass
 ## Day haze was 0.5, 0.62, 0.78: it is an albedo the sun lights again (about x2.3 here), so the hill read as one pale
 ## blue-grey slope (round 2, 2026-12-11); 0.4, 0.52, 0.7 then turned cyan under the cool fill: a muted grey-blue now.
 const HAZE_BY_TOD: Dictionary = {  ## aerial perspective colour (linear): the far ridges turn toward this
@@ -147,7 +153,9 @@ func _build_terrain() -> void:
 					var steep: float = clampf(absf(_noise.get_noise_2d(p.x * 0.3, p.z * 0.3)) * 2.2, 0.0, 1.0)
 					c = c.lerp(rock, steep * 0.45)
 					c = c.lerp(_haze * 0.7, _haze_k(u) * (DAY_HAZE_K if _tod == "day" else 1.0) * (1.0 + 0.35 * (1.0 - patch) * smoothstep(0.1, 0.5, u)))  # gullies hold a little more mist
-					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN * _relief(p) if _tod == "day" else c)
+					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN * CANOPY_GAIN * _relief(p) if _tod == "day" else c)
+					st.set_uv(Vector2(p.z, p.y + 0.35 * (p.x - X0)) / CANOPY_TILE_M)  # along the shore and up the slope as the road sees it
+					st.set_uv2(Vector2(p.z + 37.0, p.y + 0.6 * (p.x - X0)) / GROVE_TILE_M)
 					st.add_vertex(p)
 	st.generate_normals()
 	var mat := StandardMaterial3D.new()
@@ -156,6 +164,13 @@ func _build_terrain() -> void:
 	mat.metallic_specular = 0.0  # backlit by the day sun, the default 0.5 laid a grey sheen over the whole slope
 	mat.disable_fog = _fog_off  # own aerial perspective in the vertex colours
 	mat.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
+	if _tod == "day":
+		mat.albedo_texture = _canopy_texture()
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC  # grazing view of the foot slope: plain mips smeared the crowns sideways
+		mat.detail_enabled = true  # groves and clearings at a second scale: one texture sample, no extra draw
+		mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+		mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+		mat.detail_albedo = _grove_texture()
 	var halves: Array[ArrayMesh] = _split_by_z(st.commit_to_arrays())
 	for k: int in 2:
 		var mi := MeshInstance3D.new()
@@ -164,6 +179,52 @@ func _build_terrain() -> void:
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mi)
+
+
+## Tree crowns seen from above: cellular noise, bright crown tops, dark gaps between them (sRGB ramp, generated at load).
+func _canopy_texture() -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.seed = SEED + 5
+	n.noise_type = FastNoiseLite.TYPE_CELLULAR
+	n.cellular_return_type = FastNoiseLite.RETURN_DISTANCE  # 0 at a crown centre, 1 at the gap
+	n.frequency = 0.036  # texels: a crown is about 28 of the 512 texels, 6 m of CANOPY_TILE_M
+	n.fractal_type = FastNoiseLite.FRACTAL_FBM
+	n.fractal_octaves = 2
+	n.fractal_gain = 0.35
+	var g := Gradient.new()
+	g.set_offset(0, 0.0)
+	g.set_color(0, Color(0.95, 0.97, 0.9))  # near grey: the vertex colour keeps the hue (a green ramp made the wood saturated lawn green)
+	g.set_offset(1, 1.0)
+	g.set_color(1, Color(0.2, 0.24, 0.28))  # the gap: shade with a little sky blue in it
+	g.add_point(0.5, Color(0.62, 0.66, 0.62))
+	var t := NoiseTexture2D.new()
+	t.width = 512
+	t.height = 512
+	t.seamless = true
+	t.noise = n
+	t.color_ramp = g
+	return t
+
+
+## Groves and clearings: soft low-frequency noise, dark groves to light open slope (multiplied over the crowns).
+func _grove_texture() -> NoiseTexture2D:
+	var n := FastNoiseLite.new()
+	n.seed = SEED + 6
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = 0.012  # texels: a grove is about 60 of the 256 texels, 100 m of GROVE_TILE_M
+	n.fractal_octaves = 3
+	var g := Gradient.new()
+	g.set_offset(0, 0.0)
+	g.set_color(0, Color(0.6, 0.64, 0.6))  # a dense grove, its shade a touch cool
+	g.set_offset(1, 1.0)
+	g.set_color(1, Color(1.0, 1.0, 0.94))  # open slope, a little drier
+	var t := NoiseTexture2D.new()
+	t.width = 256
+	t.height = 256
+	t.seamless = true
+	t.noise = n
+	t.color_ramp = g
+	return t
 
 
 ## Day relief shade at a terrain point: the slope normal from the height field against DAY_RELIEF_KEY.
@@ -177,6 +238,8 @@ func _split_by_z(arrs: Array) -> Array[ArrayMesh]:
 	var verts: PackedVector3Array = arrs[Mesh.ARRAY_VERTEX]
 	var norms: PackedVector3Array = arrs[Mesh.ARRAY_NORMAL]
 	var cols: PackedColorArray = arrs[Mesh.ARRAY_COLOR]
+	var uvs: PackedVector2Array = arrs[Mesh.ARRAY_TEX_UV]
+	var uv2s: PackedVector2Array = arrs[Mesh.ARRAY_TEX_UV2]
 	var idx: PackedInt32Array = arrs[Mesh.ARRAY_INDEX] if arrs[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 	if idx.is_empty():
 		for i: int in verts.size():
@@ -186,6 +249,8 @@ func _split_by_z(arrs: Array) -> Array[ArrayMesh]:
 		var v := PackedVector3Array()
 		var n := PackedVector3Array()
 		var c := PackedColorArray()
+		var uv := PackedVector2Array()
+		var uv2 := PackedVector2Array()
 		for t: int in range(0, idx.size(), 3):
 			var back: bool = (verts[idx[t]].z + verts[idx[t + 1]].z + verts[idx[t + 2]].z) / 3.0 < SPLIT_Z
 			if back != (k == 0):
@@ -194,11 +259,15 @@ func _split_by_z(arrs: Array) -> Array[ArrayMesh]:
 				v.append(verts[idx[t + j]])
 				n.append(norms[idx[t + j]])
 				c.append(cols[idx[t + j]])
+				uv.append(uvs[idx[t + j]])
+				uv2.append(uv2s[idx[t + j]])
 		var a: Array = []
 		a.resize(Mesh.ARRAY_MAX)
 		a[Mesh.ARRAY_VERTEX] = v
 		a[Mesh.ARRAY_NORMAL] = n
 		a[Mesh.ARRAY_COLOR] = c
+		a[Mesh.ARRAY_TEX_UV] = uv
+		a[Mesh.ARRAY_TEX_UV2] = uv2
 		var m := ArrayMesh.new()
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 		out.append(m)
@@ -407,6 +476,22 @@ func _build_trees(rng: RandomNumberGenerator, spots: Array[Transform3D]) -> void
 			cones.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), at), (Color(0.03, 0.07, 0.03) * g * _tree_k * shade).lerp(_tree_haze, _haze_k(u) * TREE_HAZE_SHARE), Color()])
 		else:  # pine / plane crown: a flattened green mass
 			blobs.append([Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), at + Vector3(0, 2.0, 0)), ((GREENS[rng.randi() % 3] as Color) * 0.85 * g * _tree_k * shade).lerp(_tree_haze, _haze_k(u) * TREE_HAZE_SHARE), Color()])
+	# garden crowns beside the hillside houses (own seed: the hill trees above keep their places)
+	var grng := RandomNumberGenerator.new()
+	grng.seed = SEED + 9
+	for h: Dictionary in placed:
+		var hat: Vector3 = h.at
+		var hu: float = (hat.x - X0) / (X1 - X0)
+		if hu < 0.03 or grng.randf() > GARDEN_TREE_SHARE:
+			continue  # the yali row stands at the water
+		# on the water side and a little beside the house, where the road sees it: the slope behind a crown right in front sank it below the ground floor
+		var off := Vector3(-grng.randf_range(2.0, 8.0), 0.0, grng.randf_range(4.0, 10.0) * (1.0 if grng.randf() < 0.5 else -1.0))
+		var gx: float = hat.x + off.x
+		var gz: float = hat.z + off.z
+		if _near_mosque(Vector3(gx, 0.0, gz), spots):
+			continue
+		var gc: Color = (GREENS[grng.randi() % 3] as Color) * grng.randf_range(0.75, 1.1) * _tree_k * shade
+		blobs.append([Transform3D(Basis(Vector3.UP, grng.randf() * TAU).scaled(Vector3.ONE * grng.randf_range(0.7, 1.15)), Vector3(gx, height_at(gx, gz) + 1.0, gz)), gc.lerp(_tree_haze, _haze_k(hu) * TREE_HAZE_SHARE), Color()])
 	_commit_boxes("FarCypress", _cone_mesh(), cones, false)
 	_commit_boxes("FarCrowns", _blob_mesh(), blobs, false, true)
 	stats["trees"] = cones.size() + blobs.size()
