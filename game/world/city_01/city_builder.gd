@@ -1144,11 +1144,17 @@ func _multimesh_node(m: Dictionary, xfs: Array, node_name: String, begin: float,
 	mm.mesh = m["mesh"]
 	mm.instance_count = xfs.size()
 	var rel: Transform3D = m["xf"]
+	var origins := PackedVector3Array()
 	for i: int in xfs.size():
-		mm.set_instance_transform(i, (xfs[i] as Transform3D) * rel)
+		var xf: Transform3D = (xfs[i] as Transform3D) * rel
+		mm.set_instance_transform(i, xf)
+		origins.append(xf.origin)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
+	if node_name.contains("lamp"):
+		# RoadLightFeed.bind_lamp_meshes reads these: a headless MultiMesh hands no transforms or AABB back
+		mmi.set_meta(RoadLightFeed.ORIGINS_META, origins)
 	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	mmi.visibility_range_begin = begin
 	mmi.visibility_range_begin_margin = lod_fade_m if begin > 0.0 else 0.0
