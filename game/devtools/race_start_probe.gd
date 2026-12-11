@@ -46,6 +46,10 @@ const CONTACT_CAR_RANGE_M: float = 3.4  ## another car this close to the hit poi
 const EDGE_RIDE_M: float = 1.2  ## car centre this close to the road edge (about 0.2 m of body to the wall) counts as wall riding
 const EDGE_RIDE_MIN_KMH: float = 30.0
 var _edge_s: Dictionary = {}  ## car -> seconds ridden along the road edge
+var _edge_log: Array = []  ## --edgelog: per-car lane state every EDGE_LOG_S while a car rides the edge or hits a wall
+var _edge_log_on: bool = false
+var _edge_log_next: Dictionary = {}  ## car -> race time of its next log line
+const EDGE_LOG_S: float = 0.25
 
 
 func _ready() -> void:
@@ -92,6 +96,8 @@ func _run() -> void:
 			last_slot = true
 		elif a == "--oldpack":
 			old_pack = true
+		elif a == "--edgelog":
+			_edge_log_on = true
 
 		elif a.begins_with("--out="):
 			out_path = a.trim_prefix("--out=")
@@ -189,6 +195,8 @@ func _run() -> void:
 		"touches": _touches,
 		"samples": samples,
 	}
+	if _edge_log_on:
+		report["edge_log"] = _edge_log
 	var abs_path: String = out_path if out_path.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
 	var f: FileAccess = FileAccess.open(abs_path, FileAccess.WRITE)
@@ -313,13 +321,43 @@ func _on_position_changed(car: ArcadeCar, place: int) -> void:
 ## Wall riding: seconds each car spends at speed with its centre within EDGE_RIDE_M of the road edge.
 func _track_edges() -> void:
 	for car: ArcadeCar in _scene.cars:
-		if car.speed_kmh < EDGE_RIDE_MIN_KMH:
-			continue
 		var s: float = _scene.track.get_progress(car.global_position)
 		var lat: float = _scene.track.get_lateral_offset(car.global_position, s)
 		var span: Vector2 = _scene.track.get_road_span(s)
-		if minf(lat - span.x, span.y - lat) < EDGE_RIDE_M:
+		var edge: bool = minf(lat - span.x, span.y - lat) < EDGE_RIDE_M
+		if _edge_log_on:
+			_log_edge(car, s, lat, span, edge and car.speed_kmh >= EDGE_RIDE_MIN_KMH)  # every car, so the car beside an edge rider has a trace too
+		if car.speed_kmh < EDGE_RIDE_MIN_KMH:
+			continue
+		if edge:
 			_edge_s[car] = float(_edge_s.get(car, 0.0)) + TICK_S
+
+
+## One diagnostic line of a car's lane state (what its AIDriver aims for and why).
+func _log_edge(car: ArcadeCar, s: float, lat: float, span: Vector2, edge: bool) -> void:
+	var t: float = _scene.race.race_time
+	if t < float(_edge_log_next.get(car, 0.0)):
+		return
+	_edge_log_next[car] = t + EDGE_LOG_S
+	var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+	if d == null:
+		d = _scene.player_ai if car == _scene.player else null
+	var e: Dictionary = {"t": snappedf(t, 0.01), "car": str(_names.get(car, car.name)), "s": snappedf(s, 0.1), "lat": snappedf(lat, 0.01),
+		"span": [snappedf(span.x, 0.01), snappedf(span.y, 0.01)], "kmh": snappedf(car.speed_kmh, 0.1), "curv": snappedf(_scene.track.get_curvature(s), 0.0001), "edge": edge}
+	if d != null:
+		var lim: Vector2 = d._lane_limits(s)
+		var v: float = maxf(car.forward_speed, 0.0)
+		e.merge({"lane_cmd": snappedf(d._lane_cmd, 0.01), "lim": [snappedf(lim.x, 0.01), snappedf(lim.y, 0.01)], "shift": snappedf(d._shift, 0.01),
+			"line_base": snappedf(d._line_base(s, v), 0.01), "taste": snappedf(d._p_lane * d.p_lane_max, 0.01), "pass": d._pass_side,
+			"defend": d._defend_side, "held": d._held, "grid_hold": d._grid_hold and d._race_m < d.grid_hold_m,
+			"want_raw": snappedf(d.lane_offset + d._shift + d._line_base(s, v) + d._p_lane * d.p_lane_max, 0.01)})
+		var near: Array = []
+		for i: int in d._near_n:
+			var n: AIDriver.NearCar = d._near[i]
+			if absf(n.along) < 25.0:
+				near.append([str(_names.get(n.car, n.car.name)) if not n.obstacle else "traffic", snappedf(n.along, 0.1), snappedf(n.dl, 0.01), snappedf(n.speed * 3.6, 0.1)])
+		e["near"] = near
+	_edge_log.append(e)
 
 
 ## Per car: stuck recoveries, teleports, wall hits and seconds of wall riding (AIDriver.stuck_count / reset_count).
