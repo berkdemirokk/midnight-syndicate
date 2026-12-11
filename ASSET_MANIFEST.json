@@ -5883,11 +5883,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 211880,
-      "sha256": "5ddc11200daf54eda8913298610f400a33347e42ee1cfe0cb65a824a73ac6b20",
+      "bytes": 209784,
+      "sha256": "6374df3288c7ec84b52b78dbe56a9392d559d249bd638922974a17ba85b9b761",
       "test_result": "pass",
-      "added": "2026-12-11",
-      "notes": "traffic/parked sedan LOD0, docs/art/TRAFFIC_CAR_BRIEF.md; r5: Istanbul plate, dark cabin and seat masses, bezel tail lamps with centred divider"
+      "added": "2026-11-25",
+      "notes": "traffic/parked sedan LOD0, docs/art/TRAFFIC_CAR_BRIEF.md"
     },
     {
       "id": "arden_civic_lod1",
@@ -5900,11 +5900,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 86704,
-      "sha256": "792401563dbeef7751a199b43a610f14e0c90def68ffb5388d9ac146cee7a84e",
+      "bytes": 85148,
+      "sha256": "fee3018a26506bafb340ce53f675439e38c2408a572dbba062c56b5d45e7ac3c",
       "test_result": "pass",
-      "added": "2026-12-11",
-      "notes": "traffic/parked sedan LOD1, docs/art/TRAFFIC_CAR_BRIEF.md; r5: Istanbul plate, dark cabin and seat masses, bezel tail lamps with centred divider"
+      "added": "2026-11-25",
+      "notes": "traffic/parked sedan LOD1, docs/art/TRAFFIC_CAR_BRIEF.md"
     },
     {
       "id": "arden_civic_lod2",
@@ -5917,11 +5917,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 35436,
-      "sha256": "69a4c8e28c2a034d7cbafb12e0aa486d7e3bbed2dbcc4e61728e17a99bd1b507",
+      "bytes": 35728,
+      "sha256": "8a724ed27d5d6e50bba88f5798122049ca83160c785efcc3b9b39dfc0d13113a",
       "test_result": "pass",
-      "added": "2026-12-11",
-      "notes": "traffic/parked sedan LOD2, docs/art/TRAFFIC_CAR_BRIEF.md; r5: Istanbul plate, dark cabin and seat masses, bezel tail lamps with centred divider"
+      "added": "2026-11-25",
+      "notes": "traffic/parked sedan LOD2, docs/art/TRAFFIC_CAR_BRIEF.md"
     },
     {
       "id": "audio_procedural_set",
