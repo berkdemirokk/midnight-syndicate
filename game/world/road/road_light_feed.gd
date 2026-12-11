@@ -6,6 +6,7 @@ extends Node
 ## lit shop fronts (StreetFronts) and the tail lamps of every race car. No draw, no texture; RaceScene adds it only on Low
 ## at night with a wet road.
 
+const ORIGINS_META: StringName = &"instance_origins"  ## PackedVector3Array of local instance origins on lamp MultiMeshes (CityBuilder)
 const MAX_LIGHTS: int = 12  ## matches the uniform arrays in wet_asphalt.gdshader
 const RANGE_M: float = 150.0  ## sources farther ahead are not considered
 const NEAR_REBUILD_M: float = 25.0  ## the eye moves this far before the short list of static sources is rebuilt
@@ -139,19 +140,31 @@ func bind_lamp_meshes(root: Node) -> void:
 		var mmi: MultiMeshInstance3D = n as MultiMeshInstance3D
 		if mmi.multimesh == null or mmi.visibility_range_end <= 0.0:
 			continue
-		if mmi.multimesh.instance_count == 0:
+		# chunk centre from the instance origins: the headless renderer reports an empty MultiMesh AABB and no transforms (CI)
+		var local: PackedVector3Array = lamp_origins(mmi)
+		if local.is_empty():
 			continue
-		# chunk centre from the instance origins: the headless renderer reports an empty MultiMesh AABB (CI)
-		var box := AABB(mmi.multimesh.get_instance_transform(0).origin, Vector3.ZERO)
-		for k: int in mmi.multimesh.instance_count:
-			box = box.expand(mmi.multimesh.get_instance_transform(k).origin)
+		var box := AABB(local[0], Vector3.ZERO)
+		for o: Vector3 in local:
+			box = box.expand(o)
 		var centre: Vector3 = mmi.global_transform * box.get_center()
 		var reach: float = mmi.visibility_range_end + mmi.visibility_range_end_margin * 0.5
-		for k: int in mmi.multimesh.instance_count:
-			var o: Vector3 = mmi.global_transform * mmi.multimesh.get_instance_transform(k).origin
+		for lo: Vector3 in local:
+			var o: Vector3 = mmi.global_transform * lo
 			for i: int in _heads:
 				if Vector2(_pos[i].x - o.x, _pos[i].z - o.z).length_squared() < 6.25:
 					_shown[i] = Vector4(centre.x, centre.y, centre.z, maxf(_shown[i].w, reach))
+
+
+## Local instance origins of a lamp MultiMesh: the ORIGINS_META array the builder stores (a headless MultiMesh hands no
+## transforms back), else the MultiMesh's own instance transforms.
+static func lamp_origins(mmi: MultiMeshInstance3D) -> PackedVector3Array:
+	if mmi.has_meta(ORIGINS_META):
+		return mmi.get_meta(ORIGINS_META) as PackedVector3Array
+	var out := PackedVector3Array()
+	for k: int in mmi.multimesh.instance_count:
+		out.append(mmi.multimesh.get_instance_transform(k).origin)
+	return out
 
 
 func source_count() -> int:

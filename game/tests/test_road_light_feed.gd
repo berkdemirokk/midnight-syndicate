@@ -97,6 +97,7 @@ func test_lamp_with_culled_post_does_not_streak() -> void:
 	mmi.multimesh.mesh = BoxMesh.new()
 	mmi.multimesh.instance_count = 1
 	mmi.multimesh.set_instance_transform(0, Transform3D(Basis.IDENTITY, Vector3(3.0, 0.15, -40.0)))
+	mmi.set_meta(RoadLightFeed.ORIGINS_META, PackedVector3Array([Vector3(3.0, 0.15, -40.0)]))  # as CityBuilder stores it
 	mmi.visibility_range_end = 20.0  # the chunk centre (the lamp) is 40 m away: culled
 	root.add_child(mmi)
 	add(root)  # global transforms need the tree
