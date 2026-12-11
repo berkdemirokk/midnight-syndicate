@@ -1,0 +1,86 @@
+extends "res://devtools/capture_scenario.gd"
+## Quality frames for Dolapdere (hill loop): the real race scene (autopilot, 3 rivals), no HUD. A grid chase view, then
+## fixed free cameras on the racing line (metres along the line, yaw off the race direction, pitch up) on the flat
+## Irmak run and on the 6-8 % climb (s 850-1050) and descent (s 1550-2000), where the facades meet the slope: the same
+## cameras before and after a wall change. Shots: dolapdere_<tod>_<view>[_low]. Option: --tod=day|sunset|night.
+
+const SCENE: String = "res://race/race_scene.tscn"
+const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
+const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
+const TRACK: String = "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn"
+const SETTLE_FRAMES: int = 150
+const EYE_M: float = 1.4
+const VIEWS: Array[Dictionary] = [
+	{"name": "irmak_run", "s": 300.0, "yaw": 0.0, "pitch": 6.0},
+	{"name": "climb_run", "s": 880.0, "yaw": 0.0, "pitch": 9.0},
+	{"name": "climb_wall_left", "s": 940.0, "yaw": -50.0, "pitch": 12.0},
+	{"name": "climb_wall_right", "s": 960.0, "yaw": 50.0, "pitch": 12.0},
+	{"name": "descent_run", "s": 1600.0, "yaw": 0.0, "pitch": 2.0},
+	{"name": "descent_wall_left", "s": 1750.0, "yaw": -50.0, "pitch": 10.0},
+	{"name": "descent_wall_right", "s": 1780.0, "yaw": 50.0, "pitch": 10.0},
+]
+
+
+func run() -> void:
+	var only: String = ""
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--tod="):
+			only = a.trim_prefix("--tod=")
+	tree.auto_accept_quit = false
+	for tod: String in (PackedStringArray(["day", "night"]) if only == "" else PackedStringArray([only])):
+		await _one(tod)
+
+
+func _suffix() -> String:
+	return "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
+
+
+func _one(tod: String) -> void:
+	var cfg := RaceConfig.new()
+	cfg.use_garage_paint = false
+	cfg.autopilot = true
+	cfg.laps = 2
+	cfg.opponent_count = 3
+	cfg.rival_mix = true
+	cfg.track_scene = TRACK
+	cfg.car_scene = CAR_SCENE
+	cfg.car_spec_path = CAR_SPEC
+	cfg.time_of_day = tod
+	var race: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
+	race.config = cfg
+	tree.root.add_child(race)
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.wait_seconds(6.0)  # the route warm-up fly-through covers the first frames
+	if race.dev_track_used or race.dev_car_used or race.track == null or race.player == null:
+		cap.fail("%s: dev track or car used, or no track" % tod)
+		race.queue_free()
+		return
+	var car: Node3D = race.player
+	var fwd: Vector3 = -car.global_transform.basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var right: Vector3 = fwd.cross(Vector3.UP)
+	var at: Vector3 = car.global_position
+	race.hud.visible = false
+	var shots: Array = [
+		["grid", at - fwd * 5.2 - right * 0.6 + Vector3.UP * 0.75, at + fwd * 30.0 + Vector3.UP * 3.5, 62.0],
+	]
+	for v: Dictionary in VIEWS:
+		var p: Vector3 = race.track.get_point_at(float(v["s"]))
+		var t: Vector3 = race.track.get_tangent_at(float(v["s"]))
+		t.y = 0.0
+		var dir: Vector3 = t.normalized().rotated(Vector3.UP, deg_to_rad(float(v["yaw"])))
+		var eye: Vector3 = p + Vector3.UP * EYE_M
+		shots.append([str(v["name"]), eye, eye + dir * 40.0 + Vector3.UP * 40.0 * tan(deg_to_rad(float(v["pitch"]))), 62.0])
+	for s: Array in shots:
+		var cam := Camera3D.new()
+		cam.fov = float(s[3])
+		race.add_child(cam)
+		cam.global_transform = Transform3D(Basis.looking_at((s[2] as Vector3) - (s[1] as Vector3), Vector3.UP), s[1] as Vector3)
+		cam.make_current()
+		await cap.wait_frames(6)
+		await cap.shot("dolapdere_%s_%s%s" % [tod, s[0], _suffix()])
+		cam.queue_free()
+		await cap.wait_frames(2)
+	race.queue_free()
+	await cap.wait_frames(5)

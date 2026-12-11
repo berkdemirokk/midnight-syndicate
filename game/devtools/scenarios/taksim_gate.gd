@@ -21,6 +21,9 @@ const VIEWS: Array[Dictionary] = [
 	## telephoto (FOV 24) on facades 50-100 m ahead: the LOD1 band (35-110 m on Low) at a size where its relief can be judged
 	{"name": "otel_lod1_tele", "s": 1200.0, "yaw": 6.0, "pitch": 9.0, "fov": 24.0},
 	{"name": "cumhuriyet_lod1_tele", "s": 260.0, "yaw": -6.0, "pitch": 9.0, "fov": 24.0},
+	## the hero tram (TaksimTram.TRAM_S 650, centre rails): from behind at 25 m and its face from 28 m ahead (LOD0 on Low)
+	{"name": "tram_rear", "s": 625.0, "yaw": 4.0, "pitch": 2.0, "fov": 50.0},
+	{"name": "tram_face", "s": 678.0, "yaw": 176.0, "pitch": 2.0, "fov": 50.0},
 ]
 
 
