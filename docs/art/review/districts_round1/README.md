@@ -15,3 +15,16 @@ Rows, top to bottom: day Low, night Low, High night. Base frames were taken at t
 
 Low budget: ≤ 250 draws and ≤ 230,000 prims. Every Low frame is inside it.
 High night has no hard budget. Galata High has the most draws (369), so it is the first High target for batching.
+
+## Correction (2026-12-11): 60-frame averages
+
+The numbers above come from the single COUNTS line of each capture. The independent review pointed out that the sidecar JSON holds the 60-frame average, which is the honest number. The averages below come from `perf.draw_calls` / `perf.primitives` (RTX 5060 Ti desktop, phone_profile false, render scale 0.67). Low frames stay inside 250 draws / 230,000 prims. High night is heavier than the single-frame line said. Which counter is the budget is still open as BLOCKERS B23.
+
+| District | Low day | Low night | High night | High night before (districts_base) |
+|---|---|---|---|---|
+| Maslak | 132 / 132,445 | 135 / 137,080 | 240 / 255,741 | 239 / 253,387 |
+| Galata | 197 / 144,835 | 199 / 143,565 | 369 / 235,980 | 376 / 286,360 |
+| Yildirim | 201 / 151,681 | 206 / 151,677 | 405 / 253,904 | 397 / 320,052 |
+| Dolapdere | 193 / 164,260 | 195 / 161,272 | 384 / 299,404 | 365 / 309,385 |
+| Taksim | 175 / 200,754 | 178 / 203,541 | 401 / 355,803 | 394 / 353,413 |
+| Nisantasi | 166 / 175,226 | 188 / 180,814 | 403 / 393,317 | 385 / 376,477 |
