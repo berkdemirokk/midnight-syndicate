@@ -88,6 +88,7 @@ const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
 const TAIL_AUTO: int = -1  ## apply() asks led_tail_lamps(car)
 const TAIL_PLAIN: int = 0  ## one uniform red glow (the only look until 2026-12-03): bulb lamps
 const TAIL_LED: int = 1  ## LED rows by projection (_led_lamp)
+const RING_LAMP_CARS: PackedStringArray = ["kestrel_vanta"]  ## round ring tail lamps (glowing torus, dark centre): LED rows would stripe the ring, so a plain glow
 const TAIL_BULB_SEGMENT: String = "heritage"  ## CarBrands segment whose cars keep bulb lamps: the vintage maker
 ## LED rows: one segment of one row is one tile of _led_map(). Measured on the ten cars' LOD0 lamps (2026-12-03): the lamp
 ## clusters are 12 to 14 cm tall (five rows), the light bars 3 to 7 cm (one or two), the tallest lamp 27 cm (ten).
@@ -179,6 +180,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 ## catalog (police, traffic, the project-made sedans). A caller that knows better passes TAIL_PLAIN or TAIL_LED to apply().
 static func led_tail_lamps(car: Node) -> bool:
 	var id: String = CarBadge.car_id_of(car)
+	if RING_LAMP_CARS.has(id):
+		return false
 	return id != "" and str(CarBrands.brand(id).get("segment", TAIL_BULB_SEGMENT)) != TAIL_BULB_SEGMENT
 
 

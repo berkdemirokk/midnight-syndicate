@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Living parts (Lane B, NFS/Asphalt study 2026-12-08): a dim glow ring on each brake disc's friction zone after hard
 ## braking from speed only, gone a few seconds later; flat wheel-face plates get none; a model node named "wing" tilts
-## up under braking.
+## up under braking (tested on a synthetic wing; Lumessa has none).
 
 const CARS: PackedStringArray = ["kestrel_strike", "noctra_sable"]
 const FLAT_PLATE_CARS: PackedStringArray = ["bosfor_sahil", "bosfor_moda"]  ## added brakes are the flat wheel face
@@ -61,11 +61,20 @@ func test_flat_wheel_face_plates_never_glow() -> void:
 
 
 func test_wing_tilts_under_braking() -> void:
-	var car: ArcadeCar = _build("kestrel_vanta")  # its stock rear wing ships as the "wing" node (prepare node_boxes)
+	## No catalog car ships a "wing" node any more (Lumessa has none, as its design sheet), so the behaviour is tested on a
+	## car with a synthetic wing node added to its model, bound by a CarVisual the way a model wing is bound by name.
+	var car: ArcadeCar = _build("kestrel_strike")
 	await frames(2)
-	var cv: CarVisual = car.get_node(CarFactory.CAR_VISUAL_NAME) as CarVisual
-	check(cv._wing is MeshInstance3D, "kestrel_vanta binds its model wing node")
-	if not cv._wing is MeshInstance3D:
+	var model: Node3D = (car.get_node(CarFactory.CAR_VISUAL_NAME) as CarVisual)._model
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.name = CarVisual.WING_NAME
+	node.mesh = BoxMesh.new()
+	model.add_child(node)
+	var cv: CarVisual = CarVisual.new()
+	car.add_child(cv)
+	cv.setup(car, model)
+	check(cv._wing == node, "the synthetic wing node is bound by name")
+	if cv._wing != node:
 		await cleanup(_spawned)
 		return
 	var wing: Node3D = cv._wing
@@ -75,4 +84,13 @@ func test_wing_tilts_under_braking() -> void:
 		cv._update_living_parts(0.1)
 	var pitch: float = rad_to_deg(wing.basis.get_euler().x)
 	check(absf(pitch - cv.wing_brake_deg) < 1.0, "wing at %.1f deg under full braking, expected %.1f" % [pitch, cv.wing_brake_deg])
+	await cleanup(_spawned)
+
+
+func test_lumessa_has_no_wing() -> void:
+	var car: ArcadeCar = _build("kestrel_vanta")  # the design sheet has no rear wing
+	await frames(2)
+	var cv: CarVisual = car.get_node(CarFactory.CAR_VISUAL_NAME) as CarVisual
+	check(cv._wing == null, "kestrel_vanta binds a wing node")
+	check(car.find_child(CarVisual.WING_NAME, true, false) == null, "kestrel_vanta ships a node named wing")
 	await cleanup(_spawned)

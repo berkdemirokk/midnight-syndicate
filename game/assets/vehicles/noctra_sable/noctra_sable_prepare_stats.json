@@ -1,27 +1,27 @@
 {
  "car_id": "noctra_sable",
- "source": "assets_src/third_party/vinish_cars/retopo/track-day-coupe-retopo.glb",
+ "source": "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb",
  "lod0": {
-  "tris": 94545,
+  "tris": 124187,
   "tris_by_node": {
-   "body": 28991,
-   "brake_FL": 2353,
-   "brake_FR": 2352,
-   "brake_RL": 2288,
-   "brake_RR": 2288,
+   "body": 48300,
+   "brake_FL": 2120,
+   "brake_FR": 2120,
+   "brake_RL": 2120,
+   "brake_RR": 2120,
    "col_body": 90,
-   "exhaust": 3864,
-   "glass": 4046,
-   "interior": 7787,
-   "lights_front": 788,
-   "lights_rear": 752,
-   "plate_rear": 2,
-   "trim": 17698,
-   "underbody": 1748,
-   "wheel_FL": 4874,
-   "wheel_FR": 4874,
-   "wheel_RL": 4875,
-   "wheel_RR": 4875
+   "exhaust": 104,
+   "glass": 1936,
+   "interior": 2832,
+   "lights_front": 856,
+   "lights_rear": 1500,
+   "plate_rear": 10,
+   "trim": 9583,
+   "underbody": 512,
+   "wheel_FL": 12304,
+   "wheel_FR": 12304,
+   "wheel_RL": 12688,
+   "wheel_RR": 12688
   },
   "slots_by_node": {
    "body": [
@@ -102,33 +102,33 @@
   "material_count": 13,
   "box": [
    [
-    -1.0725833177566528,
-    -2.28664493560791,
+    -1.002738118171692,
+    -2.2920000553131104,
     0.0
    ],
    [
-    1.0725833177566528,
-    2.319999933242798,
-    1.2994999885559082
+    1.0027424097061157,
+    2.0799999237060547,
+    1.3250000476837158
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24604,
+  "tris": 22805,
   "tris_by_node": {
-   "body": 7247,
+   "body": 12072,
    "col_body": 90,
-   "glass": 808,
-   "interior": 3893,
-   "lights_front": 482,
-   "lights_rear": 376,
-   "trim": 7938,
-   "wheel_FL": 942,
-   "wheel_FR": 943,
-   "wheel_RL": 942,
-   "wheel_RR": 943
+   "glass": 386,
+   "interior": 848,
+   "lights_front": 425,
+   "lights_rear": 748,
+   "trim": 2240,
+   "wheel_FL": 1476,
+   "wheel_FR": 1476,
+   "wheel_RL": 1522,
+   "wheel_RR": 1522
   },
   "slots_by_node": {
    "body": [
@@ -181,31 +181,31 @@
   "material_count": 8,
   "box": [
    [
-    -1.069738745689392,
-    -2.28664493560791,
-    -0.0013274848461151123
+    -1.0027236938476562,
+    -2.2894139289855957,
+    -0.002714604139328003
    ],
    [
-    1.069738745689392,
-    2.321607828140259,
-    1.3015400171279907
+    1.0027236938476562,
+    2.079833507537842,
+    1.3250001668930054
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 7978,
+  "tris": 6013,
   "tris_by_node": {
-   "body": 2736,
+   "body": 2656,
    "col_body": 90,
-   "glass": 404,
-   "lights_rear": 90,
-   "trim": 2865,
-   "wheel_FL": 448,
-   "wheel_FR": 449,
-   "wheel_RL": 448,
-   "wheel_RR": 448
+   "glass": 192,
+   "lights_rear": 179,
+   "trim": 400,
+   "wheel_FL": 614,
+   "wheel_FR": 614,
+   "wheel_RL": 634,
+   "wheel_RR": 634
   },
   "slots_by_node": {
    "body": [
@@ -245,19 +245,18 @@
   "material_count": 5,
   "box": [
    [
-    -1.0905818939208984,
-    -2.28664493560791,
-    -0.0026562511920928955
+    -1.0025310516357422,
+    -2.2895255088806152,
+    -0.0023996829986572266
    ],
    [
-    1.0905818939208984,
-    2.318281888961792,
-    1.2726707458496094
+    1.0021458864212036,
+    2.079833507537842,
+    1.3211336135864258
    ]
   ],
   "stray_verts_moved": {
-   "body": 12,
-   "trim": 30
+   "trim": 2
   },
   "tail_pipes": 0
  }

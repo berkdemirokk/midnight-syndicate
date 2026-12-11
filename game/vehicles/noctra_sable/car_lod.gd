@@ -58,6 +58,8 @@ func _ready() -> void:
 	if maker_car != "":
 		CarBadge.attach(self, maker_car)
 		BrandPaint.apply_caliper(self, maker_car)
+		if CarBrands.MODEL_RIM.has(maker_car):
+			CarMaterials.set_rim_color(self, CarBrands.default_rim(maker_car))
 
 
 ## LOD0 and LOD1 draw batching (docs/design/CAR_AUDIT.md): underbody into trim, wheels and brakes into one skinned mesh

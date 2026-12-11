@@ -323,6 +323,14 @@ func test_bulb_tail_lamps_stay_plain() -> void:
 	forced.free()
 
 
+## Lumessa's round ring lamps (glowing torus, dark centre) keep the plain glow: LED rows would stripe the ring.
+func test_ring_lamp_car_stays_plain() -> void:
+	var ring: CarLod = _car("res://vehicles/kestrel_vanta/kestrel_vanta.tscn")
+	check(not CarMaterials.led_tail_lamps(ring), "the ring-lamp car gets LED rows")
+	CarMaterials.apply(ring)
+	check(_is_plain_lamp(_material(ring, "M_LightRear")), "the ring lamp is not the plain glow")
+	ring.free()
+
 
 ## Barcelona races swap the number picture of one car only (M_Plate is per car); Istanbul keeps the cars' own plates.
 func test_city_plate_picture_is_per_car() -> void:

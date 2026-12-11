@@ -52,8 +52,8 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_vanta", "scene": "res://vehicles/kestrel_vanta/kestrel_vanta.tscn",
 		"spec": "res://vehicles/specs/kestrel_vanta.tres", "name": "Kestrel Vanta",
-		"len": 4.456, "width": 2.145, "height": 1.16,  # source GLB bounding box (metres), mid-engine-supercar.glb
-		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+		"len": 4.445, "width": 1.984, "height": 1.358,  # built LOD0 box (metres), Lumessa: original body from parameters (assets_src/vehicles/hero_bodies/lumessa)
+		"axle": 1.32, "front_r": 0.385, "rear_r": 0.405, "wheelbase": 2.64,
 	},
 	{
 		"id": "noctra_meridian", "scene": "res://vehicles/noctra_meridian/noctra_meridian.tscn",
@@ -142,7 +142,7 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "noctra_sable", "scene": "res://vehicles/noctra_sable/noctra_sable.tscn",
 		"spec": "res://vehicles/specs/noctra_sable.tres", "name": "Noctra Sable R",
-		"len": 4.607, "width": 2.145, "height": 1.30,  # source GLB bounding box (metres), track-day-coupe.glb
+		"len": 4.372, "width": 2.005, "height": 1.325,  # built LOD0 box (metres), Kagero: original body from parameters (assets_src/vehicles/hero_bodies/kagero)
 		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
 	},
 	{
@@ -204,11 +204,11 @@ const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
 const HERO_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a project-made model: no vertex colours
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
-const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent", "kestrel_vanta", "noctra_sable", "bosfor_yildirim"]  ## no tail_cell in their config: the rear lamp faces carry no UVs (Lumessa, Kagero, Aurelion: own lamps from assets_src/vehicles/hero_signatures, LOD0-2)
+const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent", "kestrel_vanta", "noctra_sable", "bosfor_yildirim"]  ## no tail_cell in their config: the rear lamp faces carry no UVs (Lumessa, Aurelion: own lamps from assets_src/vehicles/hero_signatures, LOD0-2; Kagero: lamps modelled in its own body builder, assets_src/vehicles/hero_bodies/kagero)
 ## Of those, the vintage cars ("tail_cell": null in their config): round bulb lamps, one plain red glow. The other thirteen are
 ## modern cars and get LED rows by projection (CarMaterials.TAIL_LED). The list is the expected result; the engine reads
-## the maker's segment in the brand table, not a list.
-const BULB_TAIL: PackedStringArray = ["bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]
+## the maker's segment in the brand table, with one exception: Lumessa's ring lamps (CarMaterials.RING_LAMP_CARS, a glowing torus that LED rows would stripe, is a short per-car list).
+const BULB_TAIL: PackedStringArray = ["kestrel_vanta", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]
 const ANISO: int = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
 const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_kivilcim", "kestrel_apex"]

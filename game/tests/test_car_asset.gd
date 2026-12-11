@@ -7,9 +7,9 @@ const REQUIRED: PackedStringArray = [
 	"body", "glass", "trim", "interior", "underbody", "exhaust", "plate_rear", "lights_front", "lights_rear",
 	"wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "brake_FL", "brake_FR", "brake_RL", "brake_RR", "col_body",
 ]
-const LEN_M: float = 4.607  ## along Z, nose at +Z (track-day-coupe.glb bounding box)
-const WIDTH_M: float = 2.145  ## along X
-const HEIGHT_M: float = 1.30  ## along Y
+const LEN_M: float = 4.372  ## along Z, nose at +Z (built LOD0 box of the Kagero body, assets_src/vehicles/hero_bodies/kagero)
+const WIDTH_M: float = 2.005  ## along X
+const HEIGHT_M: float = 1.325  ## along Y
 const SIZE_TOL: float = 0.03
 const FRONT_AXLE_M: float = 1.32
 const FRONT_RADIUS_M: float = 0.33
