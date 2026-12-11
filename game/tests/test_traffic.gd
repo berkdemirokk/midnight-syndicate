@@ -190,6 +190,43 @@ func test_rival_leaves_parked_traffic() -> void:
 	await _rival_meets_traffic(8.0, 0.0, 0.0, 900, "rival_standstill", false)
 
 
+## A traffic car pinned against something while it is free to drive (the Dolapdere hairpin kerb: 0.1 m/s for the rest of
+## the race, the field queued behind it) is respawned like a lost car instead of blocking the street.
+func test_wedged_traffic_respawns() -> void:
+	var city: CityBuilder = await _load_city()
+	var racer: ArcadeCar = _make_car(0.95, 1)
+	var cars: Array[ArcadeCar] = [racer]
+	var traffic := TrafficSystem.new()
+	traffic.count_override = 1
+	traffic.oncoming_fraction = 0.0
+	city.add_child(traffic)
+	traffic.setup(city, racer, cars)
+	await frames(TrafficSystem.WARMUP_TICKS + 2)
+	var c: TrafficCar = traffic.cars[0]
+	var s0: float = 600.0
+	c.place(city, s0)
+	var t0: Vector3 = city.get_tangent_at(s0)
+	var block := StaticBody3D.new()  # a wall across its lane, 4 m ahead
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6.0, 3.0, 0.5)
+	shape.shape = box
+	block.add_child(shape)
+	add(block)
+	block.global_transform = Transform3D(Basis.looking_at(t0, Vector3.UP), c.global_position + t0 * 4.0 + Vector3.UP * 0.5)
+	var r0: int = traffic.respawns
+	var moved_tick: int = -1
+	for i: int in roundi((TrafficSystem.LOST_TIME_S + 3.0) * HZ):
+		await frames(1)
+		if traffic.respawns > r0:
+			moved_tick = i
+			break
+	metric("wedged_respawn_s", snappedf(float(moved_tick) / HZ, 0.01))
+	check(moved_tick >= 0, "a traffic car wedged on a wall was never respawned")
+	check(c.global_position.distance_to(block.global_position) > 20.0, "the respawned car is still at the wall")
+	await cleanup([traffic, racer, block, city] as Array[Node])
+
+
 func test_five_ai_race_with_traffic_finishes() -> void:
 	var city: CityBuilder = await _load_city()
 	var manager := RaceManager.new()
