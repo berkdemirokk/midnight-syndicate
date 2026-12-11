@@ -52,7 +52,7 @@ const ROAD_TONE: Dictionary = {
 		# 0.75 (x1.25, picked on a lavapipe Bogaz frame) washed every Low day road to pale concrete on the RTX frames
 		# (gpu_verify 20261203_191912, Yildirim luma 62 -> 97). 0.5 with the day scan contrast (restore lane 2): grain, not concrete.
 		# Bogaz 0.72 (round 2, 2026-12-11): the open sea-front road read charcoal next to the sunlit quay; mid-grey asphalt, still 0.082 albedo.
-		"low": {"default": 0.5, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
+		"low": {"default": 0.5, "istanbul_maslak": 0.44, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
 	# Bogaz Medium/High 2.5 (moonlit night_env, 2026-12-11): away from the lamps the wet road was pure black (0,0,0) under the
@@ -131,14 +131,17 @@ const TRACK_HOURS: Dictionary = {
 	# 0.42 (day/sunset value) keeps the mirror on the puddles and the streaks.
 	# Maslak feel pass (2026-12-08): the tower canyon read dark and cool by day and at sunset on the Low phone frames;
 	# a higher sun reaches the street, warm fill lifts the shaded glass, finer asphalt grain (see Bogaz).
-	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.92, 0.8), "sun_energy": 3.5, "ambient_energy": 1.45, "ambient_color": Color(0.9, 0.88, 0.88),
-		"exposure": 1.15, "grade_contrast": 1.1, "grade_saturation": 1.16, "fog_density": 0.4, "road_tile_scale": 0.7},
+	# Maslak art pass (2026-12-11): the Low day road read as a pale flat slab; ROAD_TONE low 0.44 (the real-asphalt floor) and
+	# scan contrast 1.6 give dark grainy asphalt (1.75 and 2.0 pushed the scan's olive tint); road_specular 0.12 and ambient 1.25 (was 1.45) take the pale lift off it.
+	"istanbul_maslak": {"day": {"sun_elevation_deg": 56.0, "sun_color": Color(1.0, 0.92, 0.8), "sun_energy": 3.5, "ambient_energy": 1.25, "ambient_color": Color(0.9, 0.88, 0.88),
+		"exposure": 1.15, "grade_contrast": 1.1, "grade_saturation": 1.16, "fog_density": 0.4, "road_tile_scale": 0.7, "road_scan_contrast": 1.6, "road_specular": 0.12},
 		"sunset": {"sun_elevation_deg": 22.0, "sun_energy": 3.4, "ambient_energy": 1.5, "ambient_color": Color(0.82, 0.7, 0.62), "exposure": 1.15, "grade_contrast": 1.08, "grade_saturation": 1.2, "road_tile_scale": 0.7},
 		"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4}},
 	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
-	"istanbul_galata": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3}},
+	# Galata day (concept pass 2026-12-11): the pale setts glared beige-white under the sun next to the car; darker, grainier granite.
+	"istanbul_galata": {"day": {"sett_albedo": 0.34, "sett_contrast": 1.5}, "night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3}},
 	# Dolapdere night (2026-12-08 lead merge): the hero pass grade (ambient 0.3, exposure 0.86) + the Yildirim anti-column wet settings (mirror 0.55, vertical streak off)
 	# Feel-first (2026-12-08, owner after the iPhone test: open streets, not dark canyons): ambient 0.3 -> 0.42, exposure 0.86 -> 0.92 so the
 	# facades read as buildings, not one black mass on the phone; the wet-road values stay as they were.

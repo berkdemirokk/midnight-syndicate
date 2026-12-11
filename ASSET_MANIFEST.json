@@ -32637,6 +32637,688 @@
       "notes": "Atlas of four Ortakoy house fronts (512x1024 each), packed by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the owner-made ChatGPT elevations assets_src/ai_generated/chatgpt/ortakoy_facades/facade_01 to facade_04 (flat light, no text or logos); shop interiors behind the glass are taken from the project's own facade_row pictures. Shop glass cut as whole panes (2026-12-11 round 2: the ragged glass mask tore the pasted interior into strips)."
     },
     {
+      "id": "photo_front_dolapdere_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/dolapdere_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dolapdere_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 706782,
+      "sha256": "80c8db89cf016a4699beed340745fe633193673da3041fc66ed0760fd055a2b0",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_dolapdere_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/dolapdere_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_dolapdere_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/dolapdere_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dolapdere_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 294908,
+      "sha256": "69e4064e48bccc54e46054d3e69a027d83b6987a284387c4b31041ef597de226",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_dolapdere_rows.py from the dolapdere photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 896541,
+      "sha256": "6efca0ec17cf76af0067434e698945ff2640bd44dde5845e09b3a42c593eff76",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_galata_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/galata_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_galata_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 885539,
+      "sha256": "f0867c0b3b952f67a78eceb6d4b2c195f15d1d925da4caf46faaae19a3793602",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 345996,
+      "sha256": "b5df147914008fbf590b48e38c7cee922b52a449aaa8bba73d70cfc0f5e2cc9d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 448134,
+      "sha256": "b429e90b0a84f095cbe64b6f885f5fa9c736ca656ff2db6d487e8609b55e41a7",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1786072,
+      "sha256": "ef910a2425e474e76ed60af540922fe6c3cd9c231635312c5f7711cbaccf5a43",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 799595,
+      "sha256": "1e7d8e2c7270f64f31b0206f69bdbe0486490b3c885b39e39b70edd99fa37727",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 889996,
+      "sha256": "61bce0b3eb226fc308602e647b3f3f14c21cb713e170adb1766ce2dcb04d2362",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_galata_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/galata_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_galata_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 878743,
+      "sha256": "618b2f2765db308f9613ef6d72c9ea55e69350cbac7e759faf467898d725f133",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 321569,
+      "sha256": "13ae80aed59f285c56ade3affe64b65a90cdb414052726438d1b22a232d08f9f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 441473,
+      "sha256": "121896ef545d3a6b2a2a0932e61152a755b5a25433ca24e11e4eb1aedd2ceaab",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1785060,
+      "sha256": "1b940d34c9fa2264b399804dc61dbd1f9284029c592772acb494c0f55dad1d23",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 782954,
+      "sha256": "b9d792a33628c60f56759f49a6572755bb38d55b263ed52ffc54117e3cbfaa09",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_maslak_row_01_curtain",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_01_curtain.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_01_curtain.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 218059,
+      "sha256": "52a1351a8c923292971bbf362872e59f39b7b7fb68b64bbfec39dd4e8a66aaa6",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_maslak_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/maslak_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_maslak_row_01_curtain_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_01_curtain_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_01_curtain_night.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 168589,
+      "sha256": "ea9de50f0223e45d40cd86c9d499cc0791a69c32c591ff9fdcf05aaa912edb0b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_maslak_rows.py from the maslak photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_nisantasi_shop_cards",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/nisantasi_shop_cards.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "nisantasi_shop_cards.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 224529,
+      "sha256": "7e89d20da68f55395f810db84f02c21ff26aec69013e20e2ca633a14eeb1f160",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_nisantasi_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/nisantasi_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_taksim_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/taksim_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 779527,
+      "sha256": "76afa61d2fe8984861a31a22897f8949b8cebcb4b7a0f9d72422ee2570cd4ba9",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_taksim_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/taksim_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_taksim_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/taksim_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_row_01_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 117155,
+      "sha256": "5507550282962f62c786e9b3865c63629a1b4c9aabd2e5eb09123aaf54673f41",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_taksim_rows.py from the taksim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 635611,
+      "sha256": "c286ac879940adc8c0dbb54a92a3ebde171bc12a3ac39395c53be5266377e43a",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/yildirim_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 637251,
+      "sha256": "a4a06914452b536505845035b6fe441a73b2ef5b292cfa41378b7a9c2f31715b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 304513,
+      "sha256": "124a593ef4287e4ccdf6b4cab288b30e5813140008a84f95574269e5632a996d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 396122,
+      "sha256": "59818375e11b2a469a381a1d57c629707ed3d7190c82762b53a93c93d28729d2",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 884736,
+      "sha256": "aec1db44e3fd58bf5e0b1a4e1bed5cca5b7cced73314845ad62d78fe5db2f429",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 597659,
+      "sha256": "0c15086805d5b9df9dd4714b614d6c68890bc0bff1c020fab4462478cd859b73",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 645068,
+      "sha256": "bff8980ca1699f9ee23282cae8acf35f1226f5476f45414bf407b97c7a0dbaa0",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/yildirim_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 649634,
+      "sha256": "bf12fb903558ceceaec611961ffec16aa8c4503892826ba6aba5de4c1ad9251f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 327184,
+      "sha256": "b4021412c21d0b46adcf7b58801cca30e4419543f2136e338cc7569d68e6591d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 397543,
+      "sha256": "3809f5339990c10f5a6a51e4bcdd6e3d0aff9254f4895fc2d80d0d2ac387be54",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 897278,
+      "sha256": "a12d3d9f614601a786f63564072ae77fb5bdd461dc6a951b1fc045549b3d3dfa",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 611903,
+      "sha256": "37c36a077f1094ea486473fcac484c81c377f8cc21c83704a69daf45b3c041a4",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
       "id": "yali_photo_yali_a",
       "kind": "texture",
       "path": "game/assets/world/kits/landmarks/yali_photo/yali_a.jpg",
