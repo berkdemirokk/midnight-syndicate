@@ -208,6 +208,8 @@ const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bog
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
 @export var roadside_enabled: bool = true  ## kerb bollards and bend delineators (RoadsideRhythm), the near speed references
+@export var roadside_near_enabled: bool = true  ## painted kerbs, barrier panels and road studs (RoadsideNear), the nearest speed references
+@export var lane_lines_m: PackedFloat32Array = PackedFloat32Array()  ## the road model's dashed lane lines, m from the road centre, +left (build_road config lane_lines): RoadsideNear puts studs in their gaps
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
 @export var parked_seed: int = 7
 @export var parked_cell_m: float = 40.0  ## parked cars are grouped in cells this size and culled per cell
@@ -284,6 +286,7 @@ var _solid: Array[Dictionary] = []  ## {inv, half}: world-to-box transform and h
 var _dress_lap: float = 0.0
 var _dress_obs: Array[Dictionary] = []  ## {pos: Vector2, r: float}: street furniture the dressing keeps clear of
 var roadside: RoadsideRhythm = null  ## the kerb speed references of this build (tests read counts and records)
+var roadside_near: RoadsideNear = null  ## painted kerbs / barrier panels / studs; filled a physics frame after the build
 var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprint, transform and log fields
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
@@ -343,6 +346,8 @@ func _ready() -> void:
 		_build_probes(d["reflection_probes"])
 	_build_environment()
 	_apply_time_of_day()
+	if roadside_near_enabled and not _c_pos.is_empty():
+		roadside_near = RoadsideNear.build_soon(self, Settings.get_preset_id())  # a physics frame later: it measures the kerb and barrier with rays
 	TrackGuard.build_soon(self)  # a physics frame later, once the colliders above are in the space: one smooth wall in front of every seam and building box
 	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
 	stats["load_time_ms"] = load_time_ms

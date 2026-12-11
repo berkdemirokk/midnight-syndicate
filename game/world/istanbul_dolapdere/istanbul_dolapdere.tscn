@@ -12,6 +12,7 @@ layout_path = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_layout.j
 road_glb = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_road.glb"
 catalog_path = "res://assets/world/yildirim/kit/catalog.json"
 centre_path = "res://assets/world/istanbul_dolapdere/istanbul_dolapdere_centerline.json"
+lane_lines_m = PackedFloat32Array(-2.1, 2.1)
 lamp_district_scale = {
 "inis": 2.5,
 "irmak": 2.4,

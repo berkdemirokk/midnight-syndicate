@@ -91,6 +91,11 @@ Tests: full suite at the start, 1314 tests, 0 failed (headless, cloud container)
   godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=bogaz_landmarks --tods=day --views=bridge,mosque --preset=low --phone-profile
 - Commits: 6d92c422, c7d1e6c9, eacc7814, a94f9747, b5343c5b, 25cd3472, 0c666d2d and the preview-tooling commits after it. CI green on
   25cd3472 and 0c666d2d.
+## Session 2026-12-10 (cloud, no GPU): near-car speed references (branch claude/project-thread-dkgepx, commit f36aa7be, local only: not pushed, the owner decides on push/PR because a push starts CI)
+- New game/world/roadside/roadside_near.gd + roadside_paint.gdshader: painted kerb blocks on both kerbs of every CityBuilder track (red/white on bends < 140 m radius +-12 m, weathered black/white on straights, jittered lengths against strobing), the same paint on the edge barrier face (only where a ray hits the road model's structure_NN 0.18-0.45 m behind the kerb: 0 panels on City 01 and Maslak, which have no barrier), road studs on both edge lines every 8 m and in the lane-dash gaps (new CityBuilder.lane_lines_m from each build_road config, 12 scenes), glowing at night. Built a physics frame after the track from ray-measured kerb steps. No new asset.
+- Cost (headless CPU, not a device number): one MultiMesh per 48 m of lap, 6-9 in range on Medium, no shadows/colliders/lights.
+- Tests (Linux container, Godot 4.7.2 headless): test_roadside_near passes on 8 tracks (kerb fill 0.97-0.98, no paint on the road side of the kerb face); 10 related suites 68 tests, 0 failed.
+- Left: GPU look on the owner PC (docs/release/GPU_CHECK_ROADSIDE_NEAR_2026-12-10.md); lamp-pole shadows across the road were not done.
 
 ## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
