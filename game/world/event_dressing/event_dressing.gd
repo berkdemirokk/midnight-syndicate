@@ -450,7 +450,8 @@ func _board_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = BOARD_SHADER
 	m.set_shader_parameter("boards", load(BOARD_ATLAS))
-	m.set_shader_parameter("concrete", Vector3(0.2, 0.195, 0.18))  # weathered concrete: the 0.42 default read as a white slab in the sun (bogaz_mosque_day 2026-12-11)
+	m.set_shader_parameter("concrete", Vector3(0.44, 0.43, 0.4))  # times the dirty_concrete scan (mean about 0.45): weathered grey near 0.2, not a flat slab
+	m.set_shader_parameter("concrete_tex", load("res://assets/textures/cc0/dirty_concrete/basecolor.jpg"))
 	return m
 
 
