@@ -905,24 +905,28 @@ func _lod_ancestor(n: Node) -> String:
 	return ""
 
 
-## Wet road meshes (M_Asphalt on wet_asphalt.gdshader) go on the road layer, which the mirror skips.
+## Wet road meshes (M_Asphalt on wet_asphalt.gdshader) go on the road layer, which the mirror skips. MultiMeshes too: the
+## Bogaz tram rail props (a MultiMesh per kit piece, M_Cobble bed) stayed on layer 0, so the High mirror drew a material
+## that samples its own render target ("same texture in framebuffer attachment and a uniform", 33 times per warm-up).
 func _collect_road() -> void:
-	for n: Node in track.find_children("*", "MeshInstance3D", true, false):
+	for n: Node in track.find_children("*", "GeometryInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
-		var mesh: Mesh = mi.mesh
+		var mmi: MultiMeshInstance3D = n as MultiMeshInstance3D
+		var mesh: Mesh = mi.mesh if mi != null else (mmi.multimesh.mesh if mmi != null and mmi.multimesh != null else null)
 		if mesh == null:
 			continue
+		var gi: GeometryInstance3D = n as GeometryInstance3D
 		var is_road: bool = false
 		for s: int in mesh.get_surface_count():
-			var mat: Material = mi.get_surface_override_material(s)
+			var mat: Material = mi.get_surface_override_material(s) if mi != null else null
 			if mat == null:
-				mat = mesh.surface_get_material(s)
+				mat = gi.material_override if gi.material_override != null else mesh.surface_get_material(s)
 			if _is_asphalt(mat):
 				is_road = true
 				if not _road_mats.has(mat):
 					_road_mats.append(mat as ShaderMaterial)
 		if is_road:
-			mi.layers = ROAD_LAYER_BIT
+			gi.layers = ROAD_LAYER_BIT
 
 
 func _is_asphalt(mat: Material) -> bool:
