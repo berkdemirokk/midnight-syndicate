@@ -551,6 +551,8 @@ func _race(id: String, why: String) -> Dictionary:
 	while frames < cap and scene.race.state != RaceManager.State.FINISHED and not scene._pursuit_busted:
 		await get_tree().physics_frame
 		frames += 1
+		if frames == cap / 2 or frames == cap - 1:  # half the cap is about twice a normal race: dump why nobody has finished
+			_stall_dump(id, scene, frames)
 		if scene.race.state != RaceManager.State.RACING:
 			continue
 		for car: ArcadeCar in scene.cars:
@@ -691,6 +693,21 @@ func _race(id: String, why: String) -> Dictionary:
 
 ## At a stuck reset: heading error vs the track (deg, + = nose to the right of the line), forward speed (m/s), the track
 ## sample index, and the collider 3 m to each side and ahead at bumper height ("" = nothing hit).
+## A race still running at half the frame cap (pursuit_wharf_survive 2026-12-11 ran to the cap once, results [] for every car,
+## stuck 0, and did not reproduce in five replays): one line with the tree pause, the race state and clock, and each
+## racer's lap counter (laps, gates in order this lap, quarter, distance, last lap start), so the next sample names the cause.
+func _stall_dump(id: String, scene: RaceScene, frames: int) -> void:
+	var race: RaceManager = scene.race
+	if race == null or race.state == RaceManager.State.FINISHED:
+		return
+	var cars: Array = []
+	for r: RaceManager.Racer in race._racers:
+		cars.append([r.display_name, "P" if r.is_player else "R", r.laps, r.gates, r.seg, roundi(r.distance), snappedf(r.lap_start, 0.1), r.finished,
+			roundi(r.car.speed_kmh) if is_instance_valid(r.car) else -1])
+	print("CAREER_BOT_STALL %s frames=%d paused=%s state=%d race_t=%.1f laps=%d finish_deadline=%.1f busted=%s cars=%s" % [id, frames,
+		get_tree().paused, race.state, race.race_time, race.total_laps, race._finish_deadline, scene._pursuit_busted, JSON.stringify(cars)])
+
+
 func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
 	var b: Basis = car.global_transform.basis
 	var fwd: Vector3 = -b.z
