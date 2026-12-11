@@ -34,6 +34,9 @@ func _rig(with_camera: bool) -> void:
 	if with_camera:
 		_cam = ChaseCamera.new()
 		_cam.target = _car
+		# a scratch store that is never written: the rig starts on DEFAULT_VIEW, whatever view the user's profile saved
+		# (a saved "bumper" put the hood test's camera 2.35 m out at the nose)
+		_cam.view_store_path = VIEW_UNSAVED_STORE
 		_nodes.append(add(_cam))
 
 
@@ -675,6 +678,7 @@ func test_finish_orbit_circles_car_at_orbit_radius() -> void:
 
 
 const VIEW_TEST_STORE: String = "user://test_camera_view.cfg"
+const VIEW_UNSAVED_STORE: String = "user://test_camera_view_unsaved.cfg"  ## no test saves here: _rig starts on DEFAULT_VIEW
 
 
 func test_camera_view_cycles_and_is_saved() -> void:
