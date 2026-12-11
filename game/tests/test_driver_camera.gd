@@ -223,7 +223,7 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	check(_cam.nitro_kick > 0.9, "nitro kick eased to about 1 while nitro is active")
 	var fov_kick: float = _cam.fov - _cam.compute_base_fov()
 	metric("fov_nitro_kick_deg", fov_kick)
-	check(fov_kick > 4.0, "FOV rises further while nitro is active (deg)")
+	check(fov_kick > 2.0, "FOV rises further while nitro is active (deg; nitro_fov_kick 3 since 2026-12-11)")
 	check(_cam.fov <= _cam.fov_cap_deg() + 0.001, "FOV stays under the phone cap at speed plus nitro")
 	Input.action_release("nitro")
 	await frames(180)

@@ -25,7 +25,10 @@ const SETS: Dictionary = {
 	# on two kit kinds keep them, mixed along the shore with the two older pictures. 512 x 1024 px a house: 6.6 by 13.2 m
 	# (13.6 stretched it 3 %), and keep_aspect scales the height with the slot width halfway. One eave line within a
 	# frontage and a shallow setback: steps between neighbours bared tall brick party walls (round 2 review).
-	"istanbul_bogaz": {"layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
+	# "near_back_m": back-row impostors (building_lod2_only, the painted LOD2 box that is the only model of a second-row
+	# building) closer to the road than this get the same row houses as the first row: 17 of them stand 19-22 m off the
+	# road, the next 39 m, so at speed they were the nearest buildings and read as flat white or blue-grey boxes.
+	"istanbul_bogaz": {"near_back_m": 30.0, "layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
 		{"match": ["bld_ahsap_row_b", "bld_yali_b"], "s_before": 860.0, "keep_aspect": true, "atlases": ["ortakoy_row_01", "ortakoy_row_02"], "w": 6.6, "h": 13.2, "storeys": 3, "depth": 7.0, "roof": 2.5, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.25, "stone": Color(0.62, 0.57, 0.5), "night_look": true, "facade_depth": true, "setback": 0.12, "height_vary": 0.0, "pbr": true},
 		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.1, "pbr": true}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
@@ -114,6 +117,7 @@ const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a littl
 
 var _night_look: bool = false  ## a group has night_look: warmer street light, brighter lit windows and walls after dark (Bogaz)
 var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
+var _back_rows: int = 0  ## second-row impostors replaced by row houses (near_back_m), for the tests
 var _facades: Array[ShaderMaterial] = []
 var _relief: Dictionary = {}  ## facade index -> its facade_relief.json entry (pictures with a PBR set only)
 var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m] of every row that has relief houses
@@ -155,8 +159,15 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	var fronts := Node3D.new()
 	fronts.name = "Fronts"
 	add_child(fronts)
+	var back_nth: Dictionary = {}  # asset -> how many back-row buildings of it came before (their LOD2 instance index)
 	for v: Variant in layout["instances"]:
 		var d: Dictionary = v
+		if String(d["kind"]) == "building_lod2_only":
+			var nth: int = int(back_nth.get(d["asset"], 0))
+			back_nth[d["asset"]] = nth + 1
+			if float(found.get("near_back_m", 0.0)) > 0.0:
+				_replace_back_row(track, d, nth, float(found["near_back_m"]), fronts)
+			continue
 		if String(d["kind"]) != "building":
 			continue
 		var group: Dictionary = _group_for(String(d["asset"]), float(d.get("s_offset_m", INF)))
@@ -300,6 +311,37 @@ func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) 
 ## The layout hangs AC units and box signs on the kit wall line: on a row with relief they float in front of the bays
 ## as black boxes, and an 8 m box sign ran across the Ortakoy awnings and canopies (the rows carry their own fascia and
 ## blade signs). Their MultiMesh instances on such a frontage are collapsed (the layout and the other tracks keep them).
+## A near back-row building has no kit root: a bare Node3D at its layout transform stands in for it, and its LOD2 instance
+## in the SecondRow batch (`nth` of its asset in layout order, as city_builder fills it) is scaled to nothing once the row
+## is placed; its collider stays. With the ends in the corridor the impostor stays.
+## shortcut: the instance is found by layout order, not read back (a MultiMesh reads back as identity on the headless
+## renderer); upgrade if second_row_cell_m is ever set on Bogaz, which renames the batches.
+func _replace_back_row(track: Track, d: Dictionary, nth: int, near_m: float, parent: Node3D) -> void:
+	var at: Vector3 = _vec(d["position"])
+	var asset: String = String(d["asset"])
+	var group: Dictionary = _group_for(asset, float(d.get("s_offset_m", INF)))
+	if absf(track.get_lateral_offset(at)) > near_m or group.is_empty() or (group["mats"] as Array).is_empty():
+		return
+	var batch: MultiMeshInstance3D = null
+	for second: Node in track.find_children("SecondRow", "Node3D", true, false):
+		batch = batch if batch != null else second.get_node_or_null(asset + "_LOD2") as MultiMeshInstance3D
+	if batch == null or nth >= batch.multimesh.instance_count:
+		return
+	var root := Node3D.new()
+	root.name = "BackRow_%03d" % _buildings.size()
+	parent.add_child(root)
+	root.global_transform = Transform3D(Basis(Vector3.UP, float(d["yaw"])), at)
+	_replace_with(group, track, root, d, parent)
+	if not _replaced.has(root):
+		root.free()  # the corridor check refused: no empty node stays behind
+		return
+	batch.multimesh.set_instance_transform(nth, Transform3D(Basis.from_scale(Vector3.ZERO), at))
+	# The impostor drew at every distance; the row must too, or the lane-end spots go empty past LOD1_END_M. Back rows
+	# have no far LOD2 batch of their own to fall back on (first rows do, in city_builder).
+	(_buildings.back() as MeshInstance3D).visibility_range_end = 0.0
+	_back_rows += 1
+
+
 func _hide_wall_units(track: Track) -> void:
 	if _relief_rows.is_empty():
 		return

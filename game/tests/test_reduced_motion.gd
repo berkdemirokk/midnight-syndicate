@@ -86,6 +86,39 @@ func test_reduced_motion_gates_speed_shake_and_nitro_kick() -> void:
 	Settings.autosave = prev_autosave
 
 
+## Corner lead and hit kick: gone with reduced motion off, leaning into the corner otherwise, and the kick dies within 1 s.
+func test_corner_lead_and_hit_kick_follow_reduced_motion() -> void:
+	var prev_motion: String = Settings.reduced_motion
+	var prev_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	var results: Array = []
+	for level: String in ["off", "high"]:
+		Settings.set_reduced_motion(level)
+		var cam := ChaseCamera.new()
+		add(cam)
+		var car := add(ArcadeCar.new()) as ArcadeCar  # in the tree: the camera reads its interpolated transform
+		car.speed_kmh = 100.0
+		cam.target = car  # set after add(), like _motion_probe
+		cam.snap()
+		var base: Vector3 = cam._look_point(Transform3D.IDENTITY)
+		car.steer_angle_rad = 0.35  # positive = right
+		cam._on_car_hit(20000.0, Vector3.ZERO)
+		for i: int in 30:
+			cam._update_feel(1.0 / 60.0)
+		var right: Vector3 = cam._dir.cross(Vector3.UP)
+		results.append([cam.kick_back_m, (cam._look_point(Transform3D.IDENTITY) - base).dot(right)])
+		for i: int in 60:
+			cam._update_feel(1.0 / 60.0)
+		results.append(cam.hit_kick)
+		cam.target = null
+		await cleanup([cam, car])
+	check(absf(results[0][0]) < 0.01 and absf(results[0][1]) < 0.01, "OFF must give no hit kick and no corner lead: %s" % [results[0]])
+	check(results[2][1] > 0.02, "high motion must lead the look point to the right on a right steer: %s" % [results[2]])
+	check(results[3] < 0.05, "hit kick must decay below 0.05 within 1 s, got %.3f" % results[3])
+	Settings.set_reduced_motion(prev_motion)
+	Settings.autosave = prev_autosave
+
+
 ## OFF freezes the showroom: the slow path and the intro dolly do not move (needs a GPU, so skipped headless).
 func test_reduced_motion_off_freezes_showroom_camera() -> void:
 	if not MainMenu.showroom_enabled:

@@ -149,6 +149,24 @@ def pipe(length_m, r):
     return h / h.max() * 2.0
 
 
+def low_order_shape(x, rpm, cut_db=6.0, lift_db=6.0):
+    """V8 high bands: cut the fixed body peaks over 400-750 Hz and lift the low engine orders (centre: order 2.5, never
+    below 250 Hz).
+
+    The loop is resampled by pitch_scale in the game, so whatever sits at a fixed frequency here moves with rpm and
+    reads as a whine, while the low orders follow the rpm audibly. The lift stays at 250 Hz or above because a phone
+    speaker plays nothing under about 150-200 Hz: a lift centred lower would only cost level on the phone. The cut is a
+    flat -cut_db plateau (360-830 Hz, so -6 dB holds at both ends of 400-750) with soft skirts, and the lift is narrow
+    (sigma 0.3 octave), so the two do not overlap and the lift cannot cancel the cut. Smooth in log frequency, so no
+    line is notched against its neighbour."""
+    lf = np.log2(np.maximum(FREQS, 1.0))
+    edge = 0.12  # octaves of skirt on each side of the plateau
+    plateau = (1.0 / (1.0 + np.exp(-(lf - math.log2(360.0)) / (edge / 4)))) * (1.0 / (1.0 + np.exp((lf - math.log2(830.0)) / (edge / 4))))
+    cut = -cut_db * plateau
+    lift = lift_db * np.exp(-0.5 * ((lf - math.log2(max(rpm / 60.0 * 2.5, 250.0))) / 0.3) ** 2)
+    return np.fft.irfft(np.fft.rfft(x) * 10 ** ((cut + lift) / 20.0), n=N)
+
+
 def build(eng, band, load, rng):
     e = ENGINES[eng]
     on = load == "on"
@@ -237,6 +255,8 @@ def build(eng, band, load, rng):
         m = mix / (np.max(np.abs(mix)) + 1e-9)
         mix = np.tanh(d * m) / math.tanh(d)
     mix = character(mix, eng, rpm_t, rpm / 120.0 * nf, on)
+    if eng == "v8" and band >= 3:  # b4-b6: the band whines at 400-750 Hz and its low orders are too weak
+        mix = low_order_shape(mix, rpm)
     # the saturation and the rasp put hiss up to Nyquist; a car heard from the chase camera has little above 9 kHz
     mix = circ_filter(mix, lowpass(7500.0 + 2500.0 * rpm_t, 2))
     mix -= mix.mean()

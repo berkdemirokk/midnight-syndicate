@@ -57,6 +57,8 @@ import wave
 
 import numpy as np
 
+from engine_layers import low_order_shape
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 RAW = os.path.join(ROOT, "assets_src/third_party/audio_cc0/freesound-engine-references/raw")
@@ -269,6 +271,20 @@ def finish(x, target=TARGET_RMS):
     return np.roll(y, -(int(np.argmin(d)) + 1))
 
 
+def reshape_existing(src, out, family):
+    """Apply the high-band low_order_shape to loops already built (the raw recording is not committed, so the V8 cannot
+    be rebuilt from it here). src and out must differ: the shape is not idempotent. Bands 1-3 are copied unchanged."""
+    for b in range(6):
+        for load, rms in (("on", TARGET_RMS), ("off", TARGET_RMS * 0.92)):
+            name = f"{family}_b{b + 1}_{load}.wav"
+            with wave.open(os.path.join(src, name), "rb") as w:
+                x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768.0
+            if b >= 3:
+                x = finish(low_order_shape(x, REF_RPM[b]), rms)  # the RMS is the game's gain contract (test_audio_measured)
+            write_wav(os.path.join(out, name), x)
+    print("RESHAPE_DONE", out)
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--family", default="v8", choices=sorted(SRC))
@@ -276,9 +292,12 @@ def main(argv):
     ap.add_argument("--no-lock", action="store_true")
     ap.add_argument("--no-extend", action="store_true")
     ap.add_argument("--no-formant", action="store_true")
+    ap.add_argument("--reshape-from", help="V8 only: reshape the loops in this dir (bands 4-6) into --out instead of rebuilding")
     ap.add_argument("--half-order-db", type=float, default=0.0,
                     help="gain (dB) on the 720-degree orders that are not firing harmonics, e.g. -8")
     a = ap.parse_args(argv)
+    if a.reshape_from:
+        return reshape_existing(a.reshape_from, a.out, a.family)
     fn, firings, char_fam = SRC[a.family]
     x = decode(os.path.join(RAW, fn))
     # candidate windows every 0.5 s: each band takes the window that suits its rpm with the least stretch, and the
@@ -340,6 +359,8 @@ def main(argv):
             y, n_add = extend_harmonics(np.fft.rfft(y), f0_t, char_fam, rpm_t)
             y = np.fft.irfft(y, n=N)
         y = character(y, char_fam, rpm_t)
+        if a.family == "v8" and b >= 3:
+            y = low_order_shape(y, REF_RPM[b])
         if a.half_order_db != 0.0:
             y = half_order_gain(y, REF_RPM[b] / 60.0 * firings, a.half_order_db)
         on = finish(y)
