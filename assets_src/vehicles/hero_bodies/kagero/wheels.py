@@ -27,8 +27,13 @@ GROOVE_HW = 0.0045  # 9 mm wide
 GROOVE_D = 0.006    # 6 mm deep
 SPOKE_PAIRS = 5  # single spokes (SPOKE_OPEN 0), each twisted TWIST rad from hub to barrel
 SPOKE_OPEN = 0.0
-TWIST = math.radians(7.0)
-SPOKE_TABLE = (0.070, 0.252)    # radial extent of a spoke: hub to inside of barrel
+TWIST = 0.0  # r10: flat spokes (7 deg read as propeller blades)
+SPOKE_TABLE = (0.070, 0.252)    # radial extent of a spoke: hub to inside of barrel (r1 follows the rim, below)
+SIDEWALL = None  # tyre R minus rim lip radius; None keeps the 0.272 m lip (20 inch). build_kagero sets it from kagero.json
+
+
+def rim_r(R):
+    return 0.272 if SIDEWALL is None else R - SIDEWALL
 
 
 def _ang(j, n):
@@ -41,7 +46,7 @@ def tyre_profile(R, W, hr):
     the -X bead, then the inner loop back. Shared with textures.py for the sidewall V ranges."""
     hw = 0.5 * W
     xb = hr - 0.006          # bead, just inside the rim lip
-    rb = 0.266               # bead top, under the rim lip (20 inch rim: seat radius 0.254)
+    rb = rim_r(R) - 0.006    # bead top, under the rim lip (20 inch rim: seat radius 0.254)
     top = R - 0.028          # sidewall top = start of the shoulder arc
     rs = 0.022               # shoulder radius
     xs = hw - 0.004          # maximum sidewall x
@@ -149,24 +154,25 @@ def merge_bm(dst, src, mi=None):
         nf.material_index = mi if mi is not None else f.material_index
 
 
-def _blade(th, x0, x1):
+def _blade(th, x0, x1, r1=None):
     """Tapered concave spoke: 5 stations, closed prism, 2 mm chamfer on every edge."""
     tmp = bmesh.new()
     NS = 5
-    r0, r1 = SPOKE_TABLE
+    r0, r1 = SPOKE_TABLE[0], (r1 or SPOKE_TABLE[1])
+    ws = r1 / SPOKE_TABLE[1]  # a bigger rim gets proportionally heavier spokes
     rings = []
     for i in range(NS):
         t = i / (NS - 1)
         r = r0 + (r1 - r0) * t
         x = x0 + (x1 - x0) * t ** 2.1          # concave: hub face inboard, flares to the barrel
-        w = 0.074 + (0.104 - 0.074) * t ** 0.8  # tapered: narrow at the hub, heavy at the barrel
+        w = (0.096 + (0.140 - 0.096) * t ** 0.8) * (1.0 + (ws - 1.0) * t)  # r10: thick flat spokes that fill the face
         a = th + TWIST * t
         cs, sn = math.cos(a), math.sin(a)
         py, pz = r * cs, r * sn
         ty, tz = -sn, cs
         ring = []
         for sa, sb in ((1, 1), (1, -1), (-1, -1), (-1, 1)):
-            ring.append(tmp.verts.new((x + sb * 0.010, py + sa * 0.5 * w * ty, pz + sa * 0.5 * w * tz)))
+            ring.append(tmp.verts.new((x + sb * 0.014, py + sa * 0.5 * w * ty, pz + sa * 0.5 * w * tz)))
         rings.append(ring)
     fs = []
     for i in range(NS - 1):
@@ -217,9 +223,10 @@ def build_wheel(name, mats):
     lathe(bm, pts, SEG, 0, vf, uv)                        # tyre, slot 0 (M_Tire)
 
     # rim barrel: 14 mm lips at the 0.25 bead seat, to 0.264
-    barrel = [(hr, 0.272), (hr - 0.004, 0.272), (hr - 0.004, 0.266), (hr - 0.012, 0.264), (hr - 0.016, 0.254),
-              (-(hr - 0.016), 0.254), (-(hr - 0.012), 0.264), (-(hr - 0.004), 0.266), (-(hr - 0.004), 0.272), (-hr, 0.272),
-              (-hr, 0.249), (hr, 0.249)]
+    L = rim_r(R)
+    barrel = [(hr, L), (hr - 0.004, L), (hr - 0.004, L - 0.006), (hr - 0.012, L - 0.008), (hr - 0.016, L - 0.018),
+              (-(hr - 0.016), L - 0.018), (-(hr - 0.012), L - 0.008), (-(hr - 0.004), L - 0.006), (-(hr - 0.004), L), (-hr, L),
+              (-hr, L - 0.023), (hr, L - 0.023)]
     lathe(bm, barrel, SEG, 1)
     # hub 0.150 diameter with a centre cap and cap ring
     lathe(bm, [(0.020, 0.0), (0.020, 0.062), (0.052, 0.066), (0.072, 0.066), (0.074, 0.060),
@@ -229,11 +236,11 @@ def build_wheel(name, mats):
 
     # ten turbine spokes, concave, from the barrel to the hub face (55 mm inboard, rear 10% deeper)
     x1 = hr - 0.014
-    x0 = hr - 0.082 * (1.10 if rear else 1.0)
+    x0 = hr - 0.056 * (1.10 if rear else 1.0)  # r10: shallower dish
     for p in range(SPOKE_PAIRS):
         thc = math.pi / 2 + 2 * math.pi * p / SPOKE_PAIRS
         for th in ((thc,) if SPOKE_OPEN == 0.0 else (thc - SPOKE_OPEN, thc + SPOKE_OPEN)):
-            merge_bm(bm, _blade(th, x0, x1), 1)
+            merge_bm(bm, _blade(th, x0, x1, L - 0.020), 1)
 
     if name.endswith(("FR", "RR")):
         _mirror(bm)
@@ -252,7 +259,7 @@ def build_wheel(name, mats):
 # ------------------------------------------------------------------ brake
 def build_brake(name, mats):
     x_w, y_ax, R, W, hr, rear = WHEELS[name]
-    Rd = 0.195 if rear else 0.205  # 0.39 / 0.41 m discs
+    Rd = (0.195 if rear else 0.205) + (rim_r(R) - 0.272)  # 0.39 / 0.41 m discs on the 20 inch rim, bigger rim bigger disc
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     rin = 0.040
@@ -298,7 +305,7 @@ def build_brake(name, mats):
     sph = bmesh.new()
     bmesh.ops.create_uvsphere(sph, u_segments=16, v_segments=8, radius=1.0)
     for v in sph.verts:
-        lx, ly, lz = v.co.x * 0.150, v.co.y * 0.060, v.co.z * 0.045
+        lx, ly, lz = v.co.x * 0.190, v.co.y * 0.060, v.co.z * 0.050  # r10: longer caliper
         v.co = (lz, cr * cy + tv[0] * lx + rv[0] * ly, cr * sy + tv[1] * lx + rv[1] * ly)
     merge_bm(bm, sph, 1)
     sph.free()

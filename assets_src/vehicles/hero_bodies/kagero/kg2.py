@@ -15,7 +15,8 @@ from kagero_parts import (orient_out, offset_poly, point_in_poly, resample, ensu
 NOSE_Y, TAIL_Y = -2.25, 2.06
 
 # ------------------------------------------------------------------ shapes (metres, from the design sheet)
-MOUTH = [(-0.44, 0.43), (0.44, 0.43), (0.54, 0.405), (0.62, 0.30), (0.62, 0.14), (-0.62, 0.14), (-0.62, 0.30), (-0.54, 0.405)]
+# r10: lower and shorter (the sheet's low intake under a body-colour bumper face)
+MOUTH = [(-0.42, 0.370), (0.42, 0.370), (0.53, 0.350), (0.61, 0.27), (0.62, 0.14), (-0.62, 0.14), (-0.61, 0.27), (-0.53, 0.350)]
 CORNER_VENT = [(0.66, 0.40), (0.73, 0.405), (0.78, 0.37), (0.78, 0.26), (0.73, 0.215), (0.66, 0.235)]
 HOUSING = [(0.885, 0.655), (0.78, 0.650), (0.62, 0.618), (0.52, 0.572), (0.55, 0.548), (0.66, 0.552), (0.885, 0.596)]
 BROW = [(0.545, 0.510), (0.62, 0.522), (0.72, 0.540), (0.82, 0.562), (0.875, 0.580), (0.893, 0.610), (0.893, 0.640)]
@@ -219,6 +220,100 @@ def hex_mesh(bm, pr, poly, cell, height, depth, slot, inset=0.0):
     return n
 
 
+def hex_deep(bm, pr, poly, cell, depth, wall, slot, inset=0.0):
+    """Honeycomb with real depth: per cell a thin front face ring (circumradius cell, opening 0.82 cell) set depth under
+    the surface and an inner hexagonal tube wall wall long behind it, so the cells shade like a cast grille, not a net."""
+    cx, cz = centroid(poly)
+    pi = offset_poly(poly, -inset)
+    hx = cell
+    dx, dz = hx * 1.5, hx * math.sqrt(3.0)
+    r_out, r_in = hx * 0.995, hx * 0.82
+    n = 0
+    for i in range(-40, 41):
+        for j in range(-40, 41):
+            x = cx + i * dx
+            zz = cz + j * dz + (dz * 0.5 if (i % 2) else 0.0)
+            if not point_in_poly(x, zz, pi):
+                continue
+            ring_o, ring_i, ring_b = [], [], []
+            for k in range(6):
+                a = math.radians(60.0 * k)
+                ring_o.append(bm.verts.new(pr.at((x + r_out * math.cos(a), zz + r_out * math.sin(a)), -depth)))
+                ring_i.append(bm.verts.new(pr.at((x + r_in * math.cos(a), zz + r_in * math.sin(a)), -depth - 0.004)))
+                ring_b.append(bm.verts.new(pr.at((x + r_in * math.cos(a), zz + r_in * math.sin(a)), -depth - wall)))
+            for k in range(6):
+                k1 = (k + 1) % 6
+                f = bm.faces.new((ring_o[k], ring_o[k1], ring_i[k1], ring_i[k])); f.material_index = slot
+                f.normal_update()
+                if f.normal.dot(pr.out) < 0:
+                    f.normal_flip()
+                f = bm.faces.new((ring_i[k], ring_i[k1], ring_b[k1], ring_b[k])); f.material_index = slot
+                f.normal_update()  # the tube wall faces the cell axis
+                c = Vector(((ring_i[k].co + ring_i[k1].co) * 0.5)) - Vector(pr.at((x, zz), -depth - 0.004))
+                c -= pr.out * c.dot(pr.out)
+                if f.normal.dot(c) > 0:
+                    f.normal_flip()
+            n += 1
+    return n
+
+
+def _x_span(poly, z):
+    """x extent of a closed (x, z) polygon on the horizontal line z (outermost crossings), or None."""
+    xs = []
+    n = len(poly)
+    for i in range(n):
+        (x0, z0), (x1, z1) = poly[i], poly[(i + 1) % n]
+        if (z0 - z) * (z1 - z) < 0 or (z0 == z and z1 != z):
+            xs.append(x0 + (x1 - x0) * (z - z0) / (z1 - z0))
+    return (min(xs), max(xs)) if len(xs) >= 2 else None
+
+
+def louvres(bm, pr, poly, pitch, depth, chord, thick, angle, slot, inset=0.0, step=0.05):
+    """Horizontal blades across an opening, front edge high and falling back into the car by angle: from the front and
+    above one sees the blade undersides (lit only by the road) and a thin bright front edge, not lit cell walls."""
+    pi = offset_poly(poly, -inset)
+    zs = [p[1] for p in pi]
+    z, n = min(zs) + 0.6 * pitch, 0
+    ca, sa = math.cos(angle), math.sin(angle)
+    while z < max(zs) - 0.3 * pitch:
+        span = _x_span(pi, z)
+        z += pitch
+        if span is None:
+            continue
+        x0, x1 = span
+        m = max(2, int((x1 - x0) / step) + 1)
+        rows = []
+        for q in range(m):
+            x = x0 + (x1 - x0) * q / (m - 1)
+            zz = z - pitch
+            ft = pr.at((x, zz + 0.5 * thick), -depth)
+            fb = pr.at((x, zz - 0.5 * thick), -depth)
+            bt = pr.at((x, zz + 0.5 * thick - chord * sa), -depth - chord * ca)
+            bb = pr.at((x, zz - 0.5 * thick - chord * sa), -depth - chord * ca)
+            rows.append([bm.verts.new(v) for v in (ft, bt, bb, fb)])
+        fs = []
+        for q in range(m - 1):
+            for k in range(4):
+                k1 = (k + 1) % 4
+                fs.append(bm.faces.new((rows[q][k], rows[q][k1], rows[q + 1][k1], rows[q + 1][k])))
+        fs.append(bm.faces.new(rows[0]))
+        fs.append(bm.faces.new(list(reversed(rows[-1]))))
+        for f in fs:
+            f.material_index = slot
+        orient_out(bm, fs, Vector(pr.at((0.5 * (x0 + x1), z - pitch), -depth - 0.5 * chord)))
+        n += 1
+    return n
+
+
+def bar(bm, pr, x, w, z0, z1, d0, d1, slot):
+    """Upright bar across an opening: width w at x, from z0 to z1, from d0 under the surface back to d1."""
+    vs = [bm.verts.new(pr.at((x + sx * 0.5 * w, z), -d)) for d in (d0, d1) for z in (z0, z1) for sx in (-1, 1)]
+    fs = [bm.faces.new([vs[i] for i in q]) for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))]
+    for f in fs:
+        f.material_index = slot
+    orient_out(bm, fs, Vector(pr.at((x, 0.5 * (z0 + z1)), -0.5 * (d0 + d1))))
+
+
 def tube_path(bm, pr, path, r, lift, slot, k=5, step=0.014, flat=0.0):
     """Half-round bead of radius r on the surface along a polyline of (a, b) loop points."""
     pts = []
@@ -318,13 +413,19 @@ def build_nose(surf, mats):
     opening(bm, prf, MOUTH, 0.30, 0.016, 0.010)
     for sx in (1.0, -1.0):
         opening(bm, prf, [(sx * x, z) for (x, z) in CORNER_VENT], 0.16, 0.012, 0.008, back_k=0.85)
-    out.append(new_object("Mouth", bm, [mats["M_Carbon"], mats["M_Trim"]]))
-    bm = bmesh.new()
-    n = hex_mesh(bm, prf, MOUTH, 0.021, 0.012, 0.085, 0, inset=0.02)
+    # body-colour struts split the mouth into a centre intake and two angled side intakes (the sheet's front)
+    bm_p = bmesh.new()
     for sx in (1.0, -1.0):
-        hex_mesh(bm, prf, [(sx * x, z) for (x, z) in CORNER_VENT], 0.018, 0.010, 0.07, 0, inset=0.012)
+        bar(bm_p, prf, sx * 0.45, 0.060, 0.13, 0.385, 0.0, 0.16, 0)
+    out.append(new_object("MouthStruts", bm_p, [mats["M_Paint"]], smooth=False))
+    out.append(new_object("Mouth", bm, [mats["M_Trim"], mats["M_Trim"]]))
+    bm = bmesh.new()
+    # r10: angled louvres (the r9 deep honeycomb, hex_deep, read as a lit checkerboard under the studio lights)
+    n = louvres(bm, prf, MOUTH, 0.032, 0.060, 0.050, 0.005, math.radians(38.0), 0, inset=0.012)
+    for sx in (1.0, -1.0):
+        louvres(bm, prf, [(sx * x, z) for (x, z) in CORNER_VENT], 0.030, 0.045, 0.040, 0.005, math.radians(38.0), 0, inset=0.008)
     out.append(new_object("Mesh", bm, [mats["Grille"]], smooth=False))
-    print("hex cells", n)
+    print("louvres", n)
     # lamp units sunk into housings cut in the nose: dark cavity, two projector cups, LED brow with the J hook inside
     # the recess, the vertical LED blade lying in its own cut channel
     bm = bmesh.new()
@@ -344,14 +445,14 @@ def build_nose(surf, mats):
         plate_unit(bm, prf, [(sx * 0.690, 0.222), (sx * 0.800, 0.222), (sx * 0.735, 0.100)] if sx > 0 else
                    [(sx * 0.800, 0.222), (sx * 0.690, 0.222), (sx * 0.735, 0.100)][::1], [(0.0, 0.0, 0), (0.016, 0.0, 0)])
     out.append(new_object("Lamp_Front", bm, [mats["M_Trim"], mats["M_Lens"], mats["M_LightFront"]]))
-    out.append(new_object("LampCavity", bm_o, [mats["M_Carbon"], mats["M_Trim"]]))
+    out.append(new_object("LampCavity", bm_o, [mats["M_Trim"], mats["M_Trim"]]))
     out.append(new_object("Blades", bm_l, [mats["M_LightFront"]]))
     # splitter: a thin carbon lip (15 mm) 40 mm ahead of the bumper face, tapered to the wheel arches; no end plates
     bm = bmesh.new()
     half = [(0.0, -2.292), (0.50, -2.288), (0.78, -2.262), (0.90, -2.170), (0.925, -2.02), (0.925, -1.90), (0.80, -1.90), (0.72, -2.02)]
     outline = half + [(-x, y) for (x, y) in reversed(half)]
     slab_plan(bm, outline, 0.080, 0.095, 0)
-    out.append(new_object("Splitter", bm, [mats["M_Carbon"]], smooth=False))
+    out.append(new_object("Splitter", bm, [mats["M_Trim"]], smooth=False))
     return out
 
 
@@ -384,7 +485,7 @@ def build_sides(surf, P, mats):
             a = (GILL[0][0] + (GILL[3][0] - GILL[0][0]) * k, GILL[0][1] + (GILL[3][1] - GILL[0][1]) * k)
             b = (GILL[1][0] + (GILL[2][0] - GILL[1][0]) * k, GILL[1][1] + (GILL[2][1] - GILL[1][1]) * k)
             tube_path(bm, prs, [a, b], 0.006, -0.040, 0, k=4)
-    out.append(new_object("Gill", bm, [mats["M_Carbon"], mats["M_Trim"]]))
+    out.append(new_object("Gill", bm, [mats["M_Trim"], mats["M_Trim"]]))
     bm = bmesh.new()
     bm_h = bmesh.new()
     for sx in (1.0, -1.0):
@@ -396,10 +497,15 @@ def build_sides(surf, P, mats):
     out.append(new_object("Gaps", bm, [mats["M_Trim"]], smooth=False))
     out.append(new_object("Handles", bm_h, [mats["M_Carbon"]]))
     bm = bmesh.new()  # carbon sill blade: thin, tucked under the rocker, higher at both ends
-    prof = [(-1.00, 0.210), (-0.82, 0.165), (-0.64, 0.122), (0.56, 0.122), (0.78, 0.160), (0.98, 0.205), (0.98, 0.245), (-1.00, 0.245)]
-    for sx in (1.0, -1.0):
-        slab_side(bm, prof, 0.772 * sx, 0.822 * sx, 0)
-    out.append(new_object("Skirt", bm, [mats["M_Carbon"]], smooth=False))
+    prof = [(-1.00, 0.200), (-0.84, 0.150), (-0.66, 0.112), (0.56, 0.112), (0.78, 0.150), (0.98, 0.195), (0.98, 0.215),
+            (0.78, 0.172), (0.56, 0.136), (-0.66, 0.136), (-0.84, 0.172), (-1.00, 0.222)]
+    for sx in (1.0, -1.0):  # a sharp blade standing 5 cm proud of the rocker, kicked up at both ends
+        slab_side(bm, prof, 0.740 * sx, 0.872 * sx, 0)
+        for v in bm.verts:  # r10: wedge section, the top falls to a 6 mm edge outboard
+            if abs(v.co.x - 0.872 * sx) < 1e-6:
+                zb = min(z for (y, z) in prof if abs(y - v.co.y) < 1e-6)
+                v.co.z = min(v.co.z, zb + 0.006)
+    out.append(new_object("Skirt", bm, [mats["M_Trim"]], smooth=False))
     return out
 
 
@@ -412,7 +518,7 @@ def build_bonnet(surf, mats):
         hw = 0.215 + 0.088 * (k / 6.0)
         z = top_z(surf, 0.0, y) - 0.040
         box(bm, (0.0, y, z + 0.012), (2 * hw, 0.020, 0.012), 0, rot_x=math.radians(-26))
-    return new_object("Vent", bm, [mats["M_Carbon"], mats["M_Trim"]], smooth=False)
+    return new_object("Vent", bm, [mats["M_Trim"], mats["M_Trim"]], smooth=False)
 
 
 # ------------------------------------------------------------------ tail
@@ -427,10 +533,11 @@ def build_tail(surf, mats):
     opening(bm_o, prt, band, 0.020, 0.010, 0.006, back_k=1.0)
     tube_path(bm, prt, path, 0.0095, -0.007, 0, k=6, step=0.012)
     out.append(new_object("Lamp_Rear", bm, [mats["M_LightRear"]]))
-    out.append(new_object("TailCavity", bm_o, [mats["M_Carbon"], mats["M_Trim"]]))
-    bm = bmesh.new()
-    tube_path(bm, prt, [(-0.70, 0.748), (0.70, 0.748)], 0.006, 0.0, 0, k=4, step=0.03)
-    out.append(new_object("TailBar", bm, [mats["M_Carbon"]]))
+    out.append(new_object("TailCavity", bm_o, [mats["M_Trim"], mats["M_Trim"]]))
+    bm = bmesh.new()  # full-width black tail bar under the light line (the sheet's dark band joining the lamps)
+    plate_unit(bm, prt, resample([(-0.70, 0.765), (0.70, 0.765), (0.70, 0.705), (-0.70, 0.705)], 0.03),
+               [(0.0, 0.0, 0), (0.005, 0.0, 0), (0.005, 0.004, 0)])
+    out.append(new_object("TailBar", bm, [mats["M_Trim"]]))
     # plate in a dark recess
     bm = bmesh.new()
     pw, ph, pz = 0.52, 0.11, 0.50
@@ -462,7 +569,7 @@ def build_tail(surf, mats):
         f.material_index = 0
     for fx in (-0.60, -0.42, -0.22, 0.22, 0.42, 0.60):  # tapered strakes: tall at the wall, shorter and thinner to the tail
         slab_side(bm, [(Y_WALL, 0.145), (Y_WALL + 0.060, 0.175), (Y_WALL + 0.060, 0.300), (Y_WALL, 0.318)], fx - 0.004, fx + 0.004, 1)
-    out.append(new_object("Diffuser", bm, [mats["M_Trim"], mats["M_Carbon"]], smooth=False))
+    out.append(new_object("Diffuser", bm, [mats["M_Trim"], mats["M_Trim"]], smooth=False))
     bm = bmesh.new()  # ramp floor: a thin carbon plate rising toward the rear
     ramp = [(-0.745, 0.0), (0.745, 0.0)]
     r0 = [bm.verts.new((x, Y_WALL - 0.45, 0.112)) for x in (-0.700, 0.700)]
@@ -475,7 +582,7 @@ def build_tail(surf, mats):
     orient_out(bm, fcs, Vector((0.0, Y_WALL - 0.2, 0.134)))
     for f in fcs:
         f.material_index = 0
-    out.append(new_object("DiffRamp", bm, [mats["M_Carbon"]], smooth=False))
+    out.append(new_object("DiffRamp", bm, [mats["M_Trim"]], smooth=False))
     # rectangular exhaust set into the tray wall
     bm = bmesh.new()
     ex = [(-0.150, 0.262), (0.150, 0.262), (0.115, 0.178), (-0.115, 0.178)]
@@ -510,7 +617,7 @@ def build_wing(surf, mats):
     ys = 1.58
     prof = [(0.00, 0.000), (0.03, 0.020), (0.10, 0.034), (0.22, 0.042), (0.36, 0.049), (0.50, 0.052), (0.50, 0.038),
             (0.34, 0.021), (0.20, 0.008), (0.08, -0.004), (0.02, -0.008)]
-    prof = [(ys + a, 1.17 + b + (a / 0.50) * 0.085) for (a, b) in prof]  # incidence about 9 deg, trailing edge up
+    prof = [(ys + a, 1.23 + b + (a / 0.50) * 0.085) for (a, b) in prof]  # incidence about 9 deg, trailing edge up
     rings = []
     for xs in (-0.84, 0.84):
         rings.append([bm.verts.new((xs, y, z)) for (y, z) in prof])
@@ -525,7 +632,7 @@ def build_wing(surf, mats):
         f.material_index = 0
     orient_out(bm, faces, Vector((0.0, ys + 0.25, 1.22)))
     for sx in (1.0, -1.0):  # end plates
-        pp = [(1.62, 1.150), (2.07, 1.240), (2.075, 1.325), (1.64, 1.240)]
+        pp = [(1.60, 1.190), (2.08, 1.280), (2.09, 1.395), (1.62, 1.300)]
         a = [bm.verts.new((sx * 0.84, y, z)) for (y, z) in pp]
         b = [bm.verts.new((sx * 0.8475, y, z)) for (y, z) in pp]
         fs = []
@@ -540,9 +647,9 @@ def build_wing(surf, mats):
     for sx in (1.0, -1.0):  # swan-neck pylons rooted in the deck
         x = sx * 0.40
         zf = top_z(surf, x, 1.86) - 0.02
-        path = [(x, 1.90, zf), (x, 1.88, zf + 0.09), (x, 1.84, zf + 0.20), (x, 1.78, zf + 0.27), (x, 1.70, 1.215), (x, 1.66, 1.200)]
+        path = [(x, 1.90, zf), (x, 1.88, zf + 0.10), (x, 1.84, zf + 0.23), (x, 1.78, zf + 0.31), (x, 1.70, 1.275), (x, 1.66, 1.260)]
         sweep(bm, path, 0.032, 0.016, 0)
-    return new_object("WingGT", bm, [mats["M_Carbon"]], smooth=True)
+    return new_object("WingGT", bm, [mats["M_Trim"]], smooth=True)
 
 
 def pod(bm, c, side, slot_shell, slot_glass):
@@ -568,7 +675,7 @@ def build_mirrors(surf, mats):
         # stalk: a flat angular strut from the door corner to the pod
         path = [(base.x, base.y, base.z), (base.x + sx * 0.06, base.y - 0.03, base.z + 0.035), (c.x - sx * 0.03, c.y, c.z - 0.020)]
         sweep(bm, path, 0.026, 0.020, 0)
-    return new_object("Mirrors", bm, [mats["M_Carbon"], mats["M_Chrome"]], smooth=False)
+    return new_object("Mirrors", bm, [mats["M_Trim"], mats["M_Chrome"]], smooth=True)
 
 
 # ------------------------------------------------------------------ interior

@@ -187,7 +187,8 @@ def warp_ends(ob, P):
     """Smooth plan-view swell of the nose and tail (convex in plan) and a ducktail flick on the rear deck, applied to the
     subdivided surface as a smooth function of position (no cage change, so no new noise). cfg["warp"]:
     nose_bulge / nose_len, tail_bulge / tail_len (metres, centre moves outward), duck_h / duck_d / duck_w / duck_z (lip height,
-    distance of the lip from the tail end, its width, only above z)."""
+    distance of the lip from the tail end, its width, only above z); scoop {y0, y1, z0, z1, hz, d, fade}: a channel
+    d metres deep (gaussian half-height hz) rising from (y0, z0) to the intake front at (y1, z1), fading out behind y1."""
     w = P.p.get("warp")
     if not w:
         return
@@ -204,6 +205,11 @@ def warp_ends(ob, P):
         dz = 0.0
         if w.get("duck_h") and z > w["duck_z"]:
             dz = w["duck_h"] * math.exp(-(((dt - w["duck_d"]) / w["duck_w"]) ** 2)) * smoothstep(w["duck_z"], w["duck_z"] + 0.08, z)
+        sc = w.get("scoop")  # concave lead-in to the side intake: a slanted channel pressed into the flank
+        if sc and abs(x) > 0.55:
+            t = smoothstep(sc["y0"], sc["y1"], y) * (1.0 - smoothstep(sc["y1"], sc["y1"] + sc.get("fade", 0.12), y))
+            zc = sc["z0"] + (sc["z1"] - sc["z0"]) * smoothstep(sc["y0"], sc["y1"], y)
+            x -= math.copysign(sc["d"] * t * math.exp(-(((z - zc) / sc["hz"]) ** 2)), x)
         v.co = (x, y + dy, z + dz)
     ob.data.update()
 

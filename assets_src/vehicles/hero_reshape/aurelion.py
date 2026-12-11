@@ -10,15 +10,20 @@ What changes (every LOD, LOD3 coarser):
   - new parts: a swan-neck rear wing (two necks, an airfoil plane, end plates; node "trim", never named "wing": only
     Lumessa's node is), a wider splitter plate with end plates, a full-width front light blade
     (centre section between the two housings of apply_signatures) and hood louvres.
-  - wheels (LOD0, LOD1): the rim part of wheel_FL/FR/RL/RR is replaced by an original design: five V pairs of thin bevelled
-    spokes on a deep dish, a two-step hub with five lug nuts, a shell barrel with a flange lip. Same radius, width, hub.
+  - wheels (LOD0-2): the rim part of wheel_FL/FR/RL/RR is replaced by an original design: five V pairs of thin spokes on a
+    deep dish. LOD0 (rim_lod0, smooth shaded, about 4000 tris a wheel so the wave-12 wheel-rig floor holds): crowned spokes,
+    a machined lip ring, a barrel with a drop-centre ridge, a stepped hub, five lug bolts and a centre-lock nut with a cap.
+    LOD1/2 keep the flat bevelled version. Same radius, width, hub.
+  - side mirrors: an aerodynamic pod (paint housing on the body, dark bezel and a glass face) on a thin satin-black stalk
+    from the door shoulder, replacing the shared body's stalk mirror.
 Kept: wheel centres (wheelbase and track), col_body, node names, materials, the LOD0 surface count (parts join "trim",
 "lights_front" and the wheels on their existing materials).
 
 Paint reflections (LOD0): the corner normals of four patches (door flank, sill strip, rear quarter, front fender and bumper corner)
 are blended to a degree-4 polynomial of (x, y, z) fitted per patch and side (fit_normals), so the clearcoat shows the real curvature
 and not the source shell's triangle-level wiggle (wavy bands in the studio). Geometry is untouched; the paint noise gate
-measured 8.1 deg at LOD0 (gate 9), disagreement 0.0. LOD1-3 keep the smooth_normals pass only.
+measured 8.1 deg at LOD0 (gate 9), disagreement 0.0. A fifth, degree-2 fit (lowdoor_weight) runs over the lower door
+afterwards: it removes the wavy hairline where the flank and sill fits met (noise 7.8 with the mirror pods). LOD1-3 keep the smooth_normals pass only.
 
 ORDER: run after prepare_vehicle.py, make_lod3.py and hero_signatures/apply_signatures.py (it edits the GLBs they write).
 It is the last "post" step of vehicle_configs/bosfor_yildirim.json, so `py -3.10 assets_src/pipeline/rebuild_vehicles.py
@@ -159,6 +164,12 @@ def fender_weight(p):
 
 
 PATCHES = (flank_weight, sill_weight, quarter_weight, fender_weight)
+
+
+def lowdoor_weight(p):
+    """The lower door and sill band (z 0.08..0.6) across the flank/sill seam, refitted after PATCHES at degree 2: the two
+    degree-4 fits met at z ~0.35 and the floor's light ring drew a wavy hairline there."""
+    return sm(0.6, 0.72, abs(p.x)) * sm(-1.3, -1.1, p.y) * (1.0 - sm(1.15, 1.4, p.y)) * sm(0.08, 0.14, p.z) * (1.0 - sm(0.55, 0.65, p.z))
 
 
 def smooth_region(ob, wgt, iters=40):
@@ -567,24 +578,102 @@ def splitter(bm, pts, lod):
     prism(bm, front + back[::-1], "z", 0.098, 0.112)
 
 
-def mirror(bm, s, door_z, lod):
-    """A low carbon flag mirror on a short arm at the door top (the sheet's), in place of the stalk mirror of the shared
-    body."""
-    ys, xs = -0.68, 0.80
-    arm = [(s * (xs - 0.03), ys - 0.025), (s * (xs + 0.12), ys - 0.02), (s * (xs + 0.12), ys + 0.02), (s * (xs - 0.03), ys + 0.025)]
-    prism(bm, arm, "z", door_z - 0.01, door_z + 0.03)
-    shell = [(0.115, -0.075), (0.15, -0.045), (0.168, 0.0), (0.15, 0.045), (0.115, 0.07), (0.06, 0.075), (0.04, 0.0), (0.06, -0.075)]
-    if lod >= 2:
-        shell = [shell[0], shell[2], shell[4], shell[6]]
-    pts = [(s * (xs + u), ys + v) for u, v in shell]
-    prism(bm, pts, "z", door_z + 0.025, door_z + 0.085)
+def sharpen(bm, edges):
+    for e in edges:
+        if e is not None:
+            e.smooth = False
 
+
+POD = {"x0": 0.90, "x1": 1.075, "yr": -0.60, "zc": 0.84, "hz": 0.034, "depth": 0.085}
+
+
+def pod_outline(s, lod):
+    """The rear rim of the mirror pod (x, z, u): an ellipse whose points are spaced evenly by normal direction (equal
+    normal steps all round keep the paint-noise gate), a little taller at the outer end (u = +1)."""
+    n = {0: 20, 1: 12, 2: 8}[lod]
+    xc, hx = (POD["x0"] + POD["x1"]) / 2, (POD["x1"] - POD["x0"]) / 2
+    out = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        c, si = math.cos(a), math.sin(a)
+        hz = POD["hz"] * (1.0 + 0.1 * c)
+        q = math.sqrt((hx * c) ** 2 + (hz * si) ** 2)
+        out.append((s * (xc + hx * hx * c / q), POD["zc"] + hz * hz * si / q, hx * c / q))
+    return out
+
+
+def mirror_shell(bm, s, lod):
+    """Paint housing of the mirror pod: rings from the open rear rim forward to a blunt elliptical nose (rings spaced by
+    profile angle, smooth, closed by a fan at the nose). The rear opening is closed by mirror_back and mirror_glass."""
+    ol = pod_outline(s, lod)
+    xc = s * (POD["x0"] + POD["x1"]) / 2
+    angs = {0: (0, 10, 25, 40, 55, 68, 80), 1: (0, 30, 55, 80), 2: (0, 45, 80)}[lod]
+    rings = []
+    for g in angs:
+        f, t = math.cos(math.radians(g)), math.sin(math.radians(g))
+        rings.append([bm.verts.new((xc + (x - xc) * f, POD["yr"] - POD["depth"] * t * (1.0 - 0.15 * u),
+                                    POD["zc"] + (z - POD["zc"]) * f)) for x, z, u in ol])
+    n = len(ol)
+    fs = []
+    for r0, r1 in zip(rings, rings[1:]):
+        fs += [bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k])) for k in range(n)]
+    tip = bm.verts.new((xc, POD["yr"] - POD["depth"], POD["zc"]))  # a fan, not an n-gon: symmetric neighbours at the nose
+    fs += [bm.faces.new((rings[-1][k], rings[-1][(k + 1) % n], tip)) for k in range(n)]
+    for f in fs:  # open at the rear: face outward from a point inside the pod
+        f.normal_update()
+        if f.normal.dot(f.calc_center_median() - Vector((xc, POD["yr"] - POD["depth"] * 0.3, POD["zc"]))) < 0:
+            f.normal_flip()
+
+
+def mirror_back(bm, s, lod):
+    """The dark bezel closing the pod's rear opening (faces the driver, +y)."""
+    f = bm.faces.new([bm.verts.new((x, POD["yr"], z)) for x, z, u in pod_outline(s, lod)])
+    f.normal_update()
+    if f.normal.y < 0:
+        f.normal_flip()
+
+
+def mirror_glass(bm, s, lod):
+    """The mirror face, inset from the bezel edge and 1.5 mm proud of it."""
+    xc = s * (POD["x0"] + POD["x1"]) / 2
+    f = bm.faces.new([bm.verts.new((xc + (x - xc) * 0.86, POD["yr"] + 0.0015, POD["zc"] + (z - POD["zc"]) * 0.8))
+                      for x, z, u in pod_outline(s, lod)])
+    f.normal_update()
+    if f.normal.y < 0:
+        f.normal_flip()
+
+
+def mirror_stalk(bm, s, root_z, lod):
+    """A thin aero stalk from the door shoulder, up and out under the pod's inner end (a lens section, chord along y)."""
+    pts = [Vector((0.80, root_z - 0.01)), Vector((0.86, root_z + 0.012)), Vector((0.90, POD["zc"] - 0.045)),
+           Vector((0.94, POD["zc"] - 0.012))]
+    n = {0: 6, 1: 3, 2: 1}[lod]
+    m = {0: 6, 1: 4, 2: 4}[lod]
+    rings = []
+    for i in range(n + 1):
+        t = i / n
+        q = pts[:]
+        while len(q) > 1:
+            q = [q[j].lerp(q[j + 1], t) for j in range(len(q) - 1)]
+        chord, th = 0.034 - 0.008 * t, 0.011 - 0.002 * t
+        y0 = POD["yr"] - 0.04
+        rings.append([bm.verts.new((s * q[0].x,
+                                    y0 + 0.5 * chord * math.cos(2 * math.pi * k / m),
+                                    q[0].y + 0.5 * th * math.sin(2 * math.pi * k / m))) for k in range(m)])
+    fs = []
+    for r0, r1 in zip(rings, rings[1:]):
+        fs += [bm.faces.new((r0[k], r0[(k + 1) % m], r1[(k + 1) % m], r1[k])) for k in range(m)]
+    caps = [bm.faces.new(rings[0][::-1]), bm.faces.new(rings[-1])]
+    bmesh.ops.recalc_face_normals(bm, faces=fs + caps)
+    sharpen(bm, [e for f in caps for e in f.edges])
 
 
 # ---------------------------------------------------------------- wheels
 
-def revolve(bm, c, s, prof, segs):
-    """Closed (u, r) profile spun around the wheel axis; u is distance outward from the wheel centre."""
+def revolve(bm, c, s, prof, segs, crease=None, facets=False):
+    """Closed (u, r) profile spun around the wheel axis; u is distance outward from the wheel centre. crease (degrees):
+    profile corners that turn more than this get sharp ring edges (for smooth shading); facets: the edges along the
+    profile are sharp too (a hex nut)."""
     rings = []
     for u, r in prof:
         rings.append([bm.verts.new(c + Vector((s * u, r * math.cos(2 * math.pi * k / segs), r * math.sin(2 * math.pi * k / segs))))
@@ -594,6 +683,15 @@ def revolve(bm, c, s, prof, segs):
         a, b = rings[j], rings[(j + 1) % len(prof)]
         fs += [bm.faces.new((a[k], a[(k + 1) % segs], b[(k + 1) % segs], b[k])) for k in range(segs)]
     bmesh.ops.recalc_face_normals(bm, faces=fs)
+    if crease is not None:
+        m = len(prof)
+        for j in range(m):
+            d0 = Vector(prof[j]) - Vector(prof[j - 1])
+            d1 = Vector(prof[(j + 1) % m]) - Vector(prof[j])
+            if d0.length > 0 and d1.length > 0 and math.degrees(d0.angle(d1)) > crease:
+                sharpen(bm, [bm.edges.get((rings[j][k], rings[j][(k + 1) % segs])) for k in range(segs)])
+    if facets:
+        sharpen(bm, [bm.edges.get((rings[j][k], rings[(j + 1) % len(prof)][k])) for j in range(len(prof)) for k in range(segs)])
 
 
 def puck(bm, c, s, u0, u1, r, segs):
@@ -613,8 +711,9 @@ def spoke(bm, c, s, a0, a1, r0, r1, f0, f1, w0, w1, d0, d1, steps, hexa):
         w, d = w0 + (w1 - w0) * t, d0 + (d1 - d0) * t
         er = Vector((0, math.cos(a), math.sin(a)))
         et = Vector((0, -math.sin(a), math.cos(a)))
-        if hexa:
-            sec = [(-w / 2, -d * 0.5), (-w * 0.32, 0.0), (w * 0.32, 0.0), (w / 2, -d * 0.5), (w * 0.3, -d), (-w * 0.3, -d)]
+        if hexa:  # crowned face, rounded shoulders, narrower back: smooth shaded, the two back corners sharp
+            sec = [(-w / 2, -d * 0.45), (-w * 0.42, -d * 0.1), (-w * 0.2, 0.0), (w * 0.2, 0.0), (w * 0.42, -d * 0.1),
+                   (w / 2, -d * 0.45), (w * 0.3, -d), (-w * 0.3, -d)]
         else:
             sec = [(-w / 2, 0.0), (w / 2, 0.0), (w / 2, -d), (-w / 2, -d)]
         rings.append([bm.verts.new(c + er * r + et * tau + Vector((s * (f + dl), 0, 0))) for tau, dl in sec])
@@ -622,8 +721,46 @@ def spoke(bm, c, s, a0, a1, r0, r1, f0, f1, w0, w1, d0, d1, steps, hexa):
     fs = []
     for r0_, r1_ in zip(rings, rings[1:]):
         fs += [bm.faces.new((r0_[k], r0_[(k + 1) % m], r1_[(k + 1) % m], r1_[k])) for k in range(m)]
-    fs += [bm.faces.new(rings[0][::-1]), bm.faces.new(rings[-1])]
-    bmesh.ops.recalc_face_normals(bm, faces=fs)
+    caps = [bm.faces.new(rings[0][::-1]), bm.faces.new(rings[-1])]
+    bmesh.ops.recalc_face_normals(bm, faces=fs + caps)
+    if hexa:
+        sharpen(bm, [e for f in caps for e in f.edges])
+        sharpen(bm, [bm.edges.get((r0_[k], r1_[k])) for r0_, r1_ in zip(rings, rings[1:]) for k in (6, 7)])
+
+
+def rim_lod0(ob, c, s, R, hw, m_rim):
+    """The LOD0 rim, smooth shaded with sharp creases: a separate machined lip ring, a barrel with a drop-centre ridge
+    seen through the spokes, five V pairs of crowned spokes, a stepped hub, five lug bolts on a 66 mm circle and a
+    centre-lock nut with a cap."""
+    Rb = R - 0.015
+    lip = [(hw - 0.008, R + 0.0005), (hw + 0.0005, R - 0.005), (hw + 0.0005, R - 0.021), (hw - 0.008, R - 0.025)]
+    add_part(ob, lambda b: revolve(b, c, s, lip, 64, crease=50), m_rim, (0.85, 0.85, 0.85, 1.0), smooth=True)
+    barrel = [(hw - 0.008, R - 0.002), (hw - 0.008, R - 0.023), (hw - 0.026, Rb - 0.007), (0.1 * hw, Rb - 0.007),
+              (0.0, Rb - 0.013), (-0.5 * hw, Rb - 0.013), (-0.6 * hw, Rb - 0.007), (-hw + 0.016, Rb - 0.006),
+              (-hw, R - 0.005), (-hw + 0.016, Rb), (hw - 0.020, Rb)]
+    add_part(ob, lambda b: revolve(b, c, s, barrel, 64, crease=50), m_rim, (0.2, 0.2, 0.2, 1.0), smooth=True)
+    hub = [(hw - 0.078, 0.004), (hw - 0.078, 0.057), (hw - 0.056, 0.057), (hw - 0.053, 0.050), (hw - 0.046, 0.046),
+           (hw - 0.046, 0.004)]
+    add_part(ob, lambda b: revolve(b, c, s, hub, 36, crease=50), m_rim, (0.62, 0.62, 0.62, 1.0), smooth=True)
+
+    def spokes(b):
+        for i in range(5):
+            th = 2 * math.pi * i / 5 + 0.3
+            for sg in (-1.0, 1.0):
+                spoke(b, c, s, th + sg * 0.07, th + sg * 0.20, 0.040, Rb - 0.003, hw - 0.056, hw - 0.024, 0.030, 0.016,
+                      0.017, 0.011, 6, True)
+    add_part(ob, spokes, m_rim, (0.6, 0.6, 0.6, 1.0), smooth=True)
+
+    def bolts(b):
+        bolt = [(hw - 0.047, 0.0072), (hw - 0.040, 0.0072), (hw - 0.0375, 0.0045), (hw - 0.0375, 0.0006), (hw - 0.047, 0.0006)]
+        for i in range(5):
+            a = 2 * math.pi * i / 5 + 0.3 + math.pi / 5
+            revolve(b, c + Vector((0, 0.033 * math.cos(a), 0.033 * math.sin(a))), s, bolt, 8, crease=50)
+    add_part(ob, bolts, m_rim, (0.85, 0.85, 0.85, 1.0), smooth=True)
+    nut = [(hw - 0.047, 0.020), (hw - 0.032, 0.020), (hw - 0.030, 0.017), (hw - 0.030, 0.004), (hw - 0.047, 0.004)]
+    add_part(ob, lambda b: revolve(b, c, s, nut, 6, crease=30, facets=True), m_rim, (0.9, 0.9, 0.9, 1.0), smooth=True)
+    cap = [(hw - 0.031, 0.013), (hw - 0.024, 0.012), (hw - 0.022, 0.006), (hw - 0.031, 0.001)]
+    add_part(ob, lambda b: revolve(b, c, s, cap, 16, crease=50), m_rim, (0.35, 0.35, 0.35, 1.0), smooth=True)
 
 
 def reshape_wheel(ob, lod):
@@ -655,8 +792,10 @@ def reshape_wheel(ob, lod):
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
     bm.to_mesh(me)
     bm.free()
-    hi = lod == 0
-    segs, hubsegs = {0: (72, 40), 1: (24, 12), 2: (10, 0)}[lod]
+    if lod == 0:
+        rim_lod0(ob, c, s, R, hw, m_rim)
+        return R
+    segs, hubsegs = {1: (24, 12), 2: (10, 0)}[lod]
     Rb = R - 0.015
     barrel = [(hw, R), (hw - 0.014, R), (hw - 0.022, Rb), (-hw + 0.016, Rb), (-hw, R - 0.004), (-hw + 0.016, Rb - 0.006),
               (hw - 0.026, Rb - 0.006), (hw, R - 0.024)]
@@ -666,12 +805,8 @@ def reshape_wheel(ob, lod):
         barrel = [barrel[i] for i in (0, 4, 5, 6)]
     add_part(ob, lambda b: revolve(b, c, s, barrel, segs), m_rim, (0.2, 0.2, 0.2, 1.0))
 
-    def hub(b):
-        puck(b, c, s, hw - 0.078, hw - 0.054, 0.056, hubsegs)
-        if hi:
-            puck(b, c, s, hw - 0.054, hw - 0.046, 0.040, hubsegs)
-    if lod <= 1:
-        add_part(ob, hub, m_rim, (0.62, 0.62, 0.62, 1.0))
+    if lod == 1:
+        add_part(ob, lambda b: puck(b, c, s, hw - 0.078, hw - 0.054, 0.056, hubsegs), m_rim, (0.62, 0.62, 0.62, 1.0))
 
     def spokes(b):
         r1 = Rb - 0.003
@@ -679,14 +814,8 @@ def reshape_wheel(ob, lod):
             th = 2 * math.pi * i / 5 + 0.3
             for sg in ((-1.0, 1.0) if lod < 2 else (1.0,)):  # LOD2: one flat spoke per V, a budget
                 spoke(b, c, s, th + sg * 0.07, th + sg * 0.20, 0.040, r1, hw - 0.056, hw - 0.024, 0.030, 0.016,
-                      0.017, 0.011, {0: 5, 1: 2, 2: 1}[lod], hi)
+                      0.017, 0.011, {1: 2, 2: 1}[lod], False)
     add_part(ob, spokes, m_rim, (0.42, 0.42, 0.42, 1.0))
-    if hi:
-        def lugs(b):
-            for i in range(5):
-                a = 2 * math.pi * i / 5 + 0.3 + math.pi / 5
-                puck(b, c + Vector((0, 0.027 * math.cos(a), 0.027 * math.sin(a))), s, hw - 0.046, hw - 0.040, 0.0065, 6)
-        add_part(ob, lugs, m_rim, (0.85, 0.85, 0.85, 1.0))
     return R
 
 
@@ -723,6 +852,7 @@ def reshape(o, lod):
     smooth_normals(body)
     if lod == 0:  # LOD1+ have triangles too large for a fit to help (sawtooth at the sill, noise 4 -> 18): they keep smooth_normals
         fit_normals(body, PATCHES)
+        fit_normals(body, (lowdoor_weight,), degree=2)
     for name in ("exhaust_tip_0", "exhaust_tip_1"):
         if name in bpy.data.objects:
             bpy.data.objects[name].location = warp(bpy.data.objects[name].location)
@@ -755,10 +885,14 @@ def reshape(o, lod):
     add_part(trim, lambda b: tail_panel(b, bvh_tail, lod), "M_Trim", DARK)
     # no diffuser strakes: any row of fins on the tail read as black teeth under the bumper (owner review 2026-12-11)
     add_part(trim, lambda b: splitter(b, outline, lod), carbon, col)
-    for s in (-1.0, 1.0):
-        h = bvh.ray_cast(Vector((s * 0.86, -0.68, 2.0)), Vector((0, 0, -1)), 5.0)[0]
+    for s in (-1.0, 1.0):  # mirror pods on thin stalks: paint housing, dark bezel, glass face, satin black stalk
+        h = bvh.ray_cast(Vector((s * 0.80, POD["yr"] - 0.04, 2.0)), Vector((0, 0, -1)), 5.0)[0]
         if lod < 3:
-            add_part(trim, lambda b: mirror(b, s, (h.z if h else 0.72) + 0.02, lod), carbon, col)
+            add_part(body, lambda b: mirror_shell(b, s, lod), "M_Paint", WHITE, smooth=True)
+            add_part(trim, lambda b: mirror_back(b, s, lod), "M_Trim", DARK)
+            add_part(trim, lambda b: mirror_stalk(b, s, h.z if h else 0.74, lod), "M_Trim", DARK, smooth=True)
+            if lod < 2 and "glass" in o:
+                add_part(o["glass"], lambda b: mirror_glass(b, s, lod), "M_Glass")
     if lod <= 1:
         add_part(trim, lambda b: hood_louvres(b, bvh), "M_Trim", DARK)
     if "lights_front" in o:

@@ -303,7 +303,7 @@ def opening_specs(P):
     z = P.p
     specs = []
     for sd in (1.0, -1.0):
-        specs.append(dict(axis="x", side=sd, pts=z["intake"], depth=0.14))
+        specs.append(dict(axis="x", side=sd, pts=z["intake"], depth=z.get("intake_depth", 0.14)))
     sx, sw, sz0, sz1 = z["front"]["slot"]
     for sd in (1.0, -1.0):  # one black pill per side: a shallow housing, the three lenses sit in it (build_front)
         specs.append(dict(axis="y", side=-1.0, pts=rounded_rect(sd * sx, 0.5 * (sz0 + sz1), sw, sz1 - sz0, 0.5 * sw, n=5),
@@ -476,10 +476,11 @@ def build_rear(surf, P, mats):
     surface_patch(bm, surf, 1.0, 0.0, zc, vx, 0.5 * (vz1 - vz0), 0.0025, 0, "squircle", 48, 10, 0.012)
     valance = new_object("Valance", bm, [mats["Valance"]])
     bm = bmesh.new()
-    for fx in (-0.24, 0.0, 0.24):
+    fd = z.get("fin_depth", 0.010)  # how far the strakes stand off the valance (the 10 mm ones read as sticks)
+    for fx in z.get("fins", (-0.24, 0.0, 0.24)):
         loc, _ = surf.front(fx, zc - 0.02, 1.0)
-        y = (loc.y if loc else 2.0) + 0.0075
-        PP.box(bm, (fx, y, zc - 0.02), (0.010, 0.010, vz1 - vz0 - 0.07), 0)
+        y = (loc.y if loc else 2.0) + 0.0025 + 0.5 * fd
+        PP.box(bm, (fx, y, zc - 0.02), (0.012, fd, vz1 - vz0 - 0.07), 0)
     diffuser = new_object("Diffuser", bm, [mats["Mesh"]], smooth=False)
 
     bm = bmesh.new()
@@ -507,19 +508,39 @@ def _stalk(bm, a, b, r, slot, n=8):
         pass
 
 
+def _pod(bm, c, r, slot, p=0.55, u=18, v=10, taper=0.0):
+    """Superellipsoid (signed power p < 1 squares the ellipsoid off): a mirror pod, not a ball. taper narrows the
+    -y (front) end in z so the pod reads as a wedge facing back. Built on a cube sphere (u // 3 cuts a cube edge): a
+    UV sphere's pole fans were most of the paint-noise vertices of the mirrors."""
+    tmp = bmesh.new()
+    bmesh.ops.create_cube(tmp, size=2.0)
+    bmesh.ops.subdivide_edges(tmp, edges=tmp.edges[:], cuts=max(2, u // 3), use_grid_fill=True)
+    m = {}
+    for vt in tmp.verts:
+        q = vt.co.normalized()
+        x, y, z = (math.copysign(abs(k) ** p, k) for k in q)
+        z *= 1.0 - taper * 0.5 * (1.0 - y)  # linear in y: a kink here was paint noise
+        m[vt] = bm.verts.new((c[0] + x * r[0], c[1] + y * r[1], c[2] + z * r[2]))
+    for f in tmp.faces:
+        bm.faces.new([m[vt] for vt in f.verts]).material_index = slot
+    tmp.free()
+
+
 def build_mirrors(surf, P, mats):
-    """Body-coloured egg caps on a slim stalk from the door top, a dark glass face looking back."""
+    """Body-coloured oval pods on a short dark blade arm from the door top, a dark glass face looking back
+    (the old egg caps on wire stalks read as lollipops)."""
     m = P.p["mirror"]
     bm = bmesh.new()
     for side in (1.0, -1.0):
-        loc, _ = surf.side(m["y"] + 0.08, m["z"] - 0.03, side)
+        loc, _ = surf.side(m["y"] + 0.06, m["z"] - 0.03, side)
         x = loc.x if loc else side * 0.85
-        base = Vector((x - side * 0.01, m["y"] + 0.09, m["z"] - 0.035))
-        cap = Vector((x + side * 0.115, m["y"] + 0.02, m["z"] + 0.07))
-        _stalk(bm, base, cap - Vector((side * 0.025, -0.0, 0.025)), 0.0095, 0)
-        PP.ellipsoid(bm, (base.x, base.y, base.z), (0.03, 0.035, 0.012), 0, u=10, v=6)  # foot on the door
-        PP.ellipsoid(bm, (cap.x, cap.y, cap.z), (0.034, 0.085, 0.052), 0, u=16, v=10)  # shell
-        PP.ellipsoid(bm, (cap.x - side * 0.002, cap.y + 0.078, cap.z), (0.028, 0.016, 0.043), 1, u=12, v=8)  # glass face
+        foot = Vector((x - side * 0.012, m["y"] + 0.06, m["z"] - 0.03))
+        pod = Vector((x + side * 0.095, m["y"] + 0.03, m["z"] + 0.035))
+        mid = (foot + pod) * 0.5
+        _pod(bm, (foot.x, foot.y, foot.z), (0.035, 0.07, 0.016), 1, p=0.9, u=12, v=8)  # dark foot on the door
+        _pod(bm, (mid.x, mid.y + 0.01, mid.z), (abs(pod.x - foot.x) * 0.5 + 0.01, 0.030, 0.011), 1, p=0.9, u=12, v=8)  # dark blade arm
+        PP.ellipsoid(bm, (pod.x, pod.y, pod.z), (0.078, 0.052, 0.034), 0, u=20, v=12)  # body-coloured oval pod (a plain ellipsoid: the squared pods were paint noise)
+        _pod(bm, (pod.x, pod.y + 0.040, pod.z), (0.057, 0.014, 0.031), 1, p=0.6, u=12, v=8)  # dark glass face
     return new_object("Mirrors", bm, [mats["M_Paint"], mats["M_Trim"]])
 
 
@@ -600,7 +621,7 @@ def _wheel_ring(bm, c, R, r, tilt, slot, n=28, m=8):
 
 
 def build_intake_fins(surf, P, mats):
-    """Fine horizontal slats across each side intake, a little inside the lip, in the lighter mesh grey: the scoop reads as
+    """Fine horizontal slats across each side intake, a little inside the lip, near black: the scoop reads as
     a matte mesh-filled duct, not a glossy hole."""
     bm = bmesh.new()
     poly = catmull_closed([tuple(p) for p in P.p["intake"]], per=10)
@@ -617,7 +638,7 @@ def build_intake_fins(surf, P, mats):
                     if loc is not None:
                         PP.box(bm, (loc.x - side * 0.045, 0.5 * (y0 + y1), z), (0.012, y1 - y0, 0.007), 0)
         z += 0.026
-    return new_object("Intake_Fins", bm, [mats["Mesh"]], smooth=False)
+    return new_object("Intake_Fins", bm, [mats["Grille"]], smooth=False)  # dark slats: the scoop reads as a deep dark duct (sheet)
 
 
 def double_glass(glass, mats, offset=0.014):
@@ -663,8 +684,10 @@ def build_interior(P, mats):
         _blob(bm, (sx, sy + 0.36, zf + 0.56), (0.14, 0.045, 0.10), 0, tilt=math.radians(-18))  # headrest, wide, no ball
     yb = y0 + c["seat_y"] + c.get("bulkhead", 0.60)  # closed rear bulkhead behind the seats, stepped in to clear the glass
     PP.box(bm, (0.0, yb, zf + 0.35), (1.36, 0.03, 0.70), 0)
-    PP.box(bm, (0.0, yb, zf + 0.82), (1.12, 0.03, 0.24), 0)
-    PP.box(bm, (0.0, 0.5 * (yb + y1 + 0.6), c.get("shelf_z", 1.0)), (1.02, y1 + 0.6 - yb, 0.02), 0)  # parcel shelf under the rear glass
+    bt = c.get("bulkhead_top", zf + 0.94)  # top of the narrow upper bulkhead: under the roof, never through it
+    PP.box(bm, (0.0, yb, 0.5 * (zf + 0.70 + bt)), (1.12, 0.03, bt - zf - 0.70), 0)
+    ye = y1 + 0.6 if "shelf_tail_gap" not in c else P.yc + 0.5 * L - c["shelf_tail_gap"]  # shelf_tail_gap: run it to the tail (no view past it to the lamps)
+    PP.box(bm, (0.0, 0.5 * (yb + ye), c.get("shelf_z", 1.0)), (c.get("shelf_w", 1.02), ye - yb, 0.02), 0)  # parcel shelf under the rear glass (shelf_w: wide enough that the side glass never looks past it into the tail)
     wx, wy, wz = 0.34, y0 + 0.33, zf + 0.56
     tilt = math.radians(-28)
     _wheel_ring(bm, (wx, wy, wz), 0.17, 0.014, tilt, 0)

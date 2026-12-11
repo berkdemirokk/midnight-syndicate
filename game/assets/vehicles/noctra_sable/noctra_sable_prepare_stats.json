@@ -2,9 +2,9 @@
  "car_id": "noctra_sable",
  "source": "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb",
  "lod0": {
-  "tris": 124187,
+  "tris": 122123,
   "tris_by_node": {
-   "body": 48300,
+   "body": 48052,
    "brake_FL": 2120,
    "brake_FR": 2120,
    "brake_RL": 2120,
@@ -12,11 +12,11 @@
    "col_body": 90,
    "exhaust": 104,
    "glass": 1936,
-   "interior": 2832,
+   "interior": 2876,
    "lights_front": 856,
    "lights_rear": 1500,
    "plate_rear": 10,
-   "trim": 9583,
+   "trim": 7723,
    "underbody": 512,
    "wheel_FL": 12304,
    "wheel_FR": 12304,
@@ -102,29 +102,29 @@
   "material_count": 13,
   "box": [
    [
-    -1.002738118171692,
+    -1.0036360025405884,
     -2.2920000553131104,
     0.0
    ],
    [
-    1.0027424097061157,
-    2.0799999237060547,
-    1.3250000476837158
+    1.003639817237854,
+    2.0899999141693115,
+    1.350000023841858
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22805,
+  "tris": 22352,
   "tris_by_node": {
-   "body": 12072,
+   "body": 12012,
    "col_body": 90,
-   "glass": 386,
-   "interior": 848,
-   "lights_front": 425,
-   "lights_rear": 748,
-   "trim": 2240,
+   "glass": 385,
+   "interior": 860,
+   "lights_front": 427,
+   "lights_rear": 749,
+   "trim": 1833,
    "wheel_FL": 1476,
    "wheel_FR": 1476,
    "wheel_RL": 1522,
@@ -181,27 +181,27 @@
   "material_count": 8,
   "box": [
    [
-    -1.0027236938476562,
-    -2.2894139289855957,
+    -1.0036360025405884,
+    -2.2919998168945312,
     -0.002714604139328003
    ],
    [
-    1.0027236938476562,
-    2.079833507537842,
-    1.3250001668930054
+    1.003639817237854,
+    2.0900001525878906,
+    1.3500001430511475
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6013,
+  "tris": 7695,
   "tris_by_node": {
-   "body": 2656,
+   "body": 4323,
    "col_body": 90,
    "glass": 192,
    "lights_rear": 179,
-   "trim": 400,
+   "trim": 415,
    "wheel_FL": 614,
    "wheel_FR": 614,
    "wheel_RL": 634,
@@ -245,19 +245,17 @@
   "material_count": 5,
   "box": [
    [
-    -1.0025310516357422,
-    -2.2895255088806152,
+    -1.0036331415176392,
+    -2.289468288421631,
     -0.0023996829986572266
    ],
    [
-    1.0021458864212036,
-    2.079833507537842,
-    1.3211336135864258
+    1.0036331415176392,
+    2.0900001525878906,
+    1.3500001430511475
    ]
   ],
-  "stray_verts_moved": {
-   "trim": 2
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  }
 }

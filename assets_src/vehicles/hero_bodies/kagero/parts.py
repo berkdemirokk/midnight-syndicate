@@ -28,7 +28,7 @@ MATS = {
     "M_Plate": ((0.9, 0.9, 0.9), 0.0, 0.4),
     "M_Tire": ((0.02, 0.02, 0.022), 0.0, 0.85),
     "M_Rim": ((0.040, 0.041, 0.045), 0.55, 0.42),  # dark gunmetal 5-spoke (the sheet)
-    "M_BrakeDisc": ((0.30, 0.30, 0.32), 1.0, 0.45),
+    "M_BrakeDisc": ((0.10, 0.10, 0.105), 1.0, 0.45),  # r10: dark disc (0.30 read as a bright dish behind the spokes)
     "M_Caliper": ((0.60, 0.015, 0.015), 0.0, 0.4),
     "Arch": ((0.015, 0.015, 0.016), 0.0, 0.8),  # wheel-arch liners: M_Trim in the underbody node
     "Grille": ((0.010, 0.010, 0.011), 0.0, 0.6),  # grille mesh: M_Trim

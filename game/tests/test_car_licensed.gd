@@ -52,7 +52,7 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_vanta", "scene": "res://vehicles/kestrel_vanta/kestrel_vanta.tscn",
 		"spec": "res://vehicles/specs/kestrel_vanta.tres", "name": "Kestrel Vanta",
-		"len": 4.445, "width": 1.984, "height": 1.358,  # built LOD0 box (metres), Lumessa: original body from parameters (assets_src/vehicles/hero_bodies/lumessa)
+		"len": 4.321, "width": 2.023, "height": 1.187,  # built LOD0 box (metres), Lumessa: original body from parameters (assets_src/vehicles/hero_bodies/lumessa)
 		"axle": 1.32, "front_r": 0.385, "rear_r": 0.405, "wheelbase": 2.64,
 	},
 	{
@@ -142,8 +142,8 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "noctra_sable", "scene": "res://vehicles/noctra_sable/noctra_sable.tscn",
 		"spec": "res://vehicles/specs/noctra_sable.tres", "name": "Noctra Sable R",
-		"len": 4.372, "width": 2.005, "height": 1.325,  # built LOD0 box (metres), Kagero: original body from parameters (assets_src/vehicles/hero_bodies/kagero)
-		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+		"len": 4.382, "width": 2.007, "height": 1.35,  # built LOD0 box (metres), Kagero: original body from parameters (assets_src/vehicles/hero_bodies/kagero)
+		"axle": 1.32, "front_r": 0.345, "rear_r": 0.355, "wheelbase": 2.64,
 	},
 	{
 		"id": "atmaca_modified", "scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn",

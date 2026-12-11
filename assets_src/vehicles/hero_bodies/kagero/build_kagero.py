@@ -7,6 +7,7 @@ import os
 import sys
 
 import bpy
+from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,7 +25,8 @@ mats = PP.materials()
 
 body = PB.build_cage(P)
 PB.subdivide(body, cfg["subd_levels"])
-wheel_pos = [tuple(w) for w in cfg["wheels"]]
+drop = cfg.get("body_drop", 0.0)  # the body (and every part on it) is built drop m high, then lowered onto the wheels
+wheel_pos = [(x, y, r + drop) for (x, y, r) in cfg["wheels"]]
 lip, liner = PB.arches_with_lip(body, wheel_pos, cfg["arch"]["radius_pad"], cfg["arch"]["width"])
 bpy.ops.object.select_all(action="DESELECT")
 body.select_set(True)
@@ -32,7 +34,7 @@ lip.select_set(True)
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.join()
 body.name = "Body"
-body.data.set_sharp_from_angle(angle=math.radians(40.0))  # the creased shoulder / rocker edge keep split normals
+body.data.set_sharp_from_angle(angle=math.radians(32.0))  # r10 (40 -> 32: the ~36 deg door crease splits too); the creased shoulder / rocker edge keep split normals
 body.data.materials.clear()
 body.data.materials.append(mats["M_Paint"])
 liner.name = "Arch_Liner"
@@ -40,6 +42,16 @@ liner.data.materials.append(mats["Arch"])
 
 surf = PP.Surface(body)  # intact body: every part is placed against it
 glass = PP.split_glazing(body, cfg["glazing"], mats)
+if cfg.get("dark_roof"):  # the sheet's dark roof panel between the screens: a (s0, s1, v0, v1) cage zone -> M_Trim
+    s0, s1, v0, v1 = cfg["dark_roof"]
+    me = body.data
+    uvp = me.uv_layers["param"].data
+    me.materials.append(mats["M_Trim"])
+    for p in me.polygons:
+        su = sum(uvp[li].uv.x for li in p.loop_indices) / p.loop_total
+        sv = sum(uvp[li].uv.y for li in p.loop_indices) / p.loop_total
+        if s0 <= su <= s1 and v0 <= sv <= v1:
+            p.material_index = len(me.materials) - 1
 parts = KP.build_nose(surf, mats) + KP.build_sides(surf, P, mats) + KP.build_tail(surf, mats)
 parts.append(KP.build_bonnet(surf, mats))
 parts.append(KP.build_wing(surf, mats))
@@ -48,6 +60,10 @@ parts.append(KP.build_interior(P, mats))
 parts += KP.build_dlo(glass, mats)
 print("faces cut", KP.cut_all(body, surf))
 
+for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+    o.data.transform(Matrix.Translation((0.0, 0.0, -drop)))
+
+W.SIDEWALL = cfg.get("rim_sidewall")
 fx, fw, fh = cfg["wheel_parts"]["front"]
 rx, rw, rh = cfg["wheel_parts"]["rear"]
 (_, fy, fr), (_, ry, rr) = cfg["wheels"][0], cfg["wheels"][2]
