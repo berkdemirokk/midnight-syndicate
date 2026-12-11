@@ -46,8 +46,90 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	if Settings.get_preset_id() != "low":
 		var dressing := EventDressing.new()
 		dressing.name = "EventDressing"
+		# board wall on the grid only: down the street it hid the shopfronts' ground floor (concept 02_Galata: open pavement, cafe tables)
+		dressing.barriers_only = true
+		dressing.open_both = true
+		dressing.child_entered_tree.connect(func(n: Node) -> void: _skip_mirror(n))  # its MultiMeshes are built on the first physics tick
 		world.add_child(dressing)
 		dressing.setup(track, time_of_day_id)
+		# RaceScene tags only the track's props for the High road mirror: this dressing was drawn twice (369 draws, High night)
+		for root: Node in [decor, props, tower]:
+			for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+				_skip_mirror(n)  # the lanterns too: 0.3 m glass is a dot in the third-size mirror; the wet streaks come from the shader
+		for n: Node in rows.find_children("*", "GeometryInstance3D", true, false):
+			if not String(n.name).begins_with("Row_"):  # the lit house pictures make the streaks; shop glass, pools and props do not
+				_skip_mirror(n)
+		for n: Node in track.find_children("*tram_rail*", "GeometryInstance3D", true, false):
+			_skip_mirror(n)  # mirrored tram poles were thin pale lines across the setts
+		# RaceScene made mirror copies of the kit houses' LOD1 before the photo rows hid them: 29 draws of hidden houses
+		for root: Node in rows.get("_replaced"):
+			for n: Node in root.find_children("*_mirror", "GeometryInstance3D", true, false):
+				(n as GeometryInstance3D).visible = false
+	_lower_barriers(track)
+	if night:
+		_wet_pavements(track)
+
+
+## The road's 0.55 m stone plinth along both kerbs read as a black slab at night in front of the shopfronts (concept
+## 02_Galata: open pavement at shop level). Drawn at kerb height like Bogaz's land side (CityBuilder._lower_land_barrier,
+## same centreline data); only the mesh changes, the plinth collider keeps the full wall.
+const KERB_TOP_M: float = 0.32
+
+
+static func _lower_barriers(track: Node) -> void:
+	var city := track as CityBuilder
+	if city == null or city._c_y.is_empty():
+		return
+	var c_y: PackedFloat32Array = city._c_y
+	var hint: int = -1
+	for n: Node in track.find_children("structure*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() != 1:
+			continue
+		var arr: Array = mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i: int in verts.size():
+			var w: Vector3 = mi.global_transform * verts[i]
+			hint = city._nearest_c_xz(Vector2(w.x, w.z), hint)
+			if w.y > c_y[hint] + KERB_TOP_M:
+				var v: Vector3 = verts[i]
+				v.y -= w.y - (c_y[hint] + KERB_TOP_M)
+				verts[i] = v
+		arr[Mesh.ARRAY_VERTEX] = verts
+		var low := ArrayMesh.new()
+		low.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mi.mesh = low
+		mi.set_surface_override_material(0, city._kit_shader_material("kerb"))
+
+
+## Night: the pavements were dry beige next to the dark wet setts (a flat pale wedge at the frame's lower left, High).
+## A wet copy of their paving material (paving.gdshader darkens and glosses with wetness); the kit material stays shared.
+const PAVEMENT_WET: float = 0.4  ## 0.6 glossed the near pavement into hard orange bars of facade light (High)
+
+
+static func _wet_pavements(track: Node) -> void:
+	var wet: Dictionary = {}
+	for n: Node in track.find_children("sidewalk_*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as ShaderMaterial
+			if m == null or m.shader == null or not m.shader.resource_path.ends_with("paving.gdshader"):
+				continue
+			if not wet.has(m):
+				var w: ShaderMaterial = m.duplicate() as ShaderMaterial
+				var authored: Variant = m.get_shader_parameter("wetness")
+				w.set_shader_parameter("wetness", maxf(float(authored) if authored != null else 0.0, PAVEMENT_WET))
+				wet[m] = w
+			mi.set_surface_override_material(i, wet[m])
+
+
+## Leaves a mesh out of the planar road mirror (RaceScene's mirror-skip layer; the race camera still draws it).
+static func _skip_mirror(n: Node) -> void:
+	if n is GeometryInstance3D:
+		var gi := n as GeometryInstance3D
+		gi.layers = (gi.layers & ~1) | RaceScene.MIRROR_SKIP_BIT
 
 
 ## The layout hangs the same pink neon box (30 of them) over most fronts: in the race view it read as one sign repeated

@@ -8,8 +8,8 @@ uniform float night : hint_range(0.0, 1.0) = 0.0;
 uniform float arches = 14.0;
 uniform float band_h = 5.1;  // height of the ring mesh (galata_tower.gd ARCADE_Y1 - ARCADE_Y0)
 uniform vec3 day_colour : source_color = vec3(0.07, 0.065, 0.06);
-uniform vec3 lit_colour : source_color = vec3(1.0, 0.4, 0.16);
-uniform float lit_gain : hint_range(0.0, 6.0) = 1.7;  // 2.2 on cream tonemapped to pale yellow: amber needs a lower, saturated value
+uniform vec3 lit_colour : source_color = vec3(1.0, 0.32, 0.22);  // concept 02_Galata: salmon arches, not amber
+uniform float lit_gain : hint_range(0.0, 6.0) = 1.6;  // red just over 1 blooms; 2.6 tonemapped to pale yellow
 
 varying vec2 ring_uv;  // x: turns around the axis, y: 0 bottom of the band, 1 top
 

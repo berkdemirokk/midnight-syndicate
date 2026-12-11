@@ -11,7 +11,7 @@ extends Node3D
 const DIR: String = "res://assets/world/props_real/galata/"
 const CENTRE_PATH: String = "res://assets/world/istanbul_galata/istanbul_galata_centerline.json"
 const CELL_M: float = 140.0
-const RANGE_HIGH_M: float = 95.0
+const RANGE_HIGH_M: float = 80.0  ## 95 (round 1): High night draw budget; past 80 m the photo relief carries it
 const RANGE_LOW_M: float = 60.0
 const GROUND_FLOOR_M: float = 4.2
 const FLOOR_M: float = 3.2

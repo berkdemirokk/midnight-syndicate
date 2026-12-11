@@ -27,7 +27,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		var info: Dictionary = _shop_info[n0 + i]
 		info["house"] = int(slot["house"])
 		info["atlas"] = _atlas_name(int(slot["mat"]))
-		info["h"] = float(group["h"]) * float(slot["sx"])
+		info["h"] = float(info["top_m"])  # picture height on the body (group h * sy); h * sx put a wide house's trim up in the sky
 		info["flat"] = float(group["roof"]) <= 0.0
 
 

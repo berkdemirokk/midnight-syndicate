@@ -58,6 +58,7 @@ const ARCADE_R_M: float = 7.8
 const ARCADE_Y0: float = 49.5
 const ARCADE_Y1: float = 54.6
 const ARCADE_SHADER: Shader = preload("res://world/istanbul_galata/galata_arcade.gdshader")
+const CONE_SHADER: Shader = preload("res://world/istanbul_galata/galata_cone.gdshader")
 var _arcade: ShaderMaterial = null
 
 
@@ -86,18 +87,18 @@ func _floodlit_look() -> void:
 	for surface: String in _materials:
 		var m: ShaderMaterial = _materials[surface]
 		match surface:
-			"M_Stone":
-				m.set_shader_parameter("flood", 2.4)
-				m.set_shader_parameter("flood_floor", 0.62)
-				m.set_shader_parameter("glow_color", Color(1.0, 0.7, 0.44))
+			"M_Stone":  # floodlit lavender-white, brighter than the street (1.35 read as a dull silo); the salmon arcade stays the hot spot
+				m.set_shader_parameter("flood", 1.85)
+				m.set_shader_parameter("flood_floor", 0.5)
+				m.set_shader_parameter("glow_color", Color(0.95, 0.8, 0.88))
+				m.set_shader_parameter("night_tint", Vector3(0.86, 0.82, 0.92))
 			"M_Glass":
 				m.set_shader_parameter("glow", 4.2)
-				m.set_shader_parameter("glow_color", Color(1.0, 0.5, 0.22))
-			"M_Dome":
-				m.set_shader_parameter("base_color", Color(0.3, 0.32, 0.36))
-				m.set_shader_parameter("metallic", 0.25)
-				m.set_shader_parameter("flood", 1.1)
-				m.set_shader_parameter("glow_color", Color(0.78, 0.8, 0.92))
+				m.set_shader_parameter("glow_color", Color(1.0, 0.42, 0.3))
+			"M_Dome":  # ribbed slate lead with a warm rim at its foot (a flat grey cone before)
+				m.shader = CONE_SHADER
+				m.set_shader_parameter("base_y", DOME_BASE_Y)
+				m.set_shader_parameter("cone_h", CONE_H_M)
 
 
 ## Copy of a tower mesh with the dome as a cone (CONE_H_M over the same rim) and the lantern and finial on its apex.

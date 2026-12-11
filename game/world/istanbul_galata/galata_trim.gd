@@ -11,7 +11,7 @@ extends Node3D
 const WINDOWS: String = "res://assets/world/kits/istanbul/galata_windows.json"
 const SHADER: Shader = preload("res://world/istanbul_galata/galata_decor.gdshader")
 const CELL_M: float = 70.0
-const BASIC_RANGE_M: float = 120.0
+const BASIC_RANGE_M: float = 90.0  ## 120 (round 1): sills past 90 m are a few pixels; draw budget, High night
 const DETAIL_RANGE_M: float = 55.0
 const LOW_BASIC_RANGE_M: float = 70.0
 const SHOP_FRAC: float = 0.22
