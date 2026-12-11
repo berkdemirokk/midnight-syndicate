@@ -34,6 +34,7 @@ var _scene: RaceScene
 var _player_place_changes: Array = []
 var _field_swaps: int = 0
 var _last_places: Dictionary = {}
+var _results: Array = []  ## --full: race_finished results
 var _contacts: Array = []  ## merged hit events: {t, car, other (car name or "wall"), peak_impulse, ticks}
 var _open_contact: Dictionary = {}  ## "car|other" -> index in _contacts of the event still running
 const CONTACT_MERGE_S: float = 0.25  ## hit signals of one pair closer than this are one contact
@@ -73,6 +74,10 @@ func _run() -> void:
 	var last_slot: bool = false
 	var old_pack: bool = false
 	var out_path: String = "evidence/race_start/probe.json"
+	var event_id: String = ""  # --event=<id>: the event's own config (rivals, skills, rubber band, laps, traffic), probe car and autopilot
+	var full: bool = false  # --full: run until the race is finished (cap: laps x 200 s), --seconds is ignored
+	var pai_spec: String = ""  # --pai=name=value,...: AIDriver exports of the player's autopilot only (player profiles)
+	var p_mistake: float = -1.0  # --pmistake=0..1: the player's lapse rate (late brake point and steer wobble, AIDriver._tick_lapse)
 	var ai_rivals_only: bool = false  # --ai-rivals: --ai= leaves the player's autopilot alone
 	var ai_spec: String = ""  # --ai=name=value,...: AIDriver exports set on every driver, the player's autopilot included (A/B of a tunable)
 	for a: String in OS.get_cmdline_user_args():
@@ -100,6 +105,14 @@ func _run() -> void:
 			old_pack = true
 		elif a == "--edgelog":
 			_edge_log_on = true
+		elif a.begins_with("--event="):
+			event_id = a.trim_prefix("--event=")
+		elif a == "--full":
+			full = true
+		elif a.begins_with("--pai="):
+			pai_spec = a.trim_prefix("--pai=")
+		elif a.begins_with("--pmistake="):
+			p_mistake = a.trim_prefix("--pmistake=").to_float()
 		elif a == "--ai-rivals":
 			ai_rivals_only = true
 		elif a.begins_with("--ai="):
@@ -108,16 +121,26 @@ func _run() -> void:
 		elif a.begins_with("--out="):
 			out_path = a.trim_prefix("--out=")
 	var cfg := RaceConfig.new()
+	if event_id != "":
+		cfg = EventCatalog.config_for(event_id)
+		if cfg == null:
+			push_error("race_start_probe: no event %s" % event_id)
+			get_tree().quit(1)
+			return
+		track_key = event_id
+		tod = cfg.time_of_day
+		opponents = cfg.opponent_count
+	else:
+		cfg.laps = 2
+		cfg.opponent_count = opponents
+		cfg.track_scene = TRACKS[track_key]
+		cfg.time_of_day = tod
+		cfg.rival_mix = true
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
 	cfg.autopilot_skill = skill
-	cfg.laps = 2
-	cfg.opponent_count = opponents
-	cfg.track_scene = TRACKS[track_key]
-	cfg.car_scene = CAR_SCENE
+	cfg.car_scene = CAR_SCENE  # the starter car, whatever the local save holds
 	cfg.car_spec_path = CAR_SPEC
-	cfg.time_of_day = tod
-	cfg.rival_mix = true
 	if last_slot:
 		cfg.player_grid_slot = -1
 	_scene = (load(RACE) as PackedScene).instantiate() as RaceScene
@@ -149,6 +172,14 @@ func _run() -> void:
 				var parts: PackedStringArray = kv.split("=")
 				if parts.size() == 2:
 					d.set(parts[0], float(parts[1]))
+	if _scene.player_ai != null:
+		for kv: String in pai_spec.split(",", false):
+			var parts: PackedStringArray = kv.split("=")
+			if parts.size() == 2:
+				_scene.player_ai.set(parts[0], float(parts[1]))
+		if p_mistake >= 0.0:
+			_scene.player_ai._p_mistake = clampf(p_mistake, 0.0, 1.0)
+			_scene.player_ai._lapse_wait = _scene.player_ai.p_lapse_gap_s * (1.0 - 0.5 * _scene.player_ai._p_mistake) * 0.5
 	if nolaunch:
 		_scene.camera.launch_fov_deg = 0.0
 		_scene.camera.launch_kick_back_m = 0.0
@@ -170,6 +201,10 @@ func _run() -> void:
 					d._launch_cap = 1.0
 	var player: ArcadeCar = _scene.player
 	race.position_changed.connect(_on_position_changed)
+	race.race_finished.connect(func(r: Array[Dictionary]) -> void: _results = r)
+	if full:
+		seconds = float(cfg.laps) * 200.0 + 60.0
+	var first_frames: int = 0
 	for st0: Dictionary in race.get_standings():
 		_names[st0["car"]] = str(st0["name"])
 	for c: ArcadeCar in _scene.cars:
@@ -191,9 +226,27 @@ func _run() -> void:
 		if race.race_time >= t_next - 0.0001:
 			samples.append(_sample(race, player, t_next))
 			t_next += SAMPLE_S
+		if full and race.race_time > 0.0 and race.get_position(player) == 1:
+			first_frames += 1
 		await get_tree().physics_frame
 		frames += 1
+		if full and race.state == RaceManager.State.FINISHED:
+			break
 	var summary: Dictionary = _summary(samples, seconds)
+	if full:
+		summary["finished"] = race.state == RaceManager.State.FINISHED
+		summary["seconds_in_first"] = snappedf(first_frames * TICK_S, 0.1)
+		var win_t: float = INF
+		for r: Dictionary in _results:
+			if int(r["position"]) == 1:
+				win_t = float(r["total_time"])
+		for r: Dictionary in _results:
+			if r["is_player"]:
+				summary["final_place"] = int(r["position"])
+				summary["time_s"] = snappedf(float(r["total_time"]), 0.01)
+				summary["gap_to_first_s"] = snappedf(float(r["total_time"]) - win_t, 0.01)
+		summary["field"] = _results.size()
+		summary["event"] = event_id
 	summary["contacts"] = _contact_summary(player)
 	summary["touches"] = _touch_summary(player)
 	summary["ai_quality"] = _ai_quality()

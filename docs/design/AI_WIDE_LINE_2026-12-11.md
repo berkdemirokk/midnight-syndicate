@@ -80,3 +80,30 @@ The per-track gate compares integer counts of 0-8 over 4 chaotic races. Any chan
 On totals, N is the strongest candidate: fewer contacts, fewer player contacts, fewer wall hits, the same edge time, no stuck. Its cost is that the autopilot player finishes 5 places lower in sum over 28 races (0.18 a race), because the rivals are quicker. L cuts wall contacts the most (54 to 32). Choosing either one against totals instead of per track is the lead's call.
 
 Per-track tables come from `pertrack.py` in the session scratchpad: `py -3.10 pertrack.py <scratchpad> B N`.
+
+## Round 3, 2026-12-11: variant P, and the stop
+
+Two candidates were tried as defaults and both were rejected.
+
+N (comp 0.7, bend_bias 0.6, squeeze_yield 4.5), tried as default by the lead:
+- `test_ai_race::test_single_ai_two_laps` failed with "single AI car left the track: max lateral 7.04 m". A lone car needs the inside bias.
+- The lead's 7-track day probe showed Dolapdere place 2 -> 3 and walls 1 -> 3, and Taksim place 1 -> 2.
+
+P (comp 0.7, squeeze_yield 4.5, bend_bias kept at 1.5): 7 tracks x 5 conditions (night, day, skill 0.9, 4 opponents, 7 opponents), compared against a fresh base on 89bbd8d6.
+
+| | Base | P |
+|---|---|---|
+| Car-car contacts | 25 | 24 |
+| With player | 16 | 19 |
+| Edge riding, s | 125 | 175 |
+| Wall | 70 | 50 |
+| Stuck | 0 | 0 |
+| Player place sum | 76 | 82 |
+| Rival outward error | -0.59 m | -0.35 m |
+| Samples > 1 m off | 33 % | 22 % |
+
+The blocker is Taksim: edge riding went from 7.7 s to 51.6 s. Maslak also got worse: car-car contacts 5 -> 8, player contacts 3 -> 6. test_ai_race was not run, because P had already failed the probe.
+
+The bias fails both ways. A low bias lets a lone car run wide. A bias of 1.5 m, once the line is fixed, puts the rivals on the inside kerb. A working version would need a bias that scales with speed or curvature. That is a design change, and the lead decided not to start it on 2026-12-11.
+
+The wide-line work stops here. `pursuit_slip_comp` stays 0, and the shipped rivals run 0.6 m wide in bends as before.
