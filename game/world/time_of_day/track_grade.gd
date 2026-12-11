@@ -28,7 +28,7 @@ const TABLE: Dictionary = {
 	},
 	"bogaz": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(0.98, 1.0, 1.04), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.15},  # neutral golden hour: warmth comes from the sun, the fill and haze stay cool
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.04, 1.0, 0.96), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.15},  # golden hour: warm shade multiplier (the ambient is mostly sky radiance, navy-purple at the zenith: a neutral one turned the shaded asphalt navy on High); the sepia came from the fog mix, saturation and exposure, not from this
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
 	},
 	# Galata and Nisantasi: the Bogaz day and night, and the warmer sunset they had before the Bogaz golden hour was neutralised.

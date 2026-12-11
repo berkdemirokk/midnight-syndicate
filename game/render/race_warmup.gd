@@ -291,6 +291,12 @@ func _finish() -> void:
 		var cam: Camera3D = _scene.get("camera") as Camera3D
 		if cam != null and _cam != null:
 			cam.make_current()
+			var race_cars: Variant = _scene.get("cars")  # LODs picked from the fly-through camera would show for a frame
+			if race_cars is Array and _scene.has_method("_car_lod"):
+				for car: Variant in race_cars:
+					var lod: CarLod = _scene.call("_car_lod", car) as CarLod
+					if lod != null:
+						lod.refresh()
 		_scene.set("_grid_t", clampf(elapsed_s, 0.0, maxf(0.0, RaceScene.GRID_BEAT_S - MIN_BEAT_S)))
 	_restore()
 	queue_free()

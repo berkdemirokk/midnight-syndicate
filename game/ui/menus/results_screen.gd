@@ -465,7 +465,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		if pair[0] == _garage_btn:
 			pair[1] = "results.upgrade" if guided else "results.garage"
 	_refresh_text()
-	if guided:
+	if guided and not _next_btn.visible:  # the career leads (owner 2026-12-11): UPGRADE is primary only when no next race is open
 		_primary = _garage_btn
 	for b: Button in _buttons:
 		var lead: bool = b == _primary

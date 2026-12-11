@@ -78,6 +78,12 @@ func _batch_lods() -> void:
 
 
 func _process(_delta: float) -> void:
+	refresh()
+
+
+## Picks the LOD for the current camera now. Call it right after another camera is made current: the warm-up's
+## fly-through camera left every car on a far LOD, and the first chase frame drew it (phone grid shot, crumpled hero car).
+func refresh() -> void:
 	var prev: int = _active
 	if _forced_index() >= 0:
 		_active = _forced_index()

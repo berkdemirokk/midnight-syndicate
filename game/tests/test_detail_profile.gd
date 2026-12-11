@@ -244,7 +244,7 @@ func test_race_cars_keep_the_phone_lods_on_the_phone_profile() -> void:
 	GraphicsPreset.set_phone_profile_for_test(1)
 	await _check_race("high", RIVAL_LOD2_PHONE_M, 1.0, 1.0, "phone high")
 	await _check_race("medium", RIVAL_LOD2_PHONE_M, 1.0, 1.0, "phone medium")
-	await _check_race("low", RIVAL_LOD2_LOW_M, BIAS_LOW, 1.0, "phone low")
+	await _check_race("low", RIVAL_LOD2_LOW_M, BIAS_LOW, BIAS_LOW, "phone low")
 	Settings.set_preset(prev_preset)
 	Settings.autosave = prev_autosave
 	GraphicsPreset.set_phone_profile_for_test(-1)

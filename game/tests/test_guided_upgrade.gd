@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
-## First-ten-minutes guided upgrade (ROADMAP step 7): until the first upgrade is bought, results lead to the garage as
-## UPGRADE and the garage lights the cheapest affordable BUY. The step ends by itself once any car owns an upgrade.
+## First-ten-minutes guided upgrade (ROADMAP step 7): until the first upgrade is bought, GARAGE reads
+## UPGRADE (the primary action only when no next race is open) and the garage lights the cheapest affordable BUY. The step ends by itself once any car owns an upgrade.
 ## Runs on a temporary profile: the player's save is never written.
 
 const PROFILE: String = "user://test_guided_upgrade.json"
@@ -20,7 +20,8 @@ func test_guided_upgrade_leads_once() -> void:
 	res.set_event_id("ortakoy_night")
 	res.show_results([{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 70.0, "is_player": true}], {"cash": 900, "rep": 50, "stars": 1})
 	var garage_btn: Button = res.get("_garage_btn")
-	check(res.get("_primary") == garage_btn, "results lead to the garage while the first upgrade waits")
+	var next_btn: Button = res.get("_next_btn")
+	check(res.get("_primary") == (next_btn if next_btn.visible else garage_btn), "results lead to the next race; the garage leads only when none is open")
 	check(garage_btn.text == I18n.t("results.upgrade"), "GARAGE reads UPGRADE, got '%s'" % garage_btn.text)
 	check(GameState.upgrade(GameState.get_selected_car(), "tires"), "buying the guided part works")
 	check(GarageHud.guided_part() == "", "the guide ends after the first upgrade")

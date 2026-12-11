@@ -153,6 +153,9 @@ func _flow_career_and_loading() -> void:
 	screen.select(EventCatalog.index_of(_event_id))
 	await _hold(EVENT_HOLD_S)
 	_mark("event_select")
+	if screen.get_selected_id() != _event_id:  # something moved the list focus during the hold (a pad's stick drift on the owner's desk)
+		print("[BENCH] selection moved to %s (rows %d, want index %d); selecting %s again" % [screen.get_selected_id(), screen.get_row_count(), EventCatalog.index_of(_event_id), _event_id])
+		screen.select(EventCatalog.index_of(_event_id))
 	var params: Dictionary = screen.build_start_params()
 	if params.is_empty():
 		cap.fail("event %s is locked or unknown" % _event_id)
