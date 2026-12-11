@@ -753,7 +753,17 @@ func _refresh_row(i: int) -> void:
 ## sizes). The detail card carries every part; a single part that is still too long keeps the ellipsis.
 func _fit_info(i: int) -> void:
 	var l: Label = _row_info[i]
-	l.text = fit_parts(_row_full[i], l.get_theme_font("font"), l.get_theme_font_size("font_size"), l.size.x)
+	var font: Font = l.get_theme_font("font")
+	var base: int = int(MSTheme.px(INFO_PX))
+	var text: String = fit_parts(_row_full[i], font, base, l.size.x)
+	var px: int = base
+	if not text.contains(" · "):
+		# a locked card's reason is one sentence: no parts to drop, so it sets smaller (down to 60 %) instead of ending in "…"
+		while l.size.x > 0.0 and px > int(base * 0.6) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > l.size.x:
+			px -= 1
+	l.text = text
+	if l.get_theme_font_size("font_size") != px:  # set only on a change: a new size resizes the label, which calls this again
+		l.add_theme_font_size_override("font_size", px)
 
 
 static func fit_parts(line: String, font: Font, px: int, width: float) -> String:
