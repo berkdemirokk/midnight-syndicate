@@ -41,6 +41,10 @@ const KINDS: Dictionary = {
 }
 ## Prop assets that lie flat on the ground or hang high: no clearance needed against them.
 const FLAT_PROPS: PackedStringArray = ["street_puddle", "street_glow", "street_manhole", "street_alley_floor", "skyline_card", "street_cables"]
+## Low wet night: the road has no mirror, only one streak per lamp, shop or tail lamp (RoadLightFeed); at the shader's
+## 1.0 / 0.04 the Maslak road read dry (round 3 score). Brighter, longer streaks on the shared M_Asphalt, put back on exit.
+const NIGHT_STREAK_GAIN: float = 4.0
+const NIGHT_STREAK_SPREAD: float = 0.085
 
 var stats: Dictionary = {"multimesh": 0, "instances": 0, "gantries": 0, "kinds": {}}
 var _tier: int = 0
@@ -85,6 +89,7 @@ func _build() -> void:
 	_flush()
 	_glass_impostors()
 	_skyline_ring(layout)
+	_wet_streaks()
 	stats["tier"] = _tier
 
 
@@ -402,6 +407,32 @@ func _skyline_ring(layout: Dictionary) -> void:
 	add_child(mmi)
 	stats["skyline_towers"] = xfs.size()
 	print("MaslakDress: %d glass impostor batches, %d skyline towers" % [int(stats.get("glass_impostors", 0)), xfs.size()])
+
+
+# ---------------------------------------------------------------------------------------------------- wet road streaks
+var _streak_mats: Array[ShaderMaterial] = []
+
+
+func _wet_streaks() -> void:
+	var tr: Node = get_parent()
+	if tr == null or String(tr.get("time_of_day")) != "night":
+		return
+	for n: Node in tr.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		for i: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var sm: ShaderMaterial = (mi.get_surface_override_material(i) if mi.get_surface_override_material(i) != null else mi.mesh.surface_get_material(i)) as ShaderMaterial
+			if sm != null and sm.resource_name == "M_Asphalt" and not _streak_mats.has(sm):
+				_streak_mats.append(sm)
+	for sm: ShaderMaterial in _streak_mats:
+		sm.set_shader_parameter("road_light_gain", NIGHT_STREAK_GAIN)
+		sm.set_shader_parameter("road_light_spread", NIGHT_STREAK_SPREAD)
+	stats["streak_mats"] = _streak_mats.size()
+
+
+func _exit_tree() -> void:
+	for sm: ShaderMaterial in _streak_mats:  # M_Asphalt is shared by every track: the next track gets the shader's own streaks
+		sm.set_shader_parameter("road_light_gain", 1.0)
+		sm.set_shader_parameter("road_light_spread", 0.04)
 
 
 # ---------------------------------------------------------------------------------------------------- batching

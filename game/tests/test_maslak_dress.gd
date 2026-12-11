@@ -31,7 +31,14 @@ func test_dress_builds_and_stays_on_the_ground() -> void:
 			var aabb: AABB = mi.mesh.get_aabb()
 			check(aabb.position.y >= -0.05 and aabb.position.y <= 0.1, "%s does not start at the ground (y %.2f)" % [mi.name, aabb.position.y])
 			check(aabb.size.x > 20.0 and aabb.size.y > 8.0, "%s is not a gantry span: %s" % [mi.name, str(aabb.size)])
+	# Low wet night streaks: raised on the shared M_Asphalt while Maslak is loaded, the shader's own values once it is gone
+	var mats: Array[ShaderMaterial] = dress.get("_streak_mats")
+	if String(t.get("time_of_day")) == "night":
+		check(not mats.is_empty() and float(mats[0].get_shader_parameter("road_light_gain")) > 1.0, "night: the wet road streaks are not raised")
 	await cleanup([t])
+	await frames(1)  # queue_free has run: _exit_tree put the values back
+	for sm: ShaderMaterial in mats:
+		check(is_equal_approx(float(sm.get_shader_parameter("road_light_gain")), 1.0), "M_Asphalt keeps the Maslak streak gain after the track is gone")
 
 
 func test_curtain_wall_is_wired_in_the_scene() -> void:

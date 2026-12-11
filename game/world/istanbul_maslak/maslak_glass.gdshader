@@ -17,6 +17,8 @@ uniform vec3 sun_colour : source_color = vec3(0.0);
 uniform float reflect_gain : hint_range(0.0, 2.0) = 1.0;
 uniform float window_energy : hint_range(0.0, 8.0) = 0.3;  // far floors must stay below the near towers' amber windows
 uniform float led_energy : hint_range(0.0, 8.0) = 2.2;
+uniform float crown_energy : hint_range(0.0, 8.0) = 0.3;  // lit crown windows at night (concept: lit tower tops); 0.55 read as a white band
+uniform float beacon_energy : hint_range(0.0, 16.0) = 7.0;  // red aviation lights on the roof corners
 uniform float floor_h_m = 3.9;
 uniform float bay_w_m = 1.35;
 // Generated curtain-wall elevation (build_maslak_rows.py): day albedo and the night room picture (frames black), one tile
@@ -143,6 +145,23 @@ void fragment() {
 		float edge = 1.0 - smoothstep(0.0, edge_w, corner);
 		float fin = edge * step(0.5, fract(led_pick * 9.7)) * step(h_up, (box_max.y - box_min.y) * scl.y * 0.98);
 		e += led_c * led_energy * max(roof_line, fin) * mix(0.15, 1.0, night);
+		// crown: the top window row of most TALL towers lit pane by pane (cool white or warm), so the skyline has lit tops
+		// instead of black heads (round 3 score). Fix round: a roof-distance band times the mip-blurred picture mask drew a
+		// flat cream slab with a dripping lower edge on the mid towers; now one whole window row (between two spandrels),
+		// about half its bays lit, the procedural pane mask, and only towers over 120 m (the ring and the tallest kit towers).
+		float crown_pick = fract(led_pick * 5.3 + 0.21);
+		float wrow = floor(y / floor_h_m - 0.72);  // window rows run spandrel top to spandrel top (spandrel centred at fy 0.61)
+		float top_row = floor((y + to_roof) / floor_h_m - 0.72) - 1.0;  // the last whole window row under the roof
+		float tower_h = (box_max.y - box_min.y) * scl.y;
+		float crown = step(0.4, crown_pick) * step(120.0, tower_h) * (1.0 - step(0.5, abs(wrow - top_row)));
+		float crown_bay = step(0.45, hash13(vec3(cell.x, wrow, face + 23.0))) * mix(0.6, 1.0, hash13(vec3(cell.x, face, 7.0)));
+		vec3 crown_c = crown_pick > 0.75 ? vec3(0.7, 0.85, 1.0) : vec3(1.0, 0.78, 0.5);
+		e += crown_c * crown_energy * crown * crown_bay * (1.0 - spandrel) * (1.0 - mullion) * night;
+		// aviation beacons: a red dot on each roof corner, at least ~1.5 px wide so a 500 m tower still shows it
+		float bw = max(1.2, fwidth(hz) * 2.5);
+		float bh = max(1.2, fwidth(y) * 2.5);
+		float beacon = (1.0 - smoothstep(0.0, bw, corner)) * (1.0 - smoothstep(0.0, bh, to_roof));
+		e += vec3(1.0, 0.04, 0.03) * beacon_energy * beacon * night;
 		// a cool glint on every corner at night: the far towers lost their silhouette against the night sky
 		e += vec3(0.16, 0.24, 0.42) * edge * (1.0 - fin) * night;
 		// aerial depth by day: far glass fades toward the horizon instead of staying saturated
