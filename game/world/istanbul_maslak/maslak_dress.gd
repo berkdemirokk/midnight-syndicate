@@ -28,7 +28,7 @@ const SKYLINE_FAR_M: float = 520.0
 const CHUNK_M: float = 80.0
 const KERB_BOLLARD_LAT: float = 9.75  ## m from the centreline: just outside the 0.3 m kerb
 const BOLLARD_EVERY_M: float = 6.0
-const GANTRY_S: Array[float] = [150.0, 440.0, 1960.0, 2150.0]  ## searched +-40 m for a free spot
+const GANTRY_S: Array[float] = [150.0, 440.0, 612.0, 1960.0, 2150.0]  ## searched +-40 m for a free spot; 612: in view of the race shot (concept: green signs over the avenue)
 const GANTRY_POLE_LAT: float = 10.6
 const LOBBY_GAP_M: float = 5.8  ## half width of the lobby section of a facade, kept free of plinth, planters, benches
 const DISTRICTS: PackedStringArray = ["Maslak Avenue", "Levent Plaza", "Esentepe Row"]
@@ -237,8 +237,25 @@ func _place_gantries() -> void:
 		mi.name = "Gantry%d" % _gantry_xf.size()
 		mi.transform = t
 		mi.visibility_range_end = 480.0
+		_galvanise(mi, mesh)
 		add_child(mi)
 		stats["gantries"] = int(stats["gantries"]) + 1
+
+
+## Galvanised grey steel on the gantry truss and poles: the dark painted steel (shared with the bollards) vanished against
+## the night facades and the signs read as floating (fix round). Surface overrides, so the draw count does not change.
+func _galvanise(mi: MeshInstance3D, mesh: Mesh) -> void:
+	if not _mats.has("gantry_galv"):
+		var g := StandardMaterial3D.new()
+		g.resource_name = "M_MasSteelGalv"
+		g.albedo_color = Color(0.36, 0.37, 0.38)  # 0.44 read white by day under the grade
+		g.metallic = 0.35
+		g.roughness = 0.5
+		_mats["gantry_galv"] = g
+	for i: int in mesh.get_surface_count():
+		var sm: Material = mesh.surface_get_material(i)
+		if sm != null and sm.resource_name == "M_MasSteel":
+			mi.set_surface_override_material(i, _mats["gantry_galv"])
 
 
 ## Transform of a gantry across the road at track offset s, or null when a pole would stand in a tower or beside a layout prop.
@@ -289,7 +306,10 @@ func _glass_material(box: AABB) -> ShaderMaterial:
 		m.set_shader_parameter("facade_tex", _tex(CURTAIN_TEX))
 		m.set_shader_parameter("facade_night", _tex(CURTAIN_NIGHT))
 		m.set_shader_parameter("tex_mix", 1.0)
-		m.set_shader_parameter("bay_w_m", 3.2)  # the picture's bays: 8 across the 25.6 m tile  # by day the pale horizon in the glass washed the towers out
+		# the picture's 8 bays squeezed into 12.8 m: 3.2 m bays drew about 6 huge lit cells per floor at 0.67 scale (fix round);
+		# 1.6 m bays give the concept's fine window columns, floors stay 3.9 m
+		m.set_shader_parameter("tile_m", Vector2(12.8, 19.5))
+		m.set_shader_parameter("bay_w_m", 1.6)
 	if tod.sky_params.has("zenith_colour") and hour != "night":
 		m.set_shader_parameter("sky_zenith", tod.sky_params["zenith_colour"])
 		m.set_shader_parameter("sky_horizon", tod.sky_params["horizon_colour"])
@@ -515,10 +535,11 @@ func _material(mat_name: String) -> Material:
 			sg.albedo_texture = tex
 			sg.roughness = 0.45
 			sg.metallic = 0.1
-			# retro-reflective sheeting under the street lamps: a faint self-light, never a glow
+			# retro-reflective sheeting under the street lamps: a self-light, never a glow (0.3 read dim and muddy at night;
+			# 0.7 keeps the white text under the 1.2 glow threshold)
 			sg.emission_enabled = true
 			sg.emission_texture = tex
-			sg.emission_energy_multiplier = 0.3
+			sg.emission_energy_multiplier = 0.7
 			m = sg
 		_:
 			var st := StandardMaterial3D.new()  # M_MasSteel and anything unnamed: dark painted steel

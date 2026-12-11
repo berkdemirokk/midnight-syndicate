@@ -4,7 +4,8 @@ shader_type spatial;
 // tinted glass in a mullion grid, a spandrel band at every slab, the sky and the other towers mirrored in the panes by
 // day, whole office floors lit or dark at night and a red or white LED line on the roof edge of some towers.
 // In the model's own metres, with the generated curtain-wall tile (build_maslak_rows.py); one draw per batch as before.
-render_mode specular_schlick_ggx, cull_back;
+// fog_disabled: the scene fog washed the far glass to flat pale grey by day; the shader adds its own bluer aerial depth (aer).
+render_mode specular_schlick_ggx, cull_back, fog_disabled;
 
 uniform vec3 box_min = vec3(-0.5);  // model-space bounds of the mesh: roof line and corners
 uniform vec3 box_max = vec3(0.5);
@@ -109,34 +110,43 @@ void fragment() {
 		vec3 glass = vec3(0.025, 0.03, 0.04) * tint * mix(0.7, 1.5, room);
 		// night: lit or dark per office run (4 picture bays) on one floor, snapped to the grid; whole floors dark per tower.
 		// Per-cell decisions read as blocky camouflage noise at 300 m.
-		float run = floor(hz / (bay_w_m * 4.0));
-		float fl_on = step(0.4 + 0.3 * tower_id, hash13(vec3(cell.y, tower_id * 91.0, face)));
-		float bay_on = fl_on * step(0.1, hash13(vec3(run, cell.y, face + 11.0)));
-		bay_on = max(bay_on, step(0.95, hash13(vec3(run, cell.y, face + 17.0))));  // a late team on a dark floor
+		// Round 2: 4-bay runs on 30-60 % of the floors drew flat cream slabs at 0.67 scale; 2-bay runs, a lit share that varies
+		// per floor (22-100 %), a dimmer per-bay level and a dark slab line read as rows of office windows like the concept.
+		float run = floor(hz / (bay_w_m * 2.0));
+		float fl_p = mix(0.3, 1.0, hash13(vec3(cell.y, tower_id * 91.0, face))) * mix(0.75, 1.0, tower_id);  // share of the floor's offices lit
+		float bay_on = step(hash13(vec3(run, cell.y, face + 11.0)), fl_p);  // varied density per floor, not all-or-nothing bands
 		bay_on *= step(6.0, h_up);  // lobby level: no office light (a flat white strip at the foot on High)
-		vec3 lamp = vec3(1.0, 0.8, 0.56);  // warm white office light (concept); the cool-LED towers outshone the near facades
+		vec3 lamp = vec3(1.0, 0.7, 0.4);  // warm white office light (concept); the cool-LED towers outshone the near facades
 		float ceil_k = mix(0.55, 1.15, smoothstep(0.22, 1.0, fy));
 		ceil_k = mix(ceil_k, 0.55 + nt.r * 0.9, tex_mix);  // the room picture: ceiling strips, desks, columns
 		float fade = mix(1.0, 0.5, smoothstep(200.0, 700.0, dist));  // depth: far floors dimmer than near ones
-		vec3 lit = lamp * window_energy * ceil_k * fade * mix(0.8, 1.1, hash13(vec3(cell, face + 7.0))) * bay_on * night;  // per bay, so a lit run is not one even slab
+		vec3 lit = lamp * window_energy * ceil_k * fade * mix(0.45, 1.1, hash13(vec3(cell, face + 7.0))) * bay_on * night;  // per bay, so a lit run is not one even slab
+		lit *= 1.0 - 0.75 * spandrel;  // the slab between floors stays dark (grid_line fades to its coverage far away: no shimmer)
+		// fix round: unlit panes were pure black between the lit runs; dark navy glass catching the city glow (concept)
+		vec3 dark_glass = vec3(0.010, 0.018, 0.036) * night * (1.0 - bay_on) * fade;
 		vec3 spand_c = vec3(0.09, 0.1, 0.115) * mix(vec3(1.0), tint, 0.5);
 		vec3 frame_c = vec3(0.16, 0.17, 0.19);
 		ALBEDO = mix(mix(spand_c, frame_c, frame), glass, pane);
-		ALBEDO = mix(ALBEDO, dt * mix(vec3(1.0), tint, 0.5) * mix(0.5, 0.1, night), tex_mix);  // night: 0.25 lit the picture grey-white under the ambient
+		ALBEDO = mix(ALBEDO, dt * mix(vec3(1.0), tint, 0.5) * mix(0.3, 0.1, night), tex_mix);  // night: 0.25 lit the picture grey-white under the ambient
 		METALLIC = mix(0.5, 0.0, pane);
 		ROUGHNESS = mix(0.6, 0.35, pane);  // the mirror is faked in EMISSION; 0.12 cut street-lamp highlights into white pane blocks
 		SPECULAR = 0.2;
-		vec3 e = (sky * refl * tint * (1.0 - 0.75 * clamp(length(lit), 0.0, 1.0)) + lit) * pane;
+		vec3 e = (sky * refl * tint * (1.0 - 0.75 * clamp(length(lit), 0.0, 1.0)) + lit + dark_glass) * pane;
 		e += sky * refl * 0.18 * (1.0 - pane);  // the frames and spandrels catch a little of the sky too
 		// LED accents: a line round the roof edge on one tower in two (red or white), a red corner fin on some
 		float led_pick = hash13(vec3(tower_id * 13.0, 4.4, 1.9));
 		vec3 led_c = led_pick > 0.75 ? vec3(1.0, 0.92, 0.85) : vec3(1.0, 0.07, 0.09);
 		float roof_line = (1.0 - smoothstep(0.0, 0.6, to_roof)) * step(0.45, led_pick);
 		float corner = min(hz - lo, hi - hz);
-		float fin = (1.0 - smoothstep(0.0, 0.45, corner)) * step(0.82, fract(led_pick * 9.7)) * step(h_up, (box_max.y - box_min.y) * scl.y * 0.98);
+		// fin width at least ~1 pixel: 0.45 m went sub-pixel past 300 m and the fins vanished; fins on about half the towers (concept)
+		float edge_w = max(0.45, fwidth(hz) * 1.2);
+		float edge = 1.0 - smoothstep(0.0, edge_w, corner);
+		float fin = edge * step(0.5, fract(led_pick * 9.7)) * step(h_up, (box_max.y - box_min.y) * scl.y * 0.98);
 		e += led_c * led_energy * max(roof_line, fin) * mix(0.15, 1.0, night);
+		// a cool glint on every corner at night: the far towers lost their silhouette against the night sky
+		e += vec3(0.16, 0.24, 0.42) * edge * (1.0 - fin) * night;
 		// aerial depth by day: far glass fades toward the horizon instead of staying saturated
-		float aer = smoothstep(150.0, 900.0, dist) * (1.0 - night) * 0.55;
+		float aer = smoothstep(250.0, 1100.0, dist) * (1.0 - night) * 0.4;  // 0.55 from 150 m read as pale ghosts (round 2)
 		ALBEDO *= 1.0 - aer;
 		EMISSION = mix(e, sky_horizon * 0.6, aer);
 	}
