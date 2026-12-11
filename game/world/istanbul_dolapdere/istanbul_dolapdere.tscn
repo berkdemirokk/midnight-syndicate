@@ -25,9 +25,20 @@ ambient_energy = 2.2
 glow_intensity = 0.55
 glow_bloom = 0.08
 glow_threshold = 1.3
-sky_glow_colour = Color(0.32, 0.17, 0.06, 1)
-sky_mid_colour = Color(0.05, 0.06, 0.11, 1)
+sky_glow_colour = Color(0.22, 0.11, 0.04, 1)
+sky_mid_colour = Color(0.15, 0.17, 0.27, 1)
 moon_energy = 0.5
+night_sky = {
+"zenith_colour": Color(0.09, 0.105, 0.19, 1),
+"sky_saturation": 0.85,
+"glow_height": 0.09,
+"glow_energy": 0.8,
+"cloud_cover": 0.45,
+"cloud_strength": 0.35,
+"moon_dir": Vector3(-0.82, 0.33, 0.47),
+"moon_size": 0.014,
+"moon_energy": 1.2
+}
 lod0_end_m = 18.0
 lod1_end_m = 140.0
 lod0_end_low_m = 50.0

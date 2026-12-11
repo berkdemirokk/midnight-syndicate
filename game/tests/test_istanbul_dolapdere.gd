@@ -110,6 +110,12 @@ func test_workshop_bays_and_photo_row() -> void:
 	check(dress.blades >= 20, "only %d workshop blade signs" % dress.blades)
 	check(dress.wire_spans >= 40, "only %d wire spans along the fronts" % dress.wire_spans)
 	check(ResourceLoader.exists(DolapdereDressing.BLADE_TEX), "the blade sign atlas is missing")
+	# round 3: parapets over the F1 gable roofs, the show workshop (car on the lift, one draw; its board), the kerb barrier aged
+	metric("parapets", dress.parapets)
+	check(dress.parapets >= 30, "only %d F1 sheds got a parapet" % dress.parapets)
+	check(dress.show_car != null and dress.show_car.mesh.get_surface_count() == 1, "the show workshop has no single-draw lift car")
+	check(dress.show_sign != null, "the show workshop board is missing")
+	check(dress.barrier_walls > 0, "the kerb barrier kept the plain wall material")
 	await cleanup([track])
 
 func test_track_data_matches_layout() -> void:

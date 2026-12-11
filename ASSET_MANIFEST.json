@@ -32637,6 +32637,50 @@
       "notes": "Atlas of four Ortakoy house fronts (512x1024 each), packed by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the owner-made ChatGPT elevations assets_src/ai_generated/chatgpt/ortakoy_facades/facade_01 to facade_04 (flat light, no text or logos); shop interiors behind the glass are taken from the project's own facade_row pictures. Shop glass cut as whole panes (2026-12-11 round 2: the ragged glass mask tore the pasted interior into strips)."
     },
     {
+      "id": "photo_front_maslak_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 473928,
+      "sha256": "519a2d1ec901fa8e27b4e163016fd52ffa6fa4b8c5e19e3f7658e2850cbae44f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_maslak_rows_02.py (modern_row_01_night lobbies + derived curtain-wall room light)."
+    },
+    {
+      "id": "photo_front_maslak_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 583517,
+      "sha256": "a76bcf5d2971a2e76787cd33d9c2524239d6b9d13f610dfd634b0ee81c184790",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_maslak_rows_02.py from modern_row_01 (owner ChatGPT image output)."
+    },
+    {
       "id": "photo_front_dolapdere_row_01",
       "kind": "texture",
       "path": "game/assets/world/kits/photo_fronts/dolapdere_row_01.jpg",
@@ -32679,6 +32723,28 @@
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Fan/shutter blade atlas drawn by assets_src/world/tracks/istanbul_dolapdere/make_dd_blades.py."
+    },
+    {
+      "id": "dd_service_sign",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/dd_service_sign.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dd_service_sign.png": [
+          2048,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 420743,
+      "sha256": "6a289103dc8a7f82bf8c5ffa1f4ed86644470d301417d9b160ec353b2bdff9f1",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Procedural workshop board, assets_src/world/tracks/istanbul_dolapdere/make_dd_service_sign.py (Anton OFL font already in project)."
     },
     {
       "id": "photo_front_dolapdere_row_01_night",

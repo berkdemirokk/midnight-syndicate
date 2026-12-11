@@ -113,6 +113,39 @@ const BLADE_X: Dictionary = {"bld_dd_f1": [4.6, 6.9], "bld_dd_f2": [-4.95, 4.95]
 const BLADE_Y_M: Array[float] = [3.4, 4.9]  ## board bottom and top above the block base (1.5 m: at 1 m it was a blob on Low)
 const BLADE_Z_M: Array[float] = [0.3, 1.75]  ## board inner and outer edge, out from the facade
 const BLADE_NIGHT_GLOW: float = 0.45
+## Parapets (round 3, score gap: the corrugated gable roofs of the F1 sheds drew a stair-stepped, pixel-blocky skyline over
+## the near right block): a false front with a cornice and returns round the roof, top above the ridge (6.6 m), so the street
+## sees one clean edge. Kit local frame (front +Z): [half width, front face z, back face z, bottom, top] m; the front clears
+## the sign band (top 4.78) and the eave overhang (z 0.5). Merged per PARAPET_CELL_M cell, one draw a cell.
+const PARAPET: Dictionary = {"bld_dd_f1": [7.72, 0.56, -17.5, 4.85, 7.0]}
+const PARAPET_T_M: float = 0.3
+const CORNICE_M: Vector2 = Vector2(0.2, 0.18)  ## cornice band height, its projection past the parapet face
+const PARAPET_MAT: String = "M_Concrete_Stained"
+const PARAPET_SHADE: Array[float] = [0.9, 0.55]  ## day, night albedo scale: the top band stays darker than the lit shopfronts under it
+const PARAPET_CELL_M: float = 60.0
+const PARAPET_RANGE_M: Array[float] = [230.0, 120.0]  ## High/Medium, Low (the kit LOD2 card beyond lod1_end_low_m has no roof)
+## Show workshop (round 3, concept 06_Dolapdere: a big painted board over a lit bay with a car up on the lift, seen from the
+## start straight): the F1 shed right of the road at layout s 304 (DEREBOYU BAKKAL; the race frame camera is at s 295). Its open middle bay keeps
+## the kit's two-post lift (posts x +-1.2, arms 1.35 m up, z -3); the bay room quad moves back behind the car.
+const SHOW_ASSET: String = "bld_dd_f1"
+const SHOW_AT: Vector2 = Vector2(291.669, -79.157)  ## layout x, z of that instance
+const SHOW_BAY: int = 1
+const SHOW_ROOM_Z: float = -4.95
+const SHOW_CAR: String = "res://assets/vehicles/kestrel_gtr/kestrel_gtr_lod2.glb"
+const SHOW_PAINT: Color = Color(0.035, 0.038, 0.045)  ## near-black graphite, as the concept's car on the lift (0.16 and 0.07 read as a pale shell under the bay lamp by day)
+const SHOW_CAR_AT: Vector3 = Vector3(0.0, 1.35, -1.3)  ## lift arm top, centre of the car: its tail 0.8 m out of the bay (at -2.65 the race camera saw only its roof)
+const SHOW_CAR_SCALE: float = 0.95  ## the LOD2 trim is 2.12 m wide, the lift posts stand 2.0 m apart
+const SHOW_PARTS: Dictionary = {"M_Glass": Color(0.03, 0.035, 0.04), "M_Trim": Color(0.05, 0.05, 0.055), "M_Tire": Color(0.025, 0.025, 0.025), "M_Rim": Color(0.5, 0.5, 0.52), "M_LightRear": Color(0.35, 0.03, 0.03), "M_LightFront": Color(0.6, 0.6, 0.58)}
+const SHOW_SIGN_TEX: String = "res://assets/world/istanbul_dolapdere/dd_service_sign.png"
+const SHOW_SIGN: Array[float] = [-7.4, -0.1, 4.95, 6.78]  ## x0, x1, y0, y1 on the parapet face (4:1 picture): its down-street half, the race camera's side (the HUD timer and the screen edge cut a full-width board)
+const SHOW_SIGN_GLOW: float = 1.5  ## night albedo scale of the unshaded board (sRGB, about 2.5x linear): the letters pass the glow threshold, the paint stays dark (0.85 read as a flat decal)
+const SHOW_LIGHT_AT: Vector3 = Vector3(0.0, 2.4, -0.4)  ## under the bay lintel, in front of the car tail: lights the car and the pavement
+const SHOW_LIGHT_RANGE_M: float = 5.0  ## the car, the bay floor and the pavement (the board and parapets sit on ROOF_MIRROR_SKIP, out of its cull mask)
+## The road's kerb barrier (round 3: the plain wall filled the left of the day frame): its wet_facade copy goes to dd_facade in
+## barrier mode (tags and flyers, rust and grime placed by its metre UVs).
+const SHOW_LIGHT_ENERGY: float = 6.0
+const BARRIER_MAT: String = "M_Concrete_Wall"
+const BARRIER_NIGHT_WASH: Vector3 = Vector3(0.12, 0.1, 0.08)  ## the kerb wall after dark: lamp-lit enough that its tags read (at 0 a black band)
 
 var cars: Array[Node3D] = []
 var cables: int = 0
@@ -132,6 +165,11 @@ var bays: int = 0  ## open bays given a lit room
 var bay_cells: int = 0
 var spill_hits: int = 0  ## bay pools that found the pavement (the rest lie at a fixed height)
 var blades: int = 0  ## hanging trade signs on the workshop blocks
+var parapets: int = 0  ## F1 sheds given a parapet
+var barrier_walls: int = 0  ## road barrier surfaces drawn with dd_facade
+var show_car: MeshInstance3D = null  ## the car on the lift of the show workshop (one merged draw)
+var show_sign: MeshInstance3D = null
+var _aged: Dictionary = {}  ## track wall material -> its dd_facade copy
 var _done: bool = false
 
 
@@ -151,6 +189,8 @@ func _physics_process(_delta: float) -> void:
 	_age_walls(track, low, tod.is_night())
 	_lift_cars(lay, low)
 	_bays(track, lay, low, tod.lamps_on)
+	_parapets(track, lay, low, tod.is_night())
+	_show_workshop(track, lay, low, tod.lamps_on)
 	_clutter(track, lay, low)
 	_roofline(track, lay, low, tod.is_night())
 	_cables(track, lay, tod.lamps_on)
@@ -450,6 +490,9 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var ov: Material = mi.get_surface_override_material(s)
+			var am: Material = mi.get_active_material(s)
+			if ov == null and am != null and am.resource_name == BARRIER_MAT:
+				ov = am  # the road's split barrier pieces (structure_*_pNN) carry it on the mesh, not as a surface override
 			if ov is StandardMaterial3D and ov.resource_name.begins_with(SHUTTER_PREFIX):
 				if not copies.has(ov):
 					copies[ov] = _shutter_copy(ov as StandardMaterial3D, shader, night)
@@ -459,7 +502,8 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 			var src: ShaderMaterial = ov as ShaderMaterial
 			if src == null or src.shader == null or src.shader.resource_path != WET_FACADE:
 				continue
-			if MaterialLibrary.ROAD_VERTEX_DATA.has(src.resource_name):
+			var barrier: bool = src.resource_name == BARRIER_MAT
+			if MaterialLibrary.ROAD_VERTEX_DATA.has(src.resource_name) and not barrier:
 				continue  # road walls and kerbs keep their own look
 			if not copies.has(src):
 				var m := ShaderMaterial.new()
@@ -477,10 +521,22 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 				m.set_shader_parameter("night_wash", WALL_NIGHT_WASH if night else Vector3.ZERO)
 				m.set_shader_parameter("relief_depth_m", RELIEF_M[1 if low else 0])
 				m.set_shader_parameter("relief_end_m", RELIEF_END_M)
+				if barrier:  # tags and flyers by UV, heavy age, no lit-storey wash on a kerb
+					m.set_shader_parameter("barrier", 1.0)
+					m.set_shader_parameter("decals", 1.0)
+					m.set_shader_parameter("age_min", 0.85)
+					m.set_shader_parameter("colour_variety", 0.3)
+					m.set_shader_parameter("night_wash", BARRIER_NIGHT_WASH if night else Vector3.ZERO)
+					m.set_shader_parameter("relief_depth_m", 0.0)
 				copies[src] = m
-			mi.set_surface_override_material(s, copies[src])
+			if mi.material_override == src:
+				mi.material_override = copies[src]
+			else:
+				mi.set_surface_override_material(s, copies[src])
 			aged_walls += 1
+			barrier_walls += 1 if barrier else 0
 	aged_materials = copies.size()
+	_aged = copies
 
 
 ## A closed roller shutter: the same corrugated scan and colour as its StandardMaterial3D, turned so the slats run across,
@@ -738,12 +794,15 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 		var c: Array = cells[key]
 		var local: Transform3D = Transform3D(Basis(), -(c[2] as Vector3)) * xf
 		var world: Transform3D = global_transform * xf
-		for bay: Array in BAYS[asset]:
+		var show_bld: bool = _is_show(asset, pa)
+		for bi: int in (BAYS[asset] as Array).size():
+			var bay: Array = BAYS[asset][bi]
 			var x0: float = bay[0]
 			var x1: float = bay[1]
 			var top: float = bay[2]
+			var bz: float = SHOW_ROOM_Z if show_bld and bi == SHOW_BAY else BAY_Z_M  # the show bay's room stands behind its lift car
 			# seed in COLOR.g: each bay its own crop of the wall picture, every other one mirrored (dd_bay.gdshader)
-			_quad(c[0], local, [Vector3(x0, 0.0, BAY_Z_M), Vector3(x1, 0.0, BAY_Z_M), Vector3(x1, top, BAY_Z_M), Vector3(x0, top, BAY_Z_M)], Vector2(x1 - x0, top), 1.0, fmod(float(bays) * 0.618034, 1.0))
+			_quad(c[0], local, [Vector3(x0, 0.0, bz), Vector3(x1, 0.0, bz), Vector3(x1, top, bz), Vector3(x0, top, bz)], Vector2(x1 - x0, top), 1.0, fmod(float(bays) * 0.618034, 1.0))
 			# the pavement in front stands above the block's base (and the street climbs): cast from well above it
 			var from: Vector3 = world * Vector3((x0 + x1) * 0.5, BAY_RAY_UP_M, 1.6)  # on the pavement, short of the kerb barrier
 			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * (BAY_RAY_UP_M + 3.0), WORLD_MASK))
@@ -899,3 +958,216 @@ func _facade_wires(track: Track, low: bool) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visibility_range_end = WIRE_RANGE_M[1 if low else 0]
 		add_child(mi)
+
+
+func _is_show(asset: String, pa: Array) -> bool:
+	return asset == SHOW_ASSET and Vector2(float(pa[0]), float(pa[2])).distance_to(SHOW_AT) < 1.0
+
+
+## Parapets with a cornice round the roofs of the PARAPET sheds, merged per cell into one draw with the aged wall material.
+func _parapets(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
+	var src: Material = track.call("_track_material", PARAPET_MAT, "") as Material
+	var aged: Material = _aged.get(src, src)
+	var mat: Material = aged.duplicate() if aged != null else null
+	var sm: ShaderMaterial = mat as ShaderMaterial
+	if sm != null:  # matte, dark top band: the wall gloss mirrored the night sky as pale-blue stripes along the cornice
+		for k: String in ["wall_gloss", "streak_gloss", "wet_gloss", "decals"]:
+			sm.set_shader_parameter(k, 0.0)
+		sm.set_shader_parameter("night_wash", Vector3.ZERO)
+		var tint: Variant = sm.get_shader_parameter("albedo_tint")
+		var t3: Vector3 = Vector3.ONE
+		if tint is Color:
+			t3 = Vector3(tint.r, tint.g, tint.b)
+		elif tint is Vector3:
+			t3 = tint
+		sm.set_shader_parameter("albedo_tint", t3 * PARAPET_SHADE[1 if night else 0])
+	var to_track: Transform3D = track.global_transform
+	var inv: Transform3D = global_transform.affine_inverse()
+	var cells: Dictionary = {}  # Vector2i -> [SurfaceTool, centre]
+	for d: Dictionary in lay["instances"]:
+		var asset: String = String(d.get("asset", ""))
+		if String(d.get("kind", "")) != "building" or not PARAPET.has(asset):
+			continue
+		var pa: Array = d["position"]
+		var xf: Transform3D = inv * to_track * Transform3D(Basis(Vector3.UP, float(d.get("yaw", 0.0))), Vector3(pa[0], pa[1], pa[2]))
+		var key := Vector2i(floori(xf.origin.x / PARAPET_CELL_M), floori(xf.origin.z / PARAPET_CELL_M))
+		if not cells.has(key):
+			var st0 := SurfaceTool.new()
+			st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+			cells[key] = [st0, Vector3((float(key.x) + 0.5) * PARAPET_CELL_M, xf.origin.y, (float(key.y) + 0.5) * PARAPET_CELL_M)]
+		var c: Array = cells[key]
+		var local: Transform3D = Transform3D(Basis(), -(c[1] as Vector3)) * xf
+		var p: Array = PARAPET[asset]
+		var w: float = p[0]
+		var zf: float = p[1]
+		var zb: float = p[2]
+		var y0: float = p[3]
+		var y1: float = p[4]
+		var t: float = PARAPET_T_M
+		var st: SurfaceTool = c[0]
+		_box(st, local, Vector3(-w, y0, zf - t), Vector3(w, y1, zf))  # front
+		_box(st, local, Vector3(-w, y0, zb), Vector3(w, y1, zb + t))  # back
+		_box(st, local, Vector3(-w, y0, zb + t), Vector3(-w + t, y1, zf - t))  # sides
+		_box(st, local, Vector3(w - t, y0, zb + t), Vector3(w, y1, zf - t))
+		_box(st, local, Vector3(-w - CORNICE_M.y, y1 - CORNICE_M.x, zf - t), Vector3(w + CORNICE_M.y, y1, zf + CORNICE_M.y))  # cornice
+		parapets += 1
+	for key: Vector2i in cells:
+		var c: Array = cells[key]
+		var mi := MeshInstance3D.new()
+		mi.name = "dd_parapets_%d_%d" % [key.x, key.y]
+		mi.mesh = (c[0] as SurfaceTool).commit()
+		mi.material_override = mat
+		mi.position = c[1]
+		mi.layers = ROOF_MIRROR_SKIP  # out of the High wet-road mirror: there a near parapet drew a cream wedge over the road
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = PARAPET_RANGE_M[1 if low else 0]
+		mi.visibility_range_end_margin = 8.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mi)
+
+
+## Axis box lo..hi in `xf` space into st: six faces, outward normals, UV in metres (dd_facade projects its own).
+func _box(st: SurfaceTool, xf: Transform3D, lo: Vector3, hi: Vector3) -> void:
+	var faces: Array = [
+		[Vector3(0, 0, 1), [Vector3(lo.x, lo.y, hi.z), Vector3(hi.x, lo.y, hi.z), Vector3(hi.x, hi.y, hi.z), Vector3(lo.x, hi.y, hi.z)]],
+		[Vector3(0, 0, -1), [Vector3(hi.x, lo.y, lo.z), Vector3(lo.x, lo.y, lo.z), Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z)]],
+		[Vector3(1, 0, 0), [Vector3(hi.x, lo.y, hi.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3(hi.x, hi.y, hi.z)]],
+		[Vector3(-1, 0, 0), [Vector3(lo.x, lo.y, lo.z), Vector3(lo.x, lo.y, hi.z), Vector3(lo.x, hi.y, hi.z), Vector3(lo.x, hi.y, lo.z)]],
+		[Vector3(0, 1, 0), [Vector3(lo.x, hi.y, hi.z), Vector3(hi.x, hi.y, hi.z), Vector3(hi.x, hi.y, lo.z), Vector3(lo.x, hi.y, lo.z)]],
+		[Vector3(0, -1, 0), [Vector3(lo.x, lo.y, lo.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z)]],
+	]
+	for f: Array in faces:
+		var q: Array = f[1]
+		var nrm: Vector3 = (xf.basis * (f[0] as Vector3)).normalized()
+		var u: Vector3 = (q[1] as Vector3) - (q[0] as Vector3)
+		var v: Vector3 = (q[3] as Vector3) - (q[0] as Vector3)
+		var uv: Array[Vector2] = [Vector2.ZERO, Vector2(u.length(), 0.0), Vector2(u.length(), v.length()), Vector2(0.0, v.length())]
+		for i: int in [0, 2, 1, 0, 3, 2]:
+			st.set_normal(nrm)
+			st.set_color(Color.WHITE)
+			st.set_uv(uv[i] * 0.5)
+			st.add_vertex(xf * (q[i] as Vector3))
+
+
+## The show workshop: its car on the kit lift (merged into one vertex-coloured draw), the painted board on its parapet, and
+## at night one cool tube light in the bay (Mobile shades lights per object: no extra draw).
+func _show_workshop(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
+	var inv: Transform3D = global_transform.affine_inverse()
+	for d: Dictionary in lay["instances"]:
+		var pa: Array = d["position"]
+		if String(d.get("kind", "")) != "building" or not _is_show(String(d.get("asset", "")), pa):
+			continue
+		var bld: Transform3D = inv * track.global_transform * Transform3D(Basis(Vector3.UP, float(d.get("yaw", 0.0))), Vector3(pa[0], pa[1], pa[2]))
+		if ResourceLoader.exists(SHOW_CAR):
+			var mesh: ArrayMesh = _merged_car(SHOW_CAR)
+			if mesh != null:
+				var car := MeshInstance3D.new()
+				car.name = "ShowLiftCar"
+				car.mesh = mesh
+				var paint := StandardMaterial3D.new()
+				paint.vertex_color_use_as_albedo = true
+				paint.metallic = 0.0  # at 0.45 the graphite mirrored the sky: a white shell by day
+				paint.metallic_specular = 0.2  # the roof is seen edge-on from the race camera: full Fresnel turned it sky-pale
+				paint.roughness = 0.4
+				car.material_override = paint
+				var lo: float = mesh.get_aabb().position.y  # wheels hang below the sill; the sill is what rests on the arms
+				var sill: float = float(mesh.get_meta(&"sill_y", lo))
+				var s: float = SHOW_CAR_SCALE
+				# rear out: the concept's car shows its tail over the pavement
+				car.transform = bld * Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(s, s, s)), SHOW_CAR_AT - Vector3(0.0, (sill if is_finite(sill) and sill > lo else lo) * s, 0.0))
+				car.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				car.visibility_range_end = CAR_RANGE_M[1 if low else 0]
+				add_child(car)
+				show_car = car
+		if ResourceLoader.exists(SHOW_SIGN_TEX):
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var z: float = float(PARAPET[SHOW_ASSET][1]) + 0.03
+			_quad(st, Transform3D(), [Vector3(SHOW_SIGN[0], SHOW_SIGN[2], z), Vector3(SHOW_SIGN[1], SHOW_SIGN[2], z), Vector3(SHOW_SIGN[1], SHOW_SIGN[3], z), Vector3(SHOW_SIGN[0], SHOW_SIGN[3], z)], Vector2.ONE)
+			var sm := StandardMaterial3D.new()
+			sm.albedo_texture = load(SHOW_SIGN_TEX) as Texture2D
+			sm.roughness = 0.9
+			sm.albedo_color = Color(0.55, 0.52, 0.5)  # a dark painted board: at full albedo the lamp and moon washed it pale blue-grey
+			sm.uv1_scale = Vector3(1.0, -1.0, 1.0)  # _quad's v runs up; the picture's rows run down
+			sm.uv1_offset = Vector3(0.0, 1.0, 0.0)
+			sm.cull_mode = BaseMaterial3D.CULL_DISABLED  # _quad winds counter-clockwise from the street
+			sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			if lit:  # lit board, unshaded (the cold bay lights washed a shaded board pale blue), above 1 so the letters bloom
+				sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				sm.albedo_color = Color(SHOW_SIGN_GLOW, SHOW_SIGN_GLOW, SHOW_SIGN_GLOW)
+			var board := MeshInstance3D.new()
+			board.name = "ShowSign"
+			board.mesh = st.commit()
+			board.material_override = sm
+			board.transform = bld
+			board.layers = ROOF_MIRROR_SKIP  # out of the wet-road mirror and of the bay light's cull mask
+			board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			board.visibility_range_end = BAY_RANGE_M[1 if low else 0]
+			add_child(board)
+			show_sign = board
+		if lit:
+			var l := OmniLight3D.new()
+			l.name = "show_bay_fluor"
+			l.light_color = NIGHT_LIGHT["workshop_fluor"]
+			l.light_energy = SHOW_LIGHT_ENERGY
+			l.omni_range = SHOW_LIGHT_RANGE_M
+			l.light_cull_mask = 0xFFFFF & ~ROOF_MIRROR_SKIP  # the board and parapet above stay lit by their own glow only
+			l.shadow_enabled = false
+			l.transform = bld * Transform3D(Basis(), SHOW_LIGHT_AT)
+			add_child(l)
+		print("DolapdereDressing: show workshop at %s car=%s board=%s parapets=%d barrier=%d" % [str((global_transform * bld).origin), str(show_car != null), str(show_sign != null), parapets, barrier_walls])
+		return
+
+
+## One surface of a car scene's visible meshes (collision hull left out), each part in its SHOW_PARTS colour (paint for the
+## rest), for a single vertex-coloured draw.
+func _merged_car(path: String) -> ArrayMesh:
+	var root: Node3D = (load(path) as PackedScene).instantiate() as Node3D
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	var idx := PackedInt32Array()
+	var sill: float = INF  # lowest painted vertex
+	for n: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		if mi.mesh == null or String(mi.name).begins_with("col_"):
+			continue
+		var xf: Transform3D = mi.transform
+		var up: Node = mi.get_parent()
+		while up != root and up is Node3D:
+			xf = (up as Node3D).transform * xf
+			up = up.get_parent()
+		for s: int in mi.mesh.get_surface_count():
+			var arr: Array = mi.mesh.surface_get_arrays(s)
+			var m: Material = mi.mesh.surface_get_material(s)
+			var c: Color = SHOW_PARTS.get(m.resource_name if m != null else "", SHOW_PAINT)
+			var base: int = verts.size()
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var nr: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+			for i: int in v.size():
+				verts.append(xf * v[i])
+				if c == SHOW_PAINT:
+					sill = minf(sill, verts[verts.size() - 1].y)
+				norms.append((xf.basis * nr[i]).normalized() if i < nr.size() else Vector3.UP)
+				cols.append(c)
+			if arr[Mesh.ARRAY_INDEX] == null:
+				for i: int in v.size():
+					idx.append(base + i)
+			else:
+				for k: int in (arr[Mesh.ARRAY_INDEX] as PackedInt32Array):
+					idx.append(base + k)
+	root.free()
+	if verts.is_empty():
+		return null
+	var a: Array = []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = verts
+	a[Mesh.ARRAY_NORMAL] = norms
+	a[Mesh.ARRAY_COLOR] = cols
+	a[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	if is_finite(sill):
+		am.set_meta(&"sill_y", sill)
+	return am
+
