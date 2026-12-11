@@ -33,7 +33,7 @@ const PART_KEYS: Dictionary = {"engine": "garage.part_engine", "tires": "garage.
 const PART_STAT: Dictionary = {"engine": "speed", "tires": "handling", "nitro": "nitro", "weight": "accel"}  ## the stat each part moves
 const STATS: PackedStringArray = ["speed", "accel", "handling", "nitro"]
 const STAT_KEYS: Dictionary = {"speed": "garage.stat_speed", "accel": "garage.stat_accel", "handling": "garage.stat_handling", "nitro": "garage.stat_nitro"}
-const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_grip", "nitro": "garage.unit_s"}
+const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_grip", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
 const VIEWS: PackedStringArray = ["front", "side", "rear34", "overview"]
 const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.view_side", "rear34": "garage.view_rear", "overview": "garage.view_overview"}
 const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
@@ -437,6 +437,8 @@ func _build_identity(ins: Vector4) -> void:
 	col.add_child(_brand)
 	_brand_tag = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
 	_brand_tag.name = "BrandTag"
+	_brand_tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long maker line ran past the column over the wall sign
+	_brand_tag.custom_minimum_size = Vector2(MSTheme.px(left_w()), 0.0)
 	_brand.add_child(_brand_tag)  # inside the badge: no extra row gap
 	var class_row := HBoxContainer.new()
 	class_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1455,7 +1457,8 @@ func get_message() -> String:
 func _refresh_car(state: Dictionary) -> void:
 	var id: String = str(state.get("car_id", ""))
 	_car_class.text = _class_text(id, str(state.get("class", "street")))
-	_spec_line.text = str(state.get("spec_line", ""))
+	_spec_line.text = str(state.get("spec_line", "")).replace("  ·  ", " · ")  # tight dots: the wide ones wrapped "· V8" onto a line of its own
+	_shrink_to_fit(_spec_line, MSTheme.px(16), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
 	_tagline.text = str(state.get("tagline", ""))
 	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)
 	_spec_line.visible = not MSTheme.phone
@@ -1489,6 +1492,7 @@ func _refresh_car(state: Dictionary) -> void:
 func _refresh_stats(state: Dictionary) -> void:
 	var stats: Dictionary = state.get("stats", {})
 	var preview: Dictionary = state.get("preview", {})
+	var preview_raw: Dictionary = state.get("preview_values", {})
 	var raw: Dictionary = _raw_values(state)
 	for s: String in STATS:
 		var now: float = float(stats.get(s, 0.0))
@@ -1497,10 +1501,11 @@ func _refresh_stats(state: Dictionary) -> void:
 		var gained: bool = preview.has(s)
 		ghost.value = float(preview.get(s, now))
 		ghost.add_theme_stylebox_override("fill", _gain_fill(gained))
-		var full: float = float(GarageStats.FULL[s])
-		(_stat_values[s] as Label).text = _fmt(s, float(raw.get(s, now * full)))
+		(_stat_values[s] as Label).text = _fmt(s, float(raw.get(s, 0.0)))
 		var d: Label = _stat_deltas[s]
-		d.text = ("+" + _fmt(s, (float(preview[s]) - now) * full)) if gained else ""
+		# the number's own gain (a bar is no longer value / full): nothing when the number does not move
+		var gain: float = float(preview_raw.get(s, 0.0)) - float(raw.get(s, 0.0))
+		d.text = ("+" + _fmt(s, gain)) if gained and preview_raw.has(s) and gain > 0.0001 else ""
 
 
 func _refresh_parts(state: Dictionary) -> void:
@@ -1653,9 +1658,9 @@ func _part_delta(part: String, state: Dictionary) -> String:
 		return ""
 	var levels: Dictionary = state.get("levels", {})
 	var stat: String = PART_STAT[part]
-	var now: Dictionary = GarageStats.compute(spec, levels)
-	var nxt: Dictionary = GarageStats.preview_next(spec, levels, part)
-	var gain: float = (float(nxt[stat]) - float(now[stat])) * float(GarageStats.FULL[stat])
+	var now: Dictionary = GarageStats.values(spec, levels)
+	var nxt: Dictionary = GarageStats.values(spec, GarageStats.next_levels(levels, part))
+	var gain: float = float(nxt[stat]) - float(now[stat])
 	return "+%s %s" % [_fmt(stat, gain), I18n.t(STAT_UNIT_KEYS[stat])]
 
 
@@ -1675,7 +1680,7 @@ func _fmt(s: String, v: float) -> String:
 	var txt: String = "%d" % roundi(v)
 	if s == "handling":
 		txt = "%.2f" % v
-	elif s != "speed":
+	elif s != "speed" and s != "nitro":
 		txt = "%.1f" % v
 	if Settings.language == "tr":
 		txt = txt.replace(".", ",")

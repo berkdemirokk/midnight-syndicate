@@ -299,6 +299,7 @@ func state() -> Dictionary:
 		"cash": GameState.get_cash(),
 		"stats": GarageStats.compute(spec, upgrades),
 		"preview": _upgrade_preview(upgrades),
+		"preview_values": _upgrade_preview(upgrades, true),
 		"levels": levels,
 		"costs": costs,
 		"can_afford": afford,
@@ -619,12 +620,15 @@ func _build_hud() -> void:
 			_hud.show_message("garage.guided", false, GarageHud.GUIDE_HOLD_S)
 
 
-## Stats after one more level of the previewed part; empty when nothing is previewed or the part is maxed.
-func _upgrade_preview(upgrades: Dictionary) -> Dictionary:
+## Stats after one more level of the previewed part (0..1 bars, or real units when real); empty when nothing is
+## previewed or the part is maxed.
+func _upgrade_preview(upgrades: Dictionary, real: bool = false) -> Dictionary:
 	if _preview_part.is_empty() or spec == null:
 		return {}
 	if int(upgrades.get(_preview_part, 0)) >= GameState.MAX_UPGRADE_LEVEL:
 		return {}
+	if real:
+		return GarageStats.values(spec, GarageStats.next_levels(upgrades, _preview_part))
 	return GarageStats.preview_next(spec, upgrades, _preview_part)
 
 
