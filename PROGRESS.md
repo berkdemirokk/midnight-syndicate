@@ -1,5 +1,43 @@
 # Progress
 
+## Session 2026-12-11 (local PC, RTX 5060 Ti): Godot final production and quality rescue (branch production/visual-reconstruction, draft PR #31)
+
+What really changed (commit SHAs on integration/r4-28-29 = production/visual-reconstruction):
+- Hero cars: Kagero and Lumessa get their own bodies built from parameters (8904a360), Aurelion its own reshape
+  (0a3a3b76); round 2 (13946827): Aurelion back above the wave-12 floors (LOD0 89,098 >= 82,000, wheel rig 29,552 >=
+  29,000, floors unchanged) with mirror pods, paint noise p99 7.8 (gate 9); Kagero 23 in rims, deep intake, finer carbon;
+  Lumessa 1.187 m high (was 1.358). Same-colour, lamps-off studio comparison (hero_compare capture): three different
+  silhouettes. Kagero and Lumessa are NOT at sheet parity (independent review: still toy-like) -> B39.
+- Car pipeline: rebuild_vehicles.py backs up and restores on any failure, 1800 s per Blender step (0ebfb9e2). Two
+  Kagero rebuilds give the same counts but not byte-identical GLBs (Blender vertex-set order).
+- Daylight, 7 districts (c06c31b2): neutral shaded asphalt (wet_asphalt light() port, day-only sun_neutral and bounce),
+  matte Taksim setts by day, Yildirim road no longer inside the vista hill, traffic sedan plate "34 FY 8127". Judged on
+  7 day reels before/after on the GPU. Still open: Dolapdere brown patch in one frame, pink roof reflection on Nisantasi.
+- Rival AI: lanes inside the real road span with a 4 m cache that takes the tightest of 3 samples (7934f1a2, 0ebfb9e2);
+  squeeze yield; a pass still brakes for traffic and the tram (73d20b30). Bogaz edge ride 14.9 s -> 3.2 s, same seed.
+  Taksim reverse: tram obstacle flips with the track (79ea4b65): career bot P1, stuck 0, teleports 0.
+- Brake lamps 6.0, race paint mirror emission capped at 1.2 (d9f4812b, d484e97a). Night GPU re-check still owed.
+- Warm-up: covers LOD crossfade, skinned wheels, traffic, skids, spray (0ebfb9e2); the canvas ghost kept a freed
+  QuadMesh RID and logged 'mesh is null' every warm-up frame (222 per Bogaz) -> fixed; the Bogaz tram-rail MultiMeshes
+  were drawn into the High planar mirror they sample ('same texture in framebuffer attachment and a uniform', 33) ->
+  road layer now covers MultiMeshInstance3D (d3ba68ff). GPU A/B on race_bogaz: both 0 after.
+- Golden path (evidence/benchmark/run_benchmark.py desktop, now --camview=near): 92.1 s with game audio, menu ->
+  garage -> Kagero -> Ortakoy -> GO -> nitro -> drift (58) -> P3 to P1 -> finish 54.0 s -> results; 0 errors during the
+  run. Desktop RTX 5060 Ti, High, 1920x1061, 30 fps movie. NOT an iPhone recording.
+- Difficulty: two A/Bs failed their gate; defaults kept for 1.0 (d3e1f047) -> B42.
+- iOS: local headless export of 13946827 succeeded (docs/release/IOS_PERF_CANDIDATE_LOCAL_2026-12-11.md): bundle ID
+  unchanged, build_info stamped, pck 1.06 GB (B40). Device test NOT RUN. Upload/TestFlight NOT DONE (needs the owner).
+- Tooling: GPU runner waits for windowed Godot only; headless jobs take the CPU lock; stale-lock janitor; career bot
+  stall dump (736e0f5b); probe quits 1 on an unknown key (49fa6966); camera tests independent of the saved view (78c585db).
+
+Tests: local full suite at 619cedcf 1364 tests, 4 failed (2 Aurelion floors -> fixed in 13946827, 2 camera tests ->
+fixed in 78c585db). Local career bot at 619cedcf: 85/85 events, 0 engine errors, stuck 5, teleports 1 (B41).
+CI on 619cedcf: only the 2 Aurelion floors failed. CI on the final commit: see PR #31 (not reported here before it ran).
+
+Not done (and why): Kagero/Lumessa sheet parity (B39); night GPU check of the brake lamps; quiet cold/repeat shader
+soak re-measure; premium garage pass; Taksim tram visibility; iPhone run (B1, B2). Independent score stays 73/100: no
+new scoring run.
+
 ## Session 2026-12-10/11 (local PC, RTX 5060 Ti): visual reconstruction rounds 1-3 on the six other districts, UI and garage (branch production/visual-reconstruction, draft PR #31)
 
 What really changed (every change judged on real GPU frames at the same camera, before against after, through the
