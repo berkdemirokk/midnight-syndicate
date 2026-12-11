@@ -20,7 +20,7 @@ lamp_district_scale = {
 }
 fog_begin_m = 160.0
 fog_end_m = 900.0
-ambient_color = Color(0.2, 0.15, 0.1, 1)
+ambient_color = Color(0.13, 0.135, 0.16, 1)
 ambient_energy = 2.2
 glow_intensity = 0.55
 glow_bloom = 0.08
@@ -102,6 +102,15 @@ material_looks = {
 },
 "M_Dd_RoofCorrug": {
 "albedo_mul": Color(0.75, 0.73, 0.7, 1)
+},
+"M_Wood_Yali_Dark": {
+"albedo_mul": Color(0.62, 0.66, 0.72, 1)
+},
+"M_Paint_Shutter_Green": {
+"albedo_mul": Color(0.62, 0.62, 0.6, 1)
+},
+"M_Paint_Door_Blue": {
+"albedo_mul": Color(0.7, 0.68, 0.66, 1)
 },
 "M_ImpostorAtlas": {
 "glow_energy_mul": 1.0,

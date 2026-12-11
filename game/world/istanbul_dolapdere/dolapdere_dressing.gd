@@ -66,6 +66,25 @@ const ROOF_SHADER: Shader = preload("res://world/street_fronts/street_detail.gds
 const ROOF_CELL_M: float = 60.0
 const ROOF_RANGE_M: Array[float] = [230.0, 120.0]  ## High/Medium, Low: the skyline is seen far up the street
 const ROOF_MIRROR_SKIP: int = 1 << 4
+const PHOTO_ROW_KIT: String = "bld_ddh"  ## the kit houses PhotoFronts replaces on this track (its istanbul_dolapdere group)
+## Open bays (art pass 2026-12-11, concept 06_Dolapdere: the lit garage bay is the district's identity; the kit bays read as
+## black holes at night and as toy shelving by day): one parallax room quad (dd_bay.gdshader) in every open bay of the
+## workshop blocks, hero workshops left to their lift car, plus a cold light spill on the pavement at night. Per kit block,
+## local frame (front +Z): [x0, x1, top of the opening m]; the half-down shutters hide the top of their bay.
+const BAYS: Dictionary = {
+	"bld_dd_f1": [[-6.9, -2.63, 3.3], [-2.13, 2.13, 2.88]],
+	"bld_dd_f2": [[-4.6, -0.25, 2.88], [0.25, 4.6, 3.3]],
+	"bld_dd_f4": [[-4.6, -0.25, 2.88], [0.25, 4.6, 3.3]],
+	"bld_dd_f5": [[-2.95, 2.6, 4.2], [3.5, 6.9, 3.9]],
+}
+const BAY_Z_M: float = -0.3  ## just behind the frame front, in front of the kit's own interior and LOD1 glass card
+const BAY_SHADER: String = "res://world/istanbul_dolapdere/dd_bay.gdshader"
+const BAY_SPILL_SHADER: String = "res://world/istanbul_dolapdere/dd_bay_spill.gdshader"
+const BAY_WALL: String = "res://assets/world/garage_photo/garage_side_wall_day.jpg"
+const BAY_SPILL_M: float = 6.0  ## the pool reaches this far out from the opening, past the kerb barrier onto the wet road (at 3.2 m the race camera never saw it)
+const BAY_RAY_UP_M: float = 3.2  ## the pool's ground ray starts this high over the block base (below it, on the climbing street, it started under the pavement)
+const BAY_CELL_M: float = 60.0
+const BAY_RANGE_M: Array[float] = [220.0, 160.0]  ## High/Medium, Low (from the cell centre)
 
 var cars: Array[Node3D] = []
 var cables: int = 0
@@ -80,6 +99,9 @@ var clutter: Dictionary = {}  ## piece -> count placed
 var clutter_cells: int = 0
 var roof_pieces: Dictionary = {}  ## piece -> count placed on the roofs
 var roof_cells: int = 0
+var bays: int = 0  ## open bays given a lit room
+var bay_cells: int = 0
+var spill_hits: int = 0  ## bay pools that found the pavement (the rest lie at a fixed height)
 var _done: bool = false
 
 
@@ -98,6 +120,7 @@ func _physics_process(_delta: float) -> void:
 	var low: bool = Settings.get_preset_id() == "low"
 	_age_walls(track, low, tod.is_night())
 	_lift_cars(lay, low)
+	_bays(track, lay, low, tod.lamps_on)
 	_clutter(track, lay, low)
 	_roofline(track, lay, low, tod.is_night())
 	_cables(track, lay, tod.lamps_on)
@@ -461,12 +484,13 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 	var to_track: Transform3D = track.global_transform
 	var inv: Transform3D = global_transform.affine_inverse()
 	var cells: Dictionary = {}  # Vector2i -> Array of [piece, Transform3D, sx]
+	var photo_rows: bool = PhotoFronts.has_set(track.scene_file_path)
 	var rng := RandomNumberGenerator.new()
 	var idx: int = 0
 	for d: Dictionary in lay["instances"]:
 		idx += 1
-		if String(d.get("kind", "")) != "building":
-			continue
+		if String(d.get("kind", "")) != "building" or (photo_rows and String(d.get("asset", "")).begins_with(PHOTO_ROW_KIT)):
+			continue  # a photo row stands in front of that kit wall: its clutter would float on the picture
 		rng.seed = 7919 * idx + 17
 		var pa: Array = d["position"]
 		var o: Vector3 = to_track * Vector3(pa[0], pa[1], pa[2])
@@ -560,12 +584,15 @@ func _roofline(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
 	var to_track: Transform3D = track.global_transform
 	var inv: Transform3D = global_transform.affine_inverse()
 	var cells: Dictionary = {}  # Vector2i -> Array of [piece, Transform3D]
+	var photo_rows: bool = PhotoFronts.has_set(track.scene_file_path)
 	var rng := RandomNumberGenerator.new()
 	var idx: int = 0
 	for d: Dictionary in lay["instances"]:
 		idx += 1
 		if String(d.get("kind", "")) != "building" or float(d.get("height_m", 0.0)) < 8.0:
 			continue
+		if photo_rows and String(d.get("asset", "")).begins_with(PHOTO_ROW_KIT):
+			continue  # the photo row has a flat roof lower than the kit ridge: a chimney there floats
 		rng.seed = 104729 * idx + 3
 		var pa: Array = d["position"]
 		var o: Vector3 = to_track * Vector3(pa[0], pa[1], pa[2])
@@ -628,3 +655,80 @@ func _roofline(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
 		add_child(mi)
 		mi.position = centre
 		roof_cells += 1
+
+
+## A room in every open workshop bay (BAYS), merged per BAY_CELL_M cell: one surface for the rooms, one for the night spill.
+func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
+	var to_track: Transform3D = track.global_transform
+	var inv: Transform3D = global_transform.affine_inverse()
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var cells: Dictionary = {}  # Vector2i -> [room SurfaceTool, spill SurfaceTool, centre]
+	for d: Dictionary in lay["instances"]:
+		var asset: String = String(d.get("asset", ""))
+		if String(d.get("kind", "")) != "building" or not BAYS.has(asset) or d.get("hero_workshop", false):
+			continue
+		var pa: Array = d["position"]
+		var xf: Transform3D = inv * to_track * Transform3D(Basis(Vector3.UP, float(d.get("yaw", 0.0))), Vector3(pa[0], pa[1], pa[2]))
+		var key := Vector2i(floori(xf.origin.x / BAY_CELL_M), floori(xf.origin.z / BAY_CELL_M))
+		if not cells.has(key):
+			var centre := Vector3((float(key.x) + 0.5) * BAY_CELL_M, xf.origin.y, (float(key.y) + 0.5) * BAY_CELL_M)
+			var a := SurfaceTool.new()
+			var b := SurfaceTool.new()
+			a.begin(Mesh.PRIMITIVE_TRIANGLES)
+			b.begin(Mesh.PRIMITIVE_TRIANGLES)
+			cells[key] = [a, b, centre]
+		var c: Array = cells[key]
+		var local: Transform3D = Transform3D(Basis(), -(c[2] as Vector3)) * xf
+		var world: Transform3D = global_transform * xf
+		for bay: Array in BAYS[asset]:
+			var x0: float = bay[0]
+			var x1: float = bay[1]
+			var top: float = bay[2]
+			# seed in COLOR.g: each bay its own crop of the wall picture, every other one mirrored (dd_bay.gdshader)
+			_quad(c[0], local, [Vector3(x0, 0.0, BAY_Z_M), Vector3(x1, 0.0, BAY_Z_M), Vector3(x1, top, BAY_Z_M), Vector3(x0, top, BAY_Z_M)], Vector2(x1 - x0, top), 1.0, fmod(float(bays) * 0.618034, 1.0))
+			# the pavement in front stands above the block's base (and the street climbs): cast from well above it
+			var from: Vector3 = world * Vector3((x0 + x1) * 0.5, BAY_RAY_UP_M, 1.6)  # on the pavement, short of the kerb barrier
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * (BAY_RAY_UP_M + 3.0), WORLD_MASK))
+			var y: float = (world.affine_inverse() * (hit["position"] as Vector3)).y + 0.04 if not hit.is_empty() else 0.2
+			spill_hits += 0 if hit.is_empty() else 1
+			_quad(c[1], local, [Vector3(x0 - 0.3, y, 0.0), Vector3(x1 + 0.3, y, 0.0), Vector3(x1 + 0.3, y, BAY_SPILL_M), Vector3(x0 - 0.3, y, BAY_SPILL_M)], Vector2.ZERO)
+			bays += 1
+	var room := ShaderMaterial.new()
+	room.shader = load(BAY_SHADER) as Shader
+	room.set_shader_parameter("wall_tex", load(BAY_WALL))
+	room.set_shader_parameter("night", 1.0 if lit else 0.0)
+	room.set_shader_parameter("tube_tint", NIGHT_LIGHT["workshop_fluor"])
+	var spill := ShaderMaterial.new()
+	spill.shader = load(BAY_SPILL_SHADER) as Shader
+	spill.set_shader_parameter("tint", NIGHT_LIGHT["workshop_fluor"])
+	for key: Vector2i in cells:
+		var c: Array = cells[key]
+		var am := ArrayMesh.new()
+		(c[0] as SurfaceTool).set_material(room)
+		(c[0] as SurfaceTool).commit(am)
+		if lit:  # the spill only exists at night
+			(c[1] as SurfaceTool).set_material(spill)
+			(c[1] as SurfaceTool).commit(am)
+		var mi := MeshInstance3D.new()
+		mi.name = "dd_bays_%d_%d" % [key.x, key.y]
+		mi.mesh = am
+		mi.position = c[2]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = BAY_RANGE_M[1 if low else 0]
+		mi.visibility_range_end_margin = 8.0
+		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(mi)
+		bay_cells += 1
+	print("DolapdereDressing: bays=%d cells=%d pool_hits=%d" % [bays, bay_cells, spill_hits])
+
+
+## Quad p0..p3 (counter-clockwise from bottom-left, seen from the street) in `xf` space; UV 0..1 over it, UV2 = size_m.
+func _quad(st: SurfaceTool, xf: Transform3D, p: Array, size_m: Vector2, shade: float = 1.0, seed_g: float = 1.0) -> void:
+	var uv: Array[Vector2] = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var nrm: Vector3 = (xf.basis * ((p[1] as Vector3) - (p[0] as Vector3)).cross((p[3] as Vector3) - (p[0] as Vector3))).normalized()
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(nrm)
+		st.set_color(Color(shade, seed_g, shade))
+		st.set_uv(uv[i])
+		st.set_uv2(size_m)
+		st.add_vertex(xf * (p[i] as Vector3))
