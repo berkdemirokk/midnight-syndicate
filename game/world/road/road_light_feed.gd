@@ -139,7 +139,13 @@ func bind_lamp_meshes(root: Node) -> void:
 		var mmi: MultiMeshInstance3D = n as MultiMeshInstance3D
 		if mmi.multimesh == null or mmi.visibility_range_end <= 0.0:
 			continue
-		var centre: Vector3 = mmi.global_transform * mmi.get_aabb().get_center()
+		if mmi.multimesh.instance_count == 0:
+			continue
+		# chunk centre from the instance origins: the headless renderer reports an empty MultiMesh AABB (CI)
+		var box := AABB(mmi.multimesh.get_instance_transform(0).origin, Vector3.ZERO)
+		for k: int in mmi.multimesh.instance_count:
+			box = box.expand(mmi.multimesh.get_instance_transform(k).origin)
+		var centre: Vector3 = mmi.global_transform * box.get_center()
 		var reach: float = mmi.visibility_range_end + mmi.visibility_range_end_margin * 0.5
 		for k: int in mmi.multimesh.instance_count:
 			var o: Vector3 = mmi.global_transform * mmi.multimesh.get_instance_transform(k).origin
