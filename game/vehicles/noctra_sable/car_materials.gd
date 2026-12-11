@@ -83,7 +83,7 @@ const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear 
 const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest, above the glow threshold (1.3) (1.9 until 2026-12-04: a thin red bar with no halo; 4.0 from 2026-12-07 to 2026-12-09: night tail lamps bloomed into a red blob, gap audit row 17)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
-const REAR_BRAKE: float = 4.5  ## rear lamp emission multiplier while braking. 7.5 until 2026-12-11: 2.7x the rest level, the lit LED cells (tail_atlas_lit red 0.77-1.0 linear) reached 5.8-7.5 against a night glow threshold of 1.3, so every braking car in a pack bloomed into a red blob; 4.5 gives 3.5-4.5 (1.6x rest)
+const REAR_BRAKE: float = 6.0  ## rear lamp emission multiplier while braking: the lowest round level that keeps the braking light more than twice the running light (gap audit row 17, tests/test_gap_fixes.gd). 7.5 until 2026-12-11 (lit LED cells, tail_atlas_lit red 0.77-1.0 linear, at 5.8-7.5 against the 1.3 night glow threshold: a braking pack bloomed into a red blob); 4.5 on 2026-12-11 broke the row 17 separation (1.6x rest); 6.0 gives 4.6-6.0 (2.14x rest, 20% under the old peak)
 ## Rear lamps whose faces carry no UVs (apply(), tail_lamps). Ten modern licensed cars and the six vintage ones have such
 ## lamps; one flat red emission turned a modern lamp into a glowing slab next to the atlas cars' LED strips.
 const TAIL_AUTO: int = -1  ## apply() asks led_tail_lamps(car)

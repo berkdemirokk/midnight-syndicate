@@ -422,8 +422,10 @@ func test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint() -> vo
 ## 2026-12-11 materials audit: brake lamps bloomed into red blobs (7.5 = 2.7x rest) and the night paint mirror alone
 ## passed the glow threshold. The ratio and the cap are held here, measured against the default night TimeOfDay.
 func test_brake_lamp_and_mirror_stay_under_the_bloom_limits() -> void:
-	check(CarMaterials.REAR_BRAKE / CarMaterials.REAR_REST <= 1.8, "brake lamp %.2fx the rest level (max 1.8)" % (CarMaterials.REAR_BRAKE / CarMaterials.REAR_REST))
-	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 1.3, "braking must still read brighter than the running lights")
+	# Row 17 (test_gap_fixes.gd) holds the floor: braking more than twice the running light. This holds the ceiling: the
+	# lit LED peak stays under the 7.5 that bloomed a braking pack into a red blob.
+	check(CarMaterials.REAR_BRAKE <= 6.0, "brake lamp peak %.2f, max 6.0 (7.5 bloomed a braking pack)" % CarMaterials.REAR_BRAKE)
+	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 2.0, "braking no longer stands out from the running light")
 	var tod := TimeOfDay.new()
 	check(CarMaterials.MIRROR_MAX < tod.glow_threshold, "paint mirror cap %.2f reaches the night glow threshold %.2f" % [CarMaterials.MIRROR_MAX, tod.glow_threshold])
 

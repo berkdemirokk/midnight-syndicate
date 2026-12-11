@@ -66,9 +66,9 @@ streak map kept); on Low, opaque glass with albedo 0.02 and the same specular, n
 
 ## 6. Over-bright brake lamps (P1)
 
-Done on branch fix/lamp-mirror-clamp: `REAR_BRAKE` goes from 7.5 to 4.5. `REAR_REST` stays at 2.8. A new test holds brake / rest at 1.8 or below, and checks that braking still reads brighter.
+Done on branch fix/lamp-mirror-clamp: `REAR_BRAKE` went from 7.5 to 4.5, with a new test holding brake / rest at 1.8 or below. That contradicted the older gap-audit gate (test_gap_fixes.gd row 17: braking more than twice the rest level) and turned CI red. Corrected on fix/row17-brake: `REAR_BRAKE` is 6.0, the lowest round value above 2 x 2.8. `REAR_REST` stays at 2.8. The new test now caps the peak at 6.0, and row 17 keeps the separation floor. Night GPU acceptance is still open.
 
-Lamp emission, computed from the lit LED cells: `tail_atlas_lit.jpg` red is 0.77-1.0 linear (p95 to max) x the multiplier x emission red 1.0. Before, braking was 5.8-7.5, which is 4.4-5.8x the night glow threshold of 1.3. After, it is 3.5-4.5, which is 2.7-3.5x. The rest level is 2.2-2.8 and does not change.
+Lamp emission, computed from the lit LED cells: `tail_atlas_lit.jpg` red is 0.77-1.0 linear (p95 to max) x the multiplier x emission red 1.0. Before, braking was 5.8-7.5, which is 4.4-5.8x the night glow threshold of 1.3. After, it is 4.6-6.0, which is 3.5-4.6x (with 4.5 it was 3.5-4.5). The rest level is 2.2-2.8 and does not change.
 
 These are computed values, not rendered frames. A GPU night pack frame before and after is still owed.
 
