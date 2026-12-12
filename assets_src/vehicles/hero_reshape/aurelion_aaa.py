@@ -833,7 +833,7 @@ def tail_lamps(o, lod):
     for sg in (-1.0, 1.0):
         pts = [(v.x, v.z) for v in vs if sg * v.x > 0.40 and v.z < 0.742 and v.y > 2.0]
         if len(pts) > 10:
-            assembly(hull2d(pts), 0.018, 0.0085, 0.011, 2)
+            assembly(hull2d(pts), 0.018, 0.0085, 0.011, 1)
     barp = [(v.x, v.z) for v in vs if abs(v.x) < 0.66 and v.z >= 0.7375 and v.y > 2.0]
     if len(barp) > 10:
         x0, x1 = min(p[0] for p in barp), max(p[0] for p in barp)
@@ -850,7 +850,7 @@ def brakes(o, lod):
     """Rebuilds the four brake nodes (LOD0): a vented disc with drilled slots, a hat, and a monobloc caliper with bolts that wraps
     the disc rim behind the spokes. Each node is cleared and rebuilt in place on its M_BrakeDisc slot (colours by vertex colour)."""
     total = 0
-    N = 160  # segment count also pays for the wheel-rig triangle floor the wave 12 test guards
+    N = 150  # segment count also pays for the wheel-rig triangle floor the wave 12 test guards
     for nm in ("brake_FL", "brake_FR", "brake_RL", "brake_RR"):
         if nm not in o:
             continue
@@ -932,6 +932,98 @@ def brakes(o, lod):
         print("[aaa] %s rebuilt: %d tris" % (nm, n))
 
 
+def dp_keep(P, tol):
+    """Douglas-Peucker on an (n, 3) polyline: indices to keep."""
+    keep = {0, len(P) - 1}
+    st = [(0, len(P) - 1)]
+    while st:
+        a, b = st.pop()
+        if b <= a + 1:
+            continue
+        d = P[b] - P[a]
+        L = np.linalg.norm(d)
+        seg = P[a + 1:b] - P[a]
+        dist = np.linalg.norm(seg, axis=1) if L < 1e-9 else np.linalg.norm(np.cross(seg, d / L), axis=1)
+        k = int(np.argmax(dist))
+        if dist[k] > tol:
+            keep.add(a + 1 + k)
+            st += [(a, a + 1 + k), (a + 1 + k, b)]
+    return sorted(keep)
+
+
+def seams(o, lod):
+    """Panel gaps by geometry: the long open edges of the paint shell (door, hood, fender, bumper and deck cut lines) get a
+    shallow dark ribbon, 7 mm wide and 1.2 mm proud, simplified to the curve within tol."""
+    body = o["body"]
+    me = body.data
+    n = len(me.vertices)
+    co = np.empty(3 * n)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    vn = np.empty(3 * n)
+    me.vertices.foreach_get("normal", vn)
+    vn = vn.reshape(n, 3)
+    key = np.round(co / 1e-4).astype(np.int64)
+    _, pid = np.unique(key, axis=0, return_inverse=True)
+    pid = pid.reshape(-1)
+    from collections import defaultdict
+    cnt = defaultdict(int)
+    for p in me.polygons:
+        vs = [pid[i] for i in p.vertices]
+        for i in range(len(vs)):
+            a, b = vs[i], vs[(i + 1) % len(vs)]
+            cnt[(min(a, b), max(a, b))] += 1
+    bed = [e for e, c in cnt.items() if c == 1]
+    adj = defaultdict(list)
+    for a, b in bed:
+        adj[a].append(b)
+        adj[b].append(a)
+    wp, wn = {}, {}
+    for i, q in enumerate(pid):
+        wp[q] = co[i]
+        wn[q] = wn.get(q, np.zeros(3)) + vn[i]
+    seen, chains = set(), []
+    for a, b in bed:
+        if (a, b) in seen:
+            continue
+        ch, cur, prev = [a, b], b, a
+        seen.add((a, b))
+        while True:
+            nx = [m for m in adj[cur] if m != prev and (min(cur, m), max(cur, m)) not in seen]
+            if not nx:
+                break
+            seen.add((min(cur, nx[0]), max(cur, nx[0])))
+            ch.append(nx[0])
+            prev, cur = cur, nx[0]
+        chains.append(ch)
+    tol = 0.0040 if lod == 0 else 0.006
+    rib = Poly()
+    used = 0
+    for ch in chains:
+        P = np.array([wp[i] for i in ch])
+        L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum()
+        if not (3.0 <= L <= 7.0):  # door, hood, fender, bumper and deck lines; not the sill, arches or small cut-outs
+            continue
+        N = np.array([wn[i] / max(np.linalg.norm(wn[i]), 1e-9) for i in ch])
+        keep = dp_keep(P, tol)
+        P, N = P[keep], N[keep]
+        left, right = [], []
+        for i in range(len(P)):
+            t = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+            t /= max(np.linalg.norm(t), 1e-9)
+            side = np.cross(N[i], t)
+            side /= max(np.linalg.norm(side), 1e-9)
+            c = P[i] + N[i] * 0.0012
+            left.append(Vector(c + side * 0.0035))
+            right.append(Vector(c - side * 0.0035))
+        for i in range(len(P) - 1):
+            nm = Vector(N[i] + N[i + 1])
+            rib.add([left[i], left[i + 1], right[i + 1], right[i]], nm)
+        used += 1
+    t = rib.put(o["trim"], "M_Trim", (0.008, 0.008, 0.009, 1.0), smooth=False)
+    print("[aaa] panel seams: %d lines, %d tris" % (used, t))
+
+
 def reshape(o, lod):
     body = o["body"]
     if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
@@ -951,6 +1043,8 @@ def reshape(o, lod):
         tail_lamps(o, lod)
     if lod == 0:
         brakes(o, lod)
+    if lod <= 1:
+        seams(o, lod)
     flank_snap(body)
     before = noise_p99_of(body)
     nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
