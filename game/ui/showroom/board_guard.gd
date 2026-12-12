@@ -41,6 +41,7 @@ func refresh() -> void:
 		_cached = true
 	var vs: Vector2 = get_viewport().get_visible_rect().size
 	var huds: Dictionary = hud_rects(hud)
+	_set_fx_rects(host, huds)
 	for n: Node in _nodes:
 		var hide: bool = false
 		for r: Rect2 in node_rects(n, cam, vs):
@@ -94,3 +95,21 @@ static func hud_rects(hud: GarageHud) -> Dictionary:
 		if c2 != null and c2.is_visible_in_tree():
 			out[pair[0]] = c2.get_global_rect()
 	return out
+
+
+## Ceiling fixtures: the four biggest HUD text blocks go into the fade shader, in viewport pixels of the 3D render.
+func _set_fx_rects(host: Node, huds: Dictionary) -> void:
+	var vp: Viewport = get_viewport()
+	var px: Vector2 = Vector2((vp as SubViewport).size) if vp is SubViewport else Vector2((vp as Window).size)
+	var k: Vector2 = px / vp.get_visible_rect().size
+	var names: Array = ["TopBar", "Head", "Panel", "Collection" if huds.has("Collection") else "Entries"]
+	var rects: Array[Vector4] = []
+	for nm: Variant in names:
+		var r: Rect2 = huds.get(nm, Rect2())
+		rects.append(Vector4(r.position.x * k.x, r.position.y * k.y, r.end.x * k.x, r.end.y * k.y) if r.has_area() else Vector4())
+	for n: Node in host.get_tree().get_nodes_in_group(&"ceiling_fx"):
+		if host.is_ancestor_of(n):
+			var m: ShaderMaterial = (n as MeshInstance3D).material_override as ShaderMaterial
+			for i: int in 4:
+				m.set_shader_parameter("r%d" % i, rects[i])
+			n.set_meta("fx_rects", rects)
