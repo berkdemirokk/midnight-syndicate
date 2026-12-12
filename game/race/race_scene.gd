@@ -1027,6 +1027,8 @@ func _apply_mesh_lod() -> void:
 
 func _exit_tree() -> void:
 	release_preloaded_track()
+	MaterialLibrary.clear_cache.call_deferred()  ## per-track texture caches: without this each new track stays resident (mem_cross_track_x10); deferred so the world nodes are freed first
+	Greenery.clear_cache.call_deferred()
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 
