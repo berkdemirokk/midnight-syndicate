@@ -57,7 +57,8 @@ godot --headless --path game -s res://devtools/golden_compare.gd -- --manifest=e
   real iPhone test.
 - Zero extra cost: no paid APIs, assets, hosting or build services. Third-party assets are CC0, or
   CC BY 4.0 with the credit line kept (owner decision 2026-11-26: licensed ready-made models are
-  preferred over crude procedural ones). No real car makes, no logos, no NC/ND/SA or unclear licences.
+  preferred over crude procedural ones). Fonts may also be SIL OFL-1.1, credited (owner decision
+  2026-12-12: Anton, Manrope, Chakra Petch, Inter stay). No real car makes, no logos, no NC/ND/SA or unclear licences.
   Every download is recorded in ASSET_MANIFEST.json and THIRD_PARTY_LICENSES.md, and CC BY credits
   are shown in the game (game/ui/credits_third_party.txt).
 - Ask the owner before anything that spends money, accepts an agreement, publishes, sends a
