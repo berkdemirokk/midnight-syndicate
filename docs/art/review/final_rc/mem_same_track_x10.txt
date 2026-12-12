@@ -1,0 +1,25 @@
+[gpu_run] start 20:56:59 temp=36.32 args: --capture=race_mem_probe --tracks=city --tods=day --repeat=10
+[gpu_run] end rc=1 secs=158 peak_mem_kb=3738416 temp=43
+race_mem_probe: start - video_mb 0.0 texture_mb 0.0 buffer_mb 0.0 static_mb 877.9 objects 1774 resources 188 nodes 23 load_ms 0 unload_ms 0
+race_mem_probe: race 1 city:day loaded video_mb 736.7 texture_mb 553.0 buffer_mb 102.4 static_mb 1405.7 objects 14308 resources 2838 nodes 5701 load_ms 11183 unload_ms 0
+race_mem_probe: race 1 city:day freed video_mb 602.1 texture_mb 494.4 buffer_mb 26.5 static_mb 1325.1 objects 2344 resources 466 nodes 33 load_ms 11183 unload_ms 1036
+race_mem_probe: race 2 city:day loaded video_mb 737.0 texture_mb 553.0 buffer_mb 102.6 static_mb 1408.7 objects 14329 resources 2840 nodes 5701 load_ms 8472 unload_ms 0
+race_mem_probe: race 2 city:day freed video_mb 604.6 texture_mb 494.4 buffer_mb 29.0 static_mb 1328.4 objects 2399 resources 509 nodes 33 load_ms 8472 unload_ms 1032
+race_mem_probe: race 3 city:day loaded video_mb 737.1 texture_mb 553.0 buffer_mb 102.8 static_mb 1410.2 objects 14337 resources 2842 nodes 5701 load_ms 8706 unload_ms 0
+race_mem_probe: race 3 city:day freed video_mb 607.1 texture_mb 494.4 buffer_mb 31.5 static_mb 1330.2 objects 2449 resources 548 nodes 33 load_ms 8706 unload_ms 1041
+race_mem_probe: race 4 city:day loaded video_mb 737.3 texture_mb 553.0 buffer_mb 103.0 static_mb 1410.5 objects 14345 resources 2842 nodes 5701 load_ms 8323 unload_ms 0
+race_mem_probe: race 4 city:day freed video_mb 609.4 texture_mb 494.4 buffer_mb 33.8 static_mb 1330.7 objects 2498 resources 586 nodes 33 load_ms 8323 unload_ms 1041
+race_mem_probe: race 5 city:day loaded video_mb 737.6 texture_mb 553.0 buffer_mb 103.2 static_mb 1410.5 objects 14351 resources 2842 nodes 5701 load_ms 8464 unload_ms 0
+race_mem_probe: race 5 city:day freed video_mb 610.6 texture_mb 494.4 buffer_mb 35.0 static_mb 1331.2 objects 2536 resources 612 nodes 33 load_ms 8464 unload_ms 1033
+race_mem_probe: race 6 city:day loaded video_mb 737.7 texture_mb 553.0 buffer_mb 103.4 static_mb 1412.3 objects 14360 resources 2844 nodes 5701 load_ms 8333 unload_ms 0
+race_mem_probe: race 6 city:day freed video_mb 612.6 texture_mb 494.4 buffer_mb 37.0 static_mb 1333.6 objects 2591 resources 655 nodes 33 load_ms 8333 unload_ms 1035
+race_mem_probe: race 7 city:day loaded video_mb 736.2 texture_mb 553.0 buffer_mb 101.9 static_mb 1412.2 objects 14318 resources 2844 nodes 5701 load_ms 8896 unload_ms 0
+race_mem_probe: race 7 city:day freed video_mb 600.1 texture_mb 494.4 buffer_mb 24.5 static_mb 1331.0 objects 2314 resources 447 nodes 33 load_ms 8896 unload_ms 1031
+race_mem_probe: race 8 city:day loaded video_mb 736.9 texture_mb 553.0 buffer_mb 102.6 static_mb 1412.2 objects 14332 resources 2844 nodes 5701 load_ms 8429 unload_ms 0
+race_mem_probe: race 8 city:day freed video_mb 603.3 texture_mb 494.4 buffer_mb 27.7 static_mb 1331.5 objects 2356 resources 476 nodes 33 load_ms 8429 unload_ms 1034
+race_mem_probe: race 9 city:day loaded video_mb 737.0 texture_mb 553.0 buffer_mb 102.6 static_mb 1412.4 objects 14337 resources 2844 nodes 5701 load_ms 8355 unload_ms 0
+race_mem_probe: race 9 city:day freed video_mb 604.8 texture_mb 494.4 buffer_mb 29.2 static_mb 1331.9 objects 2404 resources 513 nodes 33 load_ms 8355 unload_ms 1036
+race_mem_probe: race 10 city:day loaded video_mb 737.1 texture_mb 553.0 buffer_mb 102.8 static_mb 1412.4 objects 14341 resources 2844 nodes 5701 load_ms 8469 unload_ms 0
+race_mem_probe: race 10 city:day freed video_mb 607.2 texture_mb 494.4 buffer_mb 31.6 static_mb 1332.4 objects 2459 resources 556 nodes 33 load_ms 8469 unload_ms 1031
+race_mem_probe: done 10 races
+[CAPTURE] scenario=race_mem_probe shots=0 errors=0 exit=1
