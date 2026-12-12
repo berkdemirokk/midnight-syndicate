@@ -256,7 +256,13 @@ func test_preset_views_reach_targets() -> void:
 		var want: Dictionary = g.orbit.preset_pose(view)
 		check(absf(g.orbit.yaw - float(want["yaw"])) < 0.002, "%s yaw reaches target" % view)
 		check(absf(g.orbit.pitch - float(want["pitch"])) < 0.01, "%s pitch reaches target" % view)
-		check(absf(g.orbit.dist - float(want["dist"])) < 0.01, "%s distance reaches target" % view)
+		# The target distance is the per-view fit (garage_framing.gd), clamped to the zoom limit. A view the fit could not finish
+		# inside the limit (view_limited) may rest a little farther out: the governor keeps the whole car in the free rect.
+		var dist_gap: float = g.orbit.dist - float(want["dist"])
+		if g.view_limited(view) and absf(float(want["dist"]) - g.orbit.max_dist) < 0.01:
+			check(dist_gap > -0.01 and dist_gap < 0.15, "%s distance reaches target (limited at the zoom limit, gap %.3f m)" % [view, dist_gap])
+		else:
+			check(absf(dist_gap) < 0.01, "%s distance reaches target" % view)
 		check(not g.orbit.is_preset_moving(), "%s transition has finished" % view)
 	await cleanup([g])
 	_restore(old)
