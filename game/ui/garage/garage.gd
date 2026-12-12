@@ -27,9 +27,9 @@ const DOUBLE_TAP_PX: float = 40.0
 ## Light rig (2026-12-03, looked at on lit frames of white, red, blue, black, yellow and silver paint). Before it the
 ## fill (3.0, from the front) was stronger than the key (2.4): white paint clipped to a flat sheet, red to a slab, and
 ## the flank beside the lens stayed black.
-const KEY_ENERGY: float = 1.2  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
+const KEY_ENERGY: float = 1.35  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
-const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
+const KEY_COLOUR: Color = Color(1.0, 0.9, 0.76)  ## warm key (2026-12-12): the cool rim carries the split; red paint stays red
 const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
 const FILL_PITCH_DEG: float = -30.0
@@ -37,7 +37,7 @@ const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## Rim (2026-12-07, showroom polish): a shadowless light from behind the car toward the lens, following the camera like
 ## the fill. It draws a cool edge along the roof line, the shoulders and the wing, so the silhouette lifts off the dark
 ## room instead of melting into it. Low diffuse (it lights what the lens cannot see) and a soft glint.
-const RIM_ENERGY: float = 0.6
+const RIM_ENERGY: float = 1.0
 ## Stage (2026-12-08, lane B round 4): one soft shadowless spot straight down on the turntable. The plate was the
 ## darkest thing near the car; the pool lifts the stage off the floor and draws a soft highlight along the roof and deck.
 const STAGE_ENERGY: float = 1.2
@@ -51,9 +51,9 @@ const STAGE_COLOUR: Color = Color(0.94, 0.96, 1.0)
 const STAGE_POOL_COLOUR: Color = Color(0.5, 0.54, 0.62)  ## cool graphite pad (the warm pad read as a brown disc)
 const STAGE_POOL_COLOUR_LOW: Color = Color(0.9, 0.95, 1.05)  ## no mirror and no stage spot on Low: a brighter pad
 const STAGE_POOL_RADIUS_M: float = 1.9
-const RIM_SPECULAR: float = 0.3
+const RIM_SPECULAR: float = 0.55
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
-const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
+const RIM_COLOUR: Color = Color(0.7, 0.82, 1.0)
 const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: soft light strips above, a lit floor below
 ## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
 ## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
@@ -71,7 +71,7 @@ const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const PLATE_ROUGHNESS: float = 0.34  ## Medium and High: polished plate, the planar mirror carries the car
 const PLATE_MIRROR: float = 0.85
 const PLATE_LEVEL: float = 0.07  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car; the showroom (wave5) sits the satin stage darker than the wave4 0.11
-const ROOM_EXPOSURE: float = 1.22  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
+const ROOM_EXPOSURE: float = 1.0  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
 ## Framing (2026-12-12, owner): every view and class fills GarageFraming.FILL_TARGET (82.5 %, inside 80-85 %) of the free rect, the
