@@ -30,5 +30,5 @@ func test_garage_scene_instantiates_with_the_studio() -> void:
 	check(garage.find_children("Photo_*", "MeshInstance3D", true, false).is_empty(), "no workshop photo lining in the studio garage")
 	check(garage.find_child("Floor", true, false) is MeshInstance3D, "studio floor built")
 	check(garage.find_child("CityView", true, false) is MeshInstance3D, "showroom city view built")
-	check(garage.find_child("BayMarking", true, false) is MeshInstance3D, "showroom service-bay marking built (garage v2: no turntable)")
+	check(garage.find_child("TyreMarks", true, false) is MeshInstance3D, "showroom floor wear built (garage v3: no turntable, no bay lines)")
 	await cleanup([garage])

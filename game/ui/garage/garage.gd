@@ -557,7 +557,6 @@ func _build_showroom() -> void:
 	_set.contact_shadow = ShowroomSet.make_contact_shadow(0.004)
 	_pivot.add_child(_set.contact_shadow)
 	GARAGE_ROOM.build(_set, _set.floor_material, TURNTABLE_R, CAR_Y)
-	add_child(BoardGuard.new())  # fades the room's wall boards out of the HUD text
 
 
 func _build_hud() -> void:

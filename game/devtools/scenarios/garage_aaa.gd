@@ -54,6 +54,12 @@ func run() -> void:
 		await cap.wait_seconds(0.8)
 		g.orbit.touch()
 		await cap.shot("%s_%s_closeup" % [mode, c])
+	if _arg("--empty", "0") == "1":  # identity test: the garage with no car and no HUD must still read as its own place
+		g._pivot.visible = false
+		g.get_hud().visible = false
+		g.go_view("overview")
+		await cap.wait_seconds(1.8)
+		await cap.shot("%s_empty_overview" % mode)
 	MSTheme.set_phone(false)
 	GameState.save_path = old_path
 	GameState.profile = old_profile

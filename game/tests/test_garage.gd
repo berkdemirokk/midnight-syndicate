@@ -72,7 +72,7 @@ func test_scene_instantiates() -> void:
 	check(g.find_child("CityView", true, false) != null, "showroom: the Istanbul skyline behind the glass")
 	check(g.find_child("WallSign", true, false) is MeshInstance3D, "showroom: the large STREET EMPIRE wall sign (owner brief 2026-12-04, 11_GARAGE_ART_DIRECTION)")
 	check(g.find_child("Turntable", true, false) == null, "garage v2: no turntable, the car stands on the floor")
-	check(g.find_child("BayMarking", true, false) is MeshInstance3D and g.find_child("OilStains", true, false) is MeshInstance3D, "garage v2: a painted service bay and oil stains round the car")
+	check(g.find_child("TyreMarks", true, false) is MeshInstance3D and g.find_child("OilStains", true, false) is MeshInstance3D and g.find_child("BayMarking", true, false) == null, "garage v3: tyre marks and a few oil stains, no bay lines at the hero")
 	metric("omni_spot_lights", omni_spot)
 	await cleanup([g])
 	_restore(old)

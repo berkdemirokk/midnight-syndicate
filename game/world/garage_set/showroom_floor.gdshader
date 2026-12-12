@@ -27,6 +27,12 @@ uniform float concrete_gain = 0.3;
 uniform vec3 concrete_tint = vec3(1.0);  // linear multiplier on the picture: the garage cools the brown cast to neutral grey
 uniform float rough_var = 0.0;  // roughness spread from the concrete picture: duller patches reflect less and blurrier
 
+// Garage only: the floor is dull concrete; it is glossy only under the car (an ellipse round the origin) and in the oil
+// patches (x, z, radius x, radius z). gloss_dull scales the mirror outside them (1.0 = the mirror everywhere, as before).
+uniform float gloss_dull = 1.0;
+uniform vec2 gloss_under = vec2(0.0);
+uniform vec4 oil_patch[7];
+
 varying vec3 world_pos;
 
 void vertex() {
@@ -53,7 +59,18 @@ void fragment() {
 		float lum = dot(texture(concrete_tex, world_pos.xz / (concrete_tile_m * 2.7) + 0.31).rgb, vec3(0.333));
 		dull = clamp((0.55 - lum) * 2.0 + (mott - 0.5) * 0.6, 0.0, 1.0) * rough_var;
 	}
-	ROUGHNESS = roughness_base + 0.02 * mott + dull;
+	float gloss = 0.0;
+	if (gloss_dull < 0.999) {
+		if (gloss_under.x > 0.0) {
+			gloss = 1.0 - smoothstep(0.55, 1.0, length(world_pos.xz / gloss_under));
+		}
+		for (int k = 0; k < 7; k++) {
+			if (oil_patch[k].z > 0.0) {
+				gloss = max(gloss, 1.0 - smoothstep(0.25, 0.95, length((world_pos.xz - oil_patch[k].xy) / oil_patch[k].zw)));
+			}
+		}
+	}
+	ROUGHNESS = mix(roughness_base + 0.02 * mott + dull, 0.16, gloss * 0.6 * (1.0 - gloss_dull));
 	SPECULAR = light_specular;  // the mirror below carries the reflection; this only keeps light highlights
 	METALLIC = 0.0;
 	vec3 emit = pool_colour * pool * 0.05;
@@ -76,7 +93,7 @@ void fragment() {
 		// Soft-clip so softboxes mirror as bright but never as solid white slabs.
 		refl = refl / (1.0 + refl * 0.35);
 		refl = min(refl, vec3(reflection_cap));
-		emit += refl * fres * reflection_strength * (1.0 - fade) * (1.0 - dull * 2.2);
+		emit += refl * fres * reflection_strength * (1.0 - fade) * (1.0 - dull * 2.2) * mix(gloss_dull, 1.0, gloss);
 	}
 	EMISSION = emit;
 }
