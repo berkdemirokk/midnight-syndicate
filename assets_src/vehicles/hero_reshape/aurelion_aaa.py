@@ -518,7 +518,16 @@ def old_front_cleanup(o):
     # the chrome reflectors and projector barrels of the old head lamps (they live in the "exhaust" node, M_Chrome) are the faceted
     # grey "glass" in the fender slits: they go, the slit becomes a vent
     k2 = delete_faces_where(o["exhaust"], lambda c, n: 0.40 < abs(c.x) < 0.95 and -2.1 < c.y < -1.2 and 0.38 < c.z < 0.80) if "exhaust" in o else 0
-    print("[aaa] old front end: lights cleared, %d trim faces and %d old lamp chrome faces removed" % (k, k2))
+    # the old splitter: a stack of coplanar carbon slivers (z-fighting, flat normals) and the undertray under it; rebuilt as one clean plate
+    # whatever else stands behind the open lower fascia (undertray, chrome, cabin edges) is what showed through the side intakes as
+    # flat shards: it goes and a single closed matte panel closes the cavity (see backing_panel)
+    for nm in ("underbody", "exhaust", "interior"):
+        if nm in o:
+            delete_faces_where(o[nm], lambda c, n: c.y < -1.7 and 0.10 < c.z < 0.50 and abs(c.x) < 0.97)
+    delete_faces_where(o["trim"], lambda c, n: -1.9 < c.y < -1.3 and 0.10 < c.z < 0.40 and abs(c.x) < 0.66)  # old radiator slabs behind the fascia: they were the orange diagonals
+    k3 = delete_faces_where(o["trim"], lambda c, n: c.y < -1.7 and c.z <= 0.14)
+    k4 = delete_faces_where(o["underbody"], lambda c, n: c.y < -1.7) if "underbody" in o else 0
+    print("[aaa] old front end: lights cleared, %d trim faces, %d old lamp chrome faces, %d splitter and %d undertray faces removed" % (k, k2, k3, k4))
 
 
 MOUTH = None
@@ -541,52 +550,6 @@ def point_in_poly(x, z, pts):
         if (a.y > z) != (b.y > z) and x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x:
             inside = not inside
     return inside
-
-
-def nearest_on_poly(x, z, pts):
-    best, bp = 1e9, None
-    n = len(pts)
-    p = Vector((x, z))
-    for i in range(n):
-        a, b = pts[i], pts[(i + 1) % n]
-        ab = b - a
-        t = min(max((p - a).dot(ab) / max(ab.dot(ab), 1e-12), 0.0), 1.0)
-        q = a + ab * t
-        d = (q - p).length
-        if d < best:
-            best, bp = d, q
-    return bp
-
-
-def cut_mouth(body, outline, bvh_full):
-    """Deletes the paint faces over the mouth and snaps the ragged hole rim onto the outline (re-cast onto the old surface)."""
-    bm = bmesh.new()
-    bm.from_mesh(body.data)
-    mw = body.matrix_world
-    kill = []
-    for f in bm.faces:
-        c = mw @ f.calc_center_median()
-        if c.y < -1.9 and (mw.to_3x3() @ f.normal).y < -0.15 and point_in_poly(c.x, c.z, outline):
-            kill.append(f)
-    rim_keys = set()
-    for f in kill:
-        for v in f.verts:
-            rim_keys.add((round(v.co.x * 1e4), round(v.co.y * 1e4), round(v.co.z * 1e4)))
-    bmesh.ops.delete(bm, geom=kill, context="FACES")
-    gone = [v for v in bm.verts if not v.link_faces]
-    bmesh.ops.delete(bm, geom=gone, context="VERTS")
-    moved = 0
-    for v in bm.verts:
-        k = (round(v.co.x * 1e4), round(v.co.y * 1e4), round(v.co.z * 1e4))
-        if k in rim_keys and any(e.is_boundary for e in v.link_edges):
-            q = nearest_on_poly(v.co.x, v.co.z, outline)
-            h, n, _, _ = bvh_full.ray_cast(Vector((q.x, -5.0, q.y)), Vector((0, 1, 0)), 12.0)
-            if h is not None:
-                v.co = Vector((q.x, h.y, q.y))
-                moved += 1
-    bm.to_mesh(body.data)
-    bm.free()
-    return len(kill), moved
 
 
 def build_front(o, lod, bvh_full):
@@ -614,51 +577,32 @@ def build_front(o, lod, bvh_full):
     strip(led, 0.0048, 0.0040)
     # intake mouth
     mo = mouth_outline()
-    cut = 0
-    if lod == 0:
-        cut = cut_mouth(o["body"], mo, bvh_full)
-        print("[aaa] mouth cut: %d faces, %d rim vertices snapped" % cut)
-        c3 = surf.hit(0.0, 0.26)
-        inner = offset2d(mo, -0.006)
-        outer = offset2d(mo, 0.016)
-        A, B = ring(surf, outer, 0.0035, nfwd), ring(surf, offset2d(mo, 0.0), 0.0035, nfwd)
-        I0 = ring(surf, inner, 0.0, nfwd)
-        if None in (A, B, I0):
-            print("[aaa] mouth ring missed the surface")
-        else:
-            trim_carbon.bridge(A, B, nfwd)  # carbon bezel
-            # inner lip down into the tunnel, then the tunnel
-            depth = 0.11
-            tun = [Vector(q) + Vector((0, depth, 0)) for q in I0]
-            shr = [Vector((q.x * 0.97, q.y, 0.2415 + (q.z - 0.2415) * 0.9)) for q in tun]
-            toward = lambda c: Vector((-c.x, 0, 0.2415 - c.z))
-            trim_dark.bridge(B, I0, nfwd)
-            tunnel.bridge(I0, shr, toward)
-            tunnel.fan(shr, Vector((0, c3[0].y + depth + 0.002, 0.2415)), nfwd * -1)
-            # carbon vanes inside the mouth: thin plates that follow the nose (y cast per x), 4 cm behind the lip
-            for zv in (0.222, 0.252):
-                xr = 0.50 + (zv - 0.197) / 0.089 * 0.10 - 0.035
-                prev = None
-                for i in range(0, 21):
-                    x = -xr + 2 * xr * i / 20
-                    if abs(x) < 0.025:
-                        prev = None
-                        continue
-                    hh = surf.hit(x, zv)
-                    if hh is None:
-                        prev = None
-                        continue
-                    cur = (Vector((x, hh[0].y + 0.04, zv - 0.005)), Vector((x, hh[0].y + 0.04, zv + 0.005)))
-                    if prev is not None:
-                        trim_dark.add([prev[0], cur[0], cur[1], prev[1]], nfwd)
-                    prev = cur
-    else:  # far LODs: a dark panel and a bezel line on the paint, no hole
-        c3 = surf.hit(0.0, 0.26)
-        inner = offset2d(mo, -0.006)
-        I0, A = ring(surf, inner, 0.002, nfwd), ring(surf, offset2d(mo, 0.02), 0.0025, nfwd)
-        if I0 and A:
-            trim_carbon.bridge(A, I0, nfwd)
-            trim_dark.fan(I0, c3[0] + nfwd * 0.002, nfwd)
+    # the intake is a gloss black panel in the nose paint at every LOD: a recessed cavity mirrored the room's light bars as white shards
+    c3 = surf.hit(0.0, 0.26)
+    inner = offset2d(mo, -0.006)
+    I0, A = ring(surf, inner, 0.002, nfwd), ring(surf, offset2d(mo, 0.02), 0.0025, nfwd)
+    if I0 and A:
+        trim_dark.bridge(A, I0, nfwd)
+        # the mouth panel: a dense grid that follows the nose (a fan of big flat triangles mirrored the room as one white parallelogram)
+        ncol, nrow = (28, 7) if lod == 0 else (14, 4)
+        xs = [-0.60 + 1.20 * i / ncol for i in range(ncol + 1)]
+        grid = []
+        for x in xs:
+            zin = [z / 1000.0 for z in range(150, 340, 2) if point_in_poly(x, z / 1000.0, offset2d(mo, 0.001))]
+            if not zin:
+                grid.append(None)
+                continue
+            col = []
+            for r in range(nrow + 1):
+                z = min(zin) + (max(zin) - min(zin)) * r / nrow
+                h = surf.hit(x, z)
+                col.append(None if h is None else h[0] + h[1] * 0.002)
+            grid.append(col if None not in col else None)
+        for i in range(ncol):
+            if grid[i] is None or grid[i + 1] is None:
+                continue
+            for r in range(nrow):
+                tunnel.add([grid[i][r], grid[i + 1][r], grid[i + 1][r + 1], grid[i][r + 1]], nfwd)
     # corner lamp units
     for s in (-1.0, 1.0):
         cx, cz = s * 0.735, 0.392
@@ -1041,6 +985,114 @@ def interior_read(o, gain=2.4, cap=0.55):
     print("[aaa] interior colours lifted x%.1f (cap %.2f)" % (gain, cap))
 
 
+def chin_shade(o):
+    """The sloped paint chin under the nose mirrors the room's light bars as one big white patch (nothing darker sits in front of it
+    any more). Its paint shade multiplier falls to near black below the blade, smoothly, so it reads as a dark lower valance."""
+    body = o["body"]
+    me = body.data
+    mw = body.matrix_world
+    n = 0
+    mouth_pts = [Vector(q) for q in offset2d(mouth_outline(), 0.004)]
+    for p in me.polygons:
+        for li in p.loop_indices:
+            v = mw @ me.vertices[me.loops[li].vertex_index].co
+            if v.y > -1.85 or abs(v.x) > 0.80:
+                continue
+            tz = min(max((0.33 - v.z) / 0.10, 0.0), 1.0)  # 0 at z .33 (the blade), 1 at z .23 and below
+            if point_in_poly(v.x, v.z, mouth_pts):
+                tz = 1.0
+            tx = min(max((0.80 - abs(v.x)) / 0.12, 0.0), 1.0)
+            k = tz * tx * (tz * 0.5 + 0.5)
+            if k <= 0:
+                continue
+            g = 1.0 - 0.95 * min(k, 1.0)
+            for ca in me.color_attributes:
+                if ca.domain == "CORNER":
+                    c0 = ca.data[li].color
+                    ca.data[li].color = (c0[0] * g, c0[1] * g, c0[2] * g, 1.0)
+                else:
+                    vi = me.loops[li].vertex_index
+                    c0 = ca.data[vi].color
+                    ca.data[vi].color = (c0[0] * min(g, 1.0), c0[1] * min(g, 1.0), c0[2] * min(g, 1.0), 1.0)
+            n += 1
+    me.update()
+    print("[aaa] chin shade: %d corners darkened" % n)
+
+
+def splitter(o, lod):
+    """One closed carbon plate under the nose: rounded plan outline, 12 mm thick, rolled edge, flat top and underside, outward
+    normals, no coplanar sheets. Plan outline (x, y) follows the old splitter (x +-0.87, front y -2.39)."""
+    pts = []
+    n = 24 if lod == 0 else 12
+    for k in range(n + 1):
+        t = -1.0 + 2.0 * k / n
+        x = 0.87 * t
+        y = -2.39 + 0.40 * (abs(t) ** 2.6)  # flat across the middle, curling back at the corners
+        pts.append((x, y))
+    # close behind the nose: back edge hidden under the body
+    pts += [(0.87, -1.80), (-0.87, -1.80)]
+    zt, zb = 0.116, 0.100
+    top = [Vector((x, y, zt)) for x, y in pts]
+    bot = [Vector((x, y, zb)) for x, y in pts]
+    carbon = Poly()
+    up, down = Vector((0, 0, 1)), Vector((0, 0, -1))
+    c = Vector((0, -2.1, zt))
+    # the outline is convex: top and underside as fans from the centre
+    carbon.fan(top, c, up)
+    carbon.fan(bot, Vector((0, -2.1, zb)), down)
+    for i in range(len(pts)):
+        j = (i + 1) % len(pts)
+        mid = (top[i] + top[j]) / 2
+        carbon.add([top[i], top[j], bot[j], bot[i]], Vector((mid.x, mid.y + 2.1, 0)))
+    carbon.put(o["trim"], "M_Carbon", WHITE)  # the weave breaks up reflections; smooth satin or metal mirrored the room lights as white patches
+    print("[aaa] splitter plate: %d faces" % len(carbon.polys))
+
+
+def wing(o, lod):
+    """The rear wing: the old flat sheet goes; a real aerofoil (cambered, 15 % thick, 8 degrees of incidence) spans the old
+    width, closed by two end plates, carbon like the pylons that stay. Outward normals by construction."""
+    k = delete_faces_where(o["trim"], lambda c, n: c.y > 1.9 and 0.985 < c.z < 1.085 and abs(c.x) < 0.97)
+    half, chord, y0, z0, inc = 0.93, 0.34, 1.88, 1.0, math.radians(8.0)
+    n = {0: 14, 1: 8}.get(lod, 5)
+    up, lo = [], []
+    for i in range(n + 1):
+        t = (1.0 - math.cos(math.pi * i / n)) / 2.0  # cosine spacing: tight at the leading edge
+        th = 5 * 0.15 * (0.2969 * math.sqrt(t) - 0.1260 * t - 0.3516 * t ** 2 + 0.2843 * t ** 3 - 0.1036 * t ** 4)
+        cam = 4 * 0.04 * t * (1 - t)
+        up.append((t, cam + th))
+        lo.append((t, cam - th))
+    def P(x, t, h):
+        a, b = t * chord, h * chord
+        return Vector((x, y0 + a * math.cos(inc) - b * math.sin(inc), z0 + a * math.sin(inc) + b * math.cos(inc)))
+    loop = up + lo[::-1][1:-1]  # leading edge .. trailing edge .. back along the underside
+    xs = [-half, 0.0, half]
+    carbon = Poly()
+    cen = lambda x: Vector((x, y0 + chord * 0.4 * math.cos(inc), z0 + chord * 0.4 * math.sin(inc)))
+    for a in range(2):
+        for i in range(len(loop)):
+            j = (i + 1) % len(loop)
+            q = [P(xs[a], *loop[i]), P(xs[a + 1], *loop[i]), P(xs[a + 1], *loop[j]), P(xs[a], *loop[j])]
+            m = sum(q, Vector()) / 4.0
+            carbon.add(q, m - cen(m.x))
+    for sgn, x in ((-1.0, -half), (1.0, half)):  # the section closed at the tips (under the end plates)
+        carbon.fan([P(x, *l) for l in loop], cen(x), Vector((sgn, 0, 0)))
+    # end plates: 14 mm slabs, a rounded tip behind the trailing edge, a straight edge below
+    for sgn in (-1.0, 1.0):
+        xi, xo = sgn * (half + 0.001), sgn * (half + 0.015)
+        pr = [P(0, -0.10, -0.05), P(0, 0.50, -0.07), P(0, 1.00, 0.00), P(0, 1.05, 0.14), P(0, 0.98, 0.26), P(0, 0.60, 0.27), P(0, 0.05, 0.19), P(0, -0.10, 0.08)]
+        pi_ = [Vector((xi, v.y, v.z)) for v in pr]
+        po_ = [Vector((xo, v.y, v.z)) for v in pr]
+        c0 = sum(pi_, Vector()) / len(pi_)
+        carbon.fan(pi_, c0, Vector((-sgn, 0, 0)))
+        carbon.fan(po_, c0 + Vector((xo - xi, 0, 0)), Vector((sgn, 0, 0)))
+        for i in range(len(pr)):
+            j = (i + 1) % len(pr)
+            m = (pi_[i] + pi_[j] + po_[i] + po_[j]) / 4.0
+            carbon.add([pi_[i], pi_[j], po_[j], po_[i]], m - c0 - Vector((xo - xi, 0, 0)) / 2.0)
+    n_tri = carbon.put(o["trim"], "M_Carbon", WHITE)
+    print("[aaa] wing: %d old faces out, %d tris in" % (k, n_tri))
+
+
 def reshape(o, lod):
     body = o["body"]
     if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
@@ -1048,9 +1100,12 @@ def reshape(o, lod):
     old_front_cleanup(o)
     bvh_full = union_bvh([body, o["trim"]])
     hood_vents(o, lod)
+    splitter(o, lod)
+    wing(o, lod)
+    chin_shade(o)
     td, tc, rf, led, lens, tun = build_front(o, lod, bvh_full)
-    td.put(o["trim"], "M_Trim", DARK)
-    tun.put(o["trim"], "M_Trim", (0.003, 0.003, 0.003, 1.0))
+    td.put(o["body"], "M_Paint", (0.035, 0.035, 0.04, 1.0))
+    tun.put(o["body"], "M_Paint", (0.035, 0.035, 0.04, 1.0))  # gloss black lacquer: satin trim mirrored the room as white patches
     rf.put(o["trim"], "M_Trim", (0.22, 0.22, 0.24, 1.0))
     carbon = "M_Carbon" if "M_Carbon" in [m.name if m else "" for m in o["trim"].data.materials] else "M_Trim"
     tc.put(o["trim"], carbon, WHITE if carbon == "M_Carbon" else DARK)
