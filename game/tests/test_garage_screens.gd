@@ -113,3 +113,76 @@ func test_select_never_overlaps_other_controls() -> void:
 		(h[0] as Node).queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)
+
+
+## "SATIN AL <price>" (BUY) regression: the SELECT/BUY pill and the purchase screen's BuyCta, text included, stay inside
+## the viewport safe rect at the shipped sizes and in all four languages, even with a seven-digit price.
+func test_buy_button_text_stays_inside_the_safe_rect() -> void:
+	var old_lang: String = Settings.language
+	for size: Vector2i in [Vector2i(1334, 750), Vector2i(1920, 1080), Vector2i(2556, 1179), Vector2i(2048, 1536)]:
+		MSTheme.set_phone(size.x != 1920 and size.x != 2048)
+		for lang: String in ["tr", "en", "es", "ca"]:
+			Settings.language = lang
+			var h: Array = await _hud(size)
+			var hud: GarageHud = h[2]
+			var ins: Vector4 = MSTheme.safe_insets()
+			var safe := Rect2(Vector2(ins.x, ins.y), Vector2(size) - Vector2(ins.x + ins.z, ins.y + ins.w))
+			var state: Dictionary = {"car_id": "x", "owned": false, "selected": false, "price": 12345678, "car_count": 3, "class": "street"}
+			for screen: String in ["garage", "purchase"]:
+				if screen == "purchase":  # the real flow: stand on a car that is not owned
+					for i: int in 12:
+						if not bool(hud._state.get("owned", true)):
+							break
+						(h[1] as Node3D).step_car(1)
+						await frames(3)
+				hud.go_screen(screen, false)
+				if screen == "garage":
+					hud._refresh_car(state)  # the longest price
+				await frames(3)
+				var b: Button = hud.find_child("CarAction" if screen == "garage" else "BuyCta", true, false) as Button
+				var tag: String = "%s %s %s" % [size, lang, screen]
+				check(b != null and b.is_visible_in_tree(), "%s: the BUY button shows" % tag)
+				if b == null:
+					continue
+				var r: Rect2 = b.get_global_rect()
+				check(safe.encloses(r), "%s: BUY %s is inside the safe rect %s" % [tag, r, safe])
+				var text_w: float = b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+				check(text_w <= r.size.x - 8.0, "%s: BUY text %.0f px fits its %.0f px plate" % [tag, text_w, r.size.x])
+			(h[0] as Node).queue_free()
+			await frames(1)
+	Settings.language = old_lang
+	MSTheme.set_phone(false)
+
+
+## The upgrade rows' "SATIN AL" pill and price (final RC, 1334x750 TR: both clipped at the panel's right edge): every row's
+## price and pill, text included, stays inside its card and the viewport safe rect, at the shipped sizes in all four languages.
+func test_upgrade_buy_pills_stay_inside_the_card_and_safe_rect() -> void:
+	var old_lang: String = Settings.language
+	for size: Vector2i in [Vector2i(1334, 750), Vector2i(1920, 1080), Vector2i(2556, 1179), Vector2i(2048, 1536)]:
+		MSTheme.set_phone(size.x != 1920 and size.x != 2048)
+		for lang: String in ["tr", "en", "es", "ca"]:
+			Settings.language = lang
+			var h: Array = await _hud(size)
+			var hud: GarageHud = h[2]
+			var ins: Vector4 = MSTheme.safe_insets()
+			var safe := Rect2(Vector2(ins.x, ins.y), Vector2(size) - Vector2(ins.x + ins.z, ins.y + ins.w))
+			hud.go_screen("upgrades", false)
+			await frames(4)
+			for part: String in hud._rows:
+				var row: Dictionary = hud._rows[part]
+				var card: Control = row["buy"]
+				for k: String in ["price", "cta"]:
+					var l: Label = row[k]
+					var tag: String = "%s %s %s %s" % [size, lang, part, k]
+					if not l.is_visible_in_tree() or l.text.is_empty():
+						continue
+					var r: Rect2 = l.get_global_rect()
+					var c: Rect2 = card.get_global_rect()  # the list scrolls vertically: only the horizontal extent is asserted
+					check(r.position.x >= safe.position.x and r.end.x <= safe.end.x, "%s: %s is inside the safe rect %s" % [tag, r, safe])
+					check(r.position.x >= c.position.x - 1.0 and r.end.x <= c.end.x + 1.0, "%s: %s is inside its card %s" % [tag, r, c])
+					var text_w: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+					check(text_w <= r.size.x + 1.0, "%s: text %.0f px fits its %.0f px label" % [tag, text_w, r.size.x])
+			(h[0] as Node).queue_free()
+			await frames(1)
+	Settings.language = old_lang
+	MSTheme.set_phone(false)
