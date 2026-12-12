@@ -39,6 +39,10 @@ func run() -> void:
 		await cap.wait_seconds(1.8)
 		g.orbit.touch()
 		await cap.shot("%s_%s_overview" % [mode, c])
+		var fr: Rect2 = g.get_hud().car_rect()
+		for v: String in ["overview", "front", "side", "rear34"]:
+			var r: Rect2 = g.car_screen_rect(v)
+			print("FRAME %s %s %s car/free w=%.2f h=%.2f inside=%s" % [mode, c, v, r.size.x / fr.size.x, r.size.y / fr.size.y, str(fr.grow(2.0).encloses(r))])
 		for view: String in ["front", "side", "rear34"]:
 			g.go_view(view)
 			await cap.wait_seconds(1.6)

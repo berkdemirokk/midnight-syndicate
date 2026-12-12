@@ -397,11 +397,27 @@ func _spawn_car() -> void:
 	car.rotation.y = CAR_TURN
 	_pivot.add_child(car)
 	CAR_ROOF.apply(car, car_id)
+	_build_ao()
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	# No studio photo pass on the paint here (the main menu keeps its own): its thresholded softboxes were small hot shapes
 	# that wobbled over the panels as the stand turned, and it was one more pass over the body. The probe carries the gloss.
+
+
+## Dark ambient-occlusion pool under the car: a wide soft core plus a tight one under the body, drawn on the plate over the
+## shared contact shadow (the plate and floor mirror stay glossy, but the car sits in a dark pocket and does not float).
+func _build_ao() -> void:
+	var old: Node = _pivot.get_node_or_null("CarAO")
+	if old != null:
+		old.free()
+	var sz: Vector2 = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(1.9, 4.4)
+	var root := Node3D.new()
+	root.name = "CarAO"
+	root.position = Vector3(0.0, 0.007, 0.0)
+	root.add_child(ShowroomSet._shadow_quad(Vector2.ZERO, Vector2(sz.x * 1.9, sz.y * 1.35), 0.7, 2))
+	root.add_child(ShowroomSet._shadow_quad(Vector2.ZERO, Vector2(sz.x * 1.25, sz.y * 1.02), 0.95, 3))
+	_pivot.add_child(root)
 
 
 ## Directional key (the one shadow) and a shadowless fill that follows the camera; the room adds its spots.
