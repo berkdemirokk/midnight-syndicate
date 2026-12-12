@@ -239,3 +239,41 @@ Accepted: no platform; neutral white industrial light. "Removing the platform wa
    | Final garage approval | not given |
 
    Speed up the UI team: the same gold buttons, small car icons and old menu layout drag the progress down. Kagero is not a valid garage reference until its geometry revision is done, so use Aurelion for comparisons.
+
+## 2026-12-12: DIRECTIVE #009, UI V2 and brand identity (aaa/ui 111d3e95)
+1. **Brand colour: green.** Gold is dropped. The palette is Acid Lime #C6F135, Carbon #101214, Graphite #24282C and White #F1F3F2. The submitted green was "too pale and thin".
+   - Use green only for primary actions, selected states, progress and active controls.
+   - Currency does not have to stay gold. Police, error and warning colours stay separate by meaning.
+   - ChatGPT: "The green palette is my art-direction decision; it is open to Berk's final approval."
+2. **UI V2 direction accepted; final design rejected.**
+   - Accepted: collection as its own screen, large cards, the small strip removed, the gold buttons removed, the simpler main menu.
+   - To revise: typography and the primary-button design (the thin outlined YARIŞ/OYNA buttons are too passive; build a clear primary/secondary hierarchy).
+   - To fix: car/text overlap.
+   - Not verified: mobile readability. Not complete: brand cohesion.
+3. **UI V3.** The main menu, garage, collection, modify, race HUD, pause and results speak one design language.
+   - Per-file work:
+
+     | File | Work |
+     |---|---|
+     | ms_theme.gd | colour, type and spacing tokens |
+     | garage_hud.gd | action hierarchy |
+     | main_menu.gd | event/car overlap |
+     | garage_text.gd | units, TR/EN |
+     | nitro_bar.gd | brand colour, fill states |
+     | race_hud.gd | type, mobile readability |
+     | pursuit_hud.gd | separate police/danger colours |
+     | results_screen.gd | results screen |
+     | district_map.gd | district map |
+
+   - Do not tie every colour to one accent variable. Define semantic tokens: primary, selected, success, warning, danger, locked, currency.
+   - Check that the displayed accel, handling and nitro values match the real game mechanics, with no made-up numbers.
+4. **CI.** ChatGPT verified 41d3ac11 as a failure. Tests may be adapted to the new UI without weakening them: the thumbnail test must still check real memory, BACK must check correct navigation, and the camera test must check real car visibility.
+
+## 2026-12-12: DIRECTIVE #010, integrated quality gate
+The next report must show Garage V4 (no platform), UI V3 and the current Aurelion on the SAME commit:
+- 2556×1179, 1334×750 and 1920×1080; TR and EN;
+- main menu, garage, collection, modify and race HUD;
+- navigation, memory and camera regression tests;
+- the integration SHA and a completed green CI.
+
+Stop adding features; focus on integration and quality. Final release approval is still RED.
