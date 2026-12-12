@@ -60,6 +60,13 @@ func run() -> void:
 		g.go_view("overview")
 		await cap.wait_seconds(1.8)
 		await cap.shot("%s_empty_overview" % mode)
+		# the same room from a normal eye height (about 1.4 m): the floor must not fill two thirds of the frame
+		var op: Dictionary = GarageOrbit.PRESETS["overview"]
+		g.orbit.set_pose(float(op["yaw"]), 4.0, 9.5)
+		await cap.wait_seconds(1.2)
+		g.orbit.touch()
+		print("EYE camera y=%.2f" % g.get_camera().global_position.y)
+		await cap.shot("%s_empty_eye" % mode)
 	MSTheme.set_phone(false)
 	GameState.save_path = old_path
 	GameState.profile = old_profile

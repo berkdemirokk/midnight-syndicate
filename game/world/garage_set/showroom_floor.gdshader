@@ -24,6 +24,9 @@ uniform sampler2D concrete_tex : source_color, filter_linear_mipmap_anisotropic,
 uniform float concrete_on = 0.0;
 uniform float concrete_tile_m = 5.0;
 uniform float concrete_gain = 0.3;
+uniform sampler2D concrete_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D concrete_rough : hint_roughness_gray, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float concrete_normal_strength = 0.0;
 uniform vec3 concrete_tint = vec3(1.0);  // linear multiplier on the picture: the garage cools the brown cast to neutral grey
 uniform float rough_var = 0.0;  // roughness spread from the concrete picture: duller patches reflect less and blurrier
 
@@ -47,10 +50,20 @@ void fragment() {
 	float d = length(world_pos.xz);
 	float pool = exp(-pow(d / pool_radius, 2.0));
 	// Fine polished-concrete mottling: breaks the albedo flatness.
-	float mott = hash(floor(world_pos.xz * 0.9));  // large, faint slab-to-slab variation
+	float mott = 0.5;  // (the old hard 1.1 m slab squares are gone: a macro sample below breaks the tiling instead)
 	vec3 base = albedo_dark * (0.9 + 0.2 * mott) + pool_colour * pool * 0.12;
 	if (concrete_on > 0.5) {
-		base = texture(concrete_tex, world_pos.xz / concrete_tile_m).rgb * concrete_tint * concrete_gain * (0.9 + 0.2 * mott) + pool_colour * pool * 0.12;
+		vec2 uv = world_pos.xz / concrete_tile_m;
+		vec2 uvm = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * world_pos.xz / (concrete_tile_m * 3.7) + 0.17;  // rotated, larger: macro variation
+		float macro = dot(texture(concrete_tex, uvm).rgb, vec3(0.333));
+		vec3 alb = texture(concrete_tex, uv).rgb;
+		alb = mix(vec3(dot(alb, vec3(0.333))), alb, 0.55);  // calm the leaf-litter blotches into grey concrete
+		alb = mix(vec3(0.5), alb, 0.8) ;
+		base = alb * concrete_tint * concrete_gain * (0.72 + 0.7 * macro) + pool_colour * pool * 0.12;
+		if (concrete_normal_strength > 0.0) {
+			NORMAL_MAP = texture(concrete_normal, uv).rgb;
+			NORMAL_MAP_DEPTH = concrete_normal_strength;
+		}
 	}
 	float fade = smoothstep(fade_start, fade_end, d);
 	ALBEDO = mix(base, fade_colour, fade);
@@ -69,6 +82,9 @@ void fragment() {
 				gloss = max(gloss, 1.0 - smoothstep(0.25, 0.95, length((world_pos.xz - oil_patch[k].xy) / oil_patch[k].zw)));
 			}
 		}
+	}
+	if (concrete_on > 0.5) {
+		dull = clamp(dull + (texture(concrete_rough, world_pos.xz / concrete_tile_m).r - 0.6) * 0.25, 0.0, 1.0);
 	}
 	ROUGHNESS = mix(roughness_base + 0.02 * mott + dull, 0.16, gloss * 0.6 * (1.0 - gloss_dull));
 	SPECULAR = light_specular;  // the mirror below carries the reflection; this only keeps light highlights

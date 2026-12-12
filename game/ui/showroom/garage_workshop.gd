@@ -62,13 +62,16 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, _unused_r: flo
 
 
 static func _floor(m: ShaderMaterial) -> void:
-	var tex: String = TEX + "brushed_concrete_03/basecolor.jpg"
+	var tex: String = TEX + "dirty_concrete/basecolor.jpg"  # Poly Haven CC0, already in ASSET_MANIFEST.json
 	if ResourceLoader.exists(tex):
 		m.set_shader_parameter("concrete_tex", load(tex))
+		m.set_shader_parameter("concrete_normal", load(TEX + "dirty_concrete/normal.jpg"))
+		m.set_shader_parameter("concrete_rough", load(TEX + "dirty_concrete/roughness.jpg"))
 		m.set_shader_parameter("concrete_on", 1.0)
-		m.set_shader_parameter("concrete_tile_m", 4.0)
-		m.set_shader_parameter("concrete_gain", 0.34)
-		m.set_shader_parameter("concrete_tint", Vector3(0.6, 0.8, 1.1))  # neutral grey, not the picture's tan
+		m.set_shader_parameter("concrete_tile_m", 3.0)  # 3 m a tile in world space, with a second, larger sample breaking the repeat
+		m.set_shader_parameter("concrete_gain", 0.5)
+		m.set_shader_parameter("concrete_tint", Vector3(0.85, 0.9, 1.0))
+		m.set_shader_parameter("concrete_normal_strength", 0.45)
 	m.set_shader_parameter("roughness_base", 0.55)  # plain matte concrete; glossy only under the car and in the oil patches
 	m.set_shader_parameter("rough_var", 0.25)
 	m.set_shader_parameter("reflection_strength", 0.55)
@@ -229,15 +232,29 @@ static func _tex(path: String) -> Texture2D:
 
 ## Yellow and black hazard stripes, drawn once into a small texture.
 static func _hazard() -> StandardMaterial3D:
-	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
-	for y: int in 64:
-		for x: int in 64:
-			var yel: bool = ((x + y) / 16) % 2 == 0
-			img.set_pixel(x, y, Color(0.78, 0.58, 0.06) if yel else Color(0.05, 0.05, 0.055))
-	var m := _plain(Color.WHITE, 0.65)
+	# clean 45 degree stripes (period 64 px = 1 m with the triplanar scale below), worn: a grimy speckle, scuffed edges and
+	# a few scratches; mipmapped and filtered so the stripes stay stripes at a distance
+	var n: int = 128
+	var img := Image.create(n, n, true, Image.FORMAT_RGB8)
+	for y: int in n:
+		for x: int in n:
+			var yel: bool = ((x + y) % 64) < 32
+			var h: float = fmod(sin(float(x) * 12.9898 + float(y) * 78.233) * 43758.5453, 1.0)
+			h = absf(h)
+			var wear: float = 0.88 + 0.12 * h
+			var edge: float = float(((x + y) % 32))
+			if edge < 2.0 or edge > 30.0:
+				wear *= 0.9  # chipped edge of every band
+			if (x * 7 + y * 3) % 97 < 2 and h > 0.5:
+				wear *= 0.65  # a scratch
+			var col: Color = Color(0.78, 0.58, 0.06) if yel else Color(0.045, 0.045, 0.05)
+			img.set_pixel(x, y, Color(col.r * wear, col.g * wear, col.b * wear))
+	img.generate_mipmaps()
+	var m := _plain(Color.WHITE, 0.7)
 	m.albedo_texture = ImageTexture.create_from_image(img)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	m.uv1_triplanar = true
-	m.uv1_scale = Vector3(1.4, 1.4, 1.4)
+	m.uv1_scale = Vector3(1.0, 1.0, 1.0)
 	return m
 
 
@@ -644,9 +661,9 @@ static func _lift(shell: Node3D) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var car := (load(path) as PackedScene).instantiate() as CarLod
-	car.force_lod = 2
+	car.force_lod = 1  # LOD1 with real paint: LOD2 and the near-black paint read as a black blob
 	car.name = "LiftCar"
-	car.paint_colour = Color(0.07, 0.075, 0.085)  # dark graphite: a car on a lift is not a second hero
+	car.paint_colour = Color(0.2, 0.22, 0.27)  # mid graphite blue: a car on a lift is not a second hero, but it must read
 	car.position = o + Vector3(0, LIFT_UP + 0.05, 0.0)
 	shell.add_child(car)
 
@@ -674,6 +691,9 @@ static func _background_bay(shell: Node3D) -> void:
 			_box(wk, wp + Vector3(sx, 0.45, sz), Vector3(0.05, 0.9, 0.05))
 	_box(wk, wp + Vector3(0, 0.28, 0), Vector3(1.5, 0.04, 0.6))
 	_commit(shell, "Workstation", wk, _steel(Color(0.22, 0.23, 0.25)))
+	var pr: float = 3.0  # the lamp's pool on the bay floor: a soft additive white disc, so the bay separates from the dark between
+	_vquad(shell, "LiftPool", [LIFT_AT + Vector3(-pr, 0.012, pr), LIFT_AT + Vector3(pr, 0.012, pr), LIFT_AT + Vector3(pr, 0.012, -pr), LIFT_AT + Vector3(-pr, 0.012, -pr)],
+		[Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16)], true)
 	var scr := _tool()
 	_box(scr, wp + Vector3(0.2, 1.1, -0.1), Vector3(0.42, 0.27, 0.02), Basis(Vector3(1, 0, 0), -0.2))
 	_commit(shell, "WorkScreen", scr, _glow(Color(0.55, 0.85, 1.0), 2.4))
@@ -682,12 +702,29 @@ static func _background_bay(shell: Node3D) -> void:
 	var sp := SpotLight3D.new()
 	sp.name = "LiftWork"
 	sp.light_color = Color(1.0, 0.98, 0.95)
-	sp.light_energy = 12.0
-	sp.light_specular = 0.2
-	sp.spot_range = 8.0
-	sp.spot_angle = 52.0
+	sp.light_energy = 40.0
+	sp.light_specular = 0.4
+	sp.spot_range = 9.0
+	sp.spot_angle = 60.0
 	shell.add_child(sp)
 	_aim(sp, Vector3(LIFT_AT.x - 0.3, 4.3, LIFT_AT.z + 1.2), Vector3(LIFT_AT.x, 1.2, LIFT_AT.z))
+	var under := OmniLight3D.new()  # low fill so the underside, the sills and the wheels of the lift car read
+	under.name = "LiftUnder"
+	under.light_color = Color(1.0, 0.97, 0.92)
+	under.light_energy = 6.0
+	under.omni_range = 5.0
+	under.light_specular = 0.3
+	under.position = Vector3(LIFT_AT.x, 0.55, LIFT_AT.z + 1.4)
+	shell.add_child(under)
+	var stn := SpotLight3D.new()  # a lamp over the workstation
+	stn.name = "StationLamp"
+	stn.light_color = Color(1.0, 0.98, 0.95)
+	stn.light_energy = 18.0
+	stn.light_specular = 0.2
+	stn.spot_range = 7.0
+	stn.spot_angle = 55.0
+	shell.add_child(stn)
+	_aim(stn, Vector3(LIFT_AT.x + 3.0, 3.4, LIFT_AT.z + 1.0), Vector3(LIFT_AT.x + 3.2, 0.9, LIFT_AT.z + 1.4))
 
 
 ## The other three walls, each built in a node turned so its wall is at local z = -L facing +Z: right with two closed roll-up
