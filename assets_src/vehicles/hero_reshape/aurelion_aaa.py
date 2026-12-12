@@ -162,9 +162,111 @@ def lowpass_paint_normals(ob, radius=0.11, hard_deg=8.0, face_deg=40.0, big=0.0)
                 cache[ck] = r
             new[l] = r
             done += 1
+    # door and sill: the source shell itself wobbles by a few mm, which no local fit hides. A low-order surface x = f(y, z) per side
+    # is fitted to the flank vertices (outliers rejected) and its analytic normals replace the fitted ones inside the panel.
+    flank_poly_normals(me, co, tri_v, tri_l, new, hard, pid, wp_get=lambda: wp, kh=kh, hv=hv)
     me.normals_split_custom_set([Vector(v) for v in new])
     me.update()
     return int(hard.sum()), done
+
+
+FLANK = (0.78, -0.95, 0.40, 0.27, 0.72)  # |x| min, y min, y max, z min, z max (Blender car space, nose at -y)
+
+
+def flank_poly_normals(me, co, tri_v, tri_l, new, hard, pid, wp_get, kh, hv, deg=5, feather=0.07):
+    xm, y0, y1, z0, z1 = FLANK
+    cnt = 0
+    for sg in (-1.0, 1.0):
+        sel = (sg * co[:, 0] > xm) & (co[:, 1] > y0) & (co[:, 1] < y1) & (co[:, 2] > z0) & (co[:, 2] < z1)
+        # only vertices used by paint triangles
+        used = np.zeros(len(co), dtype=bool)
+        used[np.unique(tri_v)] = True
+        sel &= used
+        if sel.sum() < 200:
+            continue
+        Y, Z, X = co[sel, 1], co[sel, 2], co[sel, 0]
+        yc, ys, zc, zs = (y0 + y1) / 2, (y1 - y0) / 2, (z0 + z1) / 2, (z1 - z0) / 2
+
+        def basis(y, z):
+            u, v = (y - yc) / ys, (z - zc) / zs
+            cols, dcu, dcv = [], [], []
+            for i in range(deg + 1):
+                for j in range(deg + 1 - i):
+                    cols.append(u ** i * v ** j)
+                    dcu.append(i * u ** (i - 1) * v ** j if i else 0 * u)
+                    dcv.append(j * u ** i * v ** (j - 1) if j else 0 * u)
+            return np.stack(cols, 1), np.stack(dcu, 1) / ys, np.stack(dcv, 1) / zs
+        M, _, _ = basis(Y, Z)
+        w = np.ones(len(X))
+        for _ in range(4):
+            c = np.linalg.lstsq(M * w[:, None], X * w, rcond=None)[0]
+            res = np.abs(M @ c - X)
+            w = (res < 0.012).astype(float)
+            if w.sum() < 100:
+                break
+        # apply to every paint corner inside the panel
+        for k in range(3):
+            v = tri_v[:, k]
+            ok = sel[v]
+            idx = np.where(ok)[0]
+            if not len(idx):
+                continue
+            vv = v[idx]
+            _, dy, dz = None, None, None
+            Mb, du, dv = basis(co[vv, 1], co[vv, 2])
+            fy, fz = du @ c, dv @ c
+            nrm = np.stack([sg * np.ones(len(vv)), -sg * fy, -sg * fz], 1)
+            nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+            # feather: distance to the box edge, and to hard vertices
+            e = np.minimum.reduce([sg * co[vv, 0] - xm + 0.2, co[vv, 1] - y0, y1 - co[vv, 1], co[vv, 2] - z0, z1 - co[vv, 2]])
+            wgt = np.clip(e / feather, 0, 1)
+            for t_i, l in enumerate(tri_l[idx, k]):
+                p0 = co[vv[t_i]]
+                if abs(new[l][0]) < 0.5:
+                    continue
+                a = wgt[t_i]  # the source's many tiny dents count as hard edges here: the whole panel follows the surface
+                r = new[l] * (1 - a) + nrm[t_i] * a
+                new[l] = r / np.linalg.norm(r)
+                cnt += 1
+    print("[aaa] flank polynomial normals on %d corners" % cnt)
+
+
+
+def flank_snap(ob, deg=5, feather=0.07, maxmove=0.02):
+    """The door and sill of the source shell wobble by a few mm and carry a shallow rectangular dent: reflections show it. The flank
+    vertices are pulled onto a smooth surface x = f(y, z) fitted per side (feathered at the panel box edge, nothing moves more than
+    maxmove, so silhouettes and gaps stay)."""
+    me = ob.data
+    n = len(me.vertices)
+    co = np.empty(3 * n)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    xm, y0, y1, z0, z1 = FLANK
+    yc, ys, zc, zs = (y0 + y1) / 2, (y1 - y0) / 2, (z0 + z1) / 2, (z1 - z0) / 2
+
+    def basis(y, z):
+        u, v = (y - yc) / ys, (z - zc) / zs
+        return np.stack([u ** i * v ** j for i in range(deg + 1) for j in range(deg + 1 - i)], 1)
+    moved = 0
+    for sg in (-1.0, 1.0):
+        sel = (sg * co[:, 0] > xm) & (co[:, 1] > y0) & (co[:, 1] < y1) & (co[:, 2] > z0) & (co[:, 2] < z1)
+        if sel.sum() < 200:
+            continue
+        M = basis(co[sel, 1], co[sel, 2])
+        X = co[sel, 0]
+        w = np.ones(len(X))
+        for _ in range(4):
+            c = np.linalg.lstsq(M * w[:, None], X * w, rcond=None)[0]
+            w = (np.abs(M @ c - X) < 0.012).astype(float)
+        f = M @ c
+        e = np.minimum.reduce([sg * X - xm + 0.2, co[sel, 1] - y0, y1 - co[sel, 1], co[sel, 2] - z0, z1 - co[sel, 2]])
+        a = np.clip(e / feather, 0, 1)
+        d = np.clip(f - X, -maxmove, maxmove) * a
+        co[np.where(sel)[0], 0] = X + d
+        moved += int((np.abs(d) > 1e-4).sum())
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    print("[aaa] flank snapped: %d vertices moved" % moved)
 
 
 def noise_p99_of(ob):
@@ -658,6 +760,287 @@ def hood_vents(o, lod):
 
 # ---------------------------------------------------------------- driver
 
+def hull2d(pts):
+    P = sorted(set((round(x, 5), round(z, 5)) for x, z in pts))
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for q in P:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(P):
+        while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0:
+            up.pop()
+        up.append(q)
+    return [Vector(q) for q in lo[:-1] + up[:-1]]  # counter-clockwise in (x, z)
+
+
+def tail_lamps(o, lod):
+    """Housing, lens and inner reflector for the tail lamps: the lit blocks of lights_rear stay as the inner light bar; a carbon
+    housing rim stands around each one, and a clear lens dome closes it (M_Lens on the lights_rear node)."""
+    if "lights_rear" not in o:
+        return
+    lr = o["lights_rear"]
+    vs = [lr.matrix_world @ v.co for v in lr.data.vertices]
+    if len(vs) < 20:
+        return
+    bvh_l = BVHTree.FromPolygons(vs, [list(p.vertices) for p in lr.data.polygons])
+    bvh_p = union_bvh([o["body"], o["trim"]])
+    sl, sp = Surf(bvh_l, rear=True), Surf(bvh_p, rear=True)
+    back = Vector((0, 1, 0))
+    carbon, lens, dark = Poly(), Poly(), Poly()
+
+    def assembly(H, rim, top, dome, pas):
+        H = chaikin(H, pas)
+        cast = offset2d(H, -0.004)  # inside the block: the rays always hit the lit surface
+
+        cx0 = sum(q.x for q in H) / len(H)
+        cz0 = sum(q.y for q in H) / len(H)
+
+        def lift(pl, off):
+            ys = []
+            for a in cast:
+                h = None
+                for k in (0.0, 0.25, 0.5, 0.75):  # a miss near a sharp corner: slide the ray towards the lamp centre
+                    h = sl.hit(a.x + (cx0 - a.x) * k, a.y + (cz0 - a.y) * k)
+                    if h is not None:
+                        break
+                ys.append(None if h is None else h[0].y)
+            if all(y is None for y in ys):
+                return None
+            for i in range(len(ys)):
+                if ys[i] is None:
+                    ys[i] = next(ys[(i + d) % len(ys)] for d in range(1, len(ys)) if ys[(i + d) % len(ys)] is not None)
+            return [Vector((b.x, y + off, b.y)) for y, b in zip(ys, pl)]
+        inner_l = lift(offset2d(H, -0.002), 0.003)                 # lens edge, just proud of the lit block
+        top_in = lift(offset2d(H, 0.0015), top)                     # housing rim inner edge
+        base_in = lift(offset2d(H, 0.0015), -0.004)                 # inner wall goes down behind the lit block
+        top_out = ring(sp, offset2d(H, rim), 0.006, back)           # housing meets the dark panel
+        if None in (inner_l, top_in, top_out, base_in):
+            print('[aaa] tail lamp ring missed', [n for n, r in (('inner', inner_l), ('top_in', top_in), ('top_out', top_out), ('base', base_in)) if r is None], len(H))
+            return
+        cx = sum(q.x for q in H) / len(H)
+        cz = sum(q.y for q in H) / len(H)
+        c = sl.hit(cx, cz)
+        if c is None:
+            return
+        carbon.bridge(top_in, top_out, back)
+        dark.bridge(top_in, base_in, lambda q: Vector((cx - q.x, 0, cz - q.z)))
+        lens.bridge(inner_l, top_in, back)
+        lens.fan(top_in, c[0] + back * dome, back)
+
+    for sg in (-1.0, 1.0):
+        pts = [(v.x, v.z) for v in vs if sg * v.x > 0.40 and v.z < 0.742 and v.y > 2.0]
+        if len(pts) > 10:
+            assembly(hull2d(pts), 0.018, 0.0085, 0.011, 1)
+    barp = [(v.x, v.z) for v in vs if abs(v.x) < 0.66 and v.z >= 0.7375 and v.y > 2.0]
+    if len(barp) > 10:
+        x0, x1 = min(p[0] for p in barp), max(p[0] for p in barp)
+        z0, z1 = min(p[1] for p in barp), max(p[1] for p in barp)
+        assembly([Vector((x0, z0)), Vector((x1, z0)), Vector((x1, z1)), Vector((x0, z1))], 0.007, 0.004, 0.0055, 2)
+    carbon_m = "M_Carbon" if "M_Carbon" in [m.name if m else "" for m in o["trim"].data.materials] else "M_Trim"
+    carbon.put(o["trim"], carbon_m, WHITE if carbon_m == "M_Carbon" else DARK)
+    dark.put(o["trim"], "M_Trim", (0.004, 0.004, 0.004, 1.0))
+    n = lens.put(lr, "M_Lens", WHITE, smooth=True)
+    print("[aaa] tail lamps: %d lens tris, %d housing faces" % (n, len(carbon.polys) + len(dark.polys)))
+
+
+def brakes(o, lod):
+    """Rebuilds the four brake nodes (LOD0): a vented disc with drilled slots, a hat, and a monobloc caliper with bolts that wraps
+    the disc rim behind the spokes. Each node is cleared and rebuilt in place on its M_BrakeDisc slot (colours by vertex colour)."""
+    total = 0
+    N = 150  # segment count also pays for the wheel-rig triangle floor the wave 12 test guards
+    for nm in ("brake_FL", "brake_FR", "brake_RL", "brake_RR"):
+        if nm not in o:
+            continue
+        ob = o[nm]
+        c = ob.matrix_world.translation.copy()
+        sg = 1.0 if c.x > 0 else -1.0
+        clear_object(ob)
+
+        def P(t, r, th):
+            return c + Vector((sg * t, r * math.cos(th), r * math.sin(th)))
+        ux = Vector((sg, 0, 0))
+        radial = lambda th: Vector((0, math.cos(th), math.sin(th)))
+        steel, hat, vane, red, bolt, slot = Poly(), Poly(), Poly(), Poly(), Poly(), Poly()
+        th = [2 * math.pi * i / N for i in range(N)]
+        # friction rings: inner plate and outer plate (thickness 0.022 / 0.020), r 0.116..0.228
+        for (t0, t1) in ((-0.052, -0.030), (-0.012, 0.008)):
+            for i in range(N):
+                a, b = th[i], th[(i + 1) % N]
+                steel.add([P(t1, 0.116, a), P(t1, 0.116, b), P(t1, 0.228, b), P(t1, 0.228, a)], ux)
+                steel.add([P(t0, 0.116, a), P(t0, 0.116, b), P(t0, 0.228, b), P(t0, 0.228, a)], -ux)
+                steel.add([P(t0, 0.228, a), P(t0, 0.228, b), P(t1, 0.228, b), P(t1, 0.228, a)], radial((a + b) / 2))
+        # ventilation vanes between the plates, 36 curved-less radial ribs
+        for k in range(72):
+            a = 2 * math.pi * k / 72
+            for (r0, r1) in ((0.124, 0.222),):
+                vane.add([P(-0.030, r0, a), P(-0.030, r1, a), P(-0.012, r1, a), P(-0.012, r0, a)], Vector((0, -math.sin(a), math.cos(a))))
+                vane.add([P(-0.030, r0, a + 0.05), P(-0.030, r1, a + 0.05), P(-0.012, r1, a + 0.05), P(-0.012, r0, a + 0.05)], Vector((0, math.sin(a), -math.cos(a))))
+        # drilled slots in the outer face: 48 dark slits slightly recessed
+        for k in range(72):
+            a = 2 * math.pi * (k + 0.5) / 72
+            w = 0.018
+            slot.add([P(0.0083, 0.140, a - w), P(0.0083, 0.140, a + w), P(0.0083, 0.215, a + w * 1.2), P(0.0083, 0.215, a - w * 1.2)], ux)
+        # hat: bell from the inner plate to the hub, with a stepped top and 5 bolts
+        for i in range(N):
+            a, b = th[i], th[(i + 1) % N]
+            hat.add([P(-0.052, 0.116, a), P(-0.052, 0.116, b), P(-0.060, 0.092, b), P(-0.060, 0.092, a)], radial((a + b) / 2))
+            hat.add([P(-0.060, 0.092, a), P(-0.060, 0.092, b), P(0.008, 0.060, b), P(0.008, 0.060, a)], radial((a + b) / 2))
+            hat.add([P(0.008, 0.060, a), P(0.008, 0.060, b), P(0.0083, 0.0, 0)], ux)
+        # caliper: a C-profile (t, r) swept over +-17 degrees, centred 28 degrees above the axle behind it, with chamfered corners
+        # C profile: bridge on top (r 0.234..0.250), inner leg t -0.070..-0.052, outer leg t 0.010..0.028, both down to r 0.152
+        prof = [(-0.070, 0.152), (-0.070, 0.240), (-0.063, 0.250), (0.021, 0.250), (0.028, 0.240), (0.028, 0.152),
+                (0.010, 0.152), (0.010, 0.234), (-0.052, 0.234), (-0.052, 0.152)]
+        th0 = math.radians(28.0)
+        steps = [th0 + math.radians(-17 + 34 * k / 16.0) for k in range(17)]
+        for k in range(16):
+            a, b = steps[k], steps[k + 1]
+            ma = (a + b) / 2
+            for i in range(len(prof)):
+                (t0, r0), (t1, r1) = prof[i], prof[(i + 1) % len(prof)]
+                mid = Vector((t0 + t1, r0 + r1, 0)) / 2
+                # outward normal of the profile edge (profile is clockwise in (t, r)): rotate the edge direction
+                dt, dr = t1 - t0, r1 - r0
+                nt, nr_ = dr, -dt
+                want = ux * nt + radial(ma) * nr_
+                red.add([P(t0, r0, a), P(t0, r0, b), P(t1, r1, b), P(t1, r1, a)], want)
+        # caliper end caps (the C-profile polygon, split into three convex quads)
+        for th_e, sgn in ((steps[0], -1.0), (steps[-1], 1.0)):
+            tang = Vector((0, -math.sin(th_e), math.cos(th_e))) * sgn
+            red.add([P(-0.070, 0.152, th_e), P(-0.070, 0.240, th_e), P(-0.052, 0.240, th_e), P(-0.052, 0.152, th_e)], tang)
+            red.add([P(-0.070, 0.240, th_e), P(-0.063, 0.250, th_e), P(0.021, 0.250, th_e), P(0.028, 0.240, th_e), P(0.010, 0.234, th_e), P(-0.052, 0.234, th_e)], tang)
+            red.add([P(0.010, 0.152, th_e), P(0.010, 0.234, th_e), P(0.028, 0.240, th_e), P(0.028, 0.152, th_e)], tang)
+        # four bolts on the outboard face of the caliper
+        for k in range(4):
+            a = th0 + math.radians(-11 + 22 * k / 3.0)
+            r = 0.205 if k % 2 == 0 else 0.178
+            for i in range(8):
+                q0, q1 = 2 * math.pi * i / 8, 2 * math.pi * (i + 1) / 8
+                cc = P(0.0285, r, a)
+                e = lambda ang: cc + Vector((0, 0.0055 * math.cos(ang), 0.0055 * math.sin(ang)))
+                bolt.add([cc + ux * 0.0035, e(q0) + ux * 0.0035, e(q1) + ux * 0.0035], ux)
+        n = 0
+        n += steel.put(ob, "M_BrakeDisc", (0.62, 0.62, 0.65, 1.0), smooth=True)
+        n += vane.put(ob, "M_BrakeDisc", (0.12, 0.12, 0.13, 1.0))
+        n += hat.put(ob, "M_BrakeDisc", (0.16, 0.16, 0.18, 1.0), smooth=True)
+        n += slot.put(ob, "M_BrakeDisc", (0.02, 0.02, 0.02, 1.0))
+        n += red.put(ob, "M_BrakeDisc", (0.72, 0.03, 0.03, 1.0))
+        n += bolt.put(ob, "M_BrakeDisc", (0.7, 0.7, 0.72, 1.0))
+        total += n
+        print("[aaa] %s rebuilt: %d tris" % (nm, n))
+
+
+def dp_keep(P, tol):
+    """Douglas-Peucker on an (n, 3) polyline: indices to keep."""
+    keep = {0, len(P) - 1}
+    st = [(0, len(P) - 1)]
+    while st:
+        a, b = st.pop()
+        if b <= a + 1:
+            continue
+        d = P[b] - P[a]
+        L = np.linalg.norm(d)
+        seg = P[a + 1:b] - P[a]
+        dist = np.linalg.norm(seg, axis=1) if L < 1e-9 else np.linalg.norm(np.cross(seg, d / L), axis=1)
+        k = int(np.argmax(dist))
+        if dist[k] > tol:
+            keep.add(a + 1 + k)
+            st += [(a, a + 1 + k), (a + 1 + k, b)]
+    return sorted(keep)
+
+
+def seams(o, lod):
+    """Panel gaps by geometry: the long open edges of the paint shell (door, hood, fender, bumper and deck cut lines) get a
+    shallow dark ribbon, 7 mm wide and 1.2 mm proud, simplified to the curve within tol."""
+    body = o["body"]
+    me = body.data
+    n = len(me.vertices)
+    co = np.empty(3 * n)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    vn = np.empty(3 * n)
+    me.vertices.foreach_get("normal", vn)
+    vn = vn.reshape(n, 3)
+    key = np.round(co / 1e-4).astype(np.int64)
+    _, pid = np.unique(key, axis=0, return_inverse=True)
+    pid = pid.reshape(-1)
+    from collections import defaultdict
+    cnt = defaultdict(int)
+    for p in me.polygons:
+        vs = [pid[i] for i in p.vertices]
+        for i in range(len(vs)):
+            a, b = vs[i], vs[(i + 1) % len(vs)]
+            cnt[(min(a, b), max(a, b))] += 1
+    bed = [e for e, c in cnt.items() if c == 1]
+    adj = defaultdict(list)
+    for a, b in bed:
+        adj[a].append(b)
+        adj[b].append(a)
+    wp, wn = {}, {}
+    for i, q in enumerate(pid):
+        wp[q] = co[i]
+        wn[q] = wn.get(q, np.zeros(3)) + vn[i]
+    seen, chains = set(), []
+    for a, b in bed:
+        if (a, b) in seen:
+            continue
+        ch, cur, prev = [a, b], b, a
+        seen.add((a, b))
+        while True:
+            nx = [m for m in adj[cur] if m != prev and (min(cur, m), max(cur, m)) not in seen]
+            if not nx:
+                break
+            seen.add((min(cur, nx[0]), max(cur, nx[0])))
+            ch.append(nx[0])
+            prev, cur = cur, nx[0]
+        chains.append(ch)
+    tol = 0.0040 if lod == 0 else 0.006
+    rib = Poly()
+    used = 0
+    for ch in chains:
+        P = np.array([wp[i] for i in ch])
+        L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum()
+        if not (3.0 <= L <= 7.0):  # door, hood, fender, bumper and deck lines; not the sill, arches or small cut-outs
+            continue
+        N = np.array([wn[i] / max(np.linalg.norm(wn[i]), 1e-9) for i in ch])
+        keep = dp_keep(P, tol)
+        P, N = P[keep], N[keep]
+        left, right = [], []
+        for i in range(len(P)):
+            t = P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]
+            t /= max(np.linalg.norm(t), 1e-9)
+            side = np.cross(N[i], t)
+            side /= max(np.linalg.norm(side), 1e-9)
+            c = P[i] + N[i] * 0.0012
+            left.append(Vector(c + side * 0.0035))
+            right.append(Vector(c - side * 0.0035))
+        for i in range(len(P) - 1):
+            nm = Vector(N[i] + N[i + 1])
+            rib.add([left[i], left[i + 1], right[i + 1], right[i]], nm)
+        used += 1
+    t = rib.put(o["trim"], "M_Trim", (0.008, 0.008, 0.009, 1.0), smooth=False)
+    print("[aaa] panel seams: %d lines, %d tris" % (used, t))
+
+
+def interior_read(o, gain=2.4, cap=0.55):
+    """The glass is the shared smoked tint (opacity capped by the car_look tests), so the interior has to read through it:
+    the cabin vertex colours (seats, dash, wheel, trim) are lifted so the silhouettes show against the dark of the footwell."""
+    ob = o.get("interior")
+    if ob is None:
+        return
+    me = ob.data
+    for ca in me.color_attributes:
+        buf = np.empty(len(ca.data) * 4)
+        ca.data.foreach_get("color", buf)
+        buf = buf.reshape(-1, 4)
+        buf[:, :3] = np.minimum(buf[:, :3] * gain, np.maximum(buf[:, :3], cap))
+        ca.data.foreach_set("color", buf.ravel())
+    me.update()
+    print("[aaa] interior colours lifted x%.1f (cap %.2f)" % (gain, cap))
+
+
 def reshape(o, lod):
     body = o["body"]
     if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
@@ -673,6 +1056,14 @@ def reshape(o, lod):
     tc.put(o["trim"], carbon, WHITE if carbon == "M_Carbon" else DARK)
     led.put(o["lights_front"] if "lights_front" in o else o["trim"], "M_LightFront")
     lens.put(o["glass"], "M_Glass", WHITE, smooth=True)
+    if lod <= 1:
+        tail_lamps(o, lod)
+    if lod == 0:
+        brakes(o, lod)
+    if lod <= 1:
+        seams(o, lod)
+    interior_read(o)
+    flank_snap(body)
     before = noise_p99_of(body)
     nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
     print("[aaa] lod%d paint normals low-passed (%d locked of %d welded vertices); noise p99 %.1f -> %.1f" % (lod, nl, npid, before, noise_p99_of(body)))
