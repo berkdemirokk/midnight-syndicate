@@ -302,12 +302,15 @@ func _build_scrims() -> void:
 	_add_scrim("left", left_px / w, 0.84, 0.7)
 	_add_scrim("right", right_px / w, 0.9, 0.7)
 	_add_scrim("bottom", 0.3 if MSTheme.phone else 0.28, 0.82, 0.55)
-	_add_scrim("top", 0.2, 0.6, 0.3)
+	var vh: float = maxf(get_viewport_rect().size.y, 1.0)
+	_add_scrim("top", (_top_y(ins) + _bar_h()) * 1.6 / vh, 0.62, 0.62)  # Carbon over the whole bar, gone 1.6x the bar height down: the wallet reads over any background
+	var tg: Gradient = ((_scrims["top"] as TextureRect).texture as GradientTexture2D).gradient
+	tg.colors = PackedColorArray([MSTheme.tint(MSTheme.GRAPHITE, 0.62), MSTheme.tint(MSTheme.GRAPHITE, 0.5), MSTheme.tint(MSTheme.GRAPHITE, 0.0)])
 
 
 ## MSTheme.scrim with the dark held until `hold` of its reach, then a soft fade (the type sits in the held part).
 func _add_scrim(edge: String, reach: float, alpha: float, hold: float) -> void:
-	var tr: TextureRect = MSTheme.scrim(edge, clampf(reach, 0.1, 0.6), alpha)
+	var tr: TextureRect = MSTheme.scrim(edge, clampf(reach, 0.08, 0.6), alpha)
 	_scrims[edge] = tr
 	var g: Gradient = (tr.texture as GradientTexture2D).gradient
 	g.offsets = PackedFloat32Array([0.0, hold, 1.0])
