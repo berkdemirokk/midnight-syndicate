@@ -68,6 +68,8 @@ static func _tune_surfaces(car: Node, car_id: String) -> void:
 				var t: StandardMaterial3D = m.duplicate() as StandardMaterial3D
 				if m.resource_name == "M_LightFront":
 					t.emission_energy_multiplier = float(LAMP_CAP.get(car_id, LAMP_CAP_DEFAULT))
+					if LAMP_CAP.has(car_id):  # the lens itself is white-ish albedo: under the room lights it is a white bar even without emission
+						t.albedo_color = t.albedo_color * 0.15
 				elif m.resource_name == "M_Carbon":
 					t.clearcoat = CARBON_CLEAR
 					t.clearcoat_roughness = CARBON_CLEAR_ROUGHNESS
