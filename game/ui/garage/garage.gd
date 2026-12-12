@@ -232,6 +232,17 @@ func commit_paint(c: Color) -> bool:
 	return true
 
 
+## Applies and saves the paint finish (gloss / metallic / matte) of the car.
+func commit_finish(finish: String) -> bool:
+	if not GameState.set_paint_finish(car_id, finish):
+		_hud.show_message("garage.car_not_owned", true)
+		return false
+	if car != null:
+		CarMaterials.set_finish(car, finish)
+	_refresh_hud()
+	return true
+
+
 func commit_rim(c: Color) -> bool:
 	if not GameState.set_rim(car_id, c):
 		_hud.show_message("garage.car_not_owned", true)
@@ -299,6 +310,7 @@ func state() -> Dictionary:
 		"can_afford": afford,
 		"paint": BrandPaint.for_car(car_id),
 		"rim": Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM),
+		"finish": GameState.get_paint_finish(car_id),
 		"car_id": car_id,
 		"spec_line": SpecSheet.line(car_id, spec) if spec != null else "",
 		"tagline": I18n.t("car.%s.tag" % car_id) if I18n.has_key("car.%s.tag" % car_id) else "",
@@ -415,6 +427,7 @@ func _spawn_car() -> void:
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
+	CarMaterials.set_finish(car, GameState.get_paint_finish(car_id))
 	# No studio photo pass on the paint here (the main menu keeps its own): its thresholded softboxes were small hot shapes
 	# that wobbled over the panels as the stand turned, and it was one more pass over the body. The probe carries the gloss.
 
@@ -643,6 +656,7 @@ func _build_hud() -> void:
 	_hud.paint_previewed.connect(preview_paint)
 	_hud.paint_committed.connect(commit_paint)
 	_hud.rim_pressed.connect(commit_rim)
+	_hud.finish_pressed.connect(commit_finish)
 	_hud.upgrade_pressed.connect(buy_upgrade)
 	_hud.preview_requested.connect(_on_preview_requested)
 	_hud.car_step_pressed.connect(step_car)

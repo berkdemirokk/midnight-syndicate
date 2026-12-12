@@ -17,6 +17,7 @@ signal upgrade_pressed(part: String)
 signal preview_requested(part: String)  ## a BUY row was touched or hovered: its gain shows on the stat bars
 signal car_step_pressed(dir: int)  ## collection: -1 previous car, +1 next car (a card jumps by repeating this)
 signal car_action_pressed  ## BUY, SELECT (after the confirmation for a purchase)
+signal finish_pressed(finish: String)  ## PARLAK / METALİK / MAT (saved per car)
 signal screen_changed(screen: String)  ## the garage moved to another screen (see SCREENS)
 
 const PAINTS: Array[Color] = [
@@ -149,6 +150,7 @@ var _garage: Node = null  ## the garage root, found once: it keeps the last came
 var _view_shown: String = "overview"
 var _fade_tw: Tween = null  ## the page fade of a screen change
 var _screen: String = "garage"
+var _finish_buttons: Dictionary = {}
 var _cta: Button = null  ## BUY / rep lock on the purchase screen
 var _prev_stat: Dictionary = {}
 var _screen_was: String = "garage"
@@ -1207,11 +1209,27 @@ func _build_paint_page() -> Control:
 	_hue_strip.changed.connect(_on_hue_changed)
 	_hue_strip.released.connect(_on_strip_released)
 	_strip_row_with_caption(page, "garage.hue_only", _hue_strip)
+	_hue_strip.get_parent().visible = false  # the free sliders are replaced by the finish choice (kept as the paint code's handles)
 	_value_strip = GradientStrip.new()
 	_value_strip.mode = "value"
 	_value_strip.changed.connect(_on_value_changed)
 	_value_strip.released.connect(_on_strip_released)
 	_strip_row_with_caption(page, "garage.value_only", _value_strip)
+	_value_strip.get_parent().visible = false
+	page.add_child(_keyed_label("garage.finish", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL))
+	var fin_row := HBoxContainer.new()
+	fin_row.name = "Finish"
+	fin_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	for f: String in CarMaterials.FINISHES:
+		var fb: Button = _button("garage.finish_" + f, Vector2(0.0, maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.7)))
+		fb.name = "Finish_" + f
+		fb.theme_type_variation = &"GhostButton"
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL)))
+		fb.pressed.connect(func() -> void: finish_pressed.emit(f))
+		fin_row.add_child(fb)
+		_finish_buttons[f] = fb
+	page.add_child(fin_row)
 	return page
 
 
@@ -1586,6 +1604,7 @@ func refresh(state: Dictionary) -> void:
 	var paint: Color = state.get("paint", Color.WHITE)
 	_sync_strips(paint)
 	_sync_swatches(paint)
+	_sync_finish(str(state.get("finish", "gloss")))
 	var rim: Color = state.get("rim", Color.WHITE)
 	for i: int in _rim_buttons.size():
 		var rb: Button = _rim_buttons[i]
@@ -2009,6 +2028,18 @@ func _sync_strips(paint: Color) -> void:
 
 
 ## The chip matching the paint is ringed in pearl (2 px); the others get a hairline.
+func _sync_finish(finish: String) -> void:
+	for f: String in _finish_buttons:
+		var b: Button = _finish_buttons[f]
+		var on: bool = f == finish
+		if on:
+			b.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.RED, 0.2)))
+		else:
+			b.remove_theme_stylebox_override("normal")
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, MSTheme.RED if on else MSTheme.TITANIUM)
+
+
 func _sync_swatches(paint: Color) -> void:
 	var paints: Array[Color] = _paints()
 	for i: int in _swatch_buttons.size():
