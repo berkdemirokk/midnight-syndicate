@@ -2,9 +2,9 @@
  "car_id": "noctra_sable",
  "source": "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb",
  "lod0": {
-  "tris": 122123,
+  "tris": 122121,
   "tris_by_node": {
-   "body": 48052,
+   "body": 48050,
    "brake_FL": 2120,
    "brake_FR": 2120,
    "brake_RL": 2120,
@@ -103,7 +103,7 @@
   "box": [
    [
     -1.0036360025405884,
-    -2.2920000553131104,
+    -2.2921078205108643,
     0.0
    ],
    [
@@ -116,15 +116,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22352,
+  "tris": 22351,
   "tris_by_node": {
    "body": 12012,
    "col_body": 90,
-   "glass": 385,
+   "glass": 386,
    "interior": 860,
    "lights_front": 427,
    "lights_rear": 749,
-   "trim": 1833,
+   "trim": 1831,
    "wheel_FL": 1476,
    "wheel_FR": 1476,
    "wheel_RL": 1522,
@@ -182,7 +182,7 @@
   "box": [
    [
     -1.0036360025405884,
-    -2.2919998168945312,
+    -2.2921078205108643,
     -0.002714604139328003
    ],
    [
@@ -246,7 +246,7 @@
   "box": [
    [
     -1.0036331415176392,
-    -2.289468288421631,
+    -2.289809465408325,
     -0.0023996829986572266
    ],
    [
@@ -255,7 +255,9 @@
     1.3500001430511475
    ]
   ],
-  "stray_verts_moved": {},
+  "stray_verts_moved": {
+   "trim": 2
+  },
   "tail_pipes": 0
  }
 }

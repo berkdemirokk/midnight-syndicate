@@ -2,16 +2,16 @@
  "car_id": "kestrel_vanta",
  "source": "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb",
  "lod0": {
-  "tris": 86938,
+  "tris": 86920,
   "tris_by_node": {
-   "body": 51255,
+   "body": 51273,
    "brake_FL": 1226,
    "brake_FR": 1226,
    "brake_RL": 1226,
    "brake_RR": 1226,
    "col_body": 90,
    "exhaust": 776,
-   "glass": 1252,
+   "glass": 1216,
    "interior": 1888,
    "lights_front": 624,
    "lights_rear": 960,
@@ -99,29 +99,29 @@
   "material_count": 11,
   "box": [
    [
-    -1.011277198791504,
+    -1.0121922492980957,
     -2.222269296646118,
     5.97536563873291e-05
    ],
    [
-    1.011415719985962,
+    1.012340784072876,
     2.099116086959839,
-    1.186621069908142
+    1.2366209030151367
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22418,
+  "tris": 22420,
   "tris_by_node": {
-   "body": 14236,
+   "body": 14243,
    "col_body": 90,
-   "glass": 250,
+   "glass": 243,
    "interior": 1256,
    "lights_front": 312,
    "lights_rear": 480,
-   "trim": 2238,
+   "trim": 2240,
    "wheel_FL": 866,
    "wheel_FR": 866,
    "wheel_RL": 912,
@@ -178,26 +178,26 @@
   "material_count": 8,
   "box": [
    [
-    -1.011277198791504,
+    -1.0121922492980957,
     -2.222092628479004,
     0.00015813112258911133
    ],
    [
-    1.011415719985962,
+    1.012340784072876,
     2.0960240364074707,
-    1.186621069908142
+    1.2366209030151367
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6239,
+  "tris": 6240,
   "tris_by_node": {
-   "body": 3986,
+   "body": 3988,
    "col_body": 90,
    "exhaust": 96,
-   "glass": 122,
+   "glass": 121,
    "lights_rear": 56,
    "trim": 497,
    "wheel_FL": 332,
@@ -251,14 +251,14 @@
   "material_count": 6,
   "box": [
    [
-    -1.011230707168579,
+    -1.012145757675171,
     -2.2225770950317383,
     0.00016671419143676758
    ],
    [
-    1.011369228363037,
+    1.0122942924499512,
     2.095385789871216,
-    1.1855957508087158
+    1.23501455783844
    ]
   ],
   "stray_verts_moved": {},

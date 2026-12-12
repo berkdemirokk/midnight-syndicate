@@ -64,7 +64,7 @@ def warp(p):
     ax = abs(x)
     arch = 1.0 - sm(0.55, 0.8, ax)  # the nose drop leaves the fender lips over the front tyres alone (tyre clearance)
     zz = (z - 0.07 * sm(0.65, 1.15, z) - 0.08 * sm(-1.0, -2.2, y) * sm(0.28, 0.55, z) * arch
-          - 0.03 * (1.0 - sm(0.2, 0.55, ax)) * sm(-0.9, -1.7, y) * sm(0.5, 0.7, z)  # hood channel between the fenders
+          - 0.010 * (1.0 - sm(0.2, 0.55, ax)) * sm(-0.9, -1.7, y) * sm(0.5, 0.7, z)  # shallow hood channel between the fenders (0.03 made a flat dish that mirrored as a dark sticker plate)
           - 0.05 * sm(0.6, 1.8, y) * sm(0.72, 0.95, z)  # rear deck; the arch lips (z < 0.72) stay clear of the tyres
           - 0.04 * sm(-0.1, 0.6, y) * sm(0.8, 1.0, z))  # roof falls away to the rear: the apex moves forward
     yy = y - 0.05 * sm(-1.3, -2.2, y) + 0.02 * sm(1.5, 2.25, y)
@@ -161,6 +161,11 @@ def quarter_weight(p):
 def fender_weight(p):
     """Front fender and the bumper corner (not the centre of the bumper: |x| < 0.3 keeps its own normals)."""
     return sm(0.28, 0.48, abs(p.x)) * (1.0 - sm(-1.3, -1.05, p.y)) * sm(-2.5, -2.3, p.y) * sm(0.12, 0.28, p.z) * (1.0 - sm(0.78, 0.92, p.z))
+
+
+def hood_weight(p):
+    """The source bonnet has a recessed frunk-lid outline (1 cm grooves at x +-0.25): it mirrored as a dark trapezoid sticker plate."""
+    return (1.0 - sm(0.40, 0.55, abs(p.x))) * sm(-1.85, -1.7, p.y) * (1.0 - sm(-1.2, -1.05, p.y)) * sm(0.45, 0.55, p.z)
 
 
 PATCHES = (flank_weight, sill_weight, quarter_weight, fender_weight)
@@ -846,6 +851,7 @@ def reshape(o, lod):
                             and mn.z > 0.8 and mx.z < 1.0)
     print("[reshape] fin, shard, needle and mirror verts removed:", k)
     smooth_region(body, bumper_weight)
+    smooth_region(body, hood_weight, iters=120)
     for name in WARPED:
         if name in o:
             warp_mesh(o[name])
@@ -853,6 +859,7 @@ def reshape(o, lod):
     if lod == 0:  # LOD1+ have triangles too large for a fit to help (sawtooth at the sill, noise 4 -> 18): they keep smooth_normals
         fit_normals(body, PATCHES)
         fit_normals(body, (lowdoor_weight,), degree=2)
+        fit_normals(body, (hood_weight,), degree=2)  # the coarse bonnet facets mirrored as a dark trapezoid
     for name in ("exhaust_tip_0", "exhaust_tip_1"):
         if name in bpy.data.objects:
             bpy.data.objects[name].location = warp(bpy.data.objects[name].location)
