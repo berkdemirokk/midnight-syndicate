@@ -510,8 +510,23 @@ static func warm_needed(key: String, warmed: String) -> bool:
 	return key != warmed
 
 
+## Per-track material and tree caches (textures) are kept while races repeat the same track (retry, day then night: the
+## time-of-day apply/restore relies on the shared materials) and dropped when another track is built, so only one track's
+## textures stay resident (mem_cross_track_x10: they rose by one track per new track).
+static var _cached_track: String = ""
+
+
+static func release_track_caches_for(track_scene: String) -> void:
+	if _cached_track != "" and _cached_track != track_scene:
+		MaterialLibrary.clear_cache()
+		Greenery.clear_cache()
+		RailPanels.clear_cache()
+	_cached_track = track_scene
+
+
 ## The track scene when it exists and is a Track, else the development circuit.
 func _load_track() -> Track:
+	release_track_caches_for(config_used.track_scene)
 	var given: PackedScene = preloaded_track if preloaded_track != null and preloaded_track.resource_path == config_used.track_scene else null
 	preloaded_track = null  # used or not, the handover is released here
 	if ResourceLoader.exists(config_used.track_scene):
@@ -1027,8 +1042,6 @@ func _apply_mesh_lod() -> void:
 
 func _exit_tree() -> void:
 	release_preloaded_track()
-	MaterialLibrary.clear_cache.call_deferred()  ## per-track texture caches: without this each new track stays resident (mem_cross_track_x10); deferred so the world nodes are freed first
-	Greenery.clear_cache.call_deferred()
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 
