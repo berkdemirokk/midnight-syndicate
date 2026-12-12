@@ -75,7 +75,7 @@ const MODELS: Dictionary = {
 ## saves are untouched: this is only the default paint of a car the player has not painted (BrandPaint.for_car).
 const MODEL_PAINT: Dictionary = {
 	"noctra_sable": Color(0.11, 0.17, 0.34),  # Kagero: deep navy (its design sheet)
-	"bosfor_yildirim": Color(0.30, 0.32, 0.36),  # Aurelion: titanium with the gold Aerovane calipers
+	"bosfor_yildirim": Color(0.035, 0.13, 0.22),  # Aurelion: deep petrol-blue metallic under clearcoat (titanium grey did not separate from the grey plinth); gold Aerovane calipers
 	"kestrel_vanta": Color(0.93, 0.92, 0.88),  # Lumessa: pearl white (its design sheet)
 	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
 	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Cassira: verde
