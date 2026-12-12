@@ -41,8 +41,8 @@ const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 ## The garage is a set of screens, one at a time (owner 2026-12-12): the root is the car alone with a few entry points;
 ## every other screen is reached from it and has BACK to its parent. "purchase" is the buy view of a car not yet owned.
 const SCREENS: PackedStringArray = ["garage", "collection", "upgrades", "modify", "paint", "rims", "purchase"]
-const SCREEN_PARENT: Dictionary = {"collection": "garage", "upgrades": "garage", "modify": "garage", "paint": "modify", "rims": "modify", "purchase": "collection"}
-const SCREEN_TITLE_KEYS: Dictionary = {"collection": "garage.collection", "upgrades": "garage.tab_upgrades", "modify": "garage.modify", "paint": "garage.tab_paint", "rims": "garage.tab_rims", "purchase": "garage.collection"}
+const SCREEN_PARENT: Dictionary = {"collection": "garage", "upgrades": "modify", "modify": "garage", "paint": "modify", "rims": "modify", "purchase": "collection"}
+const SCREEN_TITLE_KEYS: Dictionary = {"collection": "garage.collection", "upgrades": "garage.tab_upgrades", "modify": "garage.modify_all", "paint": "garage.tab_paint", "rims": "garage.tab_rims", "purchase": "garage.collection"}
 const PAGE_KEYS: Dictionary = {"paint": "garage.tab_paint", "rims": "garage.tab_rims", "upgrades": "garage.tab_upgrades"}
 const MARGIN_PX: float = 40.0
 const TOP_BAR_H: float = 64.0
@@ -61,7 +61,7 @@ const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
 const CARD_W: float = 150.0  ## collection rail item, before MSTheme.px
 const CARD_H: float = 210.0
-const CARD_H_PHONE: float = 250.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
+const CARD_H_PHONE: float = 215.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -595,7 +595,7 @@ func _build_stats(box: Container) -> void:
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", MSTheme.GRID_PX)
 		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var lab: Label = _keyed_label(STAT_KEYS[s], "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.TITANIUM)
+		var lab: Label = _keyed_label(STAT_KEYS[s], "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.TITANIUM)
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lab.clip_text = true
@@ -788,7 +788,7 @@ func _strip_card(id: String) -> void:
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
-	var thumb_h: float = (165.0 if MSTheme.phone else float(MSTheme.px(120)))
+	var thumb_h: float = (140.0 if MSTheme.phone else float(MSTheme.px(120)))
 	var thumb_path: String = THUMB_DIR + id + ".png"
 	if ResourceLoader.exists(thumb_path):
 		var tr := TextureRect.new()
@@ -965,7 +965,7 @@ func _build_modify_page() -> Control:
 	var page := VBoxContainer.new()
 	page.name = "ModifyPage"
 	page.add_theme_constant_override("separation", 0)
-	for p: String in ["paint", "rims"]:
+	for p: String in ["upgrades", "paint", "rims"]:
 		var b: Button = _button(PAGE_KEYS[p], Vector2(0.0, maxf(MSTheme.px(96.0), MSTheme.button_h() * 1.1)))
 		b.name = "Modify_" + p
 		b.theme_type_variation = &"GhostButton"
@@ -991,9 +991,11 @@ func _build_entries(ins: Vector4) -> void:
 	_entries = row
 	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	var h: float = maxf(MSTheme.px(84.0), MSTheme.button_h())
-	var bottom: float = -(ins.w + MARGIN_PX)
+	var strip_h: float = _card_h() + (0.0 if MSTheme.phone else MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2)
+	var bottom: float = -(ins.w + MARGIN_PX + strip_h + MSTheme.px(12))  # the collection rail sits under the entries on the root
 	_place(row, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - h, -(ins.z + MARGIN_PX), bottom)
-	for e: Array in [["upgrades", "upgrade", PAGE_KEYS["upgrades"]], ["modify", "brush", "garage.modify"], ["collection", "garage", "garage.collection"]]:
+	row.add_child(_spacer())  # right-aligned: the left is the stat column
+	for e: Array in [["modify", "brush", "garage.modify_all"]]:
 		var b: Button = _button(str(e[2]), Vector2(0.0, h))
 		b.name = "Entry_" + str(e[0])
 		b.theme_type_variation = &"GhostButton"
@@ -1006,7 +1008,6 @@ func _build_entries(ins: Vector4) -> void:
 			b.add_theme_color_override(c, MSTheme.PEARL)
 		b.pressed.connect(go_screen.bind(str(e[0])))
 		row.add_child(b)
-	row.add_child(_spacer())
 	_race_btn = _button("garage.race", Vector2(MSTheme.px(panel_w()), h), "", "  »")
 	_race_btn.name = "Race"
 	_race_btn.theme_type_variation = &"PrimaryButton"  ## the one primary action on the screen
@@ -1039,7 +1040,7 @@ func go_screen(screen: String, animate: bool = true) -> void:
 		_entries.visible = screen == "garage"
 	var strip: Control = find_child("Collection", false, false) as Control
 	if strip != null:
-		strip.visible = screen == "collection"
+		strip.visible = screen == "collection" or screen == "garage"
 	for k: String in _pages:
 		(_pages[k] as Control).visible = k == screen
 	for k: String in PAGES:
@@ -1095,11 +1096,10 @@ func _style_car_action() -> void:
 			_car_action.remove_theme_stylebox_override(st)
 		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
 	else:
-		_car_action.theme_type_variation = &""
-		_car_action.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.07), MSTheme.PEARL, 4))
-		_car_action.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.14), MSTheme.PEARL, 4))
-		_car_action.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.RED, 0.3), MSTheme.RED, 4))
-		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
+		_car_action.theme_type_variation = &"PrimaryButton"  # SELECT / BUY: the gold pill, no outlined box
+		for st: String in ["normal", "hover", "pressed"]:
+			_car_action.remove_theme_stylebox_override(st)
+		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
 
 
 ## Underlined tab: icon + label, quiet until active (red underline, set by _show_page).

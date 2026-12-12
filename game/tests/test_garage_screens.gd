@@ -25,11 +25,11 @@ func test_root_has_no_side_panel_and_the_car_gets_the_width() -> void:
 	await frames(3)
 	check(hud.get_screen() == "garage", "is on the garage root")
 	check(not (hud.find_child("Panel", true, false) as Control).visible, "no side panel on the root")
-	check((hud.find_child("Entries", true, false) as Control).visible, "entry points show on the root")
+	check((hud.find_child("Entries", true, false) as Control).visible and (hud.find_child("Collection", true, false) as Control).visible, "entry point and the collection rail show on the root")
 	var free: Rect2 = hud.car_rect()
 	check(free.size.x >= float(size.x) * 0.5, "root free rect is %.0f of %d px wide" % [free.size.x, size.x])
 	check(free.size.y >= float(size.y) * 0.4, "root free rect is %.0f of %d px tall" % [free.size.y, size.y])
-	for e: String in ["Entry_upgrades", "Entry_modify", "Entry_collection"]:
+	for e: String in ["Entry_modify"]:
 		var b: Button = hud.find_child(e, true, false) as Button
 		check(b != null and b.size.y >= float(MSTheme.px(84.0)) - 1.0, "%s is a touch target" % e)
 	check(hud.get_race_button().size.y >= float(MSTheme.px(84.0)) - 1.0, "RACE is tall")
