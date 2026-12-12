@@ -49,6 +49,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	parent.add_child(shell)
 	_walls(shell)
 	_back_wall_details(shell)
+	_slat_wall(shell)
 	_window_wall(shell)
 	_mezzanine(shell)
 	_ceiling(shell)
@@ -61,15 +62,15 @@ static func _floor(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("concrete_tex", load(CONCRETE))
 		m.set_shader_parameter("concrete_on", 1.0)
 		m.set_shader_parameter("concrete_tile_m", 3.0)
-		m.set_shader_parameter("concrete_gain", 0.12)
-	m.set_shader_parameter("roughness_base", 0.28)
+		m.set_shader_parameter("concrete_gain", 0.05)
+	m.set_shader_parameter("roughness_base", 0.2)
 	m.set_shader_parameter("rough_var", 0.2)
-	m.set_shader_parameter("reflection_strength", 0.8)
+	m.set_shader_parameter("reflection_strength", 0.9)
 	m.set_shader_parameter("reflection_smear", 0.014)
 	m.set_shader_parameter("pool_radius", 6.5)
 	m.set_shader_parameter("fade_start", 12.0)
 	m.set_shader_parameter("fade_end", 21.0)
-	m.set_shader_parameter("fade_colour", Color(0.05, 0.05, 0.055))
+	m.set_shader_parameter("fade_colour", Color(0.03, 0.034, 0.042))
 
 
 # --- helpers -------------------------------------------------------------------------------------------------------
@@ -202,7 +203,7 @@ static func _back_wall_details(shell: Node3D) -> void:
 	# the sign: the brand wordmark (white with the red slash) over a soft dark plate
 	var plate := StandardMaterial3D.new()
 	plate.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.34)
+	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.55)
 	plate.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var sign_h: float = SIGN_W * 316.0 / 1396.0
 	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.7), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.012), Vector3(0, 0, 1), plate)
@@ -216,17 +217,10 @@ static func _back_wall_details(shell: Node3D) -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_quad(shell, "WallSign", Vector2(SIGN_W, sign_h), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.03), Vector3(0, 0, 1), m)
-	# red light column at the corner of the sign wall, floor to ceiling, plus its soft halo on the concrete
+	# a dark anodised reveal at the corner of the sign wall, floor to ceiling: a shadow gap, not a light
 	var col := _tool()
-	_box(col, Vector3(COLUMN_X, ROOM_H * 0.5, -ROOM_BACK + 0.12), Vector3(0.09, ROOM_H, 0.09))
-	_commit(shell, "RedColumn", col, _emissive(Color(1.0, 0.1, 0.06), 2.2))
-	var halo := StandardMaterial3D.new()
-	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	halo.albedo_texture = _radial()
-	halo.albedo_color = Color(0.55, 0.04, 0.02, 1.0)
-	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_quad(shell, "RedHalo", Vector2(2.4, ROOM_H), Vector3(COLUMN_X, ROOM_H * 0.5, -ROOM_BACK + 0.02), Vector3(0, 0, 1), halo)
+	_box(col, Vector3(COLUMN_X, ROOM_H * 0.5, -ROOM_BACK + 0.08), Vector3(0.12, ROOM_H, 0.06))
+	_commit(shell, "WallReveal", col, _steel())
 	# trophy vitrine under the mezzanine: warm lit shelves
 	var vit := StandardMaterial3D.new()
 	vit.albedo_color = Color(0.2, 0.12, 0.06)
@@ -240,6 +234,25 @@ static func _back_wall_details(shell: Node3D) -> void:
 	for xx: float in [-8.1, -4.7]:
 		_box(shelf, Vector3(xx, 1.3, -ROOM_BACK + 0.1), Vector3(0.06, 1.8, 0.2))
 	_commit(shell, "VitrineFrame", shelf, _steel())
+
+
+## Slatted walnut wall on the back wall right of the sign: vertical slats over a warm backlit gap, a warm wash on top. The room
+## reads as architecture (depth between slat and backing, warm against the cool window light), not as a dark plate.
+static func _slat_wall(shell: Node3D) -> void:
+	var x0: float = 1.9  ## right of the sign plate (it ends at about 1.7)
+	var x1: float = 7.9
+	var back := StandardMaterial3D.new()
+	back.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	back.albedo_color = Color(0.62, 0.34, 0.15)
+	_quad(shell, "SlatBacking", Vector2(x1 - x0, ROOM_H), Vector3((x0 + x1) * 0.5, ROOM_H * 0.5, -ROOM_BACK + 0.03), Vector3(0, 0, 1), back)
+	var slats := _tool()
+	var x: float = x0 + 0.1
+	while x < x1:
+		_box(slats, Vector3(x, ROOM_H * 0.5, -ROOM_BACK + 0.1), Vector3(0.11, ROOM_H, 0.13))
+		x += 0.22
+	var wood: StandardMaterial3D = _pbr(WOOD_DIR, Color(0.55, 0.38, 0.26), Vector2(0.4, 2.0), 0.4)
+	wood.roughness = 0.5
+	_commit(shell, "SlatWall", slats, wood)
 
 
 ## Window wall on the right: knee wall, mullions and transoms over the skyline picture beyond the glass.
@@ -293,9 +306,6 @@ static func _mezzanine(shell: Node3D) -> void:
 	_box(led, Vector3(cx, MEZZ_Y - 0.02, zf - 0.08), Vector3(wlen - 0.2, 0.025, 0.05))
 	_box(led, Vector3(x1 - 0.08, MEZZ_Y - 0.02, cz), Vector3(0.05, 0.025, MEZZ_DEPTH - 0.2))
 	_commit(shell, "MezzCove", led, _unshaded(Color(1.6, 1.45, 1.2)))
-	var thread := _tool()
-	_box(thread, Vector3(cx, MEZZ_Y + 0.04, zf + 0.012), Vector3(wlen, 0.03, 0.012))
-	_commit(shell, "MezzRedLine", thread, _emissive(Color(1.0, 0.1, 0.06), 2.4))
 	# a dark soffit under the slab
 	_quad(shell, "MezzUnder", Vector2(wlen, MEZZ_DEPTH), Vector3(cx, MEZZ_Y, cz), Vector3(0, -1, 0), slab_mat)
 	# glass railing along the two free edges, steel posts and handrail
@@ -371,8 +381,10 @@ static func _mezzanine(shell: Node3D) -> void:
 
 static func _ceiling(shell: Node3D) -> void:
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.07, 0.07, 0.075)
+	cm.albedo_color = Color(0.12, 0.125, 0.14)
 	cm.roughness = 0.8
+	cm.emission_enabled = true
+	cm.emission = Color(0.16, 0.18, 0.22)  # a ceiling you can see, with the strips lit on it
 	var d: float = ROOM_BACK + ROOM_FRONT
 	_quad(shell, "Ceiling", Vector2(ROOM_HALF_W * 2.0, d), Vector3(0.0, ROOM_H, (ROOM_FRONT - ROOM_BACK) * 0.5), Vector3(0, -1, 0), cm)
 	# four soft rectangular panels over the car (the paint's long highlights), a strip grid along the room
@@ -390,7 +402,7 @@ static func _ceiling(shell: Node3D) -> void:
 		for x: float in [-7.0, 0.0, 7.0] if zi % 2 == 0 else [-3.6, 3.6, 8.4]:
 			if absf(x) < 3.5 and absf(z) < 3.4:
 				continue  # the four big panels live there
-			_box(glow, Vector3(x, ROOM_H - 0.04, z), Vector3(3.2, 0.04, 0.5))
+			_box(glow, Vector3(x, ROOM_H - 0.04, z), Vector3(3.6, 0.04, 0.55))
 			_box(frames, Vector3(x, ROOM_H - 0.06, z), Vector3(3.4, 0.08, 0.7))
 	_commit(shell, "LightGrid", glow, _unshaded(Color(2.3, 2.2, 2.05)), SHOWROOM_SET.NO_PROBE_LAYER_BIT)
 	_commit(shell, "LightGridFrames", frames, _steel())
@@ -398,8 +410,8 @@ static func _ceiling(shell: Node3D) -> void:
 	var beams := _tool()
 	var z2: float = -ROOM_BACK + 2.0
 	while z2 < ROOM_FRONT:
-		_box(beams, Vector3(0.0, ROOM_H - 0.2, z2), Vector3(ROOM_HALF_W * 2.0, 0.4, 0.2))
-		z2 += 3.1
+		_box(beams, Vector3(0.0, ROOM_H - 0.12, z2), Vector3(ROOM_HALF_W * 2.0, 0.24, 0.14))
+		z2 += 6.2
 	_commit(shell, "CeilingBeams", beams, _steel())
 
 
@@ -409,8 +421,8 @@ static func _lights(shell: Node3D) -> void:
 	for sgn: float in [-1.0, 1.0]:
 		var sp := SpotLight3D.new()
 		sp.name = "PanelSpot%s" % ("L" if sgn < 0.0 else "R")
-		sp.light_color = Color(1.0, 0.96, 0.9)
-		sp.light_energy = 3.4
+		sp.light_color = Color(0.96, 0.97, 1.0)
+		sp.light_energy = 2.6
 		sp.light_specular = 0.0
 		sp.spot_range = 12.0
 		sp.spot_angle = 32.0
@@ -418,12 +430,22 @@ static func _lights(shell: Node3D) -> void:
 		_aim(sp, Vector3(2.4 * sgn, ROOM_H - 0.3, -1.0), Vector3(0.0, 0.5, 0.0))
 	var wash := SpotLight3D.new()
 	wash.name = "WallWash"
-	wash.light_color = Color(1.0, 0.95, 0.9)
-	wash.light_energy = 9.0
+	wash.light_color = Color(1.0, 0.84, 0.66)
+	wash.light_energy = 11.0
 	wash.spot_range = 14.0
 	wash.spot_angle = 52.0
 	shell.add_child(wash)
 	_aim(wash, Vector3(WASH_X - 1.0, ROOM_H - 0.3, -3.5), Vector3(WASH_X, 2.8, -ROOM_BACK))
+	if not _lo:  # the front wall (seen behind the car in the rear views) is lit too: layered wall depth, not a black plate
+		var fw := SpotLight3D.new()
+		fw.name = "FrontWash"
+		fw.light_color = Color(0.9, 0.94, 1.0)
+		fw.light_energy = 4.0
+		fw.light_specular = 0.0
+		fw.spot_range = 14.0
+		fw.spot_angle = 50.0
+		shell.add_child(fw)
+		_aim(fw, Vector3(-1.0, ROOM_H - 0.3, 3.5), Vector3(-0.5, 2.6, ROOM_FRONT))
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
 	rim.light_color = Color(0.92, 0.95, 1.0)
@@ -447,7 +469,7 @@ static func _lights(shell: Node3D) -> void:
 	var warm := OmniLight3D.new()
 	warm.name = "MezzWarm"
 	warm.light_color = Color(1.0, 0.68, 0.4)
-	warm.light_energy = 2.2
+	warm.light_energy = 1.2
 	warm.omni_range = 7.0
 	warm.light_specular = 0.0
 	shell.add_child(warm)
@@ -457,14 +479,14 @@ static func _lights(shell: Node3D) -> void:
 ## A thin red light ring on the floor round the turntable (emissive, it mirrors in the floor) and a chrome lip on the stage.
 static func _turntable_glow(parent: Node3D, r: float, plate_y: float) -> void:
 	var ring := MeshInstance3D.new()
-	ring.name = "TurntableGlow"
+	ring.name = "TurntableGlow"  # name kept for the tests: now a satin steel inlay round the stage, no light
 	var tor := TorusMesh.new()
-	tor.inner_radius = r + 0.09
-	tor.outer_radius = r + 0.125
+	tor.inner_radius = r + 0.06
+	tor.outer_radius = r + 0.085
 	tor.rings = 128
 	tor.ring_segments = 6
 	ring.mesh = tor
-	ring.material_override = _emissive(Color(0.95, 0.0, 0.02), 1.9)
+	ring.material_override = _steel()
 	ring.scale = Vector3(1.0, 0.3, 1.0)
 	ring.position.y = 0.014
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

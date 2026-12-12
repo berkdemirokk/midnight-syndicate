@@ -25,6 +25,7 @@ const MENU_KEY_ENERGY: float = 9.0
 const MENU_KEY: Color = Color(1.0, 0.86, 0.70)  ## warm key: the body lines catch a gold-white highlight
 const MENU_RIM: Color = Color(0.62, 0.78, 1.0)  ## cool rims from behind on both sides: the silhouette separates from the room
 const MENU_LITE_MIRROR: float = 0.35  ## phone/Low floor mirror resolution: one car on a still stage, the menu can afford it
+const CAR_ROOF: Script = preload("res://ui/showroom/car_roof.gd")
 const PLANAR: Script = preload("res://fx/planar_reflection.gd")
 
 const TARGET: Vector3 = Vector3(0.0, 0.62, 0.0)
@@ -227,6 +228,7 @@ func show_car(id: String) -> void:
 		(node as CarLod).force_lod0 = quality == "full"
 		(node as CarLod).paint_colour = BrandPaint.for_car(id)  # the player's paint, else the maker's
 	_pivot.add_child(car)
+	CAR_ROOF.apply(car, id)
 	if planar != null and node is CarLod:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
@@ -292,7 +294,7 @@ static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool 
 		pl = PLANAR.new()
 		pl.name = "FloorMirror"
 		pl.set("plane_height", 0.0)
-		pl.set("resolution_fraction", 0.5)
+		pl.set("resolution_fraction", 0.7)
 		pl.set("max_distance_m", 40.0)
 		parent.add_child(pl)
 		pl.call("add_target_material", fm)
