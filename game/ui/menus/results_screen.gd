@@ -612,13 +612,14 @@ func _style_button(b: Button, lead: bool) -> void:
 	b.icon = ICON.texture(kind, roundi(float(label_px) * (1.0 if lead else 0.95)), Color.WHITE)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT if lead else HORIZONTAL_ALIGNMENT_LEFT
 	b.expand_icon = false
-	var idle: Color = MSTheme.PEARL if lead else MSTheme.TITANIUM
+	var idle: Color = MSTheme.ACCENT_INK if lead else MSTheme.TITANIUM
 	for state: String in ["normal", "disabled"]:
 		b.add_theme_color_override("icon_%s_color" % state, idle)
 	for state: String in ["hover", "pressed", "focus", "hover_pressed"]:
-		b.add_theme_color_override("icon_%s_color" % state, MSTheme.PEARL)
+		b.add_theme_color_override("icon_%s_color" % state, MSTheme.ACCENT_INK if lead else MSTheme.PEARL)
 	if lead:
-		b.remove_theme_color_override("font_color")
+		for fs: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
+			b.add_theme_color_override(fs, MSTheme.ACCENT_INK)  # dark label on the filled accent plate
 	else:
 		b.add_theme_color_override("font_color", MSTheme.TITANIUM)  # the quiet ones: titanium, so the one red action is the only thing that calls
 
@@ -1075,7 +1076,7 @@ func _paint_board(c: Control) -> void:
 	var rep_rule := Rect2(rep_x - sep * 2.0, rewards_top, HAIR_PX, _cash_caption.height() + sep * 0.5 + _cash_val.height())
 
 	# --- The player's car on a light pool at the floor, between the place and the standings (non-race only).
-	var accent: Color = MSTheme.GOLD if _hero_place == 1 else MSTheme.RED
+	var accent: Color = MSTheme.GOLD if _hero_place == 1 else MSTheme.ACCENT
 	var car_rect: Rect2 = Rect2()
 	var floor_y: float = 0.0
 	if _car_tex != null:
@@ -1121,7 +1122,7 @@ func _paint_board(c: Control) -> void:
 	c.draw_rect(rep_rule, MSTheme.tint(MSTheme.TITANIUM, 0.16))
 	if has_highlight:
 		c.draw_rect(highlight, MSTheme.tint(MSTheme.PEARL, 0.06))
-		c.draw_rect(Rect2(highlight.position, Vector2(ROW_EDGE_PX, highlight.size.y)), MSTheme.RED)
+		c.draw_rect(Rect2(highlight.position, Vector2(ROW_EDGE_PX, highlight.size.y)), MSTheme.ACCENT)
 	for ci: int in chips.size():
 		c.draw_rect(chips[ci], _row_paint[ci])  # paint chip: a plain swatch
 	if _victory:  # the win reads before the subtitle: a gold rule under the title
@@ -1142,7 +1143,7 @@ func _paint_board(c: Control) -> void:
 				c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r), EventSelect.STAR_OFF)
 	if _primary != null and _primary.visible:
 		var pr: Rect2 = _local_rect(_primary)
-		_fill_chamfer(c, pr.grow(6.0), MSTheme.tint(MSTheme.RED, 0.16))  # a soft halo: the one button that calls
+		_fill_chamfer(c, pr.grow(6.0), MSTheme.tint(MSTheme.ACCENT, 0.16))  # a soft halo: the one button that calls
 	for b: Button in _buttons:
 		if b.visible:
 			var fill: Color = _button_fill(b)
@@ -1180,7 +1181,7 @@ static func _aligned_x(x: float, w: float, text_w: float, right: bool) -> float:
 func _button_fill(b: Button) -> Color:
 	if b == _primary and not b.disabled:
 		var hot: bool = b.get_draw_mode() in [BaseButton.DRAW_HOVER, BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
-		return Color(1.0, 0.36, 0.29, 1.0) if hot else MSTheme.PRIMARY_FILL
+		return MSTheme.ACCENT_HOVER if hot else MSTheme.ACCENT
 	match b.get_draw_mode():
 		BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED:
 			return MSTheme.tint(MSTheme.PEARL, 0.14)

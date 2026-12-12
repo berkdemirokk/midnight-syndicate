@@ -142,7 +142,7 @@ func select(id: String) -> void:
 		var b: Button = _cards[cid]
 		for state: String in ["normal", "hover", "pressed"]:
 			if cid == id:
-				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
+				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.ACCENT))
 			else:
 				b.remove_theme_stylebox_override(state)
 	if id.is_empty():

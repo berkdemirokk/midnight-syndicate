@@ -17,7 +17,7 @@ const BOLT_UNITS: Array[Vector2] = [Vector2(0.18, -0.55), Vector2(-0.22, 0.08), 
 	Vector2(-0.18, 0.55), Vector2(0.24, -0.06), Vector2(-0.02, -0.06)]  ## in units of the bolt size, from its centre
 
 ## Colour tiers of the tank (kept for the tests and the garage; the HUD itself colours by state, see state_colour).
-const TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.RED]
+static var TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.ACCENT]
 
 var size_px: Vector2 = Vector2(40.0, 150.0)  ## the whole cell, bolt included
 var amount: float = 0.0
@@ -56,7 +56,7 @@ static func state_colour(v: float, firing: bool, t_s: float) -> Color:
 	if firing:
 		return Color(1.0, 0.4, 0.28)  # hot: a brighter, warmer red than the accent
 	if v >= FULL_EPS:
-		return MSTheme.tint(MSTheme.RED, 0.78 + 0.22 * sin(t_s * TAU * PULSE_HZ))
+		return MSTheme.tint(MSTheme.ACCENT, 0.78 + 0.22 * sin(t_s * TAU * PULSE_HZ))
 	return MSTheme.tint(MSTheme.TITANIUM, 0.85)
 
 
@@ -73,7 +73,7 @@ func paint_rects(t: HudTris, centre: Vector2) -> void:
 	if active and amount > 0.0:  # soft halo: two wider, fainter rects round the fill
 		for i: int in 2:
 			var g: float = HALO_PX * float(2 - i)
-			t.rect(Rect2(fill.position.x - g, fill.position.y - g, fill.size.x + g * 2.0, fill.size.y + g * 2.0), MSTheme.tint(MSTheme.RED, 0.16))
+			t.rect(Rect2(fill.position.x - g, fill.position.y - g, fill.size.x + g * 2.0, fill.size.y + g * 2.0), MSTheme.tint(MSTheme.ACCENT, 0.16))
 	t.rect(col, TRACK_COL)
 	if amount > 0.0:
 		t.rect(fill, state_colour(amount, active, _pulse_t))

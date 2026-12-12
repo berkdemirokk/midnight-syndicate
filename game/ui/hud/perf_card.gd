@@ -78,7 +78,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	var ins: Vector4 = MSTheme.safe_insets()
-	_label = MSTheme.make_label("", "digits", MSTheme.px(TEXT_PX), MSTheme.CYAN, true)
+	_label = MSTheme.make_label("", "digits", MSTheme.px(TEXT_PX), MSTheme.ACCENT, true)
 	# Top centre under the track progress bar: the standings sit top left, lap and time top right, gauges at the bottom.
 	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BOTH

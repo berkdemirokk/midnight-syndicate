@@ -115,7 +115,7 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
-	var accent: Color = MSTheme.GOLD if place == 1 else MSTheme.RED
+	var accent: Color = MSTheme.GOLD if place == 1 else MSTheme.ACCENT
 	var line := Gradient.new()
 	line.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	line.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])

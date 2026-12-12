@@ -193,7 +193,7 @@ func _tab_button(parent: Container, handler: Callable) -> Button:
 	b.add_theme_font_override("font", MSTheme.font("bold"))
 	b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_HEADING)))
 	var plate: StyleBoxFlat = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
-	var picked: StyleBoxFlat = MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED)
+	var picked: StyleBoxFlat = MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.ACCENT)
 	for state: String in ["normal", "hover", "focus"]:
 		b.add_theme_stylebox_override(state, plate)
 	for state: String in ["pressed", "hover_pressed"]:

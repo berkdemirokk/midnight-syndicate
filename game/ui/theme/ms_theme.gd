@@ -7,13 +7,13 @@ extends RefCounted
 ## names are aliases of the brand tokens: CYAN is the accent (racing red), MAGENTA the focus ring (pearl).
 
 # Brand tokens (docs/brand/BRAND_GUIDELINES.md).
-const GRAPHITE: Color = Color(0.063, 0.071, 0.086)  ## #101216 base
+const GRAPHITE: Color = Color(0.0627, 0.0706, 0.0784)  ## #101214 Carbon: the base
 const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
-const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
+const GRAPHITE_3: Color = Color(0.141, 0.157, 0.173)  ## #24282C Graphite: hover surface, tracks
 const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: danger-adjacent HUD marks (minimap arrow, redline, touch), pursuit. NOT the brand accent: see ACCENT
 const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #9C7C3F pressed gold
 const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
-const PEARL: Color = Color(0.953, 0.937, 0.906)  ## #F3EFE7 warm white: primary text, focus ring
+const PEARL: Color = Color(0.945, 0.953, 0.949)  ## #F1F3F2 White: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
 const GOLD: Color = Color(0.914, 0.722, 0.337)  ## #E9B856 currency, stars (sparingly)
 const GO: Color = Color(0.333, 0.780, 0.557)  ## #55C78E owned, gained, personal best
@@ -95,18 +95,18 @@ const FONT_FILES: Dictionary = {
 	"ui_light": ["Inter-Variable.ttf", 300],
 }
 
-## Brand accent presets (director #009; NOT owner-approved yet, gold stays the default). ACCENT is only for primary actions,
+## Brand accent presets: Acid Lime is the brand (owner 2026-12-12), gold is kept as a preset. ACCENT is only for primary actions,
 ## the selected state, progress and active controls. Danger / police / redline stay RED and DANGER, warning stays amber,
 ## success GO, locked STEEL, currency GOLD: the semantic tokens below do not follow the accent.
 const ACCENTS: Dictionary = {
 	"gold": {"accent": Color(0.788, 0.635, 0.353), "deep": Color(0.612, 0.486, 0.247), "hover": Color(0.87, 0.73, 0.45), "ink": Color(0.063, 0.071, 0.086)},
 	"lime": {"accent": Color(0.776, 0.945, 0.208), "deep": Color(0.545, 0.690, 0.122), "hover": Color(0.851, 0.984, 0.396), "ink": Color(0.063, 0.071, 0.078)},  ## Acid Lime #C6F135, Carbon #101214 label
 }
-static var ACCENT: Color = Color(0.788, 0.635, 0.353)
-static var ACCENT_DEEP: Color = Color(0.612, 0.486, 0.247)
-static var ACCENT_HOVER: Color = Color(0.87, 0.73, 0.45)
-static var ACCENT_INK: Color = Color(0.063, 0.071, 0.086)  ## the dark label on a filled accent bar
-static var accent_name: String = "gold"
+static var ACCENT: Color = Color(0.776, 0.945, 0.208)  ## Acid Lime #C6F135, the brand (owner-approved 2026-12-12)
+static var ACCENT_DEEP: Color = Color(0.545, 0.690, 0.122)
+static var ACCENT_HOVER: Color = Color(0.851, 0.984, 0.396)
+static var ACCENT_INK: Color = Color(0.063, 0.071, 0.078)  ## the dark label on a filled accent bar
+static var accent_name: String = "lime"
 
 # Semantic tokens: one meaning each. primary and selected follow the accent; the rest never do.
 static var PRIMARY: Color = ACCENT
@@ -119,8 +119,8 @@ const CURRENCY: Color = GOLD
 
 static func set_accent(name: String) -> void:
 	var key: String = "lime" if name == "green" else name
-	var a: Dictionary = ACCENTS.get(key, ACCENTS["gold"])
-	accent_name = key if ACCENTS.has(key) else "gold"
+	var a: Dictionary = ACCENTS.get(key, ACCENTS["lime"])
+	accent_name = key if ACCENTS.has(key) else "lime"
 	ACCENT = a["accent"]
 	ACCENT_DEEP = a["deep"]
 	ACCENT_HOVER = a["hover"]
