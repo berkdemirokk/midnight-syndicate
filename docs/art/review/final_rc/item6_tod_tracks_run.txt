@@ -1,0 +1,13 @@
+[gpu_run] start 20:38:28 temp=43.99 args: --capture=tod_tracks --timeout=600
+[gpu_run] KILL memory 6688188 KB
+[gpu_run] end rc=91 secs=185 peak_mem_kb=6688188 temp=45
+[gpu_run] copied to C:/Users/berk/car race/.claude/worktrees/aaa-int/docs/art/review/final_rc/item6_tod_tracks: 21 files
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+tod_tracks: COUNTS city/day draws=188 prims=184232
+tod_tracks: COUNTS city/sunset draws=188 prims=181762
+tod_tracks: COUNTS city/night draws=192 prims=184698
+tod_tracks: COUNTS maslak/day draws=153 prims=182866
+tod_tracks: COUNTS maslak/sunset draws=153 prims=178314
+tod_tracks: COUNTS maslak/night draws=157 prims=181126
+tod_tracks: COUNTS bogaz/day draws=174 prims=365864
+tod_tracks: COUNTS bogaz/sunset draws=184 prims=359292

@@ -1,0 +1,6 @@
+[gpu_run] start 19:58:31 temp=38.61 args: --capture=ui_garage_sweep --lang=en --timeout=300
+[gpu_run] end rc=0 secs=48 peak_mem_kb=2322896 temp=41
+[gpu_run] copied to C:/Users/berk/car race/.claude/worktrees/aaa-int/docs/art/review/final_rc/item1_garage_sweep_en: 17 files
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=ui_garage_sweep shots=8 errors=0 exit=0
+ERROR: 1 resources still in use at exit (run with --verbose for details).

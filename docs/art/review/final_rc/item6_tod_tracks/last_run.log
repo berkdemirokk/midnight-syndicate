@@ -1,0 +1,127 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: roadside { "bollard": 571, "delineator": 167 }
+tod_tracks: city/day sun=true shadow=true
+tod_tracks: player s=491.5 lat=2.9 kmh=106 sim=10.05
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.52 up=0.03 fov=64.3 car_pitch=0.2 cam_pitch=0.1 speed=106 bumper_y=0.431
+tod_tracks: COUNTS city/day draws=188 prims=184232
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: roadside { "bollard": 571, "delineator": 167 }
+WARNING: [Physics interpolation] Interpolated Camera3D triggered from outside physics process: "/root/RaceScene/RaceWarmup/@Camera3D@3584" (possibly benign).
+   at: _notification (scene/3d/camera_3d.cpp:218)
+tod_tracks: city/sunset sun=true shadow=true
+tod_tracks: player s=490.6 lat=3.0 kmh=106 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.50 up=0.03 fov=64.3 car_pitch=0.2 cam_pitch=0.1 speed=105 bumper_y=0.431
+tod_tracks: COUNTS city/sunset draws=188 prims=181762
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: roadside { "bollard": 571, "delineator": 167 }
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] update_far_lod (res://world/city_01/city_builder.gd:736)
+       [1] _process (res://world/city_01/city_builder.gd:715)
+tod_tracks: city/night sun=false shadow=false
+tod_tracks: player s=490.6 lat=3.0 kmh=106 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.82 up=0.03 fov=64.3 car_pitch=0.2 cam_pitch=0.1 speed=105 bumper_y=0.436
+tod_tracks: COUNTS city/night draws=192 prims=184698
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(83.7362, 0.1735, 318.9368)
+MaslakDress: gantry at s=2150 pos=(-84.7374, 0.05, 285.9641)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+tod_tracks: maslak/day sun=true shadow=true
+tod_tracks: player s=553.5 lat=1.7 kmh=126 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.32 up=0.04 fov=65.0 car_pitch=0.4 cam_pitch=0.5 speed=125 bumper_y=0.430
+tod_tracks: COUNTS maslak/day draws=153 prims=182866
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(83.7362, 0.1735, 318.9368)
+MaslakDress: gantry at s=2150 pos=(-84.7374, 0.05, 285.9641)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+tod_tracks: maslak/sunset sun=true shadow=true
+tod_tracks: player s=554.1 lat=1.7 kmh=125 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.74 up=0.04 fov=65.0 car_pitch=0.4 cam_pitch=0.5 speed=124 bumper_y=0.438
+tod_tracks: COUNTS maslak/sunset draws=153 prims=178314
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(83.7362, 0.1735, 318.9368)
+MaslakDress: gantry at s=2150 pos=(-84.7374, 0.05, 285.9641)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] update_far_lod (res://world/city_01/city_builder.gd:736)
+       [1] _process (res://world/city_01/city_builder.gd:715)
+tod_tracks: maslak/night sun=false shadow=false
+tod_tracks: player s=555.0 lat=1.8 kmh=126 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.53 up=0.04 fov=65.0 car_pitch=0.4 cam_pitch=0.5 speed=125 bumper_y=0.435
+tod_tracks: COUNTS maslak/night draws=157 prims=181126
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] update_far_lod (res://world/city_01/city_builder.gd:736)
+       [1] _process (res://world/city_01/city_builder.gd:715)
+tod_tracks: bogaz/day sun=true shadow=true
+tod_tracks: player s=639.9 lat=1.9 kmh=172 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-1.33 up=0.00 fov=67.8 car_pitch=-0.3 cam_pitch=-1.9 speed=172 bumper_y=0.416
+tod_tracks: COUNTS bogaz/day draws=174 prims=365864
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] update_far_lod (res://world/city_01/city_builder.gd:736)
+       [1] _process (res://world/city_01/city_builder.gd:715)
+tod_tracks: bogaz/sunset sun=true shadow=true
+tod_tracks: player s=640.0 lat=2.5 kmh=176 sim=10.03
+tod_tracks: framing chase_fraction=1.00 wall_limit=inf ceiling=inf mode=1 hit=<null> 
+tod_tracks: framing back=-0.94 up=0.01 fov=68.1 car_pitch=-0.4 cam_pitch=-2.0 speed=176 bumper_y=0.408
+tod_tracks: COUNTS bogaz/sunset draws=184 prims=359292
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+WARNING: [Physics interpolation] MultiMesh interpolation is being triggered from outside physics process, this might lead to issues (possibly benign).
+   at: multimesh_instance_set_transform (servers/rendering/storage/mesh_storage.cpp:107)
+   GDScript backtrace (most recent call first):
+       [0] _sync_tyres (res://vehicles/noctra_sable/car_wheel_batch.gd:140)
+       [1] _sync (res://vehicles/noctra_sable/car_wheel_batch.gd:108)
+       [2] build (res://vehicles/noctra_sable/car_wheel_batch.gd:71)
+       [3] _batch_lods (res://vehicles/noctra_sable/car_lod.gd:79)
+       [4] _ready (res://vehicles/noctra_sable/car_lod.gd:53)
+       [5] _add_car (res://race/race_scene.gd:621)
+       [6] _spawn_cars (res://race/race_scene.gd:599)
+       [7] _build_race (res://race/race_scene.gd:382)
+       [8] _ready (res://race/race_scene.gd:152)
+       [9] _one (res://devtools/scenarios/tod_tracks.gd:62)
+       [10] run (res://devtools/scenarios/tod_tracks.gd:42)
+       [11] _one (res://devtools/scenarios/tod_tracks.gd:242)
+       [12] wait_frames (res://devtools/capture.gd:167)

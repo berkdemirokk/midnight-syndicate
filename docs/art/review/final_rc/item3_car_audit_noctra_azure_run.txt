@@ -1,0 +1,5 @@
+[gpu_run] start 20:05:11 temp=40.86 args: --capture=car_audit --car=noctra_azure --timeout=300
+[gpu_run] end rc=0 secs=11 peak_mem_kb=1864352 temp=41
+[gpu_run] copied to C:/Users/berk/car race/.claude/worktrees/aaa-int/docs/art/review/final_rc/item3_car_audit/noctra_azure: 11 files
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=car_audit shots=5 errors=0 exit=0

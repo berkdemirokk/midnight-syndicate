@@ -1,0 +1,5 @@
+[gpu_run] start 19:59:21 temp=41.27 args: --capture=garage_aaa --mode=desktop --cars=arden_ramjet,noctra_sable,kestrel_vanta --timeout=300
+[gpu_run] end rc=0 secs=43 peak_mem_kb=2124908 temp=41
+[gpu_run] copied to C:/Users/berk/car race/.claude/worktrees/aaa-int/docs/art/review/final_rc/item2_garage_flagships: 31 files
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=garage_aaa shots=15 errors=0 exit=0

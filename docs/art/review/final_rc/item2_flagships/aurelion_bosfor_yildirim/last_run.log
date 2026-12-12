@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/LOD0/body surfaces=1
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/LOD1/body surfaces=1
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/LOD2/body surfaces=1
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/LOD3/body surfaces=1
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/SunShadowProxy/body surfaces=1
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/LOD1Mirror/body surfaces=1
+BODY bosfor_yildirim /root/Garage/Pivot/BosforYildirim/LOD2Mirror/body surfaces=1
+FRAME desktop bosfor_yildirim overview car/free w=0.77 h=0.44 inside=true
+FRAME desktop bosfor_yildirim front car/free w=0.68 h=0.72 inside=true
+FRAME desktop bosfor_yildirim side car/free w=0.81 h=0.41 inside=true
+FRAME desktop bosfor_yildirim rear34 car/free w=0.77 h=0.43 inside=true
+[CAPTURE] scenario=garage_aaa shots=5 errors=0 exit=0
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)

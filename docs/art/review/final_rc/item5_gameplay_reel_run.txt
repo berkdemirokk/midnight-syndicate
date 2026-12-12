@@ -1,0 +1,28 @@
+[gpu_run] start 20:06:30 temp=42.15 args: --capture=gameplay_reel --track=bogaz --seconds=330 --fps=8 --timeout=600
+[gpu_run] end rc=0 secs=357 peak_mem_kb=4137280 temp=34
+[gpu_run] copied to C:/Users/berk/car race/.claude/worktrees/aaa-int/docs/art/review/final_rc/item5_gameplay_reel: 4 files
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+ERROR: Attempted to use 'has' an object into a TypedArray, that does not inherit from 'GDScript'.
+ERROR: Condition "!_p->typed.validate(value, "use 'has'")" is true. Returning: false
+[CAPTURE] scenario=gameplay_reel shots=1 errors=0 exit=0
