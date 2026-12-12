@@ -277,3 +277,15 @@ The next report must show Garage V4 (no platform), UI V3 and the current Aurelio
 - the integration SHA and a completed green CI.
 
 Stop adding features; focus on integration and quality. Final release approval is still RED.
+
+## 2026-12-12: DIRECTIVE #011, FINAL SHIP DAY (Berk pasted it into the Claude chat as his own request)
+- Feature freeze. Goal: a playable, integrated, tested release candidate today.
+- Integrate the teams on visual/aaa-overhaul. Run the local tests, then CI on ONE integration commit and do not cancel it with new pushes. On success, create rc/v1.0-final.
+- 34-item checklist covering: garage and cars; UI and brand (Acid Lime, all screens, TR/EN, safe area); gameplay and city (7 districts day/night, physics, AI, traffic, career, pursuit, audio, save); final verification (full regression, perf, career playthrough, red team, green CI, Windows, iOS, iPhone or an open blocker, final RC).
+- Evidence pack from ONE final build: main menu, 3 flagship cars, 30-car collection access, modify with a purchase, ≥5 min of continuous gameplay, 7 districts day/night, a full career loop, FPS/p99/memory, tests, Windows and iOS builds, final SHA and CI link.
+- Rules: no new features; no repeated micro-revisions; no temporary fixes presented as final; no needless rewrites; no weakening tests; do not touch main or the frozen RC; no paid services; commit every meaningful change.
+
+Claude's notes on execution:
+- **Acid Lime.** Berk's own paste includes "Acid Lime tema entegrasyonu", so it is treated as approved and is the default.
+- **Parallelism.** The dev PC power-resets under parallel GPU load. The rule stays: at most 3 heavy agents at once, and one GPU run at a time through the locked runner. The 10 "teams" run as a queue, not truly in parallel.
+- **TestFlight.** Berk asked for a TestFlight upload. Run 48997139452 uploads rc/v1.0 (89d60096, the last fully green build). The RC branch itself is not modified.
