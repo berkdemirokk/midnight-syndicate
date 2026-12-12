@@ -18,3 +18,14 @@ Round 2 (one commit each):
 Triangles, Godot-measured: LOD0 89080 to 89423 (budget 90000, the brakes and the lamps use the room), LOD1 22865 to 24356 (budget 28000), LOD2 6185 to 6887 (budget 7000), LOD3 unchanged shape (the lamp work would push it over 3000), wheel rig 29552 to 29480.
 
 Known gaps: the intake and splitter are still coarse, LOD0 has about 580 tris of headroom, LOD2/LOD3 do not get the tail lamp, brake or seam work, glass opacity/tint was not changed because it is a shared material.
+
+## Round 3 (Gate 1 re-review: nose, paint, wing)
+
+Sheet: `aurelion_round3_before_after.jpg` (workshop garage, `garage_premium`, same four camera presets; before = round-2 GLBs and the old titanium default, after = this round).
+
+- Nose and splitter: the white shards were a fan of large flat M_Trim triangles across the intake, upward-facing satin lips around the mouth and the old radiator slabs, all mirroring the garage's ceiling light bars. The old splitter slivers and undertray are deleted; the splitter is one closed 12 mm carbon plate with outward normals; the mouth is a dense grid in near-black paint that follows the nose (flat normals, no paint-noise cost); the chin paint shade falls to black under the blade.
+- Garage paint: `CarBrands.MODEL_PAINT["bosfor_yildirim"]` is now a deep petrol-blue (0.035, 0.13, 0.22) instead of titanium grey. It is only the factory colour of an unpainted car (`BrandPaint.for_car`); saved paints are untouched.
+- Rear wing: a cambered 15 percent aerofoil (8 degrees of incidence) with two end plates replaces the flat sheet; pylons are unchanged.
+- LOD0 89301 tris (budget 90000), LOD1 24210, LOD2 6911, paint noise p99 8.1, car tests 63 / 0 failed, validate 0 failing, `rebuild_vehicles.py bosfor_yildirim` run twice gives identical GLB hashes.
+- Debug scenario `aaa_garage_id` colours every LOD0 surface flat in the garage frame, to name what a shape on screen belongs to.
+- Still short: the splitter top reads pale under the room lights (a gloss carbon top mirrors the ceiling); the intake has no depth any more (a recessed cavity mirrored the lights as shards); LOD1 and LOD2 share the flat-paint mouth.
