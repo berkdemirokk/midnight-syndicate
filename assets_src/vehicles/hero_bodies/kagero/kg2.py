@@ -438,8 +438,8 @@ def build_nose(surf, mats):
         for px, pz, w_ in ((0.72, 0.600, 0.080), (0.62, 0.580, 0.056)):
             cup = rounded_rect(sx * px, pz, w_, 0.030, 0.010, n=3)
             plate_unit(bm, prf, cup, [(-D + 0.002, 0.0, 0), (-D + 0.007, 0.0, 1), (-D + 0.0085, 0.004, 2)])
-        tube_path(bm_l, prf, [(sx * x, z) for (x, z) in BROW], 0.0085, -0.013, 0, k=5)
-        tube_path(bm_l, prf, [(sx * BLADE_X, BLADE_Z[0] + 0.004), (sx * BLADE_X, BLADE_Z[1] - 0.004)], 0.0075, -0.012, 0, k=5)
+        tube_path(bm_l, prf, [(sx * x, z) for (x, z) in BROW], 0.012, -0.013, 0, k=5)
+        tube_path(bm_l, prf, [(sx * BLADE_X, BLADE_Z[0] + 0.004), (sx * BLADE_X, BLADE_Z[1] - 0.004)], 0.012, -0.012, 0, k=5)
         opening(bm_o, prf, [(sx * BLADE_X + dx, z) for (dx, z) in BLADE_CUT], 0.022, 0.006, 0.003, back_k=1.0)
         # fang: a carbon blade hanging from the lower bumper under the corner intake
         plate_unit(bm, prf, [(sx * 0.690, 0.222), (sx * 0.800, 0.222), (sx * 0.735, 0.100)] if sx > 0 else
@@ -531,7 +531,7 @@ def build_tail(surf, mats):
     bm = bmesh.new()
     bm_o = bmesh.new()
     opening(bm_o, prt, band, 0.020, 0.010, 0.006, back_k=1.0)
-    tube_path(bm, prt, path, 0.0095, -0.007, 0, k=6, step=0.012)
+    tube_path(bm, prt, path, 0.015, -0.007, 0, k=6, step=0.012, flat=0.4)
     out.append(new_object("Lamp_Rear", bm, [mats["M_LightRear"]]))
     out.append(new_object("TailCavity", bm_o, [mats["M_Trim"], mats["M_Trim"]]))
     bm = bmesh.new()  # full-width black tail bar under the light line (the sheet's dark band joining the lamps)
