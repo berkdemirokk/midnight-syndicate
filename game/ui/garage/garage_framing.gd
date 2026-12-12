@@ -14,6 +14,9 @@ extends RefCounted
 const FILL_NEAR: float = 0.92
 const FILL_FAR: float = 0.60
 const PITCH_FLOOR: float = -1.0  ## lowest view pitch (deg): the orbit's own limit is -2
+## Last resort lens (vertical deg) when even the default lens needs more room than the garage has behind the car (a long car on a
+## narrow free rect, which the wider English HUD makes common): a wider lens fits it without leaving the room.
+const WIDE_FOV: float = 58.0
 const CAP_OTHER: float = 0.90  ## the axis a view does not aim at stays under this share of the rect
 const VOXEL_M: float = 0.06  ## sampling cell: thin parts (wing tips, mirrors) survive, which a vertex stride dropped
 const SUPPORT_DIRS: int = 512
@@ -158,7 +161,7 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 	var best_score: float = -1.0
 	# a long lens wants a long way back: a small rect (or a long car) that would push the lens past the room's depth falls
 	# back to a shorter lens, down to the default
-	for fov: float in [float(spec["fov"]), (float(spec["fov"]) + 46.0) * 0.5, 46.0]:
+	for fov: float in [float(spec["fov"]), (float(spec["fov"]) + 46.0) * 0.5, 46.0, WIDE_FOV]:
 		fov_deg = fov
 		best = {}
 		best_score = -1.0
@@ -174,9 +177,9 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 			break
 	if best.is_empty():  # even the default lens is out of room: the nearest yaw at the limit (the governor keeps it in the rect)
 		var yaw0: float = float(spec["yaws"][0])
-		fov_deg = 46.0
+		fov_deg = WIDE_FOV
 		var fit0: Vector3 = solve(yaw0 - turn, pitch, axis, want, d0)
-		best = {"yaw": yaw0, "pitch": pitch, "fov": 46.0, "dist": fit0.x, "shift": Vector2(fit0.y, fit0.z), "axis_fill": 0.0, "limited": true}
+		best = {"yaw": yaw0, "pitch": pitch, "fov": WIDE_FOV, "dist": fit0.x, "shift": Vector2(fit0.y, fit0.z), "axis_fill": 0.0, "limited": true}
 	fov_deg = saved_fov
 	return best
 

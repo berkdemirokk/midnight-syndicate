@@ -14,6 +14,7 @@ const CAMERA_FOV: float = 46.0  ## vertical: about a 35 mm lens, a moderate wide
 const LOOK_SHIFT_M: float = 0.0  ## centred car: the stats column (left) and the configurator (right) frame it
 const TURN_RATE: float = 0.0  ## rad/s: nothing turns any more, the camera orbits (garage v2)
 const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
+const ROOT_PITCH_DEG: float = 2.0  ## garage root, collection and purchase: a higher camera keeps the ceiling fixtures out of the top bar (English HUD)
 const SUB_SCREEN_PITCH_DEG: float = -6.0  ## pitch change on upgrades, modify, paint and rims against the garage preset
 const PAN_RATE: float = 9.0  ## 1/s, how fast the aim glides to the centre of a moved free rect (the box stays inside meanwhile)
 const RECT_GLIDE_S: float = 1.2
@@ -697,7 +698,7 @@ func _sync_framing(snap: bool = true) -> bool:
 	if snap or _rect_eased.size.x < 8.0:
 		_rect_eased = rect
 	# the sub-screens' top bar would hide the wall above the car: a lower camera (the root keeps the garage preset)
-	_framing.pitch_off = SUB_SCREEN_PITCH_DEG if _hud != null and _hud.get_screen() in ["upgrades", "modify", "paint", "rims"] else 0.0
+	_framing.pitch_off = SUB_SCREEN_PITCH_DEG if _hud != null and _hud.get_screen() in ["upgrades", "modify", "paint", "rims"] else ROOT_PITCH_DEG
 	_framing.configure(pts, get_viewport().get_visible_rect().size, CAMERA_FOV, orbit.target, LOOK_SHIFT_M, rect)
 	orbit.min_dist = maxf(ORBIT_MIN_DIST, _framing.near_dist)  # this car's bounds: the lens never enters it
 	return true
