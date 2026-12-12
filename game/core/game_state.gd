@@ -5,6 +5,12 @@ extends Node
 
 signal cash_changed(new_cash: int)
 signal profile_changed
+signal save_failed  ## a commit could not be written (locked file, full disk); the in-memory profile is kept
+
+const SAVE_NOTICE: GDScript = preload("res://ui/save_notice.gd")
+const SAVE_NOTICE_COOLDOWN_MS: int = 15000  ## a burst of failed commits shows the notice once
+
+var _save_notice_ms: int = -SAVE_NOTICE_COOLDOWN_MS
 
 const CURRENT_VERSION: int = 9
 const V8_LAST_EVENT: String = "yildirim_duel"  ## the last event of the version 8 catalog (the version 9 migration)
@@ -661,7 +667,19 @@ func _commit() -> void:
 		_announced_cash = cash
 		cash_changed.emit(cash)
 	profile_changed.emit()
-	save_profile()
+	if not save_profile():
+		push_warning("GameState: commit not saved to %s (progress is kept in memory only)" % save_path)
+		save_failed.emit()
+		_show_save_notice()
+
+
+## One global, non-blocking notice; no rollback. Needs the tree (the autoload has it; a bare test instance stays silent).
+func _show_save_notice() -> void:
+	var now: int = Time.get_ticks_msec()
+	if not is_inside_tree() or now - _save_notice_ms < SAVE_NOTICE_COOLDOWN_MS:
+		return
+	_save_notice_ms = now
+	get_tree().root.add_child(SAVE_NOTICE.new())
 
 
 func _load_from_disk() -> Dictionary:

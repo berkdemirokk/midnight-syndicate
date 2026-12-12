@@ -10,6 +10,7 @@ const DICT: Dictionary = {
 	"menu.quit": {"tr": "ÇIKIŞ", "en": "QUIT", "es": "SALIR", "ca": "SORTIR"},
 	"menu.version": {"tr": "SÜRÜM %s", "en": "VERSION %s", "es": "VERSIÓN %s", "ca": "VERSIÓ %s"},
 	"menu.tagline": {"tr": "ŞEHRE HÜKMET", "en": "RULE THE CITY", "es": "DOMINA LA CIUDAD", "ca": "DOMINA LA CIUTAT"},
+	"save.failed": {"tr": "İlerleme kaydedilemedi. Boş depolama alanını kontrol et.", "en": "Progress could not be saved. Check free storage.", "es": "No se pudo guardar el progreso. Revisa el almacenamiento libre.", "ca": "No s'ha pogut desar el progrés. Comprova l'emmagatzematge lliure."},
 	"menu.coming_soon": {"tr": "Yakında", "en": "Coming soon", "es": "Próximamente", "ca": "Pròximament"},
 	"hud.lap": {"tr": "TUR", "en": "LAP", "es": "VUELTA", "ca": "VOLTA"},
 	"hud.lap_of": {"tr": "%d / %d", "en": "%d / %d", "es": "%d / %d", "ca": "%d / %d"},
