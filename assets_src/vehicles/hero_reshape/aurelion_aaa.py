@@ -1024,6 +1024,23 @@ def seams(o, lod):
     print("[aaa] panel seams: %d lines, %d tris" % (used, t))
 
 
+def interior_read(o, gain=2.4, cap=0.55):
+    """The glass is the shared smoked tint (opacity capped by the car_look tests), so the interior has to read through it:
+    the cabin vertex colours (seats, dash, wheel, trim) are lifted so the silhouettes show against the dark of the footwell."""
+    ob = o.get("interior")
+    if ob is None:
+        return
+    me = ob.data
+    for ca in me.color_attributes:
+        buf = np.empty(len(ca.data) * 4)
+        ca.data.foreach_get("color", buf)
+        buf = buf.reshape(-1, 4)
+        buf[:, :3] = np.minimum(buf[:, :3] * gain, np.maximum(buf[:, :3], cap))
+        ca.data.foreach_set("color", buf.ravel())
+    me.update()
+    print("[aaa] interior colours lifted x%.1f (cap %.2f)" % (gain, cap))
+
+
 def reshape(o, lod):
     body = o["body"]
     if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
@@ -1045,6 +1062,7 @@ def reshape(o, lod):
         brakes(o, lod)
     if lod <= 1:
         seams(o, lod)
+    interior_read(o)
     flank_snap(body)
     before = noise_p99_of(body)
     nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
