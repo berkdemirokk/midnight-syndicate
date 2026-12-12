@@ -534,6 +534,7 @@ func _build_foreground() -> void:
 	_car_name = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.px(15), MSTheme.px(22), false)
 	plate.add_child(_car_name)
 	_car_name.model_label().clip_text = false  # the hero name is never cut
+	_car_name.model_label().add_theme_font_override("font", MSTheme.elegant(MSTheme.px(7)))  # owner target: wide-tracked light name
 	_car_name.model_label().add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
 	plate.add_child(_car_class)
 	_hint = MSTheme.make_label("", "tracked", MSTheme.px(13), MSTheme.STEEL)

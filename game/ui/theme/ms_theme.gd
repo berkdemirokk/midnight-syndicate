@@ -10,8 +10,8 @@ extends RefCounted
 const GRAPHITE: Color = Color(0.063, 0.071, 0.086)  ## #101216 base
 const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
 const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
-const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: primary action, accent, progress
-const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #B82A1C pressed red
+const RED: Color = Color(0.788, 0.635, 0.353)  ## #C9A25A champagne gold (owner target 2026-12-12): THE accent, kept under its old name RED so every screen follows; real red is DANGER
+const RED_DEEP: Color = Color(0.612, 0.486, 0.247)  ## #9C7C3F pressed gold
 const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
 const PEARL: Color = Color(0.953, 0.937, 0.906)  ## #F3EFE7 warm white: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
@@ -92,6 +92,7 @@ const FONT_FILES: Dictionary = {
 	"ui_medium": ["Inter-Variable.ttf", 500],
 	"ui_bold": ["Inter-Variable.ttf", 700],
 	"ui_heavy": ["Inter-Variable.ttf", 800],
+	"ui_light": ["Inter-Variable.ttf", 300],
 }
 
 static var phone: bool = OS.has_feature("mobile")
@@ -164,6 +165,7 @@ static func _file(id: String) -> Font:
 
 
 ## kind:
+##   "elegant" Inter Light, wide-tracked: the big car name and quiet titles (set the tracking per size with elegant())
 ##   "body"    Inter Medium, running text
 ##   "bold"    Inter ExtraBold, buttons and titles in the UI face
 ##   "digits"  Inter ExtraBold with tabular figures (times, money, counters)
@@ -190,6 +192,9 @@ static func font(kind: String) -> Font:
 		"brand":
 			f.base_font = _file("brand")
 			f.spacing_glyph = 1
+		"elegant":
+			f.base_font = _file("ui_light")
+			f.spacing_glyph = 10
 		"slant":
 			f.base_font = _file("display")
 			f.spacing_glyph = 1
@@ -202,6 +207,22 @@ static func font(kind: String) -> Font:
 		f.variation_opentype = inner.variation_opentype
 		f.base_font = inner.base_font
 	_fonts[kind] = f
+	return f
+
+
+## Wide-tracked light face (the owner target's car name): `tracking_px` between glyphs, cached per value.
+static func elegant(tracking_px: int) -> Font:
+	var key: String = "elegant_%d" % tracking_px
+	if _fonts.has(key):
+		return _fonts[key] as Font
+	var f := FontVariation.new()
+	f.base_font = _file("ui_light")
+	var inner: FontVariation = f.base_font as FontVariation
+	if inner != null:
+		f.variation_opentype = inner.variation_opentype
+		f.base_font = inner.base_font
+	f.spacing_glyph = tracking_px
+	_fonts[key] = f
 	return f
 
 
@@ -460,14 +481,14 @@ static func build() -> Theme:
 	# Primary call to action: solid racing red, pearl label. One per screen (PLAY, START, NEXT EVENT).
 	th.set_type_variation("PrimaryButton", "Button")
 	th.set_stylebox("normal", "PrimaryButton", box(RED, RED, 0))
-	th.set_stylebox("hover", "PrimaryButton", box(Color(1.0, 0.36, 0.29), Color(1.0, 0.36, 0.29), 0))
+	th.set_stylebox("hover", "PrimaryButton", box(Color(0.87, 0.73, 0.45), Color(0.87, 0.73, 0.45), 0))
 	th.set_stylebox("pressed", "PrimaryButton", box(RED_DEEP, RED_DEEP, 0))
 	th.set_stylebox("disabled", "PrimaryButton", b_disabled)
-	th.set_color("font_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_color", "PrimaryButton", PEARL)
-	th.set_color("font_pressed_color", "PrimaryButton", PEARL)
-	th.set_color("font_focus_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_pressed_color", "PrimaryButton", PEARL)
+	th.set_color("font_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_hover_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_pressed_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_focus_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_hover_pressed_color", "PrimaryButton", GRAPHITE)
 	th.set_color("font_disabled_color", "PrimaryButton", tint(STEEL, 0.7))
 
 	# Quiet text button (BACK, links): no plate until hovered.

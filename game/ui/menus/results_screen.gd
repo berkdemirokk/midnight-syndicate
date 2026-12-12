@@ -1180,7 +1180,7 @@ static func _aligned_x(x: float, w: float, text_w: float, right: bool) -> float:
 func _button_fill(b: Button) -> Color:
 	if b == _primary and not b.disabled:
 		var hot: bool = b.get_draw_mode() in [BaseButton.DRAW_HOVER, BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED]
-		return Color(1.0, 0.36, 0.29, 1.0) if hot else MSTheme.PRIMARY_FILL
+		return Color(0.87, 0.73, 0.45, 1.0) if hot else MSTheme.PRIMARY_FILL
 	match b.get_draw_mode():
 		BaseButton.DRAW_PRESSED, BaseButton.DRAW_HOVER_PRESSED:
 			return MSTheme.tint(MSTheme.PEARL, 0.14)
