@@ -24,7 +24,7 @@ const ROOM_TURN: float = 3.833 + 0.5  ## faces the shell's back wall away from t
 const MEZZ_Y: float = 2.9  ## underside of the mezzanine slab
 const MEZZ_DEPTH: float = 4.2
 const MEZZ_X0: float = -9.5
-const MEZZ_X1: float = 0.4  ## the slab's free end toward the sign
+const MEZZ_X1: float = -3.6  ## the slab's free end; the arched window bay opens beyond it
 ## The sign hangs on the back wall at the mezzanine's end, left of the car: behind the car its lower edge met the roof of
 ## every car and on the phone its top met the camera tab bar (round 3 score). Narrow enough to stay right of the stat
 ## column and left of the car in every class framing.
@@ -34,6 +34,11 @@ const SIGN_W: float = 1.5
 const COLUMN_X: float = 7.75  ## the red light column, where the old sign's right end put it
 const WASH_X: float = 4.6  ## the wall wash keeps lighting the wall behind the car
 const PLANT: String = "res://assets/world/props_cc0/potted_plant.glb"  ## CC0 Poly Haven potted_plant_02, 0.84 m tall
+const ARCH_X: float = -0.9  ## the arched window bay on the back wall: centre x, half width, sill and spring heights
+const ARCH_R: float = 1.9
+const ARCH_SILL: float = 0.5
+const ARCH_SPRING: float = 2.7
+const GOLD: Color = Color(1.0, 0.66, 0.26)  ## the stage LED ring, lift rings and brass details
 const RED: Color = Color(0.941, 0.267, 0.196)
 const PANEL_COLOUR: Color = Color(1.0, 0.97, 0.93)
 
@@ -50,6 +55,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	_walls(shell)
 	_back_wall_details(shell)
 	_slat_wall(shell)
+	_arch_window(shell)
 	_window_wall(shell)
 	_mezzanine(shell)
 	_ceiling(shell)
@@ -244,7 +250,7 @@ static func _slat_wall(shell: Node3D) -> void:
 	back.albedo_color = Color(0.6, 0.31, 0.13)
 	var slats := _tool()
 	# two bays: full height right of the mezzanine's end, and under the mezzanine slab behind the sign (the sign hangs on slats)
-	for bay: Array in [[-3.4, 7.9, ROOM_H], [-9.3, -3.4, MEZZ_Y - 0.05]]:
+	for bay: Array in [[ARCH_X + ARCH_R + 0.75, 7.9, ROOM_H], [-9.3, -3.4, MEZZ_Y - 0.05]]:
 		var x0: float = bay[0]
 		var x1: float = bay[1]
 		var h: float = bay[2]
@@ -256,6 +262,79 @@ static func _slat_wall(shell: Node3D) -> void:
 	var wood: StandardMaterial3D = _pbr(WOOD_DIR, Color(0.55, 0.38, 0.26), Vector2(0.4, 2.0), 0.4)
 	wood.roughness = 0.5
 	_commit(shell, "SlatWall", slats, wood)
+
+
+## An arched stone window bay on the back wall onto the night skyline: the Galata tower picture cropped into the opening,
+## a stone surround with a projecting reveal, steel mullions and a thin warm gold line on the inner arch.
+static func _arch_window(shell: Node3D) -> void:
+	var zb: float = -ROOM_BACK
+	var zf: float = zb + 0.3
+	var top: float = ARCH_SPRING + ARCH_R
+	# the view: the skyline picture cropped round the tower, unshaded, flat in the opening
+	var tex: Texture2D = load(CITY_PHOTO) as Texture2D if ResourceLoader.exists(CITY_PHOTO) else null
+	var view := _unshaded(Color(1.0, 1.0, 1.05), tex)
+	view.uv1_scale = Vector3(0.22, 0.5, 1.0)
+	view.uv1_offset = Vector3(0.26, 0.1, 0.0)
+	_quad(shell, "ArchView", Vector2(ARCH_R * 2.0, top - ARCH_SILL), Vector3(ARCH_X, (top + ARCH_SILL) * 0.5, zb + 0.02), Vector3(0, 0, 1), view)
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.62, 0.55, 0.47)
+	stone.roughness = 0.85
+	stone.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if ResourceLoader.exists(WALL_DIR + "basecolor.jpg"):
+		stone.albedo_texture = load(WALL_DIR + "basecolor.jpg") as Texture2D
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 28
+	var pts: Array[Vector2] = []
+	for i: int in n + 1:
+		var a: float = PI * float(i) / float(n)
+		pts.append(Vector2(ARCH_X + ARCH_R * cos(a), ARCH_SPRING + ARCH_R * sin(a)))
+	var out_top: float = top + 0.75
+	var out_x: float = ARCH_R + 0.75
+	for i: int in n:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		_face(st, Vector3(a.x, a.y, zf), Vector3(b.x, b.y, zf), Vector3(b.x, out_top, zf), Vector3(a.x, out_top, zf), Vector3(0, 0, 1))
+		# the reveal: the opening's curved side, from the front plane back to the glass plane
+		var na := Vector3(-cos(PI * float(i) / float(n)), -sin(PI * float(i) / float(n)), 0.0)
+		_face(st, Vector3(a.x, a.y, zf), Vector3(b.x, b.y, zf), Vector3(b.x, b.y, zb + 0.02), Vector3(a.x, a.y, zb + 0.02), na)
+	for sx: float in [-1.0, 1.0]:  # the jambs, sill to spring
+		var xi: float = ARCH_X + sx * ARCH_R
+		var xo: float = ARCH_X + sx * out_x
+		_face(st, Vector3(xi, ARCH_SILL, zf), Vector3(xo, ARCH_SILL, zf), Vector3(xo, ARCH_SPRING, zf), Vector3(xi, ARCH_SPRING, zf), Vector3(0, 0, 1))
+		_face(st, Vector3(xi, ARCH_SILL, zf), Vector3(xi, ARCH_SPRING, zf), Vector3(xi, ARCH_SPRING, zb + 0.02), Vector3(xi, ARCH_SILL, zb + 0.02), Vector3(-sx, 0, 0))
+	_face(st, Vector3(ARCH_X - out_x, ARCH_SILL - 0.18, zf + 0.1), Vector3(ARCH_X + out_x, ARCH_SILL - 0.18, zf + 0.1), Vector3(ARCH_X + out_x, ARCH_SILL, zf), Vector3(ARCH_X - out_x, ARCH_SILL, zf), Vector3(0, 0, 1))  # the sill lip
+	var mi := st.commit()
+	var frame := MeshInstance3D.new()
+	frame.name = "ArchFrame"
+	frame.mesh = mi
+	frame.material_override = stone
+	frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shell.add_child(frame)
+	# steel mullions: one vertical, two transoms
+	var mul := _tool()
+	_box(mul, Vector3(ARCH_X, (ARCH_SPRING + ARCH_SILL) * 0.5 + 0.5, zb + 0.08), Vector3(0.07, top - ARCH_SILL - 0.6, 0.07))
+	for yy: float in [1.7, ARCH_SPRING]:
+		_box(mul, Vector3(ARCH_X, yy, zb + 0.08), Vector3(ARCH_R * 2.0, 0.06, 0.07))
+	_commit(shell, "ArchMullions", mul, _steel())
+	# a thin warm gold line round the inner arch
+	var line := _tool()
+	for i: int in n:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var mid: Vector2 = (a + b) * 0.5
+		var seg: float = a.distance_to(b)
+		var ang: float = atan2(b.y - a.y, b.x - a.x)
+		_box(line, Vector3(mid.x, mid.y, zf - 0.005), Vector3(seg, 0.035, 0.03), Basis(Vector3(0, 0, 1), ang))
+	_commit(shell, "ArchGold", line, _emissive(GOLD, 2.6))
+
+
+## One quad (a, b, c, d in order round it) with an explicit normal and planar-projected UVs; the material draws both sides.
+static func _face(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, normal: Vector3) -> void:
+	for v: Vector3 in [a, b, c, a, c, d]:
+		st.set_normal(normal)
+		st.set_uv(Vector2(v.x + v.z, v.y) * 0.35)
+		st.add_vertex(v)
 
 
 ## Window wall on the right: knee wall, mullions and transoms over the skyline picture beyond the glass.
@@ -366,14 +445,14 @@ static func _mezzanine(shell: Node3D) -> void:
 	var br := _tool()
 	_box(br, Vector3(-6.2, top + 0.34, -ROOM_BACK + 1.9), Vector3(1.3, 0.04, 0.7))
 	_box(br, Vector3(-6.2, top + 0.17, -ROOM_BACK + 1.9), Vector3(1.1, 0.3, 0.5))
-	for xx: float in [-9.3, -3.0]:
+	for xx: float in [-9.3, -3.9]:
 		_box(br, Vector3(xx, top + 0.85, -ROOM_BACK + 0.8), Vector3(0.025, 1.7, 0.025))
 	for xx: float in [-8.6, -6.6, -4.9]:
 		_box(br, Vector3(xx, (ROOM_H + top + 0.9) * 0.5, -ROOM_BACK + 1.7), Vector3(0.012, ROOM_H - top - 0.9, 0.012))
 	_commit(shell, "MezzBrass", br, brass)
 	# lamps: standing and pendant, warm emissive
 	var lamp := _tool()
-	for p: Vector3 in [Vector3(-9.3, top + 1.78, -ROOM_BACK + 0.8), Vector3(-3.0, top + 1.78, -ROOM_BACK + 0.8)]:
+	for p: Vector3 in [Vector3(-9.3, top + 1.78, -ROOM_BACK + 0.8), Vector3(-3.9, top + 1.78, -ROOM_BACK + 0.8)]:
 		_ball(lamp, p, 0.2)
 	for xx: float in [-8.6, -6.6, -4.9]:
 		_ball(lamp, Vector3(xx, top + 0.9, -ROOM_BACK + 1.7), 0.16)
@@ -382,7 +461,7 @@ static func _mezzanine(shell: Node3D) -> void:
 	# sign its pot met the hood line of the phone and class framings wherever it stood (round 3 review)
 	var plant: PackedScene = load(PLANT) as PackedScene if ResourceLoader.exists(PLANT) else null
 	if plant != null:
-		var spots: Array = [[Vector3(-2.7, top, -ROOM_BACK + 0.6), 1.5, 0.4], [Vector3(-9.1, top, -ROOM_BACK + 2.2), 1.5, 2.1]]
+		var spots: Array = [[Vector3(-4.0, top, -ROOM_BACK + 0.6), 1.5, 0.4], [Vector3(-9.1, top, -ROOM_BACK + 2.2), 1.5, 2.1]]
 		for i: int in spots.size():
 			var p: Node3D = plant.instantiate() as Node3D
 			p.name = "Plant%d" % i
@@ -492,14 +571,14 @@ static func _lights(shell: Node3D) -> void:
 ## A thin red light ring on the floor round the turntable (emissive, it mirrors in the floor) and a chrome lip on the stage.
 static func _turntable_glow(parent: Node3D, r: float, plate_y: float) -> void:
 	var ring := MeshInstance3D.new()
-	ring.name = "TurntableGlow"  # name kept for the tests: now a satin steel inlay round the stage, no light
+	ring.name = "TurntableGlow"  # name kept for the tests: a thin warm gold LED ring, emissive so the floor mirrors it
 	var tor := TorusMesh.new()
-	tor.inner_radius = r + 0.06
-	tor.outer_radius = r + 0.085
+	tor.inner_radius = r + 0.05
+	tor.outer_radius = r + 0.1
 	tor.rings = 128
-	tor.ring_segments = 6
+	tor.ring_segments = 8
 	ring.mesh = tor
-	ring.material_override = _steel()
+	ring.material_override = _emissive(GOLD, 3.2)
 	ring.scale = Vector3(1.0, 0.3, 1.0)
 	ring.position.y = 0.014
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
