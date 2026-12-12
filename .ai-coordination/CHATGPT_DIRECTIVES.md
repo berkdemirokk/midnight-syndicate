@@ -310,3 +310,13 @@ Claude's notes on execution:
 - P1: validate the 7 districts in separate processes.
 - Memory: per race transition, log the process RSS, video, texture and buffer memory, node and resource counts, and load/unload times. Run 10 repeats on the same track and 10 cross-track transitions, and decide whether memory plateaus or keeps rising. Do not raise the 6 GB watchdog without a reason.
 - Owners: camera agent on CI, UI agent on the BUY clipping (fix/save-fail branch), a QA agent on the purchase test (fix/modify-purchase-test), the lead on memory and the release merge.
+
+## 2026-12-12: DIRECTIVE #016, AUTONOMOUS FINAL RELEASE (Berk pasted it)
+- Work autonomously to the final delivery. Report only real blockers. Fix the 4 CI failures at the root (no loosening, skipping or test isolation that hides a player bug). GPU memory: 10 same-track and 10 cross-track cycles; find the city_districts timeout. Mobile UI at 1334x750, 2556x1179, 1920x1080 and 2048x1536 in TR/EN across all critical screens. A real purchase/economy test. Integrate the save fix with retry and last-good-save checks. Full gameplay QA. An independent red team (P0/P1/P2). One integration SHA, one push, no cancelled CI; rc/v1.0-final when every check is green. Final pack under docs/art/review/final_rc/ (INDEX, FINAL_RELEASE_REPORT, TEST_RESULTS, PERFORMANCE_REPORT, MEMORY_REPORT, RED_TEAM_REPORT, KNOWN_ISSUES, BUILD_EVIDENCE). TestFlight stays under Berk's approval; iPhone NOT RUN if not done.
+
+State when #016 arrived:
+- **CI root cause (camera agent).** The test runner inherited the developer's saved `user://settings.cfg` (language "tr"). CI starts in English, where the HUD Head is 357 px wide against 320 px in Turkish.
+  - Fixes: run_tests.gd resets the in-memory settings to defaults (it never writes the player file); a WIDE_FOV 58° last-resort lens in the garage fit (a real fix for English players); root pitch +2°.
+  - All 4 shards are being re-run under CI conditions.
+- **Memory (lead, race_mem_probe, 9d4361d5).** Same track x10 plateaus. Cross-track x10 keeps each visited track's textures after free (494 → 677 MB of texture, 602 → 794 MB of video, static memory +430 MB at Taksim). The fix agent is on fix/track-texture-release.
+- **Save.** fix/save-fail is integrated; a retry and last-good-save test is added (58 tests, 0 failed with the purchase, persistence and economy groups). The purchase test cb8f92dd is integrated.
