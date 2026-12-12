@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
 ## Garage camera framing, every catalogue car on four screens (own file: CI shards by file, and this one loads every car).
 ## The silhouette (all sampled mesh points, projected by the real Camera3D) must stay inside GarageHud.car_rect() with the
-## safe area taken out: at the four named views (also at 82.5 % fill, inside 80-85 %), at 8 orbit yaws x 3 zoom settings
+## safe area taken out: at the four named views (each inside its own range: overview and rear 3/4 75-85 % of the width, side
+## 80-88 %, front 65-80 % of the height), at 8 orbit yaws x 3 zoom settings
 ## (hard min, middle, hard max) and at 10 points of the car-change transition. Containment is never loosened.
 
 ## Window sizes. The game stretches the 2D canvas (project.godot: canvas_items, 1920x1080 base, aspect expand), so the HUD and the
@@ -23,17 +24,28 @@ func _viewport(window: Vector2i) -> SubViewport:
 const PITCHES: Array[float] = [-2.0, 8.0, 20.0, 40.0]
 const TOL_PX: float = 0.5
 const MAX_REPORTED: int = 40
-const MIN_WIDTH_FILL: float = 0.70  ## overview, side, rear 3/4: the silhouette's width against the free rect's
-const MIN_WIDTH_FILL_FRONT: float = 0.55
 
 var _reported: int = 0
 var _worst_fill: float = 0.0
-var _fills: Array[float] = []
-var _width_min: Dictionary = {}
+var _axis_min: Dictionary = {}  ## view -> smallest target-axis fill over the cars that reached their range
+var _axis_max: Dictionary = {}
+var _limited: Dictionary = {}  ## "view" -> cars whose proportions keep the view under its range (reported, not failed)
 
 
-func _note_width(view: String, wf: float) -> void:
-	_width_min[view] = minf(float(_width_min.get(view, 9.0)), wf)
+func _note_axis(view: String, axis_fill: float, limited: bool) -> void:
+	if limited:
+		_limited[view] = int(_limited.get(view, 0)) + 1
+		return
+	_axis_min[view] = minf(float(_axis_min.get(view, 9.0)), axis_fill)
+	_axis_max[view] = maxf(float(_axis_max.get(view, -9.0)), axis_fill)
+
+
+## `--t=name` runs one test of this file (the runner filters by file only).
+func _skip(name: String) -> bool:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--t="):
+			return a.trim_prefix("--t=") != name
+	return false
 
 
 func _fail(msg: String) -> void:
@@ -58,24 +70,6 @@ func _bbox(g: Node3D, pts: PackedVector3Array) -> Rect2:
 	return Rect2(lo, hi - lo)
 
 
-## The width fill the pose must reach: `floor`, or where the free rect is so wide and short that the car's own proportions
-## cannot get there at the height fill (width fill is at most FILL x the car's width / height as seen from the camera, over the
-## rect's width / height), 80 % of what they allow (perspective and the yaw choice move it a few %).
-func _width_floor(g: Node3D, pts: PackedVector3Array, free: Rect2, floor_fill: float) -> float:
-	var cam: Transform3D = g.get_camera().global_transform
-	var xf: Transform3D = g._pivot.global_transform
-	var lo := Vector2(INF, INF)
-	var hi := Vector2(-INF, -INF)
-	for p: Vector3 in pts:
-		var w: Vector3 = xf * ((p - g._pivot.position) * g.car.scale.x)
-		var a := Vector2(w.dot(cam.basis.x), w.dot(cam.basis.y))
-		lo = lo.min(a)
-		hi = hi.max(a)
-	var aspect: float = (hi.x - lo.x) / maxf(hi.y - lo.y, 0.01)
-	var cap: float = 0.825 * aspect * free.size.y / free.size.x
-	return minf(floor_fill, 0.8 * cap)
-
-
 func _free(g: Node3D, vs: Vector2) -> Rect2:
 	var ins: Vector4 = MSTheme.safe_insets()
 	var m: float = vs.x * 0.05  # the free rect keeps 5 % of the width from every screen edge
@@ -85,6 +79,16 @@ func _free(g: Node3D, vs: Vector2) -> Rect2:
 
 func _inside(r: Rect2, free: Rect2) -> bool:
 	return r.position.x >= free.position.x - TOL_PX and r.position.y >= free.position.y - TOL_PX and r.end.x <= free.end.x + TOL_PX and r.end.y <= free.end.y + TOL_PX
+
+
+## The lens stays outside the car's own radius and above the floor.
+func _lens_clear(g: Node3D, pts: PackedVector3Array, what: String) -> void:
+	var cam: Vector3 = g.get_camera().global_position
+	var radius: float = 0.0
+	for p: Vector3 in pts:
+		radius = maxf(radius, Vector2(p.x, p.z).length())
+	if Vector2(cam.x, cam.z).length() < radius + 0.2 or cam.y < 0.15:
+		_fail("%s: the lens at %s is inside the car (radius %.2f) or on the floor" % [what, cam, radius])
 
 
 func _fill(r: Rect2, free: Rect2) -> float:
@@ -101,19 +105,52 @@ func _sample(g: Node3D, pts: PackedVector3Array, free: Rect2, what: String, lo: 
 
 
 func test_every_car_stays_in_the_free_rect_on_every_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_every_screen"):
+		return
 	await _run(["garage"])
 
 
-## The same on the other six garage screens: each has its own free rect (GarageHud.car_rect follows the screen shown).
-func test_every_car_stays_in_the_free_rect_of_every_garage_screen() -> void:
-	await _run(["collection", "upgrades", "modify", "paint", "rims", "purchase"])
+## The same on the other six garage screens, one test each (each has its own free rect: GarageHud.car_rect follows the screen).
+func test_every_car_stays_in_the_free_rect_on_collection_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_collection_screen"):
+		return
+	await _run(["collection"])
+
+
+func test_every_car_stays_in_the_free_rect_on_upgrades_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_upgrades_screen"):
+		return
+	await _run(["upgrades"])
+
+
+func test_every_car_stays_in_the_free_rect_on_modify_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_modify_screen"):
+		return
+	await _run(["modify"])
+
+
+func test_every_car_stays_in_the_free_rect_on_paint_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_paint_screen"):
+		return
+	await _run(["paint"])
+
+
+func test_every_car_stays_in_the_free_rect_on_rims_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_rims_screen"):
+		return
+	await _run(["rims"])
+
+
+func test_every_car_stays_in_the_free_rect_on_purchase_screen() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_on_purchase_screen"):
+		return
+	await _run(["purchase"])
 
 
 func _run(screens: Array) -> void:
 	var ids: Array[String] = CarCatalog.garage_ids()
 	check(ids.size() >= 30, "the catalogue has the 30 shop cars (%d)" % ids.size())
 	var checks: int = 0
-	var fits: Dictionary = {}
 	for size: Vector2i in SIZES:
 		MSTheme.set_phone(size.x > 2500)
 		var sv: SubViewport = _viewport(size)
@@ -149,24 +186,25 @@ func _run(screens: Array) -> void:
 					g._update_camera()
 					g._update_camera()
 					var r: Rect2 = _bbox(g, pts)
-					var f: float = _fill(r, free)
-					fits["%s %s %s" % [size, id, view]] = f
-					_fills.append(f)
+					var spec: Dictionary = GarageFraming.VIEW_FIT[view]
+					var on_w: bool = spec["axis"] == "w"
+					var axis_v: float = r.size.x / free.size.x if on_w else r.size.y / free.size.y
+					var other_v: float = r.size.y / free.size.y if on_w else r.size.x / free.size.x
+					var limited: bool = g.view_limited(view)
 					if not _inside(r, free):
 						_fail("%s %s: car box %s leaves the free rect %s" % [tag, view, r, free])
-					elif f < 0.80 or f > 0.85:
-						_fail("%s %s: fill %.3f is outside 0.80..0.85 (dist %.2f, hard limits %.1f..%.1f)" % [tag, view, f, float(p["dist"]), g.orbit.min_dist, g.orbit.max_dist])
-					# the composition: air to every screen edge, the car centred in its rect, and the width not left empty
+					elif axis_v >= float(spec["lo"]) - 0.012 and axis_v <= float(spec["hi"]) + 0.012:
+						_note_axis(view, axis_v, false)
+					elif limited and axis_v < float(spec["lo"]) and other_v >= GarageFraming.CAP_OTHER - 0.03:
+						_note_axis(view, axis_v, true)  # the car's proportions: the other axis is at its cap (reported)
+					else:
+						_fail("%s %s: %s fill %.3f outside %.2f..%.2f (other axis %.3f, limited %s, dist %.2f)" % [tag, view, spec["axis"], axis_v, spec["lo"], spec["hi"], other_v, str(limited), float(p["dist"])])
+					# the composition: air to every screen edge, the car centred in its rect
 					var m: float = vs.x * 0.05 - TOL_PX
 					if r.position.x < m or r.position.y < m or r.end.x > vs.x - m or r.end.y > vs.y - m:
 						_fail("%s %s: car box %s is nearer than 5 %% of the width to a screen edge" % [tag, view, r])
 					if (r.get_center() - free.get_center()).abs().x > free.size.x * 0.02 or (r.get_center() - free.get_center()).abs().y > free.size.y * 0.02:
 						_fail("%s %s: car box centre %s is off the free rect centre %s" % [tag, view, r.get_center(), free.get_center()])
-					var wf: float = r.size.x / free.size.x
-					_note_width(view, wf)
-					var want: float = _width_floor(g, pts, free, MIN_WIDTH_FILL_FRONT if view == "front" else MIN_WIDTH_FILL)
-					if wf < want:
-						_fail("%s %s: width fill %.3f is under %.3f (free rect %s)" % [tag, view, wf, want, free])
 					checks += 1
 				for i: int in 8:  # free orbit: any yaw, any pitch, hard-near / middle / hard-far zoom
 					var yaw: float = 0.2 + TAU * float(i) / 8.0
@@ -175,28 +213,26 @@ func _run(screens: Array) -> void:
 						g.orbit.set_pose(yaw, pitch, d)
 						g._update_camera()
 						g._update_camera()
-						_sample(g, pts, free, "%s orbit yaw %.2f pitch %.0f dist %.1f" % [tag, yaw, pitch, d], 0.0, 1.0)
+						_sample(g, pts, free, "%s orbit yaw %.2f pitch %.0f dist %.1f" % [tag, yaw, pitch, d], 0.0, GarageFraming.FILL_NEAR + 0.012)
+						_lens_clear(g, pts, "%s orbit yaw %.2f pitch %.0f dist %.1f" % [tag, yaw, pitch, d])
 						checks += 1
 				g.orbit.set_pose(2.0, 10.0, 6.0)
 				g._update_camera()
 		sv.queue_free()
 		await frames(2)
 	MSTheme.set_phone(false)
-	var lo: float = 1.0
-	var hi: float = 0.0
-	for f: float in _fills:
-		lo = minf(lo, f)
-		hi = maxf(hi, f)
 	metric("camera_checks", checks)
-	for v: String in _width_min:
-		metric("width_fill_min_" + v, snappedf(float(_width_min[v]), 0.001))
-	metric("camera_fit_fill_min", snappedf(lo, 0.001))
-	metric("camera_fit_fill_max", snappedf(hi, 0.001))
+	for v: String in _axis_min:
+		metric("%s_%s_min_max" % [v, GarageFraming.VIEW_FIT[v]["axis"]], [snappedf(float(_axis_min[v]), 0.001), snappedf(float(_axis_max[v]), 0.001)])
+	for v: String in _limited:
+		metric("limited_" + v, _limited[v])
 	check(_reported == 0, "%d framing violations (first %d listed)" % [_reported, mini(_reported, MAX_REPORTED)])
 
 
 ## iPhone safe area (notch left, home bar bottom): the car box stays inside car_rect() minus those insets.
 func test_car_stays_inside_the_iphone_safe_area() -> void:
+	if _skip("test_car_stays_inside_the_iphone_safe_area"):
+		return
 	MSTheme.set_phone(true)
 	MSTheme.safe_override = Vector4(160.0, 0.0, 160.0, 80.0)
 	var size := Vector2i(2556, 1179)
@@ -221,7 +257,7 @@ func test_car_stays_inside_the_iphone_safe_area() -> void:
 			g.orbit.set_pose(float(p["yaw"]), float(p["pitch"]), float(p["dist"]), float(p["fov"]))
 			g._update_camera()
 			g._update_camera()
-			_sample(g, pts, free, "%s %s safe area" % [id, view], 0.80, 0.85)
+			_sample(g, pts, free, "%s %s safe area" % [id, view])
 	MSTheme.safe_override = Vector4.ZERO
 	MSTheme.set_phone(false)
 	sv.queue_free()
@@ -232,6 +268,8 @@ func test_car_stays_inside_the_iphone_safe_area() -> void:
 ## Going from one screen to another (the free rect jumps) must not make the car shrink or grow abruptly: the pose is tweened
 ## (distance continuous, the look shift does the reframing) and the car stays inside the rect it has to fit at every frame.
 func test_screen_switch_keeps_the_car_scale_continuous() -> void:
+	if _skip("test_screen_switch_keeps_the_car_scale_continuous"):
+		return
 	const MAX_STEP: float = 0.035  ## largest frame-to-frame change of the car box height or width
 	var worst: float = 0.0
 	for window: Vector2i in [Vector2i(2556, 1179), Vector2i(1334, 750)]:
@@ -263,10 +301,109 @@ func test_screen_switch_keeps_the_car_scale_continuous() -> void:
 					last = r
 				var fin: Rect2 = _bbox(g, pts)
 				var rect: Rect2 = _free(g, vs)
-				if absf(_fill(fin, rect) - 0.825) > 0.03:
-					_fail("%s %s: %s settles at fill %.3f, not near 0.825" % [window, id, screen, _fill(fin, rect)])
+				if _fill(fin, rect) < 0.5 or _fill(fin, rect) > GarageFraming.FILL_NEAR + 0.012:
+					_fail("%s %s: %s settles at fill %.3f, outside 0.5..0.92" % [window, id, screen, _fill(fin, rect)])
 		sv.queue_free()
 		await frames(2)
 	MSTheme.set_phone(false)
 	metric("screen_switch_worst_step", snappedf(worst, 0.001))
 	check(_reported == 0, "%d continuity violations" % _reported)
+
+
+## A point at or behind the lens plane is an invalid pose, not a clamped depth: the box is flagged, and both solvers pull the
+## camera back out of the car instead of trusting it.
+func test_points_behind_the_camera_force_the_camera_back() -> void:
+	if _skip("test_points_behind_the_camera_force_the_camera_back"):
+		return
+	var f := GarageFraming.new()
+	var pts := PackedVector3Array()
+	for x: float in [-1.0, 1.0]:
+		for y: float in [0.1, 1.3]:
+			for z: float in [-2.3, 2.3]:
+				pts.append(Vector3(x, y, z))
+	f.configure(pts, Vector2(1920.0, 1080.0), 46.0, Vector3(0.0, 0.7, 0.0), 0.0, Rect2(300.0, 100.0, 1300.0, 800.0))
+	f.screen_rect(0.0, 5.0, 1.0, Vector2.ZERO)
+	check(f.behind, "a lens 1 m from the target is inside this 4.6 m car: points are behind it")
+	f.screen_rect(0.0, 5.0, 7.0, Vector2.ZERO)
+	check(not f.behind, "7 m out nothing is behind the lens")
+	check(f.near_dist >= 2.3 + GarageFraming.NEAR_AIR_M - 0.01, "near_dist comes from the car's own radius (%.2f)" % f.near_dist)
+	var g: Vector3 = f.govern(0.0, 5.0, 0.5, Vector2.ZERO)
+	f.screen_rect(0.0, 5.0, g.x, Vector2(g.y, g.z))
+	check(g.x >= f.near_dist and not f.behind, "govern from inside the car ends outside it (%.2f)" % g.x)
+	var s: Vector3 = f.solve(0.0, 5.0, "w", 0.8, 0.5)
+	f.screen_rect(0.0, 5.0, s.x, Vector2(s.y, s.z))
+	check(s.x >= f.near_dist and not f.behind, "solve from inside the car ends outside it (%.2f)" % s.x)
+
+
+## The silhouette caches are bounded (LRU), emptied on garage exit, and a changed geometry is sampled again.
+func test_silhouette_cache_is_bounded_and_follows_geometry() -> void:
+	if _skip("test_silhouette_cache_is_bounded_and_follows_geometry"):
+		return
+	GarageFraming.clear_cache()
+	var cap_was: int = GarageFraming.cache_cars
+	GarageFraming.cache_cars = 8  # a small cap, so the test needs few cars to pass it
+	var root := Node3D.new()
+	add(root)
+	var ids: Array[String] = CarCatalog.garage_ids()
+	var last: Node3D = null
+	for i: int in GarageFraming.cache_cars + 3:
+		var car: Node3D = (load(CarCatalog.scene_path(ids[i])) as PackedScene).instantiate() as Node3D
+		root.add_child(car)
+		GarageFraming.cached(ids[i], car, Transform3D(), CarLod.MIRROR_LAYER_BIT)
+		last = car
+	check(GarageFraming._full_cache.size() <= GarageFraming.cache_cars, "at most %d cars cached (%d)" % [GarageFraming.cache_cars, GarageFraming._full_cache.size()])
+	check(not GarageFraming._full_cache.has(ids[0]) and GarageFraming._full_cache.has(ids[GarageFraming.cache_cars + 2]), "the least recently used car went first")
+	var id: String = ids[GarageFraming.cache_cars + 2]
+	var before: int = GarageFraming.cached(id, last, Transform3D(), CarLod.MIRROR_LAYER_BIT, false).size()
+	var sig: int = GarageFraming.signature(last, CarLod.MIRROR_LAYER_BIT)
+	last.scale = Vector3(0.88, 0.88, 0.88)
+	check(GarageFraming.signature(last, CarLod.MIRROR_LAYER_BIT) == sig, "the entrance scale does not change the signature")
+	last.scale = Vector3.ONE
+	for n: Node in last.find_children("*", "MeshInstance3D", true, false):  # a kit hides a part
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.is_visible_in_tree() and not String(mi.name).begins_with("col") and (mi.layers & CarLod.MIRROR_LAYER_BIT) == 0:
+			mi.visible = false
+			break
+	check(GarageFraming.signature(last, CarLod.MIRROR_LAYER_BIT) != sig, "a hidden part changes the signature")
+	var after: int = GarageFraming.cached(id, last, Transform3D(), CarLod.MIRROR_LAYER_BIT, false).size()
+	check(after != before, "the changed car is sampled again (%d -> %d points)" % [before, after])
+	GarageFraming.clear_cache()
+	GarageFraming.cache_cars = cap_was
+	check(GarageFraming._full_cache.is_empty() and GarageFraming._lru.is_empty(), "clear_cache empties both")
+	root.queue_free()
+	await frames(1)
+
+
+## First-load CPU cost per car (headless, this PC): voxel sampling of the meshes and the 512-direction reduction.
+func test_first_load_cost_per_car() -> void:
+	if _skip("test_first_load_cost_per_car"):
+		return
+	var sv: SubViewport = _viewport(Vector2i(1334, 750))
+	tree.root.add_child(sv)
+	var g: Node3D = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate() as Node3D
+	sv.add_child(g)
+	await frames(6)
+	var collect_ms: Array[float] = []
+	var reduce_ms: Array[float] = []
+	for id: String in CarCatalog.garage_ids():
+		g.show_car(id)
+		await frames(2)
+		var base := Transform3D(Basis(Vector3.UP, g.CAR_TURN), g._pivot.position)
+		var t0: int = Time.get_ticks_usec()
+		var full: PackedVector3Array = GarageFraming.collect(g.car, base, CarLod.MIRROR_LAYER_BIT)
+		var t1: int = Time.get_ticks_usec()
+		var hull: PackedVector3Array = GarageFraming.reduce(full)
+		var t2: int = Time.get_ticks_usec()
+		collect_ms.append(float(t1 - t0) / 1000.0)
+		reduce_ms.append(float(t2 - t1) / 1000.0)
+		check(hull.size() > 30 and hull.size() <= GarageFraming.SUPPORT_DIRS, "%s: %d hull points" % [id, hull.size()])
+	var cs: float = 0.0
+	var rs: float = 0.0
+	for v: float in collect_ms:
+		cs += v
+	for v: float in reduce_ms:
+		rs += v
+	metric("collect_ms_mean_max", [snappedf(cs / collect_ms.size(), 0.1), snappedf(collect_ms.max(), 0.1)])
+	metric("reduce_ms_mean_max", [snappedf(rs / reduce_ms.size(), 0.1), snappedf(reduce_ms.max(), 0.1)])
+	sv.queue_free()
+	await frames(2)

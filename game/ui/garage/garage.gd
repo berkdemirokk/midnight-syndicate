@@ -14,6 +14,7 @@ const CAMERA_FOV: float = 46.0  ## vertical: about a 35 mm lens, a moderate wide
 const LOOK_SHIFT_M: float = 0.0  ## centred car: the stats column (left) and the configurator (right) frame it
 const TURN_RATE: float = 0.08  ## rad/s of the turntable once idle spin is on
 const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
+const SUB_SCREEN_PITCH_DEG: float = -6.0  ## pitch change on upgrades, modify, paint and rims against the garage preset
 const PAN_RATE: float = 9.0  ## 1/s, how fast the aim glides to the centre of a moved free rect (the box stays inside meanwhile)
 const RECT_GLIDE_S: float = 1.2
 const RECT_RATE: float = 5.0  ## 1/s, how fast the held-inside rect follows a new free rect (about 0.6 s to settle)
@@ -77,8 +78,9 @@ const PLATE_LEVEL: float = 0.07  ## turntable plate albedo (sRGB), slightly cool
 const ROOM_EXPOSURE: float = 1.0  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
-## Framing (2026-12-12, owner): every view and class fills GarageFraming.FILL_TARGET (82.5 %, inside 80-85 %) of the free rect, the
-## whole car in view, nothing under the UI; free orbit and the car-change beat are held between FILL_FAR and FILL_NEAR.
+## Framing (2026-12-12, technical director): each view has its own target in the free rect (GarageFraming.VIEW_FIT: overview and
+## rear 3/4 75-85 % of the width, side 80-88 %, front 65-80 % of the height), the whole car in view, nothing under the UI; free
+## orbit and the car-change beat are held between FILL_FAR and FILL_NEAR.
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
 
 var layout: Dictionary = {}
@@ -86,6 +88,7 @@ var orbit: GarageOrbit = GarageOrbit.new()
 var car: CarLod = null
 var spec: CarSpec = null
 var _shift: Vector2 = Vector2.ZERO  ## camera aim right (x) and up (y) of the orbit target, per metre of distance
+var _view_limited: Dictionary = {}  ## view -> its target was not reachable on this rect with this car's proportions (GarageFraming.fit_view)
 var _view_shift: Dictionary = {}  ## view -> fitted Vector2 shift (_fit_orbit)
 var _framing: GarageFraming = null  ## the shown car's silhouette against the free rect
 var _rect_key: Rect2 = Rect2()  ## free rect the views were last fitted to
@@ -155,6 +158,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	GarageFraming.clear_cache()
 	Settings.set_showroom(false)  # the root viewport goes back to the preset's scale and MSAA
 
 
@@ -371,7 +375,8 @@ func _play_select_transition() -> void:
 	var dist: float = float(p["dist"])
 	if _sync_framing(false):
 		_framing.fov_deg = float(p["fov"])
-		var fit: Vector3 = _framing.solve(yaw - SELECT_TURN, pitch, GarageFraming.FILL_TARGET, dist)
+		var spec: Dictionary = GarageFraming.VIEW_FIT[_view]
+		var fit: Vector3 = _framing.solve(yaw - SELECT_TURN, pitch, str(spec["axis"]), float(spec["want"]), dist)
 		dist = fit.x
 		_shift = Vector2(fit.y, fit.z)
 	orbit.set_pose(yaw, pitch, dist, float(p["fov"]))
@@ -702,7 +707,7 @@ func _refit(first: bool = false) -> void:
 
 
 ## Fits every preset view to the shown car and the screen (GarageFraming): the car's silhouette, projected through the real
-## camera, fills FILL_TARGET of the HUD's free rect (GarageHud.car_rect minus the safe area) in every view, for a 4 m hatch
+## camera, reaches its view's target (VIEW_FIT) in the HUD's free rect (GarageHud.car_rect minus the safe area), for a 4 m hatch
 ## and a 5.4 m saloon alike, 16:9 to 2.16:1. Distance scales the box, the aim shift centres it.
 func _fit_orbit() -> void:
 	orbit.car_size = Vector2(spec.body_size.x, spec.body_size.z) if spec != null else Vector2(2.0, 4.5)
@@ -715,6 +720,7 @@ func _fit_orbit() -> void:
 		orbit.view_pose[view] = {"yaw": fit["yaw"], "pitch": fit["pitch"], "fov": fit["fov"]}
 		orbit.view_dist[view] = clampf(float(fit["dist"]), orbit.min_dist, orbit.max_dist)
 		_view_shift[view] = fit["shift"]
+		_view_limited[view] = bool(fit["limited"])
 	_framing.rect = held
 
 
@@ -750,7 +756,10 @@ func _sync_framing(snap: bool = true) -> bool:
 		_framing = GarageFraming.new()
 	if snap or _rect_eased.size.x < 8.0:
 		_rect_eased = rect
+	# the sub-screens' top bar would hide the wall above the car: a lower camera (the root keeps the garage preset)
+	_framing.pitch_off = SUB_SCREEN_PITCH_DEG if _hud != null and _hud.get_screen() in ["upgrades", "modify", "paint", "rims"] else 0.0
 	_framing.configure(pts, get_viewport().get_visible_rect().size, CAMERA_FOV, orbit.target, LOOK_SHIFT_M, rect)
+	orbit.min_dist = maxf(ORBIT_MIN_DIST, _framing.near_dist)  # this car's bounds: the lens never enters it
 	return true
 
 
@@ -777,9 +786,14 @@ func _watch_free_rect(delta: float) -> void:
 	_framing.rect = _rect_eased
 
 
+## True when the car's proportions on this rect keep a view under its target (it holds the other axis' cap instead).
+func view_limited(view: String) -> bool:
+	return bool(_view_limited.get(view, false))
+
+
 ## Share of the HUD's free rect the car fills in a preset view (width or height, whichever limits).
-func fit_fill(_view_name: String) -> float:
-	return GarageFraming.FILL_TARGET
+func fit_fill(view: String) -> float:
+	return float(GarageFraming.VIEW_FIT[view]["want"])
 
 
 ## Screen rect (canvas px) of the car in a preset view once its fit is done (tests check it against the HUD's free rect).

@@ -1,33 +1,39 @@
 class_name GarageFraming
 extends RefCounted
 ## Garage camera framing (2026-12-12): the car's real silhouette, projected through the real pinhole camera, is fitted to
-## the HUD's free rect (GarageHud.car_rect() with the iPhone safe area taken out).
-##   fit    camera distance (and a look shift that centres the box) is solved so the larger axis of the silhouette's screen
-##          box fills FILL_TARGET (82.5 %, inside the owner's 80-85 %) of the rect: every car, every view, every screen
-##   limit  in free orbit the box is checked every frame: nearer than FILL_NEAR (98 %, a hair under 100 % for centring
-##          slack) pushes the camera out, farther than FILL_FAR (60 %) pulls it in
+## the HUD's free rect (GarageHud.car_rect() with the safe area and the screen-edge margin taken out).
+##   fit    per view (VIEW_FIT, technical director ruling): overview and rear 3/4 fill 75-85 % of the rect's width, the side
+##          view 80-88 %, the front view 65-80 % of its HEIGHT. The other axis never passes CAP_OTHER; where the car's own
+##          proportions make a target impossible inside that cap, the view keeps the cap (not a distorted lens) and the
+##          pose reports it (`limited`).
+##   limit  in free orbit the box is checked every frame: bigger than FILL_NEAR (92 % of the larger axis) pushes the camera
+##          out, smaller than FILL_FAR (60 %) pulls it in; never nearer than near_dist (the car's own bounds).
 ## The silhouette is the visible meshes' sampled vertices in the car's rest frame (turntable at rest), reduced to the
-## outermost point per direction bin (a hull stand-in) so a projection pass stays around a thousand points.
+## farthest point along 512 directions (a convex-hull stand-in) so a projection pass stays around five hundred points.
 
-const FILL_TARGET: float = 0.825
-const FILL_NEAR: float = 0.98
+const FILL_NEAR: float = 0.92
 const FILL_FAR: float = 0.60
+const PITCH_FLOOR: float = -1.0  ## lowest view pitch (deg): the orbit's own limit is -2
+const CAP_OTHER: float = 0.90  ## the axis a view does not aim at stays under this share of the rect
 const VOXEL_M: float = 0.06  ## sampling cell: thin parts (wing tips, mirrors) survive, which a vertex stride dropped
 const SUPPORT_DIRS: int = 512
 const SOLVE_STEPS: int = 20
-const MIN_DIST_M: float = 2.0  ## the solver never puts the lens inside the car
+const NEAR_PLANE_M: float = 0.1  ## a point nearer to the lens plane than this is behind the camera
+const NEAR_AIR_M: float = 0.45  ## the lens stays this far outside the car's widest radius from the turntable axis
 const EDGE_MARGIN: float = 0.05  ## of the viewport width: the free rect keeps this far from every screen edge
-## Per view: the yaws the fit may pick from (the one whose silhouette aspect best matches the rect), the pitch (deg) and the
-## lens (vertical fov, deg). Front and rear use a long lens and a low camera: less floor, less nose bulge, more width.
+static var cache_cars: int = 32  ## silhouettes kept (LRU); the rest are sampled again when shown
+## Per view: the yaws the fit may pick from (the one that reaches its target best), the pitch (deg), the lens (vertical fov,
+## deg: front and rear use a long lens and a low camera, less floor and nose bulge), the axis the target is on ("w" width,
+## "h" height), the accepted range and the aim inside it.
 const VIEW_FIT: Dictionary = {
-	"front": {"yaws": [3.14159265], "pitch": 2.0, "fov": 30.0},
-	"side": {"yaws": [1.5707963], "pitch": 6.0, "fov": 46.0},
-	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0},
-	"overview": {"yaws": [-2.45, -2.3, -2.15, -2.0, -1.85], "pitch": 3.5, "fov": 40.0},
+	"front": {"yaws": [3.14159265], "pitch": 2.0, "fov": 30.0, "axis": "h", "lo": 0.65, "hi": 0.80, "want": 0.725},
+	"side": {"yaws": [1.5707963], "pitch": 3.0, "fov": 46.0, "axis": "w", "lo": 0.80, "hi": 0.88, "want": 0.84},
+	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
+	"overview": {"yaws": [-2.45, -2.3, -2.15, -2.0, -1.85], "pitch": 3.5, "fov": 40.0, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
 }
 
-static var _full_cache: Dictionary = {}  ## car id -> every voxel point
-static var _hull_cache: Dictionary = {}  ## car id -> reduced points
+static var _full_cache: Dictionary = {}  ## car id -> {"sig": geometry signature, "full": points, "hull": points}
+static var _lru: Array[String] = []
 
 var points: PackedVector3Array = PackedVector3Array()
 var rect: Rect2 = Rect2()  ## the free rect in viewport px
@@ -35,6 +41,10 @@ var vs: Vector2 = Vector2(1920.0, 1080.0)
 var fov_deg: float = 46.0
 var target: Vector3 = Vector3(0.0, 0.7, 0.0)
 var look_shift: float = 0.0
+var near_dist: float = 2.5  ## the nearest the lens may stand to the turntable axis for this car
+## Degrees added to every view's pitch (negative: lower camera). The garage sets it per screen; the result stays above PITCH_FLOOR.
+var pitch_off: float = 0.0
+var behind: bool = false  ## the last screen_rect() found a point at or behind the lens plane: that pose is invalid
 
 
 func configure(pts: PackedVector3Array, viewport_size: Vector2, fov: float, aim: Vector3, look: float, free_rect: Rect2) -> void:
@@ -44,6 +54,10 @@ func configure(pts: PackedVector3Array, viewport_size: Vector2, fov: float, aim:
 	target = aim
 	look_shift = look
 	rect = free_rect
+	var r2: float = 0.0
+	for p: Vector3 in pts:
+		r2 = maxf(r2, Vector2(p.x - aim.x, p.z - aim.z).length_squared())
+	near_dist = sqrt(r2) + NEAR_AIR_M
 
 
 ## Camera transform for an orbit pose plus an aim shift (per metre of distance, right and up).
@@ -61,16 +75,19 @@ func shift_per_px() -> float:
 
 
 ## Screen bounds (viewport px) of the silhouette seen from an orbit pose. yaw is relative to the car (the world yaw minus
-## the stand's turn). Own pinhole, vertical fov, keep height.
+## the stand's turn). Own pinhole, vertical fov, keep height. A point at or behind the lens plane is an invalid pose: `behind`
+## is set and the box is the whole plane, never a guess from a clamped depth.
 func screen_rect(yaw: float, pitch: float, d: float, sh: Vector2) -> Rect2:
 	var k: float = vs.y * 0.5 / tan(deg_to_rad(fov_deg) * 0.5)
 	var inv: Transform3D = pose_xform(target, look_shift, yaw, pitch, d, sh).affine_inverse()
 	var half: Vector2 = vs * 0.5
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
+	behind = false
 	for c: Vector3 in points:
 		var q: Vector3 = inv * c
-		if q.z > -0.1:  # a point at or behind the lens: the lens is inside the car, so the box is as big as can be
+		if q.z > -NEAR_PLANE_M:
+			behind = true
 			return Rect2(-1.0e6, -1.0e6, 2.0e6, 2.0e6)
 		var s: Vector2 = half + Vector2(q.x, -q.y) / -q.z * k
 		lo = lo.min(s)
@@ -83,44 +100,59 @@ func fill_of(r: Rect2) -> float:
 	return maxf(r.size.x / maxf(rect.size.x, 1.0), r.size.y / maxf(rect.size.y, 1.0))
 
 
-## Distance and centring shift (x = d, y/z = aim shift right/up) at which the box fills `want` of the rect. 1 / fill is
-## near-linear in d (pinhole), so after one ratio step the distance follows a secant: the plain ratio step d * f / want
-## overshoots when the lens is close to a long car (front view) and rings instead of settling.
-func solve(yaw: float, pitch: float, want: float, d0: float, sh0: Vector2 = Vector2.ZERO) -> Vector3:
-	var d: float = d0
+## Share of the rect on one axis ("w" or "h").
+func axis_fill(r: Rect2, axis: String) -> float:
+	return r.size.x / maxf(rect.size.x, 1.0) if axis == "w" else r.size.y / maxf(rect.size.y, 1.0)
+
+
+## 1 when the box is exactly at the view's aim on its axis or at CAP_OTHER on the other, whichever is nearer the rect's edge.
+func _norm(r: Rect2, axis: String, want: float) -> float:
+	var a: float = axis_fill(r, axis)
+	var o: float = axis_fill(r, "h" if axis == "w" else "w")
+	return maxf(a / want, o / CAP_OTHER)
+
+
+## Distance and centring shift (x = d, y/z = aim shift right/up) at which the box reaches `want` on `axis` without passing
+## CAP_OTHER on the other. 1 / fill is near-linear in d (pinhole), so after one ratio step the distance follows a secant: the
+## plain ratio step overshoots when the lens is close to a long car (front view) and rings instead of settling.
+func solve(yaw: float, pitch: float, axis: String, want: float, d0: float, sh0: Vector2 = Vector2.ZERO) -> Vector3:
+	var d: float = maxf(d0, near_dist)
 	var sh: Vector2 = sh0
 	var per_px: float = shift_per_px()
 	var prev_d: float = 0.0
 	var prev_inv: float = 0.0
 	for _i: int in SOLVE_STEPS:
 		var r: Rect2 = screen_rect(yaw, pitch, d, sh)
+		if behind:
+			d *= 1.5
+			continue
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			break
-		if r.size.x > 1.0e6:  # lens inside the car: back off, leave the aim alone
-			d *= 2.0
-			continue
-		var f: float = fill_of(r)
+		var f: float = _norm(r, axis, want)
 		var off: Vector2 = r.get_center() - rect.get_center()
-		if absf(f - want) < 0.001 and off.length() < 0.5:
+		if absf(f - 1.0) < 0.003 and off.length() < 1.5:
 			break
 		var inv: float = 1.0 / f
-		var nd: float = d * clampf(f / want, 0.5, 2.0)
+		var nd: float = d * clampf(f, 0.5, 2.0)
 		if prev_d > 0.0 and absf(d - prev_d) > 0.0001:
 			var slope: float = (inv - prev_inv) / (d - prev_d)
 			if slope > 0.0001:
-				nd = d + (1.0 / want - inv) / slope
+				nd = d + (1.0 - inv) / slope
 		prev_d = d
 		prev_inv = inv
-		d = maxf(clampf(nd, d * 0.5, d * 2.0), MIN_DIST_M)
+		d = maxf(clampf(nd, d * 0.5, d * 2.0), near_dist)
 		sh += Vector2(off.x, -off.y) * per_px
 	return Vector3(d, sh.x, sh.y)
 
 
-## Fits one preset view: tries its yaws and keeps the one whose box fills the rect most evenly (the lesser axis fill is the
-## largest), so a wide, short rect gets a more side-on 3/4 and a squarer one a more frontal one. Returns the pose
-## (yaw, pitch, fov), the distance and the centring shift.
+## Fits one preset view: tries its yaws and keeps the one that reaches the view's aim best. Returns the pose (yaw, pitch,
+## fov), the distance, the centring shift, the box's two axis fills and `limited` (the aim was not reachable inside CAP_OTHER
+## with this car's proportions on this rect, so the view stopped at the cap).
 func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -> Dictionary:
 	var spec: Dictionary = VIEW_FIT[view]
+	var axis: String = spec["axis"]
+	var want: float = spec["want"]
+	var pitch: float = maxf(float(spec["pitch"]) + pitch_off, PITCH_FLOOR) if pitch_off != 0.0 else float(spec["pitch"])
 	var saved_fov: float = fov_deg
 	var best: Dictionary = {}
 	var best_score: float = -1.0
@@ -131,43 +163,45 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 		best = {}
 		best_score = -1.0
 		for yaw: float in spec["yaws"]:
-			var fit: Vector3 = solve(yaw - turn, float(spec["pitch"]), FILL_TARGET, d0)
-			var r: Rect2 = screen_rect(yaw - turn, float(spec["pitch"]), fit.x, Vector2(fit.y, fit.z))
-			var score: float = minf(r.size.x / maxf(rect.size.x, 1.0), r.size.y / maxf(rect.size.y, 1.0))
+			var fit: Vector3 = solve(yaw - turn, pitch, axis, want, d0)
+			var r: Rect2 = screen_rect(yaw - turn, pitch, fit.x, Vector2(fit.y, fit.z))
+			var a: float = axis_fill(r, axis)
+			var score: float = minf(a, want) - 0.001 * axis_fill(r, "h" if axis == "w" else "w")
 			if fit.x <= max_d and score > best_score:
 				best_score = score
-				best = {"yaw": yaw, "pitch": float(spec["pitch"]), "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z)}
+				best = {"yaw": yaw, "pitch": pitch, "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z), "axis_fill": a, "limited": a < float(spec["lo"]) - 0.005}
 		if not best.is_empty():
 			break
 	if best.is_empty():  # even the default lens is out of room: the nearest yaw at the limit (the governor keeps it in the rect)
 		var yaw0: float = float(spec["yaws"][0])
 		fov_deg = 46.0
-		var fit0: Vector3 = solve(yaw0 - turn, float(spec["pitch"]), FILL_TARGET, d0)
-		best = {"yaw": yaw0, "pitch": float(spec["pitch"]), "fov": 46.0, "dist": fit0.x, "shift": Vector2(fit0.y, fit0.z)}
+		var fit0: Vector3 = solve(yaw0 - turn, pitch, axis, want, d0)
+		best = {"yaw": yaw0, "pitch": pitch, "fov": 46.0, "dist": fit0.x, "shift": Vector2(fit0.y, fit0.z), "axis_fill": 0.0, "limited": true}
 	fov_deg = saved_fov
 	return best
 
 
-## One per-frame check of a camera pose: centres the box in the rect and keeps its fill between FILL_FAR and FILL_NEAR.
-## Returns (d, shift.x, shift.y); d differs from the input only when the box left its limits.
+## One per-frame check of a camera pose: centres the box in the rect and keeps its fill between FILL_FAR and FILL_NEAR, and
+## the lens outside the car (near_dist, and a point behind the lens plane forces the camera back). Returns (d, shift.x,
+## shift.y); d differs from the input only when the pose left its limits.
 func govern(yaw: float, pitch: float, d0: float, sh0: Vector2, ease: float = 1.0) -> Vector3:
-	var d: float = d0
+	var d: float = maxf(d0, near_dist)
 	var sh: Vector2 = sh0
 	var per_px: float = shift_per_px()
 	for _i: int in 12:
 		var r: Rect2 = screen_rect(yaw, pitch, d, sh)
+		if behind:
+			d *= 1.5
+			continue
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			break
-		if r.size.x > 1.0e6:
-			d *= 2.0
-			continue
 		var f: float = fill_of(r)
 		var off: Vector2 = r.get_center() - rect.get_center()
 		var nd: float = d
 		if f > FILL_NEAR:
 			nd = d * minf(f / FILL_NEAR, 2.0)
 		elif f < FILL_FAR:
-			nd = maxf(d * maxf(f / FILL_FAR, 0.5), MIN_DIST_M)
+			nd = maxf(d * maxf(f / FILL_FAR, 0.5), near_dist)
 		else:
 			sh += Vector2(off.x, -off.y) * per_px  # centre only once the distance is in range: far off it, the offset is perspective noise
 		if nd == d and off.length() < 1.0:
@@ -176,7 +210,7 @@ func govern(yaw: float, pitch: float, d0: float, sh0: Vector2, ease: float = 1.0
 	if ease < 1.0 and d == d0:  # a pan (the free rect moved) glides while the box stays inside; a limit snaps
 		var soft: Vector2 = sh0.lerp(sh, ease)
 		var rs: Rect2 = screen_rect(yaw, pitch, d, soft)
-		if rect.encloses(rs) and fill_of(rs) <= FILL_NEAR:
+		if not behind and rect.encloses(rs) and fill_of(rs) <= FILL_NEAR:
 			sh = soft
 	return Vector3(d, sh.x, sh.y)
 
@@ -186,10 +220,7 @@ func govern(yaw: float, pitch: float, d0: float, sh0: Vector2, ease: float = 1.0
 static func collect(car: Node3D, base: Transform3D, mirror_bit: int) -> PackedVector3Array:
 	var to_local: Transform3D = car.global_transform.affine_inverse()
 	var cells: Dictionary = {}
-	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
-		var mi: MeshInstance3D = n as MeshInstance3D
-		if mi.mesh == null or not mi.is_visible_in_tree() or String(mi.name).begins_with("col") or (mi.layers & mirror_bit) != 0:
-			continue
+	for mi: MeshInstance3D in _meshes(car, mirror_bit):
 		var xf: Transform3D = base * to_local * mi.global_transform
 		for s: int in mi.mesh.get_surface_count():
 			for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
@@ -198,8 +229,29 @@ static func collect(car: Node3D, base: Transform3D, mirror_bit: int) -> PackedVe
 	return PackedVector3Array(cells.values())
 
 
-## Convex-hull stand-in: the farthest point along each of SUPPORT_DIRS evenly spread directions (a Fibonacci sphere). The
-## screen box of a hull is the box of its vertices, and 512 directions land within 1 % of the full set (measured on five cars;
+static func _meshes(car: Node3D, mirror_bit: int) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree() or String(mi.name).begins_with("col") or (mi.layers & mirror_bit) != 0:
+			continue
+		out.append(mi)
+	return out
+
+
+## Geometry signature of the car as shown: which meshes are visible and their surface counts. A kit, a spoiler or a body swap
+## changes it, a paint or rim colour does not. Mesh positions are left out on purpose: the idle body motion and the wheels move
+## them every frame, which made the signature differ on every call and re-sampled the car each time (120+ ms).
+static func signature(car: Node3D, mirror_bit: int) -> int:
+	var h: int = 17
+	for mi: MeshInstance3D in _meshes(car, mirror_bit):
+		h = (h * 31 + mi.mesh.get_instance_id()) & 0x7fffffffffff
+		h = (h * 31 + mi.mesh.get_surface_count()) & 0x7fffffffffff
+	return h
+
+
+## Farthest point along each of SUPPORT_DIRS evenly spread directions (a Fibonacci sphere): a convex-hull stand-in. The screen
+## box of a hull is the box of its vertices, and 512 directions land within 1 % of the full set (measured on five cars;
 ## radial bins missed up to 7 %).
 static func reduce(pts: PackedVector3Array) -> PackedVector3Array:
 	if pts.is_empty():
@@ -228,9 +280,22 @@ static func reduce(pts: PackedVector3Array) -> PackedVector3Array:
 	return PackedVector3Array(seen.keys())
 
 
-## Cached by car id (geometry does not change with paint or rims).
+## Cached by car id and geometry signature, at most cache_cars cars (least recently used goes first); a changed geometry
+## (kit, spoiler) is sampled again. The garage empties it on exit (clear_cache).
 static func cached(id: String, car: Node3D, base: Transform3D, mirror_bit: int, reduced: bool = true) -> PackedVector3Array:
-	if not _full_cache.has(id):
-		_full_cache[id] = collect(car, base, mirror_bit)
-		_hull_cache[id] = reduce(_full_cache[id])
-	return _hull_cache[id] if reduced else _full_cache[id]
+	var sig: int = signature(car, mirror_bit)
+	var e: Dictionary = _full_cache.get(id, {})
+	if e.is_empty() or int(e["sig"]) != sig:
+		var full: PackedVector3Array = collect(car, base, mirror_bit)
+		e = {"sig": sig, "full": full, "hull": reduce(full)}
+		_full_cache[id] = e
+	_lru.erase(id)
+	_lru.append(id)
+	while _lru.size() > cache_cars:
+		_full_cache.erase(_lru.pop_front())
+	return e["hull"] if reduced else e["full"]
+
+
+static func clear_cache() -> void:
+	_full_cache.clear()
+	_lru.clear()
