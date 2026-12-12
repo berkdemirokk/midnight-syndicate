@@ -175,8 +175,8 @@ const TRACK_HOURS: Dictionary = {
 		"ambient_color": Color(0.10, 0.11, 0.17), "ambient_energy": 0.8, "glow_threshold": 1.0, "fog_color": Color(0.063, 0.102, 0.18),
 		# Fix round: the moon stands behind the camera, so every visible cloud took cloud_dark x0.55 and read as black smoke holes;
 		# grey-blue cloud above the zenith value and less cover give the concept's city-lit cloud over a royal-blue night.
-		"night_sky": {"zenith_colour": Color(0.07, 0.13, 0.38), "horizon_colour": Color(0.15, 0.22, 0.46), "glow_colour": Color(0.22, 0.14, 0.1), "glow_height": 0.05,
-			"cloud_cover": 0.35, "cloud_dark": Color(0.22, 0.27, 0.46), "cloud_lit": Color(0.3, 0.36, 0.55), "lining_energy": 0.3}}},
+		"night_sky": {"zenith_colour": Color(0.02, 0.035, 0.13), "horizon_colour": Color(0.07, 0.1, 0.22), "glow_colour": Color(0.22, 0.14, 0.1), "glow_height": 0.05,  # rc-districts 2026-12-12: deep navy, was royal blue
+			"cloud_cover": 0.3, "cloud_dark": Color(0.1, 0.13, 0.25), "cloud_lit": Color(0.17, 0.21, 0.36), "lining_energy": 0.3}}},
 	# Dolapdere night (2026-12-08 lead merge): the hero pass grade (ambient 0.3, exposure 0.86) + the Yildirim anti-column wet settings (mirror 0.55, vertical streak off)
 	# Feel-first (2026-12-08, owner after the iPhone test: open streets, not dark canyons): ambient 0.3 -> 0.42, exposure 0.86 -> 0.92 so the
 	# facades read as buildings, not one black mass on the phone; the wet-road values stay as they were.
@@ -184,7 +184,7 @@ const TRACK_HOURS: Dictionary = {
 		# Dolapdere day was overcast (owner bar 2026-12-07); after the iPhone test (2026-12-08) the owner wants it bright, warm and
 		# saturated: a warm afternoon sun high enough to reach the valley street, a clear blue sky with a warm horizon haze
 		"day": {"sun_energy": 3.5, "sun_elevation_deg": 44.0, "sun_color": Color(1.0, 0.88, 0.7), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
-			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.1, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.4,
+			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.1, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.22, "fog_color": Color(0.74, 0.8, 0.9),  # rc-districts 2026-12-12: the 0.4 fog read as a purple smog sky
 			"sky": {"zenith_colour": Color(0.06, 0.24, 0.68), "horizon_colour": Color(0.8, 0.8, 0.82), "cloud_cover": 0.35,
 				"haze_colour": Color(0.92, 0.86, 0.78), "haze_amount": 0.38}},
 		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
