@@ -30,6 +30,8 @@ const LIFT_CAR: String = "bosfor_sahil"
 const AMBER: Color = Color(1.0, 0.68, 0.34)
 const TUBE: Color = Color(0.92, 0.97, 1.0)
 
+const BOARD_GROUP: StringName = &"wall_board"  ## signs, painted boards and lettering: tests keep them clear of the HUD text
+
 static var _lo: bool = false
 
 
@@ -41,6 +43,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	shell.rotation.y = ROOM_TURN
 	parent.add_child(shell)
 	_walls(shell)
+	_wall_relief(shell)
 	_columns_and_beams(shell)
 	_side_walls(shell)
 	_shutter_bay(shell)
@@ -247,6 +250,58 @@ static func _walls(shell: Node3D) -> void:
 	_commit(shell, "DadoLine", line, _plain(Color(0.62, 0.58, 0.46), 0.6))
 
 
+## Relief and a light gradient on the three big walls: poured-concrete formwork joints (vertical seams every 2.9 m, two
+## horizontal pour lines) that catch the lamps, and a soft black falloff toward the ceiling and the room corners.
+static func _wall_relief(shell: Node3D) -> void:
+	var d: float = ROOM_BACK + ROOM_FRONT
+	var zc: float = (ROOM_FRONT - ROOM_BACK) * 0.5
+	var seams := _tool()
+	for yy: float in [2.6, 3.95]:
+		_box(seams, Vector3(0, yy, -ROOM_BACK + 0.012), Vector3(ROOM_HALF_W * 2.0, 0.035, 0.03))
+		_box(seams, Vector3(-ROOM_HALF_W + 0.012, yy, zc), Vector3(0.03, 0.035, d))
+		_box(seams, Vector3(ROOM_HALF_W - 0.012, yy, zc), Vector3(0.03, 0.035, d))
+	for i: int in 7:
+		var x: float = -8.7 + 2.9 * i
+		_box(seams, Vector3(x, 3.0, -ROOM_BACK + 0.012), Vector3(0.035, 3.6, 0.03))
+	for i: int in 8:
+		var z: float = -8.7 + 2.5 * i
+		_box(seams, Vector3(-ROOM_HALF_W + 0.012, 3.0, z), Vector3(0.03, 3.6, 0.035))
+		_box(seams, Vector3(ROOM_HALF_W - 0.012, 3.0, z), Vector3(0.03, 3.6, 0.035))
+	_commit(shell, "WallSeams", seams, _plain(Color(0.07, 0.072, 0.075), 0.9))
+	# the gradient: black with alpha, darker up high and toward the ends of each wall (vertex colours, one mesh)
+	var st := _tool()
+	var walls: Array = [
+		[Vector3(-ROOM_HALF_W, 0, -ROOM_BACK + 0.02), Vector3(1, 0, 0), ROOM_HALF_W * 2.0],
+		[Vector3(-ROOM_HALF_W + 0.02, 0, ROOM_FRONT), Vector3(0, 0, -1), d],
+		[Vector3(ROOM_HALF_W - 0.02, 0, -ROOM_BACK), Vector3(0, 0, 1), d],
+	]
+	for wl: Array in walls:
+		var o: Vector3 = wl[0]
+		var dir: Vector3 = wl[1]
+		var len: float = wl[2]
+		var cols: int = 6
+		for c: int in cols:
+			var t0: float = float(c) / cols
+			var t1: float = float(c + 1) / cols
+			var e0: float = 0.5 * pow(absf(t0 * 2.0 - 1.0), 2.0)  # extra darkness toward both ends
+			var e1: float = 0.5 * pow(absf(t1 * 2.0 - 1.0), 2.0)
+			var p0: Vector3 = o + dir * len * t0
+			var p1: Vector3 = o + dir * len * t1
+			var nrm: Vector3 = dir.cross(Vector3.UP)
+			var q: Array = [[p0, 0.0 + e0 * 0.5], [p1, 0.0 + e1 * 0.5], [p1 + Vector3(0, ROOM_H, 0), 0.55 + e1 * 0.4], [p0 + Vector3(0, ROOM_H, 0), 0.55 + e0 * 0.4]]
+			for idx: int in [0, 1, 2, 0, 2, 3]:
+				st.set_color(Color(0, 0, 0, clampf(float(q[idx][1]), 0.0, 0.9)))
+				st.set_normal(nrm)
+				st.add_vertex(q[idx][0])
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.vertex_color_use_as_albedo = true
+	gm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	gm.no_depth_test = false
+	_commit(shell, "WallGradient", st, gm)
+
+
 ## Concrete columns with a yellow-black guard at the foot, and an I-beam lintel across the back wall.
 static func _columns_and_beams(shell: Node3D) -> void:
 	var conc: StandardMaterial3D = _pbr("concrete_wall_006/", Color(0.72, 0.7, 0.66), 0.35, 0.6)
@@ -312,7 +367,7 @@ static func _shutter_bay(shell: Node3D) -> void:
 	sign_m.emission_texture = sign_m.albedo_texture
 	sign_m.emission = Color(1, 1, 1)
 	sign_m.emission_energy_multiplier = 0.45
-	_quad(shell, "WallSign", Vector2(SIGN_W, SIGN_W * 0.25), Vector3(SIGN_X, SIGN_Y, zb + 0.05), Vector3(0, 0, 1), sign_m)
+	_quad(shell, "WallSign", Vector2(SIGN_W, SIGN_W * 0.25), Vector3(SIGN_X, SIGN_Y, zb + 0.05), Vector3(0, 0, 1), sign_m).add_to_group(BOARD_GROUP)
 	var arm := _tool()
 	_box(arm, Vector3(SIGN_X, SIGN_Y + 0.5, zb + 0.35), Vector3(0.04, 0.04, 0.6))
 	_ball(arm, Vector3(SIGN_X, SIGN_Y + 0.43, zb + 0.62), 0.07)
@@ -334,6 +389,7 @@ static func _label(shell: Node3D, text: String, pos: Vector3, size_m: float, col
 	l.double_sided = false
 	l.position = pos
 	l.rotation.y = rot_y
+	l.add_to_group(BOARD_GROUP)
 	shell.add_child(l)
 	return l
 
@@ -621,6 +677,7 @@ static func _kit_front(n: Node3D, zb: float) -> void:
 ## Hand-painted trade boards from the Dolapdere atlas (4 x 2 cells), one mesh.
 static func _boards(n: Node3D, zb: float, cells: Array, at: Array) -> void:
 	var st := _tool()
+	var boxes: Array = []
 	for i: int in cells.size():
 		var cell: int = int(cells[i][0])
 		var p: Vector3 = at[i]
@@ -629,6 +686,7 @@ static func _boards(n: Node3D, zb: float, cells: Array, at: Array) -> void:
 		var h: float = 0.62
 		var z: float = zb + 0.05
 		_face(st, Vector3(p.x - h, p.y - h, z), Vector3(p.x + h, p.y - h, z), Vector3(p.x + h, p.y + h, z), Vector3(p.x - h, p.y + h, z), Vector3(0, 0, 1), Rect2(u, v + 0.5, 0.25, -0.5))
+		boxes.append(AABB(Vector3(p.x - h, p.y - h, z - 0.01), Vector3(2.0 * h, 2.0 * h, 0.02)))
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _tex("res://assets/world/istanbul_dolapdere/dd_blades.png")
 	m.roughness = 0.8
@@ -637,7 +695,9 @@ static func _boards(n: Node3D, zb: float, cells: Array, at: Array) -> void:
 	m.emission = Color(1, 1, 1)
 	m.emission_energy_multiplier = 0.3
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_commit(n, "Boards", st, m)
+	var mi: MeshInstance3D = _commit(n, "Boards", st, m)
+	mi.set_meta("board_aabbs", boxes)  # one box a board, in the mesh's space
+	mi.add_to_group(BOARD_GROUP)
 
 
 ## A wall lamp: a small emissive head on a bracket and, outside the Low preset, a warm spot washing the wall below it, so the
