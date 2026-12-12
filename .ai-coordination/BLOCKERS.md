@@ -1,3 +1,10 @@
+## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
+
+Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.
+
+No iPhone test. No TestFlight upload. Desktop shutdown reported 7 texture RIDs, plus 4 ObjectDB instances and 2 resources after the mixed series. City freed textures 494.4 → 506.2 MiB on revisit. Initial lens compensation failed 236 collection views. The revised solver passed the targeted sweep. Board diagnostics still list HUD overlaps. No release sign-off.
+
+<!-- earlier -->
 # Blockers
 
 | # | Blocker | Since | Who can unblock |

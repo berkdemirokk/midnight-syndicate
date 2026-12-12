@@ -1,3 +1,20 @@
+## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
+
+Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.
+
+- garage_fixed — == 14 tests, 0 failed ==
+- pregarage — [CAPTURE] scenario=garage_aaa shots=15 errors=0 exit=0
+- postgarage — [CAPTURE] scenario=garage_aaa shots=15 errors=0 exit=0
+- precoast — [CAPTURE] scenario=ortakoy_benchmark shots=5 errors=0 exit=0
+- postcoast — [CAPTURE] scenario=ortakoy_benchmark shots=5 errors=0 exit=0
+- reel — CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+- [build-windows](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032100648) in_progress
+- [ci](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032098058) in_progress
+- [blender-assets](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032097948) in_progress
+- [build-ios (manual, macOS)](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032097643) in_progress
+- [career-bot](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032097945) in_progress
+
+<!-- earlier -->
 # Evidence index
 
 Every image listed is a real in-game GPU capture from the capture harness, taken on the dev PC (RTX 5060 Ti, desktop). None is from an iPhone.
@@ -32,3 +49,4 @@ The exception is the owner concept image docs/art/OWNER_TARGET_GARAGE_2026-12-12
 ## Performance (desktop proxy, NOT iPhone)
 - Garage, phone profile: max 300 draws, 182k primitives, min 215 fps.
 - RC race, Low preset, 7 districts: p50 16.0-16.6 ms, p99 31.1-31.5 ms. Load 3.5-8.0 s; Taksim is slowest at 8.0 s.
+Local review assets in docs/art/review/asta3 include GPU.csv and Before-After.jpg (left baseline, right integration). Static coast views captured the loading overlay and are excluded from visual acceptance.

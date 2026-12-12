@@ -1,3 +1,12 @@
+## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
+
+Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.
+
+1. Repeat both 10-load runs on the integrated SHA with --hold=5 and --verbose. Check cross-track exit references and compare City on visits 1 and 9. Trace texture owners and shared menu retention before changing compression.
+2. Exercise garage → race → garage and wheel swaps. Recheck HUD overlaps on modify, upgrades, paint and rims. Review the three flagships on device, especially Kagero sill and Lumessa shoulder and rear lamps. Rebuild Aurelion from Blender and compare against the edited GLBs.
+3. Complete driving, sound, collision, traffic and pursuit review, sustained device profiling and TR/EN/ES/CA checks. Keep TestFlight gated by Berk.
+
+<!-- earlier -->
 # Task queue
 
 Prioritised. Gates are sequential.

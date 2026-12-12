@@ -1,3 +1,10 @@
+## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
+
+Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.
+
+4ba17a7d releases wheel mesh pins, samples frame times and applies the selected finish in races. ff2248c8 adds 24 triangles per Aurelion LOD 0–2 for splitter supports. 85442ec7 adjusts the garage camera and lens, Bosphorus wet asphalt and daylight nitro. Blocked free poses 37 → 0. Local tests 37 product, 18 gap, 25 FX passed. Asset validation 1779/0.
+
+<!-- earlier -->
 # Project state — 2026-12-12 18:10
 
 **Game:** STREET EMPIRE, an original arcade street racer. Engine Godot 4.7.2, Mobile renderer, landscape, iOS-first, offline.
