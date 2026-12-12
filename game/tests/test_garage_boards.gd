@@ -24,6 +24,7 @@ func test_wall_boards_clear_of_the_hud_text() -> void:
 	var hidden: int = 0
 	var ceil_hits: int = 0
 	var hid_by: Dictionary = {}
+	var hid_view: Dictionary = {}
 	for size: Vector2i in SIZES:
 		MSTheme.set_phone(size.x > 2500)
 		var sv := SubViewport.new()
@@ -77,14 +78,16 @@ func test_wall_boards_clear_of_the_hud_text() -> void:
 							if bool(n.get_meta("board_hidden", false)):
 								hidden += 1
 								hid_by[str(n.name)] = int(hid_by.get(str(n.name), 0)) + 1
-								if str(n.name) in ["WallSign", "Label_ÇAY OC"]:
-									print("HID %s %s %s %s %s" % [n.name, size, screen, view, r])
+								var key: String = "%s|%s" % [n.name, view]
+								hid_view[key] = int(hid_view.get(key, 0)) + 1
 							else:
 								_fail("%s %s %s: board %s %s overlaps the HUD and is not hidden" % [size, screen, view, n.name, r])
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)
 	check(onscreen > 0, "some boards are on screen in some view (%d)" % onscreen)
+	print("BOARDS by view: %s" % [hid_view])
 	check(ceil_hits > 0, "ceiling fixtures do reach the top bar in some view, so the fade matters (%d)" % ceil_hits)
+	print("CEIL hits %d" % ceil_hits)
 	print("BOARDS hidden %d of %d on-screen board boxes: %s" % [hidden, onscreen, hid_by])
 	check(_reported == 0, "%d board/HUD overlaps (%d pair checks, %d boards on screen)" % [_reported, checked, onscreen])

@@ -77,7 +77,7 @@ static func node_rects(n: Node, cam: Camera3D, vs: Vector2) -> Array[Rect2]:
 			hi = hi.max(sp)
 		if seen == 0:
 			continue
-		var r := Rect2(lo, hi - lo).intersection(Rect2(Vector2.ZERO, vs))
+		var r := Rect2(lo, hi - lo).abs().intersection(Rect2(Vector2.ZERO, vs))
 		if r.has_area():
 			out.append(r)
 	return out
