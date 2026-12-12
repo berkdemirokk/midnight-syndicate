@@ -53,6 +53,7 @@ var _yaw_vel: float = 0.0
 var _pitch_vel: float = 0.0
 var _idle: float = 0.0
 var _preset_active: bool = false
+var is_free: bool = false  ## the user has orbited or zoomed since the last preset or jump
 var _preset_t: float = 0.0
 var _from: Vector3 = Vector3.ZERO
 var _to: Vector3 = Vector3.ZERO
@@ -90,6 +91,7 @@ func set_pose(y: float, p: float, d: float) -> void:
 	_yaw_vel = 0.0
 	_pitch_vel = 0.0
 	_preset_active = false
+	is_free = false
 
 
 ## Starts an eased transition to a named preset. Returns false for an unknown name.
@@ -101,6 +103,7 @@ func go_preset(name: String) -> bool:
 	_to = Vector3(float(p["yaw"]), float(p["pitch"]), float(p["dist"]))
 	_preset_t = 0.0
 	_preset_active = true
+	is_free = false
 	_yaw_vel = 0.0
 	_pitch_vel = 0.0
 	touch()
@@ -134,6 +137,7 @@ func fit_dist(y: float) -> float:
 ## One drag step in screen pixels (positive x moves the content right). Cancels a preset transition.
 func drag(px: Vector2) -> void:
 	_preset_active = false
+	is_free = true
 	var dy: float = -px.x * DRAG_RAD_PER_PX
 	var dp: float = px.y * DRAG_DEG_PER_PX
 	_yaw_t += dy
@@ -146,6 +150,7 @@ func drag(px: Vector2) -> void:
 ## Keyboard and pad orbit: moves the yaw and pitch targets directly (radians and degrees). Cancels a preset.
 func nudge(dyaw: float, dpitch_deg: float) -> void:
 	_preset_active = false
+	is_free = true
 	_yaw_t += dyaw
 	_pitch_t = clamp_pitch(_pitch_t + dpitch_deg, min_pitch, max_pitch)
 	touch()
@@ -154,8 +159,16 @@ func nudge(dyaw: float, dpitch_deg: float) -> void:
 ## Multiplies the distance target. factor below 1 zooms in. Cancels a preset transition.
 func zoom(factor: float) -> void:
 	_preset_active = false
+	is_free = true
 	_dist_t = clamp_dist(_dist_t * factor, min_dist, max_dist)
 	touch()
+
+
+## The framing check (garage.gd) moved the camera: current distance and its target both jump to d, so a pinch or wheel
+## past a limit does not wind up, and a preset in flight keeps its pose.
+func set_dist_now(d: float) -> void:
+	dist = d
+	_dist_t = d
 
 
 func touch() -> void:
