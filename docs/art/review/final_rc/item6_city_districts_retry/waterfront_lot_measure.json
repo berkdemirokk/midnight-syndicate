@@ -1,0 +1,45 @@
+{
+  "name": "waterfront_lot_measure",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 189,
+    "draw_calls_min": 189,
+    "driver": "vulkan",
+    "fps": 660.341,
+    "frame_ms_avg": 1.514,
+    "frame_ms_p95": 1.658,
+    "frame_ms_p99": 1.778,
+    "frames": 300,
+    "objects": 189,
+    "os": "Windows",
+    "primitives": 102428,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 528.001,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "city_districts"
+}
