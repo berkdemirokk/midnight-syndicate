@@ -121,7 +121,7 @@ func test_garage_carousel() -> void:
 	check(not bool(s["owned"]) and int(s["price"]) == 3000 and str(s["block"]) == "", "shop state of an unowned car")
 	var tab_cars: int = 0
 	for n: Node in g.find_children("*", "Node", true, false):
-		if n is CarLod:
+		if n is CarLod and g.get_node("Pivot").is_ancestor_of(n):  # the workshop's lift car is set dressing, not a turntable car
 			tab_cars += 1
 	check(tab_cars == 1, "exactly one car on the turntable, got %d" % tab_cars)
 	check(not g.commit_paint(Color.BLUE), "unowned car cannot be painted")
