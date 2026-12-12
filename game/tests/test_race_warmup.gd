@@ -133,13 +133,13 @@ func test_rig_has_a_second_ghost_set_ahead() -> void:
 	var specs: Array[Dictionary] = [{"src": src, "xf": Transform3D.IDENTITY}]
 	var rig := Node3D.new()
 	RaceWarmup._build_rig(rig, specs, [] as Array[Light3D], null)
-	check(rig.get_child_count() == 2, "two ghost sets, got %d" % rig.get_child_count())
+	check(rig.get_child_count() == 3, "two ghost sets plus the fade set, got %d" % rig.get_child_count())
 	check(is_equal_approx((rig.get_child(1) as Node3D).position.z, -RaceWarmup.AHEAD_M), "second set sits AHEAD_M in front (-Z)")
 	RaceWarmup.ahead_set = false
 	var rig2 := Node3D.new()
 	RaceWarmup._build_rig(rig2, specs, [] as Array[Light3D], null)
 	RaceWarmup.ahead_set = true
-	check(rig2.get_child_count() == 1, "--noahead keeps one set")
+	check(rig2.get_child_count() == 2, "--noahead keeps one set plus the fade set")
 	src.free()
 	rig.free()
 	rig2.free()
@@ -163,7 +163,7 @@ func test_rig_duplicates_lamps_with_kind_and_scaled_reach() -> void:
 	var rig := Node3D.new()
 	host.add_child(rig)
 	RaceWarmup._build_rig(rig, specs, lamps, player)
-	check(rig.get_child_count() == 4, "2 ghost sets plus 2 lamps, got %d" % rig.get_child_count())
+	check(rig.get_child_count() == 5, "2 ghost sets, the fade set and 2 lamps, got %d" % rig.get_child_count())
 	var seen_omni: bool = false
 	var seen_spot: bool = false
 	for c: Node in rig.get_children():
@@ -198,7 +198,6 @@ func test_warm_up_draws_every_car_fx_material() -> void:
 		check(fx.sparks.burst_count > 0, "sparks not burst")  # a one-shot emitter's flag is not reliable headless
 		check(fx.sparks._debris.visible and fx.sparks._debris.emitting, "debris not drawn")
 		check(fx.smoke._emitters[0].emitting and fx.smoke._emitters[1].emitting, "tyre smoke not drawn")
-		check(fx.wind._emitter.emitting, "wind streaks not drawn")
 		var to_fx: Vector3 = fx.global_position - w._cam.global_position
 		check(to_fx.dot(-w._cam.global_basis.z) > 1.0, "FX sit behind the warm-up camera: culled, nothing compiles")
 	await cleanup([host])

@@ -34,6 +34,9 @@ func _rig(with_camera: bool) -> void:
 	if with_camera:
 		_cam = ChaseCamera.new()
 		_cam.target = _car
+		# a scratch store that is never written: the rig starts on DEFAULT_VIEW, whatever view the user's profile saved
+		# (a saved "bumper" put the hood test's camera 2.35 m out at the nose)
+		_cam.view_store_path = VIEW_UNSAVED_STORE
 		_nodes.append(add(_cam))
 
 
@@ -223,7 +226,7 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	check(_cam.nitro_kick > 0.9, "nitro kick eased to about 1 while nitro is active")
 	var fov_kick: float = _cam.fov - _cam.compute_base_fov()
 	metric("fov_nitro_kick_deg", fov_kick)
-	check(fov_kick > 4.0, "FOV rises further while nitro is active (deg)")
+	check(fov_kick > 2.0, "FOV rises further while nitro is active (deg; nitro_fov_kick 3 since 2026-12-11)")
 	check(_cam.fov <= _cam.fov_cap_deg() + 0.001, "FOV stays under the phone cap at speed plus nitro")
 	Input.action_release("nitro")
 	await frames(180)
@@ -675,6 +678,7 @@ func test_finish_orbit_circles_car_at_orbit_radius() -> void:
 
 
 const VIEW_TEST_STORE: String = "user://test_camera_view.cfg"
+const VIEW_UNSAVED_STORE: String = "user://test_camera_view_unsaved.cfg"  ## no test saves here: _rig starts on DEFAULT_VIEW
 
 
 func test_camera_view_cycles_and_is_saved() -> void:

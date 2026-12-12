@@ -33,7 +33,7 @@ const PART_KEYS: Dictionary = {"engine": "garage.part_engine", "tires": "garage.
 const PART_STAT: Dictionary = {"engine": "speed", "tires": "handling", "nitro": "nitro", "weight": "accel"}  ## the stat each part moves
 const STATS: PackedStringArray = ["speed", "accel", "handling", "nitro"]
 const STAT_KEYS: Dictionary = {"speed": "garage.stat_speed", "accel": "garage.stat_accel", "handling": "garage.stat_handling", "nitro": "garage.stat_nitro"}
-const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_grip", "nitro": "garage.unit_s"}
+const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_grip", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
 const VIEWS: PackedStringArray = ["front", "side", "rear34", "overview"]
 const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.view_side", "rear34": "garage.view_rear", "overview": "garage.view_overview"}
 const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
@@ -437,6 +437,8 @@ func _build_identity(ins: Vector4) -> void:
 	col.add_child(_brand)
 	_brand_tag = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.TITANIUM)
 	_brand_tag.name = "BrandTag"
+	_brand_tag.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long maker line ran past the column over the wall sign
+	_brand_tag.custom_minimum_size = Vector2(MSTheme.px(left_w()), 0.0)
 	_brand.add_child(_brand_tag)  # inside the badge: no extra row gap
 	var class_row := HBoxContainer.new()
 	class_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -643,7 +645,23 @@ func _fit_cards() -> void:
 	var divider: Control = _strip_row.get_node_or_null("ClassicsDivider") as Control
 	if divider != null:
 		divider.custom_minimum_size.x = cw  # card-sized: a narrower divider pushed the last card past the arrow (clipped name)
+	_fit_card_names(cw * 0.5 - MSTheme.px(14) - MSTheme.px(6))
 	_show_current_card.call_deferred()
+
+
+## Long model names (Arcturus Mk II, Tidewater Mk I) shrink to the card's text column instead of being cut mid-letter.
+func _fit_card_names(avail: float) -> void:
+	for id: String in _strip_ids:
+		_shrink_to_fit(((_cards[id] as Dictionary)["badge"] as BrandBadge).model_label(), MSTheme.px(24), avail)
+
+
+## Font size of lab: base, stepped down (to 60 % at most) until its text fits avail px. avail <= 0 (not laid out yet) keeps base.
+static func _shrink_to_fit(lab: Label, base: int, avail: float) -> void:
+	var font: Font = lab.get_theme_font("font")
+	var px: int = base
+	while avail > 0.0 and px > int(base * 0.6) and font.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > avail:
+		px -= 1
+	lab.add_theme_font_size_override("font_size", px)
 
 
 func _card_min_w() -> float:
@@ -730,7 +748,7 @@ func _strip_card(id: String) -> void:
 	b.pressed.connect(_jump_to.bind(id))
 	_strip_row.add_child(b)
 	_strip_ids.append(id)
-	_cards[id] = {"button": b, "state": st, "tick": tick}
+	_cards[id] = {"button": b, "state": st, "tick": tick, "badge": badge}
 
 
 func _build_panel(ins: Vector4) -> void:
@@ -1075,6 +1093,21 @@ func _upgrade_card(part: String) -> Button:
 	var delta := MSTheme.make_label("", "digits", MSTheme.px(16), MSTheme.GO)
 	delta.visible = not MSTheme.phone  # the phone card has no line to spare: the gain shows on the stat bars
 	name_col.add_child(delta)
+	var badge := PanelContainer.new()  # first-upgrade tutorial: a pearl tag on the lit card itself, not a line across the screen
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge_sb: StyleBoxFlat = MSTheme.card(MSTheme.PEARL, Color(0, 0, 0, 0), 0)
+	badge_sb.content_margin_left = MSTheme.px(4)
+	badge_sb.content_margin_right = MSTheme.px(4)
+	badge_sb.content_margin_top = MSTheme.px(2)
+	badge_sb.content_margin_bottom = MSTheme.px(2)
+	badge.add_theme_stylebox_override("panel", badge_sb)
+	var badge_l: Label = _keyed_label("garage.guided_badge", "bold", MSTheme.px(15), MSTheme.RED)
+	badge_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_l.clip_text = true  # a ribbon across the card: the label never widens the card past the panel; the type shrinks to fit
+	badge_l.resized.connect(func() -> void: _shrink_to_fit(badge_l, MSTheme.px(15), badge_l.size.x))
+	badge.add_child(badge_l)
+	badge.visible = false
+	col.add_child(badge)
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1084,20 +1117,20 @@ func _upgrade_card(part: String) -> Button:
 	lvl_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(lvl_row)
 	var pips := HBoxContainer.new()
-	pips.add_theme_constant_override("separation", maxi(2, MSTheme.px(3)))
+	pips.add_theme_constant_override("separation", maxi(3, MSTheme.px(4)))
 	pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pip_list: Array = []
 	for i: int in GameState.MAX_UPGRADE_LEVEL:
 		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(0.0, float(MSTheme.px(12)))
+		pip.custom_minimum_size = Vector2(0.0, float(MSTheme.px(18)))  # thick segments: 12 px read as hollow squares on the phone
 		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pips.add_child(pip)
 		pip_list.append(pip)
 	lvl_row.add_child(pips)
-	var lvl_label := MSTheme.make_label("", "digits", MSTheme.px(20), MSTheme.PEARL)
+	var lvl_label := MSTheme.make_label("", "digits", MSTheme.px(24), MSTheme.PEARL)
 	lvl_row.add_child(lvl_label)
 	var cta := MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.RED)
 	cta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1106,7 +1139,7 @@ func _upgrade_card(part: String) -> Button:
 	card.mouse_entered.connect(func() -> void: preview_requested.emit(part))
 	card.button_down.connect(func() -> void: preview_requested.emit(part))
 	card.mouse_exited.connect(func() -> void: preview_requested.emit(""))  ## the gain leaves with the pointer
-	_rows[part] = {"pips": pip_list, "price": price, "buy": card, "delta": delta, "level": lvl_label, "cta": cta}
+	_rows[part] = {"pips": pip_list, "price": price, "buy": card, "delta": delta, "level": lvl_label, "cta": cta, "icon": icon, "badge": badge, "badge_label": badge_l}
 	return card
 
 
@@ -1424,7 +1457,8 @@ func get_message() -> String:
 func _refresh_car(state: Dictionary) -> void:
 	var id: String = str(state.get("car_id", ""))
 	_car_class.text = _class_text(id, str(state.get("class", "street")))
-	_spec_line.text = str(state.get("spec_line", ""))
+	_spec_line.text = str(state.get("spec_line", "")).replace("  ·  ", " · ")  # tight dots: the wide ones wrapped "· V8" onto a line of its own
+	_shrink_to_fit(_spec_line, MSTheme.px(16), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
 	_tagline.text = str(state.get("tagline", ""))
 	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)
 	_spec_line.visible = not MSTheme.phone
@@ -1458,6 +1492,7 @@ func _refresh_car(state: Dictionary) -> void:
 func _refresh_stats(state: Dictionary) -> void:
 	var stats: Dictionary = state.get("stats", {})
 	var preview: Dictionary = state.get("preview", {})
+	var preview_raw: Dictionary = state.get("preview_values", {})
 	var raw: Dictionary = _raw_values(state)
 	for s: String in STATS:
 		var now: float = float(stats.get(s, 0.0))
@@ -1466,10 +1501,11 @@ func _refresh_stats(state: Dictionary) -> void:
 		var gained: bool = preview.has(s)
 		ghost.value = float(preview.get(s, now))
 		ghost.add_theme_stylebox_override("fill", _gain_fill(gained))
-		var full: float = float(GarageStats.FULL[s])
-		(_stat_values[s] as Label).text = _fmt(s, float(raw.get(s, now * full)))
+		(_stat_values[s] as Label).text = _fmt(s, float(raw.get(s, 0.0)))
 		var d: Label = _stat_deltas[s]
-		d.text = ("+" + _fmt(s, (float(preview[s]) - now) * full)) if gained else ""
+		# the number's own gain (a bar is no longer value / full): nothing when the number does not move
+		var gain: float = float(preview_raw.get(s, 0.0)) - float(raw.get(s, 0.0))
+		d.text = ("+" + _fmt(s, gain)) if gained and preview_raw.has(s) and gain > 0.0001 else ""
 
 
 func _refresh_parts(state: Dictionary) -> void:
@@ -1479,11 +1515,19 @@ func _refresh_parts(state: Dictionary) -> void:
 	var guided: String = guided_part()
 	for part: String in PARTS:
 		var row: Dictionary = _rows[part]
-		(row["buy"] as Button).theme_type_variation = &"PrimaryButton" if part == guided else &""
+		var lit: bool = part == guided
+		(row["buy"] as Button).theme_type_variation = &"PrimaryButton" if lit else &""
+		# Phone: every card keeps the ribbon's height (only the lit one shows it), so the 2x2 grid's levels and BUY line up.
+		# Desktop: the 150 px card has the gain line; the panel names the step below the cards.
+		(row["badge"] as Control).visible = MSTheme.phone
+		(row["badge"] as CanvasItem).modulate.a = 1.0 if lit else 0.0
+		var badge_l: Label = row["badge_label"]
+		_shrink_to_fit(badge_l, MSTheme.px(15), badge_l.size.x)  # the language may have changed the text
+		(row["icon"] as CanvasItem).modulate = MSTheme.PEARL if lit else MSTheme.RED  # a red icon vanished on the red card
 		var lvl: int = int(levels.get(part, 0))
 		var pips: Array = row["pips"]
 		for i: int in pips.size():
-			(pips[i] as Panel).add_theme_stylebox_override("panel", _pip_on() if i < lvl else _pip_off())
+			(pips[i] as Panel).add_theme_stylebox_override("panel", _pip_on(lit) if i < lvl else _pip_off(lit))
 		(row["level"] as Label).text = "%d/%d" % [lvl, pips.size()]
 		var price: Label = row["price"]
 		var buy: Button = row["buy"]
@@ -1614,9 +1658,9 @@ func _part_delta(part: String, state: Dictionary) -> String:
 		return ""
 	var levels: Dictionary = state.get("levels", {})
 	var stat: String = PART_STAT[part]
-	var now: Dictionary = GarageStats.compute(spec, levels)
-	var nxt: Dictionary = GarageStats.preview_next(spec, levels, part)
-	var gain: float = (float(nxt[stat]) - float(now[stat])) * float(GarageStats.FULL[stat])
+	var now: Dictionary = GarageStats.values(spec, levels)
+	var nxt: Dictionary = GarageStats.values(spec, GarageStats.next_levels(levels, part))
+	var gain: float = float(nxt[stat]) - float(now[stat])
 	return "+%s %s" % [_fmt(stat, gain), I18n.t(STAT_UNIT_KEYS[stat])]
 
 
@@ -1636,7 +1680,7 @@ func _fmt(s: String, v: float) -> String:
 	var txt: String = "%d" % roundi(v)
 	if s == "handling":
 		txt = "%.2f" % v
-	elif s != "speed":
+	elif s != "speed" and s != "nitro":
 		txt = "%.1f" % v
 	if Settings.language == "tr":
 		txt = txt.replace(".", ",")
@@ -1702,12 +1746,13 @@ func _gain_fill(on: bool) -> StyleBox:
 	return _fill_box(MSTheme.GO)
 
 
-func _pip_on() -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.RED, Color(0, 0, 0, 0), 0)
+## Level segments; on the lit (red) card they turn pearl on a dark track so they do not melt into the fill.
+func _pip_on(lit: bool = false) -> StyleBoxFlat:
+	return MSTheme.card(MSTheme.PEARL if lit else MSTheme.RED, Color(0, 0, 0, 0), 0)
 
 
-func _pip_off() -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.tint(MSTheme.TITANIUM, 0.35), Color(0, 0, 0, 0), 0)
+func _pip_off(lit: bool = false) -> StyleBoxFlat:
+	return MSTheme.card(Color(0, 0, 0, 0.3) if lit else MSTheme.tint(MSTheme.TITANIUM, 0.35), Color(0, 0, 0, 0), 0)
 
 
 func _show_page(p: String) -> void:

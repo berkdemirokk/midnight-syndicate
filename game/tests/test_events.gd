@@ -289,13 +289,75 @@ func test_long_career_list_keeps_selected_row_visible() -> void:
 	add(screen)
 	await frames(3)
 	check(screen.get_row_count() == 73, "all career events exist")
-	var capacity: int = EventSelect.PHONE_WINDOW_ROWS if MSTheme.phone else EventSelect.DESKTOP_WINDOW_ROWS
 	for i: int in [0, 11, 30, 0]:
 		screen.select(i)
-		await frames(2)
+		await frames(3)  # the list scrolls a frame after the cards it shows are laid out
 		check(screen.get_selected_id() == EventCatalog.id_at(i), "selection reachable: %d" % i)
 		check(screen.is_selected_row_visible(), "selected row visible: %d" % i)
-		check(screen.get_visible_row_count() == mini(capacity, screen.get_district_event_count()), "bounded event window in its district")
+		check(screen.get_visible_row_count() == screen.get_district_event_count(), "the scrolling list holds exactly the cards of the selected district")
 	cleanup([screen])
 	await frames(2)
+	_end()
+
+
+## The district list scrolls: the last card of the longest district comes into view (and the first leaves it, so the
+## visibility check is a real rect test), and a map link straight to a deep event opens with its card shown.
+func test_career_list_scrolls_to_deep_cards() -> void:
+	_begin()
+	var screen: EventSelect = add((load(SELECT) as PackedScene).instantiate()) as EventSelect
+	await frames(3)
+	var deep: Array = []
+	for g: Variant in screen.get("_district_ids"):
+		if (g as Array).size() > deep.size():
+			deep = g
+	check(deep.size() >= 12, "a long district exists, got %d cards" % deep.size())
+	var rows: Array[Button] = screen.get("_row_btns")
+	var view: ScrollContainer = screen.get("_list_scroll")
+	screen.select(int(deep[0]))
+	await frames(3)
+	check(screen.is_selected_row_visible(), "first card of the long district visible")
+	screen.select(int(deep[deep.size() - 1]))
+	await frames(3)
+	check(screen.is_selected_row_visible(), "last card of the long district scrolled into view")
+	check(not view.get_global_rect().encloses(rows[int(deep[0])].get_global_rect()), "the first card left the view: the list really scrolled")
+	await cleanup([screen])
+	var deep_id: String = EventCatalog.id_at(int(deep[deep.size() - 1]))
+	Router.set("_params", {"event": deep_id})
+	var linked: EventSelect = add((load(SELECT) as PackedScene).instantiate()) as EventSelect
+	await frames(4)
+	check(linked.get_selected_id() == deep_id, "map link opens on its event")
+	check(linked.is_selected_row_visible(), "map link to a deep event shows its card")
+	await cleanup([linked])
+	_end()
+
+
+## NEXT marks the next ladder race, never an open-run showcase, and leaves the list when the ladder is done.
+func test_next_tag_marks_the_next_ladder_event() -> void:
+	_begin()
+	var nxt: int = EventSelect.next_career_index()
+	var id: String = EventCatalog.id_at(nxt) if nxt >= 0 else ""
+	check(nxt >= 0 and not EventCatalog.is_open(id) and GameState.is_event_unlocked(id) and GameState.event_stars(id) == 0, "NEXT is an unlocked ladder race without a star, got '%s'" % id)
+	var screen: EventSelect = add((load(SELECT) as PackedScene).instantiate()) as EventSelect
+	await frames(3)
+	var tags: Array[Label] = screen.get("_row_next")
+	var shown: Array[int] = []
+	for i: int in tags.size():
+		if tags[i].visible:
+			shown.append(i)
+	check(shown.size() == 1 and shown[0] == nxt, "only the next ladder race carries NEXT, got %s" % str(shown))
+	check(not tags[EventCatalog.index_of("ortakoy_night")].visible, "the open-run showcase never carries NEXT")
+	check(tags[nxt].text == I18n.t("career.next"), "NEXT tag text")
+	var career: Dictionary = GameState.profile["career"]
+	if not EventCatalog.is_boss(id):
+		career[id] = {"best_time": 0.0, "best_position": 3, "stars": 1, "best_score": 0.0, "car": ""}
+		check(EventSelect.next_career_index() == nxt, "one star short of the podium keeps the race NEXT")
+	for i: int in EventCatalog.count():
+		career[EventCatalog.id_at(i)] = {"best_time": 0.0, "best_position": 1, "stars": GameState.MAX_STARS, "best_score": 0.0, "car": ""}
+	check(EventSelect.next_career_index() == -1, "no NEXT once every race is starred")
+	screen.call("_refresh_text")
+	var any_tag: bool = false
+	for t: Label in tags:
+		any_tag = any_tag or t.visible
+	check(not any_tag, "no card carries NEXT once the ladder is done")
+	await cleanup([screen])
 	_end()

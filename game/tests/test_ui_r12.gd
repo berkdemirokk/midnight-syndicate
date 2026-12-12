@@ -123,7 +123,7 @@ func test_event_select_phone_window_follows_selection() -> void:
 	for b: Button in rows:
 		if b.visible:
 			visible_n += 1
-	var want: int = mini(EventSelect.PHONE_WINDOW_ROWS, es.get_district_event_count())
+	var want: int = es.get_district_event_count()  # the district's cards scroll (2026-12-11), no window of four
 	check(visible_n == want, "phone shows %d rows, expected %d" % [visible_n, want])
 	var last: int = es.get_row_count() - 1
 	es.select(last)
@@ -142,12 +142,12 @@ func test_event_select_desktop_window_follows_selection() -> void:
 	var es: EventSelect = add(load(EVENTS).instantiate()) as EventSelect
 	await frames(3)
 	var rows: Array[Button] = es.get("_row_btns")
-	check(es.get_visible_row_count() == mini(EventSelect.DESKTOP_WINDOW_ROWS, es.get_district_event_count()), "desktop window bounds the district list")
+	check(es.get_visible_row_count() == es.get_district_event_count(), "desktop list holds the district's cards")
 	var last: int = es.get_row_count() - 1
 	es.select(last)
 	await frames(2)
 	check(rows[last].visible and not rows[0].visible, "desktop can reach final event")
-	check(es.get_visible_row_count() == mini(EventSelect.DESKTOP_WINDOW_ROWS, es.get_district_event_count()), "desktop window stays bounded at end")
+	check(es.get_visible_row_count() == es.get_district_event_count(), "desktop list holds the final district's cards")
 	es.select(0)
 	await frames(2)
 	check(rows[0].visible and not rows[last].visible, "desktop window returns to top")

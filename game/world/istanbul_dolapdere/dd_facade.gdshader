@@ -53,6 +53,10 @@ uniform float relief_depth_m : hint_range(0.0, 0.1) = 0.03;  // 0 = off (Low)
 uniform float relief_end_m : hint_range(5.0, 120.0) = 50.0;
 uniform float tex_swap : hint_range(0.0, 1.0) = 0.0;   // 1: the scan turned 90 degrees (roller-shutter slats run across)
 uniform float tags_only : hint_range(0.0, 1.0) = 0.0;  // 1: decals are spray tags only (shutters), every cell a chance
+uniform vec3 night_wash : source_color = vec3(0.0);  // after dark: shop and bay light on the lower storeys (black walls on Low, round 2)
+// 1: the road's kerb barrier (round 3: the plain 0.5 m wall filled the left of the day frame). Its UV is in metres (x down
+// from the top on the road face, y along the street), so tags and grime sit by UV, not by the mesh origin (the whole road).
+uniform float barrier : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 w_pos;
 varying vec3 w_nrm;
@@ -127,6 +131,10 @@ void fragment() {
 	float age = b_id.y;
 	float ry = w_pos.y - b_id.z;  // height above the building's origin
 	float along = uv.x * tile_m;
+	if (barrier > 0.5) {
+		ry = 0.5 - UV.x;
+		along = -UV.y;
+	}
 	vec3 to_cam = CAMERA_POSITION_WORLD - w_pos;
 	float dist = length(to_cam);
 
@@ -228,6 +236,7 @@ void fragment() {
 			float x0 = (dw - sz) * hash12(vec2(dc, 13.0));
 			float y0 = 0.45 + 0.9 * hash12(vec2(dc, 17.0));
 			if (pick >= 4.0) { sz *= 1.25; y0 = 0.25 + 0.4 * hash12(vec2(dc, 19.0)); }  // tags sit low and spread
+			if (barrier > 0.5) { sz = 0.5 + 0.2 * hash12(vec2(dc, 9.0)); y0 = -0.08 + 0.06 * hash12(vec2(dc, 17.0)); }  // tags and flyers fill the 0.5 m wall, cut by its edges (at 0.3-0.44 m they read as specks)
 			vec2 q = vec2((along - dc * dw - x0) / sz, 1.0 - (ry - y0) / sz);
 			if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) {
 				vec2 cellq = vec2(mod(pick, 4.0), floor(pick / 4.0));
@@ -247,6 +256,7 @@ void fragment() {
 	col *= 1.0 - contact_dark * contact * contact;
 	vec3 wn = normalize(t * nt.x + b * nt.y + n * nt.z);
 	ALBEDO = col * mix(vec3(1.0), COLOR.rgb, ao_strength);
+	EMISSION = col * night_wash * mix(1.0, 0.3, smoothstep(1.0, 8.0, ry)) * (wall ? 1.0 : 0.0);  // no extra light, no extra draw
 	AO = mix(1.0, COLOR.r, ao_strength);
 
 	rough *= (1.0 - wall_gloss) * (1.0 - wet_gloss * wet);

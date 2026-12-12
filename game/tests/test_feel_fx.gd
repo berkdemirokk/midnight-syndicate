@@ -1,19 +1,6 @@
 extends "res://tests/test_case.gd"
-## Feel-first FX pass (lane B, 2026-12-08): world-space wind streaks, nitro air trail, daylight nitro, impact debris and
+## Feel-first FX pass (lane B, 2026-12-08): nitro air trail, daylight nitro, impact debris and
 ## daylight drift smoke. No screen-space effect is added (owner ban on screen-edge and radial blur).
-
-
-func test_wind_streaks_only_at_speed() -> void:
-	check(WindStreaks.target_for(100.0) == 0.0, "streaks below 150 km/h")
-	check(WindStreaks.target_for(WindStreaks.FROM_KMH) == 0.0, "streaks at the threshold")
-	check(WindStreaks.target_for(WindStreaks.FULL_KMH) == 1.0, "streaks not full at full speed")
-	var w := WindStreaks.new()
-	add(w)
-	await frames(2)
-	check(not w._emitter.emitting, "streaks emit with no car")
-	check(w._emitter.local_coords == false, "streaks must stand still in the world")
-	check(w._emitter.amount <= 40, "streak count %d above budget" % w._emitter.amount)
-	await cleanup([w])
 
 
 func test_air_trail_shows_with_nitro_and_fades() -> void:
@@ -53,7 +40,24 @@ func test_air_trail_length_is_capped() -> void:
 	await cleanup([t])
 
 
-func test_player_car_fx_builds_streaks_and_trail_rivals_do_not() -> void:
+## Career bot taksim_reverse 2026-12-11: "No vertices were added, surface can't be created" (air_trail.gd _build). Nitro
+## on and the car pinned (nose-on against the tram) while still reporting speed: every sample sat on one point and the
+## surface closed empty. A trail with only zero-length segments draws no surface.
+func test_air_trail_held_still_draws_no_empty_surface() -> void:
+	var t := AirTrail.new()
+	t.corners = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT])
+	add(t)
+	await frames(1)
+	t._fade = 1.0
+	t._active = true
+	for k: int in AirTrail.SAMPLES:
+		t._hist.append(PackedVector3Array([Vector3(1.0, 0.5, 2.0), Vector3(2.0, 0.5, 2.0)]))
+	t._build(true)
+	check(t._im.get_surface_count() == 0, "a still trail built %d surface(s)" % t._im.get_surface_count())
+	await cleanup([t])
+
+
+func test_player_car_fx_builds_trail_rivals_do_not() -> void:
 	for rival: bool in [false, true]:
 		var car := ArcadeCar.new()
 		car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
@@ -62,7 +66,6 @@ func test_player_car_fx_builds_streaks_and_trail_rivals_do_not() -> void:
 		car.add_child(fx)
 		add(car)
 		await frames(1)
-		check((fx.wind != null) == not rival, "wind streaks on the wrong car (rival=%s)" % rival)
 		check((fx.trail != null) == not rival, "air trail on the wrong car (rival=%s)" % rival)
 		if fx.trail != null:
 			check(fx.trail.corners.size() == 2 and fx.trail.corners[0].z > 0.0, "trail points are not at the tail (+Z)")

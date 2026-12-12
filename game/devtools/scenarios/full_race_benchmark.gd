@@ -153,6 +153,9 @@ func _flow_career_and_loading() -> void:
 	screen.select(EventCatalog.index_of(_event_id))
 	await _hold(EVENT_HOLD_S)
 	_mark("event_select")
+	if screen.get_selected_id() != _event_id:  # something moved the list focus during the hold (a pad's stick drift on the owner's desk)
+		print("[BENCH] selection moved to %s (rows %d, want index %d); selecting %s again" % [screen.get_selected_id(), screen.get_row_count(), EventCatalog.index_of(_event_id), _event_id])
+		screen.select(EventCatalog.index_of(_event_id))
 	var params: Dictionary = screen.build_start_params()
 	if params.is_empty():
 		cap.fail("event %s is locked or unknown" % _event_id)
@@ -168,8 +171,9 @@ func _flow_career_and_loading() -> void:
 ## Grid, countdown, GO and the lap with its scripted drift and nitro, the finish, the results screen.
 func _flow_race(scene: RaceScene) -> void:
 	var cfg: RaceConfig = scene.config_used
-	if cfg.track_scene.find("istanbul_bogaz") < 0 or cfg.time_of_day != "night":
-		cap.fail("the event is not the Bosphorus coast road at night (%s, %s)" % [cfg.track_scene, cfg.time_of_day])
+	var event_tod: String = str(EventCatalog.find(cfg.event_id).get("tod", "night"))
+	if cfg.track_scene.find("istanbul_bogaz") < 0 or cfg.time_of_day != event_tod:
+		cap.fail("the event is not the Bosphorus coast road at its own hour (%s, %s, event says %s)" % [cfg.track_scene, cfg.time_of_day, event_tod])
 	_mark("race_loaded", "laps=%d rivals=%d" % [cfg.laps, cfg.opponent_count])
 	var player: ArcadeCar = scene.player
 	scene.race.countdown_tick.connect(func(left: int) -> void:

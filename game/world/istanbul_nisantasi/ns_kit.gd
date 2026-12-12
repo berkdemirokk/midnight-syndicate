@@ -4,7 +4,8 @@ extends Node3D
 ## the kit block of the same footprint. The builder's colliders, occluders and corridor clearance stay as they are;
 ## only the meshes change. First row: LOD0 / LOD1 by visibility range (the builder's own LOD distances), beyond LOD1 the
 ## builder's far batches draw the impostor box. Second row: one MultiMesh of impostor boxes per variant. Materials are
-## this district's ns_facade shader, by surface name, so the shared material library is untouched. s1r (showroom) and l1 (Beyaz Konak) are kept.
+## this district's ns_facade shader, by surface name, so the shared material library is untouched. l1 (Beyaz Konak) is kept;
+## the showroom and apartman kinds take a kit block through `aliases` (set in the track scene).
 
 const KIT_DIR: String = "res://assets/world/istanbul_nisantasi/kit/"
 const TEX: String = KIT_DIR + "textures/"
@@ -14,12 +15,37 @@ const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshade
 @export var map_key: String = "variants"   ## old asset -> {"kit"} or {"parts": [{"kit", "x", "sx", "sz"}]}; Taksim: "taksim"
 ## Projecting blade signs of the old street fronts sit 4.3-6.1 m up, where the kit has balconies and oriels.
 @export var hide_prop_prefixes: PackedStringArray = ["prop_sign_blade_"]
+## Other old kinds that take a kit block of about the same width: old asset -> kit variant key (Nisantasi: the 2-storey
+## car showroom and the plain apartman blocks read as another district on the Belle Epoque boulevard).
+@export var aliases: Dictionary = {}
+## Night look (ns_kit is shared with Taksim: its defaults are the old values, Nisantasi sets its own in the track scene).
+@export var wash_strength: float = 0.5   ## in-ground uplight on the pier feet
+@export var window_emission: float = 2.6
+@export var shop_emission: float = 2.6
+@export var shop_emission_day: float = 0.55
+@export var shop_depth_m: float = 4.5   ## 3 m read as a card on the glass from the race camera (lane D 2026-12-08)
+@export var night_stone_mul: Vector3 = Vector3(0.62, 0.6, 0.58)
+@export var day_stone_mul: Vector3 = Vector3.ONE   ## Nisantasi: the pale palette clipped to one white in the sun
+## Shop window room cards (2x2 atlas, any texture path; empty: the kit's own ns_boutique_cards.png) and their albedo
+## factor: a photo card reads as itself through the emission, the sun on the albedo only washed it out.
+@export var shop_cards: String = ""
+@export var shop_albedo: float = 1.0
+## > 0: the fascia lettering (M_SignText of LOD0) stays from the LOD0 end to here; LOD1 boards carry no text.
+@export var sign_end_m: float = 0.0
 
 ## > 0: kit blocks go to the impostor from here, and the track's far-LOD switch with them (Taksim: every first-row
 ## building is a kit block, so the builder's lod1_end_m can follow; 100 m keeps its High start grid under 450k).
 @export var lod1_end_cap_m: float = 0.0
 ## Shop windows as a parallax room (ns_facade shop_room): the Nisantasi kit lays one 2x2 card quadrant per window.
 @export var shop_room: bool = false
+## Window grid on the blank side walls where a block ends or steps past its neighbour (ns_facade side_windows).
+@export var side_windows: bool = false
+## Per-building stone tone (ns_facade stone_vary, 0 = off): a row of one pale cream read flat by day.
+@export var stone_vary: float = 0.0
+## Night uplight wash up the street fronts (ns_facade front_glow, 0 = off): the upper storeys read black over the boutiques.
+@export var front_glow: float = 0.0
+## Awning colour per kit block kind (cycled by kit id); empty: one burgundy for all.
+@export var awning_palette: PackedColorArray = []
 
 var replaced_first: int = 0   ## for the capture log and tests
 var replaced_second: int = 0
@@ -58,6 +84,7 @@ func _ready() -> void:
 		var v: Dictionary = variants[asset]
 		var parts: Array = v["parts"] if v.has("parts") else [{"kit": v["kit"]}]
 		meshes[asset] = {"lod0": _composed(parts, "_lod0"), "lod1": _composed(parts, "_lod1"), "imp": _composed(parts, "_imp")}
+		meshes[asset]["sign"] = _only(meshes[asset]["lod0"], "M_SignText") if sign_end_m > e0 else null
 	var first: Node = track.find_child("FirstRow", true, false)
 	var second: Node = track.find_child("SecondRow", true, false)
 	var far: Node = track.find_child("LOD2_Batches", true, false)
@@ -76,6 +103,8 @@ func _ready() -> void:
 			if not night:
 				_inst("%s_SHADOW" % b.name, m["lod1"], xf, 0.0, e0, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
 			_inst("%s_LOD1" % b.name, m["lod1"], xf, e0, e1, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if low or night else GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
+			if m["sign"] != null:
+				_inst("%s_SIGN" % b.name, m["sign"], xf, e0, sign_end_m, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 			replaced_first += 1
 	# Beyond LOD1 the builder's own far batches take over (one MultiMesh per asset and chunk, instances picked per
 	# building by distance): their mesh becomes the impostor box, so the far row stays a handful of draws.
@@ -128,11 +157,19 @@ func _ready() -> void:
 	print("[NisantasiKit] first row %d, far batches %d, second row %d, preset %s, LOD0 to %.0f m, LOD1 to %.0f m" % [replaced_first, replaced_far, replaced_second, Settings.get_preset_id(), e0, e1])
 
 
-## "bld_ns_a1r_007" / "bld_ns_a1r_LOD2_03" / "bld_ns_a1r_LOD2" -> "bld_ns_a1r" when it is a kit variant.
+## "bld_ns_a1r_007" / "bld_ns_a1r_LOD2_03" / "bld_ns_a1r_LOD2" -> "bld_ns_a1r" when it is a kit variant. The Nisantasi
+## layout places the plain kinds (bld_ns_a1 ...) since the lane D rebuild: they take their relief variant's kit block, else
+## the old blocks with flat orange shop cards stayed on the whole lap (capture log "first row 0", 2026-12-11).
 func _asset_of(node_name: String, variants: Dictionary) -> String:
 	for asset: String in variants.keys():
 		if node_name == asset or node_name.begins_with(asset + "_"):
 			return asset
+		var plain: String = asset.trim_suffix("r")
+		if plain != asset and (node_name == plain or node_name.begins_with(plain + "_")):
+			return asset
+	for old: String in aliases.keys():
+		if variants.has(aliases[old]) and (node_name == old or node_name.begins_with(old + "_")):
+			return String(aliases[old])
 	return ""
 
 
@@ -178,6 +215,17 @@ func _inst(nm: String, mesh: Mesh, xf: Transform3D, begin: float, end: float, sh
 	mi.cast_shadow = shadow
 	add_child(mi)
 	mi.global_transform = xf
+
+
+## The surfaces of a mesh that use one kit material (null if none): the fascia lettering on its own past LOD0.
+func _only(mesh: Mesh, mat_name: String) -> Mesh:
+	var out := ArrayMesh.new()
+	for i: int in mesh.get_surface_count():
+		if mesh.surface_get_material(i) == _mats.get(mat_name):
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(i))
+			out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(i))
+	out.custom_aabb = mesh.get_aabb()   # visibility range is measured to the AABB centre: the block's, so no gap after LOD0
+	return out if out.get_surface_count() > 0 else null
 
 
 ## One mesh per LOD for an old block: a single kit block as is, or several side by side (x, scaled sx along the front
@@ -229,6 +277,8 @@ func _mesh(file: String, kit_id: String) -> Mesh:
 	for s: int in mesh.get_surface_count():
 		var nm: String = mesh.surface_get_material(s).resource_name if mesh.surface_get_material(s) != null else ""
 		mesh.surface_set_material(s, _material(nm, kit_id))
+		if side_windows and nm == "M_NS_Wall":   # its own wall material per kit block: flank windows stop under this eave
+			(mesh.surface_get_material(s) as ShaderMaterial).set_shader_parameter("top_m", mesh.get_aabb().end.y)
 	return mesh
 
 
@@ -241,7 +291,10 @@ func _shader_mat(albedo: String) -> ShaderMaterial:
 	m.shader = SHADER
 	m.set_shader_parameter("albedo_tex", _tex(albedo))
 	m.set_shader_parameter("night", _night)
-	m.set_shader_parameter("wash_strength", 0.5)
+	m.set_shader_parameter("wash_strength", wash_strength)
+	m.set_shader_parameter("side_windows", side_windows)
+	m.set_shader_parameter("stone_vary", stone_vary)
+	m.set_shader_parameter("front_glow", front_glow)
 	return m
 
 
@@ -255,7 +308,8 @@ func _photo(sm: ShaderMaterial, mode: int) -> void:
 
 
 func _material(nm: String, kit_id: String) -> Material:
-	var key: String = nm + ("|" + kit_id if nm == "M_NS_Impostor" else "")
+	var per_kit: bool = nm == "M_NS_Impostor" or (nm == "M_NS_Awning" and not awning_palette.is_empty()) or (nm == "M_NS_Wall" and side_windows)
+	var key: String = nm + ("|" + kit_id if per_kit else "")
 	if _mats.has(key):
 		return _mats[key]
 	var m: Material
@@ -283,19 +337,22 @@ func _material(nm: String, kit_id: String) -> Material:
 		"M_WindowAtlas":
 			var sm := _shader_mat("ns_window_atlas_basecolor.png")
 			sm.set_shader_parameter("emission_tex", _tex("ns_window_atlas_emission.png"))
-			sm.set_shader_parameter("emission_energy", 2.6)
+			sm.set_shader_parameter("emission_energy", window_emission)
 			sm.set_shader_parameter("roughness", 0.12)
 			sm.set_shader_parameter("albedo_mul", Vector3(0.55, 0.55, 0.6))
 			m = sm
 		"M_ShopInterior":
+			var cards: Texture2D = load(shop_cards) as Texture2D if shop_cards != "" else _tex("ns_boutique_cards.png")
 			var sm := _shader_mat("ns_boutique_cards.png")
-			sm.set_shader_parameter("emission_tex", _tex("ns_boutique_cards.png"))
-			sm.set_shader_parameter("emission_energy", 2.6)
-			sm.set_shader_parameter("emission_day", 0.55)
+			sm.set_shader_parameter("albedo_tex", cards)
+			sm.set_shader_parameter("emission_tex", cards)
+			sm.set_shader_parameter("albedo_mul", Vector3.ONE * shop_albedo)
+			sm.set_shader_parameter("emission_energy", shop_emission)
+			sm.set_shader_parameter("emission_day", shop_emission_day)
 			sm.set_shader_parameter("roughness", 0.1)
 			sm.set_shader_parameter("shop_room", shop_room)   # parallax room behind the glass (ns_facade)
 			sm.set_shader_parameter("shop_warm", Vector3(1.08, 0.97, 0.84))   # ~3200 K boutique light
-			sm.set_shader_parameter("shop_depth_m", 4.5)   # 3 m read as a card on the glass from the race camera (lane D 2026-12-08)
+			sm.set_shader_parameter("shop_depth_m", shop_depth_m)
 			m = sm
 		"M_NS_Impostor":
 			var sm := _shader_mat("%s_imp_basecolor.png" % kit_id)
@@ -317,9 +374,15 @@ func _material(nm: String, kit_id: String) -> Material:
 		"M_NS_Roof":
 			m = _std(Color(0.16, 0.17, 0.19), 0.45, 0.7)
 		"M_NS_Awning":   # canvas lit through from the shop below at night: a deep red glow, not a sign
-			var st := _std(Color(0.16, 0.025, 0.04), 0.85, 0.0)
+			var col: Color = Color(0.16, 0.025, 0.04)
+			if not awning_palette.is_empty():   # one colour per kit kind: the concept mixes burgundy and black canvas
+				var code: int = Array(kit_id.to_utf8_buffer()).reduce(func(acc: int, ch: int) -> int: return acc + ch, 0)   # a1..a4 run on
+				col = awning_palette[code % awning_palette.size()]
+			var black: bool = col.r < col.g * 2.0   # no red cast: black canvas
+			var st := _std(col, 0.6 if black else 0.85, 0.0)
 			st.emission_enabled = _night > 0.0
-			st.emission = Color(0.55, 0.12, 0.16)   # concept: deep burgundy, the shop light only warms its underside
+			# concept: deep burgundy, the shop light only warms its underside; black canvas keeps a dim warm sheen, not a cut-out
+			st.emission = Color(0.36, 0.3, 0.26) if black else Color(0.55, 0.12, 0.16)
 			st.emission_energy_multiplier = 0.12 * _night
 			m = st
 		"M_SignText":
@@ -336,7 +399,7 @@ func _material(nm: String, kit_id: String) -> Material:
 
 # The district's shop and lamp lights were tuned for the dark old blocks: pale stone reads blown out under them at night.
 func _stone_mul() -> Vector3:
-	return Vector3(0.62, 0.6, 0.58) if _night >= 1.0 else (Vector3(0.82, 0.8, 0.78) if _night > 0.0 else Vector3.ONE)
+	return night_stone_mul if _night >= 1.0 else (Vector3(0.82, 0.8, 0.78) if _night > 0.0 else day_stone_mul)
 
 
 func _std(c: Color, rough: float, metal: float) -> StandardMaterial3D:

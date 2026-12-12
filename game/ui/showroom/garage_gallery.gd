@@ -25,9 +25,15 @@ const MEZZ_Y: float = 2.9  ## underside of the mezzanine slab
 const MEZZ_DEPTH: float = 4.2
 const MEZZ_X0: float = -9.5
 const MEZZ_X1: float = 0.4  ## the slab's free end toward the sign
-const SIGN_X: float = 4.6
-const SIGN_Y: float = 2.25
-const SIGN_W: float = 4.3
+## The sign hangs on the back wall at the mezzanine's end, left of the car: behind the car its lower edge met the roof of
+## every car and on the phone its top met the camera tab bar (round 3 score). Narrow enough to stay right of the stat
+## column and left of the car in every class framing.
+const SIGN_X: float = 0.0
+const SIGN_Y: float = 1.85
+const SIGN_W: float = 2.7
+const COLUMN_X: float = 7.75  ## the red light column, where the old sign's right end put it
+const WASH_X: float = 4.6  ## the wall wash keeps lighting the wall behind the car
+const PLANT: String = "res://assets/world/props_cc0/potted_plant.glb"  ## CC0 Poly Haven potted_plant_02, 0.84 m tall
 const RED: Color = Color(0.941, 0.267, 0.196)
 const PANEL_COLOUR: Color = Color(1.0, 0.97, 0.93)
 
@@ -173,8 +179,14 @@ static func _walls(shell: Node3D) -> void:
 	# vertical reveals on the back and left walls: shadow gaps between concrete boards
 	var rev: SurfaceTool = _tool()
 	var x: float = -ROOM_HALF_W + 2.6
+	var plate_lo: float = SIGN_Y - SIGN_W * 316.0 / 1396.0 * 0.85  # the sign plate's bottom and top edges
+	var plate_hi: float = 2.0 * SIGN_Y - plate_lo
 	while x < ROOM_HALF_W - 1.0:
-		_box(rev, Vector3(x, ROOM_H * 0.5, -ROOM_BACK + 0.012), Vector3(0.035, ROOM_H, 0.02))
+		if absf(x - SIGN_X) < SIGN_W * 0.61:  # stop at the sign plate: a dark gap ran through the wordmark
+			_box(rev, Vector3(x, plate_lo * 0.5, -ROOM_BACK + 0.012), Vector3(0.035, plate_lo, 0.02))
+			_box(rev, Vector3(x, (plate_hi + ROOM_H) * 0.5, -ROOM_BACK + 0.012), Vector3(0.035, ROOM_H - plate_hi, 0.02))
+		else:
+			_box(rev, Vector3(x, ROOM_H * 0.5, -ROOM_BACK + 0.012), Vector3(0.035, ROOM_H, 0.02))
 		x += 2.6
 	var z: float = -ROOM_BACK + 3.0
 	while z < ROOM_FRONT - 1.0:
@@ -193,14 +205,20 @@ static func _back_wall_details(shell: Node3D) -> void:
 	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.34)
 	plate.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var sign_h: float = SIGN_W * 316.0 / 1396.0
-	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 2.0), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.012), Vector3(0, 0, 1), plate)
+	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.7), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.012), Vector3(0, 0, 1), plate)
 	var tex: Texture2D = load(WORDMARK) as Texture2D if ResourceLoader.exists(WORDMARK) else null
+	if tex != null:  # the 2D logo imports without mipmaps; on the small 3D sign the tagline aliased ("PULE THE CITY")
+		var img: Image = tex.get_image()
+		if img != null and not img.is_compressed():
+			img.generate_mipmaps()
+			tex = ImageTexture.create_from_image(img)
 	var m := _unshaded(Color(0.92, 0.92, 0.94), tex)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_quad(shell, "WallSign", Vector2(SIGN_W, sign_h), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.03), Vector3(0, 0, 1), m)
 	# red light column at the corner of the sign wall, floor to ceiling, plus its soft halo on the concrete
 	var col := _tool()
-	_box(col, Vector3(SIGN_X + SIGN_W * 0.5 + 0.9, ROOM_H * 0.5, -ROOM_BACK + 0.12), Vector3(0.09, ROOM_H, 0.09))
+	_box(col, Vector3(COLUMN_X, ROOM_H * 0.5, -ROOM_BACK + 0.12), Vector3(0.09, ROOM_H, 0.09))
 	_commit(shell, "RedColumn", col, _emissive(Color(1.0, 0.1, 0.06), 2.2))
 	var halo := StandardMaterial3D.new()
 	halo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -208,7 +226,7 @@ static func _back_wall_details(shell: Node3D) -> void:
 	halo.albedo_color = Color(0.55, 0.04, 0.02, 1.0)
 	halo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	halo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_quad(shell, "RedHalo", Vector2(2.4, ROOM_H), Vector3(SIGN_X + SIGN_W * 0.5 + 0.9, ROOM_H * 0.5, -ROOM_BACK + 0.02), Vector3(0, 0, 1), halo)
+	_quad(shell, "RedHalo", Vector2(2.4, ROOM_H), Vector3(COLUMN_X, ROOM_H * 0.5, -ROOM_BACK + 0.02), Vector3(0, 0, 1), halo)
 	# trophy vitrine under the mezzanine: warm lit shelves
 	var vit := StandardMaterial3D.new()
 	vit.albedo_color = Color(0.2, 0.12, 0.06)
@@ -337,20 +355,18 @@ static func _mezzanine(shell: Node3D) -> void:
 	for xx: float in [-8.6, -6.6, -4.9]:
 		_ball(lamp, Vector3(xx, top + 0.9, -ROOM_BACK + 1.7), 0.16)
 	_commit(shell, "MezzLamps", lamp, _unshaded(Color(2.2, 1.55, 0.9)))
-	# plants: a pot and a dark green crown, upstairs and one on the floor beside the sign wall
-	var green := StandardMaterial3D.new()
-	green.albedo_color = Color(0.05, 0.16, 0.07)
-	green.roughness = 0.8
-	var pl := _tool()
-	for c: Vector3 in [Vector3(-2.7, top + 0.7, -ROOM_BACK + 0.6), Vector3(-9.1, top + 0.7, -ROOM_BACK + 2.2), Vector3(SIGN_X - SIGN_W * 0.5 - 1.0, 1.45, -ROOM_BACK + 0.7)]:
-		_ball(pl, c + Vector3(0.0, 0.25, 0.0), 0.55, 1.3)
-		_ball(pl, c + Vector3(0.15, 0.7, 0.05), 0.38, 1.2)
-	_commit(shell, "Plants", pl, green)
-	var pots := _tool()
-	for c: Vector3 in [Vector3(-2.7, top + 0.2, -ROOM_BACK + 0.6), Vector3(-9.1, top + 0.2, -ROOM_BACK + 2.2), Vector3(SIGN_X - SIGN_W * 0.5 - 1.0, 0.4, -ROOM_BACK + 0.7)]:
-		_box(pots, c, Vector3(0.5, 0.4 if c.y < 1.0 else 0.4, 0.5))
-	_box(pots, Vector3(SIGN_X - SIGN_W * 0.5 - 1.0, 0.8, -ROOM_BACK + 0.7), Vector3(0.55, 1.2, 0.55))
-	_commit(shell, "Pots", pots, leather)
+	# plants: the scanned CC0 potted plant (the ball-crown primitives read as toys), two upstairs. No floor plant: under the
+	# sign its pot met the hood line of the phone and class framings wherever it stood (round 3 review)
+	var plant: PackedScene = load(PLANT) as PackedScene if ResourceLoader.exists(PLANT) else null
+	if plant != null:
+		var spots: Array = [[Vector3(-2.7, top, -ROOM_BACK + 0.6), 1.5, 0.4], [Vector3(-9.1, top, -ROOM_BACK + 2.2), 1.5, 2.1]]
+		for i: int in spots.size():
+			var p: Node3D = plant.instantiate() as Node3D
+			p.name = "Plant%d" % i
+			p.position = spots[i][0]
+			p.scale = Vector3.ONE * float(spots[i][1])
+			p.rotation.y = float(spots[i][2])
+			shell.add_child(p)
 
 
 static func _ceiling(shell: Node3D) -> void:
@@ -407,7 +423,7 @@ static func _lights(shell: Node3D) -> void:
 	wash.spot_range = 14.0
 	wash.spot_angle = 52.0
 	shell.add_child(wash)
-	_aim(wash, Vector3(SIGN_X - 1.0, ROOM_H - 0.3, -3.5), Vector3(SIGN_X, 2.8, -ROOM_BACK))
+	_aim(wash, Vector3(WASH_X - 1.0, ROOM_H - 0.3, -3.5), Vector3(WASH_X, 2.8, -ROOM_BACK))
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
 	rim.light_color = Color(0.92, 0.95, 1.0)

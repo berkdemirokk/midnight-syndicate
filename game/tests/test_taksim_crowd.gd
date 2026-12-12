@@ -53,6 +53,8 @@ func test_dressing_and_vistas() -> void:
 	metric("taksim_shop_bays", dr.shop_bays)
 	check(dr.shop_bays >= 150, "only %d first-row shop bays glazed" % dr.shop_bays)
 	check(dr.toned > 0, "no kit block got a stone tone")
+	metric("taksim_infills", dr.infills)
+	check(dr.infills >= 50, "only %d slots between first-row blocks closed" % dr.infills)  # ~170 slots of 0.4-9.5 m in the layout
 	var shops: Node = track.get_node_or_null("Shops")
 	check(shops != null and shops.shops == 2, "hero shop fronts: %s" % (str(shops.shops) if shops != null else "none"))
 	var half: float = track.width * 0.5
@@ -88,6 +90,13 @@ func test_tram_beside_the_line() -> void:
 	check(absf(track.get_curvature(tram.TRAM_S)) < 1.0 / 1000.0, "tram stands on a bend")
 	var obstacles: Array = track.get_tree().get_nodes_in_group(AIDriver.STATIC_OBSTACLE_GROUP)
 	check(obstacles.size() == tram.OBSTACLE_POINTS.size(), "AI obstacle points: %d" % obstacles.size())
+	# the AI finds each point where it stands, on the forward and on the reversed route (taksim_reverse, 2026-12-11)
+	for rev: bool in [false, true]:
+		track.set_reversed(rev)
+		for o: Node3D in obstacles:
+			var at: float = track.get_progress(o.global_position)
+			check(absf(wrapf(o.s - at, -track.length * 0.5, track.length * 0.5)) < 2.0, "obstacle s %.0f, stands at %.0f (reversed %s)" % [o.s, at, rev])
+	track.set_reversed(false)
 	# no one stands under the arch piers
 	var spans: Array = (track.get_node("Dressing") as Node).span_offsets()
 	check(spans.size() == 1, "spanning landmarks: %d" % spans.size())

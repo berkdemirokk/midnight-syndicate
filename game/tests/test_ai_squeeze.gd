@@ -1,0 +1,77 @@
+extends "res://tests/test_case.gd"
+## AIDriver lane and speed rules found by the race-start probe (r10, 2026-12-11), driven on the sensing list directly:
+## a rival alongside and ahead that leaves no room to the road edge makes us drop back behind it (Bogaz: 11 s of kerb
+## riding beside a car that ran wide), and a pass in progress still brakes for a fixed obstacle in its lane (Taksim:
+## the autopilot ran into the tram at 212 km/h mid-pass).
+
+
+var _made: Array[Node] = []  ## nodes built outside the tree (no physics tick, nothing overwrites forward_speed), freed by _done
+
+
+func _done() -> void:
+	for n: Node in _made:
+		n.free()
+	_made.clear()
+
+
+func _driver(speed_ms: float, lat: float, lane_limit: float) -> AIDriver:
+	var car := ArcadeCar.new()
+	car.forward_speed = speed_ms  # read by the clearance
+	var ai := AIDriver.new()
+	_made.append_array([car, ai])
+	ai._car = car
+	ai._lane_limit = lane_limit  # _last_s < 0: the flat +-limit, no track needed
+	ai._lat_me = lat
+	ai._pass_ok = false
+	return ai
+
+
+func _near(ai: AIDriver, along: float, lat: float, speed_ms: float, obstacle: bool = false) -> AIDriver.NearCar:
+	var n := AIDriver.NearCar.new()
+	n.car = Node3D.new()
+	_made.append(n.car)
+	n.obstacle = obstacle
+	n.along = along
+	n.lat = lat
+	n.dl = lat - ai._lat_me
+	n.speed = speed_ms
+	var closing: float = ai._car.forward_speed - speed_ms
+	n.ttc = maxf(along - ai.car_length, 0.0) / closing if (along > 0.0 and closing > 0.05) else INF
+	ai._near.append(n)
+	ai._near_n = ai._near.size()
+	return n
+
+
+func test_squeezed_against_the_edge_by_a_car_ahead_drops_back() -> void:
+	var ai: AIDriver = _driver(40.0, -3.5, 3.6)
+	_near(ai, 3.0, -0.5, 41.0)  # alongside, 3 m ahead, 3 m to our right: its clearance (3.3 m) puts us at -3.8, past the -3.6 limit
+	var lane: float = ai._clamp_lane(-0.8)
+	check(is_equal_approx(lane, -3.6), "the lane stays at the road limit (%.2f)" % lane)
+	check(ai._squeeze != null, "the car ahead is the squeeze")
+	var cap: float = ai._traffic_cap(40.0)
+	check(is_equal_approx(cap, 41.0 - ai.squeeze_yield_ms), "speed capped under the squeezing car's (%.2f)" % cap)
+	_done()
+
+
+func test_squeeze_from_behind_or_with_room_does_not_slow_us() -> void:
+	var ai: AIDriver = _driver(40.0, -3.5, 3.6)
+	_near(ai, -3.0, -0.5, 41.0)  # the same car 3 m behind: it is the one to give way
+	ai._clamp_lane(-0.8)
+	check(ai._squeeze == null and is_inf(ai._traffic_cap(40.0)), "a car alongside and behind is not yielded to")
+	var roomy: AIDriver = _driver(40.0, -3.5, 4.5)
+	_near(roomy, 3.0, -0.5, 41.0)  # room to keep the clearance inside the limit
+	roomy._clamp_lane(-0.8)
+	check(roomy._squeeze == null and is_inf(roomy._traffic_cap(40.0)), "clearance that fits inside the road is not a squeeze")
+	_done()
+
+
+func test_a_pass_still_brakes_for_a_fixed_obstacle_in_its_lane() -> void:
+	var ai: AIDriver = _driver(40.0, 0.0, 4.0)
+	var rival: AIDriver.NearCar = _near(ai, 10.0, 0.0, 20.0)  # the car being passed, in our lane: the pass answers it
+	ai._pass_side = 1
+	ai._pass_car = rival.car
+	check(is_inf(ai._traffic_cap(40.0)), "a rival being passed does not slow us")
+	_near(ai, 30.0, 0.0, 0.0, true)  # a stopped tram 30 m ahead in our lane
+	var cap: float = ai._traffic_cap(40.0)
+	check(cap <= ai.obstacle_creep_ms + 0.001 and ai._follow_brake >= 1.0, "the pass brakes for the obstacle (cap %.1f, brake %.2f)" % [cap, ai._follow_brake])
+	_done()

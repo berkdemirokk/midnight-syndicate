@@ -15,8 +15,6 @@ const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const MAP_SCENE: String = "res://ui/menus/district_map.tscn"
 const SELF_SCENE: String = "res://ui/menus/event_select.tscn"
 const FREE_PANEL: GDScript = preload("res://ui/menus/free_race_panel.gd")  ## the FREE RACE setup, a modal over this screen
-const DESKTOP_WINDOW_ROWS: int = 8  ## cards shown at once in a district on desktop (the rest scroll by selection)
-const PHONE_WINDOW_ROWS: int = 4  ## cards shown at once on a phone: 44 pt cards do not fit more
 const D_ORTAKOY: int = 0  ## the Ortakoy coast: the showcase, the wharf events, their drift and elimination events
 const D_MASLAK: int = 1
 const D_BOGAZ: int = 2
@@ -27,7 +25,8 @@ const DISTRICT_COUNT: int = 5
 const DISTRICT_KEYS: Array[String] = ["place.ortakoy", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
 const ART_ASPECT: float = 1.6  ## event card art: width over height, a cropped 16:9 track frame
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
-const THUMB_H: float = 150.0
+const HERO_H: float = 190.0  ## detail card art height before MSTheme.k(): the event name and place sit on it (lead brief 2026-12-11: a bigger event picture)
+const HERO_H_PHONE: float = 150.0  ## phone: 190 pushed laps and rivals below the fold; the hero meta line now carries them too
 const TITLE_PX: int = 56
 const SUB_PX: int = 16
 const NAME_PX: int = 22
@@ -51,7 +50,6 @@ const STAR_R: float = 11.0
 const STAR_STEP: float = 30.0
 const DETAIL_STAR_R: float = 14.0
 const STAR_OFF: Color = Color(0.541, 0.580, 0.651, 0.3)
-const ARROW_R: float = 0.22  ## chevron half size as a fraction of the button side
 
 
 ## Five-point star pips: earned stars lit, the rest in STAR_OFF. Drawn in one pass, no children.
@@ -79,29 +77,13 @@ class Pips:
 			draw_colored_polygon(EventSelect.star_points(Vector2(radius + float(i) * gap, radius), radius), lit if i < earned else EventSelect.STAR_OFF)
 
 
-## Up or down chevron inside a chevron button.
-class Chevron:
-	extends Control
-	var up: bool = true
-	var color: Color = MSTheme.TITANIUM
-
-	func _draw() -> void:
-		var m: Vector2 = size * 0.5
-		var d: float = minf(size.x, size.y) * ARROW_R
-		var pts := PackedVector2Array()
-		if up:
-			pts = PackedVector2Array([Vector2(m.x - d, m.y + d * 0.5), Vector2(m.x + d, m.y + d * 0.5), Vector2(m.x, m.y - d * 0.5)])
-		else:
-			pts = PackedVector2Array([Vector2(m.x - d, m.y - d * 0.5), Vector2(m.x + d, m.y - d * 0.5), Vector2(m.x, m.y + d * 0.5)])
-		draw_colored_polygon(pts, color)
-
-
 var _row_btns: Array[Button] = []
 var _row_name: Array[Label] = []
 var _row_info: Array[Label] = []
 var _row_full: PackedStringArray = []  ## each row's whole info line; _fit_info shows the parts that fit
 var _row_lock: Array[Label] = []
 var _row_pips: Array[Pips] = []
+var _row_next: Array[Label] = []  ## NEXT tag across the foot of each card's art (the text row keeps its lap count)
 var _tabs: Array[Button] = []
 var _tab_name: Array[Label] = []
 var _tab_count: Array[Label] = []
@@ -111,13 +93,11 @@ var _tab_line: Array[ColorRect] = []
 var _district_ids: Array = []  ## per district: Array of event indices in catalog order
 var _title: Label
 var _stars_label: Label
-var _list_info: Label
-var _up_btn: Button
-var _down_btn: Button
-var _up_chev: Chevron
-var _down_chev: Chevron
+var _list_scroll: ScrollContainer  ## the district's cards scroll (lead brief 2026-12-11: no paging four at a time)
+var _hero_art: TextureRect
 var _d_name: Label
 var _d_meta: Label
+var _d_meta_full: String = ""
 var _d_body: VBoxContainer
 var _start_btn: Button
 var _back_btn: Button
@@ -126,7 +106,7 @@ var _free_btn: Button
 var _free_panel: Control = null
 var _district: int = 0
 var _sel: int = 0  ## selected event index (catalog order)
-var _win: int = 0  ## first visible card position inside the district (phone and desktop)
+var _next: int = -1  ## the next career event (first unlocked one without a star): its card carries NEXT
 
 
 func _ready() -> void:
@@ -189,7 +169,6 @@ func select(index: int) -> void:
 	var d: int = district_of(EventCatalog.id_at(index))
 	if d != _district:
 		_district = d
-		_win = 0
 	_sel = index
 	_update_window()
 	_refresh_text()
@@ -250,8 +229,10 @@ func get_visible_row_count() -> int:
 	return count
 
 
+## True when the selected card is shown and lies inside the list's scrolled view (a frame after a selection).
 func is_selected_row_visible() -> bool:
-	return _row_btns[_sel].visible
+	var b: Button = _row_btns[_sel]
+	return b.is_visible_in_tree() and _list_scroll.get_global_rect().grow(1.0).encloses(b.get_global_rect())
 
 
 ## Router params for the selected event: {"config": RaceConfig}. Empty when the event is locked.
@@ -448,28 +429,18 @@ func _tab_strip() -> Control:
 
 
 func _list_column() -> Control:
-	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.38, LIST_W_PHONE, 900.0) if MSTheme.phone else LIST_W
-	col.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
+	_list_scroll = ScrollContainer.new()
+	_list_scroll.name = "EventList"
+	_list_scroll.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.38, LIST_W_PHONE, 900.0) if MSTheme.phone else LIST_W
+	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list_scroll.follow_focus = true  # arrows and the gamepad keep the focused card in view
 	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
-	col.add_child(rows)
+	_list_scroll.add_child(rows)
 	for i: int in EventCatalog.count():
 		_row_btns.append(_row(rows, i))
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(spacer)
-	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
-	col.add_child(nav)
-	_up_btn = _chevron(nav, true)
-	_list_info = _label("", "tracked", SUB_PX, MSTheme.MUTED)
-	_list_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nav.add_child(_list_info)
-	_down_btn = _chevron(nav, false)
-	return col
+	return _list_scroll
 
 
 ## One event card: number-less name, info line, lock or stars. Built once; refreshed in _refresh_row.
@@ -503,6 +474,24 @@ func _row(parent: Container, index: int) -> Button:
 	art.custom_minimum_size = Vector2((_row_h() - MSTheme.px(12.0)) * ART_ASPECT, 0.0)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(art)
+	var tag: Label = _label("", "tracked", INFO_PX - 2.0, MSTheme.TEXT)
+	tag.name = "NextTag"
+	var tag_sb: StyleBoxFlat = MSTheme.card(MSTheme.RED, Color(0, 0, 0, 0), 0)
+	tag_sb.content_margin_top = MSTheme.px(1.0)
+	tag_sb.content_margin_bottom = MSTheme.px(1.0)
+	tag.add_theme_stylebox_override("normal", tag_sb)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.clip_text = true
+	tag.anchor_left = 0.0
+	tag.anchor_right = 1.0
+	tag.anchor_top = 1.0
+	tag.anchor_bottom = 1.0
+	tag.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.visible = false
+	tag.resized.connect(func() -> void: GarageHud._shrink_to_fit(tag, MSTheme.px(INFO_PX - 2.0), tag.size.x - MSTheme.px(4.0)))
+	art.add_child(tag)
+	_row_next.append(tag)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -537,29 +526,6 @@ func _row(parent: Container, index: int) -> Button:
 	return b
 
 
-func _chevron(parent: Container, up: bool) -> Button:
-	var b := Button.new()
-	b.text = ""
-	b.custom_minimum_size = Vector2(_row_h(), _row_h())
-	var plate: StyleBoxFlat = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
-	var dead: StyleBoxFlat = MSTheme.card(MSTheme.DISABLED_BG, MSTheme.tint(MSTheme.STEEL, 0.18))
-	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
-		b.add_theme_stylebox_override(state, plate)
-	b.add_theme_stylebox_override("disabled", dead)
-	var chev := Chevron.new()
-	chev.up = up
-	chev.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	chev.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	b.add_child(chev)
-	b.pressed.connect(_step.bind(-1 if up else 1))
-	parent.add_child(b)
-	if up:
-		_up_chev = chev
-	else:
-		_down_chev = chev
-	return b
-
-
 func _detail_panel() -> Control:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", MSTheme.box(MSTheme.PLATE_BG, MSTheme.BORDER))
@@ -568,10 +534,7 @@ func _detail_panel() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	panel.add_child(v)
-	_d_name = _label("", "display", DETAIL_TITLE_PX, MSTheme.TEXT)
-	v.add_child(_d_name)
-	_d_meta = _label("", "tracked", CAPTION_PX, MSTheme.MUTED)
-	v.add_child(_d_meta)
+	v.add_child(_hero())
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -589,12 +552,61 @@ func _detail_panel() -> Control:
 	foot.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
 	v.add_child(foot)
 	_free_btn = _button(foot, open_free_race, false)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	foot.add_child(spacer)
 	_start_btn = _button(foot, start_race, true)
+	_start_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # the wide red bar is the screen's one call to action
 	return panel
+
+
+## Event art across the detail card with the name and place set on a dark fade at its foot.
+func _hero() -> Control:
+	var hero := Control.new()
+	hero.name = "Hero"
+	hero.clip_contents = true
+	hero.custom_minimum_size = Vector2(0.0, (HERO_H_PHONE if MSTheme.phone else HERO_H) * MSTheme.k())
+	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hero_art = TextureRect.new()
+	_hero_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hero_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_hero_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_hero_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hero.add_child(_hero_art)
+	var g := Gradient.new()
+	g.set_color(0, Color(MSTheme.PLATE_BG, 0.0))
+	g.set_color(1, Color(MSTheme.PLATE_BG, 0.92))
+	var fade_tex := GradientTexture2D.new()
+	fade_tex.gradient = g
+	fade_tex.fill_from = Vector2(0.5, 0.0)
+	fade_tex.fill_to = Vector2(0.5, 1.0)
+	var fade := TextureRect.new()
+	fade.texture = fade_tex
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade.stretch_mode = TextureRect.STRETCH_SCALE
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.anchor_top = 0.35
+	fade.anchor_right = 1.0
+	fade.anchor_bottom = 1.0
+	hero.add_child(fade)
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for side: String in ["margin_left", "margin_right", "margin_bottom"]:
+		m.add_theme_constant_override(side, int(MSTheme.GRID_PX * 2))
+	hero.add_child(m)
+	var text := VBoxContainer.new()
+	text.alignment = BoxContainer.ALIGNMENT_END
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_theme_constant_override("separation", 0)
+	m.add_child(text)
+	_d_name = _label("", "display", DETAIL_TITLE_PX, MSTheme.TEXT)
+	_d_name.clip_text = true
+	_d_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text.add_child(_d_name)
+	_d_meta = _label("", "tracked", CAPTION_PX, MSTheme.PEARL)
+	_d_meta.clip_text = true
+	_d_meta.custom_minimum_size.x = 0.0
+	_d_meta.resized.connect(_fit_meta)
+	text.add_child(_d_meta)
+	return hero
 
 
 func _button(parent: Container, handler: Callable, primary: bool) -> Button:
@@ -615,26 +627,20 @@ func _row_h() -> float:
 	return MSTheme.button_h() if MSTheme.phone else ROW_H
 
 
-func _capacity() -> int:
-	return PHONE_WINDOW_ROWS if MSTheme.phone else DESKTOP_WINDOW_ROWS
+# --- list and selection ---------------------------------------------------------------------------------
 
-
-# --- window and selection --------------------------------------------------------------------------------
-
-## Shows the cards of the selected district in a window of _capacity() cards that follows the selection.
+## Shows every card of the selected district in the scrolling list and scrolls the selected one into view.
 func _update_window() -> void:
 	var ids: Array = _district_ids[_district]
-	var cap: int = _capacity()
-	var pos: int = ids.find(_sel)
-	_win = clampi(_win, 0, maxi(ids.size() - cap, 0))
-	if pos < _win:
-		_win = pos
-	elif pos >= _win + cap:
-		_win = pos - cap + 1
-	for b: Button in _row_btns:
-		b.visible = false
-	for p: int in range(_win, mini(_win + cap, ids.size())):
-		_row_btns[int(ids[p])].visible = true
+	for i: int in _row_btns.size():
+		_row_btns[i].visible = ids.has(i)
+	# Next frame: the list must lay out the cards just shown first (a deferred call ran before that layout).
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_scroll_to_selected):
+		get_tree().process_frame.connect(_scroll_to_selected, CONNECT_ONE_SHOT)
+
+
+func _scroll_to_selected() -> void:
+	_list_scroll.ensure_control_visible(_row_btns[_sel])
 
 
 ## First unlocked event of district d without a star, else its first event.
@@ -651,18 +657,22 @@ func _set_district(d: int) -> void:
 	if d == _district or d < 0 or d >= DISTRICT_COUNT:
 		return
 	_district = d
-	_win = 0
 	_sel = _default_in(d)
 	_update_window()
 	_refresh_text()
 
 
-## Chevron: moves the selection one card up or down inside the district.
-func _step(delta: int) -> void:
-	var ids: Array = _district_ids[_district]
-	var p: int = clampi(ids.find(_sel) + delta, 0, ids.size() - 1)
-	UiSounds.click()
-	select(int(ids[p]))
+## The career step the player should race next: the first unlocked ladder event (not a showcase open run) without a
+## star, or a non-boss one still short of the podium (2 stars) the following event needs. -1 when there is none.
+static func next_career_index() -> int:
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		if EventCatalog.is_open(id) or not GameState.is_event_unlocked(id):
+			continue
+		var s: int = GameState.event_stars(id)
+		if s == 0 or (s < 2 and not EventCatalog.is_boss(id)):
+			return i
+	return -1
 
 
 ## First unlocked event without a star, else the last one (the whole ladder is done).
@@ -682,13 +692,13 @@ func _refresh_text() -> void:
 	_back_btn.text = I18n.t("common.back")
 	_map_btn.text = I18n.t("menu.empire")
 	_free_btn.text = I18n.t("free.entry")
-	_start_btn.text = I18n.t("event.start")
+	_start_btn.text = I18n.t("event.start") + "  »"
+	_next = next_career_index()
 	_start_btn.disabled = not GameState.is_event_unlocked(get_selected_id())
 	for d: int in DISTRICT_COUNT:
 		_refresh_tab(d)
 	for i: int in _row_btns.size():
 		_refresh_row(i)
-	_refresh_list_nav()
 	_refresh_detail()
 
 
@@ -721,6 +731,9 @@ func _refresh_row(i: int) -> void:
 	_fit_info(i)
 	_row_lock[i].text = I18n.t("event.locked")
 	_row_lock[i].visible = not open
+	_row_next[i].text = I18n.t("career.next")
+	_row_next[i].visible = i == _next
+	GarageHud._shrink_to_fit(_row_next[i], MSTheme.px(INFO_PX - 2.0), _row_next[i].size.x - MSTheme.px(4.0))  # the language may have changed
 	_row_pips[i].earned = GameState.event_stars(id)
 	_row_pips[i].visible = open
 	_row_pips[i].queue_redraw()
@@ -740,7 +753,17 @@ func _refresh_row(i: int) -> void:
 ## sizes). The detail card carries every part; a single part that is still too long keeps the ellipsis.
 func _fit_info(i: int) -> void:
 	var l: Label = _row_info[i]
-	l.text = fit_parts(_row_full[i], l.get_theme_font("font"), l.get_theme_font_size("font_size"), l.size.x)
+	var font: Font = l.get_theme_font("font")
+	var base: int = int(MSTheme.px(INFO_PX))
+	var text: String = fit_parts(_row_full[i], font, base, l.size.x)
+	var px: int = base
+	if not text.contains(" · "):
+		# a locked card's reason is one sentence: no parts to drop, so it sets smaller (down to 60 %) instead of ending in "…"
+		while l.size.x > 0.0 and px > int(base * 0.6) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > l.size.x:
+			px -= 1
+	l.text = text
+	if l.get_theme_font_size("font_size") != px:  # set only on a change: a new size resizes the label, which calls this again
+		l.add_theme_font_size_override("font_size", px)
 
 
 static func fit_parts(line: String, font: Font, px: int, width: float) -> String:
@@ -770,34 +793,27 @@ func _info_line(id: String, open: bool) -> String:
 	return " · ".join(parts)
 
 
-func _refresh_list_nav() -> void:
-	var ids: Array = _district_ids[_district]
-	var pos: int = ids.find(_sel)
-	var last: int = mini(_win + _capacity(), ids.size())
-	_list_info.text = "%d-%d / %d" % [_win + 1, last, ids.size()]
-	_up_btn.disabled = pos <= 0
-	_down_btn.disabled = pos >= ids.size() - 1
-	_up_chev.color = MSTheme.MUTED if _up_btn.disabled else MSTheme.TITANIUM
-	_down_chev.color = MSTheme.MUTED if _down_btn.disabled else MSTheme.TITANIUM
-	_up_chev.queue_redraw()
-	_down_chev.queue_redraw()
-
-
 func _refresh_detail() -> void:
 	var id: String = get_selected_id()
 	var ev: Dictionary = EventCatalog.find(id)
 	var open: bool = GameState.is_event_unlocked(id)
 	var free: bool = EventCatalog.is_open(id)
 	_d_name.text = I18n.t(EventCatalog.name_key(id))
-	_d_meta.text = "%s  ·  %s" % [I18n.t(DISTRICT_KEYS[district_of(id)]), I18n.t("career.free" if free else "career.tag")]
+	# Place, then the card's facts (mode, time, laps, rivals): above the fold on the phone. Whole parts drop off the end.
+	var meta: PackedStringArray = [I18n.t(DISTRICT_KEYS[district_of(id)])]
 	if EventCatalog.is_boss(id):
-		_d_meta.text += "  ·  " + I18n.t("career.boss")
+		meta.append(I18n.t("career.boss"))
+	meta.append(_info_line(id, true))  # an open run's line already ends in OPEN RUN
+	if not free:
+		meta.append(I18n.t("career.tag"))
+	_d_meta_full = " · ".join(meta)
+	_fit_meta()
 	for c: Node in _d_body.get_children():
 		_d_body.remove_child(c)
 		c.queue_free()
 	var thumb_file: String = thumb_path(id)
-	if not thumb_file.is_empty():
-		_d_body.add_child(_thumb(thumb_file))
+	_hero_art.texture = null if thumb_file.is_empty() else load(thumb_file) as Texture2D
+	_hero_art.modulate = Color.WHITE if open else Color(0.45, 0.45, 0.48)  # a locked event's art sits back, as on its card
 	if I18n.has_key("event.%s.brief" % id):
 		_d_body.add_child(_note(I18n.t("event.%s.brief" % id), MSTheme.TITANIUM))
 	if not open:
@@ -853,6 +869,10 @@ func _refresh_detail() -> void:
 		_d_body.add_child(_note(I18n.t("career.free_note"), MSTheme.MUTED))
 
 
+func _fit_meta() -> void:
+	_d_meta.text = fit_parts(_d_meta_full, _d_meta.get_theme_font("font"), _d_meta.get_theme_font_size("font_size"), _d_meta.size.x)
+
+
 func _rule_lines(id: String) -> Array[String]:
 	var ev: Dictionary = EventCatalog.find(id)
 	var rules: Array[String] = []
@@ -887,17 +907,6 @@ func _stat_row(parent: Container, caption: String, value: Control) -> void:
 	h.add_child(cap)
 	h.add_child(value)
 	parent.add_child(h)
-
-
-func _thumb(path: String) -> TextureRect:
-	var tr := TextureRect.new()
-	tr.texture = load(path)
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	tr.custom_minimum_size = Vector2(0.0, THUMB_H * MSTheme.k() * (0.5 if MSTheme.phone else 1.0))  # phone: the panel is short, the description needs the height
-	tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return tr
 
 
 func _note(text: String, col: Color) -> Label:

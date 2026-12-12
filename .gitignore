@@ -83,3 +83,4 @@ evidence/**/*.mp4
 evidence/**/*.webm
 assets_src/**/renders_iter/
 assets_src/**/renders/*.png
+game/build_info.txt

@@ -1,30 +1,48 @@
 class_name BogazDressing
 extends Node3D
-## Street dressing of the Bogaz coast road, beside the carriageway and never on it. Land side: a cafe terrace with red
-## canvas awnings, bistro sets, flower boxes and period lanterns on the pavement. Sea side: black bollards along the
-## promenade kerb with chains hung between them (High only). Every piece is a MultiMesh of the Blender kit
-## (assets_src/world/props_real/bogaz), so a chunk is one draw per surface. Placement reads the centreline JSON
-## (arc length s, position, right vector, road width), as BogazWaterfront does. Scenery only, no colliders.
+## Quay dressing of the Bogaz coast road, beside the carriageway and never on it: cast-iron bollards along the sea-side
+## promenade kerb with chains hung between them. The bollards are the builder's own kerb row (RoadsideRhythm), recast
+## here on both kerbs as slender iron posts with a ball finial; without a builder above (tests) the promenade gets its
+## own row of them. The land-side cafe terrace
+## moved to StreetProps (2026-12-10): it is placed per shop front there, and the 16 m grid here put canopies across doors.
+## Each chunk is one MultiMesh. Placement reads the centreline JSON (arc length s, position, right vector, road width),
+## as BogazWaterfront does. Scenery only, no colliders.
 
 const CENTRE: String = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
-const PROPS: String = "res://assets/world/props_real/bogaz/"
-const BOLLARD: String = "res://assets/world/kits/props/prop_bollard.glb"
-const CAFE_RANGES: Array = [[150.0, 240.0], [370.0, 440.0]]  ## land side terraces, arc length s (m); land side has no waterfront houses (those are on the sea side)
-const QUAY_RANGES: Array = [[120.0, 240.0], [360.0, 620.0]]  ## sea-side bollard runs, s (m)
+const QUAY_RANGES: Array = [[120.0, 240.0], [360.0, 780.0]]  ## sea-side chain runs along the open quay, s (m)
 const MOSQUE_KEEP_OUT: Array = [[246.0, 354.0], [386.0, 422.0], [626.0, 658.0]]  ## the mosque, its piers and the ferry piers
-const AWNING_STEP_M: float = 16.0
 const BOLLARD_STEP_M: float = 5.0
 const LINK_STEP_M: float = 0.21
-const CHAIN_SAG_M: float = 0.2
-const CHAIN_H_M: float = 0.6  ## chain height above the kerb
+const LINK_STEP_LOW: float = 1.7  ## Low: longer links, about 60 % of the triangles
+const CHAIN_SAG_M: float = 0.22
+const CHAIN_H_M: float = 0.72  ## chain height above the kerb, under the bollard cap
+const CHAIN_GAP_MAX_M: float = 7.0  ## kerb bollards further apart than this are a gap in the row: no chain across it
 const SEA_KERB_M: float = 0.9  ## bollard line beyond the half width (sea side)
-const LAND_OFF_M: float = 0.5  ## awning root beyond the half width (land side)
-const CHUNK: int = 8  ## terrace instances per MultiMesh node
 const CHUNK_BOLLARD: int = 40
 const CHUNK_LINK: int = 240  ## chain links per node (about 10 spans)
+const CHUNK_LINK_LOW: int = 128  ## Low: about 8 spans (48 m), so a chunk is in range before the camera reaches it
 const LOD_END_M: float = 110.0
 const LOD_END_LOW_M: float = 60.0
-const LINK_COLOUR: Color = Color(0.05, 0.05, 0.055)
+const LINK_COLOUR: Color = Color(0.035, 0.035, 0.04)  ## cast-iron black: chains and bollards
+## Bollard silhouette, [radius, height] in metres, turned on BOLLARD_SIDES sides: plinth, tapered shaft, collar, ball.
+## The recoloured stone kit bollard was half as wide as tall and read as a black bin (review 2026-12-11).
+const BOLLARD_PROFILE: Array[Vector2] = [Vector2(0.115, 0.0), Vector2(0.115, 0.07), Vector2(0.078, 0.11), Vector2(0.055, 0.72),
+	Vector2(0.088, 0.745), Vector2(0.088, 0.79), Vector2(0.045, 0.815), Vector2(0.045, 0.84), Vector2(0.078, 0.875),
+	Vector2(0.085, 0.92), Vector2(0.06, 0.965), Vector2(0.0, 0.985)]
+const BOLLARD_SIDES: int = 8
+const RIM_NIGHT: float = 0.25  ## 0.55 turned far posts into orange glow sticks; warm rim on the iron after dark: plain black posts vanished against the dark kerb
+## Iron with a view-angle rim that stands in for the cafe and lamp light the posts would catch (no light per post).
+const IRON_SHADER: String = """shader_type spatial;
+uniform vec3 base : source_color = vec3(0.035, 0.035, 0.04);
+uniform vec3 rim : source_color = vec3(1.0, 0.6, 0.28);
+uniform float rim_gain = 0.0;
+void fragment() {
+	ALBEDO = base;
+	METALLIC = 0.5;
+	ROUGHNESS = 0.45;
+	EMISSION = rim * rim_gain * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+}
+"""
 
 var stats: Dictionary = {}  ## counts for tests: nodes, instances per kind
 var placed: Array[Transform3D] = []  ## every placed transform, for tests (a headless MultiMesh does not hand its transforms back)
@@ -40,8 +58,7 @@ func _ready() -> void:
 	if not _load_centreline():
 		push_warning("BogazDressing: no centreline, nothing placed")
 		return
-	_add_terrace()
-	_add_quay()
+	_add_quay.call_deferred()  # after the builder's _ready: the chains hang on the kerb bollards it places
 
 
 func _load_centreline() -> bool:
@@ -86,70 +103,64 @@ func _kept_out(s: float) -> bool:
 	return _in_ranges(s, MOSQUE_KEEP_OUT)
 
 
-## Land side terraces: an awning every AWNING_STEP_M, a bistro set under it, flower boxes and lanterns beside.
-func _add_terrace() -> void:
-	var awnings: Array = []
-	var sets: Array = []
-	var flowers: Array = []
-	var lamps: Array = []
-	for r: Array in CAFE_RANGES:
-		var s: float = float(r[0]) + AWNING_STEP_M * 0.5
-		while s < float(r[1]):
-			var half: float = float(_at(s)["width"]) * 0.5
-			if not _kept_out(s):
-				awnings.append(_piece(s, half + LAND_OFF_M))
-			## every sub-piece is gated on its own s: a flower box can fall in a keep-out range its awning does not
-			if not _kept_out(s + 1.0):
-				sets.append(_piece(s + 1.0, half + LAND_OFF_M + 2.3))
-			if not _low:
-				for off: float in [-6.5, 6.5]:
-					if not _kept_out(s + off):
-						flowers.append(_piece(s + off, half + 0.55))
-				if not _kept_out(s + 3.6):
-					lamps.append(_piece(s + 3.6, half + 0.8))
-			s += AWNING_STEP_M
-	_emit("Awning", "bogaz_cafe_awning.glb", awnings, CHUNK, _lod_end())
-	_emit("CafeSet", "bogaz_cafe_set.glb", sets, CHUNK, _lod_end())
-	_emit("FlowerBox", "bogaz_flower_box.glb", flowers, CHUNK, _lod_end())
-	_emit("Lantern", "bogaz_lantern_post.glb", lamps, CHUNK, _lod_end())
-	stats["awnings"] = awnings.size()
-	stats["cafe_sets"] = sets.size()
-	stats["flower_boxes"] = flowers.size()
-	stats["lanterns"] = lamps.size()
-
-
-## Sea side: bollards along the promenade kerb, chains between neighbours on High only.
+## Sea side: chains between neighbouring kerb bollards inside the quay ranges. The bollards are the builder's kerb row;
+## without one the promenade gets its own row of the same iron posts.
 func _add_quay() -> void:
-	var bollards: Array = []
 	var links: Array = []
-	var bollard_mesh: Mesh = _mesh_of(BOLLARD)
-	for r: Array in QUAY_RANGES:
-		var s: float = float(r[0])
-		var prev: float = -1.0
-		while s <= float(r[1]):
-			if _kept_out(s):
-				prev = -1.0  ## no chain across the mosque or a pier
-			else:
-				var lat: float = -(float(_at(s)["width"]) * 0.5 + SEA_KERB_M)
-				bollards.append(_piece(s, lat))
-				if prev >= 0.0 and not _low:
-					_chain(prev, s, lat, links)
-				prev = s
-			s += BOLLARD_STEP_M
-	if bollard_mesh != null:
-		_emit("Bollard", "", bollards, CHUNK_BOLLARD, _lod_end(), null, bollard_mesh)
-	else:
-		push_warning("BogazDressing: %s did not load, no bollards or chains on the promenade" % BOLLARD)
-	_emit("Chain", "", links, CHUNK_LINK, _lod_end(), _link_material(), _link_mesh())
-	stats["bollards"] = bollards.size()
+	var posts: Array = _kerb_posts()
+	var own: bool = posts.is_empty()
+	if own:
+		for r: Array in QUAY_RANGES:
+			var s: float = float(r[0])
+			while s <= float(r[1]):
+				if not _kept_out(s):
+					posts.append(_piece(s, -(float(_at(s)["width"]) * 0.5 + SEA_KERB_M)))
+				s += BOLLARD_STEP_M
+		_emit("Bollard", posts, CHUNK_BOLLARD, _iron_material(), _bollard_mesh())
+		stats["bollards"] = posts.size()
+	for i: int in range(1, posts.size()):
+		if own and _low:
+			break  # the fallback row keeps its Low node budget: no chains (test_day_bogaz builds this node alone)
+		var s0: float = float(posts[i - 1]["s"])
+		var s1: float = float(posts[i]["s"])
+		if s1 - s0 <= CHAIN_GAP_MAX_M and _in_ranges(s0, QUAY_RANGES) and _in_ranges(s1, QUAY_RANGES) and not _kept_out(s0) and not _kept_out(s1):
+			_chain((posts[i - 1]["xf"] as Transform3D).origin, (posts[i]["xf"] as Transform3D).origin, s0, s1, links)
+	_emit("Chain", links, CHUNK_LINK_LOW if _low else CHUNK_LINK, _link_material(), _link_mesh())
 	stats["chain_links"] = links.size()
 
 
-## Links of one catenary from the bollard at s0 to the one at s1, on the same kerb line. Each link keeps s0..s1 as its s.
-func _chain(s0: float, s1: float, lat: float, out: Array) -> void:
-	var a: Vector3 = (_frame(s0, lat) * Vector3(0, CHAIN_H_M, 0))
-	var b: Vector3 = (_frame(s1, lat) * Vector3(0, CHAIN_H_M, 0))
-	var n: int = maxi(int(a.distance_to(b) / LINK_STEP_M), 2)
+## Sea-side posts of the builder's kerb row as pieces ({xf, s}, by s). Every post of that row (both kerbs, the bollards
+## and the red and white bend delineators) is recast as an iron post on the way: the kit's pale stone and striped plastic
+## read as toy posts beside the Ortakoy concept (2026-12-10); the stone edge barrier still marks the bends.
+func _kerb_posts() -> Array:
+	var out: Array = []
+	var builder: CityBuilder = get_parent() as CityBuilder
+	if builder == null or builder.roadside == null:
+		return out
+	var row: Node = builder.get_node_or_null("Geometry/Roadside")
+	if row != null:
+		var post: Mesh = _bollard_mesh()
+		var iron: Material = _iron_material()
+		var seen: Dictionary = {}  # kind + cell -> true: a kit post is two or three meshes per cell, one node per cell is enough
+		for n: Node in row.get_children():
+			if n is MultiMeshInstance3D and (String(n.name).begins_with("rs_bollard") or String(n.name).begins_with("rs_delineator")):
+				var cell: String = String(n.name).get_slice("_", 1) + String(n.name).get_slice("_", 2)
+				(n as MultiMeshInstance3D).visible = not seen.has(cell)
+				seen[cell] = true
+				(n as MultiMeshInstance3D).multimesh.mesh = post
+				(n as MultiMeshInstance3D).material_override = iron
+	for rec: Dictionary in builder.roadside.records:
+		if int(rec["side"]) < 0:
+			out.append({"xf": rec["xf"], "s": float(rec["s"])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["s"]) < float(b["s"]))  # the records come kind by kind
+	return out
+
+
+## Links of one catenary between two bollard feet (a at s0, b at s1). Each link keeps s0..s1 as its s.
+func _chain(a_foot: Vector3, b_foot: Vector3, s0: float, s1: float, out: Array) -> void:
+	var a: Vector3 = a_foot + Vector3.UP * CHAIN_H_M
+	var b: Vector3 = b_foot + Vector3.UP * CHAIN_H_M
+	var n: int = maxi(int(a.distance_to(b) / _link_step()), 2)
 	for k: int in n:
 		var u0: float = float(k) / float(n)
 		var u1: float = float(k + 1) / float(n)
@@ -159,8 +170,13 @@ func _chain(s0: float, s1: float, lat: float, out: Array) -> void:
 		var dir: Vector3 = p1 - p0
 		if dir.length() < 0.0001:
 			continue
-		out.append({"xf": Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP), mid),
+		# every other link turned a quarter: flat and edge-on links alternate, so the run reads as a chain, not a hose
+		out.append({"xf": Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP).rotated(dir.normalized(), PI * 0.5 * float(k % 2)), mid),
 			"s": lerpf(s0, s1, (u0 + u1) * 0.5)})
+
+
+func _link_step() -> float:
+	return LINK_STEP_M * (LINK_STEP_LOW if _low else 1.0)
 
 
 func _sag(a: Vector3, b: Vector3, u: float) -> Vector3:
@@ -175,13 +191,9 @@ func _lod_end() -> float:
 	return LOD_END_LOW_M if _low else LOD_END_M
 
 
-## One MultiMeshInstance per chunk of pieces ({xf, s} dictionaries). mesh_override is used when the mesh is not a GLB node.
-func _emit(node_name: String, file: String, pieces: Array, chunk: int, lod_end: float,
-		mat_override: Material = null, mesh_override: Mesh = null) -> void:
-	if pieces.is_empty():
-		return
-	var mesh: Mesh = mesh_override if mesh_override != null else _mesh_of(PROPS + file)
-	if mesh == null:
+## One MultiMeshInstance per chunk of pieces ({xf, s} dictionaries).
+func _emit(node_name: String, pieces: Array, chunk: int, mat: Material, mesh: Mesh) -> void:
+	if pieces.is_empty() or mesh == null:
 		return
 	for pc: Dictionary in pieces:
 		placed.append(pc["xf"])
@@ -201,8 +213,8 @@ func _emit(node_name: String, file: String, pieces: Array, chunk: int, lod_end: 
 		mmi.name = "%s%d" % [node_name, n]
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = lod_end
-		mmi.material_override = mat_override
+		mmi.visibility_range_end = _lod_end()
+		mmi.material_override = mat
 		add_child(mmi)
 		n += 1
 		i += chunk
@@ -211,27 +223,40 @@ func _emit(node_name: String, file: String, pieces: Array, chunk: int, lod_end: 
 
 func _link_mesh() -> Mesh:
 	var box := BoxMesh.new()
-	box.size = Vector3(0.03, 0.03, LINK_STEP_M * 0.8)
+	box.size = Vector3(0.022, 0.052, _link_step() * 1.05)  # flat bar links, end to end: with gaps the run read as a dotted line
 	return box
 
 
 func _link_material() -> Material:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = LINK_COLOUR
-	mat.metallic = 0.6
-	mat.roughness = 0.45
+	mat.metallic = 0.5
+	mat.roughness = 0.5
 	return mat
 
 
-## First mesh of a GLB (the kit props are one mesh each). Null when the file is missing.
-func _mesh_of(full: String) -> Mesh:
-	if not ResourceLoader.exists(full):
-		push_warning("BogazDressing: missing %s" % full)
-		return null
-	var inst: Node = (load(full) as PackedScene).instantiate()
-	var mesh: Mesh = null
-	for n: Node in inst.find_children("*", "MeshInstance3D", true, false):
-		mesh = (n as MeshInstance3D).mesh
-		break
-	inst.free()
-	return mesh
+func _iron_material() -> Material:
+	var sh := Shader.new()
+	sh.code = IRON_SHADER
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("base", LINK_COLOUR)
+	mat.set_shader_parameter("rim_gain", 0.0 if StreetProps.tod_of(self) == "day" else RIM_NIGHT)
+	return mat
+
+
+## BOLLARD_PROFILE turned about the vertical axis, foot at the origin: one surface, 168 triangles.
+func _bollard_mesh() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(1, BOLLARD_PROFILE.size()):
+		var a: Vector2 = BOLLARD_PROFILE[i - 1]
+		var b: Vector2 = BOLLARD_PROFILE[i]
+		var slope: Vector2 = Vector2(b.y - a.y, a.x - b.x).normalized()  # outward (radial, up) normal of this band
+		for k: int in BOLLARD_SIDES:
+			var d0 := Vector3(cos(TAU * float(k) / float(BOLLARD_SIDES)), 0.0, sin(TAU * float(k) / float(BOLLARD_SIDES)))
+			var d1 := Vector3(cos(TAU * float(k + 1) / float(BOLLARD_SIDES)), 0.0, sin(TAU * float(k + 1) / float(BOLLARD_SIDES)))
+			for c: Array in [[d0, a], [d1, b], [d0, b], [d0, a], [d1, a], [d1, b]]:  # clockwise seen from outside
+				st.set_normal((c[0] as Vector3) * slope.x + Vector3.UP * slope.y)
+				st.add_vertex((c[0] as Vector3) * (c[1] as Vector2).x + Vector3.UP * (c[1] as Vector2).y)
+	return st.commit()

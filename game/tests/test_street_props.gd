@@ -21,9 +21,13 @@ func test_every_track_gets_props_outside_the_corridor() -> void:
 		check(total >= 40, "%s: only %d props" % [path.get_file(), total])
 		metric(path.get_file() + "_trees", pf.props.trees.size())
 		if path.contains("bogaz"):
-			check(pf.props.trees.size() >= 25, "Bogaz: only %d erguvan trees on the pavements" % pf.props.trees.size())
-		for t: Transform3D in pf.props.trees:
-			check(absf(track.get_lateral_offset(t.origin)) >= StreetProps.KERB_M + StreetProps.TREE_TRUNK_CLEAR_M - 0.01, "tree trunk at the kerb")
+			check(pf.props.trees.size() >= 25, "Bogaz: only %d plane trees on the pavements" % pf.props.trees.size())
+		var nearest: float = INF
+		for i: int in pf.props.trees.size():
+			check(absf(track.get_lateral_offset(pf.props.trees[i].origin)) >= StreetProps.KERB_M + StreetProps.TREE_TRUNK_CLEAR_M - 0.01, "tree trunk at the kerb")
+			for j: int in i:
+				nearest = minf(nearest, pf.props.trees[i].origin.distance_to(pf.props.trees[j].origin))
+		check(nearest >= StreetProps.TREE_GAP_M - 0.01, "%s: two trees %.1f m apart, the row gap is %.1f" % [path.get_file(), nearest, StreetProps.TREE_GAP_M])
 		check(pf.props.get_child_count() > 0, "%s: no MultiMesh built" % path.get_file())
 		for cell: Vector2i in pf.props._cells:  # the headless renderer keeps no MultiMesh data: check the placement list
 			for prop: String in pf.props._cells[cell]:

@@ -123,3 +123,22 @@ func test_forced_lod_still_wins_over_script_switch() -> void:
 	check(_visible_roots(car) == PackedInt32Array([1]), "back to the rule at 3 m: rival LOD1, shown %s" % _visible_roots(car))
 	await cleanup(_spawned)
 	_spawned.clear()
+
+
+## A new current camera (the warm-up handing back to the chase camera) must not draw a frame with the LOD the old
+## camera picked: refresh() switches at once, without waiting for the next _process.
+func test_refresh_switches_at_once_for_a_new_camera() -> void:
+	var pair: Array = _spawn("noctra_sable", false)
+	var car: CarLod = pair[0]
+	var cam: Camera3D = pair[1]
+	_place(cam, 100.0)
+	await frames(1)
+	check(_visible_roots(car) == PackedInt32Array([2]), "far camera: LOD2, shown %s" % _visible_roots(car))
+	var near := Camera3D.new()
+	(pair[0] as Node).get_parent().add_child(near)
+	near.global_position = Vector3(0.0, 0.0, 3.0)
+	near.current = true
+	car.refresh()
+	check(_visible_roots(car) == PackedInt32Array([0]), "refresh at 3 m from the new camera: LOD0 at once, shown %s" % _visible_roots(car))
+	await cleanup(_spawned)
+	_spawned.clear()

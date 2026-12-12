@@ -129,10 +129,32 @@ void fragment() {
 		// side walls
 		float u = -q.z;
 		if (kd == 0) {
-			col = mix(wood, plaster, step(1.05, q.y));
-			// framed pictures on the plaster
-			float fr = band(fract(u / 1.6), 0.4, 0.62, fw) * band(q.y, 1.6, 2.05, fw);  // small frames: wide ones read as black boxes in a narrow bay
-			col = mix(col, to_lin(vec3(0.25, 0.2, 0.15)), fr);
+			// back bar along the side wall (seen first from the street at a slant): dark wood wainscot, a smoked mirror
+			// with three glass shelves of lit bottles, brass sconces between the bays; flat plaster read as one peach slab
+			col = mix(wood, plaster, step(2.45, q.y));
+			col = mix(col, to_lin(vec3(0.16, 0.1, 0.06)), band(q.y, 1.05, 2.45, fw));
+			col = mix(col, to_lin(vec3(0.85, 0.62, 0.3)), band(q.y, 1.02, 1.07, fw));
+			float bay = fract(u / 1.6);
+			for (int r = 0; r < 3; r++) {
+				float sy = 1.3 + float(r) * 0.38;
+				col = mix(col, wood * 0.8, band(q.y, sy, sy + 0.03, fw) * band(bay, 0.12, 0.88, fw));
+				// bottles of hashed girth, height and glass (amber, green, clear, dark red), each with a neck: one width,
+				// one height and one bright colour read from the street as a grid of yellow ticks
+				float k = floor(u / 0.11);
+				float hb = h1(vec2(k, float(r) + 11.0));
+				float hw = 0.1 + 0.17 * h1(vec2(k, float(r) + 23.0));
+				float bh = 0.12 + 0.17 * h1(vec2(k, float(r) + 31.0));
+				float fu = fract(u / 0.11) - 0.5 + 0.12 * (h1(vec2(k, float(r) + 41.0)) - 0.5);
+				float y0 = sy + 0.03;
+				float body = band(fu, -hw, hw, fw * 9.0) * band(q.y, y0, y0 + bh * 0.66, fw);
+				float neck = band(fu, -hw * 0.32, hw * 0.32, fw * 9.0) * band(q.y, y0 + bh * 0.66, y0 + bh, fw);
+				float bottle = max(body, neck) * band(bay, 0.12, 0.88, fw) * step(0.25, hb);
+				vec3 glass[4] = vec3[4](vec3(0.55, 0.3, 0.08), vec3(0.12, 0.28, 0.12), vec3(0.62, 0.6, 0.52), vec3(0.32, 0.07, 0.05));
+				col = mix(col, to_lin(glass[int(h1(vec2(k, float(r) + 53.0)) * 3.99)]), bottle);
+				lamp += body * 0.035 * (1.0 - smoothstep(0.0, hw, abs(fu)));  // a faint back-lit core, not a lit tick
+			}
+			lamp += 1.0 - smoothstep(0.03, 0.07, length(vec2((bay - 0.5) * 1.6, q.y - 2.2) * vec2(1.0, 0.8)));  // sconce
+			col *= 1.0 + 0.8 * (1.0 - smoothstep(0.0, 0.6, length(vec2((bay - 0.5) * 1.6, q.y - 2.2))));  // sconce pool
 		} else {
 			col = books(u, q.y, fw);
 		}
@@ -153,6 +175,21 @@ void fragment() {
 			if (a > 0.5) {
 				lamp = 0.0;
 			}
+		}
+	}
+	// pendant lamps hanging in the room (both kinds): bright warm globes on a cord, the hot points of a lit shop
+	for (int i = 0; i < 2; i++) {
+		float pz = 0.9 + float(i) * 1.5;
+		float tp = (-pz - p.z) / d.z;
+		if (tp < t) {
+			vec3 f = p + d * tp;
+			vec2 c = vec2(sz.x * (0.3 + 0.4 * float(i)), sz.y - 0.35);
+			float r = length(f.xy - c);
+			float globe = 1.0 - smoothstep(0.09, 0.11 + fw, r);
+			float cord = band(f.x, c.x - 0.008, c.x + 0.008, fw) * step(c.y, f.y);
+			col = mix(col, to_lin(vec3(0.05, 0.04, 0.03)), cord);
+			lamp = max(lamp, globe * 1.2);
+			col *= 1.0 + 1.5 * (1.0 - smoothstep(0.1, 0.5, r));  // halo on what is behind it
 		}
 	}
 	// light: brightest near the glass and under the lamps, falling off into the room

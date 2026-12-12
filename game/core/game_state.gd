@@ -60,7 +60,7 @@ func default_profile() -> Dictionary:
 		"rep": 0,
 		"owned_cars": [STARTER_CAR],
 		"selected_car": STARTER_CAR,
-		"car_setups": {STARTER_CAR: _default_setup()},
+		"car_setups": {STARTER_CAR: _default_setup(STARTER_CAR)},
 		"career": {},
 		"stats": {"races": 0, "wins": 0, "cash_earned": 0},
 		"onboarded": false,  ## the first-launch flow ran (saves from before it existed count as onboarded: see _sanitize)
@@ -175,7 +175,7 @@ func own_car(car_id: String) -> bool:
 	if car_id.is_empty() or has_car(car_id):
 		return false
 	(profile["owned_cars"] as Array).append(car_id)
-	_setups()[car_id] = _default_setup()
+	_setups()[car_id] = _default_setup(car_id)
 	_goals_update()
 	_commit()
 	return true
@@ -187,7 +187,7 @@ func buy_car(car_id: String, price: int) -> bool:
 		return false
 	profile["cash"] = get_cash() - price
 	(profile["owned_cars"] as Array).append(car_id)
-	_setups()[car_id] = _default_setup()
+	_setups()[car_id] = _default_setup(car_id)
 	_goals_update()
 	_commit()
 	return true
@@ -209,7 +209,7 @@ func get_setup(car_id: String) -> Dictionary:
 	var setups: Dictionary = _setups()
 	if setups.has(car_id):
 		return (setups[car_id] as Dictionary).duplicate(true)
-	return _default_setup()
+	return _default_setup(car_id)
 
 
 ## True once the player picked a paint for this car (or an older save holds a non-default one): the maker's paint
@@ -591,7 +591,7 @@ func _grant_district(p: Dictionary, id: int) -> Dictionary:
 			car = ""
 		else:
 			(p["owned_cars"] as Array).append(car)
-			(p["car_setups"] as Dictionary)[car] = _default_setup()
+			(p["car_setups"] as Dictionary)[car] = _default_setup(car)
 	p["cash"] = mini(int(p["cash"]) + cash, MAX_CASH)
 	return {"cash": cash, "car": car}
 
@@ -691,7 +691,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	var raw_setups: Dictionary = data.get("car_setups") if data.get("car_setups") is Dictionary else {}
 	var setups: Dictionary = {}
 	for car_id: String in owned:
-		setups[car_id] = _sanitize_setup(raw_setups.get(car_id))
+		setups[car_id] = _sanitize_setup(raw_setups.get(car_id), car_id)
 	out["car_setups"] = setups
 
 	var career: Dictionary = {}
@@ -914,13 +914,13 @@ func _migrate(raw: Dictionary) -> Dictionary:
 	return data
 
 
-func _sanitize_setup(raw: Variant) -> Dictionary:
-	var s: Dictionary = _default_setup()
+func _sanitize_setup(raw: Variant, car_id: String = "") -> Dictionary:
+	var s: Dictionary = _default_setup(car_id)
 	if not (raw is Dictionary):
 		return s
 	var d: Dictionary = raw
 	s["paint_color"] = _as_color_html(d.get("paint_color"), DEFAULT_PAINT)
-	s["rim_color"] = _as_color_html(d.get("rim_color"), DEFAULT_RIM)
+	s["rim_color"] = _as_color_html(d.get("rim_color"), str(s["rim_color"]))
 	if d.get("paint_set") == true:
 		s["paint_set"] = true
 	var raw_up: Variant = d.get("upgrades")
@@ -931,10 +931,11 @@ func _sanitize_setup(raw: Variant) -> Dictionary:
 	return s
 
 
-func _default_setup() -> Dictionary:
+## A new setup: the model's own rim colour (CarBrands.MODEL_RIM, Kagero's gunmetal) or DEFAULT_RIM.
+func _default_setup(car_id: String = "") -> Dictionary:
 	return {
 		"paint_color": DEFAULT_PAINT,
-		"rim_color": DEFAULT_RIM,
+		"rim_color": CarBrands.default_rim(car_id).to_html(false) if CarBrands.MODEL_RIM.has(car_id) else DEFAULT_RIM,
 		"upgrades": {"engine": 0, "tires": 0, "nitro": 0, "weight": 0},
 	}
 
@@ -980,7 +981,7 @@ func _setups() -> Dictionary:
 func _setup_ref(car_id: String) -> Dictionary:
 	var setups: Dictionary = _setups()
 	if not setups.has(car_id):
-		setups[car_id] = _default_setup()
+		setups[car_id] = _default_setup(car_id)
 	return setups[car_id] as Dictionary
 
 

@@ -74,7 +74,7 @@ func _ready() -> void:
 func apply_time_of_day(tod_id: String) -> void:
 	_tod_on = SHOW_TODS.has(tod_id)
 	var night: bool = tod_id == "night"
-	strength = NIGHT_STRENGTH if night else SUNSET_STRENGTH
+	strength = (NIGHT_STRENGTH if player_light else NIGHT_STRENGTH * 0.4) if night else SUNSET_STRENGTH  # rivals: a bright pool under the black sill showed the MSAA steps of the body edge
 	if color == DEFAULT_COLOR or color == SUNSET_COLOR:  # the player's violet only; rivals keep their grid-slot colour
 		color = DEFAULT_COLOR if night else SUNSET_COLOR
 	if _light != null:

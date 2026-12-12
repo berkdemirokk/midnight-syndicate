@@ -6,6 +6,8 @@ extends Node3D
 ##   planters   photo-concrete troughs with shrubs and a warm LED line in the street face
 ##   benches    concrete ends and timber slats, facing the road
 ##   bollards   dark steel with a lit ring, along the kerb
+##   glass      every far LOD2 impostor of the track turns into a curtain-wall tower (maslak_glass.gdshader), and a ring of
+##              taller glass towers stands far behind them, so the skyline over the street end is a business district
 ## Meshes: assets/world/istanbul_maslak/props (assets_src/world/tracks/istanbul_maslak/build_props_maslak.py).
 ## Placement comes from the layout and centreline JSON, with a clearance check against towers and layout props.
 ## MultiMesh per kind and 80 m chunk, with a visibility range, so the draw count stays small (Low keeps plinths,
@@ -16,11 +18,17 @@ const LAYOUT_PATH: String = "res://assets/world/istanbul_maslak/istanbul_maslak_
 const CENTRE_PATH: String = "res://assets/world/istanbul_maslak/istanbul_maslak_centerline.json"
 const TEX_DIR: String = "res://assets/textures/cc0/"
 const PLINTH_SHADER: String = "res://world/istanbul_maslak/maslak_plinth.gdshader"
+const GLASS_SHADER: String = "res://world/istanbul_maslak/maslak_glass.gdshader"
+const CURTAIN_TEX: String = "res://assets/world/kits/photo_fronts/maslak_row_01_curtain.jpg"  ## build_maslak_rows.py
+const CURTAIN_NIGHT: String = "res://assets/world/kits/photo_fronts/maslak_row_01_curtain_night.jpg"
+const SKYLINE_TOWERS: int = 140  ## far ring, one MultiMesh (1 draw); 12 triangles each; 90 left the street-end sky empty
+const SKYLINE_NEAR_M: float = 160.0  ## from the centreline: at 250 m the street-end sightline showed one fogged tower
+const SKYLINE_FAR_M: float = 520.0
 
 const CHUNK_M: float = 80.0
 const KERB_BOLLARD_LAT: float = 9.75  ## m from the centreline: just outside the 0.3 m kerb
 const BOLLARD_EVERY_M: float = 6.0
-const GANTRY_S: Array[float] = [150.0, 440.0, 1960.0, 2150.0]  ## searched +-40 m for a free spot
+const GANTRY_S: Array[float] = [150.0, 440.0, 612.0, 1960.0, 2150.0]  ## searched +-40 m for a free spot; 612: in view of the race shot (concept: green signs over the avenue)
 const GANTRY_POLE_LAT: float = 10.6
 const LOBBY_GAP_M: float = 5.8  ## half width of the lobby section of a facade, kept free of plinth, planters, benches
 const DISTRICTS: PackedStringArray = ["Maslak Avenue", "Levent Plaza", "Esentepe Row"]
@@ -33,6 +41,10 @@ const KINDS: Dictionary = {
 }
 ## Prop assets that lie flat on the ground or hang high: no clearance needed against them.
 const FLAT_PROPS: PackedStringArray = ["street_puddle", "street_glow", "street_manhole", "street_alley_floor", "skyline_card", "street_cables"]
+## Low wet night: the road has no mirror, only one streak per lamp, shop or tail lamp (RoadLightFeed); at the shader's
+## 1.0 / 0.04 the Maslak road read dry (round 3 score). Brighter, longer streaks on the shared M_Asphalt, put back on exit.
+const NIGHT_STREAK_GAIN: float = 4.0
+const NIGHT_STREAK_SPREAD: float = 0.085
 
 var stats: Dictionary = {"multimesh": 0, "instances": 0, "gantries": 0, "kinds": {}}
 var _tier: int = 0
@@ -75,6 +87,9 @@ func _build() -> void:
 	_dress_towers()
 	_dress_kerb()
 	_flush()
+	_glass_impostors()
+	_skyline_ring(layout)
+	_wet_streaks()
 	stats["tier"] = _tier
 
 
@@ -227,8 +242,25 @@ func _place_gantries() -> void:
 		mi.name = "Gantry%d" % _gantry_xf.size()
 		mi.transform = t
 		mi.visibility_range_end = 480.0
+		_galvanise(mi, mesh)
 		add_child(mi)
 		stats["gantries"] = int(stats["gantries"]) + 1
+
+
+## Galvanised grey steel on the gantry truss and poles: the dark painted steel (shared with the bollards) vanished against
+## the night facades and the signs read as floating (fix round). Surface overrides, so the draw count does not change.
+func _galvanise(mi: MeshInstance3D, mesh: Mesh) -> void:
+	if not _mats.has("gantry_galv"):
+		var g := StandardMaterial3D.new()
+		g.resource_name = "M_MasSteelGalv"
+		g.albedo_color = Color(0.36, 0.37, 0.38)  # 0.44 read white by day under the grade
+		g.metallic = 0.35
+		g.roughness = 0.5
+		_mats["gantry_galv"] = g
+	for i: int in mesh.get_surface_count():
+		var sm: Material = mesh.surface_get_material(i)
+		if sm != null and sm.resource_name == "M_MasSteel":
+			mi.set_surface_override_material(i, _mats["gantry_galv"])
 
 
 ## Transform of a gantry across the road at track offset s, or null when a pole would stand in a tower or beside a layout prop.
@@ -257,6 +289,150 @@ func _gantry_at(s: float) -> Variant:
 func _sample_at(s: float) -> Dictionary:
 	var i: int = clampi(roundi(s / 2.00014), 0, _samples.size() - 1)
 	return _samples[i]
+
+
+# ---------------------------------------------------------------------------------------------------- glass towers
+var _glass_by_mesh: Dictionary = {}  ## Mesh -> ShaderMaterial (bounds differ per kit tower)
+
+
+## The glass material for a mesh with these model-space bounds, set up for the track's hour.
+func _glass_material(box: AABB) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.resource_name = "M_MasGlassTower"  # not M_ImpostorAtlas: TimeOfDay must not retint it, the hour is set here
+	m.shader = load(GLASS_SHADER) as Shader
+	m.set_shader_parameter("box_min", box.position)
+	m.set_shader_parameter("box_max", box.end)
+	var tr: Node = get_parent()
+	var hour: String = String(tr.get("time_of_day")) if tr != null and tr.get("time_of_day") != null else "night"
+	var tod: TimeOfDay = TimeOfDay.preset(hour, String(tr.get("weather")) if tr != null and tr.get("weather") != null else "").for_track(tr.scene_file_path if tr != null else "")
+	m.set_shader_parameter("night", 1.0 if hour == "night" else (0.45 if hour == "sunset" else 0.0))
+	m.set_shader_parameter("reflect_gain", 1.0 if hour == "night" else 0.6)
+	if ResourceLoader.exists(CURTAIN_TEX) and ResourceLoader.exists(CURTAIN_NIGHT):
+		m.set_shader_parameter("facade_tex", _tex(CURTAIN_TEX))
+		m.set_shader_parameter("facade_night", _tex(CURTAIN_NIGHT))
+		m.set_shader_parameter("tex_mix", 1.0)
+		# the picture's 8 bays squeezed into 12.8 m: 3.2 m bays drew about 6 huge lit cells per floor at 0.67 scale (fix round);
+		# 1.6 m bays give the concept's fine window columns, floors stay 3.9 m
+		m.set_shader_parameter("tile_m", Vector2(12.8, 19.5))
+		m.set_shader_parameter("bay_w_m", 1.6)
+	if tod.sky_params.has("zenith_colour") and hour != "night":
+		m.set_shader_parameter("sky_zenith", tod.sky_params["zenith_colour"])
+		m.set_shader_parameter("sky_horizon", tod.sky_params["horizon_colour"])
+		m.set_shader_parameter("sun_dir", tod.sun_vector(0.0))
+		m.set_shader_parameter("sun_colour", tod.sun_color)
+	return m
+
+
+## Every LOD2 impostor batch of the CityBuilder (punched-window grey boxes) gets the curtain-wall glass. Material swap only.
+func _glass_impostors() -> void:
+	var tr: Node = get_parent()
+	if tr == null:
+		return
+	var n: int = 0
+	for node: Node in tr.find_children("*_LOD2*", "MultiMeshInstance3D", true, false):
+		var mmi: MultiMeshInstance3D = node
+		var mesh: Mesh = mmi.multimesh.mesh if mmi.multimesh != null else null
+		if mesh == null or mesh.get_surface_count() == 0:
+			continue
+		var src: Material = mesh.surface_get_material(0)
+		if src == null or src.resource_name != "M_ImpostorAtlas":
+			continue
+		if not _glass_by_mesh.has(mesh):
+			_glass_by_mesh[mesh] = _glass_material(mesh.get_aabb())
+		mmi.material_override = _glass_by_mesh[mesh]
+		n += 1
+	stats["glass_impostors"] = n
+
+
+## A ring of tall glass towers far behind the street rows: the sky over the street end read empty. Unit boxes, one MultiMesh.
+func _skyline_ring(layout: Dictionary) -> void:
+	var pts: Array[Vector2] = []
+	for i: int in range(0, _samples.size(), 8):
+		var p: Array = (_samples[i] as Dictionary)["pos"]
+		pts.append(Vector2(float(p[0]), float(p[2])))
+	var taken: Array[Vector2] = []
+	for v: Variant in layout["instances"]:
+		var d: Dictionary = v
+		if String(d["kind"]).begins_with("building"):
+			var bp: Array = d["position"]
+			taken.append(Vector2(float(bp[0]), float(bp[2])))
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p: Vector2 in pts:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4407  # fixed: the same skyline every run
+	var xfs: Array[Transform3D] = []
+	var tries: int = 0
+	while xfs.size() < SKYLINE_TOWERS and tries < 4000:
+		tries += 1
+		var c := Vector2(rng.randf_range(lo.x - SKYLINE_FAR_M, hi.x + SKYLINE_FAR_M), rng.randf_range(lo.y - SKYLINE_FAR_M, hi.y + SKYLINE_FAR_M))
+		var dmin: float = INF
+		for p: Vector2 in pts:
+			dmin = minf(dmin, p.distance_to(c))
+		if dmin < SKYLINE_NEAR_M or dmin > SKYLINE_FAR_M:
+			continue
+		var clear: bool = true
+		for t: Vector2 in taken:
+			if t.distance_to(c) < 70.0:  # closer ring: keep clear of kit back rows
+				clear = false
+				break
+		if not clear:
+			continue
+		taken.append(c)
+		var w: float = rng.randf_range(24.0, 42.0)
+		var dep: float = rng.randf_range(24.0, 42.0)
+		var h: float = rng.randf_range(150.0, 300.0)
+		var b := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(w, h, dep))
+		xfs.append(Transform3D(b, Vector3(c.x, h * 0.5 - 2.0, c.y)))
+	if xfs.is_empty():
+		return
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = box
+	mm.instance_count = xfs.size()
+	for i: int in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "SkylineGlass"
+	mmi.multimesh = mm
+	var ring_mat: ShaderMaterial = _glass_material(box.get_aabb())
+	if float(ring_mat.get_shader_parameter("night")) < 0.5:
+		ring_mat.set_shader_parameter("reflect_gain", 0.35)  # darker glass by day: in the haze the ring read as pale ghosts
+	mmi.material_override = ring_mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+	stats["skyline_towers"] = xfs.size()
+	print("MaslakDress: %d glass impostor batches, %d skyline towers" % [int(stats.get("glass_impostors", 0)), xfs.size()])
+
+
+# ---------------------------------------------------------------------------------------------------- wet road streaks
+var _streak_mats: Array[ShaderMaterial] = []
+
+
+func _wet_streaks() -> void:
+	var tr: Node = get_parent()
+	if tr == null or String(tr.get("time_of_day")) != "night":
+		return
+	for n: Node in tr.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n
+		for i: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var sm: ShaderMaterial = (mi.get_surface_override_material(i) if mi.get_surface_override_material(i) != null else mi.mesh.surface_get_material(i)) as ShaderMaterial
+			if sm != null and sm.resource_name == "M_Asphalt" and not _streak_mats.has(sm):
+				_streak_mats.append(sm)
+	for sm: ShaderMaterial in _streak_mats:
+		sm.set_shader_parameter("road_light_gain", NIGHT_STREAK_GAIN)
+		sm.set_shader_parameter("road_light_spread", NIGHT_STREAK_SPREAD)
+	stats["streak_mats"] = _streak_mats.size()
+
+
+func _exit_tree() -> void:
+	for sm: ShaderMaterial in _streak_mats:  # M_Asphalt is shared by every track: the next track gets the shader's own streaks
+		sm.set_shader_parameter("road_light_gain", 1.0)
+		sm.set_shader_parameter("road_light_spread", 0.04)
 
 
 # ---------------------------------------------------------------------------------------------------- batching
@@ -390,10 +566,11 @@ func _material(mat_name: String) -> Material:
 			sg.albedo_texture = tex
 			sg.roughness = 0.45
 			sg.metallic = 0.1
-			# retro-reflective sheeting under the street lamps: a faint self-light, never a glow
+			# retro-reflective sheeting under the street lamps: a self-light, never a glow (0.3 read dim and muddy at night;
+			# 0.7 keeps the white text under the 1.2 glow threshold)
 			sg.emission_enabled = true
 			sg.emission_texture = tex
-			sg.emission_energy_multiplier = 0.3
+			sg.emission_energy_multiplier = 0.7
 			m = sg
 		_:
 			var st := StandardMaterial3D.new()  # M_MasSteel and anything unnamed: dark painted steel

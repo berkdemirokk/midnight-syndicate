@@ -175,6 +175,12 @@ jobs:
           grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
           grep -n 'plugins/InAppStore' game/export_presets.cfg
 
+      - name: Stamp the build (main menu version line and perf card name the commit)
+        run: |
+          set -euo pipefail
+          echo "${GITHUB_SHA::8} ${GITHUB_REF_NAME} run ${GITHUB_RUN_NUMBER}" > game/build_info.txt
+          cat game/build_info.txt
+
       - name: Mark a device-test build (perf card allowed)
         # Only ios-perf-N tags or the perf_card input: the "testflight" feature shows the SHOW PERFORMANCE switch (off by
         # default); "perf_build" opens every free-race track (core/free_race.gd) for the owner's perf run. TestFlight builds are promoted to the App Store unchanged, so the store build (ios-release-N) never gets it.

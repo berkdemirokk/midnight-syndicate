@@ -3083,69 +3083,69 @@
       "id": "noctra_sable_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_sable/noctra_sable_lod0.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/sports-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 94545,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "STREET EMPIRE project",
+      "tris": 122123,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 2913224,
-      "sha256": "a43cb99a3feb690de0530f4b3127a68d070e956a4d911d2dad2625b5e0fabd29",
+      "bytes": 2946036,
+      "sha256": "9bb9c04234dd51e71524547c44a1bd6cb1a3b60dd6f076511b05854ff79140bf",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. 2026-12-06: normal-seam repair, LOD0 re-exported."
+      "added": "2026-12-11",
+      "notes": "Original Kagero body, parametric quad-cage SubD built in Blender (assets_src/vehicles/hero_bodies/kagero), rebuilt by assets_src/pipeline/rebuild_vehicles.py noctra_sable. No third-party geometry."
     },
     {
       "id": "noctra_sable_lod1",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_sable/noctra_sable_lod1.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/sports-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 24604,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "STREET EMPIRE project",
+      "tris": 22352,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1026952,
-      "sha256": "7e3e575b7c5f73fdfe80362e92058376fd20cd23f8a3162bf8b29fdec79bef1e",
+      "bytes": 728508,
+      "sha256": "49ef1171dd91a584d327bafcdbdaad54b7ded02dbcec0231290f7a54abdf8d82",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "added": "2026-12-11",
+      "notes": "Original Kagero body, parametric quad-cage SubD built in Blender (assets_src/vehicles/hero_bodies/kagero), rebuilt by assets_src/pipeline/rebuild_vehicles.py noctra_sable. No third-party geometry."
     },
     {
       "id": "noctra_sable_lod2",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_sable/noctra_sable_lod2.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/sports-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 7978,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "STREET EMPIRE project",
+      "tris": 7695,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 435492,
-      "sha256": "9a659317388c2463f8b672f25200c1005464faed722183af3c29d84a6d5f2642",
+      "bytes": 270792,
+      "sha256": "31bf48b4cd28ad35a47a13e79d0c4924d5b5e26321e0f079414210709728e675",
       "test_result": "pass",
-      "added": "2026-11-27",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "added": "2026-12-11",
+      "notes": "Original Kagero body, parametric quad-cage SubD built in Blender (assets_src/vehicles/hero_bodies/kagero), rebuilt by assets_src/pipeline/rebuild_vehicles.py noctra_sable. No third-party geometry."
     },
     {
       "id": "noctra_sable_lod3",
       "kind": "model",
       "path": "game/assets/vehicles/noctra_sable/noctra_sable_lod3.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/sports-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 2289,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "STREET EMPIRE project",
+      "tris": 0,
       "texture_sizes": {},
-      "material_count": 3,
-      "bytes": 145148,
-      "sha256": "8752db75e6d5e3c34ffecb12643944638bde4fb90a3fe5344960102f04d499a5",
+      "material_count": 0,
+      "bytes": 98992,
+      "sha256": "b80d39777d0ecd841f5d058e02a76732f00f396c012fc0742cf9905f7ec2ea08",
       "test_result": "pass",
-      "added": "2026-11-30",
-      "notes": "\"Track Day Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Sable R). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "added": "2026-12-11",
+      "notes": "Original Kagero body, parametric quad-cage SubD built in Blender (assets_src/vehicles/hero_bodies/kagero), rebuilt by assets_src/pipeline/rebuild_vehicles.py noctra_sable. No third-party geometry."
     },
     {
       "id": "world_world_city_01_city_01_road",
@@ -5883,11 +5883,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 209784,
-      "sha256": "6374df3288c7ec84b52b78dbe56a9392d559d249bd638922974a17ba85b9b761",
+      "bytes": 211880,
+      "sha256": "5ddc11200daf54eda8913298610f400a33347e42ee1cfe0cb65a824a73ac6b20",
       "test_result": "pass",
-      "added": "2026-11-25",
-      "notes": "traffic/parked sedan LOD0, docs/art/TRAFFIC_CAR_BRIEF.md"
+      "added": "2026-12-11",
+      "notes": "traffic/parked sedan LOD0, docs/art/TRAFFIC_CAR_BRIEF.md; r5: Istanbul plate, dark cabin and seat masses, bezel tail lamps with centred divider"
     },
     {
       "id": "arden_civic_lod1",
@@ -5900,11 +5900,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 85148,
-      "sha256": "fee3018a26506bafb340ce53f675439e38c2408a572dbba062c56b5d45e7ac3c",
+      "bytes": 86704,
+      "sha256": "792401563dbeef7751a199b43a610f14e0c90def68ffb5388d9ac146cee7a84e",
       "test_result": "pass",
-      "added": "2026-11-25",
-      "notes": "traffic/parked sedan LOD1, docs/art/TRAFFIC_CAR_BRIEF.md"
+      "added": "2026-12-11",
+      "notes": "traffic/parked sedan LOD1, docs/art/TRAFFIC_CAR_BRIEF.md; r5: Istanbul plate, dark cabin and seat masses, bezel tail lamps with centred divider"
     },
     {
       "id": "arden_civic_lod2",
@@ -5917,11 +5917,11 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 35728,
-      "sha256": "8a724ed27d5d6e50bba88f5798122049ca83160c785efcc3b9b39dfc0d13113a",
+      "bytes": 35436,
+      "sha256": "69a4c8e28c2a034d7cbafb12e0aa486d7e3bbed2dbcc4e61728e17a99bd1b507",
       "test_result": "pass",
-      "added": "2026-11-25",
-      "notes": "traffic/parked sedan LOD2, docs/art/TRAFFIC_CAR_BRIEF.md"
+      "added": "2026-12-11",
+      "notes": "traffic/parked sedan LOD2, docs/art/TRAFFIC_CAR_BRIEF.md; r5: Istanbul plate, dark cabin and seat masses, bezel tail lamps with centred divider"
     },
     {
       "id": "audio_procedural_set",
@@ -5935,10 +5935,10 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 29079788,
-      "sha256": "bf27b3ea3ff8521489cd2d1b0a2f8a08932781dcab28d0e6b9abb1428172b95f",
+      "sha256": "538d09b5e9f5c928a07b7457cb8e39fa31e5414b8ac01c6f3a3a4c7d134ce2ed",
       "test_result": "pass",
       "added": "2026-12-04",
-      "notes": "24 procedurally synthesised SFX/UI WAVs (the 60 s race loop WAV was dropped 2026-11-29 for the CC0 race rotation), stdlib only, deterministic; per-file data in game/assets/audio/audio_manifest.json. Plus engine/: 48 layered engine loops (4 engines x 6 rpm bands x on/off load) by tools/audio_synth/engine_layers.py (numpy, deterministic). Hash and size re-taken 2026-11-28 after the CC0 OGG set (police siren) was added under game/assets/audio/cc0/; re-taken 2026-11-29 after DC offset was removed from engine_mid_loop and engine_high_loop; generator: tools/audio_synth.py; re-taken 2026-11-29 after the CC0 race and pursuit OGG tracks and the wind loop were added (their own records) and music_race_loop.wav was removed Re-taken 2026-12-04 (wave 4): engine loops regenerated by engine_layers.py v3 (spectral character from real exhausts, load tone, V8 burble, turbo whistle moved out of the V6 loops) and four new SFX by tools/audio_synth/wave4_sfx.py (turbo_whistle_loop, shift_clunk, tyre_scrub_loop, road_noise_loop)."
+      "notes": "24 procedurally synthesised SFX/UI WAVs (the 60 s race loop WAV was dropped 2026-11-29 for the CC0 race rotation), stdlib only, deterministic; per-file data in game/assets/audio/audio_manifest.json. Plus engine/: 48 layered engine loops (4 engines x 6 rpm bands x on/off load) by tools/audio_synth/engine_layers.py (numpy, deterministic). Hash and size re-taken 2026-11-28 after the CC0 OGG set (police siren) was added under game/assets/audio/cc0/; re-taken 2026-11-29 after DC offset was removed from engine_mid_loop and engine_high_loop; generator: tools/audio_synth.py; re-taken 2026-11-29 after the CC0 race and pursuit OGG tracks and the wind loop were added (their own records) and music_race_loop.wav was removed Re-taken 2026-12-04 (wave 4): engine loops regenerated by engine_layers.py v3 (spectral character from real exhausts, load tone, V8 burble, turbo whistle moved out of the V6 loops) and four new SFX by tools/audio_synth/wave4_sfx.py (turbo_whistle_loop, shift_clunk, tyre_scrub_loop, road_noise_loop). Re-taken 2026-12-11: V8 bands 4-6 (engine/ and engine_real/) reshaped by low_order_shape in engine_layers.py: flat -6 dB plateau 360-830 Hz, +6 dB bell at max(order 2.5, 250 Hz)."
     },
     {
       "id": "branding_icon_1024",
@@ -9719,7 +9719,7 @@
       "sha256": "153bb0ff391dbcd816acb2f22cec30e212f65fffd6477ed903a20783cfbc2e3a",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; sha256 153bb0ff391dbcd816acb2f22cec30e212f65fffd6477ed903a20783cfbc2e3a. Shipped as Kestrel Vanta (modified)."
+      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Source file, not shipped; sha256 153bb0ff391dbcd816acb2f22cec30e212f65fffd6477ed903a20783cfbc2e3a. No longer shipped or used: Lumessa (kestrel_vanta) is an original body since 2026-12-11; the file stays only as the record of the old source."
     },
     {
       "id": "vinish_muscle_coupe",
@@ -9742,69 +9742,69 @@
       "id": "kestrel_vanta_lod0",
       "kind": "model",
       "path": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod0.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 88248,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 86938,
       "texture_sizes": {},
-      "material_count": 13,
-      "bytes": 2785336,
-      "sha256": "c6d7e2f1e32cb40cf8571f6120071cf78275780d84812acdc218f413ca88822a",
+      "material_count": 11,
+      "bytes": 2364604,
+      "sha256": "ef40be8cb100eeeb16bed34e42d6844e115b1a1627c4da4a64c7ac65fdb6ab3e",
       "test_result": "pass",
-      "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "added": "2026-12-11",
+      "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
     },
     {
       "id": "kestrel_vanta_lod1",
       "kind": "model",
       "path": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod1.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 23346,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 22418,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1007824,
-      "sha256": "72a2561f205b0e793491d7eb8fea2edbed03bd1f53faae26ba0481706424aa8e",
+      "bytes": 687668,
+      "sha256": "106d0ac5d43b97c8f7f18b4dd96d45d7807d0dee1303e7da2e312b096d39de00",
       "test_result": "pass",
-      "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "added": "2026-12-11",
+      "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
     },
     {
       "id": "kestrel_vanta_lod2",
       "kind": "model",
       "path": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod2.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 7553,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 6239,
       "texture_sizes": {},
-      "material_count": 5,
-      "bytes": 405068,
-      "sha256": "9848e6d4d892af60843fe0b9a6c381faf8db5717d24c087609d576f052e69744",
+      "material_count": 6,
+      "bytes": 197420,
+      "sha256": "3abe7a8e1556d08fc0bccd391d3cc084b50fb40419de64ea67ddfd72c85a395e",
       "test_result": "pass",
-      "added": "2026-11-26",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26."
+      "added": "2026-12-11",
+      "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
     },
     {
       "id": "kestrel_vanta_lod3",
       "kind": "model",
       "path": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod3.glb",
-      "source": "cc-by:vinish.dev",
-      "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
-      "license": "CC-BY-4.0",
-      "author": "vinish.dev",
-      "tris": 2288,
+      "source": "generated:blender",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 2285,
       "texture_sizes": {},
-      "material_count": 3,
-      "bytes": 145772,
-      "sha256": "d9f87242f3fa13ae1bced2eeadf504e055a093544b198d2efde1186557a4b0e1",
+      "material_count": 4,
+      "bytes": 94460,
+      "sha256": "311de91b6d90918f0d03063d73b39fdba64bd8ae7fff0bb860abfbd6e34a3498",
       "test_result": "pass",
-      "added": "2026-11-30",
-      "notes": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py rombo: widebody arches, side skirts, engine-cover louvres, bonnet vents, splitter), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Vanta). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "added": "2026-12-11",
+      "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
     },
     {
       "id": "arden_havoc_lod0",
@@ -10089,11 +10089,11 @@
       "tris": 100868,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3081392,
-      "sha256": "eab3129e015181e0fba401479481be424194a9466e8b6fe61dece099f2cb4bdb",
+      "bytes": 3289812,
+      "sha256": "de7c5bc712cea996e17cc17141cc05b7fed73d7929636d8c1762fd2b41aea2b4",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
     },
     {
       "id": "bosfor_yildirim_lod1",
@@ -10106,11 +10106,11 @@
       "tris": 23537,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1021488,
-      "sha256": "a0b01f767f94430065a631d700640da45dccc8a7f86eed0ee8fa81495c6aa5d3",
+      "bytes": 1115536,
+      "sha256": "0b25e0b8b6eebdd75dbe9ef664e37d3b969c93f72bf235944a66b37962b87729",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
     },
     {
       "id": "bosfor_yildirim_lod2",
@@ -10123,11 +10123,11 @@
       "tris": 7781,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 425252,
-      "sha256": "6a08b636aef3a1cd4def108461872c9f1dccf7f4c542bb0a4d22a9066f73058d",
+      "bytes": 432364,
+      "sha256": "b447f15ad413cbf4ff7c814a9ef6373872ccfcf11bd56eb86d7250926fb982fc",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
     },
     {
       "id": "bosfor_yildirim_lod3",
@@ -10137,14 +10137,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 2288,
+      "tris": 2375,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 145872,
-      "sha256": "f82bff6ddabafbaf00f6d04f79a682f35054b4c6629fa2e92584964126933254",
+      "bytes": 149880,
+      "sha256": "ea2075328d447ccfece785080fcd2494670c23c9638231d7037032c4beb85e7e",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
     },
     {
       "id": "sandstone_blocks_08",
@@ -13248,8 +13248,8 @@
       "tris": 88184,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3463684,
-      "sha256": "17273c7b2f58c3d8d3c02c84cd373c3feeb7cb7d5f5a0471724dc8986e4d69e8",
+      "bytes": 3496548,
+      "sha256": "9987f8f32204372cd814481e7ca7ac09abdc571d9226a0245fe1af264d3db8df",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13316,8 +13316,8 @@
       "tris": 77827,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3062980,
-      "sha256": "ed0c9af4df86d5fb1b0e98143aa8d633f8d49c346dd89e0e53b1c9a9befb9435",
+      "bytes": 3099024,
+      "sha256": "f45a78008d9c40ea7c6102c5fad70179fe214ee51732da86605e22bd6c43c23a",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13384,8 +13384,8 @@
       "tris": 67087,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2654760,
-      "sha256": "0077ceed72ddfd1e2f6d41426d50fe3392dc7dc057b7c913851885ca39add07f",
+      "bytes": 2679912,
+      "sha256": "7d644d3ce921a5e54da470cafc578c6b789bad5cdd0c2f2d14a73ceed9029930",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -14548,8 +14548,8 @@
       "tris": 69074,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2017640,
-      "sha256": "3a85d85a8e0f29487f027544fc2801da0f14bd291836d073a99b5084d751b4ad",
+      "bytes": 2041192,
+      "sha256": "8b908563debf5de4989f0edc5d7603bb628c269bd5a00f89146e8b01762f4cc4",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
@@ -17244,8 +17244,8 @@
       "tris": 6558,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 438568,
-      "sha256": "f5689f71379c58a0171caea1cc7ba9863de59b04aa18d246bafd496a7b793f06",
+      "bytes": 558264,
+      "sha256": "0f47aece6c5ce7c780baca7a6defe18294e5290c514d4a5ac287c8338cbba0e1",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17261,8 +17261,8 @@
       "tris": 1173,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 87508,
-      "sha256": "877daa733de8a0287fb84c8e68fb46d1541f93861902c7bc2149b6a055a19847",
+      "bytes": 160024,
+      "sha256": "9b055bb0b372b8b4fd9a74d5374e28c6018aac1198917647990fdbdf37621562",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17278,8 +17278,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6676,
-      "sha256": "efacda44088073d7ca49ec0f9f940e7d79a78ef8afd6e93381803a6271848a6e",
+      "bytes": 14964,
+      "sha256": "4b7a6b3391334c3ccc30f45c4e81d386b6f4358dfec47d1caa1f93fa3b734979",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17295,8 +17295,8 @@
       "tris": 5532,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 376348,
-      "sha256": "fea3ae62f1db8c415a6232846aaff366db2b1aefff1536df206b946c05d54b74",
+      "bytes": 494664,
+      "sha256": "a927b1773a7a5d8a6ea25c2e4636753853d592574225257805b9c0c54f4983c0",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17312,8 +17312,8 @@
       "tris": 1053,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 79112,
-      "sha256": "103776eed40391a5fb08bb4daa61094896cd99ce945ef5b375bfa771ec235789",
+      "bytes": 146324,
+      "sha256": "bc55849e35b07f2715284f8b6c06b7cf6c01d3e76a896603e96be98750f5fbd7",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17329,8 +17329,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6656,
-      "sha256": "915aaf9b64f781bdfa6a8f6fae4f746f6c23c4d9a643ef6c742f43f50f3a765a",
+      "bytes": 14940,
+      "sha256": "b7108f7dfa2134f3390d217ba411e493365c8b7b2b77ae297eaf3154de021c8e",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17346,8 +17346,8 @@
       "tris": 7246,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 485004,
-      "sha256": "08557ad88058e28b85843736c60191f59fd572849dc03d3e2c80950f372a2c2b",
+      "bytes": 608132,
+      "sha256": "29c2fe9bec4595522174344e8ec35732347bb2212d6cfa6372ba061b7f0ebd91",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17363,8 +17363,8 @@
       "tris": 1269,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 94264,
-      "sha256": "648509b4a82ae12f5b8a78dd2c5fb75cc4f31305959f9171570195b14e9b12ec",
+      "bytes": 174132,
+      "sha256": "d3c1ace7cea7521d6947386a570bd661c06888e51b79552323758600dc18ffef",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17380,8 +17380,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6680,
-      "sha256": "e936f564cc20c5d5d117a881d24fbb0e4284f67d4c35ca2dfb11ad9f4759a668",
+      "bytes": 14964,
+      "sha256": "caa6b7a1a442e0bd85293f7d3f6734410f985878c9e0678d34c6a8d1e4a41386",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17397,8 +17397,8 @@
       "tris": 4414,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 301712,
-      "sha256": "a701fb63701937dbc6af5eccc3c11268f5eb3d419329ef3979894925b6059351",
+      "bytes": 424376,
+      "sha256": "06b5532855dad4bbb1247c38e3512f1e2e314dc6f689a721e48afb930e7bd847",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Iron,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17414,8 +17414,8 @@
       "tris": 825,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 63656,
-      "sha256": "2a177c0d20b0546114ed07842fc8cf7092d627a1b6f7a11e99f50c64a33fc661",
+      "bytes": 126684,
+      "sha256": "d35b09d67f067e8ff2fc4c16cce530592e907e747ef096325e3752910214408e",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Dark,M_Glass,M_Paving,M_Roof,M_Stone,M_Timber,M_Trim, vertex-colour baked AO"
@@ -17431,8 +17431,8 @@
       "tris": 64,
       "texture_sizes": {},
       "material_count": 4,
-      "bytes": 6668,
-      "sha256": "197eb2bcc61efb1498b0caf53841ff471fe7aaeb4bc1e4ed198327a96fbb3813",
+      "bytes": 14952,
+      "sha256": "12dbef3d13fd271182dd1cc62ce3f68714feef23337a938cc9a4fc4da9a76a8b",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy waterside yali kit (original design), LOD2, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Roof,M_Stone,M_Timber,M_Trim"
@@ -17449,7 +17449,7 @@
       "texture_sizes": {},
       "material_count": 3,
       "bytes": 22588,
-      "sha256": "51cc6bd7d683be521524a02f839f606e566bc2b1f07e7592ea35ad80c9e5be2e",
+      "sha256": "564e0390d1d41737fb06abe32e14faf9649dd88e8f0a8aebf58cb92cb500ebe0",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy quay module kit (original design), LOD0, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Iron,M_Paving,M_Stone, vertex-colour baked AO"
@@ -17465,8 +17465,8 @@
       "tris": 60,
       "texture_sizes": {},
       "material_count": 2,
-      "bytes": 6248,
-      "sha256": "eaf76601e2df0ac4abce93c0f3dfa9c7eb9691db2f203ddec52af35f53746724",
+      "bytes": 6244,
+      "sha256": "17a6c0ed9deb0f87d408fe496358f596838f0b22e8b5211be17778013745dd73",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "Ortakoy quay module kit (original design), LOD1, assets_src/world/kit_landmarks/build_yali.py, surfaces M_Paving,M_Stone, vertex-colour baked AO"
@@ -17482,8 +17482,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 6931,
-      "sha256": "017c3c772546312a9101cec758879a938b1addc779093545bc98ef851133ed33",
+      "bytes": 6591,
+      "sha256": "7bdd85489aff29a907150e14aeb6a3a7b24f549812d3cebaa24ddb619fd2bdb0",
       "test_result": "pass",
       "added": "2026-12-01",
       "notes": "yali kit build report"
@@ -19457,8 +19457,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 17919396,
-      "sha256": "d632b22ee2faef1109610cffca2dc622864d9e44455f1ed13e2deae5ef30277e",
+      "bytes": 12148428,
+      "sha256": "c6bbcfd1afd82eeb2ac6ea6c4e0dce415fc1ba4d5dc18c2a642ffac3125dcc3e",
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -28197,10 +28197,10 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 6357541,
-      "sha256": "71d45e9e303d6b1877df7df9c470bbf4695ca2872a0bb8d935d1b934a03ced72",
+      "sha256": "394a5372875cd9dde27d2a64a9c60e3d3a48e4bbc6cc863b2165899fdf33edb5",
       "test_result": "pass",
       "added": "2026-12-06",
-      "notes": "V8 engine loops derived from 'v8 engine rev.wav' (CC0): 2 s windows per RPM band, pitch-corrected and crossfaded, off-load variants filtered. Raw mp3 not committed. See tools/audio_synth/engine_real.py. 2026-12-06: added I4 (CC0 Mihacappy) and V12/sportscar (CC BY EvanBoyerman) real loops."
+      "notes": "V8 engine loops derived from 'v8 engine rev.wav' (CC0): 2 s windows per RPM band, pitch-corrected and crossfaded, off-load variants filtered. Raw mp3 not committed. See tools/audio_synth/engine_real.py. 2026-12-06: added I4 (CC0 Mihacappy) and V12/sportscar (CC BY EvanBoyerman) real loops. 2026-12-11: V8 bands 4-6 reshaped (engine_real.py --reshape-from): -6 dB plateau at 360-830 Hz, +6 dB bell at max(order 2.5, 250 Hz)."
     },
     {
       "id": "brand_vexron_emblem",
@@ -32239,8 +32239,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 195500,
-      "sha256": "b85d7832594806ad4c69f165a86f6faf3eda668c0671f139f388b325f5465556",
+      "bytes": 122704,
+      "sha256": "2ad5b98f8c3ca0ecfb75ff153811c3783be26a0e3ae6b41b797264626d4a6322",
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "In-house Blender kit, assets_src/world/kit_landmarks/build_bridge_tower_far.py (tris in the kit report json)."
@@ -32415,6 +32415,1421 @@
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "Night street panorama of the yildirim district mirrored in the car paint on that track (race_scene.gd street_pano_<track>_night lookup). Baked in-engine from the game's own track at night: six 90-degree views 1 m above the player's grid slot, cars hidden, folded into the paint shader's equirect mapping (devtools/scenarios/bake_street_pano.gd, 2026-12-08). Original render, no outside imagery."
+    },
+    {
+      "id": "photo_front_facade_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 730985,
+      "sha256": "ce7e92b1e38a5bb7a0a76dd2237c0c566ceb139fb96b9c1752cdaf5a8ea36a6b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of facade_row_01.jpg (house light gradients flattened, soft wall shadows lifted) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_facade_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1580512,
+      "sha256": "010a329fee4cbf19b282ad5bd65a5b2f9d2f581438aa8d70209f63ca26b346fa",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from facade_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_facade_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 701015,
+      "sha256": "929e05cee4465144962f468cb580a2d9f7c7da9f46a46aa64deb7e3d55735aab",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for facade_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), G scaled 0.55..1 by the height inside each opening (lit-room shading), B baked shade under eaves, bays and window heads; inside balcony railings B is the railing cut-out from the picture (0 iron, 1 open) (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_facade_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 353132,
+      "sha256": "9e484f7c4c0de0b132f1dc47f554940463db491eeabf592b1a8952137b7d07f5",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from facade_row_01_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "photo_front_facade_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 777127,
+      "sha256": "2be844fd1f60ba2106d27ef268b3880947884da461a0c447b12b405cb5684f63",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of facade_row_02.jpg (house light gradients flattened, soft wall shadows lifted) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_facade_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1652284,
+      "sha256": "5cb9d29fb793193c99b1cc2b511c342b725c2bfb96a8095b0589486e2e2c7c20",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from facade_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_facade_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 756659,
+      "sha256": "6ea027206be1e48a2ccd979c2e426381d2b8b6a900e2191b4edf490ceec491d9",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for facade_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), G scaled 0.55..1 by the height inside each opening (lit-room shading), B baked shade under eaves, bays and window heads; inside balcony railings B is the railing cut-out from the picture (0 iron, 1 open) (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_facade_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/facade_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "facade_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 460418,
+      "sha256": "e2a6c0022a2a77ff0b18def900def94f382ccb3b64c864a2c09a3a9cfbb84f9a",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from facade_row_02_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "photo_front_shop_blades",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/shop_blades.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (tools/gen_shop_signs.py, Anton lettering OFL from game/assets/branding/fonts, invented shop names)",
+      "tris": 0,
+      "texture_sizes": {
+        "shop_blades.png": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 84501,
+      "sha256": "7a259212000c8cf4b00e121f1297c0ac87879068ad988742fccd195133bed272",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "12 square hanging blade signs (4 x 4 grid of 256 px cells) for the Bogaz shop fronts: the same invented shop names as shop_signs.png (Storefront.build_relief, photo_facade.gdshader)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 724929,
+      "sha256": "f6889a911cf0ff5aa287a15d6e2d497e5bd91e0a319fbeaa4a8dda003d06911f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Atlas of four Ortakoy house fronts (512x1024 each), packed by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the owner-made ChatGPT elevations assets_src/ai_generated/chatgpt/ortakoy_facades/facade_01 to facade_04 (flat light, no text or logos); shop interiors behind the glass are taken from the project's own facade_row pictures. Shop glass cut as whole panes (2026-12-11 round 2: the ragged glass mask tore the pasted interior into strips)."
+    },
+    {
+      "id": "photo_front_maslak_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 473928,
+      "sha256": "519a2d1ec901fa8e27b4e163016fd52ffa6fa4b8c5e19e3f7658e2850cbae44f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_maslak_rows_02.py (modern_row_01_night lobbies + derived curtain-wall room light)."
+    },
+    {
+      "id": "photo_front_maslak_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 583517,
+      "sha256": "a76bcf5d2971a2e76787cd33d9c2524239d6b9d13f610dfd634b0ee81c184790",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_maslak_rows_02.py from modern_row_01 (owner ChatGPT image output)."
+    },
+    {
+      "id": "photo_front_dolapdere_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/dolapdere_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dolapdere_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 706782,
+      "sha256": "80c8db89cf016a4699beed340745fe633193673da3041fc66ed0760fd055a2b0",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_dolapdere_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/dolapdere_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "dd_blades",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/dd_blades.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dd_blades.png": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 305778,
+      "sha256": "b5a8d7ccebb29be3001af5205c8663b5bb6b1eca870b2ca126fa8b236347ca35",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Fan/shutter blade atlas drawn by assets_src/world/tracks/istanbul_dolapdere/make_dd_blades.py."
+    },
+    {
+      "id": "dd_service_sign",
+      "kind": "texture",
+      "path": "game/assets/world/istanbul_dolapdere/dd_service_sign.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dd_service_sign.png": [
+          2048,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 420743,
+      "sha256": "6a289103dc8a7f82bf8c5ffa1f4ed86644470d301417d9b160ec353b2bdff9f1",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Procedural workshop board, assets_src/world/tracks/istanbul_dolapdere/make_dd_service_sign.py (Anton OFL font already in project)."
+    },
+    {
+      "id": "photo_front_dolapdere_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/dolapdere_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "dolapdere_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 294908,
+      "sha256": "69e4064e48bccc54e46054d3e69a027d83b6987a284387c4b31041ef597de226",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_dolapdere_rows.py from the dolapdere photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 896541,
+      "sha256": "6efca0ec17cf76af0067434e698945ff2640bd44dde5845e09b3a42c593eff76",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_galata_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/galata_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_galata_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 885539,
+      "sha256": "f0867c0b3b952f67a78eceb6d4b2c195f15d1d925da4caf46faaae19a3793602",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 345996,
+      "sha256": "b5df147914008fbf590b48e38c7cee922b52a449aaa8bba73d70cfc0f5e2cc9d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 448134,
+      "sha256": "b429e90b0a84f095cbe64b6f885f5fa9c736ca656ff2db6d487e8609b55e41a7",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1786072,
+      "sha256": "ef910a2425e474e76ed60af540922fe6c3cd9c231635312c5f7711cbaccf5a43",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 799595,
+      "sha256": "1e7d8e2c7270f64f31b0206f69bdbe0486490b3c885b39e39b70edd99fa37727",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 889996,
+      "sha256": "61bce0b3eb226fc308602e647b3f3f14c21cb713e170adb1766ce2dcb04d2362",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_galata_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/galata_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_galata_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 878743,
+      "sha256": "618b2f2765db308f9613ef6d72c9ea55e69350cbac7e759faf467898d725f133",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 321569,
+      "sha256": "13ae80aed59f285c56ade3affe64b65a90cdb414052726438d1b22a232d08f9f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 441473,
+      "sha256": "121896ef545d3a6b2a2a0932e61152a755b5a25433ca24e11e4eb1aedd2ceaab",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1785060,
+      "sha256": "1b940d34c9fa2264b399804dc61dbd1f9284029c592772acb494c0f55dad1d23",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_galata_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/galata_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "galata_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 782954,
+      "sha256": "b9d792a33628c60f56759f49a6572755bb38d55b263ed52ffc54117e3cbfaa09",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_galata_rows.py from the galata photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_maslak_row_01_curtain",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_01_curtain.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_01_curtain.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 218059,
+      "sha256": "52a1351a8c923292971bbf362872e59f39b7b7fb68b64bbfec39dd4e8a66aaa6",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_maslak_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/maslak_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_maslak_row_01_curtain_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/maslak_row_01_curtain_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "maslak_row_01_curtain_night.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 168589,
+      "sha256": "ea9de50f0223e45d40cd86c9d499cc0791a69c32c591ff9fdcf05aaa912edb0b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_maslak_rows.py from the maslak photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_nisantasi_shop_cards",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/nisantasi_shop_cards.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "nisantasi_shop_cards.jpg": [
+          1024,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 224529,
+      "sha256": "7e89d20da68f55395f810db84f02c21ff26aec69013e20e2ca633a14eeb1f160",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_nisantasi_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/nisantasi_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_taksim_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/taksim_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 779527,
+      "sha256": "76afa61d2fe8984861a31a22897f8949b8cebcb4b7a0f9d72422ee2570cd4ba9",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_taksim_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/taksim_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_taksim_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/taksim_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "taksim_row_01_night.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 117155,
+      "sha256": "5507550282962f62c786e9b3865c63629a1b4c9aabd2e5eb09123aaf54673f41",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_taksim_rows.py from the taksim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 635611,
+      "sha256": "c286ac879940adc8c0dbb54a92a3ebde171bc12a3ac39395c53be5266377e43a",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/yildirim_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 637251,
+      "sha256": "a4a06914452b536505845035b6fe441a73b2ef5b292cfa41378b7a9c2f31715b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 304513,
+      "sha256": "124a593ef4287e4ccdf6b4cab288b30e5813140008a84f95574269e5632a996d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 396122,
+      "sha256": "59818375e11b2a469a381a1d57c629707ed3d7190c82762b53a93c93d28729d2",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 884736,
+      "sha256": "aec1db44e3fd58bf5e0b1a4e1bed5cca5b7cced73314845ad62d78fe5db2f429",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 597659,
+      "sha256": "0c15086805d5b9df9dd4714b614d6c68890bc0bff1c020fab4462478cd859b73",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 645068,
+      "sha256": "bff8980ca1699f9ee23282cae8acf35f1226f5476f45414bf407b97c7a0dbaa0",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Built by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the owner-made ChatGPT elevations in assets_src/ai_generated/chatgpt/yildirim_facades/ (flat light, no text or logos)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 649634,
+      "sha256": "bf12fb903558ceceaec611961ffec16aa8c4503892826ba6aba5de4c1ad9251f",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 327184,
+      "sha256": "b4021412c21d0b46adcf7b58801cca30e4419543f2136e338cc7569d68e6591d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 397543,
+      "sha256": "3809f5339990c10f5a6a51e4bcdd6e3d0aff9254f4895fc2d80d0d2ac387be54",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 897278,
+      "sha256": "a12d3d9f614601a786f63564072ae77fb5bdd461dc6a951b1fc045549b3d3dfa",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "photo_front_yildirim_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/yildirim_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yildirim_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 611903,
+      "sha256": "37c36a077f1094ea486473fcac484c81c377f8cc21c83704a69daf45b3c041a4",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Derived by assets_src/ai_generated/chatgpt/build_yildirim_rows.py from the yildirim photo row (night/data pack)."
+    },
+    {
+      "id": "yali_photo_yali_a",
+      "kind": "texture",
+      "path": "game/assets/world/kits/landmarks/yali_photo/yali_a.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yali_a.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 137470,
+      "sha256": "bcb2737870366c2aae2dd294b09317c15707a302346e1ddbdfe0cc2d9425471b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Photo elevation of the far yali (LOD2) timber storeys, built by assets_src/world/kit_landmarks/build_yali_photo.py from the owner-made ChatGPT elevation assets_src/ai_generated/chatgpt/ortakoy_facades/yali_01.png (flat light, no text or logos): cropped, light evened, wall repainted to BogazWaterfront.TIMBER_TINT, trim greyed, window openings darkened, shutters painted dark green."
+    },
+    {
+      "id": "yali_photo_yali_b",
+      "kind": "texture",
+      "path": "game/assets/world/kits/landmarks/yali_photo/yali_b.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yali_b.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 160903,
+      "sha256": "a04538d861875f8271afdd2d2b089026bd39c21e39ea4bae5a042bc45e8b1a21",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Photo elevation of the far yali (LOD2) timber storeys, built by assets_src/world/kit_landmarks/build_yali_photo.py from the owner-made ChatGPT elevation assets_src/ai_generated/chatgpt/ortakoy_facades/yali_01.png (flat light, no text or logos): cropped, light evened, wall repainted to BogazWaterfront.TIMBER_TINT, trim greyed, window openings darkened, shutters painted dark green."
+    },
+    {
+      "id": "yali_photo_yali_c",
+      "kind": "texture",
+      "path": "game/assets/world/kits/landmarks/yali_photo/yali_c.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yali_c.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 180790,
+      "sha256": "1399c3d9c8aef1f882951414f1df7a900d83b820b6ccf53cac8980bf13b6d66d",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Photo elevation of the far yali (LOD2) timber storeys, built by assets_src/world/kit_landmarks/build_yali_photo.py from the owner-made ChatGPT elevation assets_src/ai_generated/chatgpt/ortakoy_facades/yali_02.png (flat light, no text or logos): cropped, light evened, wall repainted to BogazWaterfront.TIMBER_TINT, trim greyed, window openings darkened, shutters painted dark green."
+    },
+    {
+      "id": "yali_photo_yali_d",
+      "kind": "texture",
+      "path": "game/assets/world/kits/landmarks/yali_photo/yali_d.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "yali_d.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 176254,
+      "sha256": "3546eb7ba0cfd1a17a93676a31196d687cd8ae937dc9100356fc8fe9bde1fbdc",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Photo elevation of the far yali (LOD2) timber storeys, built by assets_src/world/kit_landmarks/build_yali_photo.py from the owner-made ChatGPT elevation assets_src/ai_generated/chatgpt/ortakoy_facades/yali_02.png (flat light, no text or logos): cropped, light evened, wall repainted to BogazWaterfront.TIMBER_TINT, trim greyed, window openings darkened, shutters painted dark green."
+    },
+    {
+      "id": "yali_photo_yali_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/landmarks/yali_photo/yali_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "yali_01_lights.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 21068,
+      "sha256": "ea6353598c365531f3dda4ad559bd92b43069001e57b5c5be98b8fdb79c71bc8",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night window light of the yali_01 photo elevation, derived by assets_src/world/kit_landmarks/build_yali_photo.py from the day picture (42% of the openings lit amber), pixel-aligned with it."
+    },
+    {
+      "id": "yali_photo_yali_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/landmarks/yali_photo/yali_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "yali_02_lights.jpg": [
+          1024,
+          512
+        ]
+      },
+      "material_count": 0,
+      "bytes": 17763,
+      "sha256": "5473b7eac7b1f1f589b13ce2db2f159ba080dfa60464181db3c0b92d461f0d81",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night window light of the yali_02 photo elevation, derived by assets_src/world/kit_landmarks/build_yali_photo.py from the day picture (42% of the openings lit amber), pixel-aligned with it."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 354309,
+      "sha256": "ca0eb5a053cf8cab429b19cd4a157bb5bf9fdfbc696ee707186d4974608761a9",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night picture of ortakoy_row_01, derived by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the day atlas (dark walls, lit panes and shops); input of the glow map. Atlas of: facade_01 to facade_04. Shop glass cut as whole panes (2026-12-11 round 2: the ragged glass mask tore the pasted interior into strips)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 715634,
+      "sha256": "4fd2a1f29c297fddea9dc0518fd597040f56756826acb35cf5a16c8c11648ff4",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of ortakoy_row_01.jpg (house light gradients flattened, whites rolled off, wall behind balcony railings painted in) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1518619,
+      "sha256": "591748d2d1afdfcc26129a2aad7f59ea51685bd240e4c457fc42da421ea57a22",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from ortakoy_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 678753,
+      "sha256": "da16c3ba645d1bb60b53087e0d784acc770c2b0f9b3706bd442f64a1bd16eec7",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for ortakoy_row_01.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), G scaled 0.55..1 by the height inside each opening (lit-room shading), B baked shade under eaves, bays and window heads; inside balcony railings B is the railing cut-out from the picture (0 iron, 1 open) (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_01_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_01_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_01_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 280185,
+      "sha256": "24e14d432fc5a099ae9ab3135d5758677a6ba19b1d3d59dddc2862baa046d187",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from ortakoy_row_01_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02.jpg",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 765006,
+      "sha256": "e71f5c55a996c008d6b63cedeb8b754f45eafe672ee00ad900f4289a5e9ff69e",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Atlas of four Ortakoy house fronts (512x1024 each), packed by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the owner-made ChatGPT elevations assets_src/ai_generated/chatgpt/ortakoy_facades/facade_05, facade_06 and repainted mirror copies of facade_03 (sage) and facade_06 (blue grey) (flat light, no text or logos); shop interiors behind the glass are taken from the project's own facade_row pictures. Shop glass cut as whole panes (2026-12-11 round 2: the ragged glass mask tore the pasted interior into strips)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_night",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_night.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_night.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 359321,
+      "sha256": "670c10e4bea85bb8f6d6ddb2c8b2354cf6ffa7ad03d52dec24a45dfd6f4f639b",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night picture of ortakoy_row_02, derived by assets_src/ai_generated/chatgpt/build_ortakoy_rows.py from the day atlas (dark walls, lit panes and shops); input of the glow map. Atlas of: facade_05, facade_06 and repainted mirror copies of facade_03 (sage) and facade_06 (blue grey). Shop glass cut as whole panes (2026-12-11 round 2: the ragged glass mask tore the pasted interior into strips)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_delit",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_delit.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_delit.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 732568,
+      "sha256": "e0e341b46eb909e53b509583df061d29583ec0ad58368dc3f4dc0c3a6dddde3e",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "De-lit base colour of ortakoy_row_02.jpg (house light gradients flattened, whites rolled off, wall behind balcony railings painted in) by assets_src/ai_generated/chatgpt/build_facade_pbr.py. Derived only from the project's own picture."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_nrm",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_nrm.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_nrm.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 1535892,
+      "sha256": "e88971eeed0cc429d34df958f077b55f1088665e31c9126e4c3773695655e3ca",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Normal map (OpenGL) derived from ortakoy_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: board, shutter and mortar lines, bevel round the window openings."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_pbr",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_pbr.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_pbr.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 705065,
+      "sha256": "f7961cfe499bf880a2e0d4b4bd9e8d1059dee550963e2d71b6432217c5d96329",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Data pack for ortakoy_row_02.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: R roughness, G window-opening mask (from the night picture), G scaled 0.55..1 by the height inside each opening (lit-room shading), B baked shade under eaves, bays and window heads; inside balcony railings B is the railing cut-out from the picture (0 iron, 1 open) (facade_relief.json)."
+    },
+    {
+      "id": "photo_front_ortakoy_row_02_lights",
+      "kind": "texture",
+      "path": "game/assets/world/kits/photo_fronts/ortakoy_row_02_lights.jpg",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "ortakoy_row_02_lights.jpg": [
+          2048,
+          1024
+        ]
+      },
+      "material_count": 0,
+      "bytes": 286983,
+      "sha256": "8851f9de99f2c9f190d6eec1caf419ec1e13defb8ed4f71f311c26be4b59385c",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Night glow map derived from ortakoy_row_02_night.jpg by assets_src/ai_generated/chatgpt/build_facade_pbr.py: one seeded state per room (off, warm, drawn curtain, cool white, TV, dim), upper walls dimmed."
+    },
+    {
+      "id": "ai_design_sheet_aurelion",
+      "kind": "generated",
+      "path": "assets_src/ai_generated/chatgpt/car_design/aurelion_design_sheet.png",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1245499,
+      "sha256": "b950f098cce0c378379714f3c0d11e01227fc241019761d70f0cf86ee9ce4fbd",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Reference only, not shipped: five-view design sheet for the hero car's lamp signatures (assets_src/vehicles/hero_signatures)."
+    },
+    {
+      "id": "ai_design_sheet_lumessa",
+      "kind": "generated",
+      "path": "assets_src/ai_generated/chatgpt/car_design/lumessa_design_sheet.png",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1253534,
+      "sha256": "3c42c731a5723844b576fc40eda21c4bc1039e85058a2ccccef1f143d129a3c5",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Reference only, not shipped: five-view design sheet for the hero car's lamp signatures (assets_src/vehicles/hero_signatures)."
+    },
+    {
+      "id": "ai_design_sheet_kagero",
+      "kind": "generated",
+      "path": "assets_src/ai_generated/chatgpt/car_design/kagero_design_sheet.png",
+      "source": "generated:ai",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project (image model output, owner's ChatGPT account)",
+      "tris": 0,
+      "texture_sizes": {},
+      "material_count": 0,
+      "bytes": 1248076,
+      "sha256": "f3b03970c77ebb3605d4a157be4e1cf81a957f67d62fccf22b709a8133015b5a",
+      "test_result": "pass",
+      "added": "2026-12-11",
+      "notes": "Reference only, not shipped: five-view design sheet for the hero car's lamp signatures (assets_src/vehicles/hero_signatures)."
     }
   ]
 }

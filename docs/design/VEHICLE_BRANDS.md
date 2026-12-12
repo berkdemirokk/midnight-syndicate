@@ -43,7 +43,7 @@ Screening notes (2026-12-06):
 |---|---|---|---|---|---|
 | Vexron | Germany | sports coupe, GT, supercar | silver and blue, strict grotesk, chevron | German word + motorsport trim (R9, GT-X, GT-R, RS) | weak |
 | Blackridge | USA | muscle | navy and red, blocky slab type | blunt American nouns (Ironclad, Stampede, Wildfire, Hardline) | weak |
-| Aerovane | Italy | hypercar, supercar | red and gold, wide slanted caps | coined Italian-sounding words (Vantaro, Aurelion, Cassira, Altessa, Furore) | weak |
+| Aerovane | Italy | hypercar, supercar | red and gold, wide slanted caps | coined Italian-sounding words (Vantaro, Aurelion, Cassira, Lumessa, Furore) | weak |
 | Kairova | Japan | JDM, tuner, sport | white and red, sharp geometric type | Japanese nature words, variant letter (Kagero, Hotaru D, Tenryu R) | clear |
 | Ravenholt | United Kingdom | luxury GT, saloon | British racing green, engraved serif caps | English place, bird and family names (Ashcombe, Halcyon, Windmere, Marlowe) | clear |
 | Voltrone | France | hot hatch, small EV | blue and yellow, rounded modern type | light and energy words + trim letter (Lumen S, Flux R, Arc E) | clear |
@@ -58,11 +58,11 @@ Internal ids stay stable; only the shown names change.
 | kestrel_revenant | Ardore Vortice | Aerovane Vantaro |
 | bosfor_yildirim | Ardore Vampa | Aerovane Aurelion |
 | kestrel_apex | Ardore Tromba | Aerovane Cassira |
-| kestrel_vanta | Ardore Rombo | Aerovane Altessa |
+| kestrel_vanta | Ardore Rombo | Aerovane Lumessa |
 | kestrel_strike | Ardore Favilla | Aerovane Furore |
 | noctra_titan | Vossberg Gipfel | Vexron Stahl R9 |
 | noctra_volta | Vossberg Donner | Vexron Funke GT-X |
-| kestrel_gtr | Vossberg Funkel GT | Vexron Kante GT-R |
+| kestrel_gtr | Vossberg Funkel GT | Vexron Kante GT |
 | kestrel_marten | Vossberg Elster | Vexron Falke RS |
 | arden_bruiser | Gallatin Sledge | Blackridge Ironclad |
 | arden_shaker | Gallatin Mallet | Blackridge Stampede |

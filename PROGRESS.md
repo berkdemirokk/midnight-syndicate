@@ -1,5 +1,140 @@
 # Progress
 
+## Session 2026-12-11 (local PC, RTX 5060 Ti): Godot final production and quality rescue (branch production/visual-reconstruction, draft PR #31)
+
+What really changed (commit SHAs on integration/r4-28-29 = production/visual-reconstruction):
+- Hero cars: Kagero and Lumessa get their own bodies built from parameters (8904a360), Aurelion its own reshape
+  (0a3a3b76); round 2 (13946827): Aurelion back above the wave-12 floors (LOD0 89,098 >= 82,000, wheel rig 29,552 >=
+  29,000, floors unchanged) with mirror pods, paint noise p99 7.8 (gate 9); Kagero 23 in rims, deep intake, finer carbon;
+  Lumessa 1.187 m high (was 1.358). Same-colour, lamps-off studio comparison (hero_compare capture): three different
+  silhouettes. Kagero and Lumessa are NOT at sheet parity (independent review: still toy-like) -> B39.
+- Car pipeline: rebuild_vehicles.py backs up and restores on any failure, 1800 s per Blender step (0ebfb9e2). Two
+  Kagero rebuilds give the same counts but not byte-identical GLBs (Blender vertex-set order).
+- Daylight, 7 districts (c06c31b2): neutral shaded asphalt (wet_asphalt light() port, day-only sun_neutral and bounce),
+  matte Taksim setts by day, Yildirim road no longer inside the vista hill, traffic sedan plate "34 FY 8127". Judged on
+  7 day reels before/after on the GPU. Still open: Dolapdere brown patch in one frame, pink roof reflection on Nisantasi.
+- Rival AI: lanes inside the real road span with a 4 m cache that takes the tightest of 3 samples (7934f1a2, 0ebfb9e2);
+  squeeze yield; a pass still brakes for traffic and the tram (73d20b30). Bogaz edge ride 14.9 s -> 3.2 s, same seed.
+  Taksim reverse: tram obstacle flips with the track (79ea4b65): career bot P1, stuck 0, teleports 0.
+- Brake lamps 6.0, race paint mirror emission capped at 1.2 (d9f4812b, d484e97a). Night GPU re-check still owed.
+- Warm-up: covers LOD crossfade, skinned wheels, traffic, skids, spray (0ebfb9e2); the canvas ghost kept a freed
+  QuadMesh RID and logged 'mesh is null' every warm-up frame (222 per Bogaz) -> fixed; the Bogaz tram-rail MultiMeshes
+  were drawn into the High planar mirror they sample ('same texture in framebuffer attachment and a uniform', 33) ->
+  road layer now covers MultiMeshInstance3D (d3ba68ff). GPU A/B on race_bogaz: both 0 after.
+- Golden path (evidence/benchmark/run_benchmark.py desktop, now --camview=near): 92.1 s with game audio, menu ->
+  garage -> Kagero -> Ortakoy -> GO -> nitro -> drift (58) -> P3 to P1 -> finish 54.0 s -> results; 0 errors during the
+  run. Desktop RTX 5060 Ti, High, 1920x1061, 30 fps movie. NOT an iPhone recording.
+- Difficulty: two A/Bs failed their gate; defaults kept for 1.0 (d3e1f047) -> B42.
+- iOS: local headless export of 13946827 succeeded (docs/release/IOS_PERF_CANDIDATE_LOCAL_2026-12-11.md): bundle ID
+  unchanged, build_info stamped, pck 1.06 GB (B40). Device test NOT RUN. Upload/TestFlight NOT DONE (needs the owner).
+- Tooling: GPU runner waits for windowed Godot only; headless jobs take the CPU lock; stale-lock janitor; career bot
+  stall dump (736e0f5b); probe quits 1 on an unknown key (49fa6966); camera tests independent of the saved view (78c585db).
+
+Tests: local full suite at 619cedcf 1364 tests, 4 failed (2 Aurelion floors -> fixed in 13946827, 2 camera tests ->
+fixed in 78c585db). Local career bot at 619cedcf: 85/85 events, 0 engine errors, stuck 5, teleports 1 (B41).
+CI on 619cedcf: only the 2 Aurelion floors failed. CI on the final commit: see PR #31 (not reported here before it ran).
+
+Not done (and why): Kagero/Lumessa sheet parity (B39); night GPU check of the brake lamps; quiet cold/repeat shader
+soak re-measure; premium garage pass; Taksim tram visibility; iPhone run (B1, B2). Independent score stays 73/100: no
+new scoring run.
+
+## Session 2026-12-10/11 (local PC, RTX 5060 Ti): visual reconstruction rounds 1-3 on the six other districts, UI and garage (branch production/visual-reconstruction, draft PR #31)
+
+What really changed (every change judged on real GPU frames at the same camera, before against after, through the
+serial runner; review sheets in docs/art/review/districts_round1/, districts_round2/, districts_round3/):
+- District round 1 (ec376d9f, 21a57cdb, 0d2b3ecc, 7ba48e74, 5c630b0e, cd5df56f, 2898ea3b, 04d3ae57): Maslak glass towers,
+  Galata spire, facade rows and no pink road, Yildirim apartment rows, Dolapdere lit bays, Taksim infills, Nisantasi facades.
+- UI round 1 (25e89010, da1040ba, 6b67bc6a): results hero column, HUD nitro bar, scrolling career with a NEXT tag,
+  START HERE chip, catalogue dominations fixed (garage_stats uses the traction-control cap of the geared starter).
+- District round 2 (8311dace, aee855d5, 2537c3a4, 29f29334, 71b84f3d, ff485162, dbb0c239): Maslak gantry, Galata concept
+  tower with fewer High draws, Yildirim vista, Dolapdere orange fix, Taksim warm signs, Nisantasi awnings.
+- Independent score 99a6bbd9: 73/100 (was 67), evidence/final_premium/QUALITY_SCORECARD_2026-12-11.md. The round 1 and 2
+  READMEs were corrected to 60-frame averages (the single-frame COUNTS line understated High night).
+- Round 3 (2c31e2ab, a8324aa3, 5ccc39df, de4d5c8c, 3d026126, 725310da): navy moon skies on Galata, Yildirim and Nisantasi;
+  wet Low film on Nisantasi and Maslak; Maslak row_02 frontage and crisp crowns; Dolapdere workshop board and navy sky;
+  Ortakoy day water, hill groves and an open mosque quay; city map reward line, no QUIT on phones, TR %N; garage stat
+  bars on real performance and a cleaned-up wall sign.
+
+Perf (desktop, NOT iPhone; 60-frame sidecar averages, render scale 0.67, phone_profile false): every Low frame of the seven
+districts is inside 250 draws / 230,000 prims (highest: Dolapdere night Low 208 draws). High night is 241-405 draws;
+which counter is the High budget is still B23.
+
+Tests: the suite runs in GitHub CI on push (owner rule); the local PC is for GPU work only. Round 3 test edits:
+test_road_tone, test_time_of_day, test_maslak_dress, test_istanbul_dolapdere, test_ui_main_menu, test_hud_percent_lang,
+test_loading_screen, test_ui_district_map, test_ui_garage_preview. CI result on the round 3 head: see PR #31.
+
+Not done (and why): iPhone run (B2, needs the owner's device and a TestFlight build); merge of PR #28 (districts art) and
+PR #29 (cars and landmarks) needs the owner's yes; the play test of the duel bosses (B20) needs the owner; the bigger HUD
+position chip (HUD at 15 of 16 draws); Taksim tram. Score target 90 not met: 73 independent.
+
+## Session 2026-12-10 (cloud, no GPU): visual reconstruction, Ortakoy sea side first (branch production/visual-reconstruction, base main 2aaee500)
+
+What really changed:
+- Bogaz/Ortakoy: the sea-side sponsor-board row (EventDressing) now stops outside the start/finish zone
+  (`open_side = -1`, 90 m before and 70 m after the line). That row stood exactly on the far-shore water line in the chase
+  view and hid the Bosphorus (gap audit 2026-12-09 #8). Land side unchanged (435 barriers); the grid keeps 20 sea-side
+  barriers. Files: `game/world/event_dressing/event_dressing.gd`, `game/race/race_scene.gd`, test in
+  `game/tests/test_event_dressing.gd` (`test_open_sea_side_keeps_only_the_grid_barriers`).
+- BLOCKERS B37 (7-district reference ZIP not available) and B38 (no GPU, no reachable owner PC).
+
+Look evidence (CPU only, NOT GPU evidence): `--capture=tod_tracks --only=bogaz:<tod> --preset=low` at 960x540 on
+llvmpipe; sidecar render block: adapter "llvmpipe (LLVM 20.1.2, 256 bits)", adapter_type cpu, gallivm_perf nopt,
+lighting_valid true, preset low, phone_profile false, msaa_3d 0. Before/after day and night, same scenario and car;
+the autopilot position differs by about 0.3 s between runs. After: the quay wall, iron railing, promenade lamps and the
+water with shore-light reflections read on the left, where before there was a strip of boards. The frames are not
+committed (repo rule since 82968c18); they were only looked at in the session.
+Open look notes from the same frames: the left bridge tower reads as a flat grey slab by day; a `WindStreaks` particle
+shows as a long white diagonal across the night sky in a 1 fps CPU still (check on a GPU at 60 fps before touching it);
+the wet road still smears into blob reflections on Low.
+
+Not done (and why): GPU frames, perf numbers, iPhone run, 90 s video, the 7-district pass, car catalogue, garage/menu
+and game-feel items of the 2026-12-10 directive. No GPU in the cloud container and no owner PC reachable (B38); the
+reference ZIP is missing (B37). The tools REA, Replica, Superpowers, Mobile Gamedev and RenderDoc are not installed in
+this session and were not used.
+
+Tests: full suite at the start, 1314 tests, 0 failed (headless, cloud container); `test_event_dressing` 9/0 and
+`test_crowd` 4/0 after the change.
+## Session 2026-12-10 (cloud lane, no local GPU): scorecard gap 2, district art (branch cloud/districts-art, draft PR berkdemirokk/midnight-syndicate#28 into integration/merge-all-2026-12-08)
+- Base integration/merge-all-2026-12-08 82968c18. Frames: GitHub visual-preview (lavapipe, desktop Low, night, 960x540, GALLIVM_PERF=nopt, every sidecar "lighting_valid": true, "phone_profile": false). Look previews, not GPU or iPhone evidence. Before: run 48585372045; after: runs 48609920076 (Taksim, Yildirim) and 48617290072 (Yildirim cesme fix). Sheets in the shared side-session notes folder (districts-art/).
+- Finding: the scorecard (2026-12-08 10:06, head 4d817198) judged frames from before lane C/D. On 82968c18 the Low night frames already show the tram with lit board, headlamp and windows, rails and wet setts, flags, three stone tones, garlands (Taksim); curved cumba consoles instead of the stacked-box "stair-step" blocks (cb193b46), walls and kerb wall following the grade (Dolapdere, new dolapdere_gate frames on the 6-8 % climb and descent); the wide hill street with curves, terraces and mosque vista (Yildirim).
+- Taksim (taksim_tram.gd): enamel red brighter with a faint night self-light, interior glow 1.6 -> 2.6, LOD1 window glow 1.4 -> 2.2. The Low night frames read the body maroon-black before; red now holds (tram_rear/tram_face shots, new in taksim_gate). Primitives and draws identical before/after.
+- Dolapdere: no code change; the stair-step blocks are gone on the base. New capture scenario devtools/scenarios/dolapdere_gate.gd (grid + 7 fixed cameras).
+- Yildirim: laundry (yildirim_street_life.gd) every 26 m instead of 55, 6.5-10.5 m up, 45 % of spans with a second line a storey higher, Low range 90 -> 140 m from the chunk centre, cloth glows with window light after dark (0.3 night, 0.12 sunset). Before, one line was in view at night; after, lines criss-cross the street in street/grid/balkan views. The cesme stood buried inside the bufe kiosk (the kiosk has no collider, so the clearance check missed it); it now keeps 4 m off it and its stone is floodlit. New cesme / cesme_road shots in yildirim_gate.
+- Budgets (lavapipe desktop Low, not iPhone): Taksim peak 123,113 prims / 188 draws (unchanged). Dolapdere peak 111,377 / 210 (unchanged). Yildirim peak 206,148 / 218 (before 203,660 / 219), every shot within +0.1k to +2.5k prims of before (run 48651553419). The 234k first reported was a capture-timing artefact: the two new cesme shots ran before the gameplay frame while the race kept going, so it was taken 10 s later with a rival beside the player. The cesme shots now go after the gameplay frame (lap clock 01:44.98 before and after). After lead review the Low laundry is also lighter: 100 m range, no stacked second line (High unchanged). The car-beside state itself (~234k at 01:55) exists on the base too and was never measured by the before set: a worst case for the GPU phone-profile pass.
+- Workflow: visual-preview.yml sets GALLIVM_PERF=nopt. A second dispatch cancels a running preview (concurrency): put every job in one preview.json. tod_tracks dolapdere on lavapipe hit the 120-min job cap.
+- CI: green on the PR head (logic shards 0-3, city matrix, asset validation, Windows export).
+- Left: GPU frames on the phone profile; the Low car-beside budget on Yildirim; concept details not attempted (Belle Epoque ornament relief on Taksim, cats).
+## Session 2026-12-10/11 (local, no Godot or Blender renders on this PC): cars and landmarks, scorecard gaps 3 and 6 (branch cloud/cars-landmarks, draft PR berkdemirokk/midnight-syndicate#29, base integration/merge-all-2026-12-08)
+- Cars 30 of 30 in CARS_FIXED (6d92c422): noctra_volta, noctra_sovereign, noctra_titan paint re-smoothed on the shipped LOD0 with the new
+  assets_src/pipeline/repaint_lod0.py (the vinish sources are not on this machine); Blender noise p99 21.5/19.9/20.0 -> 8.2/6.3/7.4. CI green.
+- Strike headlamps (a94f9747): assets_src/vehicles/redesign_firestorm/add_projectors.py adds one projector per side under the light blade
+  (M_Trim housing, M_LightFront core, M_Glass dome) on the shipped LOD0; the parts join existing nodes and materials, LOD0 surfaces stay 23,
+  nodes 18, +384 triangles. Seen on lavapipe studio frames (run 48641287327, strike_studio_low nose_closeup / front34).
+- Strike intake and mirror: the rework from 979401b2 / db18b8b1 checked on frames (run 48584788288 strike_studio_low): rounded body-colour
+  mirror shell, dark scoop intake, no gap.
+- Garage on the phone (Low) profile: run 48584788288 garage_strike_low, 4 shots, preset low, phone_profile true, lighting_valid true,
+  draws 168-195, prims 72-88k (Low budget 250 / 230k).
+- Night rain (c7d1e6c9): car_night_rain holds the car (lavapipe reached GO before the close views) and adds rain_rear34_brake; tail bar and
+  brake step read, glow stays thin on Low. REAR_REST / REAR_BRAKE not retuned from a CPU frame (4.0 bloomed into a blob, gap audit row 17).
+- Landmarks: near mosque by day already carries modelled relief (arched windows, courses, crenellation; run 48641287327
+  bogaz_mosque_day_low_light, draws 111 prims 114k in the landmarks-only scene). Bridge by day was plain: 25cd3472 adds a pale box-girder
+  fascia with a shadow line and a rib every 12 m, and a key light on the kit towers by day (night unchanged, no new draws, about +1k tris).
+- Preview tooling: visual-preview.yml gets GALLIVM_PERF=nopt, a kept render.log, per-job tries / try_minutes / godot_args and a 50 min job
+  cap; bogaz_landmarks skips the race warm-up (eacc7814, it walks the whole route, hours on lavapipe, and the paused tree held the capture
+  timeout); new bogaz_landmarks_light scenario (track, far shore, mosque, no race). The full race scene on Bogaz still stalls on lavapipe
+  shader compiles after bld_ahsap_row_c.glb (verbose log, run 48641287327 bogaz_race_diag). The light scenario passed once (run
+  48641287327) and then stalled on every try in runs 48651004438, 48659538425, 48667094411, 48674533899 (track without its kit
+  buildings: stalls on another SceneForwardMobileShaderRD variant) and 48681125457 (LP_NUM_THREADS=0). BLOCKED: the 25cd3472 bridge day
+  relief is built in CI (test_far_scenery green) but not yet seen on a frame; it needs a GPU capture:
+  godot --path game --audio-driver Dummy --resolution 1920x1080 --position 20000,0 res://devtools/capture_boot.tscn -- --capture=bogaz_landmarks --tods=day --views=bridge,mosque --preset=low --phone-profile
+- Commits: 6d92c422, c7d1e6c9, eacc7814, a94f9747, b5343c5b, 25cd3472, 0c666d2d and the preview-tooling commits after it. CI green on
+  25cd3472 and 0c666d2d.
+## Session 2026-12-10 (cloud, no GPU): near-car speed references (branch claude/project-thread-dkgepx, commit f36aa7be, local only: not pushed, the owner decides on push/PR because a push starts CI)
+- New game/world/roadside/roadside_near.gd + roadside_paint.gdshader: painted kerb blocks on both kerbs of every CityBuilder track (red/white on bends < 140 m radius +-12 m, weathered black/white on straights, jittered lengths against strobing), the same paint on the edge barrier face (only where a ray hits the road model's structure_NN 0.18-0.45 m behind the kerb: 0 panels on City 01 and Maslak, which have no barrier), road studs on both edge lines every 8 m and in the lane-dash gaps (new CityBuilder.lane_lines_m from each build_road config, 12 scenes), glowing at night. Built a physics frame after the track from ray-measured kerb steps. No new asset.
+- Cost (headless CPU, not a device number): one MultiMesh per 48 m of lap, 6-9 in range on Medium, no shadows/colliders/lights.
+- Tests (Linux container, Godot 4.7.2 headless): test_roadside_near passes on 8 tracks (kerb fill 0.97-0.98, no paint on the road side of the kerb face); 10 related suites 68 tests, 0 failed.
+- Left: GPU look on the owner PC (docs/release/GPU_CHECK_ROADSIDE_NEAR_2026-12-10.md); lamp-pole shadows across the road were not done.
+
 ## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
 - Row 2 (f8f0091f, 34480723): RaceScene.retry() waits for the old world's tree_exited plus one frame before _build_race(), so two worlds never live at once; a double tap is ignored; pause RESTART still works. Unused RaceScene.preloaded_track is released (in _load_track, on retry, on _exit_tree); LoadingScreen drops finished background loads when it leaves before the hand-over. RaceHUD._unbind skips freed emitters.

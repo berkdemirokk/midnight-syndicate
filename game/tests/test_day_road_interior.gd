@@ -33,8 +33,8 @@ func test_interior_low_path_one_atlas_read() -> void:
 	check(not frag.contains("for ("), "interior fragment has no loop")
 
 
-func test_road_planar_is_five_vertical_taps() -> void:
-	# High planar mirror: a 5-tap vertical kernel (vertical_streak > 0), the old 12-tap disk as the fallback (vertical_streak
+func test_road_planar_is_nine_vertical_taps() -> void:
+	# High planar mirror: a 9-tap vertical kernel, taps at most 2 texels apart (vertical_streak > 0), the old 12-tap disk as the fallback (vertical_streak
 	# <= 0), and the 3-tap light streak. Three texture() reads in the source.
 	var code: String = _source(ROAD)
 	var start: int = code.find("if (planar_enabled > 0.5)")
@@ -43,19 +43,20 @@ func test_road_planar_is_five_vertical_taps() -> void:
 	if start < 0 or stop <= start:
 		return
 	var planar: String = code.substr(start, stop - start)
-	check(planar.contains("for (int i = -2; i <= 2; i++)"), "planar mirror samples 5 vertical taps")
+	check(planar.contains("for (int i = -4; i <= 4; i++)"), "planar mirror samples 9 vertical taps, at most 2 texels apart")
 	# The 12-tap disk must sit in the else branch of the vertical_streak test, not anywhere in the block.
 	var gate: int = planar.find("if (vertical_streak > 0.0)")
 	var fallback: int = planar.find("} else {")
 	var disk: int = planar.find("i < 12")
 	check(gate >= 0 and fallback > gate and disk > fallback, "12-tap disk is the else branch of vertical_streak > 0.0 (fallback)")
-	check(planar.count("texture(planar_reflection") == 3, "planar block: 5-tap, 12-tap fallback and 3 streak reads in the source")
+	check(planar.count("texture(planar_reflection") == 3, "planar block: 9-tap, 12-tap fallback and 3 streak reads in the source")
 	check(planar.contains("mix(2.4, 0.45, puddle)"), "puddles get a short vertical kernel")
 
 
 func test_road_low_path_has_no_new_fetch() -> void:
 	# Low path = the road fragment outside the High planar mirror block. The roughness break-up is procedural (vnoise), so
-	# the Low path reads exactly the old textures: albedo x2, normal, roughness x2, ao (6 texture()) and the pano textureLod.
+	# the Low path reads albedo x2, normal x2 (the second, coarser read only on a Low wet night), roughness x2 and ao
+	# (7 texture()); the 7-tap street picture lookup is gone (2026-12-11), so a Low wet night reads 6 textures fewer.
 	var code: String = _source(ROAD)
 	var frag: String = code.substr(code.find("void fragment()"))
 	check(frag.contains("breakup"), "damp road has a world-space roughness break-up")
@@ -64,8 +65,8 @@ func test_road_low_path_has_no_new_fetch() -> void:
 	var low: String = frag
 	if start >= 0 and stop > start:
 		low = frag.substr(0, start) + frag.substr(stop)
-	check(low.count("texture(") == 6, "Low path (outside the planar mirror) reads 6 texture() as before the mask")
-	check(low.count("textureLod(") == 1, "Low path reads 1 textureLod() (pano) as before")
+	check(low.count("texture(") == 7, "Low path (outside the planar mirror) reads 7 texture()")
+	check(low.count("textureLod(") == 0, "Low path reads no textureLod(): the street picture is not mirrored")
 
 
 func test_room_atlases_ship() -> void:

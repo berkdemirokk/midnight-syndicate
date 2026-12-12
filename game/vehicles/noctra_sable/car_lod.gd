@@ -58,6 +58,8 @@ func _ready() -> void:
 	if maker_car != "":
 		CarBadge.attach(self, maker_car)
 		BrandPaint.apply_caliper(self, maker_car)
+		if CarBrands.MODEL_RIM.has(maker_car):
+			CarMaterials.set_rim_color(self, CarBrands.default_rim(maker_car))
 
 
 ## LOD0 and LOD1 draw batching (docs/design/CAR_AUDIT.md): underbody into trim, wheels and brakes into one skinned mesh
@@ -78,6 +80,12 @@ func _batch_lods() -> void:
 
 
 func _process(_delta: float) -> void:
+	refresh()
+
+
+## Picks the LOD for the current camera now. Call it right after another camera is made current: the warm-up's
+## fly-through camera left every car on a far LOD, and the first chase frame drew it (phone grid shot, crumpled hero car).
+func refresh() -> void:
 	var prev: int = _active
 	if _forced_index() >= 0:
 		_active = _forced_index()

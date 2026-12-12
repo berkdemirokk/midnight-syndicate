@@ -457,7 +457,7 @@ func _refresh_text() -> void:
 
 
 func _percent(v: float) -> String:
-	return "%d%%" % roundi(v * VOLUME_PERCENT)
+	return I18n.t("hud.percent") % roundi(v * VOLUME_PERCENT)
 
 
 func _on_settings_changed(_section: String) -> void:

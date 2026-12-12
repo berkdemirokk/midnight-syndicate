@@ -93,6 +93,10 @@ var festoon_bulbs: int = 0
 const LOW_LAMP_SCALE: float = 0.55
 var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
 var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
+var cesme_at: Vector3 = Vector3.INF  ## the fountain's foot and the way its face looks (to the road), for the capture gate
+var cesme_face: Vector3 = Vector3.ZERO
+var _bufe_at: Vector3 = Vector3.INF  ## the kiosk has no collider, so _clear() does not see it: the cesme keeps CESME_BUFE_GAP_M off it
+const CESME_BUFE_GAP_M: float = 4.0
 var lamps_dimmed: int = 0
 var seated: int = 0  ## cafe guests placed (High only)
 var _done: bool = false
@@ -119,6 +123,8 @@ func _physics_process(_delta: float) -> void:
 
 
 func _vistas(track: Track) -> void:
+	if String(track.get("time_of_day")) == "day":
+		return  # the cards are night art (black hills, lit windows): under a noon sky they read as a night skyline; the 3D vista carries the day end
 	for v: Array in VISTAS:
 		var s: float = fposmod(float(v[0]) * track.length / 1615.436, track.length)
 		var p: Vector3 = track.get_point_at(s)
@@ -442,6 +448,7 @@ func _bufe(st: SurfaceTool, track: Track) -> void:
 				var gy: float = _ground(c, p.y)
 				if not is_nan(gy) and _off_road(track, c, 1.1) and _clear(Vector3(c.x, gy, c.z), 0.45) 						and _clear(Vector3(c.x, gy, c.z) + along * 0.8, 0.4) and _clear(Vector3(c.x, gy, c.z) - along * 0.8, 0.4):
 					c.y = gy
+					_bufe_at = c
 					_kiosk(st, c, along, right)
 					props_built["bufe"] = 1
 					return
@@ -474,8 +481,10 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 	var h: Array = _hero[0]
 	var right: Vector3 = h[1]
 	var along: Vector3 = h[2]
-	for k: float in [4.0, -4.0, 4.8, -4.8, 5.6, -5.6, 6.4, -6.4, 7.2, -7.2, 8.0, -8.0]:
+	for k: float in [4.0, -4.0, 4.8, -4.8, 5.6, -5.6, 6.4, -6.4, 7.2, -7.2, 8.0, -8.0, 9.0, -9.0, 10.0, -10.0, 11.0, -11.0]:
 		var c: Vector3 = (h[0] as Vector3) + along * k
+		if Vector2(c.x - _bufe_at.x, c.z - _bufe_at.z).length() < CESME_BUFE_GAP_M:
+			continue  # districts-art 2026-12-10: the Low night frame showed the fountain buried in the kiosk
 		var gy: float = _ground(c, c.y)
 		if is_nan(gy) or not _off_road(track, c, 1.0) or not _clear(Vector3(c.x, gy, c.z), 0.45):
 			continue
@@ -483,7 +492,7 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 		var stone := Color(0.74, 0.7, 0.62)
 		var up := Vector3.UP
 		var back: Vector3 = c + right * 0.55
-		YdMesh.box(st, back, along, right, 2.4, 0.6, 2.8, stone)
+		YdMesh.box(st, back, along, right, 2.4, 0.6, 2.8, stone, 0.16)  # floodlit stone: reads warm between the lamp pools
 		var face: Vector3 = back - right * 0.31
 		YdMesh.quad(st, face - along * 0.55 + up * 0.7, face + along * 0.55 + up * 0.7, face + along * 0.55 + up * 2.0, face - along * 0.55 + up * 2.0, -right, Color(0.3, 0.28, 0.25))
 		for i: int in 6:  # the pointed arch over the niche
@@ -494,13 +503,15 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 		YdMesh.quad(st, face - along * 0.5 + up * 2.5, face + along * 0.5 + up * 2.5, face + along * 0.5 + up * 2.72, face - along * 0.5 + up * 2.72, -right, Color(0.86, 0.82, 0.72))
 		YdMesh.box(st, back + up * 2.8, along, right, 2.8, 0.85, 0.22, stone.darkened(0.1))
 		YdMesh.hip_roof(st, back + up * 3.02, along, right, 2.8, 0.85, 0.35, Color(0.45, 0.47, 0.5))
-		YdMesh.box(st, c - right * 0.15, along, right, 1.7, 0.65, 0.5, stone.darkened(0.15))
+		YdMesh.box(st, c - right * 0.15, along, right, 1.7, 0.65, 0.5, stone.darkened(0.15), 0.1)
 		YdMesh.box(st, face - right * 0.12 + up * 1.05, along, right, 0.08, 0.25, 0.08, Color(0.7, 0.55, 0.25))
 		for m: float in [-1.8, -0.6, 0.6, 1.8]:
 			var b: Vector3 = c - right * 1.5 + along * m
 			var by: float = _ground(b, c.y)
 			if not is_nan(by) and _off_road(track, b, 0.4):
 				bollards.append(Transform3D(Basis(), Vector3(b.x, by, b.z)))
+		cesme_at = c
+		cesme_face = -right
 		props_built["cesme"] = 1
 		return
 

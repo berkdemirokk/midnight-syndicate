@@ -1,9 +1,9 @@
 {
   "car_id": "kestrel_vanta",
   "display_name": "Kestrel Vanta",
-  "source_title": "Mid-Engine Supercar",
-  "copyright": "\"Mid-Engine Supercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
-  "source_file": "assets_src/third_party/vinish_cars/ardore/kestrel_vanta.glb",
+  "source_title": "Lumessa body",
+  "copyright": "original, built from parameters (STREET EMPIRE), Lumessa body: assets_src/vehicles/hero_bodies/lumessa",
+  "source_file": "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb",
   "plate_text": "34 KV 517",
   "plate_image": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_plate_base.png",
   "merge_vertices": true,
@@ -16,182 +16,82 @@
     2
   ],
   "materials": {
-    "Paint_Yellow": "M_Paint",
-    "Gap": "M_Trim",
-    "Arch": "M_Trim",
-    "Under": "M_Trim",
-    "Seal": "M_Trim",
-    "Plastic": "M_Trim",
-    "Piano": "M_Trim",
-    "Wiper": "M_Trim",
-    "Glass": "M_Glass",
-    "Frit": "M_Glass",
-    "Chrome": "M_Chrome",
-    "Alu": "M_Chrome",
-    "Steel": "M_Chrome",
-    "Bolt": "M_Rim",
-    "Cast": "M_Chrome",
-    "Exhaust": "M_Chrome",
-    "Chassis": "M_Trim",
-    "Spring": "M_Chrome",
-    "Damper": "M_Chrome",
-    "Alloy_Dark": "M_Rim",
-    "Alloy_Black": "M_Rim",
-    "Cap": "M_Rim",
-    "Disc": "M_BrakeDisc",
-    "Disc_Hat": "M_BrakeDisc",
-    "Pad": "M_Caliper",
-    "Caliper_Red": "M_Caliper",
-    "Caliper_Yellow": "M_Caliper",
-    "Dark": "M_Trim",
-    "Tyre": "M_Tire",
-    "Tread_Sport": "M_Tire",
-    "Sidewall": "M_Tire",
-    "Lens": "M_Lens",
-    "Lens_Red": "M_LightRear",
-    "Lamp_Black": "M_Trim",
-    "Lamp_Wall": "M_Trim",
-    "Lamp_RedDark": "M_LightRear",
-    "LED_Red": "M_LightRear",
-    "LED": "M_LightFront",
-    "Projector": "M_Chrome",
-    "Reflector": "M_Trim",
-    "Grille_Frame": "M_Trim",
-    "Mesh_Hex": "M_Trim",
-    "Carbon": "M_Carbon",
-    "Mirror": "M_Chrome",
-    "Mirror_Case": "M_Trim",
-    "Plate": "M_Plate",
-    "Plate_Back": "M_Trim",
-    "Trim": "M_Trim",
-    "Skin": "M_Interior",
-    "Carpet": "M_Interior",
-    "Headliner_Dark": "M_Interior",
-    "Seat": "M_Interior",
-    "Seat_Insert": "M_Interior",
-    "Screens": "M_Interior",
-    "Screen_Edge": "M_Interior",
-    "Speaker": "M_Interior",
-    "Belt": "M_Interior",
-    "Belt_Red": "M_Interior",
-    "Pedal": "M_Interior"
+    "S_M_Paint": "M_Paint",
+    "S_M_Glass": "M_Glass",
+    "S_M_Lens": "M_Lens",
+    "S_M_LightFront": "M_LightFront",
+    "S_M_LightRear": "M_LightRear",
+    "S_M_Trim": "M_Trim",
+    "S_M_Chrome": "M_Chrome",
+    "S_M_Interior": "M_Interior",
+    "S_M_Plate": "M_Plate",
+    "S_M_Tire": "M_Tire",
+    "S_M_Rim": "M_Rim",
+    "S_M_BrakeDisc": "M_BrakeDisc",
+    "S_M_Caliper": "M_Caliper",
+    "S_M_Carbon": "M_Carbon",
+    "S_Arch": "M_Trim",
+    "S_Grille": "M_Trim",
+    "S_Mesh": "M_Trim",
+    "S_M_WheelDisc": "M_Rim",
+    "S_M_LightRearDisc": "M_LightRear",
+    "S_Pipe": "M_Trim",
+    "S_Gap": "M_Trim",
+    "S_RoofGloss": "M_Paint",
+    "S_Valance": "M_Trim",
+    "S_Frame": "M_Trim"
   },
   "nodes": {
-    "Under": "underbody",
-    "Arch": "underbody",
-    "Glass": "glass",
-    "Frit": "glass",
-    "Chassis": "drop",
-    "Spring": "drop",
-    "Damper": "drop",
-    "Plate_Back": "drop"
-  },
-  "nodes_by_object": {
-    "Steering_Wheel": "interior"
-  },
-  "materials_by_object": {
-    "Body|Bolt": "M_Trim",
-    "Body|Alloy_Dark": "M_Trim",
-    "Body|Alloy_Black": "M_Trim",
-    "Body|Cap": "M_Trim",
-    "Steering_Wheel|Chrome": "M_Interior",
-    "Steering_Wheel|Trim": "M_Interior"
-  },
-  "by_object_material": {
-    "Body|Bolt": "drop",
-    "Body|Cast": "drop",
-    "Body|Exhaust": "exhaust"
+    "S_Arch": "underbody",
+    "S_M_Glass": "glass",
+    "S_M_WheelDisc": "drop",
+    "S_M_LightRearDisc": "drop",
+    "S_Pipe": "exhaust"
   },
   "materials_lod1": {
-    "Lens": "M_LightFront",
-    "Reflector": "M_Trim",
-    "Carbon": "M_Trim",
-    "Chrome": "M_Trim",
-    "Alu": "M_Trim",
-    "Steel": "M_Trim",
-    "Cast": "M_Trim",
-    "Exhaust": "M_Trim",
-    "Caliper_Red": "M_Trim",
-    "Caliper_Yellow": "M_Trim",
-    "Pad": "M_Trim",
-    "Disc": "M_Rim",
-    "Disc_Hat": "M_Rim",
-    "Projector": "M_LightFront",
-    "Mirror": "M_Trim"
+    "S_M_Lens": "M_LightFront",
+    "S_M_Chrome": "M_Trim"
   },
   "nodes_lod1": {
-    "Disc": "drop",
-    "Disc_Hat": "drop",
-    "Pad": "drop",
-    "Caliper_Red": "drop",
-    "Caliper_Yellow": "drop",
-    "Plate": "drop",
-    "Under": "trim",
-    "Arch": "trim",
-    "Chrome": "trim",
-    "Alu": "trim",
-    "Steel": "trim",
-    "Cast": "trim",
-    "Exhaust": "trim",
-    "Carbon": "trim"
-  },
-  "by_object_material_lod1": {
-    "Body|Exhaust": "trim",
-    "Body|Cast": "drop",
-    "Steering_Wheel|Chrome": "interior"
+    "S_M_BrakeDisc": "drop",
+    "S_M_Caliper": "drop",
+    "S_M_Plate": "drop",
+    "S_Arch": "trim",
+    "S_M_Chrome": "trim",
+    "S_Pipe": "trim",
+    "S_Frame": "trim"
   },
   "nodes_lod2": {
-    "Disc": "drop",
-    "Disc_Hat": "drop",
-    "Pad": "drop",
-    "Caliper_Red": "drop",
-    "Caliper_Yellow": "drop",
-    "Lens": "drop",
-    "LED": "drop",
-    "Projector": "drop",
-    "Skin": "drop",
-    "Carpet": "drop",
-    "Headliner_Dark": "drop",
-    "Seat": "drop",
-    "Seat_Insert": "drop",
-    "Screens": "drop",
-    "Screen_Edge": "drop",
-    "Speaker": "drop",
-    "Belt": "drop",
-    "Belt_Red": "drop",
-    "Pedal": "drop",
-    "Steel": "drop",
-    "Mesh_Hex": "drop",
-    "Grille_Frame": "drop",
-    "Mirror": "drop",
-    "Mirror_Case": "drop",
-    "Chrome": "drop",
-    "Exhaust": "drop",
-    "Alu": "drop",
-    "Cap": "drop",
-    "Bolt": "drop",
-    "Under": "trim",
-    "Arch": "trim",
-    "Carbon": "trim",
-    "Plate": "drop",
-    "Reflector": "drop"
+    "S_M_BrakeDisc": "drop",
+    "S_M_Caliper": "drop",
+    "S_M_Lens": "drop",
+    "S_M_LightFront": "drop",
+    "S_M_Interior": "drop",
+    "S_M_Chrome": "drop",
+    "S_M_Plate": "drop",
+    "S_Arch": "trim",
+    "S_Pipe": "drop",
+    "S_M_Rim": "drop",
+    "S_M_LightRear": "drop",
+    "S_M_WheelDisc": "wheel",
+    "S_M_LightRearDisc": "lights_rear",
+    "S_Gap": "drop",
+    "S_Mesh": "drop",
+    "S_Frame": "drop",
+    "S_Valance": "exhaust"
   },
-  "materials_lod2": {
-    "Carbon": "M_Trim"
-  },
-  "nodes_by_object_lod2": {
-    "Steering_Wheel": "drop"
-  },
-  "by_object_material_lod2": {
-    "Body|Exhaust": "drop"
-  },
-  "wheel_fill_lod2": "M_Tire",
+  "wheel_fill_lod2": "M_Rim",
   "decimate": {
     "0": {
-      "wheel": 0.6,
-      "trim": 0.6,
-      "interior": 0.6,
-      "underbody": 0.5
+      "wheel": 0.7,
+      "trim": 0.45,
+      "interior": 0.45,
+      "underbody": 0.5,
+      "body": 0.9,
+      "brake_FL": 0.4,
+      "brake_FR": 0.4,
+      "brake_RL": 0.4,
+      "brake_RR": 0.4
     },
     "1": {
       "body": 0.25,
@@ -202,52 +102,44 @@
       "default": 0.5
     },
     "2": {
-      "body": 0.08,
-      "wheel": 0.06,
-      "trim": 0.06,
+      "body": 0.07,
+      "wheel": 0.08,
+      "trim": 0.08,
       "glass": 0.1,
-      "default": 0.12
+      "default": 0.1,
+      "lights_rear": 1.0
     }
   },
-  "tail_cell": 1,
+  "tail_cell": null,
   "tail_pipes": [
     [
-      0.1,
-      0.495,
-      -2.23
+      0.45,
+      0.32,
+      -2.1
     ],
     [
-      -0.1,
-      0.495,
-      -2.23
+      -0.45,
+      0.32,
+      -2.1
     ]
   ],
-  "deform": {
-    "script": "kit_vehicle.py",
-    "preset": "rombo",
-    "from": "assets_src/third_party/vinish_cars/mid-engine-supercar.glb"
+  "build": {
+    "script": "assets_src/vehicles/hero_bodies/lumessa/build_lumessa.py",
+    "args": [
+      "assets_src/vehicles/hero_bodies/lumessa/lumessa.json",
+      "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb"
+    ]
   },
-  "node_boxes": [
+  "post": [
     {
-      "node": "wing",
-      "materials": [
-        "M_Carbon"
-      ],
-      "min": [
-        -0.9,
-        1.8,
-        1.0
-      ],
-      "max": [
-        0.9,
-        2.3,
-        1.25
-      ],
-      "pivot": [
-        0.0,
-        1.95,
-        1.08
+      "script": "assets_src/pipeline/make_lod3.py",
+      "args": [
+        "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod2.glb",
+        "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod3.glb"
       ]
     }
-  ]
+  ],
+  "paint_shade": {
+    "S_RoofGloss": 0.03
+  }
 }

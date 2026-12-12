@@ -323,6 +323,14 @@ func test_bulb_tail_lamps_stay_plain() -> void:
 	forced.free()
 
 
+## Lumessa's round ring lamps (glowing torus, dark centre) keep the plain glow: LED rows would stripe the ring.
+func test_ring_lamp_car_stays_plain() -> void:
+	var ring: CarLod = _car("res://vehicles/kestrel_vanta/kestrel_vanta.tscn")
+	check(not CarMaterials.led_tail_lamps(ring), "the ring-lamp car gets LED rows")
+	CarMaterials.apply(ring)
+	check(_is_plain_lamp(_material(ring, "M_LightRear")), "the ring lamp is not the plain glow")
+	ring.free()
+
 
 ## Barcelona races swap the number picture of one car only (M_Plate is per car); Istanbul keeps the cars' own plates.
 func test_city_plate_picture_is_per_car() -> void:
@@ -403,8 +411,21 @@ func test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint() -> vo
 	if sm != null:
 		check(float(sm.get_shader_parameter("strength")) > 0.0 and sm.get_shader_parameter("pano") == tex, "mirror not folded in")
 		check(is_equal_approx(float(sm.get_shader_parameter("strip")), CarMaterials.STREET_STRIP), "street strip lost")
+		check(is_equal_approx(float(sm.get_shader_parameter("mirror_max")), CarMaterials.MIRROR_MAX), "mirror emission not capped")
 		check(is_equal_approx(float(sm.get_shader_parameter("clearcoat")), std.clearcoat), "clear coat differs from the standard paint")
 		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(std.albedo_color), "paint colour differs")
 		CarMaterials.set_paint(car, Color(0.9, 0.1, 0.1))
 		check((sm.get_shader_parameter("albedo") as Color).is_equal_approx(Color(0.9, 0.1, 0.1)), "set_paint does not reach the layered paint")
 	car.free()
+
+
+## 2026-12-11 materials audit: brake lamps bloomed into red blobs (7.5 = 2.7x rest) and the night paint mirror alone
+## passed the glow threshold. The ratio and the cap are held here, measured against the default night TimeOfDay.
+func test_brake_lamp_and_mirror_stay_under_the_bloom_limits() -> void:
+	# Row 17 (test_gap_fixes.gd) holds the floor: braking more than twice the running light. This holds the ceiling: the
+	# lit LED peak stays under the 7.5 that bloomed a braking pack into a red blob.
+	check(CarMaterials.REAR_BRAKE <= 6.0, "brake lamp peak %.2f, max 6.0 (7.5 bloomed a braking pack)" % CarMaterials.REAR_BRAKE)
+	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 2.0, "braking no longer stands out from the running light")
+	var tod := TimeOfDay.new()
+	check(CarMaterials.MIRROR_MAX < tod.glow_threshold, "paint mirror cap %.2f reaches the night glow threshold %.2f" % [CarMaterials.MIRROR_MAX, tod.glow_threshold])
+

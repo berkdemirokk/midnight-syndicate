@@ -10,8 +10,8 @@ extends Node3D
 ## Opponent (is_player = false): 1 engine loop (voice budget) + squeal, positional with Doppler, quieter.
 
 const SHIFT_TIME := 0.20  ## seconds of rpm dip + level dip after an upshift
-const SHIFT_RPM_DIP := 0.16
-const SHIFT_CUT_TIME := 0.06  ## upshift cut: throttle dip and volume duck, seconds
+const SHIFT_RPM_DIP := 0.22
+const SHIFT_CUT_TIME := 0.08  ## upshift cut: throttle dip and volume duck, seconds
 const SHIFT_CUT_THROTTLE := 0.4  ## throttle multiplier during the cut
 const SHIFT_CUT_GAIN := 0.3  ## volume multiplier during the cut
 ## Downshift rev-match blip (cloud sprint 2026-12-02; the feel lane measured no downshift handling at all): for this
@@ -44,7 +44,7 @@ const RIVAL_MID_FLOOR := 0.5  ## rival level floor (-6 dB): the mid weight is ze
 const HEAVY_HIT_IMPULSE := 6000.0
 const MIN_HIT_IMPULSE := 700.0
 const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifting off is audible as a change of timbre
-const LOAD_TILT_OFF := 0.75
+const LOAD_TILT_OFF := 0.6
 ## Every one-shot this script plays; RaceScene loads them before the race so the first nitro, shift or hit does not read a
 ## WAV on the main thread mid-race (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2c).
 const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"impact_heavy", &"impact_light"]
@@ -107,6 +107,7 @@ var _turbo_armed: bool = true  ## armed again only after the throttle is release
 var _turbo_wait: float = 0.0  ## brief launch window while the engine reaches boost
 var _cool_turbo: float = 0.0
 var _cool_bov: float = 0.0
+var _cool_nitro_shot: float = 0.0  ## repeated nitro taps must not machine-gun the ignite / cut-off one-shots
 var _thr_peak: float = 0.0
 var _shift_pop_t: float = -1.0  ## time until the upshift pop, -1 none
 var _clunk_t: float = -1.0  ## time until the gear clunk, -1 none
@@ -561,14 +562,17 @@ func _update_wind() -> void:
 
 func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
-	if on and not _nitro_prev:
-		_one_shot(&"nitro_ignite", -4.0, 1.0)
-	if _nitro_prev and not on:
-		_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
+	_cool_nitro_shot = maxf(0.0, _cool_nitro_shot - delta)
+	if on != _nitro_prev and _cool_nitro_shot <= 0.0:
+		if on:
+			_one_shot(&"nitro_ignite", -4.0, 1.0)
+		else:
+			_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
+		_cool_nitro_shot = 0.3
 	_nitro_prev = on
 	_nitro_gain = move_toward(_nitro_gain, 1.0 if on else 0.0, (7.0 if on else 4.0) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
-	_set_loop(nitro, _db(_nitro_gain * 0.75) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured)
+	_set_loop(nitro, _db(_nitro_gain * 0.3) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured); 0.75 still masked the mix
 
 
 func _update_turbo(thr: float, delta: float) -> void:

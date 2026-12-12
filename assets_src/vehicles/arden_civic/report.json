@@ -3,7 +3,7 @@
   "units": "metres, blender Z up (glTF Y up in the GLBs)",
   "dims_lod0": {
     "width_x": 1.9,
-    "length_y": 4.666,
+    "length_y": 4.667,
     "height_z": 1.45,
     "brief": {
       "width_x": 1.8,
@@ -17,7 +17,7 @@
       "budget": 7000,
       "within_budget": true,
       "decimated": true,
-      "verts": 3496,
+      "verts": 3512,
       "materials": [
         "M_Glass",
         "M_LightFront",
@@ -33,7 +33,7 @@
       "budget": 2500,
       "within_budget": true,
       "decimated": true,
-      "verts": 1246,
+      "verts": 1262,
       "materials": [
         "M_Glass",
         "M_LightFront",
@@ -49,7 +49,7 @@
       "budget": 800,
       "within_budget": true,
       "decimated": true,
-      "verts": 396,
+      "verts": 412,
       "materials": [
         "M_Glass",
         "M_LightFront",

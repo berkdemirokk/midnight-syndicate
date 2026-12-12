@@ -99,12 +99,12 @@ func test_city_trees_off_road_and_city_mix() -> void:
 func test_species_mix_follows_track() -> void:
 	var bogaz: Array = await _populate("bogaz")
 	for p: Dictionary in (bogaz[1] as Greenery).placements:
-		check(["judas", "cypress", "plane"].has(p.species), "bogaz tree %s not in its mix" % p.species)
+		check(["cypress", "plane"].has(p.species), "bogaz tree %s not in its mix" % p.species)
 	var bc: Dictionary = (bogaz[1] as Greenery).species_counts()
 	metric("bogaz_species", bc)
 	metric("bogaz_rejected", (bogaz[1] as Greenery).rejected)
-	# The weights are picked per spot; crown rejections thin planes, so judas (the heaviest weight) must still lead.
-	check(int(bc.get("judas", 0)) >= int(bc.get("cypress", 0)) and int(bc.get("judas", 0)) >= int(bc.get("plane", 0)), "bogaz: judas must lead the mix, got %s" % str(bc))
+	# Planes and cypresses only since 2026-12-10 (the erguvan cards read as pink toy trees); crown rejections thin the planes.
+	check(not bc.has("judas") and (int(bc.get("plane", 0)) + int(bc.get("cypress", 0))) > 0, "bogaz: planes and cypresses only, got %s" % str(bc))
 	var nodes_b: Array[Node] = [bogaz[0]]
 	cleanup(nodes_b)
 	await frames(2)

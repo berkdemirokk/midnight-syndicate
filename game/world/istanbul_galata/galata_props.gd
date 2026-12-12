@@ -5,21 +5,30 @@ extends Node3D
 ## glass glows at sunset and night only), climbing ivy and bougainvillea cards beside the lanterns and up the taller party
 ## walls, fabric awnings over the shopfronts, and chevron race barriers along both kerbs of the climb. Houses come from the
 ## photo-row shop list and heights as GalataDecor, seeded per house; one MultiMesh per kind and 140 m cell with a visibility
-## range. Low keeps lanterns and barriers (draw budget); High adds awnings and the climbing cards.
+## range. Low keeps lanterns, barriers and the wall bougainvillea (one MultiMesh per cell: the concept's blossom on the
+## fronts near the camera for about two draws); High adds the awnings and the ivy cards at the doors.
 
 const DIR: String = "res://assets/world/props_real/galata/"
 const CENTRE_PATH: String = "res://assets/world/istanbul_galata/istanbul_galata_centerline.json"
 const CELL_M: float = 140.0
-const RANGE_HIGH_M: float = 95.0
+const RANGE_HIGH_M: float = 80.0  ## 95 (round 1): High night draw budget; past 80 m the photo relief carries it
 const RANGE_LOW_M: float = 60.0
 const GROUND_FLOOR_M: float = 4.2
 const FLOOR_M: float = 3.2
 const AWNING_W_M: float = 2.0  ## the asset is 2.0 m wide
-const VINE_STEP_M: float = 1.6
 const VINE_SCALE: float = 1.6
 const BARRIER_EVERY_SAMPLES: int = 12  ## centreline samples are 2 m apart: a barrier every 24 m
 const BARRIER_KERB_M: float = 7.0  ## kerbs are 7 m from the centre line
 const BARRIER_CLEAR_M: float = 0.5  ## the road-facing face of a barrier stands at least this far outside the kerb
+const BLOSSOM: String = "blossom_wall"  ## kind: Greenery's judas photo card flattened onto the front
+const BLOSSOM_SCALE: Vector3 = Vector3(0.75, 0.9, 0.08)  ## of the 5.5 m card: about 4 m wide, 5 m high, 0.4 m deep
+const BLOSSOM_OUT_M: float = 0.3  ## in front of the street face, clear of the window trim
+## The blossom card's own material copy: judas has no night picture (black glow) and keeps 15 % of its albedo at night,
+## so the wall bougainvillea read as a black blob beside the lit shops. Here the day photo is its own glow, dim, as if
+## lit by the shop and lantern below (concept 02_Galata); day and dusk are unchanged (the shader fades it in at night).
+const BLOSSOM_TINT: Color = Color(0.9, 0.96, 0.92)  ## Greenery's judas day tint, one step off: its own cached copy
+const BLOSSOM_NIGHT_GLOW: float = 0.42
+const BLOSSOM_NIGHT_DIM: float = 0.6
 const LANTERN_GLOW: Dictionary = {"day": 0.0, "sunset": 0.35, "night": 1.0}  ## share of the asset's glass emission
 
 var placed: Dictionary = {}  ## kind -> instance count (tests, metrics)
@@ -52,24 +61,40 @@ func _dress_house(shop: Dictionary, heights: Array, low_preset: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector3i(roundi(xf.origin.x * 4.0), roundi(xf.origin.y * 4.0), roundi(xf.origin.z * 4.0))) + 311
 	var face := xf.basis * Basis(Vector3.UP, PI)  # asset +Z (out of the wall) -> house -Z (the street)
-	if rng.randf() < 0.5:  # lantern by the door, 2.9 m up
+	var painted: Array = _painted_lamp(shop)
+	if not painted.is_empty():  # a Galata row house: the 3D lantern hangs over the one in its picture (x mirrored: +X of xf is the viewer's left)
+		_put("galata_lantern_wall", xf, face, Vector3(-(float(painted[0]) - 0.5) * w, (1.0 - float(painted[1])) * float(shop.get("h", h)), 0.0), Vector3.ONE)
+	if rng.randf() < 0.8 and painted.is_empty():  # lantern by the door, 2.9 m up (0.5 left the near street dark between the lamps; concept 02_Galata)
 		var lx: float = rng.randf_range(-1.0, 1.0) * (w * 0.5 - 0.6)
 		_put("galata_lantern_wall", xf, face, Vector3(lx, 2.9, 0.0), Vector3.ONE)
 		if not low_preset:  # ivy at the door, either side of the lantern, so the lamp light lands on the leaves
 			var side: float = 1.0 if lx < 0.0 else -1.0
 			for y: float in [1.4, 2.4]:
 				_put("galata_vine_card", xf, face, Vector3(lx + side * 0.9, y, 0.0), Vector3.ONE * VINE_SCALE)
-	if low_preset:
-		return
-	if rng.randf() < 0.35:  # awning over the shopfront, scaled to the house front
+	if rng.randf() < 0.35 and painted.is_empty():  # awning over the shopfront (Low leaves the kind out in _build); a Galata row house has its own
 		var s: float = clampf(w, 3.0, 4.6) / AWNING_W_M
 		_put("galata_awning", xf, face, Vector3(0.0, 0.4, 0.0), Vector3(s, 1.0, 1.0))
-	if h >= 9.0 and rng.randf() < 0.3:  # climbing cards on the party wall above the shopfront
-		var x: float = rng.randf_range(-1.0, 1.0) * (w * 0.5 - 0.8)
-		var y: float = GROUND_FLOOR_M
-		while y < minf(h - 1.0, GROUND_FLOOR_M + 3.0 * FLOOR_M):
-			_put("galata_vine_card", xf, face, Vector3(x + rng.randf_range(-0.3, 0.3), y, 0.0), Vector3.ONE * VINE_SCALE)
-			y += VINE_STEP_M
+	if h >= 9.0 and rng.randf() < 0.4:  # bougainvillea up the front from a pavement trunk, over the shop band (concept 02_Galata)
+		# the blossom photo card pressed flat to the wall: the separate leaf cards read as confetti in daylight
+		var x: float = rng.randf_range(-1.0, 1.0) * (w * 0.5 - 1.2)
+		var k: float = rng.randf_range(0.8, 1.0)
+		_put(BLOSSOM, xf, face, Vector3(x, 0.0, -BLOSSOM_OUT_M), Vector3(BLOSSOM_SCALE.x * k, BLOSSOM_SCALE.y * k, BLOSSOM_SCALE.z))
+
+
+## (u, v) of the lantern painted on a Galata row house (galata_relief.json "lamps", per house of the picture), or [].
+static var _lamps: Dictionary = {}
+
+
+static func _painted_lamp(shop: Dictionary) -> Array:
+	var atlas: String = String(shop.get("atlas", ""))
+	if not atlas.begins_with(GalataDecor.GALATA_ROW):
+		return []
+	if _lamps.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GalataFronts.RELIEF))
+		_lamps = parsed if parsed is Dictionary else {"": {}}
+	var houses: Array = (_lamps.get(atlas, {}) as Dictionary).get("lamps", [])
+	var i: int = int(shop.get("house", -1))
+	return houses[i] if i >= 0 and i < houses.size() else []
 
 
 ## Chevron barriers on both kerbs: the board faces the road, the long side follows the centre line tangent.
@@ -142,27 +167,33 @@ func _build(low_preset: bool, time_of_day_id: String) -> void:
 		var by: Dictionary = _cells[cell]
 		var centre := Vector3((float(cell.x) + 0.5) * CELL_M, 0.0, (float(cell.y) + 0.5) * CELL_M)
 		for kind: String in by:
-			if low_preset and kind == "galata_awning":
-				continue
-			if low_preset and kind == "galata_vine_card":
+			if low_preset and kind == "galata_awning":  # the door ivy is not placed on Low at all
 				continue
 			if not meshes.has(kind):
-				meshes[kind] = _lantern_mesh(float(LANTERN_GLOW.get(time_of_day_id, 0.0))) if kind == "galata_lantern_wall" else GalataDecor._mesh_of(DIR + kind + ".glb")
+				if kind == BLOSSOM:
+					meshes[kind] = Greenery._photo_mesh("judas")
+				else:
+					meshes[kind] = _lantern_mesh(float(LANTERN_GLOW.get(time_of_day_id, 0.0))) if kind == "galata_lantern_wall" else GalataDecor._mesh_of(DIR + kind + ".glb")
 			var mesh: Mesh = meshes[kind]
 			if mesh == null:
 				continue
 			var items: Array = by[kind]
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_custom_data = kind == BLOSSOM  # tree_photo reads the atlas half from INSTANCE_CUSTOM (judas: one tree, 0)
 			mm.mesh = mesh
 			mm.instance_count = items.size()
 			for j: int in items.size():
 				var xf: Transform3D = items[j]
 				xf.origin -= centre
 				mm.set_instance_transform(j, xf)
+				if mm.use_custom_data:
+					mm.set_instance_custom_data(j, Color(0.0, 0.0, 0.0, 0.0))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = "Props_%s_%d_%d" % [kind, cell.x, cell.y]
 			mmi.multimesh = mm
+			if kind == BLOSSOM:
+				mmi.material_override = _blossom_material()
 			mmi.position = centre
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mmi.custom_aabb = AABB(Vector3(-CELL_M, -2.0, -CELL_M), Vector3(2.0 * CELL_M, 50.0, 2.0 * CELL_M))
@@ -190,3 +221,12 @@ func _build_colliders() -> void:
 			shape.transform = local
 			body.add_child(shape)
 		add_child(body)
+
+
+static func _blossom_material() -> ShaderMaterial:
+	var m: ShaderMaterial = Greenery.tinted_photo_material("judas", BLOSSOM_TINT)
+	m.set_shader_parameter("night_tex", m.get_shader_parameter("albedo_tex"))
+	m.set_shader_parameter("night_glow", BLOSSOM_NIGHT_GLOW)
+	m.set_shader_parameter("night_dim", BLOSSOM_NIGHT_DIM)
+	m.set_shader_parameter("night_deep", 1.0)
+	return m

@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Galata street dressing (world/istanbul_galata/galata_props.gd, assets/world/props_real/galata/): the four Blender props
 ## load and fit their slots, the placement on a real house row puts lanterns, awnings and climbing cards, and the
-## MultiMesh count stays inside the draw budget on High and Low (Low: lanterns only).
+## MultiMesh count stays inside the draw budget on High and Low (Low: lanterns, barriers and the wall bougainvillea, no awnings or door ivy).
 
 const KINDS: PackedStringArray = ["galata_lantern_wall", "galata_awning", "galata_vine_card", "galata_barrier_chevron"]
 
@@ -50,16 +50,19 @@ func test_high_places_all_kinds_within_budget() -> void:
 	rows.free()
 
 
-func test_low_keeps_lanterns_and_barriers_only() -> void:
+func test_low_keeps_lanterns_barriers_and_blossom() -> void:
 	var props := GalataProps.new()
 	add(props)
 	var rows := _row()
 	props.setup(rows, "night", true)
 	check(int(props.placed.get("galata_lantern_wall", 0)) > 0, "lanterns placed on Low")
 	check(int(props.placed.get("galata_barrier_chevron", 0)) > 0, "barriers placed on Low")
+	check(int(props.placed.get(GalataProps.BLOSSOM, 0)) > 0, "wall bougainvillea placed on Low")
+	check(int(props.placed.get("galata_vine_card", 0)) == 0, "no door ivy cards on Low")
+	check(props.find_children("Props_galata_awning_*", "MultiMeshInstance3D", true, false).is_empty(), "no awnings drawn on Low")
 	var mm: int = _count_multimeshes(props)
 	metric("galata_props_multimeshes_low", mm)
-	check(mm <= 40, "Low galata props use %d multimeshes (lanterns and barriers; Low draw cap is 250 in total)" % mm)
+	check(mm <= 60, "Low galata props use %d multimeshes (lanterns, barriers, blossom; Low draw cap is 250 in total)" % mm)
 	props.free()
 	rows.free()
 

@@ -125,6 +125,9 @@ func _run() -> void:
 	if _size != Vector2i.ZERO:
 		set_size(_size.x, _size.y)
 	Settings.autosave = false
+	# A capture renders under --fixed-fps (30 for the movie writer): the guard reads those 30 fps as heat and steps the
+	# tier down mid-recording ("Device is hot" on the results screen). Evidence is of the chosen preset, so it stays off.
+	Settings.thermal_guard = false
 	if _lang != "":
 		Settings.set_language(_lang)
 	if not Settings.set_preset(_preset):

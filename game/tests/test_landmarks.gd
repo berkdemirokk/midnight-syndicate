@@ -192,7 +192,7 @@ func test_lod0_stone_is_sliced_and_culled_by_its_own_box() -> void:
 	var tris: int = 0
 	var pieces: Array[MeshInstance3D] = []
 	for mi: MeshInstance3D in _meshes(lm):
-		if mi.layers == Landmarks.MIRROR_SKIP_BIT and mi.visibility_range_begin < 1.0:  # LOD1 has the bit too (begins at LOD0 end)
+		if mi.layers == Landmarks.MIRROR_SKIP_BIT and mi.visibility_range_begin < 1.0 and mi.name != "Foundation":  # LOD1 has the bit too (begins at LOD0 end)
 			pieces.append(mi)
 			tris += _tris(mi.mesh)
 	metric("landmark_lod0_pieces", pieces.size())

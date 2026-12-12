@@ -7,9 +7,10 @@ extends RefCounted
 const TRACK_KEY: String = "istanbul_galata"
 ## The skyline tower: on the line of sight down the street from the grid and the 10 s chase view (heading about 28 degrees
 ## north of east at s 1230), 500 m on (measured: camera (-93, -113) facing (0.75, -0.66) 10 s after GO), 7 degrees right of the view axis, in the clear sky between the two tram poles and the right-hand rows. 2.2 times the model: 136 m, the tower on its hill.
-const SKYLINE_AT: Vector3 = Vector3(314.0, 0.0, -392.0)
-const SKYLINE_YAW: float = 2.18  ## the door (local -Z) faces the road
-const SKYLINE_SCALE: float = 2.2
+## 2026-12-11: 16 m further right (camera right (0.66, 0.75)) at 3.0x: the wider tower sat behind the left tram mast.
+const SKYLINE_AT: Vector3 = Vector3(324.6, 0.0, -380.0)
+const SKYLINE_YAW: float = 5.32  ## 2.18 + PI: the door porch turned away (at 3.0x it read as a pale box stuck on the base)
+const SKYLINE_SCALE: float = 3.0  ## 2.2 read as a small grey post at the street end; the concept closes the view with it
 
 
 static func dress(world: Node, track: Track, time_of_day_id: String, night: bool) -> void:
@@ -33,6 +34,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	rows.name = "StreetFronts"
 	world.add_child(rows)
 	rows.setup(track, time_of_day_id)
+	_drop_repeated_sign(track)
 	var decor := GalataDecor.new()  # cumba bays, balconies, string course and downpipes on the photo rows
 	decor.name = "FacadeDecor"
 	world.add_child(decor)
@@ -44,8 +46,151 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	if Settings.get_preset_id() != "low":
 		var dressing := EventDressing.new()
 		dressing.name = "EventDressing"
+		# board wall on the grid only: down the street it hid the shopfronts' ground floor (concept 02_Galata: open pavement, cafe tables)
+		dressing.barriers_only = true
+		dressing.open_both = true
+		dressing.child_entered_tree.connect(func(n: Node) -> void: _skip_mirror(n))  # its MultiMeshes are built on the first physics tick
 		world.add_child(dressing)
 		dressing.setup(track, time_of_day_id)
+		# RaceScene tags only the track's props for the High road mirror: this dressing was drawn twice (369 draws, High night)
+		for root: Node in [decor, props, tower]:
+			for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
+				_skip_mirror(n)  # the lanterns too: 0.3 m glass is a dot in the third-size mirror; the wet streaks come from the shader
+		for n: Node in rows.find_children("*", "GeometryInstance3D", true, false):
+			if not String(n.name).begins_with("Row_"):  # the lit house pictures make the streaks; shop glass, pools and props do not
+				_skip_mirror(n)
+		for n: Node in track.find_children("*tram_rail*", "GeometryInstance3D", true, false):
+			_skip_mirror(n)  # mirrored tram poles were thin pale lines across the setts
+		# RaceScene made mirror copies of the kit houses' LOD1 before the photo rows hid them: 29 draws of hidden houses
+		for root: Node in rows.get("_replaced"):
+			for n: Node in root.find_children("*_mirror", "GeometryInstance3D", true, false):
+				(n as GeometryInstance3D).visible = false
+	_lower_barriers(track)
+	if night:
+		_wet_pavements(track)
+
+
+## The road's 0.55 m stone plinth along both kerbs read as a black slab at night in front of the shopfronts (concept
+## 02_Galata: open pavement at shop level). Drawn at kerb height like Bogaz's land side (CityBuilder._lower_land_barrier,
+## same centreline data); only the mesh changes, the plinth collider keeps the full wall.
+const KERB_TOP_M: float = 0.32
+
+
+static func _lower_barriers(track: Node) -> void:
+	var city := track as CityBuilder
+	if city == null or city._c_y.is_empty():
+		return
+	var c_y: PackedFloat32Array = city._c_y
+	var hint: int = -1
+	for n: Node in track.find_children("structure*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() != 1:
+			continue
+		var arr: Array = mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i: int in verts.size():
+			var w: Vector3 = mi.global_transform * verts[i]
+			hint = city._nearest_c_xz(Vector2(w.x, w.z), hint)
+			if w.y > c_y[hint] + KERB_TOP_M:
+				var v: Vector3 = verts[i]
+				v.y -= w.y - (c_y[hint] + KERB_TOP_M)
+				verts[i] = v
+		arr[Mesh.ARRAY_VERTEX] = verts
+		var low := ArrayMesh.new()
+		low.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		# A new sibling, not mi.mesh = low: swapping the base of a built instance logged 27 renderer errors per race
+		# (instance_set_base: dep_instance->array_index == -1, career-bot run 48712905424); the original is hidden.
+		var lowered := MeshInstance3D.new()
+		lowered.name = String(mi.name) + "_low"
+		lowered.mesh = low
+		lowered.transform = mi.transform
+		lowered.layers = mi.layers
+		lowered.cast_shadow = mi.cast_shadow
+		lowered.visibility_range_begin = mi.visibility_range_begin
+		lowered.visibility_range_end = mi.visibility_range_end
+		lowered.visibility_range_begin_margin = mi.visibility_range_begin_margin
+		lowered.visibility_range_end_margin = mi.visibility_range_end_margin
+		lowered.visibility_range_fade_mode = mi.visibility_range_fade_mode
+		lowered.set_surface_override_material(0, city._kit_shader_material("kerb"))
+		mi.visible = false
+		mi.add_sibling(lowered)
+
+
+## Night: the pavements were dry beige next to the dark wet setts (a flat pale wedge at the frame's lower left, High).
+## A wet copy of their paving material (paving.gdshader darkens and glosses with wetness); the kit material stays shared.
+const PAVEMENT_WET: float = 0.4  ## 0.6 glossed the near pavement into hard orange bars of facade light (High)
+
+
+static func _wet_pavements(track: Node) -> void:
+	var wet: Dictionary = {}
+	for n: Node in track.find_children("sidewalk_*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var m := mi.get_active_material(i) as ShaderMaterial
+			if m == null or m.shader == null or not m.shader.resource_path.ends_with("paving.gdshader"):
+				continue
+			if not wet.has(m):
+				var w: ShaderMaterial = m.duplicate() as ShaderMaterial
+				var authored: Variant = m.get_shader_parameter("wetness")
+				w.set_shader_parameter("wetness", maxf(float(authored) if authored != null else 0.0, PAVEMENT_WET))
+				wet[m] = w
+			mi.set_surface_override_material(i, wet[m])
+
+
+## Leaves a mesh out of the planar road mirror (RaceScene's mirror-skip layer; the race camera still draws it).
+static func _skip_mirror(n: Node) -> void:
+	if n is GeometryInstance3D:
+		var gi := n as GeometryInstance3D
+		gi.layers = (gi.layers & ~1) | RaceScene.MIRROR_SKIP_BIT
+
+
+## The layout hangs the same pink neon box (30 of them) over most fronts: in the race view it read as one sign repeated
+## down both sides, a neon strip and not the concept's old stone street. Its MultiMeshes are switched off; the blade
+## signs, the other boxes and the pictures' own shop boards stay.
+const REPEATED_SIGN: String = "sign_box_nar_evi"
+
+
+static func _drop_repeated_sign(track: Node) -> void:
+	var spots: Array[Vector3] = []
+	for node: Node in track.find_children("*" + REPEATED_SIGN + "*", "MultiMeshInstance3D", true, false):  # prop_sign_box_nar_evi_4m_<chunk>_<mesh>
+		var mmi := node as MultiMeshInstance3D
+		mmi.visible = false
+		for j: int in mmi.multimesh.instance_count:
+			spots.append(mmi.global_transform * mmi.multimesh.get_instance_transform(j).origin)
+	# the sign's pink neon fill lamp (layout light 0.8 m off the box) would still tint the wall with no sign there
+	for light: Node in track.find_children("neon_fill_*", "OmniLight3D", true, false):
+		if _near_any((light as Node3D).global_position, spots, SIGN_LIGHT_M):
+			(light as OmniLight3D).visible = false
+	_drop_sign_streaks.call_deferred(track, spots)
+
+
+const SIGN_LIGHT_M: float = 1.5  ## a layout neon_fill this close to a dropped sign belongs to it
+
+
+static func _near_any(p: Vector3, spots: Array[Vector3], r: float) -> bool:
+	for q: Vector3 in spots:
+		if q.distance_to(p) < r:
+			return true
+	return false
+
+
+## Low wet night: RoadLightFeed (added by RaceScene right after dress()) mirrors every layout neon_fill on the setts,
+## the dropped signs' pink ones too (a magenta streak with nothing above it). Their sources get a zero show range, the
+## feed's own "no mesh shown" test, so they are never picked.
+static func _drop_sign_streaks(track: Node, spots: Array[Vector3]) -> void:
+	if not is_instance_valid(track) or track.get_parent() == null:
+		return
+	var feed: Node = track.get_parent().get_node_or_null("RoadLightFeed")
+	if feed == null:
+		return
+	var pos: Array = feed.get("_pos")
+	var shown: Array = feed.get("_shown")
+	for i: int in mini(pos.size(), shown.size()):
+		var p: Vector4 = pos[i]
+		if _near_any(Vector3(p.x, p.y, p.z), spots, SIGN_LIGHT_M):
+			shown[i] = Vector4(p.x, p.y, p.z, 0.0)
 
 
 ## Kule Meydani beyond the tower GLB (paving pattern, fountain, stone benches, lamp posts are in the model): a belt of

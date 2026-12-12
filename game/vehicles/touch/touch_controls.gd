@@ -46,10 +46,12 @@ var _rects: Array[Rect2] = []
 var _hit_rects: Array[Rect2] = []  ## the drawn zones grown by half the margin: a thumb between two pads still lands on one
 var _touches: Dictionary = {}  ## touch index -> Zone
 var _held_mask: int = 0  ## bit z set when zone z is held, for the redraw without allocating
+var _race_over: bool = false  ## the player crossed the line: pads and pause button stay hidden until a new race
 
 
 func _ready() -> void:
 	visible = force_visible or DisplayServer.is_touchscreen_available()
+	visibility_changed.connect(_on_visibility_changed)
 	_rects.resize(ZONE_COUNT)
 	_hit_rects.resize(ZONE_COUNT)
 	_pad = Control.new()
@@ -79,6 +81,23 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	Settings.changed.connect(_on_settings_changed)
 	_on_viewport_resized()
+
+
+## Hides the pads and the pause button once the race is over (and lets go of any held pad), shows them again when a
+## new race starts. Stays hidden even if something else turns the layer back on (the replay's exit does).
+func set_race_over(over: bool) -> void:
+	_race_over = over
+	if over:
+		visible = false
+		_touches.clear()
+		_push()
+	else:
+		visible = force_visible or DisplayServer.is_touchscreen_available()
+
+
+func _on_visibility_changed() -> void:
+	if _race_over and visible:
+		visible = false
 
 
 ## Emits to this driver from now on.

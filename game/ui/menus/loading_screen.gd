@@ -200,7 +200,7 @@ func set_progress(v: float) -> void:
 	if _bar != null:
 		_bar.value = _progress
 		_bar.queue_redraw()
-		_pct.text = "%d%%" % roundi(_progress * 100.0)
+		_pct.text = I18n.t("hud.percent") % roundi(_progress * 100.0)
 
 
 func _process(delta: float) -> void:

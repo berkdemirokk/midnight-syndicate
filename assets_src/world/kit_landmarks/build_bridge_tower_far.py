@@ -1,17 +1,17 @@
 """Far Bosphorus bridge tower, original design (Blender 5.3, procedural, deterministic): one H-frame tower at the
-dimensions of the far bridge in game/world/landmarks/far_scenery.gd, which merges two copies into its tower mesh in
-place of its flat box legs.
+dimensions of the far bridge in game/world/landmarks/far_scenery.gd, which merges two copies into
+its tower mesh.
 
 Run:  "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --python build_bridge_tower_far.py
 
-Four tapering steel posts (two either side of the tower line along the bridge axis, at each cable plane), each with a
-recessed vertical channel on every face and a projecting collar every 24 m, so the legs read as built-up steel with
-shadow lines rather than flat boxes. Four chamfered cross beams with a lower lip, a saddle housing with a hipped cap on
-each leg pair, a concrete pier at the water.
+A real H-frame: one tapering box leg under each cable plane, leaning in toward the top, each with a recessed vertical
+channel on every face and a projecting collar every 24 m, so the legs read as built-up steel with shadow lines rather
+than flat boxes. Three chamfered portal beams with a lower lip and haunches (under the deck, mid height, top), a saddle
+housing with a hipped cap and a beacon mast on each leg, a concrete pier at the water.
 
 Frame (Blender, Z up; glTF turns it into Godot Y up and Blender -Y into Godot +Z): origin at the tower axis on the sea
-(Z = 0), bridge axis along X, cable planes at Y = +-(CABLE_Z + 1). Numbers mirror far_scenery.gd: DECK_Y 75, TOWER_H 130,
-LEG_SPLIT_X 5, LEG_HALF_BASE 3.4 -> LEG_HALF_TOP 2.5 over the leg height (-6 to 205), BEAM_YS 25/62/99/124 above the deck.
+(Z = 0), bridge axis along X, legs at Y = +-15.6 at the foot and +-11 at the top (the cable planes are at +-10).
+Numbers mirror far_scenery.gd: DECK_Y 75, TOWER_H 130 (leg -6 to 205).
 
 Materials: M_Steel (far_scenery recolours it per height: floodlight level at night), M_Concrete pier.
 """
@@ -382,61 +382,78 @@ MATS = [("M_Steel", (0.58, 0.60, 0.63, 1.0), 0.5, 0.55), ("M_Concrete", (0.55, 0
 
 DECK_Y = 75.0
 TOWER_H = 130.0
-LEG_SPLIT_X = 5.0
-LEG_Y = 11.0             # CABLE_Z + 1
-HALF_BASE, HALF_TOP = 3.4, 2.5
-Z0, Z1 = -6.0, 205.0     # leg foot and top (far_scenery: mid -+ half_h)
-BEAM_YS = [25.0, 62.0, 99.0, 124.0]
+LEG_Y0, LEG_Y1 = 15.6, 11.0   # leg centre from the tower axis at the foot and at the top: the legs lean in to the cables
+HALF_X0, HALF_X1 = 3.4, 2.4   # leg half size along the bridge, foot and top
+HALF_Y0, HALF_Y1 = 2.6, 2.0   # leg half size across the bridge
+Z0, Z1 = -6.0, 205.0          # leg foot and top (far_scenery: DECK_Y + TOWER_H)
+PORTAL_ZS = [(62.0, 3.0), (138.0, 2.8), (196.0, 3.6)]  # (centre height, half depth): under the deck, mid, top
 COLLAR_STEP = 24.0
 BUDGET = 4000
 
 
-def half_at(z):
-    return HALF_BASE + (HALF_TOP - HALF_BASE) * (z - Z0) / (Z1 - Z0)
+def _t(z):
+    return (z - Z0) / (Z1 - Z0)
 
 
-def post_ring(cx, cy, z):
-    """Square section with a recessed channel in the middle of every face (20 points)."""
-    a = half_at(z)
-    n, dep = 0.3 * a, 0.45
-    pts = [(-a, -a), (-n, -a), (-n, -a + dep), (n, -a + dep), (n, -a),
-           (a, -a), (a, -n), (a - dep, -n), (a - dep, n), (a, n),
-           (a, a), (n, a), (n, a - dep), (-n, a - dep), (-n, a),
-           (-a, a), (-a, n), (-a + dep, n), (-a + dep, -n), (-a, -n)]
-    return [Vector((cx + x, cy + y, z)) for x, y in pts]
+def leg_y(z):
+    return LEG_Y0 + (LEG_Y1 - LEG_Y0) * _t(z)
+
+
+def half_x(z):
+    return HALF_X0 + (HALF_X1 - HALF_X0) * _t(z)
+
+
+def half_y(z):
+    return HALF_Y0 + (HALF_Y1 - HALF_Y0) * _t(z)
+
+
+def leg_ring(sy, z):
+    """Box section with a recessed channel in the middle of every face (20 points)."""
+    a, b = half_x(z), half_y(z)
+    na, nb, dep = 0.32 * a, 0.32 * b, 0.45
+    pts = [(-a, -b), (-na, -b), (-na, -b + dep), (na, -b + dep), (na, -b),
+           (a, -b), (a, -nb), (a - dep, -nb), (a - dep, nb), (a, nb),
+           (a, b), (na, b), (na, b - dep), (-na, b - dep), (-na, b),
+           (-a, b), (-a, nb), (-a + dep, nb), (-a + dep, -nb), (-a, -nb)]
+    return [Vector((x, sy * leg_y(z) + y, z)) for x, y in pts]
 
 
 def build(p):
-    zs = [Z0, 0.0] + [COLLAR_STEP * k for k in range(1, int(Z1 // COLLAR_STEP) + 1)] + [Z1]
+    """H-frame: one leaning, tapering box leg under each cable plane, three portal beams between them, a saddle
+    housing on each leg top, one concrete pier under both legs."""
+    # leg rings stand clear of the collars and the saddle (a ring inside one bakes the whole panel dark)
+    zs = [Z0, 0.0] + [COLLAR_STEP * k for k in range(1, int(Z1 // COLLAR_STEP) + 1)] + [Z1 - 2.5, Z1]
     for sy in (-1, 1):
-        cy = sy * LEG_Y
-        for sx in (-1, 1):
-            cx = sx * LEG_SPLIT_X
-            p.loft([post_ring(cx, cy, z) for z in zs], STEEL, cap_top=True)
-            for z in zs[2:-1]:  # collars: a projecting band at every panel joint
-                a = half_at(z) + 0.3
-                p.box(cx - a, cx + a, cy - a, cy + a, z - 0.45, z + 0.45, STEEL)
-        # saddle housing over the two posts of this leg, hipped cap
-        a = HALF_TOP + 0.4
-        x0, x1, y0, y1 = -LEG_SPLIT_X - a, LEG_SPLIT_X + a, cy - a, cy + a
-        p.box(x0, x1, y0, y1, Z1, Z1 + 3.2, STEEL, bottom=False)
-        zt = Z1 + 3.2
-        p.poly([(x0, y0, zt), (x1, y0, zt), (x1 - 1.6, cy, zt + 1.6), (x0 + 1.6, cy, zt + 1.6)], STEEL, (0, -1, 1))
-        p.poly([(x1, y1, zt), (x0, y1, zt), (x0 + 1.6, cy, zt + 1.6), (x1 - 1.6, cy, zt + 1.6)], STEEL, (0, 1, 1))
-        p.poly([(x1, y0, zt), (x1, y1, zt), (x1 - 1.6, cy, zt + 1.6)], STEEL, (1, 0, 1))
-        p.poly([(x0, y1, zt), (x0, y0, zt), (x0 + 1.6, cy, zt + 1.6)], STEEL, (-1, 0, 1))
-    # cross beams: chamfered octagon section across the legs, a lower lip under each
-    for by in BEAM_YS:
-        zc = DECK_Y + by
-        bx = LEG_SPLIT_X + HALF_BASE * 0.8
-        hb, ch = 1.6, 0.6
+        p.loft([leg_ring(sy, z) for z in zs], STEEL, cap_top=True)
+        for z in [COLLAR_STEP * (k + 0.5) for k in range(int(Z1 // COLLAR_STEP))]:  # collars: a projecting band per panel
+            a, b, cy = half_x(z) + 0.35, half_y(z) + 0.35, sy * leg_y(z)
+            p.box(-a, a, cy - b, cy + b, z - 0.5, z + 0.5, STEEL)
+        # saddle housing with a hipped cap and a beacon mast
+        a, b, cy = HALF_X1 + 0.8, HALF_Y1 + 0.6, sy * LEG_Y1
+        zt = Z1 + 3.4
+        p.box(-a, a, cy - b, cy + b, Z1, zt, STEEL, bottom=False)
+        p.poly([(-a, cy - b, zt), (a, cy - b, zt), (a - 1.4, cy, zt + 1.8), (-a + 1.4, cy, zt + 1.8)], STEEL, (0, -1, 1))
+        p.poly([(a, cy + b, zt), (-a, cy + b, zt), (-a + 1.4, cy, zt + 1.8), (a - 1.4, cy, zt + 1.8)], STEEL, (0, 1, 1))
+        p.poly([(a, cy - b, zt), (a, cy + b, zt), (a - 1.4, cy, zt + 1.8)], STEEL, (1, 0, 1))
+        p.poly([(-a, cy + b, zt), (-a, cy - b, zt), (-a + 1.4, cy, zt + 1.8)], STEEL, (-1, 0, 1))
+        p.box(-0.35, 0.35, cy - 0.35, cy + 0.35, zt + 1.0, zt + 7.0, STEEL, bottom=False)
+    # portal beams: chamfered box between the legs, set back from the leg faces, a lower lip and two haunches under each
+    for zc, hb in PORTAL_ZS:
+        bx = half_x(zc) * 0.72
+        ch = 0.7
         sec = [(-bx + ch, -hb), (bx - ch, -hb), (bx, -hb + ch), (bx, hb - ch), (bx - ch, hb), (-bx + ch, hb), (-bx, hb - ch),
                (-bx, -hb + ch)]
-        yi = LEG_Y - half_at(zc) * 0.5
-        p.loft([[Vector((x, y, zc + z)) for x, z in sec] for y in (-yi, yi)], STEEL)
-        p.box(-bx * 0.8, bx * 0.8, -yi, yi, zc - hb - 0.5, zc - hb, STEEL)
+        yin = leg_y(zc) - half_y(zc)  # the legs' inner faces: the beam ends there, so its end rings take the contact shade
+        p.loft([[Vector((x, y, zc + z)) for x, z in sec] for y in (-yin, -yin + 5.0, yin - 5.0, yin)], STEEL)
+        p.box(-bx * 0.8, bx * 0.8, -yin, yin, zc - hb - 0.6, zc - hb, STEEL)
+        for sy in (-1, 1):  # haunch: a wedge from the leg's inner face down under the beam
+            y0, y1 = sy * yin, sy * (yin - 4.5)
+            p.poly([(-bx * 0.8, y0, zc - hb - 0.6), (-bx * 0.8, y1, zc - hb - 0.6), (-bx * 0.8, y0, zc - hb - 5.0)], STEEL, (-1, 0, 0))
+            p.poly([(bx * 0.8, y0, zc - hb - 0.6), (bx * 0.8, y1, zc - hb - 0.6), (bx * 0.8, y0, zc - hb - 5.0)], STEEL, (1, 0, 0))
+            p.poly([(-bx * 0.8, y1, zc - hb - 0.6), (bx * 0.8, y1, zc - hb - 0.6), (bx * 0.8, y0, zc - hb - 5.0),
+                    (-bx * 0.8, y0, zc - hb - 5.0)], STEEL, (0, -sy, -1))
     # pier at the water
-    p.box(-LEG_SPLIT_X - 6.0, LEG_SPLIT_X + 6.0, -LEG_Y - 6.0, LEG_Y + 6.0, -3.0, 3.5, CONCRETE, bottom=False)
+    p.box(-HALF_X0 - 5.0, HALF_X0 + 5.0, -LEG_Y0 - 7.0, LEG_Y0 + 7.0, -3.0, 4.0, CONCRETE, bottom=False)
 
 
 def main():
@@ -449,7 +466,7 @@ def main():
         mesh.materials.append(m)
     obj = bpy.data.objects.new("bridge_tower_far", mesh)
     bpy.context.scene.collection.objects.link(obj)
-    stats = ao.bake_ao([obj], cell_m=None, distance_m=8.0, floor=0.2)
+    stats = ao.bake_ao([obj], cell_m=None, distance_m=8.0, floor=0.3)
     path = os.path.join(OUT_DIR, "bridge_tower_far.glb")
     ao.export_glb_ao(path, [obj])
     report = {"generator": "assets_src/world/kit_landmarks/build_bridge_tower_far.py", "name": "bridge_tower_far",

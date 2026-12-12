@@ -23,6 +23,15 @@ const SIGN_Y0: float = 0.5  ## sign board bottom above the shop band top, m (the
 const SIGN_H: float = 0.95
 const SIGN_OUT: float = 0.06
 const SIGN_ROW_DIV: float = 16.0  ## the sign row is stored as row / 16 in the vertex red
+const BLADE_ALPHA: float = 0.9  ## vertex alpha of a hanging blade sign (a sign for the shader, 0.85 to 0.95)
+const BLADE_M: float = 1.25  ## side of the square blade board (1.0 m could not be read past the second house)
+const BLADE_Y0: float = 1.55  ## blade bottom above the shop band top: beside the first-floor windows, clear of the fascia sign
+const BAY_OUT: float = 0.55  ## how far a bay window (cumba) of the picture stands out of the wall
+const BALCONY_OUT: float = 0.6
+const AWNING_OUT: float = 1.05
+const AWNING_DROP: float = 0.76  ## the awning falls this far from the wall to its front edge
+const VALANCE_H: float = 0.24
+const RAIL: Color = Color(1.0, 0.0, 1.0, 1.0)  ## vertex colour of a balcony parapet quad (photo_facade.gdshader: green 0 = railing; blue runs 1 at the handrail to 0 at the slab)
 const METALS: Array[Color] = [Color(0.035, 0.032, 0.03), Color(0.06, 0.045, 0.03), Color(0.025, 0.06, 0.045), Color(0.1, 0.028, 0.026), Color(0.11, 0.11, 0.115)]
 
 
@@ -124,7 +133,7 @@ static func build(trim: SurfaceTool, glass: SurfaceTool, face: SurfaceTool, xf: 
 
 ## Real depth on the upper floors of a photo row house (Bogaz): stone string courses over the shop band, under the
 ## eave and on some floors, and a seeded balcony or bay window. Merged into the row's trim surface (same stone material,
-## no new draw call). House space as build(): street face at z = 0 facing -Z, +X on the viewer's left.
+## no new draw call). House space as build(): street face at z = 0 facing -Z, +X on the viewer's left. h: the wall top.
 static func build_depth(trim: SurfaceTool, xf: Transform3D, w: float, h: float, shop_h: float, storeys: int,
 		rng: RandomNumberGenerator, stone: Color, ledge_out: float, cornice_out: float) -> void:
 	var hw: float = w / 2.0
@@ -145,6 +154,125 @@ static func build_depth(trim: SurfaceTool, xf: Transform3D, w: float, h: float, 
 		_balcony(trim, xf, minf(hw * 0.62, 1.25), floor_y, st_c, shade)
 	elif kind < 0.38:
 		_bay(trim, xf, minf(hw * 0.4, 0.8), floor_y + storey_h * 0.4, st_c, shade)
+
+
+## The relief of one house of a facade picture as real geometry, textured with the picture itself (face surface, so no
+## new draw call): the bay windows stand BAY_OUT out of the wall (flat-fronted boxes or canted three-sided bays), the
+## balconies get a slab (stone surface, may be null) and a parapet carrying the picture's railing (vertex green 0: the
+## shader shows the wall behind between the iron bars), the shop gets a cloth
+## awning in the picture's own awning cloth, and a square blade sign hangs at right angles to the wall so the name reads
+## head-on from the road (blade_row < 0: none). feats and awning: facade_relief.json. w, h: the picture's size on this
+## house in metres; u0 / u1: its columns in the picture; id: the house id (UV2.x); shop_top: top of the 3D shop band.
+static func build_relief(face: SurfaceTool, stone_st: SurfaceTool, xf: Transform3D, w: float, h: float, u0: float, u1: float,
+		feats: Array, awning: Array, id: float, shop_top: float, stone: Color, blade_row: int, blade_left: bool) -> void:
+	var hw: float = w / 2.0
+	var du: float = u1 - u0
+	for v: Variant in feats:
+		var f: Array = v
+		var xa: float = hw - float(f[1]) * w
+		var xb: float = hw - float(f[2]) * w
+		var ua: float = u0 + float(f[1]) * du
+		var ub: float = u0 + float(f[2]) * du
+		if String(f[0]) == "balc":
+			var yr: float = h * (1.0 - float(f[3]))
+			var ys: float = h * (1.0 - float(f[4]))
+			var zo: float = -BALCONY_OUT
+			var vr: float = float(f[3])
+			var vs: float = float(f[4])
+			if stone_st != null:
+				_box(stone_st, xf, Vector3(xb, ys - 0.12, zo), Vector3(xa, ys, 0.0), Color(stone * 0.8, 1.0), [true, false, false, false, true, false])
+			_pic_quad(face, xf, [Vector3(xa, yr, zo), Vector3(xb, yr, zo), Vector3(xb, ys, zo), Vector3(xa, ys, zo)],
+					[Vector2(ua, vr), Vector2(ub, vr), Vector2(ub, vs), Vector2(ua, vs)], Vector3(0.0, 0.0, -1.0), id, RAIL)
+			var strip: float = 0.08 * du  # the returns repeat the first strip of the railing
+			_pic_quad(face, xf, [Vector3(xa, yr, 0.0), Vector3(xa, yr, zo), Vector3(xa, ys, zo), Vector3(xa, ys, 0.0)],
+					[Vector2(ua + strip, vr), Vector2(ua, vr), Vector2(ua, vs), Vector2(ua + strip, vs)], Vector3(1.0, 0.0, 0.0), id, RAIL)
+			_pic_quad(face, xf, [Vector3(xb, yr, zo), Vector3(xb, yr, 0.0), Vector3(xb, ys, 0.0), Vector3(xb, ys, zo)],
+					[Vector2(ub, vr), Vector2(ub - strip, vr), Vector2(ub - strip, vs), Vector2(ub, vs)], Vector3(-1.0, 0.0, 0.0), id, RAIL)
+			continue
+		var box: bool = String(f[0]) == "box"
+		var yt: float = h * (1.0 - float(f[3]))
+		var yb: float = h * (1.0 - float(f[4]))
+		var vt: float = float(f[3])
+		var vb: float = float(f[4])
+		var xfa: float = hw - float(f[5]) * w  # the front facet
+		var xfb: float = hw - float(f[6]) * w
+		var ufa: float = u0 + float(f[5]) * du
+		var ufb: float = u0 + float(f[6]) * du
+		var z: float = -BAY_OUT
+		# a canted bay's sides are in the picture; a box bay's sides repeat its centre post (its corners sit under open shutters)
+		var um: float = (ua + ub) / 2.0
+		var sa0: float = um - 0.015 * du if box else ua
+		var sa1: float = um + 0.015 * du if box else ufa
+		var sb0: float = um - 0.015 * du if box else ufb
+		var sb1: float = um + 0.015 * du if box else ub
+		_pic_quad(face, xf, [Vector3(xfa, yt, z), Vector3(xfb, yt, z), Vector3(xfb, yb, z), Vector3(xfa, yb, z)],
+				[Vector2(ufa, vt), Vector2(ufb, vt), Vector2(ufb, vb), Vector2(ufa, vb)], Vector3(0.0, 0.0, -1.0), id)
+		_pic_quad(face, xf, [Vector3(xa, yt, 0.0), Vector3(xfa, yt, z), Vector3(xfa, yb, z), Vector3(xa, yb, 0.0)],
+				[Vector2(sa0, vt), Vector2(sa1, vt), Vector2(sa1, vb), Vector2(sa0, vb)], Vector3(BAY_OUT, 0.0, xfa - xa).normalized(), id)
+		_pic_quad(face, xf, [Vector3(xfb, yt, z), Vector3(xb, yt, 0.0), Vector3(xb, yb, 0.0), Vector3(xfb, yb, z)],
+				[Vector2(sb0, vt), Vector2(sb1, vt), Vector2(sb1, vb), Vector2(sb0, vb)], Vector3(-BAY_OUT, 0.0, xb - xfb).normalized(), id)
+		# caps: the top takes the bay's own top moulding, the underside the shaded strip below it
+		_pic_quad(face, xf, [Vector3(xa, yt, 0.0), Vector3(xb, yt, 0.0), Vector3(xfb, yt, z), Vector3(xfa, yt, z)],
+				[Vector2(ua, vt), Vector2(ub, vt), Vector2(ufb, vt + 0.006), Vector2(ufa, vt + 0.006)], Vector3(0.0, 1.0, 0.0), id)
+		_pic_quad(face, xf, [Vector3(xfa, yb, z), Vector3(xfb, yb, z), Vector3(xb, yb, 0.0), Vector3(xa, yb, 0.0)],
+				[Vector2(ufa, vb), Vector2(ufb, vb), Vector2(ub, vb + 0.012), Vector2(ua, vb + 0.012)], Vector3(0.0, -1.0, 0.0), id)
+	if awning.size() >= 4 and shop_top > 1.0:
+		var x0: float = hw - float(awning[0]) * w
+		var x1: float = hw - float(awning[1]) * w
+		var a0: float = u0 + float(awning[0]) * du
+		var a1: float = u0 + float(awning[1]) * du
+		var v0: float = float(awning[2])
+		var v1: float = float(awning[3])
+		var vm: float = lerpf(v0, v1, 0.72)  # cloth above, scalloped valance below
+		var y0: float = shop_top + 0.46  # just under the sign board
+		var y1: float = y0 - AWNING_DROP
+		var zo: float = -AWNING_OUT
+		_pic_quad(face, xf, [Vector3(x0, y0, -0.03), Vector3(x1, y0, -0.03), Vector3(x1, y1, zo), Vector3(x0, y1, zo)],
+				[Vector2(a0, v0), Vector2(a1, v0), Vector2(a1, vm), Vector2(a0, vm)], Vector3(0.0, AWNING_OUT, -AWNING_DROP).normalized(), id)
+		_pic_quad(face, xf, [Vector3(x0, y1, zo), Vector3(x1, y1, zo), Vector3(x1, y1 - VALANCE_H, zo), Vector3(x0, y1 - VALANCE_H, zo)],
+				[Vector2(a0, vm), Vector2(a1, vm), Vector2(a1, v1), Vector2(a0, v1)], Vector3(0.0, 0.0, -1.0), id)
+		for s: float in [1.0, -1.0]:  # cloth cheeks
+			var x: float = x0 if s > 0.0 else x1
+			var au: float = a0 if s > 0.0 else a1
+			var n: Vector3 = (xf.basis * Vector3(s, 0.0, 0.0)).normalized()
+			var pts: Array = [Vector3(x, y0, -0.03), Vector3(x, y1, zo), Vector3(x, y1, -0.03)]
+			var uvs: Array = [Vector2(au - s * 0.04 * du, v0), Vector2(au, vm), Vector2(au - s * 0.04 * du, vm)]
+			for i: int in 3:
+				face.set_normal(n)
+				face.set_color(Color.WHITE)
+				face.set_uv(uvs[i])
+				face.set_uv2(Vector2(id, 0.0))
+				face.add_vertex(xf * (pts[i] as Vector3))
+	if blade_row >= 0:
+		var bs: float = 1.0 if blade_left else -1.0
+		var bx: float = bs * (hw - 0.14)
+		var by: float = shop_top + BLADE_Y0
+		var bc := Color(float(blade_row) / SIGN_ROW_DIV, 0.0, 0.0, BLADE_ALPHA)
+		for s: float in [1.0, -1.0]:  # two boards back to back: the name reads the right way round from both directions
+			var x: float = bx + s * 0.02
+			var zn: float = -0.16 if s > 0.0 else -0.16 - BLADE_M  # the board's left edge as its reader sees it
+			var zf: float = -0.16 - BLADE_M if s > 0.0 else -0.16
+			var pts: Array = [Vector3(x, by + BLADE_M, zn), Vector3(x, by + BLADE_M, zf), Vector3(x, by, zf), Vector3(x, by, zn)]
+			var suv: Array = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+			var n: Vector3 = (xf.basis * Vector3(s, 0.0, 0.0)).normalized()
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				face.set_normal(n)
+				face.set_color(bc)
+				face.set_uv(suv[i] * 0.01)  # a real UV footprint: generate_tangents() needs one
+				face.set_uv2(suv[i])
+				face.add_vertex(xf * (pts[i] as Vector3))
+	face.set_uv2(Vector2.ZERO)
+
+
+## A quad of the face surface that shows a part of the facade picture (vertex alpha 1, UV2.x = the house id).
+static func _pic_quad(st: SurfaceTool, xf: Transform3D, p: Array, uv: Array, normal: Vector3, id: float, colour: Color = Color.WHITE) -> void:
+	var n: Vector3 = (xf.basis * normal).normalized()
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(n)
+		st.set_color(Color(1.0, 0.0, 1.0 if i < 2 else 0.0, 1.0) if colour == RAIL else colour)  # p[0], p[1] are the top edge
+		st.set_uv(uv[i])
+		st.set_uv2(Vector2(id, 0.0))
+		st.add_vertex(xf * (p[i] as Vector3))
 
 
 static func _ledge(trim: SurfaceTool, xf: Transform3D, hw: float, y: float, out: float, c: Color) -> void:
@@ -187,7 +315,8 @@ static func _bar_v(st: SurfaceTool, xf: Transform3D, x0: float, x1: float, y0: f
 
 
 static func _bar_h(st: SurfaceTool, xf: Transform3D, x0: float, x1: float, y0: float, y1: float, z: float, c: Color) -> void:
-	_box(st, xf, Vector3(x0, y0, z - 0.05), Vector3(x1, y1, z), c, [true, false, false, true, true, false])
+	# front only: the 5 cm top and underside of a horizontal bar never show from the road (4 triangles a bar saved)
+	_box(st, xf, Vector3(x0, y0, z - 0.05), Vector3(x1, y1, z), c, [true, false, false, false, false, false])
 
 
 ## An axis-aligned box in house space; faces = [front -Z, +X, -X, top, bottom, back +Z].

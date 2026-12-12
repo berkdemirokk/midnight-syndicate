@@ -60,6 +60,9 @@ func test_countdown_runs_and_race_starts() -> void:
 	_race_started_count = 0
 	var scene: RaceScene = _make_scene(_cfg(true, 1, 3))
 	await frames(2)
+	# the default view, not the one the user's profile saved (user://camera_view.cfg "bumper" puts GO in HOOD)
+	scene.camera.view_store_path = "user://test_race_scene_camera_view.cfg"
+	scene.camera.apply_view(ChaseCamera.DEFAULT_VIEW)
 	scene.race.countdown_tick.connect(_on_tick)
 	scene.race.race_started.connect(_on_started)
 	await frames(GRID_WAIT_FRAMES)
@@ -99,6 +102,7 @@ func test_autopilot_completes_one_lap_with_results() -> void:
 
 func test_results_bound_the_wait_for_unfinished_rivals() -> void:
 	var race := RaceManager.new()
+	race.finish_wait_s = 5.0  # pins the wait-then-extrapolate rule, independent of the tuned default
 	var track := Track.new()
 	track.length = 1000.0
 	race._track = track
@@ -458,4 +462,24 @@ func test_busted_race_cannot_be_paused() -> void:
 	scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(scene.pause_menu.is_paused_menu_open(), "focus out pauses a race that is not busted")
 	scene.pause_menu.resume()
+	await cleanup([scene])
+
+
+## The touch pads are a nested CanvasLayer: hiding the HUD does not hide them, so every results path (a finish and a
+## pursuit bust, which fires neither race signal) must switch them off through _set_results_up.
+func test_touch_pads_hide_behind_busted_results() -> void:
+	var scene: RaceScene = _make_scene(_cfg(false, 1, 2))
+	await frames(2)
+	var touch: TouchControls = scene._touch as TouchControls
+	check(touch != null, "the race scene owns touch controls")
+	if touch != null:
+		touch.force_visible = true
+		touch.set_race_over(false)
+		check(touch.visible, "pads show during the race")
+		scene._pursuit_busted = true
+		scene._show_busted()
+		check(not touch.visible, "pads hide behind the busted results")
+		scene._set_results_up(false)
+		check(touch.visible, "pads return when the results close")
+	scene._pursuit_busted = false
 	await cleanup([scene])

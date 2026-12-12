@@ -115,7 +115,8 @@ func test_garage_carousel() -> void:
 	var g: Node3D = add((load(GARAGE) as PackedScene).instantiate()) as Node3D
 	await frames(3)
 	check(g.car_id == STARTER, "garage opens on the selected car")
-	check(g.step_car(1) == "fake_cheap", "next car")
+	# The strip runs by price (starter 0, fake_rep 100, fake_cheap 3000): stepping back wraps to the dearest car.
+	check(g.step_car(-1) == "fake_cheap", "previous car wraps to the dearest")
 	var s: Dictionary = g.state()
 	check(not bool(s["owned"]) and int(s["price"]) == 3000 and str(s["block"]) == "", "shop state of an unowned car")
 	var tab_cars: int = 0
@@ -127,8 +128,8 @@ func test_garage_carousel() -> void:
 	check(g.car_action(), "buy through the garage")
 	check(GameState.has_car("fake_cheap") and GameState.get_selected_car() == "fake_cheap" and GameState.get_cash() == 1000, "bought and selected")
 	check(g.commit_paint(Color.BLUE), "owned car can be painted")
-	check(g.step_car(1) == "fake_rep", "third car")
-	check(g.step_car(1) == STARTER, "carousel wraps")
+	check(g.step_car(-1) == "fake_rep", "steps back to the next cheaper car")
+	check(g.step_car(-1) == STARTER, "carousel wraps")
 	check(g.car_action() and GameState.get_selected_car() == STARTER, "select an owned car")
 	Settings.language = "tr"
 	g.get_hud().apply_language()
@@ -197,3 +198,16 @@ func test_rivals_reach_the_speed_profile_cap() -> void:
 		var spec: CarSpec = load(CarCatalog.spec_path(str(c["id"]))) as CarSpec
 		check(spec != null and spec.top_speed_kmh >= cap_kmh, "rival %s tops out below the profile cap of %.0f km/h" % [c["id"], cap_kmh])
 	check(flagged >= 5, "a full grid of five different rival models needs five flagged cars, got %d" % flagged)
+
+
+## The garage strip runs cheapest first (the starter leads), heritage cars last, every available car exactly once.
+func test_garage_order_is_by_price() -> void:
+	var ids: Array[String] = CarCatalog.garage_ids()
+	check(ids.size() == CarCatalog.available_ids().size() and ids[0] == STARTER, "garage strip lists every car, starter first")
+	for i: int in range(1, ids.size()):
+		var a: String = ids[i - 1]
+		var b: String = ids[i]
+		if CarCatalog.is_heritage(a) == CarCatalog.is_heritage(b):
+			check(CarCatalog.price(a) <= CarCatalog.price(b), "%s (%d) shown before the cheaper %s (%d)" % [a, CarCatalog.price(a), b, CarCatalog.price(b)])
+		else:
+			check(CarCatalog.is_heritage(b), "the street car %s follows the heritage section" % b)

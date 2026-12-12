@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 ## results frame, 2026-11-29: the XP line ran past the panel and the stars sat on top of it.
 
 const RESULTS: String = "res://ui/menus/results_screen.tscn"
-const REWARDS: Dictionary = {"cash": 13200, "rep": 150, "stars": 3, "xp": 150, "level": 2, "level_up": true}
+const REWARDS: Dictionary = {"cash": 13200, "rep": 150, "stars": 3, "xp": 150, "level": 2, "level_up": true, "new_best": true}
 
 
 func _open(phone: bool, lang: String, rewards: Dictionary) -> ResultsScreen:
@@ -33,6 +33,12 @@ func test_level_up_line_fits_the_panel() -> void:
 			check(screen.get_xp_text().contains(level_up), "%s: the whole line is still what the screen reports" % tag)
 			check(xp.pos.x + xp.width() <= slot_r.end.x + 1.0, "%s: the XP line ends inside the panel (%.0f + %.0f, panel ends %.0f)" % [tag, xp.pos.x, xp.width(), slot_r.end.x])
 			check(xp.pos.y + xp.height() <= slot_r.end.y + 1.0, "%s: the XP row ends inside the panel (%.0f, panel ends %.0f)" % [tag, xp.pos.y + xp.height(), slot_r.end.y])
+			# a five-digit payout: the cash and REP pair shrinks to the column instead of running into the table
+			var rep: HudText = screen.get("_rep_val") as HudText
+			var rep_end: float = rep.pos.x + float(screen.get("_rep_final_w")) * float(rep.size_px) / float(screen.get("_reward_px"))
+			check(rep_end <= slot_r.end.x + 1.0, "%s: the final REP value ends inside the panel (%.0f, panel ends %.0f)" % [tag, rep_end, slot_r.end.x])
+			var best: HudText = screen.get("_best_tag") as HudText
+			check(best.pos.x + best.width() <= slot_r.end.x + 1.0, "%s: NEW BEST ends inside the panel" % tag)
 			check(xp.text.contains(level_up) != screen.get_subtitle_text().contains(level_up), "%s: LEVEL UP shows once, in the XP line or in the subtitle (xp '%s', subtitle '%s')" % [tag, xp.text, screen.get_subtitle_text()])
 			await cleanup([screen])
 	MSTheme.set_phone(false)

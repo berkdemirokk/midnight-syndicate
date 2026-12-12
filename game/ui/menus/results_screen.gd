@@ -17,31 +17,38 @@ const GOALS: GDScript = preload("res://core/goals.gd")
 const TOAST_S: float = 5.0  ## goal-complete toast: visible time before it fades
 const TOAST_PX: int = 22
 const TOAST_BONUS_PX: int = 30  ## the first-race bonus toast: the player's first reward, read at a glance
-const STAR_R: float = 26.0
-const STAR_STEP: float = 66.0
+const STAR_R: float = 32.0
+const STAR_STEP: float = 80.0
 const COUNT_UP_S: float = 1.2
 const CASH_POP: float = 1.16  ## the cash figure lands this much larger and settles
-const HERO_PX: int = MSTheme.TYPE_HERO  ## docs/ui/UI_SYSTEM.md: the finish place is the one number this screen is about
-const HERO_SUFFIX_PX: int = 32
+const HERO_PX: int = roundi(MSTheme.TYPE_HERO * 1.75)  ## docs/ui/UI_SYSTEM.md: the finish place is the one number this screen is about
+const HERO_SUFFIX_PX: int = 44
+const HERO_BASE_K: float = 0.8  ## the place's base rule sits this far down its line box: just under the digits, not under the descent
 const STAR_POP_S: float = 0.55
 const STAR_DELAY_S: float = 0.45  ## first star pops this long after the count-up starts, then one per step
 const STAR_STEP_S: float = 0.38
 const BURST_GROW: float = 1.9
-const ROW_MAX_H: float = 92.0
+const ROW_MAX_H: float = 92.0  ## rows share the slot height, so the table plate ends level with the hero plate
 const PANEL_TEXT_MAX_K: float = 1.25  ## the reward panel is narrow, so its type grows less than the rest on a phone
 const TITLE_PX: int = 40
 const SUB_PX: int = 18
-const ROW_PX: int = 26
-const REWARD_PX: int = MSTheme.TYPE_DISPLAY
+const ROW_PX: int = 22
+const REWARD_PX: int = MSTheme.TYPE_DISPLAY + 8  ## cash and REP: the count-up reads as the reward, not a table cell
 const REWARD_LABEL_PX: int = 18
-const COL_POS_W: float = 96.0
-const COL_TIME_W: float = 200.0
-const COL_GAP_W: float = 184.0  ## fits "+1:05.48" at the phone font size
-const COL_BEST_W: float = 200.0
+const COL_POS_W: float = 72.0
+const COL_TIME_W: float = 176.0
+const COL_GAP_W: float = 176.0  ## fits "+1:05.48" at the phone font size
+const COL_BEST_W: float = 176.0
 const ROW_MIN_H: float = 56.0
-const TABLE_W: float = 960.0
-const REWARD_W: float = 340.0
-const REWARD_W_PHONE: float = 620.0  ## phone: the reward panel is the hero, the timing table gives way
+const ROW_MIN_H_RACE: float = 40.0  ## over the race world the rows are tighter so the plates end high and the car shows below
+const HERO_RACE_K: float = 0.4  ## over the race world the place and the cash figures are smaller for the same reason
+const REWARD_RACE_K: float = 0.65
+const EDGE_Y_RACE_PX: float = 32.0  ## top edge over the race world: the title sits higher so the plates end higher
+const TABLE_W: float = 760.0  ## minimum; the table takes the rest of the row after the hero column
+const REWARD_W: float = 520.0
+const REWARD_W_PHONE: float = 600.0
+const HERO_STRETCH: float = 0.62  ## the hero column (place, stars, cash, REP) gets this share of the row against 1.0 for the table
+const PRIMARY_W_K: float = 1.35  ## the one primary button is this much wider than the quiet ones
 const EDGE_PX: float = 96.0
 const EDGE_Y_PX: float = 56.0
 const BUTTON_GAP_PX: float = 16.0
@@ -117,6 +124,9 @@ var _dim_alpha: float = 0.84  ## the board's full-screen dim: lighter over the r
 var _margin: MarginContainer  ## title, table slots and the footer buttons (hidden under the reward sequence)
 var intro: ResultsIntro = null  ## the full-screen reward sequence over the board, null once it ends (or reduced motion)
 var _victory: bool = false  ## the player finished first: a gold rule under the title marks the win
+var _cash_final_w: float = 0.0  ## width of the final cash figure: the REP column starts after it
+var _rep_final_w: float = 0.0  ## width of the final REP figure at the full reward size
+var _reward_px: int = 0  ## cash and REP size before the fit to a narrow column
 
 
 func _ready() -> void:
@@ -137,7 +147,7 @@ func _ready() -> void:
 	_margin = margin
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", int(ins.x + EDGE_PX))
-	margin.add_theme_constant_override("margin_top", int(ins.y + EDGE_Y_PX))
+	margin.add_theme_constant_override("margin_top", int(ins.y + (EDGE_Y_RACE_PX if _over_race else EDGE_Y_PX)))
 	margin.add_theme_constant_override("margin_right", int(ins.z + EDGE_PX))
 	margin.add_theme_constant_override("margin_bottom", int(ins.w + EDGE_Y_PX))
 	add_child(margin)
@@ -155,16 +165,32 @@ func _ready() -> void:
 	body.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 4))
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(body)
+	# The payoff leads (UI_AUDIT 2026-12-08 #2): the hero column with the place, stars, cash and REP on the left,
+	# the timing table secondary on the right.
+	_reward_slot = _slot(body, Vector2(REWARD_W_PHONE if MSTheme.phone else REWARD_W, 0.0))
+	_reward_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reward_slot.size_flags_stretch_ratio = HERO_STRETCH
 	_table_slot = _slot(body, Vector2(TABLE_W, 0.0))
 	_table_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_reward_slot = _slot(body, Vector2(REWARD_W_PHONE if MSTheme.phone else REWARD_W, 0.0))
+	if _over_race:
+		# The panels hug their content and the footer keeps the bottom edge, so the car stays visible in the open
+		# lower part of the frame instead of sitting under a plate that runs down to the buttons.
+		body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var open_h := Control.new()
+		open_h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		open_h.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(open_h)
+		_reward_slot.resized.connect(_fit_body)
 
-	_hero_pos = _ptext("display", HERO_PX, MSTheme.TEXT)
-	_hero_suffix = _ptext("display", HERO_SUFFIX_PX, MSTheme.TITANIUM)
+	var hero_k: float = HERO_RACE_K if _over_race else 1.0
+	var reward_k: float = REWARD_RACE_K if _over_race else 1.0
+	_hero_pos = _ptext("display", roundi(HERO_PX * hero_k), MSTheme.TEXT)
+	_hero_suffix = _ptext("display", roundi(HERO_SUFFIX_PX * maxf(hero_k, 0.7)), MSTheme.TITANIUM)
 	_cash_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
-	_cash_val = _ptext("digits", REWARD_PX, MSTheme.GOLD)
+	_cash_val = _ptext("digits", roundi(REWARD_PX * reward_k), MSTheme.GOLD)
 	_rep_caption = _ptext("tracked", REWARD_LABEL_PX, MSTheme.MUTED)
-	_rep_val = _ptext("digits", MSTheme.TYPE_TITLE, MSTheme.TEXT)  # cash leads, REP follows one step down
+	_rep_val = _ptext("digits", roundi(REWARD_PX * reward_k), MSTheme.TEXT)  # cash and REP both count up at display size, cash in gold
+	_reward_px = _cash_val.size_px
 	_best_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.GO)
 	_best_tag.set_text("")
 	_xp_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.TITANIUM)
@@ -190,6 +216,46 @@ func _ready() -> void:
 	_refresh_text()
 	_sort_texts()
 	_retry_btn.grab_focus()
+
+
+## Shrink factor of the CASH and REP figures for a hero column col_w wide. One copy, so _fit_body measures the same
+## figures _paint_board draws.
+func _reward_fit(col_w: float) -> float:
+	var sep: float = float(MSTheme.GRID_PX * 2)
+	var pair_w: float = maxf(_cash_final_w, _cash_caption.width()) + maxf(_rep_final_w, _rep_caption.width())
+	return clampf((col_w - sep * 4.0) / maxf(pair_w, 1.0), 0.6, 1.0)
+
+
+## Over the race world: sets the body height to the taller of the hero column and the timing table, so both plates
+## end level and no lower than their content needs. Mirrors the hero column's own height maths in _paint_board.
+func _fit_body() -> void:
+	if not _over_race or _head_texts.is_empty():
+		return
+	var sep: float = float(MSTheme.GRID_PX * 2)
+	var star_r: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
+	var star_step: float = STAR_STEP * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
+	var stars_w: float = star_step * float(GameState.MAX_STARS - 1) + star_r * 2.0
+	var hero_w: float = _hero_pos.width() + ((float(MSTheme.GRID_PX) + _hero_suffix.width()) if _hero_suffix.text != "" else 0.0)
+	var col_w: float = _reward_slot.size.x - MSTheme.BUTTON_PAD_X * 2.5
+	var stars_beside: bool = col_w <= 0.0 or hero_w + sep * 2.0 + stars_w <= col_w
+	var best_h: float = (_best_tag.height() + sep * 0.5) if _best_tag.text != "" else 0.0
+	var stars_h: float = (star_r * 2.0 + sep + best_h) if _show_stars and not stars_beside else 0.0
+	var fit: float = _reward_fit(col_w)
+	_set_px(_cash_val, roundi(float(_reward_px) * fit))
+	_set_px(_rep_val, roundi(float(_reward_px) * fit))
+	var xp_h: float = (_xp_tag.height() + sep * 0.5) if _xp_tag.text != "" else 0.0
+	var text_h: float = _hero_pos.height() + _cash_caption.height() + _cash_val.height() + sep * 2.0 + xp_h
+	var hero_h: float = MSTheme.BUTTON_PAD_Y * 3.0 + text_h + stars_h + sep * 1.5  # the free height between hero and CASH is 0.75 sep: tight, the plates end high
+	var head_h: float = _head_texts[0].height() + ROW_PAD_Y * 2.0
+	var table_h: float = MSTheme.BUTTON_PAD_Y * 2.0 + head_h + float(_row_texts.size()) * _row_min_h()
+	var h: float = maxf(hero_h, table_h)
+	if not is_equal_approx(_reward_slot.custom_minimum_size.y, h):
+		_reward_slot.custom_minimum_size.y = h
+		_table_slot.custom_minimum_size.y = h
+
+
+func _row_min_h() -> float:
+	return ROW_MIN_H_RACE if _over_race else ROW_MIN_H
 
 
 ## True when a race scene owns this screen (its results overlay), so the 3D world is behind it. Checked by the
@@ -235,6 +301,7 @@ func _button(parent: Container, key: String, handler: Callable) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(MSTheme.BUTTON_MIN_W * 0.5 * (1.0 + (MSTheme.k() - 1.0) * 0.8), maxf(MSTheme.button_h(), BUTTON_MIN_H_PX))
 	b.set_meta("base_w", b.custom_minimum_size.x)  # the label may widen it (Turkish), never shrink it
+	b.set_meta("base_w0", b.custom_minimum_size.x)
 	b.pressed.connect(handler)
 	# The board paints the background; the button keeps only its label (same font, colours and size from the theme).
 	var none := StyleBoxEmpty.new()
@@ -265,6 +332,7 @@ func _refresh_text() -> void:
 func _on_settings_changed(section: String) -> void:
 	if section == Settings.SECTION_GENERAL:
 		_refresh_text()
+		_fit_body()  # a new language changes the text heights
 
 
 ## Event the results belong to, for the NEXT EVENT button. Normally read from the RaceScene above this screen;
@@ -379,6 +447,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		_subtitle.set_text(I18n.t("results.defended") % I18n.t(DistrictCatalog.name_key(int(rewards["defended"]))))
 	elif int(rewards.get("lost", 0)) > 0:
 		_subtitle.set_text(I18n.t("results.lost") % I18n.t(DistrictCatalog.name_key(int(rewards["lost"]))))
+	_fit_body()
 	_board.modulate.a = 0.0  # entrance: the board fades in (one alpha tween, no per-frame cost)
 	if _fade_tw != null and _fade_tw.is_valid():
 		_fade_tw.kill()
@@ -396,10 +465,18 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		if pair[0] == _garage_btn:
 			pair[1] = "results.upgrade" if guided else "results.garage"
 	_refresh_text()
-	if guided:
+	if guided and not _next_btn.visible:  # the career leads (owner 2026-12-11): UPGRADE is primary only when no next race is open
 		_primary = _garage_btn
 	for b: Button in _buttons:
-		b.theme_type_variation = &"PrimaryButton" if b == _primary else &""
+		var lead: bool = b == _primary
+		b.theme_type_variation = &"PrimaryButton" if lead else &""
+		b.set_meta("base_w", float(b.get_meta("base_w0", 0.0)) * (PRIMARY_W_K if lead else 1.0))
+		# The quiet buttons: titanium labels on a ghost plate, so the one red action is the only thing that calls.
+		if lead:
+			b.remove_theme_color_override("font_color")
+		else:
+			b.add_theme_color_override("font_color", MSTheme.TITANIUM)
+	_refresh_text()
 	# UI_SYSTEM thumb zone: the one primary action sits bottom-right, MENU (the way out) bottom-left of the row.
 	_menu_btn.get_parent().move_child(_menu_btn, 0)
 	_primary.get_parent().move_child(_primary, -1)
@@ -530,7 +607,7 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var pos: int = int(r.get("position", 0))
 	var total: float = float(r.get("total_time", 0.0))
 	var best: float = float(r.get("best_lap", 0.0))
-	var ink: Color = MSTheme.RED if is_player else MSTheme.TEXT
+	var ink: Color = MSTheme.RED if is_player else MSTheme.TITANIUM  # the table is the secondary read: only the player's row is bright
 	var out_lap: int = int(r.get("out_lap", 0))
 	var gap_text: String = I18n.t("results.leader") if pos == 1 else fmt_gap(total - leader_time)
 	var time_text: String = RaceHUD.fmt_time(total) if total > 0.0 else I18n.t("hud.no_time")
@@ -560,6 +637,12 @@ func _count_rewards(cash: int, rep: int) -> void:
 	if _count_tw != null and _count_tw.is_valid():
 		_count_tw.kill()
 	_cash_val.scale = 1.0
+	_set_px(_cash_val, _reward_px)
+	_set_px(_rep_val, _reward_px)
+	_cash_val.set_text(RaceHUD.money(cash))
+	_cash_final_w = _cash_val.width()
+	_rep_val.set_text(RaceHUD.group_int(rep))
+	_rep_final_w = _rep_val.width()
 	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
 	_count_tw = create_tween().set_parallel(true)
@@ -568,6 +651,16 @@ func _count_rewards(cash: int, rep: int) -> void:
 	_count_tw.chain().tween_property(_cash_val, "scale", 1.0, 0.22).from(CASH_POP)
 	if cash > 0:
 		UiSounds.cash()  # one tick when the payout starts counting up
+
+
+## Sets a text's pixel size and reshapes its line (set_text alone keeps the old shape when the text is unchanged).
+static func _set_px(t: HudText, px: int) -> void:
+	if t.size_px == px:
+		return
+	t.size_px = px
+	var s: String = t.text
+	t.text = ""
+	t.set_text(s)
 
 
 ## Entrance: the rows fill in one after another under the board's fade, like a timing board.
@@ -714,7 +807,7 @@ func _paint_board(c: Control) -> void:
 	var row_slot: float = (table.end.y - MSTheme.BUTTON_PAD_Y - y) / maxf(float(_row_texts.size()), 1.0)
 	for ri: int in _row_texts.size():
 		var cells: Array = _row_texts[ri]
-		var row_h: float = clampf(row_slot, maxf(ROW_MIN_H, (cells[0] as HudText).height() + ROW_PAD_Y * 2.0), ROW_MAX_H)
+		var row_h: float = clampf(row_slot, maxf(_row_min_h(), (cells[0] as HudText).height() + ROW_PAD_Y * 2.0), ROW_MAX_H)
 		for i: int in cells.size():
 			var t: HudText = cells[i]
 			t.pos = Vector2(_aligned_x(col_x[i], col_w[i], t.width(), i >= 2), y + (row_h - t.height()) * 0.5)
@@ -727,42 +820,51 @@ func _paint_board(c: Control) -> void:
 			bands.append(Rect2(inner_x, y, inner_w, row_h))
 		y += row_h
 
-	# Rewards panel.
+	# Hero column (UI_SYSTEM results payoff): the place at hero size with its stars beside it, then CASH and REP at
+	# display size. Free height is shared between the block gaps so the column never opens a hole.
 	var rx: float = rewards.position.x + MSTheme.BUTTON_PAD_X * 1.5
+	var r_right: float = rewards.end.x - MSTheme.BUTTON_PAD_X
 	var ry: float = rewards.position.y + MSTheme.BUTTON_PAD_Y
 	_hero_pos.pos = Vector2(rx, ry)
 	_hero_suffix.pos = Vector2(rx + _hero_pos.width() + float(MSTheme.GRID_PX), ry + (_hero_pos.height() - _hero_suffix.height()) * 0.28)
-	# Order (UI_SYSTEM results payoff): the place, its stars on their own row, CASH, then REP. Free height is shared
-	# between the block gaps so the panel never opens a hole.
 	var star_r: float = STAR_R * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
 	var star_step: float = STAR_STEP * minf(MSTheme.k(), PANEL_TEXT_MAX_K)
-	var stars_h: float = (star_r * 2.0 + sep) if _show_stars else 0.0
-	var text_h: float = _hero_pos.height() + _cash_caption.height() + _cash_val.height() + _rep_caption.height() + _rep_val.height() + sep * 4.0
-	var free_h: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - ry - text_h - stars_h
-	var gap: float = clampf(free_h / 3.0, 0.0, sep * 2.0)
-	ry += _hero_pos.height() + sep
-	var star_y: float = ry + star_r + 6.0
-	var star_right: float = rx + star_step * float(GameState.MAX_STARS - 1) + star_r * 2.0
-	ry += stars_h + gap
-	_cash_caption.pos = Vector2(rx, ry)
-	ry += _cash_caption.height() + sep
-	_cash_val.pos = Vector2(rx, ry)
-	_cash_val.pivot = _cash_val.pos + Vector2(_cash_val.width(), _cash_val.height()) * 0.5
-	ry += _cash_val.height() + sep + gap
-	_rep_caption.pos = Vector2(rx, ry)
-	ry += _rep_caption.height() + sep
-	_rep_val.pos = Vector2(rx, ry)
-	# The XP line under the REP value. On the phone layout the panel is narrow and short (seen in the 2868x1320 store
-	# frame: the line ran past the panel and the stars sat on it): LEVEL UP then moves to the subtitle under the title,
-	# and when the text block reaches the star row the stars move up beside the place.
-	var xp_x: float = rx + _rep_val.width() + float(MSTheme.GRID_PX) * 3.0  # the XP line rides the REP value's row
-	if _xp_full != _xp_short and not _lvl_moved and _xp_tag.width() > rewards.end.x - MSTheme.BUTTON_PAD_X - xp_x:
+	var stars_w: float = star_step * float(GameState.MAX_STARS - 1) + star_r * 2.0
+	var hero_w: float = _hero_pos.width() + ((float(MSTheme.GRID_PX) + _hero_suffix.width()) if _hero_suffix.text != "" else 0.0)
+	# Stars ride the place's row, centred on its glyphs; on a column too narrow for both they drop under it.
+	var stars_beside: bool = rx + hero_w + sep * 2.0 + stars_w <= r_right
+	var star_left: float = rx + hero_w + sep * 2.0 if stars_beside else rx
+	var star_y: float = ry + _hero_pos.height() * 0.46 if stars_beside else ry + _hero_pos.height() + sep + star_r + 6.0
+	var star_right: float = star_left + stars_w
+	# NEW BEST hangs under the stars, beside the place: part of the hero read, and the REP column stays one value wide.
+	var best_h: float = (_best_tag.height() + sep * 0.5) if _best_tag.text != "" else 0.0
+	_best_tag.pos = Vector2(star_left, star_y + star_r + sep * 0.5)
+	var stars_h: float = (star_r * 2.0 + sep + best_h) if _show_stars and not stars_beside else 0.0
+	# CASH and REP side by side on one row at display size (REP's column starts after the final cash figure, so the
+	# count-up does not shift it), the XP line under them. A pair wider than the column (a five-digit payout on the
+	# 16:9 phone) shrinks both figures to fit instead of running into the table. On a narrow column (seen on the
+	# 2868x1320 store frame: the line ran past the panel) LEVEL UP moves to the subtitle under the title.
+	var fit: float = _reward_fit(r_right - rx)
+	_set_px(_cash_val, roundi(float(_reward_px) * fit))
+	_set_px(_rep_val, roundi(float(_reward_px) * fit))
+	if _xp_full != _xp_short and not _lvl_moved and rx + _xp_tag.width() > r_right:
 		_lvl_moved = true
 		_xp_tag.set_text(_xp_short)
 		_subtitle.set_text("%s  ·  %s" % [_subtitle.text, I18n.t("results.level_up")])
-	_xp_tag.pos = Vector2(xp_x, ry + _rep_val.height() - _xp_tag.height() - 4.0)
-	# NEW BEST sits on the REP caption row, right of it: no extra height, so it never lands on the stars below.
-	_best_tag.pos = Vector2(rx + _rep_caption.width() + float(MSTheme.GRID_PX) * 2.0, _rep_caption.pos.y + (_rep_caption.height() - _best_tag.height()) * 0.5)
+	var xp_h: float = (_xp_tag.height() + sep * 0.5) if _xp_tag.text != "" else 0.0
+	var text_h: float = _hero_pos.height() + _cash_caption.height() + _cash_val.height() + sep * 2.0 + xp_h
+	var free_h: float = rewards.end.y - MSTheme.BUTTON_PAD_Y * 2.0 - ry - text_h - stars_h
+	var gap: float = clampf(free_h / 2.0, 0.0, sep * 4.0)
+	ry += _hero_pos.height() + sep + stars_h + gap
+	var rep_x: float = rx + maxf((r_right - rx) * 0.5, maxf(_cash_final_w * fit, _cash_caption.width()) + sep * 4.0)
+	rep_x = minf(rep_x, r_right - maxf(_rep_final_w * fit, _rep_caption.width()))  # the half-column start never pushes REP out
+	_cash_caption.pos = Vector2(rx, ry)
+	_rep_caption.pos = Vector2(rep_x, ry)
+	ry += _cash_caption.height() + sep
+	_cash_val.pos = Vector2(rx, ry)
+	_cash_val.pivot = _cash_val.pos + Vector2(_cash_val.width(), _cash_val.height()) * 0.5
+	_rep_val.pos = Vector2(rep_x, ry)
+	_xp_tag.pos = Vector2(rx, ry + _cash_val.height() + sep * 0.5)
 
 	# Pass 1: rects.
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, _dim_alpha))
@@ -772,7 +874,7 @@ func _paint_board(c: Control) -> void:
 	c.draw_rect(Rect2(inner_x, head_rule_y, inner_w, HEAD_RULE_PX), MSTheme.tint(MSTheme.RED, 0.8))
 	_fill_chamfer(c, rewards, MSTheme.PLATE_BG)
 	c.draw_rect(Rect2(rewards.position, Vector2(ROW_EDGE_PX, rewards.size.y)), MSTheme.GOLD if _victory else MSTheme.RED)
-	c.draw_rect(Rect2(_hero_pos.pos.x, _hero_pos.pos.y + _hero_pos.height() + 2.0, (rewards.size.x - MSTheme.BUTTON_PAD_X * 3.0) * 0.6, 3.0),
+	c.draw_rect(Rect2(_hero_pos.pos.x, _hero_pos.pos.y + _hero_pos.height() * HERO_BASE_K, (rewards.size.x - MSTheme.BUTTON_PAD_X * 3.0) * 0.6, 3.0),
 		MSTheme.GOLD if _hero_place == 1 else MSTheme.RED)  # the place's base rule, like a podium step
 	if _victory:  # the win reads before the subtitle: a gold rule under the title
 		c.draw_rect(Rect2(title_at + Vector2(0.0, _title.height() + 2.0), Vector2(_title.width(), 3.0)), MSTheme.GOLD)
@@ -792,7 +894,7 @@ func _paint_board(c: Control) -> void:
 			var cx: float = star_right - star_r - float(GameState.MAX_STARS - 1 - i) * star_step
 			if i < _stars:
 				var sc: float = pop_scale(_star_pop[i])
-				if sc > 0.0:
+				if sc > 0.05:  # a star a few px across fails to triangulate
 					c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r * sc), MSTheme.GOLD)
 			else:
 				c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r), EventSelect.STAR_OFF)
@@ -834,7 +936,7 @@ func _button_fill(b: Button) -> Color:
 			return MSTheme.tint(MSTheme.RED, 0.16)
 		BaseButton.DRAW_DISABLED:
 			return MSTheme.DISABLED_BG
-	return MSTheme.PANEL_BG
+	return Color(MSTheme.PANEL_BG.r, MSTheme.PANEL_BG.g, MSTheme.PANEL_BG.b, 0.0)  # ghost: a quiet secondary action, outline only
 
 
 func _button_edge(b: Button) -> Color:
@@ -843,4 +945,4 @@ func _button_edge(b: Button) -> Color:
 			return MSTheme.RED
 		BaseButton.DRAW_DISABLED:
 			return MSTheme.tint(MSTheme.MUTED, 0.3)
-	return MSTheme.BORDER
+	return MSTheme.tint(MSTheme.TITANIUM, 0.32) if b != _primary else MSTheme.BORDER  # the ghost's outline is its only edge

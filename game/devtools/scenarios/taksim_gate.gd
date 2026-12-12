@@ -21,6 +21,11 @@ const VIEWS: Array[Dictionary] = [
 	## telephoto (FOV 24) on facades 50-100 m ahead: the LOD1 band (35-110 m on Low) at a size where its relief can be judged
 	{"name": "otel_lod1_tele", "s": 1200.0, "yaw": 6.0, "pitch": 9.0, "fov": 24.0},
 	{"name": "cumhuriyet_lod1_tele", "s": 260.0, "yaw": -6.0, "pitch": 9.0, "fov": 24.0},
+	## the hero tram (TaksimTram.TRAM_S 650, centre rails): from behind at 25 m and its face from 28 m ahead (LOD0 on Low)
+	{"name": "tram_rear", "s": 625.0, "yaw": 4.0, "pitch": 2.0, "fov": 50.0},
+	{"name": "tram_face", "s": 678.0, "yaw": 176.0, "pitch": 2.0, "fov": 50.0},
+	## the hero tram (taksim_tram.gd, centre rails at s 650): a close 3/4 from the lane beside it
+	{"name": "tram_34", "s": 632.0, "yaw": -22.0, "pitch": 4.0, "lat": -3.4},
 ]
 
 
@@ -73,7 +78,7 @@ func _one(tod: String) -> void:
 		var t: Vector3 = race.track.get_tangent_at(float(v["s"]))
 		t.y = 0.0
 		var dir: Vector3 = t.normalized().rotated(Vector3.UP, deg_to_rad(float(v["yaw"])))
-		var eye: Vector3 = p + Vector3.UP * EYE_M
+		var eye: Vector3 = p + Vector3.UP * EYE_M + t.normalized().cross(Vector3.UP) * float(v.get("lat", 0.0))  # lat: metres right of the centre line
 		shots.append([str(v["name"]), eye, eye + dir * 40.0 + Vector3.UP * 40.0 * tan(deg_to_rad(float(v["pitch"]))), float(v.get("fov", 62.0))])
 	for s: Array in shots:
 		var cam := Camera3D.new()

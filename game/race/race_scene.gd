@@ -10,8 +10,12 @@ const CONFIG_PARAM: String = "config"
 const AUTOPILOT_GRID_HOLD_M: float = 30.0  ## m the autopilot keeps its grid lane after GO (the rivals keep 150): it starts passing in the first corner, as a person does
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
 const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
-const GRID_INTRO_BACK_M: float = 30.0  ## grid intro starts this far behind the pack centre...
-const GRID_INTRO_UP_M: float = 14.0  ## ...and this high, then sweeps down to the chase pose at GO
+const GRID_INTRO_BACK_M: float = 8.0  ## grid intro starts this far behind the player car...
+const GRID_INTRO_UP_M: float = 1.6  ## ...this high (low: the player is the hero), then eases to the chase pose at GO
+const GRID_INTRO_SIDE_M: float = 3.2  ## ...and this far out on the side with no rival, so no grid car stands between lens and player
+const GRID_INTRO_LOOK_AHEAD_M: float = 20.0  ## the start looks this far down the road...
+const GRID_INTRO_LOOK_UP_M: float = 4.5  ## ...and this high, which seats the player in the lower third, under the countdown numeral
+const GRID_INTRO_RIVAL_RANGE_M: float = 20.0  ## rivals this close (along the road) decide which side is open
 const MAX_OPPONENTS: int = 7  ## the grid has 8 slots
 const CAR_RESET_HEIGHT_M: float = 0.47  ## car origin height on the line, as in the AI reset
 const DEV_WATERMARK: String = "DEV TRACK"
@@ -420,7 +424,7 @@ func _build_race() -> void:
 		landmark.name = "Landmarks"
 		_world.add_child(landmark)
 		landmark.setup(track)
-		landmark.set_night(1.0 if tod.is_night() else (0.6 if config_used.time_of_day == "sunset" else 0.0))
+		landmark.set_night(1.0 if tod.is_night() else (0.3 if config_used.time_of_day == "sunset" else 0.0))  # sunset: floodlights just on; at 0.6 the photo walls glowed flat yellow-white over the water
 		# Licensed street fronts (CC BY models) replace the kit houses on the land side when the module is present.
 		var fronts_script: String = PHOTO_FRONTS_SCRIPT if ResourceLoader.exists(PHOTO_FRONTS_SCRIPT) else STREET_FRONTS_SCRIPT
 		if ResourceLoader.exists(fronts_script):
@@ -434,6 +438,9 @@ func _build_race() -> void:
 			dressing.barriers_only = true  # Low: barriers and boards only, near range (draw budget)
 			dressing.barrier_range_m = EVENT_BARRIER_RANGE_LOW_M
 			dressing.low_life = true  # spectators and flags on the quay too, inside the same range
+		dressing.open_side = -1.0  # the Bosphorus is on the left of the race direction: no barrier row along the open quay
+		dressing.open_both = true  # nor along the cafe row on the land side: the boards hid the shop fronts
+		dressing.open_keep_after_m = 0.0  # Bogaz: the mosque quay right after the start line stays open: a sponsor board stood in the mosque view (score 2026-12-11)
 		dressing.name = "EventDressing"
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)
@@ -462,6 +469,7 @@ func _build_race() -> void:
 	_apply_reflection()
 	race.race_started.connect(_on_race_started)
 	race.countdown_tick.connect(_on_countdown_tick)
+	race.player_crossed.connect(_on_player_crossed)
 	race.race_finished.connect(_on_race_finished)
 	race.wrong_way_changed.connect(_on_wrong_way)
 	_thermal.watch(race)
@@ -729,13 +737,14 @@ func _apply_opponent_skills() -> void:
 	for i: int in cars.size() - 1:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
-			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id))
+			var ev: Dictionary = EventCatalog.find(config_used.event_id)
+			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)))
 
 
 ## The production setup of one rival driver: the scaled skill, a personality from its noise seed, the cover move,
 ## launch room, a wider pass and the held-car pass rule. The boss keeps its own rubber band. Static so a test can
 ## drive the same setup without building a whole RaceScene.
-static func configure_rival(d: AIDriver, skill: float, boss: bool = false) -> void:
+static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubber: float = 0.0, rubber_gap: float = 0.0) -> void:
 	d.skill = minf(skill, SKILL_CAP)
 	d.personality = true
 	d.defence_shift = RIVAL_DEFENCE_SHIFT
@@ -747,6 +756,11 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false) -> vo
 	d.derive_personality()
 	if boss:
 		d.rubber_band_max = BOSS_RUBBER_BAND_MAX
+	elif rubber > 0.0:
+		# skill x band stays under 0.98 of the planned speed (before the 2 % early pack boost, which fades by 14 s): a catching rival stays beatable by a clean lap
+		d.rubber_band_max = clampf(minf(rubber, 0.98 / maxf(d.skill, 0.01) - 1.0), 0.0, rubber)
+		if rubber_gap > 0.0:
+			d.rubber_band_gap = rubber_gap
 
 
 ## Autopilot: an AIDriver on the player. Otherwise keyboard, controller and touch through PlayerDriver.
@@ -891,24 +905,28 @@ func _lod_ancestor(n: Node) -> String:
 	return ""
 
 
-## Wet road meshes (M_Asphalt on wet_asphalt.gdshader) go on the road layer, which the mirror skips.
+## Wet road meshes (M_Asphalt on wet_asphalt.gdshader) go on the road layer, which the mirror skips. MultiMeshes too: the
+## Bogaz tram rail props (a MultiMesh per kit piece, M_Cobble bed) stayed on layer 0, so the High mirror drew a material
+## that samples its own render target ("same texture in framebuffer attachment and a uniform", 33 times per warm-up).
 func _collect_road() -> void:
-	for n: Node in track.find_children("*", "MeshInstance3D", true, false):
+	for n: Node in track.find_children("*", "GeometryInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
-		var mesh: Mesh = mi.mesh
+		var mmi: MultiMeshInstance3D = n as MultiMeshInstance3D
+		var mesh: Mesh = mi.mesh if mi != null else (mmi.multimesh.mesh if mmi != null and mmi.multimesh != null else null)
 		if mesh == null:
 			continue
+		var gi: GeometryInstance3D = n as GeometryInstance3D
 		var is_road: bool = false
 		for s: int in mesh.get_surface_count():
-			var mat: Material = mi.get_surface_override_material(s)
+			var mat: Material = mi.get_surface_override_material(s) if mi != null else null
 			if mat == null:
-				mat = mesh.surface_get_material(s)
+				mat = gi.material_override if gi.material_override != null else mesh.surface_get_material(s)
 			if _is_asphalt(mat):
 				is_road = true
 				if not _road_mats.has(mat):
 					_road_mats.append(mat as ShaderMaterial)
 		if is_road:
-			mi.layers = ROAD_LAYER_BIT
+			gi.layers = ROAD_LAYER_BIT
 
 
 func _is_asphalt(mat: Material) -> bool:
@@ -964,6 +982,15 @@ func _apply_low_road_pano(on: bool) -> void:
 		if is_instance_valid(m):
 			m.set_shader_parameter("pano_reflection", pano)
 			m.set_shader_parameter("pano_strength", LOW_NIGHT_PANO_STRENGTH if pano != null else 0.0)
+	# the real lamps, shop fronts and tail lamps in view streak on the film (wet_asphalt road_light_*): no draw
+	var feed: RoadLightFeed = _world.get_node_or_null("RoadLightFeed") as RoadLightFeed if _world != null else null
+	if pano != null and feed == null and _world != null:
+		feed = RoadLightFeed.new()
+		feed.name = "RoadLightFeed"
+		_world.add_child(feed)
+		feed.setup(track, _world, cars, _road_mats)
+	elif pano == null and feed != null:
+		feed.queue_free()  # its _exit_tree switches the streaks off
 
 
 func _release_reflection() -> void:
@@ -1066,16 +1093,26 @@ func start_net_countdown() -> void:
 	_start_grid_intro()
 
 
-## Countdown camera: from high behind the pack, down over the cars to the chase pose at GO (see ChaseCamera).
+## Countdown camera: from low beside the player car, away from its neighbours, to the chase pose at GO (see ChaseCamera).
 func _start_grid_intro() -> void:
-	var c: Vector3 = Vector3.ZERO
-	for car: ArcadeCar in cars:
-		c += car.global_position
-	c /= float(cars.size())
-	var fwd: Vector3 = track.get_tangent_at(track.get_progress(c))
+	var c: Vector3 = player.global_position  # the pack centre framed a rival at the lens and left the player small and far
+	var s: float = track.get_progress(c)
+	var fwd: Vector3 = track.get_tangent_at(s)
 	fwd.y = 0.0
 	fwd = fwd.normalized()
-	camera.start_grid_intro(c - fwd * GRID_INTRO_BACK_M + Vector3.UP * GRID_INTRO_UP_M, c + Vector3.UP, float(race.countdown_seconds))
+	var right: Vector3 = Vector3(-fwd.z, 0.0, fwd.x)
+	var crowd: float = 0.0  # signed lateral sum of the rivals near the player: the intro starts on the other side
+	for car: ArcadeCar in cars:
+		var d: Vector3 = car.global_position - c
+		if car != player and absf(d.dot(fwd)) < GRID_INTRO_RIVAL_RANGE_M:
+			crowd += d.dot(right)
+	var side: float = -1.0 if crowd > 0.0 else 1.0
+	var span: Vector2 = track.get_road_span(s)
+	var room: float = (span.y if side > 0.0 else -span.x) - side * track.get_lateral_offset(c, s)  # to the kerb
+	var out_m: float = clampf(room - 0.5, 0.0, GRID_INTRO_SIDE_M)
+	var from_pos: Vector3 = c - fwd * GRID_INTRO_BACK_M + right * (side * out_m) + Vector3.UP * GRID_INTRO_UP_M
+	var look: Vector3 = c + fwd * GRID_INTRO_LOOK_AHEAD_M + Vector3.UP * GRID_INTRO_LOOK_UP_M
+	camera.start_grid_intro(from_pos, look, float(race.countdown_seconds))
 
 
 ## Replay after the race: results and HUD hide, the replay player takes the camera. Leaving it shows the results.
@@ -1152,15 +1189,21 @@ func _show_busted() -> void:
 	_set_results_up(true)
 
 
+## The finish beat lands on the line, not when the results cut in.
+func _on_player_crossed(_total_time: float) -> void:
+	if config_used.net_hold_grid or _pursuit_busted:
+		return
+	_pulse()
+	UiSounds.finish()
+
+
 func _on_race_finished(results: Array[Dictionary]) -> void:
 	if config_used.net_hold_grid:
 		return  ## online: NetRaceGlue shows the server results instead
 	if _pursuit_busted:
 		return  ## busted: the result screen is already up with no reward
 	last_results = results
-	_pulse()
 	MusicPlayer.get_instance().duck(-10.0, 0.15)
-	UiSounds.finish()
 	get_tree().create_timer(2.5).timeout.connect(func() -> void: MusicPlayer.get_instance().unduck(1.0))
 	for car: ArcadeCar in cars:
 		var ca: CarAudio = car.get_node_or_null("CarAudio") as CarAudio
@@ -1194,6 +1237,8 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 func _set_results_up(on: bool) -> void:
 	_results_up = on
 	hud.visible = not on and replay == null
+	if _touch != null and replay == null:  # the pads are a nested CanvasLayer, so hud.visible does not reach them; covers the bust path too
+		(_touch as TouchControls).set_race_over(on)
 	if _reflection != null:
 		_reflection.set_enabled(not on)
 

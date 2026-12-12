@@ -26,6 +26,7 @@ TRACK_X = 0.77
 WHEEL_R = 0.32
 HALF_W = 0.1025  # tyre width 0.205
 MAT_ORDER = ["M_Paint", "M_Glass", "M_Trim", "M_LightFront", "M_LightRear", "M_Tire", "M_Rim"]
+PLATE_TEXT = "34 FY 8127"  # owner rule 2026-12-08: no "Arden" a player can see
 REAR_Y = 4.60 + B.TAIL_DS - B.Y_OFFSET  # rear fascia plane (blender y)
 
 
@@ -40,8 +41,8 @@ def make_mats():
     b.inputs["Coat Weight"].default_value = 1.0
     b.inputs["Coat Roughness"].default_value = 0.05
     mats["M_Paint"] = m
-    m, b = B._principled("M_Glass", B._lin((0x4A, 0x62, 0x6C)), 0.0, 0.03)
-    b.inputs["Alpha"].default_value = 0.35
+    m, b = B._principled("M_Glass", B._lin((0x1E, 0x2A, 0x30)), 0.0, 0.03)  # dark smoked glass hides the cabin
+    b.inputs["Alpha"].default_value = 0.85
     m.surface_render_method = "BLENDED"
     mats["M_Glass"] = m
     m, b = B._principled("M_Trim", B._lin((0x0C, 0x0C, 0x0D)), 0.0, 0.5)
@@ -52,7 +53,7 @@ def make_mats():
     mats["M_LightFront"] = m
     m, b = B._principled("M_LightRear", (0.3, 0.02, 0.02), 0.0, 0.2)
     b.inputs["Emission Color"].default_value = (1.0, 0.05, 0.04, 1.0)
-    b.inputs["Emission Strength"].default_value = 1.0
+    b.inputs["Emission Strength"].default_value = 0.8
     mats["M_LightRear"] = m
     m, b = B._principled("M_Tire", (0.10, 0.10, 0.11), 0.0, 0.85)
     mats["M_Tire"] = m
@@ -75,21 +76,26 @@ def _bm_obj(name, bm, mats):
 
 
 def trim_parts(mats):
-    """Lamps, grille, bumpers, plate recess, handles, mirrors, placeholder seats and dash."""
+    """Lamps, grille, bumpers, plate recess, handles, mirrors and the dark cabin volume."""
     bt, bf, br, bp = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     for sx in (1, -1):
         B._box(bf, (sx * 0.42, Y(0.07), 0.56), 0.44, 0.03, 0.05)  # front lamp unit
-        B._box(br, (sx * 0.52, REAR_Y + 0.005, 0.74), 0.44, 0.02, 0.09)  # tail lamp
+        B._box(bt, (sx * 0.52, REAR_Y + 0.002, 0.74), 0.50, 0.016, 0.125)  # tail lamp bezel
+        B._box(br, (sx * 0.605, REAR_Y + 0.010, 0.74), 0.27, 0.014, 0.085)  # tail lens, outer
+        B._box(br, (sx * 0.395, REAR_Y + 0.010, 0.74), 0.13, 0.014, 0.085)  # tail lens, inner
+        B._box(bt, (sx * 0.465, REAR_Y + 0.012, 0.74), 0.016, 0.014, 0.085)  # divider between the lens halves
         B._box(bp, (sx * 0.92, Y(2.00), 0.98), 0.06, 0.10, 0.08)  # mirror (body paint), kept inside 1.90 m overall
         for s in (2.42, 3.22):
             B._box(bt, (sx * 0.905, Y(s), 0.78), 0.02, 0.14, 0.035)  # door handle pad
-        B._box(bt, (sx * 0.27, Y(2.10), 0.60), 0.38, 0.50, 0.42)  # front seat (inside shell)
-        B._box(bt, (sx * 0.27, Y(3.15), 0.58), 0.38, 0.50, 0.40)  # rear seat
     B._box(bt, (0.0, Y(0.07), 0.50), 0.30, 0.03, 0.06)  # grille band between the lamps
     B._box(bt, (0.0, Y(0.05), 0.26), 1.20, 0.03, 0.05)  # front bumper trim
     B._box(bt, (0.0, REAR_Y + 0.005, 0.26), 1.20, 0.02, 0.05)  # rear bumper trim
     B._box(bt, (0.0, REAR_Y + 0.010, 0.52), 0.40, 0.012, 0.15)  # number plate recess
-    B._box(bt, (0.0, Y(1.85), 0.86), 0.70, 0.14, 0.14)  # dash
+    # cabin: dark matte interior volume (floor/seat mass, up to just above the belt line), no seat or dash detail
+    B._box(bt, (0.0, Y(2.95), 0.60), 1.28, 1.90, 0.60)
+    for sx in (1, -1):  # seat backs and rear shelf: dark mass behind the glass so the greenhouse is not hollow
+        B._box(bt, (sx * 0.36, Y(2.80), 0.98), 0.44, 0.14, 0.40)
+    B._box(bt, (0.0, Y(3.62), 0.98), 1.20, 0.16, 0.40)
     return [
         _bm_obj("trim", bt, [mats["M_Trim"]]),
         _bm_obj("lamps_front", bf, [mats["M_LightFront"]]),
@@ -99,14 +105,14 @@ def trim_parts(mats):
 
 
 def plate_text(mats):
-    """ARDEN on the plate, silver, facing aft and reading left to right from behind."""
+    """Istanbul-style plate text, silver, facing aft and reading left to right from behind."""
     bpy.ops.object.select_all(action="DESELECT")
     bpy.ops.object.text_add(location=(0.0, REAR_Y + 0.016, 0.52),
                             rotation=(math.radians(90), 0.0, math.radians(180)))
     ob = bpy.context.active_object
     ob.name = "plate_text"
-    ob.data.body = "ARDEN"
-    ob.data.size = 0.07
+    ob.data.body = PLATE_TEXT
+    ob.data.size = 0.05
     ob.data.extrude = 0.002
     ob.data.align_x = "CENTER"
     ob.data.align_y = "CENTER"

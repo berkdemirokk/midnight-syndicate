@@ -20,6 +20,10 @@ const TRACKS: Dictionary = {
 	"city": "res://world/city_01/city_01.tscn",
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
+	"dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
+	"nisantasi": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
 }
 const OPPONENTS: int = 5
 const GUARD_S: float = 150.0

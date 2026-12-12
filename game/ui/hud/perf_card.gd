@@ -359,8 +359,8 @@ static func card_text(s: Dictionary) -> String:
 	if (s.minute_fps as PackedFloat32Array).size() >= 2:
 		drift = "drift %+.1f fps" % (float(s.last_minute_fps) - float(s.first_minute_fps))
 	return "\n".join([
-		"PERF %s  scale %.2f  %s  %s %s  %.1f min" % [s.preset, Settings.get_render_scale(), OS.get_model_name(),
-			OS.get_name(), OS.get_version(), s.minutes],
+		"PERF %s  scale %.2f  %s  %s %s  %.1f min  %s" % [s.preset, Settings.get_render_scale(), OS.get_model_name(),
+			OS.get_name(), OS.get_version(), s.minutes, BuildInfo.tag() if not BuildInfo.tag().is_empty() else "dev build"],
 		"%.1f ms mean  %.1f p50  %.1f p95  %.1f p99  >20ms %.1f%%  max after GO %.0f ms" % [
 			s.mean_ms, s.p50_ms, s.p95_ms, s.p99_ms, 100.0 * float(s.slow_share), s.max_after_go_ms],
 		"last min %.1f fps  first min %.1f fps  min20 %.1f fps  thermal n/a (%s)  step %d%s" % [

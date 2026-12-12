@@ -44,6 +44,7 @@ const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no spark
 const PAINT_FLAKE_TILING: float = 48.0  ## fine tiling of the 512 px flake normal: at race distance it averages out, no sandpaper
 const EDGE_SHEEN_LOW: float = 0.4  ## Low race: paint rim strength (set_edge_sheen)
 const EDGE_SHEEN_TINT: float = 0.35  ## 0 = the light's colour, 1 = the paint's: warm white tipped with red
+const MIRROR_MAX: float = 1.2  ## race paint (car_paint.gdshader mirror_max): cap of the street mirror's emission, under the night glow threshold (1.3), so the painted street and its light strips never bloom into white patches on their own (night peak was (1 + STREET_STRIP) x 0.55 = 1.43 at grazing)
 const STREET_STRIP: float = 1.6  ## race night: street-light strip bands in the paint mirror (shaders/car_reflection.gdshader): a continuous highlight line on shoulders and haunches
 const STREET_ROAD_DAMP: float = 0.35  ## share of the panorama's wet-road half left in the paint: its orange smears made blotches on the bumper
 const RAIN_BEAD_SCALE: float = 0.08  ## bead normal strength on wet paint (0.4 glittered like sand in the race view; 0.2 until 2026-12-04 crumpled the deck highlight into foil blotches)
@@ -82,12 +83,13 @@ const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear 
 const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest, above the glow threshold (1.3) (1.9 until 2026-12-04: a thin red bar with no halo; 4.0 from 2026-12-07 to 2026-12-09: night tail lamps bloomed into a red blob, gap audit row 17)
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
-const REAR_BRAKE: float = 7.5  ## rear lamp emission multiplier while braking
+const REAR_BRAKE: float = 6.0  ## rear lamp emission multiplier while braking: the lowest round level that keeps the braking light more than twice the running light (gap audit row 17, tests/test_gap_fixes.gd). 7.5 until 2026-12-11 (lit LED cells, tail_atlas_lit red 0.77-1.0 linear, at 5.8-7.5 against the 1.3 night glow threshold: a braking pack bloomed into a red blob); 4.5 on 2026-12-11 broke the row 17 separation (1.6x rest); 6.0 gives 4.6-6.0 (2.14x rest, 20% under the old peak)
 ## Rear lamps whose faces carry no UVs (apply(), tail_lamps). Ten modern licensed cars and the six vintage ones have such
 ## lamps; one flat red emission turned a modern lamp into a glowing slab next to the atlas cars' LED strips.
 const TAIL_AUTO: int = -1  ## apply() asks led_tail_lamps(car)
 const TAIL_PLAIN: int = 0  ## one uniform red glow (the only look until 2026-12-03): bulb lamps
 const TAIL_LED: int = 1  ## LED rows by projection (_led_lamp)
+const RING_LAMP_CARS: PackedStringArray = ["kestrel_vanta"]  ## round ring tail lamps (glowing torus, dark centre): LED rows would stripe the ring, so a plain glow
 const TAIL_BULB_SEGMENT: String = "heritage"  ## CarBrands segment whose cars keep bulb lamps: the vintage maker
 ## LED rows: one segment of one row is one tile of _led_map(). Measured on the ten cars' LOD0 lamps (2026-12-03): the lamp
 ## clusters are 12 to 14 cm tall (five rows), the light bars 3 to 7 cm (one or two), the tallest lamp 27 cm (ten).
@@ -179,6 +181,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 ## catalog (police, traffic, the project-made sedans). A caller that knows better passes TAIL_PLAIN or TAIL_LED to apply().
 static func led_tail_lamps(car: Node) -> bool:
 	var id: String = CarBadge.car_id_of(car)
+	if RING_LAMP_CARS.has(id):
+		return false
 	return id != "" and str(CarBrands.brand(id).get("segment", TAIL_BULB_SEGMENT)) != TAIL_BULB_SEGMENT
 
 
@@ -324,6 +328,7 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("rim_tint", src.rim_tint)
 	sm.set_shader_parameter("depth", depth)
 	sm.set_shader_parameter("flake_strength", flake)
+	sm.set_shader_parameter("mirror_max", MIRROR_MAX)
 	sm.set_shader_parameter("drops", float(src.get_meta("rain_drops", 0.0)))
 	sm.set_shader_parameter("drop_cells", RAIN_DROP_CELLS)
 	var normal_on: bool = src.normal_enabled and src.normal_texture != null

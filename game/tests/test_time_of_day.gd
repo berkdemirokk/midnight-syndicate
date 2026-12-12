@@ -64,6 +64,54 @@ func test_night_environment_untouched() -> void:
 	sun.free()
 
 
+## A night_env track (Bogaz) writes its moonlit night; a plain night on the same nodes afterwards restores the lamps.
+func test_night_env_track() -> void:
+	var bogaz: TimeOfDay = TimeOfDay.preset("night").for_track("res://world/istanbul_bogaz/istanbul_bogaz.tscn")
+	check(bogaz.night_env and not TimeOfDay.preset("night").for_track(CITY_PATH).night_env, "only a listed track takes the night look")
+	var env := Environment.new()
+	env.ambient_light_energy = 1.4
+	env.glow_bloom = 0.14
+	var built_sky := Sky.new()
+	env.sky = built_sky
+	var moon := DirectionalLight3D.new()
+	bogaz.apply_environment(env, moon, 33.0)
+	var mat: ShaderMaterial = env.sky.sky_material as ShaderMaterial
+	check(env.sky == built_sky and mat != null and mat.shader == TimeOfDay.MOON_SKY, "the built sky object takes the moon sky material")
+	var md: Vector3 = mat.get_shader_parameter("moon_dir")
+	check(md.y > 0.1 and md.distance_to(bogaz.sun_vector(33.0)) < EPS, "the moon stands above the horizon where the preset puts it")
+	check(env.ambient_light_color.b > env.ambient_light_color.r * 1.5, "night ambient is cool")
+	check(env.glow_bloom < 0.05 and env.tonemap_white > 1.0, "no bloom veil over the frame, lit walls do not clip")
+	check(moon.light_color.b > moon.light_color.r and (-moon.basis.z).y < -0.3, "cool moon light from above")
+	moon.free()
+	var root := Node3D.new()
+	var lamp := SpotLight3D.new()
+	lamp.name = "lamp_head_001"
+	lamp.light_energy = 2.0
+	lamp.spot_range = 18.0
+	root.add_child(lamp)
+	# CityBuilder's baked pool under the lamps: a MultiMesh with the glow_pool material as override
+	var pools := MultiMeshInstance3D.new()
+	pools.name = "LampPools_warm"
+	var pool_mat := ShaderMaterial.new()
+	pool_mat.shader = load("res://shaders/glow_pool.gdshader") as Shader
+	pool_mat.set_shader_parameter("strength", 0.17)
+	pool_mat.set_shader_parameter("radius_m", 10.0)
+	pools.material_override = pool_mat
+	root.add_child(pools)
+	bogaz.apply_lights(root)
+	bogaz.apply_materials(root)
+	check(is_equal_approx(lamp.spot_attenuation, bogaz.lamp_attenuation) and is_equal_approx(lamp.light_energy, 2.0 * bogaz.lamp_energy_scale), "lamp heads take the pool decay and energy")
+	check(bogaz.lamp_range_scale < 1.0 and is_equal_approx(lamp.spot_range, 18.0 * bogaz.lamp_range_scale), "lamp heads take the shorter range")
+	check(is_equal_approx(float(pool_mat.get_shader_parameter("strength")), 0.17 * bogaz.lamp_pool_scale)
+		and is_equal_approx(float(pool_mat.get_shader_parameter("radius_m")), bogaz.lamp_pool_radius_m), "the baked lamp pools take the smaller, dimmer pool")
+	var plain: TimeOfDay = TimeOfDay.preset("night")
+	plain.apply_lights(root)
+	plain.apply_materials(root)
+	check(is_equal_approx(lamp.spot_attenuation, 1.0) and is_equal_approx(lamp.light_energy, 2.0) and is_equal_approx(lamp.spot_range, 18.0), "a plain night restores the built lamp")
+	check(is_equal_approx(float(pool_mat.get_shader_parameter("strength")), 0.17) and is_equal_approx(float(pool_mat.get_shader_parameter("radius_m")), 10.0), "a plain night restores the built pools")
+	root.free()
+
+
 func test_day_environment() -> void:
 	var env := Environment.new()
 	var sun := DirectionalLight3D.new()
@@ -319,8 +367,11 @@ func test_props_crowns_and_restore() -> void:
 	sunset.apply_materials(root)
 	# was road_track_lift 1.5: through the sRGB tint that was x3.87 linear, a near-white road. The lift is gone (ROAD_TONE).
 	check_range(sunset.road_albedo_scale, 0.9, 1.1, "sunset: Maslak road at the scan's own tone, no lift")
+	var preset_was: String = Settings.get_preset_id()
+	Settings.set_preset("high")  # Low has its own wet-night row for Maslak (0.6, round 3); this fact is the Medium/High road
 	night.apply_materials(root)
 	check(is_equal_approx(night.road_albedo_scale, 1.0), "night: Maslak road as shipped")  # was road_track_lift 1.0: same fact, new field
+	Settings.set_preset(preset_was)
 	var before: String = Settings.get_preset_id()
 	Settings.set_preset("low")
 	sunset.apply_materials(root)
@@ -341,7 +392,7 @@ func test_low_night_road_tint() -> void:
 	Settings.set_preset("low")
 	night.apply_materials(bogaz)
 	# was road_low_night_tint 0.59..0.61: that 0.6 was an sRGB tint, x0.3185 once converted. ROAD_TONE holds the linear value.
-	check_range(night.road_albedo_scale, 0.31, 0.33, "Low + night + Bogaz darkens the asphalt (the old 0.6 sRGB tint, x0.32 linear)")
+	check_range(night.road_albedo_scale, 0.85, 0.95, "Low + night + Bogaz: ROAD_TONE 0.9, under the Medium/High 2.5 (was 0.3185, the old 0.6 sRGB tint)")
 	check(night.road_low_night, "Low + night + Bogaz doubles the sheen")
 	night.apply_materials(other)
 	check_range(night.road_albedo_scale, 0.99, 1.01, "Low + night elsewhere keeps the road")  # was road_low_night_tint: same fact, new field
@@ -349,7 +400,7 @@ func test_low_night_road_tint() -> void:
 	check(not day.road_low_night, "Low + day: no night darkening")  # was tint 1.0: the day road now has its own ROAD_TONE value
 	Settings.set_preset("high")
 	night.apply_materials(bogaz)  # a preset switch is picked up by the next build, which re-runs apply_materials
-	check_range(night.road_albedo_scale, 0.99, 1.01, "High + night + Bogaz keeps the road")  # was road_low_night_tint: same fact, new field
+	check_range(night.road_albedo_scale, 2.4, 2.6, "High + night + Bogaz: the moonlit road is lifted (ROAD_TONE 2.5), not darkened")
 	check(not night.road_low_night, "High + night + Bogaz keeps the sheen")
 	Settings.set_preset(before)
 	bogaz.free()

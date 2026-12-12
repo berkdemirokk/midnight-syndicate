@@ -2,53 +2,68 @@ class_name GarageStats
 extends RefCounted
 ## Four 0..1 stat bars from the CarSpec and the upgrade levels, plus the same stats in real units. Pure functions, so
 ## tests can check them. Upgrade effects (per level): engine +4 km/h top speed and +5% drive force, tyres +4% grip,
-## nitro +10% capacity, weight -2% mass. Reference values map a stat to a full bar.
+## nitro +10% capacity, weight -2% mass. Each bar maps a real value from the slowest stock car to past the fastest
+## maxed one (RANGE), so the bars rank the roster the way the cars really drive (round 3 score: they all looked alike).
+## Acceleration is the measured average 0-100 km/h acceleration (spec_sheet.json t100) times the tuning gain; nitro is
+## the speed a full tank adds in km/h: that acceleration times the nitro's extra drive times the tank length, scaled to
+## the measured burn (NITRO_KMH). The number beside each bar is the same value the bar shows.
 
-const KMH_FULL: float = 320.0
-const ACCEL_FULL: float = 12.8  ## drive force per kg (N/kg) that fills the acceleration bar
-const GRIP_FULL: float = 2.0  ## average peak grip that fills the handling bar
-const NITRO_FULL_S: float = 5.0
 const ENGINE_KMH: float = 4.0
 const ENGINE_FORCE: float = 0.05
 const TYRE_GRIP: float = 0.04
 const NITRO_CAP: float = 0.1
 const WEIGHT_MASS: float = 0.02
-## Value of a full bar in the stat's own unit: bar = value / FULL.
-const FULL: Dictionary = {"speed": KMH_FULL, "accel": ACCEL_FULL, "handling": GRIP_FULL, "nitro": NITRO_FULL_S}
+const KMH_100: float = 100.0 / 3.6  ## 100 km/h in m/s
+## km/h per m/s of drag-free nitro push: the Sable gains +48 km/h 3 s into a burn (ArcadeCar.NITRO_EXTRA_MULT), about
+## half the drag-free 3.6 km/h per m/s, because drag and the nitro speed cap eat the rest.
+const NITRO_KMH: float = 1.8
+## Real value at an empty and at a full bar: km/h, m/s^2 (average 0-100), grip (average peak), km/h (full nitro tank).
+## Full is past the best maxed car (Revenant all 5: 382 km/h, 16.9 m/s^2, 145 km/h of nitro; Sable 1.98 grip), so every
+## upgrade moves its bar.
+const RANGE: Dictionary = {"speed": Vector2(150.0, 390.0), "accel": Vector2(4.0, 17.5), "handling": Vector2(1.0, 2.0), "nitro": Vector2(20.0, 150.0)}
 
 
 ## Returns {speed, accel, handling, nitro} in 0..1. upgrades maps part name to level (0..5).
 static func compute(spec: CarSpec, upgrades: Dictionary) -> Dictionary:
-	var tuned: CarSpec = tuned_spec(spec, upgrades)
-	var top_kmh: float = tuned.top_speed_kmh
-	var mass: float = tuned.mass_kg
-	var force: float = tuned.engine_force
-	var grip: float = (tuned.grip_front + tuned.grip_rear) * 0.5
-	var nitro_s: float = tuned.nitro_capacity_s
-	return {
-		"speed": clampf(top_kmh / KMH_FULL, 0.0, 1.0),
-		"accel": clampf(force / maxf(mass, 1.0) / ACCEL_FULL, 0.0, 1.0),
-		"handling": clampf(grip / GRIP_FULL, 0.0, 1.0),
-		"nitro": clampf(nitro_s / NITRO_FULL_S, 0.0, 1.0),
-	}
+	var v: Dictionary = _measures(spec, upgrades)
+	var out: Dictionary = {}
+	for s: String in RANGE:
+		var r: Vector2 = RANGE[s]
+		out[s] = clampf((float(v[s]) - r.x) / (r.y - r.x), 0.0, 1.0)
+	return out
 
 
-## The same four stats in real units, unclamped: km/h, m/s^2 (drive force per kg), grip (average peak grip), seconds.
+## The numbers beside the bars, unclamped: km/h, m/s^2 (average 0-100 km/h), grip (average peak grip), nitro km/h.
 static func values(spec: CarSpec, upgrades: Dictionary) -> Dictionary:
+	return _measures(spec, upgrades)
+
+
+## What the bars measure, in real units. The 0-100 time is the car's own measurement; a car the sheet does not know (or a
+## test spec with no file) uses its drive force per kg instead, the same order of magnitude.
+static func _measures(spec: CarSpec, upgrades: Dictionary) -> Dictionary:
 	var tuned: CarSpec = tuned_spec(spec, upgrades)
+	var gain: float = (_drive_force(tuned) / maxf(tuned.mass_kg, 1.0)) / maxf(_drive_force(spec) / maxf(spec.mass_kg, 1.0), 0.001)
+	var row: Dictionary = SpecSheet.data().get(spec.resource_path.get_file().get_basename(), {}) if spec.resource_path != "" else {}
+	var base_accel: float = KMH_100 / float(row["t100"]) if row.has("t100") and float(row["t100"]) > 0.0 else _drive_force(spec) / maxf(spec.mass_kg, 1.0)
+	var accel: float = base_accel * gain
 	return {
 		"speed": tuned.top_speed_kmh,
-		"accel": tuned.engine_force / maxf(tuned.mass_kg, 1.0),
+		"accel": accel,
 		"handling": (tuned.grip_front + tuned.grip_rear) * 0.5,
-		"nitro": tuned.nitro_capacity_s,
+		"nitro": accel * (tuned.nitro_force_mult - 1.0) * ArcadeCar.NITRO_EXTRA_MULT * tuned.nitro_capacity_s * NITRO_KMH,
 	}
 
 
 ## Stats after one more level of part, for the upgrade preview. A maxed part returns the current stats.
 static func preview_next(spec: CarSpec, upgrades: Dictionary, part: String) -> Dictionary:
+	return compute(spec, next_levels(upgrades, part))
+
+
+## The upgrade levels with one more level of part (capped at the maximum); upgrades itself is not changed.
+static func next_levels(upgrades: Dictionary, part: String) -> Dictionary:
 	var next: Dictionary = upgrades.duplicate()
 	next[part] = mini(int(upgrades.get(part, 0)) + 1, GameState.MAX_UPGRADE_LEVEL)
-	return compute(spec, next)
+	return next
 
 
 ## A private copy for the player. Never edit the shared CarSpec loaded by rivals or the resource cache.
@@ -67,3 +82,8 @@ static func tuned_spec(spec: CarSpec, upgrades: Dictionary) -> CarSpec:
 	out.nitro_capacity_s *= 1.0 + NITRO_CAP * nit
 	out.mass_kg *= 1.0 - WEIGHT_MASS * wgt
 	return out
+
+
+## Forward force the car can really put down: the traction-control cap when the spec has one (the geared starter), else engine_force.
+static func _drive_force(s: CarSpec) -> float:
+	return minf(s.engine_force, s.drive_force_limit_n) if s.drive_force_limit_n > 0.0 else s.engine_force

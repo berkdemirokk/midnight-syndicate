@@ -20,8 +20,8 @@ const BRANDS: Dictionary = {
 
 ## car id -> brand id, model name (a variant letter or suffix such as R stays part of the model).
 ## Naming conventions per maker:
-##   AEROVANE   coined Italian-sounding words (Vantaro, Aurelion, Cassira, Altessa, Furore)
-##   VEXRON     German word + motorsport trim (Stahl R9, Funke GT-X, Kante GT-R, Falke RS)
+##   AEROVANE   coined Italian-sounding words (Vantaro, Aurelion, Cassira, Lumessa, Furore); not Altessa (a real model name)
+##   VEXRON     German word + motorsport trim (Stahl R9, Funke GT-X, Kante GT, Falke RS); no GT-R (a real maker's mark)
 ##   BLACKRIDGE blunt American nouns (Ironclad, Stampede, Wildfire, Hardline)
 ##   RAVENHOLT  English place, bird and family names (Ashcombe, Halcyon, Windmere, Marlowe)
 ##   KAIROVA    Japanese nature words, optional variant letter (Kagero, Hotaru D, Tenryu R, Kumo)
@@ -32,12 +32,12 @@ const MODELS: Dictionary = {
 	"kestrel_revenant": ["aerovane", "Vantaro"],
 	"bosfor_yildirim": ["aerovane", "Aurelion"],
 	"kestrel_apex": ["aerovane", "Cassira"],
-	"kestrel_vanta": ["aerovane", "Altessa"],
+	"kestrel_vanta": ["aerovane", "Lumessa"],
 	"kestrel_strike": ["aerovane", "Furore"],
 	# VEXRON - aggressive high-performance sports machines
 	"noctra_titan": ["vexron", "Stahl R9"],
 	"noctra_volta": ["vexron", "Funke GT-X"],
-	"kestrel_gtr": ["vexron", "Kante GT-R"],
+	"kestrel_gtr": ["vexron", "Kante GT"],
 	"kestrel_marten": ["vexron", "Falke RS"],
 	# BLACKRIDGE - American muscle
 	"arden_bruiser": ["blackridge", "Ironclad"],
@@ -69,13 +69,14 @@ const MODELS: Dictionary = {
 }
 
 
-## Factory colour of a model when it is not the maker's own paint. Several makers sell look-alike hulls (one vinish.dev
-## body family carries the Aurelion, Vantaro and Kagero; Blackridge's four coupes share a shape), so every model of a
+## Factory colour of a model when it is not the maker's own paint. Several makers sell look-alike hulls (Blackridge's
+## four coupes share a shape), so every model of a
 ## maker gets its own colour and the collection, the rival grid and the thumbnails read as different cars. The ids and
 ## saves are untouched: this is only the default paint of a car the player has not painted (BrandPaint.for_car).
 const MODEL_PAINT: Dictionary = {
+	"noctra_sable": Color(0.11, 0.17, 0.34),  # Kagero: deep navy (its design sheet)
 	"bosfor_yildirim": Color(0.30, 0.32, 0.36),  # Aurelion: titanium with the gold Aerovane calipers
-	"kestrel_vanta": Color(0.96, 0.70, 0.06),  # Altessa: giallo
+	"kestrel_vanta": Color(0.93, 0.92, 0.88),  # Lumessa: pearl white (its design sheet)
 	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
 	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Cassira: verde
 	"noctra_regent": Color(0.05, 0.07, 0.15),  # Marlowe: midnight blue
@@ -91,13 +92,25 @@ const MODEL_PAINT: Dictionary = {
 	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
 	"noctra_titan": Color(0.11, 0.12, 0.13),  # Stahl R9: graphite
 	"noctra_volta": Color(0.88, 0.88, 0.86),  # Funke GT-X: pearl white
-	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT-R: Vexron blue
+	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT: Vexron blue
 	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Vesper Mk I: hyacinth
 	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Belvane Mk I: bottle green
 	"bosfor_moda": Color(0.08, 0.12, 0.27),  # Belvane Mk II: navy
 	"bosfor_pera": Color(0.38, 0.06, 0.07),  # Linnet Mk I: maroon
 	"bosfor_sahil": Color(0.56, 0.70, 0.62),  # Tidewater Mk I: sea foam
 }
+
+## Default rim colour of a model whose wheels are not the plain silver (CarMaterials.DEFAULT_RIM): worn by rivals, the
+## shop and the studio, and the starting rim of a new setup (GameState.default_rim). A rim the player picked wins.
+const MODEL_RIM: Dictionary = {
+	"noctra_sable": Color(0.17, 0.18, 0.20),  # Kagero: dark gunmetal 5-spokes (its design sheet)
+	"kestrel_vanta": Color(0.36, 0.37, 0.39),  # Lumessa: satin gunmetal twisted 5-spokes (its design sheet)
+}
+
+
+static func default_rim(car_id: String) -> Color:
+	return MODEL_RIM.get(car_id, Color("c0c0c0"))
+
 
 static func brand_id(car_id: String) -> String:
 	return str(MODELS[car_id][0]) if MODELS.has(car_id) else ""

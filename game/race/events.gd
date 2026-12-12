@@ -27,7 +27,7 @@ const EVENTS: Array[Dictionary] = [
 	# Feel pass 2026-12-08 (owner): most events race by day or at sunset, night is kept where the event is about the night.
 	# minute against street and muscle cars ("cls" is a comma list): a 352 km/h hypercar never starts on a first-hour grid.
 	# Every ladder event has a "cls" pool (chapters 1-4). Boss races name their rival ("boss_rival", an i18n key).
-	{"id": "ortakoy_night", "tod": "sunset", "laps": 1, "skills": [0.64, 0.62, 0.60], "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
+	{"id": "ortakoy_night", "tod": "sunset", "laps": 1, "skills": [0.78, 0.76, 0.74], "rubber": 0.12, "rubber_gap": 30.0, "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
 	# wharf_sprint stays "street": with traffic on, a muscle rival still wedges in CI (test_event_race, 2 of 4 moving on Linux) even with traffic sensing.
 	{"id": "wharf_sprint", "track": TRACK_BOGAZ, "place": "ortakoy", "tod": "day", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
 	{"id": "neon_strip_circuit", "track": TRACK_BOGAZ, "place": "ortakoy", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78, 0.76], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},

@@ -10,6 +10,7 @@ layout_path = "res://assets/world/istanbul_galata/istanbul_galata_layout.json"
 road_glb = "res://assets/world/istanbul_galata/istanbul_galata_road.glb"
 catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_galata/istanbul_galata_centerline.json"
+lane_lines_m = PackedFloat32Array(-3.5, 0.0, 3.5)
 lamp_district_scale = {
 "bankalar": 1.6,
 "kaldirim": 1.6,
@@ -20,16 +21,17 @@ lamp_district_scale = {
 ambient_color = Color(0.10, 0.11, 0.17, 1)
 ambient_energy = 0.8
 glow_intensity = 0.95
-glow_bloom = 0.15
+glow_bloom = 0.04
 glow_threshold = 1.0
-sky_glow_colour = Color(0.16, 0.09, 0.05, 1)
-sky_mid_colour = Color(0.03, 0.06, 0.20, 1)
+sky_glow_colour = Color(0.2, 0.14, 0.16, 1)
+sky_mid_colour = Color(0.12, 0.2, 0.46, 1)
 moon_energy = 0.4
 night_sky = {
-"sky_saturation": 0.9,
-"zenith_colour": Color(0.01, 0.022, 0.085, 1),
-"glow_energy": 0.55,
-"cloud_strength": 0.4
+"sky_saturation": 1.0,
+"zenith_colour": Color(0.03, 0.06, 0.2, 1),
+"glow_energy": 0.4,
+"cloud_strength": 0.3,
+"moon_energy": 1.2
 }
 lod0_end_m = 50.0
 lod1_end_m = 150.0

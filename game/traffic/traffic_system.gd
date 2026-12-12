@@ -21,6 +21,8 @@ const SPAWN_LANE_CLEAR_M: float = 35.0  ## same-lane spacing at spawn
 const DESPAWN_BEHIND_M: float = 90.0
 const DESPAWN_AHEAD_M: float = 720.0
 const LOST_TIME_S: float = 3.0
+const WEDGED_WANT_MS: float = 3.0  ## a car allowed at least this speed ...
+const WEDGED_SPEED_MS: float = 0.8  ## ... that rolls slower than this is wedged: after LOST_TIME_S it respawns like a lost one
 const SPAWN_TRIES: int = 16
 const WARMUP_TICKS: int = 3
 const CRUISE_MIN_MS: float = 9.0
@@ -169,7 +171,7 @@ func _physics_process(delta: float) -> void:
 		if span.y - span.x > 2.0 * NARROW_KERB_CLEAR_M:
 			lat_target = clampf(lat_target, span.x + NARROW_KERB_CLEAR_M, span.y - NARROW_KERB_CLEAR_M)
 		c.drive(track, delta, want, lat_target)
-		_check_respawn(c, delta)
+		_check_respawn(c, delta, want)
 
 
 func _update_race_cars() -> void:
@@ -219,9 +221,12 @@ func _yield_nudge(c: TrafficCar, i: int) -> float:
 	return signf(c.lat) * LANE_NUDGE_M
 
 
-func _check_respawn(c: TrafficCar, delta: float) -> void:
+func _check_respawn(c: TrafficCar, delta: float, want: float = 0.0) -> void:
 	var d: float = _wrap(c.s - _player_s)
 	var lost: bool = c.lane_err > TrafficCar.LOST_LAT_M or absf(c.global_position.y - track.get_point_at(c.s).y) > 3.0
+	# wedged: free to drive (nothing ahead caps want) but not moving. At the Dolapdere hairpin (R 10 m) a car on the inner lane
+	# pinned itself on the kerb at 0.1 m/s for the rest of the race and the whole field queued behind it at 0-1 km/h
+	lost = lost or (c.hit_t <= 0.0 and want > WEDGED_WANT_MS and absf(c.speed) < WEDGED_SPEED_MS)
 	if lost:
 		_lost_t[c] = float(_lost_t.get(c, 0.0)) + delta
 	else:
