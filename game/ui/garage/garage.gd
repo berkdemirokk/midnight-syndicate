@@ -17,7 +17,7 @@ const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
 const KEY_ORBIT_RATE: float = 1.4  ## rad/s while steer keys are held
 const KEY_ZOOM_RATE: float = 0.6  ## fraction per second while accelerate or brake is held
 const STAGE_SCRIPT: Script = preload("res://ui/showroom/showroom_stage.gd")
-const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_gallery.gd")  ## wave 5: concrete and glass gallery, mezzanine, window skyline, sign wall, softboxes
+const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_workshop.gd")  ## the hidden street-racing hub: an old Istanbul workshop, shutter bay, tool bay, tea corner, lift
 const CAR_ROOF: Script = preload("res://ui/showroom/car_roof.gd")  ## car-specific roof panel (Kagero: satin carbon)
 const ORBIT_MIN_DIST: float = 2.2  ## hard stops; GarageFraming's fill limits (100 % / 60 % of the free rect) decide the real ones per car and angle
 const ORBIT_MAX_DIST: float = 10.5  ## the gallery is 21 m wide and 10.5 m behind the car: the camera stays inside
@@ -68,7 +68,7 @@ const PROBE_STRIP_X: Array[float] = [-2.2, 0.0, 2.2]  ## m off the car's centre 
 const PROBE_STRIP_SIZE: Vector2 = Vector2(1.8, 9.0)  ## across, along the car at rest; the softbox feathers its own edges
 const PROBE_STRIP_ENERGY: float = 1.1
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
-const PLATE_ROUGHNESS: float = 0.22  ## Medium and High: polished plate, the planar mirror carries the car
+const PLATE_ROUGHNESS: float = 0.34  ## Medium and High: polished plate, the planar mirror carries the car
 const PLATE_MIRROR: float = 0.85
 const PLATE_LEVEL: float = 0.07  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car; the showroom (wave5) sits the satin stage darker than the wave4 0.11
 const ROOM_EXPOSURE: float = 1.22  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
@@ -104,7 +104,7 @@ var _hud: GarageHud
 var _select_tw: Tween = null  ## the selection entrance (scale settle); a new pick restarts it
 const SELECT_S: float = 0.7  ## seconds of the selection entrance
 const SELECT_SCALE: float = 0.88  ## a new car starts this small and settles to 1
-const SELECT_SWEEP_YAW: float = 0.55  ## radians the camera sweeps in from when a car is picked
+const SELECT_SWEEP_YAW: float = -0.35  ## radians the camera sweeps in from when a car is picked; negative = from the left, never under the right panel
 const SELECT_SWEEP_PITCH: float = 2.5
 const SELECT_TURN: float = -1.6  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
 const SELECT_TURN_S: float = 0.8
@@ -614,7 +614,7 @@ func _make_turntable() -> Node3D:
 func _plate_material() -> ShaderMaterial:
 	var pm: ShaderMaterial = ShowroomSet.make_floor_material(2.6, 40.0)
 	pm.set_shader_parameter("fade_start", 30.0)
-	pm.set_shader_parameter("albedo_dark", Color(0.045, 0.05, 0.062))
+	pm.set_shader_parameter("albedo_dark", Color(0.1, 0.1, 0.105))  # worn dark steel: a workshop turntable, not a glass stage
 	pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR)
 	pm.set_shader_parameter("pool_radius", STAGE_POOL_RADIUS_M)
 	pm.set_shader_parameter("roughness_base", PLATE_ROUGHNESS)
