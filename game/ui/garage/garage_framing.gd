@@ -31,7 +31,7 @@ static var cache_cars: int = 32  ## silhouettes kept (LRU); the rest are sampled
 const VIEW_FIT: Dictionary = {
 	"front": {"yaws": [3.14159265], "pitch": 2.0, "fov": 30.0, "axis": "h", "lo": 0.65, "hi": 0.80, "want": 0.725},
 	"side": {"yaws": [1.5707963], "pitch": 3.0, "fov": 46.0, "axis": "w", "lo": 0.80, "hi": 0.88, "want": 0.84},
-	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
+	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0, "max_d": 7.5, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
 	"overview": {"yaws": [-2.45, -2.3, -2.15, -2.0, -1.85], "pitch": 3.5, "fov": 40.0, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
 }
 
@@ -156,6 +156,7 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 	var axis: String = spec["axis"]
 	var want: float = spec["want"]
 	var pitch: float = maxf(float(spec["pitch"]) + pitch_off, PITCH_FLOOR) if pitch_off != 0.0 else float(spec["pitch"])
+	max_d = minf(max_d, float(spec.get("max_d", max_d)))  # a view may keep the lens nearer than the room's limit: the rear 3/4 ring has lift posts further out
 	var saved_fov: float = fov_deg
 	var best: Dictionary = {}
 	var best_score: float = -1.0
