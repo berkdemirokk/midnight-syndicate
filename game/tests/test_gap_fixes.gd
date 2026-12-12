@@ -125,6 +125,8 @@ func test_row3_garage_drops_offscreen_thumbnails_and_reloads_them() -> void:
 	if hud == null:
 		await cleanup([g])
 		return
+	hud.go_screen("collection", false)  # the strip shows on the collection screen; hidden, every thumbnail is off screen
+	await frames(4)
 	var total: int = 0
 	for id: String in hud._strip_ids:
 		if ((hud._cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") != null:

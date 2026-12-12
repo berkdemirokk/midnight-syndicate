@@ -151,7 +151,12 @@ func _loop() -> void:
 	check(CarCatalog.race_car_id() == buy_id, "the next race uses the new car")
 
 	# --- back to the menu, SETTINGS ------------------------------------------------------
-	(garage.get_hud().get("_back_btn") as Button).pressed.emit()
+	# BACK climbs one screen at a time (purchase > collection > garage > menu); at most four presses reach the menu
+	for _i: int in 4:
+		if not is_instance_valid(garage) or not garage.is_inside_tree() or Router._busy or tree.current_scene != garage:
+			break
+		(garage.get_hud().get("_back_btn") as Button).pressed.emit()
+		await frames(2)
 	menu = await _wait_scene(MAIN_MENU) as MainMenu
 	check(menu != null, "garage BACK did not return to the menu")
 	if menu == null:
