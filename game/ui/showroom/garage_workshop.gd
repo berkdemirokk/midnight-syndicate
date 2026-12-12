@@ -24,7 +24,7 @@ const SIGN_X: float = 2.6  ## the OTO SERVIS board: over the locker, below the H
 const SIGN_Y: float = 1.28
 const SIGN_W: float = 1.15
 const BENCH_X: float = 5.0  ## the workbench on the back wall
-const LIFT_AT: Vector3 = Vector3(3.6, 0.0, -6.4)  ## against the right wall, in a side bay out of the back-wall sightline  ## two-post lift: centre on the floor
+const LIFT_AT: Vector3 = Vector3(6.2, 0.0, -7.8)  ## against the right wall, in a side bay out of the back-wall sightline  ## two-post lift: centre on the floor
 const LIFT_UP: float = 1.35
 const LIFT_CAR: String = "bosfor_sahil"
 const AMBER: Color = Color(1.0, 0.97, 0.92)  ## the work lamps' LED white (about 5300 K); garage v2 keeps colour for visible sources only
@@ -665,7 +665,7 @@ static func _background_bay(shell: Node3D) -> void:
 	var conc: StandardMaterial3D = _pbr("concrete_wall_006/", Color(0.55, 0.54, 0.52), 0.35, 0.6)
 	var cols := _tool()
 	var guard := _tool()
-	for cx: float in [0.1, 7.5]:
+	for cx: float in [LIFT_AT.x - 2.4, LIFT_AT.x + 2.9]:  # (rear 3/4 cameras of long cars sit in the back-left sector: nothing may stand there)
 		_box(cols, Vector3(cx, ROOM_H * 0.5, LIFT_AT.z + 0.4), Vector3(0.6, ROOM_H, 0.6))
 		_box(guard, Vector3(cx, 0.55, LIFT_AT.z + 0.4), Vector3(0.64, 1.1, 0.64))
 	_commit(shell, "BayColumns", cols, conc)
@@ -975,7 +975,7 @@ static func _label_in(n: Node3D, text: String, pos: Vector3, size_m: float, col:
 static func _floor_props(shell: Node3D) -> void:
 	# a trolley jack and a tool cart in the neighbouring bay's foreground (few props, each one strong)
 	var jack := _tool()
-	var jp := Vector3(LIFT_AT.x - 3.0, 0.0, LIFT_AT.z + 2.3)
+	var jp := Vector3(LIFT_AT.x - 1.4, 0.0, LIFT_AT.z + 2.8)
 	_box(jack, jp + Vector3(0, 0.14, 0), Vector3(0.95, 0.12, 0.3))
 	_box(jack, jp + Vector3(0.35, 0.26, 0), Vector3(0.3, 0.16, 0.22))
 	_cyl(jack, jp + Vector3(-0.1, 0.34, 0), 0.025, 0.7, Basis(Vector3(0, 0, 1), 1.1), -1.0, 8)
@@ -997,9 +997,9 @@ static func _floor_props(shell: Node3D) -> void:
 	_commit(shell, "CartLED", led, _glow(Color(0.2, 0.9, 1.0), 3.0))
 	# a creeper and jack stands by the lift
 	var cr := _tool()
-	_box(cr, Vector3(LIFT_AT.x - 3.2, 0.08, LIFT_AT.z + 1.4), Vector3(0.45, 0.06, 1.0))
+	_box(cr, Vector3(LIFT_AT.x + 2.6, 0.08, LIFT_AT.z + 1.4), Vector3(0.45, 0.06, 1.0))
 	for sz: float in [-0.5, 0.5]:
-		_box(cr, Vector3(LIFT_AT.x - 3.6, 0.2, LIFT_AT.z - 1.2 + sz * 0.5), Vector3(0.22, 0.4, 0.22))
+		_box(cr, Vector3(LIFT_AT.x + 2.9, 0.2, LIFT_AT.z - 1.2 + sz * 0.5), Vector3(0.22, 0.4, 0.22))
 	_commit(shell, "Creeper", cr, _plain(Color(0.12, 0.12, 0.13), 0.6, 0.3))
 
 
