@@ -113,7 +113,9 @@ const TRACK_HOURS: Dictionary = {
 		"night": {"night_env": true, "sun_elevation_deg": 12.5, "sun_azimuth_deg": -60.0, "sun_color": Color(0.62, 0.74, 1.0), "sun_energy": 0.35,
 			"ambient_color": Color(0.12, 0.16, 0.27), "ambient_energy": 1.6, "exposure": 1.0, "tonemap_white": 1.6, "grade_contrast": 1.03, "grade_saturation": 1.06,
 			"glow_threshold": 1.2, "glow_bloom": 0.02, "fog_color": Color(0.03, 0.055, 0.12), "fog_density": 0.3, "fog_aerial": 0.5, "fog_begin_m": 120.0, "fog_end_m": 1400.0,
-			"lamp_energy_scale": 2.4, "lamp_attenuation": 2.0, "lamp_range_scale": 0.8, "lamp_pool_scale": 0.5, "lamp_pool_radius_m": 6.5, "road_sheen": 0.65, "night_sky": {}}},
+			"lamp_energy_scale": 2.4, "lamp_attenuation": 2.0, "lamp_range_scale": 0.8, "lamp_pool_scale": 0.5, "lamp_pool_radius_m": 6.5, "road_sheen": 0.65,
+			# Keep the quay lamps crisp in puddles but scatter them across damp aggregate.
+			"road_reflection": 1.65, "road_damp_reflect": 0.42, "road_reflection_smear": 0.018, "night_sky": {}}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and

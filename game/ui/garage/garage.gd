@@ -766,7 +766,22 @@ func _update_camera(delta: float = -1.0) -> void:
 	var g: Vector3 = _govern(1.0 if delta < 0.0 else 1.0 - exp(-PAN_RATE * delta))
 	_camera.fov = orbit.fov
 	_shift = Vector2(g.y, g.z)
-	_camera.global_transform = GarageFraming.pose_xform(orbit.target, LOOK_SHIFT_M, orbit.yaw + orbit.sway.x, orbit.pitch + orbit.sway.y, g.x, _shift)
+	var pose := GarageFraming.pose_xform(orbit.target, LOOK_SHIFT_M, orbit.yaw + orbit.sway.x, orbit.pitch + orbit.sway.y, g.x, _shift)
+	# Workshop-space clearances to the pillars, mezzanine and lift. Preserve
+	# requested zoom on exit and fit the projected silhouette at the closer lens.
+	var p := pose.origin.rotated(Vector3.UP, -GARAGE_ROOM.ROOM_TURN)
+	var reach := maxf(1.0, absf(p.x) / 9.7)
+	reach = maxf(reach, p.z / 10.25)
+	reach = maxf(reach, minf(-p.x / 7.25, -p.z / 1.55))
+	reach = maxf(reach, minf(p.x / 2.9, -p.z / 6.8))
+	if reach > 1.0 and _framing != null:
+		var yaw := orbit.yaw + orbit.sway.x
+		var pitch := orbit.pitch + orbit.sway.y
+		var d := g.x / reach
+		var aim := _framing.fit_closer(yaw - _pivot.rotation.y, pitch, g.x, d, _shift)
+		_camera.fov = aim.x
+		pose = GarageFraming.pose_xform(orbit.target, LOOK_SHIFT_M, yaw, pitch, d, Vector2(aim.y, aim.z))
+	_camera.global_transform = pose
 
 
 func _keyboard_orbit(delta: float) -> void:

@@ -49,7 +49,7 @@ const POOL_TINT: Color = Color(1.0, 0.5, 0.18)  ## was blue (0.25, 0.45, 1.0)
 @export var halo_glow: float = 0.5
 ## Daylight (no headlights): additive blue on a sunlit road vanished (fx_feel day 2026-12-08, the flames read as two
 ## blue dots). By day the core and halo burn this much brighter; at night the HDR glow carries them as before.
-const DAY_GLOW_MUL: float = 2.2
+const DAY_GLOW_MUL: float = 1.75  ## Preserve colour where the two additive cones overlap.
 var daylight: bool = false
 var wet_road: bool = false  ## set with set_wet_road (CarFx: night roads are wet)
 

@@ -219,6 +219,30 @@ func govern(yaw: float, pitch: float, d0: float, sh0: Vector2, ease: float = 1.0
 	return Vector3(d, sh.x, sh.y)
 
 
+## Keep the original silhouette centre and fill when room geometry limits camera distance.
+## The lens alone cannot restore an off-centre HUD composition, especially at steep pitches.
+func fit_closer(yaw: float, pitch: float, original: float, d: float, sh: Vector2) -> Vector3:
+	var saved := fov_deg
+	var wanted := screen_rect(yaw, pitch, original, sh)
+	var fill := clampf(fill_of(wanted), 0.01, FILL_NEAR)
+	var lens := tan(deg_to_rad(saved) * 0.5) * original / d
+	var centre := vs * 0.5
+	for i: int in 8:
+		fov_deg = rad_to_deg(2.0 * atan(lens))
+		var box := screen_rect(yaw, pitch, d, sh)
+		var scale := fill_of(box) / fill
+		if scale <= 0.0 or behind:
+			break
+		# Changing focal length scales the image about the viewport centre.
+		var error := centre + (box.get_center() - centre) / scale - wanted.get_center()
+		if absf(scale - 1.0) < 0.001 and error.length() < 0.5:
+			break
+		lens *= scale
+		sh += Vector2(error.x, -error.y) * (2.0 * lens / vs.y)
+	fov_deg = saved
+	return Vector3(rad_to_deg(2.0 * atan(lens)), sh.x, sh.y)
+
+
 ## Points of the shown car's visible meshes (no collision or mirror-only copies) in the rest frame: `base` places the car's
 ## own frame (stand at rest, car turned as spawned). One point per VOXEL_M cell.
 static func collect(car: Node3D, base: Transform3D, mirror_bit: int) -> PackedVector3Array:
