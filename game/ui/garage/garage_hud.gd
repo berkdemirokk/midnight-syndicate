@@ -802,7 +802,7 @@ func _arrow(kind: String, node_name: String, dir: int) -> Button:
 	b.add_theme_color_override("icon_pressed_color", MSTheme.ACCENT)
 	b.add_theme_color_override("icon_focus_color", MSTheme.PEARL)
 	b.add_theme_color_override("icon_disabled_color", MSTheme.tint(MSTheme.STEEL, 0.25))
-	b.custom_minimum_size = Vector2(maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.75), _card_h())
+	b.custom_minimum_size = Vector2(maxf(MSTheme.px(56.0), MSTheme.button_h() if MSTheme.phone else MSTheme.button_h() * 0.75), _card_h())  # a touch target is 44 pt in both directions
 	b.focus_mode = Control.FOCUS_ALL
 	b.pressed.connect(func() -> void:
 		car_step_pressed.emit(dir)
@@ -943,7 +943,7 @@ func _build_panel(ins: Vector4) -> void:
 	var pb: Button = _arrow("back", "PanelBack", 0)
 	for c: Dictionary in pb.pressed.get_connections():
 		pb.pressed.disconnect(c["callable"])
-	pb.custom_minimum_size = Vector2(maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.75), maxf(MSTheme.px(56.0), MSTheme.button_h()))
+	pb.custom_minimum_size = Vector2(maxf(MSTheme.px(56.0), MSTheme.button_h() if MSTheme.phone else MSTheme.button_h() * 0.75), maxf(MSTheme.px(56.0), MSTheme.button_h()))
 	pb.pressed.connect(back_screen)
 	head.add_child(pb)
 	_panel_title = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_TITLE), MSTheme.PEARL)
@@ -1119,6 +1119,7 @@ func go_screen(screen: String, animate: bool = true) -> void:
 		_chip_box.visible = screen != "purchase"  # the pill carries the status there
 	if not _state.is_empty():
 		_refresh_car(_state)
+	_fit_stat_labels.call_deferred()  # the head's width differs per screen
 	if changed and animate and is_inside_tree():
 		var target: Control = _panel if sub else (_entries if screen == "garage" else null)
 		if target != null:
@@ -1255,10 +1256,11 @@ func _build_paint_page() -> Control:
 	fin_row.name = "Finish"
 	fin_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	for f: String in CarMaterials.FINISHES:
-		var fb: Button = _button("garage.finish_" + f, Vector2(0.0, maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.7)))
+		var fb: Button = _button("garage.finish_" + f, Vector2(0.0, maxf(MSTheme.px(56.0), MSTheme.button_h() if MSTheme.phone else MSTheme.button_h() * 0.7)))
 		fb.name = "Finish_" + f
 		fb.theme_type_variation = &"GhostButton"
 		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.custom_minimum_size.x = MSTheme.button_h() if MSTheme.phone else 0.0
 		fb.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL)))
 		fb.pressed.connect(func() -> void: finish_pressed.emit(f))
 		fin_row.add_child(fb)
@@ -1854,6 +1856,24 @@ func _refresh_stats(state: Dictionary) -> void:
 		# the number's own gain (a bar is no longer value / full): nothing when the number does not move
 		var gain: float = float(preview_raw.get(s, 0.0)) - float(raw.get(s, 0.0))
 		d.text = ""
+	_fit_stat_labels.call_deferred()
+
+
+## The stat name (MAKS. HIZ, TOP SPEED, MANEIG) shares its row with the value and the "→356" gain: when the row has less room
+## than the word, the word shrinks (to 70 %) instead of being cut off.
+func _fit_stat_labels() -> void:
+	for s: String in STATS:
+		var lab: Label = _stat_labels.get(s) as Label
+		if lab == null or not is_instance_valid(lab) or lab.size.x <= 0.0:
+			continue
+		if not lab.has_meta("base_px"):
+			lab.set_meta("base_px", lab.get_theme_font_size("font_size"))
+		var base: int = int(lab.get_meta("base_px"))
+		var font: Font = lab.get_theme_font("font")
+		var px: int = base
+		while px > int(base * 0.7) and font.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > lab.size.x:
+			px -= 1
+		lab.add_theme_font_size_override("font_size", px)
 
 
 ## Bar and number glide from the old to the new value (the purchase beat: ~0.5 s, expo ease-out).

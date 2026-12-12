@@ -109,3 +109,95 @@ func test_phone_garage_pages_fit() -> void:
 			sv.queue_free()
 			await frames(1)
 	_end()
+
+
+## Directive #016 audit: every critical screen at the four shipped sizes in all four languages has no clipped Label or
+## Button text, no enabled button outside the safe rect, and no touch target under 44 pt (124 px at the 1080 px base on a phone or tablet, 44 px on desktop; the iPad is a mobile build).
+## [viewport in the 1080 px base canvas the stretch gives a device (canvas_items, expand), phone profile, touch floor, notch]:
+## 1334x750 -> 1920x1080, 2556x1179 -> 2341x1080 with the notch and home bar, 1920x1080 desktop, 2048x1536 iPad -> 1920x1440.
+const AUDIT_SIZES: Array = [[Vector2i(1920, 1080), true, 124.0, false], [Vector2i(2341, 1080), true, 124.0, true], [Vector2i(1920, 1080), false, 44.0, false], [Vector2i(1920, 1440), true, 124.0, false]]
+const NOTCH: Vector4 = Vector4(162.0, 0.0, 162.0, 58.0)  ## 177/177/63 window px of the 2556x1179 notch, at the 1080/1179 canvas scale
+const GARAGE_SCREENS: Array[String] = ["garage", "collection", "modify", "upgrades", "paint", "rims", "purchase"]
+var _audit_log: Array[String] = []
+
+
+func _audit_node(node: Node, tag: String, size: Vector2i, touch: float) -> void:
+	var ins: Vector4 = MSTheme.safe_insets()
+	var safe := Rect2(Vector2(ins.x, ins.y), Vector2(size) - Vector2(ins.x + ins.z, ins.y + ins.w))
+	var res: Dictionary = Fit.audit(node, safe, touch)
+	for k: String in ["text", "safe", "touch"]:
+		for line: String in (res[k] as Array).slice(0, 5):
+			_audit_log.append("%s [%s] %s" % [tag, k, line])
+
+
+func test_audit_every_critical_screen() -> void:
+	_begin()
+	_audit_log.clear()
+	for spec: Array in AUDIT_SIZES:
+		var size: Vector2i = spec[0]
+		MSTheme.set_phone(spec[1])
+		MSTheme.safe_override = NOTCH if spec[3] else Vector4.ZERO
+		for lang: String in ["tr", "en", "es", "ca"]:
+			Settings.set_language(lang)
+			for screen: String in ["main_menu", "pause", "results"]:
+				var node: Control = (load(SCREENS[screen]) as PackedScene).instantiate() as Control
+				var sv: SubViewport = Fit.host(tree, node, size)
+				await frames(4)
+				if node is PauseMenu:
+					node.visible = true
+				elif node is ResultsScreen:
+					var res: ResultsScreen = node as ResultsScreen
+					res.set_event_id("ortakoy_night")
+					res.show_results([{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 20.0, "is_player": true}], {"cash": 13200, "rep": 150, "stars": 3, "xp": 150, "level": 2, "level_up": true})
+					res.visible = true
+					await frames(4)
+				_audit_node(node, "%s %s %s%s" % [screen, lang, size, " phone" if spec[1] else " desktop"], size, float(spec[2]))
+				sv.queue_free()
+				await frames(1)
+			var sv_h := SubViewport.new()  # the race HUD over a mock race
+			sv_h.size = size
+			sv_h.disable_3d = true
+			tree.root.add_child(sv_h)
+			var race = load("res://devtools/scenarios/ui_mock_race.gd").new()
+			var car := ArcadeCar.new()
+			race.rivals.append(car)
+			race.fake_progress[car.get_instance_id()] = 0.4
+			race.fake_cars = 6
+			race.fake_position = 12
+			race.fake_lap = 2
+			race.total_laps = 3
+			race.fake_best = 62.4
+			race.fake_lap_time = 31.0
+			var hud_r: RaceHUD = (load("res://ui/hud/race_hud.tscn") as PackedScene).instantiate() as RaceHUD
+			sv_h.add_child(hud_r)
+			await frames(2)
+			hud_r.bind(car, race, null)
+			car.speed_kmh = 187.0
+			await frames(4)
+			_audit_node(hud_r, "race_hud %s %s%s" % [lang, size, " phone" if spec[1] else " desktop"], size, float(spec[2]))
+			sv_h.queue_free()
+			await frames(1)
+			var sv2 := SubViewport.new()
+			sv2.size = size
+			tree.root.add_child(sv2)
+			var g: Node3D = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate() as Node3D
+			sv2.add_child(g)
+			await frames(4)
+			var hud: GarageHud = g.get_hud()
+			for gs: String in GARAGE_SCREENS:
+				if gs == "purchase":
+					for i: int in 12:  # stand on a car the player does not own
+						if not bool(hud._state.get("owned", true)):
+							break
+						g.step_car(1)
+						await frames(3)
+				hud.go_screen(gs, false)
+				await frames(3)
+				_audit_node(hud, "garage/%s %s %s%s" % [gs, lang, size, " phone" if spec[1] else " desktop"], size, float(spec[2]))
+			sv2.queue_free()
+			await frames(1)
+	MSTheme.safe_override = Vector4.ZERO
+	_end()
+	for line: String in _audit_log:
+		print("AUDIT ", line)
+	check(_audit_log.is_empty(), "%d UI audit violations (first: %s)" % [_audit_log.size(), "; ".join(_audit_log.slice(0, 3))])
