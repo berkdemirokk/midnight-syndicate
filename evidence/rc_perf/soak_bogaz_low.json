@@ -1,0 +1,956 @@
+{
+  "adapter": "NVIDIA GeForce RTX 5060 Ti",
+  "car": "noctra_sable",
+  "compile_events": [
+    {
+      "any_hit_ago_frames": -1,
+      "brake": 0.0,
+      "camera_mode": "HOOD",
+      "cars": [
+        {
+          "dist_m": 6.5,
+          "i": 0,
+          "lod": 1,
+          "player": false
+        },
+        {
+          "dist_m": 4.8,
+          "i": 1,
+          "lod": 1,
+          "player": false
+        },
+        {
+          "dist_m": 32.5,
+          "i": 2,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 55.6,
+          "i": 3,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 57.2,
+          "i": 4,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 0.0,
+          "i": 5,
+          "lod": 0,
+          "player": true
+        }
+      ],
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 1,
+        "surface": 0,
+        "total": 1
+      },
+      "draw_calls": 123,
+      "drift": false,
+      "finish_banner": false,
+      "gear": 5,
+      "headlights_on": true,
+      "hit_ago_frames": -1,
+      "lamps_on": true,
+      "lod_changes": [],
+      "nearest_rival_m": 4.8,
+      "nitro": false,
+      "particles_emitting": {
+        "by_parent": {},
+        "total": 0
+      },
+      "phase": "race",
+      "pos": [
+        229.2,
+        0.6,
+        284.8
+      ],
+      "race": "render_01",
+      "race_state": "RACING",
+      "race_time_s": 14.0,
+      "results_up": false,
+      "rivals_braking": 3,
+      "rivals_drifting": 0,
+      "rivals_nitro": 0,
+      "speed_kmh": 127.0,
+      "t_s": 22.72,
+      "wall_ms": 16.43
+    },
+    {
+      "any_hit_ago_frames": -1,
+      "brake": 0.0,
+      "camera_mode": "HOOD",
+      "cars": [
+        {
+          "dist_m": 6.3,
+          "i": 0,
+          "lod": 1,
+          "player": false
+        },
+        {
+          "dist_m": 6.4,
+          "i": 1,
+          "lod": 1,
+          "player": false
+        },
+        {
+          "dist_m": 35.1,
+          "i": 2,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 56.7,
+          "i": 3,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 59.1,
+          "i": 4,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 0.0,
+          "i": 5,
+          "lod": 0,
+          "player": true
+        }
+      ],
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 1,
+        "surface": 0,
+        "total": 1
+      },
+      "draw_calls": 139,
+      "drift": false,
+      "finish_banner": false,
+      "gear": 5,
+      "headlights_on": true,
+      "hit_ago_frames": -1,
+      "lamps_on": true,
+      "lod_changes": [],
+      "nearest_rival_m": 6.3,
+      "nitro": false,
+      "particles_emitting": {
+        "by_parent": {},
+        "total": 0
+      },
+      "phase": "race",
+      "pos": [
+        217.7,
+        0.6,
+        292.5
+      ],
+      "race": "render_01",
+      "race_state": "RACING",
+      "race_time_s": 14.38,
+      "results_up": false,
+      "rivals_braking": 2,
+      "rivals_drifting": 0,
+      "rivals_nitro": 0,
+      "speed_kmh": 131.0,
+      "t_s": 23.11,
+      "wall_ms": 16.81
+    },
+    {
+      "any_hit_ago_frames": -1,
+      "brake": 0.0,
+      "camera_mode": "HOOD",
+      "cars": [
+        {
+          "dist_m": 51.5,
+          "i": 0,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 71.7,
+          "i": 1,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 95.0,
+          "i": 2,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 104.0,
+          "i": 3,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 126.7,
+          "i": 4,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 0.0,
+          "i": 5,
+          "lod": 0,
+          "player": true
+        }
+      ],
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 1,
+        "surface": 0,
+        "total": 1
+      },
+      "draw_calls": 134,
+      "drift": false,
+      "finish_banner": false,
+      "gear": 5,
+      "headlights_on": true,
+      "hit_ago_frames": -1,
+      "lamps_on": true,
+      "lod_changes": [],
+      "nearest_rival_m": 51.5,
+      "nitro": false,
+      "particles_emitting": {
+        "by_parent": {},
+        "total": 0
+      },
+      "phase": "race",
+      "pos": [
+        -263.0,
+        1.5,
+        84.0
+      ],
+      "race": "render_01",
+      "race_state": "RACING",
+      "race_time_s": 28.5,
+      "results_up": false,
+      "rivals_braking": 3,
+      "rivals_drifting": 0,
+      "rivals_nitro": 0,
+      "speed_kmh": 147.0,
+      "t_s": 37.22,
+      "wall_ms": 16.87
+    },
+    {
+      "any_hit_ago_frames": -1,
+      "brake": 0.0,
+      "camera_mode": "HOOD",
+      "cars": [
+        {
+          "dist_m": 76.9,
+          "i": 0,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 107.1,
+          "i": 1,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 130.0,
+          "i": 2,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 137.8,
+          "i": 3,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 161.5,
+          "i": 4,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 0.0,
+          "i": 5,
+          "lod": 0,
+          "player": true
+        }
+      ],
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 2,
+        "surface": 0,
+        "total": 2
+      },
+      "draw_calls": 153,
+      "drift": false,
+      "finish_banner": false,
+      "gear": 5,
+      "headlights_on": true,
+      "hit_ago_frames": -1,
+      "lamps_on": true,
+      "lod_changes": [],
+      "nearest_rival_m": 76.9,
+      "nitro": false,
+      "particles_emitting": {
+        "by_parent": {},
+        "total": 0
+      },
+      "phase": "race",
+      "pos": [
+        -271.0,
+        0.6,
+        -45.9
+      ],
+      "race": "render_01",
+      "race_state": "RACING",
+      "race_time_s": 31.03,
+      "results_up": false,
+      "rivals_braking": 0,
+      "rivals_drifting": 0,
+      "rivals_nitro": 2,
+      "speed_kmh": 227.1,
+      "t_s": 39.76,
+      "wall_ms": 16.78
+    },
+    {
+      "any_hit_ago_frames": -1,
+      "brake": 0.0,
+      "camera_mode": "HOOD",
+      "cars": [
+        {
+          "dist_m": 85.7,
+          "i": 0,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 121.7,
+          "i": 1,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 152.0,
+          "i": 2,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 155.8,
+          "i": 3,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 180.2,
+          "i": 4,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 0.0,
+          "i": 5,
+          "lod": 0,
+          "player": true
+        }
+      ],
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 2,
+        "surface": 0,
+        "total": 2
+      },
+      "draw_calls": 172,
+      "drift": false,
+      "finish_banner": false,
+      "gear": 5,
+      "headlights_on": true,
+      "hit_ago_frames": -1,
+      "lamps_on": true,
+      "lod_changes": [],
+      "nearest_rival_m": 85.7,
+      "nitro": true,
+      "particles_emitting": {
+        "by_parent": {},
+        "total": 0
+      },
+      "phase": "race",
+      "pos": [
+        39.6,
+        0.5,
+        -392.3
+      ],
+      "race": "render_01",
+      "race_state": "RACING",
+      "race_time_s": 42.65,
+      "results_up": false,
+      "rivals_braking": 0,
+      "rivals_drifting": 0,
+      "rivals_nitro": 0,
+      "speed_kmh": 200.5,
+      "t_s": 51.37,
+      "wall_ms": 16.28
+    },
+    {
+      "any_hit_ago_frames": -1,
+      "brake": 0.5,
+      "camera_mode": "ORBIT",
+      "cars": [
+        {
+          "dist_m": 110.3,
+          "i": 0,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 158.4,
+          "i": 1,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 187.2,
+          "i": 2,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 204.2,
+          "i": 3,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 232.1,
+          "i": 4,
+          "lod": 3,
+          "player": false
+        },
+        {
+          "dist_m": 0.0,
+          "i": 5,
+          "lod": 0,
+          "player": true
+        }
+      ],
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 1,
+        "surface": 0,
+        "total": 1
+      },
+      "draw_calls": 99,
+      "drift": false,
+      "finish_banner": true,
+      "gear": 4,
+      "headlights_on": true,
+      "hit_ago_frames": -1,
+      "lamps_on": true,
+      "lod_changes": [],
+      "nearest_rival_m": 110.3,
+      "nitro": false,
+      "particles_emitting": {
+        "by_parent": {},
+        "total": 0
+      },
+      "phase": "finish",
+      "pos": [
+        330.3,
+        0.5,
+        -82.7
+      ],
+      "race": "render_01",
+      "race_state": "FINISHED",
+      "race_time_s": 53.83,
+      "results_up": true,
+      "rivals_braking": 5,
+      "rivals_drifting": 0,
+      "rivals_nitro": 0,
+      "speed_kmh": 129.1,
+      "t_s": 64.61,
+      "wall_ms": 30.36
+    }
+  ],
+  "compiles_after_go": 8,
+  "cpu": "AMD Ryzen 5 7600 6-Core Processor",
+  "frames_total": 5290,
+  "godot": "4.7.2-stable (official)",
+  "grid": 6,
+  "laps": 1,
+  "machine": "Windows 11 dev PC, NVIDIA RTX 5060 Ti 8 GB, Godot 4.7.2. Desktop numbers, not a phone.",
+  "minute_memory": [
+    {
+      "minute": 0,
+      "nodes": 5345,
+      "objects": 11891,
+      "orphan_nodes": 0,
+      "resources": 1578,
+      "static_mb": 2000.35,
+      "video_mem_mb": 0.0
+    },
+    {
+      "minute": 1,
+      "nodes": 4635,
+      "objects": 11192,
+      "orphan_nodes": 0,
+      "resources": 1583,
+      "static_mb": 2021.6,
+      "video_mem_mb": 331.51
+    }
+  ],
+  "mode": "render",
+  "per_minute": [
+    {
+      "frame_ms_max": 70.4,
+      "frame_ms_p50": 16.67,
+      "frame_ms_p95": 16.67,
+      "frame_ms_p99": 16.67,
+      "frames": 3510,
+      "frames_over_33ms": 3,
+      "minute": 0
+    },
+    {
+      "frame_ms_max": 72.88,
+      "frame_ms_p50": 16.67,
+      "frame_ms_p95": 16.67,
+      "frame_ms_p99": 16.67,
+      "frames": 1780,
+      "frames_over_33ms": 7,
+      "minute": 1
+    }
+  ],
+  "per_minute_race": [
+    {
+      "frame_ms_max": 49.49,
+      "frame_ms_p50": 16.66,
+      "frame_ms_p95": 17.22,
+      "frame_ms_p99": 25.58,
+      "frames": 3075,
+      "frames_over_33ms": 1,
+      "minute": 0
+    },
+    {
+      "frame_ms_max": 32.42,
+      "frame_ms_p50": 16.52,
+      "frame_ms_p95": 27.6,
+      "frame_ms_p99": 30.97,
+      "frames": 1016,
+      "frames_over_33ms": 0,
+      "minute": 1
+    }
+  ],
+  "per_phase": {
+    "countdown": {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 0,
+        "surface": 0,
+        "total": 0
+      },
+      "frame_ms_max": 30.42,
+      "frame_ms_p50": 16.66,
+      "frame_ms_p95": 27.76,
+      "frame_ms_p99": 28.53,
+      "frames": 422,
+      "frames_over_33ms": 0
+    },
+    "finish": {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 1,
+        "surface": 0,
+        "total": 1
+      },
+      "frame_ms_max": 52.88,
+      "frame_ms_p50": 16.53,
+      "frame_ms_p95": 29.68,
+      "frame_ms_p99": 31.9,
+      "frames": 270,
+      "frames_over_33ms": 1
+    },
+    "load": {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 43,
+        "specialization": 0,
+        "surface": 0,
+        "total": 43
+      },
+      "frame_ms_max": 2833.86,
+      "frame_ms_p50": 2833.86,
+      "frame_ms_p95": 2833.86,
+      "frame_ms_p99": 2833.86,
+      "frames": 1,
+      "frames_over_33ms": 1
+    },
+    "race": {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 7,
+        "surface": 0,
+        "total": 7
+      },
+      "frame_ms_max": 49.49,
+      "frame_ms_p50": 16.65,
+      "frame_ms_p95": 25.22,
+      "frame_ms_p99": 28.34,
+      "frames": 4091,
+      "frames_over_33ms": 1
+    },
+    "teardown": {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 0,
+        "surface": 0,
+        "total": 0
+      },
+      "frame_ms_max": 66.54,
+      "frame_ms_p50": 16.57,
+      "frame_ms_p95": 31.16,
+      "frame_ms_p99": 66.54,
+      "frames": 59,
+      "frames_over_33ms": 2
+    },
+    "warmup": {
+      "compiles": {
+        "canvas": 7,
+        "draw": 116,
+        "mesh": 48,
+        "specialization": 511,
+        "surface": 281,
+        "total": 963
+      },
+      "frame_ms_max": 213.7,
+      "frame_ms_p50": 5.99,
+      "frame_ms_p95": 8.93,
+      "frame_ms_p99": 19.84,
+      "frames": 447,
+      "frames_over_33ms": 3
+    }
+  },
+  "preset": "low",
+  "races": [
+    {
+      "after_free": {
+        "nodes": 33,
+        "objects": 2277,
+        "orphan_nodes": 0,
+        "resources": 403,
+        "static_mb": 1978.13,
+        "video_mem_mb": 227.92
+      },
+      "at_finish": {
+        "nodes": 4652,
+        "objects": 11351,
+        "orphan_nodes": 0,
+        "resources": 1586,
+        "static_mb": 2044.63,
+        "video_mem_mb": 365.98
+      },
+      "before": {
+        "nodes": 23,
+        "objects": 1767,
+        "orphan_nodes": 0,
+        "resources": 185,
+        "static_mb": 1895.13,
+        "video_mem_mb": 0.0
+      },
+      "compiles_after_go": 8,
+      "focus_pauses": 2,
+      "load_ms": 3946,
+      "phase_compiles": {
+        "countdown": {
+          "canvas": 0,
+          "draw": 0,
+          "mesh": 0,
+          "specialization": 0,
+          "surface": 0,
+          "total": 0
+        },
+        "finish": {
+          "canvas": 0,
+          "draw": 0,
+          "mesh": 0,
+          "specialization": 1,
+          "surface": 0,
+          "total": 1
+        },
+        "race": {
+          "canvas": 0,
+          "draw": 0,
+          "mesh": 0,
+          "specialization": 7,
+          "surface": 0,
+          "total": 7
+        },
+        "warmup": {
+          "canvas": 7,
+          "draw": 89,
+          "mesh": 48,
+          "specialization": 392,
+          "surface": 240,
+          "total": 776
+        }
+      },
+      "player_position": 1,
+      "race_time_s": 53.83,
+      "tag": "render_01",
+      "ticks": 3517,
+      "timed_out": false,
+      "warmup_stats": {
+        "base_views": 37,
+        "elapsed_s": 1.475,
+        "extra_views": 0,
+        "jobs_done": 222,
+        "jobs_planned": 222,
+        "patterns_covered": 0,
+        "patterns_missed": 0,
+        "states": 6,
+        "survey_ms": 0.0
+      }
+    },
+    {
+      "after_free": {
+        "nodes": 33,
+        "objects": 2292,
+        "orphan_nodes": 0,
+        "resources": 405,
+        "static_mb": 1979.87,
+        "video_mem_mb": 233.72
+      },
+      "at_finish": {
+        "nodes": 4635,
+        "objects": 11256,
+        "orphan_nodes": 0,
+        "resources": 1587,
+        "static_mb": 2045.4,
+        "video_mem_mb": 369.54
+      },
+      "before": {
+        "nodes": 33,
+        "objects": 2278,
+        "orphan_nodes": 0,
+        "resources": 403,
+        "static_mb": 1978.14,
+        "video_mem_mb": 227.92
+      },
+      "compiles_after_go": 0,
+      "focus_pauses": 0,
+      "load_ms": 3094,
+      "phase_compiles": {
+        "countdown": {
+          "canvas": 0,
+          "draw": 0,
+          "mesh": 0,
+          "specialization": 0,
+          "surface": 0,
+          "total": 0
+        },
+        "load": {
+          "canvas": 0,
+          "draw": 0,
+          "mesh": 43,
+          "specialization": 0,
+          "surface": 0,
+          "total": 43
+        },
+        "race": {
+          "canvas": 0,
+          "draw": 0,
+          "mesh": 0,
+          "specialization": 0,
+          "surface": 0,
+          "total": 0
+        },
+        "warmup": {
+          "canvas": 0,
+          "draw": 27,
+          "mesh": 0,
+          "specialization": 119,
+          "surface": 41,
+          "total": 187
+        }
+      },
+      "player_position": null,
+      "race_time_s": 15.88,
+      "tag": "render_02",
+      "ticks": 1249,
+      "timed_out": true,
+      "warmup_stats": {
+        "base_views": 37,
+        "elapsed_s": 1.59,
+        "extra_views": 0,
+        "jobs_done": 222,
+        "jobs_planned": 222,
+        "patterns_covered": 0,
+        "patterns_missed": 0,
+        "states": 6,
+        "survey_ms": 0.0
+      }
+    }
+  ],
+  "renderer": "mobile",
+  "run_minutes_target": 1.5,
+  "screen_refresh_hz": 180.061004638672,
+  "slow_frames": [
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 48,
+        "specialization": 0,
+        "surface": 0,
+        "total": 48
+      },
+      "delta_ms": 70.4,
+      "draw_calls": 0,
+      "phase": "warmup",
+      "race": "render_01",
+      "t_s": 3.73,
+      "wall_ms": 70.4
+    },
+    {
+      "compiles": {
+        "canvas": 7,
+        "draw": 51,
+        "mesh": 0,
+        "specialization": 72,
+        "surface": 240,
+        "total": 370
+      },
+      "delta_ms": 65.21,
+      "draw_calls": 811,
+      "phase": "warmup",
+      "race": "render_01",
+      "t_s": 3.87,
+      "wall_ms": 133.65
+    },
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 0,
+        "surface": 0,
+        "total": 0
+      },
+      "delta_ms": 33.33,
+      "draw_calls": 168,
+      "phase": "race",
+      "race": "render_01",
+      "t_s": 47.87,
+      "wall_ms": 49.49
+    },
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 0,
+        "surface": 0,
+        "total": 0
+      },
+      "delta_ms": 16.67,
+      "draw_calls": 191,
+      "phase": "finish",
+      "race": "render_01",
+      "t_s": 62.59,
+      "wall_ms": 52.88
+    },
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 0,
+        "surface": 0,
+        "total": 0
+      },
+      "delta_ms": 33.33,
+      "draw_calls": 1,
+      "phase": "teardown",
+      "race": "render_01",
+      "t_s": 65.61,
+      "wall_ms": 45.63
+    },
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 43,
+        "specialization": 0,
+        "surface": 0,
+        "total": 43
+      },
+      "delta_ms": 16.67,
+      "draw_calls": 1,
+      "phase": "load",
+      "race": "render_02",
+      "t_s": 68.91,
+      "wall_ms": 2833.86
+    },
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 18,
+        "mesh": 0,
+        "specialization": 20,
+        "surface": 41,
+        "total": 79
+      },
+      "delta_ms": 72.88,
+      "draw_calls": 752,
+      "phase": "warmup",
+      "race": "render_02",
+      "t_s": 69.13,
+      "wall_ms": 213.7
+    },
+    {
+      "compiles": {
+        "canvas": 0,
+        "draw": 0,
+        "mesh": 0,
+        "specialization": 0,
+        "surface": 0,
+        "total": 0
+      },
+      "delta_ms": 16.67,
+      "draw_calls": 119,
+      "phase": "teardown",
+      "race": "render_02",
+      "t_s": 90.06,
+      "wall_ms": 66.54
+    }
+  ],
+  "time_of_day": "night",
+  "track": "istanbul_bogaz.tscn",
+  "vsync_note": "frame cap is project run/max_fps=60 (project.godot), not vsync; vsync left at project default; frame times are real frame deltas",
+  "wall_seconds": 90.5
+}
