@@ -915,55 +915,9 @@ func _icon_tex(kind: String, px: int) -> Texture2D:
 	return _line_icon_texture(kind, px)
 
 
-## Rasterises a simple line icon (same shapes as ui_icon.gd) into an Image, pearl on transparent.
+## The line icon of ui_icon.gd as a pearl texture (Button.icon and the part rows take it). The "nitro" part is the canister.
 static func _line_icon_texture(kind: String, px: int) -> ImageTexture:
-	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var col := Color(0.957, 0.957, 0.957)
-	var w: int = maxi(2, px / 12)
-	var pts: Array = []
-	match kind:
-		"back":
-			pts = [[Vector2(0.62, 0.15), Vector2(0.28, 0.5), Vector2(0.62, 0.85)]]
-		"upgrade":
-			pts = [[Vector2(0.15, 0.55), Vector2(0.5, 0.25), Vector2(0.85, 0.55)], [Vector2(0.15, 0.85), Vector2(0.5, 0.55), Vector2(0.85, 0.85)]]
-		"brush":
-			pts = [[Vector2(0.88, 0.1), Vector2(0.45, 0.55)], [Vector2(0.42, 0.55), Vector2(0.2, 0.9)], [Vector2(0.3, 0.6), Vector2(0.14, 0.88)]]
-		"engine":  # a lightning bolt: power
-			pts = [[Vector2(0.6, 0.08), Vector2(0.28, 0.55), Vector2(0.52, 0.55), Vector2(0.4, 0.92), Vector2(0.74, 0.42), Vector2(0.5, 0.42), Vector2(0.6, 0.08)]]
-		"tires":  # tyre and hub
-			for r: float in [0.42, 0.2]:
-				var ring2: Array = []
-				for i in 33:
-					var a2: float = TAU * float(i) / 32.0
-					ring2.append(Vector2(0.5, 0.5) + Vector2(cos(a2), sin(a2)) * r)
-				pts.append(ring2)
-		"nitro":  # the bottle
-			pts = [[Vector2(0.32, 0.92), Vector2(0.32, 0.38), Vector2(0.42, 0.28), Vector2(0.42, 0.12), Vector2(0.58, 0.12), Vector2(0.58, 0.28), Vector2(0.68, 0.38), Vector2(0.68, 0.92), Vector2(0.32, 0.92)], [Vector2(0.32, 0.55), Vector2(0.68, 0.55)]]
-		"weight":  # a feather-light arrow down onto a bar: less mass
-			pts = [[Vector2(0.5, 0.1), Vector2(0.5, 0.68)], [Vector2(0.28, 0.46), Vector2(0.5, 0.68), Vector2(0.72, 0.46)], [Vector2(0.14, 0.88), Vector2(0.86, 0.88)]]
-		"rim":
-			var ring: Array = []
-			for i in 33:
-				var a: float = TAU * float(i) / 32.0
-				ring.append(Vector2(0.5, 0.5) + Vector2(cos(a), sin(a)) * 0.42)
-			pts.append(ring)
-			for i in 5:
-				var a: float = -PI * 0.5 + TAU * float(i) / 5.0
-				pts.append([Vector2(0.5, 0.5) + Vector2(cos(a), sin(a)) * 0.12, Vector2(0.5, 0.5) + Vector2(cos(a), sin(a)) * 0.4])
-	for line in pts:
-		for k in (line as Array).size() - 1:
-			var a: Vector2 = (line[k] as Vector2) * float(px)
-			var b2: Vector2 = (line[k + 1] as Vector2) * float(px)
-			var steps: int = int(a.distance_to(b2)) + 1
-			for t in steps + 1:
-				var p: Vector2 = a.lerp(b2, float(t) / float(steps))
-				for oy in range(-w / 2, w / 2 + 1):
-					for ox in range(-w / 2, w / 2 + 1):
-						var q := Vector2i(int(p.x) + ox, int(p.y) + oy)
-						if q.x >= 0 and q.y >= 0 and q.x < px and q.y < px:
-							img.set_pixel(q.x, q.y, col)
-	return ImageTexture.create_from_image(img)
+	return ICON.texture("bottle" if kind == "nitro" else kind, px, MSTheme.PEARL)
 
 
 ## The free swatches, then the colours of the paint packs the player bought (IAPService).

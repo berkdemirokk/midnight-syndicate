@@ -12,8 +12,8 @@ const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
 const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
 const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: primary action, accent, progress
 const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #B82A1C pressed red
-const TITANIUM: Color = Color(0.769, 0.784, 0.808)  ## #C4C8CE secondary text, hairlines, inactive icons
-const PEARL: Color = Color(0.957, 0.957, 0.957)  ## #F4F4F4 primary text, focus ring
+const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
+const PEARL: Color = Color(0.953, 0.937, 0.906)  ## #F3EFE7 warm white: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
 const GOLD: Color = Color(0.914, 0.722, 0.337)  ## #E9B856 currency, stars (sparingly)
 const GO: Color = Color(0.333, 0.780, 0.557)  ## #55C78E owned, gained, personal best
@@ -28,7 +28,7 @@ const AMBER: Color = GOLD
 const DANGER: Color = Color(1.0, 0.329, 0.251)  ## #FF5440 redline, wrong way, busted
 const TEXT: Color = PEARL
 const MUTED: Color = STEEL
-const BORDER: Color = Color(0.769, 0.784, 0.808, 0.16)
+const BORDER: Color = Color(0.784, 0.773, 0.757, 0.14)
 const OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.55)
 const DISABLED_BG: Color = Color(0.094, 0.106, 0.129, 0.55)
 
@@ -203,6 +203,44 @@ static func font(kind: String) -> Font:
 		f.base_font = inner.base_font
 	_fonts[kind] = f
 	return f
+
+
+## Soft gradient laid over a scene so type reads on it without a plate: `from_edge` is the side the dark starts at
+## ("left", "right", "top", "bottom"), `reach` the share of the screen it covers (alpha eases out, no hard edge).
+## Add it under the content; it ignores the mouse.
+static func scrim(from_edge: String, reach: float = 0.5, alpha: float = 0.8, ground: Color = GRAPHITE) -> TextureRect:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([tint(ground, alpha), tint(ground, alpha * 0.42), tint(ground, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256
+	gt.height = 256
+	var horizontal: bool = from_edge == "left" or from_edge == "right"
+	gt.fill_from = Vector2(1.0, 0.0) if from_edge == "right" else (Vector2(0.0, 1.0) if from_edge == "bottom" else Vector2.ZERO)
+	gt.fill_to = Vector2.ZERO if horizontal and from_edge == "right" else (Vector2(1.0, 0.0) if horizontal else (Vector2.ZERO if from_edge == "bottom" else Vector2(0.0, 1.0)))
+	var tr := TextureRect.new()
+	tr.name = "Scrim_" + from_edge
+	tr.texture = gt
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	match from_edge:
+		"left":
+			tr.anchor_right = reach
+			tr.anchor_bottom = 1.0
+		"right":
+			tr.anchor_left = 1.0 - reach
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = 1.0
+		"top":
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = reach
+		_:
+			tr.anchor_top = 1.0 - reach
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = 1.0
+	return tr
 
 
 ## Panel box: flat fill, hairline border, top-right and bottom-left corners cut at 45 degrees (corner_detail 1 draws
@@ -386,11 +424,12 @@ static func build() -> Theme:
 	th.set_constant("outline_size", "Label", 0)
 
 	# Secondary buttons: graphite plate, hairline; hover lifts the surface and draws a red left edge.
-	var b_normal: StyleBoxFlat = box(PANEL_BG, BORDER)
-	var b_hover: StyleBoxFlat = box(GRAPHITE_3, tint(TITANIUM, 0.35))
+	# Secondary buttons: a soft warm-white wash, no outline (a frame round every control is the old look); hover and
+	# press draw the red edge on the left.
+	var b_normal: StyleBoxFlat = box(tint(PEARL, 0.07), Color(0, 0, 0, 0), 0)
+	var b_hover: StyleBoxFlat = box(tint(PEARL, 0.13), RED, 0)
 	b_hover.border_width_left = 4
-	b_hover.border_color = tint(TITANIUM, 0.35)
-	var b_pressed: StyleBoxFlat = box(GRAPHITE_2, RED)
+	var b_pressed: StyleBoxFlat = box(tint(RED, 0.28), RED, 0)
 	b_pressed.border_width_left = 4
 	var b_disabled: StyleBoxFlat = box(DISABLED_BG, tint(STEEL, 0.18))
 	var b_focus := StyleBoxFlat.new()
