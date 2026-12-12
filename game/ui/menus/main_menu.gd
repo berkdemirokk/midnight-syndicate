@@ -31,10 +31,10 @@ const NAV_H_PX: float = 88.0  ## nav row height on desktop too: the release made
 const PLAY_H: float = 110.0  ## PLAY: the biggest button on the screen
 const TILE_H: float = 140.0  ## picture tiles, base px (x1.5 on a phone: 210)
 const TILE_PX: int = 30  ## tile caption, base px
-const PHONE_CAR_GAP_FILL: float = 0.86  ## share of the free span left of the tiles the car's width may take
+const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the free span left of the tiles the car's width may take
 ## Hero car: framed in the span left of the tile column, running this share of the screen width behind the tiles' left
 ## edge (a hero shot that bleeds under the UI).
-const PHONE_CAR_UNDER_CARD: float = 0.12
+const PHONE_CAR_UNDER_CARD: float = 0.15
 const HERO_FULL_ASPECT: float = 2.1  ## at and above this aspect the hero takes the full PHONE_CAR_GAP_FILL
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
@@ -244,7 +244,7 @@ static func hero_right(card_left: float) -> float:
 ## Share of the hero span the car may fill: PHONE_CAR_GAP_FILL on a wide phone (19.5:9), less on a 16:9 screen
 ## (1334x750), where the full share pushed the nose past the left edge as the stage orbits.
 static func hero_fill(aspect: float) -> float:
-	return PHONE_CAR_GAP_FILL * clampf(pow(aspect / HERO_FULL_ASPECT, 2.0), 0.6, 1.0)  # squared: at 16:9 the nose still left the frame at the orbit's wide-yaw end
+	return PHONE_CAR_GAP_FILL * clampf(aspect / HERO_FULL_ASPECT, 0.6, 1.0)  # squared: at 16:9 the nose still left the frame at the orbit's wide-yaw end
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
@@ -282,7 +282,7 @@ func _on_orbit_input(event: InputEvent) -> void:
 func _build_scrims() -> void:
 	for side: String in ["right", "bottom", "top"]:
 		var g := Gradient.new()
-		g.set_color(0, Color(MSTheme.GRAPHITE, 0.78 if side == "right" else (0.62 if side == "bottom" else 0.55)))
+		g.set_color(0, Color(MSTheme.GRAPHITE, 0.5 if side == "right" else (0.62 if side == "bottom" else 0.55)))
 		g.set_color(1, Color(MSTheme.GRAPHITE, 0.0))
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
@@ -836,6 +836,7 @@ func _refresh_stats() -> void:
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
 	_car_name.set_car(car_id)
+	(_car_name.find_child("Emblem", true, false) as Control).visible = false  # no red maker blob beside the name
 	if _garage_art != null:
 		var thumb: String = GarageHud.THUMB_DIR + car_id + ".png"
 		_garage_art.texture = load(thumb) as Texture2D if ResourceLoader.exists(thumb) else null
