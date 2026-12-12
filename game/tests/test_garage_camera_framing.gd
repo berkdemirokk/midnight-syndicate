@@ -127,3 +127,38 @@ func test_every_car_stays_in_the_free_rect_on_every_screen() -> void:
 	metric("camera_fit_fill_min", snappedf(lo, 0.001))
 	metric("camera_fit_fill_max", snappedf(hi, 0.001))
 	check(_reported == 0, "%d framing violations (first %d listed)" % [_reported, mini(_reported, MAX_REPORTED)])
+
+
+## iPhone safe area (notch left, home bar bottom): the car box stays inside car_rect() minus those insets.
+func test_car_stays_inside_the_iphone_safe_area() -> void:
+	MSTheme.set_phone(true)
+	MSTheme.safe_override = Vector4(180.0, 0.0, 180.0, 90.0)
+	var size := Vector2i(2556, 1179)
+	var sv := SubViewport.new()
+	sv.size = size
+	tree.root.add_child(sv)
+	var g: Node3D = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate() as Node3D
+	sv.add_child(g)
+	await frames(6)
+	for id: String in CarCatalog.garage_ids().slice(0, 3):
+		g.show_car(id)
+		await tree.process_frame
+		await tree.process_frame
+		var pts: PackedVector3Array = g.silhouette_points(false)
+		var free: Rect2 = _free(g, Vector2(size))
+		check(free.position.x >= 180.0 and free.end.x <= size.x - 180.0 and free.end.y <= size.y - 90.0, "%s: the free rect keeps out of the safe-area insets (%s)" % [id, free])
+		for _i: int in 12:
+			_sample(g, pts, free, "%s safe area" % id)
+			for _j: int in 6:
+				await tree.process_frame
+		for view: String in GarageOrbit.PRESETS:
+			var p: Dictionary = g.orbit.preset_pose(view)
+			g.orbit.set_pose(float(p["yaw"]), float(p["pitch"]), float(p["dist"]))
+			g._update_camera()
+			g._update_camera()
+			_sample(g, pts, free, "%s %s safe area" % [id, view], 0.80, 0.85)
+	MSTheme.safe_override = Vector4.ZERO
+	MSTheme.set_phone(false)
+	sv.queue_free()
+	await frames(2)
+	check(_reported == 0, "%d safe-area violations" % _reported)

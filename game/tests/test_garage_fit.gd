@@ -57,23 +57,21 @@ func test_measured_fit_frames_the_car_in_the_free_rect() -> void:
 			check(free.size.x >= size.x * 0.53, "desktop: the free rect leaves the car at least 53 %% of the width (%.0f px)" % free.size.x)
 		for view: String in GarageOrbit.PRESETS:
 			var r: Rect2 = g.car_screen_rect(view)
-			var air: float = free.size.x * 0.03
 			var at_limit: bool = float(g.orbit.preset_pose(view)["dist"]) >= g.orbit.max_dist - 0.001
-			check(r.position.x >= free.position.x - air and r.end.x <= free.end.x + air and r.position.y >= free.position.y - air and r.end.y <= free.end.y + air, "%s %s: car %s stays in the free rect %s" % [size, view, r, free])
-			var fill: float = g.fit_fill(view)  # the front view is framed smaller on purpose (garage.gd FIT_FILL)
-			check(at_limit or r.size.x >= free.size.x * fill * 0.9 or r.size.y >= free.size.y * fill * 0.9, "%s %s: car %s fills %.2f of the free rect %s" % [size, view, r, fill, free])
-			check(r.size.x <= free.size.x * fill * 1.03 and r.size.y <= free.size.y * fill * 1.03, "%s %s: car %s is larger than %.2f of the free rect %s" % [size, view, r, fill, free])
+			check(r.position.x >= free.position.x - 0.5 and r.end.x <= free.end.x + 0.5 and r.position.y >= free.position.y - 0.5 and r.end.y <= free.end.y + 0.5, "%s %s: car %s stays in the free rect %s" % [size, view, r, free])
+			var fill: float = maxf(r.size.x / free.size.x, r.size.y / free.size.y)  # 2026-12-12: every view fills 80-85 % of the free rect (GarageFraming)
+			check(at_limit or (fill >= 0.80 and fill <= 0.85), "%s %s: car %s fills %.3f of the free rect %s, expected 0.80..0.85" % [size, view, r, fill, free])
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)
 
 
-## 2026-12-07 showroom polish: a hatch is framed smaller than a supercar, the rim light follows the camera from behind
+## 2026-12-07 showroom polish (framing rule replaced 2026-12-12): the rim light follows the camera from behind
 ## the car, and the stat bars are thick enough to read on a phone.
 func test_class_framing_rim_light_and_stat_bars() -> void:
-	const GarageScript = preload("res://ui/garage/garage.gd")
-	check(float(GarageScript.CLASS_FILL.get("hatch", 1.0)) < float(GarageScript.CLASS_FILL.get("super", 1.0)), "a hatch fills less of the frame than a supercar")
-	check(not GarageScript.CLASS_FILL.has("super") and not GarageScript.CLASS_FILL.has("hyper"), "supercars keep the full fill")
+	var GarageScript: Script = load("res://ui/garage/garage.gd")
+	check(GarageFraming.FILL_TARGET >= 0.80 and GarageFraming.FILL_TARGET <= 0.85, "the fit target is inside 80-85 %")
+	check(not "CLASS_FILL" in GarageScript.get_script_constant_map() and not "FIT_FILL" in GarageScript.get_script_constant_map(), "no per-class or per-view fill constants: every car and view gets the same rule")
 	for phone: bool in [false, true]:
 		MSTheme.set_phone(phone)
 		var g: Node = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate()
