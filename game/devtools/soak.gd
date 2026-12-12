@@ -1,4 +1,4 @@
-﻿extends Node
+extends Node
 ## Long-session soak measurement. Not a test, no gameplay change: runs the real race scene (race/race_scene.tscn)
 ## back to back in ONE process, autopilot player, istanbul_bogaz, grid 6, 2 laps, night.
 ##   --mode=sim    headless (60 Hz fixed, no render): N races, memory and object counts per race.
@@ -87,6 +87,10 @@ var _phase: String = "load"
 var _last_us: int = 0
 var _wall_ms := PackedFloat64Array()
 var _wall_race := PackedByteArray()
+var _prev_objects: int = 0
+var _prev_resources: int = 0
+var _prev_tex: float = 0.0
+var _prev_buf: float = 0.0
 var _slow: Array = []  ## every frame over SLOW_MS on the wall clock: {t_s, race, phase, wall_ms, delta_ms, compiles, draw_calls}
 var _wall_phase := PackedStringArray()
 var _scene: RaceScene = null  ## the race scene being measured; phases follow its state
@@ -296,7 +300,18 @@ func _process(delta: float) -> void:
 	if wall > SLOW_MS:
 		_slow.append({"t_s": snappedf(elapsed_ms / 1000.0, 0.01), "race": _tag, "phase": _phase, "wall_ms": snappedf(wall, 0.01),
 			"delta_ms": snappedf(delta * 1000.0, 0.01), "compiles": deltas,
-			"draw_calls": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))})
+			"draw_calls": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)),
+			# what the stall was: script/physics time of the frame, objects/resources/VRAM jumps since the last frame
+			"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01),
+			"physics_ms": snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.01),
+			"d_objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)) - _prev_objects,
+			"d_resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)) - _prev_resources,
+			"d_tex_mb": snappedf((Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) - _prev_tex) / BYTES_PER_MB, 0.1),
+			"d_buf_mb": snappedf((Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) - _prev_buf) / BYTES_PER_MB, 0.1)})
+	_prev_objects = int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	_prev_resources = int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT))
+	_prev_tex = Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+	_prev_buf = Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED)
 	_track_lods()  # before the event: the render counted now is last frame's, so [prev, now] must include this check
 	if int(deltas["total"]) > 0 and _compile_events.size() < COMPILE_EVENTS_MAX and _is_after_go():
 		_compile_events.append(_compile_context(elapsed_ms, wall, deltas))
