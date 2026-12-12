@@ -162,9 +162,111 @@ def lowpass_paint_normals(ob, radius=0.11, hard_deg=8.0, face_deg=40.0, big=0.0)
                 cache[ck] = r
             new[l] = r
             done += 1
+    # door and sill: the source shell itself wobbles by a few mm, which no local fit hides. A low-order surface x = f(y, z) per side
+    # is fitted to the flank vertices (outliers rejected) and its analytic normals replace the fitted ones inside the panel.
+    flank_poly_normals(me, co, tri_v, tri_l, new, hard, pid, wp_get=lambda: wp, kh=kh, hv=hv)
     me.normals_split_custom_set([Vector(v) for v in new])
     me.update()
     return int(hard.sum()), done
+
+
+FLANK = (0.78, -0.95, 0.40, 0.27, 0.72)  # |x| min, y min, y max, z min, z max (Blender car space, nose at -y)
+
+
+def flank_poly_normals(me, co, tri_v, tri_l, new, hard, pid, wp_get, kh, hv, deg=5, feather=0.07):
+    xm, y0, y1, z0, z1 = FLANK
+    cnt = 0
+    for sg in (-1.0, 1.0):
+        sel = (sg * co[:, 0] > xm) & (co[:, 1] > y0) & (co[:, 1] < y1) & (co[:, 2] > z0) & (co[:, 2] < z1)
+        # only vertices used by paint triangles
+        used = np.zeros(len(co), dtype=bool)
+        used[np.unique(tri_v)] = True
+        sel &= used
+        if sel.sum() < 200:
+            continue
+        Y, Z, X = co[sel, 1], co[sel, 2], co[sel, 0]
+        yc, ys, zc, zs = (y0 + y1) / 2, (y1 - y0) / 2, (z0 + z1) / 2, (z1 - z0) / 2
+
+        def basis(y, z):
+            u, v = (y - yc) / ys, (z - zc) / zs
+            cols, dcu, dcv = [], [], []
+            for i in range(deg + 1):
+                for j in range(deg + 1 - i):
+                    cols.append(u ** i * v ** j)
+                    dcu.append(i * u ** (i - 1) * v ** j if i else 0 * u)
+                    dcv.append(j * u ** i * v ** (j - 1) if j else 0 * u)
+            return np.stack(cols, 1), np.stack(dcu, 1) / ys, np.stack(dcv, 1) / zs
+        M, _, _ = basis(Y, Z)
+        w = np.ones(len(X))
+        for _ in range(4):
+            c = np.linalg.lstsq(M * w[:, None], X * w, rcond=None)[0]
+            res = np.abs(M @ c - X)
+            w = (res < 0.012).astype(float)
+            if w.sum() < 100:
+                break
+        # apply to every paint corner inside the panel
+        for k in range(3):
+            v = tri_v[:, k]
+            ok = sel[v]
+            idx = np.where(ok)[0]
+            if not len(idx):
+                continue
+            vv = v[idx]
+            _, dy, dz = None, None, None
+            Mb, du, dv = basis(co[vv, 1], co[vv, 2])
+            fy, fz = du @ c, dv @ c
+            nrm = np.stack([sg * np.ones(len(vv)), -sg * fy, -sg * fz], 1)
+            nrm /= np.linalg.norm(nrm, axis=1, keepdims=True)
+            # feather: distance to the box edge, and to hard vertices
+            e = np.minimum.reduce([sg * co[vv, 0] - xm + 0.2, co[vv, 1] - y0, y1 - co[vv, 1], co[vv, 2] - z0, z1 - co[vv, 2]])
+            wgt = np.clip(e / feather, 0, 1)
+            for t_i, l in enumerate(tri_l[idx, k]):
+                p0 = co[vv[t_i]]
+                if abs(new[l][0]) < 0.5:
+                    continue
+                a = wgt[t_i]  # the source's many tiny dents count as hard edges here: the whole panel follows the surface
+                r = new[l] * (1 - a) + nrm[t_i] * a
+                new[l] = r / np.linalg.norm(r)
+                cnt += 1
+    print("[aaa] flank polynomial normals on %d corners" % cnt)
+
+
+
+def flank_snap(ob, deg=5, feather=0.07, maxmove=0.02):
+    """The door and sill of the source shell wobble by a few mm and carry a shallow rectangular dent: reflections show it. The flank
+    vertices are pulled onto a smooth surface x = f(y, z) fitted per side (feathered at the panel box edge, nothing moves more than
+    maxmove, so silhouettes and gaps stay)."""
+    me = ob.data
+    n = len(me.vertices)
+    co = np.empty(3 * n)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    xm, y0, y1, z0, z1 = FLANK
+    yc, ys, zc, zs = (y0 + y1) / 2, (y1 - y0) / 2, (z0 + z1) / 2, (z1 - z0) / 2
+
+    def basis(y, z):
+        u, v = (y - yc) / ys, (z - zc) / zs
+        return np.stack([u ** i * v ** j for i in range(deg + 1) for j in range(deg + 1 - i)], 1)
+    moved = 0
+    for sg in (-1.0, 1.0):
+        sel = (sg * co[:, 0] > xm) & (co[:, 1] > y0) & (co[:, 1] < y1) & (co[:, 2] > z0) & (co[:, 2] < z1)
+        if sel.sum() < 200:
+            continue
+        M = basis(co[sel, 1], co[sel, 2])
+        X = co[sel, 0]
+        w = np.ones(len(X))
+        for _ in range(4):
+            c = np.linalg.lstsq(M * w[:, None], X * w, rcond=None)[0]
+            w = (np.abs(M @ c - X) < 0.012).astype(float)
+        f = M @ c
+        e = np.minimum.reduce([sg * X - xm + 0.2, co[sel, 1] - y0, y1 - co[sel, 1], co[sel, 2] - z0, z1 - co[sel, 2]])
+        a = np.clip(e / feather, 0, 1)
+        d = np.clip(f - X, -maxmove, maxmove) * a
+        co[np.where(sel)[0], 0] = X + d
+        moved += int((np.abs(d) > 1e-4).sum())
+    me.vertices.foreach_set("co", co.ravel())
+    me.update()
+    print("[aaa] flank snapped: %d vertices moved" % moved)
 
 
 def noise_p99_of(ob):
@@ -673,6 +775,7 @@ def reshape(o, lod):
     tc.put(o["trim"], carbon, WHITE if carbon == "M_Carbon" else DARK)
     led.put(o["lights_front"] if "lights_front" in o else o["trim"], "M_LightFront")
     lens.put(o["glass"], "M_Glass", WHITE, smooth=True)
+    flank_snap(body)
     before = noise_p99_of(body)
     nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
     print("[aaa] lod%d paint normals low-passed (%d locked of %d welded vertices); noise p99 %.1f -> %.1f" % (lod, nl, npid, before, noise_p99_of(body)))
