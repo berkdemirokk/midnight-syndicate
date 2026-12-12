@@ -40,3 +40,10 @@ Round 3: `car_change_strip.jpg` = six raw frames at 40-850 ms after the car swap
 | Kagero | desktop | side | 250 | 131048 | 505 | 2.23 |
 | Kagero | desktop | rear34 | 246 | 139034 | 437 | 2.47 |
 | Kagero | desktop | closeup | 278 | 158996 | 348 | 3.08 |
+
+## Workshop space (2026-12-12, owner rejected the loft; new direction)
+Space rebuilt from scratch in `game/ui/showroom/garage_workshop.gd`: an old Istanbul underground workshop (cast concrete, steel,
+half-open roll-up shutter onto the night skyline, OTO SERVIS board, tool bay with pegboard/bench/sticker locker/roll cart, tea corner,
+tyre rack, two-post lift with a car, steel mezzanine, closed shutters, work lamps, fluorescent tubes). Sheets: `workshop_phone_sheet.jpg`
+(2796x1290, phone profile) and `workshop_desktop_sheet.jpg` (1920x1080). Capture sidecars, all 3 cars x 5 views: phone max 298 draw
+calls / 181,148 primitives, min 229 fps (RTX 5060 Ti, desktop GPU, not an iPhone figure); desktop max 340 draws.

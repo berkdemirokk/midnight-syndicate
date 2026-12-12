@@ -307,10 +307,10 @@ static func _shutter_bay(shell: Node3D) -> void:
 	sign_m.emission_texture = sign_m.albedo_texture
 	sign_m.emission = Color(1, 1, 1)
 	sign_m.emission_energy_multiplier = 0.45
-	_quad(shell, "WallSign", Vector2(4.0, 1.0), Vector3(BAY_X, 4.2, zb + 0.05), Vector3(0, 0, 1), sign_m)
+	_quad(shell, "WallSign", Vector2(3.4, 0.85), Vector3(BAY_X, 3.98, zb + 0.05), Vector3(0, 0, 1), sign_m)
 	var arm := _tool()
-	_box(arm, Vector3(BAY_X, 4.82, zb + 0.35), Vector3(0.04, 0.04, 0.6))
-	_ball(arm, Vector3(BAY_X, 4.74, zb + 0.62), 0.07)
+	_box(arm, Vector3(BAY_X, 4.6, zb + 0.35), Vector3(0.04, 0.04, 0.6))
+	_ball(arm, Vector3(BAY_X, 4.52, zb + 0.62), 0.07)
 	_commit(shell, "SignLamp", arm, _glow(AMBER, 2.5))
 	_label(shell, "PARK YASAKTIR", Vector3(BAY_X + 1.7, 0.45, zb + 0.14), 0.1, Color(0.9, 0.86, 0.7))
 
@@ -745,6 +745,15 @@ static func _lights(shell: Node3D) -> void:
 		o.light_specular = 0.2
 		o.position = warm_at[i] - Vector3(0, 0.2, 0)
 		shell.add_child(o)
+	var bench := SpotLight3D.new()  # the work lamp over the bench: a warm pool on the pegboard and the locker
+	bench.name = "BenchLamp"
+	bench.light_color = Color(1.0, 0.72, 0.42)
+	bench.light_energy = 14.0
+	bench.light_specular = 0.2
+	bench.spot_range = 8.0
+	bench.spot_angle = 40.0
+	shell.add_child(bench)
+	_aim(bench, Vector3(BENCH_X - 0.6, 3.4, -ROOM_BACK + 2.6), Vector3(BENCH_X - 0.4, 1.5, -ROOM_BACK + 0.2))
 	var cool := OmniLight3D.new()
 	cool.name = "ShutterSpill"
 	cool.light_color = Color(0.5, 0.65, 1.0)
