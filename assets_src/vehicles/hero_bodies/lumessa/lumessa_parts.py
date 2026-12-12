@@ -359,7 +359,7 @@ def _fan(bm, loops, slot, n_out, close=True):
     return fs
 
 
-def lens_unit(bm, fr, w, h, r, recess, lens_slot, bezel_slot):
+def lens_unit(bm, fr, w, h, r, recess, lens_slot, bezel_slot, bez_w=0.19):
     """A rounded-square lamp lens facing along the surface normal: a thin dark bezel ring and a gently domed lens, the
     whole unit sunk `recess` metres under the surface (so it sits inside the housing pill)."""
     o, u, v, n = fr
@@ -368,7 +368,7 @@ def lens_unit(bm, fr, w, h, r, recess, lens_slot, bezel_slot):
     def loop(scale_w, scale_h, rr, off):
         pts = rounded_rect(0.0, 0.0, w * scale_w, h * scale_h, rr, n=3)
         return [bm.verts.new(c + u * a + v * b + n * off) for (a, b) in pts]
-    bez = loop(1.0 + 0.19, 1.0 + 0.19, r + 0.008, -0.003)  # thin dark rim, 8 mm
+    bez = loop(1.0 + bez_w * 0.065 / w, 1.0 + bez_w * 0.065 / h, r + 0.008, -0.003)  # thin dark rim, ~12 mm whatever the lens size
     l0 = loop(1.0, 1.0, r, 0.0)
     l1 = loop(0.76, 0.76, r * 0.8, 0.004)
     l2 = loop(0.40, 0.40, r * 0.5, 0.0058)
@@ -381,16 +381,14 @@ def build_front(surf, P, mats):
     z = P.p["front"]
     bm = bmesh.new()
     sx, sw, sz0, sz1 = z["slot"]
-    n = z.get("lamp_cells", 3)
-    lens = z.get("lens", 0.085)
     zc = 0.5 * (sz0 + sz1)
     for side in (1.0, -1.0):
-        for k in range(n):
-            cz = zc + (k - 0.5 * (n - 1)) * z.get("pitch", 0.135)
+        # one round projector over a slim vertical blade (a lit signature), not a column of identical bubbles
+        for (cz, w_, h_, r_) in ((sz1 - 0.085, 0.078, 0.078, 0.036), (zc - 0.07, 0.032, 0.185, 0.014)):
             fr = plate_frame(surf, side * sx, cz, -1.0)
             if fr is None:
                 continue
-            lens_unit(bm, fr, lens, lens, 0.022, z.get("recess", 0.012), 0, 1)
+            lens_unit(bm, fr, w_, h_, r_, z.get("recess", 0.012), 0, 1)
     lamps = new_object("Lamp_Front", bm, [mats["M_LightFront"], mats["M_Trim"]])
 
     bm = bmesh.new()
@@ -398,15 +396,15 @@ def build_front(surf, P, mats):
     gcz, ghz = 0.5 * (gz0 + gz1), 0.5 * (gz1 - gz0)
     # the mesh: a dark floor, then a dense grid of fine bars in a lighter metal grey, all under the paint lip
     surface_patch(bm, surf, -1.0, 0.0, gcz, gx * 0.97, ghz * 0.9, -0.040, 0, "ellipse", 44, 10)
-    nv, nh = z.get("mesh", [56, 16])
-    for k in range(nv):
-        bx = (-1.0 + 2.0 * (k + 0.5) / nv) * gx * 0.9
+    nv, nh = 5, 9  # nine horizontal slats and four dividers: a louvre, not a sieve
+    for k in range(1, nv):
+        bx = (-1.0 + 2.0 * k / nv) * gx * 0.9
         half = ghz * 0.86 * math.sqrt(max(0.02, 1.0 - (bx / (gx * 0.97)) ** 2))
-        surface_patch(bm, surf, -1.0, bx, gcz, 0.0022, half, -0.036, 1, "rect", 1, 6, 0.0)
+        surface_patch(bm, surf, -1.0, bx, gcz, 0.0035, half, -0.036, 1, "rect", 1, 6, 0.0)
     for k in range(nh):
         bz = gcz + (-1.0 + 2.0 * (k + 0.5) / nh) * ghz * 0.82
         half = gx * 0.93 * math.sqrt(max(0.02, 1.0 - ((bz - gcz) / (ghz * 0.97)) ** 2))
-        surface_patch(bm, surf, -1.0, 0.0, bz, half, 0.0020, -0.034, 1, "rect", 28, 1, 0.0)
+        surface_patch(bm, surf, -1.0, 0.0, bz, half, 0.0065, -0.030, 1, "rect", 28, 1, 0.0)
     grille = new_object("Grille", bm, [mats["Grille"], mats["Mesh"]])
     return [lamps, grille]
 
