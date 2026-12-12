@@ -531,7 +531,7 @@ def build_tail(surf, mats):
     bm = bmesh.new()
     bm_o = bmesh.new()
     opening(bm_o, prt, band, 0.020, 0.010, 0.006, back_k=1.0)
-    tube_path(bm, prt, path, 0.0095, -0.007, 0, k=6, step=0.012)
+    tube_path(bm, prt, path, 0.015, -0.007, 0, k=6, step=0.012, flat=0.4)
     out.append(new_object("Lamp_Rear", bm, [mats["M_LightRear"]]))
     out.append(new_object("TailCavity", bm_o, [mats["M_Trim"], mats["M_Trim"]]))
     bm = bmesh.new()  # full-width black tail bar under the light line (the sheet's dark band joining the lamps)
