@@ -289,3 +289,8 @@ Claude's notes on execution:
 - **Acid Lime.** Berk's own paste includes "Acid Lime tema entegrasyonu", so it is treated as approved and is the default.
 - **Parallelism.** The dev PC power-resets under parallel GPU load. The rule stays: at most 3 heavy agents at once, and one GPU run at a time through the locked runner. The 10 "teams" run as a queue, not truly in parallel.
 - **TestFlight.** Berk asked for a TestFlight upload. Run 48997139452 uploads rc/v1.0 (89d60096, the last fully green build). The RC branch itself is not modified.
+
+## 2026-12-12: DIRECTIVE #012, RESUME PRODUCTION (Berk pasted it)
+- Finish every remaining #011 task, run independent work in parallel while CI and builds run, play the game end to end, fix what is found, and prepare the final RC. Report only critical blockers. Protect main and the frozen RC. No extra cost.
+- Correction (Claude): the run ChatGPT cited, 49000489656, is **blender-assets** (green). The main `ci` run for a9326ab2 is 49000489560, still running when #012 arrived, so a9326ab2 is not yet CI-verified.
+- Running in parallel at that point: ci 49000489560, career-bot 49000489573, build-windows 49004232227, build-ios compile-only 49004235465 (no upload), the GPU evidence pass (docs/art/review/final_rc/), and a read-only red-team code audit (career, economy, purchase, pursuit, save).
