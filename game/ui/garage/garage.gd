@@ -8,11 +8,11 @@ extends Node3D
 const LAYOUT_PATH: String = "res://assets/world/garage/garage_layout.json"
 const MAIN_MENU: String = "res://ui/menus/main_menu.tscn"
 const RACE_SCENE: String = "res://ui/menus/event_select.tscn"  ## RACE opens the career ladder (rewards count there)
-const CAR_Y: float = 0.065  ## turntable plate top, from garage_layout.json
+const CAR_Y: float = 0.0  ## the car stands straight on the sealed concrete floor (garage v2: no stand, no turntable)
 const CAR_TURN: float = PI  ## the car model faces +Z in Godot; the garage stand faces -Z
 const CAMERA_FOV: float = 46.0  ## vertical: about a 35 mm lens, a moderate wide. The front view stands close, so it is framed smaller (FIT_FILL)
 const LOOK_SHIFT_M: float = 0.0  ## centred car: the stats column (left) and the configurator (right) frame it
-const TURN_RATE: float = 0.08  ## rad/s of the turntable once idle spin is on
+const TURN_RATE: float = 0.0  ## rad/s: nothing turns any more, the camera orbits (garage v2)
 const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
 const KEY_ORBIT_RATE: float = 1.4  ## rad/s while steer keys are held
 const KEY_ZOOM_RATE: float = 0.6  ## fraction per second while accelerate or brake is held
@@ -29,7 +29,7 @@ const DOUBLE_TAP_PX: float = 40.0
 ## the flank beside the lens stayed black.
 const KEY_ENERGY: float = 1.35  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
-const KEY_COLOUR: Color = Color(1.0, 0.9, 0.76)  ## warm key (2026-12-12): the cool rim carries the split; red paint stays red
+const KEY_COLOUR: Color = Color(1.0, 0.97, 0.92)  ## neutral white industrial key, about 5300 K (garage v2); colour comes only from visible sources in the room
 const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
 const FILL_PITCH_DEG: float = -30.0
@@ -44,16 +44,13 @@ const STAGE_ENERGY: float = 1.2
 const STAGE_SPECULAR: float = 0.45
 const STAGE_HEIGHT_M: float = 5.5
 const STAGE_ANGLE_DEG: float = 34.0  ## the pool reaches about the turntable edge (2.85 m) at the floor
-const STAGE_COLOUR: Color = Color(0.94, 0.96, 1.0)
+const STAGE_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## The lit pool on the plate itself is the floor shader's pad (albedo + a little emission), so it reads on Low too and
 ## adds no light on the car. Round 4 had the pad at (0.22, 0.24, 0.3) over the default 4.5 m radius: wider than the
 ## 2.85 m plate, so no pool shape showed. A warm pad that falls off inside the plate draws the lit stage.
-const STAGE_POOL_COLOUR: Color = Color(0.5, 0.54, 0.62)  ## cool graphite pad (the warm pad read as a brown disc)
-const STAGE_POOL_COLOUR_LOW: Color = Color(0.9, 0.95, 1.05)  ## no mirror and no stage spot on Low: a brighter pad
-const STAGE_POOL_RADIUS_M: float = 1.9
 const RIM_SPECULAR: float = 0.55
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
-const RIM_COLOUR: Color = Color(0.7, 0.82, 1.0)
+const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
 const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: soft light strips above, a lit floor below
 ## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
 ## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
@@ -64,13 +61,10 @@ const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: soft ligh
 const PROBE_FLOOR_LEVEL: float = 0.22  ## unshaded, sRGB: about 0.04 linear, a lit studio floor
 const PROBE_FLOOR_EDGE: float = 0.35  ## the floor falls to this share of the level at its rim
 const PROBE_FLOOR_M: float = 26.0
-const PROBE_STRIP_X: Array[float] = [-2.2, 0.0, 2.2]  ## m off the car's centre line
-const PROBE_STRIP_SIZE: Vector2 = Vector2(1.8, 9.0)  ## across, along the car at rest; the softbox feathers its own edges
-const PROBE_STRIP_ENERGY: float = 1.1
+const PROBE_STRIP_X: Array[float] = [-1.9, 0.0, 1.9]  ## m off the car's centre line
+const PROBE_STRIP_SIZE: Vector2 = Vector2(0.9, 10.0)  ## across, along the car at rest; the softbox feathers its own edges
+const PROBE_STRIP_ENERGY: float = 1.6
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
-const PLATE_ROUGHNESS: float = 0.34  ## Medium and High: polished plate, the planar mirror carries the car
-const PLATE_MIRROR: float = 0.85
-const PLATE_LEVEL: float = 0.07  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car; the showroom (wave5) sits the satin stage darker than the wave4 0.11
 const ROOM_EXPOSURE: float = 1.0  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
@@ -90,7 +84,6 @@ var _rect_hold: int = 0  ## frames the free rect has stayed new before the views
 var _view: String = "overview"  ## last preset view: a new car or screen size is framed in it again
 var car_id: String = ""
 
-var _turntable: Node3D = null
 var _pivot: Node3D
 var _lights: Node3D
 var _camera: Camera3D
@@ -106,7 +99,7 @@ const SELECT_S: float = 0.7  ## seconds of the selection entrance
 const SELECT_SCALE: float = 0.88  ## a new car starts this small and settles to 1
 const SELECT_SWEEP_YAW: float = -0.35  ## radians the camera sweeps in from when a car is picked; negative = from the left, never under the right panel
 const SELECT_SWEEP_PITCH: float = 2.5
-const SELECT_TURN: float = -1.6  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
+const SELECT_TURN: float = 0.0  ## garage v2: the stand no longer turns on a pick; was -1.6 rad. rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
 const SELECT_TURN_S: float = 0.8
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
@@ -159,8 +152,6 @@ func _process(delta: float) -> void:
 	_turn_speed = lerpf(_turn_speed, want, 1.0 - exp(-TURN_EASE * delta))
 	_turn_angle = wrapf(_turn_angle + _turn_speed * delta, 0.0, TAU)
 	_pivot.rotation.y = _turn_angle + _select_turn
-	if _turntable != null:
-		_turntable.rotation.y = _turn_angle + _select_turn
 	_watch_free_rect()
 	_update_camera()
 	_aim_fill()
@@ -565,72 +556,7 @@ func _build_showroom() -> void:
 	_set.planar = built["planar"]
 	_set.contact_shadow = ShowroomSet.make_contact_shadow(0.004)
 	_pivot.add_child(_set.contact_shadow)
-	_turntable = _make_turntable()
-	add_child(_turntable)
 	GARAGE_ROOM.build(_set, _set.floor_material, TURNTABLE_R, CAR_Y)
-	add_child(BoardGuard.new())  # fades the room's wall boards out of the HUD text
-
-
-## Satin graphite disc the car stands on (top at CAR_Y); it turns with the car. Its chrome lip and the red floor ring come
-## from garage_showroom.gd.
-func _make_turntable() -> Node3D:
-	var root := Node3D.new()
-	root.name = "Turntable"
-	var disc := MeshInstance3D.new()
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = TURNTABLE_R
-	cyl.bottom_radius = TURNTABLE_R
-	cyl.height = CAR_Y
-	cyl.radial_segments = 96
-	disc.mesh = cyl
-	var m := StandardMaterial3D.new()
-	# Neutral graphite with a satin sheen: the red-glowing top filled a third of the overview frame with maroon and pulled
-	# the eye off the car (cloud lavapipe render of the garage overview, 2026-12-01). The brand red stays on the edge ring
-	# (garage_showroom.gd TurntableGlow) and the chrome lip, as on a car-maker reveal stage.
-	# Satin graphite the car's shadow can land on. At 0.018 (sRGB, about 0.0014 linear) the plate was a black hole: no
-	# visible shadow, and the car floated; at 0.045 it was still darker than the room. The earlier 0.032 only read as a
-	# bright patch under the old 3.0 frontal fill.
-	m.albedo_color = Color(PLATE_LEVEL, PLATE_LEVEL * 1.055, PLATE_LEVEL * 1.17)
-	m.metallic = 0.55
-	m.metallic_specular = 0.5
-	m.roughness = 0.3  # round 4: satin, so the probe's ceiling strips draw a soft sheen on the stage (it read as flat grey)
-	disc.material_override = m
-	if _set != null and _set.planar != null:
-		# Medium and High: the plate is a polished stage that mirrors the car (the floor's planar mirror, lifted to the
-		# plate top so the tyres touch their own reflection). It stays out of the mirror view itself (its underside would
-		# hide the car from the mirror camera).
-		disc.material_override = _plate_material()
-		disc.layers = ShowroomSet.MIRROR_LAYER_BIT
-		_set.planar.set("plane_height", CAR_Y)
-	else:
-		disc.material_override = _plate_material()
-	disc.position.y = CAR_Y * 0.5
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(disc)
-	return root
-
-
-## Polished graphite stage: the showroom floor shader (planar mirror, Fresnel, light smear) with a darker albedo, a tighter
-## gloss and a soft lit pad under the car, so the car stands on its own reflection and the key light draws a pool on it.
-func _plate_material() -> ShaderMaterial:
-	var pm: ShaderMaterial = ShowroomSet.make_floor_material(2.6, 40.0)
-	pm.set_shader_parameter("fade_start", 30.0)
-	pm.set_shader_parameter("albedo_dark", Color(0.1, 0.1, 0.105))  # worn dark steel: a workshop turntable, not a glass stage
-	pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR)
-	pm.set_shader_parameter("pool_radius", STAGE_POOL_RADIUS_M)
-	pm.set_shader_parameter("roughness_base", PLATE_ROUGHNESS)
-	pm.set_shader_parameter("light_specular", 0.0)
-	pm.set_shader_parameter("reflection_strength", PLATE_MIRROR)
-	pm.set_shader_parameter("reflection_floor", 0.1)
-	pm.set_shader_parameter("reflection_cap", 0.9)
-	pm.set_shader_parameter("reflection_smear", 0.008)
-	if _set.planar != null:
-		_set.planar.call("add_target_material", pm)
-	else:  # Low: no mirror, so a dark stage with a lit pad under the car and a falloff to the rim (a flat grey disc read as cardboard)
-		pm.set_shader_parameter("albedo_dark", Color(0.055, 0.06, 0.075))
-		pm.set_shader_parameter("pool_colour", STAGE_POOL_COLOUR_LOW)
-		pm.set_shader_parameter("roughness_base", 0.3)
-	return pm
 
 
 func _build_hud() -> void:

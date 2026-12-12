@@ -20,22 +20,24 @@ const BAY_X: float = -1.65  ## roll-up shutter bay on the back wall: centre x, o
 const BAY_W: float = 4.4
 const BAY_H: float = 2.7
 const SHUTTER_LOW: float = 2.2  ## the lower edge of the half-raised shutter
-const SIGN_X: float = 2.65  ## the OTO SERVIS board: over the locker, below the HUD's top row on phone and desktop (round 5 red team)
-const SIGN_Y: float = 2.25
-const SIGN_W: float = 1.9
+const SIGN_X: float = 7.0  ## the OTO SERVIS board: over the locker, below the HUD's top row on phone and desktop (round 5 red team)
+const SIGN_Y: float = 1.28
+const SIGN_W: float = 1.15
 const BENCH_X: float = 5.0  ## the workbench on the back wall
-const LIFT_AT: Vector3 = Vector3(7.6, 0.0, -2.6)  ## against the right wall, in a side bay out of the back-wall sightline  ## two-post lift: centre on the floor
+const LIFT_AT: Vector3 = Vector3(3.6, 0.0, -6.4)  ## against the right wall, in a side bay out of the back-wall sightline  ## two-post lift: centre on the floor
 const LIFT_UP: float = 1.35
 const LIFT_CAR: String = "bosfor_sahil"
-const AMBER: Color = Color(1.0, 0.68, 0.34)
-const TUBE: Color = Color(0.92, 0.97, 1.0)
+const AMBER: Color = Color(1.0, 0.97, 0.92)  ## the work lamps' LED white (about 5300 K); garage v2 keeps colour for visible sources only
+const WINDOW_LIT: Color = Color(1.0, 0.68, 0.34)  ## lit windows of the street outside
+const TUBE: Color = Color(1.0, 0.98, 0.94)
 
+const OIL_BLOBS: Array = [[Vector3(0.3, 0, -1.3), Vector2(0.45, 0.7)], [Vector3(-1.2, 0, -2.5), Vector2(0.8, 0.3)], [Vector3(0.9, 0, 1.9), Vector2(0.5, 0.35)]]  ## the few oil stains near the car (world frame); the floor shader also makes them glossy
 const BOARD_GROUP: StringName = &"wall_board"  ## signs, painted boards and lettering: tests keep them clear of the HUD text
 
 static var _lo: bool = false
 
 
-static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: float, plate_y: float) -> void:
+static func build(parent: Node3D, floor_material: ShaderMaterial, _unused_r: float = 0.0, _unused_y: float = 0.0) -> void:
 	_lo = Settings.get_preset_id() == "low"
 	_floor(floor_material)
 	var shell := Node3D.new()
@@ -50,25 +52,43 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	_tool_bay(shell)
 	_tyre_and_tea_corner(shell)
 	_lift(shell)
+	_background_bay(shell)
 	_floor_props(shell)
 	_floor_marks(shell)
 	_ceiling(shell)
 	_lights(shell)
-	_turntable_rim(parent, turntable_r, plate_y)
+	_floor_wear(parent)
+	_ceiling_services(shell)
 
 
 static func _floor(m: ShaderMaterial) -> void:
-	var tex: String = TEX + "brushed_concrete_03/basecolor.jpg"
+	var tex: String = TEX + "dirty_concrete/basecolor.jpg"  # Poly Haven CC0, already in ASSET_MANIFEST.json
 	if ResourceLoader.exists(tex):
 		m.set_shader_parameter("concrete_tex", load(tex))
+		m.set_shader_parameter("concrete_normal", load(TEX + "dirty_concrete/normal.jpg"))
+		m.set_shader_parameter("concrete_rough", load(TEX + "dirty_concrete/roughness.jpg"))
 		m.set_shader_parameter("concrete_on", 1.0)
-		m.set_shader_parameter("concrete_tile_m", 4.0)
-		m.set_shader_parameter("concrete_gain", 0.3)
-	m.set_shader_parameter("roughness_base", 0.2)
-	m.set_shader_parameter("rough_var", 0.12)
-	m.set_shader_parameter("reflection_strength", 0.9)
-	m.set_shader_parameter("reflection_smear", 0.007)
-	m.set_shader_parameter("reflection_cap", 0.8)
+		m.set_shader_parameter("concrete_tile_m", 2.2)  # 3 m a tile in world space, with a second, larger sample breaking the repeat
+		m.set_shader_parameter("concrete_gain", 0.24)  # dark weathered concrete, about 0.2 linear
+		m.set_shader_parameter("light_pool_r", 5.5)
+		m.set_shader_parameter("light_pool_floor", 0.22)
+		m.set_shader_parameter("concrete_tint", Vector3(0.85, 0.9, 1.0))
+		m.set_shader_parameter("concrete_normal_strength", 0.45)
+	m.set_shader_parameter("roughness_base", 0.55)  # plain matte concrete; glossy only under the car and in the oil patches
+	m.set_shader_parameter("rough_var", 0.25)
+	m.set_shader_parameter("reflection_strength", 0.55)
+	m.set_shader_parameter("gloss_dull", 0.22)
+	m.set_shader_parameter("gloss_under", Vector2(1.7, 3.0))
+	var patches := PackedVector4Array()
+	for b: Array in OIL_BLOBS:
+		var bc: Vector3 = b[0]
+		var br: Vector2 = b[1]
+		patches.append(Vector4(bc.x, bc.z, br.x, br.y))
+	while patches.size() < 7:
+		patches.append(Vector4())
+	m.set_shader_parameter("oil_patch", patches)
+	m.set_shader_parameter("reflection_smear", 0.012)
+	m.set_shader_parameter("reflection_cap", 0.6)
 	m.set_shader_parameter("pool_radius", 7.0)
 	m.set_shader_parameter("fade_start", 14.0)
 	m.set_shader_parameter("fade_end", 22.0)
@@ -166,13 +186,9 @@ static func _steel(col: Color = Color(0.16, 0.17, 0.185)) -> StandardMaterial3D:
 	return _plain(col, 0.5, 0.7)
 
 
-## Ceiling fixtures fade out under the HUD text (BoardGuard sets the rects); the node joins group "ceiling_fx".
-static func _fade(col: Color, energy: float) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = load("res://ui/showroom/ceiling_fade.gdshader") as Shader
-	m.set_shader_parameter("base_color", col)
-	m.set_shader_parameter("energy", energy)
-	return m
+## Ceiling parts keep the group "ceiling_fx" (tests measure them against the top bar); they never change with the HUD.
+static func _fade(col: Color, energy: float) -> StandardMaterial3D:
+	return _glow(col, energy) if energy > 1.0 else _steel(col)
 
 
 static func _fx(mi: MeshInstance3D) -> void:
@@ -218,15 +234,29 @@ static func _tex(path: String) -> Texture2D:
 
 ## Yellow and black hazard stripes, drawn once into a small texture.
 static func _hazard() -> StandardMaterial3D:
-	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
-	for y: int in 64:
-		for x: int in 64:
-			var yel: bool = ((x + y) / 16) % 2 == 0
-			img.set_pixel(x, y, Color(0.78, 0.58, 0.06) if yel else Color(0.05, 0.05, 0.055))
-	var m := _plain(Color.WHITE, 0.65)
+	# clean 45 degree stripes (period 64 px = 1 m with the triplanar scale below), worn: a grimy speckle, scuffed edges and
+	# a few scratches; mipmapped and filtered so the stripes stay stripes at a distance
+	var n: int = 128
+	var img := Image.create(n, n, true, Image.FORMAT_RGB8)
+	for y: int in n:
+		for x: int in n:
+			var yel: bool = ((x + y) % 64) < 32
+			var h: float = fmod(sin(float(x) * 12.9898 + float(y) * 78.233) * 43758.5453, 1.0)
+			h = absf(h)
+			var wear: float = 0.88 + 0.12 * h
+			var edge: float = float(((x + y) % 32))
+			if edge < 2.0 or edge > 30.0:
+				wear *= 0.9  # chipped edge of every band
+			if (x * 7 + y * 3) % 97 < 2 and h > 0.5:
+				wear *= 0.65  # a scratch
+			var col: Color = Color(0.78, 0.58, 0.06) if yel else Color(0.045, 0.045, 0.05)
+			img.set_pixel(x, y, Color(col.r * wear, col.g * wear, col.b * wear))
+	img.generate_mipmaps()
+	var m := _plain(Color.WHITE, 0.7)
 	m.albedo_texture = ImageTexture.create_from_image(img)
-	m.uv1_triplanar = true
-	m.uv1_scale = Vector3(1.4, 1.4, 1.4)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	# plain box UVs (0..1 a face, faces 0.64 x 1.1 m): triplanar blended two diagonals into triangles. 2 x 3.4 repeats = 0.32 m square cells, true 45 degrees
+	m.uv1_scale = Vector3(2.0, 3.4, 1.0)
 	return m
 
 
@@ -439,7 +469,7 @@ static func _street_outside(shell: Node3D, zb: float) -> void:
 			x += wd + 0.04
 			k += 1
 	_commit(shell, "NearRoofs", near, _flat(Color(0.016, 0.019, 0.03)))
-	_commit(shell, "RoofWindows", lit, _glow(AMBER, 2.0))
+	_commit(shell, "RoofWindows", lit, _glow(WINDOW_LIT, 2.0))
 	# haze veils: one between the far and the mid layer, one at the glass, thicker toward the street
 	_vquad(shell, "WindowHaze", [Vector3(BAY_X - 2.4, 0, zb - 0.06), Vector3(BAY_X + 2.4, 0, zb - 0.06), Vector3(BAY_X + 2.4, BAY_H, zb - 0.06), Vector3(BAY_X - 2.4, BAY_H, zb - 0.06)],
 		[Color(0.35, 0.45, 0.7, 0.3), Color(0.35, 0.45, 0.7, 0.3), Color(0.35, 0.45, 0.7, 0.04), Color(0.35, 0.45, 0.7, 0.04)], false)
@@ -561,8 +591,8 @@ static func _tool_bay(shell: Node3D) -> void:
 	_commit(shell, "CartDetails", dr, _steel(Color(0.5, 0.5, 0.52)))
 	# an oil drum and a stack of pallets and crates by the bench
 	var drum := _tool()
-	_cyl(drum, Vector3(BENCH_X + 2.15, 0.45, zb + 0.55), 0.29, 0.9, Basis(), -1.0, 16)
-	_torus(drum, Vector3(BENCH_X + 2.15, 0.45, zb + 0.55), 0.285, 0.31, Basis(), 16)
+	_cyl(drum, Vector3(BENCH_X + 1.85, 0.45, zb + 0.55), 0.29, 0.9, Basis(), -1.0, 16)
+	_torus(drum, Vector3(BENCH_X + 1.85, 0.45, zb + 0.55), 0.285, 0.31, Basis(), 16)
 	_commit(shell, "OilDrum", drum, _plain(Color(0.1, 0.22, 0.4), 0.5, 0.5))
 
 
@@ -607,7 +637,7 @@ static func _tyre_and_tea_corner(shell: Node3D) -> void:
 		var gp: Vector3 = Vector3(tx + cos(a) * 0.22, 0.6, tz + sin(a) * 0.22)
 		_cyl(glasses, gp, 0.03, 0.08, Basis(), 0.036, 10)
 	_commit(shell, "TeaGlasses", glasses, _glow(Color(1.0, 0.45, 0.12), 1.4))
-	_label(shell, "ÇAY OCAĞI", Vector3(tx - 0.2, 2.1, zb + 0.06), 0.3, Color(0.95, 0.9, 0.78))
+	_label(shell, "ÇAY OCAĞI", Vector3(tx - 0.2, 1.35, zb + 0.06), 0.3, Color(0.95, 0.9, 0.78))
 
 
 ## The two-post lift against the right wall: two orange posts either side of the car, an overhead bar, four arms, and a car on
@@ -633,11 +663,70 @@ static func _lift(shell: Node3D) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var car := (load(path) as PackedScene).instantiate() as CarLod
-	car.force_lod = 2
+	car.force_lod = 1  # LOD1 with real paint: LOD2 and the near-black paint read as a black blob
 	car.name = "LiftCar"
-	car.paint_colour = Color(0.07, 0.075, 0.085)  # dark graphite: a car on a lift is not a second hero
+	car.paint_colour = Color(0.2, 0.22, 0.27)  # mid graphite blue: a car on a lift is not a second hero, but it must read
 	car.position = o + Vector3(0, LIFT_UP + 0.05, 0.0)
 	shell.add_child(car)
+
+
+## The second work bay, far behind the hero and lit on its own: two free-standing concrete columns frame it, a work lamp
+## hangs over the lift, and a workstation with a laptop stands beside it (V3: foreground / mid-ground / background, with dark
+## working sections between the lit zones).
+static func _background_bay(shell: Node3D) -> void:
+	var conc: StandardMaterial3D = _pbr("concrete_wall_006/", Color(0.55, 0.54, 0.52), 0.35, 0.6)
+	var cols := _tool()
+	var guard := _tool()
+	for cx: float in [0.1, 7.5]:
+		_box(cols, Vector3(cx, ROOM_H * 0.5, LIFT_AT.z + 0.4), Vector3(0.6, ROOM_H, 0.6))
+		_box(guard, Vector3(cx, 0.55, LIFT_AT.z + 0.4), Vector3(0.64, 1.1, 0.64))
+	_commit(shell, "BayColumns", cols, conc)
+	_commit(shell, "BayColumnGuards", guard, _hazard())
+	var lamp := _tool()
+	_box(lamp, Vector3(LIFT_AT.x, 4.45, LIFT_AT.z), Vector3(2.6, 0.06, 0.22))
+	_commit(shell, "LiftLamp", lamp, _glow(TUBE, 3.0), ShowroomSet.NO_PROBE_LAYER_BIT)
+	var wk := _tool()
+	var wp := Vector3(LIFT_AT.x + 3.2, 0.0, LIFT_AT.z + 1.4)
+	_box(wk, wp + Vector3(0, 0.9, 0), Vector3(1.6, 0.06, 0.7))
+	for sx: float in [-0.75, 0.75]:
+		for sz: float in [-0.3, 0.3]:
+			_box(wk, wp + Vector3(sx, 0.45, sz), Vector3(0.05, 0.9, 0.05))
+	_box(wk, wp + Vector3(0, 0.28, 0), Vector3(1.5, 0.04, 0.6))
+	_commit(shell, "Workstation", wk, _steel(Color(0.22, 0.23, 0.25)))
+	var pr: float = 3.0  # the lamp's pool on the bay floor: a soft additive white disc, so the bay separates from the dark between
+	_vquad(shell, "LiftPool", [LIFT_AT + Vector3(-pr, 0.012, pr), LIFT_AT + Vector3(pr, 0.012, pr), LIFT_AT + Vector3(pr, 0.012, -pr), LIFT_AT + Vector3(-pr, 0.012, -pr)],
+		[Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16)], true)
+	var scr := _tool()
+	_box(scr, wp + Vector3(0.2, 1.1, -0.1), Vector3(0.42, 0.27, 0.02), Basis(Vector3(1, 0, 0), -0.2))
+	_commit(shell, "WorkScreen", scr, _glow(Color(0.55, 0.85, 1.0), 2.4))
+	if _lo:
+		return
+	var sp := SpotLight3D.new()
+	sp.name = "LiftWork"
+	sp.light_color = Color(1.0, 0.98, 0.95)
+	sp.light_energy = 40.0
+	sp.light_specular = 0.4
+	sp.spot_range = 9.0
+	sp.spot_angle = 60.0
+	shell.add_child(sp)
+	_aim(sp, Vector3(LIFT_AT.x - 0.3, 4.3, LIFT_AT.z + 1.2), Vector3(LIFT_AT.x, 1.2, LIFT_AT.z))
+	var under := OmniLight3D.new()  # low fill so the underside, the sills and the wheels of the lift car read
+	under.name = "LiftUnder"
+	under.light_color = Color(1.0, 0.97, 0.92)
+	under.light_energy = 6.0
+	under.omni_range = 5.0
+	under.light_specular = 0.3
+	under.position = Vector3(LIFT_AT.x, 0.55, LIFT_AT.z + 1.4)
+	shell.add_child(under)
+	var stn := SpotLight3D.new()  # a lamp over the workstation
+	stn.name = "StationLamp"
+	stn.light_color = Color(1.0, 0.98, 0.95)
+	stn.light_energy = 18.0
+	stn.light_specular = 0.2
+	stn.spot_range = 7.0
+	stn.spot_angle = 55.0
+	shell.add_child(stn)
+	_aim(stn, Vector3(LIFT_AT.x + 3.0, 3.4, LIFT_AT.z + 1.0), Vector3(LIFT_AT.x + 3.2, 0.9, LIFT_AT.z + 1.4))
 
 
 ## The other three walls, each built in a node turned so its wall is at local z = -L facing +Z: right with two closed roll-up
@@ -660,8 +749,6 @@ static func _side_walls(shell: Node3D) -> void:
 		_box(lint, Vector3(0, 4.95, zb + 0.45), Vector3(ROOM_HALF_W * 2.0, 0.34, 0.02))
 		_box(lint, Vector3(0, 5.12, zb + 0.45), Vector3(ROOM_HALF_W * 2.0, 0.025, 0.18))
 		_box(lint, Vector3(0, 4.78, zb + 0.45), Vector3(ROOM_HALF_W * 2.0, 0.025, 0.18))
-		for yy: float in [3.9, 4.15]:  # conduit runs
-			_cyl(lint, Vector3(0, yy, zb + 0.1), 0.03, ROOM_HALF_W * 2.0, Basis(Vector3(0, 0, 1), PI * 0.5), -1.0, 8)
 		_fx(_commit(n, "Lintel", lint, _fade(Color(0.1, 0.1, 0.11), 1.0)))
 		match int(e[3]):
 			0:
@@ -692,15 +779,13 @@ static func _kit_right(n: Node3D, zb: float) -> void:
 	_commit(n, "ShutterFrames", fr, _steel(Color(0.13, 0.135, 0.14)))
 	_commit(n, "ShutterSpill", spill, _glow(Color(0.55, 0.7, 1.0), 2.5))
 	var ex := _tool()
-	_box(ex, Vector3(-0.3, 2.45, zb + 0.14), Vector3(0.5, 0.18, 0.05))
+	_box(ex, Vector3(-0.3, 1.45, zb + 0.15), Vector3(0.5, 0.18, 0.03))
 	_commit(n, "ExitSign", ex, _glow(Color(0.2, 1.0, 0.45), 2.0))
-	_label_in(n, "ÇIKIŞ", Vector3(-0.3, 2.45, zb + 0.17), 0.1, Color(0.02, 0.12, 0.05))
-	_label_in(n, "PARK YASAKTIR", Vector3(4.2, 0.55, zb + 0.14), 0.12, Color(0.92, 0.88, 0.72))
-	_label_in(n, "NO: 14", Vector3(-4.6, 0.55, zb + 0.14), 0.14, Color(0.92, 0.88, 0.72))
+	_label_in(n, "ÇIKIŞ", Vector3(-0.3, 1.45, zb + 0.18), 0.1, Color(0.02, 0.12, 0.05))
+	_label_in(n, "PARK YASAKTIR", Vector3(-4.6, 0.55, zb + 0.14), 0.12, Color(0.92, 0.88, 0.72))
 	_racks(n, zb, [-8.6, 9.0])
 	_wall_lamp(n, Vector3(-4.6, 3.0, zb), 0.0)
 	_wall_lamp(n, Vector3(4.2, 3.0, zb), 0.0)
-	_boards(n, zb, [[1, 0], [2, 3], [5, 6]], [Vector3(-2.2, 2.7, 0), Vector3(2.0, 2.2, 0), Vector3(8.0, 2.6, 0)])
 	_side_dressing(n, zb, -4.6, 4.25, true)
 
 
@@ -753,7 +838,11 @@ static func _side_dressing(n: Node3D, zb: float, shelf_x: float, tool_x: float, 
 	_commit(n, "SideRed", red, _plain(Color(0.6, 0.07, 0.05), 0.45, 0.3))
 	_commit(n, "SideTyres", tyres, _plain(Color(0.03, 0.03, 0.035), 0.8))
 	_commit(n, "SideTools", tools, _steel(Color(0.5, 0.52, 0.55)))
-	var strip := _tool()  # warm strip over the tool wall and a work lamp over the shelf
+	if extras:
+		var led := _tool()  # the roll cabinet's LED: a red status strip over the drawers
+		_box(led, Vector3(-1.75, 1.0, zb + 0.77), Vector3(0.7, 0.02, 0.02))
+		_commit(n, "CabinetLED", led, _glow(Color(1.0, 0.1, 0.08), 3.0))
+	var strip := _tool()  # white strip over the tool wall and a work lamp over the shelf
 	_box(strip, Vector3(tool_x, 3.0, zb + 0.28), Vector3(2.6, 0.06, 0.1))
 	_cyl(strip, Vector3(shelf_x, 3.15, zb + 0.46), 0.14, 0.18, Basis(), 0.04, 10)
 	_commit(n, "SideLamps", strip, _glow(AMBER, 3.0))
@@ -815,26 +904,36 @@ static func _kit_left(n: Node3D, zb: float) -> void:
 	_label_in(n, "DEPO", Vector3(6.0, 3.9, zb + 0.06), 0.5, Color(0.92, 0.78, 0.25))
 
 
-## A sliding gate with a hazard frame on a steel track, painted boards, a pile of tyres.
+## The row of numbered roll-up shutters (collection backdrop): four service bays between the hazard-guarded pillars, each
+## with a closed corrugated curtain, a steel frame, a white LED strip over it, a status lamp and a sliver of cool light.
 static func _kit_front(n: Node3D, zb: float) -> void:
-	var lip: StandardMaterial3D = _pbr("corrugated_iron/", Color(0.42, 0.45, 0.46), 0.7, 0.8, 0.6)
+	var lip: StandardMaterial3D = _pbr("corrugated_iron_03/", Color(0.5, 0.5, 0.5), 0.8, 0.8, 0.55)
 	lip.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_quad(n, "Gate", Vector2(6.0, 3.6), Vector3(-1.0, 1.8, zb + 0.1), Vector3(0, 0, 1), lip)
+	lip.metallic = 0.5
 	var fr := _tool()
-	_box(fr, Vector3(-1.0, 3.75, zb + 0.18), Vector3(7.4, 0.12, 0.18))  # track
-	for sx: float in [-1.0, 1.0]:
-		_box(fr, Vector3(-1.0 + sx * 3.05, 1.8, zb + 0.14), Vector3(0.14, 3.6, 0.14))
-	_box(fr, Vector3(-1.0, 0.05, zb + 0.14), Vector3(6.2, 0.1, 0.14))
-	_commit(n, "GateFrame", fr, _steel(Color(0.12, 0.125, 0.13)))
-	var tyres := _tool()
-	for i: int in 4:
-		_torus(tyres, Vector3(5.6, 0.17 + 0.34 * float(i), zb + 0.8), 0.17, 0.33, Basis(Vector3(1, 0, 0), PI * 0.5 + 0.0), 18)
-		_torus(tyres, Vector3(6.3, 0.17 + 0.34 * float(i), zb + 0.8), 0.17, 0.33, Basis(Vector3(1, 0, 0), PI * 0.5), 18)
-	_commit(n, "TyrePile", tyres, _plain(Color(0.035, 0.035, 0.04), 0.7))
-	_wall_lamp(n, Vector3(-1.0, 4.4, zb), 0.0)
-	_label_in(n, "ARAÇ GİRİŞİ", Vector3(-1.0, 4.3, zb + 0.06), 0.4, Color(0.92, 0.88, 0.72))
-	_boards(n, zb, [[3, 4], [7, 0]], [Vector3(-7.6, 2.4, 0), Vector3(8.4, 2.5, 0)])
-	_side_dressing(n, zb, -3.4, 2.7, false)
+	var spill := _tool()
+	var led := _tool()
+	var ok := _tool()
+	var busy := _tool()
+	var bays: Array = [[-9.0, 2.4], [-3.75, 4.8], [3.75, 4.8], [9.0, 2.4]]
+	for i: int in bays.size():
+		var x: float = bays[i][0]
+		var wd: float = bays[i][1]
+		_quad(n, "Shutter", Vector2(wd, 3.3), Vector3(x, 1.65, zb + 0.1), Vector3(0, 0, 1), lip)
+		_box(fr, Vector3(x, 3.45, zb + 0.2), Vector3(wd + 0.4, 0.4, 0.36))
+		_box(fr, Vector3(x, 0.1, zb + 0.11), Vector3(wd + 0.1, 0.09, 0.1))
+		for sx: float in [-1.0, 1.0]:
+			_box(fr, Vector3(x + sx * (wd * 0.5 + 0.05), 1.65, zb + 0.12), Vector3(0.12, 3.3, 0.2))
+		_box(spill, Vector3(x, 0.035, zb + 0.14), Vector3(wd - 0.1, 0.025, 0.03))
+		_box(led, Vector3(x, 3.1, zb + 0.4), Vector3(wd * 0.8, 0.05, 0.08))
+		_box(ok if i % 2 == 0 else busy, Vector3(x + wd * 0.5 - 0.25, 3.0, zb + 0.4), Vector3(0.09, 0.09, 0.05))
+		if i == 2:
+			_label(n, "BOKS 2", Vector3(x, 0.75, zb + 0.14), 0.22, Color(0.92, 0.92, 0.88))
+	_commit(n, "ShutterFrames", fr, _steel(Color(0.13, 0.135, 0.14)))
+	_commit(n, "ShutterSpill", spill, _glow(Color(0.55, 0.7, 1.0), 2.5))
+	_commit(n, "BayLED", led, _glow(AMBER, 3.2))
+	_commit(n, "BayFree", ok, _glow(Color(0.1, 1.0, 0.3), 3.0))
+	_commit(n, "BayBusy", busy, _glow(Color(1.0, 0.12, 0.08), 3.0))
 
 
 ## Hand-painted trade boards from the Dolapdere atlas (4 x 2 cells), one mesh.
@@ -874,7 +973,7 @@ static func _wall_lamp(n: Node3D, at: Vector3, _unused: float) -> void:
 		return
 	var sp := SpotLight3D.new()
 	sp.name = "WallLamp"
-	sp.light_color = Color(1.0, 0.72, 0.42)
+	sp.light_color = Color(1.0, 0.97, 0.92)
 	sp.light_energy = 5.0
 	sp.light_specular = 0.0
 	sp.spot_range = 7.0
@@ -891,40 +990,28 @@ static func _label_in(n: Node3D, text: String, pos: Vector3, size_m: float, col:
 ## Mid-depth floor props that layer the room: oil drums and a pallet of cartons by the right wall, an engine on a stand under a
 ## hoist on the left, a creeper and jack stands.
 static func _floor_props(shell: Node3D) -> void:
-	var drums := _tool()
-	var cols: Array = [Color(0.1, 0.22, 0.4), Color(0.45, 0.07, 0.05), Color(0.06, 0.06, 0.065)]
-	for i: int in 3:
-		var dm := _tool()
-		var dp: Vector3 = [Vector3(9.5, 0.45, -6.4), Vector3(9.95, 0.45, -5.65), Vector3(9.2, 0.45, -5.55)][i]
-		_cyl(dm, dp, 0.29, 0.9, Basis(), -1.0, 16)
-		_torus(dm, dp, 0.285, 0.31, Basis(), 16)
-		_commit(shell, "Drum%d" % i, dm, _plain(cols[i], 0.5, 0.5))
-	var pal := _tool()
-	_box(pal, Vector3(9.3, 0.08, -8.0), Vector3(1.2, 0.12, 1.0))
-	_commit(shell, "Pallet", pal, _pbr("dark_wooden_planks/", Color(0.6, 0.46, 0.32), 0.7, 0.5, 0.7))
+	# a trolley jack and a tool cart in the neighbouring bay's foreground (few props, each one strong)
+	var jack := _tool()
+	var jp := Vector3(LIFT_AT.x - 3.0, 0.0, LIFT_AT.z + 2.3)
+	_box(jack, jp + Vector3(0, 0.14, 0), Vector3(0.95, 0.12, 0.3))
+	_box(jack, jp + Vector3(0.35, 0.26, 0), Vector3(0.3, 0.16, 0.22))
+	_cyl(jack, jp + Vector3(-0.1, 0.34, 0), 0.025, 0.7, Basis(Vector3(0, 0, 1), 1.1), -1.0, 8)
+	_cyl(jack, jp + Vector3(0.52, 0.34, 0), 0.05, 0.12, Basis(), -1.0, 8)
+	for wx: float in [-0.45, 0.45]:
+		for wz: float in [-0.16, 0.16]:
+			_cyl(jack, jp + Vector3(wx, 0.05, wz), 0.05, 0.05, Basis(Vector3(1, 0, 0), PI * 0.5), -1.0, 8)
+	_commit(shell, "TrolleyJack", jack, _plain(Color(0.6, 0.06, 0.05), 0.4, 0.4))
 	var cart := _tool()
-	for i: int in 4:
-		_box(cart, Vector3(9.3 + 0.02 * float(i), 0.34 + 0.3 * float(i / 2), -8.0 + 0.25 * float(i % 2) - 0.12), Vector3(0.5, 0.28, 0.42), Basis(Vector3(0, 1, 0), 0.05 * float(i)))
-	_commit(shell, "Cartons", cart, _plain(Color(0.42, 0.32, 0.2), 0.85))
-	# engine on a stand under a hoist
-	var ex: float = -6.4
-	var ez: float = -5.4
-	var st := _tool()
-	for sx: float in [-0.35, 0.35]:
-		for sz: float in [-0.3, 0.3]:
-			_box(st, Vector3(ex + sx, 0.4, ez + sz), Vector3(0.05, 0.8, 0.05))
-	_box(st, Vector3(ex, 0.8, ez), Vector3(0.8, 0.05, 0.7))
-	for sx: float in [-0.5, 0.5]:  # hoist: two legs, a mast and a boom
-		_box(st, Vector3(ex + 1.6 + sx * 0.0, 0.1, ez + sx), Vector3(1.4, 0.07, 0.07))
-	_box(st, Vector3(ex + 2.2, 1.1, ez), Vector3(0.08, 2.2, 0.08))
-	_box(st, Vector3(ex + 1.2, 2.15, ez), Vector3(2.1, 0.07, 0.07))
-	_commit(shell, "EngineStand", st, _plain(Color(0.7, 0.12, 0.05), 0.5, 0.4))
-	var eng := _tool()
-	_box(eng, Vector3(ex, 1.1, ez), Vector3(0.6, 0.5, 0.45))
-	for i: int in 4:
-		_cyl(eng, Vector3(ex - 0.22 + 0.15 * float(i), 1.5, ez), 0.05, 0.18, Basis(), -1.0, 8)
-	_cyl(eng, Vector3(ex, 1.2, ez), 0.1, 0.9, Basis(Vector3(0, 0, 1), PI * 0.5), -1.0, 10)
-	_commit(shell, "Engine", eng, _steel(Color(0.32, 0.33, 0.35)))
+	var cp := Vector3(-5.2, 0.0, -ROOM_BACK + 3.4)
+	_box(cart, cp + Vector3(0, 0.55, 0), Vector3(0.9, 0.8, 0.55))
+	_box(cart, cp + Vector3(0, 1.0, 0), Vector3(0.96, 0.05, 0.6))
+	for wx: float in [-0.38, 0.38]:
+		for wz: float in [-0.2, 0.2]:
+			_cyl(cart, cp + Vector3(wx, 0.08, wz), 0.07, 0.05, Basis(Vector3(1, 0, 0), PI * 0.5), -1.0, 8)
+	_commit(shell, "ToolCart", cart, _plain(Color(0.12, 0.3, 0.55), 0.4, 0.4))
+	var led := _tool()  # the cart's drawer LED: a cold cyan line (a visible source of colour)
+	_box(led, cp + Vector3(0, 0.93, 0.29), Vector3(0.7, 0.02, 0.02))
+	_commit(shell, "CartLED", led, _glow(Color(0.2, 0.9, 1.0), 3.0))
 	# a creeper and jack stands by the lift
 	var cr := _tool()
 	_box(cr, Vector3(LIFT_AT.x - 3.2, 0.08, LIFT_AT.z + 1.4), Vector3(0.45, 0.06, 1.0))
@@ -944,7 +1031,7 @@ static func _floor_marks(shell: Node3D) -> void:
 		_box(ln, o + Vector3(sx, y, 0.0), Vector3(0.1, 0.006, 4.6))
 	for sz: float in [-2.3, 2.3]:
 		_box(ln, o + Vector3(0.0, y, sz), Vector3(4.3, 0.006, 0.1))
-	_commit(shell, "FloorLines", ln, _plain(Color(0.62, 0.45, 0.06), 0.6))
+	_commit(shell, "FloorLines", ln, _plain(Color(0.3, 0.23, 0.07), 0.7))  # worn, low-contrast bay lines: only round the background lift bay
 	var g := Gradient.new()
 	g.set_color(0, Color(0, 0, 0, 0.8))
 	g.set_color(1, Color(0, 0, 0, 0.0))
@@ -990,21 +1077,13 @@ static func _ceiling(shell: Node3D) -> void:
 		_fx(_commit(shell, "CeilingPanel%d" % row_i, tubes, _fade(TUBE, 2.6), ShowroomSet.NO_PROBE_LAYER_BIT))
 		row_i += 1
 	_fx(_commit(shell, "TubeChains", chains, _fade(Color(0.1, 0.1, 0.11), 1.0)))
-	var lamps := _tool()
-	var cages := _tool()
-	var cables := _tool()
+	var lamps := _tool()  # flat white LED fixtures hard against the ceiling over the work zones
 	for p: Vector3 in _lamp_points():
-		_ball(lamps, p, 0.1)
-		_torus(cages, p, 0.115, 0.13, Basis(), 14)
-		_torus(cages, p, 0.115, 0.13, Basis(Vector3(1, 0, 0), PI * 0.5), 14)
-		_box(cables, Vector3(p.x, (p.y + ROOM_H) * 0.5, p.z), Vector3(0.012, ROOM_H - p.y, 0.012))
-	_fx(_commit(shell, "LightGrid", lamps, _fade(AMBER, 3.2), ShowroomSet.NO_PROBE_LAYER_BIT))  # the work lamps
-	_fx(_commit(shell, "LampCages", cages, _fade(Color(0.1, 0.1, 0.11), 1.0)))
-	_fx(_commit(shell, "LampCables", cables, _fade(Color(0.03, 0.03, 0.03), 1.0)))
-
+		_box(lamps, Vector3(p.x, ROOM_H - 0.1, p.z), Vector3(1.0, 0.06, 0.3))
+	_fx(_commit(shell, "LightGrid", lamps, _fade(AMBER, 3.2), ShowroomSet.NO_PROBE_LAYER_BIT))
 
 static func _lamp_points() -> Array[Vector3]:
-	return [Vector3(9.0, 3.0, -ROOM_BACK + 1.7), Vector3(BENCH_X, 3.35, -ROOM_BACK + 1.1), Vector3(LIFT_AT.x - 0.5, 3.7, LIFT_AT.z), Vector3(-8.0, 3.4, -ROOM_BACK + 1.2), Vector3(2.4, 3.6, -ROOM_BACK + 1.1)]
+	return [Vector3(9.0, 4.2, -ROOM_BACK + 1.7), Vector3(BENCH_X, 4.3, -ROOM_BACK + 1.1), Vector3(LIFT_AT.x, 4.5, LIFT_AT.z), Vector3(-8.0, 4.4, -ROOM_BACK + 1.2), Vector3(2.4, 4.5, -ROOM_BACK + 1.1)]
 
 
 ## The room's practicals and washes: cool tubes over the floor, warm lamps over the bays, the shutter's cool spill.
@@ -1012,8 +1091,8 @@ static func _lights(shell: Node3D) -> void:
 	for sgn: float in [-1.0, 1.0]:
 		var sp := SpotLight3D.new()
 		sp.name = "PanelSpot%s" % ("L" if sgn < 0.0 else "R")
-		sp.light_color = Color(0.92, 0.96, 1.0)
-		sp.light_energy = 2.8
+		sp.light_color = Color(1.0, 0.98, 0.95)
+		sp.light_energy = 3.2
 		sp.light_specular = 0.0
 		sp.spot_range = 12.0
 		sp.spot_angle = 34.0
@@ -1021,15 +1100,15 @@ static func _lights(shell: Node3D) -> void:
 		_aim(sp, Vector3(2.6 * sgn, ROOM_H - 0.8, -1.0), Vector3(0.0, 0.5, 0.0))
 	var wash := SpotLight3D.new()
 	wash.name = "WallWash"
-	wash.light_color = Color(1.0, 0.8, 0.58)
-	wash.light_energy = 6.0
+	wash.light_color = Color(1.0, 0.97, 0.92)
+	wash.light_energy = 2.5
 	wash.spot_range = 14.0
 	wash.spot_angle = 56.0
 	shell.add_child(wash)
 	_aim(wash, Vector3(1.0, 4.4, -4.0), Vector3(2.0, 2.4, -ROOM_BACK))
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
-	rim.light_color = Color(0.92, 0.95, 1.0)
+	rim.light_color = Color(0.9, 0.94, 1.0)
 	rim.light_energy = 6.0
 	rim.light_specular = 0.25
 	rim.spot_range = 9.0
@@ -1044,15 +1123,15 @@ static func _lights(shell: Node3D) -> void:
 			continue
 		var o := OmniLight3D.new()
 		o.name = "Practical%d" % i
-		o.light_color = Color(1.0, 0.7, 0.4)
-		o.light_energy = 2.2
+		o.light_color = Color(1.0, 0.97, 0.92)
+		o.light_energy = 1.4
 		o.omni_range = 5.0
 		o.light_specular = 0.2
 		o.position = warm_at[i] - Vector3(0, 0.2, 0)
 		shell.add_child(o)
 	var bench := SpotLight3D.new()  # the work lamp over the bench: a warm pool on the pegboard and the locker
 	bench.name = "BenchLamp"
-	bench.light_color = Color(1.0, 0.72, 0.42)
+	bench.light_color = Color(1.0, 0.97, 0.92)
 	bench.light_energy = 14.0
 	bench.light_specular = 0.2
 	bench.spot_range = 8.0
@@ -1069,31 +1148,69 @@ static func _lights(shell: Node3D) -> void:
 	shell.add_child(cool)
 
 
-## The turntable's edge: a worn steel lip and a yellow-black hazard ring on the floor round it (name kept for the tests).
-static func _turntable_rim(parent: Node3D, r: float, plate_y: float) -> void:
-	var ring := MeshInstance3D.new()
-	ring.name = "TurntableGlow"
-	var tor := TorusMesh.new()
-	tor.inner_radius = r + 0.04
-	tor.outer_radius = r + 0.075
-	tor.rings = 96
-	tor.ring_segments = 6
-	ring.mesh = tor
-	ring.material_override = _glow(Color(1.0, 0.62, 0.24), 1.8)
-	ring.scale = Vector3(1.0, 0.3, 1.0)
-	ring.position.y = 0.006
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(ring)
-	var lip := MeshInstance3D.new()
-	lip.name = "TurntableLip"
-	var lt := TorusMesh.new()
-	lt.inner_radius = r - 0.02
-	lt.outer_radius = r + 0.04
-	lt.rings = 96
-	lt.ring_segments = 8
-	lip.mesh = lt
-	lip.material_override = _steel(Color(0.3, 0.31, 0.33))
-	lip.scale = Vector3(1.0, 1.2, 1.0)
-	lip.position.y = plate_y - 0.01
-	lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(lip)
+## The car's floor: plain matte concrete with a few tyre marks and two or three oil stains (V3: no bay lines at the hero; the
+## floor shader makes the stains and the area under the car glossier). Named TyreMarks and OilStains for the tests.
+static func _floor_wear(parent: Node3D) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.4))
+	g.set_color(1, Color(0, 0, 0, 0.0))
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	gt.width = 64
+	gt.height = 64
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = gt
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.012, 0.012, 0.014, 1.0)
+	mat.roughness = 0.6
+	mat.metallic_specular = 0.05
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var st := _tool()
+	for b: Array in OIL_BLOBS:
+		var c: Vector3 = b[0]
+		var r: Vector2 = b[1]
+		_face(st, c + Vector3(-r.x, 0.008, r.y), c + Vector3(r.x, 0.008, r.y), c + Vector3(r.x, 0.008, -r.y), c + Vector3(-r.x, 0.008, -r.y), Vector3(0, 1, 0))
+	_commit(parent, "OilStains", st, mat)
+	# tyre marks: long soft dark streaks where the wheels turn in and out of the bay (no hard edges)
+	var tm := _tool()
+	for t: Array in [[Vector3(-0.9, 0, 3.4), Vector2(0.16, 1.6)], [Vector3(0.95, 0, 3.6), Vector2(0.16, 1.4)], [Vector3(-0.2, 0, -4.7), Vector2(0.7, 0.2)], [Vector3(1.3, 0, -3.2), Vector2(0.14, 0.9)]]:
+		var tc: Vector3 = t[0]
+		var tr: Vector2 = t[1]
+		_face(tm, tc + Vector3(-tr.x, 0.007, tr.y), tc + Vector3(tr.x, 0.007, tr.y), tc + Vector3(tr.x, 0.007, -tr.y), tc + Vector3(-tr.x, 0.007, -tr.y), Vector3(0, 1, 0))
+	_commit(parent, "TyreMarks", tm, mat)
+
+
+## Exposed ceiling services over the room: a rectangular duct, a round spiral duct with a stub to a wall fan, two cable
+## trays and a red sprinkler main with drops and heads. Flat shapes that fade under the HUD like the other ceiling parts.
+static func _ceiling_services(shell: Node3D) -> void:
+	var duct := _tool()
+	var tray := _tool()
+	var pipe := _tool()
+	var cy: float = ROOM_H - 0.5
+	_box(duct, Vector3(0, cy, -6.45), Vector3(ROOM_HALF_W * 2.0 - 1.0, 0.5, 0.75))
+	for xi: int in range(-9, 10, 3):
+		_box(duct, Vector3(float(xi), cy, -6.45), Vector3(0.1, 0.58, 0.83))  # flanges
+	_cyl(duct, Vector3(-5.6, cy + 0.1, 0.5), 0.3, 17.0, Basis(Vector3(1, 0, 0), PI * 0.5), -1.0, 16)
+	for zi: int in range(-6, 9, 3):
+		_cyl(duct, Vector3(-5.6, cy + 0.1, float(zi)), 0.33, 0.12, Basis(Vector3(1, 0, 0), PI * 0.5), -1.0, 16)
+	_cyl(duct, Vector3(-9.4, cy + 0.1, 8.0), 0.3, 2.6, Basis(Vector3(0, 0, 1), PI * 0.5), -1.0, 12)
+	for tz: float in [-2.1, 2.2]:
+		for sd: float in [-0.25, 0.25]:
+			_box(tray, Vector3(0, ROOM_H - 0.32, tz + sd), Vector3(ROOM_HALF_W * 2.0 - 2.0, 0.08, 0.03))
+		var rx: float = -9.0
+		while rx < 9.0:
+			_box(tray, Vector3(rx, ROOM_H - 0.32, tz), Vector3(0.03, 0.03, 0.5))
+			rx += 0.55
+	for pz: float in [-9.3]:
+		_cyl(pipe, Vector3(0, ROOM_H - 0.12, pz), 0.04, ROOM_HALF_W * 2.0 - 1.0, Basis(Vector3(0, 0, 1), PI * 0.5), -1.0, 8)
+		var hx: float = -8.4
+		while hx < 8.5:
+			_cyl(pipe, Vector3(hx, ROOM_H - 0.3, pz), 0.012, 0.3, Basis(), -1.0, 6)
+			_ball(pipe, Vector3(hx, ROOM_H - 0.46, pz), 0.04)
+			hx += 2.8
+	_fx(_commit(shell, "ServiceDucts", duct, _fade(Color(0.36, 0.37, 0.39), 1.0)))
+	_fx(_commit(shell, "ServiceTrays", tray, _fade(Color(0.2, 0.2, 0.21), 1.0)))
+	_fx(_commit(shell, "ServicePipes", pipe, _fade(Color(0.55, 0.05, 0.04), 1.0)))
