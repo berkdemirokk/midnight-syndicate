@@ -28,9 +28,9 @@ const MEZZ_X1: float = 0.4  ## the slab's free end toward the sign
 ## The sign hangs on the back wall at the mezzanine's end, left of the car: behind the car its lower edge met the roof of
 ## every car and on the phone its top met the camera tab bar (round 3 score). Narrow enough to stay right of the stat
 ## column and left of the car in every class framing.
-const SIGN_X: float = 0.0
-const SIGN_Y: float = 1.85
-const SIGN_W: float = 2.7
+const SIGN_X: float = 3.4  ## upper centre-right on the slats: clear of the left info column, the top bar and the car in both profiles
+const SIGN_Y: float = 2.45
+const SIGN_W: float = 1.5
 const COLUMN_X: float = 7.75  ## the red light column, where the old sign's right end put it
 const WASH_X: float = 4.6  ## the wall wash keeps lighting the wall behind the car
 const PLANT: String = "res://assets/world/props_cc0/potted_plant.glb"  ## CC0 Poly Haven potted_plant_02, 0.84 m tall
@@ -206,7 +206,7 @@ static func _back_wall_details(shell: Node3D) -> void:
 	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.72)
 	plate.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var sign_h: float = SIGN_W * 316.0 / 1396.0
-	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.7), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.2), Vector3(0, 0, 1), plate)
+	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.5), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.2), Vector3(0, 0, 1), plate)
 	var tex: Texture2D = load(WORDMARK) as Texture2D if ResourceLoader.exists(WORDMARK) else null
 	if tex != null:  # the 2D logo imports without mipmaps; on the small 3D sign the tagline aliased ("PULE THE CITY")
 		var img: Image = tex.get_image()
@@ -310,7 +310,11 @@ static func _mezzanine(shell: Node3D) -> void:
 	_box(led, Vector3(x1 - 0.08, MEZZ_Y - 0.02, cz), Vector3(0.05, 0.025, MEZZ_DEPTH - 0.2))
 	_commit(shell, "MezzCove", led, _unshaded(Color(1.6, 1.45, 1.2)))
 	# a dark soffit under the slab
-	_quad(shell, "MezzUnder", Vector2(wlen, MEZZ_DEPTH), Vector3(cx, MEZZ_Y, cz), Vector3(0, -1, 0), slab_mat)
+	var under_mat := StandardMaterial3D.new()
+	under_mat.albedo_color = Color(0.34, 0.34, 0.36)
+	under_mat.emission_enabled = true
+	under_mat.emission = Color(0.3, 0.28, 0.26)  # lit by the soffit panel: a pale underside, not a black slab
+	_quad(shell, "MezzUnder", Vector2(wlen, MEZZ_DEPTH), Vector3(cx, MEZZ_Y, cz), Vector3(0, -1, 0), under_mat)
 	# the soffit light: an emissive softbox panel inside a thin steel frame, not a bare glowing line
 	var pan_w: float = wlen - 1.2
 	_quad(shell, "SoffitFrame", Vector2(pan_w + 0.12, 0.72), Vector3(cx, MEZZ_Y - 0.004, zf - 1.1), Vector3(0, -1, 0), _steel())
@@ -335,7 +339,9 @@ static func _mezzanine(shell: Node3D) -> void:
 		_box(rail, Vector3(x1 - 0.04, MEZZ_Y + 0.85, pz), Vector3(0.05, 1.1, 0.05))
 		pz += 1.7
 	_box(rail, Vector3(cx, MEZZ_Y - 0.28, zf - 0.1), Vector3(wlen, 0.26, 0.14))  # the steel edge beam under the slab
-	_commit(shell, "MezzRail", rail, _steel())
+	var rail_mat: StandardMaterial3D = _steel()
+	rail_mat.albedo_color = Color(0.3, 0.31, 0.34)
+	_commit(shell, "MezzRail", rail, rail_mat)
 	# the warm upper wall: wood slats, lit by the interior lamps
 	var wood: StandardMaterial3D = _pbr(WOOD_DIR, Color(0.75, 0.55, 0.38), Vector2(3.0, 1.0), 0.5)
 	wood.emission_enabled = true
