@@ -233,11 +233,11 @@ func _canvas_w() -> float:
 func _fit_car_gap() -> void:
 	if stage == null or not is_instance_valid(stage) or size.x <= 0.0 or size.y <= 0.0:
 		return
-	var col: Control = _fg.get_node_or_null("RightCol") as Control
+	var col: Control = _fg.get_node_or_null("NavCol") as Control
 	if col == null:
 		return
-	var left: float = MSTheme.safe_insets().x / size.x
-	var right: float = col.position.x / size.x
+	var left: float = (col.position.x + col.size.x) / size.x - 0.12  # the car may run a little behind the entries
+	var right: float = 0.99 - PHONE_CAR_UNDER_CARD
 	var fill: float = hero_fill(size.x / size.y) if MSTheme.phone else PHONE_CAR_GAP_FILL  # desktop framing was fine: unchanged
 	stage.call("fit_gap", left, hero_right(right), size.x / size.y, fill)
 
@@ -448,7 +448,15 @@ func _build_foreground() -> void:
 	var grid := VBoxContainer.new()  # the nav list: icon + display type + a hairline, no picture tiles crowding the car
 	grid.name = "Menu"
 	grid.add_theme_constant_override("separation", 0)
-	col.add_child(grid)
+	var nav := VBoxContainer.new()  # V2: the entries live on the left edge, the car is the hero between them and the PLAY column
+	nav.name = "NavCol"
+	nav.anchor_top = 0.0
+	nav.offset_left = ins.x + EDGE_PX
+	nav.offset_right = nav.offset_left + MSTheme.px(380)
+	nav.offset_top = ey + MSTheme.button_h() + MSTheme.px(MSTheme.SP_L)
+	nav.offset_bottom = nav.offset_top + MSTheme.button_h() * 4.0 + 8.0
+	_fg.add_child(nav)
+	nav.add_child(grid)
 	var tile_h: float = maxf(MSTheme.button_h(), NAV_H_PX)
 	_career_btn = _tile(grid, "menu.career", "career", _on_career, tile_h)
 	_quick_btn = _tile(grid, "menu.quick_race", "quick", _on_quick_race, tile_h)

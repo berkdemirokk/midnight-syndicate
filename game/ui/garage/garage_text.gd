@@ -4,6 +4,7 @@ extends RefCounted
 ## replace GarageText.t(...) with I18n.t(...). Languages without an entry (ca) fall back to English. Until then t() falls back to I18n for every other key.
 
 const DICT: Dictionary = {
+	"garage.collection_short": {"tr": "KOLEKSİYON", "en": "COLLECTION", "es": "COLECCIÓN"},
 	"garage.finish": {"tr": "KAPLAMA", "en": "FINISH", "es": "ACABADO"},
 	"garage.finish_gloss": {"tr": "PARLAK", "en": "GLOSS", "es": "BRILLO"},
 	"garage.finish_metallic": {"tr": "METALİK", "en": "METALLIC", "es": "METALIZADO"},

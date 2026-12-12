@@ -25,7 +25,7 @@ func test_root_has_no_side_panel_and_the_car_gets_the_width() -> void:
 	await frames(3)
 	check(hud.get_screen() == "garage", "is on the garage root")
 	check(not (hud.find_child("Panel", true, false) as Control).visible, "no side panel on the root")
-	check((hud.find_child("Entries", true, false) as Control).visible and (hud.find_child("Collection", true, false) as Control).visible, "entry point and the collection rail show on the root")
+	check((hud.find_child("Entries", true, false) as Control).visible and not (hud.find_child("Collection", true, false) as Control).visible, "entry points show on the root; the collection rail is its own screen")
 	var free: Rect2 = hud.car_rect()
 	check(free.size.x >= float(size.x) * 0.5, "root free rect is %.0f of %d px wide" % [free.size.x, size.x])
 	check(free.size.y >= float(size.y) * 0.4, "root free rect is %.0f of %d px tall" % [free.size.y, size.y])
@@ -94,7 +94,7 @@ func test_free_rect_grows_when_the_list_goes() -> void:
 	await frames(1)
 
 
-func test_select_never_overlaps_the_rail() -> void:
+func test_select_never_overlaps_other_controls() -> void:
 	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(2556, 1179)]:
 		MSTheme.set_phone(true)
 		var h: Array = await _hud(size)
@@ -104,11 +104,12 @@ func test_select_never_overlaps_the_rail() -> void:
 		g.step_car(1)  # a car that is not the selected one: SELECT or BUY shows
 		await frames(4)
 		var act: Button = hud.find_child("CarAction", true, false) as Button
-		var rail: Control = hud.find_child("Collection", true, false) as Control
-		check(act != null and rail != null and rail.visible, "%s: action and rail exist" % size)
+		check(act != null, "%s: the action exists" % size)
 		if act != null and act.visible:
-			check(not act.get_global_rect().intersects(rail.get_global_rect()), "%s: SELECT %s over the rail %s" % [size, act.get_global_rect(), rail.get_global_rect()])
-			check(not act.get_global_rect().intersects(hud.get_race_button().get_global_rect()), "%s: SELECT over RACE" % size)
+			var r: Rect2 = act.get_global_rect()
+			var others: Array[Control] = [hud.get_race_button(), hud.find_child("Entry_modify", true, false) as Control, hud.find_child("Entry_collection", true, false) as Control, hud.find_child("CarHead", true, false) as Control]
+			for o: Control in others:
+				check(o != null and not r.intersects(o.get_global_rect()), "%s: SELECT %s over %s %s" % [size, r, o.name if o != null else "?", o.get_global_rect() if o != null else Rect2()])
 		(h[0] as Node).queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)

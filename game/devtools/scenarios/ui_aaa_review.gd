@@ -14,7 +14,21 @@ const NAMES: PackedStringArray = ["Vance Reyes", "Kato Mori", "Ilse Brandt", "Ra
 func run() -> void:
 	var lang: String = "tr"
 	var only: String = ""
+	var sizes: Array[Vector2i] = SIZES.duplicate()
+	var screens: PackedStringArray = ["garage", "collection", "upgrades", "modify", "paint", "rims"]
+	var purchase: bool = true
 	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--accent="):
+			MSTheme.set_accent(a.trim_prefix("--accent="))
+		elif a.begins_with("--sizes="):
+			sizes.clear()
+			for w: String in a.trim_prefix("--sizes=").split(","):
+				sizes.append(Vector2i(int(w.get_slice("x", 0)), int(w.get_slice("x", 1))))
+		elif a.begins_with("--screens="):
+			screens = a.trim_prefix("--screens=").split(",")
+			purchase = screens.has("purchase")
+			if purchase:
+				screens.remove_at(screens.find("purchase"))
 		if a.begins_with("--lang="):
 			lang = a.trim_prefix("--lang=")
 		elif a.begins_with("--only="):
@@ -32,7 +46,7 @@ func run() -> void:
 	MSTheme.set_phone(true)
 	var backdrop: CanvasLayer = MockRace.make_backdrop()
 	tree.root.add_child(backdrop)
-	for sz: Vector2i in SIZES:
+	for sz: Vector2i in sizes:
 		var tag: String = "%dx%d_%s" % [sz.x, sz.y, lang]
 		cap.set_size(sz.x, sz.y)
 		await cap.wait_frames(6)
@@ -50,16 +64,21 @@ func run() -> void:
 			await cap.wait_seconds(1.6)
 			g.orbit.touch()
 			var hud: Node = g.get_hud()
-			for scr: String in ["garage", "collection", "upgrades", "modify", "paint", "rims"]:
+			for scr: String in screens:
 				hud.go_screen(scr)
 				await cap.wait_frames(40)
 				await cap.shot("garage_%s_%s" % [scr, tag])
-			hud.go_screen("collection")
-			await cap.wait_frames(20)
-			g.step_car(1)  # a car the player does not own
-			hud.go_screen("purchase")
-			await cap.wait_frames(40)
-			await cap.shot("garage_purchase_%s" % tag)
+			if purchase:
+				hud.go_screen("garage")
+				g.step_car(2)  # not the selected car: SELECT shows beside RACE
+				await cap.wait_frames(40)
+				await cap.shot("garage_select_%s" % tag)
+				g.step_car(-1)
+				hud.go_screen("collection")
+				await cap.wait_frames(20)
+				hud.go_screen("purchase")
+				await cap.wait_frames(40)
+				await cap.shot("garage_purchase_%s" % tag)
 		backdrop.visible = true
 		if only == "" or only == "hud":
 			await _hud(tag, sz)

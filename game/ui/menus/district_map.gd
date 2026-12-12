@@ -19,7 +19,7 @@ const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0
 const LABEL_ABOVE: int = 3  ## Maslak: the route to node 4 leaves below it, so its name sits above the ring
 const LABEL_RIGHT: int = 2  ## district whose name sits right of its ring (the route from City 01 ran through it below)
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
-const STATUS_COL: Dictionary = {
+static var STATUS_COL: Dictionary = {
 	DistrictCatalog.STATUS_OWNED: MSTheme.GOLD,
 	DistrictCatalog.STATUS_DEFEND: MSTheme.RED,  ## owned (gold fill) with the red ring of an open fight
 	DistrictCatalog.STATUS_CHALLENGE: MSTheme.RED,

@@ -60,9 +60,9 @@ const PAGE_H_PHONE: float = 524.0  ## phone page area height in px: 4 upgrade ro
 const PIP_PX: float = 24.0
 const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
-const CARD_W: float = 150.0  ## collection rail item, before MSTheme.px
-const CARD_H: float = 210.0
-const CARD_H_PHONE: float = 192.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
+const CARD_W: float = 330.0  ## collection rail item, before MSTheme.px
+const CARD_H: float = 420.0
+const CARD_H_PHONE: float = 400.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -750,6 +750,14 @@ static func _shrink_to_fit(lab: Label, base: int, avail: float) -> void:
 	lab.add_theme_font_size_override("font_size", px)
 
 
+## The car's render, cropped to the car: the 480x240 file has ~35 % empty margin, so a card shows it large.
+static func _thumb(id: String) -> Texture2D:
+	var at := AtlasTexture.new()
+	at.atlas = load(THUMB_DIR + id + ".png") as Texture2D
+	at.region = Rect2(40.0, 44.0, 400.0, 170.0)
+	return at
+
+
 func _card_min_w() -> float:
 	return MSTheme.px(CARD_W)
 
@@ -761,8 +769,9 @@ func _show_current_card() -> void:
 		_strip_scroll.ensure_control_visible((_cards[id] as Dictionary)["button"] as Control)
 
 
-func _card_h() -> float:
-	return CARD_H_PHONE if MSTheme.phone else float(MSTheme.px(CARD_H))
+func _card_h() -> float:  # a collection card is 36 % of the screen height (2x the old rail), capped
+	var vh: float = get_viewport_rect().size.y if is_inside_tree() else 1080.0
+	return clampf(vh * 0.36, 200.0, CARD_H_PHONE if MSTheme.phone else float(MSTheme.px(CARD_H)))
 
 
 ## Plain chevron (ui_icon back / next) as a quiet button; the height of the rail, at least the 44 pt target.
@@ -796,12 +805,12 @@ func _strip_card(id: String) -> void:
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
-	var thumb_h: float = (112.0 if MSTheme.phone else float(MSTheme.px(120)))
+	var thumb_h: float = _card_h() * 0.62
 	var thumb_path: String = THUMB_DIR + id + ".png"
 	if ResourceLoader.exists(thumb_path):
 		var tr := TextureRect.new()
 		tr.name = "Thumb"
-		tr.texture = load(thumb_path) as Texture2D
+		tr.texture = _thumb(id)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -821,6 +830,10 @@ func _strip_card(id: String) -> void:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
 	inner.add_child(name_l)
+	var cls_l: Label = MSTheme.make_label(_class_text(id, CarCatalog.class_id(id)), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	cls_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cls_l.clip_text = true
+	inner.add_child(cls_l)
 	var st_row := HBoxContainer.new()  # status: a tick for the player's cars, a lock for locked ones, else the price
 	st_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	st_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -999,11 +1012,10 @@ func _build_entries(ins: Vector4) -> void:
 	_entries = row
 	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	var h: float = maxf(MSTheme.px(84.0), MSTheme.button_h())
-	var strip_h: float = _card_h() + (0.0 if MSTheme.phone else MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2)
-	var bottom: float = -(ins.w + MARGIN_PX + strip_h + MSTheme.px(12))  # the collection rail sits under the entries on the root
+	var bottom: float = -(ins.w + MARGIN_PX)  # V2: the root is the car alone; the collection is its own screen
 	_place(row, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - h, -(ins.z + MARGIN_PX), bottom)
 	row.add_child(_spacer())  # right-aligned: the left is the stat column
-	for e: Array in [["modify", "brush", "garage.modify_all"]]:
+	for e: Array in [["collection", "garage", "garage.collection_short"], ["modify", "brush", "garage.modify_all"]]:
 		var b: Button = _button(str(e[2]), Vector2(0.0, h))
 		b.name = "Entry_" + str(e[0])
 		b.theme_type_variation = &"GhostButton"
@@ -1041,12 +1053,13 @@ func _build_entries(ins: Vector4) -> void:
 	_cta.custom_minimum_size = Vector2(MSTheme.px(panel_w()) * 1.15, h)
 	_cta.add_theme_font_override("font", MSTheme.font("slant"))
 	_cta.add_theme_font_size_override("font_size", MSTheme.px(MSTheme.TYPE_HEADING))
-	_cta.add_theme_color_override("font_color", MSTheme.GRAPHITE)
-	_cta.add_theme_color_override("font_hover_color", MSTheme.GRAPHITE)
-	_cta.add_theme_color_override("font_pressed_color", MSTheme.GRAPHITE)
-	_cta.add_theme_color_override("font_disabled_color", Color(MSTheme.GRAPHITE, 0.9))
+	_cta.add_theme_color_override("font_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_hover_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_pressed_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
 	var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
-	dis.bg_color = Color(MSTheme.RED, 0.5)
+	dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
+	dis.border_color = Color(MSTheme.RED, 0.45)
 	_cta.add_theme_stylebox_override("disabled", dis)
 	_cta.pressed.connect(_on_car_action)
 	MSTheme.press_feedback(_cta)
@@ -1076,7 +1089,7 @@ func go_screen(screen: String, animate: bool = true) -> void:
 		_entries.visible = screen == "garage"
 	var strip: Control = find_child("Collection", false, false) as Control
 	if strip != null:
-		strip.visible = screen == "collection" or screen == "garage"
+		strip.visible = screen == "collection"
 	for k: String in _pages:
 		(_pages[k] as Control).visible = k == screen
 	for k: String in PAGES:
@@ -1100,7 +1113,8 @@ func go_screen(screen: String, animate: bool = true) -> void:
 			_fade_tw = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 			_fade_tw.tween_property(target, "modulate:a", 1.0, MSTheme.MOTION_ENTER_S)
 	if is_inside_tree() and (screen == "garage" or screen == "collection"):
-		get_tree().process_frame.connect(_show_current_card, CONNECT_ONE_SHOT)  # the rail lays out first, then it scrolls to the shown car
+		if not get_tree().process_frame.is_connected(_show_current_card):
+			get_tree().process_frame.connect(_show_current_card, CONNECT_ONE_SHOT)  # the rail lays out first, then it scrolls to the shown car
 	if changed and (screen == "upgrades" or _screen_was == "upgrades"):
 		preview_requested.emit(_first_open_part() if screen == "upgrades" else "")  # the first part's gain shows at once
 	_screen_was = screen
@@ -1148,16 +1162,17 @@ func _style_car_action() -> void:
 		_car_action.theme_type_variation = &"PrimaryButton"
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
+		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
 		var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
-		dis.bg_color = Color(MSTheme.RED, 0.5)  # rep lock: the gold pill, dimmed
+		dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
+		dis.border_color = Color(MSTheme.RED, 0.45)  # rep lock: the outline, dimmed
 		_car_action.add_theme_stylebox_override("disabled", dis)
-		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.GRAPHITE, 0.85))
+		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
 	else:
 		_car_action.theme_type_variation = &"PrimaryButton"  # SELECT / BUY: the gold pill, no outlined box
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
+		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
 
 
 ## Underlined tab: icon + label, quiet until active (red underline, set by _show_page).
@@ -1757,7 +1772,7 @@ func _refresh_car(state: Dictionary) -> void:
 	_shrink_to_fit(_spec_line, MSTheme.px(20), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
 	_tagline.text = str(state.get("tagline", ""))
 	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)
-	_spec_line.visible = not MSTheme.phone
+	_spec_line.visible = false  # V2: the detailed spec line is not on the hero screen
 	_hint.visible = _spec_line.text == "" and not MSTheme.phone  # the spec line takes the hint's row: the stat block must stay clear of the car strip
 	_class_badge.text = str(CLASS_LETTER.get(str(state.get("class", "street")), "S"))
 	var status: Array = _status(id, false)
@@ -1916,7 +1931,7 @@ func _reload_thumbs(_v: float = 0.0) -> void:
 	for id: String in _strip_ids:
 		var tr: TextureRect = ((_cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") as TextureRect
 		if tr != null and tr.texture == null:
-			tr.texture = load(THUMB_DIR + id + ".png") as Texture2D
+			tr.texture = _thumb(id)
 
 
 ## Rail items: the current car has the red underline, a bright thumbnail and a pearl name; the others sit back. State is
@@ -1927,7 +1942,13 @@ func _refresh_strip(state: Dictionary) -> void:
 		var c: Dictionary = _cards[id]
 		var b: Button = c["button"]
 		var current: bool = id == cur
-		b.add_theme_stylebox_override("normal", _plain(Color(0, 0, 0, 0)))
+		if current:  # unmistakable: an accent outline round the shown car's card
+			var cur_sb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.RED, 0.12), MSTheme.RED, 3)
+			cur_sb.content_margin_left = 0.0
+			cur_sb.content_margin_right = 0.0
+			b.add_theme_stylebox_override("normal", cur_sb)
+		else:
+			b.add_theme_stylebox_override("normal", _plain(Color(0, 0, 0, 0)))
 		b.add_theme_stylebox_override("hover", _plain(MSTheme.tint(MSTheme.PEARL, 0.06)))
 		b.add_theme_stylebox_override("pressed", _plain(MSTheme.tint(MSTheme.PEARL, 0.1)))
 		(c["mark"] as Control).visible = current
