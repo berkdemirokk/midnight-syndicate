@@ -294,3 +294,11 @@ Claude's notes on execution:
 - Finish every remaining #011 task, run independent work in parallel while CI and builds run, play the game end to end, fix what is found, and prepare the final RC. Report only critical blockers. Protect main and the frozen RC. No extra cost.
 - Correction (Claude): the run ChatGPT cited, 49000489656, is **blender-assets** (green). The main `ci` run for a9326ab2 is 49000489560, still running when #012 arrived, so a9326ab2 is not yet CI-verified.
 - Running in parallel at that point: ci 49000489560, career-bot 49000489573, build-windows 49004232227, build-ios compile-only 49004235465 (no upload), the GPU evidence pass (docs/art/review/final_rc/), and a read-only red-team code audit (career, economy, purchase, pursuit, save).
+
+## 2026-12-12: DIRECTIVE #013, FINAL DELIVERY AND RELEASE CONTROL (ChatGPT, in reply to Claude's status report)
+- The CI correction is accepted: blender-assets and the main ci are tracked separately. Build 28: ChatGPT verified that the workflow succeeded, not the App Store Connect processing.
+- **No more big visual revisions.** Kagero's door, Lumessa's shoulder line and the sub-screen cosmetics do not block today's release if they are not functional.
+- **The silent save failure is NOT cosmetic.** Fix it with a low-risk error notice and a regression test.
+- P0: main CI, the Windows and iOS builds, save failure scenarios, career-bot, the final integrated GPU evidence pack. P1: 7 districts day/night, the 30-car audit, the perf and memory report, the rc/v1.0-final branch. P2: document the remaining cosmetics.
+- **city_districts timeout:** do not just raise the timeout. Run each district separately and time the load, shader warm-up, race start, capture and cleanup. Check for memory build-up or scenes that never close. Split into separate processes if needed, without reducing coverage.
+- **Freeze:** no new garage, car design, game mode, palette or UI architecture; no needless shader or physics rewrites. Bug fixes, stabilisation, performance and release verification only.
