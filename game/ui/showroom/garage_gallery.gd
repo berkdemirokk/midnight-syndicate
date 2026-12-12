@@ -49,6 +49,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	parent.add_child(shell)
 	_walls(shell)
 	_back_wall_details(shell)
+	_slat_wall(shell)
 	_window_wall(shell)
 	_mezzanine(shell)
 	_ceiling(shell)
@@ -202,7 +203,7 @@ static func _back_wall_details(shell: Node3D) -> void:
 	# the sign: the brand wordmark (white with the red slash) over a soft dark plate
 	var plate := StandardMaterial3D.new()
 	plate.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.34)
+	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.55)
 	plate.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var sign_h: float = SIGN_W * 316.0 / 1396.0
 	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.7), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.012), Vector3(0, 0, 1), plate)
@@ -233,6 +234,25 @@ static func _back_wall_details(shell: Node3D) -> void:
 	for xx: float in [-8.1, -4.7]:
 		_box(shelf, Vector3(xx, 1.3, -ROOM_BACK + 0.1), Vector3(0.06, 1.8, 0.2))
 	_commit(shell, "VitrineFrame", shelf, _steel())
+
+
+## Slatted walnut wall on the back wall right of the sign: vertical slats over a warm backlit gap, a warm wash on top. The room
+## reads as architecture (depth between slat and backing, warm against the cool window light), not as a dark plate.
+static func _slat_wall(shell: Node3D) -> void:
+	var x0: float = 0.6
+	var x1: float = 7.9
+	var back := StandardMaterial3D.new()
+	back.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	back.albedo_color = Color(0.62, 0.34, 0.15)
+	_quad(shell, "SlatBacking", Vector2(x1 - x0, ROOM_H), Vector3((x0 + x1) * 0.5, ROOM_H * 0.5, -ROOM_BACK + 0.03), Vector3(0, 0, 1), back)
+	var slats := _tool()
+	var x: float = x0 + 0.1
+	while x < x1:
+		_box(slats, Vector3(x, ROOM_H * 0.5, -ROOM_BACK + 0.1), Vector3(0.11, ROOM_H, 0.13))
+		x += 0.22
+	var wood: StandardMaterial3D = _pbr(WOOD_DIR, Color(0.55, 0.38, 0.26), Vector2(0.4, 2.0), 0.4)
+	wood.roughness = 0.5
+	_commit(shell, "SlatWall", slats, wood)
 
 
 ## Window wall on the right: knee wall, mullions and transoms over the skyline picture beyond the glass.
@@ -361,8 +381,10 @@ static func _mezzanine(shell: Node3D) -> void:
 
 static func _ceiling(shell: Node3D) -> void:
 	var cm := StandardMaterial3D.new()
-	cm.albedo_color = Color(0.07, 0.07, 0.075)
+	cm.albedo_color = Color(0.12, 0.125, 0.14)
 	cm.roughness = 0.8
+	cm.emission_enabled = true
+	cm.emission = Color(0.16, 0.18, 0.22)  # a ceiling you can see, with the strips lit on it
 	var d: float = ROOM_BACK + ROOM_FRONT
 	_quad(shell, "Ceiling", Vector2(ROOM_HALF_W * 2.0, d), Vector3(0.0, ROOM_H, (ROOM_FRONT - ROOM_BACK) * 0.5), Vector3(0, -1, 0), cm)
 	# four soft rectangular panels over the car (the paint's long highlights), a strip grid along the room
@@ -380,7 +402,7 @@ static func _ceiling(shell: Node3D) -> void:
 		for x: float in [-7.0, 0.0, 7.0] if zi % 2 == 0 else [-3.6, 3.6, 8.4]:
 			if absf(x) < 3.5 and absf(z) < 3.4:
 				continue  # the four big panels live there
-			_box(glow, Vector3(x, ROOM_H - 0.04, z), Vector3(3.2, 0.04, 0.5))
+			_box(glow, Vector3(x, ROOM_H - 0.04, z), Vector3(3.6, 0.04, 0.55))
 			_box(frames, Vector3(x, ROOM_H - 0.06, z), Vector3(3.4, 0.08, 0.7))
 	_commit(shell, "LightGrid", glow, _unshaded(Color(2.3, 2.2, 2.05)), SHOWROOM_SET.NO_PROBE_LAYER_BIT)
 	_commit(shell, "LightGridFrames", frames, _steel())
@@ -388,8 +410,8 @@ static func _ceiling(shell: Node3D) -> void:
 	var beams := _tool()
 	var z2: float = -ROOM_BACK + 2.0
 	while z2 < ROOM_FRONT:
-		_box(beams, Vector3(0.0, ROOM_H - 0.2, z2), Vector3(ROOM_HALF_W * 2.0, 0.4, 0.2))
-		z2 += 3.1
+		_box(beams, Vector3(0.0, ROOM_H - 0.12, z2), Vector3(ROOM_HALF_W * 2.0, 0.24, 0.14))
+		z2 += 6.2
 	_commit(shell, "CeilingBeams", beams, _steel())
 
 
@@ -408,8 +430,8 @@ static func _lights(shell: Node3D) -> void:
 		_aim(sp, Vector3(2.4 * sgn, ROOM_H - 0.3, -1.0), Vector3(0.0, 0.5, 0.0))
 	var wash := SpotLight3D.new()
 	wash.name = "WallWash"
-	wash.light_color = Color(0.92, 0.95, 1.0)
-	wash.light_energy = 6.0
+	wash.light_color = Color(1.0, 0.84, 0.66)
+	wash.light_energy = 11.0
 	wash.spot_range = 14.0
 	wash.spot_angle = 52.0
 	shell.add_child(wash)

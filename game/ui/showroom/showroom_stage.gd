@@ -294,7 +294,7 @@ static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool 
 		pl = PLANAR.new()
 		pl.name = "FloorMirror"
 		pl.set("plane_height", 0.0)
-		pl.set("resolution_fraction", 0.5)
+		pl.set("resolution_fraction", 0.7)
 		pl.set("max_distance_m", 40.0)
 		parent.add_child(pl)
 		pl.call("add_target_material", fm)
