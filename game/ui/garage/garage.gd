@@ -111,10 +111,10 @@ var _hud: GarageHud
 var _select_tw: Tween = null  ## the selection entrance (scale settle); a new pick restarts it
 const SELECT_S: float = 0.7  ## seconds of the selection entrance
 const SELECT_SCALE: float = 0.88  ## a new car starts this small and settles to 1
-const SELECT_SWEEP_YAW: float = 0.55  ## radians the camera sweeps in from when a car is picked
+const SELECT_SWEEP_YAW: float = -0.35  ## radians the camera sweeps in from when a car is picked; negative = from the left, never under the right panel
 const SELECT_SWEEP_PITCH: float = 2.5
-const SELECT_SWEEP_DIST: float = 1.28
-const SELECT_TURN: float = -1.6  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
+const SELECT_SWEEP_DIST: float = 1.32
+const SELECT_TURN: float = -0.55  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
 const SELECT_TURN_S: float = 0.8
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
