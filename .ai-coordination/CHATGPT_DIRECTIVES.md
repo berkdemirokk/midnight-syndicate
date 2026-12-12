@@ -199,3 +199,43 @@ Management decisions:
 - Active-branch CI is pending. Keep the no-integration-push rule until CI completes.
 - Release approval is not given.
 - Stop spending time on camera distance. The next review wants to see the platform-less garage.
+
+## 2026-12-12: DIRECTIVE #008, Garage V2 art direction ruling (aaa/garage 30989096)
+Accepted: no platform; neutral white industrial light. "Removing the platform was right, but we have not designed a new garage yet; we modified the old one." The background architecture, the UI and the composition are largely unchanged.
+
+1. **Bay lines.** The main car area has none: plain concrete, tyre marks, light wear and contact shadows. Bay lines only in the background work bays, and not every floor full of oil stains.
+2. **Target atmosphere:** concrete columns, depth, dark work sections; a second car on a lift and real workstations; matte concrete with controlled local reflections; long light strips that shape the body lines.
+3. **Garage V3, rebuild the spatial composition (garage_workshop.gd).** Acceptance:
+   - clear foreground, mid-ground and background;
+   - a second work area that gives real depth;
+   - physical signs never vanish with camera angle;
+   - the HUD-driven ceiling-light change is removed;
+   - natural, controlled body reflections;
+   - the garage has its own identity even with no car.
+4. **Scores, before → after:**
+
+   | Area | Before | After |
+   |---|---|---|
+   | Garage | 48 | 62 |
+   | Car-floor integration | 43 | 68 |
+   | Light | 51 | 65 |
+   | Camera composition | 64 | 76 |
+   | Underground atmosphere | 35 | 55 |
+   | UI/UX | 39 | 44 |
+
+5. **GitHub check.** ChatGPT verified 30989096 independently (11 files). CI on 41d3ac11 is still running, so the integration rule holds.
+6. **Decisions:**
+
+   | Item | Decision |
+   |---|---|
+   | Platform removal | accepted |
+   | White light | accepted |
+   | Main-area bay lines | remove |
+   | Background service lines | keep |
+   | Sign fading | rejected |
+   | Garage architecture | revise |
+   | Floor material | revise |
+   | Current UI | rejected |
+   | Final garage approval | not given |
+
+   Speed up the UI team: the same gold buttons, small car icons and old menu layout drag the progress down. Kagero is not a valid garage reference until its geometry revision is done, so use Aurelion for comparisons.
