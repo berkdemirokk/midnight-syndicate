@@ -12,3 +12,7 @@ Yildirim Low (yildirim_before_after.jpg, top night, bottom day, before left, aft
 night 235 draws / 205,448 prims -> 219 / 204,668; day 232 / 209,015 -> 216 / 208,317. Change: second_row_cell_m 300 -> 700
 (far impostor MultiMeshes per 700 m cell: 36 fewer draws in the SecondRow group). Look unchanged. High untouched in draw terms
 (same cell size applies, fewer MultiMeshes). Tried and dropped (no draw gain): larger EMIT_CELL_M, shorter sign/tree/people/prop ranges, fewer parked cars.
+
+Dolapdere (dolapdere_sky_after.jpg, day top, night bottom; the 12-12 before frames are in galata_dolapdere_before_after.jpg right column of the sky row, purple smog): day sky now clear blue
+(zenith 0.08/0.30/0.70, horizon 0.55/0.70/0.86, fog 0.6/0.72/0.86, density 0.22). Low sidecar: night 223 / 200,373, day 216 / 190,030.
+Added bld_dd_f5 flat parapet (hides the sawtooth roof); not separately verified in a frame. The jagged top edge of the right shed in the night frame is wall texture noise, not fixed.

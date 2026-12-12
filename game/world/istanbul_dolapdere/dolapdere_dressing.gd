@@ -117,7 +117,7 @@ const BLADE_NIGHT_GLOW: float = 0.45
 ## the near right block): a false front with a cornice and returns round the roof, top above the ridge (6.6 m), so the street
 ## sees one clean edge. Kit local frame (front +Z): [half width, front face z, back face z, bottom, top] m; the front clears
 ## the sign band (top 4.78) and the eave overhang (z 0.5). Merged per PARAPET_CELL_M cell, one draw a cell.
-const PARAPET: Dictionary = {"bld_dd_f1": [7.72, 0.56, -17.5, 4.85, 7.0]}
+const PARAPET: Dictionary = {"bld_dd_f1": [7.72, 0.56, -17.5, 4.85, 7.0], "bld_dd_f5": [7.5, 0.1, -17.1, 6.0, 7.75]}  ## f5 (metalworks): hides the sawtooth roof (eave 6.0, ridge 7.5 m)
 const PARAPET_T_M: float = 0.3
 const CORNICE_M: Vector2 = Vector2(0.2, 0.18)  ## cornice band height, its projection past the parapet face
 const PARAPET_MAT: String = "M_Concrete_Stained"

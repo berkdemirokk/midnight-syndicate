@@ -184,9 +184,9 @@ const TRACK_HOURS: Dictionary = {
 		# Dolapdere day was overcast (owner bar 2026-12-07); after the iPhone test (2026-12-08) the owner wants it bright, warm and
 		# saturated: a warm afternoon sun high enough to reach the valley street, a clear blue sky with a warm horizon haze
 		"day": {"sun_energy": 3.5, "sun_elevation_deg": 44.0, "sun_color": Color(1.0, 0.88, 0.7), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
-			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.1, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.22, "fog_color": Color(0.74, 0.8, 0.9),  # rc-districts 2026-12-12: the 0.4 fog read as a purple smog sky
-			"sky": {"zenith_colour": Color(0.06, 0.24, 0.68), "horizon_colour": Color(0.8, 0.8, 0.82), "cloud_cover": 0.35,
-				"haze_colour": Color(0.92, 0.86, 0.78), "haze_amount": 0.38}},
+			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.1, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.22, "fog_color": Color(0.6, 0.72, 0.86),  # rc-districts 2026-12-12: 0.4 fog and a warm-grey horizon read as a purple smog sky; clear blue-grey now
+			"sky": {"zenith_colour": Color(0.08, 0.30, 0.70), "horizon_colour": Color(0.55, 0.70, 0.86), "cloud_cover": 0.35,
+				"haze_colour": Color(0.74, 0.82, 0.9), "haze_amount": 0.22}},
 		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
 	# Yildirim night only (final pass, 2026-12-08): the narrow street's lit shop fronts still mirrored as vertical columns on the left half (p10 sbs_night_high):
 	# mirror 1.3 -> 0.55, vertical streak kernel 1.0 -> 0.0 (the round 12-tap disk: a soft glow, no columns), bold streak 0.6/1.4 -> 0.4/1.0
