@@ -10,8 +10,8 @@ extends RefCounted
 const GRAPHITE: Color = Color(0.063, 0.071, 0.086)  ## #101216 base
 const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
 const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
-const RED: Color = Color(0.788, 0.635, 0.353)  ## #C9A25A champagne gold (owner target 2026-12-12): THE accent, kept under its old name RED so every screen follows; real red is DANGER
-const RED_DEEP: Color = Color(0.612, 0.486, 0.247)  ## #9C7C3F pressed gold
+static var RED: Color = Color(0.788, 0.635, 0.353)  ## #C9A25A champagne gold (owner target 2026-12-12): THE accent, kept under its old name RED so every screen follows; real red is DANGER
+static var RED_DEEP: Color = Color(0.612, 0.486, 0.247)  ## #9C7C3F pressed gold
 const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
 const PEARL: Color = Color(0.953, 0.937, 0.906)  ## #F3EFE7 warm white: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
@@ -22,7 +22,7 @@ const GOOD: Color = GO  ## the release HUD's name for "ahead" (lap delta); DANGE
 # Old names, kept so every screen picks up the brand without a rewrite.
 const BG: Color = GRAPHITE
 const PANEL_BG: Color = Color(0.094, 0.106, 0.129, 0.90)
-const CYAN: Color = RED
+static var CYAN: Color = RED
 const MAGENTA: Color = PEARL
 const AMBER: Color = GOLD
 const DANGER: Color = Color(1.0, 0.329, 0.251)  ## #FF5440 redline, wrong way, busted
@@ -55,7 +55,7 @@ const SAFE_MARGIN_PX: float = 24.0
 ## about 0.36 pt per px, so 44 pt is 124 px and 11 pt text is 30 px. Desktop keeps the base sizes (boost 1.0).
 const PHONE_BOOST: float = 1.5
 const PHONE_BUTTON_H: float = 124.0  ## 44.6 pt on a 393 pt tall iPhone screen
-const PRIMARY_FILL: Color = RED
+static var PRIMARY_FILL: Color = RED
 const PLATE_BG: Color = Color(0.039, 0.043, 0.051, 0.74)  ## backing plate under HUD clusters, readable on bright signage
 
 # UI system 2026-12-08 (docs/ui/UI_SYSTEM.md). Type scale in base px at 1080 px; px() lifts it 1.5x on a phone.
@@ -94,6 +94,26 @@ const FONT_FILES: Dictionary = {
 	"ui_heavy": ["Inter-Variable.ttf", 800],
 	"ui_light": ["Inter-Variable.ttf", 300],
 }
+
+## The one accent token (director trial 2026-12-12): "gold" (champagne, the default) or "green" (phosphor). Every screen
+## reads MSTheme.RED, so switching it before the UI is built re-colours the whole game; the theme is rebuilt.
+const ACCENTS: Dictionary = {
+	"gold": [Color(0.788, 0.635, 0.353), Color(0.612, 0.486, 0.247), Color(0.87, 0.73, 0.45)],
+	"green": [Color(0.298, 0.867, 0.431), Color(0.173, 0.620, 0.263), Color(0.514, 0.949, 0.604)],
+}
+static var accent_hover: Color = Color(0.87, 0.73, 0.45)
+
+
+static func set_accent(name: String) -> void:
+	var a: Array = ACCENTS.get(name, ACCENTS["gold"])
+	RED = a[0]
+	RED_DEEP = a[1]
+	accent_hover = a[2]
+	CYAN = RED
+	PRIMARY_FILL = RED
+	_theme = null
+	_textures.clear()
+
 
 static var phone: bool = OS.has_feature("mobile")
 static var safe_override: Vector4 = Vector4.ZERO  ## captures preview an iPhone notch and home bar on desktop; zero asks the platform
@@ -480,15 +500,23 @@ static func build() -> Theme:
 
 	# Primary call to action: solid racing red, pearl label. One per screen (PLAY, START, NEXT EVENT).
 	th.set_type_variation("PrimaryButton", "Button")
-	th.set_stylebox("normal", "PrimaryButton", box(RED, RED, 0))
-	th.set_stylebox("hover", "PrimaryButton", box(Color(0.87, 0.73, 0.45), Color(0.87, 0.73, 0.45), 0))
-	th.set_stylebox("pressed", "PrimaryButton", box(RED_DEEP, RED_DEEP, 0))
+	# Primary call to action (V2, director #008): an edge-lit angled outline on a dark scrim, strong label; no gold slab.
+	var p_norm: StyleBoxFlat = box(tint(GRAPHITE, 0.62), RED, 2)
+	var p_hover: StyleBoxFlat = box(tint(RED, 0.30), accent_hover, 2)
+	var p_press: StyleBoxFlat = box(tint(RED, 0.5), RED, 2)
+	for sb: StyleBoxFlat in [p_norm, p_hover, p_press]:
+		sb.skew = Vector2(0.16, 0.0)
+		sb.corner_radius_top_right = 0
+		sb.corner_radius_bottom_left = 0
+	th.set_stylebox("normal", "PrimaryButton", p_norm)
+	th.set_stylebox("hover", "PrimaryButton", p_hover)
+	th.set_stylebox("pressed", "PrimaryButton", p_press)
 	th.set_stylebox("disabled", "PrimaryButton", b_disabled)
-	th.set_color("font_color", "PrimaryButton", GRAPHITE)
-	th.set_color("font_hover_color", "PrimaryButton", GRAPHITE)
-	th.set_color("font_pressed_color", "PrimaryButton", GRAPHITE)
-	th.set_color("font_focus_color", "PrimaryButton", GRAPHITE)
-	th.set_color("font_hover_pressed_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_color", "PrimaryButton", PEARL)
+	th.set_color("font_hover_color", "PrimaryButton", PEARL)
+	th.set_color("font_pressed_color", "PrimaryButton", PEARL)
+	th.set_color("font_focus_color", "PrimaryButton", PEARL)
+	th.set_color("font_hover_pressed_color", "PrimaryButton", PEARL)
 	th.set_color("font_disabled_color", "PrimaryButton", tint(STEEL, 0.7))
 
 	# Quiet text button (BACK, links): no plate until hovered.

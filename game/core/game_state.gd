@@ -223,6 +223,27 @@ func set_paint(car_id: String, color: Color) -> bool:
 	return _set_color(car_id, "paint_color", color)
 
 
+const PAINT_FINISHES: PackedStringArray = ["gloss", "metallic", "matte"]
+
+
+## "gloss" (the default and what every older save means), "metallic" or "matte".
+func get_paint_finish(car_id: String) -> String:
+	var f: String = str(get_setup(car_id).get("paint_finish", "gloss"))
+	return f if PAINT_FINISHES.has(f) else "gloss"
+
+
+func set_paint_finish(car_id: String, finish: String) -> bool:
+	if not has_car(car_id) or not PAINT_FINISHES.has(finish):
+		return false
+	var setup: Dictionary = _setup_ref(car_id)
+	if finish == "gloss":
+		setup.erase("paint_finish")
+	else:
+		setup["paint_finish"] = finish
+	_commit()
+	return true
+
+
 func set_rim(car_id: String, color: Color) -> bool:
 	return _set_color(car_id, "rim_color", color)
 
@@ -923,6 +944,9 @@ func _sanitize_setup(raw: Variant, car_id: String = "") -> Dictionary:
 	s["rim_color"] = _as_color_html(d.get("rim_color"), str(s["rim_color"]))
 	if d.get("paint_set") == true:
 		s["paint_set"] = true
+	var fin: Variant = d.get("paint_finish")  # optional (2026-12-12): absent = the car's own gloss, so older saves load unchanged
+	if fin is String and PAINT_FINISHES.has(fin) and fin != "gloss":
+		s["paint_finish"] = fin
 	var raw_up: Variant = d.get("upgrades")
 	if raw_up is Dictionary:
 		var up: Dictionary = s["upgrades"]

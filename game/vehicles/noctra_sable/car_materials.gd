@@ -197,6 +197,53 @@ static func set_paint(car: Node, colour: Color) -> void:
 				sm.set_shader_parameter("albedo", colour)
 
 
+## Paint finishes (owner 2026-12-12): "gloss" is the car's own paint untouched; "metallic" and "matte" overwrite metallic /
+## roughness / clear coat on the paint surfaces. The first call keeps the originals in meta, so gloss restores them exactly.
+const FINISHES: PackedStringArray = ["gloss", "metallic", "matte"]
+const FINISH_PARAMS: Dictionary = {
+	"metallic": {"metallic": 0.9, "roughness": 0.26, "clearcoat": 0.5},
+	"matte": {"metallic": 0.08, "roughness": 0.88, "clearcoat": 0.0},
+}
+
+
+static func set_finish(car: Node, finish: String) -> void:
+	for mi: MeshInstance3D in _mesh_instances(car):
+		if mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var mat: Material = mi.get_active_material(s)
+			if mat == null or mat.resource_name != "M_Paint":
+				continue
+			if mat is StandardMaterial3D:
+				var m := mat as StandardMaterial3D
+				if not m.has_meta("fin0"):
+					m.set_meta("fin0", {"metallic": m.metallic, "roughness": m.roughness, "clearcoat": m.clearcoat, "cc_on": m.clearcoat_enabled})
+				var o: Dictionary = m.get_meta("fin0")
+				var f: Dictionary = FINISH_PARAMS.get(finish, o)
+				m.metallic = float(f["metallic"])
+				m.roughness = float(f["roughness"])
+				m.clearcoat_enabled = bool(o["cc_on"]) if not FINISH_PARAMS.has(finish) else float(f["clearcoat"]) > 0.0
+				m.clearcoat = float(f["clearcoat"])
+			elif mat is ShaderMaterial:
+				var sm := mat as ShaderMaterial
+				if not sm.has_meta("fin0"):
+					var keep: Dictionary = {}
+					for k: String in ["metallic", "roughness", "clearcoat", "rough_tex_on", "rough_override"]:
+						keep[k] = sm.get_shader_parameter(k)
+					sm.set_meta("fin0", keep)
+				var o2: Dictionary = sm.get_meta("fin0")
+				if FINISH_PARAMS.has(finish):
+					var f2: Dictionary = FINISH_PARAMS[finish]
+					sm.set_shader_parameter("metallic", f2["metallic"])
+					sm.set_shader_parameter("roughness", f2["roughness"])
+					sm.set_shader_parameter("clearcoat", f2["clearcoat"])
+					sm.set_shader_parameter("rough_tex_on", 0.0)
+					sm.set_shader_parameter("rough_override", f2["roughness"])
+				else:
+					for k: String in o2:
+						sm.set_shader_parameter(k, o2[k])
+
+
 ## Brake caliper colour of this car only: each caliper surface gets its own plain-colour copy of the shared material
 ## (the shared one carries per-part vertex colours and is used by every car).
 static func set_caliper(car: Node, colour: Color) -> void:

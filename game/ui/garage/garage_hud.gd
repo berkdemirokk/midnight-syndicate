@@ -17,6 +17,7 @@ signal upgrade_pressed(part: String)
 signal preview_requested(part: String)  ## a BUY row was touched or hovered: its gain shows on the stat bars
 signal car_step_pressed(dir: int)  ## collection: -1 previous car, +1 next car (a card jumps by repeating this)
 signal car_action_pressed  ## BUY, SELECT (after the confirmation for a purchase)
+signal finish_pressed(finish: String)  ## PARLAK / METALİK / MAT (saved per car)
 signal screen_changed(screen: String)  ## the garage moved to another screen (see SCREENS)
 
 const PAINTS: Array[Color] = [
@@ -59,9 +60,9 @@ const PAGE_H_PHONE: float = 524.0  ## phone page area height in px: 4 upgrade ro
 const PIP_PX: float = 24.0
 const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
-const CARD_W: float = 150.0  ## collection rail item, before MSTheme.px
-const CARD_H: float = 210.0
-const CARD_H_PHONE: float = 192.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
+const CARD_W: float = 330.0  ## collection rail item, before MSTheme.px
+const CARD_H: float = 420.0
+const CARD_H_PHONE: float = 400.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -149,6 +150,8 @@ var _garage: Node = null  ## the garage root, found once: it keeps the last came
 var _view_shown: String = "overview"
 var _fade_tw: Tween = null  ## the page fade of a screen change
 var _screen: String = "garage"
+var _finish_buttons: Dictionary = {}
+var _cta: Button = null  ## BUY / rep lock on the purchase screen
 var _prev_stat: Dictionary = {}
 var _screen_was: String = "garage"
 var _stat_tweens: Dictionary = {}
@@ -241,6 +244,8 @@ func car_rect() -> Rect2:
 	var b: float = whole.end.y - ins.w - MARGIN_PX
 	if _entries.visible:
 		b = _entries.get_global_rect().position.y - gap
+	elif _cta != null and _cta.visible:
+		b = _cta.get_parent().get_global_rect().position.y - gap
 	elif strip != null and strip.visible:
 		b = strip.get_global_rect().position.y - gap
 	return Rect2(l, t, maxf(r - l, 0.0), maxf(b - t, 0.0))
@@ -507,7 +512,7 @@ func _build_identity(ins: Vector4) -> void:
 	_back_btn.custom_minimum_size.x = 0.0
 	bar.add_child(_back_btn)
 	bar.move_child(_back_btn, 0)
-	_brand = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY - (8 if MSTheme.phone else 6)), MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.px(26))
+	_brand = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY - (8 if MSTheme.phone else 6)), MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.px(26))
 	_brand.name = "BrandBadge"
 	_car_name = _brand.model_label()
 	_car_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long model name wraps instead of being cut at the column edge
@@ -534,7 +539,7 @@ func _build_identity(ins: Vector4) -> void:
 	class_row.add_child(tick)
 	_class_badge = MSTheme.make_label("S", "slant", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.PEARL)
 	class_row.add_child(_class_badge)
-	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.TITANIUM)
+	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.TITANIUM)
 	_car_class.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_car_class.visible = not MSTheme.phone  # the letter carries the class on the phone; the full name widened the column into the car
 	class_row.add_child(_car_class)
@@ -551,11 +556,11 @@ func _build_identity(ins: Vector4) -> void:
 	_chip_box = PanelContainer.new()
 	_chip_box.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_chip_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_chip = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.PEARL)
+	_chip = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.PEARL)
 	_chip_box.add_child(_chip)
 	_chip_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	class_row.add_child(_chip_box)  # class and ownership share one row: the column ends above the strip with BUY / SELECT shown
-	_hint = _keyed_label("garage.hint", "tracked", MSTheme.px(16), MSTheme.STEEL)
+	_hint = _keyed_label("garage.hint", "tracked", MSTheme.px(20), MSTheme.STEEL)
 	col.add_child(_hint)
 
 	# one column of four slim rows under the name on both layouts
@@ -609,7 +614,7 @@ func _build_stats(box: Container) -> void:
 		var value := MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_HEADING - (4 if MSTheme.phone else 0)), MSTheme.PEARL)
 		value.size_flags_vertical = Control.SIZE_SHRINK_END
 		head.add_child(value)
-		var unit: Label = _keyed_label(STAT_UNIT_KEYS[s], "tracked", MSTheme.px(14), MSTheme.TITANIUM)
+		var unit: Label = _keyed_label(STAT_UNIT_KEYS[s], "tracked", MSTheme.px(18), MSTheme.TITANIUM)
 		unit.size_flags_vertical = Control.SIZE_SHRINK_END
 		unit.visible = not MSTheme.phone
 		head.add_child(unit)
@@ -654,8 +659,8 @@ func _build_strip(ins: Vector4) -> void:
 	var strip_h: float = _card_h() + (0.0 if MSTheme.phone else MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2)
 	_place(wrap, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - strip_h, -(ins.z + MARGIN_PX), bottom)
 	if not MSTheme.phone:  # the phone strip gives the caption's row to the car
-		var sec: HBoxContainer = _section("garage.collection", MSTheme.px(MSTheme.TYPE_LABEL - 4))
-		_collection_count = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_LABEL - 4), MSTheme.STEEL)
+		var sec: HBoxContainer = _section("garage.collection", MSTheme.px(MSTheme.TYPE_LABEL))
+		_collection_count = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 		_collection_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		sec.add_child(_collection_count)
 		wrap.add_child(sec)
@@ -745,6 +750,14 @@ static func _shrink_to_fit(lab: Label, base: int, avail: float) -> void:
 	lab.add_theme_font_size_override("font_size", px)
 
 
+## The car's render, cropped to the car: the 480x240 file has ~35 % empty margin, so a card shows it large.
+static func _thumb(id: String) -> Texture2D:
+	var at := AtlasTexture.new()
+	at.atlas = load(THUMB_DIR + id + ".png") as Texture2D
+	at.region = Rect2(40.0, 44.0, 400.0, 170.0)
+	return at
+
+
 func _card_min_w() -> float:
 	return MSTheme.px(CARD_W)
 
@@ -756,8 +769,9 @@ func _show_current_card() -> void:
 		_strip_scroll.ensure_control_visible((_cards[id] as Dictionary)["button"] as Control)
 
 
-func _card_h() -> float:
-	return CARD_H_PHONE if MSTheme.phone else float(MSTheme.px(CARD_H))
+func _card_h() -> float:  # a collection card is 36 % of the screen height (2x the old rail), capped
+	var vh: float = get_viewport_rect().size.y if is_inside_tree() else 1080.0
+	return clampf(vh * 0.36, 200.0, CARD_H_PHONE if MSTheme.phone else float(MSTheme.px(CARD_H)))
 
 
 ## Plain chevron (ui_icon back / next) as a quiet button; the height of the rail, at least the 44 pt target.
@@ -791,12 +805,12 @@ func _strip_card(id: String) -> void:
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
-	var thumb_h: float = (112.0 if MSTheme.phone else float(MSTheme.px(120)))
+	var thumb_h: float = _card_h() * 0.62
 	var thumb_path: String = THUMB_DIR + id + ".png"
 	if ResourceLoader.exists(thumb_path):
 		var tr := TextureRect.new()
 		tr.name = "Thumb"
-		tr.texture = load(thumb_path) as Texture2D
+		tr.texture = _thumb(id)
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -816,6 +830,10 @@ func _strip_card(id: String) -> void:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
 	inner.add_child(name_l)
+	var cls_l: Label = MSTheme.make_label(_class_text(id, CarCatalog.class_id(id)), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	cls_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cls_l.clip_text = true
+	inner.add_child(cls_l)
 	var st_row := HBoxContainer.new()  # status: a tick for the player's cars, a lock for locked ones, else the price
 	st_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	st_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -823,7 +841,7 @@ func _strip_card(id: String) -> void:
 	var tick: Control = ICON.new("check", float(MSTheme.px(15)), MSTheme.GO)
 	tick.visible = false
 	st_row.add_child(tick)
-	var st := MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.PEARL)
+	var st := MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.PEARL)
 	st_row.add_child(st)
 	inner.add_child(st_row)
 	b.add_child(inner)
@@ -873,7 +891,7 @@ func _build_panel(ins: Vector4) -> void:
 	rep_box.name = "Rep"
 	rep_box.add_theme_constant_override("separation", 0)
 	rep_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var rep_cap: Label = _keyed_label("garage.rep", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 4), MSTheme.STEEL)
+	var rep_cap: Label = _keyed_label("garage.rep", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	rep_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	rep_box.add_child(rep_cap)
 	_rep_value = MSTheme.make_label("0", "digits", MSTheme.px(MSTheme.TYPE_HEADING if MSTheme.phone else 32.0), MSTheme.PEARL)
@@ -890,7 +908,7 @@ func _build_panel(ins: Vector4) -> void:
 	cash.name = "Cash"
 	cash.add_theme_constant_override("separation", 0)
 	cash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_cash_caption = _keyed_label("garage.cash", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 4), MSTheme.STEEL)
+	_cash_caption = _keyed_label("garage.cash", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	_cash_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	cash.add_child(_cash_caption)
 	_cash_value = MSTheme.make_label("0", "digits", MSTheme.px(MSTheme.TYPE_HEADING if MSTheme.phone else 32.0), MSTheme.GOLD)
@@ -994,11 +1012,10 @@ func _build_entries(ins: Vector4) -> void:
 	_entries = row
 	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	var h: float = maxf(MSTheme.px(84.0), MSTheme.button_h())
-	var strip_h: float = _card_h() + (0.0 if MSTheme.phone else MSTheme.px(CAPTION_H) + MSTheme.GRID_PX * 2)
-	var bottom: float = -(ins.w + MARGIN_PX + strip_h + MSTheme.px(12))  # the collection rail sits under the entries on the root
+	var bottom: float = -(ins.w + MARGIN_PX)  # V2: the root is the car alone; the collection is its own screen
 	_place(row, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, bottom - h, -(ins.z + MARGIN_PX), bottom)
 	row.add_child(_spacer())  # right-aligned: the left is the stat column
-	for e: Array in [["modify", "brush", "garage.modify_all"]]:
+	for e: Array in [["collection", "garage", "garage.collection_short"], ["modify", "brush", "garage.modify_all"]]:
 		var b: Button = _button(str(e[2]), Vector2(0.0, h))
 		b.name = "Entry_" + str(e[0])
 		b.theme_type_variation = &"GhostButton"
@@ -1023,7 +1040,36 @@ func _build_entries(ins: Vector4) -> void:
 		sb.skew = Vector2(0.22, 0.0)  # racing lean, like the brand blade
 		_race_btn.add_theme_stylebox_override(st, sb)
 	_race_btn.pressed.connect(func() -> void: race_pressed.emit())
+	if _car_action.get_parent() != null:  # SELECT / BUY sits beside RACE, never over the collection rail
+		_car_action.get_parent().remove_child(_car_action)
+	_car_action.custom_minimum_size = Vector2(MSTheme.px(panel_w()) * 0.8, h)
+	row.add_child(_car_action)
 	row.add_child(_race_btn)
+	_cta = Button.new()
+	_cta.name = "BuyCta"
+	_cta.theme_type_variation = &"PrimaryButton"
+	_cta.focus_mode = Control.FOCUS_ALL
+	_cta.visible = false
+	_cta.custom_minimum_size = Vector2(MSTheme.px(panel_w()) * 1.15, h)
+	_cta.add_theme_font_override("font", MSTheme.font("slant"))
+	_cta.add_theme_font_size_override("font_size", MSTheme.px(MSTheme.TYPE_HEADING))
+	_cta.add_theme_color_override("font_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_hover_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_pressed_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
+	var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
+	dis.border_color = Color(MSTheme.RED, 0.45)
+	_cta.add_theme_stylebox_override("disabled", dis)
+	_cta.pressed.connect(_on_car_action)
+	MSTheme.press_feedback(_cta)
+	var cta_row := HBoxContainer.new()
+	cta_row.name = "BuyRow"
+	cta_row.alignment = BoxContainer.ALIGNMENT_END
+	cta_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cb: float = -(ins.w + MARGIN_PX)
+	_place(cta_row, 0.0, 1.0, 1.0, 1.0, ins.x + MARGIN_PX, cb - h, -(ins.z + MARGIN_PX), cb)
+	cta_row.add_child(_cta)
 
 
 ## Moves to another screen. Only that screen's parts show; the 3D camera refits to the new free rect.
@@ -1043,7 +1089,7 @@ func go_screen(screen: String, animate: bool = true) -> void:
 		_entries.visible = screen == "garage"
 	var strip: Control = find_child("Collection", false, false) as Control
 	if strip != null:
-		strip.visible = screen == "collection" or screen == "garage"
+		strip.visible = screen == "collection"
 	for k: String in _pages:
 		(_pages[k] as Control).visible = k == screen
 	for k: String in PAGES:
@@ -1067,7 +1113,8 @@ func go_screen(screen: String, animate: bool = true) -> void:
 			_fade_tw = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 			_fade_tw.tween_property(target, "modulate:a", 1.0, MSTheme.MOTION_ENTER_S)
 	if is_inside_tree() and (screen == "garage" or screen == "collection"):
-		get_tree().process_frame.connect(_show_current_card, CONNECT_ONE_SHOT)  # the rail lays out first, then it scrolls to the shown car
+		if not get_tree().process_frame.is_connected(_show_current_card):
+			get_tree().process_frame.connect(_show_current_card, CONNECT_ONE_SHOT)  # the rail lays out first, then it scrolls to the shown car
 	if changed and (screen == "upgrades" or _screen_was == "upgrades"):
 		preview_requested.emit(_first_open_part() if screen == "upgrades" else "")  # the first part's gain shows at once
 	_screen_was = screen
@@ -1115,16 +1162,17 @@ func _style_car_action() -> void:
 		_car_action.theme_type_variation = &"PrimaryButton"
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
+		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
 		var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
-		dis.bg_color = Color(MSTheme.RED, 0.5)  # rep lock: the gold pill, dimmed
+		dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
+		dis.border_color = Color(MSTheme.RED, 0.45)  # rep lock: the outline, dimmed
 		_car_action.add_theme_stylebox_override("disabled", dis)
-		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.GRAPHITE, 0.85))
+		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
 	else:
 		_car_action.theme_type_variation = &"PrimaryButton"  # SELECT / BUY: the gold pill, no outlined box
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
+		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
 
 
 ## Underlined tab: icon + label, quiet until active (red underline, set by _show_page).
@@ -1163,7 +1211,7 @@ func _paints() -> Array[Color]:
 func _build_paint_page() -> Control:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", MSTheme.GRID_PX * (1 if MSTheme.phone else 2))  # phone: 3 swatch rows and two strips fill PAGE_H_PHONE exactly
-	var cap: Label = _keyed_label("garage.color_pick", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 4), MSTheme.STEEL)
+	var cap: Label = _keyed_label("garage.color_pick", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	cap.visible = not MSTheme.phone  # captions go on the phone: the swatches and strips are self-evident and the panel is short
 	page.add_child(cap)
 	var grid := GridContainer.new()
@@ -1180,18 +1228,34 @@ func _build_paint_page() -> Control:
 	_hue_strip.changed.connect(_on_hue_changed)
 	_hue_strip.released.connect(_on_strip_released)
 	_strip_row_with_caption(page, "garage.hue_only", _hue_strip)
+	_hue_strip.get_parent().visible = false  # the free sliders are replaced by the finish choice (kept as the paint code's handles)
 	_value_strip = GradientStrip.new()
 	_value_strip.mode = "value"
 	_value_strip.changed.connect(_on_value_changed)
 	_value_strip.released.connect(_on_strip_released)
 	_strip_row_with_caption(page, "garage.value_only", _value_strip)
+	_value_strip.get_parent().visible = false
+	page.add_child(_keyed_label("garage.finish", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL))
+	var fin_row := HBoxContainer.new()
+	fin_row.name = "Finish"
+	fin_row.add_theme_constant_override("separation", MSTheme.GRID_PX)
+	for f: String in CarMaterials.FINISHES:
+		var fb: Button = _button("garage.finish_" + f, Vector2(0.0, maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.7)))
+		fb.name = "Finish_" + f
+		fb.theme_type_variation = &"GhostButton"
+		fb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fb.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL)))
+		fb.pressed.connect(func() -> void: finish_pressed.emit(f))
+		fin_row.add_child(fb)
+		_finish_buttons[f] = fb
+	page.add_child(fin_row)
 	return page
 
 
 ## Caption and gradient strip: stacked on desktop, side by side on the phone (the fixed page height has no row for a
 ## caption, and the reviewers missed the HUE and BRIGHTNESS words when they were dropped).
 func _strip_row_with_caption(page: Container, key: String, strip: Control) -> void:
-	var cap: Label = _keyed_label(key, "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 4), MSTheme.STEEL)
+	var cap: Label = _keyed_label(key, "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	if not MSTheme.phone:
 		page.add_child(cap)
 		page.add_child(strip)
@@ -1220,7 +1284,7 @@ func _build_rims_page() -> Control:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_constant_override("h_separation", MSTheme.px(10))
 		b.add_theme_font_override("font", MSTheme.font("tracked"))
-		b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL - 2)))
+		b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL)))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.expand_icon = false
 		var col: Color = RIM_COLOURS[i]
@@ -1314,13 +1378,13 @@ func _upgrade_card(part: String) -> Button:
 	mid.add_child(lvl_row)
 	var pips := HBoxContainer.new()
 	pips.add_theme_constant_override("separation", maxi(3, MSTheme.px(4)))
-	pips.custom_minimum_size = Vector2(float(MSTheme.px(92)), 0.0)
+	pips.custom_minimum_size = Vector2(float(MSTheme.px(150)), 0.0)
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pip_list: Array = []
 	for i: int in GameState.MAX_UPGRADE_LEVEL:
 		var pip := Panel.new()
-		pip.custom_minimum_size = Vector2(0.0, float(MSTheme.px(8)))
+		pip.custom_minimum_size = Vector2(0.0, float(MSTheme.px(14)))
 		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1340,9 +1404,19 @@ func _upgrade_card(part: String) -> Button:
 	var price := MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GOLD)
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(price)
-	var cta := MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.PEARL)
-	cta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(cta)
+	var cta := MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.PEARL)
+	cta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var pill := PanelContainer.new()  # the buy target is button-shaped: a gold-edged pill under the price
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var psb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.RED, 0.14), MSTheme.RED, 2)
+	psb.set_corner_radius_all(MSTheme.px(10))
+	psb.content_margin_left = float(MSTheme.px(14))
+	psb.content_margin_right = float(MSTheme.px(14))
+	psb.content_margin_top = float(MSTheme.px(4))
+	psb.content_margin_bottom = float(MSTheme.px(4))
+	pill.add_theme_stylebox_override("panel", psb)
+	pill.add_child(cta)
+	right.add_child(pill)
 	card.pressed.connect(_on_buy_pressed.bind(part))
 	card.mouse_entered.connect(func() -> void: preview_requested.emit(part))
 	card.button_down.connect(func() -> void: preview_requested.emit(part))
@@ -1386,7 +1460,7 @@ func _build_confirm() -> void:
 	var head := HBoxContainer.new()  # the one red accent: a slanted tick before the caption
 	head.add_theme_constant_override("separation", MSTheme.GRID_PX)
 	head.add_child(ICON.new("slashes", float(MSTheme.px(18)) * 0.9, MSTheme.TITANIUM))
-	head.add_child(_keyed_label("garage.confirm_title", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.STEEL))
+	head.add_child(_keyed_label("garage.confirm_title", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL))
 	col.add_child(head)
 	_confirm_item = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_TITLE + 4), MSTheme.PEARL)
 	col.add_child(_confirm_item)
@@ -1395,13 +1469,13 @@ func _build_confirm() -> void:
 	col.add_child(_confirm_brand)
 	col.add_child(_rule())
 	var price_row := HBoxContainer.new()
-	price_row.add_child(_keyed_label("garage.price", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.STEEL))
+	price_row.add_child(_keyed_label("garage.price", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL))
 	price_row.add_child(_spacer())
 	_confirm_price = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_TITLE - 8), MSTheme.GOLD)
 	price_row.add_child(_confirm_price)
 	col.add_child(price_row)
 	var balance_row := HBoxContainer.new()
-	balance_row.add_child(_keyed_label("garage.confirm_balance", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.STEEL))
+	balance_row.add_child(_keyed_label("garage.confirm_balance", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL))
 	balance_row.add_child(_spacer())
 	_confirm_balance = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_TITLE - 8), MSTheme.PEARL)
 	balance_row.add_child(_confirm_balance)
@@ -1549,6 +1623,7 @@ func refresh(state: Dictionary) -> void:
 	var paint: Color = state.get("paint", Color.WHITE)
 	_sync_strips(paint)
 	_sync_swatches(paint)
+	_sync_finish(str(state.get("finish", "gloss")))
 	var rim: Color = state.get("rim", Color.WHITE)
 	for i: int in _rim_buttons.size():
 		var rb: Button = _rim_buttons[i]
@@ -1557,6 +1632,10 @@ func refresh(state: Dictionary) -> void:
 		if not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the dot texture is rebuilt only when the ring moves
 			rb.set_meta("on", on)
 			rb.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], on)
+		if on:  # selected: a gold wash behind the tile and a gold ring round the wheel
+			rb.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.RED, 0.16)))
+		else:
+			rb.remove_theme_stylebox_override("normal")
 		var ink: Color = MSTheme.PEARL if on else MSTheme.TITANIUM
 		for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			rb.add_theme_color_override(c, ink)
@@ -1690,10 +1769,10 @@ func _refresh_car(state: Dictionary) -> void:
 	var id: String = str(state.get("car_id", ""))
 	_car_class.text = _class_text(id, str(state.get("class", "street")))
 	_spec_line.text = str(state.get("spec_line", "")).replace("  ·  ", " · ")  # tight dots: the wide ones wrapped "· V8" onto a line of its own
-	_shrink_to_fit(_spec_line, MSTheme.px(16), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
+	_shrink_to_fit(_spec_line, MSTheme.px(20), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
 	_tagline.text = str(state.get("tagline", ""))
 	_tagline.visible = false  # the maker tagline under the model replaces this line (the car.<id>.tag text stays in I18n)
-	_spec_line.visible = not MSTheme.phone
+	_spec_line.visible = false  # V2: the detailed spec line is not on the hero screen
 	_hint.visible = _spec_line.text == "" and not MSTheme.phone  # the spec line takes the hint's row: the stat block must stay clear of the car strip
 	_class_badge.text = str(CLASS_LETTER.get(str(state.get("class", "street")), "S"))
 	var status: Array = _status(id, false)
@@ -1717,7 +1796,11 @@ func _refresh_car(state: Dictionary) -> void:
 		_car_action.text = GarageText.t("garage.car_buy") % RaceHUD.money(int(state.get("price", 0)))
 		_car_action.disabled = false  ## short cash: pressing it shows the message
 	# A disabled action (already selected, locked by rep) only repeats the status chip: hide it instead of a grey slab.
-	_car_action.visible = not _car_action.disabled or (_screen == "purchase" and not bool(state.get("owned", true)))  # the rep lock reads as a disabled pill on the buy screen
+	_car_action.visible = not _car_action.disabled and _screen != "purchase"
+	if _cta != null:  # the buy screen's own call to action, bottom-right: price, or the rep requirement as a disabled pill
+		_cta.visible = _screen == "purchase" and not bool(state.get("owned", true))
+		_cta.text = _car_action.text
+		_cta.disabled = _car_action.disabled
 	if _screen == "purchase" and bool(state.get("owned", true)):
 		go_screen("collection")  # bought: back to the collection
 
@@ -1801,6 +1884,7 @@ func _refresh_parts(state: Dictionary) -> void:
 			cta.add_theme_color_override("font_color", MSTheme.PEARL)
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
 			delta.text = _part_delta(part, state)
+		(cta.get_parent() as Control).visible = cta.text != ""
 
 
 ## First-ten-minutes guided upgrade (ROADMAP step 7): until any car owns an upgrade, the cheapest part the player can
@@ -1847,7 +1931,7 @@ func _reload_thumbs(_v: float = 0.0) -> void:
 	for id: String in _strip_ids:
 		var tr: TextureRect = ((_cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") as TextureRect
 		if tr != null and tr.texture == null:
-			tr.texture = load(THUMB_DIR + id + ".png") as Texture2D
+			tr.texture = _thumb(id)
 
 
 ## Rail items: the current car has the red underline, a bright thumbnail and a pearl name; the others sit back. State is
@@ -1858,7 +1942,13 @@ func _refresh_strip(state: Dictionary) -> void:
 		var c: Dictionary = _cards[id]
 		var b: Button = c["button"]
 		var current: bool = id == cur
-		b.add_theme_stylebox_override("normal", _plain(Color(0, 0, 0, 0)))
+		if current:  # unmistakable: an accent outline round the shown car's card
+			var cur_sb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.RED, 0.12), MSTheme.RED, 3)
+			cur_sb.content_margin_left = 0.0
+			cur_sb.content_margin_right = 0.0
+			b.add_theme_stylebox_override("normal", cur_sb)
+		else:
+			b.add_theme_stylebox_override("normal", _plain(Color(0, 0, 0, 0)))
 		b.add_theme_stylebox_override("hover", _plain(MSTheme.tint(MSTheme.PEARL, 0.06)))
 		b.add_theme_stylebox_override("pressed", _plain(MSTheme.tint(MSTheme.PEARL, 0.1)))
 		(c["mark"] as Control).visible = current
@@ -1963,6 +2053,18 @@ func _sync_strips(paint: Color) -> void:
 
 
 ## The chip matching the paint is ringed in pearl (2 px); the others get a hairline.
+func _sync_finish(finish: String) -> void:
+	for f: String in _finish_buttons:
+		var b: Button = _finish_buttons[f]
+		var on: bool = f == finish
+		if on:
+			b.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.RED, 0.2)))
+		else:
+			b.remove_theme_stylebox_override("normal")
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, MSTheme.RED if on else MSTheme.TITANIUM)
+
+
 func _sync_swatches(paint: Color) -> void:
 	var paints: Array[Color] = _paints()
 	for i: int in _swatch_buttons.size():
@@ -2036,7 +2138,7 @@ static func _disc(px: int, col: Color, on: bool = false) -> ImageTexture:
 			elif on:
 				var ring: float = clampf(1.0 - absf(r - 0.97) / aa, 0.0, 1.0)
 				if ring > 0.0:
-					img.set_pixel(x, y, Color(MSTheme.PEARL.r, MSTheme.PEARL.g, MSTheme.PEARL.b, ring))
+					img.set_pixel(x, y, Color(MSTheme.RED.r, MSTheme.RED.g, MSTheme.RED.b, ring))
 	return ImageTexture.create_from_image(img)
 
 
