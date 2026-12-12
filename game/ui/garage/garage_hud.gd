@@ -61,7 +61,7 @@ const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
 const CARD_W: float = 150.0  ## collection rail item, before MSTheme.px
 const CARD_H: float = 210.0
-const CARD_H_PHONE: float = 190.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
+const CARD_H_PHONE: float = 250.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -788,7 +788,7 @@ func _strip_card(id: String) -> void:
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
-	var thumb_h: float = (158.0 if MSTheme.phone else float(MSTheme.px(120)))
+	var thumb_h: float = (190.0 if MSTheme.phone else float(MSTheme.px(120)))
 	var thumb_path: String = THUMB_DIR + id + ".png"
 	if ResourceLoader.exists(thumb_path):
 		var tr := TextureRect.new()
