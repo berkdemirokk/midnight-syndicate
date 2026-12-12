@@ -22,6 +22,7 @@ func test_wall_boards_clear_of_the_hud_text() -> void:
 	var checked: int = 0
 	var onscreen: int = 0
 	var hidden: int = 0
+	var ceil_hits: int = 0
 	var hid_by: Dictionary = {}
 	for size: Vector2i in SIZES:
 		MSTheme.set_phone(size.x > 2500)
@@ -47,6 +48,21 @@ func test_wall_boards_clear_of_the_hud_text() -> void:
 						guard_node = c
 				guard_node.refresh()
 				var huds: Dictionary = BoardGuard.hud_rects(g.get_hud())
+				# ceiling fixtures: each one's box that reaches the top bar must have the bar in its fade rects
+				var bar: Rect2 = huds.get("TopBar", Rect2())
+				for fx: Node in tree.get_nodes_in_group(&"ceiling_fx"):
+					if not g.is_ancestor_of(fx):
+						continue
+					var fr: Array = fx.get_meta("fx_rects", [])
+					var has_bar: bool = false
+					for v: Vector4 in fr:
+						if v.x <= bar.position.x + 1.0 and v.y <= bar.position.y + 1.0 and v.z >= bar.end.x - 1.0 and v.w >= bar.end.y - 1.0:
+							has_bar = true
+					if not has_bar:
+						_fail("%s %s %s: ceiling fixture %s does not fade under the top bar %s (rects %s)" % [size, screen, view, fx.name, bar, fr])
+					for r2: Rect2 in BoardGuard.node_rects(fx, g.get_camera(), Vector2(size)):
+						if r2.intersects(bar):
+							ceil_hits += 1
 				for n: Node in tree.get_nodes_in_group(BoardGuard.GROUP):
 					if not g.is_ancestor_of(n) or not (n as Node3D).is_visible_in_tree() and not n.has_meta("board_hidden"):
 						continue
@@ -69,5 +85,6 @@ func test_wall_boards_clear_of_the_hud_text() -> void:
 		await frames(1)
 	MSTheme.set_phone(false)
 	check(onscreen > 0, "some boards are on screen in some view (%d)" % onscreen)
+	check(ceil_hits > 0, "ceiling fixtures do reach the top bar in some view, so the fade matters (%d)" % ceil_hits)
 	print("BOARDS hidden %d of %d on-screen board boxes: %s" % [hidden, onscreen, hid_by])
 	check(_reported == 0, "%d board/HUD overlaps (%d pair checks, %d boards on screen)" % [_reported, checked, onscreen])
