@@ -71,6 +71,7 @@ const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const PLATE_ROUGHNESS: float = 0.22  ## Medium and High: polished plate, the planar mirror carries the car
 const PLATE_MIRROR: float = 0.85
 const PLATE_LEVEL: float = 0.07  ## turntable plate albedo (sRGB), slightly cool: a lit stage under the car; the showroom (wave5) sits the satin stage darker than the wave4 0.11
+const ROOM_EXPOSURE: float = 1.22  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
 ## Share of the free rect the car's silhouette (sampled mesh points) fills, per view. The nose is 2 m wide where the
@@ -108,13 +109,13 @@ var _env: Environment
 var _set: ShowroomSet
 var _hud: GarageHud
 var _select_tw: Tween = null  ## the selection entrance (scale settle); a new pick restarts it
-const SELECT_S: float = 0.42  ## seconds of the selection entrance
-const SELECT_SCALE: float = 0.965  ## a new car starts this small and settles to 1
-const SELECT_SWEEP_YAW: float = 0.30  ## radians the camera sweeps in from when a car is picked
+const SELECT_S: float = 0.7  ## seconds of the selection entrance
+const SELECT_SCALE: float = 0.88  ## a new car starts this small and settles to 1
+const SELECT_SWEEP_YAW: float = 0.55  ## radians the camera sweeps in from when a car is picked
 const SELECT_SWEEP_PITCH: float = 2.5
-const SELECT_SWEEP_DIST: float = 1.08
-const SELECT_TURN: float = -2.2  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
-const SELECT_TURN_S: float = 1.1
+const SELECT_SWEEP_DIST: float = 1.28
+const SELECT_TURN: float = -1.6  ## rad the stand is turned back on a pick; it unwinds to 0 so the car lands square to the stand, as the fit assumes (a speed kick left it ~84 deg off, under the panel)
+const SELECT_TURN_S: float = 0.8
 var _turn_angle: float = 0.0
 var _turn_speed: float = 0.0
 var _select_turn: float = 0.0  ## extra turntable angle of the pick entrance (tweened to 0)
@@ -361,12 +362,25 @@ func _play_select_transition() -> void:
 	_select_tw = create_tween().set_parallel(true)
 	_select_tw.tween_property(self, "_select_turn", 0.0, SELECT_TURN_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_select_tw.tween_property(car, "scale", Vector3.ONE, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_select_tw.tween_method(_light_sweep, 0.0, 1.0, SELECT_S)
 	var p: Dictionary = orbit.preset_pose(_view)
 	if p.is_empty():
 		go_view(_view)
 		return
 	orbit.set_pose(float(p["yaw"]) - SELECT_SWEEP_YAW, float(p["pitch"]) + SELECT_SWEEP_PITCH, float(p["dist"]) * SELECT_SWEEP_DIST)
 	orbit.go_preset(_view)
+
+
+## The light sweep of a car change: the key swings in from the side and flashes to twice its energy, the stage pool follows,
+## both settling to their rest values at t = 1.
+func _light_sweep(t: float) -> void:
+	var k: float = 1.0 - t
+	if _key != null:
+		_key.rotation_degrees.y = 28.0 + 70.0 * k * k
+		_key.light_energy = KEY_ENERGY * (1.0 + 1.2 * k)
+	var stage: Node = _lights.get_node_or_null("Stage")
+	if stage != null:
+		(stage as SpotLight3D).light_energy = STAGE_ENERGY * (1.0 + 1.5 * k * k)
 
 
 ## Buy the shown car when it is not owned, else select it. Returns true when something changed.
@@ -533,6 +547,7 @@ func _build_environment() -> void:
 	_env.glow_enabled = _env.glow_enabled and Settings.get_preset_id() != "low"
 	_env.glow_intensity = minf(_env.glow_intensity, GLOW_INTENSITY_MAX)
 	_env.glow_hdr_threshold = GLOW_THRESHOLD  # only genuinely hot pixels bloom
+	_env.tonemap_exposure *= ROOM_EXPOSURE
 
 
 ## Studio set (shared with the main menu), turntable, contact shadow under the car. The ShowroomSet node keeps the

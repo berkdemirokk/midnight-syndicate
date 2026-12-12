@@ -171,11 +171,11 @@ static func _pbr(dir: String, tint: Color, tiles: Vector2, normal_scale: float =
 static func _walls(shell: Node3D) -> void:
 	var w: float = ROOM_HALF_W * 2.0
 	var d: float = ROOM_BACK + ROOM_FRONT
-	var back: StandardMaterial3D = _pbr("res://assets/textures/cc0/brushed_concrete_03/", Color(0.62, 0.7, 0.9), Vector2(6.0, 1.7), 0.35)
+	var back: StandardMaterial3D = _pbr("res://assets/textures/cc0/brushed_concrete_03/", Color(0.8, 0.86, 1.0), Vector2(6.0, 1.7), 0.35)
 	_quad(shell, "BackWall", Vector2(w, ROOM_H), Vector3(0.0, ROOM_H * 0.5, -ROOM_BACK), Vector3(0, 0, 1), back)
-	var side: StandardMaterial3D = _pbr(DADO, Color(0.5, 0.51, 0.55), Vector2(7.0, 1.4), 0.6)
+	var side: StandardMaterial3D = _pbr(DADO, Color(0.7, 0.72, 0.78), Vector2(7.0, 1.4), 0.6)
 	_quad(shell, "LeftWall", Vector2(d, ROOM_H), Vector3(-ROOM_HALF_W, ROOM_H * 0.5, (ROOM_FRONT - ROOM_BACK) * 0.5), Vector3(1, 0, 0), side)
-	var front: StandardMaterial3D = _pbr(WALL_DIR, Color(0.42, 0.42, 0.45), Vector2(5.0, 1.4), 0.3)
+	var front: StandardMaterial3D = _pbr(WALL_DIR, Color(0.62, 0.62, 0.66), Vector2(5.0, 1.4), 0.3)
 	_quad(shell, "FrontWall", Vector2(w, ROOM_H), Vector3(0.0, ROOM_H * 0.5, ROOM_FRONT), Vector3(0, 0, -1), front)
 	# vertical reveals on the back and left walls: shadow gaps between concrete boards
 	var rev: SurfaceTool = _tool()
@@ -203,10 +203,10 @@ static func _back_wall_details(shell: Node3D) -> void:
 	# the sign: the brand wordmark (white with the red slash) over a soft dark plate
 	var plate := StandardMaterial3D.new()
 	plate.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.55)
+	plate.albedo_color = Color(0.0, 0.0, 0.0, 0.72)
 	plate.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var sign_h: float = SIGN_W * 316.0 / 1396.0
-	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.7), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.012), Vector3(0, 0, 1), plate)
+	_quad(shell, "WallSignPlate", Vector2(SIGN_W * 1.22, sign_h * 1.7), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.2), Vector3(0, 0, 1), plate)
 	var tex: Texture2D = load(WORDMARK) as Texture2D if ResourceLoader.exists(WORDMARK) else null
 	if tex != null:  # the 2D logo imports without mipmaps; on the small 3D sign the tagline aliased ("PULE THE CITY")
 		var img: Image = tex.get_image()
@@ -216,7 +216,7 @@ static func _back_wall_details(shell: Node3D) -> void:
 	var m := _unshaded(Color(0.92, 0.92, 0.94), tex)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	_quad(shell, "WallSign", Vector2(SIGN_W, sign_h), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.03), Vector3(0, 0, 1), m)
+	_quad(shell, "WallSign", Vector2(SIGN_W, sign_h), Vector3(SIGN_X, SIGN_Y, -ROOM_BACK + 0.22), Vector3(0, 0, 1), m)
 	# a dark anodised reveal at the corner of the sign wall, floor to ceiling: a shadow gap, not a light
 	var col := _tool()
 	_box(col, Vector3(COLUMN_X, ROOM_H * 0.5, -ROOM_BACK + 0.08), Vector3(0.12, ROOM_H, 0.06))
@@ -239,17 +239,20 @@ static func _back_wall_details(shell: Node3D) -> void:
 ## Slatted walnut wall on the back wall right of the sign: vertical slats over a warm backlit gap, a warm wash on top. The room
 ## reads as architecture (depth between slat and backing, warm against the cool window light), not as a dark plate.
 static func _slat_wall(shell: Node3D) -> void:
-	var x0: float = 1.9  ## right of the sign plate (it ends at about 1.7)
-	var x1: float = 7.9
 	var back := StandardMaterial3D.new()
 	back.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	back.albedo_color = Color(0.62, 0.34, 0.15)
-	_quad(shell, "SlatBacking", Vector2(x1 - x0, ROOM_H), Vector3((x0 + x1) * 0.5, ROOM_H * 0.5, -ROOM_BACK + 0.03), Vector3(0, 0, 1), back)
+	back.albedo_color = Color(0.6, 0.31, 0.13)
 	var slats := _tool()
-	var x: float = x0 + 0.1
-	while x < x1:
-		_box(slats, Vector3(x, ROOM_H * 0.5, -ROOM_BACK + 0.1), Vector3(0.11, ROOM_H, 0.13))
-		x += 0.22
+	# two bays: full height right of the mezzanine's end, and under the mezzanine slab behind the sign (the sign hangs on slats)
+	for bay: Array in [[-3.4, 7.9, ROOM_H], [-9.3, -3.4, MEZZ_Y - 0.05]]:
+		var x0: float = bay[0]
+		var x1: float = bay[1]
+		var h: float = bay[2]
+		_quad(shell, "SlatBacking", Vector2(x1 - x0, h), Vector3((x0 + x1) * 0.5, h * 0.5, -ROOM_BACK + 0.03), Vector3(0, 0, 1), back)
+		var x: float = x0 + 0.1
+		while x < x1:
+			_box(slats, Vector3(x, h * 0.5, -ROOM_BACK + 0.1), Vector3(0.11, h, 0.13))
+			x += 0.22
 	var wood: StandardMaterial3D = _pbr(WOOD_DIR, Color(0.55, 0.38, 0.26), Vector2(0.4, 2.0), 0.4)
 	wood.roughness = 0.5
 	_commit(shell, "SlatWall", slats, wood)
@@ -296,7 +299,7 @@ static func _mezzanine(shell: Node3D) -> void:
 	var cx: float = (x0 + x1) * 0.5
 	var cz: float = (-ROOM_BACK + zf) * 0.5
 	var slab_mat := StandardMaterial3D.new()
-	slab_mat.albedo_color = Color(0.14, 0.14, 0.15)
+	slab_mat.albedo_color = Color(0.3, 0.3, 0.32)
 	slab_mat.roughness = 0.5
 	var slab := _tool()
 	_box(slab, Vector3(cx, MEZZ_Y + 0.15, cz), Vector3(wlen, 0.3, MEZZ_DEPTH))
@@ -308,6 +311,10 @@ static func _mezzanine(shell: Node3D) -> void:
 	_commit(shell, "MezzCove", led, _unshaded(Color(1.6, 1.45, 1.2)))
 	# a dark soffit under the slab
 	_quad(shell, "MezzUnder", Vector2(wlen, MEZZ_DEPTH), Vector3(cx, MEZZ_Y, cz), Vector3(0, -1, 0), slab_mat)
+	# the soffit light: an emissive softbox panel inside a thin steel frame, not a bare glowing line
+	var pan_w: float = wlen - 1.2
+	_quad(shell, "SoffitFrame", Vector2(pan_w + 0.12, 0.72), Vector3(cx, MEZZ_Y - 0.004, zf - 1.1), Vector3(0, -1, 0), _steel())
+	_quad(shell, "SoffitPanel", Vector2(pan_w, 0.6), Vector3(cx, MEZZ_Y - 0.008, zf - 1.1), Vector3(0, -1, 0), _unshaded(Color(1.5, 1.42, 1.28)))
 	# glass railing along the two free edges, steel posts and handrail
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.6, 0.78, 0.95, 0.16)

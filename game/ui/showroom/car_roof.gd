@@ -34,6 +34,7 @@ static func apply(car: Node, car_id: String) -> void:
 	if car == null:
 		return
 	_tune_surfaces(car, car_id)
+	_calm_paint(car, car_id)
 	if not ZONES.has(car_id):
 		return
 	var lod0: Node = car.get_node_or_null("LOD0")
@@ -49,6 +50,26 @@ static func apply(car: Node, car_id: String) -> void:
 		return
 	body.set_surface_override_material(0, keep)
 	body.set_surface_override_material(1, roof_material())
+
+
+## Per-car paint calm: a tight clear-coat lobe (race value 0.04) mirrors the probe strips and the key as one washed white blob on
+## a big dark-blue bonnet. A wider, weaker lobe keeps the colour and the shape of the highlight.
+const PAINT_CALM: Dictionary = {"noctra_sable": {"clear": 0.3, "clear_rough": 0.22, "metallic": 0.38, "specular": 0.4}}
+
+
+static func _calm_paint(car: Node, car_id: String) -> void:
+	if not PAINT_CALM.has(car_id):
+		return
+	var c: Dictionary = PAINT_CALM[car_id]
+	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		for s: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			if m != null and m.resource_name == "M_Paint":
+				m.clearcoat = float(c["clear"])
+				m.clearcoat_roughness = float(c["clear_rough"])
+				m.metallic = float(c["metallic"])
+				m.metallic_specular = float(c["specular"])
 
 
 static var _tuned: Dictionary = {}  ## source material -> showroom copy
