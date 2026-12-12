@@ -30,3 +30,8 @@ R2 open defects, top 6:
 
 ## RC final QA (rc/v1.0, 2026-12-12)
 44 real captures: 14 OK, 29 MINOR, 1 DEFECT. The DEFECT was a dev-PC saved camera view, not a game bug. See evidence/rc_final_qa/QA.md.
+
+## 2026-12-12: Secret scan for DIRECTIVE #005 (Claude, local, whole git history, all branches)
+- File names: no matches for .p8/.p12/.pem/.key/.mobileprovision/.keystore/.jks/.cer/.env, "secret", "credential", "token" or "AuthKey" in any commit.
+- Contents (`git log -p --all -G`, excluding .glb/.png): no matches for GitHub tokens (ghp_, github_pat_), PRIVATE KEY blocks, AWS AKIA keys or sk- keys.
+- Not checked: other token formats, and secrets inside binary files. This is a pattern scan, not a full security audit. The visibility decision belongs to Berk.
