@@ -1,0 +1,18 @@
+# Task queue
+
+Prioritised. Gates are sequential.
+
+## Now — Gate 1 round 3 (in progress, 4 parallel agents, disjoint files)
+| Team | Owns | Task | Acceptance |
+|---|---|---|---|
+| Lighting & Rendering / camera | game/ui/garage/garage_framing.gd, garage_orbit.gd, camera parts of garage.gd, tests/test_garage_camera_framing.gd | Screen-edge margin; scale continuity between screens; front/rear focal length | Width fill ≥0.70 on overview/side/rear34 and ≥0.55 on front; tests extended |
+| Automotive 3D | assets_src/vehicles/hero_reshape, bosfor_yildirim config, game/assets/vehicles/bosfor_yildirim | Aurelion nose/splitter rebuild, showroom paint, wing end plates | No shards at 3/4; car tests and validate green; LOD budgets kept |
+| UI/UX | game/ui/garage/garage_hud.gd and the screen scripts, main_menu.gd, theme | Real purchase screen, paint finish toggle (save-compatible), upgrade affordance, 14 pt desktop, menu over workshop | Red-team criteria; UI tests green; old saves load |
+| Environment Art | game/ui/showroom/* | Ceiling fixtures clear of HUD, side/rear composition, window depth | Measured, no HUD overlap; ≤350 draws / 250k prims on phone |
+| QA & Red Team | docs/art/review/ | Gate 1 R3 review on fresh GPU captures | Overall ≥ the owner's bar, or REJECT with fixes |
+
+## Next
+1. Gate 2: Ortaköy race with chase camera (hood vs chase evidence kept separate), new HUD, speed FOV, nitro, tyre smoke, rival LOD close-ups, moving video.
+2. Gate 3: results and reward screen, cinematic.
+3. Gate 4: Lumessa and Kagero to the Aurelion standard, then the other 27 cars; the district art standard from Ortaköy and Galata.
+4. Gate 5: full CI, Windows and iOS builds from visual/aaa-overhaul, independent score.
