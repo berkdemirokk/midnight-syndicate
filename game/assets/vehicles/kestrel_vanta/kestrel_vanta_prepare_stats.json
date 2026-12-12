@@ -2,16 +2,16 @@
  "car_id": "kestrel_vanta",
  "source": "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb",
  "lod0": {
-  "tris": 86920,
+  "tris": 86938,
   "tris_by_node": {
-   "body": 51273,
+   "body": 51255,
    "brake_FL": 1226,
    "brake_FR": 1226,
    "brake_RL": 1226,
    "brake_RR": 1226,
    "col_body": 90,
    "exhaust": 776,
-   "glass": 1216,
+   "glass": 1252,
    "interior": 1888,
    "lights_front": 624,
    "lights_rear": 960,
@@ -99,29 +99,29 @@
   "material_count": 11,
   "box": [
    [
-    -1.0121922492980957,
+    -1.011277198791504,
     -2.222269296646118,
     5.97536563873291e-05
    ],
    [
-    1.012340784072876,
+    1.0114154815673828,
     2.099116086959839,
-    1.2366209030151367
+    1.2267050743103027
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22420,
+  "tris": 22421,
   "tris_by_node": {
-   "body": 14243,
+   "body": 14237,
    "col_body": 90,
-   "glass": 243,
-   "interior": 1256,
+   "glass": 250,
+   "interior": 1258,
    "lights_front": 312,
    "lights_rear": 480,
-   "trim": 2240,
+   "trim": 2238,
    "wheel_FL": 866,
    "wheel_FR": 866,
    "wheel_RL": 912,
@@ -178,28 +178,28 @@
   "material_count": 8,
   "box": [
    [
-    -1.0121922492980957,
+    -1.011277198791504,
     -2.222092628479004,
     0.00015813112258911133
    ],
    [
-    1.012340784072876,
+    1.0114154815673828,
     2.0960240364074707,
-    1.2366209030151367
+    1.2267050743103027
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6240,
+  "tris": 6238,
   "tris_by_node": {
-   "body": 3988,
+   "body": 3986,
    "col_body": 90,
    "exhaust": 96,
-   "glass": 121,
+   "glass": 122,
    "lights_rear": 56,
-   "trim": 497,
+   "trim": 496,
    "wheel_FL": 332,
    "wheel_FR": 332,
    "wheel_RL": 364,
@@ -251,14 +251,14 @@
   "material_count": 6,
   "box": [
    [
-    -1.012145757675171,
+    -1.011230707168579,
     -2.2225770950317383,
     0.00016671419143676758
    ],
    [
-    1.0122942924499512,
+    1.011368989944458,
     2.095385789871216,
-    1.23501455783844
+    1.2253652811050415
    ]
   ],
   "stray_verts_moved": {},
