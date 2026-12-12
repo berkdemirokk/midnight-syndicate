@@ -61,7 +61,7 @@ const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
 const CARD_W: float = 150.0  ## collection rail item, before MSTheme.px
 const CARD_H: float = 210.0
-const CARD_H_PHONE: float = 176.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
+const CARD_H_PHONE: float = 192.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -1066,6 +1066,8 @@ func go_screen(screen: String, animate: bool = true) -> void:
 			target.modulate.a = 0.0
 			_fade_tw = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 			_fade_tw.tween_property(target, "modulate:a", 1.0, MSTheme.MOTION_ENTER_S)
+	if is_inside_tree() and (screen == "garage" or screen == "collection"):
+		get_tree().process_frame.connect(_show_current_card, CONNECT_ONE_SHOT)  # the rail lays out first, then it scrolls to the shown car
 	if changed and (screen == "upgrades" or _screen_was == "upgrades"):
 		preview_requested.emit(_first_open_part() if screen == "upgrades" else "")  # the first part's gain shows at once
 	_screen_was = screen
@@ -1114,6 +1116,10 @@ func _style_car_action() -> void:
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
 		_car_action.add_theme_color_override("font_color", MSTheme.GRAPHITE)
+		var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		dis.bg_color = Color(MSTheme.RED, 0.5)  # rep lock: the gold pill, dimmed
+		_car_action.add_theme_stylebox_override("disabled", dis)
+		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.GRAPHITE, 0.85))
 	else:
 		_car_action.theme_type_variation = &"PrimaryButton"  # SELECT / BUY: the gold pill, no outlined box
 		for st: String in ["normal", "hover", "pressed"]:
@@ -1735,12 +1741,15 @@ func _refresh_stats(state: Dictionary) -> void:
 		var gained: bool = preview.has(s)
 		ghost.value = float(preview.get(s, now))
 		ghost.add_theme_stylebox_override("fill", _gain_fill(gained))
+		var vl: Label = _stat_values[s] as Label
+		var up: bool = gained and preview_raw.has(s) and float(preview_raw.get(s, 0.0)) - raw_now > 0.0001
 		if not _stat_tweens.has(s) or not (_stat_tweens[s] as Tween).is_running():
-			(_stat_values[s] as Label).text = _fmt(s, raw_now)
+			vl.text = ("→" + _fmt(s, float(preview_raw.get(s, 0.0)))) if up else _fmt(s, raw_now)  # "352→356": the upgrade's gain
+		vl.add_theme_color_override("font_color", MSTheme.GO if up else MSTheme.PEARL)
 		var d: Label = _stat_deltas[s]
 		# the number's own gain (a bar is no longer value / full): nothing when the number does not move
 		var gain: float = float(preview_raw.get(s, 0.0)) - float(raw.get(s, 0.0))
-		d.text = ("→ " + _fmt(s, float(preview_raw.get(s, 0.0)))) if gained and preview_raw.has(s) and gain > 0.0001 else ""
+		d.text = ""
 
 
 ## Bar and number glide from the old to the new value (the purchase beat: ~0.5 s, expo ease-out).
