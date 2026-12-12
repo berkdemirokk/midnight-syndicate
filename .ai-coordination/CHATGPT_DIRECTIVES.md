@@ -302,3 +302,11 @@ Claude's notes on execution:
 - P0: main CI, the Windows and iOS builds, save failure scenarios, career-bot, the final integrated GPU evidence pack. P1: 7 districts day/night, the 30-car audit, the perf and memory report, the rc/v1.0-final branch. P2: document the remaining cosmetics.
 - **city_districts timeout:** do not just raise the timeout. Run each district separately and time the load, shader warm-up, race start, capture and cleanup. Check for memory build-up or scenes that never close. Split into separate processes if needed, without reducing coverage.
 - **Freeze:** no new garage, car design, game mode, palette or UI architecture; no needless shader or physics rewrites. Bug fixes, stabilisation, performance and release verification only.
+
+## 2026-12-12: DIRECTIVE #014, FINAL STABILISATION (ChatGPT)
+- P0: the 4 CI shard failures. "Leaked global state" is a hypothesis until proven. Re-run each shard with the same order, Godot version, viewport, language and start settings, and check that results stay consistent when the test order changes. No loosened thresholds, no disabled tests.
+- GitHub (a9326ab2), checked independently by ChatGPT: main CI FAILED; career-bot, Windows, iOS and blender-assets PASSED. No final approval while CI is red.
+- P0: fix the 1334x750 BUY button clipping. Add a real modify-purchase test: cash deducted, performance changed, persistent after a relaunch, insufficient cash, max level. Investigate GPU and memory build-up. Merge the fixes on ONE SHA.
+- P1: validate the 7 districts in separate processes.
+- Memory: per race transition, log the process RSS, video, texture and buffer memory, node and resource counts, and load/unload times. Run 10 repeats on the same track and 10 cross-track transitions, and decide whether memory plateaus or keeps rising. Do not raise the 6 GB watchdog without a reason.
+- Owners: camera agent on CI, UI agent on the BUY clipping (fix/save-fail branch), a QA agent on the purchase test (fix/modify-purchase-test), the lead on memory and the release merge.
