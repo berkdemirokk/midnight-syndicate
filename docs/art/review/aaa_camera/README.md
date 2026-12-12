@@ -20,3 +20,11 @@ Computed fill (box / free rect, from the capture log; fill = larger of w, h):
 | | side | 0.82 / 0.54 | 0.83 / 0.43 |
 
 Regression: `game/tests/test_garage_camera_framing.gd` (30 cars x 4 screens, 4560 checks, headless ~20 s).
+
+## After the merge with visual/aaa-overhaul (workshop room, screen split, new Aurelion)
+
+`merged_sheet.jpg`: root screen, rows Aurelion (bosfor_yildirim) phone 19.5:9 / desktop 16:9, Kagero phone / desktop, Lumessa-class kestrel_vanta phone / desktop; columns overview, front, side. `merged_car_change_strip.jpg`: Kagero to Aurelion, phone, t = 40..850 ms, in the workshop.
+
+Fill (w / h of the free rect, larger axis = fill; capture log): Aurelion phone overview 0.77 / 0.82, front 0.41 / 0.82, side 0.83 / 0.66; Aurelion desktop overview 0.82 / 0.57, front 0.60 / 0.82, side 0.83 / 0.45. The other cars land the same way (0.82-0.83 on the larger axis).
+
+Root cause of `test_garage_fit` front 0.797: the distance step `d *= fill / target` rings in the front view (lens 4.7 m from a 4.5 m car), 14 steps ended mid-swing. The solver now follows the secant of 1/fill (near-linear in d). The hull stand-in was also tightened (512 support directions, within 1 % of the full mesh) so the 98 % near limit stays under 100 % on the full mesh.
