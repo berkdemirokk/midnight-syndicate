@@ -425,7 +425,7 @@ func _paint(c: Control) -> void:
 	var strip: Rect2 = Rect2(strip_l, STRIP_Y, STRIP_W, STRIP_H)
 	tr.rect(strip, STRIP_TRACK_COL)
 	if _strip_p > 0.0:
-		tr.rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.tint(MSTheme.RED, 0.9))
+		tr.rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.tint(MSTheme.ACCENT, 0.9))
 	for f: float in STRIP_CHECKS:
 		tr.rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 2.0, 2.0, STRIP_H + 4.0), STRIP_TICK_COL)
 	# Checkered cap on the strip's finish end: the line the lap runs to.
@@ -479,7 +479,7 @@ func _layout_top_left(tr: HudTris) -> float:
 	var ph: float = _pos_num.height()
 	_pos_num.pos = Vector2(TL_X, 0.0)
 	_pos_total.pos = Vector2(TL_X + _pos_num.width() + 10.0, ph - _pos_total.height() - 16.0)
-	_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.RED)
+	_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
 	if _pos_flash > 0.0:  # the place changed: a small triangle after the total, green up when gained, red down when lost
 		var gained: bool = _pos_flash_col == MSTheme.GO
 		var fc := Vector2(_pos_total.pos.x + _pos_total.width() + 20.0, _pos_total.pos.y + _pos_total.height() * 0.55)
@@ -504,7 +504,7 @@ func _layout_top_left(tr: HudTris) -> float:
 		_lb_name[i].pos = Vector2(TL_X + LB_NAME_X, ty)
 		_lb_gap[i].pos = Vector2(TL_X + LB_W - _lb_gap[i].width(), ty)
 	if _me_row >= 0:  # the player's row: the red tick again, small, on the left axis
-		_tick(tr, TL_X - 16.0, lb_top + float(_me_row) * LB_ROW_H + 5.0, LB_ROW_H - 10.0, MSTheme.tint(MSTheme.RED, _sec_a), 4.0)
+		_tick(tr, TL_X - 16.0, lb_top + float(_me_row) * LB_ROW_H + 5.0, LB_ROW_H - 10.0, MSTheme.tint(MSTheme.ACCENT, _sec_a), 4.0)
 	return lb_top
 
 
@@ -521,7 +521,7 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 		var h: float = t.height()
 		y -= h
 		var py: float = y + (1.0 - e) * POP_SLIDE_PX
-		var tick: Color = MSTheme.RED
+		var tick: Color = MSTheme.ACCENT
 		if t == _out_label or t == _wrong_label:
 			tick = MSTheme.DANGER
 		elif t == _elim_label or (t == _drift_label and t.color == MSTheme.GOLD):
@@ -616,7 +616,7 @@ func _paint_finish(sz: Vector2, tr: HudTris) -> void:
 		tr.ellipse(centre, Vector2(lerpf(CD_POOL_RX, CD_POOL_RX * 0.32, t), lerpf(CD_POOL_RY, CD_POOL_RY * 0.32, t)),
 			Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a), 48)
 	var rule_y: float = _finish_time.pos.y - FINISH_GAP_PX * 1.2
-	tr.rect(Rect2(centre.x - FINISH_RULE_W * 0.5, rule_y, FINISH_RULE_W, 3.0), MSTheme.tint(MSTheme.RED, a))
+	tr.rect(Rect2(centre.x - FINISH_RULE_W * 0.5, rule_y, FINISH_RULE_W, 3.0), MSTheme.tint(MSTheme.ACCENT, a))
 
 
 ## Places the countdown numeral and its caption. The numeral is centred on the frame and scaled about that centre.

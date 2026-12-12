@@ -74,7 +74,7 @@ func _ready() -> void:
 	_title.name = "Title"
 	_column.add_child(_title)
 	var rule := ColorRect.new()
-	rule.color = MSTheme.RED
+	rule.color = MSTheme.ACCENT
 	rule.custom_minimum_size = Vector2(MSTheme.px(96), MSTheme.px(RULE_H))
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_column.add_child(rule)

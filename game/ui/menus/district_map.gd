@@ -19,7 +19,7 @@ const WATER: Array[Vector2] = [Vector2(0.36, 0.0), Vector2(0.52, 0.0), Vector2(0
 const LABEL_ABOVE: int = 3  ## Maslak: the route to node 4 leaves below it, so its name sits above the ring
 const LABEL_RIGHT: int = 2  ## district whose name sits right of its ring (the route from City 01 ran through it below)
 const WATER_COL: Color = Color(0.106, 0.165, 0.243, 0.9)
-static var STATUS_COL: Dictionary = {
+const STATUS_COL: Dictionary = {
 	DistrictCatalog.STATUS_OWNED: MSTheme.GOLD,
 	DistrictCatalog.STATUS_DEFEND: MSTheme.RED,  ## owned (gold fill) with the red ring of an open fight
 	DistrictCatalog.STATUS_CHALLENGE: MSTheme.RED,
@@ -38,7 +38,7 @@ class MapPanel:
 
 	func _draw() -> void:
 		CityBackdrop.paint(self, size, MSTheme.font("regular"))
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4.0)), MSTheme.tint(MSTheme.RED, 0.85))
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4.0)), MSTheme.tint(MSTheme.ACCENT, 0.85))
 		var n: int = DistrictCatalog.count()
 		var r: float = MSTheme.px(DistrictMap.NODE_R)
 		for d: int in range(2, n + 1):  # the route into each district: gold where the player holds the district it leaves

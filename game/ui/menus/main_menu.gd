@@ -236,7 +236,7 @@ func _fit_car_gap() -> void:
 	var col: Control = _fg.get_node_or_null("NavCol") as Control
 	if col == null:
 		return
-	var left: float = (col.position.x + col.size.x) / size.x - 0.12  # the car may run a little behind the entries
+	var left: float = (col.position.x + col.size.x) / size.x - (0.12 if size.x / size.y >= 2.0 else 0.0)  # on a wide screen the car may run a little behind the entries
 	var right: float = 0.99 - PHONE_CAR_UNDER_CARD
 	var fill: float = hero_fill(size.x / size.y) if MSTheme.phone else PHONE_CAR_GAP_FILL  # desktop framing was fine: unchanged
 	stage.call("fit_gap", left, hero_right(right), size.x / size.y, fill)
@@ -477,24 +477,27 @@ func _build_foreground() -> void:
 	var cap_row := HBoxContainer.new()  # kept for the caption text; UI_SYSTEM has no kicker over a heading
 	cap_row.visible = false
 	cap_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.RED)
+	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.ACCENT)
 	cap_row.add_child(_f_caption)
 	card.add_child(cap_row)
 	_f_name = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL, true)
 	_f_name.name = "FeaturedName"
 	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_f_name.max_lines_visible = 2
+	_f_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT  # right-aligned: clear of the car's front wheel
 	card.add_child(_f_name)
-	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.TITANIUM, true)
+	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.TITANIUM, true)
+	_f_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_f_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(_f_meta)
 	var rew := HBoxContainer.new()
 	rew.add_theme_constant_override("separation", MSTheme.px(16))
+	rew.alignment = BoxContainer.ALIGNMENT_END
 	card.add_child(rew)
 	_f_stars = STAR_PIPS.new(float(MSTheme.px(18))) as Control
 	_f_stars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rew.add_child(_f_stars)
-	_f_reward = MSTheme.make_label("", "digits", MSTheme.px(18), MSTheme.GOLD, true)
+	_f_reward = MSTheme.make_label("", "digits", MSTheme.px(20), MSTheme.CURRENCY, true)
 	_f_reward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	rew.add_child(_f_reward)
 	_race_btn = Button.new()
@@ -887,7 +890,7 @@ func open_profile() -> void:
 	var panel := PanelContainer.new()
 	var sb: StyleBoxFlat = MSTheme.box(MSTheme.GRAPHITE_2, MSTheme.tint(MSTheme.TITANIUM, 0.2))
 	sb.border_width_top = 3
-	sb.border_color = MSTheme.RED
+	sb.border_color = MSTheme.ACCENT
 	sb.content_margin_left = MSTheme.px(40)
 	sb.content_margin_right = MSTheme.px(40)
 	sb.content_margin_top = MSTheme.px(32)
