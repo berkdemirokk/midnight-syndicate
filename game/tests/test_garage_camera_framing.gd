@@ -59,6 +59,15 @@ func _sample(g: Node3D, pts: PackedVector3Array, free: Rect2, what: String, lo: 
 
 
 func test_every_car_stays_in_the_free_rect_on_every_screen() -> void:
+	await _run(["garage"])
+
+
+## The same on the other six garage screens: each has its own free rect (GarageHud.car_rect follows the screen shown).
+func test_every_car_stays_in_the_free_rect_of_every_garage_screen() -> void:
+	await _run(["collection", "upgrades", "modify", "paint", "rims", "purchase"])
+
+
+func _run(screens: Array) -> void:
 	var ids: Array[String] = CarCatalog.garage_ids()
 	check(ids.size() >= 30, "the catalogue has the 30 shop cars (%d)" % ids.size())
 	var checks: int = 0
@@ -72,49 +81,52 @@ func test_every_car_stays_in_the_free_rect_on_every_screen() -> void:
 		sv.add_child(g)
 		await frames(6)
 		var vs := Vector2(size)
-		for id: String in ids:
-			g.show_car(id)
-			var tag: String = "%s %s" % [size, id]
-			await tree.process_frame
-			await tree.process_frame
-			var pts: PackedVector3Array = g.silhouette_points(false)
-			var free: Rect2 = _free(g, vs)
-			check(free.size.x > vs.x * 0.2 and free.size.y > vs.y * 0.2, "%s: a free rect is measured (%s)" % [tag, free])
-			for i: int in 10:  # the car-change beat: stand turning, car settling, camera sweeping to the preset
-				_sample(g, pts, free, "%s transition %d/10" % [tag, i])
-				checks += 1
-				for _j: int in 5:
-					await tree.process_frame
-			for _w: int in 90:
-				if absf(g._select_turn) < 0.0001 and not g.orbit.is_preset_moving():
-					break
+		for screen: String in screens:
+			g.get_hud().go_screen(screen, false)
+			await frames(12)
+			for id: String in ids:
+				g.show_car(id)
+				var tag: String = "%s %s %s" % [size, screen, id]
 				await tree.process_frame
-			free = _free(g, vs)
-			for view: String in GarageOrbit.PRESETS:  # the fitted pose of every named view
-				var p: Dictionary = g.orbit.preset_pose(view)
-				g.orbit.set_pose(float(p["yaw"]), float(p["pitch"]), float(p["dist"]))
-				g._update_camera()
-				g._update_camera()
-				var r: Rect2 = _bbox(g, pts)
-				var f: float = _fill(r, free)
-				fits["%s %s %s" % [size, id, view]] = f
-				_fills.append(f)
-				if not _inside(r, free):
-					_fail("%s %s: car box %s leaves the free rect %s" % [tag, view, r, free])
-				elif f < 0.80 or f > 0.85:
-					_fail("%s %s: fill %.3f is outside 0.80..0.85 (dist %.2f, hard limits %.1f..%.1f)" % [tag, view, f, float(p["dist"]), g.orbit.min_dist, g.orbit.max_dist])
-				checks += 1
-			for i: int in 8:  # free orbit: any yaw, any pitch, hard-near / middle / hard-far zoom
-				var yaw: float = 0.2 + TAU * float(i) / 8.0
-				var pitch: float = PITCHES[i % PITCHES.size()]
-				for d: float in [g.orbit.min_dist, 6.0, g.orbit.max_dist]:
-					g.orbit.set_pose(yaw, pitch, d)
-					g._update_camera()
-					g._update_camera()
-					_sample(g, pts, free, "%s orbit yaw %.2f pitch %.0f dist %.1f" % [tag, yaw, pitch, d], 0.0, 1.0)
+				await tree.process_frame
+				var pts: PackedVector3Array = g.silhouette_points(false)
+				var free: Rect2 = _free(g, vs)
+				check(free.size.x > vs.x * 0.2 and free.size.y > vs.y * 0.2, "%s: a free rect is measured (%s)" % [tag, free])
+				for i: int in 10:  # the car-change beat: stand turning, car settling, camera sweeping to the preset
+					_sample(g, pts, free, "%s transition %d/10" % [tag, i])
 					checks += 1
-			g.orbit.set_pose(2.0, 10.0, 6.0)
-			g._update_camera()
+					for _j: int in 5:
+						await tree.process_frame
+				for _w: int in 90:
+					if absf(g._select_turn) < 0.0001 and not g.orbit.is_preset_moving():
+						break
+					await tree.process_frame
+				free = _free(g, vs)
+				for view: String in GarageOrbit.PRESETS:  # the fitted pose of every named view
+					var p: Dictionary = g.orbit.preset_pose(view)
+					g.orbit.set_pose(float(p["yaw"]), float(p["pitch"]), float(p["dist"]))
+					g._update_camera()
+					g._update_camera()
+					var r: Rect2 = _bbox(g, pts)
+					var f: float = _fill(r, free)
+					fits["%s %s %s" % [size, id, view]] = f
+					_fills.append(f)
+					if not _inside(r, free):
+						_fail("%s %s: car box %s leaves the free rect %s" % [tag, view, r, free])
+					elif f < 0.80 or f > 0.85:
+						_fail("%s %s: fill %.3f is outside 0.80..0.85 (dist %.2f, hard limits %.1f..%.1f)" % [tag, view, f, float(p["dist"]), g.orbit.min_dist, g.orbit.max_dist])
+					checks += 1
+				for i: int in 8:  # free orbit: any yaw, any pitch, hard-near / middle / hard-far zoom
+					var yaw: float = 0.2 + TAU * float(i) / 8.0
+					var pitch: float = PITCHES[i % PITCHES.size()]
+					for d: float in [g.orbit.min_dist, 6.0, g.orbit.max_dist]:
+						g.orbit.set_pose(yaw, pitch, d)
+						g._update_camera()
+						g._update_camera()
+						_sample(g, pts, free, "%s orbit yaw %.2f pitch %.0f dist %.1f" % [tag, yaw, pitch, d], 0.0, 1.0)
+						checks += 1
+				g.orbit.set_pose(2.0, 10.0, 6.0)
+				g._update_camera()
 		sv.queue_free()
 		await frames(2)
 	MSTheme.set_phone(false)

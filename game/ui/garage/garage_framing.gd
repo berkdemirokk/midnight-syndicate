@@ -13,9 +13,8 @@ const FILL_TARGET: float = 0.825
 const FILL_NEAR: float = 0.98
 const FILL_FAR: float = 0.60
 const VOXEL_M: float = 0.06  ## sampling cell: thin parts (wing tips, mirrors) survive, which a vertex stride dropped
-const AZ_BINS: int = 40
-const EL_BINS: int = 20
-const SOLVE_STEPS: int = 14
+const SUPPORT_DIRS: int = 512
+const SOLVE_STEPS: int = 20
 const MIN_DIST_M: float = 2.0  ## the solver never puts the lens inside the car
 
 static var _full_cache: Dictionary = {}  ## car id -> every voxel point
@@ -73,20 +72,32 @@ func fill_of(r: Rect2) -> float:
 	return maxf(r.size.x / maxf(rect.size.x, 1.0), r.size.y / maxf(rect.size.y, 1.0))
 
 
-## Distance and centring shift (x = d, y/z = aim shift right/up) at which the box fills `want` of the rect.
+## Distance and centring shift (x = d, y/z = aim shift right/up) at which the box fills `want` of the rect. 1 / fill is
+## near-linear in d (pinhole), so after one ratio step the distance follows a secant: the plain ratio step d * f / want
+## overshoots when the lens is close to a long car (front view) and rings instead of settling.
 func solve(yaw: float, pitch: float, want: float, d0: float, sh0: Vector2 = Vector2.ZERO) -> Vector3:
 	var d: float = d0
 	var sh: Vector2 = sh0
 	var per_px: float = shift_per_px()
+	var prev_d: float = 0.0
+	var prev_inv: float = 0.0
 	for _i: int in SOLVE_STEPS:
 		var r: Rect2 = screen_rect(yaw, pitch, d, sh)
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			break
 		var f: float = fill_of(r)
 		var off: Vector2 = r.get_center() - rect.get_center()
-		if absf(f - want) < 0.002 and off.length() < 0.5:
+		if absf(f - want) < 0.001 and off.length() < 0.5:
 			break
-		d = maxf(d * clampf(f / want, 0.5, 2.0), MIN_DIST_M)
+		var inv: float = 1.0 / f
+		var nd: float = d * clampf(f / want, 0.5, 2.0)
+		if prev_d > 0.0 and absf(d - prev_d) > 0.0001:
+			var slope: float = (inv - prev_inv) / (d - prev_d)
+			if slope > 0.0001:
+				nd = d + (1.0 / want - inv) / slope
+		prev_d = d
+		prev_inv = inv
+		d = maxf(clampf(nd, d * 0.5, d * 2.0), MIN_DIST_M)
 		sh += Vector2(off.x, -off.y) * per_px
 	return Vector3(d, sh.x, sh.y)
 
@@ -132,46 +143,34 @@ static func collect(car: Node3D, base: Transform3D, mirror_bit: int) -> PackedVe
 	return PackedVector3Array(cells.values())
 
 
-## Outermost point per direction bin round the box centre (plus the six axis extremes).
+## Convex-hull stand-in: the farthest point along each of SUPPORT_DIRS evenly spread directions (a Fibonacci sphere). The
+## screen box of a hull is the box of its vertices, and 512 directions land within 1 % of the full set (measured on five cars;
+## radial bins missed up to 7 %).
 static func reduce(pts: PackedVector3Array) -> PackedVector3Array:
 	if pts.is_empty():
 		return pts
-	var lo := Vector3(INF, INF, INF)
-	var hi := Vector3(-INF, -INF, -INF)
-	var ext: Array[Vector3] = []  # the six axis extremes: a thin wing tip can lose its bin to a farther point
-	ext.resize(6)
+	var n: int = SUPPORT_DIRS
+	var dirs := PackedVector3Array()
+	for i: int in n:
+		var y: float = 1.0 - 2.0 * (float(i) + 0.5) / float(n)
+		var r: float = sqrt(1.0 - y * y)
+		var a: float = 2.399963 * float(i)
+		dirs.append(Vector3(cos(a) * r, y, sin(a) * r))
+	var best := PackedVector3Array()
+	best.resize(n)
+	var score := PackedFloat32Array()
+	score.resize(n)
+	score.fill(-1e9)
 	for p: Vector3 in pts:
-		for a: int in 3:
-			if p[a] < lo[a]:
-				lo[a] = p[a]
-				ext[a * 2] = p
-			if p[a] > hi[a]:
-				hi[a] = p[a]
-				ext[a * 2 + 1] = p
-	var c: Vector3 = (lo + hi) * 0.5
-	var n: int = AZ_BINS * EL_BINS
-	var rad := PackedFloat32Array()
-	rad.resize(n)
-	rad.fill(-1.0)
-	var keep := PackedVector3Array()
-	keep.resize(n)
-	for p: Vector3 in pts:
-		var v: Vector3 = p - c
-		var r: float = v.length()
-		if r < 0.0001:
-			continue
-		var az: int = mini(int((atan2(v.z, v.x) + PI) / TAU * AZ_BINS), AZ_BINS - 1)
-		var el: int = mini(int((asin(clampf(v.y / r, -1.0, 1.0)) + PI * 0.5) / PI * EL_BINS), EL_BINS - 1)
-		var b: int = el * AZ_BINS + az
-		if r > rad[b]:
-			rad[b] = r
-			keep[b] = p
-	var out := PackedVector3Array()
-	for b: int in n:
-		if rad[b] >= 0.0:
-			out.append(keep[b])
-	out.append_array(PackedVector3Array(ext))
-	return out
+		for i: int in n:
+			var d: float = p.dot(dirs[i])
+			if d > score[i]:
+				score[i] = d
+				best[i] = p
+	var seen: Dictionary = {}
+	for p: Vector3 in best:
+		seen[p] = true
+	return PackedVector3Array(seen.keys())
 
 
 ## Cached by car id (geometry does not change with paint or rims).
