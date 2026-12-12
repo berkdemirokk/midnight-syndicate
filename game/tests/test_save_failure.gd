@@ -57,3 +57,31 @@ func test_normal_commit_is_silent() -> void:
 	GameState.save_failed.disconnect(cb)
 	_wipe()
 	GameState.open_profile(old_path)
+
+
+## A failed write leaves the last good save on disk untouched, and the next commit that can write saves the whole
+## in-memory profile, the progress made while saving failed included.
+func test_failure_keeps_last_good_save_and_next_commit_retries() -> void:
+	var old_path: String = GameState.save_path
+	_wipe()
+	GameState.open_profile(OK_PATH)
+	GameState._save_notice_ms = -GameState.SAVE_NOTICE_COOLDOWN_MS
+	GameState.add_cash(100)
+	var good_cash: int = GameState.get_cash()
+	GameState.save_path = BAD_PATH  # the disk stops accepting writes
+	GameState.add_cash(50)
+	GameState.open_profile(OK_PATH)  # what a relaunch now would load
+	check(GameState.get_cash() == good_cash, "the last good save is intact after a failed write (got %d, want %d)" % [GameState.get_cash(), good_cash])
+	GameState.save_path = BAD_PATH
+	GameState.add_cash(50)
+	var mem_cash: int = GameState.get_cash()
+	GameState.save_path = OK_PATH  # the disk accepts writes again
+	GameState.add_cash(10)
+	GameState.open_profile(OK_PATH)
+	check(GameState.get_cash() == mem_cash + 10, "the retry saved the progress made while writes failed (got %d, want %d)" % [GameState.get_cash(), mem_cash + 10])
+	for c: Node in tree.root.get_children():
+		if c.name.begins_with("SaveNotice"):
+			c.queue_free()
+	_wipe()
+	GameState.open_profile(old_path)
+	await frames(2)
