@@ -34,6 +34,11 @@ var _tyre_groups: Array[Dictionary] = []  ## {mm: MultiMeshInstance3D, nodes: Ar
 var _last_bones: Array[Transform3D] = []  ## the poses last written to the bones
 
 
+## Release generated batches and their source mesh pins. Live wheels retain their own meshes.
+static func clear_cache() -> void:
+	_cache.clear()
+
+
 ## Builds the batch under lod0 for the parts named in wheel_names and brake_names (present ones only). Null: unsupported meshes.
 static func build(lod: CarLod, lod0: Node3D, lod_index: int, wheel_names: PackedStringArray, brake_names: PackedStringArray) -> CarWheelBatch:
 	var parts: Array[MeshInstance3D] = []

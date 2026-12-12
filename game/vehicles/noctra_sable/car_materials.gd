@@ -217,11 +217,13 @@ static func set_finish(car: Node, finish: String) -> void:
 			if mat is StandardMaterial3D:
 				var m := mat as StandardMaterial3D
 				if not m.has_meta("fin0"):
-					m.set_meta("fin0", {"metallic": m.metallic, "roughness": m.roughness, "clearcoat": m.clearcoat, "cc_on": m.clearcoat_enabled})
+					m.set_meta("fin0", {"metallic": m.metallic, "roughness": m.roughness, "clearcoat": m.clearcoat, "cc_on": m.clearcoat_enabled, "rough_tex": m.roughness_texture})
 				var o: Dictionary = m.get_meta("fin0")
 				var f: Dictionary = FINISH_PARAMS.get(finish, o)
 				m.metallic = float(f["metallic"])
 				m.roughness = float(f["roughness"])
+				# Match the layered shader: the flake map would multiply the selected finish's roughness.
+				m.roughness_texture = null if FINISH_PARAMS.has(finish) else o["rough_tex"]
 				m.clearcoat_enabled = bool(o["cc_on"]) if not FINISH_PARAMS.has(finish) else float(f["clearcoat"]) > 0.0
 				m.clearcoat = float(f["clearcoat"])
 			elif mat is ShaderMaterial:

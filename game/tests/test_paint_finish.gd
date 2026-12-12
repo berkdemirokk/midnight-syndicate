@@ -19,3 +19,24 @@ func test_finish_default_and_roundtrip() -> void:
 	check(GameState._sanitize_setup({"paint_finish": "bogus"}, car).get("paint_finish") == null, "junk falls back to gloss")
 	check(GameState.set_paint_finish(car, "gloss") and not GameState.get_setup(car).has("paint_finish"), "back to gloss drops the field")
 	GameState.open_profile(saved)
+
+
+func test_standard_finish_restores_flake_map() -> void:
+	var model := Node3D.new()
+	var panel := MeshInstance3D.new()
+	panel.mesh = BoxMesh.new()
+	model.add_child(panel)
+	var paint := StandardMaterial3D.new()
+	paint.resource_name = "M_Paint"
+	var flakes := GradientTexture1D.new()
+	paint.roughness_texture = flakes
+	paint.roughness = 0.31
+	panel.set_surface_override_material(0, paint)
+	for finish: String in ["matte", "metallic"]:
+		CarMaterials.set_finish(model, finish)
+		check(paint.roughness_texture == null, finish + " uses uniform roughness")
+		check(is_equal_approx(paint.roughness, CarMaterials.FINISH_PARAMS[finish]["roughness"]), finish + " applies its roughness")
+	CarMaterials.set_finish(model, "gloss")
+	check(paint.roughness_texture == flakes, "gloss restores the original flake map after successive finishes")
+	check(is_equal_approx(paint.roughness, 0.31), "gloss restores the original roughness")
+	model.free()

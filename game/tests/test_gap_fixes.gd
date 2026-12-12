@@ -116,6 +116,20 @@ func test_row3_memory_warning_in_a_race_keeps_shared_meshes() -> void:
 	await cleanup([scene])
 
 
+func test_wheel_source_pins_survive_retry_and_release_on_race_exit() -> void:
+	var scene: RaceScene = _make_scene(_cfg())
+	await frames(SETTLE_FRAMES)
+	# The development circuit uses fallback cars. Simulate the source pin kept alongside a rig.
+	CarWheelBatch._cache["test_rig|pin"] = [ArrayMesh.new()]
+	var source: WeakRef = weakref(CarWheelBatch._cache["test_rig|pin"][0])
+	scene.retry()
+	await frames(SETTLE_FRAMES)
+	check(source.get_ref() != null, "retry discarded the wheel cache before leaving the race")
+	await cleanup([scene])
+	check(CarWheelBatch._cache.is_empty(), "race exit retained the wheel cache")
+	check(source.get_ref() == null, "race exit retained a pinned source mesh")
+
+
 func test_row3_garage_drops_offscreen_thumbnails_and_reloads_them() -> void:
 	var g: Node = (load("res://ui/garage/garage.tscn") as PackedScene).instantiate()
 	add(g)

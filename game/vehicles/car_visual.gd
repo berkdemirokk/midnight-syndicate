@@ -158,6 +158,11 @@ func _seat_model_on_suspension() -> void:
 
 ## Sets the albedo of every M_Paint material. Materials were duplicated in setup, so cars never share them.
 func set_paint(colour: Color) -> void:
+	# Layered paint replaces surface materials after setup. Recolour the active LODs too.
+	if _model is CarLod:
+		(_model as CarLod).paint_colour = colour
+		CarMaterials.set_paint(_model, colour)
+		return
 	for m: StandardMaterial3D in _paint_mats:
 		m.albedo_color = colour
 

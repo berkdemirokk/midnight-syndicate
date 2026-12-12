@@ -685,6 +685,10 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 	if lod != null and ResourceLoader.exists(pano_path):
 		# the street in the paint (TimeOfDay per hour), folded into the paint's own pass so Low has it too (no second draw of the body)
 		CarMaterials.layer_paint(lod, load(pano_path) as Texture2D, tod.car_reflection, 2.5, tod.car_reflection_highlight, 0.0, CarMaterials.STREET_STRIP if tod.is_night() else 0.0, CarMaterials.STREET_ROAD_DAMP if tod.is_night() else 1.0)
+	if lod != null and not rival and config_used.use_garage_paint:
+		var finish := GameState.get_paint_finish(GameState.get_selected_car())
+		if finish != "gloss":
+			CarMaterials.set_finish(lod, finish)
 	# Engine, tyres, nitro and impacts; rivals get the cheaper, quieter positional set.
 	var audio := CarAudio.new()
 	audio.name = "CarAudio"
@@ -1042,6 +1046,10 @@ func _apply_mesh_lod() -> void:
 
 func _exit_tree() -> void:
 	release_preloaded_track()
+	# Wheel batches pin source meshes by instance ID. A fresh grid gets new IDs,
+	# so keep the batches for retries only. Live wheels retain their own meshes.
+	if config_used != null:
+		CarWheelBatch.clear_cache()
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 

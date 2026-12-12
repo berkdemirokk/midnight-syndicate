@@ -1,5 +1,5 @@
 extends "res://devtools/capture_scenario.gd"
-## Memory per race transition (devtools, windowed GPU run, no shots). Builds the real race scene, waits for GO plus
+## Memory per race transition (devtools, windowed GPU run, one final validation shot). Builds the real race scene, waits for GO plus
 ## --hold seconds, frees it, waits for the free to settle, and prints one line per race with video, texture, buffer
 ## and static memory, object/resource/node counts and load/unload times. Tells a plateau from a per-race build-up.
 ## Args: --seq=city:day,city:night,... (explicit order) or --tracks=city,maslak --tods=day --repeat=10, --hold=5.
@@ -67,13 +67,36 @@ func run() -> void:
 		var load_ms: int = Time.get_ticks_msec() - t0
 		if not _go:
 			cap.fail("%s: race never started" % seq[i])
-		await cap.wait_seconds(hold)
+		await _sample_frames(seq[i], hold)
 		_print_line("race %d %s" % [i + 1, seq[i]], "loaded", load_ms, 0)
+		if i == seq.size() - 1:
+			await cap.shot("last_race_%s_%s" % [t, tod])
 		var t1: int = Time.get_ticks_msec()
 		scene.queue_free()
 		await cap.wait_frames(SETTLE_FRAMES)
 		_print_line("race %d %s" % [i + 1, seq[i]], "freed", load_ms, Time.get_ticks_msec() - t1)
 	print("race_mem_probe: done %d races" % seq.size())
+
+
+# Measure wall time between process frames after GO, excluding scene construction.
+func _sample_frames(label: String, seconds: float) -> void:
+	var samples := PackedInt64Array()
+	var start := Time.get_ticks_usec()
+	var last := start
+	while last - start < seconds * 1000000.0:
+		await tree.process_frame
+		var now := Time.get_ticks_usec()
+		samples.append(now - last)
+		last = now
+	var count := samples.size()
+	if count == 0:
+		return
+	samples.sort()
+	print("race_frames: %s frames %d fps %.2f p95_ms %.3f p99_ms %.3f draws %d primitives %d" % [
+		label, count, count * 1000000.0 / (last - start),
+		samples[ceili(count * 0.95) - 1] / 1000.0, samples[ceili(count * 0.99) - 1] / 1000.0,
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])
 
 
 func _print_line(tag: String, phase: String, load_ms: int, unload_ms: int) -> void:
