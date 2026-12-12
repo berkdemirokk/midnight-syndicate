@@ -244,7 +244,7 @@ static func hero_right(card_left: float) -> float:
 ## Share of the hero span the car may fill: PHONE_CAR_GAP_FILL on a wide phone (19.5:9), less on a 16:9 screen
 ## (1334x750), where the full share pushed the nose past the left edge as the stage orbits.
 static func hero_fill(aspect: float) -> float:
-	return PHONE_CAR_GAP_FILL * clampf(aspect / HERO_FULL_ASPECT, 0.8, 1.0)
+	return PHONE_CAR_GAP_FILL * clampf(pow(aspect / HERO_FULL_ASPECT, 2.0), 0.6, 1.0)  # squared: at 16:9 the nose still left the frame at the orbit's wide-yaw end
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.

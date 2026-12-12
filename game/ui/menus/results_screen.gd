@@ -48,7 +48,12 @@ const TABLE_W: float = 760.0  ## minimum; the table takes the rest of the row af
 const REWARD_W: float = 520.0
 const REWARD_W_PHONE: float = 600.0
 const HERO_STRETCH: float = 0.62  ## the hero column (place, stars, cash, REP) gets this share of the row against 1.0 for the table
-const PRIMARY_W_K: float = 1.35  ## the one primary button is this much wider than the quiet ones
+const PRIMARY_W_K: float = 2.0  ## the one primary button is this much wider than its base, the quiet ones sit at SECONDARY_W_K
+const SECONDARY_W_K: float = 0.7  ## quiet buttons shrink to their label
+const PRIMARY_H_K: float = 1.25  ## the primary is taller than the 88 px row, the quiet ones shorter
+const SECONDARY_H_K: float = 1.0
+const CAR_IMG_K: float = 1.55
+const CAR_STEP_PX: float = 3.0  ## the podium rule under the player's car
 const EDGE_PX: float = 96.0
 const EDGE_Y_PX: float = 56.0
 const BUTTON_GAP_PX: float = 16.0
@@ -115,6 +120,9 @@ var _garage_btn: Button
 var _menu_btn: Button
 var _replay_btn: Button
 var _buttons: Array[Button] = []
+var _footer_gap: Control  ## pushes MENU to the left edge, the rest of the row to the right
+var _car_tex: Texture2D = null  ## the player's car thumbnail: the podium moment beside the title
+var _car_name: HudText
 var _count_tw: Tween = null
 var _fade_tw: Tween = null  ## entrance fade of the board, killed before a new one starts
 var _row_tw: Tween = null  ## entrance cascade of the result rows
@@ -211,6 +219,11 @@ func _ready() -> void:
 	_replay_btn = _button(footer, "results.replay", func() -> void: replay_pressed.emit())
 	_garage_btn = _button(footer, "results.garage", func() -> void: garage_pressed.emit())
 	_menu_btn = _button(footer, "results.menu", func() -> void: menu_pressed.emit())
+	_footer_gap = Control.new()
+	_footer_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_footer_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(_footer_gap)
+	_car_name = _text("bold", SUB_PX, MSTheme.PEARL)
 
 	Settings.changed.connect(_on_settings_changed)
 	_refresh_text()
@@ -470,7 +483,9 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	for b: Button in _buttons:
 		var lead: bool = b == _primary
 		b.theme_type_variation = &"PrimaryButton" if lead else &""
-		b.set_meta("base_w", float(b.get_meta("base_w0", 0.0)) * (PRIMARY_W_K if lead else 1.0))
+		b.set_meta("base_w", float(b.get_meta("base_w0", 0.0)) * (PRIMARY_W_K if lead else SECONDARY_W_K))
+		b.custom_minimum_size.y = maxf(MSTheme.button_h(), BUTTON_MIN_H_PX) * (PRIMARY_H_K if lead else SECONDARY_H_K)
+		b.size_flags_vertical = Control.SIZE_SHRINK_END
 		# The quiet buttons: titanium labels on a ghost plate, so the one red action is the only thing that calls.
 		if lead:
 			b.remove_theme_color_override("font_color")
@@ -479,6 +494,11 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_refresh_text()
 	# UI_SYSTEM thumb zone: the one primary action sits bottom-right, MENU (the way out) bottom-left of the row.
 	_menu_btn.get_parent().move_child(_menu_btn, 0)
+	_footer_gap.get_parent().move_child(_footer_gap, 1)
+	var car_id: String = GameState.get_selected_car()
+	var thumb: String = GarageHud.THUMB_DIR + car_id + ".png"
+	_car_tex = load(thumb) as Texture2D if ResourceLoader.exists(thumb) else null
+	_car_name.set_text(CarBrands.display_name(car_id).to_upper() if _car_tex != null else "")
 	_primary.get_parent().move_child(_primary, -1)
 	_primary.grab_focus()
 	var player_pos: int = 0
@@ -866,8 +886,21 @@ func _paint_board(c: Control) -> void:
 	_rep_val.pos = Vector2(rep_x, ry)
 	_xp_tag.pos = Vector2(rx, ry + _cash_val.height() + sep * 0.5)
 
+	# The player's car on a podium rule at the right end of the title row: the payoff has a car, not only numbers.
+	var car_rect: Rect2 = Rect2()
+	if _car_tex != null:
+		var car_h: float = maxf(table.position.y - 12.0 - title_at.y - CAR_STEP_PX, 0.0)
+		var img_h: float = car_h * CAR_IMG_K  # the thumbnail has clear margins: drawn larger, the car itself fills the row
+		var rule_y: float = title_at.y + car_h
+		car_rect = Rect2(table.end.x - img_h * 2.0 * 0.92, rule_y + img_h * 0.14 - img_h, img_h * 2.0, img_h)
+		_car_name.pos = Vector2(car_rect.position.x + car_rect.size.x * 0.12 - _car_name.width() - 16.0, rule_y - _car_name.height() - 6.0)
 	# Pass 1: rects.
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(MSTheme.BG.r, MSTheme.BG.g, MSTheme.BG.b, _dim_alpha))
+	if _car_tex != null and car_rect.size.x > 0.0 and _car_name.pos.x > title_at.x + _title.width() + CHECKER_W + 40.0:
+		c.draw_texture_rect(_car_tex, car_rect, false)
+		c.draw_rect(Rect2(_car_name.pos.x, title_at.y + (table.position.y - 12.0 - title_at.y - CAR_STEP_PX), table.end.x - _car_name.pos.x, CAR_STEP_PX), MSTheme.GOLD if _hero_place == 1 else MSTheme.RED)
+	else:
+		_car_name.pos = Vector2(-10000.0, -10000.0)  # no room (or no thumbnail): the name goes with the car
 	_fill_chamfer(c, table, MSTheme.PLATE_BG)
 	for band: Rect2 in bands:
 		c.draw_rect(band, MSTheme.tint(MSTheme.PEARL, 0.03))
