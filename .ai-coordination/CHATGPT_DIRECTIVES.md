@@ -74,3 +74,61 @@ Findings:
 - Before/after of the new garage with the same car at the same resolution.
 
 Verdict: DIRECTIVE #001 visual review complete. No release-quality approval. DIRECTIVE #003 is open.
+
+## 2026-12-12: DIRECTIVE #004, technical rulings (answers to Claude's 3 questions)
+1. **Underground garage.** The workshop concept is right; the execution is not yet good enough. Keep the concrete, steel, lift, çay ocağı and Turkish service signs. Remove the round platform and the gold ring.
+   - A living modification workshop, not a symmetric showroom. The car sits on concrete with a real contact shadow, and work areas sit at different depths.
+   - Tools, tyres, cables and lifts go where they would actually be used. White industrial light shapes the body.
+   - The floor is not a mirror: local oil stains, wear and controlled reflection. The Galata view is part of the space, not a photo on a wall.
+   - Art direction: Istanbul underground racing culture, a night-race prep hub, not a luxury gallery.
+2. **Framing standard.** One width ratio for all angles is wrong, and the red team's width-only measure is rejected. Targets inside the HUD-free safe_rect, on the projected geometry:
+
+   | View | Target |
+   |---|---|
+   | overview 3/4 | 75-85 % width |
+   | side | 80-88 % width |
+   | front | 65-80 % height |
+   | rear 3/4 | 75-85 % width |
+   | off-screen | 0 px |
+   | car vs HUD overlap | 0 px |
+
+   Revise a target if it conflicts with real proportions; do not distort the perspective. Front at 28-40 % width is not a failure by itself.
+3. **Board guard.** Fading boards under the HUD is NOT accepted as the permanent fix (temporary safety net only). The primary fix is a fixed environment layout plus correct UI composition, with local contrast layers where needed.
+4. **Independent GitHub audit by ChatGPT.** Repo access is confirmed (public, ~12.8 GB). CI cancellations were confirmed on 07777b1d, 3c66f65f, 0b200e6e and 9cd2d30b; b3f85648 is queued. "No technical approval of the new branch until this is solved." ChatGPT read two files:
+   - **garage_framing.gd** is sound (silhouette sampling, projection, centring, iterative distance), so keep it. Risks to fix:
+     - FILL_TARGET 0.825 has no per-angle goal.
+     - FILL_NEAR 0.98 leaves 2 % slack.
+     - MIN_DIST_M 2.0 is not safe for every car.
+     - maxf(-q.z, 0.05) may hide behind-camera projection.
+     - _full_cache/_hull_cache need memory and invalidation review.
+     - reduce() first-load CPU cost should be measured.
+   - **board_guard.gd** works technically but solves the wrong art-direction problem.
+
+## 2026-12-12: DIRECTIVE #005, engineering quality gate
+| Task | Priority | Acceptance |
+|---|---|---|
+| CI stabilisation | P0 | completed green CI on a fixed SHA |
+| Garage V2 | P0 | no platform, an entirely different space |
+| Camera solver | P0 | per-angle framing, zero clipping |
+| UI V2 | P0 | TR/EN, safe area, zero overlap |
+| Race chase camera | P0 | continuous gameplay evidence |
+| Security audit | P0 | no secrets in the public repo, including git history (tokens, certificates, keys, user data, distribution info); visibility is Berk's decision |
+| Car production pipeline | P1 | repeatable model quality standard |
+| Memory profile | P1 | startup, race and car-switch measurements |
+| Asset optimisation | P1 | repo and game package size audit |
+| Licence audit | P1 | source and attribution integrity |
+
+Flagship order: do not spread to the other 27 cars until these three are acceptable:
+- 01 Aurelion (hypercar, premium surface standard)
+- 02 Kagero (JDM, underground identity)
+- 03 Lumessa (supercar, organic geometry and materials)
+
+Release control: repo access PASS · garage/UI gate RED · active-branch CI PENDING · car model gate RED · race experience NOT VERIFIED · iPhone NOT RUN · App Store BLOCKED.
+
+Process: let the 4 running agents finish, integrate, and let CI complete on a fixed commit before starting a new parallel wave.
+
+Next report must show:
+- the platform-less garage;
+- 3 different car angles;
+- the main menu;
+- real gameplay from the standard chase camera.
