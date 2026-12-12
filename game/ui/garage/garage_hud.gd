@@ -788,7 +788,7 @@ func _strip_card(id: String) -> void:
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
-	var thumb_h: float = (190.0 if MSTheme.phone else float(MSTheme.px(120)))
+	var thumb_h: float = (165.0 if MSTheme.phone else float(MSTheme.px(120)))
 	var thumb_path: String = THUMB_DIR + id + ".png"
 	if ResourceLoader.exists(thumb_path):
 		var tr := TextureRect.new()
