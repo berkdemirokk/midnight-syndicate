@@ -38,6 +38,11 @@ const ARCH_X: float = -0.9  ## the arched window bay on the back wall: centre x,
 const ARCH_R: float = 1.9
 const ARCH_SILL: float = 0.5
 const ARCH_SPRING: float = 2.7
+const LIFT_X: float = 6.8  ## the glass car-lift tower at the right back: centre, radius, height
+const LIFT_Z: float = -9.0
+const LIFT_R: float = 1.2
+const LIFT_H: float = 4.9
+const LIFT_CARS: Array = [["noctra_sable", 0.2, 0.45], ["kestrel_vanta", 2.1, 2.2]]  ## id, platform height, yaw
 const GOLD: Color = Color(1.0, 0.66, 0.26)  ## the stage LED ring, lift rings and brass details
 const RED: Color = Color(0.941, 0.267, 0.196)
 const PANEL_COLOUR: Color = Color(1.0, 0.97, 0.93)
@@ -56,6 +61,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 	_back_wall_details(shell)
 	_slat_wall(shell)
 	_arch_window(shell)
+	_lift_tower(shell)
 	_window_wall(shell)
 	_mezzanine(shell)
 	_ceiling(shell)
@@ -327,6 +333,75 @@ static func _arch_window(shell: Node3D) -> void:
 		var ang: float = atan2(b.y - a.y, b.x - a.x)
 		_box(line, Vector3(mid.x, mid.y, zf - 0.005), Vector3(seg, 0.035, 0.03), Basis(Vector3(0, 0, 1), ang))
 	_commit(shell, "ArchGold", line, _emissive(GOLD, 2.6))
+
+
+## A glass cylindrical car-lift: thin steel posts, gold LED rings, two platforms each holding a small car (LOD2, miniature).
+static func _lift_tower(shell: Node3D) -> void:
+	var c := Vector3(LIFT_X, 0.0, LIFT_Z)
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.55, 0.7, 0.85, 0.1)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass.roughness = 0.05
+	glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var cyl := MeshInstance3D.new()
+	cyl.name = "LiftGlass"
+	var cm := CylinderMesh.new()
+	cm.top_radius = LIFT_R
+	cm.bottom_radius = LIFT_R
+	cm.height = LIFT_H
+	cm.radial_segments = 28
+	cm.rings = 1
+	cm.cap_top = false
+	cm.cap_bottom = false
+	cyl.mesh = cm
+	cyl.material_override = glass
+	cyl.position = c + Vector3(0, LIFT_H * 0.5, 0)
+	cyl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shell.add_child(cyl)
+	var steel := _tool()
+	for i: int in 10:  # posts
+		var a: float = TAU * float(i) / 10.0
+		_box(steel, c + Vector3(cos(a) * (LIFT_R + 0.02), LIFT_H * 0.5, sin(a) * (LIFT_R + 0.02)), Vector3(0.05, LIFT_H, 0.05))
+	var disc := CylinderMesh.new()  # the base, the platforms and the cap
+	disc.top_radius = LIFT_R + 0.05
+	disc.bottom_radius = LIFT_R + 0.05
+	disc.height = 0.12
+	disc.radial_segments = 28
+	for y: float in [0.06, 2.0, LIFT_H - 0.06]:
+		steel.append_from(disc, 0, Transform3D(Basis(), c + Vector3(0, y, 0)))
+	_commit(shell, "LiftFrame", steel, _steel())
+	var rings := _tool()  # gold LED rings between the cars
+	var tor := TorusMesh.new()
+	tor.inner_radius = LIFT_R - 0.02
+	tor.outer_radius = LIFT_R + 0.06
+	tor.rings = 40
+	tor.ring_segments = 6
+	for y: float in [1.1, 3.2, 3.9, 4.5]:
+		rings.append_from(tor, 0, Transform3D(Basis(), c + Vector3(0, y, 0)))
+	_commit(shell, "LiftRings", rings, _emissive(GOLD, 3.0))
+	if _lo:
+		return
+	var lamp := OmniLight3D.new()
+	lamp.name = "LiftGlow"
+	lamp.light_color = Color(1.0, 0.72, 0.4)
+	lamp.light_energy = 1.6
+	lamp.omni_range = 4.5
+	lamp.position = c + Vector3(0, 2.4, 0.6)
+	lamp.shadow_enabled = false
+	shell.add_child(lamp)
+	for e: Array in LIFT_CARS:
+		var id: String = e[0]
+		var packed: PackedScene = load(CarCatalog.scene_path(id)) as PackedScene
+		if packed == null:
+			continue
+		var car := packed.instantiate() as CarLod
+		car.force_lod = 2
+		car.name = "LiftCar_" + id
+		car.position = c + Vector3(0, float(e[1]) + 0.07, 0)
+		car.rotation.y = float(e[2])
+		car.scale = Vector3.ONE * 0.5
+		shell.add_child(car)
 
 
 ## One quad (a, b, c, d in order round it) with an explicit normal and planar-projected UVs; the material draws both sides.
