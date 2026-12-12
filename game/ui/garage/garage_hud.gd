@@ -61,7 +61,7 @@ const PIP_GAP_PX: float = 7.0
 const TOUCH_H: float = 88.0  ## BUY and car action buttons: touch targets at 1080 px (the test checks this value)
 const CARD_W: float = 150.0  ## collection rail item, before MSTheme.px
 const CARD_H: float = 210.0
-const CARD_H_PHONE: float = 215.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
+const CARD_H_PHONE: float = 176.0  ## phone rail items do not take the 1.5 boost: the rail must leave room for the stat block
 const CAPTION_H: float = 22.0
 const BAR_PX: float = 8.0  ## stat bar height, scaled for the phone (6 unscaled px read as a hairline on a 2556x1179 screen)
 const GRADIENT_H: float = 40.0  ## hue and value strips: touch height (the drawn track is TRACK_H)
@@ -149,6 +149,9 @@ var _garage: Node = null  ## the garage root, found once: it keeps the last came
 var _view_shown: String = "overview"
 var _fade_tw: Tween = null  ## the page fade of a screen change
 var _screen: String = "garage"
+var _prev_stat: Dictionary = {}
+var _screen_was: String = "garage"
+var _stat_tweens: Dictionary = {}
 var _panel: Control = null  ## the right-hand list of the sub-screens (upgrades, modify, paint, rims)
 var _panel_title: Label = null
 var _entries: Control = null  ## the root screen's entry points
@@ -788,7 +791,7 @@ func _strip_card(id: String) -> void:
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
-	var thumb_h: float = (140.0 if MSTheme.phone else float(MSTheme.px(120)))
+	var thumb_h: float = (112.0 if MSTheme.phone else float(MSTheme.px(120)))
 	var thumb_path: String = THUMB_DIR + id + ".png"
 	if ResourceLoader.exists(thumb_path):
 		var tr := TextureRect.new()
@@ -1051,6 +1054,10 @@ func go_screen(screen: String, animate: bool = true) -> void:
 		(_scrims["right"] as Control).visible = sub
 		(_scrims["bottom"] as Control).visible = screen == "garage" or screen == "collection"
 	_style_car_action()
+	if _chip_box != null:
+		_chip_box.visible = screen != "purchase"  # the pill carries the status there
+	if not _state.is_empty():
+		_refresh_car(_state)
 	if changed and animate and is_inside_tree():
 		var target: Control = _panel if sub else (_entries if screen == "garage" else null)
 		if target != null:
@@ -1059,9 +1066,21 @@ func go_screen(screen: String, animate: bool = true) -> void:
 			target.modulate.a = 0.0
 			_fade_tw = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 			_fade_tw.tween_property(target, "modulate:a", 1.0, MSTheme.MOTION_ENTER_S)
+	if changed and (screen == "upgrades" or _screen_was == "upgrades"):
+		preview_requested.emit(_first_open_part() if screen == "upgrades" else "")  # the first part's gain shows at once
+	_screen_was = screen
 	if changed:
 		screen_changed.emit(screen)
 		_refit_camera()
+
+
+## First upgrade row that is not maxed: its gain is what the stat bars preview on entering the upgrades screen.
+func _first_open_part() -> String:
+	var costs: Dictionary = _state.get("costs", {})
+	for part: String in PART_KEYS:
+		if int(costs.get(part, -1)) >= 0:
+			return part
+	return ""
 
 
 func get_screen() -> String:
@@ -1189,9 +1208,9 @@ func _build_rims_page() -> Control:
 	page.add_theme_constant_override("h_separation", MSTheme.GRID_PX if MSTheme.phone else MSTheme.GRID_PX * 2)
 	page.add_theme_constant_override("v_separation", MSTheme.GRID_PX if MSTheme.phone else MSTheme.GRID_PX * 2)
 	for i: int in RIM_KEYS.size():
-		var b: Button = _button(RIM_KEYS[i], Vector2(0.0 if MSTheme.phone else MSTheme.px(190.0), maxf(_touch_h() * 0.75, MSTheme.button_h())))
+		var b: Button = _button(RIM_KEYS[i], Vector2(0.0 if MSTheme.phone else MSTheme.px(190.0), maxf(maxf(_touch_h() * 0.75, MSTheme.button_h()), float(MSTheme.px(84)))))
 		b.theme_type_variation = &"GhostButton"
-		b.icon = _disc(MSTheme.px(48), RIM_COLOURS[i], false)
+		b.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], false)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_constant_override("h_separation", MSTheme.px(10))
 		b.add_theme_font_override("font", MSTheme.font("tracked"))
@@ -1531,7 +1550,7 @@ func refresh(state: Dictionary) -> void:
 		rb.disabled = false
 		if not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the dot texture is rebuilt only when the ring moves
 			rb.set_meta("on", on)
-			rb.icon = _disc(MSTheme.px(48), RIM_COLOURS[i], on)
+			rb.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], on)
 		var ink: Color = MSTheme.PEARL if on else MSTheme.TITANIUM
 		for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			rb.add_theme_color_override(c, ink)
@@ -1686,13 +1705,13 @@ func _refresh_car(state: Dictionary) -> void:
 		_car_action.text = GarageText.t("garage.car_select")
 		_car_action.disabled = false
 	elif str(state.get("block", "")) == "rep" or IAPService.is_reserved(id):
-		_car_action.text = GarageText.t("garage.car_rep") % int(state.get("rep_needed", 0))
+		_car_action.text = GarageText.t("garage.car_rep_need" if _screen == "purchase" else "garage.car_rep") % int(state.get("rep_needed", 0))
 		_car_action.disabled = true
 	else:
 		_car_action.text = GarageText.t("garage.car_buy") % RaceHUD.money(int(state.get("price", 0)))
 		_car_action.disabled = false  ## short cash: pressing it shows the message
 	# A disabled action (already selected, locked by rep) only repeats the status chip: hide it instead of a grey slab.
-	_car_action.visible = not _car_action.disabled
+	_car_action.visible = not _car_action.disabled or (_screen == "purchase" and not bool(state.get("owned", true)))  # the rep lock reads as a disabled pill on the buy screen
 	if _screen == "purchase" and bool(state.get("owned", true)):
 		go_screen("collection")  # bought: back to the collection
 
@@ -1705,16 +1724,36 @@ func _refresh_stats(state: Dictionary) -> void:
 	var raw: Dictionary = _raw_values(state)
 	for s: String in STATS:
 		var now: float = float(stats.get(s, 0.0))
-		(_bars[s] as ProgressBar).value = now
 		var ghost: ProgressBar = _ghosts[s]
+		var raw_now: float = float(raw.get(s, 0.0))
+		var shown_before: Variant = _prev_stat.get(s)  # [bar, raw] last shown
+		_prev_stat[s] = [now, raw_now]
+		if shown_before != null and is_inside_tree() and not MSTheme._still() and absf(raw_now - float(shown_before[1])) > 0.0001:
+			_count_stat(s, float(shown_before[0]), now, float(shown_before[1]), raw_now)  # bought or changed: bar grows and the number counts up
+		else:
+			(_bars[s] as ProgressBar).value = now
 		var gained: bool = preview.has(s)
 		ghost.value = float(preview.get(s, now))
 		ghost.add_theme_stylebox_override("fill", _gain_fill(gained))
-		(_stat_values[s] as Label).text = _fmt(s, float(raw.get(s, 0.0)))
+		if not _stat_tweens.has(s) or not (_stat_tweens[s] as Tween).is_running():
+			(_stat_values[s] as Label).text = _fmt(s, raw_now)
 		var d: Label = _stat_deltas[s]
 		# the number's own gain (a bar is no longer value / full): nothing when the number does not move
 		var gain: float = float(preview_raw.get(s, 0.0)) - float(raw.get(s, 0.0))
-		d.text = ("+" + _fmt(s, gain)) if gained and preview_raw.has(s) and gain > 0.0001 else ""
+		d.text = ("→ " + _fmt(s, float(preview_raw.get(s, 0.0)))) if gained and preview_raw.has(s) and gain > 0.0001 else ""
+
+
+## Bar and number glide from the old to the new value (the purchase beat: ~0.5 s, expo ease-out).
+func _count_stat(s: String, bar_from: float, bar_to: float, raw_from: float, raw_to: float) -> void:
+	if _stat_tweens.has(s) and (_stat_tweens[s] as Tween).is_valid():
+		(_stat_tweens[s] as Tween).kill()
+	var tw: Tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	_stat_tweens[s] = tw
+	var bar: ProgressBar = _bars[s] as ProgressBar
+	var lab: Label = _stat_values[s] as Label
+	tw.tween_method(func(t: float) -> void:
+		bar.value = lerpf(bar_from, bar_to, t)
+		lab.text = _fmt(s, lerpf(raw_from, raw_to, t)), 0.0, 1.0, 0.55)
 
 
 func _refresh_parts(state: Dictionary) -> void:
@@ -1968,15 +2007,25 @@ func _pip_off(_lit: bool = false) -> StyleBoxFlat:
 static func _disc(px: int, col: Color, on: bool = false) -> ImageTexture:
 	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
 	var c: float = px * 0.5
-	var r_dot: float = c * 0.72
+	var aa: float = 1.0 / c  # one pixel in radius units
 	for y: int in px:
 		for x: int in px:
-			var d: float = Vector2(x + 0.5 - c, y + 0.5 - c).length()
-			var cov: float = clampf(r_dot - d + 0.5, 0.0, 1.0)
+			var v := Vector2(x + 0.5 - c, y + 0.5 - c)
+			var r: float = v.length() / c
+			var cov: float = clampf((0.9 - r) / aa + 0.5, 0.0, 1.0)  # the wheel's outer edge
+			var ink: Color = col
+			if r > 0.74:
+				ink = Color(0.09, 0.09, 0.1)  # tyre
+			elif r > 0.2:
+				var a: float = atan2(v.y, v.x) / TAU * 5.0
+				if absf(a - roundf(a)) > 0.16 and r > 0.3:
+					ink = Color(0.05, 0.05, 0.06)  # the window between two spokes
+			else:
+				ink = col.lightened(0.25)  # hub
 			if cov > 0.0:
-				img.set_pixel(x, y, Color(col.r, col.g, col.b, cov))
+				img.set_pixel(x, y, Color(ink.r, ink.g, ink.b, cov))
 			elif on:
-				var ring: float = clampf(1.0 - absf(d - (c - 1.5)), 0.0, 1.0)
+				var ring: float = clampf(1.0 - absf(r - 0.97) / aa, 0.0, 1.0)
 				if ring > 0.0:
 					img.set_pixel(x, y, Color(MSTheme.PEARL.r, MSTheme.PEARL.g, MSTheme.PEARL.b, ring))
 	return ImageTexture.create_from_image(img)
