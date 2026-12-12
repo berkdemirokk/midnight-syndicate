@@ -20,7 +20,7 @@ const BAY_X: float = -1.65  ## roll-up shutter bay on the back wall: centre x, o
 const BAY_W: float = 4.4
 const BAY_H: float = 2.7
 const SHUTTER_LOW: float = 2.2  ## the lower edge of the half-raised shutter
-const SIGN_X: float = 7.0  ## the OTO SERVIS board: over the locker, below the HUD's top row on phone and desktop (round 5 red team)
+const SIGN_X: float = 2.6  ## the OTO SERVIS board: over the locker, below the HUD's top row on phone and desktop (round 5 red team)
 const SIGN_Y: float = 1.28
 const SIGN_W: float = 1.15
 const BENCH_X: float = 5.0  ## the workbench on the back wall
@@ -625,7 +625,7 @@ static func _tyre_and_tea_corner(shell: Node3D) -> void:
 		var gp: Vector3 = Vector3(tx + cos(a) * 0.22, 0.6, tz + sin(a) * 0.22)
 		_cyl(glasses, gp, 0.03, 0.08, Basis(), 0.036, 10)
 	_commit(shell, "TeaGlasses", glasses, _glow(Color(1.0, 0.45, 0.12), 1.4))
-	_label(shell, "ÇAY OCAĞI", Vector3(tx - 0.2, 1.35, zb + 0.06), 0.3, Color(0.95, 0.9, 0.78))
+	_label(shell, "ÇAY OCAĞI", Vector3(tx + 1.15, 1.35, zb + 0.06), 0.18, Color(0.95, 0.9, 0.78))
 
 
 ## The two-post lift against the right wall: two orange posts either side of the car, an overhead bar, four arms, and a car on
@@ -1048,7 +1048,7 @@ static func _ceiling(shell: Node3D) -> void:
 	_quad(shell, "Ceiling", Vector2(ROOM_HALF_W * 2.0, ROOM_BACK + ROOM_FRONT), Vector3(0, ROOM_H, (ROOM_FRONT - ROOM_BACK) * 0.5), Vector3(0, -1, 0), slab)
 	var chains := _tool()
 	var row_i: int = 0
-	for row: float in [-7.2, -4.4, 0.0, 4.0]:
+	for row: float in [-7.2, -4.4, 0.0, 2.0]:
 		var tubes := _tool()  # one mesh a row; hard-edged lights stay out of the reflection probe (the paint mirrors the soft strips)
 		var x: float = -8.0
 		while x < 8.5:
