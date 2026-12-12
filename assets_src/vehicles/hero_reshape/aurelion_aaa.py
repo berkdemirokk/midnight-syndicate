@@ -760,6 +760,92 @@ def hood_vents(o, lod):
 
 # ---------------------------------------------------------------- driver
 
+def hull2d(pts):
+    P = sorted(set((round(x, 5), round(z, 5)) for x, z in pts))
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for q in P:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(P):
+        while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0:
+            up.pop()
+        up.append(q)
+    return [Vector(q) for q in lo[:-1] + up[:-1]]  # counter-clockwise in (x, z)
+
+
+def tail_lamps(o, lod):
+    """Housing, lens and inner reflector for the tail lamps: the lit blocks of lights_rear stay as the inner light bar; a carbon
+    housing rim stands around each one, and a clear lens dome closes it (M_Lens on the lights_rear node)."""
+    if "lights_rear" not in o:
+        return
+    lr = o["lights_rear"]
+    vs = [lr.matrix_world @ v.co for v in lr.data.vertices]
+    if len(vs) < 20:
+        return
+    bvh_l = BVHTree.FromPolygons(vs, [list(p.vertices) for p in lr.data.polygons])
+    bvh_p = union_bvh([o["body"], o["trim"]])
+    sl, sp = Surf(bvh_l, rear=True), Surf(bvh_p, rear=True)
+    back = Vector((0, 1, 0))
+    carbon, lens, dark = Poly(), Poly(), Poly()
+
+    def assembly(H, rim, top, dome, pas):
+        H = chaikin(H, pas)
+        cast = offset2d(H, -0.004)  # inside the block: the rays always hit the lit surface
+
+        cx0 = sum(q.x for q in H) / len(H)
+        cz0 = sum(q.y for q in H) / len(H)
+
+        def lift(pl, off):
+            ys = []
+            for a in cast:
+                h = None
+                for k in (0.0, 0.25, 0.5, 0.75):  # a miss near a sharp corner: slide the ray towards the lamp centre
+                    h = sl.hit(a.x + (cx0 - a.x) * k, a.y + (cz0 - a.y) * k)
+                    if h is not None:
+                        break
+                ys.append(None if h is None else h[0].y)
+            if all(y is None for y in ys):
+                return None
+            for i in range(len(ys)):
+                if ys[i] is None:
+                    ys[i] = next(ys[(i + d) % len(ys)] for d in range(1, len(ys)) if ys[(i + d) % len(ys)] is not None)
+            return [Vector((b.x, y + off, b.y)) for y, b in zip(ys, pl)]
+        inner_l = lift(offset2d(H, -0.002), 0.003)                 # lens edge, just proud of the lit block
+        top_in = lift(offset2d(H, 0.0015), top)                     # housing rim inner edge
+        base_in = lift(offset2d(H, 0.0015), -0.004)                 # inner wall goes down behind the lit block
+        top_out = ring(sp, offset2d(H, rim), 0.006, back)           # housing meets the dark panel
+        if None in (inner_l, top_in, top_out, base_in):
+            print('[aaa] tail lamp ring missed', [n for n, r in (('inner', inner_l), ('top_in', top_in), ('top_out', top_out), ('base', base_in)) if r is None], len(H))
+            return
+        cx = sum(q.x for q in H) / len(H)
+        cz = sum(q.y for q in H) / len(H)
+        c = sl.hit(cx, cz)
+        if c is None:
+            return
+        carbon.bridge(top_in, top_out, back)
+        dark.bridge(top_in, base_in, lambda q: Vector((cx - q.x, 0, cz - q.z)))
+        lens.bridge(inner_l, top_in, back)
+        lens.fan(top_in, c[0] + back * dome, back)
+
+    for sg in (-1.0, 1.0):
+        pts = [(v.x, v.z) for v in vs if sg * v.x > 0.40 and v.z < 0.742 and v.y > 2.0]
+        if len(pts) > 10:
+            assembly(hull2d(pts), 0.018, 0.0085, 0.011, 2)
+    barp = [(v.x, v.z) for v in vs if abs(v.x) < 0.66 and v.z >= 0.7375 and v.y > 2.0]
+    if len(barp) > 10:
+        x0, x1 = min(p[0] for p in barp), max(p[0] for p in barp)
+        z0, z1 = min(p[1] for p in barp), max(p[1] for p in barp)
+        assembly([Vector((x0, z0)), Vector((x1, z0)), Vector((x1, z1)), Vector((x0, z1))], 0.007, 0.004, 0.0055, 2)
+    carbon_m = "M_Carbon" if "M_Carbon" in [m.name if m else "" for m in o["trim"].data.materials] else "M_Trim"
+    carbon.put(o["trim"], carbon_m, WHITE if carbon_m == "M_Carbon" else DARK)
+    dark.put(o["trim"], "M_Trim", (0.004, 0.004, 0.004, 1.0))
+    n = lens.put(lr, "M_Lens", WHITE, smooth=True)
+    print("[aaa] tail lamps: %d lens tris, %d housing faces" % (n, len(carbon.polys) + len(dark.polys)))
+
+
 def reshape(o, lod):
     body = o["body"]
     if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
@@ -775,6 +861,8 @@ def reshape(o, lod):
     tc.put(o["trim"], carbon, WHITE if carbon == "M_Carbon" else DARK)
     led.put(o["lights_front"] if "lights_front" in o else o["trim"], "M_LightFront")
     lens.put(o["glass"], "M_Glass", WHITE, smooth=True)
+    if lod <= 1:
+        tail_lamps(o, lod)
     flank_snap(body)
     before = noise_p99_of(body)
     nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
