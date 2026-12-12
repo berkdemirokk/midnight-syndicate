@@ -41,12 +41,15 @@ func test_gauges_are_restrained() -> void:
 	MSTheme.set_phone(false)
 
 
-## Speed, gear and the nitro disc fit inside their ring plate, and the gear box sits in the arc's gap under the speed.
+## The speed cluster: rev bar, gap and nitro cell fit its width; the nitro meter is no taller than the cluster; the
+## minimap sits wholly in the top right corner of the frame.
 func test_speed_cluster_geometry() -> void:
-	check(RaceHUD.GEAR_DY + RaceHUD.GEAR_BOX_H * 0.5 <= RaceHUD.TACH_PLATE_R, "the gear box ends inside the ring plate")
-	check(Vector2(RaceHUD.GEAR_BOX_W * 0.5, RaceHUD.GEAR_DY + RaceHUD.GEAR_BOX_H * 0.5).length() <= RaceHUD.TACH_PLATE_R, "the gear box corner ends inside the ring plate")
-	check(RaceHUD.GEAR_DY - RaceHUD.GEAR_BOX_H * 0.5 > RaceHUD.UNIT_DY + float(RaceHUD.SMALL_PX), "the gear box starts below the unit caption")
-	check(RaceHUD.TACH_R < RaceHUD.TACH_PLATE_R, "the arc sits inside the plate")
+	check(RaceHUD.CL_BAR_W + RaceHUD.CL_GAP + RaceHUD.CL_NITRO_W <= RaceHUD.CL_W, "the rev bar, gap and nitro cell fit the cluster width")
+	check(RaceHUD.CL_NITRO_H <= RaceHUD.CL_H, "the nitro meter is no taller than the cluster")
+	check(NitroBar.COL_W_PX <= RaceHUD.CL_NITRO_W, "the nitro column fits its cell")
+	var c: Dictionary = RaceHUD.gauge_centres(Vector2(1600.0, 800.0), INF)
+	var mm: Vector2 = c["minimap"]
+	check(mm.x + RaceHUD.MM_R <= 1600.0 and mm.y - RaceHUD.MM_R >= 0.0, "the minimap sits inside the top right corner")
 
 
 func test_lira_wallet_and_prices_in_turkish() -> void:

@@ -6,6 +6,7 @@ extends RefCounted
 ## paint_rects (disc), paint_lines (ring and outline) into the HUD's HudTris; paint_dots (rival discs), paint_arrow.
 
 const DISC_PX: int = 32
+const DISC_ALPHA: float = 0.45
 const FIT: float = 0.78  ## outline radius as a share of the ring, so the track never touches the rim
 ## Track samples closer than this on the map are skipped: Bogaz's 4 m samples were ~1 px chords, 551 of them at 10 HUD
 ## triangles each (5.5k of the Low launch's 230k budget); a 3 px chord sags under 0.3 px on the tightest map bend.
@@ -111,13 +112,13 @@ func _point_at(t: float) -> Vector2:
 	return _local[0]
 
 
-## Round panel fill. Drawn in the rect pass.
+## Soft dark disc under the map (no frame): it lifts the route off a bright street. Drawn in the rect pass.
 func paint_rects(t: HudTris, centre: Vector2) -> void:
-	t.circle(centre, radius_px, MSTheme.PLATE_BG)
+	t.circle(centre, radius_px, MSTheme.tint(MSTheme.GRAPHITE, DISC_ALPHA))
 
 
 func paint_lines(t: HudTris, centre: Vector2) -> void:
-	t.multiline(SpeedGauge.ring_segments(centre, radius_px, 0.0, TAU, 64), RING_COL, 3.0, true)
+	t.multiline(SpeedGauge.ring_segments(centre, radius_px, 0.0, TAU, 64), RING_COL, 2.0, true)
 	if _rot.size() < 2:
 		return
 	var pts := PackedVector2Array()

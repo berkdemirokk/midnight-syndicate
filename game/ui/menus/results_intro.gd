@@ -1,8 +1,10 @@
 class_name ResultsIntro
 extends Control
 ## Full-screen reward sequence before the results board (lead brief 2026-12-08). One beat at a time, centred:
-## the finish place huge, then the career stars pop one by one, then the cash counts up and lands with a burst,
-## then REP and XP. It holds, fades out, and the classification board behind it becomes the second view.
+## the finish place huge (the board's hero face, on a light streak), then the career stars pop one by one, then the
+## cash counts up and lands with a ring, then REP and XP. Same type, colours and no frames as the board: it holds,
+## slides a little to the left while it fades out, and the board behind it (its hero column slides in from the left)
+## becomes the second view.
 ## Tap anywhere skips to the end. Reduced motion "off" never builds it (the board shows at once).
 
 signal finished
@@ -66,10 +68,7 @@ class Burst:
 		var c: Vector2 = size * 0.5
 		var a: float = 1.0 - t
 		var rad: float = lerpf(size.y * 0.35, size.x * 0.62, t)
-		draw_arc(c, rad, 0.0, TAU, 64, MSTheme.tint(MSTheme.GOLD, a * 0.9), 6.0 * a + 1.0)
-		for k: int in 12:  # short rays thrown out from the figure
-			var d := Vector2.from_angle(TAU * float(k) / 12.0 + 0.13)
-			draw_line(c + d * rad * 0.82, c + d * rad * 1.08, MSTheme.tint(MSTheme.GOLD, a), 4.0)
+		draw_arc(c, rad, 0.0, TAU, 64, MSTheme.tint(MSTheme.GOLD, a * 0.9), 4.0 * a + 1.0, true)
 
 
 var place_label: Label
@@ -80,17 +79,21 @@ var cash_label: Label
 var rep_label: Label
 var xp_label: Label
 var _burst: Burst
+var _centre: CenterContainer
+var _streak: TextureRect  ## the light streak under the place, the board's car streak in the same colour
 var _cash_box: Control
 var _tw: Tween = null
 var _cash: int = 0
 var _rep: int = 0
 var _done: bool = false
+var _over_race: bool = false
 
 
 ## place: the player's finish position (0 = none); star_count: -1 hides the stars (not a career event).
 func setup(place: int, place_suffix: String, subtitle: String, star_count: int, cash: int, rep: int, xp: String, over_race: bool) -> void:
 	_cash = cash
 	_rep = rep
+	_over_race = over_race
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	# Clean backdrop (the board is hidden underneath): a dark radial gradient, a touch lighter behind the numbers.
@@ -112,7 +115,23 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
+	var accent: Color = MSTheme.GOLD if place == 1 else MSTheme.RED
+	var line := Gradient.new()
+	line.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	line.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
+	var line_tex := GradientTexture2D.new()
+	line_tex.gradient = line
+	line_tex.width = 256
+	line_tex.height = 4
+	_streak = TextureRect.new()
+	_streak.texture = line_tex
+	_streak.stretch_mode = TextureRect.STRETCH_SCALE
+	_streak.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_streak.modulate = MSTheme.tint(accent, 0.0)
+	_streak.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_streak)
 	var centre := CenterContainer.new()
+	_centre = centre
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centre)
@@ -127,9 +146,9 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	place_row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	col.add_child(place_row)
 	var gold: bool = place == 1
-	place_label = _label(place_row, "display", PLACE_PX, MSTheme.GOLD if gold else MSTheme.TEXT)
+	place_label = _label(place_row, "slant", PLACE_PX, MSTheme.GOLD if gold else MSTheme.TEXT)
 	place_label.text = str(place) if place > 0 else "-"
-	suffix_label = _label(place_row, "display", PLACE_SUFFIX_PX, MSTheme.GOLD if gold else MSTheme.TITANIUM)
+	suffix_label = _label(place_row, "slant", PLACE_SUFFIX_PX, MSTheme.GOLD if gold else MSTheme.TITANIUM)
 	suffix_label.text = place_suffix
 	suffix_label.visible = not place_suffix.is_empty()
 	suffix_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -174,11 +193,12 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 
 func _label(parent: Node, kind: String, px: int, col: Color) -> Label:
 	var l := Label.new()
+	var outline: int = MSTheme.px(6.0) if _over_race else 0  # a clean backdrop needs no outline; the world behind the board does
 	l.add_theme_font_override("font", MSTheme.font(kind))
 	l.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(float(px))))
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
-	l.add_theme_constant_override("outline_size", MSTheme.px(6.0))
+	l.add_theme_constant_override("outline_size", outline)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -193,11 +213,15 @@ func _play(tail: Control) -> void:
 	if _done or not is_inside_tree():
 		return
 	place_label.pivot_offset = place_label.size * 0.5
+	var pr: Rect2 = place_label.get_global_rect()
+	_streak.position = Vector2(size.x * 0.16, pr.position.y + pr.size.y * 0.86)
+	_streak.size = Vector2(size.x * 0.68, maxf(float(MSTheme.px(4.0)), 4.0))
 	_cash_box.pivot_offset = _cash_box.size * 0.5
 	_tw = create_tween().set_parallel(true)
 	# 1. the place lands: fades in from a little larger
 	_tw.tween_property(place_label, "modulate:a", 1.0, PLACE_IN_S * 0.6)
 	_tw.tween_property(place_label, "scale", Vector2.ONE, PLACE_IN_S).from(Vector2(1.35, 1.35)).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_property(_streak, "modulate:a", 0.9, PLACE_IN_S).set_delay(PLACE_IN_S * 0.3)
 	_tw.tween_property(suffix_label, "modulate:a", 1.0, 0.2).set_delay(PLACE_IN_S * 0.7)
 	_tw.tween_property(sub_label, "modulate:a", 1.0, 0.25).set_delay(PLACE_IN_S * 0.8)
 	# 2. stars one by one
@@ -243,9 +267,11 @@ func finish() -> void:
 	if _tw != null and _tw.is_valid():
 		_tw.kill()
 	finished.emit()
-	var out: Tween = create_tween()
+	var out: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	out.tween_property(self, "modulate:a", 0.0, OUT_S)
-	out.tween_callback(queue_free)
+	if not MSTheme._still():
+		out.tween_property(_centre, "position:x", -MSTheme.MOTION_SLIDE_PX * 2.0, OUT_S)  # leaves the way the board's hero column arrives
+	out.chain().tween_callback(queue_free)
 
 
 ## Every beat at its final value, the sequence stopped: the moment the player sees just before the fade.
@@ -254,6 +280,7 @@ func settle() -> void:
 		_tw.kill()
 	for c: CanvasItem in [place_label, suffix_label, sub_label, stars, _cash_box, rep_label.get_parent()]:
 		c.modulate.a = 1.0
+	_streak.modulate.a = 0.9
 	place_label.scale = Vector2.ONE
 	_cash_box.scale = Vector2.ONE
 	for i: int in 3:

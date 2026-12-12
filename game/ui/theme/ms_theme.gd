@@ -10,10 +10,10 @@ extends RefCounted
 const GRAPHITE: Color = Color(0.063, 0.071, 0.086)  ## #101216 base
 const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
 const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
-const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: primary action, accent, progress
-const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #B82A1C pressed red
-const TITANIUM: Color = Color(0.769, 0.784, 0.808)  ## #C4C8CE secondary text, hairlines, inactive icons
-const PEARL: Color = Color(0.957, 0.957, 0.957)  ## #F4F4F4 primary text, focus ring
+const RED: Color = Color(0.788, 0.635, 0.353)  ## #C9A25A champagne gold (owner target 2026-12-12): THE accent, kept under its old name RED so every screen follows; real red is DANGER
+const RED_DEEP: Color = Color(0.612, 0.486, 0.247)  ## #9C7C3F pressed gold
+const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
+const PEARL: Color = Color(0.953, 0.937, 0.906)  ## #F3EFE7 warm white: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
 const GOLD: Color = Color(0.914, 0.722, 0.337)  ## #E9B856 currency, stars (sparingly)
 const GO: Color = Color(0.333, 0.780, 0.557)  ## #55C78E owned, gained, personal best
@@ -28,7 +28,7 @@ const AMBER: Color = GOLD
 const DANGER: Color = Color(1.0, 0.329, 0.251)  ## #FF5440 redline, wrong way, busted
 const TEXT: Color = PEARL
 const MUTED: Color = STEEL
-const BORDER: Color = Color(0.769, 0.784, 0.808, 0.16)
+const BORDER: Color = Color(0.784, 0.773, 0.757, 0.14)
 const OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.55)
 const DISABLED_BG: Color = Color(0.094, 0.106, 0.129, 0.55)
 
@@ -92,6 +92,7 @@ const FONT_FILES: Dictionary = {
 	"ui_medium": ["Inter-Variable.ttf", 500],
 	"ui_bold": ["Inter-Variable.ttf", 700],
 	"ui_heavy": ["Inter-Variable.ttf", 800],
+	"ui_light": ["Inter-Variable.ttf", 300],
 }
 
 static var phone: bool = OS.has_feature("mobile")
@@ -164,6 +165,7 @@ static func _file(id: String) -> Font:
 
 
 ## kind:
+##   "elegant" Inter Light, wide-tracked: the big car name and quiet titles (set the tracking per size with elegant())
 ##   "body"    Inter Medium, running text
 ##   "bold"    Inter ExtraBold, buttons and titles in the UI face
 ##   "digits"  Inter ExtraBold with tabular figures (times, money, counters)
@@ -190,6 +192,9 @@ static func font(kind: String) -> Font:
 		"brand":
 			f.base_font = _file("brand")
 			f.spacing_glyph = 1
+		"elegant":
+			f.base_font = _file("ui_light")
+			f.spacing_glyph = 10
 		"slant":
 			f.base_font = _file("display")
 			f.spacing_glyph = 1
@@ -203,6 +208,60 @@ static func font(kind: String) -> Font:
 		f.base_font = inner.base_font
 	_fonts[kind] = f
 	return f
+
+
+## Wide-tracked light face (the owner target's car name): `tracking_px` between glyphs, cached per value.
+static func elegant(tracking_px: int) -> Font:
+	var key: String = "elegant_%d" % tracking_px
+	if _fonts.has(key):
+		return _fonts[key] as Font
+	var f := FontVariation.new()
+	f.base_font = _file("ui_light")
+	var inner: FontVariation = f.base_font as FontVariation
+	if inner != null:
+		f.variation_opentype = inner.variation_opentype
+		f.base_font = inner.base_font
+	f.spacing_glyph = tracking_px
+	_fonts[key] = f
+	return f
+
+
+## Soft gradient laid over a scene so type reads on it without a plate: `from_edge` is the side the dark starts at
+## ("left", "right", "top", "bottom"), `reach` the share of the screen it covers (alpha eases out, no hard edge).
+## Add it under the content; it ignores the mouse.
+static func scrim(from_edge: String, reach: float = 0.5, alpha: float = 0.8, ground: Color = GRAPHITE) -> TextureRect:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([tint(ground, alpha), tint(ground, alpha * 0.42), tint(ground, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256
+	gt.height = 256
+	var horizontal: bool = from_edge == "left" or from_edge == "right"
+	gt.fill_from = Vector2(1.0, 0.0) if from_edge == "right" else (Vector2(0.0, 1.0) if from_edge == "bottom" else Vector2.ZERO)
+	gt.fill_to = Vector2.ZERO if horizontal and from_edge == "right" else (Vector2(1.0, 0.0) if horizontal else (Vector2.ZERO if from_edge == "bottom" else Vector2(0.0, 1.0)))
+	var tr := TextureRect.new()
+	tr.name = "Scrim_" + from_edge
+	tr.texture = gt
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	match from_edge:
+		"left":
+			tr.anchor_right = reach
+			tr.anchor_bottom = 1.0
+		"right":
+			tr.anchor_left = 1.0 - reach
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = 1.0
+		"top":
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = reach
+		_:
+			tr.anchor_top = 1.0 - reach
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = 1.0
+	return tr
 
 
 ## Panel box: flat fill, hairline border, top-right and bottom-left corners cut at 45 degrees (corner_detail 1 draws
@@ -386,11 +445,12 @@ static func build() -> Theme:
 	th.set_constant("outline_size", "Label", 0)
 
 	# Secondary buttons: graphite plate, hairline; hover lifts the surface and draws a red left edge.
-	var b_normal: StyleBoxFlat = box(PANEL_BG, BORDER)
-	var b_hover: StyleBoxFlat = box(GRAPHITE_3, tint(TITANIUM, 0.35))
+	# Secondary buttons: a soft warm-white wash, no outline (a frame round every control is the old look); hover and
+	# press draw the red edge on the left.
+	var b_normal: StyleBoxFlat = box(tint(PEARL, 0.07), Color(0, 0, 0, 0), 0)
+	var b_hover: StyleBoxFlat = box(tint(PEARL, 0.13), RED, 0)
 	b_hover.border_width_left = 4
-	b_hover.border_color = tint(TITANIUM, 0.35)
-	var b_pressed: StyleBoxFlat = box(GRAPHITE_2, RED)
+	var b_pressed: StyleBoxFlat = box(tint(RED, 0.28), RED, 0)
 	b_pressed.border_width_left = 4
 	var b_disabled: StyleBoxFlat = box(DISABLED_BG, tint(STEEL, 0.18))
 	var b_focus := StyleBoxFlat.new()
@@ -421,14 +481,14 @@ static func build() -> Theme:
 	# Primary call to action: solid racing red, pearl label. One per screen (PLAY, START, NEXT EVENT).
 	th.set_type_variation("PrimaryButton", "Button")
 	th.set_stylebox("normal", "PrimaryButton", box(RED, RED, 0))
-	th.set_stylebox("hover", "PrimaryButton", box(Color(1.0, 0.36, 0.29), Color(1.0, 0.36, 0.29), 0))
+	th.set_stylebox("hover", "PrimaryButton", box(Color(0.87, 0.73, 0.45), Color(0.87, 0.73, 0.45), 0))
 	th.set_stylebox("pressed", "PrimaryButton", box(RED_DEEP, RED_DEEP, 0))
 	th.set_stylebox("disabled", "PrimaryButton", b_disabled)
-	th.set_color("font_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_color", "PrimaryButton", PEARL)
-	th.set_color("font_pressed_color", "PrimaryButton", PEARL)
-	th.set_color("font_focus_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_pressed_color", "PrimaryButton", PEARL)
+	th.set_color("font_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_hover_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_pressed_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_focus_color", "PrimaryButton", GRAPHITE)
+	th.set_color("font_hover_pressed_color", "PrimaryButton", GRAPHITE)
 	th.set_color("font_disabled_color", "PrimaryButton", tint(STEEL, 0.7))
 
 	# Quiet text button (BACK, links): no plate until hovered.
