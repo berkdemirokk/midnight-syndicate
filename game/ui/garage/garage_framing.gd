@@ -16,6 +16,15 @@ const VOXEL_M: float = 0.06  ## sampling cell: thin parts (wing tips, mirrors) s
 const SUPPORT_DIRS: int = 512
 const SOLVE_STEPS: int = 20
 const MIN_DIST_M: float = 2.0  ## the solver never puts the lens inside the car
+const EDGE_MARGIN: float = 0.05  ## of the viewport width: the free rect keeps this far from every screen edge
+## Per view: the yaws the fit may pick from (the one whose silhouette aspect best matches the rect), the pitch (deg) and the
+## lens (vertical fov, deg). Front and rear use a long lens and a low camera: less floor, less nose bulge, more width.
+const VIEW_FIT: Dictionary = {
+	"front": {"yaws": [3.14159265], "pitch": 2.0, "fov": 30.0},
+	"side": {"yaws": [1.5707963], "pitch": 6.0, "fov": 46.0},
+	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0},
+	"overview": {"yaws": [-2.45, -2.3, -2.15, -2.0, -1.85], "pitch": 3.5, "fov": 40.0},
+}
 
 static var _full_cache: Dictionary = {}  ## car id -> every voxel point
 static var _hull_cache: Dictionary = {}  ## car id -> reduced points
@@ -61,7 +70,9 @@ func screen_rect(yaw: float, pitch: float, d: float, sh: Vector2) -> Rect2:
 	var hi := Vector2(-INF, -INF)
 	for c: Vector3 in points:
 		var q: Vector3 = inv * c
-		var s: Vector2 = half + Vector2(q.x, -q.y) / maxf(-q.z, 0.05) * k
+		if q.z > -0.1:  # a point at or behind the lens: the lens is inside the car, so the box is as big as can be
+			return Rect2(-1.0e6, -1.0e6, 2.0e6, 2.0e6)
+		var s: Vector2 = half + Vector2(q.x, -q.y) / -q.z * k
 		lo = lo.min(s)
 		hi = hi.max(s)
 	return Rect2(lo, hi - lo)
@@ -85,6 +96,9 @@ func solve(yaw: float, pitch: float, want: float, d0: float, sh0: Vector2 = Vect
 		var r: Rect2 = screen_rect(yaw, pitch, d, sh)
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			break
+		if r.size.x > 1.0e6:  # lens inside the car: back off, leave the aim alone
+			d *= 2.0
+			continue
 		var f: float = fill_of(r)
 		var off: Vector2 = r.get_center() - rect.get_center()
 		if absf(f - want) < 0.001 and off.length() < 0.5:
@@ -102,16 +116,51 @@ func solve(yaw: float, pitch: float, want: float, d0: float, sh0: Vector2 = Vect
 	return Vector3(d, sh.x, sh.y)
 
 
+## Fits one preset view: tries its yaws and keeps the one whose box fills the rect most evenly (the lesser axis fill is the
+## largest), so a wide, short rect gets a more side-on 3/4 and a squarer one a more frontal one. Returns the pose
+## (yaw, pitch, fov), the distance and the centring shift.
+func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -> Dictionary:
+	var spec: Dictionary = VIEW_FIT[view]
+	var saved_fov: float = fov_deg
+	var best: Dictionary = {}
+	var best_score: float = -1.0
+	# a long lens wants a long way back: a small rect (or a long car) that would push the lens past the room's depth falls
+	# back to a shorter lens, down to the default
+	for fov: float in [float(spec["fov"]), (float(spec["fov"]) + 46.0) * 0.5, 46.0]:
+		fov_deg = fov
+		best = {}
+		best_score = -1.0
+		for yaw: float in spec["yaws"]:
+			var fit: Vector3 = solve(yaw - turn, float(spec["pitch"]), FILL_TARGET, d0)
+			var r: Rect2 = screen_rect(yaw - turn, float(spec["pitch"]), fit.x, Vector2(fit.y, fit.z))
+			var score: float = minf(r.size.x / maxf(rect.size.x, 1.0), r.size.y / maxf(rect.size.y, 1.0))
+			if fit.x <= max_d and score > best_score:
+				best_score = score
+				best = {"yaw": yaw, "pitch": float(spec["pitch"]), "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z)}
+		if not best.is_empty():
+			break
+	if best.is_empty():  # even the default lens is out of room: the nearest yaw at the limit (the governor keeps it in the rect)
+		var yaw0: float = float(spec["yaws"][0])
+		fov_deg = 46.0
+		var fit0: Vector3 = solve(yaw0 - turn, float(spec["pitch"]), FILL_TARGET, d0)
+		best = {"yaw": yaw0, "pitch": float(spec["pitch"]), "fov": 46.0, "dist": fit0.x, "shift": Vector2(fit0.y, fit0.z)}
+	fov_deg = saved_fov
+	return best
+
+
 ## One per-frame check of a camera pose: centres the box in the rect and keeps its fill between FILL_FAR and FILL_NEAR.
 ## Returns (d, shift.x, shift.y); d differs from the input only when the box left its limits.
-func govern(yaw: float, pitch: float, d0: float, sh0: Vector2) -> Vector3:
+func govern(yaw: float, pitch: float, d0: float, sh0: Vector2, ease: float = 1.0) -> Vector3:
 	var d: float = d0
 	var sh: Vector2 = sh0
 	var per_px: float = shift_per_px()
-	for _i: int in 6:
+	for _i: int in 12:
 		var r: Rect2 = screen_rect(yaw, pitch, d, sh)
 		if r.size.x <= 0.0 or r.size.y <= 0.0:
 			break
+		if r.size.x > 1.0e6:
+			d *= 2.0
+			continue
 		var f: float = fill_of(r)
 		var off: Vector2 = r.get_center() - rect.get_center()
 		var nd: float = d
@@ -119,10 +168,16 @@ func govern(yaw: float, pitch: float, d0: float, sh0: Vector2) -> Vector3:
 			nd = d * minf(f / FILL_NEAR, 2.0)
 		elif f < FILL_FAR:
 			nd = maxf(d * maxf(f / FILL_FAR, 0.5), MIN_DIST_M)
-		sh += Vector2(off.x, -off.y) * per_px
+		else:
+			sh += Vector2(off.x, -off.y) * per_px  # centre only once the distance is in range: far off it, the offset is perspective noise
 		if nd == d and off.length() < 1.0:
 			break
 		d = nd
+	if ease < 1.0 and d == d0:  # a pan (the free rect moved) glides while the box stays inside; a limit snaps
+		var soft: Vector2 = sh0.lerp(sh, ease)
+		var rs: Rect2 = screen_rect(yaw, pitch, d, soft)
+		if rect.encloses(rs) and fill_of(rs) <= FILL_NEAR:
+			sh = soft
 	return Vector3(d, sh.x, sh.y)
 
 
