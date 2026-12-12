@@ -101,6 +101,16 @@ static func set_shade_fill(v: float) -> void:
 
 
 static var _shade_fill: float = 0.0
+
+
+## Drops the cached card/tree meshes and leaf materials (their photo textures) when a race scene exits; rebuilt on demand.
+static func clear_cache() -> void:
+	_photo_meshes.clear()
+	_photo_materials.clear()
+	_meshes.clear()
+	_leaf_materials.clear()
+	_blob_mesh = null
+	_blob_material = null
 var keep_open_view: bool = false  ## coast tracks set this before setup(): the water side stays mostly free of trees
 
 

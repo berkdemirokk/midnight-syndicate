@@ -76,6 +76,14 @@ static var _textures_used: Dictionary = {}    # res:// path -> true
 static var _debug: StandardMaterial3D
 
 
+## Drops the built materials (and with them their textures) so a track left behind does not stay resident; recipes and tuning stay.
+## RaceScene calls it on exit: texture memory rose by one track per new track without it. Materials are rebuilt on demand.
+static func clear_cache() -> void:
+	_shared.clear()
+	_per_building.clear()
+	_textures_used.clear()
+
+
 ## True when the name has a recipe in one of the materials.json files.
 const APT_LIFT: float = 1.7  ## Yildirim apartman renders (Poly Haven stucco sets, mean albedo 0.55 to 0.68) read brown in the lit street without a lift
 ## M_Ground with its CC0 concrete scan (mean sRGB 75): the recipe's flat #2B2F36 times the scan left an albedo near 0.0015,
