@@ -227,6 +227,34 @@ func test_wedged_traffic_respawns() -> void:
 	await cleanup([traffic, racer, block, city] as Array[Node])
 
 
+func test_head_on_blocked_traffic_respawns() -> void:
+	var city: CityBuilder = await _load_city()
+	var racer: ArcadeCar = _make_car(0.95, 1)
+	var cars: Array[ArcadeCar] = [racer]
+	var traffic := TrafficSystem.new()
+	traffic.count_override = 1
+	traffic.oncoming_fraction = 1.0
+	city.add_child(traffic)
+	traffic.setup(city, racer, cars)
+	await frames(TrafficSystem.WARMUP_TICKS + 2)
+	var c: TrafficCar = traffic.cars[0]
+	c.dir = -1
+	c.place(city, 600.0)
+	var t0: Vector3 = city.get_tangent_at(600.0)
+	racer.freeze = true  # a stopped race car in its lane, facing it: neither would ever move off
+	racer.global_transform = Transform3D(Basis.looking_at(-t0, Vector3.UP), c.global_position - t0 * 12.0 + Vector3.UP * 0.5)
+	var r0: int = traffic.respawns
+	var moved_tick: int = -1
+	for i: int in roundi((TrafficSystem.LOST_TIME_S + 4.0) * HZ):
+		await frames(1)
+		if traffic.respawns > r0:
+			moved_tick = i
+			break
+	metric("head_on_respawn_s", snappedf(float(moved_tick) / HZ, 0.01))
+	check(moved_tick >= 0, "oncoming traffic held by a stopped race car was never respawned")
+	await cleanup([traffic, racer, city] as Array[Node])
+
+
 func test_five_ai_race_with_traffic_finishes() -> void:
 	var city: CityBuilder = await _load_city()
 	var manager := RaceManager.new()

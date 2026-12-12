@@ -160,18 +160,25 @@ func _physics_process(delta: float) -> void:
 			continue
 		var lat_target: float = c.lat
 		var want: float = _corner_speed(c)
+		var head_on: bool = false  # held by something facing it: it will not move off, so this car must
 		for o: TrafficCar in cars:
 			if o != c:
-				want = minf(want, _follow_limit(c, o.s, o.speed * float(o.dir), o.lat))
+				var lim: float = _follow_limit(c, o.s, o.speed * float(o.dir), o.lat)
+				if lim < want:
+					want = lim
+					head_on = o.dir != c.dir
 		for i: int in race_cars.size():
-			want = minf(want, _follow_limit(c, _race_s[i], _race_v[i], _lat_of(race_cars[i], _race_s[i])))
+			var lim_r: float = _follow_limit(c, _race_s[i], _race_v[i], _lat_of(race_cars[i], _race_s[i]))
+			if lim_r < want:
+				want = lim_r
+				head_on = c.dir < 0  # race cars run with the race direction
 			lat_target += _yield_nudge(c, i)
 		lat_target = clampf(lat_target, -LANE_MAX_M, LANE_MAX_M)
 		var span: Vector2 = _span_at(c.s)  # the fixed +-5 m lane sat on the rail where the road is narrower (Galata s ~1392: -4.0/+5.8)
 		if span.y - span.x > 2.0 * NARROW_KERB_CLEAR_M:
 			lat_target = clampf(lat_target, span.x + NARROW_KERB_CLEAR_M, span.y - NARROW_KERB_CLEAR_M)
 		c.drive(track, delta, want, lat_target)
-		_check_respawn(c, delta, want)
+		_check_respawn(c, delta, want, head_on)
 
 
 func _update_race_cars() -> void:
@@ -221,12 +228,14 @@ func _yield_nudge(c: TrafficCar, i: int) -> float:
 	return signf(c.lat) * LANE_NUDGE_M
 
 
-func _check_respawn(c: TrafficCar, delta: float, want: float = 0.0) -> void:
+func _check_respawn(c: TrafficCar, delta: float, want: float = 0.0, head_on: bool = false) -> void:
 	var d: float = _wrap(c.s - _player_s)
 	var lost: bool = c.lane_err > TrafficCar.LOST_LAT_M or absf(c.global_position.y - track.get_point_at(c.s).y) > 3.0
 	# wedged: free to drive (nothing ahead caps want) but not moving. At the Dolapdere hairpin (R 10 m) a car on the inner lane
 	# pinned itself on the kerb at 0.1 m/s for the rest of the race and the whole field queued behind it at 0-1 km/h
 	lost = lost or (c.hit_t <= 0.0 and want > WEDGED_WANT_MS and absf(c.speed) < WEDGED_SPEED_MS)
+	# head-on deadlock: Bogaz s ~1050 the pack stopped for oncoming traffic that stopped for the pack, 20 s at 0 km/h
+	lost = lost or (head_on and absf(c.speed) < WEDGED_SPEED_MS)
 	if lost:
 		_lost_t[c] = float(_lost_t.get(c, 0.0)) + delta
 	else:
