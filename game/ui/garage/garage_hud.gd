@@ -745,6 +745,18 @@ func _fit_card_names(avail: float) -> void:
 
 
 ## Font size of lab: base, stepped down (to 60 % at most) until its text fits avail px. avail <= 0 (not laid out yet) keeps base.
+## SELECT / BUY text that is wider than its fixed-width button (a long price, TR/ES/CA wording) shrinks to fit and is
+## clipped as a last resort, so the button keeps its width and the row stays inside the safe area.
+static func _fit_button_text(b: Button, base: int) -> void:
+	b.clip_text = true
+	var font: Font = b.get_theme_font("font")
+	var avail: float = b.custom_minimum_size.x - float(MSTheme.px(56.0))  # the plate's side padding
+	var px: int = base
+	while px > int(base * 0.6) and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > avail:
+		px -= 1
+	b.add_theme_font_size_override("font_size", px)
+
+
 static func _shrink_to_fit(lab: Label, base: int, avail: float) -> void:
 	var font: Font = lab.get_theme_font("font")
 	var px: int = base
@@ -1364,7 +1376,11 @@ func _upgrade_card(part: String) -> Button:
 	var name_row := HBoxContainer.new()
 	name_row.add_theme_constant_override("separation", MSTheme.px(8))
 	name_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	name_row.add_child(_keyed_label(PART_KEYS[part], "bold", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.PEARL))
+	var part_name: Label = _keyed_label(PART_KEYS[part], "bold", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.PEARL)
+	part_name.clip_text = true  # a long ES/CA part name ends in an ellipsis instead of widening the row past the panel
+	part_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	part_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_row.add_child(part_name)
 	var badge := Panel.new()  # first-upgrade tutorial: a red slanted tick beside the name of the lit row (phone)
 	badge.custom_minimum_size = Vector2(float(MSTheme.px(6)), float(MSTheme.px(24)))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1381,7 +1397,7 @@ func _upgrade_card(part: String) -> Button:
 	mid.add_child(lvl_row)
 	var pips := HBoxContainer.new()
 	pips.add_theme_constant_override("separation", maxi(3, MSTheme.px(4)))
-	pips.custom_minimum_size = Vector2(float(MSTheme.px(150)), 0.0)
+	pips.custom_minimum_size = Vector2(float(MSTheme.px(96)), 0.0)  # was 150: with it the row was wider than the panel and the price/BUY pill clipped (1334x750 TR)
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pip_list: Array = []
@@ -1798,12 +1814,14 @@ func _refresh_car(state: Dictionary) -> void:
 	else:
 		_car_action.text = GarageText.t("garage.car_buy") % RaceHUD.money(int(state.get("price", 0)))
 		_car_action.disabled = false  ## short cash: pressing it shows the message
+	_fit_button_text(_car_action, MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL + 2)))
 	# A disabled action (already selected, locked by rep) only repeats the status chip: hide it instead of a grey slab.
 	_car_action.visible = not _car_action.disabled and _screen != "purchase"
 	if _cta != null:  # the buy screen's own call to action, bottom-right: price, or the rep requirement as a disabled pill
 		_cta.visible = _screen == "purchase" and not bool(state.get("owned", true))
 		_cta.text = _car_action.text
 		_cta.disabled = _car_action.disabled
+		_fit_button_text(_cta, MSTheme.px(MSTheme.TYPE_HEADING))
 	if _screen == "purchase" and bool(state.get("owned", true)):
 		go_screen("collection")  # bought: back to the collection
 

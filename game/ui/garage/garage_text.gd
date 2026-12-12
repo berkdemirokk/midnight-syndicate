@@ -21,7 +21,7 @@ const DICT: Dictionary = {
 	"garage.class_sport": {"tr": "SPOR", "en": "SPORTS CAR", "es": "DEPORTIVO"},
 	"garage.class_super": {"tr": "SÜPER SPOR", "en": "SUPERCAR", "es": "SUPERDEPORTIVO"},
 	"garage.class_hyper": {"tr": "HİPER SPOR", "en": "HYPERCAR", "es": "HIPERDEPORTIVO"},
-	"garage.car_buy": {"tr": "SATIN AL  %s", "en": "BUY  %s", "es": "COMPRAR  %s"},  ## %s is RaceHUD.money(price): the currency mark and grouping follow the language
+	"garage.car_buy": {"tr": "SATIN AL  %s", "en": "BUY  %s", "es": "COMPRAR  %s", "ca": "COMPRAR  %s"},  ## %s is RaceHUD.money(price): the currency mark and grouping follow the language
 	"garage.car_select": {"tr": "SEÇ", "en": "SELECT", "es": "ELEGIR"},
 	"garage.car_selected": {"tr": "SEÇİLİ", "en": "SELECTED", "es": "ELEGIDO"},
 	"garage.car_rep_need": {"tr": "%d İTİBAR GEREKLİ", "en": "%d REP NEEDED", "es": "%d REPUTACIÓN NECESARIA"},
