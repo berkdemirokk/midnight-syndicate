@@ -27,6 +27,9 @@ uniform float concrete_gain = 0.3;
 uniform sampler2D concrete_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D concrete_rough : hint_roughness_gray, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float concrete_normal_strength = 0.0;
+uniform float light_pool_r = 0.0;  // > 0: the key light's pool on the concrete, falling to light_pool_floor toward the walls
+uniform float light_pool_floor = 0.25;
+uniform vec2 light_pool_at = vec2(0.0);
 uniform vec3 concrete_tint = vec3(1.0);  // linear multiplier on the picture: the garage cools the brown cast to neutral grey
 uniform float rough_var = 0.0;  // roughness spread from the concrete picture: duller patches reflect less and blurrier
 
@@ -57,9 +60,12 @@ void fragment() {
 		vec2 uvm = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * world_pos.xz / (concrete_tile_m * 3.7) + 0.17;  // rotated, larger: macro variation
 		float macro = dot(texture(concrete_tex, uvm).rgb, vec3(0.333));
 		vec3 alb = texture(concrete_tex, uv).rgb;
-		alb = mix(vec3(dot(alb, vec3(0.333))), alb, 0.55);  // calm the leaf-litter blotches into grey concrete
-		alb = mix(vec3(0.5), alb, 0.8) ;
+		alb = mix(vec3(dot(alb, vec3(0.333))), alb, 0.3);  // calm the leaf-litter blotches into grey concrete
+		alb = mix(vec3(0.5), alb, 0.55);  // and halve the contrast of the dirt
 		base = alb * concrete_tint * concrete_gain * (0.72 + 0.7 * macro) + pool_colour * pool * 0.12;
+		if (light_pool_r > 0.0) {
+			base *= mix(light_pool_floor, 1.0, exp(-pow(length(world_pos.xz - light_pool_at) / light_pool_r, 2.0)));
+		}
 		if (concrete_normal_strength > 0.0) {
 			NORMAL_MAP = texture(concrete_normal, uv).rgb;
 			NORMAL_MAP_DEPTH = concrete_normal_strength;

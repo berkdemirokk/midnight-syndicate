@@ -68,8 +68,10 @@ static func _floor(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("concrete_normal", load(TEX + "dirty_concrete/normal.jpg"))
 		m.set_shader_parameter("concrete_rough", load(TEX + "dirty_concrete/roughness.jpg"))
 		m.set_shader_parameter("concrete_on", 1.0)
-		m.set_shader_parameter("concrete_tile_m", 3.0)  # 3 m a tile in world space, with a second, larger sample breaking the repeat
-		m.set_shader_parameter("concrete_gain", 0.5)
+		m.set_shader_parameter("concrete_tile_m", 2.2)  # 3 m a tile in world space, with a second, larger sample breaking the repeat
+		m.set_shader_parameter("concrete_gain", 0.24)  # dark weathered concrete, about 0.2 linear
+		m.set_shader_parameter("light_pool_r", 5.5)
+		m.set_shader_parameter("light_pool_floor", 0.22)
 		m.set_shader_parameter("concrete_tint", Vector3(0.85, 0.9, 1.0))
 		m.set_shader_parameter("concrete_normal_strength", 0.45)
 	m.set_shader_parameter("roughness_base", 0.55)  # plain matte concrete; glossy only under the car and in the oil patches
@@ -253,8 +255,8 @@ static func _hazard() -> StandardMaterial3D:
 	var m := _plain(Color.WHITE, 0.7)
 	m.albedo_texture = ImageTexture.create_from_image(img)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	m.uv1_triplanar = true
-	m.uv1_scale = Vector3(1.0, 1.0, 1.0)
+	# plain box UVs (0..1 a face, faces 0.64 x 1.1 m): triplanar blended two diagonals into triangles. 2 x 3.4 repeats = 0.32 m square cells, true 45 degrees
+	m.uv1_scale = Vector3(2.0, 3.4, 1.0)
 	return m
 
 
@@ -1150,7 +1152,7 @@ static func _lights(shell: Node3D) -> void:
 ## floor shader makes the stains and the area under the car glossier). Named TyreMarks and OilStains for the tests.
 static func _floor_wear(parent: Node3D) -> void:
 	var g := Gradient.new()
-	g.set_color(0, Color(0, 0, 0, 0.7))
+	g.set_color(0, Color(0, 0, 0, 0.4))
 	g.set_color(1, Color(0, 0, 0, 0.0))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
