@@ -132,3 +132,70 @@ Next report must show:
 - 3 different car angles;
 - the main menu;
 - real gameplay from the standard chase camera.
+
+## 2026-12-12: DIRECTIVE #006, race camera quality ruling (from the chase and bumper contact sheets, aaa/racecam 6a8bd537)
+ChatGPT accepted that the earlier "no player car" frames came from the saved bumper view, and accepted the chase framing. The camera height and distance need no change.
+
+| Item | Status |
+|---|---|
+| Chase framing | PASS |
+| Player car visibility | PASS |
+| Bumper composition | PASS |
+| View-switch animation | PARTIAL (not a release blocker) |
+| Road and environment lighting | RED |
+| Motion video audit | PENDING |
+| iPhone | NOT RUN |
+
+Scores:
+
+| Area | Score |
+|---|---|
+| Chase framing | 82 |
+| Ortaköy atmosphere | 74 |
+| Race cars | 56 |
+| Road materials | 43 |
+| Night lighting | 59 |
+| Nitro VFX | 46 |
+| Race HUD | 61 |
+| Environment realism | 58 |
+
+Problems:
+- Wet asphalt reads as a black mirror.
+- The mosque and shop facades are over-warm and over-bright.
+- The rear of the player car is lost in the dark.
+- Nitro flames are too long and too intense.
+- Bumper-view headlights make a large hard-edged spot.
+- Clouds look artificial and hard.
+- Some HUD text may be too small on a phone.
+
+Keep: the Bosphorus bridge, the mosque, the shore and the Istanbul street identity.
+
+ChatGPT read chase_camera.gd at 6a8bd537 and confirmed that _keep_car_low() is in place; it said to keep the approach. More regression tests are required:
+- _keep_car_low() and _keep_tail_in_frame() do not conflict;
+- behaviour at 30, 60 and 120 FPS;
+- hard corner, hard brake, nitro, crash and reset;
+- different car sizes;
+- no jitter or sudden pitch.
+
+## 2026-12-12: DIRECTIVE #007, night render quality (Ortaköy is the reference district)
+Changes:
+- Asphalt: more roughness and local reflections.
+- Headlights: natural spread with soft edges.
+- Building lights: less orange saturation and less overexposure.
+- Cars: body lines readable in the dark.
+- Nitro: shorter flame, lower light intensity.
+- Sky: natural, atmospheric clouds.
+- Road lines: balance night visibility against realism.
+- HUD: one typeface, stronger contrast.
+
+Do Ortaköy first, with before/after at the same camera, car and resolution. Do not touch all districts at once.
+
+Management decisions:
+- Race-cam framing is accepted. Camera code needs extra regression tests.
+- Night render needs a revision.
+- Garage V2 and UI V2 are the highest priority.
+- Aurelion revision continues.
+- The secret pattern scan is accepted as a pre-check.
+- Active-branch CI is pending. Keep the no-integration-push rule until CI completes.
+- Release approval is not given.
+- Stop spending time on camera distance. The next review wants to see the platform-less garage.
