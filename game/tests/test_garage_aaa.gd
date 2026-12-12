@@ -32,3 +32,21 @@ func test_kagero_roof_is_a_separate_dark_satin_surface() -> void:
 	check(m.albedo_color.v < 0.35, "roof albedo is dark")
 	car.queue_free()
 	await frames(2)
+
+
+## Framing hook: the governor jumps the distance and its target together (no wind-up past a limit), and only a user move
+## marks the orbit free (a refit eases a car still resting in a preset).
+func test_orbit_distance_jump_and_free_flag() -> void:
+	var o := GarageOrbit.new()
+	o.min_dist = 2.2
+	o.max_dist = 10.5
+	check(not o.is_free, "a new orbit rests in its preset")
+	o.zoom(0.5)
+	check(o.is_free, "a zoom frees the orbit")
+	o.set_dist_now(7.0)
+	for _i: int in 120:
+		o.step(1.0 / 60.0)
+	check(absf(o.dist - 7.0) < 0.01, "the target moved with the distance (%.3f)" % o.dist)
+	check(o.go_preset("side") and not o.is_free, "a preset re-seats the orbit")
+	o.nudge(0.1, 0.0)
+	check(o.is_free, "an orbit nudge frees it")
