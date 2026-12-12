@@ -50,12 +50,16 @@ func run() -> void:
 			await cap.wait_seconds(1.6)
 			g.orbit.touch()
 			var hud: Node = g.get_hud()
-			hud.set_active_page("paint")
-			await cap.wait_frames(30)
-			await cap.shot("garage_paint_" + tag)
-			hud.set_active_page("upgrades")
-			await cap.wait_frames(30)
-			await cap.shot("garage_upgrades_" + tag)
+			for scr: String in ["garage", "collection", "upgrades", "modify", "paint", "rims"]:
+				hud.go_screen(scr)
+				await cap.wait_frames(40)
+				await cap.shot("garage_%s_%s" % [scr, tag])
+			hud.go_screen("collection")
+			await cap.wait_frames(20)
+			g.step_car(1)  # a car the player does not own
+			hud.go_screen("purchase")
+			await cap.wait_frames(40)
+			await cap.shot("garage_purchase_%s" % tag)
 		backdrop.visible = true
 		if only == "" or only == "hud":
 			await _hud(tag, sz)
