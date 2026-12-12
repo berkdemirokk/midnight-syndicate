@@ -568,6 +568,7 @@ func _build_showroom() -> void:
 	_turntable = _make_turntable()
 	add_child(_turntable)
 	GARAGE_ROOM.build(_set, _set.floor_material, TURNTABLE_R, CAR_Y)
+	add_child(BoardGuard.new())  # fades the room's wall boards out of the HUD text
 
 
 ## Satin graphite disc the car stands on (top at CAR_Y); it turns with the car. Its chrome lip and the red floor ring come
