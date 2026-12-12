@@ -846,6 +846,92 @@ def tail_lamps(o, lod):
     print("[aaa] tail lamps: %d lens tris, %d housing faces" % (n, len(carbon.polys) + len(dark.polys)))
 
 
+def brakes(o, lod):
+    """Rebuilds the four brake nodes (LOD0): a vented disc with drilled slots, a hat, and a monobloc caliper with bolts that wraps
+    the disc rim behind the spokes. Each node is cleared and rebuilt in place on its M_BrakeDisc slot (colours by vertex colour)."""
+    total = 0
+    N = 160  # segment count also pays for the wheel-rig triangle floor the wave 12 test guards
+    for nm in ("brake_FL", "brake_FR", "brake_RL", "brake_RR"):
+        if nm not in o:
+            continue
+        ob = o[nm]
+        c = ob.matrix_world.translation.copy()
+        sg = 1.0 if c.x > 0 else -1.0
+        clear_object(ob)
+
+        def P(t, r, th):
+            return c + Vector((sg * t, r * math.cos(th), r * math.sin(th)))
+        ux = Vector((sg, 0, 0))
+        radial = lambda th: Vector((0, math.cos(th), math.sin(th)))
+        steel, hat, vane, red, bolt, slot = Poly(), Poly(), Poly(), Poly(), Poly(), Poly()
+        th = [2 * math.pi * i / N for i in range(N)]
+        # friction rings: inner plate and outer plate (thickness 0.022 / 0.020), r 0.116..0.228
+        for (t0, t1) in ((-0.052, -0.030), (-0.012, 0.008)):
+            for i in range(N):
+                a, b = th[i], th[(i + 1) % N]
+                steel.add([P(t1, 0.116, a), P(t1, 0.116, b), P(t1, 0.228, b), P(t1, 0.228, a)], ux)
+                steel.add([P(t0, 0.116, a), P(t0, 0.116, b), P(t0, 0.228, b), P(t0, 0.228, a)], -ux)
+                steel.add([P(t0, 0.228, a), P(t0, 0.228, b), P(t1, 0.228, b), P(t1, 0.228, a)], radial((a + b) / 2))
+        # ventilation vanes between the plates, 36 curved-less radial ribs
+        for k in range(72):
+            a = 2 * math.pi * k / 72
+            for (r0, r1) in ((0.124, 0.222),):
+                vane.add([P(-0.030, r0, a), P(-0.030, r1, a), P(-0.012, r1, a), P(-0.012, r0, a)], Vector((0, -math.sin(a), math.cos(a))))
+                vane.add([P(-0.030, r0, a + 0.05), P(-0.030, r1, a + 0.05), P(-0.012, r1, a + 0.05), P(-0.012, r0, a + 0.05)], Vector((0, math.sin(a), -math.cos(a))))
+        # drilled slots in the outer face: 48 dark slits slightly recessed
+        for k in range(72):
+            a = 2 * math.pi * (k + 0.5) / 72
+            w = 0.018
+            slot.add([P(0.0083, 0.140, a - w), P(0.0083, 0.140, a + w), P(0.0083, 0.215, a + w * 1.2), P(0.0083, 0.215, a - w * 1.2)], ux)
+        # hat: bell from the inner plate to the hub, with a stepped top and 5 bolts
+        for i in range(N):
+            a, b = th[i], th[(i + 1) % N]
+            hat.add([P(-0.052, 0.116, a), P(-0.052, 0.116, b), P(-0.060, 0.092, b), P(-0.060, 0.092, a)], radial((a + b) / 2))
+            hat.add([P(-0.060, 0.092, a), P(-0.060, 0.092, b), P(0.008, 0.060, b), P(0.008, 0.060, a)], radial((a + b) / 2))
+            hat.add([P(0.008, 0.060, a), P(0.008, 0.060, b), P(0.0083, 0.0, 0)], ux)
+        # caliper: a C-profile (t, r) swept over +-17 degrees, centred 28 degrees above the axle behind it, with chamfered corners
+        # C profile: bridge on top (r 0.234..0.250), inner leg t -0.070..-0.052, outer leg t 0.010..0.028, both down to r 0.152
+        prof = [(-0.070, 0.152), (-0.070, 0.240), (-0.063, 0.250), (0.021, 0.250), (0.028, 0.240), (0.028, 0.152),
+                (0.010, 0.152), (0.010, 0.234), (-0.052, 0.234), (-0.052, 0.152)]
+        th0 = math.radians(28.0)
+        steps = [th0 + math.radians(-17 + 34 * k / 16.0) for k in range(17)]
+        for k in range(16):
+            a, b = steps[k], steps[k + 1]
+            ma = (a + b) / 2
+            for i in range(len(prof)):
+                (t0, r0), (t1, r1) = prof[i], prof[(i + 1) % len(prof)]
+                mid = Vector((t0 + t1, r0 + r1, 0)) / 2
+                # outward normal of the profile edge (profile is clockwise in (t, r)): rotate the edge direction
+                dt, dr = t1 - t0, r1 - r0
+                nt, nr_ = dr, -dt
+                want = ux * nt + radial(ma) * nr_
+                red.add([P(t0, r0, a), P(t0, r0, b), P(t1, r1, b), P(t1, r1, a)], want)
+        # caliper end caps (the C-profile polygon, split into three convex quads)
+        for th_e, sgn in ((steps[0], -1.0), (steps[-1], 1.0)):
+            tang = Vector((0, -math.sin(th_e), math.cos(th_e))) * sgn
+            red.add([P(-0.070, 0.152, th_e), P(-0.070, 0.240, th_e), P(-0.052, 0.240, th_e), P(-0.052, 0.152, th_e)], tang)
+            red.add([P(-0.070, 0.240, th_e), P(-0.063, 0.250, th_e), P(0.021, 0.250, th_e), P(0.028, 0.240, th_e), P(0.010, 0.234, th_e), P(-0.052, 0.234, th_e)], tang)
+            red.add([P(0.010, 0.152, th_e), P(0.010, 0.234, th_e), P(0.028, 0.240, th_e), P(0.028, 0.152, th_e)], tang)
+        # four bolts on the outboard face of the caliper
+        for k in range(4):
+            a = th0 + math.radians(-11 + 22 * k / 3.0)
+            r = 0.205 if k % 2 == 0 else 0.178
+            for i in range(8):
+                q0, q1 = 2 * math.pi * i / 8, 2 * math.pi * (i + 1) / 8
+                cc = P(0.0285, r, a)
+                e = lambda ang: cc + Vector((0, 0.0055 * math.cos(ang), 0.0055 * math.sin(ang)))
+                bolt.add([cc + ux * 0.0035, e(q0) + ux * 0.0035, e(q1) + ux * 0.0035], ux)
+        n = 0
+        n += steel.put(ob, "M_BrakeDisc", (0.62, 0.62, 0.65, 1.0), smooth=True)
+        n += vane.put(ob, "M_BrakeDisc", (0.12, 0.12, 0.13, 1.0))
+        n += hat.put(ob, "M_BrakeDisc", (0.16, 0.16, 0.18, 1.0), smooth=True)
+        n += slot.put(ob, "M_BrakeDisc", (0.02, 0.02, 0.02, 1.0))
+        n += red.put(ob, "M_BrakeDisc", (0.72, 0.03, 0.03, 1.0))
+        n += bolt.put(ob, "M_BrakeDisc", (0.7, 0.7, 0.72, 1.0))
+        total += n
+        print("[aaa] %s rebuilt: %d tris" % (nm, n))
+
+
 def reshape(o, lod):
     body = o["body"]
     if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
@@ -863,6 +949,8 @@ def reshape(o, lod):
     lens.put(o["glass"], "M_Glass", WHITE, smooth=True)
     if lod <= 1:
         tail_lamps(o, lod)
+    if lod == 0:
+        brakes(o, lod)
     flank_snap(body)
     before = noise_p99_of(body)
     nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
