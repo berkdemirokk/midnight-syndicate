@@ -581,7 +581,7 @@ func _build_identity(ins: Vector4) -> void:
 	# a wash with the red edge: secondary to RACE, never a frame
 	_car_action.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.07), MSTheme.PEARL, 4))
 	_car_action.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.14), MSTheme.PEARL, 4))
-	_car_action.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.RED, 0.3), MSTheme.RED, 4))
+	_car_action.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.ACCENT, 0.3), MSTheme.ACCENT, 4))
 	_car_action.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL + 2)))
 	_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
 	MSTheme.press_feedback(_car_action)
@@ -784,7 +784,7 @@ func _arrow(kind: String, node_name: String, dir: int) -> Button:
 	b.expand_icon = false
 	b.add_theme_color_override("icon_normal_color", MSTheme.TITANIUM)
 	b.add_theme_color_override("icon_hover_color", MSTheme.PEARL)
-	b.add_theme_color_override("icon_pressed_color", MSTheme.RED)
+	b.add_theme_color_override("icon_pressed_color", MSTheme.ACCENT)
 	b.add_theme_color_override("icon_focus_color", MSTheme.PEARL)
 	b.add_theme_color_override("icon_disabled_color", MSTheme.tint(MSTheme.STEEL, 0.25))
 	b.custom_minimum_size = Vector2(maxf(MSTheme.px(56.0), MSTheme.button_h() * 0.75), _card_h())
@@ -1053,13 +1053,13 @@ func _build_entries(ins: Vector4) -> void:
 	_cta.custom_minimum_size = Vector2(MSTheme.px(panel_w()) * 1.15, h)
 	_cta.add_theme_font_override("font", MSTheme.font("slant"))
 	_cta.add_theme_font_size_override("font_size", MSTheme.px(MSTheme.TYPE_HEADING))
-	_cta.add_theme_color_override("font_color", MSTheme.PEARL)
-	_cta.add_theme_color_override("font_hover_color", MSTheme.PEARL)
-	_cta.add_theme_color_override("font_pressed_color", MSTheme.PEARL)
+	_cta.add_theme_color_override("font_color", MSTheme.ACCENT_INK)
+	_cta.add_theme_color_override("font_hover_color", MSTheme.ACCENT_INK)
+	_cta.add_theme_color_override("font_pressed_color", MSTheme.ACCENT_INK)
 	_cta.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
 	var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
 	dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
-	dis.border_color = Color(MSTheme.RED, 0.45)
+	dis.border_color = Color(MSTheme.ACCENT, 0.45)
 	_cta.add_theme_stylebox_override("disabled", dis)
 	_cta.pressed.connect(_on_car_action)
 	MSTheme.press_feedback(_cta)
@@ -1162,17 +1162,17 @@ func _style_car_action() -> void:
 		_car_action.theme_type_variation = &"PrimaryButton"
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
+		_car_action.add_theme_color_override("font_color", MSTheme.ACCENT_INK)
 		var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
 		dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
-		dis.border_color = Color(MSTheme.RED, 0.45)  # rep lock: the outline, dimmed
+		dis.border_color = Color(MSTheme.ACCENT, 0.45)  # rep lock: the outline, dimmed
 		_car_action.add_theme_stylebox_override("disabled", dis)
 		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
 	else:
 		_car_action.theme_type_variation = &"PrimaryButton"  # SELECT / BUY: the gold pill, no outlined box
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
+		_car_action.add_theme_color_override("font_color", MSTheme.ACCENT_INK)
 
 
 ## Underlined tab: icon + label, quiet until active (red underline, set by _show_page).
@@ -1322,7 +1322,7 @@ func _upgrade_card(part: String) -> Button:
 	card.add_child(rule)
 	var edge := ColorRect.new()  # the guided row's red edge
 	edge.name = "Edge"
-	edge.color = MSTheme.RED
+	edge.color = MSTheme.ACCENT
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	edge.anchor_bottom = 1.0
 	edge.offset_right = 4.0
@@ -1408,7 +1408,7 @@ func _upgrade_card(part: String) -> Button:
 	cta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var pill := PanelContainer.new()  # the buy target is button-shaped: a gold-edged pill under the price
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var psb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.RED, 0.14), MSTheme.RED, 2)
+	var psb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.ACCENT, 0.14), MSTheme.ACCENT, 2)
 	psb.set_corner_radius_all(MSTheme.px(10))
 	psb.content_margin_left = float(MSTheme.px(14))
 	psb.content_margin_right = float(MSTheme.px(14))
@@ -1633,7 +1633,7 @@ func refresh(state: Dictionary) -> void:
 			rb.set_meta("on", on)
 			rb.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], on)
 		if on:  # selected: a gold wash behind the tile and a gold ring round the wheel
-			rb.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.RED, 0.16)))
+			rb.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.ACCENT, 0.16)))
 		else:
 			rb.remove_theme_stylebox_override("normal")
 		var ink: Color = MSTheme.PEARL if on else MSTheme.TITANIUM
@@ -1943,7 +1943,7 @@ func _refresh_strip(state: Dictionary) -> void:
 		var b: Button = c["button"]
 		var current: bool = id == cur
 		if current:  # unmistakable: an accent outline round the shown car's card
-			var cur_sb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.RED, 0.12), MSTheme.RED, 3)
+			var cur_sb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.ACCENT, 0.12), MSTheme.ACCENT, 3)
 			cur_sb.content_margin_left = 0.0
 			cur_sb.content_margin_right = 0.0
 			b.add_theme_stylebox_override("normal", cur_sb)
@@ -2058,11 +2058,11 @@ func _sync_finish(finish: String) -> void:
 		var b: Button = _finish_buttons[f]
 		var on: bool = f == finish
 		if on:
-			b.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.RED, 0.2)))
+			b.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.ACCENT, 0.2)))
 		else:
 			b.remove_theme_stylebox_override("normal")
 		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-			b.add_theme_color_override(c, MSTheme.RED if on else MSTheme.TITANIUM)
+			b.add_theme_color_override(c, MSTheme.ACCENT if on else MSTheme.TITANIUM)
 
 
 func _sync_swatches(paint: Color) -> void:
@@ -2074,7 +2074,7 @@ func _sync_swatches(paint: Color) -> void:
 		var side: float = b.custom_minimum_size.x
 		b.add_theme_stylebox_override("normal", _ring(side, MSTheme.PEARL) if on else StyleBoxEmpty.new())
 		b.add_theme_stylebox_override("hover", _ring(side, MSTheme.PEARL if on else MSTheme.tint(MSTheme.PEARL, 0.45)))
-		b.add_theme_stylebox_override("pressed", _ring(side, MSTheme.RED))
+		b.add_theme_stylebox_override("pressed", _ring(side, MSTheme.ACCENT))
 
 
 ## Round 3 px ring (no fill) round a swatch cell: the chosen paint wears it.
@@ -2138,7 +2138,7 @@ static func _disc(px: int, col: Color, on: bool = false) -> ImageTexture:
 			elif on:
 				var ring: float = clampf(1.0 - absf(r - 0.97) / aa, 0.0, 1.0)
 				if ring > 0.0:
-					img.set_pixel(x, y, Color(MSTheme.RED.r, MSTheme.RED.g, MSTheme.RED.b, ring))
+					img.set_pixel(x, y, Color(MSTheme.ACCENT.r, MSTheme.ACCENT.g, MSTheme.ACCENT.b, ring))
 	return ImageTexture.create_from_image(img)
 
 

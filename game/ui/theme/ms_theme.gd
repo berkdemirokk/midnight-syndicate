@@ -10,8 +10,8 @@ extends RefCounted
 const GRAPHITE: Color = Color(0.063, 0.071, 0.086)  ## #101216 base
 const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
 const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
-static var RED: Color = Color(0.788, 0.635, 0.353)  ## #C9A25A champagne gold (owner target 2026-12-12): THE accent, kept under its old name RED so every screen follows; real red is DANGER
-static var RED_DEEP: Color = Color(0.612, 0.486, 0.247)  ## #9C7C3F pressed gold
+const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: danger-adjacent HUD marks (minimap arrow, redline, touch), pursuit. NOT the brand accent: see ACCENT
+const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #9C7C3F pressed gold
 const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
 const PEARL: Color = Color(0.953, 0.937, 0.906)  ## #F3EFE7 warm white: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
@@ -22,7 +22,7 @@ const GOOD: Color = GO  ## the release HUD's name for "ahead" (lap delta); DANGE
 # Old names, kept so every screen picks up the brand without a rewrite.
 const BG: Color = GRAPHITE
 const PANEL_BG: Color = Color(0.094, 0.106, 0.129, 0.90)
-static var CYAN: Color = RED
+const CYAN: Color = RED
 const MAGENTA: Color = PEARL
 const AMBER: Color = GOLD
 const DANGER: Color = Color(1.0, 0.329, 0.251)  ## #FF5440 redline, wrong way, busted
@@ -55,7 +55,7 @@ const SAFE_MARGIN_PX: float = 24.0
 ## about 0.36 pt per px, so 44 pt is 124 px and 11 pt text is 30 px. Desktop keeps the base sizes (boost 1.0).
 const PHONE_BOOST: float = 1.5
 const PHONE_BUTTON_H: float = 124.0  ## 44.6 pt on a 393 pt tall iPhone screen
-static var PRIMARY_FILL: Color = RED
+const PRIMARY_FILL: Color = RED
 const PLATE_BG: Color = Color(0.039, 0.043, 0.051, 0.74)  ## backing plate under HUD clusters, readable on bright signage
 
 # UI system 2026-12-08 (docs/ui/UI_SYSTEM.md). Type scale in base px at 1080 px; px() lifts it 1.5x on a phone.
@@ -95,22 +95,38 @@ const FONT_FILES: Dictionary = {
 	"ui_light": ["Inter-Variable.ttf", 300],
 }
 
-## The one accent token (director trial 2026-12-12): "gold" (champagne, the default) or "green" (phosphor). Every screen
-## reads MSTheme.RED, so switching it before the UI is built re-colours the whole game; the theme is rebuilt.
+## Brand accent presets (director #009; NOT owner-approved yet, gold stays the default). ACCENT is only for primary actions,
+## the selected state, progress and active controls. Danger / police / redline stay RED and DANGER, warning stays amber,
+## success GO, locked STEEL, currency GOLD: the semantic tokens below do not follow the accent.
 const ACCENTS: Dictionary = {
-	"gold": [Color(0.788, 0.635, 0.353), Color(0.612, 0.486, 0.247), Color(0.87, 0.73, 0.45)],
-	"green": [Color(0.298, 0.867, 0.431), Color(0.173, 0.620, 0.263), Color(0.514, 0.949, 0.604)],
+	"gold": {"accent": Color(0.788, 0.635, 0.353), "deep": Color(0.612, 0.486, 0.247), "hover": Color(0.87, 0.73, 0.45), "ink": Color(0.063, 0.071, 0.086)},
+	"lime": {"accent": Color(0.776, 0.945, 0.208), "deep": Color(0.545, 0.690, 0.122), "hover": Color(0.851, 0.984, 0.396), "ink": Color(0.063, 0.071, 0.078)},  ## Acid Lime #C6F135, Carbon #101214 label
 }
-static var accent_hover: Color = Color(0.87, 0.73, 0.45)
+static var ACCENT: Color = Color(0.788, 0.635, 0.353)
+static var ACCENT_DEEP: Color = Color(0.612, 0.486, 0.247)
+static var ACCENT_HOVER: Color = Color(0.87, 0.73, 0.45)
+static var ACCENT_INK: Color = Color(0.063, 0.071, 0.086)  ## the dark label on a filled accent bar
+static var accent_name: String = "gold"
+
+# Semantic tokens: one meaning each. primary and selected follow the accent; the rest never do.
+static var PRIMARY: Color = ACCENT
+static var SELECTED: Color = ACCENT
+const SUCCESS: Color = GO
+const WARNING: Color = Color(0.980, 0.690, 0.200)  ## amber: caution, low fuel
+const LOCKED: Color = STEEL
+const CURRENCY: Color = GOLD
 
 
 static func set_accent(name: String) -> void:
-	var a: Array = ACCENTS.get(name, ACCENTS["gold"])
-	RED = a[0]
-	RED_DEEP = a[1]
-	accent_hover = a[2]
-	CYAN = RED
-	PRIMARY_FILL = RED
+	var key: String = "lime" if name == "green" else name
+	var a: Dictionary = ACCENTS.get(key, ACCENTS["gold"])
+	accent_name = key if ACCENTS.has(key) else "gold"
+	ACCENT = a["accent"]
+	ACCENT_DEEP = a["deep"]
+	ACCENT_HOVER = a["hover"]
+	ACCENT_INK = a["ink"]
+	PRIMARY = ACCENT
+	SELECTED = ACCENT
 	_theme = null
 	_textures.clear()
 
@@ -358,7 +374,7 @@ static func check_texture(px: int, filled: bool) -> ImageTexture:
 		for x: int in px:
 			var edge: bool = x < FOCUS_PX or y < FOCUS_PX or x >= px - FOCUS_PX or y >= px - FOCUS_PX
 			if filled:
-				img.set_pixel(x, y, RED)
+				img.set_pixel(x, y, ACCENT)
 			elif edge:
 				img.set_pixel(x, y, tint(TITANIUM, 0.7))
 	if filled:
@@ -468,9 +484,9 @@ static func build() -> Theme:
 	# Secondary buttons: a soft warm-white wash, no outline (a frame round every control is the old look); hover and
 	# press draw the red edge on the left.
 	var b_normal: StyleBoxFlat = box(tint(PEARL, 0.07), Color(0, 0, 0, 0), 0)
-	var b_hover: StyleBoxFlat = box(tint(PEARL, 0.13), RED, 0)
+	var b_hover: StyleBoxFlat = box(tint(PEARL, 0.13), ACCENT, 0)
 	b_hover.border_width_left = 4
-	var b_pressed: StyleBoxFlat = box(tint(RED, 0.28), RED, 0)
+	var b_pressed: StyleBoxFlat = box(tint(ACCENT, 0.28), ACCENT, 0)
 	b_pressed.border_width_left = 4
 	var b_disabled: StyleBoxFlat = box(DISABLED_BG, tint(STEEL, 0.18))
 	var b_focus := StyleBoxFlat.new()
@@ -500,10 +516,10 @@ static func build() -> Theme:
 
 	# Primary call to action: solid racing red, pearl label. One per screen (PLAY, START, NEXT EVENT).
 	th.set_type_variation("PrimaryButton", "Button")
-	# Primary call to action (V2, director #008): an edge-lit angled outline on a dark scrim, strong label; no gold slab.
-	var p_norm: StyleBoxFlat = box(tint(GRAPHITE, 0.62), RED, 2)
-	var p_hover: StyleBoxFlat = box(tint(RED, 0.30), accent_hover, 2)
-	var p_press: StyleBoxFlat = box(tint(RED, 0.5), RED, 2)
+	# Primary call to action (V2 #009): a filled accent bar, angled, with a dark label. Secondary buttons stay plain.
+	var p_norm: StyleBoxFlat = box(ACCENT, ACCENT, 0)
+	var p_hover: StyleBoxFlat = box(ACCENT_HOVER, ACCENT_HOVER, 0)
+	var p_press: StyleBoxFlat = box(ACCENT_DEEP, ACCENT_DEEP, 0)
 	for sb: StyleBoxFlat in [p_norm, p_hover, p_press]:
 		sb.skew = Vector2(0.16, 0.0)
 		sb.corner_radius_top_right = 0
@@ -512,11 +528,11 @@ static func build() -> Theme:
 	th.set_stylebox("hover", "PrimaryButton", p_hover)
 	th.set_stylebox("pressed", "PrimaryButton", p_press)
 	th.set_stylebox("disabled", "PrimaryButton", b_disabled)
-	th.set_color("font_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_color", "PrimaryButton", PEARL)
-	th.set_color("font_pressed_color", "PrimaryButton", PEARL)
-	th.set_color("font_focus_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_pressed_color", "PrimaryButton", PEARL)
+	th.set_color("font_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_hover_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_pressed_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_focus_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_hover_pressed_color", "PrimaryButton", ACCENT_INK)
 	th.set_color("font_disabled_color", "PrimaryButton", tint(STEEL, 0.7))
 
 	# Quiet text button (BACK, links): no plate until hovered.
@@ -555,7 +571,7 @@ static func build() -> Theme:
 	slider_bg.content_margin_bottom = 3.0
 	slider_bg.content_margin_left = 0.0
 	slider_bg.content_margin_right = 0.0
-	var slider_fill: StyleBoxFlat = card(RED, Color(0, 0, 0, 0), 0)
+	var slider_fill: StyleBoxFlat = card(ACCENT, Color(0, 0, 0, 0), 0)
 	slider_fill.content_margin_top = 3.0
 	slider_fill.content_margin_bottom = 3.0
 	slider_fill.content_margin_left = 0.0
@@ -591,7 +607,7 @@ static func build() -> Theme:
 	for sb_name: String in ["VScrollBar", "HScrollBar"]:
 		var styles: Dictionary = {
 			"scroll": tint(TITANIUM, 0.06), "grabber": tint(TITANIUM, 0.35),
-			"grabber_highlight": tint(PEARL, 0.6), "grabber_pressed": RED,
+			"grabber_highlight": tint(PEARL, 0.6), "grabber_pressed": ACCENT,
 		}
 		for key: String in styles:
 			var sb: StyleBoxFlat = card(styles[key], Color(0, 0, 0, 0), 0)

@@ -17,7 +17,7 @@ const BOLT_UNITS: Array[Vector2] = [Vector2(0.18, -0.55), Vector2(-0.22, 0.08), 
 	Vector2(-0.18, 0.55), Vector2(0.24, -0.06), Vector2(-0.02, -0.06)]  ## in units of the bolt size, from its centre
 
 ## Colour tiers of the tank (kept for the tests and the garage; the HUD itself colours by state, see state_colour).
-static var TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.RED]
+const TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.RED]
 
 var size_px: Vector2 = Vector2(40.0, 150.0)  ## the whole cell, bolt included
 var amount: float = 0.0
