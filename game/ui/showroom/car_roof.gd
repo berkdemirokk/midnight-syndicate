@@ -19,6 +19,10 @@ const CARBON_CLEAR_ROUGHNESS: float = 0.45
 const CARBON_SPECULAR: float = 0.4
 const GLASS_SPECULAR: float = 0.12  ## a raked windscreen under a softbox: the race value turned it into a pale plate
 const GLASS_ROUGHNESS: float = 0.1
+## Headlamp emission in the showroom (race value 2.6, past the clip): Aurelion's lamp is one long strip across the nose and
+## read as a white bar painted on the hood; it keeps a lit but unclipped strip. Others: a bright lens that still has detail.
+const LAMP_CAP_DEFAULT: float = 1.5
+const LAMP_CAP: Dictionary = {"bosfor_yildirim": 0.55}
 
 static var _meshes: Dictionary = {}  ## car id -> split ArrayMesh (shared by every instance)
 static var _material: StandardMaterial3D = null
@@ -29,7 +33,7 @@ static var _material: StandardMaterial3D = null
 static func apply(car: Node, car_id: String) -> void:
 	if car == null:
 		return
-	_tune_surfaces(car)
+	_tune_surfaces(car, car_id)
 	if not ZONES.has(car_id):
 		return
 	var lod0: Node = car.get_node_or_null("LOD0")
@@ -50,18 +54,21 @@ static func apply(car: Node, car_id: String) -> void:
 static var _tuned: Dictionary = {}  ## source material -> showroom copy
 
 
-static func _tune_surfaces(car: Node) -> void:
+static func _tune_surfaces(car: Node, car_id: String) -> void:
 	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null or mi.is_in_group("showroom_tuned"):
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
-			if m == null or (m.resource_name != "M_Carbon" and m.resource_name != "M_Glass"):
+			if m == null or not ["M_Carbon", "M_Glass", "M_LightFront"].has(m.resource_name):
 				continue
-			if not _tuned.has(m):
+			var key: String = "%d:%s" % [m.get_instance_id(), car_id if m.resource_name == "M_LightFront" else ""]
+			if not _tuned.has(key):
 				var t: StandardMaterial3D = m.duplicate() as StandardMaterial3D
-				if m.resource_name == "M_Carbon":
+				if m.resource_name == "M_LightFront":
+					t.emission_energy_multiplier = float(LAMP_CAP.get(car_id, LAMP_CAP_DEFAULT))
+				elif m.resource_name == "M_Carbon":
 					t.clearcoat = CARBON_CLEAR
 					t.clearcoat_roughness = CARBON_CLEAR_ROUGHNESS
 					t.roughness = maxf(t.roughness, 0.5)
@@ -69,8 +76,8 @@ static func _tune_surfaces(car: Node) -> void:
 				else:
 					t.metallic_specular = GLASS_SPECULAR
 					t.roughness = maxf(t.roughness, GLASS_ROUGHNESS)
-				_tuned[m] = t
-			mi.set_surface_override_material(s, _tuned[m])
+				_tuned[key] = t
+			mi.set_surface_override_material(s, _tuned[key])
 		mi.add_to_group("showroom_tuned")
 
 
