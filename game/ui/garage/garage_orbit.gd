@@ -40,6 +40,15 @@ var dist: float = 4.6
 var _yaw_t: float = -2.5
 var _pitch_t: float = 12.0
 var _dist_t: float = 4.6
+## Idle cinematic drift on top of the pose (x yaw rad, y pitch deg, z dist fraction): fades in after IDLE_START_S with no input,
+## out at once on a touch, and never moves while a preset eases. garage.gd adds it to the camera, not to the fitted pose.
+const SWAY_YAW_RAD: float = 0.05
+const SWAY_PITCH_DEG: float = 0.9
+const SWAY_DIST: float = 0.018
+const SWAY_PERIOD_S: float = 19.0
+var sway: Vector3 = Vector3.ZERO
+var _sway_t: float = 0.0
+var _sway_gain: float = 0.0
 var _yaw_vel: float = 0.0
 var _pitch_vel: float = 0.0
 var _idle: float = 0.0
@@ -163,6 +172,11 @@ func is_idle_spinning() -> bool:
 
 func step(delta: float) -> void:
 	_idle += delta
+	var calm: bool = is_idle_spinning() and not _preset_active and Settings.reduced_motion != "off"
+	_sway_gain = lerpf(_sway_gain, 1.0 if calm else 0.0, 1.0 - exp(-(0.5 if calm else 6.0) * delta))
+	_sway_t += delta
+	var ph: float = TAU * _sway_t / SWAY_PERIOD_S
+	sway = Vector3(sin(ph) * SWAY_YAW_RAD, sin(ph * 0.7 + 1.1) * SWAY_PITCH_DEG, sin(ph * 0.5 + 0.4) * SWAY_DIST) * _sway_gain
 	if _preset_active:
 		_preset_t = minf(_preset_t + delta / PRESET_SECONDS, 1.0)
 		var e: float = smoothstep(0.0, 1.0, _preset_t)

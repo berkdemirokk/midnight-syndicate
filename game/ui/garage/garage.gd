@@ -12,12 +12,13 @@ const CAR_Y: float = 0.065  ## turntable plate top, from garage_layout.json
 const CAR_TURN: float = PI  ## the car model faces +Z in Godot; the garage stand faces -Z
 const CAMERA_FOV: float = 46.0  ## vertical: about a 35 mm lens, a moderate wide. The front view stands close, so it is framed smaller (FIT_FILL)
 const LOOK_SHIFT_M: float = 0.0  ## centred car: the stats column (left) and the configurator (right) frame it
-const TURN_RATE: float = 0.12  ## rad/s of the turntable once idle spin is on
+const TURN_RATE: float = 0.08  ## rad/s of the turntable once idle spin is on
 const TURN_EASE: float = 1.5  ## 1/s, how fast the turntable reaches its speed
 const KEY_ORBIT_RATE: float = 1.4  ## rad/s while steer keys are held
 const KEY_ZOOM_RATE: float = 0.6  ## fraction per second while accelerate or brake is held
 const STAGE_SCRIPT: Script = preload("res://ui/showroom/showroom_stage.gd")
 const GARAGE_ROOM: Script = preload("res://ui/showroom/garage_gallery.gd")  ## wave 5: concrete and glass gallery, mezzanine, window skyline, sign wall, softboxes
+const CAR_ROOF: Script = preload("res://ui/showroom/car_roof.gd")  ## car-specific roof panel (Kagero: satin carbon)
 const ORBIT_MIN_DIST: float = 3.6  ## studio has no walls: the orbit may pull back further than the old room allowed
 const ORBIT_MAX_DIST: float = 8.4  ## the gallery is 21 m wide and 10.5 m behind the car: the camera stays inside
 const TURNTABLE_R: float = 2.85
@@ -29,7 +30,7 @@ const DOUBLE_TAP_PX: float = 40.0
 const KEY_ENERGY: float = 1.2  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
 const KEY_COLOUR: Color = Color(1.0, 0.96, 0.92)  ## near white: a cool key turns the red paint into navy
-const FILL_ENERGY: float = 0.5  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
+const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
 const FILL_PITCH_DEG: float = -30.0
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
@@ -39,21 +40,21 @@ const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 const RIM_ENERGY: float = 0.6
 ## Stage (2026-12-08, lane B round 4): one soft shadowless spot straight down on the turntable. The plate was the
 ## darkest thing near the car; the pool lifts the stage off the floor and draws a soft highlight along the roof and deck.
-const STAGE_ENERGY: float = 2.2
+const STAGE_ENERGY: float = 1.2
 const STAGE_SPECULAR: float = 0.45
 const STAGE_HEIGHT_M: float = 5.5
 const STAGE_ANGLE_DEG: float = 34.0  ## the pool reaches about the turntable edge (2.85 m) at the floor
-const STAGE_COLOUR: Color = Color(1.0, 0.97, 0.93)
+const STAGE_COLOUR: Color = Color(0.94, 0.96, 1.0)
 ## The lit pool on the plate itself is the floor shader's pad (albedo + a little emission), so it reads on Low too and
 ## adds no light on the car. Round 4 had the pad at (0.22, 0.24, 0.3) over the default 4.5 m radius: wider than the
 ## 2.85 m plate, so no pool shape showed. A warm pad that falls off inside the plate draws the lit stage.
-const STAGE_POOL_COLOUR: Color = Color(1.0, 0.95, 0.88)
-const STAGE_POOL_COLOUR_LOW: Color = Color(1.25, 1.19, 1.1)  ## no mirror and no stage spot on Low: a brighter pad
+const STAGE_POOL_COLOUR: Color = Color(0.5, 0.54, 0.62)  ## cool graphite pad (the warm pad read as a brown disc)
+const STAGE_POOL_COLOUR_LOW: Color = Color(0.9, 0.95, 1.05)  ## no mirror and no stage spot on Low: a brighter pad
 const STAGE_POOL_RADIUS_M: float = 1.9
 const RIM_SPECULAR: float = 0.5
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
 const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
-const PROBE_INTENSITY: float = 3.0  ## the paint's gloss is the probe: soft light strips above, a lit floor below
+const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: soft light strips above, a lit floor below
 ## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
 ## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
 ## drew clipped blobs on the hood, so the probe gets its own feathered ceiling strips instead (the room's stay in the
@@ -64,7 +65,7 @@ const PROBE_FLOOR_LEVEL: float = 0.22  ## unshaded, sRGB: about 0.04 linear, a l
 const PROBE_FLOOR_EDGE: float = 0.35  ## the floor falls to this share of the level at its rim
 const PROBE_FLOOR_M: float = 26.0
 const PROBE_STRIP_X: Array[float] = [-2.2, 0.0, 2.2]  ## m off the car's centre line
-const PROBE_STRIP_SIZE: Vector2 = Vector2(1.4, 9.0)  ## across, along the car at rest; the softbox feathers its own edges
+const PROBE_STRIP_SIZE: Vector2 = Vector2(1.0, 9.0)  ## across, along the car at rest; the softbox feathers its own edges
 const PROBE_STRIP_ENERGY: float = 2.5
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const PLATE_ROUGHNESS: float = 0.22  ## Medium and High: polished plate, the planar mirror carries the car
@@ -395,6 +396,7 @@ func _spawn_car() -> void:
 	car.paint_colour = BrandPaint.for_car(car_id)  # the player's paint, else the maker's
 	car.rotation.y = CAR_TURN
 	_pivot.add_child(car)
+	CAR_ROOF.apply(car, car_id)
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
@@ -748,7 +750,7 @@ func _pose_xform(yaw: float, pitch: float, dist: float, sh: Vector2) -> Transfor
 
 
 func _update_camera() -> void:
-	_camera.global_transform = _pose_xform(orbit.yaw, orbit.pitch, orbit.dist, _shift)
+	_camera.global_transform = _pose_xform(orbit.yaw + orbit.sway.x, orbit.pitch + orbit.sway.y, orbit.dist * (1.0 + orbit.sway.z), _shift)
 
 
 func _keyboard_orbit(delta: float) -> void:
