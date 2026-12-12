@@ -40,7 +40,7 @@ const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 const PAGE_KEYS: Dictionary = {"paint": "garage.tab_paint", "rims": "garage.tab_rims", "upgrades": "garage.tab_upgrades"}
 const MARGIN_PX: float = 40.0
 const TOP_BAR_H: float = 64.0
-const LEFT_W: float = 240.0  ## phone identity column (240: the compact stat card gives the car more width, lead 2026-12-08), before MSTheme.px (the phone stat block sits right of it, not under the car)
+const LEFT_W: float = 224.0  ## phone identity column (240: the compact stat card gives the car more width, lead 2026-12-08), before MSTheme.px (the phone stat block sits right of it, not under the car)
 const PANEL_W: float = 400.0  ## right panel, before MSTheme.px (460 kept the car under half the width; the brief is 55-60 %)
 const PANEL_W_PHONE: float = 348.0  ## phone: 4 swatches of 124 px + gaps = 522 px; the car gets the rest
 const PANEL_PAD_PX: float = 64.0  ## the right panel's own padding on top of PANEL_W (its plate is this much wider)
@@ -291,7 +291,7 @@ func _section(key: String, px: int) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", MSTheme.GRID_PX)
-	row.add_child(ICON.new("slashes", float(px) * 0.9, MSTheme.RED))
+	row.add_child(ICON.new("slashes", float(px) * 0.9, MSTheme.TITANIUM))
 	row.add_child(_keyed_label(key, "tracked", px, MSTheme.TITANIUM))
 	return row
 
@@ -341,7 +341,7 @@ func _plain(c: Color) -> StyleBoxFlat:
 func _tab_box(h: float, fh: float, active: bool, hover: bool, rule: bool) -> StyleBoxFlat:
 	var sb: StyleBoxFlat = _plain(MSTheme.tint(MSTheme.PEARL, 0.05) if hover else Color(0, 0, 0, 0))
 	sb.border_width_bottom = 4 if active else (1 if rule else 0)
-	sb.border_color = MSTheme.RED if active else MSTheme.BORDER
+	sb.border_color = MSTheme.PEARL if active else MSTheme.BORDER
 	sb.content_margin_left = float(MSTheme.px(8 if rule else 14))
 	sb.content_margin_right = float(MSTheme.px(8 if rule else 14))
 	sb.content_margin_top = maxf(h - fh * 1.3 - float(MSTheme.px(12)), 0.0) * (0.4 if not rule else 1.0)  # the camera row sits nearer the bar line of BACK and the gear
@@ -509,7 +509,7 @@ func _build_identity(ins: Vector4) -> void:
 	tick.custom_minimum_size = Vector2(float(MSTheme.px(5)), float(MSTheme.px(26)))
 	tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tsb: StyleBoxFlat = _plain(MSTheme.RED)
+	var tsb: StyleBoxFlat = _plain(MSTheme.PEARL)
 	tsb.skew = Vector2(-0.35, 0.0)
 	tick.add_theme_stylebox_override("panel", tsb)
 	class_row.add_child(tick)
@@ -555,8 +555,8 @@ func _build_identity(ins: Vector4) -> void:
 	_car_action.focus_mode = Control.FOCUS_ALL
 	_car_action.pressed.connect(_on_car_action)
 	# a wash with the red edge: secondary to RACE, never a frame
-	_car_action.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.07), MSTheme.RED, 4))
-	_car_action.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.14), MSTheme.RED, 4))
+	_car_action.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.07), MSTheme.PEARL, 4))
+	_car_action.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.PEARL, 0.14), MSTheme.PEARL, 4))
 	_car_action.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.RED, 0.3), MSTheme.RED, 4))
 	_car_action.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL + 2)))
 	_car_action.add_theme_color_override("font_color", MSTheme.PEARL)
@@ -613,7 +613,7 @@ func _build_stats(box: Container) -> void:
 		bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
-		bar.add_theme_stylebox_override("fill", _fill_box(MSTheme.RED))
+		bar.add_theme_stylebox_override("fill", _fill_box(MSTheme.PEARL))
 		holder.add_child(bar)
 		row.add_child(holder)
 		box.add_child(line)
@@ -807,7 +807,7 @@ func _strip_card(id: String) -> void:
 	b.add_child(inner)
 	var mark := ColorRect.new()  # the red underline of the current car
 	mark.name = "Mark"
-	mark.color = MSTheme.RED
+	mark.color = MSTheme.PEARL
 	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mark.anchor_left = 0.12
 	mark.anchor_right = 0.88
@@ -1115,7 +1115,7 @@ func _upgrade_card(part: String) -> Button:
 	badge.custom_minimum_size = Vector2(float(MSTheme.px(6)), float(MSTheme.px(24)))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bsb: StyleBoxFlat = _plain(MSTheme.RED)
+	var bsb: StyleBoxFlat = _plain(MSTheme.PEARL)
 	bsb.skew = Vector2(-0.35, 0.0)
 	badge.add_theme_stylebox_override("panel", bsb)
 	badge.visible = false
@@ -1153,7 +1153,7 @@ func _upgrade_card(part: String) -> Button:
 	var price := MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GOLD)
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(price)
-	var cta := MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.RED)
+	var cta := MSTheme.make_label("", "bold", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.PEARL)
 	cta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(cta)
 	card.pressed.connect(_on_buy_pressed.bind(part))
@@ -1198,7 +1198,7 @@ func _build_confirm() -> void:
 	card.add_child(col)
 	var head := HBoxContainer.new()  # the one red accent: a slanted tick before the caption
 	head.add_theme_constant_override("separation", MSTheme.GRID_PX)
-	head.add_child(ICON.new("slashes", float(MSTheme.px(18)) * 0.9, MSTheme.RED))
+	head.add_child(ICON.new("slashes", float(MSTheme.px(18)) * 0.9, MSTheme.TITANIUM))
 	head.add_child(_keyed_label("garage.confirm_title", "tracked", MSTheme.px(MSTheme.TYPE_LABEL - 2), MSTheme.STEEL))
 	col.add_child(head)
 	_confirm_item = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_TITLE + 4), MSTheme.PEARL)
@@ -1579,7 +1579,7 @@ func _refresh_parts(state: Dictionary) -> void:
 			price.text = RaceHUD.money(cost)
 			buy.disabled = false
 			cta.text = GarageText.t("garage.buy")
-			cta.add_theme_color_override("font_color", MSTheme.RED)
+			cta.add_theme_color_override("font_color", MSTheme.PEARL)
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
 			delta.text = _part_delta(part, state)
 
@@ -1786,7 +1786,7 @@ func _gain_fill(on: bool) -> StyleBox:
 
 ## Level segments: pearl when earned (red on the lit row), a faint track otherwise.
 func _pip_on(lit: bool = false) -> StyleBoxFlat:
-	return MSTheme.card(MSTheme.RED if lit else MSTheme.PEARL, Color(0, 0, 0, 0), 0)
+	return MSTheme.card(MSTheme.PEARL, Color(0, 0, 0, 0), 0)
 
 
 func _pip_off(_lit: bool = false) -> StyleBoxFlat:

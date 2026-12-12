@@ -365,7 +365,7 @@ func _build_foreground() -> void:
 	# Wallet: REP with its unlock bar, cash, stars, on one slim plate; the whole plate opens the profile card.
 	var pstrip := PanelContainer.new()
 	pstrip.name = "ProfileStrip"
-	var psb: StyleBoxFlat = MSTheme.box(MSTheme.tint(MSTheme.GRAPHITE, 0.62), MSTheme.BORDER)
+	var psb: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
 	psb.content_margin_left = MSTheme.px(22)
 	psb.content_margin_right = MSTheme.px(22)
 	psb.content_margin_top = MSTheme.px(6)
@@ -411,6 +411,10 @@ func _build_foreground() -> void:
 	_rep_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rep_bar.max_value = 1.0
 	_rep_bar.step = 0.0
+	var rep_fill: StyleBoxFlat = MSTheme.card(MSTheme.PEARL, Color(0, 0, 0, 0), 0)
+	rep_fill.content_margin_top = 2.0
+	rep_fill.content_margin_bottom = 2.0
+	_rep_bar.add_theme_stylebox_override("fill", rep_fill)  # red is kept for PLAY
 	rep_side.add_child(_rep_bar)
 	_stat_divider(strip)
 	var cash_box: VBoxContainer = _stat_box(strip, "results.reward_cash")
@@ -434,29 +438,15 @@ func _build_foreground() -> void:
 	col.offset_bottom = -eyb
 	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	_fg.add_child(col)
-	var grid := GridContainer.new()
+	var grid := VBoxContainer.new()  # the nav list: icon + display type + a hairline, no picture tiles crowding the car
 	grid.name = "Menu"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", MSTheme.px(MSTheme.SP_S))
-	grid.add_theme_constant_override("v_separation", MSTheme.px(MSTheme.SP_S))
+	grid.add_theme_constant_override("separation", 0)
 	col.add_child(grid)
-	var tile_h: float = maxf(MSTheme.px(TILE_H), MSTheme.button_h())
-	_career_btn = _tile(grid, "menu.career", EventSelect.THUMB_DIR + "bogaz_sunset.jpg", _on_career, tile_h)
-	_quick_btn = _tile(grid, "menu.quick_race", EventSelect.THUMB_DIR + "city_night.jpg", _on_quick_race, tile_h)
-	_garage_btn = _tile(grid, "menu.garage", "", _on_garage, tile_h)
-	_pursuit_btn = _tile(grid, "menu.pursuit", EventSelect.THUMB_DIR + "maslak_night.jpg", _on_pursuit, tile_h)
-	_garage_art = TextureRect.new()  # the player's car, refreshed with the stats
-	_garage_art.name = "CarArt"
-	_garage_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_garage_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_garage_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_garage_art.show_behind_parent = true
-	_garage_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_garage_art.offset_left = MSTheme.px(30)
-	_garage_art.offset_bottom = -tile_h * 0.22
-	_garage_btn.add_child(_garage_art)
-	_garage_btn.move_child(_garage_art, 1)  # over the graphite ground, under the caption shade
-	_police_band(_pursuit_btn)
+	var tile_h: float = maxf(MSTheme.button_h(), NAV_H_PX)
+	_career_btn = _tile(grid, "menu.career", "career", _on_career, tile_h)
+	_quick_btn = _tile(grid, "menu.quick_race", "quick", _on_quick_race, tile_h)
+	_garage_btn = _tile(grid, "menu.garage", "garage", _on_garage, tile_h)
+	_pursuit_btn = _tile(grid, "menu.pursuit", "police", _on_pursuit, tile_h)
 	for b: Button in [_career_btn, _quick_btn, _garage_btn, _pursuit_btn]:
 		_intro_items.append(b)
 	var spring2 := Control.new()
@@ -495,7 +485,7 @@ func _build_foreground() -> void:
 	_race_btn = Button.new()
 	_race_btn.name = "Play"
 	_race_btn.theme_type_variation = &"PrimaryButton"
-	_race_btn.custom_minimum_size = Vector2(0.0, maxf(MSTheme.px(PLAY_H), MSTheme.button_h() * 1.3))
+	_race_btn.custom_minimum_size = Vector2(0.0, maxf(MSTheme.px(PLAY_H) * 0.9, MSTheme.button_h() * 1.15))
 	_race_btn.add_theme_font_override("font", MSTheme.font("slant"))
 	_race_btn.add_theme_font_size_override("font_size", MSTheme.px(52))
 	_race_btn.pressed.connect(func() -> void: UiSounds.click())
@@ -540,7 +530,7 @@ func _build_foreground() -> void:
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(plate)
 	_intro_items.append(plate)
-	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.RED, true)
+	_car_class = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.TITANIUM, true)
 	_car_name = BrandBadge.new(MSTheme.px(MSTheme.TYPE_DISPLAY), MSTheme.px(15), MSTheme.px(22), false)
 	plate.add_child(_car_name)
 	_car_name.model_label().clip_text = false  # the hero name is never cut
@@ -552,13 +542,12 @@ func _build_foreground() -> void:
 
 	_version = MSTheme.make_label("", "tracked", 14, MSTheme.tint(MSTheme.STEEL, 0.7))
 	_version.name = "Version"
-	_version.anchor_left = 1.0
-	_version.anchor_right = 1.0
+	_version.anchor_left = 0.5
+	_version.anchor_right = 0.5
 	_version.anchor_top = 1.0
 	_version.anchor_bottom = 1.0
-	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_version.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_version.offset_right = -exr
 	_version.offset_bottom = -(ins.w + 14.0)
 	_version.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(_version)
@@ -625,64 +614,39 @@ func _link(parent: Container, key: String, handler: Callable) -> Button:
 	return b
 
 
-## Picture tile: track art filling the tile (or a graphite ground for the garage car), a shade under the caption, the
-## caption bottom left in the leaning display face. The art draws behind the button so the caption stays on top.
-func _tile(parent: Container, key: String, art: String, handler: Callable, h: float) -> Button:
+## Nav row: a line icon, the label in the leaning display face, a hairline under it. No plate, no picture: the car and the
+## city behind the menu are the picture. Hover and press wash the row; the focus ring comes from the theme.
+func _tile(parent: Container, key: String, icon: String, handler: Callable, h: float) -> Button:
 	var b := Button.new()
 	b.name = key.get_slice(".", 1).capitalize().replace(" ", "")
+	b.theme_type_variation = &"GhostButton"
 	b.custom_minimum_size = Vector2(0.0, h)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.clip_contents = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_OFF
+	b.icon = ICON.texture(icon, MSTheme.px(30), MSTheme.PEARL)
+	b.expand_icon = false
+	b.add_theme_constant_override("h_separation", MSTheme.px(20))
 	b.add_theme_font_override("font", MSTheme.font("slant"))
-	b.add_theme_font_size_override("font_size", MSTheme.px(TILE_PX))
+	b.add_theme_font_size_override("font_size", MSTheme.px(34))
 	b.add_theme_color_override("font_outline_color", MSTheme.OUTLINE)
 	b.add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
-	for st: String in ["normal", "hover", "pressed", "focus"]:
-		var sb: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), MSTheme.RED if st != "normal" else MSTheme.tint(MSTheme.PEARL, 0.18), 3 if st != "normal" else 1)
-		sb.draw_center = false
-		sb.content_margin_left = MSTheme.px(18)
-		sb.content_margin_top = h * 0.5  # the caption sits in the lower half, over the shade
-		sb.content_margin_bottom = MSTheme.px(6)
-		b.add_theme_stylebox_override(st, sb)
 	for st: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(st, MSTheme.PEARL)
-	var ground := ColorRect.new()
-	ground.color = MSTheme.GRAPHITE_3
-	ground.show_behind_parent = true
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	b.add_child(ground)
-	if art != "" and ResourceLoader.exists(art):
-		var tr := TextureRect.new()
-		tr.name = "Art"
-		tr.texture = load(art) as Texture2D
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tr.show_behind_parent = true
-		tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		b.add_child(tr)
-	var g := Gradient.new()
-	g.set_color(0, Color(MSTheme.GRAPHITE, 0.0))
-	g.set_color(1, Color(MSTheme.GRAPHITE, 0.88))
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.width = 4
-	gt.height = 64
-	gt.fill_from = Vector2(0.0, 0.0)
-	gt.fill_to = Vector2(0.0, 1.0)
-	var shade := TextureRect.new()
-	shade.name = "Shade"
-	shade.texture = gt
-	shade.stretch_mode = TextureRect.STRETCH_SCALE
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.show_behind_parent = true
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.anchor_top = 0.35
-	b.add_child(shade)
+	for st: String in ["normal", "hover", "pressed"]:
+		var sb: StyleBoxFlat = b.get_theme_stylebox(st, "GhostButton").duplicate() as StyleBoxFlat
+		sb.corner_radius_top_right = 0
+		sb.corner_radius_bottom_left = 0
+		sb.content_margin_left = MSTheme.px(10)
+		b.add_theme_stylebox_override(st, sb)
+	var rule := ColorRect.new()
+	rule.color = MSTheme.tint(MSTheme.PEARL, 0.14)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.anchor_right = 1.0
+	rule.anchor_top = 1.0
+	rule.anchor_bottom = 1.0
+	rule.offset_top = -1.0
+	b.add_child(rule)
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.pressed.connect(handler)
 	MSTheme.press_feedback(b)
@@ -690,27 +654,6 @@ func _tile(parent: Container, key: String, art: String, handler: Callable, h: fl
 	_nav_btns.append(b)
 	_text_nodes.append([b, key])
 	return b
-
-
-## Pursuit tile: a thin light bar across the top, police blue into racing red.
-func _police_band(b: Button) -> void:
-	var g := Gradient.new()
-	g.set_color(0, Color(0.25, 0.45, 1.0, 0.9))
-	g.set_color(1, MSTheme.tint(MSTheme.RED, 0.9))
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.width = 64
-	gt.height = 4
-	var band := TextureRect.new()
-	band.name = "LightBar"
-	band.texture = gt
-	band.stretch_mode = TextureRect.STRETCH_SCALE
-	band.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	band.show_behind_parent = true
-	band.anchor_right = 1.0
-	band.offset_bottom = float(MSTheme.px(6))
-	b.add_child(band)
 
 
 ## Elements fade in and rise, staggered. Runs one frame late so anchored panels have their final size and position.

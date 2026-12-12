@@ -30,12 +30,13 @@ func run() -> void:
 	GameState.record_result("wharf_sprint", 66.4, 1)
 	Settings.set_language(lang)
 	MSTheme.set_phone(true)
-	var backdrop: Node = MockRace.make_backdrop()
+	var backdrop: CanvasLayer = MockRace.make_backdrop()
 	tree.root.add_child(backdrop)
 	for sz: Vector2i in SIZES:
 		var tag: String = "%dx%d_%s" % [sz.x, sz.y, lang]
 		cap.set_size(sz.x, sz.y)
 		await cap.wait_frames(6)
+		backdrop.visible = false  # the 3D garage and the showroom must show through
 		if only == "" or only == "menu":
 			await cap.load_scene(MENU)
 			await cap.wait_seconds(3.4)
@@ -55,6 +56,7 @@ func run() -> void:
 			hud.set_active_page("upgrades")
 			await cap.wait_frames(30)
 			await cap.shot("garage_upgrades_" + tag)
+		backdrop.visible = true
 		if only == "" or only == "hud":
 			await _hud(tag, sz)
 		if only == "" or only == "results":
