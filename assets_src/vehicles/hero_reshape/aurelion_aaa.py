@@ -1044,6 +1044,18 @@ def splitter(o, lod):
         j = (i + 1) % len(pts)
         mid = (top[i] + top[j]) / 2
         carbon.add([top[i], top[j], bot[j], bot[i]], Vector((mid.x, mid.y + 2.1, 0)))
+    # Two recessed carbon fins overlap the plate and the lower lip, including LOD2's open underside.
+    for x in (-0.25, 0.25):
+        center = Vector((x, -2.225, 0.15))
+        for axis in range(3):
+            u, v = (axis + 1) % 3, (axis + 2) % 3
+            for side in (-1, 1):
+                points = []
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    d = Vector((0, 0, 0))
+                    d[axis], d[u], d[v] = side, a, b
+                    points.append(center + Vector((d.x * 0.012, d.y * 0.035, d.z * 0.038)))
+                carbon.add(points, lambda c: c - center)
     carbon.put(o["trim"], "M_Carbon", WHITE)  # the weave breaks up reflections; smooth satin or metal mirrored the room lights as white patches
     print("[aaa] splitter plate: %d faces" % len(carbon.polys))
 
