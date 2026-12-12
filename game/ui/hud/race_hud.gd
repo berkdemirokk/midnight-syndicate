@@ -1,35 +1,36 @@
 class_name RaceHUD
 extends CanvasLayer
 ## Race HUD. Reads ArcadeCar and RaceManager state and reacts to race signals; it never drives race logic.
-## Broadcast layout (heading up): top left position and a four-row standings card around the player (red edge on
-## the player's row); top centre a thin lap strip with the track name and length as a tracked caption; top right
-## lap, race clock and completion; bottom left a small round minimap; bottom right a compact tachometer ring with the
-## speed and a gear box, and a segmented vertical nitro bar beside it. With touch controls the minimap and the
-## speed cluster sit above the thumb zones in the lower corners (gauge_centres). Popups sit in the centre column on
-## graphite plates with a red edge.
+## Race-focused, nothing boxed, the middle of the screen left to the car. Three anchored zones inside the safe frame:
+## top left the place (big number, "/ 6", a small red slanted tick) with lap, race clock, best lap and delta stacked
+## under it and, while the car is slow, four standings rows; top right the round minimap; bottom right the speed
+## cluster: the speed (the biggest figure), gear, a slanted rev bar with its redline, the unit, and a slim nitro meter
+## on the right edge. Top centre a quiet progress line with the track caption (and the drift or elimination line);
+## bottom centre the transient popups (drift score, banked, wrong way, out) that slide and fade in. Type reads on soft
+## dark pools behind the two corner clusters (alpha 0.4 at most, no edge), not on plates.
+## With touch controls the speed cluster sits above the thumb zones (gauge_centres).
 ## Every displayed string is cached in _shown, so a text is reshaped only when its value changes.
 ## get_readout() returns that cache for tests and captures.
-## Draw cost: the whole HUD is painted from one canvas item (_paint). Every untextured shape (scrim, plates, gauges,
-## minimap lines) goes into one HudTris triangle array (one draw), then the disc dots (one batch), the player arrow
-## (one draw) and the text (one batch per size, font and outline: see hud_text.gd). Budget: HUD_DRAW_BUDGET.
+## Draw cost: the whole HUD is painted from one canvas item (_paint). Every untextured shape (pools, ticks, rev bar,
+## nitro meter, minimap lines) goes into one HudTris triangle array (one draw), then the disc dots (one batch), the
+## player arrow (one draw) and the text (one batch per size, font and outline: see hud_text.gd). Budget: HUD_DRAW_BUDGET.
 
 const DRIFT_BUZZ_MS: int = 25  ## haptic pulse when a drift starts (gap row 10)
 const DRIFT_BUZZ_AMP: float = 0.35
 const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whose track has no length
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
 
-## Four pixel sizes: every size is one more draw call per pass. Speed and position are the two display sizes.
-const SPEED_BIG_PX: int = 84  ## speed: three digits (widest "888") keep ~10 px from the tachometer arc; read at a glance at 200+ km/h (docs/ui/UI_SYSTEM.md)
-const BIG_PX: int = 92  ## countdown
-const MID_PX: int = 40  ## completion, clock, lap value, gear, popups, position total
-const SMALL_PX: int = 20  ## leaderboard, track line, captions, scale numbers
-const POS_PX: int = SPEED_BIG_PX  ## position: shares the speed size, so it costs no extra text batch
+## Three pixel sizes: every size is one more draw call per pass. Speed and position are the one display size.
+## SMALL_PX is 22 so a phone (hud_scale 1.4) draws it at 30.8 px, over the MSTheme.FONT_FLOOR_PX floor of 30.
+const BIG_PX: int = 92  ## speed, position, countdown
+const MID_PX: int = 40  ## lap, clock, gear, popups, position total
+const SMALL_PX: int = 22  ## standings rows, captions, track line
+const POS_PX: int = BIG_PX
 const POS_TOTAL_PX: int = MID_PX
 const PCT_PX: int = SMALL_PX
 const CLOCK_PX: int = MID_PX
 const ROW_PX: int = SMALL_PX
-const SPEED_PX: int = SPEED_BIG_PX
-const SPEED_LIFT_PX: float = 12.0  ## speed digits sit this far above the ring centre, the unit caption below
+const SPEED_PX: int = BIG_PX
 const GEAR_PX: int = MID_PX
 const DRIFT_PX: int = MID_PX
 const BANK_PX: int = MID_PX
@@ -76,50 +77,44 @@ const GO_RING_MAX: float = 380.0
 
 const LB_ROWS: int = 4
 const LB_ROW_H: float = 32.0
-const LB_W: float = 300.0
-const LB_PAD_X: float = 12.0
-const LB_NAME_X: float = 56.0
+const LB_W: float = 290.0
+const LB_NAME_X: float = 40.0
 const LB_NAME_CHARS: int = 12
-const EDGE_PX: float = 4.0  ## red edge on the player row, popups and the gear box (MSTheme.edged weight)
+const TL_X: float = 22.0  ## left axis of the top-left stack: the red tick sits to its left
+const TICK_W: float = 5.0  ## the small red slanted tick beside the place number and beside popups
+const POS_TICK_TOP_K: float = 0.24  ## tick top and bottom, as shares of the place number's line box
+const POS_TICK_BOT_K: float = 0.8
+const STACK_UP_PX: float = 12.0  ## the lap row starts this far up inside the place number's line box
+const FLASH_TRI_PX: float = 11.0  ## gained/lost marker after the place total
 
 const STRIP_W: float = 520.0
-const STRIP_H: float = 4.0
+const STRIP_H: float = 3.0
 const STRIP_Y: float = 14.0
 const STRIP_MARK_PX: float = 6.0
 const STRIP_CHECKS: Array[float] = [0.25, 0.5, 0.75]  ## checkpoint ticks on the lap strip
-const CENTRE_TOP_PX: float = 84.0
-const PURSUIT_RESERVE_PX: float = 84.0  ## room for PursuitHud's heat and goal lines (group "pursuit_hud") above the popups
-static var STRIP_TRACK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.2)
-static var STRIP_TICK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.5)
+const CENTRE_TOP_PX: float = 84.0  ## the persistent mode line (drift score, cars left) under the track caption
+const PURSUIT_RESERVE_PX: float = 84.0  ## room for PursuitHud's heat and goal lines (group "pursuit_hud") above the mode line
+static var STRIP_TRACK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.22)
+static var STRIP_TICK_COL: Color = MSTheme.tint(MSTheme.TITANIUM, 0.45)
 
-## Gauges (frame units, times hud_scale on a phone). Restrained: three small round elements in the lower corners, so the
-## car owns the middle of the frame. Phone: the minimap and the speed cluster sit above the thumb zones
-## (TouchControls.thumb_top), never over them or the car.
-const MM_R: float = 68.0  ## minimap radius
-const MM_PAD: float = 8.0
-const TACH_R: float = 92.0  ## arc radius of the tachometer: outer edge 95 meets the shift lamps' backs (101 - 6), never overlaps them
-const TACH_ARC_W: float = 6.0  ## thin arc: the speed is the element, the arc is the scale
-const TACH_PLATE_R: float = 108.0
-const GEAR_BOX_W: float = 50.0
-const GEAR_BOX_H: float = 36.0
-const GEAR_EDGE_PX: float = 3.0
-const GEAR_DY: float = 82.0  ## gear box below the ring centre, in the gap of the arc, clear of the caption
-const UNIT_DY: float = 24.0  ## unit caption below the ring centre
-const NITRO_W: float = 40.0  ## nitro bar plate: a column of blocks under a bolt, as tall as most of the speed plate
-const NITRO_H: float = TACH_PLATE_R * 1.8
-const NITRO_GAP: float = 14.0  ## between the speed plate and the nitro bar
+## Gauges (frame units, times hud_scale on a phone). The minimap sits top right; the speed cluster bottom right (on a
+## phone above the thumb zones, TouchControls.thumb_top, never over them or the car).
+const MM_R: float = 78.0  ## minimap radius
+const MM_PAD: float = 6.0
+const CL_BAR_W: float = 256.0  ## rev bar width; the speed digits and the unit caption right-align to its end
+const CL_GAP: float = 22.0  ## between the rev bar and the nitro meter
+const CL_NITRO_W: float = 40.0  ## the nitro cell (bolt wide)
+const CL_NITRO_H: float = 150.0
+const CL_W: float = CL_BAR_W + CL_GAP + CL_NITRO_W
+const CL_H: float = 172.0  ## speed digits, rev bar and unit caption
+const CL_BAR_GAP: float = 10.0  ## between the digits' box and the rev bar
+const CL_UNIT_GAP: float = 8.0  ## between the rev bar and the unit caption
 const GAUGE_GAP: float = 12.0  ## between a gauge and the thumb zones under it
-## Shift lamps around the top of the tach ring, lit as the revs climb: the car's own redline tell.
+## The speed's secondary tell: the rev bar blinks at the limiter, and a gear change lights the gear red briefly.
 const SHIFT_LIGHTS: int = 5
-const SHIFT_R: float = 3.5
-const SHIFT_SPREAD_DEG: float = 44.0
-const SHIFT_INSET: float = 7.0
-const GEAR_FLASH_DECAY: float = 4.5  ## per second: a gear change lights the box for about a fifth of a second
+const GEAR_FLASH_DECAY: float = 4.5  ## per second: a gear change lights the gear for about a fifth of a second
 
-const TOP_SCRIM_PX: float = 300.0  ## height of the dark gradient behind the top HUD clusters
-const TOP_SCRIM_ALPHA: float = 0.6
-const SCRIM_STEP_PX: int = 3  ## the gradient is stacked rects of this height, so it joins the rect batch
-const SCRIM_HOLD_AT: float = 0.75  ## the gradient holds 60 percent of its alpha here, under the lap rows
+const POOL_ALPHA: float = 0.42  ## darkest point of a pool (a radial gradient, nothing at the rim)
 const BANK_FLASH_S: float = 1.6
 const BANK_FLASH_BOOST: float = 1.6
 const WRONG_SAMPLE_S: float = 0.25
@@ -133,10 +128,12 @@ const REVERSE_MS: float = 0.5
 const SECONDARY_HIDE_KMH: float = 150.0
 const SECONDARY_SHOW_KMH: float = 140.0
 const SECONDARY_FADE_RATE: float = 6.0  ## 1/s
-const HUD_PLATE: Color = Color(0.039, 0.043, 0.051, 0.84)  ## race plates: at PLATE_BG (0.74) lit facades and rain streaks showed through the lap rows
-const PLATE_PAD: float = 14.0  ## backing plates under every cluster: HUD text stays readable on bright signage
-const PHONE_HUD_SCALE: float = 1.4  ## 20 px labels are about 6 pt on an iPhone at the 1080 px base: scale the whole frame
-const POPUP_PAD_X: float = 24.0
+const PLATE_PAD: float = 14.0  ## frame margin allowance (TouchControls places the pause button from it)
+const PHONE_HUD_SCALE: float = 1.4  ## 22 px labels are 30.8 px on an iPhone at the 1080 px base, over the type floor
+const POP_Y_K: float = 0.92  ## popups stack upward from this share of the frame height: bottom centre, under the car
+const POP_GAP_PX: float = 6.0
+const POP_IN_S: float = 0.2  ## a popup slides up and fades in over this long
+const POP_SLIDE_PX: float = 16.0
 const OUT_SHOW_S: float = 2.5  ## elimination: the "out" line stays this long after a car leaves the race
 const ELIM_SHOW_S: float = 15.0  ## elimination: the countdown to the next car out shows inside this many seconds
 const HUD_DRAW_BUDGET: int = 16  ## draw commands per HUD frame in a race (was about 33); test_hud_draws holds it
@@ -206,7 +203,6 @@ var _speed_label: HudText
 var _unit_label: HudText
 var _gear_label: HudText
 var _north: HudText
-var _nitro_label: HudText
 var _countdown: HudText
 var _cd_caption: HudText  ## tracked caption under the countdown rule: GET READY
 var _cd_texts: Array[HudText] = []  ## the countdown's own texts, in paint order: the only texts drawn during the intro
@@ -218,6 +214,8 @@ var _out_label: HudText  ## elimination: the car that just went out
 var _elim_label: HudText  ## elimination: seconds until the last car is out
 var _out_t: float = 0.0
 var _wrong_label: HudText
+var _popups: Array[HudText] = []  ## the bottom-centre popups, lowest first
+var _pop_in: PackedFloat32Array = PackedFloat32Array()  ## entrance progress of each popup, 0..1
 var _finish_label: HudText  ## "FINISHED" caption over the place in the finish banner
 var _finish_place: HudText  ## finishing place with its ordinal, drawn at FINISH_PLACE_K
 var _finish_time: HudText
@@ -258,16 +256,13 @@ func _build() -> void:
 	_root.add_child(_frame)
 
 	_speedo = SpeedGauge.new()
-	_speedo.radius_px = TACH_R
-	_speedo.arc_width_px = TACH_ARC_W
-	_speedo.tick_len_px = 7.0
 	_nitro = NitroBar.new()
-	_nitro.size_px = Vector2(NITRO_W, NITRO_H)
+	_nitro.size_px = Vector2(CL_NITRO_W, CL_NITRO_H)
 	_minimap = MiniMap.new()
 	_minimap.radius_px = MM_R
-	_minimap.line_px = 3.0
-	_minimap.arrow_px = 10.0
-	_minimap.rival_radius_px = 4.0
+	_minimap.line_px = 3.5
+	_minimap.arrow_px = 11.0
+	_minimap.rival_radius_px = 4.5
 	_build_texts()
 
 
@@ -285,22 +280,21 @@ func _build_texts() -> void:
 		_lb_place.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
 		_lb_name.append(_text("bold", ROW_PX, MSTheme.TITANIUM, ""))
 		_lb_gap.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
-	_pct = _text("tracked", PCT_PX, MSTheme.STEEL, "")
+	_pct = _text("tracked", PCT_PX, MSTheme.TITANIUM, "")
 	_clock = _text("digits", CLOCK_PX, MSTheme.PEARL, I18n.t("hud.no_time"))
-	_lap_cap = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.lap"))
+	_lap_cap = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.lap"))
 	_lap_val = _text("display", MID_PX, MSTheme.PEARL, "1 / 1")
-	_best_label = _text("tracked", ROW_PX, MSTheme.STEEL, "")
+	_best_label = _text("tracked", ROW_PX, MSTheme.TITANIUM, "")
 	_delta_label = _text("digits", ROW_PX, MSTheme.PEARL, "")
 	_track_label = _text("tracked", ROW_PX, MSTheme.TITANIUM, "")
 	_speed_label = _text("display", SPEED_PX, MSTheme.PEARL, "0")
-	_unit_label = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.kmh").to_upper())
+	_unit_label = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.kmh").to_upper())
 	_gear_label = _text("display", GEAR_PX, MSTheme.PEARL, "N")
-	_north = _text("digits", SMALL_PX, MSTheme.STEEL, "N")
-	_nitro_label = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.nitro"))  # has no plate: STEEL vanished over bright signage
-	_drift_cap = _text("tracked", ROW_PX, MSTheme.STEEL, I18n.t("hud.drift"))
+	_north = _text("digits", SMALL_PX, MSTheme.TITANIUM, "N")
+	_drift_cap = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.drift"))
 	_drift_label = _text("slant", DRIFT_PX, MSTheme.PEARL, "")
 	_bank_label = _text("digits", BANK_PX, MSTheme.PEARL, "")
-	_mode_label = _text("digits", MID_PX, MSTheme.TITANIUM, "")
+	_mode_label = _text("digits", MID_PX, MSTheme.PEARL, "")
 	_out_label = _text("display", FINISH_PX, MSTheme.DANGER, "")
 	_elim_label = _text("display", MID_PX, MSTheme.GOLD, "")
 	_wrong_label = _text("display", WRONG_PX, MSTheme.DANGER, I18n.t("hud.wrong_way"))
@@ -311,8 +305,10 @@ func _build_texts() -> void:
 	_countdown = _text("display", COUNTDOWN_PX, MSTheme.PEARL, "")
 	_countdown.scale = COUNTDOWN_BASE
 	_cd_caption = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.get_ready"))
-	for t: HudText in [_nitro_label, _drift_cap, _drift_label, _bank_label, _wrong_label, _finish_label, _finish_place, _finish_time, _mode_label, _out_label, _elim_label, _countdown, _cd_caption]:
-		t.visible = false  # the nitro caption stays hidden: the bolt in the gauge says it
+	for t: HudText in [_drift_cap, _drift_label, _bank_label, _wrong_label, _finish_label, _finish_place, _finish_time, _mode_label, _out_label, _elim_label, _countdown, _cd_caption]:
+		t.visible = false
+	_popups = [_wrong_label, _out_label, _drift_label, _bank_label, _elim_label]
+	_pop_in.resize(_popups.size())
 	HudText.sort_for_batching(_texts)
 	_cd_texts.clear()
 	_cd_texts.append(_cd_caption)
@@ -348,21 +344,20 @@ static func frame_size(vp: Vector2) -> Vector2:
 	return (vp - Vector2(ins.x + ins.z + m * 2.0, ins.y + ins.w + m * 2.0)) / hud_scale()
 
 
-## Frame-local centres of the minimap, the tachometer and the nitro disc for a frame of size sz. Desktop: minimap
-## bottom left, speed bottom right with the nitro disc beside it. With touch controls (a phone, or a touchscreen):
-## both sit on top of the thumb zones (thumb_top, frame-local y; INF when there are none), the nitro disc on the
-## car side of the speed ring.
+## Frame-local centres of the minimap, the speed block (digits, rev bar, unit) and the nitro cell for a frame of size sz.
+## Minimap top right; speed cluster bottom right with the nitro cell on its right edge. With touch controls (a phone, or
+## a touchscreen) the cluster sits on top of the thumb zones (thumb_top, frame-local y; INF when there are none). On a
+## narrow touch screen the pause and camera buttons (beside the lap strip) would reach the minimap: it drops below them.
 static func gauge_centres(sz: Vector2, thumb_top: float) -> Dictionary:
 	var floor_y: float = minf(sz.y, thumb_top - GAUGE_GAP)
-	var mm_c := Vector2(MM_PAD + MM_R, floor_y - MM_PAD - MM_R)
+	var mm_c := Vector2(sz.x - MM_R - MM_PAD, MM_R + MM_PAD)
 	if thumb_top < INF:
-		# Touch: the minimap leaves the left thumb's reach and sits at the top, right of the position and standings card
-		# (docs/ui/UI_SYSTEM.md HUD zones); the lap strip starts further right.
-		mm_c = Vector2(LB_W + PLATE_PAD * 2.0 + GAUGE_GAP + MM_R, MM_PAD + MM_R)
-		if mm_c.x + MM_R + GAUGE_GAP > sz.x * 0.5 - STRIP_W * 0.5:  # narrow screen: under the card instead
-			mm_c = Vector2(MM_PAD + MM_R, minf(float(POS_PX) * 1.3 + float(LB_ROWS) * LB_ROW_H + PLATE_PAD + GAUGE_GAP + MM_R, floor_y - MM_PAD - MM_R))
-	var tc := Vector2(sz.x - TACH_PLATE_R, floor_y - TACH_PLATE_R)
-	var nc := Vector2(tc.x - TACH_PLATE_R - NITRO_GAP - NITRO_W * 0.5, tc.y)
+		var pause_right: float = sz.x * 0.5 + STRIP_W * 0.5 + PLATE_PAD + 16.0 + 88.0  # pause button, as TouchControls places it
+		if mm_c.x - MM_R - GAUGE_GAP < pause_right:
+			# below the camera button, and never down into the thumb zones (a synthetic 1334 px wide viewport at the phone scale)
+			mm_c.y = maxf(minf(12.0 + 88.0 + 16.0 + 88.0 + GAUGE_GAP + MM_R, thumb_top - GAUGE_GAP - MM_R), MM_R + MM_PAD)
+	var tc := Vector2(sz.x - CL_W + CL_BAR_W * 0.5, floor_y - CL_H * 0.5)
+	var nc := Vector2(sz.x - CL_NITRO_W * 0.5, floor_y - CL_NITRO_H * 0.5)
 	return {"minimap": mm_c, "speed": tc, "nitro": nc}
 
 
@@ -372,7 +367,7 @@ static func gauge_boxes(vp: Vector2, touch: bool) -> Dictionary:
 	var k: float = hud_scale()
 	var origin: Vector2 = frame_origin()
 	var c: Dictionary = gauge_centres(frame_size(vp), _thumb_top_local(vp, touch))
-	var half: Dictionary = {"minimap": Vector2.ONE * (MM_R + 2.0), "speed": Vector2.ONE * TACH_PLATE_R, "nitro": Vector2(NITRO_W, NITRO_H) * 0.5}
+	var half: Dictionary = {"minimap": Vector2.ONE * (MM_R + 2.0), "speed": Vector2(CL_BAR_W, CL_H) * 0.5, "nitro": Vector2(CL_NITRO_W, CL_NITRO_H) * 0.5}
 	var out: Dictionary = {}
 	for key: String in c:
 		var h: Vector2 = half[key]
@@ -392,12 +387,11 @@ static func _thumb_top_local(vp: Vector2, touch: bool) -> float:
 	return (TouchControls.thumb_top(vp) - frame_origin().y) / hud_scale()
 
 
-## Lays every element out and paints it. Pass order is what makes the batches: rects, lines, dots, text.
+## Lays every element out and paints it. Pass order is what makes the batches: triangles, dots, arrow, text.
 func _paint(c: Control) -> void:
 	var sz: Vector2 = c.size
-	var pad: float = float(MSTheme.GRID_PX)
 	_layout_countdown(sz)
-	if _intro:  # the countdown owns the screen: no gauges, no plates, no popups under it
+	if _intro:  # the countdown owns the screen: no gauges, no popups under it
 		var tr0: HudTris = _tris
 		var f0: int = tr0.flushes
 		_paint_countdown(sz, tr0)
@@ -405,131 +399,68 @@ func _paint(c: Control) -> void:
 		_paint_draws = tr0.flushes - f0 + HudText.paint(c, _cd_texts)
 		return
 
-	if _fin_on:  # the finish banner owns the centre: no minor chip under it
+	if _fin_on:  # the finish banner owns the centre: no minor popup under it
 		for t: HudText in [_mode_label, _elim_label, _drift_cap, _drift_label, _out_label, _bank_label, _wrong_label]:
 			t.visible = false
 	_layout_finish(sz)
-
-	# Top left: big position, then the standings card around the player.
-	_pos_total.pos = Vector2(_pos_num.width() + pad * 0.5, _pos_num.height() - _pos_total.height() - pad)
-	var lb_top: float = _pos_num.height() + pad * 0.5
-	var pos_w: float = _pos_num.width() + pad * 0.5 + _pos_total.width()
-	var tl_w: float = lerpf(pos_w, maxf(pos_w, LB_W), _sec_a)  # the card narrows to the place number when the rows fade
-	for i: int in LB_ROWS:
-		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - 4.0 - _lb_place[i].height()) * 0.5
-		_lb_place[i].pos = Vector2(LB_PAD_X, ty)
-		_lb_name[i].pos = Vector2(LB_NAME_X, ty)
-		_lb_gap[i].pos = Vector2(LB_W - LB_PAD_X - _lb_gap[i].width(), ty)
-	var tl_plate: Rect2 = Rect2(-PLATE_PAD, -PLATE_PAD * 0.5, tl_w + PLATE_PAD * 2.0,
-		lb_top + float(LB_ROWS) * LB_ROW_H * _sec_a + PLATE_PAD * 0.5)
-
-	# Top centre: lap strip, track name and length as a caption under it. No box: a small plate under the caption only.
-	var strip_l: float = sz.x * 0.5 - STRIP_W * 0.5
-	_track_label.pos = Vector2(sz.x * 0.5 - _track_label.width() * 0.5, STRIP_Y + STRIP_H + pad)
-	var track_plate: Rect2 = Rect2(_track_label.pos.x - PLATE_PAD, _track_label.pos.y - PLATE_PAD * 0.5,
-		_track_label.width() + PLATE_PAD * 2.0, _track_label.height() + PLATE_PAD)
-
-	# Top right: lap caption and value, race clock, completion. Empty lines (a timed drift has no laps) take no room.
-	var tr_items: Array[HudText] = [_lap_cap, _lap_val, _clock, _pct, _best_label, _delta_label]
-	var tr_w: float = 0.0
-	var ry: float = 0.0
-	for t: HudText in tr_items:
-		if t.text == "":
-			continue
-		t.pos = Vector2(sz.x - t.width(), ry)
-		var k: float = _sec_a if t in _secondary_texts() else 1.0
-		if k > 0.01:
-			tr_w = maxf(tr_w, t.width())
-		ry += t.height() * k
-	var tr_plate: Rect2 = Rect2(sz.x - tr_w - PLATE_PAD * 1.5, -PLATE_PAD * 0.5, tr_w + PLATE_PAD * 2.5, ry + PLATE_PAD)
-
-	# Gauges (see gauge_centres): round minimap with the N marker on the rim, tachometer with speed and gear, nitro disc.
-	var gc: Dictionary = gauge_centres(sz, _thumb_top_local(_root.size, touch_layout()))
-	var mm_c: Vector2 = gc["minimap"]
-	var nd: Vector2 = _minimap.north_dir()
-	_north.pos = mm_c + nd * (MM_R - 14.0) - Vector2(_north.width(), _north.height()) * 0.5
-	var tc: Vector2 = gc["speed"]
-	_speed_label.pos = tc - Vector2(_speed_label.width(), _speed_label.height()) * 0.5 + Vector2(0.0, -SPEED_LIFT_PX)
-	_unit_label.pos = Vector2(tc.x - _unit_label.width() * 0.5, tc.y + UNIT_DY)
-	var gear_c: Vector2 = tc + Vector2(0.0, GEAR_DY)
-	var gear_box := Rect2(gear_c - Vector2(GEAR_BOX_W, GEAR_BOX_H) * 0.5, Vector2(GEAR_BOX_W, GEAR_BOX_H))
-	_gear_label.pos = gear_c - Vector2(_gear_label.width(), _gear_label.height()) * 0.5
-	var nc: Vector2 = gc["nitro"]
-
-	# Centre column: mode line, drift, out, bank and wrong-way, stacked under the top strip on graphite plates.
-	# A plate's edge is red for a notification, DANGER for wrong way and out, none for the persistent mode line.
-	var cy: float = CENTRE_TOP_PX + (PURSUIT_RESERVE_PX if is_inside_tree() and get_tree().get_first_node_in_group("pursuit_hud") != null else 0.0)
-	var popups: Array[Dictionary] = []
-	for t: HudText in [_mode_label, _elim_label, _drift_label, _out_label, _bank_label, _wrong_label]:
-		if not t.visible:
-			continue
-		var edge: Color = MSTheme.RED
-		if t == _mode_label:
-			edge = Color(0.0, 0.0, 0.0, 0.0)
-		elif t == _elim_label:
-			edge = MSTheme.GOLD
-		elif t == _out_label or t == _wrong_label:
-			edge = MSTheme.DANGER
-		elif t == _drift_label and t.color == MSTheme.GOLD:
-			edge = MSTheme.GOLD  # drift sweet spot
-		if t == _drift_label:
-			var group_w: float = _drift_cap.width() + pad + t.width()
-			var x0: float = (sz.x - group_w) * 0.5
-			_drift_cap.pos = Vector2(x0, cy + (t.height() - _drift_cap.height()) * 0.5)
-			t.pos = Vector2(x0 + _drift_cap.width() + pad, cy)
-			popups.append({"rect": Rect2(x0 - POPUP_PAD_X, cy, group_w + POPUP_PAD_X * 2.0, t.height()), "edge": edge, "alpha": t.modulate.a})
-		else:
-			t.pos = Vector2((sz.x - t.width()) * 0.5, cy)
-			popups.append({"rect": Rect2(t.pos.x - POPUP_PAD_X, t.pos.y, t.width() + POPUP_PAD_X * 2.0, t.height()), "edge": edge, "alpha": t.modulate.a})
-		cy += t.height() + pad * 2.0
-
-	# Pass 1: plates and rects, then pass 2: lines, all in one triangle array (one draw), in the order they overlap.
 	var tr: HudTris = _tris
 	var flushes0: int = tr.flushes
-	_paint_scrim(c, tr)
+	var gc: Dictionary = gauge_centres(sz, _thumb_top_local(_root.size, touch_layout()))
+	var mm_c: Vector2 = gc["minimap"]
+	var tc: Vector2 = gc["speed"]
+	var nc: Vector2 = gc["nitro"]
+
+	# Soft dark pools behind the two corner clusters: the type reads on them without a plate.
+	_paint_pool(c, Vector2(150.0, 190.0), Vector2(480.0, 360.0), 1.0)
+	_paint_pool(c, Vector2(tc.x + 60.0, tc.y + 30.0), Vector2(400.0, 270.0), 1.0)
+	_paint_pool(c, Vector2(sz.x * 0.5, 56.0), Vector2(340.0, 110.0), _sec_a)  # under the track caption and completion
 	_paint_finish(sz, tr)
-	_paint_chamfer(tr, tl_plate, HUD_PLATE)
-	tr.rect(Rect2(tl_plate.position.x, tl_plate.position.y, tl_plate.size.x * 0.55, 3.0), MSTheme.RED)  # racing header over the position cluster
-	if _pos_flash > 0.0:  # the place changed: a blade beside it, green when gained, red when lost
-		tr.rect(Rect2(-PLATE_PAD + 5.0, 2.0, 3.0, _pos_num.height() - 4.0), MSTheme.tint(_pos_flash_col, _pos_flash))
-	if _sec_a > 0.01:
-		_paint_chamfer(tr, track_plate, MSTheme.tint(HUD_PLATE, HUD_PLATE.a * _sec_a))
-	_paint_chamfer(tr, tr_plate, HUD_PLATE)
-	tr.rect(Rect2(tr_plate.position.x, tr_plate.position.y + float(MSTheme.CHAMFER_PX), EDGE_PX, tr_plate.size.y - float(MSTheme.CHAMFER_PX) * 2.0), MSTheme.RED)  # racing-red edge, as on the player's standings row
-	if _me_row >= 0:
-		var y: float = lb_top + float(_me_row) * LB_ROW_H
-		tr.rect(Rect2(0.0, y, LB_W, LB_ROW_H - 4.0), MSTheme.tint(MSTheme.GRAPHITE_3, MSTheme.GRAPHITE_3.a * _sec_a))
-		tr.rect(Rect2(0.0, y, EDGE_PX, LB_ROW_H - 4.0), MSTheme.tint(MSTheme.RED, _sec_a))
-	for p: Dictionary in popups:
-		var r: Rect2 = p["rect"]
-		var a_mod: float = p["alpha"]
-		_paint_chamfer(tr, r, MSTheme.tint(MSTheme.PLATE_BG, MSTheme.PLATE_BG.a * a_mod))
-		var edge_col: Color = p["edge"]
-		if edge_col.a > 0.0:
-			tr.rect(Rect2(r.position.x, r.position.y, EDGE_PX, r.size.y), MSTheme.tint(edge_col, a_mod))
+
+	_layout_top_left(tr)
+
+	# Top centre: a quiet progress line, the track caption and completion under it, the persistent mode line below.
+	var strip_l: float = sz.x * 0.5 - STRIP_W * 0.5
+	_track_label.pos = Vector2(sz.x * 0.5 - _track_label.width() * 0.5, STRIP_Y + STRIP_H + 12.0)
+	_pct.pos = Vector2(sz.x * 0.5 - _pct.width() * 0.5, _track_label.pos.y + _track_label.height())
 	var strip: Rect2 = Rect2(strip_l, STRIP_Y, STRIP_W, STRIP_H)
 	tr.rect(strip, STRIP_TRACK_COL)
 	if _strip_p > 0.0:
-		tr.rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.RED)
+		tr.rect(Rect2(strip_l, STRIP_Y, STRIP_W * _strip_p, STRIP_H), MSTheme.tint(MSTheme.RED, 0.9))
 	for f: float in STRIP_CHECKS:
-		tr.rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 3.0, 2.0, STRIP_H + 6.0), STRIP_TICK_COL)
+		tr.rect(Rect2(strip_l + STRIP_W * f - 1.0, STRIP_Y - 2.0, 2.0, STRIP_H + 4.0), STRIP_TICK_COL)
 	# Checkered cap on the strip's finish end: the line the lap runs to.
 	for i: int in 3:
 		for j: int in 2:
 			if (i + j) % 2 == 0:
-				tr.rect(Rect2(strip.end.x - 4.5 + float(i) * 3.0, STRIP_Y - 1.0 + float(j) * 3.0, 3.0, 3.0), MSTheme.tint(MSTheme.PEARL, 0.7))
+				tr.rect(Rect2(strip.end.x - 4.5 + float(i) * 3.0, STRIP_Y - 1.5 + float(j) * 3.0, 3.0, 3.0), MSTheme.tint(MSTheme.PEARL, 0.7))
 	for r: ArcadeCar in _rivals:
 		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
-		tr.rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 3.0, 3.0, STRIP_H + 6.0),
-			MSTheme.tint(MSTheme.PEARL, 0.6))
-	tr.circle(tc, TACH_PLATE_R, HUD_PLATE)
-	_paint_shift_lights(tr, tc)
-	_paint_chamfer(tr, gear_box, MSTheme.GRAPHITE_2.lerp(MSTheme.RED, 0.35 * _gear_flash))
-	tr.rect(Rect2(gear_box.position.x, gear_box.position.y, gear_box.size.x, GEAR_EDGE_PX), MSTheme.RED.lerp(MSTheme.PEARL, _gear_flash))
+		tr.rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 2.0, 3.0, STRIP_H + 4.0), MSTheme.tint(MSTheme.PEARL, 0.55))
+	var cy: float = CENTRE_TOP_PX + (PURSUIT_RESERVE_PX if is_inside_tree() and get_tree().get_first_node_in_group("pursuit_hud") != null else 0.0)
+	if _mode_label.visible:
+		_mode_label.pos = Vector2((sz.x - _mode_label.width()) * 0.5, cy)
+
+	_layout_popups(sz, tr, sz.y * POP_Y_K)
+
+	# Top right: the round minimap with the N marker on its rim.
+	var nd: Vector2 = _minimap.north_dir()
+	_north.pos = mm_c + nd * (MM_R - 16.0) - Vector2(_north.width(), _north.height()) * 0.5
 	_minimap.paint_rects(tr, mm_c)
-	_nitro.paint_rects(tr, nc)
-	_speedo.paint_lines(tr, tc)
 	_minimap.paint_lines(tr, mm_c)
+
+	# Bottom right: unit caption, rev bar, speed and gear, the nitro meter on the right edge.
+	var xr: float = tc.x + CL_BAR_W * 0.5
+	var bottom: float = tc.y + CL_H * 0.5
+	_unit_label.pos = Vector2(xr - _unit_label.width(), bottom - _unit_label.height())
+	var bar := Rect2(xr - CL_BAR_W, _unit_label.pos.y - CL_UNIT_GAP - SpeedGauge.BAR_H_PX, CL_BAR_W, SpeedGauge.BAR_H_PX)
+	_speed_label.pos = Vector2(xr - _speed_label.width(), bar.position.y - CL_BAR_GAP - _speed_label.height())
+	# Gear: a smaller figure to the left of the digits, on their baseline, a faint slanted rule between.
+	var rule_x: float = _speed_label.pos.x - 20.0
+	_gear_label.pos = Vector2(rule_x - 14.0 - _gear_label.width(), _speed_label.pos.y + _speed_label.height() - _gear_label.height() - 12.0)
+	_tick(tr, rule_x, _speed_label.pos.y + _speed_label.height() * 0.3, _speed_label.height() * 0.42, MSTheme.tint(MSTheme.TITANIUM, 0.4), 3.0)
+	var limiter: bool = _car != null and shift_lit(_car.rpm_norm) >= SHIFT_LIGHTS
+	_speedo.paint(tr, bar, 0.55 + 0.45 * absf(sin(_pulse_t * TAU * 4.0)) if limiter else 1.0)
+	_nitro.paint_rects(tr, nc)
 	_nitro.paint_lines(tr, nc)
 	tr.flush(c)
 	# Pass 3: disc dots (rivals on the minimap, the player on the strip: one texture, one batch), then the arrow.
@@ -539,7 +470,107 @@ func _paint(c: Control) -> void:
 	_paint_countdown(sz, tr)  # the GO burst over the HUD while it fades
 	tr.flush(c)
 	# Pass 4: text, outlines first.
-	_paint_draws = tr.flushes - flushes0 + 1 + HudText.paint(c, _texts)
+	_paint_draws = tr.flushes - flushes0 + 2 + HudText.paint(c, _texts)  # + the pool batch and the dots batch
+
+
+## Top left: the place (tick, big number, "/ total", a gained or lost marker), then lap, clock, best lap with its delta
+## and the standings rows stacked under it. Returns the top of the standings rows. Secondary rows collapse with _sec_a.
+func _layout_top_left(tr: HudTris) -> float:
+	var ph: float = _pos_num.height()
+	_pos_num.pos = Vector2(TL_X, 0.0)
+	_pos_total.pos = Vector2(TL_X + _pos_num.width() + 10.0, ph - _pos_total.height() - 16.0)
+	_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.RED)
+	if _pos_flash > 0.0:  # the place changed: a small triangle after the total, green up when gained, red down when lost
+		var gained: bool = _pos_flash_col == MSTheme.GO
+		var fc := Vector2(_pos_total.pos.x + _pos_total.width() + 20.0, _pos_total.pos.y + _pos_total.height() * 0.55)
+		var s: float = FLASH_TRI_PX
+		var dir: float = -1.0 if gained else 1.0
+		tr.convex(PackedVector2Array([fc + Vector2(0.0, dir * s), fc + Vector2(-s, -dir * s * 0.7), fc + Vector2(s, -dir * s * 0.7)]), MSTheme.tint(_pos_flash_col, minf(_pos_flash * 2.0, 1.0)))
+	var y: float = ph - STACK_UP_PX
+	if _lap_val.text != "":
+		_lap_val.pos = Vector2(TL_X + _lap_cap.width() + 12.0, y)
+		_lap_cap.pos = Vector2(TL_X, y + _lap_val.height() - _lap_cap.height() - 7.0)
+		y += _lap_val.height()
+	_clock.pos = Vector2(TL_X, y)
+	y += _clock.height()
+	_best_label.pos = Vector2(TL_X, y)
+	_delta_label.pos = Vector2(TL_X + _best_label.width() + 14.0, y)
+	if _best_label.text != "":
+		y += _best_label.height() * _sec_a
+	var lb_top: float = y + 8.0 * _sec_a
+	for i: int in LB_ROWS:
+		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - _lb_place[i].height()) * 0.5
+		_lb_place[i].pos = Vector2(TL_X, ty)
+		_lb_name[i].pos = Vector2(TL_X + LB_NAME_X, ty)
+		_lb_gap[i].pos = Vector2(TL_X + LB_W - _lb_gap[i].width(), ty)
+	if _me_row >= 0:  # the player's row: the red tick again, small, on the left axis
+		_tick(tr, TL_X - 16.0, lb_top + float(_me_row) * LB_ROW_H + 5.0, LB_ROW_H - 10.0, MSTheme.tint(MSTheme.RED, _sec_a), 4.0)
+	return lb_top
+
+
+## Bottom centre: the transient popups, stacked upward from base_y, each with a small slanted tick, sliding up and
+## fading in over POP_IN_S. The drift popup is a caption and its score as one group.
+func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
+	var y: float = base_y
+	var pad: float = float(MSTheme.GRID_PX)
+	for i: int in _popups.size():
+		var t: HudText = _popups[i]
+		if not t.visible:
+			continue
+		var e: float = 1.0 - pow(1.0 - _pop_in[i], 3.0)
+		var h: float = t.height()
+		y -= h
+		var py: float = y + (1.0 - e) * POP_SLIDE_PX
+		var tick: Color = MSTheme.RED
+		if t == _out_label or t == _wrong_label:
+			tick = MSTheme.DANGER
+		elif t == _elim_label or (t == _drift_label and t.color == MSTheme.GOLD):
+			tick = MSTheme.GOLD
+		var x0: float
+		if t == _drift_label:
+			var group_w: float = _drift_cap.width() + pad + t.width()
+			x0 = (sz.x - group_w) * 0.5
+			_drift_cap.pos = Vector2(x0, py + (h - _drift_cap.height()) * 0.5 + 2.0)
+			t.pos = Vector2(x0 + _drift_cap.width() + pad, py)
+		else:
+			x0 = (sz.x - t.width()) * 0.5
+			t.pos = Vector2(x0, py)
+		_tick(tr, x0 - 22.0, py + h * 0.2, h * 0.6, MSTheme.tint(tick, t.modulate.a), TICK_W - 1.0)
+		y -= POP_GAP_PX
+
+
+## The slanted tick of the type: a parallelogram leaning like the display face.
+func _tick(tr: HudTris, x: float, y: float, h: float, col: Color, w: float = TICK_W) -> void:
+	var sk: float = h * MSTheme.SKEW_RATIO
+	tr.convex(PackedVector2Array([Vector2(x + sk, y), Vector2(x + sk + w, y), Vector2(x + w, y + h), Vector2(x, y + h)]), col)
+
+
+## A soft dark pool: one radial-gradient texture (smooth, no bands) drawn under everything else. The three pools share
+## the texture, so they are one batch.
+func _paint_pool(c: Control, centre: Vector2, radii: Vector2, strength: float) -> void:
+	if strength < 0.02:
+		return
+	c.draw_texture_rect(_pool_texture(), Rect2(centre - radii, radii * 2.0), false, Color(1.0, 1.0, 1.0, strength))
+
+
+static var _pool_tex: GradientTexture2D = null
+
+
+static func _pool_texture() -> GradientTexture2D:
+	if _pool_tex != null:
+		return _pool_tex
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.3, 0.6, 1.0])
+	g.colors = PackedColorArray([Color(0.0, 0.0, 0.0, POOL_ALPHA), Color(0.0, 0.0, 0.0, POOL_ALPHA * 0.72),
+		Color(0.0, 0.0, 0.0, POOL_ALPHA * 0.28), Color(0.0, 0.0, 0.0, 0.0)])
+	_pool_tex = GradientTexture2D.new()
+	_pool_tex.gradient = g
+	_pool_tex.fill = GradientTexture2D.FILL_RADIAL
+	_pool_tex.fill_from = Vector2(0.5, 0.5)
+	_pool_tex.fill_to = Vector2(1.0, 0.5)
+	_pool_tex.width = 128
+	_pool_tex.height = 128
+	return _pool_tex
 
 
 ## Places the countdown's pieces in frame space for a numeral of num_size: the numeral box centred, the lamp row,
@@ -655,52 +686,10 @@ func _paint_countdown(sz: Vector2, tr: HudTris) -> void:
 		tr.rect(Rect2(centre.x + 60.0, centre.y - 6.0, reach - 60.0, 2.0), sweep)
 
 
-## Shift lamps on the top of the tach ring: lit as the revs climb, all blinking past the redline.
-func _paint_shift_lights(tr: HudTris, tc: Vector2) -> void:
-	if _car == null:
-		return
-	var lit: int = shift_lit(_car.rpm_norm)
-	var blink: float = 1.0
-	if _car.rpm_norm >= _speedo.redline_norm:
-		blink = 0.55 + 0.45 * absf(sin(_pulse_t * TAU * 4.0))
-	for i: int in SHIFT_LIGHTS:
-		var deg: float = -90.0 + (float(i) - float(SHIFT_LIGHTS - 1) * 0.5) * (SHIFT_SPREAD_DEG / float(SHIFT_LIGHTS - 1))
-		var p: Vector2 = tc + Vector2(cos(deg_to_rad(deg)), sin(deg_to_rad(deg))) * (TACH_PLATE_R - SHIFT_INSET)
-		tr.circle(p, SHIFT_R + 2.5, Color(0.03, 0.035, 0.043, 0.85))
-		if i < lit:
-			tr.circle(p, SHIFT_R + 3.5, Color(MSTheme.RED.r, MSTheme.RED.g, MSTheme.RED.b, 0.16 * blink))
-			tr.circle(p, SHIFT_R, Color(MSTheme.RED.r, MSTheme.RED.g, MSTheme.RED.b, 0.95 * blink))
-		else:
-			tr.circle(p, SHIFT_R, Color(0.12, 0.13, 0.15, 0.9))
-
-
-## Lamps lit for a given rev share: every lamp past a fifth lights one more, the first lit by a third.
+## Lamps lit for a given rev share: every lamp past a fifth lights one more, the first lit by a third. SHIFT_LIGHTS of
+## them is the limiter: the rev bar blinks.
 static func shift_lit(rpm: float) -> int:
 	return clampi(floori(clampf(rpm, 0.0, 1.0) * float(SHIFT_LIGHTS) + 0.35), 0, SHIFT_LIGHTS)
-
-
-## Dark gradient under the top clusters, as stacked rects. The top edge is the screen edge, not the safe frame.
-func _paint_scrim(c: Control, tr: HudTris) -> void:
-	var k: float = hud_scale()
-	var left: float = -c.position.x / k
-	var top: float = -c.position.y / k
-	var steps: int = ceili(TOP_SCRIM_PX / float(SCRIM_STEP_PX))
-	for i: int in steps:
-		var t: float = (float(i) + 0.5) / float(steps)
-		var a: float = TOP_SCRIM_ALPHA * 0.6 * (1.0 - t) / (1.0 - SCRIM_HOLD_AT) if t >= SCRIM_HOLD_AT \
-			else lerpf(TOP_SCRIM_ALPHA, TOP_SCRIM_ALPHA * 0.6, t / SCRIM_HOLD_AT)
-		tr.rect(Rect2(left, top + float(i * SCRIM_STEP_PX), _root.size.x / k, float(SCRIM_STEP_PX)), Color(0.0, 0.0, 0.0, a))
-
-
-## Panel fill with the MSTheme.box() chamfer: top-right and bottom-left corners cut. One polygon per panel.
-func _paint_chamfer(tr: HudTris, r: Rect2, col: Color = MSTheme.PANEL_BG) -> void:
-	var ch: float = minf(float(MSTheme.CHAMFER_PX), minf(r.size.x, r.size.y) * 0.5)
-	var x0: float = r.position.x
-	var y0: float = r.position.y
-	var x1: float = r.end.x
-	var y1: float = r.end.y
-	tr.convex(PackedVector2Array([Vector2(x0, y0), Vector2(x1 - ch, y0), Vector2(x1, y0 + ch),
-		Vector2(x1, y1), Vector2(x0 + ch, y1), Vector2(x0, y1 - ch)]), col)
 
 
 ## Connects to one car and one race. Earlier bindings are dropped first.
@@ -864,6 +853,7 @@ func _process(delta: float) -> void:
 	_tick_finish_fx(delta)
 	_gear_flash = maxf(_gear_flash - delta * GEAR_FLASH_DECAY, 0.0)
 	_pos_flash = maxf(_pos_flash - delta * 2.0, 0.0)
+	_tick_popups(delta)
 	if _car == null:
 		return
 	_pulse_t += delta
@@ -876,6 +866,20 @@ func _process(delta: float) -> void:
 		_refresh_race()
 		_refresh_minimap()
 		_refresh_wrong_way(delta)
+
+
+## Advances every popup's entrance (slide and fade over POP_IN_S; instant with reduced motion off). The wrong-way and
+## banked lines drive their own alpha (blink, fade out), so only their slide is animated here.
+func _tick_popups(delta: float) -> void:
+	var still: bool = Settings.reduced_motion == "off"
+	for i: int in _popups.size():
+		var t: HudText = _popups[i]
+		_pop_in[i] = (1.0 if still else minf(_pop_in[i] + delta / POP_IN_S, 1.0)) if t.visible else 0.0
+		if t == _wrong_label or t == _bank_label:
+			continue
+		t.modulate.a = 1.0 - pow(1.0 - _pop_in[i], 3.0)
+		if t == _drift_label:
+			_drift_cap.modulate.a = t.modulate.a
 
 
 ## Fades the secondary HUD out above SECONDARY_HIDE_KMH or on nitro, back in below SECONDARY_SHOW_KMH.
@@ -914,6 +918,7 @@ func _refresh_speed() -> void:
 		_set_text("speed", _speed_label, str(kmh))
 	# At the redline the speed reads red, like the shift lamps above it.
 	_speed_label.color = MSTheme.RED if _car.rpm_norm >= _speedo.redline_norm else MSTheme.PEARL
+	_gear_label.color = MSTheme.RED if _gear_flash > 0.35 else MSTheme.PEARL  # a shift lights the gear red for a moment
 	var gkey: int = _shown_gear() if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
 	if _int_changed("gear", gkey):
 		_set_text("gear", _gear_label, _gear_text())

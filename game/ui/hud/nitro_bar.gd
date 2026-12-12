@@ -1,29 +1,25 @@
 class_name NitroBar
 extends RefCounted
-## Nitro tank as a vertical bar of SEGMENTS blocks that fill bottom to top, a lightning mark on top. A column reads its
-## level at a glance where the earlier small ring did not (UI_AUDIT 2026-12-08 #3). The fill colour steps through the
-## tank tiers, glows while nitro is firing and pulses when the tank is full. Painted into the HUD's own canvas: the
-## plate and blocks in the rect pass, the bolt in the line pass.
+## Nitro tank as a slim vertical meter under a small bolt, at the right edge of the speed cluster. One colour per
+## state, read at a glance: idle is warm grey, a full tank is racing red (pulsing: ready to fire), firing is bright
+## red-white with a soft halo. A drift that is filling the tank blinks the top of the fill. Painted into the HUD's own
+## HudTris: the column in the rect pass, the bolt in the line pass.
 
 const FULL_EPS: float = 0.999
-const PULSE_HZ: float = 4.0
-const DISC_BG: Color = Color(0.039, 0.043, 0.051, 0.9)  ## the tachometer plate is 0.84: this smaller plate sat on bright signage and a lit facade at 0.74
-const SEGMENTS: int = 10  ## blocks in the column
-const SEG_GAP_PX: float = 4.0  ## gap between two blocks
-const PAD_PX: float = 6.0  ## plate margin around the column
-const VIOLET: Color = MSTheme.RED  ## the HUD accent (name kept from the release; STREET EMPIRE racing red)
-const TRACK_RING_COL: Color = Color(0.17, 0.18, 0.2)  ## empty block: titanium 20 % over graphite, pre-blended
-const GLOW_RING_COL: Color = Color(0.42, 0.13, 0.10)  ## red glow while firing, pre-blended
+const PULSE_HZ: float = 3.0
+const COL_W_PX: float = 12.0  ## the meter column
+const BOLT_PX: float = 24.0  ## the bolt cell on top
+const BOLT_GAP_PX: float = 8.0
+const HALO_PX: float = 6.0
+const CHARGE_HZ: float = 6.0  ## blink of the fill's top while a drift charges the tank
+const TRACK_COL: Color = Color(0.03, 0.035, 0.045, 0.5)  ## dark: reads on a bright street too
 const BOLT_UNITS: Array[Vector2] = [Vector2(0.18, -0.55), Vector2(-0.22, 0.08), Vector2(0.04, 0.08),
 	Vector2(-0.18, 0.55), Vector2(0.24, -0.06), Vector2(-0.02, -0.06)]  ## in units of the bolt size, from its centre
 
-## Colour tiers of the tank, read at a glance from the fill colour: a third is a short burst, two thirds a long one,
-## full is a whole tank (pulsing, red bolt). House palette, cool to hot.
+## Colour tiers of the tank (kept for the tests and the garage; the HUD itself colours by state, see state_colour).
 const TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.RED]
-const CHARGE_HZ: float = 6.0  ## blink of the block being filled while a drift charges the tank
-const CHARGE_COL: Color = MSTheme.PEARL
 
-var size_px: Vector2 = Vector2(30.0, 180.0)  ## the whole plate, bolt included
+var size_px: Vector2 = Vector2(40.0, 150.0)  ## the whole cell, bolt included
 var amount: float = 0.0
 var active: bool = false
 var _pulse_t: float = 0.0
@@ -55,51 +51,46 @@ static func segment_fills(v: float, count: int) -> PackedFloat32Array:
 	return out
 
 
-## Block s (0 = bottom) of a plate of size sz centred on centre: the column sits under a square bolt cell.
-static func block_rect(centre: Vector2, sz: Vector2, s: int) -> Rect2:
-	var inner_w: float = sz.x - PAD_PX * 2.0
-	var top: float = centre.y - sz.y * 0.5 + PAD_PX + inner_w + SEG_GAP_PX  # the bolt takes a square cell on top
-	var bottom: float = centre.y + sz.y * 0.5 - PAD_PX
-	var h: float = (bottom - top - SEG_GAP_PX * float(SEGMENTS - 1)) / float(SEGMENTS)
-	var y: float = bottom - h * float(s + 1) - SEG_GAP_PX * float(s)
-	return Rect2(centre.x - inner_w * 0.5, y, inner_w, h)
+## The meter's colour: warm grey while it fills, red when the tank is full, bright while firing.
+static func state_colour(v: float, firing: bool, t_s: float) -> Color:
+	if firing:
+		return Color(1.0, 0.4, 0.28)  # hot: a brighter, warmer red than the accent
+	if v >= FULL_EPS:
+		return MSTheme.tint(MSTheme.RED, 0.78 + 0.22 * sin(t_s * TAU * PULSE_HZ))
+	return MSTheme.tint(MSTheme.TITANIUM, 0.85)
+
+
+## The column of a cell of size sz centred on centre: under the bolt, centred on the cell.
+static func column_rect(centre: Vector2, sz: Vector2) -> Rect2:
+	var top: float = centre.y - sz.y * 0.5 + BOLT_PX + BOLT_GAP_PX
+	return Rect2(centre.x - COL_W_PX * 0.5, top, COL_W_PX, centre.y + sz.y * 0.5 - top)
 
 
 func paint_rects(t: HudTris, centre: Vector2) -> void:
-	t.rect(Rect2(centre - size_px * 0.5, size_px), DISC_BG)
-	var fills: PackedFloat32Array = segment_fills(amount, SEGMENTS)
-	var col: Color = tier_color(amount).lightened(0.35) if active else tier_color(amount)
-	if amount >= FULL_EPS:
-		col = MSTheme.tint(col, 0.6 + 0.4 * sin(_pulse_t * TAU * PULSE_HZ))
-	var lead: int = mini(int(floor(amount * float(SEGMENTS))), SEGMENTS - 1)
-	if active and amount > 0.0:  # firing: one halo frame around the filled span, in the plate margin, so the blocks keep their gaps
-		var b0: Rect2 = block_rect(centre, size_px, 0)
-		var top: int = lead if fills[lead] > 0.0 else maxi(lead - 1, 0)  # the highest block with any fill
-		var lit: Rect2 = block_rect(centre, size_px, top)
-		var span := Rect2(b0.position.x, lit.end.y - lit.size.y * fills[top], b0.size.x, 0.0)
-		span.end.y = b0.end.y
-		var g: float = PAD_PX + 2.0
-		t.rect(Rect2(span.position.x - g, span.position.y - g, span.size.x + g * 2.0, g), GLOW_RING_COL)
-		t.rect(Rect2(span.position.x - g, span.end.y, span.size.x + g * 2.0, g), GLOW_RING_COL)
-		t.rect(Rect2(span.position.x - g, span.position.y, g, span.size.y), GLOW_RING_COL)
-		t.rect(Rect2(span.end.x, span.position.y, g, span.size.y), GLOW_RING_COL)
-	for s: int in SEGMENTS:
-		var r: Rect2 = block_rect(centre, size_px, s)
-		t.rect(r, TRACK_RING_COL)
-		if fills[s] > 0.0:
-			var f := Rect2(r.position.x, r.end.y - r.size.y * fills[s], r.size.x, r.size.y * fills[s])
-			t.rect(f, col)
-		if charging and s == lead:  # the block being filled blinks pearl: the drift is paying into the tank
-			var blink: float = 0.5 + 0.5 * sin(_pulse_t * TAU * CHARGE_HZ)
-			t.rect(r, MSTheme.tint(CHARGE_COL, 0.35 + 0.5 * blink))
+	var col: Rect2 = column_rect(centre, size_px)
+	var fill_h: float = col.size.y * amount
+	var fill := Rect2(col.position.x, col.end.y - fill_h, col.size.x, fill_h)
+	if active and amount > 0.0:  # soft halo: two wider, fainter rects round the fill
+		for i: int in 2:
+			var g: float = HALO_PX * float(2 - i)
+			t.rect(Rect2(fill.position.x - g, fill.position.y - g, fill.size.x + g * 2.0, fill.size.y + g * 2.0), MSTheme.tint(MSTheme.RED, 0.16))
+	t.rect(col, TRACK_COL)
+	if amount > 0.0:
+		t.rect(fill, state_colour(amount, active, _pulse_t))
+		if active:  # a white-hot core line down the fill
+			t.rect(Rect2(fill.position.x + fill.size.x * 0.5 - 1.0, fill.position.y, 2.0, fill.size.y), MSTheme.tint(MSTheme.PEARL, 0.8))
+	if charging and amount > 0.0:
+		var blink: float = 0.5 + 0.5 * sin(_pulse_t * TAU * CHARGE_HZ)
+		t.rect(Rect2(fill.position.x, fill.position.y, fill.size.x, minf(4.0, fill_h)), MSTheme.tint(MSTheme.PEARL, 0.35 + 0.6 * blink))
+	for third: int in range(1, 3):  # two notches: a third and two thirds of a tank
+		t.rect(Rect2(col.position.x, col.end.y - col.size.y * float(third) / 3.0 - 1.0, col.size.x, 2.0), Color(0.0, 0.0, 0.0, 0.5))
 
 
 func paint_lines(t: HudTris, centre: Vector2) -> void:
-	var inner_w: float = size_px.x - PAD_PX * 2.0
-	var bc: Vector2 = Vector2(centre.x, centre.y - size_px.y * 0.5 + PAD_PX + inner_w * 0.5)
-	var bolt_col: Color = MSTheme.RED if amount >= FULL_EPS and not active else (MSTheme.TEXT if amount > 0.0 else MSTheme.tint(MSTheme.TEXT, 0.35))  # red bolt: tank full, ready to fire
+	var bc := Vector2(centre.x, centre.y - size_px.y * 0.5 + BOLT_PX * 0.5)
+	var bolt_col: Color = state_colour(amount, active, _pulse_t) if amount > 0.0 else MSTheme.tint(MSTheme.TITANIUM, 0.5)
 	var bolt := PackedVector2Array()
 	for i: int in range(1, BOLT_UNITS.size()):
-		bolt.append(bc + BOLT_UNITS[i - 1] * inner_w)
-		bolt.append(bc + BOLT_UNITS[i] * inner_w)
+		bolt.append(bc + BOLT_UNITS[i - 1] * BOLT_PX)
+		bolt.append(bc + BOLT_UNITS[i] * BOLT_PX)
 	t.multiline(bolt, bolt_col, 3.0, true)

@@ -1,23 +1,22 @@
 class_name SpeedGauge
 extends RefCounted
-## Round tachometer geometry: rpm sweep with a redline band and tick marks. It paints into the HUD's own canvas
-## (RaceHUD._paint): arcs and ticks go into the HUD's HudTris, so the whole gauge shares one draw call with the other
-## HUD shapes. The scale numbers and the speed are HudText.
+## Rev bar: a row of slanted segments (the display face leans the same way) that light left to right with the revs,
+## warm white up to the redline and racing red past it. The last REDLINE share is always drawn, dim, so the limit is
+## known before it is reached. It paints into the HUD's own HudTris (RaceHUD._paint), so it costs no draw call.
+## ring_segments() stays here: the minimap rim and the countdown lamps use it.
 
-const ARC_POINTS_PER_TURN: int = 72  ## arc segments for the full 270 deg sweep, scaled by the arc span (120 before fx/bogaz-low: 3.75 deg chords sag under 0.1 px on the 139 px outer edge; 1k of the Bogaz Low launch budget)
-const JOIN_PX: float = 0.6  ## segments overlap by this much so no seam shows (needs opaque colours: alpha beads)
-## Opaque pre-blends (translucent arc pieces double-blend where they meet): the track is titanium at 18 percent over
-## graphite, the redline band is racing red at 45 percent over graphite.
+const SEGMENTS: int = 26
+const SEG_GAP_PX: float = 3.0
+const BAR_H_PX: float = 12.0
+const SLANT_PX: float = 5.0  ## the top edge of a segment is shifted right by this
+const JOIN_PX: float = 0.6  ## ring segments overlap by this much so no seam shows (needs opaque colours: alpha beads)
+## Opaque pre-blends for the rings: titanium at 18 percent over graphite, racing red at 45 percent over graphite.
 static var TRACK_COL: Color = MSTheme.GRAPHITE_3.lerp(MSTheme.TITANIUM, 0.18)
 static var REDLINE_COL: Color = MSTheme.GRAPHITE_3.lerp(MSTheme.RED, 0.45)
+static var UNLIT_COL: Color = Color(0.03, 0.035, 0.045, 0.5)  ## dark: reads on a bright street too
+static var UNLIT_RED_COL: Color = MSTheme.tint(MSTheme.RED_DEEP, 0.75)
 
-var start_deg: float = 135.0  ## bottom-left, clockwise in screen space
-var sweep_deg: float = 270.0
 var redline_norm: float = 0.85
-var radius_px: float = 132.0
-var arc_width_px: float = 14.0
-var tick_count: int = 9
-var tick_len_px: float = 10.0
 var rpm_norm: float = 0.0
 
 
@@ -25,32 +24,26 @@ func set_rpm(v: float) -> void:
 	rpm_norm = clampf(v, 0.0, 1.0)
 
 
-func paint_lines(t: HudTris, centre: Vector2) -> void:
-	var a0: float = deg_to_rad(start_deg)
-	var a_full: float = deg_to_rad(sweep_deg)
-	var red0: float = a0 + a_full * redline_norm
-	var a_rpm: float = a0 + a_full * rpm_norm
-	_arc(t, centre, a0, a0 + a_full, TRACK_COL, arc_width_px)
-	_arc(t, centre, red0, a0 + a_full, REDLINE_COL, arc_width_px)  # the redline band shows even below it
-	if rpm_norm > 0.0:
-		_arc(t, centre, a0, minf(a_rpm, red0), MSTheme.PEARL, arc_width_px)
-	if rpm_norm > redline_norm:
-		_arc(t, centre, red0, a_rpm, MSTheme.RED, arc_width_px)
-	var ticks := PackedVector2Array()
-	for i: int in tick_count:
-		var a: float = a0 + a_full * float(i) / float(tick_count - 1)
-		var dir: Vector2 = Vector2(cos(a), sin(a))
-		ticks.append(centre + dir * (radius_px - arc_width_px * 0.5 - tick_len_px))
-		ticks.append(centre + dir * (radius_px - arc_width_px * 0.5 - 2.0))
-	t.multiline(ticks, MSTheme.tint(MSTheme.TITANIUM, 0.5), 2.0, true)
+## Segments lit for a rev share (a partly reached segment counts once its centre is passed).
+func lit_count() -> int:
+	return clampi(roundi(rpm_norm * float(SEGMENTS)), 0, SEGMENTS)
 
 
-func _arc(t: HudTris, centre: Vector2, a_from: float, a_to: float, col: Color, width: float) -> void:
-	var span: float = a_to - a_from
-	if span <= 0.0:
-		return
-	var steps: int = maxi(ceili(float(ARC_POINTS_PER_TURN) * span / deg_to_rad(sweep_deg)), 1)
-	t.multiline(ring_segments(centre, radius_px, a_from, a_to, steps), col, width, true)
+## The bar inside r (left to right). blink 0..1 dims the red segments in the limiter flash (1 is steady).
+func paint(t: HudTris, r: Rect2, blink: float = 1.0) -> void:
+	var pitch: float = (r.size.x - SLANT_PX) / float(SEGMENTS)
+	var w: float = pitch - SEG_GAP_PX
+	var lit: int = lit_count()
+	var red_from: int = floori(redline_norm * float(SEGMENTS))
+	for i: int in SEGMENTS:
+		var x: float = r.position.x + pitch * float(i)
+		var is_red: bool = i >= red_from
+		var col: Color = UNLIT_RED_COL if is_red else UNLIT_COL
+		if i < lit:
+			col = MSTheme.tint(MSTheme.RED, blink) if is_red else MSTheme.PEARL
+		var y0: float = r.position.y
+		var y1: float = r.end.y
+		t.convex(PackedVector2Array([Vector2(x + SLANT_PX, y0), Vector2(x + SLANT_PX + w, y0), Vector2(x + w, y1), Vector2(x, y1)]), col)
 
 
 ## Chord pairs along an arc, overlapping by JOIN_PX so no seam shows. One draw_multiline is one draw call;
