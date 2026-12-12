@@ -29,3 +29,15 @@ Sheet: `aurelion_round3_before_after.jpg` (workshop garage, `garage_premium`, sa
 - LOD0 89301 tris (budget 90000), LOD1 24210, LOD2 6911, paint noise p99 8.1, car tests 63 / 0 failed, validate 0 failing, `rebuild_vehicles.py bosfor_yildirim` run twice gives identical GLB hashes.
 - Debug scenario `aaa_garage_id` colours every LOD0 surface flat in the garage frame, to name what a shape on screen belongs to.
 - Still short: the splitter top reads pale under the room lights (a gloss carbon top mirrors the ceiling); the intake has no depth any more (a recessed cavity mirrored the lights as shards); LOD1 and LOD2 share the flat-paint mouth.
+
+## Kagero (noctra_sable), final ship day
+
+Diagnosis (Blender renders of the shipped LOD0, garage captures): the block look came from geometry, the flank was nearly flat between the sill and the shoulder (cove depth 0.115 m, tuck 0.12 m) and the roof was tall. The white sill strip was geometry plus material: a 6 mm wedge blade of M_Trim standing 13 cm proud of the rocker, whose thin upward-facing edge mirrored the garage light bars. The artificial glass joins came from a 40 mm hard DLO frame sitting on the pillar and a tall cabin. Not LOD or normals: all LODs inherit the same body.
+
+Changes (source, kagero.json and kg2.py, no shader changes): side cove 0.115 to 0.165 m and tuck x1.45 so the flank turns under instead of standing flat, roof 55 mm lower, DLO frame 40 to 26 mm, sill replaced by a 6 cm closed rocker insert 3 cm proud, rising at both ends. Set iteration in the cut helper made ordered.
+
+Tris (Godot-measured via the car tests are unchanged in budget; Blender raw): LOD0 122309, LOD1 22396, LOD2 7715. Tests: 63 run, 0 failed. validate: 0 failing.
+
+Sheet: docs/art/review/aaa_cars/kagero_before_after.jpg (left: before, from the aaa-int garage capture; right: after). The two garage builds differ in plinth and light, so compare the car, not the room.
+
+Known gaps: door detail is still a single seam ribbon plus handle; a pale sliver remains at the rocker line and at the rear edge in the side view; the build script is not byte-reproducible (the committed HEAD version is not either; the glTF index order of one small mesh varies between runs), only geometry-reproducible.

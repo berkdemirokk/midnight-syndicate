@@ -121,7 +121,7 @@ def cut_faces(body, kind, poly, side=1.0, region=None, surf=None):
             continue
         if point_in_poly(a, b, poly):
             gone.append(f)
-    bverts = {v for f in gone for v in f.verts}
+    bverts = sorted({v for f in gone for v in f.verts}, key=lambda v: v.index)  # ordered: set order follows memory addresses
     bmesh.ops.delete(bm, geom=gone, context="FACES")
     for v in bverts:
         if not v.is_valid or not v.link_faces:
@@ -496,15 +496,11 @@ def build_sides(surf, P, mats):
         tube_path(bm_h, prs, [(0.35, 0.802), (0.51, 0.802)], 0.0085, 0.001, 0, k=5, step=0.02)
     out.append(new_object("Gaps", bm, [mats["M_Trim"]], smooth=False))
     out.append(new_object("Handles", bm_h, [mats["M_Carbon"]]))
-    bm = bmesh.new()  # carbon sill blade: thin, tucked under the rocker, higher at both ends
-    prof = [(-1.00, 0.200), (-0.84, 0.150), (-0.66, 0.112), (0.56, 0.112), (0.78, 0.150), (0.98, 0.195), (0.98, 0.215),
-            (0.78, 0.172), (0.56, 0.136), (-0.66, 0.136), (-0.84, 0.172), (-1.00, 0.222)]
-    for sx in (1.0, -1.0):  # a sharp blade standing 5 cm proud of the rocker, kicked up at both ends
-        slab_side(bm, prof, 0.740 * sx, 0.872 * sx, 0)
-        for v in bm.verts:  # r10: wedge section, the top falls to a 6 mm edge outboard
-            if abs(v.co.x - 0.872 * sx) < 1e-6:
-                zb = min(z for (y, z) in prof if abs(y - v.co.y) < 1e-6)
-                v.co.z = min(v.co.z, zb + 0.006)
+    bm = bmesh.new()  # satin sill: a 6 cm rocker insert 3 cm proud, rising at both ends (no sharp white blade edge)
+    prof = [(-1.00, 0.200), (-0.84, 0.150), (-0.66, 0.112), (0.56, 0.112), (0.78, 0.150), (0.98, 0.195), (0.98, 0.255),
+            (0.78, 0.210), (0.56, 0.172), (-0.66, 0.172), (-0.84, 0.210), (-1.00, 0.262)]
+    for sx in (1.0, -1.0):
+        slab_side(bm, prof, 0.770 * sx, 0.832 * sx, 0)
     out.append(new_object("Skirt", bm, [mats["M_Trim"]], smooth=False))
     return out
 
@@ -659,7 +655,7 @@ def pod(bm, c, side, slot_shell, slot_glass):
     ellipsoid(bm, cc, (0.050, 0.104, 0.040), slot_shell, u=14, v=9)
     for f in list(bm.faces)[n0:]:
         f.material_index = slot_shell
-    for v in {v for f in list(bm.faces)[n0:] for v in f.verts}:  # pull the outboard end into a taper
+    for v in sorted({v for f in list(bm.faces)[n0:] for v in f.verts}, key=lambda v: v.index):  # pull the outboard end into a taper
         k = (v.co.x - c[0]) * side
         if k > 0:
             v.co.y += k * 0.55
@@ -720,7 +716,7 @@ def build_interior(P, mats):
 
 
 # ------------------------------------------------------------------ greenhouse: black DLO frame, tinted side panes
-def build_dlo(glass, mats, width=0.040, lift=0.0016):
+def build_dlo(glass, mats, width=0.026, lift=0.0016):
     """A black frame (M_Trim) around every glass pane, drawn on the paint along the pane boundary: thicker A-pillar,
     roof rail, C-pillar and belt line (the design sheet's dark-tinted glass in a DLO frame). Also an inner dark liner
     behind the side panes so the cabin reads as tinted glass and not an open targa."""
