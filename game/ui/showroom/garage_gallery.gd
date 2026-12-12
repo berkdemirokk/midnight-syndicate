@@ -239,7 +239,7 @@ static func _back_wall_details(shell: Node3D) -> void:
 ## Slatted walnut wall on the back wall right of the sign: vertical slats over a warm backlit gap, a warm wash on top. The room
 ## reads as architecture (depth between slat and backing, warm against the cool window light), not as a dark plate.
 static func _slat_wall(shell: Node3D) -> void:
-	var x0: float = 0.6
+	var x0: float = 1.9  ## right of the sign plate (it ends at about 1.7)
 	var x1: float = 7.9
 	var back := StandardMaterial3D.new()
 	back.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
