@@ -18,6 +18,9 @@ const VIEWS: Array[Dictionary] = [
 	{"name": "descent_run", "s": 1600.0, "yaw": 0.0, "pitch": 2.0},
 	{"name": "descent_wall_left", "s": 1750.0, "yaw": -50.0, "pitch": 10.0},
 	{"name": "descent_wall_right", "s": 1780.0, "yaw": 50.0, "pitch": 10.0},
+	{"name": "f5_parapet_a", "s": 15.0, "yaw": 55.0, "pitch": 16.0},
+	{"name": "f5_parapet_b", "s": 15.0, "yaw": -55.0, "pitch": 16.0},
+	{"name": "f5_parapet_c", "s": 60.0, "yaw": 40.0, "pitch": 22.0},
 ]
 
 

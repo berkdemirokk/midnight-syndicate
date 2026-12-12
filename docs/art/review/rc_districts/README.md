@@ -20,3 +20,7 @@ Added bld_dd_f5 flat parapet (hides the sawtooth roof); not separately verified 
 Maslak night Low (maslak_night_before_after.jpg, before left, after right): emissive only. Glass tower material night params: crown 0.3 -> 0.5,
 roof LEDs 2.2 -> 3.4, beacons 7 -> 11; far skyline ring windows 0.3 -> 0.7, crowns 1.1. Sidecar 130 draws / 150,193 prims before and after (no geometry added).
 The lit top of the far centre tower is now visible; the camera is low in a deep street, so most tops stay out of frame.
+
+Dolapdere parapet check (dolapdere_parapet_check.jpg, Low day, new dolapdere_gate views f5_parapet_a/b/c): the flat sheds along the right and left of the start straight
+show clean flat roofs with a cornice band (left frame right-hand low shed, right frame DEREBOYU BAKKAL shed), no sawtooth steps. The cornice on the DEREBOYU shed is the f1 parapet;
+I could not tell in these frames which flat roofs are f1 and which are the new f5 ones, so the f5 parapet specifically is likely but not proven.
