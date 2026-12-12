@@ -9,6 +9,7 @@ extends Camera3D
 
 enum Mode { CHASE, HOOD, ORBIT }
 
+const CAR_CENTER_LOCAL: Vector3 = Vector3(0.0, 0.6, 0.0)  ## body centre in car space, the point the low-car guard frames
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 const HAPTIC_HIT_MIN: float = 0.2  ## hit strength (share of hit_impulse_full) below which the phone does not buzz
 const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alone sets the direction
@@ -68,6 +69,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var look_height_m: float = 0.45
 @export var tail_local: Vector3 = Vector3(0.0, -0.3, 2.3)  ## rear bumper bottom in car space, kept in frame by _keep_tail_in_frame
 @export var tail_max_ndc: float = 0.97  ## lowest the tail point may sit, as a share of the half frame below the centre: where it sits on Bogaz at 189 km/h, the framing the owner accepted (2026-12-07)
+@export var car_low_min_share: float = 0.6  ## the car's centre stays at least this share of the frame height from the top: nitro push-back and accel lag at 200+ km/h had lifted it to 0.54 (2026-12-12)
 @export var wide_look_drop_m: float = 1.4  ## look point lowered by this x (1 - 16:9 / aspect) on a wider screen: its shorter view would crop the tail lamps
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
@@ -374,6 +376,7 @@ func _process(delta: float) -> void:
 	var b: Basis = global_transform.basis
 	global_position = pos + _shake_offset(b) + _speed_shake_offset(b) + _rumble_offset(b)
 	if mode == Mode.CHASE:
+		_keep_car_low()
 		_keep_tail_in_frame()
 
 
@@ -416,6 +419,7 @@ func snap() -> void:
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
 	if mode == Mode.CHASE:
+		_keep_car_low()
 		_keep_tail_in_frame()
 
 
@@ -765,6 +769,18 @@ func _look_point(xf: Transform3D) -> Vector3:
 ## frame below the centre. Slow, the camera is closer and the lens narrower: Galata at 106 km/h cut the plate at the
 ## bottom edge while Bogaz at 189 km/h framed the whole car (owner, 2026-12-07). Runs on the final pose (after the
 ## push-backs and shake), so at that speed and above it does nothing.
+## Pitches the lens up when the car's centre has risen above car_low_min_share of the frame (the camera far back, looking
+## well ahead): the car stays in the lower part of the frame. The tail guard runs after it and wins.
+func _keep_car_low() -> void:
+	var v: Vector3 = global_transform.affine_inverse() * (target.get_global_transform_interpolated() * CAR_CENTER_LOCAL)
+	if v.z > -MIN_DIV:
+		return
+	var below: float = atan2(-v.y, -v.z)
+	var min_below: float = atan((car_low_min_share * 2.0 - 1.0) * tan(deg_to_rad(fov) * 0.5))
+	if below < min_below:
+		rotate_object_local(Vector3.RIGHT, min_below - below)
+
+
 func _keep_tail_in_frame() -> void:
 	# The car is drawn at its interpolated transform (physics interpolation on, the car keeps the inherited mode), the same
 	# one the rig follows. global_transform is the last physics tick: up to a tick ahead, so the pitch nudge jittered
