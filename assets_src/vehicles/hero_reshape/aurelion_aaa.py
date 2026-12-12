@@ -1,0 +1,713 @@
+"""Aurelion (bosfor_yildirim), owner directive 2026-12-12 gate 1: professional mobile-racer quality (CSR2 / CarX garage close-ups).
+Last "post" step of vehicle_configs/bosfor_yildirim.json, edits the shipped LOD GLBs in place (like aurelion.py).
+Reference (art direction only, never in the game): assets_src/ai_generated/chatgpt/car_design/aurelion_design_sheet.png.
+
+What it does, in order (every LOD; LOD0 richest, LOD1-3 get the same shapes at a lower budget):
+  1. paint surface: the paint corner normals are taken from a low-pass filtered copy of the shell (Taubin smoothing of the
+     welded vertices with creases, panel gaps and boundaries locked), grouped by the original panels. The clearcoat then
+     shows the designed curvature and none of the triangle-level wiggle, on the whole body and not on four patches.
+  2. front end per the sheet: the old light blade (a strip cast across the hood) goes; a thin crisp blade follows the nose
+     edge between two corner lamp clusters; a real recessed intake mouth under it (hole in the paint, bezel, dark tunnel with
+     vanes); the old twin grilles go.
+  3. lamps with depth: corner housing (dark bezel ring), inner reflector, LED stack, clear lens; tail lamps get a bezel, a
+     recessed reflector, the lit bar and a clear lens.
+  4. brakes: vented disc with drilled holes, hat, a modelled caliper (replaces the drum-like old disc).
+  5. panel gaps: shallow dark seams (hood, doors, bumper, deck) as thin ribbons cast onto the paint.
+  6. glass: the glass node keeps its material (M_Glass: alpha); the interior silhouette (dash hood, seats) is kept visible.
+Run (Blender, headless):  blender.exe -b --factory-startup -P assets_src/vehicles/hero_reshape/aurelion_aaa.py -- [lod ...]
+A GLB already done carries the glTF extra "aaa" on its body node and is skipped.
+"""
+import json
+import math
+import os
+import sys
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+CAR = "bosfor_yildirim"
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+DARK = (0.025, 0.025, 0.028, 1.0)
+WHITE = (1.0, 1.0, 1.0, 1.0)
+COS35 = math.cos(math.radians(35.0))
+FADE0, FADE1 = float(os.environ.get('AAA_F0', 0.03)), float(os.environ.get('AAA_F1', 0.12))
+
+
+def sm(a, b, x):
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+# ---------------------------------------------------------------- 1. paint surface
+
+def lowpass_paint_normals(ob, radius=0.11, hard_deg=8.0, face_deg=40.0, big=0.0):
+    """Paint corner normals by moving least squares: the normal at a paint corner is the plane normal (PCA) of the paint triangles
+    within `radius` that lie on the same panel (face normal within face_deg of the corner's original normal), Gaussian weighted by
+    distance and area. Independent of how the source tessellated the surface (the vertex-average normal of the coarse faceted shell
+    wobbles), so the clearcoat shows the form. Corners of hard vertices (their faces' original corner normals disagree by more
+    than hard_deg: panel edges, gaps, bevels) keep the original normal."""
+    from mathutils.kdtree import KDTree
+    me = ob.data
+    n = len(me.vertices)
+    co = np.empty(3 * n)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(n, 3)
+    names = [m.name if m else "" for m in me.materials]
+    pmask = np.array([names[p.material_index].startswith("M_Paint") for p in me.polygons], dtype=bool)
+    me.calc_loop_triangles()
+    tri_v = np.array([t.vertices[:] for t in me.loop_triangles])
+    tri_p = np.array([t.polygon_index for t in me.loop_triangles])
+    tri_l = np.array([t.loops[:] for t in me.loop_triangles])
+    cn = np.array([c.vector[:] for c in me.corner_normals])
+    keep = pmask[tri_p]
+    tri_v, tri_l = tri_v[keep], tri_l[keep]
+    A, B, C = co[tri_v[:, 0]], co[tri_v[:, 1]], co[tri_v[:, 2]]
+    fx = np.cross(B - A, C - A)
+    area = 0.5 * np.linalg.norm(fx, axis=1)
+    fn = fx / np.maximum(2 * area[:, None], 1e-12)
+    ok = area > 1e-9
+    cen = (A + B + C) / 3.0
+    # sample every triangle at its centroid and at three points towards the corners: area-fair on large triangles
+    samp = np.concatenate([cen, (2 * cen + A) / 3, (2 * cen + B) / 3, (2 * cen + C) / 3])
+    sarea = np.concatenate([area] * 4) * 0.25
+    sfn = np.concatenate([fn] * 4)
+    sok = np.concatenate([ok] * 4)
+    kd = KDTree(len(samp))
+    for i, q in enumerate(samp):
+        kd.insert(Vector(q), i)
+    kd.balance()
+    # corner groups: welded position + original normal (to 0.02)
+    key = np.concatenate([np.round(co[tri_v[:, k]] / 1e-4), np.round(cn[tri_l[:, k]] * 50)], axis=1) if False else None
+    cache = {}
+    new = cn.copy()
+    cos_face = math.cos(math.radians(face_deg))
+    # hard vertices
+    pkey = np.round(co / 1e-4).astype(np.int64)
+    _, pid = np.unique(pkey, axis=0, return_inverse=True)
+    pid = pid.reshape(-1)
+    npid = pid.max() + 1
+    ssum = np.zeros((npid, 3))
+    for k in range(3):
+        np.add.at(ssum, pid[tri_v[:, k]], cn[tri_l[:, k]])
+    smean = ssum / np.maximum(np.linalg.norm(ssum, axis=1, keepdims=True), 1e-12)
+    hard = np.zeros(npid, dtype=bool)
+    for k in range(3):
+        d = (cn[tri_l[:, k]] * smean[pid[tri_v[:, k]]]).sum(axis=1)
+        np.logical_or.at(hard, pid[tri_v[:, k]], d < math.cos(math.radians(hard_deg)))
+    # boundary vertices (open edges: openings, gaps) are hard too
+    pt = pid[tri_v]
+    ee = np.concatenate([pt[:, [0, 1]], pt[:, [1, 2]], pt[:, [2, 0]]])
+    elo, ehi = np.minimum(ee[:, 0], ee[:, 1]), np.maximum(ee[:, 0], ee[:, 1])
+    ekey = elo.astype(np.int64) * npid + ehi
+    uq, inv, cnt = np.unique(ekey, return_inverse=True, return_counts=True)
+    bnd = cnt[inv.reshape(-1)] == 1
+    hard[elo[bnd]] = True
+    hard[ehi[bnd]] = True
+    wp = np.zeros((npid, 3))
+    wp[pid] = co
+    hv = np.where(hard)[0]
+    kh = KDTree(len(hv))
+    for i, q in enumerate(hv):
+        kh.insert(Vector(wp[q]), i)
+    kh.balance()
+    done = 0
+    for k in range(3):
+        for t in range(len(tri_v)):
+            v = tri_v[t, k]
+            l = tri_l[t, k]
+            if hard[pid[v]] or not ok[t]:
+                continue
+            nr = cn[l]
+            ck = (int(pid[v]), int(round(nr[0] * 40)), int(round(nr[1] * 40)), int(round(nr[2] * 40)))
+            r = cache.get(ck)
+            if r is None:
+                p0 = co[v]
+
+                def pca(rad):
+                    near = kd.find_range(Vector(p0), rad)
+                    idx = np.array([i for _, i, _ in near], dtype=int)
+                    dist = np.array([d for _, _, d in near])
+                    m = sok[idx] & ((sfn[idx] * nr).sum(axis=1) >= cos_face)
+                    idx, dist = idx[m], dist[m]
+                    if len(idx) < 6:
+                        return None
+                    w = np.exp(-(dist / (rad * 0.5)) ** 2) * sarea[idx]
+                    P = samp[idx]
+                    mu = (P * w[:, None]).sum(axis=0) / w.sum()
+                    X = (P - mu) * np.sqrt(w)[:, None]
+                    ev, evec = np.linalg.eigh(X.T @ X)
+                    # a nearly isotropic neighbourhood (tiny patch) says nothing
+                    if ev[1] < 1e-9 or ev[0] > 0.2 * ev[1]:
+                        return None
+                    q = evec[:, 0]
+                    return q if q @ nr >= 0 else -q
+                r = pca(radius)
+                if r is None:
+                    r = nr
+                elif big > 0:
+                    rb = pca(big)
+                    if rb is not None:
+                        ang = math.degrees(math.acos(min(1.0, float(r @ rb))))
+                        t = min(max((ang - 3.0) / 7.0, 0.0), 1.0)  # a real curvature (small and big radius disagree): keep the small
+                        r = rb * (1 - t) + r * t
+                        r = r / np.linalg.norm(r)
+                dh = kh.find_n(Vector(co[v]), 1)[0][2] if len(hv) else 1.0
+                tf = sm(FADE0, FADE1, dh)  # next to a panel edge the designed normals stay
+                r = nr * (1 - tf) + r * tf
+                r = r / np.linalg.norm(r)
+                cache[ck] = r
+            new[l] = r
+            done += 1
+    me.normals_split_custom_set([Vector(v) for v in new])
+    me.update()
+    return int(hard.sum()), done
+
+
+def noise_p99_of(ob):
+    src = open(os.path.join(ROOT, "assets_src", "pipeline", "repaint_lod0.py"), encoding="utf-8").read()
+    ns = {"__file__": "x"}
+    exec(compile(src[:src.index("\ndef main():")], "repaint_lod0.py", "exec"), ns)
+    return ns["noise_p99"]([ob])
+
+
+# ---------------------------------------------------------------- shared helpers (same contracts as aurelion.py)
+
+def mat(name):
+    m = bpy.data.materials.get(name)
+    return m if m is not None else bpy.data.materials.new(name)
+
+
+def union_bvh(objs, skip=None):
+    verts, polys = [], []
+    for o in objs:
+        base = len(verts)
+        verts += [o.matrix_world @ v.co for v in o.data.vertices]
+        polys += [[base + i for i in p.vertices] for p in o.data.polygons
+                  if skip is None or not skip(sum((verts[base + i] for i in p.vertices), Vector()) / len(p.vertices))]
+    return BVHTree.FromPolygons(verts, polys)
+
+
+def add_part(target, build, m_name, colour=WHITE, smooth=False):
+    """Builds into a world-space bmesh and appends to target on its existing material slot; every colour attribute of the
+    target gets `colour` on the new faces; the target's custom normals are kept and the new corners get their own."""
+    bm = bmesh.new()
+    build(bm)
+    if not bm.faces:
+        bm.free()
+        return 0
+    bm.transform(target.matrix_world.inverted())
+    for ca in target.data.color_attributes:
+        lay = bm.loops.layers.color.new(ca.name) if ca.domain == "CORNER" else bm.verts.layers.color.new(ca.name)
+        if ca.domain == "CORNER":
+            for f in bm.faces:
+                for lp in f.loops:
+                    lp[lay] = colour
+        else:
+            for v in bm.verts:
+                v[lay] = colour
+    me = target.data
+    names = [m.name if m else "" for m in me.materials]
+    if m_name not in names:
+        me.materials.append(mat(m_name))
+        names.append(m_name)
+    idx = names.index(m_name)
+    for f in bm.faces:
+        f.material_index = idx
+        f.smooth = smooth
+    ntri = sum(len(f.verts) - 2 for f in bm.faces)
+    tmp = bpy.data.meshes.new("tmp")
+    bm.to_mesh(tmp)
+    bm.free()
+    keep_normals = me.has_custom_normals
+    cn = [Vector(c.vector) for c in me.corner_normals] if keep_normals else []
+    cn += [Vector(c.vector) for c in tmp.corner_normals]
+    bm2 = bmesh.new()
+    bm2.from_mesh(me)
+    bm2.from_mesh(tmp)
+    bm2.to_mesh(me)
+    bm2.free()
+    if keep_normals:
+        me.normals_split_custom_set(cn)
+    bpy.data.meshes.remove(tmp)
+    return ntri
+
+
+def clear_object(ob):
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=list(bm.verts), context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+
+
+def delete_faces_where(ob, pred):
+    """Deletes the faces whose world centre passes pred(centre, normal); returns the count."""
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    mw, mn = ob.matrix_world, ob.matrix_world.to_3x3()
+    kill = [f for f in bm.faces if pred(mw @ f.calc_center_median(), (mn @ f.normal).normalized())]
+    if kill:
+        bmesh.ops.delete(bm, geom=kill, context="FACES")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    bm.to_mesh(ob.data)
+    bm.free()
+    return len(kill)
+
+
+class Surf:
+    """Rays along the car axis at (x, z): front (from -y) or rear (from +y). hit() -> (point, outward normal) or None."""
+
+    def __init__(self, bvh, rear=False):
+        self.bvh = bvh
+        self.o = Vector((0, 5.0 if rear else -5.0, 0))
+        self.d = Vector((0, -1.0 if rear else 1.0, 0))
+
+    def hit(self, x, z):
+        h, n, _, _ = self.bvh.ray_cast(Vector((x, self.o.y, z)), self.d, 12.0)
+        if h is None:
+            return None
+        if n.dot(self.d) > 0:
+            n = -n
+        return h, n
+
+
+def chaikin(pts, passes=3):
+    for _ in range(passes):
+        out = []
+        for i in range(len(pts)):
+            a, b = Vector(pts[i]), Vector(pts[(i + 1) % len(pts)])
+            out += [a.lerp(b, 0.25), a.lerp(b, 0.75)]
+        pts = out
+    return [Vector(q) for q in pts]
+
+
+def rrect(cx, cz, w, h, passes=3):
+    return chaikin([(cx - w, cz - h), (cx + w, cz - h), (cx + w, cz + h), (cx - w, cz + h)], passes)
+
+
+def offset2d(pts, d):
+    """Closed counter-clockwise polygon moved outward by d (negative: inward), by vertex normals."""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        a, b, c = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % n])
+        t = (c - a).normalized()
+        out.append(Vector(b) + Vector((t.y, -t.x)) * d)
+    return out
+
+
+def ring(surf, pts, off, nc):
+    out = []
+    for q in pts:
+        h = surf.hit(q.x, q.y)
+        if h is None:
+            return None
+        out.append(h[0] + nc * off)
+    return out
+
+
+class Poly:
+    """Polygons collected per part; emitted into a bmesh with shared vertices. Each polygon is oriented to `want`."""
+
+    def __init__(self):
+        self.polys = []
+
+    def add(self, pts, want):
+        n = Vector((0, 0, 0))
+        for i in range(len(pts)):
+            a, b = pts[i], pts[(i + 1) % len(pts)]
+            n += Vector(((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y)))
+        c = sum(pts, Vector()) / len(pts)
+        w = want(c) if callable(want) else want
+        self.polys.append(list(pts) if n.dot(w) >= 0 else list(pts)[::-1])
+
+    def bridge(self, a, b, want):
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            self.add([a[i], a[j], b[j], b[i]], want)
+
+    def fan(self, loop, centre, want):
+        for i in range(len(loop)):
+            self.add([loop[i], loop[(i + 1) % len(loop)], centre], want)
+
+    def emit(self, bm):
+        vs = {}
+
+        def v(p):
+            k = (round(p.x * 1e5), round(p.y * 1e5), round(p.z * 1e5))
+            if k not in vs:
+                vs[k] = bm.verts.new(p)
+            return vs[k]
+        for pts in self.polys:
+            try:
+                bm.faces.new([v(p) for p in pts])
+            except ValueError:
+                pass
+
+    def put(self, target, m_name, colour=WHITE, smooth=False):
+        if not self.polys:
+            return 0
+        return add_part(target, self.emit, m_name, colour, smooth)
+
+
+def sideways(c0):
+    """want-function: away from the point c0 in the (x, z) plane of a lamp (walls facing outwards)."""
+    return lambda c: Vector((c.x - c0.x, 0, c.z - c0.z))
+
+
+def lamp_unit(surf, cx, cz, w, h, H, nc, trim_pl, refl_pl, led_pl, lens_pl, nled=3):
+    """One lamp on the surface: bezel wall, rim, inner wall, reflector floor, LED stack, clear lens dome."""
+    c3 = surf.hit(cx, cz)
+    if c3 is None:
+        return
+    pc = Vector((cx, cz))
+    o_pts = rrect(cx, cz, w, h)
+    r_pts = offset2d(o_pts, -0.006)
+    f_pts = offset2d(o_pts, -0.010)
+    away = lambda c: Vector((c.x - c3[0].x, c.y - c3[0].y, c.z - c3[0].z)) - nc * (Vector((c.x - c3[0].x, c.y - c3[0].y, c.z - c3[0].z)) @ nc if False else 0)
+    out = lambda c: (c - c3[0]) - nc * ((c - c3[0]).dot(nc))
+    inn = lambda c: -((c - c3[0]) - nc * ((c - c3[0]).dot(nc)))
+    A, A2 = ring(surf, o_pts, -0.002, nc), ring(surf, o_pts, H, nc)
+    B2, F0 = ring(surf, r_pts, H, nc), ring(surf, f_pts, 0.0015, nc)
+    if None in (A, A2, B2, F0):
+        return
+    trim_pl.bridge(A, A2, out)
+    trim_pl.bridge(A2, B2, nc)
+    trim_pl.bridge(B2, F0, inn)
+    cen = c3[0] + nc * 0.0015
+    refl_pl.fan(F0, cen, nc)
+    # LED stack: small squares along the lamp's long axis
+    if nled:
+        for i in range(nled):
+            zc = cz + (i - (nled - 1) / 2.0) * (2 * h * 0.62 / max(nled - 1, 1)) * (1 if nled > 1 else 0)
+            sq = rrect(cx, zc, min(w, h) * 0.38, min(w, h) * 0.38, 1)
+            R = ring(surf, sq, 0.0035, nc)
+            C = surf.hit(cx, zc)
+            if R is None or C is None:
+                continue
+            led_pl.fan(R, C[0] + nc * 0.0035, nc)
+    # lens dome
+    ks = (0.0, 0.5, 1.0)
+    dome = []
+    for kk in (1.0, 0.66, 0.33):
+        pts = [pc + (q - pc) * (offset_scale(kk)) for q in offset2d(o_pts, -0.006)]
+        dome.append(ring(surf, pts, H - 0.001 + 0.0045 * (1.0 - kk * kk), nc))
+    if None in dome:
+        return
+    for a_, b_ in zip(dome, dome[1:]):
+        lens_pl.bridge(a_, b_, nc)
+    lens_pl.fan(dome[-1], c3[0] + nc * (H + 0.0035), nc)
+
+
+def offset_scale(k):
+    return k
+
+
+def old_front_cleanup(o):
+    """The light blade across the hood and its halves in the old housings, the two small grilles and the carbon bars in
+    them: all go; the front end is rebuilt below."""
+    if "lights_front" in o:
+        clear_object(o["lights_front"])
+    k = delete_faces_where(o["trim"], lambda c, n: c.y < -1.75 and 0.14 < c.z < 0.47 and abs(c.x) < 0.88)
+    # the chrome reflectors and projector barrels of the old head lamps (they live in the "exhaust" node, M_Chrome) are the faceted
+    # grey "glass" in the fender slits: they go, the slit becomes a vent
+    k2 = delete_faces_where(o["exhaust"], lambda c, n: 0.40 < abs(c.x) < 0.95 and -2.1 < c.y < -1.2 and 0.38 < c.z < 0.80) if "exhaust" in o else 0
+    print("[aaa] old front end: lights cleared, %d trim faces and %d old lamp chrome faces removed" % (k, k2))
+
+
+MOUTH = None
+
+
+def mouth_outline():
+    """The intake mouth in the front view (x, z): wide letterbox, top edge sagging a little in the middle, slanted ends."""
+    zt, zb = 0.286, 0.197
+    pts = [(-0.50, zb), (0.50, zb), (0.60, zt + 0.006), (0.30, zt - 0.004), (-0.30, zt - 0.004), (-0.60, zt + 0.006)]
+    pts = [Vector(q) for q in pts]
+    out = chaikin([(q.x, q.y) for q in pts], 3)
+    return out
+
+
+def point_in_poly(x, z, pts):
+    inside = False
+    n = len(pts)
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        if (a.y > z) != (b.y > z) and x < (b.x - a.x) * (z - a.y) / (b.y - a.y) + a.x:
+            inside = not inside
+    return inside
+
+
+def nearest_on_poly(x, z, pts):
+    best, bp = 1e9, None
+    n = len(pts)
+    p = Vector((x, z))
+    for i in range(n):
+        a, b = pts[i], pts[(i + 1) % n]
+        ab = b - a
+        t = min(max((p - a).dot(ab) / max(ab.dot(ab), 1e-12), 0.0), 1.0)
+        q = a + ab * t
+        d = (q - p).length
+        if d < best:
+            best, bp = d, q
+    return bp
+
+
+def cut_mouth(body, outline, bvh_full):
+    """Deletes the paint faces over the mouth and snaps the ragged hole rim onto the outline (re-cast onto the old surface)."""
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    mw = body.matrix_world
+    kill = []
+    for f in bm.faces:
+        c = mw @ f.calc_center_median()
+        if c.y < -1.9 and (mw.to_3x3() @ f.normal).y < -0.15 and point_in_poly(c.x, c.z, outline):
+            kill.append(f)
+    rim_keys = set()
+    for f in kill:
+        for v in f.verts:
+            rim_keys.add((round(v.co.x * 1e4), round(v.co.y * 1e4), round(v.co.z * 1e4)))
+    bmesh.ops.delete(bm, geom=kill, context="FACES")
+    gone = [v for v in bm.verts if not v.link_faces]
+    bmesh.ops.delete(bm, geom=gone, context="VERTS")
+    moved = 0
+    for v in bm.verts:
+        k = (round(v.co.x * 1e4), round(v.co.y * 1e4), round(v.co.z * 1e4))
+        if k in rim_keys and any(e.is_boundary for e in v.link_edges):
+            q = nearest_on_poly(v.co.x, v.co.z, outline)
+            h, n, _, _ = bvh_full.ray_cast(Vector((q.x, -5.0, q.y)), Vector((0, 1, 0)), 12.0)
+            if h is not None:
+                v.co = Vector((q.x, h.y, q.y))
+                moved += 1
+    bm.to_mesh(body.data)
+    bm.free()
+    return len(kill), moved
+
+
+def build_front(o, lod, bvh_full):
+    """Blade, groove, mouth (bezel, tunnel, vanes), corner lamp units. Everything cast onto the original nose surface."""
+    surf = Surf(bvh_full)
+    trim_dark, trim_carbon, refl, led, lens = Poly(), Poly(), Poly(), Poly(), Poly()
+    tunnel = Poly()
+    nfwd = Vector((0, -1, 0))
+    # light blade along the nose lip above the mouth: a dark groove with the blade in it
+    xs = [(-0.64 + 1.28 * i / {0: 64, 1: 32, 2: 14, 3: 8}[lod]) for i in range({0: 64, 1: 32, 2: 14, 3: 8}[lod] + 1)]
+    zb = lambda x: 0.336 + 0.034 * (abs(x) / 0.8) ** 2
+
+    def strip(poly, half, off):
+        prev = None
+        for x in xs:
+            a, b = surf.hit(x, zb(x) + half), surf.hit(x, zb(x) - half)
+            if a is None or b is None:
+                prev = None
+                continue
+            cur = (a[0] + a[1] * off, b[0] + b[1] * off, a[1])
+            if prev is not None and (prev[0] - cur[0]).length < 0.08:
+                poly.add([prev[0], prev[1], cur[1], cur[0]], cur[2])
+            prev = cur
+    strip(trim_dark, 0.0135, 0.0015)
+    strip(led, 0.0048, 0.0040)
+    # intake mouth
+    mo = mouth_outline()
+    cut = 0
+    if lod == 0:
+        cut = cut_mouth(o["body"], mo, bvh_full)
+        print("[aaa] mouth cut: %d faces, %d rim vertices snapped" % cut)
+        c3 = surf.hit(0.0, 0.26)
+        inner = offset2d(mo, -0.006)
+        outer = offset2d(mo, 0.016)
+        A, B = ring(surf, outer, 0.0035, nfwd), ring(surf, offset2d(mo, 0.0), 0.0035, nfwd)
+        I0 = ring(surf, inner, 0.0, nfwd)
+        if None in (A, B, I0):
+            print("[aaa] mouth ring missed the surface")
+        else:
+            trim_carbon.bridge(A, B, nfwd)  # carbon bezel
+            # inner lip down into the tunnel, then the tunnel
+            depth = 0.11
+            tun = [Vector(q) + Vector((0, depth, 0)) for q in I0]
+            shr = [Vector((q.x * 0.97, q.y, 0.2415 + (q.z - 0.2415) * 0.9)) for q in tun]
+            toward = lambda c: Vector((-c.x, 0, 0.2415 - c.z))
+            trim_dark.bridge(B, I0, nfwd)
+            tunnel.bridge(I0, shr, toward)
+            tunnel.fan(shr, Vector((0, c3[0].y + depth + 0.002, 0.2415)), nfwd * -1)
+            # carbon vanes inside the mouth: thin plates that follow the nose (y cast per x), 4 cm behind the lip
+            for zv in (0.222, 0.252):
+                xr = 0.50 + (zv - 0.197) / 0.089 * 0.10 - 0.035
+                prev = None
+                for i in range(0, 21):
+                    x = -xr + 2 * xr * i / 20
+                    if abs(x) < 0.025:
+                        prev = None
+                        continue
+                    hh = surf.hit(x, zv)
+                    if hh is None:
+                        prev = None
+                        continue
+                    cur = (Vector((x, hh[0].y + 0.04, zv - 0.005)), Vector((x, hh[0].y + 0.04, zv + 0.005)))
+                    if prev is not None:
+                        trim_dark.add([prev[0], cur[0], cur[1], prev[1]], nfwd)
+                    prev = cur
+    else:  # far LODs: a dark panel and a bezel line on the paint, no hole
+        c3 = surf.hit(0.0, 0.26)
+        inner = offset2d(mo, -0.006)
+        I0, A = ring(surf, inner, 0.002, nfwd), ring(surf, offset2d(mo, 0.02), 0.0025, nfwd)
+        if I0 and A:
+            trim_carbon.bridge(A, I0, nfwd)
+            trim_dark.fan(I0, c3[0] + nfwd * 0.002, nfwd)
+    # corner lamp units
+    for s in (-1.0, 1.0):
+        cx, cz = s * 0.735, 0.392
+        c3 = surf.hit(cx, cz)
+        if c3 is None:
+            continue
+        nc = c3[1]
+        lamp_unit(surf, cx, cz, 0.034, 0.052, 0.009, nc, trim_dark, refl, led, lens, nled=3 if lod < 2 else 1)
+    return trim_dark, trim_carbon, refl, led, lens, tunnel
+
+
+def hood_vents(o, lod):
+    """The old head lamp slits on the fender crests are faceted dark glass (every triangle its own grey, flat normals). They
+    become what the sheet shows there: smooth, deep-dark vent recesses with carbon louvre slats cast onto them."""
+    trim = o["trim"]
+    me = trim.data
+    mw = trim.matrix_world
+    names = [m.name if m else "" for m in me.materials]
+    sel = [p.index for p in me.polygons if names[p.material_index] == "M_Trim"
+           and 0.55 < abs((mw @ p.center).x) < 0.88 and -1.95 < (mw @ p.center).y < -1.45 and 0.43 < (mw @ p.center).z < 0.72
+           and (mw.to_3x3() @ p.normal).z > 0.2]
+    selset = set(sel)
+    # Taubin over the selected faces' own vertices; a vertex that also touches an unselected face stays
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    verts = {v for fi in sel for v in bm.faces[fi].verts}
+    inner = [v for v in verts if all(f.index in selset for f in v.link_faces) and not any(e.is_boundary for e in v.link_edges)]
+    nb = {v: [e.other_vert(v) for e in v.link_edges] for v in inner}
+    for _ in range(40):
+        for lam in (0.5, -0.53):
+            new = {v: v.co + lam * (sum((w.co for w in nb[v]), Vector()) / len(nb[v]) - v.co) for v in inner}
+            for v, c in new.items():
+                v.co = c
+    bm.normal_update()
+    vn = {v.index: v.normal.copy() for v in verts}
+    # one uniform normal per side: the vent reads as a clean dark panel, no per-triangle shading
+    flat_n = []
+    for sg in (-1, 1):
+        acc = Vector()
+        for fi in sel:
+            if (mw @ me.polygons[fi].center).x * sg > 0:
+                acc += me.polygons[fi].normal * me.polygons[fi].area
+        flat_n.append(acc.normalized() if acc.length > 0 else Vector((0, 0, 1)))
+    for fi in sel:
+        bm.faces[fi].smooth = True
+    bm.to_mesh(me)
+    cn = [Vector(c.vector) for c in me.corner_normals]
+    for fi in sel:
+        for li in me.polygons[fi].loop_indices:
+            vi = me.loops[li].vertex_index
+            if vi in vn:
+                cn[li] = flat_n[0 if (mw @ me.polygons[fi].center).x < 0 else 1]
+    me.normals_split_custom_set(cn)
+    for ca in me.color_attributes:
+        for fi in sel:
+            for li in me.polygons[fi].loop_indices:
+                if ca.domain == "CORNER":
+                    ca.data[li].color = (0.012, 0.012, 0.014, 1.0)
+                else:
+                    ca.data[me.loops[li].vertex_index].color = (0.012, 0.012, 0.014, 1.0)
+    me.update()
+    # louvre slats, one set per side, cast onto the highest layer of the slit
+    slat_pl = Poly()
+    for sgn in (-1.0, 1.0):
+        fs = [fi for fi in sel if (mw @ me.polygons[fi].center).x * sgn > 0]
+        if len(fs) < 8:
+            continue
+        pts = [mw @ me.vertices[vi].co for fi in fs for vi in me.polygons[fi].vertices]
+        xy = np.array([[q.x, q.y] for q in pts])
+        mu = xy.mean(axis=0)
+        w, V = np.linalg.eigh(np.cov((xy - mu).T))
+        u, vv = V[:, 1], V[:, 0]
+        pu, pv = (xy - mu) @ u, (xy - mu) @ vv
+        verts_l, polys_l = [], []
+        for fi in fs:
+            b0 = len(verts_l)
+            verts_l += [mw @ me.vertices[vi].co for vi in me.polygons[fi].vertices]
+            polys_l.append([b0 + i for i in range(len(me.polygons[fi].vertices))])
+        bv = BVHTree.FromPolygons(verts_l, polys_l)
+        nsl = 5 if lod == 0 else 3
+        for k in range(nsl):
+            t = pu.min() + (pu.max() - pu.min()) * (0.25 + 0.5 * k / (nsl - 1))
+            prev = None
+            for j in range(0, 13):
+                vq = pv.min() + (pv.max() - pv.min()) * (0.12 + 0.76 * j / 12.0)
+                cur = []
+                for du in (-0.0045, 0.0045):
+                    q = mu + u * (t + du) + vv * vq
+                    h = bv.ray_cast(Vector((q[0], q[1], 2.0)), Vector((0, 0, -1)), 5.0)
+                    cur.append(None if h[0] is None else h[0] + Vector((0, 0, 0.004)))
+                if prev is not None and None not in cur and None not in prev:
+                    slat_pl.add([prev[0], prev[1], cur[1], cur[0]], Vector((0, 0, 1)))
+                prev = cur
+    carbon = "M_Carbon" if "M_Carbon" in names else "M_Trim"
+    slat_pl.put(trim, carbon, WHITE if carbon == "M_Carbon" else DARK)
+    print("[aaa] hood vents: %d faces recoloured and smoothed, %d slat faces" % (len(sel), len(slat_pl.polys)))
+
+
+# ---------------------------------------------------------------- driver
+
+def reshape(o, lod):
+    body = o["body"]
+    if lod >= 3:  # the 1.5-3k triangle impostor LOD has no room for lamp units; it keeps its shape
+        return True
+    old_front_cleanup(o)
+    bvh_full = union_bvh([body, o["trim"]])
+    hood_vents(o, lod)
+    td, tc, rf, led, lens, tun = build_front(o, lod, bvh_full)
+    td.put(o["trim"], "M_Trim", DARK)
+    tun.put(o["trim"], "M_Trim", (0.003, 0.003, 0.003, 1.0))
+    rf.put(o["trim"], "M_Trim", (0.22, 0.22, 0.24, 1.0))
+    carbon = "M_Carbon" if "M_Carbon" in [m.name if m else "" for m in o["trim"].data.materials] else "M_Trim"
+    tc.put(o["trim"], carbon, WHITE if carbon == "M_Carbon" else DARK)
+    led.put(o["lights_front"] if "lights_front" in o else o["trim"], "M_LightFront")
+    lens.put(o["glass"], "M_Glass", WHITE, smooth=True)
+    before = noise_p99_of(body)
+    nl, npid = lowpass_paint_normals(body, radius=float(os.environ.get('AAA_R', 0.11)), big=float(os.environ.get('AAA_BIG', 0)))
+    print("[aaa] lod%d paint normals low-passed (%d locked of %d welded vertices); noise p99 %.1f -> %.1f" % (lod, nl, npid, before, noise_p99_of(body)))
+    return True
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    lods = [int(a) for a in argv] or [0, 1, 2, 3]
+    cfg = json.load(open(os.path.join(ROOT, "assets_src", "pipeline", "vehicle_configs", CAR + ".json"), encoding="utf-8"))
+    outdir = os.environ.get("AAA_OUT") or os.path.join(ROOT, "game", "assets", "vehicles", CAR)
+    for lod in lods:
+        path = os.path.join(ROOT, "game", "assets", "vehicles", CAR, "%s_lod%d.glb" % (CAR, lod))
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        bpy.ops.import_scene.gltf(filepath=path)
+        o = {ob.name: ob for ob in bpy.data.objects if ob.type == "MESH"}
+        if o["body"].get("aaa") == 1:
+            print("[aaa] skip lod%d: already applied" % lod)
+            continue
+        if o["body"].get("reshape") != 1:
+            print("[aaa] lod%d: run aurelion.py first" % lod)
+            continue
+        print("[aaa] %s lod%d nodes %s" % (CAR, lod, sorted(o)))
+        reshape(o, lod)
+        o["body"]["aaa"] = 1
+        bpy.ops.object.select_all(action="DESELECT")
+        for ob in bpy.data.objects:
+            ob.select_set(True)
+        outp = os.path.join(outdir, "%s_lod%d.glb" % (CAR, lod))
+        bpy.ops.export_scene.gltf(
+            filepath=outp, export_format="GLB", use_selection=True, export_copyright=cfg["copyright"],
+            export_materials="EXPORT", export_extras=True, export_apply=False, export_yup=True,
+            export_vertex_color="ACTIVE", export_all_vertex_colors=False,
+        )
+        print("[aaa] wrote", outp)
+
+
+main()

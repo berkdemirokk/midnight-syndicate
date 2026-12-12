@@ -10086,14 +10086,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 100868,
+      "tris": 87979,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3350180,
-      "sha256": "04ca39f878033fdb063db817bed8993ecda1b7f0f2d301033cb6891fcfbe9c49",
+      "bytes": 3324728,
+      "sha256": "c0a2a03a0415044bb629c4255a3ec55ca98657352249beeaab81787d3b5131d7",
       "test_result": "pass",
-      "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
+      "added": "2026-12-12",
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged."
     },
     {
       "id": "bosfor_yildirim_lod1",
@@ -10103,14 +10103,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 23537,
+      "tris": 23156,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1116756,
-      "sha256": "3520c2244c1bde81a7e9bc9be177f0bf609df394d3ff08c80ce9d9aa55bae7ec",
+      "bytes": 1143288,
+      "sha256": "fc3c71939a7c488765b90dbca38d45fbd5d9c5f1321ed36dab229331b6c3da16",
       "test_result": "pass",
-      "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
+      "added": "2026-12-12",
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged."
     },
     {
       "id": "bosfor_yildirim_lod2",
@@ -10120,14 +10120,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 7781,
+      "tris": 6887,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 432488,
-      "sha256": "3b608809e227c1e6f31c1c86b61c377f3022dd9449713b0c3c2018cf6ae7990d",
+      "bytes": 472300,
+      "sha256": "36203acd0c2d0647405f177ed3d59f46734a0d865a450805e630526814805ed2",
       "test_result": "pass",
-      "added": "2026-11-26",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
+      "added": "2026-12-12",
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged."
     },
     {
       "id": "bosfor_yildirim_lod3",
@@ -10140,11 +10140,11 @@
       "tris": 2375,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 149968,
-      "sha256": "8eb3b4a044e39f90aea5d4e808bd902d197d56ece0d74ff61398ae5935dc6631",
+      "bytes": 149976,
+      "sha256": "9359e8f8dacb7b53abe10a56d3e33316f44d0d51199579a634b6efc07be507c5",
       "test_result": "pass",
-      "added": "2026-11-30",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps)."
+      "added": "2026-12-12",
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged."
     },
     {
       "id": "sandstone_blocks_08",
