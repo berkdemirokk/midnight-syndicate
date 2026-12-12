@@ -92,3 +92,23 @@ func test_free_rect_grows_when_the_list_goes() -> void:
 	check(root.size.x > with_list.size.x, "the root free rect (%.0f) is wider than the paint screen's (%.0f)" % [root.size.x, with_list.size.x])
 	(h[0] as Node).queue_free()
 	await frames(1)
+
+
+func test_select_never_overlaps_the_rail() -> void:
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(2556, 1179)]:
+		MSTheme.set_phone(true)
+		var h: Array = await _hud(size)
+		var g: Node3D = h[1]
+		var hud: GarageHud = h[2]
+		hud.go_screen("garage")
+		g.step_car(1)  # a car that is not the selected one: SELECT or BUY shows
+		await frames(4)
+		var act: Button = hud.find_child("CarAction", true, false) as Button
+		var rail: Control = hud.find_child("Collection", true, false) as Control
+		check(act != null and rail != null and rail.visible, "%s: action and rail exist" % size)
+		if act != null and act.visible:
+			check(not act.get_global_rect().intersects(rail.get_global_rect()), "%s: SELECT %s over the rail %s" % [size, act.get_global_rect(), rail.get_global_rect()])
+			check(not act.get_global_rect().intersects(hud.get_race_button().get_global_rect()), "%s: SELECT over RACE" % size)
+		(h[0] as Node).queue_free()
+		await frames(1)
+	MSTheme.set_phone(false)

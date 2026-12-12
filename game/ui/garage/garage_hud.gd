@@ -1028,6 +1028,10 @@ func _build_entries(ins: Vector4) -> void:
 		sb.skew = Vector2(0.22, 0.0)  # racing lean, like the brand blade
 		_race_btn.add_theme_stylebox_override(st, sb)
 	_race_btn.pressed.connect(func() -> void: race_pressed.emit())
+	if _car_action.get_parent() != null:  # SELECT / BUY sits beside RACE, never over the collection rail
+		_car_action.get_parent().remove_child(_car_action)
+	_car_action.custom_minimum_size = Vector2(MSTheme.px(panel_w()) * 0.8, h)
+	row.add_child(_car_action)
 	row.add_child(_race_btn)
 	_cta = Button.new()
 	_cta.name = "BuyCta"

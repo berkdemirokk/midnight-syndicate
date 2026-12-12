@@ -34,7 +34,7 @@ const TILE_PX: int = 30  ## tile caption, base px
 const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the free span left of the tiles the car's width may take
 ## Hero car: framed in the span left of the tile column, running this share of the screen width behind the tiles' left
 ## edge (a hero shot that bleeds under the UI).
-const PHONE_CAR_UNDER_CARD: float = 0.15
+const PHONE_CAR_UNDER_CARD: float = 0.05
 const HERO_FULL_ASPECT: float = 2.1  ## at and above this aspect the hero takes the full PHONE_CAR_GAP_FILL
 const TOAST_HOLD_S: float = 1.6
 const TOAST_FADE_S: float = 0.4
@@ -169,6 +169,13 @@ func _build_stage() -> void:
 	var script: Script = load(STAGE_SCRIPT) as Script
 	stage = script.new("lite" if lite else "full") as Node3D
 	vp.add_child(stage)
+	var fm: ShaderMaterial = stage.get("floor_material") as ShaderMaterial
+	if fm != null:  # a worn concrete floor with a soft reflection, not a wet-black mirror full of light streaks
+		fm.set_shader_parameter("concrete_gain", 0.4)
+		fm.set_shader_parameter("roughness_base", 0.38)
+		fm.set_shader_parameter("rough_var", 0.2)
+		fm.set_shader_parameter("reflection_strength", 0.3)
+		fm.set_shader_parameter("reflection_smear", 0.03)
 	_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
 
 
@@ -639,6 +646,9 @@ func _tile(parent: Container, key: String, icon: String, handler: Callable, h: f
 		sb.corner_radius_top_right = 0
 		sb.corner_radius_bottom_left = 0
 		sb.content_margin_left = MSTheme.px(10)
+		if st == "normal":
+			sb.bg_color = Color(0, 0, 0, 0)  # text-only list: no wash, no panel
+			sb.border_color = Color(0, 0, 0, 0)
 		b.add_theme_stylebox_override(st, sb)
 	var rule := ColorRect.new()
 	rule.color = MSTheme.tint(MSTheme.PEARL, 0.14)
