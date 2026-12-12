@@ -236,7 +236,7 @@ func _fit_car_gap() -> void:
 	var col: Control = _fg.get_node_or_null("NavCol") as Control
 	if col == null:
 		return
-	var left: float = (col.position.x + col.size.x) / size.x - 0.12  # the car may run a little behind the entries
+	var left: float = (col.position.x + col.size.x) / size.x - (0.12 if size.x / size.y >= 2.0 else 0.0)  # on a wide screen the car may run a little behind the entries
 	var right: float = 0.99 - PHONE_CAR_UNDER_CARD
 	var fill: float = hero_fill(size.x / size.y) if MSTheme.phone else PHONE_CAR_GAP_FILL  # desktop framing was fine: unchanged
 	stage.call("fit_gap", left, hero_right(right), size.x / size.y, fill)
