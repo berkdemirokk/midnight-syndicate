@@ -1,5 +1,9 @@
 # Build evidence: final RC (2026-12-12)
 
+**`rc/v1.0-final` = b0a3134a.** CI run 49018056519 on b0a3134a: **success** (logic tests shards 0 to 3, asset-validation, city-matrix x6). Builds dispatched on rc/v1.0-final: build-ios 49021813364 (upload=false), build-windows 49021816635, career-bot 49021819871.
+
+## Earlier SHA 2501869e
+
 Integration SHA **2501869e** on `visual/aaa-overhaul`. Every run below is a GitHub Actions run on the public repo (standard runners, no cost).
 
 | Workflow | Run | Result |

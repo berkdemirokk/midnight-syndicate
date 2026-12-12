@@ -1,11 +1,9 @@
 # Final release report: STREET EMPIRE 1.0 RC (2026-12-12)
 
-**Verdict: NOT READY for App Store release.**
-- One CI test fails on the integration SHA (garage camera view, CI only).
-- There has been no real iPhone test.
+**Verdict: release candidate `rc/v1.0-final` = b0a3134a, all CI green. NOT approved for the App Store.**
+- There has been no real iPhone test (NOT RUN).
 - The owner rule is "no App Store release below an independent score of 90".
-
-`rc/v1.0-final` is created only when every check is green.
+- A TestFlight upload of this RC needs the owner's yes.
 
 ## Integrated in this RC (2501869e)
 - Save failure is no longer silent: signal, one notice in TR/EN/ES/CA, last good save kept, retry (d7487498, 6c37545e).
@@ -21,11 +19,11 @@
 | Check | Status |
 |---|---|
 | Local logic tests, 4 shards | **1409 / 0 failed** |
-| CI logic tests | shard 0 pass, shard 3 one failure; shards 1 and 2 in progress |
+| CI on b0a3134a (run 49018056519) | **all green**: 4 logic-test shards, asset validation, 6 city-matrix jobs |
 | Asset validation | pass |
-| City matrix | pass (5 of 6 done at writing) |
+| City matrix | pass, 6 of 6 |
 | iOS build (no upload) | pass |
-| Windows build, career-bot | running at writing |
+| Windows build, career-bot | pass on 2501869e (49014355637, 49014322789); re-run on rc/v1.0-final: 49021816635, 49021819871 |
 | Memory, 8 tracks day+night | 16/16 races, 0 errors, peak 4.5 to 5.5 GB desktop; ten tracks in one process still hits 6.0 GB (open risk) |
 | Mobile UI audit | 0 violations (test) |
 | Purchase and economy | headless tests pass |
@@ -37,8 +35,8 @@
 MEMORY_REPORT.md, PERFORMANCE_REPORT.md, TEST_RESULTS.md, RED_TEAM_REPORT.md, KNOWN_ISSUES.md, BUILD_EVIDENCE.md, INDEX.md.
 
 ## Next
-1. Fix the CI-only garage view test.
-2. Re-run CI once; create `rc/v1.0-final` when it is green.
+1. CI-only garage failures fixed in d0f3897d (rear 3/4 max distance 7.5 m; the cause was the empty CI profile).
+2. `rc/v1.0-final` created at b0a3134a.
 3. TestFlight upload only with the owner's yes.
 4. Real iPhone test.
 5. Visual quality pass (open highway and bridge vista, golden hour, wet roads), which the owner asked for after this RC.
