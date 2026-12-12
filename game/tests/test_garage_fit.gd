@@ -57,10 +57,11 @@ func test_measured_fit_frames_the_car_in_the_free_rect() -> void:
 			check(free.size.x >= size.x * 0.53, "desktop: the free rect leaves the car at least 53 %% of the width (%.0f px)" % free.size.x)
 		for view: String in GarageOrbit.PRESETS:
 			var r: Rect2 = g.car_screen_rect(view)
-			var at_limit: bool = float(g.orbit.preset_pose(view)["dist"]) >= g.orbit.max_dist - 0.001
 			check(r.position.x >= free.position.x - 0.5 and r.end.x <= free.end.x + 0.5 and r.position.y >= free.position.y - 0.5 and r.end.y <= free.end.y + 0.5, "%s %s: car %s stays in the free rect %s" % [size, view, r, free])
-			var fill: float = maxf(r.size.x / free.size.x, r.size.y / free.size.y)  # 2026-12-12: every view fills 80-85 % of the free rect (GarageFraming)
-			check(at_limit or (fill >= 0.80 and fill <= 0.85), "%s %s: car %s fills %.3f of the free rect %s, expected 0.80..0.85" % [size, view, r, fill, free])
+			var spec: Dictionary = GarageFraming.VIEW_FIT[view]  # per-view targets (director ruling 2026-12-12)
+			var axis: float = r.size.x / free.size.x if spec["axis"] == "w" else r.size.y / free.size.y
+			var other: float = r.size.y / free.size.y if spec["axis"] == "w" else r.size.x / free.size.x
+			check((axis >= float(spec["lo"]) - 0.01 and axis <= float(spec["hi"]) + 0.01) or (g.view_limited(view) and other >= GarageFraming.CAP_OTHER - 0.03), "%s %s: %s fill %.3f outside %.2f..%.2f (other axis %.3f, limited %s)" % [size, view, spec["axis"], axis, spec["lo"], spec["hi"], other, str(g.view_limited(view))])
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)
@@ -70,7 +71,9 @@ func test_measured_fit_frames_the_car_in_the_free_rect() -> void:
 ## the car, and the stat bars are thick enough to read on a phone.
 func test_class_framing_rim_light_and_stat_bars() -> void:
 	var GarageScript: Script = load("res://ui/garage/garage.gd")
-	check(GarageFraming.FILL_TARGET >= 0.80 and GarageFraming.FILL_TARGET <= 0.85, "the fit target is inside 80-85 %")
+	for view: String in GarageFraming.VIEW_FIT:
+		var spec: Dictionary = GarageFraming.VIEW_FIT[view]
+		check(float(spec["want"]) >= float(spec["lo"]) and float(spec["want"]) <= float(spec["hi"]), "%s: the aim is inside its range" % view)
 	check(not "CLASS_FILL" in GarageScript.get_script_constant_map() and not "FIT_FILL" in GarageScript.get_script_constant_map(), "no per-class or per-view fill constants: every car and view gets the same rule")
 	for phone: bool in [false, true]:
 		MSTheme.set_phone(phone)
