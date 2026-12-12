@@ -31,6 +31,8 @@ func run() -> void:
 	cap.set_size(2796 if mode == "phone" else 1920, 1290 if mode == "phone" else 1080)
 	var g: Variant = await cap.load_scene(GARAGE)
 	await cap.wait_seconds(1.5)
+	g.get_hud().go_screen("garage", false)  # the root screen: the car with entry points, no side panel
+	await cap.wait_seconds(0.8)
 	for c: String in cars:
 		g.show_car(c)
 		for mi: MeshInstance3D in g.car.find_children("body", "MeshInstance3D", true, false):

@@ -14,7 +14,7 @@ func run() -> void:
 	GameState.open_profile(TEMP_SAVE)
 	GameState.reset_profile()
 	GameState.profile["cash"] = 900000
-	for c: String in ["noctra_sable", "kestrel_vanta"]:
+	for c: String in ["noctra_sable", "bosfor_yildirim"]:
 		GameState.buy_car(c, 0)
 	GameState.select_car("noctra_sable")
 	Settings.set_language("en")
@@ -22,12 +22,13 @@ func run() -> void:
 	cap.set_size(2796 if phone else 1920, 1290 if phone else 1080)
 	var g: Variant = await cap.load_scene(GARAGE)
 	await cap.wait_seconds(1.5)
+	g.get_hud().go_screen("garage", false)
 	g.show_car("noctra_sable")
 	await cap.wait_seconds(2.0)
 	g.orbit.touch()
 	var dir: String = "res://../evidence/screens/garage_transition/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
-	g.show_car("kestrel_vanta")
+	g.show_car("bosfor_yildirim")
 	var t0: int = Time.get_ticks_msec()
 	for i: int in TIMES.size():
 		while float(Time.get_ticks_msec() - t0) / 1000.0 < TIMES[i]:
