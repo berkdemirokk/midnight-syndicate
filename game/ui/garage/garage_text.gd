@@ -19,6 +19,7 @@ const DICT: Dictionary = {
 	"garage.car_buy": {"tr": "SATIN AL  %s", "en": "BUY  %s", "es": "COMPRAR  %s"},  ## %s is RaceHUD.money(price): the currency mark and grouping follow the language
 	"garage.car_select": {"tr": "SEÇ", "en": "SELECT", "es": "ELEGIR"},
 	"garage.car_selected": {"tr": "SEÇİLİ", "en": "SELECTED", "es": "ELEGIDO"},
+	"garage.car_rep_need": {"tr": "%d İTİBAR GEREKLİ", "en": "%d REP NEEDED", "es": "%d REPUTACIÓN NECESARIA"},
 	"garage.car_rep": {"tr": "KİLİTLİ · %d İTİBAR", "en": "LOCKED · %d REP", "es": "BLOQUEADO · %d REP"},
 	"garage.car_bought": {"tr": "ARAÇ ALINDI", "en": "CAR PURCHASED", "es": "COCHE COMPRADO"},
 	"garage.car_not_owned": {"tr": "ÖNCE ARACI AL", "en": "BUY THE CAR FIRST", "es": "COMPRA EL COCHE ANTES"},
