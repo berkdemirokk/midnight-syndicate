@@ -23,6 +23,7 @@ const DESPAWN_AHEAD_M: float = 720.0
 const LOST_TIME_S: float = 3.0
 const WEDGED_WANT_MS: float = 3.0  ## a car allowed at least this speed ...
 const WEDGED_SPEED_MS: float = 0.8  ## ... that rolls slower than this is wedged: after LOST_TIME_S it respawns like a lost one
+const HEAD_ON_CRAWL_MS: float = 3.0  ## a car held head-on that creeps slower than this for LOST_TIME_S respawns
 const SPAWN_TRIES: int = 16
 const WARMUP_TICKS: int = 3
 const CRUISE_MIN_MS: float = 9.0
@@ -235,7 +236,8 @@ func _check_respawn(c: TrafficCar, delta: float, want: float = 0.0, head_on: boo
 	# pinned itself on the kerb at 0.1 m/s for the rest of the race and the whole field queued behind it at 0-1 km/h
 	lost = lost or (c.hit_t <= 0.0 and want > WEDGED_WANT_MS and absf(c.speed) < WEDGED_SPEED_MS)
 	# head-on deadlock: Bogaz s ~1050 the pack stopped for oncoming traffic that stopped for the pack, 20 s at 0 km/h
-	lost = lost or (head_on and absf(c.speed) < WEDGED_SPEED_MS)
+	# creeping counts too: Bogaz s ~1060 an oncoming car crept at 1-3 m/s into the stopped pack for 5 s
+	lost = lost or (head_on and absf(c.speed) < HEAD_ON_CRAWL_MS)
 	if lost:
 		_lost_t[c] = float(_lost_t.get(c, 0.0)) + delta
 	else:
