@@ -307,6 +307,10 @@ func _glass_material(box: AABB) -> ShaderMaterial:
 	var tod: TimeOfDay = TimeOfDay.preset(hour, String(tr.get("weather")) if tr != null and tr.get("weather") != null else "").for_track(tr.scene_file_path if tr != null else "")
 	m.set_shader_parameter("night", 1.0 if hour == "night" else (0.45 if hour == "sunset" else 0.0))
 	m.set_shader_parameter("reflect_gain", 1.0 if hour == "night" else 0.6)
+	if hour == "night":  # rc-districts 2026-12-12: brighter lit crowns, roof LEDs and beacons so the tower tops read as a skyline (emissive only)
+		m.set_shader_parameter("crown_energy", 0.5)
+		m.set_shader_parameter("led_energy", 3.4)
+		m.set_shader_parameter("beacon_energy", 11.0)
 	if ResourceLoader.exists(CURTAIN_TEX) and ResourceLoader.exists(CURTAIN_NIGHT):
 		m.set_shader_parameter("facade_tex", _tex(CURTAIN_TEX))
 		m.set_shader_parameter("facade_night", _tex(CURTAIN_NIGHT))
@@ -402,6 +406,9 @@ func _skyline_ring(layout: Dictionary) -> void:
 	var ring_mat: ShaderMaterial = _glass_material(box.get_aabb())
 	if float(ring_mat.get_shader_parameter("night")) < 0.5:
 		ring_mat.set_shader_parameter("reflect_gain", 0.35)  # darker glass by day: in the haze the ring read as pale ghosts
+	if float(ring_mat.get_shader_parameter("night")) >= 0.5:  # far ring: lit windows and bright crowns make the skyline glow over the street end
+		ring_mat.set_shader_parameter("window_energy", 0.7)
+		ring_mat.set_shader_parameter("crown_energy", 1.1)
 	mmi.material_override = ring_mat
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
