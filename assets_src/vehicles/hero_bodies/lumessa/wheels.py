@@ -24,8 +24,8 @@ GROOVES = (-0.075, -0.025, 0.025, 0.075)  # four circumferential tread grooves (
 GROOVE_HW = 0.0045  # 9 mm wide
 GROOVE_D = 0.006    # 6 mm deep
 SPOKE_PAIRS = 5  # single spokes (SPOKE_OPEN 0), each twisted TWIST rad from hub to barrel
-SPOKE_OPEN = 0.0
-TWIST = math.radians(20.0)  # Lumessa: five spokes with a gentle sweep (design sheet; 46 deg read as a turbine / pinwheel)
+SPOKE_OPEN = 0.19  # twin spokes: ten slim blades in five pairs (a single fat swept blade read as a fan)
+TWIST = math.radians(7.0)  # Lumessa: five spokes with a gentle sweep (design sheet; 46 deg read as a turbine / pinwheel)
 SIDEWALL = {False: 0.080, True: 0.082}  # tyre sidewall height (front, rear): the rim grows with the tyre radius (low profile, the sheet's big rims)
 
 
@@ -163,7 +163,7 @@ def _blade(th, x0, x1, k=1.0):
         t = i / (NS - 1)
         r = r0 + (r1 - r0) * t
         x = x0 + (x1 - x0) * t ** 1.6          # concave: hub face inboard, flares to the barrel
-        w = 0.064 + 0.008 * math.sin(math.pi * t) + 0.036 * t * t  # slim swept spoke: 64 mm at the hub, flaring to 100 mm at the barrel (open, the caliper shows)
+        w = (0.040 + 0.006 * math.sin(math.pi * t) + 0.024 * t * t) * (0.62 if SPOKE_OPEN else 1.0) * 1.15  # slim swept spoke: 64 mm at the hub, flaring to 100 mm at the barrel (open, the caliper shows)
         a = th + TWIST * (t + 0.08 * math.sin(math.pi * t))  # a slight bow
         cs, sn = math.cos(a), math.sin(a)
         py, pz = r * cs, r * sn

@@ -41,3 +41,15 @@ Tris (Godot-measured via the car tests are unchanged in budget; Blender raw): LO
 Sheet: docs/art/review/aaa_cars/kagero_before_after.jpg (left: before, from the aaa-int garage capture; right: after). The two garage builds differ in plinth and light, so compare the car, not the room.
 
 Known gaps: door detail is still a single seam ribbon plus handle; a pale sliver remains at the rocker line and at the rear edge in the side view; the build script is not byte-reproducible (the committed HEAD version is not either; the glTF index order of one small mesh varies between runs), only geometry-reproducible.
+
+## Lumessa (kestrel_vanta), final ship day
+
+Diagnosis (Blender renders of the shipped LOD0 and the garage): all three problems were geometry. The lamps were four identical domed rounded squares per side (bubble row, toy read). The grille was a fine square wire grid inside an oval, which reads as a sieve. The wheel was five fat swept blades that read as a fan. Normals and LODs were not the cause (LOD1 and LOD2 inherit the same shapes).
+
+Changes (source only, lumessa_parts.py and wheels.py, no shader changes): each corner lamp is now a round projector over a slim vertical blade in the same housing, with a bezel that stays a constant 12 mm; the grille is nine horizontal slats and four dividers over a dark floor; the wheel has ten slim spokes in five twin pairs with a 7 degree sweep instead of five 20 degree fat blades.
+
+Tris (Blender raw, rebuilt by rebuild_vehicles.py kestrel_vanta): LOD0 90311, LOD1 22735, LOD2 6228, unchanged within a few tris. Tests: 63 run, 0 failed. validate: 0 failing.
+
+Sheet: docs/art/review/aaa_cars/lumessa_before_after.jpg (left: before from the aaa-int garage capture, right: after). The garage rooms differ between the two builds, and the rear 3/4 camera of the aaa-cars garage is blocked by a pillar, so rear detail is judged from the Blender renders.
+
+Known gaps: the body is still a smooth blob with no crease or shoulder line (the toy-car feel is mostly this and was not changed), the door has a single seam, the rear lamps are still two rings.
