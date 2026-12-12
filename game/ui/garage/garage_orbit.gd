@@ -10,6 +10,7 @@ const PRESETS: Dictionary = {
 	"rear34": {"yaw": 0.45, "pitch": 8.0, "dist": 6.6},
 	"overview": {"yaw": -2.45, "pitch": 3.5, "dist": 5.0},  ## STREET EMPIRE studio, 38 deg lens: the fit (garage.gd) sets the distance: the car fills ~55 % of the width
 }
+const DEFAULT_FOV: float = 46.0
 const PRESET_SECONDS: float = 0.9
 const DRAG_RAD_PER_PX: float = 0.008
 const DRAG_DEG_PER_PX: float = 0.12
@@ -27,12 +28,16 @@ const PHONE_PRESET_K: float = 0.94  ## phone: the free band is wide enough for a
 ## Fitted preset distances by view name (garage.gd measures the car's screen box against the HUD's free rect); they
 ## replace the band model above when set.
 var view_dist: Dictionary = {}
+## Fitted yaw, pitch (deg) and fov (deg) by view name where garage.gd's fit chose them for the screen (view -> Dictionary); a
+## view without an entry keeps PRESETS.
+var view_pose: Dictionary = {}
 
 var target: Vector3 = Vector3(0.0, 0.7, 0.0)
 var min_dist: float = 3.2
 var max_dist: float = 5.4
 var min_pitch: float = -2.0
 var max_pitch: float = 40.0
+var fov: float = DEFAULT_FOV  ## vertical, degrees: front and rear use a longer lens (smaller fov) so the car fills more of the width
 var yaw: float = -2.5
 var pitch: float = 12.0
 var dist: float = 4.6
@@ -40,6 +45,8 @@ var dist: float = 4.6
 var _yaw_t: float = -2.5
 var _pitch_t: float = 12.0
 var _dist_t: float = 4.6
+var _from_fov: float = DEFAULT_FOV
+var _to_fov: float = DEFAULT_FOV
 ## Idle cinematic drift on top of the pose (x yaw rad, y pitch deg, z dist fraction): fades in after IDLE_START_S with no input,
 ## out at once on a touch, and never moves while a preset eases. garage.gd adds it to the camera, not to the fitted pose.
 const SWAY_YAW_RAD: float = 0.05
@@ -81,7 +88,9 @@ static func clamp_dist(d: float, lo: float, hi: float) -> float:
 
 
 ## Jumps to a pose at once (clamped). Cancels any preset transition.
-func set_pose(y: float, p: float, d: float) -> void:
+func set_pose(y: float, p: float, d: float, f: float = -1.0) -> void:
+	if f > 0.0:
+		fov = f
 	yaw = y
 	pitch = clamp_pitch(p, min_pitch, max_pitch)
 	dist = clamp_dist(d, min_dist, max_dist)
@@ -101,6 +110,8 @@ func go_preset(name: String) -> bool:
 	var p: Dictionary = preset_pose(name)
 	_from = Vector3(yaw, pitch, dist)
 	_to = Vector3(float(p["yaw"]), float(p["pitch"]), float(p["dist"]))
+	_from_fov = fov
+	_to_fov = float(p["fov"])
 	_preset_t = 0.0
 	_preset_active = true
 	is_free = false
@@ -119,10 +130,14 @@ func preset_pose(name: String) -> Dictionary:
 	if not PRESETS.has(name):
 		return {}
 	var p: Dictionary = PRESETS[name]
+	var v: Dictionary = view_pose.get(name, {})
+	var yaw_v: float = float(v.get("yaw", p["yaw"]))
+	var pitch_v: float = float(v.get("pitch", p["pitch"]))
 	return {
-		"yaw": float(p["yaw"]),
-		"pitch": clamp_pitch(float(p["pitch"]), min_pitch, max_pitch),
-		"dist": clamp_dist(float(view_dist[name]) if view_dist.has(name) else maxf(float(p["dist"]) * (PHONE_PRESET_K if MSTheme.phone else 1.0), fit_dist(float(p["yaw"]))), min_dist, max_dist),
+		"yaw": yaw_v,
+		"pitch": clamp_pitch(pitch_v, min_pitch, max_pitch),
+		"fov": float(v.get("fov", DEFAULT_FOV)),
+		"dist": clamp_dist(float(view_dist[name]) if view_dist.has(name) else maxf(float(p["dist"]) * (PHONE_PRESET_K if MSTheme.phone else 1.0), fit_dist(yaw_v)), min_dist, max_dist),
 	}
 
 
@@ -196,9 +211,10 @@ func step(delta: float) -> void:
 		yaw = lerpf(_from.x, _to.x, e)
 		pitch = lerpf(_from.y, _to.y, e)
 		dist = lerpf(_from.z, _to.z, e)
+		fov = lerpf(_from_fov, _to_fov, e)
 		if _preset_t >= 1.0:
 			_preset_active = false
-			set_pose(_to.x, _to.y, _to.z)
+			set_pose(_to.x, _to.y, _to.z, _to_fov)
 		return
 	var decay: float = exp(-INERTIA_DECAY * delta)
 	_yaw_t += _yaw_vel * delta
