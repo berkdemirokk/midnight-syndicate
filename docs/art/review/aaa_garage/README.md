@@ -47,3 +47,9 @@ half-open roll-up shutter onto the night skyline, OTO SERVIS board, tool bay wit
 tyre rack, two-post lift with a car, steel mezzanine, closed shutters, work lamps, fluorescent tubes). Sheets: `workshop_phone_sheet.jpg`
 (2796x1290, phone profile) and `workshop_desktop_sheet.jpg` (1920x1080). Capture sidecars, all 3 cars x 5 views: phone max 298 draw
 calls / 181,148 primitives, min 229 fps (RTX 5060 Ti, desktop GPU, not an iPhone figure); desktop max 340 draws.
+
+### Round 5 (red team fixes, merged build 42442bad)
+Sheets `workshop_r5_phone_sheet.jpg` and `workshop_r5_desktop_sheet.jpg`. Lift car moved to a right-wall side bay in dark graphite; OTO SERVIS board
+lowered over the locker, clear of the top tab row; sealed polished floor (planar mirror, roughness 0.2, smear 0.007); thin warm stage ring; warm key plus
+cool rim; mid-depth props (drums, pallet, engine hoist, racks), wall lamps. Capture sidecars, 3 cars x 5 views: phone max 258 draw calls / 180,833
+primitives, min 215 fps; desktop max 256 draws (RTX 5060 Ti, not an iPhone figure).
