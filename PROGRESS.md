@@ -1,5 +1,23 @@
 # Progress
 
+## Session 2026-12-12 (local PC + GitHub CI): directive #016 final RC integration (branch visual/aaa-overhaul, local int-tmp)
+
+What really changed (integration SHA 2501869e):
+- CI root cause (653aa19b): the test runner inherited the player's settings.cfg (language tr), so CI (English) and local runs disagreed. The runner now resets the persisted settings in memory and never writes the player file. Also a wide-lens fallback and garage root pitch +2 deg.
+- Save failure is reported (d7487498 + 6c37545e): a save_failed signal and a throttled TR/EN/ES/CA notice; the last good save is kept, and the next commit retries.
+- Purchase flow test (cb8f92dd). Garage bay and columns out of the preset views (5e7cba18).
+- UI: BUY and upgrade rows fit at 1334x750 (426c507a). An audit of 11 screens x 4 sizes x 4 languages fixed 122 violations (9f3bc920).
+- Memory (2501869e): MaterialLibrary, Greenery and RailPanels caches are released when a different track is built. The first attempt (exit-time clear, 407e987e) broke the time-of-day restore and was replaced.
+- Licence rule: credited OFL-1.1 fonts allowed (owner decision 2026-12-12, 8da36709).
+- Evidence pack docs/art/review/final_rc/ (6ff53938, e0618fcb + reports): 8 tracks day+night, 16/16 races, 0 errors.
+
+Test evidence:
+- Local 4 shards on 2501869e: 354/394/348/313 = 1409 tests, 0 failed.
+- CI 49014323096: asset-validation, city-matrix and shard 0 pass; shard 3 fails 1 test (test_garage_view_clear, 18 poses, CI only).
+- build-ios 49014358776 success (no upload).
+
+Not done: rc/v1.0-final (CI not green); TestFlight upload of this RC (needs owner yes); real iPhone test NOT RUN. Owner feedback 2026-12-12: the visuals lag behind a bridge/highway golden-hour reference video; next focus is the visual vista after the RC.
+
 ## Session 2026-12-11 (local PC, RTX 5060 Ti): Godot final production and quality rescue (branch production/visual-reconstruction, draft PR #31)
 
 What really changed (commit SHAs on integration/r4-28-29 = production/visual-reconstruction):

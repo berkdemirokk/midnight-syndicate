@@ -28,3 +28,7 @@ Concrete questions:
 1. Does the workshop direction match your intent?
 2. Is the 80-85 % max-axis framing rule right, or do you want width-based framing?
 3. The board-guard approach (fade boards per view) or fixed board placement?
+
+
+## 2026-12-12 #016 status
+Integration SHA 2501869e: local 1409/0. In CI, only test_garage_view_clear fails (CI only, being fixed). iOS build passes. Final pack: docs/art/review/final_rc/FINAL_RELEASE_REPORT.md. rc/v1.0-final not created until CI is green. iPhone NOT RUN. TestFlight for this RC waits for Berk's yes.

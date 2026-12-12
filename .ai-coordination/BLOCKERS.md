@@ -8,3 +8,9 @@
 | B4 | Competitor evidence is thin. Store screenshots did not load and wikis were blocked. The bar in docs/research/COMPETITOR_BAR_2026-12-12.md rests on principles. A 60 s phone recording of each competitor would firm it up. | 2026-12-12 | Berk (record on own phone) |
 | B5 | The PC power-resets under parallel GPU load. All GPU runs are serialised through one locked runner. This limits throughput. | 2026-12-09 | hardware |
 | B6 | Repo is public, because private Actions billing blocks CI. Temporary. | 2026-11 | Berk |
+
+
+## 2026-12-12
+- CI-only failure: test_garage_view_clear (18 preset poses) on 2501869e; passes locally. Fix in progress (aaa/camera).
+- Real iPhone test NOT RUN (needs owner device). TestFlight upload of the final RC needs owner approval.
+- Open risk: ten different tracks in one desktop process reach a 6.0 GB working set.
