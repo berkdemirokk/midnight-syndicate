@@ -82,6 +82,7 @@ func _run() -> void:
 	var p_mistake: float = -1.0  # --pmistake=0..1: the player's lapse rate (late brake point and steer wobble, AIDriver._tick_lapse)
 	var ai_rivals_only: bool = false  # --ai-rivals: --ai= leaves the player's autopilot alone
 	var ai_spec: String = ""  # --ai=name=value,...: AIDriver exports set on every driver, the player's autopilot included (A/B of a tunable)
+	var reel: bool = false  # --reel: the gameplay_reel race (one model for the field, civilian traffic on) instead of the mixed, empty-street field
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--track="):
 			track_key = a.trim_prefix("--track=")
@@ -117,6 +118,8 @@ func _run() -> void:
 			p_mistake = a.trim_prefix("--pmistake=").to_float()
 		elif a == "--ai-rivals":
 			ai_rivals_only = true
+		elif a == "--reel":
+			reel = true
 		elif a.begins_with("--ai="):
 			ai_spec = a.trim_prefix("--ai=")
 
@@ -141,7 +144,8 @@ func _run() -> void:
 		cfg.opponent_count = opponents
 		cfg.track_scene = TRACKS[track_key]
 		cfg.time_of_day = tod
-		cfg.rival_mix = true
+		cfg.rival_mix = not reel
+		cfg.traffic_enabled = reel
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
 	cfg.autopilot_skill = skill
