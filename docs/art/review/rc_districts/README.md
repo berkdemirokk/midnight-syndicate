@@ -16,3 +16,7 @@ night 235 draws / 205,448 prims -> 219 / 204,668; day 232 / 209,015 -> 216 / 208
 Dolapdere (dolapdere_sky_after.jpg, day top, night bottom; the 12-12 before frames are in galata_dolapdere_before_after.jpg right column of the sky row, purple smog): day sky now clear blue
 (zenith 0.08/0.30/0.70, horizon 0.55/0.70/0.86, fog 0.6/0.72/0.86, density 0.22). Low sidecar: night 223 / 200,373, day 216 / 190,030.
 Added bld_dd_f5 flat parapet (hides the sawtooth roof); not separately verified in a frame. The jagged top edge of the right shed in the night frame is wall texture noise, not fixed.
+
+Maslak night Low (maslak_night_before_after.jpg, before left, after right): emissive only. Glass tower material night params: crown 0.3 -> 0.5,
+roof LEDs 2.2 -> 3.4, beacons 7 -> 11; far skyline ring windows 0.3 -> 0.7, crowns 1.1. Sidecar 130 draws / 150,193 prims before and after (no geometry added).
+The lit top of the far centre tower is now visible; the camera is low in a deep street, so most tops stay out of frame.
