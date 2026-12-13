@@ -14,7 +14,7 @@ const HALO_LEN: float = 0.8  ## the halo is shorter than the core
 const RINGS: int = 4
 const SIDES: int = 12
 const POP_TIME: float = 0.3  ## ignition surge, was 0.15: the burst has to register
-const POP_LEN_MUL: float = 1.6
+const POP_LEN_MUL: float = 1.35
 const POP_GLOW_MUL: float = 1.4
 const POP_LIGHT_MUL: float = 2.5
 const POP_POOL_MUL: float = 3.5  ## the road flash: the pool flares at ignition and settles over POP_TIME
@@ -44,7 +44,7 @@ const LIGHT_COLOUR: Color = Color(1.0, 0.6, 0.3)  ## was blue (0.3, 0.55, 1.0)
 const POOL_ROAD_Y: float = -0.44  ## road level in car space (Underglow.ROAD_Y_LOCAL)
 const POOL_BACK_M: float = 0.9  ## centre behind the tips
 const POOL_TINT: Color = Color(1.0, 0.5, 0.18)  ## was blue (0.25, 0.45, 1.0)
-@export var pool_glow: float = 0.9
+@export var pool_glow: float = 0.66
 @export var core_glow: float = 0.9  ## HDR brightness of the core; above 1.0 it blooms (3.5 washed the whole flame to white, 1.7 still did)
 @export var halo_glow: float = 0.5
 ## Daylight (no headlights): additive blue on a sunlit road vanished (fx_feel day 2026-12-08, the flames read as two

@@ -125,6 +125,7 @@ static var _tex: Dictionary = {}
 ## the car wears, so a car that got TAIL_LED once does not go back to TAIL_PLAIN: instantiate it again.
 static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT_FINISH, tail_lamps: int = TAIL_AUTO) -> void:
 	var per_car: Dictionary = {}
+	var car_id: String = CarBadge.car_id_of(car)
 	for mi: MeshInstance3D in _mesh_instances(car):
 		if mi.mesh == null:
 			continue
@@ -160,9 +161,19 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				mat = _shared[key]
 			elif nm == "M_Carbon" and am != null and (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
 				# carbon parts without UVs (the licensed cars): the weave by projection, as the tyre picture
-				if not _shared.has("M_Carbon#weave"):
-					_shared["M_Carbon#weave"] = _carbon_weave(_build(nm, src, paint, finish))
-				mat = _shared["M_Carbon#weave"]
+				# Aurelion's horizontal splitter reflects the entire garage ceiling. Keep its
+				# satin weave separate from the clear-coated carbon used on other models.
+				var satin: bool = car_id == "bosfor_yildirim"
+				var weave_key: String = "M_Carbon#satin" if satin else "M_Carbon#weave"
+				if not _shared.has(weave_key):
+					mat = _carbon_weave(_build(nm, src, paint, finish))
+					if satin:
+						mat.albedo_color = Color(0.48, 0.5, 0.53)
+						mat.clearcoat_enabled = false
+						mat.roughness = 0.78
+						mat.metallic_specular = 0.2
+					_shared[weave_key] = mat
+				mat = _shared[weave_key]
 			elif PER_CAR.has(nm):
 				if not per_car.has(slot):
 					per_car[slot] = _build(nm, src, paint, finish, vc, tail_atlas)
@@ -170,8 +181,17 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 						_led_lamp(per_car[slot], am.get_aabb())
 				mat = per_car[slot]
 			else:
+				# Kagero's sill and underbody share dark vertex-coloured trim. Their
+				# grazing highlights need a wider lobe without changing other cars.
+				var sill_trim: bool = car_id == "noctra_sable" and nm == "M_Trim" and vc
+				if sill_trim:
+					slot += "#satin"
 				if not _shared.has(slot):
-					_shared[slot] = _build(nm, src, paint, finish, vc)
+					mat = _build(nm, src, paint, finish, vc)
+					if sill_trim:
+						mat.roughness = 0.8
+						mat.metallic_specular = 0.16
+					_shared[slot] = mat
 				mat = _shared[slot]
 			mi.set_surface_override_material(s, mat)
 
