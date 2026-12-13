@@ -4,12 +4,11 @@ extends "res://tests/test_case.gd"
 ## screen at 1334x750, 1920x1080 and 2556x1179 is projected through the real garage camera:
 ## - a board box may not overlap the HUD's text blocks (name and stats column, top bar, sub-screen column, entry row, rail);
 ## - no ceiling-fixture triangle may cross the top bar.
-## Both are asserted on the ASSERT_SCREENS (the garage root and the collection, the two screens the director named);
-## the other screens are counted and printed (BOARDS / CEIL lines) so the remaining overlaps are reported, not hidden.
+## Board clearance is required on every screen. Ceiling checks cover garage, collection and modify.
 
 const SIZES: Array[Vector2i] = [Vector2i(1334, 750), Vector2i(1920, 1080), Vector2i(2556, 1179)]
 const SCREENS: Array[String] = ["garage", "modify", "upgrades", "paint", "rims", "purchase", "collection"]
-const ASSERT_SCREENS: Array[String] = ["garage", "collection"]
+const CEILING_SCREENS: Array[String] = ["garage", "collection", "modify"]
 const MAX_REPORTED: int = 30
 const SHRINK_PX: float = 1.0
 
@@ -111,24 +110,22 @@ func test_boards_and_ceiling_clear_of_the_hud() -> void:
 						for hn: String in huds:
 							if r.grow(-SHRINK_PX).intersects(huds[hn]):
 								board_by[screen] = int(board_by.get(screen, 0)) + 1
-								if screen in ASSERT_SCREENS:
-									failed += 1
-									if failed <= MAX_REPORTED:
-										failures.append("%s %s %s: board %s %s overlaps HUD %s %s" % [size, screen, view, n.name, r, hn, huds[hn]])
-				if screen in ASSERT_SCREENS or screen == "modify":
+								failed += 1
+								if failed <= MAX_REPORTED:
+									failures.append("%s %s %s: board %s %s overlaps HUD %s %s" % [size, screen, view, n.name, r, hn, huds[hn]])
+				if screen in CEILING_SCREENS:
 					var bar: Rect2 = huds.get("TopBar", Rect2())
 					for fx: Node in tree.get_nodes_in_group(&"ceiling_fx"):
 						if g.is_ancestor_of(fx) and fx is MeshInstance3D:
 							var h: int = _tri_hits(fx as MeshInstance3D, cam, bar)
 							if h > 0:
 								ceil_by[screen] = int(ceil_by.get(screen, 0)) + 1
-								if screen in ASSERT_SCREENS:
-									failed += 1
-									if failed <= MAX_REPORTED:
-										failures.append("%s %s %s: ceiling fixture %s crosses the top bar (%d triangles)" % [size, screen, view, fx.name, h])
+								failed += 1
+								if failed <= MAX_REPORTED:
+									failures.append("%s %s %s: ceiling fixture %s crosses the top bar (%d triangles)" % [size, screen, view, fx.name, h])
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)
 	print("BOARDS overlaps by screen: %s" % [board_by])
 	print("CEIL fixtures crossing the top bar by screen: %s" % [ceil_by])
-	check(failed == 0, "%d board/ceiling overlaps on the asserted screens %s" % [failed, ASSERT_SCREENS])
+	check(failed == 0, "%d garage board or ceiling overlaps" % failed)

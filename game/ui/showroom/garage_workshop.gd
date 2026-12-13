@@ -402,6 +402,11 @@ static func _shutter_bay(shell: Node3D) -> void:
 	for i: int in 5:  # the shutter's slats: shadow lines on the half-raised curtain
 		_box(st, Vector3(BAY_X, SHUTTER_LOW + 0.1 * float(i + 1), zb + 0.145), Vector3(BAY_W, 0.014, 0.02))
 	_commit(shell, "ShutterFrame", st, _steel(Color(0.12, 0.125, 0.13)))
+	# The street grille is fixed. Point visitors toward the steel door on the right.
+	var ex := _tool()
+	_box(ex, Vector3(1.03, 1.55, zb + 0.05), Vector3(0.6, 0.18, 0.03))
+	_commit(shell, "ExitSign", ex, _glow(Color(0.2, 1.0, 0.45), 2.0))
+	_label(shell, "ÇIKIŞ >", Vector3(1.03, 1.55, zb + 0.08), 0.1, Color(0.02, 0.12, 0.05))
 	# the board above: lit by a goose-neck lamp, a faint emission so the painted name reads at night
 	var sign_m := StandardMaterial3D.new()
 	sign_m.albedo_texture = _tex(SIGN_TEX)
@@ -625,7 +630,9 @@ static func _tyre_and_tea_corner(shell: Node3D) -> void:
 		var gp: Vector3 = Vector3(tx + cos(a) * 0.22, 0.6, tz + sin(a) * 0.22)
 		_cyl(glasses, gp, 0.03, 0.08, Basis(), 0.036, 10)
 	_commit(shell, "TeaGlasses", glasses, _glow(Color(1.0, 0.45, 0.12), 1.4))
-	_label(shell, "ÇAY OCAĞI", Vector3(tx + 1.15, 1.35, zb + 0.06), 0.18, Color(0.95, 0.9, 0.78))
+	# Wayfinding on the jamb next to the open bay, pointing toward the tea table.
+	_label(shell, "ÇAY OCAĞI >", Vector3(1.03, 1.27, zb + 0.06), 0.11, Color(0.95, 0.9, 0.78))
+	_label(shell, "PARK YASAKTIR", Vector3(1.03, 1.02, zb + 0.06), 0.095, Color(0.92, 0.88, 0.72))
 
 
 ## The two-post lift against the right wall: two orange posts either side of the car, an overhead bar, four arms, and a car on
@@ -742,7 +749,7 @@ static func _side_walls(shell: Node3D) -> void:
 				_kit_front(n, zb)
 
 
-## Closed roll-up shutters (corrugated, a sliver of cool light under each), a steel door with a lit exit sign, painted boards.
+## Closed roll-up shutters (corrugated, a sliver of cool light under each) and a steel exit door.
 static func _kit_right(n: Node3D, zb: float) -> void:
 	var lip: StandardMaterial3D = _pbr("corrugated_iron_03/", Color(0.5, 0.48, 0.45), 0.8, 0.8, 0.55)
 	lip.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -756,16 +763,11 @@ static func _kit_right(n: Node3D, zb: float) -> void:
 		for sx: float in [-1.0, 1.0]:
 			_box(fr, Vector3(x + sx * 1.95, 1.65, zb + 0.12), Vector3(0.12, 3.3, 0.2))
 		_box(spill, Vector3(x, 0.035, zb + 0.14), Vector3(3.7, 0.025, 0.03))
-	# the steel door and its exit sign
+	# the steel door
 	_box(fr, Vector3(-0.3, 1.05, zb + 0.1), Vector3(1.05, 2.1, 0.08))
 	_box(fr, Vector3(-0.3, 2.14, zb + 0.1), Vector3(1.2, 0.08, 0.14))
 	_commit(n, "ShutterFrames", fr, _steel(Color(0.13, 0.135, 0.14)))
 	_commit(n, "ShutterSpill", spill, _glow(Color(0.55, 0.7, 1.0), 2.5))
-	var ex := _tool()
-	_box(ex, Vector3(-0.3, 1.45, zb + 0.15), Vector3(0.5, 0.18, 0.03))
-	_commit(n, "ExitSign", ex, _glow(Color(0.2, 1.0, 0.45), 2.0))
-	_label_in(n, "ÇIKIŞ", Vector3(-0.3, 1.45, zb + 0.18), 0.1, Color(0.02, 0.12, 0.05))
-	_label_in(n, "PARK YASAKTIR", Vector3(-4.6, 0.55, zb + 0.14), 0.12, Color(0.92, 0.88, 0.72))
 	_racks(n, zb, [-8.6, 9.0])
 	_wall_lamp(n, Vector3(-4.6, 3.0, zb), 0.0)
 	_wall_lamp(n, Vector3(4.2, 3.0, zb), 0.0)
@@ -910,8 +912,8 @@ static func _kit_front(n: Node3D, zb: float) -> void:
 		_box(spill, Vector3(x, 0.035, zb + 0.14), Vector3(wd - 0.1, 0.025, 0.03))
 		_box(led, Vector3(x, 3.1, zb + 0.4), Vector3(wd * 0.8, 0.05, 0.08))
 		_box(ok if i % 2 == 0 else busy, Vector3(x + wd * 0.5 - 0.25, 3.0, zb + 0.4), Vector3(0.09, 0.09, 0.05))
-		if i == 2:
-			_label(n, "BOKS 2", Vector3(x, 0.75, zb + 0.14), 0.22, Color(0.92, 0.92, 0.88))
+		if i == 0:
+			_label(n, "BOKS 2", Vector3(x, 0.5, zb + 0.14), 0.22, Color(0.92, 0.92, 0.88))
 	_commit(n, "ShutterFrames", fr, _steel(Color(0.13, 0.135, 0.14)))
 	_commit(n, "ShutterSpill", spill, _glow(Color(0.55, 0.7, 1.0), 2.5))
 	_commit(n, "BayLED", led, _glow(AMBER, 3.2))
