@@ -68,6 +68,23 @@ func test_traffic_meshes_join_the_ghosts_once_per_mesh() -> void:
 	await cleanup([host])
 
 
+func test_typed_traffic_and_racers_use_separate_material_keys() -> void:
+	var host := add(Node3D.new()) as Node3D
+	var shared := BoxMesh.new()
+	var racers: Array[Node3D] = [Node3D.new(), Node3D.new()]
+	var traffic: Array[StaticBody3D] = [StaticBody3D.new(), StaticBody3D.new()]
+	for group: Array in [racers, traffic]:
+		for car: Node3D in group:
+			host.add_child(car)
+			var body := MeshInstance3D.new()
+			body.mesh = shared
+			body.material_override = StandardMaterial3D.new()
+			car.add_child(body)
+	var specs := RaceWarmup._ghost_specs(racers, traffic)
+	check(specs.size() == 3, "two distinct racer finishes and one shared traffic mesh")
+	await cleanup([host])
+
+
 func test_skinned_mesh_ghost_has_a_skeleton() -> void:
 	var host: Node3D = add(Node3D.new()) as Node3D
 	var car := Node3D.new()

@@ -552,7 +552,11 @@ static func _ghost_specs(cars: Array, ambient: Array = []) -> Array[Dictionary]:
 	var all: Array = []  # not cars + ambient: two typed arrays of other element types do not add
 	all.append_array(cars)
 	all.append_array(ambient)
-	for c: Variant in all:
+	# The two source arrays have different script types. A typed traffic array
+	# rejects has(racer), so classify once by the append boundary.
+	for index: int in all.size():
+		var c: Variant = all[index]
+		var is_traffic := index >= cars.size()
 		var car: Node3D = c as Node3D
 		if car == null or not is_instance_valid(car):
 			continue
@@ -564,7 +568,7 @@ static func _ghost_specs(cars: Array, ambient: Array = []) -> Array[Dictionary]:
 			if not mirror_ghosts and gi.layers != 0 and (gi.layers & ~CarLod.MIRROR_LAYER_BIT) == 0:
 				continue  ## mirror-only copies are drawn by the planar mirror camera, not by this one
 			var key: String = _geo_key(gi)
-			if not ambient.is_empty() and ambient.has(c) and gi is MeshInstance3D:
+			if is_traffic and gi is MeshInstance3D:
 				key = "t%d" % (gi as MeshInstance3D).mesh.get_instance_id() if (gi as MeshInstance3D).mesh != null else ""
 			if key.is_empty() or seen.has(key):
 				continue
