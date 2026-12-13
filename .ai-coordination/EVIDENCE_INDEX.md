@@ -1,3 +1,11 @@
+## 13 December 2026 · Production update through 8aa02f5d
+
+Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.
+
+See docs/art/review/asta3/Cars-Comparison.jpg and Coast-Comparison.jpg, previous 23f206e5 on left and revised captures on right. Earlier GPU CSV files in that directory are historical. Current local delivery uses outputs/QA-Verified.zip, GPU-final.csv, Drive.csv and Bogaz-final.mp4. Check outputs/Handoff.md for completed runs and exact SHA.
+
+---
+
 ## 13 December 2026 · ASTA 3 follow-up
 
 - [career-bot](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089171449) in_progress

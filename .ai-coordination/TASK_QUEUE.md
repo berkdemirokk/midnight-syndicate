@@ -1,3 +1,13 @@
+## 13 December 2026 · Production update through 8aa02f5d
+
+Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.
+
+1. Run High and Low on physical iPhone, recording thermal state, frame times and peak resident memory for ten transitions each.
+2. Compare the six-probe reproducer on Metal and Vulkan. Check for growth after each free.
+3. Review wet road and garage comparison sheets on device before changing exposure or geometry again.
+
+---
+
 ## 13 December 2026 · ASTA 3 follow-up
 
 1. Check all 23f206e5 runs before pushing 500c1415 and handoff. Verify CI, Career Bot and both builds on the new head with upload=false.

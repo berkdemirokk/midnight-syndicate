@@ -1,3 +1,11 @@
+## 13 December 2026 · Production update through 8aa02f5d
+
+Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.
+
+No physical iPhone available for sustained performance, touch, audio and memory validation. Vulkan shutdown still reports seven texture RIDs. One reflection probe reproduces it, shadow-only and glow-only controls do not. Six sequential probes return to the same allocation after each release. This does not establish a per-race leak or prove a driver cause. Keep reflections and the 6 GiB watchdog enabled.
+
+---
+
 ## 13 December 2026 · ASTA 3 follow-up
 
 Seven texture RIDs still reported on garage and race shutdown, absent in flat, box, sky, single-car and empty controls. Origin unresolved. Verbose Vulkan logs note missing Steam layer manifests. Physical iPhone not tested. Garage board overlaps remain diagnostic issues. Static road reflections and orange lighting, Kagero sill, Lumessa body and bright Aurelion splitter need review. No release approval.

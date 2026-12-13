@@ -1,3 +1,13 @@
+## 13 December 2026 · Production update through 8aa02f5d
+
+Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.
+
+Workshop camera and signs now clear seven HUD panels across three sizes. The garage suite passed 14 tests and the strict check passed. Revised Aurelion satin, Kagero trim, Lumessa shoulder across four LODs, wet shore reflections, facade brightness and nitro onset. Bounds unchanged and no inverted faces in the shoulder check. Vehicle suite 20/20, mobile 57/57, asset audit 1779/1779.
+
+A five-minute traffic capture exposed 405 typed-array errors during warm-up. 9248ad2b classifies by source range. 69e02733 frees a temporary reflection node that leaked in the landmark test. Shore rerun 51/51 with no leaked instance. 8aa02f5d excludes static LOD slots and the warm-up camera from physics interpolation, city and warm-up 28/28. Desktop measurements cannot establish a mobile gain. See EVIDENCE_INDEX and BLOCKERS.
+
+---
+
 ## 13 December 2026 · ASTA 3 follow-up
 
 Base 96e98e38. Runtime changes through 85442ec7 passed CI, Blender, Career Bot and both builds. GitHub branch production/asta3-2026-12-13 now points to 23f206e5 with the warm-up capture fix. Ten day/night views verified in docs/art/review/asta3/Ortakoy.jpg. Local 500c1415 drains audio before the test and capture runners quit. Three 46-test runs passed without audio leak diagnostics. No changes to player driving or audio mixing. TestFlight disabled. The original Chrome coordination tab was unavailable at follow-up.

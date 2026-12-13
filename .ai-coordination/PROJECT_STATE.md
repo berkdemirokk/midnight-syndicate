@@ -1,3 +1,11 @@
+## 13 December 2026 · Production update through 8aa02f5d
+
+Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.
+
+Runtime 8aa02f5d includes garage framing, vehicle and shore rendering, traffic warm-up and static skyline fixes. Local targeted tests passed. Check Actions on the production branch for build and career results. Device qualification is open.
+
+---
+
 ## 13 December 2026 · ASTA 3 follow-up
 
 Base 96e98e38. Runtime changes through 85442ec7 passed CI, Blender, Career Bot and both builds. GitHub branch production/asta3-2026-12-13 now points to 23f206e5 with the warm-up capture fix. Ten day/night views verified in docs/art/review/asta3/Ortakoy.jpg. Local 500c1415 drains audio before the test and capture runners quit. Three 46-test runs passed without audio leak diagnostics. No changes to player driving or audio mixing. TestFlight disabled. The original Chrome coordination tab was unavailable at follow-up.
