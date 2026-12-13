@@ -348,4 +348,6 @@ func _finish(code: int) -> void:
 	print("[CAPTURE] scenario=%s shots=%d errors=%d exit=%d" % [scenario_name, _shots, _errors, code])
 	if not _lighting_valid:
 		print(UNLIT_WARNING)  # again at the end: people read the tail of a capture log
+	if code != EXIT_TIMEOUT:
+		await MusicPlayer.release_if_active()
 	get_tree().quit(code)

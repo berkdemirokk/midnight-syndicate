@@ -104,6 +104,18 @@ func release() -> void:
 	await get_tree().process_frame
 
 
+## Test and capture runners quit directly, bypassing the window close notification.
+static func release_if_active() -> void:
+	if is_instance_valid(_inst) and _inst.is_inside_tree():
+		await _inst.release()
+	# Fixed-fps test frames can finish before the audio thread mixes a single buffer.
+	var tree := Engine.get_main_loop() as SceneTree
+	var deadline := Time.get_ticks_msec() + 150
+	while Time.get_ticks_msec() < deadline:
+		OS.delay_msec(2)
+		await tree.process_frame
+
+
 static func get_instance() -> MusicPlayer:
 	if is_instance_valid(_inst):
 		return _inst

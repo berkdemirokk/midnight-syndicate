@@ -130,4 +130,5 @@ func _run() -> void:
 		fa.store_string(JSON.stringify(results, "  "))
 		fa.close()
 	print("== %d tests, %d failed ==" % [total, failed])
+	await MusicPlayer.release_if_active()
 	quit(1 if failed > 0 else 0)
