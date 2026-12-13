@@ -27,3 +27,8 @@ No iPhone test. No TestFlight upload. Desktop shutdown reported 7 texture RIDs, 
 3. Complete driving, sound, collision, traffic and pursuit review, sustained device profiling and TR/EN/ES/CA checks. Keep TestFlight gated by Berk.
 
 <!-- earlier -->
+## Verified integration 85442ec7
+
+[Main CI](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032098058) passed all four logic shards, six city jobs and asset validation. Windows 49032100648, iOS 49032097643 (upload disabled), Career Bot 49032097945 and Blender 49032097948 all passed. These results cover the runtime changes through 85442ec7 only.
+
+The benchmark now waits for RaceWarmup to leave the scene before settling the review camera. The day/night rerun produced ten inspected views with no loading curtain. See docs/art/review/asta3/Ortakoy.jpg. The earlier invalid static frames remain excluded. Night road reflections, strong lighting on the mosque and the bright splitter remain art issues. The gameplay reel captured 677 frames without audio. No device testing or publication.

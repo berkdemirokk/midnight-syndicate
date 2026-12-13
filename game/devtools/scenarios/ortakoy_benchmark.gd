@@ -44,6 +44,14 @@ func _one(tod: String) -> void:
 	var race: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	race.config = cfg
 	tree.root.add_child(race)
+	# The fly-through owns the camera and loading curtain until it leaves the tree.
+	var start_ms := Time.get_ticks_msec()
+	while race.has_node("RaceWarmup"):
+		if Time.get_ticks_msec() - start_ms >= WAIT_MAX_S * 1000.0:
+			cap.fail("%s: warm-up did not finish before static views" % tod)
+			race.queue_free()
+			return
+		await cap.wait_frames(1)
 	await cap.wait_frames(SETTLE_FRAMES)
 	if race.dev_track_used or race.dev_car_used or race.track == null or race.player == null:
 		cap.fail("%s: dev track or car used, or no track" % tod)
