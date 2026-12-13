@@ -9750,7 +9750,7 @@
       "texture_sizes": {},
       "material_count": 11,
       "bytes": 2428748,
-      "sha256": "ccbe3879f683d50be56c1db43ee92431453adf509f0f1459212f3788d9623e35",
+      "sha256": "2434e23bac4b8a95ab021513588ea7fd5b51d634daf64e6cb98d3e698585ec13",
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
@@ -9767,7 +9767,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 716332,
-      "sha256": "054928ff0f241c4b5291b2cb0992eec4723dd1dcbe0fcedc7bca35f5c862c0a1",
+      "sha256": "2d16e0bbec410ab7f088fc909fee7e0fb5aa01139da758e0563de1058b5d75f3",
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
@@ -9784,7 +9784,7 @@
       "texture_sizes": {},
       "material_count": 6,
       "bytes": 196708,
-      "sha256": "5159bb12418d4ee0948bf64f990cf16c4e2949e7bcd5171d75c6ce9a139ab62a",
+      "sha256": "72601a5aef8b199efda331c56d0be993bbdd5f149fa8f2ba67c81dfae9c9ce08",
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
@@ -9801,7 +9801,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 94420,
-      "sha256": "4d85e4bd609324e32ecfb08e79e1314b9815ed976f1df0c45bc430b00f244d01",
+      "sha256": "8c7f301edfffe75515cdcc0e07f8526572aff0c6afba2ec302c32c3dc9de40ce",
       "test_result": "pass",
       "added": "2026-12-12",
       "notes": "Original Lumessa body, parametric quad-cage SubD built in Blender (assets_src/vehicles/hero_bodies/lumessa), rebuilt by assets_src/pipeline/rebuild_vehicles.py kestrel_vanta. No third-party geometry."
