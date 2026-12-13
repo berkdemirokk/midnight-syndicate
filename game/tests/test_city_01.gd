@@ -357,6 +357,7 @@ func test_first_row_lod2_is_instanced() -> void:
 	var total: int = 0
 	for m: Node in mmis:
 		total += ((m as MultiMeshInstance3D).multimesh).instance_count
+		check(m.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "static LOD2 slots must not interpolate between buildings")
 	metric("first_row_lod2_multimeshes", mmis.size())
 	check(total == int(city.stats["first_row"]), "LOD2 instances %d for %d buildings" % [total, int(city.stats["first_row"])])
 	check(mmis.size() > 0 and mmis.size() < int(city.stats["first_row"]), "LOD2 batches %d not fewer than %d buildings" % [mmis.size(), int(city.stats["first_row"])])

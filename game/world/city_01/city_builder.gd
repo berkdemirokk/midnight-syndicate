@@ -688,6 +688,8 @@ func _emit_far_lod(first: Node3D) -> void:
 			all_box = (t * box) if i == 0 else all_box.merge(t * box)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "%s_LOD2_%02d" % [asset, int(g["chunk"])]
+		# A slot can switch between unrelated static buildings as the visible set changes.
+		mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		mmi.multimesh = mm
 		mmi.custom_aabb = all_box  # cull the batch as a whole even when the subset changes
 		holder.add_child(mmi)

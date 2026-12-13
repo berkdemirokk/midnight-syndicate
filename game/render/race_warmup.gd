@@ -164,6 +164,7 @@ func _ready() -> void:
 	_rig.add_child(fx)
 	_add_canvas_ghost()
 	_cam = Camera3D.new()
+	_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # render-frame cuts behind the card
 	if not mirror_ghosts:
 		_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	_cam.fov = 85.0
