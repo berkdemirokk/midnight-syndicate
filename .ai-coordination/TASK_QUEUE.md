@@ -1,3 +1,10 @@
+## 13 December 2026 · ASTA 3 follow-up
+
+1. Check all 23f206e5 runs before pushing 500c1415 and handoff. Verify CI, Career Bot and both builds on the new head with upload=false.
+2. Isolate shared garage/race render passes and reflection textures. Repeat both 10-load tests and garage swaps on a real device.
+3. Review HUD overlap and flagship geometry, run sustained driving, audio, pursuit, traffic and multilingual UI checks. Obtain Berk approval before TestFlight.
+
+<!-- prior checkpoint -->
 ## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
 
 Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.

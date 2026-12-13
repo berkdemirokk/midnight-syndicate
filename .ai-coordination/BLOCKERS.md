@@ -1,3 +1,8 @@
+## 13 December 2026 · ASTA 3 follow-up
+
+Seven texture RIDs still reported on garage and race shutdown, absent in flat, box, sky, single-car and empty controls. Origin unresolved. Verbose Vulkan logs note missing Steam layer manifests. Physical iPhone not tested. Garage board overlaps remain diagnostic issues. Static road reflections and orange lighting, Kagero sill, Lumessa body and bright Aurelion splitter need review. No release approval.
+
+<!-- prior checkpoint -->
 ## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
 
 Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.

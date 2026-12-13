@@ -1,3 +1,13 @@
+## 13 December 2026 · ASTA 3 follow-up
+
+- [career-bot](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089171449) in_progress
+- [build-windows](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089169085) in_progress
+- [ci](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089167696) in_progress
+- [build-ios (manual, macOS)](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089166842) success
+
+Local QA-Final.zip contains verbose logs and original frames. See docs/art/review/asta3/GPU-5s.csv.
+
+<!-- prior checkpoint -->
 ## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
 
 Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.

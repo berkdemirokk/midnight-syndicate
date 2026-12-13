@@ -1,3 +1,24 @@
+## 13 December 2026 · ASTA 3 follow-up
+
+Base 96e98e38. Runtime changes through 85442ec7 passed CI, Blender, Career Bot and both builds. GitHub branch production/asta3-2026-12-13 now points to 23f206e5 with the warm-up capture fix. Ten day/night views verified in docs/art/review/asta3/Ortakoy.jpg. Local 500c1415 drains audio before the test and capture runners quit. Three 46-test runs passed without audio leak diagnostics. No changes to player driving or audio mixing. TestFlight disabled. The original Chrome coordination tab was unavailable at follow-up.
+
+Desktop RTX 5060 Ti High, Vulkan Mobile, verbose logging. Five seconds after GO, 60 settle frames, 250 ms RSS samples, unchanged 6 GiB watchdog. GPU-5s.csv contains all 20 loads. The two processes started at different stages of the shutdown fix. These numbers do not establish a RAM improvement vs the previous RC.
+- Mixed, eight tracks across ten loads before audio fix. Peak RSS 3693.3 MiB, 60.01 FPS, maximum race p95/p99 17.147/17.807 ms, final freed video 594.7 MiB. Exit reported 4 audio objects and 2 resources.
+- City ten times during shutdown fix. Peak RSS 3235.7 MiB, 60.04 FPS, maximum race p95/p99 17.191/17.660 ms. Freed resources 433 to 439, stable across final six, video 599.6 MiB, textures 494.4 MiB.
+- City then Bogaz after fix, no audio objects reported. Both long probes and this follow-up exited 0. Initial two-frame audio release alone failed. Allowing the mixer 150 ms at runner shutdown resolved the reproduced audio diagnostics.
+
+Seven texture RIDs still reported on garage and race shutdown, absent in flat, box, sky, single-car and empty controls. Origin unresolved. Verbose Vulkan logs note missing Steam layer manifests. Physical iPhone not tested. Garage board overlaps remain diagnostic issues. Static road reflections and orange lighting, Kagero sill, Lumessa body and bright Aurelion splitter need review. No release approval.
+
+1. Check all 23f206e5 runs before pushing 500c1415 and handoff. Verify CI, Career Bot and both builds on the new head with upload=false.
+2. Isolate shared garage/race render passes and reflection textures. Repeat both 10-load tests and garage swaps on a real device.
+3. Review HUD overlap and flagship geometry, run sustained driving, audio, pursuit, traffic and multilingual UI checks. Obtain Berk approval before TestFlight.
+
+- [career-bot](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089171449) in_progress
+- [build-windows](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089169085) in_progress
+- [ci](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089167696) in_progress
+- [build-ios (manual, macOS)](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089166842) success
+
+<!-- prior checkpoint -->
 ## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
 
 Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.
