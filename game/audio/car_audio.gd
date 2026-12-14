@@ -64,6 +64,7 @@ const NITRO_PUNCH := 0.5  ## extra share at the ignition, gone after about a sec
 const HIT_DUCK := 0.5
 const HIT_HOLD := 0.10
 const HIT_RECOVER := 3.0  ## 1/s
+const SCRAPE_GAP := 0.5  ## hits closer together than this are one scrape along a wall: only its first hit, or a much heavier one, steps the engine and the music back
 const PEAK_DECAY := 2.5  ## 1/s, throttle peak memory: the blow-off fires on a lift from a recent peak, even when the input eases off over a few frames
 const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is not 10 stacked voices
 const AUDIBLE_FLOOR := 0.0001  ## band weight below this counts as silent
@@ -118,6 +119,8 @@ var _nitro_gain: float = 0.0
 var _nitro_age: float = 0.0  ## seconds since the nitro opened
 var _hit_duck: float = 1.0  ## engine gain under a hit
 var _hit_hold: float = 0.0
+var _since_hit: float = SCRAPE_GAP
+var _scrape_peak: float = 0.0  ## the heaviest hit of the current scrape
 var _overrun_cool: float = 0.0
 var _overrun_left: int = 0
 var _squeal_gain: float = 0.0
@@ -350,6 +353,7 @@ func update_audio(delta: float) -> void:
 	_hit_cool = maxf(0.0, _hit_cool - delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
 	_hit_hold = maxf(0.0, _hit_hold - delta)
+	_since_hit += delta
 	if _hit_hold <= 0.0:
 		_hit_duck = move_toward(_hit_duck, 1.0, HIT_RECOVER * delta)
 	_cut_t = maxf(0.0, _cut_t - delta)
@@ -740,14 +744,20 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	if impulse < MIN_HIT_IMPULSE or (_hit_cool > 0.0 and impulse < _last_hit_impulse * 2.0):
 		return  # inside the cooldown only a clearly heavier hit (the wall after a scrape) plays
 	_hit_cool = HIT_COOLDOWN
+	if _since_hit >= SCRAPE_GAP:
+		_scrape_peak = 0.0
+	var fresh: bool = impulse >= _scrape_peak * 2.0
+	_scrape_peak = maxf(_scrape_peak, impulse)
+	_since_hit = 0.0
 	_last_hit_impulse = impulse
 	# Level and pitch follow the impulse: a scrape tap is high and thin, a wall hit low and loud, and a heavy
 	# one adds the light impact underneath for the crunch.
 	var f: float = clampf(impulse / 20000.0, 0.0, 1.0)
 	var db: float = lerpf(-5.0, 1.0, sqrt(f))  # 2026-12-14: from -12..-1: a light contact sat 3 dB under a full-throttle engine (measured)
-	_hit_duck = minf(_hit_duck, lerpf(HIT_DUCK + 0.2, HIT_DUCK, sqrt(f)))
-	_hit_hold = HIT_HOLD
-	MusicPlayer.dip(-3.5, 0.12)
+	if fresh:
+		_hit_duck = minf(_hit_duck, lerpf(HIT_DUCK + 0.2, HIT_DUCK, sqrt(f)))
+		_hit_hold = HIT_HOLD
+		MusicPlayer.dip(-3.5, 0.12)
 	var pitch: float = lerpf(1.2, 0.8, f) * _rng.randf_range(0.95, 1.05)
 	if impulse >= HEAVY_HIT_IMPULSE:
 		_one_shot(&"impact_heavy", db, pitch)

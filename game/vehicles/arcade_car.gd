@@ -741,6 +741,7 @@ func _update_gear_and_rpm(kmh: float, v_long: float, delta: float) -> void:
 	if v_long < -spec.reverse_engage_ms:
 		gear = 0
 		rpm_norm = clampf(-v_long / maxf(spec.reverse_speed_kmh / KMH_PER_MS, MIN_DIVISOR), 0.0, 1.0)
+		_rpm_disp = spec.idle_rpm
 		return
 	var band: float = maxf(spec.top_speed_kmh / float(maxi(spec.gear_count, 1)), MIN_DIVISOR)
 	var g: int = clampi(int(kmh / band) + 1, 1, maxi(spec.gear_count, 1))

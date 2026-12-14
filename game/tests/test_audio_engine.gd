@@ -575,6 +575,25 @@ func test_engine_steps_back_under_a_hit() -> void:
 	await cleanup([car])
 
 
+## A scrape along a wall is a row of hits: only the first one steps the engine back, or it would be half silent all the way.
+func test_engine_is_not_held_down_by_a_scrape() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.7
+	car.input.throttle = 1.0
+	for i: int in 60:
+		ca.update_audio(DT)
+	var level := func() -> float: return sqrt(ca.voice_gain(0) ** 2 + ca.voice_gain(1) ** 2 + ca.voice_gain(2) ** 2 + ca.voice_gain(3) ** 2)
+	var before: float = level.call()
+	for i: int in 120:
+		if i % 6 == 0:
+			car.hit.emit(1500.0 if i % 12 == 0 else 2600.0, Vector3.ZERO)
+		ca.update_audio(DT)
+	check(level.call() > before * 0.95, "engine held down during a scrape: %f of %f" % [level.call(), before])
+	await cleanup([car])
+
+
 ## 2026-12-14: feathering the throttle gives at most one short burst of overrun pops per cooldown.
 func test_overrun_pops_are_rate_limited() -> void:
 	var rig := _rig()
