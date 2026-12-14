@@ -162,6 +162,10 @@ const TRACK_HOURS: Dictionary = {
 			"road_reflection": 0.8, "road_damp_reflect": 0.3, "road_reflection_smear": 0.03,
 			"road_damp_albedo": 0.55, "road_damp_rough": 0.4, "road_pool_bias": 0.08, "road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4,
 			"road_reflection_spread": 0.012, "road_reflection_grain": 0.05,
+			# Fine tune (2026-12-14): the wet patches stay as they are. Between them the road is drier (film share 0.6 -> 0.44 of
+			# the wet patches': rougher, lighter, 0.38 instead of 0.55 of their mirror) and its aggregate stands out (grain
+			# contrast and tilt x1.4 there): a clearer step in roughness and texture between dry and wet, no more mirror.
+			"road_damp_patchiness": 0.62, "road_dry_micro": 0.4,
 			"road_streak_break": 0.76, "road_puddle_variety": 0.32, "road_wet_ripple": 0.35, "night_sky": {}}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
@@ -365,6 +369,8 @@ var road_pool_bias: float = 0.0  ## wet_asphalt pool_bias: fewer and smaller mir
 var road_lamp_rough_min: float = 0.0  ## wet_asphalt lamp_rough_min: lowest roughness of the lamps' highlight on the road (0 = the surface's own)
 var road_lamp_glint: float = 1.0  ## wet_asphalt lamp_glint: share of the lamps' specular highlight on the road (1 = the engine's own)
 var road_reflection_spread: float = 0.0  ## wet_asphalt reflection_spread: sideways blur of the mirror (0 = vertical taps only)
+var road_damp_patchiness: float = 0.45  ## wet_asphalt damp_patchiness (0.45 = the shader's own): how much drier the dry patches of a damp road are than its wet ones (film, gloss and mirror share)
+var road_dry_micro: float = 0.0  ## wet_asphalt dry_micro: extra grain contrast and grain tilt in those drier patches
 var headlights: Dictionary = {}  ## the cars' beam on this track at this hour (Headlights reads it with track_headlights): energy (share of the stock beam), range_m, cone_deg, edge, color; empty = the stock beam
 var road_reflection_grain: float = -1.0  ## wet_asphalt reflection_grain: how far the stones' tilt scatters the mirror; below 0 keeps the built value
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
@@ -933,6 +939,8 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("reflection_spread", road_reflection_spread)
 				sm.set_shader_parameter("lamp_glint", road_lamp_glint)
 				sm.set_shader_parameter("lamp_rough_min", road_lamp_rough_min)
+				sm.set_shader_parameter("damp_patchiness", road_damp_patchiness)
+				sm.set_shader_parameter("dry_micro", road_dry_micro)
 				if road_reflection_grain >= 0.0:
 					sm.set_shader_parameter("reflection_grain", road_reflection_grain)
 				sm.set_shader_parameter("bounce_fill", Vector3.ONE * (DAY_ROAD_BOUNCE if id == DAY else 0.0))
