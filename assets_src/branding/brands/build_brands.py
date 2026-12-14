@@ -281,7 +281,8 @@ def emblem_kairova(b):
     # Hexagon with a katana blade and a red disc: Japanese-inspired performance.
     hexa = "M256 34 L442 142 V370 L256 478 L70 370 V142 Z"
     blade = "M120 396 L348 110 L380 136 L152 422 Z"
-    d = (CHROME + field("f", [0.92, 0.92, 0.90], 1.1, .55) + field("r", b["accent"], 1.35, .45) + GLOSS)
+    d = (CHROME + field("f", [0.92, 0.92, 0.90], 1.1, .55) + field("r", b["accent"], 1.35, .45) + GLOSS
+         + '<clipPath id="hx"><path d="%s"/></clipPath>' % hexa)
     body = ('<path d="%s" transform="translate(0 7)" fill="#000" opacity=".35"/>' % hexa
             + '<path d="%s" fill="url(#ch)"/>' % hexa
             + '<path d="%s" fill="url(#f)" %s/>' % (hexa, scaled(0, .93, 256, 256))
@@ -289,7 +290,7 @@ def emblem_kairova(b):
             + '<path d="%s" transform="translate(0 6)" fill="#000" opacity=".3"/>' % blade
             + '<path d="%s" fill="url(#ch)"/>' % blade
             + '<path d="M96 420 L180 448 L196 414 L112 386 Z" fill="#15151A"/>'
-            + '<path d="M0 0H512V230C400 200 112 200 0 230Z" fill="url(#gl)"/>')
+            + '<g clip-path="url(#hx)"><path d="M0 0H512V230C400 200 112 200 0 230Z" fill="url(#gl)"/></g>')
     return svg(d, body)
 
 
