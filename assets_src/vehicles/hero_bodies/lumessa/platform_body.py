@@ -17,8 +17,6 @@ import bmesh
 import bpy
 from mathutils import Vector
 
-RING_HALF = 9  # half-section points, bottom centre (0) to roof centre (8)
-
 
 def smoothstep(e0, e1, x):
     t = min(max((x - e0) / (e1 - e0), 0.0), 1.0) if e1 != e0 else (1.0 if x >= e1 else 0.0)
@@ -56,6 +54,10 @@ def pchip(keys):
     return f
 
 
+# half-ring index of each named line of the 15-point section (bottom centre 0 .. roof centre 14)
+SHARP_NAMES = {"sill": 3, "waist": 4, "shoulder": 6, "belt": 8, "deck": 10, "rail": 12, "top": 14}
+
+
 class Platform:
     """Curves of one platform, all functions of s = 0 (nose) .. 1 (tail)."""
 
@@ -67,6 +69,8 @@ class Platform:
         self.f = {k: pchip(v) for k, v in c.items()}
         cab = p["cabin"]  # windscreen base, windscreen top, roof end, rear glass base
         self.cab = cab
+        self.sharp = "z_shoulder" in c  # the 2026-12-14 section with holding loops (see half)
+        self.names = SHARP_NAMES if self.sharp else {"belt": 4, "deck": 5, "rail": 6, "top": 8}
 
     def cabin(self, s):
         a, b, c, d = self.cab
@@ -81,6 +85,10 @@ class Platform:
         zbelt = f["z_belt"](s)
         crown = f["hood_crown"](s)
         k = self.cabin(s)
+        if "cabin_linear" in self.p:  # the windscreen as a ruled plane from cowl to header, not an S-curve
+            a, b, _c, _d = self.cab
+            if s < b:
+                k = min(max((s - a) / (b - a), 0.0), 1.0)
         wg = f["sill_width"](s)
         wr = f["roof_width"](s)
         zr = f["z_roof"](s)
@@ -89,24 +97,45 @@ class Platform:
         # Lumessa: twin fender crowns (crest raises the outer deck point) and a lower bonnet trough between crown and centre
         crest = f["crest"](s) if "crest" in f else 0.0
         valley = f["valley"](s) if "valley" in f else 0.0
-        deck = [(wg, zbelt + 0.030 + crest), (wr * 0.92, zbelt + crown * 0.55 - valley),
+        rise = f["deck_rise"](s) if "deck_rise" in f else 0.030  # the deck edge above the belt: 0 where the edge must die (nose, tail)
+        deck = [(wg, zbelt + rise + crest), (wr * 0.92, zbelt + crown * 0.55 - valley),
                 (wr * 0.55, zbelt + crown * 0.85 - valley * 0.45), (0.0, zbelt + crown)]
         # cabin profile
         cab = [(wg, zbelt + 0.045), (wr, zr - 0.075), (wr * 0.70, zr - 0.012), (0.0, zr)]
         top = [(deck[i][0] + (cab[i][0] - deck[i][0]) * k, deck[i][1] + (cab[i][1] - deck[i][1]) * k) for i in range(4)]
-        return [(0.0, zb), (w * 0.80, zb), (w - rock, zb + 0.10), (w, zm), (w * f["belt_tuck"](s), zbelt)] + top
+        belt = (w * f["belt_tuck"](s), zbelt)
+        if not self.sharp:  # the first body: one convex flank through z_mid (9 points a side)
+            return [(0.0, zb), (w * 0.80, zb), (w - rock, zb + 0.10), (w, zm), belt] + top
+        # 2026-12-14 section (15 points a side, SHARP_NAMES): a sill blade, a concave waist and a shoulder line S that
+        # is the widest line of the body. A line is crisp by geometry, not by a crease weight: it has a holding loop d
+        # metres away on each side, so the turn is a fillet of about that radius made of small faces. S: the upper
+        # loop lies on the straight line to the belt (a flat band that catches the light), the lower one is tucked
+        # under by `undercut` (inward = undercut x its drop below S: the shadow band below the line; `shoulder_drop`
+        # makes that band taller than the holding loop). The deck edge D (bonnet ridge, window sill) has both loops
+        # on the lines to its neighbours. Where d grows and waist goes to 0 (wheels, nose, tail) a line dies away.
+        def toward(a, b, d):
+            ln = math.hypot(b[0] - a[0], b[1] - a[1])
+            return (a[0] + (b[0] - a[0]) / ln * d, a[1] + (b[1] - a[1]) / ln * d)
+        zs = f["z_shoulder"](s)
+        d = min(f["shoulder_d"](s), 0.42 * math.hypot(belt[0] - w, belt[1] - zs))
+        ws = w - rock
+        dd = min(f["deck_d"](s), 0.4 * math.dist(top[0], belt), 0.4 * math.dist(top[0], top[1]))
+        dl = f["shoulder_drop"](s) if "shoulder_drop" in f else d  # height of the tucked band below S (default: the holding loop)
+        return [(0.0, zb), (w * 0.80, zb), (ws - 0.014, zb + 0.040), (ws, zb + f["sill_h"](s)),
+                (w - f["waist"](s), f["z_waist"](s)), (w - f["undercut"](s) * dl, zs - dl), (w, zs),
+                toward((w, zs), belt, d), belt, toward(top[0], belt, dd), top[0], toward(top[0], top[1], dd)] + top[1:]
 
     def ring(self, s):
         h = self.half(s)
         right = h  # bottom centre .. roof centre on +x
         left = [(-x, z) for (x, z) in reversed(h[1:-1])]  # roof side .. bottom edge on -x, centres not repeated
-        return right + left  # 2 * RING_HALF - 2 points, closed loop
+        return right + left  # 2 * (half points) - 2 points, closed loop
 
 
 def build_cage(P):
     """Quad cage: rings at the platform stations plus pole-like end caps. UV = (s, ring param)."""
     stations = P.p["stations"]
-    n_ring = 2 * RING_HALF - 2
+    n_ring = len(P.ring(stations[0]))
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("param")
     rings = []
@@ -162,19 +191,34 @@ def build_cage(P):
         for lp in f.loops:
             lp[uv].uv = (s, 0.5)
     # shoulder tension: Catmull-Clark edge crease on the belt-line longitudinal edges (ring points 4 and 12), by station
-    cr = P.p.get("shoulder_crease")
-    if cr:
+    # "creases": {line name (Platform.names): keys by station} for any other line (deck edge, roof rail, sill), mirrored
+    lines = {P.names[i]: c for i, c in P.p.get("creases", {}).items()}
+    if P.p.get("shoulder_crease"):
+        lines[P.names["belt"]] = P.p["shoulder_crease"]
+    body_rings = rings[len(END):len(rings) - len(END)]
+    lay = bm.edges.layers.float.new("crease_edge") if lines or P.p.get("ring_creases") else None
+    for idx, cr in lines.items():
         fcr = pchip(cr)
-        lay = bm.edges.layers.float.get("crease_edge") or bm.edges.layers.float.new("crease_edge")
         by_v = {}
-        for a, ring in enumerate(rings[len(END):len(rings) - len(END)]):
-            for i in (4, 12):
-                by_v[ring[i]] = (a, stations[len(END) + a])
+        for a, ring in enumerate(body_rings):
+            for i in {idx, (n_ring - idx) % n_ring}:
+                by_v[ring[i]] = stations[len(END) + a]
         for e in bm.edges:
             va, vb = e.verts
             if va in by_v and vb in by_v:
-                e[lay] = max(0.0, min(1.0, fcr(0.5 * (by_v[va][1] + by_v[vb][1]))))
+                e[lay] = max(e[lay], min(1.0, max(0.0, fcr(0.5 * (by_v[va] + by_v[vb])))))
+    # "ring_creases": [[station index, first line name, last line name, weight]]: a line across the car
+    # (windscreen header, tail cut-off), mirrored
+    for (si, n0, n1, wgt) in P.p.get("ring_creases", []):
+        ring = body_rings[si]
+        for i in range(P.names[n0], P.names[n1]):
+            for a, b in ((i, i + 1), ((n_ring - i) % n_ring, (n_ring - i - 1) % n_ring)):
+                e = bm.edges.get((ring[a], ring[b]))
+                if e is not None:
+                    e[lay] = max(e[lay], wgt)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    if bm.calc_volume(signed=True) < 0.0:  # recalc picks a side by one far face: a tight end ring can fool it
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
     me = bpy.data.meshes.new("body_cage")
     bm.to_mesh(me)
     bm.free()
@@ -187,7 +231,7 @@ def warp_ends(ob, P):
     """Smooth plan-view swell of the nose and tail (convex in plan) and a ducktail flick on the rear deck, applied to the
     subdivided surface as a smooth function of position (no cage change, so no new noise). cfg["warp"]:
     nose_bulge / nose_len, tail_bulge / tail_len (metres, centre moves outward), duck_h / duck_d / duck_w / duck_z (lip height,
-    distance of the lip from the tail end, its width, only above z); scoop {y0, y1, z0, z1, hz, d, fade}: a channel
+    distance of the lip from the tail end, its width, only above z); chin / tail_rake {z, h, d, len}; scoop {y0, y1, z0, z1, hz, d, fade}: a channel
     d metres deep (gaussian half-height hz) rising from (y0, z0) to the intake front at (y1, z1), fading out behind y1."""
     w = P.p.get("warp")
     if not w:
@@ -202,6 +246,12 @@ def warp_ends(ob, P):
             dy -= w["nose_bulge"] * (1.0 - smoothstep(0.0, w["nose_len"], dn)) * xn
         if w.get("tail_bulge") and dt < w["tail_len"]:
             dy += w["tail_bulge"] * (1.0 - smoothstep(0.0, w["tail_len"], dt)) * xn
+        ch = w.get("chin")  # the nose face below the leading edge (height z) leans back, d metres at h below it
+        if ch and dn < ch["len"]:
+            dy += ch["d"] * (1.0 - smoothstep(0.0, ch["len"], dn)) * smoothstep(ch["z"], ch["z"] - ch["h"], z)
+        tr = w.get("tail_rake")  # the tail panel below its top edge (height z) leans forward: a cut-off, not a bulb
+        if tr and dt < tr["len"]:
+            dy -= tr["d"] * (1.0 - smoothstep(0.0, tr["len"], dt)) * smoothstep(tr["z"], tr["z"] - tr["h"], z)
         dz = 0.0
         if w.get("duck_h") and z > w["duck_z"]:
             dz = w["duck_h"] * math.exp(-(((dt - w["duck_d"]) / w["duck_w"]) ** 2)) * smoothstep(w["duck_z"], w["duck_z"] + 0.08, z)
@@ -230,7 +280,7 @@ def subdivide(ob, levels):
         p.use_smooth = True
 
 
-def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
+def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64, lip=None):
     """Wheel openings without a boolean: delete the body faces inside each opening, then sweep a rolled lip over the
     ragged edge. The boolean left long sliver triangles along the cut whose corner normals made a third of the p99 noise
     faces; the lip is its own clean surface (12-point roll, about 7.5 deg a segment) and covers the face-grid steps.
@@ -252,6 +302,12 @@ def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
     def surf_x(x_side, y, z):
         hit = bvh.ray_cast(Vector((3.0 * x_side, y, z)), Vector((-x_side, 0.0, 0.0)), 4.0)
         return hit[0].x if hit[0] is not None else None
+
+    def surf_n(x_side, y, z):
+        hit = bvh.ray_cast(Vector((3.0 * x_side, y, z)), Vector((-x_side, 0.0, 0.0)), 4.0)
+        if hit[0] is None:
+            return None
+        return hit[1] if hit[1].x * x_side > 0.0 else -hit[1]
 
     # The deleted faces leave a stair-step edge (faces are 6-9 cm at subd level 2) that reached past the lip. Snap
     # the side-skin boundary vertices onto a circle under the lip, keeping each on the original surface (x by ray).
@@ -278,6 +334,12 @@ def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
     for k in range(24):  # quarter turn, radius 12 mm, centre at (r 0.002 - 0.012, x -0.008)
         a = (k + 1) / 24.0 * math.pi * 0.5
         roll.append((0.002 - 0.012 * math.sin(a), 0.0045 - 0.012 * (1.0 - math.cos(a))))
+    if lip:  # cfg arch.lip {rows, turn_n}: a flared eyebrow that stands proud of the flank (rows end at r 0), then a 10 mm turn
+        roll = [tuple(r) for r in lip["rows"]]
+        x_top = roll[-1][1]
+        for k in range(lip["turn_n"]):
+            a = (k + 1) / lip["turn_n"] * math.pi * 0.5
+            roll.append((-0.010 * math.sin(a), x_top - 0.010 * (1.0 - math.cos(a))))
     roll.append((-0.010, -0.050))
     lip_bm, lin_bm = bmesh.new(), bmesh.new()
     for (x, y, R) in wheels:
@@ -290,9 +352,15 @@ def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
             ry, rz = math.cos(phi), math.sin(phi)
             row = []
             x_edge = surf_x(side, y + ry * ra, zc + rz * ra)
+            n_edge = surf_n(side, y + ry * ra, zc + rz * ra)
             for (dr, dx) in roll:
                 r = ra + dr
                 py, pz = y + ry * r, zc + rz * r
+                if lip and dx > -0.015 and x_edge is not None:  # a proud lip stands off along the surface normal: over
+                    hit = surf_n(side, py, pz) if dr > 0.0 else None  # the arch top the flank leans in, and an offset along x would be a fin
+                    base = Vector((surf_x(side, py, pz), py, pz)) if hit is not None else Vector((x_edge, py, pz))
+                    row.append(lip_bm.verts.new(base + (hit or n_edge) * dx))
+                    continue
                 xs = surf_x(side, py, pz) if dr > 0.0 else x_edge
                 if xs is None:
                     xs = x_edge if x_edge is not None else x

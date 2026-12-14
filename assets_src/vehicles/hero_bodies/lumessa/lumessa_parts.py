@@ -104,7 +104,7 @@ def resample(pts, step=0.012):
     return out
 
 
-def cut_openings(ob, specs, mats):
+def cut_openings(ob, specs, mats, turn_n=24):
     """Cut openings into the body. specs: list of dict(axis 'x' (side flank, outline in (y, z)) or 'y' (nose / tail, outline
     in (x, z)); side +-1 (the +x / +y face, or -x / -y); pts closed control points; depth tray depth in metres).
     Body faces whose centre lies inside the outline are deleted, the ragged boundary snaps onto the outline (depth kept on
@@ -188,8 +188,8 @@ def cut_openings(ob, specs, mats):
     bm.free()
 
     roll = [(0.040, 0.0015), (0.026, 0.0035), (0.014, 0.0045)]
-    for k in range(24):
-        a = (k + 1) / 24.0 * math.pi * 0.5
+    for k in range(turn_n):
+        a = (k + 1) / turn_n * math.pi * 0.5
         roll.append((0.002 - 0.012 * math.sin(a), 0.0045 - 0.012 * (1.0 - math.cos(a))))
     lip_bm, tray_bm = bmesh.new(), bmesh.new()
     for sp in specs:
@@ -298,20 +298,58 @@ def ellipse_pts(cx, cz, hx, hz, n=20, power=2.0):
     return out
 
 
+def capsule(p0, p1, r, n=5):
+    """Closed outline (x, z) of a stadium from p0 to p1 with end radius r, counter-clockwise."""
+    a0 = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+    pts = []
+    for c, start in ((p1, -0.5), (p0, 0.5)):
+        for k in range(n + 1):
+            a = a0 + (start + k / n) * math.pi
+            pts.append((c[0] + r * math.cos(a), c[1] + r * math.sin(a)))
+    return pts
+
+
 def opening_specs(P):
-    """Three kinds of cut: side scallop (both flanks), front lamp pills, grille oval. The tail valance is a panel, not a cut."""
+    """Three kinds of cut: side scallop (both flanks), front lamp housings, grille. The tail valance is a panel, not a cut."""
     z = P.p
     specs = []
     for sd in (1.0, -1.0):
         specs.append(dict(axis="x", side=sd, pts=z["intake"], depth=z.get("intake_depth", 0.14)))
-    sx, sw, sz0, sz1 = z["front"]["slot"]
-    for sd in (1.0, -1.0):  # one black pill per side: a shallow housing, the three lenses sit in it (build_front)
-        specs.append(dict(axis="y", side=-1.0, pts=rounded_rect(sd * sx, 0.5 * (sz0 + sz1), sw, sz1 - sz0, 0.5 * sw, n=5),
-                          depth=0.012, wall=0.014, linear=True))
+    if "blade" in z["front"]:  # a slim slanted housing: [x inner, z inner, x outer, z outer, radius], the lit strips sit in it
+        x0, z0, x1, z1, r = z["front"]["blade"]
+        for sd in (1.0, -1.0):
+            specs.append(dict(axis="y", side=-1.0, pts=capsule((sd * x0, z0), (sd * x1, z1), r), depth=0.012, wall=0.014, linear=True))
+    else:
+        sx, sw, sz0, sz1 = z["front"]["slot"]
+        for sd in (1.0, -1.0):  # one black pill per side: a shallow housing, the three lenses sit in it (build_front)
+            specs.append(dict(axis="y", side=-1.0, pts=rounded_rect(sd * sx, 0.5 * (sz0 + sz1), sw, sz1 - sz0, 0.5 * sw, n=5),
+                              depth=0.012, wall=0.014, linear=True))
     gx, gz0, gz1 = z["front"]["grille"]
-    specs.append(dict(axis="y", side=-1.0, pts=ellipse_pts(0.0, 0.5 * (gz0 + gz1), gx, 0.5 * (gz1 - gz0), 28, 2.6),
+    specs.append(dict(axis="y", side=-1.0, pts=ellipse_pts(0.0, 0.5 * (gz0 + gz1), gx, 0.5 * (gz1 - gz0), 28, z["front"].get("grille_power", 2.6)),
                       depth=0.06, per=6))
     return specs
+
+
+def blade_patch(bm, surf, p0, p1, t0, t1, hh, d, slot):
+    """A lit strip that follows the nose inside a slanted housing: a grid from t0 to t1 of the axis p0 -> p1 (x, z), hh
+    metres to each side of it, ray cast onto the body and set d metres off it (negative = sunk in)."""
+    ax, az = p1[0] - p0[0], p1[1] - p0[1]
+    ln = math.hypot(ax, az)
+    nu = max(2, int(round(ln * (t1 - t0) / 0.03)))
+    rows = []
+    for v in (-1.0, 0.0, 1.0):
+        row = []
+        for i in range(nu + 1):
+            t = t0 + (t1 - t0) * i / nu
+            x, zz = p0[0] + ax * t - az / ln * v * hh, p0[1] + az * t + ax / ln * v * hh
+            loc, _n = surf.front(x, zz, -1.0)
+            row.append(bm.verts.new((x, loc.y - d, zz)) if loc is not None else None)
+        rows.append(row)
+    for j in range(2):
+        for i in range(nu):
+            q = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]]
+            if all(q):
+                bm.faces.new(q).material_index = slot
 
 
 def smooth_normal(surf, x, z, sign, d=0.04):
@@ -380,15 +418,21 @@ def build_front(surf, P, mats):
     """Three equal rounded-square lenses (all lit) in one black pill housing at each corner, an oval grille with a fine mesh."""
     z = P.p["front"]
     bm = bmesh.new()
-    sx, sw, sz0, sz1 = z["slot"]
-    zc = 0.5 * (sz0 + sz1)
-    for side in (1.0, -1.0):
-        # one round projector over a slim vertical blade (a lit signature), not a column of identical bubbles
-        for (cz, w_, h_, r_) in ((sz1 - 0.085, 0.078, 0.078, 0.036), (zc - 0.07, 0.032, 0.185, 0.014)):
-            fr = plate_frame(surf, side * sx, cz, -1.0)
-            if fr is None:
-                continue
-            lens_unit(bm, fr, w_, h_, r_, z.get("recess", 0.012), 0, 1)
+    if "blade" in z:  # a long running-light strip and a short main beam in each slanted housing
+        x0, z0, x1, z1, r = z["blade"]
+        for side in (1.0, -1.0):
+            for t0, t1 in z.get("blade_lit", ((0.02, 0.60), (0.69, 0.98))):
+                blade_patch(bm, surf, (side * x0, z0), (side * x1, z1), t0, t1, r * 0.42, -0.006, 0)
+    else:
+        sx, sw, sz0, sz1 = z["slot"]
+        zc = 0.5 * (sz0 + sz1)
+        for side in (1.0, -1.0):
+            # one round projector over a slim vertical blade (a lit signature), not a column of identical bubbles
+            for (cz, w_, h_, r_) in ((sz1 - 0.085, 0.078, 0.078, 0.036), (zc - 0.07, 0.032, 0.185, 0.014)):
+                fr = plate_frame(surf, side * sx, cz, -1.0)
+                if fr is None:
+                    continue
+                lens_unit(bm, fr, w_, h_, r_, z.get("recess", 0.012), 0, 1)
     lamps = new_object("Lamp_Front", bm, [mats["M_LightFront"], mats["M_Trim"]])
 
     bm = bmesh.new()
@@ -396,15 +440,19 @@ def build_front(surf, P, mats):
     gcz, ghz = 0.5 * (gz0 + gz1), 0.5 * (gz1 - gz0)
     # the mesh: a dark floor, then a dense grid of fine bars in a lighter metal grey, all under the paint lip
     surface_patch(bm, surf, -1.0, 0.0, gcz, gx * 0.97, ghz * 0.9, -0.040, 0, "ellipse", 44, 10)
-    nv, nh = 5, 9  # nine horizontal slats and four dividers: a louvre, not a sieve
+    nv, nh = z.get("dividers", 5), z.get("slats", 9)  # nine horizontal slats and four dividers: a louvre, not a sieve
+    pw = z.get("grille_power", 2.0)  # the opening's superellipse: the bars end on it
+
+    def chord(t):
+        return max(0.02, 1.0 - abs(t) ** pw) ** (1.0 / pw)
     for k in range(1, nv):
         bx = (-1.0 + 2.0 * k / nv) * gx * 0.9
-        half = ghz * 0.86 * math.sqrt(max(0.02, 1.0 - (bx / (gx * 0.97)) ** 2))
+        half = ghz * 0.86 * chord(bx / (gx * 0.97))
         surface_patch(bm, surf, -1.0, bx, gcz, 0.0035, half, -0.036, 1, "rect", 1, 6, 0.0)
     for k in range(nh):
         bz = gcz + (-1.0 + 2.0 * (k + 0.5) / nh) * ghz * 0.82
-        half = gx * 0.93 * math.sqrt(max(0.02, 1.0 - ((bz - gcz) / (ghz * 0.97)) ** 2))
-        surface_patch(bm, surf, -1.0, 0.0, bz, half, 0.0065, -0.030, 1, "rect", 28, 1, 0.0)
+        half = gx * 0.93 * chord((bz - gcz) / (ghz * 0.97))
+        surface_patch(bm, surf, -1.0, 0.0, bz, half, z.get("slat_h", 0.0065), -0.030, 1, "rect", 28, 1, 0.0)
     grille = new_object("Grille", bm, [mats["Grille"], mats["Mesh"]])
     return [lamps, grille]
 
@@ -542,10 +590,32 @@ def build_mirrors(surf, P, mats):
     return new_object("Mirrors", bm, [mats["M_Paint"], mats["M_Trim"]])
 
 
-def build_gaps(surf, P, mats, loop_pts):
-    """One closed door shut line per flank: a thin dark ribbon of constant width laid 1.5 mm off the surface along the
-    front edge, the sill, the rear edge and the shoulder under the glass. loop_pts: closed polyline of (y, z); a point
-    whose z is the string 'belt' follows the beltline under the glass (z_belt - 0.025)."""
+def _ribbon(bm, pos, hw=0.0026):
+    """A dark ribbon 2 hw wide through pos: a list of (point just off the surface, surface normal)."""
+    for (a, na), (b, _nb) in zip(pos, pos[1:]):
+        if (b - a).length < 1e-6:
+            continue
+        up = na.cross(b - a).normalized() * hw
+        fc = bm.faces.new([bm.verts.new(a - up), bm.verts.new(b - up), bm.verts.new(b + up), bm.verts.new(a + up)])
+        fc.normal_update()
+        if fc.normal.dot(na) < 0.0:
+            fc.normal_flip()
+
+
+def _round_loop(dense, passes=5, step=0.012):
+    """Closed polyline with its corners rounded (a moving average, radius a few cm), then (step > 0) cut into pieces of
+    at most step metres: a ribbon laid on longer chords dips under a crisp shoulder line."""
+    for _ in range(passes):
+        dense = [((dense[i - 1][0] + 2.0 * dense[i][0] + dense[(i + 1) % len(dense)][0]) * 0.25,
+                  (dense[i - 1][1] + 2.0 * dense[i][1] + dense[(i + 1) % len(dense)][1]) * 0.25) for i in range(len(dense))]
+    return resample(dense, step) if step else dense
+
+
+def build_gaps(surf, P, mats, loop_pts, top_loops=(), lift=0.0015):
+    """Shut lines: thin dark ribbons of constant width laid `lift` metres off the surface. loop_pts: one closed door line per
+    flank, a polyline of (y, z) seen from the side; a point whose z is the string 'belt' follows the beltline under the
+    glass (z_belt - 0.03). top_loops: closed lines seen from above (bonnet, boot lid), each the +x half as (x, y) points
+    from the centre line at the front to the centre line at the rear; the other half is its mirror."""
     bm = bmesh.new()
     f_belt = P.f["z_belt"]
     for side in (1.0, -1.0):
@@ -562,23 +632,23 @@ def build_gaps(surf, P, mats, loop_pts):
             za = a[1] if a[1] != "belt" else f_belt((a[0] - (P.yc - 0.5 * P.L)) / P.L) - 0.03
             zb = b[1] if b[1] != "belt" else f_belt((b[0] - (P.yc - 0.5 * P.L)) / P.L) - 0.03
             dense += [(a[0] + (b[0] - a[0]) * k / 10.0, za + (zb - za) * k / 10.0) for k in range(10)]
-        for _ in range(5):  # round the corners: a moving average over the closed loop (radius a few cm)
-            dense = [((dense[i - 1][0] + 2.0 * dense[i][0] + dense[(i + 1) % len(dense)][0]) * 0.25,
-                      (dense[i - 1][1] + 2.0 * dense[i][1] + dense[(i + 1) % len(dense)][1]) * 0.25) for i in range(len(dense))]
         pos = []
-        for (y, z) in dense:
+        for (y, z) in _round_loop(dense, step=0.012 if top_loops else 0.0):  # no top_loops = the first body: its coarser door line
             loc, nor = surf.side(y, z, side)
             if loc is not None:
-                pos.append(loc + nor * 0.0015)
-        pos.append(pos[0])
-        for a, b in zip(pos, pos[1:]):
-            t = (b - a).normalized()
-            up = Vector((side, 0.0, 0.0)).cross(t).normalized() * 0.0026
-            q = [bm.verts.new(a - up), bm.verts.new(b - up), bm.verts.new(b + up), bm.verts.new(a + up)]
-            fc = bm.faces.new(q)
-            fc.normal_update()
-            if fc.normal.x * side < 0.0:
-                fc.normal_flip()
+                pos.append((loc + nor * lift, nor if nor.x * side > 0.0 else -nor))
+        _ribbon(bm, pos + pos[:1])
+    for half in top_loops:
+        dense = []
+        pts = [tuple(q) for q in half] + [(-q[0], q[1]) for q in reversed(half[1:-1])]
+        for a, b in zip(pts, pts[1:] + pts[:1]):
+            dense += [(a[0] + (b[0] - a[0]) * k / 10.0, a[1] + (b[1] - a[1]) * k / 10.0) for k in range(10)]
+        pos = []
+        for (x, y) in _round_loop(dense):
+            loc, nor = surf.hit((x, y, 3.0), (0.0, 0.0, -1.0))
+            if loc is not None:
+                pos.append((loc + (nor if nor.z > 0.0 else -nor) * lift, nor if nor.z > 0.0 else -nor))
+        _ribbon(bm, pos + pos[:1])
     return new_object("Gaps", bm, [mats["Gap"]])
 
 
