@@ -266,10 +266,10 @@ func test_row16_hard_scales_rival_skill_and_stays_capped() -> void:
 	Settings.set_difficulty(saved_diff)
 
 
-# --- Row 17: night tail lamps rest at a deep red: about 0.65 (2.8 until 2026-12-14, 4.0 before) --------------------------------------------------------------
+# --- Row 17: night tail lamps rest at a deep red: about 0.75 (2.8 until 2026-12-14, 4.0 before) --------------------------------------------------------------
 
 func test_row17_tail_lamp_rest_level() -> void:
-	check_range(CarMaterials.REAR_REST, 0.45, 0.85, "rear lamp rest multiplier")
+	check_range(CarMaterials.REAR_REST, 0.55, 0.95, "rear lamp rest multiplier")
 	check(CarMaterials.REAR_REST < 1.0, "rest level where the tonemap turns the running lights orange")
 	# the glow of a running light is the lamp halo now, not the bloom of the lens: it must be there at rest
 	var code: String = (load("res://vehicles/lamp_glow.gdshader") as Shader).code
