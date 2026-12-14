@@ -15,11 +15,6 @@ const MIRROR_LAYER_BIT: int = 1 << 1  ## floor and shadow sit here: PlanarReflec
 const NO_PROBE_LAYER_BIT: int = 1 << 6  ## drawn by the camera and the floor mirror, left out of the garage's reflection probe (hard-edged light panels)
 const PROBE_ONLY_BIT: int = 1 << 9  ## drawn by the garage's reflection probe alone: its camera and the floor mirror (which skips bit 9, the rain layer) leave it out
 const MIRROR_DISTANCE_GARAGE: float = 8.5  ## keeps the garage mirror from re-drawing the whole room (Medium budget: 350 draws)
-const FLANK_STRIP_X: float = 4.2  ## m off the car's centre line
-const FLANK_STRIP_Y: float = 3.5  ## the garage probe sits at y 3: atan(0.9 / 4.2) = 12 degrees above its horizon
-const FLANK_STRIP_SIZE: Vector2 = Vector2(9.0, 1.1)  ## along the car, high
-const FLANK_STRIP_COLOUR: Color = Color(1.0, 0.97, 0.93)
-const FLANK_STRIP_ENERGY: float = 2.2
 const WHEEL_X: float = 0.815
 const WHEEL_Z: float = 1.33  ## front axle; the rear axle is at -1.33 (wheelbase 2.66)
 const SHADOW_BODY: Vector2 = Vector2(2.7, 5.4)
@@ -92,7 +87,6 @@ func attach_garage(room: Node3D, pivot: Node3D, plane_y: float, mirror: bool) ->
 	contact_shadow = make_contact_shadow(0.004)
 	pivot.add_child(contact_shadow)
 	_add_garage_lights()
-	_add_probe_flank_strips()
 	_add_garage_neon(plane_y)
 	_add_garage_photo()
 
@@ -342,17 +336,6 @@ func _add_neon() -> void:
 	ring.position = Vector3(0.0, 0.01, 0.0)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
-
-
-## Two long, low softboxes beside the car, drawn by the garage's reflection probe alone (PROBE_ONLY_BIT: the camera never sees
-## them). The probe is at y 3 and has no box projection, so a strip about 10 degrees above its horizon is what a shoulder
-## panel mirrors: one continuous soft highlight line along each flank, where the ceiling strips only reach the bonnet and roof.
-func _add_probe_flank_strips() -> void:
-	for sx: float in [-1.0, 1.0]:
-		var strip: MeshInstance3D = softbox(Vector3(sx * FLANK_STRIP_X, FLANK_STRIP_Y, 0.0), FLANK_STRIP_SIZE, Vector3(-sx, 0.0, 0.0), FLANK_STRIP_COLOUR, FLANK_STRIP_ENERGY)
-		strip.name = "ProbeFlankStrip%s" % ("L" if sx < 0.0 else "R")
-		strip.layers = PROBE_ONLY_BIT
-		add_child(strip)
 
 
 func _add_garage_lights() -> void:

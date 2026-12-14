@@ -22,8 +22,7 @@ const GLASS_TINT: Color = Color(0.015, 0.024, 0.03, 0.7)  ## dark tint, opacity 
 const REFLECTION_BLUR_MAX: float = 1.6  ## mip cap on the street mirror: 2.5 smeared the paint reflections into flat bands (2026-11-28 carpaint)
 const GLASS_SPECULAR: float = 0.42  ## 0.3 until 2026-12-14 (clearer reflections on the dark tint); was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
 const GLASS_RIM: float = 0.9  ## rim light on the edges of the glass: the Fresnel edge that hints the interior (0.45 was barely visible)
-const PEARL_WHITE_LEVEL: float = 0.74  ## value a near-white paint is held at (see pearl_white)
-const PEARL_WHITE_MAX_SAT: float = 0.12
+const WHITE_PAINT_METALLIC: float = 0.25  ## share of the finish's metallic a white paint keeps (see paint_metallic)
 const FINISH_SOLID: int = 0
 const FINISH_METALLIC: int = 1
 const FINISH_PEARL: int = 2
@@ -36,8 +35,9 @@ const PAINT_ROUGHNESS: float = 0.26  ## base; the flake roughness map (0.67..1.0
 ## the probe strips and the sky through the small ripples of the licensed bodies as white crumpled-foil blotches (the
 ## Vampa bonnet, wings and bumper in the garage and the menu, every preset; 2026-12-04 captures: clearcoat_roughness
 ## 0.04 -> 0.30 left them, normals smoothed left them, clearcoat 0.35 removed them). 0.35 keeps a lacquer sheen; the
-## base lobe (PAINT_ROUGHNESS with the flake map) carries the soft gloss.
-const PAINT_CLEAR: float = 0.5
+## base lobe (PAINT_ROUGHNESS with the flake map) carries the soft gloss. (0.5 for one round on 2026-12-14: back to 0.35,
+## the bonnet of the Aurelion showed the same blotches in the garage close-up.)
+const PAINT_CLEAR: float = 0.35
 const PAINT_CLEAR_ROUGHNESS: float = 0.04
 const PAINT_DEPTH: float = 0.14  ## layer_paint: candy depth, share of the albedo taken away face-on (car_paint.gdshader)
 const PAINT_FLAKE_STRENGTH: float = 0.0  ## layer_paint: object-space metallic flake micro normal
@@ -81,7 +81,9 @@ const CHROME_ROUGHNESS: float = 0.08
 const GLASS_ROUGHNESS: float = 0.1  ## base; the streak map scales it to 0.06..0.1 so reflections break into streaks
 const GLASS_STREAK_SCALE: Vector3 = Vector3(1.5, 1.0, 1.5)  ## triplanar repeats per metre of the streak map (about 2 cm columns)
 const LENS_ALPHA: float = 0.1  ## clear cover: at 0.25 it laid a white veil over the lamp and hid the ring and the projector
-const SPLITTER_SATIN: Color = Color(0.06, 0.062, 0.068)  ## Aurelion splitter: satin carbon, the garage ceiling still draws a soft line on it
+const SPLITTER_SATIN: Color = Color(0.42, 0.43, 0.46)  ## Aurelion splitter: times the weave picture (mean 0.03 linear) a diffuse of about 0.005, so the weave still shows. Its pale grey was never this colour (0.48 and 0.06 looked alike): it was the sheen below
+const SATIN_ROUGHNESS: float = 0.7  ## Aurelion splitter and louvres: a wide lobe
+const SATIN_SPECULAR: float = 0.08  ## and a low one. The garage's rim light reaches a lying panel at a flat angle, where the mirror share is this value squared times 2.6: at 0.3 the splitter was mid grey, at 0.15 still grey
 const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
@@ -176,8 +178,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 					if satin:
 						mat.albedo_color = SPLITTER_SATIN  # a dark satin weave, not a pale slab (0.48 grey until 2026-12-14)
 						mat.clearcoat_enabled = false
-						mat.roughness = 0.62
-						mat.metallic_specular = 0.3
+						mat.roughness = SATIN_ROUGHNESS
+						mat.metallic_specular = SATIN_SPECULAR
 					_shared[weave_key] = mat
 				mat = _shared[weave_key]
 			elif PER_CAR.has(nm):
@@ -189,14 +191,26 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			else:
 				# Kagero's sill and underbody share dark vertex-coloured trim. Their
 				# grazing highlights need a wider lobe without changing other cars.
-				var sill_trim: bool = car_id == "noctra_sable" and nm == "M_Trim" and vc
+				# So do the Aurelion's black wing panels and intake surround: they lie open to the
+				# lights above and read as pale grey patches with the default trim.
+				var sill_trim: bool = (car_id == "noctra_sable" or car_id == "bosfor_yildirim") and nm == "M_Trim" and vc
 				if sill_trim:
 					slot += "#satin"
+				# The Aurelion's headlamp pods sit behind covers that are part of its window glass
+				# (one surface, tinted to 0.7): the lamps showed as grey discs. Drawn after the glass
+				# (which writes no depth) they glow through the cover, and the cover keeps its own
+				# reflections round them.
+				var under_glass: bool = car_id == "bosfor_yildirim" and nm == "M_LightFront"
+				if under_glass:
+					slot += "#under_glass"
 				if not _shared.has(slot):
 					mat = _build(nm, src, paint, finish, vc)
 					if sill_trim:
 						mat.roughness = 0.8
 						mat.metallic_specular = 0.16
+					if under_glass:
+						mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+						mat.render_priority = 2  # the glass has 1
 					_shared[slot] = mat
 				mat = _shared[slot]
 			mi.set_surface_override_material(s, mat)
@@ -212,23 +226,45 @@ static func led_tail_lamps(car: Node) -> bool:
 	return id != "" and str(CarBrands.brand(id).get("segment", TAIL_BULB_SEGMENT)) != TAIL_BULB_SEGMENT
 
 
-## A near-white paint is taken down to PEARL_WHITE_LEVEL (value) so it can pick up grey reflections: at full value the
-## albedo clips to chalk and the coat has nothing left to show. Coloured and grey paints are untouched.
-static func pearl_white(c: Color) -> Color:
-	if c.s > PEARL_WHITE_MAX_SAT or c.v <= PEARL_WHITE_LEVEL:
-		return c
-	return Color.from_hsv(c.h, c.s, PEARL_WHITE_LEVEL, c.a)
+## Metallic of a paint: the finish's value, and WHITE_PAINT_METALLIC of it for a white. A white base under metallic 0.7
+## is a two-thirds mirror that keeps a third of its own light: in the garage it read grey-beige, and holding its value at
+## 0.74 on top of that (one round, 2026-12-14) made it muddy. A white keeps its colour and most of its diffuse light
+## instead and takes only soft grey reflections. Silver (value under 0.8) and every coloured paint keep the full metallic.
+static func paint_metallic(c: Color, finish: int = DEFAULT_FINISH) -> float:
+	var full: float = 0.0 if finish == FINISH_SOLID else (PAINT_PEARL_METALLIC if finish == FINISH_PEARL else PAINT_METALLIC)
+	return full * _white_share(c)
 
 
+static func _white_share(c: Color) -> float:
+	return lerpf(1.0, WHITE_PAINT_METALLIC, smoothstep(0.8, 0.92, c.v) * (1.0 - smoothstep(0.08, 0.16, c.s)))
+
+
+## The colour, and the metallic that goes with it (paint_metallic). A finish from set_finish stays as chosen: only the
+## gloss values it keeps for the way back are rescaled.
 static func set_paint(car: Node, colour: Color) -> void:
-	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void: m.albedo_color = pearl_white(colour))
+	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
+		var k: float = _white_share(colour) / _white_share(m.albedo_color)
+		var gloss: Dictionary = m.get_meta("fin0", {})
+		if gloss.is_empty() or is_equal_approx(m.metallic, float(gloss["metallic"])):
+			m.metallic *= k
+		if not gloss.is_empty():
+			gloss["metallic"] = float(gloss["metallic"]) * k
+		m.albedo_color = colour)
 	for mi: MeshInstance3D in _mesh_instances(car):  # a car that went through layer_paint wears ShaderMaterials
 		if mi.mesh == null:
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var sm: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
 			if sm != null and sm.resource_name == "M_Paint":
-				sm.set_shader_parameter("albedo", pearl_white(colour))
+				var was: Variant = sm.get_shader_parameter("albedo")
+				var k: float = _white_share(colour) / _white_share(was) if was is Color else 1.0
+				var gloss: Dictionary = sm.get_meta("fin0", {})
+				var metal: float = float(sm.get_shader_parameter("metallic"))
+				if gloss.is_empty() or is_equal_approx(metal, float(gloss["metallic"])):
+					sm.set_shader_parameter("metallic", metal * k)
+				if not gloss.is_empty():
+					gloss["metallic"] = float(gloss["metallic"]) * k
+				sm.set_shader_parameter("albedo", colour)
 
 
 ## Paint finishes (owner 2026-12-12): "gloss" is the car's own paint untouched; "metallic" and "matte" overwrite metallic /
@@ -306,6 +342,36 @@ static func set_plate_picture(car: Node, tex: Texture2D) -> void:
 			m.albedo_texture = tex)
 	for d: Node in car.find_children("PlatePicture", "Decal", true, false):
 		(d as Decal).texture_albedo = tex
+
+
+## Garage: the inside of the body shell and of the trim in flat black, as one more draw of each of those LOD0 meshes (not
+## a pass on the paint). The licensed bodies have no arch liners or inner panels and their back faces are culled: the gap
+## between a tyre and its arch showed the lit floor behind the car as a white sliver, and through the Aurelion's side
+## intakes the lens met the under-tray from above and saw the floor as two pale slabs.
+static func add_shell_liner(car: Node) -> void:
+	var lod0: Node = car.get_node_or_null("LOD0")
+	if lod0 == null or lod0.find_child("ShellLiner", true, false) != null:
+		return
+	for mi: MeshInstance3D in _mesh_instances(lod0):
+		var shell: bool = false
+		for s: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+			var m: Material = mi.get_active_material(s)
+			shell = shell or (m != null and (m.resource_name == "M_Paint" or m.resource_name == "M_Trim"))
+		if not shell:
+			continue
+		if not _shared.has("ShellLiner"):
+			var black := StandardMaterial3D.new()
+			black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			black.albedo_color = Color.BLACK
+			black.cull_mode = BaseMaterial3D.CULL_FRONT
+			_shared["ShellLiner"] = black
+		var liner := MeshInstance3D.new()
+		liner.name = "ShellLiner"
+		liner.mesh = mi.mesh
+		liner.material_override = _shared["ShellLiner"]
+		liner.layers = mi.layers
+		liner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(liner)
 
 
 static func set_rim_color(car: Node, colour: Color) -> void:
@@ -454,8 +520,8 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 	m.vertex_color_use_as_albedo = false  # set here, not by the importer (it turns it on for every surface with COLOR_0)
 	match nm:
 		"M_Paint":
-			m.albedo_color = pearl_white(paint)
-			m.metallic = 0.0 if finish == FINISH_SOLID else (PAINT_PEARL_METALLIC if finish == FINISH_PEARL else PAINT_METALLIC)
+			m.albedo_color = paint
+			m.metallic = paint_metallic(paint, finish)
 			m.roughness = PAINT_ROUGHNESS
 			m.roughness_texture = _tex_file("car_flake_roughness.png")
 			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
