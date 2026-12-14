@@ -46,6 +46,11 @@ func _ready() -> void:
 	visible = false
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		visible = false  # the wake runs on shader TIME, which a pause does not stop; _process shows it again
+
+
 func _process(_delta: float) -> void:
 	if car == null or not is_instance_valid(car):
 		return

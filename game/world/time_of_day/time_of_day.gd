@@ -257,7 +257,8 @@ const TRACK_HOURS: Dictionary = {
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
 	# Galata day (concept pass 2026-12-11): the pale setts glared beige-white under the sun next to the car; darker, grainier granite.
-	"istanbul_galata": {"day": {"sett_albedo": 0.34, "sett_contrast": 1.5}, "night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3,
+	# Sunset (2026-12-14): the golden hour of the other streets. The stock orange sun and a pink sky burned the brick fronts and the cars orange.
+	"istanbul_galata": {"sunset": STREET_SUNSET, "day": {"sett_albedo": 0.34, "sett_contrast": 1.5}, "night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3,
 		# Final production (2026-12-14): a smaller, weaker, warmer beam (the stock one was a white disc on the wet setts) and
 		# saturation 1.0 -> 0.92 (the lit fronts read orange). Streak gain 1.4 -> 0.7: without the disc over them the long
 		# streaks of the small lights showed as thin bright lines across the setts.

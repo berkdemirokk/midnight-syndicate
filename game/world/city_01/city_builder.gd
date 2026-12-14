@@ -2422,6 +2422,11 @@ func _floodlight_at(b: Vector3) -> Dictionary:
 			"energy": floodlight_energy, "direction": [dir.x, dir.y, dir.z]}}
 
 
+## By day (at sunset the tail in shade needs the full reflection). At full strength the sunlit stone and sky in the probes washed the car paint at grazing angles: the red
+## starter car had a cream flank and roof in Nisantasi and a pink deck on the Bosphorus (2026-12-14).
+const PROBE_DAYLIGHT: float = 0.3
+
+
 func _build_probes(raw: Array) -> void:
 	var probes := Node3D.new()
 	probes.name = "ReflectionProbes"
@@ -2439,6 +2444,8 @@ func _build_probes(raw: Array) -> void:
 		rp.interior = false
 		rp.update_mode = ReflectionProbe.UPDATE_ONCE
 		rp.set("max_distance", probe_max_distance_m)
+		if time_of_day == TimeOfDay.DAY:
+			rp.intensity = PROBE_DAYLIGHT
 		rp.transform = Transform3D(Basis(Vector3.UP, float(d["yaw"])), _vec(d["position"]))
 		probes.add_child(rp)
 		stats["probes"] = int(stats["probes"]) + 1

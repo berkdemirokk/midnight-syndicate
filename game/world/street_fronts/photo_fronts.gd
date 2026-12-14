@@ -117,6 +117,12 @@ const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a littl
 
 var _night_look: bool = false  ## a group has night_look: warmer street light, brighter lit windows and walls after dark (Bogaz)
 var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
+## Lane ends (2026-12-14): through a hole in the first row the red and yellow second-row boxes, 39 m off the road, were the
+## nearest buildings at speed. They get the row houses too. A hole is wider than LANE_GAP_M between two first-row houses, and
+## from a moving car the view through it reaches LANE_PAST_M further on.
+const LANE_GAP_M: float = 28.0
+const LANE_PAST_M: float = 25.0
+const LANE_BACK_M: float = 45.0
 var _back_rows: int = 0  ## second-row impostors replaced by row houses (near_back_m), for the tests
 var _hidden_instances: int = 0  ## MultiMesh instances taken out of the draw (wall units and back-row impostors), for the tests
 var _back_hidden: Dictionary = {}  ## second-row batch (MultiMeshInstance3D) -> its instance indices to take out once every row is placed
@@ -162,6 +168,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	fronts.name = "Fronts"
 	add_child(fronts)
 	var back_nth: Dictionary = {}  # asset -> how many back-row buildings of it came before (their LOD2 instance index)
+	var holes: Dictionary = _lane_holes(layout["instances"])
 	for v: Variant in layout["instances"]:
 		var d: Dictionary = v
 		if String(d["kind"]) == "building_lod2_only":
@@ -173,7 +180,8 @@ func setup(track: Track, time_of_day_id: String) -> void:
 				var open_s: Vector2 = found.get("open_back_s", Vector2.ZERO)
 				var s_m: float = float(d.get("s_offset_m", 0.0))
 				var open: bool = String(d.get("side", "")) == "left" and s_m >= open_s.x and s_m <= open_s.y
-				_replace_back_row(track, d, nth, INF if open else float(found["near_back_m"]), fronts)
+				var lane: bool = (holes.get(d.get("side", ""), []) as Array).any(func(h: Vector2) -> bool: return s_m >= h.x and s_m <= h.y)
+				_replace_back_row(track, d, nth, INF if open else (LANE_BACK_M if lane else float(found["near_back_m"])), fronts)
 			continue
 		if String(d["kind"]) != "building":
 			continue
@@ -326,6 +334,22 @@ func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) 
 ## is placed (_hide_instances); its collider stays. With the ends in the corridor the impostor stays.
 ## shortcut: the instance is found by layout order, not read back (a MultiMesh reads back as identity on the headless
 ## renderer); upgrade if second_row_cell_m is ever set on Bogaz, which renames the batches.
+## Side -> track metres where the first row leaves a lane end open, and the second row stands in plain sight behind it.
+static func _lane_holes(instances: Array) -> Dictionary:
+	var rows: Dictionary = {}
+	for d: Dictionary in instances:
+		if String(d["kind"]) == "building":
+			(rows.get_or_add(d.get("side", ""), []) as Array).append(float(d.get("s_offset_m", 0.0)))
+	var out: Dictionary = {}
+	for side: String in rows:
+		var ss: Array = rows[side]
+		ss.sort()
+		for i: int in range(1, ss.size()):
+			if ss[i] - ss[i - 1] > LANE_GAP_M:
+				(out.get_or_add(side, []) as Array).append(Vector2(ss[i - 1], ss[i] + LANE_PAST_M))
+	return out
+
+
 func _replace_back_row(track: Track, d: Dictionary, nth: int, near_m: float, parent: Node3D) -> void:
 	var at: Vector3 = _vec(d["position"])
 	var asset: String = String(d["asset"])
@@ -431,6 +455,7 @@ func _apply_time() -> void:
 		tint_night = NIGHT_TINT * 1.25
 	for facade: ShaderMaterial in _facades:
 		facade.set_shader_parameter("night", glow)
+		facade.set_shader_parameter("wall_fill", 0.7 if _tod == "sunset" else 0.0)
 		facade.set_shader_parameter("tint", tint_night if _tod == "night" else Vector3.ONE)
 	for gl: ShaderMaterial in _shop_glass:
 		gl.set_shader_parameter("night", SHOP_NIGHT if _tod == "night" else (SHOP_SUNSET if _tod == "sunset" else 0.0))

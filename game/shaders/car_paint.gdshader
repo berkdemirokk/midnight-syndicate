@@ -58,7 +58,7 @@ uniform vec3 strip_colour : source_color = vec3(1.0, 0.82, 0.58);
 uniform float strip_low = 0.16;
 uniform float strip_high = 0.55;
 uniform float road_damp = 1.0;
-uniform float mirror_max = 6.0;  // cap of the mirror's emission per channel (CarMaterials.MIRROR_MAX in races)
+uniform float mirror_max = 6.0;  // cap of the mirror's emission, on its brightest channel (CarMaterials.MIRROR_MAX in races)
 // Share of the street picture that takes the paint's hue (a metal's reflection carries its colour). 0 = the plain picture.
 // Race night: at a grazing angle the mirror's weight is near 1 and a flat bonnet read beige, the colour of the lamps.
 uniform float mirror_tint = 0.0;
@@ -210,7 +210,9 @@ void fragment() {
 		float bands = exp(-pow((rv.y - strip_low) / 0.035, 2.0)) + 0.8 * exp(-pow((rv.y - strip_high) / 0.05, 2.0));
 		c += strip_colour * strip * bands;
 		c *= mix(vec3(1.0), (col + 1e-4) / (max(col.r, max(col.g, col.b)) + 1e-4), mirror_tint);
-		EMISSION = min(c * strength * fresnel, vec3(mirror_max));
+		// capped by its brightest channel, not per channel: clipped one by one, a bright street lost the tint and a red flank went cream
+		c *= strength * fresnel;
+		EMISSION = c * min(1.0, mirror_max / max(max(c.r, max(c.g, c.b)), 1e-4));
 	}
 	coat_n = n;
 	coat_r = CLEARCOAT_ROUGHNESS;
