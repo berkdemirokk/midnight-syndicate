@@ -36,23 +36,43 @@ func test_air_ribbon_is_soft_and_faint() -> void:
 	await cleanup([t])
 
 
-func test_flame_cone_has_a_faint_outer_shell_and_root() -> void:
-	var f := NitroFlame.new()
-	var m: ArrayMesh = f._cone_mesh(NitroFlame.CORE_RADIUS, true)
-	var arr: Array = m.surface_get_arrays(0)
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
-	var outer_max: float = 0.0
+## The jet has no outline: its profile is clear on the whole border, soft from texel to texel, and faint at the pipe.
+func test_flame_profile_has_no_edge_and_a_faint_root() -> void:
+	var img: Image = NitroFlame.flame_profile().get_image()
+	var w: int = img.get_width()
+	var h: int = img.get_height()
+	var border: float = 0.0
 	var root_max: float = 0.0
-	for i: int in verts.size():
-		var r: float = Vector2(verts[i].x, verts[i].z).length()
-		if is_equal_approx(r, NitroFlame.CORE_RADIUS * (1.0 - verts[i].y)) and verts[i].y > 0.3 and verts[i].y < 0.6:
-			outer_max = maxf(outer_max, cols[i].a)
-		if verts[i].y == 0.0:
-			root_max = maxf(root_max, cols[i].a)
-	check(outer_max > 0.0 and outer_max <= 0.4, "outermost flame shell alpha %.2f, expected a faint 0.4 at most" % outer_max)
-	check(root_max <= 0.5, "flame root alpha %.2f: a bright base ring shows as a disc" % root_max)
-	f.free()
+	var step: float = 0.0
+	var top := Color.BLACK
+	for y: int in h:
+		for x: int in w:
+			var c: Color = img.get_pixel(x, y)
+			top = Color(maxf(top.r, c.r), maxf(top.g, c.g), 0.0)
+			if x == 0 or x == w - 1 or y == h - 1:
+				border = maxf(border, maxf(c.r, c.g))
+			if y == 0:
+				root_max = maxf(root_max, maxf(c.r, c.g))
+			if x > 0:
+				var l: Color = img.get_pixel(x - 1, y)
+				step = maxf(step, maxf(absf(c.r - l.r), absf(c.g - l.g)))
+	check(top.r > 0.8 and top.g > 0.5, "flame core %.2f and envelope %.2f are too weak" % [top.r, top.g])
+	check(border <= 0.001, "flame border %.3f: the strip's outline shows" % border)
+	check(root_max <= 0.05, "flame root %.2f: a bright base shows as a disc" % root_max)
+	check(step <= 0.3, "flame profile jumps by %.2f between two texels: a hard edge" % step)
+
+
+func test_nitro_light_leaves_the_car_body_alone() -> void:
+	var body: int = (1 << 19) | CarLod.DETAIL_LAYER_BIT
+	for low: bool in [false, true]:  # Low: the body stays on the world's layer
+		var f := NitroFlame.new()
+		add(f)
+		f.set_mesh_layers(body | 1 if low else body)
+		f.set_active(true)
+		await frames(1)
+		check(f._light.visible == not low, "nitro light on a body that shares the world's layer (low=%s)" % low)
+		check(low or (f._light.light_cull_mask & body == 0 and f._light.light_cull_mask & 1 == 1), "nitro light mask %d hits the car or misses the road" % f._light.light_cull_mask)
+		await cleanup([f])
 
 
 func test_rear_lamp_glow_sits_on_the_lamp_ends_not_the_bar() -> void:

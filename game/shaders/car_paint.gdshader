@@ -168,7 +168,9 @@ void fragment() {
 		}
 		vec2 g = q * drop_cells;
 		float px = length(fwidth(g));  // cells per pixel
-		float fade = 1.0 - smoothstep(0.35, 0.7, px);  // a drop under ~2 px is the wet sheen, not a flickering speck
+		// A drop needs about 7 px to read as a drop; below that it is the wet sheen. At 0.35 to 0.7 (2026-12-14) the chase view
+		// (0.3 to 0.5 cells per pixel) kept one- and two-pixel drops: white and black pepper specks over a dark bumper.
+		float fade = 1.0 - smoothstep(0.10, 0.24, px);
 		if (fade > 0.0) {
 			vec2 id = floor(g);
 			vec3 h = hash33(vec3(id, 7.0));
@@ -186,9 +188,9 @@ void fragment() {
 					vec3 dn = (VIEW_MATRIX * MODEL_MATRIX * vec4(dn_obj, 0.0)).xyz;
 					NORMAL = normalize(NORMAL + dn);
 					n_mirror = NORMAL;
-					mirror_blur = min(blur, 0.5);  // a bead is a sharp little lens: the lamps in it are points, not smears
-					ROUGHNESS = min(ROUGHNESS, 0.03);
-					CLEARCOAT_ROUGHNESS = 0.0;
+					mirror_blur = mix(blur, min(blur, 0.5), fade);  // a bead is a sharp little lens: the lamps in it are points, not smears
+					ROUGHNESS = mix(ROUGHNESS, min(ROUGHNESS, 0.03), fade);
+					CLEARCOAT_ROUGHNESS *= 1.0 - fade;
 				}
 			}
 		}
@@ -252,5 +254,14 @@ void light() {
 		float mc = max(coat.r, max(coat.g, coat.b));
 		coat *= sun_glare * log(1.0 + mc / sun_glare) / max(mc, 1e-5);
 	}
-	SPECULAR_LIGHT += (base + coat) * SPECULAR_AMOUNT;
+	vec3 spec = (base + coat) * SPECULAR_AMOUNT;
+	// The race camera carries two lights for the car (RaceScene: the fill at the lens, the rim straight ahead of it, x = 0 in
+	// view space). Nobody sees those lamps, so their mirror image has no business in the paint: it burned a white flash dot
+	// into every roof, day and night, at the same place of the picture. A knee leaves their soft sheen.
+	bool on_camera = LIGHT_IS_DIRECTIONAL ? (abs(LIGHT.x) < 0.0005 && LIGHT.z < 0.0) : dot(LIGHT, VIEW) > 0.9998;
+	if (on_camera) {
+		float ms = max(spec.r, max(spec.g, spec.b));
+		spec *= 0.12 * log(1.0 + ms / 0.12) / max(ms, 1e-5);
+	}
+	SPECULAR_LIGHT += spec;
 }

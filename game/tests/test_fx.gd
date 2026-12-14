@@ -128,11 +128,10 @@ func test_nitro_flames_are_unshaded_additive_and_only_on_nitro() -> void:
 	add(fl)
 	await frames(2)
 	var meshes: Array[MeshInstance3D] = _flame_meshes(fl)
-	check(meshes.size() == 4, "expected 2 flames x (core + halo), got %d meshes" % meshes.size())
+	check(meshes.size() == 2, "expected 2 flames, one draw each, got %d meshes" % meshes.size())
 	for mi: MeshInstance3D in meshes:
-		var m := mi.material_override as StandardMaterial3D
-		check(m != null and m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED, "flame material is lit")
-		check(m != null and m.blend_mode == BaseMaterial3D.BLEND_MODE_ADD, "flame material is not additive")
+		var m := mi.material_override as ShaderMaterial
+		check(m != null and m.shader.code.contains("render_mode unshaded, blend_add, depth_draw_never"), "flame material is lit, not additive or writes depth")
 		check(not mi.is_visible_in_tree(), "flame visible while nitro is off")
 	var pool := fl.get_node_or_null("NitroPool") as MeshInstance3D
 	check(pool != null and pool.material_override is ShaderMaterial, "nitro road glow pool exists (lamp-pool shader, no light)")

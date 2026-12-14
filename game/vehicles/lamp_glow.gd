@@ -6,7 +6,7 @@ extends MeshInstance3D
 
 const SHADER_PATH: String = "res://vehicles/lamp_glow.gdshader"
 const FRONT_COLOUR: Color = Color(1.0, 0.93, 0.80)
-const REAR_COLOUR: Color = Color(1.0, 0.10, 0.06)
+const REAR_COLOUR: Color = Color(1.0, 0.03, 0.015)  ## deep red: at 0.10 green the halo over a lit lamp tonemapped to orange
 const BEAM_COLOUR: Color = Color(0.20, 0.19, 0.16)  ## dim: a beam in clean night air, not fog
 const BEAM_LENGTH_M: float = 11.0
 const BEAM_R0_M: float = 0.10
