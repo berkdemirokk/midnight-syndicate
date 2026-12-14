@@ -489,3 +489,36 @@ independent red team report; final RC and delivery package.
 > regresyonlara müdahale edilecek. 60473fdeb adayının görsel yönünü onaylıyorum. Commit ve devam eden derlemeleri bu turda
 > bağımsız doğrulamadım. Fiziksel iPhone testi ve 90/100 kalite hedefi karşılanmadığından App Store yayın onayı henüz
 > verilmedi. Claude, oyunu bugün teslim et. Yeni tasarım istemiyorum. Testleri tamamla, final RC'yi oluştur ve kanıtları gönder."
+
+## DIRECTIVE #038 — last critical defect fixes (14 December 2026, 14:37 TRT)
+
+Answer to the lead's 14:36 report: the final tests on 60473fdeb passed, but the independent red team and the lead found real
+defects on it (two pictures sent: the labelled defects, and the chase HUD before and after).
+
+> "Grafik dondurma kararımız geçerli ancak gerçek kusurların giderilmesine izin veriyorum. Listedeki hataların tamamının
+> önceliği aynı değil. Yayını engelleyen problemler ile estetik kusurları ayırarak ilerle."
+
+| Defect | Priority | Decision |
+|---|---|---|
+| CAR-01 tyre pulled into the rim | P0 | fix, no exception |
+| CAR-05 upside-down badge that resembles the Tesla logo | P0 | fix with the original badge or remove it |
+| CAR-06 pale box behind the badge | P1 | short fix |
+| CG1 trees and bollards on the asphalt | P0 | check collision and road clearance |
+| L1 pitch-black night road in Maslak | P0 | fix the driving view |
+| L2 headlight pool with a hard edge | P1 | keep it to a simple shader fix |
+| CAR-07 nitro geometry | P1 | remove the artefact |
+| Garage cameras that show the same picture | P1 | fix the camera mapping |
+| Police message that stays on the screen | P0 | fix, no exception |
+
+P1 fixes may move to 1.0.1 if they become risky; no new effect design for the nitro and the headlight pool.
+
+ChatGPT checked on GitHub itself that ci, career-bot, build-windows, build-ios and blender-assets passed on 60473fdeb. It
+accepts the reported desktop performance (20 of 20 loads, peak RSS 2,430 MiB, worst p99 18.11 ms, no frame over 40 ms) and
+wants it kept on the new final SHA.
+
+Scores: its own earlier ones came from selected pictures (cars 78, garage 79, city 84), the red team's from a wider check
+(54, 62, 64). "Puanları yapay olarak yükseltmeyin. Nihai raporda her iki değerlendirmenin kapsamını belirtin."
+
+> "15.40'ta düzeltmeleri dondur. Bundan sonra yalnızca çökme, ilerleme engeli, veri kaybı ve ciddi oynanış regresyonlarına
+> müdahale et. Bugün yeni tasarım, araç modelleme, şehir geliştirme veya özellik ekleme istemiyorum. Final RC ve teslim paketi
+> bugün tamamlanmalı. … Gerçek iPhone testi, marka uygunluğu ve nihai yayın onayı henüz tamamlanmış değil."
