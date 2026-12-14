@@ -103,7 +103,8 @@ func test_archetypes_answer_the_wheel_differently() -> void:
 	check(hi / maxf(lo, 0.001) >= 1.25, "the archetypes' 120 km/h yaw spans only %.2f..%.2f rad/s: they feel the same" % [lo, hi])
 
 
-## The camera must pull back and open its lens with speed, and trail the side the tail slides to in a drift.
+## The lens opens with speed while the camera comes closer, so the car keeps its size and the world around it stretches
+## (owner 2026-12-14; before that day the camera pulled back instead), and the rig trails the side the tail slides to in a drift.
 func test_chase_camera_responds_to_speed_and_drift() -> void:
 	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
 	add(ground)
@@ -114,6 +115,7 @@ func test_chase_camera_responds_to_speed_and_drift() -> void:
 	var cam := ChaseCamera.new()
 	cam.target = car
 	add(cam)
+	cam.apply_view("near")  # whatever view this machine has saved
 	await frames(2)
 	var dist_rest: float = cam._goal_offset().x
 	var fov_rest: float = cam.compute_base_fov()
@@ -125,7 +127,10 @@ func test_chase_camera_responds_to_speed_and_drift() -> void:
 	metric("camera_distance_top_m", snappedf(dist_top, 0.01))
 	metric("camera_fov_rest_deg", snappedf(fov_rest, 0.1))
 	metric("camera_fov_top_deg", snappedf(fov_top, 0.1))
-	check(dist_top > dist_rest + 0.2, "follow distance at top speed %.2f m, at rest %.2f m: no clear pull-back" % [dist_top, dist_rest])
+	var size_ratio: float = (dist_rest * tan(deg_to_rad(fov_rest) * 0.5)) / (dist_top * tan(deg_to_rad(fov_top) * 0.5))
+	metric("camera_car_size_top_over_rest", snappedf(size_ratio, 0.01))
+	check(dist_top < dist_rest - 0.2, "follow distance at top speed %.2f m, at rest %.2f m: the camera does not come closer" % [dist_top, dist_rest])
+	check(size_ratio > 0.85 and size_ratio < 1.15, "the car is %.2f times its standing size at top speed" % size_ratio)
 	check(fov_top > fov_rest + 5.0, "lens opens only %.1f deg from rest to top speed" % (fov_top - fov_rest))
 	car.linear_velocity = Vector3.ZERO
 	car.drift_angle_deg = 20.0

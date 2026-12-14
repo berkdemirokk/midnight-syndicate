@@ -144,7 +144,9 @@ func test_nitro_flames_are_unshaded_additive_and_only_on_nitro() -> void:
 	for mi: MeshInstance3D in meshes:
 		check(mi.is_visible_in_tree(), "flame hidden while nitro is on")
 	check(pool != null and pool.is_visible_in_tree(), "nitro pool hidden while nitro is on")
-	check(pool != null and float((pool.material_override as ShaderMaterial).get_shader_parameter("strength")) > 0.3, "nitro pool glows while nitro is on")
+	var glow: float = float((pool.material_override as ShaderMaterial).get_shader_parameter("strength")) if pool != null else 0.0
+	check(glow > 0.15, "nitro pool glows while nitro is on (%.2f)" % glow)
+	check(glow < 0.45, "nitro pool lies on the road like a neon sheet again (%.2f, owner 2026-12-14)" % glow)
 	fl.set_active(false)
 	await frames(2)
 	check(not fl.is_emitting(), "set_active(false) did not stop the flames")

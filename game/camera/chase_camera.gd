@@ -53,9 +53,10 @@ const PRESETS: Dictionary = {
 	"F": {"rest": 7.9, "top": 7.4, "height": 2.35, "look_h": 1.0, "ahead": 15.0, "fov_rest": 56.0, "fov_top": 73.0, "hz_rest": 0.39, "hz_top": 0.41},
 }
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
-## (a PRESETS key each), bumper/hood are HOOD-mode mounts. The choice is kept in ViewStore.
+## (a PRESETS key each), driver/hood/bumper are HOOD-mode mounts. The choice is kept in ViewStore.
 const ViewStore = preload("res://camera/camera_view_store.gd")
-const VIEWS: PackedStringArray = ["near", "far", "bumper", "hood"]
+const VIEWS: PackedStringArray = ["near", "far", "driver", "hood", "bumper"]
+const MOUNTED: PackedStringArray = ["driver", "hood", "bumper"]
 const DEFAULT_VIEW: String = "near"
 const VIEW_PRESET: Dictionary = {"near": "N", "far": "F"}
 const ACCEL_FULL_MS2: float = 6.0  ## (9 before 2026-12-14: above 130 km/h the throttle moved the camera by a few centimetres) longitudinal acceleration that gives the full lag or lunge
@@ -69,6 +70,7 @@ const SHIFT_KICK_S: float = 0.16  ## time constant of the up-shift nudge
 const SHIFT_KICK_MIN_KMH: float = 40.0
 const LANDING_MIN_AIR_S: float = 0.15
 const LANDING_DIP_S: float = 0.3
+const VEHICLE_MASK: int = 2  ## race cars and traffic
 
 @export var target: ArcadeCar: set = set_target
 @export var mode: Mode = Mode.CHASE
@@ -170,6 +172,12 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var bonnet_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
 @export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -0.1)  ## "bumper" view: this far ahead of CarSpec.nose_z_m, low at the nose (tail_local mirrored), the road rushes
 @export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
+@export var bumper_clear_m: Vector2 = Vector2(0.5, 1.7)  ## a car nearer ahead of the nose than y lifts the bumper lens toward the bonnet mount, all the way at x: it never looks out of a rival's boot
+@export var driver_pitch_deg: float = 2.0  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the dash takes the lowest quarter and the road the rest
+@export var driver_turn_deg: float = 2.0  ## the head turns this far into a corner
+@export var driver_fov_rest: float = 52.0  ## vertical, the same on every screen shape
+@export var driver_fov_top: float = 56.0
+@export var driver_fov_max: float = 60.0  ## with nitro and hits
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 1.5
 @export var orbit_rate_rad_s: float = 0.09
@@ -199,6 +207,9 @@ var _dir: Vector3 = Vector3(0.0, 0.0, -1.0)  ## smoothed travel direction, flat
 var _dir_vel: Vector3 = Vector3.ZERO
 var _off: Vector3 = Vector3.ZERO  ## smoothed offsets: x = distance behind, y = lateral swing
 var _off_vel: Vector3 = Vector3.ZERO
+var _cockpit: Cockpit = null  ## the target's cabin parts, when it has them (the player's car)
+var _bumper_lift: float = 0.0  ## 0 at the bumper mount .. 1 at the bonnet mount
+var _ahead_m: float = INF  ## free road ahead of the bumper lens
 var _wall_limit: float = INF  ## distance behind the car where a wall stops the camera
 var _chase_fraction: float = 1.0  ## fraction of the full chase ray available before an obstacle
 var _orbit_limit: float = INF  ## ORBIT radius where a wall stops the camera
@@ -279,11 +290,14 @@ func _start_view() -> String:
 func apply_view(v: String) -> void:
 	view = v if VIEWS.has(v) else DEFAULT_VIEW
 	match view:
+		"driver":
+			hood_offset = driver_eye(_mount_spec())
+			hood_look_local = hood_offset + Vector3(0.0, -tan(deg_to_rad(driver_pitch_deg)), -1.0) * 30.0
 		"bumper":
 			hood_offset = bumper_offset + Vector3(0.0, 0.0, _mount_spec().nose_z_m)
 			hood_look_local = bumper_look_local
 		"hood":
-			hood_offset = bonnet_offset + Vector3(0.0, _mount_spec().bonnet_top_m, 0.0)
+			hood_offset = _bonnet_mount()
 			hood_look_local = bonnet_look_local
 		_:
 			apply_preset(_view_preset(view))
@@ -294,9 +308,34 @@ func _mount_spec() -> CarSpec:
 	return target.spec if is_instance_valid(target) and target.spec != null else CarSpec.new()
 
 
+func _bonnet_mount() -> Vector3:
+	return bonnet_offset + Vector3(0.0, _mount_spec().bonnet_top_m, 0.0)
+
+
+## The driver's eye in car space; a car without a measured cabin gets a seat-height point over its bonnet line.
+static func driver_eye(spec: CarSpec) -> Vector3:
+	return spec.driver_eye if spec.driver_eye != Vector3.ZERO else Vector3(0.0, spec.bonnet_top_m + 0.5, 0.0)
+
+
+## True while the lens sits in the driver's seat (not during the grid flyby, the orbit or another camera's shot).
+func in_driver_seat() -> bool:
+	return mode == Mode.HOOD and view == "driver" and _intro_t < 0.0 and current
+
+
+## Where a car-mounted lens is now. The driver's eye rides with the leaning body, so the roof and the wheel stay where they are
+## around it; the bumper lens rises over the nose when a car is right ahead.
+func _mount_pos(xf: Transform3D) -> Vector3:
+	if view == "driver" and is_instance_valid(_cockpit):
+		return _cockpit.body_xf(xf) * hood_offset
+	if view == "bumper" and _bumper_lift > 0.0:
+		var up: Vector3 = _bonnet_mount()
+		return xf * Vector3(0.0, lerpf(hood_offset.y, up.y, sqrt(_bumper_lift)), lerpf(hood_offset.z, up.z, _bumper_lift * _bumper_lift))
+	return xf * hood_offset
+
+
 ## CHASE or HOOD, whichever the current view drives.
 func view_mode() -> Mode:
-	return Mode.HOOD if view == "bumper" or view == "hood" else Mode.CHASE
+	return Mode.HOOD if MOUNTED.has(view) else Mode.CHASE
 
 
 ## Next view in VIEWS, saved for the next race. Returns the new view.
@@ -314,7 +353,10 @@ func set_target(car: ArcadeCar) -> void:
 			target.hit.disconnect(_on_car_hit)
 		if target.nitro_started.is_connected(_on_nitro_started):
 			target.nitro_started.disconnect(_on_nitro_started)
+	if is_instance_valid(_cockpit):
+		_cockpit.set_active(false)
 	target = car
+	_cockpit = Cockpit.of(target)
 	_exclude.clear()
 	if is_instance_valid(target):
 		target.hit.connect(_on_car_hit)
@@ -340,6 +382,12 @@ func _physics_process(delta: float) -> void:
 	var base: float = lerpf(distance_rest_m, distance_top_m, _speed_feel()) + kick_back_m
 	var rear: Vector3 = xf.origin - dir * base
 	var hit: Dictionary = _cast(xf.origin + Vector3.UP * wall_ray_height_m, rear + Vector3.UP * height_m)
+	_ahead_m = INF
+	if view == "bumper":
+		var nose: Vector3 = xf * hood_offset
+		var ahead: Dictionary = _cast(nose + xf.basis.z * 0.8, nose - xf.basis.z * bumper_clear_m.y, VEHICLE_MASK)
+		if not ahead.is_empty():
+			_ahead_m = (nose - (ahead["position"] as Vector3)).dot(xf.basis.z)
 	_wall_limit = INF
 	if not hit.is_empty():
 		var hp: Vector3 = hit["position"]
@@ -385,13 +433,17 @@ func _process(delta: float) -> void:
 	_orbit_angle += orbit_rate_rad_s * _orbit_dir * delta
 	_update_lens(delta)
 	_update_feel(delta)
+	if is_instance_valid(_cockpit):
+		_cockpit.set_active(in_driver_seat())
+	var lift: float = 1.0 - smoothstep(bumper_clear_m.x, bumper_clear_m.y, _ahead_m)
+	_bumper_lift = maxf(lift, lerpf(_bumper_lift, lift, 1.0 - exp(-4.0 * delta)))  # up at once, down slowly
 	if _intro_t >= 0.0:
 		_process_intro(xf, delta)
 		return
 	var pos: Vector3
 	match mode:
 		Mode.HOOD:
-			pos = xf * hood_offset
+			pos = _mount_pos(xf)
 		Mode.ORBIT:
 			pos = _orbit_pos(xf)
 		_:
@@ -417,7 +469,7 @@ func compute_ideal_position() -> Vector3:
 	var xf: Transform3D = target.get_global_transform_interpolated()
 	match mode:
 		Mode.HOOD:
-			return xf * hood_offset
+			return _mount_pos(xf)
 		Mode.ORBIT:
 			return _orbit_pos(xf)
 	return _chase_pos(xf, _goal_dir(xf), _goal_offset())
@@ -448,7 +500,7 @@ func snap() -> void:
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
 	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov()
-	fov = _screen_fov(_fov_now + _nitro_fov())
+	fov = _lens(_fov_now, _nitro_fov())
 	global_position = compute_ideal_position()
 	look_at(_look_point(xf), Vector3.UP)
 	if mode == Mode.CHASE:
@@ -456,14 +508,14 @@ func snap() -> void:
 		_keep_tail_in_frame()
 
 
-## CHASE means "the player's view": with the bumper or hood view chosen it gives HOOD, so race_scene's set_mode(CHASE) at GO
+## CHASE means "the player's view": with a mounted view chosen it gives HOOD, so race_scene's set_mode(CHASE) at GO
 ## keeps the saved view. ORBIT and HOOD are taken as given.
 func set_mode(new_mode: Mode) -> void:
 	mode = view_mode() if new_mode == Mode.CHASE else new_mode
 	snap()
 
 
-## In-race camera button: the next view (near chase, far chase, bumper, hood). ORBIT is entered only through set_mode().
+## In-race camera button: the next view (near chase, far chase, driver's seat, bonnet, bumper). ORBIT is entered only through set_mode().
 func toggle_mode() -> void:
 	if _intro_t >= 0.0:
 		return  ## the grid flyby owns the camera until GO
@@ -508,7 +560,7 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	_intro_t = minf(_intro_t + delta, _intro_s)
 	_step_chase(xf, delta)
 	var w: float = smoothstep(0.0, 1.0, _intro_t / _intro_s)
-	var live: Vector3 = xf * hood_offset if mode == Mode.HOOD else _chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta)
+	var live: Vector3 = _mount_pos(xf) if mode == Mode.HOOD else _chase_pos(xf, _dir, _off) + Vector3.UP * _vertical_lag(xf.origin.y, delta)
 	# Flyby: the path bows out to the car's right and back, zero at both ends, so the hand-over to the live pose does not pop.
 	var side: Vector3 = xf.basis.x
 	side.y = 0.0
@@ -518,7 +570,7 @@ func _process_intro(xf: Transform3D, delta: float) -> void:
 	global_position = _intro_from_pos.lerp(live, w) + arc
 	look_at(_intro_from_look.lerp(_look_point(xf), w), Vector3.UP)
 	_apply_roll()
-	fov = _screen_fov(lerpf(intro_fov_deg, _fov_now, w))
+	fov = lerpf(_screen_fov(intro_fov_deg), _lens(_fov_now, 0.0), w)
 	if _intro_t >= _intro_s:
 		_intro_t = -1.0
 
@@ -566,6 +618,13 @@ func _wide_k() -> float:
 	return lerpf(1.0, minf(REF_ASPECT / maxf(_view_aspect(), MIN_DIV), 1.0), wide_narrow)
 
 
+## The lens on screen: the driver's seat has its own, near a real eye's, instead of the wide chase lens.
+func _lens(lens_deg: float, kick_deg: float) -> float:
+	if mode == Mode.HOOD and view == "driver":
+		return minf(lerpf(driver_fov_rest, driver_fov_top, _sink) + kick_deg, driver_fov_max)
+	return _screen_fov(lens_deg + kick_deg)
+
+
 func _screen_fov(lens_deg: float) -> float:
 	return _wide_fov(minf(lens_deg, _fov_cap_ref_deg()))
 
@@ -607,10 +666,10 @@ func _on_nitro_started() -> void:
 
 
 ## One physics-state ray from from to to; the result dictionary is empty on no hit.
-func _cast(from: Vector3, to: Vector3) -> Dictionary:
+func _cast(from: Vector3, to: Vector3, mask: int = wall_mask) -> Dictionary:
 	_ray.from = from
 	_ray.to = to
-	_ray.collision_mask = wall_mask
+	_ray.collision_mask = mask
 	return get_world_3d().direct_space_state.intersect_ray(_ray)
 
 
@@ -797,6 +856,8 @@ func _unoccluded_chase_pos(xf: Transform3D, dir: Vector3, off: Vector3) -> Vecto
 func _look_point(xf: Transform3D) -> Vector3:
 	match mode:
 		Mode.HOOD:
+			if view == "driver":
+				return xf * (hood_look_local + Vector3(30.0 * tan(deg_to_rad(driver_turn_deg) * lead_side * _new_motion_gain()), 0.0, 0.0))
 			return xf * hood_look_local
 		Mode.ORBIT:
 			return xf.origin + Vector3.UP * orbit_look_height_m
@@ -859,7 +920,7 @@ func _update_lens(delta: float) -> void:
 	_fov_now = lerpf(_fov_now, goal, 1.0 - exp(-fov_rate * delta))
 	# The nitro kick and the ignition punch are added after smoothing, so they come at once instead of being filtered away.
 	impact_punch *= exp(-delta / nitro_punch_time)
-	fov = _screen_fov(_fov_now + _nitro_fov() + nitro_punch_deg * _kick_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _kick_gain())
+	fov = _lens(_fov_now, _nitro_fov() + nitro_punch_deg * _kick_gain() * exp(-_kick_clock / nitro_punch_time) + impact_punch + launch_fov_deg * launch_envelope() * _kick_gain())
 
 
 ## Two sines per axis, about 16 Hz, scaled by trauma squared and the camera_shake option.

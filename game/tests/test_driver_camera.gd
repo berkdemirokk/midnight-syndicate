@@ -701,12 +701,12 @@ func test_camera_view_cycles_and_is_saved() -> void:
 		if _cam.view == "far":
 			check(_cam.distance_rest_m > near_d + 0.5 and _cam.height_m > near_h, "far chase sits further back and higher than near")
 			check(_cam.mode == ChaseCamera.Mode.CHASE, "far is a chase view")
-		elif _cam.view == "bumper" or _cam.view == "hood":
+		elif ChaseCamera.MOUNTED.has(_cam.view):
 			check(_cam.mode == ChaseCamera.Mode.HOOD, "%s is a car-mounted view" % _cam.view)
 			_sync_camera()
 			var xf: Transform3D = _car.get_global_transform_interpolated()
 			check(_cam.global_position.distance_to(xf * _cam.hood_offset) < 0.01, "%s camera on its mount" % _cam.view)
-	check(",".join(seen) == "far,bumper,hood,near", "views cycle far, bumper, hood, back to near")
+	check(",".join(seen) == "far,driver,hood,bumper,near", "views cycle far, driver, hood, bumper, back to near")
 	_cam.apply_view("bumper")
 	var bumper_z: float = _cam.hood_offset.z
 	_cam.apply_view("hood")
@@ -760,6 +760,41 @@ func test_grid_intro_flies_by_and_lands_on_the_chase_pose() -> void:
 	metric("intro_end_gap_m", gap)
 	check(gap < 0.3, "intro hands over on the chase pose (gap %.3f m)" % gap)
 	await _finish()
+
+
+## The bumper lens stood 10 cm ahead of the nose, so in a nose-to-tail fight it looked out of the rival's boot.
+func test_bumper_lens_never_enters_the_car_ahead() -> void:
+	_rig(true)
+	_cam.apply_view("bumper")
+	_cam.set_mode(ChaseCamera.Mode.CHASE)
+	await _settle()
+	var xf: Transform3D = _car.global_transform
+	var nose_y: float = (xf.affine_inverse() * _cam.global_position).y
+	var rival := ArcadeCar.new()
+	rival.spec = _car.spec
+	rival.freeze = true
+	add(rival)
+	rival.global_transform = xf.translated(-xf.basis.z * (_car.spec.body_size.z + 0.02))  # bumper to bumper
+	await frames(6)
+	var lens: Vector3 = _cam.global_position
+	var box := AABB(-rival.spec.body_size * 0.5, rival.spec.body_size)
+	check(not box.grow(0.05).has_point(rival.global_transform.affine_inverse() * lens), "bumper lens is inside the car ahead")
+	check((_car.global_transform.affine_inverse() * lens).y > nose_y + 0.3, "bumper lens rises over the nose behind a car")
+	rival.global_position += Vector3(0.0, 0.0, -60.0)
+	await frames(120)
+	check(absf((_car.global_transform.affine_inverse() * _cam.global_position).y - nose_y) < 0.06, "bumper lens comes back down on a free road")
+	rival.free()
+	await _finish()
+
+
+## Every car on sale: the driver's eye is measured, sits inside the car's outline, and the wheel (if any) is in front of it.
+func test_every_car_has_a_driver_seat() -> void:
+	for id: String in CarCatalog.available_ids():
+		var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+		check(spec.driver_eye != Vector3.ZERO, "%s has no driver_eye" % id)
+		check(absf(spec.driver_eye.x) < spec.body_size.x * 0.5 and spec.driver_eye.y > 0.35 and spec.driver_eye.y < 1.35 and absf(spec.driver_eye.z) < 1.0, "%s driver_eye %s outside the cabin" % [id, spec.driver_eye])
+		if spec.steer_wheel != Vector3.ZERO:
+			check(spec.steer_wheel.z < spec.driver_eye.z - 0.2 and spec.steer_wheel.y < spec.driver_eye.y, "%s steering wheel is not in front of the driver" % id)
 
 
 func test_go_keeps_a_saved_car_mounted_view() -> void:

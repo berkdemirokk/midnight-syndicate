@@ -639,6 +639,7 @@ func _spawn_cars() -> void:
 	player = CarFactory.create(config_used.car_scene, player_spec, _player_paint())
 	_car_paint[player] = _player_paint()
 	_add_car(player)
+	Cockpit.attach(player)
 	if use_setup:
 		var setup: Dictionary = GameState.get_setup(selected)
 		CarMaterials.set_rim_color(player, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))

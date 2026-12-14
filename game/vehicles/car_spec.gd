@@ -17,6 +17,8 @@ extends Resource
 @export var body_size: Vector3 = Vector3(1.86, 0.50, 4.30)  ## box collider, used when the node has no CollisionShape3D
 @export var nose_z_m: float = -2.25  ## z of the front-most body point in car space, measured on the model (the bumper camera sits just ahead of it)
 @export var bonnet_top_m: float = 0.52  ## height of the body 1 m ahead of the car centre, measured on the model (the hood camera sits just above it)
+@export var driver_eye: Vector3 = Vector3.ZERO  ## the driver's eye in car space, measured on the model's cabin (the "driver" camera view); zero = half a metre above the bonnet line
+@export var steer_wheel: Vector3 = Vector3.ZERO  ## centre of the steering wheel in the model's cabin, car space (Cockpit turns it); zero = the cabin has none
 @export var mount_height: float = -0.20  ## suspension mount height in car local Y (origin = box centre)
 
 @export_group("Suspension")

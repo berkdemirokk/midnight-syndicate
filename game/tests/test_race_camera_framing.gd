@@ -206,12 +206,12 @@ func test_view_switch_is_valid_on_the_first_frame() -> void:
 	while scene.race.state != RaceManager.State.RACING:
 		await tree.physics_frame
 	await frames(240)
-	for expected: String in ["far", "bumper", "hood", "near"]:
+	for expected: String in ["far", "driver", "hood", "bumper", "near"]:
 		var got: String = cam.cycle_view()
 		check(got == expected, "cycle gave %s, expected %s" % [got, expected])
 		await tree.physics_frame
 		var d: float = cam.global_position.distance_to(car.get_global_transform_interpolated().origin)
-		check(not is_nan(cam.fov) and cam.fov >= cam.fov_rest * 0.9 and cam.fov <= cam.fov_cap_deg() + 0.01, "%s: FOV %.2f outside its range on the first frame" % [expected, cam.fov])
+		check(not is_nan(cam.fov) and cam.fov >= (cam.driver_fov_rest if expected == "driver" else cam.fov_rest * 0.9) and cam.fov <= cam.fov_cap_deg() + 0.01, "%s: FOV %.2f outside its range on the first frame" % [expected, cam.fov])
 		if expected == "near" or expected == "far":
 			check(cam.mode == ChaseCamera.Mode.CHASE, "%s must be a chase mode" % expected)
 			check(d > 2.4 and d < 10.5, "%s: camera %.2f m from the car on the first frame" % [expected, d])
@@ -225,7 +225,7 @@ func test_view_switch_is_valid_on_the_first_frame() -> void:
 		else:
 			check(cam.mode == ChaseCamera.Mode.HOOD, "%s must be the car-mounted mode" % expected)
 			check(d < 3.0, "%s: mounted camera %.2f m from the car" % [expected, d])
-		check(_clipping(cam, car) == "" or expected == "bumper" or expected == "hood", "%s: camera clipping on the first frame: %s" % [expected, _clipping(cam, car)])
+		check(_clipping(cam, car) == "" or ChaseCamera.MOUNTED.has(expected), "%s: camera clipping on the first frame: %s" % [expected, _clipping(cam, car)])
 		await frames(30)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cam.view_store_path))
 	await cleanup([scene])
