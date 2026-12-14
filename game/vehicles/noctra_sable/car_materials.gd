@@ -9,7 +9,7 @@ extends RefCounted
 
 const PER_CAR: PackedStringArray = ["M_Paint", "M_Rim", "M_LightRear", "M_Plate"]  ## the plate is per car: shared, every car wore the first loaded car's number
 const KNOWN: PackedStringArray = [
-	"M_Paint", "M_Pillar", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
+	"M_Paint", "M_Pillar", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire", "M_TireFar",
 	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood",
 ]
 const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red from the brief
@@ -84,6 +84,7 @@ const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearl
 ## At 1.2 the garage lamps turned it as light as the rim, at 0.95 still dusty grey.
 const TIRE_ALBEDO_KAGERO: Color = Color(0.62, 0.62, 0.63)
 const TIRE_FILL_KAGERO: float = 0.9  ## the tyre picture as a faint glow (0.02 linear): in the race the treads stand in the car's own contact shadow and were exact black
+const FAR_WHEEL_ROUGHNESS: float = 0.85  ## LOD2 wheel (tyre and rim in one surface): satin, the rim reads as light alloy at 40 m
 const TIRE_SPECULAR: float = 0.3  ## faint sidewall sheen (0.25 until 2026-12-14)
 const TRIM_ROUGHNESS: float = 0.42  ## satin black plastic
 const TRIM_GRAIN_SCALE: float = 0.25  ## fine grain normal on trim
@@ -200,6 +201,19 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 						tyre.emission_texture = tyre.albedo_texture
 						tyre.emission_energy_multiplier = TIRE_FILL_KAGERO
 				mat = _shared[key]
+			elif nm == "M_TireFar":
+				# LOD2 wheels (assets_src/pipeline/fix_lod2_rims.py): tyre and rim faces in one surface, told apart by vertex
+				# colour (dark rubber, the LOD0 rim shade times the car's rim colour). Still named M_Tire for CarWheelBatch's tyre draw.
+				if not _shared.has(nm):
+					var far: StandardMaterial3D = _build(nm, src, paint, finish)
+					far.resource_name = "M_Tire"
+					far.set_meta("far_wheel", true)
+					far.vertex_color_use_as_albedo = true
+					far.albedo_color = Color.WHITE
+					far.roughness = FAR_WHEEL_ROUGHNESS
+					far.metallic_specular = TIRE_SPECULAR
+					_shared[nm] = far
+				mat = _shared[nm]
 			elif nm == "M_Carbon" and am != null and (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
 				# carbon parts without UVs (the licensed cars): the weave by projection, as the tyre picture
 				# Aurelion's horizontal splitter reflects the entire garage ceiling. Keep its
