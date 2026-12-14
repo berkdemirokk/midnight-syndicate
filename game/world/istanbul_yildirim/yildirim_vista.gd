@@ -45,7 +45,7 @@ const BRIDGE_HAZE: float = 0.35  ## haze share on the bridge (vertex alpha) at d
 const BRIDGE_HAZE_DAY: float = 0.85  ## 0.35 by day: two black pylons, a paper cut-out over the roofs (2026-12-14)
 const LOOK: Dictionary = {
 	"night": {"glow": 1.8, "flood": 1.0, "haze": Color(0.14, 0.09, 0.18), "lit": 0.6, "bridge": 1.0},
-	"sunset": {"glow": 1.2, "flood": 0.25, "haze": Color(0.5, 0.36, 0.3), "lit": 0.4, "bridge": 0.7},
+	"sunset": {"glow": 0.5, "flood": 0.0, "haze": Color(0.47, 0.47, 0.52), "lit": 0.1, "bridge": 0.0},  ## 2026-12-14: the day town in evening haze with a few lit windows; black houses with white dots read as noise
 	"day": {"glow": 0.0, "flood": 0.0, "haze": Color(0.4, 0.5, 0.64), "lit": 0.0, "bridge": 0.0},
 }
 const PLASTER: Array[Color] = [Color(0.72, 0.64, 0.52), Color(0.66, 0.5, 0.4), Color(0.6, 0.58, 0.54), Color(0.74, 0.58, 0.46), Color(0.55, 0.5, 0.46), Color(0.7, 0.66, 0.6)]
@@ -54,6 +54,7 @@ const GROUND: Color = Color(0.07, 0.1, 0.045)  ## round 2: 0.17 sunlit read as a
 const EARTH: Color = Color(0.15, 0.11, 0.07)
 const STONE: Color = Color(0.8, 0.77, 0.7)
 const STONE_DAY: float = 0.45  ## the noon sun lifted the floodlit stone's tone to paper white
+const STONE_SUNSET: float = 0.75
 const LEAD: Color = Color(0.34, 0.37, 0.42)  ## the domes: stone darkened 0.32 read as one pale blob with the walls by day (fix round review)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
 ## mosque, as in the concept. A dark ribbon on the hill with its street lamps, a few cars' lights on it, houses kept off
@@ -104,10 +105,10 @@ func _physics_process(_delta: float) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_hill(st)
 	_sample_street()
-	_hill_street(st, float(look["lit"]) > 0.0, float(look["bridge"]))
-	_houses(st, float(look["lit"]))
+	_hill_street(st, float(look["bridge"]) > 0.0, float(look["bridge"]))
+	_houses(st, float(look["lit"]), tod == "night")
 	_trees(st)
-	_mosque(st, Color(STONE * STONE_DAY, 1.0) if tod == "day" else STONE)
+	_mosque(st, Color(STONE * ({"day": STONE_DAY, "sunset": STONE_SUNSET} as Dictionary).get(tod, 1.0), 1.0))
 	_bridge(st, float(look["bridge"]))
 	var mesh: ArrayMesh = st.commit()
 	var mat := ShaderMaterial.new()
@@ -116,7 +117,7 @@ func _physics_process(_delta: float) -> void:
 	mat.set_shader_parameter("flood", float(look["flood"]))
 	mat.set_shader_parameter("flood_height_m", 62.0 * MOSQUE_SCALE)  # the gradient spans the mosque to the minaret tips
 	mat.set_shader_parameter("haze_colour", look["haze"])
-	if tod == "day":
+	if tod != "night":
 		mat.set_shader_parameter("haze_max", 0.72)  # the mosque (about 500 m) stood paper white on the haze: 0.72 over 110-900 m sets it into the hill
 		mat.set_shader_parameter("haze_end_m", 900.0)
 		mat.set_shader_parameter("haze_begin_m", 110.0)  # atmospheric perspective from the near flank on: the 80-200 m slope was the only unhazed mass
@@ -195,10 +196,10 @@ func _ground_col(u: float, d: float) -> Color:
 	return GROUND.lerp(EARTH, k * 0.7) * j
 
 
-func _houses(st: SurfaceTool, lit: float) -> void:
+func _houses(st: SurfaceTool, lit: float, dark: bool) -> void:
 	var front: Vector3 = -_f
-	# day (no lit windows) uses the Low set too: High day with an AI car beside the camera drew 514k (budget 450k)
-	var base: int = HOUSES_LOW if Settings.get_preset_id() == "low" or lit <= 0.0 else HOUSES
+	# day and sunset use the Low set too: High day with an AI car beside the camera drew 514k (budget 450k)
+	var base: int = HOUSES_LOW if Settings.get_preset_id() == "low" or not dark else HOUSES
 	for i: int in base + base / 3:
 		var x: float = _rng.randf_range(-1.0, 1.0)
 		var u: float = CANYON_U + signf(x) * pow(absf(x), 1.3) * (U_HALF + 20.0)
@@ -224,8 +225,8 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 		h += 2.0
 		var col: Color = PLASTER[_rng.randi() % PLASTER.size()]
 		# after dark the walls go near-black so the windows carry the houses: lit plaster read as one brown slab
-		YdMesh.box(st, c, ax, az, w, dd, h, col.darkened(0.7) if lit > 0.0 else col)
-		YdMesh.hip_roof(st, c + Vector3.UP * h, ax, az, w + 0.6, dd + 0.6, 2.2, ROOF.darkened(0.6) if lit > 0.0 else ROOF)
+		YdMesh.box(st, c, ax, az, w, dd, h, col.darkened(0.7) if dark else col)
+		YdMesh.hip_roof(st, c + Vector3.UP * h, ax, az, w + 0.6, dd + 0.6, 2.2, ROOF.darkened(0.6) if dark else ROOF)
 		var house_lit: float = lit * _rng.randf_range(0.15, 1.5)  # per house: a regular grid of lit dots read as one tower facade
 		houses += 1
 		# lit windows on the face toward the street, a few on the side
@@ -234,7 +235,7 @@ func _houses(st: SurfaceTool, lit: float) -> void:
 		for k: int in storeys:
 			for j: int in cols:
 				var on: bool = _rng.randf() <= house_lit
-				if not on and lit > 0.0:
+				if not on and dark:
 					continue
 				var cx: float = (float(j) - float(cols - 1) * 0.5) * 2.8
 				var y0: float = 2.0 + 3.0 * float(k) + 1.0

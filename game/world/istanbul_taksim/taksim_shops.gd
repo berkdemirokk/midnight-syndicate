@@ -45,7 +45,7 @@ func _build() -> void:
 	if track == null or track.length <= 0.0 or dressing == null:
 		return
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
-	_night = {"day": 0.0, "sunset": 0.4}.get(tod, 1.0)
+	_night = {"day": 0.0, "sunset": 0.12}.get(tod, 1.0)
 	for spec: Dictionary in SHOPS:
 		var f: Array = dressing.call("_front_near", int(spec["side"]), float(spec["s"]), 10.0)
 		if f.is_empty():

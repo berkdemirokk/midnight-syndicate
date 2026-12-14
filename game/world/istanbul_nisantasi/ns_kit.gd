@@ -18,6 +18,8 @@ const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshade
 ## Other old kinds that take a kit block of about the same width: old asset -> kit variant key (Nisantasi: the 2-storey
 ## car showroom and the plain apartman blocks read as another district on the Belle Epoque boulevard).
 @export var aliases: Dictionary = {}
+## Sunset: the trim stone in shade read brown next to the Bogaz fronts; lighter and a little cooler = pale limestone (not on Low: no sun shadows there, the fronts are sunlit).
+const SUNSET_STONE: Vector3 = Vector3(1.22, 1.26, 1.36)
 ## Night look (ns_kit is shared with Taksim: its defaults are the old values, Nisantasi sets its own in the track scene).
 @export var wash_strength: float = 0.5   ## in-ground uplight on the pier feet
 @export var window_emission: float = 2.6
@@ -66,7 +68,7 @@ func _ready() -> void:
 		return
 	var variants: Dictionary = (kit as Dictionary)[map_key]
 	var tod: String = String(track.get("time_of_day"))
-	_night = 1.0 if tod == "night" else (0.4 if tod == "sunset" else 0.0)
+	_night = 1.0 if tod == "night" else (0.12 if tod == "sunset" else 0.0)  # sunset 0.4 until 2026-12-14: the uplight wash painted the stone amber
 	var low: bool = Settings.get_preset_id() == "low"
 	_low = low
 	var night: bool = _night >= 1.0
@@ -399,7 +401,9 @@ func _material(nm: String, kit_id: String) -> Material:
 
 # The district's shop and lamp lights were tuned for the dark old blocks: pale stone reads blown out under them at night.
 func _stone_mul() -> Vector3:
-	return night_stone_mul if _night >= 1.0 else (Vector3(0.82, 0.8, 0.78) if _night > 0.0 else day_stone_mul)
+	if _night >= 1.0:
+		return night_stone_mul
+	return day_stone_mul * SUNSET_STONE if _night > 0.0 and not _low else day_stone_mul
 
 
 func _std(c: Color, rough: float, metal: float) -> StandardMaterial3D:

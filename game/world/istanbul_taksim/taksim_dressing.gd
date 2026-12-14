@@ -59,12 +59,13 @@ const BAY_GLASS_FWD_M: float = 0.64  ## from the card's plane forward to the gla
 const BAY_ROOM_M: float = 3.6  ## room depth behind the glass
 const BAY_RANGE: Dictionary = {"high": 70.0, "medium": 60.0, "low": 40.0}
 const BAY_CHUNK_M: float = 40.0
-const BAY_NIGHT: Dictionary = {"day": 0.0, "sunset": 0.4}
+const BAY_NIGHT: Dictionary = {"day": 0.0, "sunset": 0.12}  ## sunset 0.4 (until 2026-12-14): the night uplight and sheets of orange shop light beside a low sun
 const BAY_STREAK_RADIUS_M: float = 0.35  ## RoadLightFeed source per bay: a shop window (0.45 drew round white puddles)
 const BAY_STREAK_COLOUR: Color = Color(1.0, 0.5, 0.18)  ## linear warm tungsten, a touch deeper than the room so the wet setts read amber, not white
 const BAY_STREAK_BRIGHTNESS: float = 9.0  ## 14 clipped to white next to the car
 ## Infill fronts (round 3, concept 03 is one unbroken frontage): slots wider than INFILL_MIN_M and narrower than
 ## INFILL_MAX_M (wider ones are real side streets) between neighbouring first-row blocks get a slice of the kit's baked front.
+const NS_KIT: GDScript = preload("res://world/istanbul_nisantasi/ns_kit.gd")
 const INFILL_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_infill.gdshader")
 const INFILL_TEX: String = "res://assets/world/kits/photo_fronts/taksim_row_01"  ## two generated neo-classical elevations (build_taksim_rows.py)
 const INFILL_U_PER_M: float = 0.0333  ## one house is half the picture and about 15 m wide (five bays)
@@ -97,7 +98,7 @@ const FRAME_TONES: Array = [Color(0.06, 0.14, 0.09), Color(0.2, 0.045, 0.04), Co
 const FRAME_NIGHT_GLOW: float = 1.4  ## lacquer self light at night (fix round: unlit, the painted fascias read as black holes again)
 const TOD: Dictionary = {  # tone, garland glow, flag fill, tower wash, tower lamps
 	"day": [Vector3(1.0, 1.0, 1.0), 0.0, 0.0, 0.0, 0.0],
-	"sunset": [Vector3(0.92, 0.88, 0.84), 1.2, 0.06, 0.3, 1.2],
+	"sunset": [Vector3(0.92, 0.88, 0.84), 0.6, 0.06, 0.1, 0.8],
 	"night": [Vector3(0.85, 0.82, 0.8), 2.6, 0.16, 0.85, 2.4],
 }
 const VISTA_COLOURS: Dictionary = {
@@ -527,6 +528,9 @@ func _place_infills(track: Track, preset: String, night: float) -> void:
 	mat.set_shader_parameter("emission_energy", 1.2)  # the shader's soft knee and the stone-only wash hold the glass below clipping
 	mat.set_shader_parameter("night", night)
 	mat.set_shader_parameter("wash_strength", UPLIGHT_WASH)  # the kit's warm uplight on the first floors, as the neighbours
+	if night > 0.0 and night < 1.0 and preset != "low":  # sunset: the same paler stone as the kit's blocks
+		for i: int in STONE_TONES.size():
+			mat.set_shader_parameter(["tone_a", "tone_b", "tone_c"][i], (STONE_TONES[i] as Vector3) * NS_KIT.SUNSET_STONE)
 	var pool_mat: ShaderMaterial = null
 	if night > 0.0:
 		pool_mat = ShaderMaterial.new()

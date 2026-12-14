@@ -20,7 +20,7 @@ const VISTAS: Array = [  # the start straight (s 0) has the 3D vista of yildirim
 	[820.0, "prop_skyline_asia_hills.glb", 760.0, 30.0, 8.0, 1.7],
 ]
 ## Window glow of the skyline cards by time of day: the card windows were lost in the fog at night.
-const VISTA_GLOW: Dictionary = {"night": 3.0, "sunset": 1.6}
+const VISTA_GLOW: Dictionary = {"night": 3.0, "sunset": 0.5}
 const VISTA_NEAR_M: float = 260.0  ## hidden nearer than this: a flat card reads as a card up close
 const VISTA_FAR_M: float = 1400.0
 const CAFE: String = "res://assets/world/yildirim/props/cafe_set_yd.glb"  ## CC0 Poly Haven set decimated 3k -> 1.1k (decimate_cafe.py)
@@ -63,10 +63,10 @@ const PENNANT_STEP_M: float = 0.55
 ## Street props built in code (one mesh, yd_props.gdshader): laundry lines high across the street, a corner bufe with a
 ## lit drinks fridge, a stone cesme fountain beside the right hero terrace, warm bakery windows on the facades.
 const PROPS_SHADER: String = "res://world/istanbul_yildirim/yd_props.gdshader"
-const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 1.1, "day": 0.35}
+const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 0.5, "day": 0.35}
 ## warm tree uplights and terrace spills per hour: at noon (2026-12-08 phone day frame) they lit the crowns orange as if at night
 const TREE_DAY_TINT: Color = Color(0.82, 0.74, 0.62)  ## the sunlit photo crowns read lime (as on Bogaz and Nisantasi): a dusty olive green; night keeps the photo
-const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.6, "day": 0.0}
+const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.12, "day": 0.0}
 const LAUNDRY_S: Array[float] = [104.0, 182.0, 246.0]
 const LAUNDRY_H_M: float = 9.8
 const CLOTH: Array[Color] = [Color(0.9, 0.9, 0.86), Color(0.45, 0.62, 0.8), Color(0.75, 0.16, 0.14), Color(0.92, 0.78, 0.3), Color(0.86, 0.55, 0.62), Color(0.2, 0.25, 0.45)]

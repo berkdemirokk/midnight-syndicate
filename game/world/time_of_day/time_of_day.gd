@@ -76,28 +76,49 @@ const ROAD_PAINT: Dictionary = {"day": 0.58, "sunset": 0.58}  ## day 0.72 glared
 ## Kerb (M_Curb): share of the tuned kerb lift per hour. Night is not listed: it keeps MaterialLibrary.KERB_TONE (0.7),
 ## which in sunlight made the kerb the brightest surface at street level, a white painted stripe along the road.
 const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
+const EVENING_BEAM: Dictionary = {"energy": 0.07, "range_m": 26.0, "cone_deg": 24.0, "edge": 1.8, "color": Color(1.0, 0.9, 0.74)}  ## the Bogaz sunset's beam: the stock one was a white night fan on the evening road
+const EVENING_IRON: Color = Color(4.2, 3.9, 3.1)  ## worn steel, a little darker than the road; less blue, or the cool fill paints the covers navy
+## The Low preset draws no sun shadows: the whole street is sunlit, and the fill that opens the shade on High washed it to a white
+## noon. Less sun, less fill, a deeper gold and more contrast there ("low": fields for that preset only, for_track).
+const EVENING_LOW: Dictionary = {"sun_color": Color(1.0, 0.80, 0.55), "sun_energy": 2.6, "ambient_energy": 1.1, "ambient_color": Color(0.66, 0.72, 0.86),
+	"exposure": 1.0, "grade_contrast": 1.08, "grade_saturation": 1.06, "sett_albedo": 0.55}
 ## Golden hour of the narrow streets (2026-12-14): the Bogaz sunset's palette on streets that take the sun from the side. Their
 ## old rows put the stock orange sun (linear 1.0, 0.51, 0.18) through x1.2 saturation: burning walls, lime trees, a pink sky and
 ## black shade. Now: soft gold sun, blue-grey fill, a sky from cream at the horizon to a soft blue, neutral asphalt, no extra saturation.
-const STREET_SUNSET_SKY: Dictionary = {"zenith_colour": Color(0.28, 0.49, 0.78), "horizon_colour": Color(0.93, 0.88, 0.74), "ground_colour": Color(0.25, 0.25, 0.28),
+const STREET_SUNSET_SKY: Dictionary = {"zenith_colour": Color(0.24, 0.42, 0.74), "horizon_colour": Color(0.72, 0.78, 0.88), "ground_colour": Color(0.25, 0.25, 0.28),
 	"sun_colour": Color(1.0, 0.86, 0.6), "halo_energy": 0.1, "halo_power": 30.0, "band_energy": 0.0,
 	"sunside_colour": Color(0.9, 0.67, 0.38), "sunside_low": Color(0.9, 0.57, 0.27), "sunside_top": Color(0.92, 0.84, 0.62),
 	"sunside_amount": 1.0, "sunside_width": 1.2, "sunside_height": 0.34,
 	"haze_colour": Color(0.9, 0.74, 0.58), "haze_amount": 0.35, "haze_height": 0.05,
 	"cloud_cover": 0.38, "cloud_lit": Color(1.0, 0.86, 0.62), "cloud_shade": Color(0.46, 0.50, 0.60), "cloud_sun_add": 0.12}
-const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color(1.0, 0.84, 0.62), "sun_energy": 2.9,
-	"ambient_energy": 1.6, "ambient_sky_mix": 0.3, "ambient_color": Color(0.73, 0.74, 0.82),
-	"fog_density": 0.35, "fog_color": Color(0.76, 0.74, 0.76), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
-	"exposure": 1.0, "tonemap_white": 5.0, "grade_contrast": 1.03, "grade_saturation": 0.96, "glow_bloom": 0.03,
+## Evening pass (2026-12-14): the amber side of the street was not the sun but the lamp heads, which burned at their full night
+## energy (18 to 36) beside the sunlit fronts. A tenth of it at sunset; the shade takes a cooler, stronger fill instead.
+const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 2.7,
+	"ambient_energy": 2.1, "ambient_sky_mix": 0.3, "ambient_color": Color(0.74, 0.76, 0.83),
+	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
+	"exposure": 1.0, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.96, "glow_bloom": 0.03,
+	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
+	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
+	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
+## Nisantasi: STREET_SUNSET with the sun turned behind the start straight (azimuth 172: 100 stood square to the street, so the
+## whole boulevard lay in shade and read brown) and a brighter exposure under its tree crowns.
+const NISANTASI_SUNSET: Dictionary = {"sun_elevation_deg": 21.0, "sun_azimuth_deg": 172.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.8,
+	"ambient_energy": 2.5, "ambient_sky_mix": 0.3, "ambient_color": Color(0.76, 0.77, 0.83),
+	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
+	"exposure": 1.15, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.96, "glow_bloom": 0.03,
+	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
 	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
 ## Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor
 ## between the 25 m fronts. The setts sit darker: the old pale brown sheet carried a white blob under each lamp.
-const TAKSIM_SUNSET: Dictionary = {"sun_elevation_deg": 19.0, "sun_color": Color(1.0, 0.84, 0.62), "sun_energy": 3.1,
-	"ambient_energy": 1.8, "ambient_sky_mix": 0.3, "ambient_color": Color(0.70, 0.73, 0.84),
-	"fog_density": 0.35, "fog_color": Color(0.76, 0.74, 0.76), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
-	"exposure": 1.08, "tonemap_white": 5.0, "grade_contrast": 1.03, "grade_saturation": 1.0, "glow_bloom": 0.03,
-	"sett_albedo": 0.7, "sett_contrast": 1.2, "road_lamp_glint": 0.2, "road_lamp_rough_min": 0.45,
+## Evening pass (2026-12-14): azimuth 100 stood square to the avenue and left both fronts and the road in shade; from behind (150) the
+## sun rakes down the right-hand fronts and stands ahead on the way back. road_dry_cast: the night cast turned the setts navy.
+const TAKSIM_SUNSET: Dictionary = {"sun_elevation_deg": 22.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.8,
+	"ambient_energy": 2.4, "ambient_sky_mix": 0.3, "ambient_color": Color(0.80, 0.79, 0.80),
+	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
+	"exposure": 1.08, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 1.04, "glow_bloom": 0.03,
+	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
+	"road_dry_cast": Vector3(1.02, 1.0, 0.95), "road_sun_neutral": 0.8, "sett_albedo": 0.7, "sett_contrast": 1.2, "road_lamp_glint": 0.2, "road_lamp_rough_min": 0.45,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
 ## Track scene file name part -> hour -> fields that differ from the shared preset (for_track; "sky" merges into sky_params).
 ## Bogaz day: the open sea front took the shared street-canyon haze and exposure and read washed out (gpu_verify 20261202_075736).
@@ -223,7 +244,7 @@ const TRACK_HOURS: Dictionary = {
 			"sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 2.1, "ambient_sky_mix": 0.4, "exposure": 1.65, "grade_contrast": 1.03,
 			"grade_saturation": 1.16, "fog_density": 0.4, "sky": {"zenith_colour": Color(0.05, 0.23, 0.7), "horizon_colour": Color(0.74, 0.82, 0.92),
 				"haze_amount": 0.35, "cloud_cover": 0.32}},
-		"sunset": STREET_SUNSET},
+		"sunset": NISANTASI_SUNSET},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
@@ -344,6 +365,7 @@ var glow_threshold: float = 1.3
 var night_env: bool = false  ## night: write this preset's ambient, tone, glow, fog, moon light and the moon sky (sun_* fields are the moon)
 var night_sky: Dictionary = {}  ## moon_night_sky.gdshader uniforms
 var lamp_energy_scale: float = 1.0  ## street lamp heads: energy multiplier
+var signal_light_scale: float = 1.0  ## traffic light glow (traffic_light_*): energy multiplier (sunset: it painted the wall beside it red)
 var lamp_attenuation: float = -1.0  ## street lamp heads: distance decay (2 = inverse square: a pool, not a flood); below 0 keeps the built value
 var lamp_range_scale: float = 1.0  ## street lamp heads: multiplies the built range
 var lamp_tint: Color = Color(0.0, 0.0, 0.0, 0.0)  ## street lamp heads: light colour of a track that asks for one (alpha 0 = the kit colour pulled toward LAMP_TEMPS)
@@ -381,6 +403,7 @@ var road_scan_contrast: float = 1.0  ## wet_asphalt scan_contrast: linear contra
 var road_tile_scale: float = 1.0  ## asphalt tile_metres multiplier (grain size); per track in TRACK_HOURS
 var sett_albedo: float = 1.0  ## granite setts (M_Cobble) albedo_scale; per track in TRACK_HOURS (Taksim day: the light setts washed to white)
 var sett_contrast: float = 1.0  ## granite setts scan_contrast around 0.10; per track in TRACK_HOURS
+var road_iron: Color = Color.WHITE  ## manhole covers and gully grates (M_Manhole, M_Grate): albedo multiplier. At sunset the night iron (sRGB 0.07) read as black holes in the road
 var road_normal: float = 1.0 ## absolute asphalt normal-map / grain strength (sunset: the low sun glints on every tilted texel)
 var road_sheen: float = 0.35 ## night: fake dusk-sky sheen of the road where there is no planar mirror (Low); day and sunset set 0
 ## Wet-road planar mirror (wet_asphalt reflection_strength, damp_reflectivity, reflection_smear), absolute per hour.
@@ -464,11 +487,16 @@ func for_track(scene_path: String) -> TimeOfDay:
 		for k: String in o:
 			if k == "sky":
 				sky_params.merge(o[k], true)
+			elif k == "low":
+				continue  # after the row itself, below
 			elif k == "wall_wet_if_rain":  # wet facades only on a rainy hour (rain is set by preset() before this runs)
 				if rain:
 					wall_wet = float(o[k])
 			else:
 				set(k, o[k])
+		if Settings.get_preset_id() == "low":
+			for k: String in o.get("low", {}):
+				set(k, o["low"][k])
 	_resolve_road_tone(scene_path)
 	return self
 
@@ -790,6 +818,8 @@ func apply_lights(lighting: Node) -> void:
 				if lamp_tint.a > 0.0:
 					l.light_color = Color(lamp_tint.r, lamp_tint.g, lamp_tint.b)
 				l.set_param(Light3D.PARAM_ATTENUATION, lamp_attenuation if lamp_attenuation >= 0.0 else float(l.get_meta(&"tod_decay")))
+		elif nm.begins_with("traffic_light_"):
+			l.light_energy = base * signal_light_scale
 		elif _has_prefix(nm, SIGN_FILL_PREFIXES):
 			l.light_energy = base * sign_light_scale
 			l.visible = sign_light_scale > 0.001
@@ -1014,14 +1044,19 @@ func tune_material(m: Material) -> void:
 	elif m is StandardMaterial3D:
 		var st: StandardMaterial3D = m
 		var k: float = -1.0
+		var iron: bool = st.resource_name == "M_Manhole" or st.resource_name == "M_Grate"
 		if st.resource_name.begins_with("M_Container_") or st.resource_name == "M_Metal_Red":
 			k = container_albedo
 		elif st.resource_name == "M_WindowAtlas":
 			k = pane_std_albedo
+		elif iron:
+			k = 1.5 if st.resource_name == "M_Grate" and road_iron != Color.WHITE else 1.0  # the grates are authored darker
 		if k >= 0.0:
 			if not st.has_meta(&"tod_albedo"):
 				st.set_meta(&"tod_albedo", st.albedo_color)
 			var cc: Color = st.get_meta(&"tod_albedo")
+			if iron:
+				cc = Color(cc.r * road_iron.r, cc.g * road_iron.g, cc.b * road_iron.b, cc.a)
 			st.albedo_color = Color(clampf(cc.r * k, 0.0, 1.0), clampf(cc.g * k, 0.0, 1.0), clampf(cc.b * k, 0.0, 1.0), cc.a)
 		if st.resource_name == "M_RoadPaint":
 			_tune_road_paint(st)
