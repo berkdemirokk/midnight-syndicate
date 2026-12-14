@@ -562,7 +562,6 @@ for o in part["M_Paint"]:  # the old skin below the new bumper goes: it stood in
     bm = bmesh.new()
     bm.from_mesh(o.data)
     dead = [f for f in bm.faces if abs(f.calc_center_median().x) < 0.64 and f.calc_center_median().y > 1.80 and f.calc_center_median().z < 0.56]
-    print("OLD SKIN", o.name, len(dead), [tuple(round(g([v.co[i] for f in dead for v in f.verts]), 3) for g in (min, max)) for i in range(3)] if dead else "")
     bmesh.ops.delete(bm, geom=dead, context="FACES")
     bm.to_mesh(o.data)
     bm.free()
