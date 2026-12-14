@@ -12,7 +12,7 @@
    "path": "res://assets/audio/sfx/backfire_1.wav",
    "sample_rate": 44100,
    "seconds": 0.3,
-   "sha256": "4b75df15e9b7a6b28ec8cae5c3914692f0311d719767006475dc2398d48f62c6"
+   "sha256": "3426e4548f6e9803ec5e4dda3617733029e868f08f0cc5d928414ad82318ea30"
   },
   "backfire_2": {
    "bytes": 30912,
@@ -22,7 +22,7 @@
    "path": "res://assets/audio/sfx/backfire_2.wav",
    "sample_rate": 44100,
    "seconds": 0.35,
-   "sha256": "97653fcda55ab3765730fb9483fd692160defd0ab84ae302b227c9379b31a2dc"
+   "sha256": "31474af2ac44f91f4db3a89988854372e866026c632896f6cabb261b05c46165"
   },
   "backfire_3": {
    "bytes": 35324,
@@ -32,7 +32,7 @@
    "path": "res://assets/audio/sfx/backfire_3.wav",
    "sample_rate": 44100,
    "seconds": 0.4,
-   "sha256": "cfbf1e89cdc0a40736e34ce96bf98ceaf1930666cf89c3b415cf332a779f3cb6"
+   "sha256": "f6d4d2d09018ab8525d712d505085b18aac34565173c7027ab33234f9b97a3db"
   },
   "blowoff": {
    "bytes": 79424,
@@ -112,7 +112,7 @@
    "path": "res://assets/audio/sfx/impact_heavy.wav",
    "sample_rate": 44100,
    "seconds": 1.1,
-   "sha256": "f87220235729c43ac31d5fa204659b295b836b75e47166f18b6f0adfdbaeac87"
+   "sha256": "d2af58c2f838edb38284b48f26a61a132a327d7fe8dca27da720060db305302c"
   },
   "impact_light": {
    "bytes": 39734,
@@ -122,7 +122,7 @@
    "path": "res://assets/audio/sfx/impact_light.wav",
    "sample_rate": 44100,
    "seconds": 0.45,
-   "sha256": "3840196f63bf9f5962b0e28d6e045bb41268d288451b71b02ecaf9cb0afd2a8a"
+   "sha256": "4a29882a83c122835a41451f7672d6ba5fb9976510e3f4e178800494a7439fa7"
   },
   "music_menu_loop": {
    "bytes": 4096112,
@@ -142,17 +142,17 @@
    "path": "res://assets/audio/sfx/nitro_ignite.wav",
    "sample_rate": 44100,
    "seconds": 1.1,
-   "sha256": "48441a3e3f10495710177554655cc1983da61b6449fe049532c1ce64641f58bc"
+   "sha256": "3f0ff2bbed9062d8b5589b10e87a7f1ae25845721ac06402a61d9aeb3e5c1412"
   },
   "nitro_loop": {
-   "bytes": 176572,
+   "bytes": 176512,
    "channels": 1,
-   "frames": 88230,
+   "frames": 88200,
    "loop": true,
    "path": "res://assets/audio/sfx/nitro_loop.wav",
    "sample_rate": 44100,
-   "seconds": 2.001,
-   "sha256": "68e5c3f2aff65a1d24094619fefe74108acfc63d3a46314f2783ea2148d055d0"
+   "seconds": 2.0,
+   "sha256": "c89eae56469276655016e7ae4b29b204bca3d31df9e95737ff6fff1cf4ed64df"
   },
   "race_finish_sting": {
    "bytes": 229364,
@@ -203,6 +203,16 @@
    "sample_rate": 44100,
    "seconds": 0.22,
    "sha256": "254333af021be5a909b5ada63e1ecb1e74c346f81ff9316a469e3a84d426c2c9"
+  },
+  "shift_crack": {
+   "bytes": 14156,
+   "channels": 1,
+   "frames": 7056,
+   "loop": false,
+   "path": "res://assets/audio/sfx/shift_crack.wav",
+   "sample_rate": 44100,
+   "seconds": 0.16,
+   "sha256": "53f6c8f5c6d97c11da8cbdf3aa8756054fa20f4edbb567466f83ecb708e5cf4b"
   },
   "turbo_whistle_loop": {
    "bytes": 176512,

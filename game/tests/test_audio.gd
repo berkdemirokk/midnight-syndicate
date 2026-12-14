@@ -290,6 +290,20 @@ func test_music_player_crossfade_and_duck() -> void:
 	m.stop(0.1)
 
 
+func test_music_steps_back_for_a_moment_only() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.play_race(0.0)
+	await frames(30)
+	check(absf(m._bed_db) < 0.01, "the race music carries a standing duck of %.1f dB" % m._bed_db)
+	MusicPlayer.dip(-4.0, 0.15)
+	await frames(6)
+	check(m._bed_db < -3.5, "the music did not step back for a hit: %.1f dB" % m._bed_db)
+	await frames(45)
+	check(absf(m._bed_db) < 0.01, "the music is still down %.1f dB after the hit" % m._bed_db)
+	m.stop(0.0)
+
+
 func test_race_rotates_and_pursuit_restarts() -> void:
 	var m := MusicPlayer.get_instance()
 	await frames(3)

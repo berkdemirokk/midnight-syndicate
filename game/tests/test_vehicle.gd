@@ -723,6 +723,19 @@ func test_legacy_spec_gear_and_reset() -> void:
 	var expected_gear: int = clampi(int(kmh / (legacy.top_speed_kmh / float(legacy.gear_count))) + 1, 1, legacy.gear_count)
 	check(car.gear == expected_gear, "legacy speed-band gear %d, expected %d" % [car.gear, expected_gear])
 	check(car.rpm_norm >= 0.0 and car.rpm_norm <= 1.0, "legacy RPM is out of range")
+	# 2026-12-14: an upshift falls by the gear ratio (3rd to 4th: to 3/4 of the revs), not to idle; no hunting at the shift speed
+	var band: float = legacy.top_speed_kmh / float(legacy.gear_count)
+	for i: int in 60:
+		car._update_gear_and_rpm(band * 2.99, band * 2.99 / 3.6, 1.0 / HZ)
+	var before: float = car._rpm_disp
+	for i: int in 60:
+		car._update_gear_and_rpm(band * 3.01, band * 3.01 / 3.6, 1.0 / HZ)
+	check(car.gear == 4, "legacy gear %d just above the shift speed, expected 4" % car.gear)
+	check_range(car._rpm_disp / before, 0.74, 0.77, "legacy upshift rpm ratio")
+	car._update_gear_and_rpm(band * 2.95, band * 2.95 / 3.6, 1.0 / HZ)
+	check(car.gear == 4, "legacy gearbox hunts at the shift speed")
+	car._update_gear_and_rpm(band * 2.5, band * 2.5 / 3.6, 1.0 / HZ)
+	check(car.gear == 3, "legacy gearbox does not shift down")
 	car.reset_to(_origin(0.0, 0.0))
 	check(car.gear == 1 and car.rpm_norm == 0.0, "legacy reset did not restore first gear and zero normalized RPM")
 	await cleanup([car])

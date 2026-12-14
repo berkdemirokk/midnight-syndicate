@@ -104,13 +104,15 @@ def road_noise(rng):
     return norm_rms((n / np.std(n) + hum) * breath, 0.14)
 
 
-def main():
-    files = {
-        "turbo_whistle_loop": (turbo_whistle, True, 101),
-        "shift_clunk": (shift_clunk, False, 102),
-        "tyre_scrub_loop": (tyre_scrub, True, 103),
-        "road_noise_loop": (road_noise, True, 104),
-    }
+FILES = {
+    "turbo_whistle_loop": (turbo_whistle, True, 101),
+    "shift_clunk": (shift_clunk, False, 102),
+    "tyre_scrub_loop": (tyre_scrub, True, 103),
+    "road_noise_loop": (road_noise, True, 104),
+}
+
+
+def main(files=FILES):
     with open(MANIFEST) as f:
         man = json.load(f)
     for name, (fn, loop, seed) in files.items():

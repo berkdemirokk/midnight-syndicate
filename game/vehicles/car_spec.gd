@@ -52,8 +52,8 @@ extends Resource
 @export var downshift_rpm_norm: float = 0.42
 @export var min_shift_gap_s: float = 0.4  ## no second shift sooner than this
 @export var brake_ramp_rate: float = 7.0  ## 1/s, how fast the brake pedal builds pressure (releases twice as fast)
-@export var gear_dip_s: float = 0.15  ## rpm dip after an upshift, seconds
-@export var gear_dip_mult: float = 0.6  ## rpm multiplier during the dip
+@export var gear_dip_s: float = 0.15  ## not used since 2026-12-14: the rpm falls by the real gear ratio (ArcadeCar); kept because the specs carry it
+@export var gear_dip_mult: float = 0.6  ## not used, as gear_dip_s
 @export var drag: float = 0.42  ## quadratic air drag coefficient (arcade lumped)
 @export var rolling_resistance: float = 180.0
 

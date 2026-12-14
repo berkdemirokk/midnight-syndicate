@@ -65,6 +65,7 @@ const FILES: Dictionary = {
 	&"eng_hy_b6_off": ["engine/hy_b6_off.wav", true],
 	&"turbo_whistle_loop": ["sfx/turbo_whistle_loop.wav", true],
 	&"shift_clunk": ["sfx/shift_clunk.wav", false],
+	&"shift_crack": ["sfx/shift_crack.wav", false],
 	&"tyre_scrub_loop": ["sfx/tyre_scrub_loop.wav", true],
 	&"road_noise_loop": ["sfx/road_noise_loop.wav", true],
 	&"turbo_whoosh": ["sfx/turbo_whoosh.wav", false],

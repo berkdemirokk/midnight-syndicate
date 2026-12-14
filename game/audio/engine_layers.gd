@@ -71,8 +71,9 @@ const LOOP_RMS: Array[float] = [
 ]
 ## RMS of one full-weight loop in the game. Measured on the recorded race mix (docs/design/AUDIO_MEASURED.md): at 0.10
 ## the engine stem sat at -23.6 dBFS, 7 dB under the tyre and effect bed and level with the music. The engine is the
-## anchor of a racing mix, so it is the loudest sustained source.
-const TARGET_RMS: float = 0.17
+## anchor of a racing mix, so it is the loudest sustained source. 2026-12-14: 0.17 to 0.15 with the loops of engine_tone.py:
+## they carry their energy where the ear and a phone speaker are sensitive, 6 to 9 dB more above 350 Hz for the V8.
+const TARGET_RMS: float = 0.15
 
 static var _loops_ok: int = -1  ## cache: 1 when all 48 loops load, 0 when any is missing, -1 not checked yet
 
