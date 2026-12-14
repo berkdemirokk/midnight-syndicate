@@ -50,6 +50,12 @@ uniform float sign_gain = 1.7;
 uniform vec3 street_wash : source_color = vec3(0.0);
 uniform float wash_fall_m = 9.0;
 uniform float wash_floor = 0.03;  // share of the wash that reaches the eaves
+// Finishing of the whole night light of the wall, set per track (BogazWaterfront._tune_fronts); the defaults change nothing.
+// emit_warmth below 1 pulls the light's hue toward emit_white (linear, a warm white): the night pictures and the street wash
+// are sodium orange. Signs keep their own colours.
+uniform float emit_gain = 1.0;
+uniform float emit_warmth : hint_range(0.0, 1.0) = 1.0;
+uniform vec3 emit_white = vec3(1.0, 0.8, 0.58);
 uniform float upper_wall_glow : hint_range(0.0, 1.0) = 0.4;  // night glow of the unlit upper wall, share of the photo's
 // PBR set of a picture (build_facade_pbr.py, Ortakoy rows): R roughness, G window-opening mask (0.55 + 0.45 x the height
 // in the opening), B baked shade under eaves, bays and window heads. The openings are drawn recess_m behind the wall: the
@@ -561,4 +567,9 @@ void fragment() {
 	// the lamps and shop windows light the wall from below: undersides of sills, bays and mouldings catch it, tops lose it
 	wash *= mix(1.0, clamp(1.0 + 3.0 * (0.5 - NORMAL_MAP.g), 0.35, 1.9), pbr_face);
 	EMISSION = (glow + wash) * night * face + plain * vec3(1.0, 0.8, 0.6) * wall * night * 0.08 + wall_emit * night;  // plain keeps the brick and concrete grain after dark
+	if (emit_warmth < 1.0) {
+		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+		EMISSION = mix(emit_white * (dot(EMISSION, lw) / dot(emit_white, lw)), EMISSION, mix(emit_warmth, 1.0, is_sign));
+	}
+	EMISSION *= emit_gain;
 }

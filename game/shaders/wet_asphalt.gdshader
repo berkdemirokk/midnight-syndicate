@@ -139,6 +139,24 @@ uniform float sun_neutral : hint_range(0.0, 1.0) = 0.0;
 // renderer has no GI for, so building-shaded asphalt sat near black (Maslak and Nisantasi shade 26 of 255, A/B 2026-12-11).
 // Added as emission times the albedo, so it follows the road's own tone and the baked contact AO. By day only.
 uniform vec3 bounce_fill = vec3(0.0);
+// Share of the scan's own hue pulled to grey, before dry_cast (0 = the scan as it is). The scan is olive: under a neutral
+// day light it read as green-grey noise, under a low sun as orange (Bogaz, 2026-12-14).
+uniform float albedo_desat : hint_range(0.0, 1.0) = 0.0;
+// The damp film: the share of the albedo it keeps and its roughness. 0.3 / 0.2 is the shipped wet night (near black and
+// glossy: with the mirror on top the road read as black glass). A track that wants damp asphalt raises both.
+uniform float damp_albedo : hint_range(0.0, 1.0) = 0.3;
+uniform float damp_rough : hint_range(0.05, 1.0) = 0.2;
+// Added to the mirror pool thresholds: fewer and smaller patches of standing water (0 = the shipped pools).
+uniform float pool_bias : hint_range(-0.3, 0.3) = 0.0;
+// Sideways reach of the mirror's blur taps, in mirror UV (0 = the shipped vertical-only kernel). A rough damp film scatters
+// across the view too: with vertical taps alone every lit window kept its crisp outline in the road.
+uniform float reflection_spread : hint_range(0.0, 0.05) = 0.0;
+// Share of the specular highlight that lamps (every light but the sun or moon) leave on the road, 1 = the engine's own.
+// On a rougher damp film a strong lamp head draws a wide streak that clips to white, as bright as the lamp itself.
+uniform float lamp_glint : hint_range(0.0, 1.0) = 1.0;
+// Lowest roughness the lamps' highlight is drawn with (0 = the surface's own). The polished patches and the pools gave each
+// lamp a mirror-sharp core that stayed at the clip point however small its share.
+uniform float lamp_rough_min : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -208,6 +226,7 @@ void fragment() {
 	// two reads blended at tb keep sqrt(tb^2 + (1 - tb)^2) of the grain contrast (0.71 at an even mix): put it back
 	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb))), vec3(0.0));
 	// Dry asphalt (not setts) leans cool: the warm sun (linear 1.0, 0.79, 0.54) turned the neutral scan yellow-brown by day.
+	alb.rgb = mix(alb.rgb, vec3(dot(alb.rgb, vec3(0.2126, 0.7152, 0.0722))), albedo_desat);
 	alb.rgb *= mix(vec3(1.0), dry_cast, (1.0 - wetness) * anti_tile);
 	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
 	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
@@ -296,7 +315,7 @@ void fragment() {
 
 	// Damp asphalt: darker, a little glossy. Groove: darker and smoother.
 	float damp = wetness * mix(1.0 - damp_patchiness * 0.9, 1.0, wet_noise) * (1.0 - puddle * 0.5);
-	vec3 col = alb.rgb * tint.rgb * albedo_scale * mix(1.0, 0.3, damp);
+	vec3 col = alb.rgb * tint.rgb * albedo_scale * mix(1.0, damp_albedo, damp);
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
 	float rubber = wear * (0.27 + 0.14 * mix(0.5, vnoise(wp * 2.5), aa_rubber)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;
@@ -309,7 +328,7 @@ void fragment() {
 	// Low wet night: the lamps' own highlights carry the wet look, so the film is smoother and even (0.15: a defined streak
 	// about as wide as its lamp's glow), and the grain breaks it into glints instead of the metre-wide roughness blotches
 	// that smeared every highlight into a soft blob.
-	float rough = mix(base_r, low_wet ? 0.15 : 0.2, damp);
+	float rough = mix(base_r, low_wet ? 0.15 : damp_rough, damp);
 	rough = mix(rough, 0.08, puddle);
 	rough *= mix(1.0, 0.6, wear * wetness);
 	rough *= (1.0 - 0.18 * rubber * 4.0) * (1.0 - 0.3 * oil);  // polished rubber and oil are smoother than the stone
@@ -390,9 +409,11 @@ void fragment() {
 			// Tap step at most 2 mirror texels, so bilinear filtering joins the taps: 5 taps about 15 texels apart printed
 			// every small light as a ladder of stacked copies (Bogaz High night, 2026-12-11).
 			float vstep = min(vert * 0.25, 2.0 * texel_v);
+			float hstep = 0.25 * reflection_spread * mix(1.0, 0.25, puddle);  // standing water keeps its outline
 			for (int i = -4; i <= 4; i++) {
 				float w = 1.0 - 0.15 * float(abs(i));
-				refl += texture(planar_reflection, suv + vec2(0.0, float(i) * vstep)).rgb * w;
+				// (i * 2 + 16) % 9 visits 0..8 once each: nine sideways steps in an order unrelated to the vertical one, same nine reads
+				refl += texture(planar_reflection, suv + vec2(float((i * 2 + 16) % 9 - 4) * hstep, float(i) * vstep)).rgb * w;
 				wsum += w;
 			}
 		} else {
@@ -477,9 +498,9 @@ void fragment() {
 		float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
 		// Puddle mask: the mirror shows in pools (vertex puddle or a sharp 3 m noise pattern); damp asphalt between them stays dark.
 		vec2 pw = mix(wp, mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * wp * vec2(0.5, 1.2), puddle_variety);
-		float pthr = 0.56 + (vnoise(wp / 11.0 + 9.0) - 0.5) * 0.16 * puddle_variety;
+		float pthr = 0.56 + pool_bias + (vnoise(wp / 11.0 + 9.0) - 0.5) * 0.16 * puddle_variety;
 		float pn = vnoise(pw / 3.2) * 0.6 + vnoise(pw / 1.1) * 0.4;
-		float big = smoothstep(0.66, 0.72, vnoise(wp / 7.5 + 31.0)) * puddle_variety;
+		float big = smoothstep(0.66 + pool_bias, 0.72 + pool_bias, vnoise(wp / 7.5 + 31.0)) * puddle_variety;
 		float pool = max(max(puddle, smoothstep(pthr, pthr + 0.08, pn)), big);
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
 		float brk = 1.0;
@@ -586,7 +607,7 @@ void light() {
 	float fdl = 1.0 + fd90m1 * pow(1.0 - cnl, 5.0);
 	vec3 lc = LIGHT_COLOR * ATTENUATION;
 	vec3 diff = lc * (fdv * fdl * cnl / PI);
-	float k = sun_neutral * (1.0 - wetness) * anti_tile;
+	float k = min(sun_neutral * (1.0 - wetness) * anti_tile, 1.0);
 	if (LIGHT_IS_DIRECTIONAL && k > 0.0) {
 		float ll = dot(LIGHT_COLOR, vec3(0.2126, 0.7152, 0.0722));
 		vec3 f = pow(vec3(ll) / max(LIGHT_COLOR, vec3(1e-3)), vec3(k));
@@ -594,7 +615,8 @@ void light() {
 	}
 	DIFFUSE_LIGHT += diff;
 	if (rg > 0.0) {
-		float a = rg * rg;
+		float rs = LIGHT_IS_DIRECTIONAL ? rg : max(rg, lamp_rough_min);
+		float a = rs * rs;
 		float a2 = a * a;
 		float cnh = clamp(dot(NORMAL, h), 0.0, 1.0);
 		float d = cnh * cnh * (a2 - 1.0) + 1.0;
@@ -604,6 +626,6 @@ void light() {
 		float f0 = 0.16 * sp * sp;
 		float f90 = clamp(f0 * 49.5, 0.0, 1.0);
 		float fr = f0 + (f90 - f0) * pow(1.0 - clh, 5.0);
-		SPECULAR_LIGHT += cnl * dd * g * fr * lc * SPECULAR_AMOUNT;
+		SPECULAR_LIGHT += cnl * dd * g * fr * lc * SPECULAR_AMOUNT * (LIGHT_IS_DIRECTIONAL ? 1.0 : lamp_glint);
 	}
 }

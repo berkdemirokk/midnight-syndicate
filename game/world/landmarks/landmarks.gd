@@ -64,6 +64,13 @@ var flood_floor: float = 0.3
 ## night level where the floodlight wash starts (shader flood_start): 0 keeps the old linear ramp (Galata), the mosque sets
 ## 0.5 in setup so at sunset (night 0.3) the sun alone lights its stone
 var flood_start: float = 0.0
+## Per-instance changes to MATERIALS (surface -> {key: value}) and to the shader's night values, set before the meshes are
+## styled. The quay mosque sets its warm-white night in setup; the Galata tower keeps the table as it is.
+var look: Dictionary = {}
+var night_tint: Vector3 = Vector3(1.0, 0.8, 0.58)  ## shader night_tint (the shader's default)
+var flood_ao: float = 1.0  ## shader flood_ao: power of the baked occlusion in the flood
+var light_gain: float = 1.0  ## multiplies the night energy of the landmark's own lights
+var light_colour: Color = WARM  ## the real flood lights
 var _lod0: Array[MeshInstance3D] = []  ## the LOD0 meshes: the stone slices and the rest, shown together while the camera is inside LOD_RANGES[0]
 var _lod0_on: bool = true
 var _lod1_ref: MeshInstance3D = null  ## the LOD1 mesh whose box centre decides its range: LOD0 uses the same distance, so the two never show together or leave a hole
@@ -75,6 +82,22 @@ var _photo: ShaderMaterial = null
 
 func setup(track: Track) -> void:
 	flood_start = 0.5
+	# Final production (2026-12-14): the hall was one saturated yellow-orange glow at night. The flood colour 1.0, 0.76, 0.5
+	# is an sRGB uniform (linear 1.0, 0.54, 0.21: sodium orange) on stone already tinted 1.0, 0.8, 0.58. Warm white now
+	# (linear 1.0, 0.75, 0.48: slight amber), a steeper fall-off from the ground lights (12 m / 0.3 -> 8 m / 0.12) and the
+	# baked occlusion to the power 1.6, so the arcade, the window reveals and the upper hall fall darker; amber windows stay.
+	look = {
+		"M_Stone": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 2.2},  # 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
+		"M_Dome": {"glow_color": Color(1.0, 0.88, 0.72)},
+		"M_Glass": {"glow_color": Color(1.0, 0.72, 0.42), "glow": 1.0},  # 2.6 of 1.0, 0.6, 0.24 clipped every window to yellow-white; 1.5 of 1.0, 0.78, 0.5 still read 255, 250, 211
+		"M_Iron": {"glow_color": Color(1.0, 0.88, 0.72)},
+		"M_Paving": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 0.15}}  # 0.25: the quay steps clipped under the wall lights
+	night_tint = Vector3(1.0, 0.93, 0.84)
+	flood_height_m = 8.0
+	flood_floor = 0.12
+	light_gain = 0.8
+	flood_ao = 1.6
+	light_colour = Color(1.0, 0.87, 0.72)
 	var c: Vector3 = track.get_point_at(placed_s)
 	var t: Vector3 = track.get_tangent_at(placed_s)
 	t.y = 0.0
@@ -364,7 +387,8 @@ static func _weld_key(p: Vector3) -> Vector3i:
 func _material(surface: String) -> ShaderMaterial:
 	if _materials.has(surface):
 		return _materials[surface] as ShaderMaterial
-	var p: Dictionary = MATERIALS[surface]
+	var p: Dictionary = (MATERIALS[surface] as Dictionary).duplicate()
+	p.merge(look.get(surface, {}), true)
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.resource_name = surface
@@ -377,6 +401,8 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("flood_height_m", flood_height_m)
 	m.set_shader_parameter("flood_floor", flood_floor)
 	m.set_shader_parameter("flood_start", flood_start)
+	m.set_shader_parameter("flood_ao", flood_ao)
+	m.set_shader_parameter("night_tint", night_tint)
 	m.set_shader_parameter("tex_sat", float(p.get("tex_sat", 1.0)))
 	if p.has("tex"):  # photo-based CC0 set (Poly Haven), projected in model space
 		m.set_shader_parameter("albedo_tex", load(CC0_DIR + str(p.tex) + "/basecolor.jpg"))
@@ -435,7 +461,7 @@ func _light(light_name: String, at: Vector3, range_m: float) -> OmniLight3D:
 	l.name = light_name
 	l.position = at
 	l.omni_range = range_m
-	l.light_color = WARM
+	l.light_color = light_colour
 	l.shadow_enabled = false
 	add_child(l)
 	return l
@@ -443,4 +469,4 @@ func _light(light_name: String, at: Vector3, range_m: float) -> OmniLight3D:
 
 func _light_energy(light_name: String) -> float:
 	var full: float = 0.95 if light_name == "FrontFlood" else 0.9  # 2.2 / 1.6 burnt the stone to white
-	return full * _night
+	return full * _night * light_gain

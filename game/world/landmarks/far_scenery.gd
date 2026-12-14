@@ -23,7 +23,7 @@ const MOSQUE_YAW: float = -2.36  ## hall front (kit +Z) turned toward the road, 
 ## cream (stone 0.78, 0.6, 0.38 on every face read as a pale cut-out, GPU baseline 2026-12-10). The dome stays cooler
 ## and dimmer than the walls, the windows are the brightest thing on the hall.
 const MOSQUE_COLOURS: Dictionary = {
-	"M_Stone": [Color(0.74, 0.66, 0.52), Color(0.95, 0.5, 0.14), Color(0.13, 0.04, 0.01)],
+	"M_Stone": [Color(0.74, 0.66, 0.52), Color(0.92, 0.66, 0.36), Color(0.1, 0.05, 0.03)],  # night lit was 0.95, 0.5, 0.14: saturated orange gold; warm white with a slight amber now (final production 2026-12-14)
 	"M_Dome": [Color(0.24, 0.40, 0.40), Color(0.25, 0.25, 0.28), Color(0.04, 0.04, 0.06)],
 	"M_Glass": [Color(0.12, 0.15, 0.19), Color(1.0, 0.84, 0.46), Color(1.0, 0.84, 0.46)]}
 ## Day light baked into the unshaded far mosque: cool sky fill everywhere plus the warm sun times N.L of the scene's sun,
@@ -51,11 +51,13 @@ const INNER_MUL: float = 0.7  ## extra shade of the faces that look into the gap
 const CABLE_Z: float = 10.0  ## cable offset from the centre line, m
 ## Night look of the bridge (2026-12-03, owner's target frame: red-lit towers and a violet cable necklace over the strait;
 ## the warm-white towers and the pale blue necklace read as an unlit grey bridge from the coast road).
-const NIGHT_FLOOD: Color = Color(1.0, 0.07, 0.09)  ## tower floodlight hue: the vertex level times this (1.0, 0.13, 0.12 at gain 1.5 clipped to salmon pink)
-const NIGHT_GAIN: float = 1.15  ## unshaded albedo scale of the bridge after dark: the lit steel goes over 1 and blooms
+const SUNSET_LIGHT: float = 0.2  ## light level at sunset (night 1): at 0.6 the golden-hour bridge was floodlit pink and the far mosque gold under a bright sky
+const SUNSET_PHOTO: Color = Color(0.6, 0.62, 0.72)  ## far-shore day picture at sunset: dimmed and cooled, it stands in haze against the light
+const NIGHT_FLOOD: Color = Color(1.0, 0.1, 0.1)  ## tower floodlight hue: the vertex level times this (1.0, 0.13, 0.12 at gain 1.5 clipped to salmon pink; 1.0, 0.07, 0.09 until 2026-12-14)
+const NIGHT_GAIN: float = 0.95  ## unshaded albedo scale of the bridge after dark. Final production (2026-12-14): was 1.15, over 1 the whole lit steel bloomed like a neon sign; the red stays, under the clip point
 const NIGHT_HALO: float = 0.16  ## floodlight halo strength up the legs (0.75 on top of the emissive legs flattened them to one red block)
 ## Red since 2026-12-07 (owner reference: small red lights along the cables, white lamps on the deck); was violet 1.15, 0.5, 2.0
-const NECKLACE_COLOUR: Color = Color(2.6, 0.4, 0.34)  ## 1.9, 0.22, 0.16 at 3 m spacing was a faint dull line on the Low frame
+const NECKLACE_COLOUR: Color = Color(2.0, 0.4, 0.34)  ## 2.6 until 2026-12-14 (less neon); 1.9, 0.22, 0.16 at 3 m spacing was a faint dull line on the Low frame
 const NECKLACE_SIZE: float = 4.5  ## m (was 1.5, 2.2, 3.0): one lamp every 8 m, each a dot at 700 m
 const HANGER_LIGHT: Color = Color(1.5, 1.7, 2.3)  ## cool white light strings down the hangers
 const SHORE_X: float = 640.0  ## far shore starts here, sea before it
@@ -96,7 +98,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		c.queue_free()
 	_ferry = null
 	_streaks = null
-	_k = 1.0 if time_of_day_id == "night" else (0.6 if time_of_day_id == "sunset" else 0.0)
+	_k = 1.0 if time_of_day_id == "night" else (SUNSET_LIGHT if time_of_day_id == "sunset" else 0.0)
 	_lit = _k > 0.0
 	if time_of_day_id != "night":  # night colours ignore the key
 		_key = _scene_sun(track, time_of_day_id)
@@ -449,8 +451,9 @@ func _build_shore() -> void:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.albedo_texture = load(PHOTO_NIGHT if _lit else PHOTO_DAY) as Texture2D
-	mat.albedo_color = Color(_k, _k, _k) if _lit else Color.WHITE
+	var night_photo: bool = _k >= 1.0  # sunset keeps the day picture: the night one at 0.6 was a dark slab with lit windows under a bright sky
+	mat.albedo_texture = load(PHOTO_NIGHT if night_photo else PHOTO_DAY) as Texture2D
+	mat.albedo_color = Color(_k, _k, _k) if night_photo else (SUNSET_PHOTO if _lit else Color.WHITE)
 	add_child(_mesh_node("FarShorePhoto", st.commit(), mat))
 
 

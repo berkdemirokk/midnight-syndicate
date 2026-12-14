@@ -30,7 +30,22 @@ const LOD_RANGES: Array = [[0.0, 150.0], [150.0, 250.0], [250.0, 1600.0]]  ## LO
 const LOD_RANGES_LOW: Array = [[0.0, 60.0], [60.0, 200.0], [200.0, 1600.0]]  ## the chase view meets the first house at 70 to 200 m: sashes, shutters and brackets (LOD1) stay that far
 const QUAY_END_M: float = 420.0
 const MIRROR_SKIP_BIT: int = 1 << 4  ## props layer: the planar mirror leaves it out (PlanarReflection.excluded_layers)
-const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
+const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.2, "night": 1.0}  ## sunset was 0.5: half of the night's lamp wash on houses the low sun still lights
+## Final production (2026-12-14): the track's finishing values that live on nodes of other owners, written once they exist
+## (_tune_fronts, _grade_track). Only uniforms with neutral defaults that nothing else writes, so no other value is overwritten.
+## Street fronts (photo_facade / storefront_glass emit_gain, emit_warmth): the night pictures and the street wash are sodium
+## orange and the row glowed at 0.7 of its night level at sunset. [gain, warmth]
+const FRONT_LIGHT: Dictionary = {"sunset": [0.22, 0.6], "night": [0.7, 0.5]}
+const FRONT_WHITE: Vector3 = Vector3(1.0, 0.8, 0.58)  ## linear: the warm white the street light is pulled toward
+const FRONT_NODE: String = "StreetFronts"
+const FRONT_SHADERS: PackedStringArray = ["res://world/street_fronts/photo_facade.gdshader", "res://world/street_fronts/storefront_glass.gdshader"]
+## PostFx split tone on this track (post_grade.gdshader track_*): [shadow tint, highlight tint, saturation scale]. The hour's
+## own grade warms shadows and highlights alike: the sunset read as one orange wash and the floodlit walls as orange.
+const TRACK_TONE: Dictionary = {
+	"sunset": [Vector3(0.96, 0.99, 1.06), Vector3(1.01, 1.0, 0.99), 0.95],  # highlights were 1.03 / 0.97: the pale sky went pink
+	"night": [Vector3(0.9, 0.95, 1.12), Vector3(1.0, 1.0, 1.0), 0.9]}
+const POST_NODE: String = "PostFx"
+const LAMP_WASH: Color = Color(1.0, 0.86, 0.68)  ## promenade lamp wash on the houses (bogaz_waterfront.gdshader wash): the shader's 1.0, 0.74, 0.5 is sodium orange in linear
 ## Paint of the clapboards per variant: oxblood red, ochre, off-white, blue-grey (the old Bosphorus house paints)
 const TIMBER_TINT: Dictionary = {
 	"a": Color(0.37, 0.12, 0.1), "b": Color(0.8, 0.62, 0.34), "c": Color(0.86, 0.83, 0.74), "d": Color(0.5, 0.6, 0.67)}
@@ -70,12 +85,12 @@ const WATER_LOOK: Dictionary = {
 	"day": {"deep_colour": Color(0.04, 0.15, 0.2), "shore_colour": Color(0.22, 0.29, 0.3), "shore_base_colour": Color(0.27, 0.3, 0.3), "shore_base_mix": 0.4, "zenith_colour": Color(0.13, 0.23, 0.37),
 		"horizon_colour": Color(0.5, 0.62, 0.74), "sun_colour": Vector3(1.4, 1.3, 1.1), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2),
 		"chop_tile_m": 6.0, "chop_strength": 0.15, "ripple_lod": 3.0, "far_calm": 0.27, "octave_turn": 0.9, "patch_m": 240.0, "patch_calm": 0.45},
-	"sunset": {"deep_colour": Color(0.05, 0.14, 0.22), "shore_colour": Color(0.2, 0.18, 0.2), "zenith_colour": Color(0.12, 0.26, 0.58),
-		"horizon_colour": Color(0.98, 0.7, 0.44), "sun_colour": Vector3(3.4, 2.0, 0.9), "sun_sharp": 160.0, "streak_energy": 0.5,
-		"blocker_glow": Vector3(0.5, 0.38, 0.24)},
+	"sunset": {"deep_colour": Color(0.05, 0.12, 0.2), "shore_colour": Color(0.17, 0.18, 0.22), "zenith_colour": Color(0.17, 0.27, 0.52),
+		"horizon_colour": Color(0.7, 0.66, 0.68), "sun_colour": Vector3(3.2, 2.3, 1.3), "sun_sharp": 220.0, "streak_energy": 0.15,
+		"blocker_glow": Vector3(0.2, 0.17, 0.13)},  # final production 2026-12-14: the orange horizon (0.98, 0.7, 0.44) turned the whole strait orange; the sky is warm on the sun's side only
 	"night": {"deep_colour": Color(0.012, 0.02, 0.04), "shore_colour": Color(0.02, 0.025, 0.04), "shore_top_m": 110.0, "zenith_colour": Color(0.05, 0.065, 0.11),
 		"horizon_colour": Color(0.16, 0.19, 0.27), "sun_colour": Vector3(0.32, 0.37, 0.5), "sun_sharp": 70.0, "streak_energy": 1.0,
-		"blocker_glow": Vector3(0.85, 0.5, 0.17)}}
+		"blocker_glow": Vector3(0.8, 0.6, 0.36)}}  # was 0.85, 0.5, 0.17: the mosque's flood is warm white now (Landmarks.setup)
 const SKY_DIR_PARAMS: PackedStringArray = ["sun_dir", "moon_dir"]  ## the sky shader's light direction (TimeOfDay): day_sky, moon_night_sky
 const BLOCKER_RADIUS_M: float = 20.0  ## the quay mosque hides the far-shore lights behind it (no streaks under its plinth) and the water at its foot mirrors its wall
 ## Night lights the water mirrors as streaks: world position, radius m, linear colour. Bridge (FarScenery: towers x 350
@@ -83,8 +98,8 @@ const BLOCKER_RADIUS_M: float = 20.0  ## the quay mosque hides the far-shore lig
 const STREAK_LIGHTS: Array = [
 	[Vector3(350.0, 45.0, 800.0), 8.0, Color(1.6, 0.1, 0.05)], [Vector3(950.0, 45.0, 800.0), 8.0, Color(1.6, 0.1, 0.05)],
 	[Vector3(500.0, 72.0, 800.0), 10.0, Color(0.8, 0.2, 0.12)], [Vector3(650.0, 72.0, 800.0), 10.0, Color(1.0, 0.1, 0.05)],
-	[Vector3(800.0, 72.0, 800.0), 10.0, Color(0.8, 0.2, 0.12)], [Vector3(255.0, 25.0, 570.0), 18.0, Color(1.2, 0.72, 0.24)],
-	[Vector3(343.0, 12.0, -201.0), 14.0, Color(1.3, 0.78, 0.26)]]
+	[Vector3(800.0, 72.0, 800.0), 10.0, Color(0.8, 0.2, 0.12)], [Vector3(255.0, 25.0, 570.0), 18.0, Color(1.2, 0.86, 0.5)],
+	[Vector3(343.0, 12.0, -201.0), 14.0, Color(1.3, 0.94, 0.56)]]  # the two mosques: warm white as their floods (were 1.2, 0.72, 0.24 and 1.3, 0.78, 0.26)
 const FAR_STREAK_QUADS: String = "WaterReflections"  ## FarScenery's streak quads: hidden once the shader draws the streaks
 const BOAT_KITS: Dictionary = {"kayik": "res://assets/world/kits/landmarks/boat_kayik.glb", "launch": "res://assets/world/kits/landmarks/boat_launch.glb"}
 const WATER_Y: float = -1.2  ## the Bogaz water plane (water_00); a boat's origin is its waterline
@@ -111,6 +126,9 @@ var _boat_mm: Array[MultiMesh] = []
 var _boat_base: Array = []  ## per MultiMesh: [Transform3D] at rest
 var _clock: float = 0.0
 var _water_tries: int = WATER_TRIES
+var _look_tries: int = WATER_TRIES  ## frames to wait for the street fronts and the PostFx pass (RaceScene adds them after the track)
+var _fronts_done: bool = false
+var _post_mat: ShaderMaterial = null
 
 
 func _ready() -> void:
@@ -141,6 +159,11 @@ func _process(delta: float) -> void:
 			var aimed: bool = _aim_glitter()
 			if (_night <= 0.0 or _hide_far_streaks()) and aimed:
 				_water_tries = 0
+	if _look_tries > 0:
+		_look_tries -= 1
+		_fronts_done = _fronts_done or _tune_fronts()
+		if _fronts_done and (_post_mat != null or _grade_track()):
+			_look_tries = 0
 	for m: int in _boat_mm.size():
 		var base: Array = _boat_base[m]
 		for i: int in base.size():
@@ -156,6 +179,58 @@ func _process(delta: float) -> void:
 		var p: float = _ferry_state[i] if going_out else 2.0 - _ferry_state[i]
 		_ferries[i].position = Vector3(float(f["x"]), -0.2, lerpf(float(f["z0"]), float(f["z1"]), p))
 		_ferries[i].basis = Basis.looking_at(Vector3(0.0, 0.0, 1.0 if going_out else -1.0))
+
+
+func _exit_tree() -> void:
+	if _post_mat != null:  # the pass may outlive the track: hand the hour's own grade back
+		_post_mat.set_shader_parameter("track_tone", 0.0)
+		_post_mat.set_shader_parameter("track_saturation", 1.0)
+		_post_mat = null
+
+
+## Street fronts of this track: the finishing of their night light. False until RaceScene has added them.
+func _tune_fronts() -> bool:
+	if not FRONT_LIGHT.has(_tod):
+		return true
+	var fronts: Node = get_tree().root.find_child(FRONT_NODE, true, false)
+	if fronts == null:
+		return false
+	var light: Array = FRONT_LIGHT[_tod]
+	var seen: Dictionary = {}
+	for n: Node in fronts.find_children("*", "GeometryInstance3D", true, false):
+		var mats: Array = [(n as GeometryInstance3D).material_override]
+		var mesh: Mesh = (n as MeshInstance3D).mesh if n is MeshInstance3D else ((n as MultiMeshInstance3D).multimesh.mesh if n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null else null)
+		for i: int in (mesh.get_surface_count() if mesh != null else 0):
+			mats.append(mesh.surface_get_material(i))
+			if n is MeshInstance3D:
+				mats.append((n as MeshInstance3D).get_surface_override_material(i))
+		for m: Variant in mats:
+			if m is ShaderMaterial and not seen.has(m) and (m as ShaderMaterial).shader != null and FRONT_SHADERS.has((m as ShaderMaterial).shader.resource_path):
+				seen[m] = true
+				(m as ShaderMaterial).set_shader_parameter("emit_gain", float(light[0]))
+				(m as ShaderMaterial).set_shader_parameter("emit_warmth", float(light[1]))
+				(m as ShaderMaterial).set_shader_parameter("emit_white", FRONT_WHITE)
+	stats["front_materials"] = seen.size()
+	return true
+
+
+## The PostFx pass of the race: this track's split tone for the hour. False until the pass exists.
+func _grade_track() -> bool:
+	if not TRACK_TONE.has(_tod):
+		return true
+	var post: Node = get_tree().root.find_child(POST_NODE, true, false)
+	if post == null:
+		return false
+	for c: Node in post.get_children():
+		if c is ColorRect and (c as ColorRect).material is ShaderMaterial:
+			var tone: Array = TRACK_TONE[_tod]
+			_post_mat = (c as ColorRect).material as ShaderMaterial
+			_post_mat.set_shader_parameter("track_shadow", tone[0])
+			_post_mat.set_shader_parameter("track_highlight", tone[1])
+			_post_mat.set_shader_parameter("track_saturation", float(tone[2]))
+			_post_mat.set_shader_parameter("track_tone", 1.0)
+			return true
+	return false
 
 
 func _find_tod() -> String:
@@ -402,6 +477,7 @@ func _material(surface: String, variant: String) -> Material:
 		pm.set_shader_parameter("photo_dim", lerpf(1.0, PHOTO_NIGHT_DIM, _night))
 		pm.set_shader_parameter("glow", PANE_GLOW * PHOTO_GLOW_K * _night)
 		pm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * wash_k)  # the paint takes the kit timber wash
+		pm.set_shader_parameter("wash", LAMP_WASH)
 		pm.set_shader_parameter("photo_trim_wash", WASH_ENERGY * _night * PHOTO_TRIM_WASH)
 		pm.set_shader_parameter("fill", NIGHT_FILL * _night * PHOTO_FILL_K)
 		m = pm
@@ -422,6 +498,7 @@ func _material(surface: String, variant: String) -> Material:
 			sm.set_shader_parameter("tex_gain", r[6])
 			sm.set_shader_parameter("board_m", BOARD_M if surface == "M_Timber" else 0.0)
 			sm.set_shader_parameter("wash_energy", WASH_ENERGY * _night * (wash_k if surface == "M_Timber" else 1.0))
+			sm.set_shader_parameter("wash", LAMP_WASH)
 			sm.set_shader_parameter("fill", NIGHT_FILL * _night)
 			if far_trim:  # at night it read as a bright white band over the dark photo front
 				var dim: float = lerpf(1.0, PHOTO_NIGHT_DIM, _night)

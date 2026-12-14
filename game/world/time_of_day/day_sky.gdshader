@@ -32,6 +32,18 @@ uniform float haze_height = 0.12;
 // cumulus bank standing on the horizon (0 = off and free): towers with lit tops and shaded bases behind the far shore
 uniform float bank_amount : hint_range(0.0, 1.0) = 0.0;
 uniform float bank_height = 0.2;
+// Golden hour, all off by default (every other sky keeps its look). sunside: the horizon turns to this colour on the sun's
+// compass side only (band_colour warms the whole ring and added up to a flat pink sky). glow: a second, tight lobe around the
+// disk. cloud_sun_add: the sun colour added to clouds near the sun (0.5 clipped them to yellow-white facing a low sun).
+uniform vec3 sunside_colour : source_color = vec3(1.0, 0.74, 0.44);
+uniform vec3 sunside_low : source_color = vec3(1.0, 0.74, 0.44);  // the same sector at the horizon line: orange there, the paler sunside_colour above it (one colour mixed into the blue passed through pink)
+uniform vec3 sunside_top : source_color = vec3(1.0, 0.74, 0.44);  // the same sector where it fades out, upward and to the sides: a pale yellow takes the mix into the blue through cream (orange into blue is pink)
+uniform float sunside_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float sunside_width = 3.0;        // exponent on the compass falloff: higher = a narrower warm sector
+uniform float sunside_height = 0.2;       // elevation (sine) where the warm sector has faded to about a third
+uniform float glow_power = 400.0;
+uniform float glow_energy = 0.0;
+uniform float cloud_sun_add = 0.5;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -63,17 +75,26 @@ void sky() {
 	float up = EYEDIR.y;
 	float cs = max(dot(EYEDIR, sd), 0.0);
 	vec3 c;
+	// 1 toward the sun's compass direction, 0 opposite it
+	float compass = sunside_amount > 0.0 ? pow(clamp(dot(normalize(EYEDIR.xz + vec2(1e-5)), normalize(sd.xz + vec2(1e-5))) * 0.5 + 0.5, 0.0, 1.0), sunside_width) : 0.0;
 	if (up < 0.0) {
 		c = mix(horizon_colour * 0.9, ground_colour, smoothstep(0.0, 0.1, -up));
 		c += band_colour * band_energy * 0.25 * pow(cs, band_spread);
+		c = mix(c, sunside_low * 0.9, sunside_amount * compass * (1.0 - smoothstep(0.0, 0.1, -up)));
 	} else {
 		float t = pow(clamp(up, 0.0, 1.0), 0.45);
 		c = mix(horizon_colour, zenith_colour, t);
+		// full strength up to about half of sunside_height (the sun stands inside it), then a short fade: the long exponential
+		// tail left a third of the orange in the blue 30 degrees up, which is the pink wash
+		float e = up / sunside_height;
+		vec3 warm = mix(sunside_low, sunside_colour, smoothstep(0.0, 0.35, e));
+		warm = mix(sunside_top, warm, smoothstep(0.3, 0.8, compass) * (1.0 - smoothstep(0.5, 1.1, e)));
+		c = mix(c, warm, sunside_amount * compass * exp(-e * e * e));
 		// sunset band along the horizon, strongest toward the sun
 		float side = pow(cs, band_spread);
 		c += band_colour * band_energy * exp(-up / band_height) * (0.25 + 0.75 * side);
 		c = mix(c, haze_colour * (1.0 + 0.6 * side), haze_amount * exp(-up / haze_height));
-		c += sun_colour * halo_energy * pow(cs, halo_power);
+		c += sun_colour * (halo_energy * pow(cs, halo_power) + glow_energy * pow(cs, glow_power));
 		// clouds on a plane above the city; thin out toward the horizon
 		vec2 uv = EYEDIR.xz / (up + cloud_flatten) * cloud_scale;
 		float d = fbm(uv);
@@ -84,7 +105,7 @@ void sky() {
 		float lit = clamp(0.55 + (d - d2) * 3.0, 0.0, 1.0);
 		vec3 cc = mix(cloud_shade, cloud_lit, lit);
 		cc += band_colour * band_energy * 0.5 * pow(cs, band_spread) * exp(-up * 2.5);
-		cc += sun_colour * 0.5 * pow(cs, 6.0);
+		cc += sun_colour * cloud_sun_add * pow(cs, 6.0);
 		c = mix(c, cc, cov * fade * 0.92);
 		if (bank_amount > 0.0) {
 			float az = atan(EYEDIR.x, EYEDIR.z);
