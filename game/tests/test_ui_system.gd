@@ -39,3 +39,12 @@ func test_press_feedback_connects_once() -> void:
 	MSTheme.press_feedback(b)
 	check(b.button_down.get_connections().size() == 1, "press feedback connected twice")
 	b.free()
+
+
+## The city screen wears the game's theme: without it ENTER, its one primary action, showed as the engine's grey button.
+func test_city_screen_primary_is_lime() -> void:
+	var screen: Control = add((load("res://ui/menus/city_select.tscn") as PackedScene).instantiate()) as Control
+	await frames(2)
+	var sb: StyleBoxFlat = (screen.find_child("Action", true, false) as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	check(sb != null and sb.bg_color.is_equal_approx(MSTheme.ACCENT), "ENTER on the city screen is not the lime primary")
+	await cleanup([screen])

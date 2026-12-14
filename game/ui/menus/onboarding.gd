@@ -277,7 +277,7 @@ func _refresh_text() -> void:
 		b.add_theme_color_override("font_color", MSTheme.PEARL if on else MSTheme.TITANIUM)
 		for state: String in ["normal", "hover", "pressed"]:
 			if on:
-				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
+				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.SELECTED))
 			else:
 				b.remove_theme_stylebox_override(state)
 	for id: String in _diff_btns:

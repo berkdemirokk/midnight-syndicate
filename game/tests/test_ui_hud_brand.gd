@@ -125,8 +125,17 @@ func test_touch_targets_keep_phone_size_and_brand_pause() -> void:
 		var r: Rect2 = t.get_zone_rect(z)
 		check(r.size.x >= MSTheme.button_h() and r.size.y >= MSTheme.button_h(),
 			"touch zone %d %s is smaller than the 44 pt target" % [z, r.size])
-	check(t.idle_color.is_equal_approx(MSTheme.tint(MSTheme.GRAPHITE_2, 0.42)), "touch idle colour is not graphite")
-	check(t.pressed_color.is_equal_approx(MSTheme.tint(MSTheme.RED, 0.55)), "touch pressed colour is not racing red")
+	check(t.idle_color.is_equal_approx(MSTheme.tint(MSTheme.GRAPHITE, 0.58)), "touch idle colour is not carbon")
+	check(t.pressed_color.is_equal_approx(MSTheme.tint(MSTheme.ACCENT, 0.88)), "touch pressed colour is not the brand accent")
+	check(t.brake_color.is_equal_approx(MSTheme.tint(MSTheme.RED, 0.88)), "held brake colour is not racing red")
+	# the nitro button follows the tank: it redraws on a step of the ring, and on crossing the least charge that fires
+	t.set_nitro(0.5, false, 0.15)
+	var key: int = t.get("_nitro_key")
+	t.set_nitro(0.501, false, 0.15)
+	check(int(t.get("_nitro_key")) == key, "a change under one ring step redraws the touch layer")
+	for state: Array in [[0.6, false], [0.5, true], [0.1, false]]:
+		t.set_nitro(state[0], state[1], 0.15)
+		check(int(t.get("_nitro_key")) != key, "nitro %s does not change the button" % [state])
 	MSTheme.set_phone(false)
 	await cleanup([t])
 
@@ -146,6 +155,26 @@ func test_pursuit_hud_banner_colours_follow_the_outcome() -> void:
 	check(banner.get_theme_font("font") == MSTheme.font("display"), "banner is not in the display face")
 	await frames(2)
 	await cleanup([hud])
+
+
+## The track caption is for the start: after CAPTION_HOLD_S the strip alone shows the progress, the standings stay.
+func test_track_caption_leaves_after_the_start() -> void:
+	_begin(false)
+	var race = load(MOCK_RACE).new()
+	var car := ArcadeCar.new()
+	race.rivals.append(car)
+	var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+	await frames(2)
+	hud.bind(car, race, null)
+	race.race_time = RaceHUD.CAPTION_HOLD_S - 1.0
+	await frames(60)
+	check((hud.get("_track_label") as HudText).modulate.a > 0.95 and (hud.get("_pct") as HudText).modulate.a > 0.95, "the track caption shows at the start")
+	race.race_time = RaceHUD.CAPTION_HOLD_S + 2.0
+	await frames(3)
+	check((hud.get("_track_label") as HudText).modulate.a < 0.05 and (hud.get("_pct") as HudText).modulate.a < 0.05, "the track caption leaves after the start")
+	check((hud.get("_lb_name") as Array)[0].modulate.a > 0.95, "the standings stay")
+	await cleanup([hud, car])
+	_end()
 
 
 ## In a police chase the race HUD clears the places the chase HUD uses. Until 2026-12-14 the track caption and "RACE 0%"

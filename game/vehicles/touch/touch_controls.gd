@@ -6,6 +6,9 @@ extends CanvasLayer
 ## The minimap and the speed cluster sit on top of these groups (thumb_top). Top centre: the pause button and, under
 ## it, the camera button, beside the lap strip. Nothing sits over the standings plate or the lap clock.
 ## Tilt steering draws no steer zones.
+## Look (2026-12-14): held pedals (steer, brake) are dark plates leaning like PLAY, tapped buttons (nitro, drift, pause,
+## camera) are dark discs; every one carries a drawn icon and fills with the accent (the brake with red) while held. The
+## nitro disc shows the tank as a lime ring and lights up whole when the tank is full. All of it is one triangle array.
 signal pause_pressed
 
 enum Zone { NONE, STEER_LEFT, STEER_RIGHT, BRAKE, NITRO, DRIFT }
@@ -14,9 +17,13 @@ const ZONE_COUNT: int = 6
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 const PAUSE_SIDE_PX: float = 88.0  ## the pause button at 1080 px; on a phone the 44 pt target (MSTheme.button_h) is larger
 const PAUSE_GAP_PX: float = 16.0  ## between the lap strip and the pause button
-const IDLE_FILL_GAIN: float = 0.85  ## drawn alpha of a resting pad, times idle_color's
-const IDLE_HAIRLINE_ALPHA: float = 0.42
-const IDLE_LABEL_GAIN: float = 0.75
+const EDGE_COL: Color = Color(0.945, 0.953, 0.949, 0.34)  ## pearl rim of a resting button
+const EDGE_PX: float = 2.5
+const FEATHER: float = HudTris.FEATHER_PX
+const CAPTION_PX: int = 24  ## the word under the brake and drift icons
+const CAPTION_MIN_PX: int = 16
+const NITRO_STEPS: int = 60  ## the ring moves in this many steps: the pad is redrawn on a step, not every frame
+const NITRO_RING_PX: float = 12.0
 const CHIP_W_FRAC: float = 0.7  ## resting steer / brake chip, share of its zone
 const CHIP_H_FRAC: float = 0.4
 const CHIP_MAX_PX: Vector2 = Vector2(300.0, 160.0)
@@ -33,10 +40,9 @@ const BUTTON_SIZE_FRAC: float = 0.14
 @export var pedal_width_frac: float = 0.14
 @export var zone_height_frac: float = ZONE_HEIGHT_FRAC  ## steer zones and pedal, fraction of the usable height
 @export var button_size_frac: float = BUTTON_SIZE_FRAC  ## nitro and drift, fraction of the usable height
-@export var idle_color: Color = MSTheme.tint(MSTheme.GRAPHITE_2, 0.42)  ## translucent graphite
-@export var pressed_color: Color = MSTheme.tint(MSTheme.RED, 0.55)  ## racing red while held
-@export var label_color: Color = MSTheme.tint(MSTheme.PEARL, 0.9)
-@export var label_size: int = 28
+@export var idle_color: Color = MSTheme.tint(MSTheme.GRAPHITE, 0.58)  ## translucent carbon: the icon reads on a bright street through it
+@export var pressed_color: Color = MSTheme.tint(MSTheme.ACCENT, 0.88)  ## the brand accent while held
+@export var brake_color: Color = MSTheme.tint(MSTheme.RED, 0.88)  ## the brake pedal while held
 
 var _driver: PlayerDriver = null
 var _pad: Control = null
@@ -46,6 +52,11 @@ var _rects: Array[Rect2] = []
 var _hit_rects: Array[Rect2] = []  ## the drawn zones grown by half the margin: a thumb between two pads still lands on one
 var _touches: Dictionary = {}  ## touch index -> Zone
 var _held_mask: int = 0  ## bit z set when zone z is held, for the redraw without allocating
+var _tris := HudTris.new()
+var _nitro: float = 1.0  ## tank 0..1 the ring shows
+var _nitro_firing: bool = false
+var _nitro_min: float = 0.0  ## least tank that starts the nitro: under it the bolt is grey
+var _nitro_key: int = -1
 var _race_over: bool = false  ## the player crossed the line: pads and pause button stay hidden until a new race
 
 
@@ -63,24 +74,46 @@ func _ready() -> void:
 	_pause_btn.name = "PauseButton"
 	_pause_btn.tooltip_text = I18n.t("touch.pause")
 	_pause_btn.focus_mode = Control.FOCUS_NONE
-	for state: String in ["normal", "hover", "focus"]:
-		_pause_btn.add_theme_stylebox_override(state, MSTheme.card(MSTheme.PLATE_BG, MSTheme.tint(MSTheme.TITANIUM, 0.5), 2))
-	_pause_btn.add_theme_stylebox_override("pressed", MSTheme.card(MSTheme.tint(MSTheme.RED, 0.85), MSTheme.RED, 2))
+	_strip_styles(_pause_btn)
 	_pause_btn.draw.connect(_on_pause_draw)
 	_pause_btn.pressed.connect(func() -> void: pause_pressed.emit())
 	add_child(_pause_btn)
 	_cam_btn = Button.new()
 	_cam_btn.name = "CameraButton"
 	_cam_btn.focus_mode = Control.FOCUS_NONE
-	for state: String in ["normal", "hover", "focus"]:
-		_cam_btn.add_theme_stylebox_override(state, MSTheme.card(MSTheme.PLATE_BG, MSTheme.tint(MSTheme.TITANIUM, 0.5), 2))
-	_cam_btn.add_theme_stylebox_override("pressed", MSTheme.card(MSTheme.tint(MSTheme.RED, 0.85), MSTheme.RED, 2))
+	_strip_styles(_cam_btn)
 	_cam_btn.draw.connect(_on_cam_draw)
 	_cam_btn.pressed.connect(_on_camera_pressed)
 	add_child(_cam_btn)
 	get_viewport().size_changed.connect(_on_viewport_resized)
 	Settings.changed.connect(_on_settings_changed)
 	_on_viewport_resized()
+
+
+## Pause and camera draw their own disc: the button keeps only its hit area and its press.
+func _strip_styles(b: Button) -> void:
+	for state: String in ["normal", "hover", "focus", "pressed"]:
+		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+
+
+func _process(_delta: float) -> void:
+	if not visible or _driver == null or not is_instance_valid(_driver):
+		return
+	var car: ArcadeCar = _driver.get_parent() as ArcadeCar
+	if car != null:
+		set_nitro(car.nitro_amount, car.nitro_active, car.spec.nitro_min_to_start if car.spec != null else 0.0)
+
+
+## The tank the nitro button shows. Redraws only when the ring moves a step or the state changes.
+func set_nitro(amount: float, firing: bool, min_to_start: float = 0.0) -> void:
+	_nitro = clampf(amount, 0.0, 1.0)
+	_nitro_firing = firing
+	_nitro_min = min_to_start
+	var key: int = floori(_nitro * float(NITRO_STEPS)) * 4 + (2 if firing else 0) + (1 if _nitro >= min_to_start else 0)
+	if key != _nitro_key:
+		_nitro_key = key
+		if _pad != null:
+			_pad.queue_redraw()
 
 
 ## Hides the pads and the pause button once the race is over (and lets go of any held pad), shows them again when a
@@ -280,24 +313,104 @@ func _push() -> void:
 
 
 func _on_pad_draw() -> void:
-	var font: Font = MSTheme.font("tracked")
+	var t: HudTris = _tris
+	var words: Array = []  # [text, centre x, baseline y, width, size limit, colour], drawn after the one triangle array
 	for z: int in range(1, ZONE_COUNT):
 		var r: Rect2 = _rects[z]
 		if r.size == Vector2.ZERO:
 			continue
 		var held: bool = ((_held_mask >> z) & 1) == 1
-		# At rest the big steer and brake zones draw a small chip at their bottom edge instead of the whole zone: the zones
-		# are 36 % of the screen height and their outlines ran across the player's car (the hit areas are unchanged).
-		var shape: Rect2 = r if held or z == Zone.NITRO or z == Zone.DRIFT else _chip_rect(r)
-		var fill: Color = pressed_color if held else Color(idle_color, idle_color.a * IDLE_FILL_GAIN)
-		_pad.draw_rect(shape, fill)
-		_pad.draw_rect(shape, MSTheme.RED if held else MSTheme.tint(MSTheme.TITANIUM, IDLE_HAIRLINE_ALPHA), false, 2.0)  # titanium hairline
-		var px: int = label_size * 2 if z == Zone.STEER_LEFT or z == Zone.STEER_RIGHT else label_size  # the < and > arrows are thin glyphs: they read at twice the word size
-		var text: String = _label(z)
-		while px > label_size / 2 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > shape.size.x - 12.0:
-			px -= 1  # a long word (DERRAPE, DERRAPADA) shrinks to sit inside its pad instead of clipping at the edge
-		var label_pos := Vector2(shape.position.x, shape.position.y + shape.size.y * 0.5 + float(px) * 0.35)
-		_pad.draw_string(font, label_pos, text, HORIZONTAL_ALIGNMENT_CENTER, shape.size.x, px, label_color if held else Color(label_color, label_color.a * IDLE_LABEL_GAIN))
+		var ink: Color = MSTheme.PEARL if not held or z == Zone.BRAKE else MSTheme.ACCENT_INK
+		if z == Zone.NITRO:
+			_draw_nitro(t, r, held)
+			continue
+		if z == Zone.DRIFT:
+			var rad: float = _draw_disc(t, r.get_center(), minf(r.size.x, r.size.y) * 0.5, held)
+			_icon_drift(t, r.get_center() - Vector2(0.0, rad * 0.17), rad * 1.25, ink, pressed_color if held else idle_color)
+			words.append([_label(z), r.get_center().x, r.get_center().y + rad * 0.74, rad * 1.3, ink])
+			continue
+		# The big steer and brake zones draw a plate at their bottom edge instead of the whole zone: the zones are 36 %
+		# of the screen height and their outlines ran across the player's car (the hit areas are the whole zones).
+		var plate: Rect2 = _chip_rect(r)
+		var skew: float = plate.size.y * MSTheme.SKEW_RATIO
+		t.slant(plate, skew, (brake_color if z == Zone.BRAKE else pressed_color) if held else idle_color)
+		t.outline(HudTris.slant_points(plate.grow(-EDGE_PX * 0.5), skew), MSTheme.tint(MSTheme.PEARL, 0.9) if held else EDGE_COL, EDGE_PX)
+		var c: Vector2 = plate.get_center()
+		if z == Zone.BRAKE:
+			_icon_brake(t, c - Vector2(0.0, plate.size.y * 0.12), plate.size.y * 0.56, ink)
+			words.append([_label(z), c.x - skew * 0.4, plate.end.y - plate.size.y * 0.1, plate.size.x - skew * 2.0 - 12.0, ink])
+		else:
+			_icon_chevron(t, c, plate.size.y * 0.6, -1.0 if z == Zone.STEER_LEFT else 1.0, ink)
+	t.flush(_pad)
+	var font: Font = MSTheme.font("tracked")
+	for w: Array in words:
+		var px: int = CAPTION_PX
+		while px > CAPTION_MIN_PX and font.get_string_size(w[0], HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > float(w[3]):
+			px -= 1  # a long word (DERRAPE, DERRAPADA) shrinks to sit inside its button
+		_pad.draw_string(font, Vector2(float(w[1]) - 150.0, w[2]), w[0], HORIZONTAL_ALIGNMENT_CENTER, 300.0, px, w[4])
+
+
+## The dark disc of a tapped button, lime while held. Returns its radius.
+func _draw_disc(t: HudTris, c: Vector2, half: float, held: bool) -> float:
+	var rad: float = half - FEATHER
+	t.disc(c, rad, pressed_color if held else idle_color)
+	t.arc(c, rad - EDGE_PX * 0.5, EDGE_PX, 0.0, TAU, MSTheme.tint(MSTheme.PEARL, 0.9) if held else EDGE_COL)
+	return rad
+
+
+## Nitro: a ring that fills clockwise from the top with the tank, round the bolt. Under the least charge that starts it
+## the bolt is grey, above it lime; a full tank or a firing one lights the whole disc, with a soft halo.
+func _draw_nitro(t: HudTris, r: Rect2, held: bool) -> void:
+	var c: Vector2 = r.get_center()
+	var rad: float = minf(r.size.x, r.size.y) * 0.5 - FEATHER
+	var lit: bool = _nitro_firing or _nitro >= NitroBar.FULL_EPS
+	var usable: bool = lit or (_nitro > 0.0 and _nitro >= _nitro_min)
+	if lit:
+		t.disc(c, rad, MSTheme.tint(MSTheme.ACCENT, 0.4), 12.0)
+	t.disc(c, rad, idle_color)
+	var ring_r: float = rad - NITRO_RING_PX * 0.5 - 2.0
+	t.arc(c, ring_r, NITRO_RING_PX, 0.0, TAU, MSTheme.tint(MSTheme.PEARL, 0.2))
+	if _nitro > 0.0:
+		t.arc(c, ring_r, NITRO_RING_PX, -PI * 0.5, TAU * _nitro, MSTheme.PEARL if _nitro_firing else (MSTheme.ACCENT if usable else MSTheme.TITANIUM))
+	if lit or held:
+		t.disc(c, ring_r - NITRO_RING_PX * 0.5 - 4.0, MSTheme.tint(MSTheme.ACCENT, 1.0 if usable else 0.35))
+	var col: Color = MSTheme.ACCENT_INK if lit or (held and usable) else (MSTheme.ACCENT if usable else MSTheme.tint(MSTheme.TITANIUM, 0.7))
+	NitroBar.bolt(t, c, rad * 1.02, col)
+
+
+## A heavy chevron, h tall, pointing dir (-1 left, 1 right).
+func _icon_chevron(t: HudTris, c: Vector2, h: float, dir: float, col: Color) -> void:
+	var q := PackedVector2Array()
+	for p: Vector2 in [Vector2(-0.4, -0.5), Vector2(0.0, -0.5), Vector2(0.4, 0.0), Vector2(0.0, 0.0), Vector2(0.0, 0.5), Vector2(-0.4, 0.5)]:
+		q.append(c + Vector2(p.x * dir, p.y) * h)
+	t.convex(PackedVector2Array([q[0], q[1], q[2], q[3]]), col)
+	t.convex(PackedVector2Array([q[3], q[2], q[4], q[5]]), col)
+	t.outline(PackedVector2Array([q[0], q[1], q[2], q[4], q[5], q[3]]), col, 2.0)
+
+
+## The brake sign of a dashboard, h tall: a ring with an exclamation mark between two shoes.
+func _icon_brake(t: HudTris, c: Vector2, h: float, col: Color) -> void:
+	t.arc(c, h * 0.36, h * 0.1, 0.0, TAU, col)
+	for side: float in [0.0, PI]:
+		t.arc(c, h * 0.56, h * 0.1, side - 0.85, 1.7, col)
+	t.soft(_box(c - Vector2(0.0, h * 0.06), Vector2(h * 0.1, h * 0.26)), col)
+	t.soft(_box(c + Vector2(0.0, h * 0.15), Vector2(h * 0.1, h * 0.09)), col)
+
+
+## A car seen from above, turned out of the two marks its tyres leave.
+func _icon_drift(t: HudTris, c: Vector2, h: float, col: Color, ground: Color) -> void:
+	var xf := Transform2D(deg_to_rad(38.0), c + Vector2(h * 0.1, -h * 0.1))
+	for side: float in [-1.0, 1.0]:  # the marks: two arcs that sweep away under the car
+		t.arc(c + Vector2(h * 0.46, h * 0.5), h * (0.62 + side * 0.11), h * 0.07, PI * 1.02, PI * 0.26, Color(col, col.a * 0.8))
+	t.soft(xf * PackedVector2Array([Vector2(-0.13, -0.4) * h, Vector2(0.13, -0.4) * h, Vector2(0.19, -0.28) * h, Vector2(0.19, 0.32) * h,
+		Vector2(0.14, 0.4) * h, Vector2(-0.14, 0.4) * h, Vector2(-0.19, 0.32) * h, Vector2(-0.19, -0.28) * h]), col)
+	var glass: Color = Color(ground, 1.0)
+	t.soft(xf * PackedVector2Array([Vector2(-0.13, -0.17) * h, Vector2(0.13, -0.17) * h, Vector2(0.1, -0.05) * h, Vector2(-0.1, -0.05) * h]), glass, 0.5)
+	t.soft(xf * PackedVector2Array([Vector2(-0.1, 0.18) * h, Vector2(0.1, 0.18) * h, Vector2(0.12, 0.27) * h, Vector2(-0.12, 0.27) * h]), glass, 0.5)
+
+
+static func _box(c: Vector2, s: Vector2) -> PackedVector2Array:
+	return HudTris.slant_points(Rect2(c - s * 0.5, s), 0.0)
 
 
 ## The resting look of a big zone: a chip centred on its bottom edge.
@@ -307,17 +420,11 @@ func _chip_rect(r: Rect2) -> Rect2:
 	return Rect2(r.position.x + (r.size.x - w) * 0.5, r.end.y - h, w, h)
 
 
-## Steer arrows stay as glyphs; the pedal labels go through I18n.
+## The words under the icons go through I18n; steering and nitro are icons alone.
 func _label(zone: int) -> String:
 	match zone:
-		Zone.STEER_LEFT:
-			return "<"
-		Zone.STEER_RIGHT:
-			return ">"
 		Zone.BRAKE:
 			return I18n.t("touch.brake")
-		Zone.NITRO:
-			return I18n.t("touch.nitro")
 		Zone.DRIFT:
 			return I18n.t("touch.drift")
 	return ""
@@ -325,18 +432,28 @@ func _label(zone: int) -> String:
 
 ## Two bars and no text, so the pause glyph needs no translation.
 func _on_pause_draw() -> void:
-	var s: Vector2 = _pause_btn.size
-	var bar: Vector2 = Vector2(s.x * 0.14, s.y * 0.42)
-	var y: float = s.y * 0.29
-	_pause_btn.draw_rect(Rect2(Vector2(s.x * 0.31, y), bar), MSTheme.PEARL)
-	_pause_btn.draw_rect(Rect2(Vector2(s.x * 0.55, y), bar), MSTheme.PEARL)
+	var t := HudTris.new()
+	var c: Vector2 = _pause_btn.size * 0.5
+	var held: bool = _pause_btn.button_pressed or _pause_btn.is_pressed()
+	var rad: float = _draw_disc(t, c, minf(c.x, c.y), held)
+	for side: float in [-1.0, 1.0]:
+		t.soft(_box(c + Vector2(side * rad * 0.24, 0.0), Vector2(rad * 0.26, rad * 0.8)), MSTheme.ACCENT_INK if held else MSTheme.PEARL)
+	t.flush(_pause_btn)
 
 
-## Camera glyph: a body and a lens ring, no text.
+## Camera glyph: a body, its viewfinder hump and a lens, no text.
 func _on_cam_draw() -> void:
-	var s: Vector2 = _cam_btn.size
-	_cam_btn.draw_rect(Rect2(s * Vector2(0.2, 0.32), s * Vector2(0.6, 0.42)), MSTheme.PEARL, false, 2.0)
-	_cam_btn.draw_arc(s * 0.5, s.x * 0.12, 0.0, TAU, 24, MSTheme.PEARL, 2.0)
+	var t := HudTris.new()
+	var c: Vector2 = _cam_btn.size * 0.5
+	var held: bool = _cam_btn.is_pressed()
+	var rad: float = _draw_disc(t, c, minf(c.x, c.y), held)
+	var ink: Color = MSTheme.ACCENT_INK if held else MSTheme.PEARL
+	var ground: Color = Color(pressed_color if held else idle_color, 1.0)
+	t.soft(PackedVector2Array([c + Vector2(-0.18, -0.42) * rad, c + Vector2(0.18, -0.42) * rad, c + Vector2(0.28, -0.24) * rad, c + Vector2(-0.28, -0.24) * rad]), ink)
+	t.soft(_box(c + Vector2(0.0, rad * 0.07), Vector2(rad * 1.06, rad * 0.66)), ink)
+	t.disc(c + Vector2(0.0, rad * 0.07), rad * 0.25, ground)
+	t.disc(c + Vector2(0.0, rad * 0.07), rad * 0.14, ink)
+	t.flush(_cam_btn)
 
 
 ## Same action the keyboard C key and pad Y send, so the chase camera needs no touch code of its own.

@@ -83,6 +83,86 @@ func ellipse(centre: Vector2, radii: Vector2, col: Color, segments: int = CIRCLE
 	convex(pts, col)
 
 
+## A convex polygon with a FEATHER_PX soft edge: the touch buttons and HUD plates are large shapes on a moving scene,
+## where the hard edge of convex() shows as steps. pts run clockwise on screen (y down).
+func soft(pts: PackedVector2Array, col: Color, feather: float = FEATHER_PX) -> void:
+	var n: int = pts.size()
+	var clear: Color = Color(col.r, col.g, col.b, 0.0)
+	var base: int = points.size()
+	for p: Vector2 in pts:
+		_vert(p, col)
+	for i: int in range(1, n - 1):
+		_tri(base, base + i, base + i + 1)
+	for i: int in n:
+		var a: Vector2 = (pts[i] - pts[posmod(i - 1, n)]).normalized()
+		var b: Vector2 = (pts[(i + 1) % n] - pts[i]).normalized()
+		var na := Vector2(a.y, -a.x)
+		var nb := Vector2(b.y, -b.x)
+		_vert(pts[i] + (na + nb) * (feather / maxf(1.0 + na.dot(nb), 0.3)), clear)
+	for i: int in n:
+		var j: int = (i + 1) % n
+		_quad(base + n + i, base + n + j, base + j, base + i)
+
+
+func disc(centre: Vector2, radius: float, col: Color, feather: float = FEATHER_PX) -> void:
+	var pts := PackedVector2Array()
+	for i: int in CIRCLE_SEGMENTS:
+		pts.append(centre + Vector2.from_angle(TAU * float(i) / float(CIRCLE_SEGMENTS)) * radius)
+	soft(pts, col, feather)
+
+
+## A ring (or a part of one, from angle a0 over sweep) of the given width about radius, in one strip: no beads where
+## segments meet, so it may be translucent.
+func arc(centre: Vector2, radius: float, width: float, a0: float, sweep: float, col: Color) -> void:
+	var steps: int = ceili(absf(sweep) / TAU * float(CIRCLE_SEGMENTS))
+	var clear: Color = Color(col.r, col.g, col.b, 0.0)
+	var h: float = width * 0.5
+	var prev: int = -1
+	for i: int in steps + 1:
+		var d: Vector2 = Vector2.from_angle(a0 + sweep * float(i) / float(maxi(steps, 1)))
+		var first: int = _vert(centre + d * (radius - h - FEATHER_PX), clear)
+		_vert(centre + d * (radius - h), col)
+		_vert(centre + d * (radius + h), col)
+		_vert(centre + d * (radius + h + FEATHER_PX), clear)
+		if prev >= 0:
+			for k: int in 3:
+				_quad(prev + k, prev + k + 1, first + k + 1, first + k)
+		prev = first
+
+
+## A rectangle leaning like the display face (the PLAY button's shape), skew px from bottom to top, with a soft edge.
+func slant(r: Rect2, skew: float, col: Color) -> void:
+	soft(slant_points(r, skew), col)
+
+
+static func slant_points(r: Rect2, skew: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(r.position.x + skew, r.position.y), Vector2(r.end.x, r.position.y),
+		Vector2(r.end.x - skew, r.end.y), Vector2(r.position.x, r.end.y)])
+
+
+## Outline of a closed polygon as one line of the given width.
+func outline(pts: PackedVector2Array, col: Color, width: float) -> void:
+	var pairs := PackedVector2Array()
+	for i: int in pts.size():
+		pairs.append(pts[i])
+		pairs.append(pts[(i + 1) % pts.size()])
+	multiline(pairs, col, width, true)
+
+
+## A grid of shaded cells: the columns xs carry the alphas ax, the rows ys the alphas ay, and a vertex has their
+## product. A HUD backing that fades out where it ends instead of stopping in an edge.
+func shade(xs: PackedFloat32Array, ax: PackedFloat32Array, ys: PackedFloat32Array, ay: PackedFloat32Array, col: Color) -> void:
+	var base: int = points.size()
+	for j: int in ys.size():
+		for i: int in xs.size():
+			_vert(Vector2(xs[i], ys[j]), Color(col.r, col.g, col.b, col.a * ax[i] * ay[j]))
+	var w: int = xs.size()
+	for j: int in ys.size() - 1:
+		for i: int in w - 1:
+			var v: int = base + j * w + i
+			_quad(v, v + 1, v + w + 1, v + w)
+
+
 ## Same input as CanvasItem.draw_multiline(pts, col, width, antialiased): point pairs, one segment each.
 func multiline(pts: PackedVector2Array, col: Color, width: float, antialiased: bool = true) -> void:
 	var clear: Color = Color(col.r, col.g, col.b, 0.0)

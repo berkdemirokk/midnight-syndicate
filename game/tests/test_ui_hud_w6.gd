@@ -41,12 +41,12 @@ func test_gauges_are_restrained() -> void:
 	MSTheme.set_phone(false)
 
 
-## The speed cluster: rev bar, gap and nitro cell fit its width; the nitro meter is no taller than the cluster; the
+## The speed cluster (2026-12-14: the nitro bar lies under the rev bar): both fit its width, the stack fits its height; the
 ## minimap sits wholly in the top right corner of the frame.
 func test_speed_cluster_geometry() -> void:
-	check(RaceHUD.CL_BAR_W + RaceHUD.CL_GAP + RaceHUD.CL_NITRO_W <= RaceHUD.CL_W, "the rev bar, gap and nitro cell fit the cluster width")
-	check(RaceHUD.CL_NITRO_H <= RaceHUD.CL_H, "the nitro meter is no taller than the cluster")
-	check(NitroBar.COL_W_PX <= RaceHUD.CL_NITRO_W, "the nitro column fits its cell")
+	check(RaceHUD.CL_BAR_W <= RaceHUD.CL_W and RaceHUD.CL_NITRO_W <= RaceHUD.CL_W, "the rev bar and the nitro cell fit the cluster width")
+	check(RaceHUD.CL_SPEED_H + RaceHUD.CL_GAP + RaceHUD.CL_NITRO_H <= RaceHUD.CL_H, "digits, rev bar, gap and nitro cell fit the cluster height")
+	check(NitroBar.BAR_H_PX <= RaceHUD.CL_NITRO_H and NitroBar.BOLT_H_PX <= RaceHUD.CL_NITRO_H, "the nitro bar and its bolt fit their cell")
 	var c: Dictionary = RaceHUD.gauge_centres(Vector2(1600.0, 800.0), INF)
 	var mm: Vector2 = c["minimap"]
 	check(mm.x + RaceHUD.MM_R <= 1600.0 and mm.y - RaceHUD.MM_R >= 0.0, "the minimap sits inside the top right corner")

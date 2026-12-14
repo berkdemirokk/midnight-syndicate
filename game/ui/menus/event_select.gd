@@ -23,7 +23,7 @@ const D_NEIGHBOURHOODS: int = 4  ## the Istanbul side districts (Galata, Yildiri
 const NEIGHBOURHOOD_PLACES: PackedStringArray = ["galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
 const DISTRICT_COUNT: int = 5
 const DISTRICT_KEYS: Array[String] = ["place.ortakoy", "place.maslak", "place.bogaz", "career.district.police", "career.district.neighbourhoods"]
-const ART_ASPECT: float = 1.6  ## event card art: width over height, a cropped 16:9 track frame
+const ART_ASPECT: float = 1.3  ## event card art: width over height, a cropped 16:9 track frame
 const THUMB_DIR: String = "res://assets/ui/track_thumbs/"  ## track frames from the tod_tracks capture, 640x360 JPG
 const HERO_H: float = 190.0  ## detail card art height before MSTheme.k(): the event name and place sit on it (lead brief 2026-12-11: a bigger event picture)
 const HERO_H_PHONE: float = 118.0  ## phone: 190 pushed laps and rivals below the fold; the hero meta line now carries them too
@@ -40,15 +40,16 @@ const ROW_H: float = 68.0  ## desktop card height
 const ROW_GAP_PX: float = 6.0
 const TAB_H: float = 92.0
 const LIST_W: float = 760.0
-const LIST_W_PHONE: float = 740.0  ## phone list column floor (wide phones grow it to 38 % of the screen for the event art, lead 2026-12-08): the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
+const LIST_W_PHONE: float = 790.0  ## phone list column floor (wide phones grow it to 38 % of the screen for the event art, lead 2026-12-08): the boosted type fits, and list plus detail panel stay inside a 1334x750 screen
 const EDGE_Y_PHONE_PX: float = 24.0  ## phone top and bottom margin: four 44 pt cards, tabs and header must fit 1080 px with a home-bar inset
 const TITLE_PHONE_PX: int = 38  ## unboosted: the 84 px title cost 43 px of height the cards need
 const EDGE_PX: float = 96.0
 const EDGE_Y_PX: float = 56.0
-const ACCENT_PX: int = 4  ## red left edge of the selected card, underline of the active tab
-const STAR_R: float = 11.0
-const STAR_STEP: float = 30.0
-const DETAIL_STAR_R: float = 14.0
+const ACCENT_PX: int = 4  ## accent left edge of the selected card, underline of the active tab
+const STAR_R: float = 10.0
+const STAR_STEP: float = 25.0
+const DETAIL_STAR_R: float = 16.0
+const REWARD_PX: int = 32  ## what a win pays: the figure the detail card is about
 const STAR_OFF: Color = Color(0.541, 0.580, 0.651, 0.3)
 
 
@@ -409,7 +410,7 @@ func _tab_strip() -> Control:
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		v.add_child(bar)
 		var line := ColorRect.new()
-		line.color = MSTheme.RED
+		line.color = MSTheme.SELECTED
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 		line.offset_top = -float(ACCENT_PX)
@@ -474,9 +475,9 @@ func _row(parent: Container, index: int) -> Button:
 	art.custom_minimum_size = Vector2((_row_h() - MSTheme.px(12.0)) * ART_ASPECT, 0.0)
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(art)
-	var tag: Label = _label("", "tracked", INFO_PX - 2.0, MSTheme.TEXT)
+	var tag: Label = _label("", "tracked", INFO_PX - 2.0, MSTheme.ACCENT_INK)
 	tag.name = "NextTag"
-	var tag_sb: StyleBoxFlat = MSTheme.card(MSTheme.RED, Color(0, 0, 0, 0), 0)
+	var tag_sb: StyleBoxFlat = MSTheme.card(MSTheme.ACCENT, Color(0, 0, 0, 0), 0)
 	tag_sb.content_margin_top = MSTheme.px(1.0)
 	tag_sb.content_margin_bottom = MSTheme.px(1.0)
 	tag.add_theme_stylebox_override("normal", tag_sb)
@@ -498,7 +499,7 @@ func _row(parent: Container, index: int) -> Button:
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_theme_constant_override("separation", 0)
 	h.add_child(text)
-	var name_l: Label = _label("", "bold", NAME_PX, MSTheme.TEXT)
+	var name_l: Label = MSTheme.make_label("", "bold", MSTheme.px(NAME_PX), MSTheme.TEXT, false, true)
 	name_l.clip_text = true
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # a cut name ends in an ellipsis, not mid-letter
 	name_l.custom_minimum_size.x = 0.0
@@ -508,7 +509,7 @@ func _row(parent: Container, index: int) -> Button:
 	info_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info_l.custom_minimum_size.x = 0.0
 	text.add_child(info_l)
-	var lock_l: Label = _label("", "tracked", INFO_PX, MSTheme.DANGER)
+	var lock_l: Label = _label("", "tracked", INFO_PX, MSTheme.LOCKED)
 	lock_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(lock_l)
 	var pips := Pips.make(GameState.MAX_STARS, MSTheme.px(STAR_R), MSTheme.px(STAR_STEP), MSTheme.GOLD)
@@ -713,7 +714,7 @@ func _refresh_tab(d: int) -> void:
 	_tab_name[d].add_theme_color_override("font_color", MSTheme.TEXT if active else MSTheme.TITANIUM)
 	# The lock tag takes the count line of its own tab, so it never sits next to the neighbouring tab's name.
 	_tab_count[d].text = I18n.t("event.locked") if not any_open else I18n.t("career.stars") % [get_district_stars(d), get_district_max_stars(d)]
-	_tab_count[d].add_theme_color_override("font_color", MSTheme.DANGER if not any_open else MSTheme.MUTED)
+	_tab_count[d].add_theme_color_override("font_color", MSTheme.LOCKED if not any_open else MSTheme.MUTED)
 	_tab_bar[d].max_value = maxf(float(get_district_max_stars(d)), 1.0)
 	_tab_bar[d].value = float(get_district_stars(d))
 	_tab_lock[d].visible = false
@@ -740,7 +741,7 @@ func _refresh_row(i: int) -> void:
 	(_row_btns[i].find_child("Art", true, false) as CanvasItem).modulate = Color.WHITE if open else Color(0.35, 0.35, 0.38)  # a locked event's art sits back
 	var sb: StyleBox
 	if i == _sel:
-		sb = MSTheme.edged(MSTheme.GRAPHITE_3 if open else MSTheme.DISABLED_BG, MSTheme.RED, int(MSTheme.px(ACCENT_PX)))
+		sb = MSTheme.edged(MSTheme.GRAPHITE_3 if open else MSTheme.DISABLED_BG, MSTheme.SELECTED, int(MSTheme.px(ACCENT_PX)))
 	elif open:
 		sb = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
 	else:
@@ -814,10 +815,34 @@ func _refresh_detail() -> void:
 	var thumb_file: String = thumb_path(id)
 	_hero_art.texture = null if thumb_file.is_empty() else load(thumb_file) as Texture2D
 	_hero_art.modulate = Color.WHITE if open else Color(0.45, 0.45, 0.48)  # a locked event's art sits back, as on its card
+	# First what the player decides on: the brief, what a win pays, the stars and the best time. The table that the line
+	# under the name already sums up (mode, laps, rivals) follows below the fold.
+	if not open:
+		_d_body.add_child(_note(lock_reason(id), MSTheme.WARNING))
 	if I18n.has_key("event.%s.brief" % id):
 		_d_body.add_child(_note(I18n.t("event.%s.brief" % id), MSTheme.TITANIUM))
-	if not open:
-		_d_body.add_child(_note(lock_reason(id), MSTheme.DANGER))
+	_d_body.add_child(_rule())
+	if bool(ev.get("pursuit", false)):
+		var goal: String = I18n.t("pursuit.goal.escape")
+		if ev.has("survive_s"):
+			var secs: int = int(ev["survive_s"])
+			goal = I18n.t("pursuit.goal.survive") % [secs / 60, secs % 60]
+		_stat_row(_d_body, I18n.t("career.goal_label"), _value(goal))
+	var reward: Dictionary = EventCatalog.win_rewards(id)
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
+	for part: Array in [[RaceHUD.money(int(reward["cash"])), MSTheme.GOLD], ["%s %s" % [RaceHUD.group_int(int(reward["rep"])), I18n.t("results.reward_rep")], MSTheme.TEXT]]:
+		var fig: Label = _value(part[0], part[1])
+		fig.add_theme_font_size_override("font_size", MSTheme.px(REWARD_PX if part[1] == MSTheme.GOLD else VAL_PX))
+		pair.add_child(fig)
+	_stat_row(_d_body, I18n.t("event.win_reward"), pair)
+	var pips := Pips.make(GameState.MAX_STARS, MSTheme.px(DETAIL_STAR_R), MSTheme.px(DETAIL_STAR_R * 2.4), MSTheme.GOLD)
+	pips.earned = GameState.event_stars(id)
+	_stat_row(_d_body, I18n.t("event.stars"), pips)
+	var best: float = GameState.best_time(id)
+	if best > 0.0:
+		_stat_row(_d_body, I18n.t("event.best"), _value(RaceHUD.fmt_time(best)))
+	_d_body.add_child(_rule())
 	var ch: int = EventCatalog.chapter_of(id)
 	if ch > 0 and EventCatalog.chapter_of(EventCatalog.previous_id(id)) != ch:  # first race of its chapter
 		_d_body.add_child(_note(I18n.t("chapter.%d.intro" % ch), MSTheme.MUTED))
@@ -842,24 +867,6 @@ func _refresh_detail() -> void:
 		_stat_row(_d_body, I18n.t("event.rivals"), _value(str(rivals)))
 		_stat_row(_d_body, I18n.t("event.ai"), _value(I18n.t("event.level_%d" % int(ev["level"]))))
 	_stat_row(_d_body, I18n.t("career.tod_label"), _value(I18n.t("tod.%s" % str(ev.get("tod", "night")))))
-	if bool(ev.get("pursuit", false)):
-		var goal: String = I18n.t("pursuit.goal.escape")
-		if ev.has("survive_s"):
-			var secs: int = int(ev["survive_s"])
-			goal = I18n.t("pursuit.goal.survive") % [secs / 60, secs % 60]
-		_stat_row(_d_body, I18n.t("career.goal_label"), _value(goal))
-	var best: float = GameState.best_time(id)
-	_stat_row(_d_body, I18n.t("event.best"), _value(RaceHUD.fmt_time(best) if best > 0.0 else I18n.t("hud.no_time")))
-	var pips := Pips.make(GameState.MAX_STARS, MSTheme.px(DETAIL_STAR_R), MSTheme.px(DETAIL_STAR_R * 2.4), MSTheme.GOLD)
-	pips.earned = GameState.event_stars(id)
-	_stat_row(_d_body, I18n.t("event.stars"), pips)
-	_d_body.add_child(_rule())
-	var reward: Dictionary = EventCatalog.win_rewards(id)
-	var pair := HBoxContainer.new()
-	pair.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
-	pair.add_child(_value(RaceHUD.money(int(reward["cash"])), MSTheme.GOLD))
-	pair.add_child(_value("%s %s" % [RaceHUD.group_int(int(reward["rep"])), I18n.t("results.reward_rep")], MSTheme.TITANIUM))
-	_stat_row(_d_body, I18n.t("event.win_reward"), pair)
 	_d_body.add_child(_rule())
 	_d_body.add_child(_label(I18n.t("career.rules_label"), "tracked", CAPTION_PX, MSTheme.MUTED))
 	for line: String in _rule_lines(id):

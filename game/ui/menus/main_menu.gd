@@ -31,7 +31,7 @@ const NAV_H_PX: float = 88.0  ## nav row height on desktop too: the release made
 const PLAY_H: float = 110.0  ## PLAY: the biggest button on the screen
 const TILE_H: float = 140.0  ## picture tiles, base px (x1.5 on a phone: 210)
 const TILE_PX: int = 30  ## tile caption, base px
-const PHONE_CAR_GAP_FILL: float = 0.95  ## share of the free span left of the tiles the car's width may take
+const PHONE_CAR_GAP_FILL: float = 1.0  ## the car's width over the free span right of the entries (0.95 until 2026-12-14: the hero stood small)
 ## Hero car: framed in the span left of the tile column, running this share of the screen width behind the tiles' left
 ## edge (a hero shot that bleeds under the UI).
 const PHONE_CAR_UNDER_CARD: float = 0.05
@@ -236,9 +236,9 @@ func _fit_car_gap() -> void:
 	var col: Control = _fg.get_node_or_null("NavCol") as Control
 	if col == null:
 		return
-	var left: float = (col.position.x + col.size.x) / size.x - (0.12 if size.x / size.y >= 2.0 else 0.0)  # on a wide screen the car may run a little behind the entries
+	var left: float = (col.position.x + col.size.x) / size.x - (0.12 if size.x / size.y >= 2.0 else (0.04 if MSTheme.phone else 0.0))  # the car may run a little behind the entries
 	var right: float = 0.99 - PHONE_CAR_UNDER_CARD
-	var fill: float = hero_fill(size.x / size.y) if MSTheme.phone else PHONE_CAR_GAP_FILL  # desktop framing was fine: unchanged
+	var fill: float = hero_fill(size.x / size.y) if MSTheme.phone else PHONE_CAR_GAP_FILL
 	stage.call("fit_gap", left, hero_right(right), size.x / size.y, fill)
 
 
@@ -251,7 +251,7 @@ static func hero_right(card_left: float) -> float:
 ## Share of the hero span the car may fill: PHONE_CAR_GAP_FILL on a wide phone (19.5:9), less on a 16:9 screen
 ## (1334x750), where the full share pushed the nose past the left edge as the stage orbits.
 static func hero_fill(aspect: float) -> float:
-	return PHONE_CAR_GAP_FILL * clampf(aspect / HERO_FULL_ASPECT, 0.6, 1.0)  # squared: at 16:9 the nose still left the frame at the orbit's wide-yaw end
+	return PHONE_CAR_GAP_FILL * clampf(aspect / HERO_FULL_ASPECT, 0.8, 1.0)  # squared: at 16:9 the nose still left the frame at the orbit's wide-yaw end
 
 
 ## Window or canvas size changed: the showroom and a set_backdrop() scene follow.
@@ -481,13 +481,13 @@ func _build_foreground() -> void:
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.ACCENT)
 	cap_row.add_child(_f_caption)
 	card.add_child(cap_row)
-	_f_name = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL, true, true)  # one line, shrunk to the column: two lines grew up over the car
+	_f_name = MSTheme.make_label("", "display", MSTheme.px(38), MSTheme.PEARL, true, true)  # one line, shrunk to the column: two lines grew up over the car
 	_f_name.name = "FeaturedName"
 	_f_name.clip_text = true
 	_f_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_f_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT  # right-aligned: clear of the car's front wheel
 	card.add_child(_f_name)
-	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.TITANIUM, true)
+	_f_meta = MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.TITANIUM, true)  # untracked: the line fits the column on a 16:9 phone too
 	_f_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_f_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_f_meta.max_lines_visible = 2
@@ -562,15 +562,17 @@ func _build_foreground() -> void:
 	_hint.visible = stage != null and not MSTheme.phone  # phone: dragging the car is discovered by touch
 	plate.add_child(_hint)
 
-	_version = MSTheme.make_label("", "tracked", 14, MSTheme.tint(MSTheme.STEEL, 0.7))
+	_version = MSTheme.make_label("", "body", 12, MSTheme.tint(MSTheme.STEEL, 0.55))  # the quiet corner under PLAY
 	_version.name = "Version"
-	_version.anchor_left = 0.5
-	_version.anchor_right = 0.5
+	_version.anchor_left = 1.0
+	_version.anchor_right = 1.0
 	_version.anchor_top = 1.0
 	_version.anchor_bottom = 1.0
-	_version.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_version.offset_left = -exr
+	_version.offset_right = -exr
 	_version.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_version.offset_bottom = -(ins.w + 14.0)
+	_version.offset_bottom = -(ins.w + 8.0)
 	_version.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(_version)
 
@@ -823,11 +825,12 @@ func _event_meta(id: String) -> String:
 		parts.append(I18n.t("menu.mode_time_trial"))
 	if mode != RaceConfig.MODE_DRIFT:
 		var laps: int = int(ev.get("laps", 1))
-		parts.append(I18n.t("menu.one_lap") if laps == 1 else "%d %s" % [laps, I18n.t("event.laps")])
+		if laps > 1:  # one lap goes without saying; with it the line wrapped on a 16:9 phone
+			parts.append("%d %s" % [laps, I18n.t("event.laps")])
 	var rivals: int = (ev.get("skills", []) as Array).size()
 	if rivals > 0:
 		parts.append("%d %s" % [rivals, I18n.t("event.rivals")])
-	return "  ·  ".join(parts)
+	return " · ".join(parts)
 
 
 func _money(v: int) -> String:

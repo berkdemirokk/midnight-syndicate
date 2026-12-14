@@ -50,6 +50,8 @@ const PHONE_DIST_K: float = 1.16  ## phone: the car must fit between the nav col
 const PHONE_H_OFFSET: float = 0.55  ## phone: the feature card is wider, so the car sits between the nav column and the card
 const PHONE_V_OFFSET: float = -0.3  ## phone: lifts the car clear of the name plate
 const CAR_FIT_W_M: float = 4.5  ## width a car takes on screen from the front three-quarter path (the Vampa measures 4.3 m, a 5 m saloon about 4.8 m)
+const FIT_LIFT: float = 0.04  ## fit_gap() lifts the car by this share of the screen height
+const PHONE_FIT_LIFT: float = 0.14  ## phone: more, its front wheel stays clear of the race named over PLAY
 const H_OFFSET: float = -0.55  ## frames the car right of centre (menu column on the left)
 
 const BG: Color = Color(0.018, 0.020, 0.025)
@@ -189,10 +191,11 @@ func _path_yaw() -> float:
 func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
 	var half_h: float = tan(deg_to_rad(CAMERA_FOV) * 0.5)
 	var span: float = maxf(right - left, 0.1) * fill
-	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.86, BASE_DIST * 2.6)  # 0.86: the menu hero fills about half the screen height, nose and tail in frame
+	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.78, BASE_DIST * 2.6)  # 0.78: the menu hero fills about half the screen width, nose and tail in frame
 	var vis_w: float = 2.0 * half_h * aspect * _fit_dist
 	if camera != null:
 		camera.h_offset = -((left + right) * 0.5 - 0.5) * vis_w
+		camera.v_offset = -(PHONE_FIT_LIFT if MSTheme.phone else FIT_LIFT) * 2.0 * half_h * _fit_dist
 	_update_camera(0.0)
 
 
