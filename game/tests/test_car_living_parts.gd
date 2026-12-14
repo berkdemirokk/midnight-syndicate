@@ -60,6 +60,18 @@ func test_flat_wheel_face_plates_never_glow() -> void:
 	await cleanup(_spawned)
 
 
+func test_body_tremor_only_at_speed_and_off_with_reduced_motion() -> void:
+	var old_motion: String = Settings.reduced_motion
+	var old_shake: float = Settings.camera_shake
+	Settings.reduced_motion = "high"
+	Settings.camera_shake = 1.0
+	check(CarVisual.tremor_level(120.0) == 0.0 and CarVisual.tremor_level(170.0) > 0.2 and CarVisual.tremor_level(215.0) == 1.0, "the body must sit still at 120 km/h and shiver at 170")
+	Settings.reduced_motion = "off"
+	check(CarVisual.tremor_level(215.0) == 0.0, "reduced motion off: no tremor")
+	Settings.reduced_motion = old_motion
+	Settings.camera_shake = old_shake
+
+
 func test_wing_tilts_under_braking() -> void:
 	## No catalog car ships a "wing" node any more (Lumessa has none, as its design sheet), so the behaviour is tested on a
 	## car with a synthetic wing node added to its model, bound by a CarVisual the way a model wing is bound by name.

@@ -69,15 +69,7 @@ func run() -> void:
 
 
 func _pass(scene: RaceScene, at: float, kmh: float, nitro: bool, pre: String) -> void:
-	scene.force_player_nitro(nitro)
-	_hold_ms = kmh / 3.6
-	var s0: float = at - _hold_ms * LEAD_S
-	var fwd: Vector3 = scene.track.get_tangent_at(s0)
-	var y: float = _car.global_position.y - scene.track.get_point_at(scene.track.get_progress(_car.global_position)).y
-	_car.reset_to(Transform3D(Basis.looking_at(fwd, Vector3.UP), scene.track.get_point_at(s0) + Vector3.UP * y))
-	_nitro = nitro
-	_car.linear_velocity = fwd * _hold_ms
-	scene.camera.snap()
+	_put_on_line(scene, at - kmh / 3.6 * LEAD_S, kmh, nitro)
 	var t0: int = Time.get_ticks_msec()
 	while wrapf(scene.track.get_progress(_car.global_position) - at, -scene.track.length * 0.5, scene.track.length * 0.5) < 0.0 and Time.get_ticks_msec() - t0 < 8000:
 		await cap.wait_frames(1)
@@ -88,6 +80,18 @@ func _pass(scene: RaceScene, at: float, kmh: float, nitro: bool, pre: String) ->
 		c.global_position.y - _car.global_position.y, Vector2(c.global_position.x - _car.global_position.x, c.global_position.z - _car.global_position.z).length()])
 	await cap.shot("%s_%03d%s" % [pre, int(kmh), "_nitro" if nitro else ""])
 	Engine.time_scale = 1.0
+
+
+## Puts the car on the line at s0 and holds it at kmh from there.
+func _put_on_line(scene: RaceScene, s0: float, kmh: float, nitro: bool) -> void:
+	scene.force_player_nitro(nitro)
+	_hold_ms = kmh / 3.6
+	var fwd: Vector3 = scene.track.get_tangent_at(s0)
+	var y: float = _car.global_position.y - scene.track.get_point_at(scene.track.get_progress(_car.global_position)).y
+	_car.reset_to(Transform3D(Basis.looking_at(fwd, Vector3.UP), scene.track.get_point_at(s0) + Vector3.UP * y))
+	_nitro = nitro
+	_car.linear_velocity = fwd * _hold_ms
+	scene.camera.snap()
 
 
 ## Keeps the car at the asked speed on the line, whatever the autopilot does.

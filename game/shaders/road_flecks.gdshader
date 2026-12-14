@@ -31,17 +31,17 @@ void vertex() {
 	float high = 0.04 + 1.1 * pow(h1(id + 71.0), 2.5);  // most of them low over the road
 	vec3 p = car + vec3(rel.x, -(up.x * rel.x + up.z * rel.y) / max(up.y, 0.3) + GROUND_M + high, rel.y);
 	float kind = h1(id + 113.0);
-	float leaf = step(0.6, kind) * step(kind, 0.78);
+	float leaf = step(0.54, kind) * step(kind, 0.78);
 	float puff = step(0.78, kind);
-	float wide = mix(mix(0.02, 0.06, leaf), 0.4, puff) * (0.7 + 0.6 * h1(id + 151.0));
+	float wide = mix(mix(0.02, 0.07, leaf), 0.3, puff) * (0.7 + 0.6 * h1(id + 151.0));
 	vec3 to_cam = CAMERA_POSITION_WORLD - p;
 	vec3 side = normalize(cross(fwd, to_cam) + vec3(0.0001));
-	VERTEX = p + fwd * (UV.x - 0.5) * (wide + smear_m * (1.0 + puff)) + side * (UV.y - 0.5) * wide;
+	VERTEX = p + fwd * (UV.x - 0.5) * (wide + smear_m * (1.0 + 4.0 * puff - 0.45 * leaf)) + side * (UV.y - 0.5) * wide;
 	float lateral = abs(dot(p - car, MODEL_MATRIX[0].xyz));
-	v_alpha = amount * smoothstep(0.8, 2.2, length(to_cam)) * (1.0 - smoothstep(0.36, 0.5, length(rel) / box_m))
-			* smoothstep(1.0, 1.5, lateral) * mix(mix(0.7, 0.9, leaf), 0.14, puff);
+	v_alpha = amount * smoothstep(1.6, 4.0, length(to_cam)) * (1.0 - smoothstep(0.36, 0.5, length(rel) / box_m))
+			* smoothstep(1.0, 1.5, lateral) * mix(mix(0.7, 0.9, leaf), 0.12, puff);
 	v_streamer = vec2(0.0);
-	v_shade = mix(vec3(1.0), vec3(0.62, 0.42, 0.22), leaf) * (0.8 + 0.4 * h1(id + 197.0));
+	v_shade = mix(vec3(1.0), vec3(0.52, 0.4, 0.26), leaf) * (0.8 + 0.4 * h1(id + 197.0));
 	if (INSTANCE_ID >= wake_from) {
 		float t = fract(TIME * WAKE_RATE + h1(id));
 		float turn = id + floor(TIME * WAKE_RATE + h1(id));  // a new puff each time round

@@ -49,7 +49,7 @@ func test_wet_reflection_blur_follows_roughness() -> void:
 
 
 func test_speed_streak_feed() -> void:
-	# The asphalt streaks along the road with speed: nothing up to 60 km/h, full at 200, never with reduced motion off. The
+	# The asphalt streaks along the road with speed: nothing up to 75 km/h, full at 170, never with reduced motion off. The
 	# race writes the shared road materials in steps, not every frame, and leaves them at rest.
 	var before: String = Settings.reduced_motion
 	Settings.reduced_motion = "high"
@@ -57,8 +57,10 @@ func test_speed_streak_feed() -> void:
 	var mid: float = RaceScene.road_streak_for(130.0)
 	check(mid > 0.3 and mid < 0.7, "about half at 130 km/h, got %.2f" % mid)
 	check(RaceScene.road_streak_for(200.0) == 1.0, "full at 200 km/h")
+	check(RaceScene.road_streak_for(170.0) - RaceScene.road_streak_for(120.0) > 0.5, "120 and 170 km/h must not give the same road")
+	check(RaceScene.road_streak_for(140.0, true) > RaceScene.road_streak_for(140.0) + 0.2, "burning nitro makes the road rush more")
 	Settings.reduced_motion = "off"
-	check(RaceScene.road_streak_for(200.0) == 0.0, "reduced motion off: no streak")
+	check(RaceScene.road_streak_for(200.0) == 0.0 and RaceScene.road_streak_for(200.0, true) == 0.0, "reduced motion off: no streak")
 	Settings.reduced_motion = before
 	var race := RaceScene.new()
 	var road := ShaderMaterial.new()

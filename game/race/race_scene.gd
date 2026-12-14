@@ -175,7 +175,7 @@ func _process(delta: float) -> void:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null:
 		var racing: bool = race.state == RaceManager.State.RACING and not get_tree().paused
-		_set_road_streak(move_toward(_road_streak, road_streak_for(player.speed_kmh) if racing else 0.0, delta * 2.0))
+		_set_road_streak(move_toward(_road_streak, road_streak_for(player.speed_kmh, player.nitro_active) if racing else 0.0, delta * 2.0))
 	if player != null and Engine.get_process_frames() % 20 == 0:
 		WheelSpray.update_nearest(cars, player)
 	if _warm_pending_key != "" and not RaceWarmup.last_stats.is_empty():
@@ -960,9 +960,10 @@ func _collect_road() -> void:
 			gi.layers = ROAD_LAYER_BIT
 
 
-## Share of the asphalt's speed streak (wet_asphalt speed_streak): 0 up to 60 km/h, full at 200; none with reduced motion "off".
-static func road_streak_for(speed_kmh: float) -> float:
-	return 0.0 if Settings.reduced_motion == "off" else smoothstep(60.0, 200.0, speed_kmh)
+## Share of the asphalt's speed streak (wet_asphalt speed_streak): 0 up to 75 km/h, full at 170, so 120 and 170 differ; burning nitro
+## counts as 40 km/h more. None with reduced motion "off".
+static func road_streak_for(speed_kmh: float, nitro: bool = false) -> float:
+	return 0.0 if Settings.reduced_motion == "off" else smoothstep(75.0, 170.0, speed_kmh + (40.0 if nitro else 0.0))
 
 
 ## Writes the streak to the road materials (one or two, shared by every piece) in steps of 2 %, not every frame.
