@@ -48,7 +48,7 @@ const PRESETS: Dictionary = {
 	## car filled 46 to 54 % of the frame height and 27 to 31 % of its width, its bumper lay on the lower edge, and the horizon moved between
 	## 22 and 48 % with speed. Now the camera stands 6.2 m back and comes closer while the lens opens: the car keeps its size (about a fifth
 	## of the width, whole, with road under it), the world around it stretches, and the horizon stays put ("hz_rest"/"hz_top").
-	"N": {"rest": 6.2, "top": 5.2, "height": 1.72, "look_h": -0.5, "ahead": 13.0, "fov_rest": 58.0, "fov_top": 75.0, "hz_rest": 0.42, "hz_top": 0.44},
+	"N": {"rest": 6.2, "top": 4.7, "height": 1.72, "look_h": -0.5, "ahead": 13.0, "fov_rest": 58.0, "fov_top": 75.0, "hz_rest": 0.42, "hz_top": 0.44},
 	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
 	"F": {"rest": 7.9, "top": 7.4, "height": 2.35, "look_h": 1.0, "ahead": 15.0, "fov_rest": 56.0, "fov_top": 73.0, "hz_rest": 0.39, "hz_top": 0.41},
 }
@@ -103,7 +103,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var fov_curve: float = 1.15  ## (1.35 of the top speed before 2026-12-14: the lens moved only above 200) response exponent on _speed_feel: holds the lens back a little in town
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
-@export var speed_drop_m: float = 0.2  ## (0.35 with the close rig before the evening of 2026-12-14) camera lowered by this much at speed: more road rushes under the lens (0.06 did not read)
+@export var speed_drop_m: float = 0.3  ## (0.35 with the close rig before the evening of 2026-12-14) camera lowered by this much at speed: more road rushes under the lens (0.06 did not read)
 @export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at top speed (speed_shake_level 1)
 @export var speed_shake_from_kmh: float = 120.0  ## (190 before the 2026-12-09 speed-feel lane) the speed shake and the road rumble start here and grow to the car's top speed
 @export var speed_shake_exp: float = 1.6  ## response exponent above speed_shake_from_kmh: a faint start, most of it in the last third
@@ -126,7 +126,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
 @export var nitro_kick_back_m: float = 0.7  ## (1.2 with the close rig before the evening of 2026-12-14) camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
-@export var nitro_hold_back_m: float = 0.2  ## (0.8 before 2026-12-14: with the wider lens the car got too small) camera held back this far while nitro burns (under the ignition push)
+@export var nitro_hold_back_m: float = 0.1  ## (0.8 before 2026-12-14: with the wider lens the car got too small) camera held back this far while nitro burns (under the ignition push)
 @export var steady_kick_mul: float = 0.35  ## Steady camera style: nitro FOV kick, ignition punch and launch spike at this share; no held nitro push-back
 @export var steady_speed_fov_mul: float = 0.6  ## Steady camera style: share of the rest-to-top speed FOV gain
 @export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time

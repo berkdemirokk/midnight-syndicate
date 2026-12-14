@@ -22,27 +22,27 @@ const FLICKER_HZ: float = 23.0
 const FLICKER_LEN: float = 0.05  ## length jitter from the sine; the rest of the flicker is in the shader
 const PARAM_EPS: float = 0.02  ## smaller changes of a material parameter are not written (each write re-uploads the material)
 
-@export var light_energy: float = 1.0
-@export var light_range: float = 4.0
+@export var light_energy: float = 0.5  ## 1.0 and 4 m until the night of 2026-12-14: light and pool together were a broad white beam on the road
+@export var light_range: float = 3.0
 ## Rivals build no light (CarFx): a moving OmniLight changes the pipeline class of every mesh it passes (HITCHES.md).
 @export var with_light: bool = true
 static var diag_rival_light: bool = false  ## devtools A/B: rivals keep their nitro light
 ## Blue wash on the road behind the tips while nitro burns: the lamp-pool shader (unshaded, additive, no light), so a
 ## rival's nitro reads from the chase camera without the OmniLight's pipeline cost. One quad per car.
 const POOL_SHADER: String = "res://shaders/glow_pool.gdshader"
-const POOL_RADIUS_M: float = 1.6  ## wet road
+const POOL_RADIUS_M: float = 1.2  ## wet road
 ## Dry road (day, sunset): a big saturated blue patch read as paint on the tarmac (Lane A feel pass, sunset, 2026-12-08).
 ## On a dry road the pool is small and faint; full only when wet. Colour: warm orange until 2026-12-14, but two blue-white
 ## jets over an orange blob did not belong together and the light turned the car's own tail into a glowing lamp. Pale and
 ## cool now: nearly white, so it reads as light on the tarmac and not as blue paint (and never violet, owner 2026-12-07).
-const POOL_RADIUS_DRY_M: float = 0.9
+const POOL_RADIUS_DRY_M: float = 0.75
 const DRY_POOL_MUL: float = 0.23
 const DRY_LIGHT_MUL: float = 0.2  ## 0.35 turned the whole road behind the car white at sunset, where the exposure is high (2026-12-14)
 const LIGHT_COLOUR: Color = Color(0.72, 0.85, 1.0)
 const POOL_ROAD_Y: float = -0.44  ## road level in car space (Underglow.ROAD_Y_LOCAL)
-const POOL_BACK_M: float = 0.9  ## centre behind the tips
+const POOL_BACK_M: float = 0.7  ## centre behind the tips
 const POOL_TINT: Color = Color(0.66, 0.82, 1.0)
-@export var pool_glow: float = 0.58  ## times flame_glow: the faint wash on the road keeps the strength it had at 0.35 and a flame of 1.0
+@export var pool_glow: float = 0.29  ## half of 0.58 since the night of 2026-12-14; times flame_glow: the faint wash on the road keeps the strength it had at 0.35 and a flame of 1.0
 @export var flame_glow: float = 0.6  ## HDR brightness of the jet; the core peaks near 2 times this (1.0 burned the whole jet to white)
 ## Daylight (no headlights): additive blue on a sunlit road vanished (fx_feel day 2026-12-08, the flames read as two
 ## blue dots). By day the jet burns this much brighter; at night the HDR glow carries it.
