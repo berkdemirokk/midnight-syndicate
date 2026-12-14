@@ -2,7 +2,9 @@
 
 Status: DRAFT for owner approval. Nothing here is published or entered in App Store Connect.
 Character counts are Python len() of the exact text in each block (Unicode code points, so Turkish letters count as one).
-Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (30 cars), checked on 2026-11-29. Counts are written as "40+" and "30" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
+Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (30 cars). Counts are written as "70+" and "30" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
+
+Checked on 2026-12-14 against the code (only these parts were re-checked): 73 events in game/race/events.gd (the 12 Barcelona events of game/cities/barcelona/city.json are debug-only and are not counted or promised); 7 track scenes, all in Istanbul (the old city circuit is not used by any release event); the 8 player-visible place names (game/ui/i18n.gd, keys place.*; the career map shows 9 districts, the ninth is the championship district, so the copy gives no district count); 30 cars in game/vehicles/car_catalog.gd; interface languages Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES); landscape only (game/project.godot); free 1.0 with no in-app purchases. Everything else in this file (stars, drift to nitro, replay camera, graphics presets, traffic, paint and rims) was last checked on 2026-11-29 and was not re-checked on 2026-12-14. The name "Arden Bay" was removed from everything a player sees on 2026-12-08 (owner decision) and must not appear in store text.
 
 ## Shared fields
 
@@ -31,10 +33,10 @@ Street Empire Racing
 Offline night street racing
 ```
 
-### Promotional text (170 / 170 characters)
+### Promotional text (153 / 170 characters)
 
 ```text
-Race through rain and neon at night: 40+ events of street races, drift, elimination and police pursuit across Arden Bay and three Istanbul-inspired circuits. Fully offline.
+Race through rain and neon at night: 70+ events of street races, drift, elimination and police pursuit across Istanbul-inspired districts. Fully offline.
 ```
 
 ### Keywords (89 / 100 characters)
@@ -43,12 +45,12 @@ Race through rain and neon at night: 40+ events of street races, drift, eliminat
 street racing,arcade racer,drift,nitro,night,rain,garage,tuning,police chase,offline,cars
 ```
 
-### Description (1615 / 4000 characters)
+### Description (1660 / 4000 characters)
 
 ```text
-Street Empire is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through more than 40 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
+Street Empire is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through more than 70 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
 
-Races take place in Arden Bay, a fictional port city, and on two fictional circuits inspired by Istanbul: Maslak, with its towers and viaduct, and Bogaz, a coast road with a suspension bridge. Some events run the track in reverse, and some chapters end with a boss duel.
+Races take place in fictional districts inspired by Istanbul: Ortaköy, the Bosphorus coast road with its suspension bridge, Maslak with its towers and viaduct, Galata, Yildirim, Dolapdere, Taksim and Nisantasi. Some events run the track in reverse, and some chapters end with a boss duel.
 
 Races are short and easy to read. Drift to fill your nitro, then spend it on a burst of speed when the road opens up. The controls are touch based.
 
@@ -61,16 +63,16 @@ The 30 cars are original designs, from the street starter to a hypercar. The rep
 Also in the game:
 - Touch controls, a pause menu with settings and restart
 - Graphics presets: Low, Medium and High
-- Turkish and English interface
+- Interface in Turkish, English, Spanish and Catalan
 - Progress saved on your device
 
 The game is free and runs offline. It has no accounts, no ads and no in-app purchases, and it collects no data.
 ```
 
-### What's new in 1.0 (247 characters, no fixed limit)
+### What's new in 1.0 (251 characters, no fixed limit)
 
 ```text
-First release. More than 40 events in Arden Bay and on three Istanbul-inspired circuits: races, time trials, drift, elimination and police pursuits. A garage with 30 cars, paint, rims and upgrades, a replay camera, and Turkish and English interface.
+First release. More than 70 events in Istanbul-inspired districts: races, time trials, drift, elimination and police pursuits. A garage with 30 cars, paint, rims and upgrades, a replay camera, and an interface in Turkish, English, Spanish and Catalan.
 ```
 
 ## Turkish (tr)
@@ -87,10 +89,10 @@ Street Empire Racing
 Çevrimdışı gece sokak yarışı
 ```
 
-### Tanıtım metni (161 / 170 characters)
+### Tanıtım metni (148 / 170 characters)
 
 ```text
-Yağmurlu gecede neon altında yarış: Arden Bay ve İstanbul esintili üç pistte drift, eleme ve polis kovalamacası dahil 40'tan fazla etkinlik. Tamamen çevrimdışı.
+Yağmurlu gecede neon altında yarış: İstanbul esintili bölgelerde drift, eleme ve polis kovalamacası dahil 70'ten fazla etkinlik. Tamamen çevrimdışı.
 ```
 
 ### Anahtar kelimeler (97 / 100 characters)
@@ -99,12 +101,12 @@ Yağmurlu gecede neon altında yarış: Arden Bay ve İstanbul esintili üç pis
 sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,polis,kovalamaca,çevrimdışı,araba
 ```
 
-### Açıklama (1763 / 4000 characters)
+### Açıklama (1803 / 4000 characters)
 
 ```text
-Street Empire, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 40'tan fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
+Street Empire, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 70'ten fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
 
-Yarışlar, kurgusal bir liman kenti olan Arden Bay'de ve İstanbul'dan esinlenilmiş iki kurgusal pistte yapılır: gökdelenleri ve viyadüğüyle Maslak ile köprülü sahil yolu Boğaz. Bazı etkinlikler pisti ters yönde sürer; bazı bölümler patron düellosuyla biter.
+Yarışlar, İstanbul'dan esinlenilmiş kurgusal bölgelerde yapılır: Ortaköy, köprülü sahil yolu Boğaz, gökdelenleri ve viyadüğüyle Maslak, Galata, Yıldırım, Dolapdere, Taksim ve Nişantaşı. Bazı etkinlikler pisti ters yönde sürer; bazı bölümler patron düellosuyla biter.
 
 Yarışlar kısa ve okunabilir. Drift yaparak nitro doldurun, yol açıldığında hız patlaması için kullanın. Kontroller dokunmatik ekran üzerinden çalışır.
 
@@ -117,16 +119,16 @@ Yarışları kazanarak nakit ve itibar kazanın. Nakitle araba satın alır, mot
 Oyunda ayrıca:
 - Dokunmatik kontroller; ayarlar ve yeniden başlatma seçenekli duraklatma menüsü
 - Düşük, orta ve yüksek grafik ayarları
-- Türkçe ve İngilizce arayüz
+- Türkçe, İngilizce, İspanyolca ve Katalanca arayüz
 - İlerlemenin cihazınızda kaydedilmesi
 
 Oyun ücretsizdir ve çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın alma yoktur; hiçbir veri toplanmaz.
 ```
 
-### Yenilikler (1.0) (231 characters, no fixed limit)
+### Yenilikler (1.0) (241 characters, no fixed limit)
 
 ```text
-İlk sürüm. Arden Bay ve İstanbul'dan esinlenen üç pistte 40'tan fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 30 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe ve İngilizce arayüz.
+İlk sürüm. İstanbul'dan esinlenen bölgelerde 70'ten fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 30 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe, İngilizce, İspanyolca ve Katalanca arayüz.
 ```
 
 ## Owner checks before this text is used
@@ -138,5 +140,7 @@ Oyun ücretsizdir ve çevrimdışı çalışır. Hesap, reklam ve uygulama içi 
 - Replay camera and graphics presets are listed as features; confirm they are in the shipped build.
 - The copy names no finishes, no paid paint or rims, and no car names beyond the in-game brand. Feature claims for drag mode, wheels, body kits, wraps, callsign plates and tuning dyno are not made: they are not built. GAME_DESIGN_DOCUMENT.md still lists some of them as planned modes; it needs an owner pass.
 - Sprint and drag are not sold as modes. The store copy lists the real modes (circuit races, time trials, drift, elimination, boss duels, police pursuits) and does not use the word "sprint"; the in-game event names are a separate decision (i18n).
+- The copy promises no heat levels, roadblocks, helicopters or special police units: the police mode is basic (police cars chase the player, the player escapes or is busted, some events ask the player to survive for a set time).
 - No FPS, performance, battery or device claims are made. None were measured on an iPhone.
 - docs/release/STORE_LISTING_DRAFT.md is superseded by this file and is kept only as history. Do not copy text from it.
+- Store screenshots must be landscape and captured again from the final build: the frames in docs/release/screenshots/ are outdated (docs/release/screenshots/README.md).

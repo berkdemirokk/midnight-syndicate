@@ -3,8 +3,7 @@
 Track G3 of `docs/superpowers/plans/2026-12-07-release-to-90.md`. RELEASE_CHECKLIST step 26.
 Prepared 2026-12-07. **Not run.** Run only after the final build is cut (plan week 5, Jan 5-11), one capture at a
 time (`C:\Users\berk\car race\.capture.lock`), never while another GPU job runs.
-The current 36 files in `docs/release/screenshots/` are from heads 424442c9 / c80f4566 (2026-12-01) and show the old
-car names; they are replaced, not kept, once this list is shot.
+The current 36 files in `docs/release/screenshots/` are from heads 424442c9 / c80f4566 (2026-12-01), were captured before the rename of 2026-12-08 and show removed names (the old city name in the 04 frame, old car names); they are outdated, must not be uploaded, and are replaced once this list is shot.
 
 ## Rules
 
@@ -41,11 +40,11 @@ Arguments are the ones that produced the 2026-12-01 set (`docs/release/screensho
 | 02 | `02_bogaz_night.png` | same as 01 with `--tod=night --skip=70` | Night, wet/neon reflections, a different moment from 01 |
 | 03 | `03_maslak_night.png` | `--capture=gameplay_reel --track=maslak --tod=night --car=kestrel_vanta --skill=1.0 --notraffic --mix --phone --png --fps=30 --exact --skip=50 --seconds=0.05 --size=2868x1320 --tag=hero` | Towers in frame |
 | 04 | `04_pursuit.png` (new) | a pursuit event: `--capture=gameplay_reel --track=<pursuit event track> ...` with a police car in frame. If no harness scenario puts a police car on screen, skip this shot and tell the lead; do not stage it by hand | Police car visible; nothing suggests injury |
-| 05 | `05_arden_bay_day.png` | `--capture=tod_tracks --only=city:day --phone --size=2868x1320 --preset=high` | Day city, no rival under the speedometer |
+| 05 | `05_nisantasi_day.png` | `--capture=tod_tracks --only=nisantasi:day --phone --size=2868x1320 --preset=high` | Day city street, no rival under the speedometer. The old `city` circuit is not used by any release event, so it is not a store frame |
 | 06 | `06_galata_sunset.png` | `--capture=gameplay_reel --track=galata --tod=sunset --car=kestrel_vanta --skill=1.0 --notraffic --mix --phone --png --fps=30 --exact --skip=50 --seconds=0.05 --size=2868x1320 --tag=hero` | Galata area readable |
 | 07 | `07_garage.png` | `--capture=garage` (overview, phone layout) | Real maker/model name, price shown, no empty fields |
 | 08 | `08_career.png` | `--capture=ui_event_select` | Unlocked tab selected, star display, no profile name |
-| 09 | `09_city_map.png` | `--capture=ui_district_map` | Districts with real progress; if the four new Istanbul districts are merged, they appear |
+| 09 | `09_city_map.png` | `--capture=ui_district_map` | Districts with real progress; the side districts appear once they are unlocked |
 | 10 | `10_results.png` | `--capture=evidence_career --only=results --phone --size=2868x1320 --preset=high` | Real finished race, stars match the place |
 
 Apple allows up to 10 per size class; this list uses 10 (9 if shot 04 is skipped).

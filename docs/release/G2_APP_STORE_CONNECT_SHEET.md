@@ -44,7 +44,7 @@ Answer: **"No, we do not collect data from this app"** (Data Not Collected). Tra
 Code check (grep of `game/` excluding tests):
 - No `HTTPRequest`, `HTTPClient`, `WebSocket`, TLS stream, analytics, ads or crash-reporter SDK.
 - No device id read (`OS.get_unique_id` not used).
-- Online/LAN code is off: `game/net/net_config.gd:8` `ENABLED = false`; only `--experimental-online` turns it on, and
+- Online/LAN code is off: `game/net/net_config.gd:7` `ENABLED = false`; only `--experimental-online` turns it on, and
   an iOS user cannot pass command-line flags.
 - `OS.shell_open` opens Safari for the support, privacy and Apple terms pages (`settings_menu.gd:239,245`,
   `store_menu.gd:129,132`). The app itself sends nothing.

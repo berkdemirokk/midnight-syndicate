@@ -26,11 +26,12 @@ dry export). iPad is not decided (RELEASE_CHECKLIST.md step 27).
 
 ## 3. Age rating questionnaire: corrections to docs/store/AGE_RATING.md
 
-docs/store/AGE_RATING.md says "No police pursuit is in the 1.0 feature list". That is wrong for this build:
+An older version of docs/store/AGE_RATING.md said "No police pursuit is in the 1.0 feature list". That was wrong for this build and is corrected there. Facts:
 
 - The main menu shows a POLICE PURSUIT button (`menu.pursuit`, ui/menus/main_menu.gd).
-- Career events with `"pursuit": true` run police cars and roadblocks (race/events.gd, race/race_scene.gd line 301:
-  pursuit runs when the event opts in, even with `PursuitMode.ENABLED` false).
+- Career events with `"pursuit": true` run the basic police mode: police cars chase the player, the player escapes or
+  is busted, and some events ask the player to survive for a set time (race/events.gd). Store copy must not promise
+  roadblocks, heat levels, interceptor or SUV units or helicopters.
 - Answer the questionnaire with police chases included: fictional police cars chase the player, and a bust ends
   the race with no reward. No weapons and no injury are shown.
 
@@ -42,7 +43,7 @@ Suggested answers (owner confirms each in App Store Connect; the form wording ma
 | Prolonged graphic or sadistic violence | None | No gore. |
 | Fear or horror themes | None | Night setting is atmosphere only. |
 | Simulated gambling, real gambling, contests | None | No wagers, no real-money play. Cash is earned by racing. |
-| Unrestricted web access | No | No web view or browser. LAN online code exists but stays off unless `NetConfig.ENABLED` is true or the app is launched with `--experimental-online` (net/net_config.gd); iOS users cannot pass that flag. |
+| Unrestricted web access | No | No web view or browser. LAN online code exists but stays off unless `NetConfig.ENABLED` (net/net_config.gd:7, false) is true or the app is launched with `--experimental-online`; iOS users cannot pass that flag. |
 | User-generated content, messaging, ads, loot boxes | No | None. |
 | In-app purchases | No | Owner decision 2026-12-07: 1.0 is free, no in-app purchases, store button removed from all builds (BLOCKERS B24). |
 | Profanity, sexual content, alcohol, tobacco, drugs, medical | None | None found in i18n strings or assets. Owner confirms. |
@@ -70,8 +71,9 @@ Connect's export compliance questions (RELEASE_CHECKLIST.md step 32).
 
 ## 6. Owner checks before any of this is entered
 
-- Store copy does not mention police chases. Add one honest line to the description (EN and TR) or the owner
-  accepts the omission. Apple expects the description to match the game.
+- The store copy in docs/store/APP_STORE_METADATA.md names police pursuits (promotional text, description and what's new, EN and TR). Keep it to what the basic mode shows. Apple expects the description to match the game.
+- Interface languages are Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES). The store listing text exists in English and Turkish only; the owner decides whether to add Spanish and Catalan listings.
+- The screenshots in docs/release/screenshots/ are outdated and must not be uploaded (README in that folder).
 - Bundle ID is `com.berkdemirok.midnightsyndicate` (game/export_presets.cfg:75). It was kept on purpose after the rename to Street Empire, because the iOS save sandbox is tied to the bundle id. Do not change it. Use the same ID in App Store Connect.
 - Team ID (`application/app_store_team_id`) is empty. The Godot editor refuses to export the iOS preset until it is
   set, even for an Xcode-project-only export. Owner sets it; it is not a secret, but keep signing files out of git.

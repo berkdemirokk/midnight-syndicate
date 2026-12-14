@@ -29,7 +29,7 @@ Optional **28** (toy cars, if merchandise is ever planned).
 | 1 | STREET EMPIRE RACING | Store-name candidate (20 characters) | not searched |
 | 1 | STREET EMPIRE: ISTANBUL RACING | Store-name fallback (30 characters, Apple's limit) | not searched |
 | 2 | VEXRON, BLACKRIDGE, AEROVANE, KAIROVA, RAVENHOLT, VOLTRONE, NIGHTFORGE | The seven car makers shown in the garage and store | web screen: Vexron, Blackridge, Aerovane, Nightforge "weak"; Kairova, Ravenholt, Voltrone "clear" |
-| 3 | NOCTRA, KESTREL, ARDEN BAY | Older maker/city names still used in ids, the city name and some text | not searched as marks |
+| 3 | NOCTRA, KESTREL, ARDEN BAY | Older maker and city names. Removed from everything a player sees on 2026-12-08; they remain only in internal ids and old documents | not searched as marks |
 | 3 | Model names: Phantom, Valkyr, Eclipse, Velocity, Raze, Obsidian, Pulse, Apex, Raptor, Outlaw, Havoc, Nemesis, Surge, Sovereign, Ronin, Spectre, Valiance, Katana, Shogun, Warden, Cinder, Volt, Amp, Watt | Shown next to the maker | Common words; the risk is a car maker using the same word for a car. Search them together with the maker (e.g. "Aerovane Phantom") and alone in class 12 (vehicles) on USPTO and TMview |
 
 Note "Aerovane": a 1973 GM concept car used the name. A concept name is usually not a live mark, but look for a live

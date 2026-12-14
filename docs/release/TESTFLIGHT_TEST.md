@@ -14,7 +14,7 @@ Write the result for each section into GRAPHICS_BENCHMARK.md with the device nam
 
 ## 1. FPS and frame pacing (15 min)
 1. Settings > Quality: start on LOW, then repeat on MEDIUM, then HIGH. Dynamic resolution on (default).
-2. Per preset: one full race on the Bogaz night event and one on Arden Bay (City). Watch the HUD FPS.
+2. Per preset: one full race on the Bogaz night event and one on the Maslak day event. Watch the HUD FPS.
 3. Record: typical FPS, lowest FPS you saw, and where it dipped (start grid, bridge, dense street, rain, pursuit).
 4. Pass: stays at the target frame rate on the preset you plan to ship as default; no repeated multi-second stalls. Anything that stutters: note the place and the time.
 
