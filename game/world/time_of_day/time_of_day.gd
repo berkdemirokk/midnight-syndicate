@@ -96,7 +96,7 @@ const STREET_SUNSET_SKY: Dictionary = {"zenith_colour": Color(0.24, 0.42, 0.74),
 const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 2.7,
 	"ambient_energy": 2.1, "ambient_sky_mix": 0.3, "ambient_color": Color(0.74, 0.76, 0.83),
 	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
-	"exposure": 1.0, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.96, "glow_bloom": 0.03,
+	"exposure": 1.2, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.98, "glow_bloom": 0.03,
 	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
 	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
@@ -105,7 +105,7 @@ const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color
 const NISANTASI_SUNSET: Dictionary = {"sun_elevation_deg": 21.0, "sun_azimuth_deg": 172.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.8,
 	"ambient_energy": 2.5, "ambient_sky_mix": 0.3, "ambient_color": Color(0.76, 0.77, 0.83),
 	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
-	"exposure": 1.15, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.96, "glow_bloom": 0.03,
+	"exposure": 1.42, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.96, "glow_bloom": 0.03,
 	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
 	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
@@ -116,7 +116,7 @@ const NISANTASI_SUNSET: Dictionary = {"sun_elevation_deg": 21.0, "sun_azimuth_de
 const TAKSIM_SUNSET: Dictionary = {"sun_elevation_deg": 22.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.8,
 	"ambient_energy": 2.4, "ambient_sky_mix": 0.3, "ambient_color": Color(0.80, 0.79, 0.80),
 	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
-	"exposure": 1.08, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 1.04, "glow_bloom": 0.03,
+	"exposure": 1.34, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 1.04, "glow_bloom": 0.03,
 	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
 	"road_dry_cast": Vector3(1.02, 1.0, 0.95), "road_sun_neutral": 0.8, "sett_albedo": 0.7, "sett_contrast": 1.2, "road_lamp_glint": 0.2, "road_lamp_rough_min": 0.45,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
