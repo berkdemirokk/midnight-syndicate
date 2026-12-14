@@ -118,7 +118,7 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24579,
+  "tris": 24582,
   "tris_by_node": {
    "body": 7266,
    "col_body": 90,
@@ -126,7 +126,7 @@
    "interior": 5894,
    "lights_front": 732,
    "lights_rear": 204,
-   "trim": 5157,
+   "trim": 5160,
    "wheel_FL": 1148,
    "wheel_FR": 1148,
    "wheel_RL": 1182,

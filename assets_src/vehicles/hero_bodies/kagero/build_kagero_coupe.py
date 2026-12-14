@@ -496,8 +496,9 @@ for k, sign, wall in (("F", -1.0, 0.50), ("R", 1.0, 0.62)):
         vs, fs = [], []
         n = 28
         for j in range(n + 1):
-            a = math.radians(-38 + 256 * j / n)
-            for x, rad in ((0.93, r), (wall, r), (wall, 0.0)):
+            a = math.radians(-32 + 244 * j / n)
+            low = min(1.0, max(0.0, (-4.0 - math.degrees(math.asin(math.sin(a)))) / 14.0))  # under the sill the liner draws back to its wall: its ends stood out as black shards beside the tyres
+            for x, rad in ((0.93 + (wall + 0.01 - 0.93) * low, r), (wall, r), (wall, 0.0)):
                 vs.append((s * x, sign * AXLE + rad * math.cos(a), WHEEL[k][1] + rad * math.sin(a)))
         for j in range(n):
             a, b = 3 * j, 3 * (j + 1)
