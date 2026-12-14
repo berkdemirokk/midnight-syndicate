@@ -11,8 +11,8 @@ const POOL_STRENGTH: float = 0.6
 const POOL_COLOR: Color = Color(1.0, 0.95, 0.82)
 ## Final production (2026-12-14): on the damp Bogaz road the merged spot at 80 over a 40 degree cone lit a huge white disc
 ## in the low chase view. A track may now carry its own beam in its hour row (TimeOfDay.TRACK_HOURS "headlights": energy as
-## a share of the stock beam, range_m, cone_deg, edge = spot_angle_attenuation, color). A track without an entry (Maslak:
-## the Bogaz beam left its road black), the garage and the tests keep the stock beam below.
+## a share of the stock beam, range_m, cone_deg, edge = spot_angle_attenuation, color). A track without an entry (the Bogaz beam left the Maslak road black, so
+## Maslak has its own now), the garage and the tests keep the stock beam below.
 
 @export var lamp_pools: bool = false
 @export var energy: float = 40.0

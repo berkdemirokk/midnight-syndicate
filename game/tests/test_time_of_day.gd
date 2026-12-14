@@ -380,7 +380,7 @@ func test_props_crowns_and_restore() -> void:
 	var preset_was: String = Settings.get_preset_id()
 	Settings.set_preset("high")  # Low has its own wet-night row for Maslak (0.6, round 3); this fact is the Medium/High road
 	night.apply_materials(root)
-	check(is_equal_approx(night.road_albedo_scale, 1.0), "night: Maslak road as shipped")  # was road_track_lift 1.0: same fact, new field
+	check(is_equal_approx(night.road_albedo_scale, 4.0), "night: Maslak road lifted")  # was 1.0 (the black road, finding L1)
 	Settings.set_preset(preset_was)
 	var before: String = Settings.get_preset_id()
 	Settings.set_preset("low")
@@ -415,3 +415,15 @@ func test_low_night_road_tint() -> void:
 	Settings.set_preset(before)
 	bogaz.free()
 	other.free()
+
+
+## Final production, night road: Maslak and Dolapdere lift the black night road like Bogaz, with a beam of their own, and the
+## day roads of the olive-scan districts lose the scan's hue (road_desat) like Bogaz.
+func test_night_road_and_day_hue_per_track() -> void:
+	for t: String in ["istanbul_maslak", "istanbul_dolapdere"]:
+		var path: String = "res://world/%s/%s.tscn" % [t, t]
+		check(TimeOfDay.road_tone("night", false, path) > 1.5, "%s: the Medium/High night road is lifted" % t)
+		check(not TimeOfDay.track_headlights(path, "night").is_empty(), "%s: night has its own beam" % t)
+	for t: String in ["istanbul_maslak", "istanbul_dolapdere", "istanbul_nisantasi", "istanbul_yildirim"]:
+		var d: TimeOfDay = TimeOfDay.preset("day").for_track("res://world/%s/%s.tscn" % [t, t])
+		check_range(d.road_desat, 0.8, 0.9, "%s: day road hue pulled to grey" % t)
