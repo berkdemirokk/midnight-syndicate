@@ -194,6 +194,9 @@ func _place_bollards(track: Track, preset: String) -> void:
 		mi.visibility_range_end = range_m
 		mi.visibility_range_end_margin = 10.0
 		add_child(mi)
+	# the shared stone bollards (RoadsideRhythm) stand in the same line: two posts side by side and the chain through the white one
+	for n: Node in track.find_children("rs_bollard_*", "MultiMeshInstance3D", true, false):
+		(n as Node3D).visible = false
 
 
 func _bollard_lat(track: Track, s: float, side: float) -> float:

@@ -240,10 +240,8 @@ static func _street_tree_mesh() -> Mesh:
 	for k: int in 3:
 		var b := Basis(Vector3.UP, float(k) * PI / 3.0)
 		st.set_normal((b * Vector3(0.0, 0.3, 1.0)).normalized())  # tilted up: crowns read lit from above, as Greenery
-		# trunk in two runs of the bark photo (half the stretch of one; widths match at the joint), then the crown
-		var mid_v: float = lerpf(TREE_ROOT_V, 1.0 - TREE_SPLIT, 0.45)
-		for part: Vector4 in [Vector4(0.0, TREE_TRUNK_M * 0.5, TREE_ROOT_V, mid_v), Vector4(TREE_TRUNK_M * 0.5, TREE_TRUNK_M, mid_v + 0.03, 1.0 - TREE_SPLIT),
-				Vector4(TREE_TRUNK_M, TREE_TRUNK_M + TREE_CROWN_M, 1.0 - TREE_SPLIT, 0.0)]:
+		# trunk in one run of the bark photo (a second run that started 3 % lower in the photo cut every trunk in half), then the crown
+		for part: Vector4 in [Vector4(0.0, TREE_TRUNK_M, TREE_ROOT_V, 1.0 - TREE_SPLIT), Vector4(TREE_TRUNK_M, TREE_TRUNK_M + TREE_CROWN_M, 1.0 - TREE_SPLIT, 0.0)]:
 			for c: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 				st.set_uv(Vector2(c.x, lerpf(part.z, part.w, c.y)))
 				st.add_vertex(b * Vector3((c.x - 0.5) * w, lerpf(part.x, part.y, c.y), 0.0))
