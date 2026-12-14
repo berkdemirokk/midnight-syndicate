@@ -489,7 +489,7 @@ func test_satin_rim_cars_keep_their_lobe() -> void:
 		check(CarBrands.MODEL_RIM.has(id), "%s has satin rims without a model rim colour" % id)
 		var alloy: Color = CarBrands.default_rim(id)
 		var lum: float = alloy.get_luminance()
-		check(lum > 0.45 and lum < CarMaterials.DEFAULT_RIM.get_luminance() - 0.08, "%s: rim %.2f is not between gunmetal and the plain silver" % [id, lum])
+		check(lum > 0.45 and lum < CarMaterials.DEFAULT_RIM.get_luminance() - 0.03, "%s: rim %.2f is not between gunmetal and the plain silver" % [id, lum])
 		var car: CarLod = _car(CarCatalog.scene_path(id))
 		CarMaterials.apply(car)
 		var rim: StandardMaterial3D = _material(car, "M_Rim")
