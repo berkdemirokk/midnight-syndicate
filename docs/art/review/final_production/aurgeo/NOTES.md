@@ -64,14 +64,20 @@ prepare-step counts plus one later delta and were about 1 % low at LOD0, 8 % at 
 ## Evidence
 
 Capture harness, desktop RTX 5060 Ti, preset high, 1920x1080: `car_studio_any --car=bosfor_yildirim
---factory-paint` (16 shots) and `garage_aaa --mode=desktop --cars=bosfor_yildirim` (5 shots). One baseline pass and
-three passes on the new front; every run ended with errors=0. The sheets show the baseline on the left and the final
-in-place build on the right, same camera marks:
+--factory-paint` (16 shots) and `garage_aaa --mode=desktop --cars=bosfor_yildirim` (5 shots). One baseline pass,
+three passes on the new front and one phone-profile garage pass of the final build; every run ended with errors=0.
+The before/after sheets show the baseline on the left and the final in-place build on the right, same camera marks:
 
 - `studio_before_after.jpg`: nose close-up (the scenario has no straight-on front mark), front 3/4, side, rear 3/4
 - `garage_before_after.jpg`: garage front, overview, close-up
 - `front_close_crop_before_after.jpg`: crops of the garage front and close-up at native resolution
 - `lights_lods_before_after.jpg`: lights on (rear), hero 3/4, LOD2 forced close from the front and the rear
+- `garage_phone_profile_after.jpg`: the final build in the garage with the phone layout and the phone detail profile
+  (`garage_aaa --mode=phone --phone-profile`, 2796x1290, front and close-up). Rendered on the desktop GPU: it shows
+  what the phone profile draws, it is not an iPhone result. No baseline was captured for this view.
+
+LOD1 to LOD3 were also looked at up close in a Blender clay preview of the final files (the engine marks for LOD1
+and LOD2 are at their switch distances, and only LOD2 has a forced close mark).
 
 ## What still looks wrong
 
@@ -79,7 +85,11 @@ in-place build on the right, same camera marks:
   garage light; the core and the blade read white.
 - Small dark wedges at the top of the two keel pillars, where they meet the nose. The base mesh has messy small
   faces there (corner normals 42-61 degrees off, one flipped sliver) that the black chin shade used to hide.
-- LOD2 keeps a closed keel and its crumpled shell; LOD3 keeps the old fascia shape apart from splitter and lens.
+- LOD1 (clay preview): a wavy highlight on the coarse nose roll above the centre slot.
+- LOD2 keeps a closed keel and its crumpled shell, and its single vane also crosses body-colour parts of the keel;
+  LOD3 keeps the old fascia shape apart from splitter and lens.
+- The collection thumbnail `game/assets/ui/car_thumbs/bosfor_yildirim.png` shows an older front. It was already out of
+  date before this change (no splitter at all) and belongs to the UI thumbnails record, not to this lane.
 - The two small three-slit hood vents and the light hood shut lines come from earlier steps and are unchanged.
 - Under the car the splitter's rear 5 cm overlaps the under-tray's front edge (4 mm apart in height). No camera
   above the floor sees it.
@@ -90,7 +100,7 @@ in-place build on the right, same camera marks:
   lit by day is not proven by a render.
 - A clean rebuild from the source model through prepare and all six post steps. The new step was run alone, with
   the pipeline's own command, on the committed GLBs.
-- Phone profile and a real iPhone.
+- A real iPhone (the phone-profile render above comes from the desktop GPU).
 
 ## Tests
 
