@@ -235,7 +235,19 @@ jobs:
             echo "- import time: $(( (t1 - t0) / 60 )) min $(( (t1 - t0) % 60 )) s"
             echo "- reimport lines: $n"
           } >> "$GITHUB_STEP_SUMMARY"
-          "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa"
+          # Not --headless: the shader baker needs a real renderer (Godot docs, "Pipeline compilations"). Every build up to 54 was
+          # exported headless, so the phone had to translate and compile each shader itself, at launch and in the middle of races.
+          baked=0
+          for drv in metal vulkan; do
+            "$GODOT" --audio-driver Dummy --rendering-method mobile --rendering-driver "$drv" --path game \
+              --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" > "$RUNNER_TEMP/export_$drv.log" 2>&1 || true
+            baked=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -c "Storing File: res://.*shader_cache" || true)
+            echo "driver $drv: $baked baked shader files"
+            perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -iE "Metal|Vulkan|OpenGL|shader|error" | grep -v "Storing File" | head -40 || true
+            [ "$baked" -gt 0 ] && break
+          done
+          echo "- baked shader files in the pack: $baked ($drv)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$baked" -gt 0 ] || { echo "::error::No baked shaders in the pack: the phone would compile all of them"; tail -60 "$RUNNER_TEMP/export_$drv.log"; exit 1; }
           ls -la build/ios
           # Godot 4.7 does not emit NSPrivacyTrackingDomains or NSPrivacyCollectedDataTypes: add both (empty = no tracking, no data collected).
           f=$(find build/ios -name PrivacyInfo.xcprivacy | head -1)
