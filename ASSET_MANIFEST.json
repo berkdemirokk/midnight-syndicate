@@ -3108,7 +3108,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 836780,
-      "sha256": "6c3f3623b38aee34ac242147448433e363891d7ea2afeb81e319a676f6056c80",
+      "sha256": "7407ea1a2a1e317f5aeae48f5387e6099c7325f85d4d4e1dc29ea1e10aab17a0",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
@@ -3124,8 +3124,8 @@
       "tris": 5857,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 275700,
-      "sha256": "36e0fd3211cd41e48b8882f2da6dfd1af9aedb1e9ccaa88d29fb0fe9fe7e0df1",
+      "bytes": 369440,
+      "sha256": "a55263e2650ff146aa1a5d38cd8c877bc1a057dbac2ec2a68c1907b3db41f2d6",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
@@ -8776,7 +8776,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1019620,
-      "sha256": "cc90efbecf246592a2e56595857891abe9a4d6224803501209bf547a8eadc10c",
+      "sha256": "fe99fe441961b608ad4c8e081b0bd6c9de9585e1618b5d1e325a9deb2990bb11",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8792,8 +8792,8 @@
       "tris": 7886,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 438564,
-      "sha256": "586eff924ce968b36d0a5b8a779d63a0678506d6e1a870b8658e59e92cb47b6d",
+      "bytes": 529032,
+      "sha256": "0ca5e5b00f7de15ebb4104f544145904ec4a4f6386db9c58a4c052150dfca74b",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8844,7 +8844,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 961572,
-      "sha256": "fc2a393082c0cbc93e25d9b627564e9e8802af0c5c0887a5e0cc64acce47dfae",
+      "sha256": "a969df006f20c09d4bd1594edf16d4e8ddfb576f1288d28cd3c377961972d550",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Blackridge Ironclad). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8860,8 +8860,8 @@
       "tris": 6403,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 317928,
-      "sha256": "059ca1a4e5ae8a7273af16cd9ea95de6194a565fd5505e1c9687607b9f4a52fb",
+      "bytes": 360480,
+      "sha256": "9809bb762dbaa27daceb9a64d38f0c4d36572fdc9f948ffa82124a9c9cf5b746",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Supercharged Street Machine\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Blackridge Ironclad). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8912,7 +8912,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1099068,
-      "sha256": "6ded720bfbf2f2e748eaf1cc7310833abf903c19febd5a84f30c5df84e45c71a",
+      "sha256": "9cfc3ba8fad3cd2d28bd164cc02a86740dbe1b4101e1d35234b4d32ba01e3b6a",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Rally Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Vela). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -8928,8 +8928,8 @@
       "tris": 7928,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 425676,
-      "sha256": "a6fbe86f2e7a3189b90f64f201e53c1106160887a63b254177e1181565a70b04",
+      "bytes": 492204,
+      "sha256": "d8dc00ed29c756b826220bc493c78d5eabfa46776191d1e143b4efc4fdb323d2",
       "test_result": "pass",
       "added": "2026-11-27",
       "notes": "\"Rally Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Noctra Vela). Downloaded 2026-11-27; it replaced the project-made model of that car."
@@ -9767,7 +9767,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 889132,
-      "sha256": "13c52c15de9dc45d0c865ee6e4dda25a5f4ba776dbf8899def80c3b319471bd8",
+      "sha256": "16987cd4d08d3adfb430d9b147048e595158823749bf8cfa12f2abcba8d14d9d",
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
@@ -9783,8 +9783,8 @@
       "tris": 6784,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 219356,
-      "sha256": "3cc9662e77c07097c73a64fb3219bc7a1ea460cb43fc887ada6c41e65bb518ea",
+      "bytes": 254996,
+      "sha256": "53c60a453ecf95da92b17d86130a61346e3c23e1976c0cb050786303e6ffd1a6",
       "test_result": "pass",
       "added": "2026-12-11",
       "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
@@ -9835,7 +9835,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1101832,
-      "sha256": "b538d772951111c8561e1ceb0eae480330abb649b1465fcedd9795cc2b737679",
+      "sha256": "f882c9975be9cfaf323c185ac416bfe3998001987083704595eeee2a9d37c8cf",
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26."
@@ -9851,8 +9851,8 @@
       "tris": 7256,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 391844,
-      "sha256": "47b9f395fac8a80f4523b77a0f6633c33e10eb7a32c2baa9b58a41b6bf9ffdf9",
+      "bytes": 468600,
+      "sha256": "c300453b2b0d3b362d66227f397067194fb7d7b81fa9bef28ec5953f90ae8b4f",
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26."
@@ -9937,7 +9937,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1018716,
-      "sha256": "a2ac9e41f1b83d872e7d03e3a4cd7bbc527f14548648c10d3da5c21a581de4e8",
+      "sha256": "151bbf156f1c4e35d7996aff0d9f8e8a73b0ff7939713c8884d67d21c590fad8",
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26."
@@ -9953,8 +9953,8 @@
       "tris": 7412,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 411404,
-      "sha256": "193fa42eff3464b86242d924a4ff891faff00735931fa5dfac8da08d74970a0f",
+      "bytes": 523648,
+      "sha256": "46f64df30e8ff6d6e96fab422adb3f0f461fc52ec5ec02a038ac9e81c84be389",
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26."
@@ -10022,7 +10022,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1025088,
-      "sha256": "65062bbdcda42c19dc935b844f61722718986128aa0ebf127024eac098928f97",
+      "sha256": "d9c5894f610a733cdb50418113749e0bac2819e61041fcdaff41e91d5a93ff22",
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26."
@@ -10038,8 +10038,8 @@
       "tris": 6352,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 329712,
-      "sha256": "b3e52b013fa0fbab6c9b6bbb27112b0da5689e7947d8a1747b99b829d5e444a5",
+      "bytes": 375332,
+      "sha256": "0465be302495c2bbcf82d6d7c749c533dd711eff46ad6f3333941928b2a1da20",
       "test_result": "pass",
       "added": "2026-11-26",
       "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26."
@@ -10107,7 +10107,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1159900,
-      "sha256": "f2e524795d43a6d2796a1c62992fb290ad131a60bc66ea05e82fdd54645cc40a",
+      "sha256": "4e281eda711b7fb51f81532209c27e44b433b40b82a85df049c4404fead16bb7",
       "test_result": "pass",
       "added": "2026-12-12",
       "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
@@ -10123,8 +10123,8 @@
       "tris": 8268,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 448996,
-      "sha256": "ffffe3da94a6894ca7768a500df46b638dff32ef75b506eaba6cf949d7911915",
+      "bytes": 552808,
+      "sha256": "d32f88051bc5b9b72e2f3f2ca1a7bb9465707ac1dc825b3fa0b4d7fcfb7ce7a5",
       "test_result": "pass",
       "added": "2026-12-12",
       "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
@@ -12965,7 +12965,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 1090804,
-      "sha256": "f145872f666f28798b41c6bb33bf157ae33eadbeaffd20a071993f9b5a6464a5",
+      "sha256": "7710c4da9d3faa9b110f92e63894de7f6e5c05d444c7e83acd51df1b13c46239",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"EV Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Kıvılcım). Downloaded 2026-11-28."
@@ -12981,8 +12981,8 @@
       "tris": 8007,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 420324,
-      "sha256": "77528755141c911427fb25ba7c31655bf12d8c81d31fa4f344acad3720a96786",
+      "bytes": 498680,
+      "sha256": "8e0e832ebcfc090cb9767b8856d61c4943e1283edeec88775adf5b8863879d3f",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"EV Hatchback\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Kıvılcım). Downloaded 2026-11-28."
@@ -13050,7 +13050,7 @@
       "texture_sizes": {},
       "material_count": 9,
       "bytes": 939864,
-      "sha256": "a111bb9b61c2fc6ffc3bd7e4ce1e2e0cc53313b90cc03a16796e7c3b7b448f0e",
+      "sha256": "4d2fd53bdfca3508f98ac49743d9dc46e86fe2232d921c094e1dfd808b919f1f",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28."
@@ -13066,8 +13066,8 @@
       "tris": 6850,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 393824,
-      "sha256": "c7c2b467f1a8e431090f33b37684b6bcd94abe2e84a67b1fbf6023a368edde30",
+      "bytes": 489800,
+      "sha256": "72398766e418f08659fcde886f2f5875b5b2acc957961b7ae94a6a2e36e9c950",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pocket Rocket Hatch\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Bosfor Serçe). Downloaded 2026-11-28."
@@ -13135,7 +13135,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 1027672,
-      "sha256": "861a04b33d9c387067b0b1b8cf2893f69608684d04ec49398151233951703f63",
+      "sha256": "661ab097c62f62c17d84bc14e56bced07d7ac718afac80706c267753addf5bdf",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Blackridge Hardline). Downloaded 2026-11-28."
@@ -13151,8 +13151,8 @@
       "tris": 7599,
       "texture_sizes": {},
       "material_count": 9,
-      "bytes": 374048,
-      "sha256": "29818b3484e9a74b00ec8cb0e8c13c1304c926a89124daf7348fccb68da73fb1",
+      "bytes": 414680,
+      "sha256": "7f4b4f851ba0ed20025418e4113038678797a7d10cd753ad834c26ad8cbdd48c",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Ram-Air Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Blackridge Hardline). Downloaded 2026-11-28."
@@ -13220,7 +13220,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 1016508,
-      "sha256": "ff112d9c1d5f9151755cbbb11fa5e99e84f0192a22da6e256159734ca45a098e",
+      "sha256": "bb4f989bb9a8ba144caa6ff1f91e85d24e088d9c6dd1dbaa0412ead5a3a55965",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Blackridge Stampede). Downloaded 2026-11-28."
@@ -13236,8 +13236,8 @@
       "tris": 7439,
       "texture_sizes": {},
       "material_count": 9,
-      "bytes": 364248,
-      "sha256": "8adf7256209c7202374873ebecca2b54a82f9d58870fef072d5864dd2951644b",
+      "bytes": 404880,
+      "sha256": "0163b284bf341e10a172a82c7ba16af720949e32d1dc3ccd7b73269a3b65d7ef",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Shaker Hood Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, plate, renamed in game (Blackridge Stampede). Downloaded 2026-11-28."
@@ -13288,7 +13288,7 @@
       "texture_sizes": {},
       "material_count": 9,
       "bytes": 1310440,
-      "sha256": "39013b54dad65909d690163db706ccf383a3aa3633526d09c78043c787b28835",
+      "sha256": "d664240d274f355dd36724932ee2cc2564693aede701b9f68e5334679f56a2f9",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13304,8 +13304,8 @@
       "tris": 6945,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 439440,
-      "sha256": "6990c2b2a6322f05ca7a3e51160af8af69189e0238f37c822beb7c6c91ee039f",
+      "bytes": 554516,
+      "sha256": "afe144bf04930341771781e551de63c733942323c601697dcd5c930503165250",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13356,7 +13356,7 @@
       "texture_sizes": {},
       "material_count": 9,
       "bytes": 1296012,
-      "sha256": "da95e8a28e62fb882f6902994e213ddabc9035005d1f4a69b0893c0bdb8f8326",
+      "sha256": "82839f4ebb1f4fd152826a8b5279fffc87be1d2ea48932ca6a1aded8dc354616",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13372,8 +13372,8 @@
       "tris": 6510,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 414224,
-      "sha256": "953a8bfd4617366d9f1c6777228b82abede54063ce5f41bff341d661c9b66e3d",
+      "bytes": 470356,
+      "sha256": "cd659432cd15ce6968bcfc6887e857326292f4036bc97d53cb96459674cae981",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13424,7 +13424,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1017224,
-      "sha256": "86dab562dcf92e08da167b426446dde40d24f5b3b96432723dfb28c7d1412732",
+      "sha256": "180e5eb38f091aa60db0cd364986cdcdf87e6ae16ba9ad0fcfb0a76e9bff3426",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13440,8 +13440,8 @@
       "tris": 6887,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 417084,
-      "sha256": "f1eed92b79c5f6cf58962eee59eaa53a33e9f08e673c0b8a7c50afe1c158209a",
+      "bytes": 467568,
+      "sha256": "9681aa8024412351c50c1eac62ce28b1b32d0796f36ed15799f721a201a1b508",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
@@ -13492,7 +13492,7 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 1804388,
-      "sha256": "3d8f1b4633f9ca2448afdb91e3b93a3cd037c83cbcb3e0778aff59ff9853826a",
+      "sha256": "b75470d78978f869471df5500ca06d56edddce95549764c87209bf4ff55c1ce7",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Police Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, livery text panels painted body colour, front plate as a dark recess, renamed in game (Polis Devriye). Downloaded 2026-11-28."
@@ -13508,8 +13508,8 @@
       "tris": 10634,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 663224,
-      "sha256": "d20f6104d6a0185c8817ff9f33cbe83a51bc32049f69172d4fb870b61e3e6ba8",
+      "bytes": 723004,
+      "sha256": "e9d9dcb0a0d8de6baf6a352929b64fc05c5f08bd8cd51db466b999ff1344eed5",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Police Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, livery text panels painted body colour, front plate as a dark recess, renamed in game (Polis Devriye). Downloaded 2026-11-28."
@@ -13543,7 +13543,7 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 1714336,
-      "sha256": "3e0b6f71b9b3887f678f2002087051c1fd67261a89b14a8be1cc792b858187cb",
+      "sha256": "367bd65f7becc37fa75f60ddea90e54c56c2aa9eceec67f83c4c0be714efae8a",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pursuit Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, livery text panels painted body colour, front plate as a dark recess, renamed in game (Polis Takip). Downloaded 2026-11-28."
@@ -13559,8 +13559,8 @@
       "tris": 10976,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 690468,
-      "sha256": "99fd6f7ca1ca0de074989ff50c7f6c6461d28742b9e198754924292bb14a84bf",
+      "bytes": 773228,
+      "sha256": "7370cf4473791a8a30c13cb555b8d99e965459ec782a2c4bf975e633e00184fb",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Pursuit Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, livery text panels painted body colour, front plate as a dark recess, renamed in game (Polis Takip). Downloaded 2026-11-28."
@@ -13594,7 +13594,7 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 1966884,
-      "sha256": "26de1a1c3ca9b960fd98c2194638debe3aa24f32ff8b0d020d37b0d698399ea9",
+      "sha256": "6d3ff792d359b4e73db44b66b24342dfcae0c37d7eb5d1d9526a6b6d10b797fe",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Police SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, livery text panels painted body colour, front plate as a dark recess, renamed in game (Polis SUV). Downloaded 2026-11-28."
@@ -13610,8 +13610,8 @@
       "tris": 10584,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 618792,
-      "sha256": "919992f46eb9e83e14242f8969d3d792c08144e1c3b06b729bab0eb84e93cd41",
+      "bytes": 677548,
+      "sha256": "8feea2abe694890e1958d71e19ce222c55f8c9440498dd025a96bf4ba53c353a",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Police SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, livery text panels painted body colour, front plate as a dark recess, renamed in game (Polis SUV). Downloaded 2026-11-28."
@@ -13813,7 +13813,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 552712,
-      "sha256": "86c20f98a71e1bf0f3279480a1c66ffab23d4ddca151f88378a6127f7bb0ae94",
+      "sha256": "9884563dd9428f830e00dfbfc0706cd575e626f88826933a7ed233bee867a0b8",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Boattail Speedster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Kartal). Downloaded 2026-11-28."
@@ -13829,8 +13829,8 @@
       "tris": 2959,
       "texture_sizes": {},
       "material_count": 10,
-      "bytes": 164868,
-      "sha256": "388f7cedbcb51bd7a8fad02c85d1fb0cbe61f83c8bf8351d9a6f95862245c87d",
+      "bytes": 193568,
+      "sha256": "5f189b73fa4e01433a5654b3e982bb26c01b0a93e1719faa17c64d14ad482a79",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Boattail Speedster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Kartal). Downloaded 2026-11-28."
@@ -13881,7 +13881,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 568972,
-      "sha256": "75b1985181c4522388ef70dd13ce844df5c7ce0b363578f34d2bac18ec07aeed",
+      "sha256": "d9e5fc22a75560d5ba14dabd3252dee78edff3945e50b73ee5d9e921637f3951",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Roadster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Lale). Downloaded 2026-11-28."
@@ -13897,8 +13897,8 @@
       "tris": 2547,
       "texture_sizes": {},
       "material_count": 10,
-      "bytes": 166408,
-      "sha256": "c78ab1d0ba4f46071c95a0ff9120f5b7935af6c8c62685b2c7d1f8d21010be02",
+      "bytes": 195376,
+      "sha256": "fa93f44cb753f11d72d4f1e75c67de3ddc90a58bf9d6ece6afcbdd5a8ade5253",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Roadster\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Lale). Downloaded 2026-11-28."
@@ -13949,7 +13949,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 582316,
-      "sha256": "0245b3af221b74236abccb4b6ba05c398b908ebcc02f243e6ed5502111b996e8",
+      "sha256": "59b0ab2f86165eeae05218fd8e4d57e3d9c0f9cd19e53ba8a3af4ae3c10b879d",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Galata). Downloaded 2026-11-28."
@@ -13965,8 +13965,8 @@
       "tris": 3009,
       "texture_sizes": {},
       "material_count": 10,
-      "bytes": 170916,
-      "sha256": "81090823b47c9e8cc6d0ba485cb5e9a40b9d636f34aa95dcd4a4a199dec7bc89",
+      "bytes": 199124,
+      "sha256": "54e8512d8aa010b34d85669b46c551787dcea508fb176b93f0d37791139a1bf3",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Galata). Downloaded 2026-11-28."
@@ -14017,7 +14017,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 549020,
-      "sha256": "b74bcfc43374af5dd2f1674dc8dee6b3fa664a209ef8f57e8da3750b6c04a58e",
+      "sha256": "da68c61f05704401e4dd6097defd27253772fe48b2a302ac759f4c9ab544e4c9",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Convertible\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Moda). Downloaded 2026-11-28."
@@ -14033,8 +14033,8 @@
       "tris": 3154,
       "texture_sizes": {},
       "material_count": 10,
-      "bytes": 192092,
-      "sha256": "126833191f3727ee2e7673a7e2c7e49e220ff4dae15f4a4aee85d67a1de6dd7b",
+      "bytes": 238764,
+      "sha256": "51a561dafb1f69736eee735590e97897ceea004a36b5bfe9a30054ed60f27648",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Vintage Convertible\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Moda). Downloaded 2026-11-28."
@@ -14085,7 +14085,7 @@
       "texture_sizes": {},
       "material_count": 10,
       "bytes": 570412,
-      "sha256": "b7bb70219eb5c1f0386c708232b905f7af4c0aafc9f6769aed826c899083cb84",
+      "sha256": "9de232ccd533ca5e5076f609dd0809179030da42cfae9efabf0bdf2c9dc2c1b5",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Touring Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Pera). Downloaded 2026-11-28."
@@ -14101,8 +14101,8 @@
       "tris": 2902,
       "texture_sizes": {},
       "material_count": 10,
-      "bytes": 187932,
-      "sha256": "074e22172055288d4002c9d2b8afb2435956ef0825c04cb4ea13e6aadfaa6796",
+      "bytes": 228608,
+      "sha256": "64fa8c4b8dd6e788e051f289c28bbd1a8d9642c3f6d2f932e5a233c17d1b33da",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Touring Car\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Pera). Downloaded 2026-11-28."
@@ -14153,7 +14153,7 @@
       "texture_sizes": {},
       "material_count": 11,
       "bytes": 556560,
-      "sha256": "c88e07d40e8f5c894acd3f8b4a704e88960258030d3241044f75660fbfa45e84",
+      "sha256": "f7bff19748671637e5e726eb523001e1b13b39ee04fe6f4af3eb3f0547e756f9",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28."
@@ -14169,8 +14169,8 @@
       "tris": 3389,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 208968,
-      "sha256": "367f480870121d68ac53ddd22c5da2956d6b05a088ef143d0f619c12f46de215",
+      "bytes": 253984,
+      "sha256": "963e25684a4171f3fada5a30cda9d1306517bcbc65bd96ed6ae59c3d1cb0e358",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "\"Woodie Wagon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged, LODs, rear plate added, plate, renamed in game (Bosfor Sahil). Downloaded 2026-11-28."
@@ -14476,7 +14476,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1108044,
-      "sha256": "4609e00b0012b309988ff645a6b7171d58c14bc0bbd09c67fb272693e165a238",
+      "sha256": "134b9b6ac20cf0f5cb57f4fc81425a1d69718c0a403ea90a377bd37d7f30342d",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
@@ -14492,8 +14492,8 @@
       "tris": 6684,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 346296,
-      "sha256": "c626d3b3339b8286d9663e11e52d4d0da513fa2802f88bb996daeca405c0e555",
+      "bytes": 413980,
+      "sha256": "17bfa3a8a03bc556bb8e9d45ccb16d24cf6da05fba772671aaef83451038141a",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
@@ -14588,7 +14588,7 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 832888,
-      "sha256": "48cb395f98cae37f8524c749c03195808cf3e8f151d2589e6c3dfc236553ea78",
+      "sha256": "8af21bc5677152baac4db6389f6903e0e429f7be4c46e29b21d77e1d7d76bbfd",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
@@ -14604,8 +14604,8 @@
       "tris": 3359,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 157464,
-      "sha256": "546304fa204fbdac97394325335601ee0593ab9f510d1dbdc9440281612d3ec5",
+      "bytes": 203640,
+      "sha256": "6696e018d3c2378abe42e63278f415d638aa188b3255a83f1c4a5a3543c3213e",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
@@ -14678,7 +14678,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 864964,
-      "sha256": "5a000fb7dc0f3421ad7b59ed48610f76fb5dfdaf457b16b947cfb29248ec95d5",
+      "sha256": "0ae6704c343c197eb3f9165fbccf456584c758bb0d2ba57d248ff3fc4f79a09d",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
@@ -14694,8 +14694,8 @@
       "tris": 6062,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 383308,
-      "sha256": "2d55af75bf35481efefac49b512b4aab29ffebef2e58204c1cdf1056ee8b5c10",
+      "bytes": 493324,
+      "sha256": "034d9f281698a40e1746e37f0c4bc6951aef5157a8108abe4d10bd32f6287cf9",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
@@ -14768,7 +14768,7 @@
       "texture_sizes": {},
       "material_count": 11,
       "bytes": 922056,
-      "sha256": "164a5a2d2df30430ee4a2a54aa4f2700bd32c06318f5d495da28aa219bf27230",
+      "sha256": "9d9744e7d81c002f14417bee121fa4e22469ab4fa18daf379db9afc411ad0b8b",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg)."
@@ -14784,8 +14784,8 @@
       "tris": 5900,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 248112,
-      "sha256": "3cccb7442d7515b811ef5ab2aa9242fbcdecec48df84fdd907d99f42d7b94553",
+      "bytes": 287004,
+      "sha256": "15db6c2f623d94b009b05b98e7d781d422caf8dfcad6fe2ed9384d5935f53f8d",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg)."
@@ -14858,7 +14858,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 743684,
-      "sha256": "3e3e0743b20c64e5873224eb1b4cb56f8dd3485c2440b44cc49ed25c7e56852d",
+      "sha256": "d3a109ad74803843ca802731adddf81928e631ed9391f099a8722b40f300099e",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Bosfor Vali). Downloaded 2026-11-29."
@@ -14874,8 +14874,8 @@
       "tris": 6263,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 244932,
-      "sha256": "58fc8b5d52c3b4d73541802c8dc79a22f54d1fbd6f1fb5cbd309b0dd4276e38c",
+      "bytes": 278528,
+      "sha256": "177ba368b69fc714e859eabfe3646e2ed14a06b87e18b2892a15a6c9833230d4",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sedan Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Bosfor Vali). Downloaded 2026-11-29."
@@ -14931,7 +14931,7 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 2177076,
-      "sha256": "385d810a256104f060e646e9e560e1f99bce0e3775a68053cd7a884c16e100fd",
+      "sha256": "0a39989cb9662b7a9f703e334e77dd13633fab00178303c5786abc54cc48926b",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29."
@@ -14948,7 +14948,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 748140,
-      "sha256": "e2a17f9b9560d11f0679fd9e20f056228f65e038afe4c56586febc1b7d576144",
+      "sha256": "3752839f1524d1eaeeb71d0bfa7b19565b4492708e4869af726f0ef1cf7d54d7",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29."
@@ -14964,8 +14964,8 @@
       "tris": 6522,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 278336,
-      "sha256": "1114a896007c34772f8537950fd46f77dd6fae2bd1aba57ecc07a03a50c8bd9b",
+      "bytes": 330316,
+      "sha256": "12f5eeff762d6e9cb6e28325ccc1a2c81507c1b2627fef5e3814b7503f294408",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29."
@@ -15038,7 +15038,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 617068,
-      "sha256": "d4105503a2de48eb0f9ffad337ace4e76e321fa4dc151397b6d46ee5f832a045",
+      "sha256": "420892c37f6e986a191561d071ce6596e10efdedf332b37e18fb2036336a6b54",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29."
@@ -15054,8 +15054,8 @@
       "tris": 4719,
       "texture_sizes": {},
       "material_count": 7,
-      "bytes": 178728,
-      "sha256": "e595b8bf9e08a3ae985991b0b21bca11ac77f6be1fffe1d9b58be8b6f5716646",
+      "bytes": 220620,
+      "sha256": "bbbf7c94964a76ff087886414005de02aa532653ccce125e8f6813d6e8a250fb",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Gourami - Luxury Saloon\" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Noctra Regent). Downloaded 2026-11-29."

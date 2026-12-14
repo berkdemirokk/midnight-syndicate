@@ -397,7 +397,7 @@ func test_part_colours_reach_the_right_materials() -> void:
 				if m == null:
 					continue
 				var coloured: bool = (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_COLOR) != 0
-				var wanted: bool = coloured and CarMaterials.VERTEX_COLOURED.has(m.resource_name)
+				var wanted: bool = coloured and (CarMaterials.VERTEX_COLOURED.has(m.resource_name) or m.has_meta("far_wheel"))  # the LOD2 wheel tells rim from tyre by vertex colour (fix_lod2_rims.py)
 				check(m.vertex_color_use_as_albedo == wanted, "%s %s %s: vertex colour as albedo is %s" % [c["id"], mi.name, m.resource_name, m.vertex_color_use_as_albedo])
 				if wanted and m.resource_name != "M_Rim" and m.resource_name != "M_Paint":  # rim and paint: a shade under the player's colour
 					# near-black trim is lifted by one neutral factor; every other part colour stays as it is
