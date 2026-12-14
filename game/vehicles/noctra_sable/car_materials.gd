@@ -72,6 +72,11 @@ const RIM_ROUGHNESS: float = 0.36  ## times the brushed map (0.55..1.0): satin a
 const RIM_METALLIC: float = 0.88  ## a silver rim (0.75, then 0.95 for a few hours on 2026-12-14); a dark rim gets less, see rim_metallic
 const RIM_METALLIC_DARK: float = 0.45  ## a gunmetal or black rim is paint over the alloy: as full metal it mirrored the dark room and went black (Kagero)
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
+## Satin rims: a wider lobe for the wheels that show large faces to the lamps. The Vantaro's turbine wheel is one dished
+## plate: at RIM_ROUGHNESS it mirrored the floor and the lamps as near-white patches (studio, garage, day race). The
+## Lumessa's thin spokes get the same satin so they catch the room from every side and stand off the disc behind them.
+const RIM_ROUGHNESS_SATIN: float = 0.6
+const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta"]
 const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
 const TIRE_SPECULAR: float = 0.3  ## faint sidewall sheen (0.25 until 2026-12-14)
@@ -191,6 +196,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			elif PER_CAR.has(nm):
 				if not per_car.has(slot):
 					per_car[slot] = _build(nm, src, paint, finish, vc, tail_atlas)
+					if nm == "M_Rim" and RIM_SATIN_CARS.has(car_id):
+						per_car[slot].roughness = RIM_ROUGHNESS_SATIN
 					if tail_led:  # the first lamp mesh found (LOD0) sets the row phase for every LOD of this car
 						_led_lamp(per_car[slot], am.get_aabb())
 				mat = per_car[slot]
