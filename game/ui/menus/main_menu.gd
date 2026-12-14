@@ -848,8 +848,7 @@ func _refresh_text() -> void:
 	_fit_nav()
 	_districts_title.text = I18n.t("menu.districts")
 	_version.text = I18n.t("menu.version") % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
-	if not BuildInfo.tag().is_empty():
-		_version.text += "  ·  " + BuildInfo.tag()
+	_version.text += BuildInfo.suffix(BuildInfo.tag(), Settings.perf_card_allowed())
 	_refresh_stats()
 
 

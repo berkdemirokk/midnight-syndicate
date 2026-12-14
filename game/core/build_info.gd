@@ -10,3 +10,11 @@ static func tag() -> String:
 	if not FileAccess.file_exists(PATH):
 		return ""
 	return FileAccess.get_file_as_string(PATH).strip_edges().get_slice("\n", 0)
+
+
+## What follows the version number in the main menu: a debug or device-test build names the commit, the store build
+## shows the build number alone, the way iOS writes it: "1.0 (46)".
+static func suffix(t: String, name_commit: bool) -> String:
+	if t.is_empty():
+		return ""
+	return "  ·  " + t if name_commit else " (%s)" % t.get_slice(" run ", 1)

@@ -67,7 +67,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 			for n: Node in root.find_children("*_mirror", "GeometryInstance3D", true, false):
 				(n as GeometryInstance3D).visible = false
 	_lower_barriers(track)
-	_sink_rails(track)
+	sink_rails(track)
 	if night:
 		_wet_pavements(track)
 
@@ -119,12 +119,12 @@ static func _lower_barriers(track: Node) -> void:
 
 
 ## The kit's tram rails stand 12.5 cm over their own bed, which the road mesh covers: pale blue pipes lay along the whole
-## street. Sunk until about a centimetre of the head shows, in dark worn steel. The poles go down with them.
+## street. Sunk until about a centimetre of the head shows, in dark worn steel. The poles go down with them. Bogaz uses the same kit.
 const RAIL_SINK_M: float = 0.07
 const RAIL_STEEL: Color = Color(0.13, 0.125, 0.12)
 
 
-static func _sink_rails(track: Node) -> void:
+static func sink_rails(track: Node) -> void:
 	var dark: Dictionary = {}  # mesh -> its copy with dark rails
 	for n: Node in track.find_children("*tram_rail*", "MultiMeshInstance3D", true, false):
 		var mmi := n as MultiMeshInstance3D

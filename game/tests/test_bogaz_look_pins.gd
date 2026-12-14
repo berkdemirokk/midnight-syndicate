@@ -57,7 +57,7 @@ func test_track_headlights_rows() -> void:
 	# Maslak and Dolapdere carry their own night beam since c3cc57190 (finding L1: the far road was black under the stock one).
 	_check_row(MASLAK, 0.55, 30.0, 24.0, 1.6)
 	_check_row(DOLAPDERE, 0.45, 24.0, 26.0, 1.6)
-	check(TimeOfDay.track_headlights(YILDIRIM, "night").is_empty(), "Yildirim night: the stock beam")
+	_check_row(YILDIRIM, 0.45, 24.0, 26.0, 1.6)  # the stock beam burned a white rival ahead to a blank sheet (review of 2026-12-14)
 	check(is_equal_approx(float(TimeOfDay.track_headlights(MASLAK, "sunset").get("energy", -1.0)), 0.07), "Maslak sunset beam: 7 %, as on Bogaz")
 	check(is_equal_approx(float(TimeOfDay.track_headlights(TAKSIM, "sunset").get("energy", -1.0)), 0.07), "Taksim sunset beam: 7 %, as on Bogaz")
 	check(TimeOfDay.track_headlights("res://devtools/dev_track.tscn", "night").is_empty(), "an unknown track: the stock beam")
@@ -95,7 +95,7 @@ func test_beam_per_track() -> void:
 	var dolapdere: Array = _beam(DOLAPDERE, "night")
 	check(dolapdere.size() == 4 and is_equal_approx(dolapdere[0], 36.0) and is_equal_approx(dolapdere[1], 24.0) and is_equal_approx(dolapdere[2], 32.5), "Dolapdere night: 36 / 24 m / 32.5 degrees, got %s" % str(dolapdere))
 	var yildirim: Array = _beam(YILDIRIM, "night")
-	check(yildirim.size() == 4 and is_equal_approx(yildirim[0], 80.0) and is_equal_approx(yildirim[1], 22.0) and is_equal_approx(yildirim[2], 40.0), "Yildirim night, no row of its own: the stock beam, got %s" % str(yildirim))
+	check(yildirim.size() == 4 and is_equal_approx(yildirim[0], 36.0) and is_equal_approx(yildirim[1], 24.0) and is_equal_approx(yildirim[2], 32.5), "Yildirim night: 36 / 24 m / 32.5 degrees, got %s" % str(yildirim))
 	var taksim: Array = _beam(TAKSIM, "night")
 	check(taksim.size() == 4 and is_equal_approx(taksim[0], 44.0) and is_equal_approx(taksim[2], 35.0), "Taksim night: 44 / 35 degrees, got %s" % str(taksim))
 

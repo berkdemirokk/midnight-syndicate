@@ -117,6 +117,35 @@ func test_tram_masts_stand_behind_the_kerb() -> void:
 	await cleanup([track])
 
 
+## Rails and their white edge stones lay on the coast road like planks, beside the car in the first race (review of 2026-12-14).
+func test_tram_rails_lie_in_the_road() -> void:
+	var track: CityBuilder = await _load_track()
+	await frames(3)
+	var rails: Array[Node] = track.find_children("*tram_rail*", "MultiMeshInstance3D", true, false)
+	check(not rails.is_empty(), "no tram rails on the track")
+	var down: float = 0.0
+	for n: Node in rails:
+		down = (n as Node3D).position.y
+		check(is_equal_approx(down, -GalataDistrict.RAIL_SINK_M), "%s stands at %.3f" % [n.name, down])
+	var space: PhysicsDirectSpaceState3D = track.get_world_3d().direct_space_state
+	var over := PackedFloat32Array()
+	for d: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH)) as Dictionary)["instances"]:
+		if String(d["asset"]) != "tram_rail_segment":
+			continue
+		var p: Array = d["position"]
+		var xf: Transform3D = track._bogaz_tram(Transform3D(Basis(Vector3.UP, float(d["yaw"])), Vector3(p[0], p[1], p[2])))
+		for x: float in [0.3, 6.0, 11.7]:
+			var top: Vector3 = track.to_global(xf * Vector3(x, 0.125 + down, 0.7175))
+			var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(top + Vector3.UP, top + Vector3.DOWN, 1))
+			if not hit.is_empty():
+				over.append(top.y - (hit["position"] as Vector3).y)
+	over.sort()
+	metric("rail_top_over_road_m", [snappedf(over[0], 0.001), snappedf(over[over.size() / 2], 0.001), snappedf(over[over.size() - 1], 0.001)] if not over.is_empty() else [])
+	# over the road's collision shape: 0.117 m when they stood out like pipes, 0.047 m sunk (flush in the frames of the first race)
+	check(over.size() > 100 and over[over.size() / 2] < 0.06, "the rails stand over the road: %d samples" % over.size())
+	await cleanup([track])
+
+
 func test_track_data_matches_layout() -> void:
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))
 	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))

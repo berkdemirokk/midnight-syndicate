@@ -35,7 +35,7 @@ const STUD_STEP_M: float = 8.0
 const STUD_IN_M: float = 0.30  ## stud centre inside the kerb line (on the 0.225-0.375 m edge line)
 const LANE_DASH_M: Vector2 = Vector2(12.0, 3.0)  ## build_road.py lane dashes: a 3 m dash every 12 m from s = 0
 const LANE_KERB_CLEAR_M: float = 0.8  ## no lane stud nearer the kerb than this (a lane line that runs into a narrowing)
-const STUD_SIZE: Vector3 = Vector3(0.12, 0.022, 0.10)  ## across, up, along
+const STUD_SIZE: Vector3 = Vector3(0.09, 0.014, 0.07)  ## across, up, along; 12 x 10 cm and bright, they read as loose white tiles beside the car
 const KERB_STEP_RANGE: Vector2 = Vector2(0.09, 0.22)  ## measured kerb top above the road beside it, to count as a kerb
 const BARRIER_HIT_RANGE: Vector2 = Vector2(0.18, 0.45)  ## barrier face distance outside the kerb line, to count
 const BARRIER_MIN_H: float = 0.3
@@ -46,8 +46,8 @@ const WORLD_MASK: int = 1
 const C_BEND: Array[Color] = [Color(0.48, 0.035, 0.03), Color(0.78, 0.78, 0.74)]
 const C_STRAIGHT: Array[Color] = [Color(0.035, 0.035, 0.035), Color(0.66, 0.66, 0.62)]
 const C_STUD: Array[Color] = [Color(0.95, 0.52, 0.08), Color(0.86, 0.88, 0.9)]  ## left (amber), right (white)
-const GLOW: Dictionary = {"night": 2.2, "sunset": 0.25, "day": 0.0}
-const STUD_DAY_TONE: float = 0.5  ## stud albedo in daylight: pure white studs read as scraps of paper on the road
+const GLOW: Dictionary = {"night": 1.4, "sunset": 0.15, "day": 0.0}
+const STUD_DAY_TONE: float = 0.3  ## stud albedo in daylight: pure white studs read as scraps of paper on the road
 
 var counts: Dictionary = {"kerb": 0, "barrier": 0, "stud": 0, "lane_stud": 0}
 var rejected: Dictionary = {"no_kerb": 0, "crossing": 0}

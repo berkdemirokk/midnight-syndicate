@@ -5,6 +5,14 @@ extends "res://tests/test_case.gd"
 const WARM: GDScript = preload("res://core/pipeline_warmup.gd")
 
 
+## The store build's main menu names its build number and nothing else; commit, branch and run are for test builds.
+func test_store_version_line_has_no_commit() -> void:
+	var tag: String = "8f5352a5 rc/v1.0-final-production run 45"
+	check(BuildInfo.suffix(tag, false) == " (45)", "store: got '%s'" % BuildInfo.suffix(tag, false))
+	check(BuildInfo.suffix(tag, true).ends_with(tag), "test build: the whole stamp")
+	check(BuildInfo.suffix("", false) == "" and BuildInfo.suffix("", true) == "", "no stamp, no text")
+
+
 func test_ring_buffer_caps_at_36000() -> void:
 	var c: PerfCard = PerfCard.new()
 	for i: int in 36005:

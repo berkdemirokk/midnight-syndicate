@@ -236,6 +236,8 @@ float d_ggx(float ndh, float a) {
 	return k * k / PI;
 }
 
+const float LAMP_KNEE = 0.6;
+
 // Direct light: the engine's own lobes written out (diffuse_burley, specular_schlick_ggx, clear coat and rim as in the
 // renderer's light_compute), because the sun's highlight is shaped here (sun_glare). With sun_glare 0 this is the built-in light.
 void light() {
@@ -245,6 +247,12 @@ void light() {
 	float ldh = clamp(dot(LIGHT, h), 0.0, 1.0);
 	float f5 = schlick5(ldh);
 	vec3 lit = LIGHT_COLOR * ATTENUATION;
+	// The player's head lamps on a car close ahead (the light comes from where the camera looks): white paint burned to a
+	// blank sheet, 91 % of a rival's tail at night. Up to LAMP_KNEE nothing changes, above it the light grows only slowly.
+	float lamp = max(lit.r, max(lit.g, lit.b)) / PI;
+	if (!LIGHT_IS_DIRECTIONAL && lamp > LAMP_KNEE) {
+		lit *= mix(1.0, LAMP_KNEE * (1.0 + 0.25 * log(lamp / LAMP_KNEE)) / lamp, smoothstep(0.75, 0.95, dot(LIGHT, VIEW)));
+	}
 	float fd = 2.0 * ldh * ldh * ROUGHNESS - 0.5;
 	DIFFUSE_LIGHT += lit * ((1.0 + fd * schlick5(ndv)) * (1.0 + fd * schlick5(ndl)) * ndl / PI);
 	if (rim > 0.0) {
