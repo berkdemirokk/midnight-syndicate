@@ -1,3 +1,15 @@
+## 14 December 2026 · After the final production candidate
+
+1. Berk: drive the TestFlight build on the iPhone (10 to 20 minutes: camera, steering, frame rate, heat, touch, notch, sound) while Apple
+   reviews. A blocker means: take the submission back and send a new build. The release after the approval stays manual.
+2. Repeat on the candidate: the long drive, 20 race loads, 60 windowed races and 16 mixed races (last results in TEST_RESULTS.md).
+3. Berk: store name clearance, a native reader for Spanish and Catalan.
+4. 1.0.1, ChatGPT's order of 14 December, 22:26: driving physics, professional car models (first the tail of the Tenryu R), race tension, sound,
+   mobile graphics at 58 fps or more for 20 minutes. Goals are in FINAL_RELEASE_REPORT.md.
+5. After that police heat 2 to 5, roadblocks and special units; early career balance with real players.
+
+---
+
 ## 13 December 2026 · Production update through 8aa02f5d
 
 Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.

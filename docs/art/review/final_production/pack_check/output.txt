@@ -1,23 +1,20 @@
-# Output of pack_check.gd on the exported package of 3d73a46b1 (14 December 2026, 15:35), headless, empty profile
-# package: StreetEmpire.pck, 1056057584 bytes, sha256 15edd49e66846f16a93223f07963ea13f77ce7d05c0f2f959b2ae13a79725bb2
+# Output of pack_check.gd on the exported package of f21b33e90 (14 December 2026, 22:37), headless, empty profile
+# package: StreetEmpire.exe (pack embedded), 1172478440 bytes, sha256 90b5a8e25ef21719e090...
 SCRIPT ERROR: Parse Error: Preload file "res://tests/helpers/test_track.gd" does not exist.
-   at: GDScript::reload (res://ai/diag_solo_track.gd:9)
 ERROR: Failed to load script "res://ai/diag_solo_track.gd" with error "Parse error".
 SCRIPT ERROR: Parse Error: Preload file "res://tests/helpers/test_track.gd" does not exist.
-   at: GDScript::reload (res://ai/diag_track_profile.gd:6)
 ERROR: Failed to load script "res://ai/diag_track_profile.gd" with error "Parse error".
 SCRIPT ERROR: Parse Error: Could not resolve super class path "res://devtools/net_smoke.gd".
-   at: GDScript::reload (res://net/net_lan_smoke.gd:1)
 ERROR: Failed to load script "res://net/net_lan_smoke.gd" with error "Parse error".
-[PACK] files 2833, loaded 2457 { "gd": 202, "ogg": 7, "wav": 112, "svg": 14, "ttf": 6, "png": 604, "jpg": 418, "hdr": 3, "glb": 916, "tres": 37, "tscn": 69, "gdshader": 69 } in 4.3 s
+[PACK] files 2868, loaded 2488 { "gd": 206, "ogg": 7, "wav": 113, "svg": 14, "ttf": 6, "png": 606, "jpg": 440, "hdr": 3, "glb": 916, "tres": 37, "tscn": 69, "gdshader": 71 } in 4.6 s
 [PACK] career events 73, district and hour pairs 21
 [PACK] race istanbul_bogaz sunset      ortakoy_night            started=true frames=512 cars=4 player_kmh=170 track=istanbul_bogaz.tscn
 [PACK] race istanbul_bogaz day         wharf_sprint             started=true frames=512 cars=4 player_kmh=173 track=istanbul_bogaz.tscn
-[PACK] race istanbul_bogaz night       neon_strip_circuit       started=true frames=512 cars=6 player_kmh=82 track=istanbul_bogaz.tscn
+[PACK] race istanbul_bogaz night       neon_strip_circuit       started=true frames=512 cars=6 player_kmh=81 track=istanbul_bogaz.tscn
 [PACK] race istanbul_maslak day        maslak_sprint            started=true frames=512 cars=4 player_kmh=198 track=istanbul_maslak.tscn
 [PACK] race istanbul_maslak night      maslak_night             started=true frames=512 cars=6 player_kmh=202 track=istanbul_maslak.tscn
-[PACK] race istanbul_maslak sunset     maslak_rush              started=true frames=512 cars=4 player_kmh=167 track=istanbul_maslak.tscn
-[PACK] race istanbul_galata day        galata_sprint            started=true frames=512 cars=4 player_kmh=94 track=istanbul_galata.tscn
+[PACK] race istanbul_maslak sunset     maslak_rush              started=true frames=512 cars=4 player_kmh=163 track=istanbul_maslak.tscn
+[PACK] race istanbul_galata day        galata_sprint            started=true frames=512 cars=4 player_kmh=91 track=istanbul_galata.tscn
 [PACK] race istanbul_galata sunset     galata_circuit           started=true frames=512 cars=5 player_kmh=101 track=istanbul_galata.tscn
 [PACK] race istanbul_galata night      galata_night             started=true frames=512 cars=5 player_kmh=122 track=istanbul_galata.tscn
 [PACK] race istanbul_yildirim day      yildirim_simit           started=true frames=512 cars=4 player_kmh=98 track=istanbul_yildirim.tscn
@@ -33,3 +30,4 @@ ERROR: Failed to load script "res://net/net_lan_smoke.gd" with error "Parse erro
 [PACK] race istanbul_nisantasi sunset  nisantasi_sprint         started=true frames=512 cars=4 player_kmh=122 track=istanbul_nisantasi.tscn
 [PACK] race istanbul_nisantasi night   nisantasi_concours       started=true frames=512 cars=1 player_kmh=133 track=istanbul_nisantasi.tscn
 [PACK] DONE fails=0
+ERROR: 11 resources still in use at exit (run with --verbose for details).

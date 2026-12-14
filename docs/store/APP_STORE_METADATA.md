@@ -1,21 +1,21 @@
 # App Store metadata: Street Empire
 
-Status: DRAFT for owner approval. Nothing here is published or entered in App Store Connect.
+Status: the English and Turkish texts are entered and saved in App Store Connect (app Street Empire Racing, version 1.0, 2026-12-14, on the owner's order of 21:22 TRT). The Spanish and Catalan texts are drafts and are not entered. Version 1.0 with build 54 was submitted to App Review on 2026-12-15, 00:26 TRT, on the owner's order; the release after approval is manual.
 Character counts are Python len() of the exact text in each block (Unicode code points, so Turkish letters count as one).
 Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (30 cars). Counts are written as "70+" and "30" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
 
-Checked on 2026-12-14 against the code (only these parts were re-checked): 73 events in game/race/events.gd (the 12 Barcelona events of game/cities/barcelona/city.json are debug-only and are not counted or promised); 7 track scenes, all in Istanbul (the old city circuit is not used by any release event); the 8 player-visible place names (game/ui/i18n.gd, keys place.*; the career map shows 9 districts, the ninth is the championship district, so the copy gives no district count); 30 cars in game/vehicles/car_catalog.gd; interface languages Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES); landscape only (game/project.godot); free 1.0 with no in-app purchases. Everything else in this file (stars, drift to nitro, replay camera, graphics presets, traffic, paint and rims) was last checked on 2026-11-29 and was not re-checked on 2026-12-14. The name "Arden Bay" was removed from everything a player sees on 2026-12-08 (owner decision) and must not appear in store text.
+Checked on 2026-12-14 against the code (only these parts were re-checked): 73 events in game/race/events.gd (the 12 Barcelona events of game/cities/barcelona/city.json are debug-only and are not counted or promised); 7 track scenes, all in Istanbul (the old city circuit is not used by any release event); the 8 player-visible place names (game/ui/i18n.gd, keys place.*; the career map shows 9 districts, the ninth is the championship district, so the copy gives no district count); 30 cars in game/vehicles/car_catalog.gd; interface languages Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES); landscape only (game/project.godot); free 1.0 with no in-app purchases. The sentences on stars, rivals, the replay camera and the graphics presets were corrected against the code on the evening of 2026-12-14. The name "Arden Bay" was removed from everything a player sees on 2026-12-08 (owner decision) and must not appear in store text.
 
 ## Shared fields
 
 - Bundle ID: com.berkdemirok.midnightsyndicate (matches the `iOS` preset in game/export_presets.cfg).
 - Primary category: Games > Racing
 - Secondary category: Games > Action
-- Copyright: `TODO(owner): 2026 <legal name of copyright holder>`
+- Copyright: 2026 Berk Demirok (entered 2026-12-14)
 - Support URL: https://berkdemirokk.github.io/midnight-syndicate/support.html (published 2026-12-01 from the `pages` branch)
-- Marketing URL (optional): `TODO(owner): URL or leave empty`
+- Marketing URL (optional): left empty
 - Privacy policy URL: https://berkdemirokk.github.io/midnight-syndicate/privacy.html (published 2026-12-01 from the `pages` branch)
-- Price: Free. Availability: owner decision.
+- Price: Free. Availability: 173 countries and regions. China mainland and Vietnam are left out because games need a local licence there; this can be changed at any time. Not offered on Macs with Apple silicon. Release after approval: manual.
 - Platform: iPhone only, landscape. iPad is not decided (see RELEASE_CHECKLIST.md step 27).
 - In-app purchases: none. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.
 
@@ -45,24 +45,24 @@ Race through rain and neon at night: 70+ events of street races, drift, eliminat
 street racing,arcade racer,drift,nitro,night,rain,garage,tuning,police chase,offline,cars
 ```
 
-### Description (1653 / 4000 characters)
+### Description (1750 / 4000 characters)
 
 ```text
-Street Empire is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through more than 70 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
+Street Empire is an arcade street racing game set in a city that runs from daylight to rainy night. Climb an underground racing ladder through more than 70 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
 
 Races take place in fictional districts inspired by Istanbul: Ortaköy, the Bosphorus coast road with its suspension bridge, Maslak with its towers and viaduct, Galata, Yildirim, Dolapdere, Taksim and Nisantasi. Some events run the track in reverse, and some chapters end with a boss duel.
 
 Races are short and easy to read. Drift to fill your nitro, then spend it on a burst of speed when the road opens up. The controls are touch based.
 
-Each race has rival drivers in their own cars, with different skill levels. Some events add ambient traffic to the road.
+Circuit races put you against rival drivers in their own cars, with different skill levels. Some events add ambient traffic to the road.
 
-Win races to earn cash and reputation. Cash buys cars and performance upgrades for the engine, tyres, nitro and weight. Paint and rim colours are free in the garage. Every race ends on a results screen with stars: first place earns three, a podium finish two, and any finish at least one. Time trials give stars for beating set times.
+Win races to earn cash and reputation. Cash buys cars and performance upgrades for the engine, tyres, nitro and weight. Paint and rim colours are free in the garage. Every career event ends on a results screen with stars: first place earns three, a podium finish two, and any finish at least one. Time trials and drift sessions give stars for beating set times or scores.
 
-All 30 cars are fictional, from the street starter to a hypercar. The replay camera lets you watch a finished race again from several angles.
+All 30 cars are fictional, from the street starter to a hypercar. The replay camera shows a finished race again with trackside, chase, bumper and orbit shots.
 
 Also in the game:
 - Touch controls, a pause menu with settings and restart
-- Graphics presets: Low, Medium and High
+- Graphics presets: Performance, Balanced and Quality
 - Interface in Turkish, English, Spanish and Catalan
 - Progress saved on your device
 
@@ -101,24 +101,24 @@ Yağmurlu gecede neon altında yarış: İstanbul esintili bölgelerde drift, el
 sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,polis,kovalamaca,çevrimdışı,araba
 ```
 
-### Açıklama (1808 / 4000 characters)
+### Açıklama (1898 / 4000 characters)
 
 ```text
-Street Empire, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 70'ten fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
+Street Empire, gündüzden yağmurlu geceye uzanan bir şehirde geçen arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 70'ten fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
 
 Yarışlar, İstanbul'dan esinlenilmiş kurgusal bölgelerde yapılır: Ortaköy, köprülü sahil yolu Boğaz, gökdelenleri ve viyadüğüyle Maslak, Galata, Yıldırım, Dolapdere, Taksim ve Nişantaşı. Bazı etkinlikler pisti ters yönde sürer; bazı bölümler patron düellosuyla biter.
 
 Yarışlar kısa ve okunabilir. Drift yaparak nitro doldurun, yol açıldığında hız patlaması için kullanın. Kontroller dokunmatik ekran üzerinden çalışır.
 
-Her yarışta farklı beceri seviyelerinde, kendi arabalarıyla sürüş yapan rakipler bulunur. Bazı etkinliklerde yoldaki trafik de sürüşe eşlik eder.
+Pist yarışlarında farklı beceri seviyelerinde, kendi arabalarıyla yarışan rakipler bulunur. Bazı etkinliklerde yoldaki trafik de sürüşe eşlik eder.
 
-Yarışları kazanarak nakit ve itibar kazanın. Nakitle araba satın alır, motor, lastik, nitro ve ağırlık için performans yükseltmeleri yaparsınız. Garajda boya ve jant renkleri ücretsizdir. Her yarış sonunda yıldızların görüldüğü bir sonuç ekranı çıkar: birincilik üç, ilk üçe girmek iki, yarışı bitirmek en az bir yıldız getirir. Zamana karşı etkinliklerde belirlenen süreleri tutturarak yıldız kazanılır.
+Yarışları kazanarak nakit ve itibar kazanın. Nakitle araba satın alır, motor, lastik, nitro ve ağırlık için performans yükseltmeleri yaparsınız. Garajda boya ve jant renkleri ücretsizdir. Her kariyer etkinliğinin sonunda yıldızların görüldüğü bir sonuç ekranı çıkar: birincilik üç, ilk üçe girmek iki, yarışı bitirmek en az bir yıldız getirir. Zamana karşı etkinliklerde ve drift oturumlarında yıldız, belirlenen süre ya da puanlarla kazanılır.
 
-30 arabanın tamamı kurgusaldır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
+30 arabanın tamamı kurgusaldır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı pist kenarı, takip, tampon ve yörünge çekimleriyle yeniden gösterir.
 
 Oyunda ayrıca:
 - Dokunmatik kontroller; ayarlar ve yeniden başlatma seçenekli duraklatma menüsü
-- Düşük, orta ve yüksek grafik ayarları
+- Grafik ayarları: Performans, Dengeli ve Kalite
 - Türkçe, İngilizce, İspanyolca ve Katalanca arayüz
 - İlerlemenin cihazınızda kaydedilmesi
 
@@ -157,24 +157,24 @@ Corre de noche entre lluvia y neón: más de 70 eventos de carreras, derrapes, e
 arcade,derrape,nitro,noche,lluvia,garaje,tuning,persecución,policía,sin conexión,coches,conducción
 ```
 
-### Descripción (1957 / 4000 characters)
+### Descripción (2105 / 4000 characters)
 
 ```text
-Street Empire es un juego arcade de carreras urbanas ambientado en una ciudad de noche, donde llueve. Sube por una escalera de carreras clandestinas a lo largo de más de 70 eventos: carreras en circuito, contrarrelojes, sesiones de derrape, eliminatorias, duelos contra jefes y persecuciones policiales. Los eventos se disputan de día, al atardecer y en noches de lluvia.
+Street Empire es un juego arcade de carreras urbanas ambientado en una ciudad que va del día a la noche lluviosa. Sube por una escalera de carreras clandestinas a lo largo de más de 70 eventos: carreras en circuito, contrarrelojes, sesiones de derrape, eliminatorias, duelos contra jefes y persecuciones policiales. Los eventos se disputan de día, al atardecer y en noches de lluvia.
 
 Las carreras se disputan en barrios ficticios inspirados en Estambul: Ortaköy, la carretera costera del Bósforo con su puente colgante, Maslak con sus torres y su viaducto, Galata, Yildirim, Dolapdere, Taksim y Nisantasi. Algunos eventos recorren el circuito en sentido inverso y algunos capítulos terminan con un duelo contra un jefe.
 
 Las carreras son cortas y fáciles de leer. Derrapa para llenar el nitro y gástalo en una ráfaga de velocidad cuando la carretera se abra. Los controles son táctiles.
 
-Cada carrera tiene pilotos rivales con sus propios coches y distintos niveles de habilidad. Algunos eventos añaden tráfico ambiental a la carretera.
+Las carreras en circuito te enfrentan a pilotos rivales con sus propios coches y distintos niveles de habilidad. Algunos eventos añaden tráfico ambiental a la carretera.
 
-Gana carreras para conseguir dinero y reputación. El dinero compra coches y mejoras de rendimiento para el motor, los neumáticos, el nitro y el peso. Los colores de pintura y de llantas son gratis en el garaje. Cada carrera termina en una pantalla de resultados con estrellas: el primer puesto da tres, el podio dos y cualquier llegada a meta al menos una. Las contrarrelojes dan estrellas por batir tiempos fijados.
+Gana carreras para conseguir dinero y reputación. El dinero compra coches y mejoras de rendimiento para el motor, los neumáticos, el nitro y el peso. Los colores de pintura y de llantas son gratis en el garaje. Cada evento de la carrera termina en una pantalla de resultados con estrellas: el primer puesto da tres, el podio dos y cualquier llegada a meta al menos una. Las contrarrelojes y las sesiones de derrape dan estrellas por batir tiempos o puntuaciones fijados.
 
-Los 30 coches son ficticios, desde el coche básico de calle hasta un hiperdeportivo. La cámara de repetición permite volver a ver una carrera terminada desde varios ángulos.
+Los 30 coches son ficticios, desde el coche básico de calle hasta un hiperdeportivo. La cámara de repetición muestra de nuevo una carrera terminada con planos a pie de pista, de persecución, de parachoques y en órbita.
 
 Además, en el juego:
 - Controles táctiles, un menú de pausa con ajustes y reinicio
-- Ajustes gráficos: bajo, medio y alto
+- Ajustes gráficos: Rendimiento, Equilibrado y Calidad
 - Interfaz en turco, inglés, español y catalán
 - Progreso guardado en tu dispositivo
 
@@ -213,24 +213,24 @@ Corre de nit entre pluja i neó: més de 70 esdeveniments de curses, derrapatges
 arcade,derrapatge,nitro,nit,pluja,garatge,tuning,persecució,policia,sense connexió,cotxes,conducció
 ```
 
-### Descripció (1918 / 4000 characters)
+### Descripció (2072 / 4000 characters)
 
 ```text
-Street Empire és un joc arcade de curses urbanes ambientat en una ciutat de nit, on plou. Puja per una escala de curses clandestines al llarg de més de 70 esdeveniments: curses de circuit, contrarellotges, sessions de derrapatge, eliminatòries, duels contra caps i persecucions policials. Els esdeveniments se celebren de dia, a la posta de sol i en nits de pluja.
+Street Empire és un joc arcade de curses urbanes ambientat en una ciutat que va del dia a la nit plujosa. Puja per una escala de curses clandestines al llarg de més de 70 esdeveniments: curses de circuit, contrarellotges, sessions de derrapatge, eliminatòries, duels contra caps i persecucions policials. Els esdeveniments se celebren de dia, a la posta de sol i en nits de pluja.
 
 Les curses se celebren en barris fictius inspirats en Istanbul: Ortaköy, la carretera costanera del Bòsfor amb el seu pont penjant, Maslak amb les seves torres i el seu viaducte, Galata, Yildirim, Dolapdere, Taksim i Nisantasi. Alguns esdeveniments recorren el circuit en sentit invers i alguns capítols acaben amb un duel contra un cap.
 
 Les curses són curtes i fàcils de llegir. Derrapa per omplir el nitro i gasta'l en una ràfega de velocitat quan la carretera s'obri. Els controls són tàctils.
 
-Cada cursa té pilots rivals amb els seus propis cotxes i diferents nivells d'habilitat. Alguns esdeveniments afegeixen trànsit ambiental a la carretera.
+Les curses de circuit t'enfronten a pilots rivals amb els seus propis cotxes i diferents nivells d'habilitat. Alguns esdeveniments afegeixen trànsit ambiental a la carretera.
 
-Guanya curses per aconseguir diners i reputació. Els diners compren cotxes i millores de rendiment per al motor, els pneumàtics, el nitro i el pes. Els colors de pintura i de llantes són gratuïts al garatge. Cada cursa acaba en una pantalla de resultats amb estrelles: el primer lloc en dona tres, el podi dues i qualsevol arribada a la meta almenys una. Les contrarellotges donen estrelles per batre temps fixats.
+Guanya curses per aconseguir diners i reputació. Els diners compren cotxes i millores de rendiment per al motor, els pneumàtics, el nitro i el pes. Els colors de pintura i de llantes són gratuïts al garatge. Cada esdeveniment de la carrera acaba en una pantalla de resultats amb estrelles: el primer lloc en dona tres, el podi dues i qualsevol arribada a la meta almenys una. Les contrarellotges i les sessions de derrapatge donen estrelles per batre temps o puntuacions fixats.
 
-Els 30 cotxes són ficticis, des del cotxe bàsic de carrer fins a un hiperesportiu. La càmera de repetició permet tornar a veure una cursa acabada des de diversos angles.
+Els 30 cotxes són ficticis, des del cotxe bàsic de carrer fins a un hiperesportiu. La càmera de repetició torna a mostrar una cursa acabada amb plans a peu de pista, de persecució, de para-xocs i en òrbita.
 
 A més, al joc:
 - Controls tàctils, un menú de pausa amb ajustos i reinici
-- Ajustos gràfics: baix, mitjà i alt
+- Ajustos gràfics: Rendiment, Equilibrat i Qualitat
 - Interfície en turc, anglès, espanyol i català
 - Progrés desat al teu dispositiu
 
@@ -255,5 +255,5 @@ Primera versió. Més de 70 esdeveniments en barris inspirats en Istanbul: curse
 - The copy promises no heat levels, roadblocks, helicopters or special police units: the police mode is basic (police cars chase the player, the player escapes or is busted, some events ask the player to survive for a set time).
 - No FPS, performance, battery or device claims are made. None were measured on an iPhone.
 - docs/release/STORE_LISTING_DRAFT.md is superseded by this file and is kept only as history. Do not copy text from it.
-- Store screenshots must be landscape and captured again from the final build: the frames in docs/release/screenshots/ are outdated (docs/release/screenshots/README.md).
+- Store screenshots: seven English and seven Turkish ones (2556x1179, landscape, real game frames with the final camera) are on the page since 2026-12-14; a sheet of all 14 is docs/art/review/final_production/final_frames/store_page_2026-12-14.jpg. The frames in docs/release/screenshots/ are outdated (docs/release/screenshots/README.md); they were taken off the page.
 - The Spanish (es-ES) and Catalan (ca) drafts were machine written and need a native reader before use.

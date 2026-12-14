@@ -2,6 +2,21 @@
 
 Independent reviewers only. A team never scores its own work. Scores are visual quality, not test pass rates.
 
+## 14 December 2026 · Scores of the final production line
+
+No source has scored the whole game. The scopes differ, so the rows must not be averaged.
+
+| Source | What was judged | Average |
+|---|---|---|
+| Red team round 2, reviewer / verifier | desktop frames of 3d73a46b1 | 64.7 / 62.5 |
+| Red team round 3, reviewer / verifier | desktop frames of 5be37f7d8, six fields | 66.7 / 64.2 |
+| ChatGPT, 20:53 | film of the first 127 seconds of 5be37f7d8, no sound | 83 |
+| ChatGPT, 22:26 | film of 34 seconds with the new camera (3d92955ea) | no score, no blocker |
+| Six reviewers and a ranker, 23:15 to 23:35 | the whole game on 88bafc9a8: code, headless races, mix, phone-shaped frames | about 48 |
+
+Details: `docs/art/review/final_production/RED_TEAM_REPORT.md` and `redteam/`.
+
+
 ## Gate 1 — garage + Aurelion + UI
 
 | Area | R1 | R2 | Verdict |

@@ -3,14 +3,20 @@
 Machine: the development PC (Windows 11, 6 cores / 12 threads, 31 GB RAM, RTX 5060 Ti 8 GB), Godot 4.7.2, Mobile
 renderer on Vulkan, preset High. **None of this is an iPhone measurement. The iPhone result is NOT RUN.**
 
-## Method
+## Eight races in a row on 5be37f7d8: peak 3776 MiB (not repeated on the final code)
+
+One process, seven districts, eight races of 62 seconds each (PERFORMANCE_REPORT.md has the places). The highest working set was 3,866,836 KB =
+**3776 MiB**, below the limit of 4096 MiB but with little room. Static memory after a race was freed grew from 184 to 214 MB while new districts
+were visited and stayed at 214 MB for the last three. Texture memory after a race was 480 MB at first and 492 MB at the end.
+
+## Method of the 20-load suite
 
 `race_mem_probe` builds the real race scene (autopilot player, rivals, traffic), waits for GO plus 5 s, frees the scene,
 waits 60 frames and loads the next track, ten times in one process. Each case starts with an empty profile folder. The
 window is visible and on top (a hidden window falsifies frame times on Windows 11, see `probes/README.md`). The working
 set (RSS) is sampled every 250 ms from outside the process. The runner's 6 GB kill line is unchanged; no run touched it.
 
-## Result on the candidate, 60473fdeb
+## Result on 60473fdeb, the code of the morning (not repeated on the final code)
 
 | Run | loads | peak RSS MiB | samples | sampled for s | texture after free MB, first / last | static after free MB, first / last | exit code | errors in the log | texture RIDs reported at exit |
 |---|---|---|---|---|---|---|---|---|---|
@@ -61,6 +67,6 @@ closed the topic (directives #033 and #034).
 
 - What an iPhone needs. The desktop working set contains the driver's own heaps; a phone shares its memory with the
   system and kills an app at a limit that depends on the model. This needs Xcode Instruments on a device.
-- Sessions longer than ten loads or ten minutes.
+- Sessions longer than ten loads or about ten minutes of driving.
 - About 490 MB of texture memory stays after a race is freed: shared data and the last track's textures, kept until a
   different track is built.

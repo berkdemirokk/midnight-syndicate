@@ -1,3 +1,20 @@
+## 14 December 2026 · Final production candidate b7ab853bc
+
+Everything is listed in `docs/art/review/final_production/INDEX.md`. All pictures and films are real captures from the development PC
+(RTX 5060 Ti, desktop). None is from an iPhone.
+
+| Workflow | Run | Commit | Jobs passed | Result | Started (TRT) | Duration |
+|---|---|---|---|---|---|---|
+| ci | [49390755395](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390755395) | b7ab853bc | 11 of 11 | **success** | 23:56 | 28 min |
+| career-bot | [49390966235](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390966235) | b7ab853bc | 0 of 1 | **in_progress** | 23:57 | 4 min |
+| build-windows | [49390972227](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390972227) | b7ab853bc | 0 of 1 | **in_progress** | 23:57 | 7 min |
+| build-ios (manual, macOS) | [49390755243](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390755243) | b7ab853bc | 1 of 1 | **success** | 23:56 | 22 min |
+
+| Workflow | Artifact | Size | Kept until | SHA-256 of the ZIP (GitHub) |
+|---|---|---|---|---|
+
+---
+
 ## 13 December 2026 · Production update through 8aa02f5d
 
 Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.

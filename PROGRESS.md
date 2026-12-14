@@ -1,5 +1,83 @@
 # Progress
 
+## Session 2026-12-14 (local PC, RTX 5060 Ti, and GitHub CI): final production candidate (branch production/final-2026-12-14, Issue #33)
+
+Owner's order: finish today, together with ChatGPT as creative and technical director (directives #024 to #047, recorded
+in `.ai-coordination/CHATGPT_DIRECTIVES.md`). Graphics frozen at 13:40, defect fixes of directive #038 frozen at 15:31.
+Candidate of 16:00 = 8decac7bb (game files as 3d73a46b1). **Candidate code of the evening = b7ab853bc.**
+
+What really changed since de0cae954 (commit SHAs):
+- Pursuit stalls (bdfa8a4e3, 0b6c64885, de6694d30): the AI keeps a lane target between two-way traffic on the narrow
+  Bosphorus street, police cars leave the road after the chase, a chase that ends by losing the police reads ESCAPED.
+- `photo_fronts.gd:357` (f23965767): hidden instances are compacted instead of scaled to zero; the warning itself was
+  never reproduced.
+- Memory on Windows (15a390d9f): Godot's driver pipeline cache is off there; 20-load suite 4.2-4.6 GiB -> about 2 GiB.
+- Cars: Aurelion front end (a4624e68c) and exhaust tips (2562debe8), Kagero side silhouette (f4cba1dd1), Lumessa body
+  (f5d5093d4 and three fixes 9e4d7c63d..77820e7a7), satin rims (477c6c1ad, 1eff2278f), Aurelion carbon (0aa77c9c6), race
+  paint by day and night (b1817f2e5, 867a77313), garage light and dark paint floor (477c6c1ad, 33b5b4f42), all 30
+  thumbnails (3dcecd0d6, 60473fdeb).
+- City: Bosphorus and Ortakoy by day, sunset and night, also on Low (3adb6b157, 39ed77cc5, 6d71503fa, 7faacf2ab), head
+  lamp glare (b452bc175).
+- Release content: release builds list Istanbul only, 73 events (785a96747); 15 event briefs (d68b13d5e); store texts in four
+  languages follow the build (f0c5de8d3, b01c007d6); credits and export audit (9bac0b295).
+- UI: pursuit HUD goal line and police run card (63152e386, 6a71fa247), Catalan garage texts, text-fit tests per screen.
+- Defects found by the independent red team on 60473fdeb and fixed under directive #038: tyres keep their size at speed, upright
+  tail emblem, no pale box (0bdbe55d8, e1c6189c0); cars cast a sun shadow in races, no burned roof spot (800f55386); the chase HUD
+  leaves the screen (0e380e04a); trees, bollards, people, tram masts and the gateway arch stand behind the real kerb
+  (bf4e06185, d9e1ccc20); Maslak glass towers (a9f0fc4fc); nitro and lamp effects (6d991fad9); night road of Maslak and Dolapdere,
+  grey day asphalt (c3cc57190); starter car splitter and wheel wells (d7d3a6d47); title face, minimap arrow, solo HUD, PLAY
+  (5667e8105); real 3/4 garage views and the right upgrade preview (3d73a46b1).
+
+Evening sprint (16:08 to midnight, directives #040 to #047). The owner judged the 16:00 candidate (8decac7bb) "still bad", asked for
+fewer tests and for ChatGPT's list of what is missing compared with other games. What changed after 8decac7bb:
+- **Starter car:** the Kagero is a new wide coupe with its own bumpers, plate pocket, lamps, diffuser, tyres and glass (eb506d0d8,
+  453c36d44), red from the factory (8305d943e), with a low dark diffuser and two steel pipes after ChatGPT's second look (2eea62abd).
+- **First rival:** the Lumessa has a real tail, window frames, shut lines, swept lamps and tyres with tread (02845ac70).
+- **Speed:** lens, camera height, road streaks, dust and grit follow the real km/h (5a93b588d, fde8ee3cc); stone streets keep their
+  stones (c16490d9f).
+- **Nitro and lamps:** two short soft jets, deep red tail lamps that keep their shape (8d7748859, c16490d9f).
+- **Number plates:** 20 of 33 cars wore a blank plate from six metres on; every rival shows its number now (5be37f7d8).
+- **City:** one natural evening light in the seven districts, night stone in Galata and Taksim, photo people, yellow cabs, shop names that
+  do not repeat, row houses behind the lane ends, no facade pipes in the air (7cfbfc9f8, 676ffcadd, 34544f645, 0adb31329, 80ac2ea98);
+  plane trees keep 3.2 m clear of the hanging shop signs (ff9bc5ac3).
+- **Paint:** red stays red beside sunlit stone, white keeps its shape in the sun (80ac2ea98, a3645fc61, 07e9e46e4).
+- **Garage, menus, HUD:** calm dark garage with a mirroring floor, drawn touch buttons, nitro bar, career cards and locks that can be
+  read, lists that follow a finger, a question before RESTART and QUIT (54acb7ac0, 47ad30c3f, 725a1d748, 7144ed4d3, ea12eec97).
+- **First minutes, from the film:** one loading screen with one bar from the menu to the grid (bf5f8400b), the drift hint waits until the
+  car rolls (07d2c7082), standings readable over the moving street (38da63067), the player reads "You" on the board (a96d71c02), the race gauges wait for GO
+  (119eacfd2).
+- **Faults of the independent review fixed** (e01456d46): pause button after the first pause, frozen garage after a far tap, wrong event
+  in lock texts, quiet music after RESTART, a rival in the player's colour, burned police light bar.
+- Two faults of the review of the evening's last code fixed (c6d34d831).
+- The touch help of the first launch described the layout of November in all four languages; it names the pads where they are now (744c6700c).
+- New pictures of the districts and of the cars in the menus (74f612d31, eb672fc9f, 34bfec0c0, 081006247).
+- **After the owner's message of 21:47 ("the camera angles still have serious problems", "send it to TestFlight"):** new camera in all four
+  views: the whole car in the frame, a steady horizon, bonnet and bumper view on each car's own body (5f7d15014, 3d92955ea); the countdown
+  shot keeps the car clear of the touch buttons (f21b33e90); with no pad held the car turns parallel to the road again (5f7d15014); half the
+  light behind the car under nitro, no speed streaks below 100 km/h (3d92955ea).
+- **After the owner's messages of 22:57 to 23:45 ("looked at it on the phone, serious problems", "the driver camera is terrible", "far behind other
+  games", "have the others solved too"):** driver view from the seat (88bafc9a8), in 20 cars with the upper half of a turning wheel and a live
+  speed, gear and rev display, with an open road (b804ad1aa, b7ab853bc). A weighing of the whole game against other racers gave about 48; its
+  heaviest points were worked on in b804ad1aa: hard turns and walls cost speed, drifts pay, rivals close up on a leader, bosses ease off, longer
+  police chases, early events on three streets instead of one, call-outs for overtaking, near misses and the last lap, calmer mix, resolution
+  that follows the load on phones, no black streets, no rails in the air. Not scored again, not driven on a phone.
+- Third independent review (5be37f7d8): 66.7 / 64.2. Fixed from it: rails and lane lines flat in the road, white rivals at night, road studs,
+  version line in the menu (13e106e76).
+- **App Store Connect:** store page complete in English and Turkish (texts, seven screenshots each with the new camera, privacy, age rating 13+,
+  free, 173 countries, review note), release manual. TestFlight build **54** (b7ab853bc) is the version 1.0 in App Review: submitted 15 December 2026, 00:26 TRT, on the owner's order of 23:45, state "Waiting for Review" at 00:27.
+
+Test evidence (details in docs/art/review/final_production/):
+- b7ab853bc: ci passed (49390755395), career-bot in progress (49390966235), Windows in progress (49390972227), iOS passed (49390755243).
+- Driver view, camera framing, car specs and detail levels on b7ab853bc: 51 tests, 0 failed. Races, pursuit, handling, HUD, economy, onboarding,
+  districts on the working copy of b804ad1aa: about 300 targeted tests, 0 failed at the end.
+- Exported Windows package: checked on f21b33e90 (2488 of 2488 resources open, 73 events, 21 of 21 races start, 0 faults); **not repeated yet** on b7ab853bc
+- 5be37f7d8 (old camera): eight races in a row, 8.3 minutes, 60 fps, worst p99 17.51 ms, peak 3776 MiB, off-screen window.
+- Physical iPhone: NOT RUN by the team. Not repeated on the final code: the long drive, 20 loads, 60 windowed and 16 mixed races.
+
+
+Not done: physical iPhone test **NOT RUN**; quality target 90 not met (about 48 for the whole
+game in the last weighing). Next: see FINAL_RELEASE_REPORT.md, "Open work, in order".
+
 ## Session 2026-12-12 (local PC + GitHub CI): directive #016 final RC integration (branch visual/aaa-overhaul, local int-tmp)
 
 What really changed (integration SHA 2501869e):

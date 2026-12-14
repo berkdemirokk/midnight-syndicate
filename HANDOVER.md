@@ -1,11 +1,15 @@
 # STREET EMPIRE: handover
 
-**Updated:** 2026-12-07 (the first version was written 2026-12-01 for the move to Claude Cloud).
+**Updated:** 2026-12-14 (section 1; the rest is from 2026-12-07, the first version from 2026-12-01).
 **Read first:** CLAUDE.md, PROGRESS.md (top sections), BLOCKERS.md, GAME.md (behaviour spec with the test behind each rule).
 
 Nothing was deleted and nothing was force-pushed. Every old local-only branch is on origin under `archive/local/*`.
 
 ## 1. Where the code is
+
+**Since 2026-12-14 the working head is `production/final-2026-12-14`**, candidate code b7ab853bc, release branch `rc/v1.0-final-production`.
+Everything about it (gates, scores, faults, builds) starts at `docs/art/review/final_production/INDEX.md`. `main` (2aaee500) was not
+touched; nothing of this branch is merged there. The paragraphs below describe the state of 2026-12-07.
 
 **Working head: `subq/premium-final-production`, open as PR #16 against `main`.** `main` is still the 2026-12-01
 baseline (`ae5319fd`, PR #11 merge `4688a977`). PR #16 carries everything since then: 1,224 commits, about

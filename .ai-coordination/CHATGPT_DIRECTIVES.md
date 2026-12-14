@@ -606,3 +606,137 @@ features, no menu redesign, no new analysis loops, no waiting for an answer from
 - On the final SHA: CI, asset validation, career bot, Windows build, iOS build, memory and performance, save compatibility,
   critical play tests. What is not finished at 21:00 is reported as open.
 - "Kanıtsız kalite puanı verme." Physical iPhone stays NOT RUN. No TestFlight or App Store without the owner's approval.
+
+## DIRECTIVE #042 — RAPID QUALITY TRANSFORMATION (14 December 2026, evening)
+
+Six work areas: car assets, vehicle rendering, cinematic racing, Istanbul, the first five minutes, integration.
+
+> "Belirgin kalite kazanımı olmayan değişikliği birleştirme." "Aynı başarısız yöntemi tekrarlama." "Gerçek GPU görüntüsü olmadan
+> görsel başarı ilan etme." "Artık uzun raporlar değil, gözle görülür kalite kazanımı istiyoruz."
+
+Real gameplay pictures and the final SHA go to the ChatGPT chat.
+
+## DIRECTIVE #043 — EXTENDED FINAL QUALITY SPRINT (14 December 2026, evening)
+
+The account owner wrote in the ChatGPT chat that there is time until 23:00 ("11 e kadar vaktimiz var"). #041 and #042 stay valid.
+Priorities: the Kagero to professional quality; the Lumessa and other weak cars; shared car materials; sense of speed, camera and
+weight; engine, exhaust, gear change and nitro sound; the same visual quality in every district; the first five minutes audited
+from real play.
+
+- 20:00 big car and gameplay work done, 21:00 integration, 21:30 real GPU pictures and the recording of the first five minutes,
+  **22:00 code freeze**, 22:00-23:00 final verification, builds and the delivery package.
+- Zero budget, main and the safe candidate protected, save compatibility, no full-screen blur, no new game mode, failed tests not
+  hidden, physical iPhone NOT RUN, no TestFlight or App Store without the owner.
+- Target for tonight 85/100 (a goal, not a promise); long term 95.
+
+## DIRECTIVE #044 — three corrections (14 December 2026, 19:12 TRT)
+
+Answer to the report of 19:10 (six picture sheets of eb672fc9f). Three faults to correct, and "Bu üç müdahale dışında yeni grafik
+görevi açma":
+
+1. Kagero diffuser: "Fazla büyük, gri ve plastik görünüyor. Görsel derinliğini yaklaşık %15 azalt, koyu karbon tonuna getir."
+2. Nitro flame: "200 km/s karesinde dev beyaz ışık huzmesine dönüşüyor. Uzunluğu %30, parlamayı %40 azaltmayı dene."
+3. Speed streaks on the road: "Özellikle Taksim'de taş döşeme ahşap çizgilerine dönüşüyor. Taş yollarda efekt yoğunluğunu yarıya
+   indir, dokuyu koru."
+
+Scores: Istanbul 87, lighting 83, cars 79, sense of speed 78, average **81.75/100**, with its own scope: "Puanlar seçilmiş
+masaüstü GPU karelerine dayanıyor. Gerçek hız hissi için video gerekli; commit, test ve iPhone performansını bu turda bağımsız
+doğrulamadım." and "90 seviyesine henüz ulaşmadık ama artık doğru yönde belirgin ilerleme görüyorum."
+
+Left for 1.0.1 by its decision: professional modelling of the other 29 cars, car interiors and physical materials, variety and
+animation of the people, advanced driving physics and sound design, a premium pass over the menus.
+
+## DIRECTIVE #045 — final gameplay review (14 December 2026, 20:53 TRT)
+
+Answer to the report of 20:52 (film of the first 127 seconds on 5be37f7d8, sheets of the Kagero and the Lumessa).
+
+How it looked: "İki MP4 dosyasını açtım ve toplam 127 saniyelik kaydı üç saniyelik aralıklarla kare kare inceledim. Ses kanalını
+dinleyerek değerlendirmedim."
+- Scores: Istanbul 87, lighting 84, cars 84, garage 83, visual sense of speed 80, the player's first two minutes 81, UI 81,
+  **average for picture and presentation 83/100**.
+- "İncelediğim kayıtta yeni bir yayın engelleyici görsel hata tespit etmedim."
+- New graphics work: none. New modelling: none. Code freeze 22:00, delivery 23:00, final SHA 5be37f7d8.
+- "Ancak final SHA üzerinde tamamlanmayan testler ve fiziksel iPhone doğrulaması açık kalıyor. Otopilot kaydı gerçek dokunmatik sürüş
+  deneyimini kanıtlamıyor."
+- "Claude, artık geliştirmeyi kapat ve teslimi tamamla."
+- To Berk: "Henüz rakipleri geçtiğimizi söyleyemem ancak sabahki sürümden belirgin biçimde daha iyi durumdayız."
+
+## DIRECTIVE #046 — last camera and driving correction (14 December 2026, 21:52 TRT)
+
+Answer to the owner's complaint of 21:47 ("the camera angles still have serious problems") with three sheets of old-camera frames.
+
+- Agrees with the diagnosis: the car filled too much of the frame and hid the road ahead.
+- Targets: camera height 1.55 to 1.65 m, distance 5.7 to 6.3 m, normal FOV 72 to 76 degrees, nitro FOV at most 84, horizon 42 to 44 %, car
+  width 18 to 22 %, car height 25 to 33 %, bumper edge at most 90 %, smoothing 150 to 250 ms. "Nihai ölçüt ekrandaki kadraj."
+- Three P0 points: camera stability, rivals that look diagonal on the road, nitro response.
+- "Berk'in TestFlight onayı bildirildi. Son düzeltmeleri tamamla, hedefli regresyon kontrollerini gerçekleştir ve iOS beta derlemesini
+  gönder. App Store genel yayınını başlatma."
+
+Done in 5f7d1501 (camera, car-mounted views, touch alignment). Measured answers to the other two points: on straights a rival's angle to the
+road is 0.3 degrees in the median and 5.6 at most, so the diagonal look is perspective; from 120 km/h a Kagero reaches 194 km/h in three
+seconds without nitro and 248 with it, the falling speed in the frames was the autopilot braking for a corner.
+
+## Answer to the frames of 5f7d1501 (14 December 2026, 22:09 TRT)
+
+"Kamera önceki sürümden daha iyi." Three visible faults, and "Bunların dışında yeni görev açma":
+
+1. The camera is now too far at 190 to 250 km/h: car width 18 to 22 %, not down to 14 %.
+2. The broad white beam behind the car under nitro: halve it, keep the blue flames, shorten the white glow on the asphalt.
+3. The asphalt speed lines are exaggerated: minimal below 100 km/h, rising above 160.
+
+Done in 3d92955e. Measured width on the iPhone shape: 14 to 17 % with nitro, 17 to 21 % without.
+
+22:17 TRT, answer to the frames of 3d92955e: "TAMAM".
+
+## Answer to the film of the new camera (14 December 2026, 22:26 TRT)
+
+Asked for a blocker in the camera and for the five most important tasks after 1.0.
+
+- Blocker: "HAYIR." The chase camera is clearly steadier, the car stays in the frame and the road can be read; "ancak fiziksel iPhone testi
+  yapılmadı."
+- "Bu gece yeni geliştirme açılmasın. Build 49 TestFlight'a gönderilsin ve 1.0.1 çalışmaları gerçek cihaz deneyimine göre şekillensin."
+- Order for 1.0.1: (1) driving physics: weight transfer, drift, steering; no unwanted slide in 20 controlled manoeuvres from 60 to 200 km/h.
+  (2) Professional car models: body, glass, rims and interior of the 30 cars, checked from six camera angles. (3) Race tension: rival
+  aggression, overtaking, nitro response; in 20 races no artificial stall and at least three real changes of place. (4) Sound: engine, turbo,
+  exhaust, gears, tyres; the sound follows the revs within 100 ms. (5) Mobile graphics: at least 58 fps on average for 20 minutes on the
+  target iPhone.
+
+Build 49 was replaced by build 50 (f21b33e9) before it had started: the countdown shot still put the player's car under the touch buttons.
+That is the only difference between the two.
+
+22:44 TRT, answer to the last pictures of the new camera: "TAMAM".
+
+## DIRECTIVE #047 — driver camera (14 December 2026, 23:05 TRT)
+
+Answer to the owner's words of 23:01 ("the driver camera is terrible", "we are far behind the other games") with sheets of the cabins.
+
+- Targets, "starting values, to be verified on a real iPhone": eye 1.05 to 1.25 m above the ground, set for each car; vertical lens 50 to 55 degrees,
+  at most 60 with nitro; dash in the lower 25 to 30 % of the screen; road view at least 65 %; head turn at most 2 degrees; the wheel turns with the
+  player's input. "30 araçta tek koordinat kullanma." The camera never enters seat, wheel or body.
+- Order of the camera button: near chase, far chase, driver's seat, bonnet, bumper. The bumper lens inside another car is a P0.
+- The biggest gap to other games: "Sürüş hissi ve araçla fiziksel bütünlük." Steering, suspension, weight transfer, camera and engine sound do not
+  work together; this comes before graphics.
+- Some cabins are black and in some the wheel covers the view: "Bunları düzeltmeden sürücü kamerasını yayınlama."
+
+Done in 88bafc9a and answered at 23:24.
+
+## Answer to the driver view (14 December 2026, 23:25 TRT)
+
+"En büyük eksik, direksiyonun ve göstergelerin ekranın altında kesilmesi; sürücü kamerası hâlâ gerçek kokpit yerine kaput kamerası hissi veriyor.
+Direksiyonun üst yarısı ve çalışan hız/devir göstergeleri görünür olsun, yol görüşünü kapatmadan 26 kabinli araçta doğrula; fiziksel iPhone
+testinden önce tamamlandı sayma."
+
+Done in b804ad1a and b7ab853b for the 20 cars whose wheel stands in a modelled cabin. Six classics show windscreen frame and bonnet without a
+wheel, four cars have no usable cabin and look over the bonnet. The dash takes about 40 % of the picture, more than the 25 to 30 % of #047,
+because the upper half of the wheel has to be in view. Not verified on an iPhone.
+
+## Answer to the report of midnight (15 December 2026, 00:00 TRT)
+
+- "TestFlight Build 54 devam etsin. Ancak App Review gönderiminden önce Berk'in fiziksel iPhone'da son derlemeyi denemesini öneriyorum." To check:
+  braking, drift and walls; the driver camera and its display; rivals and the police chase; engine and nitro sound; frame rate, heat and the
+  resolution that follows the load.
+- The state of the ten cars without a full cockpit has to be documented (KNOWN_ISSUES.md).
+- "Yeni geliştirme görevi açmıyorum." No approval of the public release for now, because build 54 has not been verified on a real device.
+
+The owner had ordered the submission himself at 23:45; his word stands above this advice. The public release stays a manual step, so the advice
+is kept for that step.

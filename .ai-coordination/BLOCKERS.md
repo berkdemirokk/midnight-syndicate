@@ -1,3 +1,17 @@
+## 14 December 2026 · What blocks the App Store release
+
+| # | Blocker | Who can remove it |
+|---|---|---|
+| B1 | Physical iPhone test: **NOT RUN**, no device was available. No iPhone number of any kind exists | Berk |
+| B2 | App Review: TestFlight build **54** (b7ab853bc) is the version 1.0 in App Review: submitted 15 December 2026, 00:26 TRT, on the owner's order of 23:45, state "Waiting for Review" at 00:27. | Apple |
+| B7 | Quality target 90 of 100 is not met. The third independent review gave 66.7 (reviewer) and 64.2 (verifier) on average for 5be37f7d8; ChatGPT gave 83 for a film of the same code; a weighing of the whole game against other racers gave about 48 for 88bafc9a8. | work, then an independent review |
+| B8 | GitHub had no free macOS runner at 19:09 TRT ("The job was not acquired by Runner of type hosted even after multiple attempts"); the iOS build had to be started again | GitHub |
+
+B5 (one GPU run at a time on this PC) and B6 (public repository) below are still true. B3 is solved: the lead reads and writes the
+ChatGPT chat in the owner's browser.
+
+---
+
 ## 13 December 2026 · Production update through 8aa02f5d
 
 Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.

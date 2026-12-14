@@ -1,10 +1,34 @@
 # Performance report: final production candidate (2026-12-14)
 
+The final code is b7ab853bc. It differs from 5be37f7d8 in the camera (all four views and the countdown shot), the steering help for thumbs, the light and the road
+streaks of speed and nitro, white paint under head lamps at night, the night lamps of two districts, rails, lane lines and road studs
+that lie flat, and a few small texts. The first
+table below and the cost table were measured on 5be37f7d8. The tables between them come from 60473fdeb, the code of the morning; the
+evening's work changed cars, lights, effects and menus, so those numbers are a comparison, not proof for the final code.
+
 Machine: the development PC (Windows 11, 6 cores / 12 threads, RTX 5060 Ti 8 GB, 1920x1080, 60 fps limit), Godot 4.7.2,
 Mobile renderer on Vulkan, preset High. **Desktop numbers are not iPhone numbers. The iPhone frame rate, heat and battery
 results are NOT RUN.**
 
-## Frame time on the candidate, 60473fdeb (visible window, on top)
+## Eight races in a row on 5be37f7d8 (not repeated on the final code)
+
+One process, the window off-screen, preset High, autopilot. An off-screen window can only make the percentiles worse, so read them as an upper
+bound. The planned ten races became eight, because the harness ends every run after 600 s.
+
+| Race | place | seconds driven | fps | p95 ms | p99 ms | longest ms | frames over 40 ms | static MB when freed |
+|---|---|---|---|---|---|---|---|---|
+| 1 | bogaz:sunset | 62 | 60.01 | 17.17 | 17.46 | 18.4 | 0 | 184.4 |
+| 2 | maslak:day | 62 | 60.01 | 17.19 | 17.48 | 19.9 | 0 | 189.1 |
+| 3 | galata:night | 62 | 60.01 | 17.13 | 17.45 | 17.9 | 0 | 192.9 |
+| 4 | yildirim:sunset | 62 | 60.01 | 17.07 | 17.33 | 17.8 | 0 | 197.6 |
+| 5 | dolapdere:night | 62 | 60.01 | 17.20 | 17.51 | 18.6 | 0 | 207.2 |
+| 6 | taksim:night | 62 | 60.01 | 17.19 | 17.50 | 21.5 | 0 | 213.8 |
+| 7 | nisantasi:day | 62 | 60.01 | 17.12 | 17.38 | 18.1 | 0 | 214.0 |
+| 8 | bogaz:day | 62 | 60.00 | 17.15 | 17.43 | 17.9 | 0 | 214.4 |
+
+In total 8.3 minutes, 29768 frames, none over 40 ms, worst p95 17.20 ms, worst p99 17.51 ms.
+
+## Frame time over 20 race loads on 60473fdeb (visible window, on top), not repeated
 
 | Load | track | fps | p95 ms | p99 ms | median ms | longest frame ms | frames over 40 ms |
 |---|---|---|---|---|---|---|---|
@@ -48,27 +72,32 @@ game time. The wait for the player is the rest, roughly 7 to 12 s on this PC. Ti
 ## Cost of a frame (what the phone will have to draw)
 
 Draw calls, triangles and video memory do not depend on the machine's speed, so they are the only figures here that say
-something about the phone. Taken 10 s after GO, 1920x1080.
+something about the phone. Taken 10 s after GO in a 1920x1061 window on 5be37f7d8 (`final_frames/districts_day_sunset_night.jpg`
+shows the same frames); the three Low rows are from 60473fdeb and were not repeated.
 
 | Place and hour | preset | draw calls | triangles | video memory MB |
 |---|---|---|---|---|
-| bogaz, day | High | 222 | 263,581 | 766 |
-| bogaz, night | High | 273 | 306,192 | 754 |
-| bogaz, sunset | High | 247 | 281,540 | 766 |
-| city, day | High | 317 | 162,833 | 736 |
-| city, night | High | 267 | 154,213 | 727 |
-| dolapdere, day | High | 351 | 284,943 | 728 |
-| dolapdere, night | High | 411 | 320,300 | 718 |
-| galata, day | High | 308 | 176,172 | 782 |
-| galata, night | High | 318 | 183,379 | 772 |
-| maslak, day | High | 232 | 175,615 | 727 |
-| maslak, night | High | 246 | 226,784 | 718 |
-| nisantasi, day | High | 299 | 287,105 | 762 |
-| nisantasi, night | High | 386 | 320,218 | 755 |
-| taksim, day | High | 332 | 323,094 | 759 |
-| taksim, night | High | 399 | 325,759 | 748 |
-| yildirim, day | High | 386 | 289,828 | 744 |
-| yildirim, night | High | 415 | 324,165 | 736 |
+| bogaz, day | High | 264 | 313,717 | 797 |
+| bogaz, sunset | High | 288 | 333,213 | 796 |
+| bogaz, night | High | 302 | 334,034 | 803 |
+| dolapdere, day | High | 346 | 301,995 | 769 |
+| dolapdere, sunset | High | 357 | 311,591 | 768 |
+| dolapdere, night | High | 393 | 319,526 | 772 |
+| galata, day | High | 320 | 200,468 | 814 |
+| galata, sunset | High | 329 | 197,991 | 813 |
+| galata, night | High | 321 | 189,631 | 818 |
+| maslak, day | High | 233 | 186,957 | 750 |
+| maslak, sunset | High | 244 | 220,123 | 750 |
+| maslak, night | High | 246 | 226,260 | 754 |
+| nisantasi, day | High | 297 | 299,983 | 795 |
+| nisantasi, sunset | High | 363 | 349,115 | 794 |
+| nisantasi, night | High | 373 | 306,588 | 801 |
+| taksim, day | High | 303 | 345,735 | 782 |
+| taksim, sunset | High | 353 | 386,302 | 781 |
+| taksim, night | High | 346 | 311,033 | 789 |
+| yildirim, day | High | 354 | 225,611 | 779 |
+| yildirim, sunset | High | 374 | 228,599 | 780 |
+| yildirim, night | High | 367 | 226,546 | 784 |
 | bogaz, day | Low | 145 | 171,642 | 365 |
 | bogaz, night | Low | 155 | 172,368 | 359 |
 | bogaz, sunset | Low | 151 | 170,798 | 364 |

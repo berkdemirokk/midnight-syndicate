@@ -1,6 +1,6 @@
 # Age rating: suggested questionnaire answers
 
-Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connect and must confirm every answer. Question wording and tier names come from the live form and may differ from this list. The tier names used here (4+, 9+, 13+, 16+, 18+) are from memory and not verified in this repository. RELEASE_CHECKLIST.md step 29 is still open.
+Status: ANSWERED in App Store Connect on 2026-12-14, on the owner's order to complete the store page, with the answers below. Result: 13+ in 172 countries and regions, A14 in Brazil, 12+ in Korea (and 16+ in Vietnam, where the game is not offered). The owner can change any answer until the version is submitted.
 
 ## Basis for the answers
 
@@ -21,7 +21,7 @@ Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connec
 | Profanity or crude humour | None | No spoken dialogue or crude text is in the build as far as the design document and i18n strings show. Owner confirms once voice work is checked. |
 | Horror or fear themes | None | No horror content. Night setting is atmosphere only. |
 | Medical or treatment information | None | None. |
-| Alcohol, tobacco or drug use or references | None | None. |
+| Alcohol, tobacco or drug use or references | Infrequent or mild | Some shop signs in the background read "MEYHANE" (a tavern). Nobody is shown drinking. |
 | Mature or suggestive themes | None | None. |
 | Simulated gambling | None | No betting or chance-based wagers. |
 | Real gambling | None | No real-money wagering. |
@@ -39,7 +39,7 @@ Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connec
 
 - If every question is answered None, the expected tier is 4+ (from memory, unverified).
 - If the realistic violence question is answered "Infrequent or mild" as suggested above, the expected tier is higher, likely 13+ (from memory, unverified).
-- The tier App Store Connect shows after the questionnaire is the only result that counts. Record it here after the owner answers: `TODO(owner): resulting tier and date answered`.
+- The tier App Store Connect shows after the questionnaire is the only result that counts: 13+, answered 2026-12-14.
 
 ## Before answering
 

@@ -23,7 +23,7 @@ Bundle identifier: `com.berkdemirok.midnightsyndicate` (fixed; kept after the St
 
 ## Still owner-only and open (2026-12-08, lane F)
 
-Agents prepare these and never do them. Release needs an independent score of at least 90 first (67 on 2026-12-08).
+Agents prepare these and never do them. Release needs an independent score of at least 90 first (67 on 2026-12-08; on 2026-12-14 66.7 and 64.2 for 5be37f7d8).
 
 1. **Yes to tag `ios-perf-1`** on the green CI head of `day/premium-push` (first commit with c5041e6b). It builds AND
    uploads a device-test build to TestFlight: perf card switch on, every free-race track open (`perf_build`).
@@ -52,7 +52,7 @@ Build notes for the owner's tags: the build number is the GitHub run number (it 
 | 3 | Choose app name; trademark and name check | owner | no | free | not started | search record (unverified check) |
 | 4 | Decide Mac path: GitHub macOS (private: about 10x minutes [E]), Codemagic 500 min/mo [S], or borrowed Mac | owner | yes | uses free quota or free | not started | written decision |
 | 5 | Enroll in Apple Developer Program and accept agreement | owner | no | paid | done | implied by the signed ios-release-1 run (run 45963571142); owner confirms the membership |
-| 6 | Create App Store Connect app record for the bundle ID | owner | no | free | not started | app record ID saved in owner notes |
+| 6 | Create App Store Connect app record for the bundle ID | owner | no | free | done | app "Street Empire Racing", version 1.0 in App Store Connect |
 | 7 | ci.yml logic-tests job (Godot 4.7.2 Linux, SHA512 check, headless tests) | agent | no | uses free quota | done | green Actions run 46244241473 (pull_request, c09587f1) |
 | 8 | Owner pushes branch so ci.yml runs; fix first-run failures | owner (push) | no | uses free quota | done | green push run 46244230158 (c09587f1) |
 | 9 | ci.yml asset-validation job: tools/asset_factory.py is missing | agent | no | free | done | tools/asset_factory.py exists; validate passes (310 records, 0 failing, 2026-11-26) |
@@ -71,23 +71,23 @@ Build notes for the owner's tags: the build number is the GitHub run number (it 
 | 22 | Real-device test plan: list of iPhones with model and iOS version | owner | no | free | not started | device list in owner notes |
 | 23 | 20+ minute thermal sessions on each device, Low and Medium presets first | owner runs, agent reads capture | no | free | not started | frame-time capture from devtools/perf_probe.gd plus device name |
 | 24 | Record results in GRAPHICS_BENCHMARK.md with the device name; desktop numbers never reported as iPhone | agent | no | free | not started | GRAPHICS_BENCHMARK.md entry with device |
-| 25 | Store text TR and EN (docs/store/APP_STORE_METADATA.md; docs/release/STORE_LISTING_DRAFT.md is superseded) | agent drafted, owner approves | no | free | drafted | owner approval line in the draft |
-| 26 | iPhone screenshots, landscape: 2868x1320 (6.9-inch) or 2556x1179 (no alpha, 1 to 10) [S] | agent captures via harness, owner approves | no | free | drafted | docs/release/screenshots has 36 PNG files (four sets of 9: iphone_6_9 and iphone_6_9_en at 2868x1320, iphone_6_1 and iphone_6_1_en at 2556x1179). They are OUTDATED (captured 2026-12-01, before the rename of 2026-12-08, they show removed names) and must not be uploaded; re-capture from the final build. Re-check Apple's required size class: if 6.9-inch frames (2868x1320 or 2796x1290 landscape) are required, re-capture with the harness or rename the folder |
+| 25 | Store text TR and EN (docs/store/APP_STORE_METADATA.md; docs/release/STORE_LISTING_DRAFT.md is superseded) | agent drafted, owner approves | no | free | done | English and Turkish texts entered and saved 2026-12-14 on the owner's order; Spanish and Catalan are drafts only |
+| 26 | iPhone screenshots, landscape: 2868x1320 (6.9-inch) or 2556x1179 (no alpha, 1 to 10) [S] | agent captures via harness, owner approves | no | free | done | seven English and seven Turkish frames at 2556x1179 with the final camera are on the page since 2026-12-14 (sheet: docs/art/review/final_production/final_frames/store_page_2026-12-14.jpg). The 36 files in docs/release/screenshots are OUTDATED and off the page |
 | 27 | iPad 13-inch screenshots 2064x2752 or 2048x2732, only if iPad is supported [S] | agent captures, owner approves | no | free | not started | PNG files; or a recorded decision not to support iPad |
-| 28 | App icon in App Store Connect (1024x1024) | owner uploads | no | free | not started | ASC icon shown |
-| 29 | Age rating questionnaire (police chases ARE in 1.0; see docs/release/APP_STORE_METADATA.md section 3) | owner only | no | free | not started | saved ASC answers; draft in docs/store/AGE_RATING.md (corrected in APP_STORE_METADATA.md) |
-| 30 | Privacy policy at a public URL (offline, no data collected) | agent drafts, owner publishes | no | free (hosting unverified) | drafted | live URL that loads; text in docs/store/PRIVACY.md |
-| 31 | App privacy labels: data not collected (to confirm) | owner only | no | free | not started | saved ASC answers |
-| 32 | Export compliance answers in App Store Connect | owner only | no | free | not started | saved ASC answers |
-| 33 | IAP decision: none for v1, or cosmetic and car packs only | owner | no | free | not started | decision note |
+| 28 | App icon in App Store Connect (1024x1024) | owner uploads | no | free | done | comes with the build (icon_1024.png is in the archive) |
+| 29 | Age rating questionnaire (police chases ARE in 1.0; see docs/release/APP_STORE_METADATA.md section 3) | owner only | no | free | done | answered 2026-12-14: 13+ (docs/store/AGE_RATING.md) |
+| 30 | Privacy policy at a public URL (offline, no data collected) | agent drafts, owner publishes | no | free (hosting unverified) | done | https://berkdemirokk.github.io/midnight-syndicate/privacy.html answers with 200 |
+| 31 | App privacy labels: data not collected (to confirm) | owner only | no | free | done | published 2026-12-14: data not collected |
+| 32 | Export compliance answers in App Store Connect | owner only | no | free | done | ITSAppUsesNonExemptEncryption = false is in the app, App Store Connect asks nothing |
+| 33 | IAP decision: none for v1, or cosmetic and car packs only | owner | no | free | done | owner decision 2026-12-07: 1.0 is free, no purchases |
 | 34 | IAP build (only if step 33 says yes): InAppStore verified on 4.7, restore button, odds disclosure for any paid random item [S partial] | agent | yes (StoreKit test) | free | not started | sandbox purchase log and restore log |
 | 35 | Sandbox tester accounts for IAP | owner only | no | free | not started | sandbox tester listed in ASC |
-| 36 | Upload signed build to TestFlight | owner (or macOS job with ASC key) | yes or cloud | paid (program) | done | ios-release-1 (commit 0428c35, run 45963571142, success); the build predates the Street Empire rename, so a new ios-release-N tag is an owner action |
-| 37 | Internal TestFlight: up to 100 internal users [E] | owner | no | free | not started | tester feedback list |
+| 36 | Upload signed build to TestFlight | owner (or macOS job with ASC key) | yes or cloud | paid (program) | done | build 54 on 2026-12-14 (docs/art/review/final_production/BUILD_EVIDENCE.md); older builds in TestFlight are not release candidates |
+| 37 | Internal TestFlight: up to 100 internal users [E] | owner | no | free | in progress | internal group exists, the owner is its tester; feedback on build 54 is open |
 | 38 | External TestFlight: up to 10,000 testers [E]; first build goes through Beta App Review [E] | owner | no | free | not started | Beta review passed |
 | 39 | Watch builds: TestFlight builds expire after 90 days [E] | owner | no | free | not started | build list dates |
 | 40 | Final evidence review against this checklist; go or no-go | owner | no | free | not started | signed checklist copy |
-| 41 | Submit for App Review | owner only | no | free | not started | ASC submission status |
+| 41 | Submit for App Review | owner only | no | free | done | build 54 submitted on the owner's order of 2026-12-14, 23:45; release after approval is manual |
 | 42 | Release to the store | owner only | no | free | not started | live store page URL |
 | 43 | App preview video (15-30 s, real harness capture or cut from evidence/screens/gameplay_reel; no UI mockups; size as Apple lists it, unverified). Not required for 1.0 submission | agent captures, owner approves | no | free | not started | MP4 at the listed size plus harness log; see docs/store/SCREENSHOT_PLAN.md |
 

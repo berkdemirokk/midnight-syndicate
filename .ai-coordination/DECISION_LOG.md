@@ -16,3 +16,11 @@
 | 2026-12-12 | Quality gates 1→5 are sequential. A failed gate blocks the next | Berk |
 | 2026-12-12 | Board guard: wall boards that clash with HUD text fade out per view (measured) instead of being moved | Claude, open for review |
 | 2026-12-12 | ChatGPT is creative/technical director and auditor. Claude does not invent its directives | Berk |
+| 2026-12-14 | Long test suites are not repeated during development; the look of the game comes first; delivery the same evening | Berk |
+| 2026-12-14 | Delivery at 23:00 instead of 21:00 (written by Berk in the ChatGPT chat) | Berk |
+| 2026-12-14 | Upload to TestFlight ordered (21:47); 1.0 shall go to App Review (21:22) although the independent score is below 90 | Berk |
+| 2026-12-14 | 1.0 goes to App Review with the build of this evening (23:45, replaces "not before my own test"); the public release stays a manual step of his | Berk |
+| 2026-12-14 | The driver view must be a real seat: upper half of the wheel and working speed and rev display in view, road open (#047 and the answer of 23:25) | Berk, ChatGPT |
+| 2026-12-14 | Camera: the whole car in the frame, about a sixth to a fifth of the width, the road ahead visible; judged in the iPhone's shape, not in 16:9 | Berk, ChatGPT #046 |
+| 2026-12-14 | Release builds list Istanbul only; Barcelona stays a debug feature (directive #030) | ChatGPT, open for Berk |
+| 2026-12-14 | Police heat 2 to 5, roadblocks and special units, the remodelling of the other cars and a premium menu pass move to 1.0.1 (directives #027 to #029, #040, #044) | ChatGPT, open for Berk |
