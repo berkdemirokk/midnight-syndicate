@@ -19,6 +19,7 @@ const TREE_GAP_M: float = 24.0  ## one plane per this much of shop row (15 m rea
 const TREE_SETBACK_M: float = 1.4  ## trunk this far out from the shop front: toward the party wall, so a crown hides less of the facade down the street
 const TREE_START_CLEAR_M: float = 60.0  ## no plane this far past the start line: the grid and the first straight show the shop fronts
 const TREE_SQUARE_M: Vector2 = Vector2(380.0, 445.0)  ## m past the start: the open Ortakoy square before the mosque, no planes (the GO + 10 s chase view looks down it at its cafe fronts)
+const TREE_SIGN_CLEAR_M: float = 3.2  ## trunk this far from a hanging shop sign (crown about 2.8 m each way): one stood in the crown beside the first start
 const TREE_TRUNK_CLEAR_M: float = 1.3  ## trunk this far behind the kerb; the crown may lean over the gutter above car height
 ## Pavement planes: the photo plane (Greenery "plane" atlas) on a high-crown card, _street_tree_mesh: the trunk part of the
 ## photo is drawn TREE_TRUNK_M tall and the crown TREE_CROWN_M above it, so the leaves start over the shop fronts at the
@@ -63,6 +64,7 @@ const FLAVOUR: Dictionary = {
 
 var placed: Dictionary = {}  ## prop name -> instance count (tests, metrics)
 var trees: Array[Transform3D] = []  ## plane tree photo cards on the Bogaz pavements
+var signs: Array[Vector3] = []  ## where the blade signs of the fronts hang, at street height
 var _tree_variant: PackedInt32Array = PackedInt32Array()  ## atlas tree (0 or 1) of each entry in trees
 var _cells: Dictionary = {}  ## Vector2i cell -> {prop name -> Array[Transform3D]}
 var _custom: Dictionary = {}  ## prop name -> Mesh built here instead of loaded from DIR (terrace modules, their glow and shade)
@@ -80,6 +82,9 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
 	if flavour.get("terrace", false):
 		_bake_terraces(tod)
 	var rng := RandomNumberGenerator.new()
+	for shop: Dictionary in shops:
+		if float(shop.get("blade", 0.0)) != 0.0:
+			signs.append((shop["xf"] as Transform3D) * Vector3(float(shop["blade"]) * float(shop["w"]) / 2.0, 0.0, -Storefront.BLADE_OFF - Storefront.BLADE_M / 2.0))
 	for i: int in shops.size():
 		var shop: Dictionary = shops[i]
 		var xf: Transform3D = shop["xf"]
@@ -140,6 +145,8 @@ static func _behind_kerb(track: Track, p: Vector3) -> bool:
 
 ## An even row: no plane nearer than TREE_GAP_M to one already standing.
 func _tree_gap_ok(at: Vector3) -> bool:
+	if signs.any(func(p: Vector3) -> bool: return Vector2(p.x - at.x, p.z - at.z).length() < TREE_SIGN_CLEAR_M):
+		return false
 	for t: Transform3D in trees:
 		if t.origin.distance_to(at) < TREE_GAP_M:
 			return false

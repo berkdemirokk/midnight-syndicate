@@ -22,6 +22,10 @@ func test_every_track_gets_props_outside_the_corridor() -> void:
 		metric(path.get_file() + "_trees", pf.props.trees.size())
 		if path.contains("bogaz"):
 			check(pf.props.trees.size() >= 25, "Bogaz: only %d plane trees on the pavements" % pf.props.trees.size())
+			check(pf.props.signs.size() >= 20, "Bogaz: only %d hanging shop signs known to the trees" % pf.props.signs.size())
+			for t: Transform3D in pf.props.trees:
+				for p: Vector3 in pf.props.signs:
+					check(Vector2(p.x - t.origin.x, p.z - t.origin.z).length() >= StreetProps.TREE_SIGN_CLEAR_M, "a shop sign hangs inside the tree at %s" % t.origin)
 		var nearest: float = INF
 		for i: int in pf.props.trees.size():
 			check(absf(track.get_lateral_offset(pf.props.trees[i].origin)) >= StreetProps.KERB_M + StreetProps.TREE_TRUNK_CLEAR_M - 0.01, "tree trunk at the kerb")

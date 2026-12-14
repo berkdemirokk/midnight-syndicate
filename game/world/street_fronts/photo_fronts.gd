@@ -552,6 +552,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 					frac, shop_rng, stone,
 					_sign_row(track, root.global_transform * local.origin) if bool(group.get("signs", false)) else -1)
 		var relief: Dictionary = _relief.get(mat, {})
+		var blade_edge: float = 0.0  ## the end of the front that carries the blade sign, 1 or -1 (StreetProps: no tree there)
 		if depth != null and relief.is_empty():  # a relief house has the bays, balconies and eave of its own picture
 			var drng := RandomNumberGenerator.new()
 			drng.seed = int(slot["bucket"]) * 977 + house * 31 + int(round(float(d["s_offset_m"]) * 10.0))
@@ -563,6 +564,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			# the picture is house_w by group h * sy on the body (the body scales x and y apart), so the relief uses that size
 			var nth: int = slots.find(slot)
 			var blade: bool = (sign_first + nth) % 2 == 0 and trim != null  # its iron arm is in the depth mesh, balcony or not
+			if blade:
+				blade_edge = 1.0 if (sign_first + nth) % 4 < 2 else -1.0
 			depth_used = depth_used or blade or ((relief["houses"] as Array)[house] as Array).any(func(f: Variant) -> bool: return String(f[0]) == "balc")
 			Storefront.build_relief(tools[mat], depth, shop_xf, house_w, float(group["h"]) * sy,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
@@ -573,7 +576,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w,
 				"top_m": float(group["h"]) * sy, "rise_m": float(group["roof"]) * sy,
 				"depth_m": float(group["depth"]), "flat": float(group["roof"]) <= 0.0,
-				"shop_m": frac * house_h, "no_podium": bool(group.get("no_podium", false))})
+				"shop_m": frac * house_h, "no_podium": bool(group.get("no_podium", false)), "blade": blade_edge})
 	var mesh := ArrayMesh.new()
 	for mat: int in tools:
 		var st: SurfaceTool = tools[mat]
