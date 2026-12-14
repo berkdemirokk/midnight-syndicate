@@ -12,7 +12,8 @@ extends CanvasLayer
 ## comes back there; the replay never writes the flag (or anything else). Runs in the race tree, so it pauses with it.
 
 const EVENT_ID: String = "ortakoy_night"
-const FIRST_DELAY_S: float = 6.0  ## after the grid beat (1.5 s) and the 3 s countdown, plus a moment of driving
+const FIRST_DELAY_S: float = 2.0  ## of driving: counted from the moment the car rolls. Counted from the race load, the card covered the start lights (film of 2026-12-14)
+const ROLLING_KMH: float = 20.0
 const GAP_S: float = 1.5
 const DONE_S: float = 1.2  ## the tick after a step
 const STEP_GIVE_UP_S: float = 9.0  ## a step not done by then moves on
@@ -136,6 +137,8 @@ func _process(delta: float) -> void:
 				_finish()
 		return
 	if not _showing:
+		if _index == STEP_DRIFT and float(_car.get("speed_kmh")) < ROLLING_KMH:
+			return  # still on the grid
 		_wait_s -= delta
 		if _wait_s <= 0.0:
 			_show()
