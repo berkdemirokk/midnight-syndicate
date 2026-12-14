@@ -257,7 +257,7 @@ void fragment() {
 	// Dry asphalt next to the camera: the full contrast read as salt and pepper at the bottom of every day frame (2026-12-14), so
 	// it is calmer within about 20 m; a streak is an average along the road, so it is fainter than the grain it comes from.
 	float calm = mix(1.0, mix(0.6, 1.0, smoothstep(6.0, 24.0, eye_m)), (1.0 - wetness) * anti_tile);
-	float grain_gain = scan_contrast * micro * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb)) * mix(calm, 0.27, spd);
+	float grain_gain = scan_contrast * micro * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb)) * mix(calm, 0.22, spd);
 	alb.rgb = max(mix(vec3(0.10), alb.rgb, grain_gain), vec3(0.0));
 	// Dry asphalt (not setts) leans cool: the warm sun (linear 1.0, 0.79, 0.54) turned the neutral scan yellow-brown by day.
 	alb.rgb = mix(alb.rgb, vec3(dot(alb.rgb, vec3(0.2126, 0.7152, 0.0722))), albedo_desat);
@@ -273,7 +273,7 @@ void fragment() {
 	float macro = vnoise(wp / 14.0) * 0.6 + vnoise(wp / 4.5) * 0.3 + vnoise(wp / 1.3) * 0.1 - 0.5;
 	float tone = 1.0 + macro * 0.24 * dd;
 	// speed: soft bands a hand wide and several metres long carry the streak where the fine ones are too thin to see
-	tone += (vnoise(UV * vec2(5.0, 0.22)) - 0.5) * 0.22 * spd * (1.0 - smoothstep(0.08, 0.2, px));
+	tone += (vnoise(UV * vec2(5.0, 0.22)) - 0.5) * 0.18 * spd * (1.0 - smoothstep(0.08, 0.2, px));
 	// Repair patches: one hashed rectangle per 8 m cell, about a third of the cells, tone shifted.
 	vec2 pc = wp / 8.0;
 	vec2 pcell = floor(pc);
