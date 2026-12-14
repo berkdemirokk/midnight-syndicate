@@ -464,3 +464,43 @@ func test_brake_lamp_and_mirror_stay_under_the_bloom_limits() -> void:
 	var tod := TimeOfDay.new()
 	check(CarMaterials.MIRROR_MAX < tod.glow_threshold, "paint mirror cap %.2f reaches the night glow threshold %.2f" % [CarMaterials.MIRROR_MAX, tod.glow_threshold])
 
+## Directive #036: the Aurelion's satin carbon (splitter, intake louvres, sills, wing) failed both ways on 2026-12-14: a
+## pale slab (its sheen) and one black mass with the trim behind it (a dark tint over a weave picture that is dark
+## already). The tint keeps most of the picture's own grey and the sheen stays low.
+func test_aurelion_carbon_is_neither_black_nor_a_pale_slab() -> void:
+	var car: CarLod = _car(CarCatalog.scene_path("bosfor_yildirim"))
+	CarMaterials.apply(car)
+	var carbon: StandardMaterial3D = _material(car, "M_Carbon")
+	check(carbon != null and carbon.albedo_texture != null and not carbon.clearcoat_enabled, "the Aurelion's carbon is not the satin weave")
+	if carbon != null:
+		var tint: float = carbon.albedo_color.srgb_to_linear().get_luminance()
+		check(tint >= 0.5, "carbon tint %.2f linear: under half of the weave picture's grey the splitter is a black mass" % tint)
+		check(carbon.metallic_specular <= 0.1 and carbon.roughness >= 0.6, "carbon sheen %.2f at roughness %.2f: the pale slab" % [carbon.metallic_specular, carbon.roughness])
+		metric("aurelion_carbon", {"tint_linear": snappedf(tint, 0.01), "specular": carbon.metallic_specular, "roughness": carbon.roughness})
+	car.free()
+
+
+## Directive #036: satin rims. The Vantaro's turbine wheel (one dished plate) mirrored the floor as near-white patches,
+## the Lumessa's gunmetal spokes had the tone of the brake disc behind them. Both get the wide lobe and a model rim colour
+## between gunmetal and the plain silver; every other car keeps RIM_ROUGHNESS, and a rim the player picks keeps the lobe.
+func test_satin_rim_cars_keep_their_lobe() -> void:
+	check(CarMaterials.RIM_ROUGHNESS_SATIN >= CarMaterials.RIM_ROUGHNESS + 0.15, "the satin lobe %.2f is not wider than RIM_ROUGHNESS %.2f" % [CarMaterials.RIM_ROUGHNESS_SATIN, CarMaterials.RIM_ROUGHNESS])
+	for id: String in CarMaterials.RIM_SATIN_CARS:
+		check(CarBrands.MODEL_RIM.has(id), "%s has satin rims without a model rim colour" % id)
+		var alloy: Color = CarBrands.default_rim(id)
+		var lum: float = alloy.get_luminance()
+		check(lum > 0.45 and lum < CarMaterials.DEFAULT_RIM.get_luminance() - 0.03, "%s: rim %.2f is not between gunmetal and the plain silver" % [id, lum])
+		var car: CarLod = _car(CarCatalog.scene_path(id))
+		CarMaterials.apply(car)
+		var rim: StandardMaterial3D = _material(car, "M_Rim")
+		check(rim != null and is_equal_approx(rim.roughness, CarMaterials.RIM_ROUGHNESS_SATIN), "%s: the rim is not satin" % id)
+		CarMaterials.set_rim_color(car, alloy)
+		check(rim != null and is_equal_approx(rim.roughness, CarMaterials.RIM_ROUGHNESS_SATIN) and is_equal_approx(rim.metallic, CarMaterials.rim_metallic(alloy)) and rim.albedo_color.is_equal_approx(alloy),
+			"%s: set_rim_color did not keep the satin lobe or did not set colour and metallic" % id)
+		metric("satin_rim_" + id, {"colour": alloy.to_html(false), "metallic": snappedf(CarMaterials.rim_metallic(alloy), 0.01), "roughness": CarMaterials.RIM_ROUGHNESS_SATIN})
+		car.free()
+	var plain: CarLod = _car()
+	CarMaterials.apply(plain)
+	var other: StandardMaterial3D = _material(plain, "M_Rim")
+	check(other != null and is_equal_approx(other.roughness, CarMaterials.RIM_ROUGHNESS), "a car outside RIM_SATIN_CARS lost RIM_ROUGHNESS")
+	plain.free()
