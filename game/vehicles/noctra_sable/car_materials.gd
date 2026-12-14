@@ -103,10 +103,12 @@ const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
 const CARBON_WEAVE_SCALE: float = 0.6  ## weave normal strength under the clear coat
-const REAR_REST: float = 2.8  ## rear lamp emission multiplier at rest, above the glow threshold (1.3) (1.9 until 2026-12-04: a thin red bar with no halo; 4.0 from 2026-12-07 to 2026-12-09: night tail lamps bloomed into a red blob, gap audit row 17)
+const REAR_REST: float = 0.75  ## rear lamp emission multiplier at rest. The tonemap (ACES) turns a red above about 1.2 orange and above 3 nearly white, and an LED bar stands 2.2 times over this mean: 2.8 (2026-12-09 to 2026-12-14) drew every lamp as an orange strip by day and, with the bloom over 1.3, as a red fireball at night. Deep red now; the glow round the lamp is the small halo of LampGlow, not the bloom
+const REAR_RED: Color = Color(1.0, 0.06, 0.14)  ## glow colour of the tail lamps, sRGB: hardly any green, and a little blue that cancels the orange the tonemap adds to a bright red
+const REVERSE_LAMP_Z_M: float = -1.4  ## model space, front is +Z: M_LightFront faces behind this are the reverse lamps
 const LENS_SMOKE: Color = Color(0.42, 0.42, 0.44)  ## tail lens albedo: unlit LED segments read as smoked plastic, lit ones add the glow
 const FRONT_LAMP: float = 2.6  ## headlamp lens emission floor: past the bloom threshold, so the projector blooms
-const REAR_BRAKE: float = 6.0  ## rear lamp emission multiplier while braking: the lowest round level that keeps the braking light more than twice the running light (gap audit row 17, tests/test_gap_fixes.gd). 7.5 until 2026-12-11 (lit LED cells, tail_atlas_lit red 0.77-1.0 linear, at 5.8-7.5 against the 1.3 night glow threshold: a braking pack bloomed into a red blob); 4.5 on 2026-12-11 broke the row 17 separation (1.6x rest); 6.0 gives 4.6-6.0 (2.14x rest, 20% under the old peak)
+const REAR_BRAKE: float = 1.9  ## rear lamp emission multiplier while braking: 2.5 times the running light, hot red and still the lamp's own shape (6.0 until 2026-12-14, 7.5 before: near white under the tonemap). The halo grows four times with it (CarVisual.BRAKE_HALO)
 ## Rear lamps whose faces carry no UVs (apply(), tail_lamps). Ten modern licensed cars and the six vintage ones have such
 ## lamps; one flat red emission turned a modern lamp into a glowing slab next to the atlas cars' LED strips.
 const TAIL_AUTO: int = -1  ## apply() asks led_tail_lamps(car)
@@ -152,6 +154,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 	for mi: MeshInstance3D in _mesh_instances(car):
 		if mi.mesh == null:
 			continue
+		if mi.name.begins_with("lights_front") and not car_id.begins_with("police_"):  # a police car's blue lamps sit there
+			mi.mesh = _reverse_lamps_out(mi.mesh as ArrayMesh)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if SHADOW_CASTERS.has(mi.name) \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for s: int in mi.mesh.get_surface_count():
@@ -577,6 +581,52 @@ static func set_brake_lights(car: Node, on: bool) -> void:
 	_each_material(car, "M_LightRear", func(m: StandardMaterial3D) -> void: m.emission_energy_multiplier = level)
 
 
+static var _reverse_split: Dictionary[Mesh, ArrayMesh] = {}
+
+
+## Three licensed cars (Tenryu R, Cassira, Marlowe) model their reverse lamps with the head lamp material, so both burned
+## as white-hot blocks under the tail lamps all race long. Those faces move to a surface of their own with a dark red lens.
+## The same mesh comes back when a car has none. Split once per mesh, shared by every car that wears it.
+static func _reverse_lamps_out(mesh: ArrayMesh) -> ArrayMesh:
+	if mesh == null:
+		return null
+	if _reverse_split.has(mesh):
+		return _reverse_split[mesh]
+	var out := ArrayMesh.new()
+	var rear: Array = []
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var mat: Material = mesh.surface_get_material(s)
+		if mat != null and mat.resource_name == "M_LightFront" and arrays[Mesh.ARRAY_INDEX] != null:
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var front_ix := PackedInt32Array()
+			var rear_ix := PackedInt32Array()
+			var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for t: int in range(0, ix.size(), 3):
+				(rear_ix if minf(verts[ix[t]].z, minf(verts[ix[t + 1]].z, verts[ix[t + 2]].z)) < REVERSE_LAMP_Z_M else front_ix).append_array(ix.slice(t, t + 3))
+			if not rear_ix.is_empty() and not front_ix.is_empty():
+				rear = arrays.duplicate()
+				rear[Mesh.ARRAY_INDEX] = rear_ix
+				arrays[Mesh.ARRAY_INDEX] = front_ix
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(s, mat)
+	if rear.is_empty():
+		out = mesh
+	else:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, rear)
+		var lens := StandardMaterial3D.new()
+		lens.resource_name = "M_ReverseLamp"
+		lens.albedo_color = Color(0.30, 0.02, 0.03)
+		lens.roughness = 0.12
+		lens.emission_enabled = true  # the light of the lamp beside it in the lens: not a black hole at night
+		lens.emission = REAR_RED
+		lens.emission_energy_multiplier = 0.12
+		out.surface_set_material(out.get_surface_count() - 1, lens)
+	_reverse_split[mesh] = out
+	_reverse_split[out] = out
+	return out
+
+
 static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: int, part_colours: bool = false, tail_atlas: bool = false) -> StandardMaterial3D:
 	var m: StandardMaterial3D = src.duplicate() as StandardMaterial3D
 	m.resource_name = nm
@@ -648,7 +698,7 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 			m.render_priority = 1
 		"M_LightRear":
 			m.emission_enabled = true
-			m.emission = Color(1.0, 0.102, 0.102)
+			m.emission = REAR_RED
 			m.emission_energy_multiplier = REAR_REST
 			if tail_atlas:  # day picture as albedo, the lit picture times the red as the glow
 				m.albedo_color = LENS_SMOKE

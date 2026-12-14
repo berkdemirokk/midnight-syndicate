@@ -459,7 +459,7 @@ func test_layer_paint_folds_the_mirror_into_one_pass_and_keeps_the_paint() -> vo
 func test_brake_lamp_and_mirror_stay_under_the_bloom_limits() -> void:
 	# Row 17 (test_gap_fixes.gd) holds the floor: braking more than twice the running light. This holds the ceiling: the
 	# lit LED peak stays under the 7.5 that bloomed a braking pack into a red blob.
-	check(CarMaterials.REAR_BRAKE <= 6.0, "brake lamp peak %.2f, max 6.0 (7.5 bloomed a braking pack)" % CarMaterials.REAR_BRAKE)
+	check(CarMaterials.REAR_BRAKE <= 2.0, "brake lamp peak %.2f, max 2.0 (6.0 was near white under the tonemap, 7.5 bloomed a braking pack)" % CarMaterials.REAR_BRAKE)
 	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 2.0, "braking no longer stands out from the running light")
 	var tod := TimeOfDay.new()
 	check(CarMaterials.MIRROR_MAX < tod.glow_threshold, "paint mirror cap %.2f reaches the night glow threshold %.2f" % [CarMaterials.MIRROR_MAX, tod.glow_threshold])
@@ -504,3 +504,27 @@ func test_satin_rim_cars_keep_their_lobe() -> void:
 	var other: StandardMaterial3D = _material(plain, "M_Rim")
 	check(other != null and is_equal_approx(other.roughness, CarMaterials.RIM_ROUGHNESS), "a car outside RIM_SATIN_CARS lost RIM_ROUGHNESS")
 	plain.free()
+
+
+## The Tenryu R's reverse lamps wore the head lamp material: two white-hot blocks under the tail lamps in every race.
+func test_reverse_lamps_do_not_burn_like_head_lamps() -> void:
+	for id: String in ["kestrel_lynx", "kestrel_apex", "noctra_sable"]:
+		var car: Node3D = (load("res://vehicles/%s/%s.tscn" % [id, id]) as PackedScene).instantiate() as Node3D
+		add(car)
+		await frames(1)
+		var found: bool = false
+		for n: Node in car.find_children("lights_front*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			for s: int in mi.mesh.get_surface_count():
+				var nm: String = mi.get_active_material(s).resource_name
+				found = found or nm == "M_ReverseLamp"
+				if nm != "M_LightFront":
+					continue
+				var arrays: Array = mi.mesh.surface_get_arrays(s)
+				var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var behind: int = 0
+				for i: int in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array):
+					behind += int(verts[i].z < CarMaterials.REVERSE_LAMP_Z_M)
+				check(behind == 0, "%s %s: %d head lamp corners at the tail" % [id, mi.get_parent().name, behind])
+		check(found == (id != "noctra_sable"), "%s: reverse lens found=%s" % [id, found])
+		await cleanup([car])

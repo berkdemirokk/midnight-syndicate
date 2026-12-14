@@ -81,10 +81,11 @@ func test_nitro_flame_burns_brighter_by_day() -> void:
 	f.set_active(true)
 	f.daylight = false
 	await frames(2)
-	var night_glow: float = f._core_mat.albedo_color.r
+	var night_glow: float = f._flame_mat.get_shader_parameter("glow")
 	f.daylight = true
 	await frames(2)
-	check(f._core_mat.albedo_color.r > night_glow * 1.5, "daylight flame %.2f not brighter than night %.2f" % [f._core_mat.albedo_color.r, night_glow])
+	var day_glow: float = f._flame_mat.get_shader_parameter("glow")
+	check(day_glow > night_glow * 1.5, "daylight flame %.2f not brighter than night %.2f" % [day_glow, night_glow])
 	check(NitroFlame.LEN_MAX >= 1.4, "nitro flame too short to read on a phone")
 	await cleanup([f])
 
@@ -120,8 +121,9 @@ func test_drift_smoke_rides_with_the_car() -> void:
 	await cleanup([sm])
 
 
-## A big saturated blue nitro pool painted the dry sunset road (Lane A, 2026-12-08): warm, small and faint when dry.
-func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
+## A big saturated blue nitro pool painted the dry sunset road (Lane A, 2026-12-08): small and faint when dry. Pale and cool
+## since 2026-12-14 (the orange wash did not belong to a blue-white jet): blue leads, but never saturated and never violet.
+func test_nitro_pool_is_pale_cool_and_faint_on_a_dry_road() -> void:
 	var dry := NitroFlame.new()
 	var wet := NitroFlame.new()
 	wet.wet_road = true
@@ -131,7 +133,9 @@ func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
 		f.set_strength(1.0)
 		f.set_active(true)
 	await frames(3)
-	check(NitroFlame.POOL_TINT.r > NitroFlame.POOL_TINT.b, "nitro pool is not warm")
+	for c: Color in [NitroFlame.POOL_TINT, NitroFlame.LIGHT_COLOUR]:
+		check(c.b > c.g and c.g > c.r, "nitro road light %s is not a cool blue-white (or leans violet)" % c)
+		check(c.s < 0.4, "nitro road light %s is saturated: it reads as paint on the tarmac" % c)
 	var r_dry: float = dry._pool_mat.get_shader_parameter("radius_m")
 	var r_wet: float = wet._pool_mat.get_shader_parameter("radius_m")
 	check(r_dry < r_wet * 0.7, "dry pool radius %.2f not smaller than wet %.2f" % [r_dry, r_wet])

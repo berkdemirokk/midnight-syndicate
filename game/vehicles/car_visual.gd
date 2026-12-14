@@ -19,10 +19,11 @@ const DISC_RING_SEGMENTS: int = 24
 const WHEEL_COUNT: int = 4
 const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
+const BRAKE_HALO: float = 3.2  ## braking: the tail halo burns this much more on top of its running level
 const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs about this much (measured 0.046-0.058)
 
-@export var tilt_max_rad: float = 0.055  ## body pitch and roll clamp (3.2 deg); 0.03 read as a rigid box
-@export var tilt_per_accel: float = 0.0038  ## rad per m/s^2 of acceleration: a full stop dips the nose about 2.5 deg
+@export var tilt_max_rad: float = 0.068  ## body pitch and roll clamp (3.9 deg; 3.2 until 2026-12-14 hardly read from the chase camera); 0.03 read as a rigid box
+@export var tilt_per_accel: float = 0.0050  ## rad per m/s^2 of acceleration: a full stop dips the nose about 3.3 deg (0.0038, 2.5 deg, until 2026-12-14)
 @export var tilt_spring_hz: float = 2.1  ## body sway natural frequency: the body settles with one small rebound
 @export var tilt_damping: float = 0.55  ## damping ratio of the sway (1 = no rebound)
 @export var tilt_per_compression: float = 0.12  ## rad per unit of suspension compression difference
@@ -345,7 +346,7 @@ func _update_lamp_glow() -> void:
 			_lamp_glow.set_gains(0.0, 0.0, 0.0)
 		return
 	var brake_k: float = clampf((_light_now - light_rest) / maxf(light_brake - light_rest, MIN_DT), 0.0, 1.0)
-	_lamp_glow.set_gains(_headlights.lens_gain, 1.0 + 1.4 * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
+	_lamp_glow.set_gains(_headlights.lens_gain, 1.0 + BRAKE_HALO * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
 
 
 ## One dim glow ring per brake disc (disc_glow.gdshader), on the friction zone just outboard of the disc face, as a

@@ -7,7 +7,7 @@ extends MeshInstance3D
 ## Layer: MIRROR_SKIP_BIT, so the planar wet-road mirror leaves them out, like props and parked cars.
 
 const LIFT_M: float = 0.03  ## above the road, so it does not z-fight the asphalt
-const QUAD_HALF_M: Vector2 = Vector2(1.25, 2.7)  ## the quad is wider and longer than the car for the soft falloff
+const QUAD_HALF_M: Vector2 = Vector2(1.5, 2.9)  ## the quad is wider and longer than the car for the soft falloff
 const BODY_HALF_M: Vector2 = Vector2(0.92, 2.25)
 const WHEEL_XZ_M: Vector2 = Vector2(0.8, 1.4)
 const WHEEL_R_M: float = 0.36
