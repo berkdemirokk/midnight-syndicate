@@ -536,7 +536,7 @@ func _layout_top_left(tr: HudTris) -> float:
 	for t: HudText in _lb_place:
 		rows += int(t.visible)
 	var from_x: float = -frame_margin() * 2.0  # the band runs in from the screen's edge
-	_band(tr, from_x, TL_X + LB_W * 0.62, 70.0, y - 8.0, PLATE_A * 0.85, 120.0)  # fades up to the screen edge: no line in a bright sky
+	# (no soft band behind place, lap and clock: it was a grey cloud on a bright sky; the letters keep their outline, the standings keep theirs)
 	if not solo:
 		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
 	if rows > 0 and _sec_a > 0.02:  # the standings: a darker band, and the player's own row in lime on it

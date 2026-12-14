@@ -15,8 +15,10 @@ const MIN_PUSH_MS: float = 2.0  ## the player's own speed along the line to the 
 const COOLDOWN_S: float = 20.0  ## ordinary driving: about one a lap-quarter, it stays special
 const DOWN_S: float = 2.5
 const NEAR_M: float = 6.5  ## rivals this close are checked for contact
-const SPIN_RAD_S: float = 5.0
+const SPIN_RAD_S: float = 3.5  ## peak yaw rate of the spin; it fades to 0 over SPIN_S (about 100 degrees round in all)
+const SPIN_S: float = 1.0
 const KICK_MS: float = 3.5  ## sideways speed given to the rival
+const KEEP_SPEED: float = 0.95  ## share of his speed the player keeps through the hit
 const SPEED_KEEP: float = 0.85
 const DECEL_MS2: float = 3.0  ## the rival's coasting braking while it is down
 const NITRO_REWARD: float = 0.25
@@ -36,6 +38,7 @@ var fired: int = 0  ## knockdowns this race (tests read it)
 var _since_s: float = COOLDOWN_S
 var _down: Dictionary = {}  ## rival -> seconds of knockdown left
 var _watch: Dictionary = {}  ## rival -> seconds of recovery watch left
+var _spin: Dictionary = {}  ## rival -> Vector2(side, seconds of spin left): the car's own yaw cap would kill a spin set as velocity, so the body is turned directly
 var _vel: Dictionary = {}  ## car -> Array[Vector3] of its last velocities, newest last
 
 
@@ -47,6 +50,7 @@ func setup(p: ArcadeCar, r: Array[ArcadeCar], t: Track, rm: RaceManager) -> void
 	_since_s = COOLDOWN_S
 	_down.clear()
 	_watch.clear()
+	_spin.clear()
 	_vel.clear()
 
 
@@ -103,6 +107,8 @@ func _look_for_hit() -> void:
 		var vp: Vector3 = (_vel[player] as Array)[0]
 		var vr: Vector3 = (_vel[r] as Array)[0]
 		if check_hit(r, closing_ms(vp, vr, n), vp.dot(n), vp.length() * 3.6):
+			if player.linear_velocity.length() < vp.length() * KEEP_SPEED:  # the player keeps about all his speed
+				player.linear_velocity = Vector3(vp.x, player.linear_velocity.y, vp.z) * KEEP_SPEED
 			return
 
 
@@ -124,6 +130,7 @@ func check_hit(r: ArcadeCar, closing: float, push: float, player_kmh: float) -> 
 	var v: Vector3 = r.linear_velocity * SPEED_KEEP + right * side * KICK_MS
 	r.linear_velocity = v
 	r.angular_velocity = Vector3(0.0, side * SPIN_RAD_S, 0.0)
+	_spin[r] = Vector2(side, SPIN_S)
 	var contact: Vector3 = (r.global_position + player.global_position) * 0.5 + Vector3(0.0, 0.4, 0.0)
 	for c: Node in r.get_children():
 		if c is CarFx:
@@ -141,6 +148,7 @@ func _tick_down(delta: float, racing: bool) -> void:
 			_down.erase(r)
 			continue
 		_down[r] = float(_down[r]) - delta
+		_turn(r, delta)
 		var h: Vector3 = Vector3(r.linear_velocity.x, 0.0, r.linear_velocity.z)
 		if h.length() > 0.5:
 			r.apply_central_force(-h.normalized() * r.mass * DECEL_MS2)
@@ -159,6 +167,16 @@ func _tick_down(delta: float, racing: bool) -> void:
 			_watch.erase(r)
 			if racing and r.speed_kmh < WATCH_KMH:
 				_put_back(r)
+
+
+func _turn(r: ArcadeCar, delta: float) -> void:
+	var sp: Vector2 = _spin.get(r, Vector2.ZERO)
+	if sp.y <= 0.0:
+		return
+	var rate: float = SPIN_RAD_S * sp.y / SPIN_S * sp.x
+	var xf: Transform3D = r.global_transform
+	r.global_transform = Transform3D(xf.basis.rotated(Vector3.UP, rate * delta).orthonormalized(), xf.origin)
+	_spin[r] = Vector2(sp.x, sp.y - delta)
 
 
 ## The AI's own recovery did not get it going: back onto the line a little ahead, already rolling.
