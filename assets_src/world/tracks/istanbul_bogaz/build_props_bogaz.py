@@ -26,7 +26,7 @@ SIGNS = [
     ("sign_box_kandil_lokanta_8m", "box8", [("KANDIL LOKANTA", RD)]),
     ("sign_box_mavi_deniz_4m", "box4", [("MAVI DENIZ", CY)]),
     ("sign_box_nar_evi_4m", "box4", [("NAR EVI", MG)]),
-    ("sign_blade_nar_meyhane", "blade", [("NAR", MG), ("MEYHANE", AM)]),
+    ("sign_blade_nar_meyhane", "blade", [("NAR", MG), ("LOKANTA", AM)]),
     ("sign_blade_deniz_kafe", "blade", [("DENIZ", CY), ("KAFE", AM)]),
 ]
 

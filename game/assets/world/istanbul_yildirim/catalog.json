@@ -1003,7 +1003,7 @@
         0.254
       ],
       "tris": 1548,
-      "lod1_tris": 168,
+      "lod1_tris": 172,
       "lod1_file": "prop_sign_box_meyhane_cinaralti_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -1236,8 +1236,8 @@
         1.0,
         0.254
       ],
-      "tris": 948,
-      "lod1_tris": 95,
+      "tris": 1004,
+      "lod1_tris": 112,
       "lod1_file": "prop_sign_box_meyhane_telli_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -1275,8 +1275,8 @@
         2.7,
         1.42
       ],
-      "tris": 1200,
-      "lod1_tris": 124,
+      "tris": 1328,
+      "lod1_tris": 154,
       "lod1_file": "prop_sign_blade_meyhane_fasil_lod1.glb",
       "collider_tris": 0,
       "materials": [
