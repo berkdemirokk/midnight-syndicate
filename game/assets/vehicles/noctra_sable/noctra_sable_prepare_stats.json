@@ -2,21 +2,21 @@
  "car_id": "noctra_sable",
  "source": "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb",
  "lod0": {
-  "tris": 122411,
+  "tris": 122309,
   "tris_by_node": {
-   "body": 48140,
+   "body": 48314,
    "brake_FL": 2120,
    "brake_FR": 2120,
    "brake_RL": 2120,
    "brake_RR": 2120,
    "col_body": 90,
    "exhaust": 104,
-   "glass": 2040,
-   "interior": 2936,
+   "glass": 1936,
+   "interior": 2800,
    "lights_front": 856,
    "lights_rear": 1500,
    "plate_rear": 10,
-   "trim": 7759,
+   "trim": 7723,
    "underbody": 512,
    "wheel_FL": 12304,
    "wheel_FR": 12304,
@@ -102,12 +102,12 @@
   "material_count": 13,
   "box": [
    [
-    -1.0036102533340454,
-    -2.292117118835449,
+    -1.00355064868927,
+    -2.2921078205108643,
     0.0
    ],
    [
-    1.0036207437515259,
+    1.0035568475723267,
     2.0899999141693115,
     1.350000023841858
    ]
@@ -116,15 +116,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22424,
+  "tris": 22396,
   "tris_by_node": {
-   "body": 12034,
+   "body": 12078,
    "col_body": 90,
-   "glass": 408,
-   "interior": 879,
-   "lights_front": 425,
-   "lights_rear": 750,
-   "trim": 1842,
+   "glass": 386,
+   "interior": 840,
+   "lights_front": 426,
+   "lights_rear": 747,
+   "trim": 1833,
    "wheel_FL": 1476,
    "wheel_FR": 1476,
    "wheel_RL": 1522,
@@ -181,12 +181,12 @@
   "material_count": 8,
   "box": [
    [
-    -1.0035520792007446,
-    -2.2919998168945312,
+    -1.00355064868927,
+    -2.2921078205108643,
     -0.002714604139328003
    ],
    [
-    1.0035580396652222,
+    1.0035568475723267,
     2.0900001525878906,
     1.3500001430511475
    ]
@@ -195,13 +195,13 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 7716,
+  "tris": 7717,
   "tris_by_node": {
-   "body": 4329,
+   "body": 4347,
    "col_body": 90,
-   "glass": 204,
+   "glass": 190,
    "lights_rear": 180,
-   "trim": 417,
+   "trim": 414,
    "wheel_FL": 614,
    "wheel_FR": 614,
    "wheel_RL": 634,
@@ -245,19 +245,17 @@
   "material_count": 5,
   "box": [
    [
-    -1.0034737586975098,
-    -2.290968179702759,
+    -1.003511905670166,
+    -2.289809465408325,
     -0.0023996829986572266
    ],
    [
-    1.0034737586975098,
+    1.003511905670166,
     2.0900001525878906,
     1.3500001430511475
    ]
   ],
-  "stray_verts_moved": {
-   "trim": 2
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  }
 }

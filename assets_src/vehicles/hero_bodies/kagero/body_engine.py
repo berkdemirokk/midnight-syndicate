@@ -94,8 +94,7 @@ class Platform:
         wg, wr = f["w_gl"](s), f["w_roof"](s)
         deck3 = zbe + crown
         zr = deck3 + (f["z_top"](s) - deck3) / max(k, 0.25)  # z_top is the roof height wanted where the cabin is up
-        sk = self.p.get("sill_k", 0.55)  # height of the sill top between the floor and the max-flank line
-        lo = [(0.0, zb), (wl * 0.72, zb), (wl, zb + 0.035), (w - 0.010 - f["cove"](s), zb + (zm - zb) * sk), (w, zm),
+        lo = [(0.0, zb), (wl * 0.72, zb), (wl, zb + 0.035), (w - 0.010 - f["cove"](s), zb + (zm - zb) * 0.55), (w, zm),
               (w - tuck * 0.40, zm + (zbe - zm) * 0.58), (wsh + 0.012, zbe - 0.040), (wsh, zbe)]
         deck = [(wsh - 0.045, zbe + 0.014), (0.66 * wsh, zbe + crown * 0.55), (0.33 * wsh, zbe + crown * 0.90),
                 (0.0, zbe + crown)]
