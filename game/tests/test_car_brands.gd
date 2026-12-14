@@ -110,5 +110,5 @@ func test_rear_spot_badge_stays_on_the_panel() -> void:
 	for d: Decal in CarBadge.attach(car, "bosfor_yildirim", true):
 		if d.name == CarBadge.REAR_NAME:
 			check(d.size.y <= 0.15, "the rear badge box is %.2f m deep" % d.size.y)
-			check(d.position.y + CarBadge.SIZE_M * 0.5 < 0.45, "the rear badge sits on the panel under the exhaust tips")
+			check(d.position.y + d.size.z * 0.5 < 0.45, "the rear badge sits on the panel under the exhaust tips")
 	await cleanup([car] as Array[Node])

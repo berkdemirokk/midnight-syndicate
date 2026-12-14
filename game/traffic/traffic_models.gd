@@ -13,8 +13,8 @@ const LOD_COUNT: int = 3
 const HEAD_COLOUR: Color = Color(3.0, 2.8, 2.45)
 const HALO_R_M: Array[float] = [0.36, 0.46, 0.66]  ## per LOD: a far lamp stays a visible point of light
 const HALO_CORE: float = 0.14  ## share of the lens light in the middle of the halo
-const HALO_SEGMENTS: int = 10
-const HALO_RINGS: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(0.3, 0.34), Vector2(0.62, 0.055), Vector2(1.0, 0.0)]  ## radius, light: steep core, wide skirt without a rim
+const HALO_SEGMENTS: int = 16
+const HALO_RINGS: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(0.15, 0.6), Vector2(0.3, 0.28), Vector2(0.5, 0.09), Vector2(0.75, 0.02), Vector2(1.0, 0.0)]  ## radius, light: steep core, wide skirt without a rim
 
 ## Pool order: index 0 is the traffic sedan (ParkedCars), the rest are the prepared traffic models by car id.
 const MODEL_IDS: Array[String] = ["arden_civic", "traffic_cab", "traffic_van", "traffic_panel_van"]

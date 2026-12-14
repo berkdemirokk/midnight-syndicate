@@ -22,10 +22,10 @@ const CARBON_CLEAR_ROUGHNESS: float = 0.45
 const CARBON_SPECULAR: float = 0.4
 const GLASS_SPECULAR: float = 0.12  ## a raked windscreen under a softbox: the race value turned it into a pale plate
 const GLASS_ROUGHNESS: float = 0.1
-## Headlamp emission in the showroom (race value 2.6, past the clip): a bright lens that still has detail, the same for every
-## car. The Aurelion's own dimmer value is gone: its lit strip across the nose became three projectors (2026-12-14), and the
-## dimmed lens left it as the one car with its lamps off.
-const LAMP_CAP: float = 1.5
+## Headlamp emission in the showroom (race value 2.6, past the clip): Aurelion's lamp is one long strip across the nose and
+## read as a white bar painted on the hood; it keeps a lit but unclipped strip. Others: a bright lens that still has detail.
+const LAMP_CAP_DEFAULT: float = 1.5
+const LAMP_CAP: Dictionary = {"bosfor_yildirim": 0.55}
 
 static var _meshes: Dictionary = {}  ## car id -> split ArrayMesh (shared by every instance)
 static var _material: StandardMaterial3D = null
@@ -36,7 +36,7 @@ static var _material: StandardMaterial3D = null
 static func apply(car: Node, car_id: String) -> void:
 	if car == null:
 		return
-	_tune_surfaces(car)
+	_tune_surfaces(car, car_id)
 	_calm_paint(car, car_id)
 	if not ZONES.has(car_id):
 		return
@@ -78,7 +78,7 @@ static func _calm_paint(car: Node, car_id: String) -> void:
 static var _tuned: Dictionary = {}  ## source material -> showroom copy
 
 
-static func _tune_surfaces(car: Node) -> void:
+static func _tune_surfaces(car: Node, car_id: String) -> void:
 	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null or mi.is_in_group("showroom_tuned"):
@@ -87,11 +87,13 @@ static func _tune_surfaces(car: Node) -> void:
 			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
 			if m == null or not ["M_Carbon", "M_Glass", "M_LightFront"].has(m.resource_name):
 				continue
-			var key: int = m.get_instance_id()
+			var key: String = "%d:%s" % [m.get_instance_id(), car_id if m.resource_name == "M_LightFront" else ""]
 			if not _tuned.has(key):
 				var t: StandardMaterial3D = m.duplicate() as StandardMaterial3D
 				if m.resource_name == "M_LightFront":
-					t.emission_energy_multiplier = LAMP_CAP
+					t.emission_energy_multiplier = float(LAMP_CAP.get(car_id, LAMP_CAP_DEFAULT))
+					if LAMP_CAP.has(car_id):  # the lens itself is white-ish albedo: under the room lights it is a white bar even without emission
+						t.albedo_color = t.albedo_color * 0.15
 				elif m.resource_name == "M_Carbon":
 					t.clearcoat = CARBON_CLEAR
 					t.clearcoat_roughness = CARBON_CLEAR_ROUGHNESS

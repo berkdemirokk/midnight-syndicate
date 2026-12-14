@@ -14,9 +14,11 @@ const DEPTH_M: float = 0.5  ## projection depth of both decals
 const FRONT_HEIGHT: float = 0.55  ## fraction of body height where the bonnet decal box is centred
 const REAR_HEIGHT: float = 0.6  ## the plate sits lower: the emblem goes above it
 ## Tails whose plate sits under a nearly flat deck: the box above the plate printed the emblem over the deck and its louvres
-## as a long smear. Emblem centre in model space, on the panel under the exhaust tips, with a box only REAR_SPOT_DEPTH_M deep.
-const REAR_SPOTS: Dictionary = {"bosfor_yildirim": Vector3(0.0, 0.325, -2.13)}
-const REAR_SPOT_DEPTH_M: float = 0.14
+## as a long smear. Emblem centre in model space, on the flat lip under the exhaust tips (centre line, y 0.25-0.35 m), smaller
+## and with a box only REAR_SPOT_DEPTH_M deep.
+const REAR_SPOTS: Dictionary = {"bosfor_yildirim": Vector3(0.0, 0.3, -2.115)}
+const REAR_SPOT_SIZE_M: float = 0.1
+const REAR_SPOT_DEPTH_M: float = 0.12
 const FADE_BEGIN_M: float = 18.0  ## LOD0 ends at 22 m: the decal is gone before the far LODs show
 const FADE_LEN_M: float = 4.0
 const CAR_LAYERS: int = 1 | CarLod.DETAIL_LAYER_BIT  ## LOD0 meshes: the default bit, or the detail bit once the mirror copies exist
@@ -63,7 +65,7 @@ static func attach(root: Node3D, car_id: String, force: bool = false) -> Array[D
 	rear.position = Vector3(rear_x, rear_y, box.position.z + REAR_IN_M)
 	if REAR_SPOTS.has(car_id):
 		rear.position = REAR_SPOTS[car_id]
-		rear.size.y = REAR_SPOT_DEPTH_M
+		rear.size = Vector3(REAR_SPOT_SIZE_M, REAR_SPOT_DEPTH_M, REAR_SPOT_SIZE_M)
 	rear.basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.UP, PI)  # local -Y (the projection) points forward, +Z; the picture's top (local -Z) up
 	lod.add_child(rear)
 	out.append(front)
