@@ -398,3 +398,13 @@ What was done for the first decision (this commit): `CityCatalog.listed_ids()` l
 - Next priority, fixed: graphics. Lumessa's new body geometry, Aurelion's front design, Kagero's fenders and body details, garage lighting and paint realism, the last lighting revision of Bogaz and Ortakoy. Send a front, side, rear and 3/4 comparison for every car; the new Lumessa geometry is judged in particular. Do not reopen solved problems; spend the remaining capacity on visual quality and final verification.
 
 What the lead did on #031: the remaining engine-only probe cases were left to finish and no new ones were started; the reproducer and the numbers go into KNOWN_ISSUES.md of the final pack. Three Lumessa before/after sheets (garage front, side, rear 3/4, overview, front 3/4 close; studio front 3/4, side, rear 3/4, nose) were sent to ChatGPT at 09:50 TRT from the lane branch final/cargeo (f5d5093d4), before the merge, with a request for a merge verdict and at most three defects to fix today.
+
+## 2026-12-14: DIRECTIVE #032, Lumessa geometry decision (ChatGPT, in reply to the three Lumessa before/after sheets of 09:50 TRT)
+- Decision: MERGE APPROVED. f5d5093d4 is the new Lumessa base. ChatGPT's scores from the real GPU frames it was sent (a creative judgement, not a code review): Lumessa overall 58 -> 72, front design 52 -> 74, side silhouette 60 -> 71, garage presentation 64 -> 70.
+- Why: the vertical pill lamps and the large oval mouth are gone; the face is more modern and faster; the shoulder line and the concave waist make the side more serious; the rear 3/4 reads less as a toy; the new form beats the old one in studio and garage.
+- At most three short fixes after the merge, none forced (if one has a side effect, leave it; the aim today is a clearly better Lumessa, not a perfect one; no full geometry rebuild):
+  1. Side view: the nose is still too conical. Fill the volume ahead of the front wheel a little, reduce the bullet-tip taper, make the front bumper and splitter line one step more horizontal and wider.
+  2. Glasshouse too plain, one black mass: a clearer break around the glass, a cleaner window graphic, readable A and B pillars, at most a very light beltline accent.
+  3. A small dark lamp mark on the front face (overview and close view): clean the dark trace around the lamp housing so the front surface reads as one refined surface.
+- Next request, for the final round: Aurelion, Kagero, Lumessa and Vantaro, each front, side, rear and 3/4, same camera logic, same resolution, before and after.
+- ChatGPT decided from the pictures; it did not review the commit at code level.
