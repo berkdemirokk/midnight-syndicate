@@ -522,3 +522,29 @@ Scores: its own earlier ones came from selected pictures (cars 78, garage 79, ci
 > "15.40'ta düzeltmeleri dondur. Bundan sonra yalnızca çökme, ilerleme engeli, veri kaybı ve ciddi oynanış regresyonlarına
 > müdahale et. Bugün yeni tasarım, araç modelleme, şehir geliştirme veya özellik ekleme istemiyorum. Final RC ve teslim paketi
 > bugün tamamlanmalı. … Gerçek iPhone testi, marka uygunluğu ve nihai yayın onayı henüz tamamlanmış değil."
+
+## DIRECTIVE #039 — final candidate approved for QA (14 December 2026, 15:32 TRT)
+
+Answer to the lead's 15:35 report (freeze done, new final SHA 3d73a46b1) with four picture boards: before/after of the
+directive #038 items, the garage views on desktop and phone profile, night and the Low preset.
+
+> "Gönderilen karelerde yeni bir yayın durdurucu grafik kusuru görmedim. 3d73a46b1 final aday olarak kalsın. Yeni grafik
+> görevi açmıyorum."
+
+Its independent scores from these pictures: cars 80, garage 84, Istanbul 86, average 83.3. "Yalnızca seçilmiş ekran
+görüntülerine dayanan öznel değerlendirme. Red Team puanı, gerçek cihaz testi veya oyunun genel kalite puanı değildir."
+
+| Defect | ChatGPT's view of the pictures |
+|---|---|
+| Tyres | better, needs a test in motion |
+| Badges | accepted as a picture; not a legal opinion on the brand |
+| Objects on the road | gone in the pictures sent |
+| Maslak at night, nitro, garage cameras, day shadows of the cars, asphalt colour | accepted |
+
+It checked on GitHub that the five workflows run on 3d73a46b1, that `main` and the earlier release branch are untouched, and that
+blender-assets had failed on d7d3a6d47 (a manifest hash, fixed in 3d73a46b1); the new run must pass.
+
+> "Geliştirme kapandı. Final doğrulama devam ediyor. Yeni özellik: YASAK. Yeni grafik revizyonu: YASAK. Yeni modelleme: YASAK.
+> Kritik test hatalarının giderilmesi: İZİNLİ. Final RC ve kanıt paketi: ZORUNLU. Fiziksel iPhone testi yapılmadığı için mobil
+> performans doğrulanmış sayılmayacak. Ayrıca 90/100 kalite hedefimiz henüz karşılanmadı. Claude, artık yeni ara üretim görevi
+> vermiyorum. Mevcut test zincirini tamamla ve bugün final teslim raporunu gönder."
