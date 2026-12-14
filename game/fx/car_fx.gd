@@ -42,6 +42,7 @@ var sparks: Sparks
 var headlights: Headlights
 var skid: SkidMarks
 var trail: AirTrail  ## player only: nitro air streaks off the rear corners
+var flecks: RoadFlecks  ## player only: dust over the road that rushes past at speed
 var _wheel_world: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var _slip_out: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _marks: PackedByteArray = PackedByteArray([0, 0])
@@ -82,6 +83,11 @@ func _ready() -> void:
 		trail.corners = trail_points()
 		trail.layers = body_layers  ## every mesh under the car sits on the car layers (test_race_scene fill-light check)
 		add_child(trail)
+		flecks = RoadFlecks.new()
+		flecks.car = car
+		flecks.daylight = not headlights_on
+		flecks.layers = body_layers
+		add_child(flecks)
 	flames.set_exhaust_points(flame_points())
 	flames.daylight = not headlights_on  # race_scene turns the lamps on at sunset and night only
 	flames.set_wet_road(wet_road)

@@ -1,0 +1,56 @@
+class_name RoadFlecks
+extends MultiMeshInstance3D
+## Grit, dry leaves and small puffs of dust that hang over the asphalt and rush past the chase camera at speed (2026-12-14: 80 and
+## 170 km/h looked the same). World-space: the shader wraps COUNT small cards round the player's car, so they stand still
+## and the car drives through them; each is stretched by what the eye smears in SHUTTER_S, which is why they are dust
+## and not speed lines. Player only, one draw, no light, no texture, nothing built per frame.
+
+const COUNT: int = 150
+const BOX_M: float = 26.0  ## side of the square of road around the car they live in
+const FROM_KMH: float = 100.0
+const FULL_KMH: float = 190.0
+const SHUTTER_S: float = 0.004
+const DAY: Color = Color(0.74, 0.67, 0.56)
+const NIGHT: Color = Color(0.2, 0.2, 0.22)  ## unshaded, so the night ones carry the dark themselves
+const WRITE_STEP: float = 0.02  ## the material is written only when the amount moved this much
+const SHADER: String = "res://shaders/road_flecks.gdshader"
+
+var car: ArcadeCar = null
+var daylight: bool = true
+var _mat: ShaderMaterial = ShaderMaterial.new()
+var _written: float = -1.0
+
+
+func _ready() -> void:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = quad
+	mm.instance_count = COUNT
+	for i: int in COUNT:
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+	multimesh = mm
+	_mat.shader = load(SHADER) as Shader
+	_mat.set_shader_parameter("box_m", BOX_M)
+	_mat.set_shader_parameter("tint", DAY if daylight else NIGHT)
+	material_override = _mat
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	custom_aabb = AABB(Vector3(-BOX_M * 0.5, -3.0, -BOX_M * 0.5), Vector3(BOX_M, 6.0, BOX_M))  # the shader moves the cards
+	visible = false
+
+
+func _process(_delta: float) -> void:
+	if car == null or not is_instance_valid(car):
+		return
+	var a: float = 0.0 if Settings.reduced_motion == "off" or Settings.camera_style == "steady" else amount_for(car.speed_kmh)
+	visible = a > 0.0
+	if visible and absf(a - _written) > WRITE_STEP:
+		_written = a
+		_mat.set_shader_parameter("amount", a)
+		_mat.set_shader_parameter("smear_m", car.speed_kmh / 3.6 * SHUTTER_S)
+
+
+## 0..1: none at town speed, all of them at FULL_KMH.
+static func amount_for(kmh: float) -> float:
+	return smoothstep(FROM_KMH, FULL_KMH, kmh)
