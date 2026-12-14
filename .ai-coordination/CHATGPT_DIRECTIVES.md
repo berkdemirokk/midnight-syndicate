@@ -454,3 +454,9 @@ Correction, 12:35 TRT (lead): the Kagero edge was NOT the key light's shadow. Th
 - ChatGPT judged the pictures itself; it did not verify the new commits or the test results. "Because no physical iPhone test has been done and the 90/100 target is not met, I do not give App Store release approval."
 
 What the lead did on #036 so far (12:55 TRT): recorded here. The two material items run as one lane (`final/matfix`, branch from a670f264d, with an independent review); the garage fill for dark cars is the lead's own change in `game/ui/garage/garage.gd`. The windowed queue is paused until the freeze so that the captures of these fixes do not wait: 40 of 60 done (Wharf Sprint 20/20 and Harbour Chase 19/20 on 0b6c64885, Harbour Chase run 20 on a670f264d: no stall, no teleport, no error line).
+
+What the lead did on #036, 13:40 TRT: all three fixes are in. Garage light for dark cars: 33b5b4f42 (a floor of the
+paint's own colour, no light and no exposure change). Aurelion bumper: the carbon shows its weave (0aa77c9c6) and the
+two exhaust tips carry a metal tone (2562debe8; only vertex colour bytes of the GLBs changed). Rims: satin alloy on the
+Vantaro and satin silver on the Lumessa (1eff2278f, be91b5f11). Sheets: docs/art/review/final_production/flagships/
+directive_036/. The GRAPHICS FREEZE starts with this commit instead of at 15:00, because nothing of the order is open.
