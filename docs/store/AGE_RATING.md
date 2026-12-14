@@ -4,7 +4,7 @@ Status: SUGGESTION ONLY. The owner answers the questionnaire in App Store Connec
 
 ## Basis for the answers
 
-- Arcade street racing with original 3D cars. Violence is limited to car collisions: cars hit each other and walls and take visible damage. No people are shown being hurt, no blood, no weapons.
+- Arcade street racing with fictional 3D cars. Violence is limited to car collisions: cars hit each other and walls and take visible damage. No people are shown being hurt, no blood, no weapons.
 - Police pursuits ARE in 1.0, as a basic mode (main menu POLICE PURSUIT and career pursuit events, game/race/events.gd, game/race/pursuit/): fictional police cars chase the player; the player either escapes or is busted, and a bust ends the race with no reward. Some events ask the player to survive for a set time. No weapons, no injury, no people shown hurt (docs/release/G2_APP_STORE_CONNECT_SHEET.md section 3). The age answers assume only this basic mode; if heat levels, roadblocks or other police units are added, answer again.
 - Fictional content only: fictional Istanbul-inspired districts, invented car makers and models. No real brands, licensed music or real people.
 - Single player, offline, no accounts, no chat, no user-generated content, no web access, no ads, no random rewards. No in-app purchases. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.

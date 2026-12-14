@@ -45,7 +45,7 @@ Race through rain and neon at night: 70+ events of street races, drift, eliminat
 street racing,arcade racer,drift,nitro,night,rain,garage,tuning,police chase,offline,cars
 ```
 
-### Description (1660 / 4000 characters)
+### Description (1653 / 4000 characters)
 
 ```text
 Street Empire is an arcade street racing game set in a city at night, where it rains. Climb an underground racing ladder through more than 70 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
@@ -58,7 +58,7 @@ Each race has rival drivers in their own cars, with different skill levels. Some
 
 Win races to earn cash and reputation. Cash buys cars and performance upgrades for the engine, tyres, nitro and weight. Paint and rim colours are free in the garage. Every race ends on a results screen with stars: first place earns three, a podium finish two, and any finish at least one. Time trials give stars for beating set times.
 
-The 30 cars are original designs, from the street starter to a hypercar. The replay camera lets you watch a finished race again from several angles.
+All 30 cars are fictional, from the street starter to a hypercar. The replay camera lets you watch a finished race again from several angles.
 
 Also in the game:
 - Touch controls, a pause menu with settings and restart
@@ -101,7 +101,7 @@ Yağmurlu gecede neon altında yarış: İstanbul esintili bölgelerde drift, el
 sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,polis,kovalamaca,çevrimdışı,araba
 ```
 
-### Açıklama (1803 / 4000 characters)
+### Açıklama (1808 / 4000 characters)
 
 ```text
 Street Empire, yağmurlu bir gece şehrinde geçen bir arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 70'ten fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
@@ -114,7 +114,7 @@ Her yarışta farklı beceri seviyelerinde, kendi arabalarıyla sürüş yapan r
 
 Yarışları kazanarak nakit ve itibar kazanın. Nakitle araba satın alır, motor, lastik, nitro ve ağırlık için performans yükseltmeleri yaparsınız. Garajda boya ve jant renkleri ücretsizdir. Her yarış sonunda yıldızların görüldüğü bir sonuç ekranı çıkar: birincilik üç, ilk üçe girmek iki, yarışı bitirmek en az bir yıldız getirir. Zamana karşı etkinliklerde belirlenen süreleri tutturarak yıldız kazanılır.
 
-30 araba özgün tasarımdır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
+30 arabanın tamamı kurgusaldır; başlangıç arabasından bir hiperarabaya kadar uzanır. Tekrar kamerası, bitirdiğiniz yarışı farklı açılardan yeniden izlemenizi sağlar.
 
 Oyunda ayrıca:
 - Dokunmatik kontroller; ayarlar ve yeniden başlatma seçenekli duraklatma menüsü
@@ -157,7 +157,7 @@ Corre de noche entre lluvia y neón: más de 70 eventos de carreras, derrapes, e
 arcade,derrape,nitro,noche,lluvia,garaje,tuning,persecución,policía,sin conexión,coches,conducción
 ```
 
-### Descripción (1966 / 4000 characters)
+### Descripción (1957 / 4000 characters)
 
 ```text
 Street Empire es un juego arcade de carreras urbanas ambientado en una ciudad de noche, donde llueve. Sube por una escalera de carreras clandestinas a lo largo de más de 70 eventos: carreras en circuito, contrarrelojes, sesiones de derrape, eliminatorias, duelos contra jefes y persecuciones policiales. Los eventos se disputan de día, al atardecer y en noches de lluvia.
@@ -170,7 +170,7 @@ Cada carrera tiene pilotos rivales con sus propios coches y distintos niveles de
 
 Gana carreras para conseguir dinero y reputación. El dinero compra coches y mejoras de rendimiento para el motor, los neumáticos, el nitro y el peso. Los colores de pintura y de llantas son gratis en el garaje. Cada carrera termina en una pantalla de resultados con estrellas: el primer puesto da tres, el podio dos y cualquier llegada a meta al menos una. Las contrarrelojes dan estrellas por batir tiempos fijados.
 
-Los 30 coches son diseños originales, desde el coche básico de calle hasta un hiperdeportivo. La cámara de repetición permite volver a ver una carrera terminada desde varios ángulos.
+Los 30 coches son ficticios, desde el coche básico de calle hasta un hiperdeportivo. La cámara de repetición permite volver a ver una carrera terminada desde varios ángulos.
 
 Además, en el juego:
 - Controles táctiles, un menú de pausa con ajustes y reinicio
@@ -213,7 +213,7 @@ Corre de nit entre pluja i neó: més de 70 esdeveniments de curses, derrapatges
 arcade,derrapatge,nitro,nit,pluja,garatge,tuning,persecució,policia,sense connexió,cotxes,conducció
 ```
 
-### Descripció (1928 / 4000 characters)
+### Descripció (1918 / 4000 characters)
 
 ```text
 Street Empire és un joc arcade de curses urbanes ambientat en una ciutat de nit, on plou. Puja per una escala de curses clandestines al llarg de més de 70 esdeveniments: curses de circuit, contrarellotges, sessions de derrapatge, eliminatòries, duels contra caps i persecucions policials. Els esdeveniments se celebren de dia, a la posta de sol i en nits de pluja.
@@ -226,7 +226,7 @@ Cada cursa té pilots rivals amb els seus propis cotxes i diferents nivells d'ha
 
 Guanya curses per aconseguir diners i reputació. Els diners compren cotxes i millores de rendiment per al motor, els pneumàtics, el nitro i el pes. Els colors de pintura i de llantes són gratuïts al garatge. Cada cursa acaba en una pantalla de resultats amb estrelles: el primer lloc en dona tres, el podi dues i qualsevol arribada a la meta almenys una. Les contrarellotges donen estrelles per batre temps fixats.
 
-Els 30 cotxes són dissenys originals, des del cotxe bàsic de carrer fins a un hiperesportiu. La càmera de repetició permet tornar a veure una cursa acabada des de diversos angles.
+Els 30 cotxes són ficticis, des del cotxe bàsic de carrer fins a un hiperesportiu. La càmera de repetició permet tornar a veure una cursa acabada des de diversos angles.
 
 A més, al joc:
 - Controls tàctils, un menú de pausa amb ajustos i reinici
