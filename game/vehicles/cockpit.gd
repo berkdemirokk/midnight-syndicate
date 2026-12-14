@@ -151,14 +151,14 @@ func _build_gauge(rim_r: float) -> void:
 		h -= 0.015
 		if d >= far:
 			continue
-		if dir != Vector3.ZERO and (over - eye).normalized().angle_to(dir) * d > GAUGE_SIZE.y * 0.6:
+		if dir != Vector3.ZERO and (over - eye).normalized().angle_to(dir) * d > GAUGE_SIZE.y * 0.45:
 			break  # far enough under the dash line: the whole display stands on the dash
 		if dir == Vector3.ZERO:
 			dir = (over - eye).normalized()
 		reach = d
 	if dir == Vector3.ZERO:
 		return
-	h += 0.015
+	h = maxf(h + 0.015, rim_r + GAUGE_SIZE.y * 0.55)  # never behind the rim: where the dash is low the display stands up from it
 	dir = (_centre + up * h - eye).normalized()
 	for edge: float in [-0.55, 0.55]:  # a sloping dash comes nearer toward the lower edge: clear it there too
 		reach = minf(reach, _first_hit(faces, eye, dir.rotated(Vector3.RIGHT, edge * GAUGE_SIZE.y / reach), reach))
