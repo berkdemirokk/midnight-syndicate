@@ -89,6 +89,9 @@ const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.9, 0.97, 0.92)}  ## a light
 ## Bogaz planes only (own material copy, tinted_photo_material): the sunlit photo crowns read as a lime hedge along the
 ## cafe row (GPU frames 2026-12-11); darker and toward olive. The other tracks keep the untinted photo.
 const PLANE_TINT_BOGAZ: Color = Color(0.68, 0.6, 0.6)
+## Galata (day): the untinted photo planes glowed neon lime in the noon sun (GPU frames 2026-12-15); darker, toward olive like the Nisantasi crowns.
+const PLANE_TINT_GALATA: Color = Color(0.6, 0.56, 0.45)
+const PLANE_TINT: Dictionary = {"bogaz": PLANE_TINT_BOGAZ, "galata": PLANE_TINT_GALATA}  ## by mix key; the other tracks keep the untinted photo
 const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.64, 0.52, 0.8)}  ## street: its leaf texture has almost no red, so an even tint stayed plastic green next to the photo planes (Nisantasi, Taksim, 2026-12-14); this one lands on olive
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them
@@ -349,8 +352,8 @@ func _add_photo_multimesh(group: Array, species: String, node_name: String) -> v
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
-	if species == "plane" and _mix_key() == "bogaz":
-		mmi.material_override = tinted_photo_material(species, PLANE_TINT_BOGAZ)
+	if species == "plane" and PLANE_TINT.has(_mix_key()):
+		mmi.material_override = tinted_photo_material(species, PLANE_TINT[_mix_key()])
 	mmi.visibility_range_begin = LOD_RANGES[0][0]
 	mmi.visibility_range_end = LOD_RANGES[2][1]
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if CROWN_SHADOW else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
