@@ -2,9 +2,9 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/sketchfab_ccby/coupe/kagero-normalised.glb",
  "lod0": {
-  "tris": 112284,
+  "tris": 112296,
   "tris_by_node": {
-   "body": 29073,
+   "body": 29066,
    "brake_FL": 2120,
    "brake_FR": 2120,
    "brake_RL": 2120,
@@ -16,8 +16,8 @@
    "lights_front": 1464,
    "lights_rear": 408,
    "plate_rear": 2,
-   "trim": 22963,
-   "underbody": 436,
+   "trim": 22970,
+   "underbody": 448,
    "wheel_FL": 9568,
    "wheel_FR": 9568,
    "wheel_RL": 9856,
@@ -118,15 +118,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 24575,
+  "tris": 24579,
   "tris_by_node": {
-   "body": 7265,
+   "body": 7266,
    "col_body": 90,
    "glass": 272,
    "interior": 5894,
    "lights_front": 732,
    "lights_rear": 204,
-   "trim": 5154,
+   "trim": 5157,
    "wheel_FL": 1148,
    "wheel_FR": 1148,
    "wheel_RL": 1182,
@@ -201,13 +201,13 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 6282,
+  "tris": 6284,
   "tris_by_node": {
    "body": 2615,
    "col_body": 90,
    "glass": 136,
    "lights_rear": 48,
-   "trim": 1381,
+   "trim": 1383,
    "wheel_FL": 478,
    "wheel_FR": 478,
    "wheel_RL": 492,

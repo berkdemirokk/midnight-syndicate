@@ -244,6 +244,7 @@ def cut(obs, co, no):
 
 # ------------------------------------------------------------------ black roof between the screens
 body = [o for o in part["M_Paint"] if o.name.startswith("body_car")]
+recolour(part["M_Carbon"], lambda c, n: c.z < 0.30 or n.z > 0.5, "Aero")  # the weave stays on the upright vent: on the sill it mirrored the sky as a silver pipe
 ROOF_X = 0.50
 for sx in (1.0, -1.0):
     cut(body, (sx * ROOF_X, 0, 0), (1, 0, 0))
@@ -355,10 +356,14 @@ make("Plate", [(-PX, py + 0.003, PZ[0]), (PX, py + 0.003, PZ[0]), (PX, py + 0.00
 # ------------------------------------------------------------------ black lower bumper, fins, trapezoid exhaust
 for o in part["M_Paint"]:  # the inner faces of the stepped corners are black, they flashed as white slivers
     if o.name.startswith(("rear-bumper", "body_car")):
-        recolour([o], lambda c, n: abs(c.x) > 0.66 and 1.62 < c.y < (2.2 if o.name.startswith("body_car") else 1.93) and c.z < 0.62 and n.x * c.x < -0.05, "M_Trim")
+        recolour([o], lambda c, n: abs(c.x) > 0.66 and 1.62 < c.y < (2.2 if o.name.startswith("body_car") else 1.93) and ((c.z < 0.62 and n.x * c.x < -0.05) or (c.z < 0.50 and n.z > 0.5)), "M_Trim")
 DX = np.linspace(-0.73, 0.73, 25)
 for s in (1.0, -1.0):  # dark behind the stepped corner: no daylight between the bumper and the wheel well
     loft("Corner_Back", [[(s * x, 1.70, 0.34), (s * x, 1.72, 0.34), (s * x, 1.72, 0.70), (s * x, 1.70, 0.70)] for x in (0.55, 0.90)], "Arch")
+    skin = [(0.89, 1.71), (0.935, 1.715), (0.930, 1.80), (0.912, 1.88)]  # and along the inside of the quarter: the road showed through the slot
+    side = make("Corner_Side", [(s * x, y, z) for z in (0.425, 0.70) for x, y in skin], [(i, i + 1, i + 5, i + 4) for i in range(3)], "Arch")
+    if side.data.polygons[1].normal.x * s > 0:
+        side.data.flip_normals()  # one-sided: it is seen from the middle of the car
 
 
 def lower(name, prof, mat, xs=DX):
