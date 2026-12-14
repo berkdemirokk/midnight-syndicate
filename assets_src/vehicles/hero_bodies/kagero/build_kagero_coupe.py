@@ -47,7 +47,8 @@ for o in bpy.data.objects:
     o.parent = None
     o.matrix_world.identity()
 mats = PP.materials()
-mats["M_Exhaust"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.20, 0.20, 0.215, 1.0)  # gunmetal pipes: as bright steel they were the lightest thing on the tail
+mats["M_Exhaust"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.130, 0.130, 0.134, 1.0)  # satin steel pipes, in the shade of their frame (M_Trim in the config). As polished metal they mirrored the day sky at their grazing sides: the bright blue discs of the day frames
+mats["M_Exhaust"].node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = 0.0  # prepare_vehicle.py dims a metal that becomes trim
 
 
 def extra(name, colour, rough=0.5):
@@ -63,8 +64,9 @@ extra("Fin", (0.042, 0.042, 0.046))  # diffuser fins and louvre slats: they must
 extra("Slat", (0.11, 0.11, 0.118))  # grille slats, deep in the shade of the mouth
 extra("Aero", (0.030, 0.030, 0.033))  # wing, splitter, skirts, diffuser frame: satin black. Carbon weave mirrored the day sky as silver foil
 extra("Roof", (0.04, 0.04, 0.04))  # M_Paint with a dark shade ("paint_shade" in the config): gloss black, no extra surface
-extra("Dif", (0.052, 0.052, 0.055))  # diffuser frame and blade: satin grey, black on black read as a hole under the car
-extra("DifFin", (0.095, 0.095, 0.100))  # its fins: they catch the light in front of the dark pocket
+extra("Dif", (0.0165, 0.0165, 0.0165))  # diffuser frame, blade and fin sides: dark carbon tone. Exactly neutral: the engine keeps 8 bits per channel, a blue tint this dark rounds to green. At 0.05 to 0.10 full sun turned them beige-grey plastic
+extra("DifEdge", (0.060, 0.060, 0.062))  # the trailing edges only: a thin lighter line, so that it is not one black hole at night
+extra("PipeLip", (0.106, 0.106, 0.110))  # rolled lip of the pipes: brushed steel that shows its own tone, no mirror, so it is no blue ring by day and not lost at night
 extra("Band", (0.026, 0.026, 0.029))  # lamp band, a tone above the shadow gap round it
 extra("Letter", (0.50, 0.50, 0.52))  # KAGERO on the band, handle bars: satin metal
 extra("Reflector", (0.24, 0.007, 0.009))  # slim corner reflectors, unlit
@@ -465,7 +467,7 @@ def station(u):
 
 
 U_END = CX + 1.09
-U_LO = ([0.0, 0.60, 0.76, 1.10, U_END], [0.532, 0.532, 0.585, 0.596, 0.604])  # lower edge: up at the corner, the tyre shows below it
+U_LO = ([0.0, 0.60, 0.76, 1.10, U_END], [0.518, 0.518, 0.583, 0.596, 0.604])  # lower edge: up at the corner, the tyre shows below it
 U_HI = ([0.0, 0.64, 0.86, 1.15, 1.40, U_END], [0.705, 0.705, 0.757, 0.755, 0.722, 0.650])  # upper edge: up to the lamp, down to the arch
 U_OUT = ([0.0, 0.66, 0.95, 1.25, U_END], [0.044, 0.042, 0.016, 0.009, 0.007])  # how far it stands off the hull
 
@@ -518,8 +520,9 @@ for s in (1.0, -1.0):
     make("Corner_Floor", [(s * x, y, z + 0.012) for x, y, z in rim] + [(s * 0.55, 1.68, 0.612), (s * 0.55, rim[0][1], 0.60)], [tuple(range(len(rim) + 2))], "Arch")
 CHIN = 0.566  # top of the bumper under the plate
 g = [[(math.copysign(p[0], x), p[1], p[2]) for p in bumper_col(abs(x), CHIN - 0.005)] for x in np.linspace(-RX, RX, 15)]
-g = [r + [(r[-1][0], r[-1][1] - 0.007, CHIN), (r[-1][0], r[-1][1] - 0.09, CHIN + 0.004)] for r in g]
-loft("Bumper_Chin", g, "M_Paint", closed=False, caps=False)
+shelf = [[(r[-1][0], r[-1][1] - 0.007, CHIN), (r[-1][0], r[-1][1] - 0.09, CHIN + 0.004)] for r in g]
+loft("Bumper_Chin", [r + q[:1] for r, q in zip(g, shelf)], "M_Paint", closed=False, caps=False)
+loft("Chin_Shelf", shelf, "Seam", closed=False, caps=False)  # the floor of the plate recess: in paint it mirrored the sky as a pale line
 # the recess: a dark tub with a sloped rim, the plate in front of its back wall
 back = max(tail_y(x, z) for x in (0.0, RX) for z in (0.58, 0.66)) + 0.004
 ring = []
@@ -555,18 +558,41 @@ def lower(name, prof, mat, xs=DX):
     loft(name, [[(x, y - sweep(x), z) for y, z in prof] for x in xs], mat, closed=True, caps=True)
 
 
+for o in part["M_Paint"]:  # the old skin below the new bumper goes: it stood in front of the diffuser once that moved in
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    dead = [f for f in bm.faces if abs(f.calc_center_median().x) < 0.64 and f.calc_center_median().y > 1.80 and f.calc_center_median().z < 0.56]
+    print("OLD SKIN", o.name, len(dead), [tuple(round(g([v.co[i] for f in dead for v in f.verts]), 3) for g in (min, max)) for i in range(3)] if dead else "")
+    bmesh.ops.delete(bm, geom=dead, context="FACES")
+    bm.to_mesh(o.data)
+    bm.free()
 lower("Dif_Gap", [(1.93, 0.560), (2.062, 0.556), (2.060, 0.500), (1.93, 0.500)], "Seam", np.linspace(-0.60, 0.60, 13))
-lower("Dif_Ledge", [(1.93, 0.512), (2.096, 0.512), (2.108, 0.504), (2.106, 0.480), (2.092, 0.472), (1.93, 0.472)], "Dif")
-lower("Dif_Face", [(1.95, 0.49), (2.035, 0.48), (1.985, 0.22), (1.90, 0.20)], "Seam", np.linspace(-0.60, 0.60, 13))
-lower("Dif_Blade", [(1.60, 0.165), (2.04, 0.232), (2.128, 0.226), (2.145, 0.212), (2.138, 0.196), (2.04, 0.186), (1.60, 0.140)], "Dif")
+# 2026-12-14, third pass: 15 percent lower to the eye (blade edge 0.186 to 0.222 m, ledge 0.512 to 0.500) and 6 cm further in than the bumper's old tray
+lower("Dif_Ledge", [(1.93, 0.500), (2.046, 0.500), (2.056, 0.494), (2.054, 0.476), (2.042, 0.470), (1.93, 0.470)], "Dif")
+lower("Dif_Face", [(1.90, 0.49), (1.985, 0.48), (1.935, 0.25), (1.85, 0.23)], "Seam", np.linspace(-0.60, 0.60, 13))
+FOOT = np.linspace(-0.622, 0.622, 23)  # the blade ends at the feet of the leaning end plates
+lower("Dif_Blade", [(1.60, 0.185), (1.98, 0.256), (2.066, 0.250), (2.080, 0.243), (2.076, 0.229), (1.98, 0.220), (1.60, 0.160)], "Dif", FOOT)
+lower("Dif_Blade_Edge", [(2.070, 0.250), (2.081, 0.2445), (2.081, 0.2395), (2.070, 0.239)], "DifEdge", FOOT)
+
+
+def fin(name, x, pr, edge, w, lean=0.0):
+    """An upright plate at x, w thick. edge = its trailing line, 3 mm proud in the lighter tone. lean: how far in the foot stands."""
+    def at(s, dx, y, z):
+        return (s * (x + dx - lean * (0.47 - z) / 0.22), y - sweep(x), z)
+    for s in (1.0, -1.0):
+        loft(name, [[at(s, dx, y, z) for y, z in pr] for dx in (-w / 2, w / 2)], "Dif")
+        loft(name + "_Edge", [[at(s, dx, y, z) for y, z in edge + [(y - 0.004, z) for y, z in edge[::-1]]] for dx in (-w / 2 - 0.001, w / 2 + 0.001)], "DifEdge")
+
+
 for s in (1.0, -1.0):
-    make("Dif_Side", [(s * 0.60, 1.70, 0.18), (s * 0.60, 2.03, 0.20), (s * 0.60, 2.06, 0.60), (s * 0.60, 1.70, 0.60)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], "Arch")
-    for x in (0.235, 0.36, 0.49, 0.632):
-        pr = [(2.00, 0.480), (2.092, 0.482), (2.100, 0.38), (2.122, 0.222), (2.115, 0.200), (1.95, 0.200)]
-        if x > 0.6:  # the outer one is an end plate: it sweeps down towards the wheel and hides the liner's edge
-            pr = [(1.60, 0.235), (1.78, 0.262), (1.92, 0.325), (2.00, 0.480)] + pr[1:5] + [(1.60, 0.135)]
-        loft("Dif_Fin", [[(s * (x + dx), y - sweep(x), z) for y, z in pr] for dx in (-0.009, 0.009)], "DifFin")
-EX_Z, EX_Y = (0.290, 0.440), 2.098
+    make("Dif_Side", [(s * 0.585, 1.70, 0.20), (s * 0.585, 1.97, 0.23), (s * 0.60, 2.00, 0.60), (s * 0.60, 1.70, 0.60)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], "Arch")
+TRAIL = [(2.040, 0.472), (2.046, 0.38), (2.062, 0.249)]  # trailing line of the fins, from the ledge to the blade
+for x in (0.235, 0.36, 0.49):
+    fin("Dif_Fin", x, [(1.95, 0.472), *TRAIL, (1.90, 0.232)], [(y + 0.0035, z) for y, z in TRAIL], 0.010)
+# the outer one is an end plate: it leans in and sweeps down towards the wheel and hides the liner's edge
+fin("Dif_End", 0.634, [(1.60, 0.255), (1.78, 0.282), (1.92, 0.345), (1.96, 0.480), (2.044, 0.480), TRAIL[1], (2.072, 0.250), (2.068, 0.226), (1.60, 0.158)],
+    [(2.0475, 0.478), (2.0495, 0.38), (2.0755, 0.250)], 0.012, 0.018)
+EX_Z, EX_Y = (0.292, 0.440), 2.050
 
 
 def trapeze(inset, y):
@@ -575,14 +601,23 @@ def trapeze(inset, y):
     return [(-b, y, z0), (b, y, z0), (t, y, z1), (-t, y, z1)]
 
 
-loft("Exhaust_Rim", [trapeze(0.0, 1.98), trapeze(0.0, EX_Y - 0.004), trapeze(0.004, EX_Y), trapeze(0.009, EX_Y), trapeze(0.013, EX_Y - 0.006), trapeze(0.013, 2.02)],
-     "Dif", caps=False)
-make("Exhaust_Bore", trapeze(0.010, 2.022), [(0, 1, 2, 3)], "Seam")
+loft("Exhaust_Rim", [trapeze(0.0, 1.93), trapeze(0.0, EX_Y - 0.004), trapeze(0.004, EX_Y)], "Dif", caps=False)
+loft("Exhaust_Edge", [trapeze(0.004, EX_Y), trapeze(0.008, EX_Y)], "DifEdge", caps=False)
+loft("Exhaust_Wall", [trapeze(0.008, EX_Y), trapeze(0.012, EX_Y - 0.006), trapeze(0.012, 1.97)], "Dif", caps=False)
+make("Exhaust_Bore", trapeze(0.010, 1.972), [(0, 1, 2, 3)], "Seam")
+PIPE_X, PIPE_Z, PIPE_Y = 0.076, 0.366, 2.078  # the tips stand 2.8 cm proud of the frame; "tail_pipes" in the config (nitro flames) follows PIPE_Y
+
+
+def tube(s, stations):
+    return [[(s * PIPE_X + r * math.cos(a), y, PIPE_Z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)[:-1]] for r, y in stations]
+
+
 for s in (1.0, -1.0):
-    ring = [[(s * 0.076 + r * math.cos(a), y, 0.366 + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)[:-1]]
-            for r, y in ((0.046, 2.024), (0.046, 2.084), (0.049, 2.088), (0.049, 2.096), (0.041, 2.096), (0.038, 2.088), (0.038, 2.026))]
-    loft("Pipe", ring, "M_Exhaust", caps=False)
-    make("Pipe_Bore", [(s * 0.076 + 0.039 * math.cos(a), 2.027, 0.366 + 0.039 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)[:-1]], [tuple(range(24))], "Seam")
+    # the inner wall is black. It was polished metal and mirrored the sky: the bright blue discs of the day frames
+    loft("Pipe", tube(s, ((0.047, 1.974), (0.047, PIPE_Y - 0.012), (0.0505, PIPE_Y - 0.007), (0.0505, PIPE_Y - 0.003))), "M_Exhaust", caps=False)
+    loft("Pipe_Lip", tube(s, ((0.0505, PIPE_Y - 0.003), (0.047, PIPE_Y), (0.042, PIPE_Y - 0.001), (0.039, PIPE_Y - 0.005))), "PipeLip", caps=False)
+    loft("Pipe_Wall", tube(s, ((0.039, PIPE_Y - 0.005), (0.038, 1.976))), "Seam", caps=False)
+    make("Pipe_Bore", tube(s, ((0.039, 1.977),))[0], [tuple(range(24))], "Seam")
 
 # ------------------------------------------------------------------ shut lines, door handles
 hull = tree_of([o for o in bpy.data.objects if o.type == "MESH" and o.data.materials and o.data.materials[0] == mats["M_Paint"]])
@@ -773,12 +808,13 @@ for s in (1.0, -1.0):
 
 # ------------------------------------------------------------------ closed wheel wells
 for k, sign, wall in (("F", -1.0, 0.50), ("R", 1.0, 0.62)):
-    r = WHEEL[k][1] + 0.052
+    r0 = WHEEL[k][1] + 0.052
     for s in (1.0, -1.0):
         vs, fs = [], []
         n = 28
         for j in range(n + 1):
-            a = math.radians(-32 + 244 * j / n)
+            a = math.radians((-32 if k == "F" else -30.5) + (244 if k == "F" else 242.5) * j / n)
+            r = r0 - (0.028 * min(1.0, max(0.0, (-12.0 - math.degrees(a)) / 12.0)) if k == "R" else 0.0)  # its foot draws in: a black tooth hung below the diffuser
             low = min(1.0, max(0.0, ((24.0 if k == "R" and math.cos(a) > 0.0 else -4.0) - math.degrees(math.asin(math.sin(a)))) / 14.0))  # under the sill the liner draws back to its wall: its ends stood out as black shards beside the tyres
             for x, rad in ((0.93 + (wall + 0.01 - 0.93) * low, r), (wall, r), (wall, 0.0)):
                 vs.append((s * x, sign * AXLE + rad * math.cos(a), WHEEL[k][1] + rad * math.sin(a)))

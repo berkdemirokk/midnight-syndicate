@@ -28,7 +28,7 @@
     "S_M_LightRear": "M_LightRear",
     "S_M_Trim": "M_Trim",
     "S_M_Chrome": "M_Trim",
-    "S_M_Exhaust": "M_Chrome",
+    "S_M_Exhaust": "M_Trim",
     "S_M_Interior": "M_Interior",
     "S_M_Plate": "M_Plate",
     "S_M_Tire": "M_Tire",
@@ -41,7 +41,8 @@
     "S_Seat": "M_Interior",
     "S_Aero": "M_Trim",
     "S_Dif": "M_Trim",
-    "S_DifFin": "M_Trim",
+    "S_DifEdge": "M_Trim",
+    "S_PipeLip": "M_Trim",
     "S_Band": "M_Trim",
     "S_Letter": "M_Trim",
     "S_Reflector": "M_Trim",
@@ -52,7 +53,8 @@
     "S_M_Carbon": "M_Carbon"
   },
   "nodes": {
-    "S_Arch": "underbody"
+    "S_Arch": "underbody",
+    "S_M_Exhaust": "exhaust"
   },
   "materials_lod1": {
     "S_M_Exhaust": "M_Trim",
@@ -112,12 +114,12 @@
     [
       0.076,
       0.366,
-      -2.1
+      -2.082
     ],
     [
       -0.076,
       0.366,
-      -2.1
+      -2.082
     ]
   ],
   "post": [
