@@ -53,13 +53,15 @@ const ROAD_TONE: Dictionary = {
 		# Restore lane 2 (2026-12-03, RTX 5060 Ti, tod_tracks day vs the 5beffe7b golden pairs, evidence/golden/restore2_road): the
 		# 1.05 row read as pale grey concrete next to the dark grainy 5beffe7b road; 0.5 with scan_contrast 1.6 is dark asphalt
 		# again with readable paint. Rejected: 0.75 / contrast 1.4 (Bogaz still grey), Low 0.45 / contrast 1.8 (no visible gain).
-		"high_medium": {"default": 0.5, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_maslak": 0.5},
+		# Bogaz 0.58 (final production, 2026-12-14): with the scan's olive hue pulled to grey (road_desat) 0.72 read pale, 0.64 still mid grey (108 of 255); mid-dark neutral grey.
+		"high_medium": {"default": 0.5, "istanbul_bogaz": 0.58, "istanbul_taksim": 0.45, "istanbul_maslak": 0.5},
 		# 0.75 (x1.25, picked on a lavapipe Bogaz frame) washed every Low day road to pale concrete on the RTX frames
 		# (gpu_verify 20261203_191912, Yildirim luma 62 -> 97). 0.5 with the day scan contrast (restore lane 2): grain, not concrete.
 		# Bogaz 0.72 (round 2, 2026-12-11): the open sea-front road read charcoal next to the sunlit quay; mid-grey asphalt, still 0.082 albedo.
 		"low": {"default": 0.5, "istanbul_maslak": 0.44, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
-	"sunset": {"high_medium": {"default": 1.0}, "low": {"default": 1.0}},
+	# Bogaz 1.15 (final production, 2026-12-14): facing the low sun the lanes get little direct light and read charcoal.
+	"sunset": {"high_medium": {"default": 1.0, "istanbul_bogaz": 1.15}, "low": {"default": 1.0}},
 	# Bogaz Medium/High 2.5 (moonlit night_env, 2026-12-11): away from the lamps the wet road was pure black (0,0,0) under the
 	# PostFx contrast, texture and lane lines lost; the lift shows the asphalt in the moonlight and deepens the lamp pools.
 	# Bogaz Low 0.3185 -> 0.9: the 0.3185 answered the old flood lamps (a brown sheet); under the inverse-square lamps it left
@@ -94,11 +96,43 @@ const TRACK_HOURS: Dictionary = {
 	# Sun 2.8 -> 3.0 on fill 1.0 -> 0.9: the shade side reads. Lighter cloud bellies: 0.62 grey read as smudges under the HUD.
 	# Fog 0.45 / 1000 m -> 0.3 / 1600 m: the mosque and the towers stay readable, the haze still grows with distance.
 	"istanbul_bogaz": {"day": {"exposure": 0.95, "fog_density": 0.3, "fog_aerial": 0.45, "fog_end_m": 1600.0, "grade_contrast": 1.18, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
+		# Final production (2026-12-14): the asphalt was green-grey noise in the low chase view. The scan's hue goes to grey, its
+		# grain contrast 1.6 -> 1.3 and the sun's warmth is cancelled on the road almost entirely: neutral mid-dark asphalt.
+		"road_desat": 0.85, "road_dry_cast": Vector3(0.978, 1.0, 1.03), "road_sun_neutral": 0.9, "road_scan_contrast": 1.3,
 		"sun_elevation_deg": 40.0, "sun_azimuth_deg": 30.0, "sun_color": Color(1.0, 0.93, 0.82), "sun_energy": 3.0, "ambient_energy": 0.9, "ambient_color": Color(0.86, 0.89, 0.96), "road_tile_scale": 0.7,
 		"sky": {"zenith_colour": Color(0.06, 0.25, 0.70), "horizon_colour": Color(0.6, 0.74, 0.9), "haze_amount": 0.5, "cloud_cover": 0.4, "cloud_shade": Color(0.74, 0.8, 0.9), "cloud_edge": 0.1, "cloud_flatten": 0.4, "cloud_scale": 2.0,
 			"bank_amount": 0.9, "bank_height": 0.3, "halo_power": 110.0, "halo_energy": 0.4}},  # halo 30 / 0.5 washed a third of the sky white where the camera faces the sun (shore view)
-		"sunset": {"sun_elevation_deg": 16.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_sky_mix": 0.5, "ambient_color": Color(0.70, 0.70, 0.74), "fog_density": 0.25, "fog_color": Color(0.86, 0.74, 0.66),
-			"exposure": 1.06, "grade_contrast": 1.1, "grade_saturation": 1.08, "sett_albedo": 0.45, "sett_contrast": 1.35, "road_tile_scale": 0.7},
+		# Golden hour (final production, 2026-12-14). The old sunset was one pink-orange wash: an orange horizon ring and band
+		# under a 20 degree halo, a saturated orange sun (sRGB 1.0, 0.74, 0.46 is linear 1.0, 0.51, 0.18) behind the camera, warm
+		# fill and a warm grade on top. Now the sun stands low over the strait AHEAD of the start straight (start heading 83,
+		# the straight runs toward +z: azimuth -70 is 13 degrees left of the road, elevation 8), so the chase camera sees the
+		# disc and the road carries its one specular streak. Warm key, cool blue-grey fill (little sky radiance: the sky's own
+		# mean is warm), a sky that is blue-violet overhead and warm only on the sun's side, neutral asphalt (hue to grey, a cast
+		# that undoes the blue fill, the sun's warmth mostly cancelled in the diffuse light; the specular streak keeps it).
+		# What the capture passes taught: orange mixed into blue passes through pink, and lobes that sum to 3 around the disc
+		# are a white blob, so the warm sector is three stops (day_sky.gdshader sunside_*) under weak lobes; the ACES curve turns
+		# any pale warm colour to cream, so the stops are deep (linear 0.79, 0.41, 0.12 reads as gold on screen).
+		"sunset": {"sun_elevation_deg": 8.0, "sun_azimuth_deg": -70.0, "sun_color": Color(1.0, 0.82, 0.58), "sun_energy": 3.2,
+			"ambient_energy": 1.2, "ambient_sky_mix": 0.3, "ambient_color": Color(0.64, 0.70, 0.86),
+			"fog_density": 0.3, "fog_color": Color(0.70, 0.72, 0.80), "fog_sky_affect": 0.08, "fog_aerial": 0.7, "fog_sun_scatter": 0.15,
+			"exposure": 1.0, "tonemap_white": 5.0, "grade_contrast": 1.08, "grade_saturation": 1.0, "glow_bloom": 0.03,
+			"sett_albedo": 0.45, "sett_contrast": 1.35, "road_tile_scale": 0.7,
+			# road_specular 0.42 -> 0.12 (the Fresnel term goes with its square: about a twelfth): at 0.42 the sun's streak
+			# clipped to white over 3 % of the frame; at 0.1 the lanes facing the sun lost their sheen and read navy (29, 33, 51).
+			# road_sun_neutral 1.6: the shader scales it by the dry share (0.6 here), so
+			# 1.0 left 40 % of the sun's orange in the sunlit lanes (R/B 1.3 beside the streak); the product is capped at 1.
+			"road_desat": 0.85, "road_dry_cast": Vector3(0.97, 1.01, 0.97), "road_sun_neutral": 1.6, "road_wetness": 0.4, "road_specular": 0.12, "road_normal": 0.25,
+			"road_damp_albedo": 0.55, "road_damp_rough": 0.24,
+			"window_scale": 0.3, "neon_scale": 0.3,
+			"headlights": {"energy": 0.07, "range_m": 26.0, "cone_deg": 24.0, "edge": 1.8, "color": Color(1.0, 0.9, 0.74)},  # a fifth of the night beam: the low sun still lights the road
+			# Clouds golden with a blue-grey shade (peach over the blue read lavender), a little thinner than the stock sunset.
+			"sky": {"zenith_colour": Color(0.19, 0.27, 0.56), "horizon_colour": Color(0.60, 0.67, 0.82), "ground_colour": Color(0.25, 0.25, 0.28),
+				"sun_colour": Color(1.0, 0.86, 0.6), "sun_disk_cos": 0.99992, "sun_disk_energy": 20.0, "halo_energy": 0.1, "halo_power": 30.0,
+				"glow_energy": 0.35, "glow_power": 700.0, "band_energy": 0.0,
+				"sunside_colour": Color(0.9, 0.67, 0.38), "sunside_low": Color(0.9, 0.57, 0.27), "sunside_top": Color(0.92, 0.84, 0.62),  # 0.94 red clipped the band to 255 beside the sun
+				"sunside_amount": 1.0, "sunside_width": 4.0, "sunside_height": 0.3,
+				"haze_colour": Color(0.9, 0.72, 0.55), "haze_amount": 0.25, "haze_height": 0.035,
+				"cloud_cover": 0.38, "cloud_lit": Color(1.0, 0.86, 0.58), "cloud_shade": Color(0.42, 0.47, 0.58), "cloud_sun_add": 0.12}},
 		# Ortakoy night (concept 01_Ortakoy_Bogaz, 2026-12-10): the track's own night was an even orange wash under a flat violet sky
 		# (GPU baseline bogaz_night_low). Moon ahead over the strait, cool ambient, glow_bloom 0.14 -> 0.02 (it veiled the whole
 		# frame), white 1.6 so lit walls keep their colour, lamps on inverse-square decay: warm pools with dark between them.
@@ -111,11 +145,23 @@ const TRACK_HOURS: Dictionary = {
 		# sheen 0.35 -> 0.65 fills the dark between the pools (its colour is an sRGB uniform: at 0.35 it was about 0.005 linear, invisible;
 		# 1.1 turned the far road pale grey-blue, a daylight road).
 		"night": {"night_env": true, "sun_elevation_deg": 12.5, "sun_azimuth_deg": -60.0, "sun_color": Color(0.62, 0.74, 1.0), "sun_energy": 0.35,
-			"ambient_color": Color(0.12, 0.16, 0.27), "ambient_energy": 1.6, "exposure": 1.0, "tonemap_white": 1.6, "grade_contrast": 1.03, "grade_saturation": 1.06,
+			"ambient_color": Color(0.12, 0.16, 0.27), "ambient_energy": 1.6, "exposure": 1.0, "tonemap_white": 1.6, "grade_contrast": 1.03, "grade_saturation": 0.94,  # 1.06 on top of the track and PostFx grades (x1.28 in all) pushed every lit wall to orange
 			"glow_threshold": 1.2, "glow_bloom": 0.02, "fog_color": Color(0.03, 0.055, 0.12), "fog_density": 0.3, "fog_aerial": 0.5, "fog_begin_m": 120.0, "fog_end_m": 1400.0,
-			"lamp_energy_scale": 2.4, "lamp_attenuation": 2.0, "lamp_range_scale": 0.8, "lamp_pool_scale": 0.5, "lamp_pool_radius_m": 6.5, "road_sheen": 0.65,
+			# Lamp pools on the road (pass 3): the inverse-square heads lit a 4 m spot each and left the lanes between them at
+			# 20 of 255. Decay 1.6 and nearly the built range (17 m, still under it: the light budget was counted there) reach the far lane (about 2.3 times the light 9 m out, 1.3 times on the
+			# wall 3 m behind the post); the heads are warm white (about 3300 K), not the kit's sodium orange.
+			"headlights": {"energy": 0.35, "range_m": 26.0, "cone_deg": 24.0, "edge": 1.8, "color": Color(1.0, 0.9, 0.74)},  # stock 40 a lamp over 32 degrees: a white disc on the damp road in the chase view
+			"lamp_energy_scale": 2.6, "lamp_attenuation": 1.6, "lamp_range_scale": 0.95, "lamp_tint": Color(1.0, 0.85, 0.68), "lamp_pool_scale": 0.5, "lamp_pool_radius_m": 6.5, "road_sheen": 0.65,
 			# Keep the quay lamps crisp in puddles but scatter them across damp aggregate.
-			"road_reflection": 1.25, "road_damp_reflect": 0.34, "road_reflection_smear": 0.024,
+			# Final production (2026-12-14): the road was a black mirror. The damp film keeps over half of the albedo (0.3) and is
+			# rougher (0.2 -> 0.4), so the aggregate and the paint show under the lamps and reflections spread and dim; the mirror
+			# 1.25 -> 0.8 is clearly dimmer than its sources, its taps also step sideways and the stones scatter it further (every
+			# lit window kept a crisp outline in the road), and fewer pools hold standing water. road_lamp_glint 0.3 and
+			# road_lamp_rough_min 0.4 (the film's own roughness): each lamp head drew a wide streak clipped to white, as bright
+			# as the lamp itself; at 0.3 alone its core in the polished patches still clipped.
+			"road_reflection": 0.8, "road_damp_reflect": 0.3, "road_reflection_smear": 0.03,
+			"road_damp_albedo": 0.55, "road_damp_rough": 0.4, "road_pool_bias": 0.08, "road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4,
+			"road_reflection_spread": 0.012, "road_reflection_grain": 0.05,
 			"road_streak_break": 0.76, "road_puddle_variety": 0.32, "road_wet_ripple": 0.35, "night_sky": {}}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
@@ -123,7 +169,9 @@ const TRACK_HOURS: Dictionary = {
 	# road_streak_break 0.85 keep soft, broken coloured streaks like the concepts, not columns (pass 3 sheet, 2026-12-08).
 	# Taksim day (feel pass 2026-12-08): high warm sun down the 20 m street, warm fill, saturated grade, thinner haze.
 	# Round 2 (2026-12-11): the frame read flat and pale: a lower sun models the fronts, less fill and haze, more contrast.
-	"istanbul_taksim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.12, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.12, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
+	# Final production (2026-12-14), the Bogaz night rules where they are a table value. Taksim: a smaller, softer, warmer
+	# beam (the stock one drew a white disc on the wet setts) and saturation 1.12 -> 1.04 (the lit fronts read orange).
+	"istanbul_taksim": {"night": {"headlights": {"energy": 0.55, "range_m": 24.0, "cone_deg": 28.0, "edge": 1.5, "color": Color(1.0, 0.9, 0.74)}, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.04, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.12, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
 		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
 		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
 	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_specular": 1.0, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6,
@@ -165,12 +213,18 @@ const TRACK_HOURS: Dictionary = {
 		# the wet sheen as on Galata and darkens the wet asphalt, road_sheen 0.35 -> 0.5 lifts the film between the lamp and shop
 		# streaks and road_puddles 1.5 lays more standing water (sharper streaks); sheen 0.8 with specular 1.0 turned the road pale
 		# blue-grey. The longer, brighter Low streaks come from MaslakDress (road_light_gain / spread on the wet film).
-		"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "road_sheen": 0.5, "road_puddles": 1.5}},
+		# Final production (2026-12-14): the road was a black mirror outside the beam. Mirror 1.3 -> 1.0, and the damp film
+		# keeps half of the asphalt's tone and is rougher (0.3 / 0.2), so the aggregate shows between the shop streaks.
+		"night": {"road_streak_break": 0.85, "road_reflection": 1.0, "road_damp_albedo": 0.5, "road_damp_rough": 0.32, "road_damp_reflect": 0.42, "road_vertical_streak": 1.0, "road_streak_length": 0.6, "road_streak_saturation": 1.5, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "road_sheen": 0.5, "road_puddles": 1.5}},
 	# Galata night: wet cobbles that take long warm and red streaks from the lamps and the tail-lights (concept 02_Galata).
 	# The cobble albedo is darker than the asphalt default (ROAD_TONE night row), the planar mirror is stronger than Maslak's
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
 	# Galata day (concept pass 2026-12-11): the pale setts glared beige-white under the sun next to the car; darker, grainier granite.
-	"istanbul_galata": {"day": {"sett_albedo": 0.34, "sett_contrast": 1.5}, "night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3,
+	"istanbul_galata": {"day": {"sett_albedo": 0.34, "sett_contrast": 1.5}, "night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3,
+		# Final production (2026-12-14): a smaller, weaker, warmer beam (the stock one was a white disc on the wet setts) and
+		# saturation 1.0 -> 0.92 (the lit fronts read orange). Streak gain 1.4 -> 0.7: without the disc over them the long
+		# streaks of the small lights showed as thin bright lines across the setts.
+		"headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "grade_saturation": 0.92, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 0.7, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3,
 		# Night sky (round 3, 2026-12-11, galata_night_low: a bright mid-blue sky over the tower; concept 02 is a deep blue-black night
 		# with a glow only on the horizon). night_env swaps in the moon sky; the rest repeats the track's own night (ambient, glow
 		# threshold, fog colour, moon colour and energy) so only the sky changes. The moon stands behind the chase camera.
@@ -250,6 +304,7 @@ var night_sky: Dictionary = {}  ## moon_night_sky.gdshader uniforms
 var lamp_energy_scale: float = 1.0  ## street lamp heads: energy multiplier
 var lamp_attenuation: float = -1.0  ## street lamp heads: distance decay (2 = inverse square: a pool, not a flood); below 0 keeps the built value
 var lamp_range_scale: float = 1.0  ## street lamp heads: multiplies the built range
+var lamp_tint: Color = Color(0.0, 0.0, 0.0, 0.0)  ## street lamp heads: light colour of a track that asks for one (alpha 0 = the kit colour pulled toward LAMP_TEMPS)
 var lamp_pool_scale: float = 1.0  ## baked lamp pools of the Low/Medium night road (CityBuilder LampPools_*): strength multiplier
 var lamp_pool_radius_m: float = -1.0  ## their falloff radius; below 0 keeps the built value
 # --- emissive strength, 1 = as authored for night ---
@@ -301,6 +356,17 @@ var road_surface_detail: float = 1.0  ## wet_asphalt surface_detail: trenches, s
 var road_streak_break: float = 0.0  ## wet_asphalt streak_break: noise break-up and near-camera fade of the mirror and the bold streak (Istanbul nights)
 var road_wet_ripple: float = 0.0  ## wet_asphalt wet_ripple: mild slow ripple of the wet surface without rain
 var road_vertical_streak: float = 1.0  ## wet_asphalt vertical_streak: length of the mirror's vertical streak kernel; 0 = the old 12-tap disk. Per track in TRACK_HOURS
+var road_desat: float = 0.0  ## wet_asphalt albedo_desat: share of the scan's own hue pulled to grey. Per track in TRACK_HOURS (Bogaz: the olive scan read green-grey by day)
+var road_dry_cast: Vector3 = Vector3.ZERO  ## wet_asphalt dry_cast of this track and hour; zero keeps the rule of dry_road_cast()
+var road_sun_neutral: float = -1.0  ## wet_asphalt sun_neutral; below 0 keeps the rule (DAY_SUN_NEUTRAL by day, none otherwise)
+var road_damp_albedo: float = 0.3  ## wet_asphalt damp_albedo: share of the albedo the damp film keeps (0.3 under the mirror read as black glass on the Bogaz night)
+var road_damp_rough: float = 0.2  ## wet_asphalt damp_rough: roughness of the damp film (higher: wider, dimmer highlights and reflections)
+var road_pool_bias: float = 0.0  ## wet_asphalt pool_bias: fewer and smaller mirror pools
+var road_lamp_rough_min: float = 0.0  ## wet_asphalt lamp_rough_min: lowest roughness of the lamps' highlight on the road (0 = the surface's own)
+var road_lamp_glint: float = 1.0  ## wet_asphalt lamp_glint: share of the lamps' specular highlight on the road (1 = the engine's own)
+var road_reflection_spread: float = 0.0  ## wet_asphalt reflection_spread: sideways blur of the mirror (0 = vertical taps only)
+var headlights: Dictionary = {}  ## the cars' beam on this track at this hour (Headlights reads it with track_headlights): energy (share of the stock beam), range_m, cone_deg, edge, color; empty = the stock beam
+var road_reflection_grain: float = -1.0  ## wet_asphalt reflection_grain: how far the stones' tilt scatters the mirror; below 0 keeps the built value
 var wall_wet: float = 1.0  ## multiplies the wet facade film (darkening, gloss, streaks)
 var road_mirror: bool = true  ## the planar mirror of the wet road (High only)
 var rain: bool = true
@@ -359,6 +425,14 @@ func for_track(scene_path: String) -> TimeOfDay:
 				set(k, o[k])
 	_resolve_road_tone(scene_path)
 	return self
+
+
+## The "headlights" entry of a track's hour row, {} when it has none (Headlights: the race keeps the plain preset).
+static func track_headlights(scene_path: String, hour: String) -> Dictionary:
+	for part: String in TRACK_HOURS:
+		if scene_path.contains(part):
+			return ((TRACK_HOURS[part] as Dictionary).get(hour, {}) as Dictionary).get("headlights", {})
+	return {}
 
 
 ## ROAD_TONE value for an hour, a preset class and a track scene path ("" = the default track).
@@ -665,6 +739,8 @@ func apply_lights(lighting: Node) -> void:
 					l.set_meta(&"tod_range", l.get_param(Light3D.PARAM_RANGE))
 				l.set_param(Light3D.PARAM_RANGE, float(l.get_meta(&"tod_range")) * lamp_range_scale)
 				l.light_energy = base * lamp_energy_scale
+				if lamp_tint.a > 0.0:
+					l.light_color = Color(lamp_tint.r, lamp_tint.g, lamp_tint.b)
 				l.set_param(Light3D.PARAM_ATTENUATION, lamp_attenuation if lamp_attenuation >= 0.0 else float(l.get_meta(&"tod_decay")))
 		elif _has_prefix(nm, SIGN_FILL_PREFIXES):
 			l.light_energy = base * sign_light_scale
@@ -810,6 +886,8 @@ func _tune_parked_paint(m: Material) -> void:
 ## made building shade navy (Maslak B/R 1.42), and half of it left the sunlit road khaki. The sun's warmth is cancelled in the
 ## direct light only (sun_neutral, DAY_SUN_NEUTRAL).
 func dry_road_cast() -> Vector3:
+	if road_dry_cast != Vector3.ZERO:
+		return road_dry_cast
 	return DRY_CAST_NIGHT if id != DAY else DRY_CAST_DAY
 
 
@@ -847,7 +925,16 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("albedo_scale", sett_albedo if setts else road_albedo_scale)
 				_scale_param(sm, "specular_scale", road_specular)
 				sm.set_shader_parameter("dry_cast", dry_road_cast())
-				sm.set_shader_parameter("sun_neutral", DAY_SUN_NEUTRAL if id == DAY else 0.0)
+				sm.set_shader_parameter("sun_neutral", road_sun_neutral if road_sun_neutral >= 0.0 else (DAY_SUN_NEUTRAL if id == DAY else 0.0))
+				sm.set_shader_parameter("albedo_desat", 0.0 if setts else road_desat)
+				sm.set_shader_parameter("damp_albedo", road_damp_albedo)
+				sm.set_shader_parameter("damp_rough", road_damp_rough)
+				sm.set_shader_parameter("pool_bias", road_pool_bias)
+				sm.set_shader_parameter("reflection_spread", road_reflection_spread)
+				sm.set_shader_parameter("lamp_glint", road_lamp_glint)
+				sm.set_shader_parameter("lamp_rough_min", road_lamp_rough_min)
+				if road_reflection_grain >= 0.0:
+					sm.set_shader_parameter("reflection_grain", road_reflection_grain)
 				sm.set_shader_parameter("bounce_fill", Vector3.ONE * (DAY_ROAD_BOUNCE if id == DAY else 0.0))
 				sm.set_shader_parameter("dry_rough_min", DAY_SETT_ROUGH_MIN if setts and id == DAY else 0.0)
 				# setts drain into their joints: a full asphalt mirror turned the Galata lane into a white sheet (city_quality r3)

@@ -21,14 +21,17 @@ const SPLIT_PAD_M: float = 60.0  ## a house, roof or crown reaches at most ~25 m
 ## Albedo scale per hour: the day sun and sky lift an albedo about 2.7 times (terrain and roofs at their painted value blew out to white
 ## in the round 2 capture), dusk and night light it far less, so those keep the full value.
 const ALBEDO_BY_TOD: Dictionary = {"day": 0.5, "sunset": 0.8, "night": 1.0}
-const TREE_K_BY_TOD: Dictionary = {"day": 1.0, "sunset": 0.5, "night": 1.0}  ## the low sun lit the crowns into pale parasols above a darker hill
+const TREE_K_BY_TOD: Dictionary = {"day": 1.0, "sunset": 0.9, "night": 1.0}  ## sunset: at 1 the low sun lit the crowns into pale parasols above a darker hill; 0.5 with a third of the haze left black half-dome blobs on it (final production 2026-12-14)
 const TREE_HAZE_SHARE: float = 0.55  ## trees take this share of the terrain's haze: at the full share the cypresses were pale spikes on a darker hill and the crowns vanished into it
 const DAY_RELIEF_KEY: Vector3 = Vector3(-0.55, 0.7, 0.45)  ## day terrain: a baked light from the road side models the ridges and gullies the backlit slope lost
 const DAY_RELIEF: Vector2 = Vector2(0.5, 1.3)  ## day terrain shade from the slope facing away from DAY_RELIEF_KEY to the slope facing it
 const DAY_SHADE_GAIN: float = 1.7  ## day: the sun stands behind this shore (TimeOfDay azimuth 30), so the slopes and walls the road sees are in shade and fell to charcoal under a bright sky; ALBEDO_BY_TOD stays as tested
 const DAY_SLOPE_TINT: Color = Color(0.95, 1.0, 1.04)  ## day terrain: the warm sun (1.0, 0.9, 0.76) turned the blue haze of the upper slopes to a bare grey; 1.1 blue then read cyan
 const DAY_HAZE_K: float = 0.85  ## day terrain haze share: at the full share the upper slope was one smooth airbrushed band, the woods gone (0.7 before the canopy texture carried the woods)
-const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.5, "night": 1.0}
+const NIGHT_GLOW: Dictionary = {"day": 0.0, "sunset": 0.2, "night": 1.0}
+const SUNSET_HAZE_FLOOR: float = 0.22  ## sunset: extra haze share at the water line, none at the back ridge: the shaded foot of the hill read 14, 32, 55 (near black)
+const SUNSET_TREE_HAZE: float = 0.8  ## sunset: share of the haze colour the trees fade toward (0.3 left them black on the hill)
+const SUNSET_CANOPY_GAIN: float = 2.0  ## sunset terrain colour lift under the crown and grove textures (about 0.43 together)
 ## Day canopy (score 2026-12-11: the hill read as a flat green fill): a runtime cellular-noise texture of tree crowns on the
 ## terrain, projected along the shore (z) and up the slope; the vertex colour still sets the patch hue and the haze.
 const CANOPY_TILE_M: float = 110.0  ## one texture repeat: crowns 5-7 m, a few pixels each from the road at 700 m (10 m crowns read as a lumpy blanket)
@@ -38,7 +41,7 @@ const GARDEN_TREE_SHARE: float = 0.85  ## chance of a garden crown in front of e
 ## Day haze was 0.5, 0.62, 0.78: it is an albedo the sun lights again (about x2.3 here), so the hill read as one pale
 ## blue-grey slope (round 2, 2026-12-11); 0.4, 0.52, 0.7 then turned cyan under the cool fill: a muted grey-blue now.
 const HAZE_BY_TOD: Dictionary = {  ## aerial perspective colour (linear): the far ridges turn toward this
-	"day": Color(0.44, 0.52, 0.6), "sunset": Color(0.55, 0.38, 0.34), "night": Color(0.025, 0.035, 0.07)}
+	"day": Color(0.44, 0.52, 0.6), "sunset": Color(0.6, 0.62, 0.7), "night": Color(0.025, 0.035, 0.07)}  # sunset was 0.55, 0.38, 0.34: a flat yellow-pink slab under the low sun; a pale blue-grey now, the cool fill does the rest
 const MOSQUES: Array = [[-720.0, 0.13], [-430.0, 0.26], [-140.0, 0.18], [150.0, 0.31], [520.0, 0.15], [820.0, 0.24]]  ## z, depth fraction
 ## Wall plaster, linear colours, weighted by repetition: whitewash and cream dominate, ochre, grey and sage are accents, rose is rare.
 const PLASTER: Array = [
@@ -72,7 +75,7 @@ func _ready() -> void:
 	_albedo_k = float(ALBEDO_BY_TOD.get(_tod, 0.5))
 	_fog_off = _tod != "night"
 	_tree_k = float(TREE_K_BY_TOD.get(_tod, 1.0))
-	_tree_haze = _haze * (0.3 if _tod == "sunset" else 0.6)
+	_tree_haze = _haze * (SUNSET_TREE_HAZE if _tod == "sunset" else 0.6)
 	_low = (preset_override if preset_override != "" else Settings.get_preset_id()) == "low"
 	_noise.seed = SEED
 	_noise.frequency = 0.01
@@ -104,7 +107,7 @@ func _find_tod() -> String:
 ## Share of the aerial-perspective colour at depth fraction u (0 at the water line, 1 at the back ridge): the near houses
 ## keep their own colour, each ridge behind turns bluer and paler.
 func _haze_k(u: float) -> float:
-	return 0.08 + 0.64 * pow(u, 1.1)
+	return 0.08 + 0.64 * pow(u, 1.1) + (SUNSET_HAZE_FLOOR * (1.0 - u) if _tod == "sunset" else 0.0)
 
 
 func _night() -> float:
@@ -153,7 +156,7 @@ func _build_terrain() -> void:
 					var steep: float = clampf(absf(_noise.get_noise_2d(p.x * 0.3, p.z * 0.3)) * 2.2, 0.0, 1.0)
 					c = c.lerp(rock, steep * 0.45)
 					c = c.lerp(_haze * 0.7, _haze_k(u) * (DAY_HAZE_K if _tod == "day" else 1.0) * (1.0 + 0.35 * (1.0 - patch) * smoothstep(0.1, 0.5, u)))  # gullies hold a little more mist
-					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN * CANOPY_GAIN * _relief(p) if _tod == "day" else c)
+					st.set_color(c * DAY_SLOPE_TINT * DAY_SHADE_GAIN * CANOPY_GAIN * _relief(p) if _tod == "day" else (c * SUNSET_CANOPY_GAIN if _tod == "sunset" else c))
 					st.set_uv(Vector2(p.z, p.y + 0.35 * (p.x - X0)) / CANOPY_TILE_M)  # along the shore and up the slope as the road sees it
 					st.set_uv2(Vector2(p.z + 37.0, p.y + 0.6 * (p.x - X0)) / GROVE_TILE_M)
 					st.add_vertex(p)
@@ -164,7 +167,7 @@ func _build_terrain() -> void:
 	mat.metallic_specular = 0.0  # backlit by the day sun, the default 0.5 laid a grey sheen over the whole slope
 	mat.disable_fog = _fog_off  # own aerial perspective in the vertex colours
 	mat.albedo_color = Color(_albedo_k, _albedo_k, _albedo_k)
-	if _tod == "day":
+	if _tod != "night":  # sunset too: without the crowns the hill was one smooth slab
 		mat.albedo_texture = _canopy_texture()
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC  # grazing view of the foot slope: plain mips smeared the crowns sideways
 		mat.detail_enabled = true  # groves and clearings at a second scale: one texture sample, no extra draw

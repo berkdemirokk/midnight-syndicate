@@ -11,6 +11,12 @@ uniform float contrast : hint_range(0.5, 1.6) = 1.06;
 uniform vec3 shadow_tint : source_color = vec3(0.92, 0.96, 1.08);
 uniform vec3 highlight_tint : source_color = vec3(1.04, 1.0, 0.95);
 uniform float vignette : hint_range(0.0, 1.0) = 0.32;
+// A track may replace the hour's split tone and scale its saturation (BogazWaterfront._grade_track): track_tone 0 and
+// track_saturation 1 keep the hour's own grade. Plain vectors, display space.
+uniform float track_tone : hint_range(0.0, 1.0) = 0.0;
+uniform vec3 track_shadow = vec3(1.0);
+uniform vec3 track_highlight = vec3(1.0);
+uniform float track_saturation = 1.0;
 uniform float streak : hint_range(0.0, 1.0) = 0.0;  // nitro: bright edge pixels smear into light streaks (no extra taps)
 uniform int blur_taps : hint_range(0, 5) = 5;  // extra samples per pixel; 0 turns the blur off
 
@@ -40,9 +46,9 @@ void fragment() {
 		}
 	}
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
-	c = mix(vec3(l), c, saturation);
+	c = mix(vec3(l), c, saturation * track_saturation);
 	c = (c - 0.5) * contrast + 0.5;
-	c *= mix(shadow_tint, highlight_tint, smoothstep(0.05, 0.7, l));
+	c *= mix(mix(shadow_tint, track_shadow, track_tone), mix(highlight_tint, track_highlight, track_tone), smoothstep(0.05, 0.7, l));
 	c *= 1.0 - vignette * smoothstep(0.42, 1.0, r * 1.25);
 	COLOR = vec4(max(c, vec3(0.0)), 1.0);
 }

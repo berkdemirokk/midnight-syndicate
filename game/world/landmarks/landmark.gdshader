@@ -26,6 +26,8 @@ uniform float tex_sat : hint_range(0.0, 1.0) = 1.0;
 uniform vec3 night_tint = vec3(1.0, 0.8, 0.58);
 // part of the flood that reaches the top: the rest falls off with height (grazing ground floods, minarets still read)
 uniform float flood_floor : hint_range(0.0, 1.0) = 0.3;
+// power of the baked occlusion in the flood: above 1 the window reveals, arcades and cornice undersides fall darker
+uniform float flood_ao : hint_range(0.5, 4.0) = 1.0;
 // Baked ambient occlusion in the vertex colour (white when absent).
 uniform float ao_strength : hint_range(0.0, 1.0) = 0.9;
 // Stone courses: a thin dark joint every course_m metres of height (0 = none), so big walls are not one flat sheet.
@@ -70,5 +72,5 @@ void fragment() {
 	ROUGHNESS = clamp(roughness * mix(1.0, rough_t * 1.3, tex_mix), 0.05, 1.0);
 	METALLIC = metallic;
 	float fl = flood * mix(flood_floor, 1.0, exp(-height_m / flood_height_m));  // grazing: brightest at the base
-	EMISSION = glow_color.rgb * (glow * night + fl * joint * ao.r * dot(tex, vec3(0.333)) * flood_k);
+	EMISSION = glow_color.rgb * (glow * night + fl * joint * pow(ao.r, flood_ao) * dot(tex, vec3(0.333)) * flood_k);
 }
