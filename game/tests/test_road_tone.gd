@@ -40,9 +40,10 @@ const NIGHT_SPECULAR: Dictionary = {"istanbul_nisantasi": 1.0, "istanbul_taksim"
 ## Low (round 3, a darker binder under the doubled sheen), Maslak and Dolapdere Medium/High (c3cc57190, the black far road, finding L1).
 const TUNED_NIGHT: Dictionary = {
 	"istanbul_bogaz": {"low": 0.9, "high_medium": 2.5},
-	"istanbul_nisantasi": {"low": 0.25, "high_medium": 1.0},
+	"istanbul_nisantasi": {"low": 0.25, "high_medium": 2.5},
 	"istanbul_maslak": {"low": 0.6, "high_medium": 4.0},
-	"istanbul_dolapdere": {"low": 1.0, "high_medium": 2.0},
+	"istanbul_dolapdere": {"low": 1.0, "high_medium": 3.0},
+	"istanbul_yildirim": {"low": 1.0, "high_medium": 3.0},
 }
 
 
