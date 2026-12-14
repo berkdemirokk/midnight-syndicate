@@ -498,6 +498,8 @@ func _build_race() -> void:
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
 	_warm_pending_key = key if warm else ""
+	if not warm:
+		LoadingScreen.warmup_from = 0.0  # no warm-up card goes on from the loading bar this time
 	if warm:
 		RaceWarmup.last_stats = {}
 		RaceWarmup.start(self, track, self)  # route fly-through under the real lamps; holds the grid timer meanwhile

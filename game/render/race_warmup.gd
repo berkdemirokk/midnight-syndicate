@@ -348,7 +348,8 @@ func _finish() -> void:
 						lod.refresh()
 		_scene.set("_grid_t", clampf(elapsed_s, 0.0, maxf(0.0, RaceScene.GRID_BEAT_S - MIN_BEAT_S)))
 	_restore()
-	_rig.visible = false  # _process frees the node CARD_AFTER_FRAMES later
+	if _rig != null:  # null when the route gave no views to warm
+		_rig.visible = false  # _process frees the node CARD_AFTER_FRAMES later
 
 
 func _exit_tree() -> void:
