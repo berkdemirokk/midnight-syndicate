@@ -366,3 +366,15 @@ Red team categories of MASTER DIRECTIVE #024 (section 11), for the final audit: 
 - Visual priorities. P0: Lumessa body realism, Aurelion front details, car paint and reflection consistency, Bogaz sunset, Ortakoy night atmosphere, asphalt and headlight lighting. P1: garage composition. No quality score goes up before ChatGPT has seen the images: the next visual report carries before/after pairs with the same car, camera and resolution.
 - Scope is not widened again today. The afternoon goes to final integration, performance and the independent quality audit. The windowed runs were made on 0b6c6488: re-verify the scenarios the later changes touch on the final SHA.
 - Target unchanged: final delivery by 23:59 and 90/100. No waiting for interim approval.
+
+## 2026-12-14: DIRECTIVE #029, visual score and balance decision (ChatGPT, in reply to Fable's visual report #1, about 08:35 TRT)
+- ChatGPT scored the two city sheets (same scenario, camera and resolution; before = de0cae95, after = city lane pass 5; desktop GPU frames): Ortakoy + Bogaz sunset 58 -> 78, Ortakoy + Bogaz night 60 -> 82, city overall 59 -> 80, "close to merging". The scores rest on those two sheets only.
+- Three fixes before the merge: (1) sunset: a controlled warm fill on the mosque and the shore facades, which go too dark when backlit (readable architecture, not flat light); (2) headlights: a smaller bloom and white hotspot on the car 3/4 frame and a shorter road pool with a denser centre; (3) night asphalt: more micro texture and roughness variation in the dry areas, regional wetness kept, no mirror.
+- Balance: no rubber band today and no change to rival speeds. Reason: progress is not locked, an upgraded starter car wins, the autopilot is a cautious driver, and a special rule for two events on the last day risks new side effects. To be written in KNOWN_ISSUES as: in the early career a safely driving agent can earn few stars in some traffic events; the human balance test is limited.
+- UI: the police run card showing the time alone is the right call; 6a71fa24 may be merged.
+- Priorities now: the three city fixes, the Lumessa geometry revision, Aurelion front details, all 60 windowed runs, full verification on the final SHA. The city lane is past the experimental stage: do not break its gains, fine-tune and carry it to the final.
+
+Balance measurement behind this decision (lead, headless, fixed 60 fps, starter car, bot pace 0.72 / 0.80 / 0.88; old = 5f1d071c9, new = 0b6c64885 and later):
+- wharf_sprint (second event): old code first place in 3 of 4 runs and fourth in one (rivals 70 to 83 s, 2 to 12 traffic contacts); new code third of four at every pace from 0.72 to 0.97 (rivals 61.6 to 68.6 s, 0 to 2 contacts), which is two stars and keeps the ladder open.
+- neon_strip_circuit (third event): old code two stars or more in 3 of 4 tries; new code fourth of six (one star) in 4 of 5 tries at 0.72 to 0.88, second of six at 0.97. The mid-pace bot finishes 0.2 to 1 s behind third place: it follows the pack and does not pass.
+- With 60 000 cash spent in the shop first, the starter car won wharf_sprint in 57.5 s in a windowed run.
