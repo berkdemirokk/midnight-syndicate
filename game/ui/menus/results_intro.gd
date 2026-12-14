@@ -194,9 +194,10 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	cash_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	cash_label.text = "+" + RaceHUD.money(cash)  # sized for the final figure in _play, once the label has its font in the tree
 
-	var tail := HBoxContainer.new()
+	var tail := BoxContainer.new()
+	tail.vertical = over_race  # in the half beside the car one row of both ran off the left edge after a level-up
 	tail.alignment = BoxContainer.ALIGNMENT_CENTER
-	tail.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_XL))
+	tail.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S if over_race else MSTheme.SP_XL))
 	col.add_child(tail)
 	rep_label = _label(tail, "digits", REP_PX, MSTheme.TEXT)
 	rep_label.text = "+%s %s" % [RaceHUD.group_int(rep), I18n.t("results.reward_rep")]
