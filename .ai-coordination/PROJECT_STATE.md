@@ -6,7 +6,7 @@ Branch `production/final-2026-12-14`, candidate code **b7ab853bc**, release bran
 Content: 73 events in seven Istanbul districts by day, at sunset and at night, 30 cars, upgrades, paint, rims, a basic police chase,
 traffic, replay, four languages, offline, free, no purchases.
 
-- Workflows on this commit: ci passed, career-bot in progress, Windows passed, iOS passed. Blender check passed on 13e106e76, no model changed since.
+- Workflows on this commit: ci passed, career-bot passed, Windows passed, iOS passed. Blender check passed on 13e106e76, no model changed since.
 - Measured on 5be37f7d8 (old camera), not repeated: eight races in a row at 60 fps, worst p99 17.51 ms, peak 3776 MiB.
 - Independent score 66.7 / 64.2 of 100 for pictures of 5be37f7d8; about 48 for the whole game on 88bafc9a8. Target 90: not met.
 - Physical iPhone: NOT RUN by the team.

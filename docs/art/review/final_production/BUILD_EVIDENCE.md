@@ -6,15 +6,16 @@ first table was started on exactly this commit.
 | Workflow | Run | Commit | Jobs passed | Result | Started (TRT) | Duration |
 |---|---|---|---|---|---|---|
 | ci | [49390755395](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390755395) | b7ab853bc | 11 of 11 | **success** | 23:56 | 28 min |
-| career-bot | [49390966235](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390966235) | b7ab853bc | 0 of 1 | **in_progress** | 23:57 | 4 min |
+| career-bot | [49390966235](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390966235) | b7ab853bc | 1 of 1 | **success** | 23:57 | 65 min |
 | build-windows | [49390972227](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390972227) | b7ab853bc | 1 of 1 | **success** | 23:57 | 35 min |
 | build-ios (manual, macOS) | [49390755243](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390755243) | b7ab853bc | 1 of 1 | **success** | 23:56 | 22 min |
 
 | Workflow | Artifact | Size | Kept until | SHA-256 of the ZIP (GitHub) |
 |---|---|---|---|---|
+| career-bot 49390966235 | `career-bot-b7ab853bcc61c62c9e8c66884a3c1043869a9f26` | 193 KB | 2026-12-19 | 35c5c6a50b2d0f79 |
 | build-windows 49390972227 | `windows-build-b7ab853bcc61c62c9e8c66884a3c1043869a9f26` | 667 MB | 2026-12-19 | f9764435ef08cdf6 |
 
-Release branch: `rc/v1.0-final-production` (moves to b7ab853bc, without force, as soon as the career bot and the Windows build of this commit are green; until then it stands at 8f5352a57)
+Release branch: `rc/v1.0-final-production` (at b7ab853bc, moved there without force after the career bot and the Windows build had passed)
 
 `production/final-2026-12-14` holds the same commit; what follows it there changes documents only (`docs/`, `.ai-coordination/`,
 `PROGRESS.md`, `HANDOVER.md`, `BLOCKERS.md`, `RELEASE_CHECKLIST.md`): no game code and no asset.

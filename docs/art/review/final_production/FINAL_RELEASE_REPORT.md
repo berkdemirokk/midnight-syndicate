@@ -13,7 +13,7 @@ team has driven it on an iPhone. It is below the quality target: about 48 of 100
 3. App Review: Submitted on 15 December 2026, 00:26 TRT, with build 54, on the owner's order of 23:45 ("push what you have done, send it to TestFlight and from there to the review"). State at 00:27: "Waiting for Review"; Apple names up to 48 hours. The public release stays manual. ChatGPT advised at 00:00 to wait for a test on a real iPhone first; the owner's order came first, and the submission can be taken back at any time.
 4. One P1 of the third review is open: from behind, the tail of the Tenryu R looks broken (KNOWN_ISSUES.md). It is cosmetic.
 
-Candidate code: **b7ab853bc**. Release branch: `rc/v1.0-final-production` (moves to b7ab853bc, without force, as soon as the career bot of this commit is green; until then it stands at 8f5352a57). It differs from 5be37f7d8 in the camera (all views, the countdown shot, a new driver view with wheel and live speed display), in driving, race
+Candidate code: **b7ab853bc**. Release branch: `rc/v1.0-final-production` (at b7ab853bc, moved there without force after the career bot and the Windows build had passed). It differs from 5be37f7d8 in the camera (all views, the countdown shot, a new driver view with wheel and live speed display), in driving, race
 tension, sound, phone performance settings and street look (the last two hours, list "What changed last" in FINAL_RELEASE_REPORT.md).
 Pictures named `phone_*` are from the last two commits, `new_camera_*` and `store_page` show the chase camera that is still the same; the other
 pictures and the long drive are from 5be37f7d8 and show the old one. The older release branches
@@ -28,7 +28,7 @@ the list "What changed this evening" is the answer to that. Fallback if the fina
 | Gate | State on b7ab853bc | Where |
 |---|---|---|
 | ci: assets, licences, logic tests in four shards, seven districts and the city catalogue | **passed** (run 49390755395) | BUILD_EVIDENCE.md |
-| Career bot: all events of the career, headless | **in progress** (run 49390966235) | BUILD_EVIDENCE.md |
+| Career bot: all events of the career, headless | **passed** (run 49390966235) | BUILD_EVIDENCE.md |
 | Windows build | **passed** (run 49390972227) | BUILD_EVIDENCE.md |
 | iOS build, archive and upload to TestFlight | **passed** (run 49390755243) | BUILD_EVIDENCE.md |
 | Blender sources open and rebuild | **passed** on 13e106e76 (run 49361393298); no model and no Blender source has changed since | BUILD_EVIDENCE.md |

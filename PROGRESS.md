@@ -66,11 +66,11 @@ fewer tests and for ChatGPT's list of what is missing compared with other games.
 - **App Store Connect:** store page complete in English and Turkish (texts, seven screenshots each with the new camera, privacy, age rating 13+,
   free, 173 countries, review note), release manual. TestFlight build **54** (b7ab853bc) is the version 1.0 in App Review: submitted 15 December 2026, 00:26 TRT, on the owner's order of 23:45, state "Waiting for Review" at 00:27.
   On 15 December the marketing URL was entered in both languages (the owner asked for it at 00:29), the price was read again on the page (0.00),
-  and a header picture for the store page waits in the Asset Library; Apple takes it after the first version is approved. A real start page for the
+  and a header picture and a search results picture for the store wait in the Asset Library; Apple takes them after the first version is approved. A real start page for the
   marketing URL is ready on the local branch `pages-marketing-2026-12-15` (fca2243df) and waits for the owner's word.
 
 Test evidence (details in docs/art/review/final_production/):
-- b7ab853bc: ci passed (49390755395), career-bot in progress (49390966235), Windows passed (49390972227), iOS passed (49390755243).
+- b7ab853bc: ci passed (49390755395), career-bot passed (49390966235), Windows passed (49390972227), iOS passed (49390755243).
 - Driver view, camera framing, car specs and detail levels on b7ab853bc: 51 tests, 0 failed. Races, pursuit, handling, HUD, economy, onboarding,
   districts on the working copy of b804ad1aa: about 300 targeted tests, 0 failed at the end.
 - Exported Windows package: **passed** on b7ab853bc, on the program of run 49390972227 (2489 resources open, 73 events, 21 of 21 races start, 0 faults).
