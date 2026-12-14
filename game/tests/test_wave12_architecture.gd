@@ -161,7 +161,13 @@ func test_flat_roofs_get_parapets_and_mechanicals() -> void:
 		check(int(detail.placed.get("ist_parapet_2m", 0)) > 30, "only %d parapet modules on the flat tower roofs" % int(detail.placed.get("ist_parapet_2m", 0)))
 		var mech: int = int(detail.placed.get("ist_roof_tank", 0)) + int(detail.placed.get("ist_roof_ac", 0)) + int(detail.placed.get("ist_antenna", 0))
 		check(mech > 0, "no rooftop mechanicals on the flat roofs")
-		check(int(detail.placed.get("ist_podium_bay", 0)) > 0, "no tower podium over the shop bands")
+		# The Maslak glass towers lost the stone bay on purpose (a9f0fc4fc: it ended in mid-air on the glass); a tower without the
+		# no_podium flag still gets one.
+		check(int(detail.placed.get("ist_podium_bay", 0)) == 0, "%d stone podium bays on the Maslak glass towers" % int(detail.placed.get("ist_podium_bay", 0)))
+		var plain := StreetDetail.new()
+		plain._dress({"xf": Transform3D(), "w": 25.0, "top_m": 66.0, "rise_m": 0.0, "depth_m": 20.0, "shop_m": 8.0})
+		check(int(plain.placed.get("ist_podium_bay", 0)) == 6, "a 25 m tower row gets six podium bays, got %d" % int(plain.placed.get("ist_podium_bay", 0)))
+		plain.free()
 	await cleanup([made[0]])
 
 

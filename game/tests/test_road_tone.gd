@@ -33,7 +33,17 @@ const OLD_ROAD_LIFT: Dictionary = {"istanbul_maslak": {"day": 1.5, "sunset": 1.5
 const OLD_LOW_NIGHT_ROAD: Dictionary = {"istanbul_bogaz": 0.6}
 ## Old asphalt specular: std_specular x road_specular.
 const OLD_NIGHT_SPECULAR: float = 1.0 * 0.75
-const NISANTASI_NIGHT_SPECULAR: float = 1.0  ## round 3 (2026-12-11): road_specular 1.0 in the Nisantasi night override
+## Night road_specular of the tracks that set their own: Nisantasi full for the lamp glints on the wet film (round 3, 2c31e2ab),
+## Taksim, Maslak and Dolapdere 0.4 with their own head lamp beam (c3cc57190, finding L1).
+const NIGHT_SPECULAR: Dictionary = {"istanbul_nisantasi": 1.0, "istanbul_taksim": 0.4, "istanbul_maslak": 0.4, "istanbul_dolapdere": 0.4}
+## Night rows that differ from the old tint on purpose, pinned by value: Bogaz (2026-12-11, the moonlit road), Nisantasi and Maslak
+## Low (round 3, a darker binder under the doubled sheen), Maslak and Dolapdere Medium/High (c3cc57190, the black far road, finding L1).
+const TUNED_NIGHT: Dictionary = {
+	"istanbul_bogaz": {"low": 0.9, "high_medium": 2.5},
+	"istanbul_nisantasi": {"low": 0.25, "high_medium": 1.0},
+	"istanbul_maslak": {"low": 0.6, "high_medium": 4.0},
+	"istanbul_dolapdere": {"low": 1.0, "high_medium": 2.0},
+}
 
 
 func _road() -> ShaderMaterial:
@@ -176,21 +186,18 @@ func test_night_matches_the_old_tint() -> void:
 				# Galata night: darker wet cobble on purpose (concept 02_Galata, ROAD_TONE night row 0.8), not a regression
 				if path.contains("istanbul_galata"):
 					old *= 0.8
-				# Bogaz moonlit night: lighter road on purpose (ROAD_TONE night row, Low 0.9, Medium/High 2.5, 2026-12-11);
-				# Nisantasi 0.25 and Maslak 0.6 on a wet Low night: darker binder so the doubled sheen reads as a wet film (round 3, 2026-12-11)
-				var tuned: bool = path.contains("istanbul_bogaz") or path.contains("istanbul_nisantasi") or path.contains("istanbul_maslak")
-				if tuned:
-					old = TimeOfDay.road_tone("night", preset_id == "low" and weather != "dry", path)
+				var low_wet: bool = preset_id == "low" and weather != "dry"
+				var tuned: Dictionary = TUNED_NIGHT.get(path.get_file().get_basename(), {})
+				if not tuned.is_empty():
+					old = float(tuned["low" if low_wet else "high_medium"])
 				var now: float = _effective(road)
 				worst = maxf(worst, absf(now - old) / old)
 				check(absf(now - old) <= old * 0.01, "night %s '%s' %s: x%.4f, was x%.4f" % [preset_id, weather, path.get_file(), now, old])
-				# the doubled Low sheen goes with the darkened road, as before
-				var bogaz_low_wet: bool = preset_id == "low" and weather != "dry" and tuned \
-						and TimeOfDay.road_tone("night", true, path) < TimeOfDay.road_tone("night", false, path)
-				var sheen: float = night.road_sheen * (TimeOfDay.LOW_NIGHT_ROAD_SHEEN if bogaz_low_wet else 1.0)
+				# the doubled Low sheen goes with a Low road darker than the Medium/High one
+				var doubled: bool = low_wet and not tuned.is_empty() and float(tuned["low"]) < float(tuned["high_medium"])
+				var sheen: float = night.road_sheen * (TimeOfDay.LOW_NIGHT_ROAD_SHEEN if doubled else 1.0)
 				check(is_equal_approx(float(road.get_shader_parameter("sheen_strength")), sheen), "night %s '%s' %s: sheen %.3f" % [preset_id, weather, path.get_file(), sheen])
-				# Nisantasi night: full specular for the lamp glints on the wet film (round 3, 2c31e2ab); the rest keep 0.75
-				var spec: float = NISANTASI_NIGHT_SPECULAR if path.contains("istanbul_nisantasi") else OLD_NIGHT_SPECULAR
+				var spec: float = float(NIGHT_SPECULAR.get(path.get_file().get_basename(), OLD_NIGHT_SPECULAR))
 				check(is_equal_approx(float(road.get_shader_parameter("specular_scale")), spec), "night %s %s: asphalt specular %.2f" % [preset_id, path.get_file(), spec])
 				root.free()
 	metric("night_worst_relative_error", worst)

@@ -7,6 +7,8 @@ const BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 const TAKSIM: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
 const GALATA: String = "res://world/istanbul_galata/istanbul_galata.tscn"
 const MASLAK: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
+const DOLAPDERE: String = "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn"
+const YILDIRIM: String = "res://world/istanbul_yildirim/istanbul_yildirim.tscn"
 const NISANTASI: String = "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn"
 const ASPHALT: String = "res://shaders/wet_asphalt.gdshader"
 ## shader file -> {uniform: its default as written}. For the uniforms the look added this is the value at which they change
@@ -22,6 +24,14 @@ const DEFAULTS: Dictionary = {
 	"res://world/time_of_day/day_sky.gdshader": {"sunside_amount": "0.0", "glow_energy": "0.0", "cloud_sun_add": "0.5"},
 	"res://vehicles/lamp_glow.gdshader": {"front_size_m": "0.34", "front_core": "1.2", "front_halo": "0.07"},
 }
+
+
+func _check_row(track: String, energy: float, range_m: float, cone_deg: float, edge: float) -> void:
+	var row: Dictionary = TimeOfDay.track_headlights(track, "night")
+	check(is_equal_approx(float(row.get("energy", -1.0)), energy) and is_equal_approx(float(row.get("range_m", -1.0)), range_m)
+			and is_equal_approx(float(row.get("cone_deg", -1.0)), cone_deg) and is_equal_approx(float(row.get("edge", -1.0)), edge)
+			and (row.get("color", Color.BLACK) as Color).is_equal_approx(Color(1.0, 0.9, 0.74)),
+			"%s night beam: %.2f / %.0f m / %.0f degrees / edge %.1f, warm white, got %s" % [track.get_file(), energy, range_m, cone_deg, edge, str(row)])
 
 
 ## Stand-in for RaceScene: Headlights reads `tod` and `config_used` off an ancestor.
@@ -44,7 +54,11 @@ func test_track_headlights_rows() -> void:
 	check(is_equal_approx(float(taksim.get("energy", -1.0)), 0.55) and is_equal_approx(float(taksim.get("cone_deg", -1.0)), 28.0), "Taksim night beam: 55 %, 28 degrees")
 	var galata: Dictionary = TimeOfDay.track_headlights(GALATA, "night")
 	check(is_equal_approx(float(galata.get("energy", -1.0)), 0.45) and is_equal_approx(float(galata.get("cone_deg", -1.0)), 26.0), "Galata night beam: 45 %, 26 degrees")
-	check(TimeOfDay.track_headlights(MASLAK, "night").is_empty(), "Maslak night: the stock beam")
+	# Maslak and Dolapdere carry their own night beam since c3cc57190 (finding L1: the far road was black under the stock one).
+	_check_row(MASLAK, 0.55, 30.0, 24.0, 1.6)
+	_check_row(DOLAPDERE, 0.45, 24.0, 26.0, 1.6)
+	check(TimeOfDay.track_headlights(YILDIRIM, "night").is_empty(), "Yildirim night: the stock beam")
+	check(TimeOfDay.track_headlights(MASLAK, "sunset").is_empty(), "Maslak sunset: the stock beam")
 	check(TimeOfDay.track_headlights(TAKSIM, "sunset").is_empty(), "Taksim sunset: the stock beam")
 	check(TimeOfDay.track_headlights("res://devtools/dev_track.tscn", "night").is_empty(), "an unknown track: the stock beam")
 
@@ -77,7 +91,11 @@ func test_beam_per_track() -> void:
 	var sunset: Array = _beam(BOGAZ, "sunset")
 	check(sunset.size() == 4 and is_equal_approx(sunset[0], 5.6), "Bogaz sunset: 5.6, got %s" % str(sunset))
 	var maslak: Array = _beam(MASLAK, "night")
-	check(maslak.size() == 4 and is_equal_approx(maslak[0], 80.0) and is_equal_approx(maslak[2], 40.0), "Maslak night: the stock beam, got %s" % str(maslak))
+	check(maslak.size() == 4 and is_equal_approx(maslak[0], 44.0) and is_equal_approx(maslak[1], 30.0) and is_equal_approx(maslak[2], 30.0), "Maslak night: 44 / 30 m / 30 degrees, got %s" % str(maslak))
+	var dolapdere: Array = _beam(DOLAPDERE, "night")
+	check(dolapdere.size() == 4 and is_equal_approx(dolapdere[0], 36.0) and is_equal_approx(dolapdere[1], 24.0) and is_equal_approx(dolapdere[2], 32.5), "Dolapdere night: 36 / 24 m / 32.5 degrees, got %s" % str(dolapdere))
+	var yildirim: Array = _beam(YILDIRIM, "night")
+	check(yildirim.size() == 4 and is_equal_approx(yildirim[0], 80.0) and is_equal_approx(yildirim[1], 22.0) and is_equal_approx(yildirim[2], 40.0), "Yildirim night, no row of its own: the stock beam, got %s" % str(yildirim))
 	var taksim: Array = _beam(TAKSIM, "night")
 	check(taksim.size() == 4 and is_equal_approx(taksim[0], 44.0) and is_equal_approx(taksim[2], 35.0), "Taksim night: 44 / 35 degrees, got %s" % str(taksim))
 
