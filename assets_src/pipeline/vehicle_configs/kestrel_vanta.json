@@ -8,7 +8,7 @@
   "plate_image": "game/assets/vehicles/kestrel_vanta/kestrel_vanta_plate_base.png",
   "merge_vertices": true,
   "paint_unify_deg": 30,
-  "paint_passes": 10,
+  "paint_passes": 2,
   "paint_minor_share": 0.35,
   "lods": [
     0,
@@ -87,14 +87,14 @@
       "trim": 0.45,
       "interior": 0.45,
       "underbody": 0.5,
-      "body": 0.9,
+      "body": 1.0,
       "brake_FL": 0.4,
       "brake_FR": 0.4,
       "brake_RL": 0.4,
       "brake_RR": 0.4
     },
     "1": {
-      "body": 0.25,
+      "body": 0.34,
       "wheel": 0.12,
       "interior": 0.3,
       "trim": 0.22,
@@ -102,7 +102,7 @@
       "default": 0.5
     },
     "2": {
-      "body": 0.07,
+      "body": 0.095,
       "wheel": 0.08,
       "trim": 0.08,
       "glass": 0.1,
@@ -137,10 +137,6 @@
         "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod2.glb",
         "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod3.glb"
       ]
-    },
-    {
-      "script": "assets_src/vehicles/hero_bodies/lumessa/shoulder.py",
-      "args": ["game/assets/vehicles/kestrel_vanta"]
     }
   ],
   "paint_shade": {
