@@ -85,7 +85,7 @@ const TRIM_GRAIN_SCALE: float = 0.25  ## fine grain normal on trim
 ## The licensed cars carry their black plastic at 0.0035-0.012 linear, a quarter of real black plastic: grilles, diffusers, wings
 ## and arches were exact black holes in every view (2026-12-14). Multiplies the vertex colour by 3.5 (linear).
 const TRIM_LIFT: Color = Color(1.72, 1.72, 1.72)
-const TRIM_LIT_CARS: PackedStringArray = ["kestrel_vanta", "police_interceptor", "police_patrol", "police_suv"]  ## their trim has real greys already
+const TRIM_LIT_CARS: PackedStringArray = ["kestrel_vanta", "noctra_sable", "police_interceptor", "police_patrol", "police_suv"]  ## their trim has real greys already (the lift turned the Kagero's wing and diffuser light grey)
 const INTERIOR_GRAIN_SCALE: float = 0.35  ## leather grain on part-coloured interiors
 const INTERIOR_GRAIN_TILING: float = 6.0  ## repeats per metre
 const CHROME_ROUGHNESS: float = 0.08

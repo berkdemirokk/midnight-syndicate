@@ -181,7 +181,7 @@ func test_default_rim_is_the_players_default() -> void:
 ## A gunmetal rim as full metal mirrored the dark garage and went black (Kagero, 2026-12-14): a dark rim is paint over the
 ## alloy, the silver default stays metal, and set_rim_color carries the share to the material.
 func test_dark_rim_is_painted_and_silver_is_metal() -> void:
-	var gunmetal: Color = CarBrands.MODEL_RIM["noctra_sable"]
+	var gunmetal: Color = Color(0.17, 0.18, 0.20)  # the dark rim of the paint shop and the Kagero's until 2026-12-14
 	var dark: float = CarMaterials.rim_metallic(gunmetal)
 	var silver: float = CarMaterials.rim_metallic(CarMaterials.DEFAULT_RIM)
 	check(is_equal_approx(silver, CarMaterials.RIM_METALLIC), "the silver default rim is not RIM_METALLIC: %.2f" % silver)
