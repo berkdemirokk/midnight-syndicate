@@ -44,6 +44,7 @@ const TUNED_NIGHT: Dictionary = {
 	"istanbul_maslak": {"low": 0.6, "high_medium": 4.0},
 	"istanbul_dolapdere": {"low": 1.0, "high_medium": 3.0},
 	"istanbul_yildirim": {"low": 1.0, "high_medium": 3.0},
+	"istanbul_galata": {"low": 0.8, "high_medium": 2.5},  # 2026-12-14, pure black between the lamps at 0.8 (concept 02_Galata's dark cobble stays on Low)
 }
 
 
@@ -184,9 +185,6 @@ func test_night_matches_the_old_tint() -> void:
 				var night: TimeOfDay = TimeOfDay.preset("night", weather).for_track(path)
 				night.apply_materials(root)
 				var old: float = _old_effective("night", preset_id, path, weather != "dry")
-				# Galata night: darker wet cobble on purpose (concept 02_Galata, ROAD_TONE night row 0.8), not a regression
-				if path.contains("istanbul_galata"):
-					old *= 0.8
 				var low_wet: bool = preset_id == "low" and weather != "dry"
 				var tuned: Dictionary = TUNED_NIGHT.get(path.get_file().get_basename(), {})
 				if not tuned.is_empty():

@@ -3,7 +3,7 @@ extends Node3D
 ## it throws on the stone above the fascia (owner reference docs/art/reference_pack_2026-12-04, 01: warm shop light).
 ## No light sources: unshaded additive quads with the shared glow_pool shader, one MultiMesh per kind, so the Low preset
 ## pays two draws and no light budget. Positions come from the shop fascia anchors (anchor_sign_*) of the first-row
-## blocks in the kit catalog; the showroom, which has none, uses its glass front. Night full strength, sunset 40 %, day off.
+## blocks in the kit catalog; the showroom, which has none, uses its glass front. Night full strength, sunset 12 %, day off.
 
 const POOL_RADIUS_M: float = 4.6
 const POOL_OUT_M: float = 3.8  ## pool centre in front of the facade: over the 3-4 m pavement and onto the kerb lane, past the barrier the race camera looks over
@@ -21,7 +21,7 @@ var pools: int = 0  ## for tests and the capture log
 func _ready() -> void:
 	var track: Node = get_parent()
 	var tod: String = String(track.get("time_of_day"))
-	var k: float = 1.0 if tod == "night" else (0.4 if tod == "sunset" else 0.0)
+	var k: float = 1.0 if tod == "night" else (0.12 if tod == "sunset" else 0.0)
 	if k <= 0.0:
 		return
 	var layout_path: String = String(track.get("layout_path"))

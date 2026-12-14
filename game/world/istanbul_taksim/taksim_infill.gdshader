@@ -4,7 +4,7 @@ render_mode cull_back;
 // each slot showed the next block's blank ashlar side wall. A unit quad per slot, scaled here, closes it at the front
 // line with a vertical slice of a generated neo-classical front elevation (taksim_row_01: two houses of five bays, about
 // 15 m wide each), so the avenue reads as one continuous stone frontage. Cheap relief in the same draw: recessed shop, awning, string course, cornice. INSTANCE_CUSTOM = (width m, height m, slice centre u,
-// stone tone 0..2). night: 1 night, ~0.4 sunset, 0 day.
+// stone tone 0..2). night: 1 night, ~0.1 sunset, 0 day.
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D emission_tex : source_color, hint_default_black, filter_linear_mipmap_anisotropic;
 uniform float u_per_m = 0.0333;  // picture width per metre of front

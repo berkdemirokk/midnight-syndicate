@@ -5,7 +5,7 @@ render_mode cull_back;
 // Z = -depth behind it. Everything is procedural and original: kind 0 is a cafe (warm plaster walls, wood wainscot,
 // counter with shelves of cups and jars on the back wall, pendant lamps, dark guests at tables), kind 1 a bookshop
 // (shelves of book spines on the back and side walls, a display table, warm ceiling lamps). The glass itself adds a
-// fresnel sheen. Light ~2700-3000 K. night 1 after dark, ~0.4 at sunset, 0 by day (the room is then a dimmer read).
+// fresnel sheen. Light ~2700-3000 K. night 1 after dark, ~0.1 at sunset, 0 by day (the room is then a dimmer read).
 uniform int kind = 0;
 uniform vec2 size_m = vec2(4.0, 2.6);
 uniform float depth_m = 5.0;

@@ -22,7 +22,7 @@ const RAIL_W: float = 0.075
 const RAIL_STEP_M: float = 4.0
 const GROOVE_W: float = 0.04  ## dark flangeway on the gauge side of each head
 const BAND_W: float = 0.024  ## polished running band down the middle of the head
-const BAND_GLOW: Array = [0.0, 0.15, 0.25]  ## band sheen per time of day [day, sunset, night]
+const BAND_GLOW: Array = [0.0, 0.0, 0.25]  ## band sheen per time of day [day, sunset, night]
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
 const WIRE_H_M: float = 5.5  ## contact wire over the road centre (the LOD0/LOD1 bow collector reaches it)
 const WIRE_STAGGER_M: float = 0.2  ## the wire zig-zags this far either side of the track centre, span to span
@@ -250,6 +250,8 @@ func _build_rails(track: Track, ti: int) -> void:
 	head.vertex_color_use_as_albedo = true
 	head.metallic_specular = 0.15  # steel that took the sky was a blue pipe by day
 	head.roughness = 0.7
+	if ti == 1:
+		head.albedo_color = Color(1.0, 0.95, 0.86)
 	head.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.surface_set_material(0, head)
 	var shine := StandardMaterial3D.new()
@@ -257,6 +259,9 @@ func _build_rails(track: Track, ti: int) -> void:
 	shine.albedo_color = Color(0.4, 0.39, 0.37)
 	shine.metallic_specular = 0.3
 	shine.roughness = 0.4
+	if ti == 1:  # the cool sunset fill painted the pale band as a blue line: dark worn steel
+		shine.albedo_color = Color(0.24, 0.225, 0.2)
+		shine.metallic_specular = 0.1
 	shine.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var glow: float = float(BAND_GLOW[ti])
 	if glow > 0.0:

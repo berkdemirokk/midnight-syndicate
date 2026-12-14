@@ -58,8 +58,8 @@ func test_track_headlights_rows() -> void:
 	_check_row(MASLAK, 0.55, 30.0, 24.0, 1.6)
 	_check_row(DOLAPDERE, 0.45, 24.0, 26.0, 1.6)
 	check(TimeOfDay.track_headlights(YILDIRIM, "night").is_empty(), "Yildirim night: the stock beam")
-	check(TimeOfDay.track_headlights(MASLAK, "sunset").is_empty(), "Maslak sunset: the stock beam")
-	check(TimeOfDay.track_headlights(TAKSIM, "sunset").is_empty(), "Taksim sunset: the stock beam")
+	check(is_equal_approx(float(TimeOfDay.track_headlights(MASLAK, "sunset").get("energy", -1.0)), 0.07), "Maslak sunset beam: 7 %, as on Bogaz")
+	check(is_equal_approx(float(TimeOfDay.track_headlights(TAKSIM, "sunset").get("energy", -1.0)), 0.07), "Taksim sunset beam: 7 %, as on Bogaz")
 	check(TimeOfDay.track_headlights("res://devtools/dev_track.tscn", "night").is_empty(), "an unknown track: the stock beam")
 
 
@@ -104,7 +104,8 @@ func test_lens_glare_by_hour() -> void:
 	check(is_equal_approx(float(_beam("", "night")[3]), 1.0), "no race: full lens glare")
 	check(is_equal_approx(float(_beam(BOGAZ, "night")[3]), 1.0), "night: full lens glare")
 	check(is_equal_approx(float(_beam(BOGAZ, "sunset")[3]), 0.45), "sunset: 45 % of the night's lens glare")
-	check(is_equal_approx(float(_beam(TAKSIM, "sunset")[3]), 0.45), "sunset on a track without a beam row: the same 45 %")
+	check(is_equal_approx(float(_beam(TAKSIM, "sunset")[3]), 0.45), "Taksim sunset: 45 % of the night's lens glare")
+	check(is_equal_approx(float(_beam(MASLAK, "sunset")[3]), 0.45), "sunset on a track without a beam row: the same 45 %")
 	var src: String = FileAccess.get_file_as_string("res://vehicles/car_visual.gd")
 	check(src.contains("set_gains(_headlights.lens_gain,"), "CarVisual drives the head lamp halo with the hour's lens gain")
 

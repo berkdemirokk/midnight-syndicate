@@ -427,3 +427,38 @@ func test_night_road_and_day_hue_per_track() -> void:
 	for t: String in ["istanbul_maslak", "istanbul_dolapdere", "istanbul_nisantasi", "istanbul_yildirim"]:
 		var d: TimeOfDay = TimeOfDay.preset("day").for_track("res://world/%s/%s.tscn" % [t, t])
 		check_range(d.road_desat, 0.8, 0.9, "%s: day road hue pulled to grey" % t)
+
+
+## Evening streets (2026-12-14): the lamp heads burn at a tenth of their night energy at sunset, the covers in the road are worn steel
+## instead of black holes, and night gets both back. Low (no sun shadows) takes its own, darker light.
+func test_street_sunsets() -> void:
+	var before: String = Settings.get_preset_id()
+	for t: String in ["istanbul_taksim", "istanbul_yildirim", "istanbul_nisantasi", "istanbul_dolapdere", "istanbul_galata", "istanbul_maslak"]:
+		var path: String = "res://world/%s/%s.tscn" % [t, t]
+		Settings.set_preset("high")
+		var high: TimeOfDay = TimeOfDay.preset("sunset").for_track(path)
+		check(is_equal_approx(high.lamp_energy_scale, 0.1) and is_equal_approx(high.signal_light_scale, 0.2), "%s sunset: lamps at a tenth, signals at a fifth" % t)
+		Settings.set_preset("low")
+		var low: TimeOfDay = TimeOfDay.preset("sunset").for_track(path)
+		check(is_equal_approx(low.ambient_energy, 1.1) and low.ambient_energy < high.ambient_energy and is_equal_approx(low.sun_energy, 2.6), "%s sunset Low: less fill and the Low sun" % t)
+		check(is_equal_approx(low.sun_azimuth_deg, high.sun_azimuth_deg), "%s sunset Low: the same sun direction" % t)
+	Settings.set_preset(before)
+	var taksim: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
+	var cover := StandardMaterial3D.new()
+	cover.resource_name = "M_Manhole"
+	cover.albedo_color = Color(0.17, 0.165, 0.16)
+	TimeOfDay.preset("sunset").for_track(taksim).tune_material(cover)
+	check_range(cover.albedo_color.r, 0.31, 0.32, "sunset: the cover is worn steel")
+	for hour: String in ["day", "night"]:
+		TimeOfDay.preset(hour).for_track(taksim).tune_material(cover)
+		check(cover.albedo_color.is_equal_approx(Color(0.17, 0.165, 0.16)), "%s: the cover keeps its authored iron" % hour)
+	var root := Node3D.new()
+	var lamp := OmniLight3D.new()
+	lamp.name = "lamp_head_001"
+	lamp.light_energy = 20.0
+	root.add_child(lamp)
+	TimeOfDay.preset("sunset").for_track(taksim).apply_lights(root)
+	check_range(lamp.light_energy, 1.99, 2.01, "sunset: a tenth of the lamp")
+	TimeOfDay.preset("night").for_track(taksim).apply_lights(root)
+	check_range(lamp.light_energy, 19.99, 20.01, "night: the full lamp again")
+	root.free()

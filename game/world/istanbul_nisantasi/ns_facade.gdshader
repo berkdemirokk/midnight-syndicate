@@ -1,7 +1,7 @@
 shader_type spatial;
 // Nisantasi Belle Epoque kit (assets_src/world/istanbul_nisantasi/belle_epoque): one shader for the stone, glass,
 // card and impostor surfaces. Vertex colour (glTF COLOR_0) of the stone carries the bake: RGB = block tint x AO x base
-// grime, A = in-ground uplight wash mask (pier feet, gone by the second floor). night: 1 night, ~0.4 sunset, 0 day.
+// grime, A = in-ground uplight wash mask (pier feet, gone by the second floor). night: 1 night, ~0.1 sunset, 0 day.
 //
 // Photo layer (photo_mode > 0): CC0 photo scans (kit/textures/photo, assets_src/third_party/facade_photo_cc0) projected
 // in the block's own space put real plaster and stone grain over the trim sheet's flat fill, at two scales so it does
