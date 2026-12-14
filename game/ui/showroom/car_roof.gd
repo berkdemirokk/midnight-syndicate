@@ -6,8 +6,11 @@ extends RefCounted
 ## shortcut: one zone per car in car space (nose +Z, y up); a car with a real roof surface in its GLB should drop its entry.
 
 const CarMaterialsScript: Script = preload("res://vehicles/noctra_sable/car_materials.gd")
+## The split follows triangle edges, so a zone must end where the body ends (a screen opening), never across a panel:
+## z_min -1.35 ran the carbon down both C-pillars of the body of 2026-12-14 and its edge crossed their long triangles as a
+## row of teeth. -0.85 is the rear header: the roof panel between the screens, the pillars stay paint.
 const ZONES: Dictionary = {
-	"noctra_sable": {"y_min": 0.98, "z_min": -1.35, "z_max": 0.42, "x_max": 0.72, "up": 0.5},
+	"noctra_sable": {"y_min": 0.98, "z_min": -0.85, "z_max": 0.42, "x_max": 0.72, "up": 0.5},
 }
 const ROOF_ALBEDO: Color = Color(0.06, 0.065, 0.08)
 const ROOF_ROUGHNESS: float = 0.7

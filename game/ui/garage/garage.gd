@@ -35,14 +35,14 @@ const DOUBLE_TAP_PX: float = 40.0
 const KEY_ENERGY: float = 1.35  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
 const KEY_COLOUR: Color = Color(1.0, 0.97, 0.92)  ## neutral white industrial key, about 5300 K (garage v2); colour comes only from visible sources in the room
-const FILL_ENERGY: float = 0.22  ## shadowless, follows the camera: the side the player looks at is never black. 0.4 until 2026-12-14: from beside the lens it lit every panel alike and no flank kept a light-to-dark fall (the probe's floor glow now carries the lower door)
+const FILL_ENERGY: float = 0.36  ## shadowless, follows the camera: the side the player looks at is never black. 0.4 until 2026-12-14: from beside the lens it lit every panel alike and no flank kept a light-to-dark fall (the probe's floor glow now carries the lower door; 0.22 for a few hours: a navy or black car lost its flank altogether, 0.36 keeps the fall and shows the door)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
 const FILL_PITCH_DEG: float = -38.0  ## steeper than the -30 it had until 2026-12-14: the shoulder takes more of it than the sill
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## Rim (2026-12-07, showroom polish): a shadowless light from behind the car toward the lens, following the camera like
 ## the fill. It draws a cool edge along the roof line, the shoulders and the wing, so the silhouette lifts off the dark
 ## room instead of melting into it. Low diffuse (it lights what the lens cannot see) and a soft glint.
-const RIM_ENERGY: float = 0.3  ## 1.0 until 2026-12-14: from behind and above it lit every top panel (0.47 of its energy on a level bonnet)
+const RIM_ENERGY: float = 0.6  ## 1.0 until 2026-12-14: from behind and above it lit every top panel (0.47 of its energy on a level bonnet; 0.3 left dark cars without an edge, 0.6 with RIM_SPECULAR 0 draws the top line and no sheet)
 ## Stage (2026-12-08, lane B round 4): one soft shadowless spot straight down on the turntable. The plate was the
 ## darkest thing near the car; the pool lifts the stage off the floor and draws a soft highlight along the roof and deck.
 const STAGE_ENERGY: float = 1.2
@@ -88,7 +88,7 @@ const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: a photo s
 ## - one wide bank low behind the car's left side (PROBE_BANKS, bearing 285 to 339): the flank in the overview, the tail
 ##   in the rear 3/4. No view has its far side there;
 ## - dark everywhere else (the environment's background colour).
-const PROBE_FLOOR_LEVEL: float = 0.7  ## unshaded, sRGB: about 0.45 linear, the glow of the studio floor at the horizon
+const PROBE_FLOOR_LEVEL: float = 0.7  ## unshaded, sRGB: about 0.45 linear, the glow of the studio floor at the horizon. Tried at 1.0 in the final tune of 2026-12-14: the flank in the side view gained (the navy Aurelion's median luma 0.10 -> 0.13), and from a low front corner the same floor lay in the lower door as a white panel
 const PROBE_FLOOR_UNDER: float = 0.37  ## share of the level (sRGB) straight under the car: about a ninth of the light
 const PROBE_FLOOR_SHADE: Vector3 = Vector3(148.0, 30.0, 0.22)  ## the unlit corner: [bearing of its middle, half width in degrees, level]; each edge fades over 16 degrees
 const PROBE_FLOOR_M: float = 160.0  ## the probe hangs 3 m up: the rim of the plane is 2 degrees under its horizon
@@ -111,7 +111,7 @@ const PROBE_BANK_HEIGHT_M: float = 3.6
 const PROBE_LINE_X: float = 6.5  ## the thin side strips: m off the centre line
 const PROBE_LINE_Y: float = 7.3  ## centre height: 29 to 38 degrees above the probe's horizon beside the car, 21 to 25 at the ends
 const PROBE_LINE_SIZE: Vector2 = Vector2(16.0, 1.3)  ## along the car, high
-const PROBE_LINE_ENERGY: float = 1.3
+const PROBE_LINE_ENERGY: float = 2.1  ## 1.3 until the final tune of 2026-12-14 (sweep of five cars with FILL_ENERGY 0.36 and RIM_ENERGY 0.6: no pixel over 0.97 on the white Lumessa, the navy Aurelion's side median luma 0.09 -> 0.10)
 const PROBE_AMBIENT: Color = Color(0.12, 0.125, 0.14)  ## the ambient light inside the probe's box. Until 2026-12-14 it was the probe's own blurred picture: with light banks in it every flank took a flat extra light and a white car had no shade left
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const ROOM_EXPOSURE: float = 1.0  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)

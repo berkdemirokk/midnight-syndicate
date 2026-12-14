@@ -30,6 +30,12 @@ func test_kagero_roof_is_a_separate_dark_satin_surface() -> void:
 	var m: StandardMaterial3D = body.get_surface_override_material(1) as StandardMaterial3D
 	check(m != null and m.clearcoat <= 0.15 and m.roughness >= 0.6, "roof: low clear coat, rough satin")
 	check(m.albedo_color.v < 0.35, "roof albedo is dark")
+	# The split follows triangle edges: a zone that runs past the rear header cuts the C-pillars into a row of teeth.
+	var arr: Array = body.mesh.surface_get_arrays(1)
+	var rear: float = 0.0
+	for i: int in arr[Mesh.ARRAY_INDEX]:
+		rear = minf(rear, (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)[i].z)
+	check(rear > -0.9, "the roof panel runs down the C-pillars: rearmost roof vertex z %.3f" % rear)
 	car.queue_free()
 	await frames(2)
 

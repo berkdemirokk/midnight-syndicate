@@ -178,6 +178,22 @@ func test_default_rim_is_the_players_default() -> void:
 	metric("default_rim", [snappedf(CarMaterials.DEFAULT_RIM.r, 0.001), snappedf(CarMaterials.DEFAULT_RIM.g, 0.001), snappedf(CarMaterials.DEFAULT_RIM.b, 0.001)])
 
 
+## A gunmetal rim as full metal mirrored the dark garage and went black (Kagero, 2026-12-14): a dark rim is paint over the
+## alloy, the silver default stays metal, and set_rim_color carries the share to the material.
+func test_dark_rim_is_painted_and_silver_is_metal() -> void:
+	var gunmetal: Color = CarBrands.MODEL_RIM["noctra_sable"]
+	var dark: float = CarMaterials.rim_metallic(gunmetal)
+	var silver: float = CarMaterials.rim_metallic(CarMaterials.DEFAULT_RIM)
+	check(is_equal_approx(silver, CarMaterials.RIM_METALLIC), "the silver default rim is not RIM_METALLIC: %.2f" % silver)
+	check(dark >= CarMaterials.RIM_METALLIC_DARK and dark < 0.6, "a gunmetal rim is not a painted one: metallic %.2f" % dark)
+	var car: CarLod = _car()
+	CarMaterials.apply(car)
+	CarMaterials.set_rim_color(car, gunmetal)
+	var rim: StandardMaterial3D = _material(car, "M_Rim")
+	check(rim != null and is_equal_approx(rim.metallic, dark), "set_rim_color did not set the rim's metallic")
+	car.free()
+
+
 ## The import files, not the loaded textures: the test must fail on the setting even before a reimport.
 func test_tiled_shared_maps_import_with_mipmaps() -> void:
 	for f: String in MIPMAPPED:

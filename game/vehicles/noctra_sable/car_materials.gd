@@ -67,8 +67,9 @@ const RAIN_BEAD_SCALE_LOW: float = 0.0
 const RAIN_DROPS: float = 0.28
 const RAIN_DROP_CELLS: float = 100.0  ## per metre: 10 mm cells (car_paint.gdshader default 70)
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
-const RIM_ROUGHNESS: float = 0.24  ## times the brushed map (0.55..1.0): machined metal with a tighter specular streak (0.28 until 2026-12-14)
-const RIM_METALLIC: float = 0.95  ## 0.75 until 2026-12-14: a rim that mirrors the dark room reads as metal, not as grey paint
+const RIM_ROUGHNESS: float = 0.36  ## times the brushed map (0.55..1.0): satin alloy. 0.28, then 0.24 for a few hours on 2026-12-14: with the metallic at 0.95 a silver rim was a chrome mirror of black and white patches (Vantaro)
+const RIM_METALLIC: float = 0.88  ## a silver rim (0.75, then 0.95 for a few hours on 2026-12-14); a dark rim gets less, see rim_metallic
+const RIM_METALLIC_DARK: float = 0.45  ## a gunmetal or black rim is paint over the alloy: as full metal it mirrored the dark room and went black (Kagero)
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
@@ -375,7 +376,16 @@ static func add_shell_liner(car: Node) -> void:
 
 
 static func set_rim_color(car: Node, colour: Color) -> void:
-	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
+	var metal: float = rim_metallic(colour)
+	_each_material(car, "M_Rim", func(m: StandardMaterial3D) -> void:
+		m.albedo_color = colour
+		m.metallic = metal
+	)
+
+
+## A dark rim is a painted rim: its highlight is the lacquer's white one, not the dark metal's own colour.
+static func rim_metallic(colour: Color) -> float:
+	return lerpf(RIM_METALLIC_DARK, RIM_METALLIC, smoothstep(0.1, 0.7, colour.get_luminance()))
 
 
 ## Clear coat roughness of this car's paint.
