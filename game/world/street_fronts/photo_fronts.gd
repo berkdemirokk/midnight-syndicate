@@ -117,12 +117,12 @@ const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a littl
 
 var _night_look: bool = false  ## a group has night_look: warmer street light, brighter lit windows and walls after dark (Bogaz)
 var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
-## Lane ends (2026-12-14): through a hole in the first row the red and yellow second-row boxes, 39 m off the road, were the
+## Lane ends (2026-12-14): through a hole in the first row the red and yellow boxes of the second and third row (39 to 100 m off the road) were the
 ## nearest buildings at speed. They get the row houses too. A hole is wider than LANE_GAP_M between two first-row houses, and
 ## from a moving car the view through it reaches LANE_PAST_M further on.
 const LANE_GAP_M: float = 28.0
 const LANE_PAST_M: float = 25.0
-const LANE_BACK_M: float = 45.0
+const LANE_BACK_M: float = 110.0
 var _back_rows: int = 0  ## second-row impostors replaced by row houses (near_back_m), for the tests
 var _hidden_instances: int = 0  ## MultiMesh instances taken out of the draw (wall units and back-row impostors), for the tests
 var _back_hidden: Dictionary = {}  ## second-row batch (MultiMeshInstance3D) -> its instance indices to take out once every row is placed
