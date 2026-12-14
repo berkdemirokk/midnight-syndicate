@@ -28,7 +28,7 @@ const TABLE: Dictionary = {
 	},
 	"bogaz": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(0.97, 1.0, 1.05), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},  # final production 2026-12-14: cool shade and a blue-grey haze (the asphalt is kept neutral by its own cast, TimeOfDay road_dry_cast). Before: golden hour: warm shade multiplier (the ambient is mostly sky radiance, navy-purple at the zenith: a neutral one turned the shaded asphalt navy on High); the sepia came from the fog mix, saturation and exposure, not from this
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.0, 1.0, 1.02), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},  # ambient 0.97, 1.0, 1.05 until the fine tune: the shade leaned blue-teal on top of the cool fill. Final production 2026-12-14: cool shade and a blue-grey haze (the asphalt is kept neutral by its own cast, TimeOfDay road_dry_cast). Before: golden hour: warm shade multiplier (the ambient is mostly sky radiance, navy-purple at the zenith: a neutral one turned the shaded asphalt navy on High); the sepia came from the fog mix, saturation and exposure, not from this
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 0.98, "ambient": Color(1.0, 1.0, 1.0), "fog": Color(0.40, 0.42, 0.46), "fog_mix": 0.1},  # final production 2026-12-14: no warm push on the moonlit shade, no brown haze (the lit walls read orange)
 	},
 	# Galata and Nisantasi: the Bogaz day and night, and the warmer sunset they had before the Bogaz golden hour was neutralised.

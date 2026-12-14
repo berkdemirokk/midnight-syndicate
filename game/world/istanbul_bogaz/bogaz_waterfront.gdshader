@@ -25,6 +25,9 @@ uniform float glow = 0.0;  // pane light at night
 uniform vec3 wash : source_color = vec3(1.0, 0.74, 0.5);
 uniform float wash_energy = 0.0;
 uniform vec3 fill = vec3(0.0);  // night sky and moon fill, linear, times the paint
+// sunset: the light the low sun throws back off the quay and the water, linear, times the paint; from below (undersides
+// 1, walls 0.78, roofs 0.55). The fronts that look away from the sun were near black, with black panes (0 = off)
+uniform vec3 bounce = vec3(0.0);
 uniform float photo = 0.0;
 uniform float photo_dim = 1.0;  // night: the photo's broad white trim caught the scene lights and the house read pink-white
 uniform float photo_trim_wash = 0.0;  // lamp wash on the photo's unpainted parts (trim, glass); its paint takes wash_energy
@@ -55,11 +58,11 @@ void fragment() {
 		float paint = smoothstep(0.2, 0.45, (mx - min(tex.r, min(tex.g, tex.b))) / max(mx, 0.001));
 		ALBEDO = tex * photo_dim;
 		ROUGHNESS = roughness_value;
-		EMISSION = tex * (wash * mix(photo_trim_wash, wash_energy, paint) * lamp_reach(lpos, lnrm) + fill) + texture(light_tex, UV).rgb * glow;
+		EMISSION = tex * (wash * mix(photo_trim_wash, wash_energy, paint) * lamp_reach(lpos, lnrm) + fill + bounce * 0.78) + texture(light_tex, UV).rgb * glow;
 	} else if (pane > 0.5) {
 		ALBEDO = vec3(0.045, 0.06, 0.08);  // day: dull sky in the glass, not a black hole
 		ROUGHNESS = 0.12;
-		EMISSION = COLOR.rgb * glow;
+		EMISSION = COLOR.rgb * glow + bounce * 0.08;  // the glass shows a little of the lit quay
 	} else {
 		vec3 an = abs(lnrm);
 		vec3 q = lpos / tile_m;
@@ -82,6 +85,6 @@ void fragment() {
 		col *= shade * mix(vec3(1.0), vec3(0.3, 0.36, 0.3), wet);
 		ALBEDO = col;
 		ROUGHNESS = mix(roughness_value, 0.2, wet);
-		EMISSION = col * (wash * wash_energy * lamp_reach(lpos, lnrm) + fill);
+		EMISSION = col * (wash * wash_energy * lamp_reach(lpos, lnrm) + fill + bounce * mix(0.55, 1.0, 0.5 - 0.5 * normalize(lnrm).y));
 	}
 }

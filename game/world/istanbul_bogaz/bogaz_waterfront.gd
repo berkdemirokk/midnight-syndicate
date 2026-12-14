@@ -70,6 +70,7 @@ const PANE_GLOW: float = 0.85  ## lit pane emission at night (the pane's vertex 
 const WASH_ENERGY: float = 0.6  ## promenade lamp wash on the house at night
 const TIMBER_WASH_LUMA: float = 0.28  ## the timber wash is scaled to this paint luminance: oxblood needs 2.5 times the wash, off-white half of it
 const NIGHT_FILL: Vector3 = Vector3(0.12, 0.16, 0.26)  ## moon and sky fill at night, linear share of the paint: the upper storey fell to black above the lamps
+const SUNSET_BOUNCE: Vector3 = Vector3(0.25, 0.21, 0.10)  ## sunset only (shader bounce), linear share of the paint: the house fronts that look away from the low sun were near black
 const WATER_SHADER: Shader = preload("res://shaders/bogaz_water.gdshader")
 const WATER_TEX: String = "res://assets/world/water/"
 const WATER_TRIES: int = 120  ## frames to wait for the builder's water meshes
@@ -515,6 +516,8 @@ func _material(surface: String, variant: String) -> Material:
 		if surface != "M_Iron":
 			push_warning("BogazWaterfront: unknown surface '%s'" % surface)
 		m = st
+	if m is ShaderMaterial:
+		(m as ShaderMaterial).set_shader_parameter("bounce", SUNSET_BOUNCE if _tod == "sunset" else Vector3.ZERO)
 	m.resource_name = key
 	_mats[key] = m
 	return m
