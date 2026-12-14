@@ -48,7 +48,7 @@ func _ready() -> void:
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(logo)
 	var bar := ColorRect.new()
-	bar.color = MSTheme.RED
+	bar.color = MSTheme.ACCENT
 	bar.custom_minimum_size = Vector2(RULE_W, 3.0)
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,7 +67,7 @@ func _ready() -> void:
 	_track.visible = false
 	col.add_child(_track)
 	_fill = ColorRect.new()
-	_fill.color = MSTheme.RED
+	_fill.color = MSTheme.ACCENT
 	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_track.add_child(_fill)
 	var cap: Label = MSTheme.make_label(I18n.t("common.loading"), "tracked", MSTheme.px(14), MSTheme.STEEL)

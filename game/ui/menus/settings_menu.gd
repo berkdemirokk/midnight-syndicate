@@ -125,7 +125,7 @@ func _build() -> void:
 	rail.custom_minimum_size.x = MSTheme.px(RAIL_W)
 	body.add_child(rail)
 	var group := ButtonGroup.new()
-	var tab_on: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, MSTheme.px(4))
+	var tab_on: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.ACCENT, MSTheme.px(4))
 	var tab_off: StyleBoxFlat = MSTheme.card(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
 	var tab_hover: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.PEARL, 0.05), Color(0, 0, 0, 0), 0)
 	for sb: StyleBoxFlat in [tab_on, tab_off, tab_hover]:

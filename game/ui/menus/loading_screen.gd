@@ -256,4 +256,4 @@ class LoadingBar extends Control:
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), MSTheme.GRAPHITE_3)
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * value, size.y)), MSTheme.RED)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * value, size.y)), MSTheme.ACCENT)

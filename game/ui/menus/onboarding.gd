@@ -153,7 +153,7 @@ func _build_art() -> Control:
 		root.add_child(pic)
 	else:
 		var glow := Gradient.new()
-		glow.set_color(0, MSTheme.tint(MSTheme.RED, 0.38))
+		glow.set_color(0, MSTheme.tint(MSTheme.ACCENT, 0.16))
 		glow.set_color(1, MSTheme.tint(MSTheme.GRAPHITE_2, 0.0))
 		var gtex := GradientTexture2D.new()
 		gtex.gradient = glow
@@ -287,7 +287,7 @@ func _refresh_text() -> void:
 		d.add_theme_color_override("font_color", MSTheme.PEARL if sel else MSTheme.TITANIUM)
 		for state: String in ["normal", "hover", "pressed"]:
 			if sel:
-				d.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
+				d.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.ACCENT))
 			else:
 				d.remove_theme_stylebox_override(state)
 	if step == STEP_LANGUAGE:
