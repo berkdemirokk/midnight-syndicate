@@ -187,3 +187,32 @@ func test_maslak_towers_take_tower_picture() -> void:
 		towers += 1 if hit == 0 else 0
 	check(towers >= 40, "only %d Maslak towers take the tower picture" % towers)
 	metric("maslak_tower_fronts", towers)
+
+
+## Hidden MultiMesh instances (kit wall units on a relief frontage, back-row impostors a row replaced) are taken out of
+## the draw by compaction, not by a zero-scale transform: a singular matrix reached the renderer from photo_fronts.gd.
+func test_hidden_instances_are_not_drawn_singular() -> void:
+	var made: Array = await _populate("day")
+	var track: Track = made[0]
+	var pf: PhotoFronts = made[1]
+	var hidden: Variant = pf.get("_hidden_instances")
+	check(hidden != null, "PhotoFronts keeps no count of the instances it takes out of the draw")
+	if hidden != null:
+		var drawn_out: int = 0
+		var singular: int = 0
+		var drawn: int = 0
+		for node: Node in track.find_children("*", "MultiMeshInstance3D", true, false):
+			var mm: MultiMesh = (node as MultiMeshInstance3D).multimesh
+			var visible: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+			if node.name.begins_with("prop_street_ac_") or "sign_box_" in String(node.name) or node.get_parent().name == "SecondRow":
+				drawn_out += mm.instance_count - visible  # other systems trim their own batches
+			for i: int in visible:
+				drawn += 1
+				if absf(mm.get_instance_transform(i).basis.determinant()) <= 1e-9:
+					singular += 1
+		check(singular == 0, "%d drawn MultiMesh instances have a singular basis" % singular)
+		check(int(hidden) > 0 and int(hidden) >= pf._back_rows, "%d instances hidden for %d back rows" % [int(hidden), pf._back_rows])
+		check(drawn_out == int(hidden), "%d instances left out of the draw, %d hidden by PhotoFronts" % [drawn_out, int(hidden)])
+		metric("hidden_instances", int(hidden))
+		metric("drawn_multimesh_instances", drawn)
+	await cleanup([track])
