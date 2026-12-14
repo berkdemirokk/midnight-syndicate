@@ -227,6 +227,18 @@ func test_project_is_landscape_metal_mobile() -> void:
 
 
 ## Files the iOS export excludes must not be loaded by shipped scenes or by scripts the game can reach.
+## The driver pipeline cache is off on Windows only. There Godot keeps the whole cache file in memory and the file grows
+## with every session, even on the same content (0.4 GiB per session, measured 2026-12-14): seven Bosphorus loads peaked
+## at 4.2 to 4.6 GiB of working set with it and at 2.8 to 2.9 GiB without it, with equal load times. Other platforms keep
+## the engine default, and the Metal driver of iOS has no such cache at all.
+func test_pipeline_cache_is_off_on_windows_only() -> void:
+	var key: String = "rendering/rendering_device/pipeline_cache/enable"
+	check(bool(ProjectSettings.get_setting(key, true)), "the base setting must stay on: only Windows turns the cache off")
+	check(ProjectSettings.has_setting(key + ".windows") and not bool(ProjectSettings.get_setting(key + ".windows", true)), "the Windows override is missing or on")
+	if OS.has_feature("windows"):
+		check(not bool(ProjectSettings.get_setting_with_override(key)), "on Windows the engine must resolve the setting to off")
+
+
 func test_shipped_scenes_do_not_reference_excluded_folders() -> void:
 	var bad: PackedStringArray = []
 	var stack: PackedStringArray = ["res://"]
