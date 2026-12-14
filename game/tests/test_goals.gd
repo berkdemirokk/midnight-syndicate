@@ -237,7 +237,7 @@ func test_free_race_tracks_and_config() -> void:
 	check(five.track_scene == EventCatalog.config_for(FREE.base_event(gs, "bogaz")).track_scene and five.opponent_count == 5, "the Bosphorus config names its track and pads the rivals")
 	gs.record_result("wharf_sprint", 60.0, 1)
 	gs.record_result("neon_strip_circuit", 130.0, 1)
-	gs.record_result("midnight_time_trial", 70.0, 1)
+	gs.record_result("midnight_time_trial", 60.0, 1)
 	gs.record_result("overpass_duel", 130.0, 1)
 	gs.record_result("harbour_run", 190.0, 1)
 	check(FREE.base_event(gs, "bogaz") == "syndicate_final", "the base event grows with the career, got %s" % FREE.base_event(gs, "bogaz"))

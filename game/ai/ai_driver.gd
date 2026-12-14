@@ -50,6 +50,8 @@ const TRADE_MIN_CURV: float = 0.002  ## 1/m (radius 500 m): below this the road 
 const YAW_GAIN_TAU: float = 1.5  ## s, smoothing of the learned yaw gain
 const YAW_GAIN_MIN_MS: float = 12.0  ## m/s, no learning below this speed
 const YAW_GAIN_MIN_RATE: float = 0.05  ## rad/s, the bicycle-model yaw rate must be this large to learn from
+const CHASE_SLOW_MS: float = 14.0  ## corner speed (50 km/h) that gets a fifth of chase_far_gain
+const CHASE_SPAN_MS: float = 20.0  ## above it, the speed over which the share grows to all
 const CHASE_NITRO_PER_S: float = 0.15  ## extra nitro refill at full chase: the player ahead burns his own
 const CHASE_NITRO_CURVATURE: float = 0.01  ## 1/m, nitro_max_curvature at full chase
 const CORNER_SAMPLE_M: float = 10.0  ## m, spacing of the curvature samples ahead
@@ -712,7 +714,9 @@ func _car_corner_speed(offset: float) -> float:
 	if _p_kind != 0.0 and absf(_track.get_curvature(offset)) > TRADE_MIN_CURV:
 		var fast: float = clampf((out - p_trade_slow_ms) / maxf(p_trade_fast_ms - p_trade_slow_ms, 1.0), 0.0, 1.0)
 		out *= 1.0 + p_trade_share * _p_kind * (1.0 - 2.0 * fast)
-	return out
+	# Chase pace: much of it in fast bends, little in a 50 km/h corner, where two rivals at 1.5 times the profile met in the
+	# wall of the first Nisantasi corner and stood there for 12 s.
+	return out * (1.0 + chase_far_gain * _chase * clampf((out - CHASE_SLOW_MS) / CHASE_SPAN_MS, 0.2, 1.0))
 
 
 func _look_ahead(v: float, s: float = -1.0) -> float:
@@ -1285,7 +1289,7 @@ func get_rubber_band() -> float:
 		return 1.0
 	if chase_leader and _reference_gap > 0.0:
 		var help: float = 1.0 if _attack_t > 0.0 else clampf((_reference_gap - chase_free_m) / maxf(chase_free_m, 0.01), 0.0, 1.0)
-		return 1.0 + maxf((chase_speed + chase_far_gain * _chase) / maxf(skill, 0.01) - 1.0, 0.0) * help
+		return 1.0 + maxf(chase_speed / maxf(skill, 0.01) - 1.0, 0.0) * help
 	if lead_ease_max > 0.0 and _reference_gap < 0.0:
 		return 1.0 - lead_ease_max * clampf((-_reference_gap - lead_ease_gap) / maxf(lead_ease_gap, 0.01), 0.0, 1.0)
 	var amount: float = clampf((absf(_reference_gap) - rubber_band_gap) / rubber_band_gap, 0.0, 1.0)

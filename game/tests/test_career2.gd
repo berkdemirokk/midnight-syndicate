@@ -9,7 +9,7 @@ const MASLAK_TRACK: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
 const AI_COUNT: int = 2
 const RACE_LIMIT_S: float = 240.0
 const HZ: float = 60.0
-const REVERSE_IDS: Array[String] = ["neon_strip_circuit", "overpass_duel", "wharf_duel", "wharf_endurance", "bogaz_circuit", "bogaz_duel", "bogaz_night_duel", "maslak_duel", "maslak_elite", "maslak_rush"]
+const REVERSE_IDS: Array[String] = ["overpass_duel", "wharf_duel", "wharf_endurance", "bogaz_circuit", "bogaz_duel", "bogaz_night_duel", "maslak_duel", "maslak_elite", "maslak_rush"]
 
 var _results: Array[Dictionary] = []
 var _finished_events: int = 0

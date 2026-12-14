@@ -44,9 +44,10 @@ func test_catalog_shape() -> void:
 	var first_tracks: Dictionary = {}  # 2026-12-14: the first seven ladder races all ran on the Ortakoy coast
 	for id: String in ["ortakoy_night", "wharf_sprint", "neon_strip_circuit", "midnight_time_trial"]:
 		first_tracks[EventCatalog.config_for(id).track_scene] = true
-	check(first_tracks.size() >= 3, "the first four races use %d streets, at least 3 wanted" % first_tracks.size())
+	check(first_tracks.size() == 4, "the first four races use %d streets, one each wanted" % first_tracks.size())
 	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("galata"), "the second race is on the Galata quay")
-	check(EventCatalog.config_for("neon_strip_circuit").track_scene.contains("bogaz"), "the third race is on the Ortakoy coast")
+	check(EventCatalog.config_for("neon_strip_circuit").track_scene.contains("taksim"), "the third race is on Taksim")
+	check(EventCatalog.config_for("harbour_run").track_scene.contains("nisantasi"), "the sixth race is in Nisantasi")
 	var ids: Dictionary = {}
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)
@@ -109,9 +110,9 @@ func test_stars_and_rewards() -> void:
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 1) == 3, "1st = 3 stars")
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 3) == 2, "podium = 2 stars")
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 6) == 1, "finish = 1 star")
-	check(EventCatalog.stars_for("midnight_time_trial", 64.0, 1) == 3, "fast trial = 3 stars")
-	check(EventCatalog.stars_for("midnight_time_trial", 72.0, 1) == 2, "medium trial = 2 stars")
-	check(EventCatalog.stars_for("midnight_time_trial", 88.0, 1) == 1, "slow trial = 1 star")
+	check(EventCatalog.stars_for("midnight_time_trial", 49.0, 1) == 3, "fast trial = 3 stars")
+	check(EventCatalog.stars_for("midnight_time_trial", 60.0, 1) == 2, "medium trial = 2 stars")
+	check(EventCatalog.stars_for("midnight_time_trial", 76.0, 1) == 1, "slow trial = 1 star")
 	check(EventCatalog.stars_for("midnight_time_trial", 130.0, 1) == 1, "any trial finish = at least 1 star (opens the next event)")
 	var r: Dictionary = GameState.record_result("syndicate_final", 200.0, 1)
 	check(int(r["cash"]) == 26400 and int(r["rep"]) == 300 and int(r["stars"]) == 3, "final win pays x3")
@@ -142,11 +143,11 @@ func test_unlock_rules() -> void:
 	GameState.add_rep(DistrictCatalog.rep_needed(1))
 	GameState.record_result("midnight_time_trial", 130.0, 1)  # a slow finish: 1 star
 	check(not GameState.is_event_unlocked("overpass_duel"), "a 1-star trial does not open the duel")
-	GameState.record_result("midnight_time_trial", 72.0, 1)  # under the 2-star time
+	GameState.record_result("midnight_time_trial", 60.0, 1)  # under the 2-star time
 	check(GameState.is_event_unlocked("overpass_duel"), "a 2-star trial opens the duel")
 	GameState.record_result("midnight_time_trial", 99.0, 1)
 	check(GameState.total_stars() == 6, "total stars add up")
-	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 72.0), "best time kept")
+	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 60.0), "best time kept")
 	_end()
 
 
@@ -220,14 +221,14 @@ func test_event_select_screen() -> void:
 	check(screen.is_start_enabled(), "start enabled on an unlocked event")
 	var params: Dictionary = screen.build_start_params()
 	var cfg: RaceConfig = params.get(RaceScene.CONFIG_PARAM) as RaceConfig
-	check(cfg != null and cfg.event_id == "neon_strip_circuit" and cfg.track_scene.contains("istanbul_bogaz") and cfg.time_of_day == "night", "start params carry the RaceConfig")
+	check(cfg != null and cfg.event_id == "neon_strip_circuit" and cfg.track_scene.contains("istanbul_taksim") and cfg.time_of_day == "night", "start params carry the RaceConfig")
 	screen.select(EventCatalog.index_of("harbour_run"))
 	check(screen.get_selected_id() == "harbour_run" and not screen.is_start_enabled(), "locked event disables start")
 	check(screen.build_start_params().is_empty(), "locked event gives no params")
 	# Turkish text renders without unknown keys.
 	Settings.set_language("tr")
 	await frames(2)
-	check(I18n.t(EventCatalog.name_key("harbour_run")) == "Liman Koşusu", "turkish event name")
+	check(I18n.t(EventCatalog.name_key("harbour_run")) == "Nişantaşı Koşusu", "turkish event name")
 	var draws: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	metric("event_select_draw_calls_headless", draws)
 	cleanup([screen])
@@ -291,7 +292,7 @@ func test_extended_tour_preserves_original_ids_and_unlocks() -> void:
 			GameState.record_result(gate, 150.0, 1)
 		check(GameState.is_event_unlocked(id), "extension unlocks in order: " + id)
 		var score: float = 1400.0 if EventCatalog.is_score_event(id) else -1.0  # the top drift score: 3 stars
-		var result: Dictionary = GameState.record_result(id, 70.0 if EventCatalog.is_time_event(id) else 210.0, 1, score)
+		var result: Dictionary = GameState.record_result(id, 40.0 if EventCatalog.is_time_event(id) else 210.0, 1, score)
 		check(int(result["stars"]) >= 1, "finish earns star: " + id)
 		for lang: String in ["tr", "en"]:
 			Settings.set_language(lang)

@@ -37,6 +37,7 @@ const RIVAL_START_GAP_M: float = 1.5  ## m, extra follow gap in the first second
 const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass (wider than the AIDriver default: less rubbing at the door)
 const RIVAL_CHASE_FAR_GAIN: float = 0.5  ## see AIDriver.chase_far_gain
 const RIVAL_ATTACK_S: float = 4.0  ## s, AIDriver.attack_s
+const BOSS_ATTACK_S: float = 2.0  ## a duel is won or lost against one car: at 4 s a novice who led 96 % of it lost it on the line
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
@@ -51,6 +52,9 @@ const FINISH_SLOW_SCALE: float = 0.4  ## crossing the line
 const FINISH_SLOW_S: float = 0.8
 const NEAR_MISS_NITRO: float = 0.06  ## share of the tank a close pass pays
 const RAIN_DB: float = -20.0
+const RESET_PAST_M: float = 6.0  ## see _reset_lateral
+const RESET_CLEAR_M: float = 40.0
+const RESET_OBSTACLE_HALF_M: float = 1.3  ## half the width of the tram
 const TURNED_SPEED_KMH: float = 80.0
 const TURNED_DOT: float = -0.3  ## nose against the road direction: more than about 107 degrees round
 const TURNED_RESET_S: float = 1.5
@@ -274,11 +278,23 @@ func reset_player(refill_nitro: bool = true, roll_kmh: float = 0.0) -> void:
 	if player == null or track == null:
 		return
 	var s: float = _last_s if _last_s >= 0.0 else track.get_progress(player.global_position)
-	var p: Vector3 = track.get_point_at(s)
 	var t: Vector3 = track.get_tangent_at(s)
+	var p: Vector3 = track.get_point_at(s) + Vector3(-t.z, 0.0, t.x) * _reset_lateral(s)
 	player.reset_to(Transform3D(Basis.looking_at(t, Vector3.UP), p + Vector3(0.0, CAR_RESET_HEIGHT_M, 0.0)), refill_nitro)
 	player.linear_velocity = t * roll_kmh / 3.6
 	_last_s = s
+
+
+## Where across the road a reset puts the car: on the line, or in the wider free lane beside a fixed obstacle that stands on
+## it here or just ahead. On the line a car that had hit the Taksim tram was put back in front of it, again and again.
+func _reset_lateral(s: float) -> float:
+	for o: Node3D in get_tree().get_nodes_in_group(AIDriver.STATIC_OBSTACLE_GROUP):
+		var ahead: float = wrapf(float(o.get("s")) - s, -track.length * 0.5, track.length * 0.5)
+		if track.is_ancestor_of(o) and ahead > -RESET_PAST_M and ahead < RESET_CLEAR_M:
+			var lat: float = track.get_lateral_offset(o.global_position, float(o.get("s")))
+			var span: Vector2 = track.get_road_span(s)
+			return (lat + RESET_OBSTACLE_HALF_M + span.y) * 0.5 if span.y - lat >= lat - span.x else (lat - RESET_OBSTACLE_HALF_M + span.x) * 0.5
+	return 0.0
 
 
 ## Touch pause button: opens or closes the pause menu. Nothing pauses after the finish.
@@ -830,6 +846,7 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubbe
 	d.pass_held = true
 	d.derive_personality()
 	if boss:
+		d.attack_s = BOSS_ATTACK_S
 		d.rubber_band_max = BOSS_RUBBER_BAND_MAX
 		d.lead_ease_max = lead_ease
 	elif rubber > 0.0:

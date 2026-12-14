@@ -95,8 +95,8 @@ const DRIFT_BOOST_MIN_S: float = 0.6
 const DRIFT_BOOST_SHARE: float = 0.7  ## s of push per s of drift
 const DRIFT_BOOST_MAX_S: float = 1.6
 ## A rival far behind the leading player drives a better car until it is back in the mirrors.
-const CATCH_UP_GRIP: float = 0.25
-const CATCH_UP_DRIVE: float = 0.3
+const CATCH_UP_GRIP: float = 0.35
+const CATCH_UP_DRIVE: float = 0.5
 const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
 ## Drift sweet spot (overnight round 2026-12-08): nitro refills fastest between these slip angles. The servo puts a
 ## held steer of about 0.45..1 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.

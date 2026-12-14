@@ -105,7 +105,7 @@ func test_winning_the_boss_conquers_the_district() -> void:
 	_begin()
 	var boss: String = DistrictCatalog.boss_id(1)
 	for id: String in DistrictCatalog.qualifiers(1):
-		GameState.record_result(id, 70.0, 1)
+		GameState.record_result(id, 48.0, 1)  # a three-star time in the time trial
 	check(GameState.is_event_unlocked(boss), "wins earn the reputation for the boss")
 	var lost: Dictionary = GameState.record_result(boss, 130.0, 2)
 	check(not lost.has("conquered") and not GameState.owns_district(1), "second place against the boss conquers nothing")
