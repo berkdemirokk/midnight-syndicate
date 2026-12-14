@@ -15,7 +15,7 @@ const CARD_SHADER: Shader = preload("res://shaders/crowd_card.gdshader")
 const BOARD_ATLAS: String = PHOTO_KIT + "sponsor_boards_atlas.jpg"
 const CARDS_ATLAS: String = PHOTO_KIT + "crowd_cards_atlas.png"
 const BOARD_COUNT: int = 4  ## sponsor boards in the atlas, four per 4 m barrier segment
-const CARD_CELLS: int = 11  ## spectators in the atlas front row; the back row is CARD_CELLS more cells (see the shader)
+const CARD_CELLS: int = 16  ## spectators in the atlas front row; the back row is CARD_CELLS more cells (see the shader)
 const CARD_H_M: float = 1.75  ## a card is one cell: 256 x 512 px, 1.75 m tall, feet on the ground
 const CARD_W_M: float = 0.875
 const FLAG_TEX: String = KIT + "flag_tr.png"
@@ -156,9 +156,10 @@ func _place_crowds() -> void:
 		if open_side != 0.0 and side == open_side:
 			side = -side  # the open quay keeps its railing view: the photo cards stood cut out against the water (bogaz_shore 2026-12-11)
 		var n: int = _rng.randi_range(CROWD_GROUP_MIN, CROWD_GROUP_MAX)
+		var deal: int = _rng.randi_range(0, CARD_CELLS - 1)
 		for i: int in n:
 			var along: float = s + (float(i) - float(n) * 0.5) * CROWD_GAP_M + _rng.randf_range(-0.25, 0.25)
-			var extra: Dictionary = {"fig": _rng.randi_range(0, CARD_CELLS - 1),
+			var extra: Dictionary = {"fig": (deal + i * 5) % CARD_CELLS,  # 5 is coprime with 16: no one stands twice in a group
 				"yaw": _rng.randf_range(-CROWD_YAW_RAD, CROWD_YAW_RAD), "scale": _rng.randf_range(CROWD_SCALE_MIN, CROWD_SCALE_MAX)}
 			_put_any("crowd", along, side, [CROWD_LAT_M, CROWD_LAT_M + 0.5, CROWD_LAT_M + 1.0, CROWD_LAT_M - 0.4, CROWD_LAT_M + 1.6], extra)
 		var step: float = CROWD_STEP_EARLY_M if s < EARLY_END_M else CROWD_STEP_M

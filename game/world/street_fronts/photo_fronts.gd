@@ -28,7 +28,7 @@ const SETS: Dictionary = {
 	# "near_back_m": back-row impostors (building_lod2_only, the painted LOD2 box that is the only model of a second-row
 	# building) closer to the road than this get the same row houses as the first row: 17 of them stand 19-22 m off the
 	# road, the next 39 m, so at speed they were the nearest buildings and read as flat white or blue-grey boxes.
-	"istanbul_bogaz": {"near_back_m": 30.0, "layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
+	"istanbul_bogaz": {"near_back_m": 30.0, "open_back_s": Vector2(836.0, 895.0), "layout": "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json", "groups": [
 		{"match": ["bld_ahsap_row_b", "bld_yali_b"], "s_before": 860.0, "keep_aspect": true, "atlases": ["ortakoy_row_01", "ortakoy_row_02"], "w": 6.6, "h": 13.2, "storeys": 3, "depth": 7.0, "roof": 2.5, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.25, "stone": Color(0.62, 0.57, 0.5), "night_look": true, "facade_depth": true, "setback": 0.12, "height_vary": 0.0, "pbr": true},
 		{"match": [], "atlases": ["facade_row_01", "facade_row_02"], "w": 5.4, "h": 14.4, "depth": 7.0, "roof": 1.7, "textured": true, "wall_tex": "red_brick_plaster_patch_02", "wall": Color(0.62, 0.6, 0.58), "wall_sat": 0.85, "wall_gain": 1.8, "wall_uv": 2.4, "wall_fx": true, "shop": 0.22, "stone": Color(0.62, 0.57, 0.5), "signs": true, "night_look": true, "facade_depth": true, "setback": 0.36, "height_vary": 0.1, "pbr": true}]},
 	# Karakoy - Galata: the market blocks get the brick apartment and the neon-sign pictures (eight houses, so a block
@@ -168,7 +168,12 @@ func setup(track: Track, time_of_day_id: String) -> void:
 			var nth: int = int(back_nth.get(d["asset"], 0))
 			back_nth[d["asset"]] = nth + 1
 			if float(found.get("near_back_m", 0.0)) > 0.0:
-				_replace_back_row(track, d, nth, float(found["near_back_m"]), fronts)
+				# open_back_s: the second rows of the waterfront between these track metres have no first row in front of them
+				# from across the bay: four painted boxes beside the mosque in the first race. They get houses at any distance.
+				var open_s: Vector2 = found.get("open_back_s", Vector2.ZERO)
+				var s_m: float = float(d.get("s_offset_m", 0.0))
+				var open: bool = String(d.get("side", "")) == "left" and s_m >= open_s.x and s_m <= open_s.y
+				_replace_back_row(track, d, nth, INF if open else float(found["near_back_m"]), fronts)
 			continue
 		if String(d["kind"]) != "building":
 			continue
@@ -185,6 +190,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		_add_lights(layout)
 	_apply_time()
 	_hide_wall_units(track)
+	SIGN_SPACING.thin(track)
 	props = StreetProps.new()
 	props.name = "StreetProps"
 	add_child(props)
@@ -483,7 +489,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		depth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var shop_rng := RandomNumberGenerator.new()
 	shop_rng.seed = int(round(float(d["s_offset_m"]) * 10.0)) * 17 + 5
-	var sign_first: int = absi(int(round(float(d["s_offset_m"]) * 10.0)) * 7 + int(root.global_position.x * 3.0))  ## step 5 is coprime with 12: neighbours never share a sign
+	var sign_first: int = absi(int(round(float(d["s_offset_m"]) * 10.0)) * 7 + int(root.global_position.x * 3.0))  ## which houses of a frontage carry a blade sign
 	var height_vary: float = float(group.get("height_vary", HEIGHT_VARY))  ## per-group: an old market row breaks more than a tower plaza
 	var setback_max: float = float(group.get("setback", SETBACK_MAX_M))
 	for slot: Dictionary in slots:
@@ -519,7 +525,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			Storefront.build(trim, glass_tools[mat], tools[mat], shop_xf, house_w, house_h,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
 					frac, shop_rng, stone,
-					(sign_first + slots.find(slot) * 5) % SIGN_ROWS if bool(group.get("signs", false)) else -1)
+					_sign_row(track, root.global_transform * local.origin) if bool(group.get("signs", false)) else -1)
 		var relief: Dictionary = _relief.get(mat, {})
 		if depth != null and relief.is_empty():  # a relief house has the bays, balconies and eave of its own picture
 			var drng := RandomNumberGenerator.new()
@@ -536,7 +542,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
 					(relief["houses"] as Array)[house], relief.get("awning", []) if trim != null else [],
 					(float(slot["bucket"]) + 0.5) / float(ID_BUCKETS) if group.has("id_meshes") else 0.0, frac * house_h, stone,
-					(sign_first + nth * 5) % SIGN_ROWS if (sign_first + nth) % 2 == 0 and trim != null else -1, (sign_first + nth) % 4 < 2)
+					_sign_row(track, root.global_transform * local.origin) if (sign_first + nth) % 2 == 0 and trim != null else -1, (sign_first + nth) % 4 < 2)
 		_shop_fronts.append(root.global_transform * local)
 		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w,
 				"top_m": float(group["h"]) * sy, "rise_m": float(group["roof"]) * sy,
@@ -583,6 +589,17 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		shops.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		shops.layers = row.layers
 		row.add_child(shops)
+
+
+## Shop sign of a house: the twelve names follow the street in order, one every SIGN_PITCH_M, the two sides half a round
+## apart, so a name comes back after SIGN_PITCH_M * SIGN_ROWS = 66 m at the earliest. Drawn per frontage until 2026-12-14:
+## the end of one row and the start of the next often had the same shop.
+const SIGN_SPACING: Script = preload("res://world/street_fronts/sign_spacing.gd")
+const SIGN_PITCH_M: float = 5.5
+
+
+func _sign_row(track: Track, at: Vector3) -> int:
+	return (floori(track.get_progress(at) / SIGN_PITCH_M) + (SIGN_ROWS / 2 if track.get_lateral_offset(at) > 0.0 else 0)) % SIGN_ROWS
 
 
 ## The shop LOD distance; a run may override it (--diag-shop-end=<m>) to tune the split without a rebuild.

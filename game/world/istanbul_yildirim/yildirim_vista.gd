@@ -41,17 +41,19 @@ const BRIDGE_TOWERS_U: Array[float] = [-533.0, -212.0]  ## left of the mosque in
 const BRIDGE_DECK_Y: float = 360.0
 const BRIDGE_TOWER_Y: float = 462.0
 const BRIDGE_DROP: float = 80.0  ## the side spans fall this far to the deck ends: the ends hide behind the roofs and the hill
-const BRIDGE_HAZE: float = 0.35  ## haze share on the bridge (vertex alpha): at full haze it read as a pale ghost by day
+const BRIDGE_HAZE: float = 0.35  ## haze share on the bridge (vertex alpha) at dusk and night
+const BRIDGE_HAZE_DAY: float = 0.85  ## 0.35 by day: two black pylons, a paper cut-out over the roofs (2026-12-14)
 const LOOK: Dictionary = {
 	"night": {"glow": 1.8, "flood": 1.0, "haze": Color(0.14, 0.09, 0.18), "lit": 0.6, "bridge": 1.0},
 	"sunset": {"glow": 1.2, "flood": 0.25, "haze": Color(0.5, 0.36, 0.3), "lit": 0.4, "bridge": 0.7},
-	"day": {"glow": 0.0, "flood": 0.0, "haze": Color(0.62, 0.68, 0.76), "lit": 0.0, "bridge": 0.0},
+	"day": {"glow": 0.0, "flood": 0.0, "haze": Color(0.4, 0.5, 0.64), "lit": 0.0, "bridge": 0.0},
 }
 const PLASTER: Array[Color] = [Color(0.72, 0.64, 0.52), Color(0.66, 0.5, 0.4), Color(0.6, 0.58, 0.54), Color(0.74, 0.58, 0.46), Color(0.55, 0.5, 0.46), Color(0.7, 0.66, 0.6)]
 const ROOF: Color = Color(0.42, 0.2, 0.14)
 const GROUND: Color = Color(0.07, 0.1, 0.045)  ## round 2: 0.17 sunlit read as a pale bare cone under the mosque
 const EARTH: Color = Color(0.15, 0.11, 0.07)
 const STONE: Color = Color(0.8, 0.77, 0.7)
+const STONE_DAY: float = 0.45  ## the noon sun lifted the floodlit stone's tone to paper white
 const LEAD: Color = Color(0.34, 0.37, 0.42)  ## the domes: stone darkened 0.32 read as one pale blob with the walls by day (fix round review)
 ## The street does not end in a wall of houses: past the foot of the hill it bends left and climbs the slope toward the
 ## mosque, as in the concept. A dark ribbon on the hill with its street lamps, a few cars' lights on it, houses kept off
@@ -105,7 +107,7 @@ func _physics_process(_delta: float) -> void:
 	_hill_street(st, float(look["lit"]) > 0.0, float(look["bridge"]))
 	_houses(st, float(look["lit"]))
 	_trees(st)
-	_mosque(st)
+	_mosque(st, Color(STONE * STONE_DAY, 1.0) if tod == "day" else STONE)
 	_bridge(st, float(look["bridge"]))
 	var mesh: ArrayMesh = st.commit()
 	var mat := ShaderMaterial.new()
@@ -115,6 +117,8 @@ func _physics_process(_delta: float) -> void:
 	mat.set_shader_parameter("flood_height_m", 62.0 * MOSQUE_SCALE)  # the gradient spans the mosque to the minaret tips
 	mat.set_shader_parameter("haze_colour", look["haze"])
 	if tod == "day":
+		mat.set_shader_parameter("haze_max", 0.72)  # the mosque (about 500 m) stood paper white on the haze: 0.72 over 110-900 m sets it into the hill
+		mat.set_shader_parameter("haze_end_m", 900.0)
 		mat.set_shader_parameter("haze_begin_m", 110.0)  # atmospheric perspective from the near flank on: the 80-200 m slope was the only unhazed mass
 	mat.set_shader_parameter("flood_base_y", _w(MOSQUE_AT.x, MOSQUE_AT.y, _h(MOSQUE_AT.x, MOSQUE_AT.y)).y)
 	var mi := MeshInstance3D.new()
@@ -341,22 +345,22 @@ func _glow(st: SurfaceTool, at: Vector3, size: float, col: Color, light: float) 
 	YdMesh.quad(st, at - x - y, at + x - y, at + x + y, at - x + y, -_f, col, 1.4 * light)
 
 
-func _mosque(st: SurfaceTool) -> void:
+func _mosque(st: SurfaceTool, stone: Color) -> void:
 	var k: float = MOSQUE_SCALE
 	var base: Vector3 = _w(MOSQUE_AT.x, MOSQUE_AT.y, _h(MOSQUE_AT.x, MOSQUE_AT.y) - 3.0)
 	var ax: Vector3 = _r
 	var az: Vector3 = _f
-	var dark: Color = STONE.darkened(0.25)
+	var dark: Color = stone.darkened(0.25)
 	YdMesh.box(st, base, ax, az, 48.0 * k, 48.0 * k, 6.0 * k, dark, 0.0, 1.0)  # terrace wall
 	var floor_y: Vector3 = base + Vector3.UP * 6.0 * k
-	YdMesh.box(st, floor_y, ax, az, 34.0 * k, 30.0 * k, 14.0 * k, STONE, 0.0, 1.0)
-	YdMesh.cyl(st, floor_y + Vector3.UP * 14.0 * k, 12.0 * k, 5.0 * k, 16, STONE, 0.0, 1.0)  # drum
+	YdMesh.box(st, floor_y, ax, az, 34.0 * k, 30.0 * k, 14.0 * k, stone, 0.0, 1.0)
+	YdMesh.cyl(st, floor_y + Vector3.UP * 14.0 * k, 12.0 * k, 5.0 * k, 16, stone, 0.0, 1.0)  # drum
 	YdMesh.dome(st, floor_y + Vector3.UP * 19.0 * k, 12.5 * k, 6, 16, LEAD, 0.0, 0.55)  # lead domes: darker and less floodlit than the walls
 	YdMesh.cone(st, floor_y + Vector3.UP * 31.5 * k, 0.7 * k, 5.0 * k, 6, Color(0.75, 0.62, 0.32), 0.0, 1.0)  # finial
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var cc: Vector3 = floor_y + ax * sx * 13.0 * k + az * sz * 11.0 * k + Vector3.UP * 14.0 * k
-			YdMesh.cyl(st, cc, 3.6 * k, 1.6 * k, 10, STONE, 0.0, 1.0)
+			YdMesh.cyl(st, cc, 3.6 * k, 1.6 * k, 10, stone, 0.0, 1.0)
 			YdMesh.dome(st, cc + Vector3.UP * 1.6 * k, 3.8 * k, 3, 10, LEAD, 0.0, 0.55)
 	# lit window slits: a row on the prayer hall front above the portico, a ring round the drum (self-lit, warm)
 	var lit := Color(1.0, 0.76, 0.44)
@@ -370,20 +374,20 @@ func _mosque(st: SurfaceTool) -> void:
 			continue  # the back of the drum does not show
 		_slit(st, floor_y + Vector3.UP * 16.5 * k + n * (12.0 * k + 0.15), n, 1.0 * k, 2.2 * k, lit)
 	# portico toward the street, under the half dome line
-	YdMesh.box(st, floor_y - az * 19.0 * k, ax, az, 26.0 * k, 8.0 * k, 9.0 * k, STONE, 0.0, 1.0)
+	YdMesh.box(st, floor_y - az * 19.0 * k, ax, az, 26.0 * k, 8.0 * k, 9.0 * k, stone, 0.0, 1.0)
 	for sx: float in [-1.0, 1.0]:  # two minarets at the front corners
 		var m: Vector3 = floor_y + ax * sx * 22.0 * k - az * 20.0 * k
-		YdMesh.cyl(st, m, 2.0 * k, 4.0 * k, 10, STONE, 0.0, 1.0)
-		YdMesh.cyl(st, m + Vector3.UP * 4.0 * k, 1.5 * k, 44.0 * k, 10, STONE, 0.0, 1.0)
+		YdMesh.cyl(st, m, 2.0 * k, 4.0 * k, 10, stone, 0.0, 1.0)
+		YdMesh.cyl(st, m + Vector3.UP * 4.0 * k, 1.5 * k, 44.0 * k, 10, stone, 0.0, 1.0)
 		YdMesh.cyl(st, m + Vector3.UP * 46.0 * k, 2.4 * k, 1.2 * k, 12, Color(1.0, 0.82, 0.52), 1.6, 0.0)  # lit serefe balcony
-		YdMesh.cyl(st, m + Vector3.UP * 47.2 * k, 1.3 * k, 12.0 * k, 10, STONE, 0.0, 1.0)
+		YdMesh.cyl(st, m + Vector3.UP * 47.2 * k, 1.3 * k, 12.0 * k, 10, stone, 0.0, 1.0)
 		YdMesh.cyl(st, m + Vector3.UP * 56.0 * k, 1.9 * k, 0.9 * k, 12, Color(1.0, 0.82, 0.52), 1.6, 0.0)  # upper balcony
 		YdMesh.cone(st, m + Vector3.UP * 59.2 * k, 1.6 * k, 11.0 * k, 10, Color(0.38, 0.4, 0.44), 0.0, 0.6)
 		minarets += 1
 
 
 func _bridge(st: SurfaceTool, light: float) -> void:
-	var dark := Color(0.2, 0.21, 0.23, BRIDGE_HAZE) if light > 0.0 else Color(0.06, 0.065, 0.08, BRIDGE_HAZE)  # alpha = haze share (yd_vista.gdshader)
+	var dark := Color(0.2, 0.21, 0.23, BRIDGE_HAZE) if light > 0.0 else Color(0.1, 0.11, 0.13, BRIDGE_HAZE_DAY)  # alpha = haze share (yd_vista.gdshader)
 	var u0: float = BRIDGE_TOWERS_U[0]
 	var u1: float = BRIDGE_TOWERS_U[1]
 	var span: float = u1 - u0

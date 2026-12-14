@@ -1,4 +1,5 @@
-"""Pack the Taksim crowd cells (build_crowd_cards.py output) into one 2048 x 2048 atlas of 64 x 128 cells.
+"""Superseded on 2026-12-14: the game now ships photo people in this atlas (assets_src/ai_generated/chatgpt/build_crowd_variants.py).
+Pack the Taksim crowd cells (build_crowd_cards.py output) into one 2048 x 2048 atlas of 64 x 128 cells.
 py -3.10 pack_crowd_atlas.py <cells_dir>
 Cell index = person * 64 + frame * 8 + angle; 32 columns, so each person fills two rows.
 Frames 0-5: one walk stride; 6-7: idle. Colour bleeds into the transparent border so mipmaps keep no dark fringe."""

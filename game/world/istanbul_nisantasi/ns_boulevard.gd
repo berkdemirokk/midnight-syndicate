@@ -119,6 +119,7 @@ func _physics_process(_delta: float) -> void:
 	_vistas(track, tod)
 	_banners(track)
 	_pave(track)
+	PhotoFronts.SIGN_SPACING.thin(track)
 	_build()
 	if tod == "night":
 		_night_palette(track)
@@ -382,6 +383,7 @@ func _pave(track: Track) -> void:
 	for e: Array in edges:
 		(e[0] as MeshInstance3D).set_surface_override_material(e[1], edge)
 		paved += 1
+	GalataDistrict._lower_barriers(track)  # drawn at kerb height: the plane trunks stood in a black 0.55 m wall (2026-12-14); its collider keeps the full height
 
 
 ## The slab grid of a pavement chunk runs with the street at the chunk's centre (marble grid_yaw instance uniform).

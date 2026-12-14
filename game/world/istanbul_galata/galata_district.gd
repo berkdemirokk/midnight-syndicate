@@ -8,7 +8,8 @@ const TRACK_KEY: String = "istanbul_galata"
 ## The skyline tower: on the line of sight down the street from the grid and the 10 s chase view (heading about 28 degrees
 ## north of east at s 1230), 500 m on (measured: camera (-93, -113) facing (0.75, -0.66) 10 s after GO), 7 degrees right of the view axis, in the clear sky between the two tram poles and the right-hand rows. 2.2 times the model: 136 m, the tower on its hill.
 ## 2026-12-11: 16 m further right (camera right (0.66, 0.75)) at 3.0x: the wider tower sat behind the left tram mast.
-const SKYLINE_AT: Vector3 = Vector3(324.6, 0.0, -380.0)
+## 2026-12-14: 30 m down. The roofs at the street's end are lower than its foot was, so the plinth hung in the sky.
+const SKYLINE_AT: Vector3 = Vector3(324.6, -30.0, -380.0)
 const SKYLINE_YAW: float = 5.32  ## 2.18 + PI: the door porch turned away (at 3.0x it read as a pale box stuck on the base)
 const SKYLINE_SCALE: float = 3.0  ## 2.2 read as a small grey post at the street end; the concept closes the view with it
 
@@ -66,6 +67,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 			for n: Node in root.find_children("*_mirror", "GeometryInstance3D", true, false):
 				(n as GeometryInstance3D).visible = false
 	_lower_barriers(track)
+	_sink_rails(track)
 	if night:
 		_wet_pavements(track)
 
@@ -114,6 +116,35 @@ static func _lower_barriers(track: Node) -> void:
 		lowered.set_surface_override_material(0, city._kit_shader_material("kerb"))
 		mi.visible = false
 		mi.add_sibling(lowered)
+
+
+## The kit's tram rails stand 12.5 cm over their own bed, which the road mesh covers: pale blue pipes lay along the whole
+## street. Sunk until about a centimetre of the head shows, in dark worn steel. The poles go down with them.
+const RAIL_SINK_M: float = 0.07
+const RAIL_STEEL: Color = Color(0.13, 0.125, 0.12)
+
+
+static func _sink_rails(track: Node) -> void:
+	var dark: Dictionary = {}  # mesh -> its copy with dark rails
+	for n: Node in track.find_children("*tram_rail*", "MultiMeshInstance3D", true, false):
+		var mmi := n as MultiMeshInstance3D
+		var mesh := mmi.multimesh.mesh as ArrayMesh
+		mmi.position.y -= RAIL_SINK_M
+		if mesh == null:
+			continue
+		if not dark.has(mesh) and not dark.values().has(mesh):
+			var copy: ArrayMesh = mesh.duplicate() as ArrayMesh
+			for i: int in copy.get_surface_count():
+				var m := copy.surface_get_material(i) as StandardMaterial3D
+				if m != null and m.resource_name == "M_Rail":
+					var steel := m.duplicate() as StandardMaterial3D
+					steel.albedo_color = RAIL_STEEL
+					steel.metallic = 0.2
+					steel.roughness = 0.6
+					copy.surface_set_material(i, steel)
+			dark[mesh] = copy
+		if dark.has(mesh):
+			mmi.multimesh.mesh = dark[mesh]
 
 
 ## Night: the pavements were dry beige next to the dark wet setts (a flat pale wedge at the frame's lower left, High).

@@ -205,7 +205,8 @@ func _road_y(p: Vector3, fallback: float) -> float:
 
 
 ## Two steel rails along the straight at the tram's gauge, readable on Low too (concept 03: two thin bright lines in the
-## setts): per rail a dark flangeway groove on the gauge side, a pale steel head, and down its middle a narrow polished
+## setts): per rail a dark flangeway groove on the gauge side, a dark worn steel head (pale 0.62 until 2026-12-14: it took
+## the blue sky and read as two thick blue pipes), and down its middle a narrow polished
 ## running band that holds a faint sheen after dark (Low has no road mirror to show the rails' reflection). Vertex
 ## colour separates groove and head in one surface; the band is the second. One mesh, two draws.
 func _build_rails(track: Track, ti: int) -> void:
@@ -218,7 +219,7 @@ func _build_rails(track: Track, ti: int) -> void:
 		# strips across the rail: [lateral from the rail centre, width, lift, colour or null for the band]
 		var strips: Array = [
 			[inward * (RAIL_W * 0.5 + GROOVE_W * 0.5), GROOVE_W, RAIL_LIFT_M + 0.006, Color(0.02, 0.02, 0.02), steel],
-			[0.0, RAIL_W, RAIL_LIFT_M + 0.008, Color(0.62, 0.62, 0.64), steel],
+			[0.0, RAIL_W, RAIL_LIFT_M + 0.008, Color(0.12, 0.115, 0.11), steel],
 			[0.0, BAND_W, RAIL_LIFT_M + 0.01, Color(1, 1, 1), band],
 		]
 		for st_def: Array in strips:
@@ -247,15 +248,15 @@ func _build_rails(track: Track, ti: int) -> void:
 	var head := StandardMaterial3D.new()
 	head.resource_name = "M_Rail"
 	head.vertex_color_use_as_albedo = true
-	head.metallic = 0.6
-	head.roughness = 0.22
+	head.metallic = 0.2
+	head.roughness = 0.6
 	head.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.surface_set_material(0, head)
 	var shine := StandardMaterial3D.new()
 	shine.resource_name = "M_Rail_Band"
-	shine.albedo_color = Color(0.85, 0.86, 0.88)
+	shine.albedo_color = Color(0.4, 0.39, 0.37)
 	shine.metallic = 0.3
-	shine.roughness = 0.08
+	shine.roughness = 0.4
 	shine.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var glow: float = float(BAND_GLOW[ti])
 	if glow > 0.0:

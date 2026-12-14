@@ -1,24 +1,21 @@
 class_name YildirimStreetLife
 extends Node3D
 ## Yildirim only: people on the pavement in front of the shops (the bakkal, the barber, the pide salonu) so the first
-## career district reads as a lived-in neighbourhood and not an empty set. Licensed CC BY figures of the crowd kit
-## (assets/world/kits/crowd, credited in ui/credits_third_party.txt), static, in groups of one to three by a shop
-## sign, between the facade and the kerb. One MultiMesh per figure, chunk and LOD; Low draws them nearer.
+## career district reads as a lived-in neighbourhood and not an empty set. Photo cards (the Taksim crowd's shader and
+## atlas, as the dressing's people), in groups of one to three by a shop sign, between the facade and the kerb. One
+## MultiMesh per chunk; Low draws them nearer. Until 2026-12-14 they were faceless low-poly figures.
 ## Child of the track (CityBuilder): it places on its first physics frame, after the track built its colliders.
 
 const LAYOUT_KEY: String = "layout_path"
-const CROWD_DIR: String = "res://assets/world/kits/crowd/"
-const FIGURE_SHADER: Shader = preload("res://shaders/crowd_figure.gdshader")
-const FIGURE_IDS: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
+const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
+const CARD_ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
 const WORLD_MASK: int = 1  ## buildings, road and sidewalk colliders
 const GROUP_STEP_M: float = 24.0  ## at most one group per 24 m of lap (signs are closer than that)
 const FROM_FACADE_M: Array[float] = [1.1, 1.6, 2.1]  ## out from the sign towards the kerb
 const BODY_M: float = 0.32
 const CHUNK_M: float = 120.0
-const IDS_PER_CHUNK: int = 3  ## draw budget: three figure models per chunk
-## [lod0 end, lod1 end] in metres: High/Medium, Low.
-const RANGE_M: Array[float] = [25.0, 140.0]  # lod0 was 40: High day budget with cars beside the camera
-const RANGE_LOW_M: Array[float] = [22.0, 70.0]
+const RANGE_M: float = 140.0
+const RANGE_LOW_M: float = 70.0
 const PLANTER: String = "res://assets/world/kits/props/prop_planter_shrub.glb"  ## kit prop, one beside the door of every second group
 const PLANTER_RANGE_M: float = 60.0
 ## Laundry lines across the street between facing facades, as in the apartment streets of Bayrampasa: one every
@@ -179,30 +176,28 @@ func _clear(pos: Vector3) -> bool:
 
 
 func _build(track: Track) -> void:
-	var ranges: Array[float] = RANGE_LOW_M if Settings.get_preset_id() == "low" else RANGE_M
-	var night: bool = String(track.get("time_of_day")) != "day"
+	var look: Array = YildirimDressing.CROWD_TOD.get(String(track.get("time_of_day")), YildirimDressing.CROWD_TOD["night"])  # as the people at the terraces
 	var mat := ShaderMaterial.new()
-	mat.shader = FIGURE_SHADER
-	mat.set_shader_parameter("tone", Vector3(0.9, 0.88, 0.85) if night else Vector3.ONE)
-	mat.set_shader_parameter("fill", 0.06 if night else 0.0)  # clothes stay readable between lamp pools
-	var groups: Dictionary = {}  # "chunk|figure" -> transforms
+	mat.shader = CARD_SHADER
+	mat.set_shader_parameter("atlas", CARD_ATLAS)
+	mat.set_shader_parameter("tone", look[0])
+	mat.set_shader_parameter("fill", float(look[1]))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.material = mat
+	var chunks: Dictionary = {}  # chunk -> [transforms, card data]
 	var inv: Transform3D = global_transform.affine_inverse()
 	for p: Dictionary in placements:
 		var chunk: int = int(p["chunk"])
-		var fig: int = (chunk * IDS_PER_CHUNK + _rng.randi_range(0, IDS_PER_CHUNK - 1)) % FIGURE_IDS.size()
-		var key: String = "%d|%d" % [chunk, fig]
-		if not groups.has(key):
-			groups[key] = []
-		var b: Basis = Basis.looking_at(p["face"], Vector3.UP).scaled(Vector3.ONE * float(p["scale"]))
-		(groups[key] as Array).append(inv * Transform3D(b, p["pos"]))
-	var meshes: Dictionary = {}
-	for key: String in groups:
-		var fig_id: String = FIGURE_IDS[int(key.split("|")[1])]
-		for lod: int in 2:
-			var path: String = "%scrowd_%s_lod%d.glb" % [CROWD_DIR, fig_id, lod]
-			if not meshes.has(path):
-				meshes[path] = _mesh(path, mat)
-			_add("people_%s_lod%d" % [key.replace("|", "_"), lod], meshes[path], groups[key], 0.0 if lod == 0 else ranges[0], ranges[lod])
+		if not chunks.has(chunk):
+			chunks[chunk] = [[], []]
+		var b: Basis = Basis.looking_at(-(p["face"] as Vector3), Vector3.UP)  # the card's front is +Z
+		(chunks[chunk][0] as Array).append(inv * Transform3D(b, p["pos"]))
+		(chunks[chunk][1] as Array).append(Color(0.0, float(p["scale"]), _rng.randf(), 0.0))
+	for chunk: int in chunks:
+		_add("people_%d" % chunk, quad, chunks[chunk][0], 0.0, RANGE_LOW_M if Settings.get_preset_id() == "low" else RANGE_M, chunks[chunk][1])
+	_clear_seated.call_deferred(track)
+	GalataDistrict._lower_barriers(track)  # the 0.55 m wall along the pavement drawn at kerb height, as in Galata
 	if not planters.is_empty() and ResourceLoader.exists(PLANTER):
 		var pm: Mesh = _mesh_keep(PLANTER)
 		var by_chunk: Dictionary = {}
@@ -278,23 +273,24 @@ static func _mesh_keep(path: String) -> Mesh:
 	return mesh
 
 
-static func _mesh(path: String, mat: Material) -> Mesh:
-	var inst: Node = (load(path) as PackedScene).instantiate()
-	var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var mesh: ArrayMesh = (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
-	inst.free()
-	for i: int in mesh.get_surface_count():
-		mesh.surface_set_material(i, mat)
-	return mesh
+## The dressing's seated cafe guests are four faceless low-poly figures, the nearest thing to the road on the start
+## straight, the same one two and three times at a table row. There are no photographs of seated people, so the tables stay
+## free; the standing photo people beside them keep the terrace alive.
+static func _clear_seated(track: Node) -> void:
+	for n: Node in track.find_children("*seated_*", "MultiMeshInstance3D", true, false):
+		(n as MultiMeshInstance3D).visible = false
 
 
-func _add(node_name: String, mesh: Mesh, xf: Array, begin_m: float, end_m: float) -> void:
+func _add(node_name: String, mesh: Mesh, xf: Array, begin_m: float, end_m: float, data: Array = []) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = not data.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = xf.size()
 	for i: int in xf.size():
 		mm.set_instance_transform(i, xf[i])
+		if mm.use_custom_data:
+			mm.set_instance_custom_data(i, data[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm

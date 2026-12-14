@@ -136,6 +136,7 @@ func _build() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
+	PhotoFronts.SIGN_SPACING.thin(track)
 	var preset: String = Settings.get_preset_id()
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var look: Array = TOD.get(tod, TOD["night"])
