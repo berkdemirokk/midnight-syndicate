@@ -15,9 +15,11 @@ static var _inst: MusicPlayer
 ## Level of the music relative to the SFX bus (the Music bus carries the user's volume setting).
 @export var track_volume_db: float = -3.0
 ## Race and pursuit tracks sit this much lower than the menu loop: under the engine instead of level with it
-## (measured: docs/design/AUDIO_MEASURED.md). 2026-12-14: -9 and no standing bed, it was -6 and a -5 dB bed for the
+## (measured: docs/design/AUDIO_MEASURED.md). 2026-12-14: -7.5 (and TRACK_TRIM_DB) and no standing bed, it was -6 and a -5 dB bed for the
 ## whole race, which left the music 8 dB under the engine: hardly there on a phone speaker. Target 4 to 6 dB under it.
-const RACE_TRIM_DB: float = -9.0
+const RACE_TRIM_DB: float = -7.5
+## The louder tracks come down to the quietest one (music_race_next), so every race has its music at the same level.
+const TRACK_TRIM_DB: Dictionary = {&"music_race_town": -1.1, &"music_race_field": -1.1, &"music_race_moon": -1.1, &"music_pursuit_battle": -1.5}
 ## Moments (2026-12-14): the music steps back for a hit or the nitro ignition and returns within half a second, through a
 ## scripted gain on the Music bus (AudioEffectAmplify "MusicBed" in default_bus_layout.tres). It replaced the standing
 ## race bed, and before that a sidechain compressor that pumped the music with every engine swell.
@@ -268,6 +270,6 @@ func _process(delta: float) -> void:
 func _apply() -> void:
 	for i: int in 2:
 		var p: AudioStreamPlayer = _players[i]
-		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB)
+		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB + float(TRACK_TRIM_DB.get(_ids[i], 0.0)))
 		if _levels[i] <= 0.0 and _targets[i] <= 0.0 and p.playing:
 			p.stop()
