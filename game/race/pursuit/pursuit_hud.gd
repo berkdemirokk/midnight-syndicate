@@ -145,6 +145,12 @@ func set_gauges(bust: float, escape: float, dots: PackedVector2Array) -> void:
 	_panel.queue_redraw()
 
 
+## The radar disc's box on a screen of size sz: it starts right of the notch or Dynamic Island, like the race HUD frame.
+static func radar_rect(sz: Vector2) -> Rect2:
+	var ru: float = clampf(sz.y / 1080.0, SCALE_MIN, SCALE_MAX)
+	return Rect2(RADAR_POS * ru + Vector2(MSTheme.safe_insets().x, 0.0), Vector2.ONE * RADAR_RADIUS_PX * ru * 2.0)
+
+
 func _draw_panel() -> void:
 	if _heat_now <= 0:
 		return
@@ -168,7 +174,7 @@ func _draw_panel() -> void:
 	_bar(Vector2(cx - (12.0 + BAR_W_PX) * u, 164.0 * u), _bust, BUST_COLOUR, I18n.t("pursuit.gauge.bust"))
 	_bar(Vector2(cx + 12.0 * u, 164.0 * u), _escape, ESCAPE_COLOUR, I18n.t("pursuit.gauge.escape"))
 	var r: float = RADAR_RADIUS_PX * ru
-	var centre: Vector2 = RADAR_POS * ru + Vector2(r, r)
+	var centre: Vector2 = radar_rect(sz).get_center()
 	_panel.draw_circle(centre, r, RADAR_BG)
 	_panel.draw_arc(centre, r, 0.0, TAU, 48, RADAR_RING, 2.0 * ru)
 	var arrow: float = ru
