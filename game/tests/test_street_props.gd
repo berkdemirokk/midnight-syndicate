@@ -35,3 +35,25 @@ func test_every_track_gets_props_outside_the_corridor() -> void:
 					var at: Vector3 = xf.origin
 					check(absf(track.get_lateral_offset(at)) >= StreetProps.CLEAR_M - 0.01, "%s prop in the corridor at %s" % [path.get_file(), at])
 		await cleanup([track])
+
+
+## The Maslak kerb swings wider than the generic 7 m (it left a bench on the asphalt past the edge line): kerb props stand behind it.
+func test_maslak_kerb_props_stand_behind_the_real_kerb() -> void:
+	var track: Track = (load("res://world/istanbul_maslak/istanbul_maslak.tscn") as PackedScene).instantiate() as Track
+	add(track)
+	await frames(2)
+	var pf := PhotoFronts.new()
+	track.add_child(pf)
+	pf.setup(track, "day")
+	await frames(2)
+	var seen: int = 0
+	for cell: Vector2i in pf.props._cells:
+		var by: Dictionary = pf.props._cells[cell]
+		for kind: String in ["wooden_bench", "trash_can", "utility_box_b", "plastic_crate"]:
+			for xf: Transform3D in by.get(kind, []):
+				seen += 1
+				var lat: float = track.get_lateral_offset(xf.origin)
+				var span: Vector2 = track.get_kerb_span(track.get_progress(xf.origin))
+				check(lat <= span.x or lat >= span.y, "%s stands at %.2f m, the kerbs are at %.2f and %.2f" % [kind, lat, span.x, span.y])
+	check(seen > 0, "no Maslak kerb props placed")
+	await cleanup([track])

@@ -83,6 +83,12 @@ func _build() -> void:
 			if not flat:
 				var p: Array = d["position"]
 				_grid_add(Vector2(float(p[0]), float(p[2])))
+	var rhythm: Variant = get_parent().get("roadside")  # the shared kerb bollards stand in the same line: count them as props
+	if rhythm is RoadsideRhythm:
+		for rec: Dictionary in (rhythm as RoadsideRhythm).records:
+			if String(rec["kind"]) == "bollard":
+				var o: Vector3 = (rec["xf"] as Transform3D).origin
+				_grid_add(Vector2(o.x, o.z))
 	_place_gantries()
 	_dress_towers()
 	_dress_kerb()

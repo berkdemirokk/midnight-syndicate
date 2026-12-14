@@ -59,7 +59,8 @@ func _dress(shop: Dictionary) -> void:
 		_flat_roof(xf, face, w, top, rng)
 	else:
 		_pitched_roof(xf, face, w, top, rise, depth, rng)
-	_podium(xf, face, w, top, float(shop.get("shop_m", 0.0)))
+	if not bool(shop.get("no_podium", false)):  # glass towers: the stone bay ended in mid-air on the upper storeys
+		_podium(xf, face, w, top, float(shop.get("shop_m", 0.0)))
 
 
 ## y of the front roof slope at house-space z (z = -EAVE_M at the eave, depth / 2 at the ridge).

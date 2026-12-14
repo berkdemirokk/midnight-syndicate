@@ -189,6 +189,28 @@ func test_maslak_towers_take_tower_picture() -> void:
 	metric("maslak_tower_fronts", towers)
 
 
+## Maslak glass towers: no stone podium bay 8 m up (it ended in mid-air on the glass) and a flat relief; the other tracks keep
+## the podium and the full relief, which are the defaults when a group does not set the keys.
+func test_maslak_glass_towers_have_no_podium_and_flat_relief() -> void:
+	for key: String in PhotoFronts.SETS:
+		for g: Variant in (PhotoFronts.SETS[key] as Dictionary)["groups"]:
+			var group: Dictionary = g
+			if key == "istanbul_maslak":
+				check(float(group.get("relief", 1.0)) <= 0.25, "Maslak group %s keeps relief %s" % [str(group["atlases"]), str(group.get("relief", 1.0))])
+			else:
+				check(not group.has("relief") and not group.has("no_podium"), "%s must keep the shared defaults" % key)
+	check(bool(((PhotoFronts.SETS["istanbul_maslak"] as Dictionary)["groups"][0] as Dictionary).get("no_podium", false)), "the Maslak tower group skips the podium")
+	var shop := {"xf": Transform3D(Basis(), Vector3.ZERO), "w": 25.0, "top_m": 66.0, "rise_m": 0.0, "depth_m": 20.0, "shop_m": 8.0}
+	var plain := StreetDetail.new()
+	plain._dress(shop)
+	var glass := StreetDetail.new()
+	glass._dress(shop.merged({"no_podium": true}))
+	check(int(plain.placed.get("ist_podium_bay", 0)) > 0, "a tower without the flag gets its podium")
+	check(int(glass.placed.get("ist_podium_bay", 0)) == 0, "a glass tower gets none")
+	plain.free()
+	glass.free()
+
+
 ## Hidden MultiMesh instances (kit wall units on a relief frontage, back-row impostors a row replaced) are taken out of
 ## the draw by compaction, not by a zero-scale transform: a singular matrix reached the renderer from photo_fronts.gd.
 ## Headless read-back of a built track is identity, so the determinant count here is weak; the exact behaviour is pinned

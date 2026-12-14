@@ -8,6 +8,7 @@ extends Node3D
 
 const DIR: String = "res://assets/world/props_cc0/"
 const KERB_M: float = 7.0  ## the kerbs are 7 m from the centre line (StreetFronts)
+const KERB_PROP_GAP_M: float = 0.4  ## a kerb prop is about 0.8 m wide
 const CLEAR_M: float = 7.6  ## props stay this far from the centre line
 const CELL_M: float = 60.0
 const LOD0_END_M: float = 45.0
@@ -56,7 +57,7 @@ const KIT_TINT: Dictionary = {"M_Lamp": Color(0.55, 0.55, 0.6), "M_Stone": Color
 const FLAVOUR: Dictionary = {
 	"istanbul_bogaz": {"trees": true, "terrace": true, "cafe": 0.8, "planter": 0.2, "kerb": ["trash_can", "fire_hydrant", "potted_plant", "wooden_bench"]},
 	"istanbul_galata": {"cafe": 0.3, "planter": 0.3, "kerb": ["trash_can", "wooden_crate", "wooden_bench", "fire_hydrant", "potted_plant"]},
-	"istanbul_maslak": {"cafe": 0.12, "planter": 0.55, "kerb": ["trash_can", "utility_box_b", "plastic_crate", "wooden_bench"]},
+	"istanbul_maslak": {"cafe": 0.12, "planter": 0.55, "behind_kerb": true, "kerb": ["trash_can", "utility_box_b", "plastic_crate", "wooden_bench"]},  # the Maslak kerb lines swing wider than the generic 7 m
 	"city_01": {"cafe": 0.25, "planter": 0.25, "kerb": ["trash_can", "wooden_crate", "utility_box", "fire_hydrant"]},
 }
 
@@ -123,9 +124,18 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
 		if rng.randf() < 0.35:  # kerb side: one district prop, its back to the road
 			var kerb: Array = flavour["kerb"]
 			var kname: String = kerb[rng.randi() % kerb.size()]
-			_put(track, kname, xf, Vector3(rng.randf_range(-w * 0.35, w * 0.35), 0.0, -(pavement - 0.55)), rng.randf_range(-0.2, 0.2))
+			var klocal := Vector3(rng.randf_range(-w * 0.35, w * 0.35), 0.0, -(pavement - 0.55))
+			if not flavour.get("behind_kerb", false) or _behind_kerb(track, xf * klocal):
+				_put(track, kname, xf, klocal, rng.randf_range(-0.2, 0.2))
 	_build(low_preset)
 	_build_trees(low_preset)
+
+
+## True when p stands outside the real kerb line of its side (get_kerb_span) with room for the prop's own half width.
+static func _behind_kerb(track: Track, p: Vector3) -> bool:
+	var lat: float = track.get_lateral_offset(p)
+	var span: Vector2 = track.get_kerb_span(track.get_progress(p))
+	return lat <= span.x - KERB_PROP_GAP_M or lat >= span.y + KERB_PROP_GAP_M
 
 
 ## An even row: no plane nearer than TREE_GAP_M to one already standing.

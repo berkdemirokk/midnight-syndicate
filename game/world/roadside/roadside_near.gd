@@ -25,6 +25,7 @@ const END_M: Dictionary = {"low": 60.0, "medium": 90.0, "high": 120.0}  ## view 
 const KERB_H: float = 0.15
 const KERB_TOP_M: float = 0.30
 const PAINT_SKIN_M: float = 0.012  ## paint box stands this far proud of the stone it covers
+const PAINT_LIFT_M: float = 0.03  ## and this far above the kerb top: at 0.012 the stone showed through as hairlines at distance
 const BLOCK_BEND: Vector2 = Vector2(0.9, 1.3)  ## block length range (m) on bends
 const BLOCK_STRAIGHT: Vector2 = Vector2(1.7, 2.8)  ## and on the straights
 const BLOCK_JOINT_M: float = 0.04  ## unpainted joint between two blocks
@@ -159,10 +160,10 @@ func _place_block(b: CityBuilder, space: PhysicsDirectSpaceState3D, s0: float, s
 	var pc := Vector3((c["p"] as Vector2).x + out.x * bulge, float(c["y"]) + dy, (c["p"] as Vector2).y + out.y * bulge)
 	var shift := Vector3(out.x, 0.0, out.y) * (bulge - sag)  # the barrier panel's middle sits on the face's arc instead
 	# Kerb block: from just in front of the kerb face to the barrier line, kerb top + skin down to the road surface.
-	var h: float = top - road + PAINT_SKIN_M + 0.01
+	var h: float = top - road + PAINT_LIFT_M + 0.01
 	var lat0: float = -PAINT_SKIN_M
 	var lat1: float = KERB_TOP_M
-	var xf: Transform3D = _box(pa, pc, out, lat0, lat1, top + PAINT_SKIN_M - h - float(mid["y"]) - dy, h)
+	var xf: Transform3D = _box(pa, pc, out, lat0, lat1, top + PAINT_LIFT_M - h - float(mid["y"]) - dy, h)
 	records.append({"kind": "kerb", "s": (s0 + s1) * 0.5, "side": side, "xf": xf, "colour": colour, "lat": float(mid["lat"])})
 	counts["kerb"] = int(counts["kerb"]) + 1
 	# Barrier panel: a horizontal ray at mid barrier height from the road side; a face 0.18-0.45 m out is the barrier.
