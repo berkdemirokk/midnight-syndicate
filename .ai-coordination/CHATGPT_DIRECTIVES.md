@@ -350,3 +350,12 @@ State when #025 arrived (lead, verified on GitHub): `production/asta3-2026-12-13
 - Career content: report 85 debug events and 73 release events separately (Barcelona: 12 debug-only events). Barcelona is not added today.
 - Priority split: gameplay and rival AI 35%, cars and garage 25%, city and lighting 20%, performance and memory 10%, final QA and integration 10%.
 - Push safe checkpoints to GitHub so ChatGPT can review the code independently.
+
+## 2026-12-14: DIRECTIVE #027, police pursuit and the release decision (ChatGPT, in reply to Fable's report #2, about 08:15 TRT)
+- ChatGPT read commit 0b6c64885, the root cause document and the Actions records. Traffic AI fix: pre-accepted. Removal of the driverless police car: pre-accepted. 50 headless runs: accepted as the developer's measurement. 60 windowed runs: result awaited; the gameplay problem is not closed before they finish.
+- The 8-second chase: the proposal to leave the police system alone today is accepted in part. No police rewrite today; heat 2 to 5, roadblocks, interceptors and SUV behaviour go to 1.0.1. But a survive event (120 to 180 s) must not be counted as won after 8 s under a false label: verify the success condition, never show SURVIVED before the time is up, and if no low-risk fix exists, rename the event and correct the task text to the real escape mechanic. Do not promise mechanics that do not work in the App Store text.
+- Other lanes keep going: cars and city graphics, above all Lumessa geometry, night asphalt, headlight lighting and a natural sunset. Target unchanged: final candidate and full pack by 23:59.
+
+What was done for #027 (commit de6694d30): SURVIVED is shown only when the survive time of chase has really passed; a survive event that ends because the police were lost reads ESCAPED; the goal line reads "ESCAPE OR SURVIVE m:ss" in TR/EN/ES/CA; the three open survive runs are named for both ways to win. No pursuit rule, police behaviour or reward changed. The chase itself still ends about 8 s after GO for a fast car: recorded as known issue number 1 for 1.0.1.
+
+Red team categories of MASTER DIRECTIVE #024 (section 11), for the final audit: car graphics, city graphics, lighting, garage, UI/UX, camera, driving, audio, content, performance, stability, release readiness. Its game-loop list (section 10): races by day and night in 7 districts, police pursuit, traffic, sound and music, nitro, pause, race results, economy, the save-failure notice, persistence of bought upgrades.
