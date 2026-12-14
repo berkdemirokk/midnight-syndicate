@@ -152,6 +152,7 @@ uniform float pool_bias : hint_range(-0.3, 0.3) = 0.0;
 // across the view too: with vertical taps alone every lit window kept its crisp outline in the road.
 uniform float reflection_spread : hint_range(0.0, 0.05) = 0.0;
 // Share of the specular highlight that lamps (every light but the sun or moon) leave on the road, 1 = the engine's own.
+// Also the share of the Low preset's own lamp streaks (the road_light path below).
 // On a rougher damp film a strong lamp head draws a wide streak that clips to white, as bright as the lamp itself.
 uniform float lamp_glint : hint_range(0.0, 1.0) = 1.0;
 // Lowest roughness the lamps' highlight is drawn with (0 = the surface's own). The polished patches and the pools gave each
@@ -592,7 +593,7 @@ void fragment() {
 			float cut = mix(0.55, smoothstep(0.42, 0.56, nb), 1.0 - smoothstep(50.0, 110.0, cd));
 			float fleck = step(0.9, hash12(floor(wp / 0.07))) * (1.0 - smoothstep(5.0, 14.0, cd));  // near sparkle only: no far aliasing
 			float brk_l = mix(clamp(glint, 0.5, 1.6) * (mix(0.08, 1.8, cut) + fleck * 2.0), 1.0, puddle * 0.5);
-			EMISSION += acc * road_light_gain * fres_l * brk_l * mix(patchy, 1.0, puddle) * wetness * ao;
+			EMISSION += acc * road_light_gain * lamp_glint * fres_l * brk_l * mix(patchy, 1.0, puddle) * wetness * ao;  // lamp_glint: the Low road's lamp streaks take the track's share too
 		}
 	}
 	EMISSION += ALBEDO * bounce_fill * (1.0 - wetness);
