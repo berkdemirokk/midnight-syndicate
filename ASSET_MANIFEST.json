@@ -3159,7 +3159,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 14134564,
-      "sha256": "97aa71bdb8012c993ddcd70dfba55e155207e217754ef2433b098be16e8bff96",
+      "sha256": "6ec0b9cfce7fa380aca93f6d2577d3e27946d251293b82e96b019a08c3e89792",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -6037,7 +6037,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 14746772,
-      "sha256": "f226bef2cce8322db47cb273ce417de3e7e6e41667eb382d094d00ac3404509a",
+      "sha256": "7649af4cb4ec1764fc260f456a0242bb7ac1902967693485d36f693c604fb0de",
       "test_result": "pass",
       "added": "2026-11-28",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -26598,8 +26598,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 89797,
-      "sha256": "3c769b9b35b66dfd3c22dd43a0e550ca0054147adcbcbc961dcb7e3920aa6fd2",
+      "bytes": 87192,
+      "sha256": "fa35836b75b680b23163a2927497d2e6d3f843300dde61d7a9b7e1d5cf3473cb",
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26832,8 +26832,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 96311,
-      "sha256": "46a281f33507adf8660aef655854358815adaee0cc182ab38a7a723f73667006",
+      "bytes": 95576,
+      "sha256": "9c5f0848c69fe711398259b2ed3d190e1efc27ea3b3864d92d8a5f5184b128a9",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"
@@ -26949,8 +26949,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 94940,
-      "sha256": "15281bedecf6854832ca593723a03bc1f7c359e80dc318c68aa2a500503e7931",
+      "bytes": 94053,
+      "sha256": "addf312512eb10b776416dde86bc17a7fed2e485979cc342c8d711d4078346aa",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "world-space road AO (B35), assets_src/pipeline/bake_road_ao_world.py; test_road_ao_world"

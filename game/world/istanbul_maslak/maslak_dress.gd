@@ -95,6 +95,8 @@ func _build() -> void:
 	_flush()
 	_glass_impostors()
 	stats["paved_ground"] = MaterialLibrary.pave_ground(get_parent())
+	_tunnel_look()
+	_tower_glass_fronts()
 	_skyline_ring(layout)
 	_wet_streaks()
 	stats["tier"] = _tier
@@ -119,6 +121,66 @@ func _grid_add(p: Vector2) -> void:
 	if not _grid.has(c):
 		_grid[c] = []
 	(_grid[c] as Array).append(p)
+
+
+## The underpass (structure_* with a M_TunnelLight surface): the ceiling concrete read as beige plywood and the light strip as
+## black and white dashes (the dash run direction is one global vector, wrong for this bend). Neutral grey concrete, and a
+## continuous lit strip (a dash longer than its period is always on). Copies, so other districts keep the shared materials.
+func _tunnel_look() -> void:
+	var grey := StandardMaterial3D.new()
+	var src: Material = MaterialLibrary.get_material("M_Concrete_Wall", "")
+	if src is StandardMaterial3D:
+		grey = (src as StandardMaterial3D).duplicate() as StandardMaterial3D
+	grey.albedo_texture = null
+	grey.albedo_color = Color(0.13, 0.135, 0.145)  # 0.3: the lamps burnt white holes into the ceiling
+	grey.roughness = 0.92
+	var strip: ShaderMaterial = null
+	var n: int = 0
+	for node: Node in get_parent().find_children("structure_*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var is_tunnel: bool = false
+		for i: int in mi.mesh.get_surface_count():
+			var m0: Material = mi.get_active_material(i)
+			is_tunnel = is_tunnel or (m0 != null and m0.resource_name == "M_TunnelLight")
+		if not is_tunnel:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(i)
+			if m == null:
+				continue
+			if m.resource_name == "M_Concrete_Wall":
+				mi.set_surface_override_material(i, grey)
+			elif m.resource_name == "M_TunnelLight" and m is ShaderMaterial:
+				if strip == null:
+					strip = (m as ShaderMaterial).duplicate() as ShaderMaterial
+					strip.set_shader_parameter("lit_m", 10.0)
+					strip.set_shader_parameter("period_m", 0.5)
+					strip.set_shader_parameter("energy", float(strip.get_shader_parameter("energy")) * 0.4)  # a continuous strip is a third more lit area, and the bloom made it a white sky
+				mi.set_surface_override_material(i, strip)
+		n += 1
+	stats["tunnel_meshes"] = n
+
+
+## The tall first-row towers' LOD0 and LOD1 meshes carry big blank M_Concrete_* wall surfaces (streaked slabs, no window,
+## 2026-12-15 frames at 18, 22 and 46 s): the podium's side walls are nothing else up to 13 m. Those surfaces take the same
+## curtain-wall glass as the LOD2 batches (one material per mesh).
+func _tower_glass_fronts() -> void:
+	var tr: Node = get_parent()
+	var n: int = 0
+	for node: Node in tr.find_children("LOD0*", "MeshInstance3D", true, false) + tr.find_children("LOD1*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi == null or mi.mesh == null or mi.mesh.get_aabb().size.y < 40.0:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_active_material(i)
+			if m != null and m.resource_name.begins_with("M_Concrete"):
+				if not _glass_by_mesh.has(mi.mesh):
+					_glass_by_mesh[mi.mesh] = _glass_material(mi.mesh.get_aabb())
+				mi.set_surface_override_material(i, _glass_by_mesh[mi.mesh])
+				n += 1
+	stats["glass_fronts"] = n
 
 
 ## true when no layout prop stands within r metres of p

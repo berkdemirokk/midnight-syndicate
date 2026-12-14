@@ -1090,6 +1090,7 @@ func _street_hooks(mmi: MultiMeshInstance3D, mesh_name: String, cat: String) -> 
 	elif mesh_name.begins_with("glowpool") or mesh_name.begins_with("glowwall"):
 		mmi.material_override = _soft_material("glow" if mesh_name.begins_with("glowpool") else "glow_wall")
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visible = time_of_day != "day"  # an additive lamp glow is a night card: by day it drew an orange disc on the wall
 	elif cat.begins_with("signal_") and mesh_name.begins_with("signal_lens_"):
 		var colour: int = ["red", "amber", "green"].find(mesh_name.trim_prefix("signal_lens_"))
 		if colour >= 0:
