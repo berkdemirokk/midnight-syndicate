@@ -82,8 +82,8 @@ static func _floor(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("concrete_normal_strength", 0.2)
 	m.set_shader_parameter("roughness_base", 0.42)  # sealed concrete
 	m.set_shader_parameter("rough_var", 0.25)
-	m.set_shader_parameter("reflection_strength", 2.7)  # Medium and High draw the planar mirror anyway; until 2026-12-14 only the patch under the car showed it
-	m.set_shader_parameter("reflection_smear", 0.014)
+	m.set_shader_parameter("reflection_strength", 2.2)  # Medium and High draw the planar mirror anyway; until 2026-12-14 only the patch under the car showed it
+	m.set_shader_parameter("reflection_smear", 0.019)
 	m.set_shader_parameter("reflection_cap", 0.5)
 	m.set_shader_parameter("pool_radius", 7.0)
 	m.set_shader_parameter("fade_start", 14.0)
