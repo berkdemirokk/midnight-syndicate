@@ -30,8 +30,8 @@ direction on the car is a direction in the probe's picture. Two facts decide eve
 
 The four views are fitted per car and per screen size by `garage_framing.gd`. Measured: pitch 4 to 6
 degrees; the camera stands at bearing 180 (front), 90 (side), 26 to 72 (rear 3/4) and 237 to 254
-(overview), where 0 is behind the car and 90 is its right. Round 1 and the first passes of this round
-assumed other angles and lit the wrong places. The far sides of the four views carry no wide light
+(overview), where 0 is behind the car and 90 is its right. The first passes of this round assumed
+other angles and lit the wrong places. The far sides of the four views carry no wide light
 now, only thin strips, which can draw a line but cannot flood a panel.
 
 A headless predictor (the real garage scene, the fitted poses, a software raster of each LOD0 body
@@ -102,7 +102,8 @@ the wing crowns and across the bonnet, bright rims against dark tyres. What it l
 model has no headlamp units. It has two small lamp pods low at the nose corners (they now glow
 through their glass covers) and a thin strip; the large shapes on the wings are vent panels, not
 lamps, and are black now instead of pale grey. Headlamps with real depth need modelling, which this
-lane did not do. The default navy is very dark: with the HUD on, where the car is small, the body
+lane did not do. The central intake is still a black void: the model has no grille or duct inside
+it, and the liner only stops the floor from showing through. The default navy is very dark: with the HUD on, where the car is small, the body
 reads close to black with highlight lines. The bonnet highlights follow the mesh's shading and are
 slightly uneven. In the race frame the bonnet still clips to white under the sun, as at baseline
 (the race look was left alone); the splitter is dark there too.
@@ -127,8 +128,8 @@ and the silver bonnet of the baseline are gone. The best of the four. What it la
 faceted, and reflections break into shards along its creases in the side views. That is the mesh.
 
 **Ironclad (regression).** Deeper blue. The highlight along the shoulder wobbles with the mesh. The
-chrome bumper is harder than at baseline: black on top, white on its face, with a step in tone where
-the unlit corner of the probe floor ends. The paint is better, the bumper is not.
+chrome bumper is harder than at baseline: black on top, white on its face, with a step in tone near
+its middle, most likely where the unlit corner of the probe floor ends. The paint is better, the bumper is not.
 
 **Flux R (regression).** Richer yellow with a fall from shoulder to sill instead of an even pale
 yellow; the black bonnet stripes are black again. The front wing still shows blotchy shading in the
@@ -150,8 +151,8 @@ under the lift in some front frames and crosses nothing.
   seen at a flat angle still mirrors the lit floor as a pale sheen, for example in the close-up pose
   from the front left.
 - `PAINT_CLEAR` went back to 0.35 rather than being proven at 0.5: the baseline close-up showed the
-  blotches on the Aurelion's bonnet at 0.5. The main menu frame of the final pass was looked at and
-  is clean. The optional "metallic" finish (`FINISH_PARAMS`) still sets clearcoat 0.5; that value is
+  blotches on the Aurelion's bonnet at 0.5. The main menu frame of the final pass (1920x1080) was
+  looked at and shows no blotches. The optional "metallic" finish (`FINISH_PARAMS`) still sets clearcoat 0.5; that value is
   older than round 1 and was not rendered in this round.
 - The probe bank's ramp image is `FORMAT_L8`, which the renderer has no sRGB version of, so its ramp
   is read as linear light. It was judged as rendered and left; the probe floor uses `FORMAT_RGB8`.
