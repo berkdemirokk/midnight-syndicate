@@ -114,6 +114,7 @@ All are P2 unless marked: they can ship documented, and each lowers the quality 
 | Driving | Being caught by the police was never seen in a race of the test driver. Traffic contact is frequent. Drift thresholds were not tested with people. |
 | Audio | Engine pitch follows the engine speed loosely: in the measured race 58 % of the frames are within 60 cents, in the chase 43 %. Light hits are masked by the engine (0.6 dB below it). Music is quiet (8.5 dB below the engine). The sound set is small. |
 | Content | 33 of the 73 events use the Bosphorus track. Weather and modes vary little. |
+| Menus | The pictures on the career cards were taken on 2 December, before the present look (pink trees and a purple sunset on the Bosphorus). New ones are 21 small files from the capture harness; found after the freeze, so left for 1.0.1. |
 | Menus | Career list: long event names are cut in the list and the unlock sentence is about 6 pt high on the smallest phone. A tap shows both in full. |
 | Menus | Red marks the selected item on some screens and lime on others; on the career screen red also means locked and next. |
 | Menus | Results screen: the retry icon sits nearer to the wrong word, and TEKRAR / TEKRAR İZLE look alike (same in Spanish and Catalan). |

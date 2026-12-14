@@ -38,6 +38,8 @@ func _run() -> void:
 	var kinds: Dictionary = {}
 	var t0: int = Time.get_ticks_msec()
 	for f: String in files:
+		if DisplayServer.get_name() != "headless":
+			break  # window run: the races only; all files in one go, without a frame in between, fill 7 GB of video memory
 		var p: String = f.trim_suffix(".remap").trim_suffix(".import")
 		var ext: String = p.get_extension()
 		if ext not in ["tscn", "scn", "tres", "res", "glb", "png", "jpg", "ogg", "wav", "ttf", "otf", "svg", "gdshader", "hdr", "exr", "gd", "gltf", "webp"]:
@@ -94,9 +96,13 @@ func _race(key: String, id: String, ev: Script) -> void:
 	var limit: int = 60 * 40
 	var started: bool = false
 	var f: int = 0
+	var resumes: int = 0
 	while f < limit:
 		await process_frame
 		f += 1
+		if paused:  # a window that loses the focus pauses the race, and only RESUME goes on: press it, as a player does
+			resumes += 1
+			(scene.get("pause_menu") as Object).call("resume")
 		var rm: Object = scene.get("race")
 		if rm != null and float(rm.get("race_time")) > 4.0:
 			started = true
@@ -105,7 +111,7 @@ func _race(key: String, id: String, ev: Script) -> void:
 	var pl: Node3D = scene.get("player")
 	var tr: Node = scene.get("track")
 	var kmh: float = float(pl.get("speed_kmh")) if pl != null else -1.0
-	print("[PACK] race %-26s %-24s started=%s frames=%d cars=%d player_kmh=%.0f track=%s" % [key, id, started, f, cars.size(), kmh, tr.scene_file_path.get_file() if tr != null else "none"])
+	print("[PACK] race %-26s %-24s started=%s frames=%d cars=%d player_kmh=%.0f track=%s%s" % [key, id, started, f, cars.size(), kmh, tr.scene_file_path.get_file() if tr != null else "none", " focus_pauses=%d" % resumes if resumes > 0 else ""])
 	if not started:
 		_fail("race did not start: " + id)
 	elif kmh < 20.0:
