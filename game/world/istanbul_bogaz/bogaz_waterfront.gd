@@ -35,7 +35,7 @@ const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.2, "night": 1.0}  ## s
 ## (_tune_fronts, _grade_track). Only uniforms with neutral defaults that nothing else writes, so no other value is overwritten.
 ## Street fronts (photo_facade / storefront_glass emit_gain, emit_warmth): the night pictures and the street wash are sodium
 ## orange and the row glowed at 0.7 of its night level at sunset. [gain, warmth]
-const FRONT_LIGHT: Dictionary = {"sunset": [0.22, 0.6], "night": [0.7, 0.5]}
+const FRONT_LIGHT: Dictionary = {"sunset": [0.22, 0.6], "night": [0.6, 0.3]}  # night 0.7 / 0.5 until the fine tune: the restaurant row still read orange-amber, 7 to 8 % of it at the clip point
 const FRONT_WHITE: Vector3 = Vector3(1.0, 0.8, 0.58)  ## linear: the warm white the street light is pulled toward
 const FRONT_NODE: String = "StreetFronts"
 const FRONT_SHADERS: PackedStringArray = ["res://world/street_fronts/photo_facade.gdshader", "res://world/street_fronts/storefront_glass.gdshader"]
