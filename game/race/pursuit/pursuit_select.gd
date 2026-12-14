@@ -13,6 +13,7 @@ var _selected: String = ""
 var _cards: Dictionary = {}  ## event id -> Button
 var _d_name: Label
 var _d_rules: Label
+var _d_how: Label
 var _d_best: Label
 var _d_mult: Label
 var _d_caption: Label
@@ -48,6 +49,7 @@ func _ready() -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_stretch_ratio = 3.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 20  # a finger drag that starts on a card scrolls the list (UX-02)
 	body.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
@@ -59,6 +61,7 @@ func _ready() -> void:
 		b.name = "Run_" + id
 		b.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h() * 1.15, MSTheme.px(MSTheme.TYPE_TITLE + MSTheme.TYPE_LABEL + MSTheme.SP_XL)))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.mouse_filter = Control.MOUSE_FILTER_PASS  # the press also reaches the ScrollContainer, so a drag scrolls
 		b.disabled = not GameState.is_event_unlocked(id)
 		_fill_card(b, id)
 		b.set_meta("event_id", id)
@@ -67,8 +70,8 @@ func _ready() -> void:
 		MSTheme.press_feedback(b)
 		_list.add_child(b)
 		_cards[id] = b
-		if first_open.is_empty() and not b.disabled:
-			first_open = id
+		if not b.disabled and (first_open.is_empty() or EventCatalog.reward_multiplier(id) < EventCatalog.reward_multiplier(first_open)):
+			first_open = id  # the easiest open run (lowest reward multiplier) is preselected, not the hardest one
 	var panel := PanelContainer.new()
 	panel.name = "Detail"
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -103,6 +106,10 @@ func _build_detail(panel: PanelContainer) -> void:
 	_d_best = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
 	_d_best.name = "DetailBest"
 	col.add_child(_d_best)
+	_d_how = MSTheme.make_label(I18n.t("pursuit.how"), "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	_d_how.name = "DetailHow"
+	_d_how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_d_how)  # fills the empty middle of the panel: how a run is won
 	var fill := Control.new()
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(fill)

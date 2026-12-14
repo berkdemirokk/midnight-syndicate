@@ -1413,14 +1413,16 @@ static func fmt_time(seconds: float) -> String:
 	return "%02d:%02d.%02d" % [m, s, c]
 
 
-## Thousands grouped with a space: 1240 -> "1 240".
+## Thousands grouped with a space: 1240 -> "1 240"; Turkish groups with a dot, "1.240", for REP, XP and cash alike (UX-10:
+## the wallet showed REP as "1 339" next to cash as "262.232").
 static func group_int(v: int) -> String:
 	var digits: String = str(absi(v))
 	var out: String = ""
+	var sep: String = "." if Settings.language == "tr" else " "
 	var n: int = digits.length()
 	for i: int in n:
 		if i > 0 and (n - i) % 3 == 0:
-			out += " "
+			out += sep
 		out += digits[i]
 	return ("-" if v < 0 else "") + out
 
@@ -1428,7 +1430,4 @@ static func group_int(v: int) -> String:
 ## Cash as "$12 345" (English) or "₺12.345" (Turkish): the garage.money key holds the mark, Turkish groups with a dot.
 ## Display only, the amount is the same number in every language.
 static func money(v: int) -> String:
-	var digits: String = group_int(v)
-	if Settings.language == "tr":
-		digits = digits.replace(" ", ".")
-	return I18n.t("garage.money").replace("%d", digits)
+	return I18n.t("garage.money").replace("%d", group_int(v))

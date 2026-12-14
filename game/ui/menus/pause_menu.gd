@@ -17,6 +17,7 @@ const BUTTON_W: float = 520.0
 const RESUME_W: float = 460.0
 const GAP_PX: int = 16
 const RULE_H: float = 4.0
+const CONFIRM_S: float = 3.0  ## RESTART and QUIT TO MENU ask once: the same button turns into the question for this long
 
 var _open: bool = false
 var _column: VBoxContainer
@@ -31,6 +32,8 @@ var _reset_btn: Button = null
 var _note: Label = null
 var _keeps_running: bool = false  ## online race: the clock does not stop
 var _text_nodes: Array = []
+var _asking: Button = null  ## the button that shows its question now (a second press does the action)
+var _ask_gen: int = 0
 
 
 func _ready() -> void:
@@ -81,10 +84,10 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = MSTheme.px(MSTheme.SP_XL)
 	_column.add_child(gap)
-	_restart_btn = _button("pause.restart", _on_restart)
+	_restart_btn = _button("pause.restart", _on_restart, true)
 	_reset_btn = _button("pause.reset", _on_reset)
 	_settings_btn = _button("pause.settings", _on_settings)
-	_quit_btn = _button("pause.quit", _on_quit)
+	_quit_btn = _button("pause.quit", _on_quit, true)
 	_quit_btn.theme_type_variation = &"GhostButton"  # leaving the race is the quietest choice
 
 	_note = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.MUTED)
@@ -118,17 +121,53 @@ func _ready() -> void:
 	_refresh_text()
 
 
-func _button(key: String, handler: Callable) -> Button:
+func _button(key: String, handler: Callable, ask: bool = false) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(MSTheme.px(BUTTON_W), MSTheme.button_h())
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.pressed.connect(handler)
+	if ask:  # a wrong tap must not lose the race (UX-09): the first press asks, the second acts
+		b.pressed.connect(_ask.bind(b, handler))
+		b.focus_exited.connect(_disarm)
+	else:
+		b.pressed.connect(handler)
 	MSTheme.press_feedback(b)
 	_column.add_child(b)
 	_text_nodes.append([b, key])
 	return b
+
+
+func _ask(b: Button, handler: Callable) -> void:
+	if _asking == b:
+		_disarm()
+		handler.call()
+		return
+	_disarm()
+	_asking = b
+	_ask_gen += 1
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, MSTheme.DANGER)
+	_refresh_text()
+	var gen: int = _ask_gen
+	get_tree().create_timer(CONFIRM_S, true, false, true).timeout.connect(func() -> void:
+		if gen == _ask_gen:
+			_disarm())
+
+
+## Back to the plain label (time up, focus moved, menu closed or language changed).
+func _disarm() -> void:
+	if _asking == null:
+		return
+	var b: Button = _asking
+	_asking = null
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.remove_theme_color_override(c)
+	_refresh_text()
+
+
+func is_asking() -> bool:
+	return _asking != null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -149,6 +188,7 @@ func pause() -> void:
 		return
 	_open = true
 	visible = true
+	_disarm()
 	get_tree().paused = not _keeps_running
 	MusicPlayer.get_instance().duck(-8.0)
 	_resume_btn.grab_focus()
@@ -160,6 +200,7 @@ func resume() -> void:
 		return
 	_open = false
 	visible = false
+	_disarm()
 	get_tree().paused = false
 	MusicPlayer.get_instance().unduck()
 	resumed.emit()
@@ -169,7 +210,7 @@ func _refresh_text() -> void:
 	_title.text = I18n.t("pause.title")
 	_note.text = I18n.t("pause.online_note")
 	for pair: Array in _text_nodes:
-		(pair[0] as Button).text = I18n.t(pair[1])
+		(pair[0] as Button).text = I18n.t(pair[1] + (".ask" if pair[0] == _asking else ""))
 
 
 func _on_settings_changed(section: String) -> void:

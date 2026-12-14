@@ -68,3 +68,45 @@ func test_results_screen_shows_the_evade_bonus() -> void:
 	sub = (screen.get("_subtitle") as HudText).text
 	check(not sub.contains(I18n.t("pursuit.evade") % 1200), "no evade line without a bonus (%s)" % sub)
 	await cleanup([screen as Node])
+
+
+## UX-11 (2026-12-14): the select opens on the easiest open run, and the detail panel says how a run is won.
+func test_select_preselects_the_easiest_run_and_explains_the_escape() -> void:
+	var saved_path: String = GameState.save_path
+	var saved_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	GameState.open_profile("user://test_pursuit_menu.json")  # a temporary profile, never the player's save
+	GameState.reset_profile()
+	var easiest: String = ""
+	for id: String in PursuitSelect.run_ids():
+		if GameState.is_event_unlocked(id) and (easiest.is_empty() or EventCatalog.reward_multiplier(id) < EventCatalog.reward_multiplier(easiest)):
+			easiest = id
+	check(easiest == "pursuit_wharf_escape", "the easiest unlocked run is the wharf escape, got %s" % easiest)
+	for lang: String in ["tr", "en", "es", "ca"]:
+		Settings.set_language(lang)
+		for phone: bool in [true, false]:
+			MSTheme.set_phone(phone)
+			var screen: PursuitSelect = (load(SELECT) as PackedScene).instantiate() as PursuitSelect
+			screen.nav = func(_s: String, _p: Dictionary) -> void: pass
+			var sv := SubViewport.new()
+			sv.size = Vector2i(1920, 1080)
+			sv.disable_3d = true
+			tree.root.add_child(sv)
+			sv.add_child(screen)
+			await frames(4)
+			check(screen._selected == easiest, "%s: the select opens on %s, not %s" % [lang, easiest, screen._selected])
+			var how: Label = screen.find_child("DetailHow", true, false) as Label
+			check(how != null and how.text == I18n.t("pursuit.how") and how.text.length() > 40, "%s: the detail panel has the escape line" % lang)
+			if how != null:
+				check(how.get_visible_line_count() == how.get_line_count() and how.get_line_count() <= 6, "%s %s: the escape line is shown whole in %d lines" % [lang, "phone" if phone else "desktop", how.get_line_count()])
+				var panel: Control = screen.find_child("Detail", true, false) as Control
+				check(panel.get_global_rect().grow(1.0).encloses(how.get_global_rect()), "%s: the escape line lies inside the panel" % lang)
+			sv.queue_free()
+			await frames(2)
+	MSTheme.set_phone(false)
+	Settings.set_language("en")
+	for p: String in ["user://test_pursuit_menu.json", "user://test_pursuit_menu.json.bak", "user://test_pursuit_menu.json.tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	GameState.open_profile(saved_path)
+	Settings.autosave = saved_autosave

@@ -17,6 +17,8 @@ const SEG_GAP_PX: float = 6.0
 const SCALE_MIN: float = 0.6  ## phone landscape (about 390 px high) keeps the gauges readable and on screen
 const SCALE_MAX: float = 1.25
 const BANNER_Y_K: float = 0.36  ## banner height on the screen: above the road ahead and the phone speed digits, under the gauges
+const HEAT_Y_PX: float = 214.0  ## heat segments, under the gauge captions (they ended at about 198 and the segments started at 200)
+const HINT_Y_PX: float = 238.0  ## the hiding-spot hint, under the heat segments
 const SKEW_PX: float = 4.0  ## segment lean: the top edge sits this far right of the bottom edge
 const BUST_COLOUR: Color = MSTheme.DANGER
 const ESCAPE_COLOUR: Color = MSTheme.GO
@@ -67,12 +69,13 @@ func _init() -> void:
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.draw.connect(_draw_panel)
 	add_child(_panel)
-	_hint = Label.new()  # hiding spot hint: bottom centre, clear of the heat line, goal and gauges
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.offset_top = -150.0
-	_hint.offset_bottom = -120.0
+	_hint = Label.new()  # hiding spot hint: top centre under the heat segments, high above the car and its exhaust flames
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_hint.offset_top = HINT_Y_PX * _type_scale
+	_hint.offset_bottom = _hint.offset_top + 30.0 * _type_scale
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_font_override("font", MSTheme.font("tracked"))
 	_hint.add_theme_font_size_override("font_size", roundi(22.0 * _type_scale))
 	_hint.add_theme_color_override("font_color", ESCAPE_COLOUR)
 	_hint.visible = false
@@ -145,6 +148,12 @@ func set_gauges(bust: float, escape: float, dots: PackedVector2Array) -> void:
 	_panel.queue_redraw()
 
 
+## The radar disc's box on a screen of size sz: it starts right of the notch or Dynamic Island, like the race HUD frame.
+static func radar_rect(sz: Vector2) -> Rect2:
+	var ru: float = clampf(sz.y / 1080.0, SCALE_MIN, SCALE_MAX)
+	return Rect2(RADAR_POS * ru + Vector2(MSTheme.safe_insets().x, 0.0), Vector2.ONE * RADAR_RADIUS_PX * ru * 2.0)
+
+
 func _draw_panel() -> void:
 	if _heat_now <= 0:
 		return
@@ -161,14 +170,14 @@ func _draw_panel() -> void:
 	var total: float = float(_heat_max) * seg_w + float(_heat_max - 1) * SEG_GAP_PX * u
 	for i: int in _heat_max:
 		var x0: float = cx - total * 0.5 + float(i) * (seg_w + SEG_GAP_PX * u)
-		var y0: float = 200.0 * u  # below the gauge captions
+		var y0: float = HEAT_Y_PX * u  # below the gauge captions
 		var poly := PackedVector2Array([Vector2(x0 + lean, y0), Vector2(x0 + seg_w + lean, y0),
 			Vector2(x0 + seg_w, y0 + seg_h), Vector2(x0, y0 + seg_h)])
 		_panel.draw_colored_polygon(poly, seg_col if i < _heat_now else EMPTY_SEG_COLOUR)
 	_bar(Vector2(cx - (12.0 + BAR_W_PX) * u, 164.0 * u), _bust, BUST_COLOUR, I18n.t("pursuit.gauge.bust"))
 	_bar(Vector2(cx + 12.0 * u, 164.0 * u), _escape, ESCAPE_COLOUR, I18n.t("pursuit.gauge.escape"))
 	var r: float = RADAR_RADIUS_PX * ru
-	var centre: Vector2 = RADAR_POS * ru + Vector2(r, r)
+	var centre: Vector2 = radar_rect(sz).get_center()
 	_panel.draw_circle(centre, r, RADAR_BG)
 	_panel.draw_arc(centre, r, 0.0, TAU, 48, RADAR_RING, 2.0 * ru)
 	var arrow: float = ru
