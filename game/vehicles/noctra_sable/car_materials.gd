@@ -269,6 +269,34 @@ static func set_paint(car: Node, colour: Color) -> void:
 				sm.set_shader_parameter("albedo", colour)
 
 
+## Dark paint in the garage (directive #036): the fill a dark paint needs, written into the paint. A navy metallic keeps
+## 30 % of its diffuse light and its albedo is 0.04 linear at best, so under the garage's lights the flank is black with a
+## few highlights, and a real fill strong enough to show the hue would turn the tyres, the trim and the rims of the same
+## car grey (a light cannot be told to light the paint alone). A dome fill on the paint's own colour is an emission: the
+## paint times a gain, capped so its brightest channel ends at PAINT_FLOOR. No glint, so no white bonnet; black stays
+## black (twice next to nothing); a paint that is bright enough by itself (red, silver, white) gets none.
+const PAINT_FLOOR: float = 0.035  ## linear, the paint's brightest channel
+const PAINT_FLOOR_GAIN: float = 2.0  ## at most this many times the paint's own linear colour
+const PAINT_FLOOR_FADE: Vector2 = Vector2(0.05, 0.25)  ## the paint's brightest linear channel: the whole floor below x, none above y
+
+
+static func paint_floor(colour: Color) -> Color:
+	var lin: Color = colour.srgb_to_linear()
+	var top: float = maxf(lin.r, maxf(lin.g, lin.b))
+	if top <= 0.0:
+		return Color.BLACK
+	var k: float = minf(PAINT_FLOOR_GAIN, PAINT_FLOOR / top) * (1.0 - smoothstep(PAINT_FLOOR_FADE.x, PAINT_FLOOR_FADE.y, top))
+	return Color(lin.r * k, lin.g * k, lin.b * k).linear_to_srgb()
+
+
+## Garage: call after the paint is set or changed (the floor follows the paint's colour).
+static func set_paint_floor(car: Node) -> void:
+	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void:
+		var glow: Color = paint_floor(m.albedo_color)
+		m.emission_enabled = glow.v > 0.0
+		m.emission = glow)
+
+
 ## Paint finishes (owner 2026-12-12): "gloss" is the car's own paint untouched; "metallic" and "matte" overwrite metallic /
 ## roughness / clear coat on the paint surfaces. The first call keeps the originals in meta, so gloss restores them exactly.
 const FINISHES: PackedStringArray = ["gloss", "metallic", "matte"]

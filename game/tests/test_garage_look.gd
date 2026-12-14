@@ -29,6 +29,19 @@ func test_studio_stage() -> void:
 	await cleanup([s])
 
 
+## Directive #036: in the garage a dark paint keeps a floor of its own colour (an emission: no glint, so no white
+## bonnet), a paint that is bright enough gets none, black stays near black.
+func test_dark_paint_floor() -> void:
+	var navy: Color = CarMaterials.paint_floor(Color(0.035, 0.13, 0.22))  # the Aurelion's factory paint
+	var top: float = navy.srgb_to_linear().b
+	check(navy.b > navy.g and navy.g > navy.r, "the floor of a navy is navy (%s)" % navy)
+	check(top > 0.02 and top <= CarMaterials.PAINT_FLOOR + 0.001, "the navy's floor reaches the level and stops there (%.3f)" % top)
+	for bright: Color in [Color(0.93, 0.92, 0.88), Color(0.75, 0.75, 0.77), Color(0.8, 0.1, 0.08), Color(0.95, 0.75, 0.1)]:
+		check(CarMaterials.paint_floor(bright).v == 0.0, "a bright paint takes no floor (%s)" % bright)
+	check(CarMaterials.paint_floor(Color(0.03, 0.03, 0.03)).v < 0.08, "black stays near black")
+	check(CarMaterials.paint_floor(Color.BLACK) == Color.BLACK, "pure black: no division by zero")
+
+
 func test_garage_dressed() -> void:
 	var old_path: String = GameState.save_path
 	var old_profile: Dictionary = GameState.profile.duplicate(true)

@@ -266,6 +266,7 @@ func reset_view() -> void:
 func preview_paint(c: Color) -> void:
 	if car != null:
 		CarMaterials.set_paint(car, c)
+		CarMaterials.set_paint_floor(car)
 
 
 ## Applies and saves the paint for the car.
@@ -476,6 +477,7 @@ func _spawn_car() -> void:
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	CarMaterials.set_finish(car, GameState.get_paint_finish(car_id))
+	CarMaterials.set_paint_floor(car)  # a dark paint keeps a floor of its own colour (directive #036)
 	CarMaterials.add_shell_liner(car)
 	# No studio photo pass on the paint here (the main menu keeps its own): its thresholded softboxes were small hot shapes
 	# that wobbled over the panels as the stand turned, and it was one more pass over the body. The probe carries the gloss.
