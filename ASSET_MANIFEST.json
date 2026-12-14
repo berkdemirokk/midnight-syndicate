@@ -14931,7 +14931,7 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 2177076,
-      "sha256": "385d810a256104f060e646e9e560e1f99bce0e3775a68053cd7a884c16e100fd",
+      "sha256": "0a39989cb9662b7a9f703e334e77dd13633fab00178303c5786abc54cc48926b",
       "test_result": "pass",
       "added": "2026-11-29",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29."

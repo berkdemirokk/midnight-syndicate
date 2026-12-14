@@ -45,7 +45,8 @@ func run() -> void:
 			await cap.shot("%s_l%d" % [id, lod])
 			if quick:
 				continue
-			_aim_at(_eye(centre, 8.0, 172.0, 14.0), centre)
+			var tail_c: Vector3 = Vector3(centre.x, centre.y - 0.15, box.position.z + 0.3)
+			_aim_at(_eye(tail_c, 3.6, 165.0, 12.0), tail_c)
 			await cap.wait_frames(SHOT_SETTLE_FRAMES)
 			await cap.shot("%s_tail_l%d" % [id, lod])
 		_cam.fov = 50.0
