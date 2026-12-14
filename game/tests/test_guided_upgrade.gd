@@ -58,6 +58,8 @@ func test_guided_badge_on_phone_card() -> void:
 		for part: String in rows:
 			var badge: Control = (rows[part] as Dictionary)["badge"]
 			var shown: bool = badge.visible and badge.modulate.a > 0.5
+			var pill: StyleBoxFlat = (((rows[part] as Dictionary)["cta"] as Control).get_parent() as Control).get_theme_stylebox("panel") as StyleBoxFlat
+			check((pill.bg_color == MSTheme.ACCENT) == (part == guided), "only the guided part has a solid BUY (%s, phone %s)" % [part, phone])
 			check(shown == (phone and part == guided), "%s ribbon on %s: shown=%s" % ["phone" if phone else "desktop", part, shown])
 			if phone:
 				check(badge.visible, "phone %s card reserves the ribbon's height" % part)

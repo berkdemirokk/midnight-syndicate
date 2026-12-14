@@ -473,6 +473,13 @@ func car_action() -> bool:
 	return false
 
 
+## RACE takes the car on screen when the player owns it, not the one selected before.
+func _on_race_pressed() -> void:
+	if GameState.get_selected_car() != car_id:
+		GameState.select_car(car_id)  # refuses a car that is not owned
+	Router.goto(RACE_SCENE)
+
+
 func _spawn_car() -> void:
 	var packed: PackedScene = load(CarCatalog.scene_path(car_id)) as PackedScene
 	car = packed.instantiate() as CarLod
@@ -725,7 +732,7 @@ func _build_hud() -> void:
 	$UI.add_child(_hud)
 	_hud.back_pressed.connect(func() -> void: Router.goto(MAIN_MENU))
 	_hud.screen_changed.connect(func(_screen: String) -> void: _glide_s = RECT_GLIDE_S)
-	_hud.race_pressed.connect(func() -> void: Router.goto(RACE_SCENE))
+	_hud.race_pressed.connect(_on_race_pressed)
 	_hud.view_pressed.connect(go_view)
 	_hud.paint_previewed.connect(preview_paint)
 	_hud.paint_committed.connect(commit_paint)

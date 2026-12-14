@@ -99,6 +99,26 @@ func test_paint_has_no_studio_photo_pass() -> void:
 	_restore(old)
 
 
+## The four bars sweep to the values of the car on screen, also while the last car's count-up is still running.
+func test_stat_bars_end_on_the_shown_car() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var g: Variant = _spawn_garage()
+	await frames(4)
+	var hud: GarageHud = g.get_hud() as GarageHud
+	var ids: PackedStringArray = CarCatalog.garage_ids()
+	for id: String in [ids[ids.size() - 1], ids[0], ids[5]]:
+		g.show_car(id)
+		await frames(6)
+	await frames(150)
+	for s: String in GarageHud.STATS:
+		var want: float = float(((hud.get("_prev_stat") as Dictionary)[s] as Array)[0])
+		var got: float = ((hud.get("_bars") as Dictionary)[s] as ProgressBar).value
+		check(absf(got - want) < 0.01, "%s bar ends at %.3f, the car has %.3f" % [s, got, want])
+	(g as Node).queue_free()
+	await frames(2)
+	_restore(old)
+
+
 ## The garage keeps the studio's glow: the race presets (on at every preset, up to 0.8) hazed the roof line on High
 ## and paid a full-screen pass on Low and the phone.
 func test_glow_is_the_studios() -> void:

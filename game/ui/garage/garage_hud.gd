@@ -679,6 +679,7 @@ func _build_strip(ins: Vector4) -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 20  # a finger drag that starts on a card moves the strip
 	row.add_child(scroll)
 	_strip_scroll = scroll
 	scroll.resized.connect(_fit_cards)
@@ -818,6 +819,7 @@ func _arrow(kind: String, node_name: String, dir: int) -> Button:
 func _strip_card(id: String) -> void:
 	var b := Button.new()
 	b.name = "Card_" + id
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # the press also reaches the strip, so a drag moves it
 	b.custom_minimum_size = Vector2(_card_min_w(), _card_h())
 	b.focus_mode = Control.FOCUS_ALL
 	b.clip_contents = true
@@ -1733,7 +1735,7 @@ func play_select_entrance() -> void:
 	_class_badge.scale = Vector2(1.2, 1.2)
 	var targets: Dictionary = {}
 	for s: String in STATS:
-		targets[s] = (_bars[s] as ProgressBar).value
+		targets[s] = float((_prev_stat[s] as Array)[0]) if _prev_stat.has(s) else (_bars[s] as ProgressBar).value  # the bar may still be gliding from the last car
 		(_bars[s] as ProgressBar).value = 0.0
 	_select_tw = create_tween().set_parallel(true)
 	_select_tw.tween_property(_brand, "modulate:a", 1.0, SELECT_FADE_S).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
@@ -1949,10 +1951,12 @@ func _refresh_parts(state: Dictionary) -> void:
 			price.text = RaceHUD.money(cost)
 			buy.disabled = false
 			cta.text = GarageText.t("garage.buy")
-			cta.add_theme_color_override("font_color", MSTheme.PEARL)
+			cta.add_theme_color_override("font_color", MSTheme.ACCENT_INK if lit else MSTheme.PEARL)
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
 			delta.text = _part_delta(part, state)
-		(cta.get_parent() as Control).visible = cta.text != ""
+		var pill: PanelContainer = cta.get_parent() as PanelContainer
+		pill.visible = cta.text != ""
+		(pill.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = MSTheme.ACCENT if lit else MSTheme.tint(MSTheme.ACCENT, 0.14)  # the first upgrade: the one solid BUY
 
 
 ## A part name (NEUMÁTICOS, PNEUMÀTICS) shrinks to the width its row gives it (ellipsis only below 60 %), so the price and BUY keep theirs.
