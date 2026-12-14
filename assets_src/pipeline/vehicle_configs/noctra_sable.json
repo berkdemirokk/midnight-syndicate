@@ -40,6 +40,13 @@
     "S_Fin": "M_Trim",
     "S_Seat": "M_Interior",
     "S_Aero": "M_Trim",
+    "S_Dif": "M_Trim",
+    "S_DifFin": "M_Trim",
+    "S_Band": "M_Trim",
+    "S_Letter": "M_Trim",
+    "S_Reflector": "M_Trim",
+    "S_Seam": "M_Trim",
+    "S_Line": "M_Trim",
     "S_Roof": "M_Paint",
     "S_Slat": "M_Trim",
     "S_M_Carbon": "M_Carbon"
@@ -49,18 +56,24 @@
   },
   "materials_lod1": {
     "S_M_Exhaust": "M_Trim",
+    "S_M_Plate": "M_Trim",
     "S_M_BrakeDisc": "M_Rim",
     "S_M_Caliper": "M_Trim",
     "S_M_Carbon": "M_Trim"
   },
   "nodes_lod1": {
+    "S_Letter": "drop",
+    "S_Line": "drop",
     "S_M_BrakeDisc": "drop",
     "S_M_Caliper": "drop",
-    "S_M_Plate": "drop",
+    "S_M_Plate": "trim",
     "S_Arch": "trim",
     "S_M_Exhaust": "trim"
   },
   "nodes_lod2": {
+    "S_Letter": "drop",
+    "S_Line": "drop",
+    "S_Reflector": "drop",
     "S_M_BrakeDisc": "drop",
     "S_M_Caliper": "drop",
     "S_M_LightFront": "drop",
@@ -75,7 +88,7 @@
   "wheel_fill_lod2": "M_Tire",
   "decimate": {
     "1": {
-      "body": 0.25,
+      "body": 0.22,
       "wheel": 0.12,
       "interior": 0.3,
       "trim": 0.22,
@@ -83,28 +96,28 @@
       "default": 0.5
     },
     "2": {
-      "body": 0.09,
+      "body": 0.075,
       "wheel": 0.05,
       "trim": 0.06,
       "glass": 0.1,
       "default": 0.12
     },
     "0": {
-      "interior": 0.4326
+      "interior": 0.36
     }
   },
   "tail_cell": null,
   "front_plate_material": "M_Trim",
   "tail_pipes": [
     [
-      0.06,
-      0.355,
-      -2.145
+      0.076,
+      0.366,
+      -2.1
     ],
     [
-      -0.06,
-      0.355,
-      -2.145
+      -0.076,
+      0.366,
+      -2.1
     ]
   ],
   "post": [

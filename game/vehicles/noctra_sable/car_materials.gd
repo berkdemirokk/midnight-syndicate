@@ -79,6 +79,11 @@ const RIM_ROUGHNESS_SATIN: float = 0.6
 const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta"]
 const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
+## Kagero, the starter car (2026-12-14): its whole rear tread stands below the bumper in the race view. With the shared tint
+## over the dark tyre picture (0.023 linear) the rubber kept 0.0025, the tone of the shadow under the car: no tyre at all.
+## At 1.2 the garage lamps turned it as light as the rim.
+const TIRE_ALBEDO_KAGERO: Color = Color(0.95, 0.95, 0.96)
+const TIRE_FILL_KAGERO: float = 0.9  ## the tyre picture as a faint glow (0.02 linear): in the race the treads stand in the car's own contact shadow and were exact black
 const TIRE_SPECULAR: float = 0.3  ## faint sidewall sheen (0.25 until 2026-12-14)
 const TRIM_ROUGHNESS: float = 0.42  ## satin black plastic
 const TRIM_GRAIN_SCALE: float = 0.25  ## fine grain normal on trim
@@ -182,9 +187,18 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			var mat: StandardMaterial3D
 			if nm == "M_Tire" and String(mi.name).begins_with("wheel"):
 				# per wheel size: the tyre picture is projected along the axle and must span one tyre diameter
-				var key: String = "M_Tire:%.2f" % mi.mesh.get_aabb().size.y
+				var own_tint: bool = car_id == "noctra_sable"
+				var key: String = "M_Tire:%.2f%s" % [mi.mesh.get_aabb().size.y, "#kagero" if own_tint else ""]
 				if not _shared.has(key):
 					_shared[key] = _tyre_photo(_build(nm, src, paint, finish), mi.mesh.get_aabb().size.y)
+					if own_tint:
+						var tyre: StandardMaterial3D = _shared[key]
+						tyre.albedo_color = TIRE_ALBEDO_KAGERO
+						tyre.emission_enabled = true
+						tyre.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+						tyre.emission = Color.WHITE
+						tyre.emission_texture = tyre.albedo_texture
+						tyre.emission_energy_multiplier = TIRE_FILL_KAGERO
 				mat = _shared[key]
 			elif nm == "M_Carbon" and am != null and (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) == 0:
 				# carbon parts without UVs (the licensed cars): the weave by projection, as the tyre picture
