@@ -102,6 +102,12 @@ void fragment() {
 	float chroma = (max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) / max(max(col.r, max(col.g, col.b)), 0.001);
 	col *= 1.0 - depth * chroma * pow(ndv, 1.4);  // candy depth belongs to coloured paint: white and silver keep their value
 	col *= 1.0 - flop * metallic * pow(1.0 - ndv, 2.0);
+	if (sun_glare > 0.0) {
+		// Race day: the sunlit side of a white car went past white and lost every crease and shut line (2026-12-14). White and
+		// silver stop at a third here; under the race sun that is still the brightest thing on the road. Coloured paint is left alone.
+		float top = max(col.r, max(col.g, col.b));
+		col *= mix(0.32 / max(top, 0.32), 1.0, smoothstep(0.1, 0.4, chroma));
+	}
 	ALBEDO = col;
 	METALLIC = metallic;
 	SPECULAR = 0.5;
