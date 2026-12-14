@@ -80,9 +80,13 @@ const AC_OVER_SIGN_M: float = 2.2  ## box signs hang 3.6 to 5 m up: first-floor 
 ## first-row houses (bld_ddh), found by a ray down on the block's collider, merged per cell into one draw.
 const ROOF_DIR: String = "res://assets/world/kits/istanbul/ext/"
 const ROOF_SHADER: Shader = preload("res://world/street_fronts/street_detail.gdshader")
+const COLLIDER_REACH_M: float = 1.6  ## the kit boxes stand 1.15 to 1.35 m in front of the wall
 const ROOF_CELL_M: float = 60.0
 const ROOF_RANGE_M: Array[float] = [230.0, 120.0]  ## High/Medium, Low: the skyline is seen far up the street
 const ROOF_MIRROR_SKIP: int = 1 << 4
+## Top of the street wall of each kit house (its GLB): height_m and the box collider also count roof and chimney, so AC
+## units and downpipes hung in the sky over the workshops.
+const WALL_TOP_M: Dictionary = {"bld_dd_f1": 5.1, "bld_dd_f2": 8.6, "bld_dd_f4": 7.4, "bld_dd_f5": 6.0, "bld_dd_g1": 17.4, "bld_dd_g2": 14.9, "bld_dd_g3": 13.6, "bld_dd_h1": 23.0, "bld_dd_h2": 20.0}
 const PHOTO_ROW_KIT: String = "bld_ddh"  ## the kit houses PhotoFronts replaces on this track (its istanbul_dolapdere group)
 ## Open bays (art pass 2026-12-11, concept 06_Dolapdere: the lit garage bay is the district's identity; the kit bays read as
 ## black holes at night and as toy shelving by day): one parallax room quad (dd_bay.gdshader) in every open bay of the
@@ -577,6 +581,8 @@ func _wall_at(space: PhysicsDirectSpaceState3D, o: Vector3, right: Vector3, fwd:
 	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from - fwd * 5.0, WORLD_MASK))
 	if hit.is_empty() or (hit["normal"] as Vector3).dot(fwd) < 0.8:
 		return {}
+	if absf(((hit["position"] as Vector3) - o).dot(fwd)) < COLLIDER_REACH_M:
+		hit["position"] -= fwd * ((hit["position"] as Vector3) - o).dot(fwd)  # the box reaches out to the awning, the wall stands at the house origin
 	return hit
 
 
@@ -606,7 +612,7 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 		var fwd: Vector3 = (to_track.basis * basis.z).normalized()
 		var right: Vector3 = Vector3.UP.cross(fwd).normalized()
 		var w: float = float(d.get("width_m", 8.0))
-		var hgt: float = float(d.get("height_m", 9.0))
+		var hgt: float = WALL_TOP_M.get(String(d.get("asset", "")), float(d.get("height_m", 9.0)))
 		var floors: int = maxi(int(hgt / STOREY_M), 1)
 		var out: Array = []
 		# downpipe at one corner, eave to pavement, with its shoe

@@ -30,6 +30,7 @@ const SPACING_MAX_M: float = 16.0
 const OPEN_VIEW_M: float = 36.0  ## no ground this far outward of a spot: it is the water side, the view matters more than shade
 const SIDEWALK_MIN_M: float = 2.5  ## from the road edge, clear of the kerb
 const SIDEWALK_MAX_M: float = 6.5
+const TRUNK_KERB_M: float = 1.0  ## trunk at least this far behind the drawn kerb: thin street trees grew out of the kerb stones
 const TRIES_PER_STEP: int = 3
 const WORLD_MASK: int = 1  ## physics layer 1: buildings and static geometry, as rain.gd
 const PROBE_RADIUS_M: float = 1.0
@@ -88,7 +89,7 @@ const PHOTO_DAY_TINT: Dictionary = {"judas": Color(0.9, 0.97, 0.92)}  ## a light
 ## Bogaz planes only (own material copy, tinted_photo_material): the sunlit photo crowns read as a lime hedge along the
 ## cafe row (GPU frames 2026-12-11); darker and toward olive. The other tracks keep the untinted photo.
 const PLANE_TINT_BOGAZ: Color = Color(0.68, 0.6, 0.6)
-const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.44, 0.54, 0.37)}  ## street: 0.6/0.76/0.5 still read as cartoon lime on the City 01 day frame (2026-12-07)
+const LEAF_TINT: Dictionary = {"judas": Color(0.92, 0.66, 0.8), "cypress": Color(0.8, 0.95, 0.72), "street": Color(0.64, 0.52, 0.8)}  ## street: its leaf texture has almost no red, so an even tint stayed plastic green next to the photo planes (Nisantasi, Taksim, 2026-12-14); this one lands on olive
 const BARK_TINT: Dictionary = {"plane": Color(0.6, 0.56, 0.5), "judas": Color(0.7, 0.66, 0.64), "cypress": Color(0.75, 0.66, 0.58), "street": Color(0.62, 0.58, 0.52)}  ## multiplies the model's bark texture
 static var _leaf_materials: Array[ShaderMaterial] = []  ## every cached leaf material, so the hour can retune them
 
@@ -161,9 +162,12 @@ func _place() -> void:
 		var reason: String = "inside"
 		var species: String = _pick(mix)
 		var gap: float = _trunk_gap(species)
+		var span: Vector2 = _track.get_kerb_span(s)
+		var kerb: float = span.y if side > 0.0 else -span.x  # the drawn kerb, up to 2 m outside the drivable width
 		for attempt: int in TRIES_PER_STEP:
 			# Later tries move in toward the road but never closer than the kerb clearance (wider for a crown).
 			var offset: float = _track.width * 0.5 + maxf(gap, _rng.randf_range(gap, SIDEWALK_MAX_M) - attempt * 1.0)
+			offset = maxf(offset, kerb + TRUNK_KERB_M)
 			pos = centre + right * side * offset
 			reason = _rejection(pos, centre)
 			# The centreline bends: measure the real lateral distance at the nearest point, not at this sample.

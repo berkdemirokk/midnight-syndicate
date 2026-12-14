@@ -141,7 +141,7 @@ func _build_art() -> Control:
 	root.name = "Art"
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var path: String = EventSelect.thumb_path(FIRST_EVENT)
+	var path: String = preload("res://ui/menus/loading_card.gd").art_path(FIRST_EVENT)
 	if not path.is_empty():
 		var pic := TextureRect.new()
 		pic.texture = load(path) as Texture2D
