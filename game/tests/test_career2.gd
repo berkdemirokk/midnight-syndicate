@@ -95,9 +95,9 @@ func test_reverse_names_in_both_languages() -> void:
 		var key: String = EventCatalog.name_key(id)
 		check(key == "event.%s.reverse.name" % id, "reverse name key for " + id)
 		Settings.set_language("tr")
-		check(I18n.t(key).begins_with("Ters Yön"), "Turkish reverse name for " + id)
+		check(I18n.t(key).begins_with("Ters: "), "Turkish reverse name for " + id)  # was "Ters Yön", shortened 2026-12-14 (UX-07: card names fit a phone)
 		Settings.set_language("en")
-		check(I18n.t(key).begins_with("Reverse"), "English reverse name for " + id)
+		check(I18n.t(key).begins_with("Rev. "), "English reverse name for " + id)  # was "Reverse"
 	check(EventCatalog.name_key("wharf_sprint") == "event.wharf_sprint.name", "forward names unchanged")
 	Settings.set_language(saved)
 

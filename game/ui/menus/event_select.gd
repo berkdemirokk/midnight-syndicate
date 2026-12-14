@@ -191,6 +191,14 @@ static func lock_reason(id: String) -> String:
 	return I18n.t("career.locked_by") % I18n.t(EventCatalog.name_key(EventCatalog.previous_id(id)))
 
 
+## The locked card's own line: a few words at the card's normal size, the sentence stays in the detail panel (UX-07).
+static func lock_short(id: String) -> String:
+	var missing: int = GameState.boss_rep_missing(id)
+	if missing > 0:
+		return I18n.t("career.lock.rep") % RaceHUD.group_int(missing)
+	return I18n.t("career.lock.star")
+
+
 ## Switches to district d and selects its first unfinished unlocked event (else its first event).
 func select_district(d: int) -> void:
 	if d == _district or d < 0 or d >= DISTRICT_COUNT:
@@ -523,6 +531,7 @@ func _row(parent: Container, index: int) -> Button:
 	_row_info.append(info_l)
 	_row_full.append("")
 	info_l.resized.connect(_fit_info.bind(_row_info.size() - 1))
+	name_l.resized.connect(_fit_name.bind(_row_name.size() - 1))
 	_row_lock.append(lock_l)
 	_row_pips.append(pips)
 	return b
@@ -728,13 +737,13 @@ func _refresh_row(i: int) -> void:
 	var id: String = EventCatalog.id_at(i)
 	var open: bool = GameState.is_event_unlocked(id)
 	_row_name[i].text = I18n.t(EventCatalog.name_key(id))
+	_fit_name(i)
 	_row_name[i].add_theme_color_override("font_color", MSTheme.TEXT if open else MSTheme.MUTED)
 	_row_full[i] = _info_line(id, open)
-	# A locked card's reason is a sentence (event name in Title Case), so it sets in the body face, not tracked capitals.
-	_row_info[i].add_theme_font_override("font", MSTheme.font("body" if not open else "tracked"))
+	_row_info[i].add_theme_font_override("font", MSTheme.font("tracked"))  # a locked card's line is a few capitals too (UX-07)
 	_fit_info(i)
-	_row_lock[i].text = I18n.t("event.locked")
-	_row_lock[i].visible = not open
+	_row_lock[i].visible = false  # the card's second line says what is missing, in red: the name keeps the width the LOCKED word took
+	_row_info[i].add_theme_color_override("font_color", MSTheme.MUTED if open else MSTheme.DANGER)
 	_row_next[i].text = I18n.t("career.next")
 	_row_next[i].visible = i == _next
 	GarageHud._shrink_to_fit(_row_next[i], MSTheme.px(INFO_PX - 2.0), _row_next[i].size.x - MSTheme.px(4.0))  # the language may have changed
@@ -753,16 +762,29 @@ func _refresh_row(i: int) -> void:
 		_row_btns[i].add_theme_stylebox_override(state, sb)
 
 
+## A long card name sets smaller, down to the 11 pt phone floor (85 % on a desktop), before it ends in an ellipsis (UX-07).
+func _fit_name(i: int) -> void:
+	var l: Label = _row_name[i]
+	var font: Font = l.get_theme_font("font")
+	var base: int = MSTheme.font_px(MSTheme.px(NAME_PX))
+	var lowest: int = MSTheme.FONT_FLOOR_PX if MSTheme.phone else int(base * 0.85)
+	var px: int = base
+	while l.size.x > 0.0 and px > lowest and font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > l.size.x:
+		px -= 1
+	if l.get_theme_font_size("font_size") != px:  # set only on a change: a new size resizes the label, which calls this again
+		l.add_theme_font_size_override("font_size", px)
+
+
 ## Shows as many whole " · " parts of row i's info line as fit its width (D1 #15: lines ended in "…" on both phone
 ## sizes). The detail card carries every part; a single part that is still too long keeps the ellipsis.
 func _fit_info(i: int) -> void:
 	var l: Label = _row_info[i]
 	var font: Font = l.get_theme_font("font")
-	var base: int = int(MSTheme.px(INFO_PX))
+	var base: int = MSTheme.font_px(MSTheme.px(INFO_PX))  # the 11 pt phone floor: the line was set at 24 px (8.7 pt) here
 	var text: String = fit_parts(_row_full[i], font, base, l.size.x)
 	var px: int = base
 	if not text.contains(" · "):
-		# a locked card's reason is one sentence: no parts to drop, so it sets smaller (down to 60 %) instead of ending in "…"
+		# one part and still too wide: it sets smaller (down to 60 %) instead of ending in "…"
 		while l.size.x > 0.0 and px > int(base * 0.6) and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > l.size.x:
 			px -= 1
 	l.text = text
@@ -779,7 +801,7 @@ static func fit_parts(line: String, font: Font, px: int, width: float) -> String
 
 func _info_line(id: String, open: bool) -> String:
 	if not open:
-		return lock_reason(id)
+		return lock_short(id)
 	var ev: Dictionary = EventCatalog.find(id)
 	var parts: PackedStringArray = [I18n.t(mode_key(id)), I18n.t("tod.%s" % str(ev.get("tod", "night")))]
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT:
