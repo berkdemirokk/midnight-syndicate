@@ -38,6 +38,7 @@ var _cards_scroll: ScrollContainer
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = MSTheme.build()  # without it ENTER was the engine's grey button
 	_build()
 	var start: String = GameState.get_selected_city()
 	select(start if CityCatalog.listed_ids().has(start) else CityCatalog.default_city())
@@ -108,8 +109,8 @@ func _build() -> void:
 		b.add_theme_color_override("font_pressed_color", MSTheme.PEARL)
 		b.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.82), MSTheme.tint(MSTheme.TITANIUM, 0.25), 2))
 		b.add_theme_stylebox_override("hover", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.9), MSTheme.tint(MSTheme.TITANIUM, 0.6), 3))
-		b.add_theme_stylebox_override("focus", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, 6))
-		b.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, 6))
+		b.add_theme_stylebox_override("focus", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.SELECTED, 6))
+		b.add_theme_stylebox_override("pressed", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.SELECTED, 6))
 		b.pressed.connect(func() -> void: UiSounds.click())
 		b.pressed.connect(select.bind(id))
 		b.focus_entered.connect(select.bind(id))

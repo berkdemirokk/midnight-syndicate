@@ -515,7 +515,7 @@ func _layout_top_left(tr: HudTris) -> float:
 	for t: HudText in _lb_place:
 		rows += int(t.visible)
 	var from_x: float = -frame_margin() * 2.0  # the band runs in from the screen's edge
-	_band(tr, from_x, TL_X + LB_W * 0.62, 10.0, y - 8.0, PLATE_A * 0.85)
+	_band(tr, from_x, TL_X + LB_W * 0.62, 70.0, y - 8.0, PLATE_A * 0.85, 120.0)  # fades up to the screen edge: no line in a bright sky
 	if not solo:
 		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
 	if rows > 0 and _sec_a > 0.02:  # the standings: a darker band, and the player's own row in lime on it
@@ -569,11 +569,11 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 
 ## The dark band behind a corner cluster, from x0 to x1 between y0 and y1. It runs off the screen on its outer side and
 ## fades toward the middle and at both long edges, so no box shows.
-func _band(tr: HudTris, x0: float, x1: float, y0: float, y1: float, a: float) -> void:
+func _band(tr: HudTris, x0: float, x1: float, y0: float, y1: float, a: float, top_fade: float = BAND_FADE_Y) -> void:
 	var left: bool = x0 < 0.0
 	var xs := PackedFloat32Array([x0, x1, x1 + BAND_FADE_X] if left else [x0 - BAND_FADE_X, x0, x1])
 	var ax := PackedFloat32Array([1.0, 1.0, 0.0] if left else [0.0, 1.0, 1.0])
-	tr.shade(xs, ax, PackedFloat32Array([y0 - BAND_FADE_Y, y0, y1, y1 + BAND_FADE_Y]), PackedFloat32Array([0.0, 1.0, 1.0, 0.0]), MSTheme.tint(MSTheme.GRAPHITE, a))
+	tr.shade(xs, ax, PackedFloat32Array([y0 - top_fade, y0, y1, y1 + BAND_FADE_Y]), PackedFloat32Array([0.0, 1.0, 1.0, 0.0]), MSTheme.tint(MSTheme.GRAPHITE, a))
 
 
 ## The slanted tick of the type: a parallelogram leaning like the display face.
