@@ -92,11 +92,16 @@ func _sample_frames(label: String, seconds: float) -> void:
 	if count == 0:
 		return
 	samples.sort()
-	print("race_frames: %s frames %d fps %.2f p95_ms %.3f p99_ms %.3f draws %d primitives %d" % [
+	var over_40: int = 0  # hitches: a frame of three 15.6 ms timer ticks or more (two ticks is what the limiter gives a hidden window)
+	for us: int in samples:
+		if us > 40000:
+			over_40 += 1
+	print("race_frames: %s frames %d fps %.2f p95_ms %.3f p99_ms %.3f draws %d primitives %d p50_ms %.3f max_ms %.3f over_40ms %d" % [
 		label, count, count * 1000000.0 / (last - start),
 		samples[ceili(count * 0.95) - 1] / 1000.0, samples[ceili(count * 0.99) - 1] / 1000.0,
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
-		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))])
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)),
+		samples[ceili(count * 0.5) - 1] / 1000.0, samples[count - 1] / 1000.0, over_40])
 
 
 func _print_line(tag: String, phase: String, load_ms: int, unload_ms: int) -> void:
