@@ -41,6 +41,7 @@ const ROADBLOCK_AHEAD_M: PackedFloat32Array = [150.0, 175.0, 200.0]
 const ROADBLOCK_COOLDOWN_S: float = 30.0
 const ROADBLOCK_PASSED_M: float = 40.0  ## the player this far past the barriers removes them
 const ESCAPE_REWARD_PER_HEAT: int = 200  ## cash on ESCAPED, through GameState.add_cash
+const BANNER_S: float = 3.0  ## ESCAPED and SURVIVED stay this long, then the chase HUD goes: the race runs on under it
 const BOXERS_HEAT: int = 4  ## from this heat, the first two police cars box the player (one each side, ahead)
 const BOX_AHEAD_M: float = 12.0  ## m in front of the player the boxing cars hold
 const RAM_HEAT: int = 5  ## from this heat, a police car directly behind may ram
@@ -368,6 +369,8 @@ func _track_scene() -> String:
 
 func _stop_chase() -> void:
 	_active = false
+	if _hud != null:
+		_hud.clear()
 	PursuitSiren.stop_all(police)
 	for c: ArcadeCar in police:
 		var drv: AIDriver = c.get_node_or_null(DRIVER_NAME) as AIDriver
@@ -384,6 +387,7 @@ func _finish() -> void:
 	if state.phase == PursuitState.Phase.ESCAPED:
 		escape_reward = roundi(ESCAPE_REWARD_PER_HEAT * state.heat * _event_mult())  # the event's mult shown on the select screen
 		GameState.add_cash(escape_reward)
+		get_tree().create_timer(BANNER_S, false).timeout.connect(_hud.clear)
 	elif state.phase == PursuitState.Phase.BUSTED:
 		busted.emit()
 	if state.phase == PursuitState.Phase.ESCAPED or state.phase == PursuitState.Phase.BUSTED:

@@ -377,6 +377,41 @@ func test_escape_pays_cash() -> void:
 	PursuitMode.ENABLED = was
 
 
+## The banner shows for BANNER_S, then nothing of the chase stays on the screen: the race runs on for laps. Until
+## 2026-12-14 "ESCAPED +350 cash" covered the road ahead from 8 s after GO to the finish, with the gauges and the radar.
+func test_chase_hud_leaves_the_screen_after_the_escape() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var old: Dictionary = _open_temp_profile()
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	var hud: PursuitHud = pm._hud as PursuitHud
+	pm.start()
+	pm._spawn_t = INF
+	pm.top_up()
+	for i: int in 60:
+		pm.step(STEP_S)
+	check(hud.is_on(), "the chase HUD is up during the chase")
+	_place_police(scene, pm.police[0], 120.0)
+	for i: int in 600:
+		pm.step(STEP_S)
+		if pm.state.phase == PursuitState.Phase.ESCAPED:
+			break
+	check(hud._banner.text != "" and hud.is_on(), "the banner shows when the chase ends")
+	await frames(roundi(PursuitMode.BANNER_S * 60.0) + 10)
+	check(hud._banner.text == "", "the banner must leave the screen, still '%s'" % hud._banner.text)
+	check(not hud.is_on() and not hud._panel.visible and not hud._goal.visible and not hud._hint.visible and hud._heat.text == "",
+		"heat, gauges, radar, goal and hint must leave the screen with the banner")
+	pm.start()
+	check(hud.is_on(), "a new chase shows the HUD again")
+	pm._stop_chase()
+	check(not hud.is_on(), "the player crossed the line during a chase: the chase HUD goes at once")
+	await cleanup([scene])
+	_restore_profile(old)
+	PursuitMode.ENABLED = was
+
+
 ## After an escape the police leave the road. Until 2026-12-14 the driverless cars coasted to a stop and lay there for
 ## the rest of the race (pursuit ROOT_CAUSE.md 4.6). A car the camera does not see goes on the next physics tick.
 func test_police_leave_after_an_escape() -> void:

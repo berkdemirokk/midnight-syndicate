@@ -115,3 +115,43 @@ func test_pursuit_hud_banner_colours_follow_the_outcome() -> void:
 	check(banner.get_theme_font("font") == MSTheme.font("display"), "banner is not in the display face")
 	await frames(2)
 	await cleanup([hud])
+
+
+## In a police chase the race HUD clears the places the chase HUD uses. Until 2026-12-14 the track caption and "RACE 0%"
+## were printed over the heat and the goal line, and the standings over the radar, below 150 km/h, on every screen.
+func test_race_hud_makes_room_for_the_chase() -> void:
+	for phone: bool in [false, true]:
+		_begin(phone)
+		var tag: String = "phone" if phone else "desktop"
+		var race = load(MOCK_RACE).new()
+		var car := ArcadeCar.new()
+		race.rivals.append(car)
+		race.fake_lap = 2
+		race.total_laps = 3
+		race.fake_lap_time = 31.0
+		var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+		var chase: PursuitHud = add(PursuitHud.new()) as PursuitHud
+		await frames(2)
+		hud.bind(car, race, null)
+		car.speed_kmh = 60.0
+		await frames(90)
+		check(float(hud.get("_sec_a")) > 0.95, "%s: caption and standings show outside a chase" % tag)
+		chase.set_heat(1, 5)
+		chase.set_goal(I18n.t("pursuit.goal.survive") % [2, 30])
+		await frames(90)
+		check(float(hud.get("_sec_a")) < 0.05, "%s: caption and standings must go during a chase, opacity %.2f" % [tag, hud.get("_sec_a")])
+		var o: float = RaceHUD.frame_origin().y
+		var k: float = RaceHUD.hud_scale()
+		var clock: HudText = hud.get("_clock")
+		var heat: Label = chase.get("_heat")
+		var goal: Label = chase.get("_goal")
+		check(PursuitHud.RADAR_POS.y >= o + (clock.pos.y + clock.height()) * k, "%s: the radar starts below the lap clock" % tag)
+		check(PursuitHud.RADAR_POS.y + PursuitHud.RADAR_RADIUS_PX * 2.0 <= TouchControls.thumb_top(DESKTOP_VP), "%s: the radar ends above the pads" % tag)
+		check(heat.position.y >= o + (RaceHUD.STRIP_Y + RaceHUD.STRIP_H) * k, "%s: the heat line starts below the progress strip" % tag)
+		check(goal.position.y >= heat.position.y + heat.size.y - 2.0, "%s: the goal line starts below the heat line" % tag)
+		check(goal.get_theme_font_size("font_size") >= roundi(22.0 * k), "%s: the goal line is as large as the race HUD captions" % tag)
+		chase.clear()
+		await frames(90)
+		check(float(hud.get("_sec_a")) > 0.95, "%s: caption and standings come back after the chase" % tag)
+		await cleanup([hud, chase, car])
+		_end()

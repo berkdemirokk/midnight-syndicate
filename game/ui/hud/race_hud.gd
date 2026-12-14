@@ -882,12 +882,18 @@ func _tick_popups(delta: float) -> void:
 			_drift_cap.modulate.a = t.modulate.a
 
 
-## Fades the secondary HUD out above SECONDARY_HIDE_KMH or on nitro, back in below SECONDARY_SHOW_KMH.
+## Fades the secondary HUD out above SECONDARY_HIDE_KMH, on nitro and during a police chase, back in below SECONDARY_SHOW_KMH.
 func _refresh_secondary(delta: float) -> void:
-	_sec_hidden = _fin_on or _car.nitro_active or _car.speed_kmh > (SECONDARY_SHOW_KMH if _sec_hidden else SECONDARY_HIDE_KMH)
+	_sec_hidden = _fin_on or _chase_on() or _car.nitro_active or _car.speed_kmh > (SECONDARY_SHOW_KMH if _sec_hidden else SECONDARY_HIDE_KMH)
 	_sec_a = lerpf(_sec_a, 0.0 if _sec_hidden else 1.0, 1.0 - exp(-SECONDARY_FADE_RATE * delta))
 	for t: HudText in _secondary_texts():
 		t.modulate.a = _sec_a
+
+
+## A police chase is on the screen: its heat, goal and gauges use the top centre, its radar the place of the standings.
+func _chase_on() -> bool:
+	var chase: PursuitHud = get_tree().get_first_node_in_group("pursuit_hud") as PursuitHud
+	return chase != null and chase.is_on()
 
 
 func _secondary_texts() -> Array[HudText]:

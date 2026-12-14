@@ -3,11 +3,12 @@ extends CanvasLayer
 ## Pursuit HUD: heat segments, the goal line (escape, or the survive timer), bust and escape gauges, a radar of the
 ## police cars, and the BUSTED / ESCAPED banner. Same visual language as the race HUD: graphite, racing red, titanium
 ## hairlines, tracked captions. Visuals only: the pursuit rules set the values. The radar sits on the left, under the
-## position list; the gauges sit under the heat line. Hidden until the chase starts (heat above 0).
+## lap clock; the gauges sit under the heat line. Hidden until the chase starts (heat above 0) and again once it is over
+## (clear). While it is up the race HUD takes its secondary texts away: both use the top centre and the left side.
 
 const RADAR_RANGE_M: float = 120.0  ## police beyond this range are drawn on the rim
 const RADAR_RADIUS_PX: float = 96.0
-const RADAR_POS: Vector2 = Vector2(30.0, 330.0)  ## top-left of the radar box, pixels at 1080 p height; scaled with the screen
+const RADAR_POS: Vector2 = Vector2(30.0, 360.0)  ## top-left of the radar box, pixels at 1080 p height; scaled with the screen
 const BAR_W_PX: float = 170.0  ## at 1080 p height; scaled with the screen
 const BAR_H_PX: float = 10.0
 const SEG_W_PX: float = 34.0  ## one heat segment, a skewed bar
@@ -15,6 +16,7 @@ const SEG_H_PX: float = 10.0
 const SEG_GAP_PX: float = 6.0
 const SCALE_MIN: float = 0.6  ## phone landscape (about 390 px high) keeps the gauges readable and on screen
 const SCALE_MAX: float = 1.25
+const BANNER_Y_K: float = 0.36  ## banner height on the screen: above the road ahead and the phone speed digits, under the gauges
 const SKEW_PX: float = 4.0  ## segment lean: the top edge sits this far right of the bottom edge
 const BUST_COLOUR: Color = MSTheme.DANGER
 const ESCAPE_COLOUR: Color = MSTheme.GO
@@ -35,28 +37,29 @@ var _bust: float = 0.0
 var _escape: float = 0.0
 var _dots: PackedVector2Array = PackedVector2Array()
 var _ui_scale: float = 1.0  ## screen height over 1080, clamped: the radar and gauges follow the screen
+var _type_scale: float = RaceHUD.hud_scale()  ## 1.4 on a phone, like the race HUD: the heat, goal, gauge and hint texts
 
 
 func _init() -> void:
 	add_to_group("pursuit_hud")  # RaceHUD starts its centre popups below the heat and goal lines
 	layer = 4
 	_heat = Label.new()
-	# Top centre, under the track name: the top-left corner holds the race position list.
+	# Top centre, where the race HUD has its track caption outside a chase; the top-left corner holds place, lap and clock.
 	_heat.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_heat.offset_top = 92.0
+	_heat.offset_top = 92.0 * _type_scale
 	_heat.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_heat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_heat.add_theme_font_override("font", MSTheme.font("tracked"))
-	_heat.add_theme_font_size_override("font_size", 26)
+	_heat.add_theme_font_size_override("font_size", roundi(26.0 * _type_scale))
 	_heat.add_theme_color_override("font_color", MSTheme.TITANIUM)
 	add_child(_heat)
 	_goal = Label.new()
 	_goal.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_goal.offset_top = 124.0
+	_goal.offset_top = 124.0 * _type_scale
 	_goal.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal.add_theme_font_override("font", MSTheme.font("tracked"))
-	_goal.add_theme_font_size_override("font_size", 18)
+	_goal.add_theme_font_size_override("font_size", roundi(22.0 * _type_scale))
 	_goal.add_theme_color_override("font_color", MSTheme.STEEL)
 	add_child(_goal)
 	_panel = Control.new()
@@ -70,21 +73,26 @@ func _init() -> void:
 	_hint.offset_bottom = -120.0
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.add_theme_font_size_override("font_size", 22)
+	_hint.add_theme_font_size_override("font_size", roundi(22.0 * _type_scale))
 	_hint.add_theme_color_override("font_color", ESCAPE_COLOUR)
 	_hint.visible = false
 	add_child(_hint)
 	_banner = Label.new()
 	_banner.set_anchors_preset(Control.PRESET_CENTER)
+	_banner.anchor_top = BANNER_Y_K
+	_banner.anchor_bottom = BANNER_Y_K
 	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_banner.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.add_theme_font_override("font", MSTheme.font("display"))
-	_banner.add_theme_font_size_override("font_size", 96)
+	_banner.add_theme_font_size_override("font_size", 72)
 	_banner.add_theme_color_override("font_color", MSTheme.PEARL)
 	_banner.add_theme_color_override("font_outline_color", MSTheme.OUTLINE)
 	_banner.add_theme_constant_override("outline_size", 6)
 	add_child(_banner)
+	for l: Label in [_heat, _goal, _hint]:  # over a pale sky, like the race HUD texts
+		l.add_theme_color_override("font_outline_color", HudText.OUTLINE_COL)
+		l.add_theme_constant_override("outline_size", HudText.OUTLINE_PX)
 
 
 func set_heat(heat: int, max_heat: int) -> void:
@@ -113,6 +121,18 @@ func set_banner(text: String) -> void:
 	_banner.add_theme_color_override("font_color", col)
 
 
+## The chase is on the screen.
+func is_on() -> bool:
+	return _heat_now > 0
+
+
+## The chase is over: nothing of it stays on the screen.
+func clear() -> void:
+	set_heat(0, _heat_max)
+	set_hint("")
+	set_banner("")
+
+
 ## bust and escape are 0..1 fills; dots are police positions in the player's frame (x right, y ahead, metres).
 func set_gauges(bust: float, escape: float, dots: PackedVector2Array) -> void:
 	var b: float = clampf(bust, 0.0, 1.0)
@@ -129,7 +149,8 @@ func _draw_panel() -> void:
 	if _heat_now <= 0:
 		return
 	var sz: Vector2 = _panel.size
-	_ui_scale = clampf(sz.y / 1080.0, SCALE_MIN, SCALE_MAX)
+	var ru: float = clampf(sz.y / 1080.0, SCALE_MIN, SCALE_MAX)  # the radar holds no text: it keeps its size on a phone, clear of the pads
+	_ui_scale = ru * _type_scale
 	var u: float = _ui_scale
 	var cx: float = sz.x * 0.5
 	# Heat: one skewed segment per heat level, lit in racing red and in DANGER at the top of the ladder.
@@ -146,11 +167,11 @@ func _draw_panel() -> void:
 		_panel.draw_colored_polygon(poly, seg_col if i < _heat_now else EMPTY_SEG_COLOUR)
 	_bar(Vector2(cx - (12.0 + BAR_W_PX) * u, 164.0 * u), _bust, BUST_COLOUR, I18n.t("pursuit.gauge.bust"))
 	_bar(Vector2(cx + 12.0 * u, 164.0 * u), _escape, ESCAPE_COLOUR, I18n.t("pursuit.gauge.escape"))
-	var r: float = RADAR_RADIUS_PX * u
-	var centre: Vector2 = RADAR_POS * u + Vector2(r, r)
+	var r: float = RADAR_RADIUS_PX * ru
+	var centre: Vector2 = RADAR_POS * ru + Vector2(r, r)
 	_panel.draw_circle(centre, r, RADAR_BG)
-	_panel.draw_arc(centre, r, 0.0, TAU, 48, RADAR_RING, 2.0 * u)
-	var arrow: float = u
+	_panel.draw_arc(centre, r, 0.0, TAU, 48, RADAR_RING, 2.0 * ru)
+	var arrow: float = ru
 	_panel.draw_colored_polygon(PackedVector2Array([centre + Vector2(0.0, -10.0) * arrow, centre + Vector2(-7.0, 7.0) * arrow, centre + Vector2(7.0, 7.0) * arrow]), MSTheme.PEARL)
 	var k: float = r / RADAR_RANGE_M
 	for d: Vector2 in _dots:  # drawn over the player arrow: a car alongside must not hide under it
@@ -158,7 +179,7 @@ func _draw_panel() -> void:
 		var off: Vector2 = p - centre
 		if off.length() > r:
 			p = centre + off.normalized() * r
-		_panel.draw_circle(p, 6.0 * u, POLICE_COLOUR)
+		_panel.draw_circle(p, 6.0 * ru, POLICE_COLOUR)
 
 
 ## A gauge: graphite track, a hairline in the fill colour, the fill, and a tracked caption in the fill colour.
@@ -169,5 +190,7 @@ func _bar(pos: Vector2, ratio: float, colour: Color, caption: String) -> void:
 	if ratio > 0.0:
 		_panel.draw_rect(Rect2(pos, Vector2(w * ratio, rect.size.y)), colour)
 	_panel.draw_rect(rect, MSTheme.tint(MSTheme.TITANIUM, 0.35), false, maxf(1.0, 1.5 * _ui_scale))
-	var fs: int = roundi(15.0 * _ui_scale)
-	_panel.draw_string(MSTheme.font("tracked"), pos + Vector2(0.0, rect.size.y + fs + 2.0 * _ui_scale), caption, HORIZONTAL_ALIGNMENT_LEFT, w, fs, colour)
+	var fs: int = roundi(18.0 * _ui_scale)
+	var at: Vector2 = pos + Vector2(0.0, rect.size.y + fs + 2.0 * _ui_scale)
+	_panel.draw_string_outline(MSTheme.font("tracked"), at, caption, HORIZONTAL_ALIGNMENT_LEFT, w, fs, HudText.OUTLINE_PX, HudText.OUTLINE_COL)
+	_panel.draw_string(MSTheme.font("tracked"), at, caption, HORIZONTAL_ALIGNMENT_LEFT, w, fs, colour)
