@@ -35,6 +35,8 @@ const DICT: Dictionary = {
 	"hud.last_lap": {"tr": "SON TUR", "en": "LAST LAP", "es": "ÚLTIMA VUELTA", "ca": "ÚLTIMA VOLTA"},
 	"hud.run_in": {"tr": "SON %d M", "en": "LAST %d M", "es": "ÚLTIMOS %d M", "ca": "ÚLTIMS %d M"},
 	"hud.near_miss": {"tr": "KIL PAYI  +NİTRO", "en": "NEAR MISS  +NITRO", "es": "POR LOS PELOS  +NITRO", "ca": "PELS PÈLS  +NITRO"},
+	"hud.knockdown": {"tr": "%s SAVRULDU", "en": "%s SPUN OUT", "es": "%s PIERDE EL CONTROL", "ca": "%s PERD EL CONTROL"},
+	"hud.slipstream": {"tr": "HAVA KORİDORU", "en": "SLIPSTREAM", "es": "ESTELA", "ca": "ESTELA"},
 	"hud.launch_hint": {"tr": "ŞİMDİ GAZ", "en": "THROTTLE NOW", "es": "ACELERA YA", "ca": "ACCELERA JA"},
 	"hud.finished": {"tr": "BİTTİ", "en": "FINISHED", "es": "META", "ca": "META"},
 	"hud.gear_reverse": {"tr": "R", "en": "R", "es": "R", "ca": "R"},

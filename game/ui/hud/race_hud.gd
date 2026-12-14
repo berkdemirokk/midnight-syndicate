@@ -143,6 +143,8 @@ const PLATE_PAD: float = 14.0  ## frame margin allowance (TouchControls places t
 const PHONE_HUD_SCALE: float = 1.4  ## 22 px labels are 30.8 px on an iPhone at the 1080 px base, over the type floor
 const POP_Y_K: float = 0.92  ## popups stack upward from this share of the frame height: bottom centre, under the car
 const POP_GAP_PX: float = 6.0
+const CALLOUT_Y_K: float = 0.29  ## call-outs sit in the free band above the car and under the progress bar: centred on this share of the frame height (24 to 34 %)
+const CALLOUT_SCALE: float = 1.3  ## a call-out is read at a glance
 const POP_IN_S: float = 0.2  ## a popup slides up and fades in over this long
 const POP_SLIDE_PX: float = 16.0
 const OUT_SHOW_S: float = 2.5  ## elimination: the "out" line stays this long after a car leaves the race
@@ -225,6 +227,8 @@ var _cd_texts: Array[HudText] = []  ## the countdown's own texts, in paint order
 var _drift_cap: HudText  ## "DRIFT" caption on the left of the drift score
 var _drift_label: HudText  ## drift score, display face slanted
 var _bank_label: HudText
+var _slip_label: HudText  ## slipstream sign above the speed: its text, with a filling bar under it
+var _slip_fill: float = 0.0  ## 0 = no sign; 0..1 the bar (Slipstream node via RaceScene)
 var _mode_label: HudText  ## drift score and chain, or cars left
 var _out_label: HudText  ## elimination: the car that just went out
 var _elim_label: HudText  ## elimination: seconds until the last car is out
@@ -310,6 +314,7 @@ func _build_texts() -> void:
 	_drift_cap = _text("tracked", ROW_PX, MSTheme.TITANIUM, I18n.t("hud.drift"))
 	_drift_label = _text("slant", DRIFT_PX, MSTheme.PEARL, "")
 	_bank_label = _text("digits", BANK_PX, MSTheme.PEARL, "")
+	_slip_label = _text("tracked", ROW_PX, MSTheme.PEARL, "")
 	_mode_label = _text("digits", MID_PX, MSTheme.PEARL, "")
 	_out_label = _text("display", FINISH_PX, MSTheme.DANGER, "")
 	_elim_label = _text("display", MID_PX, MSTheme.GOLD, "")
@@ -427,7 +432,7 @@ func _paint(c: Control) -> void:
 	var nc: Vector2 = gc["nitro"]
 
 	# Soft dark pools behind the two corner clusters: the type reads on them without a plate.
-	_paint_pool(c, Vector2(150.0, 190.0), Vector2(480.0, 360.0), 1.0)
+	# (no pool top left: it read as a grey cloud on a bright sky; the type has its own outline)
 	_paint_pool(c, Vector2(tc.x + 60.0, tc.y + 30.0), Vector2(400.0, 270.0), 1.0)
 	_paint_pool(c, Vector2(sz.x * 0.5, 56.0), Vector2(340.0, 110.0), _cap_a)  # under the track caption and completion
 	_paint_finish(sz, tr)
@@ -474,6 +479,14 @@ func _paint(c: Control) -> void:
 	_band(tr, xr - CL_W + 30.0, sz.x + frame_margin() * 2.0, bar.position.y - 84.0, nc.y + CL_NITRO_H * 0.5 - 6.0, PLATE_A * 0.9)
 	_speed_label.pos = Vector2(xr - _unit_label.width() - CL_UNIT_GAP - _speed_label.width(), bar.position.y + CL_DIGIT_DROP - _speed_label.height())
 	_unit_label.pos = Vector2(xr - _unit_label.width(), _speed_label.pos.y + _speed_label.height() - _unit_label.height() - 24.0)
+	_slip_label.visible = _slip_fill > 0.01 and not _fin_on
+	if _slip_label.visible:  # calm sign over the speed digits: label, bar under it
+		_set_text("slip", _slip_label, I18n.t("hud.slipstream"))
+		_slip_label.pos = Vector2(xr - _slip_label.width(), _speed_label.pos.y - _slip_label.height() - 6.0)
+		_slip_label.modulate.a = minf(_slip_fill * 5.0, 1.0)
+		var sb := Rect2(_slip_label.pos.x, _slip_label.pos.y + _slip_label.height() + 2.0, _slip_label.width(), 4.0)
+		tr.rect(sb, Color(0.0, 0.0, 0.0, 0.45 * _slip_label.modulate.a))
+		tr.rect(Rect2(sb.position, Vector2(sb.size.x * _slip_fill, sb.size.y)), MSTheme.tint(MSTheme.ACCENT, _slip_label.modulate.a))
 	# Gear: a smaller figure to the left of the digits, on their baseline, a faint slanted rule between.
 	var rule_x: float = _speed_label.pos.x - 20.0
 	_gear_label.pos = Vector2(rule_x - 14.0 - _gear_label.width(), _speed_label.pos.y + _speed_label.height() - _gear_label.height() - 12.0)
@@ -523,7 +536,7 @@ func _layout_top_left(tr: HudTris) -> float:
 	for t: HudText in _lb_place:
 		rows += int(t.visible)
 	var from_x: float = -frame_margin() * 2.0  # the band runs in from the screen's edge
-	_band(tr, from_x, TL_X + LB_W * 0.62, 70.0, y - 8.0, PLATE_A * 0.85, 120.0)  # fades up to the screen edge: no line in a bright sky
+	# (no soft band behind place, lap and clock: it was a grey cloud on a bright sky; the letters keep their outline, the standings keep theirs)
 	if not solo:
 		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
 	if rows > 0 and _sec_a > 0.02:  # the standings: a darker band, and the player's own row in lime on it
@@ -556,6 +569,15 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 		var e: float = 1.0 - pow(1.0 - _pop_in[i], 3.0)
 		var h: float = t.height()
 		y -= h
+		if t == _bank_label:  # call-outs leave the bottom stack: the free band above the car
+			var by: float = sz.y * CALLOUT_Y_K - h * 0.5 + (1.0 - e) * POP_SLIDE_PX
+			var bw: float = t.width()
+			t.pos = Vector2((sz.x - bw) * 0.5, by)
+			t.scale = CALLOUT_SCALE
+			t.pivot = t.pos + Vector2(bw, h) * 0.5
+			_tick(tr, (sz.x - bw * CALLOUT_SCALE) * 0.5 - 24.0, by + h * 0.5 - h * 0.3 * CALLOUT_SCALE, h * 0.6 * CALLOUT_SCALE, MSTheme.tint(MSTheme.ACCENT, t.modulate.a), TICK_W)
+			y += h
+			continue
 		var py: float = y + (1.0 - e) * POP_SLIDE_PX
 		var tick: Color = MSTheme.ACCENT
 		if t == _out_label or t == _wrong_label:
@@ -1103,6 +1125,19 @@ func _refresh_position() -> void:
 ## A close pass (RaceScene). The words wait NEAR_MISS_WAIT_S: passing a rival this close mostly wins a place too.
 func show_near_miss() -> void:
 	_near_miss_t = NEAR_MISS_WAIT_S
+
+
+## Slipstream sign (Slipstream via RaceScene): fill 0 hides it, 0..1 fills the bar.
+func set_slipstream(fill: float) -> void:
+	_slip_fill = clampf(fill, 0.0, 1.0)
+
+
+## A rare race moment (knockdown, slipstream): shown at once, over a waiting near miss and the call-out gap.
+func show_moment(text: String) -> void:
+	if _drift_label.visible or _fin_on:
+		return
+	_near_miss_t = 0.0
+	_flash_bank(text)
 
 
 ## Flashes a race moment on the banked-drift line. Never over a running drift score or within CALLOUT_GAP_S of the last flash.
