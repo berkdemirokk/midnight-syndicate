@@ -236,7 +236,7 @@ vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out v
 		vec2 wc = vec2(0.0, 0.69 + hh_k);
 		bool shut = ch3 < 0.14;
 		bool open_sh = !shut && shutters > 0.5 && ch3 < 0.5;
-		float lit_p = clamp(lit_share * lit_mul, 0.0, 0.95);
+		float lit_p = clamp(lit_share * lit_mul * mix(0.4, 1.0, clamp((night - 0.3) / 0.7, 0.0, 1.0)), 0.0, 0.95);  // sunset: a few warm rooms, not every window on
 		bool lit = !shut && ch2 < lit_p;
 		bool cum = !shut && cumba_h > 0.5 && ch3 > 0.72 && ch3 < 0.84 && k >= 1.0;
 		bool balc = !cum && ch3 > 0.9 && k >= 1.0;
@@ -272,7 +272,7 @@ vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out v
 			float sill = box(p, vec2(0.0, wc.y - hh_k - 0.09), vec2(hw + 0.24, 0.05), aa);
 			w = mix(w, trim_col * 1.2, sill);
 			w *= 1.0 - 0.45 * box(p, vec2(0.0, wc.y - hh_k - 0.25), vec2(hw + 0.16, 0.13), aa) * (1.0 - sill);
-			vec3 pane = vec3(0.02, 0.026, 0.04);
+			vec3 pane = vec3(0.02, 0.026, 0.04) * (0.55 + 1.3 * ch3) * (ch2 > 0.86 ? 2.6 : 1.0);  // every pane its own darkness, a few with a pale blind
 			float cur = 0.7 + 0.3 * smoothstep(0.2, 0.8, abs(fract(lx * 4.0 + ch * 6.0) - 0.5) * 2.0);
 			vec3 room = room_c * 0.62 * (0.55 + 0.7 * (1.0 - inner)) * cur * (0.65 + 0.7 * ch2);
 			float frame = max(1.0 - smoothstep(0.012, 0.012 + aa, abs(lx)), 1.0 - smoothstep(0.012, 0.012 + aa, abs(inner - 0.7) * 2.0 * hh_k));
@@ -484,8 +484,8 @@ void fragment() {
 	// dark glass and shop windows catch the sky at grazing angles; the lum band is linear, about sRGB 0.12 to 0.25
 	float lum = dot(photo, vec3(0.2126, 0.7152, 0.0722));
 	float glass = face * (1.0 - smoothstep(0.012, 0.05, lum)) * clamp(1.0 - night * 0.5, 0.0, 1.0);
-	ROUGHNESS = mix(mix(mix(0.85, 0.3, glass), pbr_s.r, pbr_face), 0.16, wall_glass);
-	SPECULAR = mix(mix(0.2, 0.5, glass), 0.8, wall_glass);
+	ROUGHNESS = mix(mix(mix(0.85, 0.3, glass), pbr_s.r, pbr_face), 0.26, wall_glass);
+	SPECULAR = mix(mix(0.2, 0.5, glass), 0.6, wall_glass);
 	if (glass_reflect > 0.0) {
 		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - clamp(night, 0.0, 1.0));  // night: the lit rooms show, not the sky (r6 Low: a grey slab)
 		// curtain wall only above the podium (the shop floor glass mirrored as warped chrome, city_quality r3), and flat:
