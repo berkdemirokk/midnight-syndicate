@@ -489,7 +489,7 @@ def build_sides(surf, P, mats):
     bm = bmesh.new()
     bm_h = bmesh.new()
     for sx in (1.0, -1.0):
-        ribbon_on_side(bm, surf, DOOR, sx, 0.0055, 0.0015, 0)
+        ribbon_on_side(bm, surf, [tuple(q) for q in P.p.get("door", DOOR)], sx, 0.0055, 0.0015, 0)
         # recessed handle pocket (dark) with a slim carbon bar standing in it
         ribbon_on_side(bm, surf, [(0.33, 0.800), (0.53, 0.800)], sx, 0.040, 0.0012, 0)
         prs = Proj(surf, "side", sx)
@@ -499,8 +499,9 @@ def build_sides(surf, P, mats):
     bm = bmesh.new()  # satin sill: a 6 cm rocker insert 3 cm proud, rising at both ends (no sharp white blade edge)
     prof = [(-1.00, 0.200), (-0.84, 0.150), (-0.66, 0.112), (0.56, 0.112), (0.78, 0.150), (0.98, 0.195), (0.98, 0.255),
             (0.78, 0.210), (0.56, 0.172), (-0.66, 0.172), (-0.84, 0.210), (-1.00, 0.262)]
+    sk = P.p.get("skirt", {"x": [0.770, 0.832], "prof": prof})  # kagero.json may give a slimmer blade
     for sx in (1.0, -1.0):
-        slab_side(bm, prof, 0.770 * sx, 0.832 * sx, 0)
+        slab_side(bm, [tuple(q) for q in sk["prof"]], sk["x"][0] * sx, sk["x"][1] * sx, 0)
     out.append(new_object("Skirt", bm, [mats["M_Trim"]], smooth=False))
     return out
 
@@ -771,9 +772,27 @@ def build_dlo(glass, mats, width=0.026, lift=0.0016):
     bm.from_mesh(gm)
     lb = bmesh.new()
     vm = {}
+    bm.normal_update()
+    side, seen = set(), set()  # whole panes: a per-face test left a stair-stepped liner edge where the pane turns
+    for f0 in bm.faces:
+        if f0 in seen:
+            continue
+        pane, todo = [], [f0]
+        seen.add(f0)
+        while todo:
+            f = todo.pop()
+            pane.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g not in seen:
+                        seen.add(g)
+                        todo.append(g)
+        area = sum(f.calc_area() for f in pane)
+        if sum(abs(f.normal.x) * f.calc_area() for f in pane) >= 0.50 * area:
+            side.update(pane)
     for f in bm.faces:
         c = f.calc_center_median()
-        if abs(c.x) < 0.30 or abs(f.normal.x) < 0.50:
+        if abs(c.x) < 0.30 or f not in side:
             continue
         sx = 1.0 if c.x > 0 else -1.0
         vs = []
