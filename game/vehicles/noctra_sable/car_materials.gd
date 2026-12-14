@@ -83,7 +83,11 @@ const CHROME_ROUGHNESS: float = 0.08
 const GLASS_ROUGHNESS: float = 0.1  ## base; the streak map scales it to 0.06..0.1 so reflections break into streaks
 const GLASS_STREAK_SCALE: Vector3 = Vector3(1.5, 1.0, 1.5)  ## triplanar repeats per metre of the streak map (about 2 cm columns)
 const LENS_ALPHA: float = 0.1  ## clear cover: at 0.25 it laid a white veil over the lamp and hid the ring and the projector
-const SPLITTER_SATIN: Color = Color(0.42, 0.43, 0.46)  ## Aurelion splitter: times the weave picture (mean 0.03 linear) a diffuse of about 0.005, so the weave still shows. Its pale grey was never this colour (0.48 and 0.06 looked alike): it was the sheen below
+## Aurelion splitter, intake louvres, sills and wing: the tint over the weave picture (mean 0.037 linear). White keeps the
+## picture's own carbon grey, a diffuse of 0.02 to 0.07. Until 2026-12-14 a 0.42 grey: as an sRGB tint that is 0.15 linear,
+## a diffuse of 0.005, and with the sheen below taken away the splitter, the louvres and the black trim behind them were
+## one black mass. Its pale grey was never this colour (0.48 and 0.06 looked alike): it was the sheen below, which stays low.
+const SPLITTER_SATIN: Color = Color(1.0, 1.0, 1.0)
 const SATIN_ROUGHNESS: float = 0.7  ## Aurelion splitter and louvres: a wide lobe
 const SATIN_SPECULAR: float = 0.08  ## and a low one. The garage's rim light reaches a lying panel at a flat angle, where the mirror share is this value squared times 2.6: at 0.3 the splitter was mid grey, at 0.15 still grey
 const CARBON_CLEAR: float = 0.6
@@ -178,7 +182,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				if not _shared.has(weave_key):
 					mat = _carbon_weave(_build(nm, src, paint, finish))
 					if satin:
-						mat.albedo_color = SPLITTER_SATIN  # a dark satin weave, not a pale slab (0.48 grey until 2026-12-14)
+						mat.albedo_color = SPLITTER_SATIN  # the weave at its own grey: carbon in front of black trim
 						mat.clearcoat_enabled = false
 						mat.roughness = SATIN_ROUGHNESS
 						mat.metallic_specular = SATIN_SPECULAR
