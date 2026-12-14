@@ -64,6 +64,7 @@ const SIGN_END_LOW_M: float = 40.0  ## Low: min(prop_far_end_m, prop_far_end_low
 const SIGN_LOD1_LOW_M: float = 1.0  ## sign_lod1_begin_low_m of the four districts
 const RIVAL_LOD1_M: float = 6.0
 const RIVAL_LOD2_PHONE_M: float = 20.0
+const RIVAL_LOD2_PHONE_MEDIUM_M: float = 32.0
 const RIVAL_LOD2_DESKTOP_M: float = 50.0
 const RIVAL_LOD2_LOW_M: float = 12.0
 const BIAS_LOW: float = 0.3
@@ -191,7 +192,7 @@ func test_rival_lod2_start_by_preset_and_profile() -> void:
 	var cfg := RaceConfig.new()
 	check(is_equal_approx(cfg.rival_lod2_start_m, RIVAL_LOD2_PHONE_M) and is_equal_approx(cfg.rival_lod2_start_low_m, RIVAL_LOD2_LOW_M), "the phone rival LOD2 distances changed")
 	for preset: String in ["high", "medium"]:
-		check(is_equal_approx(cfg.rival_lod2_start(preset, true), RIVAL_LOD2_PHONE_M), "%s phone profile: rivals drop to LOD2 at %.1f m" % [preset, cfg.rival_lod2_start(preset, true)])
+		check(is_equal_approx(cfg.rival_lod2_start(preset, true), RIVAL_LOD2_PHONE_MEDIUM_M if preset == "medium" else RIVAL_LOD2_PHONE_M), "%s phone profile: rivals drop to LOD2 at %.1f m" % [preset, cfg.rival_lod2_start(preset, true)])
 		check(is_equal_approx(cfg.rival_lod2_start(preset, false), RIVAL_LOD2_DESKTOP_M), "%s desktop profile: rivals drop to LOD2 at %.1f m" % [preset, cfg.rival_lod2_start(preset, false)])
 	for phone: bool in [true, false]:
 		check(is_equal_approx(cfg.rival_lod2_start("low", phone), RIVAL_LOD2_LOW_M), "low: rivals drop to LOD2 at %.1f m" % cfg.rival_lod2_start("low", phone))
@@ -243,7 +244,7 @@ func test_race_cars_keep_the_phone_lods_on_the_phone_profile() -> void:
 	Settings.autosave = false
 	GraphicsPreset.set_phone_profile_for_test(1)
 	await _check_race("high", RIVAL_LOD2_PHONE_M, 1.0, 1.0, "phone high")
-	await _check_race("medium", RIVAL_LOD2_PHONE_M, 1.0, 1.0, "phone medium")
+	await _check_race("medium", RIVAL_LOD2_PHONE_MEDIUM_M, 1.0, 1.0, "phone medium")
 	await _check_race("low", RIVAL_LOD2_LOW_M, BIAS_LOW, BIAS_LOW, "phone low")
 	Settings.set_preset(prev_preset)
 	Settings.autosave = prev_autosave

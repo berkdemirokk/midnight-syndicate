@@ -47,7 +47,8 @@ void fragment() {
 	}
 	float l = dot(c, vec3(0.299, 0.587, 0.114));
 	c = mix(vec3(l), c, saturation * track_saturation);
-	c = (c - 0.5) * contrast + 0.5;
+	// The plain contrast line cut everything under 12 of 255 to zero at night; the dark half keeps 90 % of its light (2026-12-14).
+	c = max((c - 0.5) * contrast + 0.5, c * 0.9);
 	c *= mix(mix(shadow_tint, track_shadow, track_tone), mix(highlight_tint, track_highlight, track_tone), smoothstep(0.05, 0.7, l));
 	c *= 1.0 - vignette * smoothstep(0.42, 1.0, r * 1.25);
 	COLOR = vec4(max(c, vec3(0.0)), 1.0);

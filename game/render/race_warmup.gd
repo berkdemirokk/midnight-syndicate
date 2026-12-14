@@ -187,6 +187,7 @@ func _ready() -> void:
 	_vsync = DisplayServer.window_get_vsync_mode()
 	_max_fps = Engine.max_fps
 	_saved = true
+	Settings.hold_dynamic = true
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  ## one view per frame: do not wait for the display
 
@@ -283,12 +284,15 @@ func _process(delta: float) -> void:
 
 
 ## Jobs: every route step under every light state, then the survey extras (other lanes, probe and lamp edges).
+## Coarse to fine: every fourth step of the lap, then the steps between. A phone draws at most 60 views a second, so guard_s can
+## cut a long night lap; in route order (until 2026-12-14) the cut always left the end of the lap without any view.
 func _plan_jobs() -> void:
-	for s: float in _offsets:
-		for st: Vector4i in _states:
-			_job_s.append(s)
-			_job_lat.append(0.0)
-			_job_state.append(st)
+	for first: int in [0, 2, 1, 3]:
+		for i: int in range(first, _offsets.size(), 4):
+			for st: Vector4i in _states:
+				_job_s.append(_offsets[i])
+				_job_lat.append(0.0)
+				_job_state.append(st)
 	_base_jobs = _job_s.size()
 	for e: Vector2 in _extra:
 		for st: Vector4i in _states:
@@ -360,6 +364,7 @@ func _restore() -> void:
 	if not _saved:
 		return
 	_saved = false
+	Settings.hold_dynamic = false
 	DisplayServer.window_set_vsync_mode(_vsync)
 	Engine.max_fps = _max_fps
 

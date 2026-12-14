@@ -31,6 +31,7 @@ const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player(
 const PINNED_SPEED_KMH: float = 12.0  ## a car creeping below this with the throttle held and its body against something is pinned (the 5 km/h rule never saw it)
 const SKILL_CAP: float = 0.99
 const BOSS_RUBBER_BAND_MAX: float = 0.03  ## boss rivals: the catch-up (and the slow-down when ahead) is 3 %, not 8 %: at 8 % a boss at skill 0.93 and one at 0.96 both finished within 0.5 s of the player
+const BOSS_LEAD_EASE: float = 0.12  ## a boss more than 25 m ahead eases off by up to this: he drove 142 m away and the duel was two laps alone
 const RIVAL_DEFENCE_SHIFT: float = 1.2  ## m, the cover move a rival may make on a faster car behind (AIDriver.defence_shift; 0 = no defence)
 const RIVAL_START_GAP_M: float = 1.5  ## m, extra follow gap in the first seconds after GO: launch variance gets room instead of a pile-up
 const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass (wider than the AIDriver default: less rubbing at the door)
@@ -42,6 +43,12 @@ const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
 const ENV_BG: Color = Color(0.03, 0.04, 0.06)
 const ENV_AMBIENT: Color = Color(0.25, 0.28, 0.36)
 const ENV_AMBIENT_ENERGY: float = 0.5
+const NEAR_MISS_NITRO: float = 0.06  ## share of the tank a close pass pays
+const RAIN_DB: float = -20.0
+const TURNED_SPEED_KMH: float = 80.0
+const TURNED_DOT: float = -0.3  ## nose against the road direction: more than about 107 degrees round
+const TURNED_RESET_S: float = 1.5
+const TURNED_ROLL_KMH: float = 60.0
 const HUD_SCENE: String = "res://ui/hud/race_hud.tscn"
 const PAUSE_SCENE: String = "res://ui/menus/pause_menu.tscn"
 const RESULTS_SCENE: String = "res://ui/menus/results_screen.tscn"
@@ -142,6 +149,7 @@ var _coach: OnboardingHints = null  ## guided first race (ui/hud/onboarding_hint
 var _thermal: ThermalGuard = null  ## thermal step-down monitor (core/thermal_guard.gd)
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
+var _turned_t: float = 0.0  ## seconds the player has faced backwards at low speed
 var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned); not hidden, read by tests and the career bot
 
 
@@ -202,6 +210,8 @@ func _physics_process(delta: float) -> void:
 
 ## Auto-recovery for a wedged player (a pile-up at 0 km/h with no pedal). The autopilot has its own stuck recovery.
 func _check_stuck(delta: float) -> void:
+	var racing_now: bool = race.state == RaceManager.State.RACING and not config_used.autopilot and _last_s >= 0.0 \
+			and not config_used.pursuit and config_used.mode != RaceConfig.MODE_DRIFT  # turning round is part of a chase and of a drift session
 	var wedged: bool = race.state == RaceManager.State.RACING and not config_used.autopilot and not wrong_way
 	var pd := player.get_node_or_null("PlayerDriver") as PlayerDriver
 	var touch_brake: float = 1.0 if pd != null and pd.touch_brake else 0.0  # the touch pedal sets no Input action
@@ -215,6 +225,16 @@ func _check_stuck(delta: float) -> void:
 		_stuck_t = 0.0
 		stuck_resets += 1
 		reset_player()
+	_turned_t = stuck_timer_next(_turned_t, delta, racing_now and is_turned(-player.global_transform.basis.z, track.get_tangent_at(_last_s), player.speed_kmh))
+	if _turned_t >= TURNED_RESET_S:
+		_turned_t = 0.0
+		stuck_resets += 1
+		reset_player(false, TURNED_ROLL_KMH)
+
+
+## True when the car faces back down the road at a low speed: a hard hit turned it round, and a phone has no reset button.
+static func is_turned(forward: Vector3, road: Vector3, speed_kmh: float) -> bool:
+	return speed_kmh < TURNED_SPEED_KMH and forward.dot(road) < TURNED_DOT
 
 
 ## True when the car is at a standstill and no pedal is held.
@@ -238,14 +258,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Puts the player back on the racing line at its last progress, facing forward, at zero speed.
-func reset_player() -> void:
+## Puts the player back on the racing line at its last progress, facing forward, at zero speed (or already
+## rolling at roll_kmh).
+func reset_player(refill_nitro: bool = true, roll_kmh: float = 0.0) -> void:
 	if player == null or track == null:
 		return
 	var s: float = _last_s if _last_s >= 0.0 else track.get_progress(player.global_position)
 	var p: Vector3 = track.get_point_at(s)
 	var t: Vector3 = track.get_tangent_at(s)
-	player.reset_to(Transform3D(Basis.looking_at(t, Vector3.UP), p + Vector3(0.0, CAR_RESET_HEIGHT_M, 0.0)))
+	player.reset_to(Transform3D(Basis.looking_at(t, Vector3.UP), p + Vector3(0.0, CAR_RESET_HEIGHT_M, 0.0)), refill_nitro)
+	player.linear_velocity = t * roll_kmh / 3.6
 	_last_s = s
 
 
@@ -776,13 +798,13 @@ func _apply_opponent_skills() -> void:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
 			var ev: Dictionary = EventCatalog.find(config_used.event_id)
-			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)))
+			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)), float(ev.get("lead_ease", BOSS_LEAD_EASE)))
 
 
 ## The production setup of one rival driver: the scaled skill, a personality from its noise seed, the cover move,
 ## launch room, a wider pass and the held-car pass rule. The boss keeps its own rubber band. Static so a test can
 ## drive the same setup without building a whole RaceScene.
-static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubber: float = 0.0, rubber_gap: float = 0.0) -> void:
+static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubber: float = 0.0, rubber_gap: float = 0.0, lead_ease: float = BOSS_LEAD_EASE) -> void:
 	d.skill = minf(skill, SKILL_CAP)
 	d.personality = true
 	d.defence_shift = RIVAL_DEFENCE_SHIFT
@@ -794,6 +816,7 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubbe
 	d.derive_personality()
 	if boss:
 		d.rubber_band_max = BOSS_RUBBER_BAND_MAX
+		d.lead_ease_max = lead_ease
 	elif rubber > 0.0:
 		# skill x band stays under 0.98 of the planned speed (before the 2 % early pack boost, which fades by 14 s): a catching rival stays beatable by a clean lap
 		d.rubber_band_max = clampf(minf(rubber, 0.98 / maxf(d.skill, 0.01) - 1.0), 0.0, rubber)
@@ -840,7 +863,16 @@ func _make_near_miss() -> void:
 	for c: ArcadeCar in cars:
 		if c != player:
 			rivals.append(c)
+	for t: TrafficCar in _ambient:
+		rivals.append(t)
 	nm.setup(player, rivals, camera, race)
+	nm.near_miss.connect(_on_near_miss)
+
+
+## A close pass pays a little nitro; the HUD says so.
+func _on_near_miss(_car: Node3D, _lateral_m: float) -> void:
+	player.nitro_amount = minf(player.nitro_amount + NEAR_MISS_NITRO, 1.0)
+	hud.show_near_miss()
 
 
 ## Orbit over the grid, chase at GO. The chase camera follows the player only.
@@ -1132,6 +1164,13 @@ func _attach_optional() -> void:
 		_world.add_child(petals)
 	if tod.rain and ResourceLoader.exists(FX_RAIN_SCENE):
 		_world.add_child((load(FX_RAIN_SCENE) as PackedScene).instantiate())
+		var rain := AudioStreamPlayer.new()  # under the world: a retry or leaving the race stops it, the pause holds it
+		rain.name = "RainLoop"
+		rain.bus = AudioLib.BUS_SFX
+		rain.stream = AudioLib.get_stream(&"rain_loop")
+		rain.volume_db = RAIN_DB
+		rain.autoplay = true
+		_world.add_child(rain)
 	# No RainOnLens in races (2026-12-01): its sliding drops bent kerbs and cobbles at the screen edges and the owner
 	# read them as broken geometry ("o kırık hep var oynanışta"). The class stays for the wetfx_demo scenario.
 

@@ -185,6 +185,63 @@ func test_guard_glancing_speed_retention() -> void:
 			check(retained >= minimum, "guard %.0f km/h at %.0f deg retained %.3f of speed; expected at least %.2f" % [speed, angle, retained, minimum])
 
 
+## Starter as PlayerDriver sets it up, at kmh on flat ground, full steer (and the drift button) for hold_s. Returns the speed
+## at the end of the hold and 1 s after it.
+func _corner(kmh: float, drift: bool, hold_s: float) -> Vector2:
+	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
+	add(ground)
+	var car: ArcadeCar = _spawn("noctra_sable", 0.0)
+	car.drift_servo = true
+	await _run_to_kmh(car, kmh)
+	car.input.steer = 1.0
+	car.input.handbrake = drift
+	await frames(roundi(hold_s * HZ))
+	var at_end: float = car.speed_kmh
+	car.input.steer = 0.0
+	car.input.handbrake = false
+	await frames(60)
+	var after: float = car.speed_kmh
+	await cleanup([car, ground])
+	return Vector2(at_end, after)
+
+
+## 2026-12-14: a full-lock bend gained 29 km/h in 2 s and a 150 km/h drift came out at 134: nobody needed the brake or the drift.
+func test_player_bend_costs_speed_and_a_drift_pays() -> void:
+	var bend: Vector2 = await _corner(200.0, false, 2.0)
+	_say("sable_bend_200_after_2s_kmh", bend.x)
+	check_range(bend.x, 185.0, 210.0, "full lock for 2 s from 200 km/h holds the speed, no straight-line pull (km/h)")
+	var drift: Vector2 = await _corner(150.0, true, 1.5)
+	_say("sable_drift_150_end_kmh", drift.x)
+	_say("sable_drift_150_exit_kmh", drift.y)
+	check_range(drift.x, 148.0, 172.0, "a held 1.5 s drift from 150 km/h keeps its speed (km/h)")
+
+
+## 2026-12-14: the guard wall was a free rail (150 -> 182 km/h in 2 s with the pad held into it).
+func test_leaning_on_the_guard_costs_speed_and_never_holds_the_car() -> void:
+	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
+	add(ground)
+	var wall: StaticBody3D = _wall_box(Vector3(0.5, 6.0, 900.0), Vector3(3.25, 3.0, -300.0))
+	wall.collision_layer = 32
+	var material := PhysicsMaterial.new()
+	material.friction = 0.0
+	wall.physics_material_override = material
+	add(wall)
+	var car: ArcadeCar = _spawn("noctra_sable", 1.6)
+	car.drift_servo = true
+	await frames(2)
+	car.linear_velocity = Vector3(0.0, 0.0, -150.0 / KMH_PER_MS)
+	car.input.throttle = 1.0
+	car.input.steer = 1.0
+	await frames(90)
+	_say("sable_guard_lean_150_after_1_5s_kmh", car.speed_kmh)
+	check(car.wall_contact_s() > 0.5, "the car leans on the guard (%.2f s)" % car.wall_contact_s())
+	check_range(car.speed_kmh, 70.0, 145.0, "speed after 1.5 s of leaning on the guard from 150 km/h (km/h)")
+	car.linear_velocity = Vector3.ZERO
+	await frames(120)
+	check(car.speed_kmh > 25.0, "from a standstill the car still drives along the wall with the pad held into it (%.0f km/h)" % car.speed_kmh)
+	await cleanup([car, wall, ground])
+
+
 func test_feel_nitro_kick() -> void:
 	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
 	add(ground)

@@ -78,3 +78,5 @@ upright_stiffness = 16000.0
 upright_damping = 3400.0
 hit_min_impulse = 1500.0
 max_contacts_reported = 8
+redline_rpm = 5800.0
+metadata/engine_type = "v8"

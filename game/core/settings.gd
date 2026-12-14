@@ -23,6 +23,14 @@ const BLOOM_SOFT_MUL: float = 0.6  ## soft bloom: the preset's (and the hour's) 
 ## Frame rate caps offered in the settings screen (Engine.max_fps).
 const FPS_CAPS: PackedInt32Array = [30, 60]
 const PRESSURE_SMOOTH_S: float = 0.5
+## Dynamic resolution without GPU timing (blind_resolution_tick; every iPhone: Godot's Metal driver reports no GPU time).
+const MISS_OVER: float = 1.2  ## a frame this far over the budget is a missed one
+const MISS_MEMORY_S: float = 4.0  ## missed frames fade from the count over about this long
+const MISS_LIMIT: float = 3.0  ## count that steps the scale down: about one miss a second held; one hitch or a pair never does
+const CALM_MISSES: float = 0.5  ## below this count the race runs clean
+const LOAD_HITCH_MS: float = 100.0  ## longer frames are loading or the app coming back, not GPU load
+const PROBE_WAIT_S: float = 12.0  ## clean seconds before one step up is tried; doubled each time that step fails
+const PROBE_WAIT_MAX_S: float = 48.0
 const PERF_MODES: PackedStringArray = ["performance", "quality"]  ## 60 FPS cap / stable 30 FPS cap
 ## Settings key -> AudioServer bus name. Missing buses are created at startup.
 const AUDIO_BUSES: Dictionary = {"master": "Master", "music": "Music", "sfx": "SFX", "engine": "Engine", "ui": "UI"}
@@ -73,6 +81,11 @@ var _dynamic_resolution: bool = false
 var _scale: float = 0.85
 var fps_cap: int = 60
 var _since_step: float = 0.0
+var hold_dynamic: bool = false  ## RaceWarmup: its slow frames are shader compiles behind the card, they say nothing about the race
+var _missed: float = 0.0  ## fading count of missed frames (blind_resolution_tick)
+var _calm_s: float = 0.0  ## clean seconds since the last step
+var _probe_wait: float = PROBE_WAIT_S
+var _probing: bool = false  ## the last step was a try upwards that has not held yet
 var _pressure: float = 0.0  ## smoothed pressure_ms while dynamic resolution runs, 0 = no sample yet
 var _volumes: Dictionary = {}
 var _viewport: Viewport = null
@@ -102,12 +115,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _dynamic_resolution and not _sharp(_showroom) and is_instance_valid(_viewport):
+	if _dynamic_resolution and not hold_dynamic and not _sharp(_showroom) and is_instance_valid(_viewport):
 		var rid: RID = _viewport.get_viewport_rid()
 		RenderingServer.viewport_set_measure_render_time(rid, true)
 		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
 		var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
 		var p: float = pressure_ms(gpu, cpu, delta * 1000.0, fps_cap)
+		if gpu <= 0.0:
+			_pressure = 0.0
+			if _viewport.get_camera_3d() != null:  # a 2D menu says nothing about the race: it would undo what the last race settled on
+				blind_resolution_tick(p, delta)
+			return
 		# Smoothed over about half a second: one slow frame (a shared GPU, a spike) must not flip the scale; a sustained overload still does.
 		_pressure = p if _pressure <= 0.0 else lerpf(_pressure, p, 1.0 - exp(-delta / PRESSURE_SMOOTH_S))
 		dynamic_resolution_tick(_pressure, delta)
@@ -118,13 +136,13 @@ func _process(delta: float) -> void:
 ## Frame time the dynamic-resolution controller reacts to. Under a frame cap the raw frame delta never drops below the cap
 ## interval, so it can never say "there is headroom"; the measured GPU and CPU render time can. Render time is scaled by
 ## 1.25 (a frame that uses 80 % of its budget reads as exactly on budget), and a real missed frame (delta over the
-## budget by 20 %) always counts. No GPU timing (0): fall back to the raw delta. Pure, tested.
+## budget by 20 %) always counts. No GPU timing (0, every iPhone): the raw delta, whatever the CPU says. Until 2026-12-14 the CPU
+## time alone was read as headroom there, so each step down was taken back a second later. Pure, tested.
 static func pressure_ms(gpu_ms: float, cpu_ms: float, delta_ms: float, cap: int) -> float:
 	var budget: float = 1000.0 / float(maxi(cap, 1))
-	var work: float = maxf(gpu_ms, cpu_ms)
-	if work <= 0.0:
+	if gpu_ms <= 0.0:
 		return delta_ms
-	return maxf(work * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
+	return maxf(maxf(gpu_ms, cpu_ms) * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
 
 
 ## Writes the cap to Engine.max_fps, or 0 where vsync already paces at the cap (engine_max_fps).
@@ -136,10 +154,15 @@ func _apply_fps_cap() -> void:
 ## Engine.max_fps for a cap. On a phone whose vsynced display runs at the cap (iPhone 16: 60 Hz, cap 60) the sleep-based
 ## frame limiter only adds jitter on top of vsync: a frame that wakes a little late misses its vblank and shows twice
 ## (IPHONE_BAD_DIAGNOSIS_2026-12-08 cause D). There vsync alone paces the frames and the limiter is off (0). A 30 cap,
-## a 120 Hz panel (refresh above the cap), an unknown refresh rate (<= 0), vsync off and desktop keep the limiter. Pure, tested.
+## an unknown refresh rate (<= 0), vsync off and desktop keep the limiter.
+## A faster panel (120 Hz iPhones, limiter at 60 until 2026-12-14) has the same two clocks: Godot's iOS view already draws from
+## a 60 Hz display link. 63 sets the limiter's grid (15.9 ms) just under that, so it never sleeps, while the Metal driver's
+## shortest present time (1 / max_fps) still keeps a frame from showing after 8.3 ms. Engine source, not measured. Pure, tested.
 static func engine_max_fps(cap: int, mobile: bool, vsync_on: bool, refresh_hz: float) -> int:
 	if mobile and vsync_on and refresh_hz > 0.0 and absf(refresh_hz - float(cap)) <= 1.5:
 		return 0
+	if mobile and vsync_on and cap == 60 and refresh_hz > 61.5:
+		return 63
 	return cap
 
 
@@ -321,14 +344,53 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 		next = _scale - dyn_step
 	elif frame_ms < dyn_fast_ms * k:
 		next = _scale + dyn_step
+	_step_scale(next)
+	return _scale
+
+
+## Moves the scale to next inside the preset's range. False when that changes nothing.
+func _step_scale(next: float) -> bool:
 	var p: GraphicsPreset = get_preset()
 	next = clampf(next, p.min_scaling_3d_scale, p.effective_scale())
 	if is_equal_approx(next, _scale):
-		return _scale
+		return false
 	_scale = next
 	_since_step = 0.0
 	if is_instance_valid(_viewport):
 		_viewport.scaling_3d_scale = _viewport_scale(_showroom)
+	return true
+
+
+## The controller without GPU timing. Behind vsync a frame that fits reads 16.7 ms however light it is, so headroom cannot be
+## seen: missed frames step the scale down, and after a clean stretch one step up is tried. A try that brings the misses back
+## is undone and the next one waits twice as long (half as long again after one that held), so the scale settles instead of pumping. Returns the scale in use.
+func blind_resolution_tick(frame_ms: float, delta_s: float) -> float:
+	if not _dynamic_resolution or frame_ms > LOAD_HITCH_MS:
+		return _scale
+	var budget: float = 1000.0 / float(maxi(fps_cap, 1))
+	_missed *= exp(-delta_s / MISS_MEMORY_S)
+	if frame_ms > budget * MISS_OVER:
+		_missed += 1.0
+	elif frame_ms < budget * 0.7:  # an early frame pays back a late one (the 30 cap's limiter on a 60 Hz panel)
+		_missed = maxf(_missed - 1.0, 0.0)
+	_since_step += delta_s
+	if _missed < CALM_MISSES:
+		_calm_s += delta_s
+	if _probing and _calm_s >= PROBE_WAIT_S:  # the last try held
+		_probing = false
+		_probe_wait = maxf(_probe_wait * 0.5, PROBE_WAIT_S)
+	if _since_step + TIME_EPS < dyn_step_interval_s:
+		return _scale
+	if _missed >= MISS_LIMIT:
+		if _probing:
+			_probe_wait = minf(_probe_wait * 2.0, PROBE_WAIT_MAX_S)
+		_probing = false
+		_missed = 0.0
+		_calm_s = 0.0
+		_step_scale(_scale - dyn_step)
+	elif _calm_s >= _probe_wait:
+		_calm_s = 0.0
+		_probing = _step_scale(_scale + dyn_step)
 	return _scale
 
 
@@ -394,6 +456,10 @@ func _select_preset(id: String) -> void:
 	_dynamic_resolution = p.dynamic_resolution and p.scaling_confirmed_on_device
 	_scale = p.effective_scale()
 	_since_step = 0.0
+	_missed = 0.0
+	_calm_s = 0.0
+	_probe_wait = PROBE_WAIT_S
+	_probing = false
 
 
 func _apply_renderer() -> void:
@@ -549,7 +615,6 @@ func save_settings() -> bool:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SECTION_GRAPHICS, "rev", GRAPHICS_REV)
 	cfg.set_value(SECTION_GRAPHICS, "preset", chosen_preset_id())
-	cfg.set_value(SECTION_GRAPHICS, "dynamic_resolution", bool(_thermal_hold.get("dyn", _dynamic_resolution)))
 	cfg.set_value(SECTION_GRAPHICS, "fps_cap", chosen_fps_cap())
 	cfg.set_value(SECTION_GRAPHICS, "thermal_guard", thermal_guard)
 	for key: String in AUDIO_BUSES:
@@ -584,7 +649,8 @@ func load_settings() -> bool:
 	var rev: Variant = cfg.get_value(SECTION_GRAPHICS, "rev", 1)
 	var stored: String = _read_string(cfg, SECTION_GRAPHICS, "preset", _preset_id, PRESET_IDS)
 	set_preset(migrate_preset(stored, int(rev) if rev is int else 1, _default_preset))
-	set_dynamic_resolution(_read_bool(cfg, SECTION_GRAPHICS, "dynamic_resolution", _dynamic_resolution))
+	# Dynamic resolution follows the preset. Until 2026-12-14 the file's "dynamic_resolution" was read here: no screen offers
+	# that switch, and the false in every older file would keep the phone's Balanced without it.
 	set_fps_cap(_read_fps(cfg))
 	for key: String in AUDIO_BUSES:
 		_volumes[key] = _read_float(cfg, SECTION_AUDIO, key, _volumes[key], 0.0, 1.0)

@@ -27,12 +27,16 @@ const EVENTS: Array[Dictionary] = [
 	# Feel pass 2026-12-08 (owner): most events race by day or at sunset, night is kept where the event is about the night.
 	# minute against street and muscle cars ("cls" is a comma list): a 352 km/h hypercar never starts on a first-hour grid.
 	# Every ladder event has a "cls" pool (chapters 1-4). Boss races name their rival ("boss_rival", an i18n key).
-	{"id": "ortakoy_night", "tod": "sunset", "laps": 1, "skills": [0.78, 0.76, 0.74], "rubber": 0.12, "rubber_gap": 30.0, "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
+	# ortakoy_night skills 2026-12-14: were 0.78/0.76/0.74, the starter won by 20 s with no input at all. One strong rival:
+	# with 0.86/0.83/0.80 a newcomer's pace came in last (test_first_race wants a podium place, second at worst).
+	{"id": "ortakoy_night", "tod": "sunset", "laps": 1, "skills": [0.90, 0.76, 0.74], "rubber": 0.12, "rubber_gap": 30.0, "level": 1, "mult": 1.5, "track": TRACK_BOGAZ, "place": "ortakoy", "open": true, "cls": "street,muscle", "chapter": 1},
 	# wharf_sprint stays "street": with traffic on, a muscle rival still wedges in CI (test_event_race, 2 of 4 moving on Linux) even with traffic sensing.
-	{"id": "wharf_sprint", "track": TRACK_BOGAZ, "place": "ortakoy", "tod": "day", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
+	# 2026-12-14: wharf_sprint (now Galata) and midnight_time_trial (now Yildirim, yildirim_isinma's star times, were 76/86/104) left TRACK_BOGAZ:
+	# the first seven ladder races all ran on the same street.
+	{"id": "wharf_sprint", "track": TRACK_GALATA, "place": "galata", "tod": "day", "laps": 1, "skills": [0.84, 0.82, 0.80], "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
 	{"id": "neon_strip_circuit", "track": TRACK_BOGAZ, "place": "ortakoy", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78, 0.76], "level": 2, "mult": 1.3, "traffic": true, "reverse": true, "chapter": 1},
-	{"id": "midnight_time_trial", "track": TRACK_BOGAZ, "place": "ortakoy", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [76.0, 86.0, 104.0], "chapter": 1},
-	{"id": "overpass_duel", "track": TRACK_BOGAZ, "place": "ortakoy", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
+	{"id": "midnight_time_trial", "track": TRACK_YILDIRIM, "place": "yildirim", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [66.0, 74.0, 90.0], "chapter": 1},
+	{"id": "overpass_duel", "track": TRACK_BOGAZ, "place": "ortakoy", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "lead_ease": 0.4, "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
 	{"id": "harbour_run", "track": TRACK_BOGAZ, "place": "ortakoy", "cls": "muscle,sport,gt", "tod": "sunset", "laps": 3, "skills": [0.94, 0.93, 0.92, 0.91, 0.90], "level": 3, "mult": 2.0, "chapter": 2},
 	{"id": "syndicate_final", "track": TRACK_BOGAZ, "place": "ortakoy", "cls": "muscle,sport,gt", "tod": "day", "laps": 3, "skills": [0.97, 0.96, 0.95, 0.94, 0.93], "level": 4, "mult": 3.0, "chapter": 2},
 	# World Tour: Istanbul (unlocked after the Ortakoy final)

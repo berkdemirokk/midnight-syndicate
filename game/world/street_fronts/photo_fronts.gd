@@ -276,7 +276,7 @@ func _load_groups(groups: Array) -> void:
 				_night_look = _night_look or bool(group.get("night_look", false))
 				if bool(group.get("night_look", false)):  # Bogaz: a continuous run of lit shops, not a third of them shuttered
 					facade.set_shader_parameter("street_wash", BOGAZ_WASH)
-					facade.set_shader_parameter("lit_share", 0.62)  # more lit rooms on the dressed party walls (0.4)
+					facade.set_shader_parameter("lit_share", 0.45)  # lit rooms on the dressed party walls (shader 0.4; 0.62 until 2026-12-14 glowed in every gap)
 					gl.set_shader_parameter("closed_share", 0.03)
 					gl.set_shader_parameter("cool_share", 0.16)
 					gl.set_shader_parameter("warm_vary", 1.0)  # candle amber to near white, shop by shop

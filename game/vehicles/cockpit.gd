@@ -11,6 +11,12 @@ const PARTS: PackedStringArray = ["interior", "trim", "exhaust"]  ## cabin meshe
 const WHEEL_RATIO: float = 14.0  ## steering-wheel angle over front-wheel angle
 const WHEEL_MAX_RAD: float = 2.4
 const WHEEL_FOLLOW_HZ: float = 18.0
+const SCREEN_DARK: Color = Color(0.02, 0.03, 0.05)  ## dash screens are modelled as blank white cards on some cars: switched-off glass instead
+const GAUGE_SIZE: Vector2 = Vector2(0.15, 0.052)  ## the live display over the wheel rim: speed, gear and a rev bar
+const GAUGE_OFF_M: float = 0.015  ## its distance from the dash behind it
+const GAUGE_HZ: float = 15.0
+const GAUGE_INK: Color = Color(0.93, 0.97, 1.0)
+const GAUGE_RED: Color = Color(1.0, 0.22, 0.16)
 
 var _car: ArcadeCar = null
 var _to_lod: Transform3D = Transform3D.IDENTITY  ## car space -> LOD0 space with the body at rest
@@ -20,6 +26,12 @@ var _pivot: Node3D = null  ## the turning wheel, in LOD0 space; null when the ca
 var _axis: Vector3 = Vector3.BACK  ## out of the wheel toward the driver, LOD0 space
 var _centre: Vector3 = Vector3.ZERO
 var _swap: Array[Dictionary] = []  ## {mi, whole, rest}: the cabin mesh as imported and the one without the wheel
+var _gauge: Node3D = null
+var _speed: Label3D = null
+var _gear: Label3D = null
+var _rev: MeshInstance3D = null
+var _rev_mat: StandardMaterial3D = null
+var _gauge_t: float = 0.0
 var _turn: float = 0.0
 var _on: bool = false
 
@@ -61,6 +73,8 @@ func set_active(on: bool) -> void:
 		(s["mi"] as MeshInstance3D).mesh = s["rest"] if on else s["whole"]
 	if _pivot != null:
 		_pivot.visible = on
+	if _gauge != null:
+		_gauge.visible = on
 	set_process(on)
 
 
@@ -83,7 +97,7 @@ func _build(car: ArcadeCar) -> void:
 		var mi: MeshInstance3D = _lod0.find_child(part, true, false) as MeshInstance3D
 		if mi == null or not (mi.mesh is ArrayMesh):
 			continue
-		var cut: Dictionary = split_near(mi.mesh as ArrayMesh, mi.transform.affine_inverse() * at, WHEEL_REACH_M)
+		var cut: Dictionary = split_near(mi.mesh as ArrayMesh, mi.transform.affine_inverse() * at, WHEEL_REACH_M, part == "interior")
 		if not cut.is_empty():
 			cut["mi"] = mi
 			found.append(cut)
@@ -111,11 +125,125 @@ func _build(car: ArcadeCar) -> void:
 		part.mesh = cut["near"]
 		part.transform = src.transform
 		part.layers = src.layers
+		part.lod_bias = src.lod_bias
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for s: int in src.mesh.get_surface_count():
 			part.set_surface_override_material(s, src.get_active_material(s))
 		_pivot.add_child(part)
 	_pose(0.0)
+	if rim_mi.name == &"interior":  # the classics (wheel in trim and chrome) keep their round dials
+		_build_gauge((rim["rim"] as AABB).size.x * 0.5)
+
+
+## A small live display on the dash behind the wheel: the highest spot over or through the rim where the driver's look still
+## meets the dash and not the windscreen.
+func _build_gauge(rim_r: float) -> void:
+	var eye: Vector3 = _to_lod * _car.spec.driver_eye
+	var up: Vector3 = _axis.cross(Vector3.RIGHT if _axis.z > 0.0 else Vector3.LEFT)
+	var faces: PackedVector3Array = _faces_ahead(minf(eye.x, _centre.x) - 0.02, maxf(eye.x, _centre.x) + 0.02)
+	var dir := Vector3.ZERO
+	var reach: float = 0.0
+	var h: float = rim_r + GAUGE_SIZE.y
+	while h > -rim_r * 0.3:
+		var over: Vector3 = _centre + up * h
+		var far: float = eye.distance_to(over) + 0.45
+		var d: float = _first_hit(faces, eye, (over - eye).normalized(), far)
+		h -= 0.015
+		if d >= far:
+			continue
+		if dir != Vector3.ZERO and (over - eye).normalized().angle_to(dir) * d > GAUGE_SIZE.y * 0.6:
+			break  # far enough under the dash line: the whole display stands on the dash
+		if dir == Vector3.ZERO:
+			dir = (over - eye).normalized()
+		reach = d
+	if dir == Vector3.ZERO:
+		return
+	h += 0.015
+	dir = (_centre + up * h - eye).normalized()
+	for edge: float in [-0.55, 0.55]:  # a sloping dash comes nearer toward the lower edge: clear it there too
+		reach = minf(reach, _first_hit(faces, eye, dir.rotated(Vector3.RIGHT, edge * GAUGE_SIZE.y / reach), reach))
+	_gauge = Node3D.new()
+	_gauge.name = "Gauge"
+	_gauge.visible = false
+	_lod0.add_child(_gauge)
+	var at: Vector3 = eye + dir * (reach - GAUGE_OFF_M)
+	_gauge.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), at)
+	var back := _quad(GAUGE_SIZE, Color(0.012, 0.016, 0.022))
+	_gauge.add_child(back)
+	_speed = _digits(0.030, HORIZONTAL_ALIGNMENT_RIGHT)
+	_speed.position = Vector3(0.028, 0.004, 0.002)
+	_gear = _digits(0.018, HORIZONTAL_ALIGNMENT_LEFT)
+	_gear.position = Vector3(0.042, 0.0, 0.002)
+	_gear.modulate = Color(0.72, 1.0, 0.2)
+	_rev = _quad(Vector2(1.0, 0.0045), GAUGE_INK)
+	_rev_mat = _rev.material_override as StandardMaterial3D
+	_gauge.add_child(_rev)
+	_read_gauge()
+
+
+func _quad(size: Vector2, colour: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = size
+	mi.mesh = q
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = colour
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.lod_bias = (_swap[0]["mi"] as MeshInstance3D).lod_bias
+	return mi
+
+
+func _digits(height_m: float, align: HorizontalAlignment) -> Label3D:
+	var l := Label3D.new()
+	l.font = MSTheme.font("digits")
+	l.font_size = 64
+	l.outline_size = 0
+	l.pixel_size = height_m / 46.0  # cap height of the default font at 64 px
+	l.horizontal_alignment = align
+	l.modulate = GAUGE_INK
+	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_gauge.add_child(l)
+	return l
+
+
+func _read_gauge() -> void:
+	_speed.text = str(int(_car.speed_kmh))
+	_gear.text = str(_car.gear)
+	var n: float = maxf(_car.rpm_norm, 0.02)
+	var w: float = (GAUGE_SIZE.x - 0.016) * n
+	_rev.scale.x = w
+	_rev.position = Vector3((w - GAUGE_SIZE.x + 0.016) * 0.5, -GAUGE_SIZE.y * 0.5 + 0.007, 0.002)
+	_rev_mat.albedo_color = GAUGE_RED if n > 0.9 else GAUGE_INK
+
+
+## Faces of the cabin (without the wheel) that cross a thin upright slice, LOD0 space.
+func _faces_ahead(x0: float, x1: float) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for part: String in PARTS:
+		var mi: MeshInstance3D = _lod0.find_child(part, true, false) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		var mesh: Mesh = mi.mesh
+		for s: Dictionary in _swap:
+			if s["mi"] == mi:
+				mesh = s["rest"]
+		var f: PackedVector3Array = mi.transform * mesh.get_faces()
+		for i: int in range(0, f.size(), 3):
+			if minf(f[i].x, minf(f[i + 1].x, f[i + 2].x)) < x1 and maxf(f[i].x, maxf(f[i + 1].x, f[i + 2].x)) > x0:
+				out.append_array([f[i], f[i + 1], f[i + 2]])
+	return out
+
+
+## Distance along dir to the nearest of the faces, or `far` when none is nearer.
+static func _first_hit(faces: PackedVector3Array, from: Vector3, dir: Vector3, far: float) -> float:
+	var best: float = far
+	for i: int in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(from, dir, faces[i], faces[i + 1], faces[i + 2])
+		if hit != null:
+			best = minf(best, from.distance_to(hit as Vector3))
+	return best
 
 
 func _process(delta: float) -> void:
@@ -129,6 +257,10 @@ func _process(delta: float) -> void:
 	var goal: float = -clampf(_car.steer_angle_rad * WHEEL_RATIO, -WHEEL_MAX_RAD, WHEEL_MAX_RAD)
 	_turn = lerpf(_turn, goal, 1.0 - exp(-WHEEL_FOLLOW_HZ * delta))
 	_pose(_turn)
+	_gauge_t += delta
+	if _gauge != null and _gauge_t >= 1.0 / GAUGE_HZ:
+		_gauge_t = 0.0
+		_read_gauge()
 
 
 func _pose(angle: float) -> void:
@@ -138,7 +270,8 @@ func _pose(angle: float) -> void:
 
 ## Cuts the loose parts of a mesh that lie wholly within reach of a point (mesh space). {} when there are none, else
 ## {near, rest: ArrayMesh with the same surfaces, rim: box of the widest part, normal: the direction it is thinnest in}.
-static func split_near(mesh: ArrayMesh, at: Vector3, reach: float) -> Dictionary:
+## dark_screens: bright colourless faces (blank display cards) come back switched off.
+static func split_near(mesh: ArrayMesh, at: Vector3, reach: float, dark_screens: bool = false) -> Dictionary:
 	if not mesh.get_aabb().grow(reach).has_point(at):
 		return {}
 	var near := ArrayMesh.new()
@@ -148,6 +281,12 @@ static func split_near(mesh: ArrayMesh, at: Vector3, reach: float) -> Dictionary
 	for s: int in mesh.get_surface_count():
 		var arrays: Array = mesh.surface_get_arrays(s)
 		var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if dark_screens and arrays[Mesh.ARRAY_COLOR] != null:
+			var ink: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			for i: int in ink.size():
+				if ink[i].v > 0.45 and ink[i].s < 0.03:
+					ink[i] = SCREEN_DARK
+			arrays[Mesh.ARRAY_COLOR] = ink
 		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		if index.is_empty():
 			index = PackedInt32Array(range(pts.size()))

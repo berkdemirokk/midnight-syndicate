@@ -74,18 +74,23 @@ static func build(preset_id: String, phone: int = -1) -> GraphicsPreset:
 	return p
 
 
-## Balanced (medium) on a phone (iPhone16,x / 17,x start here, BALANCED_MIN_IPHONE): two per-pixel costs that a 460 ppi
+## Balanced (medium) on a phone (iPhone16,x / 17,x start here, BALANCED_MIN_IPHONE): per-pixel costs that a 460 ppi
 ## screen at native 3D scale (about 3 MP on an iPhone 16) pays on every lit, textured pixel come down one step. MSAA 2x
 ## stays (the owner's "rough image" report). Code reading, not measured on the iPhone (the perf card is still owed):
-## - sun shadow filter SOFT_LOW -> SOFT_VERY_LOW: fewer PCF taps per shadow lookup, a slightly grainier penumbra;
+## - sun shadow filter: SOFT_LOW (4 taps) like the desktop. It was SOFT_VERY_LOW (1 tap) from 2026-12-09 to 2026-12-14: every
+##   shadow edge on the road was a band of dots. Dynamic resolution below pays for the taps where a phone cannot;
 ## - anisotropy 16x -> 8x: fewer taps per road/facade texture lookup; 8x still holds the road grain far past 4x.
 ## - race 3D scale 0.85 (bilinear, the only scaler the Mobile renderer has): about 28 % fewer shaded pixels, owner decision
 ##   2026-12-09 after the iPhone 16 stutter report; the showroom keeps native scale (Settings._viewport_scale).
+## - dynamic resolution (off until 2026-12-14) may step the race scale down to 0.7 while frames are missed, like phone Low:
+##   before it the only help was ThermalGuard's whole tier drop after 20 slow seconds.
 ## Desktop Medium (and every desktop golden frame) keeps the values above.
 static func _phone_medium(p: GraphicsPreset) -> void:
-	p.shadow_filter = RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
+	p.shadow_filter = RenderingServer.SHADOW_QUALITY_SOFT_LOW
 	p.anisotropy = Viewport.ANISOTROPY_8X
 	p.scaling_3d_scale = 0.85
+	p.dynamic_resolution = true
+	p.min_scaling_3d_scale = 0.7
 	p.scaling_confirmed_on_device = true  # owner decision, not a device measurement: undo here if the iPhone looks soft
 
 

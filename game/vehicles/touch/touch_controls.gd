@@ -26,6 +26,8 @@ const NITRO_STEPS: int = 60  ## the ring moves in this many steps: the pad is re
 const NITRO_RING_PX: float = 12.0
 const CHIP_W_FRAC: float = 0.7  ## resting steer / brake chip, share of its zone
 const CHIP_H_FRAC: float = 0.4
+const STEER_HIT_W: float = 0.4  ## the steer hit areas reach this far across the screen,
+const STEER_HIT_TOP: float = 0.45  ## and from this height down to the bottom edge
 const CHIP_MAX_PX: Vector2 = Vector2(300.0, 160.0)
 ## Half the width of the chase-framed car, wing included, measured on the Bogaz chase frames (evidence/screens/hud_wave6):
 ## 18.6 percent of the width at 19.5:9 (the camera frames the car larger there), 32 percent of the height at 16:9, 30 percent at 4:3.
@@ -183,12 +185,11 @@ func _input(event: InputEvent) -> void:
 			_push()
 	elif event is InputEventScreenDrag:
 		var sd: InputEventScreenDrag = event as InputEventScreenDrag
-		if _touches.has(sd.index):
-			var z2: int = _zone_at(sd.position)
-			var is_steer: bool = z2 == Zone.STEER_LEFT or z2 == Zone.STEER_RIGHT
-			if is_steer and _touches[sd.index] != z2:
-				_touches[sd.index] = z2
-				_push()
+		var z2: int = _zone_at(sd.position)  # a finger that came down beside the pads and slides in counts too
+		var is_steer: bool = z2 == Zone.STEER_LEFT or z2 == Zone.STEER_RIGHT
+		if is_steer and int(_touches.get(sd.index, Zone.NONE)) != z2:
+			_touches[sd.index] = z2
+			_push()
 
 
 func _on_viewport_resized() -> void:
@@ -257,6 +258,12 @@ func _layout(vp: Vector2) -> void:
 	_rects[Zone.DRIFT] = drift
 	for z: int in ZONE_COUNT:
 		_hit_rects[z] = _rects[z].grow(m * 0.5) if _rects[z].size != Vector2.ZERO else Rect2()
+	# Wider than the drawn plates (2026-12-14, they were the zones alone): a thumb anywhere low on the left side steers.
+	if Settings.steering_mode != "tilt":
+		var split: float = steer_x + steer_w + m * 0.5
+		var top: float = minf(vp.y * STEER_HIT_TOP, steer_y)
+		_hit_rects[Zone.STEER_LEFT] = Rect2(0.0, top, split, vp.y - top)
+		_hit_rects[Zone.STEER_RIGHT] = Rect2(split, top, vp.x * STEER_HIT_W - split, vp.y - top)
 	# Beside the lap strip, right of centre; the position board and the clock keep the two top corners.
 	var side: float = maxf(PAUSE_SIDE_PX, MSTheme.button_h())
 	var strip_edge: float = (RaceHUD.STRIP_W * 0.5 + RaceHUD.PLATE_PAD + PAUSE_GAP_PX) * k
@@ -332,7 +339,8 @@ func _on_pad_draw() -> void:
 			continue
 		# The big steer and brake zones draw a plate at their bottom edge instead of the whole zone: the zones are 36 %
 		# of the screen height and their outlines ran across the player's car (the hit areas are the whole zones).
-		var plate: Rect2 = _chip_rect(r)
+		# The two steer plates lean on each other, one margin apart (2026-12-14: centred in their zones, a thumb had to travel).
+		var plate: Rect2 = _chip_rect(r, 1.0 if z == Zone.STEER_LEFT else (0.0 if z == Zone.STEER_RIGHT else 0.5))
 		var skew: float = plate.size.y * MSTheme.SKEW_RATIO
 		t.slant(plate, skew, (brake_color if z == Zone.BRAKE else pressed_color) if held else idle_color)
 		t.outline(HudTris.slant_points(plate.grow(-EDGE_PX * 0.5), skew), MSTheme.tint(MSTheme.PEARL, 0.9) if held else EDGE_COL, EDGE_PX)
@@ -414,11 +422,11 @@ static func _box(c: Vector2, s: Vector2) -> PackedVector2Array:
 	return HudTris.slant_points(Rect2(c - s * 0.5, s), 0.0)
 
 
-## The resting look of a big zone: a chip centred on its bottom edge.
-func _chip_rect(r: Rect2) -> Rect2:
+## The resting look of a big zone: a chip on its bottom edge, at align (0 left, 0.5 centre, 1 right).
+func _chip_rect(r: Rect2, align: float = 0.5) -> Rect2:
 	var w: float = minf(r.size.x * CHIP_W_FRAC, CHIP_MAX_PX.x)
 	var h: float = minf(r.size.y * CHIP_H_FRAC, CHIP_MAX_PX.y)
-	return Rect2(r.position.x + (r.size.x - w) * 0.5, r.end.y - h, w, h)
+	return Rect2(r.position.x + (r.size.x - w) * align, r.end.y - h, w, h)
 
 
 ## The words under the icons go through I18n; steering and nitro are icons alone.

@@ -221,7 +221,7 @@ void fragment() {
 	// the streak is strongest next to the car and keeps a share far out, where perspective hides the grain anyway
 	float eye_m = length(world_pos - CAMERA_POSITION_WORLD);
 	// Setts (anti_tile 0) take half of it and keep their joints: at full strength the rows of stones turned into long brown
-	// planks in Taksim and in the Bosphorus back street (2026-12-14).
+	// planks in Taksim and in the Bosphorus back street (2026-12-14; 0.75 on the 17 cm stones still did).
 	float rush = speed_streak * mix(0.5, 1.0, anti_tile);
 	float spd = rush * mix(1.0, 0.6, smoothstep(12.0, 45.0, eye_m));
 	float soft = 3.0 * spd;  // mip bias of the plain reads

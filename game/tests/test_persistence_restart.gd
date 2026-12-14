@@ -66,7 +66,7 @@ func test_full_career_survives_restart() -> void:
 	check(gs.upgrade(CAR, "engine") and gs.upgrade(CAR, "engine"), "two engine upgrades")
 	gs.record_result(EVENT, 61.0, 2)
 	gs.record_result(EVENT, 58.0, 1)
-	gs.record_result(TIME_TRIAL, 80.0, 1)
+	gs.record_result(TIME_TRIAL, 72.0, 1)
 	check(gs.select_car(CAR), "new car is selected")
 	var before: Dictionary = _snapshot(gs)
 	_close(gs)

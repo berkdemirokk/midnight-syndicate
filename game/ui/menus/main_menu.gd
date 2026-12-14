@@ -11,6 +11,7 @@ extends Control
 ## 3D scene behind the UI. Keyboard, gamepad and touch reach every control through Godot's focus navigation.
 
 const EVENT_SELECT_SCENE: String = "res://ui/menus/event_select.tscn"
+const QUICK_HARD_STARS: int = 15  ## stars before QUICK RACE offers a level 3 race: a starter car loses there
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
 const SETTINGS_SCENE: String = "res://ui/menus/settings_menu.tscn"
 const STORE_SCENE: String = "res://ui/menus/store_menu.tscn"
@@ -1023,7 +1024,7 @@ func _on_play() -> void:
 	nav.call(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE, {RaceScene.CONFIG_PARAM: EventCatalog.config_for(_featured_id)}))
 
 
-## QUICK RACE: the first unlocked ladder race not yet won (else the first unlocked one), straight to the loading card.
+## QUICK RACE: a race on another street than PLAY's (quick_race_id), straight to the loading card.
 func _on_quick_race() -> void:
 	var id: String = quick_race_id()
 	var cfg: RaceConfig = EventCatalog.config_for(id) if id != "" else null
@@ -1033,8 +1034,25 @@ func _on_quick_race() -> void:
 	nav.call(LoadingScreen.SCENE, LoadingScreen.params_for(RACE_SCENE, {RaceScene.CONFIG_PARAM: cfg}))
 
 
-## Id of the race QUICK RACE starts, or "" when none is unlocked. Pursuit runs and showcase events are skipped.
+## Id of the race QUICK RACE starts, or "" when none is unlocked: the open race with the fewest stars on another track than
+## the featured one (2026-12-14: it was the featured race itself). Level 3 and up wait for QUICK_HARD_STARS stars.
+## Without such a race, the first unlocked ladder race not yet won. Pursuit runs are skipped.
 static func quick_race_id() -> String:
+	var featured_track: String = str(EventCatalog.find(featured_event_id()).get("track", ""))
+	var best: String = ""
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		var ev: Dictionary = EventCatalog.find(id)
+		if not EventCatalog.is_open(id) or not GameState.is_event_unlocked(id) or EventCatalog.is_pursuit(id) or EventCatalog.mode_of(id) != RaceConfig.MODE_RACE:
+			continue
+		if (ev["skills"] as Array).is_empty() or str(ev.get("track", "")) == featured_track:
+			continue
+		if int(ev.get("level", 1)) >= 3 and GameState.total_stars() < QUICK_HARD_STARS:
+			continue
+		if best == "" or GameState.event_stars(id) < GameState.event_stars(best):
+			best = id
+	if best != "":
+		return best
 	var fallback: String = ""
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)

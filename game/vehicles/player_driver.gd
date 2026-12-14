@@ -25,6 +25,11 @@ const ASSIST_THROTTLE_GAIN: float = 0.5  ## throttle per m/s below the target (A
 const ASSIST_BRAKE_GAIN: float = 0.2  ## brake per m/s above the target (AIDriver's gain)
 const ALIGN_MIN_KMH: float = 30.0
 const ALIGN_MAX_RAD: float = PI / 3.0  ## pointing further away from the road than this the car does not straighten itself
+## Second half of the pad ramp: one tap at 200 km/h moved the car 2.8-4.2 m until 2026-12-14. The first answer keeps its speed.
+const PAD_FINE_FROM: float = 0.25  ## steer beyond which the ramp slows
+const PAD_FINE_MULT: float = 0.45  ## at PAD_FINE_FULL_KMH and above; 0.4 misses 90 % lock in 0.3 s (test_touch_steer)
+const PAD_FINE_START_KMH: float = 80.0
+const PAD_FINE_FULL_KMH: float = 200.0
 const PAD_DEVICE: int = 0
 const STICK_AXIS: int = JOY_AXIS_LEFT_X
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
@@ -67,6 +72,9 @@ var _brake_press_s: float = -1.0  ## seconds the touch brake pad has been held, 
 var _tap_drift_s: float = 0.0  ## handbrake pulse left from a brake tap
 var touch_device: bool = DisplayServer.is_touchscreen_available()  ## touch has no gas zone: auto throttle is forced (test seam)
 
+var _pads_prev: int = 0  ## touch pads held last tick, as bits (_pads_held)
+var _grid_tapped: bool = false  ## a pad was pressed while the car waited on the grid: the throttle is on until GO
+
 var _car: ArcadeCar = null
 var _settings: Node = null
 var _tilt_neutral: Vector3 = Vector3.ZERO
@@ -94,10 +102,22 @@ func _physics_process(delta: float) -> void:
 	if _car == null:
 		return
 	var vi: VehicleInput = _car.input
+	var pads: int = _pads_held()
+	var pad_pressed: bool = (pads & ~_pads_prev) != 0
+	_pads_prev = pads
 	if not enabled:
 		vi.clear()
 		steer = 0.0
 		return
+	if touch_device and _car.is_frozen_for_grid():
+		# No throttle pedal on a phone: until 2026-12-14 the automatic throttle was held from the first lamp, so a perfect
+		# start was out of reach. A new press on any pad is the throttle here, and nothing else acts before GO.
+		_grid_tapped = _grid_tapped or pad_pressed
+		vi.clear()
+		steer = 0.0
+		vi.throttle = 1.0 if _grid_tapped else Input.get_action_strength("accelerate")
+		return
+	_grid_tapped = false
 	var brake_in: float = maxf(Input.get_action_strength("brake"), 1.0 if touch_brake else 0.0)
 	var throttle: float = 0.0
 	if brake_in <= 0.0:
@@ -114,6 +134,11 @@ func _physics_process(delta: float) -> void:
 	vi.nitro = touch_nitro or Input.is_action_pressed("nitro")
 	if Input.is_action_just_pressed("reset_car"):
 		reset_requested.emit()
+
+
+## The touch pads held now, one bit each; left and right are two pads.
+func _pads_held() -> int:
+	return int(touch_nitro) | int(touch_handbrake) << 1 | int(touch_brake) << 2 | int(touch_steer < 0.0) << 3 | int(touch_steer > 0.0) << 4
 
 
 ## Touch zones (TouchControls) call these every time a finger goes down or up.
@@ -189,8 +214,17 @@ func _manual_steer(delta: float) -> float:
 	if touch_steer != 0.0:
 		# the pad is binary: a 14/s ramp (full lock in 70 ms) turned a tap at 120 km/h into a spin, so the ramp is speed-scaled
 		rate = lerpf(touch_turn_rate_low, touch_turn_rate_high, clampf(_car.speed_kmh / maxf(touch_speed_norm_kmh, MIN_DIV), 0.0, 1.0))
+		if not touch_handbrake and not _car.is_drifting:
+			rate *= pad_fine_mult(steer, touch_steer, _car.speed_kmh)
 	steer = steer_step(steer, target, rate, centre_rate_mult, delta)
 	return steer
+
+
+## Share of the pad ramp rate in use: a tap at speed is a correction, a held pad still reaches full lock.
+static func pad_fine_mult(current: float, target: float, kmh: float) -> float:
+	if absf(current) < PAD_FINE_FROM or signf(current) != signf(target):
+		return 1.0
+	return lerpf(1.0, PAD_FINE_MULT, clampf((kmh - PAD_FINE_START_KMH) / (PAD_FINE_FULL_KMH - PAD_FINE_START_KMH), 0.0, 1.0))
 
 
 ## One ramp step toward target. Movement toward centre runs at rate * centre_mult; a reversal (steer and target on

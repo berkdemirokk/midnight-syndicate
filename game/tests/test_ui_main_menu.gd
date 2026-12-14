@@ -44,7 +44,8 @@ func test_reduced_motion_off_shows_menu_items_at_once() -> void:
 func test_quick_race_picks_an_unlocked_ladder_race() -> void:
 	var id: String = MainMenu.quick_race_id()
 	check(id != "", "QUICK RACE finds a race")
-	check(GameState.is_event_unlocked(id) and not EventCatalog.is_open(id), "%s is an unlocked ladder race" % id)
+	check(GameState.is_event_unlocked(id), "%s is an unlocked race" % id)
+	check(str(EventCatalog.find(id).get("track", "")) != str(EventCatalog.find(MainMenu.featured_event_id()).get("track", "")), "QUICK RACE runs on another street than PLAY: %s" % id)
 	check(not bool(EventCatalog.find(id).get("pursuit", false)), "QUICK RACE never starts a pursuit run")
 
 

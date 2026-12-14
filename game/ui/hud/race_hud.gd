@@ -16,8 +16,8 @@ extends CanvasLayer
 ## nitro meter, minimap lines) goes into one HudTris triangle array (one draw), then the disc dots (one batch), the
 ## player arrow (one draw) and the text (one batch per size, font and outline: see hud_text.gd). Budget: HUD_DRAW_BUDGET.
 
-const DRIFT_BUZZ_MS: int = 25  ## haptic pulse when a drift starts (gap row 10)
-const DRIFT_BUZZ_AMP: float = 0.35
+const DRIFT_BUZZ_MS: int = 40  ## haptic pulse when a drift starts (gap row 10)
+const DRIFT_BUZZ_AMP: float = 0.5
 const TRACK_LEN_FALLBACK: float = 2200.0  ## metres, for captures and tests whose track has no length
 const GAP_MIN_MS: float = 8.0  ## gaps divide by at least this speed, so a stopped car does not blow them up
 
@@ -120,8 +120,12 @@ const PLATE_A: float = 0.6  ## the plates behind small type
 const BAND_FADE_X: float = 110.0  ## a corner band fades out over this much toward the middle of the screen
 const BAND_FADE_Y: float = 18.0
 const STRIP_PLATE_PAD: float = 14.0  ## the top centre plate runs this far past the lap strip
-const POOL_ALPHA: float = 0.42  ## darkest point of a pool (a radial gradient, nothing at the rim)
+const POOL_ALPHA: float = 0.2  ## darkest point of a pool (a radial gradient, nothing at the rim)
 const BANK_FLASH_S: float = 1.6
+const CALLOUT_GAP_S: float = 2.0
+const NEAR_MISS_WAIT_S: float = 0.25
+const RUN_IN_M: float = 300.0  ## the race calls out its last stretch, this far from the flag
+const CD_TAP_SCALE: float = 1.6  ## the tap hint on the last light of a touch device: read over the car
 const BANK_FLASH_BOOST: float = 1.6
 const WRONG_SAMPLE_S: float = 0.25
 const WRONG_SHOW_S: float = 0.5
@@ -181,6 +185,9 @@ var _pos_flash: float = 0.0  ## 1 when the place changed, decays: a blade beside
 var _pos_flash_col: Color = MSTheme.GO
 var _ints: Dictionary = {}  ## last integer behind each readout; strings are built only when it changes
 var _bank_tw: Tween = null
+var _callout_t: float = 0.0  ## seconds until the next call-out may flash
+var _run_in: bool = false  ## the last stretch was called out
+var _near_miss_t: float = 0.0  ## a near miss waits to be called out while above 0
 var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
 var _sec_a: float = 1.0  ## secondary HUD opacity, eased
 var _cap_a: float = 1.0  ## opacity of the track caption: _sec_a, and gone after CAPTION_HOLD_S
@@ -660,6 +667,7 @@ func _layout_countdown(sz: Vector2) -> void:
 	_countdown.pos = lay["num_pos"]
 	_countdown.pivot = sz * 0.5
 	_cd_caption.pos = Vector2((sz.x - _cd_caption.width()) * 0.5, lay["caption_y"])
+	_cd_caption.pivot = _cd_caption.pos + Vector2(_cd_caption.width() * 0.5, 0.0)  # grows down and sideways, away from the rule
 
 
 ## Fill of the countdown rule, 0..1: a third per second, growing over RULE_FILL_S after each tick, full at GO.
@@ -740,6 +748,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	_sample_t = 0.0
 	_wrong_t = 0.0
 	_last_progress = 0.0
+	_run_in = false
 	_reset_countdown()
 	if car != null:
 		_connect(car.drift_started, _on_drift_started)
@@ -891,6 +900,11 @@ func _process(delta: float) -> void:
 	_tick_finish_fx(delta)
 	_gear_flash = maxf(_gear_flash - delta * GEAR_FLASH_DECAY, 0.0)
 	_pos_flash = maxf(_pos_flash - delta * 2.0, 0.0)
+	_callout_t = maxf(_callout_t - delta, 0.0)
+	if _near_miss_t > 0.0:
+		_near_miss_t -= delta
+		if _near_miss_t <= 0.0:
+			_call_out(I18n.t("hud.near_miss"))
 	_tick_popups(delta)
 	if _car == null:
 		return
@@ -1017,6 +1031,10 @@ func _refresh_race() -> void:
 		# A timed drift session has no laps: its clock and percent count the time limit instead.
 		_set_text("lap", _lap_val, "" if timed else I18n.t("hud.lap_of") % [lap, laps_total])
 		_set_text("lap_cap", _lap_cap, "" if timed else I18n.t("hud.lap"))
+		if lap_changed and lap == laps_total and lap > 1 and not timed and _call_out(I18n.t("hud.last_lap")):
+			UiSounds.confirm()
+	if not _run_in and not timed and lap == laps_total and _race.state == RaceManager.State.RACING and _track != null:
+		_run_in = (1.0 - _strip_p) * float(_track.get("length")) <= RUN_IN_M and _call_out(I18n.t("hud.run_in") % int(RUN_IN_M))
 	var pct: int = clampi(roundi((float(lap - 1) + lap_p) / float(laps_total) * 100.0), 0, 100)
 	var clock_s: float = _race.race_time
 	if _frozen_clock_s >= 0.0:
@@ -1076,6 +1094,23 @@ func _refresh_position() -> void:
 		if had and pos != old:
 			_pos_flash = 1.0
 			_pos_flash_col = MSTheme.GO if pos < old else MSTheme.DANGER
+			if pos < old and _race.state == RaceManager.State.RACING:
+				_near_miss_t = 0.0  # the new place says it better than the near miss of the same car
+				if _call_out(I18n.t("hud.leading") if pos == 1 else I18n.t("hud.place_up") % pos):
+					UiSounds.confirm()
+
+
+## A close pass (RaceScene). The words wait NEAR_MISS_WAIT_S: passing a rival this close mostly wins a place too.
+func show_near_miss() -> void:
+	_near_miss_t = NEAR_MISS_WAIT_S
+
+
+## Flashes a race moment on the banked-drift line. Never over a running drift score or within CALLOUT_GAP_S of the last flash.
+func _call_out(text: String) -> bool:
+	if _callout_t > 0.0 or _drift_label.visible or _fin_on:
+		return false
+	_flash_bank(text)
+	return true
 
 
 ## Place of the player in the online order (the race only knows the local car online).
@@ -1238,11 +1273,13 @@ func _refresh_wrong_way(delta: float) -> void:
 
 func _on_drift_started() -> void:
 	_show_drift(true)
-	Settings.buzz(DRIFT_BUZZ_MS, DRIFT_BUZZ_AMP)  # gap row 10: the drift catching, felt as well as seen
+	Settings.buzz(DRIFT_BUZZ_MS, DRIFT_BUZZ_AMP, true)  # gap row 10: the drift catching, felt as well as seen
 
 
 func _on_drift_ended(score: float) -> void:
 	_flash_bank("%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))])
+	if score > 0.0:
+		UiSounds.play(&"cash_tick", -6.0, 1.2)
 
 
 ## A perfect start flashes on the same plate as a banked drift (nothing else uses it in the first seconds).
@@ -1253,6 +1290,7 @@ func _on_launch_rated(perfect: bool) -> void:
 
 
 func _flash_bank(text: String) -> void:
+	_callout_t = CALLOUT_GAP_S
 	_set_text("bank", _bank_label, text)
 	_bank_label.visible = true
 	_shown["bank_visible"] = true
@@ -1281,7 +1319,11 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	_shown["countdown_visible"] = true
 	_countdown.modulate.a = 1.0
 	# On the red lamp the caption says when to press: throttle down now is a perfect start (ArcadeCar.LAUNCH_WINDOW_S).
-	_cd_caption.set_text(I18n.t("hud.launch_hint") if seconds_left == 1 else I18n.t("hud.get_ready"))
+	# A touch device has no throttle: any pad counts as the press there (2026-12-14, it read "throttle now").
+	var tap: bool = seconds_left == 1 and touch_layout()
+	_cd_caption.set_text(I18n.t("hud.launch_hint_touch" if tap else "hud.launch_hint") if seconds_left == 1 else I18n.t("hud.get_ready"))
+	_cd_caption.color = MSTheme.PEARL if seconds_left == 1 else MSTheme.TITANIUM
+	_cd_caption.scale = CD_TAP_SCALE if tap else 1.0
 	_cd_caption.visible = not go
 	if go:
 		_go_t = 0.0

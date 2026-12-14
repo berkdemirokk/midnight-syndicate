@@ -170,7 +170,7 @@ const TRACK_HOURS: Dictionary = {
 			"ambient_energy": 1.2, "ambient_sky_mix": 0.3, "ambient_color": Color(0.64, 0.70, 0.86),
 			"fog_density": 0.3, "fog_color": Color(0.70, 0.72, 0.80), "fog_sky_affect": 0.08, "fog_aerial": 0.7, "fog_sun_scatter": 0.15,
 			"exposure": 1.0, "tonemap_white": 5.0, "grade_contrast": 1.08, "grade_saturation": 1.0, "glow_bloom": 0.03,
-			"sett_albedo": 0.45, "sett_contrast": 1.35, "road_tile_scale": 0.7,
+			"sett_albedo": 0.58, "sett_contrast": 1.0, "road_tile_scale": 0.7,  # setts 0.45 / 1.35 until 2026-12-14: black in the shaded street, every joint sharp at speed
 			# road_specular 0.42 -> 0.12 (the Fresnel term goes with its square: about a twelfth): at 0.42 the sun's streak
 			# clipped to white over 3 % of the frame; at 0.1 the lanes facing the sun lost their sheen and read navy (29, 33, 51).
 			# road_sun_neutral 1.6: the shader scales it by the dry share (0.6 here), so

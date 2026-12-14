@@ -174,7 +174,7 @@ func set_time_of_day(tod_id: String) -> void:
 			# Warm-neutral shadows: the cool 0.95/0.93/1.06 tint turned building-shaded asphalt navy on High (PostFx is hidden on Low, which stays grey).
 			_grade(m, 1.1, 1.07, Color(1.0, 0.98, 0.96), Color(1.07, 1.0, 0.92), 0.26)
 		_:
-			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.36)
+			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.28)  # vignette 0.36 until 2026-12-14: the corners went black
 
 
 func _grade(m: ShaderMaterial, sat: float, con: float, shadows: Color, highlights: Color, vig: float) -> void:

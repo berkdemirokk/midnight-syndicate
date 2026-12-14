@@ -56,7 +56,8 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 ## car held against it should still feel the rub. After GUARD_SCRUB_DELAY_S the tangential speed is bled by
 ## spec.guard_scrub_coefficient x the normal impulse the wall carries, so a clean glance keeps its response and only a long
 ## contact loses speed, like a real barrier. The delay also keeps the first impact (and its spin) untouched.
-const GUARD_SCRUB_DELAY_S: float = 0.25  ## s of continuous guard contact before the scrub starts
+const GUARD_SCRUB_DELAY_S: float = 0.15  ## s of continuous guard contact before the scrub starts; 0.25 until 2026-12-14
+const GUARD_SCRUB_FULL_MS: float = 20.0  ## below this speed along the wall the scrub fades out: it slows a car, it never holds one on the wall
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const LEGACY_DOWNSHIFT_AT: float = 0.85  ## cars without gear ratios shift down at this share of the upshift speed
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
@@ -82,10 +83,17 @@ const DRIFT_EXIT_PUSH_TIME_S: float = 1.1  ## and lasts longer: the yaw cap keep
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
 const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
 ## Drift sweet spot (overnight round 2026-12-08): nitro refills fastest between these slip angles. The servo puts a
-## held steer of about 0.45..0.9 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.
+## held steer of about 0.45..1 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.
 const DRIFT_SWEET_LO_DEG: float = 18.0
-const DRIFT_SWEET_HI_DEG: float = 34.0
+const DRIFT_SWEET_HI_DEG: float = 44.0  ## a held pad is full steer and the servo then sits at 39-43 deg; 34 until 2026-12-14
 const DRIFT_SWEET_REFILL_MULT: float = 2.0  ## x nitro_refill_drift inside the band; it falls to half at no slip and past drift_max_angle_deg
+const DRIFT_PUSH_MS2: float = 5.0  ## player car: push along the path in a slide with the throttle on, so a clean drift keeps its speed (150 -> 134 km/h without it)
+const DRIFT_PUSH_FADE_FROM: float = 0.95  ## share of the top speed where that push starts to fade; gone at 1.0
+## Player car: a held grip turn costs speed, as tyre scrub does. Until 2026-12-14 a full-lock bend gained as much speed as a
+## straight, so nobody ever needed the brake. Deceleration = share x (lateral acceleration - free part).
+const TURN_SCRUB_SHARE: float = 0.30
+const TURN_SCRUB_FREE_MS2: float = 5.0  ## a lane change or a gentle bend is free
+const TURN_SCRUB_MAX_MS2: float = 25.0  ## lateral acceleration cap: the spin of an impact is not a corner
 const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about 0.35 s to settle on a new angle)
 const DRIFT_SERVO_KD: float = 9.0  ## 1/s, servo damping on the slip rate (near critical with KP)
 const DRIFT_SERVO_MAX_SHARE: float = 0.8  ## full steer into the slide asks for this share of drift_max_angle_deg
@@ -463,6 +471,13 @@ func _physics_process(delta: float) -> void:
 	if arcade_push > 0.0 and grounded >= 2:
 		# Faded in from standstill: a car wedged nose-first on a wall or a parked car gets no shove, so it can back out.
 		apply_central_force(fwd_car * arcade_push * clampf(v_long / PUSH_FULL_MS, 0.0, 1.0))
+	if drift_servo and grounded >= 2 and speed_ms > spec.drift_min_speed_ms:
+		if is_drifting:
+			var push_fade: float = clampf((1.0 - speed_ms / top_ms) / (1.0 - DRIFT_PUSH_FADE_FROM), 0.0, 1.0)
+			apply_central_force(v / speed_ms * (mass * DRIFT_PUSH_MS2 * throttle * push_fade))
+		elif not handbrake:
+			var lat_ms2: float = minf(absf(w.dot(up)) * speed_ms, TURN_SCRUB_MAX_MS2)
+			apply_central_force(-v / speed_ms * (mass * TURN_SCRUB_SHARE * maxf(lat_ms2 - TURN_SCRUB_FREE_MS2, 0.0)))
 	apply_central_force(-up * (spec.downforce * speed_ms * speed_ms))
 	var tilt_axis: Vector3 = _safe_normalize(up.cross(Vector3.UP), Vector3.ZERO)
 	var tilt: float = acos(clampf(up.dot(Vector3.UP), -1.0, 1.0))
@@ -561,7 +576,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			var tangent: Vector3 = horizontal - n * horizontal.dot(n)
 			var tangent_speed: float = tangent.length()
 			if tangent_speed > DIV_EPS:
-				var reduction: float = minf(spec.guard_scrub_coefficient * guard_impulse * state.inverse_mass, tangent_speed)
+				var reduction: float = minf(spec.guard_scrub_coefficient * clampf(tangent_speed / GUARD_SCRUB_FULL_MS, 0.0, 1.0) * guard_impulse * state.inverse_mass, tangent_speed)
 				state.linear_velocity -= tangent / tangent_speed * reduction
 	else:
 		_guard_contact_s = 0.0
@@ -647,6 +662,11 @@ func set_frozen_for_grid(frozen: bool) -> void:
 	freeze = frozen
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
+
+
+## Read-only: true while the car is held on the grid.
+func is_frozen_for_grid() -> bool:
+	return _frozen
 
 
 ## Local-space wheel centre for visuals, index 0..3 = FL, FR, RL, RR.

@@ -248,10 +248,13 @@ void light() {
 	float f5 = schlick5(ldh);
 	vec3 lit = LIGHT_COLOR * ATTENUATION;
 	// The player's head lamps on a car close ahead (the light comes from where the camera looks): white paint burned to a
-	// blank sheet, 91 % of a rival's tail at night. Up to LAMP_KNEE nothing changes, above it the light grows only slowly.
+	// blank sheet, 91 % of a rival's tail at night. Up to the knee nothing changes, above it the light grows only slowly.
 	float lamp = max(lit.r, max(lit.g, lit.b)) / PI;
-	if (!LIGHT_IS_DIRECTIONAL && lamp > LAMP_KNEE) {
-		lit *= mix(1.0, LAMP_KNEE * (1.0 + 0.25 * log(lamp / LAMP_KNEE)) / lamp, smoothstep(0.75, 0.95, dot(LIGHT, VIEW)));
+	// White and silver still burned out (a tail at 255, 248, 229), so bright paint has a lower knee and a flatter growth (2026-12-14).
+	float pale = smoothstep(0.35, 0.7, dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722)));
+	float knee = mix(LAMP_KNEE, 0.28, pale);
+	if (!LIGHT_IS_DIRECTIONAL && lamp > knee) {
+		lit *= mix(1.0, knee * (1.0 + mix(0.25, 0.12, pale) * log(lamp / knee)) / lamp, smoothstep(0.75, 0.95, dot(LIGHT, VIEW)));
 	}
 	float fd = 2.0 * ldh * ldh * ROUGHNESS - 0.5;
 	DIFFUSE_LIGHT += lit * ((1.0 + fd * schlick5(ndv)) * (1.0 + fd * schlick5(ndl)) * ndl / PI);

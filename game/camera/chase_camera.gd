@@ -11,7 +11,7 @@ enum Mode { CHASE, HOOD, ORBIT }
 
 const CAR_CENTER_LOCAL: Vector3 = Vector3(0.0, 0.6, 0.0)  ## body centre in car space, the point the low-car guard frames
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
-const HAPTIC_HIT_MIN: float = 0.2  ## hit strength (share of hit_impulse_full) below which the phone does not buzz
+const HAPTIC_HIT_MIN: float = 0.1  ## hit strength (share of hit_impulse_full) below which the phone does not buzz
 const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alone sets the direction
 const MIN_DIR_LEN_SQ: float = 0.000001  ## numeric guard for a near-zero blended direction
 const MIN_CAMERA_HEIGHT_M: float = 0.2  ## lowest camera height above the car origin under a ceiling
@@ -173,10 +173,10 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -0.1)  ## "bumper" view: this far ahead of CarSpec.nose_z_m, low at the nose (tail_local mirrored), the road rushes
 @export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var bumper_clear_m: Vector2 = Vector2(0.5, 1.7)  ## a car nearer ahead of the nose than y lifts the bumper lens toward the bonnet mount, all the way at x: it never looks out of a rival's boot
-@export var driver_pitch_deg: float = 2.0  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the dash takes the lowest quarter and the road the rest
+@export var driver_pitch_deg: float = 5.0  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the upper half of the wheel is in the picture and the horizon rests above the middle
 @export var driver_turn_deg: float = 2.0  ## the head turns this far into a corner
-@export var driver_fov_rest: float = 52.0  ## vertical, the same on every screen shape
-@export var driver_fov_top: float = 56.0
+@export var driver_fov_rest: float = 54.0  ## vertical, the same on every screen shape
+@export var driver_fov_top: float = 57.0
 @export var driver_fov_max: float = 60.0  ## with nitro and hits
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 1.5
@@ -662,7 +662,7 @@ func launch_envelope() -> float:
 func _on_nitro_started() -> void:
 	add_trauma(nitro_trauma)
 	_kick_clock = 0.0
-	Settings.buzz(30)
+	Settings.buzz(120, 0.7, true)  # skips the gap: a gear tick just before swallowed it (30 ms at 0.5 until 2026-12-14); CarAudio carries the rumble
 
 
 ## One physics-state ray from from to to; the result dictionary is empty on no hit.

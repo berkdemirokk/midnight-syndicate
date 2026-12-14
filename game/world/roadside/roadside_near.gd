@@ -44,7 +44,7 @@ const GRID_M: float = 16.0
 const WORLD_MASK: int = 1
 
 const C_BEND: Array[Color] = [Color(0.48, 0.035, 0.03), Color(0.78, 0.78, 0.74)]
-const C_STRAIGHT: Array[Color] = [Color(0.035, 0.035, 0.035), Color(0.66, 0.66, 0.62)]
+const C_STRAIGHT: Array[Color] = [Color(0.1, 0.1, 0.105), Color(0.66, 0.66, 0.62)]  ## dark block 0.035 until 2026-12-14: in shade it was a black hole, not painted concrete
 const C_STUD: Array[Color] = [Color(0.95, 0.52, 0.08), Color(0.86, 0.88, 0.9)]  ## left (amber), right (white)
 const GLOW: Dictionary = {"night": 1.4, "sunset": 0.15, "day": 0.0}
 const STUD_DAY_TONE: float = 0.3  ## stud albedo in daylight: pure white studs read as scraps of paper on the road

@@ -43,7 +43,7 @@ const ROAD_GAIN := 0.42  ## tyre/asphalt roll noise at 260 km/h; it keeps growin
 const SCRUB_GAIN := 0.38  ## the grit of a sliding tyre (drift range), under the squeal
 const LAYER_DB := -2.0
 const LAYER_GAIN := 0.8  ## linear, same level as LAYER_DB for the layered voices
-const OPPONENT_DB := -10.0
+const OPPONENT_DB := -6.0  ## -10 until 2026-12-14: a rival two car lengths away sat 14 dB under the player's own engine
 const RIVAL_MID_FLOOR := 0.5  ## rival level floor (-6 dB): the mid weight is zero at redline
 const HEAVY_HIT_IMPULSE := 6000.0
 const MIN_HIT_IMPULSE := 700.0
@@ -58,7 +58,11 @@ const SHIFT_CRACK_RPM := 0.6
 ## Nitro as an event: the ignite one-shot (intake hiss, then the burst) and a roar that opens over the engine, settles a
 ## little and goes out softly. NITRO_HISS is the hiss at the head of nitro_ignite.wav: the roar starts behind it.
 const NITRO_HISS := 0.12
-const NITRO_GAIN := 0.37  ## steady roar; 0.9 sat 13 dB over the engine (measured), 0.3 was level with it
+const NITRO_GAIN := 0.52  ## steady roar; 0.9 sat 13 dB over the engine (measured); 0.37 until 2026-12-14: on a phone speaker it sat under the engine
+## Haptics while the nitro burns (2026-12-14, there was one 30 ms tick): a firm hit at the start, then a soft pulse every NITRO_RUMBLE_S.
+const NITRO_RUMBLE_S := 0.3
+const NITRO_RUMBLE_MS := 60
+const NITRO_RUMBLE_AMP := 0.3
 const NITRO_PUNCH := 0.5  ## extra share at the ignition, gone after about a second
 ## The engine steps back under a hit, so a light contact is heard at full throttle: linear gain at the hit, then recovery.
 const HIT_DUCK := 0.5
@@ -117,6 +121,7 @@ var _last_throttle: float = 0.0
 var _nitro_prev: bool = false
 var _nitro_gain: float = 0.0
 var _nitro_age: float = 0.0  ## seconds since the nitro opened
+var _rumble_t: float = 0.0  ## seconds to the next nitro pulse under the thumb
 var _hit_duck: float = 1.0  ## engine gain under a hit
 var _hit_hold: float = 0.0
 var _since_hit: float = SCRAPE_GAP
@@ -214,6 +219,7 @@ func _build() -> void:
 		tyre = TyreAudio.new()
 		tyre.setup(AudioLib.get_stream(&"tyre_squeal_loop"), _make_player.bind(true))
 		nitro = _loop_player(&"nitro_loop", -80.0, true)
+		nitro.attenuation_filter_db = 0.0  # Godot muffles a 3D voice above 5 kHz by how far it plays under 0 dB: 12 to 18 dB of hiss
 		scrape = _loop_player(&"scrape_loop", -80.0, true)
 		wind = _loop_player(&"wind_loop", -80.0, true)
 		whistle = _loop_player(&"turbo_whistle_loop", -80.0, true)
@@ -222,6 +228,7 @@ func _build() -> void:
 		for i: int in 4:
 			var p := _make_player(true)
 			p.max_polyphony = 2
+			p.attenuation_filter_db = 0.0  # hits, pops and hisses keep their top, like the nitro
 			_shots.append(p)
 	# Engine layers on the Engine bus (its own volume slider in Settings) when it exists.
 	if AudioServer.get_bus_index(&"Engine") >= 0:
@@ -339,7 +346,7 @@ func update_audio(delta: float) -> void:
 			_clunk_t = SHIFT_CUT_TIME  # the gear engages as the cut ends: a thud, harder on power
 			_clunk_db = CLUNK_DB + lerpf(-6.0, 0.0, clampf(thr, 0.0, 1.0))
 		if is_player and thr > 0.5 and rpm_smooth > 0.4:  # rpm_smooth still holds the revs of the gear just left
-			Settings.buzz(10, 0.25)  ## faint tick under the thumb: the gear catching
+			Settings.buzz(18, 0.4)  ## tick under the thumb: the gear catching (10 ms at 0.25 until 2026-12-14, not felt)
 			if thr > SHIFT_CRACK_THROTTLE and rpm_smooth > SHIFT_CRACK_RPM:
 				_shift_pop_t = SHIFT_CUT_TIME * 0.5  ## in the middle of the cut, where the engine leaves room for it
 	elif gear_now < _last_gear and gear_now >= 1 and is_player and car.speed_kmh > DOWNSHIFT_MIN_KMH:
@@ -591,6 +598,11 @@ func _update_nitro(delta: float) -> void:
 	_cool_nitro_shot = maxf(0.0, _cool_nitro_shot - delta)
 	if on and not _nitro_prev:
 		_nitro_age = 0.0
+		_rumble_t = NITRO_RUMBLE_S
+	_rumble_t -= delta
+	if on and _rumble_t <= 0.0:
+		Settings.buzz(NITRO_RUMBLE_MS, NITRO_RUMBLE_AMP)
+		_rumble_t = NITRO_RUMBLE_S
 	if on != _nitro_prev and _cool_nitro_shot <= 0.0:
 		if on:
 			_one_shot(&"nitro_ignite", -1.0, 1.0)

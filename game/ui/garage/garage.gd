@@ -28,6 +28,10 @@ const ORBIT_MIN_DIST: float = 2.2  ## hard stops; GarageFraming's fill limits (1
 const ORBIT_MAX_DIST: float = 10.5  ## the gallery is 21 m wide and 10.5 m behind the car: the camera stays inside
 const TURNTABLE_R: float = 2.85
 const DOUBLE_TAP_MS: int = 320
+const REV_DB: float = -8.0
+const REV_WAIT_S: float = 0.25
+const REV_PITCH: Vector2 = Vector2(0.7, 1.25)  ## idle and top of the rev, for a car with the redline below
+const REV_REF_RPM: float = 7500.0
 const DOUBLE_TAP_PX: float = 40.0
 ## Light rig (2026-12-03, looked at on lit frames of white, red, blue, black, yellow and silver paint). Before it the
 ## fill (3.0, from the front) was stronger than the key (2.4): white paint clipped to a flat sheet, red to a slab, and
@@ -170,6 +174,8 @@ var _touches: Dictionary = {}
 var _pinch_px: float = 0.0
 var _last_tap_ms: int = -100000
 var _last_tap_px: Vector2 = Vector2.ZERO
+var _rev: AudioStreamPlayer  ## the shown car's engine: one start and rev
+var _rev_tw: Tween
 var _preview_part: String = ""  ## upgrade row under the finger or cursor: its gain shows on the stat bars
 
 
@@ -202,9 +208,15 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_refit)
 	_refit(true)
 	_update_camera()
+	_rev = AudioStreamPlayer.new()
+	add_child(_rev)
+	_rev.bus = &"Engine" if AudioServer.get_bus_index(&"Engine") >= 0 else AudioLib.BUS_SFX
+	_rev_engine()
 
 
 func _exit_tree() -> void:
+	if _rev != null:
+		_rev.stop()
 	GarageFraming.clear_cache()
 	Settings.set_showroom(false)  # the root viewport goes back to the preset's scale and MSAA
 
@@ -407,7 +419,29 @@ func show_car(id: String) -> void:
 	_refresh_hud()
 	if _hud != null:
 		_hud.play_select_entrance()
+	_rev_engine()
 	_refit()  # the refresh can widen the stat column (BUY row on an unowned car): fit again once the HUD has laid out
+
+
+## The shown car starts and revs once, in its own engine family and at its own redline. A new call drops the one before it and
+## waits a moment, so fast browsing plays only the car the player stops on.
+func _rev_engine() -> void:
+	if _rev == null or spec == null:
+		return
+	if _rev_tw != null and _rev_tw.is_valid():
+		_rev_tw.kill()
+	_rev.stop()
+	_rev.stream = AudioLib.get_stream(EngineLayers.loop_id(EngineLayers.engine_for_spec(spec), 1, 1))
+	_rev.volume_db = REV_DB
+	var k: float = spec.redline_rpm / REV_REF_RPM
+	_rev.pitch_scale = REV_PITCH.x * k
+	_rev_tw = create_tween()
+	_rev_tw.tween_interval(REV_WAIT_S)
+	_rev_tw.tween_callback(_rev.play)
+	_rev_tw.tween_property(_rev, "pitch_scale", REV_PITCH.y * k, 0.35).set_trans(Tween.TRANS_SINE)
+	_rev_tw.tween_property(_rev, "pitch_scale", REV_PITCH.x * k, 0.7).set_trans(Tween.TRANS_SINE)
+	_rev_tw.parallel().tween_property(_rev, "volume_db", -40.0, 0.5).set_delay(0.2)
+	_rev_tw.tween_callback(_rev.stop)
 
 
 ## Premium selection entrance: the new car settles in from a hair small while the camera sweeps
@@ -466,6 +500,7 @@ func car_action() -> bool:
 		GameState.select_car(car_id)
 		_hud.show_message("garage.car_bought")
 		UiSounds.cash()
+		_rev_engine()
 		_refresh_hud()
 		return true
 	if CarCatalog.buy_block(car_id) == "cash":

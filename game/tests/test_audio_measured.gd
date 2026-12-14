@@ -103,7 +103,7 @@ func test_mix_level_choices_from_the_measurement() -> void:
 	# UI one-shots at full scale over the menu music, the race music as loud as the menu loop.
 	check(EngineLayers.TARGET_RMS >= 0.15, "engine level back at %.2f: it sat 7 dB under the effects bed at 0.10" % EngineLayers.TARGET_RMS)
 	check(TyreAudio.GAIN_SCALE <= 0.25, "tyre voices back at %.2f: 9 to 12 dB above the engine in every corner at 0.4" % TyreAudio.GAIN_SCALE)
-	check(MusicPlayer.RACE_TRIM_DB <= -3.0, "race music is not trimmed under the engine")
+	check_range(MusicPlayer.RACE_TRIM_DB, -6.0, -3.0, "race music trim: lower is gone on a phone speaker, higher fights the engine")
 	check(UiSounds.TRIM_DB <= -3.0, "UI one-shots are back at full scale")
 	var mp: MusicPlayer = MusicPlayer.get_instance()
 	await frames(2)

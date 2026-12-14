@@ -36,8 +36,8 @@ const CROWD_GAP_M: float = 0.85  ## along the road, +- 0.25 m random per spectat
 const CROWD_ENABLED: bool = true  ## licensed 3D figures (assets/world/kits/crowd), see _build_figures
 const CROWD_GROUP_MIN: int = 5
 const CROWD_GROUP_MAX: int = 12
-const CROWD_STEP_EARLY_M: float = 45.0  ## groups every 45 m before EARLY_END_M (the start line), then every 120 m
-const CROWD_STEP_M: float = 120.0
+const CROWD_STEP_EARLY_M: float = 45.0  ## groups every 45 m before EARLY_END_M (the start line), then every 60 m
+const CROWD_STEP_M: float = 60.0  ## 120 until 2026-12-14: the streets stood empty after the start
 const EARLY_END_M: float = 350.0
 ## The retired 3D figures (assets/world/kits/crowd, 8 low-poly GLBs, 2 LODs each). No longer placed: the photo cards
 ## replaced them. Kept because test_crowd.gd still checks their budget; remove with those tests.

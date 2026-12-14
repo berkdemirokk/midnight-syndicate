@@ -105,6 +105,19 @@ func test_engine_mapping_per_car() -> void:
 		var spec: CarSpec = load(SPEC_DIR + SPECS[i] + ".tres") as CarSpec
 		check(EngineLayers.engine_for_spec(spec) == EXPECT_ENGINE[i], "%s maps to engine %d, expected %d" % [SPECS[i], EngineLayers.engine_for_spec(spec), EXPECT_ENGINE[i]])
 	check(EngineLayers.engine_for_spec(null) == 2, "null spec should map to the default v8")
+	# 2026-12-14: every car without gear ratios names its engine and its redline (the sound and the rev counter only). Before,
+	# all 30 turned to 7500 and an upgrade could change the engine family (top speed past 320 made a V8 a hypercar).
+	var notes: Dictionary = {}
+	for id: String in CarCatalog.garage_ids():
+		var s: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+		check_range(s.redline_rpm, 5500.0, 9000.0, "%s redline" % id)
+		var full: CarSpec = GarageStats.tuned_spec(s, {"engine": 5, "tires": 5, "nitro": 5, "weight": 5})
+		check(EngineLayers.engine_for_spec(full) == EngineLayers.engine_for_spec(s), "%s changes its engine sound when tuned" % id)
+		if s.gear_ratios.is_empty():
+			check(s.has_meta(&"engine_type"), "%s does not name its engine" % id)
+		notes["%d %d" % [EngineLayers.engine_for_spec(s), int(s.redline_rpm)]] = true
+	metric("engine_notes", notes.size())
+	check(notes.size() >= 12, "only %d different engine notes in the garage" % notes.size())
 	# Mass decides where top speed alone would be wrong: a 268 km/h muscle car is a V8, a 1000 kg classic a four.
 	check(EngineLayers.engine_for_spec(load(SPEC_DIR + "arden_bruiser.tres") as CarSpec) == 2, "the muscle coupe should get the V8")
 	check(EngineLayers.engine_for_spec(load(SPEC_DIR + "bosfor_kartal.tres") as CarSpec) == 0, "the light classic should get the four")
@@ -366,6 +379,36 @@ func test_turbo_launch_window_expires() -> void:
 	ca.update_audio(DT)
 	check(ca._shot_next == 0, "spool fired after launch window expired")
 	await cleanup([car])
+
+
+## 2026-12-14: Godot's 3D player cuts above 5 kHz by how far it plays under 0 dB, which took the hiss off the nitro and the hits.
+func test_nitro_and_hits_keep_their_top_and_the_roar_stays_in_range() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	check(ca.nitro.attenuation_filter_db == 0.0, "the nitro roar is muffled")
+	for p: AudioStreamPlayer3D in ca._shots:
+		check(p.attenuation_filter_db == 0.0, "a one-shot is muffled")
+	check(ca.roll.attenuation_filter_db < -1.0, "the road noise lost its filter: it would hiss")
+	check_range(CarAudio.NITRO_GAIN, 0.45, 0.55, "nitro roar gain")
+	Settings.buzz_test_mode = true
+	var had: bool = Settings.haptics
+	Settings.haptics = true
+	Settings._last_buzz_ms = -1000000
+	car.nitro_active = true
+	var n0: int = Settings.buzz_fired
+	for i: int in 24:  # 0.4 s: one pulse at 0.3 s
+		ca.update_audio(DT)
+	check(Settings.buzz_fired == n0 + 1, "the burning nitro gave %d pulses in 0.4 s, expected 1" % (Settings.buzz_fired - n0))
+	car.nitro_active = false
+	Settings._last_buzz_ms = -1000000
+	for i: int in 24:
+		ca.update_audio(DT)
+	check(Settings.buzz_fired == n0 + 1, "the rumble goes on after the nitro")
+	Settings.haptics = had
+	Settings.buzz_test_mode = false
+	await cleanup([car])
+
 
 func test_wave4_non_turbo_car_has_no_boost_sounds() -> void:
 	var rig := _rig()  # the V8 hero: naturally aspirated here, so no spool, whistle or blow-off

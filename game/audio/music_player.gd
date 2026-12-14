@@ -5,21 +5,22 @@ extends Node
 ## Usage: MusicPlayer.get_instance().play_race(); .duck(-9.0, 0.15) on a stinger; .unduck(0.6).
 ## Race and pursuit play a rotation: each track plays once through, then the next one (never the same twice in a row).
 
-const TRACK_MENU := &"music_menu_loop"
+const TRACK_MENU := &"music_race_moon"  ## 2026-12-14: it was music_menu_loop, 93 % of it under 200 Hz: a hum on a phone speaker. 7 dB more above 250 Hz
 const TRACK_RACE := &"music_race_loop"  ## the old 60 s race loop; no longer played, kept so release() still drops it
-const RACE_TRACKS := [&"music_race_town", &"music_race_field", &"music_race_next", &"music_race_moon"]
+const RACE_TRACKS := [&"music_race_town", &"music_race_field", &"music_race_next"]
 const PURSUIT_TRACK := &"music_pursuit_battle"
 
 static var _inst: MusicPlayer
 
 ## Level of the music relative to the SFX bus (the Music bus carries the user's volume setting).
 @export var track_volume_db: float = -3.0
-## Race and pursuit tracks sit this much lower than the menu loop: under the engine instead of level with it
+## Race and pursuit tracks sit this much lower than the menu track: under the engine instead of level with it
 ## (measured: docs/design/AUDIO_MEASURED.md). 2026-12-14: -7.5 (and TRACK_TRIM_DB) and no standing bed, it was -6 and a -5 dB bed for the
 ## whole race, which left the music 8 dB under the engine: hardly there on a phone speaker. Target 4 to 6 dB under it.
-const RACE_TRIM_DB: float = -7.5
+## Later the same day -7.5 to -4: on a phone speaker (nothing under 250 Hz) it still sat 10 to 12 dB under the engine.
+const RACE_TRIM_DB: float = -4.0
 ## The louder tracks come down to the quietest one (music_race_next), so every race has its music at the same level.
-const TRACK_TRIM_DB: Dictionary = {&"music_race_town": -1.1, &"music_race_field": -1.1, &"music_race_moon": -1.1, &"music_pursuit_battle": -1.5}
+const TRACK_TRIM_DB: Dictionary = {&"music_race_town": -1.1, &"music_race_field": -1.1, &"music_pursuit_battle": -1.5}
 ## Moments (2026-12-14): the music steps back for a hit or the nitro ignition and returns within half a second, through a
 ## scripted gain on the Music bus (AudioEffectAmplify "MusicBed" in default_bus_layout.tres). It replaced the standing
 ## race bed, and before that a sidechain compressor that pumped the music with every engine swell.
@@ -132,7 +133,7 @@ static func get_instance() -> MusicPlayer:
 
 
 func play_menu(fade: float = 1.5) -> void:
-	play_track(TRACK_MENU, fade)
+	_set_rotation([TRACK_MENU], fade)  # not a looped file: the rotation starts it again when it ends
 
 
 ## Picks the next race track and loads its stream now (behind the loading card), so play_race() at GO does not read a

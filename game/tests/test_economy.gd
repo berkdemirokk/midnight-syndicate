@@ -17,8 +17,8 @@ func _wipe() -> void:
 func test_time_trial_rewards_follow_stars() -> void:
 	var gs: Node = _fresh()
 	var slow: Dictionary = gs.record_result("midnight_time_trial", 130.0, 1)
-	var medium: Dictionary = gs.record_result("midnight_time_trial", 80.0, 1)
-	var fast: Dictionary = gs.record_result("midnight_time_trial", 70.0, 1)
+	var medium: Dictionary = gs.record_result("midnight_time_trial", 72.0, 1)
+	var fast: Dictionary = gs.record_result("midnight_time_trial", 60.0, 1)
 	check(slow["cash"] == 3168 and slow["rep"] == 36 and slow["stars"] == 1, "slow trial gets third-tier reward")
 	check(medium["cash"] == 6336 and medium["rep"] == 72 and medium["stars"] == 2, "two-star trial gets second-tier reward")
 	check(fast["cash"] == 10560 and fast["rep"] == 120 and fast["stars"] == 3, "three-star trial gets top reward")

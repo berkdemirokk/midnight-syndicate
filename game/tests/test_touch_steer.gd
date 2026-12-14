@@ -163,3 +163,57 @@ func test_car_turns_back_along_the_road_after_a_tap() -> void:
 	metric("angle_on_deg", snappedf(on, 0.1))
 	check(off > 6.0, "without the alignment the tap leaves the car across the road (%.1f deg)" % off)
 	check(on < 4.0, "with it the car is along the road again (%.1f deg)" % on)
+
+
+## 2026-12-14: a 0.1 s tap at 200 km/h put the wheel at 60 % lock and moved the car 2.8 m. Now the first answer is as quick
+## as before and the rest of the ramp is slower at speed.
+func test_a_short_tap_at_speed_is_a_small_steer() -> void:
+	_rig()
+	var got: Dictionary = {}
+	for kmh: float in [80.0, 200.0]:
+		_car.speed_kmh = kmh
+		_driver.steer = 0.0
+		_driver.set_touch_steer(1.0)
+		for i: int in 6:
+			_driver._update_steer(DT)
+		got[kmh] = _driver.steer
+		metric("tap_0_1s_steer_%d" % int(kmh), snappedf(_driver.steer, 0.01))
+	check_range(got[200.0], 0.3, 0.5, "steer after a 0.1 s tap at 200 km/h")
+	check_range(got[80.0], 0.6, 0.72, "steer after a 0.1 s tap at 80 km/h (unchanged)")
+	await cleanup(_nodes)
+	_nodes.clear()
+
+
+## A countdown on a touch device. press_before_go_s < 0: no press. resting: a thumb lies on the nitro pad from before the grid.
+func _touch_start(press_before_go_s: float, resting: bool = false) -> bool:
+	_rig()
+	_driver.enabled = true
+	_driver.touch_device = true
+	if resting:
+		_driver.set_touch_nitro(true)
+	await frames(5)
+	_car.set_frozen_for_grid(true)
+	for i: int in 180:
+		if press_before_go_s >= 0.0 and i == 180 - roundi(press_before_go_s * 60.0):
+			_driver.set_touch_brake(true)
+		if press_before_go_s >= 0.0 and i == 186 - roundi(press_before_go_s * 60.0):
+			_driver.set_touch_brake(false)
+		await frames(1)
+		check(_car.input.brake == 0.0 and not _car.input.nitro and not _car.input.handbrake and _car.input.steer == 0.0, "only the throttle acts on the grid")
+	_car.set_frozen_for_grid(false)
+	await frames(2)
+	check(_car.input.throttle == 1.0, "the automatic throttle is on after GO")
+	var perfect: bool = _car.launch_perfect
+	await cleanup(_nodes)
+	_nodes.clear()
+	return perfect
+
+
+func test_touch_start_rewards_a_press_on_the_last_lamp() -> void:
+	var mode: String = Settings.steering_mode
+	Settings.steering_mode = "buttons"
+	check(await _touch_start(0.8), "a pad tap 0.8 s before GO is a perfect start")
+	check(not await _touch_start(2.5), "a pad tap 2.5 s before GO is a normal start")
+	check(not await _touch_start(-1.0), "no press is a normal start")
+	check(not await _touch_start(-1.0, true), "a thumb that already rests on a pad is not a press")
+	Settings.steering_mode = mode

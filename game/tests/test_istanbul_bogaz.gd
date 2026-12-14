@@ -127,6 +127,21 @@ func test_tram_rails_lie_in_the_road() -> void:
 	for n: Node in rails:
 		down = (n as Node3D).position.y
 		check(is_equal_approx(down, -GalataDistrict.RAIL_SINK_M), "%s stands at %.3f" % [n.name, down])
+		# the broken rail pieces are gone from the road (2026-12-14), the masts and wires are not
+		var mesh: Mesh = (n as MultiMeshInstance3D).multimesh.mesh
+		var left := PackedStringArray()
+		for i: int in mesh.get_surface_count():
+			left.append(mesh.surface_get_material(i).resource_name)
+		check(left == PackedStringArray(["M_Metal_Dark"]), "%s draws %s" % [n.name, left])
+		var arrays: Array = mesh.surface_get_arrays(0)
+		var on_bed: int = 0
+		var high: float = 0.0
+		for i: int in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			var v: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
+			high = maxf(high, v.y)
+			on_bed += int(v.y < GalataDistrict.BED_BOX_M.y and absf(v.z) < GalataDistrict.BED_BOX_M.x)
+		check(on_bed == 0, "%s: %d corners of the rail grooves are still on the road" % [n.name, on_bed])
+		check(high > 5.0, "%s lost its masts: %.2f m high" % [n.name, high])
 	var space: PhysicsDirectSpaceState3D = track.get_world_3d().direct_space_state
 	var over := PackedFloat32Array()
 	for d: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH)) as Dictionary)["instances"]:
@@ -141,7 +156,7 @@ func test_tram_rails_lie_in_the_road() -> void:
 				over.append(top.y - (hit["position"] as Vector3).y)
 	over.sort()
 	metric("rail_top_over_road_m", [snappedf(over[0], 0.001), snappedf(over[over.size() / 2], 0.001), snappedf(over[over.size() - 1], 0.001)] if not over.is_empty() else [])
-	# over the road's collision shape: 0.117 m when they stood out like pipes, 0.047 m sunk (flush in the frames of the first race)
+	# over the road's collision shape: 0.117 m when they stood out like pipes, 0.047 m sunk (no rail is drawn there since 2026-12-14)
 	check(over.size() > 100 and over[over.size() / 2] < 0.06, "the rails stand over the road: %d samples" % over.size())
 	await cleanup([track])
 

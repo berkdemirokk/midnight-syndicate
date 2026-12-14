@@ -567,7 +567,7 @@ void fragment() {
 	vec3 wash = photo * street_wash * mix(wash_floor, 1.0, wash_k) * (1.0 - is_sign);
 	// the lamps and shop windows light the wall from below: undersides of sills, bays and mouldings catch it, tops lose it
 	wash *= mix(1.0, clamp(1.0 + 3.0 * (0.5 - NORMAL_MAP.g), 0.35, 1.9), pbr_face);
-	EMISSION = (glow + wash) * night * face + plain * (vec3(1.0, 0.8, 0.6) * night * 0.08 + vec3(0.9, 0.95, 1.0) * wall_fill) * wall + wall_emit * night;  // plain keeps the brick and concrete grain after dark
+	EMISSION = (glow + wash) * night * face + plain * (vec3(1.0, 0.8, 0.6) * night * 0.08 + vec3(0.9, 0.95, 1.0) * wall_fill) * wall + wall_emit * night * (night < 1.0 ? 0.35 : 0.8);  // end-wall windows dimmed, most at sunset (2026-12-14: blank white stickers); plain keeps the brick and concrete grain after dark
 	if (emit_warmth < 1.0) {
 		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
 		EMISSION = mix(emit_white * (dot(EMISSION, lw) / dot(emit_white, lw)), EMISSION, mix(emit_warmth, 1.0, is_sign));

@@ -6,8 +6,8 @@ extends "res://tests/test_case.gd"
 const SCENE_PATH: String = "res://race/race_scene.tscn"
 const MISSING_PATH: String = "res://does_not_exist/none.tscn"
 const STEP_S: float = 1.0 / 60.0
-const SPAWN_BEHIND_MIN_M: float = 70.0
-const SPAWN_BEHIND_MAX_M: float = 90.0
+const SPAWN_BEHIND_MIN_M: float = 35.0
+const SPAWN_BEHIND_MAX_M: float = 60.0
 const TEMP_SAVE: String = "user://test_pursuit_save.json"  ## the cash reward must not touch the real profile
 
 
@@ -285,7 +285,7 @@ func test_chase_holds_and_heat_rises() -> void:
 	# Physics is off between steps, so the police car stays where the spawn put it (75..88 m behind).
 	for i: int in 26 * 60:  # 26 s: heat goes 1 -> 2 at 25 s
 		pm.step(STEP_S)
-	check(pm.state.phase == PursuitState.Phase.CHASE, "police 75..88 m behind must keep the chase, phase %d" % pm.state.phase)
+	check(pm.state.phase == PursuitState.Phase.CHASE, "police 40..56 m behind must keep the chase, phase %d" % pm.state.phase)
 	check(pm.state.heat == 2, "heat should be 2 after 25 s of chase, got %d" % pm.state.heat)
 	check(car.global_position.distance_to(scene.player.global_position) < PursuitState.ESCAPE_DISTANCE_M, "the police car should still be in sensing range")
 	await cleanup([scene])
@@ -362,7 +362,7 @@ func test_escape_pays_cash() -> void:
 		pm.step(STEP_S)
 	check(pm.state.phase == PursuitState.Phase.CHASE, "chase should run before the escape, phase %d" % pm.state.phase)
 	# Then the police fall back out of range: cooldown, and 8 s later the escape.
-	_place_police(scene, pm.police[0], 120.0)
+	_place_police(scene, pm.police[0], 200.0)
 	var cash_before: int = GameState.get_cash()
 	for i: int in 600:
 		pm.step(STEP_S)
@@ -393,7 +393,7 @@ func test_chase_hud_leaves_the_screen_after_the_escape() -> void:
 	for i: int in 60:
 		pm.step(STEP_S)
 	check(hud.is_on(), "the chase HUD is up during the chase")
-	_place_police(scene, pm.police[0], 120.0)
+	_place_police(scene, pm.police[0], 200.0)
 	for i: int in 600:
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
@@ -428,7 +428,7 @@ func test_police_leave_after_an_escape() -> void:
 	var car: ArcadeCar = pm.police[0]
 	for i: int in 60:
 		pm.step(STEP_S)
-	_place_police(scene, car, 120.0)
+	_place_police(scene, car, 200.0)
 	for i: int in 600:
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
@@ -436,7 +436,7 @@ func test_police_leave_after_an_escape() -> void:
 	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 8 s should escape, phase %d" % pm.state.phase)
 	check(pm.police.size() == 1, "the escape itself removes nothing, got %d" % pm.police.size())
 	pm._physics_process(STEP_S)
-	check(pm.police.is_empty(), "a police car 120 m behind the player must leave after the escape, %d left" % pm.police.size())
+	check(pm.police.is_empty(), "a police car 200 m behind the player must leave after the escape, %d left" % pm.police.size())
 	check(car.is_queued_for_deletion(), "the police car that left must be freed, not left on the road")
 	await cleanup([scene])
 	_restore_profile(old)
@@ -477,7 +477,7 @@ func test_police_stay_after_a_bust() -> void:
 	var pm: PursuitMode = _pursuit_of(scene)
 	pm.start()
 	pm.top_up()
-	_place_police(scene, pm.police[0], 120.0)
+	_place_police(scene, pm.police[0], 200.0)
 	pm._stop_chase()
 	pm.state.phase = PursuitState.Phase.BUSTED
 	pm._physics_process(STEP_S)
@@ -501,7 +501,7 @@ func test_survive_event_reads_escaped_when_the_police_are_lost() -> void:
 	pm.top_up()
 	for i: int in 60:
 		pm.step(STEP_S)
-	_place_police(scene, pm.police[0], 120.0)
+	_place_police(scene, pm.police[0], 200.0)
 	for i: int in 600:
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:

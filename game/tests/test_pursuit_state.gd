@@ -16,7 +16,7 @@ func test_pursuit_inactive_and_heat_limit() -> void:
 func test_escape_requires_uninterrupted_cooldown() -> void:
 	var p := PursuitState.new()
 	p.start()
-	p.tick(5.0, 100.0, 100.0)
+	p.tick(5.0, 140.0, 100.0)
 	check(p.phase == PursuitState.Phase.COOLDOWN, "distance enters cooldown")
 	p.tick(1.0, 50.0, 100.0)
 	check(p.phase == PursuitState.Phase.CHASE and p.cooldown_s == 0.0, "reacquisition resets cooldown")

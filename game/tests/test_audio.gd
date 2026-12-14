@@ -274,7 +274,10 @@ func test_music_player_crossfade_and_duck() -> void:
 	await frames(3)
 	m.play_menu(0.5)
 	check(m.current_track() == MusicPlayer.TRACK_MENU, "menu track not selected")
+	check(not MusicPlayer.RACE_TRACKS.has(MusicPlayer.TRACK_MENU), "the menu track also plays in the race")
 	await frames(10)
+	m.current_player().emit_signal("finished")  # the menu track is not a looped file
+	check(m.current_track() == MusicPlayer.TRACK_MENU and m.current_player().playing, "the menu music did not start again")
 	m.play_race(0.5)
 	check(MusicPlayer.RACE_TRACKS.has(m.current_track()), "race track not selected")
 	var pl: AudioStreamPlayer = m.current_player()

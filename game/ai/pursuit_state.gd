@@ -9,8 +9,8 @@ extends RefCounted
 enum Phase { INACTIVE, CHASE, COOLDOWN, ESCAPED, BUSTED }
 
 const MAX_HEAT: int = 5
-const ESCAPE_DISTANCE_M: float = 90.0
-const REACQUIRE_DISTANCE_M: float = 65.0
+const ESCAPE_DISTANCE_M: float = 130.0  ## 90 until 2026-12-14: with police starting 75 m back the chase ended about 8 s after GO
+const REACQUIRE_DISTANCE_M: float = 95.0
 const BUST_DISTANCE_M: float = 8.0
 const BUST_SPEED_KMH: float = 10.0
 const BUST_TIME_S: float = 4.0

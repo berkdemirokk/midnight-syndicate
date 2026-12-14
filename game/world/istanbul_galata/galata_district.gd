@@ -118,34 +118,47 @@ static func _lower_barriers(track: Node) -> void:
 		mi.add_sibling(lowered)
 
 
-## The kit's tram rails stand 12.5 cm over their own bed, which the road mesh covers: pale blue pipes lay along the whole
-## street. Sunk until about a centimetre of the head shows, in dark worn steel. The poles go down with them. Bogaz uses the same kit.
+## The kit's tram rails are straight 12 m pieces on a curved, cambered road: at full height they were pale pipes, sunk 7 cm
+## in dark steel (until 2026-12-14) they broke into loose black bars. The track bed goes (rails, slab, edge stones and
+## the rail grooves, which share the masts' material); the masts and wires stay. Bogaz uses the same kit.
 const RAIL_SINK_M: float = 0.07
-const RAIL_STEEL: Color = Color(0.13, 0.125, 0.12)
+const BED_BOX_M: Vector2 = Vector2(1.0, 0.1)  ## the grooves: half width and top; the masts stand 2.3 m off the middle
+const TRACK_BED: PackedStringArray = ["M_Rail", "M_Cobble", "M_Concrete"]
 
 
 static func sink_rails(track: Node) -> void:
-	var dark: Dictionary = {}  # mesh -> its copy with dark rails
+	var bare: Dictionary = {}  # mesh -> its copy without the track bed
 	for n: Node in track.find_children("*tram_rail*", "MultiMeshInstance3D", true, false):
 		var mmi := n as MultiMeshInstance3D
 		var mesh := mmi.multimesh.mesh as ArrayMesh
 		mmi.position.y -= RAIL_SINK_M
 		if mesh == null:
 			continue
-		if not dark.has(mesh) and not dark.values().has(mesh):
-			var copy: ArrayMesh = mesh.duplicate() as ArrayMesh
-			for i: int in copy.get_surface_count():
-				var m := copy.surface_get_material(i) as StandardMaterial3D
-				if m != null and m.resource_name == "M_Rail":
-					var steel := m.duplicate() as StandardMaterial3D
-					steel.albedo_color = RAIL_STEEL
-					steel.metallic = 0.0
-					steel.metallic_specular = 0.15
-					steel.roughness = 0.7
-					copy.surface_set_material(i, steel)
-			dark[mesh] = copy
-		if dark.has(mesh):
-			mmi.multimesh.mesh = dark[mesh]
+		if not bare.has(mesh) and not bare.values().has(mesh):
+			var copy := ArrayMesh.new()  # built anew: a duplicate keeps the old shadow mesh, whose surfaces go by index
+			for i: int in mesh.get_surface_count():
+				var m := mesh.surface_get_material(i)
+				if m != null and TRACK_BED.has(m.resource_name):
+					continue
+				var arrays: Array = mesh.surface_get_arrays(i)
+				arrays[Mesh.ARRAY_INDEX] = _off_the_bed(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX])
+				copy.add_surface_from_arrays(mesh.surface_get_primitive_type(i), arrays)
+				copy.surface_set_material(copy.get_surface_count() - 1, m)
+			bare[mesh] = copy
+		if bare.has(mesh):
+			mmi.multimesh.mesh = bare[mesh]
+
+
+## The triangles that do not lie wholly inside the track bed (BED_BOX_M).
+static func _off_the_bed(verts: PackedVector3Array, index: PackedInt32Array) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t: int in range(0, index.size(), 3):
+		for k: int in 3:
+			var v: Vector3 = verts[index[t + k]]
+			if v.y > BED_BOX_M.y or absf(v.z) > BED_BOX_M.x:
+				out.append_array(index.slice(t, t + 3))
+				break
+	return out
 
 
 ## Night: the pavements were dry beige next to the dark wet setts (a flat pale wedge at the frame's lower left, High).

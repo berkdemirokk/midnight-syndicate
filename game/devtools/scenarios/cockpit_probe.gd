@@ -11,7 +11,7 @@ func run() -> void:
 	var size := Vector2i(1278, 590)
 	var add := Vector3.ZERO
 	var fov: float = 54.0
-	var pitch: float = -2.0
+	var pitch: float = -5.0
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--event="):
 			event_id = a.trim_prefix("--event=")

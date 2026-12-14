@@ -41,7 +41,12 @@ func test_catalog_shape() -> void:
 		var c: RaceConfig = EventCatalog.config_for(id)
 		check(c != null and ResourceLoader.exists(c.track_scene) and c.track_scene.contains("istanbul"), "%s races on an Istanbul track" % id)
 		check(I18n.t(EventCatalog.name_key(id)) != EventCatalog.name_key(id), "%s has a name" % id)
-	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("bogaz"), "the former City 01 events run on the Ortakoy coast")
+	var first_tracks: Dictionary = {}  # 2026-12-14: the first seven ladder races all ran on the Ortakoy coast
+	for id: String in ["ortakoy_night", "wharf_sprint", "neon_strip_circuit", "midnight_time_trial"]:
+		first_tracks[EventCatalog.config_for(id).track_scene] = true
+	check(first_tracks.size() >= 3, "the first four races use %d streets, at least 3 wanted" % first_tracks.size())
+	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("galata"), "the second race is on the Galata quay")
+	check(EventCatalog.config_for("neon_strip_circuit").track_scene.contains("bogaz"), "the third race is on the Ortakoy coast")
 	var ids: Dictionary = {}
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)
@@ -104,9 +109,9 @@ func test_stars_and_rewards() -> void:
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 1) == 3, "1st = 3 stars")
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 3) == 2, "podium = 2 stars")
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 6) == 1, "finish = 1 star")
-	check(EventCatalog.stars_for("midnight_time_trial", 70.0, 1) == 3, "fast trial = 3 stars")
-	check(EventCatalog.stars_for("midnight_time_trial", 80.0, 1) == 2, "medium trial = 2 stars")
-	check(EventCatalog.stars_for("midnight_time_trial", 95.0, 1) == 1, "slow trial = 1 star")
+	check(EventCatalog.stars_for("midnight_time_trial", 64.0, 1) == 3, "fast trial = 3 stars")
+	check(EventCatalog.stars_for("midnight_time_trial", 72.0, 1) == 2, "medium trial = 2 stars")
+	check(EventCatalog.stars_for("midnight_time_trial", 88.0, 1) == 1, "slow trial = 1 star")
 	check(EventCatalog.stars_for("midnight_time_trial", 130.0, 1) == 1, "any trial finish = at least 1 star (opens the next event)")
 	var r: Dictionary = GameState.record_result("syndicate_final", 200.0, 1)
 	check(int(r["cash"]) == 26400 and int(r["rep"]) == 300 and int(r["stars"]) == 3, "final win pays x3")
@@ -137,11 +142,11 @@ func test_unlock_rules() -> void:
 	GameState.add_rep(DistrictCatalog.rep_needed(1))
 	GameState.record_result("midnight_time_trial", 130.0, 1)  # a slow finish: 1 star
 	check(not GameState.is_event_unlocked("overpass_duel"), "a 1-star trial does not open the duel")
-	GameState.record_result("midnight_time_trial", 80.0, 1)  # under the 2-star time
+	GameState.record_result("midnight_time_trial", 72.0, 1)  # under the 2-star time
 	check(GameState.is_event_unlocked("overpass_duel"), "a 2-star trial opens the duel")
 	GameState.record_result("midnight_time_trial", 99.0, 1)
 	check(GameState.total_stars() == 6, "total stars add up")
-	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 80.0), "best time kept")
+	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 72.0), "best time kept")
 	_end()
 
 

@@ -58,12 +58,23 @@ func _play(id: StringName, volume_db: float, pitch: float) -> void:
 	p.play()
 
 
+## Light tap under the thumb (2026-12-14). Found by node, not by the autoload's name: the test runner compiles this script
+## before the autoloads exist.
+static func _buzz(ms: int, amp: float) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var settings: Node = tree.root.get_node_or_null(^"Settings") if tree != null else null
+	if settings != null:
+		settings.call(&"buzz", ms, amp)
+
+
 static func click() -> void:
 	play(&"ui_click")
+	_buzz(10, 0.35)
 
 
 static func confirm() -> void:
 	play(&"ui_confirm")
+	_buzz(25, 0.5)
 
 
 static func back() -> void:
@@ -84,3 +95,4 @@ static func finish() -> void:
 
 static func cash() -> void:
 	play(&"cash_tick", -2.0, randf_range(0.97, 1.05))
+	_buzz(25, 0.5)

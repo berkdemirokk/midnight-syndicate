@@ -102,6 +102,10 @@ class NearCar extends RefCounted:
 @export var rubber_band_max: float = 0.08  ## largest change of target speed from the rubber band
 @export var rubber_band_gap: float = 75.0  ## m, the gap where the rubber band starts and grows to full (150 until 2026-12-08: at the feel-pass speeds
 ## fields spread to 350-830 m and the band only reached full at 300 m; 75 m is about 1.5 s at race pace)
+@export var chase_speed: float = 1.02  ## share of the planned speed a rival behind the leading player may reach while it catches up
+@export var chase_free_m: float = 6.0  ## m behind the player where that help ends: it sits on the bumper, the pass itself needs a mistake or its own skill
+@export var lead_ease_max: float = 0.0  ## largest cut of target speed for a rival far ahead of the player, from lead_ease_gap (0 = the plain band below). Bosses use it: a duel stays a duel
+@export var lead_ease_gap: float = 25.0  ## m ahead of the player where that cut starts; full at twice this
 @export var pack_lead_slow: float = 0.03  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m. Small on purpose: the field stays honest (grid slot, launch variance, skills), this only trims a runaway leader
 @export var pack_lead_throttle: float = 0.0  ## largest cut of throttle for the same rival (0 = off: a launch is no longer held back)
 @export var pack_chase_boost: float = 0.02  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
@@ -238,6 +242,7 @@ var _phase: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _lane_limit: float = 0.0
 var _span_cache: Dictionary = {}  ## int bucket of SPAN_BUCKET_M -> Vector2 lane limits inside the real road edges
 const SPAN_BUCKET_M: float = 4.0
+var chase_leader: bool = false  ## set by RaceManager while the player leads a race: a rival that falls back comes up to the player's bumper, see get_rubber_band
 var _reference_gap: float = 0.0  ## m of race distance, reference car minus this car (positive = it is ahead)
 var _has_reference: bool = false
 var _near: Array[NearCar] = []  ## sensing list, reused every tick; the first _near_n entries are valid
@@ -1237,6 +1242,10 @@ func _pack_amount() -> float:
 func get_rubber_band() -> float:
 	if not _has_reference or rubber_band_gap <= 0.0:
 		return 1.0
+	if chase_leader and _reference_gap > 0.0 and lead_ease_max <= 0.0:  # a boss is strong enough without it
+		return 1.0 + clampf(chase_speed / maxf(skill, 0.01) - 1.0, 0.0, 0.3) * clampf((_reference_gap - chase_free_m) / maxf(chase_free_m, 0.01), 0.0, 1.0)
+	if lead_ease_max > 0.0 and _reference_gap < 0.0:
+		return 1.0 - lead_ease_max * clampf((-_reference_gap - lead_ease_gap) / maxf(lead_ease_gap, 0.01), 0.0, 1.0)
 	var amount: float = clampf((absf(_reference_gap) - rubber_band_gap) / rubber_band_gap, 0.0, 1.0)
 	if _reference_gap > 0.0:
 		return 1.0 + rubber_band_max * amount

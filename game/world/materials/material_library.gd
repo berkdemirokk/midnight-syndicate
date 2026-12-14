@@ -40,7 +40,7 @@ const ASPHALT_SET: String = "asphalt_02"
 ## Round 2 CC0 PBR sets that replace the texture of a recipe (JSON untouched): set id and metres per repeat = real size of the scan
 ## (Poly Haven lists it: granite setts 2.0 m, pan tiles 2.6 m, limestone blocks 3.0 m, worn brick 1.8 m, lime plaster 2.2 m).
 const CC0_OVERRIDES: Dictionary = {
-	"M_Cobble": ["cobblestone_floor_08", 2.0],
+	"M_Cobble": ["cobblestone_floor_08", 1.2],  # 2.0 until 2026-12-14: 28 cm stones made the road stand still at 150 km/h; 17 cm now (Taksim 1.04)
 	"M_Roof_Tile": ["clay_roof_tiles_03", 2.6],
 	"M_Stone_Plinth": ["large_sandstone_blocks_01", 3.0],
 	"M_Brick_Painted": ["painted_worn_brick", 1.8],
