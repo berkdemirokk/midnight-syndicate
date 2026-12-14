@@ -850,7 +850,7 @@ func _make_camera() -> void:
 	rim.name = RIM_LIGHT_NAME
 	rim.light_color = tod.car_rim_color if tod.car_rim_color.a > 0.0 else config_used.car_rim_color
 	rim.light_energy = config_used.car_rim_energy * tod.car_rim_scale
-	rim.light_specular = 0.25  # as in the garage: at full strength its mirror image burned a white spot into the player's roof all night
+	rim.light_specular = 0.0  # diffuse only, as the garage's fill: even at 0.25 its mirror image burned a white spot into the player's roof all night
 	rim.light_cull_mask = CAR_LIGHT_MASK
 	rim.shadow_enabled = false
 	var el: float = deg_to_rad(config_used.car_rim_elevation_deg)

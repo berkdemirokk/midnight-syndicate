@@ -82,6 +82,10 @@ const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearl
 const TIRE_SPECULAR: float = 0.3  ## faint sidewall sheen (0.25 until 2026-12-14)
 const TRIM_ROUGHNESS: float = 0.42  ## satin black plastic
 const TRIM_GRAIN_SCALE: float = 0.25  ## fine grain normal on trim
+## The licensed cars carry their black plastic at 0.0035-0.012 linear, a quarter of real black plastic: grilles, diffusers, wings
+## and arches were exact black holes in every view (2026-12-14). Multiplies the vertex colour by 3.5 (linear).
+const TRIM_LIFT: Color = Color(1.72, 1.72, 1.72)
+const TRIM_LIT_CARS: PackedStringArray = ["kestrel_vanta", "police_interceptor", "police_patrol", "police_suv"]  ## their trim has real greys already
 const INTERIOR_GRAIN_SCALE: float = 0.35  ## leather grain on part-coloured interiors
 const INTERIOR_GRAIN_TILING: float = 6.0  ## repeats per metre
 const CHROME_ROUGHNESS: float = 0.08
@@ -216,8 +220,13 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var under_glass: bool = car_id == "bosfor_yildirim" and nm == "M_LightFront"
 				if under_glass:
 					slot += "#under_glass"
+				var lift: bool = nm == "M_Trim" and vc and not TRIM_LIT_CARS.has(car_id)
+				if lift:
+					slot += "#lift"
 				if not _shared.has(slot):
 					mat = _build(nm, src, paint, finish, vc)
+					if lift:
+						mat.albedo_color = TRIM_LIFT
 					if sill_trim:
 						mat.roughness = 0.8
 						mat.metallic_specular = 0.16

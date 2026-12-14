@@ -400,7 +400,9 @@ func test_part_colours_reach_the_right_materials() -> void:
 				var wanted: bool = coloured and CarMaterials.VERTEX_COLOURED.has(m.resource_name)
 				check(m.vertex_color_use_as_albedo == wanted, "%s %s %s: vertex colour as albedo is %s" % [c["id"], mi.name, m.resource_name, m.vertex_color_use_as_albedo])
 				if wanted and m.resource_name != "M_Rim" and m.resource_name != "M_Paint":  # rim and paint: a shade under the player's colour
-					check(m.albedo_color.is_equal_approx(Color.WHITE), "%s %s: albedo %s would tint the part colours" % [c["id"], m.resource_name, m.albedo_color])
+					# near-black trim is lifted by one neutral factor; every other part colour stays as it is
+					var want: Color = CarMaterials.TRIM_LIFT if m.resource_name == "M_Trim" and not CarMaterials.TRIM_LIT_CARS.has(c["id"]) else Color.WHITE
+					check(m.albedo_color.is_equal_approx(want) and want.s == 0.0, "%s %s: albedo %s would tint the part colours" % [c["id"], m.resource_name, m.albedo_color])
 				if wanted:
 					used[m.resource_name] = true
 		for nm: String in ["M_Trim", "M_Interior", "M_Rim"]:
