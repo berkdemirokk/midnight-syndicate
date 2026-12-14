@@ -152,7 +152,7 @@ func test_glow_at_night_only() -> void:
 
 
 func test_city_tracks_get_rows() -> void:
-	for scene_path: String in ["res://world/istanbul_maslak/istanbul_maslak.tscn", "res://world/city_01/city_01.tscn"]:
+	for scene_path: String in ["res://world/istanbul_maslak/istanbul_maslak.tscn", "res://world/istanbul_yildirim/istanbul_yildirim.tscn", "res://world/city_01/city_01.tscn"]:
 		if not PhotoFronts.has_set(scene_path):
 			continue
 		var track: Track = (load(scene_path) as PackedScene).instantiate() as Track
@@ -163,6 +163,8 @@ func test_city_tracks_get_rows() -> void:
 		pf.setup(track, "night")
 		await frames(2)
 		check(pf._buildings.size() >= 20, "%s: only %d rows" % [scene_path, pf._buildings.size()])
+		if scene_path.contains("yildirim"):
+			check(pf._kept == 0, "Yildirim: %d old kit buildings left between the rows" % pf._kept)
 		metric(scene_path.get_file() + "_rows", pf._buildings.size())
 		await cleanup([track])
 

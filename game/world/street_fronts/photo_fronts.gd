@@ -8,6 +8,7 @@ extends StreetFronts
 
 const ATLAS_DIR: String = "res://assets/world/kits/photo_fronts/"
 const HOUSES_PER_ATLAS: int = 4  ## buildings side by side in one picture, 384 x 1024 px each
+const PUSH_MAX_M: float = 6.0  ## a frontage whose corner reaches the lanes steps back up to this much
 ## Per track (key = part of the track scene path): its layout file and its groups. A group serves the kit buildings whose
 ## asset name starts with one of "match" (empty = every building no earlier group took): pictures (<name>.jpg and
 ## <name>_night.jpg), the size of one building of a picture, its depth and its roof rise (0 = flat roof). "textured" puts
@@ -128,7 +129,7 @@ var _hidden_instances: int = 0  ## MultiMesh instances taken out of the draw (wa
 var _back_hidden: Dictionary = {}  ## second-row batch (MultiMeshInstance3D) -> its instance indices to take out once every row is placed
 var _facades: Array[ShaderMaterial] = []
 var _relief: Dictionary = {}  ## facade index -> its facade_relief.json entry (pictures with a PBR set only)
-var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m] of every row that has relief houses
+var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m, stepped back] of every row that has relief houses or stepped back
 var _shop_glass: Array[ShaderMaterial] = []  ## storefront glass per picture (index as _facades): the picture's shop is the room
 var _trims: Dictionary = {}  ## stone texture name -> storefront trim material
 var _shop_info: Array = []  ## {"xf", "w"} of every placed house, for StreetProps
@@ -198,7 +199,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		_add_lights(layout)
 	_apply_time()
 	_hide_wall_units(track)
-	SIGN_SPACING.thin(track)
+	SIGN_SPACING.thin(track, _off_wall)
 	props = StreetProps.new()
 	props.name = "StreetProps"
 	add_child(props)
@@ -376,6 +377,13 @@ func _replace_back_row(track: Track, d: Dictionary, nth: int, near_m: float, par
 	_back_rows += 1
 
 
+## True for a sign whose wall stepped back (push in _replace_with): it would hang in the air.
+func _off_wall(at: Vector3) -> bool:
+	return _relief_rows.any(func(row: Array) -> bool:
+		var p: Vector3 = (row[0] as Transform3D) * at
+		return bool(row[2]) and absf(p.x) < float(row[1]) and absf(p.z) < 1.6)
+
+
 func _hide_wall_units(track: Track) -> void:
 	if _relief_rows.is_empty():
 		return
@@ -488,8 +496,12 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			"eave_m": EAVE_M if float(group["roof"]) > 0.0 else 0.0}
 	var slots: Array[Dictionary] = _slots(group, float(d["width_m"]),
 			int(round(float(d["s_offset_m"]) * 10.0)) * 31 + int(root.global_position.x * 7.0))
-	for slot: Dictionary in slots:
-		if not _clear_of_road(track, root.global_transform, slot):
+	# On the inside of a bend a corner of the row reached the lanes and the kit building stayed there: rusty sheet metal and
+	# blank windows at the first corner of Yildirim (2026-12-15). The row steps back instead, until its corners are clear.
+	var push: float = 0.0
+	while not slots.all(func(slot: Dictionary) -> bool: return _clear_of_road(track, root.global_transform.translated_local(Vector3(0.0, 0.0, -push)), slot)):
+		push += 1.0
+		if push > PUSH_MAX_M:
 			_kept += 1
 			return
 	for lod_name: String in ["LOD0", "LOD1"]:
@@ -530,7 +542,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			# half the slot's squash goes into the height: a narrow slot gets a lower house, not a squashed one, but the
 			# eave steps stay under about a metre (sy *= sx stepped 2.7 m between frontages and bared tall party walls)
 			sy *= sqrt(sx)
-		var setback: float = float(slot["bucket"]) / float(ID_BUCKETS) * setback_max  ## and the row stops being one flat plane
+		var setback: float = push + float(slot["bucket"]) / float(ID_BUCKETS) * setback_max  ## and the row stops being one flat plane
 		# the model street face is -Z as in StreetFronts; width and height scale together, the picture keeps its shape
 		var basis := Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(sx, sy, 1.0))
 		var local := Transform3D(basis, Vector3(float(slot["x"]), 0.0, -setback))
@@ -597,8 +609,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 	parent.add_child(row)
 	row.global_transform = root.global_transform
 	_buildings.append(row)
-	if slots.any(func(s: Dictionary) -> bool: return _relief.has(int(s["mat"]))):
-		_relief_rows.append([root.global_transform.affine_inverse(), float(d["width_m"]) / 2.0 + 0.5])
+	if push > 0.0 or slots.any(func(s: Dictionary) -> bool: return _relief.has(int(s["mat"]))):
+		_relief_rows.append([root.global_transform.affine_inverse(), float(d["width_m"]) / 2.0 + 0.5, push > 0.0])
 	# The 3D storefront (about four fifths of a house's triangles) is a near-field prop: past SHOP_LOD_END_M the facade
 	# picture's own shop band, now drawn down to the pavement, reads at that distance. One extra node per row, fewer
 	# draws and triangles at range.

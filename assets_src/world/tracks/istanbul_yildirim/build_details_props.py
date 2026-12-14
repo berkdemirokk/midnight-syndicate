@@ -381,7 +381,7 @@ def p_dolmus(lod):
     L, W, H = 6.0, 2.0, 2.4
     g = vehicle(L, W, H, lod, "M_YD_Yellow", cab_front_y=-1.95, roof_end_y=-1.45, hood_h=1.2, band_mat="M_YD_Turquoise",
                 band_z=0.93, cargo_windows=[(-1.2, -0.25), (-0.1, 0.85), (0.95, 1.9), (2.0, 2.75)],
-                route_text="BAYRAMPASA - TOPKAPI", roof_mat="M_YD_Cream", seams=(-1.72, -0.7, 0.4, 1.45, 2.55))
+                route_text="BAYRAMPAŞA - TOPKAPI", roof_mat="M_YD_Cream", seams=(-1.72, -0.7, 0.4, 1.45, 2.55))
     col = box((W, L, 2.3), (0, 0, 1.2), "M_Collider")
     return g, [col]
 
@@ -455,7 +455,7 @@ def p_shelter(lod):
         tg, _h = text_geo("DURAK", "M_Chevron_White", 0.38, (px, -0.2 - 0.018, 2.86), (1, 0, 0), (0, 0, 1), (0, -1, 0))
         g.merge(tg)
         g.merge(box((0.5, 0.03, 0.22), (px, -0.2, 2.45), "M_YD_BoardBlue"))
-        tg, _h = text_geo("BAYRAMPASA", "M_Chevron_White", 0.42, (px, -0.2 - 0.018, 2.45), (1, 0, 0), (0, 0, 1), (0, -1, 0))
+        tg, _h = text_geo("BAYRAMPAŞA", "M_Chevron_White", 0.42, (px, -0.2 - 0.018, 2.45), (1, 0, 0), (0, 0, 1), (0, -1, 0))
         g.merge(tg)
     base = cyl(0.14, 0.08, "M_Concrete_Smooth", sides=8 if lod == 0 else 4, rings=1)
     put(g, base, c=(px, -0.2, 0.0))
@@ -520,7 +520,7 @@ def p_school(lod):
     g.merge(box((bw + 0.0, 0.14, 0.05), (0, 0, bz + bh / 2 + 0.025), "M_Concrete_Smooth"))
     g.merge(box((bw + 0.0, 0.14, 0.05), (0, 0, bz - bh / 2 - 0.025), "M_Concrete_Smooth"))
     if lod == 0:
-        tg, th = text_geo("CINARLI ILKOKULU", "M_Chevron_White", bw - 0.5, (0, -0.07, bz), (1, 0, 0), (0, 0, 1), (0, -1, 0), res=2)
+        tg, th = text_geo("ÇINARLI İLKOKULU", "M_Chevron_White", bw - 0.5, (0, -0.07, bz), (1, 0, 0), (0, 0, 1), (0, -1, 0), res=2)
         g.merge(tg)
     else:
         g.merge(box((bw - 0.5, 0.01, 0.22), (0, -0.065, bz), "M_Chevron_White"))
@@ -763,11 +763,11 @@ def p_stall(colour_idx):
 # ----------------------------------------------------------------------------- registry
 SPECS = [
     ("dolmus", dict(builder=p_dolmus, shade="veh", category="circuit", fp=(1.15, 3.1),
-                    note="minibus 6.0 x 2.0 x 2.4 m, route board BAYRAMPASA - TOPKAPI")),
+                    note="minibus 6.0 x 2.0 x 2.4 m, route board BAYRAMPAŞA - TOPKAPI")),
     ("bus_shelter", dict(builder=p_shelter, shade="arch", category="furniture", fp=(2.4, 0.95),
                          note="glass bus shelter with bench and route sign pole")),
     ("school_gate", dict(builder=p_school, shade="arch", category="circuit", fp=(7.8, 0.65),
-                         note="school entrance wall, railing, posts, gate, sign CINARLI ILKOKULU")),
+                         note="school entrance wall, railing, posts, gate, sign ÇINARLI İLKOKULU")),
     ("mosque", dict(builder=p_mosque, shade="arch", category="circuit", fp=(6.4, 7.2),
                     note="neighbourhood mosque 10 x 10 m hall, dome on drum, 18 m minaret")),
     ("market_stall_a", dict(builder=p_stall(0), shade="arch", category="furniture", fp=(1.4, 1.2),

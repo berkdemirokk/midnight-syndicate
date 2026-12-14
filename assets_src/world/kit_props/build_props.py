@@ -380,8 +380,8 @@ def neon_lines(lines, w, h, depth, origin, U, V, N, gap=0.2, fill=0.92):
         if not txt.strip():
             top -= line_h * (1 + gap)
             continue
-        W0 = glyph(txt, res=NEON_RES)[2]
-        s = line_h / href
+        W0, H0 = glyph(txt, res=NEON_RES)[2:4]
+        s = line_h / max(href, H0)  # the whole row fits the line: the dot of I-dot, the cedilla of C and S, the breve of G
         if W0 * s > w * fill:
             s = w * fill / W0
         r = TUBE_R / s  # tube radius in glyph units so that it is TUBE_R metres after scaling

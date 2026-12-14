@@ -1,5 +1,5 @@
-"""Istanbul Maslak per-track props: original Turkish neon signs (invented shop names, ASCII text because Blender's
-built-in font has no dotless i / s-cedilla) and an original plaza fountain-sculpture.
+"""Istanbul Maslak per-track props: original Turkish neon signs (invented shop names, Turkish letters come from
+Blender's built-in font) and an original plaza fountain-sculpture.
 
 Run: "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --factory-startup --python build_props_ist.py
 Reuses the kit generator (assets_src/world/kit_props/build_props.py) as a module: same neon text, same GLB export,
@@ -24,17 +24,17 @@ bp.TEXD = os.path.join(OUT, "textures")
 CY, MG, AM, RD, WH = "M_Neon_Cyan", "M_Neon_Magenta", "M_Neon_Amber", "M_Neon_Red", "M_Neon_White"
 
 SIGNS = [
-    ("sign_box_gece_kahvesi_8m", "box8", [("GECE KAHVESI", AM)]),
-    ("sign_box_bogaz_balik_8m", "box8", [("BOGAZ BALIK", CY)]),
+    ("sign_box_gece_kahvesi_8m", "box8", [("GECE KAHVESİ", AM)]),
+    ("sign_box_bogaz_balik_8m", "box8", [("BOĞAZ BALIK", CY)]),
     ("sign_box_lale_pasaji_8m", "box8", [("LALE PASAJI", MG)]),
-    ("sign_box_is_merkezi_8m", "box8", [("IS MERKEZI", CY)]),
-    ("sign_box_finans_hatti_8m", "box8", [("FINANS HATTI", AM)]),
-    ("sign_box_yildiz_sinema_4m", "box4", [("YILDIZ SINEMA", AM)]),
-    ("sign_box_kule_kitap_4m", "box4", [("KULE KITAP", CY)]),
-    ("sign_box_ay_isigi_4m", "box4", [("AY ISIGI", MG)]),
-    ("sign_blade_cinar_cay_evi", "blade", [("CINAR", CY), ("CAY EVI", CY)]),
-    ("sign_blade_simit_firini", "blade", [("SIMIT", AM), ("FIRINI", RD)]),
-    ("sign_blade_zumrut_otel", "blade", [("ZUMRUT", MG), ("OTEL", MG)]),
+    ("sign_box_is_merkezi_8m", "box8", [("İŞ MERKEZİ", CY)]),
+    ("sign_box_finans_hatti_8m", "box8", [("FİNANS HATTI", AM)]),
+    ("sign_box_yildiz_sinema_4m", "box4", [("YILDIZ SİNEMA", AM)]),
+    ("sign_box_kule_kitap_4m", "box4", [("KULE KİTAP", CY)]),
+    ("sign_box_ay_isigi_4m", "box4", [("AY IŞIĞI", MG)]),
+    ("sign_blade_cinar_cay_evi", "blade", [("ÇINAR", CY), ("ÇAY EVİ", CY)]),
+    ("sign_blade_simit_firini", "blade", [("SİMİT", AM), ("FIRINI", RD)]),
+    ("sign_blade_zumrut_otel", "blade", [("ZÜMRÜT", MG), ("OTEL", MG)]),
     ("sign_blade_marti_kafe", "blade", [("MARTI", CY), ("KAFE", AM)]),
 ]
 

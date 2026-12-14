@@ -607,6 +607,7 @@ func _make_day() -> void:
 	parked_metal = 0.45
 	lamps_on = false
 	sign_light_scale = 0.0
+	signal_light_scale = 0.06  # a red signal painted the whole glass front beside it red in full sun (Maslak, 2026-12-15); the lens stays lit
 	impostor_lift = 0.0
 	# 0.75 mirrored the blue sky over the whole dry road: a blue-violet, rippled plastic sheet that hid the scan (gpu_verify
 	# 20261203_191912, Taksim road 22,23,32 -> 44,43,59). 0.3 is the value those frames were good at.

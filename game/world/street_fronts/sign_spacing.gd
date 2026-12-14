@@ -1,7 +1,8 @@
 extends RefCounted
 ## Shop names along a street: the layouts hang the same board or blade sign every few houses (three PINAR KUAFÖR in a row
 ## in Taksim, five MARTI KAFE blades in one Galata view). thin() takes every sign out that has its twin within GAP_M, on
-## either side of the street; the first one met stays. Only the draw changes, nothing is added.
+## either side of the street; the first one met stays. Only the draw changes, nothing is added. Signs for which lost(place)
+## is true go as well.
 
 const GAP_M: float = 80.0  ## at 42 the same blade still showed three times down one Galata street
 
@@ -18,7 +19,7 @@ static func kept(spots: Array[Vector3], gap_m: float = GAP_M) -> Array[Vector3]:
 ## One sign is several MultiMeshes (board, letters, back letters, LOD copies) of one name and chunk, and slot i is the same
 ## sign in all of them: a slot is dropped from the whole family. (By place, the back letters, over a metre off the board's
 ## origin, stayed and floated without their board.)
-static func thin(track: Track) -> int:
+static func thin(track: Track, lost: Callable = func(_at: Vector3) -> bool: return false) -> int:
 	var families: Dictionary = {}  # sign name -> {chunk -> its MultiMeshes}
 	var pattern := RegEx.create_from_string("(sign_(?:box|blade)_[a-z_]+?(?:_\\d+m)?)_(\\d+)_")
 	for n: Node in track.find_children("*sign_*", "MultiMeshInstance3D", true, false):
@@ -37,7 +38,7 @@ static func thin(track: Track) -> int:
 				signs.append([at, chunk, i, track.get_progress(at)])
 		signs.sort_custom(func(a: Array, b: Array) -> bool: return a[3] < b[3])
 		var spots: Array[Vector3] = []
-		spots.assign(signs.map(func(e: Array) -> Vector3: return e[0]))
+		spots.assign(signs.map(func(e: Array) -> Vector3: return e[0]).filter(func(at: Vector3) -> bool: return not lost.call(at)))
 		var stay: Array[Vector3] = kept(spots)
 		held.append_array(stay)
 		var drop: Dictionary = {}  # chunk -> slots
