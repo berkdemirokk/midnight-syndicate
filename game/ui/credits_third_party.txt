@@ -58,7 +58,7 @@ Chakra Petch, Copyright 2018 The Chakra Petch Project Authors (https://github.co
 Inter, Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
 "Car Concept" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick (https://github.com/KhronosGroup/glTF-Sample-Assets), CC BY 4.0. Modified: Aerovane Cassira.
 "Generic Sedan Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kairova Kumo.
-"Generic Sport Coupé Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kairova Tenryu R.
+"Generic Sport Coupé Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kairova Tenryu R and Kairova Kagero (reshaped).
 "Gourami - Luxury Saloon" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: Ravenholt Marlowe.
 "Fictional supercar - V12 Goblin" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: Aerovane Vantaro.
 "Modern Sport Car 3D Concept - Firestorm Inferno" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: Aerovane Furore (redesigned).

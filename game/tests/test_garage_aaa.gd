@@ -35,7 +35,8 @@ func test_kagero_roof_is_a_separate_dark_satin_surface() -> void:
 	var rear: float = 0.0
 	for i: int in arr[Mesh.ARRAY_INDEX]:
 		rear = minf(rear, (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array)[i].z)
-	check(rear > -0.9, "the roof panel runs down the C-pillars: rearmost roof vertex z %.3f" % rear)
+	# The coupe body's roof panel ends at the rear screen's header (z -1.166), its sides are cut edges (2026-12-14).
+	check(rear > -1.17, "the roof panel runs down the C-pillars: rearmost roof vertex z %.3f" % rear)
 	car.queue_free()
 	await frames(2)
 

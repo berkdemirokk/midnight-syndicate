@@ -22,6 +22,7 @@ const MIPMAPPED: PackedStringArray = [
 const ANISO: int = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 const GRAZING_KINDS: PackedStringArray = ["tyre picture", "carbon weave", "tail atlas", "number plate", "interior"]
 const LED_CAR: String = "res://vehicles/bosfor_vali/bosfor_vali.tscn"  ## a modern car whose rear lamps carry no UVs
+const CARBON_CAR: String = "res://vehicles/bosfor_yildirim/bosfor_yildirim.tscn"  ## wears the carbon weave; the coupe body of the Kagero (2026-12-14) has black trim instead
 const BULB_CAR: String = "res://vehicles/bosfor_galata/bosfor_galata.tscn"  ## a vintage car: no UVs either, bulb lamps
 const OFF_CATALOG_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## the pursuit police sedan: no UVs, not in the catalog
 const LED_MEAN_TOL: float = 0.01  ## the LED map's mean is 1: a lamp emits what the uniform lamp did
@@ -220,22 +221,23 @@ func _grazing_kind(m: StandardMaterial3D) -> String:
 ## The presets set 16x anisotropy on the viewport, and a material only gets it by asking: the BaseMaterial3D default is
 ## linear with mipmaps. Tyre picture, carbon weave, tail atlas, number plate and interior are read at flat angles.
 func test_grazing_textures_ask_for_anisotropic_filtering() -> void:
-	var car: CarLod = _car()
-	CarMaterials.apply(car)
 	var seen: Dictionary = {}
-	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null:
-			continue
-		for s: int in mi.mesh.get_surface_count():
-			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
-			var kind: String = _grazing_kind(m) if m != null else ""
-			if kind == "":
+	for scene: String in [SCENE, CARBON_CAR]:
+		var car: CarLod = _car(scene)
+		CarMaterials.apply(car)
+		for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+			if mi.mesh == null:
 				continue
-			seen[kind] = true
-			check(m.texture_filter == ANISO, "%s (%s on %s): texture filter %d is not anisotropic with mipmaps" % [kind, m.resource_name, mi.name, m.texture_filter])
+			for s: int in mi.mesh.get_surface_count():
+				var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+				var kind: String = _grazing_kind(m) if m != null else ""
+				if kind == "":
+					continue
+				seen[kind] = true
+				check(m.texture_filter == ANISO, "%s (%s on %s): texture filter %d is not anisotropic with mipmaps" % [kind, m.resource_name, mi.name, m.texture_filter])
+		car.free()
 	for kind: String in GRAZING_KINDS:
-		check(seen.has(kind), "the test car has no %s surface" % kind)
-	car.free()
+		check(seen.has(kind), "the test cars have no %s surface" % kind)
 
 
 func _lamp_mesh(root: Node) -> MeshInstance3D:
