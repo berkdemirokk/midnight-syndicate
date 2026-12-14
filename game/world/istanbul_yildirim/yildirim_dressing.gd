@@ -46,7 +46,7 @@ const UPLIGHTS: int = 9  ## all warm OmniLights of this node: tree uplights and 
 const STREET_S: Array[float] = [30.0, 380.0]
 const STREET_TREE_STEP_M: float = 30.0  ## 17 m made a closed tunnel of crowns over the start straight
 const STREET_TREE_SCALE: float = 0.45  ## smaller than the terrace tree: the race camera sits low and the 0.6 crowns hid the facades
-const TREE_ROAD_M: float = 0.6  ## trunk at least this far outside the drivable edge; the crown may overhang the road
+const TREE_ROAD_M: float = 1.0  ## trunk at least this far outside the real kerb (track.get_kerb_span); the crown may overhang the road
 const TREE_UPLIGHT_EVERY: int = 2
 const HERO_S: Array[float] = [84.0, 98.0, 110.0]  ## terrace centres on the start straight, right, left, right: at 10 s the car is near s 52
 ## People: the Taksim crowd impostor cards (standing frames only) by the terraces and at the shop fronts of the start straight.
@@ -166,7 +166,6 @@ func _boost_glow(mi: MeshInstance3D, k: float) -> void:
 ## Start straight: a plane tree every STREET_TREE_STEP_M on both pavements (staggered), at the first clear spot from the
 ## kerb outward, and one hero terrace per side in the camera's view, with bollards on the kerb and a warm interior spill.
 func _street(track: Track) -> void:
-	var half: float = track.width * 0.5
 	var n: int = 0
 	var s: float = STREET_S[0]
 	while s <= STREET_S[1]:
@@ -174,6 +173,7 @@ func _street(track: Track) -> void:
 			var ss: float = fposmod(s + (0.0 if side > 0.0 else STREET_TREE_STEP_M * 0.5), track.length)
 			var p: Vector3 = track.get_point_at(ss)
 			var right: Vector3 = _flat_right(track, ss)
+			var half: float = _kerb_out(track, ss, side)
 			var off: float = half + TREE_ROAD_M + 0.1
 			while off <= half + 3.2:
 				var tp: Vector3 = p + right * side * off
@@ -192,6 +192,7 @@ func _street(track: Track) -> void:
 		var p: Vector3 = track.get_point_at(ss)
 		var right: Vector3 = _flat_right(track, ss) * side
 		var along: Vector3 = Vector3.UP.cross(right)
+		var half: float = _kerb_out(track, ss, side)
 		var off: float = half + 6.0
 		while off >= half + 1.8:  # nearest the facade first: the terrace sits against the cafe front
 			var row: Array[Transform3D] = []
@@ -218,7 +219,6 @@ func _street(track: Track) -> void:
 
 ## Standing people: one or two beside every terrace set and, on the start straight, a loose line at the shop fronts.
 func _people(track: Track) -> void:
-	var half: float = track.width * 0.5
 	for c: Transform3D in cafes:
 		for k: int in _rng.randi_range(1, 2):
 			var off: Vector3 = Vector3(_rng.randf_range(-1.2, 1.2), 0.0, _rng.randf_range(-1.2, 1.2))
@@ -233,7 +233,7 @@ func _people(track: Track) -> void:
 			var ss: float = fposmod(s + _rng.randf_range(-1.5, 1.5), track.length)
 			var p: Vector3 = track.get_point_at(ss)
 			var right: Vector3 = _flat_right(track, ss) * side
-			var at: Vector3 = p + right * (half + _rng.randf_range(2.6, 3.6))
+			var at: Vector3 = p + right * (_kerb_out(track, ss, side) + _rng.randf_range(2.6, 3.6))
 			var face: Vector3 = (right if _rng.randf() < 0.6 else -right).rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7))
 			_person(track, at, face)
 		s += SHOPFRONT_STEP_M
@@ -371,9 +371,7 @@ func _props(track: Track) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_laundry(st, track)
-	_bufe(st, track)
-	_cesme(st, track)
-	_bakeries(st, track)
+	# release: the kiosk, the fountain and the bakery fronts are flat-colour boxes that read as placeholders (red team CG3)
 	var mesh: ArrayMesh = st.commit()
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
@@ -650,7 +648,8 @@ func _terraces(track: Track) -> void:
 			if not is_nan(ty) and _off_road(track, tp, TREE_CROWN_M) and _clear(Vector3(tp.x, ty, tp.z), 0.3):
 				trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * TREE_SCALE), Vector3(tp.x, ty, tp.z)))
 		# stone bollards on the kerb line in front of the terrace
-		var kerb: float = dist - track.width * 0.5 - 0.45
+		var side_of: float = 1.0 if (sign_at - road).dot(_flat_right(track, s)) > 0.0 else -1.0
+		var kerb: float = dist - _kerb_out(track, s, side_of) - 0.45
 		if kerb < 3.2:
 			continue
 		var m: float = -3.6
@@ -783,10 +782,19 @@ func _emit(tag: String, mesh: Mesh, xfs: Array[Transform3D], inv: Transform3D, e
 		add_child(mmi)
 
 
-## True when pos stands more than margin outside the drivable half width, measured to the nearest line sample.
+## Distance from the line to the real kerb on one side (track.get_kerb_span), not track.width * 0.5: the road is wider than the scene's width.
+func _kerb_out(track: Track, s: float, side: float) -> float:
+	var span: Vector2 = track.get_kerb_span(s)
+	return span.y if side > 0.0 else -span.x
+
+
+## True when pos stands more than margin outside the real kerb, measured to the nearest line sample.
 func _off_road(track: Track, pos: Vector3, margin: float) -> bool:
-	var c: Vector3 = track.get_point_at(track.get_progress(pos))
-	return Vector2(pos.x - c.x, pos.z - c.z).length() > track.width * 0.5 + margin
+	var s: float = track.get_progress(pos)
+	var c: Vector3 = track.get_point_at(s)
+	var lat: float = Vector3(pos.x - c.x, 0.0, pos.z - c.z).dot(_flat_right(track, s))
+	var span: Vector2 = track.get_kerb_span(s)
+	return lat > span.y + margin or lat < span.x - margin
 
 
 func _ground(pos: Vector3, ref_y: float) -> float:

@@ -75,8 +75,8 @@ func test_dressing() -> void:
 	for k: String in dr.props_built:
 		metric("yildirim_props_" + k, dr.props_built[k])
 	check(int(dr.props_built["laundry"]) >= 2, "only %d laundry lines" % dr.props_built["laundry"])
-	check(int(dr.props_built["bufe"]) == 1 and int(dr.props_built["cesme"]) == 1, "bufe or cesme missing: %s" % str(dr.props_built))
-	check(int(dr.props_built["bakery"]) >= 2, "only %d bakery fronts" % int(dr.props_built["bakery"]))
+	# red team CG3: the flat-colour kiosk, fountain and bakery fronts are left out of the release
+	check(int(dr.props_built["bufe"]) == 0 and int(dr.props_built["cesme"]) == 0 and int(dr.props_built["bakery"]) == 0, "placeholder props are back: %s" % str(dr.props_built))
 	check(dr.cafes.size() >= 6, "only %d cafe sets" % dr.cafes.size())
 	# the start straight, in front of the race camera: street trees on both pavements and the hero terraces
 	var straight_trees: int = 0
@@ -97,14 +97,17 @@ func test_dressing() -> void:
 			hero += 1
 	check(hero >= 6, "only %d hero cafe sets at s 75-120, in view of the car at 10 s (s 52)" % hero)
 	check(dr.cafes.size() >= 26, "the hero terraces on the start straight are missing (%d cafe sets)" % dr.cafes.size())
-	var half_road: float = float(track.get("width")) * 0.5
 	var on_road: int = 0
 	var stand: Array[Transform3D] = dr.cafes + dr.bollards + dr.trees
 	for pp: Array in dr.people:
 		stand.append(pp[0])
 	for xf: Transform3D in stand:
-		var c: Vector3 = track.get_point_at(track.get_progress(xf.origin))
-		if Vector2(xf.origin.x - c.x, xf.origin.z - c.z).length() < half_road + 0.3:
+		var ps2: float = track.get_progress(xf.origin)
+		var c: Vector3 = track.get_point_at(ps2)
+		var tg: Vector3 = track.get_tangent_at(ps2)
+		var lat: float = Vector3(xf.origin.x - c.x, 0.0, xf.origin.z - c.z).dot(Vector3(-tg.z, 0.0, tg.x).normalized())
+		var span: Vector2 = track.get_kerb_span(ps2)  # the real kerb: track.width is 9.5 m, the road 12.6 m
+		if lat < span.y + 0.3 and lat > span.x - 0.3:
 			on_road += 1
 	check(on_road == 0, "%d terrace pieces stand on the road" % on_road)
 	var lights: int = dr.find_children("*", "OmniLight3D", false, false).size()

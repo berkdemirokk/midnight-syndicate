@@ -20,7 +20,7 @@ const EMIT_CELL_M: float = 60.0
 const CAR_CLEAR_M: float = 2.9  ## from a parked car's centre (4.6 m long)
 
 const TREE_STEP_M: float = 16.5  ## 11 m closed the crowns into one wall that hid every facade and boutique (GPU frames 2026-12-11); the concept shows the fronts between the trunks
-const TREE_KERB_M: float = 0.8   ## trunk this far past the road edge
+const TREE_KERB_M: float = 1.0   ## trunk this far past the real kerb (track.get_kerb_span)
 const TREE_SCALE: Vector2 = Vector2(0.84, 0.98)  ## of the 11.5 m photo plane: 9.7-11.3 m, crown reach about 4.2 m, so neighbours meet
 const TREE_RANGE_M: float = 260.0
 const GRID_CLEAR_M: Array[float] = [18.0, 50.0]  ## no tree from the grid to 30 m past the line: a photo card at the grid camera reads flat
@@ -169,7 +169,6 @@ func _read_cars(track: Track) -> void:
 
 
 func _trees(track: Track) -> void:
-	var half: float = track.width * 0.5
 	var s: float = GRID_CLEAR_M[0]
 	while s < track.length - GRID_CLEAR_M[1]:
 		for side: float in [1.0, -1.0]:
@@ -177,7 +176,7 @@ func _trees(track: Track) -> void:
 			var p: Vector3 = track.get_point_at(ss)
 			var right: Vector3 = _flat_right(track, ss) * side
 			for nudge: float in [0.0, 2.0, -2.0, 4.0, -4.0]:
-				var tp: Vector3 = p + right * (half + TREE_KERB_M) + Vector3.UP.cross(right) * nudge
+				var tp: Vector3 = p + right * (_kerb_out(track, ss, side) + TREE_KERB_M) + Vector3.UP.cross(right) * nudge
 				var ty: float = _ground(tp, p.y)
 				if is_nan(ty):
 					continue
@@ -239,12 +238,11 @@ func _terraces(track: Track) -> void:
 
 
 func _bollards(track: Track) -> void:
-	var half: float = track.width * 0.5
 	var s: float = 0.0
 	while s < track.length:
 		for side: float in [1.0, -1.0]:
 			var p: Vector3 = track.get_point_at(s)
-			var b: Vector3 = p + _flat_right(track, s) * side * (half + BOLLARD_KERB_M)
+			var b: Vector3 = p + _flat_right(track, s) * side * (_kerb_out(track, s, side) + BOLLARD_KERB_M)
 			var by: float = _ground(b, p.y)
 			if is_nan(by):
 				continue
@@ -257,7 +255,6 @@ func _bollards(track: Track) -> void:
 
 ## Walking and standing people along both pavements, between the kerb bollards and the shop fronts.
 func _people(track: Track) -> void:
-	var half: float = track.width * 0.5
 	var density: float = PEOPLE_DENSITY[1] if _low else PEOPLE_DENSITY[0]
 	var s: float = 1.0
 	while s < track.length:
@@ -267,7 +264,7 @@ func _people(track: Track) -> void:
 			var ss: float = fposmod(s + _rng.randf_range(-1.0, 1.0), track.length)
 			var right: Vector3 = _flat_right(track, ss) * side
 			var along: Vector3 = Vector3.UP.cross(right)
-			var at: Vector3 = track.get_point_at(ss) + right * (half + _rng.randf_range(1.0, 3.2))
+			var at: Vector3 = track.get_point_at(ss) + right * (_kerb_out(track, ss, side) + _rng.randf_range(1.0, 3.2))
 			if _rng.randf() < 0.6:
 				var dir: Vector3 = along * (1.0 if _rng.randf() < 0.5 else -1.0)
 				var ok: bool = true
@@ -743,10 +740,19 @@ func _near_taken(p: Vector3, r: float) -> bool:
 	return false
 
 
-## True when pos stands more than margin outside the drivable half width, measured to the nearest line sample.
+## Distance from the line to the real kerb on one side (track.get_kerb_span), not track.width * 0.5: the road is wider than the scene's width.
+func _kerb_out(track: Track, s: float, side: float) -> float:
+	var span: Vector2 = track.get_kerb_span(s)
+	return span.y if side > 0.0 else -span.x
+
+
+## True when pos stands more than margin outside the real kerb, measured to the nearest line sample.
 func _off_road(track: Track, pos: Vector3, margin: float) -> bool:
-	var c: Vector3 = track.get_point_at(track.get_progress(pos))
-	return Vector2(pos.x - c.x, pos.z - c.z).length() > track.width * 0.5 + margin
+	var s: float = track.get_progress(pos)
+	var c: Vector3 = track.get_point_at(s)
+	var lat: float = Vector3(pos.x - c.x, 0.0, pos.z - c.z).dot(_flat_right(track, s))
+	var span: Vector2 = track.get_kerb_span(s)
+	return lat > span.y + margin or lat < span.x - margin
 
 
 func _ground(pos: Vector3, ref_y: float) -> float:

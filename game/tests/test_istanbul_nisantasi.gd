@@ -319,3 +319,31 @@ func test_sprint_event_runs_and_free_race_lists_the_track() -> void:
 	metric("event_cars_moving", moving)
 	check(moving >= scene.cars.size() - 1, "only %d of %d cars are moving after 10 s" % [moving, scene.cars.size()])
 	await cleanup([scene])
+
+
+## Red team CG1: the boulevard measured from track.width (9 m) while the road is about 12.6 m wide, so trunks and bollards
+## stood on the asphalt inside the kerb. Every one must be behind the real kerb (track.get_kerb_span).
+func test_trees_and_bollards_stand_behind_the_kerb() -> void:
+	var track: CityBuilder = await _load_track()
+	await frames(4)
+	var bv: Node = track.get_node_or_null("Boulevard")
+	check(bv != null, "no Boulevard node")
+	if bv == null:
+		await cleanup([track])
+		return
+	var inside: int = 0
+	var all: Array[Transform3D] = []
+	all.append_array(bv.get("trees"))
+	all.append_array(bv.get("bollards"))
+	metric("ns_trees_and_bollards", all.size())
+	check(all.size() > 20, "only %d trees and bollards" % all.size())
+	for xf: Transform3D in all:
+		var s: float = track.get_progress(xf.origin)
+		var c: Vector3 = track.get_point_at(s)
+		var tg: Vector3 = track.get_tangent_at(s)
+		var lat: float = Vector3(xf.origin.x - c.x, 0.0, xf.origin.z - c.z).dot(Vector3(-tg.z, 0.0, tg.x).normalized())
+		var span: Vector2 = track.get_kerb_span(s)
+		if lat < span.y + 0.1 and lat > span.x - 0.1:
+			inside += 1
+	check(inside == 0, "%d trees or bollards stand inside the kerb" % inside)
+	await cleanup([track])

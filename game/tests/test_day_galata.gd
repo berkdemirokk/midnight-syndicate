@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Galata street dressing (world/istanbul_galata/galata_props.gd, assets/world/props_real/galata/): the four Blender props
-## load and fit their slots, the placement on a real house row puts lanterns, awnings and climbing cards, and the
+## load and fit their slots, the placement on a real house row puts lanterns, awnings and climbing blossom, and the
 ## MultiMesh count stays inside the draw budget on High and Low (Low: lanterns, barriers and the wall bougainvillea, no awnings or door ivy).
 
 const KINDS: PackedStringArray = ["galata_lantern_wall", "galata_awning", "galata_vine_card", "galata_barrier_chevron"]
@@ -41,8 +41,10 @@ func test_high_places_all_kinds_within_budget() -> void:
 	add(props)
 	var rows := _row()
 	props.setup(rows, "night", false)
-	for kind: String in ["galata_lantern_wall", "galata_awning", "galata_vine_card", "galata_barrier_chevron"]:
+	for kind: String in ["galata_lantern_wall", "galata_awning", "galata_barrier_chevron"]:
 		check(int(props.placed.get(kind, 0)) > 0, "%s placed on High" % kind)
+	# red team CG4: the flat leaf cards beside the doors read as missing textures; the blossom card carries the green
+	check(int(props.placed.get("galata_vine_card", 0)) == 0, "door ivy cards are back on High")
 	var mm: int = _count_multimeshes(props)
 	metric("galata_props_multimeshes_high", mm)
 	check(mm <= 90, "High galata props use %d multimeshes over the lap (cell x kind x surface)" % mm)

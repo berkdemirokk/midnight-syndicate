@@ -67,10 +67,6 @@ func _dress_house(shop: Dictionary, heights: Array, low_preset: bool) -> void:
 	if rng.randf() < 0.8 and painted.is_empty():  # lantern by the door, 2.9 m up (0.5 left the near street dark between the lamps; concept 02_Galata)
 		var lx: float = rng.randf_range(-1.0, 1.0) * (w * 0.5 - 0.6)
 		_put("galata_lantern_wall", xf, face, Vector3(lx, 2.9, 0.0), Vector3.ONE)
-		if not low_preset:  # ivy at the door, either side of the lantern, so the lamp light lands on the leaves
-			var side: float = 1.0 if lx < 0.0 else -1.0
-			for y: float in [1.4, 2.4]:
-				_put("galata_vine_card", xf, face, Vector3(lx + side * 0.9, y, 0.0), Vector3.ONE * VINE_SCALE)
 	if rng.randf() < 0.35 and painted.is_empty():  # awning over the shopfront (Low leaves the kind out in _build); a Galata row house has its own
 		var s: float = clampf(w, 3.0, 4.6) / AWNING_W_M
 		_put("galata_awning", xf, face, Vector3(0.0, 0.4, 0.0), Vector3(s, 1.0, 1.0))
