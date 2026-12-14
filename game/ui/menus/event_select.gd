@@ -677,8 +677,10 @@ static func next_career_index() -> int:
 	return -1
 
 
-## First unlocked event without a star, else the last one (the whole ladder is done).
+## The event that carries the NEXT badge, else the first unlocked event without a star, else the last one (the whole ladder is done).
 func _default_selection() -> int:
+	if next_career_index() >= 0:
+		return next_career_index()
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)
 		if GameState.is_event_unlocked(id) and GameState.event_stars(id) == 0:

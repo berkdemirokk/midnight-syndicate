@@ -77,6 +77,8 @@ const DICT: Dictionary = {
 	"pause.settings": {"tr": "AYARLAR", "en": "SETTINGS", "es": "AJUSTES", "ca": "AJUSTOS"},
 	"pause.quit": {"tr": "MENÜYE DÖN", "en": "QUIT TO MENU", "es": "SALIR AL MENÚ", "ca": "SORTIR AL MENÚ"},
 	"pause.reset": {"tr": "ARACI SIFIRLA", "en": "RESET CAR", "es": "REPONER COCHE", "ca": "REPOSICIONAR COTXE"},
+	"pause.restart.ask": {"tr": "BAŞTAN BAŞLA? TEKRAR DOKUN", "en": "RESTART? TAP AGAIN", "es": "¿REINICIAR? TOCA DE NUEVO", "ca": "REINICIAR? TOCA DE NOU"},
+	"pause.quit.ask": {"tr": "YARIŞTAN ÇIK? TEKRAR DOKUN", "en": "LEAVE RACE? TAP AGAIN", "es": "¿SALIR? TOCA DE NUEVO", "ca": "SORTIR? TOCA DE NOU"},
 	"pause.online_note": {"tr": "ÇEVRİMİÇİ YARIŞTA SÜRE DURMAZ. BU MENÜ AÇIKKEN YARIŞ SÜRMEYE DEVAM EDER.", "en": "ONLINE RACE: THE CLOCK KEEPS RUNNING WHILE THIS MENU IS OPEN.", "es": "CARRERA ONLINE: EL CRONÓMETRO SIGUE CORRIENDO MIENTRAS ESTE MENÚ ESTÁ ABIERTO.", "ca": "CURSA EN LÍNIA: EL CRONÒMETRE CONTINUA CORRENT MENTRE AQUEST MENÚ ESTÀ OBERT."},
 	"touch.pause": {"tr": "DURAKLAT", "en": "PAUSE", "es": "PAUSA", "ca": "PAUSA"},
 	"settings.title": {"tr": "AYARLAR", "en": "SETTINGS", "es": "AJUSTES", "ca": "AJUSTOS"},
