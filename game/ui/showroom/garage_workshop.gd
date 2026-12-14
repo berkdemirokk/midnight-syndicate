@@ -975,9 +975,12 @@ static func _label_in(n: Node3D, text: String, pos: Vector3, size_m: float, col:
 ## Mid-depth floor props that layer the room: oil drums and a pallet of cartons by the right wall, an engine on a stand under a
 ## hoist on the left, a creeper and jack stands.
 static func _floor_props(shell: Node3D) -> void:
-	# a trolley jack and a tool cart in the neighbouring bay's foreground (few props, each one strong)
+	# a trolley jack under the lifted car and a tool cart by the tool bay (few props, each one strong). The jack stood 2.8 m
+	# in front of the lift until 2026-12-14: the rear three-quarter camera stands there (within a metre of it on a phone),
+	# and its red handle crossed the frame as a pipe. Under the lift it is inside the corner the camera never enters
+	# (garage.gd _update_camera: shell x > 2.9 and z < -6.8), so from any camera near it, it is behind the lens.
 	var jack := _tool()
-	var jp := Vector3(LIFT_AT.x - 1.4, 0.0, LIFT_AT.z + 2.8)
+	var jp := Vector3(LIFT_AT.x - 0.3, 0.0, LIFT_AT.z + 0.5)
 	_box(jack, jp + Vector3(0, 0.14, 0), Vector3(0.95, 0.12, 0.3))
 	_box(jack, jp + Vector3(0.35, 0.26, 0), Vector3(0.3, 0.16, 0.22))
 	_cyl(jack, jp + Vector3(-0.1, 0.34, 0), 0.025, 0.7, Basis(Vector3(0, 0, 1), 1.1), -1.0, 8)
