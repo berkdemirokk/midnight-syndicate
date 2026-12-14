@@ -131,6 +131,118 @@ Oyun ücretsizdir ve çevrimdışı çalışır. Hesap, reklam ve uygulama içi 
 İlk sürüm. İstanbul'dan esinlenen bölgelerde 70'ten fazla etkinlik: yarış, zamana karşı, drift, eleme ve polis kovalamacası. 30 araba, boya, jant ve yükseltmeler için garaj, tekrar kamerası, Türkçe, İngilizce, İspanyolca ve Katalanca arayüz.
 ```
 
+## Spanish (es-ES)
+
+### Nombre de la app (22 / 30 characters)
+
+```text
+Street Empire Carreras
+```
+
+### Subtítulo (26 / 30 characters)
+
+```text
+Carreras nocturnas offline
+```
+
+### Texto promocional (166 / 170 characters)
+
+```text
+Corre de noche entre lluvia y neón: más de 70 eventos de carreras, derrapes, eliminatorias y persecuciones policiales en barrios inspirados en Estambul. Sin conexión.
+```
+
+### Palabras clave (98 / 100 characters)
+
+```text
+arcade,derrape,nitro,noche,lluvia,garaje,tuning,persecución,policía,sin conexión,coches,conducción
+```
+
+### Descripción (1966 / 4000 characters)
+
+```text
+Street Empire es un juego arcade de carreras urbanas ambientado en una ciudad de noche, donde llueve. Sube por una escalera de carreras clandestinas a lo largo de más de 70 eventos: carreras en circuito, contrarrelojes, sesiones de derrape, eliminatorias, duelos contra jefes y persecuciones policiales. Los eventos se disputan de día, al atardecer y en noches de lluvia.
+
+Las carreras se disputan en barrios ficticios inspirados en Estambul: Ortaköy, la carretera costera del Bósforo con su puente colgante, Maslak con sus torres y su viaducto, Galata, Yildirim, Dolapdere, Taksim y Nisantasi. Algunos eventos recorren el circuito en sentido inverso y algunos capítulos terminan con un duelo contra un jefe.
+
+Las carreras son cortas y fáciles de leer. Derrapa para llenar el nitro y gástalo en una ráfaga de velocidad cuando la carretera se abra. Los controles son táctiles.
+
+Cada carrera tiene pilotos rivales con sus propios coches y distintos niveles de habilidad. Algunos eventos añaden tráfico ambiental a la carretera.
+
+Gana carreras para conseguir dinero y reputación. El dinero compra coches y mejoras de rendimiento para el motor, los neumáticos, el nitro y el peso. Los colores de pintura y de llantas son gratis en el garaje. Cada carrera termina en una pantalla de resultados con estrellas: el primer puesto da tres, el podio dos y cualquier llegada a meta al menos una. Las contrarrelojes dan estrellas por batir tiempos fijados.
+
+Los 30 coches son diseños originales, desde el coche básico de calle hasta un hiperdeportivo. La cámara de repetición permite volver a ver una carrera terminada desde varios ángulos.
+
+Además, en el juego:
+- Controles táctiles, un menú de pausa con ajustes y reinicio
+- Ajustes gráficos: bajo, medio y alto
+- Interfaz en turco, inglés, español y catalán
+- Progreso guardado en tu dispositivo
+
+El juego es gratuito y funciona sin conexión. No tiene cuentas, anuncios ni compras dentro de la aplicación, y no recopila datos.
+```
+
+### Novedades (1.0) (277 characters, no fixed limit)
+
+```text
+Primera versión. Más de 70 eventos en barrios inspirados en Estambul: carreras, contrarrelojes, derrapes, eliminatorias y persecuciones policiales. Un garaje con 30 coches, pintura, llantas y mejoras, una cámara de repetición y una interfaz en turco, inglés, español y catalán.
+```
+
+## Catalan (ca)
+
+### Nom de l'app (20 / 30 characters)
+
+```text
+Street Empire Curses
+```
+
+### Subtítol (28 / 30 characters)
+
+```text
+Curses nocturnes sense xarxa
+```
+
+### Text promocional (166 / 170 characters)
+
+```text
+Corre de nit entre pluja i neó: més de 70 esdeveniments de curses, derrapatges, eliminatòries i persecucions policials a barris inspirats en Istanbul. Sense connexió.
+```
+
+### Paraules clau (99 / 100 characters)
+
+```text
+arcade,derrapatge,nitro,nit,pluja,garatge,tuning,persecució,policia,sense connexió,cotxes,conducció
+```
+
+### Descripció (1928 / 4000 characters)
+
+```text
+Street Empire és un joc arcade de curses urbanes ambientat en una ciutat de nit, on plou. Puja per una escala de curses clandestines al llarg de més de 70 esdeveniments: curses de circuit, contrarellotges, sessions de derrapatge, eliminatòries, duels contra caps i persecucions policials. Els esdeveniments se celebren de dia, a la posta de sol i en nits de pluja.
+
+Les curses se celebren en barris fictius inspirats en Istanbul: Ortaköy, la carretera costanera del Bòsfor amb el seu pont penjant, Maslak amb les seves torres i el seu viaducte, Galata, Yildirim, Dolapdere, Taksim i Nisantasi. Alguns esdeveniments recorren el circuit en sentit invers i alguns capítols acaben amb un duel contra un cap.
+
+Les curses són curtes i fàcils de llegir. Derrapa per omplir el nitro i gasta'l en una ràfega de velocitat quan la carretera s'obri. Els controls són tàctils.
+
+Cada cursa té pilots rivals amb els seus propis cotxes i diferents nivells d'habilitat. Alguns esdeveniments afegeixen trànsit ambiental a la carretera.
+
+Guanya curses per aconseguir diners i reputació. Els diners compren cotxes i millores de rendiment per al motor, els pneumàtics, el nitro i el pes. Els colors de pintura i de llantes són gratuïts al garatge. Cada cursa acaba en una pantalla de resultats amb estrelles: el primer lloc en dona tres, el podi dues i qualsevol arribada a la meta almenys una. Les contrarellotges donen estrelles per batre temps fixats.
+
+Els 30 cotxes són dissenys originals, des del cotxe bàsic de carrer fins a un hiperesportiu. La càmera de repetició permet tornar a veure una cursa acabada des de diversos angles.
+
+A més, al joc:
+- Controls tàctils, un menú de pausa amb ajustos i reinici
+- Ajustos gràfics: baix, mitjà i alt
+- Interfície en turc, anglès, espanyol i català
+- Progrés desat al teu dispositiu
+
+El joc és gratuït i funciona sense connexió. No té comptes, anuncis ni compres dins de l'aplicació, i no recull dades.
+```
+
+### Novetats (1.0) (281 characters, no fixed limit)
+
+```text
+Primera versió. Més de 70 esdeveniments en barris inspirats en Istanbul: curses, contrarellotges, derrapatge, eliminatòries i persecucions policials. Un garatge amb 30 cotxes, pintura, llantes i millores, una càmera de repetició i una interfície en turc, anglès, espanyol i català.
+```
+
 ## Owner checks before this text is used
 
 - The store name "Street Empire Racing" is a candidate from docs/brand/NAME_CHECK.md (the owner decides). Neither it nor the in-game brand "Street Empire" has had a trademark or availability check (RELEASE_CHECKLIST.md step 3). Do this before the name goes into App Store Connect.
@@ -144,3 +256,4 @@ Oyun ücretsizdir ve çevrimdışı çalışır. Hesap, reklam ve uygulama içi 
 - No FPS, performance, battery or device claims are made. None were measured on an iPhone.
 - docs/release/STORE_LISTING_DRAFT.md is superseded by this file and is kept only as history. Do not copy text from it.
 - Store screenshots must be landscape and captured again from the final build: the frames in docs/release/screenshots/ are outdated (docs/release/screenshots/README.md).
+- The Spanish (es-ES) and Catalan (ca) drafts were machine written and need a native reader before use.
