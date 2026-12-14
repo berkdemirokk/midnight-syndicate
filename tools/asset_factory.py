@@ -408,7 +408,8 @@ def cmd_licenses(args, root, manifest_path, out_path):
         "MIT licence (https://github.com/godotengine/godot-ios-plugins/blob/master/LICENCE). Source pinned to commit caafb2c7fbfb5c72a64f163c76449274fa49abaa",
         "and patched by tools/ios/patch_inappstore.py (two lines: error code and Ask to Buy). `.github/workflows/build-ios.yml` clones it and compiles it",
         "on the macOS runner against Godot 4.7.2-stable headers; only the compiled iOS library goes into the app. No binary of it is committed.",
-        "Used for: real-money purchases (game/store/). Only on iOS builds. The notice is repeated in game/ui/credits_third_party.txt.",
+        "Used for: real-money purchases (game/store/). Only in iOS builds made with the purchase plugin (build-ios input with_iap); version 1.0 is built without it.",
+        "A build that ships the plugin repeats this notice in game/ui/credits_third_party.txt.",
     ]
     lines.append("")
     tmp = out_path + ".tmp"

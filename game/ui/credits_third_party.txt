@@ -1,7 +1,7 @@
 "Muscle Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Wildfire.
-"Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Volta.
-"Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Sovereign.
-"Super SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Noctra Titan.
+"Electric Sports Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Vexron Funke GT-X.
+"Super Saloon" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Ravenholt Ashcombe.
+"Super SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Vexron Stahl R9.
 "Grand Tourer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Ravenholt Halcyon.
 "Rear-Engine Sports Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Vexron Falke RS.
 "Hypercar" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Aerovane Aurelion.
@@ -38,12 +38,12 @@
 "Pocket Rocket Hatch" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Voltrone Flux R.
 "Ram-Air Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Hardline.
 "Shaker Hood Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Blackridge Stampede.
-"Police Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Polis Devriye (police patrol).
-"Pursuit Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Polis Takip (police interceptor).
-"Police SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Polis SUV (police heavy unit).
-"Yellow City Cab" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Taksi (traffic cab).
-"City Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Minibus (traffic van).
-"Panel Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Panelvan (traffic panel van).
+"Police Car" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: police patrol car.
+"Pursuit Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: police pursuit car.
+"Police SUV" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: police SUV.
+"Yellow City Cab" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: traffic cab.
+"City Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: traffic van.
+"Panel Van" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: traffic panel van.
 "Boattail Speedster" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Nightforge Arcturus Mk II.
 "Vintage Roadster" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Nightforge Vesper Mk I.
 "Vintage Coupe" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: Nightforge Belvane Mk I.
@@ -61,9 +61,8 @@ Inter, Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
 "Generic Sport Coupé Car" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: Kairova Tenryu R.
 "Gourami - Luxury Saloon" by Fishboe (https://sketchfab.com/ministephen), CC BY 4.0. Modified: Ravenholt Marlowe.
 "Fictional supercar - V12 Goblin" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: Aerovane Vantaro.
-"Modern Sport Car 3D Concept - Firestorm Inferno" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: Kestrel Strike (redesigned).
+"Modern Sport Car 3D Concept - Firestorm Inferno" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: Aerovane Furore (redesigned).
 Concept car 049 by Unity Fan (https://sketchfab.com/unityfan777), public domain. Modified: Ravenholt Windmere.
 
-In-app purchases on iOS: "InAppStore" plugin from godot-ios-plugins (https://github.com/godotengine/godot-ios-plugins), Copyright (c) 2021 Godot Engine, MIT licence.
 "Istanbul skyline 03" by SegLig (https://commons.wikimedia.org/wiki/File:Istanbul_skyline_03.jpg), CC BY 4.0. Modified: cropped, seagull removed: far shore by day.
 "Universal Animation Library" by Quaternius (https://quaternius.itch.io/universal-animation-library), CC0 1.0 public domain. Used: the skeleton and the walk, idle and talking clips of the animated street crowd (the vinish.dev crowd figures above, animated).

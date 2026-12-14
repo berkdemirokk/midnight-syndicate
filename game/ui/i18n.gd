@@ -62,7 +62,7 @@ const DICT: Dictionary = {
 	"map.black_sea": {"tr": "KARADENİZ", "en": "BLACK SEA", "es": "MAR NEGRO", "ca": "MAR NEGRA"},
 	"results.upgrade": {"tr": "YÜKSELT", "en": "UPGRADE", "es": "MEJORAR", "ca": "MILLORA"},
 	"garage.guided_badge": {"tr": "BURADAN BAŞLA", "en": "START HERE", "es": "EMPIEZA AQUÍ", "ca": "COMENÇA AQUÍ"},
-	"garage.guided": {"tr": "İLK YÜKSELTMEN: PARLAYAN BUTONA DOKUN", "en": "YOUR FIRST UPGRADE: TAP THE LIT BUY", "es": "TU PRIMERA MEJORA: TOCA EL COMPRAR ILUMINADO", "ca": "LA TEVA PRIMERA MILLORA: TOCA EL COMPRA IL·LUMINAT"},
+	"garage.guided": {"tr": "İLK YÜKSELTMEN: PARLAYAN BUTONA DOKUN", "en": "YOUR FIRST UPGRADE: TAP THE LIT BUY", "es": "TU PRIMERA MEJORA: TOCA EL BOTÓN ILUMINADO", "ca": "LA TEVA PRIMERA MILLORA: TOCA EL BOTÓ IL·LUMINAT"},
 	"results.menu": {"tr": "MENÜ", "en": "MENU", "es": "MENÚ", "ca": "MENÚ"},
 	"results.replay": {"tr": "TEKRAR İZLE", "en": "REPLAY", "es": "REPETICIÓN", "ca": "REPETICIÓ"},
 	"replay.tag": {"tr": "TEKRAR", "en": "REPLAY", "es": "REPETICIÓN", "ca": "REPETICIÓ"},
