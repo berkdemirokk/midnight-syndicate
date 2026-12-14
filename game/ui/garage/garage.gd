@@ -35,14 +35,14 @@ const DOUBLE_TAP_PX: float = 40.0
 const KEY_ENERGY: float = 1.35  ## top-back key, the one shadow: shape on the roof, the deck and the hood (at 1.4 red and blue lost depth)
 const KEY_SPECULAR: float = 0.3  ## a small glint: at the default the key drew a hot streak along every panel ripple
 const KEY_COLOUR: Color = Color(1.0, 0.97, 0.92)  ## neutral white industrial key, about 5300 K (garage v2); colour comes only from visible sources in the room
-const FILL_ENERGY: float = 0.4  ## shadowless, follows the camera: the side the player looks at is never black (0.4 left the lower door of a white car at luma 0.11 on 12-07, the 11-29 golden has 0.2)
+const FILL_ENERGY: float = 0.22  ## shadowless, follows the camera: the side the player looks at is never black. 0.4 until 2026-12-14: from beside the lens it lit every panel alike and no flank kept a light-to-dark fall (the probe's floor glow now carries the lower door)
 const FILL_YAW_DEG: float = 25.0  ## off the lens axis; straight from the lens it lights like a flash
-const FILL_PITCH_DEG: float = -30.0
+const FILL_PITCH_DEG: float = -38.0  ## steeper than the -30 it had until 2026-12-14: the shoulder takes more of it than the sill
 const FILL_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## Rim (2026-12-07, showroom polish): a shadowless light from behind the car toward the lens, following the camera like
 ## the fill. It draws a cool edge along the roof line, the shoulders and the wing, so the silhouette lifts off the dark
 ## room instead of melting into it. Low diffuse (it lights what the lens cannot see) and a soft glint.
-const RIM_ENERGY: float = 1.0
+const RIM_ENERGY: float = 0.3  ## 1.0 until 2026-12-14: from behind and above it lit every top panel (0.47 of its energy on a level bonnet)
 ## Stage (2026-12-08, lane B round 4): one soft shadowless spot straight down on the turntable. The plate was the
 ## darkest thing near the car; the pool lifts the stage off the floor and draws a soft highlight along the roof and deck.
 const STAGE_ENERGY: float = 1.2
@@ -53,22 +53,66 @@ const STAGE_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## The lit pool on the plate itself is the floor shader's pad (albedo + a little emission), so it reads on Low too and
 ## adds no light on the car. Round 4 had the pad at (0.22, 0.24, 0.3) over the default 4.5 m radius: wider than the
 ## 2.85 m plate, so no pool shape showed. A warm pad that falls off inside the plate draws the lit stage.
-const RIM_SPECULAR: float = 0.55
+const RIM_SPECULAR: float = 0.0  ## 0.55 until 2026-12-14. A low light from behind mirrors toward the lens in every panel that leans about ten degrees to it, and a flat bonnet or deck is one such panel from edge to edge: the glint was a white flood over the whole bonnet in the front view and the overview, and a grey sheen on every dark lying part (splitter, vents). The bright edge along the roof line is the probe's floor glow now, which only the far edge of a panel can mirror
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
 const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
-const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: soft light strips above, a lit floor below
-## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT). Without the floor the lower doors mirrored a
-## black void and the panel ripple of a car showed as dark waves; the room's hard-edged light grid and square panels
-## drew clipped blobs on the hood, so the probe gets its own feathered ceiling strips instead (the room's stay in the
-## room and in the floor mirror, ShowroomSet.NO_PROBE_LAYER_BIT). Three strips along the car, not one wide ceiling: under
-## the single 7 x 11 m ceiling every top panel mirrored the same white and the paint read satin, with no highlight to
-## travel over the hood; a gradient dome round the probe washed every paint milky (look-dev frames 2026-12-03).
-const PROBE_FLOOR_LEVEL: float = 0.22  ## unshaded, sRGB: about 0.04 linear, a lit studio floor
-const PROBE_FLOOR_EDGE: float = 0.35  ## the floor falls to this share of the level at its rim
-const PROBE_FLOOR_M: float = 26.0
-const PROBE_STRIP_X: Array[float] = [-1.9, 0.0, 1.9]  ## m off the car's centre line
-const PROBE_STRIP_SIZE: Vector2 = Vector2(0.9, 10.0)  ## across, along the car at rest; the softbox feathers its own edges
-const PROBE_STRIP_ENERGY: float = 1.6
+const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: a photo studio drawn for it alone
+## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT): a car photo studio, and nothing of the room.
+## The probe has no box projection, so a direction in the studio is a direction in the paint, whatever the panel's place.
+## History: without a lit floor the lower doors mirrored a black void; the room's hard-edged light grid drew clipped blobs
+## on the hood; one wide ceiling made every top panel the same white (satin paint) and a gradient dome washed it milky
+## (look-dev frames 2026-12-03). Until 2026-12-14 the probe drew the lit room plus three ceiling strips: every panel seen
+## at a flat angle (a bonnet from the front, a deck from behind) mirrored that bright ceiling without the paint's colour
+## and read silver, the flanks mirrored the room's red and yellow props as blotches, and nothing drew a shoulder line.
+## The rule the studio is laid out by: the fitted views stand 4 to 6 degrees above the horizon, so a panel that faces up
+## (bonnet, roof, deck) mirrors the low sky on the FAR side of the car at a flat angle, where every paint mirrors white;
+## a panel that stands up (door, nose, tail) mirrors what lies level with it or below on the NEAR side, square on, in the
+## paint's own colour. Measured on the six capture cars (every visible paint pixel's mirror direction, 1920x1080): the
+## flanks of the low cars lean under and mirror the floor 10 to 50 degrees down; a wide light low on a far side floods
+## the top panels silver whatever its energy.
+## The views look from bearing 180 (front), 90 (side), 26 to 72 (rear 3/4: the fit picks the yaw per car) and 237 to 254
+## (overview) degrees, bearing 0 being behind the car (+Z) and 90 its +X side. Their far sides (0, 270, 206 to 252, 57 to
+## 74, each some 20 degrees wide with the panels' own slopes) carry no wide light from the horizon up; only thin strips
+## cross them, which a top panel mirrors as a line or a soft band and never as a flood.
+## The studio, as the paint sees it:
+## - a floor that glows toward the horizon and is dim under the car: a door is lit at the shoulder and falls dark toward
+##   the sill, and the far edge of every top panel (the roof line against the dark room) mirrors the glow as a bright line.
+##   One corner of it stays unlit (PROBE_FLOOR_SHADE, ahead of the car on its right): the rear 3/4 camera can stand as far
+##   round as bearing 26, sees the right flank at a flat angle, where every paint mirrors white, and a floor that glowed
+##   all round lay in the lower door as a silver panel (the Kagero, and the Aurelion on the phone layouts);
+## - one soft strip high on each side (PROBE_LINE_*): the long line along the shoulder, and from the far side the line
+##   along the roof, the bonnet's edge and the deck;
+## - two thin strips across the back of the studio (PROBE_CROSS), 24 and 44 degrees up: the band across the bonnet in the
+##   front view (a bonnet is flat from side to side: it mirrors one height, and the cars' bonnets slope 8 to 23 degrees);
+## - one strip overhead along the centre line, over the nose half only: the windscreen and the roof seen from the front;
+## - one wide bank low behind the car's left side (PROBE_BANKS, bearing 285 to 339): the flank in the overview, the tail
+##   in the rear 3/4. No view has its far side there;
+## - dark everywhere else (the environment's background colour).
+const PROBE_FLOOR_LEVEL: float = 0.7  ## unshaded, sRGB: about 0.45 linear, the glow of the studio floor at the horizon
+const PROBE_FLOOR_UNDER: float = 0.37  ## share of the level (sRGB) straight under the car: about a ninth of the light
+const PROBE_FLOOR_SHADE: Vector3 = Vector3(148.0, 30.0, 0.22)  ## the unlit corner: [bearing of its middle, half width in degrees, level]; each edge fades over 16 degrees
+const PROBE_FLOOR_M: float = 160.0  ## the probe hangs 3 m up: the rim of the plane is 2 degrees under its horizon
+const PROBE_FLOOR_PX: int = 128
+const PROBE_STRIP_X: Array[float] = [0.0]  ## m off the car's centre line: the overhead strip
+const PROBE_STRIP_Z: float = -1.5  ## toward the nose (the car faces -Z)
+const PROBE_STRIP_SIZE: Vector2 = Vector2(1.0, 5.0)  ## across, along the car at rest; the softbox feathers its own edges
+const PROBE_STRIP_ENERGY: float = 1.4  ## the energies are sRGB values (albedo colours): 1.4 is about 2.2 linear
+## The wide banks: [bearing of the centre in degrees, half width in degrees, energy]. Each is a flat panel 6 m from the
+## probe that faces it, 3.6 m high with its foot on the probe's horizon. A second bank from beside the car round to ahead
+## of it (bearing 65 to 183) lit the flanks until 2026-12-14: it is the far side of the overview (a white bonnet in the
+## default view of every car) and it turned the Kagero's haunch pale in the rear 3/4 view.
+const PROBE_BANKS: Array[Vector3] = [Vector3(312.0, 27.0, 0.8)]
+## The strips across the back of the studio: [degrees above the probe's horizon, m high, energy], each PROBE_CROSS_M wide.
+const PROBE_CROSS: Array[Vector3] = [Vector3(24.0, 0.4, 1.0), Vector3(44.0, 0.45, 1.2)]
+const PROBE_CROSS_M: float = 6.0
+const PROBE_CROSS_AWAY_M: float = 7.0  ## from the probe
+const PROBE_BANK_M: float = 6.0
+const PROBE_BANK_HEIGHT_M: float = 3.6
+const PROBE_LINE_X: float = 6.5  ## the thin side strips: m off the centre line
+const PROBE_LINE_Y: float = 7.3  ## centre height: 29 to 38 degrees above the probe's horizon beside the car, 21 to 25 at the ends
+const PROBE_LINE_SIZE: Vector2 = Vector2(16.0, 1.3)  ## along the car, high
+const PROBE_LINE_ENERGY: float = 1.3
+const PROBE_AMBIENT: Color = Color(0.12, 0.125, 0.14)  ## the ambient light inside the probe's box. Until 2026-12-14 it was the probe's own blurred picture: with light banks in it every flank took a flat extra light and a white car had no shade left
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
 const ROOM_EXPOSURE: float = 1.0  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
@@ -432,6 +476,7 @@ func _spawn_car() -> void:
 		car.build_mirror_lod()
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
 	CarMaterials.set_finish(car, GameState.get_paint_finish(car_id))
+	CarMaterials.add_shell_liner(car)
 	# No studio photo pass on the paint here (the main menu keeps its own): its thresholded softboxes were small hot shapes
 	# that wobbled over the panels as the stand turned, and it was one more pass over the body. The probe carries the gloss.
 
@@ -512,23 +557,72 @@ func _build_probe() -> void:
 	_probe.name = "StudioProbe"
 	_probe.position = Vector3(0.0, 3.0, 0.0)
 	_probe.size = Vector3(26.0, 8.0, 26.0)
-	# the car itself stays out: its own box-projected copy in the paint drew the sawtooth band along the sill and blotches
-	# on the door. So do the floor, the mirror-only car copy, and the room's light grid and ceiling panels (hard edges)
-	_probe.cull_mask = ((1 << 20) - 1) & ~ShowroomSet.MIRROR_LAYER_BIT & ~ShowroomSet.NO_PROBE_LAYER_BIT & ~CarLod.MIRROR_LAYER_BIT & ~CarLod.DETAIL_LAYER_BIT
+	# the probe draws its own studio and nothing else: not the car (its copy in the paint drew a sawtooth band along the
+	# sill), not the floor or the mirror-only car copy, and since 2026-12-14 not the room either (see the note above)
+	_probe.cull_mask = ShowroomSet.PROBE_ONLY_BIT
+	_probe.max_distance = PROBE_FLOOR_M  # the floor's glow lies far out; the default reach is the box
 	_probe.box_projection = false  # box projection magnified the sill/door normal jitter of the car mesh into a sawtooth band and blotches (probe-off and no-box captures both clean the sill); a plain probe is steadier
 	_probe.intensity = PROBE_INTENSITY
+	_probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	_probe.ambient_color = PROBE_AMBIENT
 	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	add_child(_probe)
 	add_child(_probe_floor())
 	for i: int in PROBE_STRIP_X.size():
-		var strip: MeshInstance3D = ShowroomSet.softbox(Vector3(PROBE_STRIP_X[i], GARAGE_ROOM.ROOM_H - 0.05, 0.0), PROBE_STRIP_SIZE, Vector3.DOWN, PROBE_CEILING_COLOUR, PROBE_STRIP_ENERGY)
+		var strip: MeshInstance3D = ShowroomSet.softbox(Vector3(PROBE_STRIP_X[i], GARAGE_ROOM.ROOM_H - 0.05, PROBE_STRIP_Z), PROBE_STRIP_SIZE, Vector3.DOWN, PROBE_CEILING_COLOUR, PROBE_STRIP_ENERGY)
 		strip.name = "ProbeCeiling%d" % i
 		strip.layers = ShowroomSet.PROBE_ONLY_BIT
 		add_child(strip)
+	for sx: float in [-1.0, 1.0]:
+		var line: MeshInstance3D = ShowroomSet.softbox(Vector3(sx * PROBE_LINE_X, PROBE_LINE_Y, 0.0), PROBE_LINE_SIZE, Vector3(-sx, 0.0, 0.0), PROBE_CEILING_COLOUR, PROBE_LINE_ENERGY)
+		line.name = "ProbeLine%s" % ("L" if sx < 0.0 else "R")
+		line.layers = ShowroomSet.PROBE_ONLY_BIT
+		add_child(line)
+	for i: int in PROBE_CROSS.size():
+		var up: float = deg_to_rad(PROBE_CROSS[i].x)
+		var away := Vector3(0.0, sin(up), cos(up))  # behind the car, up
+		var cross: MeshInstance3D = ShowroomSet.softbox(_probe.position + away * PROBE_CROSS_AWAY_M, Vector2(PROBE_CROSS_M, PROBE_CROSS[i].y), -away, PROBE_CEILING_COLOUR, PROBE_CROSS[i].z)
+		cross.name = "ProbeCross%d" % i
+		cross.layers = ShowroomSet.PROBE_ONLY_BIT
+		add_child(cross)
+	for i: int in PROBE_BANKS.size():
+		add_child(_probe_bank(i))
 
 
-## A lit floor for the probe only: bright under the car, falling off to the rim. The real floor is a dark mirror and is
-## not in the probe, so without this everything the paint mirrors below the horizon is black.
+## One of the wide banks of PROBE_BANKS: a flat unshaded panel that faces the probe. Its light rises from nothing at the
+## foot (the probe's horizon) to full at 55 % of its height, and fades over the last tenth of each end.
+func _probe_bank(i: int) -> MeshInstance3D:
+	var bearing: float = deg_to_rad(PROBE_BANKS[i].x)
+	var out := Vector3(sin(bearing), 0.0, cos(bearing))
+	var q := QuadMesh.new()
+	q.size = Vector2(2.0 * PROBE_BANK_M * tan(deg_to_rad(PROBE_BANKS[i].y)), PROBE_BANK_HEIGHT_M)
+	var img: Image = Image.create(64, 32, false, Image.FORMAT_L8)
+	for y: int in 32:
+		var v: float = (float(y) + 0.5) / 32.0  # 0 at the top edge
+		var rise: float = smoothstep(0.0, 0.55, 1.0 - v) * smoothstep(0.0, 0.15, v)
+		for x: int in 64:
+			var u: float = (float(x) + 0.5) / 64.0
+			var l: float = rise * smoothstep(0.0, 0.1, minf(u, 1.0 - u))
+			img.set_pixel(x, y, Color(l, l, l))
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.disable_fog = true
+	m.albedo_color = Color(PROBE_CEILING_COLOUR.r, PROBE_CEILING_COLOUR.g, PROBE_CEILING_COLOUR.b) * PROBE_BANKS[i].z
+	m.albedo_texture = ImageTexture.create_from_image(img)
+	q.material = m
+	var mi := MeshInstance3D.new()
+	mi.name = "ProbeBank%d" % i
+	mi.mesh = q
+	mi.layers = ShowroomSet.PROBE_ONLY_BIT
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the quad's front is +Z: turned to look back at the probe
+	mi.transform = Transform3D(Basis.looking_at(out, Vector3.UP), _probe.position + out * PROBE_BANK_M + Vector3(0.0, PROBE_BANK_HEIGHT_M * 0.5, 0.0))
+	return mi
+
+
+## A lit floor for the probe only: dim under the car, rising to a glow toward the horizon (the plane is far wider than the
+## room: only its direction counts). The real floor is not in the probe, so without this everything the paint mirrors
+## below the horizon is black; with it a door mirrors the glow and a sill the dim patch under the car.
 func _probe_floor() -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "ProbeFloor"
@@ -537,18 +631,20 @@ func _probe_floor() -> MeshInstance3D:
 	mi.mesh = pm
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(PROBE_FLOOR_LEVEL, PROBE_FLOOR_LEVEL, PROBE_FLOOR_LEVEL * 1.03)
-	var grad := Gradient.new()
-	grad.set_color(0, Color.WHITE)
-	grad.set_color(1, Color(PROBE_FLOOR_EDGE, PROBE_FLOOR_EDGE, PROBE_FLOOR_EDGE))
-	var gt := GradientTexture2D.new()
-	gt.gradient = grad
-	gt.fill = GradientTexture2D.FILL_RADIAL
-	gt.fill_from = Vector2(0.5, 0.5)
-	gt.fill_to = Vector2(1.0, 0.5)
-	gt.width = 128
-	gt.height = 128
-	m.albedo_texture = gt
+	m.disable_fog = true  # the studio's fog would swallow the far glow
+	m.albedo_color = Color(1.0, 1.0, 1.03)
+	var grad := Gradient.new()  # by distance from the car: 4 m is 37 degrees under the probe's horizon, 20 m is 8.5, 48 m is 3.6
+	grad.offsets = PackedFloat32Array([0.0, 0.05, 0.12, 0.25, 0.6])
+	grad.colors = PackedColorArray([Color(PROBE_FLOOR_UNDER, PROBE_FLOOR_UNDER, PROBE_FLOOR_UNDER), Color(PROBE_FLOOR_UNDER, PROBE_FLOOR_UNDER, PROBE_FLOOR_UNDER), Color(0.66, 0.66, 0.66), Color(0.83, 0.83, 0.83), Color.WHITE])
+	var img: Image = Image.create(PROBE_FLOOR_PX, PROBE_FLOOR_PX, false, Image.FORMAT_RGB8)  # not L8: that format has no sRGB twin, the levels would be read as linear light
+	for y: int in PROBE_FLOOR_PX:
+		for x: int in PROBE_FLOOR_PX:
+			var p: Vector2 = Vector2(float(x) + 0.5, float(y) + 0.5) / float(PROBE_FLOOR_PX) - Vector2(0.5, 0.5)  # the plane's u runs along +X, its v along +Z
+			var bearing: float = rad_to_deg(atan2(p.x, p.y))
+			var shade: float = 1.0 - smoothstep(PROBE_FLOOR_SHADE.y - 8.0, PROBE_FLOOR_SHADE.y + 8.0, absf(wrapf(bearing - PROBE_FLOOR_SHADE.x, -180.0, 180.0)))
+			var l: float = grad.sample(p.length() * 2.0).r * lerpf(PROBE_FLOOR_LEVEL, PROBE_FLOOR_SHADE.z, shade)
+			img.set_pixel(x, y, Color(l, l, l))
+	m.albedo_texture = ImageTexture.create_from_image(img)
 	mi.material_override = m
 	mi.layers = ShowroomSet.PROBE_ONLY_BIT
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

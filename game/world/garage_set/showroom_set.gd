@@ -139,7 +139,7 @@ static func make_contact_shadow(lift: float) -> Node3D:
 	var root := Node3D.new()
 	root.name = "ContactShadow"
 	root.position = Vector3(0.0, lift, 0.0)
-	root.add_child(_shadow_quad(Vector2.ZERO, SHADOW_BODY, 0.8, 0))
+	root.add_child(_shadow_quad(Vector2.ZERO, SHADOW_BODY, 0.95, 0))
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			root.add_child(_shadow_quad(Vector2(sx * WHEEL_X, sz * WHEEL_Z), SHADOW_TYRE, 0.95, 1))

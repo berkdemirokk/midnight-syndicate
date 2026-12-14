@@ -485,6 +485,11 @@ static func _vquad(parent: Node3D, nm: String, pts: Array, cols: Array, additive
 	for idx: int in [0, 1, 2, 0, 2, 3]:
 		st.set_color(cols[idx])
 		st.add_vertex(pts[idx])
+	_commit(parent, nm, st, _vmat(additive))
+
+
+## The unshaded vertex-coloured material of a veil or a light pool (the vertex alpha is the fade).
+static func _vmat(additive: bool) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.vertex_color_use_as_albedo = true
@@ -492,7 +497,7 @@ static func _vquad(parent: Node3D, nm: String, pts: Array, cols: Array, additive
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.disable_fog = true
-	_commit(parent, nm, st, m)
+	return m
 
 
 static func _label(shell: Node3D, text: String, pos: Vector3, size_m: float, col: Color, rot_y: float = 0.0) -> Label3D:
@@ -688,9 +693,18 @@ static func _background_bay(shell: Node3D) -> void:
 			_box(wk, wp + Vector3(sx, 0.45, sz), Vector3(0.05, 0.9, 0.05))
 	_box(wk, wp + Vector3(0, 0.28, 0), Vector3(1.5, 0.04, 0.6))
 	_commit(shell, "Workstation", wk, _steel(Color(0.22, 0.23, 0.25)))
-	var pr: float = 3.0  # the lamp's pool on the bay floor: a soft additive white disc, so the bay separates from the dark between
-	_vquad(shell, "LiftPool", [LIFT_AT + Vector3(-pr, 0.012, pr), LIFT_AT + Vector3(pr, 0.012, pr), LIFT_AT + Vector3(pr, 0.012, -pr), LIFT_AT + Vector3(-pr, 0.012, -pr)],
-		[Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16), Color(1, 0.97, 0.9, 0.16)], true)
+	# The lamp's pool on the bay floor: a soft additive white disc, so the bay separates from the dark between. It fades to
+	# nothing at its rim: until 2026-12-14 it was one flat 6 m square, and the rear three-quarter camera of a tablet stands
+	# on it, so its straight edge crossed the bottom of the frame as a pale slab.
+	var pr: float = 3.4
+	var pool := _tool()
+	for i: int in 24:
+		pool.set_color(Color(1, 0.97, 0.9, 0.3))
+		pool.add_vertex(LIFT_AT + Vector3(0, 0.012, 0))
+		pool.set_color(Color(1, 0.97, 0.9, 0.0))
+		for a: float in [TAU * float(i + 1) / 24.0, TAU * float(i) / 24.0]:
+			pool.add_vertex(LIFT_AT + Vector3(cos(a) * pr, 0.012, sin(a) * pr))
+	_commit(shell, "LiftPool", pool, _vmat(true))
 	var scr := _tool()
 	_box(scr, wp + Vector3(0.2, 1.1, -0.1), Vector3(0.42, 0.27, 0.02), Basis(Vector3(1, 0, 0), -0.2))
 	_commit(shell, "WorkScreen", scr, _glow(Color(0.55, 0.85, 1.0), 2.4))
@@ -1097,7 +1111,7 @@ static func _lights(shell: Node3D) -> void:
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
 	rim.light_color = Color(0.9, 0.94, 1.0)
-	rim.light_energy = 6.0
+	rim.light_energy = 1.0  # 6.0 until 2026-12-14: it stands on the side the side and rear three-quarter views look from, and lit that flank flat from the front (a white car had no shade left on it)
 	rim.light_specular = 0.25
 	rim.spot_range = 9.0
 	rim.spot_angle = 30.0

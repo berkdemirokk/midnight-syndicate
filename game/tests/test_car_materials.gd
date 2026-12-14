@@ -104,6 +104,25 @@ func test_finishes_differ_and_keep_material_count() -> void:
 	car.free()
 
 
+## A white paint keeps its colour and gives up most of the finish's metallic (as a two-thirds mirror it read grey-beige in
+## the garage); silver and coloured paints keep the full metallic, and set_paint carries the rule both ways.
+func test_white_paint_keeps_its_colour_and_loses_metallic() -> void:
+	var white := Color(0.93, 0.92, 0.88)
+	var white_metallic: float = CarMaterials.PAINT_METALLIC * CarMaterials.WHITE_PAINT_METALLIC
+	var car: CarLod = _car()
+	CarMaterials.apply(car, white)
+	var m: StandardMaterial3D = _material(car, "M_Paint")
+	check(m != null and m.albedo_color.is_equal_approx(white), "a white paint lost its colour")
+	check(m != null and is_equal_approx(m.metallic, white_metallic), "white paint metallic %s" % (m.metallic if m else "-"))
+	check(is_equal_approx(CarMaterials.paint_metallic(Color(0.75, 0.76, 0.78)), CarMaterials.PAINT_METALLIC), "silver lost its metallic")
+	check(is_equal_approx(CarMaterials.paint_metallic(CarMaterials.DEFAULT_PAINT), CarMaterials.PAINT_METALLIC), "a coloured paint lost its metallic")
+	CarMaterials.set_paint(car, CarMaterials.DEFAULT_PAINT)
+	check(m != null and is_equal_approx(m.metallic, CarMaterials.PAINT_METALLIC), "set_paint to a colour did not bring the metallic back")
+	CarMaterials.set_paint(car, white)
+	check(m != null and is_equal_approx(m.metallic, white_metallic), "set_paint to white kept the full metallic")
+	car.free()
+
+
 func test_surface_materials_set_properties() -> void:
 	var car: CarLod = _car()
 	CarMaterials.apply(car)
