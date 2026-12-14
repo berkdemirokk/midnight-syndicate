@@ -110,6 +110,8 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 		add_child(c)
 		var model: int = _rng.randi_range(0, TrafficModels.model_count() - 1)
 		c.build_visual(_rng.randi_range(0, TrafficModels.paint_count() - 1), model)
+		if model == 0 and TaxiCab.is_cab(i):
+			TaxiCab.dress(c)
 		c.set_headlights(headlights)
 		cars.append(c)
 	for rc: ArcadeCar in race_cars:  # rivals steer around the traffic
