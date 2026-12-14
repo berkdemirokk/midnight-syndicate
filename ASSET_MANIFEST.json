@@ -14339,8 +14339,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 2417847,
-      "sha256": "6c6c59a7e45d21c447e1c4d7947bd2af4a34e92769fd1e462c1830bfe1d64990",
+      "bytes": 2419135,
+      "sha256": "0f4e6cfd87bf43b6ae499ec7235b9bcde12d4409449df4ba5be2d5d3044d37bb",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Thirty-six 640x360 JPG track frames for the career cards (the seven Istanbul tracks from game/devtools/scenarios/track_art.gd, 2026-12-14, same frames as ui_track_art; city from tod_tracks --nohud and the four Barcelona tracks (bcn_<track>_<tod>.jpg) from barcelona_tracks grid frames, both captured 2026-12-02 on the RTX 5060 Ti desktop), no HUD baked in, centre-cropped and resized with PIL. Folder hash as tools/asset_factory.hash_path."
@@ -26498,8 +26498,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 487998,
-      "sha256": "a1023757b0f5c883a5b5d2ff5dcd4a2c757d474a38d8a51a5cdbd91b6030b943",
+      "bytes": 491610,
+      "sha256": "67d9e5c2d92a8cf0600bd51b91f2179d6e66bd483e4f5eb2deff6170ea531e23",
       "test_result": "pass",
       "added": "2026-12-02",
       "notes": "Two 1280x720 JPG city screen previews from real capture_boot runs on the RTX 5060 Ti desktop (2026-12-02), no HUD baked in, centre-cropped and resized with PIL: istanbul.jpg from track_art bogaz sunset (2026-12-14), barcelona.jpg from barcelona_tracks eixample day grid. Folder hash as tools/asset_factory.hash_path."
@@ -33864,8 +33864,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 7397316,
-      "sha256": "1379aa115ee182ba0ae25b1e05126fdb9d176be7417473d3f679ed8fa2d6005b",
+      "bytes": 7404022,
+      "sha256": "4512909e8dfb17b992a87a8d9b34032b271b494a6af76272564df1aa164b2331",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "Twenty-one 1600x900 JPG frames of the seven Istanbul tracks at three hours for the loading card and the first-launch screen: real race frames without HUD from game/devtools/scenarios/track_art.gd on the RTX 5060 Ti desktop (2026-12-14), resized by tools/track_art.py. Folder hash as tools/asset_factory.hash_path."
