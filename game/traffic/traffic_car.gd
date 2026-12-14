@@ -27,8 +27,6 @@ const Y_MAX: float = 12.0
 const BRAKE_ON_DECEL: float = 0.8  ## m/s below the current speed that lights the brake lamps
 const TAIL_IDLE: float = 0.5
 const TAIL_BRAKE: float = 3.0
-const HEAD_ON: float = 3.0
-const HEAD_OFF: float = 0.05
 const LOST_LAT_M: float = 7.0  ## farther than this from its lane: lost, the system respawns it
 
 var dir: int = 1  ## +1 drives with the race direction, -1 against it
@@ -44,7 +42,7 @@ var lane_err: float = 0.0  ## m from the lane target at the last drive()
 var hit_cb: Callable = Callable()  ## called with (car) on a hit, for tests and FX
 
 var _tail: StandardMaterial3D = null
-var _head: StandardMaterial3D = null
+var _heads: Array[MeshInstance3D] = []  ## the lit head lamps of every LOD
 var _road_y: float = 0.0
 var _lift: float = 0.0
 var _v_prev: Vector3 = Vector3.ZERO
@@ -89,10 +87,6 @@ func build_visual(paint_slot: int, model: int = 0) -> void:
 	_tail.albedo_color = Color(0.12, 0.01, 0.01)  # dark red lens; the glow is a warm red, not pure 1,0,0
 	_tail.emission_enabled = true
 	_tail.emission = Color(0.65, 0.07, 0.04)  # luminance 0.19 (old pure red 0.21): never brighter than before
-	_head = StandardMaterial3D.new()
-	_head.albedo_color = Color(0.9, 0.95, 1.0)
-	_head.emission_enabled = true
-	_head.emission = Color(0.85, 0.93, 1.0)
 	var first_lod: int = 1 if Settings.get_preset_id() == "low" else 0  # Low: no LOD0 (draw budget 250)
 	first_lod = maxi(first_lod, TrafficModels.first_lod_of(model))
 	for i: int in range(first_lod, TrafficModels.LOD_COUNT):
@@ -112,7 +106,8 @@ func build_visual(paint_slot: int, model: int = 0) -> void:
 			if key == "paint":
 				mi.material_override = TrafficModels.paint_material(paint_slot)
 			elif key == "head":
-				mi.material_override = _head
+				mi.material_override = TrafficModels.head_material()
+				_heads.append(mi)
 			elif key == "tail":
 				mi.material_override = _tail
 			mi.visibility_range_begin = 0.0 if i == first_lod else LOD_END_M[i - 1]
@@ -127,8 +122,8 @@ func build_visual(paint_slot: int, model: int = 0) -> void:
 
 
 func set_headlights(on: bool) -> void:
-	if _head != null:
-		_head.emission_energy_multiplier = HEAD_ON if on else HEAD_OFF
+	for mi: MeshInstance3D in _heads:
+		mi.visible = on
 
 
 func _set_brake(on: bool) -> void:

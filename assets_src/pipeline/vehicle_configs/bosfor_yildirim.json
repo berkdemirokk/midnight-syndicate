@@ -291,6 +291,10 @@
     {
       "script": "assets_src/vehicles/hero_reshape/aurelion_exhaust_tone.py",
       "args": []
+    },
+    {
+      "script": "assets_src/vehicles/hero_reshape/hero_defects.py",
+      "args": ["bosfor_yildirim"]
     }
   ]
 }

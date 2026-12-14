@@ -1,7 +1,8 @@
 class_name ParkedCars
 extends RefCounted
 ## Shared meshes for the parked cars of city 01, baked from the traffic sedan traffic sedan (LOD0-2) in model space.
-## "body" holds every non-paint surface (headlights left out), "paint" holds the M_Paint surfaces so one
+## "body" holds every non-paint surface (the light of the head lamps left out: a parked car shows the
+## dark housing and the reflector, which are M_Trim and M_Rim), "paint" holds the M_Paint surfaces so one
 ## MultiMesh per colour can colour them with a material override. Placement is done by CityBuilder.
 
 const LOD_PATHS: PackedStringArray = [

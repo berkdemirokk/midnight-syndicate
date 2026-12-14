@@ -51,6 +51,49 @@ func test_models_share_arden_civic() -> void:
 	check(TrafficModels.lod(0) == TrafficModels.lod(0), "the bake is cached")
 
 
+## Nearest surface met by a ray that comes from in front of the car (nose +Z) through (x, y), as z (-INF: none).
+func _front_z(tris: PackedVector3Array, x: float, y: float) -> float:
+	var out: float = -INF
+	for i: int in range(0, tris.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, y, 9.0), Vector3.FORWARD, tris[i], tris[i + 1], tris[i + 2])
+		if hit != null:
+			out = maxf(out, (hit as Vector3).z)
+	return out
+
+
+func test_head_lamps_lie_in_front_of_the_paint() -> void:
+	# Until 2026-12-14 the lamps lay 80 mm inside the nose: every traffic car had a blank face, also at night.
+	for lod: int in TrafficModels.LOD_COUNT:
+		var m: Dictionary = TrafficModels.lod(lod)
+		var lens: PackedVector3Array = m["lens"]
+		check(lens.size() >= 6, "LOD%d has no head lamp triangles" % lod)
+		var shell: PackedVector3Array = (m["paint"] as ArrayMesh).get_faces()
+		shell.append_array((m["body"] as ArrayMesh).get_faces())
+		var parked: Dictionary = ParkedCars.bake(lod, 0)
+		var parked_lamp: PackedVector3Array = (parked["body"] as ArrayMesh).get_faces()
+		var parked_paint: PackedVector3Array = (parked["paint"] as ArrayMesh).get_faces()
+		var sides := {-1.0: 0, 1.0: 0}
+		for i: int in range(0, lens.size(), 3):
+			var c: Vector3 = (lens[i] + lens[i + 1] + lens[i + 2]) / 3.0
+			sides[signf(c.x)] += 1
+			check(c.z > _front_z(shell, c.x, c.y), "LOD%d: the head lamp at (%.2f, %.2f) lies behind the bodywork" % [lod, c.x, c.y])
+			check(_front_z(parked_lamp, c.x, c.y) > _front_z(parked_paint, c.x, c.y), "LOD%d: a parked car shows bare paint where its head lamp at (%.2f, %.2f) belongs" % [lod, c.x, c.y])
+		check(sides[-1.0] >= 2 and sides[1.0] >= 2, "LOD%d: a head lamp is missing on one side" % lod)
+
+
+func test_headlights_switch() -> void:
+	var car := TrafficCar.new()
+	add(car)
+	car.build_visual(0)
+	for on: bool in [false, true]:
+		car.set_headlights(on)
+		var heads: Array[Node] = car.find_children("head", "MeshInstance3D", true, false)
+		check(heads.size() >= 2, "a traffic car has a head lamp on every LOD")
+		for h: Node in heads:
+			check((h as MeshInstance3D).visible == on, "the lit head lamp follows the light switch")
+	await cleanup([car] as Array[Node])
+
+
 func test_lanes_count_and_clearance() -> void:
 	var city: CityBuilder = await _load_city()
 	var racer: ArcadeCar = _make_car(0.95, 1)
