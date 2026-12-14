@@ -76,7 +76,7 @@ const MODELS: Dictionary = {
 const MODEL_PAINT: Dictionary = {
 	"noctra_sable": Color(0.11, 0.17, 0.34),  # Kagero: deep navy (its design sheet)
 	"bosfor_yildirim": Color(0.035, 0.13, 0.22),  # Aurelion: deep petrol-blue metallic under clearcoat (titanium grey did not separate from the grey plinth); gold Aerovane calipers
-	"kestrel_vanta": Color(0.93, 0.92, 0.88),  # Lumessa: pearl white (its design sheet)
+	"kestrel_vanta": Color(0.79, 0.78, 0.74),  # Lumessa: pearl (its design sheet). 0.93 until 2026-12-14: two thirds of its flank clipped to flat white by day and it read as clay
 	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
 	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Cassira: verde
 	"noctra_regent": Color(0.05, 0.07, 0.15),  # Marlowe: midnight blue
@@ -91,7 +91,7 @@ const MODEL_PAINT: Dictionary = {
 	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Flux R: Voltrone yellow
 	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
 	"noctra_titan": Color(0.11, 0.12, 0.13),  # Stahl R9: graphite
-	"noctra_volta": Color(0.88, 0.88, 0.86),  # Funke GT-X: pearl white
+	"noctra_volta": Color(0.82, 0.82, 0.81),  # Funke GT-X: white
 	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT: Vexron blue
 	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Vesper Mk I: hyacinth
 	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Belvane Mk I: bottle green
