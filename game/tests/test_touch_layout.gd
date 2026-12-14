@@ -94,3 +94,5 @@ func test_pads_are_drawn_above_the_nitro_blur() -> void:
 	var hud: CanvasLayer = add((load("res://ui/hud/race_hud.tscn") as PackedScene).instantiate()) as CanvasLayer
 	_nodes.append(hud)
 	check(touch.layer > PostFx.LAYER and touch.layer < hud.layer, "pads on layer %d, post fx %d, HUD %d" % [touch.layer, PostFx.LAYER, hud.layer])
+	await cleanup(_nodes)
+	_nodes.clear()

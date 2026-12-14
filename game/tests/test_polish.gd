@@ -11,11 +11,11 @@ func test_touch_labels_follow_language() -> void:
 	var touch: Node = TouchScript.new()
 	Settings.language = "tr"
 	check(touch._label(TouchScript.Zone.BRAKE) == "FREN", "brake label is Turkish")
-	check(touch._label(TouchScript.Zone.NITRO) == "NİTRO", "nitro label is Turkish")
+	check(touch._label(TouchScript.Zone.NITRO) == "", "the nitro pad draws a bolt, no word to translate")
 	check(touch._label(TouchScript.Zone.DRIFT) == "DRİFT", "drift label is Turkish")
 	Settings.language = "en"
 	check(touch._label(TouchScript.Zone.BRAKE) == "BRAKE", "brake label is English")
-	check(touch._label(TouchScript.Zone.STEER_LEFT) == "<", "steer arrows stay glyphs")
+	check(touch._label(TouchScript.Zone.STEER_LEFT) == "", "the steer pads draw chevrons, no word to translate")
 	Settings.language = old
 	touch.free()
 
