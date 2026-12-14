@@ -1,6 +1,6 @@
 # Final production candidate: evidence index (2026-12-14)
 
-Candidate code 60473fdeb on `production/final-2026-12-14`. Every picture comes from the capture harness on the development
+Candidate code 3d73a46b1 on `production/final-2026-12-14`. Every picture comes from the capture harness on the development
 PC (Windows 11, RTX 5060 Ti, desktop). None is from an iPhone.
 
 | Document | What it answers |
@@ -9,7 +9,7 @@ PC (Windows 11, RTX 5060 Ti, desktop). None is from an iPhone.
 | TEST_RESULTS.md | Every test run on the candidate, with numbers and what was not run |
 | PERFORMANCE_REPORT.md | Frame time, load time, cost of a frame |
 | MEMORY_REPORT.md | Working set and resource trend over 20 race loads |
-| RED_TEAM_REPORT.md | Independent audit in twelve categories, with scores |
+| RED_TEAM_REPORT.md | Independent audit in twelve categories, with scores; full findings in `redteam/` |
 | KNOWN_ISSUES.md | Everything we know is wrong or unproven |
 | BUILD_EVIDENCE.md | Workflow runs and artifacts for the exact commit |
 

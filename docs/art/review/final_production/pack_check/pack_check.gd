@@ -97,12 +97,16 @@ func _race(key: String, id: String, ev: Script) -> void:
 	var started: bool = false
 	var f: int = 0
 	var resumes: int = 0
+	var top_kmh: float = 0.0  # the driver may be held up in the grid queue at the 4 s mark, so "does it move" takes the best speed
 	while f < limit:
 		await process_frame
 		f += 1
 		if paused:  # a window that loses the focus pauses the race, and only RESUME goes on: press it, as a player does
 			resumes += 1
 			(scene.get("pause_menu") as Object).call("resume")
+		var me: Object = scene.get("player")
+		if me != null:
+			top_kmh = maxf(top_kmh, float(me.get("speed_kmh")))
 		var rm: Object = scene.get("race")
 		if rm != null and float(rm.get("race_time")) > 4.0:
 			started = true
@@ -114,8 +118,8 @@ func _race(key: String, id: String, ev: Script) -> void:
 	print("[PACK] race %-26s %-24s started=%s frames=%d cars=%d player_kmh=%.0f track=%s%s" % [key, id, started, f, cars.size(), kmh, tr.scene_file_path.get_file() if tr != null else "none", " focus_pauses=%d" % resumes if resumes > 0 else ""])
 	if not started:
 		_fail("race did not start: " + id)
-	elif kmh < 20.0:
-		_fail("player does not move: %s (%.0f km/h)" % [id, kmh])
+	elif top_kmh < 20.0:
+		_fail("player does not move: %s (%.0f km/h at best)" % [id, top_kmh])
 	if DisplayServer.get_name() != "headless" and started:
 		await RenderingServer.frame_post_draw
 		var img: Image = root.get_texture().get_image()

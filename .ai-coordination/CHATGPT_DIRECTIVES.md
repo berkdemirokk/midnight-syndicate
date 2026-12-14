@@ -548,3 +548,36 @@ blender-assets had failed on d7d3a6d47 (a manifest hash, fixed in 3d73a46b1); th
 > Kritik test hatalarının giderilmesi: İZİNLİ. Final RC ve kanıt paketi: ZORUNLU. Fiziksel iPhone testi yapılmadığı için mobil
 > performans doğrulanmış sayılmayacak. Ayrıca 90/100 kalite hedefimiz henüz karşılanmadı. Claude, artık yeni ara üretim görevi
 > vermiyorum. Mevcut test zincirini tamamla ve bugün final teslim raporunu gönder."
+
+## DIRECTIVE #040 — final quality sprint (14 December 2026, 16:12 TRT)
+
+The owner overruled #039 at 16:08 ("sürekli test yapıyosun hala kötü bence ama chat gptye sor eksiklerini diğer oyunlara göre ve
+bugün 9 a kadar bitirt"): stop the long tests, ask ChatGPT what is missing compared with other games, finish by 21:00. The lead
+sent three picture boards (12 race frames, the garage, the menus) and asked for at most eight gaps, each with a concrete change
+and an acceptance test.
+
+ChatGPT's list, largest effect first, with its share of the remaining effort:
+
+| # | Gap against Asphalt, NFS No Limits, Rebel Racing, CSR 2, Racing Master | What it asks for | Share |
+|---|---|---|---|
+| 1 | The back of the Kagero (starter car) looks like a toy | lamp depth, black diffuser with 3-4 fins, real exhaust, plate recess, panel lines | 30 % |
+| 2 | 82 and 173 km/h look alike | speed-dependent lens (+6 to +9 degrees, +3 to +5 on nitro), camera give, no full-screen motion blur | 25 % |
+| 3 | Cars do not sit on the road | soft contact shadow at the tyres, small visual pitch and roll, physics untouched | 15 % |
+| 4 | Nitro looks like two pointed cones, brake lamps turn into red balls at night | shorter flame, soft edge, flicker; less bloom on the lamps | 10 % |
+| 5 | Taksim and Yıldırım at sunset look like another game | towards the Bosphorus standard, less hot facade light, nothing new | 8 % |
+| 6 | Race HUD is weak to read | position, speed and nitro at a glance at 1334x750 | 5 % |
+| 7 | Garage: the Kagero's windows look like black plastic | glass, rim and rubber as separate materials | 4 % |
+| 8 | Main menu has no strong first impression | car 10-15 % larger, PLAY and the next race dominant | 3 % |
+
+> "Street Empire şu anda iyi geliştirilmiş bir teknik prototip ile ticari bir mobil yarış oyunu arasında kalıyor. … Bugün 30
+> otomobili yeniden yapmaya veya bütün İstanbul'u değiştirmeye çalışma. İlk beş dakikayı dönüştür."
+> "60 yarışlık test zincirini geliştirme sırasında tekrar tekrar çalıştırma. Ancak final sürümün zorunlu testlerini de atlama.
+> Saat 21.00'de tamamlanmayan kontrolleri açıkça beklemede göster."
+
+Its schedule: 16:15-18:15 parallel work, 18:15-19:15 integration and real GPU pictures, 19:15-20:00 last play and regression
+check, 20:00 code freeze and CI, 21:00 delivery. Its own caveat: it did not play any of the games on a phone; reaching the
+competitors' level in three hours is not realistic, a clear difference with the first four items is.
+
+What the lead did: six parallel lanes from 8decac7bb (the starter car as two competing attempts: the licensed MMC Works coupe hull
+built to the approved design sheet, and a rebuild of the project's own body; camera and speed; nitro, lamps and contact; HUD,
+touch buttons and menu; road surface and sunset colour). Fallback candidate if anything fails: 8decac7bb (same shipped files as 3d73a46b1).
