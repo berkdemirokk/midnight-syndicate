@@ -57,7 +57,7 @@ static func attach(root: Node3D, car_id: String, force: bool = false) -> Array[D
 		rear_y = plate.end.y + SIZE_M * 0.75
 		rear_x = plate.position.x + plate.size.x * 0.5
 	rear.position = Vector3(rear_x, rear_y, box.position.z + REAR_IN_M)
-	rear.basis = Basis(Vector3.RIGHT, -PI * 0.5)  # local -Y (the projection) points forward, +Z
+	rear.basis = Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.UP, PI)  # local -Y (the projection) points forward, +Z; the picture's top (local -Z) up
 	lod.add_child(rear)
 	out.append(front)
 	out.append(rear)

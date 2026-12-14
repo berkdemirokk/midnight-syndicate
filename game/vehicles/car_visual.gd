@@ -235,7 +235,7 @@ func _place_wheels(f: float) -> void:
 	var steer_basis: Basis = Basis(Vector3.UP, -steer)  ## positive steer = right; a right turn is a negative yaw
 	for i: int in WHEEL_COUNT:
 		var pos: Vector3 = _prev_pos[i].lerp(_curr_pos[i], f)
-		var spin: float = lerpf(_prev_spin[i], _curr_spin[i], f)
+		var spin: float = lerp_angle(_prev_spin[i], _curr_spin[i], f)  # the car wraps it to 0..TAU
 		var yaw: Basis = steer_basis if i < FRONT_COUNT else Basis.IDENTITY
 		var w: Node3D = _wheels[i]
 		if w != null:

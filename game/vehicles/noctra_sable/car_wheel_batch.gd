@@ -330,6 +330,7 @@ func _build_tyres(surfaces: Array[Array]) -> void:
 		mmi.name = "tyres_%d" % _tyre_groups.size()
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.physics_interpolation_quality = MultiMesh.INTERP_QUALITY_HIGH  # the fast blend shrinks a tyre that turns 90 to 160 degrees a tick into its rim
 		mm.mesh = g["tyre"]["mesh"]
 		mm.instance_count = (g["nodes"] as Array).size()
 		mmi.multimesh = mm

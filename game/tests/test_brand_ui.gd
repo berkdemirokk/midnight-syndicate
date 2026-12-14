@@ -62,6 +62,9 @@ func test_badge_decals_stay_on_the_car() -> void:
 		if decals.size() == 2:
 			check(decals[0].position.z > 0.0 and decals[1].position.z < 0.0, "front decal not in front of the rear one")
 			check(absf(decals[0].position.x - decals[1].position.x) < 0.01, "decals are not on the centre line")
+			# A decal picture's top is local -Z, its right is local +X. The car faces +Z, so right is -X for a driver behind it.
+			check(-decals[1].basis.z.normalized().y > 0.99, "the tail emblem is upside down, its top points to %s" % -decals[1].basis.z)
+			check(-decals[1].basis.x.normalized().x > 0.99, "the tail emblem is mirrored, its right points to %s" % decals[1].basis.x)
 		check(CarBadge.attach(car, CAR, true).size() == 2 and lod.get_children().filter(func(n: Node) -> bool: return n is Decal).size() == 2, "a second attach stacked decals")
 	await cleanup([car])
 	await frames(1)
