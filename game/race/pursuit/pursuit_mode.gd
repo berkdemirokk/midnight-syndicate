@@ -449,7 +449,10 @@ func _hint_text() -> String:
 	return I18n.t("pursuit.hide.seen" if _police_in_view() else "pursuit.hide.on")
 
 
+## Empty once the chase is over: the banner says how it ended, and a survive clock that still shows time left would contradict it.
 func _goal_text() -> String:
+	if state.phase == PursuitState.Phase.ESCAPED or state.phase == PursuitState.Phase.BUSTED:
+		return ""
 	if _survive_s <= 0.0:
 		return I18n.t("pursuit.goal.escape")
 	var left: int = ceili(maxf(_survive_s - state.total_s, 0.0))

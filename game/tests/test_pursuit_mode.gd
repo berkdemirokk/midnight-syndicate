@@ -477,6 +477,7 @@ func test_survive_event_reads_escaped_when_the_police_are_lost() -> void:
 	var banner: String = (pm._hud as PursuitHud)._banner.text
 	check(banner == I18n.t("pursuit.escaped") % pm.escape_reward, "banner must read ESCAPED, got '%s'" % banner)
 	check(banner != I18n.t("pursuit.survived") % pm.escape_reward, "banner must not read SURVIVED before the time is up")
+	check((pm._hud as PursuitHud)._goal.text == "", "the goal line is cleared once the chase is over, got '%s'" % (pm._hud as PursuitHud)._goal.text)
 	await cleanup([scene])
 	_restore_profile(old)
 	PursuitMode.ENABLED = was
