@@ -220,7 +220,10 @@ void fragment() {
 
 	// the streak is strongest next to the car and keeps a share far out, where perspective hides the grain anyway
 	float eye_m = length(world_pos - CAMERA_POSITION_WORLD);
-	float spd = speed_streak * mix(1.0, 0.6, smoothstep(12.0, 45.0, eye_m));
+	// Setts (anti_tile 0) take half of it and keep their joints: at full strength the rows of stones turned into long brown
+	// planks in Taksim and in the Bosphorus back street (2026-12-14).
+	float rush = speed_streak * mix(0.5, 1.0, anti_tile);
+	float spd = rush * mix(1.0, 0.6, smoothstep(12.0, 45.0, eye_m));
 	float soft = 3.0 * spd;  // mip bias of the plain reads
 
 	vec4 alb = texture(albedo_tex, uv, soft);
@@ -241,11 +244,11 @@ void fragment() {
 	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 2.3 + vec2(0.31, 0.67);
 	float tb = (0.35 + 0.3 * smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0))) * anti_tile;
 	// Speed: the second read fades out, changes to the stretched road-space read at zero weight and fades in again.
-	if (speed_streak > 0.2) {
+	if (rush > 0.2) {
 		uv_b = vec2(UV.x, UV.y / STREAK_STRETCH) * 0.8 / tile_metres;
-		tb = smoothstep(0.2, 1.0, speed_streak) * spd / speed_streak * 0.85;
+		tb = smoothstep(0.2, 1.0, rush) * spd / rush * 0.85;
 	} else {
-		tb *= 1.0 - speed_streak / 0.2;
+		tb *= 1.0 - rush / 0.2;
 	}
 	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
 	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);

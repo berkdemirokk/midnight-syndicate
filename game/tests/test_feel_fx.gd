@@ -86,7 +86,7 @@ func test_nitro_flame_burns_brighter_by_day() -> void:
 	await frames(2)
 	var day_glow: float = f._flame_mat.get_shader_parameter("glow")
 	check(day_glow > night_glow * 1.5, "daylight flame %.2f not brighter than night %.2f" % [day_glow, night_glow])
-	check(NitroFlame.LEN_MAX >= 1.4, "nitro flame too short to read on a phone")
+	check(NitroFlame.LEN_MAX >= 1.0 and NitroFlame.LEN_MAX <= 1.1, "nitro flame %.2f m: shorter does not read on a phone, longer is a white beam at 200 km/h" % NitroFlame.LEN_MAX)
 	await cleanup([f])
 
 
