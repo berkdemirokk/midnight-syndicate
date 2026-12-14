@@ -38,6 +38,14 @@ MATS = {
     "Arch": ((0.015, 0.015, 0.016), 0.0, 0.8),  # wheel-arch liners: M_Trim in the underbody node
     "Grille": ((0.010, 0.010, 0.011), 0.0, 0.6),  # grille floor and intake tray: M_Trim
     "Gap": ((0.03, 0.03, 0.034), 0.0, 0.6),  # door shut lines: M_Trim, a touch lighter than the black so the gap is soft
+    "Seal": ((0.028, 0.028, 0.030), 0.0, 0.35),  # window seals, lamp band frame: M_Trim
+    "Satin": ((0.070, 0.070, 0.074), 0.0, 0.5),  # diffuser blade, sill blade, badge plate: M_Trim, dark grey so it is not a hole
+    "Slat": ((0.8, 0.8, 0.8), 0.0, 0.3),  # engine cover slats: M_Paint, dropped at LOD2
+    "BumperPaint": ((0.8, 0.8, 0.8), 0.0, 0.3),  # M_Paint, LOD0 and LOD1
+    "BumperFar": ((0.8, 0.8, 0.8), 0.0, 0.3),  # M_Paint, LOD2 only
+    "LampBowl": ((0.16, 0.004, 0.006), 0.0, 0.3),  # unlit red bowl of the tail lamps: M_Trim
+    "Leather": ((0.26, 0.115, 0.045), 0.0, 0.6),  # tan seats of the design sheet: M_Interior, the shape a player sees through the dark glass
+    "MirrorGlass": ((0.15, 0.165, 0.19), 0.0, 0.1),  # M_Trim in a sky grey: reads as a mirror from behind
     "Mesh": ((0.09, 0.09, 0.095), 0.0, 0.45),  # grille mesh bars: M_Trim, a lighter grey so the mesh reads
 }
 

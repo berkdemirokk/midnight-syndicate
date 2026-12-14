@@ -187,7 +187,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			var mat: StandardMaterial3D
 			if nm == "M_Tire" and String(mi.name).begins_with("wheel"):
 				# per wheel size: the tyre picture is projected along the axle and must span one tyre diameter
-				var own_tint: bool = car_id == "noctra_sable"
+				var own_tint: bool = car_id == "noctra_sable" or car_id == "kestrel_vanta"  # the Lumessa starts in front of the player in nearly every race: its tyres were black discs without a tread
 				var key: String = "M_Tire:%.2f%s" % [mi.mesh.get_aabb().size.y, "#kagero" if own_tint else ""]
 				if not _shared.has(key):
 					_shared[key] = _tyre_photo(_build(nm, src, paint, finish), mi.mesh.get_aabb().size.y)
@@ -228,7 +228,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				# grazing highlights need a wider lobe without changing other cars.
 				# So do the Aurelion's black wing panels and intake surround: they lie open to the
 				# lights above and read as pale grey patches with the default trim.
-				var sill_trim: bool = (car_id == "noctra_sable" or car_id == "bosfor_yildirim") and nm == "M_Trim" and vc
+				# And the Lumessa: the bonnet shut line and windscreen seal shone white in the sun.
+				var sill_trim: bool = car_id in ["noctra_sable", "bosfor_yildirim", "kestrel_vanta"] and nm == "M_Trim" and vc
 				if sill_trim:
 					slot += "#satin"
 				# The Aurelion's headlamp pods sit behind covers that are part of its window glass

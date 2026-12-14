@@ -16,7 +16,7 @@ const REAR_HEIGHT: float = 0.6  ## the plate sits lower: the emblem goes above i
 ## Tails whose plate sits under a nearly flat deck: the box above the plate printed the emblem over the deck and its louvres
 ## as a long smear. Emblem centre in model space, on the flat lip under the exhaust tips (centre line, y 0.25-0.35 m), smaller
 ## and with a box only REAR_SPOT_DEPTH_M deep.
-const REAR_SPOTS: Dictionary = {"bosfor_yildirim": Vector3(0.0, 0.3, -2.115)}
+const REAR_SPOTS: Dictionary = {"bosfor_yildirim": Vector3(0.0, 0.3, -2.115), "kestrel_vanta": Vector3(0.0, 0.715, -2.05)}  ## Lumessa: the plate in the middle of its lamp band
 const REAR_SPOT_SIZE_M: float = 0.1
 const REAR_SPOT_DEPTH_M: float = 0.12
 const FADE_BEGIN_M: float = 18.0  ## LOD0 ends at 22 m: the decal is gone before the far LODs show

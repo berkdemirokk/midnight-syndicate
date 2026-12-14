@@ -264,34 +264,14 @@ def build_brake(name, mats):
     def vf_of(prof):
         return [(r - rin) / (Rd - rin) for _, r in prof]
 
+    # one solid plate and the hat: the vent gap and its vanes were closed in by the rim band and never seen, but they cost
+    # the triangles the collapse then took from the caliper (torn yellow teeth behind the spokes)
     parts = [
-        rect(-0.015, -0.004, 0.075, Rd),       # inboard plate, 11 mm
-        rect(0.004, 0.015, 0.075, Rd),         # outboard plate, 11 mm; 8 mm vent gap between
-        rect(-0.015, 0.015, Rd - 0.012, Rd),   # outer band closes the vent at the rim
+        rect(-0.015, 0.015, 0.075, Rd),
         rect(-0.015, 0.060, rin, 0.075),       # hat, bolts into the hub boss
     ]
     for prof in parts:
-        lathe(bm, prof, 48, 0, vf_of(prof), uv)
-    # 36 radial vanes in the vent gap
-    rr0, rr1 = 0.080, Rd - 0.013
-    for k in range(24):
-        a = 2 * math.pi * k / 24
-        cy, sy = math.cos(a), math.sin(a)
-        L = rr1 - rr0
-        rm = 0.5 * (rr0 + rr1)
-        cen = (0.0, rm * cy, rm * sy)
-        tv = (0.0, -sy, cy)
-        rv = (0.0, cy, sy)
-        vs = []  # corners: index = (sa, sb, sc) bits, x = +-4 mm (fills the 8 mm gap)
-        for sa in (1, -1):
-            for sb in (1, -1):
-                for sc in (1, -1):
-                    vs.append(bm.verts.new((sa * 0.004,
-                                            cen[1] + sb * 0.003 * tv[1] + sc * 0.5 * L * rv[1],
-                                            cen[2] + sb * 0.003 * tv[2] + sc * 0.5 * L * rv[2])))
-        for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
-            bm.faces.new([vs[i] for i in q]).material_index = 0
-    # disc, hat and vanes are all slot 0 (M_BrakeDisc)
+        lathe(bm, prof, 40, 0, vf_of(prof), uv)
 
     # caliper: a shaped block straddling the disc rim (an arc of 44 degrees, bevelled), not a blob
     a0, a1 = math.radians(34.0), math.radians(78.0)
@@ -314,7 +294,7 @@ def build_brake(name, mats):
     fs.append(blk.faces.new(rings[0]))
     fs.append(blk.faces.new(list(reversed(rings[-1]))))
     bmesh.ops.recalc_face_normals(blk, faces=fs)
-    bmesh.ops.bevel(blk, geom=list(blk.edges), offset=0.008, segments=3, affect="EDGES")
+    bmesh.ops.bevel(blk, geom=[e for e in blk.edges if e.calc_face_angle(0.0) > 0.5], offset=0.008, segments=1, affect="EDGES")
     merge_bm(bm, blk, 1)
     blk.free()
     if name.endswith(("FR", "RR")):
