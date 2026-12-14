@@ -385,6 +385,7 @@ var car_rim_color: Color = Color(0, 0, 0, 0)
 var water: Dictionary = {}  ## water.gdshader uniforms for this hour (absolute values; night = the shader defaults)
 var car_reflection: float = 0.55  ## strength of the street panorama pass on the car paint
 var car_reflection_highlight: float = 0.0
+var car_sun_glare: float = 0.0  ## knee of the sun's highlight on the car paint (car_paint.gdshader sun_glare); 0 = the engine's plain lobes (night: the lamps keep their crisp highlights)
 var audio_wetness: float = 1.0
 
 
@@ -546,6 +547,7 @@ func _make_day() -> void:
 	audio_wetness = 0.1
 	car_reflection = 0.32  # the Ortakoy street reads in the clearcoat (0.16 was a uniform wash)
 	car_reflection_highlight = 0.35
+	car_sun_glare = 0.5  # the sun mirrored in a flat bonnet was one clipped white sheet (Aurelion, Lumessa: car34 close-up); 0.7 and 0.4 were looked at
 	water = {"sky_fill": 0.12, "deep_colour": Color(0.008, 0.035, 0.050), "shallow_colour": Color(0.045, 0.105, 0.125),
 		"far_roughness": 0.30, "swell_strength": 0.30}
 
@@ -620,6 +622,7 @@ func _make_sunset() -> void:
 	car_rim_color = Color(1.0, 0.7, 0.5)
 	audio_wetness = 0.5
 	car_reflection = 0.3
+	car_sun_glare = 0.5  # the low sun clipped to a white patch on the haunch in the chase view
 	water = {"sky_fill": 0.15, "deep_colour": Color(0.016, 0.032, 0.040), "shallow_colour": Color(0.085, 0.130, 0.140),
 		"far_roughness": 0.30, "swell_strength": 0.22}
 

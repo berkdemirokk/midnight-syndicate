@@ -59,9 +59,20 @@ uniform float strip_low = 0.16;
 uniform float strip_high = 0.55;
 uniform float road_damp = 1.0;
 uniform float mirror_max = 6.0;  // cap of the mirror's emission per channel (CarMaterials.MIRROR_MAX in races)
+// Share of the street picture that takes the paint's hue (a metal's reflection carries its colour). 0 = the plain picture.
+// Race night: at a grazing angle the mirror's weight is near 1 and a flat bonnet read beige, the colour of the lamps.
+uniform float mirror_tint = 0.0;
+// Race day and sunset (TimeOfDay.car_sun_glare): knee of the sun's highlight on the paint. 0 = the engine's plain lobes.
+// The sun (energy 3) in a GGX lobe peaks in the hundreds and its tail stays above white for about 7 degrees of normal
+// round the mirror direction: a flat bonnet that mirrors the sun to the lens is inside that tail everywhere, one clipped
+// white sheet whatever the paint. Above the knee the lobe goes on as a logarithm, so the highlight keeps a core and a
+// falloff, and the base lobe takes the paint's own reflectance without the grazing white (flake under a coat).
+uniform float sun_glare = 0.0;
 
 varying vec3 m_pos;
 varying vec3 m_nrm;
+varying vec3 coat_n;  // fragment to light: the normal under the flake map and the coat's roughness
+varying float coat_r;
 
 vec3 hash33(vec3 p) {
 	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -196,6 +207,50 @@ void fragment() {
 		c += vec3(ground_level) * (1.0 - smoothstep(-ground_soft, ground_soft * 0.5, rv.y));
 		float bands = exp(-pow((rv.y - strip_low) / 0.035, 2.0)) + 0.8 * exp(-pow((rv.y - strip_high) / 0.05, 2.0));
 		c += strip_colour * strip * bands;
+		c *= mix(vec3(1.0), (col + 1e-4) / (max(col.r, max(col.g, col.b)) + 1e-4), mirror_tint);
 		EMISSION = min(c * strength * fresnel, vec3(mirror_max));
 	}
+	coat_n = n;
+	coat_r = CLEARCOAT_ROUGHNESS;
+}
+
+float schlick5(float u) {
+	float m = clamp(1.0 - u, 0.0, 1.0);
+	float m2 = m * m;
+	return m2 * m2 * m;
+}
+
+float d_ggx(float ndh, float a) {
+	float t = ndh * a;
+	float k = a / (1.0 - ndh * ndh + t * t);
+	return k * k / PI;
+}
+
+// Direct light: the engine's own lobes written out (diffuse_burley, specular_schlick_ggx, clear coat and rim as in the
+// renderer's light_compute), because the sun's highlight is shaped here (sun_glare). With sun_glare 0 this is the built-in light.
+void light() {
+	vec3 h = normalize(VIEW + LIGHT);
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	float ndv = clamp(dot(NORMAL, VIEW), 1e-4, 1.0);
+	float ldh = clamp(dot(LIGHT, h), 0.0, 1.0);
+	float f5 = schlick5(ldh);
+	vec3 lit = LIGHT_COLOR * ATTENUATION;
+	float fd = 2.0 * ldh * ldh * ROUGHNESS - 0.5;
+	DIFFUSE_LIGHT += lit * ((1.0 + fd * schlick5(ndv)) * (1.0 + fd * schlick5(ndl)) * ndl / PI);
+	if (rim > 0.0) {
+		DIFFUSE_LIGHT += pow(max(1e-4, 1.0 - ndv), max(0.0, (1.0 - ROUGHNESS) * 16.0)) * rim * mix(vec3(1.0), ALBEDO, rim_tint) * lit;
+	}
+	float a = max(ROUGHNESS * ROUGHNESS, 1e-4);
+	float lobe = ndl * d_ggx(clamp(dot(NORMAL, h), 0.0, 1.0), a) * 0.5 / mix(2.0 * ndl * ndv, ndl + ndv, a);
+	vec3 f0 = mix(vec3(0.04), ALBEDO, METALLIC);
+	vec3 base = (f0 + (clamp(dot(f0, vec3(16.5)), METALLIC, 1.0) - f0) * f5) * lobe * lit;
+	vec3 coat = lit * (clearcoat * 0.25 / max(ldh * ldh, 1e-4) * mix(0.04, 1.0, f5) * d_ggx(clamp(dot(coat_n, h), 0.0, 1.0), mix(0.001, 0.1, coat_r)) * ndl);
+	if (sun_glare > 0.0 && LIGHT_IS_DIRECTIONAL) {
+		base = f0 * lobe * lit;
+		float mb = max(base.r, max(base.g, base.b));
+		base *= sun_glare * log(1.0 + mb / sun_glare) / max(mb, 1e-5);
+		float mc = max(coat.r, max(coat.g, coat.b));
+		coat *= sun_glare * log(1.0 + mc / sun_glare) / max(mc, 1e-5);
+	}
+	SPECULAR_LIGHT += (base + coat) * SPECULAR_AMOUNT;
 }

@@ -49,6 +49,7 @@ const EDGE_SHEEN_TINT: float = 0.35  ## 0 = the light's colour, 1 = the paint's:
 const MIRROR_MAX: float = 1.2  ## race paint (car_paint.gdshader mirror_max): cap of the street mirror's emission, under the night glow threshold (1.3), so the painted street and its light strips never bloom into white patches on their own (night peak was (1 + STREET_STRIP) x 0.55 = 1.43 at grazing)
 const STREET_STRIP: float = 1.6  ## race night: street-light strip bands in the paint mirror (shaders/car_reflection.gdshader): a continuous highlight line on shoulders and haunches
 const STREET_ROAD_DAMP: float = 0.35  ## share of the panorama's wet-road half left in the paint: its orange smears made blotches on the bumper
+const STREET_TINT: float = 0.6  ## race night: share of the street mirror that takes the paint's hue (car_paint.gdshader mirror_tint). Untinted, the mirror at a grazing angle (weight near 1) laid the lamps' beige over a flat bonnet whatever the paint (0.4 still read copper, 0.8 lost the warmth of the lamps)
 const RAIN_BEAD_SCALE: float = 0.08  ## bead normal strength on wet paint (0.4 glittered like sand in the race view; 0.2 until 2026-12-04 crumpled the deck highlight into foil blotches)
 const RAIN_BEAD_TILING: float = 1.5  ## repeats per metre: beads of 5 to 20 mm (2.4 read as sand)
 const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a dry one
@@ -451,7 +452,9 @@ static func set_reflection(car: Node, pano: Texture2D, strength: float = 0.5, bl
 ## kept the Low phone preset from having any mirror at all (2026-12-04, art_hero_car README: 229,006 of 230,000). Call once
 ## after apply(), set_wet, set_edge_sheen and set_reflection: their state is read from the StandardMaterial3D and from its
 ## mirror pass. pano null keeps whatever mirror set_reflection left. Returns the number of materials swapped.
-static func layer_paint(car: Node, pano: Texture2D = null, strength: float = -1.0, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0, street_strip: float = 0.0, road_damp: float = 1.0, depth: float = PAINT_DEPTH, flake: float = PAINT_FLAKE_STRENGTH) -> int:
+## tint: share of the street mirror that takes the paint's hue (race night: STREET_TINT). sun_glare: knee of the sun's
+## highlight on the paint (TimeOfDay.car_sun_glare by day), 0 = the engine's plain lobes.
+static func layer_paint(car: Node, pano: Texture2D = null, strength: float = -1.0, blur: float = 2.5, highlight: float = 0.0, turn: float = 0.0, street_strip: float = 0.0, road_damp: float = 1.0, depth: float = PAINT_DEPTH, flake: float = PAINT_FLAKE_STRENGTH, tint: float = 0.0, sun_glare: float = 0.0) -> int:
 	var shader: Shader = load("res://shaders/car_paint.gdshader") as Shader
 	var made: Dictionary = {}
 	for mi: MeshInstance3D in _mesh_instances(car):
@@ -462,12 +465,12 @@ static func layer_paint(car: Node, pano: Texture2D = null, strength: float = -1.
 			if src == null or src.resource_name != "M_Paint":
 				continue
 			if not made.has(src):
-				made[src] = _paint_shader_material(shader, src, pano, strength, blur, highlight, turn, street_strip, road_damp, depth, flake)
+				made[src] = _paint_shader_material(shader, src, pano, strength, blur, highlight, turn, street_strip, road_damp, depth, flake, tint, sun_glare)
 			mi.set_surface_override_material(s, made[src])
 	return made.size()
 
 
-static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano: Texture2D, strength: float, blur: float, highlight: float, turn: float, street_strip: float, road_damp: float, depth: float, flake: float) -> ShaderMaterial:
+static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano: Texture2D, strength: float, blur: float, highlight: float, turn: float, street_strip: float, road_damp: float, depth: float, flake: float, tint: float, sun_glare: float) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.resource_name = "M_Paint"
 	sm.shader = shader
@@ -488,6 +491,8 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("depth", depth)
 	sm.set_shader_parameter("flake_strength", flake)
 	sm.set_shader_parameter("mirror_max", MIRROR_MAX)
+	sm.set_shader_parameter("mirror_tint", tint)
+	sm.set_shader_parameter("sun_glare", sun_glare)
 	sm.set_shader_parameter("drops", float(src.get_meta("rain_drops", 0.0)))
 	sm.set_shader_parameter("drop_cells", RAIN_DROP_CELLS)
 	var normal_on: bool = src.normal_enabled and src.normal_texture != null
