@@ -42,6 +42,52 @@ func test_dark_paint_floor() -> void:
 	check(CarMaterials.paint_floor(Color.BLACK) == Color.BLACK, "pure black: no division by zero")
 
 
+## The calm room (2026-12-14, R2-GAR-01..03): no second car and no loose lettering behind the hero, a wall wash behind
+## every view, black trim lifted on the garage's own copy only, and a tab mark only while its view is true.
+func test_calm_room_and_honest_tabs() -> void:
+	var old_path: String = GameState.save_path
+	var old_profile: Dictionary = GameState.profile.duplicate(true)
+	GameState.open_profile(TEMP_SAVE)
+	GameState.reset_profile()
+	var g: Variant = add((load(GARAGE) as PackedScene).instantiate()) as Node3D
+	await frames(4)
+	var shell: Node = g.find_child("ShowroomShell", true, false)
+	var cars: int = 0
+	for n: Node in shell.find_children("*", "Node3D", true, false):
+		cars += 1 if n is CarLod else 0
+	check(cars == 0 and shell.find_children("*", "Label3D", true, false).is_empty(), "the room has a second car or loose lettering")
+	check(shell.find_child("WallWashGlow", true, false) is MeshInstance3D, "the wall wash is missing")
+	var race: Node = (load(CarCatalog.scene_path(g.car_id)) as PackedScene).instantiate()
+	add(race)
+	await frames(1)
+	for pair: Array in [[g.car, true], [race, false]]:
+		var trims: int = 0
+		for n: Node in (pair[0] as Node).get_node("LOD0").find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = n as MeshInstance3D
+			for s: int in (mi.mesh.get_surface_count() if mi.mesh != null and mi.material_override == null else 0):
+				var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+				if m != null and m.resource_name == "M_Trim":
+					trims += 1
+					check(m.emission_enabled == pair[1], "trim floor garage=%s: emission %s on %s" % [pair[1], m.emission_enabled, mi.name])
+		check(trims > 0, "no trim found")
+	var hud: GarageHud = g.get_hud()
+	g.go_view("side")
+	await frames(2)
+	check(hud._view_shown == "side", "the SIDE tab is marked in the side view")
+	g.orbit.drag(Vector2(200.0, 0.0))
+	await frames(2)
+	check(hud._view_shown == "", "a tab stays marked (%s) while the player orbits freely" % hud._view_shown)
+	g.go_view("rear34")
+	await frames(2)
+	check(hud._view_shown == "rear34", "the mark comes back with the next view")
+	await cleanup([g, race])
+	GameState.save_path = old_path
+	GameState.profile = old_profile
+	for suffix: String in ["", ".bak", ".tmp"]:
+		if FileAccess.file_exists(TEMP_SAVE + suffix):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE + suffix))
+
+
 func test_garage_dressed() -> void:
 	var old_path: String = GameState.save_path
 	var old_profile: Dictionary = GameState.profile.duplicate(true)

@@ -75,7 +75,7 @@ const MSG_HOLD_S: float = 1.6
 const GUIDE_HOLD_S: float = 8.0  ## the guided-upgrade line stays while the player finds the lit BUY
 const ICON: Script = preload("res://ui/theme/ui_icon.gd")
 const THUMB_DIR: String = "res://assets/ui/car_thumbs/"  ## collection thumbnails (devtools/scenarios/ui_car_thumbs.gd)
-const GAIN_COLOUR: Color = Color(1.0, 0.66, 0.6)  ## the upgrade gain on a stat bar: a lighter red segment
+const GAIN_COLOUR: Color = MSTheme.GO  ## the upgrade gain on a stat bar: the green of its number (salmon until 2026-12-14: it read as a loss)
 const STAT_ICONS: Dictionary = {"speed": "speed", "accel": "accel", "handling": "grip", "nitro": "nitro"}
 const PAGE_ICONS: Dictionary = {"paint": "brush", "rims": "rim", "upgrades": "upgrade"}
 const CLASS_LETTER: Dictionary = {"street": "S", "classic": "C", "hatch": "H", "muscle": "M", "gt": "GT", "sport": "SP", "super": "SS", "hyper": "HY"}
@@ -445,8 +445,9 @@ func _process(_delta: float) -> void:
 			n = n.get_parent()
 		_garage = n
 	if _garage != null:
-		var v: String = str(_garage.get("_view"))
-		if v != _view_shown and _views.has(v):
+		var orbit: GarageOrbit = _garage.get("orbit") as GarageOrbit
+		var v: String = "" if orbit != null and orbit.is_free else str(_garage.get("_view"))  # the player turned the car: no tab is true
+		if v != _view_shown and (v == "" or _views.has(v)):
 			_mark_view(v)
 
 
@@ -1196,17 +1197,23 @@ func _style_car_action() -> void:
 		_car_action.theme_type_variation = &"PrimaryButton"
 		for st: String in ["normal", "hover", "pressed"]:
 			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.ACCENT_INK)
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			_car_action.add_theme_color_override(c, MSTheme.ACCENT_INK)
 		var dis: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
 		dis.bg_color = Color(MSTheme.GRAPHITE, 0.55)
 		dis.border_color = Color(MSTheme.ACCENT, 0.45)  # rep lock: the outline, dimmed
 		_car_action.add_theme_stylebox_override("disabled", dis)
 		_car_action.add_theme_color_override("font_disabled_color", Color(MSTheme.PEARL, 0.6))
 	else:
-		_car_action.theme_type_variation = &"PrimaryButton"  # SELECT / BUY: the gold pill, no outlined box
+		_car_action.theme_type_variation = &"PrimaryButton"  # the same shape, outlined: RACE beside it is the one filled button (2026-12-14)
 		for st: String in ["normal", "hover", "pressed"]:
-			_car_action.remove_theme_stylebox_override(st)
-		_car_action.add_theme_color_override("font_color", MSTheme.ACCENT_INK)
+			var line: StyleBoxFlat = (MSTheme.build().get_stylebox("normal", &"PrimaryButton") as StyleBoxFlat).duplicate() as StyleBoxFlat
+			line.bg_color = {"normal": Color(0.02, 0.022, 0.026, 0.72), "hover": Color(0.12, 0.14, 0.03, 0.85), "pressed": Color(0.22, 0.27, 0.05, 0.9)}[st]
+			line.border_color = MSTheme.ACCENT
+			line.set_border_width_all(2)
+			_car_action.add_theme_stylebox_override(st, line)
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			_car_action.add_theme_color_override(c, MSTheme.PEARL)
 
 
 ## Underlined tab: icon + label, quiet until active (red underline, set by _show_page).
@@ -1655,7 +1662,8 @@ func refresh(state: Dictionary) -> void:
 	_brand_tag.visible = _brand_tag.text != "" and not MSTheme.phone  # the phone stat block has no row to spare
 	_refresh_car(state)
 	_cash_value.text = RaceHUD.money(int(state.get("cash", 0)))
-	_rep_value.text = RaceHUD.group_int(int(state.get("rep", GameState.get_rep())))
+	var rep: String = RaceHUD.group_int(int(state.get("rep", GameState.get_rep())))
+	_rep_value.text = rep.replace(" ", ".") if Settings.language == "tr" else rep  # grouped as the cash beside it (RaceHUD.money)
 	_refresh_stats(state)
 	_refresh_parts(state)
 	_refresh_strip(state)

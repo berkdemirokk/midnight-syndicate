@@ -54,6 +54,15 @@ const STAGE_COLOUR: Color = Color(1.0, 0.98, 0.95)
 ## adds no light on the car. Round 4 had the pad at (0.22, 0.24, 0.3) over the default 4.5 m radius: wider than the
 ## 2.85 m plate, so no pool shape showed. A warm pad that falls off inside the plate draws the lit stage.
 const RIM_SPECULAR: float = 0.0  ## 0.55 until 2026-12-14. A low light from behind mirrors toward the lens in every panel that leans about ten degrees to it, and a flat bonnet or deck is one such panel from edge to edge: the glint was a white flood over the whole bonnet in the front view and the overview, and a grey sheen on every dark lying part (splitter, vents). The bright edge along the roof line is the probe's floor glow now, which only the far edge of a panel can mirror
+## The side and rear views (2026-12-14, R2-GAR-02): there the black wing, diffuser, arches and tyres face the lens and the
+## key is behind the shoulder. From BACK_VIEW_DEG round to the tail (bearing of the camera from the car's tail, either side)
+## the fill and the rim rise to these levels; the front and the overview keep theirs. The fill rises for dark paint only
+## (the paint's own luminance): at 0.8 a white flank went flat white. The rim's small glint draws the roof line, the deck and the wing.
+const BACK_VIEW_DEG: Vector2 = Vector2(92.0, 112.0)  ## full up to x, the front's level from y on
+const FILL_BACK_ENERGY: float = 1.15
+const RIM_BACK_ENERGY: float = 1.9
+const RIM_BACK_SPECULAR: float = 0.22
+const TRIM_FLOOR: Color = Color(0.115, 0.118, 0.128)  ## emission of the black trim in the garage: diffusers, wings and grilles were 0 of 255 against a dark room; now a dark grey that still reads as black
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
 const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
 const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: a photo studio drawn for it alone
@@ -88,7 +97,7 @@ const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: a photo s
 ## - one wide bank low behind the car's left side (PROBE_BANKS, bearing 285 to 339): the flank in the overview, the tail
 ##   in the rear 3/4. No view has its far side there;
 ## - dark everywhere else (the environment's background colour).
-const PROBE_FLOOR_LEVEL: float = 0.7  ## unshaded, sRGB: about 0.45 linear, the glow of the studio floor at the horizon. Tried at 1.0 in the final tune of 2026-12-14: the flank in the side view gained (the navy Aurelion's median luma 0.10 -> 0.13), and from a low front corner the same floor lay in the lower door as a white panel
+const PROBE_FLOOR_LEVEL: float = 0.48  ## 0.7 until the sprint of 2026-12-14: the Aurelion's tail corner and door intake clipped to white. unshaded, sRGB: about 0.45 linear, the glow of the studio floor at the horizon. Tried at 1.0 in the final tune of 2026-12-14: the flank in the side view gained (the navy Aurelion's median luma 0.10 -> 0.13), and from a low front corner the same floor lay in the lower door as a white panel
 const PROBE_FLOOR_UNDER: float = 0.37  ## share of the level (sRGB) straight under the car: about a ninth of the light
 const PROBE_FLOOR_SHADE: Vector3 = Vector3(148.0, 30.0, 0.22)  ## the unlit corner: [bearing of its middle, half width in degrees, level]; each edge fades over 16 degrees
 const PROBE_FLOOR_M: float = 160.0  ## the probe hangs 3 m up: the rim of the plane is 2 degrees under its horizon
@@ -266,6 +275,7 @@ func reset_view() -> void:
 func preview_paint(c: Color) -> void:
 	if car != null:
 		CarMaterials.set_paint(car, c)
+		car.paint_colour = c  # the back-view fill goes by it
 		CarMaterials.set_paint_floor(car)
 
 
@@ -479,8 +489,28 @@ func _spawn_car() -> void:
 	CarMaterials.set_finish(car, GameState.get_paint_finish(car_id))
 	CarMaterials.set_paint_floor(car)  # a dark paint keeps a floor of its own colour (directive #036)
 	CarMaterials.add_shell_liner(car)
+	_lift_trim()
 	# No studio photo pass on the paint here (the main menu keeps its own): its thresholded softboxes were small hot shapes
 	# that wobbled over the panels as the stand turned, and it was one more pass over the body. The probe carries the gloss.
+
+
+## The black trim of the shown car gets TRIM_FLOOR, on its own copy of the material (the race shares the original).
+func _lift_trim() -> void:
+	var lod0: Node = car.get_node_or_null("LOD0")
+	if lod0 == null:
+		return
+	var copies: Dictionary = {}
+	for n: Node in lod0.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		for s: int in (mi.mesh.get_surface_count() if mi.mesh != null and mi.material_override == null else 0):
+			var m: StandardMaterial3D = mi.get_active_material(s) as StandardMaterial3D
+			if m == null or m.resource_name != "M_Trim":
+				continue
+			if not copies.has(m):
+				copies[m] = m.duplicate()
+				copies[m].emission_enabled = true
+				copies[m].emission = TRIM_FLOOR
+			mi.set_surface_override_material(s, copies[m])
 
 
 ## Dark ambient-occlusion pool under the car: a wide soft core plus a tight one under the body, drawn on the plate over the
@@ -493,7 +523,7 @@ func _build_ao() -> void:
 	var root := Node3D.new()
 	root.name = "CarAO"
 	root.position = Vector3(0.0, 0.007, 0.0)
-	root.add_child(ShowroomSet._shadow_quad(Vector2.ZERO, Vector2(sz.x * 1.9, sz.y * 1.35), 0.7, 2))
+	root.add_child(ShowroomSet._shadow_quad(Vector2.ZERO, Vector2(sz.x * 1.6, sz.y * 1.2), 0.45, 2))
 	root.add_child(ShowroomSet._shadow_quad(Vector2.ZERO, Vector2(sz.x * 1.25, sz.y * 1.02), 0.95, 3))
 	_pivot.add_child(root)
 
@@ -552,6 +582,12 @@ func _aim_fill() -> void:
 	_fill.rotation = Vector3(deg_to_rad(FILL_PITCH_DEG), atan2(view.x, view.z) + PI + deg_to_rad(FILL_YAW_DEG), 0.0)
 	if _rim != null:  # shines back toward the lens: its -Z runs against the view
 		_rim.rotation = Vector3(deg_to_rad(RIM_PITCH_DEG), atan2(view.x, view.z), 0.0)
+		var from_tail: float = absf(rad_to_deg(atan2(_camera.position.x, _camera.position.z)))
+		var back: float = 1.0 - smoothstep(BACK_VIEW_DEG.x, BACK_VIEW_DEG.y, from_tail)
+		var light: float = car.paint_colour.srgb_to_linear().get_luminance() if car != null else 0.0
+		_fill.light_energy = lerpf(FILL_ENERGY, FILL_BACK_ENERGY, back * (1.0 - smoothstep(0.1, 0.4, light)))
+		_rim.light_energy = lerpf(RIM_ENERGY, RIM_BACK_ENERGY, back)
+		_rim.light_specular = lerpf(RIM_SPECULAR, RIM_BACK_SPECULAR, back)
 
 
 func _build_probe() -> void:
