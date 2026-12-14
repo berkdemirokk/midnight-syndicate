@@ -137,6 +137,10 @@
         "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod2.glb",
         "game/assets/vehicles/kestrel_vanta/kestrel_vanta_lod3.glb"
       ]
+    },
+    {
+      "script": "assets_src/vehicles/hero_reshape/hero_defects.py",
+      "args": ["kestrel_vanta"]
     }
   ],
   "paint_shade": {

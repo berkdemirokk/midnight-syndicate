@@ -86,5 +86,11 @@
       0.665,
       -2.351
     ]
+  ],
+  "post": [
+    {
+      "script": "assets_src/vehicles/hero_reshape/hero_defects.py",
+      "args": ["kestrel_revenant"]
+    }
   ]
 }

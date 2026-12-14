@@ -96,6 +96,11 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 	player = player_in
 	race_cars = race_cars_in
 	_rng.seed = seed_value
+	var host: Node = get_parent()
+	while host != null and not host.get("tod") is TimeOfDay:
+		host = host.get_parent()
+	if host != null:  # a race: the traffic has its lamps lit at the same hours as the racers
+		headlights = (host.get("tod") as TimeOfDay).headlights_on
 	_race_s.resize(race_cars.size())
 	_race_v.resize(race_cars.size())
 	_warmup = WARMUP_TICKS
