@@ -134,13 +134,16 @@ func test_other_tracks_keep_the_plain_road() -> void:
 		for hour: String in TimeOfDay.IDS:
 			var t: TimeOfDay = TimeOfDay.preset(hour).for_track(track)
 			check(is_equal_approx(t.road_damp_patchiness, 0.45) and is_equal_approx(t.road_dry_micro, 0.0), "%s %s: plain dry patches" % [track.get_file(), hour])
-			check(is_equal_approx(t.road_lamp_glint, 1.0) and is_equal_approx(t.road_lamp_rough_min, 0.0) and is_equal_approx(t.road_pool_bias, 0.0), "%s %s: plain lamp highlight and pools" % [track.get_file(), hour])
+			# Nisantasi night: the lamps' highlight cut to the Bogaz value since 2026-12-14 (white blobs on a black mirror)
+			var glint: float = 0.3 if track == NISANTASI and hour == "night" else 1.0
+			var rough_min: float = 0.4 if glint < 1.0 else 0.0
+			check(is_equal_approx(t.road_lamp_glint, glint) and is_equal_approx(t.road_lamp_rough_min, rough_min) and is_equal_approx(t.road_pool_bias, 0.0), "%s %s: lamp highlight %.1f and plain pools" % [track.get_file(), hour, glint])
 			var sm := ShaderMaterial.new()
 			sm.shader = load(ASPHALT) as Shader
 			t.tune_material(sm)
 			check(is_equal_approx(float(sm.get_shader_parameter("damp_patchiness")), 0.45), "%s %s: the asphalt gets the shader's own patchiness" % [track.get_file(), hour])
 			check(is_equal_approx(float(sm.get_shader_parameter("dry_micro")), 0.0), "%s %s: the asphalt gets no extra dry grain" % [track.get_file(), hour])
-			check(is_equal_approx(float(sm.get_shader_parameter("lamp_glint")), 1.0), "%s %s: the asphalt keeps the whole lamp highlight" % [track.get_file(), hour])
+			check(is_equal_approx(float(sm.get_shader_parameter("lamp_glint")), glint), "%s %s: the asphalt gets the lamp highlight %.1f" % [track.get_file(), hour, glint])
 	var bogaz: TimeOfDay = TimeOfDay.preset("night").for_track(BOGAZ)
 	check(is_equal_approx(bogaz.road_damp_patchiness, 0.62) and is_equal_approx(bogaz.road_dry_micro, 0.4), "Bogaz night: drier, grainier dry patches (0.62 / 0.4)")
 	check(is_equal_approx(bogaz.road_lamp_glint, 0.3) and is_equal_approx(bogaz.road_damp_rough, 0.4) and is_equal_approx(bogaz.road_reflection, 0.8), "Bogaz night: the damp road of the look pass (glint 0.3, film roughness 0.4, mirror 0.8)")
