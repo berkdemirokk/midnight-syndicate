@@ -2,26 +2,26 @@
  "car_id": "kestrel_vanta",
  "source": "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb",
  "lod0": {
-  "tris": 78222,
+  "tris": 89028,
   "tris_by_node": {
-   "body": 37102,
+   "body": 47076,
    "brake_FL": 1226,
    "brake_FR": 1226,
    "brake_RL": 1226,
    "brake_RR": 1226,
    "col_body": 90,
-   "exhaust": 776,
-   "glass": 1984,
-   "interior": 1886,
-   "lights_front": 784,
-   "lights_rear": 960,
-   "plate_rear": 160,
-   "trim": 4342,
-   "underbody": 262,
-   "wheel_FL": 6108,
-   "wheel_FR": 6108,
-   "wheel_RL": 6378,
-   "wheel_RR": 6378
+   "exhaust": 2152,
+   "glass": 1036,
+   "interior": 2987,
+   "lights_front": 320,
+   "lights_rear": 1792,
+   "plate_rear": 40,
+   "trim": 7741,
+   "underbody": 198,
+   "wheel_FL": 5062,
+   "wheel_FR": 5062,
+   "wheel_RL": 5284,
+   "wheel_RR": 5284
   },
   "slots_by_node": {
    "body": [
@@ -99,13 +99,13 @@
   "material_count": 11,
   "box": [
    [
-    -1.008948802947998,
-    -2.2333059310913086,
+    -0.9643392562866211,
+    -2.248677968978882,
     5.97536563873291e-05
    ],
    [
-    1.009002923965454,
-    2.094238519668579,
+    0.9638111591339111,
+    2.1186835765838623,
     1.2113906145095825
    ]
   ],
@@ -113,15 +113,16 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 21910,
+  "tris": 27587,
   "tris_by_node": {
-   "body": 12611,
+   "body": 14403,
    "col_body": 90,
-   "glass": 395,
-   "interior": 1258,
-   "lights_front": 391,
-   "lights_rear": 480,
-   "trim": 2409,
+   "exhaust": 2704,
+   "glass": 414,
+   "interior": 1328,
+   "lights_front": 160,
+   "lights_rear": 716,
+   "trim": 3496,
    "wheel_FL": 1046,
    "wheel_FR": 1046,
    "wheel_RL": 1092,
@@ -132,6 +133,9 @@
     "M_Paint"
    ],
    "col_body": [],
+   "exhaust": [
+    "M_Trim"
+   ],
    "glass": [
     "M_Glass"
    ],
@@ -164,7 +168,7 @@
     "M_Tire"
    ]
   },
-  "surfaces": 14,
+  "surfaces": 15,
   "materials": [
    "M_Glass",
    "M_Interior",
@@ -178,13 +182,13 @@
   "material_count": 8,
   "box": [
    [
-    -1.008948802947998,
-    -2.2333130836486816,
+    -0.9643392562866211,
+    -2.248677968978882,
     0.00015813112258911133
    ],
    [
-    1.009002923965454,
-    2.094238519668579,
+    0.9638111591339111,
+    2.1186835765838623,
     1.2112150192260742
    ]
   ],
@@ -192,14 +196,14 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 5836,
+  "tris": 6777,
   "tris_by_node": {
-   "body": 3521,
+   "body": 3766,
    "col_body": 90,
-   "exhaust": 96,
-   "glass": 198,
-   "lights_rear": 56,
-   "trim": 483,
+   "exhaust": 184,
+   "glass": 103,
+   "lights_rear": 48,
+   "trim": 1194,
    "wheel_FL": 332,
    "wheel_FR": 332,
    "wheel_RL": 364,
@@ -251,13 +255,13 @@
   "material_count": 6,
   "box": [
    [
-    -1.0089023113250732,
-    -2.2332568168640137,
+    -0.9656183123588562,
+    -2.24790620803833,
     0.00016671419143676758
    ],
    [
-    1.0089564323425293,
-    2.094238519668579,
+    0.9650902152061462,
+    2.1183524131774902,
     1.212276577949524
    ]
   ],

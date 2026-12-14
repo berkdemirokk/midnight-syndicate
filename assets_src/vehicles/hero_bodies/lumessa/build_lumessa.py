@@ -12,6 +12,7 @@ import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import lumessa_detail as LD  # noqa: E402
 import lumessa_parts as LP  # noqa: E402
 import platform_body as PB  # noqa: E402
 import platform_parts as PP  # noqa: E402
@@ -29,8 +30,9 @@ body = PB.build_cage(P)
 PB.subdivide(body, cfg["subd_levels"])
 PB.warp_ends(body, P)
 wheel_pos = [tuple(w) for w in cfg["wheels"]]
-lip, liner = PB.arches_with_lip(body, wheel_pos, cfg["arch"]["radius_pad"], cfg["arch"]["width"], lip=cfg["arch"].get("lip"))
+lip, liner = PB.arches_with_lip(body, wheel_pos, cfg["arch"]["radius_pad"], cfg["arch"]["width"], lip=cfg["arch"].get("lip"), steps=48)
 surf = PP.Surface(body)  # the uncut body: every part is placed against it
+sm = LD.Surf(body)
 ilip, tray = LP.cut_openings(body, LP.opening_specs(P), mats, turn_n=cfg.get("lip_turn_n", 24))
 bpy.ops.object.select_all(action="DESELECT")
 for o in (body, lip, ilip):
@@ -56,22 +58,14 @@ ubm.to_mesh(body.data)
 ubm.free()
 floor = PP.build_floor(P, mats, cfg["curves"]["z_bottom"][3][1] + 0.002)
 
-glass = PP.split_glazing(body, cfg["glazing"], mats)
-inner_glass = LP.double_glass(glass, mats)
-bpy.ops.object.select_all(action="DESELECT")
-for o in (glass, inner_glass):
-    o.select_set(True)
-bpy.context.view_layer.objects.active = glass
-bpy.ops.object.join()
-glass.name = "Glass"
+glass = PP.split_glazing(body, cfg["glazing"], mats)  # the windscreen; the other windows are cut by build_windows
+parts = LD.build_windows(body, sm, cfg, mats) + LD.build_louvres(body, sm, cfg, mats)
+parts += LD.build_tail(body, sm, cfg, mats) + LD.build_lines(sm, cfg, mats, glass)
+parts += LD.build_head_lamps(body, sm, cfg, mats)
+parts.append(LD.build_liner(body, cfg, mats))
 roof = LP.split_region(body, cfg["roof"], "Roof", mats["RoofGloss"])
-parts = LP.build_front(surf, P, mats) + LP.build_rear(surf, P, mats)
-parts.append(floor)
-parts.append(LP.build_mirrors(surf, P, mats))
-parts.append(LP.build_gaps(surf, P, mats, cfg["door_loop"], cfg.get("top_loops", ()), cfg.get("gap_lift", 0.0015)))
-parts.append(LP.build_interior(P, mats))
-if cfg.get("intake_fins", True):  # slats across the side scoop (off: the scoop reads as one deep dark duct)
-    parts.append(LP.build_intake_fins(surf, P, mats))
+parts += LP.build_front(surf, P, mats)
+parts += [floor, LD.build_mirrors(sm, cfg, mats), LP.build_interior(P, mats)]
 
 fx, fw, fh = cfg["wheel_parts"]["front"]
 rx, rw, rh = cfg["wheel_parts"]["rear"]

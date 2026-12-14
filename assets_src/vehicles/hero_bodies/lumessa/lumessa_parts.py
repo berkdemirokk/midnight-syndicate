@@ -456,7 +456,9 @@ def build_front(surf, P, mats):
     """Three equal rounded-square lenses (all lit) in one black pill housing at each corner, an oval grille with a fine mesh."""
     z = P.p["front"]
     bm = bmesh.new()
-    if "blade" in z:  # a long running-light strip and a short main beam in each slanted housing
+    if z.get("no_lamps"):  # lumessa_detail.build_head_lamps makes them
+        pass
+    elif "blade" in z:  # a long running-light strip and a short main beam in each slanted housing
         x0, z0, x1, z1, r = z["blade"]
         fl = z.get("blade_flush")  # [bezel lift, lit lift, lit half height, bezel end length, bezel skirt]: a dark capsule and the lit strips, flush on the paint
         for side in (1.0, -1.0):
@@ -477,7 +479,7 @@ def build_front(surf, P, mats):
                 if fr is None:
                     continue
                 lens_unit(bm, fr, w_, h_, r_, z.get("recess", 0.012), 0, 1)
-    lamps = new_object("Lamp_Front", bm, [mats["M_LightFront"], mats["M_Trim"]])
+    lamps = None if z.get("no_lamps") else new_object("Lamp_Front", bm, [mats["M_LightFront"], mats["M_Trim"]])
 
     bm = bmesh.new()
     gx, gz0, gz1 = z["grille"]
@@ -498,7 +500,7 @@ def build_front(surf, P, mats):
         half = gx * 0.93 * chord((bz - gcz) / (ghz * 0.97))
         surface_patch(bm, surf, -1.0, 0.0, bz, half, z.get("slat_h", 0.0065), -0.030, 1, "rect", 28, 1, 0.0)
     grille = new_object("Grille", bm, [mats["Grille"], mats["Mesh"]])
-    return [lamps, grille]
+    return [o for o in (lamps, grille) if o]
 
 
 def torus_n(bm, c, u, v, n, R, r, slot, nu=20, m=6):
@@ -789,11 +791,11 @@ def build_interior(P, mats):
     _blob(bm, (0.0, 0.5 * (y0 + y1) + 0.05, zf + 0.12), (0.10, 0.46, 0.12), 0)  # console
     for sx in (-0.34, 0.34):
         sy = y0 + c["seat_y"]
-        _blob(bm, (sx, sy, zf + 0.10), (0.23, 0.27, 0.07), 0)  # cushion
-        _blob(bm, (sx, sy + 0.30, zf + 0.33), (0.23, 0.06, 0.25), 0, tilt=math.radians(-18))  # back
+        _blob(bm, (sx, sy, zf + 0.10), (0.23, 0.27, 0.07), 1)  # cushion
+        _blob(bm, (sx, sy + 0.30, zf + 0.33), (0.23, 0.06, 0.25), 1, tilt=math.radians(-18))  # back
         for wx in (-0.17, 0.17):  # bolsters
-            _blob(bm, (sx + wx, sy + 0.27, zf + 0.30), (0.06, 0.08, 0.20), 0, tilt=math.radians(-18))
-        _blob(bm, (sx, sy + 0.36, zf + 0.56), (0.14, 0.045, 0.10), 0, tilt=math.radians(-18))  # headrest, wide, no ball
+            _blob(bm, (sx + wx, sy + 0.27, zf + 0.30), (0.06, 0.08, 0.20), 1, tilt=math.radians(-18))
+        _blob(bm, (sx, sy + 0.36, zf + 0.56), (0.14, 0.045, 0.10), 1, tilt=math.radians(-18))  # headrest, wide, no ball
     yb = y0 + c["seat_y"] + c.get("bulkhead", 0.60)  # closed rear bulkhead behind the seats, stepped in to clear the glass
     PP.box(bm, (0.0, yb, zf + 0.35), (1.36, 0.03, 0.70), 0)
     bt = c.get("bulkhead_top", zf + 0.94)  # top of the narrow upper bulkhead: under the roof, never through it
@@ -809,4 +811,4 @@ def build_interior(P, mats):
         for t in (0.35, 0.65, 0.9):
             lx, lz = 0.17 * t * math.cos(a), 0.17 * t * math.sin(a)
             _blob(bm, (wx + lx, wy - lz * math.sin(tilt), wz + lz * math.cos(tilt)), (0.016, 0.013, 0.016), 0, u=6, v=4)
-    return new_object("Interior", bm, [mats["M_Interior"]], smooth=True)
+    return new_object("Interior", bm, [mats["M_Interior"], mats["Leather"]], smooth=True)

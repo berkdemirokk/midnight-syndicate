@@ -187,7 +187,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			var mat: StandardMaterial3D
 			if nm == "M_Tire" and String(mi.name).begins_with("wheel"):
 				# per wheel size: the tyre picture is projected along the axle and must span one tyre diameter
-				var own_tint: bool = car_id == "noctra_sable"
+				var own_tint: bool = car_id == "noctra_sable" or car_id == "kestrel_vanta"  # the Lumessa starts in front of the player in nearly every race: its tyres were black discs without a tread
 				var key: String = "M_Tire:%.2f%s" % [mi.mesh.get_aabb().size.y, "#kagero" if own_tint else ""]
 				if not _shared.has(key):
 					_shared[key] = _tyre_photo(_build(nm, src, paint, finish), mi.mesh.get_aabb().size.y)

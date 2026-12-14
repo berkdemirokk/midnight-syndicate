@@ -39,13 +39,22 @@
     "S_Gap": "M_Trim",
     "S_RoofGloss": "M_Paint",
     "S_Valance": "M_Trim",
-    "S_Frame": "M_Trim"
+    "S_Frame": "M_Trim",
+    "S_Seal": "M_Trim",
+    "S_Satin": "M_Trim",
+    "S_LampBowl": "M_Trim",
+    "S_MirrorGlass": "M_Trim",
+    "S_Slat": "M_Paint",
+    "S_BumperPaint": "M_Paint",
+    "S_BumperFar": "M_Paint",
+    "S_Leather": "M_Interior"
   },
   "nodes": {
     "S_Arch": "underbody",
     "S_M_Glass": "glass",
     "S_M_WheelDisc": "drop",
     "S_M_LightRearDisc": "drop",
+    "S_BumperFar": "drop",
     "S_Pipe": "exhaust"
   },
   "materials_lod1": {
@@ -58,8 +67,12 @@
     "S_M_Plate": "drop",
     "S_Arch": "trim",
     "S_M_Chrome": "trim",
-    "S_Pipe": "trim",
-    "S_Frame": "trim"
+    "S_Pipe": "exhaust",
+    "S_Frame": "trim",
+    "S_Valance": "exhaust",
+    "S_Gap": "exhaust",
+    "S_Satin": "exhaust",
+    "S_Mesh": "exhaust"
   },
   "nodes_lod2": {
     "S_M_BrakeDisc": "drop",
@@ -78,12 +91,16 @@
     "S_Gap": "drop",
     "S_Mesh": "drop",
     "S_Frame": "drop",
-    "S_Valance": "exhaust"
+    "S_Valance": "exhaust",
+    "S_MirrorGlass": "drop",
+    "S_Leather": "drop",
+    "S_BumperPaint": "drop",
+    "S_BumperFar": "body"
   },
   "wheel_fill_lod2": "M_Rim",
   "decimate": {
     "0": {
-      "wheel": 0.7,
+      "wheel": 0.58,
       "trim": 0.45,
       "interior": 0.45,
       "underbody": 0.5,
@@ -94,18 +111,21 @@
       "brake_RR": 0.4
     },
     "1": {
-      "body": 0.34,
+      "body": 0.306,
       "wheel": 0.12,
-      "interior": 0.3,
+      "interior": 0.2,
+      "lights_rear": 0.4,
       "trim": 0.22,
-      "glass": 0.2,
+      "glass": 0.4,
+      "exhaust": 0.7,
       "default": 0.5
     },
     "2": {
-      "body": 0.095,
+      "body": 0.083,
       "wheel": 0.08,
       "trim": 0.08,
       "glass": 0.1,
+      "exhaust": 0.5,
       "default": 0.1,
       "lights_rear": 1.0
     }
