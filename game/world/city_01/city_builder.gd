@@ -2422,9 +2422,11 @@ func _floodlight_at(b: Vector3) -> Dictionary:
 			"energy": floodlight_energy, "direction": [dir.x, dir.y, dir.z]}}
 
 
-## By day (at sunset the tail in shade needs the full reflection). At full strength the sunlit stone and sky in the probes washed the car paint at grazing angles: the red
-## starter car had a cream flank and roof in Nisantasi and a pink deck on the Bosphorus (2026-12-14).
+## By day and, between the sunlit fronts of the narrow streets, at sunset. At full strength the sunlit stone and sky in the probes washed the car paint at grazing
+## angles: the red starter car had a cream flank and roof in Nisantasi and a pink deck on the Bosphorus (2026-12-14). The Bosphorus sunset
+## keeps the full reflection: its fill is low, and the car's shaded tail went dark without it.
 const PROBE_DAYLIGHT: float = 0.3
+const PROBE_EVENING: float = 0.45
 
 
 func _build_probes(raw: Array) -> void:
@@ -2446,6 +2448,8 @@ func _build_probes(raw: Array) -> void:
 		rp.set("max_distance", probe_max_distance_m)
 		if time_of_day == TimeOfDay.DAY:
 			rp.intensity = PROBE_DAYLIGHT
+		elif time_of_day == TimeOfDay.SUNSET and not scene_file_path.contains("istanbul_bogaz"):
+			rp.intensity = PROBE_EVENING
 		rp.transform = Transform3D(Basis(Vector3.UP, float(d["yaw"])), _vec(d["position"]))
 		probes.add_child(rp)
 		stats["probes"] = int(stats["probes"]) + 1
