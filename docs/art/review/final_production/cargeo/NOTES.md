@@ -111,6 +111,82 @@ test_car_living_parts: 121 tests, 0 failed. No test was edited. `py -3.10 tools/
 - The rebuild is not byte-identical from run to run (a few triangles differ after decimation). The shipped files are
   those of the last run, which is the build that was tested and captured.
 
-## Kagero (noctra_sable)
+## Kagero (noctra_sable): revision built and tested, held out of the shipped files
 
-Not started: see the lane report.
+State of the branch: the shipped Kagero is today's car, unchanged. The revised build is commit b563eded0 and is
+reverted by 1d060d7f1. `git revert 1d060d7f1` brings back exactly the files that were tested and captured.
+
+Sheets (left = today's car, right = held build, same camera and light):
+
+| Sheet | Views |
+|---|---|
+| `kagero_held_garage_before_after.jpg` | garage side, rear 3/4, front |
+| `kagero_held_garage2_before_after.jpg` | garage overview, close-up |
+| `kagero_held_studio_before_after.jpg` | studio side, front 3/4, rear 3/4, cabin close-up |
+| `kagero_held_details_before_after.jpg` | flank and tail close-ups, hero 3/4, LOD2 forced and seen close |
+
+### What changed in the shape (held build)
+
+- Glasshouse: roof peak 3.9 cm lower (body top 1.224 -> 1.185 m; the overall height stays 1.35 m, which is the wing).
+  The notch behind the cabin is gone: the roof runs down to the tail lip as a fastback. The rear window moved from the
+  flat deck onto that slope. The side glass is 8 cm longer.
+- Sill: the body bottom between the wheels is 3.5 to 4 cm higher and straight (it was boat-shaped), the sill is 6 cm
+  wider at the bottom so its face turns up and catches light, and the black insert under it is a 3.5 cm blade (it was
+  a 6 cm slab whose ends rose to 15 cm).
+- Belt line 1.5 to 2 cm lower through the door, kept over the rear wheel. The door shut line follows the new sill.
+- Glass: the dark liner behind the side windows covers whole panes. Its front edge was stair-stepped (cabin close-up).
+- Not touched: nose, bonnet, tail panel, lamps, wing, wheels, arches, track, wheelbase.
+
+Route: new curve values in `kagero.json` (cabin, z_top, glazing, zb, w_low, z_belt), three new optional keys read by
+`body_engine.py` and `kg2.py` (`sill_k`, `skirt`, `door`; the defaults are the old values) and the liner selection in
+`kg2.build_dlo`. Pipeline config and pipeline scripts unchanged.
+
+| | Today | Held build | Limit (+5 %) |
+|---|---|---|---|
+| LOD0 triangles / vertices | 122219 / 69277 | 122321 / 69295 | 128330 |
+| LOD1 | 22306 / 17870 | 22334 / 17949 | 23421 |
+| LOD2 | 7606 / 6551 | 7606 / 6533 | 7986 |
+| LOD3 | 2195 / 2202 | 2196 / 2197 | 2305 |
+| Surfaces LOD0 / 1 / 2 / 3 | 23 / 14 / 8 / 8 | 23 / 14 / 8 / 8 | unchanged |
+| Materials LOD0 / 1 / 2 / 3 | 14 / 9 / 6 / 4 | 14 / 9 / 6 / 4 | unchanged |
+| Bounds LOD0 (m) | x +-1.0036, up 1.35, -2.09 .. 2.2921 | the same | 2 cm |
+
+Paint normals: noise p99 1.3 degrees on both (gate 9.0), disagreement 0.0.
+
+### Tests on the held build, and why it is held
+
+217 of 218 passed: the 17 car files (104 tests) and the garage, garage UI, race, traffic and effects files (113 of
+114). The one failure:
+
+`test_garage_view_clear::test_no_room_geometry_between_camera_and_car`: "noctra_sable upgrades rear34: 1 rays blocked
+(TrolleyJack)".
+
+Measured with a scratch script that repeats the test's ray cast for that pose:
+
+| | Today's car | Held build |
+|---|---|---|
+| Camera (garage space, m) | (3.2326, 0.5703, 6.6921) | (3.2202, 0.5708, 6.6663) |
+| Support points of the car | 95 | 90 |
+| Blocked point (car space) | (-0.964, 0.0067, 1.3195), index 92 | the same point, index 87 |
+| Hit on the TrolleyJack | (3.020, 0.5175, 5.942) | (3.015, 0.5195, 5.941) |
+
+The TrolleyJack box is x 2.484 .. 3.224, height 0 .. 0.521, z 5.777 .. 6.908: this camera is 5 cm higher than the top of
+the jack and stands at its edge, and the line of sight to the contact point of the near front tyre clips the top of
+the jack (it enters 2 to 4 mm under the top edge and leaves about 1.3 cm under it). That is true for today's car as
+well. The test casts every third support point: with 95 points index 92 is skipped, with 90
+points index 87 is cast. So the new body does not create the problem, it makes the test see it.
+
+The garage and its props are another lane's files, and changing the car until the sample misses that point would only
+hide the defect. So the build is held. To release it: move the TrolleyJack clear of that camera, `git revert 1d060d7f1`,
+run the import and `test_garage_view_clear`.
+
+### What still looks wrong on the held build
+
+- In the flat garage light the upper flank is still one evenly lit band and the scallop below it one dark band: the
+  flank is better proportioned (3.5 cm less paint below, 2 cm less above), not re-surfaced.
+- Side glass and liner are near black, so in pure side view the glasshouse is still a dark shape: longer, lower and
+  tapered, but dark. Glass tint is a material, outside this lane.
+- The seats and headrests are boxes; through the rear window they read as square teeth against the windscreen.
+- LOD2: the pipeline moved 2 stray trim vertices on the held build (none on today's file). In the forced LOD2
+  close-up the two builds look alike; LOD1 and LOD2 were not inspected part by part.
+- No change to the long nose overhang or to the tail panel.
