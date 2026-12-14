@@ -528,3 +528,23 @@ func test_reverse_lamps_do_not_burn_like_head_lamps() -> void:
 				check(behind == 0, "%s %s: %d head lamp corners at the tail" % [id, mi.get_parent().name, behind])
 		check(found == (id != "noctra_sable"), "%s: reverse lens found=%s" % [id, found])
 		await cleanup([car])
+
+
+## Rivals drop to LOD1 at 6 m, and twenty cars carried only a white patch there: a blank plate in every race.
+func test_lod1_shows_the_number_of_lod0() -> void:
+	var shown: int = 0
+	for id: String in CarCatalog.available_ids():
+		var car: Node3D = (load(CarCatalog.scene_path(id)) as PackedScene).instantiate() as Node3D
+		add(car)
+		await frames(1)
+		var near: MeshInstance3D = car.get_node("LOD0").find_child(CarLod.PLATE_NAME, true, false) as MeshInstance3D
+		var far: MeshInstance3D = car.get_node("LOD1").find_child(CarLod.PLATE_NAME, true, false) as MeshInstance3D
+		check(near != null, "%s: LOD0 has no plate" % id)
+		if CarLod.PLATE_INTO_TRIM.has(id):
+			check(car.find_child("PlatePicture", true, false) != null, "%s: the number decal is missing" % id)
+		else:
+			var m: StandardMaterial3D = far.get_active_material(0) as StandardMaterial3D if far != null else null
+			check(m != null and m.resource_name == "M_Plate" and m.albedo_texture != null, "%s: LOD1 wears a blank plate" % id)
+			shown += int(m != null)
+		await cleanup([car])
+	check(shown >= 28, "only %d cars show their number on LOD1" % shown)

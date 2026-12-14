@@ -6,6 +6,9 @@ extends Node3D
 
 const LOD_NAMES: PackedStringArray = ["LOD0", "LOD1", "LOD2", "LOD3"]
 const PLATE_INTO_TRIM: PackedStringArray = ["noctra_titan", "noctra_regent"]  ## one draw over the 20 budget: their plate quad becomes white trim
+const PLATE_NAME: String = "plate_rear"
+const PLATE_LIFT_M: float = 0.006  ## LOD1's own blank plate lies up to 3.5 mm outside the LOD0 quad
+const PLATE_LIFT_OWN: Dictionary = {"kestrel_lynx": 0.042, "bosfor_vali": 0.016}  ## their LOD1 bumpers bulge 39 and 12 mm over the plate
 const COL_NAME: String = "col_body"
 const WHEEL_NAMES: PackedStringArray = ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"]
 const BRAKE_NAMES: PackedStringArray = ["brake_FL", "brake_FR", "brake_RL", "brake_RR"]
@@ -51,6 +54,7 @@ func _ready() -> void:
 			_hide_col_body(lod)
 	CarMaterials.apply(self, paint_colour)
 	_batch_lods()
+	_plate_on_lod1()
 	_apply_ranges()
 	if force_lod0:  # garage and menu: the key light's shadow pass drew body, trim and wheels of LOD0 again (about 65k triangles)
 		add_shadow_proxy(1)
@@ -75,8 +79,24 @@ func _batch_lods() -> void:
 			if i < 2:
 				CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
 				if PLATE_INTO_TRIM.has(CarBadge.car_id_of(self)):
-					CarDrawMerge.merge_plate(_lods[i], "trim", "plate_rear")
+					CarDrawMerge.merge_plate(_lods[i], "trim", PLATE_NAME)
 			CarWheelBatch.build(self, _lods[i], i, WHEEL_NAMES, BRAKE_NAMES)
+
+
+## Twenty cars carry only a white patch where LOD1's plate should be, so a rival wore a blank plate from 6 m on. LOD1
+## draws the LOD0 quad too (same mesh, same M_Plate of this car), just outside its own surface: one draw. The
+## PLATE_INTO_TRIM cars print the number with a decal that reaches LOD1 already.
+func _plate_on_lod1() -> void:
+	var id: String = CarBadge.car_id_of(self)
+	if _lods[0] == null or _lods[1] == null or _lods[1].find_child(PLATE_NAME, true, false) != null or PLATE_INTO_TRIM.has(id):
+		return
+	var src: MeshInstance3D = _lods[0].find_child(PLATE_NAME, true, false) as MeshInstance3D
+	if src == null:
+		return
+	var plate: MeshInstance3D = src.duplicate() as MeshInstance3D
+	_lods[1].add_child(plate)
+	plate.transform = _lods[0].global_transform.affine_inverse() * src.global_transform
+	plate.position.z -= float(PLATE_LIFT_OWN.get(id, PLATE_LIFT_M))  # the tail looks along -Z
 
 
 func _process(_delta: float) -> void:
