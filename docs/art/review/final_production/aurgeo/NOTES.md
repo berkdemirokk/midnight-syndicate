@@ -98,8 +98,10 @@ and LOD2 are at their switch distances, and only LOD2 has a forced close mark).
 
 - Daylight on a track: only the garage and the dark studio were captured. That the blade and the projectors read as
   lit by day is not proven by a render.
-- A clean rebuild from the source model through prepare and all six post steps. The new step was run alone, with
-  the pipeline's own command, on the committed GLBs.
+- A clean rebuild from the source model through prepare and all six post steps: the source GLB
+  (`assets_src/third_party/vinish_cars/ardore/bosfor_yildirim.glb`) is not in this worktree. What was checked instead:
+  the new step run alone with the pipeline's own command on the committed GLBs, a second run (skips all four), and a
+  second build from the committed GLBs into a scratch folder (byte-identical to the shipped files).
 - A real iPhone (the phone-profile render above comes from the desktop GPU).
 
 ## Tests
@@ -111,6 +113,8 @@ Headless, this worktree, after the import of the final GLBs. No test file was ed
 - Also run because they measure this car: test_car_paint_surface, test_car_licensed, test_car_living_parts,
   test_car_brands, test_car_shop, test_brand_ui: 41 tests, 0 failed. Paint noise p99 of the Aurelion: 8.2 degrees
   (gate 9.0).
+- As a wider regression check: test_iphone_perf_pass, test_perf_lane_c, test_perf_modes, test_perf_presets,
+  test_rival_spec, test_race_scene: 43 tests, 0 failed.
 - `py -3.10 tools/asset_factory.py validate`: 1779 records, 0 failing.
 
 ### The one failure: test_garage_view_clear (a garage prop, not the car)
