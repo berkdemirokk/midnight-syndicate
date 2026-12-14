@@ -25,11 +25,15 @@ const POOL_COLOR: Color = Color(1.0, 0.95, 0.82)
 @export var merged: bool = true
 static var diag_two_spots: bool = false  ## devtools A/B: the old two-spot rig
 const MERGED_POINT: Vector3 = Vector3(0.0, 0.45, -2.1)
+## Glare at the lamp itself by hour (the LampGlow head halo's gain, CarVisual reads lens_gain): against a street the low sun
+## still lights, a lamp glares far less than in the dark. An hour without an entry (night, no race) is 1.
+const LENS_GAIN: Dictionary = {"sunset": 0.45}
 const MERGED_CONE_MUL: float = 1.25
 
 var _lights: Array[SpotLight3D] = []
 var _pool: MeshInstance3D = null
 var mesh_layers: int = 1  ## render layers of the pool quad; CarFx passes the car body's layers (car fill light rule)
+var lens_gain: float = 1.0  ## LENS_GAIN of this race's hour, set in _ready
 
 
 func _ready() -> void:
@@ -74,6 +78,7 @@ func _track_look() -> Dictionary:
 		var t: Variant = n.get("tod")
 		var cfg: Variant = n.get("config_used")
 		if t is TimeOfDay and cfg is Object:
+			lens_gain = float(LENS_GAIN.get((t as TimeOfDay).id, 1.0))
 			return TimeOfDay.track_headlights(String((cfg as Object).get("track_scene")), (t as TimeOfDay).id)
 		n = n.get_parent()
 	return {}

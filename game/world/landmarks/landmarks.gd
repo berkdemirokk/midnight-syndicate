@@ -40,6 +40,9 @@ const HALL_CENTRE_LOCAL: Vector3 = Vector3(0.0, 8.0, -18.0)  ## local (Godot) ce
 const WARM: Color = Color(1.0, 0.74, 0.5)  ## about 3000 K warm-white flood (was sodium gold 1.0, 0.64, 0.3: the hall read flat orange, lead 2026-12-08)
 const DOME_MATERIAL: String = "M_Dome"  ## the lathe-built domes, turret caps, pencil caps and the rib prisms on the dome
 const CREASE_COS: float = 0.5  ## faces more than 60 degrees apart keep a hard edge (rib sides, the dome rim)
+## Night level of a sunset race (RaceScene). The sunset bounce of a surface (look "bounce", shader bounce) is full there
+## and falls to none by day (0) and at twice this level, where the floodlights carry the stone.
+const BOUNCE_NIGHT: float = 0.3
 
 ## Surface name (glTF material name from the kit) -> look. glow is emission at night in units of the shader.
 const MATERIALS: Dictionary = {
@@ -87,7 +90,8 @@ func setup(track: Track) -> void:
 	# (linear 1.0, 0.75, 0.48: slight amber), a steeper fall-off from the ground lights (12 m / 0.3 -> 8 m / 0.12) and the
 	# baked occlusion to the power 1.6, so the arcade, the window reveals and the upper hall fall darker; amber windows stay.
 	look = {
-		"M_Stone": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 2.2},  # 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
+		# bounce (2026-12-14, sunset): shaded stone read 59, 57, 71 against the sunset, courses and arches lost; warm, so the blue shade goes to a neutral stone grey
+		"M_Stone": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 2.2, "bounce": Vector3(0.58, 0.57, 0.30)},  # flood 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
 		"M_Dome": {"glow_color": Color(1.0, 0.88, 0.72)},
 		"M_Glass": {"glow_color": Color(1.0, 0.72, 0.42), "glow": 1.0},  # 2.6 of 1.0, 0.6, 0.24 clipped every window to yellow-white; 1.5 of 1.0, 0.78, 0.5 still read 255, 250, 211
 		"M_Iron": {"glow_color": Color(1.0, 0.88, 0.72)},
@@ -166,12 +170,18 @@ func set_night(amount: float) -> void:
 	_night = clampf(amount, 0.0, 1.0)
 	for m: Variant in _materials.values():
 		(m as ShaderMaterial).set_shader_parameter("night", _night)
+		(m as ShaderMaterial).set_shader_parameter("bounce_level", bounce_level())
 	if _photo != null:
 		_photo.set_shader_parameter("night", _night * PHOTO_GLOW)
 		_photo.set_shader_parameter("tint", Vector3(0.9, 0.78, 0.6).lerp(Vector3(0.72, 0.5, 0.26), _night))  # by day: the sandstone of the towers
 	for l: OmniLight3D in _lights:
 		l.visible = _night > 0.0
 		l.light_energy = _light_energy(l.name)
+
+
+## Share of the sunset bounce at the current night level: 1 at BOUNCE_NIGHT, 0 by day and from twice that level on.
+func bounce_level() -> float:
+	return clampf(1.0 - absf(_night - BOUNCE_NIGHT) / BOUNCE_NIGHT, 0.0, 1.0)
 
 
 func _add_photo_walls() -> void:
@@ -410,6 +420,8 @@ func _material(surface: String) -> ShaderMaterial:
 		m.set_shader_parameter("tex_mix", 1.0)
 		m.set_shader_parameter("tex_tile_m", float(p.tile))
 	m.set_shader_parameter("glow_color", p.glow_color)
+	m.set_shader_parameter("bounce", p.get("bounce", Vector3.ZERO))
+	m.set_shader_parameter("bounce_level", bounce_level())
 	m.set_shader_parameter("night", _night)
 	_materials[surface] = m
 	return m

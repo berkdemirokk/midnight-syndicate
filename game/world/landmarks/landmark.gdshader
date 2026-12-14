@@ -28,6 +28,13 @@ uniform vec3 night_tint = vec3(1.0, 0.8, 0.58);
 uniform float flood_floor : hint_range(0.0, 1.0) = 0.3;
 // power of the baked occlusion in the flood: above 1 the window reveals, arcades and cornice undersides fall darker
 uniform float flood_ao : hint_range(0.5, 4.0) = 1.0;
+// Sunset bounce (rgb, linear, times the albedo; 0 = off): the light a low sun throws back off the quay, the road and the
+// water. The shaded faces had the blue sky fill alone, so the mosque stood against the sunset as one dark mass. It comes
+// from below: strongest low on the wall and on undersides, weaker on tops and in the baked occlusion, so the courses,
+// arches and cornices read and the wall is not one even sheet. bounce_level: Landmarks.set_night (the sunset level only).
+uniform vec3 bounce = vec3(0.0);
+uniform float bounce_level : hint_range(0.0, 1.0) = 0.0;
+uniform float bounce_height_m : hint_range(1.0, 60.0) = 10.0;  // with the 0.3 floor: 0.9 at the foot of the wall, 0.65 at 7 m, 0.4 up the minaret
 // Baked ambient occlusion in the vertex colour (white when absent).
 uniform float ao_strength : hint_range(0.0, 1.0) = 0.9;
 // Stone courses: a thin dark joint every course_m metres of height (0 = none), so big walls are not one flat sheet.
@@ -73,4 +80,6 @@ void fragment() {
 	METALLIC = metallic;
 	float fl = flood * mix(flood_floor, 1.0, exp(-height_m / flood_height_m));  // grazing: brightest at the base
 	EMISSION = glow_color.rgb * (glow * night + fl * joint * pow(ao.r, flood_ao) * dot(tex, vec3(0.333)) * flood_k);
+	// undersides 1, walls 0.78, tops 0.55
+	EMISSION += ALBEDO * bounce * (bounce_level * mix(0.55, 1.0, 0.5 - 0.5 * normalize(m_nrm).y) * mix(0.3, 1.0, exp(-height_m / bounce_height_m)) * ao.r);
 }

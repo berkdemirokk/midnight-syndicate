@@ -345,7 +345,7 @@ func _update_lamp_glow() -> void:
 			_lamp_glow.set_gains(0.0, 0.0, 0.0)
 		return
 	var brake_k: float = clampf((_light_now - light_rest) / maxf(light_brake - light_rest, MIN_DT), 0.0, 1.0)
-	_lamp_glow.set_gains(1.0, 1.0 + 1.4 * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
+	_lamp_glow.set_gains(_headlights.lens_gain, 1.0 + 1.4 * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
 
 
 ## One dim glow ring per brake disc (disc_glow.gdshader), on the friction zone just outboard of the disc face, as a

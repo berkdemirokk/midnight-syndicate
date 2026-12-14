@@ -152,11 +152,15 @@ uniform float pool_bias : hint_range(-0.3, 0.3) = 0.0;
 // across the view too: with vertical taps alone every lit window kept its crisp outline in the road.
 uniform float reflection_spread : hint_range(0.0, 0.05) = 0.0;
 // Share of the specular highlight that lamps (every light but the sun or moon) leave on the road, 1 = the engine's own.
+// Also the share of the Low preset's own lamp streaks (the road_light path below).
 // On a rougher damp film a strong lamp head draws a wide streak that clips to white, as bright as the lamp itself.
 uniform float lamp_glint : hint_range(0.0, 1.0) = 1.0;
 // Lowest roughness the lamps' highlight is drawn with (0 = the surface's own). The polished patches and the pools gave each
 // lamp a mirror-sharp core that stayed at the clip point however small its share.
 uniform float lamp_rough_min : hint_range(0.0, 1.0) = 0.0;
+// Extra micro texture of the drier patches of a damp road (0 = off): the scan's grain contrast and the grain tilt are raised
+// by this share where the wet-patch noise is dry. The wet patches and the pools keep their film as it is.
+uniform float dry_micro : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 world_pos;
 
@@ -223,8 +227,12 @@ void fragment() {
 	float tb = (0.35 + 0.3 * smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0))) * anti_tile;
 	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
 	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
+	// Wet patches in world metres: shared by the damp darkening and the mirror amount.
+	float wet_raw = vnoise(wp / 7.0) * 0.65 + vnoise(wp / 2.2) * 0.35;
+	float wet_noise = smoothstep(0.38, 0.62, wet_raw);
+	float micro = 1.0 + dry_micro * (1.0 - wet_noise);
 	// two reads blended at tb keep sqrt(tb^2 + (1 - tb)^2) of the grain contrast (0.71 at an even mix): put it back
-	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb))), vec3(0.0));
+	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast * micro * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb))), vec3(0.0));
 	// Dry asphalt (not setts) leans cool: the warm sun (linear 1.0, 0.79, 0.54) turned the neutral scan yellow-brown by day.
 	alb.rgb = mix(alb.rgb, vec3(dot(alb.rgb, vec3(0.2126, 0.7152, 0.0722))), albedo_desat);
 	alb.rgb *= mix(vec3(1.0), dry_cast, (1.0 - wetness) * anti_tile);
@@ -238,9 +246,6 @@ void fragment() {
 	float dd = dry_detail * (1.0 - 0.6 * wetness);
 	float macro = vnoise(wp / 14.0) * 0.6 + vnoise(wp / 4.5) * 0.3 + vnoise(wp / 1.3) * 0.1 - 0.5;
 	float tone = 1.0 + macro * 0.24 * dd;
-	// Wet patches in world metres: shared by the damp darkening and the mirror amount.
-	float wet_raw = vnoise(wp / 7.0) * 0.65 + vnoise(wp / 2.2) * 0.35;
-	float wet_noise = smoothstep(0.38, 0.62, wet_raw);
 	// Repair patches: one hashed rectangle per 8 m cell, about a third of the cells, tone shifted.
 	vec2 pc = wp / 8.0;
 	vec2 pcell = floor(pc);
@@ -350,14 +355,14 @@ void fragment() {
 		cn = texture(normal_tex, uv * 0.33 + vec2(0.43, 0.11)).xy * 2.0 - 1.0;
 		tn += cn * 0.6;
 	}
-	float grain_k = (low_wet ? 0.8 : 0.5) * normal_strength;
+	float grain_k = (low_wet ? 0.8 : 0.5) * normal_strength * micro;
 	vec3 wn = normalize(vec3(tn.x * grain_k, 1.0, tn.y * grain_k));
 	// Damp asphalt keeps its grain: that grain is what breaks the mirror into wet glitter.
 	// Only standing water goes flat.
 	wn = normalize(mix(wn, vec3(0.0, 1.0, 0.0), clamp(puddle + damp * (low_wet ? 0.1 : 0.3), 0.0, 1.0)));
 	// Fine grain tilt: the low sun shows it as a fine speckle on dry road.
 	vec2 gr = vec2(vnoise(wp * 7.0 + vec2(0.5, 0.0)) - vnoise(wp * 7.0 - vec2(0.5, 0.0)), vnoise(wp * 7.0 + vec2(0.0, 0.5)) - vnoise(wp * 7.0 - vec2(0.0, 0.5)));
-	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * normal_strength * (1.0 - puddle) * aa_grain);
+	wn = normalize(wn + vec3(gr.x, 0.0, gr.y) * 0.35 * dd * normal_strength * micro * (1.0 - puddle) * aa_grain);
 	if (puddle > 0.001) {
 		float t = TIME * (0.8 + 1.2 * rain_intensity);
 		vec2 r1 = ripple_offset(world_pos.xz * 1.5, t);
@@ -588,7 +593,7 @@ void fragment() {
 			float cut = mix(0.55, smoothstep(0.42, 0.56, nb), 1.0 - smoothstep(50.0, 110.0, cd));
 			float fleck = step(0.9, hash12(floor(wp / 0.07))) * (1.0 - smoothstep(5.0, 14.0, cd));  // near sparkle only: no far aliasing
 			float brk_l = mix(clamp(glint, 0.5, 1.6) * (mix(0.08, 1.8, cut) + fleck * 2.0), 1.0, puddle * 0.5);
-			EMISSION += acc * road_light_gain * fres_l * brk_l * mix(patchy, 1.0, puddle) * wetness * ao;
+			EMISSION += acc * road_light_gain * lamp_glint * fres_l * brk_l * mix(patchy, 1.0, puddle) * wetness * ao;  // lamp_glint: the Low road's lamp streaks take the track's share too
 		}
 	}
 	EMISSION += ALBEDO * bounce_fill * (1.0 - wetness);

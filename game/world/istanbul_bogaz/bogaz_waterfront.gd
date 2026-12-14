@@ -35,7 +35,7 @@ const NIGHT_BY_TOD: Dictionary = {"day": 0.0, "sunset": 0.2, "night": 1.0}  ## s
 ## (_tune_fronts, _grade_track). Only uniforms with neutral defaults that nothing else writes, so no other value is overwritten.
 ## Street fronts (photo_facade / storefront_glass emit_gain, emit_warmth): the night pictures and the street wash are sodium
 ## orange and the row glowed at 0.7 of its night level at sunset. [gain, warmth]
-const FRONT_LIGHT: Dictionary = {"sunset": [0.22, 0.6], "night": [0.7, 0.5]}
+const FRONT_LIGHT: Dictionary = {"sunset": [0.22, 0.6], "night": [0.6, 0.3]}  # night 0.7 / 0.5 until the fine tune: the restaurant row still read orange-amber, 7 to 8 % of it at the clip point
 const FRONT_WHITE: Vector3 = Vector3(1.0, 0.8, 0.58)  ## linear: the warm white the street light is pulled toward
 const FRONT_NODE: String = "StreetFronts"
 const FRONT_SHADERS: PackedStringArray = ["res://world/street_fronts/photo_facade.gdshader", "res://world/street_fronts/storefront_glass.gdshader"]
@@ -70,6 +70,7 @@ const PANE_GLOW: float = 0.85  ## lit pane emission at night (the pane's vertex 
 const WASH_ENERGY: float = 0.6  ## promenade lamp wash on the house at night
 const TIMBER_WASH_LUMA: float = 0.28  ## the timber wash is scaled to this paint luminance: oxblood needs 2.5 times the wash, off-white half of it
 const NIGHT_FILL: Vector3 = Vector3(0.12, 0.16, 0.26)  ## moon and sky fill at night, linear share of the paint: the upper storey fell to black above the lamps
+const SUNSET_BOUNCE: Vector3 = Vector3(0.25, 0.21, 0.10)  ## sunset only (shader bounce), linear share of the paint: the house fronts that look away from the low sun were near black. Painted boards take it scaled to their paint like the night wash (TIMBER_WASH_LUMA): at the plain share the oxblood boards stayed at 13, 0, 0
 const WATER_SHADER: Shader = preload("res://shaders/bogaz_water.gdshader")
 const WATER_TEX: String = "res://assets/world/water/"
 const WATER_TRIES: int = 120  ## frames to wait for the builder's water meshes
@@ -507,6 +508,8 @@ func _material(surface: String, variant: String) -> Material:
 		if surface != "M_Iron":
 			push_warning("BogazWaterfront: unknown surface '%s'" % surface)
 		m = st
+	if m is ShaderMaterial:
+		(m as ShaderMaterial).set_shader_parameter("bounce", SUNSET_BOUNCE * (wash_k if surface == "M_Timber" else 1.0) if _tod == "sunset" else Vector3.ZERO)
 	m.resource_name = key
 	_mats[key] = m
 	return m

@@ -248,3 +248,190 @@ Maslak, Bogaz day, Taksim sunset and "no race" stock 80 / 22 m / 40 deg) and the
   those minutes may have died. The phone-profile captures do not fit under the cap on this PC: no further run was started.
   Three hours in one process also grow toward the cap: one hour per run is the safe form.
 - Waits for the shared lock were up to about 20 minutes.
+
+## Fine tune (2026-12-14, after the supervisor's review of the look pass)
+
+Three fixes from the supervisor and four review findings. Before = HEAD 4c84c4fa4 (the merged look pass), captured again
+in this session; after = the code of these commits (sunset frames: capture pass C, night frames: pass B; the one change
+between the two acts at sunset only). Same machine and settings as above; desktop GPU numbers only. RGB figures are sRGB code values, medians unless a mean is named.
+
+Sheets (left before, right after): `sunset_fill_before_after.jpg`, `lamp_glare_before_after.jpg`,
+`night_asphalt_before_after.jpg`, `fine_tune_low_night_before_after.jpg` (Low preset),
+`fine_tune_regression_before_after.jpg` (tod_tracks Bogaz day, sunset, night and Taksim night). In the last two, and in the
+last row of the asphalt sheet, the left frame is the look pass's own frame of the HEAD code (pass 8, 9 or the phone pass),
+not a new capture.
+
+### 1. Sunset: warm fill on the mosque and the shore houses (met, one point partly)
+
+No light was added. The fill is emission in materials that were already drawn: albedo x bounce colour x a shape term.
+
+| value | before | after |
+|---|---|---|
+| landmark.gdshader `bounce`, `bounce_level`, `bounce_height_m` | did not exist | defaults 0, 0, 10 m (off) |
+| Landmarks, quay mosque stone (M_Stone) `bounce` | none | 0.58, 0.57, 0.30 (linear) |
+| Landmarks `bounce_level` by night level | none | 1 at 0.3 (a sunset race), 0 by day and from 0.6 up (night) |
+| bogaz_waterfront.gdshader `bounce` | did not exist | default 0 (off) |
+| BogazWaterfront `SUNSET_BOUNCE` (sunset only) | none | 0.25, 0.21, 0.10 (linear) |
+| the same on painted boards | none | x the paint factor of the night wash: oxblood 2.5, blue-grey 0.93, ochre 0.74, off-white 0.5 |
+| TrackGrade Bogaz sunset ambient multiplier | 0.97, 1.0, 1.05 | 1.0, 1.0, 1.02 |
+
+Shape: stone = undersides 1, walls 0.78, tops 0.55; x 1.0 at the ground falling to 0.3 (1/e height 10 m); x the baked
+occlusion. Houses: painted walls 0.55 to 1.0 by facing, photo fronts 0.78, glass panes 0.08 of the bounce colour (not times the paint).
+The dome material and the Galata tower get none.
+
+| box | before | after |
+|---|---|---|
+| mosque frame, shaded wall, arch band | 59, 57, 71 | 104, 91, 80 |
+| mosque frame, shaded wall, low | 32, 28, 41 | 69, 59, 51 |
+| mosque frame, shaded cornice | 51, 52, 66 | 89, 79, 73 |
+| mosque frame, sunlit wall, arch band | 141, 94, 70 | 157, 110, 76 |
+| mosque frame, sunlit wall, low | 134, 86, 61 | 151, 105, 68 |
+| mosque frame, minaret shaft | 78, 79, 100 | 119, 109, 106 |
+| mosque frame, minaret base | 18, 19, 32 | 50, 43, 40 |
+| mosque frame, road in shade | 66, 59, 70 | 67, 59, 67 |
+| hero frame, minaret | 75, 77, 96 | 114, 105, 102 |
+| hero frame, mosque wall, lower | 67, 60, 71 | 116, 97, 81 |
+| hero frame, plinth | 16, 16, 29 | 46, 41, 36 |
+| hero frame, whole frame (mean) | 112.9, 96.4, 100.4 | 116.9, 99.2, 100.2 |
+| car34 frame, shore house, shaded bay panes | 133, 121, 116 | 154, 132, 120 |
+| car34 frame, shore house, white pilaster | 218, 182, 156 | 232, 204, 172 |
+| car34 frame, shore house, shaded boards | 29, 0, 0 | 47, 0, 0 |
+| car34 frame, shore house, sunlit boards | 110, 42, 23 | 124, 44, 24 |
+| tod_tracks frame, shore house front, darkest 30 % of the box | 3, 0, 0 | 22, 0, 0 |
+
+Sunlit to shaded wall, luma of the two arch bands: 1.81 -> 1.37. Hero frame clipped 3.56 -> 3.58 %. Sky and road are as
+before (sky box mean 122.6, 133.5, 184.4 -> 124.5, 134.9, 184.6: the box holds the minaret top).
+At night the bounce is off: the mosque wall boxes of the night frames are equal to the last digit (138.0, 120.2, 98.3).
+
+First try (pass A): stone 0.70, 0.60, 0.28 with a 0.45 floor over 12 m, houses 0.55, 0.47, 0.22. The wall ratio fell to
+1.31 and the white trim of the houses went pale: too flat, taken back to the values above.
+Pass B had the plain share on the painted boards too: the oxblood house front stayed near black in the tod_tracks
+frame (darkest 30 %: 3, 0, 0 -> 13, 0, 0). Pass C scales the boards' share to their paint, as the night wash already does.
+
+Partly, said plainly:
+- The fill has no sun side. It comes from below and from all around: a wrap from the sun's side would have missed
+  exactly the faces that needed it. So the sunlit faces rise too (arch band red 141 -> 157).
+- The shore house's oxblood boards are still dark in shade (47, 0, 0 against 124, 44, 24 in the sun; 22, 0, 0 at the
+  distance of the tod_tracks frame, where 27 % of the front box is still under luma 12, 32 % before). The paint itself is
+  dark and the fill is a share of the paint. Trim, panes and the board lines read: a dark red house, no longer a black one.
+- Grade finding: only the ambient multiplier moved (shade on the road 66, 59, 70 -> 67, 59, 67). The split tone of the
+  sunset (shadows 0.96, 0.99, 1.06) and the sky were left alone, as the supervisor asked. The clouds are still not
+  clearly warm underneath.
+
+### 2. Head lamp glare (met)
+
+lamp_glow.gdshader, head lamp only (one shared shader: every race car, every track):
+
+| value | before | after |
+|---|---|---|
+| quad half size `front_size_m` | 0.42 m | 0.34 m |
+| hot core | gain 1.6, 1/e radius 9 cm | gain 1.2, 1/e radius 3.4 cm (`front_core`, `front_core_tight`) |
+| halo | gain 0.35, 1/e radius 21 cm, out to 0.42 m | gain 0.07, 1/e radius 14 cm, gone at 0.34 m (`front_halo`) |
+| head halo gain by hour (Headlights `LENS_GAIN`, read in CarVisual._update_lamp_glow) | 1.0 always | sunset 0.45, night 1.0 |
+
+Tail lamp formula and gains: unchanged.
+
+car34 frames, box around the front end (1150, 480 to 1750, 760; 168000 px):
+
+| | before | after |
+|---|---|---|
+| night, pixels with all channels at 250 or more | 7353 | 2264 |
+| night, all channels at 235 or more | 14850 | 2870 |
+| night, near lamp box at the clip point | 41.9 % | 6.1 % |
+| sunset, all channels at 250 or more | 5891 | 2476 |
+| sunset, all channels at 235 or more | 13380 | 4651 |
+| sunset, near lamp box at the clip point | 54.1 % | 9.1 % |
+| whole frame at the clip point, night / sunset | 1.24 % / 2.17 % | 0.76 % / 1.59 % |
+
+What is still white is the lamp unit's own emission (the LED strips and the projector: car_materials.gd, not this lane)
+and, at sunset, the sunlit paint. The lamp unit's shape reads in both close views. The core sits at the mean position of
+the lamp mesh: in the close view it is a few centimetres beside the LED strip. In the gameplay view the rivals are seen
+from behind: their tail lamps are as before (red, lamp shape readable), so they were kept.
+
+### 3. Night asphalt (met in the close and low views, no change in the street frame)
+
+| value | before | after |
+|---|---|---|
+| wet_asphalt.gdshader `dry_micro` | did not exist | default 0 (off) |
+| TimeOfDay `road_dry_micro`, Bogaz night | none | 0.4 |
+| TimeOfDay `road_damp_patchiness`, Bogaz night (shader `damp_patchiness`) | 0.45 (the shader's own) | 0.62 |
+
+Between the wet patches the film is thinner (0.60 -> 0.44 of the wet patches' film: rougher and lighter), the mirror share
+is lower (0.55 -> 0.38 of theirs) and the scan's grain contrast, its normal tilt and the fine grain tilt are x 1.4. The wet
+patches, the pools, the mirror strength (0.8) and the film roughness (0.4) are untouched. TimeOfDay now writes
+`damp_patchiness` and `dry_micro` on every asphalt: 0.45 and 0 on every other track, the values the shader had.
+
+Grain = standard deviation of the luma minus its 9 px mean.
+
+| frame, box | luma | grain |
+|---|---|---|
+| hero night, near road left | 27.7 -> 29.4 | 6.92 -> 9.44 (+36 %) |
+| hero night, near road right | 16.5 -> 17.5 | 6.22 -> 7.88 (+27 %) |
+| mosque night, near road left | 21.0 -> 22.7 | 4.86 -> 6.94 (+43 %) |
+| mosque night, near road right | 18.2 -> 19.4 | 4.26 -> 6.08 (+43 %) |
+| car34 night, near road left | 13.3 -> 14.7 | 7.71 -> 9.98 (+29 %) |
+| gameplay night, headlight pool (3 s after GO, motion blur) | 57.2 -> 55.5 | 19.79 -> 21.54 (+9 %) |
+| tod_tracks night, headlight pool (low camera) | 74.2 -> 77.1 | 22.95 -> 31.99 (+39 %) |
+| street night, sheen under the restaurant lamps | 92.2 -> 92.4 | 2.71 -> 2.72 |
+
+Road half at the clip point: street 1.06 -> 0.98 %, gameplay 0.15 -> 0.14 %, mosque 1.70 -> 1.69 %, hero 1.80 -> 1.76 %.
+No mirror came back.
+Partly: in the street frame nothing changes. The road under the restaurant lamps there is a smooth warm sheen 10 to
+20 m from the camera; its film did not move with the new values (which is what a wet patch does) and at that distance
+the scan's grain is below a pixel. In the gameplay frame the step is small because the frame is motion-blurred.
+Not checked: the grain in motion at racing speed (captures are stills).
+
+### Review findings
+
+- Night restaurant row (partly): BogazWaterfront `FRONT_LIGHT` night, gain / warmth 0.7 / 0.5 -> 0.6 / 0.3. Gameplay
+  frame block: saturation 0.438 -> 0.413, at the clip point 11.15 -> 10.93 %, mean 126, 97, 77 -> 127, 101, 82. Street frame
+  block: saturation 0.491 -> 0.481, at the clip point 12.65 -> 11.41 %. The step is small because this table reaches the
+  lit windows only. The amber that is left is lamp light on awnings, umbrellas and wood: the shop lights of
+  street_fronts.gd (WARM 1.0, 0.66, 0.36), another owner's file.
+- Low preset, night road (done for the lamp streaks): the Low road's own lamp streaks now take the track's `lamp_glint`
+  share too (one shader line; Bogaz night 0.3, every other track 1 = as before). tod_tracks night with
+  `--preset=low --phone-profile`: road half at the clip point 0.39 -> 0.00 %, at luma 180 or more 2.46 -> 0.88 %, 99th
+  percentile of the luma 234 -> 171, road half mean 67, 57, 52 -> 54, 49, 47. Not done: the split tone on Low (the post
+  pass is hidden there: post_fx.gd, another owner's file) and the pale Low day road (not looked at in this fine tune).
+- Pins: new `game/tests/test_bogaz_look_pins.gd` (6 tests): TimeOfDay.track_headlights rows, the beam a race builds per
+  track, the lens glare by hour, the neutral defaults of the uniforms the look added (wet_asphalt, post_grade,
+  photo_facade, storefront_glass, landmark, bogaz_waterfront, day_sky, lamp_glow), the plain asphalt values every other
+  track gets, and the sunset-only bounce level.
+- Mirror shear and the rc=91 note: nothing done (not this lane's file; the runs of this session peaked at 1.75 to 2.97 GB).
+
+### Counters after the fine tune (tod_tracks "COUNTS", draws / prims)
+
+| frame | look pass (table above) | fine tune | change |
+|---|---|---|---|
+| Bogaz day | 174 / 365864 | 174 / 365010 | 0 % / -0.2 % |
+| Bogaz sunset | 183 / 362106 | 183 / 314286 | 0 % / -13.2 % |
+| Bogaz night | 189 / 365112 | 188 / 317940 | -0.5 % / -12.9 % |
+| Taksim night, 4 s | 276 / 284219 | 276 / 283407 | 0 % / -0.3 % |
+| Taksim night, 10 s | 260 / 318094 (pass 7) | 262 / 320496 | +0.8 % / +0.8 % |
+| Bogaz night, Low, phone profile | 141 / 233312 | 140 / 229242 | -0.7 % / -1.7 % |
+
+All within +3 %. The prims counter has two states from run to run on the same geometry (the look pass printed 315140
+and 318394 as well): the -13 % is that, not a saving. Nothing was added to the scene.
+Whole-frame means, look pass frame -> fine tune: Bogaz day 118.1, 113.1, 118.5 -> 118.0, 112.9, 118.4; sunset
+121.9, 102.0, 98.4 -> 121.7, 102.3, 97.6; night 53.5, 45.8, 47.7 -> 53.7, 46.7, 47.6; Taksim night at 4 s
+79.9, 53.3, 36.9 -> 80.9, 54.2, 37.7 (not darker; its fronts and road are as before).
+
+### Captures and tests of the fine tune
+
+Capture passes: 4 of the 6 allowed (before, A, B: benchmark sunset + night; C: benchmark sunset only, its change acts at
+sunset only). Plus the regression runs (tod_tracks Bogaz three hours, the sunset hour again after pass C, Taksim night at
+10 s and at 4 s) and one Low frame. Every run rc=0, errors=0. Peak working set 1.75 to 2.97 GB.
+Tests, headless, final code: every test file that references the touched areas (the 85 files the task's keyword grep
+finds, the new pins file among them, plus 8 car and perf files of the earlier list: 93 files), two runs:
+280 + 232 = 512 tests, 0 failed, exit code 0 each. Baseline on the untouched HEAD before the work (the 40 files of the earlier list): 233 tests, 0 failed. No
+existing test was edited: none pinned a value that changed. After the last change (the boards' share, one expression
+in bogaz_waterfront.gd) the 43 files that reference the Bogaz track ran again, the pins file among them: 224 tests,
+0 failed, exit code 0.
+
+Commits: b452bc175 head lamp glare, 6d71503fa sunset fill and grade, 457bc2f95 its boards follow-up, 39ed77cc5 night
+asphalt, e7920633a restaurant row, cda612fd5 Low lamp streaks, a865f6dc5 pins test.
+
+Of "What still looks wrong" above: the white headlight flare of the cars is fixed (2), the Low night road's lamp
+reflections are dimmer, the sunset asphalt in shade is less blue (66, 59, 70 -> 67, 59, 67). Still open: the clouds at sunset, the amber of
+the restaurant awnings (shop light colour, street_fronts.gd), the split tone and the pale day road on Low, the lamp post
+halo sprites, the purple glow under the car, the mirror shear, the quay steps under the mosque at night.
