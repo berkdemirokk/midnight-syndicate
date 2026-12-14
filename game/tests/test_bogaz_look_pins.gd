@@ -19,7 +19,7 @@ const DEFAULTS: Dictionary = {
 	"res://shaders/post_grade.gdshader": {"track_tone": "0.0", "track_shadow": "vec3(1.0)", "track_highlight": "vec3(1.0)", "track_saturation": "1.0"},
 	"res://world/street_fronts/photo_facade.gdshader": {"emit_gain": "1.0", "emit_warmth": "1.0"},
 	"res://world/street_fronts/storefront_glass.gdshader": {"emit_gain": "1.0", "emit_warmth": "1.0"},
-	"res://world/landmarks/landmark.gdshader": {"flood_ao": "1.0", "bounce": "vec3(0.0)", "bounce_level": "0.0"},
+	"res://world/landmarks/landmark.gdshader": {"lattice_m": "0.0", "flood_ao": "1.0", "bounce": "vec3(0.0)", "bounce_level": "0.0"},
 	"res://world/istanbul_bogaz/bogaz_waterfront.gdshader": {"bounce": "vec3(0.0)"},
 	"res://world/time_of_day/day_sky.gdshader": {"sunside_amount": "0.0", "glow_energy": "0.0", "cloud_sun_add": "0.5"},
 	"res://vehicles/lamp_glow.gdshader": {"front_size_m": "0.34", "front_core": "1.2", "front_halo": "0.07"},

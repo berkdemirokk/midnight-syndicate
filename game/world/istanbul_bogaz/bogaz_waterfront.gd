@@ -87,7 +87,8 @@ const WATER_LOOK: Dictionary = {
 		"horizon_colour": Color(0.5, 0.62, 0.74), "sun_colour": Vector3(1.4, 1.3, 1.1), "sun_sharp": 500.0, "blocker_glow": Vector3(0.3, 0.26, 0.2),
 		"chop_tile_m": 6.0, "chop_strength": 0.15, "ripple_lod": 3.0, "far_calm": 0.27, "octave_turn": 0.9, "patch_m": 240.0, "patch_calm": 0.45},
 	"sunset": {"deep_colour": Color(0.05, 0.12, 0.2), "shore_colour": Color(0.17, 0.18, 0.22), "zenith_colour": Color(0.17, 0.27, 0.52),
-		"horizon_colour": Color(0.7, 0.66, 0.68), "sun_colour": Vector3(3.2, 2.3, 1.3), "sun_sharp": 220.0, "streak_energy": 0.15,
+		"horizon_colour": Color(0.7, 0.66, 0.68), "sun_colour": Vector3(3.2, 2.3, 1.3), "sun_sharp": 220.0, "streak_energy": 0.06,
+		"chop_tile_m": 6.0, "chop_strength": 0.15, "ripple_lod": 3.0, "far_calm": 0.27, "octave_turn": 0.9, "patch_m": 240.0, "patch_calm": 0.45,  # the calm ripples of the day: the fine facets read as black, white and red pixel noise behind the railing of the first race
 		"blocker_glow": Vector3(0.2, 0.17, 0.13)},  # final production 2026-12-14: the orange horizon (0.98, 0.7, 0.44) turned the whole strait orange; the sky is warm on the sun's side only
 	"night": {"deep_colour": Color(0.012, 0.02, 0.04), "shore_colour": Color(0.02, 0.025, 0.04), "shore_top_m": 110.0, "zenith_colour": Color(0.05, 0.065, 0.11),
 		"horizon_colour": Color(0.16, 0.19, 0.27), "sun_colour": Vector3(0.32, 0.37, 0.5), "sun_sharp": 70.0, "streak_energy": 1.0,

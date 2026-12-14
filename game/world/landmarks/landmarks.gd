@@ -93,7 +93,7 @@ func setup(track: Track) -> void:
 		# bounce (2026-12-14, sunset): shaded stone read 59, 57, 71 against the sunset, courses and arches lost; warm, so the blue shade goes to a neutral stone grey
 		"M_Stone": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 2.2, "bounce": Vector3(0.58, 0.57, 0.30)},  # flood 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
 		"M_Dome": {"glow_color": Color(1.0, 0.88, 0.72)},
-		"M_Glass": {"glow_color": Color(1.0, 0.72, 0.42), "glow": 1.0},  # 2.6 of 1.0, 0.6, 0.24 clipped every window to yellow-white; 1.5 of 1.0, 0.78, 0.5 still read 255, 250, 211
+		"M_Glass": {"glow_color": Color(1.0, 0.72, 0.42), "glow": 1.0, "lattice": 0.42},  # 2.6 of 1.0, 0.6, 0.24 clipped every window to yellow-white; 1.5 of 1.0, 0.78, 0.5 still read 255, 250, 211
 		"M_Iron": {"glow_color": Color(1.0, 0.88, 0.72)},
 		"M_Paving": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 0.15}}  # 0.25: the quay steps clipped under the wall lights
 	night_tint = Vector3(1.0, 0.93, 0.84)
@@ -408,6 +408,7 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("glow", p.glow)
 	m.set_shader_parameter("flood", p.flood)
 	m.set_shader_parameter("course_m", float(p.get("course", 0.0)))
+	m.set_shader_parameter("lattice_m", float(p.get("lattice", 0.0)))
 	m.set_shader_parameter("flood_height_m", flood_height_m)
 	m.set_shader_parameter("flood_floor", flood_floor)
 	m.set_shader_parameter("flood_start", flood_start)

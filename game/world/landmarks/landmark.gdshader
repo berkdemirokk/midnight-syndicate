@@ -39,6 +39,10 @@ uniform float bounce_height_m : hint_range(1.0, 60.0) = 10.0;  // with the 0.3 f
 uniform float ao_strength : hint_range(0.0, 1.0) = 0.9;
 // Stone courses: a thin dark joint every course_m metres of height (0 = none), so big walls are not one flat sheet.
 uniform float course_m : hint_range(0.0, 4.0) = 0.0;
+// Leaded lattice of the arched windows: metres between the iron bars (0 = off). Without it every window of the mosque beside
+// the first race's start was one flat beige card. Panes differ a little; far away the bars melt into their mean, no shimmer.
+uniform float lattice_m : hint_range(0.0, 2.0) = 0.0;
+const float LATTICE_BAR = 0.085;  // half a bar, as a share of the cell
 
 varying float height_m;
 varying vec3 m_pos;
@@ -70,7 +74,17 @@ void fragment() {
 		rough_t = mix(1.0, texture(rough_tex, q.zy).r * w.x + texture(rough_tex, q.xz).r * w.y + texture(rough_tex, q.xy).r * w.z, tex_mix);
 	}
 	vec3 ao = mix(vec3(1.0), COLOR.rgb, ao_strength);
-	ALBEDO = base_color.rgb * tex * ao * joint;
+	float pane = 1.0;
+	if (lattice_m > 0.0) {
+		vec2 q = (abs(m_nrm.x) > abs(m_nrm.z) ? m_pos.zy : m_pos.xy) / lattice_m;
+		vec2 w = fwidth(q);
+		vec2 bar = smoothstep(vec2(0.5 - LATTICE_BAR) - w, vec2(0.5 - LATTICE_BAR) + w, abs(fract(q) - 0.5));
+		float far = smoothstep(0.35, 0.9, max(w.x, w.y));
+		vec2 cell = floor(q);
+		float tone = mix(0.5, 1.25, fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453));
+		pane = mix((1.0 - 0.94 * max(bar.x, bar.y)) * tone, 0.6, far);
+	}
+	ALBEDO = base_color.rgb * tex * ao * joint * pane;
 	// night: warm-white floods on pale stone (was the sodium gold 1.0, 0.74, 0.42: one flat orange toy, lead 2026-12-08)
 	// the floodlight wash only exists at night: at sunset (night 0.3) the sun lights the stone and shades its form
 	float flood_k = clamp((night - flood_start) / (1.0 - flood_start), 0.0, 1.0);
@@ -79,7 +93,7 @@ void fragment() {
 	ROUGHNESS = clamp(roughness * mix(1.0, rough_t * 1.3, tex_mix), 0.05, 1.0);
 	METALLIC = metallic;
 	float fl = flood * mix(flood_floor, 1.0, exp(-height_m / flood_height_m));  // grazing: brightest at the base
-	EMISSION = glow_color.rgb * (glow * night + fl * joint * pow(ao.r, flood_ao) * dot(tex, vec3(0.333)) * flood_k);
+	EMISSION = glow_color.rgb * (glow * night * pane + fl * joint * pow(ao.r, flood_ao) * dot(tex, vec3(0.333)) * flood_k);
 	// undersides 1, walls 0.78, tops 0.55
 	EMISSION += ALBEDO * bounce * (bounce_level * mix(0.55, 1.0, 0.5 - 0.5 * normalize(m_nrm).y) * mix(0.3, 1.0, exp(-height_m / bounce_height_m)) * ao.r);
 }

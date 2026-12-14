@@ -127,8 +127,8 @@ const TRACK_HOURS: Dictionary = {
 			"headlights": {"energy": 0.07, "range_m": 26.0, "cone_deg": 24.0, "edge": 1.8, "color": Color(1.0, 0.9, 0.74)},  # a fifth of the night beam: the low sun still lights the road
 			# Clouds golden with a blue-grey shade (peach over the blue read lavender), a little thinner than the stock sunset.
 			"sky": {"zenith_colour": Color(0.19, 0.27, 0.56), "horizon_colour": Color(0.60, 0.67, 0.82), "ground_colour": Color(0.25, 0.25, 0.28),
-				"sun_colour": Color(1.0, 0.86, 0.6), "sun_disk_cos": 0.99992, "sun_disk_energy": 20.0, "halo_energy": 0.1, "halo_power": 30.0,
-				"glow_energy": 0.35, "glow_power": 700.0, "band_energy": 0.0,
+				"sun_colour": Color(1.0, 0.86, 0.6), "sun_disk_cos": 0.99992, "sun_disk_energy": 20.0, "halo_energy": 0.16, "halo_power": 40.0,
+				"glow_energy": 0.8, "glow_power": 420.0, "band_energy": 0.0,  # 0.35 at 700: the disc was a hard white circle cut out of the sky
 				"sunside_colour": Color(0.9, 0.67, 0.38), "sunside_low": Color(0.9, 0.57, 0.27), "sunside_top": Color(0.92, 0.84, 0.62),  # 0.94 red clipped the band to 255 beside the sun
 				"sunside_amount": 1.0, "sunside_width": 4.0, "sunside_height": 0.3,
 				"haze_colour": Color(0.9, 0.72, 0.55), "haze_amount": 0.25, "haze_height": 0.035,
