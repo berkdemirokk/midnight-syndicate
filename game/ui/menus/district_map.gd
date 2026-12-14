@@ -268,7 +268,7 @@ func _detail_panel() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	panel.add_child(v)
-	_d_name = _label("", "slant", MSTheme.TYPE_TITLE, MSTheme.TEXT)
+	_d_name = _label("", "slant", MSTheme.TYPE_HEADING if MSTheme.phone else MSTheme.TYPE_TITLE, MSTheme.TEXT)  # phone: the 60 px name cost two body lines of the scroll below
 	_d_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_d_name)
 	_d_status = _label("", "tracked", MSTheme.TYPE_LABEL, MSTheme.MUTED)
@@ -410,8 +410,8 @@ func _refresh_detail() -> void:
 		_stat(_d_body, "district.defence", I18n.t("district.defence_now") if left <= 0 else I18n.t("district.defence_in") % left, MSTheme.RED if left <= 0 else MSTheme.TEXT)
 	else:
 		var row: HBoxContainer = _pair()
-		_stat(row, "district.rep", "%s / %s" % [RaceHUD.group_int(mini(rep, need)), RaceHUD.group_int(need)], MSTheme.GO if rep >= need else MSTheme.TEXT, float(rep) / float(maxi(need, 1)))
-		_stat(row, "district.qualifiers", "%d / %d" % [passed, q.size()], MSTheme.GO if passed >= q.size() else MSTheme.TEXT, float(passed) / float(maxi(q.size(), 1)))
+		_stat(row, "district.rep", "%s / %s" % [RaceHUD.group_int(mini(rep, need)), RaceHUD.group_int(need)], MSTheme.GO if rep >= need else MSTheme.TEXT, float(rep) / float(maxi(need, 1)), MSTheme.TYPE_BODY if MSTheme.phone else MSTheme.TYPE_HEADING)
+		_stat(row, "district.qualifiers", "%d / %d" % [passed, q.size()], MSTheme.GO if passed >= q.size() else MSTheme.TEXT, float(passed) / float(maxi(q.size(), 1)), MSTheme.TYPE_BODY if MSTheme.phone else MSTheme.TYPE_HEADING)
 	match st:
 		DistrictCatalog.STATUS_OWNED:
 			_note(I18n.t("district.note.owned"), MSTheme.GOLD)

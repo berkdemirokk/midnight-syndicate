@@ -12,7 +12,9 @@
  },
  "country_names": {
   "en": "Monaco",
-  "tr": "Monako"
+  "tr": "Monako",
+  "es": "Mónaco",
+  "ca": "Mònaco"
  },
  "languages": [
   "en",

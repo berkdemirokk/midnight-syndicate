@@ -58,8 +58,13 @@ func test_featured_name_whole_and_districts_clear_of_nav() -> void:
 	if fname != null:
 		fname.text = "Istanbul Championship Grand Final"
 		await frames(2)
-		check(fname.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and not fname.clip_text, "the featured name is trimmed")
-		check(fname.get_line_count() <= fname.max_lines_visible, "the featured name needs %d lines" % fname.get_line_count())
+		# 2026-12-14 (UI audit 10): the name is ONE line that shrinks to the card column; a second line grew up over the car.
+		# It ellipsizes only below the shrink floor, so the card stays within its column at any language.
+		check(fname.clip_text and fname.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "the featured name ellipsizes as the last resort")
+		check(fname.get_line_count() == 1, "the featured name needs %d lines" % fname.get_line_count())
+		var fpx: int = fname.get_theme_font_size("font_size")
+		var fits: bool = fname.get_theme_font("font").get_string_size(fname.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x <= fname.size.x + 1.0
+		check(fits or fpx <= int(float(fname.get_meta("base_px")) * 0.7), "the featured name shrank to its column (%d px)" % fpx)
 	var dist: Control = menu.find_child("Districts", true, false) as Control
 	var nav: Control = menu.find_child("Menu", true, false) as Control
 	if dist != null and nav != null and dist.visible:

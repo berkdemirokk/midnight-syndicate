@@ -480,15 +480,17 @@ func _build_foreground() -> void:
 	_f_caption = MSTheme.make_label("", "tracked", MSTheme.px(15), MSTheme.ACCENT)
 	cap_row.add_child(_f_caption)
 	card.add_child(cap_row)
-	_f_name = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL, true)
+	_f_name = MSTheme.make_label("", "display", MSTheme.px(30), MSTheme.PEARL, true, true)  # one line, shrunk to the column: two lines grew up over the car
 	_f_name.name = "FeaturedName"
-	_f_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_f_name.max_lines_visible = 2
+	_f_name.clip_text = true
+	_f_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_f_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT  # right-aligned: clear of the car's front wheel
 	card.add_child(_f_name)
 	_f_meta = MSTheme.make_label("", "tracked", MSTheme.px(18), MSTheme.TITANIUM, true)
 	_f_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_f_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_f_meta.max_lines_visible = 2
+	_f_meta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	card.add_child(_f_meta)
 	var rew := HBoxContainer.new()
 	rew.add_theme_constant_override("separation", MSTheme.px(16))
@@ -669,6 +671,7 @@ func _tile(parent: Container, key: String, icon: String, handler: Callable, h: f
 	rule.anchor_bottom = 1.0
 	rule.offset_top = -1.0
 	b.add_child(rule)
+	b.resized.connect(_fit_nav)
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.pressed.connect(handler)
 	MSTheme.press_feedback(b)
@@ -676,6 +679,25 @@ func _tile(parent: Container, key: String, icon: String, handler: Callable, h: f
 	_nav_btns.append(b)
 	_text_nodes.append([b, key])
 	return b
+
+
+## The four nav entries share one size, stepped down until the longest (PERSECUCIÓN POLICIAL) fits its row, so it
+## never runs on over the car and the list keeps one typographic size.
+func _fit_nav() -> void:
+	var base: int = MSTheme.px(34)
+	var px: int = base
+	for b: Button in [_career_btn, _quick_btn, _garage_btn, _pursuit_btn]:
+		if b == null or b.size.x <= 0.0:
+			continue
+		var font: Font = b.get_theme_font("font")
+		var avail: float = b.size.x - float(MSTheme.px(30 + 20 + 10 + 8))  # icon, gap, left margin, air
+		var own: int = base
+		while own > int(base * 0.6) and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, own).x > avail:
+			own -= 1
+		px = mini(px, own)
+	for b: Button in [_career_btn, _quick_btn, _garage_btn, _pursuit_btn]:
+		if b != null:
+			b.add_theme_font_size_override("font_size", px)
 
 
 ## Elements fade in and rise, staggered. Runs one frame late so anchored panels have their final size and position.
@@ -815,6 +837,7 @@ func _refresh_text() -> void:
 		elif n is Label:
 			(n as Label).text = I18n.t(pair[1])
 	_hint.text = I18n.t("menu.drag_hint")
+	_fit_nav()
 	_districts_title.text = I18n.t("menu.districts")
 	_version.text = I18n.t("menu.version") % str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 	if not BuildInfo.tag().is_empty():

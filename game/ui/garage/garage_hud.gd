@@ -527,7 +527,7 @@ func _build_identity(ins: Vector4) -> void:
 	_brand_tag.custom_minimum_size = Vector2(MSTheme.px(left_w()), 0.0)
 	_brand.add_child(_brand_tag)  # inside the badge: no extra row gap
 
-	# class and ownership as plain text behind a red slanted tick: no pill, no frame
+	# class and ownership as plain text behind an Acid Lime tick: no pill, no frame
 	var class_row := HBoxContainer.new()
 	class_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	class_row.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
@@ -536,8 +536,8 @@ func _build_identity(ins: Vector4) -> void:
 	tick.custom_minimum_size = Vector2(float(MSTheme.px(5)), float(MSTheme.px(26)))
 	tick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	tick.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tsb: StyleBoxFlat = _plain(MSTheme.PEARL)
-	tsb.skew = Vector2(-0.35, 0.0)
+	var tsb: StyleBoxFlat = _plain(MSTheme.ACCENT)  # Acid Lime, leaning forward like the brand blade (a "\" lean read as a stray glyph)
+	tsb.skew = Vector2(0.22, 0.0)
 	tick.add_theme_stylebox_override("panel", tsb)
 	class_row.add_child(tick)
 	_class_badge = MSTheme.make_label("S", "slant", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.PEARL)
@@ -1120,6 +1120,7 @@ func go_screen(screen: String, animate: bool = true) -> void:
 	if not _state.is_empty():
 		_refresh_car(_state)
 	_fit_stat_labels.call_deferred()  # the head's width differs per screen
+	_fit_page_scroll.call_deferred()
 	if changed and animate and is_inside_tree():
 		var target: Control = _panel if sub else (_entries if screen == "garage" else null)
 		if target != null:
@@ -1137,6 +1138,20 @@ func go_screen(screen: String, animate: bool = true) -> void:
 	if changed:
 		screen_changed.emit(screen)
 		_refit_camera()
+
+
+## Phone: the page area is 4 upgrade rows tall; a taller page (paint: swatches plus the FINISH row) gets the room the
+## screen has below the panel head, and only scrolls when even that is not enough. The FINISH row was cut off below 524 px.
+func _fit_page_scroll() -> void:
+	var sc: ScrollContainer = find_child("PageScroll", true, false) as ScrollContainer
+	var page: Control = _pages.get(_screen) as Control
+	if sc == null or page == null or _panel == null or not is_inside_tree():
+		return
+	var col: Control = sc.get_parent() as Control
+	sc.custom_minimum_size.y = PAGE_H_PHONE
+	var others: float = col.get_combined_minimum_size().y - PAGE_H_PHONE
+	var room: float = size.y - _panel.position.y - others - MSTheme.safe_insets().w - float(MSTheme.px(MSTheme.SP_L))
+	sc.custom_minimum_size.y = clampf(page.get_combined_minimum_size().y, PAGE_H_PHONE, maxf(PAGE_H_PHONE, room))
 
 
 ## First upgrade row that is not maxed: its gain is what the stat bars preview on entering the upgrades screen.
@@ -1382,16 +1397,16 @@ func _upgrade_card(part: String) -> Button:
 	part_name.clip_text = true  # a long ES/CA part name ends in an ellipsis instead of widening the row past the panel
 	part_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	part_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	part_name.resized.connect(_fit_part_name.bind(part_name))
 	name_row.add_child(part_name)
-	var badge := Panel.new()  # first-upgrade tutorial: a red slanted tick beside the name of the lit row (phone)
-	badge.custom_minimum_size = Vector2(float(MSTheme.px(6)), float(MSTheme.px(24)))
+	var badge := Panel.new()  # first-upgrade tutorial: an Acid Lime bar in front of the name of the lit row (phone)
+	badge.custom_minimum_size = Vector2(float(MSTheme.px(5)), float(MSTheme.px(24)))
 	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bsb: StyleBoxFlat = _plain(MSTheme.PEARL)
-	bsb.skew = Vector2(-0.35, 0.0)
-	badge.add_theme_stylebox_override("panel", bsb)
+	badge.add_theme_stylebox_override("panel", _plain(MSTheme.ACCENT))
 	badge.visible = false
 	name_row.add_child(badge)
+	name_row.move_child(badge, 0)  # left of the name, aligned with it: beside the price it read as a stray "\"
 	mid.add_child(name_row)
 	var lvl_row := HBoxContainer.new()
 	lvl_row.add_theme_constant_override("separation", MSTheme.px(8))
@@ -1442,7 +1457,7 @@ func _upgrade_card(part: String) -> Button:
 	card.mouse_entered.connect(func() -> void: preview_requested.emit(part))
 	card.button_down.connect(func() -> void: preview_requested.emit(part))
 	card.mouse_exited.connect(func() -> void: preview_requested.emit(""))  ## the gain leaves with the pointer
-	_rows[part] = {"pips": pip_list, "price": price, "buy": card, "delta": delta, "level": lvl_label, "cta": cta, "icon": icon, "badge": badge, "edge": edge}
+	_rows[part] = {"pips": pip_list, "price": price, "buy": card, "delta": delta, "level": lvl_label, "cta": cta, "icon": icon, "badge": badge, "edge": edge, "name": part_name}
 	return card
 
 
@@ -1902,6 +1917,7 @@ func _refresh_parts(state: Dictionary) -> void:
 		(row["badge"] as Control).visible = MSTheme.phone
 		(row["badge"] as CanvasItem).modulate.a = 1.0 if lit else 0.0
 		(row["icon"] as CanvasItem).modulate = MSTheme.PEARL if lit else MSTheme.TITANIUM
+		_fit_part_name(row["name"] as Label)
 		var lvl: int = int(levels.get(part, 0))
 		var pips: Array = row["pips"]
 		for i: int in pips.size():
@@ -1926,6 +1942,13 @@ func _refresh_parts(state: Dictionary) -> void:
 			price.add_theme_color_override("font_color", MSTheme.GOLD if bool(afford.get(part, true)) else MSTheme.DANGER)
 			delta.text = _part_delta(part, state)
 		(cta.get_parent() as Control).visible = cta.text != ""
+
+
+## A part name (NEUMÁTICOS, PNEUMÀTICS) shrinks to the width its row gives it (ellipsis only below 60 %), so the price and BUY keep theirs.
+func _fit_part_name(lab: Label) -> void:
+	if not lab.has_meta("base_px"):
+		lab.set_meta("base_px", lab.get_theme_font_size("font_size"))
+	_shrink_to_fit(lab, int(lab.get_meta("base_px")), lab.size.x)
 
 
 ## First-ten-minutes guided upgrade (ROADMAP step 7): until any car owns an upgrade, the cheapest part the player can

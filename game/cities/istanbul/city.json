@@ -19,11 +19,15 @@
  },
  "tagline": {
   "en": "The free career: eight tracks from the Bosphorus to Nisantasi",
-  "tr": "Ücretsiz kariyer: Boğaz'dan Nişantaşı'na sekiz pist"
+  "tr": "Ücretsiz kariyer: Boğaz'dan Nişantaşı'na sekiz pist",
+  "es": "La carrera gratis: ocho circuitos del Bósforo a Nişantaşı",
+  "ca": "La carrera gratuïta: vuit circuits del Bòsfor a Nişantaşı"
  },
  "languages": [
   "tr",
-  "en"
+  "en",
+  "es",
+  "ca"
  ],
  "availability": "available",
  "entitlement": {
@@ -39,7 +43,9 @@
    "state": "playable",
    "names": {
     "en": "Neon Wharf Loop",
-    "tr": "Neon Rıhtım Turu"
+    "tr": "Neon Rıhtım Turu",
+    "es": "Circuito del Muelle de Neón",
+    "ca": "Circuit del Moll de Neó"
    }
   },
   {
@@ -48,7 +54,9 @@
    "state": "playable",
    "names": {
     "en": "Bosphorus Shore",
-    "tr": "Boğaz Sahil"
+    "tr": "Boğaz Sahil",
+    "es": "Costa del Bósforo",
+    "ca": "Costa del Bòsfor"
    }
   },
   {
@@ -57,7 +65,9 @@
    "state": "playable",
    "names": {
     "en": "Maslak",
-    "tr": "Maslak"
+    "tr": "Maslak",
+    "es": "Maslak",
+    "ca": "Maslak"
    }
   },
   {
@@ -66,7 +76,9 @@
    "state": "playable",
    "names": {
     "en": "Karaköy – Galata",
-    "tr": "Karaköy – Galata"
+    "tr": "Karaköy – Galata",
+    "es": "Karaköy – Gálata",
+    "ca": "Karaköy – Gàlata"
    }
   },
   {
@@ -75,7 +87,9 @@
    "state": "playable",
    "names": {
     "en": "Yildirim",
-    "tr": "Yıldırım"
+    "tr": "Yıldırım",
+    "es": "Yıldırım",
+    "ca": "Yıldırım"
    }
   },
   {
@@ -84,7 +98,9 @@
    "state": "playable",
    "names": {
     "en": "Dolapdere",
-    "tr": "Dolapdere"
+    "tr": "Dolapdere",
+    "es": "Dolapdere",
+    "ca": "Dolapdere"
    }
   },
   {
@@ -93,7 +109,9 @@
    "state": "playable",
    "names": {
     "en": "Taksim",
-    "tr": "Taksim"
+    "tr": "Taksim",
+    "es": "Taksim",
+    "ca": "Taksim"
    }
   },
   {
@@ -102,7 +120,9 @@
    "state": "playable",
    "names": {
     "en": "Nisantasi",
-    "tr": "Nişantaşı"
+    "tr": "Nişantaşı",
+    "es": "Nişantaşı",
+    "ca": "Nişantaşı"
    }
   }
  ],

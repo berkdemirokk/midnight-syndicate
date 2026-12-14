@@ -12,7 +12,9 @@
  },
  "country_names": {
   "en": "Italy",
-  "tr": "İtalya"
+  "tr": "İtalya",
+  "es": "Italia",
+  "ca": "Itàlia"
  },
  "languages": [
   "en",
