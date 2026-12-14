@@ -770,3 +770,53 @@ func test_go_keeps_a_saved_car_mounted_view() -> void:
 	_cam.set_mode(ChaseCamera.Mode.ORBIT)
 	check(_cam.mode == ChaseCamera.Mode.ORBIT, "ORBIT is kept for the finish")
 	await _finish()
+
+
+## Owner 2026-12-14: a frame at 82 km/h and one at 173 km/h looked the same. The near chase must open its lens and sink by a
+## visible step between them, at real speeds and not only near the top; the Steady style does the same, gentler.
+func test_speed_changes_the_picture_where_the_race_is_driven() -> void:
+	_rig(true)
+	_cam.apply_view("near")
+	await _settle()
+	_cam.set_physics_process(false)
+	_car.set_physics_process(false)
+	var old_style: String = Settings.camera_style
+	var step: Dictionary = {}
+	for style: String in ["dynamic", "steady"]:
+		Settings.camera_style = style
+		var lens: Array[float] = []
+		var high: Array[float] = []
+		for kmh: float in [0.0, 60.0, 82.0, 120.0, 173.0, 200.0, 230.0]:
+			_car.speed_kmh = kmh
+			_cam.snap()
+			lens.append(_cam.compute_base_fov())
+			high.append(_cam._chase_height())
+		for i: int in range(1, lens.size()):
+			check(lens[i] > lens[i - 1] and high[i] < high[i - 1], "%s: lens or height does not follow speed at step %d" % [style, i])
+		step[style] = lens[4] - lens[2]
+		metric("%s_lens_82_to_173_deg" % style, snappedf(step[style], 0.01))
+		metric("%s_sink_m" % style, snappedf(high[0] - high[-1], 0.001))
+	Settings.camera_style = old_style
+	check(step["dynamic"] > 7.0, "82 to 173 km/h opens the lens only %.1f deg" % step["dynamic"])
+	check(step["steady"] > 2.0 and step["steady"] < step["dynamic"] * 0.7, "steady style: %.1f deg, not a gentler version" % step["steady"])
+	await _finish()
+
+
+func test_upshift_nudges_the_camera_and_dies_out() -> void:
+	_rig(true)
+	await _settle()
+	_driver.enabled = false
+	_cam.set_physics_process(false)
+	_car.set_physics_process(false)
+	_car.speed_kmh = 120.0
+	_car.gear = 2
+	_cam.snap()
+	var before: float = _cam._goal_offset().x
+	_car.gear = 3
+	_cam._sample_vehicle_motion(1.0 / 60.0)
+	check(_cam.shift_kick == 1.0 and _cam._goal_offset().x > before + 0.15, "an up-shift does not push the camera back")
+	_car.gear = 2
+	_cam._update_feel(1.0)
+	_cam._sample_vehicle_motion(1.0 / 60.0)
+	check(_cam.shift_kick < 0.01, "the nudge is still there after a second, or a down-shift gives one (%.3f)" % _cam.shift_kick)
+	await _finish()

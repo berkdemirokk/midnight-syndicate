@@ -139,3 +139,34 @@ func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
 	var s_wet: float = wet._pool_mat.get_shader_parameter("strength")
 	check(s_dry < s_wet * 0.5, "dry pool strength %.2f not far below wet %.2f" % [s_dry, s_wet])
 	await cleanup([dry, wet])
+
+
+## Grit and dust that rush past at speed (2026-12-14): the player's car only, nothing at town speed, off on the gentle settings.
+func test_road_flecks_show_only_at_speed_and_only_for_the_player() -> void:
+	check(RoadFlecks.amount_for(90.0) == 0.0 and RoadFlecks.amount_for(200.0) == 1.0, "flecks must start above town speed and be full at 200 km/h")
+	var old_style: String = Settings.camera_style
+	var old_motion: String = Settings.reduced_motion
+	Settings.camera_style = "dynamic"
+	Settings.reduced_motion = "high"
+	for rival: bool in [false, true]:
+		var car := ArcadeCar.new()
+		car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
+		var fx := CarFx.new()
+		fx.lamp_pools = rival
+		car.add_child(fx)
+		add(car)
+		car.set_physics_process(false)
+		await frames(2)
+		check((fx.flecks != null) == not rival, "flecks on the wrong car (rival=%s)" % rival)
+		if fx.flecks != null:
+			check(not fx.flecks.visible, "flecks drawn while the car stands")
+			car.speed_kmh = 180.0
+			fx.flecks._process(0.016)
+			check(fx.flecks.visible, "no flecks at 180 km/h")
+			Settings.camera_style = "steady"
+			fx.flecks._process(0.016)
+			check(not fx.flecks.visible, "flecks drawn on the Steady camera style")
+			Settings.camera_style = "dynamic"
+		await cleanup([car])
+	Settings.camera_style = old_style
+	Settings.reduced_motion = old_motion
