@@ -21,6 +21,8 @@ const TRI_LOD2_MAX: int = 7000
 const MAX_MATERIALS_LOD0: int = 15  ## lead allowed M_Pillar on top of the brief's 14
 const MAX_DRAW_OBJECTS_LOD0: int = 20
 const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
+const GLB: String = "res://assets/vehicles/noctra_sable/noctra_sable_lod%d.glb"
+const LOCK_DEG: float = 32.0  ## steer_angle_low_deg of specs/noctra_sable.tres
 
 var _spawned: Array[Node] = []
 
@@ -333,3 +335,106 @@ func test_mirror_lod3_copies_lod2_and_lod3() -> void:
 	check(not car.get_mirror_lod().visible, "a forced LOD3 is reflected by the regular LOD3 alone")
 	await cleanup(_spawned)
 	_spawned.clear()
+
+
+## Triangles (three points each) of one node of a LOD file in car space, of one material when it is named.
+func _faces(lod: int, node_name: String, mat: String = "") -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var root: Node = (load(GLB % lod) as PackedScene).instantiate()
+	var mi: MeshInstance3D = root.find_child(node_name, true, false) as MeshInstance3D
+	for s: int in (mi.mesh.get_surface_count() if mi != null else 0):
+		if mat != "" and mi.mesh.surface_get_material(s).resource_name != mat:
+			continue
+		var arrays: Array = mi.mesh.surface_get_arrays(s)
+		var verts: PackedVector3Array = _to_root(mi, root) * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		for i: int in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array):
+			out.append(verts[i])
+	root.free()
+	return out
+
+
+func _solid(faces: PackedVector3Array) -> TriangleMesh:
+	var tm := TriangleMesh.new()
+	tm.create_from_faces(faces)
+	return tm
+
+
+## CAR-03 (2026-12-14): the arch liners were open tubes, one looked through the car at the opposite wheel. Every well has
+## an inner wall, and a front tyre at full lock stays clear of it (3 cm for the lean of the body over its wheels).
+func test_wheel_wells_are_closed_and_clear_the_tyre() -> void:
+	var wall_x: float = 0.0  # the front wall in LOD0
+	for lod: int in 3:
+		var dark: PackedVector3Array = _faces(lod, "trim", "M_Trim")
+		if lod == 0:
+			dark.append_array(_faces(0, "underbody"))
+		var tm: TriangleMesh = _solid(dark)
+		for side: float in [1.0, -1.0]:
+			for axle: Array in [[FRONT_AXLE_M, 0.345], [-FRONT_AXLE_M, REAR_RADIUS_M]]:
+				var open: int = 0
+				for deg: int in range(-30, 211, 15):
+					for r: float in [0.1, 0.25, float(axle[1]) + 0.02]:
+						var dir := Vector2.from_angle(deg_to_rad(deg)) * r
+						var hit: Dictionary = tm.intersect_ray(Vector3(1.2 * side, float(axle[1]) + dir.y, float(axle[0]) + dir.x), Vector3(-side, 0.0, 0.0))
+						if hit.is_empty() or (hit["position"] as Vector3).x * side < 0.45:
+							open += 1
+						elif lod == 0 and float(axle[0]) > 0.0 and r < 0.2:
+							wall_x = maxf(wall_x, (hit["position"] as Vector3).x * side)
+				check(open == 0, "LOD%d: %d of 51 sight lines pass through the well at x %+.0f z %.2f" % [lod, open, side, axle[0]])
+	var reach: float = 9.0
+	var hub := Vector3(0.85, 0.345, FRONT_AXLE_M)
+	for lock: float in [-LOCK_DEG, LOCK_DEG]:
+		for p: Vector3 in _faces(0, "wheel_FL"):
+			reach = minf(reach, (Basis(Vector3.UP, deg_to_rad(lock)) * (p - hub) + hub).x)
+	metric("front_well", {"wall_x": snappedf(wall_x, 0.001), "tyre_at_lock_x": snappedf(reach, 0.001)})
+	check(wall_x > 0.0 and wall_x <= reach - 0.03, "front well wall at x %.3f, the tyre at full lock reaches x %.3f" % [wall_x, reach])
+
+
+## CAR-02 (2026-12-14): the splitter was a flat slab whose ends hung 5 to 12 cm under the bumper corners. Wherever it is
+## seen from below, the paint follows within 3.5 cm.
+func test_splitter_follows_the_bumper_edge() -> void:
+	for lod: int in 3:
+		var trim: TriangleMesh = _solid(_faces(lod, "trim", "M_Trim"))
+		var paint: TriangleMesh = _solid(_faces(lod, "body", "M_Paint"))
+		var found: int = 0
+		var worst: float = 0.0
+		for side: float in [1.0, -1.0]:
+			for x: float in [0.0, 0.2, 0.4, 0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9]:
+				for z: float in [2.05, 2.1, 2.15, 2.2]:
+					var from := Vector3(x * side, -0.5, z)
+					var t: Dictionary = trim.intersect_ray(from, Vector3.UP)
+					var b: Dictionary = paint.intersect_ray(from, Vector3.UP)
+					if t.is_empty() or b.is_empty() or (t["position"] as Vector3).y > (b["position"] as Vector3).y:
+						continue
+					found += 1
+					worst = maxf(worst, (b["position"] as Vector3).y - (t["position"] as Vector3).y)
+		metric("splitter_gap_lod%d" % lod, {"points": found, "worst_m": snappedf(worst, 0.001)})
+		check(found >= 20, "LOD%d: the splitter covers only %d of 88 points under the nose" % [lod, found])
+		check(worst <= 0.035, "LOD%d: the splitter hangs %.3f m under the bumper" % [lod, worst])
+
+
+## CAR-04 (2026-12-14): the painted arch lip stood up past the front fenders as splinters, and the painted flanks of the
+## grille struts showed as two pale combs between the louvres.
+func test_no_paint_splinters_at_the_front() -> void:
+	for lod: int in 3:
+		var faces: PackedVector3Array = _faces(lod, "body", "M_Paint")
+		var paint: TriangleMesh = _solid(faces)
+		for side: float in [1.0, -1.0]:
+			for z: float in [1.26, 1.30, 1.34, 1.38, 1.42, 1.46]:  # just above the fender edge over the wheel
+				var hit: Dictionary = paint.intersect_ray(Vector3(1.2 * side, 0.797, z), Vector3(-side, 0.0, 0.0))
+				check(hit.is_empty() or (hit["position"] as Vector3).x * side < 0.87, "LOD%d: paint stands above the fender at z %.2f" % [lod, z])
+		var flanks: int = 0
+		for i: int in range(0, faces.size(), 3):
+			var c: Vector3 = (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+			if absf(c.x) > 0.40 and absf(c.x) < 0.50 and c.y > 0.10 and c.y < 0.32 and c.z > 1.9:
+				flanks += int(absf((faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i]).normalized().x) > 0.5)
+		check(flanks == 0, "LOD%d: %d painted strut flanks inside the grille" % [lod, flanks])
+
+
+## CAR-08 (2026-12-14): the exhaust was a 3 cm deep frame. It is a pipe: metal standing clear of the wall, dark inside.
+func test_exhaust_is_a_pipe() -> void:
+	var box := AABB(_faces(0, "exhaust")[0], Vector3.ZERO)
+	for p: Vector3 in _faces(0, "exhaust"):
+		box = box.expand(p)
+	var bore: Dictionary = _solid(_faces(0, "trim", "M_Trim")).intersect_ray(Vector3(0.0, box.get_center().y, -3.0), Vector3.BACK)
+	check(box.size.z >= 0.07, "the exhaust is only %.3f m deep" % box.size.z)
+	check(not bore.is_empty() and (bore["position"] as Vector3).z - box.position.z >= 0.06, "the exhaust has no dark bore")

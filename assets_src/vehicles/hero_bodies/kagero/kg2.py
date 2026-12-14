@@ -9,7 +9,7 @@ from mathutils import Vector
 
 import parts as PP
 from parts import new_object, rounded_rect, box, ellipsoid
-from kagero_parts import (orient_out, offset_poly, point_in_poly, resample, ensure_ccw, slab_plan, sweep, poly_tube,
+from kagero_parts import (orient_out, offset_poly, point_in_poly, resample, ensure_ccw, sweep, poly_tube,
                           ribbon_on_side)
 
 NOSE_Y, TAIL_Y = -2.25, 2.06
@@ -413,11 +413,15 @@ def build_nose(surf, mats):
     opening(bm, prf, MOUTH, 0.30, 0.016, 0.010)
     for sx in (1.0, -1.0):
         opening(bm, prf, [(sx * x, z) for (x, z) in CORNER_VENT], 0.16, 0.012, 0.008, back_k=0.85)
-    # body-colour struts split the mouth into a centre intake and two angled side intakes (the sheet's front)
+    # body-colour struts split the mouth into a centre intake and two angled side intakes (the sheet's front). Only the
+    # face is paint, and they end ahead of the louvres: the blades cut lit paint flanks into two pale saw-tooth combs
     bm_p = bmesh.new()
     for sx in (1.0, -1.0):
-        bar(bm_p, prf, sx * 0.45, 0.060, 0.13, 0.385, 0.0, 0.16, 0)
-    out.append(new_object("MouthStruts", bm_p, [mats["M_Paint"]], smooth=False))
+        bar(bm_p, prf, sx * 0.45, 0.060, 0.13, 0.385, 0.0, 0.055, 0)
+    bm_p.normal_update()
+    for f in bm_p.faces:
+        f.material_index = 0 if f.normal.y < -0.5 else 1
+    out.append(new_object("MouthStruts", bm_p, [mats["M_Paint"], mats["M_Trim"]], smooth=False))
     out.append(new_object("Mouth", bm, [mats["M_Trim"], mats["M_Trim"]]))
     bm = bmesh.new()
     # r10: angled louvres (the r9 deep honeycomb, hex_deep, read as a lit checkerboard under the studio lights)
@@ -441,19 +445,39 @@ def build_nose(surf, mats):
         tube_path(bm_l, prf, [(sx * x, z) for (x, z) in BROW], 0.012, -0.013, 0, k=5)
         tube_path(bm_l, prf, [(sx * BLADE_X, BLADE_Z[0] + 0.004), (sx * BLADE_X, BLADE_Z[1] - 0.004)], 0.012, -0.012, 0, k=5)
         opening(bm_o, prf, [(sx * BLADE_X + dx, z) for (dx, z) in BLADE_CUT], 0.022, 0.006, 0.003, back_k=1.0)
-        # fang: a carbon blade hanging from the lower bumper under the corner intake
-        plate_unit(bm, prf, [(sx * 0.690, 0.222), (sx * 0.800, 0.222), (sx * 0.735, 0.100)] if sx > 0 else
-                   [(sx * 0.800, 0.222), (sx * 0.690, 0.222), (sx * 0.735, 0.100)][::1], [(0.0, 0.0, 0), (0.016, 0.0, 0)])
+        # fang: a carbon blade from the corner intake down to the splitter
+        plate_unit(bm, prf, [(sx * 0.690, 0.222), (sx * 0.800, 0.222), (sx * 0.735, 0.155)] if sx > 0 else
+                   [(sx * 0.800, 0.222), (sx * 0.690, 0.222), (sx * 0.735, 0.155)][::1], [(0.0, 0.0, 0), (0.016, 0.0, 0)])
     out.append(new_object("Lamp_Front", bm, [mats["M_Trim"], mats["M_Lens"], mats["M_LightFront"]]))
     out.append(new_object("LampCavity", bm_o, [mats["M_Trim"], mats["M_Trim"]]))
     out.append(new_object("Blades", bm_l, [mats["M_LightFront"]]))
-    # splitter: a thin carbon lip (15 mm) 40 mm ahead of the bumper face, tapered to the wheel arches; no end plates
-    bm = bmesh.new()
-    half = [(0.0, -2.292), (0.50, -2.288), (0.78, -2.262), (0.90, -2.170), (0.925, -2.02), (0.925, -1.90), (0.80, -1.90), (0.72, -2.02)]
-    outline = half + [(-x, y) for (x, y) in reversed(half)]
-    slab_plan(bm, outline, 0.080, 0.095, 0)
-    out.append(new_object("Splitter", bm, [mats["M_Trim"]], smooth=False))
+    out.append(new_object("Splitter", build_splitter(surf), [mats["M_Trim"]], smooth=False))
     return out
+
+
+def build_splitter(surf):
+    """A thin carbon lip (15 mm) 40 mm ahead of the bumper face. It follows the lower bumper edge: it climbs with the body
+    at the corners and fades out along the sides (a flat slab hung 5 to 15 cm below the corners)."""
+    half = [(0.0, -2.245, 0.045), (0.30, -2.244, 0.045), (0.50, -2.242, 0.045), (0.60, -2.236, 0.044), (0.67, -2.222, 0.043),
+            (0.72, -2.196, 0.041), (0.755, -2.155, 0.038), (0.772, -2.100, 0.034), (0.778, -2.040, 0.028), (0.780, -1.970, 0.018)]
+    path = [(-x, y, p) for (x, y, p) in reversed(half[1:])] + half
+    bm = bmesh.new()
+    rows = []
+    for i, (x, y, p) in enumerate(path):
+        xa, ya, _p = path[max(i - 1, 0)]
+        xb, yb, _p = path[min(i + 1, len(path) - 1)]
+        ln = math.hypot(xb - xa, yb - ya)
+        dx, dy = (yb - ya) / ln, -(xb - xa) / ln  # outward in plan: the path runs from the right corner to the left one
+        z = surf.hit((x, y, -0.5), (0.0, 0.0, 1.0), 2.0)[0].z + 0.004
+        ring = [(x + dx * p, y + dy * p, z), (x - dx * 0.12, y - dy * 0.12, z)]
+        rows.append([bm.verts.new(c) for c in ring + [(a, b, c - 0.015) for (a, b, c) in reversed(ring)]])
+    for ra, rb in zip(rows, rows[1:]):
+        for k in range(4):
+            bm.faces.new((ra[k], ra[(k + 1) % 4], rb[(k + 1) % 4], rb[k]))
+    bm.faces.new(rows[0])
+    bm.faces.new(rows[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
 
 
 # ------------------------------------------------------------------ flank, bonnet
@@ -585,7 +609,8 @@ def build_tail(surf, mats):
     ex = [(-0.150, 0.262), (0.150, 0.262), (0.115, 0.178), (-0.115, 0.178)]
     exl = resample(ex, 0.03)
     inner = offset_poly(exl, -0.013)
-    spec = [(exl, 0.002, 0), (exl, 0.034, 0), (inner, 0.034, 1), (inner, 0.004, 1)]
+    # a pipe, not a frame: 75 mm of it stand clear of the wall, metal goes 20 mm into the mouth, then a dark bore
+    spec = [(exl, 0.002, 0), (exl, 0.075, 0), (inner, 0.075, 0), (inner, 0.055, 1), (inner, 0.004, 1)]
     rings = []
     for (lp, dd, slot) in spec:
         rings.append(([bm.verts.new((x, Y_WALL + dd, z)) for (x, z) in lp], slot))
@@ -600,7 +625,7 @@ def build_tail(surf, mats):
     for idx, f in enumerate(fcs):
         f.normal_update()
         cen = f.calc_center_median()
-        role_in = f.material_index == 1 and idx >= len(exl)
+        role_in = idx >= 2 * len(exl)
         d_ = f.normal.dot(cen - cc)
         if (d_ < 0) == (not role_in):
             f.normal_flip()

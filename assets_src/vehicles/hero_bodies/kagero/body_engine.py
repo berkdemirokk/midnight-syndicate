@@ -249,6 +249,9 @@ def subdivide(ob, levels):
         p.use_smooth = True
 
 
+STEER_ROOM = 0.10  # the front wells reach this much further inboard: at full lock (32 deg) a tyre stands 4 cm past the opening
+
+
 def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
     """Wheel openings without a boolean: delete the body faces inside each opening, then sweep a rolled lip over the
     ragged edge. The boolean left long sliver triangles along the cut whose corner normals made a third of the p99 noise
@@ -268,9 +271,12 @@ def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
                 break
     bmesh.ops.delete(bm, geom=gone, context="FACES")
 
+    def surf(x_side, y, z):
+        return bvh.ray_cast(Vector((3.0 * x_side, y, z)), Vector((-x_side, 0.0, 0.0)), 4.0)[:2]
+
     def surf_x(x_side, y, z):
-        hit = bvh.ray_cast(Vector((3.0 * x_side, y, z)), Vector((-x_side, 0.0, 0.0)), 4.0)
-        return hit[0].x if hit[0] is not None else None
+        loc, _n = surf(x_side, y, z)
+        return loc.x if loc is not None else None
 
     # The deleted faces leave a stair-step edge (faces are 6-9 cm at subd level 2) that reached past the lip. Snap
     # the side-skin boundary vertices onto a circle under the lip, keeping each on the original surface (x by ray).
@@ -309,26 +315,53 @@ def arches_with_lip(ob, wheels, radius_pad, width, z_floor=0.27, steps=64):
             ry, rz = math.cos(phi), math.sin(phi)
             row = []
             x_edge = surf_x(side, y + ry * ra, zc + rz * ra)
+            # over the front wheel the fender's shoulder lies below the outer rows and their rays pass above it: the roll
+            # narrows there to what the flank can carry (it stood up to 3 cm in the air as splinters of paint)
+            reach = roll[0][0]
+            while reach > 0.018:
+                loc, n = surf(side, y + ry * (ra + reach), zc + rz * (ra + reach))
+                if loc is not None and n.z < 0.85:
+                    break
+                reach -= 0.002
             for (dr, dx) in roll:
+                if dr > roll[2][0]:
+                    dr = roll[2][0] + (dr - roll[2][0]) * (reach - roll[2][0]) / (roll[0][0] - roll[2][0])
                 r = ra + dr
                 py, pz = y + ry * r, zc + rz * r
                 xs = surf_x(side, py, pz) if dr > 0.0 else x_edge
                 if xs is None:
                     xs = x_edge if x_edge is not None else x
                 row.append(lip_bm.verts.new((xs + side * dx, py, pz)))
+            if reach < roll[0][0]:  # the outer edge tucks in under the shoulder, so no crack opens along it
+                top = bvh.ray_cast(Vector((row[0].co.x - side * 0.025, row[0].co.y, 3.0)), Vector((0.0, 0.0, -1.0)), 4.0)[0]
+                row[0].co = top - Vector((0.0, 0.0, 0.003))
             rows.append(row)
             inner.append((row[-1].co.copy(), ry, rz))
         for i in range(steps):
             for k in range(len(roll) - 1):
                 vs = [rows[i][k], rows[i + 1][k], rows[i + 1][k + 1], rows[i][k + 1]]
                 lip_bm.faces.new(vs if side > 0 else list(reversed(vs)))
-        # liner: from the lip's inner edge to the inboard end of the opening (not paint)
-        lv = []
-        for (p, ry, rz) in inner:
-            lv.append((lin_bm.verts.new(p), lin_bm.verts.new((x - side * width * 0.5, p.y, p.z))))
-        for i in range(steps):
-            vs = [lv[i][0], lv[i + 1][0], lv[i + 1][1], lv[i][1]]
+        # liner (not paint): a closed well. From the lip's inner edge to the inboard end, both ends run on down the circle
+        # to the body floor, and a flat wall closes the inboard side: the open tube showed the other wheel through the car.
+        x_in = x - side * (width * 0.5 + (STEER_ROOM if y < 0.0 else 0.0))
+        rl = ra + roll[-1][0]
+        edge = list(inner)
+        for e in (1.0, -1.0):  # rear end, front end
+            floor = bvh.ray_cast(Vector((x_in, y + e * 0.30, -1.0)), Vector((0.0, 0.0, 1.0)), 2.0)[0]
+            pb = math.asin((floor.z - zc) / rl)
+            for k in range(5):  # no lip down here: the liner flares out to just behind the skin and covers its cut edge
+                a = pa + (pb - pa) * k / 4.0
+                py, pz = y + e * math.cos(a) * (ra + 0.03), zc + math.sin(a) * (ra + 0.03)
+                skin = surf_x(side, py, pz)
+                px = x_in if skin is None else skin - side * 0.004
+                edge.insert(0 if e > 0.0 else len(edge), (Vector((px, py, pz)), e * math.cos(a), math.sin(a)))
+        wall = [Vector((x_in, y + ry * rl, zc + rz * rl)) for (_p, ry, rz) in edge]
+        lv = [(lin_bm.verts.new(p), lin_bm.verts.new(q)) for (p, _ry, _rz), q in zip(edge, wall)]
+        for a, b in zip(lv, lv[1:]):
+            vs = [a[0], b[0], b[1], a[1]]
             lin_bm.faces.new(vs if side > 0 else list(reversed(vs)))
+        wall = [lin_bm.verts.new(q) for q in wall]
+        lin_bm.faces.new(wall if side > 0 else list(reversed(wall)))
     out = []
     for name, b in (("arch_lip", lip_bm), ("arch_liner", lin_bm)):
         me = bpy.data.meshes.new(name)
