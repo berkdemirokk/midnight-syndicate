@@ -14,6 +14,9 @@ const BEAM_R1_M: float = 1.9
 const BEAM_DROP_DEG: float = 4.0
 const BEAM_SEGMENTS: int = 14
 const SIDE_MIN_M: float = 0.15  ## lamp vertices this close to the centre line count for neither side
+## Rear: a light bar across the whole width is one mesh with the lamps, so a plain average sat on bare bodywork (red team
+## MISSED-2, 0.52 m from the middle, lamps at 0.70-0.82 m). Only points beyond this share of the outermost one count.
+const OUTER_SHARE: float = 0.8
 
 var _mat: ShaderMaterial
 var _fwd: Vector3 = Vector3.FORWARD
@@ -29,10 +32,14 @@ static func lamp_centres(mi: MeshInstance3D, to_car: Transform3D, front: bool) -
 	for side: float in [-1.0, 1.0]:
 		var sum := Vector3.ZERO
 		var n: int = 0
+		var reach: float = 0.0
+		if not front:
+			for p: Vector3 in faces:
+				reach = maxf(reach, (to_car * p).x * side)
 		var edge: float = INF if front else -INF
 		for p: Vector3 in faces:
 			var q: Vector3 = to_car * p
-			if q.x * side < SIDE_MIN_M:
+			if q.x * side < maxf(SIDE_MIN_M, reach * OUTER_SHARE):
 				continue
 			sum += q
 			n += 1

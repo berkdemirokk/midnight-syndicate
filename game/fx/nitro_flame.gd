@@ -12,6 +12,10 @@ const HALO_RADIUS: float = 0.16
 const HALO_ROOT: float = 0.4  ## the halo starts at pipe width and swells: a 32 cm root hid the number plate over centre pipes
 const HALO_LEN: float = 0.8  ## the halo is shorter than the core
 const RINGS: int = 4
+## (radius share, alpha share) of the nested cones; the alpha shares add up to 1 on the axis, so the centre keeps its brightness
+const SOFT_LAYERS: Array[Vector2] = [Vector2(1.0, 0.3), Vector2(0.7, 0.3), Vector2(0.4, 0.4)]
+const ROOT_ALPHA: float = 0.2  ## the flame starts faint at the pipe: a full-bright base ring read as a flat disc (red team MISSED-4)
+const ROOT_FADE_T: float = 0.15
 const SIDES: int = 12
 const POP_TIME: float = 0.3  ## ignition surge, was 0.15: the burst has to register
 const POP_LEN_MUL: float = 1.35
@@ -216,28 +220,32 @@ func _flame_material() -> StandardMaterial3D:
 	return m
 
 
-## Open cone along +Y, base radius `radius` at y = 0, tip at y = 1. Colour and alpha are per vertex.
+## Open cone along +Y, base radius `radius` at y = 0, tip at y = 1. Colour and alpha are per vertex. Three nested cones
+## in one surface: the outer one is faint, so the silhouette steps up to full brightness instead of ending in one hard edge.
 func _cone_mesh(radius: float, core: bool) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for s: int in SIDES:
-		var a0: float = TAU * float(s) / float(SIDES)
-		var a1: float = TAU * float(s + 1) / float(SIDES)
-		for r: int in RINGS:
-			var t0: float = float(r) / float(RINGS)
-			var t1: float = float(r + 1) / float(RINGS)
-			_put(st, radius, t0, a0, core)
-			_put(st, radius, t0, a1, core)
-			_put(st, radius, t1, a1, core)
-			_put(st, radius, t0, a0, core)
-			_put(st, radius, t1, a1, core)
-			_put(st, radius, t1, a0, core)
+	for layer: Vector2 in SOFT_LAYERS:
+		for s: int in SIDES:
+			var a0: float = TAU * float(s) / float(SIDES)
+			var a1: float = TAU * float(s + 1) / float(SIDES)
+			for r: int in RINGS:
+				var t0: float = float(r) / float(RINGS)
+				var t1: float = float(r + 1) / float(RINGS)
+				_put(st, radius * layer.x, t0, a0, core, layer.y)
+				_put(st, radius * layer.x, t0, a1, core, layer.y)
+				_put(st, radius * layer.x, t1, a1, core, layer.y)
+				_put(st, radius * layer.x, t0, a0, core, layer.y)
+				_put(st, radius * layer.x, t1, a1, core, layer.y)
+				_put(st, radius * layer.x, t1, a0, core, layer.y)
 	return st.commit()
 
 
-func _put(st: SurfaceTool, radius: float, t: float, angle: float, core: bool) -> void:
+func _put(st: SurfaceTool, radius: float, t: float, angle: float, core: bool, alpha_mul: float) -> void:
 	var rr: float = radius * (1.0 - t) * (HALO_ROOT if t == 0.0 and not core else 1.0)
-	st.set_color(_ramp(t, core))
+	var c: Color = _ramp(t, core)
+	c.a *= alpha_mul * (ROOT_ALPHA + (1.0 - ROOT_ALPHA) * smoothstep(0.0, ROOT_FADE_T, t))
+	st.set_color(c)
 	st.add_vertex(Vector3(cos(angle) * rr, t, sin(angle) * rr))
 
 
