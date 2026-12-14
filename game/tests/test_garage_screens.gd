@@ -186,3 +186,53 @@ func test_upgrade_buy_pills_stay_inside_the_card_and_safe_rect() -> void:
 			await frames(1)
 	Settings.language = old_lang
 	MSTheme.set_phone(false)
+
+
+## UI audit 2026-12-14: the paint screen's FINISH row (GLOSS / METALLIC / MATTE) was cut and faded by the bottom of the
+## page area. On the phone every finish button is inside the viewport and inside the visible part of the page scroll.
+func test_paint_finish_row_is_fully_visible_on_the_phone() -> void:
+	for size: Vector2i in [Vector2i(1920, 1080), Vector2i(2556, 1179)]:
+		MSTheme.set_phone(true)
+		var h: Array = await _hud(size)
+		var hud: GarageHud = h[2]
+		hud.go_screen("paint", false)
+		await frames(4)
+		var sc: ScrollContainer = hud.find_child("PageScroll", true, false) as ScrollContainer
+		check(sc != null, "%s: the phone page scroll exists" % size)
+		for f: String in CarMaterials.FINISHES:
+			var b: Button = hud.find_child("Finish_" + f, true, false) as Button
+			check(b != null and b.is_visible_in_tree(), "%s: finish %s shows" % [size, f])
+			if b == null or sc == null:
+				continue
+			var r: Rect2 = b.get_global_rect()
+			check(Rect2(Vector2.ZERO, Vector2(size)).encloses(r), "%s: finish %s %s is inside the viewport" % [size, f, r])
+			check(sc.get_global_rect().grow(1.0).encloses(r), "%s: finish %s %s is not cut by the page area %s" % [size, f, r, sc.get_global_rect()])
+		(h[0] as Node).queue_free()
+		await frames(1)
+	MSTheme.set_phone(false)
+
+
+## The upgrade rows' part names (NEUMÁTICOS, PNEUMÀTICS) shrink to their row instead of ending in an ellipsis, and the
+## selected row's marker is an Acid Lime bar left of the name (it was a pearl "\" beside the price).
+func test_upgrade_part_names_fit_and_the_marker_is_lime() -> void:
+	var old_lang: String = Settings.language
+	MSTheme.set_phone(true)
+	for lang: String in ["es", "ca", "tr"]:
+		Settings.language = lang
+		var h: Array = await _hud(Vector2i(1920, 1080))
+		var hud: GarageHud = h[2]
+		hud.go_screen("upgrades", false)
+		await frames(4)
+		for part: String in GarageHud.PARTS:
+			var row: Dictionary = (hud.get("_rows") as Dictionary)[part]
+			var lab: Label = row["name"]
+			var w: float = lab.get_theme_font("font").get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lab.get_theme_font_size("font_size")).x
+			check(w <= lab.size.x + 1.0, "%s %s: the part name %s (%.0f px) fits its %.0f px" % [lang, part, lab.text, w, lab.size.x])
+			var badge: Control = row["badge"]
+			var sb: StyleBoxFlat = badge.get_theme_stylebox("panel") as StyleBoxFlat
+			check(sb != null and sb.bg_color.is_equal_approx(MSTheme.ACCENT) and sb.skew == Vector2.ZERO, "%s %s: the marker is an upright Acid Lime bar" % [lang, part])
+			check(badge.get_global_rect().end.x <= lab.get_global_rect().position.x + 1.0, "%s %s: the marker sits left of the name" % [lang, part])
+		(h[0] as Node).queue_free()
+		await frames(1)
+	Settings.language = old_lang
+	MSTheme.set_phone(false)

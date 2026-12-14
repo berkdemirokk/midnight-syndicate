@@ -293,8 +293,11 @@ func _on_pad_draw() -> void:
 		_pad.draw_rect(shape, fill)
 		_pad.draw_rect(shape, MSTheme.RED if held else MSTheme.tint(MSTheme.TITANIUM, IDLE_HAIRLINE_ALPHA), false, 2.0)  # titanium hairline
 		var px: int = label_size * 2 if z == Zone.STEER_LEFT or z == Zone.STEER_RIGHT else label_size  # the < and > arrows are thin glyphs: they read at twice the word size
+		var text: String = _label(z)
+		while px > label_size / 2 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > shape.size.x - 12.0:
+			px -= 1  # a long word (DERRAPE, DERRAPADA) shrinks to sit inside its pad instead of clipping at the edge
 		var label_pos := Vector2(shape.position.x, shape.position.y + shape.size.y * 0.5 + float(px) * 0.35)
-		_pad.draw_string(font, label_pos, _label(z), HORIZONTAL_ALIGNMENT_CENTER, shape.size.x, px, label_color if held else Color(label_color, label_color.a * IDLE_LABEL_GAIN))
+		_pad.draw_string(font, label_pos, text, HORIZONTAL_ALIGNMENT_CENTER, shape.size.x, px, label_color if held else Color(label_color, label_color.a * IDLE_LABEL_GAIN))
 
 
 ## The resting look of a big zone: a chip centred on its bottom edge.

@@ -33,6 +33,7 @@ var _progress: Label
 var _action: Button
 var _events_box: VBoxContainer
 var _back: Button
+var _cards_scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -85,6 +86,9 @@ func _build() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true  # a card reached by the keys or the pad scrolls into view whole
+	_cards_scroll = scroll
+	scroll.resized.connect(_fit_cards)
 	bottom.add_child(scroll)
 	var row := HBoxContainer.new()
 	row.name = "Cities"
@@ -135,7 +139,9 @@ func _build() -> void:
 	_badge = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.GOLD)
 	_badge.name = "Badge"
 	right.add_child(_badge)
-	_name = MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_HERO), MSTheme.PEARL, true)
+	# phone: the hero size ate the room the track list needs; the name shrinks to the column instead of wrapping or clipping
+	_name = MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_DISPLAY if MSTheme.phone else MSTheme.TYPE_HERO), MSTheme.PEARL, true, true)
+	_name.clip_text = true
 	right.add_child(_name)
 	_country = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
 	right.add_child(_country)
@@ -172,6 +178,20 @@ func _build() -> void:
 	_preview_note.offset_bottom = bottom.offset_top - MSTheme.px(MSTheme.SP_M)
 	add_child(_preview_note)
 	MSTheme.stagger([_badge, _name, _country, info_scroll])
+
+
+## Whole cards only: the row shows as many cards as fit its width, evenly stretched, so no card (and no COMING SOON
+## badge) is cut by the edge or by ENTER; the rest is a swipe or an arrow key away.
+func _fit_cards() -> void:
+	var sep: float = float(MSTheme.px(MSTheme.SP_M))
+	var min_w: float = MSTheme.px(CARD_W)
+	var w: float = _cards_scroll.size.x
+	if w < min_w:
+		return
+	var n: int = maxi(1, int((w + sep) / (min_w * 0.8 + sep)))
+	var cw: float = minf((w - sep * float(n - 1)) / float(n), min_w * 1.4)
+	for b: Button in _cards.values():
+		b.custom_minimum_size.x = cw
 
 
 ## A linear dark scrim from `from` (alpha a0) to `to` (alpha a1), in UV space of the full screen.

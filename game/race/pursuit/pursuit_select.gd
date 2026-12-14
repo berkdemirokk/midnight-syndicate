@@ -173,11 +173,14 @@ func _fill_card(b: Button, id: String) -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 2)
 	row.add_child(col)
-	var name_l: Label = MSTheme.make_label(I18n.t(EventCatalog.name_key(id)), "display", MSTheme.px(MSTheme.TYPE_TITLE), MSTheme.PEARL)
+	var name_l: Label = MSTheme.make_label(I18n.t(EventCatalog.name_key(id)), "display", MSTheme.px(MSTheme.TYPE_TITLE), MSTheme.PEARL, false, true)  # fit: a long name shrinks, it never pushes the multiplier past the card
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name_l.clip_text = true
 	col.add_child(name_l)
 	var meta_l: Label = MSTheme.make_label(_meta(ev), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	meta_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	meta_l.clip_text = true
+	meta_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(meta_l)
 	var mult_l: Label = MSTheme.make_label("x%.2f" % EventCatalog.reward_multiplier(id), "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD)
 	mult_l.mouse_filter = Control.MOUSE_FILTER_IGNORE

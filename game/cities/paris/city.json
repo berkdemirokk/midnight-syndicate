@@ -12,7 +12,9 @@
  },
  "country_names": {
   "en": "France",
-  "tr": "Fransa"
+  "tr": "Fransa",
+  "es": "Francia",
+  "ca": "França"
  },
  "languages": [
   "en",

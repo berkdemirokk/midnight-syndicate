@@ -12,7 +12,9 @@
  },
  "country_names": {
   "en": "Japan",
-  "tr": "Japonya"
+  "tr": "Japonya",
+  "es": "Japón",
+  "ca": "Japó"
  },
  "languages": [
   "en",

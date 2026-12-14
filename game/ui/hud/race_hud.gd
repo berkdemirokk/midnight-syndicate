@@ -109,7 +109,7 @@ const CL_W: float = CL_BAR_W + CL_GAP + CL_NITRO_W
 const CL_H: float = 172.0  ## speed digits, rev bar and unit caption
 const CL_BAR_GAP: float = 10.0  ## between the digits' box and the rev bar
 const CL_UNIT_GAP: float = 8.0  ## between the rev bar and the unit caption
-const GAUGE_GAP: float = 12.0  ## between a gauge and the thumb zones under it
+const GAUGE_GAP: float = 28.0  ## between a gauge and the thumb zones under it
 ## The speed's secondary tell: the rev bar blinks at the limiter, and a gear change lights the gear red briefly.
 const SHIFT_LIGHTS: int = 5
 const GEAR_FLASH_DECAY: float = 4.5  ## per second: a gear change lights the gear for about a fifth of a second

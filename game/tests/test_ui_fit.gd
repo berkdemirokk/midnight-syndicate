@@ -201,3 +201,26 @@ func test_audit_every_critical_screen() -> void:
 	for line: String in _audit_log:
 		print("AUDIT ", line)
 	check(_audit_log.is_empty(), "%d UI audit violations (first: %s)" % [_audit_log.size(), "; ".join(_audit_log.slice(0, 3))])
+
+
+## UI audit 2026-12-14: a long title shrinks to the width its container gives it (MAPA DE LA CIUDAD beside the level chip),
+## and the settings dropdown arrow is a real glyph, not the engine's 8 px default.
+func test_fit_label_shrinks_and_dropdown_arrow_is_visible() -> void:
+	MSTheme.set_phone(false)
+	var host := Control.new()
+	host.size = Vector2(300.0, 100.0)
+	add(host)
+	var lab: Label = MSTheme.make_label("MAPA DE LA CIUDAD DEL MUNDO", "slant", 64, MSTheme.TEXT, false, true)
+	lab.clip_text = true
+	lab.size = Vector2(300.0, 80.0)
+	host.add_child(lab)
+	lab.size = Vector2(300.0, 80.0)
+	await frames(3)
+	var px: int = lab.get_theme_font_size("font_size")
+	check(px < 64, "the long title shrank (%d px)" % px)
+	check(px >= int(64.0 * 0.55), "the title keeps its floor (%d px)" % px)
+	var w: float = lab.get_theme_font("font").get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	check(w <= 300.0 or px <= int(64.0 * 0.55) + 1, "the shrunk title fits (%.0f px of 300)" % w)
+	var arrow: Texture2D = MSTheme.build().get_icon("arrow", "OptionButton")
+	check(arrow != null and arrow.get_width() >= 16, "the dropdown arrow is drawn at a readable size")
+	await cleanup([host])

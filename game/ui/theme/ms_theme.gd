@@ -41,6 +41,7 @@ const HUD_OUTLINE_PX: int = 3
 const ICON_PX: int = 20
 const CHECK_PX: int = 28  ## checkbox square, larger than the slider grabber so on/off reads at a glance
 const BUTTON_MIN_W: float = 360.0
+const FIT_LABEL: Script = preload("res://ui/theme/fit_label.gd")
 const BUTTON_MIN_H: float = 64.0
 const BUTTON_PAD_X: float = 28.0
 const BUTTON_PAD_Y: float = 12.0
@@ -337,8 +338,8 @@ static func edged(bg: Color, edge: Color, edge_px: int = 4) -> StyleBoxFlat:
 	return sb
 
 
-static func make_label(text: String, kind: String, px: int, color: Color = TEXT, outlined: bool = false) -> Label:
-	var l := Label.new()
+static func make_label(text: String, kind: String, px: int, color: Color = TEXT, outlined: bool = false, fit: bool = false) -> Label:
+	var l: Label = FIT_LABEL.new() if fit else Label.new()  # fit: the text shrinks to its width instead of being clipped
 	l.text = text
 	l.add_theme_font_override("font", font(kind))
 	l.add_theme_font_size_override("font_size", font_px(px))
@@ -346,6 +347,13 @@ static func make_label(text: String, kind: String, px: int, color: Color = TEXT,
 	l.add_theme_color_override("font_outline_color", OUTLINE)
 	l.add_theme_constant_override("outline_size", HUD_OUTLINE_PX if outlined else 0)
 	return l
+
+
+## The back chevron of the icon set turned to point down: the dropdown arrow.
+static func dropdown_arrow(size_px: int) -> ImageTexture:
+	var img: Image = GarageHud._line_icon_texture("back", size_px).get_image()
+	img.rotate_90(COUNTERCLOCKWISE)
+	return ImageTexture.create_from_image(img)
 
 
 static func disc_texture(px: int, col: Color) -> ImageTexture:
@@ -436,7 +444,7 @@ static func screen_header(parent: Control, title: String, back_handler: Callable
 	var back: Button = back_button(back_handler)
 	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(back)
-	var t: Label = make_label(title, "slant", px(TYPE_DISPLAY), TEXT)
+	var t: Label = make_label(title, "slant", px(TYPE_DISPLAY), TEXT, false, true)  # a long ES/CA title shrinks beside the right slot
 	t.name = "Title"
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -554,6 +562,8 @@ static func build() -> Theme:
 	th.set_stylebox("pressed", "OptionButton", b_pressed)
 	th.set_stylebox("focus", "OptionButton", b_focus)
 	th.set_stylebox("disabled", "OptionButton", b_disabled)
+	th.set_icon("arrow", "OptionButton", dropdown_arrow(px(24)))  # the engine's own arrow is ~8 px and vanishes on the dark plate
+	th.set_constant("arrow_margin", "OptionButton", px(14))
 	th.set_color("font_color", "OptionButton", TEXT)
 	th.set_color("font_hover_color", "OptionButton", PEARL)
 	th.set_color("font_focus_color", "OptionButton", TEXT)

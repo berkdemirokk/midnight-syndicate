@@ -246,7 +246,7 @@ func test_i18n_keys_complete_and_used() -> void:
 	var missing: Array[String] = []
 	for key: String in I18n.all_keys():
 		var entry: Dictionary = I18n.DICT[key]
-		for lang: String in ["tr", "en"]:
+		for lang: String in ["tr", "en", "es", "ca"]:  # every shipped language: a missing one falls back to English on screen
 			if not entry.has(lang) or str(entry[lang]).strip_edges().is_empty():
 				missing.append("%s:%s" % [key, lang])
 	check(missing.is_empty(), "keys missing a language: %s" % str(missing))

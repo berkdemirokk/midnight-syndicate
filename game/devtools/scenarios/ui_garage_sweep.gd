@@ -7,14 +7,19 @@ const GARAGE: String = "res://ui/garage/garage.tscn"
 const MENU: String = "res://ui/menus/main_menu.tscn"
 const TEMP_SAVE: String = "user://capture_ui_garage_sweep_save.json"
 const CAR: String = "bosfor_yildirim"
-const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1334, 750), Vector2i(2796, 1290), Vector2i(2732, 2048)]
+var SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1334, 750), Vector2i(2796, 1290), Vector2i(2732, 2048)]  ## --sizes=WxH,WxH overrides; --views adds front/side/rear34
 
 
 func run() -> void:
 	var lang: String = "tr"
+	var views: bool = OS.get_cmdline_user_args().has("--views")
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--lang="):
 			lang = a.trim_prefix("--lang=")
+		elif a.begins_with("--sizes="):
+			SIZES.clear()
+			for w: String in a.trim_prefix("--sizes=").split(","):
+				SIZES.append(Vector2i(int(w.get_slice("x", 0)), int(w.get_slice("x", 1))))
 	var old_path: String = GameState.save_path
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(TEMP_SAVE)
@@ -36,6 +41,12 @@ func run() -> void:
 		await cap.wait_seconds(1.6)
 		g.orbit.touch()
 		await cap.shot("garage_" + tag)
+		if views:
+			for v: String in ["front", "side", "rear34"]:
+				g.go_view(v)
+				await cap.wait_seconds(1.6)
+				g.orbit.touch()
+				await cap.shot("garage_%s_%s" % [v, tag])
 		await cap.load_scene(MENU)
 		await cap.wait_seconds(3.2)
 		await cap.shot("menu_" + tag)

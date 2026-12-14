@@ -43,4 +43,8 @@ func _ready() -> void:
 	_label = MSTheme.make_label(full_text(), "bold", MSTheme.px(TEXT_PX), MSTheme.TEXT)
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_child(_label)
+	var inset := MarginContainer.new()  # keeps the end of a long URL line clear of this panel's own scroll bar
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inset.add_theme_constant_override("margin_right", MSTheme.px(28))
+	inset.add_child(_label)
+	add_child(inset)
