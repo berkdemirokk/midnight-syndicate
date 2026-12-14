@@ -7,9 +7,9 @@ const REQUIRED: PackedStringArray = [
 	"body", "glass", "trim", "interior", "underbody", "exhaust", "plate_rear", "lights_front", "lights_rear",
 	"wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "brake_FL", "brake_FR", "brake_RL", "brake_RR", "col_body",
 ]
-const LEN_M: float = 4.372  ## along Z, nose at +Z (built LOD0 box of the Kagero body, assets_src/vehicles/hero_bodies/kagero)
-const WIDTH_M: float = 2.005  ## along X
-const HEIGHT_M: float = 1.325  ## along Y
+const LEN_M: float = 4.358  ## along Z, nose at +Z (built LOD0 box of the Kagero coupe body, hero_bodies/kagero/build_kagero_coupe.py)
+const WIDTH_M: float = 2.0  ## along X
+const HEIGHT_M: float = 1.291  ## along Y
 const SIZE_TOL: float = 0.03
 const FRONT_AXLE_M: float = 1.32
 const FRONT_RADIUS_M: float = 0.33
@@ -419,8 +419,8 @@ func test_no_paint_splinters_at_the_front() -> void:
 		var faces: PackedVector3Array = _faces(lod, "body", "M_Paint")
 		var paint: TriangleMesh = _solid(faces)
 		for side: float in [1.0, -1.0]:
-			for z: float in [1.26, 1.30, 1.34, 1.38, 1.42, 1.46]:  # just above the fender edge over the wheel
-				var hit: Dictionary = paint.intersect_ray(Vector3(1.2 * side, 0.797, z), Vector3(-side, 0.0, 0.0))
+			for z: float in [1.26, 1.30, 1.34, 1.38, 1.42, 1.46]:  # just above the fender edge over the wheel (coupe body: its crest there is at 0.862)
+				var hit: Dictionary = paint.intersect_ray(Vector3(1.2 * side, 0.872, z), Vector3(-side, 0.0, 0.0))
 				check(hit.is_empty() or (hit["position"] as Vector3).x * side < 0.87, "LOD%d: paint stands above the fender at z %.2f" % [lod, z])
 		var flanks: int = 0
 		for i: int in range(0, faces.size(), 3):

@@ -1,27 +1,28 @@
 {
  "car_id": "noctra_sable",
- "source": "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb",
+ "source": "assets_src/third_party/sketchfab_ccby/coupe/kagero-normalised.glb",
  "lod0": {
-  "tris": 122911,
+  "tris": 112296,
   "tris_by_node": {
-   "body": 48120,
+   "body": 29066,
    "brake_FL": 2120,
    "brake_FR": 2120,
    "brake_RL": 2120,
    "brake_RR": 2120,
    "col_body": 90,
-   "exhaust": 156,
-   "glass": 2040,
-   "interior": 2936,
-   "lights_front": 856,
-   "lights_rear": 1500,
-   "plate_rear": 10,
-   "trim": 7871,
-   "underbody": 868,
-   "wheel_FL": 12304,
-   "wheel_FR": 12304,
-   "wheel_RL": 12688,
-   "wheel_RR": 12688
+   "exhaust": 40,
+   "glass": 1376,
+   "interior": 8496,
+   "lights_front": 1464,
+   "lights_rear": 408,
+   "plate_rear": 2,
+   "trim": 22970,
+   "underbody": 448,
+   "wheel_FL": 9568,
+   "wheel_FR": 9568,
+   "wheel_RL": 9856,
+   "wheel_RR": 9856,
+   "wing": 608
   },
   "slots_by_node": {
    "body": [
@@ -50,7 +51,6 @@
     "M_Interior"
    ],
    "lights_front": [
-    "M_Lens",
     "M_LightFront"
    ],
    "lights_rear": [
@@ -81,6 +81,9 @@
    "wheel_RR": [
     "M_Rim",
     "M_Tire"
+   ],
+   "wing": [
+    "M_Trim"
    ]
   },
   "surfaces": 23,
@@ -90,7 +93,6 @@
    "M_Chrome",
    "M_Glass",
    "M_Interior",
-   "M_Lens",
    "M_LightFront",
    "M_LightRear",
    "M_Paint",
@@ -99,36 +101,37 @@
    "M_Tire",
    "M_Trim"
   ],
-  "material_count": 13,
+  "material_count": 12,
   "box": [
    [
-    -1.0036102533340454,
-    -2.292117118835449,
+    -0.9998146891593933,
+    -2.2125651836395264,
     0.0
    ],
    [
-    1.0036207437515259,
-    2.0899999141693115,
-    1.350000023841858
+    0.9998143315315247,
+    2.1449999809265137,
+    1.2914260625839233
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 22531,
+  "tris": 24582,
   "tris_by_node": {
-   "body": 12030,
+   "body": 7266,
    "col_body": 90,
-   "glass": 408,
-   "interior": 879,
-   "lights_front": 425,
-   "lights_rear": 750,
-   "trim": 1953,
-   "wheel_FL": 1476,
-   "wheel_FR": 1476,
-   "wheel_RL": 1522,
-   "wheel_RR": 1522
+   "glass": 272,
+   "interior": 5894,
+   "lights_front": 732,
+   "lights_rear": 204,
+   "trim": 5160,
+   "wheel_FL": 1148,
+   "wheel_FR": 1148,
+   "wheel_RL": 1182,
+   "wheel_RR": 1182,
+   "wing": 304
   },
   "slots_by_node": {
    "body": [
@@ -165,9 +168,12 @@
    "wheel_RR": [
     "M_Rim",
     "M_Tire"
+   ],
+   "wing": [
+    "M_Trim"
    ]
   },
-  "surfaces": 14,
+  "surfaces": 15,
   "materials": [
    "M_Glass",
    "M_Interior",
@@ -181,31 +187,32 @@
   "material_count": 8,
   "box": [
    [
-    -1.0035520792007446,
-    -2.290968179702759,
-    -0.002714604139328003
+    -1.000278353691101,
+    -2.2119808197021484,
+    -0.0005956888198852539
    ],
    [
-    1.0035580396652222,
-    2.0900001525878906,
-    1.3500001430511475
+    1.000278353691101,
+    2.143967628479004,
+    1.2914671897888184
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 7744,
+  "tris": 6284,
   "tris_by_node": {
-   "body": 4329,
+   "body": 2615,
    "col_body": 90,
-   "glass": 204,
-   "lights_rear": 180,
-   "trim": 445,
-   "wheel_FL": 614,
-   "wheel_FR": 614,
-   "wheel_RL": 634,
-   "wheel_RR": 634
+   "glass": 136,
+   "lights_rear": 48,
+   "trim": 1383,
+   "wheel_FL": 478,
+   "wheel_FR": 478,
+   "wheel_RL": 492,
+   "wheel_RR": 492,
+   "wing": 72
   },
   "slots_by_node": {
    "body": [
@@ -232,9 +239,12 @@
    ],
    "wheel_RR": [
     "M_Tire"
+   ],
+   "wing": [
+    "M_Trim"
    ]
   },
-  "surfaces": 8,
+  "surfaces": 9,
   "materials": [
    "M_Glass",
    "M_LightRear",
@@ -245,14 +255,14 @@
   "material_count": 5,
   "box": [
    [
-    -1.0034737586975098,
-    -2.290968179702759,
-    -0.0023996829986572266
+    -1.0003820657730103,
+    -2.209383964538574,
+    -0.0014258027076721191
    ],
    [
-    1.0034737586975098,
-    2.0900001525878906,
-    1.3500001430511475
+    1.0003820657730103,
+    2.140000104904175,
+    1.2874870300292969
    ]
   ],
   "stray_verts_moved": {},

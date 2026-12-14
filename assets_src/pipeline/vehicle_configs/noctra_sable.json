@@ -1,9 +1,9 @@
 {
   "car_id": "noctra_sable",
   "display_name": "Noctra Sable R",
-  "source_title": "Kagero body",
-  "copyright": "original, built from parameters (STREET EMPIRE), Kagero body: assets_src/vehicles/hero_bodies/kagero",
-  "source_file": "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb",
+  "source_title": "Generic Sport Coupe Car",
+  "copyright": "\"Generic Sport Coupe Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0, modified",
+  "source_file": "assets_src/third_party/sketchfab_ccby/coupe/kagero-normalised.glb",
   "plate_text": "34 MS 2026",
   "plate_image": "game/assets/vehicles/noctra_sable/noctra_sable_plate_base.png",
   "merge_vertices": true,
@@ -16,20 +16,17 @@
     2
   ],
   "build": {
-    "script": "assets_src/vehicles/hero_bodies/kagero/build_kagero.py",
+    "script": "assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py",
     "args": [
-      "assets_src/vehicles/hero_bodies/kagero/kagero.json",
-      "assets_src/vehicles/hero_bodies/kagero/out/kagero_source.glb"
+      "assets_src/third_party/sketchfab_ccby/coupe/kagero-normalised.glb"
     ]
   },
   "materials": {
     "S_M_Paint": "M_Paint",
     "S_M_Glass": "M_Glass",
-    "S_M_Lens": "M_Lens",
     "S_M_LightFront": "M_LightFront",
     "S_M_LightRear": "M_LightRear",
     "S_M_Trim": "M_Trim",
-    "S_M_Carbon": "M_Carbon",
     "S_M_Chrome": "M_Trim",
     "S_M_Exhaust": "M_Chrome",
     "S_M_Interior": "M_Interior",
@@ -39,40 +36,41 @@
     "S_M_BrakeDisc": "M_BrakeDisc",
     "S_M_Caliper": "M_Caliper",
     "S_Arch": "M_Trim",
-    "S_Grille": "M_Trim"
+    "S_Grille": "M_Trim",
+    "S_Fin": "M_Trim",
+    "S_Seat": "M_Interior",
+    "S_Aero": "M_Trim",
+    "S_Roof": "M_Paint",
+    "S_Slat": "M_Trim",
+    "S_M_Carbon": "M_Carbon"
   },
   "nodes": {
     "S_Arch": "underbody"
   },
   "materials_lod1": {
-    "S_M_Lens": "M_LightFront",
-    "S_M_Carbon": "M_Trim",
     "S_M_Exhaust": "M_Trim",
     "S_M_BrakeDisc": "M_Rim",
-    "S_M_Caliper": "M_Trim"
+    "S_M_Caliper": "M_Trim",
+    "S_M_Carbon": "M_Trim"
   },
   "nodes_lod1": {
     "S_M_BrakeDisc": "drop",
     "S_M_Caliper": "drop",
     "S_M_Plate": "drop",
     "S_Arch": "trim",
-    "S_M_Exhaust": "trim",
-    "S_M_Carbon": "trim"
+    "S_M_Exhaust": "trim"
   },
   "nodes_lod2": {
     "S_M_BrakeDisc": "drop",
     "S_M_Caliper": "drop",
-    "S_M_Lens": "drop",
     "S_M_LightFront": "drop",
     "S_M_Interior": "drop",
     "S_M_Exhaust": "drop",
     "S_M_Plate": "drop",
     "S_Grille": "drop",
     "S_Arch": "trim",
-    "S_M_Carbon": "trim"
-  },
-  "materials_lod2": {
-    "S_M_Carbon": "M_Trim"
+    "S_Seat": "drop",
+    "S_M_Chrome": "drop"
   },
   "wheel_fill_lod2": "M_Tire",
   "decimate": {
@@ -90,20 +88,23 @@
       "trim": 0.06,
       "glass": 0.1,
       "default": 0.12
+    },
+    "0": {
+      "interior": 0.4326
     }
   },
   "tail_cell": null,
   "front_plate_material": "M_Trim",
   "tail_pipes": [
     [
-      0.07,
-      0.19,
-      -2.10
+      0.06,
+      0.355,
+      -2.145
     ],
     [
-      -0.07,
-      0.19,
-      -2.10
+      -0.06,
+      0.355,
+      -2.145
     ]
   ],
   "post": [
@@ -114,5 +115,34 @@
         "game/assets/vehicles/noctra_sable/noctra_sable_lod3.glb"
       ]
     }
-  ]
+  ],
+  "node_boxes": [
+    {
+      "node": "wing",
+      "min": [
+        -1.0,
+        1.7,
+        1.085
+      ],
+      "max": [
+        1.0,
+        2.4,
+        1.5
+      ],
+      "materials": [
+        "M_Trim"
+      ],
+      "pivot": [
+        0.0,
+        1.93,
+        1.179
+      ]
+    }
+  ],
+  "paint_shade": {
+    "S_Roof": 0.04
+  },
+  "materials_lod2": {
+    "S_M_Carbon": "M_Trim"
+  }
 }
