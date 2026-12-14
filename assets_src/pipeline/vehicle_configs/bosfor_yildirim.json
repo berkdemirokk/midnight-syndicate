@@ -287,6 +287,10 @@
     {
       "script": "assets_src/vehicles/hero_reshape/aurelion_front.py",
       "args": ["0", "1", "2", "3"]
+    },
+    {
+      "script": "assets_src/vehicles/hero_reshape/aurelion_exhaust_tone.py",
+      "args": []
     }
   ]
 }

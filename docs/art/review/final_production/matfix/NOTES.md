@@ -6,7 +6,7 @@ cropped 1:1, left = baseline, right = this branch. Raw PNGs are not in git.
 | Item | Result | Sheet |
 |---|---|---|
 | P0 Aurelion splitter and intakes | better: carbon in front of black trim, next to navy paint | aurelion_front.jpg, aurelion_overview.jpg |
-| P0 Aurelion exhaust tips | not changed (no material can reach them, see below) | aurelion_rear.jpg |
+| P0 Aurelion exhaust tips | better: two metal rings (added by the lead after the lane, see "Exhaust tips") | aurelion_exhaust_tips.jpg |
 | P1 Vantaro rim | better: satin alloy, no white mirror patches | vantaro_wheel.jpg |
 | P1 Lumessa rim | partly better: spokes stand off the disc; the disc is still a flat plate | lumessa_wheel.jpg |
 | Kagero and Aurelion rims | unchanged, as intended | kagero_aurelion_wheels.jpg |
@@ -50,6 +50,16 @@ What is still not right:
   86 of 255 (the lit floor is 101). It reads as a grey band without weave (the weave is edge-on there). The same
   holds for the three engine cover louvres. If that is too pale after the fill change, SPLITTER_SATIN is the one
   knob: 0.85 sRGB takes about 15 % off every carbon part, the splitter included.
+
+## Exhaust tips (lead, 13:35 TRT)
+
+No material value reaches the tips, but they are two separate tubes inside the trim surface (143 vertices each in LOD0,
+65 in LOD1), and the surface is vertex coloured. `assets_src/vehicles/hero_reshape/aurelion_exhaust_tone.py` multiplies the
+vertex colour of those tubes by 14 (0.012 -> 0.17 linear at the lip, darker inside, so their baked shade stays) and leaves
+the discs in their bores black. It is the last "post" step of the car's build config. The two GLBs keep their size; 1716
+and 780 bytes differ, all of them colour values (three channels of 286 and of 130 vertices): positions, normals and
+indices are the same bytes, so this is not new geometry. LOD2 and LOD3 have no tips. At 24 the day sun made white rings
+of them, at 14 they read as satin metal in the studio and as light rings in the day race.
 
 ## P1 rims
 
