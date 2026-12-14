@@ -793,7 +793,9 @@ func _build_vistas(track: Track, wash: float, lamp: float) -> void:
 			var right := Vector3(-t.z, 0.0, t.x)
 			# the arch was built for the 10.5 m road (opening half 5.6, piers to 8.7): stretch it across the road so the
 			# opening clears the kerb by ARCH_KERB_M and the piers stay on the pavement (12.6 m road: piers end at 10.0)
-			var across: float = (track.width * 0.5 + ARCH_KERB_M) / ARCH_OPENING_HALF_M
+			# measured from the real kerbs: track.width is the drivable 10.5 m, and the piers stood a metre inside the kerb
+			var span: Vector2 = track.get_kerb_span(sv)
+			var across: float = (maxf(-span.x, span.y) + ARCH_KERB_M) / ARCH_OPENING_HALF_M
 			mi.transform = Transform3D(Basis(right * across, Vector3.UP, -t), track.get_point_at(sv))
 		else:
 			var p: Array = site["position"]

@@ -95,6 +95,28 @@ func test_scene_builds_with_real_content() -> void:
 	await cleanup([track])
 
 
+## The tram line ran with its masts on the asphalt, inside the kerb (road scan 2026-12-14); cars drove through them.
+func test_tram_masts_stand_behind_the_kerb() -> void:
+	var track: CityBuilder = await _load_track()
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
+	var nearest: float = 1e9
+	var masts: int = 0
+	for d: Dictionary in layout["instances"]:
+		if String(d["asset"]) != "tram_rail_segment":
+			continue
+		var p: Array = d["position"]
+		var xf: Transform3D = track._bogaz_tram(Transform3D(Basis(Vector3.UP, float(d["yaw"])), Vector3(p[0], p[1], p[2])))
+		for x: float in [0.6, 11.4]:
+			var at: Vector3 = xf * Vector3(x, 0.0, -CityBuilder.TRAM_MAST_M)
+			var s: float = track.get_progress(at)
+			nearest = minf(nearest, track.get_lateral_offset(at, s) - track.get_kerb_span(s).y)
+			masts += 1
+	metric("tram_mast_min_past_kerb_m", snappedf(nearest, 0.01))
+	check(masts >= 100, "only %d tram masts" % masts)
+	check(nearest >= 0.2, "a tram mast stands %.2f m past the kerb (its boot is 0.15 m wide)" % nearest)
+	await cleanup([track])
+
+
 func test_track_data_matches_layout() -> void:
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))
 	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))

@@ -19,17 +19,24 @@ func test_crowd_placed_off_the_road() -> void:
 	check(crowd.people >= 300, "only %d people" % crowd.people)
 	# 20 m figure chunks since d91292cf: range-culled by centre, only the near few draw (High night worst 345k measured); cap is a count guard
 	check(crowd.chunks <= 140, "%d crowd chunks" % crowd.chunks)  # far layer + the short-range near layer
-	var half: float = track.width * 0.5
+	# against the real kerbs: track.width (10.5) is narrower than the 12.6 m road, which is also off-centre on half the lap
 	var worst: float = 1e9
 	for rec: Array in crowd.placed:
 		var xf: Transform3D = rec[0]
 		var walk: float = (rec[1] as Color).a
 		for k: float in [-0.5, 0.0, 0.5]:
-			var p: Vector3 = xf.origin + xf.basis.z.normalized() * walk * k
-			worst = minf(worst, absf(track.get_lateral_offset(p, track.get_progress(p))) - half)
+			worst = minf(worst, _past_kerb(track, xf.origin + xf.basis.z.normalized() * walk * k))
 	metric("taksim_crowd_min_road_gap_m", worst)
 	check(worst >= 0.5, "a person comes within %.2f m of the road edge" % worst)
 	await cleanup([track])
+
+
+## Metres past the nearer real kerb, negative on the road.
+func _past_kerb(track: Track, p: Vector3) -> float:
+	var s: float = track.get_progress(p)
+	var lat: float = track.get_lateral_offset(p, s)
+	var span: Vector2 = track.get_kerb_span(s)
+	return maxf(span.x - lat, lat - span.y)
 
 
 func test_dressing_and_vistas() -> void:
@@ -45,6 +52,11 @@ func test_dressing_and_vistas() -> void:
 	check(dr.garlands.size() >= 15, "only %d garlands" % dr.garlands.size())
 	check(dr.flags.size() >= 15, "only %d flags" % dr.flags.size())
 	check(dr.vistas == 3, "vista landmarks: %d" % dr.vistas)  # watch tower, Galata-type tower, gateway arch
+	for site: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(dr.SITES)):
+		if site.has("s"):  # the gateway arch spans the road: its opening must clear the real kerbs
+			var span: Vector2 = track.get_kerb_span(float(site["s"]))
+			var opening: float = (dr.get_node("Vista_" + String(site["name"])) as Node3D).transform.basis.x.length() * dr.ARCH_OPENING_HALF_M
+			check(opening >= maxf(-span.x, span.y), "arch %s: opening half %.2f m, kerbs %s" % [site["name"], opening, span])
 	metric("taksim_balcony_flags", dr.balcony_flags)
 	metric("taksim_toned_blocks", dr.toned)
 	check(dr.balcony_flags == 8, "balcony flags: %d" % dr.balcony_flags)
@@ -122,6 +134,13 @@ func test_street_setts_and_bollards() -> void:
 	check(st.bollards >= 1800, "only %d bollards" % st.bollards)
 	metric("taksim_rope_gaps", st.rope_gaps)
 	check(st.rope_gaps >= 40, "the rope runs unbroken (%d open bays)" % st.rope_gaps)
+	var nearest: float = 1e9  # posts stand on the pavement on both sides, also where the road is off-centre
+	for i: int in int(track.length / 2.0):
+		var s: float = float(i) * 2.0
+		for side: float in [-1.0, 1.0]:
+			nearest = minf(nearest, _past_kerb(track, track.get_point_at(s) + st._right_at(track, s) * side * st._bollard_lat(track, s, side)))
+	metric("taksim_bollard_min_past_kerb_m", nearest)
+	check(nearest >= 0.3, "a bollard stands %.2f m past the kerb" % nearest)
 	var road: Node = track.find_child("Road", true, false)
 	var asphalt: int = 0
 	var colliders: int = 0

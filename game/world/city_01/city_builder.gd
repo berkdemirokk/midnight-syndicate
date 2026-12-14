@@ -53,6 +53,8 @@ const BOGAZ_NO_LAMP_S: Vector2 = Vector2(630.0, 655.0)
 ## of its row-house slots reaches within 7.3 m of the centre line; at the Cengelkoy bend the end slot of bld_yali_a stood at
 ## 6.6 m, so the plain blue-grey kit box (streaked LOD facade, painted windows) stayed beside the finish straight.
 const BOGAZ_SETBACK_M: Dictionary = {"bld_yali_a|150.1": 1.5}
+const BOGAZ_TRAM_OUT_M: float = 1.0  ## the tram line moves out by this: its masts stood up to 0.8 m inside the kerb, on the road
+const TRAM_MAST_M: float = 2.3  ## masts beside the rail centre, local -Z (assets_src istanbul_props.py p_tram)
 const LOW_KERB_TOP_M: float = 0.32  ## visual top of the lowered barrier above the centreline: 12 cm over the 0.2 m pavement
 ## Promenade lamp glass: frosted amber glass with iron mullions by day, a warm lantern after dark (no light of its own).
 const LANTERN_SHADER: String = """shader_type spatial;
@@ -624,6 +626,11 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		stats["second_row_instances"] = int(stats["second_row_instances"]) + arr.size()
 
 
+## BOGAZ_TRAM_OUT_M: rails, masts and wires move together, the same way for every segment so the joints still meet.
+func _bogaz_tram(xf: Transform3D) -> Transform3D:
+	return xf.translated_local(Vector3(0.0, 0.0, -BOGAZ_TRAM_OUT_M))
+
+
 ## BOGAZ_SETBACK_M: the building moves straight back (away from the road) along its facing normal.
 func _bogaz_setback(xf: Transform3D, asset: String, s: float, lap: float) -> Transform3D:
 	var push: float = float(BOGAZ_SETBACK_M.get("%s|%.1f" % [asset, s], 0.0))
@@ -989,6 +996,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 			xf.basis = xf.basis.scaled(Vector3.ONE * float(d["scale"]))
 		if flip_signs and cat == "sign":
 			xf = xf * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		if cat == "tram" and road_glb.get_file() == BOGAZ_ROAD:
+			xf = _bogaz_tram(xf)
 		var chunk: int = _chunk_of(float(d.get("s_offset_m", 0.0)), lap, n_chunks)
 		if _is_street_cat(cat):
 			chunk = 1000 + int(float(d.get("s_offset_m", 0.0)) / street_cell_m)  # own cells: street props are small and short-ranged

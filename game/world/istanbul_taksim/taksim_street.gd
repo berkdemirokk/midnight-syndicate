@@ -12,7 +12,7 @@ const RUNS: String = "res://world/istanbul_taksim/taksim_kerb_runs.json"
 const SETTS: String = "res://assets/textures/cc0/cobblestone_floor_08/"
 const SETT_TILE_M: float = 1.04  ## 2.6 drew 35-40 cm toy setts next to the car at speed (lead, taksim_speed 2026-12-08); 2.5x denser = 10-15 cm stones
 const BOLLARD_STEP_M: float = 2.0
-const BOLLARD_LAT_M: float = 7.1  ## on the wall line (kerb_runs.py median 7.10 on the 12.6 m road; was 5.8 on 10.5 m), in front of nothing the car can reach
+const BOLLARD_KERB_M: float = 0.8  ## past the real kerb, on the wall line (kerb_runs.py median 7.10 on the 12.6 m road): a fixed 7.1 m from the track line stood on the road where the road is off-centre
 const BOLLARD_FOOT_M: float = 0.15  ## the wall's foot above the centre line
 const CHUNK_M: float = 20.0
 const MARKINGS_SINK_M: float = 0.3
@@ -149,8 +149,8 @@ func _place_bollards(track: Track, preset: String) -> void:
 			var t: Vector3 = track.get_tangent_at(s)
 			t = Vector3(t.x, 0.0, t.z).normalized()
 			var right := Vector3(-t.z, 0.0, t.x)
-			var nxt: Vector3 = track.get_point_at(s + BOLLARD_STEP_M) + _right_at(track, s + BOLLARD_STEP_M) * side * BOLLARD_LAT_M
-			var pos: Vector3 = c + right * side * BOLLARD_LAT_M + Vector3.UP * BOLLARD_FOOT_M
+			var nxt: Vector3 = track.get_point_at(s + BOLLARD_STEP_M) + _right_at(track, s + BOLLARD_STEP_M) * side * _bollard_lat(track, s + BOLLARD_STEP_M, side)
+			var pos: Vector3 = c + right * side * _bollard_lat(track, s, side) + Vector3.UP * BOLLARD_FOOT_M
 			nxt.y += BOLLARD_FOOT_M
 			var fwd: Vector3 = nxt - pos
 			var span_m: float = fwd.length()
@@ -194,6 +194,11 @@ func _place_bollards(track: Track, preset: String) -> void:
 		mi.visibility_range_end = range_m
 		mi.visibility_range_end_margin = 10.0
 		add_child(mi)
+
+
+func _bollard_lat(track: Track, s: float, side: float) -> float:
+	var span: Vector2 = track.get_kerb_span(s)
+	return (span.y if side > 0.0 else -span.x) + BOLLARD_KERB_M
 
 
 ## Track offsets of the open bays per side [left, right]: each first-row building's front centre, and a few bays at
