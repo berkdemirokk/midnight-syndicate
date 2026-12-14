@@ -69,15 +69,7 @@ func run() -> void:
 
 
 func _pass(scene: RaceScene, at: float, kmh: float, nitro: bool, pre: String) -> void:
-	scene.force_player_nitro(nitro)
-	_hold_ms = kmh / 3.6
-	var s0: float = at - _hold_ms * LEAD_S
-	var fwd: Vector3 = scene.track.get_tangent_at(s0)
-	var y: float = _car.global_position.y - scene.track.get_point_at(scene.track.get_progress(_car.global_position)).y
-	_car.reset_to(Transform3D(Basis.looking_at(fwd, Vector3.UP), scene.track.get_point_at(s0) + Vector3.UP * y))
-	_nitro = nitro
-	_car.linear_velocity = fwd * _hold_ms
-	scene.camera.snap()
+	_put_on_line(scene, at - kmh / 3.6 * LEAD_S, kmh, nitro)
 	var t0: int = Time.get_ticks_msec()
 	while wrapf(scene.track.get_progress(_car.global_position) - at, -scene.track.length * 0.5, scene.track.length * 0.5) < 0.0 and Time.get_ticks_msec() - t0 < 8000:
 		await cap.wait_frames(1)
@@ -90,12 +82,23 @@ func _pass(scene: RaceScene, at: float, kmh: float, nitro: bool, pre: String) ->
 	Engine.time_scale = 1.0
 
 
+## Puts the car on the line at s0 and holds it at kmh from there.
+func _put_on_line(scene: RaceScene, s0: float, kmh: float, nitro: bool) -> void:
+	scene.force_player_nitro(nitro)
+	_hold_ms = kmh / 3.6
+	var fwd: Vector3 = scene.track.get_tangent_at(s0)
+	var y: float = _car.global_position.y - scene.track.get_point_at(scene.track.get_progress(_car.global_position)).y
+	_car.reset_to(Transform3D(Basis.looking_at(fwd, Vector3.UP), scene.track.get_point_at(s0) + Vector3.UP * y))
+	_nitro = nitro
+	_car.linear_velocity = fwd * _hold_ms
+	scene.camera.snap()
+
+
 ## Keeps the car at the asked speed on the line, whatever the autopilot does.
 func _hold() -> void:
 	if _hold_ms <= 0.0:
 		return
-	if not _nitro:
-		_car.nitro_amount = 0.0
+	_car.nitro_amount = 1.0 if _nitro else 0.0
 	var to: Vector3 = _track.get_point_ahead(_track.get_progress(_car.global_position), AIM_M) - _car.global_position
 	var dir := Vector3(to.x, 0.0, to.z).normalized()
 	_car.linear_velocity = Vector3(dir.x * _hold_ms, _car.linear_velocity.y, dir.z * _hold_ms)

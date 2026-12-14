@@ -782,6 +782,7 @@ func test_speed_changes_the_picture_where_the_race_is_driven() -> void:
 	_car.set_physics_process(false)
 	var old_style: String = Settings.camera_style
 	var step: Dictionary = {}
+	var late: Dictionary = {}  ## 120 to 173 km/h, where most of a race is driven
 	for style: String in ["dynamic", "steady"]:
 		Settings.camera_style = style
 		var lens: Array[float] = []
@@ -794,10 +795,12 @@ func test_speed_changes_the_picture_where_the_race_is_driven() -> void:
 		for i: int in range(1, lens.size()):
 			check(lens[i] > lens[i - 1] and high[i] < high[i - 1], "%s: lens or height does not follow speed at step %d" % [style, i])
 		step[style] = lens[4] - lens[2]
+		late[style] = lens[4] - lens[3]
 		metric("%s_lens_82_to_173_deg" % style, snappedf(step[style], 0.01))
 		metric("%s_sink_m" % style, snappedf(high[0] - high[-1], 0.001))
 	Settings.camera_style = old_style
 	check(step["dynamic"] > 7.0, "82 to 173 km/h opens the lens only %.1f deg" % step["dynamic"])
+	check(late["dynamic"] > 8.0, "120 to 173 km/h opens the lens only %.1f deg" % late["dynamic"])
 	check(step["steady"] > 2.0 and step["steady"] < step["dynamic"] * 0.7, "steady style: %.1f deg, not a gentler version" % step["steady"])
 	await _finish()
 

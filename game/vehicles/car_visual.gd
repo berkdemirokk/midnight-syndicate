@@ -28,6 +28,8 @@ const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs
 @export var tilt_damping: float = 0.55  ## damping ratio of the sway (1 = no rebound)
 @export var tilt_per_compression: float = 0.12  ## rad per unit of suspension compression difference
 @export var tilt_smooth_hz: float = 6.0  ## 1/s, how fast the body follows the target tilt
+@export var tremor_m: float = 0.008  ## the body shivers over its wheels by this much at full speed shake (2026-12-14: the car sat too still at speed)
+@export var tremor_roll_deg: float = 0.3
 @export var light_rest: float = CarMaterials.REAR_REST  ## rear light emission multiplier at rest
 @export var light_brake: float = CarMaterials.REAR_BRAKE  ## rear light emission multiplier while braking
 @export var light_smooth_hz: float = 12.0
@@ -67,6 +69,7 @@ var _pitch_v: float = 0.0
 var _tgt_pitch: float = 0.0
 var _tgt_roll: float = 0.0
 var _roll_v: float = 0.0
+var _tremor_clock: float = 0.0
 var _light_now: float = 0.0
 var _paint_mats: Array[StandardMaterial3D] = []
 var _light_mats: Array[StandardMaterial3D] = []
@@ -228,7 +231,16 @@ func _update_tilt(delta: float) -> void:
 	_pitch = clampf(_pitch + _pitch_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
 	_roll = clampf(_roll + _roll_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
 	if _tilt_node != null:
-		_tilt_node.transform = Transform3D(Basis.from_euler(Vector3(_pitch, 0.0, _roll)) * _tilt_rest.basis, _tilt_rest.origin)
+		_tremor_clock = fposmod(_tremor_clock + delta, 100.0)
+		var k_t: float = tremor_level(_car.speed_kmh) if _car.is_grounded else 0.0
+		var lift: float = ChaseCamera.road_rumble_wave(_tremor_clock * 0.8) * tremor_m * k_t
+		var rock: float = ChaseCamera.road_rumble_wave(_tremor_clock * 0.55 + 3.1) * deg_to_rad(tremor_roll_deg) * k_t
+		_tilt_node.transform = Transform3D(Basis.from_euler(Vector3(_pitch, 0.0, _roll + rock)) * _tilt_rest.basis, _tilt_rest.origin + Vector3.UP * lift)
+
+
+## 0..1 road tremor of the body: the chase camera's speed shake curve and the same options turn it off.
+static func tremor_level(kmh: float) -> float:
+	return ChaseCamera.speed_shake_level(kmh, ChaseCamera.SHAKE_FULL_KMH) * ChaseCamera.motion_gain(Settings.reduced_motion) * Settings.camera_shake
 
 
 func _place_wheels(f: float) -> void:

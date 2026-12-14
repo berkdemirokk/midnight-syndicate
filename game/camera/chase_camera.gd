@@ -42,7 +42,9 @@ const PRESETS: Dictionary = {
 	## and the road fills the middle of the frame. The lens opens +6 deg with speed (was +22: that flattened the view at top speed).
 	## Speed feel 2026-12-14 (82 and 173 km/h gave the same picture): +14 deg, opened between 45 and 230 km/h (_speed_feel) instead of
 	## at the very top, while the camera sinks speed_drop_m. The distances keep the car's share of the frame at or under the old one.
-	"N": {"rest": 4.85, "top": 5.08, "height": 1.9, "look_h": -0.5, "ahead": 13.0, "fov_rest": 62.0, "fov_top": 76.0},
+	## Evening 2026-12-14 (120 and 170 km/h were still too close to each other): 80.5 deg, and the curve does most of it between 90 and
+	## 180: 69 deg at 120, 71 at 130 (the first race), 78 at 170, 80 at 200, 84 with nitro. The car gets smaller in the frame for it, never larger.
+	"N": {"rest": 4.85, "top": 5.08, "height": 1.9, "look_h": -0.5, "ahead": 13.0, "fov_rest": 62.0, "fov_top": 80.5},
 	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
 	"F": {"rest": 6.0, "top": 6.9, "height": 2.0, "look_h": 1.0, "ahead": 15.0, "fov_rest": 60.0, "fov_top": 78.0},
 }
@@ -52,12 +54,13 @@ const ViewStore = preload("res://camera/camera_view_store.gd")
 const VIEWS: PackedStringArray = ["near", "far", "bumper", "hood"]
 const DEFAULT_VIEW: String = "near"
 const VIEW_PRESET: Dictionary = {"near": "N", "far": "F"}
-const ACCEL_FULL_MS2: float = 9.0  ## longitudinal acceleration that gives the full lag or lunge
+const ACCEL_FULL_MS2: float = 6.0  ## (9 before 2026-12-14: above 130 km/h the throttle moved the camera by a few centimetres) longitudinal acceleration that gives the full lag or lunge
 const ACCEL_SMOOTH_S: float = 0.25
 const BRAKE_ATTACK_S: float = 0.14
 const BUMP_FULL: float = 6.0  ## wheel compression change per second (sum, 0..1 units) that gives full rumble
 const SPEED_FEEL_FROM_KMH: float = 45.0  ## _speed_feel: the lens, height and distance start to change here
-const SPEED_FEEL_FULL_KMH: float = 230.0  ## and are complete here (a slower car: at its own top speed)
+const SPEED_FEEL_FULL_KMH: float = 205.0  ## and are complete here (a slower car: at its own top speed)
+const SHAKE_FULL_KMH: float = 215.0  ## the speed shake and road rumble are complete here (a slower car: at its own top speed)
 const SHIFT_KICK_S: float = 0.16  ## time constant of the up-shift nudge
 const SHIFT_KICK_MIN_KMH: float = 40.0
 const LANDING_MIN_AIR_S: float = 0.15
@@ -90,7 +93,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var look_smooth_s: float = 0.35  ## time constant of the look shift
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
 @export var look_ahead_speed_gain: float = 0.25  ## (0.65 before 2026-12-11: it flattened the view at speed) the look point reaches this much further ahead at top speed
-@export var fov_curve: float = 1.0  ## (1.35 of the top speed before 2026-12-14: the lens moved only above 200) response exponent on _speed_feel
+@export var fov_curve: float = 1.15  ## (1.35 of the top speed before 2026-12-14: the lens moved only above 200) response exponent on _speed_feel: holds the lens back a little in town
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.35  ## (0.26 before 2026-12-14) camera lowered by this much at speed: more road rushes under the lens (0.06 did not read)
@@ -861,7 +864,7 @@ func speed_shake_now() -> float:
 	if not is_instance_valid(target):
 		return 0.0
 	var top: float = target.spec.top_speed_kmh if target.spec != null else fallback_top_speed_kmh
-	return speed_shake_level(target.speed_kmh, top, speed_shake_from_kmh, speed_shake_exp)
+	return speed_shake_level(target.speed_kmh, minf(top, SHAKE_FULL_KMH), speed_shake_from_kmh, speed_shake_exp)
 
 
 ## Gain of every speed-driven shake term: the camera_shake option, the reduced-motion level and the Steady style.
