@@ -15,6 +15,7 @@ const SKYLINE_SCALE: float = 3.0  ## 2.2 read as a small grey post at the street
 
 
 static func dress(world: Node, track: Track, time_of_day_id: String, night: bool) -> void:
+	MaterialLibrary.pave_ground(track)  # the square under the tower was bare brown ground, black in the shade
 	var far := FarScenery.new()
 	far.name = "FarScenery"
 	far.with_bridge = false

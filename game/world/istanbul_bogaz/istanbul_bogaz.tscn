@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_shore.gd" id="2_shore"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_waterfront.gd" id="3_waterfront"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_dressing.gd" id="4_dressing"]
+[ext_resource type="Script" path="res://world/roadside/pavement_crowd.gd" id="9_crowd"]
 
 [node name="IstanbulBogaz" type="Node3D"]
 script = ExtResource("1_builder")
@@ -103,3 +104,10 @@ script = ExtResource("3_waterfront")
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("4_dressing")
+
+[node name="PavementCrowd" type="Node3D" parent="."]
+script = ExtResource("9_crowd")
+step_m = 6.0
+density = 0.7
+group_chance = 0.45
+seed_value = 20261218

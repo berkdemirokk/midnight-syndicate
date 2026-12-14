@@ -65,7 +65,7 @@ func _spot(track: Track, s: float, side: float) -> void:
 	for i: int in n:
 		var p: Vector3 = centre + along * (float(i) - float(n - 1) * 0.5) * 0.75
 		var gy: float = _ground(p, centre.y)
-		if is_nan(gy) or not _off_road(track, p, 0.7):
+		if is_nan(gy) or not _off_road(track, p, 0.7) or _in_tunnel(p):
 			continue
 		p.y = gy
 		if not _clear(p):
@@ -96,6 +96,13 @@ func _ground(pos: Vector3, ref_y: float) -> float:
 		return NAN
 	var y: float = (hit["position"] as Vector3).y
 	return y if absf(y - ref_y) < 1.0 else NAN
+
+
+## True under a tunnel or an underpass: a hard ceiling 3 to 14 m above the pavement.
+func _in_tunnel(pos: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 3.0, pos + Vector3.UP * 14.0, WORLD_MASK)
+	q.hit_back_faces = true
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 ## True when no facade, pole or bollard is within BODY_M of the figure at knee and chest height.

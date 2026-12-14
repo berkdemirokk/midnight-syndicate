@@ -39,6 +39,8 @@ const CC0_SETS: Dictionary = {
 const ASPHALT_SET: String = "asphalt_02"
 const COVER_TEX: String = "res://assets/world/materials/manhole_cover.png"
 const COVER_NORMAL: String = "res://assets/world/materials/manhole_cover_n.png"
+const GRATE_TEX: String = "res://assets/world/materials/gully_grate.png"
+const GRATE_TILE_M: float = 0.2
 ## Round 2 CC0 PBR sets that replace the texture of a recipe (JSON untouched): set id and metres per repeat = real size of the scan
 ## (Poly Haven lists it: granite setts 2.0 m, pan tiles 2.6 m, limestone blocks 3.0 m, worn brick 1.8 m, lime plaster 2.2 m).
 const CC0_OVERRIDES: Dictionary = {
@@ -469,18 +471,15 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		# Cast iron, not a mirror: the untextured slate-blue discs (metallic 0.3/0.6) took the sun and sky and read as
 		# pale beige, grey and blue blobs on the lane next to the car (ray pick, Taksim day, GPU run 20261204_032442).
 		# Dark worn iron with the asphalt grain sits in the road like a real cover, day and night, High and Low.
-		m.albedo_color = Color(0.12, 0.12, 0.122)  # 0.05 until 2026-12-14: black holes in the sunset road
+		# 2026-12-15: bars and slots (assets_src/world/manhole/make_gully_grate.py); one flat colour was a black square by day.
+		m.albedo_color = Color(0.85, 0.85, 0.86)
+		m.albedo_texture = _tex(GRATE_TEX)
 		m.metallic = 0.0
 		m.roughness = 0.7
 		m.metallic_specular = 0.3
-		var iron_set: Dictionary = _cc0_set(ASPHALT_SET)
-		m.normal_enabled = true
-		m.normal_texture = _tex(iron_set["normal"])
-		m.normal_scale = 0.6
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = true
-		var ki: float = 1.0 / maxf(tuning.asphalt_tile_m, 0.5)
-		m.uv1_scale = Vector3(ki, ki, ki)
+		m.uv1_scale = Vector3.ONE / GRATE_TILE_M
 	if mat_name == "M_Curb":
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.kerb_albedo_scale)
 	if mat_name == "M_Paving":
@@ -770,3 +769,20 @@ static func _magenta() -> StandardMaterial3D:
 		_debug.albedo_color = Color(1.0, 0.0, 1.0)
 		_debug.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return _debug
+
+## The ground plane between the pavements and the houses drew the bare brown M_Ground (day frames 2026-12-15, black in
+## shade): the pavement's own slabs (M_Paving, world-projected) cover it, so a gap between two houses reads as a yard.
+## Returns the number of surfaces changed.
+static func pave_ground(track: Node) -> int:
+	var paving: Material = get_material("M_Paving", "")
+	var n: int = 0
+	for g: Node in track.find_children("ground*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = g as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_surface_override_material(s)
+			if m != null and m.resource_name == "M_Ground":
+				mi.set_surface_override_material(s, paving)
+				n += 1
+	return n

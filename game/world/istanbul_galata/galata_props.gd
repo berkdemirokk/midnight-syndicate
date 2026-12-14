@@ -26,7 +26,7 @@ const BLOSSOM_OUT_M: float = 0.3  ## in front of the street face, clear of the w
 ## The blossom card's own material copy: judas has no night picture (black glow) and keeps 15 % of its albedo at night,
 ## so the wall bougainvillea read as a black blob beside the lit shops. Here the day photo is its own glow, dim, as if
 ## lit by the shop and lantern below (concept 02_Galata); day and dusk are unchanged (the shader fades it in at night).
-const BLOSSOM_TINT: Color = Color(0.9, 0.96, 0.92)  ## Greenery's judas day tint, one step off: its own cached copy
+const BLOSSOM_TINT: Color = Color(0.72, 0.68, 0.74)  ## darker than Greenery's judas tint: in the noon sun the wall blossom glowed neon pink with lime leaves (2026-12-15)
 const BLOSSOM_NIGHT_GLOW: float = 0.42
 const BLOSSOM_NIGHT_DIM: float = 0.6
 const LANTERN_GLOW: Dictionary = {"day": 0.0, "sunset": 0.35, "night": 1.0}  ## share of the asset's glass emission

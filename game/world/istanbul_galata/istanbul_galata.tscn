@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="Script" path="res://world/roadside/pavement_crowd.gd" id="9_crowd"]
 
 [node name="IstanbulGalata" type="Node3D"]
 script = ExtResource("1_builder")
@@ -97,3 +98,10 @@ material_looks = {
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="PavementCrowd" type="Node3D" parent="."]
+script = ExtResource("9_crowd")
+step_m = 6.0
+density = 0.7
+group_chance = 0.4
+seed_value = 20261219

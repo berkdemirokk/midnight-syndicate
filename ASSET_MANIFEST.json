@@ -19569,8 +19569,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 822081,
-      "sha256": "ada50e030d96f4f0371d20c7482301169c62f3cf17a2d638ec4a2f9b8cf363ee",
+      "bytes": 823895,
+      "sha256": "78f7c16925ad24e74aa46ad50db3c087900dacb28d4779ed12c789e8c29c3e92",
       "test_result": "pass",
       "added": "2026-12-08",
       "notes": "world kit and tracks, shipped by tools/ship_world.py"
@@ -33913,6 +33913,28 @@
       "test_result": "pass",
       "added": "2026-12-15",
       "notes": "Cast-iron manhole cover disc (frame ring, tread, lifting slots) for M_Manhole; made by assets_src/world/manhole/make_manhole_cover.py (2026-12-15)."
+    },
+    {
+      "id": "world_gully_grate",
+      "kind": "texture",
+      "path": "game/assets/world/materials/gully_grate.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "gully_grate.png": [
+          128,
+          128
+        ]
+      },
+      "material_count": 0,
+      "bytes": 11435,
+      "sha256": "923ab684739c7aa098d13d52b92b91df79285d6f833b349e6587565e65ce515f",
+      "test_result": "pass",
+      "added": "2026-12-15",
+      "notes": "Cast-iron gully grate (bars and slots, 0.2 m tile) for M_Grate; made by assets_src/world/manhole/make_gully_grate.py (2026-12-15)."
     }
   ]
 }

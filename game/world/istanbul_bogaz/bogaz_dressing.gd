@@ -59,6 +59,7 @@ func _ready() -> void:
 		push_warning("BogazDressing: no centreline, nothing placed")
 		return
 	_add_quay.call_deferred()  # after the builder's _ready: the chains hang on the kerb bollards it places
+	MaterialLibrary.pave_ground.call_deferred(get_parent())  # the yards between the houses lay black in the shade
 	GalataDistrict.sink_rails.call_deferred(get_parent())  # rails and their white edge stones lay on the coast road like planks
 
 

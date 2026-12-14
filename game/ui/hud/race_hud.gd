@@ -85,6 +85,8 @@ const TL_X: float = 22.0  ## left axis of the top-left stack: the red tick sits 
 const TICK_W: float = 5.0  ## the small red slanted tick beside the place number and beside popups
 const POS_TICK_TOP_K: float = 0.24  ## tick top and bottom, as shares of the place number's line box
 const POS_TICK_BOT_K: float = 0.8
+const TL_PLATE_W: float = 236.0  ## the plate behind place, lap and clock, from the left axis
+const TL_PLATE_PAD: float = 6.0
 const STACK_UP_PX: float = 12.0  ## the lap row starts this far up inside the place number's line box
 const FLASH_TRI_PX: float = 11.0  ## gained/lost marker after the place total
 
@@ -536,7 +538,10 @@ func _layout_top_left(tr: HudTris) -> float:
 	for t: HudText in _lb_place:
 		rows += int(t.visible)
 	var from_x: float = -frame_margin() * 2.0  # the band runs in from the screen's edge
-	# (no soft band behind place, lap and clock: it was a grey cloud on a bright sky; the letters keep their outline, the standings keep theirs)
+	# Behind place, lap and clock: the same slanted plate as the lap strip. Without one the type drowned in the shop signs of a
+	# day street; the soft band it once had read as a grey cloud on a bright sky.
+	var plate_h: float = y + TL_PLATE_PAD
+	tr.slant(Rect2(from_x, -frame_margin(), TL_X + TL_PLATE_W - from_x, plate_h + frame_margin()), (plate_h + frame_margin()) * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, PLATE_A * 0.75))
 	if not solo:
 		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
 	if rows > 0 and _sec_a > 0.02:  # the standings: a darker band, and the player's own row in lime on it

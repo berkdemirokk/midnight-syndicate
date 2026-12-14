@@ -47,7 +47,6 @@ const C_BEND: Array[Color] = [Color(0.48, 0.035, 0.03), Color(0.78, 0.78, 0.74)]
 const C_STRAIGHT: Array[Color] = [Color(0.1, 0.1, 0.105), Color(0.66, 0.66, 0.62)]  ## dark block 0.035 until 2026-12-14: in shade it was a black hole, not painted concrete
 const C_STUD: Array[Color] = [Color(0.95, 0.52, 0.08), Color(0.86, 0.88, 0.9)]  ## left (amber), right (white)
 const GLOW: Dictionary = {"night": 1.4, "sunset": 0.15, "day": 0.0}
-const STUD_DAY_TONE: float = 0.3  ## stud albedo in daylight: pure white studs read as scraps of paper on the road
 
 var counts: Dictionary = {"kerb": 0, "barrier": 0, "stud": 0, "lane_stud": 0}
 var rejected: Dictionary = {"no_kerb": 0, "crossing": 0}
@@ -325,7 +324,7 @@ func emit(b: CityBuilder, preset_id: String) -> Node3D:
 			var rec: Dictionary = recs[j]
 			mm.set_instance_transform(j, rec["xf"])
 			var stud: bool = String(rec["kind"]).ends_with("stud")
-			mm.set_instance_color(j, (rec["colour"] as Color) * (STUD_DAY_TONE if stud and b.time_of_day != "night" else 1.0))
+			mm.set_instance_color(j, rec["colour"] as Color)
 			mm.set_instance_custom_data(j, Color(1.0 if stud else 0.0, 0.0, 0.0, 0.0))
 			centre += (rec["xf"] as Transform3D).origin
 		var mmi := MultiMeshInstance3D.new()

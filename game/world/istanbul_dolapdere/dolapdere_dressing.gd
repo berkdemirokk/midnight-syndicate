@@ -190,6 +190,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	var tod: TimeOfDay = TimeOfDay.preset(String(track.get("time_of_day")), String(track.get("weather"))).for_track(track.scene_file_path)
 	var low: bool = Settings.get_preset_id() == "low"
+	MaterialLibrary.pave_ground(track)  # the outside of the bend at s 740 looked over bare brown ground
 	_age_walls(track, low, tod.is_night())
 	_lift_cars(lay, low)
 	_bays(track, lay, low, tod.lamps_on)

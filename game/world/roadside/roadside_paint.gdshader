@@ -14,11 +14,13 @@ uniform float glow = 0.0;
 varying vec3 w_pos;
 varying vec3 w_nrm;
 varying float stud;
+varying float far;  // a stud throws the headlights back from a distance; beside the car it is a dull grey body
 
 void vertex() {
 	w_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	w_nrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	stud = INSTANCE_CUSTOM.r;
+	far = smoothstep(12.0, 32.0, length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz));
 }
 
 void fragment() {
@@ -30,8 +32,8 @@ void fragment() {
 	// The concrete basecolor averages about 0.45: centre it on 1, darken the dirty spots more than it lightens.
 	float shade = clamp(g / 0.45, 0.35, 1.2);
 	float k = wear * (1.0 - 0.7 * stud);
-	ALBEDO = COLOR.rgb * mix(1.0, shade, k);
+	ALBEDO = COLOR.rgb * mix(1.0, shade, k) * mix(1.0, 0.14, stud);
 	ROUGHNESS = mix(mix(0.6, 0.92, r), 0.35, stud);
 	SPECULAR = 0.4;
-	EMISSION = COLOR.rgb * stud * glow;
+	EMISSION = COLOR.rgb * stud * glow * far;
 }
