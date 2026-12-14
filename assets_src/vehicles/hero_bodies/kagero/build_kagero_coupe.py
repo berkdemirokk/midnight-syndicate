@@ -63,11 +63,11 @@ extra("Fin", (0.042, 0.042, 0.046))  # diffuser fins and louvre slats: they must
 extra("Slat", (0.11, 0.11, 0.118))  # grille slats, deep in the shade of the mouth
 extra("Aero", (0.030, 0.030, 0.033))  # wing, splitter, skirts, diffuser frame: satin black. Carbon weave mirrored the day sky as silver foil
 extra("Roof", (0.04, 0.04, 0.04))  # M_Paint with a dark shade ("paint_shade" in the config): gloss black, no extra surface
-extra("Dif", (0.040, 0.040, 0.043))  # diffuser frame and blade: satin grey, black on black read as a hole under the car
-extra("DifFin", (0.072, 0.072, 0.076))  # its fins: they catch the light in front of the dark pocket
+extra("Dif", (0.052, 0.052, 0.055))  # diffuser frame and blade: satin grey, black on black read as a hole under the car
+extra("DifFin", (0.095, 0.095, 0.100))  # its fins: they catch the light in front of the dark pocket
 extra("Band", (0.026, 0.026, 0.029))  # lamp band, a tone above the shadow gap round it
 extra("Letter", (0.50, 0.50, 0.52))  # KAGERO on the band, handle bars: satin metal
-extra("Reflector", (0.42, 0.010, 0.012))  # slim corner reflectors, unlit
+extra("Reflector", (0.24, 0.007, 0.009))  # slim corner reflectors, unlit
 extra("Seam", (0.004, 0.004, 0.004))  # shadow: the gap round the lamp band, the plate recess, behind the fins
 extra("Line", (0.004, 0.004, 0.004))  # shut lines: a dark strip 1 mm over the paint, LOD0 only
 extra("Seat", (0.085, 0.085, 0.092), 0.7)
@@ -254,11 +254,15 @@ for z0, slope, yr, reach, shift in CREASES:
             if fs:
                 geom = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
                 bmesh.ops.bisect_plane(bm, geom=geom, dist=2e-4, plane_co=(0, 0, z0 + dz), plane_no=no)
+        skin = {v for f in outer() for v in f.verts}
         for v in bm.verts:
             x, y, z = v.co
             if abs(x) < 0.76:
                 continue
             h = z - z0 - slope * y
+            if v not in skin and o.name.startswith("door."):  # the inner panel steps back: it came through the hollow as black wedges
+                v.co.x = math.copysign(max(abs(x) - 0.030 * max(0.0, 1.0 - abs(h) / 0.30) * ramp(yr[0], yr[1], y), 0.70), x)
+                continue
             d = shift[0] * max(0.0, 1.0 - h / reach[0]) if h > 0.0 else shift[1] * max(0.0, 1.0 + h / reach[1])
             d *= ramp(yr[0], yr[1], y) * ramp(yr[3], yr[2], y) * step(0.76, 0.84, abs(x))
             v.co.x = math.copysign(min(abs(x) + d, 0.9998), x)
@@ -498,7 +502,7 @@ for o in part["M_Paint"]:
         dead = []
         for f in bm.faces:
             c = f.calc_center_median()
-            if abs(c.x) > 0.56 and c.y > 1.60 and (c.z < (0.555 if abs(c.x) < 0.66 else (0.640 if c.y > 1.665 else 0.612)) or (0.80 < abs(c.x) < 0.875 and c.y > 1.95 and c.z < 0.748)):
+            if abs(c.x) > 0.56 and c.y > 1.60 and (c.z < (0.555 if abs(c.x) < 0.66 else (0.640 if c.y > 1.64 else 0.606)) or (0.80 < abs(c.x) < 0.875 and c.y > 1.95 and c.z < 0.748)):
                 dead.append(f)
         bmesh.ops.delete(bm, geom=dead, context="FACES")
         bm.to_mesh(o.data)
@@ -537,7 +541,7 @@ for o in part["M_Paint"]:  # the inner faces of the stepped corners are black, t
     if o.name.startswith(("rear-bumper", "body_car")):
         recolour([o], lambda c, n: abs(c.x) > 0.60 and 1.62 < c.y < (2.2 if o.name.startswith("body_car") else 1.93) and ((c.z < 0.66 and n.x * c.x < -0.05) or (c.z < 0.60 and n.z > 0.5)), "M_Trim")
 for s in (1.0, -1.0):  # dark behind the stepped corner: no daylight between the bumper and the wheel well
-    loft("Corner_Back", [[(s * x, 1.70, 0.42), (s * x, 1.72, 0.42), (s * x, 1.72, 0.74), (s * x, 1.70, 0.74)] for x in (0.55, 0.90)], "Arch")
+    loft("Corner_Back", [[(s * x, 1.70, 0.585), (s * x, 1.72, 0.585), (s * x, 1.72, 0.74), (s * x, 1.70, 0.74)] for x in (0.55, 0.90)], "Arch")
 DW = 0.64  # half width of the diffuser: the whole tread of the tyre stands beside it
 DX = np.linspace(-DW, DW, 23)
 
@@ -654,11 +658,16 @@ for s in (1.0, -1.0):
     edge = [bumper_col(u)[-1] for u in US if u > 0.36]
     seam("Bumper_Seam", [(s * x, y, z + 0.004) for x, y, z in edge], 0.007, 0.002)
     side = []
-    for y in np.linspace(1.42, 2.01, 13):  # boot lid to quarter panel, over the source's hairline gap
-        near = [(abs(c.x), c.z) for c in LID if abs(c.y - y) < 0.03 and c.x * s > 0]
+    for y in np.linspace(1.50, 2.01, 12):  # boot lid to quarter panel, over the source's hairline gap
+        near = [(abs(c.x), c.z) for c in LID if abs(c.y - y) < 0.03 and c.x * s > 0.6]  # only the rim: an inner point drew the strip across the lid
         if near:
             side.append((y, *max(near)))
-    loft("Lid_Seam", [[(s * (x - 0.002), y, z + 0.005), (s * (x + 0.005), y, z + 0.004)] for y, x, z in side], "Line", closed=False, caps=False)
+
+    def over(x, y, s=s):
+        """The highest paint round the point: on one sample the strip sank in here and there."""
+        return max(h.z for dx in (-0.006, 0.0, 0.006) for dy in (-0.010, 0.0, 0.010) for h in [hull.ray_cast(Vector((s * (x + dx), y + dy, 1.16)), Vector((0, 0, -1)))[0]] if h is not None) + 0.0015
+
+    loft("Lid_Seam", [[(s * (x - 0.002), y, over(x - 0.002, y)), (s * (x + 0.005), y, over(x + 0.005, y))] for y, x, z in side], "Line", closed=False, caps=False)
     for w, pr, m, u0, u1 in ((0.028, 0.0012, "Line", 0.50, 0.80), (0.015, 0.003, "Reflector", 0.507, 0.793)):  # slim corner reflector in a dark slot
         seam("Reflector", [(s * p[0], p[1], 0.618 + 0.10 * (u - 0.5)) for u in np.linspace(u0, u1, 9) for p in [bumper_col(u)[5]]], w, pr, mat=m)
     # flush door handle: a dark pocket and a painted bar in front of it

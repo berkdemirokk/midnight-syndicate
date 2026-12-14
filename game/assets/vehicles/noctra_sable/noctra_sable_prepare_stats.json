@@ -2,9 +2,9 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/sketchfab_ccby/coupe/kagero-normalised.glb",
  "lod0": {
-  "tris": 112838,
+  "tris": 112862,
   "tris_by_node": {
-   "body": 28632,
+   "body": 28628,
    "brake_FL": 2120,
    "brake_FR": 2120,
    "brake_RL": 2120,
@@ -16,7 +16,7 @@
    "lights_front": 1464,
    "lights_rear": 408,
    "plate_rear": 2,
-   "trim": 24800,
+   "trim": 24828,
    "underbody": 482,
    "wheel_FL": 9568,
    "wheel_FR": 9568,
