@@ -248,14 +248,14 @@ func _build_rails(track: Track, ti: int) -> void:
 	var head := StandardMaterial3D.new()
 	head.resource_name = "M_Rail"
 	head.vertex_color_use_as_albedo = true
-	head.metallic = 0.2
-	head.roughness = 0.6
+	head.metallic_specular = 0.15  # steel that took the sky was a blue pipe by day
+	head.roughness = 0.7
 	head.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.surface_set_material(0, head)
 	var shine := StandardMaterial3D.new()
 	shine.resource_name = "M_Rail_Band"
 	shine.albedo_color = Color(0.4, 0.39, 0.37)
-	shine.metallic = 0.3
+	shine.metallic_specular = 0.3
 	shine.roughness = 0.4
 	shine.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var glow: float = float(BAND_GLOW[ti])

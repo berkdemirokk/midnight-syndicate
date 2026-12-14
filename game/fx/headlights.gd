@@ -9,6 +9,10 @@ const POOL_RADIUS_M: float = 2.6
 const POOL_ROAD_Y_M: float = -0.44  ## same road level as Underglow (the car origin is 0.47 m above the road)
 const POOL_STRENGTH: float = 0.6
 const POOL_COLOR: Color = Color(1.0, 0.95, 0.82)
+## The player's beam on the road at night: the spot alone lit no visible patch ahead of the car (L-N4). One soft quad, the
+## rivals' shader, long and faint, so it never reads as the white disc of the old beam. [centre ahead m, half width m, length : width, strength, depth pull m]
+## Drawn 2.2 m toward the eye (about 0.3 m over the road ahead): the crown of the road cut the quad with a hard diagonal edge.
+const BEAM: Array[float] = [11.5, 4.2, 1.55, 0.16, 2.2]
 ## Final production (2026-12-14): on the damp Bogaz road the merged spot at 80 over a 40 degree cone lit a huge white disc
 ## in the low chase view. A track may now carry its own beam in its hour row (TimeOfDay.TRACK_HOURS "headlights": energy as
 ## a share of the stock beam, range_m, cone_deg, edge = spot_angle_attenuation, color). A track without an entry (the Bogaz beam left the Maslak road black, so
@@ -32,6 +36,7 @@ const MERGED_CONE_MUL: float = 1.25
 
 var _lights: Array[SpotLight3D] = []
 var _pool: MeshInstance3D = null
+var _hour: String = ""  ## the race's hour, "" outside a race
 var mesh_layers: int = 1  ## render layers of the pool quad; CarFx passes the car body's layers (car fill light rule)
 var lens_gain: float = 1.0  ## LENS_GAIN of this race's hour, set in _ready
 
@@ -60,6 +65,13 @@ func _ready() -> void:
 		s.rotation_degrees = Vector3(-8.0, 0.0, 0.0)  # faces -Z, the car forward, tilted down onto the road
 		add_child(s)
 		_lights.append(s)
+	if _hour == "night":
+		_build_pool(gain, colour)
+		_pool.name = "BeamPool"
+		_pool.position.z = -BEAM[0]
+		_pool.scale = Vector3(BEAM[1], 1.0, BEAM[1] * BEAM[2]) / Vector3(POOL_RADIUS_M, 1.0, POOL_RADIUS_M)
+		(_pool.material_override as ShaderMaterial).set_shader_parameter("strength", BEAM[3])
+		(_pool.material_override as ShaderMaterial).set_shader_parameter("depth_pull_m", BEAM[4])
 	set_on(false)
 
 
@@ -78,6 +90,7 @@ func _track_look() -> Dictionary:
 		var t: Variant = n.get("tod")
 		var cfg: Variant = n.get("config_used")
 		if t is TimeOfDay and cfg is Object:
+			_hour = (t as TimeOfDay).id
 			lens_gain = float(LENS_GAIN.get((t as TimeOfDay).id, 1.0))
 			return TimeOfDay.track_headlights(String((cfg as Object).get("track_scene")), (t as TimeOfDay).id)
 		n = n.get_parent()
