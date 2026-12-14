@@ -65,6 +65,7 @@ const PENNANT_STEP_M: float = 0.55
 const PROPS_SHADER: String = "res://world/istanbul_yildirim/yd_props.gdshader"
 const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 1.1, "day": 0.35}
 ## warm tree uplights and terrace spills per hour: at noon (2026-12-08 phone day frame) they lit the crowns orange as if at night
+const TREE_DAY_TINT: Color = Color(0.82, 0.74, 0.62)  ## the sunlit photo crowns read lime (as on Bogaz and Nisantasi): a dusty olive green; night keeps the photo
 const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.6, "day": 0.0}
 const LAUNDRY_S: Array[float] = [104.0, 182.0, 246.0]
 const LAUNDRY_H_M: float = 9.8
@@ -677,7 +678,9 @@ func _build() -> void:
 	var tree_data: Array[Color] = []
 	for i: int in trees.size():
 		tree_data.append(Color(0.5 * float(i % 2), 0.0, 0.0, 0.0))
-	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, 220.0, tree_data, null, true)
+	var tree_mat: ShaderMaterial = Greenery.tinted_photo_material("plane", TREE_DAY_TINT)
+	tree_mat.set_shader_parameter("translucency", 0.35)
+	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, 220.0, tree_data, tree_mat, true)
 	var lights: int = 0
 	for i: int in _lit_trees:  # warm light washing up into the crown, as the concept's square tree
 		if i >= trees.size() or lights >= UPLIGHTS - _spills.size():

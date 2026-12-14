@@ -132,6 +132,8 @@ var _default_nitro_gap: float = 0.0
 var _default_nitro_curvature: float = 0.0
 var _reflection: PlanarReflection = null  ## wet road mirror; null unless High, or when the track has no wet asphalt
 var _road_mats: Array[ShaderMaterial] = []
+var _road_streak: float = 0.0  ## eased speed streak of the asphalt
+var _road_streak_set: float = 0.0  ## the value the road materials hold
 var _nitro_forced: bool = false
 var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidden
 var _coach: OnboardingHints = null  ## guided first race (ui/hud/onboarding_hints.gd); null when it does not apply
@@ -171,6 +173,9 @@ func _process(delta: float) -> void:
 		return
 	if _post_fx != null and player != null:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
+	if player != null:
+		var racing: bool = race.state == RaceManager.State.RACING and not get_tree().paused
+		_set_road_streak(move_toward(_road_streak, road_streak_for(player.speed_kmh) if racing else 0.0, delta * 2.0))
 	if player != null and Engine.get_process_frames() % 20 == 0:
 		WheelSpray.update_nearest(cars, player)
 	if _warm_pending_key != "" and not RaceWarmup.last_stats.is_empty():
@@ -340,6 +345,7 @@ func _build_chrome() -> void:
 	pause_menu.set_keeps_running(config_used.net_hold_grid)
 	pause_menu.visibility_changed.connect(func() -> void:
 		if pause_menu.visible:
+			_set_road_streak(0.0)
 			ThermalGuard.safe_point(self))  # pause is a safe point for a pending thermal step
 	results_screen = (load(RESULTS_SCENE) as PackedScene).instantiate() as ResultsScreen
 	_overlay.add_child(results_screen)
@@ -368,6 +374,7 @@ func _build_race() -> void:
 	_pursuit_busted = false
 	hud.visible = true
 	_reflection = null
+	_set_road_streak(0.0)  # shared materials: the next world starts with the road at rest
 	_road_mats.clear()
 	tod = TimeOfDay.preset(config_used.time_of_day, config_used.weather)
 	_world = Node3D.new()
@@ -953,6 +960,23 @@ func _collect_road() -> void:
 			gi.layers = ROAD_LAYER_BIT
 
 
+## Share of the asphalt's speed streak (wet_asphalt speed_streak): 0 up to 60 km/h, full at 200; none with reduced motion "off".
+static func road_streak_for(speed_kmh: float) -> float:
+	return 0.0 if Settings.reduced_motion == "off" else smoothstep(60.0, 200.0, speed_kmh)
+
+
+## Writes the streak to the road materials (one or two, shared by every piece) in steps of 2 %, not every frame.
+func _set_road_streak(v: float) -> void:
+	_road_streak = v
+	var q: float = snappedf(v, 0.02)
+	if q == _road_streak_set:
+		return
+	_road_streak_set = q
+	for m: ShaderMaterial in _road_mats:
+		if is_instance_valid(m):
+			m.set_shader_parameter("speed_streak", q)
+
+
 func _is_asphalt(mat: Material) -> bool:
 	var sm: ShaderMaterial = mat as ShaderMaterial
 	return sm != null and (sm.resource_name == ASPHALT_MATERIAL_NAME or sm.resource_name == "M_Cobble") and sm.shader != null and sm.shader.resource_path == ASPHALT_SHADER_PATH
@@ -1054,6 +1078,7 @@ func _apply_mesh_lod() -> void:
 
 
 func _exit_tree() -> void:
+	_set_road_streak(0.0)  # the menus draw the same shared asphalt
 	release_preloaded_track()
 	# Wheel batches pin source meshes by instance ID. A fresh grid gets new IDs,
 	# so keep the batches for retries only. Live wheels retain their own meshes.

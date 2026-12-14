@@ -158,9 +158,19 @@ uniform float lamp_glint : hint_range(0.0, 1.0) = 1.0;
 // Lowest roughness the lamps' highlight is drawn with (0 = the surface's own). The polished patches and the pools gave each
 // lamp a mirror-sharp core that stayed at the clip point however small its share.
 uniform float lamp_rough_min : hint_range(0.0, 1.0) = 0.0;
+// The same for the moon's highlight on a wet road (1 = the engine's own). Under 1 the moon also takes lamp_rough_min: on the wet
+// setts it stood as one blue-white disc next to the car, cut into zebra rings by the ripple (Taksim night, 2026-12-14).
+uniform float moon_glint : hint_range(0.0, 1.0) = 1.0;
 // Extra micro texture of the drier patches of a damp road (0 = off): the scan's grain contrast and the grain tilt are raised
 // by this share where the wet-patch noise is dry. The wet patches and the pools keep their film as it is.
 uniform float dry_micro : hint_range(0.0, 1.0) = 0.0;
+
+// Speed streak (2026-12-14): 0 = off, 1 = full at about 200 km/h. RaceScene writes it, and only when it changes. The second read
+// of the scan turns into a read in road space (mesh UV) that is stretched STREAK_STRETCH times along the lap, and the first
+// read goes to a soft mip: the grain turns into streaks along the road, as in a camera with a 1/60 s shutter. The same texture
+// reads as at rest. Lane paint is its own mesh and stays sharp.
+uniform float speed_streak : hint_range(0.0, 1.0) = 0.0;
+const float STREAK_STRETCH = 60.0;
 
 varying vec3 world_pos;
 
@@ -208,9 +218,14 @@ void fragment() {
 	float puddle = clamp(COLOR.r * puddle_level * 2.0, 0.0, 1.0) * wetness;
 	float wear = COLOR.g;
 
-	vec4 alb = texture(albedo_tex, uv);
-	vec3 base_n = texture(normal_tex, uv).rgb;
-	float base_r = texture(roughness_tex, uv).r;
+	// the streak is strongest next to the car and keeps a share far out, where perspective hides the grain anyway
+	float eye_m = length(world_pos - CAMERA_POSITION_WORLD);
+	float spd = speed_streak * mix(1.0, 0.6, smoothstep(12.0, 45.0, eye_m));
+	float soft = 3.0 * spd;  // mip bias of the plain reads
+
+	vec4 alb = texture(albedo_tex, uv, soft);
+	vec3 base_n = texture(normal_tex, uv, soft).rgb;
+	float base_r = texture(roughness_tex, uv, soft).r;
 
 	// Daylight detail in world metres, so it never tiles visibly.
 	vec2 wp = world_pos.xz;
@@ -225,6 +240,13 @@ void fragment() {
 	// next to the car are fine aggregate, not gravel. Albedo and roughness only (the normal would need its xy turned back too).
 	vec2 uv_b = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 2.3 + vec2(0.31, 0.67);
 	float tb = (0.35 + 0.3 * smoothstep(0.3, 0.7, vnoise(wp / 6.5 + 17.0))) * anti_tile;
+	// Speed: the second read fades out, changes to the stretched road-space read at zero weight and fades in again.
+	if (speed_streak > 0.2) {
+		uv_b = vec2(UV.x, UV.y / STREAK_STRETCH) * 0.8 / tile_metres;
+		tb = smoothstep(0.2, 1.0, speed_streak) * spd / speed_streak * 0.85;
+	} else {
+		tb *= 1.0 - speed_streak / 0.2;
+	}
 	alb.rgb = mix(alb.rgb, texture(albedo_tex, uv_b).rgb, tb);
 	base_r = mix(base_r, texture(roughness_tex, uv_b).r, tb);
 	// Wet patches in world metres: shared by the damp darkening and the mirror amount.
@@ -232,20 +254,26 @@ void fragment() {
 	float wet_noise = smoothstep(0.38, 0.62, wet_raw);
 	float micro = 1.0 + dry_micro * (1.0 - wet_noise);
 	// two reads blended at tb keep sqrt(tb^2 + (1 - tb)^2) of the grain contrast (0.71 at an even mix): put it back
-	alb.rgb = max(mix(vec3(0.10), alb.rgb, scan_contrast * micro * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb))), vec3(0.0));
+	// Dry asphalt next to the camera: the full contrast read as salt and pepper at the bottom of every day frame (2026-12-14), so
+	// it is calmer within about 20 m; a streak is an average along the road, so it is fainter than the grain it comes from.
+	float calm = mix(1.0, mix(0.6, 1.0, smoothstep(6.0, 24.0, eye_m)), (1.0 - wetness) * anti_tile);
+	float grain_gain = scan_contrast * micro * inversesqrt(tb * tb + (1.0 - tb) * (1.0 - tb)) * mix(calm, 0.27, spd);
+	alb.rgb = max(mix(vec3(0.10), alb.rgb, grain_gain), vec3(0.0));
 	// Dry asphalt (not setts) leans cool: the warm sun (linear 1.0, 0.79, 0.54) turned the neutral scan yellow-brown by day.
 	alb.rgb = mix(alb.rgb, vec3(dot(alb.rgb, vec3(0.2126, 0.7152, 0.0722))), albedo_desat);
 	alb.rgb *= mix(vec3(1.0), dry_cast, (1.0 - wetness) * anti_tile);
 	// Metres per pixel: procedural detail finer than about two pixels has no mip level and crawls/sparkles while the
 	// car moves (owner report "the road slides"). Each fine term fades out before it aliases.
 	float px = length(fwidth(wp));
-	float aa_grain = 1.0 - smoothstep(0.02, 0.06, px);  // 0.14 m grain normal
+	float aa_grain = (1.0 - smoothstep(0.02, 0.06, px)) * (1.0 - spd) * calm;  // 0.14 m grain normal
 	float aa_bars = 1.0 - smoothstep(0.01, 0.04, px);   // 0.11 m grate bars
 	float aa_rubber = 1.0 - smoothstep(0.08, 0.2, px);  // 0.4 m rubber noise
 	// Wet roads (night, rain) keep the mirror look: the dry detail fades with wetness.
 	float dd = dry_detail * (1.0 - 0.6 * wetness);
 	float macro = vnoise(wp / 14.0) * 0.6 + vnoise(wp / 4.5) * 0.3 + vnoise(wp / 1.3) * 0.1 - 0.5;
 	float tone = 1.0 + macro * 0.24 * dd;
+	// speed: soft bands a hand wide and several metres long carry the streak where the fine ones are too thin to see
+	tone += (vnoise(UV * vec2(5.0, 0.22)) - 0.5) * 0.22 * spd * (1.0 - smoothstep(0.08, 0.2, px));
 	// Repair patches: one hashed rectangle per 8 m cell, about a third of the cells, tone shifted.
 	vec2 pc = wp / 8.0;
 	vec2 pcell = floor(pc);
@@ -304,8 +332,10 @@ void fragment() {
 					d1 = min(d1, d);
 				}
 			}
-			float crack = (1.0 - smoothstep(0.015, 0.04, d2 - d1)) * tired * aa_crack;
-			tone *= 1.0 - 0.5 * crack * sd;
+			float crack = (1.0 - smoothstep(0.008, 0.026, d2 - d1)) * tired * aa_crack * (1.0 - spd);
+			// broken into short hairlines: the closed 1.6 m polygons read as a drawn net by day (2026-12-14)
+			crack *= smoothstep(0.45, 0.7, vnoise(wp * 1.1 + 23.0));
+			tone *= 1.0 - 0.28 * crack * sd;
 			rough_add += 0.1 * crack;
 		}
 		// worn lane arrow every 160 m, 3 m in from the left edge, pointing along the lap
@@ -355,7 +385,7 @@ void fragment() {
 		cn = texture(normal_tex, uv * 0.33 + vec2(0.43, 0.11)).xy * 2.0 - 1.0;
 		tn += cn * 0.6;
 	}
-	float grain_k = (low_wet ? 0.8 : 0.5) * normal_strength * micro;
+	float grain_k = (low_wet ? 0.8 : 0.5) * normal_strength * micro * (1.0 - 0.6 * spd) * calm;
 	vec3 wn = normalize(vec3(tn.x * grain_k, 1.0, tn.y * grain_k));
 	// Damp asphalt keeps its grain: that grain is what breaks the mirror into wet glitter.
 	// Only standing water goes flat.
@@ -620,7 +650,7 @@ void light() {
 	}
 	DIFFUSE_LIGHT += diff;
 	if (rg > 0.0) {
-		float rs = LIGHT_IS_DIRECTIONAL ? rg : max(rg, lamp_rough_min);
+		float rs = LIGHT_IS_DIRECTIONAL && moon_glint >= 1.0 ? rg : max(rg, lamp_rough_min);
 		float a = rs * rs;
 		float a2 = a * a;
 		float cnh = clamp(dot(NORMAL, h), 0.0, 1.0);
@@ -631,6 +661,6 @@ void light() {
 		float f0 = 0.16 * sp * sp;
 		float f90 = clamp(f0 * 49.5, 0.0, 1.0);
 		float fr = f0 + (f90 - f0) * pow(1.0 - clh, 5.0);
-		SPECULAR_LIGHT += cnl * dd * g * fr * lc * SPECULAR_AMOUNT * (LIGHT_IS_DIRECTIONAL ? 1.0 : lamp_glint);
+		SPECULAR_LIGHT += cnl * dd * g * fr * lc * SPECULAR_AMOUNT * (LIGHT_IS_DIRECTIONAL ? moon_glint : lamp_glint);
 	}
 }
