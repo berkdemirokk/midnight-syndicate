@@ -393,6 +393,13 @@ func _finish() -> void:
 	_update_hud()
 
 
+## True when a survive goal was really met: its time of chase passed without a bust. A survive event also ends when the
+## police are lost (a full cooldown), which is an escape and is shown as one. Until 2026-12-14 every end of a survive
+## event read SURVIVED, also the usual one 8 s after GO (pursuit ROOT_CAUSE.md 4.6: a fast car loses the patrol car at once).
+func survived() -> bool:
+	return _survive_s > 0.0 and state.phase == PursuitState.Phase.ESCAPED and state.total_s >= _survive_s
+
+
 func _update_hud() -> void:
 	if _hud == null:
 		return
@@ -400,7 +407,7 @@ func _update_hud() -> void:
 	if state.phase == PursuitState.Phase.BUSTED:
 		_hud.set_banner(I18n.t("pursuit.busted"))
 	elif state.phase == PursuitState.Phase.ESCAPED:
-		_hud.set_banner(I18n.t("pursuit.survived" if _survive_s > 0.0 else "pursuit.escaped") % escape_reward)
+		_hud.set_banner(I18n.t("pursuit.survived" if survived() else "pursuit.escaped") % escape_reward)
 	else:
 		_hud.set_banner("")
 	_hud.set_goal(_goal_text())

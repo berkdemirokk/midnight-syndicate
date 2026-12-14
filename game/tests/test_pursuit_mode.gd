@@ -451,6 +451,64 @@ func test_police_stay_after_a_bust() -> void:
 	PursuitMode.ENABLED = was
 
 
+## A survive event that ends because the police were lost is an escape and reads ESCAPED. Until 2026-12-14 it read
+## SURVIVED, 8 s after GO in a normal run, with 2 minutes still on the goal.
+func test_survive_event_reads_escaped_when_the_police_are_lost() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var old: Dictionary = _open_temp_profile()
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm._survive_s = 120.0
+	pm.start()
+	pm._spawn_t = INF
+	pm.top_up()
+	for i: int in 60:
+		pm.step(STEP_S)
+	_place_police(scene, pm.police[0], 120.0)
+	for i: int in 600:
+		pm.step(STEP_S)
+		if pm.state.phase == PursuitState.Phase.ESCAPED:
+			break
+	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 8 s ends the event, phase %d" % pm.state.phase)
+	check(pm.state.total_s < 120.0, "the survive time has not passed: %.1f s of chase" % pm.state.total_s)
+	check(not pm.survived(), "losing the police is not surviving the goal time")
+	var banner: String = (pm._hud as PursuitHud)._banner.text
+	check(banner == I18n.t("pursuit.escaped") % pm.escape_reward, "banner must read ESCAPED, got '%s'" % banner)
+	check(banner != I18n.t("pursuit.survived") % pm.escape_reward, "banner must not read SURVIVED before the time is up")
+	await cleanup([scene])
+	_restore_profile(old)
+	PursuitMode.ENABLED = was
+
+
+## The survive time of chase passed without a bust: this, and only this, reads SURVIVED.
+func test_survive_event_reads_survived_when_the_time_is_up() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var old: Dictionary = _open_temp_profile()
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm._survive_s = 2.0
+	pm.start()
+	pm._spawn_t = INF
+	pm.top_up()
+	var drv: AIDriver = pm.police[0].get_node_or_null(PursuitMode.DRIVER_NAME) as AIDriver
+	drv.enabled = false  # the car stays 75 m back: in range for a chase, too far for a bust
+	for i: int in 300:
+		pm.step(STEP_S)
+		if pm.state.phase == PursuitState.Phase.ESCAPED:
+			break
+	check(pm.state.phase == PursuitState.Phase.ESCAPED, "2 s of chase must end a 2 s survive goal, phase %d" % pm.state.phase)
+	check(pm.state.total_s >= 2.0 and pm.survived(), "the survive time passed: %.2f s" % pm.state.total_s)
+	var banner: String = (pm._hud as PursuitHud)._banner.text
+	check(banner == I18n.t("pursuit.survived") % pm.escape_reward, "banner must read SURVIVED, got '%s'" % banner)
+	await cleanup([scene])
+	_restore_profile(old)
+	PursuitMode.ENABLED = was
+
+
 ## The player crossed the line: the chase stops, so a parked police car next to the finished car cannot bust it.
 func test_finished_player_cannot_be_busted() -> void:
 	var was: bool = PursuitMode.ENABLED
