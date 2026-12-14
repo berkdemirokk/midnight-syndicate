@@ -12,6 +12,7 @@ extends Node
 ## credited against the grid beat (RaceScene), so the countdown does not start much later.
 
 const STEP_M: float = 60.0  ## route metres between two views
+const CARD_AFTER_FRAMES: int = 3  ## the card stays over the race camera's first pictures: the shop fronts were missing in the first one
 const FADE_TRANSPARENCY := 0.5  ## instance transparency of the translucent ghost set (see _build_rig)
 const MAX_STEPS: int = 400  ## cap whatever the track length
 const REACH_SCALE: float = 2.0  ## ghost lamps reach this much further than the real ones
@@ -60,6 +61,7 @@ var _lamps: Array = []
 var _card: CanvasLayer = null
 var _canvas_ghost: CanvasLayer = null  ## draw commands hidden under the card (_add_canvas_ghost)
 var _screen: LoadingScreen = null  ## the loading screen's picture on the card; its bar shows the jobs
+var _after: int = CARD_AFTER_FRAMES
 var _from: float = 0.0  ## of the bar, filled by the loading screen before the race scene opened
 var _job: int = 0
 var _job_s: PackedFloat32Array = PackedFloat32Array()  ## route offset of each job
@@ -263,10 +265,13 @@ func _build_card_text() -> void:
 
 func _process(delta: float) -> void:
 	if finished:
+		_after -= 1
+		if _after <= 0:
+			queue_free()
 		return
 	elapsed_s += delta
-	if _screen != null and not _job_s.is_empty():
-		_screen.set_progress(lerpf(_from, 1.0, float(_job) / float(_job_s.size())))
+	if _screen != null and not _job_s.is_empty():  # jobs or time, whichever ends the warm-up first: the bar always fills up
+		_screen.set_progress(lerpf(_from, 1.0, minf(maxf(float(_job) / float(_job_s.size()), elapsed_s / guard_s), 1.0)))
 	if _scene != null:
 		_scene.set("_grid_t", HOLD_VALUE)
 	if _job >= _job_s.size() or elapsed_s > guard_s:
@@ -343,7 +348,7 @@ func _finish() -> void:
 						lod.refresh()
 		_scene.set("_grid_t", clampf(elapsed_s, 0.0, maxf(0.0, RaceScene.GRID_BEAT_S - MIN_BEAT_S)))
 	_restore()
-	queue_free()
+	_rig.visible = false  # _process frees the node CARD_AFTER_FRAMES later
 
 
 func _exit_tree() -> void:
