@@ -61,6 +61,12 @@ func test_guided_badge_on_phone_card() -> void:
 			check(shown == (phone and part == guided), "%s ribbon on %s: shown=%s" % ["phone" if phone else "desktop", part, shown])
 			if phone:
 				check(badge.visible, "phone %s card reserves the ribbon's height" % part)
+		var hud: GarageHud = g.call("get_hud") as GarageHud
+		var previewed: Array[String] = []
+		hud.preview_requested.connect(func(part: String) -> void: previewed.append(part))
+		hud.go_screen("paint", false)  # a new player opens on the upgrades page itself
+		hud.go_screen("upgrades", false)
+		check(previewed.has(guided) and previewed.back() == guided, "FAIL the stat column previews the lit part '%s', got %s" % [guided, previewed])
 		await cleanup([g])
 	MSTheme.set_phone(false)
 	for p: String in [PROFILE, PROFILE + ".bak", PROFILE + ".tmp"]:

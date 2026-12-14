@@ -174,6 +174,8 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 			if fit.x <= max_d and score > best_score:
 				best_score = score
 				best = {"yaw": yaw, "pitch": pitch, "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z), "axis_fill": a, "limited": a < float(spec["lo"]) - 0.005}
+				if a >= float(spec["lo"]) and axis_fill(r, "h" if axis == "w" else "w") <= CAP_OTHER:  # the yaws run from the 3/4 view towards the side: the first one that is wide enough wins, not the flattest
+					break
 		if not best.is_empty():
 			break
 	if best.is_empty():  # even the default lens is out of room: the nearest yaw at the limit (the governor keeps it in the rect)

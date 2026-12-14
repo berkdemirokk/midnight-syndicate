@@ -303,9 +303,9 @@ func _build_scrims() -> void:
 	_add_scrim("right", right_px / w, 0.9, 0.7)
 	_add_scrim("bottom", 0.3 if MSTheme.phone else 0.28, 0.82, 0.55)
 	var vh: float = maxf(get_viewport_rect().size.y, 1.0)
-	_add_scrim("top", (_top_y(ins) + _bar_h()) * 1.6 / vh, 0.62, 0.62)  # Carbon over the whole bar, gone 1.6x the bar height down: the wallet reads over any background
+	_add_scrim("top", (_top_y(ins) + _bar_h()) * 1.6 / vh, 0.8, 0.62)  # Carbon over the whole bar, gone 1.6x the bar height down: the wallet reads over any background
 	var tg: Gradient = ((_scrims["top"] as TextureRect).texture as GradientTexture2D).gradient
-	tg.colors = PackedColorArray([MSTheme.tint(MSTheme.GRAPHITE, 0.62), MSTheme.tint(MSTheme.GRAPHITE, 0.5), MSTheme.tint(MSTheme.GRAPHITE, 0.0)])
+	tg.colors = PackedColorArray([MSTheme.tint(MSTheme.GRAPHITE, 0.8), MSTheme.tint(MSTheme.GRAPHITE, 0.74), MSTheme.tint(MSTheme.GRAPHITE, 0.0)])  # an even band over the tab row and the wallet: light tubes behind them stay out of the type
 
 
 ## MSTheme.scrim with the dark held until `hold` of its reach, then a soft fade (the type sits in the held part).
@@ -1156,6 +1156,9 @@ func _fit_page_scroll() -> void:
 
 ## First upgrade row that is not maxed: its gain is what the stat bars preview on entering the upgrades screen.
 func _first_open_part() -> String:
+	var guided: String = guided_part()  # the lit row's gain, not another row's
+	if guided != "":
+		return guided
 	var costs: Dictionary = _state.get("costs", {})
 	for part: String in PART_KEYS:
 		if int(costs.get(part, -1)) >= 0:

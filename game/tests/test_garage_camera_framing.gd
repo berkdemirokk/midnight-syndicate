@@ -7,6 +7,7 @@ extends "res://tests/test_case.gd"
 
 ## Window sizes. The game stretches the 2D canvas (project.godot: canvas_items, 1920x1080 base, aspect expand), so the HUD and the
 ## camera work in canvas px: _canvas() gives that size, and the viewport below is stretched to it as the window is.
+const HERO_CARS: PackedStringArray = ["bosfor_yildirim", "noctra_sable", "kestrel_vanta", "kestrel_revenant"]
 const SIZES: Array[Vector2i] = [Vector2i(1334, 750), Vector2i(2556, 1179), Vector2i(2048, 1536), Vector2i(2796, 1290)]
 
 
@@ -191,6 +192,9 @@ func _run(screens: Array) -> void:
 					var axis_v: float = r.size.x / free.size.x if on_w else r.size.y / free.size.y
 					var other_v: float = r.size.y / free.size.y if on_w else r.size.x / free.size.x
 					var limited: bool = g.view_limited(view)
+					if (view == "rear34" or view == "overview") and HERO_CARS.has(id) and screen != "collection" and screen != "purchase":  # a 3/4 view, not a side view, so the buttons differ; the collection and purchase screens' short rects keeps the flat view (height cap)
+						var deg: float = rad_to_deg(absf(wrapf(float(p["yaw"]) - (0.0 if view == "rear34" else PI), -PI, PI)))
+						check(deg >= 24.0 and deg <= 52.0, "%s %s: %.0f deg off the car's axis, wanted 26 to 50" % [tag, view, deg])
 					if not _inside(r, free):
 						_fail("%s %s: car box %s leaves the free rect %s" % [tag, view, r, free])
 					elif axis_v >= float(spec["lo"]) - 0.012 and axis_v <= float(spec["hi"]) + 0.012:
