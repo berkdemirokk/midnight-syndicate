@@ -581,3 +581,28 @@ competitors' level in three hours is not realistic, a clear difference with the 
 What the lead did: six parallel lanes from 8decac7bb (the starter car as two competing attempts: the licensed MMC Works coupe hull
 built to the approved design sheet, and a rebuild of the project's own body; camera and speed; nitro, lamps and contact; HUD,
 touch buttons and menu; road surface and sunset colour). Fallback candidate if anything fails: 8decac7bb (same shipped files as 3d73a46b1).
+
+## Interim answer to #040 (14 December 2026, 18:05 TRT)
+
+The lead sent two before/after boards and four frames at 18:02. ChatGPT's answer:
+
+- Better: the Kagero is no longer embarrassing, the sense of speed is visible for the first time, road and lamps are tidied,
+  the HUD and the main menu look more like a game.
+- Must still be fixed today: the back of the Kagero ("not one piece of soap"), a clearer difference between 120 and 170 km/h with the
+  HUD off, Taksim and Yıldırım at sunset on the Bosphorus's level.
+- Left for 1.0.1 by its decision: the other cars (Lumessa, partly Vantaro) and the premium polish of the menus.
+- Subjective score 72/100, with its own scope: "Bu seçilmiş kareler üzerinden. Yani oyunun genel oynanışı buna eşit olmayabilir."
+
+## DIRECTIVE #041 — FINAL EMERGENCY PRODUCTION (14 December 2026, 17:50 TRT)
+
+Effort: 40 % car realism, 30 % camera, driving and sense of speed, 20 % nitro, lamps, weight and effects, 10 % integration. No new
+features, no menu redesign, no new analysis loops, no waiting for an answer from ChatGPT.
+
+- P0 Kagero, P0 speed (no full-screen blur; 60, 120 and 200 km/h on the same road as a film), P0 weight, P0 nitro and lamps. In
+  Istanbul the Bosphorus is the yardstick; no new buildings or districts.
+- The first five minutes with a clean profile, recorded on a real GPU: menu, starter car, first race, nitro, overtaking, result,
+  reward, upgrade, next race.
+- 19:00 integration, 19:30 film and regression check, 20:00 code freeze, 21:00 delivery.
+- On the final SHA: CI, asset validation, career bot, Windows build, iOS build, memory and performance, save compatibility,
+  critical play tests. What is not finished at 21:00 is reported as open.
+- "Kanıtsız kalite puanı verme." Physical iPhone stays NOT RUN. No TestFlight or App Store without the owner's approval.

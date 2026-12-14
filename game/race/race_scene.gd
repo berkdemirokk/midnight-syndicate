@@ -599,6 +599,7 @@ func _spawn_cars() -> void:
 	if config_used.rival_mix:
 		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, CarCatalog.race_car_id())
 	var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id) if not config_used.boss_rival_key.is_empty() else {}
+	var worn: Array[Color] = [_player_paint()]
 	for i: int in opponents:
 		var r_scene: String = config_used.car_scene
 		var r_spec: CarSpec = spec
@@ -616,9 +617,10 @@ func _spawn_cars() -> void:
 				r_spec = GarageStats.tuned_spec(b_spec, {"engine": lv, "tires": lv, "nitro": lv, "weight": lv})
 		var r_paint: Color = config_used.opponent_paint(i)
 		if i < rivals.size():
-			r_paint = BrandPaint.maker_paint(str(rivals[i]["id"]), r_paint)  # rivals wear their maker's colours
+			r_paint = BrandPaint.apart(BrandPaint.maker_paint(str(rivals[i]["id"]), r_paint), worn)  # rivals wear their maker's colours
 		if i == 0 and not boss.is_empty():
 			r_paint = BrandPaint.maker_paint(str(boss["car"]), r_paint)
+		worn.append(r_paint)
 		var car: ArcadeCar = CarFactory.create(r_scene, rival_spec(r_spec), r_paint)
 		_car_paint[car] = r_paint
 		_add_car(car, true)
@@ -695,7 +697,7 @@ func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 	if lod != null and ResourceLoader.exists(pano_path):
 		# the street in the paint (TimeOfDay per hour), folded into the paint's own pass so Low has it too (no second draw of the body)
 		CarMaterials.layer_paint(lod, load(pano_path) as Texture2D, tod.car_reflection, 2.5, tod.car_reflection_highlight, 0.0, CarMaterials.STREET_STRIP if tod.is_night() else 0.0, CarMaterials.STREET_ROAD_DAMP if tod.is_night() else 1.0,
-				CarMaterials.PAINT_DEPTH, CarMaterials.PAINT_FLAKE_STRENGTH, CarMaterials.STREET_TINT if tod.is_night() else 0.0, tod.car_sun_glare)
+				CarMaterials.PAINT_DEPTH, CarMaterials.PAINT_FLAKE_STRENGTH, CarMaterials.STREET_TINT, tod.car_sun_glare)
 	if lod != null and not rival and config_used.use_garage_paint:
 		var finish := GameState.get_paint_finish(GameState.get_selected_car())
 		if finish != "gloss":

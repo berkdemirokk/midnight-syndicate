@@ -211,7 +211,9 @@ static func merge_plate(lod: Node3D, into_name: String, plate_name: String) -> b
 	arr[Mesh.ARRAY_TEX_UV] = null  # the trim mesh carries no UVs: the layouts must match (decals do not need them)
 	var cols := PackedColorArray()
 	cols.resize((arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
-	cols.fill(Color.WHITE)
+	var base := into.get_active_material(0) as StandardMaterial3D
+	var k: float = base.albedo_color.srgb_to_linear().g if base != null else 1.0
+	cols.fill(Color.WHITE * (1.0 / maxf(k, 1.0)))  # white whatever the trim's own factor is (CarMaterials.TRIM_LIFT made it glow)
 	arr[Mesh.ARRAY_COLOR] = cols
 	var tmp := MeshInstance3D.new()
 	tmp.name = "PlateAsTrim"

@@ -26,25 +26,45 @@ static func thin(track: Track) -> int:
 		if hit != null:
 			((families.get_or_add(hit.get_string(1), {}) as Dictionary).get_or_add(hit.get_string(2), []) as Array).append(n)
 	var dropped: int = 0
+	var gone: Array[Vector3] = []
+	var held: Array[Vector3] = []
 	for sign_name: String in families:
-		var signs: Array = []  # [place, chunk, slot]
+		var signs: Array = []  # [place, chunk, slot, metres along the lap]
 		for chunk: String in families[sign_name]:
 			var lead: MultiMeshInstance3D = families[sign_name][chunk][0]
 			for i: int in _shown(lead):
-				signs.append([lead.global_transform * lead.multimesh.get_instance_transform(i).origin, chunk, i])
-		signs.sort_custom(func(a: Array, b: Array) -> bool: return track.get_progress(a[0]) < track.get_progress(b[0]))
+				var at: Vector3 = lead.global_transform * lead.multimesh.get_instance_transform(i).origin
+				signs.append([at, chunk, i, track.get_progress(at)])
+		signs.sort_custom(func(a: Array, b: Array) -> bool: return a[3] < b[3])
 		var spots: Array[Vector3] = []
 		spots.assign(signs.map(func(e: Array) -> Vector3: return e[0]))
 		var stay: Array[Vector3] = kept(spots)
+		held.append_array(stay)
 		var drop: Dictionary = {}  # chunk -> slots
 		for e: Array in signs:
 			if not stay.has(e[0]):
 				(drop.get_or_add(e[1], []) as Array).append(e[2])
+				gone.append(e[0])
 				dropped += 1
 		for chunk: String in drop:
 			for mmi: MultiMeshInstance3D in families[sign_name][chunk]:
 				_drop(mmi, drop[chunk])
+	_put_out(track, gone, held)
 	return dropped
+
+
+## The neon lamp the layout hangs beside a sign goes out with the sign, its streak on a wet road too, unless a sign that
+## stays is as near: else a wall glows pink and the road mirrors a sign that is not there. Warm lamps stay, they read as
+## shop light.
+static func _put_out(track: Track, gone: Array[Vector3], held: Array[Vector3]) -> void:
+	var out: Array[Vector3] = []
+	for light: Node in track.find_children("neon_fill_*", "OmniLight3D", true, false):
+		var at: Vector3 = (light as Node3D).global_position
+		var c: Color = (light as OmniLight3D).light_color
+		if minf(c.r, c.g) < 0.3 and GalataDistrict._near_any(at, gone, GalataDistrict.SIGN_LIGHT_M) and not GalataDistrict._near_any(at, held, GalataDistrict.SIGN_LIGHT_M):
+			(light as OmniLight3D).visible = false
+			out.append(at)
+	GalataDistrict._drop_sign_streaks.call_deferred(track, out)
 
 
 static func _shown(mmi: MultiMeshInstance3D) -> int:

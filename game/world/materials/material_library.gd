@@ -384,7 +384,7 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		# Cast iron, not a mirror: the untextured slate-blue discs (metallic 0.3/0.6) took the sun and sky and read as
 		# pale beige, grey and blue blobs on the lane next to the car (ray pick, Taksim day, GPU run 20261204_032442).
 		# Dark worn iron with the asphalt grain sits in the road like a real cover, day and night, High and Low.
-		m.albedo_color = Color(0.075, 0.072, 0.07) if mat_name == "M_Manhole" else Color(0.05, 0.05, 0.052)
+		m.albedo_color = Color(0.17, 0.165, 0.16) if mat_name == "M_Manhole" else Color(0.12, 0.12, 0.122)  # 0.075 / 0.05 until 2026-12-14: black holes in the sunset road
 		m.metallic = 0.0
 		m.roughness = 0.7
 		m.metallic_specular = 0.3

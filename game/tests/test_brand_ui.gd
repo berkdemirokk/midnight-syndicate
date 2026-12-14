@@ -107,3 +107,14 @@ func test_models_of_a_maker_have_their_own_paint() -> void:
 		check(not seen.has(key), "%s has the same factory paint as %s" % [id, seen.get(key, "")])
 		seen[key] = id
 	await frames(1)
+
+
+func test_no_rival_wears_the_players_colour() -> void:
+	var red: Color = CarBrands.paint("noctra_sable")
+	var worn: Array[Color] = [red]
+	for id: String in ["arden_havoc", "noctra_sovereign", "bosfor_pera", "kestrel_strike"]:
+		var c: Color = BrandPaint.apart(CarBrands.paint(id), worn)
+		for w: Color in worn:
+			check(Vector3(c.r - w.r, c.g - w.g, c.b - w.b).length() >= BrandPaint.ALIKE, "%s is hard to tell from another car on the grid" % id)
+		worn.append(c)
+	check(worn[4] == CarBrands.paint("kestrel_strike"), "a paint nobody wears stays the maker's")

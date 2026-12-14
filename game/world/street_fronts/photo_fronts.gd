@@ -537,12 +537,13 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		if not relief.is_empty() and not no_depth:
 			# the picture is house_w by group h * sy on the body (the body scales x and y apart), so the relief uses that size
 			var nth: int = slots.find(slot)
-			depth_used = depth_used or ((relief["houses"] as Array)[house] as Array).any(func(f: Variant) -> bool: return String(f[0]) == "balc")
+			var blade: bool = (sign_first + nth) % 2 == 0 and trim != null  # its iron arm is in the depth mesh, balcony or not
+			depth_used = depth_used or blade or ((relief["houses"] as Array)[house] as Array).any(func(f: Variant) -> bool: return String(f[0]) == "balc")
 			Storefront.build_relief(tools[mat], depth, shop_xf, house_w, float(group["h"]) * sy,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
 					(relief["houses"] as Array)[house], relief.get("awning", []) if trim != null else [],
 					(float(slot["bucket"]) + 0.5) / float(ID_BUCKETS) if group.has("id_meshes") else 0.0, frac * house_h, stone,
-					_sign_row(track, root.global_transform * local.origin) if (sign_first + nth) % 2 == 0 and trim != null else -1, (sign_first + nth) % 4 < 2)
+					_sign_row(track, root.global_transform * local.origin) if blade else -1, (sign_first + nth) % 4 < 2)
 		_shop_fronts.append(root.global_transform * local)
 		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w,
 				"top_m": float(group["h"]) * sy, "rise_m": float(group["roof"]) * sy,

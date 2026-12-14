@@ -74,6 +74,7 @@ func _ready() -> void:
 	_pause_btn.name = "PauseButton"
 	_pause_btn.tooltip_text = I18n.t("touch.pause")
 	_pause_btn.focus_mode = Control.FOCUS_NONE
+	_pause_btn.process_mode = Node.PROCESS_MODE_ALWAYS  # its touch-up comes after the pause: missed, it took no second finger for the rest of the race
 	_strip_styles(_pause_btn)
 	_pause_btn.draw.connect(_on_pause_draw)
 	_pause_btn.pressed.connect(func() -> void: pause_pressed.emit())

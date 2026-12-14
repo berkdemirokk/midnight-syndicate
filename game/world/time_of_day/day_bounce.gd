@@ -101,6 +101,7 @@ func _strips(list: Array, width: float, strength: float, name_: String) -> void:
 ## road drops out: laid along the world box of a house on a bend, the strips crossed the asphalt as dark wedges.
 func _frontages(first: Node, samples: PackedVector3Array, track: Track) -> void:
 	var list: Array = []
+	var spans: Dictionary = {}  # sample -> kerb lines: get_kerb_span walks the whole centre line
 	for b: Node in first.get_children():
 		for e: Array in _edges(b as Node3D):
 			var along: Vector3 = e[1]
@@ -114,9 +115,13 @@ func _frontages(first: Node, samples: PackedVector3Array, track: Track) -> void:
 				var to_road := Vector3(samples[k].x - mid.x, 0.0, samples[k].z - mid.z)
 				if to_road.length() > FRONT_MAX_M or not faces_road(outward, to_road):
 					continue
+				if not spans.has(k):
+					spans[k] = track.get_kerb_span(float(k) * SAMPLE_M)
+				var span: Vector2 = spans[k]
 				var clear: bool = true
-				for u: float in [0.0, 0.5, 1.0]:
-					clear = clear and not on_road(track, samples, from + along * (step * u) + outward * FRONT_W)
+				for u: float in [0.0, 0.5, 1.0]:  # on_road() with the sample already found
+					var lat: float = track.get_lateral_offset(from + along * (step * u) + outward * FRONT_W, float(k) * SAMPLE_M)
+					clear = clear and (lat <= span.x or lat >= span.y)
 				if clear:
 					list.append([from + Vector3.UP * LIFT, outward, along, step])
 	fronts = list

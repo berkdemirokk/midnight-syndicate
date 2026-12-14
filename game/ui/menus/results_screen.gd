@@ -631,7 +631,7 @@ func _play_intro(player_pos: int, rewards: Dictionary) -> void:
 		intro.queue_free()
 	intro = null
 	_margin.modulate.a = 1.0
-	if MSTheme._still():
+	if MSTheme._still() or player_pos <= 0:  # no place, no reward sequence: a bust showed RACE COMPLETE and three empty stars
 		return
 	var tr_dot: bool = Settings.language == "tr" and player_pos > 0
 	intro = ResultsIntro.new()

@@ -15,7 +15,8 @@ signal paint_committed(colour: Color)
 signal rim_pressed(colour: Color)
 signal upgrade_pressed(part: String)
 signal preview_requested(part: String)  ## a BUY row was touched or hovered: its gain shows on the stat bars
-signal car_step_pressed(dir: int)  ## collection: -1 previous car, +1 next car (a card jumps by repeating this)
+signal car_step_pressed(dir: int)  ## collection: -1 previous car, +1 next car
+signal car_picked(id: String)  ## collection: a tapped card
 signal car_action_pressed  ## BUY, SELECT (after the confirmation for a purchase)
 signal finish_pressed(finish: String)  ## PARLAK / METALİK / MAT (saved per car)
 signal screen_changed(screen: String)  ## the garage moved to another screen (see SCREENS)
@@ -680,6 +681,7 @@ func _build_strip(ins: Vector4) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.scroll_deadzone = 20  # a finger drag that starts on a card moves the strip
+	scroll.mouse_filter = Control.MOUSE_FILTER_STOP  # and only the strip: passed on, the drag turned the car too
 	row.add_child(scroll)
 	_strip_scroll = scroll
 	scroll.resized.connect(_fit_cards)
@@ -1630,19 +1632,11 @@ func _on_buy_pressed(part: String) -> void:
 		upgrade_pressed.emit(part)
 
 
-## Jumps to a card's car by repeating the existing one-step signal in the shorter direction.
+## Jumps straight to a card's car. (Stepping there built every car in between in one frame: a tap ten cards away froze.)
 func _jump_to(id: String) -> void:
-	var ids: Array[String] = CarCatalog.garage_ids()
-	var cur: int = ids.find(str(_state.get("car_id", "")))
-	var tgt: int = ids.find(id)
-	if cur < 0 or tgt < 0 or cur == tgt:
+	if id == str(_state.get("car_id", "")):
 		return
-	var n: int = ids.size()
-	var fwd: int = posmod(tgt - cur, n)
-	var dir: int = 1 if fwd <= n - fwd else -1
-	var steps: int = fwd if dir == 1 else n - fwd
-	for i: int in steps:
-		car_step_pressed.emit(dir)
+	car_picked.emit(id)
 	_after_pick.call_deferred()
 
 

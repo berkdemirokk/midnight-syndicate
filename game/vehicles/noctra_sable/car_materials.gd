@@ -49,7 +49,7 @@ const EDGE_SHEEN_TINT: float = 0.35  ## 0 = the light's colour, 1 = the paint's:
 const MIRROR_MAX: float = 1.2  ## race paint (car_paint.gdshader mirror_max): cap of the street mirror's emission, under the night glow threshold (1.3), so the painted street and its light strips never bloom into white patches on their own (night peak was (1 + STREET_STRIP) x 0.55 = 1.43 at grazing)
 const STREET_STRIP: float = 1.6  ## race night: street-light strip bands in the paint mirror (shaders/car_reflection.gdshader): a continuous highlight line on shoulders and haunches
 const STREET_ROAD_DAMP: float = 0.35  ## share of the panorama's wet-road half left in the paint: its orange smears made blotches on the bumper
-const STREET_TINT: float = 0.6  ## race night: share of the street mirror that takes the paint's hue (car_paint.gdshader mirror_tint). Untinted, the mirror at a grazing angle (weight near 1) laid the lamps' beige over a flat bonnet whatever the paint (0.4 still read copper, 0.8 lost the warmth of the lamps)
+const STREET_TINT: float = 0.6  ## races (by day too since 2026-12-14: the sunlit stone of Nisantasi turned a red roof and flank cream): share of the street mirror that takes the paint's hue (car_paint.gdshader mirror_tint). Untinted, the mirror at a grazing angle (weight near 1) laid the lamps' beige over a flat bonnet whatever the paint (0.4 still read copper, 0.8 lost the warmth of the lamps)
 const RAIN_BEAD_SCALE: float = 0.08  ## bead normal strength on wet paint (0.4 glittered like sand in the race view; 0.2 until 2026-12-04 crumpled the deck highlight into foil blotches)
 const RAIN_BEAD_TILING: float = 1.5  ## repeats per metre: beads of 5 to 20 mm (2.4 read as sand)
 const RAIN_PAINT_ROUGHNESS: float = 0.16  ## a wet clear coat is glossier than a dry one
@@ -224,7 +224,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var under_glass: bool = car_id == "bosfor_yildirim" and nm == "M_LightFront"
 				if under_glass:
 					slot += "#under_glass"
-				var lift: bool = nm == "M_Trim" and vc and not TRIM_LIT_CARS.has(car_id)
+				# the police cars are not in the catalog, so car_id is empty for them: their scene's name instead
+				var lift: bool = nm == "M_Trim" and vc and not TRIM_LIT_CARS.has(car_id if car_id != "" else car.scene_file_path.get_file().get_basename())
 				if lift:
 					slot += "#lift"
 				if not _shared.has(slot):

@@ -235,6 +235,7 @@ func _on_resume() -> void:
 
 
 func _on_restart() -> void:
+	MusicPlayer.get_instance().unduck()
 	get_tree().paused = false
 	_open = false
 	visible = false
@@ -244,6 +245,7 @@ func _on_restart() -> void:
 
 
 func _on_quit() -> void:
+	MusicPlayer.get_instance().unduck()
 	get_tree().paused = false
 	_open = false
 	visible = false

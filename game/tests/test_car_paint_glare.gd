@@ -77,5 +77,5 @@ func test_the_race_hands_both_to_its_car() -> void:
 		check(m != null, "%s: the raced car has no layered paint" % hour)
 		if m != null:
 			check(is_equal_approx(float(m.get_shader_parameter("sun_glare")), TimeOfDay.preset(hour).car_sun_glare), "%s: the race did not pass the hour's sun glare knee" % hour)
-			check(is_equal_approx(float(m.get_shader_parameter("mirror_tint")), CarMaterials.STREET_TINT if hour == "night" else 0.0), "%s: wrong street mirror tint in the raced car" % hour)
+			check(is_equal_approx(float(m.get_shader_parameter("mirror_tint")), CarMaterials.STREET_TINT), "%s: wrong street mirror tint in the raced car" % hour)
 		await cleanup([scene])

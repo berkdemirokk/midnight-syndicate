@@ -183,13 +183,27 @@ func open_map() -> void:
 	Router.goto(MAP_SCENE, {"back": SELF_SCENE})
 
 
-## Why a locked event is locked: a district boss short of reputation names the missing REP and the leader, every other
-## event names the event before it.
+## What opens a locked event, as GameState.is_event_unlocked asks for it: [event id, stars there].
+static func lock_need(id: String) -> Array:
+	var gate: String = EventCatalog.unlock_gate(id)
+	if not gate.is_empty():
+		return [gate, 1]
+	var prev: String = EventCatalog.previous_id(id)
+	if bool(GameState.profile.get("legacy_unlocks", false)):
+		return [prev, 1]
+	return [prev, 3 if EventCatalog.is_boss(prev) else 2]  # a boss has to be beaten
+
+
+## Why a locked event is locked: a district boss short of reputation names the missing REP and the leader, one short of
+## podiums its qualification races, every other event names the event that opens it and the stars it takes.
 static func lock_reason(id: String) -> String:
 	var missing: int = GameState.boss_rep_missing(id)
 	if missing > 0:
 		return I18n.t("career.boss_rep") % [RaceHUD.group_int(missing), I18n.t(DistrictCatalog.leader_key(DistrictCatalog.of_boss(id)))]
-	return I18n.t("career.locked_by") % I18n.t(EventCatalog.name_key(EventCatalog.previous_id(id)))
+	if DistrictCatalog.qualifiers_missing(id) > 0:
+		return I18n.t("district.note.contested")
+	var need: Array = lock_need(id)
+	return I18n.t("career.locked_by") % [I18n.t(EventCatalog.name_key(need[0])), need[1]]
 
 
 ## The locked card's own line: a few words at the card's normal size, the sentence stays in the detail panel (UX-07).
@@ -197,7 +211,9 @@ static func lock_short(id: String) -> String:
 	var missing: int = GameState.boss_rep_missing(id)
 	if missing > 0:
 		return I18n.t("career.lock.rep") % RaceHUD.group_int(missing)
-	return I18n.t("career.lock.star")
+	if DistrictCatalog.qualifiers_missing(id) > 0:
+		return I18n.t("career.lock.podium")
+	return I18n.t("career.lock.star") % lock_need(id)[1]
 
 
 ## Switches to district d and selects its first unfinished unlocked event (else its first event).

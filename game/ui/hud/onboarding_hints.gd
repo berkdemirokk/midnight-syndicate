@@ -6,7 +6,8 @@ extends CanvasLayer
 ##   2. NITRO     clears on a nitro burn
 ##   3. JUNCTION  shows before the next tight turn (target speed far below the car's) and clears once the car is
 ##                CORNER_PAST_M past it without a heavy wall hit; a heavy hit re-arms it for the next tight turn
-## Each prompt stays up until its action is done (or STEP_GIVE_UP_S passes), then a tick shows for DONE_S. SKIP or the
+## Each prompt stays up until its action is done, then a tick shows for DONE_S; after STEP_GIVE_UP_S it leaves without a
+## tick (at 40 s the drift prompt covered the road for most of a 55 s first race). SKIP or the
 ## results screen ends the set. The first race saves GameState hints_done when the first prompt shows, so the set never
 ## comes back there; the replay never writes the flag (or anything else). Runs in the race tree, so it pauses with it.
 
@@ -14,7 +15,7 @@ const EVENT_ID: String = "ortakoy_night"
 const FIRST_DELAY_S: float = 6.0  ## after the grid beat (1.5 s) and the 3 s countdown, plus a moment of driving
 const GAP_S: float = 1.5
 const DONE_S: float = 1.2  ## the tick after a step
-const STEP_GIVE_UP_S: float = 40.0  ## a step not done by then moves on (a stuck player is not held forever)
+const STEP_GIVE_UP_S: float = 9.0  ## a step not done by then moves on
 const DRIFT_HOLD_S: float = 1.0
 const HEAVY_HIT_IMPULSE: float = 10000.0  ## half of ChaseCamera.hit_impulse_full: the "heavy wall hit" there
 const CORNER_LOOK_MIN_M: float = 40.0
@@ -140,8 +141,11 @@ func _process(delta: float) -> void:
 			_show()
 		return
 	_step_s += delta
-	if _step_s >= STEP_GIVE_UP_S:
-		_complete()
+	if _step_s >= STEP_GIVE_UP_S and _index != STEP_JUNCTION:  # the junction prompt shows only before a turn
+		_showing = false
+		_index += 1
+		_panel.visible = false
+		_wait_s = GAP_S
 		return
 	match _index:
 		STEP_DRIFT:

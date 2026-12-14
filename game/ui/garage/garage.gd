@@ -741,6 +741,7 @@ func _build_hud() -> void:
 	_hud.upgrade_pressed.connect(buy_upgrade)
 	_hud.preview_requested.connect(_on_preview_requested)
 	_hud.car_step_pressed.connect(step_car)
+	_hud.car_picked.connect(show_car)
 	_hud.car_action_pressed.connect(car_action)
 	_refresh_hud()
 	if GarageHud.guided_part() != "":  # first-ten-minutes guided upgrade (ROADMAP step 7): open on the parts, name the step
