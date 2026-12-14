@@ -1,0 +1,48 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_houses_fill_the_frontages_outside_the_corridor {"houses":547,"rows":175}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_rows_have_3d_storefronts {}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_bogaz_rows_have_facade_depth {"rows_with_depth":175}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_bogaz_pictures_use_the_pbr_set {"pbr_pictures":4}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_bogaz_start_is_one_ortakoy_row {}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_glow_at_night_only {}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(83.7362, 0.1735, 318.9368)
+MaslakDress: gantry at s=2150 pos=(-84.7374, 0.05, 285.9641)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: roadside { "bollard": 571, "delineator": 167 }
+[PASS] test_photo_fronts.gd::test_city_tracks_get_rows {"city_01.tscn_rows":139,"istanbul_maslak.tscn_rows":103}
+[PASS] test_photo_fronts.gd::test_maslak_towers_take_tower_picture {"maslak_tower_fronts":67}
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PASS] test_photo_fronts.gd::test_hidden_instances_are_not_drawn_singular {"drawn_multimesh_instances":17173,"hidden_instances":17}
+== 9 tests, 0 failed ==

@@ -118,6 +118,8 @@ const NIGHT_TINT: Vector3 = Vector3(0.55, 0.5, 0.5)  ## unlit walls keep a littl
 var _night_look: bool = false  ## a group has night_look: warmer street light, brighter lit windows and walls after dark (Bogaz)
 var _house_id: float = 0.0  ## UV2.x written into the house mesh being built (0 = no id)
 var _back_rows: int = 0  ## second-row impostors replaced by row houses (near_back_m), for the tests
+var _hidden_instances: int = 0  ## MultiMesh instances taken out of the draw (wall units and back-row impostors), for the tests
+var _back_hidden: Dictionary = {}  ## second-row batch (MultiMeshInstance3D) -> its instance indices to take out once every row is placed
 var _facades: Array[ShaderMaterial] = []
 var _relief: Dictionary = {}  ## facade index -> its facade_relief.json entry (pictures with a PBR set only)
 var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m] of every row that has relief houses
@@ -176,6 +178,8 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		var root: Node3D = _nearest_root(kit, String(d["asset"]), _vec(d["position"]))
 		if root != null and not _replaced.has(root):  # second-row buildings have no first-row root: they stay
 			_replace_with(group, track, root, d, fronts)
+	for batch: MultiMeshInstance3D in _back_hidden:  # after the loop: `nth` indices are layout order, a swap would shift them
+		_hide_instances(batch, _back_hidden[batch])
 	if _tod == "night" and not _shop_fronts.is_empty():
 		_add_pools()
 		_add_lights(layout)
@@ -312,8 +316,8 @@ func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) 
 ## as black boxes, and an 8 m box sign ran across the Ortakoy awnings and canopies (the rows carry their own fascia and
 ## blade signs). Their MultiMesh instances on such a frontage are collapsed (the layout and the other tracks keep them).
 ## A near back-row building has no kit root: a bare Node3D at its layout transform stands in for it, and its LOD2 instance
-## in the SecondRow batch (`nth` of its asset in layout order, as city_builder fills it) is scaled to nothing once the row
-## is placed; its collider stays. With the ends in the corridor the impostor stays.
+## in the SecondRow batch (`nth` of its asset in layout order, as city_builder fills it) is taken out of the draw once the row
+## is placed (_hide_instances); its collider stays. With the ends in the corridor the impostor stays.
 ## shortcut: the instance is found by layout order, not read back (a MultiMesh reads back as identity on the headless
 ## renderer); upgrade if second_row_cell_m is ever set on Bogaz, which renames the batches.
 func _replace_back_row(track: Track, d: Dictionary, nth: int, near_m: float, parent: Node3D) -> void:
@@ -335,7 +339,7 @@ func _replace_back_row(track: Track, d: Dictionary, nth: int, near_m: float, par
 	if not _replaced.has(root):
 		root.free()  # the corridor check refused: no empty node stays behind
 		return
-	batch.multimesh.set_instance_transform(nth, Transform3D(Basis.from_scale(Vector3.ZERO), at))
+	(_back_hidden.get_or_add(batch, []) as Array).append(nth)
 	# The impostor drew at every distance; the row must too, or the lane-end spots go empty past LOD1_END_M. Back rows
 	# have no far LOD2 batch of their own to fall back on (first rows do, in city_builder).
 	(_buildings.back() as MeshInstance3D).visibility_range_end = 0.0
@@ -349,13 +353,60 @@ func _hide_wall_units(track: Track) -> void:
 	units.append_array(track.find_children("*sign_box_*", "MultiMeshInstance3D", true, false))
 	for node: Node in units:
 		var mmi := node as MultiMeshInstance3D
+		var hidden: Array = []
 		for i: int in mmi.multimesh.instance_count:
 			var at: Vector3 = mmi.global_transform * mmi.multimesh.get_instance_transform(i).origin
 			for row: Array in _relief_rows:
 				var p: Vector3 = (row[0] as Transform3D) * at
 				if absf(p.x) < float(row[1]) and absf(p.z) < 1.6:  # on the street face, not in the alley behind it
-					mmi.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ZERO), at))
+					hidden.append(i)
 					break
+		_hide_instances(mmi, hidden)
+
+
+## Takes instances out of the draw without a singular (zero scale) transform: each one swaps with the last visible slot
+## and visible_instance_count drops, so the MultiMesh AABB stays tight and nothing degenerate reaches the renderer.
+## `indices` are slots of the currently visible prefix (0 .. visible count - 1); the helper starts from the current
+## visible count, so a second pass on the same batch hides more without miscounting. Out-of-range slots are reported
+## and skipped.
+func _hide_instances(mmi: MultiMeshInstance3D, indices: Array) -> void:
+	var mm: MultiMesh = mmi.multimesh
+	var visible: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
+	var drop: Dictionary = {}
+	for i: Variant in indices:
+		if int(i) < 0 or int(i) >= visible:
+			push_error("PhotoFronts._hide_instances: slot %d is outside the %d visible instances of %s" % [int(i), visible, mmi.name])
+			continue
+		drop[int(i)] = true
+	for move: Vector2i in _compaction_moves(visible, drop.keys()):  # x = slot that receives, y = slot it is copied from
+		mm.set_instance_transform(move.x, mm.get_instance_transform(move.y))
+		if mm.use_colors:
+			mm.set_instance_color(move.x, mm.get_instance_color(move.y))
+		if mm.use_custom_data:
+			mm.set_instance_custom_data(move.x, mm.get_instance_custom_data(move.y))
+	mm.visible_instance_count = visible - drop.size()
+	_hidden_instances += drop.size()
+
+
+## Which visible slots must be overwritten so that every slot in `drop_slots` ends up past the new visible count: each
+## dropped slot below the new count takes the last surviving slot. Pure, so it can be tested without a renderer (a
+## headless MultiMesh does not read back what was written).
+static func _compaction_moves(visible: int, drop_slots: Array) -> Array[Vector2i]:
+	var drop: Dictionary = {}
+	for i: Variant in drop_slots:
+		drop[int(i)] = true
+	var sorted: Array = drop.keys()
+	sorted.sort()
+	var moves: Array[Vector2i] = []
+	var tail: int = visible - 1
+	for h: int in sorted:
+		while tail > h and drop.has(tail):
+			tail -= 1
+		if tail <= h:
+			break
+		moves.append(Vector2i(h, tail))
+		tail -= 1
+	return moves
 
 
 func _group_for(asset: String, s: float = INF) -> Dictionary:
