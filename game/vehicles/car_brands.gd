@@ -74,7 +74,7 @@ const MODELS: Dictionary = {
 ## maker gets its own colour and the collection, the rival grid and the thumbnails read as different cars. The ids and
 ## saves are untouched: this is only the default paint of a car the player has not painted (BrandPaint.for_car).
 const MODEL_PAINT: Dictionary = {
-	"noctra_sable": Color(0.11, 0.17, 0.34),  # Kagero: deep navy (its design sheet)
+	"noctra_sable": Color(0.557, 0.059, 0.118),  # Kagero: the candy red of its brief (CarMaterials.DEFAULT_PAINT) and of every picture of the game. Navy until 2026-12-14: the first car a player drives was nearly black in its first race at sunset
 	"bosfor_yildirim": Color(0.035, 0.13, 0.22),  # Aurelion: deep petrol-blue metallic under clearcoat (titanium grey did not separate from the grey plinth); gold Aerovane calipers
 	"kestrel_vanta": Color(0.79, 0.78, 0.74),  # Lumessa: pearl (its design sheet). 0.93 until 2026-12-14: two thirds of its flank clipped to flat white by day and it read as clay
 	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
@@ -86,7 +86,7 @@ const MODEL_PAINT: Dictionary = {
 	"arden_shaker": Color(0.26, 0.44, 0.10),  # Stampede: olive
 	"arden_ramjet": Color(0.17, 0.18, 0.20),  # Hardline: gunmetal
 	"atmaca_modified": Color(0.22, 0.08, 0.34),  # Hotaru D: midnight purple
-	"kestrel_lynx": Color(0.70, 0.06, 0.09),  # Tenryu R: crimson
+	"kestrel_lynx": Color(0.05, 0.21, 0.55),  # Tenryu R: sapphire (crimson until 2026-12-14: too close to the red Kagero it races in the first event)
 	"bosfor_vali": Color(0.52, 0.24, 0.09),  # Kumo: copper
 	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Flux R: Voltrone yellow
 	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
