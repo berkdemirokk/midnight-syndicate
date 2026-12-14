@@ -1382,11 +1382,15 @@ func _box_shape_of(meshes: Array) -> Dictionary:
 
 
 func _library_mesh(src: Mesh, owner_id: String) -> Mesh:
-	var m: ArrayMesh = src.duplicate(true) as ArrayMesh
+	var m: ArrayMesh = MaterialLibrary.map_cover_uvs(src.duplicate(true) as ArrayMesh)
 	for s: int in m.get_surface_count():
 		var src_mat: Material = m.surface_get_material(s)
 		var mat_name: String = src_mat.resource_name if src_mat != null else ""
-		m.surface_set_material(s, _track_material(mat_name, owner_id))
+		var tm: Material = _track_material(mat_name, owner_id)
+		var fm: Variant = (tm as ShaderMaterial).get_shader_parameter("front_mode") if mat_name == "M_ImpostorAtlas" and tm is ShaderMaterial else null
+		if fm != null and float(fm) > 0.0:
+			(tm as ShaderMaterial).set_shader_parameter("front_h", m.get_aabb().size.y)  # the box's cornice height (window_atlas front_mode)
+		m.surface_set_material(s, tm)
 	return m
 
 
