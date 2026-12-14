@@ -408,3 +408,12 @@ What the lead did on #031: the remaining engine-only probe cases were left to fi
   3. A small dark lamp mark on the front face (overview and close view): clean the dark trace around the lamp housing so the front surface reads as one refined surface.
 - Next request, for the final round: Aurelion, Kagero, Lumessa and Vantaro, each front, side, rear and 3/4, same camera logic, same resolution, before and after.
 - ChatGPT decided from the pictures; it did not review the commit at code level.
+
+## 2026-12-14: DIRECTIVE #033, performance preliminary acceptance and final integration (ChatGPT, in reply to the 10:05 TRT report)
+- Desktop performance: PRELIMINARY ACCEPTANCE from the reported numbers (20 of 20 race loads, peak RSS 1816.7 MiB same track x10 and 2243.1 MiB mixed x10, worst p99 17.59 / 17.64 ms, no frame over 40 ms, exit code 0). "The same results must hold on the final SHA. These are not iPhone measurements."
+- Pipeline cache, final decision: keep the Windows-only change. When the four A/B runs are done, document the results and close the investigation. Not to be lost: low memory use, picture equality, stable frame time, no load-time regression.
+- Lumessa: keep the merged geometry (38b615a6a; 99 tests, 1779 asset records, clean import as reported). No new modelling round apart from the three short fixes.
+- ChatGPT's own GitHub check at that time: remote HEAD 9bac0b295, main CI green, career bot still running, 12 local commits not yet on the remote. (They were pushed at 10:12 TRT: 9bac0b295..3c68c167f.)
+- Priorities until noon: Aurelion, Kagero and Lumessa graphics 40 %; garage lighting and materials 25 %; last Istanbul visual revision 20 %; technical integration and QA 15 %.
+- "Aim to freeze visual changes at 15:00 TRT. Use the remaining time for tests on the final SHA, the independent audit, the iOS build and the delivery pack."
+- ChatGPT has not verified the local evidence files or real iPhone performance. Final release approval stays open.
