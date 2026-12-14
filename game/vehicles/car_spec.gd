@@ -15,6 +15,8 @@ extends Resource
 @export var center_of_mass_height: float = 0.32  ## metres above ground at rest; sets the custom centre of mass
 @export var weight_front: float = 0.44  ## static front axle share (mid-engine); sets the centre of mass fore-aft
 @export var body_size: Vector3 = Vector3(1.86, 0.50, 4.30)  ## box collider, used when the node has no CollisionShape3D
+@export var nose_z_m: float = -2.25  ## z of the front-most body point in car space, measured on the model (the bumper camera sits just ahead of it)
+@export var bonnet_top_m: float = 0.52  ## height of the body 1 m ahead of the car centre, measured on the model (the hood camera sits just above it)
 @export var mount_height: float = -0.20  ## suspension mount height in car local Y (origin = box centre)
 
 @export_group("Suspension")

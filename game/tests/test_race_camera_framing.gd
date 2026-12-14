@@ -13,8 +13,10 @@ const RACE_LIMIT_S: float = 150.0
 const SAMPLE_EVERY: int = 4
 const CAR_HALF_W_M: float = 0.95  ## player car box in car space (forward is -Z)
 const CAR_HALF_L_M: float = 2.3
-const CAR_TOP_M: float = 1.3
-const CAR_BOTTOM_M: float = -0.05
+## Measured on the model (2026-12-14): the car origin is 0.36 m above the tyres' contact. The old box (-0.05 to 1.3) hung
+## 0.4 m too high: it let the bumper and the tyres be cut by the lower edge, which the owner saw on the phone.
+const CAR_TOP_M: float = 0.92
+const CAR_BOTTOM_M: float = -0.36
 const MARGIN_X: float = 0.04  ## share of the viewport width kept clear on each side
 const MARGIN_BOTTOM: float = 0.02
 const MARGIN_TOP: float = 0.25  ## the whole car stays below this share of the height

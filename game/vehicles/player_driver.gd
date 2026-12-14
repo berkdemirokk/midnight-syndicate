@@ -23,6 +23,8 @@ const ASSIST_SPEED_AHEAD_S: float = 0.6  ## s, the speed target is also read thi
 const ASSIST_SPEED_AHEAD_M: float = 40.0  ## m, cap of that look-ahead
 const ASSIST_THROTTLE_GAIN: float = 0.5  ## throttle per m/s below the target (AIDriver's gain)
 const ASSIST_BRAKE_GAIN: float = 0.2  ## brake per m/s above the target (AIDriver's gain)
+const ALIGN_MIN_KMH: float = 30.0
+const ALIGN_MAX_RAD: float = PI / 3.0  ## pointing further away from the road than this the car does not straighten itself
 const PAD_DEVICE: int = 0
 const STICK_AXIS: int = JOY_AXIS_LEFT_X
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
@@ -40,6 +42,9 @@ const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 @export var touch_turn_rate_low: float = 7.0  ## steer units per second toward a touch zone at standstill (full lock in 0.14 s)
 @export var touch_turn_rate_high: float = 6.0  ## the same at touch_speed_norm_kmh and above (full lock in 0.17 s); was 3.0 with the car's own follow lag on top, which read as no answer on the iPhone
 @export var touch_speed_norm_kmh: float = 200.0  ## speed at which touch_turn_rate_high applies
+@export var align_rate: float = 8.0  ## 1/s. With no pad held the car turns back along the road at this rate (see _align_steer); 0 = off
+@export var align_cap_deg: float = 3.0  ## and with at most this wheel angle
+@export var align_in_s: float = 0.15  ## it fades in over this time after the pad is let go
 @export_group("Stick")
 @export var stick_deadzone: float = 0.15
 @export var stick_exponent: float = 1.6
@@ -69,6 +74,7 @@ var _tilt_calibrated: bool = false
 var _track: Track = null  ## for assist mode, found once by _find_track
 var _track_searched: bool = false
 var _track_s: float = -1.0  ## track progress hint for assist mode (-1 = search the whole line)
+var _align_w: float = 0.0  ## 0..1, share of the alignment steer in use
 var assist_steer_last: float = 0.0  ## assist steer applied this physics tick, -1..1 (read-only for tests and HUD)
 
 
@@ -163,7 +169,7 @@ func _update_steer(delta: float) -> float:
 	if mode == MODE_ASSIST:
 		assist_steer_last = _assist_steer()
 		return clampf(manual + assist_steer_last, -1.0, 1.0)  # steer keeps the manual value only (ramp state)
-	return manual
+	return manual + _align_steer(manual, delta)
 
 
 func _manual_steer(delta: float) -> float:
@@ -201,6 +207,32 @@ static func steer_step(current: float, target: float, rate: float, centre_mult: 
 	return move_toward(cur, target, rate * budget)
 
 
+## Touch pads only, no pad held: turns the car parallel to the road where it is. Until 2026-12-14 a 0.35 s tap at 120 km/h
+## left it 12 degrees across the road for good: it went on into the rail unless the player tapped the other way too.
+## It reads the road at the car, not ahead, so it follows no corner by itself. Off in a drift and in the air.
+func _align_steer(manual: float, delta: float) -> float:
+	var err: float = 0.0
+	var on: bool = manual == 0.0 and touch_steer == 0.0 and (_touch_source or touch_device) and not _car.is_drifting \
+		and _car.is_grounded and _car.speed_kmh > ALIGN_MIN_KMH and _car.spec != null and _ensure_track()
+	if on:
+		var t: Vector3 = _track.get_tangent_at(_track_progress())
+		var f: Vector3 = -_car.global_transform.basis.z
+		err = Vector2(f.x, f.z).angle_to(Vector2(t.x, t.z))
+		on = absf(err) < ALIGN_MAX_RAD
+	_align_w = move_toward(_align_w, 1.0, delta / maxf(align_in_s, MIN_DIV)) if on else 0.0
+	if not on:
+		return 0.0
+	var cap: float = deg_to_rad(align_cap_deg)
+	return _align_w * _wheel_to_steer(clampf(align_rate * err * _car.spec.wheelbase / maxf(_car.forward_speed, 1.0), -cap, cap))
+
+
+## Steer input (-1..1) that gives this wheel angle at the car's speed.
+func _wheel_to_steer(wheel_rad: float) -> float:
+	var spec: CarSpec = _car.spec
+	var lock_deg: float = lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, clampf(_car.forward_speed / maxf(spec.top_speed_kmh / 3.6, MIN_DIV), 0.0, 1.0))
+	return clampf(wheel_rad / deg_to_rad(maxf(lock_deg, MIN_DIV)), -1.0, 1.0)
+
+
 ## Pure pursuit to the racing line ASSIST_LOOK_S ahead (12..45 m), the same geometry as AIDriver, capped at assist_cap_deg of wheel angle.
 func _assist_steer() -> float:
 	if not _ensure_track() or _car.spec == null:
@@ -217,12 +249,9 @@ func _assist_steer() -> float:
 	var lx: float = d.dot(rgt)
 	var lz: float = d.dot(fwd)
 	var ld2: float = maxf(lx * lx + lz * lz, MIN_DIV)
-	var spec: CarSpec = _car.spec
-	var top_ms: float = maxf(spec.top_speed_kmh / 3.6, MIN_DIV)
-	var lock_deg: float = lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, clampf(_car.forward_speed / top_ms, 0.0, 1.0))
-	var wheel: float = atan(2.0 * spec.wheelbase * lx / ld2)
+	var wheel: float = atan(2.0 * _car.spec.wheelbase * lx / ld2)
 	var cap: float = deg_to_rad(assist_cap_deg)
-	return clampf(clampf(wheel, -cap, cap) / deg_to_rad(maxf(lock_deg, MIN_DIV)), -1.0, 1.0)
+	return _wheel_to_steer(clampf(wheel, -cap, cap))
 
 
 ## Throttle and brake that hold the autopilot's target speed: x = throttle cap, y = brake (assist mode only).

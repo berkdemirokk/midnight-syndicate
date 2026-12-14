@@ -573,10 +573,11 @@ func test_nitro_ignition_kicks_camera_back_and_eases_out() -> void:
 	_car.nitro_started.emit()
 	await frames(1)
 	metric("kick_back_at_ignition_m", _cam.kick_back_m)
-	check_range(_cam.kick_back_m, 1.19, 1.21, "nitro ignition pushes the camera back 1.2 m")
+	# 1.2 m until the night of 2026-12-14: with the camera 6 m back (not 4.5) that push made the car too small under nitro
+	check_range(_cam.kick_back_m, 0.69, 0.71, "nitro ignition pushes the camera back 0.7 m")
 	await frames(24)  # 0.4 s is about 0.36 of nitro_kick_back_s
 	metric("kick_back_at_half_m", _cam.kick_back_m)
-	check_range(_cam.kick_back_m, 0.78, 0.86, "push-back eases on a smoothstep (0.32 eased at 0.38 of its time)")
+	check_range(_cam.kick_back_m, 0.455, 0.502, "push-back eases on a smoothstep (0.32 eased at 0.38 of its time)")
 	await frames(60)
 	check(absf(_cam.kick_back_m) < 0.001, "push-back fully eased after nitro_kick_back_s")
 	await _finish()
@@ -710,6 +711,10 @@ func test_camera_view_cycles_and_is_saved() -> void:
 	var bumper_z: float = _cam.hood_offset.z
 	_cam.apply_view("hood")
 	check(bumper_z < _cam.hood_offset.z - 1.0, "bumper mount sits at the nose, well ahead of the bonnet mount")
+	var sable_y: float = _cam.hood_offset.y
+	_car.spec = (load("res://vehicles/specs/bosfor_galata.tres") as CarSpec)
+	_cam.apply_view("hood")
+	check(_cam.hood_offset.y > _car.spec.bonnet_top_m + 0.1 and _cam.hood_offset.y > sable_y, "hood mount clears the bonnet of a taller car")
 	_cam.apply_view("nonsense")
 	check(_cam.view == ChaseCamera.DEFAULT_VIEW, "unknown saved view falls back to the default")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(VIEW_TEST_STORE))

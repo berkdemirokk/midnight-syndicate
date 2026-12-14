@@ -44,9 +44,13 @@ const PRESETS: Dictionary = {
 	## at the very top, while the camera sinks speed_drop_m. The distances keep the car's share of the frame at or under the old one.
 	## Evening 2026-12-14 (120 and 170 km/h were still too close to each other): 80.5 deg, and the curve does most of it between 90 and
 	## 180: 69 deg at 120, 71 at 130 (the first race), 78 at 170, 80 at 200, 84 with nitro. The car gets smaller in the frame for it, never larger.
-	"N": {"rest": 4.85, "top": 5.08, "height": 1.9, "look_h": -0.5, "ahead": 13.0, "fov_rest": 62.0, "fov_top": 80.5},
+	## Night 2026-12-14 (owner: "the camera angles are still seriously wrong"). Measured on the iPhone shape (2.17:1): at 60 to 120 km/h the
+	## car filled 46 to 54 % of the frame height and 27 to 31 % of its width, its bumper lay on the lower edge, and the horizon moved between
+	## 22 and 48 % with speed. Now the camera stands 6.2 m back and comes closer while the lens opens: the car keeps its size (about a fifth
+	## of the width, whole, with road under it), the world around it stretches, and the horizon stays put ("hz_rest"/"hz_top").
+	"N": {"rest": 6.2, "top": 5.2, "height": 1.72, "look_h": -0.5, "ahead": 13.0, "fov_rest": 58.0, "fov_top": 75.0, "hz_rest": 0.42, "hz_top": 0.44},
 	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
-	"F": {"rest": 6.0, "top": 6.9, "height": 2.0, "look_h": 1.0, "ahead": 15.0, "fov_rest": 60.0, "fov_top": 78.0},
+	"F": {"rest": 7.9, "top": 7.4, "height": 2.35, "look_h": 1.0, "ahead": 15.0, "fov_rest": 56.0, "fov_top": 73.0, "hz_rest": 0.39, "hz_top": 0.41},
 }
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
 ## (a PRESETS key each), bumper/hood are HOOD-mode mounts. The choice is kept in ViewStore.
@@ -77,9 +81,12 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var look_ahead_m: float = 9.0
 @export var look_height_m: float = 0.45
 @export var tail_local: Vector3 = Vector3(0.0, -0.3, 2.3)  ## rear bumper bottom in car space, kept in frame by _keep_tail_in_frame
-@export var tail_max_ndc: float = 0.97  ## lowest the tail point may sit, as a share of the half frame below the centre: where it sits on Bogaz at 189 km/h, the framing the owner accepted (2026-12-07)
-@export var car_low_min_share: float = 0.6  ## the car's centre stays at least this share of the frame height from the top: nitro push-back and accel lag at 200+ km/h had lifted it to 0.54 (2026-12-12)
-@export var wide_look_drop_m: float = 1.4  ## look point lowered by this x (1 - 16:9 / aspect) on a wider screen: its shorter view would crop the tail lamps
+@export var tail_max_ndc: float = 0.8  ## (0.97 before 2026-12-14: the bumper lay on the lower edge) lowest the tail point may sit, as a share of the half frame below the centre
+@export var car_low_min_share: float = 0.57  ## (0.6 before 2026-12-14) the car's centre stays at least this share of the frame height from the top: nitro push-back and accel lag at 200+ km/h had lifted it to 0.54 (2026-12-12)
+@export var horizon_rest: float = 0.0  ## share of the frame height, from the top, where the horizon stays at a standstill; 0 aims at look_height_m instead (the old rigs A to D)
+@export var horizon_top: float = 0.0  ## the same at full speed
+@export var wide_narrow: float = 0.5  ## (1.0 before 2026-12-14) share of the lens narrowing on a screen wider than 16:9: 1 keeps the horizontal view, 0 the vertical one
+@export var wide_look_drop_m: float = 1.4  ## look point lowered by this x (1 - 16:9 / aspect) on a wider screen: its shorter view would crop the tail lamps (old rigs only)
 @export var velocity_blend: float = 0.5  ## max weight of the travel direction against the facing
 @export var velocity_full_ms: float = 25.0  ## speed at which velocity_blend is fully applied
 @export var offset_smooth_s: float = 0.2  ## critically damped smoothing time of the offsets
@@ -96,7 +103,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var fov_curve: float = 1.15  ## (1.35 of the top speed before 2026-12-14: the lens moved only above 200) response exponent on _speed_feel: holds the lens back a little in town
 @export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
-@export var speed_drop_m: float = 0.35  ## (0.26 before 2026-12-14) camera lowered by this much at speed: more road rushes under the lens (0.06 did not read)
+@export var speed_drop_m: float = 0.2  ## (0.35 with the close rig before the evening of 2026-12-14) camera lowered by this much at speed: more road rushes under the lens (0.06 did not read)
 @export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at top speed (speed_shake_level 1)
 @export var speed_shake_from_kmh: float = 120.0  ## (190 before the 2026-12-09 speed-feel lane) the speed shake and the road rumble start here and grow to the car's top speed
 @export var speed_shake_exp: float = 1.6  ## response exponent above speed_shake_from_kmh: a faint start, most of it in the last third
@@ -117,9 +124,9 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var vertical_lag_max_m: float = 0.25  ## clamp of that lag (a long slope does not drop the camera behind)
 @export var scrape_tap: float = 0.25  ## trauma at the first tick of a wall scrape (short; the rumble carries the rest)
 @export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
-@export var nitro_kick_back_m: float = 1.2  ## (0.85 before 2026-12-09, a stronger kick) camera pushed back on nitro ignition, eased to 0
+@export var nitro_kick_back_m: float = 0.7  ## (1.2 with the close rig before the evening of 2026-12-14) camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
-@export var nitro_hold_back_m: float = 0.5  ## (0.8 before 2026-12-14: with the wider lens the car got too small) camera held back this far while nitro burns (under the ignition push)
+@export var nitro_hold_back_m: float = 0.2  ## (0.8 before 2026-12-14: with the wider lens the car got too small) camera held back this far while nitro burns (under the ignition push)
 @export var steady_kick_mul: float = 0.35  ## Steady camera style: nitro FOV kick, ignition punch and launch spike at this share; no held nitro push-back
 @export var steady_speed_fov_mul: float = 0.6  ## Steady camera style: share of the rest-to-top speed FOV gain
 @export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time
@@ -159,9 +166,9 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export_group("Hood and orbit")
 @export var hood_offset: Vector3 = Vector3(0.0, 0.5, -0.6)  ## the mount HOOD mode uses now (set by apply_view)
 @export var hood_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
-@export var bonnet_offset: Vector3 = Vector3(0.0, 0.5, -0.6)  ## "hood" view: on the bonnet, just ahead of the windscreen
+@export var bonnet_offset: Vector3 = Vector3(0.0, 0.24, -1.0)  ## "hood" view: this far above CarSpec.bonnet_top_m, 1 m ahead of the car centre (before the night of 2026-12-14 one point for every car: it lay inside the windscreen of most of them)
 @export var bonnet_look_local: Vector3 = Vector3(0.0, 0.4, -30.0)
-@export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -2.35)  ## "bumper" view: low at the nose (tail_local mirrored), the road rushes
+@export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -0.1)  ## "bumper" view: this far ahead of CarSpec.nose_z_m, low at the nose (tail_local mirrored), the road rushes
 @export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 1.5
@@ -241,6 +248,8 @@ func apply_preset(id: String) -> void:
 	look_ahead_m = p["ahead"]
 	fov_rest = p["fov_rest"]
 	fov_top = p["fov_top"]
+	horizon_rest = p.get("hz_rest", 0.0)
+	horizon_top = p.get("hz_top", 0.0)
 
 
 func _preset_id() -> String:
@@ -271,13 +280,18 @@ func apply_view(v: String) -> void:
 	view = v if VIEWS.has(v) else DEFAULT_VIEW
 	match view:
 		"bumper":
-			hood_offset = bumper_offset
+			hood_offset = bumper_offset + Vector3(0.0, 0.0, _mount_spec().nose_z_m)
 			hood_look_local = bumper_look_local
 		"hood":
-			hood_offset = bonnet_offset
+			hood_offset = bonnet_offset + Vector3(0.0, _mount_spec().bonnet_top_m, 0.0)
 			hood_look_local = bonnet_look_local
 		_:
 			apply_preset(_view_preset(view))
+
+
+## Whose nose and bonnet the car-mounted views use: the target's, or the CarSpec defaults before there is one.
+func _mount_spec() -> CarSpec:
+	return target.spec if is_instance_valid(target) and target.spec != null else CarSpec.new()
 
 
 ## CHASE or HOOD, whichever the current view drives.
@@ -306,6 +320,8 @@ func set_target(car: ArcadeCar) -> void:
 		target.hit.connect(_on_car_hit)
 		target.nitro_started.connect(_on_nitro_started)
 		_exclude.append(target.get_rid())
+		if view_mode() == Mode.HOOD:
+			apply_view(view)  # the mounts follow the new car
 	_ray.exclude = _exclude
 
 
@@ -545,9 +561,9 @@ func _wide_fov(lens_deg: float) -> float:
 	return rad_to_deg(2.0 * atan(tan(deg_to_rad(lens_deg) * 0.5) * _wide_k()))
 
 
-## 1 at 16:9 and narrower, 16:9 over the aspect on a wider screen: how much shorter the vertical view gets.
+## 1 at 16:9 and narrower, down toward 16:9 over the aspect on a wider screen (wide_narrow of the way): how much shorter the vertical view gets.
 func _wide_k() -> float:
-	return minf(REF_ASPECT / maxf(_view_aspect(), MIN_DIV), 1.0)
+	return lerpf(1.0, minf(REF_ASPECT / maxf(_view_aspect(), MIN_DIV), 1.0), wide_narrow)
 
 
 func _screen_fov(lens_deg: float) -> float:
@@ -785,8 +801,12 @@ func _look_point(xf: Transform3D) -> Vector3:
 		Mode.ORBIT:
 			return xf.origin + Vector3.UP * orbit_look_height_m
 	var right: Vector3 = _dir.cross(Vector3.UP)
-	var aim_m: float = look_height_m - wide_look_drop_m * (1.0 - _wide_k())
 	var ahead_m: float = look_ahead_m * (1.0 + look_ahead_speed_gain * _speed_feel())
+	var aim_m: float = look_height_m - wide_look_drop_m * (1.0 - _wide_k())
+	if horizon_rest > 0.0:
+		# The pitch that puts the horizon at its share of the frame, whatever the speed, lens or distance.
+		var rig: Vector3 = _chase_pos(xf, _dir, _off) - xf.origin
+		aim_m = rig.y - (1.0 - 2.0 * lerpf(horizon_rest, horizon_top, _sink)) * tan(deg_to_rad(fov) * 0.5) * (ahead_m - rig.dot(_dir))
 	var lead_m: float = ahead_m * tan(deg_to_rad(corner_lead_deg)) * lead_side * _new_motion_gain()
 	return xf.origin + _dir * ahead_m + Vector3.UP * aim_m + right * (look_side * look_inside_m + lead_m)
 

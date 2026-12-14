@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## The keyboard ramp must keep its numbers. _update_steer is called directly with a fixed delta.
 
 const FlatWorld = preload("res://tests/helpers/flat_world.gd")
+const TestTrack = preload("res://tests/helpers/test_track.gd")
 const DT: float = 1.0 / 60.0
 const LOCK: float = 0.9
 const MAX_TICKS: int = 60
@@ -121,3 +122,44 @@ func test_car_applies_a_direct_steer_in_one_tick() -> void:
 	check(absf(_car.steer_angle_rad) < want * 0.5, "follow lag still applies without steer_direct (%.3f rad)" % _car.steer_angle_rad)
 	await cleanup(_nodes)
 	_nodes.clear()
+
+
+## A 0.25 s tap at 120 km/h, then hands off: degrees between the car and the road one second later.
+func _angle_after_tap(align_rate: float) -> float:
+	var track: Track = TestTrack.build()
+	_nodes.append(add(track))
+	_car = ArcadeCar.new()
+	_car.position = Vector3(0.0, 0.5, 60.0)
+	_driver = PlayerDriver.new()
+	_driver.touch_device = true
+	_driver.align_rate = align_rate
+	_car.add_child(_driver)
+	_nodes.append(add(_car))
+	_driver.set_track(track)
+	await frames(10)
+	_car.linear_velocity = Vector3(0.0, 0.0, -120.0 / 3.6)
+	await frames(10)
+	_driver.set_touch_steer(1.0)
+	await frames(15)
+	_driver.set_touch_steer(0.0)
+	await frames(60)
+	var t: Vector3 = track.get_tangent_at(track.get_progress(_car.global_position))
+	var f: Vector3 = -_car.global_transform.basis.z
+	var deg: float = absf(rad_to_deg(Vector2(f.x, f.z).angle_to(Vector2(t.x, t.z))))
+	await cleanup(_nodes)
+	_nodes.clear()
+	return deg
+
+
+func test_car_turns_back_along_the_road_after_a_tap() -> void:
+	var mode: String = Settings.steering_mode
+	Settings.steering_mode = "buttons"
+	var off: float = await _angle_after_tap(0.0)
+	var fresh := PlayerDriver.new()
+	var on: float = await _angle_after_tap(fresh.align_rate)
+	fresh.free()
+	Settings.steering_mode = mode
+	metric("angle_off_deg", snappedf(off, 0.1))
+	metric("angle_on_deg", snappedf(on, 0.1))
+	check(off > 6.0, "without the alignment the tap leaves the car across the road (%.1f deg)" % off)
+	check(on < 4.0, "with it the car is along the road again (%.1f deg)" % on)

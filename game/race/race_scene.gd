@@ -819,6 +819,7 @@ func _setup_player_driver() -> void:
 	var pd := PlayerDriver.new()
 	pd.name = "PlayerDriver"
 	player.add_child(pd)
+	pd.set_track(track)
 	# reset_car is handled once, in _unhandled_input, for both driver paths (PlayerDriver's signal is not wired).
 	if ResourceLoader.exists(TOUCH_SCENE):
 		_touch = (load(TOUCH_SCENE) as PackedScene).instantiate()
