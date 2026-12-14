@@ -19,7 +19,7 @@ Every row names its commit. b7ab853bc changes only the driver view (seat positio
 | First race in the driver view, six moments (GPU, iPhone shape, b7ab853bc) | looked at: the road ahead is open, the display follows the speed |
 | Race, pursuit, handling, economy, onboarding, districts, HUD, touch, detail: targeted files, headless, on the working copy of b804ad1aa | about 300 tests; 8 failed on the way (police distances, star times, one HUD line) and were repaired; 0 failed at the end. The handling file ran before one value was set back (price of a hard turn 0.45 to 0.30); ci repeats it |
 | Races in the iPhone's shape on the GPU, b804ad1aa: Ortakoy at sunset, Galata by day, police chase at night | exit 0, no error; looked at: no black blocks, no rails in the air, rivals within half a second, the chase on at 18 s |
-| The exported Windows program | checked on f21b33e90 (2488 of 2488 resources open, 73 events, 21 of 21 races start, 0 faults); **not repeated yet** on b7ab853bc |
+| The exported Windows program | **passed** on b7ab853bc, on the program of run 49390972227 (2489 resources open, 73 events, 21 of 21 races start, 0 faults) |
 | Camera, speed feel, road look, wet road and effects: nine test files, headless, on 3d92955ea | 79 tests, 0 failed |
 | Camera, framing and replay: three test files, headless, on f21b33e90 | 47 tests, 0 failed. New check of the countdown shot: the car ends at 0.83 of the width (limit 0.84) |
 | One race from the countdown to the results board on the GPU, in the iPhone's shape (f21b33e90) | exit 0, peak 2.03 GB |

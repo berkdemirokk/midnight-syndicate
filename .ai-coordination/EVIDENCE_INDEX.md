@@ -7,11 +7,12 @@ Everything is listed in `docs/art/review/final_production/INDEX.md`. All picture
 |---|---|---|---|---|---|---|
 | ci | [49390755395](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390755395) | b7ab853bc | 11 of 11 | **success** | 23:56 | 28 min |
 | career-bot | [49390966235](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390966235) | b7ab853bc | 0 of 1 | **in_progress** | 23:57 | 4 min |
-| build-windows | [49390972227](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390972227) | b7ab853bc | 0 of 1 | **in_progress** | 23:57 | 7 min |
+| build-windows | [49390972227](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390972227) | b7ab853bc | 1 of 1 | **success** | 23:57 | 35 min |
 | build-ios (manual, macOS) | [49390755243](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49390755243) | b7ab853bc | 1 of 1 | **success** | 23:56 | 22 min |
 
 | Workflow | Artifact | Size | Kept until | SHA-256 of the ZIP (GitHub) |
 |---|---|---|---|---|
+| build-windows 49390972227 | `windows-build-b7ab853bcc61c62c9e8c66884a3c1043869a9f26` | 667 MB | 2026-12-19 | f9764435ef08cdf6 |
 
 ---
 

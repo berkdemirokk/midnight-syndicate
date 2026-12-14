@@ -13,7 +13,7 @@ team has driven it on an iPhone. It is below the quality target: about 48 of 100
 3. App Review: Submitted on 15 December 2026, 00:26 TRT, with build 54, on the owner's order of 23:45 ("push what you have done, send it to TestFlight and from there to the review"). State at 00:27: "Waiting for Review"; Apple names up to 48 hours. The public release stays manual. ChatGPT advised at 00:00 to wait for a test on a real iPhone first; the owner's order came first, and the submission can be taken back at any time.
 4. One P1 of the third review is open: from behind, the tail of the Tenryu R looks broken (KNOWN_ISSUES.md). It is cosmetic.
 
-Candidate code: **b7ab853bc**. Release branch: `rc/v1.0-final-production` (moves to b7ab853bc, without force, as soon as the career bot and the Windows build of this commit are green; until then it stands at 8f5352a57). It differs from 5be37f7d8 in the camera (all views, the countdown shot, a new driver view with wheel and live speed display), in driving, race
+Candidate code: **b7ab853bc**. Release branch: `rc/v1.0-final-production` (moves to b7ab853bc, without force, as soon as the career bot of this commit is green; until then it stands at 8f5352a57). It differs from 5be37f7d8 in the camera (all views, the countdown shot, a new driver view with wheel and live speed display), in driving, race
 tension, sound, phone performance settings and street look (the last two hours, list "What changed last" in FINAL_RELEASE_REPORT.md).
 Pictures named `phone_*` are from the last two commits, `new_camera_*` and `store_page` show the chase camera that is still the same; the other
 pictures and the long drive are from 5be37f7d8 and show the old one. The older release branches
@@ -29,11 +29,11 @@ the list "What changed this evening" is the answer to that. Fallback if the fina
 |---|---|---|
 | ci: assets, licences, logic tests in four shards, seven districts and the city catalogue | **passed** (run 49390755395) | BUILD_EVIDENCE.md |
 | Career bot: all events of the career, headless | **in progress** (run 49390966235) | BUILD_EVIDENCE.md |
-| Windows build | **in progress** (run 49390972227) | BUILD_EVIDENCE.md |
+| Windows build | **passed** (run 49390972227) | BUILD_EVIDENCE.md |
 | iOS build, archive and upload to TestFlight | **passed** (run 49390755243) | BUILD_EVIDENCE.md |
 | Blender sources open and rebuild | **passed** on 13e106e76 (run 49361393298); no model and no Blender source has changed since | BUILD_EVIDENCE.md |
 | Old saves load (versions 0 to 9), torn files recover | part of ci | `game/tests/test_game_state.gd`, `test_city_registry.gd`, `test_persistence_restart.gd` |
-| Exported Windows package: every resource a player can reach opens, 73 events complete, 21 district and hour pairs start a race | checked on f21b33e90 (2488 of 2488 resources open, 73 events, 21 of 21 races start, 0 faults); **not repeated yet** on b7ab853bc | `pack_check/`, TEST_RESULTS.md |
+| Exported Windows package: every resource a player can reach opens, 73 events complete, 21 district and hour pairs start a race | **passed** on b7ab853bc, on the program of run 49390972227 (2489 resources open, 73 events, 21 of 21 races start, 0 faults) | `pack_check/`, TEST_RESULTS.md |
 | Film of the first minutes on a clean profile, real GPU | 126 s on 5be37f7d8 (first launch, first race, result, upgrade, second race); 34 s of the first race with the new camera on 3d92955ea | sent to the owner and to ChatGPT |
 | Film of 60, 120, 200 km/h and nitro on the same road | done on 5be37f7d8 with the old camera | sent to the owner |
 | Continuous driving | 8.3 minutes, eight races in a row, on 5be37f7d8; **not repeated** | PERFORMANCE_REPORT.md |

@@ -13,7 +13,8 @@ Checked on 2026-12-14 against the code (only these parts were re-checked): 73 ev
 - Secondary category: Games > Action
 - Copyright: 2026 Berk Demirok (entered 2026-12-14)
 - Support URL: https://berkdemirokk.github.io/midnight-syndicate/support.html (published 2026-12-01 from the `pages` branch)
-- Marketing URL (optional): left empty
+- Marketing URL (optional): https://berkdemirokk.github.io/midnight-syndicate/ (entered for English and Turkish on 2026-12-15, 00:31 TRT, while the version waits for review)
+- Product page header (optional): `header_3840x1646.png`, a frame of the game at sunset in Ortakoy, uploaded to the Asset Library on 2026-12-15 and not submitted. Apple accepts a header for a first version only in the same submission as that version; once 1.0 is approved it can be sent for review on its own from the Asset Library (Add for Review), without a new version. Search results image, app preview video, App Clip, iMessage and Game Center are optional and not used.
 - Privacy policy URL: https://berkdemirokk.github.io/midnight-syndicate/privacy.html (published 2026-12-01 from the `pages` branch)
 - Price: Free. Availability: 173 countries and regions. China mainland and Vietnam are left out because games need a local licence there; this can be changed at any time. Not offered on Macs with Apple silicon. Release after approval: manual.
 - Platform: iPhone only, landscape. iPad is not decided (see RELEASE_CHECKLIST.md step 27).
