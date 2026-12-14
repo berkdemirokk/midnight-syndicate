@@ -29,9 +29,11 @@ const STEP_JUNCTION: int = 2
 const STEP_COUNT: int = 3
 const LAYER: int = 15
 const TITLE_PX: int = 48  ## large: read at a glance on a phone mid-race
-const BTN_PX: int = 18
+const PHONE_TITLE_PX: int = 34  ## before the phone factor: two lines in the narrower panel
+const BTN_PX: int = 20
 const PANEL_TOP_PX: float = 150.0  ## below the top progress strip, between the place (left) and lap (right) cards
 const PANEL_W: float = 760.0  ## clear of the place card (left) and the lap card (right)
+const PHONE_PANEL_W: float = RaceHUD.STRIP_W + RaceHUD.PLATE_PAD * 2.0  ## at the HUD scale: the pause and camera buttons start right of this; at PANEL_W SKIP lay on the camera button
 const STEP_KEYS: PackedStringArray = ["coach.drift", "coach.nitro", "coach.junction"]
 const STEP_TOUCH_KEYS: PackedStringArray = ["coach.drift_touch", "coach.nitro_touch", "coach.junction"]
 
@@ -98,7 +100,7 @@ func _ready() -> void:
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_panel.offset_top = PANEL_TOP_PX * MSTheme.k() + MSTheme.safe_insets().y
-	_panel.custom_minimum_size = Vector2(PANEL_W * MSTheme.k(), 0.0)
+	_panel.custom_minimum_size = Vector2(PHONE_PANEL_W * RaceHUD.hud_scale() if MSTheme.phone else PANEL_W, 0.0)
 	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_panel.visible = false
 	_panel.add_theme_stylebox_override("panel", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.55), MSTheme.ACCENT, 4))  # soft graphite wash (no hard card), red edge
@@ -106,7 +108,7 @@ func _ready() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
 	_panel.add_child(row)
-	_text = MSTheme.make_label("", "bold", MSTheme.px(TITLE_PX), MSTheme.TEXT, true)
+	_text = MSTheme.make_label("", "bold", MSTheme.px(PHONE_TITLE_PX if MSTheme.phone else TITLE_PX), MSTheme.TEXT, true)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

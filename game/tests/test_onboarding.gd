@@ -346,3 +346,35 @@ func test_controls_step_text_clears_the_touch_pads() -> void:
 	MSTheme.set_phone(false)
 	Settings.set_language(saved_lang)
 	Settings.autosave = saved_auto
+
+
+## The coach of the first race lies in the middle of the screen: never over the pause or camera button of a phone
+## (2026-12-14: SKIP lay on the camera button).
+func test_coach_clears_the_pause_and_camera_buttons() -> void:
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	var saved_lang: String = Settings.language
+	var saved_auto: bool = Settings.autosave
+	Settings.autosave = false
+	MSTheme.set_phone(true)
+	for size: Vector2i in Fit.SIZES:
+		for lang: String in ["tr", "es"]:
+			Settings.set_language(lang)
+			var root := Control.new()
+			var sv: SubViewport = Fit.host(tree, root, size)
+			var touch: TouchControls = (load(RaceScene.TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
+			touch.force_visible = true
+			root.add_child(touch)
+			var coach := OnboardingHints.new()
+			root.add_child(coach)
+			coach._text.text = I18n.t("coach.drift_touch")
+			coach._panel.visible = true
+			await frames(3)
+			var r: Rect2 = coach._panel.get_global_rect()
+			check(r.size.x > 100.0 and r.size.y > 40.0, "coach panel laid out: %s" % r)
+			for p: Rect2 in [touch.get_pause_rect(), touch.get_camera_rect()]:
+				check(not r.intersects(p), "%s %s: coach %s lies on the button %s" % [lang, size, r, p])
+			sv.queue_free()
+			await frames(1)
+	MSTheme.set_phone(false)
+	Settings.set_language(saved_lang)
+	Settings.autosave = saved_auto
