@@ -47,6 +47,7 @@ for o in bpy.data.objects:
     o.parent = None
     o.matrix_world.identity()
 mats = PP.materials()
+mats["M_Exhaust"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.20, 0.20, 0.215, 1.0)  # gunmetal pipes: as bright steel they were the lightest thing on the tail
 
 
 def extra(name, colour, rough=0.5):
@@ -62,6 +63,13 @@ extra("Fin", (0.042, 0.042, 0.046))  # diffuser fins and louvre slats: they must
 extra("Slat", (0.11, 0.11, 0.118))  # grille slats, deep in the shade of the mouth
 extra("Aero", (0.030, 0.030, 0.033))  # wing, splitter, skirts, diffuser frame: satin black. Carbon weave mirrored the day sky as silver foil
 extra("Roof", (0.04, 0.04, 0.04))  # M_Paint with a dark shade ("paint_shade" in the config): gloss black, no extra surface
+extra("Dif", (0.040, 0.040, 0.043))  # diffuser frame and blade: satin grey, black on black read as a hole under the car
+extra("DifFin", (0.072, 0.072, 0.076))  # its fins: they catch the light in front of the dark pocket
+extra("Band", (0.026, 0.026, 0.029))  # lamp band, a tone above the shadow gap round it
+extra("Letter", (0.50, 0.50, 0.52))  # KAGERO on the band, handle bars: satin metal
+extra("Reflector", (0.42, 0.010, 0.012))  # slim corner reflectors, unlit
+extra("Seam", (0.004, 0.004, 0.004))  # shadow: the gap round the lamp band, the plate recess, behind the fins
+extra("Line", (0.004, 0.004, 0.004))  # shut lines: a dark strip 1 mm over the paint, LOD0 only
 extra("Seat", (0.085, 0.085, 0.092), 0.7)
 
 # what each part of the coupe becomes; a part not named here (engine, axles, old lamps, old wheels) is left out
@@ -148,9 +156,9 @@ def warp(co, fit=True):
                 y2 -= dy / r * pull * kx
                 z2 -= dz / r * pull * kx
         # the bumper corners step up behind the rear wheels: the tyres show under the body from behind
-        w = step(0.70, 0.80, ax) * step(AXLE + 0.30, AXLE + 0.42, y2)
-        if w > 0.0 and z2 < 0.60:
-            z2 += w * (0.60 - z2) * 0.52
+        w = step(0.62, 0.74, ax) * step(AXLE + 0.30, AXLE + 0.42, y2)
+        if w > 0.0 and z2 < 0.64:
+            z2 += w * (0.64 - z2) * 0.74
     return Vector((ax * s, y2, z2))
 
 
@@ -209,6 +217,53 @@ def box(name, lo_, hi_, mat):
     (x0, y0, z0), (x1, y1, z1) = lo_, hi_
     return loft(name, [[(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)] for y in (y0, y1)], mat)
 
+
+# ------------------------------------------------------------------ two creases on the flank
+def ramp(a, b, x):
+    return step(a, b, x) if b > a else 1.0 - step(b, a, x)
+
+
+# (z at y = 0, slope, y range faded in and out, reach above and below, outward shift at the line above and below it).
+# The shoulder line undercuts: dark below a lit edge. The sill line is a shelf that faces the sky: a bright edge below a
+# slightly hollow door. Only two cuts 3 mm apart per line, with the vertices near by slid onto them: more cuts left slivers
+# and the mirror paint showed every one of them as a ripple.
+CREASES = [
+    (0.815, 0.030, (-0.62, -0.20, 1.30, 1.95), (0.11, 0.11), (0.013, -0.005)),
+    (0.400, 0.085, (-0.46, -0.20, 0.90, 0.98), (0.20, 0.10), (-0.012, 0.002)),
+]
+FLANK = [o for o in part["M_Paint"] if o.name.startswith(("body_car", "door.", "side-fender.", "rear-bumper"))]
+HALF, SLIDE = 0.0015, 0.016
+for z0, slope, yr, reach, shift in CREASES:
+    no = Vector((0.0, -slope, 1.0)).normalized()
+    skin_tree = tree_of(FLANK)
+    for o in FLANK:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+
+        def outer():
+            return [f for f in bm.faces for c in [f.calc_center_median()] if f.normal.x * c.x > 0.35 and abs(c.x) > 0.78 and yr[0] - 0.02 < c.y < yr[3] + 0.02]
+        for v in {v for f in outer() for v in f.verts}:
+            h = v.co.z - z0 - slope * v.co.y
+            if abs(h) < SLIDE and all(f.normal.x * v.co.x > 0.35 for f in v.link_faces):
+                z = z0 + slope * v.co.y + math.copysign(HALF, h)
+                hit = skin_tree.ray_cast(Vector((math.copysign(1.5, v.co.x), v.co.y, z)), Vector((-math.copysign(1.0, v.co.x), 0, 0)))[0]
+                if hit is not None and abs(hit.x - v.co.x) < 0.02:
+                    v.co = Vector((hit.x, v.co.y, z))
+        for dz in (HALF, -HALF):
+            fs = outer()
+            if fs:
+                geom = list({v for f in fs for v in f.verts}) + list({e for f in fs for e in f.edges}) + fs
+                bmesh.ops.bisect_plane(bm, geom=geom, dist=2e-4, plane_co=(0, 0, z0 + dz), plane_no=no)
+        for v in bm.verts:
+            x, y, z = v.co
+            if abs(x) < 0.76:
+                continue
+            h = z - z0 - slope * y
+            d = shift[0] * max(0.0, 1.0 - h / reach[0]) if h > 0.0 else shift[1] * max(0.0, 1.0 + h / reach[1])
+            d *= ramp(yr[0], yr[1], y) * ramp(yr[3], yr[2], y) * step(0.76, 0.84, abs(x))
+            v.co.x = math.copysign(min(abs(x) + d, 0.9998), x)
+        bm.to_mesh(o.data)
+        bm.free()
 
 paint_tree = tree_of(part["M_Paint"])
 
@@ -294,7 +349,8 @@ def band_lo(x):
     return BAND[0] + 0.012 * (1.0 - step(0.30, 0.40, abs(x)))
 
 
-slab("Tail_Band", band_lo, band_hi, XS, "M_Trim", 0.008)
+slab("Tail_Gap", lambda x: band_lo(x) - 0.010, lambda x: band_hi(x) + 0.010, np.linspace(-0.845, 0.845, 57), "Seam", 0.0015, rows=2, sink=0.004)  # the shadow gap round the band
+slab("Tail_Band", band_lo, band_hi, XS, "Band", 0.008)
 
 
 def ribbon(name, pts, width, mat, proud, height, at=band_y, out=1.0):
@@ -336,62 +392,279 @@ for s, nm in ((1.0, "L"), (-1.0, "R")):
     c = [(0.40, 0.907), (0.755, 0.904), (0.803, 0.860), (0.752, 0.804), (0.47, 0.804)]
     ribbon("Lamp_" + nm, [(s * x, z) for x, z in path(c)], 0.034, "M_LightRear", 0.008, 0.012)
 
-# ------------------------------------------------------------------ number plate in a black recess frame
-PZ = (0.585, 0.700)
+for s in (1.0, -1.0):  # joints between the lamps and the middle panel
+    ribbon("Band_Joint", path([(s * 0.385, 0.934), (s * 0.385, 0.780)]), 0.006, "Seam", 0.008, 0.0015)
+GLYPH = {"K": [[(0, 0), (0, 1)], [(0.72, 1), (0.08, 0.48)], [(0.25, 0.62), (0.75, 0)]], "A": [[(0, 0), (0.40, 1), (0.80, 0)], [(0.16, 0.30), (0.64, 0.30)]],
+         "G": [[(0.75, 1), (0, 1), (0, 0), (0.75, 0), (0.75, 0.50), (0.42, 0.50)]], "E": [[(0.70, 1), (0, 1), (0, 0), (0.70, 0)], [(0, 0.5), (0.60, 0.5)]],
+         "R": [[(0, 0), (0, 1), (0.72, 1), (0.72, 0.45), (0, 0.45)], [(0.36, 0.45), (0.75, 0)]], "O": [[(0, 0), (0, 1), (0.75, 1)], [(0.75, 1), (0.75, 0), (0, 0)]]}
+LH, LX = 0.033, -0.128  # letter height, start: from behind the name stands right of the badge
+
+
+def letter_y(x, z):
+    """In front of the band's ridges: half of the last letter sank into one."""
+    return max(band_y(x + dx, z + dz) for dx in (-0.03, 0.0, 0.03) for dz in (-0.018, 0.0, 0.018))
+
+
+for i, ch in enumerate("KAGERO"):
+    for stroke in GLYPH[ch]:
+        ribbon("Name", [(LX - i * 0.040 - u * LH, 0.842 + v * LH) for u, v in stroke], 0.0055, "Letter", 0.006, 0.004, letter_y)
+
+# ------------------------------------------------------------------ rear bumper: its own volume over the hull, round a deep plate recess
+PZ = (0.583, 0.698)
 PX = 0.26
+RX = PX + 0.050  # half width of the recess
+# Stations along half the bumper: straight back over the tail up to |x| = CX, then round the corner to the wheel arch by
+# the angle about (CX, CY). The hull is read at three heights; the old vent slot in the corner is bridged (convex hull).
+CX, CY = 0.70, 1.72
+TH = [math.radians(a) for a in range(90, -26, -5)]
+HZ = (0.60, 0.66, 0.74)
 
 
-def plate_y(x, z):
-    return max(v for v in (tail_y(x, z), tail_y(x, PZ[0]), tail_y(0.0, z)) if v is not None)
+def corner_radii(z):
+    r = []
+    for a in TH:
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        h = paint_tree.ray_cast(Vector((CX, CY, z)) + d, -d)[0]
+        r.append(max((h - Vector((CX, CY, z))).dot(d), 0.0) if h is not None else 0.0)
+    for i in range(1, len(r)):  # a station inside the chord of any pair round it is in the slot
+        for a in range(i):
+            for b in range(i + 1, len(r)):
+                if r[a] < 0.2 or r[b] < 0.2 or TH[a] - TH[b] > 1.6:
+                    continue
+                pa, pb = [Vector((math.cos(TH[k]), math.sin(TH[k]))) * r[k] for k in (a, b)]
+                n = Vector((pb.y - pa.y, pa.x - pb.x)).normalized()
+                c = n.dot(Vector((math.cos(TH[i]), math.sin(TH[i]))))
+                if abs(c) > 1e-6:
+                    r[i] = max(r[i], n.dot(pa) / c)
+    return r
 
 
-py = max(tail_y(x, z) for x in (0.0, PX) for z in PZ)
+CR = [corner_radii(z) for z in HZ]
+print("corner radii", [[round(v, 3) for v in r] for r in CR])
+
+
+def station(u):
+    """u = |x| on the tail, CX + (turned angle / 100 degrees) round the corner. Returns hull(z) -> (x, y) and the outward normal."""
+    if u <= CX:
+        return (lambda z: (u, tail_y(u, max(z, 0.58)))), (0.0, 1.0)
+    a = math.radians(90.0 - 100.0 * (u - CX))
+    k = min((90.0 - math.degrees(a)) / 5.0, len(TH) - 1.0)
+
+    def at(z):
+        r = [float(np.interp(k, range(len(TH)), q)) for q in CR]
+        v = float(np.interp(z, HZ, r))
+        return CX + v * math.cos(a), CY + v * math.sin(a)
+    p, q = [(CX + float(np.interp(min(max(k + d, 0.0), len(TH) - 1.0), range(len(TH)), CR[1])) * math.cos(math.radians(90.0 - 5.0 * min(max(k + d, 0.0), len(TH) - 1.0))),
+             CY + float(np.interp(min(max(k + d, 0.0), len(TH) - 1.0), range(len(TH)), CR[1])) * math.sin(math.radians(90.0 - 5.0 * min(max(k + d, 0.0), len(TH) - 1.0)))) for d in (-0.8, 0.8)]
+    t = Vector((q[0] - p[0], q[1] - p[1])).normalized()
+    return at, (-t.y, t.x) if -t.y * math.cos(a) + t.x * math.sin(a) > 0 else (t.y, -t.x)
+
+
+U_END = CX + 1.09
+U_LO = ([0.0, 0.60, 0.76, 1.10, U_END], [0.532, 0.532, 0.585, 0.596, 0.604])  # lower edge: up at the corner, the tyre shows below it
+U_HI = ([0.0, 0.64, 0.86, 1.15, 1.40, U_END], [0.705, 0.705, 0.757, 0.755, 0.722, 0.650])  # upper edge: up to the lamp, down to the arch
+U_OUT = ([0.0, 0.66, 0.95, 1.25, U_END], [0.044, 0.042, 0.016, 0.009, 0.007])  # how far it stands off the hull
+
+
+def bumper_col(u, top=None):
+    """One column of the bumper from its rolled lower edge over the upright face to the shelf that meets the hull."""
+    at, n = station(u)
+    lo_, hi_, off = [float(np.interp(u, *t)) for t in (U_LO, U_HI, U_OUT)]
+    sh = min(0.034, (hi_ - lo_) * 0.4)  # height of the shelf
+    roll = min(0.030, (hi_ - lo_) * 0.3)
+    zs = [(lo_, -0.030 * roll / 0.030), (lo_ + roll * 0.27, -0.016 * roll / 0.030), (lo_ + roll * 0.6, -0.005 * roll / 0.030), (lo_ + roll, 0.0)]
+    if top is None:
+        zs += [(z, 0.0) for z in np.linspace(lo_ + roll, hi_ - sh, 3)[1:]]
+        zs += [(hi_ - sh * (1.0 - t), 0.0) for t in (0.25, 0.6, 1.0)]
+    else:
+        zs += [(top, 0.0)]
+    base = at(0.66)
+    col = []
+    for z, back_ in zs:
+        hx, hy = at(z)
+        k = step(hi_ - sh, hi_, z)
+        # upright below the shelf: the hull leans in towards its lower edge, the bumper does not
+        px, py_ = base[0] * (1.0 - k) + hx * k, base[1] * (1.0 - k) + hy * k
+        d = off * (1.0 - k) + float(np.interp(u, (0.78, 0.86, 1.00, 1.25), (0.001, 0.006, 0.006, 0.001))) * k + back_  # over the old lip under the lamp corner
+        col.append((px + n[0] * d, py_ + n[1] * d, z))
+    return [(col[0][0] - n[0] * 0.05, col[0][1] - n[1] * 0.05, col[0][2])] + col
+
+
+# the old lower corner goes: the tyre stands free behind the new one
+for o in part["M_Paint"]:
+    if o.name.startswith(("rear-bumper", "body_car")):
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        dead = []
+        for f in bm.faces:
+            c = f.calc_center_median()
+            if abs(c.x) > 0.56 and c.y > 1.60 and (c.z < (0.555 if abs(c.x) < 0.66 else (0.640 if c.y > 1.665 else 0.612)) or (0.80 < abs(c.x) < 0.875 and c.y > 1.95 and c.z < 0.748)):
+                dead.append(f)
+        bmesh.ops.delete(bm, geom=dead, context="FACES")
+        bm.to_mesh(o.data)
+        bm.free()
+US = np.concatenate([[RX, RX + 0.008], np.linspace(RX + 0.06, CX, 5), np.linspace(CX + 0.05, CX + 0.65, 14), np.linspace(CX + 0.74, U_END, 5)])
+for s in (1.0, -1.0):
+    g = [bumper_col(u) for u in US]
+    g[0] = [(x, y - 0.007, z) for x, y, z in g[0]]  # chamfer to the recess
+    g = [[(x - 0.006, y - 0.075, z) for x, y, z in g[0]]] + g
+    g = g + [[(x - 0.04, y, z) for x, y, z in g[-1]]]
+    loft("Bumper_Side", [[(s * x, y, z) for x, y, z in r] for r in g], "M_Paint", closed=False, caps=False)
+    rim = [bumper_col(u)[0] for u in US if u > 0.55]  # dark floor inside the corner: nobody looks up into the shell
+    make("Corner_Floor", [(s * x, y, z + 0.012) for x, y, z in rim] + [(s * 0.55, 1.68, 0.612), (s * 0.55, rim[0][1], 0.60)], [tuple(range(len(rim) + 2))], "Arch")
+CHIN = 0.566  # top of the bumper under the plate
+g = [[(math.copysign(p[0], x), p[1], p[2]) for p in bumper_col(abs(x), CHIN - 0.005)] for x in np.linspace(-RX, RX, 15)]
+g = [r + [(r[-1][0], r[-1][1] - 0.007, CHIN), (r[-1][0], r[-1][1] - 0.09, CHIN + 0.004)] for r in g]
+loft("Bumper_Chin", g, "M_Paint", closed=False, caps=False)
+# the recess: a dark tub with a sloped rim, the plate in front of its back wall
+back = max(tail_y(x, z) for x in (0.0, RX) for z in (0.58, 0.66)) + 0.004
 ring = []
-for dx, dz, dy in ((0.035, 0.030, -0.02), (0.035, 0.030, 0.012), (0.004, 0.004, 0.012), (0.004, 0.004, 0.002)):
-    x, z0, z1 = PX + dx, PZ[0] - dz, PZ[1] + dz
-    ring.append([(-x, py + dy, z0), (x, py + dy, z0), (x, py + dy, z1), (-x, py + dy, z1)])
-loft("Plate_Frame", ring, "M_Trim", caps=False)
-make("Plate", [(-PX, py + 0.003, PZ[0]), (PX, py + 0.003, PZ[0]), (PX, py + 0.003, PZ[1]), (-PX, py + 0.003, PZ[1])], [(0, 3, 2, 1)], "M_Plate")
+for dx, zt, zb, y in ((0.004, 0.752, CHIN, 2.112), (-0.006, 0.742, CHIN + 0.002, back + 0.020), (-0.016, 0.728, CHIN + 0.006, back)):
+    x = RX + dx
+    ring.append([(-x, y - (0.0 if y < 2.11 else 0.0), zb), (x, y, zb), (x, max(y, tail_y(0, zt) + 0.002), zt), (-x, max(y, tail_y(0, zt) + 0.002), zt)])
+loft("Plate_Tub", ring, "Seam", closed=True, caps=False)
+make("Plate_Back", [ring[-1][0], ring[-1][1], ring[-1][2], ring[-1][3]], [(0, 3, 2, 1)], "Seam")
+py = max(tail_y(x, PZ[1]) for x in (0.0, PX)) + 0.006
+fr = []
+for d, dy in ((0.008, -0.02), (0.008, 0.004), (0.001, 0.004), (0.001, 0.0)):
+    x, z0, z1 = PX + d, PZ[0] - d, PZ[1] + d
+    fr.append([(-x, py + dy, z0), (x, py + dy, z0), (x, py + dy, z1), (-x, py + dy, z1)])
+loft("Plate_Frame", fr, "Band", caps=False)
+make("Plate", [(-PX, py + 0.001, PZ[0]), (PX, py + 0.001, PZ[0]), (PX, py + 0.001, PZ[1]), (-PX, py + 0.001, PZ[1])], [(0, 3, 2, 1)], "M_Plate")
 
-# ------------------------------------------------------------------ black lower bumper, fins, trapezoid exhaust
+# ------------------------------------------------------------------ diffuser: shadow gap, satin frame, fins, two pipes inside it
 for o in part["M_Paint"]:  # the inner faces of the stepped corners are black, they flashed as white slivers
     if o.name.startswith(("rear-bumper", "body_car")):
-        recolour([o], lambda c, n: abs(c.x) > 0.66 and 1.62 < c.y < (2.2 if o.name.startswith("body_car") else 1.93) and ((c.z < 0.62 and n.x * c.x < -0.05) or (c.z < 0.50 and n.z > 0.5)), "M_Trim")
-DX = np.linspace(-0.73, 0.73, 25)
+        recolour([o], lambda c, n: abs(c.x) > 0.60 and 1.62 < c.y < (2.2 if o.name.startswith("body_car") else 1.93) and ((c.z < 0.66 and n.x * c.x < -0.05) or (c.z < 0.60 and n.z > 0.5)), "M_Trim")
 for s in (1.0, -1.0):  # dark behind the stepped corner: no daylight between the bumper and the wheel well
-    loft("Corner_Back", [[(s * x, 1.70, 0.34), (s * x, 1.72, 0.34), (s * x, 1.72, 0.70), (s * x, 1.70, 0.70)] for x in (0.55, 0.90)], "Arch")
-    skin = [(0.89, 1.71), (0.935, 1.715), (0.930, 1.80), (0.912, 1.88)]  # and along the inside of the quarter: the road showed through the slot
-    side = make("Corner_Side", [(s * x, y, z) for z in (0.425, 0.70) for x, y in skin], [(i, i + 1, i + 5, i + 4) for i in range(3)], "Arch")
-    if side.data.polygons[1].normal.x * s > 0:
-        side.data.flip_normals()  # one-sided: it is seen from the middle of the car
+    loft("Corner_Back", [[(s * x, 1.70, 0.42), (s * x, 1.72, 0.42), (s * x, 1.72, 0.74), (s * x, 1.70, 0.74)] for x in (0.55, 0.90)], "Arch")
+DW = 0.64  # half width of the diffuser: the whole tread of the tyre stands beside it
+DX = np.linspace(-DW, DW, 23)
+
+
+def sweep(x):
+    return 0.05 * (abs(x) / DW) ** 4
 
 
 def lower(name, prof, mat, xs=DX):
     """A lower-bumper panel: the (y, z) profile swept across the tail, its ends swept forward with the corners."""
-    loft(name, [[(x, y - 0.06 * (abs(x) / 0.73) ** 4, z) for y, z in prof] for x in xs], mat, closed=True, caps=True)
+    loft(name, [[(x, y - sweep(x), z) for y, z in prof] for x in xs], mat, closed=True, caps=True)
 
 
-lower("Dif_Ledge", [(1.93, 0.545), (2.075, 0.520), (2.100, 0.500), (2.098, 0.478), (2.03, 0.470), (1.93, 0.470)], "Aero")
-lower("Dif_Face", [(1.95, 0.49), (2.035, 0.48), (2.020, 0.25), (1.95, 0.24)], "Aero")
-lower("Dif_Blade", [(1.72, 0.200), (2.00, 0.236), (2.088, 0.224), (2.092, 0.206), (2.00, 0.190), (1.72, 0.180)], "Aero")
+lower("Dif_Gap", [(1.93, 0.560), (2.062, 0.556), (2.060, 0.500), (1.93, 0.500)], "Seam", np.linspace(-0.60, 0.60, 13))
+lower("Dif_Ledge", [(1.93, 0.512), (2.096, 0.512), (2.108, 0.504), (2.106, 0.480), (2.092, 0.472), (1.93, 0.472)], "Dif")
+lower("Dif_Face", [(1.95, 0.49), (2.035, 0.48), (1.985, 0.22), (1.90, 0.20)], "Seam", np.linspace(-0.60, 0.60, 13))
+lower("Dif_Blade", [(1.60, 0.165), (2.04, 0.232), (2.128, 0.226), (2.145, 0.212), (2.138, 0.196), (2.04, 0.186), (1.60, 0.140)], "Dif")
 for s in (1.0, -1.0):
-    for x in (0.25, 0.46, 0.725):  # the outer fin closes the side of the diffuser
-        dy = -0.06 * (x / 0.73) ** 4
-        pr = [(2.00 if x < 0.7 else 1.72, 0.480), (2.092, 0.482), (2.070, 0.38), (2.104, 0.200), (2.070, 0.165), (1.72 if x > 0.7 else 2.00, 0.190)]
-        lean = 0.10 if x < 0.7 else -0.10  # the fins spread towards the road, the outer pair closes in
-        loft("Dif_Fin", [[(s * (x + dx + (0.48 - z) * lean), y + dy, z) for y, z in pr] for dx in (-0.012, 0.012)], "Fin")
-EX_Z, EX_Y = (0.275, 0.435), 2.145
+    make("Dif_Side", [(s * 0.60, 1.70, 0.18), (s * 0.60, 2.03, 0.20), (s * 0.60, 2.06, 0.60), (s * 0.60, 1.70, 0.60)], [(0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)], "Arch")
+    for x in (0.235, 0.36, 0.49, 0.632):
+        pr = [(2.00, 0.480), (2.092, 0.482), (2.100, 0.38), (2.122, 0.222), (2.115, 0.200), (1.95, 0.200)]
+        if x > 0.6:  # the outer one is an end plate: it sweeps down towards the wheel and hides the liner's edge
+            pr = [(1.60, 0.235), (1.78, 0.262), (1.92, 0.325), (2.00, 0.480)] + pr[1:5] + [(1.60, 0.135)]
+        loft("Dif_Fin", [[(s * (x + dx), y - sweep(x), z) for y, z in pr] for dx in (-0.009, 0.009)], "DifFin")
+EX_Z, EX_Y = (0.290, 0.440), 2.098
 
 
 def trapeze(inset, y):
     z0, z1 = EX_Z[0] + inset, EX_Z[1] - inset
-    b, t = 0.100 - inset * 0.8, 0.150 - inset * 1.2
+    b, t = 0.140 - inset * 0.8, 0.185 - inset * 1.2
     return [(-b, y, z0), (b, y, z0), (t, y, z1), (-t, y, z1)]
 
 
-loft("Exhaust_Rim", [trapeze(0.0, 1.99), trapeze(0.0, EX_Y - 0.004), trapeze(0.004, EX_Y), trapeze(0.015, EX_Y), trapeze(0.019, EX_Y - 0.006), trapeze(0.019, 2.06)],
-     "M_Exhaust", caps=False)
-make("Exhaust_Bore", trapeze(0.016, 2.062), [(0, 1, 2, 3)], "Grille")
+loft("Exhaust_Rim", [trapeze(0.0, 1.98), trapeze(0.0, EX_Y - 0.004), trapeze(0.004, EX_Y), trapeze(0.009, EX_Y), trapeze(0.013, EX_Y - 0.006), trapeze(0.013, 2.02)],
+     "Dif", caps=False)
+make("Exhaust_Bore", trapeze(0.010, 2.022), [(0, 1, 2, 3)], "Seam")
+for s in (1.0, -1.0):
+    ring = [[(s * 0.076 + r * math.cos(a), y, 0.366 + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)[:-1]]
+            for r, y in ((0.046, 2.024), (0.046, 2.084), (0.049, 2.088), (0.049, 2.096), (0.041, 2.096), (0.038, 2.088), (0.038, 2.026))]
+    loft("Pipe", ring, "M_Exhaust", caps=False)
+    make("Pipe_Bore", [(s * 0.076 + 0.039 * math.cos(a), 2.027, 0.366 + 0.039 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 25)[:-1]], [tuple(range(24))], "Seam")
+
+# ------------------------------------------------------------------ shut lines, door handles
+hull = tree_of([o for o in bpy.data.objects if o.type == "MESH" and o.data.materials and o.data.materials[0] == mats["M_Paint"]])
+
+
+def seam(name, pts, width=0.006, proud=0.0012, gap=0.02, mat="Line", closed=False):
+    """A dark strip on the paint along a 3D polyline near it."""
+    pts = [Vector(p) for p in pts] + ([Vector(pts[0])] if closed else [])
+    fine = [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        k = max(1, int((b - a).length / gap))
+        fine += [a.lerp(b, j / k) for j in range(1, k + 1)]
+    snap = [hull.find_nearest(p)[:2] for p in fine]
+    rows = []
+    for i, (p, n) in enumerate(snap):
+        t = (snap[min(i + 1, len(snap) - 1)][0] - snap[max(i - 1, 0)][0]).normalized()
+        w = n.cross(t).normalized() * width * 0.5
+        rows.append([q + m * proud for q, m in (hull.find_nearest(p + w * k)[:2] for k in (-1.0, 0.0, 1.0))])
+    ob = loft(name, rows, mat, closed=False, caps=False)
+    if sum(f.normal.dot(hull.find_nearest(f.center)[1]) for f in ob.data.polygons) < 0.0:
+        ob.data.flip_normals()
+
+
+def curve(pts, n=8):
+    """Catmull-Rom through the points."""
+    P = [Vector(p) for p in pts]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        a, b, c, d = P[i - 1:i + 3]
+        for k in range(n):
+            t = k / n
+            out.append(0.5 * (b * 2 + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t * t + (b * 3 - a - c * 3 + d) * t ** 3))
+    return out + [P[-2]]
+
+
+def edge_seams(obs, width=0.005):
+    """A dark strip along the outer edge of a source panel (door, boot lid): its gap was too thin to draw."""
+    vs, fs = [], []
+    for o in obs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for e in bm.edges:
+            sk = [f for f in e.link_faces if hull.find_nearest(f.calc_center_median() + f.normal * 0.02)[0] is not None and (f.normal.z > 0.55 or abs(f.normal.x) > 0.6)]
+            if not sk or (len(e.link_faces) == 2 and e.link_faces[0].normal.dot(e.link_faces[1].normal) > 0.6):
+                continue
+            f = max(sk, key=lambda q: q.calc_area())
+            mid = (e.verts[0].co + e.verts[1].co) * 0.5
+            if any(abs(mid.z - z0 - k * mid.y) < 0.013 for z0, k, *_ in CREASES) and abs((e.verts[1].co - e.verts[0].co).normalized().z) < 0.3:
+                continue  # a flank crease, not the panel's edge
+            if hull.ray_cast(mid + f.normal * 0.004, f.normal, 0.5)[0] is not None:
+                continue  # an inner edge
+            away = (mid - f.calc_center_median())
+            d = (e.verts[1].co - e.verts[0].co).normalized()
+            away = (away - d * away.dot(d) - f.normal * away.dot(f.normal)).normalized()
+            b = len(vs)
+            lift_ = f.normal * 0.0012
+            vs += [e.verts[0].co + lift_ - away * 0.001, e.verts[1].co + lift_ - away * 0.001, e.verts[1].co + lift_ + away * width, e.verts[0].co + lift_ + away * width]
+            n = (vs[b + 1] - vs[b]).cross(vs[b + 2] - vs[b])
+            fs.append((b, b + 1, b + 2, b + 3) if n.dot(f.normal) > 0 else (b, b + 3, b + 2, b + 1))
+        bm.free()
+    me = bpy.data.meshes.new("Panel_Seam")
+    me.from_pydata([tuple(v) for v in vs], [], fs)
+    me.materials.append(mats["Line"])
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("Panel_Seam", me))
+    print("panel seams", len(fs))
+
+
+edge_seams([o for o in part["M_Paint"] if o.name.startswith("door.")])
+LID = [v.co for o in part["M_Paint"] if o.name.startswith("trunk_car") for v in o.data.vertices]
+for s in (1.0, -1.0):
+    # bumper to quarter panel: from the lamp forward, then down to the wheel arch
+    edge = [bumper_col(u)[-1] for u in US if u > 0.36]
+    seam("Bumper_Seam", [(s * x, y, z + 0.004) for x, y, z in edge], 0.007, 0.002)
+    side = []
+    for y in np.linspace(1.42, 2.01, 13):  # boot lid to quarter panel, over the source's hairline gap
+        near = [(abs(c.x), c.z) for c in LID if abs(c.y - y) < 0.03 and c.x * s > 0]
+        if near:
+            side.append((y, *max(near)))
+    loft("Lid_Seam", [[(s * (x - 0.002), y, z + 0.005), (s * (x + 0.005), y, z + 0.004)] for y, x, z in side], "Line", closed=False, caps=False)
+    for w, pr, m, u0, u1 in ((0.028, 0.0012, "Line", 0.50, 0.80), (0.015, 0.003, "Reflector", 0.507, 0.793)):  # slim corner reflector in a dark slot
+        seam("Reflector", [(s * p[0], p[1], 0.618 + 0.10 * (u - 0.5)) for u in np.linspace(u0, u1, 9) for p in [bumper_col(u)[5]]], w, pr, mat=m)
+    # flush door handle: a dark pocket and a painted bar in front of it
+    seam("Handle_Pocket", [(s * 0.95, 0.40, 0.772), (s * 0.95, 0.60, 0.778)], 0.036, 0.0015)
+    seam("Handle_Bar", [(s * 0.95, 0.415, 0.774), (s * 0.95, 0.585, 0.779)], 0.024, 0.010, mat="Dif")
+seam("Fuel_Flap", [(-0.93, 1.36 + 0.075 * math.cos(a), 0.912 + 0.043 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 33)[:-1]], 0.005, closed=True)
 
 # ------------------------------------------------------------------ bonnet louvre, corner intakes with light blades
 def down(x, y):
@@ -497,7 +770,7 @@ for k, sign, wall in (("F", -1.0, 0.50), ("R", 1.0, 0.62)):
         n = 28
         for j in range(n + 1):
             a = math.radians(-32 + 244 * j / n)
-            low = min(1.0, max(0.0, (-4.0 - math.degrees(math.asin(math.sin(a)))) / 14.0))  # under the sill the liner draws back to its wall: its ends stood out as black shards beside the tyres
+            low = min(1.0, max(0.0, ((24.0 if k == "R" and math.cos(a) > 0.0 else -4.0) - math.degrees(math.asin(math.sin(a)))) / 14.0))  # under the sill the liner draws back to its wall: its ends stood out as black shards beside the tyres
             for x, rad in ((0.93 + (wall + 0.01 - 0.93) * low, r), (wall, r), (wall, 0.0)):
                 vs.append((s * x, sign * AXLE + rad * math.cos(a), WHEEL[k][1] + rad * math.sin(a)))
         for j in range(n):
@@ -514,6 +787,14 @@ for k, sign in (("F", -1.0), ("R", 1.0)):
     W.WHEELS["wheel_%sL" % k] = (x, sign * AXLE, r, w, h, k == "R")
     W.WHEELS["wheel_%sR" % k] = (-x, sign * AXLE, r, w, h, k == "R")
 wheels, brakes = W.build_all(mats)
+for o in wheels:  # the rear tyres reach 3 cm further inboard: a wide tread from behind, the same outer edge and wheel centre
+    if o.name.startswith("wheel_R"):
+        s = 1.0 if o.location.x > 0.0 else -1.0
+        tyre = {i for p in o.data.polygons if p.material_index == 0 for i in p.vertices}
+        for i in tyre:
+            v = o.data.vertices[i]
+            if v.co.x * s < -0.03:
+                v.co.x -= s * 0.03
 for o in wheels + brakes:
     o.name = o.name[0].upper() + o.name[1:]
 
