@@ -15,13 +15,16 @@ static var _inst: MusicPlayer
 ## Level of the music relative to the SFX bus (the Music bus carries the user's volume setting).
 @export var track_volume_db: float = -3.0
 ## Race and pursuit tracks sit this much lower than the menu loop: under the engine instead of level with it
-## (measured: docs/design/AUDIO_MEASURED.md).
-const RACE_TRIM_DB: float = -6.0
-## Music bed under a race or chase: a scripted gain on the Music bus (AudioEffectAmplify "MusicBed" in
-## default_bus_layout.tres), eased in and out at BED_SLEW_DB_PER_S. It replaced a sidechain compressor on the SFX
-## signal, which pumped the music with every engine swell and hit (measured: docs/design/AUDIO_MEASURED.md).
-const RACE_BED_DB: float = -5.0
-const BED_SLEW_DB_PER_S: float = 2.5  ## -5 dB takes 2 s to reach and 2 s to leave: no audible pumping
+## (measured: docs/design/AUDIO_MEASURED.md). 2026-12-14: -7.5 (and TRACK_TRIM_DB) and no standing bed, it was -6 and a -5 dB bed for the
+## whole race, which left the music 8 dB under the engine: hardly there on a phone speaker. Target 4 to 6 dB under it.
+const RACE_TRIM_DB: float = -7.5
+## The louder tracks come down to the quietest one (music_race_next), so every race has its music at the same level.
+const TRACK_TRIM_DB: Dictionary = {&"music_race_town": -1.1, &"music_race_field": -1.1, &"music_race_moon": -1.1, &"music_pursuit_battle": -1.5}
+## Moments (2026-12-14): the music steps back for a hit or the nitro ignition and returns within half a second, through a
+## scripted gain on the Music bus (AudioEffectAmplify "MusicBed" in default_bus_layout.tres). It replaced the standing
+## race bed, and before that a sidechain compressor that pumped the music with every engine swell.
+const DIP_ATTACK_DB_PER_S: float = 80.0
+const DIP_RELEASE_DB_PER_S: float = 12.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _levels: Array[float] = [0.0, 0.0]
@@ -35,7 +38,8 @@ var _duck_target_db: float = 0.0
 var _duck_speed: float = 60.0
 var _bed_fx: AudioEffectAmplify  ## the MusicBed effect on the Music bus; null when the bus has none
 var _bed_db: float = 0.0
-var _bed_target_db: float = 0.0
+var _dip_target_db: float = 0.0
+var _dip_hold: float = 0.0
 var _prepared: StringName = &""  ## race track picked and loaded by prepare_race(), played by the next play_race()
 
 
@@ -159,7 +163,6 @@ func _find_bed() -> AudioEffectAmplify:
 
 
 func _set_rotation(pool: Array, fade: float) -> void:
-	_bed_target_db = RACE_BED_DB
 	_rotation = pool
 	if pool.has(current_track()):
 		return
@@ -170,7 +173,6 @@ func _set_rotation(pool: Array, fade: float) -> void:
 
 ## Crossfade to `id`. No-op when it already plays. fade <= 0 switches instantly. Leaves any rotation.
 func play_track(id: StringName, fade: float = 1.5, restart: bool = false) -> void:
-	_bed_target_db = 0.0
 	_rotation = []
 	if id == _ids[_active] and _targets[_active] > 0.0 and not restart:
 		return
@@ -226,6 +228,13 @@ func unduck(time: float = 0.6) -> void:
 	duck(0.0, time)
 
 
+## Short step back under one event: down fast, held for `hold` seconds, back in about half a second. No player, no effect.
+static func dip(db: float, hold: float) -> void:
+	if is_instance_valid(_inst):
+		_inst._dip_target_db = minf(db, 0.0)
+		_inst._dip_hold = maxf(_inst._dip_hold, hold)
+
+
 func current_track() -> StringName:
 	return _ids[_active] if _targets[_active] > 0.0 else &""
 
@@ -246,7 +255,11 @@ func _start(i: int) -> void:
 
 func _process(delta: float) -> void:
 	_duck_db = move_toward(_duck_db, _duck_target_db, _duck_speed * delta)
-	_bed_db = move_toward(_bed_db, _bed_target_db, BED_SLEW_DB_PER_S * delta)
+	if _dip_hold > 0.0:
+		_dip_hold -= delta
+		_bed_db = move_toward(_bed_db, _dip_target_db, DIP_ATTACK_DB_PER_S * delta)
+	else:
+		_bed_db = move_toward(_bed_db, 0.0, DIP_RELEASE_DB_PER_S * delta)
 	if _bed_fx != null:
 		_bed_fx.volume_db = _bed_db
 	for i: int in 2:
@@ -257,6 +270,6 @@ func _process(delta: float) -> void:
 func _apply() -> void:
 	for i: int in 2:
 		var p: AudioStreamPlayer = _players[i]
-		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB)
+		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB + float(TRACK_TRIM_DB.get(_ids[i], 0.0)))
 		if _levels[i] <= 0.0 and _targets[i] <= 0.0 and p.playing:
 			p.stop()

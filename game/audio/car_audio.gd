@@ -9,11 +9,13 @@ extends Node3D
 ## missing: the old 3 single engine loops.
 ## Opponent (is_player = false): 1 engine loop (voice budget) + squeal, positional with Doppler, quieter.
 
-const SHIFT_TIME := 0.20  ## seconds of rpm dip + level dip after an upshift
-const SHIFT_RPM_DIP := 0.22
+## 2026-12-14: the car's own rpm already falls by the gear ratio, so the extra dip is only the clutch's brief undershoot. At
+## 0.22 for 0.2 s the note fell 1400 rpm too far and climbed back, which read as two shifts.
+const SHIFT_TIME := 0.12  ## seconds of rpm dip + level dip after an upshift
+const SHIFT_RPM_DIP := 0.05
 const SHIFT_CUT_TIME := 0.08  ## upshift cut: throttle dip and volume duck, seconds
 const SHIFT_CUT_THROTTLE := 0.4  ## throttle multiplier during the cut
-const SHIFT_CUT_GAIN := 0.3  ## volume multiplier during the cut
+const SHIFT_CUT_GAIN := 0.2  ## volume multiplier during the cut
 ## Downshift rev-match blip (cloud sprint 2026-12-02; the feel lane measured no downshift handling at all): for this
 ## long after a player downshift above walking pace the engine plays on-load at least DOWNSHIFT_BLIP_THROTTLE and the
 ## rpm reads DOWNSHIFT_RPM_KICK higher, so the heel-and-toe blip is heard; off throttle it may end in an overrun pop.
@@ -34,9 +36,11 @@ const BOV_MIN_BOOST := 0.3
 const OVERRUN_RATE: Array[float] = [2.0, 1.2, 5.0, 2.5]
 const OVERRUN_FADE := 1.4
 const OVERRUN_MAX_AGE := 3.5
+const OVERRUN_MAX_POPS := 4  ## per lift; feathering the throttle must not turn the pipe into a machine gun (2026-12-14)
+const OVERRUN_COOLDOWN := 5.0  ## seconds between two lifts that pop
 const CLUNK_DB := -9.0  ## gearbox engagement thud on every upshift, scaled by throttle; downshifts are softer
-const ROAD_GAIN := 0.5  ## tyre/asphalt roll noise at speed; wind carries the top speeds
-const SCRUB_GAIN := 0.45  ## the grit of a sliding tyre (drift range), under the squeal
+const ROAD_GAIN := 0.42  ## tyre/asphalt roll noise at 260 km/h; it keeps growing past 120 (2026-12-14: it was flat from 140 on)
+const SCRUB_GAIN := 0.38  ## the grit of a sliding tyre (drift range), under the squeal
 const LAYER_DB := -2.0
 const LAYER_GAIN := 0.8  ## linear, same level as LAYER_DB for the layered voices
 const OPPONENT_DB := -10.0
@@ -47,14 +51,25 @@ const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifti
 const LOAD_TILT_OFF := 0.6
 ## Every one-shot this script plays; RaceScene loads them before the race so the first nitro, shift or hit does not read a
 ## WAV on the main thread mid-race (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2c).
-const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"impact_heavy", &"impact_light"]
-const SHIFT_POP_DB := -11.0  ## small pop on every hard upshift, under the engine
+const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"shift_crack", &"impact_heavy", &"impact_light"]
+const SHIFT_CRACK_DB := -1.0  ## dry exhaust crack on a hard upshift at high revs (throttle and rpm above the limits below)
+const SHIFT_CRACK_THROTTLE := 0.7
+const SHIFT_CRACK_RPM := 0.6
+## Nitro as an event: the ignite one-shot (intake hiss, then the burst) and a roar that opens over the engine, settles a
+## little and goes out softly. NITRO_HISS is the hiss at the head of nitro_ignite.wav: the roar starts behind it.
+const NITRO_HISS := 0.12
+const NITRO_GAIN := 0.37  ## steady roar; 0.9 sat 13 dB over the engine (measured), 0.3 was level with it
+const NITRO_PUNCH := 0.5  ## extra share at the ignition, gone after about a second
+## The engine steps back under a hit, so a light contact is heard at full throttle: linear gain at the hit, then recovery.
+const HIT_DUCK := 0.5
+const HIT_HOLD := 0.10
+const HIT_RECOVER := 3.0  ## 1/s
 const PEAK_DECAY := 2.5  ## 1/s, throttle peak memory: the blow-off fires on a lift from a recent peak, even when the input eases off over a few frames
 const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is not 10 stacked voices
 const AUDIBLE_FLOOR := 0.0001  ## band weight below this counts as silent
 const STEAL_GAIN := 0.1  ## a silent band's slot may be taken by a new band once its voices are below this (-20 dB)
 const VOICE_FADE := 40.0  ## 1/s, layered voice gain smoothing (about 25 ms time constant)
-const RPM_SMOOTH_RATE := 24.0  ## 1/s, rpm follow rate: the pitch lags the car by about 1/rate
+const RPM_SMOOTH_RATE := 40.0  ## 1/s, rpm follow rate: the pitch lags the car by about 1/rate (the car smooths its own rpm too)
 
 @export var is_player: bool = true
 @export_range(0.0, 1.0) var wetness: float = 0.0  ## set by the weather system; scales tyre hiss on wet road
@@ -100,6 +115,11 @@ var _last_gear: int = 1
 var _last_throttle: float = 0.0
 var _nitro_prev: bool = false
 var _nitro_gain: float = 0.0
+var _nitro_age: float = 0.0  ## seconds since the nitro opened
+var _hit_duck: float = 1.0  ## engine gain under a hit
+var _hit_hold: float = 0.0
+var _overrun_cool: float = 0.0
+var _overrun_left: int = 0
 var _squeal_gain: float = 0.0
 var _shift_gain: float = 1.0
 var _first: bool = true
@@ -315,11 +335,10 @@ func update_audio(delta: float) -> void:
 		if is_player:
 			_clunk_t = SHIFT_CUT_TIME  # the gear engages as the cut ends: a thud, harder on power
 			_clunk_db = CLUNK_DB + lerpf(-6.0, 0.0, clampf(thr, 0.0, 1.0))
-		if is_player and thr > 0.5 and car.rpm_norm > 0.4:
-			_shift_pop_t = SHIFT_CUT_TIME  ## pop as the cut ends, as the next gear catches
+		if is_player and thr > 0.5 and rpm_smooth > 0.4:  # rpm_smooth still holds the revs of the gear just left
 			Settings.buzz(10, 0.25)  ## faint tick under the thumb: the gear catching
-			if thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
-				_pops.append(_rng.randf_range(0.04, 0.12))
+			if thr > SHIFT_CRACK_THROTTLE and rpm_smooth > SHIFT_CRACK_RPM:
+				_shift_pop_t = SHIFT_CUT_TIME * 0.5  ## in the middle of the cut, where the engine leaves room for it
 	elif gear_now < _last_gear and gear_now >= 1 and is_player and car.speed_kmh > DOWNSHIFT_MIN_KMH:
 		blip_timer = DOWNSHIFT_BLIP_TIME
 		_clunk_t = DOWNSHIFT_BLIP_TIME
@@ -330,6 +349,9 @@ func update_audio(delta: float) -> void:
 	blip_timer = maxf(0.0, blip_timer - delta)
 	_hit_cool = maxf(0.0, _hit_cool - delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
+	_hit_hold = maxf(0.0, _hit_hold - delta)
+	if _hit_hold <= 0.0:
+		_hit_duck = move_toward(_hit_duck, 1.0, HIT_RECOVER * delta)
 	_cut_t = maxf(0.0, _cut_t - delta)
 
 	var rpm_t: float = car.rpm_norm
@@ -344,7 +366,7 @@ func update_audio(delta: float) -> void:
 		_turbo_wait = 0.0
 		_nitro_prev = car.nitro_active
 		_first = false
-	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 24/s: about 42 ms lag, was 71 ms at 14/s
+	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 40/s: about 25 ms lag, was 42 ms at 24/s
 	_shift_gain = move_toward(_shift_gain, 0.55 if shift_timer > 0.0 else 1.0, 7.0 * delta)
 
 	if layered:
@@ -397,7 +419,7 @@ func _update_layers(thr: float, delta: float) -> void:
 			var v: int = s * 2 + l
 			var target: float = 0.0
 			if b >= 0:
-				target = w[b * 2 + l] * (LOAD_TILT_ON if l == 1 else LOAD_TILT_OFF) * EngineLayers.loop_norm(eng, b, l) * LAYER_GAIN * _duck * _bounce * _shift_gain
+				target = w[b * 2 + l] * (LOAD_TILT_ON if l == 1 else LOAD_TILT_OFF) * EngineLayers.loop_norm(eng, b, l) * LAYER_GAIN * _duck * _bounce * _shift_gain * _hit_duck
 				_vpitch[v] = EngineLayers.band_pitch(_rpm_abs, b)
 				_lv[v].pitch_scale = _vpitch[v]
 			_vgain[v] = lerpf(_vgain[v], target, k)
@@ -557,22 +579,27 @@ func _update_hiss(delta: float) -> void:
 func _update_wind() -> void:
 	var lvl: float = smoothstep(75.0, 250.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.5)
 	wind.pitch_scale = 0.85 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	_set_loop(wind, _db(lvl * 1.2) if lvl > 0.01 else -80.0)  # up from 0.85 with the louder engine, so speed still adds air
+	_set_loop(wind, _db(lvl * 0.95) if lvl > 0.01 else -80.0)  # 2026-12-14: from 1.2, wind and road covered the engine above 190 km/h
 
 
 func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
 	_cool_nitro_shot = maxf(0.0, _cool_nitro_shot - delta)
+	if on and not _nitro_prev:
+		_nitro_age = 0.0
 	if on != _nitro_prev and _cool_nitro_shot <= 0.0:
 		if on:
-			_one_shot(&"nitro_ignite", -4.0, 1.0)
+			_one_shot(&"nitro_ignite", -1.0, 1.0)
+			MusicPlayer.dip(-3.5, 0.15)
 		else:
 			_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
 		_cool_nitro_shot = 0.3
 	_nitro_prev = on
-	_nitro_gain = move_toward(_nitro_gain, 1.0 if on else 0.0, (7.0 if on else 4.0) * delta)
+	_nitro_age += delta
+	_nitro_gain = move_toward(_nitro_gain, 1.0 if on and _nitro_age >= NITRO_HISS else 0.0, (14.0 if on else 2.2) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
-	_set_loop(nitro, _db(_nitro_gain * 0.3) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured); 0.75 still masked the mix
+	var punch: float = 1.0 + NITRO_PUNCH * exp(-_nitro_age / 0.45)
+	_set_loop(nitro, _db(_nitro_gain * _nitro_gain * NITRO_GAIN * punch) if _nitro_gain > 0.005 else -80.0)
 
 
 func _update_turbo(thr: float, delta: float) -> void:
@@ -607,7 +634,7 @@ func _update_turbo(thr: float, delta: float) -> void:
 	if _shift_pop_t >= 0.0:
 		_shift_pop_t -= delta
 		if _shift_pop_t < 0.0:
-			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), SHIFT_POP_DB, _rng.randf_range(1.15, 1.35))
+			_one_shot(&"shift_crack", SHIFT_CRACK_DB, _rng.randf_range(0.92, 1.08))
 			_shift_pop_t = -1.0
 	if _clunk_t >= 0.0:
 		_clunk_t -= delta
@@ -618,7 +645,7 @@ func _update_turbo(thr: float, delta: float) -> void:
 	while i >= 0:
 		_pops[i] -= delta
 		if _pops[i] <= 0.0:
-			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), _rng.randf_range(-13.0, -8.0), _rng.randf_range(0.9, 1.1))
+			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), _rng.randf_range(-12.0, -7.0), _rng.randf_range(0.9, 1.1))
 			_pops.remove_at(i)
 		i -= 1
 
@@ -646,12 +673,17 @@ func _update_boost(thr: float, delta: float) -> void:
 
 ## Overrun crackle: for a couple of seconds after a lift from power at rpm the pipe pops at random, the V8 most.
 func _update_overrun(thr: float, delta: float) -> void:
+	_overrun_cool = maxf(0.0, _overrun_cool - delta)
 	if thr > 0.6:
 		_on_power = true
 		_lift_age = -1.0
 	elif _on_power and thr < 0.12:
 		_on_power = false
 		_lift_age = 0.0  # just lifted
+		_overrun_left = 0
+		if _overrun_cool <= 0.0 and car.rpm_norm >= 0.45:
+			_overrun_left = OVERRUN_MAX_POPS
+			_overrun_cool = OVERRUN_COOLDOWN
 	elif _lift_age >= 0.0:
 		if thr > 0.25:
 			_lift_age = -1.0
@@ -659,18 +691,19 @@ func _update_overrun(thr: float, delta: float) -> void:
 			_lift_age += delta
 			if _lift_age > OVERRUN_MAX_AGE:
 				_lift_age = -1.0
-	if _lift_age < 0.0 or car.rpm_norm < 0.45 or car.speed_kmh < 30.0:
+	if _lift_age < 0.0 or _overrun_left <= 0 or car.rpm_norm < 0.45 or car.speed_kmh < 30.0:
 		return
 	var rate: float = OVERRUN_RATE[clampi(engine_index, 0, 3)] * exp(-_lift_age / OVERRUN_FADE) * lerpf(0.5, 1.0, clampf(car.rpm_norm, 0.0, 1.0))
-	if _pops.size() < 4 and _rng.randf() < rate * delta:
-		_pops.append(_rng.randf_range(0.0, 0.05))
+	if _pops.is_empty() and _rng.randf() < rate * delta:
+		_pops.append(_rng.randf_range(0.02, 0.10))
+		_overrun_left -= 1
 
 
 ## Tyre and asphalt roll noise by speed (fades as the tyres let go), and the grit of a slide on top of the squeal.
 func _update_road(delta: float) -> void:
 	var g: float = 1.0 if car.is_grounded else 0.0
 	var spd: float = car.speed_kmh
-	var roll_l: float = smoothstep(6.0, 140.0, spd) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
+	var roll_l: float = (0.55 * smoothstep(6.0, 110.0, spd) + 0.45 * smoothstep(90.0, 260.0, spd)) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
 	_road_roll_gain = move_toward(_road_roll_gain, roll_l, 6.0 * delta)
 	roll.pitch_scale = 0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)
 	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN) if _road_roll_gain > 0.01 else -80.0)
@@ -711,7 +744,10 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	# Level and pitch follow the impulse: a scrape tap is high and thin, a wall hit low and loud, and a heavy
 	# one adds the light impact underneath for the crunch.
 	var f: float = clampf(impulse / 20000.0, 0.0, 1.0)
-	var db: float = lerpf(-12.0, -1.0, sqrt(f))  # floor up from -14: a light tap sat 8 dB under the engine (measured)
+	var db: float = lerpf(-5.0, 1.0, sqrt(f))  # 2026-12-14: from -12..-1: a light contact sat 3 dB under a full-throttle engine (measured)
+	_hit_duck = minf(_hit_duck, lerpf(HIT_DUCK + 0.2, HIT_DUCK, sqrt(f)))
+	_hit_hold = HIT_HOLD
+	MusicPlayer.dip(-3.5, 0.12)
 	var pitch: float = lerpf(1.2, 0.8, f) * _rng.randf_range(0.95, 1.05)
 	if impulse >= HEAVY_HIT_IMPULSE:
 		_one_shot(&"impact_heavy", db, pitch)

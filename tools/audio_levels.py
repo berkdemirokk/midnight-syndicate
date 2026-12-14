@@ -413,10 +413,19 @@ def segment_report(mix: pathlib.Path, seg: str) -> tuple:
     log = _csv(mix / f"{seg}.csv")
     marks = {r["event"]: float(r["t"]) for r in _csv(mix / f"{seg}_marks.csv")}
     ta, tb = time_map(stems.get("ui"), rate, marks)
-    out += ["", f"- Clock: file time = {round(ta, 4)} x game time + {round(tb, 3)} s (sync clicks)."]
-    marks = {k: ta * v + tb for k, v in marks.items()}
-    for r in log:
-        r["t"] = ta * float(r["t"]) + tb
+    if log and "t_audio" in log[0]:
+        # the mixer's own clock, logged every frame: the Dummy driver's lag is not linear, so the clicks are not enough
+        gt = np.array([float(r["t"]) for r in log])
+        at = np.maximum.accumulate(np.array([float(r["t_audio"]) for r in log]))
+        marks = {k: float(np.interp(v, gt, at)) for k, v in marks.items()}
+        for r, a in zip(log, at):
+            r["t"] = a
+        out += ["", f"- Clock: logged audio clock, {round(float((gt - at).max() - (gt - at).min()), 2)} s of mixer lag corrected."]
+    else:
+        out += ["", f"- Clock: file time = {round(ta, 4)} x game time + {round(tb, 3)} s (sync clicks)."]
+        marks = {k: ta * v + tb for k, v in marks.items()}
+        for r in log:
+            r["t"] = ta * float(r["t"]) + tb
     eng, sfx, mus, pre = stems.get("engine"), stems.get("sfx"), stems.get("music"), stems.get("music_pre")
     if log and eng is not None and "go" in marks:
         go = marks["go"]

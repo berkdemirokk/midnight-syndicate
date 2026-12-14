@@ -58,6 +58,7 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 ## contact loses speed, like a real barrier. The delay also keeps the first impact (and its spin) untouched.
 const GUARD_SCRUB_DELAY_S: float = 0.25  ## s of continuous guard contact before the scrub starts
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
+const LEGACY_DOWNSHIFT_AT: float = 0.85  ## cars without gear ratios shift down at this share of the upshift speed
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
 ## Perfect start: throttle pressed on the grid no earlier than this before GO (the red "1" lamp is the last second, plus
 ## a little slack for a thumb on glass). Held from earlier, the launch is a plain one. Same rule for every driver.
@@ -135,7 +136,6 @@ var _drift_exit_t: float = 0.0
 var _exit_push_t: float = 0.0  ## seconds of exit push left
 var _exit_push_mult: float = EXIT_PUSH_MULT
 var _turning: bool = false  ## a grip turn above the threshold is in progress
-var _gear_dip_t: float = 0.0
 var _shift_t: float = 0.0
 var _since_shift: float = 10.0
 var _rpm_raw: float = 0.0
@@ -607,7 +607,6 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	if refill_nitro:
 		nitro_amount = 1.0
 	steer_angle_rad = 0.0
-	_gear_dip_t = 0.0
 	_shift_t = 0.0
 	_since_shift = spec.min_shift_gap_s
 	_rpm_raw = 0.0
@@ -739,20 +738,21 @@ func _update_gear_and_rpm(kmh: float, v_long: float, delta: float) -> void:
 	if _geared():
 		_update_gearbox(v_long, delta)
 		return
-	_gear_dip_t = maxf(0.0, _gear_dip_t - delta)
 	if v_long < -spec.reverse_engage_ms:
 		gear = 0
 		rpm_norm = clampf(-v_long / maxf(spec.reverse_speed_kmh / KMH_PER_MS, MIN_DIVISOR), 0.0, 1.0)
 		return
 	var band: float = maxf(spec.top_speed_kmh / float(maxi(spec.gear_count, 1)), MIN_DIVISOR)
 	var g: int = clampi(int(kmh / band) + 1, 1, maxi(spec.gear_count, 1))
-	if g > gear and gear >= 1:
-		_gear_dip_t = spec.gear_dip_s
+	if g == gear - 1 and kmh > float(g) * band * LEGACY_DOWNSHIFT_AT:
+		g = gear  # no hunting between two gears at the shift speed
 	gear = g
-	var frac: float = clampf((kmh - float(g - 1) * band) / band, 0.0, 1.0)
-	if _gear_dip_t > 0.0:
-		frac *= spec.gear_dip_mult
-	rpm_norm = frac
+	# Display only (rev counter and engine sound): rpm is proportional to the speed in the gear, so an upshift falls by the
+	# gear ratio g / (g + 1). Until 2026-12-14 every upshift fell to idle and climbed from there in all 33 cars without ratios.
+	var rpm: float = minf(kmh / (float(g) * band), 1.0) * spec.upshift_rpm_norm * spec.redline_rpm
+	rpm = maxf(rpm, spec.launch_rpm if g == 1 and input.throttle > 0.0 else spec.idle_rpm)
+	_rpm_disp = lerpf(_rpm_disp, rpm, clampf(20.0 * delta, 0.0, 1.0))
+	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 
 
 ## Force that opposes the wheel's motion, limited so it cannot reverse the motion within one tick.

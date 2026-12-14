@@ -523,3 +523,96 @@ func test_downshift_blip_keeps_the_turbo_spinning() -> void:
 	metric("boost_blip_fall", snappedf(ca.boost / maxf(at_shift, 1e-6), 0.01))
 	check(ca.boost > at_shift * 0.85, "boost fell to %f of %f during the rev-match blip" % [ca.boost, at_shift])
 	await cleanup([car])
+
+
+func _shot_playing(ca: CarAudio, id: StringName) -> bool:
+	for p: AudioStreamPlayer3D in ca._shots:
+		if p.playing and p.stream == AudioLib.get_stream(id):
+			return true
+	return false
+
+
+## 2026-12-14: the exhaust cracks on a hard upshift at high revs and stays quiet on a lazy one.
+func test_hard_upshift_cracks_and_a_lazy_one_does_not() -> void:
+	for hard: bool in [true, false]:
+		var rig := _rig()
+		var car: ArcadeCar = rig[0]
+		var ca: CarAudio = rig[1]
+		car.rpm_norm = 0.95 if hard else 0.5
+		car.input.throttle = 1.0 if hard else 0.6
+		car.gear = 2
+		for i: int in 30:
+			ca.update_audio(DT)
+		car.gear = 3
+		car.rpm_norm *= 0.6
+		var crack: bool = false
+		for i: int in 10:
+			ca.update_audio(DT)
+			crack = crack or _shot_playing(ca, &"shift_crack")
+		check(crack == hard, "shift crack %s on a %s upshift" % [crack, "hard" if hard else "lazy"])
+		await cleanup([car])
+
+
+## 2026-12-14: a light contact makes the engine step back for a moment, then the engine is back at full level.
+func test_engine_steps_back_under_a_hit() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.7
+	car.input.throttle = 1.0
+	for i: int in 60:
+		ca.update_audio(DT)
+	var level := func() -> float: return sqrt(ca.voice_gain(0) ** 2 + ca.voice_gain(1) ** 2 + ca.voice_gain(2) ** 2 + ca.voice_gain(3) ** 2)
+	var before: float = level.call()
+	car.hit.emit(1500.0, Vector3.ZERO)
+	for i: int in 6:
+		ca.update_audio(DT)
+	check(level.call() < before * 0.75, "engine does not step back under a hit: %f of %f" % [level.call(), before])
+	check(_shot_playing(ca, &"impact_light"), "no light impact")
+	for i: int in 40:
+		ca.update_audio(DT)
+	check(level.call() > before * 0.97, "engine did not return after a hit: %f of %f" % [level.call(), before])
+	await cleanup([car])
+
+
+## 2026-12-14: feathering the throttle gives at most one short burst of overrun pops per cooldown.
+func test_overrun_pops_are_rate_limited() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.8
+	var pops: int = 0
+	for i: int in int(CarAudio.OVERRUN_COOLDOWN / DT) - 30:
+		car.input.throttle = 1.0 if i % 40 < 20 else 0.0
+		var n: int = ca._pops.size()
+		ca.update_audio(DT)
+		pops += maxi(0, ca._pops.size() - n)
+	metric("overrun_pops_feathering", pops)
+	check(pops <= CarAudio.OVERRUN_MAX_POPS, "%d pops while feathering the throttle" % pops)
+	await cleanup([car])
+
+
+## 2026-12-14: nitro opens with a hiss, punches, then settles; it goes out softly.
+func test_nitro_punches_then_settles() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	ca.update_audio(DT)
+	car.nitro_active = true
+	for i: int in 3:
+		ca.update_audio(DT)
+	check(_shot_playing(ca, &"nitro_ignite"), "no ignition")
+	check(not ca.nitro.playing, "the roar starts before the hiss is over")
+	for i: int in 15:
+		ca.update_audio(DT)
+	var punch: float = ca.nitro.volume_db
+	for i: int in 120:
+		ca.update_audio(DT)
+	var steady: float = ca.nitro.volume_db
+	metric("nitro_punch_steady_db", [snappedf(punch, 0.1), snappedf(steady, 0.1)])
+	check(punch > steady + 1.0, "nitro has no punch: %f then %f" % [punch, steady])
+	car.nitro_active = false
+	for i: int in 12:
+		ca.update_audio(DT)
+	check(ca.nitro.playing and ca.nitro.volume_db < steady - 2.0, "nitro does not fade out softly")
+	await cleanup([car])
