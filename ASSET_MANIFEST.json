@@ -3087,11 +3087,11 @@
       "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
       "license": "CC-BY-4.0",
       "author": "MMC Works (@mmcworks)",
-      "tris": 106788,
+      "tris": 112284,
       "texture_sizes": {},
-      "material_count": 11,
-      "bytes": 3271428,
-      "sha256": "8a8a52eafcd43f0179336071ecd067e2a0dde64b448e8d7ffd70f9b52d85b75d",
+      "material_count": 12,
+      "bytes": 3392516,
+      "sha256": "e2b52d3ee01a56b279cfbd070362b309cb594a9b7b1f07c53e7228b22f80e332",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
@@ -3108,7 +3108,7 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 841880,
-      "sha256": "1a3f3ea7d6939e4191ec7e37de9d037917b08af2792cd9bd7a45b48cd11926c0",
+      "sha256": "30541366eea2e0f9de2f60ed54c9fa32591f7abdf1fb9a093c19465fb64374be",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
@@ -3125,7 +3125,7 @@
       "texture_sizes": {},
       "material_count": 5,
       "bytes": 286684,
-      "sha256": "f0c01b6aca4a932b6918cfc0b1c3b75148436d4a5ee5a2d9b87d09358bcd01aa",
+      "sha256": "eb5512ce77c552a8ef147dbafee32ea25460909228e806a395c1f52d95ff106b",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
@@ -3142,7 +3142,7 @@
       "texture_sizes": {},
       "material_count": 0,
       "bytes": 131452,
-      "sha256": "feb6f746029de2179ca533b8b6e232645ac9d10c8f4d276485386cc68f9e08bc",
+      "sha256": "f6f5ec94a8951d490075f02e13d1d1917e6e1f0e0a26d19b16c7b01982af6c0e",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py)."

@@ -68,7 +68,7 @@ extra("Seat", (0.085, 0.085, 0.092), 0.7)
 ROLE = [
     ("body_black-metal", "M_Trim"), ("trunk_black-metal", "M_Trim"), ("windows-trim", "M_Trim"), ("wiper", "M_Trim"),
     ("front-bumper-frame", "M_Trim"), ("front-bumper-lip", "Aero"), ("front-grille", "Grille"),
-    ("hood-grill", "M_Trim"), ("side-fender-aero", "Aero"),
+    ("hood-grill", "M_Trim"), ("side-fender-aero", "M_Carbon"),
     ("rearview-mirror.l_mirror", "M_Chrome"), ("rearview-mirror.r_mirror", "M_Chrome"), ("rearview-mirror", "Aero"),
     ("headlight-base", "M_Trim"), ("headlight-drl", "M_LightFront"), ("headlights.l_Glass", "M_Chrome"),
     ("headlights.r_Glass", "M_Chrome"), ("headlights", "M_Trim"),

@@ -41,7 +41,8 @@
     "S_Seat": "M_Interior",
     "S_Aero": "M_Trim",
     "S_Roof": "M_Paint",
-    "S_Slat": "M_Trim"
+    "S_Slat": "M_Trim",
+    "S_M_Carbon": "M_Carbon"
   },
   "nodes": {
     "S_Arch": "underbody"
@@ -49,7 +50,8 @@
   "materials_lod1": {
     "S_M_Exhaust": "M_Trim",
     "S_M_BrakeDisc": "M_Rim",
-    "S_M_Caliper": "M_Trim"
+    "S_M_Caliper": "M_Trim",
+    "S_M_Carbon": "M_Trim"
   },
   "nodes_lod1": {
     "S_M_BrakeDisc": "drop",
@@ -88,7 +90,7 @@
       "default": 0.12
     },
     "0": {
-      "interior": 0.1527
+      "interior": 0.4326
     }
   },
   "tail_cell": null,
@@ -139,5 +141,8 @@
   ],
   "paint_shade": {
     "S_Roof": 0.04
+  },
+  "materials_lod2": {
+    "S_M_Carbon": "M_Trim"
   }
 }

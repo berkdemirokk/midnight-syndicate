@@ -2,7 +2,7 @@
  "car_id": "noctra_sable",
  "source": "assets_src/third_party/sketchfab_ccby/coupe/kagero-normalised.glb",
  "lod0": {
-  "tris": 106788,
+  "tris": 112284,
   "tris_by_node": {
    "body": 29073,
    "brake_FL": 2120,
@@ -12,7 +12,7 @@
    "col_body": 90,
    "exhaust": 40,
    "glass": 1376,
-   "interior": 3000,
+   "interior": 8496,
    "lights_front": 1464,
    "lights_rear": 408,
    "plate_rear": 2,
@@ -60,6 +60,7 @@
     "M_Plate"
    ],
    "trim": [
+    "M_Carbon",
     "M_Trim"
    ],
    "underbody": [
@@ -85,9 +86,10 @@
     "M_Trim"
    ]
   },
-  "surfaces": 22,
+  "surfaces": 23,
   "materials": [
    "M_BrakeDisc",
+   "M_Carbon",
    "M_Chrome",
    "M_Glass",
    "M_Interior",
@@ -99,7 +101,7 @@
    "M_Tire",
    "M_Trim"
   ],
-  "material_count": 11,
+  "material_count": 12,
   "box": [
    [
     -0.9998146891593933,
