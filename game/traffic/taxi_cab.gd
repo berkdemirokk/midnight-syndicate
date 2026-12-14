@@ -4,7 +4,7 @@ extends RefCounted
 ## mesh (box and letters in vertex colours) and one paint, so a cab costs one draw more than a plain traffic car.
 
 const EVERY: int = 3  ## one traffic car in three
-const PAINT: Color = Color(0.93, 0.55, 0.02)
+const PAINT: Color = Color(0.92, 0.71, 0.07)  ## 0.55 green read orange under the warm day sun
 const SIGN_SIZE: Vector3 = Vector3(0.64, 0.17, 0.2)
 const SIGN_LIGHT: Color = Color(1.0, 0.8, 0.28)
 const LETTERS: Color = Color(0.02, 0.02, 0.02)
