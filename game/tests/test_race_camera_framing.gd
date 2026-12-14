@@ -120,10 +120,16 @@ func test_chase_camera_frames_the_player_through_an_ortakoy_lap() -> void:
 	var slow_kmh: float = INF
 	var fast_kmh: float = -INF
 	var started: bool = false
+	var intro_right: float = -INF  ## countdown: right end of the car, as a share of the 16:9 width
 	while scene.race.state != RaceManager.State.FINISHED and ticks < limit:
 		await tree.physics_frame
 		ticks += 1
 		if scene.race.state != RaceManager.State.RACING:
+			if cam.intro_active() and cam.intro_progress() > 0.02:  # its first frame still shows the orbit of the grid
+				var grid_box: Dictionary = _projected(cam, car)
+				# The headless window is square and the lens keeps its height: converted to the same view on a 16:9 screen.
+				var to_wide: float = cam.get_viewport().get_visible_rect().size.aspect() / (16.0 / 9.0)
+				intro_right = maxf(intro_right, 0.5 + ((grid_box["hi"] as Vector2).x - 0.5) * to_wide if grid_box["ok"] else INF)
 			continue
 		if not started:
 			started = true
@@ -167,6 +173,8 @@ func test_chase_camera_frames_the_player_through_an_ortakoy_lap() -> void:
 			max_yaw_step = maxf(max_yaw_step, absf(wrapf(yaw - prev_yaw, -180.0, 180.0)))
 		prev_fov = cam.fov
 		prev_yaw = yaw
+	metric("countdown_car_right_end", intro_right)
+	check(intro_right > 0.0 and intro_right < 0.84, "countdown: the car stays clear of the brake and nitro buttons (right end at %.2f of the width)" % intro_right)
 	metric("samples", n)
 	metric("top_kmh", snappedf(fast_kmh, 0.1))
 	metric("car_x_min_max", "%.3f..%.3f" % [min_cx, max_cx])

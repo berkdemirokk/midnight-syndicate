@@ -177,7 +177,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var orbit_fov_deg: float = 38.0  ## long lens for the grid and finish orbit
 @export_group("Grid intro")
 @export var intro_fov_deg: float = 52.0  ## wide lens at the start of the intro, eased to the live lens
-@export var intro_arc_m: float = 4.0  ## the intro swings this far out to the car's side mid-way (a flyby, not a straight dolly)
+@export var intro_arc_m: float = 2.2  ## the intro swings this far out to the car's side mid-way (a flyby, not a straight dolly)
 
 var trauma: float = 0.0  ## 0..1, shake strength is trauma squared
 var nitro_kick: float = 0.0  ## 0..1, eased nitro state that drives the FOV kick

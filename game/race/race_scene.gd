@@ -10,11 +10,13 @@ const CONFIG_PARAM: String = "config"
 const AUTOPILOT_GRID_HOLD_M: float = 30.0  ## m the autopilot keeps its grid lane after GO (the rivals keep 150): it starts passing in the first corner, as a person does
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
 const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
-const GRID_INTRO_BACK_M: float = 8.0  ## grid intro starts this far behind the player car...
+## Night of 2026-12-14: the start (3.2 m aside, aimed 20 m ahead) and a 4 m swing put the player's car in the right corner, under the
+## brake and nitro buttons. Now it stays right of the numeral and left of the buttons (52 to 78 % of the width on a phone).
+const GRID_INTRO_BACK_M: float = 9.0  ## grid intro starts this far behind the player car...
 const GRID_INTRO_UP_M: float = 1.6  ## ...this high (low: the player is the hero), then eases to the chase pose at GO
-const GRID_INTRO_SIDE_M: float = 3.2  ## ...and this far out on the side with no rival, so no grid car stands between lens and player
-const GRID_INTRO_LOOK_AHEAD_M: float = 20.0  ## the start looks this far down the road...
-const GRID_INTRO_LOOK_UP_M: float = 4.5  ## ...and this high, which seats the player in the lower third, under the countdown numeral
+const GRID_INTRO_SIDE_M: float = 2.8  ## ...and this far out on the side with no rival, so no grid car stands between lens and player
+const GRID_INTRO_LOOK_AHEAD_M: float = 14.0  ## the start looks this far down the road...
+const GRID_INTRO_LOOK_UP_M: float = 3.9  ## ...and this high, which seats the player in the lower third, under the countdown numeral
 const GRID_INTRO_RIVAL_RANGE_M: float = 20.0  ## rivals this close (along the road) decide which side is open
 const MAX_OPPONENTS: int = 7  ## the grid has 8 slots
 const CAR_RESET_HEIGHT_M: float = 0.47  ## car origin height on the line, as in the AI reset
