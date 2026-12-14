@@ -85,3 +85,12 @@ func test_tilt_steering_draws_no_pads() -> void:
 	Settings.steering_mode = before
 	await cleanup(_nodes)
 	_nodes.clear()
+
+
+## The finishing pass smears the screen edges while nitro burns: the pads must be drawn after it, and under the HUD.
+func test_pads_are_drawn_above_the_nitro_blur() -> void:
+	var touch: CanvasLayer = add((load("res://vehicles/touch/touch_controls.tscn") as PackedScene).instantiate()) as CanvasLayer
+	_nodes.append(touch)
+	var hud: CanvasLayer = add((load("res://ui/hud/race_hud.tscn") as PackedScene).instantiate()) as CanvasLayer
+	_nodes.append(hud)
+	check(touch.layer > PostFx.LAYER and touch.layer < hud.layer, "pads on layer %d, post fx %d, HUD %d" % [touch.layer, PostFx.LAYER, hud.layer])
