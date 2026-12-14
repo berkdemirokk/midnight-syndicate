@@ -231,7 +231,7 @@ def warp_ends(ob, P):
     """Smooth plan-view swell of the nose and tail (convex in plan) and a ducktail flick on the rear deck, applied to the
     subdivided surface as a smooth function of position (no cage change, so no new noise). cfg["warp"]:
     nose_bulge / nose_len, tail_bulge / tail_len (metres, centre moves outward), duck_h / duck_d / duck_w / duck_z (lip height,
-    distance of the lip from the tail end, its width, only above z); chin / tail_rake {z, h, d, len}; scoop {y0, y1, z0, z1, hz, d, fade}: a channel
+    distance of the lip from the tail end, its width, only above z); chin / splitter / tail_rake {z, h, d, len}; scoop {y0, y1, z0, z1, hz, d, fade}: a channel
     d metres deep (gaussian half-height hz) rising from (y0, z0) to the intake front at (y1, z1), fading out behind y1."""
     w = P.p.get("warp")
     if not w:
@@ -249,6 +249,9 @@ def warp_ends(ob, P):
         ch = w.get("chin")  # the nose face below the leading edge (height z) leans back, d metres at h below it
         if ch and dn < ch["len"]:
             dy += ch["d"] * (1.0 - smoothstep(0.0, ch["len"], dn)) * smoothstep(ch["z"], ch["z"] - ch["h"], z)
+        sp = w.get("splitter")  # the bottom band of the nose (below height z) comes forward again, d metres at h below it: a lip under the mouth
+        if sp and dn < sp["len"]:
+            dy -= sp["d"] * (1.0 - smoothstep(0.0, sp["len"], dn)) * smoothstep(sp["z"], sp["z"] - sp["h"], z)
         tr = w.get("tail_rake")  # the tail panel below its top edge (height z) leans forward: a cut-off, not a bulb
         if tr and dt < tr["len"]:
             dy -= tr["d"] * (1.0 - smoothstep(0.0, tr["len"], dt)) * smoothstep(tr["z"], tr["z"] - tr["h"], z)

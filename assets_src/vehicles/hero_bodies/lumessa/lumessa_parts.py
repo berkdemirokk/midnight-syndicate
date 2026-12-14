@@ -315,7 +315,9 @@ def opening_specs(P):
     specs = []
     for sd in (1.0, -1.0):
         specs.append(dict(axis="x", side=sd, pts=z["intake"], depth=z.get("intake_depth", 0.14)))
-    if "blade" in z["front"]:  # a slim slanted housing: [x inner, z inner, x outer, z outer, radius], the lit strips sit in it
+    if z["front"].get("blade_flush"):  # no cut: the blade lamp is a flush insert laid on the unbroken nose (build_front)
+        pass
+    elif "blade" in z["front"]:  # a slim slanted housing: [x inner, z inner, x outer, z outer, radius], the lit strips sit in it
         x0, z0, x1, z1, r = z["front"]["blade"]
         for sd in (1.0, -1.0):
             specs.append(dict(axis="y", side=-1.0, pts=capsule((sd * x0, z0), (sd * x1, z1), r), depth=0.012, wall=0.014, linear=True))
@@ -350,6 +352,42 @@ def blade_patch(bm, surf, p0, p1, t0, t1, hh, d, slot):
             q = [rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]]
             if all(q):
                 bm.faces.new(q).material_index = slot
+
+
+def flush_strip(bm, surf, p0, p1, t0, t1, hh, lift, slot, cap=0.0, skirt=0.0, step=0.006, rows=4):
+    """A panel laid on the unbroken nose: a grid from t0 to t1 of the axis p0 -> p1 (x, z), hh metres to each side of it,
+    set `lift` metres off the surface along its normal (blade_patch moves along Y: on the sloping bonnet that is half the
+    distance and a pocket cut along Y is 8 cm deep seen from above). cap > 0: stadium ends of that radius beyond the axis
+    ends. skirt > 0: the border drops that far under the paint, so the edge is sealed."""
+    ax, az = p1[0] - p0[0], p1[1] - p0[1]
+    ln = math.hypot(ax, az)
+    ux, uz = ax / ln, az / ln
+    a0, a1 = t0 * ln - 0.97 * cap, t1 * ln + 0.97 * cap
+    n = max(2, int(math.ceil((a1 - a0) / step)))
+    grid = []
+    for i in range(n + 1):
+        a = a0 + (a1 - a0) * i / n
+        e = max(0.0, -a, a - ln)
+        h = hh * math.sqrt(max(1.0 - (e / cap) ** 2, 0.0)) if cap else hh
+        col = []
+        for j in range(rows + 1):
+            v = (2.0 * j / rows - 1.0) * h
+            loc, nor = surf.front(p0[0] + ux * a - uz * v, p0[1] + uz * a + ux * v, -1.0)
+            if loc is None:
+                col.append(None)
+                continue
+            edge = skirt > 0.0 and (i in (0, n) or j in (0, rows))
+            col.append(bm.verts.new(loc + (nor if nor.y < 0.0 else -nor) * (-skirt if edge else lift)))
+        grid.append(col)
+    for i in range(n):
+        for j in range(rows):
+            q = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]]
+            if all(q):
+                f = bm.faces.new(q)
+                f.material_index = slot
+                f.normal_update()
+                if f.normal.y > 0.0:
+                    f.normal_flip()
 
 
 def smooth_normal(surf, x, z, sign, d=0.04):
@@ -420,9 +458,15 @@ def build_front(surf, P, mats):
     bm = bmesh.new()
     if "blade" in z:  # a long running-light strip and a short main beam in each slanted housing
         x0, z0, x1, z1, r = z["blade"]
+        fl = z.get("blade_flush")  # [bezel lift, lit lift, lit half height, bezel end length, bezel skirt]: a dark capsule and the lit strips, flush on the paint
         for side in (1.0, -1.0):
+            if fl:
+                flush_strip(bm, surf, (side * x0, z0), (side * x1, z1), 0.0, 1.0, r, fl[0], 1, cap=fl[3] if len(fl) > 3 else r, skirt=fl[4] if len(fl) > 4 else 0.0008)
             for t0, t1 in z.get("blade_lit", ((0.02, 0.60), (0.69, 0.98))):
-                blade_patch(bm, surf, (side * x0, z0), (side * x1, z1), t0, t1, r * 0.42, -0.006, 0)
+                if fl:
+                    flush_strip(bm, surf, (side * x0, z0), (side * x1, z1), t0, t1, fl[2], fl[1], 0)
+                else:
+                    blade_patch(bm, surf, (side * x0, z0), (side * x1, z1), t0, t1, r * 0.42, -0.006, 0)
     else:
         sx, sw, sz0, sz1 = z["slot"]
         zc = 0.5 * (sz0 + sz1)

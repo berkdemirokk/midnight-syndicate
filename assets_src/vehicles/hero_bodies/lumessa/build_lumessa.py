@@ -48,7 +48,8 @@ ubm = bmesh.new()
 ubm.from_mesh(body.data)
 ubm.normal_update()
 zb = cfg["curves"]["z_bottom"][3][1]
-under = [f for f in ubm.faces if f.normal.z < -0.97 and f.calc_center_median().z < zb + 0.02]
+# only where the floor plate reaches (build_floor: L - 0.7 long about y 0): the nose bottom is as low as the floor now
+under = [f for f in ubm.faces if f.normal.z < -0.97 and f.calc_center_median().z < zb + 0.02 and abs(f.calc_center_median().y) < 0.5 * (P.L - 0.7)]
 print("UNDERSIDE faces dropped", len(under))
 bmesh.ops.delete(ubm, geom=under, context="FACES")
 ubm.to_mesh(body.data)
