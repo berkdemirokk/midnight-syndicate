@@ -134,7 +134,7 @@ func build_mirror_lod() -> void:
 
 
 ## Shadow of the car from one far LOD only: every mesh stops casting and a copy of that LOD (the SHADOW_CASTERS
-## nodes of it), on the mirror-only layer and shadows-only, casts instead. No camera draws the copy and it has no
+## nodes of it), on the detail layer and shadows-only, casts instead. No camera draws the copy and it has no
 ## visibility range, so it is a plain shadow caster at any distance. source_lod 2 (7k triangles) for the race sun,
 ## 1 for a close-up light (garage): the far LOD's body sits centimetres off LOD0 and would shade it in patches.
 func add_shadow_proxy(source_lod: int = 2) -> void:
@@ -153,7 +153,7 @@ func add_shadow_proxy(source_lod: int = 2) -> void:
 		if not CarMaterials.SHADOW_CASTERS.has(String(mi.name)):
 			mi.queue_free()  # glass, lamps and the like: not worth a draw in the shadow pass
 			continue
-		mi.layers = DETAIL_LAYER_BIT if force_lod0 else MIRROR_LAYER_BIT  # garage and menu cameras leave the mirror layer out
+		mi.layers = DETAIL_LAYER_BIT  # a sun shadow is drawn only from casters on a layer the camera sees; the planar mirror leaves this one out
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		mi.visibility_range_begin = 0.0
 		mi.visibility_range_end = 0.0

@@ -270,8 +270,18 @@ func test_city_race_at_day() -> void:
 	check(head_on == 0, "headlights are off at day")
 	var fill: Light3D = scene.camera.get_node_or_null(RaceScene.FILL_LIGHT_NAME) as Light3D
 	check(fill != null and fill.light_energy < cfg.car_fill_energy, "car fill is tuned down at day")
-	var proxy: bool = scene.player.find_child(RaceScene.SHADOW_PROXY_NAME, true, false) != null
-	check(proxy == (Settings.get_preset_id() != "low"), "cars cast the sun shadow from a LOD2 proxy (not on Low)")
+	var proxy: Node = scene.player.find_child(RaceScene.SHADOW_PROXY_NAME, true, false)
+	check((proxy != null) == (Settings.get_preset_id() != "low"), "cars cast the sun shadow from a LOD2 proxy (not on Low)")
+	if proxy != null:
+		var casters: int = 0
+		for n: Node in proxy.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = n as MeshInstance3D
+			if mi.is_queued_for_deletion() or not mi.visible:
+				continue
+			casters += 1
+			# The renderer drops a directional shadow caster that the drawing camera's cull mask leaves out.
+			check((mi.layers & scene.camera.cull_mask) != 0, "%s is on a layer the race camera leaves out: the car casts no sun shadow" % mi.name)
+		check(casters > 0, "the sun shadow proxy has nothing that casts")
 	# The real build, not a stand-in root: the shared road materials carry this hour's ROAD_TONE and ROAD_PAINT values.
 	var low_preset: bool = Settings.get_preset_id() == "low"
 	var road := MaterialLibrary.get_material("M_Asphalt") as ShaderMaterial
