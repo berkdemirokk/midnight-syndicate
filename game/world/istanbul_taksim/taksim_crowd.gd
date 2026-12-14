@@ -1,22 +1,15 @@
 extends Node3D
-## Taksim sidewalk crowd: a dense, dark-coated evening crowd in few MultiMesh draws.
-## Far and mid range: animated impostor cards (taksim_crowd.gdshader) re-dressed per person from a muted palette, walkers
-## in both directions across the whole pavement depth plus small standing clusters; the card layer is thinned and then
-## removed towards the camera (shader). Near range (High and Medium; Low keeps fewer, shorter): real 3D figures
-## (crowd_*_lod0.glb, taksim_figure.gdshader) standing alone or in groups of 2 to 4, each with its own tint, scale and
-## heading. Nobody is on the road (a lateral gap past the road edge, checked against the nearest point of the whole
+## Taksim sidewalk crowd: people watching the race in few MultiMesh draws, one photo card each (taksim_crowd.gdshader,
+## sixteen different people; since 2026-12-14 instead of the faceless low-poly figures near the camera and their impostors
+## behind), looking up or down the street, at the shops or at each other. Nobody is on the road (a lateral gap past the road edge, checked against the nearest point of the whole
 ## track) or inside a lamp, sign, bench or the tram (layout props). Deterministic per track. No seated people: the
 ## repo has no seated pose.
 
 const ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
 const SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
-const FIGURE_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_figure.gdshader")
 const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd")
 const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
 const SHOPS: Script = preload("res://world/istanbul_taksim/taksim_shops.gd")
-const FIGURE_DIR: String = "res://assets/world/kits/crowd/crowd_%s_lod%d.glb"
-## Same order as the impostor atlas rows only by role: the dress model gets a one-piece garment grade.
-const FIGURES: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
 const TRAM_CLEAR_M: float = 12.0  ## no one on the tram's side within this far (along the track) of its centre
 const SPAN_CLEAR_M: float = 8.0  ## no one within this far (along the track) of a landmark spanning the road (arch piers; walkers move 5 m)
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
@@ -30,19 +23,14 @@ const STAND_MIN_M: float = 2.2  ## a group member (circle around a centre in the
 const NEAR_STAND_KEEP: float = 0.2  ## ... is kept only at this share
 const ROAD_CLEAR_M: float = 0.6  ## a person's centre, and both ends of a walk, stay this far outside any road edge
 const CHUNK_M: float = 80.0  ## one card MultiMesh per 80 m of track
-const FIGURE_CHUNK_M: float = 20.0  ## was 60: chunks are culled by their centre, 60 m kept ~150 figures in range
-const FIGURE_LOD0_M: float = 12.0  ## LOD0 (1100 tris) to here, LOD1 (290 tris) beyond; was 18: the cut paid for a denser near crowd
-const FIGURE_STEP_M: float = 2.0  ## a candidate figure or group every 2.4 m per side
 const WALK_SHARE: float = 0.62
-const CARDS_PER_STEP: int = 4  ## candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
+const CARDS_PER_STEP: int = 2  ## (4 until the cards were photographs: a wall of people) candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
 const CLUSTER_SHARE: float = 0.05  ## chance per card step of a standing cluster of 2 to 4 cards (was 0.03: lead 2026-12-08, fewer spectators)
 const SHOP_FACING_SHARE: float = 0.3  ## standing cards turned to the shop windows instead of the street (about a third, with the clusters)
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
 const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
-const FIGURE_DENSITY: Dictionary = {"high": 0.8, "medium": 0.7, "low": 0.3}  ## High was 0.9 with LOD0 to 18 m: ~240 figures x 1100 tris broke the 450k night budget; 0.55 read thin near the camera
-const FIGURE_RANGE_M: Dictionary = {"high": 45.0, "medium": 48.0, "low": 32.0}
-const NIGHT_CARD_SHARE_HIGH: float = 0.7  ## High at night keeps 70 % of the cards (budget); the shader already drops them within 12-30 m
+const NIGHT_CARD_SHARE_HIGH: float = 0.7  ## High at night keeps 70 % of the cards (budget)
 const TOD: Dictionary = {
 	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
 	"sunset": {"tone": Vector3(0.9, 0.86, 0.82), "fill": 0.2},
@@ -51,7 +39,6 @@ const TOD: Dictionary = {
 
 var people: int = 0  ## placed, for tests and the capture log
 var chunks: int = 0
-var figures: int = 0  ## of those, the 3D ones
 var placed: Array = []  ## [Transform3D, Color custom] per person (the headless renderer keeps no MultiMesh instance data)
 var _props: Array = []  ## [Vector2 xz, radius]
 var _span_s: Array = []  ## track offsets of the landmarks that span the road
@@ -113,106 +100,7 @@ func _build() -> void:
 		people += list.size()
 		placed.append_array(list)
 	chunks = by_chunk.size()
-	var near_chunks: int = _build_figures(track, rng, half, preset, look)
-	chunks += near_chunks
-	print("[TAKSIM_CROWD] people=%d figures=%d chunks=%d preset=%s" % [people, figures, chunks, preset])
-
-
-## The 3D layer: one MultiMesh per (60 m chunk, model). Standing people alone or in groups of 2 to 4, turned to each
-## other or to the window, never walking (the model has no walk pose). Returns the number of chunks used.
-func _build_figures(track: Track, rng: RandomNumberGenerator, half: float, preset: String, look: Dictionary) -> int:
-	var fig_density: float = float(FIGURE_DENSITY.get(preset, 0.0))
-	if fig_density <= 0.0:
-		return 0
-	var groups: Dictionary = {}  ## chunk * 16 + model -> [[Transform3D, Color]]
-	var s: float = 2.0
-	var last_model: int = -1
-	while s < track.length:
-		var c: Vector3 = track.get_point_at(s)
-		var t: Vector3 = track.get_tangent_at(s)
-		t = Vector3(t.x, 0.0, t.z).normalized()
-		var right: Vector3 = t.cross(Vector3.UP).normalized()
-		for side: float in [-1.0, 1.0]:
-			if rng.randf() > fig_density:
-				continue
-			var lat: float = _kerb_out(track, s, side) + rng.randf_range(STAND_BACK_M + 0.2, BAND_OUT_M)
-			var center: Vector3 = c + right * side * lat + t * rng.randf_range(-1.0, 1.0)
-			var n: int = [1, 1, 1, 2, 2, 2, 3, 3, 4][rng.randi_range(0, 8)]
-			var base_yaw: float = rng.randf() * TAU
-			for i: int in n:
-				var ang: float = base_yaw + float(i) / float(n) * TAU
-				var off: Vector3 = Vector3.ZERO if n == 1 else Vector3(sin(ang), 0.0, cos(ang)) * rng.randf_range(0.5, 0.8)
-				var pos: Vector3 = center + off + Vector3.UP * SIDEWALK_LIFT_M
-				if not _clear(track, pos, s, half) or _near_prop(pos) or _thin_near(track, rng, pos, s, STAND_MIN_M):
-					continue
-				var yaw: float
-				if n == 1:  # alone: facing along the pavement or at the shop windows
-					yaw = atan2(t.x, t.z) + rng.randf_range(-0.5, 0.5) + (PI if rng.randf() < 0.5 else 0.0) if rng.randf() < 0.6 else atan2(right.x * side, right.z * side) + rng.randf_range(-0.7, 0.7)
-				else:  # in a group: facing the middle, a little off
-					yaw = atan2(-off.x, -off.z) + rng.randf_range(-0.55, 0.55)
-				var model: int = rng.randi_range(0, FIGURES.size() - 1)
-				if model == last_model:
-					model = (model + 1 + rng.randi_range(0, FIGURES.size() - 2)) % FIGURES.size()
-				last_model = model
-				var scl: float = rng.randf_range(0.94, 1.06)
-				var basis := Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scl)
-				var key: int = int(s / FIGURE_CHUNK_M) * 16 + model
-				if not groups.has(key):
-					groups[key] = []
-				var custom := Color(rng.randf(), rng.randf(), rng.randf(), rng.randf())
-				groups[key].append([Transform3D(basis, pos), custom])
-				placed.append([Transform3D(basis, pos), Color(0.0, scl, 0.0, 0.0)])
-				people += 1
-				figures += 1
-		s += FIGURE_STEP_M
-	var meshes: Dictionary = {}
-	var mats: Dictionary = {}
-	var seen: Dictionary = {}
-	var range_m: float = float(FIGURE_RANGE_M.get(preset, 40.0))
-	for key: int in groups:
-		var model: int = key % 16
-		if not meshes.has(model):
-			var pair: Array = []
-			for lod: int in 2:
-				var inst: Node = (load(FIGURE_DIR % [FIGURES[model], lod]) as PackedScene).instantiate()
-				var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-				var mesh: ArrayMesh = (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
-				inst.free()
-				var box: AABB = mesh.get_aabb()
-				var m := ShaderMaterial.new()
-				m.shader = FIGURE_SHADER
-				m.set_shader_parameter("tone", look.tone)
-				m.set_shader_parameter("fill", float(look.fill) * 0.8)
-				m.set_shader_parameter("feet", box.position.y)
-				m.set_shader_parameter("body_h", box.size.y)
-				m.set_shader_parameter("whole", 1.0 if FIGURES[model] == "summer_dress" else 0.0)
-				for i: int in mesh.get_surface_count():
-					mesh.surface_set_material(i, m)
-				pair.append(mesh)
-			meshes[model] = pair
-		var list: Array = groups[key]
-		for lod: int in 2:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.use_custom_data = true
-			mm.mesh = meshes[model][lod]
-			mm.instance_count = list.size()
-			for i: int in list.size():
-				mm.set_instance_transform(i, list[i][0])
-				mm.set_instance_custom_data(i, list[i][1])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "Figures%d_%s_lod%d" % [key / 16, FIGURES[model], lod]
-			mmi.multimesh = mm
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.layers = TrafficCar.MIRROR_SKIP_BIT  # out of the wet-road mirror (budget); the card crowd still reflects
-			mmi.visibility_range_begin = 0.0 if lod == 0 else FIGURE_LOD0_M
-			mmi.visibility_range_end = FIGURE_LOD0_M if lod == 0 else range_m
-			mmi.visibility_range_end_margin = 2.0 if lod == 0 else 6.0
-			mmi.visibility_range_begin_margin = 0.0 if lod == 0 else 2.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
-			add_child(mmi)
-		seen[key / 16] = true
-	return seen.size()
+	print("[TAKSIM_CROWD] people=%d chunks=%d preset=%s" % [people, chunks, preset])
 
 
 ## The card layer into by_chunk: walkers in both directions over the whole pavement depth, singles, and standing

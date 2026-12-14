@@ -25,6 +25,7 @@ const SIGN_OUT: float = 0.06
 const SIGN_ROW_DIV: float = 16.0  ## the sign row is stored as row / 16 in the vertex red
 const BLADE_ALPHA: float = 0.9  ## vertex alpha of a hanging blade sign (a sign for the shader, 0.85 to 0.95)
 const BLADE_M: float = 1.25  ## side of the square blade board (1.0 m could not be read past the second house)
+const BLADE_OFF: float = 0.66  ## inner edge of the blade board off the wall: clear of the next house's bays and balconies (0.6), which cut the name in half at 0.16
 const BLADE_Y0: float = 1.55  ## blade bottom above the shop band top: beside the first-floor windows, clear of the fascia sign
 const BAY_OUT: float = 0.55  ## how far a bay window (cumba) of the picture stands out of the wall
 const BALCONY_OUT: float = 0.6
@@ -248,10 +249,12 @@ static func build_relief(face: SurfaceTool, stone_st: SurfaceTool, xf: Transform
 		var bx: float = bs * (hw - 0.14)
 		var by: float = shop_top + BLADE_Y0
 		var bc := Color(float(blade_row) / SIGN_ROW_DIV, 0.0, 0.0, BLADE_ALPHA)
+		if stone_st != null:  # the iron arm that carries it
+			_box(stone_st, xf, Vector3(bx - 0.03, by + BLADE_M, -BLADE_OFF - BLADE_M), Vector3(bx + 0.03, by + BLADE_M + 0.07, 0.0), METALS[0], [false, true, true, false, false, false])
 		for s: float in [1.0, -1.0]:  # two boards back to back: the name reads the right way round from both directions
 			var x: float = bx + s * 0.02
-			var zn: float = -0.16 if s > 0.0 else -0.16 - BLADE_M  # the board's left edge as its reader sees it
-			var zf: float = -0.16 - BLADE_M if s > 0.0 else -0.16
+			var zn: float = -BLADE_OFF if s > 0.0 else -BLADE_OFF - BLADE_M  # the board's left edge as its reader sees it
+			var zf: float = -BLADE_OFF - BLADE_M if s > 0.0 else -BLADE_OFF
 			var pts: Array = [Vector3(x, by + BLADE_M, zn), Vector3(x, by + BLADE_M, zf), Vector3(x, by, zf), Vector3(x, by, zn)]
 			var suv: Array = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
 			var n: Vector3 = (xf.basis * Vector3(s, 0.0, 0.0)).normalized()

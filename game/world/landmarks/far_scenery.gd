@@ -6,6 +6,7 @@ extends Node3D
 ## shore, and light reflections on the water under the bridge. Positions are world metres of the bogaz frame.
 ## Add this node under the Track (the Track sits at the origin) and call setup() after the Track has built its city.
 
+const BRIDGE_HILL: Script = preload("res://world/landmarks/bridge_hill.gd")
 const HIDES_ASSET: String = "skyline"  ## the flat skyline cards (bridge, far city with lit windows) that setup() hides: the 3D far shore replaces them
 ## Bridge midspan over the strait. z 900: the whole bridge stands far ahead of the coast road (its loop ends at z 330), so no
 ## deck or tower is ever over the road, and the near side span passes behind the Ortakoy mosque (MOSQUE_AT), not over it.
@@ -109,10 +110,25 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	if with_bridge:
 		_build_bridge()
 		_build_mosque()
+		_build_landing(track, time_of_day_id)
 	_build_shore()
 	_build_ferry()
 	if _lit and with_bridge:  # the streaks lie under the bridge lamps
 		_build_reflections(track)
+
+
+## The hill the near deck end and its cable run into (bridge_hill.gd). It stands beside this node under the track, with its
+## own budget and test (test_bridge_hill.gd); without a track (the budget tests of this slice) there is no landing.
+func _build_landing(track: Track, time_of_day_id: String) -> void:
+	if track == null:
+		return
+	var old: Node = track.get_node_or_null("BridgeHill")
+	if old != null:
+		old.free()
+	var hill: MeshInstance3D = BRIDGE_HILL.new()
+	hill.build(time_of_day_id, _key, Settings.get_preset_id() == "low")
+	hill.layers = 1 << 4  # the props layer: far past the road mirror's clip
+	track.add_child(hill)
 
 
 func _process(delta: float) -> void:
