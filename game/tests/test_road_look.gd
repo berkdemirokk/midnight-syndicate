@@ -46,3 +46,28 @@ func test_wet_reflection_blur_follows_roughness() -> void:
 	check(not planar.contains("for (int i = -3; i <= 3; i++)"), "planar block drops the fixed 7-tap vertical comb")
 	check(planar.contains("blur_r") and planar.contains("rough"), "planar blur radius comes from roughness")
 	check(planar.contains("reflection_streak_threshold"), "streak gated by the luminance threshold")
+
+
+func test_speed_streak_feed() -> void:
+	# The asphalt streaks along the road with speed: nothing up to 60 km/h, full at 200, never with reduced motion off. The
+	# race writes the shared road materials in steps, not every frame, and leaves them at rest.
+	var before: String = Settings.reduced_motion
+	Settings.reduced_motion = "high"
+	check(RaceScene.road_streak_for(0.0) == 0.0 and RaceScene.road_streak_for(60.0) == 0.0, "no streak up to 60 km/h")
+	var mid: float = RaceScene.road_streak_for(130.0)
+	check(mid > 0.3 and mid < 0.7, "about half at 130 km/h, got %.2f" % mid)
+	check(RaceScene.road_streak_for(200.0) == 1.0, "full at 200 km/h")
+	Settings.reduced_motion = "off"
+	check(RaceScene.road_streak_for(200.0) == 0.0, "reduced motion off: no streak")
+	Settings.reduced_motion = before
+	var race := RaceScene.new()
+	var road := ShaderMaterial.new()
+	road.shader = load(SHADER) as Shader
+	race._road_mats.append(road)
+	race._set_road_streak(0.5)
+	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.5), "the road material gets the streak")
+	race._set_road_streak(0.505)
+	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.5), "a change under the 2 % step is not written")
+	race._set_road_streak(0.0)
+	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.0), "back to rest")
+	race.free()

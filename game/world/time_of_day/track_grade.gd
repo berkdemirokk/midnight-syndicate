@@ -41,7 +41,7 @@ const TABLE: Dictionary = {
 	# "low_exposure" multiplies the exposure there, the road and the pale stucco were near white.
 	"yildirim": {
 		"day": {"exposure": 1.0, "low_exposure": 0.86, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.4},
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.0, 1.0, 1.02), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},  # 2026-12-14: the Bogaz row; the warm one burned the walls orange
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
 	},
 }

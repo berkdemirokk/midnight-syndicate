@@ -61,7 +61,7 @@ const ROAD_TONE: Dictionary = {
 		"low": {"default": 0.5, "istanbul_maslak": 0.44, "istanbul_bogaz": 0.72, "istanbul_taksim": 0.45, "istanbul_dolapdere": 0.55, "istanbul_yildirim": 0.55},
 	},
 	# Bogaz 1.15 (final production, 2026-12-14): facing the low sun the lanes get little direct light and read charcoal.
-	"sunset": {"high_medium": {"default": 1.0, "istanbul_bogaz": 1.15}, "low": {"default": 1.0}},
+	"sunset": {"high_medium": {"default": 1.0, "istanbul_bogaz": 1.15, "istanbul_yildirim": 1.15, "istanbul_dolapdere": 1.15, "istanbul_nisantasi": 1.15}, "low": {"default": 1.0}},
 	# Bogaz Medium/High 2.5 (moonlit night_env, 2026-12-11): away from the lamps the wet road was pure black (0,0,0) under the
 	# PostFx contrast, texture and lane lines lost; the lift shows the asphalt in the moonlight and deepens the lamp pools.
 	# Bogaz Low 0.3185 -> 0.9: the 0.3185 answered the old flood lamps (a brown sheet); under the inverse-square lamps it left
@@ -74,6 +74,29 @@ const ROAD_PAINT: Dictionary = {"day": 0.58, "sunset": 0.58}  ## day 0.72 glared
 ## Kerb (M_Curb): share of the tuned kerb lift per hour. Night is not listed: it keeps MaterialLibrary.KERB_TONE (0.7),
 ## which in sunlight made the kerb the brightest surface at street level, a white painted stripe along the road.
 const KERB_TONE: Dictionary = {"day": 0.55, "sunset": 0.55}
+## Golden hour of the narrow streets (2026-12-14): the Bogaz sunset's palette on streets that take the sun from the side. Their
+## old rows put the stock orange sun (linear 1.0, 0.51, 0.18) through x1.2 saturation: burning walls, lime trees, a pink sky and
+## black shade. Now: soft gold sun, blue-grey fill, a sky from cream at the horizon to a soft blue, neutral asphalt, no extra saturation.
+const STREET_SUNSET_SKY: Dictionary = {"zenith_colour": Color(0.28, 0.49, 0.78), "horizon_colour": Color(0.93, 0.88, 0.74), "ground_colour": Color(0.25, 0.25, 0.28),
+	"sun_colour": Color(1.0, 0.86, 0.6), "halo_energy": 0.1, "halo_power": 30.0, "band_energy": 0.0,
+	"sunside_colour": Color(0.9, 0.67, 0.38), "sunside_low": Color(0.9, 0.57, 0.27), "sunside_top": Color(0.92, 0.84, 0.62),
+	"sunside_amount": 1.0, "sunside_width": 1.2, "sunside_height": 0.34,
+	"haze_colour": Color(0.9, 0.74, 0.58), "haze_amount": 0.35, "haze_height": 0.05,
+	"cloud_cover": 0.38, "cloud_lit": Color(1.0, 0.86, 0.62), "cloud_shade": Color(0.46, 0.50, 0.60), "cloud_sun_add": 0.12}
+const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color(1.0, 0.84, 0.62), "sun_energy": 2.9,
+	"ambient_energy": 1.6, "ambient_sky_mix": 0.3, "ambient_color": Color(0.73, 0.74, 0.82),
+	"fog_density": 0.35, "fog_color": Color(0.76, 0.74, 0.76), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
+	"exposure": 1.0, "tonemap_white": 5.0, "grade_contrast": 1.03, "grade_saturation": 0.96, "glow_bloom": 0.03,
+	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
+	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
+## Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor
+## between the 25 m fronts. The setts sit darker: the old pale brown sheet carried a white blob under each lamp.
+const TAKSIM_SUNSET: Dictionary = {"sun_elevation_deg": 19.0, "sun_color": Color(1.0, 0.84, 0.62), "sun_energy": 3.1,
+	"ambient_energy": 1.8, "ambient_sky_mix": 0.3, "ambient_color": Color(0.70, 0.73, 0.84),
+	"fog_density": 0.35, "fog_color": Color(0.76, 0.74, 0.76), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
+	"exposure": 1.08, "tonemap_white": 5.0, "grade_contrast": 1.03, "grade_saturation": 1.0, "glow_bloom": 0.03,
+	"sett_albedo": 0.7, "sett_contrast": 1.2, "road_lamp_glint": 0.2, "road_lamp_rough_min": 0.45,
+	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
 ## Track scene file name part -> hour -> fields that differ from the shared preset (for_track; "sky" merges into sky_params).
 ## Bogaz day: the open sea front took the shared street-canyon haze and exposure and read washed out (gpu_verify 20261202_075736).
 ## Taksim day: the deep avenue left the facades and road in flat shade; a higher sun and more sky fill open it up.
@@ -175,9 +198,11 @@ const TRACK_HOURS: Dictionary = {
 	# Round 2 (2026-12-11): the frame read flat and pale: a lower sun models the fronts, less fill and haze, more contrast.
 	# Final production (2026-12-14), the Bogaz night rules where they are a table value. Taksim: a smaller, softer, warmer
 	# beam (the stock one drew a white disc on the wet setts) and saturation 1.12 -> 1.04 (the lit fronts read orange).
-	"istanbul_taksim": {"night": {"headlights": {"energy": 0.55, "range_m": 24.0, "cone_deg": 28.0, "edge": 1.5, "color": Color(1.0, 0.9, 0.74)}, "road_specular": 0.4, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.04, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.12, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
-		# Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor between the 25 m fronts, gold and saturated
-		"sunset": {"sun_elevation_deg": 19.0, "sun_energy": 3.4, "ambient_energy": 1.45, "ambient_color": Color(0.78, 0.66, 0.6), "exposure": 1.14, "grade_contrast": 1.08, "grade_saturation": 1.22}},
+	# road_lamp_glint 0.25, road_lamp_rough_min 0.42, road_wet_ripple 0.5 -> 0.15 (2026-12-14): the shop lights next to the car drew one
+	# clipped white streak on the wet setts and the moon a blue-white disc that the ripple cut into zebra lines (road_moon_glint 0.2).
+	# road_damp_albedo 0.8: with those blobs gone the setts between the reflections were black; now the stone itself shows.
+	"istanbul_taksim": {"night": {"road_lamp_glint": 0.25, "road_lamp_rough_min": 0.42, "road_moon_glint": 0.2, "road_damp_albedo": 0.8, "headlights": {"energy": 0.55, "range_m": 24.0, "cone_deg": 28.0, "edge": 1.5, "color": Color(1.0, 0.9, 0.74)}, "road_specular": 0.4, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "ambient_energy": 0.4, "exposure": 0.92, "grade_contrast": 1.18, "grade_saturation": 1.04, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.15}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.12, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
+		"sunset": TAKSIM_SUNSET},
 	"istanbul_nisantasi": {"night": {"road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_specular": 1.0, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 1.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6,
 		# Wet Low road (round 3, 2026-12-11, nisantasi_night_low: dry brown asphalt; concept 05 is dark wet asphalt with red and warm
 		# reflections): ROAD_TONE low 0.25 (fix round, 0.4 still read brown) under the 1.0 row darkens the lamp-lit binder and doubles the sheen, the baked road lamp pools
@@ -196,7 +221,7 @@ const TRACK_HOURS: Dictionary = {
 			"sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 2.1, "ambient_sky_mix": 0.4, "exposure": 1.65, "grade_contrast": 1.03,
 			"grade_saturation": 1.16, "fog_density": 0.4, "sky": {"zenith_colour": Color(0.05, 0.23, 0.7), "horizon_colour": Color(0.74, 0.82, 0.92),
 				"haze_amount": 0.35, "cloud_cover": 0.32}},
-		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
+		"sunset": STREET_SUNSET},
 	# Maslak night: the lit shop fronts on both sides turned the wet road into a full mirror under the car at 2.4
 	# (tod_tracks maslak_night High, 2026-12-07); 1.6 still read as a mirror; 1.3 keeps the streaks and puddle glints, the asphalt reads again.
 	# Maslak night damp road: 0.55 spread the lit-facade mirror over the whole lane as a milky sheet (before frame, 2026-12-07);
@@ -259,7 +284,7 @@ const TRACK_HOURS: Dictionary = {
 			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.6, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.22, "fog_color": Color(0.6, 0.72, 0.86),  # rc-districts 2026-12-12: 0.4 fog and a warm-grey horizon read as a purple smog sky; clear blue-grey now
 			"sky": {"zenith_colour": Color(0.08, 0.30, 0.70), "horizon_colour": Color(0.55, 0.70, 0.86), "cloud_cover": 0.35,
 				"haze_colour": Color(0.74, 0.82, 0.9), "haze_amount": 0.22}},
-		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
+		"sunset": STREET_SUNSET},
 	# Yildirim night only (final pass, 2026-12-08): the narrow street's lit shop fronts still mirrored as vertical columns on the left half (p10 sbs_night_high):
 	# mirror 1.3 -> 0.55, vertical streak kernel 1.0 -> 0.0 (the round 12-tap disk: a soft glow, no columns), bold streak 0.6/1.4 -> 0.4/1.0
 	"istanbul_yildirim": {"night": {"road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 1.0, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5,
@@ -276,7 +301,7 @@ const TRACK_HOURS: Dictionary = {
 		"day": {"road_desat": 0.85, "sun_elevation_deg": 48.0, "sun_energy": 3.6, "sun_color": Color(1.0, 0.9, 0.74), "ambient_energy": 1.25, "ambient_sky_mix": 0.4,
 			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.12, "grade_contrast": 1.03, "grade_saturation": 1.2, "fog_density": 0.35,
 			"sky": {"zenith_colour": Color(0.04, 0.22, 0.72), "horizon_colour": Color(0.72, 0.82, 0.94), "haze_amount": 0.32, "cloud_cover": 0.3}},
-		"sunset": {"sun_elevation_deg": 17.0, "sun_energy": 3.4, "ambient_energy": 1.35, "exposure": 1.06, "grade_saturation": 1.16}},
+		"sunset": STREET_SUNSET},
 }
 ## Low preset, wet night, on a track that ROAD_TONE darkens (Bogaz): the sheen is doubled so the lamp pools still show.
 const LOW_NIGHT_ROAD_SHEEN: float = 2.0
@@ -379,6 +404,7 @@ var road_damp_rough: float = 0.2  ## wet_asphalt damp_rough: roughness of the da
 var road_pool_bias: float = 0.0  ## wet_asphalt pool_bias: fewer and smaller mirror pools
 var road_lamp_rough_min: float = 0.0  ## wet_asphalt lamp_rough_min: lowest roughness of the lamps' highlight on the road (0 = the surface's own)
 var road_lamp_glint: float = 1.0  ## wet_asphalt lamp_glint: share of the lamps' specular highlight on the road (1 = the engine's own)
+var road_moon_glint: float = 1.0  ## wet_asphalt moon_glint: the same share for the moon (the directional light)
 var road_reflection_spread: float = 0.0  ## wet_asphalt reflection_spread: sideways blur of the mirror (0 = vertical taps only)
 var road_damp_patchiness: float = 0.45  ## wet_asphalt damp_patchiness (0.45 = the shader's own): how much drier the dry patches of a damp road are than its wet ones (film, gloss and mirror share)
 var road_dry_micro: float = 0.0  ## wet_asphalt dry_micro: extra grain contrast and grain tilt in those drier patches
@@ -953,6 +979,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("reflection_spread", road_reflection_spread)
 				sm.set_shader_parameter("lamp_glint", road_lamp_glint)
 				sm.set_shader_parameter("lamp_rough_min", road_lamp_rough_min)
+				sm.set_shader_parameter("moon_glint", road_moon_glint)
 				sm.set_shader_parameter("damp_patchiness", road_damp_patchiness)
 				sm.set_shader_parameter("dry_micro", road_dry_micro)
 				if road_reflection_grain >= 0.0:
