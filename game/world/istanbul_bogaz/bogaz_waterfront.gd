@@ -128,7 +128,7 @@ var _clock: float = 0.0
 var _water_tries: int = WATER_TRIES
 var _look_tries: int = WATER_TRIES  ## frames to wait for the street fronts and the PostFx pass (RaceScene adds them after the track)
 var _fronts_done: bool = false
-var _post_mat: ShaderMaterial = null
+var _post: PostFx = null
 
 
 func _ready() -> void:
@@ -162,7 +162,7 @@ func _process(delta: float) -> void:
 	if _look_tries > 0:
 		_look_tries -= 1
 		_fronts_done = _fronts_done or _tune_fronts()
-		if _fronts_done and (_post_mat != null or _grade_track()):
+		if _fronts_done and (_post != null or _grade_track()):
 			_look_tries = 0
 	for m: int in _boat_mm.size():
 		var base: Array = _boat_base[m]
@@ -182,10 +182,9 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	if _post_mat != null:  # the pass may outlive the track: hand the hour's own grade back
-		_post_mat.set_shader_parameter("track_tone", 0.0)
-		_post_mat.set_shader_parameter("track_saturation", 1.0)
-		_post_mat = null
+	if is_instance_valid(_post):  # the pass may outlive the track: hand the hour's own grade back
+		_post.clear_track_tone()
+	_post = null
 
 
 ## Street fronts of this track: the finishing of their night light. False until RaceScene has added them.
@@ -218,19 +217,12 @@ func _tune_fronts() -> bool:
 func _grade_track() -> bool:
 	if not TRACK_TONE.has(_tod):
 		return true
-	var post: Node = get_tree().root.find_child(POST_NODE, true, false)
-	if post == null:
+	_post = get_tree().root.find_child(POST_NODE, true, false) as PostFx
+	if _post == null:
 		return false
-	for c: Node in post.get_children():
-		if c is ColorRect and (c as ColorRect).material is ShaderMaterial:
-			var tone: Array = TRACK_TONE[_tod]
-			_post_mat = (c as ColorRect).material as ShaderMaterial
-			_post_mat.set_shader_parameter("track_shadow", tone[0])
-			_post_mat.set_shader_parameter("track_highlight", tone[1])
-			_post_mat.set_shader_parameter("track_saturation", float(tone[2]))
-			_post_mat.set_shader_parameter("track_tone", 1.0)
-			return true
-	return false
+	var tone: Array = TRACK_TONE[_tod]
+	_post.set_track_tone(tone[0], tone[1], float(tone[2]))  # on Low the pass is hidden and PostFx carries the tone in the environment
+	return true
 
 
 func _find_tod() -> String:

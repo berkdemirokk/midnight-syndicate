@@ -1,7 +1,8 @@
 class_name PostFx
 extends CanvasLayer
 ## Finishing pass under the HUD (post_grade.gdshader): nitro-only radial blur, grade and vignette. Hidden on the Low preset.
-## set_speed(kmh, nitro) each frame; set_time_of_day(id) once per race.
+## set_speed(kmh, nitro) each frame; set_time_of_day(id) once per race. A track with its own split tone calls
+## set_track_tone; on Low that tone is carried by the race's environment instead (set_environment, _sync_low_tone).
 
 const LAYER: int = 2  ## under the speed lines (5) and the HUD
 const BLUR_RATE: float = 4.0  ## 1/s smoothing so the blur does not pop
@@ -36,6 +37,8 @@ var _taps: int = 5
 var _vig_base: float = 0.32  ## the hour's vignette (set_time_of_day)
 var _vig_add: float = 0.0  ## eased speed vignette
 var _vig_target: float = 0.0
+var _tone: Array = []  ## [shadow, highlight] while a track replaces the hour's split tone (set_track_tone)
+var _env: Environment = null  ## the race's environment (set_environment): carries the track tone on Low
 
 
 func _ready() -> void:
@@ -62,6 +65,7 @@ func _on_settings_changed(_section: String) -> void:
 	if _taps == 0:
 		_blur = 0.0
 		_burst = 0.0
+	_sync_low_tone()
 
 
 func _process(delta: float) -> void:
@@ -106,6 +110,58 @@ static func blur_for(kmh: float, nitro: bool, steady: bool = false) -> float:
 
 func get_blur() -> float:
 	return _blur
+
+
+## The race's environment, from RaceScene once per race.
+func set_environment(env: Environment) -> void:
+	if _env != null and _env != env:
+		_env.adjustment_color_correction = null
+	_env = env
+	_sync_low_tone()
+
+
+## A track's own split tone for the hour, in place of the hour's tints; saturation scales the hour's (BogazWaterfront).
+func set_track_tone(shadow: Vector3, highlight: Vector3, saturation: float) -> void:
+	var m: ShaderMaterial = _rect.material as ShaderMaterial
+	m.set_shader_parameter("track_shadow", shadow)
+	m.set_shader_parameter("track_highlight", highlight)
+	m.set_shader_parameter("track_saturation", saturation)
+	m.set_shader_parameter("track_tone", 1.0)
+	_tone = [shadow, highlight]
+	_sync_low_tone()
+
+
+## Back to the hour's own grade (the pass may outlive the track).
+func clear_track_tone() -> void:
+	var m: ShaderMaterial = _rect.material as ShaderMaterial
+	m.set_shader_parameter("track_tone", 0.0)
+	m.set_shader_parameter("track_saturation", 1.0)
+	_tone = []
+	_sync_low_tone()
+
+
+## Low hides this pass, and a track's split tone went with it: the Bogaz dusk and night lost their cool shade on the preset a
+## phone is most likely to run. On Low the tone goes into the environment's colour correction instead: one small table read
+## by the tonemap that runs anyway, so no screen copy and no extra pass. Only the track tone: the hour's own grade (contrast,
+## saturation, vignette) stays off on Low, whose exposure is tuned without it (TrackGrade low_exposure).
+func _sync_low_tone() -> void:
+	if _env == null:
+		return
+	var on: bool = not visible and not _tone.is_empty()
+	_env.adjustment_color_correction = tone_table(_tone[0], _tone[1]) if on else null
+	if on:
+		_env.adjustment_enabled = true  # the table is read only with adjustments on (a graded track has them on already)
+
+
+## A split tone as a 1D colour table for Environment.adjustment_color_correction: what post_grade.gdshader does with its
+## tints, per channel instead of by luma (the same on greys, close on the muted colours of a street).
+static func tone_table(shadow: Vector3, highlight: Vector3) -> ImageTexture:
+	var img := Image.create(256, 1, false, Image.FORMAT_RGBAH)
+	for i: int in 256:
+		var x: float = (float(i) + 0.5) / 256.0  # the value whose lookup lands on the centre of texel i
+		var t: Vector3 = shadow.lerp(highlight, smoothstep(0.05, 0.7, x))
+		img.set_pixel(i, 0, Color(x * t.x, x * t.y, x * t.z))
+	return ImageTexture.create_from_image(img)
 
 
 ## Grade per hour: richer and cooler at night, cleaner by day, warm at sunset.

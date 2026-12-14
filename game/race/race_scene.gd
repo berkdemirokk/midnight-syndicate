@@ -457,6 +457,8 @@ func _build_race() -> void:
 		_post_fx.name = "PostFx"
 		add_child(_post_fx)
 	_post_fx.set_time_of_day(config_used.time_of_day)
+	var race_env: WorldEnvironment = _world_environment()
+	_post_fx.set_environment(race_env.environment if race_env != null else null)
 	recorder = ReplayRecorder.new()
 	recorder.name = "ReplayRecorder"
 	_world.add_child(recorder)
@@ -1029,13 +1031,17 @@ func _on_settings_changed(section: String) -> void:
 	if section == Settings.SECTION_GRAPHICS and track != null and _world != null:
 		_apply_reflection()
 		# Bloom option from the pause menu: re-apply the glow (absolute from the preset, so repeating it is safe).
-		var we: WorldEnvironment = track.find_child("WorldEnvironment", true, false) as WorldEnvironment
-		if we == null:
-			we = _world.get_node_or_null("DefaultEnvironment") as WorldEnvironment
+		var we: WorldEnvironment = _world_environment()
 		if we != null and we.environment != null:
 			Settings.apply_to_environment(we.environment)
 			if we.get_parent() != _world:
 				tod.apply_after_settings(we.environment)
+
+
+## The race's WorldEnvironment: the track's own, else the default one _ensure_environment adds.
+func _world_environment() -> WorldEnvironment:
+	var we: WorldEnvironment = track.find_child("WorldEnvironment", true, false) as WorldEnvironment
+	return we if we != null else _world.get_node_or_null("DefaultEnvironment") as WorldEnvironment
 
 
 ## The race camera takes the preset's mesh LOD error (GraphicsPreset.race_mesh_lod_threshold); menus and the garage
