@@ -35,6 +35,8 @@ const BOSS_LEAD_EASE: float = 0.12  ## a boss more than 25 m ahead eases off by 
 const RIVAL_DEFENCE_SHIFT: float = 1.2  ## m, the cover move a rival may make on a faster car behind (AIDriver.defence_shift; 0 = no defence)
 const RIVAL_START_GAP_M: float = 1.5  ## m, extra follow gap in the first seconds after GO: launch variance gets room instead of a pile-up
 const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass (wider than the AIDriver default: less rubbing at the door)
+const RIVAL_CHASE_FAR_GAIN: float = 0.5  ## see AIDriver.chase_far_gain
+const RIVAL_ATTACK_S: float = 4.0  ## s, AIDriver.attack_s
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
 const RIVAL_DRIFT_ENTRY_SLIP_MIN_DEG: float = 22.0
 const RIVAL_DRIFT_ENTRY_SPEED_MIN_KMH: float = 45.0
@@ -810,6 +812,8 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubbe
 	d.defence_shift = RIVAL_DEFENCE_SHIFT
 	d.start_gap_m = RIVAL_START_GAP_M
 	d.overtake_shift = RIVAL_OVERTAKE_SHIFT
+	d.chase_far_gain = RIVAL_CHASE_FAR_GAIN
+	d.attack_s = RIVAL_ATTACK_S
 	# A rival held to the speed of the car ahead still sees it as slower when it is below the lap's target speed:
 	# without this the follower matches the queue's speed and never pulls out.
 	d.pass_held = true

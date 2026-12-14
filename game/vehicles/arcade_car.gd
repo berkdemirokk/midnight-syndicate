@@ -58,6 +58,13 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 ## contact loses speed, like a real barrier. The delay also keeps the first impact (and its spin) untouched.
 const GUARD_SCRUB_DELAY_S: float = 0.15  ## s of continuous guard contact before the scrub starts; 0.25 until 2026-12-14
 const GUARD_SCRUB_FULL_MS: float = 20.0  ## below this speed along the wall the scrub fades out: it slows a car, it never holds one on the wall
+## Player car: riding the wall costs speed by time, whatever the load on it. Until 2026-12-15 a car with nobody at the wheel
+## leaned on the guard for 33 s of a 54 s race and won it. It grows in over GUARD_RIDE_FULL_S, so a touch costs next to
+## nothing and a held ride settles near 90 km/h; it fades out below GUARD_RIDE_FROM_MS, so it never holds a car on the wall.
+const GUARD_RIDE_MS2: float = 16.0
+const GUARD_RIDE_FULL_S: float = 1.2
+const GUARD_RIDE_FROM_MS: float = 20.0
+const GUARD_RIDE_SPAN_MS: float = 10.0
 const YAW_CENTRED_BAND: float = 0.3  ## steer input (0..1) at which that damping has faded out
 const LEGACY_DOWNSHIFT_AT: float = 0.85  ## cars without gear ratios shift down at this share of the upshift speed
 const SHIFT_CUT_KEEP: float = 0.35  ## share of the drive force kept during an upshift torque cut
@@ -81,6 +88,15 @@ const EXIT_PUSH_TIME_S: float = 0.3
 const EXIT_PUSH_MULT: float = 1.15
 const DRIFT_EXIT_PUSH_TIME_S: float = 1.1  ## and lasts longer: the yaw cap keeps a grip turn's speed, so the drift exit has to catch up for longer (exit push test, Vela)
 const DRIFT_EXIT_PUSH_MULT: float = 1.4  ## a drift costs speed in the slide, so its exit pays more than a grip turn's: a clean drift exit is as quick as the grip line
+## Player car: a drift held for DRIFT_BOOST_MIN_S pays a push on the body when it ends, longer for a longer slide. The exit
+## push above goes through the tyres and only won back what the slide had cost: a drifted lap was 0.4 to 2.5 s slower.
+const DRIFT_BOOST_MS2: float = 8.0
+const DRIFT_BOOST_MIN_S: float = 0.6
+const DRIFT_BOOST_SHARE: float = 0.7  ## s of push per s of drift
+const DRIFT_BOOST_MAX_S: float = 1.6
+## A rival far behind the leading player drives a better car until it is back in the mirrors.
+const CATCH_UP_GRIP: float = 0.25
+const CATCH_UP_DRIVE: float = 0.3
 const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist given back to the player while they steer into the slide
 ## Drift sweet spot (overnight round 2026-12-08): nitro refills fastest between these slip angles. The servo puts a
 ## held steer of about 0.45..1 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.
@@ -141,7 +157,10 @@ var _distance: PackedFloat32Array = PackedFloat32Array()  ## mount to ground alo
 var _compression: PackedFloat32Array = PackedFloat32Array()  ## spring compression in m, positive = squashed
 var _spring: PackedFloat32Array = PackedFloat32Array()  ## spring normal force in N after clamps
 var _drift_exit_t: float = 0.0
+var catch_up: float = 0.0  ## 0..1, set by AIDriver for a rival behind the leading player: share of CATCH_UP_GRIP and CATCH_UP_DRIVE
 var _exit_push_t: float = 0.0  ## seconds of exit push left
+var _drift_t: float = 0.0  ## length of the running drift
+var _drift_boost_t: float = 0.0  ## seconds of drift boost left
 var _exit_push_mult: float = EXIT_PUSH_MULT
 var _turning: bool = false  ## a grip turn above the threshold is in progress
 var _shift_t: float = 0.0
@@ -153,6 +172,7 @@ var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, 
 var _centred_t: float = 0.0  ## s the wheel has been (nearly) centred
 var _contact_t: float = 0.0  ## s left of the post-contact hold that keeps the yaw cap and centred damper off
 var _guard_contact_s: float = 0.0
+var _guard_ride_s: float = 0.0  ## fills in contact and drains out of it, so a bouncing ride counts as one
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
 var _static_load_r: float = 1.0
@@ -314,6 +334,7 @@ func _physics_process(delta: float) -> void:
 		slip = rad_to_deg(atan2(-v_lat, absf(v_long)))
 	drift_angle_deg = slip
 	if is_drifting:
+		_drift_t += delta
 		drift_score += spec.drift_score_rate * (absf(slip) / maxf(spec.drift_score_slip_norm_deg, MIN_DIVISOR)) \
 			* (kmh / maxf(spec.drift_score_speed_norm_kmh, MIN_DIVISOR)) * delta
 		# The handbrake is the player asking for a drift: the slip angle needs about half a second to build, and
@@ -327,10 +348,13 @@ func _physics_process(delta: float) -> void:
 			if kmh > spec.drift_entry_speed_kmh:
 				_exit_push_t = DRIFT_EXIT_PUSH_TIME_S
 				_exit_push_mult = DRIFT_EXIT_PUSH_MULT
+				if drift_servo and _drift_t >= DRIFT_BOOST_MIN_S:
+					_drift_boost_t = minf(_drift_t * DRIFT_BOOST_SHARE, DRIFT_BOOST_MAX_S)
 			drift_ended.emit(drift_score)
 	elif grounded >= 2 and kmh > spec.drift_entry_speed_kmh and (handbrake or absf(slip) > spec.drift_entry_slip_deg):
 		is_drifting = true
 		drift_score = 0.0
+		_drift_t = 0.0
 		_drift_exit_t = 0.0
 		drift_started.emit()
 
@@ -381,6 +405,7 @@ func _physics_process(delta: float) -> void:
 
 	# 6. Longitudinal demand on the rear axle (drive, reverse) and the body (brake, engine brake).
 	_exit_push_t = maxf(0.0, _exit_push_t - delta)
+	_drift_boost_t = maxf(0.0, _drift_boost_t - delta)
 	_launch_boost_t = maxf(0.0, _launch_boost_t - delta)
 	var eng: float = 0.0
 	var arcade_push: float = 0.0  ## the feel-pass and nitro extra drive, pushed on the body: through the rear tyres grip clipped it unevenly between cars
@@ -393,7 +418,7 @@ func _physics_process(delta: float) -> void:
 				eng = _gear_drive_force() * throttle
 			else:
 				eng = spec.engine_force * spec.engine_force_curve.sample(ratio) * throttle
-			arcade_push = eng * (ARCADE_DRIVE_MULT - 1.0)
+			arcade_push = eng * (ARCADE_DRIVE_MULT * (1.0 + CATCH_UP_DRIVE * catch_up) - 1.0)
 			if nitro_active:
 				arcade_push += eng * ARCADE_DRIVE_MULT * (spec.nitro_force_mult - 1.0) * NITRO_EXTRA_MULT
 			if _launch_boost_t > 0.0:
@@ -443,7 +468,7 @@ func _physics_process(delta: float) -> void:
 		var vc: Vector3 = v + w.cross(cp - com)
 		var vl: float = vc.dot(fwd_w)
 		var vs: float = vc.dot(side)
-		var mu: float = spec.grip_front if front else spec.grip_rear * rear_mult
+		var mu: float = (spec.grip_front if front else spec.grip_rear * rear_mult) * (1.0 + CATCH_UP_GRIP * catch_up)
 		if spec.load_sensitivity > 0.0:
 			var rel: float = clampf(load_n / (_static_load_f if front else _static_load_r), 0.25, 3.0)
 			mu *= pow(rel, -spec.load_sensitivity)  # load moved onto a tyre buys less grip than it takes from the other
@@ -471,6 +496,8 @@ func _physics_process(delta: float) -> void:
 	if arcade_push > 0.0 and grounded >= 2:
 		# Faded in from standstill: a car wedged nose-first on a wall or a parked car gets no shove, so it can back out.
 		apply_central_force(fwd_car * arcade_push * clampf(v_long / PUSH_FULL_MS, 0.0, 1.0))
+	if _drift_boost_t > 0.0 and grounded >= 2 and v_long > 0.0 and v_long < top_ms * spec.nitro_top_speed_mult:
+		apply_central_force(fwd_car * (mass * DRIFT_BOOST_MS2 * throttle))
 	if drift_servo and grounded >= 2 and speed_ms > spec.drift_min_speed_ms:
 		if is_drifting:
 			var push_fade: float = clampf((1.0 - speed_ms / top_ms) / (1.0 - DRIFT_PUSH_FADE_FROM), 0.0, 1.0)
@@ -570,16 +597,20 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 				guard_normal += Vector3(normal.x, 0.0, normal.z) * load_impulse
 	if guard_normal.length_squared() > DIV_EPS:
 		_guard_contact_s += state.step
-		if _guard_contact_s > GUARD_SCRUB_DELAY_S and spec.guard_scrub_coefficient > 0.0:
-			var n: Vector3 = guard_normal.normalized()
-			var horizontal: Vector3 = Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
-			var tangent: Vector3 = horizontal - n * horizontal.dot(n)
-			var tangent_speed: float = tangent.length()
-			if tangent_speed > DIV_EPS:
-				var reduction: float = minf(spec.guard_scrub_coefficient * clampf(tangent_speed / GUARD_SCRUB_FULL_MS, 0.0, 1.0) * guard_impulse * state.inverse_mass, tangent_speed)
-				state.linear_velocity -= tangent / tangent_speed * reduction
+		var n: Vector3 = guard_normal.normalized()
+		var horizontal: Vector3 = Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
+		var tangent: Vector3 = horizontal - n * horizontal.dot(n)
+		var tangent_speed: float = tangent.length()
+		if tangent_speed > DIV_EPS:
+			var reduction: float = 0.0
+			if _guard_contact_s > GUARD_SCRUB_DELAY_S:
+				reduction = spec.guard_scrub_coefficient * clampf(tangent_speed / GUARD_SCRUB_FULL_MS, 0.0, 1.0) * guard_impulse * state.inverse_mass
+			if drift_servo:
+				reduction += GUARD_RIDE_MS2 * _guard_ride_s / GUARD_RIDE_FULL_S * clampf((tangent_speed - GUARD_RIDE_FROM_MS) / GUARD_RIDE_SPAN_MS, 0.0, 1.0) * state.step
+			state.linear_velocity -= tangent / tangent_speed * minf(reduction, tangent_speed)
 	else:
 		_guard_contact_s = 0.0
+	_guard_ride_s = clampf(_guard_ride_s + (state.step if _guard_contact_s > 0.0 else -state.step), 0.0, GUARD_RIDE_FULL_S)
 	if best >= spec.hit_min_impulse:
 		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
 
@@ -633,6 +664,8 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_centred_t = 0.0
 	_contact_t = 0.0
 	_guard_contact_s = 0.0
+	_guard_ride_s = 0.0
+	_drift_boost_t = 0.0
 	_slip_prev = 0.0
 	_servo_dir = 0.0
 	_exit_push_t = 0.0

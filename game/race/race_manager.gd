@@ -264,6 +264,7 @@ func _tick_race(delta: float) -> void:
 			if r.driver != null and not r.eliminated:
 				r.driver.set_reference_gap(_player.distance - r.distance)
 				r.driver.chase_leader = mode == RaceConfig.MODE_RACE and _player.place == 1
+				r.driver.attack_turn = r.place == 2
 	_update_wrong_way(delta)
 	_update_places()
 	if mode == RaceConfig.MODE_ELIMINATION:
