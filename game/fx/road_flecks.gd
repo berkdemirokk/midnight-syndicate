@@ -6,12 +6,15 @@ extends MultiMeshInstance3D
 ## and not speed lines. Player only, one draw, no light, no texture, nothing built per frame.
 
 const COUNT: int = 150
+const WAKE: int = 34  ## and this many puffs of dust in the wake of the rear tyres: dust by day, grey spray off the damp road at sunset and night
 const BOX_M: float = 26.0  ## side of the square of road around the car they live in
 const FROM_KMH: float = 100.0
 const FULL_KMH: float = 190.0
 const SHUTTER_S: float = 0.004
 const DAY: Color = Color(0.74, 0.67, 0.56)
-const NIGHT: Color = Color(0.2, 0.2, 0.22)  ## unshaded, so the night ones carry the dark themselves
+const NIGHT: Color = Color(0.27, 0.28, 0.3)  ## sunset and night. Unshaded, so the colour carries the dark itself
+const WAKE_DAY: Color = Color(0.7, 0.66, 0.6)
+const WAKE_NIGHT: Color = Color(0.46, 0.48, 0.51)
 const WRITE_STEP: float = 0.02  ## the material is written only when the amount moved this much
 const SHADER: String = "res://shaders/road_flecks.gdshader"
 
@@ -27,13 +30,15 @@ func _ready() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = quad
-	mm.instance_count = COUNT
-	for i: int in COUNT:
+	mm.instance_count = COUNT + WAKE
+	for i: int in COUNT + WAKE:
 		mm.set_instance_transform(i, Transform3D.IDENTITY)
 	multimesh = mm
 	_mat.shader = load(SHADER) as Shader
 	_mat.set_shader_parameter("box_m", BOX_M)
+	_mat.set_shader_parameter("wake_from", COUNT)
 	_mat.set_shader_parameter("tint", DAY if daylight else NIGHT)
+	_mat.set_shader_parameter("wake_tint", WAKE_DAY if daylight else WAKE_NIGHT)
 	material_override = _mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	custom_aabb = AABB(Vector3(-BOX_M * 0.5, -3.0, -BOX_M * 0.5), Vector3(BOX_M, 6.0, BOX_M))  # the shader moves the cards
