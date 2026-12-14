@@ -11,8 +11,8 @@ the release, P1 must be fixed before release, P2 can ship documented.
 ## Engine behaviour on desktop (not game code)
 - **Shutdown warning `7 RIDs of type "Texture" were leaked.`** Every windowed run on Windows ends with it. It is
   reproduced by an empty Godot 4.7.2 Mobile project with one `ReflectionProbe` and by no other element that was
-  tried (decal, sub-viewport, shadowed lights, glow): see `probes/README.md`. In the game the count is 7 after 7, 10
-  and 20 race loads alike, and the exit lists no leaked object and no resource in use. Recorded as verified
+  tried (decal, sub-viewport, shadowed lights, glow): see `probes/README.md`. In the game the count is 7 after 7
+  race loads and after 10 race loads alike, and the exit lists no leaked object and no resource in use. Recorded as verified
   engine-internal shutdown behaviour. Not claimed: a driver bug, or that it is harmless everywhere. The engine was
   not patched and the reflection probes stay.
 - **Windows keeps Godot's driver pipeline cache in memory, and the file grew on every session** (0.4 GiB per session

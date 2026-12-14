@@ -36,7 +36,7 @@ Godot_v4.7.2-stable_win64_console.exe --path <empty project> --audio-driver Dumm
 | `glow` | glow, fog and colour adjustment in the environment | none |
 
 So the same seven textures are reported by an empty project with one reflection probe and by nothing else that was
-tried. In the game the number is 7 after 7, 10 and 20 race loads alike, and a `--verbose` exit lists no leaked object
+tried. In the game the number is 7 after 7 race loads and after 10 race loads alike, and a `--verbose` exit lists no leaked object
 and no resource still in use. Reading: this is shutdown behaviour inside the engine's reflection probe code on the
 Mobile renderer. It is not game code, and the count does not grow with play. We do not claim a driver bug, and we do
 not claim it is harmless on every machine; we have no report of a visible effect. The engine source was not changed
