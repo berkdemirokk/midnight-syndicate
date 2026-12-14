@@ -241,7 +241,7 @@ func _layout(vp: Vector2) -> void:
 	var steer_band: float = minf(band, uw * steer_width_frac * 2.0 + m)
 	var steer_w: float = maxf((steer_band - m) * 0.5, 0.0)
 	var steer_x: float = usable.position.x + m
-	# Right thumb: nitro in the bottom-right corner, drift above it, the brake pedal left of the pair.
+	# Right thumb: nitro in the bottom-right corner, drift above it, the brake pedal left of the pair. The first launch says so in words: i18n onboard.controls_body.
 	var nitro := Rect2(usable.end.x - m - btn, bottom - btn, btn, btn)
 	var drift := Rect2(nitro.position.x, nitro.position.y - m - btn, btn, btn)
 	var pedal_w: float = maxf(minf(uw * pedal_width_frac, band - btn - m), min_px)
