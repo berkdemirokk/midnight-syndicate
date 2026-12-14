@@ -291,6 +291,32 @@ func test_countdown_gantry_lights_rule_and_go() -> void:
 	_end()
 
 
+## The go word keeps to the middle of the frame in every language: "BAŞLA" at the digits' size covered the standings.
+func test_go_word_stays_off_the_standings() -> void:
+	_begin(false)
+	var race = load(MOCK_RACE).new()
+	var car := ArcadeCar.new()
+	race.rivals.append(car)
+	var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+	await frames(2)
+	hud.bind(car, race, null)
+	var text: HudText = hud.get("_countdown") as HudText
+	var frame_w: float = (hud.get("_frame") as Control).size.x
+	for l: String in ["tr", "en", "es", "ca"]:
+		Settings.set_language(l)
+		race.countdown_tick.emit(3)
+		await frames(20)
+		check(is_equal_approx(text.scale, RaceHUD.COUNTDOWN_BASE), "%s: the digits keep their size (%.2f)" % [l, text.scale])
+		race.countdown_tick.emit(0)
+		await frames(20)
+		var w: float = text.width() * text.scale
+		check(text.text == I18n.t("hud.go") and w <= frame_w * RaceHUD.COUNTDOWN_MAX_W + 1.0, "%s: '%s' is %.0f wide in a frame of %.0f" % [l, text.text, w, frame_w])
+	race.free()
+	car.free()
+	await cleanup([hud])
+	_end()
+
+
 ## The countdown composition fits the frame it is drawn in, desktop and phone: lamps over the numeral, the rule
 ## under it, the caption still on screen.
 func test_countdown_layout_fits_desktop_and_phone() -> void:

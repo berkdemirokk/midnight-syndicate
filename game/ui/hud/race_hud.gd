@@ -38,7 +38,8 @@ const BANK_PX: int = MID_PX
 const WRONG_PX: int = MID_PX
 const FINISH_PX: int = MID_PX
 const COUNTDOWN_PX: int = BIG_PX
-const COUNTDOWN_BASE: float = 2.6  ## the countdown is drawn at 2.6x its pixel size
+const COUNTDOWN_BASE: float = 2.6  ## the countdown is drawn at 2.6x its pixel size ...
+const COUNTDOWN_MAX_W: float = 0.4  ## ... but a word takes at most this share of the frame: "BAŞLA" ran over the standings
 const COUNTDOWN_PUNCH: float = 1.5
 const COUNTDOWN_PUNCH_GO: float = 1.9
 const COUNTDOWN_PUNCH_S: float = 0.22
@@ -1284,12 +1285,18 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	_cd_caption.visible = not go
 	if go:
 		_go_t = 0.0
-	_countdown.scale = COUNTDOWN_BASE * (COUNTDOWN_PUNCH_GO if go else COUNTDOWN_PUNCH)
+	var base: float = _countdown_base()
+	_countdown.scale = base * (COUNTDOWN_PUNCH_GO if go else COUNTDOWN_PUNCH)
 	if _countdown_tw != null and _countdown_tw.is_valid():
 		_countdown_tw.kill()
 	_countdown_tw = create_tween()
-	_countdown_tw.tween_property(_countdown, "scale", COUNTDOWN_BASE, COUNTDOWN_PUNCH_S) \
+	_countdown_tw.tween_property(_countdown, "scale", base, COUNTDOWN_PUNCH_S) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Size the countdown settles at: COUNTDOWN_BASE for the digits and GO, less for a long word.
+func _countdown_base() -> float:
+	return minf(COUNTDOWN_BASE, _frame.size.x * COUNTDOWN_MAX_W / maxf(_countdown.width(), 1.0))
 
 
 ## Advances the countdown's clocks: lamp breathing, the GO burst, and the fade that follows it. The fade is driven
