@@ -125,14 +125,17 @@ func _build_detail(panel: PanelContainer) -> void:
 	col.add_child(_start_btn)
 
 
-func _goal(ev: Dictionary) -> String:
+## short: the survive time alone ("2:30"). A card has one line of about 690 px on a phone, where the whole goal was cut
+## off with an ellipsis; the run's name says the rule there, and the detail panel shows the goal in full.
+func _goal(ev: Dictionary, short: bool = false) -> String:
 	if ev.has("survive_s"):
-		return I18n.t("pursuit.goal.survive") % [int(ev["survive_s"]) / 60, int(ev["survive_s"]) % 60]
+		var mmss: Array = [int(ev["survive_s"]) / 60, int(ev["survive_s"]) % 60]
+		return "%d:%02d" % mmss if short else I18n.t("pursuit.goal.survive") % mmss
 	return I18n.t("pursuit.goal.escape")
 
 
-func _meta(ev: Dictionary) -> String:
-	return "%s  \u00b7  %s  \u00b7  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), _goal(ev)]
+func _meta(ev: Dictionary, short: bool = false) -> String:
+	return "%s  \u00b7  %s  \u00b7  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), _goal(ev, short)]
 
 
 ## Marks one run as picked (red edge) and shows it in the detail panel. A tap on a card only picks; START starts.
@@ -177,7 +180,7 @@ func _fill_card(b: Button, id: String) -> void:
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_l.clip_text = true
 	col.add_child(name_l)
-	var meta_l: Label = MSTheme.make_label(_meta(ev), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	var meta_l: Label = MSTheme.make_label(_meta(ev, true), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	meta_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	meta_l.clip_text = true
 	meta_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
