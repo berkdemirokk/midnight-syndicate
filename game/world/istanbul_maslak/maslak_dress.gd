@@ -94,6 +94,7 @@ func _build() -> void:
 	_dress_kerb()
 	_flush()
 	_glass_impostors()
+	_paved_ground()
 	_skyline_ring(layout)
 	_wet_streaks()
 	stats["tier"] = _tier
@@ -118,6 +119,23 @@ func _grid_add(p: Vector2) -> void:
 	if not _grid.has(c):
 		_grid[c] = []
 	(_grid[c] as Array).append(p)
+
+
+## The ground plane between the pavements and the tower plinths drew the bare brown M_Ground (day frames 2026-12-15): the
+## pavement's own paving slabs (M_Paving, world-projected) cover it, so the forecourts read as the plaza the pavement leads to.
+func _paved_ground() -> void:
+	var paving: Material = MaterialLibrary.get_material("M_Paving", "")
+	var n: int = 0
+	for g: Node in get_parent().find_children("ground*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = g as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_surface_override_material(s)
+			if m != null and m.resource_name == "M_Ground":
+				mi.set_surface_override_material(s, paving)
+				n += 1
+	stats["paved_ground"] = n
 
 
 ## true when no layout prop stands within r metres of p

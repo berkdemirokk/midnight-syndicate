@@ -45,6 +45,7 @@ material_looks = {
 "grime": 0.35
 },
 "M_ImpostorAtlas": {
+"front_mode": 1.0,
 "glow_energy_mul": 0.9
 },
 "M_Lamp_Interior": {

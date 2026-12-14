@@ -144,7 +144,7 @@ void fragment() {
 		float edge_w = max(0.45, fwidth(hz) * 1.2);
 		float edge = 1.0 - smoothstep(0.0, edge_w, corner);
 		float fin = edge * step(0.5, fract(led_pick * 9.7)) * step(h_up, (box_max.y - box_min.y) * scl.y * 0.98);
-		e += led_c * led_energy * max(roof_line, fin) * mix(0.15, 1.0, night);
+		e += led_c * led_energy * max(roof_line, fin) * smoothstep(0.15, 0.85, night);  // off by day (0.15 of the night value glowed red on the edge of every other tower)
 		// crown: the top window row of most TALL towers lit pane by pane (cool white or warm), so the skyline has lit tops
 		// instead of black heads (round 3 score). Fix round: a roof-distance band times the mip-blurred picture mask drew a
 		// flat cream slab with a dripping lower edge on the mid towers; now one whole window row (between two spandrels),

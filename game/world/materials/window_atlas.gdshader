@@ -86,8 +86,23 @@ uniform float floor_lit_bays : hint_range(0.0, 1.0) = 0.9;
 uniform float ceiling_strips : hint_range(0.0, 4.0) = 0.0;  // lit rooms: ceiling light strips (0 = none)
 uniform float tower_tint_var : hint_range(0.0, 1.0) = 1.0;
 uniform float reflect_towers : hint_range(0.0, 2.0) = 0.0;
+// Far curtain-wall boxes by day (flat_mode with curtain_strength; TimeOfDay sets it, 1 by day, 0 at night): the painted
+// atlas is a black box with lit-looking window dots, so the face becomes a blue glass grid with spandrel bands instead.
+uniform float day_glass : hint_range(0.0, 1.0) = 0.0;
+// Far skyline cards whose painted picture is a night skyline (black body, lit windows baked into the albedo): by day the
+// card is read as a blue glass tower with slightly lighter windows instead (Maslak). Needs day_glass from TimeOfDay.
+uniform float card_glass : hint_range(0.0, 1.0) = 0.0;
+
+// Procedural street front for the far boxes (front_mode > 0; Bogaz, Galata, Dolapdere): the painted atlas squares become
+// storeys with framed windows, sills, string courses, a shop floor and a cornice, in the box's own wall colour. By day
+// the glass is dark and nothing glows (glow_energy follows the hour); after dark about a third of the rooms are lit,
+// warm and dim. front_h is the box height in metres (the cornice); 0 = no cornice.
+uniform float front_mode : hint_range(0.0, 1.0) = 0.0;
+uniform float front_h = 0.0;
+uniform float front_lit : hint_range(0.0, 1.0) = 0.33;
 
 varying vec3 world_pos;
+varying float base_y;
 varying float tower_id;
 // World position and the instance's horizontal axes: buildings stand at any yaw along the street, so facade-space
 // coordinates (room cells, wall texture) follow the instance's axes, not the world's.
@@ -107,6 +122,7 @@ void vertex() {
 	ax_z = normalize(MODEL_MATRIX[2].xyz);
 	local_pos = vec3(dot(world_pos, ax_x), world_pos.y, dot(world_pos, ax_z));
 	tower_id = hash13(floor(MODEL_MATRIX[3].xyz * 0.5 + 0.5) * 0.173 + 3.7);
+	base_y = MODEL_MATRIX[3].y;
 }
 
 void fragment() {
@@ -140,6 +156,12 @@ void fragment() {
 		float hour = dot(tint.rgb, vec3(0.3, 0.59, 0.11)) * albedo_scale * 1.25;
 		vec3 wc = texture(wall_tex, wuv / wall_tile_m).rgb * wall_tint * (0.5 + 0.45 * l) * hour;
 		ALBEDO = mix(ALBEDO, wc, wall);
+	}
+	if (card_glass > 0.0 && day_glass > 0.0) {
+		float lw = dot(texture(albedo_tex, UV).rgb, vec3(0.3, 0.59, 0.11));
+		vec3 body = vec3(0.12, 0.19, 0.3) * (0.85 + 0.3 * hash13(vec3(floor(UV.x * 140.0), floor(UV.y * 90.0), 1.0)));
+		vec3 pane_c = vec3(0.24, 0.33, 0.45);
+		ALBEDO = mix(ALBEDO, mix(body, pane_c, smoothstep(0.08, 0.3, lw)), card_glass * day_glass);
 	}
 	ROUGHNESS = roughness_value;
 	METALLIC = metallic_value;
@@ -309,6 +331,17 @@ void fragment() {
 			ALBEDO = mix(ALBEDO, frame_colour * 1.4, mask);
 			glow *= 1.0 - mask;
 		}
+		if (flat_mode && day_glass > 0.0 && abs(nwc.y) < 0.5) {
+			float hg = abs(dot(nwc, ax_x)) > abs(dot(nwc, ax_z)) ? local_pos.z : local_pos.x;
+			vec2 cg = vec2(hg / 1.5, world_pos.y / floor_h_m);
+			float mull_g = 1.0 - step(0.07, fract(cg.x));
+			float spand = step(fract(cg.y), 0.24);
+			float up = clamp(world_pos.y / 160.0, 0.0, 1.0);
+			vec3 gl = mix(vec3(0.2, 0.31, 0.44), vec3(0.36, 0.5, 0.66), up) * (0.85 + 0.3 * hash13(vec3(floor(cg), 5.0)));
+			vec3 dg = mix(gl, vec3(0.3, 0.32, 0.35), max(spand, mull_g * 0.7));
+			ALBEDO = mix(ALBEDO, dg * 0.8, day_glass);
+			glow = mix(glow, dg * 0.22, day_glass);
+		}
 		// each tower its own glass: teal, steel blue, smoky grey or bronze-green
 		vec3 c0 = vec3(0.62, 0.95, 1.0);
 		vec3 c1 = vec3(0.5, 0.62, 1.0);
@@ -320,6 +353,95 @@ void fragment() {
 		float bright = mix(1.0, 0.75 + 0.5 * fract(tower_id * 17.3), tower_tint_var * curtain_strength);
 		ALBEDO *= tv * bright;
 		glow = glow * mix(vec3(1.0), tv, 0.9);
+	}
+
+	if (front_mode > 0.0) {
+		vec3 nf = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		float hour_f = dot(tint.rgb, vec3(0.3, 0.59, 0.11)) * albedo_scale;
+		float hid = tower_id;
+		vec3 fa = ALBEDO;
+		vec3 fg = vec3(0.0);
+		float fr = 0.85;
+		if (abs(nf.y) > 0.7) {
+			vec3 roof = mix(vec3(0.17, 0.075, 0.055), vec3(0.13, 0.135, 0.145), step(0.5, fract(hid * 13.7)));
+			fa = roof * clamp(hour_f * 1.3, 0.35, 1.2);
+		} else {
+			bool az = abs(dot(nf, ax_x)) > abs(dot(nf, ax_z));
+			float along = az ? local_pos.z : local_pos.x;
+			float y = max(world_pos.y - base_y, 0.0);
+			float px = max(fwidth(along) + fwidth(y), 1e-4);
+			float fade = 1.0 - smoothstep(0.25, 0.8, px);
+			float aa = max(px * 0.7, 0.01);
+			float sh = 3.0 + 0.3 * floor(fract(hid * 5.3) * 3.0);
+			float gf = sh + 0.7;
+			float pitch = 2.4 + 0.3 * floor(fract(hid * 7.7) * 3.0);
+			vec3 avg = textureLod(albedo_tex, UV, 8.0).rgb;
+			vec3 wallc = clamp(avg * 1.45, 0.0, 1.0) * tint.rgb * albedo_scale;
+			if (wall_mix > 0.0) {
+				vec3 wt = texture(wall_tex, vec2(along, y) / wall_tile_m).rgb * wall_tint * hour_f * 1.25;
+				wallc = mix(wallc, wt, 0.65 * wall_mix);
+			}
+			wallc *= mix(0.6, 1.0, day_glass);  // after dark the moon-lit pale wall read brighter than the first row beside it
+			float cx0 = floor(along / pitch);
+			wallc *= 0.9 + 0.2 * hash13(vec3(cx0 * 0.37, floor(y / sh), hid * 40.0));
+			wallc *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 1.6, y));
+			vec3 trim = clamp(wallc * 1.3 + 0.06 * hour_f, 0.0, 1.0);
+			vec3 glass_day = mix(vec3(0.11, 0.13, 0.17), vec3(0.035, 0.045, 0.065), smoothstep(0.0, 1.0, (y - gf) / 6.0)) * clamp(hour_f * 1.4, 0.45, 1.2);
+			vec3 col = wallc;
+			float room_h = hash13(vec3(floor(along / pitch), floor(y / sh), hid * 17.0));
+			vec3 warm = mix(vec3(1.0, 0.55, 0.22), vec3(1.0, 0.8, 0.5), fract(room_h * 11.3));
+			if (y < gf) {
+				float spitch = pitch * 1.5;
+				float scx = floor(along / spitch);
+				float slx = along - (scx + 0.5) * spitch;
+				float sc = hash13(vec3(scx * 0.77, hid * 91.0, 4.0));
+				float sc2 = hash13(vec3(scx * 1.7, hid * 31.0, 9.0));
+				float glass_in = (1.0 - smoothstep(spitch * 0.5 - 0.32, spitch * 0.5 - 0.32 + aa, abs(slx))) * smoothstep(0.35 - aa, 0.35, y) * (1.0 - smoothstep(2.55, 2.55 + aa, y));
+				float fascia = smoothstep(2.62 - aa, 2.62, y) * (1.0 - smoothstep(3.3, 3.3 + aa, y)) * (1.0 - smoothstep(spitch * 0.5 - 0.05, spitch * 0.5 - 0.05 + aa, abs(slx)));
+				vec3 sign_c = sc < 0.25 ? vec3(0.2, 0.075, 0.065) : (sc < 0.5 ? vec3(0.07, 0.11, 0.085) : (sc < 0.75 ? vec3(0.08, 0.095, 0.14) : vec3(0.42, 0.39, 0.33)));
+				col = wallc * 0.82;
+				col = mix(col, glass_day, glass_in * fade);
+				col = mix(col, sign_c * clamp(hour_f * 1.3, 0.4, 1.2), fascia * fade);
+				float shop_lit = step(sc2, 0.7);
+				fg += warm * 0.85 * glass_in * shop_lit * glow_energy * fade * (0.8 + 0.4 * sc);
+				fg += sign_c * 0.9 * fascia * glow_energy * fade;
+			} else {
+				float yy = y - gf;
+				float k = floor(yy / sh);
+				float fy = yy - k * sh;
+				float cx = floor(along / pitch);
+				float lx = along - (cx + 0.5) * pitch;
+				float top_k = front_h > 0.0 ? floor((front_h - gf - 0.6) / sh) : 99.0;
+				float has_win = step(k, top_k) * step(0.12, hash13(vec3(cx * 1.9, k, hid * 77.0)));
+				float hwid = 0.5;
+				float win = (1.0 - smoothstep(hwid, hwid + aa, abs(lx))) * (1.0 - smoothstep(0.75, 0.75 + aa, abs(fy - 1.6))) * has_win;
+				float surround = (1.0 - smoothstep(hwid + 0.13, hwid + 0.13 + aa, abs(lx))) * (1.0 - smoothstep(0.88, 0.88 + aa, abs(fy - 1.6))) * has_win;
+				float sill = (1.0 - smoothstep(hwid + 0.22, hwid + 0.22 + aa, abs(lx))) * smoothstep(0.7 - aa, 0.7, fy) * (1.0 - smoothstep(0.82, 0.82 + aa, fy)) * has_win;
+				float mull = max(1.0 - smoothstep(0.02, 0.02 + aa, abs(lx)), 1.0 - smoothstep(0.02, 0.02 + aa, abs(fy - 1.75)));
+				float string_c = (1.0 - smoothstep(0.06, 0.06 + aa, abs(fy - sh + 0.06)));
+				col = mix(col, trim, surround * fade);
+				col = mix(col, trim * 1.1, sill * fade);
+				col *= 1.0 - 0.3 * string_c * fade;
+				float lit = step(room_h, front_lit * mix(0.6, 1.5, hid));
+				float blind = step(0.78, fract(room_h * 3.7)) * (1.0 - lit);
+				vec3 pane = mix(glass_day, vec3(0.5, 0.47, 0.4) * clamp(hour_f * 1.5, 0.4, 1.0), blind * step(1.75, fy));
+				pane = mix(pane, trim * 0.9, mull * 0.55 * (1.0 - lit));
+				col = mix(col, lit > 0.5 ? vec3(0.03) : pane, win * fade);
+				float gradient = 0.55 + 0.7 * (1.0 - clamp((fy - 0.85) / 1.5, 0.0, 1.0));
+				fg += warm * (lit * 0.9 * gradient) * (1.0 - 0.7 * mull) * win * glow_energy * fade * (0.75 + 0.5 * fract(room_h * 23.1));
+			}
+			if (front_h > 0.0) {
+				float ct = front_h - y;
+				float band = 1.0 - smoothstep(0.5, 0.5 + aa, ct);
+				col = mix(col, trim * 1.05, band * step(0.0, ct) * fade);
+				col *= 1.0 - 0.35 * smoothstep(0.5, 0.62, ct) * (1.0 - smoothstep(0.62, 1.0, ct));
+			}
+			fa = col;
+		}
+		ALBEDO = mix(ALBEDO, fa, front_mode);
+		ROUGHNESS = mix(ROUGHNESS, fr, front_mode);
+		fg += fa * vec3(0.55, 0.62, 0.9) * shade_lift * 0.4;  // the sky-blue fill of the far boxes, much less than the painted atlas had
+		glow = mix(glow, fg, front_mode);
 	}
 	EMISSION = glow;
 }

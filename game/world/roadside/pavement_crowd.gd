@@ -1,0 +1,158 @@
+class_name PavementCrowd
+extends Node3D
+## People on the pavements along the whole lap: standing singles and chatting pairs and threes, the Taksim crowd's photo cards
+## (taksim_crowd.gdshader and its atlas, as Nisantasi and Yildirim). For the districts whose pavements stayed empty
+## (Dolapdere, Maslak by day, more of Yildirim). One MultiMesh per CELL_M of lap, so a frame draws two or three of them;
+## Low thins the crowd and draws it nearer. Child of the track (CityBuilder): places on its first physics frame, after the
+## track built its colliders.
+
+const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
+const CARD_ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
+const WORLD_MASK: int = 1  ## buildings, road and sidewalk colliders
+const BODY_M: float = 0.3
+const CELL_M: float = 120.0
+## Per hour: the card tone and the sky fill, as the Nisantasi people.
+const TOD_LOOK: Dictionary = {"day": [Vector3(0.95, 0.95, 0.95), 0.0], "sunset": [Vector3(0.9, 0.86, 0.82), 0.2], "night": [Vector3(0.85, 0.8, 0.76), 0.5]}
+
+@export var step_m: float = 5.0  ## one chance per side every step_m of lap
+@export var density: float = 0.55  ## chance per side per step (Low: 0.6 of it)
+@export var group_chance: float = 0.35  ## a spot takes two or three people who face each other
+@export var from_kerb_m: Vector2 = Vector2(1.1, 3.2)  ## out from the real kerb
+@export var start_clear_m: float = 30.0  ## no one this far along the lap past the start line (the grid)
+@export var range_m: float = 110.0
+@export var range_low_m: float = 60.0
+@export var seed_value: int = 20261215
+
+var people: Array[Dictionary] = []  ## {pos, face, scale, cell}
+var _done: bool = false
+var _rng := RandomNumberGenerator.new()
+
+
+func _physics_process(_delta: float) -> void:
+	if _done:
+		return
+	_done = true
+	set_physics_process(false)
+	var track: Track = get_parent() as Track
+	if track == null or track.length <= 0.0:
+		return
+	_place(track)
+	_build(track)
+
+
+func _place(track: Track) -> void:
+	var low: bool = Settings.get_preset_id() == "low"
+	var chance: float = density * (0.6 if low else 1.0)
+	_rng.seed = seed_value
+	var s: float = start_clear_m
+	while s < track.length - 10.0:
+		for side: float in [1.0, -1.0]:
+			if _rng.randf() > chance:
+				continue
+			_spot(track, fposmod(s + _rng.randf_range(-1.5, 1.5), track.length), side)
+		s += step_m
+
+
+func _spot(track: Track, s: float, side: float) -> void:
+	var t: Vector3 = track.get_tangent_at(s)
+	t.y = 0.0
+	var right: Vector3 = t.normalized().cross(Vector3.UP) * side
+	var along: Vector3 = Vector3.UP.cross(right)
+	var span: Vector2 = track.get_kerb_span(s)
+	var out: float = (span.y if side > 0.0 else -span.x) + _rng.randf_range(from_kerb_m.x, from_kerb_m.y)
+	var centre: Vector3 = track.get_point_at(s) + right * out
+	var n: int = _rng.randi_range(2, 3) if _rng.randf() < group_chance else 1
+	for i: int in n:
+		var p: Vector3 = centre + along * (float(i) - float(n - 1) * 0.5) * 0.75
+		var gy: float = _ground(p, centre.y)
+		if is_nan(gy) or not _off_road(track, p, 0.7):
+			continue
+		p.y = gy
+		if not _clear(p):
+			continue
+		# a group faces its middle, a single looks at the street or along it
+		var to_mid := Vector3(centre.x - p.x, 0.0, centre.z - p.z)
+		var face: Vector3 = to_mid if n > 1 and to_mid.length() > 0.2 else (-right).rotated(Vector3.UP, _rng.randf_range(-1.2, 1.2))
+		people.append({"pos": p, "face": face.normalized(), "scale": _rng.randf_range(0.94, 1.06), "cell": int(s / CELL_M)})
+
+
+## True when pos stands more than margin outside the real kerb, measured to the nearest line sample.
+func _off_road(track: Track, pos: Vector3, margin: float) -> bool:
+	var s: float = track.get_progress(pos)
+	var c: Vector3 = track.get_point_at(s)
+	var t: Vector3 = track.get_tangent_at(s)
+	t.y = 0.0
+	var lat: float = Vector3(pos.x - c.x, 0.0, pos.z - c.z).dot(t.normalized().cross(Vector3.UP))
+	var span: Vector2 = track.get_kerb_span(s)
+	return lat > span.y + margin or lat < span.x - margin
+
+
+## Ground height under pos on the street's grade with nothing over it (no balcony or arcade), else NAN.
+func _ground(pos: Vector3, ref_y: float) -> float:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var at := Vector3(pos.x, ref_y, pos.z)
+	var hit: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * 3.0, at + Vector3.DOWN * 2.5, WORLD_MASK))
+	if hit.is_empty():
+		return NAN
+	var y: float = (hit["position"] as Vector3).y
+	return y if absf(y - ref_y) < 1.0 else NAN
+
+
+## True when no facade, pole or bollard is within BODY_M of the figure at knee and chest height.
+func _clear(pos: Vector3) -> bool:
+	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var body := SphereShape3D.new()
+	body.radius = BODY_M
+	for h: float in [0.6, 1.4]:
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = body
+		q.transform = Transform3D(Basis(), pos + Vector3.UP * h)
+		q.collision_mask = WORLD_MASK
+		if not space.intersect_shape(q, 1).is_empty():
+			return false
+	return true
+
+
+func _build(track: Track) -> void:
+	var look: Array = TOD_LOOK.get(String(track.get("time_of_day")), TOD_LOOK["night"])
+	var mat := ShaderMaterial.new()
+	mat.shader = CARD_SHADER
+	mat.set_shader_parameter("atlas", CARD_ATLAS)
+	mat.set_shader_parameter("tone", look[0])
+	mat.set_shader_parameter("fill", float(look[1]))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	var cells: Dictionary = {}  # cell -> [transforms, card data]
+	var inv: Transform3D = global_transform.affine_inverse()
+	for p: Dictionary in people:
+		var cell: int = int(p["cell"])
+		if not cells.has(cell):
+			cells[cell] = [[], []]
+		var b: Basis = Basis.looking_at(-(p["face"] as Vector3), Vector3.UP)  # the card's front is +Z
+		(cells[cell][0] as Array).append(inv * Transform3D(b, p["pos"]))
+		(cells[cell][1] as Array).append(Color(0.0, float(p["scale"]), _rng.randf(), 0.0))
+	var end_m: float = range_low_m if Settings.get_preset_id() == "low" else range_m
+	for cell: int in cells:
+		var xfs: Array = cells[cell][0]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = quad
+		mm.instance_count = xfs.size()
+		var lo := Vector3.INF
+		var hi := -Vector3.INF
+		for i: int in xfs.size():
+			var xf: Transform3D = xfs[i]
+			mm.set_instance_transform(i, xf)
+			mm.set_instance_custom_data(i, (cells[cell][1] as Array)[i])
+			lo = lo.min(xf.origin)
+			hi = hi.max(xf.origin)
+		mm.custom_aabb = AABB(lo - Vector3(3.0, 1.0, 3.0), hi - lo + Vector3(6.0, 12.0, 6.0))  # a turned card is wider than the quad's own box
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "pavement_people_%d" % cell
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.visibility_range_end = end_m
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+	print("[PavementCrowd] %s people %d in %d cells" % [track.name, people.size(), cells.size()])

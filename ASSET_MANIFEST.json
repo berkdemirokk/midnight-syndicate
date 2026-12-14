@@ -33869,6 +33869,50 @@
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "Twenty-one 1600x900 JPG frames of the seven Istanbul tracks at three hours for the loading card and the first-launch screen: real race frames without HUD from game/devtools/scenarios/track_art.gd on the RTX 5060 Ti desktop (2026-12-14), resized by tools/track_art.py. Folder hash as tools/asset_factory.hash_path."
+    },
+    {
+      "id": "world_manhole_cover",
+      "kind": "texture",
+      "path": "game/assets/world/materials/manhole_cover.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "manhole_cover.png": [
+          256,
+          256
+        ]
+      },
+      "material_count": 0,
+      "bytes": 85224,
+      "sha256": "7f93bad792e84a49bfb10275186e692dbf41920de3f7c40bfc6655cb467c8ae8",
+      "test_result": "pass",
+      "added": "2026-12-15",
+      "notes": "Cast-iron manhole cover disc (frame ring, tread, lifting slots) for M_Manhole; made by assets_src/world/manhole/make_manhole_cover.py (2026-12-15)."
+    },
+    {
+      "id": "world_manhole_cover_n",
+      "kind": "texture",
+      "path": "game/assets/world/materials/manhole_cover_n.png",
+      "source": "generated:python",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "manhole_cover_n.png": [
+          256,
+          256
+        ]
+      },
+      "material_count": 0,
+      "bytes": 69797,
+      "sha256": "e4547d0fae4daf8c57d94184afd2ea99550204b28a5a851b7d9599d78e64274b",
+      "test_result": "pass",
+      "added": "2026-12-15",
+      "notes": "Cast-iron manhole cover disc (frame ring, tread, lifting slots) for M_Manhole; made by assets_src/world/manhole/make_manhole_cover.py (2026-12-15)."
     }
   ]
 }

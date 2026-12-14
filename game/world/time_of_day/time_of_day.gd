@@ -1099,10 +1099,12 @@ func _tune_window(sm: ShaderMaterial) -> void:
 		var it: Variant = _base_param(sm, "tint")
 		var ic: Color = it if it is Color else Color.WHITE
 		sm.set_shader_parameter("shade_lift", impostor_lift)
+		sm.set_shader_parameter("day_glass", clampf(1.0 - window_scale / 0.45, 0.0, 1.0))  # window_scale: 0 by day, 0.3 to 0.45 at sunset, 1 at night
 		var g: float = ic.get_luminance()
 		var v3: Vector3 = Vector3(ic.r, ic.g, ic.b).lerp(Vector3(g, g, g), impostor_desat) * impostor_scale
 		sm.set_shader_parameter("tint", Color(v3.x, v3.y, v3.z, ic.a))
 	if skyline:
+		sm.set_shader_parameter("day_glass", clampf(1.0 - skyline_scale / 0.2, 0.0, 1.0))  # skyline_scale: 0 by day, 0.2 at sunset
 		var tint: Variant = _base_param(sm, "tint")
 		if tint is Color:
 			var c: Color = tint

@@ -301,4 +301,6 @@ static func _add_trees(tower: Node3D, species: String, xforms: Array[Transform3D
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "Square_" + species
 	mmi.multimesh = mm
+	if species == "plane":
+		mmi.material_override = Greenery.tinted_photo_material(species, Greenery.PLANE_TINT_GALATA)
 	tower.add_child(mmi)

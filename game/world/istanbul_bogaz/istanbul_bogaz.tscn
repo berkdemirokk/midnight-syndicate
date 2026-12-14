@@ -45,6 +45,7 @@ material_looks = {
 "albedo_mul": Color(1.05, 1.02, 1.0, 1)
 },
 "M_ImpostorAtlas": {
+"front_mode": 1.0,
 "glow_energy_mul": 0.3,
 "glow_saturation": 0.9
 },

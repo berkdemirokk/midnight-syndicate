@@ -37,6 +37,8 @@ const CC0_SETS: Dictionary = {
 	"M_Stone_Plinth": "sandstone_blocks_08",
 }
 const ASPHALT_SET: String = "asphalt_02"
+const COVER_TEX: String = "res://assets/world/materials/manhole_cover.png"
+const COVER_NORMAL: String = "res://assets/world/materials/manhole_cover_n.png"
 ## Round 2 CC0 PBR sets that replace the texture of a recipe (JSON untouched): set id and metres per repeat = real size of the scan
 ## (Poly Haven lists it: granite setts 2.0 m, pan tiles 2.6 m, limestone blocks 3.0 m, worn brick 1.8 m, lime plaster 2.2 m).
 const CC0_OVERRIDES: Dictionary = {
@@ -131,6 +133,9 @@ static func apply(root: Node, building_id: String = "") -> int:
 		var mesh: Mesh = mi.mesh
 		if mesh == null:
 			continue
+		if mesh is ArrayMesh:
+			mesh = map_cover_uvs(mesh as ArrayMesh)
+			mi.mesh = mesh
 		for s: int in mesh.get_surface_count():
 			var src: Material = mesh.surface_get_material(s)
 			var mat_name: String = src.resource_name if src != null else ""
@@ -138,6 +143,73 @@ static func apply(root: Node, building_id: String = "") -> int:
 			bound += 1
 		_set_lod_range(mi)
 	return bound
+
+
+## The road GLB and the kit decal give the manhole discs no UVs (every vertex at 0,1), so the cover texture cannot sit on them.
+## Every M_Manhole surface is cut into its discs (triangle fans around a centre, found by proximity) and mapped with the
+## centre at (0.5, 0.5) and the rim at radius 0.5. Returns the same mesh when it has no manhole, else a rebuilt copy.
+static func map_cover_uvs(mesh: ArrayMesh) -> ArrayMesh:
+	var cover: PackedInt32Array = PackedInt32Array()
+	for s: int in mesh.get_surface_count():
+		var sm: Material = mesh.surface_get_material(s)
+		if sm != null and sm.resource_name == "M_Manhole":
+			cover.append(s)
+	if cover.is_empty():
+		return mesh
+	var out := ArrayMesh.new()
+	out.resource_name = mesh.resource_name
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
+			return mesh  # the dummy renderer of the tests keeps no vertex data
+		if cover.has(s):
+			arrays[Mesh.ARRAY_TEX_UV] = _disc_uvs(arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array, arrays[Mesh.ARRAY_INDEX] as PackedInt32Array if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array())
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays)
+		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+		out.surface_set_name(out.get_surface_count() - 1, mesh.surface_get_name(s))
+	return out
+
+
+static func _disc_uvs(v: PackedVector3Array, index: PackedInt32Array) -> PackedVector2Array:
+	var tri: PackedInt32Array = index
+	if tri.is_empty():
+		tri = PackedInt32Array()
+		tri.resize(v.size())
+		for i: int in v.size():
+			tri[i] = i
+	var sums: Array[Vector3] = []
+	var counts: Array[int] = []
+	var owner: PackedInt32Array = PackedInt32Array()  # per triangle: its disc
+	for t: int in range(0, tri.size() - 2, 3):
+		var c: Vector3 = (v[tri[t]] + v[tri[t + 1]] + v[tri[t + 2]]) / 3.0
+		var found: int = -1
+		for d: int in sums.size():
+			if c.distance_to(sums[d] / float(counts[d])) < 0.5:
+				found = d
+				break
+		if found < 0:
+			sums.append(Vector3.ZERO)
+			counts.append(0)
+			found = sums.size() - 1
+		sums[found] += c
+		counts[found] += 1
+		owner.append(found)
+	var radius: PackedFloat32Array = PackedFloat32Array()
+	radius.resize(sums.size())
+	for t: int in owner.size():
+		var centre: Vector3 = sums[owner[t]] / float(counts[owner[t]])
+		for k: int in 3:
+			var p: Vector3 = v[tri[t * 3 + k]]
+			radius[owner[t]] = maxf(radius[owner[t]], Vector2(p.x - centre.x, p.z - centre.z).length())
+	var uv := PackedVector2Array()
+	uv.resize(v.size())
+	for t: int in owner.size():
+		var centre: Vector3 = sums[owner[t]] / float(counts[owner[t]])
+		var r: float = maxf(radius[owner[t]], 0.05)
+		for k: int in 3:
+			var vi: int = tri[t * 3 + k]
+			uv[vi] = Vector2(0.5 + 0.5 * (v[vi].x - centre.x) / r, 0.5 + 0.5 * (v[vi].z - centre.z) / r)
+	return uv
 
 
 ## Building GLBs ship LOD0, LOD1 and LOD2 as sibling nodes. Godot keeps all three visible unless a
@@ -380,11 +452,24 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
 		m.metallic_specular = 0.3
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if mat_name == "M_Manhole" or mat_name == "M_Grate":
+	if mat_name == "M_Manhole":
+		# Cast-iron cover drawn for the game (assets_src/world/manhole): a dark seat gap, a frame ring, a diamond tread and two
+		# lifting slots, mapped per disc by map_cover_uvs. The old flat colour with the asphalt normal read as a brown
+		# blob in daylight (Maslak, Yildirim). Neutral cool iron, a little darker than the asphalt, never a black hole.
+		m.albedo_color = Color(0.75, 0.75, 0.76)
+		m.albedo_texture = _tex(COVER_TEX)
+		m.normal_enabled = true
+		m.normal_texture = _tex(COVER_NORMAL)
+		m.normal_scale = 0.8
+		m.metallic = 0.0
+		m.roughness = 0.62
+		m.metallic_specular = 0.3
+		m.uv1_triplanar = false
+	elif mat_name == "M_Grate":
 		# Cast iron, not a mirror: the untextured slate-blue discs (metallic 0.3/0.6) took the sun and sky and read as
 		# pale beige, grey and blue blobs on the lane next to the car (ray pick, Taksim day, GPU run 20261204_032442).
 		# Dark worn iron with the asphalt grain sits in the road like a real cover, day and night, High and Low.
-		m.albedo_color = Color(0.17, 0.165, 0.16) if mat_name == "M_Manhole" else Color(0.12, 0.12, 0.122)  # 0.075 / 0.05 until 2026-12-14: black holes in the sunset road
+		m.albedo_color = Color(0.12, 0.12, 0.122)  # 0.05 until 2026-12-14: black holes in the sunset road
 		m.metallic = 0.0
 		m.roughness = 0.7
 		m.metallic_specular = 0.3
