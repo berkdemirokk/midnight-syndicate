@@ -43,6 +43,10 @@ const FORCED_NITRO_CURVATURE: float = 1.0  ## AI nitro allowed in any corner
 const ENV_BG: Color = Color(0.03, 0.04, 0.06)
 const ENV_AMBIENT: Color = Color(0.25, 0.28, 0.36)
 const ENV_AMBIENT_ENERGY: float = 0.5
+const KNOCKDOWN_SLOW_SCALE: float = 0.35  ## a knockdown: time scale and real seconds
+const KNOCKDOWN_SLOW_S: float = 0.45
+const FINISH_SLOW_SCALE: float = 0.4  ## crossing the line
+const FINISH_SLOW_S: float = 0.8
 const NEAR_MISS_NITRO: float = 0.06  ## share of the tank a close pass pays
 const RAIN_DB: float = -20.0
 const TURNED_SPEED_KMH: float = 80.0
@@ -148,6 +152,8 @@ var _results_up: bool = false  ## results overlay showing: mirror off, HUD hidde
 var _coach: OnboardingHints = null  ## guided first race (ui/hud/onboarding_hints.gd); null when it does not apply
 var _thermal: ThermalGuard = null  ## thermal step-down monitor (core/thermal_guard.gd)
 var _pursuit_busted: bool = false  ## police caught the player: no result, no reward
+var _slip: Slipstream = null  ## draft push and its HUD sign
+var _slow_mo: SlowMo = null  ## race moments' slow motion (knockdown, finish); lives under the World
 var _stuck_t: float = 0.0  ## seconds the player has been wedged (see _check_stuck)
 var _turned_t: float = 0.0  ## seconds the player has faced backwards at low speed
 var stuck_resets: int = 0  ## automatic recoveries this race (wedged or pinned); not hidden, read by tests and the career bot
@@ -181,6 +187,8 @@ func _process(delta: float) -> void:
 		cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	if race == null:
 		return
+	if hud != null:
+		hud.set_slipstream(_slip.fill if is_instance_valid(_slip) else 0.0)
 	if _post_fx != null and player != null:
 		_post_fx.set_speed(player.speed_kmh, player.nitro_active)
 	if player != null:
@@ -314,6 +322,8 @@ func retry() -> void:
 		_touch.queue_free()
 		_touch = null
 	race = null
+	_slip = null
+	_slow_mo = null
 	player = null
 	player_ai = null
 	camera = null
@@ -500,6 +510,7 @@ func _build_race() -> void:
 	_setup_player_driver()
 	_make_camera()
 	_make_near_miss()
+	_make_moments()
 	_apply_reflection()
 	race.race_started.connect(_on_race_started)
 	race.countdown_tick.connect(_on_countdown_tick)
@@ -867,6 +878,39 @@ func _make_near_miss() -> void:
 		rivals.append(t)
 	nm.setup(player, rivals, camera, race)
 	nm.near_miss.connect(_on_near_miss)
+
+
+## Race moments (race/knockdown.gd, slipstream.gd, slow_mo.gd). Never online, never in a pursuit (police are not rivals).
+func _make_moments() -> void:
+	_slow_mo = SlowMo.new()
+	_slow_mo.name = "SlowMo"
+	_world.add_child(_slow_mo)
+	if config_used.net_hold_grid:
+		return
+	var rivals: Array[ArcadeCar] = []
+	for c: ArcadeCar in cars:
+		if c != player:
+			rivals.append(c)
+	var slip := Slipstream.new()
+	slip.name = "Slipstream"
+	_world.add_child(slip)
+	slip.setup(player, rivals, race)
+	_slip = slip
+	if config_used.pursuit:
+		return
+	var kd := Knockdown.new()
+	kd.name = "Knockdown"
+	_world.add_child(kd)
+	kd.setup(player, rivals, track, race)
+	kd.knocked_down.connect(_on_knockdown)
+
+
+## The player flattened a rival: its name on the call-out band, then a short slow motion.
+func _on_knockdown(rival: ArcadeCar, _contact: Vector3) -> void:
+	var i: int = cars.find(rival)
+	var who: String = _names[i] if i >= 0 and i < _names.size() else I18n.t("hud.rival")
+	hud.show_moment(I18n.t("hud.knockdown") % who.to_upper())
+	_slow_mo.trigger(KNOCKDOWN_SLOW_SCALE, KNOCKDOWN_SLOW_S)
 
 
 ## A close pass pays a little nitro; the HUD says so.
@@ -1303,6 +1347,8 @@ func _on_player_crossed(_total_time: float) -> void:
 		return
 	_pulse()
 	UiSounds.finish()
+	if _slow_mo != null:
+		_slow_mo.trigger(FINISH_SLOW_SCALE, FINISH_SLOW_S, 0.25, true)  # the place is already large on the HUD
 
 
 func _on_race_finished(results: Array[Dictionary]) -> void:
