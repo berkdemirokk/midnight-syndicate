@@ -19,7 +19,7 @@ const SHADER: Shader = preload("res://world/istanbul_nisantasi/ns_facade.gdshade
 ## car showroom and the plain apartman blocks read as another district on the Belle Epoque boulevard).
 @export var aliases: Dictionary = {}
 ## Sunset: the trim stone in shade read brown next to the Bogaz fronts; lighter and a little cooler = pale limestone (not on Low: no sun shadows there, the fronts are sunlit).
-const SUNSET_STONE: Vector3 = Vector3(1.22, 1.26, 1.36)
+const SUNSET_STONE: Vector3 = Vector3(1.2, 1.27, 1.38)
 ## Night look (ns_kit is shared with Taksim: its defaults are the old values, Nisantasi sets its own in the track scene).
 @export var wash_strength: float = 0.5   ## in-ground uplight on the pier feet
 @export var window_emission: float = 2.6

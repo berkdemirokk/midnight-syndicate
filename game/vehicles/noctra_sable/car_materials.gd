@@ -81,8 +81,8 @@ const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation fr
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
 ## Kagero, the starter car (2026-12-14): its whole rear tread stands below the bumper in the race view. With the shared tint
 ## over the dark tyre picture (0.023 linear) the rubber kept 0.0025, the tone of the shadow under the car: no tyre at all.
-## At 1.2 the garage lamps turned it as light as the rim.
-const TIRE_ALBEDO_KAGERO: Color = Color(0.95, 0.95, 0.96)
+## At 1.2 the garage lamps turned it as light as the rim, at 0.95 still dusty grey.
+const TIRE_ALBEDO_KAGERO: Color = Color(0.62, 0.62, 0.63)
 const TIRE_FILL_KAGERO: float = 0.9  ## the tyre picture as a faint glow (0.02 linear): in the race the treads stand in the car's own contact shadow and were exact black
 const TIRE_SPECULAR: float = 0.3  ## faint sidewall sheen (0.25 until 2026-12-14)
 const TRIM_ROUGHNESS: float = 0.42  ## satin black plastic
