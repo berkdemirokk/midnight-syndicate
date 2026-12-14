@@ -48,14 +48,18 @@ func goto(scene_path: String, params: Dictionary = {}) -> void:
 		return
 	_busy = true
 	_params = params.duplicate()
-	if _fade_enabled:
+	# One loading picture from the menu to the grid: plain black in front of the loading screen, and no fade behind it, because
+	# the race scene opens on the same picture (RaceWarmup).
+	var fade: bool = _fade_enabled and not get_tree().current_scene is LoadingScreen
+	var with_card: bool = scene_path != LoadingScreen.SCENE
+	if fade:
 		if _card != null and _card.has_method("show_for"):
 			_card.call("show_for", params)
-		await _fade(1.0)
+		await _fade(1.0, with_card)
 	if await _change(scene_path):
 		await get_tree().scene_changed
-		if _fade_enabled:
-			await _fade(0.0)
+		if fade:
+			await _fade(0.0, with_card)
 	_busy = false
 
 
@@ -114,12 +118,12 @@ func _on_tree_scene_changed() -> void:
 	scene_changed.emit(current_path)
 
 
-func _fade(alpha: float) -> void:
+func _fade(alpha: float, with_card: bool) -> void:
 	if fade_seconds <= 0.0:
 		return
 	var tw: Tween = create_tween()
 	tw.tween_property(_rect, "color:a", alpha, fade_seconds)
-	if _card != null:
+	if _card != null and with_card:
 		_card.visible = true
 		tw.parallel().tween_property(_card, "modulate:a", alpha, fade_seconds)
 	await tw.finished

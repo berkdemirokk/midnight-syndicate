@@ -59,7 +59,8 @@ var _rig: Node3D = null
 var _lamps: Array = []
 var _card: CanvasLayer = null
 var _canvas_ghost: CanvasLayer = null  ## draw commands hidden under the card (_add_canvas_ghost)
-var _fill: ColorRect = null  ## progress bar on the card
+var _screen: LoadingScreen = null  ## the loading screen's picture on the card; its bar shows the jobs
+var _from: float = 0.0  ## of the bar, filled by the loading screen before the race scene opened
 var _job: int = 0
 var _job_s: PackedFloat32Array = PackedFloat32Array()  ## route offset of each job
 var _job_lat: PackedFloat32Array = PackedFloat32Array()  ## lateral offset of each job (0 on the centre line)
@@ -247,46 +248,25 @@ class CanvasGhost extends Control:
 		draw_string_outline(ThemeDB.fallback_font, Vector2(22, 31), "1", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, 2, Color.BLACK)
 
 
-## The ~4 s of pipeline compiling keep the picture of the loading screen (ui/menus/loading_screen.gd) up: the event's key
-## art, its name, "preparing track" and the same full-width bar at the bottom. Black behind it for a race without an event.
+## The ~4 s of pipeline compiling keep the loading screen up: the same card with the same tip, and its bar goes on from where
+## the load left it. Until 2026-12-14 this was a second card with another title and a bar that started again from zero.
 func _build_card_text() -> void:
-	var cfg: Object = _scene.get("config_used") as Object if _scene != null else null
-	var ev_id: String = str(cfg.get("event_id")) if cfg != null else ""
-	_card.add_child(load("res://ui/menus/loading_card.gd").key_art(ev_id if not EventCatalog.find(ev_id).is_empty() else "", true))
-	var ins: Vector4 = MSTheme.safe_insets()
-	var edge: float = MSTheme.px(MSTheme.SP_3XL)
-	var col := VBoxContainer.new()
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	col.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	col.offset_left = ins.x + edge
-	col.offset_right = -(ins.z + edge)
-	col.offset_bottom = -(ins.w + MSTheme.px(MSTheme.SP_2XL))
-	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
-	var title: String = I18n.t(EventCatalog.name_key(ev_id)) if ev_id != "" and I18n.has_key(EventCatalog.name_key(ev_id)) else ""
-	if title != "":
-		col.add_child(MSTheme.make_label(title, "slant", MSTheme.px(MSTheme.TYPE_HERO), MSTheme.TEXT, true))
-	col.add_child(MSTheme.make_label(I18n.t("common.preparing_track"), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.TITANIUM, true))
-	var track := ColorRect.new()
-	track.color = MSTheme.GRAPHITE_3
-	track.custom_minimum_size = Vector2(0.0, MSTheme.px(LoadingScreen.BAR_H_PX))
-	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(track)
-	_fill = ColorRect.new()
-	_fill.color = MSTheme.ACCENT
-	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fill.anchor_right = 0.0
-	track.add_child(_fill)
-	_card.add_child(col)
+	var cfg: RaceConfig = _scene.get("config_used") as RaceConfig if _scene != null else null
+	if cfg == null:
+		return
+	_from = LoadingScreen.warmup_from
+	LoadingScreen.warmup_from = 0.0
+	_screen = LoadingScreen.new()
+	_screen.configure("", {RaceScene.CONFIG_PARAM: cfg}, LoadingScreen.last_tip)
+	_card.add_child(_screen)
 
 
 func _process(delta: float) -> void:
 	if finished:
 		return
 	elapsed_s += delta
-	if _fill != null and not _job_s.is_empty():
-		_fill.anchor_right = clampf(float(_job) / float(_job_s.size()), 0.0, 1.0)
+	if _screen != null and not _job_s.is_empty():
+		_screen.set_progress(lerpf(_from, 1.0, float(_job) / float(_job_s.size())))
 	if _scene != null:
 		_scene.set("_grid_t", HOLD_VALUE)
 	if _job >= _job_s.size() or elapsed_s > guard_s:

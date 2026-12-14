@@ -16,6 +16,9 @@ const EVENT_PX: int = 36  ## event + car line, quieter than the hero
 const BAR_H_PX: float = 10.0  ## thick red progress bar (UI_SYSTEM: at least px(8))
 const SCRIM_TOP: float = 0.38  ## the bottom scrim starts this far down the screen
 const TIP_W_PX: float = 1500.0
+const LOAD_SHARE: float = 0.4  ## of the bar for a race: RaceWarmup puts the same card up in the race scene and fills the rest
+static var warmup_from: float = 0.0  ## where that card's bar starts; set at the hand-over, 0 for a race opened without this screen
+static var last_tip: int = 0  ## and the tip it goes on showing
 
 var _target: String = ""
 var _next: Dictionary = {}
@@ -23,6 +26,7 @@ var _tip: int = 0
 var _progress: float = 0.0
 var _elapsed: float = 0.0
 var _done: bool = false
+var _share: float = 1.0  ## of the bar that the load fills
 var _packed: PackedScene = null  ## the loaded target, held until Router's change_scene_to_file finds it in the cache
 var _track_path: String = ""  ## the race's track scene, loading on the worker next to the target ("" = none)
 var _bar: LoadingBar
@@ -61,6 +65,7 @@ func _ready() -> void:
 		_tip = int(p.get(TIP_KEY, -1))
 	if _tip < 0:
 		_tip = randi() % TIP_COUNT
+	last_tip = _tip
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -70,6 +75,7 @@ func _ready() -> void:
 	_build()
 	if _target.is_empty():
 		return
+	_share = LOAD_SHARE if cfg != null else 1.0
 	PipelineWarmup.run(self)  ## first-use draws while the card is up
 	var err: Error = ResourceLoader.load_threaded_request(_target)
 	if err != OK:
@@ -169,7 +175,8 @@ func _build() -> void:
 	_bar.custom_minimum_size = Vector2(0.0, MSTheme.px(BAR_H_PX))
 	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(_bar)
-	MSTheme.stagger([_track, line, _tip_label, meta, _bar])
+	if not _target.is_empty():  # the race's warm-up card goes on from this picture: no second entrance
+		MSTheme.stagger([_track, line, _tip_label, meta, _bar])
 
 
 ## The player's car on this card: the race config's car when it is a catalog car, else the selected one.
@@ -215,7 +222,7 @@ func _process(delta: float) -> void:
 		var tprog: Array = []
 		track_busy = ResourceLoader.load_threaded_get_status(_track_path, tprog) == ResourceLoader.THREAD_LOAD_IN_PROGRESS
 		p = 0.5 * (p + (float(tprog[0]) if not tprog.is_empty() else 1.0))
-	set_progress(maxf(p, _progress))
+	set_progress(maxf(p * _share, _progress))
 	var loaded: bool = status == ResourceLoader.THREAD_LOAD_LOADED and not track_busy and _elapsed >= MIN_SHOW_S
 	var failed: bool = status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE
 	# Router ignores goto() while it is still fading this card in (a long first frame can outrun the fade).
@@ -228,7 +235,8 @@ func _finish() -> void:
 	if _done:
 		return
 	_done = true
-	set_progress(1.0)
+	set_progress(_share)
+	warmup_from = _share if _share < 1.0 else 0.0
 	if ResourceLoader.load_threaded_get_status(_target) == ResourceLoader.THREAD_LOAD_LOADED:
 		_packed = ResourceLoader.load_threaded_get(_target) as PackedScene  # releases the loader task; without it the scene stays pinned
 	if not _track_path.is_empty() and ResourceLoader.load_threaded_get_status(_track_path) == ResourceLoader.THREAD_LOAD_LOADED:

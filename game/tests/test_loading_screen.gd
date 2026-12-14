@@ -54,7 +54,9 @@ func test_threaded_load_of_a_real_race_scene_hands_over_to_the_router_target() -
 	check(calls.size() == 1 and calls[0][0] == RACE, "the card hands over to the race scene exactly once")
 	if calls.size() == 1:
 		check(((calls[0][1] as Dictionary)[RaceScene.CONFIG_PARAM] as RaceConfig) == cfg, "the race config reaches the race scene")
-	check(is_equal_approx(float(card.get("_progress")), 1.0), "the bar reads 100 percent at hand-over")
+	check(is_equal_approx(float(card.get("_progress")), LoadingScreen.LOAD_SHARE), "the bar stands at the load's share at hand-over: the race's warm-up fills the rest")
+	check(is_equal_approx(LoadingScreen.warmup_from, LoadingScreen.LOAD_SHARE), "the warm-up card goes on from there")
+	LoadingScreen.warmup_from = 0.0
 	check(float(card.get("_elapsed")) >= LoadingScreen.MIN_SHOW_S, "the card stays up at least MIN_SHOW_S")
 	check(card.get("_packed") is PackedScene, "the race scene came from the thread load")
 	check(ResourceLoader.load_threaded_get_status(RACE) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "the loader task was released")

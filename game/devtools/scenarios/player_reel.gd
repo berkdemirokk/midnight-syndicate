@@ -6,7 +6,8 @@ extends "res://devtools/capture_scenario.gd"
 ##   godot --path game --audio-driver Dummy --resolution 1600x738 --position 20000,0 --fixed-fps 60 --write-movie <dir>/reel.avi
 ##         res://devtools/capture_boot.tscn -- --capture=player_reel --camview=near --with-audio --lang=tr --timeout=600
 ## --with-audio only puts the sound into the film: the movie writer mixes on the dummy driver, the speakers stay silent.
-## Prints "PLAYER_REEL <part> frame <n>" at every cut (n / fps is the second in the film).
+## Prints "PLAYER_REEL <part> frame <n>" at every cut (n / fps is the second in the film). --stop=<s> ends the film that
+## long after the first GO.
 
 const SAVE: String = "user://player_reel.json"
 const EVENTS: PackedStringArray = ["ortakoy_night", "wharf_sprint"]
@@ -17,6 +18,11 @@ const GUARD_S: float = 240.0  ## game seconds one race may take
 
 func run() -> void:
 	tree.auto_accept_quit = false
+	Router._fade_enabled = true  # captures switch the fades off; the film shows what a player sees
+	var stop: float = 0.0
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--stop="):
+			stop = a.trim_prefix("--stop=").to_float()
 	for ext: String in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(SAVE + ext):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + ext))
@@ -28,7 +34,10 @@ func run() -> void:
 	first.set_step(OnboardingScreen.STEP_CONTROLS)
 	await cap.wait_seconds(2.0)
 	GameState.set_onboarded()
-	await _race(EVENTS[0], 0.0)
+	await _race(EVENTS[0], stop)
+	if stop > 0.0:
+		await cap.shot("player_reel_end")
+		return
 	_mark("menu")
 	await _open("res://ui/menus/main_menu.tscn")
 	await cap.wait_seconds(4.5)

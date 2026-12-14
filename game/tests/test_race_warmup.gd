@@ -18,6 +18,7 @@ class StubScene extends Node:
 	var cars: Array = []
 	var player: Node3D = null
 	var camera: Camera3D = null
+	var config_used: RaceConfig = null
 
 
 func test_plan_covers_route_and_respects_cap() -> void:
@@ -90,6 +91,26 @@ func test_runs_every_job_holds_and_frees() -> void:
 	check(scene._grid_t >= 0.0 and scene._grid_t <= RaceScene.GRID_BEAT_S - RaceWarmup.MIN_BEAT_S + 0.001, "grid timer released with a bounded credit, got %f" % scene._grid_t)
 	check(Engine.max_fps == cap, "frame cap restored")
 	check(host.get_node_or_null("RaceWarmup") == null, "no warm-up node left under the host")
+	await cleanup([host])
+
+
+func test_card_goes_on_from_the_loading_screen() -> void:
+	var host: Node = add(Node.new())
+	var track := StubTrack.new()
+	host.add_child(track)
+	var scene := StubScene.new()
+	scene.config_used = EventCatalog.config_for("maslak_sprint")
+	host.add_child(scene)
+	LoadingScreen.warmup_from = LoadingScreen.LOAD_SHARE
+	LoadingScreen.last_tip = 3
+	var w: RaceWarmup = RaceWarmup.start(host, track, scene)
+	await frames(2)
+	var card: LoadingScreen = w._screen
+	check(card != null and (card.get("_track") as Label).text == I18n.t("place.maslak"), "the warm-up shows the loading screen's card")
+	check((card.get("_tip_label") as Label).text == I18n.t("menu.tip_4"), "with the same tip")
+	var p: float = float(card.get("_progress"))
+	check(p >= LoadingScreen.LOAD_SHARE and p < 0.6, "the bar goes on from the load's share, got %.2f" % p)
+	check(is_zero_approx(LoadingScreen.warmup_from), "the next race opened without a loading screen starts from zero")
 	await cleanup([host])
 
 
