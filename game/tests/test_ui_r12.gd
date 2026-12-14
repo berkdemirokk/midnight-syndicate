@@ -224,6 +224,29 @@ func test_hud_frame_scales_on_phone_and_stays_inside_screen() -> void:
 	_end()
 
 
+## Between the loading screen and the first lamp the gauges stay away; GO brings them.
+func test_hud_waits_for_the_countdown() -> void:
+	_begin(false)
+	var race = load(MOCK_RACE).new()
+	var car := ArcadeCar.new()
+	race.rivals.append(car)
+	var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+	await frames(2)
+	hud.bind(car, race, null)
+	await frames(2)
+	var normal: int = hud.draw_count()
+	hud.wait_for_countdown()
+	await frames(2)
+	check(hud.draw_count() < normal, "gauges on screen before the countdown (%d draws, %d in the race)" % [hud.draw_count(), normal])
+	race.countdown_tick.emit(0)
+	await frames(2)
+	check(hud.get("_intro") == false, "GO did not bring the gauges")
+	race.free()
+	car.free()
+	await cleanup([hud])
+	_end()
+
+
 ## The countdown is a start gantry now: one lamp per second over a rule that fills with them, GO green with a
 ## burst, then the whole thing fades. The race HUD steps aside for it and comes back at GO.
 func test_countdown_gantry_lights_rule_and_go() -> void:

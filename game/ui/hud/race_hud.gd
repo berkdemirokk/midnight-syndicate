@@ -173,7 +173,7 @@ var _cd_total: int = 3  ## seconds of the countdown, from its first tick
 var _cd_step: int = 0  ## lamps lit: one per elapsed second
 var _cd_t: float = 0.0  ## time since the last tick: lamp breathing and the rule fill
 var _go_t: float = -1.0  ## time since GO, -1 before it: drives the burst and the fade
-var _intro: bool = false  ## countdown running: the race HUD keeps out of its way
+var _intro: bool = false  ## countdown running, or about to: the race HUD keeps out of its way
 var _gear_flash: float = 0.0  ## 1 at a gear change, decays: the gear box flashes red
 var _drive_gear_seen: int = -2  ## the drive gear the flash last saw: a readout-only step does not flash
 var _pos_flash: float = 0.0  ## 1 when the place changed, decays: a blade beside the position in GO (gained) or DANGER (lost)
@@ -757,6 +757,11 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 		if c != car:
 			_rivals.append(c)
 	_setup_minimap()
+
+
+## The beat between the loading screen and the first lamp: the gauges came up for half a second there and went again.
+func wait_for_countdown() -> void:
+	_intro = true
 
 
 func get_readout() -> Dictionary:
