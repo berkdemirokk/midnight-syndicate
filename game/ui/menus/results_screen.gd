@@ -1094,6 +1094,8 @@ func _paint_board(c: Control) -> void:
 	# Pass 1: rects, textures.
 	if _over_race:
 		_race_shade(c, c.size, maxf(rows_end, _xp_tag.pos.y + _xp_tag.height()))
+		# a white ferry sailing behind the standings wiped the header row out (film of 2026-12-14)
+		c.draw_rect(Rect2(table.position, Vector2(table.size.x, rows_end - table.position.y)).grow(MSTheme.GRID_PX), MSTheme.tint(MSTheme.BG, 0.5))
 	else:
 		c.draw_rect(Rect2(Vector2.ZERO, c.size), MSTheme.tint(MSTheme.BG, DIM_A))
 	if car_rect.size.x > 0.0:
