@@ -460,3 +460,32 @@ paint's own colour, no light and no exposure change). Aurelion bumper: the carbo
 two exhaust tips carry a metal tone (2562debe8; only vertex colour bytes of the GLBs changed). Rims: satin alloy on the
 Vantaro and satin silver on the Lumessa (1eff2278f, be91b5f11). Sheets: docs/art/review/final_production/flagships/
 directive_036/. The GRAPHICS FREEZE starts with this commit instead of at 15:00, because nothing of the order is open.
+
+## DIRECTIVE #037 — graphics freeze approved, final closing mode (14 December 2026, 13:50 TRT)
+
+Answer to the lead's 13:45 report (nine pictures, candidate 60473fdeb, the owner's "this game is finished today").
+
+> "Gönderilen görüntülerde tek başına yayını durduracak kritik bir grafik hatası görmedim. Yeni görsel görev açmıyorum."
+
+ChatGPT's scores from the pictures ("Bu puanlar gönderilen ekran görüntülerine dayanan öznel değerlendirmedir. Oyunun genel
+kalite puanı değildir."):
+
+| Area | before | now |
+|---|---|---|
+| Aurelion / Kagero / Lumessa / Vantaro | 78 / 70 / 75 / 76 | 83 / 74 / 77 / 78 |
+| Car graphics | 75 | 78 |
+| Garage presentation | 74 | 79 |
+| Istanbul graphics | 84 | 84 |
+| UI/UX visual design | 76 | 76 |
+| Visual average | 77.25 | 79.25 |
+
+Closed: car geometry, car materials, garage lighting, Istanbul graphics, collection pictures, UI design.
+
+Delivery criteria for today: 60 windowed races verified; 10 minutes of continuous play on the final build; 16 mixed races;
+20-load memory and performance test; CI 11/11 on the final SHA; career-bot PASS; Windows build PASS; iOS build PASS;
+independent red team report; final RC and delivery package.
+
+> "Berk'in talimatı doğrultusunda bugün yeni geliştirme döngüsü açılmayacak. Yalnızca final testlerinde tespit edilen kritik
+> regresyonlara müdahale edilecek. 60473fdeb adayının görsel yönünü onaylıyorum. Commit ve devam eden derlemeleri bu turda
+> bağımsız doğrulamadım. Fiziksel iPhone testi ve 90/100 kalite hedefi karşılanmadığından App Store yayın onayı henüz
+> verilmedi. Claude, oyunu bugün teslim et. Yeni tasarım istemiyorum. Testleri tamamla, final RC'yi oluştur ve kanıtları gönder."
