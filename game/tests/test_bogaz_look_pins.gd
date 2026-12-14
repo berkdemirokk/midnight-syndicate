@@ -152,3 +152,18 @@ func test_sunset_bounce_only_at_sunset() -> void:
 		lm.set_night(float(pair[0]))
 		check(is_equal_approx(lm.bounce_level(), float(pair[1])), "landmark bounce at night level %s is %s, got %s" % [pair[0], pair[1], lm.bounce_level()])
 	lm.free()
+
+
+## The player's soft beam quad on the road: one at night, none by day or outside a race.
+func test_beam_pool_at_night_only() -> void:
+	for c: Array in [["night", 1], ["day", 0], ["sunset", 0]]:
+		var race := FakeRace.new()
+		race.tod = TimeOfDay.preset(c[0])
+		race.config_used = RaceConfig.new()
+		race.config_used.track_scene = BOGAZ
+		var lamps := Headlights.new()
+		race.add_child(lamps)
+		add(race)
+		var n: int = lamps.find_children("BeamPool", "MeshInstance3D", true, false).size()
+		check(n == int(c[1]), "%s: %d beam quads on the road, expected %d" % [c[0], n, c[1]])
+		race.free()

@@ -30687,8 +30687,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 3349715,
-      "sha256": "6514caee1e17a6ac3191038eee6712a77f07a59633627c0c700f9a8dbcbb9f92",
+      "bytes": 3284659,
+      "sha256": "fe861965afe56156d734bb68e652c2adbce5d4deae709f48c689a913048ffb73",
       "test_result": "pass",
       "added": "2026-12-14",
       "notes": "Sixteen photo spectators for the pavements of Taksim, Yildirim and Nisantasi (taksim_crowd.gdshader): the eleven people of event_photo_crowd_cards_atlas, mirrored and re-dressed in other colours by assets_src/ai_generated/chatgpt/build_crowd_variants.py. Until 2026-12-14 an impostor atlas of the vinish.dev low-poly people"

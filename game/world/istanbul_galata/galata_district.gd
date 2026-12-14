@@ -139,8 +139,9 @@ static func _sink_rails(track: Node) -> void:
 				if m != null and m.resource_name == "M_Rail":
 					var steel := m.duplicate() as StandardMaterial3D
 					steel.albedo_color = RAIL_STEEL
-					steel.metallic = 0.2
-					steel.roughness = 0.6
+					steel.metallic = 0.0
+					steel.metallic_specular = 0.15
+					steel.roughness = 0.7
 					copy.surface_set_material(i, steel)
 			dark[mesh] = copy
 		if dark.has(mesh):
