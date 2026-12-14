@@ -45,6 +45,12 @@ release, P2 can ship documented. The red team's own list is in RED_TEAM_REPORT.m
 - Ironclad: the chrome bumper clips white and the lamps are flat discs in the garage front view.
 - Saved games keep the rim colour they were saved with, so a car that was painted before today does not get the new satin
   rim by itself.
+- **Low preset: rivals look crumpled between 12 and 28 m (P2).** From 12 m on, Low draws a rival with its LOD2 model (about
+  6,600 triangles); tail panels are folded and bumpers are missing, worst on the Blackridge Stampede
+  (`cars/low_preset_rival_lods.jpg`). Not new: the distance dates from early December and was chosen for the phone budget.
+  Keeping LOD1 to 20 m would fix the picture and costs about 13,700 triangles and 2 draw calls per rival in that band
+  (four cars at 13 m: 26,223 against 81,086 triangles). That cost was never measured on a phone, so it was not changed in
+  the freeze. Low is the start setting of the iPhone 15 (not the Pro models) and older.
 - LOD1 and LOD3 of the Kagero and LOD0 of the Lumessa contain a few degenerate triangles (no visible effect found).
 
 ## Garage and menus
