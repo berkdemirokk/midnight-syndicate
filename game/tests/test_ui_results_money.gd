@@ -62,7 +62,7 @@ func test_standalone_results_keeps_backdrop_and_race_flag_is_off() -> void:
 	add(screen)
 	await frames(2)
 	check(screen.get("_over_race") == false, "standalone results is not over a race")
-	check(is_equal_approx(screen.get("_dim_alpha"), 0.84), "standalone dim keeps the full 0.84")
+	check(is_equal_approx(ResultsScreen.DIM_A, 0.84), "standalone dim keeps the full 0.84")
 	var has_backdrop: bool = false
 	for ch: Node in screen.get_children():
 		has_backdrop = has_backdrop or ch is MenuBackdrop

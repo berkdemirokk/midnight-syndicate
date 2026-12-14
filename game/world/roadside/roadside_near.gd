@@ -201,7 +201,7 @@ func _place_stud(b: CityBuilder, space: PhysicsDirectSpaceState3D, s: float, sid
 	var top: float = _down(b, space, (k["p"] as Vector2) + out * (KERB_TOP_M * 0.55), float(k["y"]))
 	if is_nan(road) or is_nan(top) or top - road < KERB_STEP_RANGE.x or top - road > KERB_STEP_RANGE.y:
 		return  # studs only along a real kerb (not across a junction mouth or a cobbled square)
-	var fwd2 := Vector2(-out.y, out.x) * float(side)  # along the lap
+	var fwd2 := Vector2(-out.y, out.x)  # along the kerb; never turned by side: that mirrored the left studs inside out
 	var y: float = road + STUD_SIZE.y * 0.5 - 0.004
 	var basis := Basis(Vector3(out.x, 0.0, out.y) * STUD_SIZE.x, Vector3.UP * STUD_SIZE.y, Vector3(fwd2.x, 0.0, fwd2.y) * STUD_SIZE.z)
 	var xf := Transform3D(basis, Vector3(p.x, y, p.y))
@@ -242,11 +242,13 @@ static func _box(pa: Vector3, pc: Vector3, out: Vector2, lat0: float, lat1: floa
 	if up.y < 0.0:
 		up = -up
 	var x: Vector3 = up.cross(along).normalized()
-	if x.dot(o3) < 0.0:
+	var z: Vector3 = along
+	if x.dot(o3) < 0.0:  # turn both axes: a mirrored box is drawn inside out (a MultiMesh does not flip culling per instance)
 		x = -x
+		z = -along
 	var w: float = lat1 - lat0
 	var centre: Vector3 = (pa + pc) * 0.5 + x * (lat0 + w * 0.5) + up * (y0 + h * 0.5)
-	return Transform3D(Basis(x * w, up * h, along), centre)
+	return Transform3D(Basis(x * w, up * h, z), centre)
 
 
 ## True when p (builder space) lies in the corridor of another stretch of the circuit at about the same height.

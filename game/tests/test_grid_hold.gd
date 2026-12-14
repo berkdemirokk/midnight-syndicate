@@ -48,6 +48,9 @@ func test_dolapdere_grid_holds_lanes_and_the_stand_in_launches_perfect() -> void
 		for car: ArcadeCar in scene.cars:
 			worst = maxf(worst, absf(scene.track.get_lateral_offset(car.global_position) - float(grid_lat[car])))
 		metric("grid_hold_worst_lane_drift_m", snappedf(worst, 0.01))
+		var dot: float = (scene.hud.get("_minimap").get("_dot_t") as PackedFloat32Array)[0]
+		var here: float = scene.track.get_progress(scene.player.global_position) / scene.track.length
+		check(absf(wrapf(dot - here, -0.5, 0.5)) < 0.01, "the minimap arrow stands at %.3f of the loop, the car at %.3f" % [dot, here])
 		check(worst <= MAX_LANE_DRIFT_M, "a car left its grid lane by %.2f m in the first %.1f s (limit %.1f)" % [worst, HOLD_WATCH_S, MAX_LANE_DRIFT_M])
 	await cleanup([scene])
 	GameState.open_profile(old_path)

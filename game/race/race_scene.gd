@@ -22,6 +22,7 @@ const DEV_WATERMARK: String = "DEV TRACK"
 const WATERMARK_PX: int = 180
 const WATERMARK_ALPHA: float = 0.22  ## low enough to read the HUD through it, high enough to never be missed
 const OVERLAY_LAYER: int = 20  ## above the HUD layer
+const FINISH_SHIFT_M: float = -1.25  ## finish orbit: the car stands right of centre, the reward numbers (ResultsIntro) left of it
 const AI_NAME: String = "AIDriver"
 const STUCK_SPEED_KMH: float = 5.0  ## auto-recovery: below this speed with no pedal held the player counts as wedged
 const STUCK_RESET_S: float = 3.0  ## ...and after this long wedged reset_player() puts the car back on the racing line
@@ -1255,6 +1256,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 		player_ai.set_racing(false)
 	if camera != null:
 		camera.start_finish_orbit()  # slow cinematic orbit behind the results screen
+		camera.h_offset = FINISH_SHIFT_M
 	if recorder != null:
 		recorder.stop()
 	results_screen.set_replay_enabled(recorder != null and recorder.has_data())

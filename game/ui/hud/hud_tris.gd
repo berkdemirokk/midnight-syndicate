@@ -52,6 +52,27 @@ func circle(centre: Vector2, radius: float, col: Color) -> void:
 	convex(pts, col)
 
 
+## A soft radial pool: rings of vertices whose alpha falls smoothly from the centre to nothing at the rim. The dark behind
+## the countdown and the finish banner was nine stacked flat ellipses; their rims read as onion rings on a bright sky.
+func pool(centre: Vector2, radii: Vector2, col: Color, rings: int = 8, segments: int = 48) -> void:
+	var hub: int = _vert(centre, col)
+	var prev: int = -1
+	for r: int in range(1, rings + 1):
+		var k: float = float(r) / float(rings)
+		var c := Color(col.r, col.g, col.b, col.a * (1.0 - smoothstep(0.0, 1.0, k)))
+		var base: int = points.size()
+		for i: int in segments:
+			var a: float = TAU * float(i) / float(segments)
+			_vert(centre + Vector2(cos(a) * radii.x, sin(a) * radii.y) * k, c)
+		for i: int in segments:
+			var j: int = (i + 1) % segments
+			if prev < 0:
+				_tri(hub, base + i, base + j)
+			else:
+				_quad(prev + i, base + i, base + j, prev + j)
+		prev = base
+
+
 ## An axis-aligned ellipse: a circle with independent x and y radii. Stacked with falling alpha it makes a soft
 ## radial pool (a vignette behind the countdown) out of the same one-draw triangle pass.
 func ellipse(centre: Vector2, radii: Vector2, col: Color, segments: int = CIRCLE_SEGMENTS) -> void:

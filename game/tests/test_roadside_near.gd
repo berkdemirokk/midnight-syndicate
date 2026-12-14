@@ -40,8 +40,10 @@ func test_roadside_near_tracks() -> void:
 		var painted: float = 0.0
 		var worst_off_kerb: float = 0.0
 		var worst_inside: float = -INF
+		var mirrored: int = 0
 		for rec: Dictionary in rn.records:
 			var xf: Transform3D = rec["xf"]
+			mirrored += 1 if xf.basis.determinant() <= 0.0 else 0
 			if rec["kind"] == "kerb":
 				painted += xf.basis.z.length()
 			# Distance of the instance centre from its own kerb line, across the road.
@@ -68,6 +70,7 @@ func test_roadside_near_tracks() -> void:
 		else:
 			check(int(rn.counts["barrier"]) < int(rn.counts["kerb"]) / 50, "%s: no barrier panels on a street without an edge barrier (%d)" % [key, rn.counts["barrier"]])
 		check(worst_off_kerb < 0.9, "%s: every near reference within 0.9 m of its kerb line (worst %.2f m)" % [key, worst_off_kerb])
+		check(mirrored == 0, "%s: %d boxes are mirrored, so only their inner faces are drawn" % [key, mirrored])
 		check(worst_inside < 0.03, "%s: no paint on the road side of the kerb face (worst %.3f m)" % [key, worst_inside])
 		# Nearer the racing line than the bollards: median distance from the racing line, the planner's own stats.
 		var rr := RoadsideRhythm.new()

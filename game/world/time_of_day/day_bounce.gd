@@ -11,11 +11,14 @@ const KERB_W: float = 1.0  ## m: width of the strip along a kerb
 const KERB_STEP: float = 4.0  ## m between kerb strips
 const SAMPLE_M: float = 8.0  ## m between track samples used for the nearest-road lookup
 const FRONT_MAX_M: float = 24.0  ## a frontage farther than this from the road gets no strip
-const LIFT: float = 0.03  ## m above the road height, so strips never z-fight the ground
+const PIECE_M: float = 4.0  ## a frontage strip is laid in pieces of about this length
+const LIFT: float = 0.03  ## m above the ground (the road at a kerb, the house's foot at a frontage), against z-fighting
 const FILL_COLOUR: Color = Color(1.0, 0.86, 0.68)  ## sunlit stone
 const FILL_ENERGY: float = 0.5
 const FRONT_STRENGTH: float = 0.7
 const KERB_STRENGTH: float = 0.3
+
+var fronts: Array = []  ## frontage strips [start, outward, along, length], for tests (a headless MultiMesh hands no transforms back)
 
 
 ## Builds the node under root (CityBuilder's Geometry node, a child of the track). sun_dir is the direction toward the sun.
@@ -28,7 +31,7 @@ static func build(root: Node, track: Track, sun_dir: Vector3) -> DayBounce:
 		return node
 	var first: Node = root.get_node_or_null("FirstRow")
 	if first != null:
-		node._frontages(first, samples, track.width)
+		node._frontages(first, samples, track)
 	node._kerbs(track)
 	node._fill(sun_dir)
 	return node
@@ -94,37 +97,39 @@ func _strips(list: Array, width: float, strength: float, name_: String) -> void:
 	add_child(mmi)
 
 
-func _frontages(first: Node, samples: PackedVector3Array, road_w: float) -> void:
+## Shade at the foot of every first-row wall that faces the road, on the house's own ground. A piece that would reach the
+## road drops out: laid along the world box of a house on a bend, the strips crossed the asphalt as dark wedges.
+func _frontages(first: Node, samples: PackedVector3Array, track: Track) -> void:
 	var list: Array = []
 	for b: Node in first.get_children():
-		var box: AABB = _world_aabb(b)
-		if box.size.x <= 0.0 or box.size.z <= 0.0:
-			continue
-		var x0: float = box.position.x
-		var x1: float = box.end.x
-		var z0: float = box.position.z
-		var z1: float = box.end.z
-		# each edge: origin on the wall at the ground, along direction, outward normal, length
-		var edges: Array = [
-			[Vector3(x0, 0, z0), Vector3(1, 0, 0), Vector3(0, 0, -1), x1 - x0],
-			[Vector3(x0, 0, z1), Vector3(1, 0, 0), Vector3(0, 0, 1), x1 - x0],
-			[Vector3(x0, 0, z0), Vector3(0, 0, 1), Vector3(-1, 0, 0), z1 - z0],
-			[Vector3(x1, 0, z0), Vector3(0, 0, 1), Vector3(1, 0, 0), z1 - z0],
-		]
-		for e: Array in edges:
-			var mid: Vector3 = (e[0] as Vector3) + (e[1] as Vector3) * (float(e[3]) * 0.5)
-			mid.y = box.position.y
-			var near: Vector3 = _nearest(samples, mid)
-			if Vector2(near.x - mid.x, near.z - mid.z).length() > FRONT_MAX_M:
-				continue
-			var to_road: Vector3 = near - mid
-			to_road.y = 0.0
-			if not faces_road(e[2], to_road):
-				continue
-			var origin: Vector3 = e[0]
-			origin.y = near.y + LIFT
-			list.append([origin, e[2], e[1], e[3]])
+		for e: Array in _edges(b as Node3D):
+			var along: Vector3 = e[1]
+			var outward: Vector3 = e[2]
+			var n: int = maxi(1, ceili(float(e[3]) / PIECE_M))
+			var step: float = float(e[3]) / float(n)
+			for i: int in n:
+				var from: Vector3 = (e[0] as Vector3) + along * (step * float(i))
+				var mid: Vector3 = from + along * (step * 0.5)
+				var k: int = _nearest(samples, mid)
+				var to_road := Vector3(samples[k].x - mid.x, 0.0, samples[k].z - mid.z)
+				if to_road.length() > FRONT_MAX_M or not faces_road(outward, to_road):
+					continue
+				var clear: bool = true
+				for u: float in [0.0, 0.5, 1.0]:
+					clear = clear and not on_road(track, samples, from + along * (step * u) + outward * FRONT_W)
+				if clear:
+					list.append([from + Vector3.UP * LIFT, outward, along, step])
+	fronts = list
 	_strips(list, FRONT_W, FRONT_STRENGTH, "FrontShade")
+
+
+## True when p lies between the kerb lines of the stretch of road nearest to it.
+static func on_road(track: Track, samples: PackedVector3Array, p: Vector3) -> bool:
+	var hint: float = float(_nearest(samples, p)) * SAMPLE_M
+	var s: float = track.get_progress(p, hint)
+	var span: Vector2 = track.get_kerb_span(s)
+	var lat: float = track.get_lateral_offset(p, hint)
+	return lat > span.x and lat < span.y
 
 
 func _kerbs(track: Track) -> void:
@@ -161,28 +166,42 @@ func _fill(sun_dir: Vector3) -> void:
 	add_child(fill)
 
 
-static func _nearest(samples: PackedVector3Array, p: Vector3) -> Vector3:
-	var best: Vector3 = samples[0]
+## Index of the sample nearest p on the map.
+static func _nearest(samples: PackedVector3Array, p: Vector3) -> int:
+	var best: int = 0
 	var best_d: float = INF
-	for s: Vector3 in samples:
-		var d: float = Vector2(s.x - p.x, s.z - p.z).length_squared()
+	for i: int in samples.size():
+		var d: float = Vector2(samples[i].x - p.x, samples[i].z - p.z).length_squared()
 		if d < best_d:
 			best_d = d
-			best = s
+			best = i
 	return best
 
 
-static func _world_aabb(b: Node) -> AABB:
-	var out: AABB = AABB()
-	var first: bool = true
+## The four walls of a house at its foot, in the house's own axes: [start, along, outward, length] in world space.
+static func _edges(b: Node3D) -> Array:
+	var box := AABB()
+	if b == null:
+		return []
+	var inv: Transform3D = b.global_transform.affine_inverse()
 	for m: Node in b.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = m as MeshInstance3D
-		if mi.mesh == null:
-			continue
-		var box: AABB = mi.global_transform * mi.get_aabb()
-		if first:
-			out = box
-			first = false
-		else:
-			out = out.merge(box)
+		if mi.mesh != null:
+			var part: AABB = inv * mi.global_transform * mi.get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+	if box.size.x <= 0.0 or box.size.z <= 0.0:
+		return []
+	var xf: Transform3D = b.global_transform
+	var foot: Array[Vector3] = [xf * Vector3(box.position.x, 0.0, box.position.z), xf * Vector3(box.end.x, 0.0, box.position.z),
+		xf * Vector3(box.end.x, 0.0, box.end.z), xf * Vector3(box.position.x, 0.0, box.end.z)]
+	var centre: Vector3 = (foot[0] + foot[2]) * 0.5
+	var out: Array = []
+	for i: int in 4:
+		var along: Vector3 = foot[(i + 1) % 4] - foot[i]
+		var length_m: float = along.length()
+		along /= length_m
+		var outward: Vector3 = along.cross(Vector3.UP).normalized()
+		if outward.dot(foot[i] - centre) < 0.0:
+			outward = -outward
+		out.append([foot[i], along, outward, length_m])
 	return out

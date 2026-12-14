@@ -68,6 +68,8 @@ const CHECKER_W: float = 120.0
 const CHECKER_H: float = 12.0
 const CHECKER_GAP_PX: float = 28.0  ## air between the title and its checker
 const HAIR_PX: float = 1.5
+const DIM_A: float = 0.84  ## full-screen dim of the board outside a race
+const SHADE_A: float = 0.56  ## darkness behind the type over the race world (_race_shade)
 const ROW_EDGE_PX: float = 4.0  ## red edge on the player's row
 const ROW_INSET_PX: float = 20.0  ## standings text sits this far in from the row edge
 const CAR_FLOOR_UV: float = 0.817  ## the car thumbnails put the tyres' contact line this far down the image
@@ -146,7 +148,6 @@ var _enter_tw: Tween = null
 var _enter: float = 1.0  ## 0..1 slide-in of the columns, started when the board is revealed
 var _text_nodes: Array = []  ## [node, i18n key]
 var _over_race: bool = false  ## shown over the race world: no backdrop, the finish orbit shows through
-var _dim_alpha: float = 0.84  ## the board's full-screen dim: lighter over the race so the car reads
 var _margin: MarginContainer  ## title, columns and the footer buttons (hidden under the reward sequence)
 var intro: ResultsIntro = null  ## the full-screen reward sequence over the board, null once it ends (or reduced motion)
 var _victory: bool = false  ## the player finished first: gold accents mark the win
@@ -161,7 +162,6 @@ func _ready() -> void:
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_over_race = _in_race_world()
-	_dim_alpha = 0.45 if _over_race else 0.84
 	if not _over_race:
 		add_child(MenuBackdrop.new(0.0, 0.5))
 	_make_light_textures()
@@ -920,24 +920,18 @@ static func _outline_chamfer(c: CanvasItem, r: Rect2, col: Color, width: float) 
 	c.draw_polyline(loop, col, width, true)
 
 
-## A soft dark edge of the screen over the race world: alpha `a` at the `from_edge` side fading to nothing at `reach`
-## of the width (left or right) or the height (top).
-static func _scrim_quad(c: CanvasItem, from_edge: String, size: Vector2, reach: float, a: float) -> void:
-	var dark: Color = MSTheme.tint(MSTheme.BG, a)
+## Dark behind the type over the race world: held from the top down to the end of the figures, gone a little below them, and
+## a second one rising from the bottom edge under the buttons. The middle of the frame, where the winner's car stands, stays
+## lit (an even dim plus full-height side scrims buried it).
+static func _race_shade(c: CanvasItem, size: Vector2, text_end: float) -> void:
+	var dark: Color = MSTheme.tint(MSTheme.BG, SHADE_A)
 	var clear: Color = MSTheme.tint(MSTheme.BG, 0.0)
-	var pts: PackedVector2Array
-	var cols: PackedColorArray
-	match from_edge:
-		"left":
-			pts = PackedVector2Array([Vector2.ZERO, Vector2(size.x * reach, 0.0), Vector2(size.x * reach, size.y), Vector2(0.0, size.y)])
-			cols = PackedColorArray([dark, clear, clear, dark])
-		"right":
-			pts = PackedVector2Array([Vector2(size.x * (1.0 - reach), 0.0), Vector2(size.x, 0.0), size, Vector2(size.x * (1.0 - reach), size.y)])
-			cols = PackedColorArray([clear, dark, dark, clear])
-		_:
-			pts = PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0.0), Vector2(size.x, size.y * reach), Vector2(0.0, size.y * reach)])
-			cols = PackedColorArray([dark, dark, clear, clear])
-	c.draw_polygon(pts, cols)
+	var held: float = clampf(text_end, 0.0, size.y * 0.62)
+	var gone: float = held + size.y * 0.1
+	var low: float = size.y * 0.78
+	c.draw_rect(Rect2(0.0, 0.0, size.x, held), dark)
+	c.draw_polygon(PackedVector2Array([Vector2(0.0, held), Vector2(size.x, held), Vector2(size.x, gone), Vector2(0.0, gone)]), PackedColorArray([dark, dark, clear, clear]))
+	c.draw_polygon(PackedVector2Array([Vector2(0.0, low), Vector2(size.x, low), size, Vector2(0.0, size.y)]), PackedColorArray([clear, clear, dark, dark]))
 
 
 ## Shrinks a one-line text so it is at most max_w wide (never below the phone font floor).
@@ -1007,6 +1001,7 @@ func _paint_board(c: Control) -> void:
 		else:
 			rules.append(Rect2(table.position.x, y + row_h - HAIR_PX, table.size.x, HAIR_PX))
 		y += row_h
+	var rows_end: float = y + best_h
 	_head_texts[4].visible = _player_best != ""
 	_best_val.visible = _player_best != ""
 	if _player_best != "":
@@ -1097,11 +1092,10 @@ func _paint_board(c: Control) -> void:
 		_car_name.pos = Vector2(-10000.0, -10000.0)  # no room (or no thumbnail): the name goes with the car
 
 	# Pass 1: rects, textures.
-	c.draw_rect(Rect2(Vector2.ZERO, c.size), MSTheme.tint(MSTheme.BG, _dim_alpha))
-	if _over_race:  # the world shows through: soft dark edges so the type reads without plates
-		_scrim_quad(c, "left", c.size, 0.62, 0.6)
-		_scrim_quad(c, "right", c.size, 0.5, 0.55)
-		_scrim_quad(c, "top", c.size, 0.28, 0.5)
+	if _over_race:
+		_race_shade(c, c.size, maxf(rows_end, _xp_tag.pos.y + _xp_tag.height()))
+	else:
+		c.draw_rect(Rect2(Vector2.ZERO, c.size), MSTheme.tint(MSTheme.BG, DIM_A))
 	if car_rect.size.x > 0.0:
 		var body_l: float = car_rect.position.x + car_rect.size.x * CAR_BODY_L
 		var body_w: float = car_rect.size.x * (CAR_BODY_R - CAR_BODY_L)

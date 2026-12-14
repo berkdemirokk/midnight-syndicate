@@ -69,8 +69,7 @@ const RULE_FILL_S: float = 0.3
 const CAPTION_DY: float = 18.0
 const CD_POOL_RX: float = 430.0
 const CD_POOL_RY: float = 190.0
-const CD_POOL_ALPHA: float = 0.11
-const CD_POOL_STEPS: int = 9
+const CD_POOL_ALPHA: float = 0.6  ## at the centre, nothing at the rim (HudTris.pool)
 const GO_BURST_S: float = 0.6
 const GO_RING_MIN: float = 80.0
 const GO_RING_MAX: float = 380.0
@@ -186,6 +185,7 @@ var _root: Control
 var _frame: HudCanvas
 var _speed_fx: Control
 var _minimap: MiniMap
+var _map_start: float = 0.0  ## where laps start on the map loop, 0..1 (Track.get_finish_s): lap progress counts from there
 var _speedo: SpeedGauge
 var _nitro: NitroBar
 var _texts: Array[HudText] = []  ## in HudText.sort_for_batching order, the order HudText.paint needs
@@ -615,10 +615,7 @@ func _paint_finish(sz: Vector2, tr: HudTris) -> void:
 		return
 	var a: float = _finish_label.modulate.a
 	var centre := Vector2(sz.x * 0.5, sz.y * FINISH_CY_K)
-	for i: int in CD_POOL_STEPS:
-		var t: float = float(i) / float(CD_POOL_STEPS - 1)
-		tr.ellipse(centre, Vector2(lerpf(CD_POOL_RX, CD_POOL_RX * 0.32, t), lerpf(CD_POOL_RY, CD_POOL_RY * 0.32, t)),
-			Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a), 48)
+	tr.pool(centre, Vector2(CD_POOL_RX, CD_POOL_RY), Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a))
 	var rule_y: float = _finish_time.pos.y - FINISH_GAP_PX * 1.2
 	tr.rect(Rect2(centre.x - FINISH_RULE_W * 0.5, rule_y, FINISH_RULE_W, 3.0), MSTheme.tint(MSTheme.ACCENT, a))
 
@@ -656,10 +653,7 @@ func _paint_countdown(sz: Vector2, tr: HudTris) -> void:
 	var burst: float = 1.0 - pow(1.0 - go_u, 3.0)
 	var accent: Color = MSTheme.GO if go else MSTheme.RED
 	var lay: Dictionary = countdown_layout(sz, Vector2(_countdown.width(), _countdown.height()))
-	for i: int in CD_POOL_STEPS:
-		var t: float = float(i) / float(CD_POOL_STEPS - 1)
-		tr.ellipse(centre, Vector2(lerpf(CD_POOL_RX, CD_POOL_RX * 0.32, t), lerpf(CD_POOL_RY, CD_POOL_RY * 0.32, t)),
-			Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a), 48)
+	tr.pool(centre, Vector2(CD_POOL_RX, CD_POOL_RY), Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a))
 	var beam: Rect2 = lay["beam"]
 	var beam_y: float = beam.position.y + beam.size.y * 0.5
 	tr.rect(beam, MSTheme.tint(MSTheme.TITANIUM, 0.22 * a))
@@ -794,6 +788,7 @@ func _all_cars() -> Array[ArcadeCar]:
 func _setup_minimap() -> void:
 	if _track != null and _track.has_method("get_minimap_points"):
 		_minimap.set_track(_points_from(_track.call("get_minimap_points")))
+	_map_start = (_track as Track).get_finish_s() / (_track as Track).length if _track is Track and (_track as Track).length > 0.0 else 0.0
 	_minimap.set_dot_count(1 + _rivals.size())
 	var track_title: String = I18n.t("hud.track_name")
 	var custom: Variant = _track.get("track_name") if _track != null else null
@@ -1102,11 +1097,11 @@ static func _gap_text(ahead_m: float, speed_ms: float) -> String:
 func _refresh_minimap() -> void:
 	var fwd: Vector3 = -(_car.global_transform.basis.z if _car.is_inside_tree() else _car.transform.basis.z)
 	_minimap.set_forward(Vector2(fwd.x, fwd.z))
-	_minimap.set_dot(0, _race.get_lap_progress(_car), true)
+	_minimap.set_dot(0, _map_start + _race.get_lap_progress(_car), true)
 	for i: int in _rivals.size():
 		# An eliminated car is frozen on the track: hide its dot rather than leave it stuck there.
 		var out: bool = _race.is_eliminated(_rivals[i])
-		_minimap.set_dot(i + 1, _race.get_lap_progress(_rivals[i]), false, not out)
+		_minimap.set_dot(i + 1, _map_start + _race.get_lap_progress(_rivals[i]), false, not out)
 
 
 ## Drift: the banked score and the running chain. Elimination: cars left, and the car that just went out.

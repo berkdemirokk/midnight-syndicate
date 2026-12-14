@@ -18,7 +18,11 @@ const XP_PX: int = 24
 const STAR_R: float = 36.0
 const STAR_GAP: float = 24.0
 const DIM: float = 1.0  ## menu backdrop: opaque, nothing behind the numbers
-const DIM_OVER_RACE: float = 0.6  ## over the finish orbit: the car reads through (0.8 hid it, round 4); the outlined numbers stay clean
+## Over the finish orbit the numbers stand in the left part on a dark that ends before the car (RaceScene shifts the orbit
+## to the right for it). An even dim over the whole frame (0.6) sat on the winner's car and killed the moment.
+const SHADE_OVER_RACE: PackedFloat32Array = [0.0, 0.3, 0.44, 0.58, 0.72]  ## share of the width ...
+const SHADE_ALPHA: PackedFloat32Array = [0.82, 0.74, 0.5, 0.18, 0.0]  ## ... and the darkness there
+const TEXT_SPAN_OVER_RACE: float = 0.54  ## the numbers are centred in this share of the width
 const PLACE_IN_S: float = 0.4
 const STAR_T0: float = 0.55
 const STAR_STEP_S: float = 0.32
@@ -111,7 +115,19 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	dim.texture = tex
 	dim.stretch_mode = TextureRect.STRETCH_SCALE
 	dim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	dim.modulate.a = DIM_OVER_RACE if over_race else DIM
+	dim.modulate.a = DIM
+	if over_race:
+		var shade := Gradient.new()
+		shade.offsets = SHADE_OVER_RACE
+		var cols := PackedColorArray()
+		for a: float in SHADE_ALPHA:
+			cols.append(Color(0.012, 0.014, 0.02, a))
+		shade.colors = cols
+		var shade_tex := GradientTexture2D.new()
+		shade_tex.gradient = shade
+		shade_tex.width = 512
+		shade_tex.height = 4
+		dim.texture = shade_tex
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -133,6 +149,8 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	var centre := CenterContainer.new()
 	_centre = centre
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if over_race:
+		centre.anchor_right = TEXT_SPAN_OVER_RACE
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(centre)
 	var col := VBoxContainer.new()
@@ -214,8 +232,9 @@ func _play(tail: Control) -> void:
 		return
 	place_label.pivot_offset = place_label.size * 0.5
 	var pr: Rect2 = place_label.get_global_rect()
-	_streak.position = Vector2(size.x * 0.16, pr.position.y + pr.size.y * 0.86)
-	_streak.size = Vector2(size.x * 0.68, maxf(float(MSTheme.px(4.0)), 4.0))
+	var span: float = size.x * (TEXT_SPAN_OVER_RACE if _over_race else 1.0)
+	_streak.position = Vector2(span * 0.16, pr.position.y + pr.size.y * 0.86)
+	_streak.size = Vector2(span * 0.68, maxf(float(MSTheme.px(4.0)), 4.0))
 	_cash_box.pivot_offset = _cash_box.size * 0.5
 	_tw = create_tween().set_parallel(true)
 	# 1. the place lands: fades in from a little larger
