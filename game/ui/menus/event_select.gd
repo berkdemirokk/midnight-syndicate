@@ -433,7 +433,8 @@ func _list_column() -> Control:
 	_list_scroll.name = "EventList"
 	_list_scroll.custom_minimum_size.x = clampf(get_viewport_rect().size.x * 0.38, LIST_W_PHONE, 900.0) if MSTheme.phone else LIST_W
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_list_scroll.follow_focus = true  # arrows and the gamepad keep the focused card in view
+	_list_scroll.scroll_deadzone = 20  # a finger drag that starts on a card scrolls the list (UX-02)
+	_list_scroll.follow_focus = false  # a press focuses a card and would cancel the drag; select() scrolls the picked card into view
 	var rows := VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
@@ -448,6 +449,7 @@ func _row(parent: Container, index: int) -> Button:
 	var b := Button.new()
 	b.text = ""
 	b.clip_contents = true
+	b.mouse_filter = Control.MOUSE_FILTER_PASS  # the press also reaches the ScrollContainer, so a drag scrolls
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0.0, _row_h())
 	var m := MarginContainer.new()
@@ -514,7 +516,7 @@ func _row(parent: Container, index: int) -> Button:
 	var pips := Pips.make(GameState.MAX_STARS, MSTheme.px(STAR_R), MSTheme.px(STAR_STEP), MSTheme.GOLD)
 	pips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(pips)
-	b.focus_entered.connect(select.bind(index))
+	b.focus_entered.connect(_on_row_focus.bind(index))
 	b.pressed.connect(_on_row_pressed.bind(index))
 	parent.add_child(b)
 	_row_name.append(name_l)
@@ -927,6 +929,13 @@ func _rule() -> ColorRect:
 func _on_settings_changed(section: String) -> void:
 	if section == Settings.SECTION_GENERAL:
 		_refresh_text()
+
+
+## Keyboard and pad focus picks the card. A finger or mouse press gives it a hidden focus only and picks on release, so
+## a drag that starts on a card scrolls the list instead of selecting (UX-02).
+func _on_row_focus(index: int) -> void:
+	if _row_btns[index].has_focus(true):
+		select(index)
 
 
 func _on_row_pressed(index: int) -> void:

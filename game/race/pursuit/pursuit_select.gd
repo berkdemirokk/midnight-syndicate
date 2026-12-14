@@ -48,6 +48,7 @@ func _ready() -> void:
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_stretch_ratio = 3.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 20  # a finger drag that starts on a card scrolls the list (UX-02)
 	body.add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
@@ -59,6 +60,7 @@ func _ready() -> void:
 		b.name = "Run_" + id
 		b.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h() * 1.15, MSTheme.px(MSTheme.TYPE_TITLE + MSTheme.TYPE_LABEL + MSTheme.SP_XL)))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.mouse_filter = Control.MOUSE_FILTER_PASS  # the press also reaches the ScrollContainer, so a drag scrolls
 		b.disabled = not GameState.is_event_unlocked(id)
 		_fill_card(b, id)
 		b.set_meta("event_id", id)
