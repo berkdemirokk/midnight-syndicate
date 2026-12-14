@@ -38,8 +38,8 @@ MATS = {
     "Arch": ((0.015, 0.015, 0.016), 0.0, 0.8),  # wheel-arch liners: M_Trim in the underbody node
     "Grille": ((0.010, 0.010, 0.011), 0.0, 0.6),  # grille floor and intake tray: M_Trim
     "Gap": ((0.03, 0.03, 0.034), 0.0, 0.6),  # door shut lines: M_Trim, a touch lighter than the black so the gap is soft
-    "Seal": ((0.014, 0.014, 0.015), 0.0, 0.35),  # window seals, lamp band frame: M_Trim
-    "Satin": ((0.040, 0.040, 0.043), 0.0, 0.5),  # diffuser blade, sill blade, badge plate: M_Trim, dark grey so it is not a hole
+    "Seal": ((0.028, 0.028, 0.030), 0.0, 0.35),  # window seals, lamp band frame: M_Trim
+    "Satin": ((0.070, 0.070, 0.074), 0.0, 0.5),  # diffuser blade, sill blade, badge plate: M_Trim, dark grey so it is not a hole
     "Slat": ((0.8, 0.8, 0.8), 0.0, 0.3),  # engine cover slats: M_Paint, dropped at LOD2
     "BumperPaint": ((0.8, 0.8, 0.8), 0.0, 0.3),  # M_Paint, LOD0 and LOD1
     "BumperFar": ((0.8, 0.8, 0.8), 0.0, 0.3),  # M_Paint, LOD2 only

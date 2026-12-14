@@ -228,7 +228,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				# grazing highlights need a wider lobe without changing other cars.
 				# So do the Aurelion's black wing panels and intake surround: they lie open to the
 				# lights above and read as pale grey patches with the default trim.
-				var sill_trim: bool = (car_id == "noctra_sable" or car_id == "bosfor_yildirim") and nm == "M_Trim" and vc
+				# And the Lumessa: the bonnet shut line and windscreen seal shone white in the sun.
+				var sill_trim: bool = car_id in ["noctra_sable", "bosfor_yildirim", "kestrel_vanta"] and nm == "M_Trim" and vc
 				if sill_trim:
 					slot += "#satin"
 				# The Aurelion's headlamp pods sit behind covers that are part of its window glass

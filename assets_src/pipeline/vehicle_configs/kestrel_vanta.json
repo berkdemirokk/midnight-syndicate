@@ -105,10 +105,10 @@
       "interior": 0.45,
       "underbody": 0.5,
       "body": 1.0,
-      "brake_FL": 0.4,
-      "brake_FR": 0.4,
-      "brake_RL": 0.4,
-      "brake_RR": 0.4
+      "brake_FL": 1.0,
+      "brake_FR": 1.0,
+      "brake_RL": 1.0,
+      "brake_RR": 1.0
     },
     "1": {
       "body": 0.306,

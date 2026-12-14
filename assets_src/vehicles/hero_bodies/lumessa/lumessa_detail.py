@@ -305,14 +305,15 @@ def _wrap_at(surf, t, z):
     return p, (n.normalized() + d).normalized()
 
 
-def _grid(bm, surf, xs, zs, push, slot):
-    """A panel round the tail: the body surface at (t, z) (see _wrap_at) moved push(t, z) metres out."""
+def _grid(bm, surf, xs, zs, push, slot, z_low=0.0):
+    """A panel round the tail: the body surface at (t, z) (see _wrap_at) moved push(t, z) metres out. Below z_low
+    it drops straight down (the hull turns under the car there)."""
     g = [[None] * len(zs) for _ in xs]
     for i, x in enumerate(xs):
         for j, z in enumerate(zs):
-            p = _wrap_at(surf, x, z)
+            p = _wrap_at(surf, x, max(z, z_low))
             if p:
-                g[i][j] = bm.verts.new(p[0] + (p[1] if abs(x) > WRAP_X else Vector((0, 1, 0)).lerp(p[1], smooth(0.35, WRAP_X, abs(x)))) * push(x, z, i, j))
+                g[i][j] = bm.verts.new(Vector((p[0].x, p[0].y, z)) + (p[1] if abs(x) > WRAP_X else Vector((0, 1, 0)).lerp(p[1], smooth(0.35, WRAP_X, abs(x)))) * push(x, z, i, j))
     for i in range(len(xs) - 1):
         for j in range(len(zs) - 1):
             q = [g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]]
@@ -424,7 +425,7 @@ def build_tail(body, surf, cfg, mats):
     # ---- diffuser: a dark panel under the bumper that runs forward under the car, fins, exhausts in it
     dz0, dx = d["diffuser"]
     bm = bmesh.new()
-    _grid(bm, surf, lin(-dx, dx, 28), [dz0 + 0.028, dz0 + 0.05, z0 - 0.04, z0 + 0.004], lambda *_: 0.016, 0)
+    _grid(bm, surf, lin(-dx, dx, 28), [dz0 + 0.026, dz0 + 0.0601, z0 - 0.04, z0 + 0.004], lambda *_: 0.016, 0, dz0 + 0.06)
     valance = new_object("Valance", bm, [mats["Valance"]])
     bm = bmesh.new()
     ys = surf.at("y", 1.0, 0.0, z0 - 0.06)[0].y
@@ -435,7 +436,7 @@ def build_tail(body, surf, cfg, mats):
     lip = []
     for i in range(nx + 1):  # the blade: a satin lip under the panel, then the tray that rises to it from under the car
         t = -dx + 2.0 * dx * i / nx
-        p, n = _wrap_at(surf, t, dz0 + 0.05)
+        p, n = _wrap_at(surf, t, dz0 + 0.06)
         k = 1.0 - 0.6 * smooth(WRAP_X, dx, abs(t))
         lip.append([bm.verts.new((p.x + n.x * a * k, p.y + (n.y * a * k if a > -0.1 else a), z)) for a, z in ((0.0, dz0 + 0.034), (out + 0.006, dz0 + 0.024), (out + 0.010, dz0 + 0.016), (out + 0.004, dz0 + 0.006), (-0.36, dz0 - 0.030))])
     for a, b in zip(lip, lip[1:]):
@@ -535,12 +536,12 @@ def build_lines(surf, cfg, mats, windscreen):
         for k in range(25):
             y = y0 + (y1 - y0) * k / 24
             rows = []
-            for z, h in ((z1, -0.002), (z1 - 0.004, 0.010), (z0 + 0.012, 0.016), (z0, 0.010), (z0 - 0.004, -0.03)):
-                p = surf.at("x", side, y, z)
+            for z, h in ((z1, -0.002), (z1 - 0.004, 0.010), (z1 * 0.6 + z0 * 0.4, 0.012), (z1 * 0.25 + z0 * 0.75, 0.016), (z0, 0.020), (z0 - 0.004, -0.03)):
+                p = surf.at("x", side, y, max(z, z0 + 0.037))
                 rows.append(bm.verts.new((p[0].x + side * h, y, z)) if p else None)
             sill.append(rows)
         for a, b in zip(sill[2:], sill[3:]):
-            for j in range(4):
+            for j in range(5):
                 q = [a[j], b[j], b[j + 1], a[j + 1]]
                 if all(q):
                     f = bm.faces.new(q)
