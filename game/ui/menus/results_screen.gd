@@ -519,7 +519,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	for r: Dictionary in results:
 		_row_texts.append(_result_row(r, leader_time))
 		_row_player.append(bool(r.get("is_player", false)))
-		_row_names.append(str(r.get("name", "")))
+		_row_names.append(shown_name(r))
 		_row_paint.append(_paint_of(r))
 		if bool(r.get("is_player", false)) and float(r.get("best_lap", 0.0)) > 0.0:
 			_player_best = RaceHUD.fmt_time(float(r["best_lap"]))
@@ -744,6 +744,13 @@ static func fmt_gap(seconds: float) -> String:
 	return "+%d:%02d.%02d" % [cs / 6000, (cs / 100) % 60, cs % 100]
 
 
+## The player reads "You" here as on the race HUD, until the profile carries a name of its own: a newcomer who had been
+## "You" for the whole race looked for a stranger called Nova Rike on the board.
+static func shown_name(r: Dictionary) -> String:
+	var n: String = str(r.get("name", ""))
+	return I18n.t("hud.you") if bool(r.get("is_player", false)) and n == GameState.DEFAULT_DRIVER_NAME else n
+
+
 func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var is_player: bool = bool(r.get("is_player", false))
 	var pos: int = int(r.get("position", 0))
@@ -763,7 +770,7 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var cells: Array[HudText] = []
 	var specs: Array = [
 		["digits", str(pos), MSTheme.GOLD if pos == 1 and not is_player else ink],
-		["bold", str(r.get("name", "")), ink],
+		["bold", shown_name(r), ink],
 		["digits", time_text, ink],
 		["digits", gap_text, MSTheme.TITANIUM if is_player else MSTheme.MUTED],
 		["digits", RaceHUD.fmt_time(best) if best > 0.0 else I18n.t("hud.no_time"), ink]]

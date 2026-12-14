@@ -18,6 +18,13 @@ func test_paint_of_reads_hex_colour_and_falls_back() -> void:
 	check(ResultsScreen._paint_of({}) == MSTheme.MUTED, "missing paint uses the muted chip colour")
 
 
+func test_the_player_reads_you_until_the_profile_has_a_name() -> void:
+	var mine: String = GameState.DEFAULT_DRIVER_NAME
+	check(ResultsScreen.shown_name({"name": mine, "is_player": true}) == I18n.t("hud.you"), "the player's row reads like the race HUD")
+	check(ResultsScreen.shown_name({"name": "Deniz K", "is_player": true}) == "Deniz K", "a name the player chose stays")
+	check(ResultsScreen.shown_name({"name": mine, "is_player": false}) == mine, "a rival's name is never replaced")
+
+
 func test_rows_carry_paint_and_new_best_tag() -> void:
 	var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen
 	add(screen)
