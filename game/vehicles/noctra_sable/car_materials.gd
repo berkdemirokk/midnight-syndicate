@@ -20,22 +20,24 @@ const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red fr
 const DEFAULT_RIM: Color = Color("c0c0c0")
 const GLASS_TINT: Color = Color(0.015, 0.024, 0.03, 0.7)  ## dark tint, opacity at the test cap (0.7): the interior is only a shape behind the glass (car_look 2026-11-29)
 const REFLECTION_BLUR_MAX: float = 1.6  ## mip cap on the street mirror: 2.5 smeared the paint reflections into flat bands (2026-11-28 carpaint)
-const GLASS_SPECULAR: float = 0.3  ## was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
+const GLASS_SPECULAR: float = 0.42  ## 0.3 until 2026-12-14 (clearer reflections on the dark tint); was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
 const GLASS_RIM: float = 0.9  ## rim light on the edges of the glass: the Fresnel edge that hints the interior (0.45 was barely visible)
+const PEARL_WHITE_LEVEL: float = 0.74  ## value a near-white paint is held at (see pearl_white)
+const PEARL_WHITE_MAX_SAT: float = 0.12
 const FINISH_SOLID: int = 0
 const FINISH_METALLIC: int = 1
 const FINISH_PEARL: int = 2
 const DEFAULT_FINISH: int = FINISH_METALLIC
-const PAINT_METALLIC: float = 0.55  ## metallic finish; solid uses 0.0, pearl PAINT_PEARL_METALLIC. 0.32 until 2026-12-07: silver read as milky white plastic at night (concept parity phase 6)
+const PAINT_METALLIC: float = 0.7  ## metallic finish; solid uses 0.0, pearl PAINT_PEARL_METALLIC. 0.32 until 2026-12-07: silver read as milky white plastic at night (concept parity phase 6)
 const PAINT_PEARL_METALLIC: float = 0.6
 const PAINT_PEARL_RIM: float = 0.35  ## pearl sheen at grazing angles (no iridescence in StandardMaterial3D on Godot 4.7)
-const PAINT_ROUGHNESS: float = 0.3  ## base; the flake roughness map (0.67..1.0 red) gives 0.16..0.24: a tight lobe, so night lamps make crisp highlights instead of a pink wash
+const PAINT_ROUGHNESS: float = 0.26  ## base; the flake roughness map (0.67..1.0 red) gives 0.16..0.24: a tight lobe, so night lamps make crisp highlights instead of a pink wash
 ## Clear coat strength. Godot maps clearcoat_roughness into a near-mirror lobe whatever its value, so a full coat mirrored
 ## the probe strips and the sky through the small ripples of the licensed bodies as white crumpled-foil blotches (the
 ## Vampa bonnet, wings and bumper in the garage and the menu, every preset; 2026-12-04 captures: clearcoat_roughness
 ## 0.04 -> 0.30 left them, normals smoothed left them, clearcoat 0.35 removed them). 0.35 keeps a lacquer sheen; the
 ## base lobe (PAINT_ROUGHNESS with the flake map) carries the soft gloss.
-const PAINT_CLEAR: float = 0.35
+const PAINT_CLEAR: float = 0.5
 const PAINT_CLEAR_ROUGHNESS: float = 0.04
 const PAINT_DEPTH: float = 0.14  ## layer_paint: candy depth, share of the albedo taken away face-on (car_paint.gdshader)
 const PAINT_FLAKE_STRENGTH: float = 0.0  ## layer_paint: object-space metallic flake micro normal
@@ -65,9 +67,12 @@ const RAIN_BEAD_SCALE_LOW: float = 0.0
 const RAIN_DROPS: float = 0.28
 const RAIN_DROP_CELLS: float = 100.0  ## per metre: 10 mm cells (car_paint.gdshader default 70)
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
-const RIM_ROUGHNESS: float = 0.28  ## times the brushed map (0.55..1.0): streaked satin metal, a crisper streak
+const RIM_ROUGHNESS: float = 0.24  ## times the brushed map (0.55..1.0): machined metal with a tighter specular streak (0.28 until 2026-12-14)
+const RIM_METALLIC: float = 0.95  ## 0.75 until 2026-12-14: a rim that mirrors the dark room reads as metal, not as grey paint
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
+const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
+const TIRE_SPECULAR: float = 0.3  ## faint sidewall sheen (0.25 until 2026-12-14)
 const TRIM_ROUGHNESS: float = 0.42  ## satin black plastic
 const TRIM_GRAIN_SCALE: float = 0.25  ## fine grain normal on trim
 const INTERIOR_GRAIN_SCALE: float = 0.35  ## leather grain on part-coloured interiors
@@ -76,6 +81,7 @@ const CHROME_ROUGHNESS: float = 0.08
 const GLASS_ROUGHNESS: float = 0.1  ## base; the streak map scales it to 0.06..0.1 so reflections break into streaks
 const GLASS_STREAK_SCALE: Vector3 = Vector3(1.5, 1.0, 1.5)  ## triplanar repeats per metre of the streak map (about 2 cm columns)
 const LENS_ALPHA: float = 0.1  ## clear cover: at 0.25 it laid a white veil over the lamp and hid the ring and the projector
+const SPLITTER_SATIN: Color = Color(0.06, 0.062, 0.068)  ## Aurelion splitter: satin carbon, the garage ceiling still draws a soft line on it
 const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
@@ -168,10 +174,10 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				if not _shared.has(weave_key):
 					mat = _carbon_weave(_build(nm, src, paint, finish))
 					if satin:
-						mat.albedo_color = Color(0.48, 0.5, 0.53)
+						mat.albedo_color = SPLITTER_SATIN  # a dark satin weave, not a pale slab (0.48 grey until 2026-12-14)
 						mat.clearcoat_enabled = false
-						mat.roughness = 0.78
-						mat.metallic_specular = 0.2
+						mat.roughness = 0.62
+						mat.metallic_specular = 0.3
 					_shared[weave_key] = mat
 				mat = _shared[weave_key]
 			elif PER_CAR.has(nm):
@@ -206,15 +212,23 @@ static func led_tail_lamps(car: Node) -> bool:
 	return id != "" and str(CarBrands.brand(id).get("segment", TAIL_BULB_SEGMENT)) != TAIL_BULB_SEGMENT
 
 
+## A near-white paint is taken down to PEARL_WHITE_LEVEL (value) so it can pick up grey reflections: at full value the
+## albedo clips to chalk and the coat has nothing left to show. Coloured and grey paints are untouched.
+static func pearl_white(c: Color) -> Color:
+	if c.s > PEARL_WHITE_MAX_SAT or c.v <= PEARL_WHITE_LEVEL:
+		return c
+	return Color.from_hsv(c.h, c.s, PEARL_WHITE_LEVEL, c.a)
+
+
 static func set_paint(car: Node, colour: Color) -> void:
-	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void: m.albedo_color = colour)
+	_each_material(car, "M_Paint", func(m: StandardMaterial3D) -> void: m.albedo_color = pearl_white(colour))
 	for mi: MeshInstance3D in _mesh_instances(car):  # a car that went through layer_paint wears ShaderMaterials
 		if mi.mesh == null:
 			continue
 		for s: int in mi.mesh.get_surface_count():
 			var sm: ShaderMaterial = mi.get_active_material(s) as ShaderMaterial
 			if sm != null and sm.resource_name == "M_Paint":
-				sm.set_shader_parameter("albedo", colour)
+				sm.set_shader_parameter("albedo", pearl_white(colour))
 
 
 ## Paint finishes (owner 2026-12-12): "gloss" is the car's own paint untouched; "metallic" and "matte" overwrite metallic /
@@ -440,7 +454,7 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 	m.vertex_color_use_as_albedo = false  # set here, not by the importer (it turns it on for every surface with COLOR_0)
 	match nm:
 		"M_Paint":
-			m.albedo_color = paint
+			m.albedo_color = pearl_white(paint)
 			m.metallic = 0.0 if finish == FINISH_SOLID else (PAINT_PEARL_METALLIC if finish == FINISH_PEARL else PAINT_METALLIC)
 			m.roughness = PAINT_ROUGHNESS
 			m.roughness_texture = _tex_file("car_flake_roughness.png")
@@ -472,7 +486,7 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 			m.normal_scale = TRIM_GRAIN_SCALE
 		"M_Rim":
 			m.albedo_color = DEFAULT_RIM
-			m.metallic = 0.75  # 0.5 since the day sky mirrored blue; the day ground half is street-dark now (2026-11-28)
+			m.metallic = RIM_METALLIC  # 0.5 since the day sky mirrored blue; the day ground half is street-dark now (2026-11-28)
 			m.roughness = RIM_ROUGHNESS
 			m.roughness_texture = _tex_file("car_brushed_roughness.png")
 			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
@@ -570,12 +584,12 @@ static func _use_part_colours(m: StandardMaterial3D, nm: String) -> void:
 ## Tyre picture (sidewall ring, tread in the middle) projected in wheel-local space: it turns with the wheel and needs
 ## no UVs, so every car model gets it. Only for meshes whose origin is the wheel centre (nodes named wheel_*).
 static func _tyre_photo(m: StandardMaterial3D, diameter: float) -> StandardMaterial3D:
-	m.albedo_color = Color(0.55, 0.55, 0.55)  # the picture alone read as tan rubber under warm night lamps
+	m.albedo_color = TIRE_ALBEDO  # the picture alone read as tan rubber under warm night lamps
 	m.albedo_texture = _tex_file("car_tyre_face.jpg")
 	m.normal_enabled = true
 	m.normal_texture = _tex_file("car_tyre_face_normal.png")
 	m.normal_scale = 1.0
-	m.metallic_specular = 0.25  # the dusty grey-blue sheen on day sidewalls was grazing specular, not the albedo
+	m.metallic_specular = TIRE_SPECULAR  # the dusty grey-blue sheen on day sidewalls was grazing specular, not the albedo
 	m.uv1_triplanar = true
 	m.uv1_triplanar_sharpness = 8.0  # hard switch between sidewall and tread projections
 	var k: float = 1.0 / maxf(diameter, 0.1)

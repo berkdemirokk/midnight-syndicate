@@ -25,6 +25,9 @@ uniform float rim = 0.0;
 uniform float rim_tint = 0.35;
 // Candy depth: share of the albedo taken away face-on. 0 = the plain colour.
 uniform float depth = 0.0;
+// Metallic flop: share of the albedo taken away at grazing angles (a flat panel seen edge-on goes darker than face-on), scaled
+// by the paint's metallic. 0 = off. Gives a flank a light-to-dark gradient from the shoulder to the sill, no extra sample.
+uniform float flop = 0.22;
 // Metallic flake in object space: cells per metre, strength of the micro normal, density of flakes that catch light.
 uniform float flake_cells = 180.0;
 uniform float flake_strength = 0.0;
@@ -87,6 +90,7 @@ void fragment() {
 	}
 	float chroma = (max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) / max(max(col.r, max(col.g, col.b)), 0.001);
 	col *= 1.0 - depth * chroma * pow(ndv, 1.4);  // candy depth belongs to coloured paint: white and silver keep their value
+	col *= 1.0 - flop * metallic * pow(1.0 - ndv, 2.0);
 	ALBEDO = col;
 	METALLIC = metallic;
 	SPECULAR = 0.5;
