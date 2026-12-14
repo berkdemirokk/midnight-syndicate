@@ -1,35 +1,39 @@
 class_name NitroBar
 extends RefCounted
-## Nitro tank as a slim vertical meter under a small bolt, at the right edge of the speed cluster. One colour per
-## state, read at a glance: idle is warm grey, a full tank is racing red (pulsing: ready to fire), firing is bright
-## red-white with a soft halo. A drift that is filling the tank blinks the top of the fill. Painted into the HUD's own
-## HudTris: the column in the rect pass, the bolt in the line pass.
+## Nitro tank as a broad slanted bar with a bolt in front, the whole width of the speed cluster, right under the rev bar
+## (2026-12-14: the slim vertical column beside the speed could not be read at a glance). One look per state: too
+## little to fire is warm grey, usable is lime, a full tank glows and pulses, firing runs white-hot. A drift that is
+## filling the tank blinks the end of the fill. Painted into the HUD's own HudTris, so it costs no draw call.
 
 const FULL_EPS: float = 0.999
-const PULSE_HZ: float = 3.0
-const COL_W_PX: float = 12.0  ## the meter column
-const BOLT_PX: float = 24.0  ## the bolt cell on top
-const BOLT_GAP_PX: float = 8.0
-const HALO_PX: float = 6.0
-const CHARGE_HZ: float = 6.0  ## blink of the fill's top while a drift charges the tank
-const TRACK_COL: Color = Color(0.03, 0.035, 0.045, 0.5)  ## dark: reads on a bright street too
-const BOLT_UNITS: Array[Vector2] = [Vector2(0.18, -0.55), Vector2(-0.22, 0.08), Vector2(0.04, 0.08),
-	Vector2(-0.18, 0.55), Vector2(0.24, -0.06), Vector2(-0.02, -0.06)]  ## in units of the bolt size, from its centre
+const PULSE_HZ: float = 1.5
+const BAR_H_PX: float = 22.0
+const BOLT_W_PX: float = 34.0  ## the bolt's cell, left of the bar
+const BOLT_H_PX: float = 34.0
+const HALO_PX: float = 9.0
+const CHARGE_HZ: float = 6.0  ## blink of the fill's end while a drift charges the tank
+const CHARGE_W_PX: float = 8.0
+const TRACK_COL: Color = Color(0.03, 0.035, 0.045, 0.62)  ## dark: reads on a bright street too
+## The bolt in units of its height from its centre, and its four triangles (the shape is not convex).
+const BOLT: Array[Vector2] = [Vector2(0.2, -0.5), Vector2(-0.34, 0.1), Vector2(-0.03, 0.1), Vector2(-0.2, 0.5), Vector2(0.34, -0.12), Vector2(0.03, -0.12)]
+const BOLT_TRIS: Array[int] = [0, 5, 1, 1, 5, 2, 2, 4, 3, 2, 5, 4]
 
 ## Colour tiers of the tank (kept for the tests and the garage; the HUD itself colours by state, see state_colour).
 static var TIER_COLS: Array[Color] = [MSTheme.PEARL, MSTheme.GOLD, MSTheme.ACCENT]
 
-var size_px: Vector2 = Vector2(40.0, 150.0)  ## the whole cell, bolt included
+var size_px: Vector2 = Vector2(318.0, 34.0)  ## the whole cell, bolt included
 var amount: float = 0.0
 var active: bool = false
+var min_to_start: float = 0.0  ## least tank that starts the nitro (CarSpec.nitro_min_to_start)
 var _pulse_t: float = 0.0
 var charging: bool = false  ## a drift is filling the tank
 
 
-func set_state(value: float, firing: bool, t_s: float, drift_charging: bool = false) -> void:
+func set_state(value: float, firing: bool, t_s: float, drift_charging: bool = false, least: float = 0.0) -> void:
 	amount = clampf(value, 0.0, 1.0)
 	active = firing
 	_pulse_t = t_s
+	min_to_start = least
 	charging = drift_charging and not firing and amount < FULL_EPS
 
 
@@ -51,46 +55,48 @@ static func segment_fills(v: float, count: int) -> PackedFloat32Array:
 	return out
 
 
-## The meter's colour: warm grey while it fills, red when the tank is full, bright while firing.
-static func state_colour(v: float, firing: bool, t_s: float) -> Color:
+## The fill's colour: grey under the least charge that fires, lime from there, pulsing when full, white-hot while firing.
+static func state_colour(v: float, firing: bool, t_s: float, least: float = 0.0) -> Color:
 	if firing:
-		return Color(1.0, 0.4, 0.28)  # hot: a brighter, warmer red than the accent
+		return MSTheme.ACCENT.lerp(Color.WHITE, 0.6)
 	if v >= FULL_EPS:
-		return MSTheme.tint(MSTheme.ACCENT, 0.78 + 0.22 * sin(t_s * TAU * PULSE_HZ))
-	return MSTheme.tint(MSTheme.TITANIUM, 0.85)
+		return MSTheme.ACCENT.lerp(Color.WHITE, 0.18 + 0.18 * sin(t_s * TAU * PULSE_HZ))
+	return MSTheme.ACCENT if v >= least else MSTheme.TITANIUM
 
 
-## The column of a cell of size sz centred on centre: under the bolt, centred on the cell.
-static func column_rect(centre: Vector2, sz: Vector2) -> Rect2:
-	var top: float = centre.y - sz.y * 0.5 + BOLT_PX + BOLT_GAP_PX
-	return Rect2(centre.x - COL_W_PX * 0.5, top, COL_W_PX, centre.y + sz.y * 0.5 - top)
+## The bar of a cell of size sz centred on centre: right of the bolt, centred on the cell's height.
+static func bar_rect(centre: Vector2, sz: Vector2) -> Rect2:
+	var left: float = centre.x - sz.x * 0.5 + BOLT_W_PX
+	return Rect2(left, centre.y - BAR_H_PX * 0.5, centre.x + sz.x * 0.5 - left, BAR_H_PX)
 
 
-func paint_rects(t: HudTris, centre: Vector2) -> void:
-	var col: Rect2 = column_rect(centre, size_px)
-	var fill_h: float = col.size.y * amount
-	var fill := Rect2(col.position.x, col.end.y - fill_h, col.size.x, fill_h)
-	if active and amount > 0.0:  # soft halo: two wider, fainter rects round the fill
-		for i: int in 2:
-			var g: float = HALO_PX * float(2 - i)
-			t.rect(Rect2(fill.position.x - g, fill.position.y - g, fill.size.x + g * 2.0, fill.size.y + g * 2.0), MSTheme.tint(MSTheme.ACCENT, 0.16))
-	t.rect(col, TRACK_COL)
+## The nitro bolt, h tall, centred on c. The touch button draws the same one.
+static func bolt(t: HudTris, c: Vector2, h: float, col: Color) -> void:
+	var rim := PackedVector2Array()
+	for p: Vector2 in BOLT:
+		rim.append(c + p * h)
+	for i: int in range(0, BOLT_TRIS.size(), 3):
+		t.convex(PackedVector2Array([rim[BOLT_TRIS[i]], rim[BOLT_TRIS[i + 1]], rim[BOLT_TRIS[i + 2]]]), col)
+	t.outline(rim, col, 1.5)
+
+
+func paint(t: HudTris, centre: Vector2) -> void:
+	var bar: Rect2 = bar_rect(centre, size_px)
+	var skew: float = bar.size.y * MSTheme.SKEW_RATIO * 2.0  # leans like the rev bar's segments above it
+	var col: Color = state_colour(amount, active, _pulse_t, min_to_start)
+	var lit: bool = active or amount >= FULL_EPS
+	var fill := Rect2(bar.position, Vector2(skew + (bar.size.x - skew) * amount, bar.size.y))
+	if lit and amount > 0.0:
+		t.soft(HudTris.slant_points(fill, skew), MSTheme.tint(MSTheme.ACCENT, 0.42), HALO_PX)
+	t.slant(bar, skew, TRACK_COL)
 	if amount > 0.0:
-		t.rect(fill, state_colour(amount, active, _pulse_t))
-		if active:  # a white-hot core line down the fill
-			t.rect(Rect2(fill.position.x + fill.size.x * 0.5 - 1.0, fill.position.y, 2.0, fill.size.y), MSTheme.tint(MSTheme.PEARL, 0.8))
+		t.slant(fill, skew, col)
 	if charging and amount > 0.0:
 		var blink: float = 0.5 + 0.5 * sin(_pulse_t * TAU * CHARGE_HZ)
-		t.rect(Rect2(fill.position.x, fill.position.y, fill.size.x, minf(4.0, fill_h)), MSTheme.tint(MSTheme.PEARL, 0.35 + 0.6 * blink))
-	for third: int in range(1, 3):  # two notches: a third and two thirds of a tank
-		t.rect(Rect2(col.position.x, col.end.y - col.size.y * float(third) / 3.0 - 1.0, col.size.x, 2.0), Color(0.0, 0.0, 0.0, 0.5))
-
-
-func paint_lines(t: HudTris, centre: Vector2) -> void:
-	var bc := Vector2(centre.x, centre.y - size_px.y * 0.5 + BOLT_PX * 0.5)
-	var bolt_col: Color = state_colour(amount, active, _pulse_t) if amount > 0.0 else MSTheme.tint(MSTheme.TITANIUM, 0.5)
-	var bolt := PackedVector2Array()
-	for i: int in range(1, BOLT_UNITS.size()):
-		bolt.append(bc + BOLT_UNITS[i - 1] * BOLT_PX)
-		bolt.append(bc + BOLT_UNITS[i] * BOLT_PX)
-	t.multiline(bolt, bolt_col, 3.0, true)
+		t.slant(Rect2(fill.end.x - CHARGE_W_PX - skew, fill.position.y, CHARGE_W_PX + skew, fill.size.y), skew, MSTheme.tint(Color.WHITE, 0.35 + 0.6 * blink))
+	for third: int in range(1, 3):  # two cuts: a third and two thirds of a tank
+		t.slant(Rect2(bar.position.x + (bar.size.x - skew) * float(third) / 3.0 - 1.5, bar.position.y, 3.0 + skew, bar.size.y), skew, Color(0.0, 0.0, 0.0, 0.6))
+	t.outline(HudTris.slant_points(bar, skew), MSTheme.tint(MSTheme.PEARL, 0.55), 1.5)
+	var bc := Vector2(centre.x - size_px.x * 0.5 + BOLT_W_PX * 0.5 - 4.0, centre.y)
+	bolt(t, bc + Vector2(1.5, 2.0), BOLT_H_PX, Color(0.0, 0.0, 0.0, 0.55))  # a shadow: the HUD type has its outline
+	bolt(t, bc, BOLT_H_PX, col)

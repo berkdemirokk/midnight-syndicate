@@ -6,7 +6,7 @@ extends RefCounted
 ## paint_rects (disc), paint_lines (ring and outline) into the HUD's HudTris; paint_dots (rival discs), paint_arrow.
 
 const DISC_PX: int = 32
-const DISC_ALPHA: float = 0.45
+const DISC_ALPHA: float = 0.62
 const FIT: float = 0.78  ## outline radius as a share of the ring, so the track never touches the rim
 ## Track samples closer than this on the map are skipped: Bogaz's 4 m samples were ~1 px chords, 551 of them at 10 HUD
 ## triangles each (5.5k of the Low launch's 230k budget); a 3 px chord sags under 0.3 px on the tightest map bend.

@@ -84,6 +84,7 @@ func _pass(sz: Vector2i, lang: String, sized_tag: bool) -> void:
 	touch.force_visible = true
 	touch.visible = true
 	touch._on_viewport_resized()
+	touch.set_nitro(0.6, false, 0.15)  # no driver here: the HUD mock's tank
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("ui_hud_touch" + t)
 	touch.queue_free()

@@ -357,7 +357,6 @@ const DICT: Dictionary = {
 	"records.pos": {"tr": "%d. sıra", "en": "P%d", "es": "P%d", "ca": "P%d"},
 	"records.empty": {"tr": "Henüz bir yarış bitmedi. Bitirdiğin her etkinlik burada kayıt olur.", "en": "No race finished yet. Every event you finish is recorded here.", "es": "Aún no has terminado ninguna carrera. Cada evento que termines queda registrado aquí.", "ca": "Encara no has acabat cap cursa. Cada esdeveniment que acabis queda registrat aquí."},
 	"touch.brake": {"tr": "FREN", "en": "BRAKE", "es": "FRENO", "ca": "FRE"},
-	"touch.nitro": {"tr": "NİTRO", "en": "NITRO", "es": "NITRO", "ca": "NITRO"},
 	"touch.drift": {"tr": "DRİFT", "en": "DRIFT", "es": "DERRAPE", "ca": "DERRAPADA"},
 	"event.pursuit_wharf_escape.name": {"tr": "Liman kaçışı", "en": "Harbour escape", "es": "Huida del puerto", "ca": "Fugida del port"},
 	"event.pursuit_wharf_survive.name": {"tr": "Liman: kaç veya ayakta kal", "en": "Harbour: escape or survive", "es": "Puerto: escapa o sobrevive", "ca": "Port: escapa o sobreviu"},
@@ -469,7 +468,6 @@ const DICT: Dictionary = {
 	"menu.events_perfect": {"tr": "3 YILDIZLI YARIŞLAR", "en": "3-STAR EVENTS", "es": "EVENTOS DE 3 ESTRELLAS", "ca": "ESDEVENIMENTS DE 3 ESTRELLES"},
 	"menu.mode_pursuit": {"tr": "POLİS KOVALAMACASI", "en": "POLICE PURSUIT", "es": "PERSECUCIÓN POLICIAL", "ca": "PERSECUCIÓ POLICIAL"},
 	"menu.mode_time_trial": {"tr": "ZAMAN TURU", "en": "TIME TRIAL", "es": "CONTRARRELOJ", "ca": "CONTRARELLOTGE"},
-	"menu.one_lap": {"tr": "1 TUR", "en": "1 LAP", "es": "1 VUELTA", "ca": "1 VOLTA"},
 	# --- street empire: hud ---
 	# --- street empire: garage ---
 	"garage.section": {"tr": "GARAJ", "en": "GARAGE", "es": "GARAJE", "ca": "GARATGE"},
