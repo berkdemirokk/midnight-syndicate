@@ -19,6 +19,7 @@ func _open_temp() -> String:
 func _close_temp(old: String) -> void:
 	GameState.open_profile(old)
 	CityCatalog.dev_override = false
+	CityCatalog.release_rules = false
 	for p: String in [SAVE_PATH, SAVE_PATH + ".bak", SAVE_PATH + ".tmp"]:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
@@ -148,3 +149,20 @@ func test_city_ladder_unlocks() -> void:
 	# Istanbul ladder unaffected.
 	check(GameState.is_event_unlocked(EventCatalog.id_at(0)), "Istanbul first event still open")
 	_close_temp(old)
+
+
+## Release builds list only finished cities (decision of 2026-12-14): a city in development or announced as coming
+## soon is content the player cannot reach, so the release shows neither. Debug builds keep listing them.
+func test_release_lists_only_finished_cities() -> void:
+	CityCatalog.reload()
+	CityCatalog.dev_override = false
+	var debug_list: Array[String] = CityCatalog.listed_ids()
+	check(debug_list.has("barcelona") and debug_list.has("tokyo"), "a debug build lists the unfinished cities: %s" % ", ".join(debug_list))
+	CityCatalog.release_rules = true
+	check(", ".join(CityCatalog.listed_ids()) == "istanbul", "a release build lists Istanbul only, got: %s" % ", ".join(CityCatalog.listed_ids()))
+	check(CityCatalog.is_playable("istanbul") and not CityCatalog.is_playable("barcelona"), "release: Istanbul plays, Barcelona does not")
+	check(CityCatalog.has_city("barcelona") and CityCatalog.has_city("tokyo"), "the unfinished cities stay in the catalog")
+	CityCatalog.dev_override = true
+	check(CityCatalog.listed_ids().has("barcelona"), "dev_override lists them again (capture harness)")
+	CityCatalog.dev_override = false
+	CityCatalog.release_rules = false

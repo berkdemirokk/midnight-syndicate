@@ -93,3 +93,19 @@ func test_quit_hidden_on_ios_kept_on_desktop() -> void:
 	await frames(1)
 	check((menu.get("_quit_btn") as Button).visible == (MainMenu.quit_allowed(OS.get_name()) and not MSTheme.phone), "the QUIT button follows the platform rule")
 	await cleanup([menu as Node])
+
+
+## With one listed city there is nothing to choose: the CITIES link is hidden (release builds list Istanbul only).
+func test_cities_link_needs_a_second_city() -> void:
+	var menu: Node = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(2)
+	var link: Button = menu.find_child("Cities", true, false) as Button
+	check(link != null and link.visible, "a debug build shows CITIES (it lists the cities in development)")
+	await cleanup([menu as Node])
+	CityCatalog.release_rules = true
+	menu = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(2)
+	link = menu.find_child("Cities", true, false) as Button
+	check(link != null and not link.visible, "CITIES is hidden when Istanbul is the only listed city")
+	CityCatalog.release_rules = false
+	await cleanup([menu as Node])

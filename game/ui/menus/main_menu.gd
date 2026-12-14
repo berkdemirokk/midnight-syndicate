@@ -355,6 +355,7 @@ func _build_foreground() -> void:
 	bar.add_child(gap0)
 	var cities: Button = _link(bar, "menu.cities", _on_cities)
 	cities.name = "Cities"
+	cities.visible = CityCatalog.listed_ids().size() > 1  # one city: nothing to choose (release builds list Istanbul only)
 	_records_btn = _link(bar, "menu.records", _on_records)
 	_records_btn.visible = not MSTheme.phone  # phone: the profile card opens records; the bar must fit a 1920 canvas
 	_settings_btn = _link(bar, "menu.settings", _on_settings)

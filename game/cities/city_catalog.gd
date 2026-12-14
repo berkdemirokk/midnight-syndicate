@@ -11,9 +11,10 @@ extends RefCounted
 ##
 ## Availability:
 ##   "available"       listed, playable when owned (free or entitled), purchasable when it has a sku and is not owned
-##   "in_development"  listed with an IN DEVELOPMENT badge; never purchasable; playable only in debug builds
-##                     (OS.is_debug_build(): the editor, tests, CI) or with dev_override; release builds show it locked
-##   "coming_soon"     listed as a teaser only: never playable, never purchasable, no tracks shown as playable
+##   "in_development"  never purchasable; listed (IN DEVELOPMENT badge) and playable only in debug builds
+##                     (OS.is_debug_build(): the editor, tests, CI) or with dev_override; release builds do not list it
+##   "coming_soon"     a teaser: never playable, never purchasable, no tracks shown as playable; listed in debug
+##                     builds only (a release build shows no city the player cannot reach, decision of 2026-12-14)
 ##   "hidden"          not listed
 ## Details and the manifest schema: docs/design/CITY_CONTRACT.md.
 
@@ -31,6 +32,8 @@ const REQUIRED_KEYS: PackedStringArray = ["schema", "id", "country", "names", "a
 
 ## Test and capture switch: true lets in_development cities play in any build. Never set by game code.
 static var dev_override: bool = false
+## Test switch: true applies the release-build rules in a debug build. Never set by game code.
+static var release_rules: bool = false
 static var _cities: Dictionary = {}  ## id -> manifest (parsed, validated)
 static var _order: Array[String] = []
 static var _event_city: Dictionary = {}  ## inline event id -> city id
@@ -155,11 +158,13 @@ static func ids() -> Array[String]:
 	return _order.duplicate()
 
 
-## Cities shown on the city screen (not hidden), menu order.
+## Cities shown on the city screen, menu order: the finished ones, and where dev_unlocked() also the cities in
+## development and the teasers.
 static func listed_ids() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in ids():
-		if availability(id) != HIDDEN:
+		var a: String = availability(id)
+		if a == AVAILABLE or (a != HIDDEN and dev_unlocked()):
 			out.append(id)
 	return out
 
@@ -235,7 +240,7 @@ static func owns(id: String) -> bool:
 
 ## Debug builds (editor, tests, CI) may play cities still in development; release builds never do.
 static func dev_unlocked() -> bool:
-	return dev_override or OS.is_debug_build()
+	return dev_override or (OS.is_debug_build() and not release_rules)
 
 
 static func is_playable(id: String) -> bool:
