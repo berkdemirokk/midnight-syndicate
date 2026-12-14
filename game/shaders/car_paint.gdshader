@@ -59,6 +59,9 @@ uniform float strip_low = 0.16;
 uniform float strip_high = 0.55;
 uniform float road_damp = 1.0;
 uniform float mirror_max = 6.0;  // cap of the mirror's emission per channel (CarMaterials.MIRROR_MAX in races)
+// Share of the street picture that takes the paint's hue (a metal's reflection carries its colour). 0 = the plain picture.
+// Race night: at a grazing angle the mirror's weight is near 1 and a flat bonnet read beige, the colour of the lamps.
+uniform float mirror_tint = 0.0;
 // Race day and sunset (TimeOfDay.car_sun_glare): knee of the sun's highlight on the paint. 0 = the engine's plain lobes.
 // The sun (energy 3) in a GGX lobe peaks in the hundreds and its tail stays above white for about 7 degrees of normal
 // round the mirror direction: a flat bonnet that mirrors the sun to the lens is inside that tail everywhere, one clipped
@@ -204,6 +207,7 @@ void fragment() {
 		c += vec3(ground_level) * (1.0 - smoothstep(-ground_soft, ground_soft * 0.5, rv.y));
 		float bands = exp(-pow((rv.y - strip_low) / 0.035, 2.0)) + 0.8 * exp(-pow((rv.y - strip_high) / 0.05, 2.0));
 		c += strip_colour * strip * bands;
+		c *= mix(vec3(1.0), (col + 1e-4) / (max(col.r, max(col.g, col.b)) + 1e-4), mirror_tint);
 		EMISSION = min(c * strength * fresnel, vec3(mirror_max));
 	}
 	coat_n = n;
