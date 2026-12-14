@@ -191,7 +191,9 @@ func test_maslak_towers_take_tower_picture() -> void:
 
 ## Hidden MultiMesh instances (kit wall units on a relief frontage, back-row impostors a row replaced) are taken out of
 ## the draw by compaction, not by a zero-scale transform: a singular matrix reached the renderer from photo_fronts.gd.
-func test_hidden_instances_are_not_drawn_singular() -> void:
+## Headless read-back of a built track is identity, so the determinant count here is weak; the exact behaviour is pinned
+## in test_photo_fronts_compaction.gd.
+func test_hidden_instances_are_compacted_out_of_the_draw() -> void:
 	var made: Array = await _populate("day")
 	var track: Track = made[0]
 	var pf: PhotoFronts = made[1]

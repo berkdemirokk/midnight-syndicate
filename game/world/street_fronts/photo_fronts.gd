@@ -366,29 +366,47 @@ func _hide_wall_units(track: Track) -> void:
 
 ## Takes instances out of the draw without a singular (zero scale) transform: each one swaps with the last visible slot
 ## and visible_instance_count drops, so the MultiMesh AABB stays tight and nothing degenerate reaches the renderer.
-## shortcut: assumes visible_instance_count is still -1 (all drawn) and the batch is hidden only once; upgrade if a
-## second pass ever hides more instances of the same batch.
+## `indices` are slots of the currently visible prefix (0 .. visible count - 1); the helper starts from the current
+## visible count, so a second pass on the same batch hides more without miscounting. Out-of-range slots are reported
+## and skipped.
 func _hide_instances(mmi: MultiMeshInstance3D, indices: Array) -> void:
 	var mm: MultiMesh = mmi.multimesh
+	var visible: int = mm.instance_count if mm.visible_instance_count < 0 else mm.visible_instance_count
 	var drop: Dictionary = {}
 	for i: Variant in indices:
+		if int(i) < 0 or int(i) >= visible:
+			push_error("PhotoFronts._hide_instances: slot %d is outside the %d visible instances of %s" % [int(i), visible, mmi.name])
+			continue
+		drop[int(i)] = true
+	for move: Vector2i in _compaction_moves(visible, drop.keys()):  # x = slot that receives, y = slot it is copied from
+		mm.set_instance_transform(move.x, mm.get_instance_transform(move.y))
+		if mm.use_colors:
+			mm.set_instance_color(move.x, mm.get_instance_color(move.y))
+		if mm.use_custom_data:
+			mm.set_instance_custom_data(move.x, mm.get_instance_custom_data(move.y))
+	mm.visible_instance_count = visible - drop.size()
+	_hidden_instances += drop.size()
+
+
+## Which visible slots must be overwritten so that every slot in `drop_slots` ends up past the new visible count: each
+## dropped slot below the new count takes the last surviving slot. Pure, so it can be tested without a renderer (a
+## headless MultiMesh does not read back what was written).
+static func _compaction_moves(visible: int, drop_slots: Array) -> Array[Vector2i]:
+	var drop: Dictionary = {}
+	for i: Variant in drop_slots:
 		drop[int(i)] = true
 	var sorted: Array = drop.keys()
 	sorted.sort()
-	var tail: int = mm.instance_count - 1
+	var moves: Array[Vector2i] = []
+	var tail: int = visible - 1
 	for h: int in sorted:
 		while tail > h and drop.has(tail):
 			tail -= 1
 		if tail <= h:
 			break
-		mm.set_instance_transform(h, mm.get_instance_transform(tail))
-		if mm.use_colors:
-			mm.set_instance_color(h, mm.get_instance_color(tail))
-		if mm.use_custom_data:
-			mm.set_instance_custom_data(h, mm.get_instance_custom_data(tail))
+		moves.append(Vector2i(h, tail))
 		tail -= 1
-	mm.visible_instance_count = mm.instance_count - drop.size()
-	_hidden_instances += drop.size()
+	return moves
 
 
 func _group_for(asset: String, s: float = INF) -> Dictionary:
