@@ -21,7 +21,7 @@ Status: ANSWERED in App Store Connect on 2026-12-14, on the owner's order to com
 | Profanity or crude humour | None | No spoken dialogue or crude text is in the build as far as the design document and i18n strings show. Owner confirms once voice work is checked. |
 | Horror or fear themes | None | No horror content. Night setting is atmosphere only. |
 | Medical or treatment information | None | None. |
-| Alcohol, tobacco or drug use or references | Infrequent or mild | Some shop signs in the background read "MEYHANE" (a tavern). Nobody is shown drinking. |
+| Alcohol, tobacco or drug use or references | None | The game shows no alcohol, tobacco or drugs (owner, 2026-12-15). Four shop signs that read "MEYHANE" (a tavern) became restaurant signs on 2026-12-15. App Store Connect still says "Infrequent or mild" because build 54 carries the old signs: change the answer together with the next build. |
 | Mature or suggestive themes | None | None. |
 | Simulated gambling | None | No betting or chance-based wagers. |
 | Real gambling | None | No real-money wagering. |
