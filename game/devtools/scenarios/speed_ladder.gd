@@ -98,8 +98,7 @@ func _put_on_line(scene: RaceScene, s0: float, kmh: float, nitro: bool) -> void:
 func _hold() -> void:
 	if _hold_ms <= 0.0:
 		return
-	if not _nitro:
-		_car.nitro_amount = 0.0
+	_car.nitro_amount = 1.0 if _nitro else 0.0
 	var to: Vector3 = _track.get_point_ahead(_track.get_progress(_car.global_position), AIM_M) - _car.global_position
 	var dir := Vector3(to.x, 0.0, to.z).normalized()
 	_car.linear_velocity = Vector3(dir.x * _hold_ms, _car.linear_velocity.y, dir.z * _hold_ms)

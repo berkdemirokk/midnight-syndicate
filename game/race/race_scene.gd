@@ -960,10 +960,11 @@ func _collect_road() -> void:
 			gi.layers = ROAD_LAYER_BIT
 
 
-## Share of the asphalt's speed streak (wet_asphalt speed_streak): 0 up to 75 km/h, full at 170, so 120 and 170 differ; burning nitro
+## Share of the asphalt's speed streak (wet_asphalt speed_streak): 0 up to 65 km/h, full at 162: clear at the
+## 130 of the first race, all of it at 170; burning nitro
 ## counts as 40 km/h more. None with reduced motion "off".
 static func road_streak_for(speed_kmh: float, nitro: bool = false) -> float:
-	return 0.0 if Settings.reduced_motion == "off" else smoothstep(75.0, 170.0, speed_kmh + (40.0 if nitro else 0.0))
+	return 0.0 if Settings.reduced_motion == "off" else smoothstep(65.0, 162.0, speed_kmh + (40.0 if nitro else 0.0))
 
 
 ## Writes the streak to the road materials (one or two, shared by every piece) in steps of 2 %, not every frame.

@@ -8,14 +8,14 @@ extends MultiMeshInstance3D
 const COUNT: int = 220
 const WAKE: int = 40  ## and this many puffs of dust in the wake of the rear tyres: dust by day, grey spray off the damp road at sunset and night
 const BOX_M: float = 26.0  ## side of the square of road around the car they live in
-const FROM_KMH: float = 100.0
-const FULL_KMH: float = 175.0  ## (190 in the afternoon of 2026-12-14) most of a race is driven at 130 to 180
+const FROM_KMH: float = 92.0
+const FULL_KMH: float = 168.0  ## (190 in the afternoon of 2026-12-14) most of a race is driven at 130 to 180
 const SHUTTER_S: float = 0.007  ## (0.004 before) 33 cm at 170 km/h
 const NITRO_GAIN: float = 1.5  ## denser and longer while the player's nitro burns
 const DAY: Color = Color(0.74, 0.67, 0.56)
 const NIGHT: Color = Color(0.36, 0.35, 0.34)  ## sunset and night. Unshaded, so the colour carries the dark itself
 const WAKE_DAY: Color = Color(0.7, 0.66, 0.6)
-const WAKE_NIGHT: Color = Color(0.46, 0.48, 0.51)
+const WAKE_NIGHT: Color = Color(0.54, 0.55, 0.57)
 const WRITE_STEP: float = 0.02  ## the material is written only when the amount moved this much
 const SHADER: String = "res://shaders/road_flecks.gdshader"
 
