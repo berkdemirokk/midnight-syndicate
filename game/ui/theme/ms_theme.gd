@@ -235,7 +235,8 @@ static func font(kind: String) -> Font:
 		"slant":
 			f.base_font = _file("display")
 			f.spacing_glyph = 1
-			f.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-SKEW_RATIO, 1.0), Vector2.ZERO)
+			# the slant goes into the x axis vector (Godot FontVariation docs); in the y one the letters stepped down like saw teeth
+			f.variation_transform = Transform2D(Vector2(1.0, SKEW_RATIO), Vector2(0.0, 1.0), Vector2.ZERO)
 		_:
 			f.base_font = _file("ui_medium")
 	# nested FontVariation drops the inner weight: lift it onto this variation
@@ -536,6 +537,11 @@ static func build() -> Theme:
 	th.set_stylebox("hover", "PrimaryButton", p_hover)
 	th.set_stylebox("pressed", "PrimaryButton", p_press)
 	th.set_stylebox("disabled", "PrimaryButton", b_disabled)
+	var p_focus: StyleBoxFlat = b_focus.duplicate() as StyleBoxFlat  # the straight Button frame stuck out of the slanted bar
+	p_focus.skew = p_norm.skew
+	p_focus.corner_radius_top_right = 0
+	p_focus.corner_radius_bottom_left = 0
+	th.set_stylebox("focus", "PrimaryButton", p_focus)
 	th.set_color("font_color", "PrimaryButton", ACCENT_INK)
 	th.set_color("font_hover_color", "PrimaryButton", ACCENT_INK)
 	th.set_color("font_pressed_color", "PrimaryButton", ACCENT_INK)

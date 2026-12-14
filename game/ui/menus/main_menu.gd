@@ -752,9 +752,13 @@ func set_backdrop(node: Node) -> void:
 
 # --- data ----------------------------------------------------------------------------------------
 
-## The next career event to play: the first unlocked ladder event without three stars; else the first unlocked open
+## The next career event to play: the one the career screen marks NEXT (a passed race used to come back here until it had
+## three stars); when the ladder is done, the first unlocked ladder event without three stars; else the first unlocked open
 ## event without three stars; else the last unlocked event. "" only with an empty catalog.
 static func featured_event_id() -> String:
+	var next: int = CAREER_SCREEN.next_career_index()
+	if next >= 0:
+		return EventCatalog.id_at(next)
 	var last: String = ""
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)

@@ -230,6 +230,17 @@ func test_event_select_screen() -> void:
 	_end()
 
 
+## PLAY on the main menu offers the race the career screen marks NEXT, not a passed race that still misses a star.
+func test_play_moves_on_after_a_podium() -> void:
+	_begin()
+	check(MainMenu.featured_event_id() == "wharf_sprint", "a new profile starts at %s" % MainMenu.featured_event_id())
+	GameState.record_result("wharf_sprint", 70.0, 2)
+	check(GameState.event_stars("wharf_sprint") == 2, "second place gives two stars")
+	check(MainMenu.featured_event_id() == EventCatalog.id_at(EventSelect.next_career_index()), "PLAY and NEXT differ: %s" % MainMenu.featured_event_id())
+	check(MainMenu.featured_event_id() == "neon_strip_circuit", "PLAY sends the player back to %s" % MainMenu.featured_event_id())
+	_end()
+
+
 func test_results_next_event() -> void:
 	_begin()
 	var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen

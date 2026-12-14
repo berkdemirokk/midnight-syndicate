@@ -82,6 +82,37 @@ func test_minimap_and_gauges_use_brand_tokens() -> void:
 	check(SpeedGauge.TRACK_COL.is_equal_approx(MSTheme.GRAPHITE_3.lerp(MSTheme.TITANIUM, 0.18)), "speed track is not titanium over graphite")
 
 
+func test_minimap_arrow_sits_on_the_loop_at_the_player() -> void:
+	var m := MiniMap.new()
+	m.set_track(PackedVector2Array([Vector2(0.0, 0.0), Vector2(100.0, 0.0), Vector2(100.0, 100.0), Vector2(0.0, 100.0)]))
+	m.set_dot_count(2)
+	m.set_dot(1, 0.9, false)
+	check(m.player_offset() == Vector2.ZERO, "without a player the arrow stays in the middle")
+	m.set_dot(0, 0.125, true)
+	check(m.player_offset().is_equal_approx(m._turn(m._point_at(0.125))), "the arrow is not at the player's place on the loop")
+	check(m.player_offset().length() > m.radius_px * 0.3, "the arrow floats in the middle of the loop")
+
+
+func test_alone_on_the_road_there_is_no_place_and_no_table() -> void:
+	_begin(false)
+	for rivals: int in [0, 1]:
+		var race = load(MOCK_RACE).new()
+		var car := ArcadeCar.new()
+		var other := ArcadeCar.new()
+		race.fake_cars = 1 + rivals
+		if rivals == 1:
+			race.rivals.append(other)
+		var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+		await frames(2)
+		hud.bind(car, race, null)
+		await frames(3)
+		var shown: bool = (hud.get("_pos_num") as HudText).visible and (hud.get("_pos_total") as HudText).visible
+		check(shown == (rivals == 1), "%d rivals: place shown %s" % [rivals, shown])
+		check((hud.get("_lb_name") as Array)[0].visible == (rivals == 1), "%d rivals: standings row shown wrongly" % rivals)
+		await cleanup([hud, car, other])
+	_end()
+
+
 func test_touch_targets_keep_phone_size_and_brand_pause() -> void:
 	MSTheme.set_phone(true)
 	var t: TouchControls = add((load(TOUCH_PATH) as PackedScene).instantiate()) as TouchControls

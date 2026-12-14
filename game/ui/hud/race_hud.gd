@@ -477,16 +477,20 @@ func _paint(c: Control) -> void:
 ## and the standings rows stacked under it. Returns the top of the standings rows. Secondary rows collapse with _sec_a.
 func _layout_top_left(tr: HudTris) -> float:
 	var ph: float = _pos_num.height()
+	var solo: bool = int(_ints.get("car_count", 2)) <= 1  # time trial, drift session: "1 / 1" and a one-row table say nothing
+	_pos_num.visible = not solo
+	_pos_total.visible = not solo
 	_pos_num.pos = Vector2(TL_X, 0.0)
 	_pos_total.pos = Vector2(TL_X + _pos_num.width() + 10.0, ph - _pos_total.height() - 16.0)
-	_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
-	if _pos_flash > 0.0:  # the place changed: a small triangle after the total, green up when gained, red down when lost
+	if not solo:
+		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
+	if _pos_flash > 0.0 and not solo:  # the place changed: a small triangle after the total, green up when gained, red down when lost
 		var gained: bool = _pos_flash_col == MSTheme.GO
 		var fc := Vector2(_pos_total.pos.x + _pos_total.width() + 20.0, _pos_total.pos.y + _pos_total.height() * 0.55)
 		var s: float = FLASH_TRI_PX
 		var dir: float = -1.0 if gained else 1.0
 		tr.convex(PackedVector2Array([fc + Vector2(0.0, dir * s), fc + Vector2(-s, -dir * s * 0.7), fc + Vector2(s, -dir * s * 0.7)]), MSTheme.tint(_pos_flash_col, minf(_pos_flash * 2.0, 1.0)))
-	var y: float = ph - STACK_UP_PX
+	var y: float = 0.0 if solo else ph - STACK_UP_PX
 	if _lap_val.text != "":
 		_lap_val.pos = Vector2(TL_X + _lap_cap.width() + 12.0, y)
 		_lap_cap.pos = Vector2(TL_X, y + _lap_val.height() - _lap_cap.height() - 7.0)
@@ -1054,7 +1058,9 @@ func _refresh_leaderboard() -> void:
 	var rows: Array = _standings()
 	var n: int = rows.size()
 	_me_row = -1
-	if n == 0:
+	if n <= 1:  # alone on the road: no table
+		for t: HudText in _lb_place + _lb_name + _lb_gap:
+			t.visible = false
 		return
 	var me: int = 0
 	for i: int in n:
