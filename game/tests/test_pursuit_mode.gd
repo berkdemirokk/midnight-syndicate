@@ -377,6 +377,80 @@ func test_escape_pays_cash() -> void:
 	PursuitMode.ENABLED = was
 
 
+## After an escape the police leave the road. Until 2026-12-14 the driverless cars coasted to a stop and lay there for
+## the rest of the race (pursuit ROOT_CAUSE.md 4.6). A car the camera does not see goes on the next physics tick.
+func test_police_leave_after_an_escape() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var old: Dictionary = _open_temp_profile()
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm.start()
+	pm._spawn_t = INF
+	pm.top_up()
+	check(pm.police.size() == 1, "one police car for the chase, got %d" % pm.police.size())
+	var car: ArcadeCar = pm.police[0]
+	for i: int in 60:
+		pm.step(STEP_S)
+	_place_police(scene, car, 120.0)
+	for i: int in 600:
+		pm.step(STEP_S)
+		if pm.state.phase == PursuitState.Phase.ESCAPED:
+			break
+	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 8 s should escape, phase %d" % pm.state.phase)
+	check(pm.police.size() == 1, "the escape itself removes nothing, got %d" % pm.police.size())
+	pm._physics_process(STEP_S)
+	check(pm.police.is_empty(), "a police car 120 m behind the player must leave after the escape, %d left" % pm.police.size())
+	check(car.is_queued_for_deletion(), "the police car that left must be freed, not left on the road")
+	await cleanup([scene])
+	_restore_profile(old)
+	PursuitMode.ENABLED = was
+
+
+## A police car the camera still shows is not taken away in front of the player: it goes once it is out of view.
+func test_police_in_view_stay_until_unseen() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm.start()
+	pm.top_up()
+	check(pm.police.size() == 1, "one police car for the chase, got %d" % pm.police.size())
+	var car: ArcadeCar = pm.police[0]
+	var empty: Array[Dictionary] = []
+	pm._on_race_finished(empty)
+	var cam := Camera3D.new()
+	pm.add_child(cam)
+	cam.global_transform = Transform3D(Basis.IDENTITY, scene.player.global_position + Vector3(0.0, 2.0, 0.0))
+	cam.make_current()
+	car.global_position = cam.global_position + Vector3(0.0, 0.0, -30.0)  # a camera looks along -Z: 30 m ahead, in view
+	check(pm.clear_unseen() == 0 and pm.police.size() == 1, "a police car in view must stay, %d left" % pm.police.size())
+	car.global_position = cam.global_position + Vector3(0.0, 0.0, 30.0)  # behind the camera
+	check(pm.clear_unseen() == 1 and pm.police.is_empty(), "a police car out of view must leave, %d left" % pm.police.size())
+	await cleanup([scene])
+	PursuitMode.ENABLED = was
+
+
+## A bust ends the race with the police around the player's car: they stay for that picture.
+func test_police_stay_after_a_bust() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm.start()
+	pm.top_up()
+	_place_police(scene, pm.police[0], 120.0)
+	pm._stop_chase()
+	pm.state.phase = PursuitState.Phase.BUSTED
+	pm._physics_process(STEP_S)
+	check(pm.police.size() == 1, "busted: the police stay, %d left" % pm.police.size())
+	await cleanup([scene])
+	PursuitMode.ENABLED = was
+
+
 ## The player crossed the line: the chase stops, so a parked police car next to the finished car cannot bust it.
 func test_finished_player_cannot_be_busted() -> void:
 	var was: bool = PursuitMode.ENABLED

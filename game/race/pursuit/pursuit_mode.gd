@@ -138,6 +138,8 @@ func start() -> void:
 func _physics_process(delta: float) -> void:
 	if _active:
 		step(delta)
+	elif state.phase != PursuitState.Phase.BUSTED:
+		clear_unseen()  # the chase is over and the race runs on: the police leave the road (a bust keeps them, it ends the race)
 
 
 ## One simulation step. Public so tests can drive the rules without waiting for physics frames.
@@ -281,6 +283,31 @@ func cull() -> int:
 				_box[_box.find(c)] = null
 			c.queue_free()
 			removed += 1
+	return removed
+
+
+## After the chase (escaped, or the player finished) the police leave: a car goes as soon as the camera does not see it,
+## or once it is DESPAWN_M from the player. Until 2026-12-14 the cars stayed where _stop_chase left them, drivers off: they
+## coasted to a stop and lay on the road for the rest of the race, and race cars and traffic, which do not sense police,
+## ran into them (docs/art/review/final_production/pursuit/ROOT_CAUSE.md, 4.6). Returns how many were removed.
+func clear_unseen() -> int:
+	if police.is_empty():
+		return 0
+	var view: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var removed: int = 0
+	for i: int in range(police.size() - 1, -1, -1):
+		var c: ArcadeCar = police[i]
+		if is_instance_valid(c):
+			# shortcut: the car's origin stands for the whole car, so one leaving at the frame edge can vanish with a corner still in view; test its bounds if that is ever seen
+			var seen: bool = view != null and view.is_position_in_frustum(c.global_position)
+			if seen and (player == null or c.global_position.distance_to(player.global_position) <= DESPAWN_M):
+				continue
+			_hints.erase(c)
+			if _box.has(c):
+				_box[_box.find(c)] = null
+			c.queue_free()
+			removed += 1
+		police.remove_at(i)
 	return removed
 
 
