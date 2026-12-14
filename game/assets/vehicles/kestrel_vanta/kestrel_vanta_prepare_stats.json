@@ -2,7 +2,7 @@
  "car_id": "kestrel_vanta",
  "source": "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb",
  "lod0": {
-  "tris": 78253,
+  "tris": 78222,
   "tris_by_node": {
    "body": 37102,
    "brake_FL": 1226,
@@ -12,11 +12,11 @@
    "col_body": 90,
    "exhaust": 776,
    "glass": 1984,
-   "interior": 1888,
+   "interior": 1886,
    "lights_front": 784,
    "lights_rear": 960,
    "plate_rear": 160,
-   "trim": 4371,
+   "trim": 4342,
    "underbody": 262,
    "wheel_FL": 6108,
    "wheel_FR": 6108,
@@ -113,15 +113,15 @@
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 21921,
+  "tris": 21910,
   "tris_by_node": {
    "body": 12611,
    "col_body": 90,
    "glass": 395,
-   "interior": 1256,
+   "interior": 1258,
    "lights_front": 391,
    "lights_rear": 480,
-   "trim": 2422,
+   "trim": 2409,
    "wheel_FL": 1046,
    "wheel_FR": 1046,
    "wheel_RL": 1092,
@@ -192,14 +192,14 @@
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 5842,
+  "tris": 5836,
   "tris_by_node": {
-   "body": 3522,
+   "body": 3521,
    "col_body": 90,
    "exhaust": 96,
    "glass": 198,
    "lights_rear": 56,
-   "trim": 488,
+   "trim": 483,
    "wheel_FL": 332,
    "wheel_FR": 332,
    "wheel_RL": 364,

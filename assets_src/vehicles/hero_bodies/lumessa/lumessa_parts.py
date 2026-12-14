@@ -458,10 +458,10 @@ def build_front(surf, P, mats):
     bm = bmesh.new()
     if "blade" in z:  # a long running-light strip and a short main beam in each slanted housing
         x0, z0, x1, z1, r = z["blade"]
-        fl = z.get("blade_flush")  # [bezel lift, lit lift, lit half height]: a dark capsule and the lit strips, flush on the paint
+        fl = z.get("blade_flush")  # [bezel lift, lit lift, lit half height, bezel end length, bezel skirt]: a dark capsule and the lit strips, flush on the paint
         for side in (1.0, -1.0):
             if fl:
-                flush_strip(bm, surf, (side * x0, z0), (side * x1, z1), 0.0, 1.0, r, fl[0], 1, cap=r, skirt=0.0008)
+                flush_strip(bm, surf, (side * x0, z0), (side * x1, z1), 0.0, 1.0, r, fl[0], 1, cap=fl[3] if len(fl) > 3 else r, skirt=fl[4] if len(fl) > 4 else 0.0008)
             for t0, t1 in z.get("blade_lit", ((0.02, 0.60), (0.69, 0.98))):
                 if fl:
                     flush_strip(bm, surf, (side * x0, z0), (side * x1, z1), t0, t1, fl[2], fl[1], 0)
