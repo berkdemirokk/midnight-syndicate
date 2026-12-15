@@ -80,7 +80,7 @@ func test_reduced_motion_gates_speed_shake_and_nitro_kick() -> void:
 	var off_fov: Array = await _motion_probe("off", 100.0)
 	var high_fov: Array = await _motion_probe("high", 100.0)
 	check(absf(off_fov[1] - off_fov[2]) < 0.05, "OFF must give no nitro kick: fov %.2f vs base %.2f" % [off_fov[1], off_fov[2]])
-	check(high_fov[1] - high_fov[2] > 1.0, "HIGH must keep the nitro kick: fov %.2f vs base %.2f" % [high_fov[1], high_fov[2]])
+	check(absf(high_fov[1] - high_fov[2]) < 0.05, "no nitro kick on any level since 2026-12-15 (one lens): fov %.2f vs base %.2f" % [high_fov[1], high_fov[2]])
 	Settings.set_reduced_motion(prev_motion)
 	Settings.set_camera_shake(prev_shake)
 	Settings.autosave = prev_autosave

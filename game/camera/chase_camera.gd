@@ -9,6 +9,8 @@ extends Camera3D
 
 enum Mode { CHASE, HOOD, ORBIT }
 
+signal view_changed(view: String)  ## the player's camera button picked a new view
+
 const CAR_CENTER_LOCAL: Vector3 = Vector3(0.0, 0.6, 0.0)  ## body centre in car space, the point the low-car guard frames
 const HIT_PUSH_RISE_S: float = 0.12  ## s, the push-back after a hit eases in over about this long
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
@@ -31,10 +33,10 @@ const REF_ASPECT: float = 16.0 / 9.0  ## the aspect the lens is tuned at; wider 
 ## Owner pick: change CAMERA_PRESET. A capture can override it with --camera=A|B|C|D after the harness "--".
 const CAMERA_PRESET: String = "D"
 const PRESETS: Dictionary = {
-	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
-	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 58.0},
-	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 74.0},
-	"D": {"rest": 4.75, "top": 5.0, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 80.0},
+	"A": {"rest": 4.5, "top": 5.9, "height": 1.18, "look_h": 0.85, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 62.0},
+	"B": {"rest": 4.6, "top": 4.85, "height": 1.3, "look_h": 0.7, "ahead": 9.0, "fov_rest": 44.0, "fov_top": 44.0},
+	"C": {"rest": 3.4, "top": 3.8, "height": 1.10, "look_h": 0.35, "ahead": 9.0, "fov_rest": 62.0, "fov_top": 62.0},
+	"D": {"rest": 4.75, "top": 5.0, "height": 1.0, "look_h": 0.55, "ahead": 10.0, "fov_rest": 62.0, "fov_top": 62.0},
 	## N is the near chase (owner feedback 2026-12-09, "we only watch the car's rear"): lower and closer, the look point further
 	## ahead so the car sits in the lower third and the road fills the frame; more pull-back and lens with speed. Height 1.55 m
 	## (was 0.86): from below the rear-wing line the wing cut the road ahead in every race frame (GPU capture 2026-12-09).
@@ -52,14 +54,16 @@ const PRESETS: Dictionary = {
 	## 15 December (owner on his iPhone 16: "too fast, it tires the eyes, the sides cannot be made out"): the 58 -> 75 deg lens with the camera
 	## closing in from 6.2 to 4.7 m stretched the sides to about 118 deg across the phone. Now about 85 deg across at rest and 93 at top speed
 	## (vertical 46 -> 52 deg on the phone), the camera further back so the car keeps a fifth of the width, and only 0.6 m of closing in.
-	"N": {"rest": 7.5, "top": 6.9, "height": 1.95, "look_h": -0.5, "ahead": 13.0, "fov_rest": 50.0, "fov_top": 56.0, "hz_rest": 0.42, "hz_top": 0.44},
+	## 15 December, evening (owner rule: the lens never widens for speed): N and F keep one lens at every speed and in a nitro burst; the camera
+	## stands 0.4 m (N) and 0.2 m (F) further back at top speed instead, so the car keeps its share of the frame (a fifth of the width at rest, a sixth and a half at speed).
+	"N": {"rest": 7.7, "top": 8.1, "height": 1.95, "look_h": -0.5, "ahead": 13.0, "fov_rest": 50.0, "fov_top": 50.0, "hz_rest": 0.42, "hz_top": 0.44},
 	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
-	"F": {"rest": 8.7, "top": 8.1, "height": 2.5, "look_h": 1.0, "ahead": 15.0, "fov_rest": 50.0, "fov_top": 56.0, "hz_rest": 0.39, "hz_top": 0.41},
+	"F": {"rest": 8.7, "top": 8.9, "height": 2.5, "look_h": 1.0, "ahead": 15.0, "fov_rest": 50.0, "fov_top": 50.0, "hz_rest": 0.39, "hz_top": 0.41},
 }
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
 ## (a PRESETS key each), driver/hood/bumper are HOOD-mode mounts. The choice is kept in ViewStore.
 const ViewStore = preload("res://camera/camera_view_store.gd")
-const DRIVER_EYE_SHIFT: Vector3 = Vector3(0.0, -0.02, -0.08)
+const DRIVER_EYE_SHIFT: Vector3 = Vector3(0.03, -0.05, -0.10)  ## (tuned 2026-12-15 with the cabin: see Cockpit)
 const VIEWS: PackedStringArray = ["near", "far", "driver", "hood", "bumper"]
 const MOUNTED: PackedStringArray = ["driver", "hood", "bumper"]
 const DEFAULT_VIEW: String = "near"
@@ -76,6 +80,11 @@ const SHIFT_KICK_MIN_KMH: float = 40.0
 const LANDING_MIN_AIR_S: float = 0.15
 const LANDING_DIP_S: float = 0.3
 const VEHICLE_MASK: int = 2  ## race cars and traffic
+const VIEW_LABEL_S: float = 1.0  ## the view's name stays this long by the camera button
+const VIEW_LABEL_KEYS: Dictionary = {"near": "cam.near", "far": "cam.far", "driver": "cam.driver", "hood": "cam.hood", "bumper": "cam.bumper"}
+const REF_CAR_WIDTH_M: float = 2.0  ## the starter's body shell (width, and where its tail ends behind the origin): the chase distances are tuned on it
+const REF_CAR_TAIL_M: float = 2.21
+const CAR_DIST_CLAMP: float = 0.12  ## a longer or wider body moves the chase camera back by at most this share (a shorter one forward)
 
 @export var target: ArcadeCar: set = set_target
 @export var mode: Mode = Mode.CHASE
@@ -137,12 +146,12 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var nitro_release_s: float = 0.6  ## after nitro ends, the held push-back and the FOV kick ease out over this time
 @export_group("Lens")
 @export var fov_rest: float = 62.0
-@export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 2.5  ## (4 before 2026-12-15) (3 before 2026-12-14; 9 before 2026-12-11: a small smoothed push, not a zoom)  (6 before 2026-12-09) +3 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
+@export var fov_top: float = 62.0  ## (74 before 2026-12-15) equal to fov_rest: one lens at every speed (owner rule); the cap fov_cap_deg() stays
+@export var nitro_fov_kick: float = 0.0  ## (2.5 before 2026-12-15: no lens change with nitro, owner rule) (4 before 2026-12-15) (3 before 2026-12-14; 9 before 2026-12-11: a small smoothed push, not a zoom)  (6 before 2026-12-09) +3 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
 @export var nitro_kick_rate: float = 5.0  ## 1/s. 12 before 2026-12-14, but behind the slow fov_rate: the kick took a second. Now it goes straight to the lens
 @export var fov_rate: float = 3.0  ## 1/s
 @export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
-@export var nitro_punch_deg: float = 0.4  ## (0.8 before 2026-12-15) (1.5 before 2026-12-14; 4 before 2026-12-11, 2 before 2026-12-09) small ignition punch: the +3 kick eases in rather than spiking, so the punch stays below it (was 5)
+@export var nitro_punch_deg: float = 0.0  ## (0.4 before 2026-12-15)  (0.8 before 2026-12-15) (1.5 before 2026-12-14; 4 before 2026-12-11, 2 before 2026-12-09) small ignition punch: the +3 kick eases in rather than spiking, so the punch stays below it (was 5)
 @export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Corner, drift and impact")
 @export var corner_lead_deg: float = 3.0  ## (4 before 2026-12-15) the aim yaws this far into a corner at full yaw rate or steering, on top of look_inside_m
@@ -152,7 +161,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var hit_kick_m: float = 0.35  ## (0.6 before 2026-12-15) camera pushed back by this much by a full hit (hit_impulse_full), damped out
 @export var hit_kick_s: float = 0.3  ## time constant of that kick
 @export_group("Launch")
-@export var launch_fov_deg: float = 2.0  ## (4 before 2026-12-15) FOV spike at GO (launch()), eased in and back out; no blur, no lines
+@export var launch_fov_deg: float = 0.0  ## (2.0 before 2026-12-15: no lens change at GO)  (4 before 2026-12-15) FOV spike at GO (launch()), eased in and back out; no blur, no lines
 @export var launch_kick_back_m: float = 0.45  ## (0.9 before 2026-12-15) camera pushed back at GO, eased to 0, so the car seems to leap forward
 @export var launch_trauma: float = 0.08  ## (0.16 before 2026-12-15) short engine-shudder shake at GO
 @export_group("Shake")
@@ -175,11 +184,11 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -0.1)  ## "bumper" view: this far ahead of CarSpec.nose_z_m, low at the nose (tail_local mirrored), the road rushes
 @export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var bumper_clear_m: Vector2 = Vector2(0.5, 1.7)  ## a car nearer ahead of the nose than y lifts the bumper lens toward the bonnet mount, all the way at x: it never looks out of a rival's boot
-@export var driver_pitch_deg: float = 2.0  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the upper half of the wheel is in the picture and the horizon rests above the middle
+@export var driver_pitch_deg: float = 4.0  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the upper half of the wheel is in the picture and the horizon rests above the middle
 @export var driver_turn_deg: float = 2.0  ## the head turns this far into a corner
 @export var driver_fov_rest: float = 48.0  ## vertical, the same on every screen shape
-@export var driver_fov_top: float = 50.0
-@export var driver_fov_max: float = 52.0  ## with nitro and hits
+@export var driver_fov_top: float = 48.0  ## (50 before 2026-12-15) the same lens at every speed
+@export var driver_fov_max: float = 48.0  ## with nitro and hits
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 1.5
 @export var orbit_rate_rad_s: float = 0.09
@@ -220,6 +229,10 @@ var _ceiling_height_m: float = INF  ## camera height above the car origin where 
 var _side_limit_right_m: float = INF  ## lateral swing to the right before a wall
 var _side_limit_left_m: float = INF  ## lateral swing to the left before a wall
 var _fov_now: float = 62.0
+var _car_w: float = REF_CAR_WIDTH_M  ## the target's body shell: width and where the tail ends (see _measure_car)
+var _car_tail: float = REF_CAR_TAIL_M
+var _view_label: Label = null
+var _view_label_t: float = 0.0
 var _prev_fwd_speed: float = 0.0
 var _prev_gear: int = 1
 var _sink: float = 0.0  ## _speed_feel behind the camera height, eased: a crash from 150 km/h must not jerk the camera up
@@ -348,7 +361,54 @@ func cycle_view() -> String:
 	apply_view(VIEWS[(VIEWS.find(view) + 1) % VIEWS.size()])
 	ViewStore.save_view(view, view_store_path)
 	set_mode(view_mode())
+	view_changed.emit(view)
+	_show_view_name()
 	return view
+
+
+## The chase distance for the target's body: the same share of the frame width at its tail as the starter's, clamped. A wide or long
+## car (the Hotaru D) stands further back, a narrow short one (the Flux R) nearer, so no car looks bigger than another.
+func _car_dist(d: float) -> float:
+	return clampf(_car_tail + _car_w / REF_CAR_WIDTH_M * (d - REF_CAR_TAIL_M), d * (1.0 - CAR_DIST_CLAMP), d * (1.0 + CAR_DIST_CLAMP))
+
+
+## Width and tail end of the target's body mesh (LOD0 "body"), in car space; the starter's numbers when it has none.
+func _measure_car() -> void:
+	_car_w = REF_CAR_WIDTH_M
+	_car_tail = REF_CAR_TAIL_M
+	if not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	for n: Node in target.find_children("LOD0", "Node3D", true, false):
+		var body := n.find_child("body", true, false) as MeshInstance3D
+		if body != null and body.mesh != null and body.is_inside_tree():
+			var box: AABB = (target.global_transform.affine_inverse() * body.global_transform) * body.mesh.get_aabb()
+			if box.size.x > 1.0:
+				_car_w = box.size.x
+				_car_tail = box.end.z
+		break
+
+
+## A 1 s label with the view's name under the camera button (or top right when there is no touch pad).
+func _show_view_name() -> void:
+	if not is_inside_tree():
+		return
+	if _view_label == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 90
+		add_child(layer)
+		_view_label = MSTheme.make_label("", "display", 30, MSTheme.TEXT, true)
+		_view_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_view_label.custom_minimum_size = Vector2(300.0, 0.0)
+		layer.add_child(_view_label)
+	_view_label.text = I18n.t(str(VIEW_LABEL_KEYS.get(view, "cam.near")))
+	var at := Vector2(get_viewport().get_visible_rect().size.x - 170.0, 130.0)
+	for t: Node in get_tree().root.find_children("*", "TouchControls", true, false):
+		var r: Rect2 = (t as TouchControls).get_camera_rect()
+		at = Vector2(r.position.x + r.size.x * 0.5 - 150.0, r.end.y + 8.0)
+		break
+	_view_label.position = at
+	_view_label.visible = true
+	_view_label_t = VIEW_LABEL_S
 
 
 ## Moves the hit and nitro connections to the new car, so a target set at any time gets trauma.
@@ -384,7 +444,7 @@ func _physics_process(delta: float) -> void:
 	var xf: Transform3D = target.global_transform
 	var dir: Vector3 = _goal_dir(xf)
 	var right: Vector3 = dir.cross(Vector3.UP)
-	var base: float = lerpf(distance_rest_m, distance_top_m, _speed_feel()) + kick_back_m
+	var base: float = _car_dist(lerpf(distance_rest_m, distance_top_m, _speed_feel())) + kick_back_m
 	var rear: Vector3 = xf.origin - dir * base
 	var hit: Dictionary = _cast(xf.origin + Vector3.UP * wall_ray_height_m, rear + Vector3.UP * height_m)
 	_ahead_m = INF
@@ -428,6 +488,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _view_label_t > 0.0:
+		_view_label_t -= delta
+		_view_label.visible = _view_label_t > 0.0
 	if not is_instance_valid(target):
 		return
 	var xf: Transform3D = target.get_global_transform_interpolated()
@@ -484,6 +547,7 @@ func compute_ideal_position() -> Vector3:
 func snap() -> void:
 	if not is_instance_valid(target):
 		return
+	_measure_car()
 	var xf: Transform3D = target.get_global_transform_interpolated()
 	_dir = _goal_dir(xf)
 	_off = _goal_offset()
@@ -821,7 +885,7 @@ func _goal_dir(xf: Transform3D) -> Vector3:
 
 func _goal_offset() -> Vector3:
 	var lag: float = accel_lag_m * accel_n * (brake_lag_share if accel_n < 0.0 else 1.0)
-	var dist: float = lerpf(distance_rest_m, distance_top_m, _speed_feel()) + kick_back_m + lag * _motion_gain() + shift_kick_m * shift_kick * _new_motion_gain()
+	var dist: float = _car_dist(lerpf(distance_rest_m, distance_top_m, _speed_feel())) + kick_back_m + lag * _motion_gain() + shift_kick_m * shift_kick * _new_motion_gain()
 	# The preferred minimum is subordinate to a real obstacle: otherwise a wall
 	# closer than min_distance_m leaves the camera on the wrong side of it.
 	dist = minf(maxf(dist, min_distance_m), _wall_limit)

@@ -188,7 +188,7 @@ func test_chase_camera_behind_car_after_five_seconds() -> void:
 	var fwd: Vector3 = -car_xf.basis.z
 	var dist: float = cam_p.distance_to(car_p)
 	var behind: float = (cam_p - car_p).dot(fwd)
-	check_range(dist, 3.5, 8.0, "camera distance to car after 5 s (m, near chase 2026-12-09)")
+	check_range(dist, 3.5, 8.8, "camera distance to car after 5 s (m; the near chase stands 8.1 m back at speed since the one-lens rule of 2026-12-15, it was 6.9 with the widening lens)")
 	check(behind < -3.0, "camera sits behind the car along its heading")
 	check(cam_p.y > car_p.y, "camera above the car")
 	var to_car: Vector3 = (car_p - cam_p).normalized()
@@ -219,14 +219,14 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	var fov_speed: float = _cam.fov
 	metric("fov_rest_deg", fov_rest)
 	metric("fov_after_5s_deg", fov_speed)
-	check(fov_speed > fov_rest + 1.0, "FOV at speed is above FOV at rest")
+	check(absf(fov_speed - fov_rest) < 0.5, "one lens: the FOV at speed (%.2f) stays at the rest FOV (%.2f), owner rule of 2026-12-15" % [fov_speed, fov_rest])
 	Input.action_press("nitro")
 	await frames(60)
 	check(_car.nitro_active, "nitro active after holding nitro")
 	check(_cam.nitro_kick > 0.9, "nitro kick eased to about 1 while nitro is active")
 	var fov_kick: float = _cam.fov - _cam.compute_base_fov()
 	metric("fov_nitro_kick_deg", fov_kick)
-	check(fov_kick > 2.0, "FOV rises further while nitro is active (deg; nitro_fov_kick 3 since 2026-12-11)")
+	check(absf(fov_kick) < 0.5, "the lens does not move while nitro is active (%.2f deg): the nitro kick is gone since 2026-12-15" % fov_kick)
 	check(_cam.fov <= _cam.fov_cap_deg() + 0.001, "FOV stays under the phone cap at speed plus nitro")
 	Input.action_release("nitro")
 	await frames(180)
@@ -322,7 +322,7 @@ func test_snap_places_camera_at_ideal_pose() -> void:
 	var err: float = _cam.global_position.distance_to(ideal)
 	metric("snap_error_m", err)
 	check(err < 0.01, "snap() puts the camera at the ideal pose")
-	check_range(_cam.global_position.distance_to(_car.global_position), 4.0, 8.0, "snap distance to car (m)")
+	check_range(_cam.global_position.distance_to(_car.global_position), 4.0, 8.8, "snap distance to car (m; the near chase stands 8.0 m back at rest since the one-lens rule of 2026-12-15 and the per-car distance)")
 	await _finish()
 
 
@@ -856,16 +856,15 @@ func test_speed_changes_the_picture_where_the_race_is_driven() -> void:
 			lens.append(_cam.compute_base_fov())
 			high.append(_cam._chase_height())
 		for i: int in range(1, lens.size()):
-			check(lens[i] > lens[i - 1] and high[i] < high[i - 1], "%s: lens or height does not follow speed at step %d" % [style, i])
+			check(absf(lens[i] - lens[i - 1]) < 0.5 and high[i] < high[i - 1], "%s: the lens moves or the height does not follow speed at step %d" % [style, i])
 		step[style] = lens[4] - lens[2]
 		late[style] = lens[4] - lens[3]
 		metric("%s_lens_82_to_173_deg" % style, snappedf(step[style], 0.01))
 		metric("%s_sink_m" % style, snappedf(high[0] - high[-1], 0.001))
 	Settings.camera_style = old_style
-	# The calm lens of 2026-12-15 opens 6 deg in all (it was 17): speeds must still differ, but gently.
-	check(step["dynamic"] > 3.5, "82 to 173 km/h opens the lens only %.1f deg" % step["dynamic"])
-	check(late["dynamic"] > 2.0, "120 to 173 km/h opens the lens only %.1f deg" % late["dynamic"])
-	check(step["steady"] > 2.0 and step["steady"] < step["dynamic"] * 0.7, "steady style: %.1f deg, not a gentler version" % step["steady"])
+	# One lens since the evening of 2026-12-15 (owner rule): speed shows in the camera height only, the lens must not move.
+	check(absf(step["dynamic"]) < 0.5 and absf(late["dynamic"]) < 0.5, "the lens opens %.2f deg between 82 and 173 km/h: it must not move" % step["dynamic"])
+	check(absf(step["steady"]) < 0.5, "steady style: the lens opens %.2f deg" % step["steady"])
 	await _finish()
 
 
