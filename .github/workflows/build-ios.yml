@@ -55,7 +55,7 @@ jobs:
   ios:
     name: iOS export, archive and upload
     runs-on: macos-latest
-    timeout-minutes: 240  # the shader baker compiles every Metal shader on the runner (run 56: over 80 min)
+    timeout-minutes: 355  # the shader baker compiles every Metal shader on the runner (run 56: over 80 min; run 57: over 30 min at 12 %)
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
@@ -210,17 +210,10 @@ jobs:
           restore-keys: |
             godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-
 
-      - name: Export the Xcode project from Godot
-        env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          WITH_IAP: ${{ inputs.with_iap || false }}
+      - name: Import the project (ASTC)
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
-          # Team ID comes from the secret, never from the repo.
-          sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/" game/export_presets.cfg
-          sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
-          mkdir -p build/ios
           # iOS reads ETC2/ASTC only: skip the desktop S3TC/BPTC pass on the runner. The repo's project.godot is unchanged.
           perl -0pi -e 's/(textures\/vram_compression\/import_etc2_astc=true)/$1\ntextures\/vram_compression\/import_s3tc_bptc=false/' game/project.godot
           grep -q 'import_s3tc_bptc=false' game/project.godot || { echo "::error::S3TC/BPTC import not switched off"; exit 1; }
@@ -235,15 +228,44 @@ jobs:
             echo "- import time: $(( (t1 - t0) / 60 )) min $(( (t1 - t0) % 60 )) s"
             echo "- reimport lines: $n"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the Godot import cache
+        # Saved right after the import, so a run that fails or times out later (the shader bake) still keeps the import work.
+        if: ${{ !cancelled() && steps.importcache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: game/.godot/imported
+          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
+
+      - name: Export the Xcode project from Godot
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          WITH_IAP: ${{ inputs.with_iap || false }}
+        run: |
+          set -euo pipefail
+          GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
+          # Team ID comes from the secret, never from the repo.
+          sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/" game/export_presets.cfg
+          sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
+          mkdir -p build/ios
           # Not --headless: the shader baker needs a real renderer (Godot docs, "Pipeline compilations"). Every build up to 54 was
           # exported headless, so the phone had to translate and compile each shader itself, at launch and in the middle of races.
           baked=0
           for drv in metal vulkan; do
             echo "export with $drv from $(date -u +%T)"
+            : > "$RUNNER_TEMP/export_$drv.log"
+            # heartbeat: run 57 printed nothing for half an hour at 12 %; this shows whether the export is working (the CPU of Godot
+            # and of Apple's shader compiler service) or waiting, and the file it is on
+            ( while sleep 300; do
+                echo "heartbeat $(date -u +%T): $(wc -l < "$RUNNER_TEMP/export_$drv.log" | tr -d ' ') lines, last: $(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | tail -1 | cut -c1-150)"
+                ps -Ao pid,pcpu,rss,etime,comm | grep -iE "godot|mtlcompiler|metal" | grep -v grep | head -8 || true
+              done ) &
+            hb=$!
             # tee and a sample of the lines: a run that hits the job timeout still shows how far the export got (run 56 did not)
             "$GODOT" --audio-driver Dummy --rendering-method mobile --rendering-driver "$drv" --path game \
               --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" 2>&1 | tee "$RUNNER_TEMP/export_$drv.log" \
-              | perl -ne '$|=1; s/\e\[[0-9;]*m//g; print if /error|warning|bake|metal|vulkan|pipeline/i or ++$n % 300 == 0' || true
+              | perl -ne '$|=1; s/\e\[[0-9;]*m//g; print if /error|warning|bake|metal|vulkan|pipeline/i or ++$n % 50 == 0' || true
+            pkill -P "$hb" 2>/dev/null || true; kill "$hb" 2>/dev/null || true
             echo "export with $drv until $(date -u +%T)"
             baked=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -c "Storing File: res://.*shader_cache" || true)
             echo "driver $drv: $baked baked shader files"
@@ -269,13 +291,15 @@ jobs:
             grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
           fi
 
-      - name: Save the Godot import cache
-        # Saved right after the export, so a later archive or upload failure still keeps the import work.
-        if: ${{ !cancelled() && steps.importcache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
-        with:
-          path: game/.godot/imported
-          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
+      - name: End of the export log (also after a timeout)
+        if: ${{ always() }}
+        run: |
+          for f in "$RUNNER_TEMP"/export_*.log; do
+            [ -f "$f" ] || continue
+            echo "== $f: $(wc -l < "$f" | tr -d ' ') lines"
+            perl -pe 's/\e\[[0-9;]*m//g' "$f" | grep -v "Storing File" | tail -40 || true
+            perl -pe 's/\e\[[0-9;]*m//g' "$f" | grep "Storing File" | tail -5 || true
+          done
 
       - name: Xcode and SDK versions
         run: |
