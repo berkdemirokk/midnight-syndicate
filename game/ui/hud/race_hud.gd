@@ -869,7 +869,7 @@ func _setup_minimap() -> void:
 	var custom: Variant = _track.get("track_name") if _track != null else null
 	if custom is String and custom != "":
 		track_title = custom
-	_set_text("track", _track_label, I18n.t("hud.track_info") % [track_title, _track_length() / 1000.0])
+	_set_text("track", _track_label, I18n.t("hud.track_info") % [track_title, I18n.decimal(_track_length() / 1000.0, 1)])
 
 
 ## Lap length in metres from the track, or the fallback when the track has none.
@@ -1108,7 +1108,7 @@ static func lap_delta(elapsed_s: float, best_s: float, lap_progress: float) -> f
 
 ## Signed, two decimals: "-0.18", "+0.42".
 static func fmt_delta(d: float) -> String:
-	return "%s%.2f" % ["-" if d < 0.0 else "+", absf(d)]
+	return ("-" if d < 0.0 else "+") + I18n.decimal(absf(d), 2)
 
 
 func _refresh_position() -> void:

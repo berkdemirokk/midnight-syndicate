@@ -46,7 +46,7 @@ const DICT: Dictionary = {
 	"hud.rival": {"tr": "Rakip", "en": "Rival", "es": "Rival", "ca": "Rival"},
 	"hud.percent": {"tr": "%%%d", "en": "%d%%", "es": "%d%%", "ca": "%d%%"},
 	"hud.track_name": {"tr": "Boğaz Sahil", "en": "Bosphorus Shore", "es": "Costa del Bósforo", "ca": "Costa del Bòsfor"},
-	"hud.track_info": {"tr": "%s  |  %.1f km", "en": "%s  |  %.1f km", "es": "%s  |  %.1f km", "ca": "%s  |  %.1f km"},
+	"hud.track_info": {"tr": "%s  |  %s km", "en": "%s  |  %s km", "es": "%s  |  %s km", "ca": "%s  |  %s km"},
 	"ord.st": {"tr": ".", "en": "ST", "es": "º", "ca": "r"},
 	"ord.nd": {"tr": ".", "en": "ND", "es": "º", "ca": "n"},
 	"ord.rd": {"tr": ".", "en": "RD", "es": "º", "ca": "r"},
@@ -852,6 +852,13 @@ static func t(key: String) -> String:
 	var entry: Dictionary = DICT[key]
 	var lang: String = Settings.language
 	return str(entry.get(lang, entry.get("en", key)))
+
+
+## A decimal number with `digits` places in the language's mark: comma in Turkish, Spanish and Catalan, point in English.
+## One rule for every screen (garage stats, race HUD, police multipliers).
+static func decimal(v: float, digits: int = 1, lang: String = "") -> String:
+	var txt: String = ("%." + str(digits) + "f") % v
+	return txt.replace(".", ",") if (lang if lang != "" else Settings.language) in ["tr", "es", "ca"] else txt
 
 
 static func has_key(key: String) -> bool:

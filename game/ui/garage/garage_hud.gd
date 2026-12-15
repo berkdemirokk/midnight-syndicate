@@ -2101,16 +2101,11 @@ func _spec_of(id: String) -> CarSpec:
 	return load(CarCatalog.spec_path(id)) as CarSpec
 
 
-## Number in the stat's unit: km/h whole, the rest one decimal (two for grip). Turkish uses a decimal comma.
+## Number in the stat's unit: km/h whole, the rest one decimal (two for grip), in the language's decimal mark.
 func _fmt(s: String, v: float) -> String:
-	var txt: String = "%d" % roundi(v)
-	if s == "handling":
-		txt = "%.2f" % v
-	elif s != "speed" and s != "nitro":
-		txt = "%.1f" % v
-	if Settings.language == "tr":
-		txt = txt.replace(".", ",")
-	return txt
+	if s == "speed" or s == "nitro":
+		return "%d" % roundi(v)
+	return I18n.decimal(v, 2 if s == "handling" else 1)
 
 
 func _sync_strips(paint: Color) -> void:
