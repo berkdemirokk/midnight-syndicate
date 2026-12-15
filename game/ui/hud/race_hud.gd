@@ -145,7 +145,16 @@ const REVERSE_MS: float = 0.5
 const SECONDARY_HIDE_KMH: float = 150.0
 const SECONDARY_SHOW_KMH: float = 140.0
 const SECONDARY_FADE_RATE: float = 6.0  ## 1/s
-const CAPTION_HOLD_S: float = 12.0  ## race time the track caption and the completion stay up: after it the strip alone tells the progress, and the sky is free
+const CAPTION_HOLD_S: float = 4.0  ## race time the track caption and the completion stay up: after it the strip alone tells the progress, and the sky is free (was 12: the route banner sat over the road for the first drift)
+const ROW_ALWAYS_A: float = 0.85  ## the rows of the car ahead, you and the car behind stay this clear at speed and on nitro (F1): the gap is the thing to read in a fight
+const GAP_BEHIND_WARN_S: float = 0.8  ## a car this close behind reads in DANGER
+const GAP_NAME_CHARS: int = 7  ## the name on a row that also carries AHEAD or BEHIND
+const REAR_MIN_M: float = 2.5  ## attack-from-behind sign: a rival this far to 10 m behind, to a side, and not slower than the player
+const REAR_NEAR_M: float = 10.0
+const REAR_SIDE_M: float = 6.0
+const REAR_FADE_RATE: float = 8.0  ## 1/s: about 0.4 s in and out
+const REAR_TRI_PX: float = 22.0
+const REAR_EDGE_PX: float = 34.0
 const PLATE_PAD: float = 14.0  ## frame margin allowance (TouchControls places the pause button from it)
 const PHONE_HUD_SCALE: float = 1.4  ## 22 px labels are 30.8 px on an iPhone at the 1080 px base, over the type floor
 const POP_Y_K: float = 0.92  ## popups stack upward from this share of the frame height: bottom centre, under the car
@@ -201,6 +210,11 @@ var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
 var _sec_a: float = 1.0  ## secondary HUD opacity, eased
 var _cap_a: float = 1.0  ## opacity of the track caption: _sec_a, and gone after CAPTION_HOLD_S
 var _sec_hidden: bool = false
+var _rows_keep: bool = false  ## the rows next to the player's stay up while the rest of the secondary HUD is faded
+var _bank_place: bool = false  ## the call-out on screen is a place call: a new place replaces it at once
+var _bank_centre: bool = true  ## the bank label is a call-out in the free band; false: a chip in the bottom stack (a banked drift)
+var _rear_a: float = 0.0  ## attack-from-behind sign opacity, eased
+var _rear_side: float = 1.0  ## -1 left edge, 1 right edge
 var _sec_texts: Array[HudText] = []
 var _me_row: int = -1  ## leaderboard row of the player this frame, -1 when not shown
 var _tris: HudTris = HudTris.new()
@@ -473,6 +487,7 @@ func _paint(c: Control) -> void:
 		_mode_label.pos = Vector2((sz.x - _mode_label.width()) * 0.5, cy)
 
 	_layout_popups(sz, tr, sz.y * POP_Y_K)
+	_paint_rear(sz, tr)
 
 	# Top right: the round minimap with the N marker on its rim.
 	var nd: Vector2 = _minimap.north_dir()
@@ -549,21 +564,29 @@ func _layout_top_left(tr: HudTris) -> float:
 	tr.slant(Rect2(from_x, -frame_margin(), TL_X + TL_PLATE_W - from_x, plate_h + frame_margin()), (plate_h + frame_margin()) * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, PLATE_A))
 	if not solo:
 		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
-	if rows > 0 and _sec_a > 0.02:  # the standings: a darker band, and the player's own row in lime on it
+	if rows > 0:  # the standings: a darker band, and the player's own row in lime on it
 		var xs := PackedFloat32Array([from_x, TL_X + LB_W, TL_X + LB_W + 46.0])
 		var ax := PackedFloat32Array([1.0, 1.0, 0.0])
 		var flat := PackedFloat32Array([1.0, 1.0])
-		tr.shade(xs, ax, PackedFloat32Array([lb_top, lb_top + LB_ROW_H * float(rows)]), flat, MSTheme.tint(MSTheme.GRAPHITE, (PLATE_A + 0.1) * _sec_a))
-		if _me_row >= 0:
-			var ry: float = lb_top + LB_ROW_H * float(_me_row)
-			tr.shade(xs, ax, PackedFloat32Array([ry, ry + LB_ROW_H]), flat, MSTheme.tint(MSTheme.ACCENT, 0.42 * _sec_a))
+		if _sec_a > 0.02:
+			tr.shade(xs, ax, PackedFloat32Array([lb_top, lb_top + LB_ROW_H * float(rows)]), flat, MSTheme.tint(MSTheme.GRAPHITE, (PLATE_A + 0.1) * _sec_a))
+			if _me_row >= 0:
+				var ry: float = lb_top + LB_ROW_H * float(_me_row)
+				tr.shade(xs, ax, PackedFloat32Array([ry, ry + LB_ROW_H]), flat, MSTheme.tint(MSTheme.ACCENT, 0.42 * _sec_a))
+		if _rows_keep and _me_row >= 0 and _sec_a < 0.98:  # the rest of the board is faded: the three rows around the player get the missing band
+			var r0: int = maxi(_me_row - 1, 0)
+			var r1: int = mini(_me_row + 1, rows - 1)
+			var miss: float = 1.0 - _sec_a
+			tr.shade(xs, ax, PackedFloat32Array([lb_top + LB_ROW_H * float(r0), lb_top + LB_ROW_H * float(r1 + 1)]), flat, MSTheme.tint(MSTheme.GRAPHITE, (PLATE_A + 0.1) * miss))
+			var my: float = lb_top + LB_ROW_H * float(_me_row)
+			tr.shade(xs, ax, PackedFloat32Array([my, my + LB_ROW_H]), flat, MSTheme.tint(MSTheme.ACCENT, 0.42 * miss))
 	for i: int in LB_ROWS:
 		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - _lb_place[i].height()) * 0.5
 		_lb_place[i].pos = Vector2(TL_X, ty)
 		_lb_name[i].pos = Vector2(TL_X + LB_NAME_X, ty)
 		_lb_gap[i].pos = Vector2(TL_X + LB_W - _lb_gap[i].width(), ty)
 	if _me_row >= 0:  # the player's row: a solid lime edge on the left
-		tr.rect(Rect2(TL_X - 16.0, lb_top + float(_me_row) * LB_ROW_H, 6.0, LB_ROW_H), MSTheme.tint(MSTheme.ACCENT, _sec_a))
+		tr.rect(Rect2(TL_X - 16.0, lb_top + float(_me_row) * LB_ROW_H, 6.0, LB_ROW_H), MSTheme.tint(MSTheme.ACCENT, 1.0 if _rows_keep else _sec_a))
 	return lb_top
 
 
@@ -579,7 +602,9 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 		var e: float = 1.0 - pow(1.0 - _pop_in[i], 3.0)
 		var h: float = t.height()
 		y -= h
-		if t == _bank_label:  # call-outs leave the bottom stack: the free band above the car
+		if t == _bank_label:
+			t.scale = 1.0
+		if t == _bank_label and _bank_centre:  # call-outs leave the bottom stack: the free band above the car
 			var by: float = sz.y * CALLOUT_Y_K - h * 0.5 + (1.0 - e) * POP_SLIDE_PX
 			var bw: float = t.width()
 			t.pos = Vector2((sz.x - bw) * 0.5, by)
@@ -954,6 +979,7 @@ func _process(delta: float) -> void:
 	_refresh_speed()
 	_nitro.set_state(_car.nitro_amount, _car.nitro_active, _pulse_t, _car.is_drifting, _car.spec.nitro_min_to_start if _car.spec != null else 0.0)
 	_refresh_secondary(delta)
+	_refresh_rear(delta)
 	_refresh_drift()
 	_refresh_mode(delta)
 	if _race != null:
@@ -978,10 +1004,19 @@ func _tick_popups(delta: float) -> void:
 
 ## Fades the secondary HUD out above SECONDARY_HIDE_KMH, on nitro and during a police chase, back in below SECONDARY_SHOW_KMH.
 func _refresh_secondary(delta: float) -> void:
-	_sec_hidden = _fin_on or _chase_on() or _car.nitro_active or _car.speed_kmh > (SECONDARY_SHOW_KMH if _sec_hidden else SECONDARY_HIDE_KMH)
+	var chase: bool = _chase_on()
+	_sec_hidden = _fin_on or chase or _car.nitro_active or _car.speed_kmh > (SECONDARY_SHOW_KMH if _sec_hidden else SECONDARY_HIDE_KMH)
 	_sec_a = lerpf(_sec_a, 0.0 if _sec_hidden else 1.0, 1.0 - exp(-SECONDARY_FADE_RATE * delta))
 	for t: HudText in _secondary_texts():
 		t.modulate.a = _sec_a
+	_rows_keep = _race != null and not _fin_on and not chase and _me_row >= 0
+	if _rows_keep:  # F1: the car ahead, you and the car behind stay readable at speed and on nitro
+		for i: int in LB_ROWS:
+			if absi(i - _me_row) <= 1:
+				var a: float = maxf(_sec_a, ROW_ALWAYS_A)
+				_lb_place[i].modulate.a = a
+				_lb_name[i].modulate.a = a
+				_lb_gap[i].modulate.a = a
 	var over: float = _race.race_time - CAPTION_HOLD_S if _race != null else 0.0
 	_cap_a = _sec_a * (1.0 - clampf(over * SECONDARY_FADE_RATE * 0.25, 0.0, 1.0))
 	_track_label.modulate.a = _cap_a
@@ -1136,10 +1171,21 @@ func _refresh_position() -> void:
 		if had and pos != old:
 			_pos_flash = 1.0
 			_pos_flash_col = MSTheme.GO if pos < old else MSTheme.DANGER
-			if pos < old and _race.state == RaceManager.State.RACING:
-				_near_miss_t = 0.0  # the new place says it better than the near miss of the same car
-				if _call_out(I18n.t("hud.leading") if pos == 1 else I18n.t("hud.place_up") % pos):
-					UiSounds.confirm()
+			if _race.state == RaceManager.State.RACING:
+				if pos < old:
+					_near_miss_t = 0.0  # the new place says it better than the near miss of the same car
+					if _call_out(I18n.t("hud.leading") if pos == 1 else I18n.t("hud.place_up") % pos, true):
+						UiSounds.confirm()
+				else:  # F3: a lost place is called out with the name of the car that took it
+					_call_out(I18n.t("hud.place_lost") % _passer_name(pos), true, MSTheme.DANGER)
+
+
+## The car that now holds the place right ahead of the player (the one that passed), upper case.
+func _passer_name(pos: int) -> String:
+	var rows: Array = _standings()
+	if pos >= 2 and pos - 2 < rows.size():
+		return str(rows[pos - 2]["name"]).left(LB_NAME_CHARS).to_upper()
+	return I18n.t("hud.rival").to_upper()
 
 
 ## A close pass (RaceScene). The words wait NEAR_MISS_WAIT_S: passing a rival this close mostly wins a place too.
@@ -1161,11 +1207,41 @@ func show_moment(text: String) -> void:
 
 
 ## Flashes a race moment on the banked-drift line. Never over a running drift score or within CALLOUT_GAP_S of the last flash.
-func _call_out(text: String) -> bool:
-	if _callout_t > 0.0 or _drift_label.visible or _fin_on:
+func _call_out(text: String, place: bool = false, col: Color = MSTheme.PEARL) -> bool:
+	var replace: bool = place and _bank_place  # a place call just shown: the newer place takes its text and timer (two passes in a second end on the right number)
+	if (_callout_t > 0.0 and not replace) or _drift_label.visible or _fin_on:
 		return false
-	_flash_bank(text)
+	_flash_bank(text, col, place)
 	return true
+
+
+## F3: a rival 2.5 to 10 m behind, to one side and not slower, shows a small red triangle on that screen edge (0.4 s fade).
+## Off in a drift, on nitro and at the finish. Reads the five rivals once per frame, no allocation.
+func _refresh_rear(delta: float) -> void:
+	var want: float = 0.0
+	if _race != null and _race.state == RaceManager.State.RACING and not _fin_on and not _car.is_drifting and not _car.nitro_active and _car.is_inside_tree():
+		var inv: Transform3D = _car.global_transform.affine_inverse()
+		var best: float = REAR_NEAR_M
+		for r: ArcadeCar in _rivals:
+			if not is_instance_valid(r) or not r.is_inside_tree() or _race.is_eliminated(r):
+				continue
+			var l: Vector3 = inv * r.global_position  # the car looks down -Z: positive z is behind it
+			if l.z > REAR_MIN_M and l.z < best and absf(l.x) < REAR_SIDE_M and r.speed_kmh > _car.speed_kmh - 3.0:
+				best = l.z
+				want = 1.0
+				_rear_side = -1.0 if l.x < 0.0 else 1.0
+	_rear_a = lerpf(_rear_a, want, 1.0 - exp(-REAR_FADE_RATE * delta))
+
+
+func _paint_rear(sz: Vector2, tr: HudTris) -> void:
+	if _rear_a < 0.03:
+		return
+	var s: float = REAR_TRI_PX
+	var x: float = REAR_EDGE_PX if _rear_side < 0.0 else sz.x - REAR_EDGE_PX
+	var dir: float = 1.0 if _rear_side < 0.0 else -1.0  # the tip points in toward the road
+	var c := Vector2(x, sz.y * 0.5)
+	var pulse: float = 0.7 + 0.3 * sin(_pulse_t * TAU * 4.0)
+	tr.convex(PackedVector2Array([c + Vector2(dir * s, 0.0), c + Vector2(-dir * s * 0.5, -s), c + Vector2(-dir * s * 0.5, s)]), MSTheme.tint(MSTheme.DANGER, _rear_a * pulse))
 
 
 ## Place of the player in the online order (the race only knows the local car online).
@@ -1210,14 +1286,21 @@ func _refresh_leaderboard() -> void:
 			_me_row = i
 		var shown_name: String = I18n.t("hud.you") if mine else str(row["name"])
 		_lb_place[i].set_text(str(int(row["place"])))
-		_lb_name[i].set_text(shown_name.left(LB_NAME_CHARS))
 		var out: bool = _race != null and _race.is_eliminated(row["car"] as ArcadeCar)
-		_lb_gap[i].set_text(I18n.t("hud.out_tag") if out else "0.00" if mine else _gap_text(float(row["distance"]) - my_d, v))
+		var diff: float = float(row["distance"]) - my_d
+		# M1: a rival row says AHEAD or BEHIND in words, not only by the sign of its gap.
+		var tagged: bool = not mine and not out
+		_lb_name[i].set_text(shown_name.left(GAP_NAME_CHARS if tagged else LB_NAME_CHARS))
+		var gap_s: String = "0.00" if mine else _gap_text(diff, v)
+		if tagged:
+			gap_s = "%s %s" % [I18n.t("hud.gap_ahead") if diff > 0.0 else I18n.t("hud.gap_behind"), gap_s.substr(1)]
+		_lb_gap[i].set_text(I18n.t("hud.out_tag") if out else gap_s)
 		# The player row is pearl; rivals are titanium; an eliminated row reads in DANGER.
 		var row_col: Color = MSTheme.PEARL if mine else MSTheme.TITANIUM
 		_lb_place[i].color = row_col
 		_lb_name[i].color = row_col
-		_lb_gap[i].color = MSTheme.DANGER if out else row_col
+		var close_behind: bool = tagged and diff < 0.0 and absf(diff) / v < GAP_BEHIND_WARN_S  # a car this close behind is a threat
+		_lb_gap[i].color = MSTheme.DANGER if out or close_behind else row_col
 
 
 ## Gap in seconds from the player. A row ahead (more distance) reads "-", a row behind reads "+".
@@ -1332,7 +1415,7 @@ func _on_drift_started() -> void:
 
 
 func _on_drift_ended(score: float) -> void:
-	_flash_bank("%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))])
+	_flash_bank("%s  +%s" % [I18n.t("hud.banked"), group_int(int(score))], MSTheme.PEARL, false, false)  # a chip in the bottom stack, not the big centre strip
 	if score > 0.0:
 		UiSounds.play(&"cash_tick", -6.0, 1.2)
 
@@ -1344,8 +1427,11 @@ func _on_launch_rated(perfect: bool) -> void:
 		_flash_bank(I18n.t("hud.perfect_start"))
 
 
-func _flash_bank(text: String) -> void:
+func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, centre: bool = true) -> void:
 	_callout_t = CALLOUT_GAP_S
+	_bank_place = place
+	_bank_centre = centre
+	_bank_label.color = col
 	_set_text("bank", _bank_label, text)
 	_bank_label.visible = true
 	_shown["bank_visible"] = true

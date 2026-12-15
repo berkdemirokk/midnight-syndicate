@@ -18,6 +18,7 @@ enum State { GRID, COUNTDOWN, RACING, FINISHED }
 
 const GATE_COUNT: int = 4  ## virtual gates per lap; the last one is the start/finish line
 const MIN_ESTIMATE_FRACTION: float = 0.05  ## floor for progress used in the finish time estimate
+const MISTAKES_PER_RACE: int = 3  ## visible rival errors (AIDriver mistakes) the whole field may make in one race
 const ELIM_GRACE_S: float = 60.0  ## elimination: a car still out on a lap this long after the lap leader is out, the last place goes anyway
 
 class Racer extends RefCounted:
@@ -260,8 +261,13 @@ func _tick_race(delta: float) -> void:
 		if not r.eliminated:
 			_update_progress(r)
 	if _player != null:
+		var mistakes: int = 0  # the field makes at most MISTAKES_PER_RACE visible errors
+		for r: Racer in _racers:
+			if r.driver != null:
+				mistakes += r.driver.mistake_count
 		for r: Racer in _racers:
 			if r.driver != null and not r.eliminated:
+				r.driver.mistake_ok = mistakes < MISTAKES_PER_RACE
 				r.driver.set_reference_gap(_player.distance - r.distance)
 				r.driver.chase_leader = mode == RaceConfig.MODE_RACE and _player.place == 1
 				r.driver.attack_turn = r.place == _player.place + 1  # the car right behind the player, whatever place the player holds (was: the car in 2nd)
