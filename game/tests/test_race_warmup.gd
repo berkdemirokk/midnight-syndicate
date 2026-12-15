@@ -242,3 +242,20 @@ func test_warm_up_draws_every_car_fx_material() -> void:
 		var to_fx: Vector3 = fx.global_position - w._cam.global_position
 		check(to_fx.dot(-w._cam.global_basis.z) > 1.0, "FX sit behind the warm-up camera: culled, nothing compiles")
 	await cleanup([host])
+
+
+## thin(): every stride-th view stays, and a view in between stays only when the light-class pattern there is new (here: the one
+## view next to the only lamp), so a stretch that looks like a kept one is not flown twice.
+func test_thin_keeps_every_stride_view_and_new_patterns() -> void:
+	var track := StubTrack.new()
+	var base: PackedFloat32Array = RaceWarmup.plan(track.length)  # 15 views, 60 m apart
+	var lamps: Array[Vector4] = [Vector4(300.0, 3.0, 0.0, 20.0)]
+	var none_p: Array[AABB] = []
+	var none_s: Array[Vector4] = []
+	var thin: PackedFloat32Array = RaceWarmup.thin(track, base, 2, lamps, none_p, none_s)
+	check(thin.has(0.0) and thin.has(120.0) and thin.has(840.0), "every second view stays")
+	check(thin.has(300.0), "the view that is the only one under the lamp stays")
+	check(not thin.has(60.0) and not thin.has(180.0), "a view like its kept neighbours goes")
+	check(thin.size() == 9, "8 even views and the lamp view, got %d" % thin.size())
+	check(RaceWarmup.thin(track, base, 1, lamps, none_p, none_s) == base, "stride 1 keeps everything")
+	track.free()

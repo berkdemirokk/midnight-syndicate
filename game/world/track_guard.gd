@@ -29,6 +29,8 @@ static func build_soon(track: Track) -> void:
 	await track.get_tree().physics_frame
 	if is_instance_valid(track) and track.is_inside_tree():
 		build(track)
+		if track is CityBuilder:
+			(track as CityBuilder).helper_count(-1)
 
 
 ## Builds the wall and adds it to track as "GuardRails". Returns it (null when the track has no line).

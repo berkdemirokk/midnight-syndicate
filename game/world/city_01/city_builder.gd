@@ -305,7 +305,7 @@ var _soft_mats: Dictionary = {}  ## "steam" / "glow" -> shared ShaderMaterial of
 
 
 signal built  ## the whole track is built (end of _ready, or later when spread_build is on)
-const SLICE_US: int = 25000  ## spread build: work per frame before the next slice (see _slice)
+const SLICE_US: int = 40000  ## spread build: work per frame before the next slice (see _slice); 25 ms until 2026-12-15: the frame around a slice costs about 15 ms on the desktop
 var is_built: bool = false
 var spread_build: bool = false  ## set by the caller before add_child: the heavy steps run over several frames
 var build_progress: float = 0.0  ## 0..1 over the heavy steps
@@ -315,8 +315,12 @@ var _build_started_us: int = 0
 var _slice_t0: int = 0
 var _build_aborted: bool = false
 const HELPER_BUDGET_US: int = 30000  ## spread build: helper work per frame, after the build (build_pending)
-var _helper_ledger: Array[Array] = [[-1, 0, 0], [-1, 0, 0]]
+static var helper_budget_us: int = HELPER_BUDGET_US  ## tests lower it to make the helpers take many frames, as on a slow runner or phone
+var _helper_ledger: Array = [-1, 0, 0]  ## [process frame, helper us used in it, time of the last ask]
 var helper_holds: int = 0  ## spread build: helpers that must finish before the next one starts (the Nisantasi kit, which the Taksim dressing reads); see when_due
+var helpers_pending: int = 0  ## spread build: helpers that asked to build (after_built, build_pending) and have not finished; see helpers_idle
+var helper_log: Array[Dictionary] = []  ## devtools: {name, start_ms (since the build began), ms} of every helper that finished (wall time, frames given back included)
+signal helpers_done  ## is_built and no helper pending (emitted when the last one finishes, and at the end of a build that has none)
 
 
 func _ready() -> void:
@@ -385,12 +389,15 @@ func _build_rest(d: Dictionary, inst: Array, lap: float, n_chunks: int) -> void:
 		if await _slice(true):
 			return
 	if roadside_near_enabled and not _c_pos.is_empty():
+		helper_count(1)  # RoadsideNear gives it back when its plan is emitted
 		roadside_near = RoadsideNear.build_soon(self, Settings.get_preset_id())  # a physics frame later: it measures the kerb and barrier with rays
+	helper_count(1)  # TrackGuard gives it back when the wall is built
 	TrackGuard.build_soon(self)  # a physics frame later, once the colliders above are in the space: one smooth wall in front of every seam and building box
 	load_time_ms = float(Time.get_ticks_usec() - _build_started_us) / 1000.0
 	stats["load_time_ms"] = load_time_ms
 	is_built = true
 	built.emit()
+	check_helpers_done()
 
 
 ## Spread build: true when the build must stop (the node left the tree). Yields one frame when `force` or when the frame
@@ -422,7 +429,11 @@ static func build_pending(node: Node) -> bool:
 	var track: CityBuilder = node.get_parent() as CityBuilder
 	if track == null or not track.spread_build:
 		return false
-	return not track.is_built or track._over_budget(Engine.get_physics_frames(), 0)
+	helper_begin(node)  # idempotent: the helper calls helper_end(self) when its work is done
+	var wait: bool = not track.is_built or track._over_budget()
+	if not wait and not node.has_meta(&"helper_t0"):
+		node.set_meta(&"helper_t0", Time.get_ticks_usec())  # devtools: when its work started
+	return wait
 
 
 ## For a helper node under a track (dressing, crowd, tram...): runs `fn` once the track's build is complete. A spread
@@ -437,9 +448,57 @@ static func after_built(node: Node, fn: Callable) -> void:
 
 
 static func _call_when_due(track: CityBuilder, fn: Callable) -> void:
+	track.helpers_pending += 1  # counted from the call, so the count never reads 0 between two helpers
 	await when_due(track)
+	var t0: int = Time.get_ticks_usec()
+	var label: String = "%s.%s" % [str(fn.get_object().name) if fn.get_object() is Node else "?", fn.get_method()]
 	if is_instance_valid(track) and track.is_inside_tree() and is_instance_valid(fn.get_object()):
-		fn.call()
+		await fn.call()  # a coroutine helper counts until its last await
+	if is_instance_valid(track):
+		track.helper_log.append({"name": label, "start_ms": snappedf(float(t0 - track._build_started_us) / 1000.0, 1.0), "ms": snappedf(float(Time.get_ticks_usec() - t0) / 1000.0, 1.0)})
+		track.helpers_pending -= 1
+		track.check_helpers_done()
+
+
+## True once the track is built and no helper (after_built, build_pending users, the guard wall, the near-road kit) is still working.
+## Always true for a plain build after is_built. RaceScene holds the grid on this, the tests wait on it.
+func helpers_idle() -> bool:
+	return is_built and helpers_pending <= 0 and helper_holds <= 0
+
+
+func check_helpers_done() -> void:
+	if helpers_idle():
+		helpers_done.emit()
+
+
+## A helper node under a spread-built track says it has work to do (idempotent); `helper_end` says it is finished. build_pending
+## calls helper_begin for its users, which only have to call helper_end(self) at the end of their build (every path).
+static func helper_begin(node: Node) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build or node.has_meta(&"helper_open"):
+		return
+	node.set_meta(&"helper_open", true)
+	track.helpers_pending += 1
+
+
+static func helper_end(node: Node) -> void:
+	if not node.has_meta(&"helper_open"):
+		return
+	node.remove_meta(&"helper_open")
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track != null:
+		var t0: int = int(node.get_meta(&"helper_t0", Time.get_ticks_usec()))
+		track.helper_log.append({"name": str(node.name), "start_ms": snappedf(float(t0 - track._build_started_us) / 1000.0, 1.0), "ms": snappedf(float(Time.get_ticks_usec() - t0) / 1000.0, 1.0)})
+		track.helpers_pending -= 1
+		track.check_helpers_done()
+
+
+## Same as helper_begin/helper_end for a static builder that has no node of its own (TrackGuard, RoadsideNear).
+func helper_count(delta: int) -> void:
+	if not spread_build:
+		return
+	helpers_pending += delta
+	check_helpers_done()
 
 
 ## Coroutine: returns when the track is built, a frame later (the nodes that build at once on `built` go first) and with
@@ -449,7 +508,7 @@ static func when_due(track: CityBuilder) -> void:
 		await track.built
 	if is_instance_valid(track) and track.is_inside_tree():
 		await track.get_tree().process_frame
-	while is_instance_valid(track) and track.is_inside_tree() and (track.helper_holds > 0 or track._over_budget(Engine.get_process_frames(), 1)):
+	while is_instance_valid(track) and track.is_inside_tree() and (track.helper_holds > 0 or track._over_budget()):
 		await track.get_tree().process_frame
 
 
@@ -460,7 +519,7 @@ static func helper_pause(node: Node) -> void:
 	var track: CityBuilder = node.get_parent() as CityBuilder
 	if track == null or not track.spread_build or not node.is_inside_tree():
 		return
-	if track._over_budget(Engine.get_process_frames(), 1):
+	if track._over_budget():
 		await node.get_tree().process_frame
 
 
@@ -470,21 +529,24 @@ static func helper_pause_physics(node: Node) -> void:
 	var track: CityBuilder = node.get_parent() as CityBuilder
 	if track == null or not track.spread_build or not node.is_inside_tree():
 		return
-	if track._over_budget(Engine.get_physics_frames(), 0):
+	if track._over_budget():
 		await node.get_tree().physics_frame
 
 
-## Helper ledger of one frame (kind 0 physics frames, 1 process frames): the time since the previous ask is charged to the
-## helper that ran in between. True once the frame's helpers used up HELPER_BUDGET_US.
-func _over_budget(frame: int, kind: int) -> bool:
+## Helper ledger of one RENDERED frame, shared by the helpers that run on a process frame and on a physics tick: the time since
+## the previous ask is charged to the helper that ran in between. True once the frame's helpers used up HELPER_BUDGET_US.
+## Keyed by the process frame, not the physics frame: a slow frame runs several physics ticks, and a ledger of its own per tick gave
+## each of them a fresh budget (2-3 helpers of 200-300 ms stacked into one 500-600 ms frame).
+func _over_budget() -> bool:
+	var frame: int = Engine.get_process_frames()
 	var now: int = Time.get_ticks_usec()
-	var led: Array = _helper_ledger[kind]
+	var led: Array = _helper_ledger
 	if int(led[0]) != frame:
 		led = [frame, 0, now]
 	else:
 		led = [frame, int(led[1]) + now - int(led[2]), now]
-	_helper_ledger[kind] = led
-	return int(led[1]) >= HELPER_BUDGET_US
+	_helper_ledger = led
+	return int(led[1]) >= helper_budget_us
 
 
 ## LOD distances and parked-car count this track builds with, by property name (call it before _ready(), which writes

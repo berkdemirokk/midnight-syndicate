@@ -12,6 +12,8 @@ const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
 const LOAD_CARD_HOLD_FRAMES: int = 3  ## frames the card stays after a build with no warm-up
 const GRID_DELTA_MAX_S: float = 0.1  ## most one frame adds to the grid beat
 const LOAD_BAR_SHARE: float = 0.5 ## of the bar left after the loading screen that the build fills; RaceWarmup fills the rest
+const HELPER_HOLD_BUDGET_US: int = 60000  ## helper work per frame while the card waits for them (CityBuilder.HELPER_BUDGET_US while the build runs)
+const HELPER_HOLD_MAX_MS: int = 15000  ## longest the card waits for the track's helpers (_hold_for_helpers)
 const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
 ## Night of 2026-12-14: the start (3.2 m aside, aimed 20 m ahead) and a 4 m swing put the player's car in the right corner, under the
 ## brake and nitro buttons. Now it stays right of the numeral and left of the buttons (52 to 78 % of the width on a phone).
@@ -158,6 +160,8 @@ var _is_retry: bool = false
 static var release_on_exit: bool = true  ## tests and devtools that build race after race on one track keep the caches by setting this false
 static var load_steps: Array[Dictionary] = []  ## devtools: {step, ms} of the last build, the work of each step without the frame waits between them
 var _building: bool = false  ## the build is still running: race, player, camera and the rest may be half made, so nothing reads them
+var helper_wait_ms: int = 0  ## devtools: time the grid waited for the track's helpers at the end of the last spread build
+var helpers_pending_at_ready: int = 0  ## devtools: helpers still not done when the wait ended (0 unless the cap was hit)
 var _spread: bool = false  ## this build gives the frame back to the loading card between its steps (see _wants_spread)
 var _pause_pending: bool = false  ## the app went to the background during the build: pause when it is done
 var _prefetch: PackedStringArray = PackedStringArray()  ## paths with a threaded load started and not yet taken (_start_prefetch)
@@ -710,6 +714,9 @@ func _build_race() -> void:
 			await fronts.call("setup", track, config_used.time_of_day)  # PhotoFronts gives frames back in a spread load
 			if _build_gone():
 				return
+			await _step("fronts", 0.925)
+			if _build_gone():
+				return
 			_skip_mirror_named(fronts, "Shops_")
 		var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
 		if Settings.get_preset_id() == "low":
@@ -777,6 +784,9 @@ func _build_race() -> void:
 	await _step("audio", 1.0)
 	if _build_gone():
 		return
+	await _hold_for_helpers()
+	if _build_gone():
+		return
 	_building = false
 	var key: String = warm_key(config_used)
 	var headless: bool = DisplayServer.get_name() == "headless"
@@ -802,6 +812,25 @@ func _build_race() -> void:
 			await get_tree().process_frame
 		if is_instance_valid(_load_card):
 			_load_card.queue_free()
+
+
+## Spread build: waits (behind the card) until the track's helpers (street dressing, crowd, tram, guard wall...) finished their
+## work, so no street pops in after GO and the warm-up sees the finished street. Capped: a helper that never ends must not hold the race.
+func _hold_for_helpers() -> void:
+	var city: CityBuilder = track as CityBuilder
+	if city == null or not _spread or OS.get_cmdline_user_args().has("--no-helper-hold"):  # the switch is for before/after measurements
+		return
+	var t0: int = Time.get_ticks_msec()
+	var saved_budget: int = CityBuilder.helper_budget_us
+	CityBuilder.helper_budget_us = maxi(saved_budget, HELPER_HOLD_BUDGET_US)  # nothing else needs the frames now: the helpers take more of each
+	while is_inside_tree() and not city.helpers_idle() and Time.get_ticks_msec() - t0 < HELPER_HOLD_MAX_MS:
+		await get_tree().process_frame
+	CityBuilder.helper_budget_us = saved_budget
+	helper_wait_ms = Time.get_ticks_msec() - t0
+	await _step("helpers_wait", 1.0)  # records the wait in load_steps
+	helpers_pending_at_ready = city.helpers_pending + city.helper_holds
+	if helpers_pending_at_ready > 0:
+		push_warning("RaceScene: %d helpers still building after %d ms, starting anyway" % [helpers_pending_at_ready, helper_wait_ms])
 
 
 ## Grid timer a retry starts with: only RETRY_BEAT_S of the normal beat is left.

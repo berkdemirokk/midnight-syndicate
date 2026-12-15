@@ -115,15 +115,27 @@ func _physics_process(_delta: float) -> void:
 		return
 	_done = true
 	set_physics_process(false)
+	await _go()
+	CityBuilder.helper_end(self)  # the grid waits for this (CityBuilder.helpers_idle)
+
+
+func _go() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
+	# A spread load gives the frame back between the steps (helper_pause_physics); a plain one never suspends.
 	_vistas(track)
+	await CityBuilder.helper_pause_physics(self)
 	_street(track)
+	await CityBuilder.helper_pause_physics(self)
 	_terraces(track)
+	await CityBuilder.helper_pause_physics(self)
 	_people(track)
+	await CityBuilder.helper_pause_physics(self)
 	_bunting(track)
+	await CityBuilder.helper_pause_physics(self)
 	_props(track)
+	await CityBuilder.helper_pause_physics(self)
 	_build()
 	if String(track.get("time_of_day")) == "night":
 		_night_palette(track)

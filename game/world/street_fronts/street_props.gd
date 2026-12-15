@@ -67,11 +67,13 @@ var trees: Array[Transform3D] = []  ## plane tree photo cards on the Bogaz pavem
 var signs: Array[Vector3] = []  ## where the blade signs of the fronts hang, at street height
 var _tree_variant: PackedInt32Array = PackedInt32Array()  ## atlas tree (0 or 1) of each entry in trees
 var _cells: Dictionary = {}  ## Vector2i cell -> {prop name -> Array[Transform3D]}
+static var _shipped: Dictionary = {}  ## prop -> the glb exists (checked once, not per placement)
+var pause: Callable = Callable()  ## spread load: a coroutine `() -> bool` that gives the frame back once the slice is used up (true: the node left the tree); PhotoFronts sets it
 var _custom: Dictionary = {}  ## prop name -> Mesh built here instead of loaded from DIR (terrace modules, their glow and shade)
 
 
 ## shops: Array of {"xf": Transform3D (house space: street face at z 0 facing -Z), "w": width in metres}.
-func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
+func setup(track: Track, shops: Array, low_preset: bool = false) -> void:  # a coroutine when `pause` is set: `await props.setup(...)`
 	var flavour: Dictionary = {}
 	for key: String in FLAVOUR:
 		if track.scene_file_path.contains(key):
@@ -86,6 +88,8 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
 		if float(shop.get("blade", 0.0)) != 0.0:
 			signs.append((shop["xf"] as Transform3D) * Vector3(float(shop["blade"]) * float(shop["w"]) / 2.0, 0.0, -Storefront.BLADE_OFF - Storefront.BLADE_M / 2.0))
 	for i: int in shops.size():
+		if pause.is_valid() and await pause.call():
+			return
 		var shop: Dictionary = shops[i]
 		var xf: Transform3D = shop["xf"]
 		var w: float = float(shop["w"])
@@ -132,8 +136,8 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:
 			var klocal := Vector3(rng.randf_range(-w * 0.35, w * 0.35), 0.0, -(pavement - 0.55))
 			if not flavour.get("behind_kerb", false) or _behind_kerb(track, xf * klocal):
 				_put(track, kname, xf, klocal, rng.randf_range(-0.2, 0.2))
-	_build(low_preset)
-	_build_trees(low_preset)
+	await _build(low_preset)
+	await _build_trees(low_preset)
 
 
 ## True when p stands outside the real kerb line of its side (get_kerb_span) with room for the prop's own half width.
@@ -154,8 +158,11 @@ func _tree_gap_ok(at: Vector3) -> bool:
 
 
 func _put(track: Track, prop: String, xf: Transform3D, local: Vector3, yaw: float, size: Vector3 = Vector3.ONE) -> void:
-	if not _custom.has(prop) and not ResourceLoader.exists(DIR + prop + ".glb"):
-		return
+	if not _custom.has(prop):
+		if not _shipped.has(prop):
+			_shipped[prop] = ResourceLoader.exists(DIR + prop + ".glb")
+		if not _shipped[prop]:
+			return
 	var at: Vector3 = xf * local
 	if absf(track.get_lateral_offset(at)) < CLEAR_M:
 		return
@@ -173,6 +180,8 @@ func _put(track: Track, prop: String, xf: Transform3D, local: Vector3, yaw: floa
 func _build(low_preset: bool) -> void:
 	var meshes: Dictionary = {}
 	for cell: Vector2i in _cells:
+		if pause.is_valid() and await pause.call():
+			return
 		var by: Dictionary = _cells[cell]
 		for prop: String in by:
 			for lod: int in [0]:  # the GLB mesh carries its own automatic LODs (Godot import)
@@ -216,6 +225,8 @@ func _build_trees(low_preset: bool) -> void:
 		(by_cell[c] as Array).append(i)
 	var card: Mesh = _street_tree_mesh()
 	for c: Vector3i in by_cell:
+		if pause.is_valid() and await pause.call():
+			return
 		var group: Array = by_cell[c]  # indices into trees
 		var centre := Vector3((float(c.x) + 0.5) * TREE_CELL_M, trees[int(group[0])].origin.y, (float(c.y) + 0.5) * TREE_CELL_M)
 		var mm := MultiMesh.new()
