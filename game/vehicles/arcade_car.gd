@@ -166,6 +166,9 @@ var _turning: bool = false  ## a grip turn above the threshold is in progress
 var _shift_t: float = 0.0
 var _since_shift: float = 10.0
 var _rpm_raw: float = 0.0
+## 1/s, how fast the shown rpm (rev counter and engine pitch) follows the real one. 20 until 2026-12-15: with the audio smoothing
+## the pitch lagged the car by about 75 ms.
+const RPM_DISP_RATE: float = 32.0
 var _rpm_disp: float = 0.0
 var _brake_applied: float = 0.0
 var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, throttle control and exit
@@ -783,7 +786,7 @@ func _update_gearbox(v_long: float, delta: float) -> void:
 	_rpm_raw = maxf(v_long, 0.0) / r * _total_ratio(gear) * 60.0 / TAU
 	# on the grid (frozen) a held throttle revs the engine against the limiter of the launch rpm: the countdown is heard
 	var shown: float = maxf(_rpm_raw, spec.launch_rpm if input.throttle > 0.0 else spec.idle_rpm)
-	_rpm_disp = lerpf(_rpm_disp, shown, clampf(20.0 * delta, 0.0, 1.0))
+	_rpm_disp = lerpf(_rpm_disp, shown, clampf(RPM_DISP_RATE * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 
 
@@ -805,7 +808,7 @@ func _update_gear_and_rpm(kmh: float, v_long: float, delta: float) -> void:
 	# gear ratio g / (g + 1). Until 2026-12-14 every upshift fell to idle and climbed from there in all 33 cars without ratios.
 	var rpm: float = minf(kmh / (float(g) * band), 1.0) * spec.upshift_rpm_norm * spec.redline_rpm
 	rpm = maxf(rpm, spec.launch_rpm if g == 1 and input.throttle > 0.0 else spec.idle_rpm)
-	_rpm_disp = lerpf(_rpm_disp, rpm, clampf(20.0 * delta, 0.0, 1.0))
+	_rpm_disp = lerpf(_rpm_disp, rpm, clampf(RPM_DISP_RATE * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 
 

@@ -160,3 +160,32 @@ Headphones first, then phone speaker. Use your normal in-game volume.
 10. Pursuit: siren vs engine and music; audible, not shouting.
 
 For each item write: fine, too loud, too quiet, or pumping/harsh, and at what moment.
+
+## 2026-12-15, round 9 sound lane (engine, nitro, wind, tyres): before and after
+
+Machine: Windows 11, RTX 5060 Ti, Dummy audio driver, `audio_mix --only=race` through the serial runner. Nobody listened; these are
+measured levels and headless-test numbers. Raw files: scratchpad `r9/sound/before`, `after`, `after2` (mix WAVs, CSVs, `levels_*.txt`).
+The autopilot race is not identical run to run (hits and nitro land a few hundred ms apart), so window levels move by about 0.5 dB
+between runs of the same build; only the large differences below mean anything.
+
+| item | before | after | how |
+|---|---|---|---|
+| A3 engine level, summed voice gain, rpm 0.1 over 0.9 | flat (no rpm term in `_update_layers`) | 0.632 (0.553 / 0.874) | `test_audio_feel` |
+| A3 level at rpm 0.7 and up | 1.0 | 1.0 (`engine_level(0.9) == 1.0`) | same test; top engine stem above 170 km/h -21.5 -> -22.2 dBFS (run noise 0.5 dB) |
+| A1 nitro roar above -20 dB | about 0.15 s after the tap | 0.033 s | headless; capture: first 5 ms window above -22 dB in the SFX stem 90 ms after the tap before, 45 ms after |
+| A1 nitro event vs engine stem | +6.1 dB | +7.4 dB (after2), +5.7 (after) | capture, run to run noise |
+| A1 engine surge, rpm 0.2 s after the tap | 0 | +196 rpm over a car without nitro | headless |
+| A2 wind, loop gain at 60 / 100 / 120 / 200 km/h | -90 / -25.6 / -16.1 / -2.4 dB | -26.8 / -12.9 / -9.3 / -1.95 dB (+ air layer -36.7 / -25.2 / -22.0 / -17.1 dB) | headless |
+| A4 pitch reached 100 ms after an rpm step (car and audio smoothers) | 0.75 (calculation) | 0.974 | headless, `ArcadeCar.RPM_DISP_RATE` 20 -> 32, `RPM_SMOOTH_RATE` 40 -> 60 |
+| A5 shift_clunk energy above 250 Hz | 21 % | 81 % (peak 0.80, 0.16 s) | Goertzel on the source WAV |
+| A6 limiter flutter, 33 cars without gear ratios | never | min 0.76, max 0.99 in the last gear at 95 % of top speed; none in gear 3 or at 50 % speed | headless |
+| A7 tyre gain 4 frames after a slip step | 0.40 | 0.80 | headless |
+| A7 squeal loop join step over the local median step | 4.6 | 0.77 | `test_audio_feel`, level jump across the join 1.5 dB -> 0.01 dB |
+| A8 widest engine-pitch spread inside a family | 0 | 6.2 % (limit 12 %) | headless |
+
+Mix checks of `audio_levels.py --mix`: Master -13.8 -> -13.6 LUFS, sample peak -2.0 dBFS, no clipping, both runs. Tyres sliding
++2.0 -> +3.0 dB against the engine (limit -4 to +1 in the lane brief is kept as a listening item: the unfiltered tyre voices are
+brighter). The check "effects bed above engine by more than 3 dB over the race" went from 1.9 dB to 3.7 dB in `after2` (wind and air
+now speak from city speeds, the engine is quieter below rpm 0.7). After that run the air layer was cut from 0.22 to 0.14 and the wind
+exponent raised from 0.8 to 0.9 to pull it back; that last setting is covered by the headless tests only, it was not captured again.
+The old failing check "music is not under the engine at speed" (-2.0 dB before, -1.2 dB after) is not touched by this lane.

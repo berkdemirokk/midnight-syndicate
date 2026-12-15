@@ -109,3 +109,4 @@ drift_grip_recover = 3.0
 air_pitch_align = 5000.0
 air_ang_damp = 1200.0
 drift_straighten_steer = 0.1
+metadata/engine_type = "v8"

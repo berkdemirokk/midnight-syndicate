@@ -230,9 +230,13 @@ func test_wind_rises_with_speed() -> void:
 	var rig := _rig()
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
+	# 2026-12-15: speed is heard from city speeds (the wind began at 90 km/h before), so the silent speed is a crawl
+	car.speed_kmh = 20.0
+	_settle(ca)
+	check(ca.wind.volume_db <= -60.0, "wind audible at 20 km/h: %.1f" % ca.wind.volume_db)
 	car.speed_kmh = 60.0
 	_settle(ca)
-	check(ca.wind.volume_db <= -60.0, "wind audible at 60 km/h: %.1f" % ca.wind.volume_db)
+	check(ca.wind.playing and ca.wind.volume_db > -30.0, "wind not heard at 60 km/h: %.1f" % ca.wind.volume_db)
 	car.speed_kmh = 240.0
 	_settle(ca)
 	check(ca.wind.playing and ca.wind.volume_db > -20.0, "wind too quiet at 240 km/h: %.1f" % ca.wind.volume_db)

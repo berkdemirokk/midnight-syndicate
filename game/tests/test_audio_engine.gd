@@ -661,10 +661,11 @@ func test_nitro_punches_then_settles() -> void:
 	var ca: CarAudio = rig[1]
 	ca.update_audio(DT)
 	car.nitro_active = true
-	for i: int in 3:
-		ca.update_audio(DT)
+	ca.update_audio(DT)  # 2026-12-15: the hiss gate is 30 ms (120 ms before), so one frame; the punch is already playing
 	check(_shot_playing(ca, &"nitro_ignite"), "no ignition")
 	check(not ca.nitro.playing, "the roar starts before the hiss is over")
+	for i: int in 2:
+		ca.update_audio(DT)
 	for i: int in 15:
 		ca.update_audio(DT)
 	var punch: float = ca.nitro.volume_db

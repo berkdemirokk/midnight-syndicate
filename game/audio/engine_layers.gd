@@ -119,3 +119,15 @@ static func engine_for_spec(spec: CarSpec) -> int:
 	if kmh <= 200.0 or spec.mass_kg <= 1100.0:
 		return 0
 	return 1
+
+
+## Pitch trim of one car inside its engine family (2026-12-15: the 11 V8s played the same loops and differed by redline only).
+## Optional spec meta "engine_pitch_trim" wins; otherwise by mass: a 1000 kg car sings 2.9 % higher, a 2150 kg one sits 5 %
+## lower (never more than +-5 %). CarAudio multiplies the rpm the bands are chosen and pitched by with it, so the pitch stays
+## inside the band zone.
+static func trim_for_spec(spec: CarSpec) -> float:
+	if spec == null:
+		return 1.0
+	if spec.has_meta(&"engine_pitch_trim"):
+		return clampf(float(spec.get_meta(&"engine_pitch_trim")), 0.9, 1.1)
+	return 1.0 + clampf((1400.0 - spec.mass_kg) / 1400.0, -0.5, 0.5) * 0.10

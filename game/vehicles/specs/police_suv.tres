@@ -75,3 +75,4 @@ upright_stiffness = 12000.0
 upright_damping = 2400.0
 hit_min_impulse = 1500.0
 max_contacts_reported = 8
+metadata/engine_type = "v8"

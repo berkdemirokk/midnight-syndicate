@@ -81,6 +81,7 @@ const FILES: Dictionary = {
 	&"impact_heavy": ["sfx/impact_heavy.wav", false],
 	&"scrape_loop": ["sfx/scrape_loop.wav", true],
 	&"rain_loop": ["sfx/rain_loop.wav", true],
+	&"air_loop": ["sfx/air_loop.wav", true],  # generated broadband air rush (tools/audio_synth/wave4_sfx.py)
 	&"wind_loop": ["sfx/wind_loop.ogg", true],  # CC0 wind woosh (OpenGameArt, see ASSET_MANIFEST.json)
 	&"ui_click": ["ui/ui_click.wav", false],
 	&"ui_confirm": ["ui/ui_confirm.wav", false],

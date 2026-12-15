@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wave 4 vehicle sounds the game drives by physics state: turbo whistle, gear clunk, tyre scrub, road roll.
+"""Wave 4 vehicle sounds the game drives by physics state: turbo whistle, gear clunk, tyre scrub, road roll, tyre squeal, air rush.
 
 - turbo_whistle_loop: a whistle tone with a weak second harmonic, a little air and a slow flutter. CarAudio plays it
   at pitch 0.5..2.2 by boost, so the base tone (2400 Hz) sweeps about 1.2..5.3 kHz and the level follows boost.
@@ -70,18 +70,21 @@ def turbo_whistle(rng):
 
 
 def shift_clunk(rng):
-    n = int(0.22 * SR)
+    """2026-12-15: a phone speaker does not play below about 250 Hz and 98 % of the old thud sat under 150 Hz. Now a short
+    metallic thud: a sharp click, four decaying driveline partials between 420 and 2100 Hz and only a small low knock."""
+    n = int(0.16 * SR)
     t = np.arange(n) / SR
-    thump = np.sin(2 * np.pi * (46.0 + 40.0 * np.exp(-t / 0.02)) * t) * np.exp(-t / 0.035)
-    click_noise = rng.standard_normal(n)
+    knock = np.sin(2 * np.pi * (200.0 + 90.0 * np.exp(-t / 0.015)) * t) * np.exp(-t / 0.022) * 0.45
     h = np.fft.rfftfreq(n, 1.0 / SR)
-    band = (1.0 / np.sqrt(1.0 + ((h - 2200.0) / 1200.0) ** 4)) * (1.0 / np.sqrt(1.0 + (500.0 / np.maximum(h, 1.0)) ** 4))
-    click = np.fft.irfft(np.fft.rfft(click_noise) * band, n=n) * np.exp(-t / 0.006)
+    band = (1.0 / np.sqrt(1.0 + ((h - 2400.0) / 1500.0) ** 4)) * (1.0 / np.sqrt(1.0 + (900.0 / np.maximum(h, 1.0)) ** 4))
+    click = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * band, n=n) * np.exp(-t / 0.005)
     click = click / (np.max(np.abs(click)) + 1e-9)
-    ring = np.sin(2 * np.pi * 410.0 * t) * np.exp(-t / 0.05) * 0.35 + np.sin(2 * np.pi * 1180.0 * t + 0.7) * np.exp(-t / 0.03) * 0.15
-    x = 0.9 * thump + 0.6 * click + ring
-    x *= np.minimum(1.0, t / 0.0008)  # no click at the first sample
-    x *= np.minimum(1.0, (n - 1 - np.arange(n)) / (0.01 * SR))
+    ring = np.zeros(n)
+    for f, a, tau, ph in ((430.0, 0.55, 0.045, 0.0), (760.0, 0.5, 0.035, 0.7), (1310.0, 0.4, 0.028, 1.9), (2100.0, 0.22, 0.018, 0.3)):
+        ring += a * np.sin(2 * np.pi * f * t + ph) * np.exp(-t / tau)
+    x = knock + 0.9 * click + ring
+    x *= np.minimum(1.0, t / 0.0006)  # no click at the first sample
+    x *= np.minimum(1.0, (n - 1 - np.arange(n)) / (0.02 * SR))
     return x / np.max(np.abs(x)) * 0.8
 
 
@@ -104,11 +107,51 @@ def road_noise(rng):
     return norm_rms((n / np.std(n) + hum) * breath, 0.14)
 
 
+def tyre_squeal(rng):
+    """The wheel voices' squeal, 1.5 s. 2026-12-15: rebuilt with the old recipe (three wobbling tones of whole cycles, grit)
+    but a circular noise, so the join is not a step (the old loop had a join 4.6 times the local step and a 1.5 dB jump)."""
+    n = int(1.5 * SR)
+    i = np.arange(n)
+    out = np.zeros(n)
+    for cyc, mod, amp in ((1800, 9, 1.0), (2715, 15, 0.6), (3600, 21, 0.35)):
+        out += amp * np.sin(2 * np.pi * cyc * i / n + 2.2 * np.sin(2 * np.pi * mod * i / n))
+    out = np.tanh(out / np.max(np.abs(out)) * 3.0) / np.tanh(3.0)
+    f = np.fft.rfftfreq(n, 1.0 / SR)
+    g = np.fft.irfft(np.fft.rfft(rng.standard_normal(n)) * (1.0 / np.sqrt(1.0 + (1500.0 / np.maximum(f, 1e-3)) ** 4)) * (1.0 / np.sqrt(1.0 + (f / 5500.0) ** 4)), n=n)
+    g = g / np.max(np.abs(g))
+    x = (out * 0.9 + g * 0.35) * (0.75 + 0.25 * np.sin(2 * np.pi * 7 * i / n + 1.0))
+    x = x / np.max(np.abs(x)) * 0.89
+    # The loop is periodic, so any rotation joins cleanly; start it where the step at the join is an average one and the
+    # level on both sides is the same (the tick of the old file was a join at a steep point of the waveform).
+    d = np.abs(np.diff(x))
+    med = float(np.median(d))
+    best, best_s = 0, 1e9
+    for k in range(1500, n - 1500, 7):
+        before = np.sqrt(np.mean(x[k - 1500:k] ** 2))
+        after = np.sqrt(np.mean(x[k:k + 1500] ** 2))
+        score = abs(d[k - 1] - med) / med + 6.0 * abs(before - after) / (before + after)
+        if score < best_s:
+            best, best_s = k, score
+    return np.roll(x, -best)
+
+
+def air_loop(rng):
+    """Air rush for CarAudio's air voice: 2 s of band-limited noise (600 Hz to 6 kHz, tilted down 3 dB per octave) with a
+    slow gust of whole cycles. Built circularly, so it loops without a seam. A phone speaker plays this; the old wind
+    file is a 300 to 600 Hz drone."""
+    t = np.arange(N) / SR
+    x = np.fft.irfft(np.fft.rfft(rng.standard_normal(N)) * hp(600.0, 2) * lp(6000.0, 2) / np.sqrt(np.maximum(F, 100.0) / 600.0), n=N)
+    gust = 1.0 + 0.18 * np.sin(2 * np.pi * 1.0 * t + 0.4) + 0.08 * np.sin(2 * np.pi * 3.0 * t + 1.1)
+    return norm_rms(x * gust, 0.14)
+
+
 FILES = {
     "turbo_whistle_loop": (turbo_whistle, True, 101),
     "shift_clunk": (shift_clunk, False, 102),
     "tyre_scrub_loop": (tyre_scrub, True, 103),
     "road_noise_loop": (road_noise, True, 104),
+    "tyre_squeal_loop": (tyre_squeal, True, 105),
+    "air_loop": (air_loop, True, 106),
 }
 
 
