@@ -38,6 +38,9 @@ const SPAWN_INTERVAL_S: float = 4.0
 const SPAWN_HEIGHT_M: float = 0.47  ## car origin height, as AIDriver.reset_height
 const DESPAWN_M: float = 250.0  ## police this far behind or ahead of the player are removed
 const ROADBLOCK_AHEAD_M: PackedFloat32Array = [150.0, 175.0, 200.0]
+const ROADBLOCK_CLEARANCE_M: float = 50.0  ## room to line up and leave the open lane
+const ROADBLOCK_BRAKING_S: float = 2.5  ## allow a later arrival when braking into bends
+const ROADBLOCK_MIN_APPROACH_MS: float = 20.0  ## bound the prediction horizon for a slow or reversing player
 const ROADBLOCK_COOLDOWN_S: float = 30.0
 const ROADBLOCK_PASSED_M: float = 40.0  ## the player this far past the barriers removes them
 const ESCAPE_REWARD_PER_HEAT: int = 200  ## cash on ESCAPED, through GameState.add_cash
@@ -325,13 +328,34 @@ func clear_unseen() -> int:
 	return removed
 
 
+## Leave room to line up and exit. Predict civilian positions at the player's arrival, including across the lap seam.
+func _gap_clear(dist: float, left: bool) -> bool:
+	var arrival: float = dist / maxf(player.forward_speed, ROADBLOCK_MIN_APPROACH_MS)
+	for c: TrafficCar in ambient_traffic:
+		if not is_instance_valid(c) or not c.placed or (c.lat < 0.0) != left:
+			continue
+		var offset: float = _wrap(c.s - _player_s - dist)
+		var at_arrival: float = offset + float(c.dir) * c.speed * arrival
+		# Give a driver braking into a bend time to clear the gap before an oncoming car arrives.
+		var exit_margin: float = ROADBLOCK_CLEARANCE_M + (ROADBLOCK_BRAKING_S * c.speed if c.dir < 0 else 0.0)
+		if at_arrival > -ROADBLOCK_CLEARANCE_M and at_arrival < exit_margin:
+			return false
+	return true
+
+
 ## Places barriers ahead of the player. Only meaningful at heat 3+ (PursuitState.can_request_roadblock is the gate
 ## in step). Returns false when one is already up or no safe spot exists.
 func try_roadblock() -> bool:
 	if roadblock != null or _track == null or player == null:
 		return false
+	var positions: PackedVector3Array = _car_positions()
 	for dist: float in ROADBLOCK_AHEAD_M:
-		var rb: Roadblock = Roadblock.build(_track, _player_s + dist, _car_positions(), int(_player_s / 50.0) % 2 == 1)  # the open lane flips with the place, not always right
+		var left: bool = int(_player_s / 50.0) % 2 == 1
+		if not _gap_clear(dist, left):
+			left = not left
+			if not _gap_clear(dist, left):
+				continue
+		var rb: Roadblock = Roadblock.build(_track, _player_s + dist, positions, left)
 		if rb != null:
 			add_child(rb)
 			roadblock = rb
@@ -577,6 +601,9 @@ func _car_positions() -> PackedVector3Array:
 		out.append(c.global_position)
 	for c: ArcadeCar in police:
 		out.append(c.global_position)
+	for c: TrafficCar in ambient_traffic:
+		if is_instance_valid(c) and c.placed:
+			out.append(c.global_position)
 	return out
 
 

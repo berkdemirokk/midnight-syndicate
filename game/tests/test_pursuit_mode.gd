@@ -227,6 +227,65 @@ func test_roadblock_guidance_tracks_the_open_lane_and_clears_at_the_line() -> vo
 	PursuitMode.ENABLED = was
 
 
+func test_roadblock_checks_arriving_traffic_across_lap_seam() -> void:
+	var pm := PursuitMode.new()
+	var track := Track.new()
+	track.length = 1000.0
+	pm._track = track
+	pm._player_s = 920.0
+	pm.player = ArcadeCar.new()
+	pm.player.forward_speed = 30.0
+	var car := TrafficCar.new()
+	car.dir = -1
+	car.lat = -5.0
+	car.speed = 18.0
+	car.s = 160.0  # reaches 70 m in five seconds, just as the player reaches the gap
+	pm.ambient_traffic.append(car)
+	check(pm._gap_clear(150.0, true), "unplaced cars do not obstruct a gap")
+	car.placed = true
+	check(not pm._gap_clear(150.0, true), "oncoming car meets the player at the left opening")
+	check(pm._gap_clear(150.0, false), "the right opening remains available")
+	car.s = 245.0
+	check(not pm._gap_clear(150.0, true), "an oncoming car still threatens the exit when braking for a bend")
+	car.dir = 1
+	car.s = 980.0
+	car.lat = 5.0
+	check(not pm._gap_clear(150.0, false), "a slower car entering from behind reaches the right opening")
+	car.s = 180.0
+	check(pm._gap_clear(150.0, false), "traffic moving away leaves the opening clear")
+	car.free()
+	pm.player.free()
+	track.free()
+	pm.free()
+
+
+func test_roadblock_waits_for_a_clear_side() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm.start()
+	pm.state.heat = 3
+	pm._player_s = 0.0  # right gap preferred
+	pm.player.forward_speed = 30.0
+	for direction: int in [1, -1]:
+		var car := TrafficCar.new()
+		scene.add_child(car)
+		car.placed = true
+		car.lat = 5.0 * direction
+		car.dir = direction
+		car.speed = 18.0
+		car.s = 75.0 if direction == 1 else 280.0
+		car.global_position = scene.track.get_point_at(car.s)
+		pm.ambient_traffic.append(car)
+	check(not pm.try_roadblock(), "both lanes occupied at arrival should defer all three placements")
+	pm.ambient_traffic[1].placed = false
+	check(pm.try_roadblock() and pm.roadblock.gap_on_left, "prefer a free left exit over the occupied right lane")
+	await cleanup([scene])
+	PursuitMode.ENABLED = was
+
+
 func test_roadblock_placement_is_safe() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
