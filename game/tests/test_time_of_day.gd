@@ -240,6 +240,7 @@ func test_weather_override() -> void:
 
 ## One real city race at day: sun with its shadow, no rain, no headlights, no street lamp spot visible.
 func test_city_race_at_day() -> void:
+	RaceScene.release_on_exit = false  # this test is the restore of the SHARED materials between two races: they must stay cached (changed 2026-12-15: leaving a race releases them by default)
 	var cfg := RaceConfig.new()
 	cfg.autopilot = true
 	cfg.opponent_count = 1
@@ -314,6 +315,7 @@ func test_city_race_at_day() -> void:
 	check(is_equal_approx(paint.albedo_color.r, MaterialLibrary.tuning.road_paint_albedo), "night: the built markings are the authored grey again (%.2f)" % paint.albedo_color.r)
 	night_scene.queue_free()
 	await frames(2)
+	RaceScene.release_on_exit = true
 
 
 func test_props_crowns_and_restore() -> void:
