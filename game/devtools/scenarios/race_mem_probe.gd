@@ -4,6 +4,8 @@ extends "res://devtools/capture_scenario.gd"
 ## and static memory, object/resource/node counts and load/unload times. Tells a plateau from a per-race build-up.
 ## Args: --seq=city:day,city:night,... (explicit order) or --tracks=city,maslak --tods=day --repeat=10, --hold=5.
 ## Example: --capture=race_mem_probe --tracks=city --tods=day --repeat=10
+## --cycle: 14 races over city, maslak, bogaz, dolapdere, taksim, nisantasi, yildirim twice, time of day cycling day, sunset, night.
+## With 4 or more races the probe fails when video or static memory after a free grew more than GROWTH_LIMIT from race 3 to the last.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
@@ -20,13 +22,22 @@ const TRACKS: Dictionary = {
 }
 const WAIT_MAX_S: float = 40.0
 const SETTLE_FRAMES: int = 60
+const CYCLE_TRACKS: Array[String] = ["city", "maslak", "bogaz", "dolapdere", "taksim", "nisantasi", "yildirim"]
+const CYCLE_TODS: Array[String] = ["day", "sunset", "night"]
+const GROWTH_LIMIT: float = 0.05
+const GROWTH_FROM_RACE: int = 3
 
 var _go: bool = false
+var _freed_video := PackedFloat64Array()  ## MB after each free, index = race - 1
+var _freed_static := PackedFloat64Array()
 
 
 func run() -> void:
 	var seq: Array[String] = []
-	if _arg("--seq=") != "":
+	if OS.get_cmdline_user_args().has("--cycle"):
+		for r: int in CYCLE_TRACKS.size() * 2:
+			seq.append("%s:%s" % [CYCLE_TRACKS[r % CYCLE_TRACKS.size()], CYCLE_TODS[r % CYCLE_TODS.size()]])
+	elif _arg("--seq=") != "":
 		for s: String in _arg("--seq=").split(","):
 			seq.append(s)
 	else:
@@ -75,7 +86,23 @@ func run() -> void:
 		scene.queue_free()
 		await cap.wait_frames(SETTLE_FRAMES)
 		_print_line("race %d %s" % [i + 1, seq[i]], "freed", load_ms, Time.get_ticks_msec() - t1)
+		_freed_video.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0)
+		_freed_static.append(OS.get_static_memory_usage() / 1048576.0)
 	print("race_mem_probe: done %d races" % seq.size())
+	_check_growth()
+
+
+## Fails the run when memory after a free rose by more than GROWTH_LIMIT between race GROWTH_FROM_RACE and the last race.
+func _check_growth() -> void:
+	if _freed_video.size() <= GROWTH_FROM_RACE:
+		return
+	for pair: Array in [["video_mb", _freed_video], ["static_mb", _freed_static]]:
+		var a: PackedFloat64Array = pair[1]
+		var base: float = a[GROWTH_FROM_RACE - 1]
+		var rise: float = a[a.size() - 1] / maxf(base, 1.0) - 1.0
+		print("race_mem_probe: growth %s race %d %.1f -> race %d %.1f (%.1f %%)" % [pair[0], GROWTH_FROM_RACE, base, a.size(), a[a.size() - 1], rise * 100.0])
+		if rise > GROWTH_LIMIT:
+			cap.fail("%s grew %.1f %% after free from race %d (limit %.0f %%)" % [pair[0], rise * 100.0, GROWTH_FROM_RACE, GROWTH_LIMIT * 100.0])
 
 
 # Measure wall time between process frames after GO, excluding scene construction.
