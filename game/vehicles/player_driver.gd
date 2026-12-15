@@ -15,6 +15,12 @@ const TAP_DRIFT_MAX_S: float = 0.3  ## a press released within this is a tap
 const TAP_DRIFT_STEER: float = 0.6  ## steer at release that turns the tap into a drift
 const TAP_DRIFT_PULSE_S: float = 0.25  ## handbrake pulse the tap sends (the DRIFT button tap the entry probe used)
 const TAP_DRIFT_MIN_KMH: float = 80.0
+const TAP_DRIFT_MAX_KMH: float = 180.0  ## above this a tap is only a brake: a drift from 187 km/h sheared the car into the wall (review 2026-12-15)
+const TAP_DRIFT_STEER_HOLD_S: float = 0.12  ## the steer must have been at TAP_DRIFT_STEER this long: a trail-brake tap at turn-in is no drift request
+## Touch NITRO pad: a press shorter than this latches the burn (a tap is what the coach asks for) until the tank is empty,
+## the brake pad is pressed or the pad is tapped again. A held pad works as before.
+const NITRO_TAP_S: float = 0.25
+const NITRO_LATCH_CHECK_S: float = 0.15  ## a latch that has not started a burn by then (tank below the start charge) is dropped
 const ASSIST_LOOK_S: float = 0.6  ## s, the racing line point the assist steers at is this far ahead at the current speed
 const ASSIST_LOOK_MIN_M: float = 12.0  ## m, look-ahead floor (the plan's 12 m). A fixed 12 m gave 21 body contacts on bogaz, a fixed 30 m 2-20 (chaotic)
 const ASSIST_LOOK_MAX_M: float = 45.0  ## m, look-ahead cap (AIDriver's look_ahead_max)
@@ -32,8 +38,8 @@ const PAD_FINE_START_KMH: float = 80.0
 const PAD_FINE_FULL_KMH: float = 200.0
 ## Start of a new pad press at speed (DIRECTIVE #055 D): the ramp begins at PAD_EASE_MIN of its rate and is back to full after
 ## PAD_EASE_S of holding, so a 0.1 s tap at 200 km/h moves the car about 1.5 m. Nothing below 80 km/h, full effect at 200.
-const PAD_EASE_MIN: float = 0.15
-const PAD_EASE_S: float = 0.14
+const PAD_EASE_MIN: float = 0.25  ## 0.15 / 0.14 s until 2026-12-15: the first 140 ms of a press at speed read as no answer
+const PAD_EASE_S: float = 0.12
 const PAD_STEER_REF: float = 4.4  ## the starter's spec.steer_speed: its pad ramp is the reference
 const PAD_CAR_MULT_MIN: float = 0.85
 const PAD_CAR_MULT_MAX: float = 1.2
@@ -79,6 +85,11 @@ var _pad_held_s: float = 0.0  ## seconds the current steer pad (one side) has be
 var _pad_side: float = 0.0
 var _brake_press_s: float = -1.0  ## seconds the touch brake pad has been held, -1 when up
 var _tap_drift_s: float = 0.0  ## handbrake pulse left from a brake tap
+var _hard_steer_s: float = 0.0  ## seconds the steer has been at TAP_DRIFT_STEER or more
+var _nitro_press_s: float = -1.0  ## seconds the touch nitro pad has been held, -1 when up
+var _nitro_latched: bool = false  ## a short press keeps the burn on (see NITRO_TAP_S)
+var _nitro_latch_s: float = 0.0
+var _nitro_second_tap: bool = false  ## the press that came while latched: it ends the burn and never latches again
 var touch_device: bool = DisplayServer.is_touchscreen_available()  ## touch has no gas zone: auto throttle is forced (test seam)
 
 var _pads_prev: int = 0  ## touch pads held last tick, as bits (_pads_held)
@@ -140,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	vi.steer = _update_steer(delta)
 	vi.steer_direct = _touch_source and _setting_str("steering_mode", steering_mode_fallback) != MODE_TILT
 	vi.handbrake = touch_handbrake or Input.is_action_pressed("handbrake") or _tap_drift(delta, vi.steer)
-	vi.nitro = touch_nitro or Input.is_action_pressed("nitro")
+	vi.nitro = _nitro_in(delta, brake_in > 0.0) or Input.is_action_pressed("nitro")
 	if Input.is_action_just_pressed("reset_car"):
 		reset_requested.emit()
 
@@ -155,13 +166,37 @@ func _pads_held() -> int:
 ## more above TAP_DRIFT_MIN_KMH. Touch pad only (touch_brake); the keyboard and stick keep their handbrake key.
 func _tap_drift(delta: float, steer_now: float) -> bool:
 	_tap_drift_s = maxf(_tap_drift_s - delta, 0.0)
+	_hard_steer_s = _hard_steer_s + delta if absf(steer_now) >= TAP_DRIFT_STEER else 0.0
 	if touch_brake:
 		_brake_press_s = 0.0 if _brake_press_s < 0.0 else _brake_press_s + delta
 	elif _brake_press_s >= 0.0:
-		if _brake_press_s <= TAP_DRIFT_MAX_S and absf(steer_now) >= TAP_DRIFT_STEER and _car.speed_kmh >= TAP_DRIFT_MIN_KMH:
+		if _brake_press_s <= TAP_DRIFT_MAX_S and absf(steer_now) >= TAP_DRIFT_STEER and _hard_steer_s >= TAP_DRIFT_STEER_HOLD_S \
+				and _car.speed_kmh >= TAP_DRIFT_MIN_KMH and _car.speed_kmh <= TAP_DRIFT_MAX_KMH:
 			_tap_drift_s = TAP_DRIFT_PULSE_S
 		_brake_press_s = -1.0
 	return _tap_drift_s > 0.0
+
+
+## The nitro key this tick: the held pad, or the latch a short press left (NITRO_TAP_S).
+func _nitro_in(delta: float, braking: bool) -> bool:
+	if touch_nitro:
+		if _nitro_press_s < 0.0:
+			_nitro_press_s = 0.0
+			_nitro_second_tap = _nitro_latched
+			_nitro_latched = false
+		else:
+			_nitro_press_s += delta
+	elif _nitro_press_s >= 0.0:
+		if _nitro_press_s < NITRO_TAP_S and not _nitro_second_tap:
+			_nitro_latched = true
+			_nitro_latch_s = 0.0
+		_nitro_press_s = -1.0
+		_nitro_second_tap = false
+	if _nitro_latched:
+		_nitro_latch_s += delta
+		if braking or (_nitro_latch_s > NITRO_LATCH_CHECK_S and not _car.nitro_active):  # brake, empty tank or no start
+			_nitro_latched = false
+	return touch_nitro or _nitro_latched
 
 
 func set_touch_steer(value: float) -> void:

@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --audio-driver Dummy --fixed-fps 60 --path game -s res://devtools/steer_probe.gd -- --cars=noctra_sable,noctra_vela --track=bogaz --out=C:/x.json
 ## Per car and speed: lateral move of a 0.1 s / 0.3 s pad tap (1.5 s of travel after it), turn-in peak over steady yaw,
 ## ticks to 90 % lock, ticks from the pad press to the first wheel movement, steady lateral g. --track=flat uses flat ground.
+## --drift=1 adds the pad drift ladder (DRIFT pad + steer pad held 2 s at 100/140/187/220 km/h, then released): peak slip, speed lost, lateral metres, seconds to straighten under 10 deg.
 const FlatWorld = preload("res://tests/helpers/flat_world.gd")
 const BOGAZ_STRAIGHT_S: float = 388.0  ## m, a 200 m straight on Bogaz (curvature < 0.0012)
 var _track: Track = null
@@ -99,6 +100,36 @@ func _turn_in(id: String, kmh: float) -> Dictionary:
 	return res
 
 
+func _drift(id: String, kmh: float) -> Dictionary:
+	var a: Array = await _spawn(id, kmh)
+	var car: ArcadeCar = a[0]
+	var d: PlayerDriver = a[1]
+	var p0: Vector3 = car.global_position
+	var right: Vector3 = car.global_transform.basis.x
+	var peak: float = 0.0
+	var max_lat: float = 0.0
+	d.set_touch_steer(1.0)
+	d.set_touch_handbrake(true)
+	for i in 120:
+		await fr(1)
+		peak = maxf(peak, absf(car.drift_angle_deg))
+		max_lat = maxf(max_lat, absf((car.global_position - p0).dot(right)))
+	var v_hold: float = car.speed_kmh
+	d.set_touch_steer(0.0)
+	d.set_touch_handbrake(false)
+	var straight_s: float = -1.0
+	for i in 120:
+		await fr(1)
+		max_lat = maxf(max_lat, absf((car.global_position - p0).dot(right)))
+		if straight_s < 0.0 and absf(car.drift_angle_deg) < 10.0:
+			straight_s = (i + 1) / 60.0
+	var res: Dictionary = {"peak_slip_deg": snappedf(peak, 0.1), "speed_after_2s": snappedf(v_hold, 1.0), "lost_pct": snappedf((1.0 - v_hold / kmh) * 100.0, 0.1),
+		"max_lateral_m": snappedf(max_lat, 0.1), "straight_after_release_s": straight_s}
+	car.queue_free()
+	await fr(2)
+	return res
+
+
 func _run() -> void:
 	var mode: String = _arg("track", "bogaz")
 	if mode == "bogaz":
@@ -131,6 +162,11 @@ func _run() -> void:
 			r["tap"][str(int(k))] = row
 			if k == 60.0 or k == 120.0 or k == 200.0:
 				r["turn_in"][str(int(k))] = await _turn_in(id, k)
+		if _arg("drift", "0") == "1":
+			r["drift"] = {}
+			for k: float in [100.0, 140.0, 187.0, 220.0]:
+				if k <= spec.top_speed_kmh * 0.97:
+					r["drift"][str(int(k))] = await _drift(id, k)
 		out[id] = r
 		print("PROBE ", id, " ", JSON.stringify(r))
 	var path: String = _arg("out", "")

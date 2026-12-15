@@ -354,7 +354,7 @@ const DICT: Dictionary = {
 	"hint.skip": {"tr": "ATLA", "en": "SKIP", "es": "OMITIR", "ca": "OMETRE"},
 	# --- guided first race (OnboardingHints coach), first-race bonus, How to play: new keys only, one block ---
 	"coach.drift": {"tr": "Bu virajda DRİFT at", "en": "DRIFT through this corner", "es": "DERRAPA en esta curva", "ca": "DERRAPA en aquesta corba"},
-	"coach.drift_touch": {"tr": "Virajda DRİFT düğmesini tut", "en": "Hold DRIFT in this corner", "es": "Mantén DERRAPE en esta curva", "ca": "Mantén DERRAPADA en aquesta corba"},
+	"coach.drift_touch": {"tr": "Virajda DRİFT tut ya da dönerken FRENE dokun", "en": "Hold DRIFT here, or tap BRAKE while steering", "es": "Mantén DERRAPE o toca FRENO al girar", "ca": "Mantén DERRAPADA o toca FRE en girar"},
 	"coach.nitro": {"tr": "Düzlükte NİTRO bas", "en": "Fire NITRO on the straight", "es": "Usa el NITRO en la recta", "ca": "Fes servir el NITRO a la recta"},
 	"coach.nitro_touch": {"tr": "Düzlükte NİTRO düğmesine bas", "en": "Tap NITRO on the straight", "es": "Toca NITRO en la recta", "ca": "Toca NITRO a la recta"},
 	"coach.junction": {"tr": "Kavşak geliyor: fren yap, dön", "en": "Junction ahead: brake and turn", "es": "Cruce delante: frena y gira", "ca": "Cruïlla davant: frena i gira"},

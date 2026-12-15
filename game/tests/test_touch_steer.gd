@@ -186,7 +186,7 @@ func test_a_short_tap_at_speed_is_a_small_steer() -> void:
 			_driver._update_steer(DT)
 		got[kmh] = _driver.steer
 		metric("tap_0_1s_steer_%d" % int(kmh), snappedf(_driver.steer, 0.01))
-	check_range(got[200.0], 0.05, 0.2, "steer after a 0.1 s tap at 200 km/h (DIRECTIVE #055 D: was 0.3-0.5)")
+	check_range(got[200.0], 0.05, 0.3, "steer after a 0.1 s tap at 200 km/h (DIRECTIVE #055 D: was 0.3-0.5; 0.18 until 2026-12-15, about 0.25 now: PAD_EASE 0.25 / 0.12 s)")
 	check_range(got[80.0], 0.6, 0.72, "steer after a 0.1 s tap at 80 km/h (unchanged)")
 	await cleanup(_nodes)
 	_nodes.clear()
@@ -238,14 +238,47 @@ func test_a_new_press_eases_in_at_speed_and_a_hold_still_locks() -> void:
 	_car.speed_kmh = 200.0
 	_driver.set_touch_steer(1.0)
 	_driver._update_steer(DT)
-	check(_driver.steer < s60 * 0.3, "first tick at 200 km/h (%.3f) is much gentler than at 60 km/h (%.3f)" % [_driver.steer, s60])
+	check(_driver.steer < s60 * 0.35, "first tick at 200 km/h (%.3f) is much gentler than at 60 km/h (%.3f)" % [_driver.steer, s60])
 	check(_driver.steer > 0.0, "the wheel still moves on the first tick")
 	for i: int in 19:
 		_driver._update_steer(DT)
 	check(_driver.steer >= LOCK, "a held pad at 200 km/h reaches 90 %% lock within 20 ticks (%.2f)" % _driver.steer)
 	check_range(PlayerDriver.pad_ease_mult(0.0, 80.0), 1.0, 1.0, "no ease at 80 km/h")
-	check_range(PlayerDriver.pad_ease_mult(0.0, 200.0), 0.1, 0.2, "ease at the start of a press at 200 km/h")
+	check_range(PlayerDriver.pad_ease_mult(0.0, 200.0), 0.2, 0.3, "ease at the start of a press at 200 km/h")
 	check_range(PlayerDriver.pad_ease_mult(1.0, 200.0), 1.0, 1.0, "no ease once the pad has been held")
+	await cleanup(_nodes)
+	_nodes.clear()
+
+
+## 2026-12-15: a short NITRO press latches the burn until the tank is empty, the brake is pressed or the pad is tapped again.
+func test_a_short_nitro_press_latches_the_burn() -> void:
+	_rig()
+	var d: PlayerDriver = _driver
+	var held: bool = false
+	for i: int in 6:
+		d.set_touch_nitro(true)
+		held = d._nitro_in(DT, false)
+	d.set_touch_nitro(false)
+	check(d._nitro_in(DT, false), "a 0.1 s press keeps the nitro key on after the finger is up")
+	_car.nitro_active = true
+	for i: int in 120:
+		held = d._nitro_in(DT, false)
+	check(held, "the latch holds for 2 s while the burn runs")
+	d.set_touch_nitro(true)
+	d._nitro_in(DT, false)
+	d.set_touch_nitro(false)
+	check(not d._nitro_in(DT, false), "a second tap ends the burn")
+	for i: int in 6:
+		d.set_touch_nitro(true)
+		d._nitro_in(DT, false)
+	d.set_touch_nitro(false)
+	check(d._nitro_in(DT, false), "latched again")
+	check(not d._nitro_in(DT, true), "the brake ends the latch")
+	for i: int in 30:
+		d.set_touch_nitro(true)
+		d._nitro_in(DT, false)
+	d.set_touch_nitro(false)
+	check(not d._nitro_in(DT, false), "a held pad (0.5 s) does not latch")
 	await cleanup(_nodes)
 	_nodes.clear()
 
