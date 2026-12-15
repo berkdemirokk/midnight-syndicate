@@ -31,6 +31,7 @@ const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider bo
 const CAFE_CLEAR_M: float = 0.45
 const CAFE_RANGE_M: Array[float] = [80.0, 25.0]  ## High/Medium, Low; the 1.1k set lets the hero terraces at s 84-110 show from the 10 s race view (s 52)
 const BOLLARD_STEP_M: float = 1.8
+const LAMP_TREE_CLEAR_M: float = 2.2  ## a tree this near a street lamp grows round its head (yildirim day: the lamp stood inside the crown)
 ## Seated cafe guests (High only): the vinish casual-people figures posed sitting (prepare_seated.py), origin under the
 ## hips, facing -Z. The cafe set has a chair at local z +-SEAT_Z_M facing the table.
 const SEATED: PackedStringArray = ["flannel", "hoodie", "denim_jacket", "puffer"]
@@ -84,6 +85,7 @@ const PENNANT_COLOURS: Array[Color] = [Color(0.78, 0.1, 0.1), Color(0.92, 0.9, 0
 
 var cafes: Array[Transform3D] = []
 var bollards: Array[Transform3D] = []
+var _lamps: Array[Vector2] = []  ## xz of the layout street lamps, read on the first tree
 var trees: Array[Transform3D] = []
 var vistas: Array[Node3D] = []
 var _lit_trees: Array[int] = []
@@ -179,7 +181,7 @@ func _street(track: Track) -> void:
 			while off <= half + 3.2:
 				var tp: Vector3 = p + right * side * off
 				var ty: float = _ground(tp, p.y)
-				if not is_nan(ty) and _off_road(track, tp, TREE_ROAD_M) and _clear(Vector3(tp.x, ty, tp.z), 0.35):
+				if not is_nan(ty) and _off_road(track, tp, TREE_ROAD_M) and _clear(Vector3(tp.x, ty, tp.z), 0.35) and _lamp_clear(track, tp):
 					trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * STREET_TREE_SCALE), Vector3(tp.x, ty, tp.z)))
 					if n % TREE_UPLIGHT_EVERY == 0:
 						_lit_trees.append(trees.size() - 1)
@@ -646,7 +648,7 @@ func _terraces(track: Track) -> void:
 		if n % 2 == 1:
 			var tp: Vector3 = sign_at + out * 2.6 + along * 4.2
 			var ty: float = _ground(tp, road.y)
-			if not is_nan(ty) and _off_road(track, tp, TREE_CROWN_M) and _clear(Vector3(tp.x, ty, tp.z), 0.3):
+			if not is_nan(ty) and _off_road(track, tp, TREE_CROWN_M) and _clear(Vector3(tp.x, ty, tp.z), 0.3) and _lamp_clear(track, tp):
 				trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * TREE_SCALE), Vector3(tp.x, ty, tp.z)))
 		# stone bollards on the kerb line in front of the terrace
 		var side_of: float = 1.0 if (sign_at - road).dot(_flat_right(track, s)) > 0.0 else -1.0
@@ -662,6 +664,20 @@ func _terraces(track: Track) -> void:
 			m += BOLLARD_STEP_M
 
 
+## The terrace, cesme and shop-front rows each lay their own bollards: where two rows meet, a post stands twice 0.2-0.5 m apart.
+static func _one_per_spot(spots: Array[Transform3D]) -> Array[Transform3D]:
+	var kept: Array[Transform3D] = []
+	for t: Transform3D in spots:
+		var dup: bool = false
+		for k: Transform3D in kept:
+			if k.origin.distance_squared_to(t.origin) < 0.81:  # 0.9 m: the row step is 1.8 m
+				dup = true
+				break
+		if not dup:
+			kept.append(t)
+	return kept
+
+
 func _build() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var low: bool = Settings.get_preset_id() == "low"
@@ -669,7 +685,7 @@ func _build() -> void:
 	if low:
 		_dim_lamps()
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
-	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
+	_emit("bollard", StreetProps._mesh_of(BOLLARD), _one_per_spot(bollards), inv, end_m)
 	if Settings.get_preset_id() == "high":
 		_seated(inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
@@ -808,6 +824,21 @@ func _ground(pos: Vector3, ref_y: float) -> float:
 		return NAN
 	var y: float = (hit["position"] as Vector3).y
 	return y if absf(y - ref_y) < 1.2 else NAN
+
+
+## False when a street lamp of the layout stands inside the crown a tree at pos would grow (the lamps have no collider to _clear against).
+func _lamp_clear(track: Track, pos: Vector3) -> bool:
+	if _lamps.is_empty():
+		var lay: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(track.get(LAYOUT_KEY))))
+		for d: Dictionary in (lay as Dictionary).get("instances", []) if lay is Dictionary else []:
+			if String(d.get("category", "")) == "lamp":
+				var lp: Array = d["position"]
+				_lamps.append(Vector2(float(lp[0]), float(lp[2])))
+		_lamps.append(Vector2(INF, INF))  # a marker: the layout is read once, also when it holds no lamp
+	for l: Vector2 in _lamps:
+		if l.distance_to(Vector2(pos.x, pos.z)) < LAMP_TREE_CLEAR_M:
+			return false
+	return true
 
 
 func _clear(pos: Vector3, r: float) -> bool:
