@@ -239,6 +239,8 @@ func _take_prefetched(paths: Array = []) -> void:
 			continue
 		while is_inside_tree() and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await get_tree().process_frame
+		if not is_inside_tree():
+			return  # left during the load: load_threaded_get would block the main thread until the file is read
 		_prefetch.remove_at(i)
 		var res: Resource = ResourceLoader.load_threaded_get(path)
 		if res != null:

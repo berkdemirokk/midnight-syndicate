@@ -5,7 +5,9 @@ extends "res://devtools/capture_scenario.gd"
 ## --events=<a,b,...> (default: the seven race tracks), --rounds=<n> (default 1, the first round has cold caches).
 ## --shots=<track>:<tod>,... (tod_tracks keys, e.g. taksim:night,maslak:day): instead of the timing, the tod_tracks shot (same race config,
 ## chase view 10 s of race clock after GO) of a scene built the way the game builds it: tod_tracks itself does not wait for a spread build.
-## Shots are named <track>_<tod>.
+## Shots are named <track>_<tod>. The race itself runs a little differently after any change of the load's frame schedule (rivals and
+## the player diverge by metres by 10 s), so a before/after comparison of the world needs --grid: the shot is taken on the grid, the
+## frame after the card is gone (cars standing, the same view), named <track>_<tod>_grid.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const EVENTS: String = "neon_strip_circuit,harbour_run,ortakoy_night,wharf_sprint,midnight_time_trial,maslak_sprint,dolapdere_sprint"
@@ -80,6 +82,9 @@ func run() -> void:
 				warm_frames, warm_first / 1000.0, warm_longest / 1000.0])
 			if city != null:
 				print("load_spread: steps %s" % [city.build_steps])
+				var crowd: Node = city.get_node_or_null("Crowd")  # Taksim: the helper that used to take 2.6-2.8 s in one piece
+				if crowd != null:
+					print("load_spread: Taksim crowd at ready: %d people in %d chunks, helper_holds %d" % [crowd.people, crowd.chunks, city.helper_holds])
 			for st: Dictionary in RaceScene.load_steps:
 				print("load_spread: step %s %.1f ms" % [st["step"], float(st["ms"])])
 			scene.queue_free()
@@ -112,11 +117,18 @@ func _shot(track_key: String, tod_id: String) -> void:
 	var t0: int = Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 120000 and (scene._building or scene.race == null or scene.get_node_or_null("RaceWarmup") != null):
 		await tree.process_frame
-	while Time.get_ticks_msec() - t0 < 180000 and scene.race.race_time < 10.0:  # the race clock, as tod_tracks --sim-clock
+	var grid: bool = OS.get_cmdline_user_args().has("--grid")
+	if grid:
+		await cap.wait_frames(8)
+	while not grid and Time.get_ticks_msec() - t0 < 180000 and scene.race.race_time < 10.0:  # the race clock, as tod_tracks --sim-clock
 		await tree.process_frame
 	await cap.wait_frames(2)
 	print("load_spread: shot %s_%s race_time=%.2f spread=%s" % [track_key, tod_id, scene.race.race_time, str(scene._spread)])
-	await cap.shot("%s_%s" % [track_key, tod_id])
+	var where: PackedStringArray = PackedStringArray()
+	for c: Node3D in scene.cars:  # the race state of the shot: the frames only equal the base when the race itself does
+		where.append("(%.2f,%.2f,%.2f)" % [c.global_position.x, c.global_position.y, c.global_position.z])
+	print("load_spread: cars %s" % [" ".join(where)])
+	await cap.shot("%s_%s%s" % [track_key, tod_id, "_grid" if grid else ""])
 	scene.queue_free()
 	await cap.wait_frames(5)
 
