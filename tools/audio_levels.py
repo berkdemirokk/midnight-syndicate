@@ -461,7 +461,7 @@ def segment_report(mix: pathlib.Path, seg: str) -> tuple:
             rows.append(("nitro (burning)", "", round(on, 1), "", round(eng_on, 1), round(on - eng_on, 1)))
             if on - eng_on < -3.0:
                 fails.append(f"{seg}: nitro is masked ({round(on - eng_on, 1)} dB against the engine)")
-        for ev, name in (("hit_1500", "light hit"), ("hit_9000", "heavy hit")):
+        for ev, name in (("touch_900", "touch (paint rub)"), ("hit_1500", "light hit"), ("hit_9000", "heavy hit"), ("hit_20000", "crash")):
             if ev not in marks or sfx is None:
                 continue
             t = marks[ev]
@@ -470,7 +470,7 @@ def segment_report(mix: pathlib.Path, seg: str) -> tuple:
             bed = float(np.median([db(rms(_win(sfx, rate, a, a + 0.05))) for a in np.arange(t - 1.2, t - 0.15, 0.05)]))
             hit, engine_then = max(frames), _lvl(eng, rate, t - 0.3, t + 0.3)
             rows.append((name, round(bed, 1), round(hit, 1), round(hit - bed, 1), engine_then, round(hit - engine_then, 1)))
-            if hit - bed < 6.0 or hit - engine_then < 0.0:
+            if not ev.startswith("touch") and (hit - bed < 6.0 or hit - engine_then < 0.0):  # a touch is meant to be quiet: reported, not gated
                 fails.append(f"{seg}: {name} is masked (rises {round(hit - bed, 1)} dB over the bed, {round(hit - engine_then, 1)} dB against the engine)")
         if rows:
             out += ["", "| event | SFX stem before dBFS | during dBFS | rise dB | engine stem then dBFS | event minus engine dB |", "|---|---|---|---|---|---|"]

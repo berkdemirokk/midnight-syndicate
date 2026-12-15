@@ -84,6 +84,25 @@ const HIT_DUCK := 0.5
 const HIT_HOLD := 0.10
 const HIT_RECOVER := 3.0  ## 1/s
 const SCRAPE_GAP := 0.5  ## hits closer together than this are one scrape along a wall: only its first hit, or a much heavier one, steps the engine and the music back
+## Contact classes (2026-12-15), by the normal closing speed ArcadeCar reports in last_hit_speed_ms: a touch (paint rub, kerb kiss)
+## is a quiet high tick with no engine duck and no music dip; a hit is the old impact; a crash adds the heavy sample, a low tail and the dip.
+const TOUCH_MAX_MS := 2.0
+const CRASH_MIN_MS := 8.0
+const GROUND_QUIET_MS := 3.0  ## landings and kerb contacts under this make no sound at all
+const TOUCH_DB_LOW := -14.0
+const TOUCH_DB_HIGH := -9.0
+const TOUCH_FADE_S := 0.08  ## fade-in of a touch sound, so a kiss does not click
+const TOUCH_FADE_DB := 24.0  ## the touch starts this far under its level
+const CRASH_TAIL_DELAY := 0.04
+const CRASH_TAIL_DB := -6.0
+const CRASH_TAIL_PITCH := 0.7
+## The scrape loop follows a wall contact: level from SCRAPE_FROM_KMH up, quick attack, release that ends about 80 ms after the wall.
+const SCRAPE_FROM_KMH := 25.0
+const SCRAPE_SPAN_KMH := 120.0
+const SCRAPE_MAX := 0.9
+const SCRAPE_ATTACK := 40.0  ## 1/s
+const SCRAPE_RELEASE := 12.0  ## 1/s
+const SCRAPE_LOUD := 0.15  ## above this level the loop is the scrape and the wall's light impact taps are skipped
 const PEAK_DECAY := 2.5  ## 1/s, throttle peak memory: the blow-off fires on a lift from a recent peak, even when the input eases off over a few frames
 const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is not 10 stacked voices
 const AUDIBLE_FLOOR := 0.0001  ## band weight below this counts as silent
@@ -94,7 +113,16 @@ const RPM_SMOOTH_RATE := 60.0  ## 1/s, rpm follow rate: the pitch lags the car b
 @export var is_player: bool = true
 @export_range(0.0, 1.0) var wetness: float = 0.0  ## set by the weather system; scales tyre hiss on wet road
 @export var layered_engine: bool = true  ## player only: false keeps the old single-loop engine
-var scrape_level: float = 0.0  ## 0..1, set by whoever knows about wall contact
+var scrape_level: float = 0.0  ## 0..1, follows the car's wall contact and speed (update_audio)
+var last_contact_class: StringName = &""  ## &"touch", &"hit" or &"crash": the class of the last contact sound
+var last_contact_db: float = -80.0  ## its level (a touch ends there after its fade-in)
+var _hit_frame: int = -1
+var _fade_p: AudioStreamPlayer3D
+var _fade_stream: AudioStream
+var _fade_t: float = 0.0
+var _fade_db: float = 0.0
+var _tail_t: float = -1.0
+var _tail_db: float = 0.0
 
 var car: ArcadeCar
 var enabled: bool = true
@@ -185,10 +213,13 @@ func _ready() -> void:
 func bind(c: ArcadeCar) -> void:
 	if car != null and car.hit.is_connected(_on_car_hit):
 		car.hit.disconnect(_on_car_hit)
+	if car != null and car.touch.is_connected(_on_car_touch):
+		car.touch.disconnect(_on_car_touch)
 	car = c
 	_first = true
 	if car != null and is_player:
 		car.hit.connect(_on_car_hit)
+		car.touch.connect(_on_car_touch)
 
 
 ## Level of the player's engine by rpm_norm: ENGINE_LEVEL_IDLE at idle, 1.0 from rpm_norm 0.7.
@@ -383,6 +414,7 @@ func update_audio(delta: float) -> void:
 	_last_gear = gear_now
 	blip_timer = maxf(0.0, blip_timer - delta)
 	_hit_cool = maxf(0.0, _hit_cool - delta)
+	_update_contact_voices(delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
 	_hit_hold = maxf(0.0, _hit_hold - delta)
 	_since_hit += delta
@@ -423,7 +455,10 @@ func update_audio(delta: float) -> void:
 		_update_road(delta)
 		_update_hiss(delta)
 		_update_wind()
+		var want: float = clampf((car.speed_kmh - SCRAPE_FROM_KMH) / SCRAPE_SPAN_KMH, 0.0, 1.0) * SCRAPE_MAX if car.wall_contact_s() > 0.0 else 0.0
+		scrape_level = move_toward(scrape_level, want, (SCRAPE_ATTACK if want > scrape_level else SCRAPE_RELEASE) * delta)
 		var sc: float = clampf(scrape_level, 0.0, 1.0)
+		scrape.pitch_scale = lerpf(0.85, 1.25, clampf(car.speed_kmh / 250.0, 0.0, 1.0))
 		_set_loop(scrape, _db(sc * 0.8) if sc > 0.01 else -80.0)
 	_last_throttle = thr
 
@@ -779,21 +814,23 @@ func _set_loop(p: AudioStreamPlayer3D, db: float) -> void:
 		p.stop()
 
 
-func _one_shot(id: StringName, db: float, pitch: float, from: float = 0.0) -> void:
+func _one_shot(id: StringName, db: float, pitch: float, from: float = 0.0) -> AudioStreamPlayer3D:
 	if _shots.is_empty() or not is_inside_tree():
-		return
+		return null
 	var s := AudioLib.get_stream(id)
 	if s == null:
-		return
+		return null
 	var p: AudioStreamPlayer3D = _shots[_shot_next]
 	_shot_next = (_shot_next + 1) % _shots.size()
 	p.stream = s
 	p.volume_db = db
 	p.pitch_scale = pitch
 	p.play(from)
+	return p
 
 
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
+	_hit_frame = Engine.get_physics_frames()  # the touch signal of this tick is then not a second sound
 	if impulse < MIN_HIT_IMPULSE or (_hit_cool > 0.0 and impulse < _last_hit_impulse * 2.0):
 		return  # inside the cooldown only a clearly heavier hit (the wall after a scrape) plays
 	_hit_cool = HIT_COOLDOWN
@@ -803,6 +840,18 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	_scrape_peak = maxf(_scrape_peak, impulse)
 	_since_hit = 0.0
 	_last_hit_impulse = impulse
+	var kind: StringName = car.last_hit_kind
+	var speed: float = car.last_hit_speed_ms
+	if kind == &"":  # a car that did not classify the contact: read it as a wall hit of this impulse
+		kind = ArcadeCar.KIND_WALL
+		speed = impulse / car.mass
+	if kind == ArcadeCar.KIND_GROUND and speed < GROUND_QUIET_MS:
+		return
+	if kind == ArcadeCar.KIND_WALL and not fresh and scrape_level > SCRAPE_LOUD and impulse < HEAVY_HIT_IMPULSE:
+		return  # the scrape loop is the sound of a grind: no tap train on top of it
+	if speed < TOUCH_MAX_MS:
+		_touch_sound(speed)
+		return
 	# Level and pitch follow the impulse: a scrape tap is high and thin, a wall hit low and loud, and a heavy
 	# one adds the light impact underneath for the crunch.
 	var f: float = clampf(impulse / 20000.0, 0.0, 1.0)
@@ -812,8 +861,53 @@ func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 		_hit_hold = HIT_HOLD
 		MusicPlayer.dip(-3.5, 0.12)
 	var pitch: float = lerpf(1.2, 0.8, f) * _rng.randf_range(0.95, 1.05)
-	if impulse >= HEAVY_HIT_IMPULSE:
+	last_contact_db = db
+	if speed >= CRASH_MIN_MS:
+		last_contact_class = &"crash"
+		_one_shot(&"impact_heavy", db, pitch)
+		_one_shot(&"impact_light", db - 5.0, pitch * 0.9)
+		_tail_t = CRASH_TAIL_DELAY
+		_tail_db = db + CRASH_TAIL_DB
+	elif impulse >= HEAVY_HIT_IMPULSE:
+		last_contact_class = &"hit"
 		_one_shot(&"impact_heavy", db, pitch)
 		_one_shot(&"impact_light", db - 5.0, pitch * 0.9)
 	else:
+		last_contact_class = &"hit"
 		_one_shot(&"impact_light", db, pitch)
+
+
+## Paint rubs and kerb kisses (car.touch under hit_min_impulse): a quiet impact only, no duck, no dip.
+func _on_car_touch(kind: StringName, speed_ms: float, _world_pos: Vector3) -> void:
+	if kind == ArcadeCar.KIND_GROUND or speed_ms >= TOUCH_MAX_MS or _hit_frame == Engine.get_physics_frames():
+		return
+	if kind == ArcadeCar.KIND_WALL and scrape_level > SCRAPE_LOUD:
+		return
+	_touch_sound(speed_ms)
+
+
+func _touch_sound(speed_ms: float) -> void:
+	var db: float = lerpf(TOUCH_DB_LOW, TOUCH_DB_HIGH, clampf(speed_ms / TOUCH_MAX_MS, 0.0, 1.0))
+	last_contact_class = &"touch"
+	last_contact_db = db
+	var p: AudioStreamPlayer3D = _one_shot(&"impact_light", db - TOUCH_FADE_DB, _rng.randf_range(1.1, 1.3))
+	if p != null:
+		_fade_p = p
+		_fade_stream = p.stream
+		_fade_t = 0.0
+		_fade_db = db
+
+
+## The fade-in of a touch and the delayed low tail of a crash.
+func _update_contact_voices(delta: float) -> void:
+	if _fade_p != null:
+		_fade_t += delta
+		var same: bool = _fade_p.stream == _fade_stream
+		if same:
+			_fade_p.volume_db = _fade_db - TOUCH_FADE_DB * maxf(0.0, 1.0 - _fade_t / TOUCH_FADE_S)
+		if not same or _fade_t >= TOUCH_FADE_S:
+			_fade_p = null
+	if _tail_t >= 0.0:
+		_tail_t -= delta
+		if _tail_t < 0.0:
+			_one_shot(&"impact_heavy", _tail_db, CRASH_TAIL_PITCH)

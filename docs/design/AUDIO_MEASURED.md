@@ -189,3 +189,23 @@ brighter). The check "effects bed above engine by more than 3 dB over the race" 
 now speak from city speeds, the engine is quieter below rpm 0.7). After that run the air layer was cut from 0.22 to 0.14 and the wind
 exponent raised from 0.8 to 0.9 to pull it back; that last setting is covered by the headless tests only, it was not captured again.
 The old failing check "music is not under the engine at speed" (-2.0 dB before, -1.2 dB after) is not touched by this lane.
+
+## 2026-12-15, round 9 sound lane part 2 (contact sound): before and after
+
+Source: `audio_mix` race segment on the Dummy driver, same car and track, one capture on the base (`27dc084d0`) and one on the new code;
+the scenario now emits four contacts at race speed (touch 900 N*s at 1.0 m/s, hit 1500 at 2.5 m/s, crash 9000 at 9 m/s, crash 20000 at 13 m/s).
+On the base the same four events were emitted as plain hits (no kind, so every one was the old light/heavy impact). Peak of the SFX stem in a
+50 ms window, dBFS (the two captures differ a little from run to run: the autopilot is not identical, the touch row's bed was louder in the second run):
+
+| event | before | after |
+|---|---|---|
+| touch 900 N*s | -13.7 (old light hit, engine ducked, music dipped) | -19.2 (quiet high tick, no duck, no dip), 12.0 dB under the 20000 crash (-7.2) |
+| hit 1500 | -13.0 | -9.3 (same sample and level path; window jitter) |
+| crash 9000 | -8.4 | -8.6 |
+| crash 20000 | -7.3 | -7.2 |
+
+Headless (`test_audio_contact`): a 20 m/s guard wall hit reports kind wall and 19.9 m/s (sum of the contact impulses over mass; the best single
+contact was 13157 N*s, half of it, because a flat face reports two points); a car into a car reports kind car; the scrape loop is -2.9 dB at
+150 km/h, -13.6 dB at 60 km/h and below -60 dB 83 ms after the wall; no tap one-shot over a loud scrape; touch -11.5 dB with no duck, hit -2.5 dB
+with duck 0.62, crash -0.4 dB with duck 0.55, heavy sample and a 40 ms delayed low tail; every class starts its voice in the frame of the signal.
+Not measured here: how it sounds on the phone speaker, the real scrape on a track wall (the capture cannot hold a wall contact), the haptics.
