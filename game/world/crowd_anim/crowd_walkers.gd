@@ -23,10 +23,10 @@ const LIFT_M: float = 0.2  ## CityBuilder.SIDEWALK_LIFT_M
 const WALK_SPEED: float = 0.975  ## m/s of the UAL Walk_Loop at speed scale 1 (1.3 m per 32 frames at 24 fps)
 const WALK_SHARE: float = 0.7
 const TRIES: int = 8  ## spawn spots tried per recycle
-const TOD: Dictionary = {  ## taksim_crowd.gd TOD, so walkers match the standing figures
-	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0},
-	"sunset": {"tone": Vector3(0.9, 0.86, 0.82), "fill": 0.2},
-	"night": {"tone": Vector3(0.85, 0.8, 0.76), "fill": 0.5},
+const TOD: Dictionary = {  ## the pavement cards' dusk and night look (pavement_crowd.gd TOD_LOOK), so a walker is not darker than the crowd beside it
+	"day": {"tone": Vector3(0.95, 0.95, 0.95), "fill": 0.0, "lift": 0.0},
+	"sunset": {"tone": Vector3(0.95, 0.9, 0.86), "fill": 0.6, "lift": 0.022},
+	"night": {"tone": Vector3(1.0, 0.95, 0.9), "fill": 1.2, "lift": 0.034},
 }
 
 var walkers: Array[Dictionary] = []  ## {node, anim, s, side, lat, dir, speed, walking}
@@ -69,6 +69,7 @@ func _build() -> void:
 			m.shader = SHADER
 			m.set_shader_parameter("tone", look.tone)
 			m.set_shader_parameter("fill", float(look.fill) * 0.8)
+			m.set_shader_parameter("lift", float(look.lift))
 			m.set_shader_parameter("feet", box.position.y)
 			m.set_shader_parameter("body_h", box.size.y)
 			m.set_shader_parameter("whole", 1.0 if fig == "summer_dress" else 0.0)
