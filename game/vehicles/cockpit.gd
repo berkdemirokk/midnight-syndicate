@@ -12,11 +12,53 @@ const WHEEL_RATIO: float = 14.0  ## steering-wheel angle over front-wheel angle
 const WHEEL_MAX_RAD: float = 2.4
 const WHEEL_FOLLOW_HZ: float = 18.0
 const SCREEN_DARK: Color = Color(0.02, 0.03, 0.05)  ## dash screens are modelled as blank white cards on some cars: switched-off glass instead
-const GAUGE_SIZE: Vector2 = Vector2(0.15, 0.052)  ## the live display over the wheel rim: speed, gear and a rev bar
+const GAUGE_SIZE: Vector2 = Vector2(0.168, 0.057)  ## the live display over the wheel rim: speed, gear and a rev bar
+const GAUGE_SEEN_RAD: float = 0.18  ## the display is this wide in the view (radians)
 const GAUGE_OFF_M: float = 0.015  ## its distance from the dash behind it
 const GAUGE_HZ: float = 15.0
-const GAUGE_INK: Color = Color(0.93, 0.97, 1.0)
+const GAUGE_INK: Color = Color(0.86, 0.95, 1.0)
+const GAUGE_BAR: Color = Color(0.32, 0.78, 1.0)  ## the rev bar
 const GAUGE_RED: Color = Color(1.0, 0.22, 0.16)
+const GAUGE_BEZEL_M: float = 0.011  ## the frame round the display
+const DARK_PARTS: PackedStringArray = ["interior", "trim"]  ## cabin meshes drawn as dark trim while the driver view is on
+const TRIM_DARKEN: Color = Color(0.3, 0.3, 0.32)  ## multiplies the cabin's own colours: charcoal, not the grey-blue of the lit upholstery
+const TRIM_EDGE_LIGHT: float = 0.5  ## soft street light along the edges of the trim
+const INSIDE_SHADER: String = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back;
+// Body shell faces that look into the cabin (pillars, door inners and tops, headliner edge) drawn as dark trim; every other fragment is dropped.
+uniform mat4 to_car;
+uniform vec3 centre;
+uniform vec3 limit;  // x: lowest y, y: most forward z, z: half width (car space)
+uniform sampler2D grain : hint_default_white, repeat_enable, filter_linear_mipmap;
+varying vec3 pc;
+varying vec3 nc;
+void vertex() {
+	pc = (to_car * vec4(VERTEX, 1.0)).xyz;
+	nc = normalize((to_car * vec4(NORMAL, 0.0)).xyz);
+}
+void fragment() {
+	vec3 ng = normalize(cross(dFdx(pc), dFdy(pc)));  // the face's own normal (the vertex normals are smoothed round the pillars), turned toward the driver
+	if (dot(ng, centre - pc) < 0.0) {
+		ng = -ng;
+	}
+	bool zone = pc.y > limit.x && pc.z > limit.y && abs(pc.x) < limit.z;
+	bool wall = nc.y < 0.55 && dot(nc, normalize(centre - pc)) > 0.3;  // looks across the cabin
+	bool under = ng.y < -0.25;  // seen from below: only the inside of the shell can be
+	bool sill = pc.y < centre.y - 0.02 && pc.z > centre.z - 0.55 && ng.y >= 0.8;  // the door tops, level with the dash
+	bool inside = zone && (wall || under || sill);
+	if (!inside) {
+		discard;
+	}
+	float g = texture(grain, pc.xz * 6.0 + pc.yy * 3.0).r;
+	ALBEDO = vec3(0.045, 0.047, 0.052) * (0.75 + 0.5 * g);
+	ROUGHNESS = 0.9;
+	SPECULAR = 0.1;
+	RIM = 0.12;
+	RIM_TINT = 0.4;
+	ALPHA = 1.0;
+}
+"""
 
 var _car: ArcadeCar = null
 var _to_lod: Transform3D = Transform3D.IDENTITY  ## car space -> LOD0 space with the body at rest
@@ -26,6 +68,9 @@ var _pivot: Node3D = null  ## the turning wheel, in LOD0 space; null when the ca
 var _axis: Vector3 = Vector3.BACK  ## out of the wheel toward the driver, LOD0 space
 var _centre: Vector3 = Vector3.ZERO
 var _swap: Array[Dictionary] = []  ## {mi, whole, rest}: the cabin mesh as imported and the one without the wheel
+var _dark: Array[Dictionary] = []  ## {mi, surface, was, dark}: cabin surfaces and the dark trim they wear in the driver view
+var _inside_mi: MeshInstance3D = null
+var _inside: ShaderMaterial = null
 var _gauge: Node3D = null
 var _speed: Label3D = null
 var _gear: Label3D = null
@@ -75,6 +120,10 @@ func set_active(on: bool) -> void:
 		_pivot.visible = on
 	if _gauge != null:
 		_gauge.visible = on
+	for d: Dictionary in _dark:
+		(d["mi"] as MeshInstance3D).set_surface_override_material(d["surface"], d["dark"] if on else d["was"])
+	if is_instance_valid(_inside_mi):
+		_inside_mi.material_overlay = _inside if on else null
 	set_process(on)
 
 
@@ -89,6 +138,8 @@ func _build(car: ArcadeCar) -> void:
 		return
 	_to_lod = _lod0.global_transform.affine_inverse() * car.global_transform
 	_glass = _lod0.find_child("glass", true, false) as MeshInstance3D
+	if car.spec != null and car.spec.driver_eye != Vector3.ZERO:
+		_build_dark_trim(ChaseCamera.driver_eye(car.spec))
 	if car.spec == null or car.spec.steer_wheel == Vector3.ZERO:
 		return
 	var at: Vector3 = _to_lod * car.spec.steer_wheel
@@ -129,16 +180,50 @@ func _build(car: ArcadeCar) -> void:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for s: int in src.mesh.get_surface_count():
 			part.set_surface_override_material(s, src.get_active_material(s))
+			for d: Dictionary in _dark.duplicate():  # the wheel wears the same dark trim as the cabin it was cut from
+				if d["mi"] == src and d["surface"] == s:
+					_dark.append({"mi": part, "surface": s, "was": src.get_active_material(s), "dark": d["dark"]})
 		_pivot.add_child(part)
 	_pose(0.0)
 	if rim_mi.name == &"interior":  # the classics (wheel in trim and chrome) keep their round dials
 		_build_gauge((rim["rim"] as AABB).size.x * 0.5)
 
 
+## The cabin as a dark car interior at night: the upholstery and trim surfaces are darkened copies, the inside faces of the
+## body shell (a pillar is paint seen from behind) get a charcoal overlay. Both only while the driver view is on.
+func _build_dark_trim(eye: Vector3) -> void:
+	for part: String in DARK_PARTS:
+		var mi: MeshInstance3D = _lod0.find_child(part, true, false) as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for i: int in mi.mesh.get_surface_count():
+			var src: StandardMaterial3D = mi.get_active_material(i) as StandardMaterial3D
+			if src == null or src.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var m: StandardMaterial3D = src.duplicate() as StandardMaterial3D
+			m.albedo_color = m.albedo_color * TRIM_DARKEN
+			m.rim_enabled = true
+			m.rim = TRIM_EDGE_LIGHT
+			m.rim_tint = 0.3
+			m.roughness = maxf(m.roughness, 0.75)
+			_dark.append({"mi": mi, "surface": i, "was": mi.get_surface_override_material(i), "dark": m})
+	var body: MeshInstance3D = _lod0.find_child("body", true, false) as MeshInstance3D
+	if body == null:
+		return
+	_inside_mi = body
+	_inside = ShaderMaterial.new()
+	_inside.shader = Shader.new()
+	_inside.shader.code = INSIDE_SHADER
+	_inside.set_shader_parameter("to_car", Projection(_to_lod.affine_inverse() * (_lod0.global_transform.affine_inverse() * body.global_transform)))
+	_inside.set_shader_parameter("centre", Vector3(0.0, eye.y, eye.z))
+	_inside.set_shader_parameter("limit", Vector3(eye.y - 0.3, eye.z - 1.9, 1.05))
+	_inside.set_shader_parameter("grain", load("res://assets/vehicles/shared/car_grain_normal.png"))
+
+
 ## A small live display on the dash behind the wheel: the highest spot over or through the rim where the driver's look still
 ## meets the dash and not the windscreen.
 func _build_gauge(rim_r: float) -> void:
-	var eye: Vector3 = _to_lod * _car.spec.driver_eye
+	var eye: Vector3 = _to_lod * ChaseCamera.driver_eye(_car.spec)
 	var up: Vector3 = _axis.cross(Vector3.RIGHT if _axis.z > 0.0 else Vector3.LEFT)
 	var faces: PackedVector3Array = _faces_ahead(minf(eye.x, _centre.x) - 0.02, maxf(eye.x, _centre.x) + 0.02)
 	var dir := Vector3.ZERO
@@ -158,8 +243,10 @@ func _build_gauge(rim_r: float) -> void:
 		reach = d
 	if dir == Vector3.ZERO:
 		return
-	h = maxf(h + 0.015, rim_r + GAUGE_SIZE.y * 0.55)  # never behind the rim: where the dash is low the display stands up from it
+	h = maxf(h + 0.015 - GAUGE_SIZE.y * 0.75, rim_r * 0.9)  # the display stands on the dash, under the cowl line and not over the bonnet; its foot meets the rim
 	dir = (_centre + up * h - eye).normalized()
+	var hit: float = _first_hit(faces, eye, dir, reach + 0.3)
+	reach = hit if hit < reach + 0.3 else reach
 	for edge: float in [-0.55, 0.55]:  # a sloping dash comes nearer toward the lower edge: clear it there too
 		reach = minf(reach, _first_hit(faces, eye, dir.rotated(Vector3.RIGHT, edge * GAUGE_SIZE.y / reach), reach))
 	_gauge = Node3D.new()
@@ -167,15 +254,18 @@ func _build_gauge(rim_r: float) -> void:
 	_gauge.visible = false
 	_lod0.add_child(_gauge)
 	var at: Vector3 = eye + dir * (reach - GAUGE_OFF_M)
-	_gauge.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), at)
-	var back := _quad(GAUGE_SIZE, Color(0.012, 0.016, 0.022))
-	_gauge.add_child(back)
-	_speed = _digits(0.030, HORIZONTAL_ALIGNMENT_RIGHT)
-	_speed.position = Vector3(0.028, 0.004, 0.002)
-	_gear = _digits(0.018, HORIZONTAL_ALIGNMENT_LEFT)
-	_gear.position = Vector3(0.042, 0.0, 0.002)
+	var seen: float = (reach - GAUGE_OFF_M) * GAUGE_SEEN_RAD  # one picture size on every car: a display nearer the eye is a smaller one
+	_gauge.transform = Transform3D(Basis.looking_at(dir, Vector3.UP).scaled(Vector3.ONE * clampf(seen / (GAUGE_SIZE.x + 2.0 * GAUGE_BEZEL_M), 0.5, 1.3)), at)
+	var bezel := _quad(GAUGE_SIZE + Vector2.ONE * (2.0 * GAUGE_BEZEL_M), Color(0.1, 0.11, 0.125))  # a satin frame that stands off the dash
+	bezel.position.z = -0.002
+	_gauge.add_child(bezel)
+	_gauge.add_child(_quad(GAUGE_SIZE, Color(0.004, 0.012, 0.02)))
+	_speed = _digits(0.033, HORIZONTAL_ALIGNMENT_RIGHT)
+	_speed.position = Vector3(0.031, 0.005, 0.002)
+	_gear = _digits(0.02, HORIZONTAL_ALIGNMENT_LEFT)
+	_gear.position = Vector3(0.047, 0.0, 0.002)
 	_gear.modulate = Color(0.72, 1.0, 0.2)
-	_rev = _quad(Vector2(1.0, 0.0045), GAUGE_INK)
+	_rev = _quad(Vector2(1.0, 0.0045), GAUGE_BAR)
 	_rev_mat = _rev.material_override as StandardMaterial3D
 	_gauge.add_child(_rev)
 	_read_gauge()
@@ -215,7 +305,7 @@ func _read_gauge() -> void:
 	var w: float = (GAUGE_SIZE.x - 0.016) * n
 	_rev.scale.x = w
 	_rev.position = Vector3((w - GAUGE_SIZE.x + 0.016) * 0.5, -GAUGE_SIZE.y * 0.5 + 0.007, 0.002)
-	_rev_mat.albedo_color = GAUGE_RED if n > 0.9 else GAUGE_INK
+	_rev_mat.albedo_color = GAUGE_RED if n > 0.9 else GAUGE_BAR
 
 
 ## Faces of the cabin (without the wheel) that cross a thin upright slice, LOD0 space.

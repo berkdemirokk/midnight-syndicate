@@ -58,6 +58,7 @@ const PRESETS: Dictionary = {
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
 ## (a PRESETS key each), driver/hood/bumper are HOOD-mode mounts. The choice is kept in ViewStore.
 const ViewStore = preload("res://camera/camera_view_store.gd")
+const DRIVER_EYE_SHIFT: Vector3 = Vector3(0.0, -0.02, -0.05)
 const VIEWS: PackedStringArray = ["near", "far", "driver", "hood", "bumper"]
 const MOUNTED: PackedStringArray = ["driver", "hood", "bumper"]
 const DEFAULT_VIEW: String = "near"
@@ -315,9 +316,11 @@ func _bonnet_mount() -> Vector3:
 	return bonnet_offset + Vector3(0.0, _mount_spec().bonnet_top_m, 0.0)
 
 
-## The driver's eye in car space; a car without a measured cabin gets a seat-height point over its bonnet line.
+## The driver's eye in car space; a car without a measured cabin gets a seat-height point over its bonnet line. A measured eye
+## sits DRIVER_EYE_SHIFT from the spec value: nearer the windscreen and a little lower, so the roof edge leaves the top of the picture
+## and the cowl drops, without a wider lens (the road and the horizon had a third of the height, the roof a quarter).
 static func driver_eye(spec: CarSpec) -> Vector3:
-	return spec.driver_eye if spec.driver_eye != Vector3.ZERO else Vector3(0.0, spec.bonnet_top_m + 0.5, 0.0)
+	return spec.driver_eye + DRIVER_EYE_SHIFT if spec.driver_eye != Vector3.ZERO else Vector3(0.0, spec.bonnet_top_m + 0.5, 0.0)
 
 
 ## True while the lens sits in the driver's seat (not during the grid flyby, the orbit or another camera's shot).
@@ -542,6 +545,10 @@ func start_finish_orbit() -> void:
 ## Grid intro: moves from from_pos (looking at from_look) to the live chase pose over duration_s, then hands
 ## over to CHASE. Both ends use the same smoothed chase state as CHASE mode, so the hand-over does not pop.
 func start_grid_intro(from_pos: Vector3, from_look: Vector3, duration_s: float) -> void:
+	if view == "driver":  # the flyby was a low shot beside the door that then cut into the cabin at GO: the driver sits in his seat from the start
+		mode = view_mode()
+		snap()
+		return
 	_intro_from_pos = from_pos
 	_intro_from_look = from_look
 	_intro_s = maxf(duration_s, MIN_DIV)

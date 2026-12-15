@@ -864,3 +864,50 @@ func test_upshift_nudges_the_camera_and_dies_out() -> void:
 	_cam._sample_vehicle_motion(1.0 / 60.0)
 	check(_cam.shift_kick < 0.01, "the nudge is still there after a second, or a down-shift gives one (%.3f)" % _cam.shift_kick)
 	await _finish()
+
+
+## Owner 2026-12-15: the driver view cut from a low shot beside the door into the cabin at GO. It starts in the seat.
+func test_driver_view_has_no_grid_flyby_but_the_others_keep_theirs() -> void:
+	_rig(true)
+	await _settle()
+	_driver.enabled = false
+	var xf: Transform3D = _car.get_global_transform_interpolated()
+	_cam.apply_view("driver")
+	_cam.start_grid_intro(xf.origin + Vector3(3.0, 1.0, 12.0), xf.origin, 2.0)
+	check(not _cam.intro_active(), "the driver view starts a flyby")
+	check(_cam.mode == ChaseCamera.Mode.HOOD, "the driver view is not mounted at the start (mode %d)" % _cam.mode)
+	for v: String in ["near", "far"]:
+		_cam.apply_view(v)
+		_cam.start_grid_intro(xf.origin + Vector3(3.0, 1.0, 12.0), xf.origin, 2.0)
+		check(_cam.intro_active(), "%s lost its flyby" % v)
+		_cam._intro_t = -1.0
+	await _finish()
+
+
+## The driver's eye keeps the wheel in front of it and inside the cabin after the shift that frees the roof and road.
+func test_shifted_driver_eye_stays_in_the_cabin() -> void:
+	for id: String in CarCatalog.available_ids():
+		var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+		var eye: Vector3 = ChaseCamera.driver_eye(spec)
+		check(eye.is_equal_approx(spec.driver_eye + ChaseCamera.DRIVER_EYE_SHIFT), "%s: the eye is not the spec eye plus the shift" % id)
+		if spec.steer_wheel != Vector3.ZERO:
+			check(spec.steer_wheel.z < eye.z - 0.2 and spec.steer_wheel.y < eye.y - 0.2, "%s: the wheel is not %.2f m ahead of and below the eye" % [id, 0.2])
+
+
+## Cockpit dresses the cabin in dark trim while the driver view is on and gives the car back its own materials after.
+func test_cockpit_darkens_the_cabin_only_while_active() -> void:
+	var spec: CarSpec = load(CarCatalog.spec_path("noctra_sable")) as CarSpec
+	var car: ArcadeCar = CarFactory.create(CarCatalog.scene_path("noctra_sable"), spec, Color(0.6, 0.02, 0.03))
+	add(car)
+	var cabin: Cockpit = Cockpit.attach(car)
+	var lod0: Node = car.find_child("LOD0", true, false)
+	var interior: MeshInstance3D = lod0.find_child("interior", true, false) as MeshInstance3D
+	var body: MeshInstance3D = lod0.find_child("body", true, false) as MeshInstance3D
+	var rest: Material = interior.get_active_material(0)
+	cabin.set_active(true)
+	var dark: StandardMaterial3D = interior.get_active_material(0) as StandardMaterial3D
+	check(dark != rest and dark.albedo_color.v < (rest as StandardMaterial3D).albedo_color.v * 0.5, "the interior is not darker in the driver view")
+	check(body.material_overlay != null, "the pillars get no dark inside")
+	cabin.set_active(false)
+	check(interior.get_active_material(0) == rest and body.material_overlay == null, "the cabin keeps the dark trim outside the driver view")
+	await cleanup([car])

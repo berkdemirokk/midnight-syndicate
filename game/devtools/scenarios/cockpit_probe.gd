@@ -1,6 +1,7 @@
 extends "res://devtools/capture_scenario.gd"
 ## Every catalog car from its driver's eye, on the starting grid of a real race: which cabins can carry a driver view.
 ## Args: --event=<id>, --cars=a,b (default all), --size=WxH, --eye=dx,dy,dz (added to the guess), --fov=<vertical deg>, --pitch=<deg>
+## --eyes=dx,dy,dz/dx,dy,dz/... shoots each eye in turn (files eye_<car>_<n>)
 
 const SCENE: String = "res://race/race_scene.tscn"
 
@@ -12,6 +13,7 @@ func run() -> void:
 	var add := Vector3.ZERO
 	var fov: float = 55.0
 	var pitch: float = -4.5
+	var eyes: Array[Vector3] = []
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--event="):
 			event_id = a.trim_prefix("--event=")
@@ -23,6 +25,10 @@ func run() -> void:
 		elif a.begins_with("--eye="):
 			var e: PackedFloat64Array = a.trim_prefix("--eye=").split_floats(",")
 			add = Vector3(e[0], e[1], e[2])
+		elif a.begins_with("--eyes="):
+			for one: String in a.trim_prefix("--eyes=").split("/"):
+				var e2: PackedFloat64Array = one.split_floats(",")
+				eyes.append(Vector3(e2[0], e2[1], e2[2]))
 		elif a.begins_with("--fov="):
 			fov = float(a.trim_prefix("--fov="))
 		elif a.begins_with("--pitch="):
@@ -72,18 +78,23 @@ func run() -> void:
 		for n: Node in car.find_children("*", "", true, false):
 			if n.has_method("set_forced"):
 				n.call("set_forced", 0)
-		var eye: Vector3 = ChaseCamera.driver_eye(spec) + add
 		var cabin: Cockpit = Cockpit.attach(car)
 		cabin.process_mode = Node.PROCESS_MODE_DISABLED  # it would switch off at once: this lens is not the race camera
 		cabin.set_active(true)
 		if cabin.has_wheel():
 			cabin.call("_pose", -0.5)
-		print("WHEEL %s %s" % [id, cabin.has_wheel()])
-		print("COCKPIT %s roof %.2f nose %.2f tail %.2f inside x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f eye %s" % [id, body.end.y, body.position.z, body.end.z,
-			inside.position.x, inside.end.x, inside.position.y, inside.end.y, inside.position.z, inside.end.z, eye])
-		cam.global_transform = car.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(pitch), 0.0, 0.0)), eye)
-		await cap.wait_frames(4)
-		await cap.shot("eye_" + id)
+		var list: Array[Vector3] = eyes.duplicate()
+		if list.is_empty():
+			list.append(add)
+		for k: int in list.size():
+			var one_eye: Vector3 = list[k]
+			var eye: Vector3 = ChaseCamera.driver_eye(spec) + one_eye
+			print("WHEEL %s %s" % [id, cabin.has_wheel()])
+			print("COCKPIT %s roof %.2f nose %.2f tail %.2f inside x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f eye %s" % [id, body.end.y, body.position.z, body.end.z,
+				inside.position.x, inside.end.x, inside.position.y, inside.end.y, inside.position.z, inside.end.z, eye])
+			cam.global_transform = car.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(pitch), 0.0, 0.0)), eye)
+			await cap.wait_frames(4)
+			await cap.shot("eye_" + id + ("" if eyes.is_empty() else "_%d" % k))
 		car.queue_free()
 		await cap.wait_frames(1)
 

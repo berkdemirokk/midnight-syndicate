@@ -2,6 +2,7 @@ extends "res://devtools/capture_scenario.gd"
 ## Continuous gameplay footage of the player's camera in a real Ortakoy (Istanbul Bogaz) race, autopilot player, 3 rivals.
 ## Writes JPG frames at 30 fps (the engine is capped to 30) from one second before GO to FOOTAGE_S after it, into
 ## evidence/screens/race_camera_footage/<view>/f_0000.jpg, plus frames.csv (race time, speed, camera pose per frame).
+## --car=<catalog id> races another car than the Kagero, --footage=<s> after GO (default 19), --every=<n> keeps every nth frame.
 ## Force the view with --camview=near (chase) or --camview=bumper (hood/bumper); use --size=1280x720.
 ## Encode: ffmpeg -framerate 30 -i f_%04d.jpg -c:v libx264 -crf 24 -pix_fmt yuv420p out.mp4
 
@@ -20,17 +21,28 @@ var _one: bool = false
 
 func run() -> void:
 	var view: String = "near"
+	var car_scene: String = CAR_SCENE
+	var car_spec: String = CAR_SPEC
+	var footage_s: float = FOOTAGE_S
+	var every: int = 1
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--camview="):
 			view = a.trim_prefix("--camview=")
+		elif a.begins_with("--car="):
+			car_scene = CarCatalog.scene_path(a.trim_prefix("--car="))
+			car_spec = CarCatalog.spec_path(a.trim_prefix("--car="))
+		elif a.begins_with("--footage="):
+			footage_s = float(a.trim_prefix("--footage="))
+		elif a.begins_with("--every="):
+			every = maxi(int(a.trim_prefix("--every=")), 1)
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
 	cfg.laps = 2
 	cfg.opponent_count = 3
 	cfg.track_scene = CITY_SCENE
-	cfg.car_scene = CAR_SCENE
-	cfg.car_spec_path = CAR_SPEC
+	cfg.car_scene = car_scene
+	cfg.car_spec_path = car_spec
 	var scene: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	tree.root.add_child(scene)
@@ -62,14 +74,14 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		if _go and go_frame < 0:
 			go_frame = n
-		var img: Image = tree.root.get_viewport().get_texture().get_image()
-		img.save_jpg(dir.path_join("f_%04d.jpg" % n), 0.92)
+		if n % every == 0:
+			tree.root.get_viewport().get_texture().get_image().save_jpg(dir.path_join("f_%04d.jpg" % n), 0.92)
 		var p: Vector3 = scene.camera.global_position
 		csv.store_line("%d,%.3f,%.1f,%.2f,%.2f,%.2f,%.2f,%s" % [n, scene.race.race_time, scene.player.speed_kmh, scene.camera.fov, p.x, p.y, p.z, scene.camera.view])
 		n += 1
-		if go_frame >= 0 and n - go_frame >= int(FOOTAGE_S * FPS):
+		if go_frame >= 0 and n - go_frame >= int(footage_s * FPS):
 			break
-		if n > int((WAIT_MAX_S + FOOTAGE_S + 5.0) * FPS):
+		if n > int((WAIT_MAX_S + footage_s + 5.0) * FPS):
 			cap.fail("footage never ended")
 			break
 	csv.close()
