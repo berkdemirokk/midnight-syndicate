@@ -18,7 +18,7 @@ Checked on 2026-12-14 against the code (only these parts were re-checked): 73 ev
 - Privacy policy URL: https://berkdemirokk.github.io/midnight-syndicate/privacy.html (published 2026-12-01 from the `pages` branch)
 - Price: Free. Availability: 173 countries and regions. China mainland and Vietnam are left out because games need a local licence there; this can be changed at any time. Not offered on Macs with Apple silicon. Release after approval: manual.
 - Platform: iPhone only, landscape. iPad is not decided (see RELEASE_CHECKLIST.md step 27).
-- In-app purchases: none. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.
+- In-app purchases: five one-time packs from the first build with the store on (owner, 2026-12-15): `docs/store/IN_APP_PURCHASES.md`. Version 1.0 (54) had none. The text entered in App Store Connect still says "no in-app purchases"; replace it with the text below when the new build goes into the version.
 
 ## English (en-US)
 
@@ -46,7 +46,7 @@ Race through rain and neon at night: 70+ events of street races, drift, eliminat
 street racing,arcade racer,drift,nitro,night,rain,garage,tuning,police chase,offline,cars
 ```
 
-### Description (1750 / 4000 characters)
+### Description (1864 / 4000 characters)
 
 ```text
 Street Empire is an arcade street racing game set in a city that runs from daylight to rainy night. Climb an underground racing ladder through more than 70 events: circuit races, time trials, drift sessions, elimination runs, boss duels and police pursuits. Events run in daylight, at sunset and on rainy nights.
@@ -67,7 +67,7 @@ Also in the game:
 - Interface in Turkish, English, Spanish and Catalan
 - Progress saved on your device
 
-The game is free and runs offline. It has no accounts, no ads and no in-app purchases, and it collects no data.
+The game is free to download and runs offline. Optional one-time purchases add cars or paint colours; every car can also be earned by racing. There are no ads, no accounts and no random rewards, and the game collects no data.
 ```
 
 ### What's new in 1.0 (251 characters, no fixed limit)
@@ -102,7 +102,7 @@ Yağmurlu gecede neon altında yarış: İstanbul esintili bölgelerde drift, el
 sokak yarışı,yarış oyunu,drift,nitro,gece,yağmur,garaj,modifiye,polis,kovalamaca,çevrimdışı,araba
 ```
 
-### Açıklama (1898 / 4000 characters)
+### Açıklama (2000 / 4000 characters)
 
 ```text
 Street Empire, gündüzden yağmurlu geceye uzanan bir şehirde geçen arcade sokak yarışı oyunu. Yer altı yarış merdiveninde tırmanın: pist yarışları, zamana karşı yarışlar, drift oturumları, eleme turları, patron düellosu ve polis kovalamacalarından oluşan 70'ten fazla etkinlik. Etkinlikler gündüz, gün batımında ve yağmurlu gecelerde yapılır.
@@ -123,7 +123,7 @@ Oyunda ayrıca:
 - Türkçe, İngilizce, İspanyolca ve Katalanca arayüz
 - İlerlemenin cihazınızda kaydedilmesi
 
-Oyun ücretsizdir ve çevrimdışı çalışır. Hesap, reklam ve uygulama içi satın alma yoktur; hiçbir veri toplanmaz.
+Oyun ücretsiz indirilir ve çevrimdışı çalışır. İsteğe bağlı, tek seferlik satın alımlar araba ya da boya rengi ekler; her araba yarışarak da kazanılır. Reklam, hesap ve rastgele ödül yoktur; hiçbir veri toplanmaz.
 ```
 
 ### Yenilikler (1.0) (241 characters, no fixed limit)

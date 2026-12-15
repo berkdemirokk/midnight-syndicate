@@ -10,7 +10,7 @@ Reasons, from the code as it stands (a code search, not a network capture):
 
 - The build includes multiplayer network code in game/net/ (ENet, and a UPnP router search for internet hosting). It is switched off: game/net/net_config.gd:7 sets `ENABLED = false`, and `NetConfig.is_enabled()` is true only if that constant is changed or the command line carries `--experimental-online`, which a player cannot pass on an iPhone. The main menu shows the online entry only when `is_enabled()` is true (game/ui/menus/main_menu.gd:361). So in a release build the network code does not run and the game opens no connection of its own.
 - Apart from that code, a search of game/ for HTTPRequest, HTTPClient, WebSocket and "analytics" found no internet calls in the game scripts or scenes. The only outward links are the support, privacy and rate-the-app buttons, which hand a web address to the system browser (`OS.shell_open`, game/ui/menus/settings_menu.gd); the game itself sends nothing.
-- No accounts, sign-in, ads or in-app purchases. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.
+- No accounts, sign-in or ads. One-time purchases go through Apple (StoreKit) since 2026-12-15: Apple takes the payment and keeps the purchase record; the game only stores on the device which pack is owned, and nothing reaches us. The answer stays Data Not Collected; the owner confirms it when the build with the store is submitted.
 - Save and settings data stay on the device. game/core/game_state.gd and game/core/settings.gd write local files; they do not send anything.
 - Apple's "collect" means sending data off the device in a way the developer or a third party can access. Local-only save data is not collected under that definition.
 
@@ -26,7 +26,7 @@ Owner: publish these two texts at one public URL, for example as one page with a
 
 ### English
 
-Street Empire does not collect, transmit, share or sell any personal data. The game works fully offline. It has no accounts, no advertising, no analytics and no in-app purchases.
+Street Empire does not collect, transmit, share or sell any personal data. The game works offline; only the in-game store needs a connection. It has no accounts, no advertising and no analytics. Optional purchases are made through Apple with your Apple ID: we never see your name, payment details or Apple ID, and the game only remembers on your device which packs you own.
 
 Your progress (career results, cash, garage choices and settings) is saved only on your device, in the app's own storage. We cannot see that data, and deleting the app deletes it.
 
@@ -36,7 +36,7 @@ Last updated: `TODO(owner): date`.
 
 ### Turkish
 
-Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır. Hesap, reklam, analitik veya uygulama içi satın alma yoktur.
+Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun çevrimdışı çalışır; yalnızca oyun içi mağaza bağlantı ister. Hesap, reklam ve analitik yoktur. İsteğe bağlı satın alımlar Apple üzerinden, Apple Kimliğinizle yapılır: adınızı, ödeme bilginizi veya Apple Kimliğinizi görmeyiz; oyun yalnızca hangi paketlere sahip olduğunuzu cihazınızda saklar.
 
 İlerlemeniz (kariyer sonuçları, nakit, garaj seçimleri ve ayarlar) yalnızca cihazınızda, uygulamanın kendi depolama alanında saklanır. Bu verilere biz erişemeyiz; uygulamayı silmek bu verileri de siler.
 

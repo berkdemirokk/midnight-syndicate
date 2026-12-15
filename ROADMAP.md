@@ -53,7 +53,7 @@ Each step closes on its acceptance line in the research file, not on this list.
     a fix build within 7 days. Other storefronts open after two crash-free weeks, not at a rating count.
 
 ### After 1.0
-- [ ] 1.1 cosmetic shop (owner decision 2026-12-07, "Evet, B olsun"): one-time in-app purchases for cosmetics only
+- [ ] Shop moved into 1.0 (owner, 2026-12-15: "para kazanmalıyız"; `docs/store/IN_APP_PURCHASES.md`). Scope from 2026-12-07, "Evet, B olsun": one-time in-app purchases for cosmetics only
   (paints, rims, car packs), never pay-to-win (no stat boosts, no cash, no currency, nothing random). No ads, so the
   App Privacy label stays "Data Not Collected". Reuse `game/store/`; before submitting: a real-iPhone sandbox purchase
   and restore (`docs/release/STOREKIT_SANDBOX_TEST.md`), privacy text, age rating and App Privacy answered again.
