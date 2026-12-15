@@ -288,9 +288,10 @@ Round-3 rows checked again:
   does not reach. The capture harness runs a debug build. Release builds list Istanbul only, so the city button is hidden
   (`game/ui/menus/main_menu.gd:436`). The store link shows only when purchases are on, and `PURCHASES_ENABLED` is false
   (`game/store/iap_service.gd:16`). Both rows stay in the table as found.
-- R4-UI-08 (+₺0, 0 reputation and three empty stars after a win in the first race): the capture starts the race scene directly, but the
-  race scene records the result itself (`game/race/race_scene.gd:1588`, `GameState.record_result`). The zero is therefore treated as a
-  possible real defect and investigated.
+- R4-UI-08 (+₺0, 0 reputation and three empty stars after a win in the first race) is a fault of the capture, not of the game. The
+  first-race scenario set `RaceConfig.tutorial`, which records nothing, so the results had no reward to show. The race scene records a
+  real win itself (`game/race/race_scene.gd:1588`, `GameState.record_result`). Since 5d942517e the scenario records the win in a
+  throwaway newcomer profile, so the next capture shows the real reward.
 - The garage folder `garage_kestrel_vanta` shows the car the game names Lumessa; there is no separate Vantaro frame.
 - Not judged in this round: drag and scroll in lists, the coach panel, focus rings, drift and wall contact (not in the films), anything on an
   iPhone.
