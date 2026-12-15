@@ -7,7 +7,6 @@ const SCENE: String = "res://ui/menus/settings_menu.tscn"
 const TEST_CFG: String = "user://test_ui_settings.cfg"
 const TARGET_PX: float = 88.0
 const LEVEL: float = 0.4
-const CAM_SHAKE: float = 0.25
 const TAB_COUNT: int = 5
 const MIN_TARGETS: int = 15
 
@@ -24,7 +23,7 @@ func _snapshot() -> Dictionary:
 	return {"preset": Settings.get_preset_id(), "fps": Settings.get_fps_cap(), "volumes": volumes,
 		"steering": Settings.steering_mode, "auto_accel": Settings.auto_accelerate, "haptics": Settings.haptics,
 		"difficulty": Settings.difficulty, "perf_card": Settings.perf_card,
-		"shake": Settings.camera_shake, "lang": Settings.language}
+		"lang": Settings.language}
 
 
 ## Puts every value back without writing any file (autosave is off while this runs).
@@ -39,7 +38,6 @@ func _restore(d: Dictionary) -> void:
 	Settings.set_haptics(d["haptics"])
 	Settings.set_difficulty(d["difficulty"])
 	Settings.set_perf_card(d["perf_card"])
-	Settings.set_camera_shake(d["shake"])
 	Settings.set_language(d["lang"])
 
 
@@ -73,7 +71,7 @@ func test_every_control_persists_and_applies() -> void:
 	check(Engine.max_fps == 30, "frame cap 30 not applied to Engine.max_fps")
 	check(not (menu.get("_preset_desc") as Label).text.is_empty(), "preset description is empty")
 
-	# CONTROLS: steering, auto-accelerate, haptics, camera shake, difficulty.
+	# CONTROLS: steering, auto-accelerate, haptics, difficulty.
 	_pick(menu.get("_steer_opt"), 1)
 	_pick(menu.get("_diff_opt"), 2)
 	check(Settings.difficulty == "hard", "difficulty not applied")
@@ -85,8 +83,6 @@ func test_every_control_persists_and_applies() -> void:
 	var haptic: CheckButton = menu.get("_haptics")
 	haptic.button_pressed = not Settings.haptics
 	check(Settings.haptics == haptic.button_pressed, "haptics toggle not applied")
-	(menu.get("_shake") as HSlider).value = CAM_SHAKE
-	check(absf(Settings.camera_shake - CAM_SHAKE) < 0.001, "camera shake not applied")
 
 	# AUDIO: every bus slider drives its bus.
 	var sliders: Dictionary = menu.get("_volume_sliders")
@@ -108,7 +104,6 @@ func test_every_control_persists_and_applies() -> void:
 	check(cfg.get_value("graphics", "preset", "") == "low", "preset not saved")
 	check(cfg.get_value("graphics", "fps_cap", 0) == 30, "frame cap not saved")
 	check(cfg.get_value("controls", "steering_mode", "") == "tilt", "steering not saved")
-	check(absf(float(cfg.get_value("controls", "camera_shake", 0.0)) - CAM_SHAKE) < 0.001, "camera shake not saved")
 	check(absf(float(cfg.get_value("audio", "master", 0.0)) - LEVEL) < 0.001, "volume not saved")
 	check(cfg.get_value("general", "language", "") == "tr", "language not saved")
 
@@ -117,12 +112,10 @@ func test_every_control_persists_and_applies() -> void:
 	Settings.set_preset("high")
 	Settings.set_fps_cap(60)
 	Settings.set_language("en")
-	Settings.set_camera_shake(0.9)
 	Settings.load_settings()
 	check(Settings.get_preset_id() == "low", "preset did not reload")
 	check(Settings.get_fps_cap() == 30 and Engine.max_fps == 30, "frame cap did not reload")
 	check(Settings.language == "tr", "language did not reload")
-	check(absf(Settings.camera_shake - CAM_SHAKE) < 0.001, "camera shake did not reload")
 
 	metric("frame_cap_applied", Engine.max_fps)
 	await cleanup([menu])

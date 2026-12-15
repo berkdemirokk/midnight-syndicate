@@ -9,11 +9,6 @@ const TEST_SPEED_KMH: float = 200.0
 const REF_SPEED_KMH: float = 30.0
 const STEER_TICKS: int = 6
 const HIT_IMPULSE_TEST: float = 8000.0  ## 0.4 of hit_impulse_full
-const SHAKE_SAMPLES: int = 30
-const SHAKE_TRAUMA_LOW: float = 0.5
-const SHAKE_TRAUMA_HIGH: float = 1.0
-const SHAKE_RATIO_LO: float = 3.0  ## trauma squared predicts about 4.2 for 1.0 vs 0.5
-const SHAKE_RATIO_HI: float = 5.5
 const ORBIT_FRAMES: int = 60
 const ORBIT_TOL_M: float = 0.05
 const ACTIONS: PackedStringArray = ["accelerate", "brake", "steer_left", "steer_right", "handbrake", "nitro"]
@@ -77,20 +72,6 @@ func _send_drag(index: int, pos: Vector2) -> void:
 	ev.index = index
 	ev.position = tree.root.get_final_transform() * pos
 	tree.root.push_input(ev)
-
-
-func _shake_len() -> float:
-	return (_cam.global_position - _cam.compute_ideal_position()).length()
-
-
-## Mean shake displacement over SHAKE_SAMPLES frames, with trauma held at t (decay is about 0.02 per frame).
-func _mean_shake(t: float) -> float:
-	var sum: float = 0.0
-	for _i: int in SHAKE_SAMPLES:
-		_cam.trauma = t
-		await frames(1)
-		sum += _shake_len()
-	return sum / SHAKE_SAMPLES
 
 
 func test_accelerate_gives_full_throttle() -> void:
@@ -235,52 +216,26 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	await _finish()
 
 
-func test_trauma_decays_below_threshold_in_1_5_s() -> void:
-	_rig(true)
-	await _settle()
-	_cam.add_trauma(1.0)
-	check(_cam.trauma > 0.99, "trauma is 1 right after add_trauma(1)")
-	await frames(90)
-	metric("trauma_after_1_5s", _cam.trauma)
-	check(_cam.trauma < 0.01, "trauma decays to under 0.01 within 1.5 s")
-	await _finish()
-
-
-func test_nitro_adds_trauma_and_hits_add_none() -> void:
-	_rig(true)
-	await _settle()
-	_cam.trauma = 0.0
-	_car.hit.emit(HIT_IMPULSE_TEST, Vector3.ZERO)
-	check_range(_cam.trauma, 0.0, 0.0, "a hit adds no trauma (DIRECTIVE #055 D: was 0.4 here)")
-	_cam.trauma = 0.0
-	_car.nitro_started.emit()
-	check_range(_cam.trauma, _cam.nitro_trauma - 0.01, _cam.nitro_trauma + 0.01, "nitro start adds nitro_trauma")
-	await _finish()
-
-
-## DIRECTIVE #055 D: no shake and no lens change from any impact. Hits of every strength: trauma, shake offset and the lens stay
-## put; the push-back is one smooth move away from the car (never closer, no oscillation).
+## DIRECTIVE #055 D: no shake and no lens change from any impact. Hits of every strength: the lens stays put and the camera neither
+## rises nor falls; the push-back is one smooth move away from the car (never closer, no oscillation).
 func test_hits_do_not_shake_or_widen_the_lens() -> void:
 	_rig(true)
 	await _settle()
 	_driver.enabled = false  # the car stays at rest: no speed lens, no speed shake
-	_cam.trauma = 0.0
 	await frames(30)
 	var fov0: float = _cam.fov
+	var y0: float = _cam.global_position.y
 	for impulse: float in [1500.0, 4000.0, 8000.0, 20000.0, 1.0e9]:
 		_cam.hit_kick = 0.0
 		_cam._hit_push = 0.0
 		_car.hit.emit(impulse, Vector3.ZERO)
-		check(_cam.trauma == 0.0, "hit %.0f: trauma stays 0 (%.3f)" % [impulse, _cam.trauma])
 		check(_cam.impact_punch == 0.0, "hit %.0f: no lens punch" % impulse)
 		var prev_push: float = 0.0
 		var peak: float = 0.0
 		var falling: bool = false
 		for i: int in 60:
 			await frames(1)
-			check(_cam.trauma == 0.0, "hit %.0f: trauma 0 on frame %d" % [impulse, i])
-			check(_cam._shake_offset(Basis.IDENTITY).length() == 0.0, "hit %.0f: shake offset 0 on frame %d" % [impulse, i])
-			check(_cam.bump_n < 0.05, "hit %.0f: no road rumble from the hit on frame %d (%.2f)" % [impulse, i, _cam.bump_n])
+			check(absf(_cam.global_position.y - y0) < 0.005, "hit %.0f: the camera keeps its height on frame %d (%.4f m)" % [impulse, i, _cam.global_position.y - y0])
 			check(absf(_cam.fov - fov0) < 0.5, "hit %.0f: lens unchanged on frame %d (%.2f vs %.2f)" % [impulse, i, _cam.fov, fov0])
 			var push: float = _cam._hit_push
 			if push < prev_push - 0.000001:
@@ -292,23 +247,6 @@ func test_hits_do_not_shake_or_widen_the_lens() -> void:
 		metric("hit_push_peak_%d" % int(minf(impulse, 99999.0)), snappedf(peak, 0.001))
 		if impulse >= 8000.0:
 			check(peak > 0.1, "hit %.0f: the camera still moves back a little (%.3f)" % [impulse, peak])
-	await _finish()
-
-
-func test_shake_offset_is_zero_at_rest_and_scales_with_trauma_squared() -> void:
-	_rig(true)
-	await _settle()
-	_cam.trauma = 0.0
-	await frames(1)
-	check(_shake_len() < 0.001, "no shake offset at zero trauma")
-	var mean_low: float = await _mean_shake(SHAKE_TRAUMA_LOW)
-	var mean_high: float = await _mean_shake(SHAKE_TRAUMA_HIGH)
-	metric("shake_mean_at_0.5_m", mean_low)
-	metric("shake_mean_at_1.0_m", mean_high)
-	check(mean_high > 0.05, "shake offset is visible at high trauma")
-	var ratio: float = mean_high / maxf(mean_low, 0.000001)
-	metric("shake_ratio_1_vs_0.5", ratio)
-	check_range(ratio, SHAKE_RATIO_LO, SHAKE_RATIO_HI, "shake amplitude ratio ~ trauma squared")
 	await _finish()
 
 
@@ -606,7 +544,7 @@ func test_nitro_ignition_kicks_camera_back_and_eases_out() -> void:
 	await _finish()
 
 
-func test_speed_lowers_camera_and_adds_shake_above_150() -> void:
+func test_speed_lowers_camera() -> void:
 	_rig(true)
 	await _settle()
 	await frames(2)
@@ -614,25 +552,11 @@ func test_speed_lowers_camera_and_adds_shake_above_150() -> void:
 	_car.linear_velocity = Vector3(0.0, 0.0, -70.0)  # 252 km/h
 	await frames(30)
 	var h_fast: float = _cam.compute_ideal_position().y - _car.global_position.y
-	metric("speed_kmh_for_shake", _car.speed_kmh)
+	metric("speed_kmh", _car.speed_kmh)
 	metric("camera_height_drop_m", h_rest - h_fast)
 	check(_car.speed_kmh > 200.0, "car reached 200 km/h for the speed test")
 	check(h_rest - h_fast > 0.02, "camera lowers with speed (%.3f m)" % (h_rest - h_fast))
 	check(h_rest - h_fast <= _cam.speed_drop_m + 0.001, "lowering stays within speed_drop_m")
-	_cam.trauma = 0.0
-	# Measured on the shake term alone: the spring lag at speed is not shake.
-	var mean: float = 0.0
-	var peak: float = 0.0
-	for _i: int in SHAKE_SAMPLES:
-		await frames(1)
-		var s: float = _cam._speed_shake_offset(_cam.global_transform.basis).length()
-		mean += s
-		peak = maxf(peak, s)
-	mean /= SHAKE_SAMPLES
-	metric("speed_shake_mean_m", mean)
-	metric("speed_shake_peak_m", peak)
-	check(mean < 0.0005, "no speed shake while driving (owner on the iPhone, 2026-12-15: the shake tired the eyes)")
-	check(peak <= _cam.speed_shake_m * 1.2 + 0.0005, "speed shake stays subtle (peak %.4f m)" % peak)
 	await _finish()
 
 

@@ -142,7 +142,6 @@ const DICT: Dictionary = {
 		"es": "Street Empire no recopila, transmite, comparte ni vende ningún dato personal. El juego funciona totalmente sin conexión: no hay cuentas, publicidad, analíticas ni compras dentro de la aplicación. Tu progreso y tus ajustes se guardan solo en tu dispositivo, y al eliminar la aplicación también se eliminan.",
 		"ca": "Street Empire no recull, no transmet, no comparteix ni ven cap dada personal. El joc funciona totalment sense connexió: no hi ha comptes, publicitat, analítiques ni compres dins de l'aplicació. El teu progrés i els teus ajustos es desen només al teu dispositiu, i en eliminar l'aplicació també s'eliminen.",
 	},
-	"settings.camera_shake": {"tr": "KAMERA SARSINTISI", "en": "CAMERA SHAKE", "es": "VIBRACIÓN DE CÁMARA", "ca": "VIBRACIÓ DE CÀMERA"},
 	"settings.motion_fx": {"tr": "HAREKET EFEKTLERİ", "en": "MOTION EFFECTS", "es": "EFECTOS DE MOVIMIENTO", "ca": "EFECTES DE MOVIMENT"},
 	"settings.motion_off": {"tr": "KAPALI", "en": "OFF", "es": "NO", "ca": "NO"},
 	"settings.motion_low": {"tr": "AZALTILMIŞ", "en": "REDUCED", "es": "REDUCIDOS", "ca": "REDUÏTS"},

@@ -1227,7 +1227,7 @@ func _setup_player_driver() -> void:
 		(_touch as TouchControls).pause_pressed.connect(_on_touch_pause)
 
 
-## Gap audit row 15: close rival passes at speed give a camera punch and a buzz (race/near_miss.gd).
+## Gap audit row 15: close rival passes at speed whoosh and give a buzz (race/near_miss.gd).
 func _make_near_miss() -> void:
 	var nm := NearMiss.new()
 	nm.name = "NearMiss"
@@ -1238,7 +1238,7 @@ func _make_near_miss() -> void:
 			rivals.append(c)
 	for t: TrafficCar in _ambient:
 		rivals.append(t)
-	nm.setup(player, rivals, camera, race)
+	nm.setup(player, rivals, race)
 	nm.near_miss.connect(_on_near_miss)
 
 

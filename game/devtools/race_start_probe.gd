@@ -199,7 +199,6 @@ func _run() -> void:
 	if nolaunch:
 		_scene.camera.launch_fov_deg = 0.0
 		_scene.camera.launch_kick_back_m = 0.0
-		_scene.camera.launch_trauma = 0.0
 	if nopack or old_pack:
 		for car: ArcadeCar in _scene.cars:
 			var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver

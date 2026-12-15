@@ -60,8 +60,7 @@ var steering_mode: String = "buttons"
 var auto_accelerate: bool = true
 var haptics: bool = true
 var difficulty: String = "normal"  ## easy / normal / hard: rival skill, see difficulty_mult()
-var camera_shake: float = 0.6
-var reduced_motion: String = "high"  ## off: no speed blur, speed shake or nitro FOV kick, showroom camera and menu intro still; low: half shake and kick, 3 blur taps, menu intro fades without the rise
+var reduced_motion: String = "high"  ## off: no speed blur or camera push-back, showroom camera and menu intro still; low: half the push-back, 3 blur taps, menu intro fades without the rise
 var camera_style: String = "dynamic"
 var bloom: String = "normal"
 var language: String = "en"
@@ -555,11 +554,6 @@ func difficulty_mult() -> float:
 	return DIFFICULTY_MULTS[DIFFICULTY_IDS.find(difficulty)]
 
 
-func set_camera_shake(amount: float) -> void:
-	camera_shake = clampf(amount, 0.0, 1.0)
-	_changed(SECTION_CONTROLS)
-
-
 func set_reduced_motion(level: String) -> bool:
 	if not REDUCED_MOTION_LEVELS.has(level):
 		return false
@@ -623,7 +617,6 @@ func save_settings() -> bool:
 	cfg.set_value(SECTION_CONTROLS, "auto_accelerate", auto_accelerate)
 	cfg.set_value(SECTION_CONTROLS, "haptics", haptics)
 	cfg.set_value(SECTION_CONTROLS, "difficulty", difficulty)
-	cfg.set_value(SECTION_CONTROLS, "camera_shake", camera_shake)
 	cfg.set_value(SECTION_CONTROLS, "reduced_motion", reduced_motion)
 	cfg.set_value(SECTION_CONTROLS, "camera_style", camera_style)
 	cfg.set_value(SECTION_GRAPHICS, "bloom", bloom)
@@ -659,7 +652,6 @@ func load_settings() -> bool:
 	auto_accelerate = _read_bool(cfg, SECTION_CONTROLS, "auto_accelerate", auto_accelerate)
 	haptics = _read_bool(cfg, SECTION_CONTROLS, "haptics", haptics)
 	difficulty = _read_string(cfg, SECTION_CONTROLS, "difficulty", difficulty, DIFFICULTY_IDS)
-	camera_shake = _read_float(cfg, SECTION_CONTROLS, "camera_shake", camera_shake, 0.0, 1.0)
 	reduced_motion = _read_string(cfg, SECTION_CONTROLS, "reduced_motion", reduced_motion, REDUCED_MOTION_LEVELS)
 	camera_style = _read_string(cfg, SECTION_CONTROLS, "camera_style", camera_style, CAMERA_STYLES)
 	bloom = _read_string(cfg, SECTION_GRAPHICS, "bloom", bloom, BLOOM_LEVELS)

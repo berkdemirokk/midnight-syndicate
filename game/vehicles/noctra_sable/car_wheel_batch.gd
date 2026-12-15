@@ -328,6 +328,7 @@ func _build_tyres(surfaces: Array[Array]) -> void:
 	for g: Dictionary in leaders:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "tyres_%d" % _tyre_groups.size()
+		mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON  # posed on the tick, unlike the rest of the car (CarVisual.setup turns it off there)
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.physics_interpolation_quality = MultiMesh.INTERP_QUALITY_HIGH  # the fast blend shrinks a tyre that turns 90 to 160 degrees a tick into its rim

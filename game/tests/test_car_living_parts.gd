@@ -60,16 +60,16 @@ func test_flat_wheel_face_plates_never_glow() -> void:
 	await cleanup(_spawned)
 
 
-func test_body_tremor_only_at_speed_and_off_with_reduced_motion() -> void:
-	var old_motion: String = Settings.reduced_motion
-	var old_shake: float = Settings.camera_shake
-	Settings.reduced_motion = "high"
-	Settings.camera_shake = 1.0
-	check(CarVisual.tremor_level(120.0) == 0.0 and CarVisual.tremor_level(170.0) > 0.2 and CarVisual.tremor_level(215.0) == 1.0, "the body must sit still at 120 km/h and shiver at 170")
-	Settings.reduced_motion = "off"
-	check(CarVisual.tremor_level(215.0) == 0.0, "reduced motion off: no tremor")
-	Settings.reduced_motion = old_motion
-	Settings.camera_shake = old_shake
+## Posed every frame with the tick fraction in them: the engine must not blend them with the frame before as well, or body and wheels tremble.
+func test_posed_parts_are_not_interpolated_twice() -> void:
+	for id: String in FLAT_PLATE_CARS:
+		var car: ArcadeCar = _build(id)
+		await frames(2)
+		var visual := car.get_node("Visual") as Node3D
+		check(car.is_physics_interpolated() and not visual.is_physics_interpolated(), "%s: the car must be interpolated, its posed body not" % id)
+		for n: Node in car.find_children("wheel_*", "MeshInstance3D", true, false):
+			check(not n.is_physics_interpolated(), "%s: %s is interpolated twice" % [id, n.name])
+	await cleanup(_spawned)
 
 
 func test_wing_tilts_under_braking() -> void:

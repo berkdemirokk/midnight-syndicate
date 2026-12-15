@@ -64,8 +64,6 @@ var _rate_btn: Button
 var _report_btn: Button  ## copies the flight log report to the clipboard (device-test builds only)
 var _how_btn: Button  ## How to play: the guided first race again (no reward, no record)
 var _privacy_btn: Button
-var _shake: HSlider
-var _shake_val: Label
 var _motion_opt: OptionButton
 var _camera_style_opt: OptionButton
 var _bloom_opt: OptionButton
@@ -187,7 +185,6 @@ func _build() -> void:
 	if _perf_card != null:
 		_perf_card.toggled.connect(_on_perf_card)
 	_thermal.toggled.connect(_on_thermal)
-	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
 	_camera_style_opt.item_selected.connect(_on_camera_style)
 	_bloom_opt.item_selected.connect(_on_bloom)
@@ -228,9 +225,6 @@ func _build_controls(p: VBoxContainer) -> void:
 	_diff_opt = _option(DIFF_KEYS)
 	_row(p, "settings.difficulty", _diff_opt)
 	_haptics = _toggle(p, "settings.haptics")
-	_shake_val = _value_label()
-	_shake = _slider()
-	_row(p, "settings.camera_shake", _slider_box(_shake, _shake_val))
 	_motion_opt = _option(MOTION_KEYS)
 	_row(p, "settings.motion_fx", _motion_opt)
 	_camera_style_opt = _option(CAMERA_STYLE_KEYS)
@@ -478,8 +472,6 @@ func _sync_from_settings() -> void:
 	_diff_opt.select(maxi(Settings.DIFFICULTY_IDS.find(Settings.difficulty), 0))
 	if _perf_card != null:
 		_perf_card.set_pressed_no_signal(Settings.perf_card)
-	_shake.set_value_no_signal(Settings.camera_shake)
-	_shake_val.text = _percent(Settings.camera_shake)
 	_motion_opt.select(maxi(Settings.REDUCED_MOTION_LEVELS.find(Settings.reduced_motion), 0))
 	_camera_style_opt.select(maxi(Settings.CAMERA_STYLES.find(Settings.camera_style), 0))
 	_bloom_opt.select(maxi(Settings.BLOOM_LEVELS.find(Settings.bloom), 0))
@@ -561,12 +553,6 @@ func _on_copy_report() -> void:
 func _on_perf_card(on: bool) -> void:
 	if not _syncing:
 		Settings.set_perf_card(on)
-
-
-func _on_shake(value: float) -> void:
-	_shake_val.text = _percent(value)
-	if not _syncing:
-		Settings.set_camera_shake(value)
 
 
 func _on_camera_style(index: int) -> void:

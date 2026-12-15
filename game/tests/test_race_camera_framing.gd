@@ -237,9 +237,9 @@ const FlatWorld = preload("res://tests/helpers/flat_world.gd")
 const SCRATCH_STORE: String = "user://test_racecam_rig_store.cfg"
 const FPS_SET: Array[int] = [30, 60, 120]
 const MAX_PITCH_STEP_DEG: float = 1.5  ## per camera frame, any fps
-const JITTER_EPS_DEG: float = 0.08  ## pitch deltas below this are tremor, not a direction change
-const MAX_FLIPS_PER_S: float = 1.0  ## pitch direction changes per second on a steady straight, tremor off, above JITTER_EPS_DEG
-const STRAIGHT_PITCH_SPAN_DEG: float = 1.5  ## peak-to-peak pitch over 3 s of a straight with the designed tremor on (measured 0.95-1.0: slow settling plus 0.12 deg rumble)
+const JITTER_EPS_DEG: float = 0.08  ## pitch deltas below this are not a direction change
+const MAX_FLIPS_PER_S: float = 1.0  ## pitch direction changes per second on a steady straight, above JITTER_EPS_DEG
+const STRAIGHT_PITCH_SPAN_DEG: float = 0.3  ## (1.5 until 2026-12-15, with the designed tremor on) peak-to-peak pitch over 3 s of a straight (measured 0.09 with the tremor off)
 const RIG_MARGIN_BOTTOM: float = 0.01
 
 var _nodes: Array[Node] = []
@@ -346,18 +346,10 @@ func _drive(car: ArcadeCar, cam: ChaseCamera, seconds: float, fps: int, script: 
 	return st
 
 
-## The impact punch (camera/chase_camera.gd _on_car_hit: up to 4 deg of lens at once, plus trauma shake) is a designed snap.
+## The impact punch (camera/chase_camera.gd _on_car_hit: up to 4 deg of lens at once) is a designed snap.
 const CRASH_MAX_FOV_STEP_DEG: float = 4.5
 const CRASH_MAX_PITCH_STEP_DEG: float = 4.0
 
-
-## Turns off the designed tremor (speed shake, road rumble, sway), so a pitch sign flip can only come from the guards or the springs.
-func _calm(cam: ChaseCamera) -> void:
-	cam.speed_shake_m = 0.0
-	cam.road_rumble_m = 0.0
-	cam.road_rumble_pitch_deg = 0.0
-	cam.speed_sway_m = 0.0
-	cam.bump_rumble_m = 0.0
 
 
 func _check_stats(label: String, st: Dictionary, fps: int, max_yaw: float = MAX_YAW_STEP_DEG, max_fov: float = MAX_FOV_STEP_DEG, max_pitch: float = MAX_PITCH_STEP_DEG) -> void:
@@ -381,7 +373,6 @@ func test_guards_do_not_fight_or_oscillate() -> void:
 	_launch(car, 200.0)
 	# stress: the low-car guard asked for far more than the frame allows, so both guards are active every frame
 	cam.car_low_min_share = 0.8
-	_calm(cam)
 	var st: Dictionary = await _drive(car, cam, 4.0, 60, _full_throttle(car), 1.0)
 	metric("fight_flips", st["flips"])
 	metric("fight_pitch_step", snappedf(st["max_pitch_step"], 0.001))
@@ -520,8 +511,8 @@ func test_steady_straight_has_no_pitch_jitter() -> void:
 		var car: ArcadeCar = r[0]
 		var cam: ChaseCamera = r[1]
 		_launch(car, 220.0)
-		var tremor: Dictionary = await _drive(car, cam, 5.0, fps, _full_throttle(car), 2.0)
-		var pr: Array = tremor["pitch"]
+		var st: Dictionary = await _drive(car, cam, 5.0, fps, _full_throttle(car), 2.0)
+		var pr: Array = st["pitch"]
 		var lo_p: float = INF
 		var hi_p: float = -INF
 		for a: float in pr:
@@ -530,13 +521,6 @@ func test_steady_straight_has_no_pitch_jitter() -> void:
 		var span: float = hi_p - lo_p
 		metric("straight_fps%d_pitch_span_deg" % fps, snappedf(span, 0.001))
 		check(span <= STRAIGHT_PITCH_SPAN_DEG, "@%d fps: pitch wanders %.2f deg on a steady straight (limit %.1f)" % [fps, span, STRAIGHT_PITCH_SPAN_DEG])
-		await _free_rig()
-		r = _rig("noctra_sable")
-		car = r[0]
-		cam = r[1]
-		_calm(cam)
-		_launch(car, 220.0)
-		var st: Dictionary = await _drive(car, cam, 5.0, fps, _full_throttle(car), 2.0)
 		var secs: float = float(st["frames"]) / float(fps)
 		metric("straight_fps%d_flips_per_s" % fps, snappedf(float(st["flips"]) / secs, 0.01))
 		metric("straight_fps%d_pitch_step" % fps, snappedf(st["max_pitch_step"], 0.001))

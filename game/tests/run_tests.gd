@@ -41,7 +41,7 @@ func _run() -> void:
 	# starts from the defaults CI sees instead, so results do not depend on the machine's saved choices (a Turkish dev profile
 	# hid the English HUD's wider top column: CI failed 4 garage tests that passed here, 2026-12-12).
 	var fresh: Object = (load("res://core/settings.gd") as GDScript).new()
-	for key: String in ["steering_mode", "auto_accelerate", "haptics", "difficulty", "camera_shake", "reduced_motion", "camera_style", "bloom", "language", "perf_card"]:
+	for key: String in ["steering_mode", "auto_accelerate", "haptics", "difficulty", "reduced_motion", "camera_style", "bloom", "language", "perf_card"]:
 		root.get_node("Settings").set(key, fresh.get(key))
 	fresh.free()
 	await process_frame
