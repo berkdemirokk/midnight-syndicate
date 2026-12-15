@@ -56,10 +56,18 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	var first_open: String = ""
+	# UX-V-POLICE6: five whole rows hid the sixth run behind a thin scroll bar. Size the cards so five and a half show: the
+	# sixth peeks out under the fifth and says there is more (never below the height the two text lines need).
+	var rows_n: int = run_ids().size()
+	var gap: float = float(MSTheme.px(MSTheme.SP_M))
+	var avail: float = get_viewport_rect().size.y - MSTheme.header_bottom() - (ins.w + MSTheme.px(MSTheme.SP_L))
+	var card_h: float = maxf(MSTheme.button_h() * 1.15, MSTheme.px(MSTheme.TYPE_TITLE + MSTheme.TYPE_LABEL + MSTheme.SP_XL))
+	if rows_n > 5:
+		card_h = maxf(MSTheme.px(MSTheme.TYPE_TITLE + MSTheme.TYPE_LABEL + MSTheme.SP_M), (avail - 5.0 * gap) / 5.5)
 	for id: String in run_ids():
 		var b := Button.new()
 		b.name = "Run_" + id
-		b.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h() * 1.15, MSTheme.px(MSTheme.TYPE_TITLE + MSTheme.TYPE_LABEL + MSTheme.SP_XL)))
+		b.custom_minimum_size = Vector2(0.0, card_h)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.mouse_filter = Control.MOUSE_FILTER_PASS  # the press also reaches the ScrollContainer, so a drag scrolls
 		b.disabled = not GameState.is_event_unlocked(id)
@@ -163,7 +171,7 @@ func select(id: String) -> void:
 	var best: float = GameState.best_time(id)
 	_d_best.text = "%s  %s" % [I18n.t("event.best"), RaceHUD.fmt_time(best)] if best > 0.0 else ""
 	_d_best.visible = best > 0.0
-	_d_mult.text = "x%.2f" % EventCatalog.reward_multiplier(id)
+	_d_mult.text = "x" + I18n.decimal(EventCatalog.reward_multiplier(id), 2)
 	_start_btn.disabled = not GameState.is_event_unlocked(id)
 
 
@@ -192,7 +200,7 @@ func _fill_card(b: Button, id: String) -> void:
 	meta_l.clip_text = true
 	meta_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(meta_l)
-	var mult_l: Label = MSTheme.make_label("x%.2f" % EventCatalog.reward_multiplier(id), "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD)
+	var mult_l: Label = MSTheme.make_label("x" + I18n.decimal(EventCatalog.reward_multiplier(id), 2), "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD)
 	mult_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mult_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(mult_l)

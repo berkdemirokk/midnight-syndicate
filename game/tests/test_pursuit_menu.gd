@@ -45,6 +45,25 @@ func test_select_lists_the_open_pursuit_runs_and_starts_one() -> void:
 	await cleanup([screen as Node])
 
 
+func test_reward_multiplier_uses_the_language_decimal_mark() -> void:
+	var saved: String = Settings.language
+	for lang: String in ["tr", "en"]:
+		Settings.set_language(lang)
+		var screen: PursuitSelect = (load(SELECT) as PackedScene).instantiate() as PursuitSelect
+		add(screen)
+		await frames(2)
+		var want: String = "x1,50" if lang == "tr" else "x1.50"
+		var big: Label = screen.find_child("DetailReward", true, false) as Label
+		check(big != null and big.text == want, "%s: the detail reward reads %s (got %s)" % [lang, want, big.text if big != null else "none"])
+		var card: Button = screen.find_child("Run_pursuit_wharf_escape", true, false) as Button
+		var found: bool = false
+		for l: Node in card.find_children("*", "Label", true, false):
+			found = found or (l as Label).text == want
+		check(found, "%s: the run card shows %s" % [lang, want])
+		await cleanup([screen as Node])
+	Settings.set_language(saved)
+
+
 func test_normal_races_never_get_pursuit() -> void:
 	var checked: int = 0
 	for ev: Dictionary in EventCatalog.EVENTS:
