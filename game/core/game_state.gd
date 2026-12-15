@@ -31,8 +31,17 @@ const XP_BASE: int = 40  ## XP of any finished race, before the event's reward m
 const XP_PER_STAR: int = 20
 const XP_LEVEL_STEP: int = 150  ## level L starts at XP_LEVEL_STEP * (L - 1) * L / 2
 const UPGRADE_PARTS: PackedStringArray = ["engine", "tires", "nitro", "weight"]
-## Upgrade from level n to n+1 costs base * (n + 1).
+## Upgrade from level n to n+1 costs base * (n + 1) ** UPGRADE_COST_POWER, rounded to 10 (level 5 costs 11 times level 1,
+## so the last steps are a real sink: one car's full set is about 96,000 where it was 51,000).
 const UPGRADE_BASE_COST: Dictionary = {"engine": 800, "tires": 500, "nitro": 1200, "weight": 900}
+const UPGRADE_COST_POWER: float = 1.5
+## Pacing (2026-12-15, directive #056): the cash of a ladder race grows as mult ** CASH_MULT_POWER, slower than the event
+## multiplier, so late races no longer make the garage meaningless; rep and XP stay linear in mult. A replay of an event
+## that already has 3 stars pays REPLAY_PAY of the cash (a first clear and every new star pay in full). Each owned
+## district adds DISTRICT_INCOME of the race's cash payout.
+const CASH_MULT_POWER: float = 0.6
+const REPLAY_PAY: float = 0.4
+const DISTRICT_INCOME: float = 0.025
 ## Rewards by finishing position (index 0 = 1st). Positions past the table earn nothing.
 const REWARD_CASH: PackedInt32Array = [8800, 5280, 2640, 880]  ## x1.12 on 2026-11-29 for the 30-car roster (six new cars; was 7840 for 24 cars): owning everything stays 1.5-2.0 careers (tools/economy_sim.py)
 const REWARD_REP: PackedInt32Array = [100, 60, 30, 10]
@@ -261,7 +270,7 @@ func get_upgrade_level(car_id: String, part: String) -> int:
 
 ## Cost of the next level for part when the car is at level (0-based current level).
 func upgrade_cost(part: String, level: int) -> int:
-	return int(UPGRADE_BASE_COST[part]) * (level + 1)
+	return roundi(float(UPGRADE_BASE_COST[part]) * pow(float(level + 1), UPGRADE_COST_POWER) / 10.0) * 10
 
 
 ## Returns false for an unowned car, unknown part, max level or too little cash.
@@ -302,10 +311,15 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	# using the existing 1st/2nd/3rd reward table, so a slow lap or a low score does not earn the top prize.
 	var by_stars: bool = EventCatalog.is_time_event(event_id) or EventCatalog.is_score_event(event_id)
 	var reward_position: int = (MAX_STARS - stars + 1) if by_stars else position
-	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult * CityCatalog.cash_scale_of_event(event_id))
-	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
 	var career: Dictionary = profile["career"]
 	var rec: Dictionary = career.get(event_id, {"best_time": 0.0, "best_position": 0, "stars": 0, "best_score": 0.0, "car": ""})
+	# A replay of an event that already has every star pays REPLAY_PAY of the cash; a first clear and any new star pay in full.
+	var replay: bool = int(rec["stars"]) >= MAX_STARS
+	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * pow(mult, CASH_MULT_POWER) * CityCatalog.cash_scale_of_event(event_id) * (REPLAY_PAY if replay else 1.0))
+	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
+	# Territory income: each district held before this race adds DISTRICT_INCOME of the race's cash (a conquest pays from the next race on).
+	var held: int = (profile["owned_districts"] as Array).size()
+	var district_income: int = roundi(float(cash_reward) * DISTRICT_INCOME * float(held))
 	# Drift sessions always last the time limit and an early elimination is short: only race mode keeps a best time.
 	var keeps_best: bool = EventCatalog.mode_of(event_id) == RaceConfig.MODE_RACE
 	var new_best: bool = keeps_best and (float(rec["best_time"]) <= 0.0 or time_s < float(rec["best_time"]))
@@ -321,7 +335,7 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	rec["best_position"] = position if best_pos <= 0 else mini(best_pos, position)
 	rec["stars"] = maxi(int(rec["stars"]), stars)
 	career[event_id] = rec
-	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
+	profile["cash"] = mini(get_cash() + cash_reward + district_income, MAX_CASH)
 	profile["rep"] = mini(get_rep() + rep_reward, MAX_CASH)
 	var stats: Dictionary = profile["stats"]
 	# Read before this race is counted: a boss replay that ends the count is not the defence race (it was not due).
@@ -330,8 +344,13 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	stats["races"] = mini(int(stats["races"]) + 1, MAX_CASH)
 	if reward_position == 1:
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
-	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward + district_income, MAX_CASH)
 	var out: Dictionary = {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	if replay:
+		out["replay"] = true  # the results screen says the cash is the replay rate
+	if district_income > 0:
+		out["district_income"] = district_income  # paid on top of "cash"; the results screen shows it as its own line
+		out["districts_held"] = held
 	var level_before: int = get_level()
 	out["xp"] = xp_for(event_id, stars)
 	profile["xp"] = mini(get_xp() + int(out["xp"]), MAX_CASH)
@@ -373,6 +392,13 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	if not fresh.is_empty():
 		out["goals"] = fresh  # goals this result completed: the results screen claims them and shows the toast
 	return out
+
+
+## The cash a win of event_id pays now (the preview on the select card, the menu and the results): the event's pay with the
+## replay rate when the event already has every star. Same formula as record_result for a 1st place.
+func win_cash(event_id: String) -> int:
+	var replay: bool = event_stars(event_id) >= MAX_STARS
+	return roundi(float(REWARD_CASH[0]) * pow(EventCatalog.reward_multiplier(event_id), CASH_MULT_POWER) * CityCatalog.cash_scale_of_event(event_id) * (REPLAY_PAY if replay else 1.0))
 
 
 ## A finished free race: 25% of the base event's cash by place, no rep, no stars, no record, no career stats. Only the

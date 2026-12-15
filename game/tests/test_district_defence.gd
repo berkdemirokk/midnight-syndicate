@@ -69,7 +69,7 @@ func test_winning_the_defence_keeps_the_district_and_restarts_the_count() -> voi
 	check(int(r.get("defended", 0)) == 1 and not r.has("conquered") and not r.has("lost"), "a defence win reports the defence, got %s" % str(r))
 	check(GameState.owns_district(1) and not DistrictCatalog.under_attack(1), "the district is kept and quiet again")
 	check(DistrictCatalog.races_held(1) == 0, "the count restarts")
-	check(GameState.get_cash() == cash0 + int(r["cash"]), "a defence pays the race reward only, no second conquest reward")
+	check(GameState.get_cash() == cash0 + int(r["cash"]) + int(r.get("district_income", 0)), "a defence pays the race reward only, no second conquest reward")
 	_end()
 
 
@@ -87,7 +87,7 @@ func test_losing_the_defence_loses_the_district_until_the_boss_is_beaten() -> vo
 	var again: Dictionary = GameState.record_result(BOSS, 100.0, 1)
 	check(int(again.get("conquered", 0)) == 1 and GameState.owns_district(1), "a boss win takes it back")
 	check(int(again["conquest_cash"]) == 0 and str(again["conquest_car"]) == "", "the reward is not paid twice")
-	check(GameState.get_cash() == cash0 + int(again["cash"]), "only the race reward is paid on the retake")
+	check(GameState.get_cash() == cash0 + int(again["cash"]) + int(again.get("district_income", 0)), "only the race reward is paid on the retake")
 	check(DistrictCatalog.races_held(1) == 0, "the count starts again at the retake")
 	_end()
 
@@ -137,7 +137,7 @@ func test_milestones_pay_once() -> void:
 		total += int(m["cash"])
 	var career: float = 0.0
 	for ev: Dictionary in EventCatalog.EVENTS:
-		career += float(ev.get("mult", 1.0)) * float(GameState.REWARD_CASH[0])
+		career += pow(float(ev.get("mult", 1.0)), GameState.CASH_MULT_POWER) * float(GameState.REWARD_CASH[0])
 	check(float(total) < 0.05 * career, "all milestones together stay under 5 %% of a three-star career (%d of %d)" % [total, int(career)])
 	_end()
 

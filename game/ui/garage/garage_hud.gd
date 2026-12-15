@@ -36,7 +36,8 @@ const PART_KEYS: Dictionary = {"engine": "garage.part_engine", "tires": "garage.
 const PART_STAT: Dictionary = {"engine": "speed", "tires": "handling", "nitro": "nitro", "weight": "accel"}  ## the stat each part moves
 const STATS: PackedStringArray = ["speed", "accel", "handling", "nitro"]
 const STAT_KEYS: Dictionary = {"speed": "garage.stat_speed_short", "accel": "garage.stat_accel_short", "handling": "garage.stat_handling", "nitro": "garage.stat_nitro"}
-const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_mu", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
+const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_s",  # accel reads as the 0-100 km/h time in seconds
+		 "handling": "garage.unit_mu", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
 const VIEWS: PackedStringArray = ["front", "side", "rear34", "overview"]
 const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.view_side", "rear34": "garage.view_rear", "overview": "garage.view_overview"}
 const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
@@ -142,6 +143,7 @@ var _confirm: Control
 var _confirm_item: Label
 var _confirm_brand: BrandBadge  ## car purchases: maker emblem and model instead of the plain name
 var _confirm_price: Label
+var _confirm_rating: Label  ## "RATING 412 -> 488": what the purchase does to the class rating
 var _confirm_balance: Label
 var _confirm_ok: Button
 var _confirm_cancel: Button
@@ -715,7 +717,13 @@ func _build_strip(ins: Vector4) -> void:
 
 ## Class line of a car: the heritage cars (Nightforge) read as 1930s classics, not as the tuner class they race in.
 func _class_text(id: String, cls: String) -> String:
-	return GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(id) else "garage.class_" + cls)
+	var base: String = GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(id) else "garage.class_" + cls)
+	return "%s  ·  %s" % [GarageText.t("garage.cup_car"), base] if CarCatalog.is_cup_car(id) else base  # cup cars are balanced for their own cups: the header says so
+
+
+## The class rating of a stock car (GarageStats.rating) for its card; 0 for a car whose files are missing.
+static func card_rating(id: String) -> int:
+	return CarCatalog.rating(id)
 
 
 ## Class divider in the rail: small caps with a red tick and a hairline on its left. Card-sized (the rail still shows
@@ -866,7 +874,7 @@ func _strip_card(id: String) -> void:
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_l.clip_text = true
 	inner.add_child(name_l)
-	var cls_l: Label = MSTheme.make_label(_class_text(id, CarCatalog.class_id(id)), "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	var cls_l: Label = MSTheme.make_label("%s  ·  %d" % [GarageText.t("garage.cup_car") if CarCatalog.is_cup_car(id) else _class_text(id, CarCatalog.class_id(id)), card_rating(id)], "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
 	cls_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cls_l.clip_text = true
 	inner.add_child(cls_l)
@@ -1554,6 +1562,8 @@ func _build_confirm() -> void:
 	_confirm_balance = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_TITLE - 8), MSTheme.PEARL)
 	balance_row.add_child(_confirm_balance)
 	col.add_child(balance_row)
+	_confirm_rating = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.GO)
+	col.add_child(_confirm_rating)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", MSTheme.GRID_PX * 2)
 	col.add_child(buttons)
@@ -1580,6 +1590,21 @@ func _build_confirm() -> void:
 
 # --- purchase confirmation -----------------------------------------------------
 
+## "RATING 412 -> 488": the class rating of the car the player drives now against the car (or the upgrade level) he is buying.
+func _rating_change(kind: String, part: String) -> String:
+	var id: String = str(_state.get("car_id", ""))
+	var now: int
+	var then: int
+	if kind == "upgrade":
+		var lv: Dictionary = _state.get("levels", {})
+		now = CarCatalog.rating(id, lv)
+		then = CarCatalog.rating(id, GarageStats.next_levels(lv, part))
+	else:
+		now = CarCatalog.rating(GameState.get_selected_car())
+		then = CarCatalog.rating(id)
+	return I18n.t("garage.rating_change") % [now, then] if now > 0 and then > 0 else ""
+
+
 ## Car or upgrade waiting for CONFIRM. Nothing is spent here.
 func _open_confirm(kind: String, part: String) -> void:
 	var item: String = str(_state.get("name", ""))
@@ -1597,6 +1622,7 @@ func _open_confirm(kind: String, part: String) -> void:
 	if is_car:
 		_confirm_brand.set_car(str(_state.get("car_id", "")))
 	_confirm_price.text = RaceHUD.money(cost)
+	_confirm_rating.text = _rating_change(kind, part)
 	_confirm_balance.text = RaceHUD.money(cash - cost)
 	_return_focus = get_viewport().gui_get_focus_owner()
 	_confirm.visible = true
@@ -2119,6 +2145,8 @@ func _part_delta(part: String, state: Dictionary) -> String:
 	var stat: String = PART_STAT[part]
 	var now: Dictionary = GarageStats.values(spec, levels)
 	var nxt: Dictionary = GarageStats.values(spec, GarageStats.next_levels(levels, part))
+	if part == "engine" or part == "weight":  # the numbers the player feels: "0-100 4.8→4.5 S"
+		return "0-100 %s→%s %s" % [_fmt("accel", float(now["accel"])), _fmt("accel", float(nxt["accel"])), GarageText.t("garage.unit_s")]
 	var gain: float = float(nxt[stat]) - float(now[stat])
 	return "+%s %s" % [_fmt(stat, gain), GarageText.t(STAT_UNIT_KEYS[stat])]
 
@@ -2138,6 +2166,8 @@ func _spec_of(id: String) -> CarSpec:
 func _fmt(s: String, v: float) -> String:
 	if s == "speed" or s == "nitro":
 		return "%d" % roundi(v)
+	if s == "accel":  # the bar's value is an average acceleration; the number beside it is the 0-100 km/h time
+		return I18n.decimal(GarageStats.KMH_100 / maxf(v, 0.01), 1)
 	return I18n.decimal(v, 2 if s == "handling" else 1)
 
 

@@ -972,6 +972,7 @@ func _refresh_stats() -> void:
 		_f_meta.text = _event_meta(_featured_id)
 		_f_stars.call("set_earned", GameState.event_stars(_featured_id))
 		var rw: Dictionary = EventCatalog.win_rewards(_featured_id)
+		rw["cash"] = GameState.win_cash(_featured_id)
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
 	_car_name.set_car(car_id)

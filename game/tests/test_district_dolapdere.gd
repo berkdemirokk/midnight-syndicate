@@ -68,7 +68,7 @@ func test_gate_order_and_conquest() -> void:
 	var cash0: int = GameState.get_cash()
 	var won: Dictionary = GameState.record_result(BOSS, 190.0, 1)
 	check(GameState.owns_district(DOLAPDERE) and int(won.get("conquest_cash", 0)) == 9000, "a win takes Dolapdere and pays 9 000")
-	check(GameState.get_cash() == cash0 + int(won["cash"]) + 9000, "race reward plus conquest cash")
+	check(GameState.get_cash() == cash0 + int(won["cash"]) + int(won.get("district_income", 0)) + 9000, "race reward plus conquest cash")
 	var setup: Dictionary = DistrictCatalog.boss_setup(BOSS)
 	check(str(setup.get("car", "")) == "kestrel_marten" and int(setup.get("tune", 0)) == 2, "the leader drives a level 2 Kestrel Marten")
 	_end()

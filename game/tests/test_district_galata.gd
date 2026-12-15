@@ -104,7 +104,7 @@ func test_conquest_pays_once_and_the_district_is_defended() -> void:
 	cash0 = GameState.get_cash()
 	var won: Dictionary = GameState.record_result(BOSS, 190.0, 1)
 	check(GameState.owns_district(GALATA) and int(won.get("conquered", 0)) == GALATA, "a win conquers Galata")
-	check(int(won.get("conquest_cash", 0)) == 12000 and GameState.get_cash() == cash0 + int(won["cash"]) + 12000, "the conquest pays 12 000 on top of the race reward")
+	check(int(won.get("conquest_cash", 0)) == 12000 and GameState.get_cash() == cash0 + int(won["cash"]) + int(won.get("district_income", 0)) + 12000, "the conquest pays 12 000 on top of the race reward")
 	check(DistrictCatalog.status(GALATA) == DistrictCatalog.STATUS_OWNED, "owned on the map")
 	for i: int in DistrictCatalog.DEFENCE_AFTER_RACES:
 		GameState.record_result("wharf_sprint", 120.0, 4)
@@ -113,7 +113,7 @@ func test_conquest_pays_once_and_the_district_is_defended() -> void:
 	check(not GameState.owns_district(GALATA), "a lost defence loses the district")
 	cash0 = GameState.get_cash()
 	var again: Dictionary = GameState.record_result(BOSS, 185.0, 1)
-	check(GameState.owns_district(GALATA) and GameState.get_cash() == cash0 + int(again["cash"]), "retaken, and the conquest reward is not paid twice")
+	check(GameState.owns_district(GALATA) and GameState.get_cash() == cash0 + int(again["cash"]) + int(again.get("district_income", 0)), "retaken, and the conquest reward is not paid twice")
 	var reloaded: Node = GS.new()
 	reloaded.save_path = PROFILE
 	reloaded.profile = reloaded._sanitize(reloaded._load_from_disk())

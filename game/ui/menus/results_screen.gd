@@ -119,6 +119,7 @@ var _rep_val: HudText
 var _best_tag: HudText  ## NEW BEST, shown when the record improved
 var _best_val: HudText  ## the player's best lap, under the standings
 var _xp_tag: HudText  ## XP earned and the player level, under the REP value
+var _income_tag: HudText  ## territory income (owned districts) or the replay rate, under the XP line
 var _wallet_tag: HudText  ## the wallet after the whole payout (race cash, first-race bonus, goals), under the XP line
 var _next_info: HudText  ## the next event beside the NEXT EVENT button: line 1 (its name, or the whole line when it fits)
 var _next_info2: HudText  ## line 2 (place, time of day and win cash when the name has its own line)
@@ -239,6 +240,8 @@ func _ready() -> void:
 	_best_tag.set_text("")
 	_xp_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.TITANIUM)
 	_xp_tag.set_text("")
+	_income_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.GOLD)
+	_income_tag.set_text("")
 	_wallet_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.PEARL)
 	_wallet_tag.set_text("")
 	_next_info = _text("tracked", NEXT_INFO_PX, MSTheme.TITANIUM)
@@ -319,6 +322,8 @@ func _stack(col_w: float) -> Dictionary:
 	_set_px(_rep_val, roundi(float(_reward_px) * fit))
 	var has_tag: bool = _best_tag.text != ""
 	var xp_h: float = (_xp_tag.height() + sep * 0.5) if _xp_tag.text != "" else 0.0
+	if _income_tag.text != "":
+		xp_h += _income_tag.height() + sep * (0.25 if _xp_tag.text != "" else 0.5)
 	if _wallet_tag.text != "":
 		xp_h += _wallet_tag.height() + sep * (0.25 if _xp_tag.text != "" else 0.5)
 	var rewards_h: float = _cash_caption.height() + sep * 0.5 + _cash_val.height() + xp_h
@@ -549,9 +554,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_cascade_rows()
 	# The whole payout counts up: race cash, the one-time first-race bonus and the goals and milestones this result completed
 	# (claimed here, before the count starts), then the wallet is named in one line.
-	var total_cash: int = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + _show_goal_toast(rewards)
+	var total_cash: int = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + int(rewards.get("district_income", 0)) + _show_goal_toast(rewards)
 	_show_goal_line(rewards, total_cash)
 	_count_rewards(total_cash, int(rewards.get("rep", 0)))
+	_income_tag.set_text(income_text(rewards))
 	_wallet_tag.set_text(I18n.t("results.wallet") % RaceHUD.money(GameState.get_cash()) if rewards.has("cash") else "")
 	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
 	_xp_full = xp_text(rewards)
@@ -661,9 +667,20 @@ static func _gap_hint(results: Array[Dictionary], leader_time: float) -> String:
 static func next_event_variants(id: String) -> Array:
 	var ev: Dictionary = EventCatalog.find(id)
 	var name: String = I18n.t(EventCatalog.name_key(id))
-	var cash: String = "+" + RaceHUD.money(int(EventCatalog.win_rewards(id)["cash"]))
+	var cash: String = "+" + RaceHUD.money(GameState.win_cash(id))
 	var detail: String = "%s  ·  %s  ·  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), cash]
 	return [[name + "  ·  " + detail], [name, detail], [name, cash], [name]]
+
+
+## The territory income line ("TERRITORY INCOME +1.056 (3 DISTRICTS)"), else the replay rate, else nothing.
+static func income_text(rewards: Dictionary) -> String:
+	if int(rewards.get("district_income", 0)) > 0:
+		return I18n.t("results.district_income") % [RaceHUD.money(int(rewards["district_income"])), int(rewards.get("districts_held", 0))]
+	return I18n.t("results.replay_rate") if bool(rewards.get("replay", false)) else ""
+
+
+func get_income_text() -> String:
+	return _income_tag.text
 
 
 func get_wallet_text() -> String:
@@ -1194,7 +1211,7 @@ func _paint_board(c: Control) -> void:
 	var col_w: float = hero.size.x
 	var ry: float = hero.position.y
 	if not _over_race:
-		var key := Vector3(col_w, hero.size.y, float(_hero_pos.text.length()) + float(_best_tag.text.length()) * 0.01 + float(_xp_tag.text.length()) * 0.0001 + float(_wallet_tag.text.length()) * 0.00001)
+		var key := Vector3(col_w, hero.size.y, float(_hero_pos.text.length()) + float(_best_tag.text.length()) * 0.01 + float(_xp_tag.text.length()) * 0.0001 + float(_wallet_tag.text.length()) * 0.00001 + float(_income_tag.text.length()) * 0.000001)
 		if key != _hero_fit_key:
 			_hero_fit_key = key
 			_set_px(_hero_pos, _hero_base_px)
@@ -1245,7 +1262,8 @@ func _paint_board(c: Control) -> void:
 	_cash_val.pivot = _cash_val.pos + Vector2(_cash_val.width(), _cash_val.height()) * 0.5
 	_rep_val.pos = Vector2(rep_x, val_y)
 	_xp_tag.pos = Vector2(rx, val_y + _cash_val.height() + sep * 0.5)
-	_wallet_tag.pos = Vector2(rx, _xp_tag.pos.y + ((_xp_tag.height() + sep * 0.25) if _xp_tag.text != "" else 0.0))
+	_income_tag.pos = Vector2(rx, _xp_tag.pos.y + ((_xp_tag.height() + sep * 0.25) if _xp_tag.text != "" else 0.0))
+	_wallet_tag.pos = Vector2(rx, _income_tag.pos.y + ((_income_tag.height() + sep * 0.25) if _income_tag.text != "" else 0.0))
 	var tags_end: float = (_wallet_tag.pos.y + _wallet_tag.height()) if _wallet_tag.text != "" else (_xp_tag.pos.y + _xp_tag.height())
 	rules.append(Rect2(rx, rewards_top - sep, col_w, HAIR_PX))
 	var rep_rule := Rect2(rep_x - sep * 2.0, rewards_top, HAIR_PX, _cash_caption.height() + sep * 0.5 + _cash_val.height())

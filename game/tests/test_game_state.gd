@@ -162,7 +162,7 @@ func test_upgrade_costs_and_max_level() -> void:
 	var spent: int = 0
 	for level: int in 5:
 		var cost: int = gs.upgrade_cost("engine", level)
-		check(cost == 800 * (level + 1), "engine level %d costs %d" % [level, cost])
+		check(cost == [800, 2260, 4160, 6400, 8940][level], "engine level %d costs %d" % [level, cost])
 		check(gs.upgrade(CarCatalog.STARTER, "engine"), "upgrade to level %d succeeds" % (level + 1))
 		spent += cost
 	check(gs.get_upgrade_level(CarCatalog.STARTER, "engine") == 5, "engine reaches max level 5")

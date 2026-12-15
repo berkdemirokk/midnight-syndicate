@@ -943,6 +943,7 @@ func _refresh_detail() -> void:
 			goal = I18n.t("pursuit.goal.survive") % [secs / 60, secs % 60]
 		_stat_row(_d_body, I18n.t("career.goal_label"), _value(goal))
 	var reward: Dictionary = EventCatalog.win_rewards(id)
+	reward["cash"] = GameState.win_cash(id)  # the pacing rule: slower than the multiplier, 40 percent on a 3-star replay
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
 	for part: Array in [[RaceHUD.money(int(reward["cash"])), MSTheme.GOLD], ["%s %s" % [RaceHUD.group_int(int(reward["rep"])), I18n.t("results.reward_rep")], MSTheme.TEXT]]:
@@ -950,6 +951,8 @@ func _refresh_detail() -> void:
 		fig.add_theme_font_size_override("font_size", MSTheme.px(REWARD_PX if part[1] == MSTheme.GOLD else VAL_PX))
 		pair.add_child(fig)
 	_stat_row(_d_body, I18n.t("event.win_reward"), pair)
+	if GameState.event_stars(id) >= GameState.MAX_STARS:
+		_d_body.add_child(_note(I18n.t("event.replay_pay"), MSTheme.MUTED))  # "REPLAY PAYS 40%": the cash above is already the replay rate
 	var pips := Pips.make(GameState.MAX_STARS, MSTheme.px(DETAIL_STAR_R), MSTheme.px(DETAIL_STAR_R * 2.4), MSTheme.GOLD)
 	pips.earned = GameState.event_stars(id)
 	_stat_row(_d_body, I18n.t("event.stars"), pips)
