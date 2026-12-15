@@ -99,6 +99,7 @@ const CHROME_ROUGHNESS: float = 0.08
 const GLASS_ROUGHNESS: float = 0.1  ## base; the streak map scales it to 0.06..0.1 so reflections break into streaks
 const GLASS_STREAK_SCALE: Vector3 = Vector3(1.5, 1.0, 1.5)  ## triplanar repeats per metre of the streak map (about 2 cm columns)
 const LENS_CELLS_PER_M: float = 25.0  ## one lens cell is 4 cm
+const LENS_CELLS_FINE_PER_M: float = 70.0
 const LENS_CELL_CORE: float = 1.0  ## emission share at the middle of a cell: the core stays past the tonemap knee (hot), the edges and joints do not, so the structure survives. The albedo is dark (LENS_ALBEDO): a white lamp mesh lit by the garage washed the cells out
 const LENS_CELL_EDGE: float = 0.35
 const LENS_ALBEDO: Color = Color(0.1, 0.1, 0.1)
@@ -229,7 +230,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			var mat: StandardMaterial3D
 			if nm == "M_Tire" and String(mi.name).begins_with("wheel"):
 				# per wheel size: the tyre picture is projected along the axle and must span one tyre diameter
-				var own_tint: bool = car_id == "noctra_sable" or car_id == "kestrel_vanta"  # the Lumessa starts in front of the player in nearly every race: its tyres were black discs without a tread
+				var own_tint: bool = car_id == "noctra_sable" or car_id == "kestrel_vanta" or car_id == "kestrel_lynx"  # the Lumessa starts in front of the player in nearly every race: its tyres were black discs without a tread
 				var key: String = "M_Tire:%.2f%s" % [mi.mesh.get_aabb().size.y, "#kagero" if own_tint else ""]
 				if not _shared.has(key):
 					_shared[key] = _tyre_photo(_build(nm, src, paint, finish), mi.mesh.get_aabb().size.y)
@@ -305,6 +306,9 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var under_glass: bool = car_id == "bosfor_yildirim" and nm == "M_LightFront"
 				if under_glass:
 					slot += "#under_glass"
+				var fine_cells: bool = car_id == "noctra_sable" and nm == "M_LightFront"  # its corner strips are 4 cm wide: one 4 cm cell was a white slab, 1.4 cm cells make an LED row
+				if fine_cells:
+					slot += "#fine"
 				var chrome_satin: bool = nm == "M_Chrome" and CHROME_SATIN_CARS.has(car_id)
 				if chrome_satin:
 					slot = "M_ChromeSteel"
@@ -319,6 +323,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 					if sill_trim:
 						mat.roughness = 0.8
 						mat.metallic_specular = 0.16
+					if fine_cells:
+						mat.uv1_scale = Vector3.ONE * LENS_CELLS_FINE_PER_M
 					if chrome_satin:
 						mat.resource_name = "M_ChromeSteel"
 						mat.vertex_color_use_as_albedo = false
