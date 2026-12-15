@@ -70,8 +70,10 @@ const CYC_FACE: Vector3 = Vector3(0.616, 0.0, 0.788)
 const CYC_POS: Vector3 = Vector3(-5.6, 3.2, -12.2)
 
 var quality: String = "full"
+var autoshow: bool = true  ## false: _ready builds the room only; the owner calls show_car() when it wants the car (the menu loads it a frame later)
 var car: Node3D = null
 var car_id: String = ""
+var _car_look: String = ""  ## paint, rims and finish of the car on the stage: the same look is not built again
 var camera: Camera3D
 var floor_material: ShaderMaterial
 var planar: Node = null
@@ -146,7 +148,8 @@ func _ready() -> void:
 	camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
 	add_child(camera)
 	camera.current = true
-	show_car(CarCatalog.race_car_id())
+	if autoshow:
+		show_car(CarCatalog.race_car_id())
 	_update_camera(0.0)
 
 
@@ -163,6 +166,12 @@ func _process(delta: float) -> void:
 		_yaw_off = lerpf(_yaw_off, 0.0, k)
 		_pitch_off = lerpf(_pitch_off, 0.0, k)
 	_update_camera(delta)
+
+
+## The stage comes back into a new menu: the camera flies in again, as it does on a fresh stage.
+func replay_intro() -> void:
+	_intro = 0.0
+	_update_camera(0.0)
 
 
 ## Drag from the menu's orbit area, in screen pixels.
@@ -212,21 +221,27 @@ func _update_camera(_delta: float) -> void:
 	camera.look_at(TARGET, Vector3.UP)
 
 
-## Swaps the car on the stage to `id` with the player's saved paint and rims.
+## Swaps the car on the stage to `id` with the player's saved paint and rims. The car already standing there in that
+## look stays (the menu comes back from the garage with the same car most of the time).
 func show_car(id: String) -> void:
+	var setup: Dictionary = GameState.get_setup(id)
+	var look: String = id + str(setup["rim_color"]) + str(BrandPaint.for_car(id)) + str(GameState.get_paint_finish(id))
+	if car != null and is_instance_valid(car) and look == _car_look:
+		return
 	if car != null:
 		car.queue_free()
 		car = null
 	car_id = id
+	_car_look = ""
 	var path: String = CarCatalog.scene_path(id)
 	if not ResourceLoader.exists(path):
 		return
-	var packed: PackedScene = load(path) as PackedScene
+	var packed: PackedScene = Router.hold_car(path)  # kept: the garage and the next menu visit use it again
 	if packed == null:
 		return
+	_car_look = look
 	var node: Node = packed.instantiate()
 	car = node as Node3D
-	var setup: Dictionary = GameState.get_setup(id)
 	if node is CarLod:
 		(node as CarLod).force_lod0 = quality == "full"
 		(node as CarLod).paint_colour = BrandPaint.for_car(id)  # the player's paint, else the maker's
@@ -249,6 +264,7 @@ func show_car(id: String) -> void:
 ## red wash. The garage passes spots false: it lights the car with its own directional key and fill.
 ## Returns {"env", "floor_material", "planar", "floor"}. Every node is added to `parent`.
 static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool = true, decor: bool = true) -> Dictionary:
+	Router.hold(SHOWROOM_SET.FLOOR_SHADER)  # the shader stays for the session: the next studio does not compile it again
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = BG
@@ -353,4 +369,4 @@ static func _spot(parent: Node3D, pos: Vector3, colour: Color, energy: float, an
 ## dark ceiling), Poly Haven "Studio Small 08" (CC0). Replaces the painted strip panorama: real softbox shapes in the
 ## clear coat are what makes the body read as car paint and not plastic. `small` is kept for the callers.
 static func studio_pano(_small: bool = false) -> Texture2D:
-	return load(STUDIO_HDRI) as Texture2D
+	return Router.hold(STUDIO_HDRI) as Texture2D
