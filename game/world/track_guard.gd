@@ -22,7 +22,7 @@ const ABOVE_M: float = 1.6  ## wall top above the line height (a jump over it is
 const SMOOTH_WINDOW: int = 1
 
 
-const GUARD_DELAY_FRAMES: int = 2  ## physics frames build_soon waits after the one the colliders need
+const GUARD_DELAY_FRAMES: int = 2  ## physics frames build_soon waits after the one the colliders need, on a spread build only (a plain build and the tests that read the wall stay at one frame)
 
 
 ## Builds the wall a physics frame after the track is ready (the ray tests below need its colliders in the physics space), plus GUARD_DELAY_FRAMES.
@@ -30,7 +30,7 @@ static func build_soon(track: Track) -> void:
 	if not track.is_inside_tree():
 		return
 	await track.get_tree().physics_frame
-	for _i: int in GUARD_DELAY_FRAMES:  # RoadsideNear plans on the first of these frames: the two scans (about 70 and 30 ms) get a frame each
+	for _i: int in (GUARD_DELAY_FRAMES if track is CityBuilder and (track as CityBuilder).spread_build else 0):  # RoadsideNear plans on the first of these frames: the two scans (about 70 and 30 ms) get a frame each
 		if not is_instance_valid(track) or not track.is_inside_tree():
 			return
 		await track.get_tree().physics_frame
