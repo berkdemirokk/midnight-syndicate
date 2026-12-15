@@ -6,7 +6,7 @@ extends Node3D
 ## Puff count follows Settings particle_amount_scale.
 
 const FADE_S: float = 2.4  ## owner reference: drift smoke trails the car as a thick cloud (was 1.6)
-const PUFF_COLOR: Color = Color(0.9, 0.91, 0.94, 1.0)  ## 0.78-0.84 grey melted into the sunlit asphalt (fx_feel day 2026-12-08)
+const PUFF_COLOR: Color = Color(0.84, 0.86, 0.92, 1.0)  ## 0.78-0.84 grey melted into the sunlit asphalt (fx_feel day 2026-12-08)
 const PUFF_PEAK_ALPHA: float = 0.3
 const MAX_DRIFT_MS: float = 4.0  ## sideways puff speed cap
 const MAX_WIND_MS: float = 2.5  ## trail speed cap (8 before CARRY: the puffs left the frame at once)
@@ -59,14 +59,16 @@ func _ready() -> void:
 	mat.metallic_specular = 0.0
 	## A dim self-light floor so the grey stays readable on the night road; lit shading still gives the form.
 	mat.emission_enabled = true
-	mat.emission = Color(0.45, 0.47, 0.5, 1.0)
-	mat.emission_energy_multiplier = 0.4
+	## Round 2 (2026-12-15): 0.4 of a neutral grey painted every puff beige-white whatever the light around it. A cool, much
+	## smaller floor: in shade and at night the puff takes the colour of the light that falls on it, in the sun it stays warm.
+	mat.emission = Color(0.5, 0.54, 0.62, 1.0)
+	mat.emission_energy_multiplier = 0.12
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 	mat.distance_fade_min_distance = 2.5  ## fully transparent inside this distance (test_smoke_gate: no smoke on the lens)
 	mat.distance_fade_max_distance = 3.5  ## fully opaque beyond this distance. Was 6 m: the chase camera sits 5-6 m behind
 	## the rear wheels and the trail drifts toward it, so the whole drift cloud was half faded (fx_feel day 2026-12-08)
 	mat.proximity_fade_enabled = true  ## puffs melt into the road instead of being cut by it
-	mat.proximity_fade_distance = 0.45
+	mat.proximity_fade_distance = 0.8  # 0.45 left a hard cut where a puff met the road or a car
 	var ramp_g := Gradient.new()  ## dense at the wheel, thin and long-lived later
 	ramp_g.offsets = PackedFloat32Array([0.0, 0.1, 0.45, 1.0])
 	ramp_g.colors = PackedColorArray([

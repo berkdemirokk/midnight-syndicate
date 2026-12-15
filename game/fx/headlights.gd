@@ -70,7 +70,7 @@ func _ready() -> void:
 		_pool.name = "BeamPool"
 		_pool.position.z = -BEAM[0]
 		_pool.scale = Vector3(BEAM[1], 1.0, BEAM[1] * BEAM[2]) / Vector3(POOL_RADIUS_M, 1.0, POOL_RADIUS_M)
-		(_pool.material_override as ShaderMaterial).set_shader_parameter("strength", BEAM[3])
+		(_pool.material_override as ShaderMaterial).set_shader_parameter("strength", BEAM[3] * float(look.get("pool", 1.0)))  # a track may ask for a stronger road pool (Bogaz: the dark quay road)
 		(_pool.material_override as ShaderMaterial).set_shader_parameter("depth_pull_m", BEAM[4])
 	set_on(false)
 

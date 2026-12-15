@@ -68,7 +68,7 @@ const ROAD_TONE: Dictionary = {
 	# glint held down (road_lamp_glint) and the stone kept in the damp parts (road_damp_albedo) in their night rows.
 	# Bogaz Low 0.3185 -> 0.9: the 0.3185 answered the old flood lamps (a brown sheet); under the inverse-square lamps it left
 	# the road beside the car at 7,10,17 of 255 with no grain. Still under the Medium/High row, so the Low sheen stays doubled.
-	"night": {"high_medium": {"default": 1.0, "istanbul_bogaz": 2.5, "istanbul_maslak": 4.0, "istanbul_dolapdere": 3.0, "istanbul_yildirim": 3.0, "istanbul_nisantasi": 2.5, "istanbul_galata": 2.5}, "low": {"default": 1.0, "istanbul_bogaz": 0.9, "istanbul_galata": 0.8, "istanbul_nisantasi": 0.25, "istanbul_maslak": 0.6}},
+	"night": {"high_medium": {"default": 1.0, "istanbul_bogaz": 2.5, "istanbul_maslak": 4.0, "istanbul_dolapdere": 3.0, "istanbul_yildirim": 3.0, "istanbul_nisantasi": 2.0, "istanbul_galata": 2.5}, "low": {"default": 1.0, "istanbul_bogaz": 0.9, "istanbul_galata": 0.8, "istanbul_nisantasi": 0.25, "istanbul_maslak": 0.6}},
 }
 ## Painted markings (M_RoadPaint): sRGB grey per hour. Night is not listed: it keeps the authored value
 ## (WorldMaterialTuning.road_paint_albedo, 0.42), which by day sat at or below the asphalt, so the lines vanished.
@@ -100,6 +100,21 @@ const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color
 	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
 	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
+## Warm dusk for the canyon streets that only show a sliver of sky (Maslak, Dolapdere; round 2 2026-12-15): the grey-beige
+## STREET_SUNSET_SKY read as an overcast afternoon. A gradient from a gold horizon through peach to a dusk blue overhead.
+const DUSK_STREET_SKY: Dictionary = {"zenith_colour": Color(0.40, 0.42, 0.58), "horizon_colour": Color(0.97, 0.72, 0.42), "ground_colour": Color(0.25, 0.22, 0.24),
+	"sun_colour": Color(1.0, 0.80, 0.52), "halo_energy": 0.25, "halo_power": 18.0, "band_energy": 0.0,
+	"sunside_colour": Color(0.92, 0.62, 0.36), "sunside_low": Color(0.92, 0.52, 0.24), "sunside_top": Color(0.90, 0.72, 0.52),
+	"sunside_amount": 0.6, "sunside_width": 1.5, "sunside_height": 0.5,
+	"haze_colour": Color(0.96, 0.72, 0.44), "haze_amount": 0.55, "haze_height": 0.8,
+	"cloud_cover": 0.3, "cloud_lit": Color(1.0, 0.78, 0.56), "cloud_shade": Color(0.58, 0.50, 0.58), "cloud_sun_add": 0.12}
+## Dolapdere shows a wider strip of sky: the gradient turns to dusk blue higher up.
+const DUSK_OPEN_SKY: Dictionary = {"zenith_colour": Color(0.30, 0.38, 0.66), "horizon_colour": Color(0.97, 0.70, 0.44), "ground_colour": Color(0.25, 0.22, 0.24),
+	"sun_colour": Color(1.0, 0.80, 0.52), "halo_energy": 0.25, "halo_power": 18.0, "band_energy": 0.0,
+	"sunside_colour": Color(0.92, 0.62, 0.36), "sunside_low": Color(0.92, 0.52, 0.24), "sunside_top": Color(0.90, 0.72, 0.52),
+	"sunside_amount": 0.35, "sunside_width": 1.5, "sunside_height": 0.5,
+	"haze_colour": Color(0.96, 0.72, 0.44), "haze_amount": 0.4, "haze_height": 0.3,
+	"cloud_cover": 0.3, "cloud_lit": Color(1.0, 0.78, 0.56), "cloud_shade": Color(0.58, 0.50, 0.58), "cloud_sun_add": 0.12}
 ## Nisantasi: STREET_SUNSET with the sun turned behind the start straight (azimuth 172: 100 stood square to the street, so the
 ## whole boulevard lay in shade and read brown) and a brighter exposure under its tree crowns.
 const NISANTASI_SUNSET: Dictionary = {"sun_elevation_deg": 21.0, "sun_azimuth_deg": 172.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.8,
@@ -110,13 +125,21 @@ const NISANTASI_SUNSET: Dictionary = {"sun_elevation_deg": 21.0, "sun_azimuth_de
 	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
 	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
 ## Maslak: STREET_SUNSET under its own sun height and asphalt grain; the stock orange sun and x1.2 saturation browned the glass towers.
-const MASLAK_SUNSET: Dictionary = {"sun_elevation_deg": 22.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.2,
+const MASLAK_SUNSET: Dictionary = {"sun_elevation_deg": 14.0, "sun_azimuth_deg": 165.0, "sun_color": Color(1.0, 0.76, 0.5), "sun_energy": 3.2,
 	"ambient_energy": 2.1, "ambient_sky_mix": 0.3, "ambient_color": Color(0.74, 0.76, 0.83),
 	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
 	"exposure": 1.28, "tonemap_white": 5.0, "grade_contrast": 1.02, "grade_saturation": 0.98, "glow_bloom": 0.03,
 	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
 	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2, "road_tile_scale": 0.7,
-	"window_scale": 0.3, "neon_scale": 0.3, "sky": STREET_SUNSET_SKY}
+	"window_scale": 0.3, "neon_scale": 0.3, "sky": DUSK_STREET_SKY}
+## Dolapdere sunset (round 2 2026-12-15): STREET_SUNSET under a lower sun from behind-right and the warm dusk sky; the beige haze had no sun, no gradient.
+const DOLAPDERE_SUNSET: Dictionary = {"sun_elevation_deg": 13.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.80, 0.60), "sun_energy": 2.9,
+	"ambient_energy": 2.1, "ambient_sky_mix": 0.3, "ambient_color": Color(0.74, 0.76, 0.83),
+	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
+	"exposure": 1.2, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 0.98, "glow_bloom": 0.03,
+	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
+	"road_desat": 0.85, "road_dry_cast": Vector3(1.05, 1.0, 0.86), "road_sun_neutral": 1.2,
+	"window_scale": 0.3, "neon_scale": 0.3, "sky": DUSK_OPEN_SKY}
 ## Taksim sunset (feel pass 2026-12-08, owner: bright and open, not a dark canyon): the sun high enough to light the street floor
 ## between the 25 m fronts. The setts sit darker: the old pale brown sheet carried a white blob under each lamp.
 ## Evening pass (2026-12-14): azimuth 100 stood square to the avenue and left both fronts and the road in shade; from behind (150) the
@@ -204,7 +227,7 @@ const TRACK_HOURS: Dictionary = {
 			# Lamp pools on the road (pass 3): the inverse-square heads lit a 4 m spot each and left the lanes between them at
 			# 20 of 255. Decay 1.6 and nearly the built range (17 m, still under it: the light budget was counted there) reach the far lane (about 2.3 times the light 9 m out, 1.3 times on the
 			# wall 3 m behind the post); the heads are warm white (about 3300 K), not the kit's sodium orange.
-			"headlights": {"energy": 0.35, "range_m": 26.0, "cone_deg": 24.0, "edge": 1.8, "color": Color(1.0, 0.9, 0.74)},  # stock 40 a lamp over 32 degrees: a white disc on the damp road in the chase view
+			"headlights": {"energy": 0.9, "range_m": 34.0, "cone_deg": 24.0, "edge": 1.6, "pool": 2.6, "color": Color(1.0, 0.9, 0.74)},  # stock 40 a lamp over 32 degrees: a white disc on the damp road in the chase view
 			"lamp_energy_scale": 2.6, "lamp_attenuation": 1.6, "lamp_range_scale": 0.95, "lamp_tint": Color(1.0, 0.85, 0.68), "lamp_pool_scale": 0.5, "lamp_pool_radius_m": 6.5, "road_sheen": 0.65,
 			# Keep the quay lamps crisp in puddles but scatter them across damp aggregate.
 			# Final production (2026-12-14): the road was a black mirror. The damp film keeps over half of the albedo (0.3) and is
@@ -232,14 +255,14 @@ const TRACK_HOURS: Dictionary = {
 	# road_lamp_glint 0.25, road_lamp_rough_min 0.42, road_wet_ripple 0.5 -> 0.15 (2026-12-14): the shop lights next to the car drew one
 	# clipped white streak on the wet setts and the moon a blue-white disc that the ripple cut into zebra lines (road_moon_glint 0.2).
 	# road_damp_albedo 0.8: with those blobs gone the setts between the reflections were black; now the stone itself shows.
-	"istanbul_taksim": {"night": {"road_lamp_glint": 0.25, "road_lamp_rough_min": 0.42, "road_moon_glint": 0.2, "road_damp_albedo": 0.8, "headlights": {"energy": 0.55, "range_m": 24.0, "cone_deg": 28.0, "edge": 1.5, "color": Color(1.0, 0.9, 0.74)}, "road_specular": 0.4, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "exposure": 0.92, "grade_contrast": 1.12, "grade_saturation": 1.04, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.15,
+	"istanbul_taksim": {"night": {"road_lamp_glint": 0.25, "road_lamp_rough_min": 0.42, "road_moon_glint": 0.2, "road_damp_albedo": 0.8, "headlights": {"energy": 0.55, "range_m": 24.0, "cone_deg": 28.0, "edge": 1.5, "color": Color(1.0, 0.9, 0.74)}, "road_specular": 0.4, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "exposure": 0.92, "grade_contrast": 1.12, "grade_saturation": 1.04, "road_streak_length": 0.5, "road_streak_saturation": 1.6, "road_streak_gain": 1.2, "road_streak_threshold": 0.76, "road_puddle_variety": 0.3, "road_wet_ripple": 0.15,
 		# 2026-12-14: the moonlit night of Galata; before it (ambient 0.4 of the track's own night) the setts beside the car were pure black.
 		"night_env": true, "sun_elevation_deg": 30.0, "sun_azimuth_deg": 180.0, "sun_color": Color(0.56, 0.66, 0.85), "sun_energy": 0.9,
 		"ambient_color": Color(0.15, 0.16, 0.22), "ambient_energy": 2.4, "glow_threshold": 1.0, "fog_color": Color(0.063, 0.102, 0.18),
 		"night_sky": {"zenith_colour": Color(0.02, 0.035, 0.13), "horizon_colour": Color(0.07, 0.1, 0.22), "glow_colour": Color(0.22, 0.14, 0.1), "glow_height": 0.05,
-			"cloud_cover": 0.3, "cloud_dark": Color(0.1, 0.13, 0.25), "cloud_lit": Color(0.17, 0.21, 0.36), "lining_energy": 0.3}}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.1, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.12, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
+			"cloud_cover": 0.3, "cloud_dark": Color(0.1, 0.13, 0.25), "cloud_lit": Color(0.17, 0.21, 0.36), "lining_energy": 0.3}}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.5, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.0, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
 		"sunset": TAKSIM_SUNSET},
-	"istanbul_nisantasi": {"night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "road_streak_break": 0.85, "road_reflection": 1.3, "road_damp_reflect": 0.55, "road_specular": 1.0, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 0.6, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6,
+	"istanbul_nisantasi": {"night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "road_streak_break": 0.85, "road_reflection": 0.9, "road_damp_reflect": 0.55, "road_specular": 0.5, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 0.6, "road_streak_threshold": 0.76, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6,
 		# Wet Low road (round 3, 2026-12-11, nisantasi_night_low: dry brown asphalt; concept 05 is dark wet asphalt with red and warm
 		# reflections): ROAD_TONE low 0.25 (fix round, 0.4 still read brown) under the 1.0 row darkens the lamp-lit binder and doubles the sheen, the baked road lamp pools
 		# (CityBuilder LampPools_*, an additive brown sheet at each kerb) drop to a third, a wetter damp film, a full specular for the lamp
@@ -296,7 +319,7 @@ const TRACK_HOURS: Dictionary = {
 		# Final production (2026-12-14): a smaller, weaker, warmer beam (the stock one was a white disc on the wet setts) and
 		# saturation 1.0 -> 0.92 (the lit fronts read orange). Streak gain 1.4 -> 0.7: without the disc over them the long
 		# streaks of the small lights showed as thin bright lines across the setts.
-		"headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "grade_saturation": 0.92, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 0.7, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3,
+		"headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "grade_saturation": 0.92, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 0.7, "road_streak_threshold": 0.76, "road_puddle_variety": 0.3, "road_wet_ripple": 0.3,
 		# Night sky (round 3, 2026-12-11, galata_night_low: a bright mid-blue sky over the tower; concept 02 is a deep blue-black night
 		# with a glow only on the horizon). night_env swaps in the moon sky; the rest repeats the track's own night (ambient, glow
 		# threshold, fog colour, moon colour and energy) so only the sky changes. The moon stands behind the chase camera.
@@ -310,7 +333,7 @@ const TRACK_HOURS: Dictionary = {
 	# Dolapdere night (2026-12-08 lead merge): the hero pass grade (ambient 0.3, exposure 0.86) + the Yildirim anti-column wet settings (mirror 0.55, vertical streak off)
 	# Feel-first (2026-12-08, owner after the iPhone test: open streets, not dark canyons): ambient 0.3 -> 0.42, exposure 0.86 -> 0.92 so the
 	# facades read as buildings, not one black mass on the phone; the wet-road values stay as they were.
-	"istanbul_dolapdere": {"night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "road_specular": 0.4, "exposure": 0.92, "grade_contrast": 1.1, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 0.5, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5,
+	"istanbul_dolapdere": {"night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "road_specular": 0.4, "exposure": 0.92, "grade_contrast": 1.1, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 0.5, "road_streak_threshold": 0.76, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5,
 		# Final production (2026-12-14, finding L1): the right half of the road was a black mirror. The moonlit night of Maslak lights it.
 		"night_env": true, "sun_elevation_deg": 30.0, "sun_azimuth_deg": 180.0, "sun_color": Color(0.56, 0.66, 0.85), "sun_energy": 0.8,
 		"ambient_color": Color(0.15, 0.17, 0.24), "ambient_energy": 2.8, "glow_threshold": 1.3, "fog_color": Color(0.063, 0.102, 0.18),
@@ -322,7 +345,7 @@ const TRACK_HOURS: Dictionary = {
 			"ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.6, "grade_contrast": 1.03, "grade_saturation": 1.15, "fog_density": 0.22, "fog_color": Color(0.6, 0.72, 0.86),  # rc-districts 2026-12-12: 0.4 fog and a warm-grey horizon read as a purple smog sky; clear blue-grey now
 			"sky": {"zenith_colour": Color(0.08, 0.30, 0.70), "horizon_colour": Color(0.55, 0.70, 0.86), "cloud_cover": 0.35,
 				"haze_colour": Color(0.74, 0.82, 0.9), "haze_amount": 0.22}},
-		"sunset": STREET_SUNSET},
+		"sunset": DOLAPDERE_SUNSET},
 	# Yildirim night only (final pass, 2026-12-08): the narrow street's lit shop fronts still mirrored as vertical columns on the left half (p10 sbs_night_high):
 	# mirror 1.3 -> 0.55, vertical streak kernel 1.0 -> 0.0 (the round 12-tap disk: a soft glow, no columns), bold streak 0.6/1.4 -> 0.4/1.0
 	"istanbul_yildirim": {"night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "road_streak_break": 0.85, "road_reflection": 0.55, "road_vertical_streak": 0.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_streak_length": 0.4, "road_streak_saturation": 1.6, "road_streak_gain": 0.4, "road_streak_threshold": 0.62, "road_puddle_variety": 0.3, "road_wet_ripple": 0.5,
@@ -1045,6 +1068,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("wet_ripple", road_wet_ripple)
 				sm.set_shader_parameter("surface_detail", 0.0 if setts else road_surface_detail)
 				sm.set_shader_parameter("streak_gain", road_streak_gain)
+				sm.set_shader_parameter("streak_two_reads", Settings.get_preset_id() == "high")
 				sm.set_shader_parameter("streak_threshold", road_streak_threshold)
 				sm.set_shader_parameter("streak_break", road_streak_break)
 			PAVING_SHADER:

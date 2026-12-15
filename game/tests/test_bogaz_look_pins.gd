@@ -43,10 +43,10 @@ class FakeRace:
 
 func test_track_headlights_rows() -> void:
 	var night: Dictionary = TimeOfDay.track_headlights(BOGAZ, "night")
-	check(is_equal_approx(float(night.get("energy", -1.0)), 0.35), "Bogaz night beam: 35 % of the stock energy")
-	check(is_equal_approx(float(night.get("range_m", -1.0)), 26.0), "Bogaz night beam: 26 m")
+	check(is_equal_approx(float(night.get("energy", -1.0)), 0.9), "Bogaz night beam: 90 % of the stock energy (R4-LIG-05: 35 % left the road ahead at ambient level)")
+	check(is_equal_approx(float(night.get("range_m", -1.0)), 34.0), "Bogaz night beam: 34 m")
 	check(is_equal_approx(float(night.get("cone_deg", -1.0)), 24.0), "Bogaz night beam: 24 degrees")
-	check(is_equal_approx(float(night.get("edge", -1.0)), 1.8), "Bogaz night beam: edge 1.8")
+	check(is_equal_approx(float(night.get("edge", -1.0)), 1.6), "Bogaz night beam: edge 1.6")
 	check((night.get("color", Color.BLACK) as Color).is_equal_approx(Color(1.0, 0.9, 0.74)), "Bogaz night beam: warm white")
 	check(is_equal_approx(float(TimeOfDay.track_headlights(BOGAZ, "sunset").get("energy", -1.0)), 0.07), "Bogaz sunset beam: 7 %")
 	check(TimeOfDay.track_headlights(BOGAZ, "day").is_empty(), "Bogaz day: the stock beam")
@@ -87,7 +87,7 @@ func test_beam_per_track() -> void:
 	var stock: Array = _beam("", "night")
 	check(stock.size() == 4 and is_equal_approx(stock[0], 80.0) and is_equal_approx(stock[1], 22.0) and is_equal_approx(stock[2], 40.0), "no race: the stock merged beam 80 / 22 m / 40 degrees, got %s" % str(stock))
 	var night: Array = _beam(BOGAZ, "night")
-	check(night.size() == 4 and is_equal_approx(night[0], 28.0) and is_equal_approx(night[1], 26.0) and is_equal_approx(night[2], 30.0), "Bogaz night: 28 / 26 m / 30 degrees, got %s" % str(night))
+	check(night.size() == 4 and is_equal_approx(night[0], 72.0) and is_equal_approx(night[1], 34.0) and is_equal_approx(night[2], 30.0), "Bogaz night: 72 / 34 m / 30 degrees, got %s" % str(night))
 	var sunset: Array = _beam(BOGAZ, "sunset")
 	check(sunset.size() == 4 and is_equal_approx(sunset[0], 5.6), "Bogaz sunset: 5.6, got %s" % str(sunset))
 	var maslak: Array = _beam(MASLAK, "night")
