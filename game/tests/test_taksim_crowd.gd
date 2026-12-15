@@ -207,3 +207,42 @@ func test_cafe_terraces_clear() -> void:
 	metric("taksim_people_in_terraces", inside)
 	check(inside == 0, "%d people stand among the cafe tables" % inside)
 	await cleanup([track])
+
+
+## 2026-12-15 perf lane: the crowd built over many frames (CityBuilder.spread_build, what RaceScene does on a screen) is the same
+## crowd as the one built in a single piece: the same people, at the same transforms with the same card data.
+func test_spread_crowd_equals_plain() -> void:
+	var plain: Dictionary = await _crowd_signature(false)
+	var spread: Dictionary = await _crowd_signature(true)
+	metric("taksim_crowd_spread_frames", spread["frames"])
+	check(int(plain["people"]) > 300, "plain build placed only %d people" % int(plain["people"]))
+	check(int(spread["frames"]) > 5, "the spread build took %d frames: it was not given back" % int(spread["frames"]))
+	check(plain["people"] == spread["people"], "people %d (plain) vs %d (spread)" % [plain["people"], spread["people"]])
+	check(plain["chunks"] == spread["chunks"], "chunks %d vs %d" % [plain["chunks"], spread["chunks"]])
+	check(plain["hash"] == spread["hash"], "the transform hash differs: %d vs %d" % [plain["hash"], spread["hash"]])
+
+
+func _crowd_signature(spread: bool) -> Dictionary:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	track.set("time_of_day", "night")
+	if spread:
+		(track as CityBuilder).spread_build = true
+	add(track)
+	var crowd: Node = track.get_node("Crowd")
+	var n: int = 0
+	while int(crowd.chunks) == 0 and n < 3000:  # chunks is set when the last chunk is placed
+		await tree.process_frame
+		n += 1
+	var lines: PackedStringArray = PackedStringArray()
+	for rec: Array in crowd.placed:
+		var xf: Transform3D = rec[0]
+		var c: Color = rec[1]
+		lines.append("%d,%d,%d|%d,%d,%d|%d,%d,%d|%d,%d,%d|%d,%d,%d,%d" % [
+			roundi(xf.origin.x * 1000.0), roundi(xf.origin.y * 1000.0), roundi(xf.origin.z * 1000.0),
+			roundi(xf.basis.x.x * 1000.0), roundi(xf.basis.x.y * 1000.0), roundi(xf.basis.x.z * 1000.0),
+			roundi(xf.basis.z.x * 1000.0), roundi(xf.basis.z.y * 1000.0), roundi(xf.basis.z.z * 1000.0),
+			roundi(xf.basis.y.x * 1000.0), roundi(xf.basis.y.y * 1000.0), roundi(xf.basis.y.z * 1000.0),
+			roundi(c.r * 1000.0), roundi(c.g * 1000.0), roundi(c.b * 1000.0), roundi(c.a * 1000.0)])
+	var out: Dictionary = {"people": int(crowd.people), "chunks": int(crowd.chunks), "frames": n, "hash": "\n".join(lines).hash()}
+	await cleanup([track])
+	return out

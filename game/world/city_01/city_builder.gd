@@ -316,6 +316,7 @@ var _slice_t0: int = 0
 var _build_aborted: bool = false
 const HELPER_BUDGET_US: int = 30000  ## spread build: helper work per frame, after the build (build_pending)
 var _helper_ledger: Array[Array] = [[-1, 0, 0], [-1, 0, 0]]
+var helper_holds: int = 0  ## spread build: helpers that must finish before the next one starts (the Nisantasi kit, which the Taksim dressing reads); see when_due
 
 
 func _ready() -> void:
@@ -448,8 +449,19 @@ static func when_due(track: CityBuilder) -> void:
 		await track.built
 	if is_instance_valid(track) and track.is_inside_tree():
 		await track.get_tree().process_frame
-	while is_instance_valid(track) and track.is_inside_tree() and track._over_budget(Engine.get_process_frames(), 1):
+	while is_instance_valid(track) and track.is_inside_tree() and (track.helper_holds > 0 or track._over_budget(Engine.get_process_frames(), 1)):
 		await track.get_tree().process_frame
+
+
+## Yield point of a helper node (a direct child of the track) inside a long loop: `await CityBuilder.helper_pause(self)`.
+## Gives the frame back once this frame's helper work used up HELPER_BUDGET_US, so one helper no longer takes 300 to
+## 2800 ms in one piece. Never suspends in a plain build or on a node that is not under a spread-built track.
+static func helper_pause(node: Node) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build or not node.is_inside_tree():
+		return
+	if track._over_budget(Engine.get_process_frames(), 1):
+		await node.get_tree().process_frame
 
 
 ## Helper ledger of one frame (kind 0 physics frames, 1 process frames): the time since the previous ask is charged to the
@@ -2059,7 +2071,9 @@ func _parked_range(mmi: MultiMeshInstance3D, begin_m: float, end_m: float) -> vo
 func _build_roadside(inst: Array) -> void:
 	if not roadside_enabled or _c_pos.is_empty():
 		return
-	roadside = RoadsideRhythm.build(self, Settings.get_preset_id(), inst)
+	roadside = await RoadsideRhythm.build(self, Settings.get_preset_id(), inst, _slice)
+	if _build_aborted:
+		return
 	stats["roadside_counts"] = roadside.counts.duplicate()
 	print("CityBuilder: roadside %s" % [roadside.counts])
 
@@ -2277,7 +2291,11 @@ func _build_lights(raw: Array, inst: Array) -> void:
 	for i: int in light_volumes.size():
 		if not bool(vols["soft"][i]):
 			light_volumes_hard.append(light_volumes[i])
-	var report: Dictionary = CityLights.budget(lights, light_volumes, vols["names"], vols["soft"])
+	var report: Dictionary
+	if spread_build:  # 100-250 ms of pure arithmetic: a worker thread, the frames go on meanwhile
+		report = await CityLights.budget_threaded(get_tree(), lights, light_volumes, vols["names"], vols["soft"])
+	else:
+		report = CityLights.budget(lights, light_volumes, vols["names"], vols["soft"])
 	if await _slice():
 		return
 	var keep: Array = report["keep"]

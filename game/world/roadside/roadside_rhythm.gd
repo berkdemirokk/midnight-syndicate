@@ -32,21 +32,26 @@ var counts: Dictionary = {}
 var records: Array[Dictionary] = []  ## {kind, s, side, xf (builder space)}
 var rejected_cross: int = 0  ## spots dropped because another stretch of the circuit runs (or crosses) there
 var _grid: Dictionary = {}  ## Vector2i -> PackedInt32Array of centreline sample indices
+var _stopped: bool = false  ## the spread build was stopped (the track left the tree) while this was running
 
 
 ## Builds the references under builder._geo (call after the parked cars, before the lights). Returns the planner.
-static func build(builder: CityBuilder, preset_id: String, inst: Array) -> RoadsideRhythm:
+## slice: the builder's _slice (a spread build gives the frame back in plan and emit; it returns true when the build must stop),
+## invalid in a plain build and in tests, which stay in one piece.
+static func build(builder: CityBuilder, preset_id: String, inst: Array, slice: Callable = Callable()) -> RoadsideRhythm:
 	var r := RoadsideRhythm.new()
 	if "--no-roadside" in OS.get_cmdline_user_args():  # A/B cost runs
 		return r
-	r.plan(builder, inst)
-	r.emit(builder, preset_id)
+	await r.plan(builder, inst, slice)
+	if r._stopped:
+		return r
+	await r.emit(builder, preset_id, slice)
 	return r
 
 
 ## Chooses every spot. builder is a CityBuilder with its corridor loaded (the _c_* arrays and the fit helpers).
 ## inst: the layout instances (its furniture and lamps are kept clear of, as the street dressing does).
-func plan(b: CityBuilder, inst: Array = []) -> void:
+func plan(b: CityBuilder, inst: Array = [], slice: Callable = Callable()) -> void:
 	counts = {"bollard": 0, "delineator": 0}
 	records.clear()
 	var n: int = b._c_pos.size()
@@ -64,11 +69,15 @@ func plan(b: CityBuilder, inst: Array = []) -> void:
 		if not _grid.has(cell):
 			_grid[cell] = PackedInt32Array()
 		(_grid[cell] as PackedInt32Array).append(k)
+		if (k & 127) == 0 and await _give_back(slice):
+			return
 	# 1. Outside of every bend tighter than CORNER_RADIUS_M: side per sample (0 = none).
 	var outside: PackedInt32Array = PackedInt32Array()
 	outside.resize(n)
 	for i: int in n:
 		outside[i] = _outside_side(b, i)
+		if (i & 127) == 0 and await _give_back(slice):
+			return
 	# Drop runs shorter than MIN_RUN posts on each side.
 	var post_step: int = maxi(1, roundi(float(KINDS["delineator"]["step_m"]) / spacing))
 	for side: int in [-1, 1]:
@@ -91,6 +100,8 @@ func plan(b: CityBuilder, inst: Array = []) -> void:
 		for side: int in [-1, 1]:
 			var s: float = step_m * (0.25 if side > 0 else 0.75)  # the two sides are staggered
 			while s < lap:
+				if await _give_back(slice):
+					return
 				var i: int = posmod(roundi(s / spacing), n)
 				var on_bend: bool = outside[i] == side
 				if (kind == "delineator") == on_bend:
@@ -107,6 +118,14 @@ func plan(b: CityBuilder, inst: Array = []) -> void:
 				s += step_m
 	if own_obs:
 		b._dress_obs.clear()
+
+
+## Spread build: lets the builder give the frame back once its budget is used up. True when the build must stop (the
+## builder cleared its _dress_obs on the way: a stopped plan leaves the track to be freed). Never suspends without a slice.
+func _give_back(slice: Callable) -> bool:
+	if slice.is_valid() and await slice.call():
+		_stopped = true
+	return _stopped
 
 
 ## True when p (builder space) is inside the corridor of ANY stretch of the circuit, grown by KERB_GAP_M and half: the
@@ -222,7 +241,7 @@ static func _fit(b: CityBuilder, i: int, sgn: float, half: float) -> Dictionary:
 
 
 ## One MultiMesh per mesh surface per kind per CELL_M of lap, under builder._geo/Roadside.
-func emit(b: CityBuilder, preset_id: String) -> Node3D:
+func emit(b: CityBuilder, preset_id: String, slice: Callable = Callable()) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Roadside"
 	b._geo.add_child(root)
@@ -235,6 +254,8 @@ func emit(b: CityBuilder, preset_id: String) -> Node3D:
 	var pid: String = preset_id if preset_id in ["low", "medium", "high"] else "medium"
 	var draws: int = 0
 	for key: String in groups.keys():
+		if await _give_back(slice):
+			return root
 		var kind: String = key.get_slice("|", 0)
 		var centre := Vector3.ZERO
 		for xf: Transform3D in groups[key]:

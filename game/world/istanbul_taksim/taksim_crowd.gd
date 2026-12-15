@@ -72,9 +72,14 @@ func _build() -> void:
 	rng.seed = int(track.length * 1000.0) + 31
 	var half: float = track.width * 0.5
 	var by_chunk: Dictionary = {}
-	_place_cards(track, rng, half, density, by_chunk)
+	await _place_cards(track, rng, half, density, by_chunk)
+	if not is_inside_tree():
+		return
 	var far_m: float = float(RANGE_M.get(preset, 120.0))
 	for k: int in by_chunk:
+		await CityBuilder.helper_pause(self)  # a spread build gives the frame back here, a plain one stays in one piece
+		if not is_inside_tree():
+			return
 		var list: Array = by_chunk[k]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -110,6 +115,9 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 	var s: float = 1.0
 	var last: Array = [-1, -1, -1, -1, -1, -1, -1, -1]
 	while s < track.length:
+		await CityBuilder.helper_pause(self)
+		if not is_inside_tree():
+			return
 		var c: Vector3 = track.get_point_at(s)
 		var t: Vector3 = track.get_tangent_at(s)
 		t = Vector3(t.x, 0.0, t.z).normalized()
