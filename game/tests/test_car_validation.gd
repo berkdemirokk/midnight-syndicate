@@ -12,6 +12,7 @@ const REQUIRED: PackedStringArray = [
 const LOD0_NODES_MAX: int = 20
 const WHEEL_Y_TOL_M: float = 0.03
 const TRACK_MAX_SPEED_KMH: float = 252.0  ## Track.max_speed: a rival slower than this falls off the grid
+const STARTER_TOP_KMH: float = 240.0  ## DIRECTIVE #055 (2026-12-15) ordered it; a starter among the rivals holds the plan of a 0.95 rival (239 km/h)
 ## Surface ratchet (carmerge, 2026-11-28): LOD0 visible surfaces per car may not grow above what the shipped model has.
 ## These are the current counts, not the target: the draw-call target (<= 20 per car) needs a material merge that is not done yet.
 ## kestrel_vanta 22 (2026-12-11): Lumessa is an original body with no wing (it had 24 with its stock rear wing node).
@@ -92,7 +93,8 @@ func test_every_car_spec_is_physical() -> void:
 		check(spec.top_speed_kmh > 0.0 and spec.engine_force > 0.0, "%s: no top speed or engine force" % id)
 		check(spec.brake_force > 0.0 and spec.grip_front > 0.0 and spec.grip_rear > 0.0, "%s: brake or grip missing" % id)
 		if CarCatalog.info(id).get("rival", false):
-			check(spec.top_speed_kmh >= TRACK_MAX_SPEED_KMH, "%s: rival top speed %.0f below track %.0f km/h" % [id, spec.top_speed_kmh, TRACK_MAX_SPEED_KMH])
+			var need: float = STARTER_TOP_KMH if id == CarCatalog.STARTER else TRACK_MAX_SPEED_KMH
+			check(spec.top_speed_kmh >= need, "%s: rival top speed %.0f below %.0f km/h" % [id, spec.top_speed_kmh, need])
 
 
 func test_every_car_wheels_sit_on_the_ground() -> void:

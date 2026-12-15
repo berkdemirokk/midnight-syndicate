@@ -441,7 +441,8 @@ func _guard() -> void:
 	if _car_id != CarCatalog.STARTER:
 		_guard_class()
 		return
-	check(float(_out["lane_change_240"]["lateral_move_m"]) >= 24.0, "lane change 240 km/h moved %.1f m" % float(_out["lane_change_240"]["lateral_move_m"]))
+	# at 180 km/h since the starter tops out at 240 (DIRECTIVE #055): the lost-swing state this guards against moved 18.0 m there, CI measured 22.2 m
+	check(float(_out["lane_change_180"]["lateral_move_m"]) >= 20.5, "lane change 180 km/h moved %.1f m" % float(_out["lane_change_180"]["lateral_move_m"]))
 	check(float(_out["slalom_120"]["yaw_amp_rads"]) >= 0.70, "slalom 120 yaw amplitude %.2f" % float(_out["slalom_120"]["yaw_amp_rads"]))
 	for key: String in ["steer_120", "steer_180"]:
 		var o: Dictionary = _out[key]

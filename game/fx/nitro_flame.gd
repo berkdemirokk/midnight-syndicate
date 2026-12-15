@@ -21,11 +21,12 @@ const POP_LIGHT_MUL: float = 1.8
 const POP_POOL_MUL: float = 3.5  ## the road flash: the pool flares at ignition and settles over POP_TIME
 ## Seen from the chase camera (5.5 m) the 1.05 m jet is two small dots: length and width grow with the camera's distance to the
 ## pipes, 1.0 at 3.5 m or nearer (the near and driver views stay as the owner cut them on 2026-12-14), at most CAM_MUL_MAX.
-## 5.5 / 3.5 = 1.57, clamped to 1.3: full burn 1.05 -> 1.37 m long, 0.17 -> 0.22 m half width.
+## 5.5 / 3.5 = 1.57, clamped to 1.15: full burn 1.05 -> 1.21 m long, 0.17 -> 0.20 m half width. Small on purpose until a frame
+## was looked at: 1.5 m was one big white beam to the owner on 2026-12-14.
 const CAM_REF_M: float = 3.5
-const CAM_MUL_MAX: float = 1.3
-const FULL_BURN_GLOW_MUL: float = 1.2  ## the jet is this much brighter at full strength than at ignition strength
-const FLARE_MOUTH_MUL: float = 2.0  ## the round glow at the pipe mouth grows this much at ignition and settles over POP_TIME
+const CAM_MUL_MAX: float = 1.15
+const FULL_BURN_GLOW_MUL: float = 1.05  ## the jet is this much brighter at full strength than at ignition strength
+const FLARE_MOUTH_MUL: float = 1.5  ## the round glow at the pipe mouth grows this much at ignition and settles over POP_TIME
 const FLICKER_HZ: float = 23.0
 const FLICKER_LEN: float = 0.05  ## length jitter from the sine; the rest of the flicker is in the shader
 const PARAM_EPS: float = 0.02  ## smaller changes of a material parameter are not written (each write re-uploads the material)
