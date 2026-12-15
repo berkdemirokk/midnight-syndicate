@@ -188,6 +188,8 @@ func _nitro_in(delta: float, braking: bool) -> bool:
 			_nitro_latched = false
 		else:
 			_nitro_press_s += delta
+		if braking:
+			_nitro_press_s = INF  # releasing both pads together must not start a fresh burn
 	elif _nitro_press_s >= 0.0:
 		if _nitro_press_s < NITRO_TAP_S and not _nitro_second_tap:
 			_nitro_latched = true

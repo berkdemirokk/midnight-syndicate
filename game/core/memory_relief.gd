@@ -16,11 +16,12 @@ static func on_memory_warning(tree: SceneTree) -> Dictionary:
 	var in_race: bool = tree != null and tree.root != null and not tree.root.find_children("*", "RaceScene", true, false).is_empty()
 	var rep: Dictionary = {"preload": RaceScene.preloaded_track != null, "wheel": 0, "merge": 0, "traffic": 0, "in_race": in_race}
 	RaceScene.release_preloaded_track()
+	RimPreview._cache.clear()
 	if not in_race:
 		rep["wheel"] = CarWheelBatch._cache.size()
 		rep["merge"] = CarDrawMerge._cache.size()
 		rep["traffic"] = TrafficModels._cache.size()
-		CarWheelBatch._cache.clear()
+		CarWheelBatch.clear_cache()
 		CarDrawMerge._cache.clear()
 		TrafficModels._cache.clear()
 		CarMaterials.clear_cache()  # kept between races (RaceScene.release_after_race); low memory is the reason to drop it

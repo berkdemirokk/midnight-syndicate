@@ -76,7 +76,8 @@ static func _audit_walk(n: Node, safe: Rect2, touch_min: float, in_scroll: bool,
 					if b.icon != null:
 						icon_w = float(b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
 				if not txt.is_empty() and not wraps and not trims:
-					var w: float = c.get_theme_font("font").get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
+					# Explicit line breaks count even when automatic wrapping is off.
+					var w: float = c.get_theme_font("font").get_multiline_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x
 					if w + icon_w > r.size.x + 1.0:
 						out["text"].append("%s %s \"%s\" text %.0f+%.0f px in a %.0f px control" % [c.get_class(), c.name, txt.left(24), w, icon_w, r.size.x])
 				if c is Button and not (c as Button).disabled:

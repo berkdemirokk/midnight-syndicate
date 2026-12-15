@@ -16,6 +16,8 @@ func test_hum_pitch_and_distance() -> void:
 
 
 func test_voices_by_preset() -> void:
+	for preset: String in ["low", "medium", "high"]:
+		check(2 + WorldAudio.hum_voices_for_preset(preset, true) == 1 + WorldAudio.hum_voices_for_preset(preset), "Galata preserves voice budget on " + preset)
 	check(1 + WorldAudio.hum_voices_for_preset("medium") + WorldAudio.HORN_VOICES <= 6, "more than 6 world voices on Balanced")
 	check(WorldAudio.hum_voices_for_preset("low") < WorldAudio.hum_voices_for_preset("high"), "Low has as many hum voices as High")
 
@@ -23,3 +25,10 @@ func test_voices_by_preset() -> void:
 func test_world_files_load() -> void:
 	for id: StringName in [WorldAudio.BED_WATER, WorldAudio.BED_STREET, WorldAudio.HUM, WorldAudio.HORN]:
 		check(AudioLib.get_stream(id) != null, "world sound %s does not load" % id)
+
+
+func test_galata_water_fades_between_the_quay_and_the_bank_street() -> void:
+	check(WorldAudio.galata_water_mix(150.0) == 0.0, "starting grid has street ambience")
+	check(WorldAudio.galata_water_mix(312.0) == 1.0, "quay has water ambience")
+	check(is_equal_approx(WorldAudio.galata_water_mix(272.5), 0.5), "equal power at the midpoint")
+	check(WorldAudio.galata_water_mix(230.0) == 0.0, "water fades before the bank street")

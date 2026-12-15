@@ -43,6 +43,8 @@ const HORN_VOICES := 2
 var _cars: Array = []  ## TrafficSystem.cars (shared array); read through Node3D, no TrafficCar type needed here
 var _player: Node3D
 var _bed: AudioStreamPlayer
+var _quay: AudioStreamPlayer
+var _district: Node3D
 var _bed_db: float = -60.0
 var _hum: Array[AudioStreamPlayer3D] = []
 var _hum_car: Array[Node3D] = []  ## the car each hum voice follows, null while free or fading out
@@ -72,13 +74,21 @@ static func hint_for(n: Node) -> String:
 	return " ".join(parts)
 
 
-static func hum_voices_for_preset(preset_id: String) -> int:
+static func galata_water_mix(x: float) -> float:
+	# Galata centreline: the quay lies at x=300..312 m, the bank street at x<=230.
+	# Track-local position works in either direction and after a recovery.
+	return smoothstep(245.0, 300.0, x)
+
+
+static func hum_voices_for_preset(preset_id: String, water_crossfade: bool = false) -> int:
+	# Galata spends the farthest traffic voice on its second ambience loop.
+	var reserved := int(water_crossfade)
 	match preset_id:
 		"low":
-			return HUM_VOICES_LOW
+			return HUM_VOICES_LOW - reserved
 		"high":
-			return HUM_VOICES_HIGH
-	return HUM_VOICES_MEDIUM
+			return HUM_VOICES_HIGH - reserved
+	return HUM_VOICES_MEDIUM - reserved
 
 
 ## Pitch of a civilian hum at a speed in m/s.
@@ -91,22 +101,18 @@ static func hum_distance_gain(d: float) -> float:
 	return 1.0 - smoothstep(HUM_NEAR_M, HUM_FAR_M, d)
 
 
-func setup(cars_in: Array, player_in: Node3D, hint: String, preset_id: String) -> void:
+func setup(cars_in: Array, player_in: Node3D, hint: String, preset_id: String, district: Node3D = null) -> void:
+	_district = district
 	_cars = cars_in
 	_player = player_in
 	_rng.seed = 5
 	AudioLib.ensure_buses()
-	var bed_stream := AudioLib.get_stream(bed_for_hint(hint))
-	if bed_stream != null:
-		_bed = AudioStreamPlayer.new()
-		_bed.bus = AudioLib.BUS_SFX
-		_bed.stream = bed_stream
-		_bed.volume_db = _bed_db
-		add_child(_bed)
-		_bed.play()
+	_bed = _start_bed(bed_for_hint(hint))
+	if _bed != null and hint.to_lower().contains("istanbul_galata"):
+		_quay = _start_bed(BED_WATER)
 	var hum_stream := AudioLib.get_stream(HUM)
 	var horn_stream := AudioLib.get_stream(HORN)
-	for i: int in (hum_voices_for_preset(preset_id) if hum_stream != null else 0):
+	for i: int in (hum_voices_for_preset(preset_id, _quay != null) if hum_stream != null else 0):
 		var p := _voice(hum_stream, HUM_UNIT_M, HUM_FAR_M + 8.0)
 		p.volume_db = -80.0
 		_hum.append(p)
@@ -116,6 +122,19 @@ func setup(cars_in: Array, player_in: Node3D, hint: String, preset_id: String) -
 		var h := _voice(horn_stream, 10.0, 70.0)
 		h.attenuation_filter_db = 0.0  # a horn keeps its top
 		_horns.append(h)
+
+
+func _start_bed(id: StringName) -> AudioStreamPlayer:
+	var stream := AudioLib.get_stream(id)
+	if stream == null:
+		return null
+	var bed := AudioStreamPlayer.new()
+	bed.bus = AudioLib.BUS_SFX
+	bed.stream = stream
+	bed.volume_db = _bed_db
+	add_child(bed)
+	bed.play()
+	return bed
 
 
 func _voice(stream: AudioStream, unit_m: float, max_m: float) -> AudioStreamPlayer3D:
@@ -154,7 +173,14 @@ func _physics_process(delta: float) -> void:
 	if _bed != null:
 		var want: float = BED_DB - BED_SPEED_DROP_DB * clampf(speed_kmh / 250.0, 0.0, 1.0)
 		_bed_db = move_toward(_bed_db, want, BED_FADE_DB_PER_S * delta)
-		_bed.volume_db = _bed_db
+		if _quay != null:
+			var pos := _player.global_position
+			var mix := galata_water_mix(_district.to_local(pos).x if is_instance_valid(_district) else pos.x)
+			var gain := db_to_linear(_bed_db)
+			_bed.volume_linear = gain * sqrt(1.0 - mix)
+			_quay.volume_linear = gain * sqrt(mix)
+		else:
+			_bed.volume_db = _bed_db
 	_horn_cool = maxf(0.0, _horn_cool - delta)
 	_assign_t -= delta
 	if _assign_t <= 0.0:

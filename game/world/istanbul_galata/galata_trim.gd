@@ -29,6 +29,7 @@ var _data: Dictionary = {}
 var _cells: Dictionary = {}  ## Vector2i -> {"basic": SurfaceTool, "detail": SurfaceTool}
 var _mat: ShaderMaterial = null
 var _low: bool = false
+var passage_lamps: Array[Transform3D] = []
 
 
 func setup(night: float, low_preset: bool) -> void:
@@ -239,6 +240,78 @@ func _market_court(st: SurfaceTool, centre: Vector3) -> void:
 	canopy.name = "MarketCanopy"
 	canopy.visibility_range_end = 120.0
 	canopy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Surveyed openings between the kit frontage edges. Local +Z faces the road.
+## Keep the furnished alleys, square and quay open. Each passage is recessed
+## behind the sidewalk and shares the existing trim cell and material.
+const PASSAGES := [
+	Vector3(-64.532, 140.194, 2.52813),  # Bankalar, left at 898 m
+	Vector3(-48.312, 125.210, 5.67392),  # Bankalar, right at 892 m
+	Vector3(251.666, -278.653, 2.62131),  # Persembe Pazari at 110 m
+]
+
+
+func add_passages() -> void:
+	for i in PASSAGES.size():
+		var site: Vector3 = PASSAGES[i]
+		var cell := Vector2i(floori(site.x / CELL_M), floori(site.y / CELL_M))
+		var centre := Vector3((cell.x + 0.5) * CELL_M, 0.0, (cell.y + 0.5) * CELL_M)
+		if not _cells.has(cell):
+			_cells[cell] = {"basic": _new_st(), "detail": _new_st()}
+		var st: SurfaceTool = _cells[cell]["basic"]
+		var xf := Transform3D(Basis(Vector3.UP, site.z), Vector3(site.x, 0.15, site.y) - centre)
+		xf = xf.translated_local(Vector3(0, 0, -2.6 if i == 0 else -1.95))
+		# The 16 cm wide lantern rises 75 cm from its mount. Leave the outer piers clear of canvas.
+		for side: float in [-1.0, 1.0]:
+			var lamp := xf.translated_local(Vector3(side * 4.475, 1.87 if i == 2 else 2.23, 0.32))
+			lamp.origin += centre
+			passage_lamps.append(lamp)
+		var bays := 2 if i == 1 else 3
+		var step := 9.36 / bays
+		var radius := step * 0.5 - 0.32
+		var stone: Color = BAY_PAINT[[0, 2, 3][i]]
+		var spring := 2.26 if i == 2 else 2.85
+		var top := spring + radius + 0.44
+		# The masonry extends into the adjoining walls as their rear corners diverge.
+		box(st, xf, Vector3(0, top * 0.5 - 0.1, -0.68), Vector3(12.4, top + 0.2, 0.84), stone * 0.68)
+		box(st, xf, Vector3(0, top, -0.08), Vector3(12.4, 0.24, 1.22), STONE)
+		box(st, xf, Vector3(0, top - 0.24, 0.02), Vector3(12.4, 0.24, 0.68), stone)
+		box(st, xf, Vector3(0, -0.06, 1.18), Vector3(11.2, 0.19, 3.0), STONE * 0.6)
+		for j in bays:
+			var bay := xf.translated_local(Vector3((j - (bays - 1) * 0.5) * step, 0, 0))
+			_arcade_bay(st, bay, radius, spring, stone, j == 1 and i != 2)
+			if i == 2:
+				_striped_canopy(st, bay, step - 0.68, spring + 0.95, CANVAS[1])
+		_count("passage")
+
+
+static func _arcade_bay(st: SurfaceTool, xf: Transform3D, r: float, spring: float, stone: Color, door: bool) -> void:
+	var timber := Color(0.095, 0.049, 0.025)
+	var pane := timber if door else GLASS
+	box(st, xf, Vector3(0, spring * 0.5, -0.21), Vector3(2.0 * r, spring, 0.12), pane)
+	box(st, xf, Vector3(0, 0.23, -0.10), Vector3(2.0 * r, 0.46, 0.17), timber)
+	for side: float in [-1.0, 1.0]:
+		var x := side * (r + 0.115)
+		box(st, xf, Vector3(x, spring * 0.5, 0), Vector3(0.23, spring, 0.52), stone)
+		box(st, xf, Vector3(x, spring, 0.01), Vector3(0.36, 0.16, 0.62), STONE)
+		box(st, xf, Vector3(x, 0.23, 0.01), Vector3(0.34, 0.46, 0.61), STONE * 0.66)
+		if door:
+			box(st, xf, Vector3(side * 0.16, 1.18, -0.04), Vector3(0.052, 0.42, 0.11), BRASS)
+	for x: float in [-0.5, 0.0, 0.5]:
+		box(st, xf, Vector3(x * r, spring * 0.5, -0.09), Vector3(0.065, spring, 0.13), IRON)
+	box(st, xf, Vector3(0, spring, -0.08), Vector3(r * 2.0, 0.105, 0.13), IRON)
+	var pivot := Vector3(0, spring, -0.15)
+	const N := 12
+	for j in N:
+		var a := Vector3.RIGHT.rotated(Vector3.BACK, PI * j / N)
+		var b := Vector3.RIGHT.rotated(Vector3.BACK, PI * (j + 1) / N)
+		_tri(st, xf, pivot, pivot + b * r, pivot + a * r, GLASS)
+		if j > 0 and j % 2 == 0:
+			box(st, xf, pivot + a * (r * 0.5) + Vector3.BACK * 0.055, Vector3(r, 0.045, 0.065), IRON, Basis(Vector3.BACK, PI * j / N))
+		var rot := Basis(Vector3.BACK, PI * (j + 0.5) / N)
+		var mid := pivot + (a + b) * 0.5 * (r + 0.115) + Vector3.BACK * 0.15
+		box(st, xf, mid, Vector3(0.23, (a - b).length() * (r + 0.115), 0.52), stone * (0.94 if j % 2 else 1.0), rot)
 
 
 func build() -> void:

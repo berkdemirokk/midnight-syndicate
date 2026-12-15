@@ -93,6 +93,11 @@ static func xf_finite(xf: Transform3D) -> bool:
 	return vec_finite(xf.origin) and vec_finite(xf.basis.x) and vec_finite(xf.basis.y) and vec_finite(xf.basis.z)
 
 
+## Cosmetic and optional so older peers still drive. Ignore invalid pedal samples.
+static func brake_input(value: Variant) -> float:
+	return clampf(value, 0.0, 1.0) if value is float and is_finite(value) else 0.0
+
+
 ## Car state as sent by a client: sequence number, world transform, velocity (m/s), steer (-1..1).
 static func make_state(seq: int, xf: Transform3D, vel: Vector3, steer: float) -> Dictionary:
 	return {"seq": seq, "xf": xf, "vel": vel, "steer": steer}

@@ -75,6 +75,14 @@ func set_dot_count(n: int) -> void:
 	_dot_shown.resize(n)
 
 
+func dot_count() -> int:
+	return _dot_t.size()
+
+
+func dot_progress(index: int) -> float:
+	return _dot_t[index]
+
+
 func dot_shown(index: int) -> bool:
 	return index >= 0 and index < _dot_shown.size() and _dot_shown[index] == 1
 

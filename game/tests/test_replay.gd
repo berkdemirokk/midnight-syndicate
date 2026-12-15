@@ -56,6 +56,40 @@ func test_recorder_ring_is_preallocated_and_wraps() -> void:
 	await _done()
 
 
+func test_replay_preserves_signed_travel_and_fast_wheel_rotation() -> void:
+	var car := _car(Vector3.ZERO)
+	var rec := ReplayRecorder.new()
+	var player := ReplayPlayer.new()
+	player._cars.append(car)
+	player._buf.resize(ReplayRecorder.STRIDE)
+	rec.setup(player._cars)
+	car.wheel_contact[0] = true
+	car.apply_replay_travel(0, -0.08)
+	var low := car.get_wheel_local_position(0).y
+	car.wheel_spin_rad[0] = 5.9
+	rec._capture()
+	var step := 5.0
+	car.forward_speed = step * car.spec.wheel_radius_front * ReplayRecorder.SAMPLE_HZ
+	car.wheel_spin_rad[0] = fposmod(5.9 + step, TAU)
+	car.apply_replay_travel(0, 0.12)
+	rec._capture()
+	car.forward_speed *= -1.0
+	car.wheel_spin_rad[0] = 5.9
+	rec._capture()
+	for time: float in [0.5, 1.5]:
+		rec.read(time * ReplayRecorder.SAMPLE_PERIOD_S, player._buf)
+		player._apply_car(0)
+		check(absf(angle_difference(car.wheel_spin_rad[0], 5.9 + step * 0.5)) < 0.001, "fast spin interpolates in the recorded direction at %.1f" % time)
+		if time < 1.0:
+			check(absf(car.get_wheel_local_position(0).y - low - 0.10) < 0.001, "midpoint blends droop into compression")
+	rec.read(0.0, player._buf)
+	player._apply_car(0)
+	check(is_equal_approx(car.get_wheel_local_position(0).y, low) and is_zero_approx(car.wheel_compression[0]), "seeking back restores negative travel")
+	player.free()
+	rec.free()
+	await _done()
+
+
 ## Playback at the sample times reproduces the recording within 5 cm, the midpoints are between their neighbours,
 ## and the cars are frozen and their physics is off while the replay plays, restored on exit.
 func test_playback_matches_recording_and_freezes_cars() -> void:
@@ -94,6 +128,7 @@ func test_playback_matches_recording_and_freezes_cars() -> void:
 	await frames(2)
 	var mid_ref: Vector3 = (rec.origin_at(0, k_mid) + rec.origin_at(0, k_mid + 1)) * 0.5
 	check(car0.global_position.distance_to(mid_ref) <= POS_TOL_M, "midpoint off the straight line between samples")
+	check(is_zero_approx(car0.forward_speed), "paused playback must not advance the wheel phase")
 	metric("replay_worst_sample_error_m", worst)
 	player.exit_replay()
 	await frames(2)

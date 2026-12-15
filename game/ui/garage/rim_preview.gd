@@ -94,6 +94,12 @@ static func render(car_id: String, car: Node3D, colours: Array[Color], px: int, 
 			m.roughness = 0.4
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
+		# The garage owns the viewport and can close between colour swatches.
+		if not is_instance_valid(vp):
+			return []
+		if not vp.is_inside_tree():
+			vp.queue_free()
+			return []
 		var img: Image = vp.get_texture().get_image()
 		img.resize(px, px, Image.INTERPOLATE_LANCZOS)
 		out.append(ImageTexture.create_from_image(img))

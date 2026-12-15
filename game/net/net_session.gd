@@ -237,8 +237,8 @@ func send_ready(on: bool) -> void:
 
 
 ## Client: one car state (see NetProtocol.make_state). Unreliable: a late state is worthless.
-func send_state(seq: int, xf: Transform3D, vel: Vector3, steer: float, reset: bool = false) -> void:
-	_send(_server_link, {"t": NetProtocol.MSG_STATE, "seq": seq, "xf": xf, "vel": vel, "steer": steer, "reset": reset}, false)
+func send_state(seq: int, xf: Transform3D, vel: Vector3, steer: float, reset: bool = false, brake: float = 0.0) -> void:
+	_send(_server_link, {"t": NetProtocol.MSG_STATE, "seq": seq, "xf": xf, "vel": vel, "steer": steer, "reset": reset, "brake": brake}, false)
 
 
 ## Leaves cleanly: the server drops this player from the lobby or the race.
@@ -478,7 +478,7 @@ func _on_state(pid: int, d: Dictionary) -> void:
 	for other: int in _peer_of:
 		if other == pid:
 			continue
-		_send(_peer_of[other], {"t": NetProtocol.MSG_SNAP, "pid": pid, "seq": st["seq"], "xf": st["xf"], "vel": st["vel"], "steer": st["steer"]}, false)
+		_send(_peer_of[other], {"t": NetProtocol.MSG_SNAP, "pid": pid, "seq": st["seq"], "xf": st["xf"], "vel": st["vel"], "steer": st["steer"], "reset": bool(d.get("reset", false)), "brake": NetProtocol.brake_input(d.get("brake"))}, false)
 		stats["relayed"] = int(stats["relayed"]) + 1
 
 

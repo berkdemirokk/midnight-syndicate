@@ -224,3 +224,19 @@ func test_fit_label_shrinks_and_dropdown_arrow_is_visible() -> void:
 	var arrow: Texture2D = MSTheme.build().get_icon("arrow", "OptionButton")
 	check(arrow != null and arrow.get_width() >= 16, "the dropdown arrow is drawn at a readable size")
 	await cleanup([host])
+
+
+func test_manual_line_breaks_measure_the_widest_line() -> void:
+	var host := Control.new()
+	add(host)
+	var label := Label.new()
+	label.clip_text = true
+	host.add_child(label)
+	label.text = "480 HP\n1320 kg"
+	var width := label.get_theme_font("font").get_string_size("1320 kg", HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
+	label.size = Vector2(ceilf(width), 100)
+	var safe := Rect2(0, 0, 500, 500)
+	check(Fit.audit(host, safe, 0)["text"].is_empty(), "each line fits independently")
+	label.text += " extra"
+	check(Fit.audit(host, safe, 0)["text"].size() == 1, "a long second line still fails")
+	await cleanup([host])

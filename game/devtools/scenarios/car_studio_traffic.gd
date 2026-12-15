@@ -30,6 +30,20 @@ func run() -> void:
 	_cam.fov = CAM_FOV
 	_root.add_child(_cam)
 	_cam.current = true
+	if "--wheel-detail" in OS.get_cmdline_user_args():
+		var sedan := TrafficCar.new()
+		_root.add_child(sedan)
+		sedan.freeze = true
+		sedan.visible = true
+		sedan.build_visual(2)
+		sedan.set_headlights(false)
+		_aim_at(Vector3(3.2, 0.65, -2.6), Vector3(0.8, 0.45, -1.5))
+		await cap.wait_frames(SETTLE_FRAMES)
+		await cap.shot("rim_start")
+		sedan._advance_rims(0.32 * PI / 2.0)
+		await cap.wait_frames(SHOT_SETTLE_FRAMES)
+		await cap.shot("rim_quarter_turn")
+		return
 	for m: int in TrafficModels.model_count():
 		_holders.append(_spawn(m, (m - 1.5) * SPACING))
 	await cap.wait_frames(SETTLE_FRAMES)

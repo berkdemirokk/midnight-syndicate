@@ -352,6 +352,7 @@ func preview_paint(c: Color) -> void:
 ## Applies and saves the paint for the car.
 func commit_paint(c: Color) -> bool:
 	if not GameState.set_paint(car_id, c):
+		preview_paint(BrandPaint.for_car(car_id))
 		_hud.show_message("garage.car_not_owned", true)
 		return false
 	preview_paint(c)
@@ -493,7 +494,7 @@ func _show_rim_previews() -> void:
 	var px: int = MSTheme.px(72)
 	var tex: Array = RimPreview.cached(id, px)
 	if tex.is_empty():
-		tex = await RimPreview.render(id, car, GarageHud.RIM_COLOURS, px, self)
+		tex = await RimPreview.render(id, car, _hud.get_rim_colours(), px, self)
 	if id == car_id and _hud != null:
 		_hud.set_rim_previews(tex)
 

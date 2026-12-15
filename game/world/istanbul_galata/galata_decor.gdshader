@@ -8,7 +8,8 @@ uniform vec3 glow_tint : source_color = vec3(1.0, 0.7, 0.36);
 uniform float glow_energy = 1.7;
 uniform float lit_share = 0.55;
 
-varying vec3 inst_pos;
+// Interpolation noise makes the position hash flicker across a single pane.
+varying flat vec3 inst_pos;
 
 float hash11(float n) {
 	return fract(sin(n * 127.1) * 43758.5453);

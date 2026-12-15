@@ -231,7 +231,7 @@ func _ready() -> void:
 	collision_mask = BODY_MASK
 	_ensure_collider()
 
-	var ray_len: float = spec.suspension_rest + spec.suspension_travel
+	var static_compression: float = mass * _gravity / WHEEL_COUNT / maxf(spec.spring_stiffness, MIN_DIVISOR)
 	var hw_f: float = spec.track_front * 0.5
 	var hw_r: float = spec.track_rear * 0.5
 	var z_f: float = -spec.wheelbase * 0.5
@@ -247,10 +247,10 @@ func _ready() -> void:
 	_spring.resize(WHEEL_COUNT)
 	for i: int in WHEEL_COUNT:
 		_hit_normal[i] = Vector3.UP
-		_distance[i] = ray_len
+		# Remote cars never run the suspension rays. Start at loaded ride height.
+		_distance[i] = spec.suspension_rest - minf(static_compression, spec.suspension_travel)
 
 	# Centre of mass: static load sets the ground height at rest, the spec sets the height above it.
-	var static_compression: float = mass * _gravity / WHEEL_COUNT / maxf(spec.spring_stiffness, MIN_DIVISOR)
 	var ground_local_y: float = y - (spec.suspension_rest - static_compression)
 	var cg_z: float = spec.wheelbase * (0.5 - spec.weight_front)
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
@@ -399,7 +399,7 @@ func _physics_process(delta: float) -> void:
 		over = clampf((absf(slip) - spec.drift_max_angle_deg * spec.counter_steer_start)
 			/ maxf(spec.drift_max_angle_deg * (1.0 - spec.counter_steer_start), MIN_DIVISOR), 0.0, 1.0)
 	var t_speed: float = clampf(absf(v_long) / top_ms, 0.0, 1.0)
-	var max_steer: float = deg_to_rad(lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, pow(t_speed, spec.steer_speed_exponent)))
+	var max_steer: float = steering_lock(t_speed)
 	# The player's hand decides the drift: steering into the slide (same side as the slip) lets the angle grow, so the
 	# assist backs off; a centred wheel or a counter-steer brings the rear grip back (step 7), so the slide ends.
 	var into: float = clampf(steer_in * signf(slip), 0.0, 1.0) if is_drifting else 0.0
@@ -598,6 +598,23 @@ func _physics_process(delta: float) -> void:
 	grounded_wheels = grounded
 	is_grounded = grounded > 0
 	_update_gear_and_rpm(kmh, v_long, delta)
+	advance_wheels(v_long, delta)
+
+
+func steering_lock(t_speed: float) -> float:
+	return deg_to_rad(lerpf(spec.steer_angle_low_deg, spec.steer_angle_high_deg, pow(t_speed, spec.steer_speed_exponent)))
+
+
+## A fast wheel can turn more than PI between samples. Choose the revolution
+## closest to the signed travel instead of always taking the shorter arc.
+func wheel_phase_near(index: int, previous: float, delta: float) -> float:
+	var radius := spec.wheel_radius_front if index < FRONT_COUNT else spec.wheel_radius_rear
+	var expected := previous + forward_speed * delta / maxf(radius, MIN_DIVISOR)
+	var phase := wheel_spin_rad[index]
+	return phase + TAU * roundf((expected - phase) / TAU)
+
+
+func advance_wheels(v_long: float, delta: float) -> void:
 	for i: int in WHEEL_COUNT:
 		var radius: float = maxf(spec.wheel_radius_front if i < FRONT_COUNT else spec.wheel_radius_rear, MIN_DIVISOR)
 		wheel_spin_rad[i] = wrapf(wheel_spin_rad[i] + (v_long / radius) * delta, 0.0, TAU)
@@ -765,6 +782,16 @@ func set_frozen_for_grid(frozen: bool) -> void:
 ## Read-only: true while the car is held on the grid.
 func is_frozen_for_grid() -> bool:
 	return _frozen
+
+
+## Keep signed suspension displacement for replays. The 0..1 dashboard value loses droop and bump stops.
+func wheel_travel_m(index: int) -> float:
+	return spec.suspension_rest - _distance[index]
+
+
+func apply_replay_travel(index: int, travel_m: float) -> void:
+	_distance[index] = spec.suspension_rest - travel_m
+	wheel_compression[index] = clampf(travel_m / maxf(spec.suspension_travel, MIN_DIVISOR), 0.0, 1.0) if wheel_contact[index] else 0.0
 
 
 ## Local-space wheel centre for visuals, index 0..3 = FL, FR, RL, RR.

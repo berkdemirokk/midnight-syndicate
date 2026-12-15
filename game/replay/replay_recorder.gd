@@ -18,7 +18,7 @@ const F_DRIFT: int = 17  ## 1 while drifting
 const F_DRIFT_DEG: int = 18  ## signed slip angle, deg
 const F_BRAKE: int = 19  ## brake input 0..1
 const F_CONTACT: int = 20  ## bit i set = wheel i in contact (FL FR RL RR)
-const F_COMP: int = 21  ## 4: wheel suspension compression 0..1 (FL FR RL RR), so the replayed wheels sit where they were
+const F_TRAVEL: int = 21  ## 4: signed suspension displacement in metres (FL FR RL RR)
 const STRIDE: int = 25  ## floats per car per sample
 const WHEEL_COUNT: int = 4
 
@@ -85,6 +85,7 @@ func _physics_process(delta: float) -> void:
 
 func _capture() -> void:
 	var base: int = _head * car_count * STRIDE
+	var prior := posmod(_head - 1, capacity) * car_count * STRIDE
 	for i: int in car_count:
 		var c: ArcadeCar = _cars[i]
 		var o: int = base + i * STRIDE
@@ -99,8 +100,11 @@ func _capture() -> void:
 		_data[o + F_QUAT + 3] = q.w
 		_data[o + F_STEER] = c.steer_angle_rad
 		for w: int in WHEEL_COUNT:
-			_data[o + F_SPIN + w] = c.wheel_spin_rad[w]
-			_data[o + F_COMP + w] = c.wheel_compression[w]
+			var spin := c.wheel_spin_rad[w]
+			if _count > 0:
+				spin = c.wheel_phase_near(w, _data[prior + i * STRIDE + F_SPIN + w], SAMPLE_PERIOD_S)
+			_data[o + F_SPIN + w] = spin
+			_data[o + F_TRAVEL + w] = c.wheel_travel_m(w)
 		_data[o + F_SPEED] = c.speed_kmh
 		_data[o + F_VEL] = c.linear_velocity.x
 		_data[o + F_VEL + 1] = c.linear_velocity.y
@@ -125,8 +129,7 @@ func _slot(k: int) -> int:
 
 
 ## Replay clock: t seconds from the oldest kept sample. Fills out (car_count * STRIDE floats) with the
-## interpolated state. Positions, velocities, steer and speed are blended; wheel spin, flags, contact take
-## the earlier sample (spin wraps at TAU, so blending it would spin the wheels backwards for a frame).
+## interpolated state. Spin is continuous in the ring. Only flags and contact hold the earlier sample.
 func read(t: float, out: PackedFloat32Array) -> void:
 	if _count == 0:
 		return
@@ -141,7 +144,7 @@ func read(t: float, out: PackedFloat32Array) -> void:
 		var o1: int = b1 + i * STRIDE
 		var d: int = i * STRIDE
 		for j: int in STRIDE:
-			var hold: bool = (j >= F_SPIN and j < F_SPIN + WHEEL_COUNT) or j == F_NITRO or j == F_DRIFT or j == F_CONTACT
+			var hold: bool = j == F_NITRO or j == F_DRIFT or j == F_CONTACT
 			out[d + j] = _data[o0 + j] if hold else lerpf(_data[o0 + j], _data[o1 + j], a)
 		# Quaternion: take the shorter arc, then renormalise.
 		var dot: float = 0.0

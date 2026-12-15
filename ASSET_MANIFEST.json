@@ -14674,14 +14674,14 @@
       "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
       "license": "CC0-1.0",
       "author": "Unity Fan (@unityfan777)",
-      "tris": 92354,
+      "tris": 93140,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 2684768,
-      "sha256": "09a7507614a3400d56be7db5426959b43c8685027461c03ce1de8c814104632c",
+      "bytes": 2702760,
+      "sha256": "0d8105a860426e38af9ebf3d3434649e3b26575b9b9137ba9a664a5666c9cf8b",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass repairs by project, assets_src/vehicles/noctra_azure/build_azure_details.py."
     },
     {
       "id": "noctra_azure_lod1",
@@ -14691,14 +14691,14 @@
       "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
       "license": "CC0-1.0",
       "author": "Unity Fan (@unityfan777)",
-      "tris": 20374,
+      "tris": 20939,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 864964,
-      "sha256": "0ae6704c343c197eb3f9165fbccf456584c758bb0d2ba57d248ff3fc4f79a09d",
+      "bytes": 878176,
+      "sha256": "68034fa80c1e75e445a6d9a62fd8fe483523fc9f96d0e7f501436acc0a6a25d0",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py."
     },
     {
       "id": "noctra_azure_lod2",
@@ -14708,14 +14708,14 @@
       "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
       "license": "CC0-1.0",
       "author": "Unity Fan (@unityfan777)",
-      "tris": 6062,
+      "tris": 6197,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 493324,
-      "sha256": "034d9f281698a40e1746e37f0c4bc6951aef5157a8108abe4d10bd32f6287cf9",
+      "bytes": 496644,
+      "sha256": "6c9e6191c3f0f2e247200b92469930ba3cd54ae49d11e402f4fad7a1f5860255",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py."
     },
     {
       "id": "noctra_azure_lod3",
@@ -28857,8 +28857,8 @@
         ]
       },
       "material_count": 0,
-      "bytes": 214653,
-      "sha256": "2d515740ec253ac8bfa56e9597af4c4949673cb383e891f8ebae3290976825da",
+      "bytes": 270384,
+      "sha256": "afafc1ff112ac2a57cee3413e17040a4daf4e1750f092f87a93ce736e46e0c86",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "S2 interior mapping room atlas (2x2 faces: ceiling, floor, back wall, side wall), rendered headless by assets_src/world/interiors/make_room_atlases.py (Blender 5.3, Cycles CPU). Original boxes and props, no photos, no AI."

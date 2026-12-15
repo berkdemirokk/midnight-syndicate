@@ -55,8 +55,8 @@ const SETS: Dictionary = {
 	# is four glass offices over lit lobbies, modern_row_01 stays for variety. Fix round: the 3D storefront (shop 0.18) laid a pale
 	# cornice and a stepped fascia across the pictured lobby glass (0.22 only moved the step); both pictures carry a clean lobby.
 	"istanbul_maslak": {"layout": "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json", "groups": [
-		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "glass_reflect": 0.85, "day_cool": 0.85, "relief": 0.2, "no_podium": true, "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
-		{"match": [], "room": "boutique", "atlases": ["maslak_row_02", "modern_row_01"], "relief": 0.2, "day_cool": 0.85, "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.0, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.25, "height_vary": 0.06}]},
+		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "room": "boutique", "atlases": ["tower_row_01"], "glass_reflect": 0.85, "day_cool": 0.85, "relief": 0.2, "no_podium": true, "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
+		{"match": [], "atlases": ["maslak_row_02", "modern_row_01"], "relief": 0.2, "day_cool": 0.85, "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.0, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.25, "height_vary": 0.06}]},
 	# Yildirim (Bayrampasa): hillside apartment blocks from two generated elevations (yildirim_facades/, packed with
 	# repainted variants by build_yildirim_rows.py): concrete balconies, AC units, dishes and bay windows over a coffee-house
 	# or bakery front. 10.5 by 15.75 m keeps the 2:3 elevation; plain plaster party walls with a modern window grid, flat
@@ -362,7 +362,8 @@ func _load_groups(groups: Array) -> bool:  ## true: the node left the tree meanw
 				if room != "":  # interior mapping (docs/art/INTERIOR_MAPPING.md): the room atlas replaces the picture's shop
 					gl.shader = INTERIOR_SHADER
 					gl.set_shader_parameter("room_atlas", load(INTERIOR_DIR + room + ".png"))
-					gl.set_shader_parameter("parallax", 0.0 if Settings.get_preset_id() == "low" else 1.0)
+					_update_room_quality(Settings.SECTION_GRAPHICS, gl)
+					Settings.changed.connect(_update_room_quality.bind(gl))
 				_night_look = _night_look or bool(group.get("night_look", false))
 				if bool(group.get("night_look", false)):  # Bogaz: a continuous run of lit shops, not a third of them shuttered
 					facade.set_shader_parameter("street_wash", BOGAZ_WASH)
@@ -549,6 +550,11 @@ func _group_for(asset: String, s: float = INF) -> Dictionary:
 		if s < float(group.get("s_before", -INF)) or prefixes.is_empty() or prefixes.any(func(p: Variant) -> bool: return asset.begins_with(String(p))):
 			return group
 	return {}
+
+
+func _update_room_quality(section: String, glass: ShaderMaterial) -> void:
+	if section == Settings.SECTION_GRAPHICS:
+		glass.set_shader_parameter("parallax", 0.0 if Settings.get_preset_id() == "low" else 1.0)
 
 
 func _apply_time() -> void:

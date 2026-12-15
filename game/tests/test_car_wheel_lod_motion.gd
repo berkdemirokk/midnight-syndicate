@@ -31,3 +31,15 @@ func test_rival_wheels_follow_the_suspension_and_spin_after_lod_changes() -> voi
 				if i < brakes.size():
 					check(brakes[i].global_position.distance_to(wheels[i].global_position) < 0.0001, "detached brake")
 		await cleanup([car])
+
+
+func test_fast_wheel_keeps_its_direction_across_the_wrap() -> void:
+	var car := add(ArcadeCar.new()) as ArcadeCar
+	var dt := 1.0 / 60.0
+	for direction: float in [1.0, -1.0]:
+		var step := direction * 3.8
+		car.forward_speed = step * car.spec.wheel_radius_front / dt
+		car.wheel_spin_rad[0] = fposmod(5.7 + step, TAU)
+		var phase := car.wheel_phase_near(0, 5.7, dt)
+		check(is_equal_approx(phase - 5.7, step), "high speed spoke reverses between physics ticks")
+	await cleanup([car])

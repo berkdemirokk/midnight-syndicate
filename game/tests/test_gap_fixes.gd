@@ -95,7 +95,14 @@ func test_row3_memory_warning_frees_preload_and_caches_outside_a_race() -> void:
 	CarWheelBatch._cache["gap_test"] = ArrayMesh.new()
 	CarDrawMerge._cache["gap_test"] = {"mesh": ArrayMesh.new(), "pin": []}
 	TrafficModels._cache["gap_test"] = {}
+	var lamp := ArrayMesh.new()
+	CarMaterials._reverse_split[lamp] = lamp
+	CarMaterials._led_map()
+	RimPreview._cache["gap_test:72"] = []
 	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)  # what iOS delivers (SceneTree propagates it)
+	check(RimPreview._cache.is_empty(), "memory warning retained garage rim previews")
+	check(CarMaterials._reverse_split.is_empty(), "memory warning retained reverse lamp meshes")
+	check(CarMaterials._led_tex == null, "memory warning retained the LED texture")
 	check(MemoryRelief.warnings_handled == before + 1, "Router did not hand the warning to MemoryRelief (handled %d, was %d)" % [MemoryRelief.warnings_handled, before])
 	check(RaceScene.preloaded_track == null, "memory warning kept the preloaded track")
 	check(not CarWheelBatch._cache.has("gap_test") and not CarDrawMerge._cache.has("gap_test") and not TrafficModels._cache.has("gap_test"), "memory warning kept the car/traffic mesh caches outside a race")

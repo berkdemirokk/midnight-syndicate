@@ -118,3 +118,44 @@ func test_a_car_that_stops_sending_stands_still() -> void:
 	var later: Vector3 = buffer.sample(0.45 + NetConfig.INTERP_DELAY_S + NetConfig.EXTRAPOLATE_MAX_S + 5.0).origin
 	check(at_limit.distance_to(later) < 0.001, "after the extrapolation limit the car stands still")
 	check(at_limit.distance_to(_true_xf(0.45).origin) <= SPEED_MS * NetConfig.EXTRAPOLATE_MAX_S + 0.01, "it coasts no further than the limit allows")
+
+
+func test_remote_wheels_follow_rendered_motion_and_reject_jumps() -> void:
+	var car := ArcadeCar.new()
+	car.spec = CarSpec.new()
+	car.spec.wheel_radius_front = 0.3
+	car.spec.wheel_radius_rear = 0.4
+	var buffer := NetRaceGlue.RemoteBuffer.new()
+	buffer.push(0.1, 2, Transform3D.IDENTITY, 0.5)
+	buffer.push(0.11, 1, Transform3D.IDENTITY, -1.0)
+	buffer.sample(0.1 + NetConfig.INTERP_DELAY_S)
+	check(buffer.steer == 0.5, "late snapshots cannot steer the wheels")
+	var travel := Vector3.FORWARD * 0.3
+	NetRaceGlue.update_remote_wheels(car, travel, Vector3.FORWARD, buffer.steer, 0.02)
+	check(is_equal_approx(car.speed_kmh, 54.0) and car.steer_angle_rad > 0.0, "forward motion and steering")
+	check(is_equal_approx(car.wheel_spin_rad[0], 1.0) and is_equal_approx(car.wheel_spin_rad[3], 0.75), "per-axle rolling radii")
+	NetRaceGlue.update_remote_wheels(car, travel * 100.0, Vector3.FORWARD, 0.0, 0.02)
+	check(is_equal_approx(car.wheel_spin_rad[0], 1.0) and car.speed_kmh == 0.0, "reset cannot spin remote wheels")
+	NetRaceGlue.update_remote_wheels(car, -travel, Vector3.FORWARD, 0.0, 0.02)
+	check(is_zero_approx(sin(car.wheel_spin_rad[0])) and car.forward_speed < 0.0, "reverse unwinds the wheels")
+	buffer.push(0.15, 3, Transform3D(Basis.IDENTITY, Vector3.FORWARD), NAN, false, 0.8, Vector3.FORWARD * 20.0)
+	var middle := buffer.sample(0.125 + NetConfig.INTERP_DELAY_S)
+	check(is_equal_approx(buffer.brake, 0.4) and is_equal_approx(buffer.velocity.z, -10.0), "brake lamps and chassis match the sampled pose")
+	check(NetProtocol.brake_input(null) == 0.0 and NetProtocol.brake_input(NAN) == 0.0 and NetProtocol.brake_input("1") == 0.0, "missing or invalid brake never lights lamps")
+	check(NetProtocol.brake_input(2.0) == 1.0 and NetProtocol.brake_input(-0.1) == 0.0, "remote brake stays within pedal range")
+	check(is_equal_approx(middle.origin.z, -0.5) and is_equal_approx(buffer.steer, 0.25), "steering and chassis sample the same instant")
+	buffer.sample(0.16 + NetConfig.INTERP_DELAY_S)
+	check(buffer.steer == 0.0, "non-finite steering cannot reach the wheel basis")
+	car.free()
+
+
+func test_remote_reset_never_sweeps_the_street() -> void:
+	for flagged in [true, false]:
+		var buffer := NetRaceGlue.RemoteBuffer.new()
+		var landing := Transform3D(Basis.IDENTITY, Vector3.RIGHT * (6.0 if flagged else 80.0))
+		buffer.push(0.05, 1, Transform3D.IDENTITY)
+		buffer.push(0.1, 2, landing, 0.0, flagged)
+		check(buffer.sample(0.075 + NetConfig.INTERP_DELAY_S).origin.is_zero_approx(), "no sideways flight before respawn")
+		check(buffer.sample(0.14 + NetConfig.INTERP_DELAY_S).origin.is_equal_approx(landing.origin), "no overshoot after respawn")
+		buffer.push(0.15, 3, landing.translated(Vector3.FORWARD))
+		check(is_equal_approx(buffer.sample(0.125 + NetConfig.INTERP_DELAY_S).origin.z, -0.5), "regular interpolation resumes immediately")

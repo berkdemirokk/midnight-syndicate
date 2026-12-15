@@ -286,6 +286,24 @@ func _box(car: Node3D, lod_name: String) -> AABB:
 	return box
 
 
+func test_azure_mirror_pair_survives_driving_lods() -> void:
+	var car := _spawn("res://vehicles/noctra_azure/noctra_azure.tscn")
+	await frames(1)
+	for level in ["LOD0", "LOD1", "LOD2"]:
+		var body := car.get_node(level).find_child("body", true, false) as MeshInstance3D
+		check(body != null, "Azure body on " + level)
+		if body == null:
+			continue
+		var sides := 0
+		for surface: int in body.mesh.get_surface_count():
+			var vertices: PackedVector3Array = body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for v: Vector3 in vertices:
+				if absf(v.x) > 1.025 and absf(v.y - 0.84) < 0.06 and absf(v.z - 0.55) < 0.1:
+					sides |= 1 if v.x < 0.0 else 2
+		check(sides == 3, "Azure needs both painted mirror housings at " + level)
+	await _done()
+
+
 func test_scene_has_three_lods_and_required_nodes() -> void:
 	for c: Dictionary in CARS:
 		var car: CarLod = _spawn(c["scene"])

@@ -243,6 +243,11 @@ func _select(sku: String) -> void:
 	actions.move_child(_drive, 0)
 	var cars := IapCatalog.cars_of(sku)
 	_car_id = GameState.get_selected_car() if cars.is_empty() else str(cars[0])
+	# When one car was earned on track, preview the car the pack still unlocks.
+	for id: String in cars:
+		if not GameState.has_car(id):
+			_car_id = id
+			break
 	_next.visible = cars.size() > 1
 	_drive.visible = not IapCatalog.is_city_pack(sku)
 	_preview.visible = _drive.visible

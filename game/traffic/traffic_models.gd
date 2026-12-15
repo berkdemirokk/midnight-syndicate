@@ -4,6 +4,7 @@ extends RefCounted
 ## and cabs (LOD1 and LOD2 only). Each model is split per LOD into body (everything except paint and lamps), paint
 ## (one material per colour), head and tail lamp surfaces. Baked once per process and model, shared by every TrafficCar.
 
+const CIVIC_RIM := preload("res://traffic/civic_rim.gdshader")
 const HEAD_NAME: String = "M_LightFront"
 const TAIL_NAME: String = "M_LightRear"
 const LOD_COUNT: int = 3
@@ -127,6 +128,15 @@ static func _bake(index: int, model: int) -> Dictionary:
 			var target: ArrayMesh = meshes[key]
 			target.add_surface_from_arrays(mi.mesh.surface_get_primitive_type(s), arrs)
 			if key == "body":
+				# The sedan is a single mesh. Keep the reflector and four alloys in one draw.
+				if model == 0 and index < 2 and nm == "M_Rim" and mat is StandardMaterial3D:
+					var metal := mat as StandardMaterial3D
+					var rotating := ShaderMaterial.new()
+					rotating.shader = CIVIC_RIM
+					rotating.set_shader_parameter("alloy", metal.albedo_color)
+					rotating.set_shader_parameter("metallic", metal.metallic)
+					rotating.set_shader_parameter("roughness", metal.roughness)
+					mat = rotating
 				target.surface_set_material(target.get_surface_count() - 1, mat)
 	root.free()
 	if not lens.is_empty():

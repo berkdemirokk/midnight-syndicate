@@ -146,11 +146,12 @@ func _apply_car(i: int) -> void:
 	car.global_transform = Transform3D(Basis(q), origin)
 	car.reset_physics_interpolation()
 	car.linear_velocity = Vector3(_buf[d + ReplayRecorder.F_VEL], _buf[d + ReplayRecorder.F_VEL + 1], _buf[d + ReplayRecorder.F_VEL + 2])
+	car.forward_speed = car.linear_velocity.dot(-car.global_basis.z) if _playing else 0.0
 	car.steer_angle_rad = _buf[d + ReplayRecorder.F_STEER]
 	for w: int in ReplayRecorder.WHEEL_COUNT:
-		car.wheel_spin_rad[w] = _buf[d + ReplayRecorder.F_SPIN + w]
-		car.wheel_compression[w] = _buf[d + ReplayRecorder.F_COMP + w]
+		car.wheel_spin_rad[w] = fposmod(_buf[d + ReplayRecorder.F_SPIN + w], TAU)
 		car.wheel_contact[w] = ((int(_buf[d + ReplayRecorder.F_CONTACT]) >> w) & 1) == 1
+		car.apply_replay_travel(w, _buf[d + ReplayRecorder.F_TRAVEL + w])
 	car.speed_kmh = _buf[d + ReplayRecorder.F_SPEED]
 	car.drift_angle_deg = _buf[d + ReplayRecorder.F_DRIFT_DEG]
 	car.is_drifting = _buf[d + ReplayRecorder.F_DRIFT] > 0.5

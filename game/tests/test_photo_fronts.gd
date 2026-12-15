@@ -165,6 +165,25 @@ func test_city_tracks_get_rows() -> void:
 		pf.setup(track, "night")
 		await frames(2)
 		check(pf._buildings.size() >= 20, "%s: only %d rows" % [scene_path, pf._buildings.size()])
+		if scene_path.contains("maslak"):
+			var boutiques := 0
+			for node: Node in pf.find_children("Shops_*", "MeshInstance3D", true, false):
+				var mesh := (node as MeshInstance3D).mesh
+				for i in mesh.get_surface_count():
+					var glass := mesh.surface_get_material(i) as ShaderMaterial
+					if glass and glass.shader == PhotoFronts.INTERIOR_SHADER and glass.get_shader_parameter("room_atlas") == load("res://assets/world/interiors/boutique.png"):
+						boutiques += 1
+			check(boutiques > 0, "Maslak needs boutique glass on a built shop surface")
+			var original := Settings.get_preset_id()
+			var autosave := Settings.autosave
+			Settings.autosave = false
+			for preset: String in ["low", "high"]:
+				Settings.set_preset(preset)
+				for glass: ShaderMaterial in pf._shop_glass:
+					if glass.shader == PhotoFronts.INTERIOR_SHADER:
+						check(glass.get_shader_parameter("parallax") == (0.0 if preset == "low" else 1.0), "live boutique glass on " + preset)
+			Settings.set_preset(original)
+			Settings.autosave = autosave
 		if scene_path.contains("yildirim"):
 			check(pf._kept == 0, "Yildirim: %d old kit buildings left between the rows" % pf._kept)
 		metric(scene_path.get_file() + "_rows", pf._buildings.size())

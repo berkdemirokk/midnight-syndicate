@@ -166,6 +166,14 @@ func test_galata_parked_footprints_survive_headless_build() -> void:
 	var crowd := track.get_node("PavementCrowd") as PavementCrowd
 	check(track.parked_inverse.size() > 0 and crowd.people.size() > 100, "Galata has parked vehicles and a live crowd")
 	var overlaps := 0
+	check(track.parked_inverse.size() == 8, "all eight quay vehicles have a clear bay")
+	for inv in track.parked_inverse:
+		var origin: Vector3 = track.to_local(inv.affine_inverse().origin)
+		var index := track._c_index(track.get_progress(origin))
+		var lateral := (Vector2(origin.x, origin.z) - track._c_pos[index]).dot(track._c_right[index])
+		var edge := track._c_water[index] if lateral < 0.0 else track._c_land[index]
+		check(edge - absf(lateral) - track.parked_bounds.size.x * 0.5 >= 1.8, "free walking path past parked cars")
+		check(absf(origin.y + track.parked_bounds.position.y - track._c_y[index] - 0.15) < 0.03, "tyres touch raised paving")
 	var box := track.parked_bounds.grow(0.46)
 	for person: Dictionary in crowd.people:
 		for inv in track.parked_inverse:

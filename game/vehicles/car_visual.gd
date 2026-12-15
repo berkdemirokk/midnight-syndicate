@@ -219,8 +219,8 @@ func _physics_process(delta: float) -> void:
 	for i: int in WHEEL_COUNT:
 		_prev_pos[i] = _curr_pos[i]
 		_curr_pos[i] = _car.get_wheel_local_position(i)
-		_prev_spin[i] = _curr_spin[i]
-		_curr_spin[i] = _car.wheel_spin_rad[i]
+		_prev_spin[i] = fposmod(_curr_spin[i], TAU)
+		_curr_spin[i] = _car.wheel_phase_near(i, _prev_spin[i], delta)
 		_compression[i] = _car.wheel_compression[i]
 	_prev_steer = _curr_steer
 	_curr_steer = _car.steer_angle_rad
@@ -306,7 +306,7 @@ func _place_wheels(f: float) -> void:
 	var steer_basis: Basis = Basis(Vector3.UP, -steer)  ## positive steer = right; a right turn is a negative yaw
 	for i: int in WHEEL_COUNT:
 		var pos: Vector3 = _prev_pos[i].lerp(_curr_pos[i], f)
-		var spin: float = lerp_angle(_prev_spin[i], _curr_spin[i], f)  # the car wraps it to 0..TAU
+		var spin: float = lerpf(_prev_spin[i], _curr_spin[i], f)
 		var yaw: Basis = steer_basis if i < FRONT_COUNT else Basis.IDENTITY
 		var w: Node3D = _wheels[i]
 		if w != null:

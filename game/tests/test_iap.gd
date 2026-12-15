@@ -36,6 +36,18 @@ func _service() -> Array:
 	return [svc, mock]
 
 
+func test_mock_us_preview_does_not_depend_on_product_order() -> void:
+	var mock := IapBackendMock.new()
+	var expected := {"legendary_collection": "9.99", "starter_pack": "1.99", "exclusive_paint_pack": "0.99", "premium_car_collection": "4.99", "vip_collection": "2.99"}
+	var ids := PackedStringArray()
+	for sku: String in expected:
+		ids.append(IapCatalog.product_id(sku))
+	mock.request_products(ids)
+	var items: Dictionary = mock.events.back()["items"]
+	for sku: String in expected:
+		check(items[IapCatalog.product_id(sku)]["price"] == "MOCK " + expected[sku], "wrong preview price for " + sku)
+
+
 func test_products_use_store_prices() -> void:
 	var old: Dictionary = _open()
 	var s: Array = _service()

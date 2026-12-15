@@ -81,6 +81,48 @@ func test_head_lamps_lie_in_front_of_the_paint() -> void:
 		check(sides[-1.0] >= 2 and sides[1.0] >= 2, "LOD%d: a head lamp is missing on one side" % lod)
 
 
+func test_sedan_wheel_phase_follows_signed_travel_per_car() -> void:
+	var sedan := TrafficCar.new()
+	var parked := TrafficCar.new()
+	add(sedan)
+	add(parked)
+	sedan.build_visual(0)
+	parked.build_visual(0)
+	check(not sedan._rim_bodies.is_empty(), "near wheel surfaces were not bound")
+	sedan._advance_rims(0.32 * PI / 2.0)
+	for body: MeshInstance3D in sedan._rim_bodies:
+		var cs: Vector2 = body.get_instance_shader_parameter(&"wheel_cs")
+		check(cs.is_equal_approx(Vector2.DOWN), "quarter turn towards local +Z at both detail levels")
+	check(parked._rim_angle == 0.0, "parked sedan keeps its own wheel angle")
+	sedan._advance_rims(-0.32 * PI / 2.0)
+	check(is_zero_approx(sin(sedan._rim_angle)) and cos(sedan._rim_angle) > 0.0, "rolling back undoes forward travel")
+	await cleanup([sedan, parked])
+
+
+func test_sedan_spoke_mask_matches_all_four_wheels() -> void:
+	for level: int in TrafficModels.LOD_COUNT:
+		var body := TrafficModels.lod(level)["body"] as ArrayMesh
+		var wheels := {}
+		var moving_surfaces := 0
+		for surface: int in body.get_surface_count():
+			var mat := body.surface_get_material(surface) as ShaderMaterial
+			if mat == null or mat.shader != TrafficModels.CIVIC_RIM:
+				continue
+			moving_surfaces += 1
+			var vertices: PackedVector3Array = body.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for v: Vector3 in vertices:
+				if absf(absf(v.x) - 0.8585) >= 0.009:
+					continue
+				var offset := Vector2(v.y - 0.32, absf(v.z) - 1.375)
+				if offset.length_squared() < 0.04:
+					var corner := Vector2(signf(v.x), signf(v.z))
+					wheels[corner] = int(wheels.get(corner, 0)) + 1
+		for count: int in wheels.values():
+			check(count >= 5 * 8, "each corner needs all five spoke boxes")
+		check(moving_surfaces == (1 if level < 2 else 0), "one moving rim surface on close LODs only")
+		check(wheels.size() == (4 if level < 2 else 0), "spoke geometry at all four wheel centres, LOD%d" % level)
+
+
 func test_headlights_switch() -> void:
 	var car := TrafficCar.new()
 	add(car)
@@ -370,3 +412,12 @@ func test_pool_models_have_lods_and_length() -> void:
 			check((m["tail"] as ArrayMesh).get_surface_count() >= 1, "model %d LOD%d has no tail lamp surface" % [model, i])
 		var box: AABB = TrafficModels.lod(1, model)["aabb"]
 		check_range(box.size.z, 3.8, 6.0, "model %d length" % model)
+
+
+func test_traffic_brake_lights_while_queued() -> void:
+	check(TrafficCar.brake_lights_for(12.0, 10.0, false), "braking switches lamps on")
+	check(TrafficCar.brake_lights_for(10.6, 10.0, true), "small gap adjustments do not flash the lamps")
+	check(not TrafficCar.brake_lights_for(10.6, 10.0, false), "coasting keeps the lamps off")
+	check(TrafficCar.brake_lights_for(0.0, 0.0, true), "stopped traffic keeps the brake pedal down")
+	check(TrafficCar.brake_lights_for(0.0, 0.2, true), "creep noise at a stop does not flash")
+	check(not TrafficCar.brake_lights_for(0.0, 4.0, true), "pulling away releases the pedal")

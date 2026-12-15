@@ -178,11 +178,20 @@ static var _led_top_v: float = 0.0  ## map row whose mean is the map's mean: wha
 static var _tex: Dictionary = {}
 
 
-## Drops the shared car materials and their textures (rebuilt on demand); MemoryRelief calls it when a race is left.
-static func clear_cache() -> void:
-	_shared.clear()
+## Model-specific mesh splits hold source and result geometry for the previous grid.
+static func clear_mesh_cache() -> void:
 	_carved.clear()
+	_reverse_split.clear()
+
+
+## Shared finishes and generated textures stay warm unless the OS requests memory.
+static func clear_cache() -> void:
+	clear_mesh_cache()
+	_shared.clear()
 	_tex.clear()
+	_glass_streaks = null
+	_lens_cells = null
+	_led_tex = null
 
 
 ## Gives every known surface its engine material and sets shadow casting by node name. Call once per car.

@@ -486,9 +486,11 @@ func _paint(c: Control) -> void:
 		for j: int in 2:
 			if (i + j) % 2 == 0:
 				tr.rect(Rect2(strip.end.x - 4.5 + float(i) * 3.0, STRIP_Y - 1.5 + float(j) * 3.0, 3.0, 3.0), MSTheme.tint(MSTheme.PEARL, 0.7))
-	for r: ArcadeCar in _rivals:
-		var rp: float = _race.get_lap_progress(r) if _race != null else 0.0
-		tr.rect(Rect2(strip_l + STRIP_W * fposmod(rp, 1.0) - 1.5, STRIP_Y - 2.0, 3.0, STRIP_H + 4.0), MSTheme.tint(MSTheme.PEARL, 0.55))
+	for i: int in range(1, _minimap.dot_count()):
+		if _minimap.dot_shown(i):
+			var offset := _minimap.dot_progress(i) - _map_start
+			var rp := 0.0 if is_zero_approx(offset) else fposmod(offset, 1.0)
+			tr.rect(Rect2(strip_l + STRIP_W * rp - 1.5, STRIP_Y - 2.0, 3.0, STRIP_H + 4.0), MSTheme.tint(MSTheme.PEARL, 0.55))
 	var cy: float = CENTRE_TOP_PX + (PURSUIT_RESERVE_PX if is_inside_tree() and get_tree().get_first_node_in_group("pursuit_hud") != null else 0.0)
 	if _mode_label.visible:
 		_mode_label.pos = Vector2((sz.x - _mode_label.width()) * 0.5, cy)
@@ -806,6 +808,7 @@ static func shift_lit(rpm: float) -> int:
 ## Connects to one car and one race. Earlier bindings are dropped first.
 func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	_unbind()
+	_online_rows.clear()
 	_car = car
 	_race = race
 	_track = track
@@ -1235,8 +1238,13 @@ func _refresh_rear(delta: float) -> void:
 			and not _chase_on():  # a police chase has its own warnings
 		var inv: Transform3D = _car.global_transform.affine_inverse()
 		var best: float = REAR_NEAR_M
-		for r: ArcadeCar in _rivals:
-			if not is_instance_valid(r) or not r.is_inside_tree() or _race.is_eliminated(r):
+		var online := not _online_rows.is_empty()
+		for i: int in (_online_rows.size() if online else _rivals.size()):
+			var candidate: Variant = _online_rows[i]["car"] if online else _rivals[i]
+			if not is_instance_valid(candidate) or candidate == _car:
+				continue
+			var r := candidate as ArcadeCar
+			if not r.is_inside_tree() or (not online and _race.is_eliminated(r)):
 				continue
 			var l: Vector3 = inv * r.global_position  # the car looks down -Z: positive z is behind it
 			if l.z > REAR_MIN_M and l.z < best and absf(l.x) < REAR_SIDE_M and r.speed_kmh > _car.speed_kmh - 3.0:
@@ -1272,7 +1280,34 @@ func _online_place() -> int:
 
 ## Online race: the server's live order replaces the race's own standings, which hold only the local car.
 func set_online_rows(rows: Array) -> void:
-	_online_rows = rows
+	if rows.is_empty():
+		_online_rows.clear()
+		_minimap.set_dot_count(1 + _rivals.size())
+		return
+	# Grid packets follow peer insertion order. Keep the last complete snapshot
+	# if filtering a malformed packet removed the local player.
+	for row: Dictionary in rows:
+		if row["car"] == _car and _car != null:
+			_online_rows = rows.duplicate()
+			_online_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["place"]) < int(b["place"]))
+			# The local race only simulates our car. Remote distances are unwrapped
+			# metres from the finish line, including negative grid offsets.
+			_minimap.set_dot_count(_online_rows.size())
+			var length_m := _track_length()
+			var dot := 1
+			for other: Dictionary in _online_rows:
+				if other["car"] != _car:
+					_minimap.set_dot(dot, _map_start + float(other["distance"]) / length_m, false)
+					dot += 1
+			return
+
+
+func remove_online_car(car: ArcadeCar) -> void:
+	for i: int in _online_rows.size():
+		if _online_rows[i]["car"] == car:
+			_online_rows.remove_at(i)
+			set_online_rows(_online_rows)
+			return
 
 
 ## Four rows around the player: the window starts one place above the player, or at the top of the order.
@@ -1304,11 +1339,11 @@ func _refresh_leaderboard() -> void:
 			_me_row = i
 		var shown_name: String = I18n.t("hud.you") if mine else str(row["name"])
 		_lb_place[i].set_text(str(int(row["place"])))
-		var out: bool = _race != null and _race.is_eliminated(row["car"] as ArcadeCar)
+		var out: bool = _online_rows.is_empty() and _race != null and _race.is_eliminated(row["car"] as ArcadeCar)
 		var diff: float = float(row["distance"]) - my_d
 		# M1: a rival row says AHEAD or BEHIND in words, not only by the sign of its gap.
-		var tagged: bool = not mine and not out
-		var gap_s: String = "0.00" if mine else _gap_text(diff, v)
+		var tagged: bool = not mine and not out and absf(diff) / v >= 0.005
+		var gap_s: String = _gap_text(diff, v) if tagged else I18n.decimal(0.0, 2)
 		if tagged:
 			gap_s = "%s %s" % [I18n.t("hud.gap_ahead") if diff > 0.0 else I18n.t("hud.gap_behind"), gap_s.substr(1)]
 		_lb_gap[i].set_text(I18n.t("hud.out_tag") if out else gap_s)
@@ -1344,6 +1379,8 @@ func _refresh_minimap() -> void:
 	_minimap.speed_kmh = _car.speed_kmh
 	_minimap.set_forward(Vector2(fwd.x, fwd.z))
 	_minimap.set_dot(0, _map_start + _race.get_lap_progress(_car), true)
+	if not _online_rows.is_empty():
+		return  # remote dots were updated with the server order
 	for i: int in _rivals.size():
 		# An eliminated car is frozen on the track: hide its dot rather than leave it stuck there.
 		var out: bool = _race.is_eliminated(_rivals[i])

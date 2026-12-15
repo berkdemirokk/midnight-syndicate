@@ -349,5 +349,14 @@ func _finish(code: int) -> void:
 	if not _lighting_valid:
 		print(UNLIT_WARNING)  # again at the end: people read the tail of a capture log
 	if code != EXIT_TIMEOUT:
+		# End race loops before the audio drain. Otherwise the engine and city
+		# bed can start new voices while the movie writer flushes its final frames.
+		if "--with-audio" in OS.get_cmdline_user_args():
+			for race in get_tree().root.find_children("*", "RaceScene", true, false):
+				race.process_mode = Node.PROCESS_MODE_DISABLED
+				for voice in race.find_children("*", "AudioStreamPlayer3D", true, false):
+					(voice as AudioStreamPlayer3D).stop()
+				for voice in race.find_children("*", "AudioStreamPlayer", true, false):
+					(voice as AudioStreamPlayer).stop()
 		await MusicPlayer.release_if_active()
 	get_tree().quit(code)

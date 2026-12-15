@@ -44,12 +44,28 @@ static func _spokes(side: float, rear: bool, level: int) -> Array:
 	var lip := 0.155 if rear else 0.125
 	var radius := 0.287 if rear else 0.277
 	var hub := 0.096 if rear else 0.082
-	var segments := 48 if level == 0 else 24
+	var segments := 96 if level == 0 else 24
 	# Cross section from the machined lip down into the graphite barrel.
-	_ring(st, axis, Vector3.ZERO, segments, [
-		Vector3(lip - 0.006, radius, 1.0), Vector3(lip, radius - 0.005, 0.84),
-		Vector3(lip, radius - 0.013, 0.38), Vector3(lip - 0.008, radius - 0.019, 0.095),
-		Vector3(-0.11, radius - 0.019, 0.1)])
+	var profile := [Vector3(lip - 0.006, radius, 1.0), Vector3(lip, radius - 0.005, 0.84)]
+	if level == 0:
+		# Two-piece rim with a polished bead, inset fastener seat and inner bevel.
+		profile.append_array([Vector3(lip, radius - 0.007, 0.42),
+			Vector3(lip - 0.003, radius - 0.009, 0.26),
+			Vector3(lip - 0.003, radius - 0.018, 0.76),
+			Vector3(lip - 0.001, radius - 0.020, 0.98),
+			Vector3(lip - 0.001, radius - 0.021, 0.38)])
+		const FASTENERS := 15
+		for j: int in FASTENERS:
+			var bolt := Vector3.UP.rotated(axis, TAU * j / FASTENERS) * (radius - 0.0135)
+			_ring(st, axis, bolt, 6, [Vector3(lip - 0.0035, 0.004, 0.38),
+				Vector3(lip, 0.004, 0.95), Vector3(lip + 0.001, 0.003, 0.78),
+				Vector3(lip + 0.001, 0.0018, 0.09), Vector3(lip - 0.001, 0.0018, 0.04),
+				Vector3(lip - 0.001, 0.0, 0.04)])
+	else:
+		profile.append(Vector3(lip, radius - 0.013, 0.38))
+	profile.append_array([Vector3(lip - 0.008, radius - 0.022, 0.095),
+		Vector3(-0.11, radius - 0.022, 0.1)])
+	_ring(st, axis, Vector3.ZERO, segments, profile)
 	_ring(st, axis, Vector3.ZERO, segments >> 1, [
 		Vector3(hub - 0.036, 0.063, 0.35), Vector3(hub, 0.063, 0.62),
 		Vector3(hub + 0.005, 0.055, 0.21), Vector3(hub + 0.005, 0.027, 0.88),

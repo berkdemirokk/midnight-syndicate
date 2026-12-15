@@ -106,6 +106,8 @@ var _chip_box: PanelContainer
 var _chip: Label
 var _spec_row: Label
 var _rim_tex: Array = []
+var _rim_car_id := ""
+var _rim_colours: Array[Color] = RIM_COLOURS.duplicate()
 var _hint: Label
 var _cash_caption: Label
 var _cash_value: Label
@@ -580,7 +582,7 @@ func _build_identity(ins: Vector4) -> void:
 
 	# one column of four slim rows under the name on both layouts
 	var stats := VBoxContainer.new()
-	stats.add_theme_constant_override("separation", MSTheme.px(10 if MSTheme.phone else 14))
+	stats.add_theme_constant_override("separation", MSTheme.px(5 if MSTheme.phone else 14))
 	stats.name = "Stats"
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var stat_card: PanelContainer = _plate(stats, "StatCard")
@@ -588,7 +590,7 @@ func _build_identity(ins: Vector4) -> void:
 	stat_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	col.add_child(stat_card)
 	_build_stats(stats)
-	_spec_row = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.PEARL)  # HP, Nm and kg of the shown car
+	_spec_row = MSTheme.make_label("", "bold" if MSTheme.phone else "tracked", MSTheme.font_px(MSTheme.px(16)), MSTheme.PEARL)  # HP, Nm and kg of the shown car
 	_spec_row.name = "SpecRow"
 	stats.add_child(_spec_row)
 	var bar_note: Label = _keyed_label("garage.bars_note", "tracked", MSTheme.px(13), MSTheme.STEEL)  # what the bars compare
@@ -1365,8 +1367,7 @@ func _build_rims_page() -> Control:
 		b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL)))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.expand_icon = false
-		var col: Color = RIM_COLOURS[i]
-		b.pressed.connect(func() -> void: rim_pressed.emit(col))
+		b.pressed.connect(func() -> void: rim_pressed.emit(_rim_colours[i]))
 		page.add_child(b)
 		_rim_buttons.append(b)
 	return page
@@ -1724,14 +1725,20 @@ func refresh(state: Dictionary) -> void:
 	_sync_swatches(paint)
 	_sync_finish(str(state.get("finish", "gloss")))
 	var rim: Color = state.get("rim", Color.WHITE)
+	var shown_id := str(state.get("car_id", ""))
+	var changed_car := _rim_car_id != shown_id
+	if changed_car:
+		_rim_car_id = shown_id
+		_rim_colours[1] = CarBrands.default_rim(shown_id)
+		_rim_tex = []  # Never show the previous model while its replacement renders.
 	for i: int in _rim_buttons.size():
 		var rb: Button = _rim_buttons[i]
-		var on: bool = _same_colour(RIM_COLOURS[i], rim)
+		var on: bool = _same_colour(_rim_colours[i], rim)
 		rb.disabled = false
-		if not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the stand-in dot is rebuilt only when the selection moves
+		if changed_car or not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the stand-in dot is rebuilt only when the selection moves
 			rb.set_meta("on", on)
 			if _rim_tex.is_empty():
-				rb.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], false)
+				rb.icon = _disc(MSTheme.px(72), _rim_colours[i], false)
 		if on:  # the one selected state: a 4 px lime bar on the left, the label in lime, on the dark plate
 			rb.add_theme_stylebox_override("normal", _selected_box())
 			rb.add_theme_stylebox_override("hover", _selected_box())
@@ -1873,8 +1880,12 @@ func _refresh_car(state: Dictionary) -> void:
 	if MSTheme.phone:
 		_shrink_to_fit(_car_class, MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.px(left_w()) - float(MSTheme.px(20)))
 	var sp: CarSpec = _spec_of(id)
-	_spec_row.text = ("%d HP · %d Nm · %d kg" % [SpecSheet.peak_hp(sp), roundi(sp.peak_torque_nm), roundi(sp.mass_kg)]) if sp != null else ""
-	_shrink_to_fit(_spec_row, MSTheme.px(16), MSTheme.px(left_w()) - 16.0)
+	_spec_row.text = ""
+	if sp != null:
+		var format := "%d HP  ·  %d Nm\n%d kg" if MSTheme.phone else "%d HP · %d Nm · %d kg"
+		_spec_row.text = format % [SpecSheet.peak_hp(sp), roundi(sp.peak_torque_nm), roundi(sp.mass_kg)]
+	if not MSTheme.phone:
+		_shrink_to_fit(_spec_row, MSTheme.px(16), MSTheme.px(left_w()) - 16.0)
 	_spec_line.text = str(state.get("spec_line", "")).replace("  ·  ", " · ")  # tight dots: the wide ones wrapped "· V8" onto a line of its own
 	_shrink_to_fit(_spec_line, MSTheme.px(20), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
 	_tagline.text = str(state.get("tagline", ""))
@@ -2229,6 +2240,10 @@ func _backing(alpha: float = MSTheme.PLATE_BG.a, grow: float = 8.0) -> StyleBoxF
 ## The shared selected state of a list row or an option tile: the dark plate with a 4 px lime bar on its left.
 func _selected_box() -> StyleBoxFlat:
 	return MSTheme.edged(MSTheme.GRAPHITE_2, MSTheme.ACCENT, 4)
+
+
+func get_rim_colours() -> Array[Color]:
+	return _rim_colours.duplicate()
 
 
 ## The rim tiles' pictures, rendered from the shown car's own wheel (RimPreview); an empty array keeps the stand-in dots.

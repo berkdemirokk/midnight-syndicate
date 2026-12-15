@@ -37,3 +37,12 @@ func test_alloy_retains_tyres_and_per_car_colour() -> void:
 	CarWheelBatch.clear_cache()
 	check(Rim._wheels.is_empty(), "alloy meshes retained on race exit")
 	await cleanup([a, b])
+
+
+func test_memory_warning_releases_menu_alloys() -> void:
+	var car := Car.instantiate() as CarLod
+	Rim.fit(car)
+	check(not Rim._wheels.is_empty(), "alloy cache not populated")
+	MemoryRelief.on_memory_warning(tree)
+	check(Rim._wheels.is_empty(), "memory warning retained menu alloys")
+	car.free()

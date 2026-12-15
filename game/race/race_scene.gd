@@ -535,7 +535,8 @@ static func release_after_race() -> void:
 	MaterialLibrary.clear_cache()
 	Greenery.clear_cache()
 	RailPanels.clear_cache()
-	# CarMaterials stays: its textures and tyre/carbon materials took the first car of every race 0.2 s to rebuild (load_spread,
+	CarMaterials.clear_mesh_cache()
+	# CarMaterials keeps shared finishes: its textures and tyre/carbon materials took the first car of every race 0.2 s to rebuild (load_spread,
 	# 2026-12-15) and are the same for every car; MemoryRelief drops them on an OS memory warning outside a race.
 	CarWheelBatch.clear_cache()
 	CarDrawMerge._cache.clear()
@@ -710,7 +711,7 @@ func _build_race() -> void:
 		var city_sound := WorldAudio.new()
 		city_sound.name = "WorldAudio"
 		_world.add_child(city_sound)
-		city_sound.setup([], player, WorldAudio.hint_for(track), Settings.get_preset_id())
+		city_sound.setup([], player, WorldAudio.hint_for(track), Settings.get_preset_id(), track)
 	await _step("traffic", 0.9)
 	if _build_gone():
 		return

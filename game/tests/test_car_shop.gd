@@ -124,7 +124,10 @@ func test_garage_carousel() -> void:
 		if n is CarLod and g.get_node("Pivot").is_ancestor_of(n):  # the workshop's lift car is set dressing, not a turntable car
 			tab_cars += 1
 	check(tab_cars == 1, "exactly one car on the turntable, got %d" % tab_cars)
+	var original_paint: Color = g.car.paint_colour
+	g.preview_paint(Color.BLUE)
 	check(not g.commit_paint(Color.BLUE), "unowned car cannot be painted")
+	check(g.car.paint_colour.is_equal_approx(original_paint), "rejected preview restored showroom paint")
 	check(g.car_action(), "buy through the garage")
 	check(GameState.has_car("fake_cheap") and GameState.get_selected_car() == "fake_cheap" and GameState.get_cash() == 1000, "bought and selected")
 	check(g.commit_paint(Color.BLUE), "owned car can be painted")

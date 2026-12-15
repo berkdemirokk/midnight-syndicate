@@ -43,6 +43,7 @@ func setup(track: Track, rows: Node, time_of_day_id: String, low_preset: bool) -
 	for i: int in shops.size():
 		var shop: Dictionary = shops[i]
 		_dress_house(track, shop, heights, low_preset, trim.add_house(shop))
+	trim.add_passages()
 	trim.build()
 	_build(low_preset)
 

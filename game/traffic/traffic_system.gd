@@ -128,7 +128,7 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 	_audio = WorldAudio.new()
 	_audio.name = "WorldAudio"
 	add_child(_audio)
-	_audio.setup(cars, player, WorldAudio.hint_for(track), Settings.get_preset_id())
+	_audio.setup(cars, player, WorldAudio.hint_for(track), Settings.get_preset_id(), track)
 	for rc: ArcadeCar in race_cars:  # rivals steer around the traffic
 		for ch: Node in rc.get_children():
 			if ch is AIDriver:

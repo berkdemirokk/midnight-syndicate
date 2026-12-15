@@ -61,7 +61,9 @@ func _check_store_cards() -> void:
 	var premium: Dictionary = menu._cards["premium_car_collection"]
 	var before := GameState.profile.duplicate(true)
 	premium.tab.pressed.emit()
-	check(menu._next.visible and menu._car_id == "noctra_azure", "preview opens first premium car")
+	check(menu._next.visible and menu._car_id == "kestrel_apex", "preview opens the remaining Premium car")
+	menu._next.pressed.emit()
+	check(menu._car_id == "noctra_azure", "the individually earned car is still available to preview")
 	menu._next.pressed.emit()
 	check(menu._car_id == "kestrel_apex", "preview cycles to locked car")
 	menu._cards["exclusive_paint_pack"].tab.pressed.emit()
@@ -86,6 +88,9 @@ func _check_store_cards() -> void:
 	IAPService.pump()
 	check(not menu._banner.visible and starter.buy.visible and not starter.buy.disabled, "retry restores missing product")
 	check(premium.owned.visible and not premium.buy.visible and not premium.price.visible, "all cars earned hides purchase")
+	premium.tab.pressed.emit()
+	check(menu._car_id == "noctra_azure", "complete pack opens the first car in catalog order")
+	starter.tab.pressed.emit()
 	check(premium.desc.text == I18n.t("store.premium.desc"), "completed Premium no longer offers the missing car")
 	check(starter.desc.text == I18n.t("store.only_paints") % 2, "earned Wildfire leaves only two paints")
 	var legendary: Dictionary = menu._cards["legendary_collection"]

@@ -214,6 +214,8 @@ const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bog
 @export var roadside_near_enabled: bool = true  ## painted kerbs, barrier panels and road studs (RoadsideNear), the nearest speed references
 @export var lane_lines_m: PackedFloat32Array = PackedFloat32Array()  ## the road model's dashed lane lines, m from the road centre, +left (build_road config lane_lines): RoadsideNear puts studs in their gaps
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
+@export var parked_walk_clear_m: float = 0.0  ## pedestrian space required beyond the outer door
+@export var parked_surface_lift_m: float = 0.0  ## top of a raised parking apron above the road
 @export var parked_seed: int = 7
 @export var parked_cell_m: float = 40.0  ## parked cars are grouped in cells this size and culled per cell
 @export var parked_worst_limit_m: float = -0.4  ## every car corner must sit at least this far outside the corridor
@@ -1490,7 +1492,8 @@ func _prototype(path: String, owner_id: String) -> Dictionary:
 func _restyle_kit(path: String, meshes: Array) -> void:
 	var file: String = path.get_file()
 	var lamp: bool = file.begins_with("prop_promenade_lamp")
-	if not lamp and not file.begins_with("prop_seaside_railing"):
+	var bollard := file == "prop_street_bollard_stone.glb"
+	if not lamp and not bollard and not file.begins_with("prop_seaside_railing"):
 		return
 	for m: Dictionary in meshes:
 		var mesh: ArrayMesh = m["mesh"] as ArrayMesh
@@ -1510,7 +1513,9 @@ func _restyle_kit(path: String, meshes: Array) -> void:
 		for s: int in mesh.get_surface_count():
 			var sm: Material = mesh.surface_get_material(s)
 			var nm: String = sm.resource_name if sm != null else ""
-			if nm == "M_Concrete":
+			if bollard and nm == "M_Concrete":
+				mesh.surface_set_material(s, _kit_shader_material("bollard"))
+			elif nm == "M_Concrete":
 				mesh.surface_set_material(s, iron if lamp and iron != null else _kit_shader_material("parapet"))
 			elif nm.begins_with("M_Lamp"):
 				mesh.surface_set_material(s, _kit_shader_material("lantern"))
@@ -1546,7 +1551,12 @@ func _kit_shader_material(kind: String) -> ShaderMaterial:
 		var tex: Variant = plinth.get("albedo_texture") if plinth is BaseMaterial3D else ((plinth as ShaderMaterial).get_shader_parameter("albedo_tex") if plinth is ShaderMaterial else null)
 		if tex is Texture2D:
 			m.set_shader_parameter("stone", tex)
-		if kind == "kerb":
+		if kind == "bollard":
+			# The existing iron collar at 42–48 cm covers the coping joint.
+			m.set_shader_parameter("top_m", 0.53)
+			m.set_shader_parameter("tile_m", 0.72)
+			m.set_shader_parameter("tint", Color(0.54, 0.56, 0.58))
+		elif kind == "kerb":
 			m.set_shader_parameter("top_m", 1.0e4)  # road meshes sit in world heights: no coping course
 	_soft_mats[key] = m
 	return m
@@ -2197,7 +2207,7 @@ func _build_parked_cars(lap: float) -> void:
 	var aabb: AABB = car["aabb"]
 	var half_w: float = aabb.size.x * 0.5
 	var half_l: float = aabb.size.z * 0.5
-	var lift: float = -aabb.position.y  ## origin height that puts the lowest point of the car on the road
+	var lift: float = parked_surface_lift_m - aabb.position.y
 	for b: Dictionary in _collect_prop_boxes():
 		_solid.append(b)
 	var step: int = maxi(1, roundi(parked_spacing_m / _c_spacing))
@@ -2212,6 +2222,8 @@ func _build_parked_cars(lap: float) -> void:
 		for side: float in [-1.0, 1.0]:
 			var centre: Vector2 = _c_pos[i] + right * side * (_c_half[i] + parked_clear_m + half_w)
 			var pts: Array[Vector2] = _footprint_points(centre, fwd, right, half_l, half_w)
+			if parked_walk_clear_m > 0.0 and not _walkway_clear(pts, i, side, ceili(half_l / _c_spacing)):
+				continue
 			var margin: float = -INF
 			for p: Vector2 in pts:
 				margin = maxf(margin, _corridor_margin(p, i))
@@ -2313,6 +2325,17 @@ func _build_parked_cars(lap: float) -> void:
 	stats["parked_worst_margin_m"] = worst
 	stats["parked_colour_counts"] = per_colour.map(func(a: Array) -> int: return a.size())
 	print("CityBuilder: parked cars %d of %d candidates, worst corridor margin %.2f m" % [count, found.size(), worst])
+
+
+## Project the whole footprint onto each local street normal, including across bends.
+func _walkway_clear(pts: Array[Vector2], centre_index: int, side: float, reach: int) -> bool:
+	for j: int in range(centre_index - reach, centre_index + reach + 1):
+		var k := posmod(j, _c_pos.size())
+		var edge := _c_water[k] if side < 0.0 else _c_land[k]
+		for point: Vector2 in pts:
+			if edge - side * (point - _c_pos[k]).dot(_c_right[k]) < parked_walk_clear_m:
+				return false
+	return true
 
 
 func _footprint_points(centre: Vector2, fwd: Vector2, right: Vector2, half_l: float, half_w: float) -> Array[Vector2]:

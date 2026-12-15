@@ -42,6 +42,8 @@ var lane_err: float = 0.0  ## m from the lane target at the last drive()
 var hit_cb: Callable = Callable()  ## called with (car) on a hit, for tests and FX
 
 var _tail: StandardMaterial3D = null
+var _rim_bodies: Array[MeshInstance3D] = []
+var _rim_angle := 0.0
 var _heads: Array[MeshInstance3D] = []  ## the lit head lamps of every LOD
 var _road_y: float = 0.0
 var _lift: float = 0.0
@@ -103,7 +105,9 @@ func build_visual(paint_slot: int, model: int = 0) -> void:
 			mi.mesh = m[key] as Mesh
 			mi.layers = MIRROR_SKIP_BIT
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			if key == "paint":
+			if key == "body" and model == 0 and i < 2:
+				_rim_bodies.append(mi)
+			elif key == "paint":
 				mi.material_override = TrafficModels.paint_material(paint_slot)
 			elif key == "head":
 				mi.material_override = TrafficModels.head_material()
@@ -162,6 +166,7 @@ func drive(track: Track, delta: float, want: float, lat_target: float) -> void:
 	var fwd: Vector3 = -global_transform.basis.z
 	fwd.y = 0.0
 	fwd = fwd.normalized()
+	_advance_rims(v.dot(fwd) * delta)
 	var look: float = clampf(LOOK_MIN_M + absf(speed) * 0.6, LOOK_MIN_M, LOOK_MAX_M)
 	var s_t: float = s + float(dir) * look
 	var t: Vector3 = track.get_tangent_at(s_t)
@@ -188,9 +193,26 @@ func drive(track: Track, delta: float, want: float, lat_target: float) -> void:
 	var flat := Vector3(v.x, 0.0, v.z).move_toward(fwd * new_speed, VEL_BLEND * delta)
 	linear_velocity = Vector3(flat.x, vy, flat.z)
 	speed = new_speed
-	var brake_now: bool = want < cur - BRAKE_ON_DECEL
+	var brake_now := brake_lights_for(cur, want, braking)
 	if brake_now != braking:
 		_set_brake(brake_now)
+
+
+func _advance_rims(travel: float) -> void:
+	# Positive local X spin rolls along the visual's +Z, including oncoming traffic.
+	if not _rim_bodies.is_empty() and absf(travel) > 0.00001:
+		_rim_angle = fposmod(_rim_angle + travel / 0.32, TAU)
+		var rotation_pair := Vector2(cos(_rim_angle), sin(_rim_angle))
+		for body in _rim_bodies:
+			body.set_instance_shader_parameter(&"wheel_cs", rotation_pair)
+
+
+## A queued driver holds the pedal at rest. Separate release thresholds
+## keep small changes in the following gap from flashing the brake lamps.
+static func brake_lights_for(current: float, target: float, held: bool) -> bool:
+	if target <= (0.5 if held else 0.1):
+		return true
+	return current - target > (0.2 if held else BRAKE_ON_DECEL)
 
 
 func _on_body_entered(other: Node) -> void:

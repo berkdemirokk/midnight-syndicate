@@ -61,6 +61,9 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	var props := GalataProps.new()  # lanterns, awnings and climbing vines on the same house list (galata_props.gd)
 	props.name = "StreetDressing"
 	world.add_child(props)
+	if decor.trim != null:
+		for mount: Transform3D in decor.trim.passage_lamps:
+			props._put_world("galata_lantern_wall", mount)
 	props.setup(rows, time_of_day_id, Settings.get_preset_id() == "low")
 	if await _gap(world, spread):
 		return

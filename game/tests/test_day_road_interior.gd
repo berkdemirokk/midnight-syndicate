@@ -33,6 +33,13 @@ func test_interior_low_path_one_atlas_read() -> void:
 	check(not frag.contains("for ("), "interior fragment has no loop")
 
 
+func test_room_camera_axes_match_blender() -> void:
+	var code := _source(INTERIOR)
+	check(code.contains("vec2(hit.y / size.y, depth01)"), "side camera projects height along image X")
+	check(code.contains("off != OFF_SIDE"), "mirroring must not turn side shelves upside down")
+	check(code.contains("r.y > 0.0 ? 1.0 - depth01 : depth01"), "floor and ceiling face opposite directions")
+
+
 func test_road_planar_is_nine_vertical_taps() -> void:
 	# High planar mirror: a 9-tap vertical kernel, taps at most 2 texels apart (vertical_streak > 0), the old 12-tap disk as the fallback (vertical_streak
 	# <= 0), and the 3-tap light streak. Three texture() reads in the source.
@@ -83,5 +90,5 @@ func test_room_atlases_have_mipmaps() -> void:
 
 func test_maslak_window_group_uses_room() -> void:
 	var src: String = FileAccess.get_file_as_string("res://world/street_fronts/photo_fronts.gd")
-	check(src.contains("\"room\": \"boutique\""), "Maslak mid-rise window group is the interior-mapping test set")
+	check(src.contains("\"room\": \"boutique\""), "Maslak shop windows use the boutique interior")
 	check(src.contains("res://shaders/interior_mapping.gdshader"), "PhotoFronts loads the interior shader")
