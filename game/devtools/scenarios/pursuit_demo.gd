@@ -33,6 +33,8 @@ var _go_seen: bool = false
 
 
 func run() -> void:
+	if "--phone" in OS.get_cmdline_user_args():
+		MSTheme.set_phone(true)
 	GameState.open_profile("user://pursuit_capture_save.json")  # the escape pays out: keep the real profile out of it
 	GameState.reset_profile()
 	PursuitMode.ENABLED = true
@@ -121,9 +123,23 @@ func run() -> void:
 		cap.fail("no roadblock at heat %d" % HEAT_FOR_ROADBLOCK)
 		return
 	waited = 0.0
-	while _scene.track.get_point_at(pm.roadblock.progress).distance_to(_scene.player.global_position) > ROADBLOCK_NEAR_M and waited < ROADBLOCK_NEAR_WAIT_S:
+	var approach := "--approach" in OS.get_cmdline_user_args()
+	var distance_m := 75.0 if approach else ROADBLOCK_NEAR_M
+	while pm.roadblock != null and _scene.track.get_point_at(pm.roadblock.progress).distance_to(_scene.player.global_position) > distance_m and waited < ROADBLOCK_NEAR_WAIT_S:
 		await cap.wait_frames(1)
 		waited += WAIT_STEP_S
+	if pm.roadblock == null:
+		cap.fail("roadblock cleared before capture")
+		return
+	if approach:
+		if pm._hud == null or not pm._hud._hint.visible:
+			cap.fail("missing route hint before the barrier")
+			return
+		print("PURSUIT_DEMO left=", pm.roadblock.gap_on_left, " hint=", pm._hud._hint.text)
+		await cap.shot("pursuit_approach_phone" if MSTheme.k() > 1.0 else "pursuit_approach")
+		_scene.queue_free()
+		await cap.wait_frames(3)
+		return
 	# A shot camera above and behind the player: from the chase camera the player car and the rivals hide the barriers.
 	var fwd: Vector3 = _scene.track.get_tangent_at(_scene.track.get_progress(_scene.player.global_position))
 	var mid: Vector3 = Vector3.ZERO

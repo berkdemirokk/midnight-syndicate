@@ -35,6 +35,39 @@ func test_pass_rule_follows_the_gates() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
+func test_bot_aims_through_the_gap_and_resumes_its_lane() -> void:
+	var pm := PursuitMode.new()
+	var track := Track.new()
+	track.length = 1000.0
+	pm._track = track
+	pm._active = true
+	pm._player_s = 920.0
+	var ai := AIDriver.new()
+	ai._track = track
+	ai._shift = 1.0
+	ai._p_lane = 0.5
+	var normal := -0.4
+	check(BOT.pursuit_lane(ai, pm, normal, 40.0) == normal, "no barrier keeps the configured lane")
+	var block := Roadblock.new()
+	pm.roadblock = block
+	block.progress = 70.0
+	for gap: float in [-4.75, 5.25]:
+		block.gap_lateral = gap
+		var offset: float = BOT.pursuit_lane(ai, pm, normal, 40.0)
+		check(is_equal_approx(offset + ai._shift + ai._p_lane * ai.p_lane_max, gap), "aim at the actual gap across the lap seam")
+	pm._player_s = block.progress + Roadblock.CAR_BEHIND_M
+	check(BOT.pursuit_lane(ai, pm, normal, 40.0) != normal, "hold the gap past the parked cars")
+	pm._player_s = block.progress + 12.0
+	check(BOT.pursuit_lane(ai, pm, normal, 40.0) == normal, "resume the regular lane before despawn")
+	pm._player_s = 35.0
+	pm._active = false
+	check(BOT.pursuit_lane(ai, pm, normal, 40.0) == normal, "no steering override after the chase")
+	block.free()
+	ai.free()
+	pm.free()
+	track.free()
+
+
 func test_player_ai_settings_and_drift_techniques_are_well_formed() -> void:
 	var ai := AIDriver.new()
 	for k: String in BOT.PLAYER_AI:

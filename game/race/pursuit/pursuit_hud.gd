@@ -20,7 +20,7 @@ const SCALE_MIN: float = 0.6  ## phone landscape (about 390 px high) keeps the g
 const SCALE_MAX: float = 1.25
 const BANNER_Y_K: float = 0.36  ## banner height on the screen: above the road ahead and the phone speed digits, under the gauges
 const HEAT_Y_PX: float = 214.0  ## heat segments, under the gauge captions (they ended at about 198 and the segments started at 200)
-const HINT_Y_PX: float = 238.0  ## the hiding-spot hint, under the heat segments
+const HINT_Y_PX: float = 238.0  ## the route or hiding-spot hint, under the heat segments
 const SKEW_PX: float = 4.0  ## segment lean: the top edge sits this far right of the bottom edge
 const BUST_COLOUR: Color = MSTheme.DANGER
 const ESCAPE_COLOUR: Color = MSTheme.GO
@@ -84,6 +84,14 @@ func _init() -> void:
 	_hint.add_theme_font_override("font", MSTheme.font("tracked"))
 	_hint.add_theme_font_size_override("font_size", roundi(22.0 * _type_scale))
 	_hint.add_theme_color_override("font_color", ESCAPE_COLOUR)
+	# The approach distance changes quickly. Keep it legible over bright facades.
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(MSTheme.GRAPHITE.r, MSTheme.GRAPHITE.g, MSTheme.GRAPHITE.b, 0.94)
+	plate.content_margin_left = 14.0 * _type_scale
+	plate.content_margin_right = plate.content_margin_left
+	plate.content_margin_top = 3.0 * _type_scale
+	plate.content_margin_bottom = plate.content_margin_top
+	_hint.add_theme_stylebox_override("normal", plate)
 	_hint.visible = false
 	add_child(_hint)
 	_banner = Label.new()

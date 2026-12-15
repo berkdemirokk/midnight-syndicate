@@ -603,7 +603,7 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 		y -= h
 		if t == _bank_label:
 			t.scale = 1.0
-		if t == _bank_label and _bank_centre:  # call-outs leave the bottom stack: the free band above the car
+		if t == _bank_label and _bank_centre and not _chase_on():  # Leave the route hint clear during a pursuit.
 			var by: float = sz.y * CALLOUT_Y_K - h * 0.5 + (1.0 - e) * POP_SLIDE_PX
 			var bw: float = t.width()
 			t.pos = Vector2((sz.x - bw) * 0.5, by)

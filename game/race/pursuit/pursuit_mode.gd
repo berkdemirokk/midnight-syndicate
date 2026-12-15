@@ -497,9 +497,17 @@ func _event_data() -> Dictionary:
 	return EventCatalog.find((n as RaceScene).config_used.event_id)
 
 
-## Hiding spot hint: shown while the player is inside one. "x2" only when no police car is in view.
+## A roadblock stays in the scene behind the car for a while. Only guide to a gap still ahead.
 func _hint_text() -> String:
-	if _track == null or HidingSpots.index_at(_track_scene(), _player_s, _track.length) < 0:
+	if _track == null or not _active or state.bust_s > 0.0:
+		return ""
+	if state.phase != PursuitState.Phase.CHASE and state.phase != PursuitState.Phase.COOLDOWN:
+		return ""
+	if roadblock != null:
+		var ahead: float = _wrap(roadblock.progress - _player_s)
+		if ahead > 0.0 and ahead <= ROADBLOCK_AHEAD_M[-1] + 0.001:
+			return I18n.t("pursuit.gap.left" if roadblock.gap_on_left else "pursuit.gap.right") % maxi(1, roundi(ahead))
+	if HidingSpots.index_at(_track_scene(), _player_s, _track.length) < 0:
 		return ""
 	return I18n.t("pursuit.hide.seen" if _police_in_view() else "pursuit.hide.on")
 

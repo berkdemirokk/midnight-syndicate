@@ -181,6 +181,52 @@ func test_roadblock_on_city_road() -> void:
 	await cleanup([city])
 
 
+func test_roadblock_guidance_tracks_the_open_lane_and_clears_at_the_line() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var scene: RaceScene = _make_scene(_cfg(true))
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm.start()
+	pm.state.heat = 3
+	var span: Vector2 = scene.track.get_road_span(10.0)
+	for mirror: bool in [false, true]:
+		var rb: Roadblock = Roadblock.build(scene.track, 10.0, PackedVector3Array(), mirror)
+		check(rb != null, "dev circuit must allow a roadblock in either direction")
+		if rb == null:
+			continue
+		pm.add_child(rb)
+		pm.roadblock = rb
+		var last: Node3D = rb.get_child(-1) as Node3D
+		var lat: float = (last.position - scene.track.get_point_at(10.0)).dot(last.transform.basis.x)
+		var edge: float = lat + (-0.5 if mirror else 0.5) * Roadblock.BARRIER_WIDTH_M
+		var kerb: float = span.x if mirror else span.y
+		check(rb.gap_on_left == mirror and is_equal_approx(rb.gap_lateral, (edge + kerb) * 0.5), "guide to the centre of the usable lane")
+		var key: String = "pursuit.gap.left" if mirror else "pursuit.gap.right"
+		pm._player_s = scene.track.length - 20.0
+		pm._update_hud()
+		check(pm._hud._hint.visible and pm._hud._hint.text == I18n.t(key) % 30, "show the open side across the lap seam")
+		pm.state.bust_s = 0.1
+		check(pm._hint_text() == "", "give the bust gauge priority")
+		pm.state.bust_s = 0.0
+		pm._player_s = 9.75
+		check(pm._hint_text() == I18n.t(key) % 1, "do not say zero before reaching the barrier")
+		pm._player_s = 10.0
+		pm._update_hud()
+		check(not pm._hud._hint.visible, "clear at the barrier even while it is still present")
+		pm._player_s = 11.0
+		check(pm._hint_text() == "", "a passed barrier is not a full lap ahead")
+		pm._player_s = 0.0
+		pm.state.phase = PursuitState.Phase.BUSTED
+		pm._update_hud()
+		check(not pm._hud._hint.visible, "no guidance over the bust banner")
+		pm.state.phase = PursuitState.Phase.CHASE
+		pm._clear_roadblock()
+		check(pm._hint_text() == "", "no guidance after removal")
+	await cleanup([scene])
+	PursuitMode.ENABLED = was
+
+
 func test_roadblock_placement_is_safe() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true

@@ -415,6 +415,8 @@ const DICT: Dictionary = {
 	"menu.tip_6": {"tr": "Sonuç ekranı nakit, itibar ve yıldızlarını gösterir.", "en": "The results screen shows your cash, rep and stars.", "es": "La pantalla de resultados muestra tu efectivo, tu reputación y tus estrellas.", "ca": "La pantalla de resultats mostra el teu efectiu, la teva reputació i les teves estrelles."},
 	"pursuit.select.title": {"tr": "POLİS TAKİBİ", "en": "POLICE PURSUIT", "es": "PERSECUCIÓN POLICIAL", "ca": "PERSECUCIÓ POLICIAL"},
 	"pursuit.select.sub": {"tr": "POLİS PEŞİNDE  -  KAÇ VEYA AYAKTA KAL", "en": "POLICE ON YOUR TAIL  -  ESCAPE OR SURVIVE", "es": "LA POLICÍA TE SIGUE  -  ESCAPA O SOBREVIVE", "ca": "LA POLICIA ET SEGUEIX  -  ESCAPA O SOBREVIU"},
+	"pursuit.gap.left": {"tr": "BARİKAT %d m · SOLDAN GEÇ", "en": "ROADBLOCK %d m · KEEP LEFT", "es": "BARRERA %d m · PASA POR LA IZQUIERDA", "ca": "BARRERA %d m · PASSA PER L’ESQUERRA"},
+	"pursuit.gap.right": {"tr": "BARİKAT %d m · SAĞDAN GEÇ", "en": "ROADBLOCK %d m · KEEP RIGHT", "es": "BARRERA %d m · PASA POR LA DERECHA", "ca": "BARRERA %d m · PASSA PER LA DRETA"},
 	"pursuit.hide.on": {"tr": "SAKLANMA NOKTASI: KAÇIŞ x2", "en": "HIDING SPOT: ESCAPE x2", "es": "ESCONDITE: ESCAPE x2", "ca": "AMAGATALL: FUGIDA x2"},
 	"pursuit.hide.seen": {"tr": "SAKLANMA NOKTASI: POLİS GÖRÜYOR", "en": "HIDING SPOT: POLICE IN SIGHT", "es": "ESCONDITE: POLICÍA A LA VISTA", "ca": "AMAGATALL: POLICIA A LA VISTA"},
 	"pursuit.evade": {"tr": "KAÇIŞ BONUSU +%d", "en": "EVADE BONUS +%d", "es": "BONIFICACIÓN POR ESQUIVAR +%d", "ca": "BONIFICACIÓ PER ESQUIVAR +%d"},

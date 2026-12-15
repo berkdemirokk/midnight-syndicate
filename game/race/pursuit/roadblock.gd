@@ -21,6 +21,8 @@ const CAR_YAW_RAD: float = 0.6  ## and turn this far in, a V across the road
 const CAR_GAP_SHIFT_M: float = 1.3  ## the car beside the open lane moves this far toward the boards, so the gap stays
 const CLEAR_M: float = 12.0  ## no car this close to any barrier
 
+var gap_lateral: float = 0.0  ## metres right of the racing line to the middle of the open lane
+var gap_on_left: bool = false  ## side of the road, independent of an off-centre racing line
 var progress: float = 0.0  ## track progress of the barrier line
 var car_spots: Array[Transform3D] = []  ## world transforms for the two parked police cars (car origin on the road, nose along the travel direction)
 
@@ -62,6 +64,10 @@ static func build(track: Track, s: float, car_positions: PackedVector3Array, mir
 		spots.append(p)
 	var rb := Roadblock.new()
 	rb.progress = s
+	rb.gap_on_left = mirror
+	var edge: float = mid + offsets[-1] + (-0.5 if mirror else 0.5) * BARRIER_WIDTH_M
+	var kerb: float = span.x if mirror else span.y
+	rb.gap_lateral = (edge + kerb) * 0.5
 	for k: int in spots.size():
 		rb.add_child(_barrier(orient, spots[k], k))
 	# Two patrol cars behind the first and the last board, nosed in. A yawed 4.8 x 1.9 m car reaches ~2.1 m

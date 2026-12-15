@@ -491,6 +491,18 @@ func _shop() -> void:
 			break
 
 
+## Aim through a deployed gap, holding the lane until the rear clears the parked patrols.
+## Only change the bot's requested lane. AIDriver still limits lane speed, avoids cars and steers.
+static func pursuit_lane(ai: AIDriver, pm: PursuitMode, normal: float, speed_ms: float) -> float:
+	if not pm._active or pm.roadblock == null:
+		return normal
+	var ahead: float = pm._wrap(pm.roadblock.progress - pm._player_s)
+	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > PursuitMode.ROADBLOCK_AHEAD_M[-1]:
+		return normal
+	# The gap is an absolute track offset. AIDriver adds its own passing, bend and preference offsets.
+	return pm.roadblock.gap_lateral - ai._shift - ai._line_base(pm._player_s, maxf(speed_ms, 0.0)) - ai._p_lane * ai.p_lane_max
+
+
 func _race(id: String, why: String) -> Dictionary:
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
 		GameState.select_car(_drift_car())  # before config_for: the config copies the selected car
@@ -534,6 +546,8 @@ func _race(id: String, why: String) -> Dictionary:
 	row["skill"] = cfg.autopilot_skill  # evidence: what this try actually used
 	row["style"] = style_i % PLAYER_STYLES.size()
 	_apply_player_ai(scene, style_i)
+	var chase: PursuitMode = scene._world.get_node_or_null("PursuitMode") as PursuitMode if cfg.pursuit and scene._world != null else null
+	var normal_lane: float = scene.player_ai.lane_offset if scene.player_ai != null else 0.0
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
@@ -559,6 +573,8 @@ func _race(id: String, why: String) -> Dictionary:
 			_stall_dump(id, scene, frames)
 		if scene.race.state != RaceManager.State.RACING:
 			continue
+		if chase != null and scene.player_ai != null:
+			scene.player_ai.lane_offset = pursuit_lane(scene.player_ai, chase, normal_lane, scene.player.forward_speed)
 		for car: ArcadeCar in scene.cars:
 			if not is_instance_valid(car):
 				continue
