@@ -154,6 +154,8 @@ func _gauge_cols(scene: RaceScene, cabin: Cockpit) -> String:
 				var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var used: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]  # the cut keeps every vertex of the cabin mesh: only these are the wheel's
 				for i: int in range(0, used.size(), 3):
+					if used[i] == used[i + 1] and used[i + 1] == used[i + 2]:  # placeholder triangle of an empty surface
+						continue
 					var w: Vector3 = m.global_transform * pts[used[i]]
 					if scene.camera.is_position_behind(w) or scene.camera.global_position.distance_to(w) > near_limit:
 						continue

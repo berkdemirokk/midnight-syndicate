@@ -278,9 +278,13 @@ func _wheel_reach() -> float:
 		for s: int in mi.mesh.get_surface_count():
 			var arrays: Array = mi.mesh.surface_get_arrays(s)
 			var pts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-			for i: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:  # the cut keeps every vertex of the cabin mesh: only the indexed ones are the wheel's
-				var v: Vector3 = mi.transform * pts[i] - _centre
-				far_sq = maxf(far_sq, (v - _axis * v.dot(_axis)).length_squared())
+			var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]  # the cut keeps every vertex of the cabin mesh: only the indexed ones are the wheel's
+			for t: int in range(0, idx.size(), 3):
+				if idx[t] == idx[t + 1] and idx[t + 1] == idx[t + 2]:  # _add()'s [0,0,0] placeholder of an empty surface, not geometry
+					continue
+				for i: int in [idx[t], idx[t + 1], idx[t + 2]]:
+					var v: Vector3 = mi.transform * pts[i] - _centre
+					far_sq = maxf(far_sq, (v - _axis * v.dot(_axis)).length_squared())
 	return sqrt(far_sq)
 
 
