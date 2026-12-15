@@ -114,6 +114,8 @@ func kind_counts() -> Dictionary:
 
 
 func _physics_process(_delta: float) -> void:
+	if CityBuilder.build_pending(self):  # a spread build is still adding the colliders this reads
+		return
 	if not _pending:
 		return
 	_pending = false

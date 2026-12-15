@@ -130,7 +130,7 @@ var _span_s: Array = []  ## track offsets of the landmarks that span the road (t
 
 
 func _ready() -> void:
-	call_deferred("_build")
+	CityBuilder.after_built(self, _build)
 
 
 func _build() -> void:

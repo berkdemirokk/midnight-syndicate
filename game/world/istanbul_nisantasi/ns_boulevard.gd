@@ -100,6 +100,8 @@ var _paved_yaw: Array = []  ## [global AABB, grid yaw] per pavement chunk
 
 
 func _physics_process(_delta: float) -> void:
+	if CityBuilder.build_pending(self):  # a spread build is still adding the colliders this reads
+		return
 	if _done:
 		return
 	_done = true

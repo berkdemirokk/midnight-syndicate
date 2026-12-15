@@ -20,6 +20,8 @@ var _frames: int = 0
 
 
 func _physics_process(_delta: float) -> void:
+	if CityBuilder.build_pending(self):  # a spread build is still adding the colliders this reads
+		return
 	_frames += 1
 	var world: Node = get_parent().get_parent() if get_parent() != null else null
 	var fronts: Node = world.get_node_or_null("StreetFronts") if world != null else null

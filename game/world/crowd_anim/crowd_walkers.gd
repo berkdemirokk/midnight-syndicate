@@ -40,7 +40,7 @@ var _crowd: Node
 
 
 func _ready() -> void:
-	call_deferred("_build")
+	CityBuilder.after_built(self, _build)
 
 
 func _build() -> void:

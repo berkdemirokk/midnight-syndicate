@@ -36,7 +36,7 @@ var _night: float = 1.0
 
 
 func _ready() -> void:
-	call_deferred("_build")
+	CityBuilder.after_built(self, _build)
 
 
 func _build() -> void:

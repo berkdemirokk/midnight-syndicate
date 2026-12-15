@@ -72,7 +72,9 @@ var route_boards: int = 0
 
 func _ready() -> void:
 	var p: Node = get_parent()
-	if p != null and not p.is_node_ready():
+	if p is CityBuilder and (p as CityBuilder).spread_build and not (p as CityBuilder).is_built:
+		CityBuilder.after_built(self, _build)
+	elif p != null and not p.is_node_ready():
 		p.ready.connect(_build, CONNECT_ONE_SHOT)
 	else:
 		call_deferred("_build")
