@@ -12,7 +12,7 @@ const COUNT_LOW: int = 4
 const COUNT_MEDIUM: int = 10
 const COUNT_HIGH: int = 14
 const LANE_LAT_M: float = 5.0  ## lane centre from the racing line; the kerb is at 7 m, car half width 0.9
-const LANE_NUDGE_M: float = 0.8  ## extra move to the kerb when a race car closes in from behind
+const LANE_NUDGE_M: float = 1.2  ## (0.8 until 2026-12-15) extra move to the kerb when a race car closes in from behind
 const LANE_MAX_M: float = 5.7
 const SPAWN_MIN_AHEAD_M: float = 110.0  ## ahead of the player
 const SPAWN_MAX_AHEAD_M: float = 620.0
@@ -28,13 +28,18 @@ const SPAWN_TRIES: int = 16
 const WARMUP_TICKS: int = 3
 const CRUISE_MIN_MS: float = 9.0
 const CRUISE_MAX_MS: float = 15.0
+## Main roads (at least WIDE_ROAD_M across) flow: 14 to 22 m/s is 50 to 79 km/h, so a 150 to 240 km/h racer closes at 25 to 50 m/s
+## and not 40 to 60 as on a 32 to 54 km/h crawl. Narrow streets and mid-width roads keep CRUISE_MIN_MS to CRUISE_MAX_MS.
+const WIDE_ROAD_M: float = 13.0
+const CRUISE_WIDE_MIN_MS: float = 14.0
+const CRUISE_WIDE_MAX_MS: float = 22.0
 const CORNER_LAT_ACCEL: float = 3.0  ## m/s^2: v = sqrt(a / curvature)
 const CORNER_LOOK_M: float = 20.0
 const FOLLOW_RANGE_M: float = 32.0
 const FOLLOW_GAP_M: float = 9.0  ## stop gap, bumper to bumper plus the car length
 const FOLLOW_GAIN: float = 0.5
 const LANE_OVERLAP_M: float = 2.4
-const YIELD_RANGE_M: float = 55.0
+const YIELD_RANGE_M: float = 95.0  ## 55 until 2026-12-15: about 1 s at a 50 m/s closing speed was too late to move over
 const YIELD_CLOSING_MS: float = 6.0
 ## A road narrower than this carries one lane of traffic, with the race direction, tight to the right kerb: two lanes at
 ## 2.75 m from the line on a 9.5 m street leave no room beside a race car, the oncoming cars stopped dead for every racer
@@ -111,7 +116,7 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 		var oncoming: bool = _rng.randf() < oncoming_fraction and not is_narrow()
 		c.dir = -1 if oncoming else 1
 		c.lat = _lane_lat(oncoming)
-		c.cruise = _rng.randf_range(CRUISE_MIN_MS, CRUISE_MAX_MS)
+		c.cruise = _rng.randf_range(CRUISE_WIDE_MIN_MS, CRUISE_WIDE_MAX_MS) if track.width >= WIDE_ROAD_M else _rng.randf_range(CRUISE_MIN_MS, CRUISE_MAX_MS)
 		c.hit_cb = _on_car_hit
 		add_child(c)
 		var model: int = _rng.randi_range(0, TrafficModels.model_count() - 1)
