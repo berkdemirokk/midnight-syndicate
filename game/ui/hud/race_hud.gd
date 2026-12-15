@@ -1219,7 +1219,8 @@ func _call_out(text: String, place: bool = false, col: Color = MSTheme.PEARL) ->
 ## Off in a drift, on nitro and at the finish. Reads the five rivals once per frame, no allocation.
 func _refresh_rear(delta: float) -> void:
 	var want: float = 0.0
-	if _race != null and _race.state == RaceManager.State.RACING and not _fin_on and not _car.is_drifting and not _car.nitro_active and _car.is_inside_tree():
+	if _race != null and _race.state == RaceManager.State.RACING and not _fin_on and not _car.is_drifting and not _car.nitro_active and _car.is_inside_tree() \
+			and get_tree().get_first_node_in_group("pursuit_hud") == null:  # a police chase has its own warnings
 		var inv: Transform3D = _car.global_transform.affine_inverse()
 		var best: float = REAR_NEAR_M
 		for r: ArcadeCar in _rivals:

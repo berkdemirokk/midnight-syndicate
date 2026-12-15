@@ -698,6 +698,11 @@ func _build_race() -> void:
 		var pm := _world.get_node_or_null("PursuitMode") as PursuitMode
 		if pm != null:
 			pm.ambient_traffic = _ambient
+	elif not dev_track_used:  # TrafficSystem brings the city's sound; a race without traffic needs its own
+		var city_sound := WorldAudio.new()
+		city_sound.name = "WorldAudio"
+		_world.add_child(city_sound)
+		city_sound.setup([], player, WorldAudio.hint_for(track), Settings.get_preset_id())
 	await _step("traffic", 0.9)
 	if _build_gone():
 		return
