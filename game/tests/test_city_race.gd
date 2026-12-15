@@ -33,9 +33,9 @@ const SWEEP_MAX_STUCK_TOTAL: int = 8  ## sweep runs: total recoveries
 const SWEEP_MAX_STUCK_PER_CAR: int = 3  ## sweep runs: more than this for one car = a stuck loop
 
 
-func _make_car(skill: float, seed_value: int, nitro_min_kmh: float = NITRO_OFF_KMH) -> ArcadeCar:
+func _make_car(skill: float, seed_value: int, nitro_min_kmh: float = NITRO_OFF_KMH, spec: CarSpec = null) -> ArcadeCar:
 	var car := ArcadeCar.new()
-	car.spec = load(SPEC_PATH) as CarSpec
+	car.spec = spec if spec != null else load(SPEC_PATH) as CarSpec
 	add(car)
 	var d := AIDriver.new()
 	d.name = "AIDriver"
@@ -163,9 +163,21 @@ func test_eight_car_race_order_b_nitro_140() -> void:
 	await _run_race(EIGHT_CAR_SKILLS_REVERSED, NITRO_HIGH_KMH, SWEEP_MAX_STUCK_TOTAL, "8car_orderB_nitro140_", SWEEP_MAX_STUCK_PER_CAR)
 
 
+## The car the lap bound was set with: the starter's tuning until DIRECTIVE #055 (2026-12-15) made it slower off the line.
+## The bound guards the AI's driving, so it keeps its value and its car.
+func _baseline_spec() -> CarSpec:
+	var s: CarSpec = (load(SPEC_PATH) as CarSpec).duplicate() as CarSpec
+	s.top_speed_kmh = 286.0
+	s.nitro_force_mult = 1.55
+	s.nitro_top_speed_mult = 1.16
+	s.peak_torque_nm = 520.0
+	s.drive_force_limit_n = 10200.0
+	return s
+
+
 func test_single_car_two_laps_keep_pace() -> void:
 	var city: CityBuilder = await _load_city()
-	var car: ArcadeCar = _make_car(1.0, 1)
+	var car: ArcadeCar = _make_car(1.0, 1, NITRO_OFF_KMH, _baseline_spec())
 	var manager := RaceManager.new()
 	manager.total_laps = 2
 	add(manager)
