@@ -1538,7 +1538,7 @@ func _build_confirm() -> void:
 	col.add_child(head)
 	_confirm_item = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_TITLE + 4), MSTheme.PEARL)
 	col.add_child(_confirm_item)
-	_confirm_brand = BrandBadge.new(MSTheme.px(44), MSTheme.px(16), MSTheme.px(26), false, "display")
+	_confirm_brand = BrandBadge.new(MSTheme.px(44), MSTheme.px(16), MSTheme.px(26), false)
 	_confirm_brand.visible = false
 	col.add_child(_confirm_brand)
 	col.add_child(_rule())

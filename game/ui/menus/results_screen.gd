@@ -20,7 +20,7 @@ const GOALS: GDScript = preload("res://core/goals.gd")
 const ICON: GDScript = preload("res://ui/theme/ui_icon.gd")
 const NEXT_INFO_PX: int = 17  ## the next-event line beside the lead button
 const GAP_HINT_S: float = 0.5  ## second place within this of the winner shows the gap next to the place
-const TOAST_S: float = 5.0  ## goal-complete toast: visible time before it fades
+const TOAST_S: float = 3.5  ## goal-complete toast: visible time before it fades
 const TOAST_PX: int = 22
 const TOAST_BONUS_PX: int = 30  ## the first-race bonus toast: the player's first reward, read at a glance
 const STAR_R: float = 32.0
@@ -136,9 +136,13 @@ var _show_stars: bool = false  ## the finished event is on the career ladder: pa
 var _stars: int = 0
 var _next_id: String = ""  ## the unlocked event the NEXT EVENT button starts, "" = button hidden
 var _event_id_override: String = ""
-var _toast: Control = null  ## goal-complete toast, top right
+var _toast: Control = null  ## bottom-left box under the CASH / REP block: the goal toast and the next-goal line (never over the table)
 var _toast_label: Label = null
 var _toast_tw: Tween = null
+var _goal_text: String = ""
+var _toast_panel: Control = null  ## the fading toast inside _toast
+const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
+const GOAL_BOX_W: float = 0.5  ## the goal box takes the left half: the standings table sits on the right
 var _mode: String = RaceConfig.MODE_RACE  ## race mode of the finished run: title and the drift score / elimination cells
 var _garage_btn: Button
 var _menu_btn: Button
@@ -546,6 +550,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	# The whole payout counts up: race cash, the one-time first-race bonus and the goals and milestones this result completed
 	# (claimed here, before the count starts), then the wallet is named in one line.
 	var total_cash: int = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + _show_goal_toast(rewards)
+	_show_goal_line(rewards, total_cash)
 	_count_rewards(total_cash, int(rewards.get("rep", 0)))
 	_wallet_tag.set_text(I18n.t("results.wallet") % RaceHUD.money(GameState.get_cash()) if rewards.has("cash") else "")
 	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
@@ -748,18 +753,40 @@ func _set_enter(v: float) -> void:
 	_board.queue_redraw()
 
 
+## The box that holds the toast and the goal line: bottom-left, above the footer bar, under the CASH / REP block.
+func _goal_box() -> VBoxContainer:
+	if _toast == null:
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override("separation", int(MSTheme.GRID_PX))
+		add_child(box)
+		var ins: Vector4 = MSTheme.safe_insets()
+		var footer_h: float = maxf(_footer.get_combined_minimum_size().y, MSTheme.button_h())
+		box.anchor_left = 0.0
+		box.anchor_right = GOAL_BOX_W
+		box.anchor_top = 1.0
+		box.anchor_bottom = 1.0
+		box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		box.offset_left = ins.x + EDGE_PX
+		box.offset_right = 0.0
+		box.offset_bottom = -(ins.w + EDGE_Y_PX + footer_h + float(MSTheme.GRID_PX * 2))
+		_toast = box
+	return _toast as VBoxContainer
+
+
 ## rewards["goals"] (set by GameState.record_result) lists the goals this result completed. Their cash is claimed here
 ## (GameState.claim_goals also pays goals completed earlier by a purchase) and one toast names the goal or the count.
 func _show_goal_toast(rewards: Dictionary) -> int:
+	_goal_text = ""
 	if _toast_tw != null and _toast_tw.is_valid():
 		_toast_tw.kill()
 	if _toast != null:
 		_toast.queue_free()
 		_toast = null
 		_toast_label = null
+		_toast_panel = null
 	var lines := PackedStringArray()
-	if int(rewards.get("first_bonus", 0)) > 0:  # the guided first race: the starter car is the player's, plus a one-time bonus
-		lines.append(I18n.t("onboard.car_yours") % CarBrands.display_name(str(rewards.get("first_car", ""))))
+	if int(rewards.get("first_bonus", 0)) > 0:  # the guided first race: a one-time bonus (the car line stays in the garage)
 		lines.append(I18n.t("onboard.bonus") % RaceHUD.money(int(rewards["first_bonus"])))
 	var paid: int = 0  ## goal and milestone cash claimed here
 	var fresh: Variant = rewards.get("goals", [])
@@ -782,26 +809,85 @@ func _show_goal_toast(rewards: Dictionary) -> int:
 		lines.append(I18n.t("milestone.toast_many") % [ms_ids.size(), RaceHUD.money(int(ms["cash"]))])
 	if lines.is_empty():
 		return paid
-	var text: String = "\n".join(lines)
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", MSTheme.edged(Color(MSTheme.GRAPHITE_2.r, MSTheme.GRAPHITE_2.g, MSTheme.GRAPHITE_2.b, 0.96), MSTheme.GO))
 	var px: int = TOAST_BONUS_PX if int(rewards.get("first_bonus", 0)) > 0 else TOAST_PX
-	_toast_label = MSTheme.make_label(text, "bold", MSTheme.px(px), MSTheme.GO)
+	_toast_label = MSTheme.make_label("\n".join(lines), "bold", MSTheme.px(px), MSTheme.GO)
 	panel.add_child(_toast_label)
-	add_child(panel)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	var ins: Vector4 = MSTheme.safe_insets()
-	panel.offset_left -= ins.z + EDGE_PX * 0.5
-	panel.offset_right -= ins.z + EDGE_PX * 0.5
-	panel.offset_top += ins.y + EDGE_Y_PX * 0.5
-	panel.offset_bottom += ins.y + EDGE_Y_PX * 0.5
-	_toast = panel
+	_goal_box().add_child(panel)
+	_toast_panel = panel
 	_toast_tw = create_tween()
 	_toast_tw.tween_interval(TOAST_S)
 	_toast_tw.tween_property(panel, "modulate:a", 0.0, 0.5)
 	return paid
+
+
+## What the money is for, in one line under the payout: a car this result just unlocked or made affordable, else the
+## nearest goal. rep_*/cash_* are the player's totals before and after the result. {} when no car is left to name.
+## kind "new": the car is open now (the button opens the garage on it); "next": still short, rep or cash.
+static func next_goal(rep_before: int, cash_before: int, rep_after: int, cash_after: int) -> Dictionary:
+	var fresh: String = ""
+	var near: String = ""
+	for id: String in CarCatalog.garage_ids():
+		if not CarCatalog.is_available(id) or GameState.has_car(id):
+			continue
+		var need: int = CarCatalog.rep_needed(id)
+		var cost: int = CarCatalog.price(id)
+		if rep_after >= need and (rep_before < need or (cash_before < cost and cash_after >= cost)):
+			fresh = id  # garage_ids runs cheapest first: the last one is the biggest news
+		if near == "" and (rep_after < need or cash_after < cost):
+			near = id
+	if fresh != "":
+		return {"kind": "new", "car": fresh, "text": I18n.t("results.goal_new") % [CarBrands.display_name(fresh), RaceHUD.money(CarCatalog.price(fresh))]}
+	if near == "":
+		return {}
+	var need_n: int = CarCatalog.rep_needed(near)
+	var cost_n: int = CarCatalog.price(near)
+	var name_n: String = CarBrands.display_name(near)
+	if rep_after < need_n:
+		return {"kind": "next", "car": near, "text": I18n.t("results.goal_next_rep") % [name_n, RaceHUD.money(cost_n), need_n, need_n - rep_after]}
+	return {"kind": "next", "car": near, "text": I18n.t("results.goal_next_cash") % [name_n, RaceHUD.money(cost_n), RaceHUD.money(cost_n - cash_after)]}
+
+
+## Builds the goal line under the toast, with a GARAGE button that opens the garage on that car.
+func _show_goal_line(rewards: Dictionary, total_cash: int) -> void:
+	if not rewards.has("cash"):
+		return
+	var rep_after: int = GameState.get_rep()
+	var cash_after: int = GameState.get_cash()
+	var goal: Dictionary = next_goal(rep_after - int(rewards.get("rep", 0)), cash_after - total_cash, rep_after, cash_after)
+	if goal.is_empty():
+		return
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", MSTheme.edged(Color(MSTheme.GRAPHITE_2.r, MSTheme.GRAPHITE_2.g, MSTheme.GRAPHITE_2.b, 0.96), MSTheme.GOLD if goal["kind"] == "new" else MSTheme.STEEL))
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 2))
+	panel.add_child(row)
+	var label: Label = MSTheme.make_label(str(goal["text"]), "bold", MSTheme.px(TOAST_PX), MSTheme.GOLD if goal["kind"] == "new" else MSTheme.PEARL)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.custom_minimum_size.x = 0.0
+	row.add_child(label)
+	var car_id: String = str(goal["car"])
+	var b := Button.new()
+	b.text = "[%s]" % I18n.t("results.garage")
+	b.theme_type_variation = &"GhostButton"
+	b.custom_minimum_size.y = MSTheme.button_h()
+	b.pressed.connect(func() -> void:
+		UiSounds.click()
+		Router.goto(GARAGE_SCENE, {"car": car_id}))
+	row.add_child(b)
+	_goal_box().add_child(panel)
+	_goal_text = str(goal["text"])
+
+
+## Text of the next-goal line, "" when none is showing.
+func get_goal_text() -> String:
+	return _goal_text
 
 
 ## Text of the goal toast, "" when none is showing.

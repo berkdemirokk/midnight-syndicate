@@ -20,6 +20,7 @@ var _held: Dictionary = {}  ## path -> Resource (textures, car scenes, menu scen
 var _held_shaders: Dictionary = {}  ## path -> Shader
 var _held_cars: Array[String] = []  ## the car scenes the showroom and the garage used last (2: the stage's and the one browsed)
 var _parked: Dictionary = {}  ## key -> Node (a built 3D stage, out of the tree)
+var _warm_gen: int = 0  ## bumped by drop_held(): a warm-up that finishes after a race started loading is thrown away
 
 
 func _ready() -> void:
@@ -92,11 +93,40 @@ func take_parked(key: String) -> Node:
 
 ## Frees everything held for the menus: a race needs the memory, and the next menu visit rebuilds on demand.
 func drop_held() -> void:
+	_warm_gen += 1
 	_held.clear()
 	for n: Variant in _parked.values():
 		if is_instance_valid(n):
 			(n as Node).free()
 	_parked.clear()
+
+
+## Reads the menu scenes the player is likely to open next on worker threads while the current screen idles, and keeps
+## them in _held, so the tap finds them ready (goto() then skips the threaded load). delay_s lets the screen draw first.
+## A result nobody takes would stay pinned by the loader for the session, so every request is taken here.
+func warm(paths: Array, delay_s: float = 0.6) -> void:
+	if _held.size() > 0 and paths.all(func(p: Variant) -> bool: return _held.has(p)):
+		return
+	var gen: int = _warm_gen
+	await get_tree().create_timer(delay_s).timeout
+	var todo: Array[String] = []
+	for p: Variant in paths:
+		var path: String = str(p)
+		if _held.has(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path) == OK:
+			todo.append(path)
+	while not todo.is_empty():
+		await get_tree().process_frame
+		for path: String in todo.duplicate():
+			var st: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(path)
+			if st == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				continue
+			todo.erase(path)
+			if st == ResourceLoader.THREAD_LOAD_LOADED:
+				var res: Resource = ResourceLoader.load_threaded_get(path)
+				if gen == _warm_gen and res != null and not _held.has(path):
+					_held[path] = res
 
 
 ## Changes to scene_path. params are handed to the new scene through take_params().

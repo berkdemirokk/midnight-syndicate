@@ -147,6 +147,8 @@ func _ready() -> void:
 		_show_toast(I18n.t("net.lost") if net.last_message == NetSession.LOST_MESSAGE else (I18n.t("net.unreachable") if net.last_message == NetSession.UNREACHABLE_MESSAGE else net.last_message))
 		net.last_message = ""
 	call_deferred("_maybe_onboard")
+	if get_tree().current_scene == self:
+		Router.warm([GARAGE_SCENE, EVENT_SELECT_SCENE, DISTRICT_MAP_SCENE])  # read on threads while the menu idles
 
 
 ## A player who has not finished the first-launch flow goes there once, before the menu is used.

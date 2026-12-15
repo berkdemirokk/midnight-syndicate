@@ -193,6 +193,9 @@ func _ready() -> void:
 	orbit.max_dist = ORBIT_MAX_DIST
 	orbit.set_pose(GarageOrbit.PRESETS["overview"]["yaw"], GarageOrbit.PRESETS["overview"]["pitch"], GarageOrbit.PRESETS["overview"]["dist"])
 	car_id = CarCatalog.race_car_id()
+	var want_car: String = str(Router.take_params().get("car", ""))  # the results screen's goal line opens the garage on that car
+	if want_car != "" and CarCatalog.is_available(want_car):
+		car_id = want_car
 	spec = load(CarCatalog.spec_path(car_id)) as CarSpec
 	_pivot.position = Vector3(0.0, CAR_Y, 0.0)
 	if not world_async:
