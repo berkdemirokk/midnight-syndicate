@@ -60,10 +60,26 @@ var _imp_near: float = 0.0   ## impostor near discard (m): the LOD1 end less a m
 
 func _ready() -> void:
 	var track: Node = get_parent()
-	if track is CityBuilder and (track as CityBuilder).spread_build and not (track as CityBuilder).is_built:
-		await (track as CityBuilder).built  # before the track's deferred helpers: the Taksim dressing reads this kit's meshes
-	elif not track.is_node_ready():
+	var city: CityBuilder = track as CityBuilder
+	if city != null and city.spread_build and not city.is_built:
+		city.helper_holds += 1  # no helper starts before the kit is done: the Taksim dressing reads this kit's meshes (CityBuilder.when_due)
+		await city.built
+		await _build_kit(track)
+		if is_instance_valid(city):
+			city.helper_holds -= 1
+		return
+	if not track.is_node_ready():
 		await track.ready
+	await _build_kit(track)
+
+
+## A spread build gives the frame back inside the loops (about 300 to 450 ms in one piece before); a plain one never suspends.
+func _pause() -> bool:
+	await CityBuilder.helper_pause(self)
+	return not is_inside_tree()
+
+
+func _build_kit(track: Node) -> void:
 	var kit: Variant = JSON.parse_string(FileAccess.get_file_as_string(kit_json))
 	if not kit is Dictionary or not (kit as Dictionary).has(map_key):
 		push_warning("NisantasiKit: no %s in %s" % [map_key, kit_json])
@@ -87,13 +103,19 @@ func _ready() -> void:
 	for asset: String in variants.keys():
 		var v: Dictionary = variants[asset]
 		var parts: Array = v["parts"] if v.has("parts") else [{"kit": v["kit"]}]
-		meshes[asset] = {"lod0": _composed(parts, "_lod0"), "lod1": _composed(parts, "_lod1"), "imp": _composed(parts, "_imp")}
+		meshes[asset] = {}
+		for lod: String in ["lod0", "lod1", "imp"]:
+			if await _pause():
+				return
+			meshes[asset][lod] = _composed(parts, "_" + lod)
 		meshes[asset]["sign"] = _only(meshes[asset]["lod0"], "M_SignText") if sign_end_m > e0 else null
 	var first: Node = track.find_child("FirstRow", true, false)
 	var second: Node = track.find_child("SecondRow", true, false)
 	var far: Node = track.find_child("LOD2_Batches", true, false)
 	if first != null:
 		for b: Node in first.get_children():
+			if await _pause():
+				return
 			var asset: String = _asset_of(String(b.name), variants)
 			if asset == "" or not b is Node3D:
 				continue
@@ -114,6 +136,8 @@ func _ready() -> void:
 	# building by distance): their mesh becomes the impostor box, so the far row stays a handful of draws.
 	if far != null:
 		for mm: Node in far.get_children():
+			if await _pause():
+				return
 			var asset: String = _asset_of(String(mm.name), variants)
 			if asset == "" or not mm is MultiMeshInstance3D:
 				continue
@@ -126,6 +150,8 @@ func _ready() -> void:
 	if second != null:
 		var xfs: Dictionary = {}  # asset -> Array[Transform3D]
 		for mm: Node in second.get_children():
+			if await _pause():
+				return
 			var asset: String = _asset_of(String(mm.name), variants)
 			if asset == "" or not mm is MultiMeshInstance3D:
 				continue
@@ -135,7 +161,11 @@ func _ready() -> void:
 				xfs[asset] = []
 			for i: int in mmi.multimesh.instance_count:
 				(xfs[asset] as Array).append(mmi.global_transform * mmi.multimesh.get_instance_transform(i))
+				if (i & 511) == 511 and await _pause():
+					return
 		for asset: String in xfs.keys():
+			if await _pause():
+				return
 			var arr: Array = xfs[asset]
 			var mmesh := MultiMesh.new()
 			mmesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -143,6 +173,8 @@ func _ready() -> void:
 			mmesh.instance_count = arr.size()
 			for i: int in arr.size():
 				mmesh.set_instance_transform(i, arr[i])
+				if (i & 511) == 511 and await _pause():
+					return
 			var node := MultiMeshInstance3D.new()
 			node.name = "%s_SecondRow" % asset
 			node.multimesh = mmesh
