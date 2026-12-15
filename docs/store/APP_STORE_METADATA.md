@@ -179,7 +179,7 @@ Además, en el juego:
 - Interfaz en turco, inglés, español y catalán
 - Progreso guardado en tu dispositivo
 
-El juego es gratuito y funciona sin conexión. No tiene cuentas, anuncios ni compras dentro de la aplicación, y no recopila datos.
+El juego se descarga gratis y funciona sin conexión. Las compras opcionales, de pago único, añaden coches o colores; todos los coches también se consiguen corriendo. No hay anuncios, cuentas ni premios al azar, y el juego no recopila datos.
 ```
 
 ### Novedades (1.0) (277 characters, no fixed limit)

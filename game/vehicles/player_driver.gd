@@ -37,9 +37,9 @@ const PAD_FINE_MULT: float = 0.55  ## at PAD_FINE_FULL_KMH and above; 0.4 misses
 const PAD_FINE_START_KMH: float = 80.0
 const PAD_FINE_FULL_KMH: float = 200.0
 ## Start of a new pad press at speed (DIRECTIVE #055 D): the ramp begins at PAD_EASE_MIN of its rate and is back to full after
-## PAD_EASE_S of holding, so a 0.1 s tap at 200 km/h moves the car about 1.5 m. Nothing below 80 km/h, full effect at 200.
-const PAD_EASE_MIN: float = 0.25  ## 0.15 / 0.14 s until 2026-12-15: the first 140 ms of a press at speed read as no answer
-const PAD_EASE_S: float = 0.12
+## PAD_EASE_S of holding, so a 0.1 s tap at 200 km/h moves the car about 1.3 m. Nothing below 80 km/h, full effect at 200.
+const PAD_EASE_MIN: float = 0.17  ## 0.15 until 2026-12-15 (1.24 m measured): the first tenth of a press read as no answer. 0.25 / 0.12 s would be 1.8 m, past the 1.0-1.5 m of #055 D
+const PAD_EASE_S: float = 0.14
 const PAD_STEER_REF: float = 4.4  ## the starter's spec.steer_speed: its pad ramp is the reference
 const PAD_CAR_MULT_MIN: float = 0.85
 const PAD_CAR_MULT_MAX: float = 1.2
@@ -151,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	vi.steer = _update_steer(delta)
 	vi.steer_direct = _touch_source and _setting_str("steering_mode", steering_mode_fallback) != MODE_TILT
 	vi.handbrake = touch_handbrake or Input.is_action_pressed("handbrake") or _tap_drift(delta, vi.steer)
-	vi.nitro = _nitro_in(delta, brake_in > 0.0) or Input.is_action_pressed("nitro")
+	vi.nitro = (_nitro_in(delta, brake_in > 0.0) or Input.is_action_pressed("nitro")) and brake_in <= 0.0  # no burn against the player's own brake
 	if Input.is_action_just_pressed("reset_car"):
 		reset_requested.emit()
 

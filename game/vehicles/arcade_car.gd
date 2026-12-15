@@ -412,7 +412,7 @@ func _physics_process(delta: float) -> void:
 		steer_angle_rad = lerpf(steer_angle_rad, steer_target, clampf(steer_rate * delta, 0.0, 1.0))
 
 	# 5. Nitro: start on key with enough charge, drain while active, refill otherwise.
-	var nitro_go: bool = nitro_key and brake <= 0.0 and nitro_amount > 0.0 and (nitro_active or nitro_amount >= spec.nitro_min_to_start)
+	var nitro_go: bool = nitro_key and nitro_amount > 0.0 and (nitro_active or nitro_amount >= spec.nitro_min_to_start)
 	if nitro_go != nitro_active:
 		nitro_active = nitro_go
 		if nitro_go:
