@@ -70,7 +70,8 @@ const TREE_DAY_TINT: Color = Color(0.82, 0.74, 0.62)  ## the sunlit photo crowns
 const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.12, "day": 0.0}
 const LAUNDRY_S: Array[float] = [104.0, 182.0, 246.0]
 const LAUNDRY_H_M: float = 9.8
-const CLOTH: Array[Color] = [Color(0.9, 0.9, 0.86), Color(0.45, 0.62, 0.8), Color(0.75, 0.16, 0.14), Color(0.92, 0.78, 0.3), Color(0.86, 0.55, 0.62), Color(0.2, 0.25, 0.45)]
+const CLOTH: Array[Color] = [Color(0.72, 0.7, 0.66), Color(0.35, 0.5, 0.7), Color(0.7, 0.15, 0.13), Color(0.82, 0.62, 0.18), Color(0.75, 0.42, 0.5), Color(0.2, 0.25, 0.45)]  ## sRGB design colours, converted at use (the vertex colour is linear: 0.9 read as near white, R4-CIT-02 / V4-LIG-03)
+const CLOTH_TOD_K: Dictionary = {"day": 1.0, "sunset": 0.85, "night": 0.55}  ## the lamp-lit street doubles a sheet's light at night
 const BUFE_S: float = 86.0  ## search start: ahead of the car at 10 s (near s 70)
 const BUFE_NAME: String = "SEFA BÜFE"
 const BAKERIES: Array = [[72.0, 1.0, "FIRIN"], [88.0, -1.0, "ODUN FIRINI"], [158.0, 1.0, "FIRIN · PASTANE"]]  ## s, side (+1 right), sign
@@ -81,7 +82,8 @@ const FESTOON_COLOR := Color(1.0, 0.62, 0.28)
 const FESTOON_EVERY: int = 2  ## a bulb on every second pennant sample (1.1 m)
 const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.66, 0.34), "neon_fill": Color(1.0, 0.72, 0.42)}
 const NIGHT_POOL_TINT: Color = Color(1.0, 0.6, 0.3)
-const PENNANT_COLOURS: Array[Color] = [Color(0.78, 0.1, 0.1), Color(0.92, 0.9, 0.84), Color(0.95, 0.68, 0.12), Color(0.1, 0.42, 0.62), Color(0.2, 0.55, 0.3)]
+const PENNANT_COLOURS: Array[Color] = [Color(0.7, 0.1, 0.1), Color(0.7, 0.62, 0.48), Color(0.85, 0.6, 0.1), Color(0.12, 0.35, 0.6), Color(0.15, 0.5, 0.28)]  ## sRGB design colours (converted to the linear vertex colour at use); round 5: the old set (white 0.92, read as linear) blew out in the sun and under the festoon bulbs as pale cut-out cards
+const PENNANT_NIGHT_K: float = 0.73  ## albedo_color is sRGB: 0.73 is half the cloth light (linear 0.5); the amber festoon lights every flag at night
 
 var cafes: Array[Transform3D] = []
 var bollards: Array[Transform3D] = []
@@ -305,8 +307,10 @@ func _bunting(track: Track) -> void:
 				_quad(st, prev, q, Vector3.DOWN * 0.03, Color(0.12, 0.1, 0.09))
 				if i < n:
 					var w: float = PENNANT_STEP_M * 0.38
-					var col: Color = PENNANT_COLOURS[(i + int(b)) % PENNANT_COLOURS.size()]
-					_tri(st, q - along * w, q + along * w, q + Vector3.DOWN * 0.42, col)
+					var col: Color = PENNANT_COLOURS[(i + int(b)) % PENNANT_COLOURS.size()].srgb_to_linear()
+					var jit: float = fposmod(float(i) * 0.6180339 + b * 0.37, 1.0)  # each flag its own cloth shade, hang length and sway
+					col = col * (0.82 + 0.3 * jit)
+					_tri(st, q - along * w, q + along * w, q + Vector3.DOWN * (0.34 + 0.14 * jit) + along * (jit - 0.5) * 0.16, col)
 					if night and i % FESTOON_EVERY == 1:
 						bulbs.append(q + Vector3.DOWN * 0.08)
 			prev = q
@@ -320,6 +324,8 @@ func _bunting(track: Track) -> void:
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = 0.85
+	if night:
+		m.albedo_color = Color(PENNANT_NIGHT_K, PENNANT_NIGHT_K, PENNANT_NIGHT_K)
 	var mi := MeshInstance3D.new()
 	mi.name = "bunting"
 	mi.mesh = mesh
@@ -422,7 +428,7 @@ func _laundry(st: SurfaceTool, track: Track) -> void:
 		while x < span:
 			var step: float = minf(0.5, span - x)
 			var q: Vector3 = (a as Vector3).lerp(e, (x + step) / span) + Vector3.DOWN * 0.7 * 4.0 * ((x + step) / span) * (1.0 - (x + step) / span)
-			YdMesh.quad(st, prev, q, q + Vector3.DOWN * 0.025, prev + Vector3.DOWN * 0.025, fwd, Color(0.85, 0.85, 0.82))
+			YdMesh.quad(st, prev, q, q + Vector3.DOWN * 0.025, prev + Vector3.DOWN * 0.025, fwd, Color(0.6, 0.6, 0.57).srgb_to_linear() * float(CLOTH_TOD_K.get(String(track.get("time_of_day")), 1.0)))
 			prev = q
 			x += step
 		x = _rng.randf_range(0.8, 1.6)
@@ -431,7 +437,8 @@ func _laundry(st: SurfaceTool, track: Track) -> void:
 			var h: float = _rng.randf_range(0.5, 1.1)
 			var u: float = x / span
 			var top: Vector3 = (a as Vector3).lerp(e, u) + Vector3.DOWN * 0.7 * 4.0 * u * (1.0 - u)
-			var col: Color = CLOTH[_rng.randi() % CLOTH.size()]
+			var col: Color = CLOTH[_rng.randi() % CLOTH.size()].srgb_to_linear() * float(CLOTH_TOD_K.get(String(track.get("time_of_day")), 1.0))
+			col.a = 1.0
 			YdMesh.quad(st, top, top + along * w, top + along * w + Vector3.DOWN * h, top + Vector3.DOWN * h, fwd, col)
 			x += w + _rng.randf_range(0.15, 0.9)
 		props_built["laundry"] += 1

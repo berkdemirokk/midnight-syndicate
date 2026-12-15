@@ -5,6 +5,7 @@ shader_type spatial;
 // uniform (a skinned mesh is not a MultiMesh, so there is no INSTANCE_CUSTOM).
 uniform vec3 tone = vec3(1.0);
 uniform float fill = 0.0;
+uniform float lift = 0.0;  // flat light in the dusk, as PavementCrowd's cards: a black coat is a black cut-out against a lit cafe
 uniform vec3 fill_tint : source_color = vec3(1.0, 0.86, 0.72);
 uniform float feet = 0.0;
 uniform float body_h = 1.83;
@@ -22,5 +23,5 @@ void fragment() {
 	ALBEDO = c * tone;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.08;
-	EMISSION = c * fill_tint * fill;
+	EMISSION = c * fill_tint * fill + fill_tint * lift;
 }

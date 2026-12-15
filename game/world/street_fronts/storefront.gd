@@ -27,6 +27,7 @@ const BLADE_ALPHA: float = 0.9  ## vertex alpha of a hanging blade sign (a sign 
 const BLADE_M: float = 1.25  ## side of the square blade board (1.0 m could not be read past the second house)
 const BLADE_OFF: float = 0.66  ## inner edge of the blade board off the wall: clear of the next house's bays and balconies (0.6), which cut the name in half at 0.16
 const BLADE_Y0: float = 1.55  ## blade bottom above the shop band top: beside the first-floor windows, clear of the fascia sign
+const BAY_SIDE: Color = Color(1.0, 1.0, 0.0, 1.0)  ## vertex blue 0 on a bay's side and cap quads: photo_facade draws them flat (no recess, no relief map), their picture strips are stretched across the bay depth and the window parallax smeared them
 const BAY_OUT: float = 0.55  ## how far a bay window (cumba) of the picture stands out of the wall
 const BALCONY_OUT: float = 0.6
 const AWNING_OUT: float = 1.05
@@ -209,14 +210,14 @@ static func build_relief(face: SurfaceTool, stone_st: SurfaceTool, xf: Transform
 		_pic_quad(face, xf, [Vector3(xfa, yt, z), Vector3(xfb, yt, z), Vector3(xfb, yb, z), Vector3(xfa, yb, z)],
 				[Vector2(ufa, vt), Vector2(ufb, vt), Vector2(ufb, vb), Vector2(ufa, vb)], Vector3(0.0, 0.0, -1.0), id)
 		_pic_quad(face, xf, [Vector3(xa, yt, 0.0), Vector3(xfa, yt, z), Vector3(xfa, yb, z), Vector3(xa, yb, 0.0)],
-				[Vector2(sa0, vt), Vector2(sa1, vt), Vector2(sa1, vb), Vector2(sa0, vb)], Vector3(BAY_OUT, 0.0, xfa - xa).normalized(), id)
+				[Vector2(sa0, vt), Vector2(sa1, vt), Vector2(sa1, vb), Vector2(sa0, vb)], Vector3(BAY_OUT, 0.0, xfa - xa).normalized(), id, BAY_SIDE)
 		_pic_quad(face, xf, [Vector3(xfb, yt, z), Vector3(xb, yt, 0.0), Vector3(xb, yb, 0.0), Vector3(xfb, yb, z)],
-				[Vector2(sb0, vt), Vector2(sb1, vt), Vector2(sb1, vb), Vector2(sb0, vb)], Vector3(-BAY_OUT, 0.0, xb - xfb).normalized(), id)
+				[Vector2(sb0, vt), Vector2(sb1, vt), Vector2(sb1, vb), Vector2(sb0, vb)], Vector3(-BAY_OUT, 0.0, xb - xfb).normalized(), id, BAY_SIDE)
 		# caps: the top takes the bay's own top moulding, the underside the shaded strip below it
 		_pic_quad(face, xf, [Vector3(xa, yt, 0.0), Vector3(xb, yt, 0.0), Vector3(xfb, yt, z), Vector3(xfa, yt, z)],
-				[Vector2(ua, vt), Vector2(ub, vt), Vector2(ufb, vt + 0.006), Vector2(ufa, vt + 0.006)], Vector3(0.0, 1.0, 0.0), id)
+				[Vector2(ua, vt), Vector2(ub, vt), Vector2(ufb, vt + 0.006), Vector2(ufa, vt + 0.006)], Vector3(0.0, 1.0, 0.0), id, BAY_SIDE)
 		_pic_quad(face, xf, [Vector3(xfa, yb, z), Vector3(xfb, yb, z), Vector3(xb, yb, 0.0), Vector3(xa, yb, 0.0)],
-				[Vector2(ufa, vb), Vector2(ufb, vb), Vector2(ub, vb + 0.012), Vector2(ua, vb + 0.012)], Vector3(0.0, -1.0, 0.0), id)
+				[Vector2(ufa, vb), Vector2(ufb, vb), Vector2(ub, vb + 0.012), Vector2(ua, vb + 0.012)], Vector3(0.0, -1.0, 0.0), id, BAY_SIDE)
 	if awning.size() >= 4 and shop_top > 1.0:
 		var x0: float = hw - float(awning[0]) * w
 		var x1: float = hw - float(awning[1]) * w
