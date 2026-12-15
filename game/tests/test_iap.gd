@@ -89,7 +89,7 @@ func test_cancel_failure_change_nothing() -> void:
 		svc.pump()
 		check(not svc.is_owned(STARTER_PACK) and svc.busy_sku.is_empty(), "%s: nothing owned, not stuck busy" % outcome)
 	check(results == ["cancelled", "error"], "results: %s" % str(results))
-	check(not GameState.has_car("bosfor_vali") and mock.finished.is_empty(), "no car, nothing finished")
+	check(not GameState.has_car("arden_havoc") and mock.finished.is_empty(), "no car, nothing finished")
 	mock.next = "ok"
 	check(svc.buy(STARTER_PACK), "can buy after a cancel")
 	svc.pump()
@@ -177,13 +177,13 @@ func test_entitlements_persist_across_reload() -> void:
 	check(svc.extra_paints().size() == IapCatalog.paints_of(VIP).size(), "paints survive")
 	check(((GameState.profile["iap"] as Dictionary)["tx"] as Array).size() == 1, "transaction id survives")
 	# A car wiped from the garage comes back at the next start.
-	(GameState.profile["owned_cars"] as Array).erase("bosfor_vali")
+	(GameState.profile["owned_cars"] as Array).erase("arden_havoc")
 	svc.buy(STARTER_PACK)
 	svc.pump()
 	GameState.open_profile(TEMP_SAVE)
-	(GameState.profile["owned_cars"] as Array).erase("bosfor_vali")
+	(GameState.profile["owned_cars"] as Array).erase("arden_havoc")
 	svc.reapply_entitlements()
-	check(GameState.has_car("bosfor_vali"), "start-up re-grants cars of owned products")
+	check(GameState.has_car("arden_havoc"), "start-up re-grants cars of owned products")
 	svc.free()
 	_restore(old)
 
@@ -247,6 +247,8 @@ func test_products_are_cosmetic_or_time_savers() -> void:
 			seen[car] = true
 		for hex: Variant in IapCatalog.paints_of(sku):
 			check(str(hex).is_valid_html_color(), "%s: paint %s is a colour" % [sku, hex])
+			check(not seen.has(hex) and not GarageHud.PAINTS.has(Color(str(hex))), "%s: paint %s is sold once and is not a free one" % [sku, hex])
+			seen[hex] = true
 		for key: String in ["title", "desc"]:
 			var k: String = str((IapCatalog.PRODUCTS[sku] as Dictionary)[key])
 			check(I18n.has_key(k), "%s has text key %s" % [sku, k])

@@ -10,7 +10,7 @@ const TEMP_SAVE: String = "user://capture_ui_store_save.json"
 const SETTLE_FRAMES: int = 20
 const DESKTOP: Vector2i = Vector2i(1920, 1080)
 const PHONE: Vector2i = Vector2i(2796, 1290)
-const PACK_CAR: String = "kestrel_vanta"
+const PACK_CAR: String = "kestrel_revenant"
 
 
 func run() -> void:
@@ -60,7 +60,7 @@ func _states(prefix: String, size: Vector2i) -> void:
 		IAPService.pump()
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_owned_en" % prefix)
-	# scroll to the legendary card: its three cars are in the garage
+	# scroll to the legendary card: its car is in the garage
 	var scroll: ScrollContainer = menu.find_children("*", "ScrollContainer", true, false)[0]
 	var card: Control = scroll.get_child(0).get_child(IapCatalog.skus().find("legendary_collection")) as Control
 	scroll.ensure_control_visible(card)
