@@ -18,7 +18,7 @@ reviewers' own lists are in `redteam/`.
 
 | Complaint | State on production/quality-2026-12-15 |
 |---|---|
-| Stutter in races | Most likely shader compiles on the phone: the export was headless, so nothing was baked (fixed in the workflow, 22d925b2b; to confirm on the phone). The race load still has one frame of about 3.2 s on the desktop (CityBuilder._ready). |
+| Stutter in races | Most likely shader compiles on the phone: the export was headless, so nothing was baked. TestFlight build 61 (bf8aa9edd, 15 December 2026) is the first with baked shaders (66 Metal shader files in its export log); the baker does not cover every pipeline. The city build of a race no longer blocks one frame for 1.7 to 3.5 s (0.19 to 0.42 s since 1b002f150, desktop), but other parts of the load still hold single frames of 0.4 to 2.9 s on the desktop. Not measured on the phone. |
 | Crashes, no crash log | Not reproduced, no device log. Likeliest cause: Godot issue 125817 (4.7.2), a deadlock when a mesh loads on a cold shader cache and the queued pipeline tasks fill every pool worker; iOS then ends the frozen app (watchdog 0x8BADF00D). The same deadlock stopped the shader-baking iOS export on the 3-vCPU CI runner (own stack samples, run 59). Builds up to 54 had no baked shaders, so every first load was cold. Since bf8aa9edd the export bakes (66 files, run 60) and the phone's pool has 16 workers instead of 6; on a device: NOT RUN. Also suspected: memory (iOS ends an app that grows too big without a crash report). Leaving a race now releases the track caches, once the race scene is freed (36f2b2458; released earlier, the renderer met freed materials: an engine error in CI). 14 races in a row on the 7 tracks (desktop): texture memory in the menu stays at 594 MB from the second race on, no growth; the first race leaves about 420 MB resident for good: about 7 MB of it are file textures, the rest the renderer's own atlases and buffers (desktop sizes; the phone's reflection atlas is a quarter of the desktop one). The flight log records abnormal ends on the phone. |
 | Slow menus | Screen changes 140 to 400 ms on the desktop (were up to 1.5 s). |
 | Long start | The main menu shows its interface before the 3D stage (268 ms to ready on the desktop, was 1397); on the phone the baked shaders should matter most. Not measured on the phone. |
@@ -112,6 +112,7 @@ The owner's own report from the phone (Settings > Graphics > DEVICE REPORT > COP
   replaced and has tests (`photo_fronts/ROOT_CAUSE.md`). Not claimed as a proven fix.
 - Windows builds run without Godot's driver pipeline cache, because it grew by about 0.4 GiB per session and stayed in memory
   (MEMORY_REPORT.md). iOS never had this cache. A file left by an older build is not deleted.
+- **iOS SDK.** Build 61 was made with the iOS 26.5 SDK; Apple's upload warned that from April 2027 uploads need the iOS 27 SDK, so the CI's Xcode has to move before then.
 - The headless career bot prints "resources still in use at exit" notices: audio streams that still play when the process ends.
 - With `--verbose`, each windowed run on this PC prints two Vulkan loader errors about Steam layer files that are registered on the PC
   but missing. PC configuration, not the game.
