@@ -370,6 +370,63 @@ func test_diagonal_wall_limits_smoothed_chase_path() -> void:
 	await _finish()
 
 
+func test_interrupted_pads_do_not_generate_taps() -> void:
+	_rig(false)
+	var touch := TouchControls.new()
+	touch.force_visible = true
+	_nodes.append(add(touch))
+	touch.bind(_driver)
+	await frames(3)
+	var left := touch.get_zone_rect(TouchControls.Zone.STEER_LEFT).get_center()
+	var nitro := touch.get_zone_rect(TouchControls.Zone.NITRO).get_center()
+	_send_touch(0, left, true)
+	_send_touch(1, nitro, true)
+	const DT := 1.0 / 60.0
+	check(_driver._nitro_in(DT, false), "nitro held before cancellation")
+	var cancel := InputEventScreenTouch.new()
+	cancel.index = 1
+	cancel.canceled = true
+	touch._input(cancel)
+	check(_driver.touch_steer == -1.0, "canceling nitro preserves the steering finger")
+	check(not _driver._nitro_in(DT, false), "a canceled tap must not latch nitro")
+	_send_touch(1, nitro, true)
+	_driver._nitro_in(DT, false)
+	_send_touch(2, nitro, true)
+	touch._input(cancel)
+	check(_driver.touch_nitro, "canceling one of two fingers on nitro keeps the other active")
+	touch._notification(Node.NOTIFICATION_PAUSED)
+	check(not _driver._nitro_in(DT, false) and _driver.touch_steer == 0.0, "pause cancels pending taps")
+	await _finish()
+
+
+func test_manual_drift_does_not_retrigger_from_brake_release() -> void:
+	_rig(false)
+	_car.speed_kmh = 100.0
+	_driver.set_touch_steer(1.0)
+	const DT := 1.0 / 60.0
+	for i: int in 30:
+		_driver._physics_process(DT)
+	check(_car.input.steer > 0.6, "steering hard before braking")
+	_driver.set_touch_brake(true)
+	for i: int in 6:
+		_driver._physics_process(DT)
+	_driver.set_touch_handbrake(true)
+	for i: int in 30:
+		_driver._physics_process(DT)
+	_driver.set_touch_brake(false)
+	_driver._physics_process(DT)
+	check(_car.input.handbrake, "manual drift active after brake release")
+	_driver.set_touch_handbrake(false)
+	_driver._physics_process(DT)
+	check(not _car.input.handbrake, "manual drift ends without another pulse")
+	_driver.set_touch_brake(true)
+	_driver._physics_process(DT)
+	_driver.set_touch_brake(false)
+	_driver._physics_process(DT)
+	check(_car.input.handbrake, "a fresh deliberate brake tap still triggers drift")
+	await _finish()
+
+
 func test_touch_zones_drive_the_driver() -> void:
 	_rig(false)
 	var touch := TouchControls.new()

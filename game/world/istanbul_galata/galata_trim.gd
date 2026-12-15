@@ -195,10 +195,58 @@ static func _clock_wall(st: SurfaceTool, xf: Transform3D, stone: Color, rng: Ran
 	box(st, dial, Vector3(0, 0, 0.48), Vector3(0.13, 0.13, 0.04), BRASS)
 
 
+## The outside of the market bend has a 13.4 m gap at s 1427. Side walls
+## diverge behind the frontage. Return the coping into both walls 3 m back.
+func _market_court(st: SurfaceTool, centre: Vector3) -> void:
+	var court := Transform3D(Basis(Vector3.UP, 0.7435), Vector3(89.1, 0.15, -291.04) - centre)
+	var timber := Color(0.072, 0.037, 0.022)
+	for side: float in [-1.0, 1.0]:
+		box(st, court, Vector3(side * 5.0, 1.01, 0), Vector3(6.4, 2.24, 0.4), STONE * 0.22)
+		# Low-relief stone courses over recessed mortar, alternating the joints.
+		for row in 5:
+			for col in 9:
+				var x := 2.12 + col * 0.68 + (row % 2) * 0.34
+				var p := Vector3(side * x - 0.33, 0.54 + row * 0.314, 0.216)
+				var w := Vector3.RIGHT * 0.66
+				var h := Vector3.UP * 0.292
+				var tint := STONE * (0.46 + 0.069 * ((row * 7 + col * 3) % 5))
+				_tri(st, court, p, p + h, p + w + h, tint)
+				_tri(st, court, p, p + w + h, p + w, tint)
+		box(st, court, Vector3(side * 5.0, 0.23, 0), Vector3(6.4, 0.6, 0.5), STONE * 0.39)
+		box(st, court, Vector3(side * 5.0, 2.18, 0), Vector3(6.4, 0.15, 0.57), STONE)
+		for x: float in [1.97, 5.15]:
+			var h := 3.32 if x < 2.0 else 2.43
+			box(st, court, Vector3(side * x, h * 0.5 - 0.05, 0), Vector3(0.55, h + 0.1, 0.67), STONE * 0.84)
+			box(st, court, Vector3(side * x, h, 0), Vector3(0.72, 0.18, 0.8), STONE)
+			box(st, court, Vector3(side * x, h + 0.14, 0), Vector3(0.57, 0.12, 0.65), STONE * 0.68)
+		var lantern := Vector3(side * 1.97, 2.55, 0.47)
+		box(st, court, lantern, Vector3(0.23, 0.39, 0.29), Color(0.65, 0.36, 0.09))
+		for y in [-0.23, 0.23]:
+			box(st, court, lantern + Vector3.UP * y, Vector3(0.34, 0.09, 0.38), IRON)
+		for j in 5:
+			box(st, court, Vector3(side * (0.17 + 0.34 * j), 1.42, 0), Vector3(0.34, 3.02, 0.14), timber * (0.85 + 0.17 * (j % 3)))
+		for y: float in [0.43, 2.53]:
+			box(st, court, Vector3(side * 0.87, y, 0.085), Vector3(1.6, 0.11, 0.04), IRON)
+		box(st, court, Vector3(side * 0.22, 1.34, 0.12), Vector3(0.1, 0.25, 0.14), Color(0.56, 0.34, 0.095))
+	box(st, court, Vector3(0, 3.07, 0), Vector3(3.5, 0.3, 0.47), STONE * 0.84)
+	box(st, court, Vector3(0, 3.25, 0), Vector3(3.6, 0.12, 0.59), STONE)
+	var trees: Array[Transform3D] = []
+	for v: Vector3 in [Vector3(-3.5, 0.84, -4.8), Vector3(3.1, 1.11, -5.6)]:
+		trees.append(Transform3D(Basis(Vector3.UP, v.x).scaled(Vector3.ONE * v.y), centre + court * Vector3(v.x, -0.09, v.z)))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1427
+	var canopy := GalataDistrict._add_trees(self, "plane", trees, rng)
+	canopy.name = "MarketCanopy"
+	canopy.visibility_range_end = 120.0
+	canopy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
 func build() -> void:
 	for cell: Vector2i in _cells:
 		var centre := Vector3((float(cell.x) + 0.5) * CELL_M, 0.0, (float(cell.y) + 0.5) * CELL_M)
 		var by: Dictionary = _cells[cell]
+		if cell == Vector2i(1, -5):
+			_market_court(by["basic"], centre)
 		for part: String in ["basic", "detail"]:
 			if part == "detail" and _low:
 				continue

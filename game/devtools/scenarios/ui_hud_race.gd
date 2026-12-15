@@ -31,6 +31,14 @@ func run() -> void:
 	scene.config = cfg
 	tree.root.add_child(scene)
 	await cap.wait_frames(20)
+	# Autopilot skips PlayerDriver and its controls. Show the real pads without a second driver.
+	var touch := (load(RaceScene.TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
+	touch.force_visible = true
+	scene.hud.add_child(touch)
+	var car := scene.player
+	var sync_nitro := func() -> void:
+		touch.set_nitro(car.nitro_amount, car.nitro_active, car.spec.nitro_min_to_start)
+	tree.process_frame.connect(sync_nitro)
 	scene.race.race_started.connect(func() -> void: _go_seen = true)
 	var waited: float = 0.0
 	while not _go_seen and waited < WAIT_MAX_S:
@@ -48,4 +56,5 @@ func run() -> void:
 	cap.set_size(1334, 750)
 	await cap.wait_seconds(0.5)
 	await cap.shot("hud_race_1334x750")
+	tree.process_frame.disconnect(sync_nitro)
 	MSTheme.set_phone(false)

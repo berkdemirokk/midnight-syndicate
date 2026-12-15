@@ -128,7 +128,7 @@ func set_race_over(over: bool) -> void:
 	if over:
 		visible = false
 		_touches.clear()
-		_push()
+		_push(true)
 	else:
 		visible = force_visible or DisplayServer.is_touchscreen_available()
 
@@ -170,14 +170,14 @@ func _exit_tree() -> void:
 	if Settings.changed.is_connected(_on_settings_changed):
 		Settings.changed.disconnect(_on_settings_changed)
 	_touches.clear()
-	_push()
+	_push(true)
 
 
 ## A paused tree stops _input, so releases during the pause menu or in the background are lost: drop every held touch.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PAUSED:
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_touches.clear()
-		_push()
+		_push(true)
 
 
 func _input(event: InputEvent) -> void:
@@ -185,13 +185,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var st: InputEventScreenTouch = event as InputEventScreenTouch
-		if st.pressed:
+		if st.pressed and not st.canceled:
 			var z: int = _zone_at(st.position)
 			if z != Zone.NONE:
 				_touches[st.index] = z
 				_push()
-		elif _touches.erase(st.index):
+		elif _touches.has(st.index):
+			var zone: int = _touches[st.index]
+			_touches.erase(st.index)
 			_push()
+			if st.canceled:
+				_driver.cancel_touch_taps(zone == Zone.BRAKE, zone == Zone.NITRO)
 	elif event is InputEventScreenDrag:
 		var sd: InputEventScreenDrag = event as InputEventScreenDrag
 		var z2: int = _zone_at(sd.position)  # a finger that came down beside the pads and slides in counts too
@@ -300,7 +304,7 @@ func _zone_at(p: Vector2) -> int:
 
 
 ## Recomputes the four driver values from the touches held and redraws.
-func _push() -> void:
+func _push(interrupted: bool = false) -> void:
 	var left: int = 0
 	var right: int = 0
 	var brake: bool = false
@@ -325,6 +329,8 @@ func _push() -> void:
 		_driver.set_touch_brake(brake)
 		_driver.set_touch_nitro(nitro)
 		_driver.set_touch_handbrake(drift)
+		if interrupted:
+			_driver.cancel_touch_taps()
 	if _pad != null and is_instance_valid(_pad):
 		_pad.queue_redraw()
 

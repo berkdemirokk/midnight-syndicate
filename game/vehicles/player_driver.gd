@@ -150,7 +150,7 @@ func _physics_process(delta: float) -> void:
 	vi.brake = brake_in
 	vi.steer = _update_steer(delta)
 	vi.steer_direct = _touch_source and _setting_str("steering_mode", steering_mode_fallback) != MODE_TILT
-	vi.handbrake = touch_handbrake or Input.is_action_pressed("handbrake") or _tap_drift(delta, vi.steer)
+	vi.handbrake = _handbrake_in(delta, vi.steer)
 	vi.nitro = (_nitro_in(delta, brake_in > 0.0) or Input.is_action_pressed("nitro")) and brake_in <= 0.0  # no burn against the player's own brake
 	if Input.is_action_just_pressed("reset_car"):
 		reset_requested.emit()
@@ -161,12 +161,15 @@ func _pads_held() -> int:
 	return int(touch_nitro) | int(touch_handbrake) << 1 | int(touch_brake) << 2 | int(touch_steer < 0.0) << 3 | int(touch_steer > 0.0) << 4
 
 
-## Touch zones (TouchControls) call these every time a finger goes down or up.
-## True while a brake-pad tap asks for a drift: the pad came up within TAP_DRIFT_MAX_S with the steer at TAP_DRIFT_STEER or
-## more above TAP_DRIFT_MIN_KMH. Touch pad only (touch_brake); the keyboard and stick keep their handbrake key.
-func _tap_drift(delta: float, steer_now: float) -> bool:
+## Manual handbrake and the pulse from a short touch brake tap during a hard turn.
+func _handbrake_in(delta: float, steer_now: float) -> bool:
 	_tap_drift_s = maxf(_tap_drift_s - delta, 0.0)
 	_hard_steer_s = _hard_steer_s + delta if absf(steer_now) >= TAP_DRIFT_STEER else 0.0
+	if touch_handbrake or Input.is_action_pressed("handbrake"):
+		# A brake press overlapping manual drift cannot also be a tap on release.
+		_brake_press_s = TAP_DRIFT_MAX_S + delta if touch_brake else -1.0
+		_tap_drift_s = 0.0
+		return true
 	if touch_brake:
 		_brake_press_s = 0.0 if _brake_press_s < 0.0 else _brake_press_s + delta
 	elif _brake_press_s >= 0.0:
@@ -197,6 +200,16 @@ func _nitro_in(delta: float, braking: bool) -> bool:
 		if braking or (_nitro_latch_s > NITRO_LATCH_CHECK_S and not _car.nitro_active):  # brake, empty tank or no start
 			_nitro_latched = false
 	return touch_nitro or _nitro_latched
+
+
+## Interrupted touches are not deliberate releases. Preserve any pad still held by another finger.
+func cancel_touch_taps(brake: bool = true, nitro: bool = true) -> void:
+	if brake and not touch_brake:
+		_brake_press_s = -1.0
+		_tap_drift_s = 0.0
+	if nitro and not touch_nitro:
+		_nitro_press_s = -1.0
+		_nitro_latched = false
 
 
 func set_touch_steer(value: float) -> void:

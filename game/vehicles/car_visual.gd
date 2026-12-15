@@ -57,7 +57,9 @@ var _model: Node3D = null
 var _tilt_node: Node3D = null  ## the node that carries the body tilt (the Visual under the car)
 var _tilt_rest: Transform3D = Transform3D.IDENTITY
 var _wheels: Array[Node3D] = []
-var _brakes: Array[Node3D] = []
+var _brakes: Array[Node3D] = []  ## LOD0 also anchors the hot-disc overlay.
+var _active_brakes: Array[Node3D] = []
+var _wheel_lod := 0
 var _wheel_rest: Array[Basis] = []
 var _brake_rest: Array[Basis] = []
 var _prev_pos: Array[Vector3] = []
@@ -133,6 +135,7 @@ func setup(car: ArcadeCar, model: Node3D) -> void:
 		_compression[i] = _car.wheel_compression[i]
 		_prev_spin[i] = _car.wheel_spin_rad[i]
 		_curr_spin[i] = _car.wheel_spin_rad[i]
+	_active_brakes = _brakes
 	_prev_steer = _car.steer_angle_rad
 	_curr_steer = _car.steer_angle_rad
 	_prev_vel = _car.linear_velocity
@@ -289,6 +292,16 @@ func _body_pose(f: float) -> Transform3D:
 
 
 func _place_wheels(f: float) -> void:
+	# Setup finds the first wheel set (LOD0). Rebind only on the frame a different
+	# set is drawn, before CarWheelBatch copies the poses. Far LODs omit brakes.
+	if _model is CarLod:
+		var lod := _model as CarLod
+		if _wheel_lod != lod.get_active_lod():
+			_wheel_lod = lod.get_active_lod()
+			var wheels := lod.get_wheel_nodes()
+			if wheels.size() == WHEEL_COUNT:
+				_wheels = wheels
+				_active_brakes = lod.get_brake_nodes()
 	var steer: float = lerpf(_prev_steer, _curr_steer, f)
 	var steer_basis: Basis = Basis(Vector3.UP, -steer)  ## positive steer = right; a right turn is a negative yaw
 	for i: int in WHEEL_COUNT:
@@ -298,7 +311,7 @@ func _place_wheels(f: float) -> void:
 		var w: Node3D = _wheels[i]
 		if w != null:
 			_set_car_pose(w, Transform3D(yaw * _wheel_rest[i] * Basis(Vector3.RIGHT, spin), pos))
-		var br: Node3D = _brakes[i]
+		var br: Node3D = _active_brakes[i] if i < _active_brakes.size() else null
 		if br != null:
 			_set_car_pose(br, Transform3D(yaw * _brake_rest[i], pos))
 

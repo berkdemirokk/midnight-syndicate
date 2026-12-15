@@ -373,9 +373,9 @@ static func _dress_square(tower: Node3D, low_preset: bool) -> void:
 		tower.add_child(mmi)
 
 
-static func _add_trees(tower: Node3D, species: String, xforms: Array[Transform3D], rng: RandomNumberGenerator) -> void:
+static func _add_trees(tower: Node3D, species: String, xforms: Array[Transform3D], rng: RandomNumberGenerator) -> MultiMeshInstance3D:
 	if xforms.is_empty():
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
@@ -390,6 +390,7 @@ static func _add_trees(tower: Node3D, species: String, xforms: Array[Transform3D
 	if species == "plane":
 		mmi.material_override = Greenery.tinted_photo_material(species, Greenery.PLANE_TINT_GALATA)
 	tower.add_child(mmi)
+	return mmi
 
 
 ## The coast photo runs parallel to the quay, leaving open sky straight ahead.
