@@ -158,14 +158,38 @@ static func _shipped(group: Dictionary) -> Array:
 	return (group["atlases"] as Array).filter(func(n: Variant) -> bool: return ResourceLoader.exists(ATLAS_DIR + String(n) + ".jpg"))
 
 
+## Spread load (the track is a CityBuilder with spread_build): setup() gives the frame back to the loading card after
+## every SLICE_US of work (`if await _pause(): return`), so a 2 s setup is many short frames. A plain build never suspends.
+const SLICE_US: int = 120000  ## a yield costs about 25 ms of frame on the desktop GPU run (40 ms slices added 10 to 15 % to the load); the longest frame stays under 0.3 s
+var _spread: bool = false
+var _slice_t0: int = 0
+
+
+## Coroutine: true when the node left the tree meanwhile (the caller stops). Suspends only in a spread load, once the slice is used up.
+func _pause(force: bool = false) -> bool:
+	if not _spread:
+		return false
+	if not is_inside_tree():
+		return true
+	if not force and Time.get_ticks_usec() - _slice_t0 < SLICE_US:
+		return false
+	await get_tree().process_frame
+	_slice_t0 = Time.get_ticks_usec()
+	return not is_inside_tree()
+
+
 func setup(track: Track, time_of_day_id: String) -> void:
 	_tod = time_of_day_id
+	var city: CityBuilder = track as CityBuilder
+	_spread = city != null and city.spread_build
+	_slice_t0 = Time.get_ticks_usec()
 	var heading: Vector3 = track.get_tangent_at(0.0)
 	_sun_to = TimeOfDay.preset(_tod).for_track(track.scene_file_path).sun_vector(rad_to_deg(atan2(heading.x, heading.z)))
 	var found: Dictionary = _set_for(track.scene_file_path)
 	if found.is_empty():
 		return
-	_load_groups(found["groups"])
+	if await _load_groups(found["groups"]):
+		return
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(found["layout"])))
 	var kit: Array[Node3D] = _kit_roots(track)
 	var fronts := Node3D.new()
@@ -174,6 +198,8 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	var back_nth: Dictionary = {}  # asset -> how many back-row buildings of it came before (their LOD2 instance index)
 	var holes: Dictionary = _lane_holes(layout["instances"])
 	for v: Variant in layout["instances"]:
+		if await _pause():
+			return
 		var d: Dictionary = v
 		if String(d["kind"]) == "building_lod2_only":
 			var nth: int = int(back_nth.get(d["asset"], 0))
@@ -200,21 +226,55 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	if _tod == "night" and not _shop_fronts.is_empty():
 		_add_pools()
 		_add_lights(layout)
+	if await _pause(true):
+		return
 	_apply_time()
 	_hide_wall_units(track)
 	SIGN_SPACING.thin(track, _off_wall)
+	if await _pause(true):
+		return
 	props = StreetProps.new()
 	props.name = "StreetProps"
 	add_child(props)
 	props.setup(track, _shop_info, Settings.get_preset_id() == "low")
+	if await _pause(true):
+		return
 	# Roofscape and street-level architecture of the rows: near-field only, merged per cell (one draw each).
 	var detail := StreetDetail.new()
 	detail.name = "StreetDetail"
 	add_child(detail)
-	detail.setup(_shop_info, _tod, Settings.get_preset_id() == "low")
+	if await _setup_detail(detail, Settings.get_preset_id() == "low"):
+		return
 
 
-func _load_groups(groups: Array) -> void:
+## StreetDetail.setup, in slices of a spread load: 0.2 to 1.7 s in one frame (Bogaz at night). It does its own two steps here: the
+## roof pieces of every house (_dress), then one merged mesh per 120 m cell (_build, called once per cell on a one-cell view of _cells,
+## so the nodes come out in the same order with the same names). A plain build calls setup() as before.
+## shortcut: reaches into StreetDetail's privates; the clean fix is a yield point inside StreetDetail.setup (street_detail.gd),
+## then this goes. test_dressing_spread_build pins that both ways build the same cells.
+func _setup_detail(detail: StreetDetail, low: bool) -> bool:
+	if not _spread:
+		detail.setup(_shop_info, _tod, low)
+		return false
+	detail._low = low
+	detail._mat = ShaderMaterial.new()
+	detail._mat.shader = StreetDetail.SHADER
+	detail._mat.set_shader_parameter("night", float(StreetDetail.NIGHT_GLOW.get(_tod, 0.0)))
+	for shop: Dictionary in _shop_info:
+		detail._dress(shop)
+		if await _pause():
+			return true
+	var cells: Dictionary = detail._cells
+	for key: Vector2i in cells.keys():
+		detail._cells = {key: cells[key]}
+		detail._build()
+		if await _pause():
+			return true
+	detail._cells = cells
+	return false
+
+
+func _load_groups(groups: Array) -> bool:  ## true: the node left the tree meanwhile
 	_pool_mat = ShaderMaterial.new()
 	_pool_mat.shader = POOL_SHADER
 	_pool_mat.set_shader_parameter("tint", WARM)
@@ -288,6 +348,8 @@ func _load_groups(groups: Array) -> void:
 					gl.set_shader_parameter("night_light", BOGAZ_SHOP_LIGHT)
 					gl.set_shader_parameter("room_gain", 2.2)
 				_shop_glass.append(gl)
+				if await _pause():
+					return true
 			mats.append(int(by_name[atlas_name]))
 		group["mats"] = mats
 		var stone_name: String = String(group.get("stone_tex", "sandstone_blocks_08"))
@@ -301,14 +363,19 @@ func _load_groups(groups: Array) -> void:
 		group["meshes"] = []
 		for h: int in HOUSES_PER_ATLAS:
 			(group["meshes"] as Array).append(_house_mesh(h, group))
+			if await _pause():
+				return true
 		if bool(group.get("wall_fx", false)):  # Bogaz: one body per house and id, the id seeds the shader's per-house look
 			group["id_meshes"] = []
 			for h: int in HOUSES_PER_ATLAS:
 				var by_id: Array = []
 				for b: int in ID_BUCKETS:
 					by_id.append(_house_mesh(h, group, (float(b) + 0.5) / float(ID_BUCKETS)))
+					if await _pause():
+						return true
 				(group["id_meshes"] as Array).append(by_id)
 		_groups.append(group)
+	return false
 
 
 ## The offline PBR set of a picture: de-lit base colour, sharper relief, roughness / opening / shade pack, varied night

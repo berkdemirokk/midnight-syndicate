@@ -707,7 +707,9 @@ func _build_race() -> void:
 			var fronts: Node3D = (load(fronts_script) as GDScript).new() as Node3D
 			fronts.name = "StreetFronts"
 			_world.add_child(fronts)
-			fronts.call("setup", track, config_used.time_of_day)
+			await fronts.call("setup", track, config_used.time_of_day)  # PhotoFronts gives frames back in a spread load
+			if _build_gone():
+				return
 			_skip_mirror_named(fronts, "Shops_")
 		var dressing := EventDressing.new()  # race barriers with banners, flags, spectators, cafe terraces
 		if Settings.get_preset_id() == "low":
@@ -721,12 +723,12 @@ func _build_race() -> void:
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)
 	elif not dev_track_used and config_used.track_scene.contains(GalataDistrict.TRACK_KEY):
-		GalataDistrict.dress(_world, track, config_used.time_of_day, tod.is_night())
+		await GalataDistrict.dress(_world, track, config_used.time_of_day, tod.is_night())
 	elif not dev_track_used and PhotoFronts.has_set(config_used.track_scene):
 		var rows := PhotoFronts.new()  # photo-textured rows replace the low kit buildings of the city tracks
 		rows.name = "StreetFronts"
 		_world.add_child(rows)
-		rows.setup(track, config_used.time_of_day)
+		await rows.setup(track, config_used.time_of_day)
 	await _step("dressing", 0.93)
 	if _build_gone():
 		return

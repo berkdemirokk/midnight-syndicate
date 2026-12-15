@@ -39,7 +39,7 @@ func _physics_process(_delta: float) -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
-	_place(track)
+	await _place(track)  # a spread load gives frames back along the lap (helper_pause_physics); a plain one never suspends
 	_build(track)
 
 
@@ -49,6 +49,7 @@ func _place(track: Track) -> void:
 	_rng.seed = seed_value
 	var s: float = start_clear_m
 	while s < track.length - 10.0:
+		await CityBuilder.helper_pause_physics(self)
 		for side: float in [1.0, -1.0]:
 			if _rng.randf() > chance:
 				continue

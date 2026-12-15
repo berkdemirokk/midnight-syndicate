@@ -464,6 +464,16 @@ static func helper_pause(node: Node) -> void:
 		await node.get_tree().process_frame
 
 
+## helper_pause for a helper that ray-casts or reads the physics space (its work runs on a physics tick): the frame it gives
+## back is the next physics frame, charged to the physics ledger build_pending reads.
+static func helper_pause_physics(node: Node) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build or not node.is_inside_tree():
+		return
+	if track._over_budget(Engine.get_physics_frames(), 0):
+		await node.get_tree().physics_frame
+
+
 ## Helper ledger of one frame (kind 0 physics frames, 1 process frames): the time since the previous ask is charged to the
 ## helper that ran in between. True once the frame's helpers used up HELPER_BUDGET_US.
 func _over_budget(frame: int, kind: int) -> bool:

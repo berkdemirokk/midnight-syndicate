@@ -14,19 +14,27 @@ const SKYLINE_YAW: float = 5.32  ## 2.18 + PI: the door porch turned away (at 3.
 const SKYLINE_SCALE: float = 3.0  ## 2.2 read as a small grey post at the street end; the concept closes the view with it
 
 
+## A coroutine: in a spread load (the track is a CityBuilder with spread_build) it gives the frame back to the loading card
+## between its parts, and PhotoFronts.setup does inside its own loops; a plain build never suspends (`await` on it costs nothing).
 static func dress(world: Node, track: Track, time_of_day_id: String, night: bool) -> void:
+	var city: CityBuilder = track as CityBuilder
+	var spread: bool = city != null and city.spread_build
 	MaterialLibrary.pave_ground(track)  # the square under the tower was bare brown ground, black in the shade
 	var far := FarScenery.new()
 	far.name = "FarScenery"
 	far.with_bridge = false
 	world.add_child(far)
 	far.setup(track, time_of_day_id)
+	if await _gap(world, spread):
+		return
 	var tower := GalataTower.new()
 	tower.name = "Landmarks"
 	world.add_child(tower)
 	tower.setup(track)
 	tower.set_night(1.0 if night else (0.6 if time_of_day_id == "sunset" else 0.0))
 	_dress_square(tower, Settings.get_preset_id() == "low")
+	if await _gap(world, spread):
+		return
 	var sky := GalataTower.new()  # the same tower on the skyline of the race-day street (far LOD, scaled up)
 	sky.name = "SkylineTower"
 	world.add_child(sky)
@@ -35,16 +43,24 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	var rows := GalataFronts.new()
 	rows.name = "StreetFronts"
 	world.add_child(rows)
-	rows.setup(track, time_of_day_id)
+	await rows.setup(track, time_of_day_id)
+	if await _gap(world, spread):
+		return
 	_drop_repeated_sign(track)
+	if await _gap(world, spread):
+		return
 	var decor := GalataDecor.new()  # cumba bays, balconies, string course and downpipes on the photo rows
 	decor.name = "FacadeDecor"
 	world.add_child(decor)
 	decor.setup(track, rows, time_of_day_id, Settings.get_preset_id() == "low")
+	if await _gap(world, spread):
+		return
 	var props := GalataProps.new()  # lanterns, awnings and climbing vines on the same house list (galata_props.gd)
 	props.name = "StreetDressing"
 	world.add_child(props)
 	props.setup(rows, time_of_day_id, Settings.get_preset_id() == "low")
+	if await _gap(world, spread):
+		return
 	if Settings.get_preset_id() != "low":
 		var dressing := EventDressing.new()
 		dressing.name = "EventDressing"
@@ -54,23 +70,45 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 		dressing.child_entered_tree.connect(func(n: Node) -> void: _skip_mirror(n))  # its MultiMeshes are built on the first physics tick
 		world.add_child(dressing)
 		dressing.setup(track, time_of_day_id)
+		if await _gap(world, spread):
+			return
 		# RaceScene tags only the track's props for the High road mirror: this dressing was drawn twice (369 draws, High night)
 		for root: Node in [decor, props, tower]:
 			for n: Node in root.find_children("*", "GeometryInstance3D", true, false):
 				_skip_mirror(n)  # the lanterns too: 0.3 m glass is a dot in the third-size mirror; the wet streaks come from the shader
+		if await _gap(world, spread):
+			return
 		for n: Node in rows.find_children("*", "GeometryInstance3D", true, false):
 			if not String(n.name).begins_with("Row_"):  # the lit house pictures make the streaks; shop glass, pools and props do not
 				_skip_mirror(n)
+		if await _gap(world, spread):
+			return
 		for n: Node in track.find_children("*tram_rail*", "GeometryInstance3D", true, false):
 			_skip_mirror(n)  # mirrored tram poles were thin pale lines across the setts
 		# RaceScene made mirror copies of the kit houses' LOD1 before the photo rows hid them: 29 draws of hidden houses
 		for root: Node in rows.get("_replaced"):
 			for n: Node in root.find_children("*_mirror", "GeometryInstance3D", true, false):
 				(n as GeometryInstance3D).visible = false
+	if await _gap(world, spread):
+		return
 	_lower_barriers(track)
+	if await _gap(world, spread):
+		return
 	sink_rails(track)
+	if await _gap(world, spread):
+		return
 	if night:
 		_wet_pavements(track)
+
+
+## Coroutine: one frame back to the loading card in a spread load; true when the node left the tree meanwhile (dress stops).
+static func _gap(world: Node, spread: bool) -> bool:
+	if not spread:
+		return false
+	if not is_instance_valid(world) or not world.is_inside_tree():
+		return true
+	await world.get_tree().process_frame
+	return not is_instance_valid(world) or not world.is_inside_tree()
 
 
 ## The road's 0.55 m stone plinth along both kerbs read as a black slab at night in front of the shopfronts (concept
