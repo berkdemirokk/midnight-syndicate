@@ -18,7 +18,7 @@ static func maker_paint(car_id: String, fallback: Color) -> Color:
 
 
 ## Paints for a rival whose own would pass for another car's on the grid: pearl, sapphire, yellow, olive, gunmetal.
-const SPARE: Array[Color] = [Color(0.92, 0.92, 0.90), Color(0.05, 0.21, 0.55), Color(0.98, 0.78, 0.10), Color(0.26, 0.44, 0.10), Color(0.17, 0.18, 0.20)]
+const SPARE: Array[Color] = [Color(0.92, 0.92, 0.90), Color(0.10, 0.30, 0.68), Color(0.98, 0.78, 0.10), Color(0.26, 0.44, 0.10), Color(0.17, 0.18, 0.20)]
 const ALIKE: float = 0.25  ## distance in the paint values below which two cars read as one colour from behind
 
 
