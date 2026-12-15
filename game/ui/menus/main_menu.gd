@@ -106,6 +106,9 @@ var _text_nodes: Array = []  ## [node, i18n key] pairs refreshed on language cha
 
 
 func _ready() -> void:
+	if get_tree().current_scene == self and not GameState.is_onboarded():
+		nav.call(ONBOARDING_SCENE, {})  # first launch: straight to onboarding, no menu, stage, music or car load built to be thrown away
+		return
 	MusicPlayer.get_instance().play_menu()
 	theme = MSTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -18,6 +18,8 @@ signal next_pressed
 const RACE_SCENE: String = "res://race/race_scene.tscn"
 const GOALS: GDScript = preload("res://core/goals.gd")
 const ICON: GDScript = preload("res://ui/theme/ui_icon.gd")
+const NEXT_INFO_PX: int = 17  ## the next-event line beside the lead button
+const GAP_HINT_S: float = 0.5  ## second place within this of the winner shows the gap next to the place
 const TOAST_S: float = 5.0  ## goal-complete toast: visible time before it fades
 const TOAST_PX: int = 22
 const TOAST_BONUS_PX: int = 30  ## the first-race bonus toast: the player's first reward, read at a glance
@@ -117,6 +119,12 @@ var _rep_val: HudText
 var _best_tag: HudText  ## NEW BEST, shown when the record improved
 var _best_val: HudText  ## the player's best lap, under the standings
 var _xp_tag: HudText  ## XP earned and the player level, under the REP value
+var _wallet_tag: HudText  ## the wallet after the whole payout (race cash, first-race bonus, goals), under the XP line
+var _next_info: HudText  ## the next event beside the NEXT EVENT button: line 1 (its name, or the whole line when it fits)
+var _next_info2: HudText  ## line 2 (place, time of day and win cash when the name has its own line)
+var _next_variants: Array = []  ## candidate layouts, each an Array of 1 or 2 strings, the fullest first
+var _next_key: String = ""  ## room and variants the layout was chosen for
+var _next_pick: Array = []  ## the layout chosen for the room
 var _lvl_moved: bool = false  ## the XP line was wider than the column (phone layout): LEVEL UP went to the subtitle
 var _xp_full: String = ""  ## the whole XP line (xp_text)
 var _xp_short: String = ""  ## the XP line without the LEVEL UP prefix
@@ -227,6 +235,12 @@ func _ready() -> void:
 	_best_tag.set_text("")
 	_xp_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.TITANIUM)
 	_xp_tag.set_text("")
+	_wallet_tag = _ptext("tracked", REWARD_LABEL_PX, MSTheme.PEARL)
+	_wallet_tag.set_text("")
+	_next_info = _text("tracked", NEXT_INFO_PX, MSTheme.TITANIUM)
+	_next_info.set_text("")
+	_next_info2 = _text("tracked", NEXT_INFO_PX, MSTheme.TITANIUM)
+	_next_info2.set_text("")
 	_best_val = _text("digits", ROW_PX, MSTheme.TEXT)
 	_cash_val.set_text(RaceHUD.money(0))
 	_rep_val.set_text("0")
@@ -301,6 +315,8 @@ func _stack(col_w: float) -> Dictionary:
 	_set_px(_rep_val, roundi(float(_reward_px) * fit))
 	var has_tag: bool = _best_tag.text != ""
 	var xp_h: float = (_xp_tag.height() + sep * 0.5) if _xp_tag.text != "" else 0.0
+	if _wallet_tag.text != "":
+		xp_h += _wallet_tag.height() + sep * (0.25 if _xp_tag.text != "" else 0.5)
 	var rewards_h: float = _cash_caption.height() + sep * 0.5 + _cash_val.height() + xp_h
 	var hero_h: float = _hero_pos.height()
 	var badge_h: float = maxf(star_r * 2.0 if _show_stars else 0.0, _best_tag.height() if has_tag else 0.0)
@@ -527,7 +543,11 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_best_val.set_text(_player_best)
 	_sort_texts()
 	_cascade_rows()
-	_count_rewards(int(rewards.get("cash", 0)), int(rewards.get("rep", 0)))
+	# The whole payout counts up: race cash, the one-time first-race bonus and the goals and milestones this result completed
+	# (claimed here, before the count starts), then the wallet is named in one line.
+	var total_cash: int = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + _show_goal_toast(rewards)
+	_count_rewards(total_cash, int(rewards.get("rep", 0)))
+	_wallet_tag.set_text(I18n.t("results.wallet") % RaceHUD.money(GameState.get_cash()) if rewards.has("cash") else "")
 	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
 	_xp_full = xp_text(rewards)
 	_xp_short = xp_text(rewards.merged({"level_up": false}, true))
@@ -541,6 +561,11 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 		_subtitle.set_text(I18n.t("results.defended") % I18n.t(DistrictCatalog.name_key(int(rewards["defended"]))))
 	elif int(rewards.get("lost", 0)) > 0:
 		_subtitle.set_text(I18n.t("results.lost") % I18n.t(DistrictCatalog.name_key(int(rewards["lost"]))))
+	var gap_hint: String = ""
+	if _third_star_missing(_current_event_id(), rewards, results):
+		if not (int(rewards.get("conquered", 0)) > 0 or int(rewards.get("defended", 0)) > 0 or int(rewards.get("lost", 0)) > 0):
+			_subtitle.set_text(I18n.t("results.third_star"))
+		gap_hint = _gap_hint(results, leader_time)
 	_fit_body()
 	_board.modulate.a = 0.0  # entrance: the board fades in (one alpha tween, no per-frame cost)
 	if _fade_tw != null and _fade_tw.is_valid():
@@ -553,6 +578,8 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	var next: String = EventCatalog.next_id(event_id)
 	_next_id = next if not next.is_empty() and GameState.is_event_unlocked(next) else ""
 	_next_btn.visible = not _next_id.is_empty()
+	_next_variants = next_event_variants(_next_id) if not _next_id.is_empty() else []
+	_next_key = ""
 	_primary = _next_btn if _next_btn.visible else _retry_btn
 	var guided: bool = GarageHud.guided_part() != ""  # the first upgrade waits: GARAGE leads, as UPGRADE (ROADMAP step 7)
 	for pair: Array in _text_nodes:
@@ -584,20 +611,62 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_set_px(_hero_pos, _hero_base_px)
 	_hero_pos.set_text((str(player_pos) + ("." if tr_dot else "")) if player_pos > 0 else "-")
 	_hero_pos.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TEXT
-	_hero_suffix.set_text(I18n.ordinal(player_pos) if player_pos > 0 and not tr_dot else "")
+	_hero_suffix.set_text(((I18n.ordinal(player_pos) if player_pos > 0 and not tr_dot else "") + ("  " + gap_hint if gap_hint != "" else "")).strip_edges())
 	_hero_suffix.color = MSTheme.GOLD if player_pos == 1 else MSTheme.TITANIUM
 	_hero_place = player_pos
 	_subtitle.color = MSTheme.GOLD if _victory else MSTheme.TITANIUM
 	_pop_stars()
 	_enter = 0.0 if not MSTheme._still() else 1.0
-	_play_intro(player_pos, rewards)
+	_play_intro(player_pos, rewards, total_cash)
 	if intro == null:
 		_start_enter()
-	_show_goal_toast(rewards)
+	if _toast != null:
+		move_child(_toast, -1)  # the toast stays above the reward sequence, as when it was built after it
 	if player_won and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
 		var wins: int = int((GameState.profile.get("stats", {}) as Dictionary).get("wins", 0))
 		get_tree().create_timer(REVIEW_DELAY_S).timeout.connect(func() -> void: ReviewPrompt.after_race(true, wins))
 	_board.queue_redraw()
+
+
+## The ladder race gave fewer than 3 stars for its place (not a time or score event, not a pursuit): 3 stars need the win.
+func _third_star_missing(event_id: String, rewards: Dictionary, results: Array[Dictionary]) -> bool:
+	if EventCatalog.index_of(event_id) < 0 or not rewards.has("cash") or int(rewards.get("stars", 0)) >= GameState.MAX_STARS:
+		return false
+	var ev: Dictionary = EventCatalog.find(event_id)
+	if ev.has("star_times") or ev.has("star_scores") or int(rewards.get("evade_bonus", 0)) > 0 or _mode != RaceConfig.MODE_RACE:
+		return false
+	for r: Dictionary in results:
+		if bool(r.get("is_player", false)):
+			return int(r.get("position", 0)) > 1
+	return false
+
+
+## "+0,02 s" when the player is second within GAP_HINT_S of the winner, else "".
+static func _gap_hint(results: Array[Dictionary], leader_time: float) -> String:
+	for r: Dictionary in results:
+		if bool(r.get("is_player", false)) and int(r.get("position", 0)) == 2:
+			var gap: float = float(r.get("total_time", 0.0)) - leader_time
+			if leader_time > 0.0 and gap >= 0.0 and gap <= GAP_HINT_S:
+				return fmt_gap(gap)
+	return ""
+
+
+## Layouts of the next event beside the NEXT EVENT button, fullest first (same fields as the main menu's featured card):
+## NAME · PLACE · TIME OF DAY · +CASH on one line, the name over the rest, the name over the cash, the name alone.
+static func next_event_variants(id: String) -> Array:
+	var ev: Dictionary = EventCatalog.find(id)
+	var name: String = I18n.t(EventCatalog.name_key(id))
+	var cash: String = "+" + RaceHUD.money(int(EventCatalog.win_rewards(id)["cash"]))
+	var detail: String = "%s  ·  %s  ·  %s" % [I18n.t("place." + str(ev.get("place", "ortakoy"))), I18n.t("tod." + str(ev.get("tod", "night"))), cash]
+	return [[name + "  ·  " + detail], [name, detail], [name, cash], [name]]
+
+
+func get_wallet_text() -> String:
+	return _wallet_tag.text
+
+
+func get_next_info_text() -> String:
+	return _next_info.text if _next_info2.text == "" else _next_info.text + "\n" + _next_info2.text
 
 
 ## Look of one footer button: the lead is the big red call to action (icon after the label), the rest are quiet
@@ -632,7 +701,7 @@ func _style_button(b: Button, lead: bool) -> void:
 
 ## Full-screen reward sequence first (place, stars, cash with a burst, REP/XP); the board under it is the second view.
 ## The board's own entrance runs underneath, so it is settled when the sequence fades. Reduced motion "off" skips it.
-func _play_intro(player_pos: int, rewards: Dictionary) -> void:
+func _play_intro(player_pos: int, rewards: Dictionary, total_cash: int) -> void:
 	if intro != null and is_instance_valid(intro):
 		intro.queue_free()
 	intro = null
@@ -642,7 +711,7 @@ func _play_intro(player_pos: int, rewards: Dictionary) -> void:
 	var tr_dot: bool = Settings.language == "tr" and player_pos > 0
 	intro = ResultsIntro.new()
 	intro.setup(player_pos, I18n.ordinal(player_pos) if player_pos > 0 and not tr_dot else "",
-		_subtitle.text, _stars if _show_stars else -1, int(rewards.get("cash", 0)), int(rewards.get("rep", 0)), _xp_full, _over_race)
+		_subtitle.text, _stars if _show_stars else -1, total_cash, int(rewards.get("rep", 0)), _xp_full, _over_race)
 	if tr_dot:
 		intro.place_label.text += "."
 	add_child(intro)
@@ -681,7 +750,7 @@ func _set_enter(v: float) -> void:
 
 ## rewards["goals"] (set by GameState.record_result) lists the goals this result completed. Their cash is claimed here
 ## (GameState.claim_goals also pays goals completed earlier by a purchase) and one toast names the goal or the count.
-func _show_goal_toast(rewards: Dictionary) -> void:
+func _show_goal_toast(rewards: Dictionary) -> int:
 	if _toast_tw != null and _toast_tw.is_valid():
 		_toast_tw.kill()
 	if _toast != null:
@@ -692,9 +761,11 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 	if int(rewards.get("first_bonus", 0)) > 0:  # the guided first race: the starter car is the player's, plus a one-time bonus
 		lines.append(I18n.t("onboard.car_yours") % CarBrands.display_name(str(rewards.get("first_car", ""))))
 		lines.append(I18n.t("onboard.bonus") % RaceHUD.money(int(rewards["first_bonus"])))
+	var paid: int = 0  ## goal and milestone cash claimed here
 	var fresh: Variant = rewards.get("goals", [])
 	if fresh is Array and not (fresh as Array).is_empty():
 		var claim: Dictionary = GameState.claim_goals()
+		paid += int(claim["cash"])
 		var ids: Array = claim["ids"]
 		var money: String = RaceHUD.money(int(claim["cash"]))
 		if ids.size() == 1:
@@ -703,13 +774,14 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 			lines.append(I18n.t("goals.toast_many") % [ids.size(), money])
 	# Career milestones this result reached (DistrictCatalog.MILESTONES) are paid here, once, and named in the same toast.
 	var ms: Dictionary = GameState.claim_milestones() if rewards.has("cash") else {"ids": [], "cash": 0}  # no record (busted, How to play replay): nothing claimed
+	paid += int(ms["cash"])
 	var ms_ids: Array = ms["ids"]
 	if ms_ids.size() == 1:
 		lines.append(I18n.t("milestone.toast") % [I18n.t("milestone.%s" % str(ms_ids[0])), RaceHUD.money(int(ms["cash"]))])
 	elif ms_ids.size() > 1:
 		lines.append(I18n.t("milestone.toast_many") % [ms_ids.size(), RaceHUD.money(int(ms["cash"]))])
 	if lines.is_empty():
-		return
+		return paid
 	var text: String = "\n".join(lines)
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -729,6 +801,7 @@ func _show_goal_toast(rewards: Dictionary) -> void:
 	_toast_tw = create_tween()
 	_toast_tw.tween_interval(TOAST_S)
 	_toast_tw.tween_property(panel, "modulate:a", 0.0, 0.5)
+	return paid
 
 
 ## Text of the goal toast, "" when none is showing.
@@ -1035,7 +1108,7 @@ func _paint_board(c: Control) -> void:
 	var col_w: float = hero.size.x
 	var ry: float = hero.position.y
 	if not _over_race:
-		var key := Vector3(col_w, hero.size.y, float(_hero_pos.text.length()) + float(_best_tag.text.length()) * 0.01 + float(_xp_tag.text.length()) * 0.0001)
+		var key := Vector3(col_w, hero.size.y, float(_hero_pos.text.length()) + float(_best_tag.text.length()) * 0.01 + float(_xp_tag.text.length()) * 0.0001 + float(_wallet_tag.text.length()) * 0.00001)
 		if key != _hero_fit_key:
 			_hero_fit_key = key
 			_set_px(_hero_pos, _hero_base_px)
@@ -1086,6 +1159,8 @@ func _paint_board(c: Control) -> void:
 	_cash_val.pivot = _cash_val.pos + Vector2(_cash_val.width(), _cash_val.height()) * 0.5
 	_rep_val.pos = Vector2(rep_x, val_y)
 	_xp_tag.pos = Vector2(rx, val_y + _cash_val.height() + sep * 0.5)
+	_wallet_tag.pos = Vector2(rx, _xp_tag.pos.y + ((_xp_tag.height() + sep * 0.25) if _xp_tag.text != "" else 0.0))
+	var tags_end: float = (_wallet_tag.pos.y + _wallet_tag.height()) if _wallet_tag.text != "" else (_xp_tag.pos.y + _xp_tag.height())
 	rules.append(Rect2(rx, rewards_top - sep, col_w, HAIR_PX))
 	var rep_rule := Rect2(rep_x - sep * 2.0, rewards_top, HAIR_PX, _cash_caption.height() + sep * 0.5 + _cash_val.height())
 
@@ -1110,20 +1185,58 @@ func _paint_board(c: Control) -> void:
 	if car_rect.size.x <= 0.0:
 		_car_name.pos = Vector2(-10000.0, -10000.0)  # no room (or no thumbnail): the name goes with the car
 
+	# The next event sits left of the lead button, between it and the quiet buttons, centred on the lead's height: the fullest
+	# layout that fits the room (one line, name over detail, name over cash, name), nothing when even the name does not fit.
+	var next_plate := Rect2()
+	var next_shown: bool = false
+	if not _next_variants.is_empty() and _primary == _next_btn and _next_btn.visible:
+		var pr: Rect2 = _local_rect(_next_btn)
+		var quiet_end: float = 0.0
+		for qb: Button in _buttons:
+			if qb.visible and qb != _primary:
+				quiet_end = maxf(quiet_end, _local_rect(qb).end.x)
+		var room: float = pr.position.x - sep * 1.5 - quiet_end - sep * 2.0
+		var key: String = "%d|%s|%d" % [roundi(room), Settings.language, _next_variants.size()]
+		if key != _next_key:
+			_next_key = key
+			_next_pick = []
+			for v: Array in _next_variants:
+				_next_info.set_text(str(v[0]))
+				_next_info2.set_text(str(v[1]) if v.size() > 1 else "")
+				if maxf(_next_info.width(), _next_info2.width()) <= room:
+					_next_pick = v
+					break
+			_next_info.set_text(str(_next_pick[0]) if not _next_pick.is_empty() else "")
+			_next_info2.set_text(str(_next_pick[1]) if _next_pick.size() > 1 else "")
+		if not _next_pick.is_empty():
+			var two: bool = _next_info2.text != ""
+			var box_w: float = maxf(_next_info.width(), _next_info2.width())
+			var box_h: float = _next_info.height() + ((_next_info2.height() + sep * 0.25) if two else 0.0)
+			var bx: float = pr.position.x - sep * 1.5 - box_w
+			var by: float = pr.position.y + (pr.size.y - box_h) * 0.5
+			_next_info.pos = Vector2(bx + box_w - _next_info.width(), by)  # right-aligned, against the lead button
+			_next_info2.pos = Vector2(bx + box_w - _next_info2.width(), by + _next_info.height() + sep * 0.25)
+			next_plate = Rect2(Vector2(bx, by), Vector2(box_w, box_h)).grow(sep * 0.5)
+			next_shown = true
+	if not next_shown:
+		_next_info.pos = Vector2(-10000.0, -10000.0)
+		_next_info2.pos = Vector2(-10000.0, -10000.0)
 	# Pass 1: rects, textures.
 	if _over_race:
-		_race_shade(c, c.size, maxf(rows_end, _xp_tag.pos.y + _xp_tag.height()))
+		_race_shade(c, c.size, maxf(rows_end, tags_end))
 		# a white ferry sailing behind the standings wiped the header row out (film of 2026-12-14)
 		# V4-UI-02: solid dark plates under the type (title and rewards, the standings, the footer buttons), so nothing reads against the street
 		var plate: Color = MSTheme.tint(MSTheme.BG, RACE_PLATE_A)
 		c.draw_rect(Rect2(table.position, Vector2(table.size.x, rows_end - table.position.y)).grow(MSTheme.GRID_PX), plate)
-		c.draw_rect(Rect2(0.0, 0.0, hero.end.x + sep * 2.0, maxf(rows_end, _xp_tag.pos.y + _xp_tag.height()) + sep), plate)
+		c.draw_rect(Rect2(0.0, 0.0, hero.end.x + sep * 2.0, maxf(rows_end, tags_end) + sep), plate)
 		var foot_box := Rect2()
 		for fb: Button in _buttons:
 			if fb.visible and fb != _primary:
 				foot_box = _local_rect(fb) if foot_box.size == Vector2.ZERO else foot_box.merge(_local_rect(fb))
 		if foot_box.size != Vector2.ZERO:
 			c.draw_rect(Rect2(0.0, foot_box.position.y - sep, foot_box.end.x + sep * 2.0, foot_box.size.y + sep * 2.0), plate)
+		if next_plate.size != Vector2.ZERO:
+			c.draw_rect(next_plate, plate)
 	else:
 		c.draw_rect(Rect2(Vector2.ZERO, c.size), MSTheme.tint(MSTheme.BG, DIM_A))
 	if car_rect.size.x > 0.0:
