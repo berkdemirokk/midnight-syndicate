@@ -334,7 +334,7 @@ func test_pack_cars_shown_in_store_and_garage() -> void:
 
 func test_error_screen_shows_no_prices() -> void:
 	var menu := StoreMenu.new()
-	var card: Control = menu._build_card(STARTER_PACK)
+	menu._build()
 	var c: Dictionary = menu._cards[STARTER_PACK]
 	var status: String = IAPService.status
 	for st: String in ["error", "unavailable"]:
@@ -343,7 +343,6 @@ func test_error_screen_shows_no_prices() -> void:
 		check(not (c["price"] as Label).visible and (c["price"] as Label).text == "" and not (c["buy"] as Button).visible,
 			"%s: no price, no BUY" % st)
 	IAPService.status = status
-	card.free()
 	menu.free()
 
 

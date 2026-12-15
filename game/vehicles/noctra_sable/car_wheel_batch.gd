@@ -112,7 +112,10 @@ func _sync() -> void:
 	_sync_bones()
 	_sync_tyres()
 	for g: Dictionary in _tyre_groups:  # first poses are a snap, not a move from the origin
-		(g["mm"] as MultiMeshInstance3D).reset_physics_interpolation()
+		var mmi := g["mm"] as MultiMeshInstance3D
+		mmi.reset_physics_interpolation()
+		for k: int in mmi.multimesh.instance_count:
+			mmi.multimesh.reset_instance_physics_interpolation(k)
 
 
 func _sync_bones() -> void:

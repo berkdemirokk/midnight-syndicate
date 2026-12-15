@@ -562,7 +562,7 @@ func _apply_time() -> void:
 		facade.set_shader_parameter("sun_to", _sun_to)
 		facade.set_shader_parameter("sun_wall_cut", 0.6 if _tod == "sunset" else 0.0)
 		facade.set_shader_parameter("wall_max", 0.5 if _tod == "sunset" else 99.0)
-		facade.set_shader_parameter("wall_fill", 0.7 if _tod == "sunset" else 0.0)
+		facade.set_shader_parameter("wall_fill", 0.7 if _tod == "sunset" else (0.32 if _tod == "day" else 0.0))
 		facade.set_shader_parameter("tint", tint_night if _tod == "night" else Vector3.ONE)
 	for gl: ShaderMaterial in _shop_glass:
 		gl.set_shader_parameter("night", SHOP_NIGHT if _tod == "night" else (SHOP_SUNSET if _tod == "sunset" else 0.0))

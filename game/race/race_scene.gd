@@ -1776,8 +1776,9 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 			ca.set_enabled(false)  # rivals fall silent behind the results; the player car idles on
 	var rewards: Dictionary = {}
 	for r: Dictionary in results:
-		if bool(r.get("is_player", false)) and not config_used.tutorial:  # the How to play replay records nothing
-			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)))
+		if bool(r.get("is_player", false)) and not config_used.tutorial and config_used.event_id != RaceConfig.STORE_DRIVE_ID:
+			var completed := race.player_finished() if config_used.mode == RaceConfig.MODE_RACE else int(r.get("out_lap", 0)) == 0
+			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)), completed and not config_used.autopilot)
 	rewards["mode"] = config_used.mode  # the results screen labels the mode and shows the drift score
 	for r: Dictionary in results:
 		if _car_paint.has(r.get("car")):
@@ -1793,7 +1794,10 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	if recorder != null:
 		recorder.stop()
 	results_screen.set_replay_enabled(recorder != null and recorder.has_data())
-	results_screen.show_results(results, rewards)
+	if config_used.event_id == RaceConfig.STORE_DRIVE_ID:
+		results_screen.show_drive(player.spec.display_name, race.race_time)
+	else:
+		results_screen.show_results(results, rewards)
 	results_screen.visible = true
 	_set_results_up(true)
 	ThermalGuard.safe_point(self)  # results screen: safe point for a pending thermal step

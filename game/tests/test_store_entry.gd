@@ -59,6 +59,17 @@ func _check_store_cards() -> void:
 	await frames(3)
 	var starter: Dictionary = menu._cards["starter_pack"]
 	var premium: Dictionary = menu._cards["premium_car_collection"]
+	var before := GameState.profile.duplicate(true)
+	premium.tab.pressed.emit()
+	check(menu._next.visible and menu._car_id == "noctra_azure", "preview opens first premium car")
+	menu._next.pressed.emit()
+	check(menu._car_id == "kestrel_apex", "preview cycles to locked car")
+	menu._cards["exclusive_paint_pack"].tab.pressed.emit()
+	(menu._swatches.get_child(2) as Button).pressed.emit()
+	check(menu._paint == Color("D6336C") and menu._car_id == GameState.get_selected_car(), "preview paint on selected car")
+	premium.buy.pressed.emit()
+	check(GameState.profile == before and mock.events.is_empty() and IAPService.busy_sku.is_empty(), "preview cannot buy or change garage")
+	starter.tab.pressed.emit()
 	check(menu._retry_btn.is_visible_in_tree(), "partial catalog offers retry")
 	check(not starter.buy.visible and not starter.price.visible, "missing SKU has no price or purchase action")
 	check(starter.owned.visible and starter.owned.text == I18n.t("store.unavailable"), "missing price is explained on the card")

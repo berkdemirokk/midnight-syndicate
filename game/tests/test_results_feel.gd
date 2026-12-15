@@ -61,7 +61,9 @@ func test_first_payout_counts_the_whole_sum_and_names_the_wallet() -> void:
 	metric("first_payout_total", total)
 	check(screen.intro != null, "the reward sequence runs")
 	check(int(screen.intro.get("_cash")) == total, "the reward sequence counts %d (race %d + bonus %d + goals %d), has %d" % [total, race_cash, GameState.FIRST_RACE_BONUS, goal_cash, int(screen.intro.get("_cash"))])
+	check(not screen._toast.visible, "bonus panel stays clear of the intro")
 	await frames(60 * 4)  # the board's own count-up has finished
+	check(screen._toast.visible, "bonus panel appears with the board")
 	check(screen.get_reward_text()["cash"] == RaceHUD.money(total), "the board shows the whole payout %s, has %s" % [RaceHUD.money(total), screen.get_reward_text()["cash"]])
 	check(screen.get_wallet_text() == I18n.t("results.wallet") % RaceHUD.money(GameState.get_cash()), "the wallet line shows the cash after the goal was claimed: %s" % screen.get_wallet_text())
 	check(GameState.get_cash() == GameState.STARTER_CASH + total, "the wallet is the starter cash plus the whole payout (%d)" % GameState.get_cash())

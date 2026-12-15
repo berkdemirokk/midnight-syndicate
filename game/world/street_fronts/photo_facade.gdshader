@@ -52,7 +52,7 @@ uniform float wall_max = 99.0;  // brightest channel of a wall's albedo (PhotoFr
 uniform vec3 sun_to = vec3(0.0, 1.0, 0.0);  // toward the sun, world (PhotoFronts)
 uniform float sun_wall_cut = 0.0;  // share of a wall's albedo a wall squarely facing the sun gives up (sunset only)
 uniform float day_cool = 0.0;  // day: warm photo interiors (lit lobbies) read as daylit rooms, share 0..1 (Maslak)
-uniform float wall_fill = 0.0;  // sunset: sky and street bounce on the party walls; they face away from the low sun and read as black slabs
+uniform float wall_fill = 0.0;  // Day and sunset: sky and street bounce on the party walls; they face away from the low sun and read as black slabs
 uniform float wash_fall_m = 9.0;
 uniform float wash_floor = 0.03;  // share of the wash that reaches the eaves
 // Finishing of the whole night light of the wall, set per track (BogazWaterfront._tune_fronts); the defaults change nothing.
@@ -462,6 +462,10 @@ void fragment() {
 	vec3 plain = COLOR.rgb;
 	NORMAL_MAP = textureGrad(normal_tex, fuv, uv_dx, uv_dy).rgb;
 	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign) * (1.0 - reveal) * (bay_side ? 0.0 : 1.0);
+	// Fine masonry normals alias at oblique angles and in distant window rows.
+	float day_face = pbr_face * (1.0 - step(0.05, night));
+	float detail = near_k * smoothstep(0.08, 0.55, abs(dot(NORMAL, VIEW)));
+	NORMAL_MAP_DEPTH *= mix(1.0, mix(0.28, 0.78, detail), day_face);
 	vec3 wall_emit = vec3(0.0);
 	float wall_glass = 0.0;
 	if (textured_walls && face < 0.5) {
@@ -592,4 +596,6 @@ void fragment() {
 		EMISSION = mix(emit_white * (dot(EMISSION, lw) / dot(emit_white, lw)), EMISSION, mix(emit_warmth, 1.0, is_sign));
 	}
 	EMISSION *= emit_gain;
+	// Cool skylight on shaded stone. Retain the atlas occlusion and avoid lifting glass and signs.
+	EMISSION += vec3(0.16, 0.20, 0.26) * photo * day_face * (1.0 - glass);
 }

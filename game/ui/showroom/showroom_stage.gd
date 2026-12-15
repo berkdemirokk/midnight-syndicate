@@ -221,6 +221,13 @@ func _update_camera(_delta: float) -> void:
 	camera.look_at(TARGET, Vector3.UP)
 
 
+## Dark greys need a lift. White lacquer keeps more diffuse light and clips under that same boost.
+static func key_energy(paint: Color) -> float:
+	var neutral := 1.0 - smoothstep(0.10, 0.22, paint.s)
+	var gain := lerpf(GREY_KEY_GAIN, 0.44, smoothstep(0.72, 0.94, paint.v))
+	return MENU_KEY_ENERGY * lerpf(1.0, gain, neutral)
+
+
 ## Swaps the car on the stage to `id` with the player's saved paint and rims. The car already standing there in that
 ## look stays (the menu comes back from the garage with the same car most of the time).
 func show_car(id: String) -> void:
@@ -255,7 +262,7 @@ func show_car(id: String) -> void:
 	# reads the softest mip, so the clear coat carries soft softbox highlights rather than blotches.
 	var grey: bool = BrandPaint.for_car(id).s < 0.2  # lead 2026-12-08: the default grey read matte
 	if key != null:
-		key.light_energy = MENU_KEY_ENERGY * (GREY_KEY_GAIN if grey else 1.0)
+		key.light_energy = key_energy(BrandPaint.for_car(id))
 	CarMaterials.set_reflection(car, studio_pano(), GREY_MIRROR if grey else MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)  # menu: both tiers, the paint needs the softbox highlights (lead 2026-12-08)
 
 

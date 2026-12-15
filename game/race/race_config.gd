@@ -68,6 +68,26 @@ const MODE_ELIMINATION: String = "elimination"  ## last car out at the end of ea
 @export var pursuit_event: bool = false  ## set by an event that opts in (EventCatalog "pursuit": true); the gate accepts it without ENABLED
 
 
+const STORE_DRIVE_ID: String = "store_drive"
+
+
+## A one-lap loaner. The garage never selects, owns or customises this car.
+static func store_drive(car_id: String, paint: Color) -> RaceConfig:
+	if not CarCatalog.is_available(car_id):
+		return null
+	var cfg := RaceConfig.new()
+	cfg.event_id = STORE_DRIVE_ID
+	cfg.track_scene = EventCatalog.TRACK_GALATA
+	cfg.time_of_day = "day"
+	cfg.car_scene = CarCatalog.scene_path(car_id)
+	cfg.car_spec_path = CarCatalog.spec_path(car_id)
+	cfg.player_paint = paint
+	cfg.use_garage_paint = false
+	cfg.opponent_count = 0
+	cfg.laps = 1
+	return cfg
+
+
 ## Where rivals drop from LOD1 to LOD2 on this preset: the Low value on Low, else the phone values on the phone profile
 ## (the iPhone budgets are measured with it) and the desktop value everywhere else.
 func rival_lod2_start(preset_id: String, phone_profile: bool) -> float:

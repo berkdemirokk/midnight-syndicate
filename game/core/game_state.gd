@@ -22,6 +22,9 @@ const RETIRED_CAR: String = "noctra_tayfun"  ## left the game in save version 3 
 const STARTER_CASH: int = 5000
 const FIRST_RACE_EVENT: String = "ortakoy_night"  ## the guided first race (OnboardingHints.EVENT_ID)
 const FIRST_RACE_BONUS: int = 2000  ## paid once, on the first finish of FIRST_RACE_EVENT, whatever the place
+const DAILY_CASH: int = 500
+const WEEKLY_CASH: int = 2000
+const WEEKLY_TARGET: int = 3
 const MAX_CASH: int = 1000000000
 const MAX_UPGRADE_LEVEL: int = 5
 const MAX_STARS: int = 3
@@ -77,6 +80,7 @@ func default_profile() -> Dictionary:
 		"selected_car": STARTER_CAR,
 		"car_setups": {STARTER_CAR: _default_setup(STARTER_CAR)},
 		"career": {},
+		"race_goals": {"last_day": -1, "days": 0},
 		"stats": {"races": 0, "wins": 0, "cash_earned": 0},
 		"onboarded": false,  ## the first-launch flow ran (saves from before it existed count as onboarded: see _sanitize)
 		"hints_done": false,  ## the three first-race hints were shown or skipped
@@ -302,12 +306,48 @@ func upgrade(car_id: String, part: String) -> bool:
 
 # --- career -----------------------------------------------------------------
 
+## Count local calendar dates, not elapsed hours (DST and midnight). Only the latest
+## date can advance, so turning the clock back cannot pay a claimed day again.
+static func _local_day() -> int:
+	return int(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system()) / 86400)
+
+
+func race_goals(day: int = -1) -> Dictionary:
+	if day < 0:
+		day = _local_day()
+	var stamp: Dictionary = profile["race_goals"]
+	var last: int = stamp["last_day"]
+	# Unix day zero was a Thursday. Weeks start Monday, including across New Year.
+	var days: int = stamp["days"] if last >= 0 and int((day + 3) / 7) <= int((last + 3) / 7) else 0
+	return {"daily_done": day <= last, "daily_cash": DAILY_CASH, "weekly_days": days,
+			"weekly_target": WEEKLY_TARGET, "weekly_done": days == WEEKLY_TARGET, "weekly_cash": WEEKLY_CASH}
+
+
+## Part of the race's own save. Both awards and the date stamp are persisted together.
+func _pay_race_goals(out: Dictionary, day: int) -> void:
+	var status := race_goals(day)
+	if status.daily_done:
+		return
+	var days := int(status.weekly_days) + 1
+	profile["race_goals"] = {"last_day": day, "days": mini(days, WEEKLY_TARGET)}
+	var daily := mini(DAILY_CASH, MAX_CASH - get_cash())
+	var weekly := mini(WEEKLY_CASH, MAX_CASH - get_cash() - daily) if days == WEEKLY_TARGET else 0
+	if daily > 0:
+		out["daily_bonus"] = daily
+	if weekly > 0:
+		out["weekly_bonus"] = weekly
+	profile["cash"] = get_cash() + daily + weekly
+	var stats: Dictionary = profile["stats"]
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + daily + weekly, MAX_CASH)
+
+
 ## Records a finished event and returns the rewards: {cash, rep, stars, new_best, xp, level, level_up} and, when the
 ## result conquers a district, {conquered (district id), conquest_cash, conquest_car ("" = none)}.
 ## Rewards scale with the event's multiplier and stars follow its rule (EventCatalog); other ids use position only.
 ## score: the drift score of a drift event (score events take their stars from it); -1 for every other event.
 ## Returns an empty dictionary for a bad event id, time or position.
-func record_result(event_id: String, time_s: float, position: int, score: float = -1.0) -> Dictionary:
+## career_finish is true only for a player completion in RaceScene, never a simulated record.
+func record_result(event_id: String, time_s: float, position: int, score: float = -1.0, career_finish: bool = false) -> Dictionary:
 	# Written as a positive test so NaN (every comparison false) and infinity are rejected too.
 	if event_id.is_empty() or not (time_s > 0.0 and time_s <= MAX_TIME_S) or position < 1:
 		push_warning("GameState: bad result for event '%s'" % event_id)
@@ -399,6 +439,8 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 		stats["cash_earned"] = mini(int(stats["cash_earned"]) + FIRST_RACE_BONUS, MAX_CASH)
 		out["first_bonus"] = FIRST_RACE_BONUS  # the results screen names it with the car that is now the player's
 		out["first_car"] = get_selected_car()
+	if career_finish and not EventCatalog.find(event_id).is_empty():
+		_pay_race_goals(out, _local_day())
 	var fresh: Array[String] = _goals_update()
 	_commit()
 	if not fresh.is_empty():
@@ -789,6 +831,11 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 				}
 	out["career"] = career
 	out["goals"] = _sanitize_goals(data.get("goals"))
+	if data.get("race_goals") is Dictionary:
+		var stamp: Dictionary = data["race_goals"]
+		var day := _as_int(stamp.get("last_day"), -1, -1, 2932896)  # up to 9999-12-31
+		if day >= 0:
+			out["race_goals"] = {"last_day": day, "days": _as_int(stamp.get("days"), 1, 1, WEEKLY_TARGET)}
 	out["iap"] = IapCatalog.sanitize(data.get("iap"))
 	var raw_city: Dictionary = data["city"] if data.get("city") is Dictionary else {}
 	var sel_city: Variant = raw_city.get("selected")

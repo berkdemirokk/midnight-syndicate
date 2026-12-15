@@ -13,6 +13,25 @@ const MAX_TRIS: int = 400  ## per kit piece; the whole kit is a few hundred tria
 const MIN_PER_KIND: Dictionary = {"barrier": 150, "crowd": (40 if EventDressing.CROWD_ENABLED else 0), "flag": 30, "cafe": 5}
 
 
+func test_barrier_print_band() -> void:
+	var dressing := EventDressing.new()
+	for i in 3:
+		var kind := "barrier_%d" % i
+		var mesh := dressing._barrier_mesh(kind)
+		check(mesh == dressing._barrier_mesh(kind), "chunks reuse the same barrier mesh")
+		var arrays := mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var band := Vector2(1, 0)
+		for j in vertices.size():
+			if vertices[j].z > 0.0 and absf(normals[j].z) > 0.9:
+				band.x = minf(band.x, uv[j].y)
+				band.y = maxf(band.y, uv[j].y)
+		check(band.x <= 0.25 and band.y >= 0.75, "%s covers entire sponsor strip" % kind)
+	dressing.free()
+
+
 func _tris(mesh: Mesh) -> int:
 	var total: int = 0
 	for i: int in mesh.get_surface_count():

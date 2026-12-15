@@ -416,7 +416,7 @@ func _button(parent: Container, key: String, handler: Callable, icon_kind: Strin
 	var none := StyleBoxEmpty.new()
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(state, none)
-	for sig: Signal in [b.mouse_entered, b.mouse_exited, b.focus_entered, b.focus_exited, b.button_down, b.button_up, b.visibility_changed]:
+	for sig: Signal in [b.mouse_entered, b.mouse_exited, b.focus_entered, b.focus_exited, b.button_down, b.button_up, b.visibility_changed, b.item_rect_changed]:
 		sig.connect(_board.queue_redraw)
 	parent.add_child(b)
 	_text_nodes.append([b, key])
@@ -484,6 +484,30 @@ func set_replay_enabled(on: bool) -> void:
 
 
 ## Rows currently shown, not counting the header.
+## A solo lap has no prize, standings, career actions or review prompt.
+func show_drive(car_name: String, seconds: float) -> void:
+	_board.painter = _paint_drive
+	_title.set_text(I18n.t("store.drive"))
+	_subtitle.set_text(I18n.t("store.drive_done"))
+	_car_name.set_text(car_name.to_upper())
+	_cash_val.set_text("")
+	_rep_val.set_text("")
+	_set_px(_best_val, _cash_val.size_px)
+	_best_val.color = MSTheme.GOLD
+	_best_val.set_text(RaceHUD.fmt_time(seconds))
+	_garage_btn.visible = false
+	_next_btn.visible = false
+	_primary = _menu_btn
+	for pair: Array in _text_nodes:
+		if pair[0] == _menu_btn:
+			pair[1] = "store.drive_return"
+	for b: Button in _buttons:
+		_style_button(b, b == _primary)
+	_footer.move_child(_primary, -1)
+	_refresh_text()
+	_primary.grab_focus.call_deferred()
+
+
 func get_row_count() -> int:
 	return _row_texts.size()
 
@@ -635,8 +659,6 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_play_intro(player_pos, rewards, total_cash)
 	if intro == null:
 		_start_enter()
-	if _toast != null:
-		move_child(_toast, -1)  # the toast stays above the reward sequence, as when it was built after it
 	if player_won and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
 		var wins: int = int((GameState.profile.get("stats", {}) as Dictionary).get("wins", 0))
 		get_tree().create_timer(REVIEW_DELAY_S).timeout.connect(func() -> void: ReviewPrompt.after_race(true, wins))
@@ -747,8 +769,16 @@ func _play_intro(player_pos: int, rewards: Dictionary, total_cash: int) -> void:
 		_fade_tw.kill()
 	_board.modulate.a = 0.0
 	_margin.modulate.a = 0.0
+	if _toast != null:
+		_toast.hide()
+		if _toast_tw != null and _toast_tw.is_valid():
+			_toast_tw.pause()
 	intro.finished.connect(func() -> void:
 		intro = null
+		if _toast != null:
+			_toast.show()
+			if _toast_tw != null and _toast_tw.is_valid():
+				_toast_tw.play()
 		var tw: Tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 		tw.tween_property(_board, "modulate:a", 1.0, 0.35)
 		tw.tween_property(_margin, "modulate:a", 1.0, 0.35)
@@ -810,7 +840,15 @@ func _show_goal_toast(rewards: Dictionary) -> int:
 	var lines := PackedStringArray()
 	if int(rewards.get("first_bonus", 0)) > 0:  # the guided first race: a one-time bonus (the car line stays in the garage)
 		lines.append(I18n.t("onboard.bonus") % RaceHUD.money(int(rewards["first_bonus"])))
-	var paid: int = 0  ## goal and milestone cash claimed here
+	var paid: int = 0
+	var bonuses := PackedStringArray()
+	for key: String in ["daily_bonus", "weekly_bonus"]:
+		var amount := int(rewards.get(key, 0))
+		if amount > 0:
+			paid += amount  # Already credited by record_result, include in the displayed total.
+			bonuses.append(I18n.t("results.daily_cash" if key == "daily_bonus" else "results.week_cash") % RaceHUD.money(amount))
+	if not bonuses.is_empty():
+		lines.append("   ·   ".join(bonuses))
 	var fresh: Variant = rewards.get("goals", [])
 	if fresh is Array and not (fresh as Array).is_empty():
 		var claim: Dictionary = GameState.claim_goals()
@@ -1161,6 +1199,42 @@ static func _fit_width(t: HudText, base_px: int, max_w: float) -> void:
 	_set_px(t, target)
 
 
+func _paint_buttons(c: Control) -> void:
+	if _primary != null and _primary.visible:
+		var pr: Rect2 = _local_rect(_primary)
+		c.draw_colored_polygon(_slant_pts(pr.grow(6.0)), MSTheme.tint(MSTheme.ACCENT, 0.16))  # a soft halo: the one button that calls
+	for b: Button in _buttons:
+		if b.visible:
+			var fill: Color = _button_fill(b)
+			if fill.a > 0.0:
+				if b == _primary:
+					c.draw_colored_polygon(_slant_pts(_local_rect(b)), fill)
+				else:
+					_fill_chamfer(c, _local_rect(b), fill)
+	for b: Button in _buttons:
+		if b.visible and b.has_focus():
+			if b != _primary:  # the lead plate is lime and always focused: a ring on it read as a doubled, notched outline (R4-UI-07)
+				_outline_chamfer(c, _local_rect(b), MSTheme.ACCENT, FOCUS_COL_PX)
+
+
+func _paint_drive(c: Control) -> void:
+	var sep: float = float(MSTheme.GRID_PX * 2)
+	_title.pos = _local_rect(_title_slot).position
+	_subtitle.pos = _local_rect(_sub_slot).position
+	_car_name.pos = _local_rect(_reward_slot).position
+	_best_val.pos = _car_name.pos + Vector2(0.0, _car_name.height() + sep * 0.5)
+	var end_y: float = _best_val.pos.y + _best_val.height() + sep
+	var w: float = maxf(maxf(_title.width(), _subtitle.width()), maxf(_car_name.width(), _best_val.width()))
+	_race_shade(c, c.size, end_y)
+	c.draw_rect(Rect2(0.0, 0.0, _title.pos.x + w + sep * 2.0, end_y), MSTheme.tint(MSTheme.BG, RACE_PLATE_A))
+	var foot: Rect2 = _local_rect(_retry_btn)
+	if _replay_btn.visible:
+		foot = foot.merge(_local_rect(_replay_btn))
+	c.draw_rect(foot.grow(sep), MSTheme.tint(MSTheme.BG, RACE_PLATE_A))
+	_paint_buttons(c)
+	HudText.paint(c, [_title, _subtitle, _car_name, _best_val])
+
+
 func _paint_board(c: Control) -> void:
 	var sep: float = float(MSTheme.GRID_PX * 2)
 	var table: Rect2 = _local_rect(_table_slot)
@@ -1420,17 +1494,7 @@ func _paint_board(c: Control) -> void:
 					c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r * sc), MSTheme.GOLD)
 			else:
 				c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r), EventSelect.STAR_OFF)
-	if _primary != null and _primary.visible:
-		var pr: Rect2 = _local_rect(_primary)
-		c.draw_colored_polygon(_slant_pts(pr.grow(6.0)), MSTheme.tint(MSTheme.ACCENT, 0.16))  # a soft halo: the one button that calls
-	for b: Button in _buttons:
-		if b.visible:
-			var fill: Color = _button_fill(b)
-			if fill.a > 0.0:
-				if b == _primary:
-					c.draw_colored_polygon(_slant_pts(_local_rect(b)), fill)
-				else:
-					_fill_chamfer(c, _local_rect(b), fill)
+	_paint_buttons(c)
 	# Pass 2: lines.
 	if _show_stars:
 		for i: int in mini(_stars, GameState.MAX_STARS):
@@ -1438,10 +1502,6 @@ func _paint_board(c: Control) -> void:
 			if t > 0.0 and t < 1.0:
 				var cx2: float = star_left + star_r + float(i) * star_step
 				c.draw_arc(Vector2(cx2, star_y), star_r * (1.0 + t * BURST_GROW), 0.0, TAU, 40, MSTheme.tint(MSTheme.GOLD, 1.0 - t), 3.0, true)
-	for b: Button in _buttons:
-		if b.visible and b.has_focus():
-			if b != _primary:  # the lead plate is lime and always focused: a ring on it read as a doubled, notched outline (R4-UI-07)
-				_outline_chamfer(c, _local_rect(b), MSTheme.ACCENT, FOCUS_COL_PX)
 	# Pass 3: text, one draw per pixel size.
 	HudText.paint(c, _all_texts)
 

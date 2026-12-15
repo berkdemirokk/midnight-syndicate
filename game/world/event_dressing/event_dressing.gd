@@ -75,10 +75,13 @@ const TOD: Dictionary = {
 var placements: Array[Dictionary] = []  ## {kind, pos, s, lateral, chunk, face, ...} per piece, for tests and the demo
 var rejected: Dictionary = {}  ## reason ("ground", "roof", "inside") -> spots refused, for the demo and tuning
 var _track: Track = null
+var _barrier_meshes: Dictionary = {}
 var _tod: String = "night"
 ## Low preset: barriers with sponsor boards only (no spectators, flags, cafes), drawn to barrier_range_m.
 ## Without them the Low race read as an empty public road next to the dressed High frame.
 var barriers_only: bool = false
+## When the physical wall is taller than its visual kerb, seat the mesh on the pavement.
+var barrier_pavement_height_m: float = INF
 var barrier_range_m: float = RANGE_BARRIER_M
 ## Low preset on the Bosphorus quay: spectators and flags as well (no cafes), drawn to barrier_range_m. The owner's
 ## Ortakoy reference has people and flags on the quay; without them the Low quay read as empty (scorecard 2026-12-07b).
@@ -316,9 +319,12 @@ func _build_group(kind: String, chunk: int, items: Array, inv: Transform3D) -> v
 	if kind.begins_with("barrier"):
 		var boards: Array[Color] = []
 		for p: Dictionary in items:
-			xf.append(Transform3D(_facing(p.face), p.pos))
+			var base: Vector3 = p.pos
+			if is_finite(barrier_pavement_height_m):
+				base.y = minf(base.y, _track.get_point_at(p.s).y + barrier_pavement_height_m)
+			xf.append(Transform3D(_facing(p.face), base))
 			boards.append(Color(float(p.board) / float(BOARD_COUNT), 0.0, 0.0, 1.0))
-		_add(tag, _kit_mesh("event_%s.glb" % kind, [_board_material()]), xf, barrier_range_m, boards)
+		_add(tag, _barrier_mesh(kind), xf, barrier_range_m, boards)
 	elif kind == "crowd":
 		_build_cards(chunk, items)
 	elif kind == "flag":
@@ -464,6 +470,27 @@ func _bulb_sphere() -> Mesh:
 	m.emission_energy_multiplier = float(TOD[_tod].bulb)
 	s.material = m
 	return s
+
+
+## The kit uses three legacy quarter-height banner rows. The current shader expects
+## a centred 0.25..0.75 band. Map it to 0.5 m on the 0.8 m face for 1 m wide prints.
+func _barrier_mesh(kind: String) -> Mesh:
+	if _barrier_meshes.has(kind):
+		return _barrier_meshes[kind]
+	var kit := _kit_mesh("event_%s.glb" % kind, [])
+	var arrays := kit.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for i in vertices.size():
+		if vertices[i].z > 0.0 and absf(normals[i].z) > 0.9:
+			uv[i].y = 0.9 - vertices[i].y
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _board_material())
+	_barrier_meshes[kind] = mesh
+	return mesh
 
 
 ## Four printed sponsor boards per barrier segment (board_sponsor.gdshader). Two-sided: kit winding is not reliable.

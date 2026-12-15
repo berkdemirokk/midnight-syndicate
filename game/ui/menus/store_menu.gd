@@ -7,7 +7,7 @@ extends Control
 signal closed
 
 const MAIN_MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
-const COLUMNS: int = 3
+const PREVIEW = preload("res://ui/menus/store_preview.gd")
 const BUY_W: float = 240.0
 const STAGGER_MAX: int = 9
 ## Apple's standard licensed-application EULA: the terms link App Review expects when the app has no custom EULA.
@@ -15,6 +15,15 @@ const TERMS_URL: String = "https://www.apple.com/legal/internet-services/itunes/
 
 @export var overlay: bool = false
 
+var _preview: Control
+var _model: Label
+var _next: Button
+var _swatches: HBoxContainer
+var _drive: Button
+var _details: VBoxContainer
+var _selected: String = "starter_pack"
+var _car_id: String
+var _paint: Color
 var _title: Label
 var _vip: Label
 var _back_btn: Button
@@ -75,7 +84,6 @@ func _build() -> void:
 	# quiet status banner: loading, offline or the last purchase outcome, with RETRY beside it when offline
 	_banner = PanelContainer.new()
 	_banner.add_theme_stylebox_override("panel", MSTheme.card(MSTheme.tint(MSTheme.GRAPHITE_2, 0.7), MSTheme.BORDER))
-	col.add_child(_banner)
 	var status_row := HBoxContainer.new()
 	status_row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	_banner.add_child(status_row)
@@ -89,22 +97,55 @@ func _build() -> void:
 	_retry_btn.pressed.connect(IAPService.refresh_products)
 	status_row.add_child(_retry_btn)
 
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
+	col.add_child(body)
+	var sidebar := VBoxContainer.new()
+	sidebar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sidebar.size_flags_stretch_ratio = 0.39
+	body.add_child(sidebar)
+	sidebar.add_child(_banner)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
-	col.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = COLUMNS
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", MSTheme.px(MSTheme.SP_M))
-	grid.add_theme_constant_override("v_separation", MSTheme.px(MSTheme.SP_M))
-	scroll.add_child(grid)
+	sidebar.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 3)
+	scroll.add_child(list)
+	_details = VBoxContainer.new()
+	_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_details.size_flags_stretch_ratio = 0.61
+	_details.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
+	body.add_child(_details)
+	var stage := Control.new()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_details.add_child(stage)
+	_preview = PREVIEW.new()
+	stage.add_child(_preview)
+	_preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_model = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.TEXT)
+	_model.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_model.position = Vector2(18, 6)
+	stage.add_child(_model)
+	_next = _link(_next_car)
+	_next.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_next.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	stage.add_child(_next)
+	_swatches = HBoxContainer.new()
+	_swatches.alignment = BoxContainer.ALIGNMENT_CENTER
+	_swatches.add_theme_constant_override("separation", 4)
+	_details.add_child(_swatches)
 	var cards: Array = []
 	for sku: String in IapCatalog.skus():
 		var card: Control = _build_card(sku)
-		grid.add_child(card)
+		list.add_child(card)
 		cards.append(card)
+	_drive = _button(0)
+	_drive.pressed.connect(_start_drive)
+	_select(_selected)
 
 	# footer: the legal note, then restore / terms / privacy as ghost text buttons
 	_footer = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
@@ -149,56 +190,115 @@ func _link(handler: Callable) -> Button:
 
 
 func _build_card(sku: String) -> Control:
-	var card := PanelContainer.new()
-	var sb: StyleBoxFlat = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
-	sb.content_margin_left = MSTheme.px(MSTheme.SP_L)
-	sb.content_margin_right = MSTheme.px(MSTheme.SP_L)
-	sb.content_margin_top = MSTheme.px(MSTheme.SP_M)
-	sb.content_margin_bottom = MSTheme.px(MSTheme.SP_M)
-	card.add_theme_stylebox_override("panel", sb)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.size_flags_vertical = Control.SIZE_FILL
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
-	card.add_child(left)
-	var name_l: Label = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_HEADING if MSTheme.phone else MSTheme.TYPE_TITLE), MSTheme.TEXT)
+	var tab := _button(0)
+	tab.custom_minimum_size.y = MSTheme.button_h() if MSTheme.phone else MSTheme.px(104)
+	tab.pressed.connect(_select.bind(sku))
+	var labels := VBoxContainer.new()
+	tab.add_child(labels)
+	labels.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	labels.offset_left = MSTheme.px(20)
+	labels.offset_right = -MSTheme.px(10)
+	labels.add_theme_constant_override("separation", 1)
+	labels.alignment = BoxContainer.ALIGNMENT_CENTER
+	labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var name_l := MSTheme.make_label("", "display", MSTheme.px(24), MSTheme.TEXT)
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_l.custom_minimum_size.x = MSTheme.px(240.0)
-	left.add_child(name_l)
-	var desc_l: Label = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
+	var price_l := MSTheme.make_label("", "digits", MSTheme.px(22), MSTheme.GOLD)
+	var owned_l := MSTheme.make_label("", "bold", MSTheme.px(20), MSTheme.GO)
+	for label: Label in [name_l, price_l, owned_l]:
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		labels.add_child(label)
+	var detail := VBoxContainer.new()
+	_details.add_child(detail)
+	var desc_l := MSTheme.make_label("", "body", MSTheme.px(23), MSTheme.TEXT)
 	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_l.custom_minimum_size.x = MSTheme.px(240.0)
-	left.add_child(desc_l)
-	var extra_l: Label = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
+	detail.add_child(desc_l)
+	var extra_l := MSTheme.make_label("", "body", MSTheme.px(20), MSTheme.TITANIUM)
 	extra_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	extra_l.custom_minimum_size.x = MSTheme.px(240.0)
-	left.add_child(extra_l)
-	var fill := Control.new()  # pushes the price row to the card's foot so the grid's buttons line up
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(fill)
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
-	left.add_child(foot)
-	var price_l: Label = MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_HEADING), MSTheme.GOLD)
-	price_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	price_l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	foot.add_child(price_l)
+	detail.add_child(extra_l)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", MSTheme.px(12))
+	detail.add_child(actions)
 	var buy := _button(BUY_W)
+	buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buy.theme_type_variation = &"PrimaryButton"
 	buy.pressed.connect(_on_buy.bind(sku))
-	foot.add_child(buy)
-	var owned_l: Label = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GO)
-	owned_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	owned_l.custom_minimum_size.y = MSTheme.button_h()
-	owned_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	foot.add_child(owned_l)
-	_cards[sku] = {"name": name_l, "desc": desc_l, "extra": extra_l, "price": price_l, "buy": buy, "owned": owned_l}
-	return card
+	actions.add_child(buy)
+	_cards[sku] = {"tab": tab, "detail": detail, "actions": actions, "name": name_l, "desc": desc_l, "extra": extra_l, "price": price_l, "buy": buy, "owned": owned_l}
+	return tab
+
+
+func _select(sku: String) -> void:
+	_selected = sku
+	for key: String in _cards:
+		var c: Dictionary = _cards[key]
+		c.detail.visible = key == sku
+		var style := MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.ACCENT, 7) if key == sku else MSTheme.card(MSTheme.GRAPHITE_2, MSTheme.BORDER)
+		for state: String in ["normal", "hover", "pressed"]:
+			c.tab.add_theme_stylebox_override(state, style)
+	var actions: HBoxContainer = _cards[sku].actions
+	if _drive.get_parent() != null:
+		_drive.get_parent().remove_child(_drive)
+	actions.add_child(_drive)
+	actions.move_child(_drive, 0)
+	var cars := IapCatalog.cars_of(sku)
+	_car_id = GameState.get_selected_car() if cars.is_empty() else str(cars[0])
+	_next.visible = cars.size() > 1
+	_drive.visible = not IapCatalog.is_city_pack(sku)
+	_preview.visible = _drive.visible
+	_model.visible = _drive.visible
+	for child: Node in _swatches.get_children():
+		_swatches.remove_child(child)
+		child.queue_free()
+	var paints := IapCatalog.paints_of(sku)
+	_swatches.visible = not paints.is_empty()
+	for hex: String in paints:
+		var chip := _button(0)
+		chip.custom_minimum_size = Vector2.ONE * MSTheme.button_h()
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.pressed.connect(_paint_car.bind(Color(hex)))
+		_swatches.add_child(chip)
+	_paint_car(Color(paints[0]) if not paints.is_empty() else Color("E8ECF1"))
+
+
+func _next_car() -> void:
+	var cars := IapCatalog.cars_of(_selected)
+	_car_id = str(cars[(cars.find(_car_id) + 1) % cars.size()])
+	_paint_car(_paint)
+
+
+func _paint_car(paint: Color) -> void:
+	_paint = paint
+	var paints := IapCatalog.paints_of(_selected)
+	for i: int in paints.size():
+		var chip := _swatches.get_child(i) as Button
+		var color := Color(paints[i])
+		var style := MSTheme.card(color, MSTheme.TEXT, 5 if color == paint else 0)
+		style.set_content_margin_all(0)
+		style.set_expand_margin_all(-MSTheme.button_h() * 0.17)
+		for state: String in ["normal", "hover", "pressed"]:
+			chip.add_theme_stylebox_override(state, style)
+		chip.tooltip_text = I18n.t("store.paint_pick") % (i + 1)
+	_model.text = _car_name(_car_id)
+	if _preview.visible:
+		_preview.set_car(_car_id, paint)
+
+
+func _start_drive() -> void:
+	if IAPService.restoring or not IAPService.busy_sku.is_empty():
+		return
+	var cfg := RaceConfig.store_drive(_car_id, _paint)
+	if cfg != null:
+		Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for("res://race/race_scene.tscn", {RaceScene.CONFIG_PARAM: cfg}))
 
 
 ## Repaints every state-dependent text and button from IAPService. Called on every store signal and language change.
 func _refresh() -> void:
 	_back_btn.text = I18n.t("common.back")
 	_title.text = I18n.t("store.title")
+	_drive.text = I18n.t("store.drive")
+	_drive.disabled = IAPService.restoring or not IAPService.busy_sku.is_empty()
+	_next.text = I18n.t("store.next_car") + "  ›"
 	_vip.text = ("★ " + I18n.t("store.vip_badge")) if IAPService.has_vip() else ""
 	_footer.text = I18n.t("store.footer")
 	_restore_btn.text = I18n.t("store.restore")
@@ -222,8 +322,8 @@ func _refresh_card(sku: String) -> void:
 	(c["extra"] as Label).text = _contents_text(sku)
 	var owned: bool = IAPService.has_all_contents(sku)
 	var description: String = I18n.t(str(def["desc"]))
+	var cars: Array = IapCatalog.cars_of(sku)
 	if not owned:
-		var cars: Array = IapCatalog.cars_of(sku)
 		var remaining: Array = cars.filter(func(id: String) -> bool: return not GameState.has_car(id))
 		if remaining.size() < cars.size():
 			var paints: int = IapCatalog.paints_of(sku).size()
@@ -232,6 +332,7 @@ func _refresh_card(sku: String) -> void:
 			elif remaining.size() == 1 and paints == 0:
 				description = I18n.t("store.only_car") % _car_name(str(remaining[0]))
 	(c["desc"] as Label).text = description
+	c.extra.visible = cars.size() > 1 or (cars.size() == 1 and GameState.has_car(str(cars[0])))
 	var pending: bool = IAPService.pending_skus.has(sku)
 	var price: String = IAPService.price_text(sku)
 	var price_l: Label = c["price"]
@@ -245,7 +346,7 @@ func _refresh_card(sku: String) -> void:
 	elif IAPService.busy_sku == sku:
 		buy.text = I18n.t("store.working")
 	else:
-		buy.text = I18n.t("store.buy")
+		buy.text = I18n.t("store.buy") + "   " + price
 	buy.disabled = not IAPService.can_buy(sku)
 	var owned_l: Label = c["owned"]
 	owned_l.visible = owned or (not priced and IAPService.status == "ready")
@@ -258,7 +359,7 @@ func _contents_text(sku: String) -> String:
 	var cars: Array = IapCatalog.cars_of(sku)
 	for id: Variant in cars:
 		parts.append(I18n.t("store.car_open") % _car_name(str(id)) if GameState.has_car(str(id)) else _car_name(str(id)))
-	return "\n".join(parts)
+	return "   ·   ".join(parts)
 
 
 ## One name for a car in every screen: the maker's brand and model ("Ardore Vampa"), else the spec's own
@@ -291,6 +392,8 @@ func _status_text() -> String:
 
 
 func _on_buy(sku: String) -> void:
+	if sku != _selected:
+		return
 	UiSounds.click()
 	_message_key = ""
 	if IAPService.buy(sku):

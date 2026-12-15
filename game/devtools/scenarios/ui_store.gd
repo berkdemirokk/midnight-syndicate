@@ -59,6 +59,25 @@ func _states(prefix: String, size: Vector2i) -> void:
 	_set_lang("tr")
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_loaded_tr" % prefix)
+	var shop := menu as StoreMenu
+	shop._cards["premium_car_collection"].tab.pressed.emit()
+	shop._next.pressed.emit()
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_premium_tr" % prefix)
+	# Check both axles from the other side, after the preview's initial single-frame redraw.
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_LEFT
+	drag.relative.x = shop._preview.size.x * 0.375
+	shop._preview._gui_input(drag)
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_premium_side_tr" % prefix)
+	drag.relative.x *= -1
+	shop._preview._gui_input(drag)
+	shop._cards["exclusive_paint_pack"].tab.pressed.emit()
+	(shop._swatches.get_child(2) as Button).pressed.emit()
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_paint_tr" % prefix)
+	shop._cards["starter_pack"].tab.pressed.emit()
 	GameState.own_car("noctra_azure")
 	IAPService.refresh_products()
 	var items: Dictionary = mock.events[0]["items"]
@@ -83,6 +102,7 @@ func _states(prefix: String, size: Vector2i) -> void:
 	# scroll to the legendary card: its car is in the garage
 	var scroll: ScrollContainer = menu.find_children("*", "ScrollContainer", true, false)[0]
 	var card: Control = scroll.get_child(0).get_child(IapCatalog.skus().find("legendary_collection")) as Control
+	shop._cards["legendary_collection"].tab.pressed.emit()
 	scroll.ensure_control_visible(card)
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_legendary_en" % prefix)

@@ -209,6 +209,9 @@ func test_hud_readout_follows_car_and_race() -> void:
 
 func test_results_rewards_and_signals() -> void:
 	_begin()
+	# The results board claims outstanding career milestones. Keep this fixed payout independent of earlier races.
+	var previous := GameState.profile
+	GameState.profile = GameState.default_profile()
 	var screen: ResultsScreen = add(load(RESULTS).instantiate()) as ResultsScreen
 	await frames(1)
 	var results: Array[Dictionary] = []
@@ -228,6 +231,7 @@ func test_results_rewards_and_signals() -> void:
 	(screen.get("_retry_btn") as Button).pressed.emit()
 	check(retried[0] == true, "retry_pressed not emitted")
 	await cleanup([screen])
+	GameState.profile = previous
 	_end()
 
 

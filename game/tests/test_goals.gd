@@ -353,6 +353,11 @@ func test_results_toast_for_completed_goal() -> void:
 	check(text.contains(I18n.t("goal.first_win.name")) or text.contains("2"), "the toast names the goal or counts them, got '%s'" % text)
 	check(GameState.get_cash() > cash_before and GameState.goals_unclaimed().is_empty(), "the toast claims the goal cash")
 	var none: Array[Dictionary] = []
+	var balance := GameState.get_cash()
+	screen.show_results(rows, {"cash": 0, "daily_bonus": 500, "weekly_bonus": 2000})
+	check(screen.get_toast_text().contains(I18n.t("results.daily_cash") % RaceHUD.money(500)), "daily reward named")
+	check(screen.get_toast_text().contains(I18n.t("results.week_cash") % RaceHUD.money(2000)), "weekly reward named")
+	check(GameState.get_cash() == balance, "display does not award bonuses twice")
 	screen.show_results(none, {"cash": 0})
 	check(screen.get_toast_text() == "", "a result without goals shows no toast")
 	await cleanup([screen])

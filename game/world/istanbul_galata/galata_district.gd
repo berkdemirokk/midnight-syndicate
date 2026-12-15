@@ -69,6 +69,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 		# board wall on the grid only: down the street it hid the shopfronts' ground floor (concept 02_Galata: open pavement, cafe tables)
 		dressing.barriers_only = true
 		dressing.open_both = true
+		dressing.barrier_pavement_height_m = 0.15  # measured sidewalk, below the preserved 0.70 m collision wall
 		dressing.child_entered_tree.connect(func(n: Node) -> void: _skip_mirror(n))  # its MultiMeshes are built on the first physics tick
 		world.add_child(dressing)
 		dressing.setup(track, time_of_day_id)

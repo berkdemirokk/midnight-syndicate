@@ -84,6 +84,7 @@ var _f_caption: Label
 var _f_name: Label
 var _f_meta: Label
 var _f_reward: Label
+var _race_goals: Label
 var _f_stars: Control
 var _rep_val: Label
 var _rep_next: Label
@@ -561,6 +562,11 @@ func _build_foreground() -> void:
 	nav.offset_bottom = nav.offset_top + MSTheme.button_h() * 4.0 + 8.0
 	_fg.add_child(nav)
 	nav.add_child(grid)
+	_race_goals = MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.GO)
+	_race_goals.add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
+	_fg.add_child(_race_goals)
+	_race_goals.position = Vector2(nav.offset_left, nav.offset_top + 4.0 * maxf(MSTheme.button_h(), NAV_H_PX) + 4.0)
+	_race_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tile_h: float = maxf(MSTheme.button_h(), NAV_H_PX)
 	_career_btn = _tile(grid, "menu.career", "career", _on_career, tile_h)
 	_quick_btn = _tile(grid, "menu.quick_race", "quick", _on_quick_race, tile_h)
@@ -956,7 +962,20 @@ func _refresh_text() -> void:
 	_refresh_stats()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready():
+		_refresh_goals()
+
+
+func _refresh_goals() -> void:
+	var goals := GameState.race_goals()
+	var daily := I18n.t("menu.daily_done") if goals.daily_done else I18n.t("menu.daily_race") % _money(goals.daily_cash)
+	var weekly := I18n.t("menu.week_days") % [goals.weekly_days, goals.weekly_target]
+	_race_goals.text = daily + "  ·  " + weekly + ("  ✓" if goals.weekly_done else "  +" + _money(goals.weekly_cash))
+
+
 func _refresh_stats() -> void:
+	_refresh_goals()
 	var rep: int = GameState.get_rep()
 	_rep_val.text = RaceHUD.group_int(rep)
 	var w: Array = rep_window(rep)

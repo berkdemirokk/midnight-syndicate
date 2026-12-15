@@ -142,12 +142,14 @@ func test_glow_at_night_only() -> void:
 	for m: ShaderMaterial in pf_day._facades:
 		check(is_equal_approx(float(m.get_shader_parameter("night")), 0.0), "facade glows by day")
 		check(m.get_shader_parameter("albedo_tex") is Texture2D, "facade picture missing")
+		check(float(m.get_shader_parameter("wall_fill")) > 0.0, "shaded walls receive daylight")
 	await cleanup([day[0]])
 	var night: Array = await _populate("night")
 	var pf_night: PhotoFronts = night[1]
 	for m: ShaderMaterial in pf_night._facades:
 		check(float(m.get_shader_parameter("night")) > 0.5, "facade does not glow at night")
 		check(m.get_shader_parameter("night_tex") is Texture2D, "night picture missing")
+		check(is_zero_approx(float(m.get_shader_parameter("wall_fill"))), "no daylight on night walls")
 	await cleanup([night[0]])
 
 

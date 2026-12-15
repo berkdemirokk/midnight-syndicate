@@ -69,8 +69,8 @@ const RAIN_BEAD_SCALE_LOW: float = 0.0
 const RAIN_DROPS: float = 0.28
 const RAIN_DROP_CELLS: float = 100.0  ## per metre: 10 mm cells (car_paint.gdshader default 70)
 const RAIN_PAINT_ROUGHNESS_LOW: float = 0.22
-const RIM_ROUGHNESS: float = 0.36  ## times the brushed map (0.55..1.0): satin alloy. 0.28, then 0.24 for a few hours on 2026-12-14: with the metallic at 0.95 a silver rim was a chrome mirror of black and white patches (Vantaro)
-const RIM_METALLIC: float = 0.88  ## a silver rim (0.75, then 0.95 for a few hours on 2026-12-14); a dark rim gets less, see rim_metallic
+const RIM_ROUGHNESS: float = 0.44  ## times the brushed map (0.55..1.0): satin alloy. 0.28, then 0.24 for a few hours on 2026-12-14: with the metallic at 0.95 a silver rim was a chrome mirror of black and white patches (Vantaro)
+const RIM_METALLIC: float = 0.80  ## a silver rim (0.75, then 0.95 for a few hours on 2026-12-14); a dark rim gets less, see rim_metallic
 const RIM_METALLIC_DARK: float = 0.45  ## a gunmetal or black rim is paint over the alloy: as full metal it mirrored the dark room and went black (Kagero)
 const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 ## Satin rims: a wider lobe for the wheels that show large faces to the lamps. The Vantaro's turbine wheel is one dished
