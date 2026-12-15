@@ -70,6 +70,14 @@ const PURSUIT_BUST_SHOW_S: float = 3.0  ## the BUSTED banner shows this long bef
 const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const MENU_SCENE: String = "res://ui/menus/main_menu.tscn"
 const GARAGE_SCENE: String = "res://ui/garage/garage.tscn"
+const CAR_SHARED_FILES: PackedStringArray = [  ## what CarMaterials.apply loads by code for the first car (0.27 s of the first car's spawn when cold)
+	"res://shaders/car_paint.gdshader", "res://shaders/car_reflection.gdshader",
+	"res://assets/vehicles/shared/car_brushed_roughness.png", "res://assets/vehicles/shared/car_carbon_normal.png",
+	"res://assets/vehicles/shared/car_carbon_weave.png", "res://assets/vehicles/shared/car_flake_normal.png",
+	"res://assets/vehicles/shared/car_flake_roughness.png", "res://assets/vehicles/shared/car_grain_normal.png",
+	"res://assets/vehicles/shared/car_interior_quilt.jpg", "res://assets/vehicles/shared/car_rain_beads_normal.png",
+	"res://assets/vehicles/shared/car_rubber_roughness.png", "res://assets/vehicles/shared/car_tyre_face.jpg",
+	"res://assets/vehicles/shared/car_tyre_face_normal.png", "res://assets/vehicles/shared/car_wood_grain.jpg"]
 const FX_CAR_SCENE: String = "res://fx/car_fx.tscn"
 const FX_RAIN_SCENE: String = "res://fx/rain.tscn"
 const CITY_PLATES: Dictionary = {"barcelona_": "res://assets/vehicles/shared/plates/plate_bcn_%d.png"}  ## track scene key -> the city's own number pictures (8 each, assets_src/vehicles/shared/build_plates.py); Istanbul keeps the cars' own plates
@@ -152,6 +160,8 @@ static var load_steps: Array[Dictionary] = []  ## devtools: {step, ms} of the la
 var _building: bool = false  ## the build is still running: race, player, camera and the rest may be half made, so nothing reads them
 var _spread: bool = false  ## this build gives the frame back to the loading card between its steps (see _wants_spread)
 var _pause_pending: bool = false  ## the app went to the background during the build: pause when it is done
+var _prefetch: PackedStringArray = PackedStringArray()  ## paths with a threaded load started and not yet taken (_start_prefetch)
+var _held: Dictionary = {}  ## path -> Resource taken from a threaded load: kept so the cache still has it when the build's load() asks
 var _load_card: CanvasLayer = null  ## the loading picture over the build; RaceWarmup takes it over, else it is freed after the build
 var _load_from: float = 0.0  ## where the card's bar stood when the loading screen handed over
 var _track_packed: PackedScene = null  ## the track scene this race was built from, for retry()
@@ -189,6 +199,7 @@ func _ready() -> void:
 	_step_t = Time.get_ticks_usec()
 	load_steps.clear()
 	if _spread:
+		_start_prefetch([config_used.track_scene] if preloaded_track == null and _track_packed == null else [])  # while the card and the chrome are built
 		_put_up_load_card()  # the first frame already shows the loading picture, not the frozen menu
 		await _step("card", 0.02)
 		if _build_gone():
@@ -207,6 +218,47 @@ func _wants_spread() -> bool:
 	if DisplayServer.get_name() == "headless" or config_used.net_hold_grid:
 		return false
 	return not _is_capture_run() or OS.get_cmdline_user_args().has("--spread-load")
+
+
+## Spread build: starts reading files the build would read on the main thread (the track scene 0.1-0.4 s, the cars' scenes and the
+## street picture in the paint, the first car spawn 0.4-0.7 s cold) on worker threads. _take_prefetched gets them before the use.
+func _start_prefetch(paths: Array) -> void:
+	for p: Variant in paths:
+		var path: String = String(p)
+		if path.is_empty() or _prefetch.has(path) or _held.has(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path) == OK:
+			_prefetch.append(path)
+
+
+## Waits (frames pass, the loading card moves) for the threaded loads of these paths and keeps their resources; all pending when empty.
+func _take_prefetched(paths: Array = []) -> void:
+	for path: String in (_prefetch.duplicate() if paths.is_empty() else paths):
+		var i: int = _prefetch.find(path)
+		if i < 0:
+			continue
+		while is_inside_tree() and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		_prefetch.remove_at(i)
+		var res: Resource = ResourceLoader.load_threaded_get(path)
+		if res != null:
+			_held[path] = res
+
+
+## Everything the cars of this race read: the player's and the rivals' scenes (same picks as _spawn_cars), the car FX, the street picture.
+func _car_files() -> Array:
+	var files: Array = [config_used.car_scene, FX_CAR_SCENE]
+	files.append_array(CAR_SHARED_FILES)
+	var opponents: int = 0 if config_used.net_hold_grid else clampi(config_used.opponent_count, 0, MAX_OPPONENTS)
+	if config_used.rival_mix:
+		for r: Dictionary in CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, CarCatalog.race_car_id()):
+			files.append(str(r["scene"]))
+	if not config_used.boss_rival_key.is_empty():
+		var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id)
+		if not boss.is_empty():
+			files.append(CarCatalog.scene_path(str(boss["car"])))
+	files.append(_night_pano_path() if (tod.is_night() or config_used.time_of_day == "sunset") else STREET_PANO_DAY)
+	return files
 
 
 ## Black layer with the loading picture, over everything (RaceWarmup.CARD_LAYER), the bar going on from where the loading screen left it.
@@ -552,9 +604,14 @@ func _build_race() -> void:
 	_set_road_streak(0.0)  # shared materials: the next world starts with the road at rest
 	_road_mats.clear()
 	tod = TimeOfDay.preset(config_used.time_of_day, config_used.weather)
+	if _spread:
+		_start_prefetch(_car_files())  # the track builds for seconds meanwhile; the cars find their files read
 	_world = Node3D.new()
 	_world.name = "World"
 	add_child(_world)
+	await _take_prefetched([config_used.track_scene])
+	if _build_gone():
+		return
 	track = _load_track()
 	await _step("track_load", 0.03)
 	if _build_gone():
@@ -577,6 +634,9 @@ func _build_race() -> void:
 	_ensure_environment()
 	TrackGrade.apply_to_world(_world, config_used.track_scene, tod.id)  # per-track colour grade on the hour's preset
 	await _step("track_prep", 0.73)
+	if _build_gone():
+		return
+	await _take_prefetched()
 	if _build_gone():
 		return
 	await _spawn_cars()
@@ -859,7 +919,11 @@ func _spawn_cars() -> void:
 		worn.append(r_paint)
 		var car: ArcadeCar = CarFactory.create(r_scene, rival_spec(r_spec), r_paint)
 		_car_paint[car] = r_paint
-		_add_car(car, true)
+		_add_car(car)
+		await _frame_if_spread()  # entering the tree builds the model (first car 0.35 s cold): its dressing gets the next frame
+		if _build_gone():
+			return
+		_dress_car(car, true)
 		_names.append(_opponent_name(i))
 		await _step("car_%d" % i, 0.73 + 0.15 * float(i + 1) / float(opponents + 1))
 		if _build_gone():
@@ -873,6 +937,10 @@ func _spawn_cars() -> void:
 	player = CarFactory.create(config_used.car_scene, player_spec, _player_paint())
 	_car_paint[player] = _player_paint()
 	_add_car(player)
+	await _frame_if_spread()
+	if _build_gone():
+		return
+	_dress_car(player, false)
 	Cockpit.attach(player)
 	if use_setup:
 		var setup: Dictionary = GameState.get_setup(selected)
@@ -885,11 +953,21 @@ func _spawn_cars() -> void:
 	await _step("car_player", 0.9)
 
 
-func _add_car(car: ArcadeCar, rival: bool = false) -> void:
+## One frame in a spread build, nothing otherwise (a plain build stays synchronous).
+func _frame_if_spread() -> void:
+	if _spread and is_inside_tree():
+		await get_tree().process_frame
+
+
+func _add_car(car: ArcadeCar) -> void:
 	_world.add_child(car)
 	if _spread:
 		car.set_frozen_for_grid(true)  # frames pass before RaceManager.setup puts it on the grid: it must not fall meanwhile
 	cars.append(car)
+
+
+## What a car gets after it entered the tree: plate, LOD switch distances, paint layers, audio, FX.
+func _dress_car(car: ArcadeCar, rival: bool) -> void:
 	for key: String in CITY_PLATES:
 		if config_used.track_scene.contains(key):
 			CarMaterials.set_plate_picture(car, load(String(CITY_PLATES[key]) % ((cars.size() - 1) % 8)) as Texture2D)
