@@ -85,12 +85,12 @@ const EVENING_LOW: Dictionary = {"sun_color": Color(1.0, 0.80, 0.55), "sun_energ
 ## Golden hour of the narrow streets (2026-12-14): the Bogaz sunset's palette on streets that take the sun from the side. Their
 ## old rows put the stock orange sun (linear 1.0, 0.51, 0.18) through x1.2 saturation: burning walls, lime trees, a pink sky and
 ## black shade. Now: soft gold sun, blue-grey fill, a sky from cream at the horizon to a soft blue, neutral asphalt, no extra saturation.
-const STREET_SUNSET_SKY: Dictionary = {"zenith_colour": Color(0.24, 0.42, 0.74), "horizon_colour": Color(0.72, 0.78, 0.88), "ground_colour": Color(0.25, 0.25, 0.28),
+const STREET_SUNSET_SKY: Dictionary = {"zenith_colour": Color(0.60, 0.59, 0.60), "horizon_colour": Color(0.69, 0.70, 0.72), "ground_colour": Color(0.25, 0.25, 0.28),
 	"sun_colour": Color(1.0, 0.86, 0.6), "halo_energy": 0.1, "halo_power": 30.0, "band_energy": 0.0,
 	"sunside_colour": Color(0.9, 0.67, 0.38), "sunside_low": Color(0.9, 0.57, 0.27), "sunside_top": Color(0.92, 0.84, 0.62),
-	"sunside_amount": 1.0, "sunside_width": 1.2, "sunside_height": 0.34,
-	"haze_colour": Color(0.9, 0.74, 0.58), "haze_amount": 0.35, "haze_height": 0.05,
-	"cloud_cover": 0.38, "cloud_lit": Color(1.0, 0.86, 0.62), "cloud_shade": Color(0.46, 0.50, 0.60), "cloud_sun_add": 0.12}
+	"sunside_amount": 0.3, "sunside_width": 1.2, "sunside_height": 0.34,
+	"haze_colour": Color(0.72, 0.71, 0.70), "haze_amount": 0.2, "haze_height": 0.3,
+	"cloud_cover": 0.38, "cloud_lit": Color(1.0, 0.86, 0.62), "cloud_shade": Color(0.62, 0.54, 0.58), "cloud_sun_add": 0.12}
 ## Evening pass (2026-12-14): the amber side of the street was not the sun but the lamp heads, which burned at their full night
 ## energy (18 to 36) beside the sunlit fronts. A tenth of it at sunset; the shade takes a cooler, stronger fill instead.
 const STREET_SUNSET: Dictionary = {"sun_elevation_deg": 17.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 2.7,
@@ -122,7 +122,7 @@ const MASLAK_SUNSET: Dictionary = {"sun_elevation_deg": 22.0, "sun_color": Color
 ## Evening pass (2026-12-14): azimuth 100 stood square to the avenue and left both fronts and the road in shade; from behind (150) the
 ## sun rakes down the right-hand fronts and stands ahead on the way back. road_dry_cast: the night cast turned the setts navy.
 const TAKSIM_SUNSET: Dictionary = {"sun_elevation_deg": 22.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.87, 0.69), "sun_energy": 3.8,
-	"ambient_energy": 2.4, "ambient_sky_mix": 0.3, "ambient_color": Color(0.80, 0.79, 0.80),
+	"ambient_energy": 2.4, "ambient_sky_mix": 0.3, "ambient_color": Color(0.72, 0.77, 0.88),
 	"fog_density": 0.35, "fog_color": Color(0.74, 0.75, 0.80), "fog_sky_affect": 0.08, "fog_sun_scatter": 0.15,
 	"exposure": 1.34, "tonemap_white": 5.0, "grade_contrast": 1.0, "grade_saturation": 1.04, "glow_bloom": 0.03,
 	"lamp_energy_scale": 0.1, "signal_light_scale": 0.2, "road_iron": EVENING_IRON, "headlights": EVENING_BEAM, "low": EVENING_LOW,
