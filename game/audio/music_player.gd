@@ -151,6 +151,10 @@ func play_menu(fade: float = 1.5) -> void:
 ## Picks the next race track and loads its stream now (behind the loading card), so play_race() at GO does not read a
 ## 1-2 MB file on the main thread in the first racing frame (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
 func prepare_race() -> StringName:
+	# _set_rotation keeps the current race song across retries. Do not cache an unused second song.
+	if RACE_TRACKS.has(current_track()):
+		_prepared = &""
+		return current_track()
 	_prepared = _pick(RACE_TRACKS, _ids[_active])
 	AudioLib.get_stream(_prepared)
 	return _prepared

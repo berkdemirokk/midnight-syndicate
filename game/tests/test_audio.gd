@@ -359,6 +359,11 @@ func test_prepared_race_track_is_loaded_before_go_and_played_at_go() -> void:
 	check(AudioLib._cache.has(id), "prepared track is not loaded before GO")
 	m.play_race(0.0)
 	check(m.current_track() == id, "play_race did not play the prepared track (%s, now %s)" % [id, m.current_track()])
+	var cached := AudioLib._cache.size()
+	check(m.prepare_race() == id, "retry prepared a different song while the current race song continues")
+	check(AudioLib._cache.size() == cached, "retry loaded an unused race song")
+	m.play_race(0.0)
+	check(m.current_track() == id, "retry interrupted the race song")
 	m.stop(0.0)
 	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("_preload_audio()"), "race build does not preload the GO music")
 
