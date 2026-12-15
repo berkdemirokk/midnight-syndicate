@@ -35,12 +35,12 @@ const OLD_LOW_NIGHT_ROAD: Dictionary = {"istanbul_bogaz": 0.6}
 const OLD_NIGHT_SPECULAR: float = 1.0 * 0.75
 ## Night road_specular of the tracks that set their own: Nisantasi full for the lamp glints on the wet film (round 3, 2c31e2ab),
 ## Taksim, Maslak and Dolapdere 0.4 with their own head lamp beam (c3cc57190, finding L1).
-const NIGHT_SPECULAR: Dictionary = {"istanbul_nisantasi": 1.0, "istanbul_taksim": 0.4, "istanbul_maslak": 0.4, "istanbul_dolapdere": 0.4}
+const NIGHT_SPECULAR: Dictionary = {"istanbul_nisantasi": 0.5, "istanbul_taksim": 0.4, "istanbul_maslak": 0.4, "istanbul_dolapdere": 0.4}
 ## Night rows that differ from the old tint on purpose, pinned by value: Bogaz (2026-12-11, the moonlit road), Nisantasi and Maslak
 ## Low (round 3, a darker binder under the doubled sheen), Maslak and Dolapdere Medium/High (c3cc57190, the black far road, finding L1).
 const TUNED_NIGHT: Dictionary = {
 	"istanbul_bogaz": {"low": 0.9, "high_medium": 2.5},
-	"istanbul_nisantasi": {"low": 0.25, "high_medium": 2.5},
+	"istanbul_nisantasi": {"low": 0.25, "high_medium": 2.0},
 	"istanbul_maslak": {"low": 0.6, "high_medium": 4.0},
 	"istanbul_dolapdere": {"low": 1.0, "high_medium": 3.0},
 	"istanbul_yildirim": {"low": 1.0, "high_medium": 3.0},
