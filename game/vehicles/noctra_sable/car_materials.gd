@@ -165,7 +165,7 @@ const LED_MAP_SIZE: Vector2i = Vector2i(128, 32)  ## texels per segment, per row
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
 const WOOD_TILING: float = 0.9  ## one grain tile = 1.1 m: a few growth rings per panel
-const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint", "M_Wood", "M_TrimTip"]
+const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint", "M_Wood", "M_TrimTip", "KageroSlat"]
 const SHADOW_CASTERS: PackedStringArray = [
 	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "wheel_rig",
 ]
