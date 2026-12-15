@@ -25,6 +25,8 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	far.with_bridge = false
 	world.add_child(far)
 	far.setup(track, time_of_day_id)
+	if time_of_day_id == "day":
+		_add_gulls(world)
 	if await _gap(world, spread):
 		return
 	var tower := GalataTower.new()
@@ -99,6 +101,49 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 		return
 	if night:
 		_wet_pavements(track)
+
+
+## Three small groups over the square, upper street and quay. One draw, no physics or script ticks.
+## Each half has a solid body, swept inner wing, tapered flight feathers and a fork of the tail.
+static func _add_gulls(world: Node) -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for side: float in [-1.0, 1.0]:
+		var beak := Vector3(0.0, 0.025, 0.39)
+		var breast := Vector3(0.0, -0.09, 0.04)
+		var back := Vector3(0.0, 0.075, 0.0)
+		var shoulder := Vector3(side * 0.08, 0.0, 0.11)
+		var hip := Vector3(side * 0.065, 0.0, -0.14)
+		var tail := Vector3(side * 0.145, 0.045, -0.36)
+		var wrist := Vector3(side * 0.44, 0.105, 0.13)
+		var elbow := Vector3(side * 0.37, 0.065, -0.09)
+		var tip := Vector3(side * 0.88, 0.015, -0.21)
+		for point: Vector3 in [
+				beak, shoulder, breast, beak, back, shoulder, shoulder, back, hip, shoulder, hip, breast,
+				hip, tail, back, back, tail, Vector3(0.0, 0.03, -0.32), hip, breast, tail,
+				shoulder, hip, wrist, hip, elbow, wrist, elbow, tip, wrist]:
+			surface.add_vertex(point)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = surface.commit()
+	var roosts := [Vector3(-125, 26, -19), Vector3(-8, 26, -170), Vector3(320, 28, -35)]
+	mm.instance_count = roosts.size() * 5
+	for i: int in mm.instance_count:
+		var centre: Vector3 = roosts[floori(i / 5.0)]
+		centre.y += (i % 5) * 0.85
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, centre))
+		mm.set_instance_custom_data(i, Color(float(i % 5) / 5.0, fmod(i * 0.618, 1.0), fmod(i * 0.413, 1.0), 1.0))
+	var flock := MultiMeshInstance3D.new()
+	flock.name = "GalataGulls"
+	flock.multimesh = mm
+	flock.extra_cull_margin = 24.0
+	flock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://world/istanbul_galata/galata_gull.gdshader")
+	flock.material_override = mat
+	_skip_mirror(flock)
+	world.add_child(flock)
 
 
 ## Coroutine: one frame back to the loading card in a spread load; true when the node left the tree meanwhile (dress stops).

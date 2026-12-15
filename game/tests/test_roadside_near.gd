@@ -40,9 +40,12 @@ func test_roadside_near_tracks() -> void:
 		var painted: float = 0.0
 		var worst_off_kerb: float = 0.0
 		var worst_inside: float = -INF
+		var max_panel_h := 0.0
 		var mirrored: int = 0
 		for rec: Dictionary in rn.records:
 			var xf: Transform3D = rec["xf"]
+			if rec["kind"] == "barrier":
+				max_panel_h = maxf(max_panel_h, xf.basis.y.length())
 			mirrored += 1 if xf.basis.determinant() <= 0.0 else 0
 			if rec["kind"] == "kerb":
 				painted += xf.basis.z.length()
@@ -65,6 +68,8 @@ func test_roadside_near_tracks() -> void:
 		check(int(rn.counts["stud"]) >= int(lap / RoadsideNear.STUD_STEP_M), "%s: road studs on both edge lines (%d)" % [key, rn.counts["stud"]])
 		var lane_slots: int = int(lap / RoadsideNear.LANE_DASH_M.x) * city.lane_lines_m.size()
 		check(city.lane_lines_m.size() > 0 and int(rn.counts["lane_stud"]) >= lane_slots / 2, "%s: lane studs in the dash gaps (%d of %d)" % [key, rn.counts["lane_stud"], lane_slots])
+		if key == "galata":
+			check(max_panel_h < GalataDistrict.KERB_TOP_M, "Galata paint follows the low visible plinth")
 		if key in BARRIER_TRACKS:
 			check(int(rn.counts["barrier"]) > int(rn.counts["kerb"]) / 3, "%s: barrier panels where the edge barrier stands (%d of %d blocks)" % [key, rn.counts["barrier"], rn.counts["kerb"]])
 		else:

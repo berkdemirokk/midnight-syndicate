@@ -187,6 +187,11 @@ func _place_block(b: CityBuilder, space: PhysicsDirectSpaceState3D, s0: float, s
 	var cap: float = _down(b, space, pm + out * (face + 0.12), top + 0.4)
 	if is_nan(cap) or cap - top < BARRIER_MIN_H:
 		return
+	# Galata lowers the visible stone after import. Its taller collision wall is not a paint surface.
+	if b.scene_file_path.ends_with("/istanbul_galata.tscn"):
+		cap = minf(cap, road + GalataDistrict.KERB_TOP_M)
+		if cap <= top:
+			return
 	var bx: Transform3D = _box(pa - shift, pc - shift, out, face - PAINT_SKIN_M, face + 0.03, top - float(mid["y"]) - dy, cap - top + 0.004)
 	records.append({"kind": "barrier", "s": (s0 + s1) * 0.5, "side": side, "xf": bx, "colour": colour, "lat": float(mid["lat"])})
 	counts["barrier"] = int(counts["barrier"]) + 1

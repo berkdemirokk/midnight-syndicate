@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Animated crowd walkers (world/crowd_anim/crowd_walkers.gd, prototype on Taksim): every walker glb carries the three
+## Animated crowd walkers (world/crowd_anim/crowd_walkers.gd, production): every walker glb carries the three
 ## looping clips on the trimmed UAL skeleton and stays within the triangle budget; the pool keeps its preset count,
 ## everybody stands off the road, walkers move and stand people do not, and the Low pool is small.
 
@@ -35,14 +35,16 @@ func test_pool_off_the_road_and_moving() -> void:
 	var s0: float = 200.0
 	cam.global_position = track.get_point_at(s0) + Vector3.UP * 1.5
 	cam.make_current()
-	var w := CrowdWalkers.new()
-	track.add_child(w)
+	var w := track.get_node("CrowdWalkers") as CrowdWalkers
 	await frames(4)
 	check(w.walkers.size() == int(CrowdWalkers.COUNT[Settings.get_preset_id()]), "pool %d" % w.walkers.size())
 	check(int(CrowdWalkers.COUNT["low"]) <= 8, "Low pool over 8 skinned walkers")
 	var start: Array = []
+	var initially_walking: Array[bool] = []
+	var stopped: Array[int] = []
 	for d: Dictionary in w.walkers:
 		start.append((d.node as Node3D).global_position)
+		initially_walking.append(d.walking)
 	await frames(30)
 	var half: float = track.width * 0.5
 	var moved: int = 0
@@ -56,8 +58,17 @@ func test_pool_off_the_road_and_moving() -> void:
 		check(not w._near_car(float(d.s), float(d.side)), "walker %d stands in a parked car at s=%.1f" % [i, d.s])
 		if d.walking and p.distance_to(start[i]) > 0.1:
 			moved += 1
-		if not d.walking:
+		if not initially_walking[i]:
 			check(p.distance_to(start[i]) < 0.01, "standing walker %d slid" % i)
+		# A walker can reach a blocked segment. Once stopped it must stay put too.
+		if not d.walking:
+			stopped.append(i)
+			start[i] = p
+	await frames(3)
+	for i: int in stopped:
+		var d: Dictionary = w.walkers[i]
+		if not d.walking and (d.node as Node3D).visible:
+			check((d.node as Node3D).global_position.distance_to(start[i]) < 0.01, "stopped walker %d slid" % i)
 	metric("crowd_walkers_moving", moved)
 	metric("crowd_walkers_parked_cars_seen", w.cars.size())
 	## Istiklal has no parked cars since Lane C e4a2ba35 (pedestrian street), so cars may be 0 here; the per-walker
@@ -86,3 +97,34 @@ func test_near_car_keeps_clear_of_a_synthetic_parked_car() -> void:
 	check(not w._near_car(500.0, 1.0), "walker far from every car is blocked")
 	w.free()
 	tr.free()
+
+
+func test_galata_reversed_pool() -> void:
+	var track := (load("res://world/istanbul_galata/istanbul_galata.tscn") as PackedScene).instantiate() as Track
+	add(track)
+	track.set_reversed(true)
+	var cam := Camera3D.new()
+	add(cam)
+	cam.global_position = track.get_point_at(200.0) + Vector3.UP * 1.5
+	cam.make_current()
+	var w := track.get_node("CrowdWalkers") as CrowdWalkers
+	track.add_child(CrowdWalkers.new())
+	await frames(12)
+	check(track.find_children("*", "CrowdWalkers", false, false).size() == 1, "only one production pool")
+	var seen := 0
+	var spots: Array[Vector3] = []
+	for d: Dictionary in w.walkers:
+		if not (d.node as Node3D).visible:
+			continue
+		var pos := (d.node as Node3D).global_position
+		var s := track.get_progress(pos)
+		var lat := track.get_lateral_offset(pos, s)
+		var span := track.get_kerb_span(s)
+		check(lat < span.x - 0.5 or lat > span.y + 0.5, "reversed walker clears kerb")
+		for other: Vector3 in spots:
+			check(pos.distance_to(other) > 0.65, "no overlapping walkers")
+		spots.append(pos)
+		seen += 1
+	metric("galata_reverse_visible", seen)
+	check(seen > 0, "reversed Galata has a visible pool")
+	await cleanup([track, cam])

@@ -41,6 +41,7 @@ const TOD: Dictionary = {
 
 var people: int = 0  ## placed, for tests and the capture log
 var chunks: int = 0
+var _next_face := [0, 9]  # independent atlas cycles for the two pavements, across chunk boundaries
 var placed: Array = []  ## [Transform3D, Color custom] per person (the headless renderer keeps no MultiMesh instance data)
 var _props: Array = []  ## [Vector2 xz, radius]
 var _prop_grid: Dictionary = {}  ## Vector2i cell (PROP_CELL_M) -> Array of the props whose circle touches the cell: _near_prop looks in one cell, not at every prop
@@ -66,6 +67,7 @@ func _build() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("atlas", ATLAS)
+	mat.set_shader_parameter("side_order", true)
 	mat.set_shader_parameter("tone", look.tone)
 	mat.set_shader_parameter("fill", float(look.fill))
 	var quad := QuadMesh.new()
@@ -115,6 +117,7 @@ func _build() -> void:
 ## clusters of 2 to 4. Person, scale and heading are random per card and never repeat the previous card on a side.
 func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density: float, by_chunk: Dictionary) -> void:
 	var s: float = 1.0
+	# Preserve the seeded placement sequence, including the legacy variation rolls.
 	var last: Array = [-1, -1, -1, -1, -1, -1, -1, -1]
 	while s < track.length:
 		await CityBuilder.helper_pause(self)
@@ -169,16 +172,19 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 				front = (right * side if shop_facing else -right * side).rotated(Vector3.UP, yaw_turn)
 			if walk_len == 0.0 and _thin_near(track, rng, pos, s, STAND_BACK_M - 0.1):
 				continue
-			_add_card(by_chunk, s, pos, front, person, scale, phase, walk_len)
+			_add_card(by_chunk, s, pos, front, side, scale, phase, walk_len)
 		s += STEP_M
 
 
-func _add_card(by_chunk: Dictionary, s: float, pos: Vector3, front: Vector3, person: int, scale: float, phase: float, walk_len: float) -> void:
+func _add_card(by_chunk: Dictionary, s: float, pos: Vector3, front: Vector3, side: float, scale: float, phase: float, walk_len: float) -> void:
 	var basis := Basis(front.cross(Vector3.UP).normalized() * -1.0, Vector3.UP, front)
 	var k: int = int(s / CHUNK_M)
 	if not by_chunk.has(k):
 		by_chunk[k] = []
-	by_chunk[k].append([Transform3D(basis, pos), Color(float(person) / 8.0, scale, phase, walk_len)])
+	var lane := 0 if side < 0.0 else 1
+	var face: int = _next_face[lane]
+	_next_face[lane] = (face + 7) % 16
+	by_chunk[k].append([Transform3D(basis, pos), Color(float(face) / 16.0, scale, phase, walk_len)])
 
 
 ## Two to four people standing together at a random spot of the pavement, turned to each other.
@@ -199,7 +205,7 @@ func _card_cluster(track: Track, rng: RandomNumberGenerator, half: float, s: flo
 		if person == prev:
 			person = (person + rng.randi_range(1, 7)) % 8
 		prev = person
-		_add_card(by_chunk, s, pos, front, person, rng.randf_range(0.94, 1.06), rng.randf(), 0.0)
+		_add_card(by_chunk, s, pos, front, side, rng.randf_range(0.94, 1.06), rng.randf(), 0.0)
 
 
 ## A standing person nearer the road edge than min_m: true (drop it) unless the NEAR_STAND_KEEP roll keeps it.

@@ -6,6 +6,21 @@ extends "res://tests/test_case.gd"
 const TRACK: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
 
 
+func test_face_cycle_survives_chunk_and_side_changes() -> void:
+	var crowd = load("res://world/istanbul_taksim/taksim_crowd.gd").new()
+	var chunks := {}
+	var faces := {}
+	for i in 16:
+		var s := 72.0 + i
+		crowd._add_card(chunks, s, Vector3.ZERO, Vector3.FORWARD, 1.0, 1.0, 0.2, 0.0)
+		var rec: Array = chunks[int(s / crowd.CHUNK_M)].back()
+		faces[roundi(rec[1].r * 16.0)] = true
+		if i % 3 == 0:
+			crowd._add_card(chunks, s, Vector3.ZERO, Vector3.FORWARD, -1.0, 1.0, 0.2, 0.0)
+	check(faces.size() == 16, "all sixteen spectators appear on one side before any repeat")
+	crowd.free()
+
+
 func test_crowd_placed_off_the_road() -> void:
 	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
 	add(track)

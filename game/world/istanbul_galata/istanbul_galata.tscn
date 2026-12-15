@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/roadside/pavement_crowd.gd" id="9_crowd"]
+[ext_resource type="Script" path="res://world/crowd_anim/crowd_walkers.gd" id="10_walkers"]
 
 [node name="IstanbulGalata" type="Node3D"]
 script = ExtResource("1_builder")
@@ -105,3 +106,6 @@ step_m = 6.0
 density = 0.7
 group_chance = 0.4
 seed_value = 20261219
+
+[node name="CrowdWalkers" type="Node3D" parent="."]
+script = ExtResource("10_walkers")

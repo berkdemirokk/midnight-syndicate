@@ -9,6 +9,7 @@ render_mode cull_disabled;
 // The person comes from the instance's place in the batch: sixteen neighbours in a row are sixteen different people.
 // crowd_hash (the shared crowd_grade include) gives each a slightly different light.
 uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform bool side_order = false; // Taksim counts the two sidewalks independently in custom.r
 uniform vec3 tone = vec3(1.0);
 uniform float fill = 0.0;
 uniform float lift = 0.0;  // flat light a card takes in the dusk: a black coat is a black cut-out against a lit cafe (PavementCrowd; Taksim keeps 0)
@@ -26,7 +27,7 @@ void vertex() {
 	vec3 front = normalize(vec3(MODEL_MATRIX[2].x, 0.0, MODEL_MATRIX[2].z));
 	vec3 to_cam = normalize(vec3(CAMERA_POSITION_WORLD.x - origin.x, 0.0, CAMERA_POSITION_WORLD.z - origin.z));
 	int id = int(INSTANCE_ID);
-	float person = float((id * 7 + (id / 16) * 5) % 16);
+	float person = side_order ? round(INSTANCE_CUSTOM.r * 16.0) : float((id * 7 + (id / 16) * 5) % 16);
 	cell_index = person + (dot(front, to_cam) >= 0.0 ? 0.0 : 16.0);
 	light_k = photo_gain * mix(0.82, 1.08, crowd_hash(float(id) * 7.7 + INSTANCE_CUSTOM.b * 3.0));
 	vec3 x_axis = normalize(cross(vec3(0.0, 1.0, 0.0), to_cam));

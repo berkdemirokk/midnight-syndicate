@@ -315,7 +315,12 @@ const TRACK_HOURS: Dictionary = {
 	# but not a full mirror (the lit facades on both sides), and the walls are wetter so they darken and gloss.
 	# Galata day (concept pass 2026-12-11): the pale setts glared beige-white under the sun next to the car; darker, grainier granite.
 	# Sunset (2026-12-14): the golden hour of the other streets. The stock orange sun and a pink sky burned the brick fronts and the cars orange.
-	"istanbul_galata": {"sunset": STREET_SUNSET, "day": {"sett_albedo": 0.34, "sett_contrast": 1.5}, "night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "road_streak_break": 0.85, "road_reflection": 1.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3,
+	# Raking sunlight across the shop row, cool paving in shade and a softer skyline behind the tower.
+	"istanbul_galata": {"sunset": STREET_SUNSET, "day": {"sett_albedo": 0.32, "sett_contrast": 1.25,
+		"sun_azimuth_deg": 108.0, "sun_elevation_deg": 40.0, "sun_color": Color(1.0, 0.87, 0.71),
+		"grade_saturation": 0.94, "grade_contrast": 1.03, "ambient_color": Color(0.68, 0.77, 0.93),
+		"ambient_energy": 1.15, "fog_begin_m": 38.0, "fog_end_m": 850.0, "fog_color": Color(0.78, 0.83, 0.89),
+		"exposure": 1.01, "sky": {"cloud_cover": 0.52}}, "night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "road_streak_break": 0.85, "road_reflection": 1.0, "road_damp_reflect": 0.42, "road_reflection_smear": 0.022, "road_specular": 0.75, "wall_wet_if_rain": 1.3,
 		# Final production (2026-12-14): a smaller, weaker, warmer beam (the stock one was a white disc on the wet setts) and
 		# saturation 1.0 -> 0.92 (the lit fronts read orange). Streak gain 1.4 -> 0.7: without the disc over them the long
 		# streaks of the small lights showed as thin bright lines across the setts.

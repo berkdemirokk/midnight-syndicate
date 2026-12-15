@@ -171,6 +171,8 @@ func _build(track: Track) -> void:
 		mmi.multimesh = mm
 		mmi.material_override = mat
 		mmi.visibility_range_end = end_m
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The existing cutout follows the sun in the shadow pass. Keep the low preset and night free of extra draws.
+		if not track.scene_file_path.ends_with("/istanbul_galata.tscn") or Settings.get_preset_id() == "low" or String(track.get("time_of_day")) == "night":
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mmi)
 	print("[PavementCrowd] %s people %d in %d cells" % [track.name, people.size(), cells.size()])
