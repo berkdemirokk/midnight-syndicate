@@ -11,7 +11,7 @@ extends RefCounted
 ## The silhouette is the visible meshes' sampled vertices in the car's rest frame (turntable at rest), reduced to the
 ## farthest point along 512 directions (a convex-hull stand-in) so a projection pass stays around five hundred points.
 
-const FILL_NEAR: float = 0.92
+const FILL_NEAR: float = 0.98  ## 0.92 until round 5: the opening view fills the whole free rect now (R4-GAR-03 / B2)
 const FILL_FAR: float = 0.60
 const PITCH_FLOOR: float = -1.0  ## lowest view pitch (deg): the orbit's own limit is -2
 ## Last resort lens (vertical deg) when even the default lens needs more room than the garage has behind the car (a long car on a
@@ -32,7 +32,7 @@ const VIEW_FIT: Dictionary = {
 	"front": {"yaws": [3.14159265], "pitch": 2.0, "fov": 30.0, "axis": "h", "lo": 0.65, "hi": 0.80, "want": 0.725},
 	"side": {"yaws": [1.5707963], "pitch": 3.0, "fov": 46.0, "axis": "w", "lo": 0.80, "hi": 0.88, "want": 0.84},
 	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0, "max_d": 7.5, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
-	"overview": {"yaws": [-2.45, -2.3, -2.15, -2.0, -1.85], "pitch": 3.5, "fov": 40.0, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
+	"overview": {"yaws": [-2.45, -2.3, -2.15, -2.0, -1.85], "pitch": 3.5, "fov": 40.0, "axis": "w", "lo": 0.75, "hi": 0.99, "want": 0.96},  ## 0.75-0.85 until round 5: the car is 60 % of the screen width, not 47 %
 }
 
 static var _full_cache: Dictionary = {}  ## car id -> {"sig": geometry signature, "full": points, "hull": points}
@@ -174,7 +174,7 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 			if fit.x <= max_d and score > best_score:
 				best_score = score
 				best = {"yaw": yaw, "pitch": pitch, "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z), "axis_fill": a, "limited": a < float(spec["lo"]) - 0.005}
-				if a >= float(spec["lo"]) and axis_fill(r, "h" if axis == "w" else "w") <= CAP_OTHER:  # the yaws run from the 3/4 view towards the side: the first one that is wide enough wins, not the flattest
+				if a >= float(spec["lo"]) and axis_fill(r, "h" if axis == "w" else "w") <= CAP_OTHER + 0.01:  # the yaws run from the 3/4 view towards the side: the first one that is wide enough wins, not the flattest
 					break
 		if not best.is_empty():
 			break

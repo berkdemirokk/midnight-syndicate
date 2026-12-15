@@ -36,7 +36,7 @@ const WASH_COLOUR: Color = Color(1.0, 0.95, 0.9)
 const WASH_LEVEL: float = 0.3  ## sRGB level of the wash right under the line, unshaded and additive: bright enough that a black wing reads in front of it, dark enough for the white HUD text
 const WASH_LINE: float = 0.9  ## the line itself, unshaded
 
-const FILL_ENERGY: float = 9.0
+const FILL_ENERGY: float = 24.0  ## 9 until round 5: the overview car box had a median luma of 29-39 (directive #052 B1: 50 and up)
 const FILL_AT: Vector3 = Vector3(0.0, 3.4, 5.0)  ## shell frame: in front of the car, high
 const OIL_BLOBS: Array = [[Vector3(0.3, 0, -1.3), Vector2(0.45, 0.7)], [Vector3(-1.2, 0, -2.5), Vector2(0.8, 0.3)], [Vector3(0.9, 0, 1.9), Vector2(0.5, 0.35)]]  ## the few oil stains near the car (world frame)
 const BOARD_GROUP: StringName = &"wall_board"  ## signs, painted boards and lettering: tests keep them clear of the HUD text
@@ -85,12 +85,12 @@ static func _floor(m: ShaderMaterial) -> void:
 		m.set_shader_parameter("concrete_normal_strength", 0.2)
 	m.set_shader_parameter("roughness_base", 0.42)  # sealed concrete
 	m.set_shader_parameter("rough_var", 0.25)
-	m.set_shader_parameter("reflection_strength", 2.2)  # Medium and High draw the planar mirror anyway; until 2026-12-14 only the patch under the car showed it
+	m.set_shader_parameter("reflection_strength", 3.0)  # Medium and High draw the planar mirror anyway; until 2026-12-14 only the patch under the car showed it
 	m.set_shader_parameter("reflection_smear", 0.019)
 	m.set_shader_parameter("reflection_smear_x", 0.014)  # R3-GAR-01: wall panels mirrored as a dotted grid with hard vertical edges; blur them sideways too
 	m.set_shader_parameter("refl_near_r", 3.6)
 	m.set_shader_parameter("refl_far_gain", 0.4)  # the car and the floor round it mirror fully, the far walls softly
-	m.set_shader_parameter("reflection_cap", 0.5)
+	m.set_shader_parameter("reflection_cap", 0.7)
 	m.set_shader_parameter("pool_radius", 7.0)
 	m.set_shader_parameter("fade_start", 14.0)
 	m.set_shader_parameter("fade_end", 22.0)
@@ -964,8 +964,8 @@ static func _lights(shell: Node3D) -> void:
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
 	rim.light_color = Color(0.9, 0.94, 1.0)
-	rim.light_energy = 1.0  # 6.0 until 2026-12-14: it stands on the side the side and rear three-quarter views look from, and lit that flank flat from the front (a white car had no shade left on it)
-	rim.light_specular = 0.25
+	rim.light_energy = 4.0  # round 5 (B1): 1.0 before, the roof and the flank had no edge on a dark paint; # 6.0 until 2026-12-14: it stands on the side the side and rear three-quarter views look from, and lit that flank flat from the front (a white car had no shade left on it)
+	rim.light_specular = 0.6
 	rim.spot_range = 9.0
 	rim.spot_angle = 30.0
 	shell.add_child(rim)

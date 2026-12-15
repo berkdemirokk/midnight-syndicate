@@ -69,7 +69,7 @@ const RIM_BACK_SPECULAR: float = 0.22
 const TRIM_FLOOR: Color = Color(0.115, 0.118, 0.128)  ## emission of the black trim in the garage: diffusers, wings and grilles were 0 of 255 against a dark room; now a dark grey that still reads as black
 const RIM_PITCH_DEG: float = -28.0  ## from above the car's far side
 const RIM_COLOUR: Color = Color(0.86, 0.92, 1.0)
-const PROBE_INTENSITY: float = 1.7  ## the paint's gloss is the probe: a photo studio drawn for it alone
+const PROBE_INTENSITY: float = 2.55  ## the paint's gloss is the probe: a photo studio drawn for it alone
 ## What the probe sees and the camera does not (ShowroomSet.PROBE_ONLY_BIT): a car photo studio, and nothing of the room.
 ## The probe has no box projection, so a direction in the studio is a direction in the paint, whatever the panel's place.
 ## History: without a lit floor the lower doors mirrored a black void; the room's hard-edged light grid drew clipped blobs
@@ -127,7 +127,7 @@ const PROBE_LINE_SIZE: Vector2 = Vector2(16.0, 1.3)  ## along the car, high
 const PROBE_LINE_ENERGY: float = 2.1  ## 1.3 until the final tune of 2026-12-14 (sweep of five cars with FILL_ENERGY 0.36 and RIM_ENERGY 0.6: no pixel over 0.97 on the white Lumessa, the navy Aurelion's side median luma 0.09 -> 0.10)
 const PROBE_AMBIENT: Color = Color(0.12, 0.125, 0.14)  ## the ambient light inside the probe's box. Until 2026-12-14 it was the probe's own blurred picture: with light banks in it every flank took a flat extra light and a white car had no shade left
 const PROBE_CEILING_COLOUR: Color = Color(1.0, 0.97, 0.93)
-const ROOM_EXPOSURE: float = 1.0  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
+const ROOM_EXPOSURE: float = 1.2  ## a lit studio, not a dark room; the car stays the brightest subject (it has the key, stage and probe)
 const GLOW_THRESHOLD: float = 2.0  ## at 1.4 a white hood bloomed into a haze round the roof line
 const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stage.gd); the race presets go up to 0.8
 ## Framing (2026-12-12, technical director): each view has its own target in the free rect (GarageFraming.VIEW_FIT: overview and
@@ -477,7 +477,22 @@ func show_car(id: String) -> void:
 	if _hud != null:
 		_hud.play_select_entrance()
 	_rev_engine()
+	if _hud != null and _hud.get_screen() == "rims":
+		_show_rim_previews()
 	_refit()  # the refresh can widen the stat column (BUY row on an unowned car): fit again once the HUD has laid out
+
+
+## The rim tiles show the shown car's own wheel: rendered once per car when the rims page first opens (RimPreview), cached after.
+func _show_rim_previews() -> void:
+	if car == null or _hud == null:
+		return
+	var id: String = car_id
+	var px: int = MSTheme.px(72)
+	var tex: Array = RimPreview.cached(id, px)
+	if tex.is_empty():
+		tex = await RimPreview.render(id, car, GarageHud.RIM_COLOURS, px, self)
+	if id == car_id and _hud != null:
+		_hud.set_rim_previews(tex)
 
 
 ## The shown car starts and revs once, in its own engine family and at its own redline. A new call drops the one before it and
@@ -823,7 +838,10 @@ func _build_hud() -> void:
 	_hud.name = "Hud"
 	$UI.add_child(_hud)
 	_hud.back_pressed.connect(func() -> void: Router.goto(MAIN_MENU))
-	_hud.screen_changed.connect(func(_screen: String) -> void: _glide_s = RECT_GLIDE_S)
+	_hud.screen_changed.connect(func(screen: String) -> void:
+		_glide_s = RECT_GLIDE_S
+		if screen == "rims":
+			_show_rim_previews())
 	_hud.race_pressed.connect(_on_race_pressed)
 	_hud.view_pressed.connect(go_view)
 	_hud.paint_previewed.connect(preview_paint)
