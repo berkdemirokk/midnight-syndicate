@@ -190,7 +190,7 @@ func test_chase_camera_frames_the_player_through_an_ortakoy_lap() -> void:
 	check(bad.size() <= MAX_BAD, "%d framing or clipping violations, first: %s" % [bad.size(), "; ".join(bad.slice(0, 6))])
 	check(fov_lo >= cam.fov_rest * 0.9, "FOV fell to %.2f, rest lens is %.1f" % [fov_lo, cam.fov_rest])
 	check(fov_hi <= cam.fov_cap_deg() + 0.01, "FOV %.2f above the cap %.2f" % [fov_hi, cam.fov_cap_deg()])
-	check(fast_kmh > slow_kmh + 80.0 and fast_fov > slow_fov + 2.0, "FOV does not grow with speed: %.1f deg at %.0f km/h vs %.1f at %.0f" % [fast_fov, fast_kmh, slow_fov, slow_kmh])
+	check(fast_kmh > slow_kmh + 80.0 and absf(fast_fov - slow_fov) < 0.5, "one lens: the FOV must not change with speed: %.2f deg at %.0f km/h vs %.2f at %.0f" % [fast_fov, fast_kmh, slow_fov, slow_kmh])
 	check(max_fov_step <= MAX_FOV_STEP_DEG, "FOV jumps %.2f deg in %d ticks (limit %.1f)" % [max_fov_step, SAMPLE_EVERY, MAX_FOV_STEP_DEG])
 	check(max_yaw_step <= MAX_YAW_STEP_DEG, "camera yaw snaps %.2f deg in %d ticks (limit %.1f)" % [max_yaw_step, SAMPLE_EVERY, MAX_YAW_STEP_DEG])
 	await cleanup([scene])
@@ -214,7 +214,7 @@ func test_view_switch_is_valid_on_the_first_frame() -> void:
 		check(not is_nan(cam.fov) and cam.fov >= (cam.driver_fov_rest if expected == "driver" else cam.fov_rest * 0.9) and cam.fov <= cam.fov_cap_deg() + 0.01, "%s: FOV %.2f outside its range on the first frame" % [expected, cam.fov])
 		if expected == "near" or expected == "far":
 			check(cam.mode == ChaseCamera.Mode.CHASE, "%s must be a chase mode" % expected)
-			check(d > 2.4 and d < 10.5, "%s: camera %.2f m from the car on the first frame" % [expected, d])
+			check(d > 2.4 and d < 12.0, "%s: camera %.2f m from the car on the first frame (the far chase stands 8.9 m back at speed since the one-lens rule of 2026-12-15, plus the per-car distance)" % [expected, d])
 			var pr: Dictionary = _projected(cam, car)
 			check(bool(pr["ok"]), "%s: car behind the lens on the first frame" % expected)
 			if bool(pr["ok"]):
