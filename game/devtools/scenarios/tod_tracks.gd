@@ -55,6 +55,7 @@ func _one(track_key: String, tod_id: String) -> void:
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod_id
 	cfg.rival_mix = true  # rivals drive a mix of catalog cars, as in the career, not six copies of the player's car
+	cfg.event_id = "tod_%s" % track_key  # the grid is seeded by the event id (CarCatalog.rival_models): the default id gave every track the same six rivals, a career race has its own
 	_go_seen = false
 	_scene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	_scene.config = cfg
