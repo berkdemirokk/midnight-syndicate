@@ -29,8 +29,9 @@ const GUARD_DELAY_FRAMES: int = 2  ## physics frames build_soon waits after the 
 static func build_soon(track: Track) -> void:
 	if not track.is_inside_tree():
 		return
+	var delay: int = GUARD_DELAY_FRAMES if track is CityBuilder and (track as CityBuilder).spread_build else 0  # read before the wait: the track can be gone after it
 	await track.get_tree().physics_frame
-	for _i: int in (GUARD_DELAY_FRAMES if track is CityBuilder and (track as CityBuilder).spread_build else 0):  # RoadsideNear plans on the first of these frames: the two scans (about 70 and 30 ms) get a frame each
+	for _i: int in delay:  # RoadsideNear plans on the first of these frames: the two scans (about 70 and 30 ms) get a frame each
 		if not is_instance_valid(track) or not track.is_inside_tree():
 			return
 		await track.get_tree().physics_frame
