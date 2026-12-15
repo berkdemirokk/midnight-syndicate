@@ -71,7 +71,7 @@ func test_race_hud_is_brand_on_desktop_and_phone() -> void:
 		_check_hud_brand(hud, "phone" if phone else "desktop")
 		check(hud.get_readout().get("speed", "") == "187", "speed readout changed by the brand pass")
 		check(hud.get_readout().get("drift_visible", false) == true, "drift popup not shown in the brand pass")
-		await cleanup([hud, car])
+		await cleanup([hud, car, race])
 		_end()
 
 
@@ -109,7 +109,7 @@ func test_alone_on_the_road_there_is_no_place_and_no_table() -> void:
 		var shown: bool = (hud.get("_pos_num") as HudText).visible and (hud.get("_pos_total") as HudText).visible
 		check(shown == (rivals == 1), "%d rivals: place shown %s" % [rivals, shown])
 		check((hud.get("_lb_name") as Array)[0].visible == (rivals == 1), "%d rivals: standings row shown wrongly" % rivals)
-		await cleanup([hud, car, other])
+		await cleanup([hud, car, other, race])
 	_end()
 
 
@@ -173,7 +173,7 @@ func test_track_caption_leaves_after_the_start() -> void:
 	await frames(3)
 	check((hud.get("_track_label") as HudText).modulate.a < 0.05 and (hud.get("_pct") as HudText).modulate.a < 0.05, "the track caption leaves after the start")
 	check((hud.get("_lb_name") as Array)[0].modulate.a > 0.95, "the standings stay")
-	await cleanup([hud, car])
+	await cleanup([hud, car, race])
 	_end()
 
 
@@ -213,5 +213,5 @@ func test_race_hud_makes_room_for_the_chase() -> void:
 		chase.clear()
 		await frames(90)
 		check(float(hud.get("_sec_a")) > 0.95, "%s: caption and standings come back after the chase" % tag)
-		await cleanup([hud, chase, car])
+		await cleanup([hud, chase, car, race])
 		_end()
