@@ -528,7 +528,8 @@ static func release_after_race() -> void:
 	MaterialLibrary.clear_cache()
 	Greenery.clear_cache()
 	RailPanels.clear_cache()
-	CarMaterials.clear_cache()
+	# CarMaterials stays: its textures and tyre/carbon materials took the first car of every race 0.2 s to rebuild (load_spread,
+	# 2026-12-15) and are the same for every car; MemoryRelief drops them on an OS memory warning outside a race.
 	CarWheelBatch.clear_cache()
 	CarDrawMerge._cache.clear()
 	TrafficModels._cache.clear()
@@ -717,6 +718,9 @@ func _build_race() -> void:
 		far.name = "FarScenery"
 		_world.add_child(far)
 		far.setup(track, config_used.time_of_day)
+		await _frame_if_spread()  # far scenery and landmarks were one 0.3 s frame
+		if _build_gone():
+			return
 		var landmark := Landmarks.new()
 		landmark.name = "Landmarks"
 		_world.add_child(landmark)
@@ -747,6 +751,7 @@ func _build_race() -> void:
 		dressing.open_both = true  # nor along the cafe row on the land side: the boards hid the shop fronts
 		dressing.open_keep_after_m = 0.0  # Bogaz: the mosque quay right after the start line stays open: a sponsor board stood in the mosque view (score 2026-12-11)
 		dressing.name = "EventDressing"
+		dressing.spread = _spread  # its ray placement and node builds then give physics frames back (the grid hold and countdown cover them)
 		_world.add_child(dressing)
 		dressing.setup(track, config_used.time_of_day)
 	elif not dev_track_used and config_used.track_scene.contains(GalataDistrict.TRACK_KEY):

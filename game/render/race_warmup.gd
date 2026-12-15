@@ -646,6 +646,15 @@ static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Ligh
 	if player == null:
 		return
 	var inv: Transform3D = player.global_transform.affine_inverse()
+	# The rear badge (and merged-body) Decal nodes are not GeometryInstance3D, so the ghost cars never showed them: their
+	# first draw landed in the first frames after GO (hitch_probe: 28 and 38 ms spikes beside the BadgeRear Decal).
+	for n: Node in player.find_children("*", "Decal", true, false):
+		var d: Decal = n as Decal
+		if d == null or not d.is_visible_in_tree():
+			continue
+		var dd: Decal = d.duplicate() as Decal
+		dd.transform = inv * d.global_transform
+		rig.add_child(dd)
 	for l: Light3D in lamps:
 		var dup: Light3D = l.duplicate() as Light3D
 		dup.set_meta("warm_kind", _lamp_kind(l))
