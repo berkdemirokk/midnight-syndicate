@@ -9,6 +9,14 @@ extends PhotoFronts
 const RELIEF: String = "res://world/istanbul_galata/galata_relief.json"
 
 var _last_slots: Array[Dictionary] = []
+var _sun: DirectionalLight3D
+
+
+func setup(track: Track, time_of_day_id: String) -> void:
+	# TimeOfDay sets the sun's shadows when building the track. Increasing quality
+	# mid-race does not rebuild a Low sun, so it can still bleach the wall.
+	_sun = track.find_child("Sun", true, false) as DirectionalLight3D
+	await super.setup(track, time_of_day_id)
 
 
 func _slots(group: Dictionary, width: float, seed_value: int) -> Array[Dictionary]:
@@ -55,6 +63,26 @@ func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) 
 ## washes out the brickwork. Keep street-facing glass and the roofs unchanged.
 func _apply_time() -> void:
 	super._apply_time()
-	var matte := _tod == "day" and Settings.get_preset_id() == "low"
+	_update_end_walls()
+
+
+func _enter_tree() -> void:
+	Settings.changed.connect(_on_settings_changed)
+	if not _facades.is_empty():  # re-entering after a preset change while detached
+		_update_end_walls()
+
+
+func _exit_tree() -> void:
+	Settings.changed.disconnect(_on_settings_changed)
+
+
+func _on_settings_changed(section: String) -> void:
+	if section == Settings.SECTION_GRAPHICS and _tod == "day":
+		_update_end_walls()
+
+
+func _update_end_walls() -> void:
+	var shadowless := is_instance_valid(_sun) and not _sun.shadow_enabled
+	var matte := _tod == "day" and (Settings.get_preset_id() == "low" or shadowless)
 	for facade: ShaderMaterial in _facades:
 		facade.set_shader_parameter("matte_end_walls", matte)

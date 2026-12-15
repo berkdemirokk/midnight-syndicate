@@ -113,6 +113,8 @@ func test_lantern_glow_only_at_sunset_and_night() -> void:
 
 func test_matte_end_walls_only_in_shadowless_galata_day() -> void:
 	var original := Settings.get_preset_id()
+	var autosave := Settings.autosave
+	Settings.autosave = false
 	var rows := GalataFronts.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://world/street_fronts/photo_facade.gdshader")
@@ -125,4 +127,44 @@ func test_matte_end_walls_only_in_shadowless_galata_day() -> void:
 			check(mat.get_shader_parameter("matte_end_walls") == (preset == "low" and hour == "day"),
 					"Galata end wall reflection at %s %s" % [preset, hour])
 	Settings.set_preset(original)
+	Settings.autosave = autosave
 	rows.free()
+
+
+func test_live_preset_switch_updates_galata_without_rebuilding_rows() -> void:
+	var original := Settings.get_preset_id()
+	var autosave := Settings.autosave
+	Settings.autosave = false
+	Settings.set_preset("low")
+	var rows := GalataFronts.new()
+	add(rows)
+	var wall := ShaderMaterial.new()
+	wall.shader = load("res://world/street_fronts/photo_facade.gdshader")
+	rows._facades.append(wall)
+	rows._tod = "day"
+	rows._apply_time()
+	for preset: String in ["low", "high", "low"]:
+		Settings.set_preset(preset)
+		check(wall.get_shader_parameter("matte_end_walls") == (preset == "low"), "live Galata day at " + preset)
+	rows.get_parent().remove_child(rows)
+	Settings.set_preset("high")
+	check(wall.get_shader_parameter("matte_end_walls"), "detached rows still receive graphics changes")
+	add(rows)
+	check(not wall.get_shader_parameter("matte_end_walls"), "reattached rows kept stale Low preset")
+	var sun := DirectionalLight3D.new()
+	rows.add_child(sun)
+	rows._sun = sun
+	sun.shadow_enabled = false
+	Settings.set_preset("low")
+	Settings.set_preset("high")
+	check(wall.get_shader_parameter("matte_end_walls"), "Low-built sun still has no shadows after switching to High")
+	sun.shadow_enabled = true
+	Settings.set_preset("medium")
+	check(not wall.get_shader_parameter("matte_end_walls"), "shadowed wall stayed matte")
+	rows._tod = "night"
+	rows._apply_time()
+	Settings.set_preset("low")
+	check(not wall.get_shader_parameter("matte_end_walls"), "night reflection lost on live switch")
+	rows.free()
+	Settings.set_preset(original)
+	Settings.autosave = autosave
