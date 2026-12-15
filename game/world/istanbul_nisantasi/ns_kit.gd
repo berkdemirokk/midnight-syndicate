@@ -60,7 +60,9 @@ var _imp_near: float = 0.0   ## impostor near discard (m): the LOD1 end less a m
 
 func _ready() -> void:
 	var track: Node = get_parent()
-	if not track.is_node_ready():
+	if track is CityBuilder and (track as CityBuilder).spread_build and not (track as CityBuilder).is_built:
+		await (track as CityBuilder).built  # before the track's deferred helpers: the Taksim dressing reads this kit's meshes
+	elif not track.is_node_ready():
 		await track.ready
 	var kit: Variant = JSON.parse_string(FileAccess.get_file_as_string(kit_json))
 	if not kit is Dictionary or not (kit as Dictionary).has(map_key):

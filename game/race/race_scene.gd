@@ -559,7 +559,15 @@ func _build_race() -> void:
 	await _step("track_load", 0.03)
 	if _build_gone():
 		return
+	var city: CityBuilder = track as CityBuilder
+	if city != null and _spread:
+		city.spread_build = true  # the heavy steps of its _ready run over many frames; the card keeps moving
 	_world.add_child(track)
+	while city != null and not city.is_built:  # a plain build is built when add_child returns
+		_load_progress(lerpf(0.03, 0.72, city.build_progress))
+		await get_tree().process_frame
+		if _build_gone():
+			return
 	await _step("track_ready", 0.72)
 	if _build_gone():
 		return

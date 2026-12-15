@@ -304,11 +304,27 @@ var _signal_state: Array[int] = [-1, -1]  ## colour currently shown per phase, -
 var _soft_mats: Dictionary = {}  ## "steam" / "glow" -> shared ShaderMaterial of the soft street cards
 
 
+signal built  ## the whole track is built (end of _ready, or later when spread_build is on)
+const SLICE_US: int = 25000  ## spread build: work per frame before the next slice (see _slice)
+var is_built: bool = false
+var spread_build: bool = false  ## set by the caller before add_child: the heavy steps run over several frames
+var build_progress: float = 0.0  ## 0..1 over the heavy steps
+var build_steps: Array[Dictionary] = []  ## {step, ms}: wall time of every heavy step (frames given back included)
+var longest_slice_us: int = 0  ## spread build: the longest stretch of work between two frames
+var _build_started_us: int = 0
+var _slice_t0: int = 0
+var _build_aborted: bool = false
+const HELPER_BUDGET_US: int = 30000  ## spread build: helper work per frame, after the build (build_pending)
+var _helper_ledger: Array[Array] = [[-1, 0, 0], [-1, 0, 0]]
+
+
 func _ready() -> void:
 	var t0: int = Time.get_ticks_usec()
 	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
 	if not layout is Dictionary:
 		push_error("CityBuilder: cannot parse " + layout_path)
+		is_built = true  # nothing more will come: whoever waits for the build must not wait for ever
+		built.emit()
 		return
 	var d: Dictionary = layout
 	_geo = get_node("Geometry") as Node3D
@@ -334,25 +350,119 @@ func _ready() -> void:
 	_build_grid()  # Track: collects Grid0..Grid7
 	_build_checkpoints(racing["start_line"], racing["gates"])
 	var n_chunks: int = maxi(1, ceili(lap / chunk_m))
-	var inst: Array = d["instances"]
-	_build_road()
-	_build_buildings(inst, lap)
-	_build_props(inst, lap, n_chunks)
-	_dress_districts(inst, lap, n_chunks)
-	_build_parked_cars(lap)
-	_build_roadside(inst)
-	_build_lights(d["lights"], inst)
-	_build_lamp_pools(d["lights"])
-	_build_facade_wash(d["lights"], inst)
+	_build_started_us = t0
+	_slice_t0 = t0
+	_build_rest(d, d["instances"], lap, n_chunks)  # not awaited: a spread build suspends in here and _ready ends (ready fires); a plain one never suspends
+
+
+## The heavy part of the build, in the order it always had. With spread_build it gives the frame back at every step and
+## whenever SLICE_US of work is used up inside a step (_slice); without it _slice never suspends, so this runs to the end
+## inside _ready exactly as before. Ends with is_built and the built signal.
+func _build_rest(d: Dictionary, inst: Array, lap: float, n_chunks: int) -> void:
+	var steps: Array[Callable] = [
+		_build_road,
+		_build_buildings.bind(inst, lap),
+		_build_props.bind(inst, lap, n_chunks),
+		_dress_districts.bind(inst, lap, n_chunks),
+		_build_parked_cars.bind(lap),
+		_build_roadside.bind(inst),
+		_build_lights.bind(d["lights"], inst),
+		_build_lamp_pools.bind(d["lights"]),
+		_build_facade_wash.bind(d["lights"], inst),
+	]
 	if Settings.get_preset().reflection_probes_enabled:
-		_build_probes(d["reflection_probes"])
-	_build_environment()
-	_apply_time_of_day()
+		steps.append(_build_probes.bind(d["reflection_probes"]))
+	steps.append_array([_build_environment, _apply_time_of_day])
+	build_steps.clear()
+	for i: int in steps.size():
+		var step_t: int = Time.get_ticks_usec()
+		await steps[i].call()  # a step that yields is a coroutine: awaiting a plain one costs nothing
+		if _build_aborted:
+			return
+		build_steps.append({"step": String((steps[i] as Callable).get_method()), "ms": snappedf(float(Time.get_ticks_usec() - step_t) / 1000.0, 0.1)})
+		build_progress = float(i + 1) / float(steps.size())
+		if await _slice(true):
+			return
 	if roadside_near_enabled and not _c_pos.is_empty():
 		roadside_near = RoadsideNear.build_soon(self, Settings.get_preset_id())  # a physics frame later: it measures the kerb and barrier with rays
 	TrackGuard.build_soon(self)  # a physics frame later, once the colliders above are in the space: one smooth wall in front of every seam and building box
-	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	load_time_ms = float(Time.get_ticks_usec() - _build_started_us) / 1000.0
 	stats["load_time_ms"] = load_time_ms
+	is_built = true
+	built.emit()
+
+
+## Spread build: true when the build must stop (the node left the tree). Yields one frame when `force` or when the frame
+## budget is used up; never suspends in a plain build. `if await _slice(): return` in a loop is the whole protocol.
+func _slice(force: bool = false) -> bool:
+	if not spread_build:
+		return false
+	if not is_inside_tree():
+		_build_aborted = true
+		return true
+	if not force and Time.get_ticks_usec() - _slice_t0 < SLICE_US:
+		return false
+	var long_us: int = Time.get_ticks_usec() - _slice_t0
+	if long_us > longest_slice_us:
+		longest_slice_us = long_us
+	await get_tree().process_frame
+	if not is_inside_tree():
+		_build_aborted = true
+		return true
+	_slice_t0 = Time.get_ticks_usec()
+	return false
+
+
+## True while a helper node under a spread-built track must not start its build yet: the track is not built, or this frame's
+## helper work already used HELPER_BUDGET_US (the helpers of a track take 20 to 3000 ms each: they get a frame of their own
+## and the next one waits). A helper that ray-casts into the track's colliders on its first physics frame starts with
+## `if CityBuilder.build_pending(self): return`. Always false for a plain build.
+static func build_pending(node: Node) -> bool:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build:
+		return false
+	return not track.is_built or track._over_budget(Engine.get_physics_frames(), 0)
+
+
+## For a helper node under a track (dressing, crowd, tram...): runs `fn` once the track's build is complete. A spread
+## build waits for `built`, then for a frame with helper budget left, in the order the helpers asked; a plain one is
+## complete by the time a deferred call runs, so it stays call_deferred as before.
+static func after_built(node: Node, fn: Callable) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track != null and track.spread_build and not track.is_built:
+		_call_when_due(track, fn)  # a coroutine, not awaited
+	else:
+		fn.call_deferred()
+
+
+static func _call_when_due(track: CityBuilder, fn: Callable) -> void:
+	await when_due(track)
+	if is_instance_valid(track) and track.is_inside_tree() and is_instance_valid(fn.get_object()):
+		fn.call()
+
+
+## Coroutine: returns when the track is built, a frame later (the nodes that build at once on `built` go first) and with
+## helper budget left in that frame (see build_pending).
+static func when_due(track: CityBuilder) -> void:
+	if not track.is_built:
+		await track.built
+	if is_instance_valid(track) and track.is_inside_tree():
+		await track.get_tree().process_frame
+	while is_instance_valid(track) and track.is_inside_tree() and track._over_budget(Engine.get_process_frames(), 1):
+		await track.get_tree().process_frame
+
+
+## Helper ledger of one frame (kind 0 physics frames, 1 process frames): the time since the previous ask is charged to the
+## helper that ran in between. True once the frame's helpers used up HELPER_BUDGET_US.
+func _over_budget(frame: int, kind: int) -> bool:
+	var now: int = Time.get_ticks_usec()
+	var led: Array = _helper_ledger[kind]
+	if int(led[0]) != frame:
+		led = [frame, 0, now]
+	else:
+		led = [frame, int(led[1]) + now - int(led[2]), now]
+	_helper_ledger[kind] = led
+	return int(led[1]) >= HELPER_BUDGET_US
 
 
 ## LOD distances and parked-car count this track builds with, by property name (call it before _ready(), which writes
@@ -432,10 +542,16 @@ func _build_checkpoints(start: Dictionary, gates: Array) -> void:
 func _build_road() -> void:
 	var road: Node3D = _scene(road_glb).instantiate() as Node3D
 	road.name = "Road"
+	if await _slice():
+		return
 	stats["road_surfaces"] = MaterialLibrary.apply(road)
+	if await _slice():
+		return
 	stats["road_ao_surfaces"] = MaterialLibrary.bind_road_ao(road, road_glb.get_basename() + "_ao.png" if road_ao else "",
 		road_glb.get_basename() + "_ao_world" if road_ao else "")
 	stats["road_ao_world"] = road_ao and MaterialLibrary.road_ao_world_rect(road_glb.get_basename() + "_ao_world", road).z > 0.0
+	if await _slice():
+		return
 	if road_glb.get_file() == BOGAZ_ROAD:
 		stats["kerb_walls_lowered"] = _lower_land_barrier(road)
 	# The "ground" plane collider sits at about -0.3 m, above the underpass approach where the road drops below it,
@@ -599,6 +715,8 @@ func _build_buildings(inst: Array, lap: float) -> void:
 			_solid.append(_box_entry(_rel_xf(root, self) * Transform3D(Basis(), box_centre), colliders[asset]["size"] as Vector3))
 		stats["first_row"] = int(stats["first_row"]) + 1
 		_collect_crown(d, xf)
+		if await _slice():
+			return
 	_emit_far_lod(first)
 	_emit_crowns(first)
 	for bucket: String in lod2_xfs.keys():
@@ -708,6 +826,8 @@ func _emit_far_lod(first: Node3D) -> void:
 
 
 func _process(_delta: float) -> void:
+	if spread_build and not is_built:
+		return
 	if not _signal_lens.is_empty():
 		_update_signals()
 	var now: int = Time.get_ticks_msec()  # wall clock: the draw_breakdown freeze sets time_scale 0
@@ -976,6 +1096,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 	var buckets: Dictionary = {}
 	var kept_signs: Array[Dictionary] = []
 	for v: Variant in inst:
+		if await _slice():
+			return
 		var d: Dictionary = v
 		if String(d["kind"]) != "prop":
 			continue
@@ -1016,6 +1138,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 		if shapes.is_empty() and String(b["file"]).contains("railing"):
 			shapes = [_box_shape_of(near["meshes"])]  # the quay railings ship without a collider
 		_add_prop_colliders(shapes, xfs, int(b["chunk"]))
+		if await _slice():
+			return
 
 
 ## Mesh children of one prop group (one file, chunk and category): a near MultiMesh per mesh and a far LOD1 band
@@ -2140,14 +2264,22 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		lights.append({"type": String(d["type"]), "pos": p, "range": rng, "src": d})
 	lights.append_array(_wall_wash_lights(inst))
 	lights.append_array(_floodlights(inst))
+	if await _slice():
+		return
 	_split_over_budget(lights)
+	if await _slice():
+		return
 	var vols: Dictionary = _budget_volumes()
+	if await _slice():
+		return
 	light_volumes = vols["aabbs"]
 	light_volumes_hard = []
 	for i: int in light_volumes.size():
 		if not bool(vols["soft"][i]):
 			light_volumes_hard.append(light_volumes[i])
 	var report: Dictionary = CityLights.budget(lights, light_volumes, vols["names"], vols["soft"])
+	if await _slice():
+		return
 	var keep: Array = report["keep"]
 	light_report = {"dropped": report["dropped"], "worst_all": report["worst_all"], "worst_kept": report["worst_kept"],
 		"over_volumes": report["over_volumes"], "soft_over": report["soft_over"], "volumes": light_volumes.size(), "log": report["log"]}
@@ -2197,6 +2329,8 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		light.distance_fade_length = light_fade_length_m
 		_lighting.add_child(light)
 		stats["lights"] = int(stats["lights"]) + 1
+		if await _slice():
+			return
 
 
 ## Baked lamp pools for the presets without the planar road mirror (Low, Medium): the night road under a lamp that lost its spot
