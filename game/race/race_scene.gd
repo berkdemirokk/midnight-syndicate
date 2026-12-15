@@ -458,6 +458,16 @@ static func release_after_race() -> void:
 	release_track_caches_for("")
 
 
+## release_after_race() once the race scene that left is really freed (Router frees it at the end of a later frame than
+## the one it left in). Static: the scene itself is gone by the time this resumes.
+static func _release_when_freed(tree: SceneTree, scene: WeakRef) -> void:
+	await tree.process_frame
+	while scene.get_ref() != null:
+		await tree.process_frame
+	if not tree.current_scene is RaceScene:
+		release_after_race()
+
+
 ## Drops the loading screen's preloaded track (the static handover) when it is not going to be used.
 static func release_preloaded_track() -> void:
 	preloaded_track = null
@@ -1347,14 +1357,13 @@ func _exit_tree() -> void:
 	if config_used != null:
 		CarWheelBatch.clear_cache()
 		if release_on_exit:
-			# leaving the race: the track's textures go with it, one frame later, once the race's own nodes are freed (cleared
-			# while they were still exiting, the caches dropped materials their instances still listed: engine errors in CI),
-			# and not when that frame already builds the next race (Router.reload): it keeps the caches as a retry does
+			# leaving the race: the track's textures go with it once this scene is freed, not before (cleared while its nodes
+			# still existed, a material's last reference was a node being freed, and the renderer met the freed material while
+			# it freed that node's instance: engine errors in CI); and not when the next race is already the current scene
+			# (Router.reload), which keeps the caches the way an in-scene retry does
 			var tree: SceneTree = get_tree()
 			if tree != null:
-				tree.process_frame.connect(func() -> void:
-					if not tree.current_scene is RaceScene:
-						release_after_race(), CONNECT_ONE_SHOT)
+				_release_when_freed(tree, weakref(self))
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 
