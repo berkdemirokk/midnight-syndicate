@@ -4,6 +4,7 @@ extends "res://devtools/capture_scenario.gd"
 ## evidence/screens/race_camera_footage/<view>/f_0000.jpg, plus frames.csv (race time, speed, camera pose per frame).
 ## --car=<catalog id> races another car than the Kagero, --footage=<s> after GO (default 19), --every=<n> keeps every nth frame.
 ## --cycle_at=<s after GO> presses the camera button five times there (a full cycle back to the same view): the view-name label shows on the frames after it.
+## --mixed-grid uses the career rival pool instead of an identical grid.
 ## Force the view with --camview=near (chase) or --camview=bumper (hood/bumper); use --size=1280x720.
 ## Encode: ffmpeg -framerate 30 -i f_%04d.jpg -c:v libx264 -crf 24 -pix_fmt yuv420p out.mp4
 
@@ -42,6 +43,7 @@ func run() -> void:
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
+	cfg.rival_mix = "--mixed-grid" in OS.get_cmdline_user_args()
 	cfg.laps = 2
 	cfg.opponent_count = 3
 	cfg.track_scene = CITY_SCENE

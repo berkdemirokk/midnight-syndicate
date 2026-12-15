@@ -1440,7 +1440,10 @@ func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, 
 	if _bank_tw != null and _bank_tw.is_valid():
 		_bank_tw.kill()
 	_bank_tw = create_tween()
-	_bank_tw.tween_property(_bank_label, "modulate", Color(1.0, 1.0, 1.0, 0.0), BANK_FLASH_S)
+	# Keep the backing plate opaque long enough to read over bright skies.
+	_bank_tw.tween_property(_bank_label, "modulate", Color.WHITE, BANK_FLASH_S * 0.15)
+	_bank_tw.tween_interval(BANK_FLASH_S * 0.60)
+	_bank_tw.tween_property(_bank_label, "modulate:a", 0.0, BANK_FLASH_S * 0.25)
 
 
 func _on_countdown_tick(seconds_left: int) -> void:

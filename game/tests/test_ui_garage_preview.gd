@@ -51,9 +51,12 @@ func test_bars_rank_the_roster_by_real_performance() -> void:
 		var t100: float = float(SpecSheet.data()[id]["t100"])
 		var shown: float = float(GarageStats.values(spec, none)["accel"])
 		check(absf(shown - 100.0 / 3.6 / t100) < 0.01, "%s acceleration number is its measured 0-100 average (%.2f)" % [id, shown])
-	for pair: Array in [["kestrel_vanta", "noctra_sable"], ["kestrel_vanta", "bosfor_serce"], ["bosfor_yildirim", "kestrel_vanta"], ["noctra_sable", "atmaca_modified"]]:
+	for pair: Array in [["kestrel_vanta", "noctra_sable"], ["kestrel_vanta", "bosfor_serce"], ["bosfor_yildirim", "kestrel_vanta"]]:
 		check(float(bars[pair[0]]["accel"]) > float(bars[pair[1]]["accel"]), "%s accel bar beats %s" % pair)
 		check(float(bars[pair[0]]["nitro"]) > float(bars[pair[1]]["nitro"]), "%s nitro bar beats %s" % pair)
+	# The modified Atmaca reaches 100 in 4.77 s versus 4.83 s, but the Sable gains more speed on a full tank.
+	check(float(bars["atmaca_modified"]["accel"]) > float(bars["noctra_sable"]["accel"]), "modified Atmaca accelerates faster than Sable")
+	check(float(bars["noctra_sable"]["nitro"]) > float(bars["atmaca_modified"]["nitro"]), "Sable nitro beats modified Atmaca")
 	check(float(bars["bosfor_yildirim"]["speed"]) - float(bars["bosfor_serce"]["speed"]) > 0.4, "a hypercar's speed bar is far longer than a hatch's")
 	for id: String in bars:
 		for s: String in ["speed", "accel", "handling", "nitro"]:

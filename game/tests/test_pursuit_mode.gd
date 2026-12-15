@@ -257,6 +257,15 @@ func _place_police(scene: RaceScene, car: ArcadeCar, behind_m: float) -> void:
 	car.global_transform = Transform3D(Basis.looking_at(scene.track.get_tangent_at(s), Vector3.UP), scene.track.get_point_at(s) + Vector3(0.0, PursuitMode.SPAWN_HEIGHT_M, 0.0))
 
 
+## The dev circuit bends behind the grid. Escape uses straight-line distance, while
+## culling uses track progress. Keep the pursuer on the road and inside the cull limit.
+func _place_for_escape(scene: RaceScene, car: ArcadeCar) -> void:
+	_place_police(scene, car, 247.0)
+	var gap: float = car.global_position.distance_to(scene.player.global_position)
+	metric("escape_gap_m", gap)
+	check(gap >= PursuitState.ESCAPE_DISTANCE_M, "escape setup too close: %.2f m" % gap)
+
+
 func test_no_false_escape_on_go() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
@@ -362,7 +371,7 @@ func test_escape_pays_cash() -> void:
 		pm.step(STEP_S)
 	check(pm.state.phase == PursuitState.Phase.CHASE, "chase should run before the escape, phase %d" % pm.state.phase)
 	# Then the police fall back out of range: cooldown, and 12 s later the escape.
-	_place_police(scene, pm.police[0], 200.0)
+	_place_for_escape(scene, pm.police[0])
 	var cash_before: int = GameState.get_cash()
 	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
@@ -393,7 +402,7 @@ func test_chase_hud_leaves_the_screen_after_the_escape() -> void:
 	for i: int in 60:
 		pm.step(STEP_S)
 	check(hud.is_on(), "the chase HUD is up during the chase")
-	_place_police(scene, pm.police[0], 200.0)
+	_place_for_escape(scene, pm.police[0])
 	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
@@ -428,7 +437,7 @@ func test_police_leave_after_an_escape() -> void:
 	var car: ArcadeCar = pm.police[0]
 	for i: int in 60:
 		pm.step(STEP_S)
-	_place_police(scene, car, 200.0)
+	_place_for_escape(scene, car)
 	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
@@ -436,7 +445,7 @@ func test_police_leave_after_an_escape() -> void:
 	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 12 s should escape, phase %d" % pm.state.phase)
 	check(pm.police.size() == 1, "the escape itself removes nothing, got %d" % pm.police.size())
 	pm._physics_process(STEP_S)
-	check(pm.police.is_empty(), "a police car 200 m behind the player must leave after the escape, %d left" % pm.police.size())
+	check(pm.police.is_empty(), "a police car 247 m behind the player must leave after the escape, %d left" % pm.police.size())
 	check(car.is_queued_for_deletion(), "the police car that left must be freed, not left on the road")
 	await cleanup([scene])
 	_restore_profile(old)
@@ -501,7 +510,7 @@ func test_survive_event_reads_escaped_when_the_police_are_lost() -> void:
 	pm.top_up()
 	for i: int in 60:
 		pm.step(STEP_S)
-	_place_police(scene, pm.police[0], 200.0)
+	_place_for_escape(scene, pm.police[0])
 	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:

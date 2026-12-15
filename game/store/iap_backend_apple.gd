@@ -66,7 +66,7 @@ static func map_event(e: Dictionary) -> Dictionary:
 		var descs: Array = _arr(e.get("descriptions"))
 		for i: int in ids.size():
 			items[str(ids[i])] = {
-				"price": str(prices[i]) if i < prices.size() else "",
+				"price": prices[i] if i < prices.size() and prices[i] is String else "",
 				"title": str(titles[i]) if i < titles.size() else "",
 				"desc": str(descs[i]) if i < descs.size() else ""}
 		return {"type": "products", "result": "ok", "items": items, "error": ""}

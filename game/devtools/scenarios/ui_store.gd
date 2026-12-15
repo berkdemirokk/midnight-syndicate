@@ -9,7 +9,7 @@ const GARAGE: String = "res://ui/garage/garage.tscn"
 const TEMP_SAVE: String = "user://capture_ui_store_save.json"
 const SETTLE_FRAMES: int = 20
 const DESKTOP: Vector2i = Vector2i(1920, 1080)
-const PHONE: Vector2i = Vector2i(2796, 1290)
+const PHONE: Vector2i = Vector2i(2556, 1179)
 const PACK_CAR: String = "kestrel_revenant"
 
 
@@ -21,10 +21,15 @@ func run() -> void:
 	IAPService.enabled = true
 	if IAPService.backend == null:
 		IAPService.use_backend(IapBackendMock.new())
-	await _states("desktop", DESKTOP)
-	MSTheme.set_phone(true)
-	await _states("iphone", PHONE)
-	await _garage()
+	# --store-layout captures only the matching render profile, without the garage.
+	var focused: bool = OS.get_cmdline_user_args().has("--store-layout")
+	if not focused or not GraphicsPreset.is_phone_profile():
+		await _states("desktop", DESKTOP)
+	if not focused or GraphicsPreset.is_phone_profile():
+		MSTheme.set_phone(true)
+		await _states("iphone", PHONE)
+	if not focused:
+		await _garage()
 	MSTheme.set_phone(false)
 	IAPService.enabled = IAPService.PURCHASES_ENABLED
 	_set_lang("en")
@@ -54,6 +59,17 @@ func _states(prefix: String, size: Vector2i) -> void:
 	_set_lang("tr")
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_loaded_tr" % prefix)
+	GameState.own_car("noctra_azure")
+	IAPService.refresh_products()
+	var items: Dictionary = mock.events[0]["items"]
+	items.erase(IapCatalog.product_id("starter_pack"))
+	items[IapCatalog.product_id("premium_car_collection")]["price"] = "₺129,99"
+	IAPService.pump()
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_partial_tr" % prefix)
+	GameState.own_car("kestrel_apex")
+	(menu as StoreMenu)._retry_btn.pressed.emit()
+	IAPService.pump()
 	_set_lang("en")
 	for sku: String in ["starter_pack", "legendary_collection", "vip_collection"]:
 		IAPService.buy(sku)

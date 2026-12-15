@@ -68,7 +68,7 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 ## contact loses speed, like a real barrier. The delay also keeps the first impact (and its spin) untouched.
 const GUARD_SCRUB_DELAY_S: float = 0.15  ## s of continuous guard contact before the scrub starts; 0.25 until 2026-12-14
 const GUARD_SCRUB_FULL_MS: float = 20.0  ## below this speed along the wall the scrub fades out: it slows a car, it never holds one on the wall
-const GUARD_STEER_KEEP: float = 0.15  ## player car standing at the guard: share of the steer angle left when the pad points into the wall, full again at GUARD_SCRUB_FULL_MS. Front wheels at full lock into the wall ate nearly all the drive of the 240 km/h starter: it crept along at 12 km/h (CI, 2026-12-15)
+const GUARD_STEER_KEEP: float = 0.08  ## player car standing at the guard: share of the steer angle left when the pad points into the wall, full again at GUARD_SCRUB_FULL_MS. Front wheels at full lock into the wall ate nearly all the drive of the 240 km/h starter: it crept along at 12 km/h (CI, 2026-12-15)
 ## Player car: riding the wall costs speed by time, whatever the load on it. Until 2026-12-15 a car with nobody at the wheel
 ## leaned on the guard for 33 s of a 54 s race and won it. It grows in over GUARD_RIDE_FULL_S, so a touch costs next to
 ## nothing and a held ride settles near 90 km/h; it fades out below GUARD_RIDE_FROM_MS, so it never holds a car on the wall.
@@ -408,7 +408,7 @@ func _physics_process(delta: float) -> void:
 	if _contact_t <= 0.0:
 		_guard_side = 0.0
 	elif drift_servo and steer_target * _guard_side > 0.0:
-		steer_target *= lerpf(GUARD_STEER_KEEP, 1.0, clampf(speed_ms / GUARD_SCRUB_FULL_MS, 0.0, 1.0))
+		steer_target *= lerpf(GUARD_STEER_KEEP, 1.0, smoothstep(3.0, GUARD_SCRUB_FULL_MS, speed_ms))
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
 		steer_rate = spec.steer_return_speed  # centring is quicker than turn-in

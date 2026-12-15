@@ -101,7 +101,7 @@ func test_drift_reward_uses_the_star_tier() -> void:
 func test_elimination_reward_uses_the_place() -> void:
 	var old: Dictionary = _open_temp_profile()
 	var r: Dictionary = GameState.record_result("elim_wharf", 100.0, 4)
-	check(int(r.get("cash", 0)) == 2200, "4th place cash = 880 x 2.5, got %s" % str(r.get("cash")))
+	check(int(r.get("cash", 0)) == roundi(880.0 * pow(2.5, GameState.CASH_MULT_POWER)), "4th place cash = 880 x 2.5^CASH_MULT_POWER, got %s" % str(r.get("cash")))
 	check(GameState.best_time("elim_wharf") == 0.0 and not bool(r.get("new_best", true)), "an early elimination is not a best time")
 	_restore_profile(old)
 

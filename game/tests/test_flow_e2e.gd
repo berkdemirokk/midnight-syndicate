@@ -33,11 +33,23 @@ class FlowLogger extends Logger:
 
 ## The current scene once it is the scene at path and Router is done switching, else null after max_frames.
 func _wait_scene(path: String, max_frames: int = SCENE_MAX_FRAMES) -> Node:
+	var started_ms: int = Time.get_ticks_msec()
 	for i: int in max_frames:
 		var cur: Node = tree.current_scene
 		if cur != null and cur.is_inside_tree() and cur.scene_file_path == path and not Router._busy:
+			if path == RACE:
+				metric("handover_ms", Time.get_ticks_msec() - started_ms)
 			return cur
+		# Fixed FPS can consume 1200 simulated ticks in 25 ms. Let real disk workers
+		# progress while the card is visible, without skipping the handover or adding frames.
+		if path == RACE and cur is LoadingScreen:
+			OS.delay_msec(1)
 		await tree.physics_frame
+	var card := tree.current_scene as LoadingScreen
+	if card != null:
+		metric("timeout_ms", Time.get_ticks_msec() - started_ms)
+		var track: int = ResourceLoader.load_threaded_get_status(card._track_path) if not card._track_path.is_empty() else -1
+		print("Loading timeout ms=%d busy=%s target=%d track=%d" % [Time.get_ticks_msec() - started_ms, Router._busy, ResourceLoader.load_threaded_get_status(card._target), track])
 	return null
 
 

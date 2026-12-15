@@ -40,7 +40,7 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 ## drift_harbour 870 / 922, drift_bogaz 1526 / 1429, taksim_drift 331 / 332, yildirim_okul_drift 311 / 240, stuck 0 in all eight; the
 ## drift_harbour probe (0/300/1000/3000 bodies x skills 0.96/0.97/0.98) 909-998, stuck 0. The other rows are variants, not probed as fully.
 const DRIFT_TECHNIQUES: Array = [
-	[26.0, 5.0, 2.5, 0.5, 0.6],
+	[26.0, 5.0, 3.0, 0.5, 0.6],  # Exit half a metre earlier to avoid rail contact under different Jolt contact orders.
 	[26.0, 5.0, 2.5, 0.7, 0.8],
 	[24.0, 5.0, 2.5, 0.5, 0.8],
 	[28.0, 5.0, 2.5, 0.5, 0.6],

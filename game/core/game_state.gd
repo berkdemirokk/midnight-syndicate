@@ -143,22 +143,31 @@ func iap_owns(sku: String) -> bool:
 	return ((profile["iap"] as Dictionary)["products"] as Array).has(sku)
 
 
+func iap_has_transaction(transaction_id: String) -> bool:
+	return not transaction_id.is_empty() and ((profile["iap"] as Dictionary)["tx"] as Array).has(transaction_id)
+
+
 ## Saves the product and the transaction id in one write. False (nothing written) when the transaction id was
 ## already seen: a store that repeats an event cannot grant twice. An empty id is never a duplicate.
 func iap_record(sku: String, transaction_id: String) -> bool:
-	if not IapCatalog.is_known(sku):
+	if not IapCatalog.is_known(sku) or iap_has_transaction(transaction_id):
 		return false
-	var iap: Dictionary = profile["iap"]
+	var previous: Dictionary = profile["iap"]
+	var iap: Dictionary = previous.duplicate(true)
 	var tx: Array = iap["tx"]
-	if not transaction_id.is_empty() and tx.has(transaction_id):
-		return false
 	if not transaction_id.is_empty():
 		tx.append(transaction_id)
 		if tx.size() > IapCatalog.TX_KEEP:
 			iap["tx"] = tx.slice(tx.size() - IapCatalog.TX_KEEP)
 	if not (iap["products"] as Array).has(sku):
 		(iap["products"] as Array).append(sku)
-	_commit()
+	# Publish only durable entitlements. Listeners can grant cars and trigger nested saves.
+	profile["iap"] = iap
+	if not save_profile():
+		profile["iap"] = previous
+		save_failed.emit()
+		return false
+	profile_changed.emit()
 	return true
 
 
@@ -719,12 +728,15 @@ func _load_from_disk() -> Dictionary:
 	return default_profile()
 
 
-## Returns the parsed dictionary, or null when the file is missing or not a JSON object.
+## An empty object has no profile fields and must never replace a readable backup.
 func _read_file(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return parsed if parsed is Dictionary else null
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	var parsed: Variant = json.data
+	return parsed if parsed is Dictionary and not parsed.is_empty() else null
 
 
 ## Migrates old saves, then rebuilds every field with type checks and clamps.

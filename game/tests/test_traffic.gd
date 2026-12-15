@@ -161,8 +161,8 @@ func test_push_on_contact_and_follow() -> void:
 	driver.enabled = false
 	# A parked-speed lead car in the lane with a race car rolling up from behind: the lead keeps a gap and lights its brakes.
 	var s0: float = 600.0
+	c.cruise = 6.0  # place() initializes the actual velocity from cruise.
 	c.place(city, s0)
-	c.cruise = 6.0
 	var rp: Vector3 = city.get_point_at(s0 - 14.0)
 	var t0: Vector3 = city.get_tangent_at(s0 - 14.0)
 	racer.reset_to(Transform3D(Basis.looking_at(t0, Vector3.UP), rp + Vector3(-t0.z, 0.0, t0.x) * c.lat + Vector3.UP * 0.47))

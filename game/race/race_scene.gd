@@ -885,7 +885,8 @@ static var _cached_track: String = ""
 
 
 static func release_track_caches_for(track_scene: String) -> void:
-	if _cached_track != "" and _cached_track != track_scene:
+	# Direct scene previews can populate caches before a race has registered a track.
+	if track_scene.is_empty() or _cached_track != track_scene:
 		MaterialLibrary.clear_cache()
 		Greenery.clear_cache()
 		RailPanels.clear_cache()
@@ -956,7 +957,14 @@ func _spawn_cars() -> void:
 	var opponents: int = 0 if config_used.net_hold_grid else clampi(config_used.opponent_count, 0, MAX_OPPONENTS)  ## net: remote players are spawned by NetRaceGlue
 	var rivals: Array[Dictionary] = []
 	if config_used.rival_mix:
-		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, CarCatalog.race_car_id())
+		# A loaner or showcase can differ from the selected garage car. Exclude the car on the grid.
+		var grid_id: String = CarCatalog.race_car_id()
+		for entry: Dictionary in CarCatalog.cars:
+			var id: String = str(entry["id"])
+			if CarCatalog.scene_path(id) == config_used.car_scene:
+				grid_id = id
+				break
+		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, grid_id)
 	var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id) if not config_used.boss_rival_key.is_empty() else {}
 	var worn: Array[Color] = [_player_paint()]
 	for i: int in opponents:

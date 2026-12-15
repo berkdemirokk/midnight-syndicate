@@ -109,6 +109,8 @@ func warm(paths: Array, delay_s: float = 0.6) -> void:
 		return
 	var gen: int = _warm_gen
 	await get_tree().create_timer(delay_s).timeout
+	if gen != _warm_gen:
+		return  # The player already left the menu. Do not compete with the track load.
 	var todo: Array[String] = []
 	for p: Variant in paths:
 		var path: String = str(p)

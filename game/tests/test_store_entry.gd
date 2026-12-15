@@ -32,6 +32,7 @@ func test_one_store_button_only_with_a_store() -> void:
 			check(shops == (1 if with_store else 0), "main menu (%s, store %s): %d shop buttons" % ["phone" if phone else "desktop", with_store, shops])
 			await cleanup([menu])
 		MSTheme.set_phone(false)
+	await _check_store_cards()
 	# No other screen can start a purchase.
 	for path: String in ["res://ui/garage/garage_hud.gd", "res://ui/garage/garage.gd", "res://ui/menus/results_screen.gd", "res://ui/menus/pause_menu.gd", "res://ui/menus/event_select.gd", "res://ui/menus/settings_menu.gd"]:
 		var src: String = FileAccess.get_file_as_string(path)
@@ -44,3 +45,40 @@ func test_one_store_button_only_with_a_store() -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	GameState.open_profile(str(saved["path"]))
+
+
+func _check_store_cards() -> void:
+	var mock := IapBackendMock.new()
+	IAPService.use_backend(mock, true)
+	var items: Dictionary = mock.events[0]["items"]
+	items.erase(IapCatalog.product_id("starter_pack"))
+	items[IapCatalog.product_id("premium_car_collection")]["price"] = "₺129,99"
+	IAPService.pump()
+	GameState.own_car("noctra_azure")
+	var menu := add(StoreMenu.new()) as StoreMenu
+	await frames(3)
+	var starter: Dictionary = menu._cards["starter_pack"]
+	var premium: Dictionary = menu._cards["premium_car_collection"]
+	check(menu._retry_btn.is_visible_in_tree(), "partial catalog offers retry")
+	check(not starter.buy.visible and not starter.price.visible, "missing SKU has no price or purchase action")
+	check(starter.owned.visible and starter.owned.text == I18n.t("store.unavailable"), "missing price is explained on the card")
+	check(premium.price.text == "₺129,99" and not premium.buy.disabled, "localized price remains available")
+	var earned: String = I18n.t("store.car_open") % menu._car_name("noctra_azure")
+	check(premium.extra.text.contains(earned), "individually earned car marked before purchase")
+	GameState.own_car("kestrel_apex")
+	menu._retry_btn.pressed.emit()
+	check(not premium.price.visible, "refresh hides stale prices")
+	IAPService.pump()
+	check(not menu._banner.visible and starter.buy.visible and not starter.buy.disabled, "retry restores missing product")
+	check(premium.owned.visible and not premium.buy.visible and not premium.price.visible, "all cars earned hides purchase")
+	menu._restore_btn.pressed.emit()
+	check(menu._restore_btn.disabled and starter.buy.disabled, "restore locks actions immediately")
+	var completion: Dictionary = mock.events.pop_back()
+	IAPService.busy_since_ms -= IAPService.PURCHASE_TIMEOUT_MS + 1
+	IAPService.pump()
+	check(menu._restore_btn.disabled and not starter.buy.disabled, "timeout unlocks only purchases until restore ends")
+	check(menu._message_key == "store.restore_timeout", "explain how to recover when restore is locked")
+	mock.events.append(completion)
+	IAPService.pump()
+	check(not menu._restore_btn.disabled, "late completion unlocks restore")
+	await cleanup([menu])

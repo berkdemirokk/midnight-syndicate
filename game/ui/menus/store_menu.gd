@@ -69,7 +69,7 @@ func _build() -> void:
 	margin.add_theme_constant_override("margin_bottom", int(ins.w + MSTheme.px(MSTheme.SP_M)))
 	add_child(margin)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S if MSTheme.phone else MSTheme.SP_M))
 	margin.add_child(col)
 
 	# quiet status banner: loading, offline or the last purchase outcome, with RETRY beside it when offline
@@ -113,7 +113,7 @@ func _build() -> void:
 	var links := HBoxContainer.new()
 	links.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
 	col.add_child(links)
-	_restore_btn = _link(IAPService.restore)
+	_restore_btn = _link(_on_restore)
 	links.add_child(_restore_btn)
 	_terms_btn = _link(OS.shell_open.bind(TERMS_URL))
 	links.add_child(_terms_btn)
@@ -161,7 +161,7 @@ func _build_card(sku: String) -> Control:
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	card.add_child(left)
-	var name_l: Label = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_TITLE), MSTheme.TEXT)
+	var name_l: Label = MSTheme.make_label("", "display", MSTheme.px(MSTheme.TYPE_HEADING if MSTheme.phone else MSTheme.TYPE_TITLE), MSTheme.TEXT)
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	name_l.custom_minimum_size.x = MSTheme.px(240.0)
 	left.add_child(name_l)
@@ -197,15 +197,18 @@ func _build_card(sku: String) -> Control:
 
 ## Repaints every state-dependent text and button from IAPService. Called on every store signal and language change.
 func _refresh() -> void:
+	_back_btn.text = I18n.t("common.back")
 	_title.text = I18n.t("store.title")
 	_vip.text = ("★ " + I18n.t("store.vip_badge")) if IAPService.has_vip() else ""
 	_footer.text = I18n.t("store.footer")
 	_restore_btn.text = I18n.t("store.restore")
-	_restore_btn.disabled = IAPService.restoring or not IAPService.busy_sku.is_empty() or IAPService.backend == null
+	_restore_btn.disabled = not IAPService.can_restore()
 	_terms_btn.text = I18n.t("store.terms")
 	_privacy_btn.text = I18n.t("settings.privacy")
 	_retry_btn.text = I18n.t("store.retry")
-	_retry_btn.visible = IAPService.status == "error" or IAPService.status == "unavailable"
+	_retry_btn.visible = IAPService.status == "error" or IAPService.status == "unavailable" \
+			or (IAPService.status == "ready" and IAPService.has_missing_products())
+	_retry_btn.disabled = IAPService.restoring or not IAPService.busy_sku.is_empty()
 	for sku: String in _cards:
 		_refresh_card(sku)
 	_status.text = _status_text()
@@ -218,15 +221,15 @@ func _refresh_card(sku: String) -> void:
 	(c["name"] as Label).text = I18n.t(str(def["title"]))
 	(c["desc"] as Label).text = I18n.t(str(def["desc"]))
 	(c["extra"] as Label).text = _contents_text(sku)
-	var owned: bool = IAPService.is_owned(sku)
+	var owned: bool = IAPService.has_all_contents(sku)
 	var pending: bool = IAPService.pending_skus.has(sku)
 	var price: String = IAPService.price_text(sku)
 	var price_l: Label = c["price"]
-	var offline: bool = IAPService.status == "error" or IAPService.status == "unavailable"
-	price_l.text = "" if owned or offline else (price if not price.is_empty() else I18n.t("store.price_wait"))
-	price_l.visible = not owned and not offline  # an old price is not shown while the store cannot sell
+	var priced: bool = not owned and IAPService.status == "ready" and not price.strip_edges().is_empty()
+	price_l.text = price if priced else ""
+	price_l.visible = priced
 	var buy: Button = c["buy"]
-	buy.visible = not owned and not offline
+	buy.visible = priced
 	if pending:
 		buy.text = I18n.t("store.pending")
 	elif IAPService.busy_sku == sku:
@@ -235,20 +238,17 @@ func _refresh_card(sku: String) -> void:
 		buy.text = I18n.t("store.buy")
 	buy.disabled = not IAPService.can_buy(sku)
 	var owned_l: Label = c["owned"]
-	owned_l.visible = owned
-	owned_l.text = "✓ " + I18n.t("store.owned")
+	owned_l.visible = owned or (not priced and IAPService.status == "ready")
+	owned_l.add_theme_color_override("font_color", MSTheme.GO if owned else MSTheme.TITANIUM)
+	owned_l.text = "✓ " + I18n.t("store.owned") if owned else I18n.t("store.unavailable")
 
 
 func _contents_text(sku: String) -> String:
 	var parts: PackedStringArray = []
 	var cars: Array = IapCatalog.cars_of(sku)
 	for id: Variant in cars:
-		parts.append(I18n.t("store.car_open") % _car_name(str(id)) if IAPService.is_owned(sku) else _car_name(str(id)))
-	var paints: Array = IapCatalog.paints_of(sku)
-	if not paints.is_empty():
-		parts.append(I18n.t("store.paints_count") % paints.size())
-	return "
-".join(parts)
+		parts.append(I18n.t("store.car_open") % _car_name(str(id)) if GameState.has_car(str(id)) else _car_name(str(id)))
+	return "\n".join(parts)
 
 
 ## One name for a car in every screen: the maker's brand and model ("Ardore Vampa"), else the spec's own
@@ -272,10 +272,12 @@ func _status_text() -> String:
 			return I18n.t("store.loading")
 		"error", "unavailable":
 			return I18n.t("store.error")
+	var partial: String = I18n.t("store.partial") if IAPService.has_missing_products() else ""
 	if _message_key.is_empty():
-		return ""
+		return partial
 	var t: String = I18n.t(_message_key)
-	return t % _message_arg if _message_arg >= 0 else t
+	var outcome: String = t % _message_arg if _message_arg >= 0 else t
+	return outcome if partial.is_empty() else outcome + " " + partial
 
 
 func _on_buy(sku: String) -> void:
@@ -291,9 +293,14 @@ func _on_purchase_finished(_sku: String, result: String) -> void:
 	_refresh()
 
 
+func _on_restore() -> void:
+	if IAPService.restore():
+		_refresh()
+
+
 func _on_restore_finished(result: String, count: int) -> void:
 	if result != "ok":
-		_message_key = "store.restore_error"
+		_message_key = "store.restore_error" if IAPService.can_restore() else "store.restore_timeout"
 		_message_arg = -1
 	elif count > 0:
 		_message_key = "store.restore_done"

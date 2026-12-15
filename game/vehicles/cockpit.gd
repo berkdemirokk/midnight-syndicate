@@ -31,6 +31,22 @@ const CARBON_FLOOR: Color = Color(0.13, 0.135, 0.15)  ## the carbon of the bonne
 const TRIM_ROUGH: float = 0.5  ## satin, so the street light and the sky slide across the flat black parts
 const WHEEL_FLOOR: Color = Color(0.11, 0.115, 0.13)  ## the steering wheel is lifted well above the dash round it: the rim reads as a rim
 const WHEEL_LIGHT: float = 0.9  ## its rim light, on the upper edge
+const FRAME_SHADER: String = """
+shader_type spatial;
+render_mode unshaded;
+uniform vec2 half_size;
+void fragment() {
+	// Rounded case with a brushed outer lip and a shadowed recess around the glass.
+	vec2 p = (UV - 0.5) * 2.0 * half_size;
+	vec2 q = abs(p) - half_size + 0.010;
+	float edge = 0.010 - length(max(q, vec2(0.0))) - min(max(q.x, q.y), 0.0);
+	if (edge < 0.0) { discard; }
+	float light = 1.0 - UV.y;
+	float lip = smoothstep(0.0, 0.001, edge) * (1.0 - smoothstep(0.001, 0.003, edge));
+	float level = 0.024 + 0.045 * light + lip * (0.12 + 0.22 * light);
+	ALBEDO = vec3(0.84, 0.9, 1.0) * level * (1.0 - 0.75 * smoothstep(0.007, 0.010, edge));
+}
+"""
 const REV_SHADER: String = """
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque;
@@ -250,7 +266,7 @@ func _build_dark_trim(eye: Vector3) -> void:
 			m.rim_tint = 0.3
 			m.roughness = TRIM_ROUGH
 			m.emission_enabled = true
-			m.emission = TRIM_FLOOR
+			m.emission = Color(0.18, 0.185, 0.21) if part == "trim" else TRIM_FLOOR
 			if src.resource_name.contains("Carbon"):
 				m.emission = CARBON_FLOOR
 				m.roughness = 0.3
@@ -322,10 +338,33 @@ func _build_gauge(rim_r: float) -> void:
 	_gauge.name = "Gauge"
 	_gauge.visible = false
 	_lod0.add_child(_gauge)
-	var at: Vector3 = eye + dir * (reach - GAUGE_OFF_M)
+	# Leave a little projection clearance for the spokes at full lock.
+	var at: Vector3 = eye + dir * (reach - GAUGE_OFF_M) + Vector3.UP * (reach * 0.006)
 	var seen: float = (reach - GAUGE_OFF_M) * GAUGE_SEEN_RAD  # one picture size on every car: a display nearer the eye is a smaller one
 	_gauge.transform = Transform3D(Basis.looking_at(dir, Vector3.UP).scaled(Vector3.ONE * clampf(seen / (GAUGE_SIZE.x + 2.0 * GAUGE_BEZEL_M), 0.5, 1.8)), at)
-	var bezel := _quad(GAUGE_SIZE + Vector2.ONE * (2.0 * GAUGE_BEZEL_M), Color(0.1, 0.11, 0.125))  # a satin frame that stands off the dash
+	var mount := MeshInstance3D.new()
+	mount.name = "DashMount"
+	var block := BoxMesh.new()
+	block.size = Vector3(0.092, 0.065, 0.09)
+	mount.rotation.x = -0.14
+	mount.mesh = block
+	mount.lod_bias = (_swap[0]["mi"] as MeshInstance3D).lod_bias
+	mount.position = Vector3(0.0, -0.078, -0.026)
+	mount.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var rubber := StandardMaterial3D.new()
+	rubber.albedo_color = Color(0.18, 0.19, 0.21)
+	rubber.roughness = TRIM_ROUGH
+	rubber.emission_enabled = true
+	rubber.emission = TRIM_FLOOR
+	mount.material_override = rubber
+	_gauge.add_child(mount)
+	var size := GAUGE_SIZE + Vector2.ONE * (2.0 * GAUGE_BEZEL_M)
+	var bezel := _quad(size, Color.WHITE)
+	var frame := ShaderMaterial.new()
+	frame.shader = Shader.new()
+	frame.shader.code = FRAME_SHADER
+	frame.set_shader_parameter("half_size", size * 0.5)
+	bezel.material_override = frame
 	bezel.position.z = -0.002
 	_gauge.add_child(bezel)
 	_gauge.add_child(_quad(GAUGE_SIZE, Color(0.004, 0.012, 0.02)))

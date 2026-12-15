@@ -49,7 +49,7 @@ class StarRow:
 			var on: bool = i < earned
 			var s: float = ResultsScreen.pop_scale(pop[i]) if on else 1.0
 			var col: Color = MSTheme.GOLD if on and pop[i] > 0.0 else MSTheme.tint(MSTheme.TITANIUM, 0.28)
-			if s > 0.0:
+			if s > 0.05:  # Match ResultsScreen: tiny stars can fail polygon triangulation.
 				draw_colored_polygon(_star(c, r * s), col)
 			if on and pop[i] > 0.0 and pop[i] < 1.0:  # the ring that spreads as each star lands
 				draw_arc(c, r * (1.0 + pop[i] * 0.9), 0.0, TAU, 40, MSTheme.tint(MSTheme.GOLD, 1.0 - pop[i]), 4.0)

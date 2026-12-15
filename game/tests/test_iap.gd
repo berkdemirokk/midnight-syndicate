@@ -345,3 +345,113 @@ func test_error_screen_shows_no_prices() -> void:
 	IAPService.status = status
 	card.free()
 	menu.free()
+
+
+func test_partial_catalog_and_earned_cars() -> void:
+	var old: Dictionary = _open()
+	var s: Array = _service()
+	var svc: Node = s[0]
+	var mock: IapBackendMock = s[1]
+	var items: Dictionary = {IapCatalog.product_id(VIP): {"price": "12,99 TL"},
+		IapCatalog.product_id(PAINT_PACK): {"price": "  "}}
+	mock.events.append({"type": "products", "result": "ok", "items": items})
+	svc.pump()
+	check(svc.status == "ready" and svc.can_buy(VIP), "priced product remains available")
+	check(not svc.can_buy(PAINT_PACK) and svc.price_text(PAINT_PACK) == "", "blank price disables purchase")
+	check(not svc.can_buy(STARTER_PACK) and svc.has_missing_products(), "missing product permits retry")
+	svc.refresh_products()
+	svc.pump()
+	var premium: String = "premium_car_collection"
+	GameState.own_car("noctra_azure")
+	check(svc.can_buy(premium), "one remaining car")
+	GameState.own_car("kestrel_apex")
+	check(not svc.can_buy(premium) and not svc.is_owned(premium), "no sale when all cars earned")
+	GameState.own_car("arden_havoc")
+	check(svc.can_buy(STARTER_PACK), "starter still adds paint")
+	svc.free()
+	_restore(old)
+
+
+func test_restore_timeout_and_late_answer() -> void:
+	var old: Dictionary = _open()
+	var s: Array = _service()
+	var svc: Node = s[0]
+	var mock: IapBackendMock = s[1]
+	var got: Array = []
+	svc.restore_finished.connect(func(r: String, n: int) -> void: got.append([r, n]))
+	mock.restorable = [IapCatalog.product_id(VIP)]
+	svc.restore()
+	var late: Array = mock.events.duplicate()
+	mock.events.clear()
+	svc.busy_since_ms -= SERVICE.PURCHASE_TIMEOUT_MS + 1
+	svc.pump()
+	check(got == [["error", 0]] and svc.can_buy(VIP), "restore timeout unlocks store")
+	check(not svc.restore() and mock.events.is_empty(), "no overlapping retry without restore request ids")
+	mock.events.append_array(late)
+	svc.pump()
+	check(svc.is_owned(VIP) and got.size() == 1, "late grant without false success notice")
+	check(svc.restore(), "retry after original completion")
+	svc.pump()
+	check(got == [["error", 0], ["ok", 0]], "only new completion reports retry")
+	svc.free()
+	_restore(old)
+
+
+func test_save_failure_keeps_purchase_and_restore_open() -> void:
+	var old: Dictionary = _open()
+	var s: Array = _service()
+	var svc: Node = s[0]
+	var mock: IapBackendMock = s[1]
+	var results: Array = []
+	svc.purchase_finished.connect(func(_sku: String, r: String) -> void: results.append(r))
+	svc.restore_finished.connect(func(r: String, _n: int) -> void: results.append(r))
+	GameState.save_path = "user://no_such_dir_iap/x.json"
+	svc.buy(STARTER_PACK)
+	var retry: Dictionary = mock.events[0]
+	svc.pump()
+	mock.restorable = [IapCatalog.product_id(VIP)]
+	svc.restore()
+	svc.pump()
+	check(mock.finished.is_empty() and results == ["error", "error"], "unwritten transactions remain open")
+	check(not svc.is_owned(STARTER_PACK) and not svc.is_owned(VIP) and not GameState.has_car("arden_havoc"), "no transient grants")
+	GameState.save_path = TEMP_SAVE
+	mock.events.append(retry)
+	svc.pump()
+	svc.restore()
+	svc.pump()
+	GameState.open_profile(TEMP_SAVE)
+	check(svc.is_owned(STARTER_PACK) and svc.is_owned(VIP) and mock.finished.size() == 2, "redelivery persists both grants")
+	GameState.save_path = "user://no_such_dir_iap/x.json"
+	mock.restorable = [IapCatalog.product_id(STARTER_PACK)]
+	svc.restore()
+	svc.pump()
+	check(results.back() == "error" and mock.finished.size() == 2, "new restore id must persist even for an owned pack")
+	svc.free()
+	_restore(old)
+
+
+func test_product_timeout_releases_retry() -> void:
+	var old: Dictionary = _open()
+	var s: Array = _service()
+	var svc: Node = s[0]
+	var mock: IapBackendMock = s[1]
+	svc.refresh_products()
+	mock.events.clear()
+	var states: Array = []
+	svc.products_changed.connect(func() -> void: states.append(svc.status))
+	svc._products_since_ms -= SERVICE.PRODUCT_TIMEOUT_MS + 1
+	svc.pump()
+	check(states == ["error"] and not svc.can_buy(VIP), "timed-out product query notifies retry UI")
+	svc.refresh_products()
+	svc.pump()
+	check(svc.can_buy(VIP), "retry loads the catalog")
+	svc.free()
+	_restore(old)
+
+
+func test_apple_rejects_invalid_prices() -> void:
+	var pid: String = IapCatalog.product_id(VIP)
+	for price: Variant in [null, 4.5, {}, false]:
+		var event: Dictionary = IapBackendApple.map_event({"type": "product_info", "result": "ok",
+			"ids": [pid], "localized_prices": [price]})
+		check(event["items"][pid]["price"] == "", "invalid Apple price must not be converted to display text")

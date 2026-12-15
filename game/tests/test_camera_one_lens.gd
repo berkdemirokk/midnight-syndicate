@@ -190,6 +190,11 @@ func test_rev_display_is_readable_and_the_rim_never_covers_it() -> void:
 			await _free_rig()
 			continue
 		check(cabin._rev_mat != null and (cabin._rev_mat.shader as Shader).code.contains("segments"), "%s: no segment shader on the rev bar" % id)
+		var mount := cabin._gauge.get_node_or_null("DashMount") as MeshInstance3D
+		check(mount != null and mount.mesh.get_aabb().size.z > 0.015 and mount.position.y < -Cockpit.GAUGE_SIZE.y * 0.5, "%s: the display needs a support below its face reaching into the dash" % id)
+		if mount != null:
+			var bounds: AABB = mount.transform * mount.mesh.get_aabb()
+			check(bounds.end.y <= -Cockpit.GAUGE_SIZE.y * 0.5 and bounds.end.y >= -Cockpit.GAUGE_SIZE.y * 0.5 - Cockpit.GAUGE_BEZEL_M, "%s: mount must meet the bezel without crossing the glass" % id)
 		var lock_covered: int = 0
 		for steer: float in [0.0, 0.05, -0.05, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 1.0, -1.0]:
 			car.input.steer = steer
@@ -197,10 +202,11 @@ func test_rev_display_is_readable_and_the_rim_never_covers_it() -> void:
 				await tree.process_frame
 				cam._process(1.0 / 60.0)
 			var covered: String = _rim_over_display(cam, cabin)
-			if absf(steer) <= 0.05:  # the straights: a spoke or the hub may cross the display once the wheel is turned about 50 degrees or more (the race footage counts those frames)
+			if absf(steer) <= 0.05:
 				check(covered.is_empty(), "%s steer %.1f: %s" % [id, steer, covered])
 			elif not covered.is_empty():
 				lock_covered += 1
+		check(lock_covered == 0, "%s: the rim obscures the display at %d turned poses" % [id, lock_covered])
 		metric("%s_turned_poses_covered_of_8" % id, lock_covered)
 		var bad_angles: PackedStringArray = PackedStringArray()
 		for k: int in range(-24, 25):  # every wheel angle in 0.1 rad steps, the whole lock either way

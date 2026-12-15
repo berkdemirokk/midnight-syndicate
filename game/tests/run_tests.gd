@@ -72,6 +72,8 @@ func _run() -> void:
 		files = picked
 
 	var out_path: String = ProjectSettings.globalize_path("res://").path_join("../evidence/test_results.json").simplify_path()
+	if "--local-report" in OS.get_cmdline_user_args():
+		out_path = out_path.get_base_dir().path_join("finish/shard%d.json" % shard_k)
 	var results: Dictionary = {}
 	# A full run rebuilds the file; a partial run (--only) merges into it.
 	if not only.is_empty() and FileAccess.file_exists(out_path):

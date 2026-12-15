@@ -47,7 +47,8 @@ func _session(bodies: int, dp: PackedStringArray) -> void:
 	# A fresh physics space: Jolt orders its contacts by body id, so the bodies earlier tests created and freed in the shared
 	# root world change this 60 s session's path. The session then adds and frees `bodies` dummy boxes on purpose (B36).
 	var prev_world: World3D = tree.root.world_3d
-	tree.root.world_3d = World3D.new()
+	var session_world := World3D.new()  # Keep the rendering scenario alive until the viewport detaches on restore.
+	tree.root.world_3d = session_world
 	if bodies > 0:
 		var junk := Node3D.new()
 		for i: int in bodies:

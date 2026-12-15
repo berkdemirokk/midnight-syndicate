@@ -240,6 +240,7 @@ func test_leaning_on_the_guard_costs_speed_and_never_holds_the_car() -> void:
 	check_range(car.speed_kmh, 70.0, 145.0, "speed after 1.5 s of leaning on the guard from 150 km/h (km/h)")
 	car.linear_velocity = Vector3.ZERO
 	await frames(120)
+	_say("sable_guard_restart_2s_kmh", car.speed_kmh)
 	check(car.speed_kmh > 25.0, "from a standstill the car still drives along the wall with the pad held into it (%.0f km/h)" % car.speed_kmh)
 	await cleanup([car, wall, ground])
 

@@ -321,6 +321,7 @@ func test_car_fill_light_reaches_only_the_car_layer() -> void:
 func test_finished_race_pays_table_rewards() -> void:
 	var prev_path: String = GameState.save_path
 	GameState.open_profile(SAVE_TEST_PATH)
+	GameState.reset_profile()  # An earlier autopilot win would trigger the three-star replay discount.
 	var scene: RaceScene = _make_scene(_cfg(true, 1, 3))
 	await frames(2)
 	var cash0: int = GameState.get_cash()
@@ -332,8 +333,7 @@ func test_finished_race_pays_table_rewards() -> void:
 	for id: Variant in (GameState.profile["goals"] as Dictionary)["done"]:
 		if not done0.has(id):
 			goal_cash += preload("res://core/goals.gd").reward(str(id))
-	# ... and career milestones (first win): paid once on that screen too. On a fresh profile (CI) both are paid here;
-	# a profile left by an earlier run has them already, so neither may be assumed.
+	# Career milestones (first win) also pay once on that screen.
 	for id: Variant in GameState.profile["milestones_paid"]:
 		if not paid0.has(id):
 			goal_cash += DistrictCatalog.milestone_cash(str(id))
@@ -437,7 +437,7 @@ func test_owned_player_upgrades_do_not_tune_rivals() -> void:
 	var scene: RaceScene = _make_scene(cfg)
 	await frames(2)
 	check(scene.player.spec != base_spec, "player has a private spec")
-	check(is_equal_approx(scene.player.spec.peak_torque_nm, base_torque * 1.10), "player receives purchased engine upgrade")
+	check(is_equal_approx(scene.player.spec.peak_torque_nm, base_torque * 1.12), "player receives purchased engine upgrade")
 	check(is_equal_approx(scene.player.spec.mass_kg, base_spec.mass_kg * 0.98), "player receives weight upgrade")
 	check(is_equal_approx(scene.cars[0].spec.peak_torque_nm, base_torque), "rival engine remains stock")
 	check(is_equal_approx(base_spec.peak_torque_nm, base_torque), "loaded resource remains stock")
@@ -482,4 +482,18 @@ func test_touch_pads_hide_behind_busted_results() -> void:
 		scene._set_results_up(false)
 		check(touch.visible, "pads return when the results close")
 	scene._pursuit_busted = false
+	await cleanup([scene])
+
+
+func test_showcase_grid_excludes_the_actual_player_model() -> void:
+	var cfg: RaceConfig = _cfg(true, 1, 3)
+	cfg.rival_mix = true
+	cfg.car_scene = CarCatalog.scene_path("kestrel_vanta")
+	cfg.car_spec_path = CarCatalog.spec_path("kestrel_vanta")
+	var scene: RaceScene = _make_scene(cfg)
+	await frames(2)
+	check(scene.cars.size() == 4, "full showcase grid")
+	for car: ArcadeCar in scene.cars:
+		if car != scene.player:
+			check(car.spec.display_name != scene.player.spec.display_name, "showcase rival repeats the player model and plate")
 	await cleanup([scene])

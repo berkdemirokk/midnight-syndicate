@@ -91,6 +91,10 @@ func test_truncated_main_restores_backup() -> void:
 		var empty: Node = _open(path)
 		check(empty.get_cash() == 5000, "empty main save did not load the backup: cash %d" % empty.get_cash())
 		_close(empty)
+		_write_text(path, "{}")
+		var blank: Node = _open(path)
+		check(blank.get_rep() == 3, "empty JSON object must recover from the backup")
+		_close(blank)
 		_wipe(path)
 
 

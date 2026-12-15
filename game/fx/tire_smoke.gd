@@ -15,7 +15,7 @@ const MAX_WIND_MS: float = 2.5  ## trail speed cap (8 before CARRY: the puffs le
 ## every puff past the chase camera at once and no smoke showed in a single frame (fx_feel day and sunset 2026-12-08).
 ## The velocity is set explicitly, not through inherit_velocity_ratio, so it does not hang on how the engine reads the
 ## motion of an emitter that a script moves.
-const CARRY: float = 0.85  ## 0.95 before the fx2 pass: more of the cloud stays on the road behind the car (at 120 km/h a puff leaves 5 m/s slower than the car, 1.7 m/s before)
+const CARRY: float = 0.92  ## Retain enough speed even against the trailing wind to keep the plume near the rear wheels.
 const DAMPING_MS2: Vector2 = Vector2(3.0, 5.0)
 ## The plume climbs at RISE_MS and scatters sideways at SPREAD_MS whatever the car's speed: a wide, tall cloud behind the
 ## car from the chase camera. An up share of the direction (0.35) times a 30 m/s carry shot the puffs up at 10 m/s, out
