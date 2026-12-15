@@ -809,3 +809,30 @@ scene, the cars) and the one-frame helpers (Taksim crowd 2.6-2.8 s, the Nisantas
 brief of the second load lane (lane/r5-perf). The owner's own order (85, and his complaints about the driver camera) keeps three
 quality lanes running beside it: garage, city leftovers and the driver view. TestFlight build 61 (ios-perf-5, bf8aa9edd) carries
 the baked shaders and the device report; measured on a phone: NOT RUN.
+
+## DIRECTIVE #052 "85/100 kaliteye ulaşma" (15 December 2026, received about 08:10 TRT)
+
+Its answer to the round-4 status (red team round 4 on ac12913c3, average 72.3 / 70.0). The remaining points come from bringing the
+systems that exist to a professional level, not from new features. Its reference points: Rebel Racing's race presentation, CSR 2's
+car showcase, NFS No Limits' move from the pre-race into driving. Its acceptance criteria, as given:
+
+- Driver view (A): P0 fix the eye point and cabin framing: the windscreen fills 60-70 % of the screen, the dash the lowest 25-30 %,
+  vertical lens 48-55 degrees. P1 the wheel and gauges follow the real inputs (wheel lag under 50 ms, speed, gear and revs right, no
+  second speed readout). P1 cabin materials and anything that blocks the view: day and night on every supported car, no geometry
+  through geometry, no black glass, no roof across the view.
+- Garage (B): P1 studio light on the car (front, rear and sides readable; paint, glass and wheels distinct). P1 a new opening view: the
+  car fills 60-70 % of the screen width, front three-quarter angle, wheels fully visible. P1 stats and customisation: units on every
+  stat, real model previews for the rims, one selection design.
+- Race interface (C): P1 a countdown that never covers the player's car or the road, with the text gone within 250 ms after GO. P1 a
+  simpler HUD: the driving area in the middle clear, nothing shown twice, every control inside the safe area. P1 one design: one type
+  family, one selected state, one number format, no overflow or cut text in the four languages.
+- Driver view in 1.0 (D): finish the current lane first and check every cabin on a real phone; if it still fails, hide the driver view
+  in 1.0 (near, far and hood stay) and keep its code for 1.0.1. "Üç kaliteli kamera, beş kusurlu kameradan daha değerlidir."
+- Targets (E), verifier scores: cars 70 to 86, garage 72 to 88, interface 68 to 88, city 73 to 85, light 72 to 85, camera 65 to 88.
+  Fixed rules: Godot stays, zero extra budget, no new mode, every finished piece its own commit, visual changes that cost
+  performance do not merge. A load frame under 500 ms is not the final acceptance. It notes that 85 cannot be confirmed for the whole
+  game while build 61 has no real iPhone test.
+
+How it is handled: the driver-view lane (lane/r5-cockpit) is judged against A when it returns; the garage, interface and second camera
+lanes of round 5 take B and C as their acceptance. Hiding the driver view (D) changes what the player can choose, so it is put to the
+owner only if the lane misses A; nothing is hidden before that. A real iPhone check of the cabins is NOT RUN.
