@@ -2,6 +2,7 @@ extends "res://devtools/capture_scenario.gd"
 ## Every catalog car from its driver's eye, on the starting grid of a real race: which cabins can carry a driver view.
 ## Args: --event=<id>, --cars=a,b (default all), --size=WxH, --eye=dx,dy,dz (added to the guess), --fov=<vertical deg>, --pitch=<deg>
 ## --eyes=dx,dy,dz/dx,dy,dz/... shoots each eye in turn (files eye_<car>_<n>)
+## --bare also shoots each frame again with the car hidden (eye_..._bare): the difference is the cabin, the rest is the opening
 
 const SCENE: String = "res://race/race_scene.tscn"
 
@@ -14,6 +15,8 @@ func run() -> void:
 	var fov: float = 55.0
 	var pitch: float = -4.5
 	var eyes: Array[Vector3] = []
+	var bare: bool = false
+	var hide: String = ""
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--event="):
 			event_id = a.trim_prefix("--event=")
@@ -29,6 +32,10 @@ func run() -> void:
 			for one: String in a.trim_prefix("--eyes=").split("/"):
 				var e2: PackedFloat64Array = one.split_floats(",")
 				eyes.append(Vector3(e2[0], e2[1], e2[2]))
+		elif a.begins_with("--hide="):
+			hide = a.trim_prefix("--hide=")
+		elif a == "--bare":
+			bare = true
 		elif a.begins_with("--fov="):
 			fov = float(a.trim_prefix("--fov="))
 		elif a.begins_with("--pitch="):
@@ -83,6 +90,11 @@ func run() -> void:
 		cabin.set_active(true)
 		if cabin.has_wheel():
 			cabin.call("_pose", -0.5)
+		if hide != "":
+			for hn: String in hide.split(","):
+				var hm: Node3D = car.find_child(hn, true, false) as Node3D
+				if hm != null:
+					hm.visible = false
 		var list: Array[Vector3] = eyes.duplicate()
 		if list.is_empty():
 			list.append(add)
@@ -95,6 +107,11 @@ func run() -> void:
 			cam.global_transform = car.global_transform * Transform3D(Basis.from_euler(Vector3(deg_to_rad(pitch), 0.0, 0.0)), eye)
 			await cap.wait_frames(4)
 			await cap.shot("eye_" + id + ("" if eyes.is_empty() else "_%d" % k))
+			if bare:
+				car.visible = false
+				await cap.wait_frames(3)
+				await cap.shot("eye_" + id + ("" if eyes.is_empty() else "_%d" % k) + "_bare")
+				car.visible = true
 		car.queue_free()
 		await cap.wait_frames(1)
 

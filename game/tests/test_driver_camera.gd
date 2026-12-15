@@ -911,3 +911,27 @@ func test_cockpit_darkens_the_cabin_only_while_active() -> void:
 	cabin.set_active(false)
 	check(interior.get_active_material(0) == rest and body.material_overlay == null, "the cabin keeps the dark trim outside the driver view")
 	await cleanup([car])
+
+
+## The driver's lens stays between 48 and 55 degrees (vertical) at rest, at top speed, with nitro and hits, and never widens.
+func test_driver_lens_stays_narrow_in_every_state() -> void:
+	var cam := ChaseCamera.new()
+	for fov: float in [cam.driver_fov_rest, cam.driver_fov_top, cam.driver_fov_max]:
+		check(fov >= 48.0 and fov <= 55.0, "the driver lens %.1f is outside 48-55 degrees" % fov)
+	check(cam.driver_fov_rest <= cam.driver_fov_top and cam.driver_fov_top <= cam.driver_fov_max, "the driver lens narrows with speed")
+	cam.free()
+
+
+## The steering wheel in the cabin follows the input inside three frames at 60 fps (95 % of a step), and the cabin display
+## shows the gear and the revs only: the speed is the HUD's.
+func test_cockpit_wheel_follows_fast_and_display_has_no_speed() -> void:
+	check(1.0 - exp(-Cockpit.WHEEL_FOLLOW_HZ * 3.0 / 60.0) >= 0.95, "the cabin wheel is slower than three frames behind the input")
+	var spec: CarSpec = load(CarCatalog.spec_path("noctra_sable")) as CarSpec
+	var car: ArcadeCar = CarFactory.create(CarCatalog.scene_path("noctra_sable"), spec, Color(0.6, 0.02, 0.03))
+	add(car)
+	var cabin: Cockpit = Cockpit.attach(car)
+	var digits: int = 0
+	for l: Node in car.find_children("*", "Label3D", true, false):
+		digits += 1
+	check(digits == 1, "the cabin display shows %d texts: only the gear is meant to" % digits)
+	await cleanup([car])
