@@ -18,15 +18,16 @@ const STEP_M: float = 1.0  ## a candidate card spot every 1 m per side
 ## Band distances count from the real kerb on that side (_kerb_out): the road is 12.6 m wide and, on half the lap, not centred on the track line.
 const BAND_IN_M: float = 0.8  ## nearest a person stands to the road edge
 const BAND_OUT_M: float = 3.3  ## farthest (the frontage is about 3.8 m past the edge)
-const STAND_BACK_M: float = 2.8  ## standing people stand in [STAND_BACK_M, BAND_OUT_M] off the road edge: 2.0-2.5 m behind the bollard line (0.8 m), by the shop fronts; walkers keep the whole band (lead, taksim_speed s 641-684: faceless figures by the kerb looked cheap at speed)
+const STAND_BACK_M: float = 2.4  ## standing people stand in [STAND_BACK_M, BAND_OUT_M] off the road edge: 2.0-2.5 m behind the bollard line (0.8 m), by the shop fronts; walkers keep the whole band (lead, taksim_speed s 641-684: faceless figures by the kerb looked cheap at speed)
 const STAND_MIN_M: float = 2.2  ## a group member (circle around a centre in the standing band) nearer than this ...
 const NEAR_STAND_KEEP: float = 0.2  ## ... is kept only at this share
 const ROAD_CLEAR_M: float = 0.6  ## a person's centre, and both ends of a walk, stay this far outside any road edge
 const CHUNK_M: float = 80.0  ## one card MultiMesh per 80 m of track
 const WALK_SHARE: float = 0.62
 const CARDS_PER_STEP: int = 2  ## (4 until the cards were photographs: a wall of people) candidates per metre per side (a continuous mass, thinned by DENSITY and the clear checks)
-const CLUSTER_SHARE: float = 0.05  ## chance per card step of a standing cluster of 2 to 4 cards (was 0.03: lead 2026-12-08, fewer spectators)
-const SHOP_FACING_SHARE: float = 0.3  ## standing cards turned to the shop windows instead of the street (about a third, with the clusters)
+const CLUSTER_SHARE: float = 0.08  ## chance per card step of a standing cluster of 2 to 4 cards (was 0.03: lead 2026-12-08, fewer spectators)
+const SHOP_FACING_SHARE: float = 0.08  ## standing cards turned to the shop windows instead of the street (was 0.3: from the chase camera half the near row showed its back)
+const ONCOMING_SHARE: float = 0.7  ## walkers coming toward the camera (the race comes down the street): the rest walk away from it
 const PROP_CLEAR: Dictionary = {"lamp": 0.7, "furniture": 0.9, "street": 0.8, "sign": 0.5, "tram": 8.0, "circuit": 1.0, "street_wall": 1.2}
 const DENSITY: Dictionary = {"high": 0.95, "medium": 0.85, "low": 0.8}
 const RANGE_M: Dictionary = {"high": 150.0, "medium": 120.0, "low": 75.0}
@@ -126,7 +127,7 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 			var scale: float = rng.randf_range(0.94, 1.06)
 			var phase: float = rng.randf()
 			var walking: bool = rng.randf() < WALK_SHARE
-			var dir_sign: float = 1.0 if rng.randf() < 0.5 else -1.0
+			var dir_sign: float = -1.0 if rng.randf() < ONCOMING_SHARE else 1.0  # -1: against the lap direction, toward the chase camera
 			var yaw_turn: float = rng.randf_range(-0.9, 0.9)
 			var cluster: bool = rng.randf() < CLUSTER_SHARE
 			var shop_facing: bool = rng.randf() < SHOP_FACING_SHARE
@@ -149,7 +150,7 @@ func _place_cards(track: Track, rng: RandomNumberGenerator, half: float, density
 			elif shop_facing:
 				front = (right * side).rotated(Vector3.UP, yaw_turn)  # looking into the shop windows
 			else:
-				front = (-right * side).rotated(Vector3.UP, yaw_turn)  # facing the street, turned a little
+				front = (-right * side - t * absf(yaw_turn) * 1.2).normalized()  # facing the street, turned toward the oncoming cars
 			if not _clear(track, pos, s, half) or _near_prop(pos):
 				continue
 			if walking and (not _clear(track, pos + front * walk_len * 0.5, s, half) or not _clear(track, pos - front * walk_len * 0.5, s, half)

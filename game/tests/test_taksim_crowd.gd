@@ -31,6 +31,31 @@ func test_crowd_placed_off_the_road() -> void:
 	await cleanup([track])
 
 
+## 2026-12-15 city lane: from the chase camera the pavement showed backs, the people facing the shop windows. Standing people
+## face the street, and the walkers mostly come toward the camera.
+func test_standing_people_face_the_street() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(3)
+	var crowd: Node = track.get_node("Crowd")
+	var standing: int = 0
+	var backs: int = 0
+	for rec: Array in crowd.placed:
+		var xf: Transform3D = rec[0]
+		if (rec[1] as Color).a > 0.0:
+			continue
+		var s: float = track.get_progress(xf.origin)
+		var t: Vector3 = track.get_tangent_at(s)
+		var out: Vector3 = Vector3(t.x, 0.0, t.z).normalized().cross(Vector3.UP) * signf(track.get_lateral_offset(xf.origin, s))
+		standing += 1
+		if xf.basis.z.dot(out) > 0.5:  # looks out from the road, into the shop front
+			backs += 1
+	metric("taksim_standing_back_to_street_share", float(backs) / maxf(float(standing), 1.0))
+	check(standing > 100, "only %d standing people" % standing)
+	check(float(backs) / float(standing) < 0.2, "%d of %d standing people face the shop fronts" % [backs, standing])
+	await cleanup([track])
+
+
 ## Metres past the nearer real kerb, negative on the road.
 func _past_kerb(track: Track, p: Vector3) -> float:
 	var s: float = track.get_progress(p)
