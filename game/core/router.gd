@@ -4,7 +4,7 @@ extends Node
 
 signal scene_changed(path: String)
 
-@export_range(0.0, 2.0, 0.01) var fade_seconds: float = 0.25
+@export_range(0.0, 2.0, 0.01) var fade_seconds: float = 0.12
 
 var current_path: String = ""
 var _params: Dictionary = {}
@@ -13,6 +13,13 @@ var _fade_enabled: bool = true
 var _rect: ColorRect = null
 var _card: Control = null
 const LOADING_CARD: String = "res://ui/menus/loading_card.gd"
+const RACE_SCENE: String = "res://race/race_scene.tscn"
+## What the menu screens share, kept between visits so a screen opened a second time does not read, decode and upload it
+## again (a phone then compiles and uploads it again too). Dropped when a race starts loading; shaders stay for the session.
+var _held: Dictionary = {}  ## path -> Resource (textures, car scenes, menu scenes)
+var _held_shaders: Dictionary = {}  ## path -> Shader
+var _held_cars: Array[String] = []  ## the car scenes the showroom and the garage used last (2: the stage's and the one browsed)
+var _parked: Dictionary = {}  ## key -> Node (a built 3D stage, out of the tree)
 
 
 func _ready() -> void:
@@ -37,7 +44,59 @@ func _ready() -> void:
 ## Gap audit row 3: iOS memory warning (propagated to every node) frees what rebuilds on demand.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_OS_MEMORY_WARNING:
+		drop_held()
 		MemoryRelief.on_memory_warning(get_tree())
+
+
+func _exit_tree() -> void:
+	drop_held()  # a parked 3D stage must go before the renderer does
+
+
+## load(path), kept until drop_held(). The resource cache frees a resource the moment nothing holds it, so the next
+## screen that wants it would read it again.
+func hold(path: String) -> Resource:
+	var into: Dictionary = _held_shaders if path.ends_with(".gdshader") else _held
+	if not into.has(path):
+		into[path] = load(path)
+	return into[path]
+
+
+## hold() for a car scene. Only the last two stay: a garage visit browses thirty cars and each is a few MB of meshes and textures.
+func hold_car(path: String) -> PackedScene:
+	_held_cars.erase(path)
+	_held_cars.append(path)
+	var packed: PackedScene = hold(path) as PackedScene
+	while _held_cars.size() > 2:
+		_held.erase(_held_cars.pop_front())
+	return packed
+
+
+## Keeps a built node (the main menu's showroom) out of the tree until take_parked() asks for it again.
+func park(key: String, node: Node) -> void:
+	if _parked.has(key) and _parked[key] != node:
+		(_parked[key] as Node).free()
+	_parked[key] = node
+
+
+## The node parked under key without taking it, or null.
+func parked_peek(key: String) -> Node:
+	return _parked.get(key) as Node
+
+
+## The node parked under key, or null. The caller owns it again.
+func take_parked(key: String) -> Node:
+	var n: Node = _parked.get(key) as Node
+	_parked.erase(key)
+	return n
+
+
+## Frees everything held for the menus: a race needs the memory, and the next menu visit rebuilds on demand.
+func drop_held() -> void:
+	_held.clear()
+	for n: Variant in _parked.values():
+		if is_instance_valid(n):
+			(n as Node).free()
+	_parked.clear()
 
 
 ## Changes to scene_path. params are handed to the new scene through take_params().
@@ -52,13 +111,22 @@ func goto(scene_path: String, params: Dictionary = {}) -> void:
 	# the race scene opens on the same picture (RaceWarmup).
 	var fade: bool = _fade_enabled and not get_tree().current_scene is LoadingScreen
 	var with_card: bool = scene_path != LoadingScreen.SCENE
+	var to_race: bool = scene_path == LoadingScreen.SCENE or scene_path == RACE_SCENE
+	if to_race:
+		drop_held()
 	if fade:
 		if _card != null and _card.has_method("show_for"):
 			_card.call("show_for", params)
 		await _fade(1.0, with_card)
-	if await _change(scene_path):
+	var cur: Node = get_tree().current_scene
+	if cur != null and not to_race and cur.has_method("park_3d"):
+		cur.call("park_3d")  # screen is black: the leaving screen hands its built 3D stage over for the next visit
+	if await _change(scene_path, not to_race):
 		await get_tree().scene_changed
 		if fade:
+			# The first frames of a new 3D screen are its slowest (shaders, probes, uploads): they draw behind the black.
+			await get_tree().process_frame
+			await get_tree().process_frame
 			await _fade(0.0, with_card)
 	_busy = false
 
@@ -82,10 +150,14 @@ func reload() -> void:
 
 ## Returns false if the scene cannot be loaded. The switch itself happens at the end of the frame. Behind the loading
 ## card (fade on) the scene loads on a worker thread and the card shows its real progress; otherwise it loads in place.
-func _change(path: String) -> bool:
+func _change(path: String, keep: bool = false) -> bool:
+	if keep and _held.has(path):
+		return get_tree().change_scene_to_packed(_held[path] as PackedScene) == OK
 	if _fade_enabled and _card != null and _card.has_method("set_progress"):
 		var packed: PackedScene = await _load_threaded(path)
 		if packed != null:
+			if keep:
+				_held[path] = packed
 			return get_tree().change_scene_to_packed(packed) == OK
 	var err: Error = get_tree().change_scene_to_file(path)
 	if err != OK:

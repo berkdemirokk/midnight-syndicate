@@ -135,6 +135,10 @@ const GLOW_INTENSITY_MAX: float = 0.45  ## the studio's own value (showroom_stag
 ## orbit and the car-change beat are held between FILL_FAR and FILL_NEAR.
 const KEY_SHADOW_DISTANCE_M: float = 18.0  ## the farthest corner of the room is 15.9 m from the camera; a longer reach only coarsens the map
 
+## On a display the interface comes first and the 3D room and car follow (see _build_world); tests run without it.
+static var world_async: bool = DisplayServer.get_name() != "headless"
+const VEIL_FADE_S: float = 0.3
+var _world_stage: int = 0  ## 3 once the car, the room, the lights and the probe stand
 var layout: Dictionary = {}
 var orbit: GarageOrbit = GarageOrbit.new()
 var car: CarLod = null
@@ -191,27 +195,76 @@ func _ready() -> void:
 	car_id = CarCatalog.race_car_id()
 	spec = load(CarCatalog.spec_path(car_id)) as CarSpec
 	_pivot.position = Vector3(0.0, CAR_Y, 0.0)
-	_spawn_car()
-	_build_showroom()
-	_build_lights()
-	_build_probe()
-	_build_environment()
-	_camera.fov = CAMERA_FOV
-	_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # moved from _process: interpolation blended a stale pose and fov in
-	_camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
-	_camera.cull_mask &= ~ShowroomSet.PROBE_ONLY_BIT  # the probe's own floor and ceiling
-	_camera.current = true
+	if not world_async:
+		_build_world()
 	_build_hud()
 	Settings.attach_viewport(get_viewport())
 	Settings.set_showroom(true)  # one static car: native scale and MSAA 4x on desktop (Settings.SHOWROOM_MSAA)
 	Settings.changed.connect(_on_settings_changed)
 	get_viewport().size_changed.connect(_refit)
+	if world_async:
+		_build_world_later()
+	else:
+		_after_world()
+
+
+## The car, the room, then the lights and the probe: the part of the screen that takes a third of a second, in three steps
+## (upto 1, 2, 3) so no frame holds all of it. On a display it comes after the interface (a veil fades off the 3D once it
+## stands); headless tests build it inside _ready.
+func _build_world(upto: int = 3) -> void:
+	if _world_stage < 1 and upto >= 1:
+		_world_stage = 1
+		_spawn_car()
+	if _world_stage < 2 and upto >= 2:
+		_world_stage = 2
+		_build_showroom()
+	if _world_stage < 3 and upto >= 3:
+		_world_stage = 3
+		_build_lights()
+		_build_probe()
+		_build_environment()
+		_camera.fov = CAMERA_FOV
+		_camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # moved from _process: interpolation blended a stale pose and fov in
+		_camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
+		_camera.cull_mask &= ~ShowroomSet.PROBE_ONLY_BIT  # the probe's own floor and ceiling
+		_camera.current = true
+
+
+func _after_world() -> void:
 	_refit(true)
 	_update_camera()
 	_rev = AudioStreamPlayer.new()
 	add_child(_rev)
 	_rev.bus = &"Engine" if AudioServer.get_bus_index(&"Engine") >= 0 else AudioLib.BUS_SFX
 	_rev_engine()
+
+
+func _build_world_later() -> void:
+	var veil := CanvasLayer.new()  # under the interface: black until the 3D stands
+	veil.layer = ($UI as CanvasLayer).layer - 1
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.add_child(black)
+	add_child(veil)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	for step: int in [1, 2, 3]:
+		_build_world(step)
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	_after_world()
+	await get_tree().process_frame
+	await get_tree().process_frame  # the first draw of the new 3D happens behind the veil
+	if not is_inside_tree():
+		return
+	var tw: Tween = create_tween()
+	tw.tween_property(black, "color:a", 0.0, VEIL_FADE_S)
+	tw.finished.connect(veil.queue_free)
 
 
 func _exit_tree() -> void:
@@ -222,6 +275,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	if _world_stage < 3:
+		return
 	_keyboard_orbit(delta)
 	orbit.step(delta)
 	var want: float = TURN_RATE if orbit.is_idle_spinning() else 0.0
@@ -407,6 +462,7 @@ func step_car(dir: int) -> String:
 
 ## Puts id on the turntable; the paint, rim and upgrade tabs then work on it (once owned).
 func show_car(id: String) -> void:
+	_build_world()  # a tap that comes before the room is built builds it now
 	if not CarCatalog.is_available(id):
 		return
 	car_id = id
@@ -516,7 +572,7 @@ func _on_race_pressed() -> void:
 
 
 func _spawn_car() -> void:
-	var packed: PackedScene = load(CarCatalog.scene_path(car_id)) as PackedScene
+	var packed: PackedScene = Router.hold_car(CarCatalog.scene_path(car_id))
 	car = packed.instantiate() as CarLod
 	var setup: Dictionary = GameState.get_setup(car_id)
 	car.force_lod0 = true

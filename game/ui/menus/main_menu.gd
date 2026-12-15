@@ -51,12 +51,19 @@ const STAGE_PHONE_MAX_PIXEL_GROWTH: float = 1.5
 
 ## Off in headless runs (no GPU, and tests load the menu many times); captures and the game have a display.
 static var showroom_enabled: bool = DisplayServer.get_name() != "headless"
+## On a display the interface appears first and the showroom (studio, then car) is built over the next frames; headless
+## tests build it inside _ready, where they look for it.
+static var stage_async: bool = DisplayServer.get_name() != "headless"
+const PARK_KEY: String = "menu_stage"  ## where a leaving menu hands its built showroom to the Router
+const STAGE_FADE_S: float = 0.35
 
 var nav: Callable = Router.goto  ## scene change; tests swap in a recorder so the runner scene stays
-var stage: Node3D = null  ## the showroom (null without one)
+var stage: Node3D = null  ## the showroom (null without one, and until it is built)
 
 var _backdrop: MenuBackdrop
 var _stage_box: SubViewportContainer = null
+var _stage_sig: String = ""  ## what the stage was built for (quality tier, preset, phone layout): a parked stage is reused only for the same
+var _stage_pending: bool = false  ## the showroom is still being built (async): the orbit area is live, the car not yet shown
 var _stage_base_scale: float = 1.0  ## the showroom profile's 3D scale for the stage (lite: capped at 0.8), before _fit_box adapts it to the window
 var _holder: Control
 var _orbit: Control
@@ -104,7 +111,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop = MenuBackdrop.new(0.2)
 	add_child(_backdrop)
-	if showroom_enabled and ResourceLoader.exists(STAGE_SCRIPT):
+	var want_stage: bool = showroom_enabled and ResourceLoader.exists(STAGE_SCRIPT)
+	var build_later: bool = want_stage and stage_async and Router.parked_peek(PARK_KEY) == null  # a parked stage comes back at once
+	if want_stage and not build_later:
 		_build_stage()
 	_holder = Control.new()
 	_holder.name = "Backdrop3D"
@@ -115,7 +124,7 @@ func _ready() -> void:
 	_orbit = Control.new()
 	_orbit.name = "OrbitArea"
 	_orbit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_orbit.mouse_filter = Control.MOUSE_FILTER_STOP if stage != null else Control.MOUSE_FILTER_IGNORE
+	_orbit.mouse_filter = Control.MOUSE_FILTER_STOP if want_stage else Control.MOUSE_FILTER_IGNORE
 	_orbit.gui_input.connect(_on_orbit_input)
 	add_child(_orbit)
 	_build_foreground()
@@ -127,6 +136,8 @@ func _ready() -> void:
 	_race_btn.grab_focus()
 	_play_intro()
 	_fit_car_gap.call_deferred()
+	if build_later:
+		_build_stage_later()
 	# A lost online connection leaves its reason here once.
 	var net: NetSession = get_tree().root.get_node_or_null(NetSession.NODE_NAME) as NetSession
 	if net != null and net.last_message != "":
@@ -150,25 +161,89 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- 3D showroom ---------------------------------------------------------------------------------
 
-func _build_stage() -> void:
+## The showroom comes after the first picture: the car's scene starts loading on a thread, the studio is built two
+## frames later (the interface has been drawn by then), the car a frame after that, and the stage fades in.
+func _build_stage_later() -> void:
+	_stage_pending = true
+	var car_path: String = CarCatalog.scene_path(CarCatalog.race_car_id())
+	ResourceLoader.load_threaded_request(car_path)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_build_stage(true)
+	_fit_car_gap()
+	await get_tree().process_frame
+	while is_inside_tree() and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	if not is_inside_tree() or stage == null:
+		return
+	stage.call("show_car", CarCatalog.race_car_id())
+	_stage_pending = false
+	_hint.visible = not MSTheme.phone  # _build_foreground ran before the stage existed
+	if Settings.reduced_motion == "off":
+		_stage_box.modulate.a = 1.0
+		_backdrop.visible = false
+	else:
+		var tw: Tween = create_tween()
+		tw.tween_property(_stage_box, "modulate:a", 1.0, STAGE_FADE_S)
+		tw.tween_callback(func() -> void: _backdrop.visible = false)  # the backdrop shows under the fade, not black
+
+
+## Called by the Router when this screen is left (the screen is black by then): the built showroom is kept for the next
+## visit instead of freed, so coming back does not build the studio and the car again.
+func park_3d() -> void:
+	if _stage_box == null or stage == null or _stage_pending or _stage_box.get_parent() != self:
+		return
+	remove_child(_stage_box)
+	_stage_box.modulate.a = 1.0  # the fade-in tween dies with this screen: a stage parked mid-fade must not stay see-through
+	_stage_box.set_meta("sig", _stage_sig)
+	Router.park(PARK_KEY, _stage_box)
+	_stage_box = null
+	stage = null
+
+
+func _build_stage(defer_car: bool = false) -> void:
 	var lite: bool = MSTheme.phone or Settings.get_preset_id() == "low"
-	_stage_box = SubViewportContainer.new()
-	_stage_box.name = "Showroom3D"
-	_stage_box.stretch = true  # the SubViewport takes the box size; _fit_box() makes that the physical pixels
-	_stage_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var vp := SubViewport.new()
-	vp.own_world_3d = true
-	vp.handle_input_locally = false
-	vp.audio_listener_enable_3d = false
+	_stage_sig = "%s|%s|%s" % [lite, Settings.get_preset_id(), MSTheme.phone]
+	var vp: SubViewport = null
+	var parked: Node = Router.take_parked(PARK_KEY)
+	if parked != null and str(parked.get_meta("sig", "")) == _stage_sig and parked.get_child_count() > 0:
+		_stage_box = parked as SubViewportContainer
+		vp = _stage_box.get_child(0) as SubViewport
+		stage = vp.get_child(0) as Node3D
+	elif parked != null:
+		parked.free()
+	var fresh: bool = stage == null
+	if fresh:
+		_stage_box = SubViewportContainer.new()
+		_stage_box.name = "Showroom3D"
+		_stage_box.stretch = true  # the SubViewport takes the box size; _fit_box() makes that the physical pixels
+		_stage_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vp = SubViewport.new()
+		vp.own_world_3d = true
+		vp.handle_input_locally = false
+		vp.audio_listener_enable_3d = false
 	Settings.apply_showroom_to_viewport(vp)  # desktop Medium/High: native scale and MSAA 4x (Settings.SHOWROOM_MSAA)
 	if lite:
 		vp.scaling_3d_scale = minf(vp.scaling_3d_scale, 0.8)  # mobile fallback: 0.8 of the stage pixels, no mirror, no shadow
 	_stage_base_scale = vp.scaling_3d_scale
-	_stage_box.add_child(vp)
+	if fresh:
+		_stage_box.add_child(vp)
 	add_child(_stage_box)
+	move_child(_stage_box, _backdrop.get_index() + 1)  # above the backdrop, under the scrims and the interface
 	_fit_box(_stage_box)
+	if defer_car:
+		_stage_box.modulate.a = 0.0  # until the car stands there; the backdrop stays under it until the fade is done
+	else:
+		_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
+	if not fresh:
+		stage.call("replay_intro")
+		stage.call("show_car", CarCatalog.race_car_id())  # a no-op unless the paint, rims or car changed meanwhile
+		return
 	var script: Script = load(STAGE_SCRIPT) as Script
 	stage = script.new("lite" if lite else "full") as Node3D
+	stage.set("autoshow", not defer_car)  # deferred: the car comes a frame later, from a threaded load
 	vp.add_child(stage)
 	var fm: ShaderMaterial = stage.get("floor_material") as ShaderMaterial
 	if fm != null:  # a worn concrete floor with a soft reflection, not a wet-black mirror full of light streaks
@@ -177,7 +252,6 @@ func _build_stage() -> void:
 		fm.set_shader_parameter("rough_var", 0.2)
 		fm.set_shader_parameter("reflection_strength", 0.3)
 		fm.set_shader_parameter("reflection_smear", 0.03)
-	_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
 
 
 ## Pixel size of a 3D SubViewport that covers `canvas` units drawn at `px_per_unit` viewport pixels per unit: the
@@ -894,8 +968,8 @@ func _refresh_stats() -> void:
 		_garage_art.texture = load(thumb) as Texture2D if ResourceLoader.exists(thumb) else null
 		_garage_art.modulate = GarageHud._paint_tint(BrandPaint.for_car(car_id)) if GameState.has_chosen_paint(car_id) else Color.WHITE
 	_car_class.text = GarageText.t("garage.class_heritage" if CarCatalog.is_heritage(car_id) else "garage.class_" + CarCatalog.class_id(car_id))
-	if stage != null and str(stage.get("car_id")) != car_id:
-		stage.call("show_car", car_id)
+	if stage != null and not _stage_pending:
+		stage.call("show_car", car_id)  # the stage keeps a car that already stands there in the same look
 	if _profile_card != null:
 		_fill_profile()
 

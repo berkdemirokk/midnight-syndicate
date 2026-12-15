@@ -78,6 +78,12 @@ class Pips:
 			draw_colored_polygon(EventSelect.star_points(Vector2(radius + float(i) * gap, radius), radius), lit if i < earned else EventSelect.STAR_OFF)
 
 
+## On a display only the opened district's cards are built before the first frame; the rest follow, a few a frame (73 cards
+## took 115 ms in one frame). Headless tests build every card inside _ready.
+static var rows_async: bool = DisplayServer.get_name() != "headless"
+const ROWS_PER_FRAME: int = 8
+var _rows_box: VBoxContainer = null
+var _rows_pending: bool = false
 var _row_btns: Array[Button] = []
 var _row_name: Array[Label] = []
 var _row_info: Array[Label] = []
@@ -119,6 +125,11 @@ func _ready() -> void:
 	for i: int in EventCatalog.count():
 		(_district_ids[district_of(EventCatalog.id_at(i))] as Array).append(i)
 
+	# The opened district is known before the list is built: its cards come first.
+	var want: int = EventCatalog.index_of(str(Router.take_params().get("event", "")))
+	_sel = want if want >= 0 else _default_selection()
+	_district = district_of(EventCatalog.id_at(_sel))
+
 	var ins: Vector4 = MSTheme.safe_insets()
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -141,13 +152,44 @@ func _ready() -> void:
 	body.add_child(_detail_panel())
 
 	# The city map opens this screen on a district's next event ({"event": id}).
-	var want: int = EventCatalog.index_of(str(Router.take_params().get("event", "")))
-	_sel = want if want >= 0 else _default_selection()
-	_district = district_of(EventCatalog.id_at(_sel))
 	_update_window()
 	Settings.changed.connect(_on_settings_changed)
 	_refresh_text()
 	_row_btns[_sel].grab_focus()
+	if _rows_pending:
+		_build_rest_rows()
+
+
+## The cards of the other districts, a few a frame.
+func _build_rest_rows() -> void:
+	var made: int = 0
+	for i: int in _row_btns.size():
+		if _row_btns[i] != null:
+			continue
+		if made % ROWS_PER_FRAME == 0:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
+		if _row_btns[i] == null:
+			_make_row(i)
+		made += 1
+	_rows_pending = false
+
+
+## Builds every card still missing, now (the player went to another district before the slices got there).
+func _ensure_rows() -> void:
+	if not _rows_pending:
+		return
+	for i: int in _row_btns.size():
+		if _row_btns[i] == null:
+			_make_row(i)
+	_rows_pending = false
+
+
+func _make_row(i: int) -> void:
+	_row_btns[i] = _row(_rows_box, i)
+	_row_btns[i].visible = (_district_ids[_district] as Array).has(i)
+	_refresh_row(i)
 
 
 # --- public --------------------------------------------------------------------------------------------
@@ -165,6 +207,7 @@ func is_start_enabled() -> bool:
 
 
 func select(index: int) -> void:
+	_ensure_rows()
 	if index < 0 or index >= _row_btns.size() or index == _sel:
 		return
 	var d: int = district_of(EventCatalog.id_at(index))
@@ -249,7 +292,7 @@ func is_district_open(d: int) -> bool:
 func get_visible_row_count() -> int:
 	var count: int = 0
 	for b: Button in _row_btns:
-		if b.visible:
+		if b != null and b.visible:
 			count += 1
 	return count
 
@@ -464,8 +507,15 @@ func _list_column() -> Control:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", int(ROW_GAP_PX * MSTheme.k()))
 	_list_scroll.add_child(rows)
-	for i: int in EventCatalog.count():
-		_row_btns.append(_row(rows, i))
+	var n: int = EventCatalog.count()
+	for arr: Array in [_row_btns, _row_name, _row_info, _row_lock, _row_pips, _row_next]:
+		arr.resize(n)
+	_row_full.resize(n)
+	_rows_box = rows
+	_rows_pending = rows_async
+	for i: int in n:
+		if not rows_async or (_district_ids[_district] as Array).has(i):
+			_row_btns[i] = _row(rows, i)
 	return _list_scroll
 
 
@@ -494,7 +544,7 @@ func _row(parent: Container, index: int) -> Button:
 	art.name = "Art"
 	var art_file: String = thumb_path(EventCatalog.id_at(index))
 	if not art_file.is_empty():
-		art.texture = load(art_file) as Texture2D
+		art.texture = Router.hold(art_file) as Texture2D  # kept for the next visit
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.clip_contents = true
@@ -518,7 +568,7 @@ func _row(parent: Container, index: int) -> Button:
 	tag.visible = false
 	tag.resized.connect(func() -> void: GarageHud._shrink_to_fit(tag, MSTheme.px(INFO_PX - 2.0), tag.size.x - MSTheme.px(4.0)))
 	art.add_child(tag)
-	_row_next.append(tag)
+	_row_next[index] = tag
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -544,13 +594,18 @@ func _row(parent: Container, index: int) -> Button:
 	b.focus_entered.connect(_on_row_focus.bind(index))
 	b.pressed.connect(_on_row_pressed.bind(index))
 	parent.add_child(b)
-	_row_name.append(name_l)
-	_row_info.append(info_l)
-	_row_full.append("")
-	info_l.resized.connect(_fit_info.bind(_row_info.size() - 1))
-	name_l.resized.connect(_fit_name.bind(_row_name.size() - 1))
-	_row_lock.append(lock_l)
-	_row_pips.append(pips)
+	var before: int = 0  # cards of lower index already built: this one takes its place among them
+	for j: int in index:
+		if _row_btns[j] != null:
+			before += 1
+	parent.move_child(b, before)
+	_row_name[index] = name_l
+	_row_info[index] = info_l
+	_row_full[index] = ""
+	info_l.resized.connect(_fit_info.bind(index))
+	name_l.resized.connect(_fit_name.bind(index))
+	_row_lock[index] = lock_l
+	_row_pips[index] = pips
 	return b
 
 
@@ -661,7 +716,8 @@ func _row_h() -> float:
 func _update_window() -> void:
 	var ids: Array = _district_ids[_district]
 	for i: int in _row_btns.size():
-		_row_btns[i].visible = ids.has(i)
+		if _row_btns[i] != null:
+			_row_btns[i].visible = ids.has(i)
 	# Next frame: the list must lay out the cards just shown first (a deferred call ran before that layout).
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_scroll_to_selected):
 		get_tree().process_frame.connect(_scroll_to_selected, CONNECT_ONE_SHOT)
@@ -684,6 +740,7 @@ func _default_in(d: int) -> int:
 func _set_district(d: int) -> void:
 	if d == _district or d < 0 or d >= DISTRICT_COUNT:
 		return
+	_ensure_rows()
 	_district = d
 	_sel = _default_in(d)
 	_update_window()
@@ -728,7 +785,8 @@ func _refresh_text() -> void:
 	for d: int in DISTRICT_COUNT:
 		_refresh_tab(d)
 	for i: int in _row_btns.size():
-		_refresh_row(i)
+		if _row_btns[i] != null:
+			_refresh_row(i)
 	_refresh_detail()
 
 

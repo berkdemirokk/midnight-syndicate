@@ -70,9 +70,9 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, _unused_r: flo
 static func _floor(m: ShaderMaterial) -> void:
 	var tex: String = TEX + "dirty_concrete/basecolor.jpg"  # Poly Haven CC0, already in ASSET_MANIFEST.json
 	if ResourceLoader.exists(tex):
-		m.set_shader_parameter("concrete_tex", load(tex))
-		m.set_shader_parameter("concrete_normal", load(TEX + "dirty_concrete/normal.jpg"))
-		m.set_shader_parameter("concrete_rough", load(TEX + "dirty_concrete/roughness.jpg"))
+		m.set_shader_parameter("concrete_tex", Router.hold(tex))
+		m.set_shader_parameter("concrete_normal", Router.hold(TEX + "dirty_concrete/normal.jpg"))
+		m.set_shader_parameter("concrete_rough", Router.hold(TEX + "dirty_concrete/roughness.jpg"))
 		m.set_shader_parameter("concrete_on", 1.0)
 		m.set_shader_parameter("concrete_tile_m", 2.2)  # 3 m a tile in world space, with a second, larger sample breaking the repeat
 		m.set_shader_parameter("concrete_gain", 0.15)  # dark sealed concrete: 0.24 until 2026-12-14, when the floor was the brightest thing in the side and rear views and hid its own mirror
@@ -210,13 +210,13 @@ static func _pbr(dir: String, tint: Color, per_m: float, normal_scale: float = 0
 	m.uv1_scale = Vector3(per_m, per_m, per_m)
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if ResourceLoader.exists(TEX + dir + "basecolor.jpg"):
-		m.albedo_texture = load(TEX + dir + "basecolor.jpg") as Texture2D
+		m.albedo_texture = Router.hold(TEX + dir + "basecolor.jpg") as Texture2D
 	if ResourceLoader.exists(TEX + dir + "normal.jpg"):
 		m.normal_enabled = true
-		m.normal_texture = load(TEX + dir + "normal.jpg") as Texture2D
+		m.normal_texture = Router.hold(TEX + dir + "normal.jpg") as Texture2D
 		m.normal_scale = normal_scale
 	if ResourceLoader.exists(TEX + dir + "roughness.jpg"):
-		m.roughness_texture = load(TEX + dir + "roughness.jpg") as Texture2D
+		m.roughness_texture = Router.hold(TEX + dir + "roughness.jpg") as Texture2D
 	return m
 
 
@@ -225,7 +225,7 @@ static func _aim(l: Light3D, pos: Vector3, target: Vector3) -> void:
 
 
 static func _tex(path: String) -> Texture2D:
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return Router.hold(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 ## Yellow and black hazard stripes, drawn once into a small texture.

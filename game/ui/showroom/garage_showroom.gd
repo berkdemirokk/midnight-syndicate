@@ -50,7 +50,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, turntable_r: f
 ## Polished concrete: the concrete picture under the showroom gloss.
 static func _floor(m: ShaderMaterial) -> void:
 	if ResourceLoader.exists(CONCRETE):
-		m.set_shader_parameter("concrete_tex", load(CONCRETE))
+		m.set_shader_parameter("concrete_tex", Router.hold(CONCRETE))
 		m.set_shader_parameter("concrete_on", 1.0)
 		m.set_shader_parameter("concrete_tile_m", 3.0)
 		m.set_shader_parameter("concrete_gain", 0.13)  # dark polished concrete: a hint of texture, not a sandy car park
@@ -96,7 +96,7 @@ static func _band(r: float, y0: float, y1: float, a0: float, a1: float, segments
 
 ## The skyline photo on a far ring: city lights below eye level, dusk sky above, as from a high floor.
 static func _city(parent: Node3D, photo: String, photo_tint: Color) -> void:
-	var tex: Texture2D = load(photo) as Texture2D if ResourceLoader.exists(photo) else null
+	var tex: Texture2D = Router.hold(photo) as Texture2D if ResourceLoader.exists(photo) else null
 	var mi := MeshInstance3D.new()
 	mi.name = "CityView"
 	# 4 copies, 90 deg each (wider than the 73 deg view at 19.5:9), so the tower shows once per frame; the band is 1.5x
@@ -156,14 +156,14 @@ static func _sign_wall(parent: Node3D) -> void:
 	wall.albedo_color = Color(0.62, 0.62, 0.64)  # smooth architectural concrete, lit by the wall wash (round 4: at 0.42 it read as dark brick)
 	wall.roughness = 0.6
 	if ResourceLoader.exists(WALL_PANELS):
-		wall.albedo_texture = load(WALL_PANELS) as Texture2D
+		wall.albedo_texture = Router.hold(WALL_PANELS) as Texture2D
 		wall.uv1_scale = Vector3(1.6, 1.4, 1.0)
 	if ResourceLoader.exists(WALL_NORMAL):
 		wall.normal_enabled = true
-		wall.normal_texture = load(WALL_NORMAL) as Texture2D
+		wall.normal_texture = Router.hold(WALL_NORMAL) as Texture2D
 		wall.normal_scale = 0.3  # the board joints at 0.6 drew a brick course behind the car
 	if ResourceLoader.exists(WALL_ROUGH):
-		wall.roughness_texture = load(WALL_ROUGH) as Texture2D
+		wall.roughness_texture = Router.hold(WALL_ROUGH) as Texture2D
 	var r: float = GLASS_R - 0.4
 	var width: float = 2.0 * r * sin(SIGN_HALF_RAD)
 	var c := Vector3(sin(SIGN_ANGLE) * r, ROOM_H * 0.5, cos(SIGN_ANGLE) * r)
@@ -323,7 +323,7 @@ static func _mezzanine(parent: Node3D) -> void:
 	slab_mat.roughness = 0.5
 	slab_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if ResourceLoader.exists(CONCRETE):
-		slab_mat.albedo_texture = load(CONCRETE) as Texture2D
+		slab_mat.albedo_texture = Router.hold(CONCRETE) as Texture2D
 		slab_mat.uv1_scale = Vector3(0.3, 0.3, 1.0)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color(0.55, 0.75, 0.9, 0.16)
@@ -432,11 +432,11 @@ static func _wainscot(parent: Node3D) -> void:
 	wall.albedo_color = Color(0.55, 0.56, 0.6)  # the picture is already graphite
 	wall.roughness = 0.6
 	if ResourceLoader.exists(DADO + "basecolor.jpg"):
-		wall.albedo_texture = load(DADO + "basecolor.jpg") as Texture2D
+		wall.albedo_texture = Router.hold(DADO + "basecolor.jpg") as Texture2D
 		wall.normal_enabled = true
-		wall.normal_texture = load(DADO + "normal.jpg") as Texture2D
+		wall.normal_texture = Router.hold(DADO + "normal.jpg") as Texture2D
 		wall.normal_scale = 0.7
-		wall.roughness_texture = load(DADO + "roughness.jpg") as Texture2D
+		wall.roughness_texture = Router.hold(DADO + "roughness.jpg") as Texture2D
 	wall.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var a0: float = SIGN_ANGLE + SIGN_HALF_RAD
 	var a1: float = SIGN_ANGLE - SIGN_HALF_RAD + TAU
