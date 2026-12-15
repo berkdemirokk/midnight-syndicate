@@ -58,6 +58,10 @@ const CHASE_SPAN_MS: float = 20.0  ## above it, the speed over which the share g
 const CHASE_NITRO_PER_S: float = 0.15  ## extra nitro refill at full chase: the player ahead burns his own
 const CHASE_NITRO_CURVATURE: float = 0.01  ## 1/m, nitro_max_curvature at full chase
 const CORNER_SAMPLE_M: float = 10.0  ## m, spacing of the curvature samples ahead
+const MISTAKE_MIN_MS: float = 25.0  ## m/s (90 km/h): a visible mistake needs speed
+const MISTAKE_STRAIGHT_LOOK_M: float = 90.0  ## m of road that must stay straight for a lift mistake
+const MISTAKE_STRAIGHT_CURV: float = 0.004  ## 1/m
+const MISTAKE_RAMP_SHARE: float = 0.35  ## share of a mistake spent easing in and again out
 
 class NearCar extends RefCounted:
 	var car: Node3D = null  ## an ArcadeCar, or a TrafficCar when obstacle is set
@@ -217,6 +221,26 @@ class NearCar extends RefCounted:
 @export var p_trade_share: float = 0.04  ## share of corner speed a driver trades from fast bends to slow ones (or back): two cars gain on different parts of the lap
 @export var p_trade_slow_ms: float = 18.0  ## m/s: at or below this corner speed the trade is all a gain (for a positive kind)
 @export var p_trade_fast_ms: float = 42.0  ## m/s: at or above it, all a loss
+@export_subgroup("Mistakes")
+## A visible, bounded rival error (F2, 2026-12-15): a rival that has the player 8 to 60 m behind, in a race with the hunt on (not a boss),
+## runs wide in a bend (outward lane push, a little over the planned speed) or lifts on a straight, once, after mistake_from_s and never in the
+## last mistake_end_m. Every push goes through _clamp_lane (kerb margin, cars alongside) and the traffic cap still applies.
+@export var mistake_max: int = 1  ## per rival; 0 = off
+@export var mistake_from_s: float = 15.0  ## s after GO (the pack effect is over by 14 s)
+@export var mistake_end_m: float = 200.0  ## m left in the race below which there is no mistake
+@export var mistake_gap_min_m: float = 8.0  ## the player is at least this far behind
+@export var mistake_gap_max_m: float = 60.0  ## and not further
+@export var mistake_bend_s: float = 2.2
+@export var mistake_straight_s: float = 1.2
+@export var mistake_wide_m: float = 2.0  ## outward lane push in a bend (the lane moves 2.5 m/s at most, so the full push needs 0.8 s)
+@export var mistake_over: float = 0.05  ## share of target speed added in the bend while it lasts: 5 percent speed is 10 percent lateral acceleration
+@export var mistake_lift: float = 0.85  ## share of target speed on the straight while it lasts
+var mistake_ok: bool = true  ## set by RaceManager: the field has not used up its mistakes
+var mistake_count: int = 0  ## mistakes this rival has made
+var _mistake_t: float = 0.0
+var _mistake_len: float = 1.0
+var _mistake_side: int = SIDE_NONE  ## outward side of a bend mistake, SIDE_NONE for a straight one
+var _mistake_wait: float = 0.0  ## s (counted from mistake_from_s) until this rival may err
 @export var defence_range_m: float = 8.0  ## m behind us a faster car is defended against (the window's own lead is added)
 @export var start_gap_m: float = 0.0  ## extra follow gap for the first start_gap_s seconds after GO (0 = off): room for launch variance
 @export var start_gap_s: float = 3.0
@@ -351,6 +375,7 @@ func derive_personality() -> void:
 	_p_kind = 0.0
 	_lapse_t = 0.0
 	_lapse_wait = 0.0
+	_mistake_wait = 0.0
 	if not personality:
 		return
 	var rng := RandomNumberGenerator.new()
@@ -364,6 +389,7 @@ func derive_personality() -> void:
 	_p_kind = rng.randf_range(-1.0, 1.0) * personality_strength
 	_lapse_wait = p_lapse_gap_s * (1.0 - 0.5 * _p_mistake) * rng.randf_range(0.6, 1.0)
 	_attack_wait = attack_every_s * rng.randf_range(0.3, 0.7)
+	_mistake_wait = rng.randf_range(0.0, 12.0)  # the five rivals do not all err in the same second
 
 
 ## Cars around this one, for overtaking and side clearance.
@@ -490,11 +516,12 @@ func _physics_process(delta: float) -> void:
 	_race_s_prev = s
 	_sense(s, v)
 	_update_shift(s, v, delta)
+	_tick_mistake(delta, s, v)
 	var lane: float
 	if _grid_hold and _race_m < grid_hold_m:
 		lane = _go_lat
 	else:
-		lane = lane_offset + _shift + _line_base(s, v) + _p_lane * p_lane_max
+		lane = lane_offset + _shift + _line_base(s, v) + _p_lane * p_lane_max + float(_mistake_side) * mistake_wide_m * _mistake_weight()
 	lane = _clamp_lane(lane)
 	# The clamps and the lane release jump by metres in one tick; a step in the target at 200 km/h saturated the steer
 	# and the car overshot. The steering follows the lane at lane_rate_ms at most.
@@ -553,6 +580,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	# Speed: target speed read a little ahead, scaled by skill, rubber band and braking-point noise.
 	var want: float = _planned_speed(s, v) * skill * get_rubber_band() * get_pack_factor()
 	want *= 1.0 + brake_noise * _noise(NOISE_BRAKE)
+	want *= _mistake_speed()
 	# Off the lane by more than lane_slack_m: a car at the grip limit in a bend has nothing left to steer back with, and
 	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
 	want *= clampf(1.0 - lane_slack_gain * (maxf(absf(_lat_me - lane) - absf(_lane_speed) * lane_slack_lag_s, 0.0) - lane_slack_m), lane_slack_min, 1.0)
@@ -655,6 +683,53 @@ func _tick_lapse(delta: float) -> void:
 		return
 	_lapse_t = p_lapse_s * (0.5 + 0.5 * _p_mistake)
 	_lapse_wait = p_lapse_gap_s * (1.0 - 0.5 * _p_mistake)
+
+
+## 0..1 strength of the running mistake: eases in and out over MISTAKE_RAMP_SHARE of its length each.
+func _mistake_weight() -> float:
+	if _mistake_t <= 0.0:
+		return 0.0
+	return clampf(minf(_mistake_len - _mistake_t, _mistake_t) / maxf(_mistake_len * MISTAKE_RAMP_SHARE, 0.01), 0.0, 1.0)
+
+
+## Speed factor of the running mistake: a bend takes it a little too fast, a straight takes a lift.
+func _mistake_speed() -> float:
+	var w: float = _mistake_weight()
+	if w <= 0.0:
+		return 1.0
+	return 1.0 + mistake_over * w if _mistake_side != SIDE_NONE else lerpf(1.0, mistake_lift, w)
+
+
+## Starts the rival's one visible error when the player is 8 to 60 m behind it (see the Mistakes exports). Not a boss (those have no hunt),
+## not while it passes, defends or has a lapse, never in the last mistake_end_m, and at most RaceManager's field budget.
+func _tick_mistake(delta: float, s: float, v: float) -> void:
+	if _mistake_t > 0.0:
+		_mistake_t = maxf(_mistake_t - delta, 0.0)
+		if _mistake_t <= 0.0:
+			_mistake_side = SIDE_NONE
+		return
+	if mistake_max <= 0 or mistake_count >= mistake_max or not mistake_ok or not personality or hunt_gain <= 0.0 or not _has_reference:
+		return
+	if _race_t < mistake_from_s:
+		return
+	_mistake_wait -= delta
+	if _mistake_wait > 0.0 or _race_left_m < mistake_end_m or v < MISTAKE_MIN_MS:
+		return
+	if _reference_gap > -mistake_gap_min_m or _reference_gap < -mistake_gap_max_m:
+		return
+	if _pass_side != SIDE_NONE or _defend_side != SIDE_NONE or _lapse_t > 0.0:
+		return
+	var inside: int = _inside_side()
+	if _corner_braking(s, v) and inside != SIDE_NONE:
+		_mistake_side = -inside  # outside of the bend
+		_mistake_len = mistake_bend_s
+	elif absf(_strongest_curv_ahead(s, MISTAKE_STRAIGHT_LOOK_M)) < MISTAKE_STRAIGHT_CURV:
+		_mistake_side = SIDE_NONE
+		_mistake_len = mistake_straight_s
+	else:
+		return  # a bend that is no braking zone: try again next tick
+	_mistake_t = _mistake_len
+	mistake_count += 1
 
 
 ## How hard this rival chases the leading player, and its attacks on the place.
