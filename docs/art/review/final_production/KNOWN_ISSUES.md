@@ -19,7 +19,7 @@ reviewers' own lists are in `redteam/`.
 | Complaint | State on production/quality-2026-12-15 |
 |---|---|
 | Stutter in races | Most likely shader compiles on the phone: the export was headless, so nothing was baked (fixed in the workflow, 22d925b2b; to confirm on the phone). The race load still has one frame of about 3.2 s on the desktop (CityBuilder._ready). |
-| Crashes, no crash log | Not reproduced, no device log. Suspected: memory (iOS ends an app that grows too big without a crash report). Leaving a race now releases the track caches (texture memory after a race 627 to 504 MB on the desktop); about 350 MB stay resident, unexplained. The flight log records abnormal ends on the phone. |
+| Crashes, no crash log | Not reproduced, no device log. Suspected: memory (iOS ends an app that grows too big without a crash report). Leaving a race now releases the track caches. 14 races in a row on the 7 tracks (desktop): texture memory in the menu stays at 594 MB from the second race on, no growth; the first race leaves about 440 MB resident for good, not traced further. The flight log records abnormal ends on the phone. |
 | Slow menus | Screen changes 140 to 400 ms on the desktop (were up to 1.5 s). |
 | Long start | The main menu shows its interface before the 3D stage (268 ms to ready on the desktop, was 1397); on the phone the baked shaders should matter most. Not measured on the phone. |
 | Too fast, tiring, sides unreadable | Calm camera (28011183d): narrower lens, no shake, no blur. |

@@ -41,6 +41,14 @@ Measured, desktop only (RTX 5060 Ti, 2556x1179, phone profile); none of this is 
 - Texture memory after leaving a race: 627 MB before, 504 MB now (main menu alone 151 MB); about 350 MB stay resident
   and are not explained yet.
 - A Taksim race frame in the phone profile: 128 to 218 draw calls, 117k to 220k primitives, about 797 MB video memory.
+- 14 races in a row, the 7 tracks twice, back to the main menu after each (devtools/scenarios/memory_loop.gd, phone shape):
+  texture memory in the menu 151 MB at the start, 578 MB after the first race, 594 MB after the second and the same
+  594 MB after each of the other 12; video memory flat at 810 MB; static memory 235 MB after the first race, 256 MB after
+  the seventh, 260 MB after the fourteenth. No growth from race to race; the first race leaves about 440 MB behind for
+  good (renderer atlases and caches kept at their high-water mark, not traced further). Load to the racing frame,
+  warm-up included: 4.3 to 9.4 s.
+- The main menu took its car scene from a threaded load and never collected it, so the loader kept every car the
+  showroom had shown for the whole session; it now collects it.
 
 Tests: CI on 28011183d green (all jobs). Local targeted runs 0 failed, except test_flow_e2e, which fails locally on
 every commit of the day, including those CI passes (a local environment difference, not investigated).

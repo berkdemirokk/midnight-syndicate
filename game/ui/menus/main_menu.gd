@@ -176,6 +176,9 @@ func _build_stage_later() -> void:
 	await get_tree().process_frame
 	while is_inside_tree() and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
+	# Take the loaded scene: a threaded load nobody takes stays pinned by the loader for the whole session, one more car
+	# scene (meshes and textures) for every car the showroom has shown. show_car() finds it in the cache while this holds it.
+	var _car_scene: Resource = ResourceLoader.load_threaded_get(car_path) if ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_LOADED else null
 	if not is_inside_tree() or stage == null:
 		return
 	stage.call("show_car", CarCatalog.race_car_id())
