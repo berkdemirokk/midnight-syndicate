@@ -259,7 +259,7 @@ func test_row16_hard_scales_rival_skill_and_stays_capped() -> void:
 	Settings.set_difficulty("hard")
 	var d := AIDriver.new()
 	RaceScene.configure_rival(d, 0.8 * Settings.difficulty_mult())
-	check(is_equal_approx(d.skill, minf(0.8 * 1.08, RaceScene.SKILL_CAP)), "hard rival skill %.3f" % d.skill)
+	check(is_equal_approx(d.skill, 0.8 * 1.08 * RaceScene.RIVAL_DEFAULT_SKILL), "hard rival skill %.3f" % d.skill)  # no event row: the default field's share (2026-12-15)
 	RaceScene.configure_rival(d, 0.97 * Settings.difficulty_mult())
 	check(d.skill <= RaceScene.SKILL_CAP + 0.0001, "hard pushed the skill past SKILL_CAP (%.3f)" % d.skill)
 	d.free()
