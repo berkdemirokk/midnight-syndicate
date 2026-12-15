@@ -772,3 +772,24 @@ What was done in the hours after it:
   because ours is measured from the car centre and the phone's wider lens needs the extra metre to keep the car at a fifth of the width.
 - Lanes started for the menus and the start, the race load and memory, and an on-device flight log (Settings > Graphics > DEVICE
   REPORT > COPY) so the owner can paste what the phone saw.
+
+## DIRECTIVE #049 "Mobil performans operasyonu" (15 December 2026, about 05:30 TRT, received about 05:45)
+
+Priorities as ChatGPT gave them:
+- P0: CityBuilder build: remove the 3.2 s main-thread block, split the build over frames (it asked for 2 to 4 ms a frame).
+- P0: the unexplained texture memory after a race: find the owners, release what is unused, no steady growth over 10 races.
+- P0: shader baker: prove the TestFlight pack holds baked shaders and that compile stutter on the phone dropped.
+- P1: garage visits under 300 ms, first and later.
+- P1: camera comfort: confirm with the owner's phone; no new camera revision for now.
+- Phone acceptance: cold start and race load at most 5 s each, average at least 58 fps, 30 minutes without a crash, no uncontrolled
+  memory growth over 10 races, no eye strain. It recommends holding build 54 in App Review. Its words: "PERFORMANCE FIRST, GRAPHICS
+  FREEZE, FEATURE FREEZE".
+
+The owner's own order of the same hour outranks it where they differ: "tamam uygulama 85 olana kadar devam et / commitlemeyi unutma
+her biten işi" (go on until the game scores 85, commit every finished piece), after "beni dinle artık / diğer yazdıklarıma bak" (listen
+to me, read my other messages: stutter, crashes, slow menus, long start, a game too fast for the eyes). So both run: two performance
+lanes (the spread track build; texture ownership and release) and four lanes that close the open defects of the third independent
+review (light, city, cars, menus). These four fix faults the reviewers named; they add no new graphics or features.
+
+Measured before the lanes started (desktop, RTX 5060 Ti, not an iPhone number): of the textures the resource cache holds after a race,
+about 7 MB belong to files (the Taksim crowd atlas, garland, flag); the other ~420 MB have no file owner and belong to the renderer.
