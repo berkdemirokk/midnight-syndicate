@@ -8,7 +8,7 @@ const STRAIGHT_FRAMES: int = 300
 const TEST_SPEED_KMH: float = 200.0
 const REF_SPEED_KMH: float = 30.0
 const STEER_TICKS: int = 6
-const HIT_IMPULSE_TEST: float = 8000.0  ## gives 0.4 trauma with the default hit_impulse_full
+const HIT_IMPULSE_TEST: float = 8000.0  ## 0.4 of hit_impulse_full
 const SHAKE_SAMPLES: int = 30
 const SHAKE_TRAUMA_LOW: float = 0.5
 const SHAKE_TRAUMA_HIGH: float = 1.0
@@ -246,29 +246,52 @@ func test_trauma_decays_below_threshold_in_1_5_s() -> void:
 	await _finish()
 
 
-func test_hit_and_nitro_add_trauma_automatically() -> void:
+func test_nitro_adds_trauma_and_hits_add_none() -> void:
 	_rig(true)
 	await _settle()
 	_cam.trauma = 0.0
 	_car.hit.emit(HIT_IMPULSE_TEST, Vector3.ZERO)
-	check_range(_cam.trauma, 0.39, 0.41, "hit adds trauma from impulse")
-	_cam.trauma = 0.0
-	_car.hit.emit(1.0e9, Vector3.ZERO)
-	check_range(_cam.trauma, _cam.hit_trauma_max - 0.01, _cam.hit_trauma_max + 0.01, "hit trauma capped at hit_trauma_max")
+	check_range(_cam.trauma, 0.0, 0.0, "a hit adds no trauma (DIRECTIVE #055 D: was 0.4 here)")
 	_cam.trauma = 0.0
 	_car.nitro_started.emit()
 	check_range(_cam.trauma, _cam.nitro_trauma - 0.01, _cam.nitro_trauma + 0.01, "nitro start adds nitro_trauma")
 	await _finish()
 
 
-func test_target_assigned_after_ready_gets_hit_trauma() -> void:
-	_rig(false)
-	_cam = ChaseCamera.new()
-	_nodes.append(add(_cam))
-	await frames(2)
-	_cam.target = _car
-	_car.hit.emit(HIT_IMPULSE_TEST, Vector3.ZERO)
-	check_range(_cam.trauma, 0.39, 0.41, "late target gets hit trauma")
+## DIRECTIVE #055 D: no shake and no lens change from any impact. Hits of every strength: trauma, shake offset and the lens stay
+## put; the push-back is one smooth move away from the car (never closer, no oscillation).
+func test_hits_do_not_shake_or_widen_the_lens() -> void:
+	_rig(true)
+	await _settle()
+	_driver.enabled = false  # the car stays at rest: no speed lens, no speed shake
+	_cam.trauma = 0.0
+	await frames(30)
+	var fov0: float = _cam.fov
+	for impulse: float in [1500.0, 4000.0, 8000.0, 20000.0, 1.0e9]:
+		_cam.hit_kick = 0.0
+		_cam._hit_push = 0.0
+		_car.hit.emit(impulse, Vector3.ZERO)
+		check(_cam.trauma == 0.0, "hit %.0f: trauma stays 0 (%.3f)" % [impulse, _cam.trauma])
+		check(_cam.impact_punch == 0.0, "hit %.0f: no lens punch" % impulse)
+		var prev_push: float = 0.0
+		var peak: float = 0.0
+		var falling: bool = false
+		for i: int in 60:
+			await frames(1)
+			check(_cam.trauma == 0.0, "hit %.0f: trauma 0 on frame %d" % [impulse, i])
+			check(_cam._shake_offset(Basis.IDENTITY).length() == 0.0, "hit %.0f: shake offset 0 on frame %d" % [impulse, i])
+			check(_cam.bump_n < 0.05, "hit %.0f: no road rumble from the hit on frame %d (%.2f)" % [impulse, i, _cam.bump_n])
+			check(absf(_cam.fov - fov0) < 0.5, "hit %.0f: lens unchanged on frame %d (%.2f vs %.2f)" % [impulse, i, _cam.fov, fov0])
+			var push: float = _cam._hit_push
+			if push < prev_push - 0.000001:
+				falling = true
+			check(not (falling and push > prev_push + 0.000001), "hit %.0f: push-back never oscillates" % impulse)
+			check(push >= 0.0, "hit %.0f: push-back never moves the camera closer" % impulse)
+			prev_push = push
+			peak = maxf(peak, push)
+		metric("hit_push_peak_%d" % int(minf(impulse, 99999.0)), snappedf(peak, 0.001))
+		if impulse >= 8000.0:
+			check(peak > 0.1, "hit %.0f: the camera still moves back a little (%.3f)" % [impulse, peak])
 	await _finish()
 
 
