@@ -67,6 +67,7 @@ var _race_v: PackedFloat32Array = PackedFloat32Array()  ## m/s along the race di
 var _player_s: float = 0.0
 var _lost_t: Dictionary = {}
 var _warmup: int = 0
+var _audio: WorldAudio = null  ## district bed, civilian engine hums and horn (game/audio/world_audio.gd)
 
 
 static func count_for_preset(preset_id: String) -> int:
@@ -119,6 +120,10 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 			TaxiCab.dress(c)
 		c.set_headlights(headlights)
 		cars.append(c)
+	_audio = WorldAudio.new()
+	_audio.name = "WorldAudio"
+	add_child(_audio)
+	_audio.setup(cars, player, WorldAudio.hint_for(track), Settings.get_preset_id())
 	for rc: ArcadeCar in race_cars:  # rivals steer around the traffic
 		for ch: Node in rc.get_children():
 			if ch is AIDriver:
@@ -279,5 +284,7 @@ func is_spawn_free(s: float, me: TrafficCar) -> bool:
 	return true
 
 
-func _on_car_hit(_c: TrafficCar) -> void:
+func _on_car_hit(c: TrafficCar) -> void:
 	hit_count += 1
+	if _audio != null:
+		_audio.horn_for(c)

@@ -83,6 +83,10 @@ const FILES: Dictionary = {
 	&"rain_loop": ["sfx/rain_loop.wav", true],
 	&"air_loop": ["sfx/air_loop.wav", true],  # generated broadband air rush (tools/audio_synth/wave4_sfx.py)
 	&"wind_loop": ["sfx/wind_loop.ogg", true],  # CC0 wind woosh (OpenGameArt, see ASSET_MANIFEST.json)
+	&"city_bed_water": ["sfx/city_bed_water.wav", true],  # world beds, hum and horn: tools/audio_synth/world_sfx.py (WorldAudio)
+	&"city_bed_street": ["sfx/city_bed_street.wav", true],
+	&"traffic_hum_loop": ["sfx/traffic_hum_loop.wav", true],
+	&"car_horn": ["sfx/car_horn.wav", false],
 	&"ui_click": ["ui/ui_click.wav", false],
 	&"ui_confirm": ["ui/ui_confirm.wav", false],
 	&"ui_back": ["ui/ui_back.wav", false],

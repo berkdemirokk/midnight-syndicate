@@ -33,6 +33,14 @@ const FLUTTER_SPEED := 0.9  ## share of top speed
 const FLUTTER_DEPTH := 0.25
 ## The player's engine is quieter at idle than at the top (the rival path always was): the level at rpm 0.7 and up is 1.0.
 const ENGINE_LEVEL_IDLE := 0.70
+## Launch (2026-12-15): the engine was no louder at the start than at cruise. Under LAUNCH_FULL_KMH with the throttle down it plays
+## LAUNCH_BOOST louder (x1.35, +2.6 dB over the cruise level), the extra gone by LAUNCH_END_KMH; it comes in over the first
+## LAUNCH_ONSET_KMH of rolling, so a car revving on the grid is not louder. The strongest voice stays at 0.86 x 1.35 x 1.15 = 1.34,
+## under the +3 dB (1.41) cap of a 3D voice.
+const LAUNCH_BOOST := 0.35
+const LAUNCH_FULL_KMH := 40.0
+const LAUNCH_END_KMH := 120.0
+const LAUNCH_ONSET_KMH := 8.0
 ## Wave 4 (2026-12-04). Turbo (V6 family, or a spec with meta "turbo"): boost follows throttle x rpm with lag; the whistle loop
 ## plays at a pitch and level that follow boost, so spool and release are heard as a sweep; the blow-off needs boost to vent.
 const TURBO_UP := 2.2  ## 1/s boost build rate (about 0.45 s to 63 %)
@@ -73,7 +81,7 @@ const NITRO_SURGE_RPM := 0.03  ## extra rpm_norm at the ignition, falling to 0
 const NITRO_SURGE_LEVEL := 0.10  ## extra engine level at the ignition, falling to 0
 const NITRO_BURN_RPM := 0.015  ## extra rpm_norm while the nitro burns
 const NITRO_BURN_LEVEL := 0.05
-const NITRO_GAIN := 0.45  ## steady roar; 0.9 sat 13 dB over the engine (measured); 0.37 until 2026-12-14: on a phone speaker it sat under the engine
+const NITRO_GAIN := 0.52  ## 0.45 until 2026-12-15 (the roar was 3.4 dB over the engine in the last mix, the target is 4 and over the whole burn); steady roar; 0.9 sat 13 dB over the engine (measured); 0.37 until 2026-12-14: on a phone speaker it sat under the engine
 ## Haptics while the nitro burns (2026-12-14, there was one 30 ms tick): a firm hit at the start, then a soft pulse every NITRO_RUMBLE_S.
 const NITRO_RUMBLE_S := 0.3
 const NITRO_RUMBLE_MS := 60
@@ -492,6 +500,9 @@ func _update_layers(thr: float, delta: float) -> void:
 	var w: PackedFloat32Array = EngineLayers.band_weights(rpm_snd, _thr_eff)
 	_assign_slots(w)
 	var level: float = engine_level(rpm_smooth) * (1.0 + _nitro_boost)
+	if is_player:
+		var launch_span: float = clampf((LAUNCH_END_KMH - car.speed_kmh) / (LAUNCH_END_KMH - LAUNCH_FULL_KMH), 0.0, 1.0)
+		level *= 1.0 + LAUNCH_BOOST * clampf(thr, 0.0, 1.0) * launch_span * clampf(car.speed_kmh / LAUNCH_ONSET_KMH, 0.0, 1.0)
 	var k: float = 1.0 - exp(-VOICE_FADE * delta)
 	for s: int in 2:
 		var b: int = _slot_band[s]
