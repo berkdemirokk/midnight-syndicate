@@ -64,3 +64,8 @@ lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=1024
 reflections/reflection_atlas/reflection_size.mobile=128
 rendering_device/pipeline_cache/enable.windows=false
+
+[threading]
+
+worker_pool/max_threads.ios=16
+worker_pool/low_priority_thread_ratio.ios=0.0625

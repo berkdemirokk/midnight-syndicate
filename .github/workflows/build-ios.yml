@@ -250,6 +250,29 @@ jobs:
           mkdir -p build/ios
           # Not --headless: the shader baker needs a real renderer (Godot docs, "Pipeline compilations"). Every build up to 54 was
           # exported headless, so the phone had to translate and compile each shader itself, at launch and in the middle of races.
+          # Godot issue 125817 (4.7.2): on a cold shader cache, loading a mesh whose later surface brings an uncompiled shader waits
+          # for the compile tasks while holding the lock that every queued pipeline task needs; when those tasks fill all pool
+          # workers, nothing runs again. The editor sizes its pool from the CPU count (3 on this runner, so runs 57 and 58 stopped
+          # at 12-14 % of the pack at 0 % CPU) and ignores threading/worker_pool/max_threads, so this interposer makes the editor
+          # see 64 CPUs (the approach reported in that issue; the official editor allows DYLD_INSERT_LIBRARIES). Child processes
+          # (xcrun metal) see the real count.
+          cat > "$RUNNER_TEMP/ncpu.c" <<'NCPU'
+          #include <stdlib.h>
+          #include <unistd.h>
+          static long forced_cpus = 0;
+          static long ncpu_sysconf(int name) {
+            if (forced_cpus > 0 && (name == _SC_NPROCESSORS_ONLN || name == _SC_NPROCESSORS_CONF)) return forced_cpus;
+            return sysconf(name);
+          }
+          __attribute__((used, section("__DATA,__interpose"))) static const void *ncpu_interpose[][2] = {{(const void *)ncpu_sysconf, (const void *)sysconf}};
+          __attribute__((constructor)) static void ncpu_init(void) {
+            const char *v = getenv("SE_FAKE_NCPU");
+            forced_cpus = v ? atol(v) : 0;
+            unsetenv("DYLD_INSERT_LIBRARIES");
+            unsetenv("SE_FAKE_NCPU");
+          }
+          NCPU
+          cc -dynamiclib -O2 -o "$RUNNER_TEMP/ncpu.dylib" "$RUNNER_TEMP/ncpu.c"
           baked=0
           for drv in metal vulkan; do
             echo "export with $drv from $(date -u +%T)"
@@ -285,14 +308,14 @@ jobs:
                 prev=$lines
               done ) &
             hb=$!
-            # build-only checks log verbosely, so the last line before a stall names the resource the export was working on
-            verbose=""; case "$GITHUB_REF" in refs/tags/ios-check-*) verbose="--verbose";; esac
+            # verbose: the log names the pool size (WorkerThreadPool: N threads) and, before a stall, the resource being exported
             # tee and a sample of the lines: a run that hits the job timeout still shows how far the export got (run 56 did not)
-            "$GODOT" $verbose --audio-driver Dummy --rendering-method mobile --rendering-driver "$drv" --path game \
+            DYLD_INSERT_LIBRARIES="$RUNNER_TEMP/ncpu.dylib" SE_FAKE_NCPU=64 \
+              "$GODOT" --verbose --audio-driver Dummy --rendering-method mobile --rendering-driver "$drv" --path game \
               --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" 2>&1 | tee "$RUNNER_TEMP/export_$drv.log" \
               | perl -ne '$|=1; s/\e\[[0-9;]*m//g; print if /error|warning|bake|metal|vulkan|pipeline/i or ++$n % 50 == 0' || true
             pkill -P "$hb" 2>/dev/null || true; kill "$hb" 2>/dev/null || true
-            echo "export with $drv until $(date -u +%T)"
+            echo "export with $drv until $(date -u +%T); $(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -m1 "WorkerThreadPool:" || echo "pool size not logged")"
             baked=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -c "Storing File: res://.*shader_cache" || true)
             echo "driver $drv: $baked baked shader files"
             perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -iE "Metal|Vulkan|OpenGL|shader|error" | grep -v "Storing File" | head -40 || true
