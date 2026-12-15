@@ -193,15 +193,26 @@ func _physics_process(_delta: float) -> void:
 	var tod: TimeOfDay = TimeOfDay.preset(String(track.get("time_of_day")), String(track.get("weather"))).for_track(track.scene_file_path)
 	var low: bool = Settings.get_preset_id() == "low"
 	MaterialLibrary.pave_ground(track)  # the outside of the bend at s 740 looked over bare brown ground
-	_age_walls(track, low, tod.is_night())
+	await CityBuilder.helper_pause_physics(self)
+	# A spread load gives frames back inside the loops and between the steps (helper_pause_physics); a plain one never suspends.
+	await _age_walls(track, low, tod.is_night())
+	await CityBuilder.helper_pause_physics(self)
 	_lift_cars(lay, low)
-	_bays(track, lay, low, tod.lamps_on)
-	_parapets(track, lay, low, tod.is_night())
+	await CityBuilder.helper_pause_physics(self)
+	await _bays(track, lay, low, tod.lamps_on)
+	await CityBuilder.helper_pause_physics(self)
+	await _parapets(track, lay, low, tod.is_night())
+	await CityBuilder.helper_pause_physics(self)
 	_show_workshop(track, lay, low, tod.lamps_on)
-	_clutter(track, lay, low)
-	_roofline(track, lay, low, tod.is_night())
+	await CityBuilder.helper_pause_physics(self)
+	await _clutter(track, lay, low)
+	await CityBuilder.helper_pause_physics(self)
+	await _roofline(track, lay, low, tod.is_night())
+	await CityBuilder.helper_pause_physics(self)
 	_cables(track, lay, tod.lamps_on)
+	await CityBuilder.helper_pause_physics(self)
 	_facade_wires(track, low)
+	await CityBuilder.helper_pause_physics(self)
 	print("DolapdereDressing: cables at s %s, wire spans %d" % [str(cable_s), wire_spans])
 	if tod.is_night():
 		_dim_cloth(track)
@@ -492,6 +503,7 @@ func _age_walls(track: Track, low: bool, night: bool) -> void:
 	var rx: RegEx = RegEx.create_from_string(r"uniform\s+\w+\s+(\w+)")
 	var copies: Dictionary = {}  # source material -> dd copy
 	for n: Node in track.find_children("*", "MeshInstance3D", true, false):
+		await CityBuilder.helper_pause_physics(self)
 		var mi: MeshInstance3D = n
 		if mi.mesh == null or n == self or is_ancestor_of(n):
 			continue
@@ -605,6 +617,7 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	var idx: int = 0
 	for d: Dictionary in lay["instances"]:
+		await CityBuilder.helper_pause_physics(self)
 		idx += 1
 		if String(d.get("kind", "")) != "building" or (photo_rows and String(d.get("asset", "")).begins_with(PHOTO_ROW_KIT)):
 			continue  # a photo row stands in front of that kit wall: its clutter would float on the picture
@@ -671,6 +684,7 @@ func _clutter(track: Track, lay: Dictionary, low: bool) -> void:
 			clutter[e[0]] = int(clutter.get(e[0], 0)) + 1
 	var rng_m: float = CLUTTER_RANGE_M[1 if low else 0]
 	for key: Vector2i in cells:
+		await CityBuilder.helper_pause_physics(self)
 		var by_mat: Dictionary = {}  # material name -> SurfaceTool
 		for e: Array in cells[key]:
 			var mesh: Mesh = pieces.get(e[0])
@@ -709,6 +723,7 @@ func _roofline(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	var idx: int = 0
 	for d: Dictionary in lay["instances"]:
+		await CityBuilder.helper_pause_physics(self)
 		idx += 1
 		if String(d.get("kind", "")) != "building" or float(d.get("height_m", 0.0)) < 8.0:
 			continue
@@ -751,6 +766,7 @@ func _roofline(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
 	mat.set_shader_parameter("night", 1.0 if night else 0.0)
 	var meshes: Dictionary = {}
 	for key: Vector2i in cells:
+		await CityBuilder.helper_pause_physics(self)
 		var centre := Vector3((float(key.x) + 0.5) * ROOF_CELL_M, 0.0, (float(key.y) + 0.5) * ROOF_CELL_M)
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -785,6 +801,7 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 	var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var cells: Dictionary = {}  # Vector2i -> [room SurfaceTool, spill SurfaceTool, centre, blade-sign SurfaceTool, signs in it]
 	for d: Dictionary in lay["instances"]:
+		await CityBuilder.helper_pause_physics(self)
 		var asset: String = String(d.get("asset", ""))
 		if String(d.get("kind", "")) != "building" or not BAYS.has(asset) or d.get("hero_workshop", false):
 			continue
@@ -845,6 +862,7 @@ func _bays(track: Track, lay: Dictionary, low: bool, lit: bool) -> void:
 		blade_mat.emission_texture = blade_mat.albedo_texture
 		blade_mat.emission_energy_multiplier = BLADE_NIGHT_GLOW
 	for key: Vector2i in cells:
+		await CityBuilder.helper_pause_physics(self)
 		var c: Array = cells[key]
 		var am := ArrayMesh.new()
 		(c[0] as SurfaceTool).set_material(room)
@@ -994,6 +1012,7 @@ func _parapets(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var cells: Dictionary = {}  # Vector2i -> [SurfaceTool, centre]
 	for d: Dictionary in lay["instances"]:
+		await CityBuilder.helper_pause_physics(self)
 		var asset: String = String(d.get("asset", ""))
 		if String(d.get("kind", "")) != "building" or not PARAPET.has(asset):
 			continue
@@ -1021,6 +1040,7 @@ func _parapets(track: Track, lay: Dictionary, low: bool, night: bool) -> void:
 		_box(st, local, Vector3(-w - CORNICE_M.y, y1 - CORNICE_M.x, zf - t), Vector3(w + CORNICE_M.y, y1, zf + CORNICE_M.y))  # cornice
 		parapets += 1
 	for key: Vector2i in cells:
+		await CityBuilder.helper_pause_physics(self)
 		var c: Array = cells[key]
 		var mi := MeshInstance3D.new()
 		mi.name = "dd_parapets_%d_%d" % [key.x, key.y]
