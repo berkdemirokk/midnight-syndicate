@@ -10,7 +10,7 @@ koymalıyız"). The reply below is therefore for build 63 (code 6a1aa1a68), whic
 build 54 without purchases, is in the git history of this file. The owner records the video and approves the text
 before it is sent.
 
-## Reply text (App Review reply, and App Review Information > Notes)
+## Reply text (App Review reply, 4279 characters)
 
 ```
 Hello,
@@ -45,6 +45,32 @@ The app is free to download and offers five optional one-time purchases (non-con
 To find them: main menu > STORE, the gold link under the cash display on the right. The contents are unlocked as soon as the purchase is confirmed, and RESTORE PURCHASES is at the bottom of the same screen. Every car in the packs can also be earned by racing. There are no subscriptions, no consumables, no purchasable currency and no random items.
 
 Best regards
+```
+
+## Short text for App Review Information > Notes (2605 characters, the field holds 4000)
+
+```
+STREET EMPIRE 1.0 (63). Answers to your questions of 15 December 2026 (Guideline 2.1). The screen recording is attached to our reply in App Review.
+
+1. Recording: a physical iPhone 16 with the latest iOS, build from TestFlight. App launch, main menu, a career race, the result, the garage, a police pursuit, the STORE with a purchase and Restore Purchases, the settings. There is no account, no login and no user-generated content.
+
+2. Purpose and audience: an offline arcade street racing game for iPhone, for teens and adults who like racing games and want short races. Players race invented cars on day, sunset and night street circuits in districts of Istanbul. Races earn in-game cash, reputation and stars; the cash buys cars and upgrades. The whole game can be played without paying.
+
+3. Setup and access: none needed, no demo login. On first launch pick a language and a difficulty, then tap START FIRST RACE. The game runs in landscape. The car accelerates by itself; steer with the pads on the left, and use brake, nitro and drift on the right. Tilt steering is in Settings > Controls. Main menu: Career, Quick Race, Garage, Police Pursuit, Store, profile, Settings.
+
+4. External services: only Apple's In-App Purchase (StoreKit). No game servers, authentication, other payment processing, analytics, advertising or AI services. Progress is saved only on the device. Built with the open-source Godot Engine (MIT). The Support, Privacy Policy and Terms links open web pages in the browser when tapped.
+
+5. Regional differences: none, except the currency of the prices. Languages: English, Turkish, Spanish, Catalan.
+
+6. Regulated industry or third-party material: not a regulated industry. All car makes, models and brands are invented. Third-party models, textures, photographs, sounds and fonts are used under CC0, CC BY 4.0 and the SIL Open Font License; the credits are in Settings > Credits. One shop sign shows the developer's own restaurant.
+
+7. In-App Purchases: the download is free. Five optional one-time purchases (non-consumable):
+- Starter Pack: the cars Kumo, Hardline, Ironclad
+- Premium Car Collection: the cars Falke RS, Kante GT, Windmere
+- Legendary Collection: the cars Furore, Lumessa, Cassira
+- Exclusive Paint Pack: eight extra paint colours (looks only)
+- VIP Collection: a VIP badge and four metallic paints (looks only)
+Where: main menu > STORE, the gold link under the cash display on the right. RESTORE PURCHASES is at the bottom of that screen. Every car in the packs can also be earned by racing. No subscriptions, consumables, purchasable currency or random items.
 ```
 
 ## The screen recording (owner, on the iPhone)

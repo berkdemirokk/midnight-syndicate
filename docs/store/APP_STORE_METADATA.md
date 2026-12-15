@@ -4,7 +4,7 @@ Status: the English and Turkish texts are entered and saved in App Store Connect
 Character counts are Python len() of the exact text in each block (Unicode code points, so Turkish letters count as one).
 Facts come from game/race/events.gd (the career ladder, the mode events and the pursuit events) and game/vehicles/car_catalog.gd (30 cars). Counts are written as "70+" and "30" on purpose, so the copy stays true when events or cars are added. Feature claims the owner has not play-tested are listed under Owner checks below.
 
-Checked on 2026-12-14 against the code (only these parts were re-checked): 73 events in game/race/events.gd (the 12 Barcelona events of game/cities/barcelona/city.json are debug-only and are not counted or promised); 7 track scenes, all in Istanbul (the old city circuit is not used by any release event); the 8 player-visible place names (game/ui/i18n.gd, keys place.*; the career map shows 9 districts, the ninth is the championship district, so the copy gives no district count); 30 cars in game/vehicles/car_catalog.gd; interface languages Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES); landscape only (game/project.godot); free 1.0 with no in-app purchases. The sentences on stars, rivals, the replay camera and the graphics presets were corrected against the code on the evening of 2026-12-14. The name "Arden Bay" was removed from everything a player sees on 2026-12-08 (owner decision) and must not appear in store text.
+Checked on 2026-12-14 against the code (only these parts were re-checked): 73 events in game/race/events.gd (the 12 Barcelona events of game/cities/barcelona/city.json are debug-only and are not counted or promised); 7 track scenes, all in Istanbul (the old city circuit is not used by any release event); the 8 player-visible place names (game/ui/i18n.gd, keys place.*; the career map shows 9 districts, the ninth is the championship district, so the copy gives no district count); 30 cars in game/vehicles/car_catalog.gd; interface languages Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES); landscape only (game/project.godot). The sentences on stars, rivals, the replay camera and the graphics presets were corrected against the code on the evening of 2026-12-14. The name "Arden Bay" was removed from everything a player sees on 2026-12-08 (owner decision) and must not appear in store text.
 
 ## Shared fields
 
@@ -18,7 +18,7 @@ Checked on 2026-12-14 against the code (only these parts were re-checked): 73 ev
 - Privacy policy URL: https://berkdemirokk.github.io/midnight-syndicate/privacy.html (published 2026-12-01 from the `pages` branch)
 - Price: Free. Availability: 173 countries and regions. China mainland and Vietnam are left out because games need a local licence there; this can be changed at any time. Not offered on Macs with Apple silicon. Release after approval: manual.
 - Platform: iPhone only, landscape. iPad is not decided (see RELEASE_CHECKLIST.md step 27).
-- In-app purchases: five one-time packs from the first build with the store on (owner, 2026-12-15): `docs/store/IN_APP_PURCHASES.md`. Version 1.0 (54) had none. The text entered in App Store Connect still says "no in-app purchases"; replace it with the text below when the new build goes into the version.
+- In-app purchases: five one-time packs from the first build with the store on (owner, 2026-12-15): `docs/store/IN_APP_PURCHASES.md`. Version 1.0 (54) had none. The English and Turkish descriptions below, which name the purchases, were entered and saved in App Store Connect on 2026-12-15, 14:28 TRT (the version is rejected, so it can be edited; nothing was sent).
 
 ## English (en-US)
 
@@ -158,7 +158,7 @@ Corre de noche entre lluvia y neón: más de 70 eventos de carreras, derrapes, e
 arcade,derrape,nitro,noche,lluvia,garaje,tuning,persecución,policía,sin conexión,coches,conducción
 ```
 
-### Descripción (2105 / 4000 characters)
+### Descripción (2216 / 4000 characters)
 
 ```text
 Street Empire es un juego arcade de carreras urbanas ambientado en una ciudad que va del día a la noche lluviosa. Sube por una escalera de carreras clandestinas a lo largo de más de 70 eventos: carreras en circuito, contrarrelojes, sesiones de derrape, eliminatorias, duelos contra jefes y persecuciones policiales. Los eventos se disputan de día, al atardecer y en noches de lluvia.
