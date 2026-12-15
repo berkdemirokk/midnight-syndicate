@@ -433,6 +433,7 @@ func state() -> Dictionary:
 		"costs": costs,
 		"can_afford": afford,
 		"paint": BrandPaint.for_car(car_id),
+		"factory_paint": BrandPaint.maker_paint(car_id, Color(CarMaterials.DEFAULT_PAINT)),
 		"rim": Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM),
 		"finish": GameState.get_paint_finish(car_id),
 		"car_id": car_id,

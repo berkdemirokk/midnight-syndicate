@@ -7,7 +7,7 @@ const GARAGE: String = "res://ui/garage/garage.tscn"
 const LAYOUT: String = "res://assets/world/garage/garage_layout.json"
 const TEMP_SAVE: String = "user://test_garage_save.json"
 const SETTLE: int = 70  ## physics frames: preset transitions take 0.9 s at 60 Hz
-const SWATCH_INDEX: int = 1  ## deep blue in the curated list
+const SWATCH_INDEX: int = 2  ## deep blue: the factory chip leads, then the curated list
 
 
 func _open_temp_profile() -> Dictionary:
@@ -206,7 +206,7 @@ func test_swatch_changes_paint_and_saved_setup() -> void:
 	var g: Variant = _spawn_garage()
 	await frames(2)
 	var swatches: Array[Button] = g.get_hud().get_swatch_buttons()
-	check(swatches.size() == 12, "12 curated paint swatches, got %d" % swatches.size())
+	check(swatches.size() == 12, "the factory chip and 11 curated paint swatches, got %d" % swatches.size())
 	var target_paint: Color = Color("0A1A5C")
 	swatches[SWATCH_INDEX].pressed.emit()
 	await frames(2)
@@ -346,3 +346,24 @@ func test_tuned_spec_does_not_change_shared_resource() -> void:
 	var clamped: CarSpec = GarageStats.tuned_spec(spec, {"engine": 99, "weight": -3})
 	check(is_equal_approx(clamped.peak_torque_nm, base_torque * 1.25), "engine level capped at five")
 	check(is_equal_approx(clamped.mass_kg, base_mass), "negative level clamped")
+
+
+func test_factory_paint_and_rim_can_be_chosen_again() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var g: Variant = _spawn_garage()
+	await frames(2)
+	var hud: Variant = g.get_hud()
+	var factory: Color = BrandPaint.maker_paint(g.car_id, Color(CarMaterials.DEFAULT_PAINT))
+	hud.get_swatch_buttons()[SWATCH_INDEX].pressed.emit()
+	hud.get_rim_buttons()[0].pressed.emit()
+	await frames(2)
+	check(BrandPaint.for_car(g.car_id).to_html(false) != factory.to_html(false), "another paint is on the car")
+	check(str(GameState.get_setup(g.car_id)["rim_color"]) != GameState.DEFAULT_RIM, "another rim is on the car")
+	hud.get_swatch_buttons()[0].pressed.emit()
+	hud.get_rim_buttons()[1].pressed.emit()
+	await frames(2)
+	check(BrandPaint.for_car(g.car_id).to_html(false) == factory.to_html(false), "the factory chip brings the maker's paint back")
+	check(str(GameState.get_setup(g.car_id)["rim_color"]) == GameState.DEFAULT_RIM, "the factory rim brings the stock rim back")
+	check((hud.get_rim_buttons()[1] as Button).has_meta("on") and bool((hud.get_rim_buttons()[1] as Button).get_meta("on")), "the chosen rim is marked")
+	await cleanup([g])
+	_restore(old)

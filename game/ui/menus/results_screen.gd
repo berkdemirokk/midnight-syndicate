@@ -611,6 +611,7 @@ func _style_button(b: Button, lead: bool) -> void:
 	var kind: String = "next" if lead else str(b.get_meta("icon_kind", "next"))
 	b.icon = ICON.texture(kind, roundi(float(label_px) * (1.0 if lead else 0.95)), Color.WHITE)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT if lead else HORIZONTAL_ALIGNMENT_LEFT
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER if lead else HORIZONTAL_ALIGNMENT_LEFT  # the icon and its label stay together at the left edge (R3-UI-03)
 	b.expand_icon = false
 	var idle: Color = MSTheme.ACCENT_INK if lead else MSTheme.TITANIUM
 	for state: String in ["normal", "disabled"]:
@@ -920,6 +921,12 @@ static func _fill_chamfer(c: CanvasItem, r: Rect2, col: Color) -> void:
 	c.draw_colored_polygon(_chamfer_pts(r), col)
 
 
+## The primary button's plate: the same slanted bar as every PrimaryButton (MSTheme skew 0.16), not a notched rectangle.
+static func _slant_pts(r: Rect2) -> PackedVector2Array:
+	var s: float = r.size.y * 0.16
+	return PackedVector2Array([Vector2(r.position.x + s, r.position.y), Vector2(r.end.x, r.position.y), Vector2(r.end.x - s, r.end.y), Vector2(r.position.x, r.end.y)])
+
+
 static func _outline_chamfer(c: CanvasItem, r: Rect2, col: Color, width: float) -> void:
 	var p: PackedVector2Array = _chamfer_pts(r.grow(-width * 0.5))
 	var loop: PackedVector2Array = p.duplicate()
@@ -1146,12 +1153,15 @@ func _paint_board(c: Control) -> void:
 				c.draw_colored_polygon(EventSelect.star_points(Vector2(cx, star_y), star_r), EventSelect.STAR_OFF)
 	if _primary != null and _primary.visible:
 		var pr: Rect2 = _local_rect(_primary)
-		_fill_chamfer(c, pr.grow(6.0), MSTheme.tint(MSTheme.ACCENT, 0.16))  # a soft halo: the one button that calls
+		c.draw_colored_polygon(_slant_pts(pr.grow(6.0)), MSTheme.tint(MSTheme.ACCENT, 0.16))  # a soft halo: the one button that calls
 	for b: Button in _buttons:
 		if b.visible:
 			var fill: Color = _button_fill(b)
 			if fill.a > 0.0:
-				_fill_chamfer(c, _local_rect(b), fill)
+				if b == _primary:
+					c.draw_colored_polygon(_slant_pts(_local_rect(b)), fill)
+				else:
+					_fill_chamfer(c, _local_rect(b), fill)
 	# Pass 2: lines.
 	if _show_stars:
 		for i: int in mini(_stars, GameState.MAX_STARS):
@@ -1161,7 +1171,12 @@ func _paint_board(c: Control) -> void:
 				c.draw_arc(Vector2(cx2, star_y), star_r * (1.0 + t * BURST_GROW), 0.0, TAU, 40, MSTheme.tint(MSTheme.GOLD, 1.0 - t), 3.0, true)
 	for b: Button in _buttons:
 		if b.visible and b.has_focus():
-			_outline_chamfer(c, _local_rect(b), MSTheme.PEARL, FOCUS_COL_PX)
+			if b == _primary:
+				var sp: PackedVector2Array = _slant_pts(_local_rect(b).grow(-FOCUS_COL_PX * 0.5))
+				sp.append(sp[0])
+				c.draw_polyline(sp, MSTheme.PEARL, FOCUS_COL_PX, true)
+			else:
+				_outline_chamfer(c, _local_rect(b), MSTheme.PEARL, FOCUS_COL_PX)
 	# Pass 3: text, one draw per pixel size.
 	HudText.paint(c, _all_texts)
 
