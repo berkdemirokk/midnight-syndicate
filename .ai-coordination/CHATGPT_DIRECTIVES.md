@@ -879,3 +879,31 @@ played the build or the rivals on the same iPhone, so its order is an engineerin
 How it is handled: a scouting pass reads the sound, AI, contact, speed-cue and car code and measures baselines; round 6 then runs one
 fix lane per item, each with an independent review, at most three heavy lanes at a time, after the last round-5 lanes. The owner's
 order ("85 olana kadar devam et") stays above both directives where they differ.
+
+## DIRECTIVE #055 "Sürüş dengesi ve yarış keyfi" / DRIVING FEEL & CAREER BALANCE (15 December 2026, received about 12:20 TRT)
+
+Its answer to the scouting report of about 12:15 and three questions (starter pace, rival balancing, the first three cars). Its
+numbers are engineering starting targets it has not verified itself; a real iPhone test and career balance measurements settle them.
+
+- A. Starter pace (approved, lower than proposed): Kagero (noctra_sable) top speed 286 to 240 km/h, 0-100 km/h 3.0 s to 4.5-5.0 s,
+  0-200 km/h 6.9 s to 13-16 s, nitro top speed 260 km/h, first-race average speed 150-180 km/h (to be measured). Soften the launch
+  too: a player must not use up the whole performance in the first minute, and dearer cars must really feel better. Bought upgrades,
+  saves and car ids stay intact.
+- B. Controlled rival balancing (approved, unnoticeable to the player): the leader slows by at most 5 %, only when more than 60 m
+  ahead, released under 25 m, changes over at least 2 s, never in the last 200 m; the rival behind the player only within the
+  existing attack capacity; no artificial speed bonus, no teleporting; the player's win is not guaranteed (good driving rewarded, bad
+  driving punished). Besides the 20 test runs, compare results at low, medium and high skill.
+- C. The first three cars: Kagero (starter, first impression and driving reference), Hotaru D (first purchase), Flux R (first
+  reward car). Set the standard on these three first (materials, tyres, brake discs, lamps, exhaust, cabin, engine sound), then carry
+  it to the other cars.
+- D. Steering: a 100 ms tap moving the car 4.7 m sideways at 200 km/h is not acceptable; aim for 1-1.5 m with the same measurement,
+  keep the low-speed agility, keep the touch response under 50 ms. Remove the collision camera shake and the impact FOV punch
+  completely.
+- E. Order: sound, speed balance, steering, rivals, contact feel, reward screen, car quality. Retune the rivals after the speed
+  change, never against the old 286 km/h pace. 85/100 stays the target; no extra budget; each finished job its own commit; go on
+  without waiting for approval.
+
+How it is handled: the round-6 race lane takes A and B (pace first, then the rivals measured on the new pace, in one lane, so the
+order holds); the steering and reward-screen lane takes D, the camera shake and FOV punch removal and the payout screen; the sound lane
+was already running and covers the engine sound; the first-three-cars lane follows with C. The lanes run side by side where their
+files do not meet; the order above sets which work starts first and what waits on what.
