@@ -54,7 +54,8 @@ concurrency:
 jobs:
   ios:
     name: iOS export, archive and upload
-    runs-on: macos-latest
+    # Use the Intel host for this upload after two ARM queue timeouts. The iPhone target stays unchanged.
+    runs-on: ${{ github.ref_name == 'ios-release-8' && 'macos-26-intel' || 'macos-latest' }}
     timeout-minutes: 355  # the shader baker compiles every Metal shader on the runner (run 56: over 80 min; run 57: over 30 min at 12 %)
     env:
       GODOT_TAG: "4.7.2-stable"
