@@ -180,10 +180,14 @@ func _build_stage_later() -> void:
 		return
 	stage.call("show_car", CarCatalog.race_car_id())
 	_stage_pending = false
+	_hint.visible = not MSTheme.phone  # _build_foreground ran before the stage existed
 	if Settings.reduced_motion == "off":
 		_stage_box.modulate.a = 1.0
+		_backdrop.visible = false
 	else:
-		create_tween().tween_property(_stage_box, "modulate:a", 1.0, STAGE_FADE_S)
+		var tw: Tween = create_tween()
+		tw.tween_property(_stage_box, "modulate:a", 1.0, STAGE_FADE_S)
+		tw.tween_callback(func() -> void: _backdrop.visible = false)  # the backdrop shows under the fade, not black
 
 
 ## Called by the Router when this screen is left (the screen is black by then): the built showroom is kept for the next
@@ -192,6 +196,7 @@ func park_3d() -> void:
 	if _stage_box == null or stage == null or _stage_pending or _stage_box.get_parent() != self:
 		return
 	remove_child(_stage_box)
+	_stage_box.modulate.a = 1.0  # the fade-in tween dies with this screen: a stage parked mid-fade must not stay see-through
 	_stage_box.set_meta("sig", _stage_sig)
 	Router.park(PARK_KEY, _stage_box)
 	_stage_box = null
@@ -228,9 +233,10 @@ func _build_stage(defer_car: bool = false) -> void:
 	add_child(_stage_box)
 	move_child(_stage_box, _backdrop.get_index() + 1)  # above the backdrop, under the scrims and the interface
 	_fit_box(_stage_box)
-	_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
 	if defer_car:
-		_stage_box.modulate.a = 0.0  # until the car stands there
+		_stage_box.modulate.a = 0.0  # until the car stands there; the backdrop stays under it until the fade is done
+	else:
+		_backdrop.visible = false  # the showroom covers the screen: skip the full-screen shader pass under it
 	if not fresh:
 		stage.call("replay_intro")
 		stage.call("show_car", CarCatalog.race_car_id())  # a no-op unless the paint, rims or car changed meanwhile
