@@ -67,9 +67,9 @@ func test_speed_streak_feed() -> void:
 	road.shader = load(SHADER) as Shader
 	race._road_mats.append(road)
 	race._set_road_streak(0.5)
-	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.5), "the road material gets the streak")
+	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.5 * RaceScene.ROAD_STREAK_GAIN), "the road material gets the streak, at the calmer strength")
 	race._set_road_streak(0.505)
-	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.5), "a change under the 2 % step is not written")
+	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.5 * RaceScene.ROAD_STREAK_GAIN), "a change under the 2 % step is not written")
 	race._set_road_streak(0.0)
 	check(is_equal_approx(float(road.get_shader_parameter("speed_streak")), 0.0), "back to rest")
 	race.free()

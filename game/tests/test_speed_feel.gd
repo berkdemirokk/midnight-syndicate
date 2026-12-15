@@ -24,7 +24,7 @@ func test_nitro_tiers_read_cool_to_hot() -> void:
 
 func test_speed_vignette() -> void:
 	check_range(PostFx.speed_vignette_for(100.0, false), 0.0, 0.0, "no speed vignette below 120 km/h")
-	check_range(PostFx.speed_vignette_for(260.0, false), 0.139, 0.141, "full speed vignette at 260 km/h")
+	check_range(PostFx.speed_vignette_for(260.0, false), PostFx.VIG_SPEED_ADD - 0.001, PostFx.VIG_SPEED_ADD + 0.001, "full speed vignette at 260 km/h")
 	check(PostFx.speed_vignette_for(200.0, true) > PostFx.speed_vignette_for(200.0, false), "nitro deepens the vignette")
 	check(PostFx.speed_vignette_for(400.0, true) <= 0.2 + 0.001, "speed vignette stays light (<= 0.2 on top of the grade)")
 

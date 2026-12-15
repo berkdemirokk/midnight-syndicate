@@ -14,8 +14,9 @@ const STREAK_RATE: float = 8.0  ## 1/s, nitro edge streaks fade in and out
 ## without nitro): a short edge blur on the boost, inside this existing pass (no extra screen copy). Cost estimate for a
 ## phone-class GPU, not measured: 3 taps over the outer ~70 % of a 2556x1179 frame is about 6M extra texel reads,
 ## roughly 0.3-0.6 ms, and only during the boost. Low has no PostFx at all.
-const BLUR_TAPS: Dictionary = {"low": 0, "medium": 3, "high": 4}
-const NITRO_ONLY_BLUR: float = 0.55  ## blur level while nitro burns at speed (the shader keeps the centre sharp)
+## 2026-12-15 (owner on the iPhone: "the sides cannot be made out"): no blur at all, nitro included. The taps stay 0 on every preset.
+const BLUR_TAPS: Dictionary = {"low": 0, "medium": 0, "high": 0}
+const NITRO_ONLY_BLUR: float = 0.0  ## (0.55 before 2026-12-15) blur level while nitro burns at speed (the shader keeps the centre sharp)
 const NITRO_BLUR_FROM_KMH: float = 40.0  ## a boost from a standstill blurs less, full from NITRO_BLUR_FULL_KMH
 const NITRO_BLUR_FULL_KMH: float = 140.0
 const STEADY_BLUR_MUL: float = 0.5  ## Steady camera style: half the nitro blur
@@ -23,8 +24,8 @@ const STEADY_BLUR_MUL: float = 0.5  ## Steady camera style: half the nitro blur
 ## nitro, so the eye is pulled to the road ahead. Medium/High only (the whole pass is hidden on Low).
 const VIG_FROM_KMH: float = 120.0
 const VIG_FULL_KMH: float = 260.0
-const VIG_SPEED_ADD: float = 0.14  ## added to the hour's vignette at VIG_FULL_KMH
-const VIG_NITRO_ADD: float = 0.06
+const VIG_SPEED_ADD: float = 0.04  ## (0.14 before 2026-12-15: dark sides at speed) added to the hour's vignette at VIG_FULL_KMH
+const VIG_NITRO_ADD: float = 0.02  ## (0.06 before 2026-12-15)
 const VIG_RATE: float = 3.0  ## 1/s smoothing
 
 var _rect: ColorRect = ColorRect.new()
@@ -169,12 +170,12 @@ func set_time_of_day(tod_id: String) -> void:
 	var m: ShaderMaterial = _rect.material as ShaderMaterial
 	match tod_id:
 		"day":
-			_grade(m, 1.02, 1.05, Color(0.99, 1.0, 1.02), Color(1.02, 1.0, 0.97), 0.18)
+			_grade(m, 1.02, 1.05, Color(0.99, 1.0, 1.02), Color(1.02, 1.0, 0.97), 0.14)  # vignettes 0.18 / 0.26 / 0.28 before 2026-12-15
 		"sunset":
 			# Warm-neutral shadows: the cool 0.95/0.93/1.06 tint turned building-shaded asphalt navy on High (PostFx is hidden on Low, which stays grey).
-			_grade(m, 1.1, 1.07, Color(1.0, 0.98, 0.96), Color(1.07, 1.0, 0.92), 0.26)
+			_grade(m, 1.1, 1.07, Color(1.0, 0.98, 0.96), Color(1.07, 1.0, 0.92), 0.2)
 		_:
-			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.28)  # vignette 0.36 until 2026-12-14: the corners went black
+			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.2)  # vignette 0.36 until 2026-12-14: the corners went black
 
 
 func _grade(m: ShaderMaterial, sat: float, con: float, shadows: Color, highlights: Color, vig: float) -> void:

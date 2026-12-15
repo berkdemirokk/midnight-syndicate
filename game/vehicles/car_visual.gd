@@ -28,8 +28,8 @@ const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs
 @export var tilt_damping: float = 0.55  ## damping ratio of the sway (1 = no rebound)
 @export var tilt_per_compression: float = 0.12  ## rad per unit of suspension compression difference
 @export var tilt_smooth_hz: float = 6.0  ## 1/s, how fast the body follows the target tilt
-@export var tremor_m: float = 0.008  ## the body shivers over its wheels by this much at full speed shake (2026-12-14: the car sat too still at speed)
-@export var tremor_roll_deg: float = 0.3
+@export var tremor_m: float = 0.003  ## (0.008 before 2026-12-15: calmer at speed) the body shivers over its wheels by this much at full speed shake (2026-12-14: the car sat too still at speed)
+@export var tremor_roll_deg: float = 0.1  ## (0.3 before 2026-12-15)
 @export var light_rest: float = CarMaterials.REAR_REST  ## rear light emission multiplier at rest
 @export var light_brake: float = CarMaterials.REAR_BRAKE  ## rear light emission multiplier while braking
 @export var light_smooth_hz: float = 12.0

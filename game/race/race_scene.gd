@@ -1074,6 +1074,10 @@ static func road_streak_for(speed_kmh: float, nitro: bool = false) -> float:
 	return 0.0 if Settings.reduced_motion == "off" else smoothstep(85.0, 162.0, speed_kmh + (25.0 if nitro else 0.0))
 
 
+## Strength of the road streak at its full value: 1.0 until 2026-12-15, when the owner found the game too fast on the iPhone.
+const ROAD_STREAK_GAIN: float = 0.35
+
+
 ## Writes the streak to the road materials (one or two, shared by every piece) in steps of 2 %, not every frame.
 func _set_road_streak(v: float) -> void:
 	_road_streak = v
@@ -1083,7 +1087,7 @@ func _set_road_streak(v: float) -> void:
 	_road_streak_set = q
 	for m: ShaderMaterial in _road_mats:
 		if is_instance_valid(m):
-			m.set_shader_parameter("speed_streak", q)
+			m.set_shader_parameter("speed_streak", q * ROAD_STREAK_GAIN)
 
 
 func _is_asphalt(mat: Material) -> bool:

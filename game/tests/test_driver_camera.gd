@@ -213,7 +213,7 @@ func test_fov_grows_with_speed_and_nitro() -> void:
 	await _settle()
 	var fov_rest: float = _cam.fov
 	check_range(fov_rest, _cam.fov_rest - 0.5, _cam.fov_rest + 0.5, "FOV at rest (deg, the preset's rest lens)")
-	check_range(_cam.fov_rest, 58.0, 66.0, "rest lens is the wide feel-first lens (preset D, 2026-12-08: the car about a fifth of the frame height)")
+	check_range(_cam.fov_rest, 48.0, 52.0, "rest lens is the calm lens of 2026-12-15 (owner on the iPhone: the 58 deg lens tired the eyes)")
 	Input.action_press("accelerate")
 	await frames(STRAIGHT_FRAMES)
 	var fov_speed: float = _cam.fov
@@ -526,7 +526,7 @@ func test_roll_leans_into_turn_within_limit_and_zero_in_grid() -> void:
 	check(_cam.roll_rad < -0.5 * max_rad, "left turn rolls the camera left (negative)")
 	var right0: Vector3 = (-_cam.global_transform.basis.z).cross(Vector3.UP).normalized()
 	var tilt: float = _cam.global_transform.basis.y.dot(right0)
-	check(tilt < -0.02, "camera horizon tilts left on a left turn (tilt %.4f)" % tilt)
+	check(tilt < -0.5 * sin(max_rad), "camera horizon tilts left on a left turn (tilt %.4f)" % tilt)
 	check(absf(tilt) <= sin(max_rad) + 0.001, "applied roll matches roll_rad")
 	_cam.set_mode(ChaseCamera.Mode.ORBIT)
 	await _hold_yaw(1.0, 240)
@@ -574,10 +574,10 @@ func test_nitro_ignition_kicks_camera_back_and_eases_out() -> void:
 	await frames(1)
 	metric("kick_back_at_ignition_m", _cam.kick_back_m)
 	# 1.2 m until the night of 2026-12-14: with the camera 6 m back (not 4.5) that push made the car too small under nitro
-	check_range(_cam.kick_back_m, 0.69, 0.71, "nitro ignition pushes the camera back 0.7 m")
+	check_range(_cam.kick_back_m, _cam.nitro_kick_back_m - 0.01, _cam.nitro_kick_back_m + 0.01, "nitro ignition pushes the camera back nitro_kick_back_m")
 	await frames(24)  # 0.4 s is about 0.36 of nitro_kick_back_s
 	metric("kick_back_at_half_m", _cam.kick_back_m)
-	check_range(_cam.kick_back_m, 0.455, 0.502, "push-back eases on a smoothstep (0.32 eased at 0.38 of its time)")
+	check_range(_cam.kick_back_m, _cam.nitro_kick_back_m * 0.65, _cam.nitro_kick_back_m * 0.717, "push-back eases on a smoothstep (0.32 eased at 0.38 of its time)")
 	await frames(60)
 	check(absf(_cam.kick_back_m) < 0.001, "push-back fully eased after nitro_kick_back_s")
 	await _finish()
@@ -608,7 +608,7 @@ func test_speed_lowers_camera_and_adds_shake_above_150() -> void:
 	mean /= SHAKE_SAMPLES
 	metric("speed_shake_mean_m", mean)
 	metric("speed_shake_peak_m", peak)
-	check(mean > 0.002, "speed shake is visible above 150 km/h without trauma")
+	check(mean < 0.0005, "no speed shake while driving (owner on the iPhone, 2026-12-15: the shake tired the eyes)")
 	check(peak <= _cam.speed_shake_m * 1.2 + 0.0005, "speed shake stays subtle (peak %.4f m)" % peak)
 	await _finish()
 
@@ -839,8 +839,9 @@ func test_speed_changes_the_picture_where_the_race_is_driven() -> void:
 		metric("%s_lens_82_to_173_deg" % style, snappedf(step[style], 0.01))
 		metric("%s_sink_m" % style, snappedf(high[0] - high[-1], 0.001))
 	Settings.camera_style = old_style
-	check(step["dynamic"] > 7.0, "82 to 173 km/h opens the lens only %.1f deg" % step["dynamic"])
-	check(late["dynamic"] > 8.0, "120 to 173 km/h opens the lens only %.1f deg" % late["dynamic"])
+	# The calm lens of 2026-12-15 opens 6 deg in all (it was 17): speeds must still differ, but gently.
+	check(step["dynamic"] > 3.5, "82 to 173 km/h opens the lens only %.1f deg" % step["dynamic"])
+	check(late["dynamic"] > 2.0, "120 to 173 km/h opens the lens only %.1f deg" % late["dynamic"])
 	check(step["steady"] > 2.0 and step["steady"] < step["dynamic"] * 0.7, "steady style: %.1f deg, not a gentler version" % step["steady"])
 	await _finish()
 

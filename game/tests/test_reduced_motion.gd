@@ -8,7 +8,7 @@ func test_blur_taps_and_motion_gain() -> void:
 	for preset: String in ["low", "medium", "high"]:
 		check(PostFx.blur_taps_for(preset, "off") == 0, "no blur on %s with reduced motion off" % preset)
 		check(PostFx.blur_taps_for(preset, "low") <= 3, "at most 3 taps on %s with reduced motion low" % preset)
-	check(PostFx.blur_taps_for("medium", "high") > 0, "Medium keeps the nitro blur")
+	check(PostFx.blur_taps_for("medium", "high") == 0, "no blur taps since 2026-12-15, nitro included")
 	check(ChaseCamera.motion_gain("off") == 0.0, "off gives zero shake and kick gain")
 	check(ChaseCamera.motion_gain("low") == 0.5, "low gives half gain")
 	check(ChaseCamera.motion_gain("high") == 1.0, "high gives full gain")
@@ -35,7 +35,7 @@ func test_off_gives_zero_blur_and_high_keeps_it() -> void:
 	fx.set_speed(300.0, false)
 	await frames(60)
 	check(fx.get_blur() == 0.0, "high must not bring the removed speed blur back, got %.2f" % fx.get_blur())
-	check(int(mat.get_shader_parameter("blur_taps")) > 0, "high on the High preset keeps taps for the nitro blur")
+	check(int(mat.get_shader_parameter("blur_taps")) == 0, "no blur taps on High either (2026-12-15)")
 	Settings.set_preset(prev_preset)
 	Settings.set_reduced_motion(prev_motion)
 	Settings.autosave = prev_autosave
@@ -75,8 +75,8 @@ func test_reduced_motion_gates_speed_shake_and_nitro_kick() -> void:
 	var low_shake: Array = await _motion_probe("low", 280.0)
 	var high_shake: Array = await _motion_probe("high", 280.0)
 	check(off_shake[0] == 0.0, "OFF must give zero speed shake, got %.5f" % off_shake[0])
-	check(high_shake[0] > 0.001, "HIGH must keep the speed shake, got %.5f" % high_shake[0])
-	check(low_shake[0] > 0.0 and low_shake[0] < high_shake[0], "LOW shake must be between 0 and HIGH")
+	# No speed shake on any level since 2026-12-15 (owner: it tired the eyes); the nitro kick gate below still matters.
+	check(high_shake[0] == 0.0 and low_shake[0] == 0.0, "no speed shake on HIGH or LOW, got %.5f / %.5f" % [high_shake[0], low_shake[0]])
 	var off_fov: Array = await _motion_probe("off", 100.0)
 	var high_fov: Array = await _motion_probe("high", 100.0)
 	check(absf(off_fov[1] - off_fov[2]) < 0.05, "OFF must give no nitro kick: fov %.2f vs base %.2f" % [off_fov[1], off_fov[2]])

@@ -48,9 +48,12 @@ const PRESETS: Dictionary = {
 	## car filled 46 to 54 % of the frame height and 27 to 31 % of its width, its bumper lay on the lower edge, and the horizon moved between
 	## 22 and 48 % with speed. Now the camera stands 6.2 m back and comes closer while the lens opens: the car keeps its size (about a fifth
 	## of the width, whole, with road under it), the world around it stretches, and the horizon stays put ("hz_rest"/"hz_top").
-	"N": {"rest": 6.2, "top": 4.7, "height": 1.72, "look_h": -0.5, "ahead": 13.0, "fov_rest": 58.0, "fov_top": 75.0, "hz_rest": 0.42, "hz_top": 0.44},
+	## 15 December (owner on his iPhone 16: "too fast, it tires the eyes, the sides cannot be made out"): the 58 -> 75 deg lens with the camera
+	## closing in from 6.2 to 4.7 m stretched the sides to about 118 deg across the phone. Now about 85 deg across at rest and 93 at top speed
+	## (vertical 46 -> 52 deg on the phone), the camera further back so the car keeps a fifth of the width, and only 0.6 m of closing in.
+	"N": {"rest": 7.5, "top": 6.9, "height": 1.95, "look_h": -0.5, "ahead": 13.0, "fov_rest": 50.0, "fov_top": 56.0, "hz_rest": 0.42, "hz_top": 0.44},
 	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
-	"F": {"rest": 7.9, "top": 7.4, "height": 2.35, "look_h": 1.0, "ahead": 15.0, "fov_rest": 56.0, "fov_top": 73.0, "hz_rest": 0.39, "hz_top": 0.41},
+	"F": {"rest": 8.7, "top": 8.1, "height": 2.5, "look_h": 1.0, "ahead": 15.0, "fov_rest": 50.0, "fov_top": 56.0, "hz_rest": 0.39, "hz_top": 0.41},
 }
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
 ## (a PRESETS key each), driver/hood/bumper are HOOD-mode mounts. The choice is kept in ViewStore.
@@ -103,22 +106,22 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var yaw_full_rad_s: float = 0.6  ## yaw rate at which look shift and roll reach full strength
 @export var look_ahead_speed_gain: float = 0.25  ## (0.65 before 2026-12-11: it flattened the view at speed) the look point reaches this much further ahead at top speed
 @export var fov_curve: float = 1.15  ## (1.35 of the top speed before 2026-12-14: the lens moved only above 200) response exponent on _speed_feel: holds the lens back a little in town
-@export var max_roll_deg: float = 2.5  ## camera roll into a turn, chase mode only
+@export var max_roll_deg: float = 1.2  ## (2.5 before 2026-12-15: a rocking horizon tires the eyes) camera roll into a turn, chase mode only
 @export var roll_smooth_s: float = 0.4
 @export var speed_drop_m: float = 0.3  ## (0.35 with the close rig before the evening of 2026-12-14) camera lowered by this much at speed: more road rushes under the lens (0.06 did not read)
-@export var speed_shake_m: float = 0.018  ## high-frequency shake amplitude at top speed (speed_shake_level 1)
+@export var speed_shake_m: float = 0.0  ## (0.018 before 2026-12-15: no shake while driving, owner "göz yoruyor") high-frequency shake amplitude at top speed (speed_shake_level 1)
 @export var speed_shake_from_kmh: float = 120.0  ## (190 before the 2026-12-09 speed-feel lane) the speed shake and the road rumble start here and grow to the car's top speed
 @export var speed_shake_exp: float = 1.6  ## response exponent above speed_shake_from_kmh: a faint start, most of it in the last third
 @export var speed_shake_hz: float = 12.0  ## (35 before 2026-12-11: it aliased at 30-60 fps)
-@export var road_rumble_m: float = 0.009  ## vertical road-surface rumble at top speed (three incommensurate tones, reads as tarmac texture, not as a sine)
-@export var road_rumble_pitch_deg: float = 0.12  ## matching pitch tremor at top speed: at 4 m behind the car a rotation reads where a centimetre of travel does not
+@export var road_rumble_m: float = 0.003  ## (0.009 before 2026-12-15) vertical road-surface rumble at top speed (three incommensurate tones, reads as tarmac texture, not as a sine)
+@export var road_rumble_pitch_deg: float = 0.03  ## (0.12 before 2026-12-15) matching pitch tremor at top speed: at 4 m behind the car a rotation reads where a centimetre of travel does not
 @export var steady_shake_mul: float = 0.4  ## Steady camera style: share of the speed shake, road rumble and sway
 @export var accel_lag_m: float = 0.35  ## camera trails back this far under full acceleration, comes closer under braking
 @export var brake_lag_share: float = 0.8  ## (0.3 before 2026-12-14: not felt) share of accel_lag_m the camera comes closer under braking
 @export var brake_dip_share: float = 0.02  ## under full braking the low-car guard gives way by this share of the frame, so the nose dive shows
-@export var shift_kick_m: float = 0.3  ## each up-shift: the camera falls back this far for a blink (the offset spring rounds it to about a third)
-@export var corner_swing_m: float = 1.05  ## (0.7 before 2026-12-09) camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
-@export var speed_sway_m: float = 0.022  ## low-frequency sway at full shake speed
+@export var shift_kick_m: float = 0.15  ## (0.3 before 2026-12-15) each up-shift: the camera falls back this far for a blink (the offset spring rounds it to about a third)
+@export var corner_swing_m: float = 0.7  ## (1.05 before 2026-12-15) (0.7 before 2026-12-09) camera drifts to the outside of a corner at full yaw (0.4 did not read on the phone)
+@export var speed_sway_m: float = 0.006  ## (0.022 before 2026-12-15) low-frequency sway at full shake speed
 @export var speed_sway_hz: float = 6.0
 @export var bump_rumble_m: float = 0.03  ## vertical rumble on kerbs and rough ground at full bump
 @export var landing_dip_m: float = 0.1  ## camera drops this far after a full landing, eased back
@@ -126,7 +129,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var vertical_lag_max_m: float = 0.25  ## clamp of that lag (a long slope does not drop the camera behind)
 @export var scrape_tap: float = 0.25  ## trauma at the first tick of a wall scrape (short; the rumble carries the rest)
 @export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
-@export var nitro_kick_back_m: float = 0.7  ## (1.2 with the close rig before the evening of 2026-12-14) camera pushed back on nitro ignition, eased to 0
+@export var nitro_kick_back_m: float = 0.35  ## (0.7 before 2026-12-15) (1.2 with the close rig before the evening of 2026-12-14) camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
 @export var nitro_hold_back_m: float = 0.1  ## (0.8 before 2026-12-14: with the wider lens the car got too small) camera held back this far while nitro burns (under the ignition push)
 @export var steady_kick_mul: float = 0.35  ## Steady camera style: nitro FOV kick, ignition punch and launch spike at this share; no held nitro push-back
@@ -135,28 +138,28 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export_group("Lens")
 @export var fov_rest: float = 62.0
 @export var fov_top: float = 74.0  ## rest-to-top 12 deg (6 did not read at 200 km/h); with nitro and punch fov_cap_deg() still caps it
-@export var nitro_fov_kick: float = 4.0  ## (3 before 2026-12-14; 9 before 2026-12-11: a small smoothed push, not a zoom)  (6 before 2026-12-09) +3 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
+@export var nitro_fov_kick: float = 2.5  ## (4 before 2026-12-15) (3 before 2026-12-14; 9 before 2026-12-11: a small smoothed push, not a zoom)  (6 before 2026-12-09) +3 on nitro, eased in at nitro_kick_rate (feel pass 2026-12-08; was 7)
 @export var nitro_kick_rate: float = 5.0  ## 1/s. 12 before 2026-12-14, but behind the slow fov_rate: the kick took a second. Now it goes straight to the lens
 @export var fov_rate: float = 3.0  ## 1/s
 @export var max_hfov_gain_deg: float = 25.0  ## increased from 20.0 for nitro+speed headroom
-@export var nitro_punch_deg: float = 0.8  ## (1.5 before 2026-12-14; 4 before 2026-12-11, 2 before 2026-12-09) small ignition punch: the +3 kick eases in rather than spiking, so the punch stays below it (was 5)
+@export var nitro_punch_deg: float = 0.4  ## (0.8 before 2026-12-15) (1.5 before 2026-12-14; 4 before 2026-12-11, 2 before 2026-12-09) small ignition punch: the +3 kick eases in rather than spiking, so the punch stays below it (was 5)
 @export var nitro_punch_time: float = 0.25  ## punch duration (was NITRO_PUNCH_S 0.18)
 @export_group("Corner, drift and impact")
-@export var corner_lead_deg: float = 4.0  ## the aim yaws this far into a corner at full yaw rate or steering, on top of look_inside_m
+@export var corner_lead_deg: float = 3.0  ## (4 before 2026-12-15) the aim yaws this far into a corner at full yaw rate or steering, on top of look_inside_m
 @export var lead_smooth_s: float = 0.2  ## time constant of that lead (steering is read too, so it starts before the car yaws)
 @export var steer_full_rad: float = 0.35  ## wheel angle that gives full steering lead
 @export var drift_follow_blend: float = 0.2  ## extra weight of the travel direction at full slip (drift_swing_norm_deg): the camera trails the slide, so its angle shows
-@export var hit_kick_m: float = 0.6  ## camera pushed back by this much by a full hit (hit_impulse_full), damped out
+@export var hit_kick_m: float = 0.35  ## (0.6 before 2026-12-15) camera pushed back by this much by a full hit (hit_impulse_full), damped out
 @export var hit_kick_s: float = 0.3  ## time constant of that kick
 @export_group("Launch")
-@export var launch_fov_deg: float = 4.0  ## FOV spike at GO (launch()), eased in and back out; no blur, no lines
-@export var launch_kick_back_m: float = 0.9  ## camera pushed back at GO, eased to 0, so the car seems to leap forward
-@export var launch_trauma: float = 0.16  ## short engine-shudder shake at GO
+@export var launch_fov_deg: float = 2.0  ## (4 before 2026-12-15) FOV spike at GO (launch()), eased in and back out; no blur, no lines
+@export var launch_kick_back_m: float = 0.45  ## (0.9 before 2026-12-15) camera pushed back at GO, eased to 0, so the car seems to leap forward
+@export var launch_trauma: float = 0.08  ## (0.16 before 2026-12-15) short engine-shudder shake at GO
 @export_group("Shake")
-@export var max_shake_m: float = 0.35
+@export var max_shake_m: float = 0.15  ## (0.35 before 2026-12-15: a hit threw the whole picture)
 @export var shake_hz: float = 16.0
-@export var trauma_decay: float = 1.8  ## per second (1.2 shook a full hit for 0.7 s; the owner wants it short)
-@export var nitro_trauma: float = 0.18
+@export var trauma_decay: float = 3.0  ## (1.8 before 2026-12-15)  per second (1.2 shook a full hit for 0.7 s; the owner wants it short)
+@export var nitro_trauma: float = 0.08  ## (0.18 before 2026-12-15)
 @export var hit_impulse_full: float = 20000.0  ## impulse that adds full hit trauma
 @export var hit_trauma_max: float = 0.8
 @export_group("Wall")
@@ -632,15 +635,15 @@ func _screen_fov(lens_deg: float) -> float:
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	var k: float = impulse / maxf(hit_impulse_full, MIN_DIV)
 	add_trauma(minf(k, hit_trauma_max))
-	impact_punch = maxf(impact_punch, 2.5 * minf(k, 1.0) * _motion_gain())
+	impact_punch = maxf(impact_punch, 1.2 * minf(k, 1.0) * _motion_gain())  # (2.5, 4 and 1.8 deg before 2026-12-15)
 	hit_kick = maxf(hit_kick, minf(k, 1.0))
 	if k >= HAPTIC_HIT_MIN:
 		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))), 0.5, true)  # impact: skips the 250 ms gap (gap row 10)
 	# Differentiate wall vs rival impact by impulse strength (only impact_punch, not extra trauma)
 	if k > 0.5:  ## heavy wall hit
-		impact_punch = maxf(impact_punch, 4.0 * _motion_gain())
+		impact_punch = maxf(impact_punch, 2.0 * _motion_gain())
 	elif k > 0.15:  ## rival contact
-		impact_punch = maxf(impact_punch, 1.8 * _motion_gain())
+		impact_punch = maxf(impact_punch, 0.9 * _motion_gain())
 
 
 ## GO: a short push (the camera drops back and the lens opens a few degrees, both eased out over about two seconds) so the launch has a moment.
@@ -706,7 +709,7 @@ func _update_feel(delta: float) -> void:
 	var roll_goal: float = 0.0
 	if mode == Mode.CHASE:
 		var yaw_roll: float = -yaw_norm * deg_to_rad(max_roll_deg)
-		var g_roll: float = lat_accel * deg_to_rad(1.5)  ## extra 1.5 deg from sustained G
+		var g_roll: float = lat_accel * deg_to_rad(0.6)  ## extra 0.6 deg from sustained G (1.5 before 2026-12-15)
 		# Clamp combined roll to max_roll_deg
 		var combined: float = yaw_roll + g_roll
 		var max_rad: float = deg_to_rad(max_roll_deg)
