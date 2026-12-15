@@ -97,6 +97,9 @@ uniform float streak_saturation : hint_range(0.0, 2.0) = 1.0;
 // Twelve taps over a longer reach, a saturation-aware threshold (a saturated light streaks from streak_threshold, a pale
 // one only from 0.85: lit beige facades do not sheet), and a hue-keeping cap on the brightest channel instead of a white clip.
 uniform float streak_gain : hint_range(0.0, 8.0) = 0.0;
+// Two reads per long-streak tap (fills a small light's streak, R4-LIG-03). Quality preset only: on Balanced, the iPhone 16's
+// preset, the extra reads would cost GPU time nobody has measured on a phone yet.
+uniform bool streak_two_reads = false;
 uniform float streak_threshold : hint_range(0.0, 1.0) = 0.8;
 uniform float streak_cap : hint_range(0.5, 4.0) = 1.3;
 // Break-up of the mirror and the bold streak (0 = off, per track at night): 1 m noise cells cut the long mirror columns
@@ -488,7 +491,7 @@ void fragment() {
 		for (int j = 1; j <= n_taps; j++) {
 			float off = j <= 3 ? float(j) * sstep : 3.0 * smear + (float(j - 3) + lphase) * lstep;
 			vec3 t;
-			if (bold && j > 3) {
+			if (bold && j > 3 && streak_two_reads) {
 				// Two reads a quarter step either side of the tap: a small light fills its streak instead of a ladder of dots
 				// one tap apart (R4-LIG-03). The phase is fixed (no per-cell hash: that read as speckle).
 				t = 0.5 * (texture(planar_reflection, suv + vec2(0.0, off - 0.25 * lstep)).rgb + texture(planar_reflection, suv + vec2(0.0, off + 0.25 * lstep)).rgb);

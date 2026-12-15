@@ -1068,6 +1068,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("wet_ripple", road_wet_ripple)
 				sm.set_shader_parameter("surface_detail", 0.0 if setts else road_surface_detail)
 				sm.set_shader_parameter("streak_gain", road_streak_gain)
+				sm.set_shader_parameter("streak_two_reads", Settings.get_preset_id() == "high")
 				sm.set_shader_parameter("streak_threshold", road_streak_threshold)
 				sm.set_shader_parameter("streak_break", road_streak_break)
 			PAVING_SHADER:
