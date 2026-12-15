@@ -927,3 +927,24 @@ ChatGPT's answer to the owner's "list the gaps, it is still very weak next to th
 How it is handled: the 12-area review (docs/art/review/final_production/redteam/round10_aaa_review.md) measured each area; the
 round-7 lanes are ordered by this split and the review's gaps: camera (the owner's no-wider-lens rule), driving and physics, effects,
 sound, the first three cars, races, UI, the city, pursuit and career. At most three heavy lanes at a time.
+
+## DIRECTIVE #059 "Hızlı ve sonuç odaklı geliştirme" / FAST, RESULT-FIRST DEVELOPMENT (15 December 2026, passed on by the owner at about 13:40 TRT)
+
+- One professional race first: Kagero on the Ortakoy track as the reference (weight and suspension, steering, brakes and drift, a
+  natural camera that does not tire the eyes, strong engine, gear and nitro sound, competitive rivals, quality materials and
+  effects, smooth iPhone play). Then carry the working system to the other cars and tracks.
+- Tests: no full suite for every small change; only targeted tests of the changed system; no repeated runs on the same commit;
+  an independent review when a system is finished, not for every small change; full regression at big integration points and
+  before a release. Never hide, delete or loosen a failing test; find the cause of a failure before changing code.
+- Fewer mistakes: read the system and its dependencies first; never two agents on the same file; do not rewrite working
+  systems; each good change its own commit; revert a regression and fix its root cause; main, saves and car ids stay.
+- Time: 80 % development, 15 % targeted tests, 5 % coordination and reports; at most three lanes; no constant approval requests,
+  no constant quality scores, no long status reports.
+- Priority: 1 iPhone performance and stability, 2 driving physics and camera, 3 race excitement, rivals and police, 4 engine
+  sound and contact effects, 5 the cars' professional look, 6 garage, UI and career, 7 carry the working systems across the game.
+- Godot stays, zero budget, no new mode, no aggressive camera effects. 85/100 stays the aim, but self-given scores are not the
+  measure: real play and the owner's iPhone experience are.
+
+How it is handled: the scoring rounds stop after the round-10 review. The running lanes (load and stability, camera, the race
+fix-up) finish; the next lanes take Kagero on Ortakoy as their reference (driving, sound, effects, Kagero's look), each reviewed
+once when it is done, and their results are then carried to the other cars and tracks.
