@@ -293,7 +293,12 @@ func test_countdown_gantry_lights_rule_and_go() -> void:
 
 ## The go word keeps to the middle of the frame in every language: "BAŞLA" at the digits' size covered the standings.
 func test_go_word_stays_off_the_standings() -> void:
-	_begin(false)
+	for phone: bool in [false, true]:
+		await _check_launch_text(phone)
+
+
+func _check_launch_text(phone: bool) -> void:
+	_begin(phone)
 	var race = load(MOCK_RACE).new()
 	var car := ArcadeCar.new()
 	race.rivals.append(car)
@@ -305,10 +310,13 @@ func test_go_word_stays_off_the_standings() -> void:
 	for l: String in ["tr", "en", "es", "ca"]:
 		Settings.set_language(l)
 		race.countdown_tick.emit(3)
+		check(text.scale <= RaceHUD.COUNTDOWN_BASE, "%s: first digit frame must clear the lamps" % l)
 		await frames(20)
 		check(is_equal_approx(text.scale, RaceHUD.COUNTDOWN_BASE), "%s: the digits keep their size (%.2f)" % [l, text.scale])
 		race.countdown_tick.emit(0)
-		await frames(20)
+		for i: int in 20:
+			check(text.width() * text.scale <= frame_w * RaceHUD.COUNTDOWN_MAX_W + 1.0, "%s: GO covers standings on frame %d" % [l, i])
+			await frames(1)
 		var w: float = text.width() * text.scale
 		check(text.text == I18n.t("hud.go") and w <= frame_w * RaceHUD.COUNTDOWN_MAX_W + 1.0, "%s: '%s' is %.0f wide in a frame of %.0f" % [l, text.text, w, frame_w])
 	race.free()

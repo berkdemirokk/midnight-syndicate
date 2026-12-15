@@ -38,10 +38,10 @@ screen. Every car can also be earned by racing; nothing paid is random.
 ## What each step needs
 
 1. US base prices approved on 15 December 2026.
-2. The prices in App Store Connect. A test build shows a product only once it has a price, up to one hour later.
-3. A TestFlight build with the StoreKit plugin: build 62 (first one with the shop) and build 63 (`ios-release-4`, all lanes).
+2. All five US prices saved in App Store Connect on 15 December 2026. English and Turkish descriptions checked against the packs and corrected for Starter, Premium and Legendary. Device prices still need verification.
+3. A TestFlight build with the StoreKit plugin: build 62 (first one with the shop) through build 64 predate the final purchase and cockpit changes. Test on the new build.
 4. On the owner's iPhone: STORE shows five prices, one purchase (TestFlight purchases are free), RESTORE PURCHASES, and a
-   screenshot of the STORE screen for Apple's review. **NOT RUN**: no purchase has ever been made on a device.
+   screenshot of the STORE screen for Apple's review. **Pending** on the new build.
 5. The store texts and the public privacy and support pages changed at the same time as the build (they say "no in-app
    purchases" today). Ready on the local branch `pages-iap-2026-12-15` (abfc9c900); the `pages` branch changes only with
    the owner's yes.

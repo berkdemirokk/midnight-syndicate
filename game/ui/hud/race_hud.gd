@@ -40,9 +40,9 @@ const FINISH_PX: int = MID_PX
 const COUNTDOWN_PX: int = BIG_PX
 const COUNTDOWN_BASE: float = 2.6  ## the countdown is drawn at 2.6x its pixel size ...
 const COUNTDOWN_MAX_W: float = 0.4  ## ... but a word takes at most this share of the frame: "BAŞLA" ran over the standings
-const COUNTDOWN_PUNCH: float = 1.5
-const COUNTDOWN_PUNCH_GO: float = 1.9
-const COUNTDOWN_PUNCH_S: float = 0.22
+const COUNTDOWN_PUNCH: float = 0.82
+const COUNTDOWN_PUNCH_GO: float = 0.74
+const COUNTDOWN_PUNCH_S: float = 0.12
 const COUNTDOWN_HOLD_S: float = 0.05  ## R8 C1: the countdown text is gone 250 ms after GO (hold + fade)
 const COUNTDOWN_FADE_S: float = 0.2
 ## The finish banner: place and time at the line, held until the results. Place is the countdown's size drawn larger.
@@ -433,7 +433,7 @@ static func _thumb_top_local(vp: Vector2, touch: bool) -> float:
 func _paint(c: Control) -> void:
 	var sz: Vector2 = c.size
 	_layout_countdown(sz)
-	if _intro:  # the countdown owns the screen: no gauges, no popups under it
+	if _intro or (_cd_active and _go_t >= 0.0):  # Give GO its 250 ms before drawing the launch result. Controls already work.
 		var tr0: HudTris = _tris
 		var f0: int = tr0.flushes
 		_paint_countdown(sz, tr0)
@@ -521,7 +521,6 @@ func _paint(c: Control) -> void:
 	_minimap.paint_dots(c, mm_c)
 	c.draw_texture_rect(MiniMap._disc_texture(), Rect2(Vector2(strip_l + STRIP_W * _strip_p, STRIP_Y + STRIP_H * 0.5) - Vector2.ONE * STRIP_MARK_PX, Vector2.ONE * STRIP_MARK_PX * 2.0), false, MSTheme.PEARL)
 	_minimap.paint_arrow(tr, mm_c)
-	_paint_countdown(sz, tr)  # the GO burst over the HUD while it fades
 	tr.flush(c)
 	# Pass 4: text, outlines first.
 	_paint_draws = tr.flushes - flushes0 + 2 + HudText.paint(c, _texts)  # + the pool batch and the dots batch
@@ -1453,7 +1452,7 @@ func _on_countdown_tick(seconds_left: int) -> void:
 		_cd_total = maxi(seconds_left, 1)
 	_cd_t = 0.0
 	_cd_step = 0 if go else clampi(_cd_total - seconds_left + 1, 1, _cd_total)
-	_intro = not go  # the race HUD stays out of the countdown's way, and is back the moment it goes
+	_intro = not go  # input switches at GO, independent of the visual fade
 	_set_touch_grid(not go)
 	var text: String = I18n.t("hud.go") if go else str(seconds_left)
 	# GO in green, the last second in racing red, the lights before it in pearl.
@@ -1479,7 +1478,7 @@ func _on_countdown_tick(seconds_left: int) -> void:
 		_countdown_tw.kill()
 	_countdown_tw = create_tween()
 	_countdown_tw.tween_property(_countdown, "scale", base, COUNTDOWN_PUNCH_S) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 ## Size the countdown settles at: COUNTDOWN_BASE for the digits and GO, less for a long word.
