@@ -48,10 +48,37 @@ Measured, desktop only (RTX 5060 Ti, 2556x1179, phone profile); none of this is 
   good (renderer atlases and caches kept at their high-water mark, not traced further). Load to the racing frame,
   warm-up included: 4.3 to 9.4 s.
 - The main menu took its car scene from a threaded load and never collected it, so the loader kept every car the
-  showroom had shown for the whole session; it now collects it.
+  showroom had shown for the whole session; it now collects it (9111d635d, with the memory_loop scenario).
+
+Later the same night:
+- efc444a22 and 36f2b2458: the cache release after a race waits until the race scene is really freed (Router frees the
+  old scene at the end of a later frame than the one it leaves in) and is skipped when the next scene is a race. Released
+  earlier, the material library's materials had the track's nodes as their last owners, and the renderer met a freed
+  material while it freed a node's instance: "material_get_instance_shader_parameters: Parameter "material" is null",
+  which failed test_flow_e2e in CI on 4ad5d331b and 9111d635d. Reproduced headless on the way from a race to the garage;
+  only MaterialLibrary's clear caused it (found by clearing the caches one at a time).
+- 7613cbb83 and 19a078be9: the iOS export streams a sample of its log, prints a heartbeat every five minutes (log lines,
+  the last line, CPU and memory of Godot and of Apple's shader compiler service) and the end of its log after a failure
+  or timeout; the import is its own step and its cache is saved right after it; the job may run 355 minutes. Build runs:
+  56 (22d925b2b) cancelled at its 120-minute limit with no record of the bake; 57 (ios-perf-3, 7613cbb83) reached 12 %
+  of the pack 47 seconds into the export and then printed nothing for over half an hour; 58 (ios-perf-4, 19a078be9,
+  all the fixes above) started at 02:25 UTC.
+- What stays after the first race (GPU run, desktop, Taksim night, phone shape): of the imported files, the resource cache
+  holds 28 in the start menu and 98 after the race; the textures among the new ones add up to about 7 MB (the Taksim
+  crowd atlas 5.3 MB, the garland and the flag), the rest are sounds and a font. Texture memory went 151 -> 578 MB, so
+  about 420 MB of it are textures that no file owns: the renderer's own (reflection atlas, shadow atlases, render
+  buffers), allocated once and kept, which matches the flat 594 MB over 14 races. Not itemised further. The desktop
+  runs use the desktop sizes: the reflection atlas is 256 px there and 128 px on a phone (project.godot), so the phone's
+  share is smaller; measured on a phone: NOT RUN.
+- App Store Connect: the age-rating answer "Alcohol, Tobacco, or Drug Use or References" set to None (the game has
+  none, owner's word); the rating stays 13+ because of the realistic-violence answer, left as it was.
 
 Tests: CI on 28011183d green (all jobs). Local targeted runs 0 failed, except test_flow_e2e, which fails locally on
-every commit of the day, including those CI passes (a local environment difference, not investigated).
+every commit of the day, including those CI passes. Cause, measured: the test waits for the race a fixed number of
+physics frames (1200); headless on this PC 1200 frames take about 15 ms of real time, while the background load of the
+Bosphorus track takes over 100 ms, so the wait ends first (a separate script that waits longer reaches the race after
+about 2,100 frames). On the CI machine the frames are slower and the wait is long enough. The game waits in real time,
+so this is not a hang on a device; the test was left as it is.
 
 Not run: any measurement on an iPhone (NOT RUN); a spread race build on a display after the merge.
 
