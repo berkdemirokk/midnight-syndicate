@@ -442,7 +442,7 @@ func _build_foreground() -> void:
 	_settings_btn = _link(bar, "menu.settings", _on_settings)
 	if NetConfig.is_enabled():  # experimental LAN online (docs/design/ONLINE_LAN.md)
 		_online_btn = _link(bar, "net.menu_button", _on_online)
-	if IAPService.store_visible():
+	if IAPService.store_visible() and not MSTheme.phone:
 		_link(bar, "menu.store", _on_store)
 	_quit_btn = _link(bar, "menu.quit", _on_quit)
 	_quit_btn.visible = quit_allowed(OS.get_name()) and not MSTheme.phone  # the phone layout previews iOS: no QUIT there either
@@ -527,6 +527,10 @@ func _build_foreground() -> void:
 	col.offset_bottom = -eyb
 	col.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	_fg.add_child(col)
+	if IAPService.store_visible() and MSTheme.phone:  # under the wallet: the top bar is full on a phone (it must fit a 1920 canvas)
+		var store: Button = _link(col, "menu.store", _on_store)
+		store.size_flags_horizontal = Control.SIZE_SHRINK_END
+		store.add_theme_color_override("font_color", MSTheme.GOLD)
 	var grid := VBoxContainer.new()  # the nav list: icon + display type + a hairline, no picture tiles crowding the car
 	grid.name = "Menu"
 	grid.add_theme_constant_override("separation", 0)

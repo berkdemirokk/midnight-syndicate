@@ -242,17 +242,8 @@ func _refresh_card(sku: String) -> void:
 func _contents_text(sku: String) -> String:
 	var parts: PackedStringArray = []
 	var cars: Array = IapCatalog.cars_of(sku)
-	if not cars.is_empty() and IAPService.is_owned(sku):
-		for id: Variant in cars:  # bought: each car is in the garage or waits for its rep gate
-			if IAPService.is_reserved(str(id)):
-				parts.append(I18n.t("store.car_reserved") % [_car_name(str(id)), CarCatalog.rep_needed(str(id))])
-			else:
-				parts.append(I18n.t("store.car_open") % _car_name(str(id)))
-	elif not cars.is_empty():
-		var names: PackedStringArray = []
-		for id: Variant in cars:
-			names.append(I18n.t("store.car_rep") % [_car_name(str(id)), CarCatalog.rep_needed(str(id))])
-		parts.append(I18n.t("store.cars_unlocked") + " " + ", ".join(names))
+	for id: Variant in cars:
+		parts.append(I18n.t("store.car_open") % _car_name(str(id)) if IAPService.is_owned(sku) else _car_name(str(id)))
 	var paints: Array = IapCatalog.paints_of(sku)
 	if not paints.is_empty():
 		parts.append(I18n.t("store.paints_count") % paints.size())

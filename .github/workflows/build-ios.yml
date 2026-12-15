@@ -32,9 +32,9 @@ on:
         type: boolean
         default: false
       with_iap:
-        description: "Build and link the StoreKit plugin (off: 1.0 is free with no in-app purchases, owner 2026-12-07)"
+        description: "Build and link the StoreKit plugin (on: the game sells one-time purchases, owner 2026-12-15)"
         type: boolean
-        default: false
+        default: true
   # The default branch (main) has no workflows yet, so manual runs cannot start; a pushed tag runs the job from
   # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight, ios-perf-N uploads a device-test
   # build that allows the perf card (game/ui/hud/perf_card.gd). Only ios-release-N may become the App Store build.
@@ -65,6 +65,8 @@ jobs:
       # StoreKit bridge: godot-ios-plugins (MIT), pinned commit. Built here, never committed (see docs/release/STOREKIT_SANDBOX_TEST.md).
       IAP_PLUGIN_REPO: "https://github.com/godotengine/godot-ios-plugins.git"
       IAP_PLUGIN_SHA: "caafb2c7fbfb5c72a64f163c76449274fa49abaa"
+      # Tag builds have no inputs: they always carry the plugin.
+      WITH_IAP: ${{ github.event_name == 'push' || inputs.with_iap }}
     steps:
       - name: Checkout (no LFS)
         uses: actions/checkout@v4
@@ -127,10 +129,10 @@ jobs:
           ls -la "$DEST"
           rm -f "$TPZ_FILE"
 
-      # StoreKit steps run only with with_iap (tag pushes have no inputs, so never). Without the plugin the game's
+      # StoreKit steps run with WITH_IAP (every tag build, and manual runs unless with_iap is switched off). Without the plugin the game's
       # Engine.has_singleton("InAppStore") checks return false: no store, no review prompt.
       - name: Cache the StoreKit plugin build
-        if: ${{ inputs.with_iap }}
+        if: ${{ env.WITH_IAP == 'true' }}
         id: cache-iap
         uses: actions/cache@v4
         with:
@@ -138,7 +140,7 @@ jobs:
           key: storekit-inappstore-${{ env.GODOT_TAG }}-${{ env.IAP_PLUGIN_SHA }}-${{ hashFiles('tools/ios/patch_inappstore.py') }}-v1
 
       - name: Build the StoreKit plugin (InAppStore, MIT) against Godot headers
-        if: ${{ inputs.with_iap && steps.cache-iap.outputs.cache-hit != 'true' }}
+        if: ${{ env.WITH_IAP == 'true' && steps.cache-iap.outputs.cache-hit != 'true' }}
         run: |
           set -euo pipefail
           brew install scons
@@ -168,7 +170,7 @@ jobs:
           ls -R "$OUT" | head -40
 
       - name: Switch the StoreKit plugin on in the iOS preset
-        if: ${{ inputs.with_iap }}
+        if: ${{ env.WITH_IAP == 'true' }}
         run: |
           set -euo pipefail
           [ -f game/ios/plugins/inappstore.gdip ] || { echo "::error::StoreKit plugin missing"; exit 1; }
@@ -240,7 +242,6 @@ jobs:
       - name: Export the Xcode project from Godot
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          WITH_IAP: ${{ inputs.with_iap || false }}
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"

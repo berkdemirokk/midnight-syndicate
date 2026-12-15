@@ -1,8 +1,8 @@
 extends "res://devtools/capture_scenario.gd"
 ## The real-money shop on the debug-only mock store: loaded (prices are the mock's strings, not real ones), three products
-## bought at career start (OWNED, VIP badge, a success message, the legendary cars listed as reserved with their rep
-## gate), and the store-offline error state. Desktop and iPhone sizes, TR and EN. Then the garage on the phone with a
-## reserved pack car (RESERVED, opens at its rep, no cash price). Runs on a temporary save.
+## bought at career start (OWNED, VIP badge, a success message, the legendary cars in the garage at once), and the
+## store-offline error state. Desktop and iPhone sizes, TR and EN. Then the garage on the phone with a pack car
+## (OWNED, no cash price). Runs on a temporary save.
 
 const SCENE: String = "res://ui/menus/store_menu.tscn"
 const GARAGE: String = "res://ui/garage/garage.tscn"
@@ -10,7 +10,7 @@ const TEMP_SAVE: String = "user://capture_ui_store_save.json"
 const SETTLE_FRAMES: int = 20
 const DESKTOP: Vector2i = Vector2i(1920, 1080)
 const PHONE: Vector2i = Vector2i(2796, 1290)
-const RESERVED_CAR: String = "noctra_titan"
+const PACK_CAR: String = "kestrel_vanta"
 
 
 func run() -> void:
@@ -18,7 +18,7 @@ func run() -> void:
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(TEMP_SAVE)
 	GameState.reset_profile()
-	IAPService.enabled = true  # 1.0 ships free (IAPService.PURCHASES_ENABLED false): the shop is captured for a later version
+	IAPService.enabled = true
 	if IAPService.backend == null:
 		IAPService.use_backend(IapBackendMock.new())
 	await _states("desktop", DESKTOP)
@@ -60,17 +60,17 @@ func _states(prefix: String, size: Vector2i) -> void:
 		IAPService.pump()
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_owned_en" % prefix)
-	# scroll to the legendary card: its three cars are reserved (rep 0 < their gates)
+	# scroll to the legendary card: its three cars are in the garage
 	var scroll: ScrollContainer = menu.find_children("*", "ScrollContainer", true, false)[0]
 	var card: Control = scroll.get_child(0).get_child(IapCatalog.skus().find("legendary_collection")) as Control
 	scroll.ensure_control_visible(card)
 	await cap.wait_frames(SETTLE_FRAMES)
-	await cap.shot("%s_reserved_en" % prefix)
+	await cap.shot("%s_legendary_en" % prefix)
 	_set_lang("tr")
 	await cap.wait_frames(SETTLE_FRAMES)
 	scroll.ensure_control_visible(card)  # the longer TR footer shrinks the list: scroll again
 	await cap.wait_frames(SETTLE_FRAMES)
-	await cap.shot("%s_reserved_tr" % prefix)
+	await cap.shot("%s_legendary_tr" % prefix)
 	_set_lang("en")
 	var broken := IapBackendMock.new()
 	broken.products_fail = true
@@ -82,7 +82,7 @@ func _states(prefix: String, size: Vector2i) -> void:
 	await cap.shot("%s_error_en" % prefix)
 
 
-## Phone garage on the reserved legendary car, EN and TR. The pack is bought on a fresh profile (rep 0).
+## Phone garage on a legendary pack car, EN and TR. The pack is bought on a fresh profile (rep 0).
 func _garage() -> void:
 	GameState.reset_profile()
 	IAPService.use_backend(IapBackendMock.new(), true)
@@ -95,9 +95,9 @@ func _garage() -> void:
 		var g: Variant = await cap.load_scene(GARAGE)
 		await cap.wait_frames(40)
 		for i: int in CarCatalog.available_ids().size():
-			if g.car_id == RESERVED_CAR:
+			if g.car_id == PACK_CAR:
 				break
 			g.step_car(1)
 		await cap.wait_frames(40)
 		g.orbit.touch()
-		await cap.shot("iphone_garage_reserved_%s" % lang)
+		await cap.shot("iphone_garage_pack_car_%s" % lang)

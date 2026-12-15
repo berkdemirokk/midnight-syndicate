@@ -1869,7 +1869,7 @@ func _refresh_car(state: Dictionary) -> void:
 	elif bool(state.get("owned", true)):
 		_car_action.text = GarageText.t("garage.car_select")
 		_car_action.disabled = false
-	elif str(state.get("block", "")) == "rep" or IAPService.is_reserved(id):
+	elif str(state.get("block", "")) == "rep":
 		_car_action.text = GarageText.t("garage.car_rep_need" if _screen == "purchase" else "garage.car_rep") % int(state.get("rep_needed", 0))
 		_car_action.disabled = true
 	else:
@@ -2093,7 +2093,7 @@ func _card_status(id: String) -> Array:
 	if GameState.has_car(id):
 		return [I18n.t("garage.card_owned"), MSTheme.GO, true, "check"]
 	var s: Array = _status(id, true)
-	var locked: bool = (s[1] as Color) != MSTheme.GOLD or IAPService.is_reserved(id)
+	var locked: bool = (s[1] as Color) != MSTheme.GOLD
 	return [s[0], s[1], false, "lock" if locked else ""]
 
 
@@ -2103,10 +2103,6 @@ func _status(id: String, short: bool) -> Array:
 		return [I18n.t("garage.chip_selected"), MSTheme.PEARL]
 	if GameState.has_car(id):
 		return [I18n.t("garage.chip_owned"), MSTheme.GO]
-	if IAPService.is_reserved(id):  # bought in a pack: never a cash price, it opens at its rep gate
-		if short:
-			return [I18n.t("garage.chip_reserved_short"), MSTheme.GOLD]
-		return [I18n.t("garage.chip_reserved") % CarCatalog.rep_needed(id), MSTheme.GOLD]
 	if CarCatalog.buy_block(id) == "rep":
 		if short:
 			return [I18n.t("garage.chip_locked"), MSTheme.STEEL]

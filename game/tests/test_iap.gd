@@ -29,7 +29,7 @@ func _restore(old: Dictionary) -> void:
 ## A service on a mock store with the products already loaded.
 func _service() -> Array:
 	var svc: Node = SERVICE.new()
-	svc.enabled = true  # the purchase flow itself, kept for a later version (1.0 ships with PURCHASES_ENABLED false)
+	svc.enabled = true  # the purchase flow itself, whatever PURCHASES_ENABLED says
 	var mock := IapBackendMock.new()
 	svc.use_backend(mock, true)
 	svc.pump()
@@ -68,7 +68,7 @@ func test_purchase_success_grants_and_finishes() -> void:
 	check(results == [STARTER_PACK + ":ok"], "result ok: %s" % str(results))
 	check(svc.is_owned(STARTER_PACK) and not svc.busy_sku, "owned, no longer busy")
 	for car: String in IapCatalog.cars_of(STARTER_PACK):
-		check(GameState.has_car(car) == (CarCatalog.rep_needed(car) <= GameState.get_rep()), "%s: owned only when the rep gate is met" % car)
+		check(GameState.has_car(car), "%s is in the garage the moment the pack is bought" % car)
 	check(GameState.get_cash() == cash, "cash untouched")
 	check(mock.finished == [IapCatalog.product_id(STARTER_PACK)], "transaction closed after the grant")
 	check(not svc.buy(STARTER_PACK), "an owned product cannot be bought again")
@@ -89,7 +89,7 @@ func test_cancel_failure_change_nothing() -> void:
 		svc.pump()
 		check(not svc.is_owned(STARTER_PACK) and svc.busy_sku.is_empty(), "%s: nothing owned, not stuck busy" % outcome)
 	check(results == ["cancelled", "error"], "results: %s" % str(results))
-	check(not GameState.has_car("bosfor_kivilcim") and mock.finished.is_empty(), "no car, nothing finished")
+	check(not GameState.has_car("bosfor_vali") and mock.finished.is_empty(), "no car, nothing finished")
 	mock.next = "ok"
 	check(svc.buy(STARTER_PACK), "can buy after a cancel")
 	svc.pump()
@@ -150,7 +150,9 @@ func test_restore_returns_products() -> void:
 	check(svc.restoring and not svc.restore(), "no second restore while one runs")
 	svc.pump()
 	check(got == [["ok", 2]], "two products restored: %s" % str(got))
-	check(svc.is_owned(VIP) and svc.has_vip() and svc.locked_cars().size() == 2, "VIP back, starter cars wait for rep")
+	check(svc.is_owned(VIP) and svc.has_vip(), "VIP back")
+	for car: String in IapCatalog.cars_of(STARTER_PACK):
+		check(GameState.has_car(car), "%s is back in the garage" % car)
 	check(not svc.restoring, "restore finished")
 	got.clear()
 	svc.restore()
@@ -175,13 +177,13 @@ func test_entitlements_persist_across_reload() -> void:
 	check(svc.extra_paints().size() == IapCatalog.paints_of(VIP).size(), "paints survive")
 	check(((GameState.profile["iap"] as Dictionary)["tx"] as Array).size() == 1, "transaction id survives")
 	# A car wiped from the garage comes back at the next start.
-	(GameState.profile["owned_cars"] as Array).erase("bosfor_kivilcim")
+	(GameState.profile["owned_cars"] as Array).erase("bosfor_vali")
 	svc.buy(STARTER_PACK)
 	svc.pump()
 	GameState.open_profile(TEMP_SAVE)
-	(GameState.profile["owned_cars"] as Array).erase("bosfor_kivilcim")
+	(GameState.profile["owned_cars"] as Array).erase("bosfor_vali")
 	svc.reapply_entitlements()
-	check(GameState.has_car("bosfor_kivilcim"), "start-up re-grants cars of owned products")
+	check(GameState.has_car("bosfor_vali"), "start-up re-grants cars of owned products")
 	svc.free()
 	_restore(old)
 
@@ -255,23 +257,20 @@ func test_products_are_cosmetic_or_time_savers() -> void:
 	check(not src.contains("add_cash") and not src.contains("randi") and not src.contains("randf"), "no cash grant, no randomness")
 
 
-func test_pack_cars_keep_the_rep_gate() -> void:
+## Somebody who paid gets the cars at once, at career start too, and never a car slower than the one they began with.
+func test_pack_cars_open_at_once_and_beat_the_starter() -> void:
 	var old: Dictionary = _open()
 	var s: Array = _service()
 	var svc: Node = s[0]
-	svc.buy("legendary_collection")
-	svc.pump()
-	check(svc.is_owned("legendary_collection"), "pack owned")
-	for car: String in IapCatalog.cars_of("legendary_collection"):
-		check(not GameState.has_car(car), "%s is not in the garage at career start" % car)
-	check(svc.locked_cars().size() == 3, "three supercars owned but locked")
-	GameState.add_rep(1000)
-	svc.reapply_entitlements()
-	check(GameState.has_car("noctra_titan") and not GameState.has_car("kestrel_apex"), "opens exactly at its rep (1000), not before")
-	check(svc.locked_cars().size() == 2, "two still locked")
-	GameState.add_rep(700)
-	svc.reapply_entitlements()
-	check(svc.locked_cars().is_empty() and GameState.has_car("kestrel_apex"), "all open once rep allows")
+	check(GameState.get_rep() == 0, "a fresh career")
+	var starter: CarSpec = load(CarCatalog.spec_path(CarCatalog.STARTER)) as CarSpec
+	for sku: String in IapCatalog.PRODUCTS:
+		svc.buy(sku)
+		svc.pump()
+		for car: String in IapCatalog.cars_of(sku):
+			check(GameState.has_car(car), "%s: %s is in the garage at once" % [sku, car])
+			var spec: CarSpec = load(CarCatalog.spec_path(car)) as CarSpec
+			check(spec.top_speed_kmh > starter.top_speed_kmh, "%s: %s (%.0f km/h) is faster than the starter" % [sku, car, spec.top_speed_kmh])
 	svc.free()
 	_restore(old)
 
@@ -305,38 +304,26 @@ func test_purchase_timeout_frees_the_shop() -> void:
 	_restore(old)
 
 
-## A pack bought at low rep: the shop card lists each car as reserved with its rep gate, the garage chip says RESERVED
-## with the rep and never shows the cash price; once the rep is reached the car is OWNED.
-func test_reserved_cars_shown_in_store_and_garage() -> void:
+## The shop card names the pack's cars; once bought it says they are in the garage, and the garage chip says OWNED.
+func test_pack_cars_shown_in_store_and_garage() -> void:
 	var old: Dictionary = _open()
 	var lang: String = Settings.language
 	Settings.language = "en"
 	var menu := StoreMenu.new()
 	var hud := GarageHud.new()
 	var before: String = menu._contents_text("legendary_collection")
-	check(before.contains("no cash needed") and before.contains("(1000 rep)") and not before.to_lower().contains("early"),
-		"unowned card names the rep gate: %s" % before)
+	for car: String in IapCatalog.cars_of("legendary_collection"):
+		check(before.contains(menu._car_name(car)), "unowned card names %s: %s" % [car, before])
 	var s: Array = _service()
 	var svc: Node = s[0]
 	svc.buy("legendary_collection")
 	svc.pump()
 	var text: String = menu._contents_text("legendary_collection")
 	for car: String in IapCatalog.cars_of("legendary_collection"):
-		var line: String = "%s: opens at %d rep" % [menu._car_name(car), CarCatalog.rep_needed(car)]
-		check(IAPService.is_reserved(car) and text.contains(line), "owned card: '%s' in %s" % [line, text])
-		var chip: String = str(hud._status(car, false)[0])
-		check(chip == "RESERVED, OPENS AT %d REP" % CarCatalog.rep_needed(car), "garage chip: %s" % chip)
-		check(not chip.contains(RaceHUD.money(CarCatalog.price(car))), "no cash price for a reserved car")
-		check(str(hud._status(car, true)[0]) == "RESERVED", "strip card says RESERVED")
-	check(not IAPService.is_reserved("noctra_vela"), "a car in no owned pack is not reserved")
+		check(text.contains(menu._car_name(car) + ": in your garage"), "owned card shows %s in the garage: %s" % [car, text])
+		check(str(hud._status(car, false)[0]) == "OWNED", "garage chip of %s says OWNED" % car)
 	Settings.language = "tr"
-	check(menu._contents_text("legendary_collection").contains("1000 itibarda açılır"), "TR reserved line")
-	check(str(hud._status("noctra_titan", false)[0]) == "AYRILDI, 1000 İTİBARDA AÇILIR", "TR garage chip")
-	Settings.language = "en"
-	GameState.add_rep(1000)
-	svc.reapply_entitlements()
-	check(not IAPService.is_reserved("noctra_titan") and str(hud._status("noctra_titan", false)[0]) == "OWNED", "opens at its rep: OWNED")
-	check(menu._contents_text("legendary_collection").contains(menu._car_name("noctra_titan") + ": in your garage"), "owned card shows it in the garage")
+	check(menu._contents_text("legendary_collection").contains(": garajında"), "TR owned line")
 	Settings.language = lang
 	for x: Object in [menu, hud, svc]:
 		x.free()

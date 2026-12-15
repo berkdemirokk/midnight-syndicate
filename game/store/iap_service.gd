@@ -10,10 +10,10 @@ signal restore_finished(result: String, count: int)  ## "ok", "error"
 signal entitlements_changed
 
 const MOCK_ARG: String = "--iap-mock"
-## Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 ships free. With this false no build installs a store
-## backend, the shop button is never shown and buy() refuses, on iOS too. Entitlements already saved still apply.
-## Flip to true (and re-answer the App Privacy and store texts, docs/release/IAP_AUDIT.md) to bring purchases back.
-const PURCHASES_ENABLED: bool = false
+## Owner decision 2026-12-15: the game earns money with one-time purchases (free to download, no ads, no currency).
+## With this false no build installs a store backend, the shop button is never shown and buy() refuses, on iOS too;
+## entitlements already saved still apply. 1.0 up to build 61 shipped with it off.
+const PURCHASES_ENABLED: bool = true
 const POLL_S: float = 0.25
 ## A purchase sheet with no answer after this long frees the shop (an "error" result); a late answer still grants.
 const PURCHASE_TIMEOUT_MS: int = 180000
@@ -175,9 +175,8 @@ func extra_paints() -> Array[Color]:
 	return out
 
 
-## Owned products give their cars, but only once the career rep that normally opens each car is reached:
-## a pack never skips the rep gate, so nobody starts with a supercar. Idempotent: runs at start, after every
-## grant and whenever the profile changes (rep earned in a race).
+## Owned products put their cars in the garage at once: somebody who paid never waits for a rep gate.
+## Idempotent: runs at start, after every grant and whenever the profile changes.
 func reapply_entitlements() -> void:
 	if _applying:
 		return
@@ -186,33 +185,11 @@ func reapply_entitlements() -> void:
 	for sku: String in IapCatalog.PRODUCTS:
 		if is_owned(sku):
 			for car: Variant in IapCatalog.cars_of(sku):
-				if not CarCatalog.info(str(car)).is_empty() and GameState.get_rep() >= CarCatalog.rep_needed(str(car)) \
-						and GameState.own_car(str(car)):
+				if not CarCatalog.info(str(car)).is_empty() and GameState.own_car(str(car)):
 					changed = true
 	_applying = false
 	if changed:
 		entitlements_changed.emit()
-
-
-## True when an owned product holds this car and it is not in the garage yet (it waits for its rep gate).
-func is_reserved(car_id: String) -> bool:
-	if GameState.has_car(car_id):
-		return false
-	for sku: String in IapCatalog.PRODUCTS:
-		if is_owned(sku) and IapCatalog.cars_of(sku).has(car_id):
-			return true
-	return false
-
-
-## Cars of owned products still waiting for their rep: [{id, rep}] (owned but locked).
-func locked_cars() -> Array:
-	var out: Array = []
-	for sku: String in IapCatalog.PRODUCTS:
-		if is_owned(sku):
-			for car: Variant in IapCatalog.cars_of(sku):
-				if not GameState.has_car(str(car)) and GameState.get_rep() < CarCatalog.rep_needed(str(car)):
-					out.append({"id": str(car), "rep": CarCatalog.rep_needed(str(car))})
-	return out
 
 
 func _on_event(e: Dictionary) -> void:
