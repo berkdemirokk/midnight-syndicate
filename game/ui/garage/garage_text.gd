@@ -4,6 +4,8 @@ extends RefCounted
 ## replace GarageText.t(...) with I18n.t(...). Languages without an entry fall back to English. Until then t() falls back to I18n for every other key.
 
 const DICT: Dictionary = {
+	"garage.unit_mu": {"tr": "µ", "en": "µ", "es": "µ", "ca": "µ"},  ## grip is a friction coefficient: the label already says grip
+	"garage.bars_note": {"tr": "ÇUBUK: TÜM ARAÇLARA GÖRE", "en": "BAR: VS. ALL CARS", "es": "BARRA: FRENTE A TODOS", "ca": "BARRA: VS. TOTS ELS COTXES"},
 	"garage.collection_short": {"tr": "KOLEKSİYON", "en": "COLLECTION", "es": "COLECCIÓN", "ca": "COL·LECCIÓ"},
 	"garage.finish": {"tr": "KAPLAMA", "en": "FINISH", "es": "ACABADO", "ca": "ACABAT"},
 	"garage.finish_gloss": {"tr": "PARLAK", "en": "GLOSS", "es": "BRILLO", "ca": "BRILLANT"},
@@ -12,7 +14,7 @@ const DICT: Dictionary = {
 	"garage.modify_all": {"tr": "MODİFİYE ET", "en": "MODIFY", "es": "MODIFICAR", "ca": "MODIFICAR"},
 	"garage.modify": {"tr": "GÖRÜNÜM", "en": "VISUAL", "es": "ASPECTO", "ca": "ASPECTE"},
 	"garage.stat_accel_short": {"tr": "HIZLANMA", "en": "ACCEL", "es": "ACELER.", "ca": "ACCELER."},
-	"garage.stat_speed_short": {"tr": "MAKS. HIZ", "en": "TOP SPEED", "es": "VEL. MÁX.", "ca": "VEL. MÀX."},
+	"garage.stat_speed_short": {"tr": "HIZ", "en": "SPEED", "es": "VEL.", "ca": "VEL."},
 	"garage.class_hatch": {"tr": "SICAK HATCH", "en": "HOT HATCH", "es": "HATCH DEPORTIVO", "ca": "HATCH ESPORTIU"},
 	"garage.class_classic": {"tr": "KLASİK TUNING", "en": "CLASSIC TUNER", "es": "CLÁSICO TUNING", "ca": "CLÀSSIC TUNING"},
 	"garage.class_heritage": {"tr": "1930'LARIN KLASİĞİ", "en": "1930s CLASSIC", "es": "CLÁSICO DE LOS AÑOS 30", "ca": "CLÀSSIC DELS ANYS 30"},

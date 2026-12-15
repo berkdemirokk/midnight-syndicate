@@ -36,7 +36,7 @@ const PART_KEYS: Dictionary = {"engine": "garage.part_engine", "tires": "garage.
 const PART_STAT: Dictionary = {"engine": "speed", "tires": "handling", "nitro": "nitro", "weight": "accel"}  ## the stat each part moves
 const STATS: PackedStringArray = ["speed", "accel", "handling", "nitro"]
 const STAT_KEYS: Dictionary = {"speed": "garage.stat_speed_short", "accel": "garage.stat_accel_short", "handling": "garage.stat_handling", "nitro": "garage.stat_nitro"}
-const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_grip", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
+const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_ms2", "handling": "garage.unit_mu", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
 const VIEWS: PackedStringArray = ["front", "side", "rear34", "overview"]
 const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.view_side", "rear34": "garage.view_rear", "overview": "garage.view_overview"}
 const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
@@ -103,6 +103,8 @@ var _tagline: Label
 var _class_badge: Label
 var _chip_box: PanelContainer
 var _chip: Label
+var _spec_row: Label
+var _rim_tex: Array = []
 var _hint: Label
 var _cash_caption: Label
 var _cash_value: Label
@@ -565,7 +567,12 @@ func _build_identity(ins: Vector4) -> void:
 	_chip = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.PEARL)
 	_chip_box.add_child(_chip)
 	_chip_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	class_row.add_child(_chip_box)  # class and ownership share one row: the column ends above the strip with BUY / SELECT shown
+	if MSTheme.phone:  # R4-UI-09: "HY SEÇİLİ" was a class letter and the status; the class is written out and the status has its own row
+		_class_badge.visible = false
+		_car_class.visible = true
+		col.add_child(_chip_box)
+	else:
+		class_row.add_child(_chip_box)  # class and ownership share one row: the column ends above the strip with BUY / SELECT shown
 	_hint = _keyed_label("garage.hint", "tracked", MSTheme.px(20), MSTheme.STEEL)
 	col.add_child(_hint)
 
@@ -575,9 +582,18 @@ func _build_identity(ins: Vector4) -> void:
 	stats.name = "Stats"
 	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var stat_card: PanelContainer = _plate(stats, "StatCard")
+	stat_card.add_theme_stylebox_override("panel", _backing())  # V4-GAR-02: the room's hazard stripe showed behind the numbers
 	stat_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	col.add_child(stat_card)
 	_build_stats(stats)
+	_spec_row = MSTheme.make_label("", "tracked", MSTheme.px(16), MSTheme.PEARL)  # HP, Nm and kg of the shown car
+	_spec_row.name = "SpecRow"
+	stats.add_child(_spec_row)
+	var bar_note: Label = _keyed_label("garage.bars_note", "tracked", MSTheme.px(13), MSTheme.STEEL)  # what the bars compare
+	bar_note.name = "BarNote"
+	bar_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bar_note.custom_minimum_size.x = MSTheme.px(left_w()) - 16.0
+	stats.add_child(bar_note)
 
 	_car_action = Button.new()
 	_car_action.name = "CarAction"
@@ -617,12 +633,11 @@ func _build_stats(box: Container) -> void:
 		var delta := MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.GO)
 		delta.size_flags_vertical = Control.SIZE_SHRINK_END
 		head.add_child(delta)
-		var value := MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_HEADING - (4 if MSTheme.phone else 0)), MSTheme.PEARL)
+		var value := MSTheme.make_label("", "slant", MSTheme.px(MSTheme.TYPE_HEADING - (8 if MSTheme.phone else 0)), MSTheme.PEARL)
 		value.size_flags_vertical = Control.SIZE_SHRINK_END
 		head.add_child(value)
-		var unit: Label = _keyed_label(STAT_UNIT_KEYS[s], "tracked", MSTheme.px(18), MSTheme.TITANIUM)
+		var unit: Label = _keyed_label(STAT_UNIT_KEYS[s], "tracked", MSTheme.px(11 if MSTheme.phone else 18), MSTheme.TITANIUM)  # R4-GAR-04: the units show on the phone too
 		unit.size_flags_vertical = Control.SIZE_SHRINK_END
-		unit.visible = not MSTheme.phone
 		head.add_child(unit)
 		row.add_child(head)
 		# the live bar sits on top of a ghost bar that carries the track and, in preview, the gain
@@ -956,7 +971,12 @@ func _build_panel(ins: Vector4) -> void:
 	_panel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_panel_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(_panel_title)
-	col.add_child(head)
+	var head_plate := PanelContainer.new()  # V4-GAR-04: the wall's shelf rail ran through the back arrow and the title
+	head_plate.add_theme_stylebox_override("panel", _backing(0.45, 4.0))
+	head_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head_plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	head_plate.add_child(head)
+	col.add_child(head_plate)
 	col.add_child(_rule())
 
 	# the old tab row is kept (hidden) as the stable handles for get_tab_button; the screens replace it
@@ -1681,14 +1701,17 @@ func refresh(state: Dictionary) -> void:
 		var rb: Button = _rim_buttons[i]
 		var on: bool = _same_colour(RIM_COLOURS[i], rim)
 		rb.disabled = false
-		if not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the dot texture is rebuilt only when the ring moves
+		if not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the stand-in dot is rebuilt only when the selection moves
 			rb.set_meta("on", on)
-			rb.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], on)
-		if on:  # selected: a gold wash behind the tile and a gold ring round the wheel
-			rb.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.ACCENT, 0.16)))
+			if _rim_tex.is_empty():
+				rb.icon = _disc(MSTheme.px(72), RIM_COLOURS[i], false)
+		if on:  # the one selected state: a 4 px lime bar on the left, the label in lime, on the dark plate
+			rb.add_theme_stylebox_override("normal", _selected_box())
+			rb.add_theme_stylebox_override("hover", _selected_box())
 		else:
 			rb.remove_theme_stylebox_override("normal")
-		var ink: Color = MSTheme.PEARL if on else MSTheme.TITANIUM
+			rb.remove_theme_stylebox_override("hover")
+		var ink: Color = MSTheme.ACCENT if on else MSTheme.TITANIUM
 		for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
 			rb.add_theme_color_override(c, ink)
 
@@ -1820,6 +1843,11 @@ func get_message() -> String:
 func _refresh_car(state: Dictionary) -> void:
 	var id: String = str(state.get("car_id", ""))
 	_car_class.text = _class_text(id, str(state.get("class", "street")))
+	if MSTheme.phone:
+		_shrink_to_fit(_car_class, MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.px(left_w()) - float(MSTheme.px(20)))
+	var sp: CarSpec = _spec_of(id)
+	_spec_row.text = ("%d HP · %d Nm · %d kg" % [SpecSheet.peak_hp(sp), roundi(sp.peak_torque_nm), roundi(sp.mass_kg)]) if sp != null else ""
+	_shrink_to_fit(_spec_row, MSTheme.px(16), MSTheme.px(left_w()) - 16.0)
 	_spec_line.text = str(state.get("spec_line", "")).replace("  ·  ", " · ")  # tight dots: the wide ones wrapped "· V8" onto a line of its own
 	_shrink_to_fit(_spec_line, MSTheme.px(20), MSTheme.px(left_w()) - 2.0)  # and one line on the narrow column too
 	_tagline.text = str(state.get("tagline", ""))
@@ -1902,7 +1930,7 @@ func _fit_stat_labels() -> void:
 		var base: int = int(lab.get_meta("base_px"))
 		var font: Font = lab.get_theme_font("font")
 		var px: int = base
-		while px > int(base * 0.7) and font.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > lab.size.x:
+		while px > int(base * 0.55) and font.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > lab.size.x:
 			px -= 1
 		lab.add_theme_font_size_override("font_size", px)
 
@@ -2096,7 +2124,7 @@ func _part_delta(part: String, state: Dictionary) -> String:
 	var now: Dictionary = GarageStats.values(spec, levels)
 	var nxt: Dictionary = GarageStats.values(spec, GarageStats.next_levels(levels, part))
 	var gain: float = float(nxt[stat]) - float(now[stat])
-	return "+%s %s" % [_fmt(stat, gain), I18n.t(STAT_UNIT_KEYS[stat])]
+	return "+%s %s" % [_fmt(stat, gain), GarageText.t(STAT_UNIT_KEYS[stat])]
 
 
 func _raw_values(state: Dictionary) -> Dictionary:
@@ -2135,9 +2163,11 @@ func _sync_finish(finish: String) -> void:
 		var b: Button = _finish_buttons[f]
 		var on: bool = f == finish
 		if on:
-			b.add_theme_stylebox_override("normal", _plain(MSTheme.tint(MSTheme.ACCENT, 0.2)))
+			b.add_theme_stylebox_override("normal", _selected_box())
+			b.add_theme_stylebox_override("hover", _selected_box())
 		else:
 			b.remove_theme_stylebox_override("normal")
+			b.remove_theme_stylebox_override("hover")
 		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 			b.add_theme_color_override(c, MSTheme.ACCENT if on else MSTheme.TITANIUM)
 
@@ -2156,9 +2186,29 @@ func _sync_swatches(paint: Color) -> void:
 		marked = marked or on
 		var b: Button = _swatch_buttons[i]
 		var side: float = b.custom_minimum_size.x
-		b.add_theme_stylebox_override("normal", _ring(side, MSTheme.PEARL) if on else StyleBoxEmpty.new())
-		b.add_theme_stylebox_override("hover", _ring(side, MSTheme.PEARL if on else MSTheme.tint(MSTheme.PEARL, 0.45)))
+		b.add_theme_stylebox_override("normal", _ring(side, MSTheme.ACCENT) if on else StyleBoxEmpty.new())
+		b.add_theme_stylebox_override("hover", _ring(side, MSTheme.ACCENT if on else MSTheme.tint(MSTheme.ACCENT, 0.45)))
 		b.add_theme_stylebox_override("pressed", _ring(side, MSTheme.ACCENT))
+
+
+## A dark plate behind a block of HUD text, drawn outside the block's own box (no layout change).
+func _backing(alpha: float = MSTheme.PLATE_BG.a, grow: float = 8.0) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(MSTheme.PLATE_BG, alpha)
+	sb.set_expand_margin_all(float(MSTheme.px(grow)))
+	return sb
+
+
+## The shared selected state of a list row or an option tile: the dark plate with a 4 px lime bar on its left.
+func _selected_box() -> StyleBoxFlat:
+	return MSTheme.edged(MSTheme.GRAPHITE_2, MSTheme.ACCENT, 4)
+
+
+## The rim tiles' pictures, rendered from the shown car's own wheel (RimPreview); an empty array keeps the stand-in dots.
+func set_rim_previews(tex: Array) -> void:
+	_rim_tex = tex
+	for i: int in mini(tex.size(), _rim_buttons.size()):
+		_rim_buttons[i].icon = tex[i] as Texture2D
 
 
 ## Round 3 px ring (no fill) round a swatch cell: the chosen paint wears it.
