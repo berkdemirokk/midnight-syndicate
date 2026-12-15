@@ -315,7 +315,8 @@ jobs:
               --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" 2>&1 | tee "$RUNNER_TEMP/export_$drv.log" \
               | perl -ne '$|=1; s/\e\[[0-9;]*m//g; print if /error|warning|bake|metal|vulkan|pipeline/i or ++$n % 50 == 0' || true
             pkill -P "$hb" 2>/dev/null || true; kill "$hb" 2>/dev/null || true
-            echo "export with $drv until $(date -u +%T); $(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -m1 "WorkerThreadPool:" || echo "pool size not logged")"
+            pool=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep "WorkerThreadPool:" | head -1 || true)
+            echo "export with $drv until $(date -u +%T); ${pool:-pool size not logged}"
             baked=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -c "Storing File: res://.*shader_cache" || true)
             echo "driver $drv: $baked baked shader files"
             perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -iE "Metal|Vulkan|OpenGL|shader|error" | grep -v "Storing File" | head -40 || true

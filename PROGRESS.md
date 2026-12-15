@@ -72,6 +72,22 @@ Later the same night:
   share is smaller; measured on a phone: NOT RUN.
 - App Store Connect: the age-rating answer "Alcohol, Tobacco, or Drug Use or References" set to None (the game has
   none, owner's word); the rating stays 13+ because of the realistic-violence answer, left as it was.
+- The iOS export hang is Godot issue 125817 (4.7.2-stable, open): on a cold shader cache, a mesh whose later surface
+  brings an uncompiled shader makes the loading thread wait for the shader-compile tasks while it holds
+  SceneShaderForwardMobile::singleton_mutex, which every queued pipeline-compile task needs; once those tasks occupy all
+  pool workers nothing runs again. Run 58 (ios-perf-4) sat at 0.0 % CPU from 14 % of the pack and was cancelled with 57.
+  f7c2fe06c makes a stalled export take stack samples and stop after ten silent minutes; ios-check-11 (run 59, without
+  the fix) then showed exactly the issue's stacks: the main thread in condition_variable::wait under the export, all
+  three WorkerThreads in recursive_mutex::lock (3 vCPU runner), for both the Metal and the Vulkan export.
+  bf8aa9edd: the editor ignores threading/worker_pool/max_threads, so the export runs through a small sysconf interposer
+  (DYLD_INSERT_LIBRARIES) that reports 64 CPUs to Godot only. ios-check-12 (run 60): "WorkerThreadPool: 64 threads",
+  the Metal export finished in 8.5 minutes with 66 baked shader files in the pack, archive and IPA built. The first
+  build ever with baked shaders. The same deadlock is the likeliest cause of the owner's "crashes" on the iPhone 16 (six
+  cores, so six workers, and no baked shaders up to build 54): the issue's reporter saw it on an iPhone 16 Pro when a 3D
+  scene loaded, and iOS ends the frozen app with watchdog 0x8BADF00D. The crash logs could not be read (App Store Connect
+  asked for a new sign-in). In the game (same commit) the iOS pool has 16 workers instead of one per core, with the
+  low-priority share cut to 0.0625 so resource loading still uses one thread, as before. ios-perf-5 (run 61, bf8aa9edd)
+  builds the TestFlight copy with the device-report card.
 
 Tests: CI on 28011183d green (all jobs). Local targeted runs 0 failed, except test_flow_e2e, which fails locally on
 every commit of the day, including those CI passes. Cause, measured: the test waits for the race a fixed number of
@@ -80,7 +96,8 @@ Bosphorus track takes over 100 ms, so the wait ends first (a separate script tha
 about 2,100 frames). On the CI machine the frames are slower and the wait is long enough. The game waits in real time,
 so this is not a hang on a device; the test was left as it is.
 
-Not run: any measurement on an iPhone (NOT RUN); a spread race build on a display after the merge.
+Not run: any measurement on an iPhone (NOT RUN), including whether build 61 still freezes or stutters; a spread race
+build on a display after the merge.
 
 ## Session 2026-12-14 (local PC, RTX 5060 Ti, and GitHub CI): final production candidate (branch production/final-2026-12-14, Issue #33)
 
