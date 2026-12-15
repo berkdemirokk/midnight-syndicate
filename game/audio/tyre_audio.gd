@@ -18,7 +18,7 @@ const PITCH_HIGH := 1.08  ## high slip sits +8 % above mid
 ## At 0.8 each, voices started in one frame summed coherently to 3.2 linear.
 ## 0.2 since the measured mix (docs/design/AUDIO_MEASURED.md): at 0.4 every corner put the tyres 9 to 12 dB above the
 ## engine and ducked the music by up to 20 dB.
-const GAIN_SCALE := 0.15  ## 2026-12-14: follows the engine down
+const GAIN_SCALE := 0.065  ## 2026-12-14: follows the engine down
 const AUDIBLE_GAIN := 0.005
 const RAMP_UP := 12.0  ## 1/s, gain rise (6 until 2026-12-15: a slide was heard 170 ms after it began)
 const RAMP_DOWN := 4.0

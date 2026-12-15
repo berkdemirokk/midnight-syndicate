@@ -209,3 +209,13 @@ contact was 13157 N*s, half of it, because a flat face reports two points); a ca
 150 km/h, -13.6 dB at 60 km/h and below -60 dB 83 ms after the wall; no tap one-shot over a loud scrape; touch -11.5 dB with no duck, hit -2.5 dB
 with duck 0.62, crash -0.4 dB with duck 0.55, heavy sample and a 40 ms delayed low tail; every class starts its voice in the frame of the signal.
 Not measured here: how it sounds on the phone speaker, the real scrape on a track wall (the capture cannot hold a wall contact), the haptics.
+
+## Mix fix-up after the independent review (2026-12-15)
+
+The first lane captures broke three recorded-mix guards (effects bed 3.2 and 3.7 dB over the engine, light hit masked at
+5.5 dB, nitro +7.4 dB, tyres +3.0 dB). Constants trimmed, no shelf put back: AIR_GAIN 0.14 to 0.09, wind exponent 0.9 to 1.0,
+tyre GAIN_SCALE 0.15 to 0.065, SCRUB_GAIN 0.38 to 0.24, ROAD_GAIN 0.42 to 0.36, SCRAPE_MAX 0.9 to 0.55, NITRO_GAIN 0.52 to 0.45,
+ignite -3 dB and whoosh -17 dB, ENGINE_LEVEL_IDLE 0.62 to 0.70, race music trim -4 to -6 dB (the guard fails on the base, -2.0 dB).
+Final captures (race segment): effects bed 1.4 / 1.9 dB over the engine at most, light hit rises 16 dB, nitro +4.4 to +4.8 dB,
+music -3.5 / -3.6 dB under the engine. The "tyres sliding" line is not stable run to run (-1.8 to +3.2 dB): the frames with slip above
+0.6 include incidental wall hits, scrapes and 200+ km/h wind of the autopilot, so it is read against the 6 dB guard, not the -4..+1 target.

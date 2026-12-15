@@ -32,7 +32,7 @@ const FLUTTER_RPM_NORM := 0.95
 const FLUTTER_SPEED := 0.9  ## share of top speed
 const FLUTTER_DEPTH := 0.25
 ## The player's engine is quieter at idle than at the top (the rival path always was): the level at rpm 0.7 and up is 1.0.
-const ENGINE_LEVEL_IDLE := 0.62
+const ENGINE_LEVEL_IDLE := 0.70
 ## Wave 4 (2026-12-04). Turbo (V6 family, or a spec with meta "turbo"): boost follows throttle x rpm with lag; the whistle loop
 ## plays at a pitch and level that follow boost, so spool and release are heard as a sweep; the blow-off needs boost to vent.
 const TURBO_UP := 2.2  ## 1/s boost build rate (about 0.45 s to 63 %)
@@ -46,9 +46,9 @@ const OVERRUN_MAX_AGE := 3.5
 const OVERRUN_MAX_POPS := 4  ## per lift; feathering the throttle must not turn the pipe into a machine gun (2026-12-14)
 const OVERRUN_COOLDOWN := 5.0  ## seconds between two lifts that pop
 const CLUNK_DB := -8.0  ## gearbox engagement thud on every upshift, scaled by throttle; downshifts are softer
-const AIR_GAIN := 0.14  ## air rush at 200 km/h and up
-const ROAD_GAIN := 0.42  ## tyre/asphalt roll noise at 260 km/h; it keeps growing past 120 (2026-12-14: it was flat from 140 on)
-const SCRUB_GAIN := 0.38  ## the grit of a sliding tyre (drift range), under the squeal
+const AIR_GAIN := 0.09  ## air rush at 200 km/h and up
+const ROAD_GAIN := 0.36  ## tyre/asphalt roll noise at 260 km/h; it keeps growing past 120 (2026-12-14: it was flat from 140 on)
+const SCRUB_GAIN := 0.24  ## the grit of a sliding tyre (drift range), under the squeal
 const LAYER_DB := -2.0
 const LAYER_GAIN := 0.8  ## linear, same level as LAYER_DB for the layered voices
 const OPPONENT_DB := -6.0  ## -10 until 2026-12-14: a rival two car lengths away sat 14 dB under the player's own engine
@@ -73,7 +73,7 @@ const NITRO_SURGE_RPM := 0.03  ## extra rpm_norm at the ignition, falling to 0
 const NITRO_SURGE_LEVEL := 0.10  ## extra engine level at the ignition, falling to 0
 const NITRO_BURN_RPM := 0.015  ## extra rpm_norm while the nitro burns
 const NITRO_BURN_LEVEL := 0.05
-const NITRO_GAIN := 0.52  ## steady roar; 0.9 sat 13 dB over the engine (measured); 0.37 until 2026-12-14: on a phone speaker it sat under the engine
+const NITRO_GAIN := 0.45  ## steady roar; 0.9 sat 13 dB over the engine (measured); 0.37 until 2026-12-14: on a phone speaker it sat under the engine
 ## Haptics while the nitro burns (2026-12-14, there was one 30 ms tick): a firm hit at the start, then a soft pulse every NITRO_RUMBLE_S.
 const NITRO_RUMBLE_S := 0.3
 const NITRO_RUMBLE_MS := 60
@@ -99,7 +99,7 @@ const CRASH_TAIL_PITCH := 0.7
 ## The scrape loop follows a wall contact: level from SCRAPE_FROM_KMH up, quick attack, release that ends about 80 ms after the wall.
 const SCRAPE_FROM_KMH := 25.0
 const SCRAPE_SPAN_KMH := 120.0
-const SCRAPE_MAX := 0.9
+const SCRAPE_MAX := 0.55
 const SCRAPE_ATTACK := 40.0  ## 1/s
 const SCRAPE_RELEASE := 12.0  ## 1/s
 const SCRAPE_LOUD := 0.15  ## above this level the loop is the scrape and the wall's light impact taps are skipped
@@ -660,10 +660,10 @@ func _update_hiss(delta: float) -> void:
 func _update_wind() -> void:
 	var kmh: float = car.speed_kmh
 	var g: float = 1.0 if car.is_grounded else 0.5
-	var lvl: float = pow(smoothstep(35.0, 260.0, kmh), 0.9) * g
+	var lvl: float = pow(smoothstep(35.0, 260.0, kmh), 1.0) * g
 	wind.pitch_scale = 0.95 + 0.15 * clampf(kmh / 250.0, 0.0, 1.0)  # 0.85..1.15 until 2026-12-15: it read as a tone
 	_set_loop(wind, _db(lvl * 0.95) if lvl > 0.01 else -80.0)
-	var air_l: float = AIR_GAIN * smoothstep(25.0, 200.0, kmh) * g
+	var air_l: float = AIR_GAIN * smoothstep(20.0, 200.0, kmh) * g
 	air.pitch_scale = 0.9 + 0.2 * clampf(kmh / 250.0, 0.0, 1.0)
 	_set_loop(air, _db(air_l) if air_l > 0.005 else -80.0)
 
@@ -680,8 +680,8 @@ func _update_nitro(delta: float) -> void:
 		_rumble_t = NITRO_RUMBLE_S
 	if on != _nitro_prev and _cool_nitro_shot <= 0.0:
 		if on:
-			_one_shot(&"nitro_ignite", -1.0, 1.0, NITRO_IGNITE_SKIP)
-			_one_shot(&"turbo_whoosh", -10.0, 0.85)  # a broadband push that a phone speaker plays, for every car
+			_one_shot(&"nitro_ignite", -3.0, 1.0, NITRO_IGNITE_SKIP)
+			_one_shot(&"turbo_whoosh", -17.0, 0.85)  # a broadband push that a phone speaker plays, for every car
 			MusicPlayer.dip(-3.5, 0.15)
 		else:
 			_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss

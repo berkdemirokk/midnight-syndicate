@@ -18,7 +18,7 @@ static var _inst: MusicPlayer
 ## (measured: docs/design/AUDIO_MEASURED.md). 2026-12-14: -7.5 (and TRACK_TRIM_DB) and no standing bed, it was -6 and a -5 dB bed for the
 ## whole race, which left the music 8 dB under the engine: hardly there on a phone speaker. Target 4 to 6 dB under it.
 ## Later the same day -7.5 to -4: on a phone speaker (nothing under 250 Hz) it still sat 10 to 12 dB under the engine.
-const RACE_TRIM_DB: float = -4.0
+const RACE_TRIM_DB: float = -6.0  ## 2026-12-15: -4.0 left the music at -1.2..-2.0 dB against the engine (guard: at most -3), the lowest the range test allows
 ## The louder tracks come down to the quietest one (music_race_next), so every race has its music at the same level.
 const TRACK_TRIM_DB: Dictionary = {&"music_race_town": -1.1, &"music_race_field": -1.1, &"music_pursuit_battle": -1.5}
 ## Moments (2026-12-14): the music steps back for a hit or the nitro ignition and returns within half a second, through a
