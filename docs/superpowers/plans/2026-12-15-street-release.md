@@ -22,3 +22,10 @@ Cold loading before idle preload, partial localized prices, late restore events,
 ### Task 4. Verification and release
 - [ ] Run game/tests/run_tests.gd in isolated profiles, merge all four reports, check every failure, tools/restart_check.py and package boot. Compare with GitHub CI.
 - [ ] Stage reviewed files only. Push separate branch, check CI, use fresh ios-release tag and verify TestFlight status. Update real product text and approved prices. Complete Apple notes, seven answers, screenshots and physical recording before resubmission. No automatic release.
+
+### Task 5. Player experience after specialist review
+- [x] First race. Allow a retry after exiting the opening hint. Keep explicit skip, finish, and replay behavior.
+- [x] Results. At 50 reputation and 5,000 cash show an affordable unlock. Show a real shortfall if none can be bought.
+- [x] Store. Check remaining paints and the specific missing Premium car with localized strings for four languages, preserving prices and grants. Turkish screenshots reviewed with mock prices. Inspect both screen sizes.
+- [x] Maslak. Separate player resets from rival pileups. Change geometry only for a reproducible track fault.
+- [ ] Require tests on the final revision and a physical iPhone session before claiming mobile performance or competitive parity.

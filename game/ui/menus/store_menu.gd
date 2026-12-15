@@ -219,9 +219,19 @@ func _refresh_card(sku: String) -> void:
 	var c: Dictionary = _cards[sku]
 	var def: Dictionary = IapCatalog.def_of(sku)
 	(c["name"] as Label).text = I18n.t(str(def["title"]))
-	(c["desc"] as Label).text = I18n.t(str(def["desc"]))
 	(c["extra"] as Label).text = _contents_text(sku)
 	var owned: bool = IAPService.has_all_contents(sku)
+	var description: String = I18n.t(str(def["desc"]))
+	if not owned:
+		var cars: Array = IapCatalog.cars_of(sku)
+		var remaining: Array = cars.filter(func(id: String) -> bool: return not GameState.has_car(id))
+		if remaining.size() < cars.size():
+			var paints: int = IapCatalog.paints_of(sku).size()
+			if remaining.is_empty() and paints > 0:
+				description = I18n.t("store.only_paints") % paints
+			elif remaining.size() == 1 and paints == 0:
+				description = I18n.t("store.only_car") % _car_name(str(remaining[0]))
+	(c["desc"] as Label).text = description
 	var pending: bool = IAPService.pending_skus.has(sku)
 	var price: String = IAPService.price_text(sku)
 	var price_l: Label = c["price"]

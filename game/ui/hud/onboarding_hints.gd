@@ -9,8 +9,8 @@ extends CanvasLayer
 ##                turn, and a turn taken without the brake ends the step with no tick
 ## Each prompt stays up until its action is done, then a tick shows for DONE_S; after STEP_GIVE_UP_S it leaves without a
 ## tick (at 40 s the drift prompt covered the road for most of a 55 s first race). SKIP or the
-## results screen ends the set. The first race saves GameState hints_done when the first prompt shows, so the set never
-## comes back there; the replay never writes the flag (or anything else). Runs in the race tree, so it pauses with it.
+## results screen ends the set. Only ending the set saves hints_done, so an interrupted race can teach the steps again.
+## The replay never writes the flag. Runs in the race tree, so it pauses with it.
 
 const EVENT_ID: String = "ortakoy_night"
 const FIRST_DELAY_S: float = 2.0  ## of driving: counted from the moment the car rolls. Counted from the race load, the card covered the start lights (film of 2026-12-14)
@@ -252,9 +252,6 @@ func _show() -> void:
 	_nitro_s = 0.0
 	_corner_s = -1.0
 	_panel.visible = _index == STEP_NITRO  # the other two wait for a tight turn ahead
-	if not _replay:
-		# Saved on the first prompt, so quitting mid-race never brings the set back (show once).
-		_store.mark_hints_done()
 
 
 ## The step is done: a tick for DONE_S, then the next step.

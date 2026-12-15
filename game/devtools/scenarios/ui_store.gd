@@ -67,9 +67,13 @@ func _states(prefix: String, size: Vector2i) -> void:
 	IAPService.pump()
 	await cap.wait_frames(SETTLE_FRAMES)
 	await cap.shot("%s_partial_tr" % prefix)
+	GameState.own_car("arden_havoc")
+	GameState.own_car(PACK_CAR)
 	GameState.own_car("kestrel_apex")
 	(menu as StoreMenu)._retry_btn.pressed.emit()
 	IAPService.pump()
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("%s_remaining_tr" % prefix)
 	_set_lang("en")
 	for sku: String in ["starter_pack", "legendary_collection", "vip_collection"]:
 		IAPService.buy(sku)

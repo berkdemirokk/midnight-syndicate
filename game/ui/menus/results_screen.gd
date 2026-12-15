@@ -845,7 +845,7 @@ func _show_goal_toast(rewards: Dictionary) -> int:
 	return paid
 
 
-## What the money is for, in one line under the payout: a car this result just unlocked or made affordable, else the
+## What the money is for, in one line under the payout: a car this result just made purchasable, else the
 ## nearest goal. rep_*/cash_* are the player's totals before and after the result. {} when no car is left to name.
 ## kind "new": the car is open now (the button opens the garage on it); "next": still short, rep or cash.
 static func next_goal(rep_before: int, cash_before: int, rep_after: int, cash_after: int) -> Dictionary:
@@ -856,9 +856,13 @@ static func next_goal(rep_before: int, cash_before: int, rep_after: int, cash_af
 			continue
 		var need: int = CarCatalog.rep_needed(id)
 		var cost: int = CarCatalog.price(id)
-		if rep_after >= need and (rep_before < need or (cash_before < cost and cash_after >= cost)):
-			fresh = id  # garage_ids runs cheapest first: the last one is the biggest news
-		if near == "" and (rep_after < need or cash_after < cost):
+		if rep_after >= need and cash_after >= cost and (rep_before < need or cash_before < cost):
+			fresh = id
+		# The garage sorts heritage cars separately. Prefer a reachable cash goal across both sections.
+		if rep_after >= need and cash_after < cost:
+			if near == "" or CarCatalog.rep_needed(near) > rep_after or cost < CarCatalog.price(near):
+				near = id
+		elif near == "" and rep_after < need:
 			near = id
 	if fresh != "":
 		return {"kind": "new", "car": fresh, "text": I18n.t("results.goal_new") % [CarBrands.model_name(fresh), RaceHUD.money(CarCatalog.price(fresh))]}

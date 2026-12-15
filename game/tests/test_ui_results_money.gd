@@ -28,6 +28,20 @@ func test_money_mark_follows_the_language_and_the_amount_does_not() -> void:
 	Settings.language = before
 
 
+func test_goal_prioritizes_affordable_unlock_and_shows_real_shortfall() -> void:
+	var owned: Array = GameState.profile["owned_cars"]
+	GameState.profile["owned_cars"] = ["noctra_sable"]
+	var fresh := ResultsScreen.next_goal(49, 4500, 50, 5000)
+	var shortfall := ResultsScreen.next_goal(49, 4500, 50, 4900)
+	var funded := ResultsScreen.next_goal(50, 4900, 50, 5000)
+	GameState.profile["owned_cars"] = owned
+	check(fresh.get("kind") == "new" and fresh.get("car") == "bosfor_moda", "at 50 REP the affordable Moda leads over the 5500 cars")
+	check(shortfall.get("kind") == "next" and shortfall.get("car") == "bosfor_moda", "REP alone does not make a car purchasable")
+	var expected: String = I18n.t("results.goal_next_cash") % [CarBrands.model_name("bosfor_moda"), RaceHUD.money(5000), RaceHUD.money(100)]
+	check(shortfall.get("text") == expected, "the garage goal shows the actual 100 cash still needed")
+	check(funded.get("kind") == "new" and funded.get("car") == "bosfor_moda", "crossing the cash threshold alone also announces a purchasable car")
+
+
 func test_phone_font_floor_is_11_pt_and_desktop_is_unchanged() -> void:
 	var was: bool = MSTheme.phone
 	MSTheme.set_phone(true)
