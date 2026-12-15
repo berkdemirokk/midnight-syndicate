@@ -7,6 +7,7 @@ extends "res://devtools/capture_scenario.gd"
 const SCENE: String = "res://race/race_scene.tscn"
 const TOUCH: String = "res://vehicles/touch/touch_controls.tscn"
 const WAIT_MAX_S: float = 180.0
+const PROFILE: String = "user://capture_first_minute.json"  ## a throwaway newcomer profile, never the PC's own save
 
 
 func run() -> void:
@@ -31,7 +32,11 @@ func run() -> void:
 		return
 	cfg.autopilot = true
 	cfg.use_garage_paint = false
-	cfg.tutorial = true  # no record and no coach save writes
+	# Not RaceConfig.tutorial (it records nothing, so a win showed no cash, reputation or stars): the result is recorded
+	# in a fresh throwaway profile, so the results show what a newcomer is really paid.
+	_drop_profile()
+	GameState.open_profile(PROFILE)
+	GameState.reset_profile()
 	MSTheme.set_phone(true)
 	cap.set_size(size.x, size.y)
 	await cap.wait_frames(3)
@@ -64,12 +69,20 @@ func run() -> void:
 			i += 1
 		await cap.wait_frames(1)
 	if not finish:
+		_drop_profile()
 		return
 	while not scene.race.player_finished() and _waiting(t0):
 		await cap.wait_frames(1)
 	for k: int in 6:  # the finish banner, the reward sequence over the orbit, then the board
 		await cap.wait_seconds(0.6 if k == 0 else 1.4)
 		await _shot(scene, "%s_end%d" % [pre, k])
+	_drop_profile()
+
+
+func _drop_profile() -> void:
+	for p: String in [PROFILE, PROFILE + ".bak", PROFILE + ".tmp"]:
+		if FileAccess.file_exists(p):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 func _waiting(t0: int) -> bool:
