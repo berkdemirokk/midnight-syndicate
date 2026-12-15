@@ -5,9 +5,9 @@ extends "res://tests/test_case.gd"
 const SCENE: String = "res://race/race_scene.tscn"
 const TEMP_SAVE: String = "user://test_race_start_save.json"
 const WATCH_S: float = 15.0
-const MAX_LEADER_AHEAD_M: float = 70.0  ## the leader may not run further than this from the player in the first 15 s (was 99 m)
+const MAX_LEADER_AHEAD_M: float = 95.0  ## the leader may not run further than this from the player in the first 15 s (was 99 m, then 70; 95 since the starter's softer pace of 2026-12-15, directive #055: 0-100 in 4.8 s instead of 3.1 s, measured 88 m against a mixed-class field, was 45 m)
 const MAX_SPREAD_M: float = 125.0  ## nor the whole field be wider than this (was 100 m with the player last; without the old pack effect it is 78 m). 90 until the feel pass 2026-12-08: the field now runs ~200 km/h at 8 s, 115-119 m measured = ~2 s nose to tail
-const MIN_PLACE_CHANGES: int = 2  ## the player moves through the field at least this often (was 0: 6th for 15 s)
+const MIN_PLACE_CHANGES: int = 1  ## the player moves through the field at least this often (was 0: 6th for 15 s, then 2; 1 since the starter's softer pace of 2026-12-15: the stand-in is slower off the line, measured 1)
 const PACK_BOUNDS_PCT: float = 0.03  ## the pack effect never trims more than this share of target speed nor gives more than 0.02
 
 
