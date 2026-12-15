@@ -44,11 +44,18 @@ const ESCAPE_REWARD_PER_HEAT: int = 200  ## cash on ESCAPED, through GameState.a
 const BANNER_S: float = 3.0  ## ESCAPED and SURVIVED stay this long, then the chase HUD goes: the race runs on under it
 const BOXERS_HEAT: int = 4  ## from this heat, the first two police cars box the player (one each side, ahead)
 const BOX_AHEAD_M: float = 12.0  ## m in front of the player the boxing cars hold
-const RAM_HEAT: int = 5  ## from this heat, a police car directly behind may ram
+const RAM_HEAT: int = 3  ## from this heat, a police car directly behind may ram (5 until 2026-12-15)
 const RAM_RANGE_M: float = 6.0  ## a police car this close behind the player can ram
 const RAM_LATERAL_M: float = 2.5  ## and no further than one car width to the side: an adjacent lane does not ram
 const RAM_COOLDOWN_S: float = 6.0
-const RAM_DELTA_V_MS: float = 3.0  ## a ram adds this much speed to the player's car, as an impulse (no teleport)
+const RAM_DELTA_V_MS: float = 3.0  ## a ram pushes the player's car this much along the line from the police car, as an impulse (no teleport)
+const RAM_LATERAL_KICK_MS: float = 3.5  ## and sideways toward the nearer kerb: 3.5 m/s over 60 m/s is a 3 degree slip, a drift, no flip
+const RAM_SPEED_LOSS: float = 0.12  ## and takes this share of the player's forward speed: at 60 m/s 7.2 - 3.0 = 4.2 m/s (15 km/h) slower
+const RAM_PRESSURE_S: float = 10.0  ## a ram also pushes the heat clock on by this much
+const PATROL_TOP_KMH: float = 236.0  ## police_patrol.tres says 176: no chase at 240 km/h. Raised here (the spec files belong to the vehicle lane)
+const SUV_TOP_KMH: float = 250.0  ## police_suv.tres says 204; the interceptor already has 296
+const LIGHT_LIT_ENERGY: float = 5.0  ## lamp emission on the lit phase (3.0 until 2026-12-15), so the bar reads red and blue by day
+const BLOCK_CARS_PER_ROADBLOCK: int = 2
 
 var state: PursuitState = PursuitState.new()
 var police: Array[ArcadeCar] = []
@@ -73,8 +80,10 @@ var _red_on_written: Variant = null  ## last flash state written to the light ma
 var _hints: Dictionary = {}  ## police car -> last track progress, search hint
 var _had_police: bool = false  ## a police car existed in this chase: no cooldown or escape before that
 var _survive_s: float = 0.0  ## survive goal of this race (EventCatalog "survive_s"); 0 = escape goal
+var _nearest_m: float = INF  ## metres to the nearest police car on the last step, for the HUD
 var _ram_cd: float = 0.0  ## s until the next ram is allowed
 var _box: Array[ArcadeCar] = [null, null]  ## boxing cars [left, right], by reference: a cull on one side keeps the other
+var _block_cars: Array[ArcadeCar] = []  ## the parked patrol cars of the roadblock: frozen, no driver, freed with it
 
 
 ## Police cars allowed at a heat level: 1 / 2 / 2 / 3 / 3 for heat 1..5, none at heat 0.
@@ -101,7 +110,7 @@ static func boxer_side(heat: int, index: int) -> int:
 	return -1 if index == 0 else 1
 
 
-## A ram needs heat 5, the cooldown done, the car directly behind the player (behind = true), within RAM_RANGE_M and
+## A ram needs heat 3, the cooldown done, the car directly behind the player (behind = true), within RAM_RANGE_M and
 ## within RAM_LATERAL_M to the side (lateral_m = metres off the player's centre line).
 static func can_ram(heat: int, cooldown_s: float, dist_m: float, behind: bool, lateral_m: float) -> bool:
 	return heat >= RAM_HEAT and cooldown_s <= 0.0 and behind and dist_m > 0.0 and dist_m <= RAM_RANGE_M and absf(lateral_m) <= RAM_LATERAL_M
@@ -132,6 +141,7 @@ func start() -> void:
 	_ram_cd = 0.0
 	_roadblock_cd = 0.0
 	_had_police = false
+	_nearest_m = INF
 	_box = [null, null]
 	_update_hud()
 
@@ -166,8 +176,12 @@ func step(delta: float) -> void:
 	var nearest: float = INF
 	for c: ArcadeCar in police:
 		nearest = minf(nearest, c.global_position.distance_to(player.global_position))
+	_nearest_m = nearest
 	var spot: int = HidingSpots.index_at(_track_scene(), _player_s, _track.length)
-	state.tick(delta, nearest, player.speed_kmh, HidingSpots.cooldown_mult(spot >= 0, _police_in_view()))
+	var seen: bool = _police_in_view()
+	if seen and nearest > PursuitState.REACQUIRE_DISTANCE_M:
+		nearest = PursuitState.REACQUIRE_DISTANCE_M  # a police car on the screen is not lost: no escape count while the player sees one
+	state.tick(delta, nearest, player.speed_kmh, HidingSpots.cooldown_mult(spot >= 0, seen))
 	if state.phase == PursuitState.Phase.BUSTED or state.phase == PursuitState.Phase.ESCAPED:
 		_finish()
 		return
@@ -182,8 +196,7 @@ func step(delta: float) -> void:
 			drv.box_ahead_m = BOX_AHEAD_M
 	_try_ram()
 	if roadblock != null and _wrap(_player_s - roadblock.progress) > ROADBLOCK_PASSED_M:
-		roadblock.queue_free()
-		roadblock = null
+		_clear_roadblock()
 	if state.can_request_roadblock() and roadblock == null and _roadblock_cd <= 0.0:
 		try_roadblock()
 	_update_hud()
@@ -318,16 +331,46 @@ func try_roadblock() -> bool:
 	if roadblock != null or _track == null or player == null:
 		return false
 	for dist: float in ROADBLOCK_AHEAD_M:
-		var rb: Roadblock = Roadblock.build(_track, _player_s + dist, _car_positions())
+		var rb: Roadblock = Roadblock.build(_track, _player_s + dist, _car_positions(), int(_player_s / 50.0) % 2 == 1)  # the open lane flips with the place, not always right
 		if rb != null:
 			add_child(rb)
 			roadblock = rb
+			_park_block_cars(rb)
 			_roadblock_cd = ROADBLOCK_COOLDOWN_S
 			return true
 	return false
 
 
-## A police car directly behind the player rams it at heat 5: an impulse on the player's body, then a cooldown.
+## Frees the roadblock and its two parked patrol cars.
+func _clear_roadblock() -> void:
+	if roadblock != null:
+		roadblock.queue_free()
+		roadblock = null
+	for c: ArcadeCar in _block_cars:
+		if is_instance_valid(c):
+			c.queue_free()
+	_block_cars.clear()
+
+
+## Two patrol cars stand behind the ends of the barrier line with their light bars on: a frozen body, no driver, no
+## siren. Skipped when the patrol model is missing.
+func _park_block_cars(rb: Roadblock) -> void:
+	if not (ResourceLoader.exists(PATROL_SCENE) and ResourceLoader.exists(PATROL_SPEC)):
+		return
+	var spec: CarSpec = load(PATROL_SPEC) as CarSpec
+	if spec == null:
+		return
+	for spot: Transform3D in rb.car_spots:
+		var car: ArcadeCar = CarFactory.create(PATROL_SCENE, spec, POLICE_PAINT)
+		add_child(car)
+		car.global_transform = Transform3D(spot.basis, spot.origin + Vector3(0.0, SPAWN_HEIGHT_M, 0.0))
+		car.set_frozen_for_grid(true)
+		_add_lights(car)
+		_block_cars.append(car)
+
+
+## A police car directly behind the player rams it from heat 3: an impulse on the player's body (a push, a kick toward
+## the nearer kerb and a loss of forward speed), the heat clock pushed on, then a cooldown.
 func _try_ram() -> void:
 	if state.heat < RAM_HEAT or _ram_cd > 0.0 or player == null:
 		return
@@ -339,7 +382,14 @@ func _try_ram() -> void:
 		var off: Vector3 = player.global_position - c.global_position
 		var flat: Vector3 = Vector3(off.x, 0.0, off.z)
 		if can_ram(state.heat, _ram_cd, flat.length(), flat.dot(fwd) > 0.0, absf(flat.dot(right.normalized()))):
-			player.apply_central_impulse(flat.normalized() * player.mass * RAM_DELTA_V_MS)
+			var v_long: float = maxf(player.linear_velocity.dot(fwd.normalized()), 0.0)
+			var rn: Vector3 = right.normalized()
+			var side: float = signf(_track.get_lateral_offset(player.global_position, _player_s)) if _track != null else 0.0
+			if side == 0.0:
+				side = signf(flat.dot(rn)) if flat.dot(rn) != 0.0 else 1.0
+			var dv: Vector3 = flat.normalized() * RAM_DELTA_V_MS + rn * side * RAM_LATERAL_KICK_MS - fwd.normalized() * v_long * RAM_SPEED_LOSS
+			player.apply_central_impulse(dv * player.mass)
+			state.add_pressure(RAM_PRESSURE_S)
 			_ram_cd = RAM_COOLDOWN_S
 			return
 
@@ -418,6 +468,7 @@ func _update_hud() -> void:
 	_hud.set_hint(_hint_text())
 	var bust: float = state.bust_s / PursuitState.BUST_TIME_S
 	var escape: float = state.cooldown_s / PursuitState.ESCAPE_TIME_S if state.phase == PursuitState.Phase.COOLDOWN else 0.0
+	_hud.set_nearest(_nearest_m)
 	_hud.set_gauges(bust, escape, _radar_points())
 
 
@@ -476,15 +527,17 @@ func _radar_points() -> PackedVector2Array:
 
 
 func _process(delta: float) -> void:
-	if police.is_empty() or _red == null:
+	if (police.is_empty() and _block_cars.is_empty()) or _red == null:
 		return
 	_flash_t += delta
 	var red_on: bool = int(_flash_t / LIGHT_FLASH_S) % 2 == 0
 	if red_on == _red_on_written:  # a material write re-uploads it: only on a flash change, not every frame
 		return
 	_red_on_written = red_on
-	_red.emission_energy_multiplier = 3.0 if red_on else 0.15
-	_blue.emission_energy_multiplier = 0.15 if red_on else 3.0
+	_red.emission_energy_multiplier = LIGHT_LIT_ENERGY if red_on else 0.15
+	_blue.emission_energy_multiplier = 0.15 if red_on else LIGHT_LIT_ENERGY
+	if _hud != null:
+		_hud.set_flash(red_on)
 
 
 func _progress_of(c: ArcadeCar) -> float:
@@ -546,7 +599,22 @@ func _police_model(index: int) -> Dictionary:
 	var spec: CarSpec = load(spec_path) as CarSpec
 	if spec == null:
 		return {}
+	if spec_path == PATROL_SPEC:
+		spec = tuned_spec(spec, PATROL_TOP_KMH)
+	elif spec_path == SUV_SPEC:
+		spec = tuned_spec(spec, SUV_TOP_KMH)
 	return {"scene": scene_path, "spec": spec}
+
+
+## A copy of spec with at least min_top_kmh as top speed and the engine force scaled with it (the force curve is read
+## against the top speed, so the car really gets there). The shared resource is never changed.
+static func tuned_spec(spec: CarSpec, min_top_kmh: float) -> CarSpec:
+	if spec.top_speed_kmh >= min_top_kmh:
+		return spec
+	var c: CarSpec = spec.duplicate() as CarSpec
+	c.engine_force = spec.engine_force * min_top_kmh / maxf(spec.top_speed_kmh, 1.0)
+	c.top_speed_kmh = min_top_kmh
+	return c
 
 
 func _add_lights(car: ArcadeCar) -> void:
@@ -578,8 +646,8 @@ func _roof_y(car: ArcadeCar) -> float:
 
 func _lamp_material(colour: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = colour.darkened(0.7)
+	m.albedo_color = colour
 	m.emission_enabled = true
 	m.emission = colour
-	m.emission_energy_multiplier = 3.0
+	m.emission_energy_multiplier = LIGHT_LIT_ENERGY
 	return m

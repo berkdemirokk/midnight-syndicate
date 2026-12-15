@@ -336,7 +336,7 @@ func test_no_escape_without_police() -> void:
 	pm.start()
 	pm._spawn_t = INF  # every spawn is held back, as when all spawn spots are blocked
 	var cash_before: int = GameState.get_cash()
-	for i: int in 600:  # 10 s, past the 8 s escape time
+	for i: int in 900:  # 15 s, past the 12 s escape time
 		pm.step(STEP_S)
 	check(pm.police.is_empty(), "no police should exist, got %d" % pm.police.size())
 	check(pm.state.phase == PursuitState.Phase.CHASE, "no police ever: must not cool down or escape, phase %d" % pm.state.phase)
@@ -361,14 +361,14 @@ func test_escape_pays_cash() -> void:
 	for i: int in 60:
 		pm.step(STEP_S)
 	check(pm.state.phase == PursuitState.Phase.CHASE, "chase should run before the escape, phase %d" % pm.state.phase)
-	# Then the police fall back out of range: cooldown, and 8 s later the escape.
+	# Then the police fall back out of range: cooldown, and 12 s later the escape.
 	_place_police(scene, pm.police[0], 200.0)
 	var cash_before: int = GameState.get_cash()
-	for i: int in 600:
+	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
 			break
-	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 8 s should escape, phase %d" % pm.state.phase)
+	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 12 s should escape, phase %d" % pm.state.phase)
 	check(pm.escape_reward == PursuitMode.ESCAPE_REWARD_PER_HEAT, "escape reward %d" % pm.escape_reward)
 	check(GameState.get_cash() == cash_before + PursuitMode.ESCAPE_REWARD_PER_HEAT, "escape cash not added")
 	check((pm._hud as PursuitHud)._banner.text == I18n.t("pursuit.escaped") % PursuitMode.ESCAPE_REWARD_PER_HEAT, "ESCAPED banner missing")
@@ -394,7 +394,7 @@ func test_chase_hud_leaves_the_screen_after_the_escape() -> void:
 		pm.step(STEP_S)
 	check(hud.is_on(), "the chase HUD is up during the chase")
 	_place_police(scene, pm.police[0], 200.0)
-	for i: int in 600:
+	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
 			break
@@ -429,11 +429,11 @@ func test_police_leave_after_an_escape() -> void:
 	for i: int in 60:
 		pm.step(STEP_S)
 	_place_police(scene, car, 200.0)
-	for i: int in 600:
+	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
 			break
-	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 8 s should escape, phase %d" % pm.state.phase)
+	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 12 s should escape, phase %d" % pm.state.phase)
 	check(pm.police.size() == 1, "the escape itself removes nothing, got %d" % pm.police.size())
 	pm._physics_process(STEP_S)
 	check(pm.police.is_empty(), "a police car 200 m behind the player must leave after the escape, %d left" % pm.police.size())
@@ -502,11 +502,11 @@ func test_survive_event_reads_escaped_when_the_police_are_lost() -> void:
 	for i: int in 60:
 		pm.step(STEP_S)
 	_place_police(scene, pm.police[0], 200.0)
-	for i: int in 600:
+	for i: int in 900:  # the 12 s escape time (8 s until 2026-12-15) plus margin
 		pm.step(STEP_S)
 		if pm.state.phase == PursuitState.Phase.ESCAPED:
 			break
-	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 8 s ends the event, phase %d" % pm.state.phase)
+	check(pm.state.phase == PursuitState.Phase.ESCAPED, "police out of range for 12 s ends the event, phase %d" % pm.state.phase)
 	check(pm.state.total_s < 120.0, "the survive time has not passed: %.1f s of chase" % pm.state.total_s)
 	check(not pm.survived(), "losing the police is not surviving the goal time")
 	var banner: String = (pm._hud as PursuitHud)._banner.text

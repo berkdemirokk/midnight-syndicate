@@ -42,5 +42,6 @@ func setup() -> void:
 	bus = AudioLib.BUS_SFX
 	max_distance = MAX_DISTANCE_M
 	unit_size = UNIT_SIZE_M
+	doppler_tracking = AudioStreamPlayer3D.DOPPLER_TRACKING_PHYSICS_STEP  # the pitch bends as a car passes or closes in
 	if stream != null:
-		play()
+		play(randf() * stream.get_length())  # each car starts at its own point of the wail: two cars no longer sound as one

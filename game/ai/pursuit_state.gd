@@ -9,12 +9,12 @@ extends RefCounted
 enum Phase { INACTIVE, CHASE, COOLDOWN, ESCAPED, BUSTED }
 
 const MAX_HEAT: int = 5
-const ESCAPE_DISTANCE_M: float = 130.0  ## 90 until 2026-12-14: with police starting 75 m back the chase ended about 8 s after GO
-const REACQUIRE_DISTANCE_M: float = 95.0
-const BUST_DISTANCE_M: float = 8.0
-const BUST_SPEED_KMH: float = 10.0
-const BUST_TIME_S: float = 4.0
-const ESCAPE_TIME_S: float = 8.0
+const ESCAPE_DISTANCE_M: float = 180.0  ## 130 until 2026-12-15 (90 until 12-14): the police now keep pace, so a gap this wide is a real escape
+const REACQUIRE_DISTANCE_M: float = 140.0
+const BUST_DISTANCE_M: float = 15.0  ## 8 until 2026-12-15
+const BUST_SPEED_KMH: float = 40.0  ## 10 until 2026-12-15: a slow, boxed-in player loses, a stopped one loses at once
+const BUST_TIME_S: float = 2.0  ## 4 until 2026-12-15
+const ESCAPE_TIME_S: float = 12.0  ## 8 until 2026-12-15
 const HEAT_INTERVAL_S: float = 25.0
 const ROADBLOCK_HEAT: int = 3
 
@@ -62,11 +62,7 @@ func tick(delta: float, nearest_police_m: float, player_speed_kmh: float, cooldo
 		return
 	chase_s += delta
 	total_s += delta
-	while chase_s >= HEAT_INTERVAL_S and heat < MAX_HEAT:
-		chase_s -= HEAT_INTERVAL_S
-		heat += 1
-	if heat == MAX_HEAT:
-		chase_s = 0.0
+	_step_heat()
 	if nearest_police_m <= BUST_DISTANCE_M and absf(player_speed_kmh) <= BUST_SPEED_KMH:
 		bust_s += delta
 		if bust_s >= BUST_TIME_S:
@@ -75,6 +71,21 @@ func tick(delta: float, nearest_police_m: float, player_speed_kmh: float, cooldo
 		bust_s = 0.0
 	if phase == Phase.CHASE and survive_s > 0.0 and total_s >= survive_s:
 		phase = Phase.ESCAPED
+
+## A contact (a ram) pushes the heat clock on by this many seconds, so a driver the police keep touching heats up faster.
+func add_pressure(seconds: float) -> void:
+	if phase == Phase.CHASE and is_finite(seconds) and seconds > 0.0:
+		chase_s += seconds
+		_step_heat()
+
+
+func _step_heat() -> void:
+	while chase_s >= HEAT_INTERVAL_S and heat < MAX_HEAT:
+		chase_s -= HEAT_INTERVAL_S
+		heat += 1
+	if heat == MAX_HEAT:
+		chase_s = 0.0
+
 
 ## This is eligibility only. No roadblock is spawned by the rule model.
 func can_request_roadblock() -> bool:

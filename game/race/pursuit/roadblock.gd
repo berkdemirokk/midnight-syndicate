@@ -15,28 +15,36 @@ const BARRIER_SPACING_M: float = 2.0  ## barriers touch, as a jersey line does
 const EDGE_MARGIN_M: float = 1.0  ## gap between the left kerb line and the first barrier
 const OPEN_LANE_M: float = 3.0  ## the open lane on the right must be at least this wide
 const MIN_BARRIERS: int = 2
-const MAX_BARRIERS: int = 3
+const MAX_BARRIERS: int = 6  ## 3 until 2026-12-15: on a 14 m road three boards left 8 m open, five leave a 4 m gap
+const CAR_BEHIND_M: float = 3.5  ## the two parked police cars stand this far behind the line, at its two ends
+const CAR_YAW_RAD: float = 0.6  ## and turn this far in, a V across the road
 const CLEAR_M: float = 12.0  ## no car this close to any barrier
 
 var progress: float = 0.0  ## track progress of the barrier line
+var car_spots: Array[Transform3D] = []  ## world transforms for the two parked police cars (car origin on the road, nose along the travel direction)
 
 
-## Lateral centres of the barriers (m, positive = right). Empty when no layout leaves OPEN_LANE_M open on the right.
-static func layout(width: float) -> PackedFloat32Array:
+## Lateral centres of the barriers (m, positive = right). Empty when no layout leaves OPEN_LANE_M open on the right,
+## or on the left when mirror is true (the same layout flipped).
+static func layout(width: float, mirror: bool = false) -> PackedFloat32Array:
 	for n: int in range(MAX_BARRIERS, MIN_BARRIERS - 1, -1):
 		var offsets := PackedFloat32Array()
 		for k: int in n:
 			offsets.append(-width * 0.5 + EDGE_MARGIN_M + float(k) * BARRIER_SPACING_M)
 		var right_edge: float = offsets[n - 1] + BARRIER_WIDTH_M * 0.5
 		if width * 0.5 - right_edge >= OPEN_LANE_M:
+			if mirror:
+				for k: int in n:
+					offsets[k] = -offsets[k]
 			return offsets
 	return PackedFloat32Array()
 
 
-## Null when the road has no layout or a car is within CLEAR_M of a barrier. Positions are world space.
-static func build(track: Track, s: float, car_positions: PackedVector3Array) -> Roadblock:
+## Null when the road has no layout or a car is within CLEAR_M of a barrier. Positions are world space. mirror leaves
+## the open lane on the left.
+static func build(track: Track, s: float, car_positions: PackedVector3Array, mirror: bool = false) -> Roadblock:
 	var span: Vector2 = track.get_road_span(s)  # kerb lines relative to the line, which need not be the road centre
-	var offsets: PackedFloat32Array = layout(span.y - span.x)
+	var offsets: PackedFloat32Array = layout(span.y - span.x, mirror)
 	if offsets.is_empty():
 		return null
 	var mid: float = (span.x + span.y) * 0.5
@@ -55,6 +63,11 @@ static func build(track: Track, s: float, car_positions: PackedVector3Array) -> 
 	rb.progress = s
 	for k: int in spots.size():
 		rb.add_child(_barrier(orient, spots[k], k))
+	# Two patrol cars behind the first and the last board, nosed in: each stands inside its board's width, so the gap stays.
+	for k: int in [0, spots.size() - 1]:
+		var yaw: float = CAR_YAW_RAD if k == 0 else -CAR_YAW_RAD
+		var heading: Vector3 = t.rotated(Vector3.UP, yaw)
+		rb.car_spots.append(Transform3D(Basis.looking_at(heading, Vector3.UP), spots[k] + t * CAR_BEHIND_M))
 	return rb
 
 

@@ -7,6 +7,8 @@ extends CanvasLayer
 ## (clear). While it is up the race HUD takes its secondary texts away: both use the top centre and the left side.
 
 const RADAR_RANGE_M: float = 120.0  ## police beyond this range are drawn on the rim
+const EDGE_RANGE_M: float = 90.0  ## a police car behind the player and closer than this puts a flashing arrow on the screen edge
+const EDGE_MIN_BEHIND_M: float = 4.0  ## "behind" means at least this far back: a car alongside is on the screen
 const RADAR_RADIUS_PX: float = 96.0
 const RADAR_POS: Vector2 = Vector2(30.0, 360.0)  ## top-left of the radar box, pixels at 1080 p height; scaled with the screen
 const BAR_W_PX: float = 170.0  ## at 1080 p height; scaled with the screen
@@ -23,6 +25,8 @@ const SKEW_PX: float = 4.0  ## segment lean: the top edge sits this far right of
 const BUST_COLOUR: Color = MSTheme.DANGER
 const ESCAPE_COLOUR: Color = MSTheme.GO
 const HEAT_COLOUR: Color = MSTheme.RED
+const LIGHT_RED_UI: Color = Color("#FF2A2A")
+const LIGHT_BLUE_UI: Color = Color("#2A7BFF")
 const POLICE_COLOUR: Color = MSTheme.DANGER
 static var EMPTY_SEG_COLOUR: Color = MSTheme.GRAPHITE_3
 static var RADAR_BG: Color = MSTheme.PLATE_BG
@@ -38,6 +42,8 @@ var _heat_max: int = 5
 var _bust: float = 0.0
 var _escape: float = 0.0
 var _dots: PackedVector2Array = PackedVector2Array()
+var _nearest_m: float = INF  ## metres to the nearest police car (INF = none); read under the radar
+var _flash_red: bool = true  ## light bar phase: the edge arrow for a car behind flashes with it
 var _ui_scale: float = 1.0  ## screen height over 1080, clamped: the radar and gauges follow the screen
 var _type_scale: float = RaceHUD.hud_scale()  ## 1.4 on a phone, like the race HUD: the heat, goal, gauge and hint texts
 
@@ -148,6 +154,35 @@ func set_gauges(bust: float, escape: float, dots: PackedVector2Array) -> void:
 	_panel.queue_redraw()
 
 
+## Metres to the nearest police car, shown under the radar. INF or a negative value hides it. Whole metres: redraws on change only.
+func set_nearest(metres: float) -> void:
+	var m: float = INF if (metres < 0.0 or not is_finite(metres)) else floorf(metres)
+	if m == _nearest_m:
+		return
+	_nearest_m = m
+	_panel.queue_redraw()
+
+
+## Light bar phase from PursuitMode (it flips every LIGHT_FLASH_S). Redraws only while a car is close behind: the edge arrow flashes.
+func set_flash(red_on: bool) -> void:
+	if red_on == _flash_red:
+		return
+	_flash_red = red_on
+	if _edge_dot().x != INF:
+		_panel.queue_redraw()
+
+
+## Nearest police car that is behind the player and close enough to matter (out of the view ahead), as a radar dot; x = INF when none.
+func _edge_dot() -> Vector2:
+	var best := Vector2(INF, 0.0)
+	var best_d: float = EDGE_RANGE_M
+	for d: Vector2 in _dots:
+		if d.y < -EDGE_MIN_BEHIND_M and d.length() < best_d:
+			best_d = d.length()
+			best = d
+	return best
+
+
 ## The radar disc's box on a screen of size sz: it starts right of the notch or Dynamic Island, like the race HUD frame.
 static func radar_rect(sz: Vector2) -> Rect2:
 	var ru: float = clampf(sz.y / 1080.0, SCALE_MIN, SCALE_MAX)
@@ -189,6 +224,21 @@ func _draw_panel() -> void:
 		if off.length() > r:
 			p = centre + off.normalized() * r
 		_panel.draw_circle(p, 6.0 * ru, POLICE_COLOUR)
+	if _nearest_m != INF:  # distance to the nearest unit, under the radar disc
+		var fs_d: int = roundi(20.0 * u)
+		var at_d: Vector2 = centre + Vector2(-r, r + float(fs_d) + 4.0 * ru)
+		var txt: String = "%d m" % int(_nearest_m)
+		_panel.draw_string_outline(MSTheme.font("tracked"), at_d, txt, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs_d, HudText.OUTLINE_PX, HudText.OUTLINE_COL)
+		_panel.draw_string(MSTheme.font("tracked"), at_d, txt, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs_d, MSTheme.PEARL)
+	var edge: Vector2 = _edge_dot()
+	if edge.x != INF:  # a chaser behind and out of view: a red / blue arrow on the side it comes from, stronger when closer
+		var near_k: float = 1.0 - clampf(edge.length() / EDGE_RANGE_M, 0.0, 1.0)
+		var col: Color = MSTheme.tint(LIGHT_RED_UI if _flash_red else LIGHT_BLUE_UI, 0.45 + 0.5 * near_k)
+		var side: float = -1.0 if edge.x < 0.0 else 1.0
+		var ex: float = sz.x * 0.5 + side * (sz.x * 0.5 - 28.0 * ru)
+		var ey: float = sz.y * 0.55
+		var a: float = 22.0 * ru
+		_panel.draw_colored_polygon(PackedVector2Array([Vector2(ex + side * a * 0.6, ey), Vector2(ex - side * a * 0.6, ey - a), Vector2(ex - side * a * 0.6, ey + a)]), col)
 
 
 ## A gauge: graphite track, a hairline in the fill colour, the fill, and a tracked caption in the fill colour.

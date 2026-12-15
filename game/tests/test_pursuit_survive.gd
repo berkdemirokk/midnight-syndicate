@@ -29,8 +29,8 @@ func test_bust_wins_over_survive_goal() -> void:
 	var p := PursuitState.new()
 	p.start(1, 60.0)
 	for i: int in 8:
-		p.tick(STEP_S, 5.0, 0.0)  # boxed and stopped for 4 s, far from the 60 s goal
-	check(p.phase == PursuitState.Phase.BUSTED, "bust at 4 s even with a survive goal")
+		p.tick(STEP_S, 5.0, 0.0)  # boxed and stopped for 4 s (a bust needs 2), far from the 60 s goal
+	check(p.phase == PursuitState.Phase.BUSTED, "bust at 2 s even with a survive goal")
 
 
 func test_escape_goal_never_ends_by_timer() -> void:
