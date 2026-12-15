@@ -70,7 +70,7 @@ static func available_tracks(store: Object) -> Array[String]:
 static func payout(base: String, position: int, reward_table: PackedInt32Array) -> int:
 	if position < 1 or position > reward_table.size():
 		return 0
-	return roundi(float(reward_table[position - 1]) * EventCatalog.reward_multiplier(base) * PAYOUT)
+	return roundi(float(reward_table[position - 1]) * EventCatalog.cash_multiplier(base) * PAYOUT)
 
 
 ## The RaceConfig of a free race, or null for an unavailable track or a bad option. The base event lends laps, rival

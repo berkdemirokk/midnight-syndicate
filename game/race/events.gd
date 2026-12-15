@@ -269,10 +269,14 @@ static func stars_for(id: String, time_s: float, position: int, score: float = -
 	return 3 if position == 1 else (2 if position <= PODIUM_PLACES else 1)  # ladder events: finishing always earns a star
 
 
-## Cash and rep a win pays on this event (the preview shown on the select screen).
+## The cash share of the reward multiplier: slower than rep and XP (GameState.CASH_MULT_POWER). Free races use it too.
+static func cash_multiplier(id: String) -> float:
+	return pow(reward_multiplier(id), GameState.CASH_MULT_POWER)
+
+
+## Cash and rep a win pays on this event now (the preview shown on the select screen): a 3-star replay shows its lower rate.
 static func win_rewards(id: String) -> Dictionary:
-	var m: float = reward_multiplier(id)
-	return {"cash": roundi(GameState.REWARD_CASH[0] * m), "rep": roundi(GameState.REWARD_REP[0] * m)}
+	return {"cash": GameState.win_cash(id), "rep": roundi(GameState.REWARD_REP[0] * reward_multiplier(id))}
 
 
 ## RaceConfig for id; null for an unknown id. race_scene reads it from Router params["config"].

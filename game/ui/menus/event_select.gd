@@ -943,7 +943,6 @@ func _refresh_detail() -> void:
 			goal = I18n.t("pursuit.goal.survive") % [secs / 60, secs % 60]
 		_stat_row(_d_body, I18n.t("career.goal_label"), _value(goal))
 	var reward: Dictionary = EventCatalog.win_rewards(id)
-	reward["cash"] = GameState.win_cash(id)  # the pacing rule: slower than the multiplier, 40 percent on a 3-star replay
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
 	for part: Array in [[RaceHUD.money(int(reward["cash"])), MSTheme.GOLD], ["%s %s" % [RaceHUD.group_int(int(reward["rep"])), I18n.t("results.reward_rep")], MSTheme.TEXT]]:

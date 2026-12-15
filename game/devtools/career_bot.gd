@@ -423,7 +423,7 @@ func _best_paying() -> String:
 		var place: int = int(GameState.career_record(id).get("best_position", 0))
 		if place == 0:
 			place = 2 if EventCatalog.is_open(id) else 99
-		var cash: float = EventCatalog.reward_multiplier(id) * float(GameState.REWARD_CASH[place - 1]) if place <= GameState.REWARD_CASH.size() else 0.0
+		var cash: float = float(GameState.win_cash(id)) * float(GameState.REWARD_CASH[place - 1]) / float(GameState.REWARD_CASH[0]) if place <= GameState.REWARD_CASH.size() else 0.0
 		if cash > best_cash:
 			best_cash = cash
 			best = id
