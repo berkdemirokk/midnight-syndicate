@@ -4,6 +4,16 @@
   "license": "original, procedurally synthesised, project-owned"
  },
  "files": {
+  "air_loop": {
+   "bytes": 176512,
+   "channels": 1,
+   "frames": 88200,
+   "loop": true,
+   "path": "res://assets/audio/sfx/air_loop.wav",
+   "sample_rate": 44100,
+   "seconds": 2.0,
+   "sha256": "7dcf96f1ce2cc00d0abb5252c45d9c2ef78f681a3d43eba7f4767fb751db2877"
+  },
   "backfire_1": {
    "bytes": 26504,
    "channels": 1,
@@ -195,14 +205,14 @@
    "sha256": "47cfda71f174b742ee81887a9efad4596b1cc131f651c18e188d80cf5f3891b2"
   },
   "shift_clunk": {
-   "bytes": 19448,
+   "bytes": 14156,
    "channels": 1,
-   "frames": 9702,
+   "frames": 7056,
    "loop": false,
    "path": "res://assets/audio/sfx/shift_clunk.wav",
    "sample_rate": 44100,
-   "seconds": 0.22,
-   "sha256": "254333af021be5a909b5ada63e1ecb1e74c346f81ff9316a469e3a84d426c2c9"
+   "seconds": 0.16,
+   "sha256": "d9d730a7273f9d98ca8ae02aff04e3e1ed4adca24ae3dd68373fadcce24a9168"
   },
   "shift_crack": {
    "bytes": 14156,
@@ -262,7 +272,7 @@
    "path": "res://assets/audio/sfx/tyre_squeal_loop.wav",
    "sample_rate": 44100,
    "seconds": 1.5,
-   "sha256": "0efc3ecc801322a12fa9bb122f77a1147c5a14eb6464b3346ea06ee814811d93"
+   "sha256": "f72eaae1979cbe6c2624af8dbb399155c3cf38418592536cc217e3376e7af2c8"
   },
   "ui_back": {
    "bytes": 33118,

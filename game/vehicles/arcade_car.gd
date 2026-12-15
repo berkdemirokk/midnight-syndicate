@@ -10,6 +10,9 @@ signal drift_ended(score: float)
 signal nitro_started
 signal nitro_ended
 signal hit(impulse: float, world_pos: Vector3)
+## Lighter than hit: fires from TOUCH_MIN_IMPULSE (paint rubs, kerb kisses), also on every hit; kind is &"wall", &"car", &"prop" or &"ground",
+## speed_ms about the normal closing speed (mass independent). One per kind per TOUCH_COOLDOWN_S. Added 2026-12-15 for the contact sound.
+signal touch(kind: StringName, speed_ms: float, world_pos: Vector3)
 signal launch_rated(perfect: bool)  ## at GO (release from the grid): perfect = throttle went down in the launch window
 
 const WHEEL_COUNT: int = 4
@@ -28,6 +31,13 @@ const RAY_MASK: int = 9  ## world 1 + props 8
 ## scrape from killing momentum; a little bounce gives the hit some life.
 const BODY_FRICTION: float = 0.05  ## shortcut: one value for every class, upgrade to a CarSpec field with car_spec.gd
 const BODY_BOUNCE: float = 0.1
+const TOUCH_MIN_IMPULSE: float = 500.0  ## N*s per tick; hit_min_impulse (1500) is untouched, telemetry counts hit
+const TOUCH_COOLDOWN_S: float = 0.12
+const KIND_WALL: StringName = &"wall"
+const KIND_CAR: StringName = &"car"
+const KIND_PROP: StringName = &"prop"
+const KIND_GROUND: StringName = &"ground"
+const TOUCH_KINDS: Array[StringName] = [KIND_WALL, KIND_CAR, KIND_PROP, KIND_GROUND]
 ## A wall hit may spin the car, but not like a top: the corner impulse of a 15 degree scrape gave 6-17 rad/s in one tick.
 ## Yaw rate is clamped to this while the body touches something (a drift or a hard corner stays far below it).
 const IMPACT_YAW_MAX_RAD_S: float = 3.5
@@ -166,12 +176,18 @@ var _turning: bool = false  ## a grip turn above the threshold is in progress
 var _shift_t: float = 0.0
 var _since_shift: float = 10.0
 var _rpm_raw: float = 0.0
+## 1/s, how fast the shown rpm (rev counter and engine pitch) follows the real one. 20 until 2026-12-15: with the audio smoothing
+## the pitch lagged the car by about 75 ms.
+const RPM_DISP_RATE: float = 32.0
 var _rpm_disp: float = 0.0
 var _brake_applied: float = 0.0
 var _rear_scale: float = 1.0  ## smoothed rear grip multiplier for drift entry, throttle control and exit
 var _centred_t: float = 0.0  ## s the wheel has been (nearly) centred
 var _contact_t: float = 0.0  ## s left of the post-contact hold that keeps the yaw cap and centred damper off
 var _guard_contact_s: float = 0.0
+var last_hit_kind: StringName = &""  ## kind of the strongest contact of the last tick that reached TOUCH_MIN_IMPULSE (set before hit and touch emit)
+var last_hit_speed_ms: float = 0.0  ## its about-normal closing speed, m/s
+var _touch_cool: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _guard_ride_s: float = 0.0  ## fills in contact and drains out of it, so a bouncing ride counts as one
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
@@ -569,6 +585,19 @@ func _physics_process(delta: float) -> void:
 		wheel_spin_rad[i] = wrapf(wheel_spin_rad[i] + (v_long / radius) * delta, 0.0, TAU)
 
 
+## What the collider of a contact is, from its layer: 32 guard wall, 2 vehicle, 8 prop; the world layer is ground when the
+## surface faces up and a wall (building, landmark) otherwise.
+static func contact_kind(other: Object, normal_y: float) -> StringName:
+	var layer: int = (other as CollisionObject3D).collision_layer if other is CollisionObject3D else 1
+	if layer & 32:
+		return KIND_WALL
+	if layer & 2:
+		return KIND_CAR
+	if layer & 8:
+		return KIND_PROP
+	return KIND_GROUND if absf(normal_y) > 0.7 else KIND_WALL
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if state.get_contact_count() > 0:
 		_contact_t = YAW_CONTACT_HOLD_S
@@ -578,14 +607,18 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			state.angular_velocity -= up_axis * (yaw_rate - signf(yaw_rate) * IMPACT_YAW_MAX_RAD_S)
 	var best: float = 0.0
 	var best_local: Vector3 = Vector3.ZERO
+	var best_i: int = -1
+	var total: float = 0.0  ## every contact of the tick: a flat face reports two points that share the impulse
 	var guard_impulse: float = 0.0  ## N*s this tick against a frictionless guard wall
 	var guard_normal: Vector3 = Vector3.ZERO
 	for i: int in state.get_contact_count():
 		var impulse: Vector3 = state.get_contact_impulse(i)
 		var imp: float = impulse.length()
+		total += imp
 		if imp > best:
 			best = imp
 			best_local = state.get_contact_local_position(i)
+			best_i = i
 		var other: Object = state.get_contact_collider_object(i)
 		var body: StaticBody3D = other as StaticBody3D
 		if body != null and body.collision_layer == 32:  # TrackGuard's layer: the wall in front of the kerb
@@ -611,8 +644,18 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	else:
 		_guard_contact_s = 0.0
 	_guard_ride_s = clampf(_guard_ride_s + (state.step if _guard_contact_s > 0.0 else -state.step), 0.0, GUARD_RIDE_FULL_S)
+	for k: int in _touch_cool.size():
+		_touch_cool[k] = maxf(0.0, _touch_cool[k] - state.step)
+	if best >= TOUCH_MIN_IMPULSE and best_i >= 0:
+		last_hit_kind = contact_kind(state.get_contact_collider_object(best_i), state.get_contact_local_normal(best_i).y)
+		last_hit_speed_ms = total / mass  # measured: a 20 m/s wall hit sums to 26300 N*s on a 1320 kg car, the bounce does not add
 	if best >= spec.hit_min_impulse:
 		hit.emit(best, best_local)  # already a global position (PhysicsDirectBodyState3D contact positions are)
+	if best >= TOUCH_MIN_IMPULSE and best_i >= 0:
+		var slot: int = TOUCH_KINDS.find(last_hit_kind)
+		if _touch_cool[slot] <= 0.0:
+			_touch_cool[slot] = TOUCH_COOLDOWN_S
+			touch.emit(last_hit_kind, last_hit_speed_ms, best_local)
 
 
 ## True while the drift sits in the sweet-spot band (nitro refills at DRIFT_SWEET_REFILL_MULT).
@@ -783,7 +826,7 @@ func _update_gearbox(v_long: float, delta: float) -> void:
 	_rpm_raw = maxf(v_long, 0.0) / r * _total_ratio(gear) * 60.0 / TAU
 	# on the grid (frozen) a held throttle revs the engine against the limiter of the launch rpm: the countdown is heard
 	var shown: float = maxf(_rpm_raw, spec.launch_rpm if input.throttle > 0.0 else spec.idle_rpm)
-	_rpm_disp = lerpf(_rpm_disp, shown, clampf(20.0 * delta, 0.0, 1.0))
+	_rpm_disp = lerpf(_rpm_disp, shown, clampf(RPM_DISP_RATE * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 
 
@@ -805,7 +848,7 @@ func _update_gear_and_rpm(kmh: float, v_long: float, delta: float) -> void:
 	# gear ratio g / (g + 1). Until 2026-12-14 every upshift fell to idle and climbed from there in all 33 cars without ratios.
 	var rpm: float = minf(kmh / (float(g) * band), 1.0) * spec.upshift_rpm_norm * spec.redline_rpm
 	rpm = maxf(rpm, spec.launch_rpm if g == 1 and input.throttle > 0.0 else spec.idle_rpm)
-	_rpm_disp = lerpf(_rpm_disp, rpm, clampf(20.0 * delta, 0.0, 1.0))
+	_rpm_disp = lerpf(_rpm_disp, rpm, clampf(RPM_DISP_RATE * delta, 0.0, 1.0))
 	rpm_norm = clampf((_rpm_disp - spec.idle_rpm) / maxf(spec.redline_rpm - spec.idle_rpm, MIN_DIVISOR), 0.0, 1.0)
 
 

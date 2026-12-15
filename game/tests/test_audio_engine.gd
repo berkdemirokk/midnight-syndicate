@@ -607,7 +607,7 @@ func test_engine_steps_back_under_a_hit() -> void:
 		ca.update_audio(DT)
 	var level := func() -> float: return sqrt(ca.voice_gain(0) ** 2 + ca.voice_gain(1) ** 2 + ca.voice_gain(2) ** 2 + ca.voice_gain(3) ** 2)
 	var before: float = level.call()
-	car.hit.emit(1500.0, Vector3.ZERO)
+	car.hit.emit(4000.0, Vector3.ZERO)  # 2026-12-15: 1500 N*s is a touch now (about 1 m/s), no duck
 	for i: int in 6:
 		ca.update_audio(DT)
 	check(level.call() < before * 0.75, "engine does not step back under a hit: %f of %f" % [level.call(), before])
@@ -631,7 +631,7 @@ func test_engine_is_not_held_down_by_a_scrape() -> void:
 	var before: float = level.call()
 	for i: int in 120:
 		if i % 6 == 0:
-			car.hit.emit(1500.0 if i % 12 == 0 else 2600.0, Vector3.ZERO)
+			car.hit.emit(4000.0 if i % 12 == 0 else 5200.0, Vector3.ZERO)
 		ca.update_audio(DT)
 	check(level.call() > before * 0.95, "engine held down during a scrape: %f of %f" % [level.call(), before])
 	await cleanup([car])
@@ -661,10 +661,11 @@ func test_nitro_punches_then_settles() -> void:
 	var ca: CarAudio = rig[1]
 	ca.update_audio(DT)
 	car.nitro_active = true
-	for i: int in 3:
-		ca.update_audio(DT)
+	ca.update_audio(DT)  # 2026-12-15: the hiss gate is 30 ms (120 ms before), so one frame; the punch is already playing
 	check(_shot_playing(ca, &"nitro_ignite"), "no ignition")
 	check(not ca.nitro.playing, "the roar starts before the hiss is over")
+	for i: int in 2:
+		ca.update_audio(DT)
 	for i: int in 15:
 		ca.update_audio(DT)
 	var punch: float = ca.nitro.volume_db
