@@ -17,6 +17,10 @@ const HALO_SEGMENTS: int = 16
 const HALO_RINGS: Array[Vector2] = [Vector2(0.0, 1.0), Vector2(0.15, 0.6), Vector2(0.3, 0.28), Vector2(0.5, 0.09), Vector2(0.75, 0.02), Vector2(1.0, 0.0)]  ## radius, light: steep core, wide skirt without a rim
 
 ## Pool order: index 0 is the traffic sedan (ParkedCars), the rest are the prepared traffic models by car id.
+const DARK_PAINT_LUM: float = 0.12  ## paints darker than this get the night floor below
+const DARK_PAINT_FLOOR_LUM: float = 0.12  ## ... a charcoal at least this bright (linear)
+const DARK_PAINT_METALLIC: float = 0.2
+const DARK_PAINT_RIM: float = 0.8
 const MODEL_IDS: Array[String] = ["arden_civic", "traffic_cab", "traffic_van", "traffic_panel_van"]
 
 static var _cache: Dictionary = {}  ## "model:lod" -> bake
@@ -58,6 +62,15 @@ static func paint_material(i: int) -> StandardMaterial3D:
 			# Traffic gets no daylight albedo boost, but 0.72 white at metallic 0.7 blew out, 0.45 read as chrome: pull white and silver in.
 			mat.albedo_color = Color(c.r * 0.6, c.g * 0.6, c.b * 0.6) if c.get_luminance() > 0.4 else c
 			mat.metallic = 0.12 if c.get_luminance() > 0.4 else 0.7
+			if c.get_luminance() < DARK_PAINT_LUM:
+				# Black, navy and dark grey at metallic 0.7 had no diffuse and nothing to mirror at night: a cut-out with median
+				# brightness 0 (R3-CAR-03). A charcoal floor, less metal and a rim sheen keep the doors, sills and wheel arches readable.
+				var k: float = maxf(DARK_PAINT_FLOOR_LUM / maxf(c.get_luminance(), 0.001), 1.0)
+				mat.albedo_color = Color(minf(c.r * k, 1.0), minf(c.g * k, 1.0), minf(c.b * k, 1.0))
+				mat.metallic = DARK_PAINT_METALLIC
+				mat.rim_enabled = true
+				mat.rim = DARK_PAINT_RIM
+				mat.rim_tint = 0.3
 			mat.roughness = 0.3
 			mat.clearcoat_enabled = true
 			mat.clearcoat = 1.0
