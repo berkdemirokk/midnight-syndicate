@@ -68,10 +68,13 @@ const RULE_W: float = 440.0
 const RULE_H: float = 3.0
 const RULE_Y: float = 126.0  ## below the numeral centre
 const RULE_FILL_S: float = 0.3
-const CAPTION_DY: float = 18.0
+const CAPTION_DY: float = 72.0  ## the caption drops clear of the rival cars on the grid, which stand at the numeral's height (R3-UI-01)
 const CD_POOL_RX: float = 430.0
 const CD_POOL_RY: float = 190.0
 const CD_POOL_ALPHA: float = 0.6  ## at the centre, nothing at the rim (HudTris.pool)
+const COUNT_POOL_RX: float = 240.0  ## the countdown's own backing: small and light, a 430x190 pool at 0.6 turned the sunset sky brown (V3-03)
+const COUNT_POOL_RY: float = 150.0
+const COUNT_POOL_ALPHA: float = 0.28
 const GO_BURST_S: float = 0.6
 const GO_RING_MIN: float = 80.0
 const GO_RING_MAX: float = 380.0
@@ -722,7 +725,7 @@ func _paint_countdown(sz: Vector2, tr: HudTris) -> void:
 	var burst: float = 1.0 - pow(1.0 - go_u, 3.0)
 	var accent: Color = MSTheme.GO if go else MSTheme.RED
 	var lay: Dictionary = countdown_layout(sz, Vector2(_countdown.width(), _countdown.height()))
-	tr.pool(centre, Vector2(CD_POOL_RX, CD_POOL_RY), Color(0.0, 0.0, 0.0, CD_POOL_ALPHA * a))
+	tr.pool(centre, Vector2(COUNT_POOL_RX, COUNT_POOL_RY), Color(0.0, 0.0, 0.0, COUNT_POOL_ALPHA * a))
 	var beam: Rect2 = lay["beam"]
 	var beam_y: float = beam.position.y + beam.size.y * 0.5
 	tr.rect(beam, MSTheme.tint(MSTheme.TITANIUM, 0.22 * a))
