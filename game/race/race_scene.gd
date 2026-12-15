@@ -1095,13 +1095,15 @@ func _apply_opponent_skills() -> void:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
 			var ev: Dictionary = EventCatalog.find(config_used.event_id)
-			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)), float(ev.get("lead_ease", BOSS_LEAD_EASE)))
+			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)), float(ev.get("lead_ease", BOSS_LEAD_EASE)), ev)
 
 
 ## The production setup of one rival driver: the scaled skill, a personality from its noise seed, the cover move,
 ## launch room, a wider pass and the held-car pass rule. The boss keeps its own rubber band. Static so a test can
 ## drive the same setup without building a whole RaceScene.
-static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubber: float = 0.0, rubber_gap: float = 0.0, lead_ease: float = BOSS_LEAD_EASE) -> void:
+## "tune" is the event row: its optional keys (leader_ease, hunt, pack_end, chase_speed, defence_shift, defence_hold) switch on the race-tension
+## settings of the first three career races (directive #055 B); a row without them keeps the base behaviour. Bosses ignore them.
+static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubber: float = 0.0, rubber_gap: float = 0.0, lead_ease: float = BOSS_LEAD_EASE, tune: Dictionary = {}) -> void:
 	d.skill = minf(skill, SKILL_CAP)
 	d.personality = true
 	d.defence_shift = RIVAL_DEFENCE_SHIFT
@@ -1122,6 +1124,13 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubbe
 		d.rubber_band_max = clampf(minf(rubber, 0.98 / maxf(d.skill, 0.01) - 1.0), 0.0, rubber)
 		if rubber_gap > 0.0:
 			d.rubber_band_gap = rubber_gap
+	if not boss:
+		d.leader_ease_max = float(tune.get("leader_ease", 0.0))
+		d.hunt_gain = float(tune.get("hunt", 0.0))
+		d.pack_end_s = float(tune.get("pack_end", d.pack_end_s))
+		d.chase_speed = minf(d.chase_speed, float(tune.get("chase_speed", d.chase_speed)))  # 0.98: with the 2 % pack boost a chasing rival stays at or under its planned speed
+		d.defence_shift = float(tune.get("defence_shift", d.defence_shift))
+		d.defence_hold_s = float(tune.get("defence_hold", d.defence_hold_s))
 
 
 ## Autopilot: an AIDriver on the player. Otherwise keyboard, controller and touch through PlayerDriver.

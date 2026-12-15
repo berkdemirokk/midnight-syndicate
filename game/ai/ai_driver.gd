@@ -42,6 +42,9 @@ const REVERSE_STEER_DEG: float = 40.0  ## deg of heading error at which the reve
 const SLIDE_MIN_SPEED_MS: float = 8.0  ## m/s, body slip is measured against at least this speed (a crawl against a wall has no slip angle)
 const SLIP_LIMIT_MIN_MS: float = 3.0  ## m/s, no front slip limit below this
 const TRAIT_SEED_SALT: int = 7919  ## personality: a driver's own rng stream, apart from the noise phases and the launch draws
+const LEADER_EASE_LIMIT: float = 0.05  ## directive #055 B: the leader ease never cuts more than this share of the target speed, whatever leader_ease_max says
+const LEADER_EASE_END_MIN_M: float = 200.0  ## the last stretch without ease cannot be set shorter than this
+const LEADER_EASE_RAMP_MIN_S: float = 2.0  ## nor the ramp faster than this
 const COVER_MIN_DL_M: float = 0.4  ## m, a car closer than this to our lane centre has no side to cover: take the inside of the bend
 const DEFENCE_RELEASE_SHARE: float = 0.5  ## share of car_length: the defence is released once the attacker is this close alongside
 const PASS_INSIDE_LOOK_M: float = 60.0  ## m ahead the inside-of-the-bend pass side is read
@@ -116,6 +119,15 @@ class NearCar extends RefCounted:
 @export var chase_free_m: float = 6.0  ## m behind the player where that help ends: it sits on the bumper, the pass itself needs a mistake or its own skill
 @export var lead_ease_max: float = 0.0  ## largest cut of target speed for a rival far ahead of the player, from lead_ease_gap (0 = the plain band below). Bosses use it: a duel stays a duel
 @export var lead_ease_gap: float = 25.0  ## m ahead of the player where that cut starts; full at twice this
+@export var leader_ease_max: float = 0.0  ## 0 = off. Directive #055 B: a normal (non-boss) leader slows by at most this share of its own target speed, and only inside the bounds below. When on, it replaces the rubber band's slow-down of a rival that is ahead of the player and the pack effect's cut
+@export var leader_ease_from_m: float = 60.0  ## m ahead of the player: the ease starts when the gap is above this
+@export var leader_ease_release_m: float = 25.0  ## m ahead of the player: the ease is released when the gap falls under this (in between it keeps its state)
+@export var leader_ease_ramp_s: float = 2.0  ## s the ease takes to go from nothing to its maximum, and back
+@export var leader_ease_end_m: float = 200.0  ## m: no ease in the last stretch of the race (the rival's race distance left)
+@export var hunt_gain: float = 0.0  ## 0 = off. Directive #055 B: a rival behind a player who is NOT leading takes this share of the chase pace (chase_speed, never above hunt_cap of the planned speed) while within hunt_range_m of the player, and the rival right behind the player gets the attack pulse too
+@export var hunt_cap: float = 0.98  ## share of the planned speed a hunting rival never exceeds (skill x band x pack)
+@export var hunt_from_s: float = 12.0  ## s after GO: no hunt while the grid cluster is still sorting itself out (a hunt from the line put cars into each other at 10-12 s)
+@export var hunt_range_m: float = 40.0  ## m behind the player where the hunt starts (full from hunt_range_m - 10)
 @export var pack_lead_slow: float = 0.03  ## 0 = off. Early race only: largest cut of target speed for a rival that is ahead of the reference car (the player) by more than pack_free_m. Small on purpose: the field stays honest (grid slot, launch variance, skills), this only trims a runaway leader
 @export var pack_lead_throttle: float = 0.0  ## largest cut of throttle for the same rival (0 = off: a launch is no longer held back)
 @export var pack_chase_boost: float = 0.02  ## largest gain of target speed for a rival that is behind the reference car by more than pack_free_m (it comes back at the player, so overtakes go both ways)
@@ -253,7 +265,11 @@ var _phase: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _lane_limit: float = 0.0
 var _span_cache: Dictionary = {}  ## int bucket of SPAN_BUCKET_M -> Vector2 lane limits inside the real road edges
 const SPAN_BUCKET_M: float = 4.0
-var attack_turn: bool = false  ## set by RaceManager: this rival is the one right behind the player
+var attack_turn: bool = false  ## set by RaceManager: this rival is the one right behind the player (whatever place the player holds)
+var hunt: bool = false  ## set by RaceManager: this rival is behind the player in the race order (see hunt_gain)
+var _race_left_m: float = INF  ## set by RaceManager: race distance this car has left (m)
+var _ease: float = 0.0  ## current leader ease, 0..leader_ease_max
+var _ease_on: bool = false
 var _attack_t: float = 0.0  ## s left in the running attack
 var _attack_wait: float = 0.0  ## s until the next one
 var _chase: float = 0.0  ## this tick: 0 = own pace .. 1 = full chase pace
@@ -372,6 +388,11 @@ func set_reference_gap(gap: float) -> void:
 	_has_reference = true
 
 
+## Race distance this car still has to drive (m), from RaceManager. Only the leader ease reads it.
+func set_race_left(m: float) -> void:
+	_race_left_m = m
+
+
 ## While false the car is only braked gently and the stuck detector is off.
 ## On GO (true) the grid lane is recorded: a car that starts behind the line keeps it for grid_hold_m.
 func set_racing(on: bool) -> void:
@@ -463,6 +484,7 @@ func _physics_process(delta: float) -> void:
 	_learn_yaw_gain(v, delta)
 	_tick_lapse(delta)
 	_tick_chase(delta)
+	tick_leader_ease(delta)
 	_lat_me = _lateral_at(pos, s)
 	_race_m += _wrap_signed(s - _race_s_prev)
 	_race_s_prev = s
@@ -639,10 +661,11 @@ func _tick_lapse(delta: float) -> void:
 func _tick_chase(delta: float) -> void:
 	_chase = 0.0
 	_car.catch_up = 0.0
-	if not (_has_reference and chase_leader and _reference_gap > 0.0):
+	var hunting: bool = _hunting()
+	if not (_has_reference and (chase_leader or hunting) and _reference_gap > 0.0):
 		_attack_t = 0.0
 		return
-	if chase_far_gain > 0.0:
+	if chase_far_gain > 0.0 and chase_leader:
 		_chase = clampf((_reference_gap - chase_far_from_m) / maxf(chase_far_span_m, 0.01), 0.0, 1.0)
 	_attack_t = maxf(_attack_t - delta, 0.0)
 	_attack_wait -= delta
@@ -651,7 +674,8 @@ func _tick_chase(delta: float) -> void:
 		_attack_wait = attack_s + attack_every_s
 		_car.nitro_amount = maxf(_car.nitro_amount, 0.6)
 	if _attack_t > 0.0:
-		_chase = 1.0
+		# a hunter has no push on the bumper (a rear-end hit in a bend): its pulse fades out under two chase_free_m
+		_chase = 1.0 if chase_leader else clampf((_reference_gap - chase_free_m) / maxf(chase_free_m, 0.01), 0.0, 1.0)
 	_car.catch_up = _chase
 	_car.nitro_amount = minf(1.0, _car.nitro_amount + CHASE_NITRO_PER_S * _chase * delta)
 
@@ -1264,7 +1288,7 @@ func get_pack_factor() -> float:
 	if amount <= 0.0:
 		return 1.0
 	if _reference_gap < 0.0:
-		return 1.0 - pack_lead_slow * amount
+		return 1.0 if leader_ease_max > 0.0 else 1.0 - pack_lead_slow * amount  # the bounded leader ease is the only cut of a leader
 	return 1.0 + pack_chase_boost * amount
 
 
@@ -1284,6 +1308,28 @@ func _pack_amount() -> float:
 	return clampf((absf(_reference_gap) - pack_free_m) / maxf(pack_span_m, 0.01), 0.0, 1.0) * fade
 
 
+## A rival behind a player who is not leading is hunting when the hunt is on (hunt_gain) and RaceManager flagged it.
+func _hunting() -> bool:
+	return hunt_gain > 0.0 and hunt and not chase_leader and _race_t >= hunt_from_s
+
+
+## Directive #055 B: the leader ease. Call once per physics tick. It switches on above leader_ease_from_m ahead of the player, off
+## below leader_ease_release_m, never in the last leader_ease_end_m of the race, and moves by leader_ease_max / leader_ease_ramp_s
+## per second (so a full ease takes at least leader_ease_ramp_s to build and to go).
+func tick_leader_ease(delta: float) -> void:
+	var cap: float = minf(leader_ease_max, LEADER_EASE_LIMIT)
+	if cap <= 0.0:
+		_ease = 0.0
+		return
+	var ahead: float = -_reference_gap if _has_reference else 0.0
+	if ahead > leader_ease_from_m:
+		_ease_on = true
+	elif ahead < leader_ease_release_m:
+		_ease_on = false
+	var target: float = cap if (_ease_on and _race_left_m > maxf(leader_ease_end_m, LEADER_EASE_END_MIN_M)) else 0.0
+	_ease = move_toward(_ease, target, cap / maxf(leader_ease_ramp_s, LEADER_EASE_RAMP_MIN_S) * delta)
+
+
 func get_rubber_band() -> float:
 	if not _has_reference or rubber_band_gap <= 0.0:
 		return 1.0
@@ -1292,10 +1338,16 @@ func get_rubber_band() -> float:
 		return 1.0 + maxf(chase_speed / maxf(skill, 0.01) - 1.0, 0.0) * help
 	if lead_ease_max > 0.0 and _reference_gap < 0.0:
 		return 1.0 - lead_ease_max * clampf((-_reference_gap - lead_ease_gap) / maxf(lead_ease_gap, 0.01), 0.0, 1.0)
+	if leader_ease_max > 0.0 and _reference_gap < 0.0:
+		return 1.0 - _ease
 	var amount: float = clampf((absf(_reference_gap) - rubber_band_gap) / rubber_band_gap, 0.0, 1.0)
+	var band: float = 1.0 - rubber_band_max * amount
 	if _reference_gap > 0.0:
-		return 1.0 + rubber_band_max * amount
-	return 1.0 - rubber_band_max * amount
+		band = 1.0 + rubber_band_max * amount
+		if _hunting() and _reference_gap < hunt_range_m:
+			var help: float = clampf((hunt_range_m - _reference_gap) / 10.0, 0.0, 1.0) * clampf((_reference_gap - chase_free_m) / maxf(chase_free_m, 0.01), 0.0, 1.0)
+			band = maxf(band, 1.0 + minf(hunt_gain, 1.0) * maxf(minf(chase_speed, minf(hunt_cap, 1.0)) / maxf(skill, 0.01) - 1.0, 0.0) * help)
+	return band
 
 
 ## Lane bias toward the inside of a tight bend (curvature positive = right turn, so the inside is +lateral).
