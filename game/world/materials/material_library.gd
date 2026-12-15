@@ -150,6 +150,14 @@ static func apply(root: Node, building_id: String = "") -> int:
 ## The road GLB and the kit decal give the manhole discs no UVs (every vertex at 0,1), so the cover texture cannot sit on them.
 ## Every M_Manhole surface is cut into its discs (triangle fans around a centre, found by proximity) and mapped with the
 ## centre at (0.5, 0.5) and the rim at radius 0.5. Returns the same mesh when it has no manhole, else a rebuilt copy.
+## The custom channel formats of a surface (CUSTOM0..3, 3 bits each): add_surface_from_arrays needs them again, or it
+## reads a float custom channel (a glTF TEXCOORD_2+) as RGBA8 and refuses the surface (career-bot log, Barcelona).
+const _CUSTOM_FORMATS: int = (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
+
+
 static func map_cover_uvs(mesh: ArrayMesh) -> ArrayMesh:
 	var cover: PackedInt32Array = PackedInt32Array()
 	for s: int in mesh.get_surface_count():
@@ -166,7 +174,10 @@ static func map_cover_uvs(mesh: ArrayMesh) -> ArrayMesh:
 			return mesh  # the dummy renderer of the tests keeps no vertex data
 		if cover.has(s):
 			arrays[Mesh.ARRAY_TEX_UV] = _disc_uvs(arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array, arrays[Mesh.ARRAY_INDEX] as PackedInt32Array if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array())
-		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays)
+		var before: int = out.get_surface_count()
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], {}, mesh.surface_get_format(s) & _CUSTOM_FORMATS)
+		if out.get_surface_count() == before:
+			return mesh  # a surface that will not rebuild: keep the whole original rather than a mesh with a hole
 		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
 		out.surface_set_name(out.get_surface_count() - 1, mesh.surface_get_name(s))
 	return out
