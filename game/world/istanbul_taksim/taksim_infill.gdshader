@@ -20,6 +20,7 @@ uniform vec3 sky_col = vec3(0.52, 0.62, 0.76);  // day: the lit panes mirror a p
 varying vec2 v_uv;
 varying flat vec3 v_tone;
 varying float v_up;
+varying flat float v_jamb;  // 1 on a recess jamb: its picture column is one pixel wide, read blurred
 
 void vertex() {
 	vec4 c = INSTANCE_CUSTOM;
@@ -27,6 +28,7 @@ void vertex() {
 	// so the cornice, awning and recess keep their real depth and inset on every slot width; UV.y is the picture row
 	VERTEX.xy += UV2 * c.xy;
 	v_up = VERTEX.y;
+	v_jamb = (UV.x > 0.5 && UV.x < 1.5) ? 1.0 : 0.0;
 	v_uv = vec2(c.z + (VERTEX.x / c.x - 0.5) * c.x * u_per_m, UV.y);
 	// faces across the front take u from depth (one picture column smeared flat) in a known part of the house: UV.x 1 a
 	// recess jamb, the rusticated stone at the house's left edge (the slot-end column was dark door frame, a black slab);
@@ -39,8 +41,10 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 base = texture(albedo_tex, v_uv).rgb * v_tone;
-	vec3 glow = texture(emission_tex, v_uv).rgb;
+	// a jamb reads ONE picture column stretched over its whole height: at full detail that is the shop window and its glow
+	// as horizontal stripes across the ground floor (taksim:day and :night, 2026-12-15 review); a blurred read keeps only its tone
+	vec3 base = (v_jamb > 0.5 ? textureLod(albedo_tex, v_uv, 6.0).rgb : texture(albedo_tex, v_uv).rgb) * v_tone;
+	vec3 glow = v_jamb > 0.5 ? textureLod(emission_tex, v_uv, 6.0).rgb * 0.4 : texture(emission_tex, v_uv).rgb;
 	// panes: whatever the night glow lights (shop glass, lit flats); the stone and the off windows stay out
 	float pane = smoothstep(0.05, 0.22, dot(glow, vec3(0.2126, 0.7152, 0.0722)));
 	float day_pane = pane * (1.0 - night);

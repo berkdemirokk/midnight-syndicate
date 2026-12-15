@@ -48,6 +48,10 @@ uniform float sign_rows = 12.0;
 uniform float sign_gain = 1.7;
 // Street light on the lower storeys at night: the day picture lit warm from the shop windows and lamps, strongest at shop height, gone under the roof.
 uniform vec3 street_wash : source_color = vec3(0.0);
+uniform float wall_max = 99.0;  // brightest channel of a wall's albedo (PhotoFronts sets 0.5 at sunset)
+uniform vec3 sun_to = vec3(0.0, 1.0, 0.0);  // toward the sun, world (PhotoFronts)
+uniform float sun_wall_cut = 0.0;  // share of a wall's albedo a wall squarely facing the sun gives up (sunset only)
+uniform float day_cool = 0.0;  // day: warm photo interiors (lit lobbies) read as daylit rooms, share 0..1 (Maslak)
 uniform float wall_fill = 0.0;  // sunset: sky and street bounce on the party walls; they face away from the low sun and read as black slabs
 uniform float wash_fall_m = 9.0;
 uniform float wash_floor = 0.03;  // share of the wash that reaches the eaves
@@ -339,7 +343,7 @@ vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out v
 			float text = box(p, vec2(0.0, 2.78), vec2(spitch * 0.5 - 0.5, 0.11), aa) * step(0.4, fract(slx * 5.0 + sc1 * 9.0));
 			vec3 sgn_c = awning > 0.5 ? mix(vec3(0.5, 0.04, 0.03), vec3(0.5), step(0.5, fract(slx * 2.5))) : sign_col;
 			w = mix(w, sgn_c * (awning > 0.5 ? 1.0 : 0.6), fascia);
-			emit += shopc * 0.7 * shelf * win * lit_s * fade;
+			emit += mix(shopc, vec3(1.0, 0.62, 0.3), 0.75) * 0.17 * shelf * win * lit_s * fade;  // a lit shop window is amber lamplight; at 0.7 cream it read as a white roller shutter (Galata, 2026-12-15)
 			emit += sgn_c * (awning > 0.5 ? 0.12 : 0.55) * fascia * fade + vec3(1.0, 0.95, 0.8) * 0.9 * text * (awning > 0.5 ? 0.0 : 1.0) * fade;
 			emit += vec3(1.0, 0.8, 0.5) * 0.35 * door * (step(0.5, sc2)) * fade;
 			glass = max(glass, win * (1.0 - lit_s) * 0.8);
@@ -446,6 +450,12 @@ void fragment() {
 		glow_tint = vec3(1.0, mix(0.86, 1.06, hk(house_id, 23.0)), mix(0.7, 1.12, hk(house_id, 24.0))) * mix(mix(0.55, 0.9, pbr), 1.25, hk(house_id, 25.0));  // a PBR set has its own dark rooms
 		photo *= mix(house_tint, vec3(1.0), is_sign);
 	}
+	if (day_cool > 0.0 && night < 0.05 && face > 0.5 && is_sign < 0.5) {
+		// the day picture of a lit lobby is an amber night room under glass; by day the room is daylit: pull the amber to a neutral, lighter tone
+		float pl = dot(photo, vec3(0.2126, 0.7152, 0.0722));
+		float amber = smoothstep(0.2, 0.55, (photo.r - photo.b) / (pl + 0.06)) * smoothstep(0.02, 0.1, pl);
+		photo = mix(photo, vec3(pl) * vec3(1.8, 1.8, 1.85), amber * day_cool);
+	}
 	vec3 plain = COLOR.rgb;
 	NORMAL_MAP = textureGrad(normal_tex, fuv, uv_dx, uv_dy).rgb;
 	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign) * (1.0 - reveal);
@@ -479,6 +489,12 @@ void fragment() {
 				NORMAL_MAP_DEPTH = 0.8 * (1.0 - wall_glass);  // glass is smooth: the brick relief made it glitter with probe stars
 			}
 		}
+	}
+	if (face < 0.5 && roof < 0.5) {
+		// sunset: the sun (energy 3.2) on a pale wall that faces it clipped far gables to blank white (Ortakoy, 2026-12-15 review);
+		// plaster stays a tone (wall_max), and a wall squarely facing the sun gives up sun_wall_cut of its albedo
+		plain *= min(1.0, wall_max / max(max(plain.r, max(plain.g, plain.b)), 1e-3));
+		plain *= 1.0 - sun_wall_cut * max(dot(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), sun_to), 0.0);
 	}
 	ALBEDO = (face * photo + (1.0 - face) * plain) * tint;
 	// dark glass and shop windows catch the sky at grazing angles; the lum band is linear, about sRGB 0.12 to 0.25

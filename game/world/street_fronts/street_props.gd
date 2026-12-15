@@ -361,17 +361,19 @@ static func _flat(parts: Array) -> ArrayMesh:
 	return out
 
 
-## Warm light of a terrace after dark, additive (no light, no shadow): a crossed glow under each parasol and a crossed
+## Warm light of a terrace after dark, additive (no light, no shadow): a flat pool under each parasol and a crossed
 ## halo at the lantern. Every shop also gets "spill", the window light on its paving (a unit quad sized per shop).
 static func _glow_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# full strength and 1.1 m wide the halos were one yellow fog bank over the shop front (High night frame 2026-12-11)
-	for at: Vector3 in [Vector3(-1.5, 1.7, 1.15), Vector3(1.5, 1.7, 1.15), Vector3(LANTERN_X_M, 2.7, TERRACE_KERB_Z_M)]:
-		var r: float = 0.5 if at.y > 2.0 else 0.85  # the lantern head, the table light under a parasol
-		st.set_color(Color.WHITE if at.y > 2.0 else Color(0.4, 0.4, 0.4))
-		for axis: Vector3 in [Vector3(r, 0.0, 0.0), Vector3(0.0, 0.0, r)]:
-			_quad(st, at, axis, Vector3(0.0, r * 0.8, 0.0))
+	# the lantern head is a crossed halo; each parasol's light lies flat on the paving (a crossed glow at table height was a
+	# yellow ball round a bare pole from the race camera, first_minute 32 s 2026-12-15)
+	st.set_color(Color.WHITE)
+	for axis: Vector3 in [Vector3(0.5, 0.0, 0.0), Vector3(0.0, 0.0, 0.5)]:
+		_quad(st, Vector3(LANTERN_X_M, 2.7, TERRACE_KERB_Z_M), axis, Vector3(0.0, 0.4, 0.0))
+	st.set_color(Color(0.4, 0.4, 0.4))
+	for x: float in [-1.5, 1.5]:
+		_quad(st, Vector3(x, 0.04, 1.15), Vector3(1.1, 0.0, 0.0), Vector3(0.0, 0.0, 1.1))
 	var out: ArrayMesh = st.commit()
 	var m: StandardMaterial3D = (EventDressing._pool_quad() as QuadMesh).material.duplicate() as StandardMaterial3D  # the cafe light pool: additive, unshaded, two-sided
 	m.albedo_color = Color(GLOW_GAIN, GLOW_GAIN, GLOW_GAIN)

@@ -137,11 +137,16 @@ func _house(at: Vector2, rng: RandomNumberGenerator) -> void:
 	var tile: Color = TILE * rng.randf_range(0.75, 1.15)
 	var foot: Vector3 = up * -6.0
 	_quad(o + front * d - right * w + foot, o + front * d + right * w + foot, o + front * d + right * w + up * h, o + front * d - right * w + up * h, wall, front)
+	var gable: Color = wall * 0.72  # a side wall takes the full low sun and the sky fill: at the front's tone it clipped to white (first_minute 12 s, 2026-12-15 review)
 	for s: float in [-1.0, 1.0]:
 		var e: Vector3 = o + right * w * s
-		_quad(e + front * d + foot, e - front * d + foot, e - front * d + up * h, e + front * d + up * h, wall, right * s)
+		_quad(e + front * d + foot, e - front * d + foot, e - front * d + up * h, e + front * d + up * h, gable, right * s)
+		for f: int in int(h / 3.1):  # two windows a storey on the gable, as on the road side
+			for k: float in [-0.45, 0.45]:
+				var at_s: Vector3 = e + front * d * k + right * s * 0.08 + up * (1.9 + 3.0 * float(f))
+				_quad(at_s - front * 0.55, at_s + front * 0.55, at_s + front * 0.55 + up * 1.4, at_s - front * 0.55 + up * 1.4, PANE, right * s)
 		for p: Vector3 in [e + front * d + up * h, e - front * d + up * h, e + up * (h + 3.2)]:
-			_vert(p, wall, right * s)
+			_vert(p, gable, right * s)
 	for s: float in [-1.0, 1.0]:
 		var eave: Vector3 = o + front * (d + 0.6) * s + up * (h - 0.3)
 		_quad(eave - right * (w + 0.5), eave + right * (w + 0.5), o + right * (w + 0.5) + up * (h + 3.3), o - right * (w + 0.5) + up * (h + 3.3), tile, (front * s + up * 1.3).normalized())

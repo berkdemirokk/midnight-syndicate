@@ -55,8 +55,8 @@ const SETS: Dictionary = {
 	# is four glass offices over lit lobbies, modern_row_01 stays for variety. Fix round: the 3D storefront (shop 0.18) laid a pale
 	# cornice and a stepped fascia across the pictured lobby glass (0.22 only moved the step); both pictures carry a clean lobby.
 	"istanbul_maslak": {"layout": "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json", "groups": [
-		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "glass_reflect": 0.85, "relief": 0.2, "no_podium": true, "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
-		{"match": [], "room": "boutique", "atlases": ["maslak_row_02", "modern_row_01"], "relief": 0.2, "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.0, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.25, "height_vary": 0.06}]},
+		{"match": ["bld_downtown", "bld_mt_chamfer", "bld_mt_drum", "bld_mt_slab", "bld_mt_sloped", "bld_mt_stepped", "bld_mt_twin", "bld_mt_twist"], "atlases": ["tower_row_01"], "glass_reflect": 0.85, "day_cool": 0.85, "relief": 0.2, "no_podium": true, "w": 25.0, "h": 66.7, "depth": 20.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.12, "stone": Color(0.36, 0.36, 0.37), "stone_tex": "marble_01", "setback": 0.1, "height_vary": 0.03},
+		{"match": [], "room": "boutique", "atlases": ["maslak_row_02", "modern_row_01"], "relief": 0.2, "day_cool": 0.85, "w": 8.0, "h": 21.3, "depth": 9.0, "roof": 0.0, "textured": true, "wall_tex": "concrete_wall_006", "roof_tex": "bitumen", "wall": Color(0.46, 0.48, 0.52), "wall_sat": 0.5, "wall_gain": 1.6, "wall_uv": 3.0, "shop": 0.0, "stone": Color(0.45, 0.44, 0.43), "stone_tex": "marble_01", "facade_depth": true, "setback": 0.25, "height_vary": 0.06}]},
 	# Yildirim (Bayrampasa): hillside apartment blocks from two generated elevations (yildirim_facades/, packed with
 	# repainted variants by build_yildirim_rows.py): concrete balconies, AC units, dishes and bay windows over a coffee-house
 	# or bakery front. 10.5 by 15.75 m keeps the 2:3 elevation; plain plaster party walls with a modern window grid, flat
@@ -128,6 +128,7 @@ var _back_rows: int = 0  ## second-row impostors replaced by row houses (near_ba
 var _hidden_instances: int = 0  ## MultiMesh instances taken out of the draw (wall units and back-row impostors), for the tests
 var _back_hidden: Dictionary = {}  ## second-row batch (MultiMeshInstance3D) -> its instance indices to take out once every row is placed
 var _facades: Array[ShaderMaterial] = []
+var _sun_to: Vector3 = Vector3.UP  ## toward the sun of this hour, as CityBuilder aims it
 var _relief: Dictionary = {}  ## facade index -> its facade_relief.json entry (pictures with a PBR set only)
 var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m, stepped back] of every row that has relief houses or stepped back
 var _shop_glass: Array[ShaderMaterial] = []  ## storefront glass per picture (index as _facades): the picture's shop is the room
@@ -159,6 +160,8 @@ static func _shipped(group: Dictionary) -> Array:
 
 func setup(track: Track, time_of_day_id: String) -> void:
 	_tod = time_of_day_id
+	var heading: Vector3 = track.get_tangent_at(0.0)
+	_sun_to = TimeOfDay.preset(_tod).for_track(track.scene_file_path).sun_vector(rad_to_deg(atan2(heading.x, heading.z)))
 	var found: Dictionary = _set_for(track.scene_file_path)
 	if found.is_empty():
 		return
@@ -232,6 +235,7 @@ func _load_groups(groups: Array) -> void:
 				facade.set_shader_parameter("albedo_tex", load(ATLAS_DIR + String(atlas_name) + ".jpg"))
 				facade.set_shader_parameter("textured_walls", textured)
 				facade.set_shader_parameter("glass_reflect", float(group.get("glass_reflect", 0.0)))
+				facade.set_shader_parameter("day_cool", float(group.get("day_cool", 0.0)))
 				if textured:
 					var wt: String = String(group.get("wall_tex", ""))
 					facade.set_shader_parameter("wall_tex", load(WALL_TEX if wt == "" else STONE_DIR + wt + "/basecolor.jpg"))
@@ -463,6 +467,9 @@ func _apply_time() -> void:
 		tint_night = NIGHT_TINT * 1.25
 	for facade: ShaderMaterial in _facades:
 		facade.set_shader_parameter("night", glow)
+		facade.set_shader_parameter("sun_to", _sun_to)
+		facade.set_shader_parameter("sun_wall_cut", 0.6 if _tod == "sunset" else 0.0)
+		facade.set_shader_parameter("wall_max", 0.5 if _tod == "sunset" else 99.0)
 		facade.set_shader_parameter("wall_fill", 0.7 if _tod == "sunset" else 0.0)
 		facade.set_shader_parameter("tint", tint_night if _tod == "night" else Vector3.ONE)
 	for gl: ShaderMaterial in _shop_glass:

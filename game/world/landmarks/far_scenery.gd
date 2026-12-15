@@ -243,11 +243,16 @@ func _build_bridge() -> void:
 			for sz: float in [-11.3, 11.3]:
 				_quad(st, [Vector3(x - 0.4, DECK_Y + 1.4, sz), Vector3(x + 0.4, DECK_Y + 1.4, sz), Vector3(x + 0.4, DECK_Y + LAMP_POST_M, sz), Vector3(x - 0.4, DECK_Y + LAMP_POST_M, sz)])
 	# Side spans stand on slender twin piers (no hangers there); the main span hangs from the cables.
-	st.set_color(_tone(Color(0.34, 0.33, 0.31), Color(0.05, 0.04, 0.05)))
+	# the pale 0.34 flat tone read as two bare white posts under the deck from the coast road (first_minute 12 s, 2026-12-15 review):
+	# a darker concrete, and a steel cross-beam that ties each twin to the girder
 	for sx: float in [-1.0, 1.0]:
 		for k: int in [1, 2, 3]:
+			var px: float = sx * (TOWER_X + 50.0 * float(k))
+			st.set_color(_tone(Color(0.17, 0.165, 0.155), Color(0.04, 0.035, 0.04)))
 			for sz: float in [-7.0, 7.0]:
-				_box(st, Vector3(sx * (TOWER_X + 50.0 * float(k)), (DECK_Y - 5.0) * 0.5 - 2.0, sz), Vector3(1.4, (DECK_Y - 5.0) * 0.5 + 2.0, 1.4))
+				_box(st, Vector3(px, (DECK_Y - 5.0) * 0.5 - 2.0, sz), Vector3(1.4, (DECK_Y - 5.0) * 0.5 + 2.0, 1.4))
+			st.set_color(_tone(Color(0.09, 0.09, 0.1), Color(0.03, 0.03, 0.04)))
+			_box(st, Vector3(px, DECK_Y - 6.0, 0.0), Vector3(1.0, 1.0, 8.4))
 	# Cables 1.2 m and hanger ribbons 1 m wide: at 0.9 m and 0.44 m they fell under a Low pixel at 700 m and broke into dashes.
 	for sz: float in [-CABLE_Z, CABLE_Z]:
 		st.set_color(_tone(Color(0.07, 0.08, 0.1), Color(0.3, 0.03, 0.04)))  # day: thin dark lines against the sky (0.12 merged into the haze)
