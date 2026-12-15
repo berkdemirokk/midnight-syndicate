@@ -125,7 +125,7 @@ func test_touch_targets_keep_phone_size_and_brand_pause() -> void:
 		var r: Rect2 = t.get_zone_rect(z)
 		check(r.size.x >= MSTheme.button_h() and r.size.y >= MSTheme.button_h(),
 			"touch zone %d %s is smaller than the 44 pt target" % [z, r.size])
-	check(t.idle_color.is_equal_approx(MSTheme.tint(MSTheme.GRAPHITE, 0.58)), "touch idle colour is not carbon")
+	check(t.idle_color.is_equal_approx(MSTheme.tint(MSTheme.GRAPHITE, 0.8)), "touch idle colour is not carbon")  # R8 R4-UI-11: 0.58 let the road show through the pads
 	check(t.pressed_color.is_equal_approx(MSTheme.tint(MSTheme.ACCENT, 0.88)), "touch pressed colour is not the brand accent")
 	check(t.brake_color.is_equal_approx(MSTheme.tint(MSTheme.RED, 0.88)), "held brake colour is not racing red")
 	# the nitro button follows the tank: it redraws on a step of the ring, and on crossing the least charge that fires

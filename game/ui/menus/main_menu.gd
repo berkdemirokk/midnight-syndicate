@@ -706,7 +706,8 @@ func _link(parent: Container, key: String, handler: Callable) -> Button:
 	b.custom_minimum_size = Vector2(0.0, maxf(NAV_H_PX, MSTheme.button_h()))
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_override("font", MSTheme.font("tracked"))
-	b.add_theme_font_size_override("font_size", MSTheme.px(17))
+	b.add_theme_font_size_override("font_size", MSTheme.px(21))  # R4-UI-10: 17 px grey links were lost beside the wallet
+	b.add_theme_color_override("font_color", MSTheme.PEARL)
 	b.pressed.connect(func() -> void: UiSounds.click())
 	b.pressed.connect(handler)
 	MSTheme.press_feedback(b)

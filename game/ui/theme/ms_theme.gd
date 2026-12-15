@@ -495,13 +495,13 @@ static func build() -> Theme:
 	var b_normal: StyleBoxFlat = box(tint(PEARL, 0.07), Color(0, 0, 0, 0), 0)
 	var b_hover: StyleBoxFlat = box(tint(PEARL, 0.13), ACCENT, 0)
 	b_hover.border_width_left = 4
-	var b_pressed: StyleBoxFlat = box(tint(ACCENT, 0.28), ACCENT, 0)
+	var b_pressed: StyleBoxFlat = box(tint(PEARL, 0.07), ACCENT, 0)  # the selected state: the normal dark plate, a 4 px lime bar, a lime label (was an olive block)
 	b_pressed.border_width_left = 4
 	var b_disabled: StyleBoxFlat = box(DISABLED_BG, tint(STEEL, 0.18))
 	var b_focus := StyleBoxFlat.new()
 	b_focus.draw_center = false
 	b_focus.set_border_width_all(FOCUS_PX)
-	b_focus.border_color = PEARL
+	b_focus.border_color = ACCENT  # a keyboard or pad focus ring is the same lime as the selected state
 	b_focus.corner_detail = 1
 	b_focus.corner_radius_top_right = CHAMFER_PX
 	b_focus.corner_radius_bottom_left = CHAMFER_PX
@@ -516,9 +516,9 @@ static func build() -> Theme:
 	th.set_stylebox("focus", "Button", b_focus)
 	th.set_color("font_color", "Button", TEXT)
 	th.set_color("font_hover_color", "Button", PEARL)
-	th.set_color("font_pressed_color", "Button", PEARL)
+	th.set_color("font_pressed_color", "Button", ACCENT)
 	th.set_color("font_focus_color", "Button", PEARL)
-	th.set_color("font_hover_pressed_color", "Button", PEARL)
+	th.set_color("font_hover_pressed_color", "Button", ACCENT)
 	th.set_color("font_disabled_color", "Button", tint(STEEL, 0.7))
 	th.set_font("font", "Button", font("bold"))
 	th.set_font_size("font_size", "Button", px(SIZE_BUTTON))
@@ -606,6 +606,9 @@ static func build() -> Theme:
 	th.set_color("font_color", "CheckButton", TEXT)
 	th.set_color("font_hover_color", "CheckButton", PEARL)
 	th.set_color("font_focus_color", "CheckButton", TEXT)
+	for st: String in ["font_pressed_color", "font_hover_pressed_color"]:  # a switch that is on is not a selected row: keep its label pearl
+		th.set_color(st, "CheckButton", TEXT)
+		th.set_color(st, "CheckBox", TEXT)
 	th.set_font("font", "CheckButton", font("bold"))
 	th.set_font_size("font_size", "CheckButton", px(SIZE_BUTTON))
 	var none: StyleBoxFlat = box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)

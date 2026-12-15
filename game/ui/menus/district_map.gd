@@ -57,7 +57,7 @@ class MapPanel:
 				draw_circle(c, r - 5.0, MSTheme.tint(MSTheme.GOLD, 0.9))
 			draw_arc(c, r, 0.0, TAU, 48, col, 3.0, true)
 			if d == screen.get_selected():
-				draw_arc(c, r + 8.0, 0.0, TAU, 48, MSTheme.RED, 3.0, true)
+				draw_arc(c, r + 8.0, 0.0, TAU, 48, MSTheme.ACCENT, 3.0, true)  # one selected state: the lime ring (R4-UI-05)
 			var num_px: int = MSTheme.px(30)
 			var num_w: float = num_font.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px).x
 			draw_string(num_font, c + Vector2(-num_w * 0.5, float(num_px) * 0.36), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, MSTheme.GRAPHITE if mine else col)

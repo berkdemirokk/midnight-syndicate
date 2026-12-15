@@ -69,7 +69,8 @@ var _shake_val: Label
 var _motion_opt: OptionButton
 var _camera_style_opt: OptionButton
 var _bloom_opt: OptionButton
-var _lang_opt: OptionButton
+var _lang_opt: OptionButton  ## the value store behind the language tiles (hidden); tests and the tiles both drive it
+var _lang_tiles: Array[Button] = []
 var _volume_sliders: Dictionary = {}  ## bus key -> HSlider
 var _volume_vals: Dictionary = {}  ## bus key -> Label
 var _credits: CreditsPanel
@@ -257,7 +258,42 @@ func _build_audio(p: VBoxContainer) -> void:
 func _build_language(p: VBoxContainer) -> void:
 	_section(p, "settings.language")
 	_lang_opt = _option(LANG_KEYS)
-	_row(p, "settings.language", _lang_opt)
+	_lang_opt.visible = false
+	p.add_child(_lang_opt)
+	# One tile per language, the chosen one with the lime bar (V4-UI-05: a lone dropdown on an empty pane)
+	var tiles := GridContainer.new()
+	tiles.columns = 2
+	tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tiles.add_theme_constant_override("h_separation", MSTheme.px(MSTheme.SP_M))
+	tiles.add_theme_constant_override("v_separation", MSTheme.px(MSTheme.SP_M))
+	p.add_child(tiles)
+	var group := ButtonGroup.new()
+	var on_box: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.ACCENT, MSTheme.px(4))
+	var off_box: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), Color(0, 0, 0, 0), MSTheme.px(4))
+	for sb: StyleBoxFlat in [on_box, off_box]:
+		sb.content_margin_left = MSTheme.px(MSTheme.SP_L)
+	for i: int in LANG_KEYS.size():
+		var t := Button.new()
+		t.toggle_mode = true
+		t.button_group = group
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		t.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h(), MSTheme.px(TOUCH_PX)))
+		t.add_theme_stylebox_override("normal", off_box)
+		t.add_theme_stylebox_override("hover", off_box)
+		t.add_theme_stylebox_override("pressed", on_box)
+		t.add_theme_stylebox_override("hover_pressed", on_box)
+		t.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		t.add_theme_color_override("font_color", MSTheme.PEARL)
+		t.add_theme_color_override("font_pressed_color", MSTheme.ACCENT)
+		t.add_theme_color_override("font_hover_pressed_color", MSTheme.ACCENT)
+		t.pressed.connect(func() -> void:
+			_lang_opt.select(i)
+			_on_language(i))
+		MSTheme.press_feedback(t)
+		tiles.add_child(t)
+		_lang_tiles.append(t)
+		_texts[t] = LANG_KEYS[i]
 	var desc: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p.add_child(desc)
@@ -448,6 +484,8 @@ func _sync_from_settings() -> void:
 	_camera_style_opt.select(maxi(Settings.CAMERA_STYLES.find(Settings.camera_style), 0))
 	_bloom_opt.select(maxi(Settings.BLOOM_LEVELS.find(Settings.bloom), 0))
 	_lang_opt.select(maxi(Settings.LANGUAGES.find(Settings.language), 0))
+	for i: int in _lang_tiles.size():
+		_lang_tiles[i].set_pressed_no_signal(i == _lang_opt.selected)
 	_syncing = false
 
 

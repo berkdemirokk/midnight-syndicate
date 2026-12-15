@@ -15,6 +15,7 @@ const DIM_RIGHT: float = 0.5
 const TITLE_PX: int = 96  ## between TYPE_DISPLAY and TYPE_HERO: the one word this screen is about
 const BUTTON_W: float = 520.0
 const RESUME_W: float = 460.0
+const RESUME_Y_K: float = 0.62  ## RESUME sits beside the menu rows at this share of the screen height
 const GAP_PX: int = 16
 const RULE_H: float = 4.0
 const CONFIRM_S: float = 3.0  ## RESTART and QUIT TO MENU ask once: the same button turns into the question for this long
@@ -88,7 +89,7 @@ func _ready() -> void:
 	_reset_btn = _button("pause.reset", _on_reset)
 	_settings_btn = _button("pause.settings", _on_settings)
 	_quit_btn = _button("pause.quit", _on_quit, true)
-	_quit_btn.theme_type_variation = &"GhostButton"  # leaving the race is the quietest choice
+	# MENU is a plate like the other rows (it was a plain grey link, V4-UI-04); its second press is the red question
 
 	_note = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.MUTED)
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -106,13 +107,15 @@ func _ready() -> void:
 	_resume_btn.pressed.connect(func() -> void: UiSounds.click())
 	_resume_btn.pressed.connect(_on_resume)
 	MSTheme.press_feedback(_resume_btn)
-	_resume_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_resume_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_resume_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_resume_btn.offset_right = -(ins.z + edge)
-	_resume_btn.offset_bottom = -(ins.w + edge)
-	_resume_btn.offset_left = _resume_btn.offset_right - _resume_btn.custom_minimum_size.x
-	_resume_btn.offset_top = _resume_btn.offset_bottom - _resume_btn.custom_minimum_size.y
+	# Beside the menu rows, centred on them (it sat in the far bottom-right corner, V4-UI-04): the thumb moves a little, not across the screen
+	_resume_btn.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_resume_btn.anchor_top = RESUME_Y_K
+	_resume_btn.anchor_bottom = RESUME_Y_K
+	_resume_btn.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_resume_btn.offset_left = _column.offset_right + MSTheme.px(MSTheme.SP_M)
+	_resume_btn.offset_right = _resume_btn.offset_left + _resume_btn.custom_minimum_size.x
+	_resume_btn.offset_top = -_resume_btn.custom_minimum_size.y * 0.5
+	_resume_btn.offset_bottom = _resume_btn.custom_minimum_size.y * 0.5
 	layer.add_child(_resume_btn)
 	_text_nodes.append([_resume_btn, "pause.resume"])
 

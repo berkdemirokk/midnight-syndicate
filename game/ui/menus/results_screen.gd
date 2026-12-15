@@ -60,6 +60,7 @@ const EDGE_Y_PX: float = 56.0
 const BUTTON_GAP_PX: float = 8.0
 const ROW_PAD_Y: float = MSTheme.BUTTON_PAD_Y * 0.5
 const FOCUS_COL_PX: float = 2.0
+const RACE_PLATE_A: float = 0.82  ## the plates behind the type when the results sit over the race world
 const CHIP_W: float = 8.0  ## car paint chip beside each driver name
 const BUTTON_MIN_H_PX: float = 88.0  ## footer buttons, desktop and phone (the phone height is larger)
 const REVIEW_DELAY_S: float = 1.5  ## the rating sheet waits for the board's entrance
@@ -619,6 +620,10 @@ func _style_button(b: Button, lead: bool) -> void:
 	for state: String in ["hover", "pressed", "focus", "hover_pressed"]:
 		b.add_theme_color_override("icon_%s_color" % state, MSTheme.ACCENT_INK if lead else MSTheme.PEARL)
 	if lead:
+		var room := StyleBoxEmpty.new()  # the board paints the plate; this only keeps the chevron off the slanted right edge
+		room.content_margin_right = float(MSTheme.px(MSTheme.SP_XL))
+		for state: String in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(state, room)
 		for fs: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color"]:
 			b.add_theme_color_override(fs, MSTheme.ACCENT_INK)  # dark label on the filled accent plate
 	else:
@@ -738,11 +743,11 @@ static func _paint_of(r: Dictionary) -> Color:
 
 ## Gap to the winner in the race clock's precision (D1 2026-12-07 #13: "+3.200" read as three thousand two hundred
 ## in English): under a minute "+3.20 s", a minute or more "+1:02.40" like the time column.
-static func fmt_gap(seconds: float) -> String:
+static func fmt_gap(seconds: float, lang: String = "") -> String:
 	var cs: int = int(roundf(maxf(seconds, 0.0) * 100.0))  # rounded: 65.48 is stored as 65.4799...
 	if cs < 6000:
-		return "+%d.%02d s" % [cs / 100, cs % 100]
-	return "+%d:%02d.%02d" % [cs / 6000, (cs / 100) % 60, cs % 100]
+		return "+%s s" % I18n.decimal(float(cs) / 100.0, 2, lang)  # R4-UI-02: Turkish, Spanish and Catalan read the comma
+	return "+%d:%02d%s" % [cs / 6000, (cs / 100) % 60, I18n.decimal(float(cs % 100) / 100.0, 2, lang).substr(1)]
 
 
 ## The player reads "You" here as on the race HUD, until the profile carries a name of its own: a newcomer who had been
@@ -1109,7 +1114,16 @@ func _paint_board(c: Control) -> void:
 	if _over_race:
 		_race_shade(c, c.size, maxf(rows_end, _xp_tag.pos.y + _xp_tag.height()))
 		# a white ferry sailing behind the standings wiped the header row out (film of 2026-12-14)
-		c.draw_rect(Rect2(table.position, Vector2(table.size.x, rows_end - table.position.y)).grow(MSTheme.GRID_PX), MSTheme.tint(MSTheme.BG, 0.5))
+		# V4-UI-02: solid dark plates under the type (title and rewards, the standings, the footer buttons), so nothing reads against the street
+		var plate: Color = MSTheme.tint(MSTheme.BG, RACE_PLATE_A)
+		c.draw_rect(Rect2(table.position, Vector2(table.size.x, rows_end - table.position.y)).grow(MSTheme.GRID_PX), plate)
+		c.draw_rect(Rect2(0.0, 0.0, hero.end.x + sep * 2.0, maxf(rows_end, _xp_tag.pos.y + _xp_tag.height()) + sep), plate)
+		var foot_box := Rect2()
+		for fb: Button in _buttons:
+			if fb.visible and fb != _primary:
+				foot_box = _local_rect(fb) if foot_box.size == Vector2.ZERO else foot_box.merge(_local_rect(fb))
+		if foot_box.size != Vector2.ZERO:
+			c.draw_rect(Rect2(0.0, foot_box.position.y - sep, foot_box.end.x + sep * 2.0, foot_box.size.y + sep * 2.0), plate)
 	else:
 		c.draw_rect(Rect2(Vector2.ZERO, c.size), MSTheme.tint(MSTheme.BG, DIM_A))
 	if car_rect.size.x > 0.0:
@@ -1171,12 +1185,8 @@ func _paint_board(c: Control) -> void:
 				c.draw_arc(Vector2(cx2, star_y), star_r * (1.0 + t * BURST_GROW), 0.0, TAU, 40, MSTheme.tint(MSTheme.GOLD, 1.0 - t), 3.0, true)
 	for b: Button in _buttons:
 		if b.visible and b.has_focus():
-			if b == _primary:
-				var sp: PackedVector2Array = _slant_pts(_local_rect(b).grow(-FOCUS_COL_PX * 0.5))
-				sp.append(sp[0])
-				c.draw_polyline(sp, MSTheme.PEARL, FOCUS_COL_PX, true)
-			else:
-				_outline_chamfer(c, _local_rect(b), MSTheme.PEARL, FOCUS_COL_PX)
+			if b != _primary:  # the lead plate is lime and always focused: a ring on it read as a doubled, notched outline (R4-UI-07)
+				_outline_chamfer(c, _local_rect(b), MSTheme.ACCENT, FOCUS_COL_PX)
 	# Pass 3: text, one draw per pixel size.
 	HudText.paint(c, _all_texts)
 
