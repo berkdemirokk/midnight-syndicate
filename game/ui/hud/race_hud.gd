@@ -1211,7 +1211,7 @@ func _refresh_leaderboard() -> void:
 ## Gap in seconds from the player. A row ahead (more distance) reads "-", a row behind reads "+".
 static func _gap_text(ahead_m: float, speed_ms: float) -> String:
 	var t: float = minf(absf(ahead_m) / speed_ms, 99.99)
-	return ("-" if ahead_m > 0.0 else "+") + "%.2f" % t
+	return ("-" if ahead_m > 0.0 else "+") + I18n.decimal(t, 2)
 
 
 ## Heading up minimap: the player's forward direction on the map plane, and every rival's lap progress.

@@ -195,6 +195,10 @@ func test_hud_readout_follows_car_and_race() -> void:
 	check(RaceHUD._gap_text(50.0, 25.0) == "-2.00", "a row 50 m ahead at 25 m/s reads -2.00 (ahead is minus)")
 	check(RaceHUD._gap_text(-25.0, 25.0) == "+1.00", "a row 25 m behind at 25 m/s reads +1.00")
 	check(RaceHUD._gap_text(5000.0, 8.0) == "-99.99", "gap is capped at 99.99 s")
+	var saved_lang: String = Settings.language
+	Settings.set_language("tr")
+	check(RaceHUD._gap_text(50.0, 25.0) == "-2,00", "Turkish writes the gap with a decimal comma")
+	Settings.set_language(saved_lang)
 
 	race.free()
 	car.free()

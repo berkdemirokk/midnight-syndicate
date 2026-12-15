@@ -21,7 +21,7 @@ const ROOF_SPECULAR: float = 0.2
 const CARBON_CLEAR: float = 0.15
 const CARBON_CLEAR_ROUGHNESS: float = 0.45
 const CARBON_SPECULAR: float = 0.4
-const GLASS_SPECULAR: float = 0.12  ## a raked windscreen under a softbox: the race value turned it into a pale plate
+const GLASS_SPECULAR: float = 0.28  ## 0.12 until 2026-12-15 showed no reflection at all on the tinted screens; race value 0.42 turned a raked screen under a softbox into a pale plate
 const GLASS_ROUGHNESS: float = 0.1
 ## Headlamp emission in the showroom (race value 2.6, past the clip): a bright lens that still has detail, the same for every
 ## car. The Aurelion's own dimmer value is gone: its lit strip across the nose became three projectors (2026-12-14), and the

@@ -16,6 +16,9 @@ uniform float reflection_floor = 0.22;  // reflectance at normal incidence, lift
 uniform float light_specular = 0.3;
 uniform float reflection_cap = 1.0;  // ceiling strips mirror at HDR 20: capped so they never read as solid white
 uniform float reflection_smear = 0.006;
+uniform float reflection_smear_x = 0.0;  // > 0: also blurred sideways, so vertical wall edges and panel seams melt into soft streaks
+uniform float refl_near_r = 0.0;  // > 0: full mirror within this radius of the car, refl_far_gain beyond (smooth): walls mirror softly, the car clearly
+uniform float refl_far_gain = 1.0;
 uniform float fade_start = 5.0;
 uniform float fade_end = 22.0;
 uniform vec3 fade_colour : source_color = vec3(0.02, 0.016, 0.04);
@@ -103,11 +106,16 @@ void fragment() {
 		float jit = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
 		vec3 refl = vec3(0.0);
 		float wsum = 0.0;
+		int nx = reflection_smear_x > 0.0 ? 1 : 0;
 		for (int i = -3; i <= 3; i++) {
 			float fi = float(i) + jit;
 			float w = exp(-fi * fi * 0.2);
-			refl += texture(planar_reflection, suv + vec2(0.0, fi * reflection_smear)).rgb * w;
-			wsum += w;
+			for (int j = -nx; j <= nx; j++) {
+				float fj = float(j) * 1.6 + jit * 1.3;
+				float wj = exp(-fj * fj * 0.25);
+				refl += texture(planar_reflection, suv + vec2(fj * reflection_smear_x, fi * reflection_smear)).rgb * w * wj;
+				wsum += w * wj;
+			}
 		}
 		refl /= wsum;
 		float ndv = clamp(dot(normalize(VIEW), NORMAL), 0.0, 1.0);
@@ -115,7 +123,8 @@ void fragment() {
 		// Soft-clip so softboxes mirror as bright but never as solid white slabs.
 		refl = refl / (1.0 + refl * 0.35);
 		refl = min(refl, vec3(reflection_cap));
-		emit += refl * fres * reflection_strength * (1.0 - fade) * (1.0 - dull * 2.2) * mix(gloss_dull, 1.0, gloss);
+		float near_k = refl_near_r > 0.0 ? mix(refl_far_gain, 1.0, 1.0 - smoothstep(refl_near_r * 0.6, refl_near_r * 1.6, d)) : 1.0;
+		emit += refl * fres * near_k * reflection_strength * (1.0 - fade) * (1.0 - dull * 2.2) * mix(gloss_dull, 1.0, gloss);
 	}
 	EMISSION = emit;
 }
