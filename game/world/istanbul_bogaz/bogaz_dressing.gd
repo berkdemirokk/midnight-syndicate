@@ -61,6 +61,46 @@ func _ready() -> void:
 	_add_quay.call_deferred()  # after the builder's _ready: the chains hang on the kerb bollards it places
 	MaterialLibrary.pave_ground.call_deferred(get_parent())  # the yards between the houses lay black in the shade
 	GalataDistrict.sink_rails.call_deferred(get_parent())  # rails and their white edge stones lay on the coast road like planks
+	_ground_parasol_glow.call_deferred()  # after the builder's _ready: StreetProps has placed its terraces
+
+
+## Night terraces: StreetProps hangs a crossed additive glow at table height under every parasol, which from the race camera
+## is a yellow ball round a bare pole (first_minute 32 s, 2026-12-15 review). The lantern halos stay; each parasol gets its
+## light as a flat pool on the paving instead. Every terrace_glow node shares one mesh, rebuilt once.
+func _ground_parasol_glow() -> void:
+	var done: Dictionary = {}
+	for n: Node in get_parent().find_children("terrace_glow_*", "MultiMeshInstance3D", true, false):
+		var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh
+		var src: ArrayMesh = mm.mesh as ArrayMesh if mm != null else null
+		if src == null or src.get_surface_count() == 0:
+			continue
+		if not done.has(src):
+			done[src] = _lantern_and_pools(src)
+		mm.mesh = done[src]
+
+
+## src's triangles above 2 m (the lantern halos) plus a flat pool under each parasol (x +-1.5, z 1.15 in the terrace's frame).
+static func _lantern_and_pools(src: ArrayMesh) -> ArrayMesh:
+	var arr: Array = src.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+	var index: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in range(0, index.size() - 2, 3):
+		if (verts[index[i]].y + verts[index[i + 1]].y + verts[index[i + 2]].y) / 3.0 < 2.0:
+			continue
+		for k: int in 3:
+			st.set_color(cols[index[i + k]])
+			st.set_uv(uvs[index[i + k]])
+			st.add_vertex(verts[index[i + k]])
+	st.set_color(Color(0.4, 0.4, 0.4))
+	for x: float in [-1.5, 1.5]:
+		StreetProps._quad(st, Vector3(x, 0.04, 1.15), Vector3(1.1, 0.0, 0.0), Vector3(0.0, 0.0, 1.1))
+	var out: ArrayMesh = st.commit()
+	out.surface_set_material(0, src.surface_get_material(0))
+	return out
 
 
 func _load_centreline() -> bool:
