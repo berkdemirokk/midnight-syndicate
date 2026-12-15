@@ -740,3 +740,35 @@ because the upper half of the wheel has to be in view. Not verified on an iPhone
 
 The owner had ordered the submission himself at 23:45; his word stands above this advice. The public release stays a manual step, so the advice
 is kept for that step.
+
+## DIRECTIVE #048 — mobile performance first (15 December 2026, about 03:05 TRT)
+
+Sent after the owner's first real play of build 54 on his iPhone 16 (stutter, crashes, slow menus, long start, too fast and tiring).
+
+- Graphics development stops. Order: stability, then smoothness, then driving comfort.
+- Suspected causes in his order: P0 memory pressure and iOS termination (no crash record in TestFlight does not rule out a jetsam
+  kill); P0 shader and pipeline compiles (Metal, shader baker, non-headless export, pipeline preparation before the race); P0 the race
+  scene built in one frame (spread it over frames, 2 to 4 ms of work a frame); P1 GPU load and render resolution; P1 slow menus (do not
+  hold garage and race together, do not load 30 cars when the menu opens); P1 long start (load only what the main menu needs).
+  "İlk kapatacağın konu çökme ve bellek yönetimi olsun. Shader Baker düzeltmesini paralelde tamamla."
+- iPhone 16 budget he suggests (his engineering estimate, not an Apple limit): 150 to 180 draw calls (220 at most), 120k to 160k
+  triangles (200k), 200 to 256 MiB of textures (300), about 1 GiB for the whole app (1.3), 3D render scale 75 % (60 to 85 % dynamic),
+  60 fps, CPU and GPU under 12 ms each, shadows 1024 px over 35 m with one shadowed light.
+- Camera: vertical lens 45 deg normal, 50 at speed, 53 at most with nitro; 5.8 to 6.2 m behind and 1.55 to 1.70 m high; lens changes
+  over 600 to 900 ms; no shake while driving, a hit at most 0.5 deg for 150 ms; horizon at 43 %; car 18 to 22 % of the screen width; no
+  side blur; the camera does not close in at speed; road streaks at 30 % of today; speed comes from sound, the world going by and a
+  controlled perspective.
+- Acceptance for the next build, on the real phone: cold start within 5 s, a menu change within 300 ms, a race load within 5 s, 30
+  minutes of play without a crash, at least 58 fps on average, p99 frame within 25 ms, no steady memory growth over 10 races.
+  "App Review sürecini durdur veya gönderimi beklet." Build 54 stays in review until the owner himself says to pull it (the tool
+  refused to cancel the submission without his clear word).
+
+What was done in the hours after it:
+- 22d925b2b: the iOS export runs with a real renderer, so the shader baker puts precompiled Metal shaders into the pack; the build
+  stops when the pack holds none. Every build up to 54 was exported headless and baked nothing.
+- 28011183d: calm chase camera. Lens 50 to 56 deg vertical at 16:9, which the wide-screen correction turns into about 46 to 52 deg on
+  the phone; camera 7.5 to 6.9 m behind the car centre (about 5.4 to 4.8 m behind its rear) and 1.95 m high, so the car keeps about a
+  fifth of the width; no speed shake, no blur at all, a light vignette, road streaks at 35 %. The distance differs from his 5.8 to 6.2 m
+  because ours is measured from the car centre and the phone's wider lens needs the extra metre to keep the car at a fifth of the width.
+- Lanes started for the menus and the start, the race load and memory, and an on-device flight log (Settings > Graphics > DEVICE
+  REPORT > COPY) so the owner can paste what the phone saw.
