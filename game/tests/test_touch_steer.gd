@@ -18,6 +18,7 @@ var _nodes: Array[Node] = []
 func _rig() -> void:
 	_nodes.append(add(FlatWorld.make_ground()))
 	_car = ArcadeCar.new()
+	_car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec  ## the starter is the pad ramp's reference (steer_speed 4.4)
 	_car.position = Vector3(0.0, 0.8, 0.0)
 	_driver = PlayerDriver.new()
 	_car.add_child(_driver)
@@ -25,10 +26,17 @@ func _rig() -> void:
 	_driver.enabled = false
 
 
+## Pad up for one tick, as in play: the press counter of the driver starts again.
+func _release_pad() -> void:
+	_driver.set_touch_steer(0.0)
+	_driver._update_steer(DT)
+	_driver.steer = 0.0
+
+
 ## Ticks of _update_steer until steer reaches LOCK, with touch or the keyboard holding full right.
 func _ticks_to_lock(kmh: float, touch: bool) -> int:
 	_car.speed_kmh = kmh
-	_driver.steer = 0.0
+	_release_pad()
 	_driver.set_touch_steer(1.0 if touch else 0.0)
 	if not touch:
 		Input.action_press("steer_right")
@@ -79,13 +87,13 @@ func test_keyboard_ramp_unchanged() -> void:
 
 
 ## iPhone build 22 (owner, 2026-12-08): touch steering read as no answer. One smoothing stage only: the driver's ramp
-## reaches 90 % lock in under 0.3 s at speed, and the car applies that steer to the wheel without its own follow lag.
+## reaches 90 % lock in under 0.34 s at speed (was 0.3 s until DIRECTIVE #055 D: a new press now starts gently at speed, 19 ticks instead of 16), and the car applies that steer to the wheel without its own follow lag.
 func test_touch_reaches_90_percent_wheel_under_0_3_s_at_speed() -> void:
 	_rig()
 	for kmh: float in [200.0, 300.0]:
 		var secs: float = _ticks_to_lock(kmh, true) * DT
 		metric("touch_s_to_90_%dkmh" % int(kmh), secs)
-		check(secs < 0.3, "touch 90 %% lock at %d km/h takes %.3f s, expected < 0.3 s" % [int(kmh), secs])
+		check(secs < 0.34, "touch 90 %% lock at %d km/h takes %.3f s, expected < 0.34 s" % [int(kmh), secs])
 	await cleanup(_nodes)
 	_nodes.clear()
 
@@ -172,13 +180,13 @@ func test_a_short_tap_at_speed_is_a_small_steer() -> void:
 	var got: Dictionary = {}
 	for kmh: float in [80.0, 200.0]:
 		_car.speed_kmh = kmh
-		_driver.steer = 0.0
+		_release_pad()
 		_driver.set_touch_steer(1.0)
 		for i: int in 6:
 			_driver._update_steer(DT)
 		got[kmh] = _driver.steer
 		metric("tap_0_1s_steer_%d" % int(kmh), snappedf(_driver.steer, 0.01))
-	check_range(got[200.0], 0.3, 0.5, "steer after a 0.1 s tap at 200 km/h")
+	check_range(got[200.0], 0.05, 0.2, "steer after a 0.1 s tap at 200 km/h (DIRECTIVE #055 D: was 0.3-0.5)")
 	check_range(got[80.0], 0.6, 0.72, "steer after a 0.1 s tap at 80 km/h (unchanged)")
 	await cleanup(_nodes)
 	_nodes.clear()
@@ -217,3 +225,43 @@ func test_touch_start_rewards_a_press_on_the_last_lamp() -> void:
 	check(not await _touch_start(-1.0), "no press is a normal start")
 	check(not await _touch_start(-1.0, true), "a thumb that already rests on a pad is not a press")
 	Settings.steering_mode = mode
+
+
+## DIRECTIVE #055 D: a 0.1 s tap at 200 km/h is a small correction (about 1.2 m of travel), a held pad still turns and locks.
+func test_a_new_press_eases_in_at_speed_and_a_hold_still_locks() -> void:
+	_rig()
+	_driver.set_touch_steer(1.0)
+	_car.speed_kmh = 60.0
+	_driver._update_steer(DT)
+	var s60: float = _driver.steer
+	_release_pad()
+	_car.speed_kmh = 200.0
+	_driver.set_touch_steer(1.0)
+	_driver._update_steer(DT)
+	check(_driver.steer < s60 * 0.3, "first tick at 200 km/h (%.3f) is much gentler than at 60 km/h (%.3f)" % [_driver.steer, s60])
+	check(_driver.steer > 0.0, "the wheel still moves on the first tick")
+	for i: int in 19:
+		_driver._update_steer(DT)
+	check(_driver.steer >= LOCK, "a held pad at 200 km/h reaches 90 %% lock within 20 ticks (%.2f)" % _driver.steer)
+	check_range(PlayerDriver.pad_ease_mult(0.0, 80.0), 1.0, 1.0, "no ease at 80 km/h")
+	check_range(PlayerDriver.pad_ease_mult(0.0, 200.0), 0.1, 0.2, "ease at the start of a press at 200 km/h")
+	check_range(PlayerDriver.pad_ease_mult(1.0, 200.0), 1.0, 1.0, "no ease once the pad has been held")
+	await cleanup(_nodes)
+	_nodes.clear()
+
+
+## Cars steer a little differently on the pads: ramp scaled by steer_speed against the starter, clamped 0.85 to 1.2.
+func test_pad_ramp_follows_the_cars_steer_speed() -> void:
+	check_range(PlayerDriver.pad_car_mult(4.4), 1.0, 1.0, "the starter is exactly 1.0")
+	check_range(PlayerDriver.pad_car_mult(6.5), 1.2, 1.2, "a quick car is clamped to 1.2")
+	check_range(PlayerDriver.pad_car_mult(2.0), 0.85, 0.85, "a slow car is clamped to 0.85")
+	var ticks: Dictionary = {}
+	for id: String in ["noctra_sable", "noctra_vela"]:
+		_rig()
+		_car.spec = load("res://vehicles/specs/%s.tres" % id) as CarSpec
+		ticks[id] = _ticks_to_lock(60.0, true)
+		await cleanup(_nodes)
+		_nodes.clear()
+	metric("touch_ticks_60kmh_vela", ticks["noctra_vela"])
+	check(int(ticks["noctra_sable"]) <= TOUCH_LIMIT_60_KMH, "the starter keeps its 60 km/h ramp (%d ticks)" % int(ticks["noctra_sable"]))
+	check(int(ticks["noctra_vela"]) < int(ticks["noctra_sable"]), "the Vela turns in faster on the pads (%d vs %d ticks)" % [int(ticks["noctra_vela"]), int(ticks["noctra_sable"])])

@@ -54,6 +54,8 @@ const DICT: Dictionary = {
 	"ord.t": {"tr": ".", "en": "TH", "es": "º", "ca": "t"},
 	"results.title": {"tr": "SONUÇLAR", "en": "RESULTS", "es": "RESULTADOS", "ca": "RESULTATS"},
 	"results.won": {"tr": "KAZANDIN", "en": "YOU WON", "es": "HAS GANADO", "ca": "HAS GUANYAT"},
+	"results.wallet": {"tr": "KASA  %s", "en": "WALLET  %s", "es": "CARTERA  %s", "ca": "CARTERA  %s"},
+	"results.third_star": {"tr": "3. YILDIZ İÇİN BİRİNCİ OL", "en": "WIN FOR THE 3RD STAR", "es": "GANA PARA LA TERCERA ESTRELLA", "ca": "GUANYA PER LA TERCERA ESTRELLA"},
 	"results.done": {"tr": "YARIŞ BİTTİ", "en": "RACE COMPLETE", "es": "CARRERA COMPLETADA", "ca": "CURSA COMPLETADA"},
 	"results.col_pos": {"tr": "SIRA", "en": "POS", "es": "POS", "ca": "POS"},
 	"results.col_driver": {"tr": "SÜRÜCÜ", "en": "DRIVER", "es": "PILOTO", "ca": "PILOT"},

@@ -27,9 +27,16 @@ const ALIGN_MIN_KMH: float = 30.0
 const ALIGN_MAX_RAD: float = PI / 3.0  ## pointing further away from the road than this the car does not straighten itself
 ## Second half of the pad ramp: one tap at 200 km/h moved the car 2.8-4.2 m until 2026-12-14. The first answer keeps its speed.
 const PAD_FINE_FROM: float = 0.25  ## steer beyond which the ramp slows
-const PAD_FINE_MULT: float = 0.45  ## at PAD_FINE_FULL_KMH and above; 0.4 misses 90 % lock in 0.3 s (test_touch_steer)
+const PAD_FINE_MULT: float = 0.55  ## at PAD_FINE_FULL_KMH and above; 0.4 misses 90 % lock in 0.3 s (test_touch_steer)
 const PAD_FINE_START_KMH: float = 80.0
 const PAD_FINE_FULL_KMH: float = 200.0
+## Start of a new pad press at speed (DIRECTIVE #055 D): the ramp begins at PAD_EASE_MIN of its rate and is back to full after
+## PAD_EASE_S of holding, so a 0.1 s tap at 200 km/h moves the car about 1.5 m. Nothing below 80 km/h, full effect at 200.
+const PAD_EASE_MIN: float = 0.15
+const PAD_EASE_S: float = 0.14
+const PAD_STEER_REF: float = 4.4  ## the starter's spec.steer_speed: its pad ramp is the reference
+const PAD_CAR_MULT_MIN: float = 0.85
+const PAD_CAR_MULT_MAX: float = 1.2
 const PAD_DEVICE: int = 0
 const STICK_AXIS: int = JOY_AXIS_LEFT_X
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
@@ -68,6 +75,8 @@ var _touch_source: bool = false  ## the last steer came from the touch pad (not 
 var touch_brake: bool = false
 var touch_nitro: bool = false
 var touch_handbrake: bool = false
+var _pad_held_s: float = 0.0  ## seconds the current steer pad (one side) has been held, 0 when none
+var _pad_side: float = 0.0
 var _brake_press_s: float = -1.0  ## seconds the touch brake pad has been held, -1 when up
 var _tap_drift_s: float = 0.0  ## handbrake pulse left from a brake tap
 var touch_device: bool = DisplayServer.is_touchscreen_available()  ## touch has no gas zone: auto throttle is forced (test seam)
@@ -214,8 +223,17 @@ func _manual_steer(delta: float) -> float:
 	if touch_steer != 0.0:
 		# the pad is binary: a 14/s ramp (full lock in 70 ms) turned a tap at 120 km/h into a spin, so the ramp is speed-scaled
 		rate = lerpf(touch_turn_rate_low, touch_turn_rate_high, clampf(_car.speed_kmh / maxf(touch_speed_norm_kmh, MIN_DIV), 0.0, 1.0))
+		if _car.spec != null:
+			rate *= pad_car_mult(_car.spec.steer_speed)
+		if touch_steer != _pad_side:
+			_pad_side = touch_steer
+			_pad_held_s = 0.0
 		if not touch_handbrake and not _car.is_drifting:
-			rate *= pad_fine_mult(steer, touch_steer, _car.speed_kmh)
+			rate *= pad_fine_mult(steer, touch_steer, _car.speed_kmh) * pad_ease_mult(_pad_held_s, _car.speed_kmh)
+		_pad_held_s += delta
+	else:
+		_pad_side = 0.0
+		_pad_held_s = 0.0
 	steer = steer_step(steer, target, rate, centre_rate_mult, delta)
 	return steer
 
@@ -225,6 +243,17 @@ static func pad_fine_mult(current: float, target: float, kmh: float) -> float:
 	if absf(current) < PAD_FINE_FROM or signf(current) != signf(target):
 		return 1.0
 	return lerpf(1.0, PAD_FINE_MULT, clampf((kmh - PAD_FINE_START_KMH) / (PAD_FINE_FULL_KMH - PAD_FINE_START_KMH), 0.0, 1.0))
+
+
+## Share of the ramp rate while a new pad press is young: small at speed, 1.0 below 80 km/h and once held PAD_EASE_S.
+static func pad_ease_mult(held_s: float, kmh: float) -> float:
+	var at_speed: float = clampf((kmh - PAD_FINE_START_KMH) / (PAD_FINE_FULL_KMH - PAD_FINE_START_KMH), 0.0, 1.0)
+	return lerpf(1.0, lerpf(PAD_EASE_MIN, 1.0, pow(clampf(held_s / PAD_EASE_S, 0.0, 1.0), 2.0)), at_speed)
+
+
+## Pad ramp scale of a car against the starter: the spec's steer_speed, clamped. The starter is exactly 1.0.
+static func pad_car_mult(steer_speed: float) -> float:
+	return clampf(steer_speed / PAD_STEER_REF, PAD_CAR_MULT_MIN, PAD_CAR_MULT_MAX)
 
 
 ## One ramp step toward target. Movement toward centre runs at rate * centre_mult; a reversal (steer and target on

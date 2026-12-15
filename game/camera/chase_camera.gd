@@ -10,6 +10,7 @@ extends Camera3D
 enum Mode { CHASE, HOOD, ORBIT }
 
 const CAR_CENTER_LOCAL: Vector3 = Vector3(0.0, 0.6, 0.0)  ## body centre in car space, the point the low-car guard frames
+const HIT_PUSH_RISE_S: float = 0.12  ## s, the push-back after a hit eases in over about this long
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 const HAPTIC_HIT_MIN: float = 0.1  ## hit strength (share of hit_impulse_full) below which the phone does not buzz
 const MIN_BLEND_SPEED_MS: float = 0.5  ## below this speed the car's facing alone sets the direction
@@ -128,8 +129,6 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var landing_dip_m: float = 0.1  ## camera drops this far after a full landing, eased back
 @export var vertical_lag_s: float = 0.1  ## the camera follows the car's height this much later: bumps and landings move the car in the frame
 @export var vertical_lag_max_m: float = 0.25  ## clamp of that lag (a long slope does not drop the camera behind)
-@export var scrape_tap: float = 0.25  ## trauma at the first tick of a wall scrape (short; the rumble carries the rest)
-@export var scrape_rumble: float = 0.7  ## bump level held while the car scrapes a wall guard
 @export var nitro_kick_back_m: float = 0.35  ## (0.7 before 2026-12-15) (1.2 with the close rig before the evening of 2026-12-14) camera pushed back on nitro ignition, eased to 0
 @export var nitro_kick_back_s: float = 1.1
 @export var nitro_hold_back_m: float = 0.1  ## (0.8 before 2026-12-14: with the wider lens the car got too small) camera held back this far while nitro burns (under the ignition push)
@@ -161,8 +160,7 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var shake_hz: float = 16.0
 @export var trauma_decay: float = 3.0  ## (1.8 before 2026-12-15)  per second (1.2 shook a full hit for 0.7 s; the owner wants it short)
 @export var nitro_trauma: float = 0.08  ## (0.18 before 2026-12-15)
-@export var hit_impulse_full: float = 20000.0  ## impulse that adds full hit trauma
-@export var hit_trauma_max: float = 0.8
+@export var hit_impulse_full: float = 20000.0  ## impulse that gives the full hit push-back (no shake and no lens change from impacts since DIRECTIVE #055 D)
 @export_group("Wall")
 @export var wall_mask: int = 1  ## world layer
 @export var wall_margin_m: float = 0.3
@@ -203,6 +201,7 @@ var landing_dip: float = 0.0  ## 0..1, decays after a landing
 var impact_punch: float = 0.0  ## FOV spike (deg) from a hit, decays
 var lead_side: float = 0.0  ## smoothed corner lead from yaw rate and steering: +1 right, -1 left
 var hit_kick: float = 0.0  ## 0..1, decays: camera push-back after a hit
+var _hit_push: float = 0.0  ## hit_kick seen through a short lag: the push-back eases in instead of jumping
 var shift_kick: float = 0.0  ## 0..1, decays: the nudge of an up-shift
 
 var _settings: Node = null
@@ -503,6 +502,7 @@ func snap() -> void:
 	_off_vel = Vector3.ZERO
 	lead_side = 0.0  # a teleport or respawn drops the corner lead and any hit kick too
 	hit_kick = 0.0
+	_hit_push = 0.0
 	_initialised = true
 	nitro_kick = 1.0 if target.nitro_active else 0.0
 	_fov_now = orbit_fov_deg if mode == Mode.ORBIT else compute_base_fov()
@@ -641,16 +641,9 @@ func _screen_fov(lens_deg: float) -> float:
 
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
 	var k: float = impulse / maxf(hit_impulse_full, MIN_DIV)
-	add_trauma(minf(k, hit_trauma_max))
-	impact_punch = maxf(impact_punch, 1.2 * minf(k, 1.0) * _motion_gain())  # (2.5, 4 and 1.8 deg before 2026-12-15)
 	hit_kick = maxf(hit_kick, minf(k, 1.0))
 	if k >= HAPTIC_HIT_MIN:
 		Settings.buzz(int(lerpf(20.0, 60.0, clampf(k, 0.0, 1.0))), 0.5, true)  # impact: skips the 250 ms gap (gap row 10)
-	# Differentiate wall vs rival impact by impulse strength (only impact_punch, not extra trauma)
-	if k > 0.5:  ## heavy wall hit
-		impact_punch = maxf(impact_punch, 2.0 * _motion_gain())
-	elif k > 0.15:  ## rival contact
-		impact_punch = maxf(impact_punch, 0.9 * _motion_gain())
 
 
 ## GO: a short push (the camera drops back and the lens opens a few degrees, both eased out over about two seconds) so the launch has a moment.
@@ -697,9 +690,10 @@ func _update_feel(delta: float) -> void:
 	var kick_t: float = clampf(_kick_clock / maxf(nitro_kick_back_s, MIN_DIV), 0.0, 1.0)
 	var ignition_m: float = nitro_kick_back_m * (1.0 - smoothstep(0.0, 1.0, kick_t))
 	hit_kick *= exp(-delta / maxf(hit_kick_s, MIN_DIV))
+	_hit_push = lerpf(_hit_push, hit_kick, 1.0 - exp(-delta / HIT_PUSH_RISE_S))  # one smooth move back and out, never closer, no overshoot
 	shift_kick *= exp(-delta / SHIFT_KICK_S)
 	_sink = lerpf(_sink, _speed_feel(), 1.0 - exp(-delta * fov_rate))
-	kick_back_m = (maxf(ignition_m, nitro_hold_back_m * nitro_kick * (0.0 if _steady() else 1.0)) + launch_kick_back_m * launch_envelope()) * _motion_gain() + hit_kick_m * hit_kick * _new_motion_gain()
+	kick_back_m = (maxf(ignition_m, nitro_hold_back_m * nitro_kick * (0.0 if _steady() else 1.0)) + launch_kick_back_m * launch_envelope()) * _motion_gain() + hit_kick_m * _hit_push * _new_motion_gain()
 	var yaw_norm: float = clampf(target.angular_velocity.y / maxf(yaw_full_rad_s, MIN_DIV), -1.0, 1.0)
 	# Positive yaw turns left, so the inside of the corner is -right.
 	look_side = lerpf(look_side, -yaw_norm, 1.0 - exp(-delta / maxf(look_smooth_s, MIN_DIV)))
@@ -751,19 +745,14 @@ func _sample_vehicle_motion(delta: float) -> void:
 		if _air_s > LANDING_MIN_AIR_S:
 			var k: float = clampf(_air_s / 0.6, 0.2, 1.0)
 			landing_dip = maxf(landing_dip, k)
-			add_trauma(0.3 * k)
-			impact_punch = maxf(impact_punch, 1.5 * k * _motion_gain())
 		_air_s = 0.0
 	else:
 		_air_s += delta
 	landing_dip = maxf(0.0, landing_dip - delta / LANDING_DIP_S)
-	# Wall scrape: a short tap when the guard contact starts, a rumble while it lasts (no blur, no lens change).
+	# Wall scrape: a haptic tap when the guard contact starts. No shake, no rumble, no lens change (DIRECTIVE #055 D).
 	var scraping: bool = target.wall_contact_s() > 0.0 and target.speed_kmh > 30.0
 	if scraping and not _scraping:
-		add_trauma(scrape_tap)
 		Settings.buzz(15, 0.3)  # gap row 10: a tap under the thumb when the wall contact starts (15 ms, amp 0.3)
-	if scraping:
-		bump_n = maxf(bump_n, scrape_rumble)
 	_scraping = scraping
 
 
