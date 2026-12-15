@@ -7,7 +7,8 @@ extends "res://devtools/capture_scenario.gd"
 ## chase view 10 s of race clock after GO) of a scene built the way the game builds it: tod_tracks itself does not wait for a spread build.
 ## Shots are named <track>_<tod>. The race itself runs a little differently after any change of the load's frame schedule (rivals and
 ## the player diverge by metres by 10 s), so a before/after comparison of the world needs --grid: the shot is taken on the grid, the
-## frame after the card is gone (cars standing, the same view), named <track>_<tod>_grid.
+## frame after the card is gone (cars standing, the same view), named <track>_<tod>_grid. --settle=<n> (default 8): frames to wait
+## on the grid before that shot; a long settle lets the camera and the pipeline compiles rest, so two builds compare.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const EVENTS: String = "neon_strip_circuit,harbour_run,ortakoy_night,wharf_sprint,midnight_time_trial,maslak_sprint,dolapdere_sprint"
@@ -119,7 +120,7 @@ func _shot(track_key: String, tod_id: String) -> void:
 		await tree.process_frame
 	var grid: bool = OS.get_cmdline_user_args().has("--grid")
 	if grid:
-		await cap.wait_frames(8)
+		await cap.wait_frames(int(_arg("--settle=", "8")))
 	while not grid and Time.get_ticks_msec() - t0 < 180000 and scene.race.race_time < 10.0:  # the race clock, as tod_tracks --sim-clock
 		await tree.process_frame
 	await cap.wait_frames(2)
