@@ -368,18 +368,31 @@ func _on_orbit_input(event: InputEvent) -> void:
 
 # --- build ---------------------------------------------------------------------------------------
 
-## Two soft graphite gradients (left, bottom) so the type reads over the bright car and studio.
+## Shade the text at the edges while keeping the centre of the showroom clear.
 func _build_scrims() -> void:
-	for side: String in ["right", "bottom", "top"]:
+	for side: String in ["left", "right", "bottom", "top"]:
 		var g := Gradient.new()
-		g.set_color(0, Color(MSTheme.GRAPHITE, 0.5 if side == "right" else (0.62 if side == "bottom" else 0.55)))
-		g.set_color(1, Color(MSTheme.GRAPHITE, 0.0))
 		var gt := GradientTexture2D.new()
 		gt.gradient = g
 		gt.width = 256
 		gt.height = 256
-		gt.fill_from = Vector2(1.0, 0.0) if side == "right" else (Vector2(0.0, 1.0) if side == "bottom" else Vector2.ZERO)
-		gt.fill_to = Vector2(0.0, 0.0) if side == "right" else (Vector2(0.0, 0.0) if side == "bottom" else Vector2(0.0, 1.0))
+		g.set_color(1, Color(MSTheme.GRAPHITE, 0.0))
+		match side:
+			"left":
+				g.set_color(0, Color(MSTheme.GRAPHITE, 0.82))
+				g.add_point(0.56, Color(MSTheme.GRAPHITE, 0.67))
+				gt.fill_to = Vector2.RIGHT
+			"right":
+				g.set_color(0, Color(MSTheme.GRAPHITE, 0.72))
+				gt.fill_from = Vector2.RIGHT
+				gt.fill_to = Vector2.ZERO
+			"bottom":
+				g.set_color(0, Color(MSTheme.GRAPHITE, 0.78))
+				gt.fill_from = Vector2.DOWN
+				gt.fill_to = Vector2.ZERO
+			"top":
+				g.set_color(0, Color(MSTheme.GRAPHITE, 0.55))
+				gt.fill_to = Vector2.DOWN
 		var tr := TextureRect.new()
 		tr.name = "Scrim_" + side
 		tr.texture = gt
@@ -387,12 +400,15 @@ func _build_scrims() -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		match side:
+			"left":
+				tr.anchor_right = 0.35
+				tr.anchor_bottom = 1.0
 			"right":
 				tr.anchor_left = 0.5
 				tr.anchor_right = 1.0
 				tr.anchor_bottom = 1.0
 			"bottom":
-				tr.anchor_top = 0.72
+				tr.anchor_top = 0.57
 				tr.anchor_right = 1.0
 				tr.anchor_bottom = 1.0
 			"top":

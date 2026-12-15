@@ -291,6 +291,7 @@ func test_car_fill_light_reaches_only_the_car_layer() -> void:
 	if fill != null:
 		check(fill.light_cull_mask == light_mask, "fill light mask %d, expected only the car layers %d" % [fill.light_cull_mask, light_mask])
 		check(not fill.shadow_enabled, "fill light must not cast shadows")
+		check(is_equal_approx(fill.omni_attenuation, 0.1 if scene.tod.is_night() else 1.0), "only night uses softer car light falloff")
 	var rim: DirectionalLight3D = scene.camera.get_node_or_null(RaceScene.RIM_LIGHT_NAME) as DirectionalLight3D
 	check(rim != null, "car rim light missing under the chase camera")
 	if rim != null:

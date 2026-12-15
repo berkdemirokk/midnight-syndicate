@@ -1304,6 +1304,9 @@ func _make_camera() -> void:
 	fill.light_color = tod.car_fill_color if tod.car_fill_color.a > 0.0 else config_used.car_fill_color
 	fill.light_energy = config_used.car_fill_energy * tod.car_fill_scale
 	fill.omni_range = config_used.car_fill_range_m
+	if tod.is_night():
+		fill.omni_attenuation = 0.1  # Keep dark bodywork visible at chase distance.
+		fill.light_specular = 0.12  # Preserve the street reflections without a camera hotspot.
 	fill.light_cull_mask = CAR_LIGHT_MASK
 	fill.shadow_enabled = false
 	camera.add_child(fill)

@@ -100,6 +100,23 @@ func run() -> void:
 	if not in_frame:
 		cap.fail("police light bar is not in the camera frame")
 		return
+	if "--compare-fill" in OS.get_cmdline_user_args():
+		tree.paused = true
+		var fill := cam.get_node(RaceScene.FILL_LIGHT_NAME) as OmniLight3D
+		var current := fill.omni_attenuation
+		var specular := fill.light_specular
+		fill.light_specular = 1.0
+		fill.omni_attenuation = 1.0
+		await cap.wait_frames(5)
+		await cap.shot("night_before")
+		fill.omni_attenuation = current
+		fill.light_specular = specular
+		await cap.wait_frames(5)
+		await cap.shot("night_after")
+		tree.paused = false
+		_scene.queue_free()
+		await cap.wait_frames(3)
+		return
 	await cap.shot("pursuit_police_behind")
 	# Hiding spot: wait until the player is inside one, then shot the HUD hint. Taken before the roadblock: the first
 	# spot (218 to 350 m on city_01) is where the roadblock shots happen, and at heat 5 the boxed player needs over

@@ -10,6 +10,8 @@ func test_menu_buttons_are_touch_size_and_race_leads() -> void:
 	await frames(2)
 	for b: Button in [menu.get("_quick_btn"), menu.get("_garage_btn"), menu.get("_pursuit_btn"), menu.get("_records_btn"), menu.get("_settings_btn"), menu.get("_quit_btn")]:
 		check(b.custom_minimum_size.y >= 88.0, "%s is at least 88 px tall" % b.text)
+	var left := menu.get_node("Scrim_left") as TextureRect
+	check(left.anchor_right >= 0.3 and left.anchor_right < 0.5 and left.mouse_filter == Control.MOUSE_FILTER_IGNORE, "menu contrast stays behind the links and leaves the car and touch input clear")
 	var race: Button = menu.get("_race_btn")
 	await frames(1)
 	var garage: Button = menu.get("_garage_btn")

@@ -6,6 +6,7 @@ extends Track
 ## environment, racing line, start grid and checkpoints. The JSON is the source of truth; nothing is cached.
 ## Build notes and numbers: docs/design/CITY_01_ENGINE.md.
 
+const BACK_ROW_BASES = preload("res://world/city_01/back_row_bases.gd")
 const FAR_LOD_UPDATE_MS: int = 100
 const FAR_LOD_CUT_M: float = 20.0  ## the eye moved this far since the last LOD2 update: a cut, update now
 const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
@@ -804,6 +805,7 @@ func _build_buildings(inst: Array, lap: float) -> void:
 			return
 	_emit_far_lod(first)
 	_emit_crowns(first)
+	var floors: Dictionary = BACK_ROW_BASES.FLOORS.get(road_glb.get_file(), {})
 	for bucket: String in lod2_xfs.keys():
 		var arr: Array = lod2_xfs[bucket]
 		var asset: String = bucket.get_slice("|", 0)
@@ -819,14 +821,32 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		mm.mesh = lod2["mesh"]
 		mm.instance_count = arr.size()
 		var rel: Transform3D = lod2["xf"]
+		var bounds: AABB = mm.mesh.get_aabb()
 		for i: int in arr.size():
-			mm.set_instance_transform(i, (arr[i] as Transform3D) * rel)
+			var layout: Transform3D = arr[i]
+			var visual: Transform3D = layout * rel
+			var key := Vector2i(roundi(layout.origin.x * 1000.0), roundi(layout.origin.z * 1000.0))
+			if floors.has(key):
+				visual = _extend_back_row(visual, bounds, float(floors[key]))
+			mm.set_instance_transform(i, visual)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = bucket.replace("|", "_LOD2_") if bucket.contains("|") else asset + "_LOD2"
 		mmi.multimesh = mm
 		second.add_child(mmi)
 		stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
 		stats["second_row_instances"] = int(stats["second_row_instances"]) + arr.size()
+
+
+## Scale the rendered box around its roof. Layout, street clearance and collider transforms stay intact.
+static func _extend_back_row(visual: Transform3D, bounds: AABB, floor_y: float) -> Transform3D:
+	var box: AABB = visual * bounds
+	if floor_y >= box.position.y or box.size.y <= 0.0:
+		return visual
+	var roof_y: float = box.end.y
+	var factor: float = (roof_y - floor_y) / box.size.y
+	visual.basis = visual.basis.scaled(Vector3(1.0, factor, 1.0))
+	visual.origin.y = roof_y + (visual.origin.y - roof_y) * factor
+	return visual
 
 
 ## BOGAZ_TRAM_OUT_M: rails, masts and wires move together, the same way for every segment so the joints still meet.
