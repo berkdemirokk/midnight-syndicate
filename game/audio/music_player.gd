@@ -26,6 +26,12 @@ const TRACK_TRIM_DB: Dictionary = {&"music_race_town": -1.1, &"music_race_field"
 ## race bed, and before that a sidechain compressor that pumped the music with every engine swell.
 const DIP_ATTACK_DB_PER_S: float = 80.0
 const DIP_RELEASE_DB_PER_S: float = 12.0
+## Menu and garage (2026-12-15): 44 to 75 % of their energy sat under 200 Hz, which a phone speaker does not play, so the owner heard a
+## quiet hum. While the menu track plays a 140 Hz low cut sits on the Music bus and the track is MENU_BOOST_DB louder. Arithmetic:
+## the cut takes out the part of the bass the phone dropped anyway; +2 dB on what is left moves the 200 to 2000 Hz body up by 2 dB.
+## Not measured: the race-against-menu gap was 2.7 LU of the 4 LU the guard allows.
+const MENU_CUT_HZ: float = 140.0
+const MENU_BOOST_DB: float = 2.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _levels: Array[float] = [0.0, 0.0]
@@ -41,6 +47,7 @@ var _bed_fx: AudioEffectAmplify  ## the MusicBed effect on the Music bus; null w
 var _bed_db: float = 0.0
 var _dip_target_db: float = 0.0
 var _dip_hold: float = 0.0
+var _menu_cut: AudioEffectHighPassFilter  ## low cut on the Music bus while the menu track plays
 var _prepared: StringName = &""  ## race track picked and loaded by prepare_race(), played by the next play_race()
 
 
@@ -59,6 +66,11 @@ func _init() -> void:
 func _ready() -> void:
 	AudioLib.ensure_buses()
 	_bed_fx = _find_bed()
+	var music_bus: int = AudioServer.get_bus_index(AudioLib.BUS_MUSIC)
+	_menu_cut = AudioEffectHighPassFilter.new()
+	_menu_cut.cutoff_hz = MENU_CUT_HZ
+	AudioServer.add_bus_effect(music_bus, _menu_cut)
+	AudioServer.set_bus_effect_enabled(music_bus, AudioServer.get_bus_effect_count(music_bus) - 1, false)
 	for i: int in 2:
 		_start(i)
 	get_tree().auto_accept_quit = false  # the window X quits through _notification below, after release()
@@ -269,8 +281,13 @@ func _process(delta: float) -> void:
 
 
 func _apply() -> void:
+	var menu_now: bool = _targets[_active] > 0.0 and _ids[_active] == TRACK_MENU
+	var music_bus: int = AudioServer.get_bus_index(AudioLib.BUS_MUSIC)
+	for k: int in (AudioServer.get_bus_effect_count(music_bus) if _menu_cut != null and music_bus >= 0 else 0):
+		if AudioServer.get_bus_effect(music_bus, k) == _menu_cut and AudioServer.is_bus_effect_enabled(music_bus, k) != menu_now:
+			AudioServer.set_bus_effect_enabled(music_bus, k, menu_now)
 	for i: int in 2:
 		var p: AudioStreamPlayer = _players[i]
-		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (0.0 if _ids[i] == TRACK_MENU else RACE_TRIM_DB + float(TRACK_TRIM_DB.get(_ids[i], 0.0)))
+		p.volume_db = linear_to_db(maxf(_levels[i], 0.0001)) + track_volume_db + _duck_db + (MENU_BOOST_DB if _ids[i] == TRACK_MENU else RACE_TRIM_DB + float(TRACK_TRIM_DB.get(_ids[i], 0.0)))
 		if _levels[i] <= 0.0 and _targets[i] <= 0.0 and p.playing:
 			p.stop()
