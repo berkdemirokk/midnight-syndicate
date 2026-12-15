@@ -5,7 +5,6 @@ extends "res://devtools/capture_scenario.gd"
 ## (default 0.4,2,5,12,20,30,40), --nofinish (stop after the last one).
 
 const SCENE: String = "res://race/race_scene.tscn"
-const TOUCH: String = "res://vehicles/touch/touch_controls.tscn"
 const WAIT_MAX_S: float = 180.0
 const PROFILE: String = "user://capture_first_minute.json"  ## a throwaway newcomer profile, never the PC's own save
 
@@ -47,9 +46,7 @@ func run() -> void:
 	var t0: int = Time.get_ticks_msec()
 	while (scene.race == null or scene.hud == null or scene.player == null) and _waiting(t0):
 		await cap.wait_frames(1)
-	var touch: TouchControls = (load(TOUCH) as PackedScene).instantiate() as TouchControls
-	touch.force_visible = true  # the autopilot race has no touch layer
-	scene.hud.add_child(touch)
+	add_phone_pads(scene)
 	var coach: Node = scene.get("_coach")
 	if is_instance_valid(coach):
 		coach.queue_free()

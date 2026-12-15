@@ -14,10 +14,15 @@ func test_lap_delta_sign_and_progress() -> void:
 
 
 func test_fmt_delta_signed_two_decimals() -> void:
+	var saved := Settings.language
+	Settings.language = "en"
 	check(RaceHUD.fmt_delta(0.42) == "+0.42", "fmt_delta(0.42) is +0.42")
 	check(RaceHUD.fmt_delta(-0.18) == "-0.18", "fmt_delta(-0.18) is -0.18")
 	check(RaceHUD.fmt_delta(0.0) == "+0.00", "fmt_delta(0) is +0.00")
 	check(RaceHUD.fmt_delta(-12.345) == "-12.35", "fmt_delta rounds to two decimals")
+	Settings.language = "tr"
+	check(RaceHUD.fmt_delta(-12.345) == "-12,35", "Turkish delta keeps its sign and rounds to two decimals")
+	Settings.language = saved
 
 
 func test_nitro_segment_fills_in_order() -> void:

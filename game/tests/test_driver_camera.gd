@@ -427,6 +427,46 @@ func test_manual_drift_does_not_retrigger_from_brake_release() -> void:
 	await _finish()
 
 
+func test_brake_to_drift_slide_keeps_steering_and_ignores_nitro() -> void:
+	_rig(false)
+	var touch := TouchControls.new()
+	touch.force_visible = true
+	_nodes.append(add(touch))
+	touch.bind(_driver)
+	await frames(3)
+	var brake := touch.get_zone_rect(TouchControls.Zone.BRAKE).get_center()
+	var drift := touch.get_zone_rect(TouchControls.Zone.DRIFT)
+	var nitro := touch.get_zone_rect(TouchControls.Zone.NITRO).get_center()
+	_send_touch(0, touch.get_zone_rect(TouchControls.Zone.STEER_LEFT).get_center(), true)
+	_send_touch(1, brake, true)
+	_send_drag(1, drift.position + Vector2.ONE)
+	check(_driver.touch_brake and not _driver.touch_handbrake, "grazing the drift corner keeps braking")
+	_send_drag(1, drift.get_center())
+	check(_driver.touch_handbrake and not _driver.touch_brake, "sliding onto drift releases the brake")
+	_send_drag(1, nitro)
+	check(not _driver.touch_nitro and _driver.touch_handbrake, "passing over boost never spends nitro")
+	_send_drag(1, brake)
+	check(_driver.touch_brake and not _driver.touch_handbrake, "sliding back restores braking")
+	_car.speed_kmh = 100.0
+	const DT := 1.0 / 60.0
+	for i: int in 30:
+		_driver._physics_process(DT)
+	_send_drag(1, drift.get_center())
+	_driver._physics_process(DT)
+	_send_drag(1, brake)
+	_driver._physics_process(DT)
+	_send_touch(1, brake, false)
+	_driver._physics_process(DT)
+	check(not _car.input.handbrake, "a brief return to brake does not start another drift")
+	_send_touch(1, brake, true)
+	_send_drag(1, drift.get_center())
+	_send_touch(1, drift.get_center(), false)
+	check(not _driver.touch_handbrake and not _driver.touch_brake, "lifting releases both pedals")
+	check(_driver.touch_steer == -1.0, "the left thumb stays in control")
+	_send_touch(0, Vector2.ZERO, false)
+	await _finish()
+
+
 func test_touch_zones_drive_the_driver() -> void:
 	_rig(false)
 	var touch := TouchControls.new()

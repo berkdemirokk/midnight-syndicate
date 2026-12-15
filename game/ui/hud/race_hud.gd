@@ -83,6 +83,8 @@ const GO_RING_MAX: float = 240.0
 const LB_ROWS: int = 4
 const LB_ROW_H: float = 32.0
 const LB_W: float = 290.0
+const LB_PLATE_A: float = 0.98  ## Keep red gaps legible over shop windows.
+const LB_GUTTER: float = 8.0
 const LB_NAME_X: float = 40.0
 const LB_NAME_CHARS: int = 12
 const TL_X: float = 22.0  ## left axis of the top-left stack: the red tick sits to its left
@@ -233,6 +235,8 @@ var _pos_num: HudText
 var _pos_total: HudText
 var _lb_place: Array[HudText] = []
 var _lb_name: Array[HudText] = []
+var _lb_source := PackedStringArray()
+var _lb_room := PackedFloat32Array()
 var _lb_gap: Array[HudText] = []
 var _pct: HudText
 var _clock: HudText
@@ -320,6 +324,8 @@ func _build_texts() -> void:
 	_pos_total = _text("display", POS_TOTAL_PX, MSTheme.TITANIUM, "/ 1")
 	for i: int in LB_ROWS:
 		_lb_place.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
+		_lb_source.append("")
+		_lb_room.append(-1.0)
 		_lb_name.append(_text("bold", ROW_PX, MSTheme.TITANIUM, ""))
 		_lb_gap.append(_text("digits", ROW_PX, MSTheme.TITANIUM, ""))
 	_pct = _text("tracked", PCT_PX, MSTheme.TITANIUM, "")
@@ -568,18 +574,17 @@ func _layout_top_left(tr: HudTris) -> float:
 		var xs := PackedFloat32Array([from_x, TL_X + LB_W, TL_X + LB_W + 46.0])
 		var ax := PackedFloat32Array([1.0, 1.0, 0.0])
 		var flat := PackedFloat32Array([1.0, 1.0])
-		if _sec_a > 0.02:
-			tr.shade(xs, ax, PackedFloat32Array([lb_top, lb_top + LB_ROW_H * float(rows)]), flat, MSTheme.tint(MSTheme.GRAPHITE, (PLATE_A + 0.1) * _sec_a))
-			if _me_row >= 0:
-				var ry: float = lb_top + LB_ROW_H * float(_me_row)
-				tr.shade(xs, ax, PackedFloat32Array([ry, ry + LB_ROW_H]), flat, MSTheme.tint(MSTheme.ACCENT, 0.42 * _sec_a))
-		if _rows_keep and _me_row >= 0 and _sec_a < 0.98:  # the rest of the board is faded: the three rows around the player get the missing band
-			var r0: int = maxi(_me_row - 1, 0)
-			var r1: int = mini(_me_row + 1, rows - 1)
-			var miss: float = 1.0 - _sec_a
-			tr.shade(xs, ax, PackedFloat32Array([lb_top + LB_ROW_H * float(r0), lb_top + LB_ROW_H * float(r1 + 1)]), flat, MSTheme.tint(MSTheme.GRAPHITE, (PLATE_A + 0.1) * miss))
-			var my: float = lb_top + LB_ROW_H * float(_me_row)
-			tr.shade(xs, ax, PackedFloat32Array([my, my + LB_ROW_H]), flat, MSTheme.tint(MSTheme.ACCENT, 0.42 * miss))
+		# Cross-fading two dark layers let bright windows shine through retained rows.
+		for i in rows:
+			var kept := _rows_keep and absi(i - _me_row) <= 1
+			var opacity := 1.0 if kept else _sec_a
+			if opacity <= 0.02:
+				continue
+			var ry := lb_top + LB_ROW_H * float(i)
+			var ys := PackedFloat32Array([ry, ry + LB_ROW_H])
+			tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.GRAPHITE, LB_PLATE_A * opacity))
+			if i == _me_row:
+				tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.ACCENT, 0.28 * opacity))
 	for i: int in LB_ROWS:
 		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - _lb_place[i].height()) * 0.5
 		_lb_place[i].pos = Vector2(TL_X, ty)
@@ -1248,6 +1253,11 @@ func _paint_rear(sz: Vector2, tr: HudTris) -> void:
 	var x: float = REAR_EDGE_PX if _rear_side < 0.0 else sz.x - REAR_EDGE_PX
 	var dir: float = 1.0 if _rear_side < 0.0 else -1.0  # the tip points in toward the road
 	var c := Vector2(x, sz.y * 0.5)
+	# At phone scale fourth place sits at mid-height, right under the arrow.
+	if _rear_side < 0.0:
+		for row in _lb_place:
+			if row.visible and row.modulate.a > 0.02:
+				c.y = maxf(c.y, row.pos.y + (row.height() + LB_ROW_H) * 0.5 + LB_GUTTER + s)
 	var pulse: float = 0.7 + 0.3 * sin(_pulse_t * TAU * 4.0)
 	tr.convex(PackedVector2Array([c + Vector2(dir * s, 0.0), c + Vector2(-dir * s * 0.5, -s), c + Vector2(-dir * s * 0.5, s)]), MSTheme.tint(MSTheme.DANGER, _rear_a * pulse))
 
@@ -1298,11 +1308,22 @@ func _refresh_leaderboard() -> void:
 		var diff: float = float(row["distance"]) - my_d
 		# M1: a rival row says AHEAD or BEHIND in words, not only by the sign of its gap.
 		var tagged: bool = not mine and not out
-		_lb_name[i].set_text(_compact_name(shown_name, GAP_NAME_CHARS if tagged else LB_NAME_CHARS))
 		var gap_s: String = "0.00" if mine else _gap_text(diff, v)
 		if tagged:
 			gap_s = "%s %s" % [I18n.t("hud.gap_ahead") if diff > 0.0 else I18n.t("hud.gap_behind"), gap_s.substr(1)]
 		_lb_gap[i].set_text(I18n.t("hud.out_tag") if out else gap_s)
+		# Seven wide letters can cover a two-digit gap. Refit only when the
+		# name or available width changes, not every timer update.
+		var source := _compact_name(shown_name, GAP_NAME_CHARS if tagged else LB_NAME_CHARS)
+		var room := LB_W - LB_NAME_X - LB_GUTTER - _lb_gap[i].width()
+		if _lb_source[i] != source or _lb_room[i] != room:
+			_lb_source[i] = source
+			_lb_room[i] = room
+			_lb_name[i].set_text(source)
+			var limit := source.length()
+			while limit > 1 and _lb_name[i].width() > room:
+				limit -= 1
+				_lb_name[i].set_text(_compact_name(source, limit))
 		# The player row is pearl; rivals are titanium; an eliminated row reads in DANGER.
 		var row_col: Color = MSTheme.PEARL if mine else MSTheme.TITANIUM
 		_lb_place[i].color = row_col

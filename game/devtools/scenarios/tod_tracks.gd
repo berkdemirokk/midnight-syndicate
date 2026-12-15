@@ -155,9 +155,7 @@ func _one(track_key: String, tod_id: String) -> void:
 		if pool_draws == 0:
 			cap.fail("lamp-pool diagnostic found no meshes")
 	if MSTheme.phone:  # the autopilot race builds no touch pads and a desktop has no touchscreen: add the phone player's pads, unbound
-		var touch: TouchControls = (load(RaceScene.TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
-		touch.force_visible = true
-		_scene.hud.add_child(touch)
+		add_phone_pads(_scene)
 	if _scene.dev_track_used or _scene.dev_car_used or _scene.find_child("DevWatermark", true, false) != null:
 		cap.fail("%s/%s: dev track, dev mule or DevWatermark present" % [track_key, tod_id])
 		_scene.queue_free()

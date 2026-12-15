@@ -18,7 +18,6 @@ const MENU: String = "res://ui/menus/main_menu.tscn"
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const EVENT_SELECT: String = "res://ui/menus/event_select.tscn"
 const RACE: String = "res://race/race_scene.tscn"
-const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const PROFILE: String = "user://capture_full_race_benchmark.json"
 const HERO_ID: String = "noctra_sable"
 const DEFAULT_EVENT: String = "ortakoy_night"
@@ -75,7 +74,8 @@ func run() -> void:
 		GraphicsPreset.set_phone_profile_for_test(1)
 		MSTheme.set_phone(true)
 		Settings.set_preset(Settings.get_preset_id())  # the harness applied the preset before the profile switched
-	Settings.set_language("en")
+	if cap._lang.is_empty():
+		Settings.set_language("en")
 	var old_path: String = GameState.save_path
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(PROFILE)
@@ -208,10 +208,7 @@ func _flow_race(scene: RaceScene) -> void:
 			scene.force_player_nitro(false)
 			_mark("nitro_end"))
 	if _phone and scene.find_children("*", "TouchControls", true, false).is_empty():
-		# the autopilot race has no touch layer: add an unbound one so the phone frames show the pads over the road
-		var touch: TouchControls = (load(TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
-		touch.force_visible = true
-		scene.hud.add_child(touch)
+		add_phone_pads(scene)
 	await cap.wait_frames(20)
 	var guard: int = int(SCENE_GUARD_S * _fps)
 	while scene.get_node_or_null("RaceWarmup") != null and guard > 0:  # the pre-race warm-up draws behind a black card

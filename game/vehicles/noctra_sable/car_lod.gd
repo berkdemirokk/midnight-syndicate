@@ -52,6 +52,8 @@ func _ready() -> void:
 	for lod: Node3D in _lods:
 		if lod != null:
 			_hide_col_body(lod)
+	if CarBadge.car_id_of(self) == "noctra_sable":
+		preload("res://vehicles/noctra_sable/kagero_rim.gd").fit(self)
 	CarMaterials.apply(self, paint_colour)
 	_batch_lods()
 	_plate_on_lod1()

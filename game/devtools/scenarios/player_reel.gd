@@ -63,9 +63,7 @@ func _race(event_id: String, stop_s: float) -> void:
 	while not tree.current_scene is RaceScene or not (tree.current_scene as Node).is_node_ready():
 		await cap.wait_frames(1)
 	var scene: RaceScene = tree.current_scene as RaceScene
-	var touch: TouchControls = (load("res://vehicles/touch/touch_controls.tscn") as PackedScene).instantiate() as TouchControls
-	touch.force_visible = true  # the autopilot race has no touch layer
-	scene.hud.add_child(touch)
+	add_phone_pads(scene)
 	var left: float = GUARD_S
 	while left > 0.0 and (stop_s <= 0.0 or scene.race.race_time < stop_s) and not scene.race.player_finished():
 		await cap.wait_frames(1)

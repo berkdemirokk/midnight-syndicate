@@ -49,3 +49,12 @@ func _use_pbr_set(facade: ShaderMaterial, atlas_name: String, pbr_path: String) 
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(RELIEF))
 	if parsed is Dictionary and (parsed as Dictionary).has(atlas_name):
 		_relief[_facades.size()] = parsed[atlas_name]  # the facade is appended right after this call, as in the base class
+
+
+## Low has no sun shadows. At the market bend a grazing sun reflection
+## washes out the brickwork. Keep street-facing glass and the roofs unchanged.
+func _apply_time() -> void:
+	super._apply_time()
+	var matte := _tod == "day" and Settings.get_preset_id() == "low"
+	for facade: ShaderMaterial in _facades:
+		facade.set_shader_parameter("matte_end_walls", matte)

@@ -167,8 +167,7 @@ func _handbrake_in(delta: float, steer_now: float) -> bool:
 	_hard_steer_s = _hard_steer_s + delta if absf(steer_now) >= TAP_DRIFT_STEER else 0.0
 	if touch_handbrake or Input.is_action_pressed("handbrake"):
 		# A brake press overlapping manual drift cannot also be a tap on release.
-		_brake_press_s = TAP_DRIFT_MAX_S + delta if touch_brake else -1.0
-		_tap_drift_s = 0.0
+		cancel_brake_tap()
 		return true
 	if touch_brake:
 		_brake_press_s = 0.0 if _brake_press_s < 0.0 else _brake_press_s + delta
@@ -202,11 +201,16 @@ func _nitro_in(delta: float, braking: bool) -> bool:
 	return touch_nitro or _nitro_latched
 
 
+## A slide between pedals is one gesture. Ignore any tap until the brake is up.
+func cancel_brake_tap() -> void:
+	_brake_press_s = INF if touch_brake else -1.0
+	_tap_drift_s = 0.0
+
+
 ## Interrupted touches are not deliberate releases. Preserve any pad still held by another finger.
 func cancel_touch_taps(brake: bool = true, nitro: bool = true) -> void:
 	if brake and not touch_brake:
-		_brake_press_s = -1.0
-		_tap_drift_s = 0.0
+		cancel_brake_tap()
 	if nitro and not touch_nitro:
 		_nitro_press_s = -1.0
 		_nitro_latched = false

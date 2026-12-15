@@ -39,6 +39,7 @@ var _last_bones: Array[Transform3D] = []  ## the poses last written to the bones
 ## Release generated batches and their source mesh pins. Live wheels retain their own meshes.
 static func clear_cache() -> void:
 	_cache.clear()
+	preload("res://vehicles/noctra_sable/kagero_rim.gd").clear_cache()
 
 
 ## Builds the batch under lod0 for the parts named in wheel_names and brake_names (present ones only). Null: unsupported meshes.

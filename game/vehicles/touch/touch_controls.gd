@@ -200,9 +200,20 @@ func _input(event: InputEvent) -> void:
 		var sd: InputEventScreenDrag = event as InputEventScreenDrag
 		var z2: int = _zone_at(sd.position)  # a finger that came down beside the pads and slides in counts too
 		var is_steer: bool = z2 == Zone.STEER_LEFT or z2 == Zone.STEER_RIGHT
-		if is_steer and int(_touches.get(sd.index, Zone.NONE)) != z2:
+		var from_zone: int = _touches.get(sd.index, Zone.NONE)
+		if from_zone == z2:
+			return
+		var steering_finger := from_zone == Zone.NONE or from_zone == Zone.STEER_LEFT or from_zone == Zone.STEER_RIGHT
+		if is_steer and steering_finger:
 			_touches[sd.index] = z2
 			_push()
+		elif (from_zone == Zone.BRAKE and z2 == Zone.DRIFT) or (from_zone == Zone.DRIFT and z2 == Zone.BRAKE):
+			# Require the inner pad on a slide. A graze or crossing NITRO keeps the current pedal.
+			var target: Rect2 = _rects[z2]
+			if target.grow(-0.15 * minf(target.size.x, target.size.y)).has_point(sd.position):
+				_touches[sd.index] = z2
+				_push()
+				_driver.cancel_brake_tap()
 
 
 func _on_viewport_resized() -> void:

@@ -109,3 +109,20 @@ func test_lantern_glow_only_at_sunset_and_night() -> void:
 	var gn: StandardMaterial3D = night.surface_get_material(1) as StandardMaterial3D
 	check(not gd.emission_enabled, "day lanterns do not glow")
 	check(gn.emission_enabled, "night lanterns glow")
+
+
+func test_matte_end_walls_only_in_shadowless_galata_day() -> void:
+	var original := Settings.get_preset_id()
+	var rows := GalataFronts.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://world/street_fronts/photo_facade.gdshader")
+	rows._facades.append(mat)
+	for preset: String in ["low", "medium", "high"]:
+		Settings.set_preset(preset)
+		for hour: String in ["day", "sunset", "night"]:
+			rows._tod = hour
+			rows._apply_time()
+			check(mat.get_shader_parameter("matte_end_walls") == (preset == "low" and hour == "day"),
+					"Galata end wall reflection at %s %s" % [preset, hour])
+	Settings.set_preset(original)
+	rows.free()

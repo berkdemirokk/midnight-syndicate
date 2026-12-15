@@ -16,6 +16,7 @@ uniform float night = 0.0;
 uniform vec3 tint = vec3(1.0);
 uniform float wall_saturation = 0.3;  // the CC0 clay plaster is ochre: most of its hue goes; brick keeps its own
 uniform float wall_gain = 2.6;
+uniform bool matte_end_walls = false; // opt in on shadowless daylight presets only
 // Lit windows at night show a room behind the glass (interior mapping, cheap form): the night picture is sampled again
 // one room depth behind the facade along the view ray, inside the lit-window mask, so lamps and walls inside shift with
 // the view instead of glowing as a flat poster. Near rows only (fades out by interior_end_m). uv_per_m is set per picture.
@@ -509,6 +510,9 @@ void fragment() {
 	float glass = face * (1.0 - smoothstep(0.012, 0.05, lum)) * clamp(1.0 - night * 0.5, 0.0, 1.0);
 	ROUGHNESS = mix(mix(mix(0.85, 0.3, glass), pbr_s.r, pbr_face), 0.26, wall_glass);
 	SPECULAR = mix(mix(0.2, 0.5, glass), 0.6, wall_glass);
+	if (matte_end_walls && wall > 0.5) {
+		SPECULAR = 0.0;
+	}
 	if (glass_reflect > 0.0) {
 		float cw = glass_reflect * face * (1.0 - is_sign) * (1.0 - smoothstep(0.06, 0.2, lum)) * (1.0 - clamp(night, 0.0, 1.0));  // night: the lit rooms show, not the sky (r6 Low: a grey slab)
 		// curtain wall only above the podium (the shop floor glass mirrored as warped chrome, city_quality r3), and flat:
