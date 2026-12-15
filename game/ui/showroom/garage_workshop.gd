@@ -36,6 +36,8 @@ const WASH_COLOUR: Color = Color(1.0, 0.95, 0.9)
 const WASH_LEVEL: float = 0.3  ## sRGB level of the wash right under the line, unshaded and additive: bright enough that a black wing reads in front of it, dark enough for the white HUD text
 const WASH_LINE: float = 0.9  ## the line itself, unshaded
 
+const FILL_ENERGY: float = 9.0
+const FILL_AT: Vector3 = Vector3(0.0, 3.4, 5.0)  ## shell frame: in front of the car, high
 const OIL_BLOBS: Array = [[Vector3(0.3, 0, -1.3), Vector2(0.45, 0.7)], [Vector3(-1.2, 0, -2.5), Vector2(0.8, 0.3)], [Vector3(0.9, 0, 1.9), Vector2(0.5, 0.35)]]  ## the few oil stains near the car (world frame)
 const BOARD_GROUP: StringName = &"wall_board"  ## signs, painted boards and lettering: tests keep them clear of the HUD text
 
@@ -51,6 +53,7 @@ static func build(parent: Node3D, floor_material: ShaderMaterial, _unused_r: flo
 	parent.add_child(shell)
 	_walls(shell)
 	_wall_relief(shell)
+	_wall_tone(shell)
 	_wall_wash(shell)
 	_columns_and_beams(shell)
 	_side_walls(shell)
@@ -84,6 +87,9 @@ static func _floor(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("rough_var", 0.25)
 	m.set_shader_parameter("reflection_strength", 2.2)  # Medium and High draw the planar mirror anyway; until 2026-12-14 only the patch under the car showed it
 	m.set_shader_parameter("reflection_smear", 0.019)
+	m.set_shader_parameter("reflection_smear_x", 0.014)  # R3-GAR-01: wall panels mirrored as a dotted grid with hard vertical edges; blur them sideways too
+	m.set_shader_parameter("refl_near_r", 3.6)
+	m.set_shader_parameter("refl_far_gain", 0.4)  # the car and the floor round it mirror fully, the far walls softly
 	m.set_shader_parameter("reflection_cap", 0.5)
 	m.set_shader_parameter("pool_radius", 7.0)
 	m.set_shader_parameter("fade_start", 14.0)
@@ -245,7 +251,7 @@ static func _hazard() -> StandardMaterial3D:
 				wear *= 0.9  # chipped edge of every band
 			if (x * 7 + y * 3) % 97 < 2 and h > 0.5:
 				wear *= 0.65  # a scratch
-			var col: Color = Color(0.36, 0.305, 0.19) if yel else Color(0.045, 0.045, 0.05)
+			var col: Color = Color(0.17, 0.15, 0.1) if yel else Color(0.04, 0.04, 0.045)  # 0.36 yellow until 2026-12-15: the stripes were the loudest thing in the room
 			img.set_pixel(x, y, Color(col.r * wear, col.g * wear, col.b * wear))
 	img.generate_mipmaps()
 	var m := _plain(Color.WHITE, 0.7)
@@ -355,6 +361,47 @@ static func _wall_relief(shell: Node3D) -> void:
 	_commit(shell, "WallGradient", st, gm)
 
 
+## R2-GAR-01: every formwork bay of the three big walls was the same flat grey. Alternate bays get a faint warm sand wash
+## between the dado and the first pour line, the next ones a faint cool one, with a soft vertical falloff: a painted-panel
+## rhythm on the real concrete texture. One alpha mesh, vertex colours, no light.
+static func _wall_tone(shell: Node3D) -> void:
+	var st := _tool()
+	var d: float = ROOM_BACK + ROOM_FRONT
+	var zc: float = (ROOM_FRONT - ROOM_BACK) * 0.5
+	var bay_l: float = BAY_X - BAY_W * 0.5 - 0.1
+	var bay_r: float = BAY_X + BAY_W * 0.5 + 0.1
+	var warm := Color(0.62, 0.46, 0.3, 0.16)
+	var cool := Color(0.4, 0.5, 0.62, 0.12)
+	for i: int in 7:
+		var x0: float = -8.7 + 2.9 * i
+		var x1: float = x0 + 2.9
+		if x1 > bay_l and x0 < bay_r:
+			continue
+		_tone_quad(st, Vector3(x0 + 0.04, 0, -ROOM_BACK + 0.016), Vector3(x1 - 0.04, 0, -ROOM_BACK + 0.016), Vector3(0, 0, 1), warm if i % 2 == 0 else cool)
+	for i: int in 8:
+		var z0: float = -8.7 + 2.5 * i
+		var c: Color = warm if i % 2 == 0 else cool
+		_tone_quad(st, Vector3(-ROOM_HALF_W + 0.016, 0, z0 + 0.04), Vector3(-ROOM_HALF_W + 0.016, 0, z0 + 2.46), Vector3(1, 0, 0), c)
+		_tone_quad(st, Vector3(ROOM_HALF_W - 0.016, 0, z0 + 2.46), Vector3(ROOM_HALF_W - 0.016, 0, z0 + 0.04), Vector3(-1, 0, 0), c if i % 2 == 1 else warm)
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.vertex_color_use_as_albedo = true
+	gm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_commit(shell, "WallTone", st, gm)
+
+
+## One bay of the tone wash from a to b along the wall: full strength at 1.7 m, fading to nothing at the dado and the pour line.
+static func _tone_quad(st: SurfaceTool, a: Vector3, b: Vector3, nrm: Vector3, col: Color) -> void:
+	var rows: Array = [[1.3, 0.0], [1.8, 1.0], [2.2, 0.8], [2.6, 0.0]]
+	for r: int in rows.size() - 1:
+		for k: Array in [[a, r], [b, r], [b, r + 1], [a, r], [b, r + 1], [a, r + 1]]:
+			var cc := Color(col.r, col.g, col.b, col.a * float(rows[k[1]][1]))
+			st.set_color(cc)
+			st.set_normal(nrm)
+			st.add_vertex((k[0] as Vector3) + Vector3(0, rows[k[1]][0], 0))
+
+
 ## The room's light feature: one slim line of light round all four walls and its wash down the wall under it, falling to
 ## nothing above the dado. Drawn light (unshaded, additive, vertex colours), so it costs no light slot, looks the same on
 ## Low, and the floor mirror and the car's outline get it for free. It hangs 0.17 m off the wall: in front of the closed
@@ -384,7 +431,7 @@ static func _wall_wash(shell: Node3D) -> void:
 
 ## Concrete columns with a yellow-black guard at the foot, and an I-beam lintel across the back wall.
 static func _columns_and_beams(shell: Node3D) -> void:
-	var conc: StandardMaterial3D = _pbr("concrete_wall_006/", Color(0.2, 0.205, 0.215), 0.35, 0.6)
+	var conc: StandardMaterial3D = _pbr("concrete_wall_006/", Color(0.36, 0.35, 0.34), 0.35, 0.6)  # 0.2 neutral until 2026-12-15: the pillars read as black slabs
 	var cols := _tool()
 	var guard := _tool()
 	for x: float in [-4.7, 1.4, 7.4, -9.9]:
@@ -875,7 +922,7 @@ static func _ceiling(shell: Node3D) -> void:
 			x += 2.6
 		_fx(_commit(shell, "CeilingPanel%d" % row_i, tubes, _fade(TUBE, 2.6), ShowroomSet.NO_PROBE_LAYER_BIT))
 		row_i += 1
-	_fx(_commit(shell, "TubeChains", chains, _fade(Color(0.1, 0.1, 0.11), 1.0)))
+	_fx(_commit(shell, "TubeChains", chains, _fade(Color(0.035, 0.035, 0.04), 1.0)))  # 0.1 until 2026-12-15: lit grey reflector bars ran through the garage top tabs
 	var lamps := _tool()  # flat white LED fixtures hard against the ceiling over the work zones
 	for p: Vector3 in _lamp_points():
 		_box(lamps, Vector3(p.x, ROOM_H - 0.1, p.z), Vector3(1.0, 0.06, 0.3))
@@ -905,6 +952,15 @@ static func _lights(shell: Node3D) -> void:
 	wash.spot_angle = 56.0
 	shell.add_child(wash)
 	_aim(wash, Vector3(1.0, 4.4, -4.0), Vector3(2.0, 2.4, -ROOM_BACK))
+	var fill := SpotLight3D.new()  # R3 V3-GAR-01: the overview looks at the car's dark front quarter; a wide soft fill from the camera side, diffuse only
+	fill.name = "FrontFill"
+	fill.light_color = Color(1.0, 0.96, 0.92)
+	fill.light_energy = FILL_ENERGY
+	fill.light_specular = 0.0
+	fill.spot_range = 14.0
+	fill.spot_angle = 50.0
+	shell.add_child(fill)
+	_aim(fill, FILL_AT, Vector3(0.0, 0.6, 0.0))
 	var rim := SpotLight3D.new()
 	rim.name = "RimBack"
 	rim.light_color = Color(0.9, 0.94, 1.0)
