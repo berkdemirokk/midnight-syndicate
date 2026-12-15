@@ -45,3 +45,10 @@ Plugin build proof (workflow `build-iap-plugin.yml`, run https://github.com/berk
 the InAppStore plugin compiles for device and simulator against the Godot 4.7.2 headers with the patch applied, and Godot 4.7.2 (macOS editor)
 loads the .gdip and puts InAppStore into the exported Xcode project. Still unproven: signing, a StoreKit call, a sandbox purchase (device, owner).
 Finding from the first export try: Godot refuses an iOS export with an empty Team ID (build-ios.yml already fills it from the secret). The macOS import of the project takes about 26 minutes.
+
+## Update 2026-12-15 (owner: "para kazanmalıyız unutma fiyatlandırma koymalıyız")
+
+The shop is part of 1.0. `PURCHASES_ENABLED` is true (4b4b25124), the packs hold nine cars that are all faster than the
+240 km/h starter, and they go to the garage at once: the reputation gate of the 2026-12-01 fix stage is gone. Every tag
+build contains the StoreKit plugin. Five product drafts exist in App Store Connect; prices wait for the owner.
+Still true: StoreKit 1, no receipt validation, no purchase on a device yet (NOT RUN).

@@ -33,15 +33,15 @@ Agents prepare these and never do them. Release needs an independent score of at
    (BLOCKERS B2, scorecard gap 1).
 3. **Store name and trademark check** of the app name and the car names (step 3, B18).
 4. **App Store Connect forms** (Apple account): app record (step 6), age rating (29), privacy labels (31), export
-   compliance (32). 1.0 is free with no in-app purchases (owner 2026-12-07, B24 closed), so steps 33 and 35 are
-   closed with no products. Do not create IAP products for 1.0.
+   compliance (32). Since 2026-12-15 the owner wants 1.0 to earn money: five one-time packs (steps 33 to 35,
+   `docs/store/IN_APP_PURCHASES.md`). The drafts exist in App Store Connect; the prices need his yes.
 5. **Publish the privacy policy** at a public URL (step 30).
 6. **Approve the store text and screenshots** (steps 25 and 26). Decide on iPad (step 27); the preset is iPhone only.
 7. **Re-download** `super-saloon.glb` and `super-suv.glb` (CC BY, owner downloads) for the Sovereign and Titan cars.
 8. **Push every `ios-*` tag**, submit for review and press release (steps 41 and 42).
 
 Build notes for the owner's tags: the build number is the GitHub run number (it climbs by itself). The version is
-1.0. The StoreKit plugin builds only with the manual input `with_iap`, which stays off for 1.0.
+1.0. Since 2026-12-15 every tag build contains the StoreKit plugin.
 
 ## Ordered steps (each step blocks the ones below it)
 
@@ -79,15 +79,15 @@ Build notes for the owner's tags: the build number is the GitHub run number (it 
 | 30 | Privacy policy at a public URL (offline, no data collected) | agent drafts, owner publishes | no | free (hosting unverified) | done | https://berkdemirokk.github.io/midnight-syndicate/privacy.html answers with 200 |
 | 31 | App privacy labels: data not collected (to confirm) | owner only | no | free | done | published 2026-12-14: data not collected |
 | 32 | Export compliance answers in App Store Connect | owner only | no | free | done | ITSAppUsesNonExemptEncryption = false is in the app, App Store Connect asks nothing |
-| 33 | IAP decision: none for v1, or cosmetic and car packs only | owner | no | free | done | owner decision 2026-12-07: 1.0 is free, no purchases |
-| 34 | IAP build (only if step 33 says yes): InAppStore verified on 4.7, restore button, odds disclosure for any paid random item [S partial] | agent | yes (StoreKit test) | free | not started | sandbox purchase log and restore log |
-| 35 | Sandbox tester accounts for IAP | owner only | no | free | not started | sandbox tester listed in ASC |
+| 33 | IAP decision: none for v1, or cosmetic and car packs only | owner | no | free | reopened | owner 2026-12-15: 1.0 earns money with five one-time packs (cars, paints, VIP), nothing random, no currency, no ads; replaces "no purchases" of 2026-12-07 |
+| 34 | IAP build: InAppStore verified on 4.7, restore button, odds disclosure for any paid random item [S partial] | agent | yes (StoreKit test) | free | built, NOT RUN | plugin built in run 62 (ios-release-3); sandbox purchase log and restore log still missing |
+| 35 | Test purchase: a TestFlight tester buys without paying, no sandbox account needed | owner only | no | free | not started | prices set in App Store Connect, then one purchase and one restore on the iPhone |
 | 36 | Upload signed build to TestFlight | owner (or macOS job with ASC key) | yes or cloud | paid (program) | done | build 54 on 2026-12-14 (docs/art/review/final_production/BUILD_EVIDENCE.md); older builds in TestFlight are not release candidates |
 | 37 | Internal TestFlight: up to 100 internal users [E] | owner | no | free | in progress | internal group exists, the owner is its tester; feedback on build 54 is open |
 | 38 | External TestFlight: up to 10,000 testers [E]; first build goes through Beta App Review [E] | owner | no | free | not started | Beta review passed |
 | 39 | Watch builds: TestFlight builds expire after 90 days [E] | owner | no | free | not started | build list dates |
 | 40 | Final evidence review against this checklist; go or no-go | owner | no | free | not started | signed checklist copy |
-| 41 | Submit for App Review | owner only | no | free | done | build 54 submitted on the owner's order of 2026-12-14, 23:45; release after approval is manual |
+| 41 | Submit for App Review | owner only | no | free | in progress | build 54 rejected 2026-12-15, 10:14 TRT: Guideline 2.1, information needed (docs/store/APP_REVIEW_REPLY_2026-12-15.md); next try with build 63 and the five packs after the owner records the video |
 | 42 | Release to the store | owner only | no | free | not started | live store page URL |
 | 43 | App preview video (15-30 s, real harness capture or cut from evidence/screens/gameplay_reel; no UI mockups; size as Apple lists it, unverified). Not required for 1.0 submission | agent captures, owner approves | no | free | not started | MP4 at the listed size plus harness log; see docs/store/SCREENSHOT_PLAN.md |
 

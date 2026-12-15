@@ -1,4 +1,8 @@
-# StoreKit sandbox test (branch agent/monetization)
+# StoreKit sandbox test
+
+Update 2026-12-15: the shop is on (4b4b25124, owner's order) and every `ios-release-N` build contains the StoreKit plugin
+(first one: build 62). The five products exist in App Store Connect without prices. Pack cars are in the garage at once,
+with no reputation gate. Current texts and prices: `docs/store/IN_APP_PURCHASES.md`. A device purchase: NOT RUN.
 
 Status 2026-12-01: GDScript layer, shop screen and mock-store tests are done and pass on Windows. The real StoreKit path has NOT run:
 no Mac, no App Store Connect access, no device here. Every step below marked BLOCKED needs the owner.
@@ -29,9 +33,9 @@ All non-consumable. Reference name and price are the owner's choice in App Store
 
 | Product id | Contents |
 |---|---|
-| com.berkdemirok.midnightsyndicate.starter_pack | cars bosfor_kivilcim, bosfor_serce, bosfor_pera unlocked early |
-| com.berkdemirok.midnightsyndicate.premium_car_collection | cars bosfor_lale, bosfor_moda, bosfor_kartal unlocked early |
-| com.berkdemirok.midnightsyndicate.legendary_collection | cars kestrel_vanta, noctra_titan, kestrel_apex unlocked early |
+| com.berkdemirok.midnightsyndicate.starter_pack | cars bosfor_vali (Kumo), arden_ramjet (Hardline), arden_bruiser (Ironclad) |
+| com.berkdemirok.midnightsyndicate.premium_car_collection | cars kestrel_marten (Falke RS), kestrel_gtr (Kante GT), noctra_azure (Windmere) |
+| com.berkdemirok.midnightsyndicate.legendary_collection | cars kestrel_strike (Furore), kestrel_vanta (Lumessa), kestrel_apex (Cassira) |
 | com.berkdemirok.midnightsyndicate.exclusive_paint_pack | 8 extra garage paint colours |
 | com.berkdemirok.midnightsyndicate.vip_collection | VIP badge in the shop, 4 extra metallic paints |
 

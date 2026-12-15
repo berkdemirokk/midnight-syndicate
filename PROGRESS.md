@@ -1,5 +1,44 @@
 # Progress
 
+## Session 2026-12-15, afternoon (local PC and GitHub CI): development only, the shop, builds 62 and 63
+
+The owner's orders of the afternoon: complete everything, fix the App Store Connect rejection and upload the new version,
+put prices in ("para kazanmalıyız"), and then "artık test hiç yapma sadece geliştir şuan". From that point no test suite,
+probe, capture or GPU run was made here: every change below is **compiled and read by a second agent, not run or seen**.
+CI runs by itself on a push. iPhone: **NOT RUN**.
+
+Merged into production/quality-2026-12-15 (c49bda21d to 6a1aa1a68, 34 commits):
+- Shop (4b4b25124): five one-time packs, pack cars in the garage at once, StoreKit plugin in every tag build.
+- perf4 (6d9aba54e): exact grid lookup for track progress, car materials kept between races, guard, roadside and event
+  dressing built in slices.
+- camera2 (0e14556af): one lens at every speed, a readable rev display in the driver view, the view's name on a change.
+- drive2 (6868224a5, aa509e95d): shallower and longer drift at speed, a nitro tap that burns the tank, body dive by weight,
+  a 0.1 s tap at 200 km/h moves the car about 1.3 m (arithmetic).
+- race2 (6d085311f): gaps in words, PASSED BY calls, a rear-attack sign, one visible mistake per rival.
+- sound2 (9bab5339d, b3ae34857): city bed, passing engines, horns, launch and nitro roar, sirens with Doppler; the city's
+  sound also in races without traffic.
+- fx2 (c73072252, dacb6307e): denser drift smoke, sparks along the wall, braking marks, a slightly larger nitro flame.
+- pursuit2 (6e5c0264d): police that keep pace, ram from heat 3 and bust, a wide roadblock with one open lane, a chase arrow
+  and distance, civilians at 50-79 km/h on wide roads.
+- uicareer (d95e86428, e096e41a8, fb3eea8f9): menus opened from memory, results that name the next car, a class rating,
+  slower cash with a replay rate and district income, stronger upgrades, prices in order inside each class.
+- 6a1aa1a68: a car standing at the wall drives off again (CI had measured 12 km/h after 2 s with the pad into the wall).
+
+Second readers found five real breaks before the merges (perf4 guard delay, camera2 rev display, the roadblock's parked
+car, a stale drift cash check, the free race's old pay rule); all repaired.
+
+CI on c49bda21d (run 49522772126): 12 failing checks, all from the 240 km/h starter that directive #055 ordered, except the
+wall crawl above, which was real. The checks now pin the ordered pace. CI on 6a1aa1a68: run 49528833188, started 11:24 UTC.
+
+App Store Connect: five product drafts (names, EN/TR texts, review notes, 175 countries). Prices and the review screenshot
+are missing; nothing was submitted. Apple's questions on build 54 have a new answer text for build 63
+(docs/store/APP_REVIEW_REPLY_2026-12-15.md). TestFlight: ios-release-3 = run 62 (aa509e95d), ios-release-4 = run 63
+(6a1aa1a68), both building at the time of writing.
+
+Known and open: the first-launch look of the new effects, camera and police (nobody has seen a frame), phone memory with
+menus held, the Titan's launch time after its new top speed, the orange ring seen in a nitro frame (cause not found),
+civilian body shells, a menu-idle prebuild of the starter's meshes.
+
 ## Session 2026-12-15 (local PC, RTX 5060 Ti, and GitHub CI): the owner's first real iPhone play (branch production/quality-2026-12-15)
 
 The owner played TestFlight 1.0 (54) on his iPhone 16 at about 02:50 TRT: stutter, crashes, slow menus, a long start, a

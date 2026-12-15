@@ -67,8 +67,8 @@ Each step closes on its acceptance line in the research file, not on this list.
   the surface pass on all eleven cars, facade depth. A hero render may serve icon, splash and posts only;
   store screenshots show the app in use.
 - No comparison sheet against the Ferrari card. Before/after sheets compare this game with itself.
-- Price decided 2026-12-07: 1.0 free with no in-app purchases and no ads; 1.1 adds a cosmetic shop (see "After
-  1.0"). Still open before store text: the design rule against real cities next to the shipped Istanbul landmarks.
+- Price: 1.0 is a free download with five optional one-time packs and no ads (owner, 2026-12-15, replaces the decision of
+  2026-12-07 to sell nothing before 1.1). Still open before store text: the design rule against real cities next to the shipped Istanbul landmarks.
 - Not covered by any step and needed for the goal: an audience (only the owner can bring it), sound judged by
   ear, first launch time on Metal, an iPad run, crash breadcrumbs readable without a Mac.
 

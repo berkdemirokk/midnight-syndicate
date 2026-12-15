@@ -4,8 +4,10 @@ Owner, 2026-12-15: "para kazanmalıyız unutma fiyatlandırma koymalıyız". The
 one-time packs (non-consumable), with no ads, no currency, no random reward and no subscription (owner decision of
 2026-12-07, ROADMAP.md "After 1.0"). Code: `game/store/`, contents in `game/store/iap_catalog.gd`.
 
-Checked in App Store Connect on 2026-12-15 (read only): the Paid Apps Agreement, the bank account and the tax forms are
-active; no in-app purchase exists yet. Apple: the first in-app purchase must be submitted together with an app version.
+App Store Connect, 2026-12-15: the Paid Apps Agreement, the bank account and the tax forms are active. The five products
+exist as drafts ("Prepare for Submission") with the names, descriptions (English and Turkish) and review notes below, all
+175 countries, Family Sharing off. **Missing on each: the price and the review screenshot.** Nothing was submitted. Apple:
+the first in-app purchase must be submitted together with an app version.
 
 **Prices are a proposal until the owner says yes.** Base storefront: United States (USD); Apple sets the other currencies.
 
@@ -40,11 +42,12 @@ screen. Every car can also be earned by racing; nothing paid is random.
 
 ## What each step needs
 
-1. The owner's yes to the price list.
-2. The five products in App Store Connect, with the names, texts and prices above.
-3. A TestFlight build with the StoreKit plugin (every `ios-release-N` tag since 4b4b25124).
+1. The owner's yes to the price list. Open.
+2. The prices in App Store Connect. A test build shows a product only once it has a price, up to one hour later.
+3. A TestFlight build with the StoreKit plugin: build 62 (first one with the shop) and build 63 (`ios-release-4`, all lanes).
 4. On the owner's iPhone: STORE shows five prices, one purchase (TestFlight purchases are free), RESTORE PURCHASES, and a
    screenshot of the STORE screen for Apple's review. **NOT RUN**: no purchase has ever been made on a device.
 5. The store texts and the public privacy and support pages changed at the same time as the build (they say "no in-app
-   purchases" today). The `pages` branch changes only with the owner's yes.
+   purchases" today). Ready on the local branch `pages-iap-2026-12-15` (abfc9c900); the `pages` branch changes only with
+   the owner's yes.
 6. Version and products submitted together.
