@@ -139,3 +139,39 @@ func test_each_istanbul_track_uses_one_shared_walker_pool() -> void:
 		check(track.has_node("PavementCrowd") or track.has_node("Crowd") or track.has_node("Boulevard"), district + " supplies a spectator source")
 		track.free()
 	check(CrowdWalkers.COUNT["low"] == 2 and CrowdWalkers.COUNT["medium"] == 6 and CrowdWalkers.COUNT["high"] == 10, "unchanged walker budgets")
+
+
+func test_galata_spectators_clear_parked_cars() -> void:
+	# Recreate the Galata
+	# bend overlap in car space, then rotate the sedan across the world axes.
+	var crowd := PavementCrowd.new()
+	var car := Transform3D(Basis(Vector3.UP, 0.72), Vector3(99.045, -0.016, -273.934))
+	var sedan := AABB(Vector3(-0.95, 0.0, -2.342), Vector3(1.9, 1.45, 4.682))
+	var clear := car * Vector3(1.5, 0.16, 0.0)
+	crowd.people = [
+		{"pos": car * Vector3(-0.522, 0.166, 1.379)},
+		{"pos": car * Vector3(1.37, 0.16, 0.0)},
+		{"pos": car * Vector3(0.0, 0.16, -2.6)},
+		{"pos": clear},
+	]
+	crowd._filter_parked([car.affine_inverse()], sedan)
+	check(crowd.people.size() == 1 and crowd.people[0].pos == clear, "only the spectator beside the rotated parking bay should remain")
+	crowd.free()
+
+
+func test_galata_parked_footprints_survive_headless_build() -> void:
+	var track := (load("res://world/istanbul_galata/istanbul_galata.tscn") as PackedScene).instantiate() as CityBuilder
+	add(track)
+	await frames(12)
+	var crowd := track.get_node("PavementCrowd") as PavementCrowd
+	check(track.parked_inverse.size() > 0 and crowd.people.size() > 100, "Galata has parked vehicles and a live crowd")
+	var overlaps := 0
+	var box := track.parked_bounds.grow(0.46)
+	for person: Dictionary in crowd.people:
+		for inv in track.parked_inverse:
+			if box.has_point(inv * (person.pos + Vector3.UP * 0.6)):
+				overlaps += 1
+	metric("parked_overlaps", overlaps)
+	metric("spectators", crowd.people.size())
+	check(overlaps == 0, "spectators clear real parking bays")
+	await cleanup([track])

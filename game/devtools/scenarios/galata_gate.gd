@@ -11,6 +11,8 @@ const TRACK: String = "res://world/istanbul_galata/istanbul_galata.tscn"
 const SETTLE_FRAMES: int = 40
 const EYE_M: float = 1.4
 const VIEWS: Array[Dictionary] = [
+	{"name": "bend", "s": 84.0, "yaw": 0.0, "pitch": 1.0},
+	{"name": "return_bend", "s": 1410.0, "yaw": 0.0, "pitch": 1.0},
 	{"name": "quay", "s": 330.0, "yaw": 0.0, "pitch": 4.0},
 	{"name": "bank_street", "s": 640.0, "yaw": 0.0, "pitch": 6.0},
 	{"name": "tower_approach", "s": 960.0, "yaw": 0.0, "pitch": 12.0},

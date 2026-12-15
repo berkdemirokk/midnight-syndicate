@@ -24,6 +24,37 @@ func test_garage_touch_targets_at_least_88px() -> void:
 	check(GarageHud.TOUCH_H >= 88.0, "garage BUY and carousel buttons are at least 88 px tall")
 
 
+func test_rival_names_fit_without_partial_surnames() -> void:
+	check(RaceHUD._compact_name("Ilse Cross", 7) == "Ilse", "avoid sliced surnames")
+	check(RaceHUD._compact_name("Ilse Cross", 12) == "Ilse Cross", "retain full names when they fit")
+	check(RaceHUD._compact_name("Alexandra", 7) == "Alexan…", "mark a shortened single name")
+
+
+func test_route_preview_wraps_and_grows_with_speed() -> void:
+	var mm := MiniMap.new()
+	var loop := PackedVector2Array()
+	for i in 100:
+		loop.append(Vector2.RIGHT.rotated(TAU * i / 100.0) * 240.0)
+	mm.set_track(loop)
+	mm.set_dot_count(1)
+	mm.set_dot(0, 0.98, true)
+	var slow := HudTris.new()
+	mm.paint_lines(slow, Vector2.ZERO)
+	var slow_count := slow.colors.count(MSTheme.ACCENT)
+	check(slow_count > 0, "upcoming road is visible")
+	mm.speed_kmh = 180.0
+	var fast := HudTris.new()
+	mm.paint_lines(fast, Vector2.ZERO)
+	check(fast.colors.count(MSTheme.ACCENT) > slow_count, "higher speed shows more of the route")
+	var wrapped := false
+	for i in fast.colors.size():
+		if fast.colors[i] == MSTheme.ACCENT:
+			wrapped = wrapped or fast.points[i].y > 10.0
+			check(fast.points[i].x > 0.0, "opposite side of the circuit stays neutral")
+	check(wrapped, "highlight continues across the finish line")
+	check(slow.indices.size() == fast.indices.size(), "highlight uses the existing triangles")
+
+
 func test_minimap_hides_eliminated_rival() -> void:
 	var mm: RefCounted = MiniMapScript.new()
 	mm.set_dot_count(2)

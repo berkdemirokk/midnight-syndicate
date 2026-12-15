@@ -250,8 +250,15 @@ static func build_relief(face: SurfaceTool, stone_st: SurfaceTool, xf: Transform
 		var bx: float = bs * (hw - 0.14)
 		var by: float = shop_top + BLADE_Y0
 		var bc := Color(float(blade_row) / SIGN_ROW_DIV, 0.0, 0.0, BLADE_ALPHA)
-		if stone_st != null:  # the iron arm that carries it
-			_box(stone_st, xf, Vector3(bx - 0.03, by + BLADE_M, -BLADE_OFF - BLADE_M), Vector3(bx + 0.03, by + BLADE_M + 0.07, 0.0), METALS[0], [false, true, true, false, false, false])
+		if stone_st != null:
+			# A two-sided strip vanished when seen from the road below. Close the
+			# underside and brace the exposed span between wall and hanging board.
+			var mount := xf.translated_local(Vector3(bx, by + BLADE_M, 0.0))
+			var iron: Color = METALS[0]
+			_box(stone_st, mount, Vector3(-0.045, 0.0, -BLADE_OFF - BLADE_M), Vector3(0.045, 0.09, 0.03), iron, [true, true, true, true, true, false])
+			_box(stone_st, mount, Vector3(-0.09, -0.68, -0.055), Vector3(0.09, 0.16, 0.04), iron, [true, true, true, true, true, false])
+			var brace := mount.translated_local(Vector3(0.0, -0.58, 0.0)).rotated_local(Vector3.RIGHT, PI / 4.0)
+			_box(stone_st, brace, Vector3(-0.035, -0.035, -0.87), Vector3(0.035, 0.035, 0.0), iron, [false, true, true, true, true, false])
 		for s: float in [1.0, -1.0]:  # two boards back to back: the name reads the right way round from both directions
 			var x: float = bx + s * 0.02
 			var zn: float = -BLADE_OFF if s > 0.0 else -BLADE_OFF - BLADE_M  # the board's left edge as its reader sees it

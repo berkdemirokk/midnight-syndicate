@@ -45,7 +45,21 @@ func _go() -> void:
 	if track == null or track.length <= 0.0:
 		return
 	await _place(track)  # a spread load gives frames back along the lap (helper_pause_physics); a plain one never suspends
+	if track is CityBuilder and not track.parked_inverse.is_empty():
+		_filter_parked(track.parked_inverse, track.parked_bounds)
 	_build(track)
+
+
+# Filter after placement to preserve the seeded layout along the rest of the route.
+func _filter_parked(to_car: Array[Transform3D], bounds: AABB) -> void:
+	# Half of a 0.875 m card at its largest scale (1.06), including turns.
+	bounds = bounds.grow(0.47)
+	for i in range(people.size() - 1, -1, -1):
+		var knee: Vector3 = people[i].pos + Vector3.UP * 0.6
+		for inv: Transform3D in to_car:
+			if bounds.has_point(inv * knee):
+				people.remove_at(i)
+				break
 
 
 func _place(track: Track) -> void:

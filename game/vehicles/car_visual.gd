@@ -21,8 +21,10 @@ const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
 const BRAKE_HALO: float = 3.2  ## braking: the tail halo burns this much more on top of its running level
 const STATIC_SAG_M: float = 0.05  ## fallback when a car has no spec: its own weight compresses the springs about this much (measured 0.046-0.058 on the starter)
+const ARCH_TRAVEL_M: float = 0.032  ## Combined pitch and roll travel at the most compressed corner.
+const ARCH_LIMIT_M: float = 0.044  ## Reserve 12 mm more for suspension movement before lifting the shell.
 const PITCH_GAIN: float = 1.25  ## dive and squat are the cue on a rear-view camera: pitch reads stronger than roll
-const PITCH_CAP_RAD: float = 0.0873  ## 5 deg soft cap of the pitch; the body pivots against fixed wheels (about 11 cm at an axle), so no more until the arch gap is measured
+const PITCH_CAP_RAD: float = 0.0873  ## Soft spring target, constrained by the wheel arches before rendering.
 const TILT_MASS_REF_KG: float = 1320.0  ## the starter: tilt scale 1.0
 const TILT_MASS_EXP: float = 0.8
 const TILT_MASS_MIN: float = 0.75
@@ -67,6 +69,7 @@ var _curr_steer: float = 0.0
 var _prev_vel: Vector3 = Vector3.ZERO
 var _accel_local: Vector3 = Vector3.ZERO  ## m/s^2 in car space, x right, z backward
 var _compression: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _wheel_rest_y: Array[float] = []
 var _pitch: float = 0.0
 var _roll: float = 0.0
 var _pitch_v: float = 0.0
@@ -158,7 +161,9 @@ func _seat_model_on_suspension() -> void:
 			continue
 		var radius: float = _car.spec.wheel_radius_front if i < FRONT_COUNT else _car.spec.wheel_radius_rear
 		model_y += _chain(_wheels[i]).origin.y
-		phys_y += _car.spec.mount_height - _car.spec.suspension_rest + radius + static_sag_m(_car.spec)
+		var rest_y := _car.spec.mount_height - _car.spec.suspension_rest + radius + static_sag_m(_car.spec)
+		phys_y += rest_y
+		_wheel_rest_y.append(rest_y)
 		n += 1
 	if n == 0:
 		return
@@ -226,13 +231,13 @@ func _process(delta: float) -> void:
 	if _car == null:
 		return
 	var f: float = Engine.get_physics_interpolation_fraction()
-	_update_tilt(delta)
+	_update_tilt(delta, f)
 	_place_wheels(f)
 	_update_lights(delta)
 	_update_living_parts(delta)
 
 
-func _update_tilt(delta: float) -> void:
+func _update_tilt(delta: float, f: float = 1.0) -> void:
 	var per_accel: float = tilt_per_accel * (tilt_mass_scale(_car.spec.mass_kg) if _car.spec != null else 1.0)
 	var ax: float = -_accel_local.z * per_accel * PITCH_GAIN  # braking (negative forward accel) dips the nose
 	var ay: float = -_accel_local.x * per_accel  # the body leans away from the centre of a turn
@@ -255,7 +260,32 @@ func _update_tilt(delta: float) -> void:
 	_pitch = clampf(_pitch + _pitch_v * dt, -PITCH_CAP_RAD * 1.2, PITCH_CAP_RAD * 1.2)
 	_roll = clampf(_roll + _roll_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
 	if _tilt_node != null:
-		_tilt_node.transform = Transform3D(Basis.from_euler(Vector3(_pitch, 0.0, _roll)) * _tilt_rest.basis, _tilt_rest.origin)
+		_tilt_node.transform = _body_pose(f)
+
+
+## Wheels stay on their physical contacts. Limit the extra artistic lean by axle reach,
+## then let the shell rise if a bump pushes a wheel farther into the arch.
+func _body_pose(f: float) -> Transform3D:
+	var lean := Vector3(_pitch, 0.0, _roll)
+	var pose := _tilt_rest
+	var lift := 0.0
+	if _wheel_rest_y.size() == WHEEL_COUNT:
+		var reach := 0.0
+		var compression := 0.0
+		for i: int in WHEEL_COUNT:
+			var p := _prev_pos[i].lerp(_curr_pos[i], f)
+			var dip := _pitch * p.z - _roll * p.x
+			reach = maxf(reach, absf(dip))
+			compression = maxf(compression, p.y - _wheel_rest_y[i])
+		if reach > 0.00001:
+			lean *= soft_clamp(reach, ARCH_TRAVEL_M) / reach
+		if compression > ARCH_LIMIT_M - ARCH_TRAVEL_M:
+			for i: int in WHEEL_COUNT:
+				var p := _prev_pos[i].lerp(_curr_pos[i], f)
+				lift = maxf(lift, p.y - _wheel_rest_y[i] + lean.x * p.z - lean.z * p.x - ARCH_LIMIT_M)
+	pose.basis = Basis.from_euler(lean) * _tilt_rest.basis
+	pose.origin.y += lift
+	return pose
 
 
 func _place_wheels(f: float) -> void:

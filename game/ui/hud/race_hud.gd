@@ -1184,8 +1184,15 @@ func _refresh_position() -> void:
 func _passer_name(pos: int) -> String:
 	var rows: Array = _standings()
 	if pos >= 2 and pos - 2 < rows.size():
-		return str(rows[pos - 2]["name"]).left(LB_NAME_CHARS).to_upper()
+		return _compact_name(str(rows[pos - 2]["name"]), LB_NAME_CHARS).to_upper()
 	return I18n.t("hud.rival").to_upper()
+
+
+static func _compact_name(full: String, limit: int) -> String:
+	if full.length() <= limit:
+		return full
+	var first := full.get_slice(" ", 0)
+	return first if first.length() <= limit else first.left(limit - 1) + "…"
 
 
 ## A close pass (RaceScene). The words wait NEAR_MISS_WAIT_S: passing a rival this close mostly wins a place too.
@@ -1291,7 +1298,7 @@ func _refresh_leaderboard() -> void:
 		var diff: float = float(row["distance"]) - my_d
 		# M1: a rival row says AHEAD or BEHIND in words, not only by the sign of its gap.
 		var tagged: bool = not mine and not out
-		_lb_name[i].set_text(shown_name.left(GAP_NAME_CHARS if tagged else LB_NAME_CHARS))
+		_lb_name[i].set_text(_compact_name(shown_name, GAP_NAME_CHARS if tagged else LB_NAME_CHARS))
 		var gap_s: String = "0.00" if mine else _gap_text(diff, v)
 		if tagged:
 			gap_s = "%s %s" % [I18n.t("hud.gap_ahead") if diff > 0.0 else I18n.t("hud.gap_behind"), gap_s.substr(1)]
@@ -1313,6 +1320,7 @@ static func _gap_text(ahead_m: float, speed_ms: float) -> String:
 ## Heading up minimap: the player's forward direction on the map plane, and every rival's lap progress.
 func _refresh_minimap() -> void:
 	var fwd: Vector3 = -(_car.global_transform.basis.z if _car.is_inside_tree() else _car.transform.basis.z)
+	_minimap.speed_kmh = _car.speed_kmh
 	_minimap.set_forward(Vector2(fwd.x, fwd.z))
 	_minimap.set_dot(0, _map_start + _race.get_lap_progress(_car), true)
 	for i: int in _rivals.size():

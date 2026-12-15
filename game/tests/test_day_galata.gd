@@ -74,8 +74,24 @@ func test_barriers_clear_the_kerb_and_collide() -> void:
 	add(props)
 	var rows := _row()
 	props.setup(rows, "night", false)
-	var bounds: AABB = GalataDecor._mesh_of(GalataProps.DIR + "galata_barrier_chevron.glb").get_aabb()
-	var face_m: float = props.barrier_offset_m - bounds.end.z
+	var mesh := GalataDecor._mesh_of(GalataProps.DIR + "galata_barrier_chevron.glb")
+	var bounds := mesh.get_aabb()
+	check(is_zero_approx(bounds.position.y), "barrier base is grounded")
+	var board: PackedVector3Array = mesh.surface_get_arrays(1)[Mesh.ARRAY_VERTEX]
+	var arrows: PackedVector3Array = mesh.surface_get_arrays(2)[Mesh.ARRAY_VERTEX]
+	var depth := 0.0
+	for p in board:
+		depth = maxf(depth, absf(p.z))
+	for p in arrows:
+		check(absf(p.z) > depth, "chevrons remain outside the black board")
+	var count := 0
+	for cell: Dictionary in props._cells.values():
+		for xf: Transform3D in cell.get("galata_barrier_chevron", []):
+			count += 1
+			check(xf.basis.y.is_equal_approx(Vector3.UP), "both kerbs keep signs upright")
+	metric("bend_boards", count)
+	check(count > 0 and count < 60, "signs limited to bends")
+	var face_m: float = props.barrier_offset_m - bounds.end.x * sin(GalataProps.BOARD_YAW) - bounds.end.z * cos(GalataProps.BOARD_YAW)
 	check(face_m >= 7.5, "road-facing barrier face %.2f m from centre line, at least 0.5 m outside the 7.0 m kerb" % face_m)
 	var bodies: int = props.find_children("BarrierColliders_*", "StaticBody3D", false, false).size()
 	check(bodies > 0, "barrier colliders built (%d cell bodies)" % bodies)

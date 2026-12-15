@@ -4,7 +4,8 @@ extends Node3D
 ## spinning and steering (CarVisual, get_wheel_nodes, tests); only their own drawing is switched off. A pose copy of
 ## them is drawn instead:
 ##  - rims, brake discs and calipers of all eight parts: ONE skinned mesh (one bone per part, one surface per material),
-##  - tyres: one MultiMesh per group of equal tyres (an opposite-side tyre is the leader turned 180 degrees about Y,
+##  - frame-posed LOD0: individual tyre meshes follow the rims in the same frame, even on kerb strikes.
+##  - other tyres: one MultiMesh per group of equal tyres (an opposite-side tyre is the leader turned 180 degrees about Y,
 ##    so no negative determinant and no flipped winding). Tyres stay out of the skinned mesh because their material
 ##    projects the tyre picture in the mesh's own space (triplanar), which skinning would move into car space.
 ## build() returns null and changes nothing when a part is not a plain triangle ArrayMesh (the car then draws as before).
@@ -30,6 +31,7 @@ var _index: int = 0
 var _bone_nodes: Array[Node3D] = []
 var _rests: Array[Transform3D] = []  ## each part's authored pose in batch space: the skinned vertices are baked there, so the mesh bounds are the car's
 var _skeleton: Skeleton3D
+var _tyre_parts: Array[Array] = []  ## [wheel source, tyre draw] for frame-posed LOD0
 var _tyre_groups: Array[Dictionary] = []  ## {mm: MultiMeshInstance3D, nodes: Array[Node3D], pre: Array[Transform3D], last: Array[Transform3D] written}
 var _last_bones: Array[Transform3D] = []  ## the poses last written to the bones
 
@@ -72,7 +74,20 @@ static func build(lod: CarLod, lod0: Node3D, lod_index: int, wheel_names: Packed
 	if not rig_entries.is_empty() and not batch._build_rig(rig_entries):
 		batch.free()
 		return null
-	batch._build_tyres(tyre_surfaces)
+	# CarVisual already interpolates the wheel. Another tick of MultiMesh interpolation
+	# leaves the tyre crossing the spokes on sharp bumps. Keep the rim rig batched.
+	if not lod.is_physics_interpolated() and lod_index == 0:
+		for e: Array in tyre_surfaces:
+			var source := e[0] as MeshInstance3D
+			var tyre := MeshInstance3D.new()
+			tyre.name = "tyre_" + source.name
+			tyre.mesh = _tyre_of(source, e[1])["mesh"]
+			tyre.material_override = source.get_active_material(e[1])
+			tyre.layers = source.layers
+			batch.add_child(tyre)
+			batch._tyre_parts.append([source, tyre])
+	else:
+		batch._build_tyres(tyre_surfaces)
 	batch._sync()  # valid poses and bounds from the first frame on
 	for mi: MeshInstance3D in parts:
 		mi.visible = false
@@ -97,7 +112,7 @@ func _process(_delta: float) -> void:
 	_sync_bones()
 
 
-## Tyre instances are written on the physics tick only: with physics interpolation on, a MultiMesh written from
+## Interpolated tyre instances are written on the physics tick only: with physics interpolation on, a MultiMesh written from
 ## _process feeds the interpolated instance buffer out of step ("MultiMesh interpolation is being triggered from
 ## outside physics process"), and a High night race segfaulted right after that warning (Taksim lane, 2026-12-08).
 func _physics_process(_delta: float) -> void:
@@ -120,6 +135,8 @@ func _sync() -> void:
 
 func _sync_bones() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
+	for e: Array in _tyre_parts:
+		(e[1] as MeshInstance3D).transform = inv * (e[0] as MeshInstance3D).global_transform
 	for i: int in (_bone_nodes.size() if _skeleton != null else 0):
 		var xf: Transform3D = inv * _bone_nodes[i].global_transform
 		if i >= _last_bones.size():
@@ -331,7 +348,7 @@ func _build_tyres(surfaces: Array[Array]) -> void:
 	for g: Dictionary in leaders:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "tyres_%d" % _tyre_groups.size()
-		mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON  # posed on the tick, unlike the rest of the car (CarVisual.setup turns it off there)
+		mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.physics_interpolation_quality = MultiMesh.INTERP_QUALITY_HIGH  # the fast blend shrinks a tyre that turns 90 to 160 degrees a tick into its rim

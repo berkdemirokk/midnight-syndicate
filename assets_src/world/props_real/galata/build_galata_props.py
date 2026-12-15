@@ -162,12 +162,19 @@ def build_barrier():
     board = mat("M_Chevron_Black", (0.04, 0.04, 0.04), 0.5)
     yellow = mat("M_Chevron_Yellow", (0.95, 0.72, 0.08), 0.45)
     b = Build("galata_barrier_chevron", [white, board, yellow])
-    # 1.0 m tall, 1.5 m long concrete barrier, one body box, plus a chevron board on top
-    b.box((0, 0.0, 0.42), (0.75, 0.22, 0.42), 0)
-    b.box((0, -0.23, 1.0), (0.7, 0.02, 0.22), 1)  # board
-    for i in range(3):  # yellow chevrons on the board face
-        x = -0.33 + i * 0.33
-        b.quad([(x - 0.1, -0.245, 0.92), (x, -0.245, 1.0), (x + 0.1, -0.245, 1.0), (x, -0.245, 0.9)], 2, two_sided=False)
+    # box() takes full dimensions. Both faces point along local +X, the race direction.
+    b.box((0, 0, 0.30), (1.56, 0.38, 0.60), 0)
+    b.box((0, 0, 0.92), (1.52, 0.18, 0.68), 1)
+    for face in (-1, 1):
+        y = face * 0.096
+        for x in (-0.48, 0, 0.48):
+            for half in (-1, 1):
+                edge = 0.92 + half * 0.26
+                pts = [(x - 0.21, y, edge), (x - 0.01, y, edge),
+                       (x + 0.21, y, 0.92), (x + 0.01, y, 0.92)]
+                if face != half:
+                    pts.reverse()
+                b.quad(pts, 2, two_sided=False)
     export(b.finish())
 
 

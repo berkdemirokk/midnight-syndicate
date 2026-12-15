@@ -21,6 +21,8 @@ static var ARROW_OUTLINE_COL: Color = Color(0.0, 0.0, 0.0, 0.75)
 
 static var _disc: ImageTexture = null
 
+var speed_kmh: float = 0.0
+var _lap_m: float = 0.0
 var radius_px: float = 116.0
 var line_px: float = 4.0
 var rival_radius_px: float = 5.0
@@ -62,6 +64,7 @@ func set_track(points: PackedVector2Array) -> void:
 	if total > 0.0:
 		for i: int in _cum.size():
 			_cum[i] /= total
+	_lap_m = total / s if s > 0.0 else 0.0
 	_rot.resize(_local.size())
 	set_forward(Vector2(0.0, -1.0))
 
@@ -122,11 +125,19 @@ func paint_lines(t: HudTris, centre: Vector2) -> void:
 	if _rot.size() < 2:
 		return
 	var pts := PackedVector2Array()
+	var ahead := PackedVector2Array()
+	var player := _dot_player.find(1)
+	# At speed show about four seconds of road. Keep the arrow from hiding the route on long circuits.
+	var span := clampf((speed_kmh / 3.6) * 4.0 / maxf(_lap_m, 1.0), 0.075, 0.16)
 	for i: int in range(1, _rot.size()):
 		var chord: Vector2 = (_rot[i] - _rot[i - 1]).normalized() * 0.75
-		pts.append(centre + _rot[i - 1] - chord)
-		pts.append(centre + _rot[i] + chord)
-	t.multiline(pts, TRACK_COL, line_px, true)  # opaque: translucent segments bead where they meet
+		var mid := 0.5 * (_cum[i - 1] + _cum[i])
+		var lit := player >= 0 and fposmod(mid - _dot_t[player], 1.0) < span
+		var path := ahead if lit else pts
+		path.append(centre + _rot[i - 1] - chord)
+		path.append(centre + _rot[i] + chord)
+	t.multiline(pts, TRACK_COL, line_px, true)
+	t.multiline(ahead, MSTheme.ACCENT, line_px * 1.7, true)
 
 
 func paint_dots(c: CanvasItem, centre: Vector2) -> void:

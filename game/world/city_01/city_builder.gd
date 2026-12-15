@@ -269,6 +269,9 @@ var light_volumes_hard: Array = []  ## the same without prop MultiMeshes (soft v
 var load_time_ms: float = 0.0
 
 var _geo: Node3D
+# Render-only parked cars have no physics bodies. Keep the same bounds for spectator placement on all renderers.
+var parked_bounds: AABB
+var parked_inverse: Array[Transform3D] = []
 var _lighting: Node3D
 var _checkpoints: Node3D
 var _grid_root: Node3D
@@ -2233,6 +2236,8 @@ func _build_parked_cars(lap: float) -> void:
 	var per_colour: Array = []
 	for c: int in colours.size():
 		per_colour.append([])
+	parked_bounds = lods[0]["aabb"]
+	parked_inverse.clear()
 	var body_xfs: Array[Transform3D] = []
 	for k: int in count:
 		var pick: Dictionary = found[(k * found.size()) / count]
@@ -2242,6 +2247,7 @@ func _build_parked_cars(lap: float) -> void:
 		if rng.randf() < 0.5:
 			model = place
 		body_xfs.append(model)
+		parked_inverse.append((_geo.global_transform * model).affine_inverse())
 		(per_colour[rng.randi_range(0, colours.size() - 1)] as Array).append(model)
 	# Cars are grouped into cells of parked_cell_m with the node at the cell centre, so each group can
 	# be culled by distance (one MultiMesh over the whole city was drawn everywhere: 90 cars x 6.8k

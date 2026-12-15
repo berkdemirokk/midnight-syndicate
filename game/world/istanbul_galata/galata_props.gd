@@ -3,7 +3,7 @@ extends Node3D
 ## Street dressing of the Karakoy - Galata climb (assets/world/props_real/galata/, built by
 ## assets_src/world/props_real/galata/build_galata_props.py): period wall lanterns with warm glass beside the doors (their
 ## glass glows at sunset and night only), climbing ivy and bougainvillea cards beside the lanterns and up the taller party
-## walls, fabric awnings over the shopfronts, and chevron race barriers along both kerbs of the climb. Houses come from the
+## walls, fabric awnings over the shopfronts, and chevron race barriers on the outside of bends. Houses come from the
 ## photo-row shop list and heights as GalataDecor, seeded per house; one MultiMesh per kind and 140 m cell with a visibility
 ## range. Low keeps lanterns, barriers and the wall bougainvillea (one MultiMesh per cell: the concept's blossom on the
 ## fronts near the camera for about two draws); High adds the awnings and the ivy cards at the doors.
@@ -17,7 +17,8 @@ const GROUND_FLOOR_M: float = 4.2
 const FLOOR_M: float = 3.2
 const AWNING_W_M: float = 2.0  ## the asset is 2.0 m wide
 const VINE_SCALE: float = 1.6
-const BARRIER_EVERY_SAMPLES: int = 12  ## centreline samples are 2 m apart: a barrier every 24 m
+const BOARD_YAW := 0.62
+const BARRIER_EVERY_SAMPLES: int = 5  ## one sign every 10 m through a tight bend
 const BARRIER_KERB_M: float = 7.0  ## kerbs are 7 m from the centre line
 const BARRIER_CLEAR_M: float = 0.5  ## the road-facing face of a barrier stands at least this far outside the kerb
 const BLOSSOM: String = "blossom_wall"  ## kind: Greenery's judas photo card flattened onto the front
@@ -93,14 +94,13 @@ static func _painted_lamp(shop: Dictionary) -> Array:
 	return houses[i] if i >= 0 and i < houses.size() else []
 
 
-## Chevron barriers on both kerbs: the board faces the road, the long side follows the centre line tangent.
+## Follow the turn with signs on its outside edge. Both faces have arrows pointing along the lap.
 func _place_barriers() -> void:
 	var mesh: Mesh = GalataDecor._mesh_of(DIR + "galata_barrier_chevron.glb")
 	if mesh == null:
 		return
 	var bounds: AABB = mesh.get_aabb()
-	# local +Z is the board face (toward the road): the origin sits the face's own depth further out than kerb + clearance
-	barrier_offset_m = BARRIER_KERB_M + BARRIER_CLEAR_M + bounds.end.z
+	barrier_offset_m = BARRIER_KERB_M + BARRIER_CLEAR_M + bounds.end.x * sin(BOARD_YAW) + bounds.end.z * cos(BOARD_YAW)
 	_box_size = bounds.size
 	var centre: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))
 	var samples: Array = centre["samples"]
@@ -111,17 +111,21 @@ func _place_barriers() -> void:
 		var r: Array = s["right"]
 		var tangent := Vector3(float(t[0]), 0.0, float(t[2])).normalized()
 		var right := Vector3(float(r[0]), 0.0, float(r[2])).normalized()
-		for side: float in [-1.0, 1.0]:
-			var at := Vector3(float(p[0]), float(p[1]), float(p[2])) + right * side * barrier_offset_m
-			var z: Vector3 = -right * side  # local +Z is the board face: toward the road centre
-			var y: Vector3 = z.cross(tangent)
-			var basis := Basis(tangent, y, z)
-			_put_world("galata_barrier_chevron", Transform3D(basis, at))
-			var box_at: Vector3 = at + basis * bounds.get_center()
-			var cell := Vector2i(floori(box_at.x / CELL_M), floori(box_at.z / CELL_M))
-			if not _boxes.has(cell):
-				_boxes[cell] = []
-			(_boxes[cell] as Array).append(Transform3D(basis, box_at))
+		var before: Array = samples[posmod(i - 6, samples.size())]["tangent"]
+		var after: Array = samples[(i + 6) % samples.size()]["tangent"]
+		var turn := Vector2(before[0], before[2]).angle_to(Vector2(after[0], after[2]))
+		if absf(turn) < deg_to_rad(11.0):
+			continue
+		var side := -signf(turn)
+		var at := Vector3(float(p[0]), float(p[1]) + 0.15, float(p[2])) + right * side * barrier_offset_m
+		var basis := Basis(tangent, Vector3.UP, right).rotated(Vector3.UP, side * BOARD_YAW)
+		_put_world("galata_barrier_chevron", Transform3D(basis, at))
+		var box_at: Vector3 = at + basis * bounds.get_center()
+		var cell := Vector2i(floori(box_at.x / CELL_M), floori(box_at.z / CELL_M))
+		if not _boxes.has(cell):
+			_boxes[cell] = []
+		(_boxes[cell] as Array).append(Transform3D(basis, box_at))
+
 
 
 func _put(kind: String, xf: Transform3D, face: Basis, local: Vector3, scale: Vector3) -> void:
@@ -192,7 +196,8 @@ func _build(low_preset: bool, time_of_day_id: String) -> void:
 				mmi.material_override = _blossom_material()
 			mmi.position = centre
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.custom_aabb = AABB(Vector3(-CELL_M, -2.0, -CELL_M), Vector3(2.0 * CELL_M, 50.0, 2.0 * CELL_M))
+			if kind != "galata_barrier_chevron":  # sparse boards use their own bounds for distance culling
+				mmi.custom_aabb = AABB(Vector3(-CELL_M, -2.0, -CELL_M), Vector3(2.0 * CELL_M, 50.0, 2.0 * CELL_M))
 			mmi.visibility_range_end = RANGE_LOW_M if low_preset else RANGE_HIGH_M
 			mmi.visibility_range_end_margin = 12.0
 			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF

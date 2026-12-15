@@ -25,6 +25,7 @@ static func dress(world: Node, track: Track, time_of_day_id: String, night: bool
 	far.with_bridge = false
 	world.add_child(far)
 	far.setup(track, time_of_day_id)
+	_add_headland(world, night)
 	if time_of_day_id == "day":
 		_add_gulls(world)
 	if await _gap(world, spread):
@@ -389,3 +390,59 @@ static func _add_trees(tower: Node3D, species: String, xforms: Array[Transform3D
 	if species == "plane":
 		mmi.material_override = Greenery.tinted_photo_material(species, Greenery.PLANE_TINT_GALATA)
 	tower.add_child(mmi)
+
+
+## The coast photo runs parallel to the quay, leaving open sky straight ahead.
+## Return a built-up headland across that sightline. The ferry runs at x=470
+## as far as z=520. Our waterfront stays beyond z=590 on its course.
+static func _add_headland(world: Node, night: bool) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 34511
+	var block := BoxMesh.new()
+	block.size = Vector3.ONE
+	var walls := block.surface_get_arrays(0)
+	var offset := 0
+	var palette := [Color("a19283"), Color("847675"), Color("b49d88"), Color("736f6c"), Color("797c7b")]
+	for row in 3:
+		for i in 44:
+			var x := 225.0 + i * 14.0 + rng.randf_range(-3.0, 3.0)
+			var z := 610.0 - maxf(0.0, x - 550.0) * 1.25 + row * 26.0 + rng.randf_range(-5.0, 5.0)
+			var hill := exp(-pow((x - 675.0) / 116.0, 2.0)) + 0.5 * exp(-pow((x - 390.0) / 75.0, 2.0))
+			var height := rng.randf_range(9.0, 22.0) + row * (6.0 + 21.0 * hill)
+			var scale := Vector3(rng.randf_range(15.0, 21.0), height + 5.0, 28.0)
+			var xf := Transform3D(Basis.from_scale(scale), Vector3(x, (height - 5.0) * 0.5, z))
+			offset = _shore_part(st, offset, walls, xf, palette[rng.randi_range(0, palette.size() - 1)])
+	# Original Istanbul kit, assets_src/world/kit_landmarks/build_mosque_v2.py.
+	var dome := GalataDecor._mesh_of("res://assets/world/kits/landmarks/landmark_mosque_v2_lod2.glb")
+	var crest := Transform3D(Basis(Vector3.UP, -2.75).scaled(Vector3.ONE * 1.75), Vector3(675, 52, 508))
+	for surface in dome.get_surface_count():
+		var mat := dome.surface_get_material(surface) as BaseMaterial3D
+		offset = _shore_part(st, offset, dome.surface_get_arrays(surface), crest, (mat.albedo_color if mat else Color.GRAY).darkened(0.45), false)
+	var stone := ShaderMaterial.new()
+	stone.shader = preload("res://world/istanbul_galata/galata_shore.gdshader")
+	stone.set_shader_parameter("front", load("res://assets/world/kits/photo_fronts/galata_row_01_%s.jpg" % ("night" if night else "delit")))
+	stone.set_shader_parameter("night", night)
+	st.set_material(stone)
+	var vista := MeshInstance3D.new()
+	vista.name = "QuayHeadland"
+	vista.mesh = st.commit()
+	vista.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_skip_mirror(vista)
+	world.add_child(vista)
+
+
+## Reuse the kit normals and indices. Boxes have axis-aligned normals and the dome scales uniformly.
+static func _shore_part(st: SurfaceTool, start: int, arrays: Array, xf: Transform3D, tint: Color, house: bool = true) -> int:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var color := tint.srgb_to_linear()
+	color.a = 1.0 if house else 0.0
+	st.set_color(color)
+	for i in vertices.size():
+		st.set_normal((xf.basis * normals[i]).normalized())
+		st.add_vertex(xf * vertices[i])
+	for idx in arrays[Mesh.ARRAY_INDEX]:
+		st.add_index(start + idx)
+	return start + vertices.size()
