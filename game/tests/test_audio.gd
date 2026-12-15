@@ -106,6 +106,21 @@ func test_layer_math() -> void:
 	check(CarAudio.layer_gains(1.0).z > 0.9, "redline is the high layer")
 
 
+func test_sett_transition() -> void:
+	var rig := _rig()
+	var ca: CarAudio = rig[1]
+	_settle(ca)
+	var pitch: float = ca.roll.pitch_scale
+	var db: float = ca.roll.volume_db
+	ca.on_setts = true
+	_settle(ca)
+	check(ca.roll.pitch_scale < pitch and ca.roll.volume_db > db, "stone roll is lower and louder")
+	ca.on_setts = false
+	_settle(ca)
+	check(is_equal_approx(ca.roll.pitch_scale, pitch) and is_equal_approx(ca.roll.volume_db, db), "asphalt sound restored")
+	await cleanup([rig[0]])
+
+
 func test_pitch_rises_with_rpm() -> void:
 	var rig := _rig()
 	var car: ArcadeCar = rig[0]

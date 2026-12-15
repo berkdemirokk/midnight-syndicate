@@ -21,7 +21,11 @@ func test_banner_shows_place_and_time_and_hides_chips() -> void:
 	hud.bind(car, race, null)
 	await frames(2)
 	check(hud.get_readout().get("finished_visible", false) == false, "no banner before the line")
+	hud._cap_a = 0.0
+	hud._flash_bank("PASSED BY SELIM", MSTheme.DANGER, true)
+	check(hud._callout_y < 0.2, "after the caption, pass notices clear the road")
 	hud._flash_bank("BANKED +57")
+	check(hud._callout_y == RaceHUD.CALLOUT_Y_K, "ordinary notices keep their position")
 	race.player_crossed.emit(53.98)
 	await frames(2)
 	var r: Dictionary = hud.get_readout()

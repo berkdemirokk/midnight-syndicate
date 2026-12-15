@@ -29,6 +29,12 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		info["atlas"] = _atlas_name(int(slot["mat"]))
 		info["h"] = float(info["top_m"])  # picture height on the body (group h * sy); h * sx put a wide house's trim up in the sky
 		info["flat"] = float(group["roof"]) <= 0.0
+		# Kule Meydani has its own projecting shop canopies and window boxes. Use the
+		# same measured bay positions as Storefront, never the generic window grid.
+		if d.get("district") == "kule" and _relief.has(int(slot["mat"])):
+			var relief: Dictionary = _relief[int(slot["mat"])]
+			info["kule_bay"] = relief["houses"][int(slot["house"])][0]
+			info["clock_end"] = is_equal_approx(float(d["s_offset_m"]), 1185.97) and i == _last_slots.size() - 1
 
 
 func _atlas_name(mat: int) -> String:

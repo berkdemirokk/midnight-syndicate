@@ -202,12 +202,12 @@ func test_chase_and_class_pools() -> void:
 			check(not cls.is_empty() and seen.size() >= 2, "ladder race has a class pool with 2+ rival models: " + str(ev["id"]))
 	for r: Dictionary in CarCatalog.rival_models(4, 3, "classic"):
 		check(CarCatalog.class_id(str(r["id"])) == "classic", "classic grid has classic cars only")
-	var grid: Array[Dictionary] = CarCatalog.rival_models(3, 9, "street,muscle", CarCatalog.STARTER)
+	var grid: Array[Dictionary] = CarCatalog.rival_models(3, 9, str(EventCatalog.find("wharf_sprint")["cls"]), CarCatalog.STARTER)
 	var ids: Array[String] = []
 	for r: Dictionary in grid:
 		ids.append(str(r["id"]))
 		check(str(r["id"]) != CarCatalog.STARTER, "the player's car leaves the grid while the pool allows")
-	check(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2], "no model repeats in a three-car street grid")
+	check(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2] and ids[0] != ids[2], "no model repeats in a three-car street grid")
 
 
 func test_event_select_screen() -> void:

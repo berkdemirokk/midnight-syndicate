@@ -36,7 +36,7 @@ const EVENTS: Array[Dictionary] = [
 	# 2026-12-14: wharf_sprint (now Galata) and midnight_time_trial (now Yildirim, yildirim_isinma's star times, were 76/86/104; 2026-12-15 both +3 s for the starter's softer pace, directive #055) left TRACK_BOGAZ:
 	# the first seven ladder races all ran on the same street.
 	# 2026-12-15: neon_strip_circuit runs on Taksim, harbour_run in Nisantasi and wharf_return in Galata, for the same reason.
-	{"id": "wharf_sprint", "track": TRACK_GALATA, "place": "galata", "tod": "day", "laps": 1, "skills": [0.78, 0.75, 0.72], "rubber": 0.10, "rubber_gap": 30.0, "leader_ease": 0.05, "hunt": 0.1, "pack_end": 22.0, "chase_speed": 0.98, "defence_shift": 1.8, "level": 1, "mult": 1.0, "traffic": true, "cls": "street", "chapter": 1},
+	{"id": "wharf_sprint", "track": TRACK_GALATA, "place": "galata", "tod": "day", "laps": 1, "skills": [0.78, 0.75, 0.72], "rubber": 0.10, "rubber_gap": 30.0, "leader_ease": 0.05, "hunt": 0.1, "pack_end": 22.0, "chase_speed": 0.98, "defence_shift": 1.8, "level": 1, "mult": 1.0, "traffic": true, "cls": "street,muscle", "chapter": 1},
 	{"id": "neon_strip_circuit", "track": TRACK_TAKSIM, "place": "taksim", "cls": "street,muscle", "tod": "night", "laps": 2, "skills": [0.82, 0.80, 0.78, 0.75, 0.72], "rubber": 0.10, "rubber_gap": 30.0, "leader_ease": 0.05, "hunt": 0.1, "pack_end": 22.0, "chase_speed": 0.98, "defence_shift": 1.8, "level": 2, "mult": 1.3, "chapter": 1},
 	{"id": "midnight_time_trial", "track": TRACK_YILDIRIM, "place": "yildirim", "tod": "night", "laps": 1, "skills": [], "level": 2, "mult": 1.2, "star_times": [53.0, 65.0, 81.0], "chapter": 1},
 	{"id": "overpass_duel", "track": TRACK_BOGAZ, "place": "ortakoy", "boss_rival": "rival.boss.overpass", "cls": "street,muscle", "tod": "day", "laps": 2, "skills": [0.96], "lead_ease": 0.4, "level": 3, "mult": 1.6, "reverse": true, "chapter": 1, "boss": true},
@@ -89,7 +89,7 @@ const EVENTS: Array[Dictionary] = [
 	{"id": "classic_cup", "track": TRACK_BOGAZ, "place": "ortakoy", "tod": "day", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78], "level": 2, "mult": 1.5, "cls": "classic", "open": true},
 	{"id": "hatch_cup", "track": TRACK_BOGAZ, "place": "ortakoy", "tod": "sunset", "laps": 2, "skills": [0.84, 0.82, 0.80, 0.78], "level": 2, "mult": 1.5, "cls": "hatch", "open": true},
 	# Karakoy - Galata (1.5 km: quay, tram street, tower square, cobbled bends). Open: outside the ladder, appended so
-	# old saves keep every unlock. The sprint runs ambient traffic and keeps the street pool, as wharf_sprint does.
+	# old saves keep every unlock. The sprint runs ambient traffic and keeps the street pool.
 	{"id": "galata_sprint", "tod": "day", "laps": 1, "skills": [0.86, 0.84, 0.82], "level": 2, "mult": 1.5, "traffic": true, "cls": "street", "place": "galata", "track": TRACK_GALATA, "open": true},
 	{"id": "galata_circuit", "tod": "sunset", "laps": 3, "skills": [0.90, 0.88, 0.87, 0.85], "level": 2, "mult": 2.0, "cls": "street,muscle", "place": "galata", "track": TRACK_GALATA, "open": true},
 	{"id": "galata_night", "tod": "night", "laps": 2, "skills": [0.92, 0.90, 0.88, 0.86], "level": 3, "mult": 2.2, "cls": "muscle,sport,gt", "place": "galata", "track": TRACK_GALATA, "open": true},

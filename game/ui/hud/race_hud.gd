@@ -160,7 +160,7 @@ const PHONE_HUD_SCALE: float = 1.4  ## 22 px labels are 30.8 px on an iPhone at 
 const POP_Y_K: float = 0.92  ## popups stack upward from this share of the frame height: bottom centre, under the car
 const POP_GAP_PX: float = 6.0
 const CALLOUT_Y_K: float = 0.29  ## call-outs sit in the free band above the car and under the progress bar: centred on this share of the frame height (24 to 34 %)
-const CALLOUT_SCALE: float = 1.3  ## a call-out is read at a glance
+const CALLOUT_SCALE: float = 1.1  ## a call-out is read at a glance
 const POP_IN_S: float = 0.2  ## a popup slides up and fades in over this long
 const POP_SLIDE_PX: float = 16.0
 const OUT_SHOW_S: float = 2.5  ## elimination: the "out" line stays this long after a car leaves the race
@@ -211,6 +211,7 @@ var _sec_a: float = 1.0  ## secondary HUD opacity, eased
 var _cap_a: float = 1.0  ## opacity of the track caption: _sec_a, and gone after CAPTION_HOLD_S
 var _sec_hidden: bool = false
 var _rows_keep: bool = false  ## the rows next to the player's stay up while the rest of the secondary HUD is faded
+var _callout_y: float = CALLOUT_Y_K
 var _bank_place: bool = false  ## the call-out on screen is a place call: a new place replaces it at once
 var _bank_centre: bool = true  ## the bank label is a call-out in the free band; false: a chip in the bottom stack (a banked drift)
 var _rear_a: float = 0.0  ## attack-from-behind sign opacity, eased
@@ -604,7 +605,7 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 		if t == _bank_label:
 			t.scale = 1.0
 		if t == _bank_label and _bank_centre and not _chase_on():  # Leave the route hint clear during a pursuit.
-			var by: float = sz.y * CALLOUT_Y_K - h * 0.5 + (1.0 - e) * POP_SLIDE_PX
+			var by: float = sz.y * _callout_y - h * 0.5 + (1.0 - e) * POP_SLIDE_PX
 			var bw: float = t.width()
 			t.pos = Vector2((sz.x - bw) * 0.5, by)
 			t.scale = CALLOUT_SCALE
@@ -1429,6 +1430,8 @@ func _on_launch_rated(perfect: bool) -> void:
 
 func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, centre: bool = true) -> void:
 	_callout_t = CALLOUT_GAP_S
+	# Pick once so a pass notice never jumps as the track caption fades.
+	_callout_y = 0.165 if place and _cap_a <= 0.0 and not _mode_label.visible else CALLOUT_Y_K
 	_bank_place = place
 	_bank_centre = centre
 	_bank_label.color = col

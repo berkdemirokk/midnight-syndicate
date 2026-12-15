@@ -56,6 +56,7 @@ uniform float anti_tile : hint_range(0.0, 1.0) = 1.0;
 uniform float damp_light_lo : hint_range(0.0, 1.0) = 0.4;
 uniform float damp_light_hi : hint_range(0.0, 1.0) = 1.0;
 // Daylight wear: macro tone, repair patches, drain grates, oil band and surface grain. 0 = flat.
+uniform float sett_weathering : hint_range(0.0, 1.0) = 0.0;
 uniform float dry_detail : hint_range(0.0, 1.0) = 1.0;
 // Road surface detail in the road mesh's own UV (U across from the left edge, V along the lap, metres; build_road.py):
 // long repair trenches, skid-mark pairs bending across the lane, crack networks in tired patches, worn lane arrows and
@@ -357,6 +358,8 @@ void fragment() {
 	// Rubber laid on the racing groove (was a 7 % tint: invisible) and oil stains in the lanes.
 	float rubber = wear * (0.27 + 0.14 * mix(0.5, vnoise(wp * 2.5), aa_rubber)) * dd;
 	float oil = smoothstep(0.64, 0.82, vnoise(wp / 3.1 + 40.0)) * dd;
+	// The scan repeats every 1.2 m. Break it up with the existing moisture field and baked racing groove.
+	col *= 1.0 + sett_weathering * (0.38 * (0.5 - wet_noise) - 0.55 * wear);
 	col *= tone * (1.0 - rubber) * (1.0 - 0.13 * oil);
 	col *= mix(vec3(1.0), vec3(0.96, 0.97, 1.02), patch);
 	col *= mix(1.0, 0.72, wear * wetness);

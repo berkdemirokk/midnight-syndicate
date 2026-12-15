@@ -128,3 +128,14 @@ func test_galata_reversed_pool() -> void:
 	metric("galata_reverse_visible", seen)
 	check(seen > 0, "reversed Galata has a visible pool")
 	await cleanup([track, cam])
+
+
+func test_each_istanbul_track_uses_one_shared_walker_pool() -> void:
+	for district: String in ["galata", "taksim", "nisantasi", "yildirim", "bogaz", "maslak", "dolapdere"]:
+		var path := "res://world/istanbul_%s/istanbul_%s.tscn" % [district, district]
+		var track := (load(path) as PackedScene).instantiate() as Track
+		var pool := track.get_node_or_null("CrowdWalkers") as CrowdWalkers
+		check(pool != null and track.find_children("*", "CrowdWalkers", false, false).size() == 1, district + " has one animated walker pool")
+		check(track.has_node("PavementCrowd") or track.has_node("Crowd") or track.has_node("Boulevard"), district + " supplies a spectator source")
+		track.free()
+	check(CrowdWalkers.COUNT["low"] == 2 and CrowdWalkers.COUNT["medium"] == 6 and CrowdWalkers.COUNT["high"] == 10, "unchanged walker budgets")

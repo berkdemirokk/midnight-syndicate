@@ -152,6 +152,8 @@ func _place_block(b: CityBuilder, space: PhysicsDirectSpaceState3D, s0: float, s
 	if is_nan(top) or is_nan(road) or top - road < KERB_STEP_RANGE.x or top - road > KERB_STEP_RANGE.y:
 		rejected["no_kerb"] = int(rejected["no_kerb"]) + 1
 		return
+	if b.time_of_day == "day" and b.scene_file_path.contains("/istanbul_"):
+		colour = colour.lerp(Color(0.24, 0.22, 0.19), 0.24).darkened(0.49)
 	var dy: float = top - float(mid["y"])  # the measured kerb top relative to the centreline height, carried to both ends
 	# On the inside kerb of a bend the arc bulges outward past the chord: push the block out by that bulge, so its road
 	# face stays on or behind the kerb face along its whole length (on the outside kerb the chord is already behind).

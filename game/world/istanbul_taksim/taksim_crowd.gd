@@ -62,7 +62,9 @@ func _build() -> void:
 	var density: float = float(DENSITY.get(preset, 0.5))
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
 	var look: Dictionary = TOD.get(tod, TOD["night"])
-	if preset == "high" and tod == "night":
+	if tod == "day":
+		density *= 0.46  # Leave gaps between photo groups and the animated pedestrians.
+	elif preset == "high" and tod == "night":
 		density *= NIGHT_CARD_SHARE_HIGH
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER

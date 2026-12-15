@@ -198,6 +198,8 @@ var _lift_age: float = -1.0  ## seconds since a lift from power, -1 while on pow
 var _on_power: bool = false
 var _slip_max: float = 0.0
 var _scrub_gain: float = 0.0
+var on_setts: bool = false
+var _sett_mix: float = 0.0
 var _road_roll_gain: float = 0.0
 var _wet_hiss_gain: float = 0.0
 var _hit_cool: float = 0.0
@@ -808,8 +810,9 @@ func _update_road(delta: float) -> void:
 	var spd: float = car.speed_kmh
 	var roll_l: float = (0.55 * smoothstep(6.0, 110.0, spd) + 0.45 * smoothstep(90.0, 260.0, spd)) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
 	_road_roll_gain = move_toward(_road_roll_gain, roll_l, 6.0 * delta)
-	roll.pitch_scale = 0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)
-	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN) if _road_roll_gain > 0.01 else -80.0)
+	_sett_mix = move_toward(_sett_mix, 1.0 if on_setts else 0.0, delta * 5.0)
+	roll.pitch_scale = (0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)) * (1.0 - 0.18 * _sett_mix)
+	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN * (1.0 + 0.38 * _sett_mix)) if _road_roll_gain > 0.01 else -80.0)
 	var sc: float = smoothstep(0.55, 1.0, _slip_max) * smoothstep(10.0, 50.0, spd) * g
 	_scrub_gain = move_toward(_scrub_gain, sc, (5.0 if sc > _scrub_gain else 3.0) * delta)
 	scrub.pitch_scale = 0.85 + 0.25 * _slip_max

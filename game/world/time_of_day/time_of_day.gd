@@ -172,7 +172,7 @@ const TRACK_HOURS: Dictionary = {
 	# mosque's road faces on the terminator (near black under the cooler fill, quay view), 110 put the fronts in shade.
 	# Sun 2.8 -> 3.0 on fill 1.0 -> 0.9: the shade side reads. Lighter cloud bellies: 0.62 grey read as smudges under the HUD.
 	# Fog 0.45 / 1000 m -> 0.3 / 1600 m: the mosque and the towers stay readable, the haze still grows with distance.
-	"istanbul_bogaz": {"day": {"exposure": 0.95, "fog_density": 0.3, "fog_aerial": 0.45, "fog_end_m": 1600.0, "grade_contrast": 1.08, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
+	"istanbul_bogaz": {"day": {"sett_weathering": 0.45, "exposure": 0.95, "fog_density": 0.3, "fog_aerial": 0.45, "fog_end_m": 1600.0, "grade_contrast": 1.08, "grade_saturation": 1.18, "road_vertical_streak": 1.0,
 		# Final production (2026-12-14): the asphalt was green-grey noise in the low chase view. The scan's hue goes to grey, its
 		# grain contrast 1.6 -> 1.3 and the sun's warmth is cancelled on the road almost entirely: neutral mid-dark asphalt.
 		"road_desat": 0.85, "road_dry_cast": Vector3(0.978, 1.0, 1.03), "road_sun_neutral": 0.9, "road_scan_contrast": 1.3,
@@ -260,7 +260,7 @@ const TRACK_HOURS: Dictionary = {
 		"night_env": true, "sun_elevation_deg": 30.0, "sun_azimuth_deg": 180.0, "sun_color": Color(0.56, 0.66, 0.85), "sun_energy": 0.9,
 		"ambient_color": Color(0.15, 0.16, 0.22), "ambient_energy": 2.4, "glow_threshold": 1.0, "fog_color": Color(0.063, 0.102, 0.18),
 		"night_sky": {"zenith_colour": Color(0.02, 0.035, 0.13), "horizon_colour": Color(0.07, 0.1, 0.22), "glow_colour": Color(0.22, 0.14, 0.1), "glow_height": 0.05,
-			"cloud_cover": 0.3, "cloud_dark": Color(0.1, 0.13, 0.25), "cloud_lit": Color(0.17, 0.21, 0.36), "lining_energy": 0.3}}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.5, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.0, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.4, "road_specular": 0.04},
+			"cloud_cover": 0.3, "cloud_dark": Color(0.1, 0.13, 0.25), "cloud_lit": Color(0.17, 0.21, 0.36), "lining_energy": 0.3}}, "day": {"sun_elevation_deg": 46.0, "sun_azimuth_deg": 150.0, "sun_color": Color(1.0, 0.88, 0.7), "sun_energy": 3.6, "ambient_energy": 1.5, "ambient_sky_mix": 0.45, "ambient_color": Color(0.82, 0.85, 0.90), "exposure": 1.06, "grade_contrast": 1.0, "grade_saturation": 1.26, "fog_color": Color(0.93, 0.88, 0.8), "fog_density": 0.2, "road_vertical_streak": 1.0, "sett_albedo": 0.36, "sett_contrast": 1.16, "sett_weathering": 0.55, "road_specular": 0.04},
 		"sunset": TAKSIM_SUNSET},
 	"istanbul_nisantasi": {"night": {"road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4, "road_moon_glint": 0.3, "road_damp_albedo": 0.9, "headlights": {"energy": 0.45, "range_m": 24.0, "cone_deg": 26.0, "edge": 1.6, "color": Color(1.0, 0.9, 0.74)}, "road_streak_break": 0.85, "road_reflection": 1.2, "road_damp_reflect": 0.62, "road_specular": 0.5, "road_reflection_smear": 0.022, "road_streak_length": 0.6, "road_streak_saturation": 1.6, "road_streak_gain": 0.9, "road_streak_threshold": 0.76, "road_puddle_variety": 0.3, "road_wet_ripple": 0.4, "impostor_lift": 0.0, "impostor_scale": 0.62, "impostor_glow": 0.6,
 		# Wet Low road (round 3, 2026-12-11, nisantasi_night_low: dry brown asphalt; concept 05 is dark wet asphalt with red and warm
@@ -316,7 +316,7 @@ const TRACK_HOURS: Dictionary = {
 	# Galata day (concept pass 2026-12-11): the pale setts glared beige-white under the sun next to the car; darker, grainier granite.
 	# Sunset (2026-12-14): the golden hour of the other streets. The stock orange sun and a pink sky burned the brick fronts and the cars orange.
 	# Raking sunlight across the shop row, cool paving in shade and a softer skyline behind the tower.
-	"istanbul_galata": {"sunset": STREET_SUNSET, "day": {"sett_albedo": 0.32, "sett_contrast": 1.25,
+	"istanbul_galata": {"sunset": STREET_SUNSET, "day": {"sett_albedo": 0.30, "sett_contrast": 1.08, "sett_weathering": 0.64,
 		"sun_azimuth_deg": 108.0, "sun_elevation_deg": 40.0, "sun_color": Color(1.0, 0.87, 0.71),
 		"grade_saturation": 0.94, "grade_contrast": 1.03, "ambient_color": Color(0.68, 0.77, 0.93),
 		"ambient_energy": 1.15, "fog_begin_m": 38.0, "fog_end_m": 850.0, "fog_color": Color(0.78, 0.83, 0.89),
@@ -444,6 +444,7 @@ var impostor_lift: float = 0.1  ## sky-blue fill on far impostor towers so their
 var road_specular: float = 0.75  ## asphalt specular, a share of the stock 0.5. Set per hour on its own: std_specular is a wall value and left the dry road with none. Night 0.75: at 1 stacked lamp highlights read as a white glass sheet
 var road_scan_contrast: float = 1.0  ## wet_asphalt scan_contrast: linear contrast of the asphalt scan around its mean 0.10 (day lifts it)
 var road_tile_scale: float = 1.0  ## asphalt tile_metres multiplier (grain size); per track in TRACK_HOURS
+var sett_weathering: float = 0.0
 var sett_albedo: float = 1.0  ## granite setts (M_Cobble) albedo_scale; per track in TRACK_HOURS (Taksim day: the light setts washed to white)
 var sett_contrast: float = 1.0  ## granite setts scan_contrast around 0.10; per track in TRACK_HOURS
 var road_iron: Color = Color.WHITE  ## manhole covers and gully grates (M_Manhole, M_Grate): albedo multiplier. At sunset the night iron (sRGB 0.07) read as black holes in the road
@@ -1048,7 +1049,8 @@ func tune_material(m: Material) -> void:
 				_scale_param(sm, "specular_scale", road_specular)
 				sm.set_shader_parameter("dry_cast", dry_road_cast())
 				sm.set_shader_parameter("sun_neutral", road_sun_neutral if road_sun_neutral >= 0.0 else (DAY_SUN_NEUTRAL if id == DAY else 0.0))
-				sm.set_shader_parameter("albedo_desat", 0.0 if setts else road_desat)
+				sm.set_shader_parameter("albedo_desat", sett_weathering if setts else road_desat)
+				sm.set_shader_parameter("sett_weathering", sett_weathering if setts else 0.0)
 				sm.set_shader_parameter("damp_albedo", road_damp_albedo)
 				sm.set_shader_parameter("damp_rough", road_damp_rough)
 				sm.set_shader_parameter("pool_bias", road_pool_bias)

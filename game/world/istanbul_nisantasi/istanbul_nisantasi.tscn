@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_nisantasi/shop_light.gd" id="2_shop_light"]
 [ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_kit.gd" id="3_ns_kit"]
 [ext_resource type="Script" path="res://world/istanbul_nisantasi/ns_boulevard.gd" id="4_boulevard"]
+[ext_resource type="Script" path="res://world/crowd_anim/crowd_walkers.gd" id="10_walkers"]
 
 [node name="IstanbulNisantasi" type="Node3D"]
 script = ExtResource("1_builder")
@@ -180,3 +181,6 @@ sign_end_m = 70.0
 
 [node name="Boulevard" type="Node3D" parent="."]
 script = ExtResource("4_boulevard")
+
+[node name="CrowdWalkers" type="Node3D" parent="."]
+script = ExtResource("10_walkers")

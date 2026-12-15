@@ -42,10 +42,8 @@ func setup(night: float, low_preset: bool) -> void:
 ## shop: {"xf", "w", "h", "atlas", "house", "flat"} of one placed house (xf: street face at z 0, facing -Z).
 func add_house(shop: Dictionary) -> bool:
 	var atlas: String = String(shop.get("atlas", ""))
-	if not _data.has(atlas):
-		return false
-	var rec: Dictionary = (_data[atlas] as Array)[int(shop["house"])]
-	if rec.is_empty():
+	var rec: Dictionary = (_data[atlas] as Array)[int(shop["house"])] if _data.has(atlas) else {}
+	if rec.is_empty() and not shop.has("kule_bay"):
 		return false
 	var xf: Transform3D = shop["xf"]
 	var w: float = float(shop["w"])
@@ -62,6 +60,9 @@ func add_house(shop: Dictionary) -> bool:
 	rng.seed = hash(Vector3i(roundi(xf.origin.x * 4.0), roundi(xf.origin.y * 4.0), roundi(xf.origin.z * 4.0))) + 311
 	var tint: float = rng.randf_range(0.82, 1.06)
 	var stone: Color = Color(STONE.r * tint, STONE.g * tint * rng.randf_range(0.95, 1.0), STONE.b * tint * rng.randf_range(0.9, 1.0))
+	if shop.has("kule_bay"):
+		_kule_front(basic, to_cell, shop, stone, rng)
+		return true
 	var m := Vector2(w / 500.0, h / 1000.0)  # metres per picture unit
 	var cols: Array = rec.get("cols", [])
 	var rows: Array = rec.get("rows", [])
@@ -78,6 +79,120 @@ func add_house(shop: Dictionary) -> bool:
 	if not _low and not rows.is_empty() and rng.randf() < 0.55:
 		_air_conditioners(detail, to_cell, m, cols, rows, rng)
 	return not rows.is_empty()
+
+
+# Hand-built details for the two Galata rows. Local +Z faces the street, +X is the viewer's right.
+const CANVAS: Array[Color] = [Color(0.39, 0.035, 0.038), Color(0.025, 0.16, 0.17), Color(0.06, 0.10, 0.19), Color(0.51, 0.21, 0.044)]
+const LINEN := Color(0.84, 0.68, 0.43)
+const BRASS := Color(0.59, 0.32, 0.084)
+
+
+func _kule_front(st: SurfaceTool, xf: Transform3D, shop: Dictionary, stone: Color, rng: RandomNumberGenerator) -> void:
+	var w: float = float(shop["w"])
+	var h: float = float(shop["h"])
+	var bay: Array = shop["kule_bay"]
+	var x: float = (0.5 * (float(bay[5]) + float(bay[6])) - 0.5) * w
+	var y: float = (1.0 - float(bay[4])) * h
+	var span: float = (float(bay[6]) - float(bay[5])) * w
+	var cloth: Color = CANVAS[rng.randi() % CANVAS.size()]
+	# A stepped lintel below the timber bay, returning to the wall. The shutters and arched shop doors stay clear.
+	box(st, xf, Vector3(x, y - 0.08, 0.32), Vector3(span + 0.25, 0.16, 0.64), stone)
+	for side: float in [-1.0, 1.0]:
+		box(st, xf, Vector3(x + side * span * 0.39, y - 0.29, 0.22), Vector3(0.15, 0.27, 0.46), stone * 0.68)
+	if rng.randf() < 0.58:
+		_flower_box(st, xf.translated_local(Vector3(x, y + 0.17, Storefront.BAY_OUT)), span, rng)
+	# Cap the old racing banner backs with an actual moulding, interrupted at every property line.
+	box(st, xf, Vector3(0, h - 0.06, 0.21), Vector3(w, 0.17, 0.42), stone)
+	box(st, xf, Vector3(0, h - 0.23, 0.135), Vector3(w, 0.17, 0.27), stone * 0.67)
+	if rng.randf() < 0.53:
+		_striped_canopy(st, xf, w * 0.88, float(shop["shop_m"]) + 0.46, cloth)
+	if bool(shop["clock_end"]):
+		# The first right-hand building past the square exposes its end wall to the uphill approach.
+		var end := xf * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(w * 0.5, 0, 0))
+		_clock_wall(st, end, stone, rng)
+
+
+static func _tri(st: SurfaceTool, xf: Transform3D, a: Vector3, b: Vector3, c: Vector3, colour: Color) -> void:
+	st.set_color(colour)
+	st.set_normal((xf.basis * (c - a).cross(b - a)).normalized())
+	st.add_vertex(xf * a)
+	st.add_vertex(xf * b)
+	st.add_vertex(xf * c)
+
+
+## A stitched outer canvas over selected awnings. Reuse the existing wall fixing, depth and drop.
+static func _striped_canopy(st: SurfaceTool, xf: Transform3D, width: float, y: float, cloth: Color) -> void:
+	var n: int = maxi(7, 2 * roundi(width / 1.04) + 1)
+	var out_m: float = Storefront.AWNING_OUT + 0.045
+	var lip: float = y - Storefront.AWNING_DROP
+	for i: int in n:
+		var dye: Color = cloth if i % 2 == 0 else LINEN
+		var a := Vector3(width * (float(i) / n - 0.5), y + 0.04, 0.0)
+		var b := a + Vector3.RIGHT * width / n
+		var c := Vector3(a.x, lip, out_m)
+		var d := Vector3(b.x, lip, out_m)
+		var e := c - Vector3.UP * (Storefront.VALANCE_H + 0.03)
+		var f := d - Vector3.UP * (Storefront.VALANCE_H + 0.03)
+		_tri(st, xf, a, b, c, dye)
+		_tri(st, xf, c, b, d, dye)
+		_tri(st, xf, c, d, e, dye)
+		_tri(st, xf, e, d, f, dye)
+		_tri(st, xf, e, f, (e + f) * 0.5 - Vector3.UP * 0.07, dye)
+	for side: float in [-1.0, 1.0]:
+		var x: float = (width * 0.5 + 0.015) * side
+		_tri(st, xf, Vector3(x, lip, 0), Vector3(x, y + 0.04, 0), Vector3(x, lip, out_m), cloth)
+	box(st, xf, Vector3(0, lip, out_m), Vector3(width + 0.06, 0.052, 0.052), LINEN)
+
+
+## Timber boxes full of geraniums. Offset the overlapping leaf clusters so a side view has real depth.
+static func _flower_box(st: SurfaceTool, xf: Transform3D, w: float, rng: RandomNumberGenerator) -> void:
+	box(st, xf, Vector3(0, 0, 0.15), Vector3(w, 0.24, 0.32), Color(0.22, 0.079, 0.035))
+	box(st, xf, Vector3(0, 0.1, 0.17), Vector3(w + 0.06, 0.055, 0.36), Color(0.4, 0.16, 0.064))
+	var bloom := Color(0.72, 0.036, 0.09) if rng.randf() < 0.6 else LINEN
+	for i: int in 5:
+		var x: float = (float(i) - 2.0) * w * 0.19
+		var pos := Vector3(x, rng.randf_range(0.19, 0.26), rng.randf_range(0.18, 0.29))
+		var leaf := Color(0.052, rng.randf_range(0.14, 0.29), 0.033)
+		var top := pos + Vector3(0.05, 0.21, 0.04)
+		var base := pos + Vector3(0, -0.16, 0.11)
+		for k: int in 6:
+			var a: float = TAU * k / 6.0 + x
+			var b: float = a + TAU / 6.0
+			var p := pos + Vector3(cos(a) * w * 0.16, 0, sin(a) * 0.23)
+			var q := pos + Vector3(cos(b) * w * 0.16, 0, sin(b) * 0.23)
+			_tri(st, xf, p, q, top, leaf)
+			_tri(st, xf, p, base, q, leaf * 0.70)
+			_tri(st, xf, p.lerp(top, 0.6), q.lerp(top, 0.6), top + Vector3.UP * 0.08, bloom)
+
+
+static func _clock_wall(st: SurfaceTool, xf: Transform3D, stone: Color, rng: RandomNumberGenerator) -> void:
+	# Raised limestone piers and fluted brass clock case, visible from Kule Meydani.
+	for x: float in [0.24, 3.6, 6.96]:
+		box(st, xf, Vector3(x, 3.25, 0.11), Vector3(0.38, 6.5, 0.24), stone)
+		box(st, xf, Vector3(x, 0.4, 0.16), Vector3(0.52, 0.8, 0.32), stone * 0.70)
+		box(st, xf, Vector3(x, 6.34, 0.15), Vector3(0.56, 0.28, 0.31), stone)
+	box(st, xf, Vector3(3.6, 6.58, 0.2), Vector3(7.2, 0.19, 0.4), stone)
+	_flower_box(st, xf.translated_local(Vector3(5.28, 2.68, 0.0)), 2.34, rng)
+	# Keep the 1.39 m dial below the minimap on the approach and above the shop vent.
+	var dial := xf * Transform3D(Basis.from_scale(Vector3.ONE * 0.60), Vector3(1.92, 3.05, 0.0))
+	var enamel := Color(0.012, 0.044, 0.054)
+	for i: int in 36:
+		var rot := Basis(Vector3.BACK, TAU * i / 36.0)
+		var a := rot * Vector3.UP * 1.16
+		var b := Basis(Vector3.BACK, TAU * (i + 1) / 36.0) * Vector3.UP * 1.16
+		var z := Vector3.BACK * 0.35
+		_tri(st, dial, a, a + z, b + z, IRON)
+		_tri(st, dial, a, b + z, b, IRON)
+		_tri(st, dial, z, b * 0.9 + z, a * 0.9 + z, enamel)
+		_tri(st, dial, a + z, b + z, a * 0.9 + z, BRASS)
+		_tri(st, dial, a * 0.9 + z, b + z, b * 0.9 + z, BRASS)
+		if i % 3 == 0:
+			box(st, dial, rot * Vector3(0, 0.88, 0.39), Vector3(0.076, 0.20, 0.055), LINEN, rot)
+	for minutes: float in [-10.0, 9.2]:
+		var rot := Basis(Vector3.BACK, TAU * minutes / 60.0)
+		var length_m: float = 0.74 if minutes < 0.0 else 0.55
+		box(st, dial, rot * Vector3(0, length_m * 0.5, 0.43), Vector3(0.09, length_m, 0.07), LINEN, rot)
+	box(st, dial, Vector3(0, 0, 0.48), Vector3(0.13, 0.13, 0.04), BRASS)
 
 
 func build() -> void:

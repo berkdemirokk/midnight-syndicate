@@ -1,6 +1,6 @@
 class_name CrowdWalkers
 extends Node3D
-## Animated near crowd (Galata and Taksim): a small pool of skinned walkers (walker_*.glb, the CC BY crowd
+## Animated near crowd (Istanbul districts): a small pool of skinned walkers (walker_*.glb, the CC BY crowd
 ## figures on the CC0 Quaternius UAL skeleton, built by assets_src/world/crowd_anim/build_walkers.py) that walk the
 ## pavement or stand idle / talking near the camera. The pool is recycled: a walker that falls behind the camera or
 ## runs out of range is moved to the far end of the range ahead, so a handful of skinned meshes reads as a living
@@ -61,7 +61,7 @@ func _build() -> void:
 		_crowd = null
 	_pavement = _track.get_node_or_null("PavementCrowd") as PavementCrowd
 	if _pavement == null:
-		# Taksim uses its own spectators. Reuse the road and obstacle probes only.
+		# Taksim and Nisantasi use their own spectators. Reuse the road and obstacle probes only.
 		_pavement = PavementCrowd.new()
 		_pavement.process_mode = Node.PROCESS_MODE_DISABLED
 		add_child(_pavement)
@@ -110,6 +110,24 @@ func _index_spectator(pos: Vector3) -> void:
 	_spectators[key].append(pos)
 
 
+## Nisantasi and Yildirim populate these world-space arrays while the track helpers run.
+## Their trees, cafe sets and spectators have no colliders for the normal physics probes.
+func _index_street_life() -> void:
+	for district: Node in [_track.get_node_or_null("Boulevard"), _track.get_node_or_null("Dressing")]:
+		if district == null or not "people" in district:
+			continue
+		for person: Array in district.get("people"):
+			_index_spectator((person[0] as Transform3D).origin)
+		for kind: String in ["trees", "cafes", "bollards"]:
+			if kind in district:
+				for item: Transform3D in district.get(kind):
+					_index_spectator(item.origin)
+	for lamp: Node3D in _track.find_children("*lamp*", "MultiMeshInstance3D", true, false):
+		if lamp.has_meta(RoadLightFeed.ORIGINS_META):
+			for point: Vector3 in lamp.get_meta(RoadLightFeed.ORIGINS_META):
+				_index_spectator(lamp.global_transform * point)
+
+
 func _safe_point(w: Dictionary, s: float, side: float, offset: float) -> Vector3:
 	if _near_car(s, side):
 		return Vector3.INF
@@ -148,6 +166,7 @@ func _physics_process(delta: float) -> void:
 	if first:
 		_collect_cars()
 		_spectators.clear()
+		_index_street_life()
 		for person: Dictionary in _pavement.people:
 			_index_spectator(person.pos)
 		if _crowd != null:
@@ -167,7 +186,8 @@ func _physics_process(delta: float) -> void:
 			if w.step >= STEP_M:
 				var next := fposmod(float(w.s) + float(w.dir) * STEP_M, _track.length)
 				var target := _safe_point(w, next, w.side, w.lat)
-				if not target.is_finite() or absf(target.y - w.target.y) > 0.18:
+				# Never interpolate across a kerb jump where pavement width changes abruptly.
+				if not target.is_finite() or absf(target.y - w.target.y) > 0.18 or target.distance_squared_to(w.target) > 0.64:
 					w.walking = false
 					(w.anim as AnimationPlayer).play(&"idle", 0.2)
 					continue

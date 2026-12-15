@@ -176,6 +176,8 @@ var _load_from: float = 0.0  ## where the card's bar stood when the loading scre
 var _track_packed: PackedScene = null  ## the track scene this race was built from, for retry()
 var _step_t: int = 0  ## ticks_usec when the current step began
 var _grid_t: float = 0.0
+var _stone_audio: CarAudio
+var _stone_span: Vector2
 var _last_s: float = -1.0
 var _names: PackedStringArray = PackedStringArray()
 var _default_nitro_gap: float = 0.0
@@ -343,8 +345,13 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _building or race == null or track == null or player == null:
 		return
-	if race.state == RaceManager.State.RACING and player.is_grounded and not wrong_way:
-		_last_s = track.get_progress(player.global_position, _last_s)
+	if race.state == RaceManager.State.RACING and player.is_grounded:
+		var progress: float = track.get_progress(player.global_position, _last_s)
+		if not wrong_way:
+			_last_s = progress
+		if is_instance_valid(_stone_audio):
+			var s: float = track.length - progress if track.is_reversed() else progress
+			_stone_audio.on_setts = s >= _stone_span.x and s < _stone_span.y
 	_follow_road_height(delta)
 	_force_nitro_gate()
 	_check_stuck(delta)
@@ -621,6 +628,7 @@ func _build_race() -> void:
 	ThermalGuard.safe_point(self)  # the next race load is a safe point: the world below is built on the stepped tier
 	_grid_t = 0.0
 	_last_s = -1.0
+	_stone_audio = null
 	_ambient = []
 	wrong_way = false
 	_nitro_forced = false
@@ -1112,6 +1120,17 @@ func _dress_car(car: ArcadeCar, rival: bool) -> void:
 		car.add_child(glow)
 		glow.apply_time_of_day(config_used.time_of_day)
 	audio.wetness = tod.audio_wetness  # night: the city road is always wet (rain or not, the asphalt shader is wet)
+	# Authored control_offsets_m at cobble_cp in the two road meshes. TaksimStreet swaps every section.
+	if not rival:
+		match config_used.track_scene:
+			EventCatalog.TRACK_GALATA:
+				_stone_span = Vector2(987.083, 1437.617)
+				_stone_audio = audio
+			EventCatalog.TRACK_BOGAZ:
+				_stone_span = Vector2(908.224, 1521.416)
+				_stone_audio = audio
+			EventCatalog.TRACK_TAKSIM:
+				audio.on_setts = true
 	car.add_child(audio)
 	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
@@ -1162,6 +1181,13 @@ func _apply_opponent_skills() -> void:
 		var d: AIDriver = cars[i].get_node_or_null(AI_NAME) as AIDriver
 		if d != null:
 			var ev: Dictionary = EventCatalog.find(config_used.event_id)
+			# Keep full grids in lane through the first bend. Traffic needs room to pass earlier.
+			if not config_used.reverse_route and cars.size() >= 6 and not config_used.traffic_enabled:
+				match config_used.track_scene:
+					EventCatalog.TRACK_TAKSIM:
+						d.grid_hold_m = 250.0
+					EventCatalog.TRACK_DOLAPDERE:
+						d.grid_hold_m = 300.0
 			configure_rival(d, config_used.opponent_skill(i) * mult, EventCatalog.is_boss(config_used.event_id), float(ev.get("rubber", 0.0)), float(ev.get("rubber_gap", 0.0)), float(ev.get("lead_ease", BOSS_LEAD_EASE)), ev)
 
 

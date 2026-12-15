@@ -39,6 +39,10 @@ func test_day_setts_are_rough_and_nothing_else_is() -> void:
 	var setts := ShaderMaterial.new()
 	setts.resource_name = "M_Cobble"
 	setts.shader = load(ASPHALT_SHADER) as Shader
+	TimeOfDay.preset("day").for_track(EventCatalog.TRACK_GALATA).tune_material(setts)
+	check(float(setts.get_shader_parameter("sett_weathering")) > 0.0, "Galata breaks up the repeating stone scan")
+	TimeOfDay.preset("night").tune_material(setts)
+	check(float(setts.get_shader_parameter("sett_weathering")) == 0.0, "no weathering left after a track change")
 	TimeOfDay.preset("day").for_track("res://world/istanbul_taksim/istanbul_taksim.tscn").tune_material(setts)
 	check_range(float(setts.get_shader_parameter("dry_rough_min")), 0.5, 0.8, "dry day setts roughness floor (the sun glare was the smooth stone)")
 	check(float(_road("day", "istanbul_taksim").get_shader_parameter("dry_rough_min")) == 0.0, "day asphalt keeps its own roughness")
