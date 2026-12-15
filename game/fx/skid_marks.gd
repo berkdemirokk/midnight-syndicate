@@ -18,6 +18,7 @@ const RUBBER: Color = Color(0.03, 0.03, 0.035, 1.0)  ## dark wet rubber; the glo
 var _pos: PackedVector3Array = PackedVector3Array()
 var _born: PackedFloat32Array = PackedFloat32Array()
 var _run: PackedInt32Array = PackedInt32Array()
+var _str: PackedFloat32Array = PackedFloat32Array()  ## alpha share of each point: a braking mark is fainter than a drift mark
 var _head: PackedInt32Array = PackedInt32Array([0, 0])
 var _count: PackedInt32Array = PackedInt32Array([0, 0])
 var _open: PackedByteArray = PackedByteArray([0, 0])  ## 1 while a wheel is marking
@@ -32,6 +33,8 @@ func _init() -> void:
 	_pos.resize(2 * MAX_POINTS)
 	_born.resize(2 * MAX_POINTS)
 	_run.resize(2 * MAX_POINTS)
+	_str.resize(2 * MAX_POINTS)
+	_str.fill(1.0)
 
 
 func _ready() -> void:
@@ -51,7 +54,8 @@ func _ready() -> void:
 
 ## points[w]: world contact point of rear wheel w; marking[w] != 0 while it slides.
 ## space: physics space to find the road under each point (null: the point is used as it is).
-func update(points: PackedVector3Array, marking: PackedByteArray, delta: float, space: PhysicsDirectSpaceState3D = null, exclude: Array[RID] = []) -> void:
+## strength: alpha share of the points laid now (1 a drift mark, less a light braking mark).
+func update(points: PackedVector3Array, marking: PackedByteArray, delta: float, space: PhysicsDirectSpaceState3D = null, exclude: Array[RID] = [], strength: float = 1.0) -> void:
 	_now += delta
 	var pushed: bool = false
 	for w: int in 2:
@@ -67,7 +71,7 @@ func update(points: PackedVector3Array, marking: PackedByteArray, delta: float, 
 		if _open[w] == 0:
 			_runs += 1
 			_open[w] = 1
-		_push(w, _road_point(raw, space, exclude), raw)
+		_push(w, _road_point(raw, space, exclude), raw, strength)
 		pushed = true
 	if pushed or _tris > 0:  # fading needs a rebuild each frame; nothing alive means nothing to build
 		_rebuild()
@@ -87,9 +91,10 @@ func triangle_count() -> int:
 	return _tris
 
 
-func _push(w: int, p: Vector3, raw: Vector3) -> void:
+func _push(w: int, p: Vector3, raw: Vector3, strength: float = 1.0) -> void:
 	var s: int = w * MAX_POINTS + _head[w]
 	_pos[s] = p
+	_str[s] = strength
 	_born[s] = _now
 	_run[s] = _runs
 	_head[w] = (_head[w] + 1) % MAX_POINTS
@@ -120,6 +125,8 @@ func _rebuild() -> void:
 			var a1: float = _alpha(_born[s1])
 			if a0 <= 0.0 or a1 <= 0.0:
 				continue
+			a0 *= _str[s0]
+			a1 *= _str[s1]
 			var p0: Vector3 = _pos[s0]
 			var p1: Vector3 = _pos[s1]
 			var d: Vector3 = p1 - p0

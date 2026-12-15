@@ -11,6 +11,7 @@ const FLAME_SHADER: String = "res://shaders/nitro_flame.gdshader"
 const LEN_MIN: float = 0.65  ## metres at ignition (0.6 before the 2026-12-08 feel pass: too small to read on a phone)
 const LEN_MAX: float = 1.05  ## metres at full strength; the last third is nearly clear. 1.5 until the evening of 2026-12-14: at 200 km/h the lens and the near camera made one big white beam of it
 const HALF_WIDTH_M: float = 0.17  ## of the strip; the visible envelope is about 20 cm wide, the white core 6 cm
+const MOUTH_M: float = 0.15  ## half size of the round glow at the pipe (shader default)
 const SEGMENTS: int = 6  ## along the strip: its side vector turns a little from the pipe to the tip
 const PROFILE_SIZE: Vector2i = Vector2i(32, 64)
 const POP_TIME: float = 0.3  ## ignition surge, was 0.15: the burst has to register
@@ -18,6 +19,13 @@ const POP_LEN_MUL: float = 1.35
 const POP_GLOW_MUL: float = 1.4
 const POP_LIGHT_MUL: float = 1.8
 const POP_POOL_MUL: float = 3.5  ## the road flash: the pool flares at ignition and settles over POP_TIME
+## Seen from the chase camera (5.5 m) the 1.05 m jet is two small dots: length and width grow with the camera's distance to the
+## pipes, 1.0 at 3.5 m or nearer (the near and driver views stay as the owner cut them on 2026-12-14), at most CAM_MUL_MAX.
+## 5.5 / 3.5 = 1.57, clamped to 1.3: full burn 1.05 -> 1.37 m long, 0.17 -> 0.22 m half width.
+const CAM_REF_M: float = 3.5
+const CAM_MUL_MAX: float = 1.3
+const FULL_BURN_GLOW_MUL: float = 1.2  ## the jet is this much brighter at full strength than at ignition strength
+const FLARE_MOUTH_MUL: float = 2.0  ## the round glow at the pipe mouth grows this much at ignition and settles over POP_TIME
 const FLICKER_HZ: float = 23.0
 const FLICKER_LEN: float = 0.05  ## length jitter from the sine; the rest of the flicker is in the shader
 const PARAM_EPS: float = 0.02  ## smaller changes of a material parameter are not written (each write re-uploads the material)
@@ -183,11 +191,14 @@ func _process(delta: float) -> void:
 		set_process(false)
 		return
 	var jitter: float = sin(_time * TAU * FLICKER_HZ) * FLICKER_LEN
-	var length: float = lerpf(LEN_MIN, LEN_MAX, _strength) * (POP_LEN_MUL if popping else 1.0) * (1.0 + jitter)
+	var cam_mul: float = _camera_mul()
+	var length: float = lerpf(LEN_MIN, LEN_MAX, _strength) * (POP_LEN_MUL if popping else 1.0) * (1.0 + jitter) * cam_mul
 	for jet: MeshInstance3D in _jets:
 		jet.scale = Vector3(1.0, length, 1.0)
 	var surge: float = _pop_timer / POP_TIME
-	var glow: float = flame_glow * lerpf(1.0, POP_GLOW_MUL, surge)
+	var glow: float = flame_glow * lerpf(1.0, POP_GLOW_MUL, surge) * lerpf(1.0, FULL_BURN_GLOW_MUL, _strength)
+	_write(_flame_mat, &"half_width_m", HALF_WIDTH_M * cam_mul)
+	_write(_flame_mat, &"mouth_m", MOUTH_M * lerpf(1.0, FLARE_MOUTH_MUL, surge) * cam_mul)
 	_write(_flame_mat, &"glow", glow * (DAY_GLOW_MUL if daylight else 1.0))
 	_write(_flame_mat, &"ignite", surge)
 	var road: float = 1.0 if wet_road else DRY_POOL_MUL
@@ -195,6 +206,14 @@ func _process(delta: float) -> void:
 	_write(_pool_mat, &"strength", pool_glow * maxf(_strength, 0.35) * glow * lerpf(1.0, POP_POOL_MUL, surge) * road)
 	if _light != null:
 		_light.light_energy = light_energy * _strength * (POP_LIGHT_MUL if popping else 1.0) * (1.0 if wet_road else DRY_LIGHT_MUL) if _active else 0.0
+
+
+## 1..CAM_MUL_MAX by the distance from the viewport camera to the pipes; 1 with no camera.
+func _camera_mul() -> float:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null or _holders.is_empty():
+		return 1.0
+	return clampf(cam.global_position.distance_to(_holders[0].global_position) / CAM_REF_M, 1.0, CAM_MUL_MAX)
 
 
 func _write(mat: ShaderMaterial, param: StringName, value: float) -> void:

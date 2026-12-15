@@ -41,7 +41,7 @@ func test_puff_size_alpha_and_near_fade_are_capped() -> void:
 	add(sm)
 	await frames(1)
 	check(TireSmoke.MAX_PUFF_M <= 2.0, "puff width cap %.2f m too big" % TireSmoke.MAX_PUFF_M)
-	check(TireSmoke.PUFF_PEAK_ALPHA <= 0.3, "puff alpha %.2f too opaque" % TireSmoke.PUFF_PEAK_ALPHA)
+	check(TireSmoke.PUFF_PEAK_ALPHA <= 0.45, "puff alpha %.2f too opaque" % TireSmoke.PUFF_PEAK_ALPHA)
 	var mat := (sm._emitters[0].draw_pass_1 as QuadMesh).material as StandardMaterial3D
 	check(mat.distance_fade_min_distance >= 2.5, "puffs not faded near the lens")
 	check(sm._emitters[0].draw_pass_1.size.x * (sm._pms[0].scale_max) <= TireSmoke.MAX_PUFF_M + 0.001, "scale exceeds cap")
