@@ -191,8 +191,12 @@ func _ready() -> void:
 	if _spread:
 		_put_up_load_card()  # the first frame already shows the loading picture, not the frozen menu
 		await _step("card", 0.02)
+		if _build_gone():
+			return  # the menu was reached during that frame: building on a scene that left the tree would leak a whole track
 	_build_chrome()
 	await _step("chrome", 0.06)
+	if _build_gone():
+		return
 	await _build_race()
 
 
@@ -227,7 +231,7 @@ func _load_progress(share: float) -> void:
 func _step(step_name: String, share: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	load_steps.append({"step": step_name, "ms": snappedf(float(now - _step_t) / 1000.0, 0.1)})
-	if _spread:
+	if _spread and is_inside_tree():  # get_tree() is null once the scene was left: the caller's _build_gone() then stops the build
 		_load_progress(share)
 		await get_tree().process_frame
 	_step_t = Time.get_ticks_usec()
@@ -692,6 +696,8 @@ func _build_race() -> void:
 		_notification(NOTIFICATION_APPLICATION_PAUSED)
 	if _spread and not warm:
 		for _i: int in LOAD_CARD_HOLD_FRAMES:  # the card stays over the first pictures, as the warm-up's does
+			if not is_inside_tree():
+				return
 			await get_tree().process_frame
 		if is_instance_valid(_load_card):
 			_load_card.queue_free()
