@@ -230,7 +230,8 @@ func _crowd_signature(spread: bool) -> Dictionary:
 	add(track)
 	var crowd: Node = track.get_node("Crowd")
 	var n: int = 0
-	while int(crowd.chunks) == 0 and n < 3000:  # chunks is set when the last chunk is placed
+	var t0: int = Time.get_ticks_msec()
+	while int(crowd.chunks) == 0 and Time.get_ticks_msec() - t0 < 120000:  # chunks is set when the last chunk is placed
 		await tree.process_frame
 		n += 1
 	var lines: PackedStringArray = PackedStringArray()
