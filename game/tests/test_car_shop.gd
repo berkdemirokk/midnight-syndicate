@@ -196,7 +196,8 @@ func test_rivals_reach_the_speed_profile_cap() -> void:
 			continue
 		flagged += 1
 		var spec: CarSpec = load(CarCatalog.spec_path(str(c["id"]))) as CarSpec
-		check(spec != null and spec.top_speed_kmh >= cap_kmh, "rival %s tops out below the profile cap of %.0f km/h" % [c["id"], cap_kmh])
+		var need: float = 240.0 if c["id"] == CarCatalog.STARTER else cap_kmh  # DIRECTIVE #055 set the starter; a 0.95 rival plans 239 km/h
+		check(spec != null and spec.top_speed_kmh >= need, "rival %s tops out below %.0f km/h" % [c["id"], need])
 	check(flagged >= 5, "a full grid of five different rival models needs five flagged cars, got %d" % flagged)
 
 

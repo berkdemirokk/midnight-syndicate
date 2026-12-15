@@ -297,7 +297,7 @@ func test_production_rival_setup() -> void:
 		check(d.pass_held, "rival pass on a held car not enabled")
 		check(is_equal_approx(d.overtake_shift, RaceScene.RIVAL_OVERTAKE_SHIFT), "rival pass shift not applied")
 		check(is_equal_approx(d.start_gap_m, RaceScene.RIVAL_START_GAP_M), "launch room not applied")
-		check(is_equal_approx(d.skill, 0.9), "skill was changed by the setup")
+		check(is_equal_approx(d.skill, 0.9 * RaceScene.RIVAL_DEFAULT_SKILL), "a rival without an event row takes the default share of its skill, got %.3f" % d.skill)
 	var a: AIDriver = _driver(cars[0])
 	var b: AIDriver = _driver(cars[1])
 	check(not is_equal_approx(a._p_lane, b._p_lane) or not is_equal_approx(a._p_kind, b._p_kind), "two rivals got the same personality")

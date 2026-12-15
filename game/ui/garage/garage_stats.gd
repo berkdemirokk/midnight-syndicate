@@ -20,9 +20,9 @@ const KMH_100: float = 100.0 / 3.6  ## 100 km/h in m/s
 ## half the drag-free 3.6 km/h per m/s, because drag and the nitro speed cap eat the rest.
 const NITRO_KMH: float = 1.8
 ## Real value at an empty and at a full bar: km/h, m/s^2 (average 0-100), grip (average peak), km/h (full nitro tank).
-## Full is past the best maxed car (Revenant all 5: 382 km/h, 16.9 m/s^2, 145 km/h of nitro; Sable 1.98 grip), so every
+## Full is past the best maxed car (Revenant all 5: 392 km/h, 17.6 m/s^2, 150 km/h of nitro; Sable 2.06 grip), so every
 ## upgrade moves its bar.
-const RANGE: Dictionary = {"speed": Vector2(150.0, 390.0), "accel": Vector2(4.0, 17.5), "handling": Vector2(1.0, 2.0), "nitro": Vector2(20.0, 150.0)}
+const RANGE: Dictionary = {"speed": Vector2(150.0, 400.0), "accel": Vector2(4.0, 18.5), "handling": Vector2(1.0, 2.1), "nitro": Vector2(20.0, 160.0)}
 
 
 ## Returns {speed, accel, handling, nitro} in 0..1. upgrades maps part name to level (0..5).

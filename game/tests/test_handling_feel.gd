@@ -11,11 +11,12 @@ const SPEC_NAMES: Array[String] = ["noctra_sable", "noctra_vela", "kestrel_gtr",
 ## The Bruiser bands moved down with the grip balance fix (rear grip 1.24 -> 1.46: the old rear spun the wheels, 4.25 s -> 3.47 s).
 ## 0-100 km/h bands per class (dev PC, headless, 60 Hz): each class keeps its own pull.
 ## Feel pass 2026-12-08 (ArcadeCar.ARCADE_DRIVE_MULT 1.25): every band moved about 20 % quicker, class order kept.
-const LAUNCH_BAND: Dictionary = {"noctra_sable": [2.8, 3.5], "noctra_vela": [3.0, 3.7], "kestrel_gtr": [2.4, 3.1], "arden_bruiser": [3.1, 3.9], "atmaca_stock": [6.1, 7.6]}
+## The starter's bands are DIRECTIVE #055 (2026-12-15): 240 km/h, 0-100 in 4.5-5.0 s, 0-200 in 13-16 s (CI: 4.83 s and 13.05 s).
+const LAUNCH_BAND: Dictionary = {"noctra_sable": [4.5, 5.0], "noctra_vela": [3.0, 3.7], "kestrel_gtr": [2.4, 3.1], "arden_bruiser": [3.1, 3.9], "atmaca_stock": [6.1, 7.6]}
 ## 90 % of top speed from rest (s), pinned to about +-8 % of the 2026-11-28 speed-feel tune (HANDLING doc, "Speed feel").
 ## Street cars must stay within STREET_TIME90_MAX_S (13 s). A tuning pass moves these bands on purpose.
-const TIME90_BAND: Dictionary = {"noctra_sable": [9.5, 11.2], "noctra_vela": [8.3, 9.8], "kestrel_gtr": [10.6, 12.5], "arden_bruiser": [8.3, 9.8], "atmaca_stock": [9.3, 11.0]}
-## Street cars (all but the Kestrel GT) must also reach 90 % of top speed within the brief target of 13 s.
+const TIME90_BAND: Dictionary = {"noctra_sable": [13.8, 16.2], "noctra_vela": [8.3, 9.8], "kestrel_gtr": [10.6, 12.5], "arden_bruiser": [8.3, 9.8], "atmaca_stock": [9.3, 11.0]}
+## Street cars (all but the Kestrel GT and the starter, which has its ordered pace) must also reach 90 % of top speed within the brief target of 13 s.
 const STREET_TIME90_MAX_S: float = 13.0
 
 
@@ -73,14 +74,14 @@ func test_feel_launch_per_class() -> void:
 		check_range(t100, band[0], band[1], spec_name + " 0-100 km/h (s)")
 		var band90: Array = TIME90_BAND[spec_name]
 		check_range(t90, band90[0], band90[1], spec_name + " time to 90 % of top (s)")
-		if spec_name != "kestrel_gtr":
+		if not ["kestrel_gtr", "noctra_sable"].has(spec_name):
 			check(t90 > 0.0 and t90 <= STREET_TIME90_MAX_S, "%s time to 90 %% of top %.2f s, want <= %.1f" % [spec_name, t90, STREET_TIME90_MAX_S])
 		_say(spec_name + "_90pct_top_s", t90)
 		_say(spec_name + "_top_kmh", top)
 		await cleanup([car])
-	# class identity: the heavy truck and the Vela launch slower than the hero car (the rear-grip fix had made them quicker)
-	check(float(t100s["arden_bruiser"]) > float(t100s["noctra_sable"]), "Bruiser 0-100 %.2f s must be slower than Sable %.2f s" % [t100s["arden_bruiser"], t100s["noctra_sable"]])
-	check(float(t100s["noctra_vela"]) > float(t100s["noctra_sable"]), "Vela 0-100 %.2f s must be slower than Sable %.2f s" % [t100s["noctra_vela"], t100s["noctra_sable"]])
+	# class identity since DIRECTIVE #055: the starter is the slowest modern car off the line, so every car bought after it launches harder
+	check(float(t100s["arden_bruiser"]) < float(t100s["noctra_sable"]), "Bruiser 0-100 %.2f s must be quicker than the starter's %.2f s" % [t100s["arden_bruiser"], t100s["noctra_sable"]])
+	check(float(t100s["noctra_vela"]) < float(t100s["noctra_sable"]), "Vela 0-100 %.2f s must be quicker than the starter's %.2f s" % [t100s["noctra_vela"], t100s["noctra_sable"]])
 	await cleanup([ground])
 
 
@@ -209,7 +210,8 @@ func _corner(kmh: float, drift: bool, hold_s: float) -> Vector2:
 func test_player_bend_costs_speed_and_a_drift_pays() -> void:
 	var bend: Vector2 = await _corner(200.0, false, 2.0)
 	_say("sable_bend_200_after_2s_kmh", bend.x)
-	check_range(bend.x, 185.0, 210.0, "full lock for 2 s from 200 km/h holds the speed, no straight-line pull (km/h)")
+	# 185 to 210 with the 286 km/h starter; at 200 the ordered 240 km/h one has little drive left over, so full lock costs it more (CI: 179)
+	check_range(bend.x, 172.0, 200.0, "full lock for 2 s from 200 km/h costs some speed, no straight-line pull (km/h)")
 	var drift: Vector2 = await _corner(150.0, true, 1.5)
 	_say("sable_drift_150_end_kmh", drift.x)
 	_say("sable_drift_150_exit_kmh", drift.y)

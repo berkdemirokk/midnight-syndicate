@@ -68,6 +68,7 @@ const YAW_CONTACT_HOLD_S: float = 0.4  ## s after a body contact (wall, car) dur
 ## contact loses speed, like a real barrier. The delay also keeps the first impact (and its spin) untouched.
 const GUARD_SCRUB_DELAY_S: float = 0.15  ## s of continuous guard contact before the scrub starts; 0.25 until 2026-12-14
 const GUARD_SCRUB_FULL_MS: float = 20.0  ## below this speed along the wall the scrub fades out: it slows a car, it never holds one on the wall
+const GUARD_STEER_KEEP: float = 0.15  ## player car standing at the guard: share of the steer angle left when the pad points into the wall, full again at GUARD_SCRUB_FULL_MS. Front wheels at full lock into the wall ate nearly all the drive of the 240 km/h starter: it crept along at 12 km/h (CI, 2026-12-15)
 ## Player car: riding the wall costs speed by time, whatever the load on it. Until 2026-12-15 a car with nobody at the wheel
 ## leaned on the guard for 33 s of a 54 s race and won it. It grows in over GUARD_RIDE_FULL_S, so a touch costs next to
 ## nothing and a held ride settles near 90 km/h; it fades out below GUARD_RIDE_FROM_MS, so it never holds a car on the wall.
@@ -194,6 +195,7 @@ var _guard_contact_s: float = 0.0
 var last_hit_kind: StringName = &""  ## kind of the strongest contact of the last tick that reached TOUCH_MIN_IMPULSE (set before hit and touch emit)
 var last_hit_speed_ms: float = 0.0  ## its about-normal closing speed, m/s
 var _touch_cool: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _guard_side: float = 0.0  ## side of the car the guard wall is on (1 right, -1 left), 0 clear of it
 var _guard_ride_s: float = 0.0  ## fills in contact and drains out of it, so a bouncing ride counts as one
 var _yaw_avg: float = 0.0  ## rad/s, slow average of the yaw rate (YAW_WOBBLE_AVG_S)
 var _static_load_f: float = 1.0
@@ -403,6 +405,10 @@ func _physics_process(delta: float) -> void:
 	var into: float = clampf(steer_in * signf(slip), 0.0, 1.0) if is_drifting else 0.0
 	var steer_cmd: float = _assisted_steer(steer_in, slip, over * (1.0 - DRIFT_INTO_ASSIST_CUT * into))
 	var steer_target: float = steer_cmd * max_steer
+	if _contact_t <= 0.0:
+		_guard_side = 0.0
+	elif drift_servo and steer_target * _guard_side > 0.0:
+		steer_target *= lerpf(GUARD_STEER_KEEP, 1.0, clampf(speed_ms / GUARD_SCRUB_FULL_MS, 0.0, 1.0))
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
 	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
 		steer_rate = spec.steer_return_speed  # centring is quicker than turn-in
@@ -623,6 +629,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var total: float = 0.0  ## every contact of the tick: a flat face reports two points that share the impulse
 	var guard_impulse: float = 0.0  ## N*s this tick against a frictionless guard wall
 	var guard_normal: Vector3 = Vector3.ZERO
+	var guard_x: float = 0.0  ## load-weighted lateral place of the guard contacts in car space
 	for i: int in state.get_contact_count():
 		var impulse: Vector3 = state.get_contact_impulse(i)
 		var imp: float = impulse.length()
@@ -640,8 +647,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 				var load_impulse: float = absf(impulse.dot(normal))
 				guard_impulse += load_impulse
 				guard_normal += Vector3(normal.x, 0.0, normal.z) * load_impulse
+				guard_x += (state.get_contact_local_position(i) - state.transform.origin).dot(state.transform.basis.x) * load_impulse
 	if guard_normal.length_squared() > DIV_EPS:
 		_guard_contact_s += state.step
+		_guard_side = signf(guard_x)
 		var n: Vector3 = guard_normal.normalized()
 		var horizontal: Vector3 = Vector3(state.linear_velocity.x, 0.0, state.linear_velocity.z)
 		var tangent: Vector3 = horizontal - n * horizontal.dot(n)
@@ -720,6 +729,7 @@ func reset_to(xf: Transform3D, refill_nitro: bool = true) -> void:
 	_contact_t = 0.0
 	_guard_contact_s = 0.0
 	_guard_ride_s = 0.0
+	_guard_side = 0.0
 	_drift_boost_t = 0.0
 	_slip_prev = 0.0
 	_servo_dir = 0.0
