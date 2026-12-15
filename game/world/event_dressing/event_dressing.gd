@@ -93,6 +93,11 @@ var open_keep_after_m: float = 70.0  ## and this far after it
 ## floor (GPU frames 2026-12-10); the road's own stone edge barrier still lines the kerb there.
 var open_both: bool = false
 var _pending: bool = false
+## Spread race load: the placement rays and the node builds give the physics frame back every PACE_US, so the dressing no
+## longer lands as one long tick; the same pieces in the same order (the rng sequence is untouched). False: one piece, as before.
+var spread: bool = false
+const PACE_US: int = 6000
+var _pace_t0: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -119,8 +124,16 @@ func _physics_process(_delta: float) -> void:
 	if not _pending:
 		return
 	_pending = false
-	_place()
-	_build_nodes()
+	_pace_t0 = Time.get_ticks_usec()
+	await _place()
+	await _build_nodes()
+
+
+## Gives the next physics frame back once this slice used PACE_US (spread load only).
+func _pace() -> void:
+	if spread and is_inside_tree() and Time.get_ticks_usec() - _pace_t0 > PACE_US:
+		await get_tree().physics_frame
+		_pace_t0 = Time.get_ticks_usec()
 
 
 func _place() -> void:
@@ -128,20 +141,21 @@ func _place() -> void:
 		push_error("EventDressing needs a placed track with a racing line")
 		return
 	_rng.seed = int(_track.length * 1000.0) + 7
-	_place_barriers()
+	await _place_barriers()
 	if barriers_only:
 		if low_life:
-			_place_crowds()
-			_place_flags()
+			await _place_crowds()
+			await _place_flags()
 		return
-	_place_crowds()
-	_place_flags()
-	_place_cafes()
+	await _place_crowds()
+	await _place_flags()
+	await _place_cafes()
 
 
 func _place_barriers() -> void:
 	var s: float = 0.0
 	while s < _track.length:
+		await _pace()
 		for side: float in [-1.0, 1.0]:
 			if (open_both or (open_side != 0.0 and side == open_side)) and not _in_start_zone(s):
 				continue
@@ -154,6 +168,7 @@ func _place_crowds() -> void:
 		return
 	var s: float = _rng.randf_range(10.0, 30.0)
 	while s < _track.length:
+		await _pace()
 		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
 		if open_side != 0.0 and side == open_side:
 			side = -side  # the open quay keeps its railing view: the photo cards stood cut out against the water (bogaz_shore 2026-12-11)
@@ -172,6 +187,7 @@ func _place_flags() -> void:
 	var side: float = 1.0
 	var s: float = 20.0
 	while s < _track.length:
+		await _pace()
 		side = -side
 		_put_any("flag", s, side, [FLAG_LAT_M, FLAG_LAT_M - 0.6, FLAG_LAT_M + 0.8, FLAG_LAT_M + 1.6], {})
 		s += FLAG_STEP_M
@@ -180,6 +196,7 @@ func _place_flags() -> void:
 func _place_cafes() -> void:
 	var s: float = CAFE_OFFSET_M
 	while s < _track.length:
+		await _pace()
 		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
 		_put_any("cafe", s, side, [CAFE_LAT_M, CAFE_LAT_M - 0.8, CAFE_LAT_M + 1.0, CAFE_LAT_M + 2.0], {})
 		s += CAFE_STEP_M
@@ -287,6 +304,7 @@ func _build_nodes() -> void:
 		groups[key].append(p)
 	var inv: Transform3D = global_transform.affine_inverse()
 	for key: String in groups:
+		await _pace()
 		var parts: PackedStringArray = key.split("|")
 		_build_group(parts[0], int(parts[1]), groups[key], inv)
 

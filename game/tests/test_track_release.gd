@@ -93,7 +93,8 @@ func test_leaving_a_race_releases_the_track_caches() -> void:
 	check((k["material_library_shared"] as Array).is_empty() and (k["material_library_per_building"] as Array).is_empty(), "the library still holds materials after the race was left")
 	check((k["greenery_meshes"] as Array).is_empty() and (k["greenery_photo_materials"] as Array).is_empty(), "the trees still hold meshes and materials after the race was left")
 	check(int(k["greenery_leaf_materials"]) == 0 and int(k["rail_panels"]) == 0, "leaf or rail materials still cached after the race was left")
-	check(CarMaterials._shared.is_empty() and CarWheelBatch._cache.is_empty() and CarDrawMerge._cache.is_empty() and TrafficModels._cache.is_empty(), "car or traffic caches still held after the race was left")
+	# CarMaterials is kept on purpose (the first car of the next race builds 0.2 s faster); MemoryRelief drops it on a memory warning
+	check(CarWheelBatch._cache.is_empty() and CarDrawMerge._cache.is_empty() and TrafficModels._cache.is_empty(), "car or traffic caches still held after the race was left")
 	check(RaceScene.preloaded_track == null, "the preloaded track is still held")
 	# the next race on the same track builds again from nothing
 	await _run_and_free(TRACK_A)

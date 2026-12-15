@@ -274,6 +274,7 @@ var _grid_root: Node3D
 var _packed: Dictionary = {}  ## res path -> PackedScene
 var _proto: Dictionary = {}  ## "path|owner" -> {meshes: Array, shapes: Array}
 var _bodies: Dictionary = {}  ## chunk index -> merged StaticBody3D of props with colliders
+var _c_near: Track.NearestGrid = null  ## exact nearest-centreline lookup for _nearest_c, built on first use
 var _c_pos: PackedVector2Array = PackedVector2Array()  ## centreline samples (x, z), 2 m apart
 var _c_right: PackedVector2Array = PackedVector2Array()  ## unit right vector per sample (x, z)
 var _c_half: PackedFloat32Array = PackedFloat32Array()  ## corridor half width per sample: kerb + margin
@@ -1076,8 +1077,16 @@ func _nearest_c(offset: float, hint: int) -> int:
 				best = i
 		if best_d2 <= CORRIDOR_NEAR_M * CORRIDOR_NEAR_M:
 			return best
-		best_d2 = INF
-	for i: int in n:
+	if _c_near == null or _c_near.size() != n:
+		_c_near = Track.NearestGrid.new(_c_pos)   # exact, and far cheaper than scanning every sample on each unhinted kerb lookup
+	var hit: int = _c_near.nearest(q)
+	return hit if hit >= 0 else _scan_c(q)
+
+
+func _scan_c(q: Vector2) -> int:
+	var best: int = 0
+	var best_d2: float = INF
+	for i: int in _c_pos.size():
 		var d2: float = q.distance_squared_to(_c_pos[i])
 		if d2 < best_d2:
 			best_d2 = d2

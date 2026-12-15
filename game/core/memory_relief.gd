@@ -23,6 +23,7 @@ static func on_memory_warning(tree: SceneTree) -> Dictionary:
 		CarWheelBatch._cache.clear()
 		CarDrawMerge._cache.clear()
 		TrafficModels._cache.clear()
+		CarMaterials.clear_cache()  # kept between races (RaceScene.release_after_race); low memory is the reason to drop it
 	last_report = rep
 	push_warning("MemoryRelief: OS memory warning %d, freed %s" % [warnings_handled, str(rep)])
 	return rep
