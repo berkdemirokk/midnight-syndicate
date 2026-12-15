@@ -24,6 +24,7 @@ const CAM_FAR_M: float = 900.0
 const HOLD_VALUE: float = -1.0e9  ## RaceScene._grid_t while holding
 const MIN_BEAT_S: float = 0.5  ## grid beat left after the warm-up
 const CARD_LAYER: int = 120
+const CARD_SCREEN_NAME: String = "LoadingCard"  ## the loading picture inside the card layer
 const AHEAD_M: float = 5.0  ## second ghost set this far ahead of the rig (a rival in the player's beam)
 const EXTRA_MAX: int = 12## extra views (each x light states) for classes the centre-line pass misses
 const EXTRA_STEP_M: float = 8.0  ## route spacing of the class survey
@@ -173,15 +174,15 @@ func _ready() -> void:
 	_cam.far = CAM_FAR_M
 	add_child(_cam)
 	_cam.current = true
-	_card = CanvasLayer.new()  ## black card: the fly-through is never seen
-	_card.layer = CARD_LAYER
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.add_child(black)
-	_build_card_text()
-	add_child(_card)
+	var early: CanvasLayer = _scene.get("_load_card") as CanvasLayer if _scene != null else null  ## RaceScene put the card up before it built the race
+	if is_instance_valid(early):
+		_card = early  ## stays under the scene: freed with this node, see _exit_tree
+	else:
+		_card = make_card(_scene.get("config_used") as RaceConfig if _scene != null else null)  ## black card: the fly-through is never seen
+		add_child(_card)
+	_from = LoadingScreen.warmup_from
+	LoadingScreen.warmup_from = 0.0
+	_screen = _card.get_node_or_null(CARD_SCREEN_NAME) as LoadingScreen
 	if diag_keep_vsync:
 		return
 	_vsync = DisplayServer.window_get_vsync_mode()
@@ -251,17 +252,23 @@ class CanvasGhost extends Control:
 		draw_string_outline(ThemeDB.fallback_font, Vector2(22, 31), "1", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, 2, Color.BLACK)
 
 
-## The ~4 s of pipeline compiling keep the loading screen up: the same card with the same tip, and its bar goes on from where
-## the load left it. Until 2026-12-14 this was a second card with another title and a bar that started again from zero.
-func _build_card_text() -> void:
-	var cfg: RaceConfig = _scene.get("config_used") as RaceConfig if _scene != null else null
-	if cfg == null:
-		return
-	_from = LoadingScreen.warmup_from
-	LoadingScreen.warmup_from = 0.0
-	_screen = LoadingScreen.new()
-	_screen.configure("", {RaceScene.CONFIG_PARAM: cfg}, LoadingScreen.last_tip)
-	_card.add_child(_screen)
+## The black card with the loading screen's picture on it (the same tip), for the warm-up's ~4 s of pipeline compiling and,
+## from RaceScene, for the build before it. Its bar goes on from where the load left it. Until 2026-12-14 this was a second
+## card with another title and a bar that started again from zero. cfg null: the black layer alone.
+static func make_card(cfg: RaceConfig) -> CanvasLayer:
+	var card := CanvasLayer.new()
+	card.layer = CARD_LAYER
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(black)
+	if cfg != null:
+		var screen := LoadingScreen.new()
+		screen.name = CARD_SCREEN_NAME
+		screen.configure("", {RaceScene.CONFIG_PARAM: cfg}, LoadingScreen.last_tip)
+		card.add_child(screen)
+	return card
 
 
 func _process(delta: float) -> void:
@@ -358,6 +365,8 @@ func _finish() -> void:
 
 func _exit_tree() -> void:
 	_restore()  ## also when the node is freed before _finish (race left or restarted mid warm-up)
+	if is_instance_valid(_card) and _card.get_parent() != self:
+		_card.queue_free()  ## the card RaceScene put up is not our child
 
 
 func _restore() -> void:

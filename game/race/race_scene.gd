@@ -9,6 +9,9 @@ extends Node3D
 const CONFIG_PARAM: String = "config"
 const AUTOPILOT_GRID_HOLD_M: float = 30.0  ## m the autopilot keeps its grid lane after GO (the rivals keep 150): it starts passing in the first corner, as a person does
 const GRID_BEAT_S: float = 1.5  ## time on the grid before the countdown starts
+const LOAD_CARD_HOLD_FRAMES: int = 3  ## frames the card stays after a build with no warm-up
+const GRID_DELTA_MAX_S: float = 0.1  ## most one frame adds to the grid beat
+const LOAD_BAR_SHARE: float = 0.5 ## of the bar left after the loading screen that the build fills; RaceWarmup fills the rest
 const RETRY_BEAT_S: float = 0.5  ## grid beat of a retry that skips the warm-up (same track, car and hour as the race before)
 ## Night of 2026-12-14: the start (3.2 m aside, aimed 20 m ahead) and a 4 m swing put the player's car in the right corner, under the
 ## brake and nitro buttons. Now it stays right of the numeral and left of the buttons (52 to 78 % of the width on a phone).
@@ -144,6 +147,15 @@ var _retry_pending: bool = false  ## retry() is waiting one frame for the old wo
 var _warmed_key: String = ""  ## warm_key() of the last warm-up that ran to the end in this scene; a retry then skips it (pipelines stay cached)
 var _warm_pending_key: String = ""  ## key of the warm-up now running, promoted to _warmed_key when it finishes
 var _is_retry: bool = false
+static var release_on_exit: bool = true  ## tests and devtools that build race after race on one track keep the caches by setting this false
+static var load_steps: Array[Dictionary] = []  ## devtools: {step, ms} of the last build, the work of each step without the frame waits between them
+var _building: bool = false  ## the build is still running: race, player, camera and the rest may be half made, so nothing reads them
+var _spread: bool = false  ## this build gives the frame back to the loading card between its steps (see _wants_spread)
+var _pause_pending: bool = false  ## the app went to the background during the build: pause when it is done
+var _load_card: CanvasLayer = null  ## the loading picture over the build; RaceWarmup takes it over, else it is freed after the build
+var _load_from: float = 0.0  ## where the card's bar stood when the loading screen handed over
+var _track_packed: PackedScene = null  ## the track scene this race was built from, for retry()
+var _step_t: int = 0  ## ticks_usec when the current step began
 var _grid_t: float = 0.0
 var _last_s: float = -1.0
 var _names: PackedStringArray = PackedStringArray()
@@ -173,8 +185,57 @@ func _ready() -> void:
 	_thermal = ThermalGuard.new()
 	_thermal.name = "ThermalGuard"
 	add_child(_thermal)
+	_spread = _wants_spread()
+	_step_t = Time.get_ticks_usec()
+	load_steps.clear()
+	if _spread:
+		_put_up_load_card()  # the first frame already shows the loading picture, not the frozen menu
+		await _step("card", 0.02)
 	_build_chrome()
-	_build_race()
+	await _step("chrome", 0.06)
+	await _build_race()
+
+
+## The build gives the frame back between its steps only when a screen is there to show them: never in headless runs (hundreds
+## of tests build a RaceScene and read it in the same frame), never in a capture (its scenarios wait for race and player,
+## unless --spread-load asks for it), never online (NetRaceGlue needs the finished scene when the server message comes).
+func _wants_spread() -> bool:
+	if DisplayServer.get_name() == "headless" or config_used.net_hold_grid:
+		return false
+	return not _is_capture_run() or OS.get_cmdline_user_args().has("--spread-load")
+
+
+## Black layer with the loading picture, over everything (RaceWarmup.CARD_LAYER), the bar going on from where the loading screen left it.
+func _put_up_load_card() -> void:
+	if is_instance_valid(_load_card):
+		_load_card.queue_free()
+	_load_from = LoadingScreen.warmup_from
+	_load_card = RaceWarmup.make_card(config_used)
+	add_child(_load_card)
+	_load_progress(0.0)
+
+
+## Bar position for a share (0..1) of the build: the build fills half of what the loading screen left, the warm-up the rest.
+func _load_progress(share: float) -> void:
+	var screen: LoadingScreen = _load_card.get_node_or_null(RaceWarmup.CARD_SCREEN_NAME) as LoadingScreen if is_instance_valid(_load_card) else null
+	if screen != null:
+		screen.set_progress(lerpf(_load_from, lerpf(_load_from, 1.0, LOAD_BAR_SHARE), share))
+
+
+## One step of the build is done: records its time, moves the bar and, in a spread build, waits one frame so the card is
+## drawn. Without a spread it never suspends, so `await _step()` keeps its caller synchronous.
+func _step(step_name: String, share: float) -> void:
+	var now: int = Time.get_ticks_usec()
+	load_steps.append({"step": step_name, "ms": snappedf(float(now - _step_t) / 1000.0, 0.1)})
+	if _spread:
+		_load_progress(share)
+		await get_tree().process_frame
+	_step_t = Time.get_ticks_usec()
+
+
+## True when the scene left the tree while a spread build was waiting (the menu was reached, the app closed): stop building.
+func _build_gone() -> bool:
+	return _spread and not is_inside_tree()
 
 
 ## Re-reads the config for the first race. Router params are consumed here.
@@ -191,7 +252,7 @@ func _process(delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null and (cam.cull_mask & CarLod.MIRROR_LAYER_BIT) != 0:
 		cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
-	if race == null:
+	if race == null or _building:
 		return
 	if hud != null:
 		hud.set_slipstream(_slip.fill if is_instance_valid(_slip) else 0.0)
@@ -206,14 +267,14 @@ func _process(delta: float) -> void:
 		_warmed_key = _warm_pending_key  ## the warm-up ran to its end (an aborted one leaves last_stats empty)
 		_warm_pending_key = ""
 	if race.state == RaceManager.State.GRID:
-		_grid_t += delta
+		_grid_t += minf(delta, GRID_DELTA_MAX_S)  # the frame that ended a long load must not eat the grid beat
 		if _grid_t >= GRID_BEAT_S and not config_used.net_hold_grid:
 			race.start_countdown()
 			_start_grid_intro()
 
 
 func _physics_process(delta: float) -> void:
-	if race == null or track == null or player == null:
+	if _building or race == null or track == null or player == null:
 		return
 	if race.state == RaceManager.State.RACING and player.is_grounded and not wrong_way:
 		_last_s = track.get_progress(player.global_position, _last_s)
@@ -266,8 +327,13 @@ static func stuck_timer_next(t: float, delta: float, wedged: bool) -> float:
 	return t + delta if wedged else 0.0
 
 
+func _input(event: InputEvent) -> void:
+	if _building and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()  # no pause menu under the loading card: its RESUME could not be reached
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("reset_car") and race != null and race.state != RaceManager.State.FINISHED:
+	if event.is_action_pressed("reset_car") and not _building and race != null and race.state != RaceManager.State.FINISHED:
 		reset_player()
 		get_viewport().set_input_as_handled()
 
@@ -299,7 +365,7 @@ func _reset_lateral(s: float) -> float:
 
 ## Touch pause button: opens or closes the pause menu. Nothing pauses after the finish.
 func _on_touch_pause() -> void:
-	if pause_menu == null or race == null or race.state == RaceManager.State.FINISHED or _pursuit_busted:
+	if _building or pause_menu == null or race == null or race.state == RaceManager.State.FINISHED or _pursuit_busted:
 		return
 	if pause_menu.is_paused_menu_open():
 		pause_menu.resume()
@@ -312,6 +378,9 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT and what != NOTIFICATION_APPLICATION_PAUSED and what != NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		return
 	if _is_capture_run():  # the capture harness opens an off-screen window that never has focus
+		return
+	if _building:
+		_pause_pending = true  # paused when the build is done, as when the build used to hold the notification back
 		return
 	if pause_menu != null and race != null and race.state != RaceManager.State.FINISHED and not _pursuit_busted and not pause_menu.is_paused_menu_open():
 		pause_menu.pause()
@@ -328,8 +397,8 @@ static func _is_capture_run() -> bool:
 func retry() -> void:
 	if config_used.net_hold_grid:
 		return  ## online: the session is closed, so no new grid; NetRaceGlue leaves to the menu instead
-	if _retry_pending:
-		return  ## a second RETRY tap while the old world is still being freed
+	if _retry_pending or _building:
+		return  ## a second RETRY tap while the old world is still being freed, or while the new one is still being built
 	_release_reflection()
 	_is_retry = true
 	var old_world: Node3D = _world
@@ -362,7 +431,27 @@ func retry() -> void:
 		_retry_pending = false
 		if not is_inside_tree():
 			return
-	_build_race()
+	load_steps.clear()
+	_step_t = Time.get_ticks_usec()
+	if _spread:
+		_put_up_load_card()
+	await _build_race()
+
+
+## A race was left for the menus (called from _exit_tree): nothing of the track, the rivals or the traffic is needed until
+## the next race, and the next race may be on another track. Without this the last track's materials, trees and their
+## textures stayed resident (about 100 MB of texture memory on the desktop), and the menus and the next load sat on top of them.
+## Not called by retry(): the same race builds again from these caches.
+static func release_after_race() -> void:
+	MaterialLibrary.clear_cache()
+	Greenery.clear_cache()
+	RailPanels.clear_cache()
+	CarMaterials.clear_cache()
+	CarWheelBatch.clear_cache()
+	CarDrawMerge._cache.clear()
+	TrafficModels._cache.clear()
+	release_preloaded_track()
+	release_track_caches_for("")
 
 
 ## Drops the loading screen's preloaded track (the static handover) when it is not going to be used.
@@ -416,6 +505,7 @@ func _build_chrome() -> void:
 
 
 func _build_race() -> void:
+	_building = true
 	ThermalGuard.safe_point(self)  # the next race load is a safe point: the world below is built on the stepped tier
 	_grid_t = 0.0
 	_last_s = -1.0
@@ -433,13 +523,24 @@ func _build_race() -> void:
 	_world.name = "World"
 	add_child(_world)
 	track = _load_track()
+	await _step("track_load", 0.03)
+	if _build_gone():
+		return
 	_world.add_child(track)
+	await _step("track_ready", 0.72)
+	if _build_gone():
+		return
 	track.set_reversed(config_used.reverse_route)  ## route variant: line and grid run the other way
 	_collect_road()
 	_tag_mirror_skipped()
 	_ensure_environment()
 	TrackGrade.apply_to_world(_world, config_used.track_scene, tod.id)  # per-track colour grade on the hour's preset
-	_spawn_cars()
+	await _step("track_prep", 0.73)
+	if _build_gone():
+		return
+	await _spawn_cars()
+	if _build_gone():
+		return
 	race = RaceManager.new()
 	race.name = "RaceManager"
 	race.total_laps = config_used.laps
@@ -456,6 +557,9 @@ func _build_race() -> void:
 		_world.add_child(pursuit)
 		pursuit.setup(track, player, cars, race)
 		pursuit.busted.connect(_on_pursuit_busted)
+	await _step("race_setup", 0.9)
+	if _build_gone():
+		return
 	if config_used.traffic_enabled and not dev_track_used:
 		var traffic := TrafficSystem.new()
 		traffic.name = "Traffic"
@@ -466,6 +570,9 @@ func _build_race() -> void:
 		var pm := _world.get_node_or_null("PursuitMode") as PursuitMode
 		if pm != null:
 			pm.ambient_traffic = _ambient
+	await _step("traffic", 0.9)
+	if _build_gone():
+		return
 	# before the Low gate: district photo trees (Yildirim dressing) use the same material on Low, and a 0 fill lit them as at night by day
 	Greenery.set_shade_fill(0.0 if tod.is_night() else (0.15 if config_used.time_of_day == "sunset" else 0.28))
 	if not dev_track_used and Settings.get_preset_id() != "low":  # Low budget is 250 draws: trees cost about 30
@@ -474,6 +581,9 @@ func _build_race() -> void:
 		_world.add_child(greenery)
 		greenery.keep_open_view = config_used.track_scene.contains(BOGAZ_TRACK_KEY)
 		greenery.setup(track)
+	await _step("greenery", 0.9)
+	if _build_gone():
+		return
 	# Bosphorus coast: the bridge, the far shore, the ferry and their reflections (they replace the flat bridge card).
 	if not dev_track_used and config_used.track_scene.contains(BOGAZ_TRACK_KEY):
 		var far := FarScenery.new()
@@ -485,6 +595,9 @@ func _build_race() -> void:
 		_world.add_child(landmark)
 		landmark.setup(track)
 		landmark.set_night(1.0 if tod.is_night() else (0.3 if config_used.time_of_day == "sunset" else 0.0))  # sunset: floodlights just on; at 0.6 the photo walls glowed flat yellow-white over the water
+		await _step("bogaz_scenery", 0.92)
+		if _build_gone():
+			return
 		# Licensed street fronts (CC BY models) replace the kit houses on the land side when the module is present.
 		var fronts_script: String = PHOTO_FRONTS_SCRIPT if ResourceLoader.exists(PHOTO_FRONTS_SCRIPT) else STREET_FRONTS_SCRIPT
 		if ResourceLoader.exists(fronts_script):
@@ -511,6 +624,9 @@ func _build_race() -> void:
 		rows.name = "StreetFronts"
 		_world.add_child(rows)
 		rows.setup(track, config_used.time_of_day)
+	await _step("dressing", 0.93)
+	if _build_gone():
+		return
 	ContactShadow.set_time_of_day(config_used.time_of_day)
 	if _post_fx == null:
 		_post_fx = PostFx.new()
@@ -530,6 +646,9 @@ func _build_race() -> void:
 	_make_near_miss()
 	_make_moments()
 	_apply_reflection()
+	await _step("wire", 0.94)
+	if _build_gone():
+		return
 	race.race_started.connect(_on_race_started)
 	race.countdown_tick.connect(_on_countdown_tick)
 	race.player_crossed.connect(_on_player_crossed)
@@ -546,19 +665,36 @@ func _build_race() -> void:
 		_ensure_watermark()
 	_attach_optional()
 	camera.snap()
+	await _step("hud", 0.98)
+	if _build_gone():
+		return
 	_preload_audio()
+	await _step("audio", 1.0)
+	if _build_gone():
+		return
+	_building = false
 	var key: String = warm_key(config_used)
 	var headless: bool = DisplayServer.get_name() == "headless"
 	var warm: bool = warmup_enabled and not headless and warm_needed(key, _warmed_key)
 	_warm_pending_key = key if warm else ""
 	if not warm:
 		LoadingScreen.warmup_from = 0.0  # no warm-up card goes on from the loading bar this time
+	elif _spread:
+		LoadingScreen.warmup_from = lerpf(_load_from, 1.0, LOAD_BAR_SHARE)  # the warm-up goes on from where the build bar ended
 	if warm:
 		RaceWarmup.last_stats = {}
 		RaceWarmup.start(self, track, self)  # route fly-through under the real lamps; holds the grid timer meanwhile
 	elif _is_retry and not config_used.net_hold_grid:
 		_grid_t = retry_grid_t()  ## a retry with no warm-up to run: short grid beat, then the countdown
 	_is_retry = false
+	if _pause_pending:
+		_pause_pending = false
+		_notification(NOTIFICATION_APPLICATION_PAUSED)
+	if _spread and not warm:
+		for _i: int in LOAD_CARD_HOLD_FRAMES:  # the card stays over the first pictures, as the warm-up's does
+			await get_tree().process_frame
+		if is_instance_valid(_load_card):
+			_load_card.queue_free()
 
 
 ## Grid timer a retry starts with: only RETRY_BEAT_S of the normal beat is left.
@@ -596,7 +732,8 @@ func _load_track() -> Track:
 	var given: PackedScene = preloaded_track if preloaded_track != null and preloaded_track.resource_path == config_used.track_scene else null
 	preloaded_track = null  # used or not, the handover is released here
 	if ResourceLoader.exists(config_used.track_scene):
-		var packed: PackedScene = given if given != null else load(config_used.track_scene) as PackedScene
+		var packed: PackedScene = given if given != null else _track_packed if _track_packed != null and _track_packed.resource_path == config_used.track_scene else load(config_used.track_scene) as PackedScene
+		_track_packed = packed  # kept while this scene lives: a retry would otherwise read the track from disk again (8 s on the desktop)
 		if packed != null:
 			var inst: Node = packed.instantiate()
 			var t: Track = inst as Track
@@ -681,6 +818,9 @@ func _spawn_cars() -> void:
 		_car_paint[car] = r_paint
 		_add_car(car, true)
 		_names.append(_opponent_name(i))
+		await _step("car_%d" % i, 0.73 + 0.15 * float(i + 1) / float(opponents + 1))
+		if _build_gone():
+			return
 	# Apply purchased upgrades only to the actual selected, owned player car, never to rivals or dev mules.
 	var selected: String = GameState.get_selected_car()
 	var use_setup: bool = config_used.use_garage_paint and GameState.has_car(selected) and config_used.car_scene == CarCatalog.scene_path(selected) and config_used.car_spec_path == CarCatalog.spec_path(selected)
@@ -699,10 +839,13 @@ func _spawn_cars() -> void:
 		pname = GameState.get_driver_name()
 	_names.append(pname)
 	dev_car_used = bool(player.get_meta("dev_car", false))
+	await _step("car_player", 0.9)
 
 
 func _add_car(car: ArcadeCar, rival: bool = false) -> void:
 	_world.add_child(car)
+	if _spread:
+		car.set_frozen_for_grid(true)  # frames pass before RaceManager.setup puts it on the grid: it must not fall meanwhile
 	cars.append(car)
 	for key: String in CITY_PLATES:
 		if config_used.track_scene.contains(key):
@@ -1193,6 +1336,8 @@ func _exit_tree() -> void:
 	# so keep the batches for retries only. Live wheels retain their own meshes.
 	if config_used != null:
 		CarWheelBatch.clear_cache()
+		if release_on_exit:
+			release_after_race()  # leaving the race: the track's textures go with it
 	if get_viewport() != null:
 		get_viewport().mesh_lod_threshold = 1.0
 

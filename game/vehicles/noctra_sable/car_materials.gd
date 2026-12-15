@@ -150,6 +150,12 @@ static var _led_top_v: float = 0.0  ## map row whose mean is the map's mean: wha
 static var _tex: Dictionary = {}
 
 
+## Drops the shared car materials and their textures (rebuilt on demand); MemoryRelief calls it when a race is left.
+static func clear_cache() -> void:
+	_shared.clear()
+	_tex.clear()
+
+
 ## Gives every known surface its engine material and sets shadow casting by node name. Call once per car.
 ## finish is FINISH_SOLID, FINISH_METALLIC (flake, default) or FINISH_PEARL (flake plus iridescence).
 ## tail_lamps is TAIL_AUTO, TAIL_PLAIN or TAIL_LED: the look of rear lamps without UVs. Each call builds on the materials
