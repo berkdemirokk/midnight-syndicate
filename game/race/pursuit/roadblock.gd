@@ -18,6 +18,7 @@ const MIN_BARRIERS: int = 2
 const MAX_BARRIERS: int = 6  ## 3 until 2026-12-15: on a 14 m road three boards left 8 m open, five leave a 4 m gap
 const CAR_BEHIND_M: float = 3.5  ## the two parked police cars stand this far behind the line, at its two ends
 const CAR_YAW_RAD: float = 0.6  ## and turn this far in, a V across the road
+const CAR_GAP_SHIFT_M: float = 1.3  ## the car beside the open lane moves this far toward the boards, so the gap stays
 const CLEAR_M: float = 12.0  ## no car this close to any barrier
 
 var progress: float = 0.0  ## track progress of the barrier line
@@ -63,11 +64,13 @@ static func build(track: Track, s: float, car_positions: PackedVector3Array, mir
 	rb.progress = s
 	for k: int in spots.size():
 		rb.add_child(_barrier(orient, spots[k], k))
-	# Two patrol cars behind the first and the last board, nosed in: each stands inside its board's width, so the gap stays.
+	# Two patrol cars behind the first and the last board, nosed in. A yawed 4.8 x 1.9 m car reaches ~2.1 m
+	# to each side of its centre, wider than its board, so the car next to the open lane moves 1.3 m away from the gap.
 	for k: int in [0, spots.size() - 1]:
 		var yaw: float = CAR_YAW_RAD if k == 0 else -CAR_YAW_RAD
 		var heading: Vector3 = t.rotated(Vector3.UP, yaw)
-		rb.car_spots.append(Transform3D(Basis.looking_at(heading, Vector3.UP), spots[k] + t * CAR_BEHIND_M))
+		var shift: Vector3 = Vector3.ZERO if k == 0 else right * (CAR_GAP_SHIFT_M if mirror else -CAR_GAP_SHIFT_M)
+		rb.car_spots.append(Transform3D(Basis.looking_at(heading, Vector3.UP), spots[k] + t * CAR_BEHIND_M + shift))
 	return rb
 
 
