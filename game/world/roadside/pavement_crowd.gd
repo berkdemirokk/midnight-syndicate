@@ -11,8 +11,9 @@ const CARD_ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/
 const WORLD_MASK: int = 1  ## buildings, road and sidewalk colliders
 const BODY_M: float = 0.3
 const CELL_M: float = 120.0
-## Per hour: the card tone and the sky fill, as the Nisantasi people.
-const TOD_LOOK: Dictionary = {"day": [Vector3(0.95, 0.95, 0.95), 0.0], "sunset": [Vector3(0.9, 0.86, 0.82), 0.2], "night": [Vector3(0.85, 0.8, 0.76), 0.5]}
+## Per hour: the card tone, the sky fill and a flat lift (the black coats). Dusk and night are lifted over the Nisantasi people (0.2 / 0.5): the first race's
+## crowd stood as black cut-outs against the lit cafes (median 13 to 23 of 255, 2026-12-15 review).
+const TOD_LOOK: Dictionary = {"day": [Vector3(0.95, 0.95, 0.95), 0.0, 0.0], "sunset": [Vector3(0.95, 0.9, 0.86), 0.6, 0.022], "night": [Vector3(1.0, 0.95, 0.9), 1.2, 0.034]}
 
 @export var step_m: float = 5.0  ## one chance per side every step_m of lap
 @export var density: float = 0.55  ## chance per side per step (Low: 0.6 of it)
@@ -130,6 +131,7 @@ func _build(track: Track) -> void:
 	mat.set_shader_parameter("atlas", CARD_ATLAS)
 	mat.set_shader_parameter("tone", look[0])
 	mat.set_shader_parameter("fill", float(look[1]))
+	mat.set_shader_parameter("lift", float(look[2]))
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	var cells: Dictionary = {}  # cell -> [transforms, card data]
