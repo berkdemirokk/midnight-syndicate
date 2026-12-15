@@ -3,6 +3,9 @@ extends "res://devtools/capture_scenario.gd"
 ## gone), the longest and second longest frame and the builder's own steps. Add --spread-load after -- to run the spread build
 ## the game uses (loading card, track built over many frames); without it the build is plain, in one frame.
 ## --events=<a,b,...> (default: the seven race tracks), --rounds=<n> (default 1, the first round has cold caches).
+## --shots=<track>:<tod>,... (tod_tracks keys, e.g. taksim:night,maslak:day): instead of the timing, the tod_tracks shot (same race config,
+## chase view 10 s of race clock after GO) of a scene built the way the game builds it: tod_tracks itself does not wait for a spread build.
+## Shots are named <track>_<tod>.
 
 const SCENE: String = "res://race/race_scene.tscn"
 const EVENTS: String = "neon_strip_circuit,harbour_run,ortakoy_night,wharf_sprint,midnight_time_trial,maslak_sprint,dolapdere_sprint"
@@ -11,6 +14,11 @@ const EVENTS: String = "neon_strip_circuit,harbour_run,ortakoy_night,wharf_sprin
 func run() -> void:
 	var events: PackedStringArray = _arg("--events=", EVENTS).split(",", false)
 	var rounds: int = int(_arg("--rounds=", "1"))
+	var shots: PackedStringArray = _arg("--shots=", "").split(",", false)
+	if not shots.is_empty():
+		for key: String in shots:
+			await _shot(key.get_slice(":", 0), key.get_slice(":", 1))
+		return
 	MSTheme.set_phone(true)
 	cap.set_size(2556, 1179)
 	await cap.wait_frames(30)
@@ -76,6 +84,41 @@ func run() -> void:
 				print("load_spread: step %s %.1f ms" % [st["step"], float(st["ms"])])
 			scene.queue_free()
 			await cap.wait_frames(20)
+
+
+const SHOT_TRACKS: Dictionary = {
+	"city": "res://world/city_01/city_01.tscn", "maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
+	"bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn", "galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn", "dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn", "nisantasi": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
+}
+
+
+## The tod_tracks shot of one track and hour, from a scene that was built over frames.
+func _shot(track_key: String, tod_id: String) -> void:
+	var cfg := RaceConfig.new()
+	cfg.use_garage_paint = false
+	cfg.autopilot = true
+	cfg.laps = 2
+	cfg.opponent_count = 5
+	cfg.track_scene = String(SHOT_TRACKS[track_key])
+	cfg.car_scene = "res://vehicles/noctra_sable/noctra_sable.tscn"
+	cfg.car_spec_path = "res://vehicles/specs/noctra_sable.tres"
+	cfg.time_of_day = tod_id
+	cfg.rival_mix = true
+	var scene: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
+	scene.config = cfg
+	tree.root.add_child(scene)
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 120000 and (scene._building or scene.race == null or scene.get_node_or_null("RaceWarmup") != null):
+		await tree.process_frame
+	while Time.get_ticks_msec() - t0 < 180000 and scene.race.race_time < 10.0:  # the race clock, as tod_tracks --sim-clock
+		await tree.process_frame
+	await cap.wait_frames(2)
+	print("load_spread: shot %s_%s race_time=%.2f spread=%s" % [track_key, tod_id, scene.race.race_time, str(scene._spread)])
+	await cap.shot("%s_%s" % [track_key, tod_id])
+	scene.queue_free()
+	await cap.wait_frames(5)
 
 
 func _arg(prefix: String, fallback: String) -> String:
