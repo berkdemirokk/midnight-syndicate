@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_shore.gd" id="2_shore"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_waterfront.gd" id="3_waterfront"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_dressing.gd" id="4_dressing"]
-[ext_resource type="Script" path="res://world/roadside/pavement_crowd.gd" id="9_crowd"]
+[ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_pavement_crowd.gd" id="9_crowd"]
 [ext_resource type="Script" path="res://world/crowd_anim/crowd_walkers.gd" id="10_walkers"]
 
 [node name="IstanbulBogaz" type="Node3D"]

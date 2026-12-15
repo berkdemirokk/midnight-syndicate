@@ -564,6 +564,7 @@ func _build_foreground() -> void:
 	nav.add_child(grid)
 	_race_goals = MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.GO)
 	_race_goals.add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
+	_race_goals.add_theme_stylebox_override("normal", MSTheme.box(Color(0.04, 0.05, 0.06, 0.94), Color.TRANSPARENT, 0))
 	_fg.add_child(_race_goals)
 	_race_goals.position = Vector2(nav.offset_left, nav.offset_top + 4.0 * maxf(MSTheme.button_h(), NAV_H_PX) + 4.0)
 	_race_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE

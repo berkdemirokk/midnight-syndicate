@@ -12,7 +12,7 @@ const PHONE_H: int = 1290
 
 func run() -> void:
 	var lang: String = Settings.language
-	Settings.language = "en"
+	Settings.language = lang if not cap._lang.is_empty() else "en"
 	cap.set_size(DESKTOP_W, DESKTOP_H)
 	var menu: Node = await cap.load_scene(SCENE)
 	await cap.wait_seconds(SETTLE_S)
@@ -27,11 +27,12 @@ func run() -> void:
 	menu.call("open_profile")
 	await cap.wait_frames(4)
 	await cap.shot("desktop_profile")
-	Settings.language = "tr"
-	menu = await cap.load_scene(SCENE)
-	await cap.wait_seconds(SETTLE_S)
-	await cap.shot("desktop_%dx%d_tr" % [DESKTOP_W, DESKTOP_H])
-	Settings.language = "en"
+	if cap._lang.is_empty():
+		Settings.language = "tr"
+		menu = await cap.load_scene(SCENE)
+		await cap.wait_seconds(SETTLE_S)
+		await cap.shot("desktop_%dx%d_tr" % [DESKTOP_W, DESKTOP_H])
+	Settings.language = lang if not cap._lang.is_empty() else "en"
 	MSTheme.set_phone(true)  # the phone layout (type x1.5, 44 pt targets) is chosen at build time: rebuild the scene
 	cap.set_size(PHONE_W, PHONE_H)
 	await cap.load_scene(SCENE)
