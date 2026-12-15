@@ -23,6 +23,9 @@ const DAMPING_MS2: Vector2 = Vector2(3.0, 5.0)
 const RISE_MS: float = 0.9
 const SPREAD_MS: float = 2.5
 const QUAD_M: float = 1.4
+## Puffs start this far above the contact point. At y = 0 the lower half of every puff sat under the asphalt: the depth test cut it
+## along the road line and the smoke showed only over the dark tyre and diffuser, like frosted glass (N-10), not over the road.
+const LIFT_M: float = 0.3
 const SCALE_MAX: float = 1.42  ## cap 1.99 m: test_smoke_gate keeps puffs see-through and small (mobile overdraw); density comes from count and life
 const MAX_PUFF_M: float = QUAD_M * SCALE_MAX  ## widest a puff can get: a drift cloud
 const TRAIL_M: float = 20.0  ## culling radius around each emitter, longer than any trail
@@ -63,7 +66,7 @@ func _ready() -> void:
 	mat.distance_fade_max_distance = 3.5  ## fully opaque beyond this distance. Was 6 m: the chase camera sits 5-6 m behind
 	## the rear wheels and the trail drifts toward it, so the whole drift cloud was half faded (fx_feel day 2026-12-08)
 	mat.proximity_fade_enabled = true  ## puffs melt into the road instead of being cut by it
-	mat.proximity_fade_distance = 0.7
+	mat.proximity_fade_distance = 0.45
 	var ramp_g := Gradient.new()  ## dense at the wheel, thin and long-lived later
 	ramp_g.offsets = PackedFloat32Array([0.0, 0.1, 0.45, 1.0])
 	ramp_g.colors = PackedColorArray([
@@ -149,7 +152,7 @@ func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, la
 	for i: int in mini(_emitters.size(), world_points.size()):
 		var e := _emitters[i]
 		var on: bool = slip[i] > 0.0
-		e.global_position = world_points[i]
+		e.global_position = world_points[i] + Vector3.UP * LIFT_M
 		e.emitting = on
 		e.amount_ratio = clampf(slip[i], 0.0, 1.0)
 		var pm := _pms[i]
@@ -162,7 +165,7 @@ func update_puffs(world_points: PackedVector3Array, slip: PackedFloat32Array, la
 		if on and _was_on[i] == 0 and frame - _burst_frame[i] >= BURST_REARM_FRAMES:
 			_burst_frame[i] = frame
 			for k: int in BURST_PUFFS:
-				e.emit_particle(Transform3D(Basis.IDENTITY, world_points[i]), dir.normalized() * (speed * 0.9 + 0.3),
+				e.emit_particle(Transform3D(Basis.IDENTITY, world_points[i] + Vector3.UP * LIFT_M), dir.normalized() * (speed * 0.9 + 0.3),
 					Color.WHITE, Color.WHITE, GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)
 		_was_on[i] = 1 if on else 0
 
