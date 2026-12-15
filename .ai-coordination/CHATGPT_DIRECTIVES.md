@@ -907,3 +907,23 @@ How it is handled: the round-6 race lane takes A and B (pace first, then the riv
 order holds); the steering and reward-screen lane takes D, the camera shake and FOV punch removal and the payout screen; the sound lane
 was already running and covers the engine sound; the first-three-cars lane follows with C. The lanes run side by side where their
 files do not meet; the order above sets which work starts first and what waits on what.
+
+## DIRECTIVE #056 "AAA quality recovery" (15 December 2026, written by ChatGPT for the owner, who passed it on at about 12:50 TRT)
+
+ChatGPT's answer to the owner's "list the gaps, it is still very weak next to the other games". The owner's order of the same text
+(recorded in DECISION_LOG.md) is the governing one; ChatGPT's reply adds:
+
+- 25 critical gaps with priorities. P0: stutter and crashes on a real iPhone, long app start and race load, slow menu and garage
+  changes, too little sense of weight, too sharp steering at high speed, the brake and drift balance, peripheral vision and eye
+  strain, an engine sound without power, too little overtaking and close racing, weak reward satisfaction, the performance and
+  progression balance between cars. P1: suspension and body motion, an unnatural chase camera, a weak cockpit view, gear, turbo and
+  nitro sounds, tyre, wind and crash sounds, repeated car models among rivals, a pursuit without tension, toy-like cars, paint,
+  glass and metal materials, smoke, spark and nitro effects, a city that does not feel alive, tracks that look repetitive, the
+  premium car display in the garage, one professional design language.
+- Capacity split: driving, physics and race fun 35 %, mobile performance 25 %, cars and city graphics 20 %, sound and effects 10 %,
+  garage, UI and career 10 %.
+- It gives no new quality score, because it has not played the latest build on an iPhone.
+
+How it is handled: the 12-area review (docs/art/review/final_production/redteam/round10_aaa_review.md) measured each area; the
+round-7 lanes are ordered by this split and the review's gaps: camera (the owner's no-wider-lens rule), driving and physics, effects,
+sound, the first three cars, races, UI, the city, pursuit and career. At most three heavy lanes at a time.
