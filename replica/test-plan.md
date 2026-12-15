@@ -16,5 +16,7 @@ Run the four headless shards with isolated saves. Check high desktop and phone-s
 | F10 | Quit requires confirmation | test_pause_confirm |
 | F11 | Earning both premium cars hides the offer | test_store_entry |
 | F12 | Unavailable products cannot be bought | test_iap, test_store_entry |
+| F13 | Compare a repeat finish against the previous race time without changing payout | test_game_state, test_ui_results_polish |
+| F14 | Verify countdown animation across languages and layouts | test_ui_r12 |
 
 On a physical iPhone check first launch, race, garage, five local prices, sandbox purchase, restore and content after relaunch. Record the flow for review.

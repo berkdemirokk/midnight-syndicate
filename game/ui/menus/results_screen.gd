@@ -116,7 +116,7 @@ var _star_pop: Array[float] = [0.0, 0.0, 0.0]  ## 0..1 pop progress per star
 var _star_tw: Tween = null
 var _cash_val: HudText
 var _rep_val: HudText
-var _best_tag: HudText  ## NEW BEST, shown when the record improved
+var _best_tag: HudText  ## Personal race time compared to the previous record
 var _best_val: HudText  ## the player's best lap, under the standings
 var _xp_tag: HudText  ## XP earned and the player level, under the REP value
 var _income_tag: HudText  ## territory income (owned districts) or the replay rate, under the XP line
@@ -167,6 +167,7 @@ var intro: ResultsIntro = null  ## the full-screen reward sequence over the boar
 var _victory: bool = false  ## the player finished first: gold accents mark the win
 var _cash_final_w: float = 0.0  ## width of the final cash figure: the REP column starts after it
 var _rep_final_w: float = 0.0  ## width of the final REP figure at the full reward size
+var _compact_results: bool = false
 var _reward_px: int = 0  ## cash and REP size before the fit to a narrow column
 var _hero_base_px: int = 0
 var _player_best: String = ""  ## the player's best lap as text, "" = none to show
@@ -316,8 +317,10 @@ func _stack(col_w: float) -> Dictionary:
 	var star_step: float = STAR_STEP * kk
 	var stars_w: float = star_step * float(GameState.MAX_STARS - 1) + star_r * 2.0
 	var hero_w: float = _hero_pos.width() + ((float(MSTheme.GRID_PX) + _hero_suffix.width()) if _hero_suffix.text != "" else 0.0)
-	var beside: bool = _over_race and (col_w <= 0.0 or hero_w + sep * 2.0 + stars_w <= col_w)
+	var beside: bool = (_over_race or _compact_results) and (col_w <= 0.0 or hero_w + sep * 2.0 + stars_w <= col_w)
 	var fit: float = _reward_fit(col_w)
+	if _compact_results:
+		fit = minf(fit, REWARD_RACE_K)
 	_set_px(_cash_val, roundi(float(_reward_px) * fit))
 	_set_px(_rep_val, roundi(float(_reward_px) * fit))
 	var has_tag: bool = _best_tag.text != ""
@@ -559,7 +562,8 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_count_rewards(total_cash, int(rewards.get("rep", 0)))
 	_income_tag.set_text(income_text(rewards))
 	_wallet_tag.set_text(I18n.t("results.wallet") % RaceHUD.money(GameState.get_cash()) if rewards.has("cash") else "")
-	_best_tag.set_text(I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else "")
+	_best_tag.color = MSTheme.GO if bool(rewards.get("new_best", false)) else MSTheme.PEARL
+	_best_tag.set_text(_record_text(rewards))
 	_xp_full = xp_text(rewards)
 	_xp_short = xp_text(rewards.merged({"level_up": false}, true))
 	_xp_tag.set_text(_xp_full)
@@ -784,6 +788,7 @@ func _goal_box() -> VBoxContainer:
 		box.anchor_top = 1.0
 		box.anchor_bottom = 1.0
 		box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		box.sort_children.connect(_board.queue_redraw)
 		box.offset_left = ins.x + EDGE_PX
 		box.offset_right = 0.0
 		box.offset_bottom = -(ins.w + EDGE_Y_PX + footer_h + float(MSTheme.GRID_PX * 2))
@@ -856,12 +861,12 @@ static func next_goal(rep_before: int, cash_before: int, rep_after: int, cash_af
 		if near == "" and (rep_after < need or cash_after < cost):
 			near = id
 	if fresh != "":
-		return {"kind": "new", "car": fresh, "text": I18n.t("results.goal_new") % [CarBrands.display_name(fresh), RaceHUD.money(CarCatalog.price(fresh))]}
+		return {"kind": "new", "car": fresh, "text": I18n.t("results.goal_new") % [CarBrands.model_name(fresh), RaceHUD.money(CarCatalog.price(fresh))]}
 	if near == "":
 		return {}
 	var need_n: int = CarCatalog.rep_needed(near)
 	var cost_n: int = CarCatalog.price(near)
-	var name_n: String = CarBrands.display_name(near)
+	var name_n: String = CarBrands.model_name(near)
 	if rep_after < need_n:
 		return {"kind": "next", "car": near, "text": I18n.t("results.goal_next_rep") % [name_n, RaceHUD.money(cost_n), need_n, need_n - rep_after]}
 	return {"kind": "next", "car": near, "text": I18n.t("results.goal_next_cash") % [name_n, RaceHUD.money(cost_n), RaceHUD.money(cost_n - cash_after)]}
@@ -915,6 +920,20 @@ func get_toast_text() -> String:
 static func _paint_of(r: Dictionary) -> Color:
 	var p: Variant = r.get("paint")
 	return p if p is Color else Color.from_string(str(p), MSTheme.MUTED)
+
+
+func _record_text(rewards: Dictionary) -> String:
+	if _mode != RaceConfig.MODE_RACE or bool(rewards.get("free", false)):
+		return ""
+	if not rewards.has("best_delta"):
+		return I18n.t("results.new_best") if bool(rewards.get("new_best", false)) else ""
+	var delta: float = float(rewards["best_delta"])
+	if delta == 0.0:
+		return I18n.t("results.record_tie")
+	var margin: String = fmt_gap(absf(delta)).substr(1)
+	if absf(delta) < 0.005:
+		margin = "<" + I18n.decimal(0.01, 2) + " s"
+	return (I18n.t("results.new_best") + "  -" if delta < 0.0 else I18n.t("results.record_gap") + "  +") + margin
 
 
 ## Gap to the winner in the race clock's precision (D1 2026-12-07 #13: "+3.200" read as three thousand two hundred
@@ -1142,6 +1161,12 @@ func _paint_board(c: Control) -> void:
 	var sep: float = float(MSTheme.GRID_PX * 2)
 	var table: Rect2 = _local_rect(_table_slot)
 	var hero: Rect2 = _local_rect(_reward_slot)
+	if _toast != null and _toast.get_child_count() > 0 and not _over_race:
+		# Standalone results fill the body. Reserve the card before sizing the place and payout.
+		var card: Control = _toast.get_child(-1) as Control
+		var available: float = _local_rect(card).position.y - hero.position.y - sep
+		if available > 0.0:
+			hero.size.y = minf(hero.size.y, available)
 	hero.position.x -= (1.0 - _enter) * SLIDE_PX
 	table.position.x += (1.0 - _enter) * SLIDE_PX
 	var title_at: Vector2 = _local_rect(_title_slot).position
@@ -1216,8 +1241,14 @@ func _paint_board(c: Control) -> void:
 			_hero_fit_key = key
 			_set_px(_hero_pos, _hero_base_px)
 			_set_px(_hero_suffix, roundi(float(HERO_SUFFIX_PX) * minf(MSTheme.k(), PANEL_TEXT_MAX_K)))
+			_compact_results = false
 			var need: Dictionary = _stack(col_w)
-			if float(need["needed"]) > hero.size.y and hero.size.y > 0.0:
+			if float(need["needed"]) - hero.size.y > _hero_pos.height() * 0.38:
+				_compact_results = true
+				_set_px(_hero_pos, roundi(float(_hero_base_px) * HERO_RACE_K))
+				_set_px(_hero_suffix, roundi(float(_hero_suffix.size_px) * 0.7))
+				need = _stack(col_w)
+			if not _compact_results and float(need["needed"]) > hero.size.y and hero.size.y > 0.0:
 				var hh: float = _hero_pos.height()
 				var k: float = clampf((hh - (float(need["needed"]) - hero.size.y)) / hh, 0.55, 1.0)
 				_set_px(_hero_pos, roundi(float(_hero_base_px) * k))
@@ -1243,6 +1274,7 @@ func _paint_board(c: Control) -> void:
 		if _show_stars:
 			tag_x = maxf(tag_x, rx + stars_w + sep)
 		_best_tag.pos = Vector2(tag_x, star_y - _best_tag.height() * 0.5)
+	_fit_width(_best_tag, MSTheme.font_px(roundi(REWARD_LABEL_PX * minf(MSTheme.k(), PANEL_TEXT_MAX_K))), r_right - _best_tag.pos.x)
 	# CASH and REP side by side at display size (REP's column starts after the final cash figure, so the count-up does
 	# not shift it), the XP line under them. A pair wider than the column shrinks both figures to fit. On a narrow
 	# column (seen on the 2868x1320 store frame) LEVEL UP moves to the subtitle under the title.
@@ -1272,10 +1304,12 @@ func _paint_board(c: Control) -> void:
 	var accent: Color = MSTheme.GOLD if _hero_place == 1 else MSTheme.ACCENT
 	var car_rect: Rect2 = Rect2()
 	var floor_y: float = 0.0
-	if _car_tex != null:
+	if _car_tex != null and not _compact_results:
 		var name_h: float = _car_name.height()
 		floor_y = rewards_top - sep - name_h - sep * 1.5
 		var left_free: float = (rx + maxf(hero_w, stars_w if _show_stars else 0.0) + sep * 2.0)
+		if not _best_tag.text.is_empty():
+			left_free = maxf(left_free, _best_tag.pos.x + _best_tag.width() + sep)
 		var w_cap: float = (r_right - left_free) / (CAR_BODY_R - 0.02 - CAR_BODY_L)  # the body's left edge stays right of the place and stars
 		var img_h: float = minf((floor_y - ry) / (CAR_FLOOR_UV - CAR_BODY_TOP), w_cap * 0.5)
 		img_h = minf(img_h, col_w * 0.9 * 0.5)

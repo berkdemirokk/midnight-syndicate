@@ -154,6 +154,16 @@ func test_split_keeps_tunnel_lights() -> void:
 	await cleanup(nodes)
 
 
+func test_far_building_prototype_only_maps_the_distant_mesh() -> void:
+	var city := CityBuilder.new()
+	var asset := "bld_tk_a1"
+	var info: Dictionary = city._prototype(CityBuilder._bld_path(asset), asset)
+	var meshes: Array = info["meshes"]
+	check(meshes.size() == 1 and String(meshes[0]["name"]) == "LOD2", "far building must not duplicate near meshes")
+	check(not city._find_mesh(info, "LOD2").is_empty(), "far building keeps its visible mesh")
+	city.free()
+
+
 func test_blade_sign_lettering_on_both_faces() -> void:
 	var city: CityBuilder = await _load_city()
 	var info: Dictionary = city._prototype("res://assets/world/kits/props/prop_sign_blade_hotel_arden.glb", "")

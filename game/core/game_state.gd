@@ -331,7 +331,8 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	var district_income: int = roundi(float(cash_reward) * DISTRICT_INCOME * float(held))
 	# Drift sessions always last the time limit and an early elimination is short: only race mode keeps a best time.
 	var keeps_best: bool = EventCatalog.mode_of(event_id) == RaceConfig.MODE_RACE
-	var new_best: bool = keeps_best and (float(rec["best_time"]) <= 0.0 or time_s < float(rec["best_time"]))
+	var previous_best: float = float(rec["best_time"])
+	var new_best: bool = keeps_best and (previous_best <= 0.0 or time_s < previous_best)
 	if new_best:
 		rec["best_time"] = time_s
 	var new_score: bool = score >= 0.0 and EventCatalog.is_score_event(event_id) and score > float(rec["best_score"])
@@ -355,6 +356,8 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
 	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward + district_income, MAX_CASH)
 	var out: Dictionary = {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	if keeps_best and previous_best > 0.0:
+		out["best_delta"] = time_s - previous_best
 	if replay:
 		out["replay"] = true  # the results screen says the cash is the replay rate
 	if district_income > 0:

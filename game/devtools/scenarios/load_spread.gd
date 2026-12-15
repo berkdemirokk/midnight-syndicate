@@ -94,6 +94,9 @@ func run() -> void:
 				print("load_spread: fronts phases %s" % [fronts_node.get("phase_ms")])
 			for st: Dictionary in RaceScene.load_steps:
 				print("load_spread: step %s %.1f ms" % [st["step"], float(st["ms"])])
+			# Take evidence after the final measurement so readback cannot skew a later round.
+			if r == rounds - 1 and id == events[events.size() - 1]:
+				await cap.shot("ready_" + id)
 			scene.queue_free()
 			await cap.wait_frames(20)
 

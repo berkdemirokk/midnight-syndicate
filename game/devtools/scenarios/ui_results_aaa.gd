@@ -36,8 +36,6 @@ func run() -> void:
 			continue
 		MSTheme.set_phone(true)
 		for sz: Vector2i in sizes:
-			if v == "over" and sz.x > 1400:
-				continue
 			await _one(v, sz, lang)
 	for p: String in [PROFILE, PROFILE + ".bak", PROFILE + ".tmp"]:
 		if FileAccess.file_exists(p):
@@ -69,6 +67,7 @@ func _one(variant: String, sz: Vector2i, lang: String) -> void:
 		rows.append({"name": NAMES[i], "position": i + 1, "total_time": 241.6 + float(i) * 3.2, "best_lap": 79.4 + float(i) * 0.6, "paint": ["#e0a030", "#2fd3ff", "#d6336c", "#8a8f98", "#5a7d3a", "#f2f2f2"][i], "is_player": i + 1 == player})
 	var rewards: Dictionary = GameState.record_result("wharf_sprint", 241.6, player)
 	rewards["new_best"] = player <= 2
+	rewards["best_delta"] = -1.46 if player <= 2 else 3.24
 	match variant:
 		"p4":
 			rewards["stars"] = 1
@@ -90,6 +89,12 @@ func _one(variant: String, sz: Vector2i, lang: String) -> void:
 	res.show_results(rows, rewards)
 	await cap.wait_seconds(WAIT_S)
 	await cap.shot("results_%s_%dx%d" % [variant, sz.x, sz.y])
+	if res._toast != null and res._wallet_tag.text != "":
+		var gap: float = res._local_rect(res._toast.get_child(-1) as Control).position.y - res._wallet_tag.pos.y - res._wallet_tag.height()
+		if gap < 0.0:
+			cap.fail("goal covers payout in %s %s by %.1f pixels" % [variant, sz, -gap])
 	if host != null:
 		host.queue_free()
-		await cap.wait_frames(2)
+	else:
+		res.queue_free()
+	await cap.wait_frames(2)

@@ -1442,7 +1442,12 @@ func _prototype(path: String, owner_id: String) -> Dictionary:
 	var root: Node3D = _scene(path).instantiate() as Node3D
 	var meshes: Array = []
 	var shapes: Array = []
+	# Only buildings pass a material owner. Their two prototype consumers use LOD2
+	# exclusively. Near facades are instantiated separately in _build_buildings.
+	var distant_building := not owner_id.is_empty()
 	for n: Node in _all_nodes(root):
+		if distant_building and n.name != &"LOD2":
+			continue
 		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
 			meshes.append({"name": String(n.name), "mesh": _library_mesh((n as MeshInstance3D).mesh, owner_id), "xf": _rel_xf(n, root)})
 		elif n is CollisionShape3D and (n as CollisionShape3D).shape != null:

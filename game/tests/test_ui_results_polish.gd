@@ -25,6 +25,22 @@ func test_the_player_reads_you_until_the_profile_has_a_name() -> void:
 	check(ResultsScreen.shown_name({"name": mine, "is_player": false}) == mine, "a rival's name is never replaced")
 
 
+func test_repeat_race_shows_signed_gap_to_personal_record() -> void:
+	var screen: ResultsScreen = add((load(RESULTS) as PackedScene).instantiate()) as ResultsScreen
+	await frames(2)
+	var tag: HudText = screen.get("_best_tag")
+	screen.show_results(_rows(), {"new_best": true, "best_delta": -2.5})
+	check(tag.text == I18n.t("results.new_best") + "  -" + I18n.decimal(2.5, 2) + " s", "record margin")
+	screen.show_results(_rows(), {"best_delta": 61.2})
+	check(tag.text.ends_with(ResultsScreen.fmt_gap(61.2)), "missed record over a minute")
+	screen.show_results(_rows(), {"best_delta": 0.0})
+	check(tag.text != "" and not tag.text.contains("+"), "tie has its own caption")
+	for mode: String in [RaceConfig.MODE_DRIFT, RaceConfig.MODE_ELIMINATION]:
+		screen.show_results(_rows(), {"mode": mode, "best_delta": 1.0})
+		check(tag.text == "", "no race comparison in " + mode)
+	await cleanup([screen])
+
+
 func test_rows_carry_paint_and_new_best_tag() -> void:
 	var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen
 	add(screen)

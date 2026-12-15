@@ -42,7 +42,5 @@ screen. Every car can also be earned by racing; nothing paid is random.
 3. A TestFlight build with the StoreKit plugin: build 62 (first one with the shop) through build 64 predate the final purchase and cockpit changes. Test on the new build.
 4. On the owner's iPhone: STORE shows five prices, one purchase (TestFlight purchases are free), RESTORE PURCHASES, and a
    screenshot of the STORE screen for Apple's review. **Pending** on the new build.
-5. The store texts and the public privacy and support pages changed at the same time as the build (they say "no in-app
-   purchases" today). Ready on the local branch `pages-iap-2026-12-15` (abfc9c900); the `pages` branch changes only with
-   the owner's yes.
-6. Version and products submitted together.
+5. Public privacy and support pages updated in both languages on 15 December 2026. Verify the App Store description before submission.
+6. Submit the version and products together after device verification.
