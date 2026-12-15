@@ -29,6 +29,11 @@ const TICK_S: float = 1.0 / 60.0
 const CAM_EVERY: int = 6  ## physics ticks between camera samples (0.1 s)
 const CAM_SECONDS: float = 3.0
 const MIN_GAP_SPEED_MS: float = 8.0  ## gaps in seconds are read against at least this speed
+const FIGHT_FROM_S: float = 6.0  ## fight measure: windows count from this race time
+const FIGHT_M: float = 15.0  ## a rival this close (m) or within FIGHT_S is "in a fight"
+const FIGHT_S: float = 1.0
+const FIGHT_MIN_S: float = 5.0  ## a fight is this long at least
+const PLACE_CHANGE_FROM_S: float = 12.0
 
 var _scene: RaceScene
 var _player_place_changes: Array = []
@@ -49,6 +54,7 @@ const EDGE_RIDE_MIN_KMH: float = 30.0
 var _edge_s: Dictionary = {}  ## car -> seconds ridden along the road edge
 var _peak_kmh: Dictionary = {}  ## car -> highest speed of the race (catch-up check: against the spec top speed)
 var _peak_band: Dictionary = {}  ## car -> highest rubber-band factor its driver applied
+var _peak_factor: Dictionary = {}  ## car -> highest skill x rubber band x pack factor of its driver (1.0 = the planned line speed; rivals must not exceed it, except the chase_speed of a leading player)
 var _edge_log: Array = []  ## --edgelog: per-car lane state every EDGE_LOG_S while a car rides the edge or hits a wall
 var _edge_log_on: bool = false
 var _edge_log_next: Dictionary = {}  ## car -> race time of its next log line
@@ -408,6 +414,8 @@ func _track_edges() -> void:
 		var ad: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
 		if ad != null:
 			_peak_band[car] = maxf(float(_peak_band.get(car, 1.0)), ad.get_rubber_band())
+			if car != _scene.player:
+				_peak_factor[car] = maxf(float(_peak_factor.get(car, 0.0)), ad.skill * ad.get_rubber_band() * ad.get_pack_factor())
 		var s: float = _scene.track.get_progress(car.global_position)
 		var lat: float = _scene.track.get_lateral_offset(car.global_position, s)
 		var span: Vector2 = _scene.track.get_road_span(s)
@@ -461,7 +469,7 @@ func _ai_quality() -> Dictionary:
 		out[str(_names.get(car, car.name))] = {"stuck": d.stuck_count if d != null else -1, "resets": d.reset_count if d != null else -1,
 			"wall_hits": walls, "edge_ride_s": snappedf(float(_edge_s.get(car, 0.0)), 0.1), "is_player": car == _scene.player,
 			"peak_kmh": snappedf(float(_peak_kmh.get(car, 0.0)), 0.1), "top_kmh": car.spec.top_speed_kmh if car.spec != null else -1.0,
-			"peak_band": snappedf(float(_peak_band.get(car, 1.0)), 0.001)}
+			"peak_band": snappedf(float(_peak_band.get(car, 1.0)), 0.001), "peak_plan_share": snappedf(float(_peak_factor.get(car, 0.0)), 0.001)}
 	return out
 
 
@@ -556,6 +564,7 @@ func _summary(samples: Array, seconds: float) -> Dictionary:
 		if p >= int(samples[0]["field"].size()):
 			last_place_s += SAMPLE_S
 	return {
+		"fight": _fight_stats(samples),
 		"overtakes_made": made,
 		"overtakes_lost": lost,
 		"field_place_swaps": _field_swaps,
@@ -567,3 +576,79 @@ func _summary(samples: Array, seconds: float) -> Dictionary:
 		"at": at,
 		"window_s": seconds,
 	}
+
+
+## Race-tension measure (directive #054 T1), from the 0.5 s samples: a fight is ONE rival within FIGHT_M (or FIGHT_S) of the
+## player for FIGHT_MIN_S or more counted from FIGHT_FROM_S, or a player place change from FIGHT_FROM_S that is not inside
+## such a window (+-1 s). Per rival, so a fight with one car that ends and one with the next car are two fights. Also: the place
+## changes after 12 s, the median distance to the nearest rival, the share of the time with a rival within 15 m and 25 m, and the
+## player's average speed (GO to the last sample).
+func _fight_stats(samples: Array) -> Dictionary:
+	var windows: Array = []  ## [rival, from_t, to_t]
+	var run: Dictionary = {}  ## rival -> [start, last close sample time]
+	var nearest: Array = []
+	var in15: int = 0
+	var in25: int = 0
+	var timed: int = 0
+	var speed_sum: float = 0.0
+	var speed_n: int = 0
+	var names: Array = []
+	for s: Dictionary in samples:
+		var t: float = float(s["t"])
+		if t > 0.0:
+			speed_sum += float(s["player_kmh"])
+			speed_n += 1
+		var near_m: float = INF
+		var closing: Dictionary = {}
+		var my_v: float = maxf(float(s["player_kmh"]) / 3.6, MIN_GAP_SPEED_MS)
+		for c: Dictionary in s["field"]:
+			if str(c["name"]) == str(_names.get(_scene.player, "")):
+				continue
+			var d: float = absf(float(c["rel_m"]))
+			near_m = minf(near_m, d)
+			if t >= FIGHT_FROM_S and (d <= FIGHT_M or d / my_v <= FIGHT_S):
+				closing[str(c["name"])] = true
+			if not names.has(str(c["name"])):
+				names.append(str(c["name"]))
+		if t >= FIGHT_FROM_S:
+			timed += 1
+			if near_m < INF:
+				nearest.append(near_m)
+			if near_m <= 15.0:
+				in15 += 1
+			if near_m <= 25.0:
+				in25 += 1
+		for n: String in names:
+			if closing.has(n):
+				if not run.has(n):
+					run[n] = [t, t]
+				else:
+					run[n][1] = t
+			elif run.has(n):
+				if float(run[n][1]) - float(run[n][0]) + SAMPLE_S >= FIGHT_MIN_S:
+					windows.append([n, run[n][0], run[n][1] + SAMPLE_S])
+				run.erase(n)
+	for n: String in run:
+		if float(run[n][1]) - float(run[n][0]) + SAMPLE_S >= FIGHT_MIN_S:
+			windows.append([n, run[n][0], run[n][1] + SAMPLE_S])
+	var changes_6: int = 0
+	var changes_12: int = 0
+	var loose_changes: int = 0
+	for c: Dictionary in _player_place_changes:
+		var ct: float = float(c["t"])
+		if ct >= FIGHT_FROM_S:
+			changes_6 += 1
+			var inside: bool = false
+			for w: Array in windows:
+				if ct >= float(w[1]) - 1.0 and ct <= float(w[2]) + 1.0:
+					inside = true
+			if not inside:
+				loose_changes += 1
+		if ct >= PLACE_CHANGE_FROM_S:
+			changes_12 += 1
+	nearest.sort()
+	return {"fights": windows.size() + loose_changes, "fight_windows": windows.size(), "fight_windows_t": windows, "fights_incl_all_place_changes": windows.size() + changes_6,
+		"place_changes_after_6s": changes_6, "place_changes_after_12s": changes_12,
+		"median_nearest_rival_m": snappedf(float(nearest[nearest.size() / 2]), 0.1) if not nearest.is_empty() else -1.0,
+		"share_within_15m": snappedf(float(in15) / maxf(timed, 1), 0.01), "share_within_25m": snappedf(float(in25) / maxf(timed, 1), 0.01),
+		"player_avg_kmh": snappedf(speed_sum / maxf(speed_n, 1), 0.1)}

@@ -124,8 +124,9 @@ func test_acceleration() -> void:
 			break
 	metric("accel_0_100_s", t100)
 	metric("accel_0_200_s", t200)
-	check_range(t100, 2.8, 4.5, "0-100 km/h time (s)")
-	check_range(t200, 0.0, 12.0, "0-200 km/h time (s)")
+	# 2026-12-15 (directive #055): the free starter is softer off the line, 0-100 in 4.5-5.0 s and 0-200 in 13-16 s (was 2.8-4.5 and under 12)
+	check_range(t100, 4.5, 5.0, "0-100 km/h time (s)")
+	check_range(t200, 13.0, 16.0, "0-200 km/h time (s)")
 	await cleanup([car, ground])
 
 
@@ -172,7 +173,8 @@ func test_nitro() -> void:
 		max_kmh = maxf(max_kmh, car.speed_kmh)
 	metric("nitro_top_speed_kmh", max_kmh)
 	metric("nitro_top_speed_ratio", max_kmh / spec.top_speed_kmh)
-	check(max_kmh >= spec.top_speed_kmh * 1.10, "nitro top speed %.1f km/h, expected >= %.1f" % [max_kmh, spec.top_speed_kmh * 1.10])
+	# 2026-12-15 (directive #055): nitro top speed 260 km/h on a 240 km/h car, a share of 1.083 (was 1.10 on 286 km/h)
+	check(max_kmh >= spec.top_speed_kmh * 1.08, "nitro top speed %.1f km/h, expected >= %.1f" % [max_kmh, spec.top_speed_kmh * 1.08])
 
 	# Release: nitro_ended fires once, then the tank refills passively.
 	car.input.nitro = false
