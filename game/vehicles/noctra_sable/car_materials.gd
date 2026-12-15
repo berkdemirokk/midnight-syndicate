@@ -18,10 +18,10 @@ const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red fr
 ## a 0.40 gunmetal (0.40, 0.40, 0.41), so rivals ran dull dark wheels next to the player's silver ones. Before that:
 ## 0.314, 0.333, 0.369 had a blue bias baked in; 0.08 read as black.
 const DEFAULT_RIM: Color = Color("c0c0c0")
-const GLASS_TINT: Color = Color(0.015, 0.024, 0.03, 0.7)  ## dark tint, opacity at the test cap (0.7): the interior is only a shape behind the glass (car_look 2026-11-29)
+const GLASS_TINT: Color = Color(0.09, 0.13, 0.16, 0.6)  ## blue-grey tint, opacity inside the test range (0.5-0.7). (0.015, 0.024, 0.03, 0.7) until 2026-12-15 read as a black hole with seats in it: the lit glass surface had no colour to show, so a windscreen looked like no glass (R4 V3-CAR-01)
 const REFLECTION_BLUR_MAX: float = 1.6  ## mip cap on the street mirror: 2.5 smeared the paint reflections into flat bands (2026-11-28 carpaint)
 const GLASS_SPECULAR: float = 0.42  ## 0.3 until 2026-12-14 (clearer reflections on the dark tint); was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
-const GLASS_RIM: float = 0.9  ## rim light on the edges of the glass: the Fresnel edge that hints the interior (0.45 was barely visible)
+const GLASS_RIM: float = 1.6  ## rim light on the edges of the glass: the Fresnel edge that hints the interior (0.45 was barely visible)
 const WHITE_PAINT_METALLIC: float = 0.25  ## share of the finish's metallic a white paint keeps (see paint_metallic)
 const FINISH_SOLID: int = 0
 const FINISH_METALLIC: int = 1
@@ -97,6 +97,11 @@ const INTERIOR_GRAIN_TILING: float = 6.0  ## repeats per metre
 const CHROME_ROUGHNESS: float = 0.08
 const GLASS_ROUGHNESS: float = 0.1  ## base; the streak map scales it to 0.06..0.1 so reflections break into streaks
 const GLASS_STREAK_SCALE: Vector3 = Vector3(1.5, 1.0, 1.5)  ## triplanar repeats per metre of the streak map (about 2 cm columns)
+const LENS_CELLS_PER_M: float = 25.0  ## one lens cell is 4 cm
+const LENS_CELL_CORE: float = 1.0  ## emission share at the middle of a cell: the core stays past the tonemap knee (hot), the edges and joints do not, so the structure survives. The albedo is dark (LENS_ALBEDO): a white lamp mesh lit by the garage washed the cells out
+const LENS_CELL_EDGE: float = 0.35
+const LENS_ALBEDO: Color = Color(0.1, 0.1, 0.1)
+const LENS_CELL_JOINT: float = 0.08
 const LENS_ALPHA: float = 0.1  ## clear cover: at 0.25 it laid a white veil over the lamp and hid the ring and the projector
 ## Aurelion splitter, intake louvres, sills and wing: the tint over the weave picture (mean 0.037 linear). White keeps the
 ## picture's own carbon grey, a diffuse of 0.02 to 0.07. Until 2026-12-14 a 0.42 grey: as an sRGB tint that is 0.15 linear,
@@ -145,6 +150,7 @@ const SHADOW_CASTERS: PackedStringArray = [
 
 static var _shared: Dictionary = {}
 static var _glass_streaks: ImageTexture
+static var _lens_cells: ImageTexture
 static var _led_tex: ImageTexture
 static var _led_top_v: float = 0.0  ## map row whose mean is the map's mean: what an upward lamp face samples
 static var _tex: Dictionary = {}
@@ -746,6 +752,13 @@ static func _build(nm: String, src: StandardMaterial3D, paint: Color, finish: in
 		"M_LightFront":
 			m.emission_enabled = true
 			m.emission_energy_multiplier = maxf(m.emission_energy_multiplier, FRONT_LAMP)  ## hot core of the projector
+			# a lit lamp that is not one flat white: a cell lens (bright cores, darker joints) by object-space projection, the models carry no lens UVs
+			m.albedo_color = LENS_ALBEDO
+			m.vertex_color_use_as_albedo = false
+			m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+			m.emission_texture = _lens_cell_map()
+			m.uv1_triplanar = true
+			m.uv1_scale = Vector3(LENS_CELLS_PER_M, LENS_CELLS_PER_M, LENS_CELLS_PER_M)
 		"M_Interior":
 			# quilted upholstery, object-space triplanar (most interiors have no UVs)
 			m.albedo_color = Color(0.85, 0.85, 0.85)
@@ -912,6 +925,23 @@ static func _tex_file(file: String) -> Texture2D:
 	if not _tex.has(file):
 		_tex[file] = load("res://assets/vehicles/shared/" + file) as Texture2D
 	return _tex[file]
+
+
+## One cell of the head lamp lens: a bright core falling off to the edge, a dark joint ring. Tiles (one cell per tile).
+static func _lens_cell_map() -> ImageTexture:
+	if _lens_cells != null:
+		return _lens_cells
+	var n: int = 64
+	var img: Image = Image.create(n, n, false, Image.FORMAT_L8)
+	for y: int in n:
+		for x: int in n:
+			var d: float = maxf(absf((float(x) + 0.5) / n * 2.0 - 1.0), absf((float(y) + 0.5) / n * 2.0 - 1.0))
+			var v: float = lerpf(LENS_CELL_CORE, LENS_CELL_EDGE, smoothstep(0.25, 0.85, d))
+			if d > 0.86:
+				v = LENS_CELL_JOINT
+			img.set_pixel(x, y, Color(v, v, v))
+	_lens_cells = ImageTexture.create_from_image(img)
+	return _lens_cells
 
 
 ## Vertical streak map for glass roughness: constant down each column, random across. Red channel 0.6..1.0.
