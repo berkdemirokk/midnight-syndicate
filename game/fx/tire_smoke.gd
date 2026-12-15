@@ -7,7 +7,7 @@ extends Node3D
 
 const FADE_S: float = 2.4  ## owner reference: drift smoke trails the car as a thick cloud (was 1.6)
 const PUFF_COLOR: Color = Color(0.84, 0.86, 0.92, 1.0)  ## 0.78-0.84 grey melted into the sunlit asphalt (fx_feel day 2026-12-08)
-const PUFF_PEAK_ALPHA: float = 0.3
+const PUFF_PEAK_ALPHA: float = 0.42  ## 0.3 until the 2026-12-15 fx2 pass: a drift showed only a faint haze (review 10, F1); area is unchanged, only the opacity
 const MAX_DRIFT_MS: float = 4.0  ## sideways puff speed cap
 const MAX_WIND_MS: float = 2.5  ## trail speed cap (8 before CARRY: the puffs left the frame at once)
 ## Puffs leave with this share of the car's velocity (CarFx passes it as carry), then DAMPING_MS2 slows them: a cloud that
@@ -15,7 +15,7 @@ const MAX_WIND_MS: float = 2.5  ## trail speed cap (8 before CARRY: the puffs le
 ## every puff past the chase camera at once and no smoke showed in a single frame (fx_feel day and sunset 2026-12-08).
 ## The velocity is set explicitly, not through inherit_velocity_ratio, so it does not hang on how the engine reads the
 ## motion of an emitter that a script moves.
-const CARRY: float = 0.95
+const CARRY: float = 0.85  ## 0.95 before the fx2 pass: more of the cloud stays on the road behind the car (at 120 km/h a puff leaves 5 m/s slower than the car, 1.7 m/s before)
 const DAMPING_MS2: Vector2 = Vector2(3.0, 5.0)
 ## The plume climbs at RISE_MS and scatters sideways at SPREAD_MS whatever the car's speed: a wide, tall cloud behind the
 ## car from the chase camera. An up share of the direction (0.35) times a 30 m/s carry shot the puffs up at 10 m/s, out
@@ -36,10 +36,13 @@ const TRAIL_M: float = 20.0  ## culling radius around each emitter, longer than 
 const MIN_AMOUNT_SCALE: float = 0.7
 @export var puff_layers: int = 1  ## render layer mask of the puffs; CarFx passes the car body's mask
 
-const BURST_PUFFS: int = 6  ## puffs per wheel on the first frame of a slide
+const BURST_PUFFS: int = 10  ## (6 before the fx2 pass) puffs per wheel on the first frame of a slide
+const DAY_EMISSION: float = 0.12
+const NIGHT_EMISSION: float = 0.3
 const BURST_REARM_FRAMES: int = 30  ## physics frames (~0.5 s) before a wheel may burst again: no spam on flicker
 
 var _emitters: Array[GPUParticles3D] = []
+var _mat: StandardMaterial3D
 var _pms: Array[ParticleProcessMaterial] = []
 var _was_on: PackedByteArray = PackedByteArray([0, 0])
 var _burst_frame: PackedInt32Array = PackedInt32Array([-1000000, -1000000])
@@ -47,6 +50,7 @@ var _burst_frame: PackedInt32Array = PackedInt32Array([-1000000, -1000000])
 
 func _ready() -> void:
 	var mat := StandardMaterial3D.new()
+	_mat = mat
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_texture = FxUtil.smoke_sprite()
@@ -62,7 +66,7 @@ func _ready() -> void:
 	## Round 2 (2026-12-15): 0.4 of a neutral grey painted every puff beige-white whatever the light around it. A cool, much
 	## smaller floor: in shade and at night the puff takes the colour of the light that falls on it, in the sun it stays warm.
 	mat.emission = Color(0.5, 0.54, 0.62, 1.0)
-	mat.emission_energy_multiplier = 0.12
+	mat.emission_energy_multiplier = DAY_EMISSION
 	mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 	mat.distance_fade_min_distance = 2.5  ## fully transparent inside this distance (test_smoke_gate: no smoke on the lens)
 	mat.distance_fade_max_distance = 3.5  ## fully opaque beyond this distance. Was 6 m: the chase camera sits 5-6 m behind
@@ -74,7 +78,7 @@ func _ready() -> void:
 	ramp_g.colors = PackedColorArray([
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, 0.0),
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA),
-		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA * 0.75),  # 0.45: the cloud thinned out within 1 s
+		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, PUFF_PEAK_ALPHA * 0.85),  # 0.45: the cloud thinned out within 1 s (0.75 before the fx2 pass)
 		Color(PUFF_COLOR.r, PUFF_COLOR.g, PUFF_COLOR.b, 0.0),
 	])
 	var ramp_tex := GradientTexture1D.new()
@@ -131,6 +135,13 @@ func _apply_settings() -> void:
 	var scale_f: float = maxf(Settings.get_preset().particle_amount_scale, MIN_AMOUNT_SCALE)
 	for e: GPUParticles3D in _emitters:
 		e.amount = maxi(1, int(round(puff_amount * scale_f)))
+
+
+## Night and sunset (the lamps are on): the puff's own light floor is stronger and bluer, so the plume reads on the dark road
+## and takes the cold colour of the street and the car's lamps. The same material, one parameter, no new light.
+func set_night(on: bool) -> void:
+	if _mat != null:
+		_mat.emission_energy_multiplier = NIGHT_EMISSION if on else DAY_EMISSION
 
 
 func set_puff_layers(mask: int) -> void:

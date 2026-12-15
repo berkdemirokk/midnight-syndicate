@@ -9,7 +9,7 @@ const SAMPLE_S: float = 0.025  ## 12 x 25 ms: 0.3 s of history, drawn up to MAX_
 const WIDTH_M: float = 0.06  ## half width at the car; soft: alpha is 0 at both long edges
 const FADE_S: float = 0.35
 const COLOUR: Color = Color(0.86, 0.93, 1.0)
-const ALPHA: float = 0.25  ## 0.6 read as two grey planks painted on the road (red team CAR-07)
+const ALPHA: float = 0.32  ## 0.25 until the fx2 pass (a brighter short streak, 0.6 was far too much): 0.6 read as two grey planks painted on the road (red team CAR-07)
 const ROOT_RAMP: float = 0.2  ## share of the length over which alpha rises from 0 at the car
 const MIN_SPEED_MS: float = 8.0
 ## an 18 m ribbon ran past the chase camera and filled the lower frame with white slabs (fx_feel day 2026-12-08):
