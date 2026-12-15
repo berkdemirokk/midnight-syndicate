@@ -10107,10 +10107,10 @@
       "texture_sizes": {},
       "material_count": 13,
       "bytes": 3255768,
-      "sha256": "156caa745ad0ac08a5f60ba216325e9dcebeb8f57c1bd89370a60e7ad77259b1",
+      "sha256": "7feb1219ae50269d6b377c34b9e1191fd6319acd89c730539a5247a9b611de14",
       "test_result": "pass",
       "added": "2026-12-12",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. 2026-12-15: exhaust tips re-shaded as dark satin metal tubes with a deeper dark bore (assets_src/vehicles/hero_reshape/aurelion_exhaust_bore.py)."
     },
     {
       "id": "bosfor_yildirim_lod1",
@@ -10124,10 +10124,10 @@
       "texture_sizes": {},
       "material_count": 8,
       "bytes": 1159900,
-      "sha256": "4e281eda711b7fb51f81532209c27e44b433b40b82a85df049c4404fead16bb7",
+      "sha256": "36a55119486a29dc1980a3f7a1040463e306f2e2633a4c7b1d593ef449feb9b5",
       "test_result": "pass",
       "added": "2026-12-12",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. 2026-12-15: exhaust tips re-shaded as dark satin metal tubes with a deeper dark bore (assets_src/vehicles/hero_reshape/aurelion_exhaust_bore.py)."
     },
     {
       "id": "bosfor_yildirim_lod2",
@@ -14948,10 +14948,10 @@
       "texture_sizes": {},
       "material_count": 12,
       "bytes": 2177076,
-      "sha256": "0a39989cb9662b7a9f703e334e77dd13633fab00178303c5786abc54cc48926b",
+      "sha256": "fb66c50cb1c3ed52bb8cfe16fe94ee8a56b1584c9af083d0ce7bb9808e63037e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: textures replaced by the game materials, wheels split and straightened, floor, exhaust tips, plate, LODs, renamed in game (Kestrel Lynx). Downloaded 2026-11-29. 2026-12-15: the two chrome tail pipes moved into the underbody outlets (assets_src/vehicles/hero_reshape/lynx_pipes.py)."
     },
     {
       "id": "kestrel_lynx_lod1",
@@ -28778,12 +28778,12 @@
       "author": "project",
       "tris": 284,
       "texture_sizes": {},
-      "material_count": 2,
-      "bytes": 20364,
-      "sha256": "c8e1e8cddffa8760b71b53f08950ee49f3bc87968898d3db8bbb90aacd815d74",
+      "material_count": 3,
+      "bytes": 20864,
+      "sha256": "8477df4c07fc1d8da5c7906facc71c4b845945366ab87d47e02cd31622a5f585",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "Bogaz bistro table and two chairs; procedural, build_bogaz_real.py"
+      "notes": "Bogaz bistro table and two chairs; procedural, build_bogaz_real.py 2026-12-15: the chair backs moved to a wood material (M_Wood_Chair), edited in the GLB."
     },
     {
       "id": "props_real_bogaz_flower_box",
