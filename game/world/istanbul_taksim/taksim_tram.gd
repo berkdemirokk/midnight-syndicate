@@ -30,7 +30,7 @@ const WIRE_W: float = 0.03  ## drawn thickness (crossed ribbons): thinner shimme
 const SPAN_M: float = 30.0  ## a span wire across the street every this far, hung from facade rosettes
 const SPAN_ANCHOR_H_M: float = 7.0  ## rosette height on the facades
 const SPAN_RISE_M: float = 0.45  ## span wire over the contact wire at the hanger
-const BOARD_FONT: Font = preload("res://assets/branding/fonts/Manrope-Bold.ttf")
+const BOARD_FONT := "res://assets/branding/fonts/Manrope-Bold.ttf"
 const ROUTE_TEXT: String = "3   TAKSİM – TÜNEL"  ## place names and our own route number only: no operator mark
 const BOARD_X_M: float = 6.311  ## tram local: the destination board face (build_tram.py HL + 0.11)
 const BOARD_Z_M: float = 2.95  ## tram local height of the board centre
@@ -363,7 +363,7 @@ func _add_route_boards(end_m: float, ti: int) -> void:
 		var l := Label3D.new()
 		l.name = "RouteBoard%d" % int(sgn)
 		l.text = ROUTE_TEXT
-		l.font = BOARD_FONT
+		l.font = load(BOARD_FONT)
 		l.font_size = 64
 		l.pixel_size = 0.0018
 		l.modulate = Color(0.12, 0.06, 0.03) if ti > 0 else Color(0.08, 0.06, 0.05)

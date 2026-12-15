@@ -6,7 +6,7 @@ extends Node3D
 ## brands. About 4 draws per shop, visibility range RANGE_M; no shadows, no collision (the case stays on the sidewalk).
 
 const SHOP_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_shop.gdshader")
-const SIGN_FONT: Font = preload("res://assets/branding/fonts/Manrope-Bold.ttf")
+const SIGN_FONT := "res://assets/branding/fonts/Manrope-Bold.ttf"
 const RANGE_M: float = 110.0
 const PROUD_M: float = 0.15  ## the case's glass line in front of the wall
 const RISER_M: float = 0.45
@@ -123,7 +123,7 @@ func _shop(spec: Dictionary, xf: Transform3D) -> void:
 	var sign := Label3D.new()
 	sign.name = "Sign"
 	sign.text = String(spec["sign"])
-	sign.font = SIGN_FONT
+	sign.font = load(SIGN_FONT)
 	sign.font_size = 96
 	sign.pixel_size = 0.0028
 	sign.outline_size = 0

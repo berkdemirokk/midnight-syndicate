@@ -9,8 +9,8 @@ extends Node3D
 ##    its end (a site with "s" stands on the track at that offset; garlands and flags keep clear of it)
 ## Cards are MultiMeshes in 200 m chunks with a visibility range; nothing here casts shadows or collides.
 
-const GARLAND_TEX: Texture2D = preload("res://assets/world/istanbul_taksim/dressing/taksim_garland.png")
-const FLAG_TEX: Texture2D = preload("res://assets/world/istanbul_taksim/dressing/taksim_flag.png")
+const GARLAND_TEX := "res://assets/world/istanbul_taksim/dressing/taksim_garland.png"
+const FLAG_TEX := "res://assets/world/istanbul_taksim/dressing/taksim_flag.png"
 const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_card.gdshader")
 const VISTA_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_vista.gdshader")
 const BEAM_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_beam.gdshader")
@@ -152,9 +152,9 @@ func _build() -> void:
 	_place_bay_glass(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
 	_place_infills(track, preset, float(BAY_NIGHT.get(tod, 1.0)))
 	_emit("Garland", garlands, _card_mesh(GARLAND_W, GARLAND_H, Vector3(0.0, -GARLAND_H * 0.5, 0.0)),
-			_card_mat(GARLAND_TEX, look[0], float(look[1]), 0.0, 0.0), float(GARLAND_RANGE.get(preset, 180.0)), track)
+			_card_mat(load(GARLAND_TEX), look[0], float(look[1]), 0.0, 0.0), float(GARLAND_RANGE.get(preset, 180.0)), track)
 	_emit("Flag", flags, _card_mesh(FLAG_W, FLAG_H, Vector3(FLAG_W * 0.5, -FLAG_H * 0.5, 0.0)),
-			_card_mat(FLAG_TEX, look[0], 0.0, float(look[2]), 0.12), float(FLAG_RANGE.get(preset, 120.0)), track)
+			_card_mat(load(FLAG_TEX), look[0], 0.0, float(look[2]), 0.12), float(FLAG_RANGE.get(preset, 120.0)), track)
 	_build_vistas(track, float(look[3]), float(look[4]))
 	if tod == "night":
 		_warm_lights(track)
