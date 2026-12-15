@@ -456,6 +456,25 @@ static func release_after_race() -> void:
 	TrafficModels._cache.clear()
 	release_preloaded_track()
 	release_track_caches_for("")
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree != null:
+		release_root_buffers(tree)
+
+
+## The root viewport keeps the 3D render buffers of the race it drew (the multisampled colour and depth, about 100 MB at
+## 2556x1179 with 2x MSAA, measured on the desktop) while the menus draw their 3D into their own viewports. Setting the
+## anti-aliasing off lets the renderer free them; it is restored two frames later unless something else set it meanwhile
+## (the next race or the garage applies its own profile), and the next race allocates the buffers again.
+static func release_root_buffers(tree: SceneTree) -> void:
+	var root: Window = tree.root
+	var msaa: Viewport.MSAA = root.msaa_3d
+	if msaa == Viewport.MSAA_DISABLED:
+		return
+	root.msaa_3d = Viewport.MSAA_DISABLED
+	await tree.process_frame
+	await tree.process_frame
+	if root.msaa_3d == Viewport.MSAA_DISABLED:
+		root.msaa_3d = msaa
 
 
 ## release_after_race() once the race scene that left is really freed (Router frees it at the end of a later frame than
