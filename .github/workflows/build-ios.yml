@@ -55,7 +55,7 @@ jobs:
   ios:
     name: iOS export, archive and upload
     runs-on: macos-latest
-    timeout-minutes: 120
+    timeout-minutes: 240  # the shader baker compiles every Metal shader on the runner (run 56: over 80 min)
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
@@ -239,8 +239,12 @@ jobs:
           # exported headless, so the phone had to translate and compile each shader itself, at launch and in the middle of races.
           baked=0
           for drv in metal vulkan; do
+            echo "export with $drv from $(date -u +%T)"
+            # tee and a sample of the lines: a run that hits the job timeout still shows how far the export got (run 56 did not)
             "$GODOT" --audio-driver Dummy --rendering-method mobile --rendering-driver "$drv" --path game \
-              --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" > "$RUNNER_TEMP/export_$drv.log" 2>&1 || true
+              --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" 2>&1 | tee "$RUNNER_TEMP/export_$drv.log" \
+              | perl -ne '$|=1; s/\e\[[0-9;]*m//g; print if /error|warning|bake|metal|vulkan|pipeline/i or ++$n % 300 == 0' || true
+            echo "export with $drv until $(date -u +%T)"
             baked=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -c "Storing File: res://.*shader_cache" || true)
             echo "driver $drv: $baked baked shader files"
             perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -iE "Metal|Vulkan|OpenGL|shader|error" | grep -v "Storing File" | head -40 || true
