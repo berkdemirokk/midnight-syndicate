@@ -201,6 +201,8 @@ static func _file(id: String) -> Font:
 	return f
 
 
+## Type rule: "slant" (the italic) = screen titles and car names; "bold" = panel headers, rows and buttons;
+## "tracked" capitals = captions; "digits" = every number. One role per kind: do not mix them for the same thing.
 ## kind:
 ##   "elegant" Inter Light, wide-tracked: the big car name and quiet titles (set the tracking per size with elegant())
 ##   "body"    Inter Medium, running text

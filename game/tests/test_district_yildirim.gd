@@ -104,7 +104,7 @@ func test_boss_gate_and_conquest() -> void:
 	var cash0: int = GameState.get_cash()
 	var won: Dictionary = GameState.record_result(BOSS, 130.0, 1)
 	check(GameState.owns_district(YILDIRIM) and int(won.get("conquered", 0)) == YILDIRIM, "a win conquers Yildirim")
-	check(int(won.get("conquest_cash", 0)) == 3000 and GameState.get_cash() == cash0 + int(won["cash"]) + 3000, "the conquest pays 3 000 on top of the race reward")
+	check(int(won.get("conquest_cash", 0)) == 3000 and GameState.get_cash() == cash0 + int(won["cash"]) + int(won.get("district_income", 0)) + 3000, "the conquest pays 3 000 on top of the race reward")
 	var reloaded: Node = GS.new()
 	reloaded.save_path = PROFILE
 	reloaded.profile = reloaded._sanitize(reloaded._load_from_disk())

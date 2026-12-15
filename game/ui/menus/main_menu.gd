@@ -147,6 +147,8 @@ func _ready() -> void:
 		_show_toast(I18n.t("net.lost") if net.last_message == NetSession.LOST_MESSAGE else (I18n.t("net.unreachable") if net.last_message == NetSession.UNREACHABLE_MESSAGE else net.last_message))
 		net.last_message = ""
 	call_deferred("_maybe_onboard")
+	if get_tree().current_scene == self:
+		Router.warm([GARAGE_SCENE, EVENT_SELECT_SCENE, DISTRICT_MAP_SCENE])  # read on threads while the menu idles
 
 
 ## A player who has not finished the first-launch flow goes there once, before the menu is used.
@@ -970,6 +972,7 @@ func _refresh_stats() -> void:
 		_f_meta.text = _event_meta(_featured_id)
 		_f_stars.call("set_earned", GameState.event_stars(_featured_id))
 		var rw: Dictionary = EventCatalog.win_rewards(_featured_id)
+		rw["cash"] = GameState.win_cash(_featured_id)
 		_f_reward.text = "+%s   +%s %s" % [_money(int(rw["cash"])), RaceHUD.group_int(int(rw["rep"])), I18n.t("results.reward_rep")]
 	var car_id: String = CarCatalog.race_car_id()
 	_car_name.set_car(car_id)

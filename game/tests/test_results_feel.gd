@@ -87,7 +87,7 @@ func test_next_event_line_and_the_missing_star() -> void:
 	var variants: Array = ResultsScreen.next_event_variants("wharf_sprint")
 	var full: String = " ".join(PackedStringArray(variants[0]))
 	check(screen.get_next_event_id() == "wharf_sprint", "a podium opens the next race")
-	check(full.contains("+" + RaceHUD.money(int(EventCatalog.win_rewards("wharf_sprint")["cash"]))), "the fullest layout names the win cash")
+	check(full.contains("+" + RaceHUD.money(GameState.win_cash("wharf_sprint"))), "the fullest layout names the win cash")
 	check(full.contains(I18n.t("place.galata")) and full.contains(I18n.t("tod.day")) and full.contains(I18n.t(EventCatalog.name_key("wharf_sprint"))), "and the name, place and time of day")
 	var shown: String = screen.get_next_info_text()
 	check(shown == "" or shown.contains(I18n.t(EventCatalog.name_key("wharf_sprint"))), "what is shown names the race: '%s'" % shown)

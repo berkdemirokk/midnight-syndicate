@@ -158,6 +158,8 @@ func _ready() -> void:
 	_row_btns[_sel].grab_focus()
 	if _rows_pending:
 		_build_rest_rows()
+	if get_tree().current_scene == self:
+		Router.warm([MENU_SCENE, MAP_SCENE], 0.8)  # the way back and the map open from memory
 
 
 ## The cards of the other districts, a few a frame.
@@ -257,6 +259,15 @@ static func lock_short(id: String) -> String:
 	if DistrictCatalog.qualifiers_missing(id) > 0:
 		return I18n.t("career.lock.podium")
 	return I18n.t("career.lock.star") % lock_need(id)[1]
+
+
+## The card's second line for a locked event: how many stars, then the event that has to give them. "" when the lock is
+## a REP or qualification gate (those lines name themselves).
+static func lock_gate_line(id: String) -> String:
+	if GameState.boss_rep_missing(id) > 0 or DistrictCatalog.qualifiers_missing(id) > 0:
+		return ""
+	var need: Array = lock_need(id)
+	return "%s · %s" % [lock_short(id), (I18n.t("career.lock.after") % I18n.t(EventCatalog.name_key(need[0]))).to_upper()]
 
 
 ## Switches to district d and selects its first unfinished unlocked event (else its first event).
@@ -818,7 +829,9 @@ func _refresh_row(i: int) -> void:
 	_row_info[i].add_theme_font_override("font", MSTheme.font("tracked"))  # a locked card's line is a few capitals too (UX-07)
 	_fit_info(i)
 	_row_lock[i].visible = false  # the card's second line says what is missing, in red: the name keeps the width the LOCKED word took
-	_row_info[i].add_theme_color_override("font_color", MSTheme.MUTED if open else MSTheme.DANGER)
+	# Red only for the event the player is missing now (its gate is open); the locked ones further on sit back in muted.
+	var next_missing: bool = not open and GameState.is_event_unlocked(str(lock_need(id)[0]))
+	_row_info[i].add_theme_color_override("font_color", MSTheme.DANGER if next_missing else MSTheme.MUTED)
 	_row_next[i].text = I18n.t("career.next")
 	_row_next[i].visible = i == _next
 	GarageHud._shrink_to_fit(_row_next[i], MSTheme.px(INFO_PX - 2.0), _row_next[i].size.x - MSTheme.px(4.0))  # the language may have changed
@@ -876,7 +889,8 @@ static func fit_parts(line: String, font: Font, px: int, width: float) -> String
 
 func _info_line(id: String, open: bool) -> String:
 	if not open:
-		return lock_short(id)
+		var gate_line: String = lock_gate_line(id)
+		return gate_line if gate_line != "" else lock_short(id)
 	var ev: Dictionary = EventCatalog.find(id)
 	var parts: PackedStringArray = [I18n.t(mode_key(id)), I18n.t("tod.%s" % str(ev.get("tod", "night")))]
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT:
@@ -929,6 +943,7 @@ func _refresh_detail() -> void:
 			goal = I18n.t("pursuit.goal.survive") % [secs / 60, secs % 60]
 		_stat_row(_d_body, I18n.t("career.goal_label"), _value(goal))
 	var reward: Dictionary = EventCatalog.win_rewards(id)
+	reward["cash"] = GameState.win_cash(id)  # the pacing rule: slower than the multiplier, 40 percent on a 3-star replay
 	var pair := HBoxContainer.new()
 	pair.add_theme_constant_override("separation", int(MSTheme.GRID_PX * 3))
 	for part: Array in [[RaceHUD.money(int(reward["cash"])), MSTheme.GOLD], ["%s %s" % [RaceHUD.group_int(int(reward["rep"])), I18n.t("results.reward_rep")], MSTheme.TEXT]]:
@@ -936,9 +951,13 @@ func _refresh_detail() -> void:
 		fig.add_theme_font_size_override("font_size", MSTheme.px(REWARD_PX if part[1] == MSTheme.GOLD else VAL_PX))
 		pair.add_child(fig)
 	_stat_row(_d_body, I18n.t("event.win_reward"), pair)
+	if GameState.event_stars(id) >= GameState.MAX_STARS:
+		_d_body.add_child(_note(I18n.t("event.replay_pay"), MSTheme.MUTED))  # "REPLAY PAYS 40%": the cash above is already the replay rate
 	var pips := Pips.make(GameState.MAX_STARS, MSTheme.px(DETAIL_STAR_R), MSTheme.px(DETAIL_STAR_R * 2.4), MSTheme.GOLD)
 	pips.earned = GameState.event_stars(id)
 	_stat_row(_d_body, I18n.t("event.stars"), pips)
+	if not EventCatalog.is_time_event(id) and not EventCatalog.is_score_event(id) and not bool(ev.get("pursuit", false)) and EventCatalog.mode_of(id) != RaceConfig.MODE_ELIMINATION:
+		_d_body.add_child(_note(I18n.t("career.star_rule"), MSTheme.MUTED))  # the 3-star rule in one line
 	var best: float = GameState.best_time(id)
 	if best > 0.0:
 		_stat_row(_d_body, I18n.t("event.best"), _value(RaceHUD.fmt_time(best)))

@@ -19,9 +19,9 @@ func test_time_trial_rewards_follow_stars() -> void:
 	var slow: Dictionary = gs.record_result("midnight_time_trial", 130.0, 1)
 	var medium: Dictionary = gs.record_result("midnight_time_trial", 60.0, 1)
 	var fast: Dictionary = gs.record_result("midnight_time_trial", 48.0, 1)
-	check(slow["cash"] == 3168 and slow["rep"] == 36 and slow["stars"] == 1, "slow trial gets third-tier reward")
-	check(medium["cash"] == 6336 and medium["rep"] == 72 and medium["stars"] == 2, "two-star trial gets second-tier reward")
-	check(fast["cash"] == 10560 and fast["rep"] == 120 and fast["stars"] == 3, "three-star trial gets top reward")
+	check(slow["cash"] == 2945 and slow["rep"] == 36 and slow["stars"] == 1, "slow trial gets third-tier reward")
+	check(medium["cash"] == 5890 and medium["rep"] == 72 and medium["stars"] == 2, "two-star trial gets second-tier reward")
+	check(fast["cash"] == 9817 and fast["rep"] == 120 and fast["stars"] == 3, "three-star trial gets top reward")
 	check(gs.profile["stats"]["wins"] == 1, "only top-tier time counts as a win")
 	check(gs.event_stars("midnight_time_trial") == 3, "best stars preserved")
 	var normal: Dictionary = gs.record_result("wharf_sprint", 70.0, 2)
@@ -43,13 +43,15 @@ func test_economy_caps_before_integer_addition() -> void:
 	_wipe()
 
 
-## The whole career (every event at 1st or the top star tier) pays between 1.5 and 2 times the cost of all cars and
-## full upgrades, so owning everything takes 1.5 to 2 full career runs. tools/economy_sim.py reports the same ratio.
+## The whole career (every event at 1st or the top star tier, cash at mult ^ CASH_MULT_POWER) pays 3.0 to 4.0 times less than
+## the cost of all cars and full upgrades: owning everything takes 3 to 4 first-clear careers, replays at 40 percent and
+## owned districts at 2.5 percent each lengthening or shortening it (directive #056; it was 1.5 to 2.0 with linear pay,
+## cheap upgrades and no replay rate). tools/economy_sim.py reports the same ratio (3.52 on 2026-12-15).
 func test_career_cost_ratio_is_in_band() -> void:
 	var gs: Node = _fresh()
 	var three_star := 0.0
 	for ev: Dictionary in EventCatalog.EVENTS:
-		three_star += float(ev.get("mult", 1.0)) * gs.REWARD_CASH[0]
+		three_star += pow(float(ev.get("mult", 1.0)), gs.CASH_MULT_POWER) * gs.REWARD_CASH[0]
 	var cost := 0.0
 	for car: Dictionary in CarCatalog.DEFAULT_CARS:
 		cost += float(car["price"])
@@ -57,7 +59,7 @@ func test_career_cost_ratio_is_in_band() -> void:
 			for lvl: int in gs.MAX_UPGRADE_LEVEL:
 				cost += float(gs.upgrade_cost(part, lvl))
 	var ratio: float = cost / three_star
-	check(ratio >= 1.5 and ratio <= 2.0, "cost of all cars and upgrades is 1.5-2.0 career runs, got %.2f" % ratio)
+	check(ratio >= 3.0 and ratio <= 4.0, "cost of all cars and upgrades is 3.0-4.0 career runs, got %.2f" % ratio)
 	gs.free()
 	_wipe()
 

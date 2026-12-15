@@ -11,38 +11,38 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	# the track speed profile (Track.max_speed, 252 km/h) falls off the back of every grid, the final included.
 	{"id": "noctra_sable", "class": "street", "price": 0, "rep": 0, "rival": true},
 	# The cheap tuner sedan. Its stock and taxi variants (project-made models) run in traffic only.
-	{"id": "atmaca_modified", "class": "classic", "price": 6000, "rep": 0,
+	{"id": "atmaca_modified", "class": "classic", "price": 3000, "rep": 0,
 		"scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn", "spec": "res://vehicles/specs/atmaca_modified.tres"},
-	{"id": "noctra_vela", "class": "hatch", "price": 14000, "rep": 150},
-	{"id": "bosfor_kivilcim", "class": "hatch", "price": 7000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_serce", "class": "hatch", "price": 9000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_kartal", "class": "classic", "price": 24000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_lale", "class": "classic", "price": 20000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_galata", "class": "classic", "price": 16000, "rep": 150},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_moda", "class": "classic", "price": 18000, "rep": 300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_pera", "class": "classic", "price": 12000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_sahil", "class": "classic", "price": 10000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "arden_bruiser", "class": "muscle", "price": 15000, "rep": 300, "rival": true},
-	{"id": "kestrel_gtr", "class": "gt", "price": 30000, "rep": 750, "rival": true},
-	{"id": "kestrel_vanta", "class": "super", "price": 45000, "rep": 1200, "rival": true},
-	{"id": "arden_havoc", "class": "muscle", "price": 16000, "rep": 400, "rival": true},
-	{"id": "kestrel_marten", "class": "sport", "price": 23000, "rep": 550, "rival": true},
+	{"id": "noctra_vela", "class": "hatch", "price": 7500, "rep": 100},
+	{"id": "bosfor_kivilcim", "class": "hatch", "price": 4000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_serce", "class": "hatch", "price": 5500, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_kartal", "class": "classic", "price": 9000, "rep": 150},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_lale", "class": "classic", "price": 6000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_galata", "class": "classic", "price": 5500, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_moda", "class": "classic", "price": 5000, "rep": 50},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_pera", "class": "classic", "price": 7000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_sahil", "class": "classic", "price": 4000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_bruiser", "class": "muscle", "price": 14000, "rep": 400, "rival": true},
+	{"id": "kestrel_gtr", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
+	{"id": "kestrel_vanta", "class": "super", "price": 56000, "rep": 1700, "rival": true},
+	{"id": "arden_havoc", "class": "muscle", "price": 20000, "rep": 600, "rival": true},
+	{"id": "kestrel_marten", "class": "sport", "price": 32000, "rep": 950, "rival": true},
 	{"id": "arden_ramjet", "class": "street", "price": 12000, "rep": 200, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "arden_shaker", "class": "muscle", "price": 14000, "rep": 250, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "noctra_meridian", "class": "gt", "price": 28000, "rep": 700, "rival": true},
-	{"id": "noctra_sovereign", "class": "sport", "price": 20000, "rep": 500},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "noctra_volta", "class": "gt", "price": 26000, "rep": 650},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "noctra_titan", "class": "super", "price": 40000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "arden_shaker", "class": "muscle", "price": 16000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "noctra_meridian", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
+	{"id": "noctra_sovereign", "class": "sport", "price": 28000, "rep": 850},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "noctra_volta", "class": "gt", "price": 32000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
+	{"id": "noctra_titan", "class": "super", "price": 48000, "rep": 1300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	# CC BY 4.0 models from Sketchfab (MMC Works, Fishboe), see THIRD_PARTY_LICENSES.md and the in-game credits
 	{"id": "bosfor_vali", "class": "street", "price": 9000, "rep": 100},
-	{"id": "noctra_regent", "class": "sport", "price": 18000, "rep": 450},
-	{"id": "kestrel_lynx", "class": "sport", "price": 22000, "rep": 500, "rival": true},
+	{"id": "noctra_regent", "class": "sport", "price": 22000, "rep": 700},
+	{"id": "kestrel_lynx", "class": "sport", "price": 26000, "rep": 800, "rival": true},
 	# Concept cars by Unity Fan (Sketchfab), public domain by the author's statement: assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md
-	{"id": "noctra_azure", "class": "gt", "price": 31000, "rep": 800, "rival": true},
-	{"id": "kestrel_strike", "class": "super", "price": 52000, "rep": 1400, "rival": true},
-	{"id": "kestrel_apex", "class": "super", "price": 60000, "rep": 1600, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
-	{"id": "bosfor_yildirim", "class": "hyper", "price": 90000, "rep": 2500, "rival": true},
-	{"id": "kestrel_revenant", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
+	{"id": "noctra_azure", "class": "gt", "price": 40000, "rep": 1200, "rival": true},
+	{"id": "kestrel_strike", "class": "super", "price": 56000, "rep": 1700, "rival": true},
+	{"id": "kestrel_apex", "class": "super", "price": 64000, "rep": 1900, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
+	{"id": "bosfor_yildirim", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
+	{"id": "kestrel_revenant", "class": "hyper", "price": 125000, "rep": 4200, "rival": true},
 ]
 
 ## Tests swap this; the game never writes it.
@@ -111,6 +111,16 @@ static func class_id(id: String) -> String:
 
 static func rep_needed(id: String) -> int:
 	return int(info(id).get("rep", 0))
+
+
+## True for the classic tuners and hot hatches: they are balanced for their own cups (classic_cup, hatch_cup), not for the street ladder.
+static func is_cup_car(id: String) -> bool:
+	return ["classic", "hatch"].has(class_id(id))
+
+
+## The class rating of id with the given upgrades (GarageStats.rating of its bars); 0 when its files are missing.
+static func rating(id: String, upgrades: Dictionary = {}) -> int:
+	return GarageStats.rating(stats(id, upgrades))
 
 
 ## "" when the player can buy id now, else "owned", "unknown", "rep" or "cash".

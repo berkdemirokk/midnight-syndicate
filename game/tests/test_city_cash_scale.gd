@@ -21,10 +21,10 @@ func test_record_result_scales_cash_not_rep() -> void:
 	GameState.reset_profile()
 	var r: Dictionary = GameState.record_result("bcn_eixample_sprint", 120.0, 1)
 	var mult: float = EventCatalog.reward_multiplier("bcn_eixample_sprint")
-	var full_cash: int = roundi(GameState.REWARD_CASH[0] * mult)
+	var full_cash: int = roundi(GameState.REWARD_CASH[0] * pow(mult, GameState.CASH_MULT_POWER))
 	var full_rep: int = roundi(GameState.REWARD_REP[0] * mult)
 	var scale: float = CityCatalog.cash_scale_of_event("bcn_eixample_sprint")
-	check(int(r.get("cash", -1)) == roundi(GameState.REWARD_CASH[0] * mult * scale), "cash is scaled: got %d of %d" % [int(r.get("cash", -1)), full_cash])
+	check(int(r.get("cash", -1)) == roundi(GameState.REWARD_CASH[0] * pow(mult, GameState.CASH_MULT_POWER) * scale), "cash is scaled: got %d of %d" % [int(r.get("cash", -1)), full_cash])
 	check(int(r.get("rep", -1)) == full_rep, "reputation is paid in full: got %d, want %d" % [int(r.get("rep", -1)), full_rep])
 	for p: String in [path, path + ".bak", path + ".tmp", path + ".bak.tmp"]:
 		if FileAccess.file_exists(p):
