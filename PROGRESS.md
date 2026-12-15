@@ -99,6 +99,34 @@ so this is not a hang on a device; the test was left as it is.
 Not run: any measurement on an iPhone (NOT RUN), including whether build 61 still freezes or stutters; a spread race
 build on a display after the merge.
 
+Quality rounds after the night (owner's order: keep working until the independent score reaches 85, commit every finished
+piece):
+- Round-4 score of ac12913c3 (docs/art/review/final_production/redteam/round4_ac12913c3.md, 0626273ea; reviewer then
+  verifier, out of 100): cars 72/70, garage 77/72, ui 72/68, city 74/73, lighting 73/72, camera 66/65; average 72.3/70.0
+  (round 3: 66.7/64.2). The +0 reward after the first race was the capture's tutorial flag, not the game (5d942517e: the
+  scenario now records the win in a throwaway profile).
+- ChatGPT's DIRECTIVE #052 recorded (513693874): driver view, garage and race-UI acceptance, targets of 85 to 88 per area,
+  a visual change that costs performance does not merge.
+- Merged into production/quality-2026-12-15, each lane with an independent reviewer who accepted it:
+  - 75be24a9d driver view round 1 (darker cabin, more road, a lit dash display, no flyby at the start);
+  - 6f4d272b8 light round 2 (warm Maslak and Dolapdere sunset skies, night road streaks with a fixed phase, a Bosphorus
+    headlight pool, lighter Taksim day shadows, softer smoke); 08c3253b9 keeps the second read per streak tap to the
+    Quality preset, because the iPhone 16 runs Balanced and the extra cost was never measured on a phone;
+  - 82d6b4bff cars round 2 (Aurelion tail and pipes, Kagero intakes and diffuser, Tenryu R mesh grille, varied rivals in
+    the district captures);
+  - 4591f4329 garage (smooth floor mirror, a front fill on the opening view, Turkish decimal comma in police runs and gaps);
+  - 7b32c9a8d city (Galata shutters, Maslak day interiors, Taksim jamb stripes, one parasol glow for every terrace);
+  - 8b7c76aa7 load (Taksim crowd, Nisantasi kit and roadside helpers built over frames, track and car files on worker
+    threads). Longest single frame of a race load, desktop: Taksim at night 2.2-2.3 s to 0.28-0.33 s; still over 500 ms
+    on five tracks (Ortakoy 2.4-2.9 s in PhotoFronts.setup, Galata 1.1-1.3 s, Yildirim and Maslak 0.7-0.9 s, Dolapdere
+    0.65-1.0 s). Not measured on a phone.
+- Tests: targeted headless runs after the merges, 207 tests and 121 tests, 0 failed; asset validate 1785 records, 0
+  failing. CI on 8b7c76aa7 started.
+- Round 5 started on 8b7c76aa7 in six lanes with a reviewer each (load hitches, race UI, garage, cars, city, light), and the
+  driver view's second round against #052 A.
+
+Not run: any iPhone measurement or play (NOT RUN); the owner's device report from build 61 has not arrived.
+
 ## Session 2026-12-14 (local PC, RTX 5060 Ti, and GitHub CI): final production candidate (branch production/final-2026-12-14, Issue #33)
 
 Owner's order: finish today, together with ChatGPT as creative and technical director (directives #024 to #047, recorded
