@@ -41,7 +41,7 @@ func _ready() -> void:
 	set_process(_active)
 	if not _active:
 		return
-	_data = parse(FileAccess.get_file_as_string(PATH))
+	_data = parse(FileAccess.get_file_as_string(PATH) if FileAccess.file_exists(PATH) else "")
 	_data = begin_session(_data)
 	_session = {
 		"build": BuildInfo.tag(), "model": OS.get_model_name(), "os": "%s %s" % [OS.get_name(), OS.get_version()],
@@ -92,6 +92,8 @@ func _process(delta: float) -> void:
 			_race["max_ms"] = maxf(_race["max_ms"], ms)
 	if _rs != null and is_instance_valid(_rs):
 		_hook_race()
+	if _dirty and (_task < 0 or WorkerThreadPool.is_task_completed(_task)):
+		_write(false)  # a write skipped because the last one was still running
 	var every: int = SAMPLE_RACE_MS if not _race.is_empty() else SAMPLE_MENU_MS
 	if now - _last_sample_ms >= every:
 		_last_sample_ms = now
@@ -123,7 +125,9 @@ func _on_scene_changed(path: String) -> void:
 
 
 func _begin_race(rs: Node) -> void:
+	var t0: int = _load_t0  # a retry (Router.reload) ends the old race, which must not wipe this load's start
 	_finish_race()
+	_load_t0 = t0
 	_rs = rs
 	_hooked = null
 	_go = false
@@ -187,7 +191,8 @@ func _sample() -> void:
 	_session["static_mb"] = roundi(stat)
 	_session["tex_mb"] = roundi(tex)
 	_session["vid_mb"] = roundi(vid)
-	_session["avail_mb"] = roundi(float(OS.get_memory_info().get("available", -1)) / MB)
+	var avail: float = float(OS.get_memory_info().get("available", -1))  # -1 = the platform does not say
+	_session["avail_mb"] = roundi(avail / MB) if avail >= 0.0 else -1
 	_session["rs"] = snappedf(Settings.get_render_scale(), 0.01)
 	_session["pipe"] = _pipelines() - _pipe_base
 	_max_frame_ms = 0.0
@@ -211,6 +216,10 @@ func _pipelines() -> int:
 func _write(sync: bool) -> void:
 	if not _active:
 		return
+	if not sync and _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
+		_dirty = true
+		return
+	_dirty = false
 	_session["up_s"] = Time.get_ticks_msec() / 1000
 	_data["session"] = _session
 	var text: String = JSON.stringify(_data)
@@ -219,8 +228,6 @@ func _write(sync: bool) -> void:
 			WorkerThreadPool.wait_for_task_completion(_task)
 			_task = -1
 		_save(text)
-		return
-	if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
 		return
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)
