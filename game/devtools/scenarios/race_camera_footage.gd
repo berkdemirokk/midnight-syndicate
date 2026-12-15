@@ -58,7 +58,7 @@ func run() -> void:
 	var dir: String = cap._output_dir().path_join(view)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var csv: FileAccess = FileAccess.open(dir.path_join("frames.csv"), FileAccess.WRITE)
-	csv.store_line("frame,race_time,kmh,fov,cam_x,cam_y,cam_z,view")
+	csv.store_line("frame,race_time,kmh,fov,cam_x,cam_y,cam_z,view,steer_in,front_steer_rad,wheel_turn_rad")
 	Engine.max_fps = FPS
 	var n: int = 0
 	var go_frame: int = -1
@@ -77,7 +77,9 @@ func run() -> void:
 		if n % every == 0:
 			tree.root.get_viewport().get_texture().get_image().save_jpg(dir.path_join("f_%04d.jpg" % n), 0.92)
 		var p: Vector3 = scene.camera.global_position
-		csv.store_line("%d,%.3f,%.1f,%.2f,%.2f,%.2f,%.2f,%s" % [n, scene.race.race_time, scene.player.speed_kmh, scene.camera.fov, p.x, p.y, p.z, scene.camera.view])
+		var cabin: Cockpit = Cockpit.of(scene.player)
+		csv.store_line("%d,%.3f,%.1f,%.2f,%.2f,%.2f,%.2f,%s,%.3f,%.4f,%.3f" % [n, scene.race.race_time, scene.player.speed_kmh, scene.camera.fov, p.x, p.y, p.z, scene.camera.view,
+			scene.player.input.steer, scene.player.steer_angle_rad, cabin._turn if cabin != null else 0.0])
 		n += 1
 		if go_frame >= 0 and n - go_frame >= int(footage_s * FPS):
 			break

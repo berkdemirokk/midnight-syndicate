@@ -8,16 +8,17 @@ const NODE_NAME: String = "Cockpit"
 const WHEEL_REACH_M: float = 0.275  ## loose parts lying wholly within this of CarSpec.steer_wheel turn with it: rim, spokes, hub
 const RIM_MIN_M: float = 0.28  ## a part at least this wide is the rim: it gives the centre and the tilt
 const PARTS: PackedStringArray = ["interior", "trim", "exhaust"]  ## cabin meshes that can hold a wheel (the classics have it in trim and chrome)
-const WHEEL_RATIO: float = 14.0  ## steering-wheel angle over front-wheel angle
-const WHEEL_MAX_RAD: float = 2.4
-const WHEEL_FOLLOW_HZ: float = 18.0
+const WHEEL_LOCK_RAD: float = 2.4  ## steering-wheel angle at full steering input, either way (about 137 degrees): the hands lead, the front wheels follow at the car's own pace (a quarter second behind)
+const WHEEL_CURVE: float = 0.6  ## below 1: the gentle corrections of a fast bend still turn the wheel visibly (0.1 of the input is a quarter of the lock)
+const WHEEL_FOLLOW_HZ: float = 60.0  ## 95 % of a step inside 50 ms (three frames at 60 fps)
 const SCREEN_DARK: Color = Color(0.02, 0.03, 0.05)  ## dash screens are modelled as blank white cards on some cars: switched-off glass instead
-const GAUGE_SIZE: Vector2 = Vector2(0.168, 0.057)  ## the live display over the wheel rim: speed, gear and a rev bar
+const GAUGE_SIZE: Vector2 = Vector2(0.168, 0.057)  ## the live display over the wheel rim: the gear and a rev bar (the speed is the HUD's, in the same place in every view)
 const GAUGE_SEEN_RAD: float = 0.18  ## the display is this wide in the view (radians)
 const GAUGE_OFF_M: float = 0.015  ## its distance from the dash behind it
 const GAUGE_HZ: float = 15.0
 const GAUGE_INK: Color = Color(0.86, 0.95, 1.0)
 const GAUGE_BAR: Color = Color(0.32, 0.78, 1.0)  ## the rev bar
+const GAUGE_GEAR: Color = Color(0.72, 1.0, 0.2)
 const GAUGE_RED: Color = Color(1.0, 0.22, 0.16)
 const GAUGE_BEZEL_M: float = 0.011  ## the frame round the display
 const DARK_PARTS: PackedStringArray = ["interior", "trim"]  ## cabin meshes drawn as dark trim while the driver view is on
@@ -72,7 +73,6 @@ var _dark: Array[Dictionary] = []  ## {mi, surface, was, dark}: cabin surfaces a
 var _inside_mi: MeshInstance3D = null
 var _inside: ShaderMaterial = null
 var _gauge: Node3D = null
-var _speed: Label3D = null
 var _gear: Label3D = null
 var _rev: MeshInstance3D = null
 var _rev_mat: StandardMaterial3D = null
@@ -260,11 +260,9 @@ func _build_gauge(rim_r: float) -> void:
 	bezel.position.z = -0.002
 	_gauge.add_child(bezel)
 	_gauge.add_child(_quad(GAUGE_SIZE, Color(0.004, 0.012, 0.02)))
-	_speed = _digits(0.033, HORIZONTAL_ALIGNMENT_RIGHT)
-	_speed.position = Vector3(0.031, 0.005, 0.002)
-	_gear = _digits(0.02, HORIZONTAL_ALIGNMENT_LEFT)
-	_gear.position = Vector3(0.047, 0.0, 0.002)
-	_gear.modulate = Color(0.72, 1.0, 0.2)
+	_gear = _digits(0.036, HORIZONTAL_ALIGNMENT_CENTER)
+	_gear.position = Vector3(0.0, 0.006, 0.002)
+	_gear.modulate = GAUGE_GEAR
 	_rev = _quad(Vector2(1.0, 0.0045), GAUGE_BAR)
 	_rev_mat = _rev.material_override as StandardMaterial3D
 	_gauge.add_child(_rev)
@@ -299,8 +297,8 @@ func _digits(height_m: float, align: HorizontalAlignment) -> Label3D:
 
 
 func _read_gauge() -> void:
-	_speed.text = str(int(_car.speed_kmh))
 	_gear.text = str(_car.gear)
+	_gear.modulate = GAUGE_RED if _car.rpm_norm > 0.9 else GAUGE_GEAR
 	var n: float = maxf(_car.rpm_norm, 0.02)
 	var w: float = (GAUGE_SIZE.x - 0.016) * n
 	_rev.scale.x = w
@@ -344,7 +342,8 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_car) or _pivot == null:
 		return
 	# Positive steer is a right turn: clockwise for the driver, a negative turn about the axis that points at him.
-	var goal: float = -clampf(_car.steer_angle_rad * WHEEL_RATIO, -WHEEL_MAX_RAD, WHEEL_MAX_RAD)
+	var hands: float = clampf(_car.input.steer, -1.0, 1.0)
+	var goal: float = -signf(hands) * pow(absf(hands), WHEEL_CURVE) * WHEEL_LOCK_RAD
 	_turn = lerpf(_turn, goal, 1.0 - exp(-WHEEL_FOLLOW_HZ * delta))
 	_pose(_turn)
 	_gauge_t += delta
@@ -360,7 +359,7 @@ func _pose(angle: float) -> void:
 
 ## Cuts the loose parts of a mesh that lie wholly within reach of a point (mesh space). {} when there are none, else
 ## {near, rest: ArrayMesh with the same surfaces, rim: box of the widest part, normal: the direction it is thinnest in}.
-## dark_screens: bright colourless faces (blank display cards) come back switched off.
+## dark_screens: bright colourless faces and blue-glow cards (blank displays) come back switched off.
 static func split_near(mesh: ArrayMesh, at: Vector3, reach: float, dark_screens: bool = false) -> Dictionary:
 	if not mesh.get_aabb().grow(reach).has_point(at):
 		return {}
@@ -374,7 +373,7 @@ static func split_near(mesh: ArrayMesh, at: Vector3, reach: float, dark_screens:
 		if dark_screens and arrays[Mesh.ARRAY_COLOR] != null:
 			var ink: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 			for i: int in ink.size():
-				if ink[i].v > 0.45 and ink[i].s < 0.03:
+				if (ink[i].v > 0.45 and ink[i].s < 0.03) or (ink[i].b > 0.09 and ink[i].b > ink[i].r * 2.0 and ink[i].b > ink[i].g * 1.4):  # a blank white card, or a screen modelled as a blue glow
 					ink[i] = SCREEN_DARK
 			arrays[Mesh.ARRAY_COLOR] = ink
 		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]

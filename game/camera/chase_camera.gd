@@ -58,7 +58,7 @@ const PRESETS: Dictionary = {
 ## Player camera views, cycled by camera_toggle (C key, pad Y, the touch camera button). near/far are CHASE rigs
 ## (a PRESETS key each), driver/hood/bumper are HOOD-mode mounts. The choice is kept in ViewStore.
 const ViewStore = preload("res://camera/camera_view_store.gd")
-const DRIVER_EYE_SHIFT: Vector3 = Vector3(0.0, -0.02, -0.05)
+const DRIVER_EYE_SHIFT: Vector3 = Vector3(0.0, -0.02, -0.08)
 const VIEWS: PackedStringArray = ["near", "far", "driver", "hood", "bumper"]
 const MOUNTED: PackedStringArray = ["driver", "hood", "bumper"]
 const DEFAULT_VIEW: String = "near"
@@ -177,11 +177,11 @@ var view_store_path: String = ViewStore.PATH  ## tests point this at a scratch f
 @export var bumper_offset: Vector3 = Vector3(0.0, 0.02, -0.1)  ## "bumper" view: this far ahead of CarSpec.nose_z_m, low at the nose (tail_local mirrored), the road rushes
 @export var bumper_look_local: Vector3 = Vector3(0.0, 0.1, -30.0)
 @export var bumper_clear_m: Vector2 = Vector2(0.5, 1.7)  ## a car nearer ahead of the nose than y lifts the bumper lens toward the bonnet mount, all the way at x: it never looks out of a rival's boot
-@export var driver_pitch_deg: float = 4.5  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the upper half of the wheel is in the picture and the horizon rests above the middle
+@export var driver_pitch_deg: float = 2.0  ## "driver" view (CarSpec.driver_eye): the look line tips down this far, so the upper half of the wheel is in the picture and the horizon rests above the middle
 @export var driver_turn_deg: float = 2.0  ## the head turns this far into a corner
-@export var driver_fov_rest: float = 55.0  ## vertical, the same on every screen shape
-@export var driver_fov_top: float = 57.0
-@export var driver_fov_max: float = 60.0  ## with nitro and hits
+@export var driver_fov_rest: float = 48.0  ## vertical, the same on every screen shape
+@export var driver_fov_top: float = 50.0
+@export var driver_fov_max: float = 52.0  ## with nitro and hits
 @export var orbit_radius_m: float = 6.5
 @export var orbit_height_m: float = 1.5
 @export var orbit_rate_rad_s: float = 0.09
