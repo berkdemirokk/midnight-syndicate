@@ -1623,6 +1623,7 @@ func _open_confirm(kind: String, part: String) -> void:
 		_confirm_brand.set_car(str(_state.get("car_id", "")))
 	_confirm_price.text = RaceHUD.money(cost)
 	_confirm_rating.text = _rating_change(kind, part)
+	_confirm_rating.visible = _confirm_rating.text != ""
 	_confirm_balance.text = RaceHUD.money(cash - cost)
 	_return_focus = get_viewport().gui_get_focus_owner()
 	_confirm.visible = true

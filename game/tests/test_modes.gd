@@ -91,9 +91,9 @@ func test_elimination_stars_follow_the_place() -> void:
 func test_drift_reward_uses_the_star_tier() -> void:
 	var old: Dictionary = _open_temp_profile()
 	var r: Dictionary = GameState.record_result("drift_harbour", 60.0, 1, 700.0)
-	# 2 stars pay the second tier (5280) times the event multiplier 2.0
+	# 2 stars pay the second tier (5280) times the event multiplier 2.0 raised to CASH_MULT_POWER
 	check(int(r.get("stars", 0)) == 2, "700 points should give 2 stars, got %s" % str(r.get("stars")))
-	check(int(r.get("cash", 0)) == 10560, "drift cash = 5280 x 2.0, got %s" % str(r.get("cash")))
+	check(int(r.get("cash", 0)) == roundi(5280.0 * pow(2.0, GameState.CASH_MULT_POWER)), "drift cash = 5280 x 2.0^CASH_MULT_POWER, got %s" % str(r.get("cash")))
 	check(GameState.event_stars("drift_harbour") == 2, "stars saved to the career")
 	_restore_profile(old)
 

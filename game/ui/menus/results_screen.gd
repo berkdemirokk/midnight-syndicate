@@ -873,7 +873,7 @@ func _show_goal_line(rewards: Dictionary, total_cash: int) -> void:
 		return
 	var rep_after: int = GameState.get_rep()
 	var cash_after: int = GameState.get_cash()
-	var goal: Dictionary = next_goal(rep_after - int(rewards.get("rep", 0)), cash_after - total_cash, rep_after, cash_after)
+	var goal: Dictionary = next_goal(rep_after - int(rewards.get("rep", 0)), cash_after - total_cash - int(rewards.get("conquest_cash", 0)), rep_after, cash_after)
 	if goal.is_empty():
 		return
 	var panel := PanelContainer.new()
