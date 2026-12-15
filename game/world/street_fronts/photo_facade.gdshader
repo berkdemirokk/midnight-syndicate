@@ -366,6 +366,8 @@ vec3 dress_wall(vec3 base, vec3 nl, vec3 mp, vec2 uv, float px, float hid, out v
 	return mix(col, dressed, fade);
 }
 
+const float WALL_RELIEF = 0.4;  // the brick scan's relief on side and back walls: 0.8 read as pitted, noisy plaster under the low sun (round 4, V4-CIT-04 / V4-CIT-05)
+
 void vertex() {
 	wall_height = VERTEX.y;
 	m_pos = VERTEX;
@@ -397,7 +399,8 @@ void fragment() {
 	vec2 uv_m = vec2(0.0);  // UV shift one metre behind the face along the view ray (set for railings and near openings)
 	vec3 reveal_c = vec3(0.0);
 	float near_k = 1.0 - smoothstep(recess_end_m * 0.6, recess_end_m, -VERTEX.z);
-	if (rail || (pbr_face > 0.5 && pbr_s.g > 0.5 && near_k > 0.0)) {
+	bool bay_side = face > 0.5 && COLOR.g > 0.5 && COLOR.b < 0.5;  // Storefront.BAY_SIDE: a bay's side or cap strip of the picture, stretched over its depth
+	if (rail || (pbr_face > 0.5 && pbr_s.g > 0.5 && near_k > 0.0 && !bay_side)) {
 		vec3 gn = normalize(NORMAL);
 		vec3 slide = gn - VIEW / max(dot(VIEW, gn), 0.45);
 		vec3 cx = cross(p_dy, gn);
@@ -458,7 +461,7 @@ void fragment() {
 	}
 	vec3 plain = COLOR.rgb;
 	NORMAL_MAP = textureGrad(normal_tex, fuv, uv_dx, uv_dy).rgb;
-	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign) * (1.0 - reveal);
+	NORMAL_MAP_DEPTH = relief * face * (1.0 - is_sign) * (1.0 - reveal) * (bay_side ? 0.0 : 1.0);
 	vec3 wall_emit = vec3(0.0);
 	float wall_glass = 0.0;
 	if (textured_walls && face < 0.5) {
@@ -480,13 +483,13 @@ void fragment() {
 			wt = mix(vec3(dot(wt, vec3(0.2126, 0.7152, 0.0722))), wt, wall_saturation);
 			plain = COLOR.rgb * wt * wall_gain * grime;
 			NORMAL_MAP = wnm;
-			NORMAL_MAP_DEPTH = 0.8;
+			NORMAL_MAP_DEPTH = WALL_RELIEF;
 			vec3 nl = normalize(m_nrm);
 			// not the eave fascia (the dark board, vertex green under 0.1): on a short house it took the top windows as lit strips
 			if (wall_fx > 0.5 && COLOR.g > 0.1 && (abs(nl.x) > 0.7 || nl.z > 0.7)) {
 				float px = length(fwidth(vec2(UV.x * wall_uv_m, m_pos.y)));
 				plain = dress_wall(plain, nl, m_pos, UV, px, house_id, wall_emit, wall_glass);
-				NORMAL_MAP_DEPTH = 0.8 * (1.0 - wall_glass);  // glass is smooth: the brick relief made it glitter with probe stars
+				NORMAL_MAP_DEPTH = WALL_RELIEF * (1.0 - wall_glass);  // glass is smooth: the brick relief made it glitter with probe stars
 			}
 		}
 	}
