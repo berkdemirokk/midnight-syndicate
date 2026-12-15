@@ -1,5 +1,52 @@
 # Progress
 
+## Session 2026-12-15 (local PC, RTX 5060 Ti, and GitHub CI): the owner's first real iPhone play (branch production/quality-2026-12-15)
+
+The owner played TestFlight 1.0 (54) on his iPhone 16 at about 02:50 TRT: stutter, crashes, slow menus, a long start, a
+game that felt too fast and tired the eyes, the sides of the picture unreadable. App Store Connect showed no crash log.
+ChatGPT's directive #048 put stability, smoothness and driving comfort before any other work. Build 54 stays in App
+Review until the owner decides; nothing was sent for review in this session.
+
+What really changed (all on production/quality-2026-12-15):
+- 22d925b2b: the iOS export no longer runs `--headless`. Godot's shader baker does nothing in a headless export, so every
+  build up to 54 shipped without precompiled shaders and the phone compiled each one itself, at the start, in the menus
+  and in the middle of races. The workflow exports with the Metal driver (Vulkan as a second try) and stops when the
+  pack holds no baked shader.
+- 840863875: the three new road textures (manhole, manhole normal, gully) VRAM-compressed; CI had failed on 06332fe67.
+- 28011183d: calm chase camera. Near and far lens 50 to 56 degrees at 16:9 (about 85 to 93 across the phone, was 58 to
+  75, about 118), camera 7.5 to 6.9 m behind the car centre (was 6.2 to 4.7), no speed shake, no blur at all (the nitro
+  edge blur was still on), lighter vignette, road streak at 35 %. Tests that pinned the old values were changed to the
+  new decision, none removed.
+- 3168ad53a: review fixes of the round-2 code (a knocked-down rival lost its catch-up grip; the pavement crowd's kerb
+  test searches near its spot instead of the whole line).
+- Lanes merged in 8ec521c7b, ab70330ee and 4ad5d331b:
+  - flight log (2f39d7af3, 888623cfc): `user://flight_log.json` keeps the start time, screen changes, races (load time,
+    fps, frames over 20 and 50 ms, shader compiles after GO, memory) and abnormal ends; Settings > Graphics > DEVICE
+    REPORT > COPY puts the report on the clipboard. Shown only where the performance card is allowed (TestFlight and
+    debug builds).
+  - menus (6264efb77, d7ec0d8f7): fades 0.12 s, the interface first and the 3D stage after it, the main menu's
+    showroom parked between visits, car scenes, textures and shaders held between screens and dropped when a race loads
+    or the system warns about memory; the garage builds its room over three frames; the career list builds the rows of
+    the other districts a few per frame.
+  - race load and memory (c62824f3e, 17ba7f0e2): the loading picture shows from the first frame, the build gives frames
+    back between its steps, a retry reuses the track scene (it read it from disk again, 8.2 s), and leaving a race
+    releases the track's material, tree, car-material and traffic caches.
+
+Measured, desktop only (RTX 5060 Ti, 2556x1179, phone profile); none of this is an iPhone number:
+- Menus on the merged code: second visits 140 to 250 ms from the tap to a ready screen (before: 290 to 1100), the main
+  menu's first start 268 ms (1397), the garage 235 to 394 ms (1100 to 1494), its longest frame 262 to 426 ms behind a veil.
+- Race load, Taksim night: about 7.6 s to a ready race plus 1.6 to 2.3 s of warm-up, not shorter yet; the loading bar
+  now moves. One frame of about 3.2 s remains: CityBuilder._ready (headless: road 141 ms, buildings 339, props 315,
+  lights 168, roadside 79). That is the next target.
+- Texture memory after leaving a race: 627 MB before, 504 MB now (main menu alone 151 MB); about 350 MB stay resident
+  and are not explained yet.
+- A Taksim race frame in the phone profile: 128 to 218 draw calls, 117k to 220k primitives, about 797 MB video memory.
+
+Tests: CI on 28011183d green (all jobs). Local targeted runs 0 failed, except test_flow_e2e, which fails locally on
+every commit of the day, including those CI passes (a local environment difference, not investigated).
+
+Not run: any measurement on an iPhone (NOT RUN); a spread race build on a display after the merge.
+
 ## Session 2026-12-14 (local PC, RTX 5060 Ti, and GitHub CI): final production candidate (branch production/final-2026-12-14, Issue #33)
 
 Owner's order: finish today, together with ChatGPT as creative and technical director (directives #024 to #047, recorded
