@@ -39,6 +39,7 @@ const RIVAL_DEFENCE_SHIFT: float = 1.2  ## m, the cover move a rival may make on
 const RIVAL_START_GAP_M: float = 1.5  ## m, extra follow gap in the first seconds after GO: launch variance gets room instead of a pile-up
 const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass (wider than the AIDriver default: less rubbing at the door)
 const RIVAL_CHASE_FAR_GAIN: float = 0.5  ## see AIDriver.chase_far_gain
+const RIVAL_DEFAULT_TUNE: Dictionary = {"hunt": 1.0, "hunt_from": 0.0, "hunt_range": 70.0, "chase_speed": 0.98}  ## configure_rival without an event row (directive #055 B limits, see AIDriver.leader_ease_max)
 const RIVAL_ATTACK_S: float = 4.0  ## s, AIDriver.attack_s
 const BOSS_ATTACK_S: float = 2.0  ## a duel is won or lost against one car: at 4 s a novice who led 96 % of it lost it on the line
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
@@ -57,6 +58,9 @@ const NEAR_MISS_NITRO: float = 0.06  ## share of the tank a close pass pays
 const RAIN_DB: float = -20.0
 const RESET_PAST_M: float = 6.0  ## see _reset_lateral
 const RESET_CLEAR_M: float = 40.0
+const RESET_CAR_CLEAR_M: float = 5.5  ## m, a reset puts the car at least this far from every other car (see _clear_reset_s)
+const RESET_STEP_M: float = 6.0
+const RESET_STEPS: int = 4
 const RESET_OBSTACLE_HALF_M: float = 1.3  ## half the width of the tram
 const TURNED_SPEED_KMH: float = 80.0
 const TURNED_DOT: float = -0.3  ## nose against the road direction: more than about 107 degrees round
@@ -402,11 +406,26 @@ func reset_player(refill_nitro: bool = true, roll_kmh: float = 0.0) -> void:
 	if player == null or track == null:
 		return
 	var s: float = _last_s if _last_s >= 0.0 else track.get_progress(player.global_position)
+	s = _clear_reset_s(s)
 	var t: Vector3 = track.get_tangent_at(s)
 	var p: Vector3 = track.get_point_at(s) + Vector3(-t.z, 0.0, t.x) * _reset_lateral(s)
 	player.reset_to(Transform3D(Basis.looking_at(t, Vector3.UP), p + Vector3(0.0, CAR_RESET_HEIGHT_M, 0.0)), refill_nitro)
 	player.linear_velocity = t * roll_kmh / 3.6
 	_last_s = s
+
+
+## The nearest spot to s (steps of RESET_STEP_M, at most RESET_STEPS either way, forward first) with no other car within
+## RESET_CAR_CLEAR_M. A car put back into a rival or a traffic car lost 13 km/h of its roll speed in the first tick (2026-12-15).
+func _clear_reset_s(s: float) -> float:
+	var others: Array[Node3D] = []
+	others.assign(cars.filter(func(c: ArcadeCar) -> bool: return c != player))
+	others.append_array(_ambient)
+	for k: int in range(0, RESET_STEPS * 2 + 1):
+		var off: float = floorf(float(k + 1) * 0.5) * RESET_STEP_M * (1.0 if k % 2 == 1 else -1.0)
+		var at: Vector3 = track.get_point_at(s + off)
+		if others.all(func(c: Node3D) -> bool: return is_instance_valid(c) and Vector2(c.global_position.x - at.x, c.global_position.z - at.z).length() > RESET_CAR_CLEAR_M):
+			return s + off
+	return s
 
 
 ## Where across the road a reset puts the car: on the line, or in the wider free lane beside a fixed obstacle that stands on
@@ -1125,8 +1144,12 @@ static func configure_rival(d: AIDriver, skill: float, boss: bool = false, rubbe
 		if rubber_gap > 0.0:
 			d.rubber_band_gap = rubber_gap
 	if not boss:
+		if tune.is_empty():
+			tune = RIVAL_DEFAULT_TUNE  # no event row (quick race, test and capture setups): the same bounded tension as the first three races
 		d.leader_ease_max = float(tune.get("leader_ease", 0.0))
 		d.hunt_gain = float(tune.get("hunt", 0.0))
+		d.hunt_from_s = float(tune.get("hunt_from", d.hunt_from_s))
+		d.hunt_range_m = float(tune.get("hunt_range", d.hunt_range_m))
 		d.pack_end_s = float(tune.get("pack_end", d.pack_end_s))
 		d.chase_speed = minf(d.chase_speed, float(tune.get("chase_speed", d.chase_speed)))  # 0.98: with the 2 % pack boost a chasing rival stays at or under its planned speed
 		d.defence_shift = float(tune.get("defence_shift", d.defence_shift))
