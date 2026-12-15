@@ -69,5 +69,6 @@ Best regards
 
 A second agent tried to refute every sentence against b7ab853bc. Three claims were false in the first draft and are
 fixed above: manual throttle on iPhone (it is always automatic there), paint and rims bought with cash (they are
-free), and MIT listed as an asset licence (it is the engine's). Open, outside the reply: build 54's credits carry no
-Godot Engine licence notice, which the engine's MIT licence asks for; the next build adds it.
+free), and MIT listed as an asset licence (it is the engine's). The reviewer also reported that the credits lack the
+Godot Engine licence; that was wrong: the Credits panel appends `Engine.get_license_text()` and the engine's bundled
+library notices at run time (`game/ui/menus/credits_panel.gd:19-30` at b7ab853bc).
