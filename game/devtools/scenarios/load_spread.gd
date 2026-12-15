@@ -32,12 +32,20 @@ func run() -> void:
 			var ready_us: int = -1
 			var build_longest: int = 0  ## longest frame that started before the track was built: the build window
 			var built_before: bool = false
+			var warm_longest: int = 0  ## longest frame while the RaceWarmup node is in the tree (the pipeline compiles of its fly-through)
+			var warm_first: int = 0  ## the first of those frames
+			var warm_frames: int = 0
 			while Time.get_ticks_usec() - t0 < 180000000:
 				await tree.process_frame
 				var now: int = Time.get_ticks_usec()
 				frames.append(now - last)
 				if not built_before:
 					build_longest = maxi(build_longest, now - last)
+				if scene.get_node_or_null("RaceWarmup") != null:
+					warm_frames += 1
+					warm_longest = maxi(warm_longest, now - last)
+					if warm_frames == 1:
+						warm_first = now - last
 				var cb0: CityBuilder = scene.track as CityBuilder if scene.track != null else null
 				built_before = cb0 != null and cb0.is_built
 				if now - last > 300000:  # where the long frames sit: at which load step and builder progress
@@ -57,10 +65,11 @@ func run() -> void:
 			var sorted: PackedInt64Array = frames.duplicate()
 			sorted.sort()
 			var city: CityBuilder = scene.track as CityBuilder
-			print("load_spread: round %d %s spread=%s ready_ms=%.0f frames=%d longest_ms=%.1f second_ms=%.1f build_window_longest_ms=%.1f build_wall_ms=%.0f longest_slice_ms=%.1f" % [
+			print("load_spread: round %d %s spread=%s ready_ms=%.0f frames=%d longest_ms=%.1f second_ms=%.1f build_window_longest_ms=%.1f build_wall_ms=%.0f longest_slice_ms=%.1f warmup_frames=%d warmup_first_ms=%.1f warmup_longest_ms=%.1f" % [
 				r + 1, id, str(scene._spread), ready_us / 1000.0, frames.size(),
 				sorted[sorted.size() - 1] / 1000.0, sorted[sorted.size() - 2] / 1000.0, build_longest / 1000.0,
-				city.load_time_ms if city != null else -1.0, float(city.longest_slice_us) / 1000.0 if city != null else -1.0])
+				city.load_time_ms if city != null else -1.0, float(city.longest_slice_us) / 1000.0 if city != null else -1.0,
+				warm_frames, warm_first / 1000.0, warm_longest / 1000.0])
 			if city != null:
 				print("load_spread: steps %s" % [city.build_steps])
 			for st: Dictionary in RaceScene.load_steps:
