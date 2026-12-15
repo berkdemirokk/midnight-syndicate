@@ -61,6 +61,7 @@ var _thermal: CheckButton
 var _version_lbl: Label
 var _support_btn: Button
 var _rate_btn: Button
+var _report_btn: Button  ## copies the flight log report to the clipboard (device-test builds only)
 var _how_btn: Button  ## How to play: the guided first race again (no reward, no record)
 var _privacy_btn: Button
 var _shake: HSlider
@@ -209,6 +210,12 @@ func _build_graphics(p: VBoxContainer) -> void:
 	_row(p, "settings.bloom", _bloom_opt)
 	if Settings.perf_card_allowed():  # device-test and debug builds only; the store build has no row
 		_perf_card = _toggle(p, "settings.show_perf")
+		_report_btn = Button.new()
+		_report_btn.name = "DeviceReport"
+		_report_btn.custom_minimum_size = Vector2(MSTheme.px(CONTROL_W), MSTheme.px(TOUCH_PX))
+		_report_btn.pressed.connect(_on_copy_report)
+		_row(p, "settings.device_report", _report_btn)
+		_texts[_report_btn] = "settings.copy"
 
 
 func _build_controls(p: VBoxContainer) -> void:
@@ -503,6 +510,14 @@ func _on_difficulty(index: int) -> void:
 func _on_thermal(on: bool) -> void:
 	if not _syncing:
 		Settings.set_thermal_guard(on)
+
+
+func _on_copy_report() -> void:
+	DisplayServer.clipboard_set(FlightLog.report())
+	_report_btn.text = I18n.t("settings.copied")
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(_report_btn):
+		_report_btn.text = I18n.t("settings.copy")
 
 
 func _on_perf_card(on: bool) -> void:
