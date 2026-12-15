@@ -65,7 +65,7 @@ func _spot(track: Track, s: float, side: float) -> void:
 	for i: int in n:
 		var p: Vector3 = centre + along * (float(i) - float(n - 1) * 0.5) * 0.75
 		var gy: float = _ground(p, centre.y)
-		if is_nan(gy) or not _off_road(track, p, 0.7) or _in_tunnel(p):
+		if is_nan(gy) or not _off_road(track, p, 0.7, s) or _in_tunnel(p):
 			continue
 		p.y = gy
 		if not _clear(p):
@@ -76,9 +76,10 @@ func _spot(track: Track, s: float, side: float) -> void:
 		people.append({"pos": p, "face": face.normalized(), "scale": _rng.randf_range(0.94, 1.06), "cell": int(s / CELL_M)})
 
 
-## True when pos stands more than margin outside the real kerb, measured to the nearest line sample.
-func _off_road(track: Track, pos: Vector3, margin: float) -> bool:
-	var s: float = track.get_progress(pos)
+## True when pos stands more than margin outside the real kerb, measured to the nearest line sample. near_s (the spot's
+## progress) keeps the search to a window: without it every person scanned the whole line (seconds of load on a phone).
+func _off_road(track: Track, pos: Vector3, margin: float, near_s: float) -> bool:
+	var s: float = track.get_progress(pos, near_s)
 	var c: Vector3 = track.get_point_at(s)
 	var t: Vector3 = track.get_tangent_at(s)
 	t.y = 0.0

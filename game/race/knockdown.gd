@@ -125,6 +125,7 @@ func check_hit(r: ArcadeCar, closing: float, push: float, player_kmh: float) -> 
 	_watch.erase(r)
 	ai.enabled = false
 	r.input.clear()
+	r.catch_up = 0.0  # a disabled AIDriver no longer updates it: the catch-up grip would shorten the spin
 	var right: Vector3 = player.global_transform.basis.x
 	var side: float = 1.0 if (r.global_position - player.global_position).dot(right) >= 0.0 else -1.0
 	var v: Vector3 = r.linear_velocity * SPEED_KEEP + right * side * KICK_MS
