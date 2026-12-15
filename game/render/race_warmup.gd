@@ -35,6 +35,10 @@ const SURVEY_Y_M: float = 0.7  ## height of the surveyed car centre over the roa
 ## Bogaz, far more than the extra views can cover, and no fewer compiles (docs/design/HITCHES.md).
 const SURVEY_POINTS: Array[Vector4] = [Vector4(0, 0, 0, 2.7), Vector4(0, 0, 0, 0.6)]
 
+## Views kept of the STEP_M grid: every thin_stride-th one, plus any other whose light-class pattern (_pattern: what the car's big and small
+## parts touch) none of the kept views has. 1 = every view as before. A route has 25-43 views but only 5-11 distinct patterns, and four
+## times the views removed only 5-24 % of the residual compiles (HITCHES.md), so the in-between views repeat what a kept one compiled.
+static var thin_stride: int = 2
 static var guard_s: float = 4.0  ## never hold the grid longer than this (devtools may raise it)
 static var diag_no_cars: bool = false  ## devtools: lamps only, no ghost cars
 static var diag_states: int = 0  ## devtools: use only the first n light states (0 = all)
@@ -155,6 +159,7 @@ func _ready() -> void:
 		if world != null:
 			_extra = plan_extra(_track, _world_omnis(world), _world_probes(world), _offsets, EXTRA_MAX, _world_spots(world))
 		_survey_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	_thin_views()
 	_plan_jobs()
 	_rig = Node3D.new()
 	_rig.name = "Rig"
@@ -288,6 +293,36 @@ func _process(delta: float) -> void:
 	_place(_job)
 	_job += 1
 	jobs_done += 1
+
+
+## Drops the views a kept one repeats (thin_stride, see there). Needs the street's lights: with none in the world (a stub track) every
+## view looks alike and nothing is dropped.
+func _thin_views() -> void:
+	var stride: int = thin_stride
+	for a: String in OS.get_cmdline_user_args():  # devtools A/B: --warm-stride=<n>
+		if a.begins_with("--warm-stride="):
+			stride = a.trim_prefix("--warm-stride=").to_int()
+	if stride <= 1 or _offsets.size() < 3 or get_parent() == null:
+		return
+	var world: Node = get_parent()
+	var omnis: Array[Vector4] = _world_omnis(world)
+	var probes: Array[AABB] = _world_probes(world)
+	var spots: Array[Vector4] = _world_spots(world)
+	if omnis.is_empty() and probes.is_empty() and spots.is_empty():
+		return
+	_offsets = thin(_track, _offsets, stride, omnis, probes, spots)
+
+
+## base thinned: index i is kept when i % stride == 0 or its pattern is new among the views kept before it (in route order).
+static func thin(track: Object, base: PackedFloat32Array, stride: int, omnis: Array[Vector4], probes: Array[AABB], spots: Array[Vector4]) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var seen: Dictionary = {}
+	for i: int in base.size():
+		var pat: int = _pattern(track, base[i], 0.0, omnis, probes, spots)
+		if i % stride == 0 or not seen.has(pat):
+			out.append(base[i])
+		seen[pat] = true
+	return out
 
 
 ## Jobs: every route step under every light state, then the survey extras (other lanes, probe and lamp edges).

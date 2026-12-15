@@ -19,6 +19,7 @@ var _no_lamps: bool = false  ## experiment: street lamp and floodlight Light3D h
 var _no_rain: bool = false  ## experiment: rain GPUParticles3D stopped and hidden from countdown on
 var _length_s: float = 60.0
 var _track_scene: String = TRACK_SCENE  ## --track=<istanbul district key>, e.g. dolapdere (default bogaz)
+var _tod: String = "night"  ## --tod=<night|sunset|day>
 var _mix: bool = false  ## --mix: 5 catalog rivals as in tod_tracks/car_launch instead of 7 copies of the player's car
 var _events: Array = []  ## [t_ms, kind, detail]
 var _added_this_frame: int = 0
@@ -48,6 +49,8 @@ func _ready() -> void:
 			_track_scene = "res://world/istanbul_%s/istanbul_%s.tscn" % [key, key]
 		elif a.begins_with("--preset="):
 			get_node("/root/Settings").call("set_preset", a.trim_prefix("--preset="))
+		elif a.begins_with("--tod="):
+			_tod = a.trim_prefix("--tod=")
 		elif a == "--mix":
 			_mix = true
 	get_node("/root/GameState").call("open_profile", "user://hitch_probe_save.json")
@@ -121,7 +124,7 @@ func _run() -> void:
 	cfg.autopilot = true
 	cfg.autopilot_skill = 0.97
 	cfg.use_garage_paint = false
-	cfg.time_of_day = "night"
+	cfg.time_of_day = _tod
 	var scene: RaceScene = (load(RACE_SCENE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
 	get_tree().node_added.connect(_on_node_added)

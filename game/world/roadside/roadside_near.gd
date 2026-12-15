@@ -72,6 +72,7 @@ func _deferred(b: CityBuilder, preset_id: String) -> void:
 		return
 	plan(b, b.get_world_3d().direct_space_state)
 	emit(b, preset_id)
+	b.helper_count(-1)
 
 
 func plan(b: CityBuilder, space: PhysicsDirectSpaceState3D) -> void:

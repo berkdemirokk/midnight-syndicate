@@ -163,6 +163,16 @@ static func _shipped(group: Dictionary) -> Array:
 const SLICE_US: int = 120000  ## a yield costs about 25 ms of frame on the desktop GPU run (40 ms slices added 10 to 15 % to the load); the longest frame stays under 0.3 s
 var _spread: bool = false
 var _slice_t0: int = 0
+var phase_ms: Dictionary = {}  ## devtools: wall ms of the phases of setup (frames given back included): groups, rows, lights, props, detail
+var _phase_t0: int = 0
+var _yields: int = 0
+var _yield_us: int = 0  ## time spent in the frames given back (devtools: phase_ms "yields" and "yield_ms")
+
+
+func _mark(phase: String) -> void:
+	var now: int = Time.get_ticks_usec()
+	phase_ms[phase] = snappedf(float(now - _phase_t0) / 1000.0, 0.1)
+	_phase_t0 = now
 
 
 ## Coroutine: true when the node left the tree meanwhile (the caller stops). Suspends only in a spread load, once the slice is used up.
@@ -173,8 +183,11 @@ func _pause(force: bool = false) -> bool:
 		return true
 	if not force and Time.get_ticks_usec() - _slice_t0 < SLICE_US:
 		return false
+	var y0: int = Time.get_ticks_usec()
 	await get_tree().process_frame
 	_slice_t0 = Time.get_ticks_usec()
+	_yields += 1
+	_yield_us += _slice_t0 - y0
 	return not is_inside_tree()
 
 
@@ -183,6 +196,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	var city: CityBuilder = track as CityBuilder
 	_spread = city != null and city.spread_build
 	_slice_t0 = Time.get_ticks_usec()
+	_phase_t0 = _slice_t0
 	var heading: Vector3 = track.get_tangent_at(0.0)
 	_sun_to = TimeOfDay.preset(_tod).for_track(track.scene_file_path).sun_vector(rad_to_deg(atan2(heading.x, heading.z)))
 	var found: Dictionary = _set_for(track.scene_file_path)
@@ -190,6 +204,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		return
 	if await _load_groups(found["groups"]):
 		return
+	_mark("groups")
 	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(String(found["layout"])))
 	var kit: Array[Node3D] = _kit_roots(track)
 	var fronts := Node3D.new()
@@ -221,6 +236,7 @@ func setup(track: Track, time_of_day_id: String) -> void:
 		var root: Node3D = _nearest_root(kit, String(d["asset"]), _vec(d["position"]))
 		if root != null and not _replaced.has(root):  # second-row buildings have no first-row root: they stay
 			_replace_with(group, track, root, d, fronts)
+	_mark("rows")
 	for batch: MultiMeshInstance3D in _back_hidden:  # after the loop: `nth` indices are layout order, a swap would shift them
 		_hide_instances(batch, _back_hidden[batch])
 	if _tod == "night" and not _shop_fronts.is_empty():
@@ -233,18 +249,25 @@ func setup(track: Track, time_of_day_id: String) -> void:
 	SIGN_SPACING.thin(track, _off_wall)
 	if await _pause(true):
 		return
+	_mark("lights")
 	props = StreetProps.new()
 	props.name = "StreetProps"
 	add_child(props)
-	props.setup(track, _shop_info, Settings.get_preset_id() == "low")
+	props.pause = _pause  # a yield point per house and per cell: the setup was one 0.2-0.5 s frame
+	await props.setup(track, _shop_info, Settings.get_preset_id() == "low")
 	if await _pause(true):
 		return
+	_mark("props")
 	# Roofscape and street-level architecture of the rows: near-field only, merged per cell (one draw each).
 	var detail := StreetDetail.new()
 	detail.name = "StreetDetail"
 	add_child(detail)
 	if await _setup_detail(detail, Settings.get_preset_id() == "low"):
 		return
+	_mark("detail")
+	phase_ms["detail_build_us"] = detail.build_us
+	phase_ms["yields"] = _yields
+	phase_ms["yield_ms"] = snappedf(float(_yield_us) / 1000.0, 1.0)
 
 
 ## StreetDetail.setup, in slices of a spread load: 0.2 to 1.7 s in one frame (Bogaz at night). It does its own two steps here: the
@@ -260,10 +283,12 @@ func _setup_detail(detail: StreetDetail, low: bool) -> bool:
 	detail._mat = ShaderMaterial.new()
 	detail._mat.shader = StreetDetail.SHADER
 	detail._mat.set_shader_parameter("night", float(StreetDetail.NIGHT_GLOW.get(_tod, 0.0)))
+	_mark("detail_start")
 	for shop: Dictionary in _shop_info:
 		detail._dress(shop)
 		if await _pause():
 			return true
+	_mark("detail_dress")
 	var cells: Dictionary = detail._cells
 	for key: Vector2i in cells.keys():
 		detail._cells = {key: cells[key]}

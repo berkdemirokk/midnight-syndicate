@@ -89,6 +89,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	_done = true
 	set_physics_process(false)
+	await _go()
+	CityBuilder.helper_end(self)  # the grid waits for this (CityBuilder.helpers_idle)
+
+
+func _go() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
@@ -106,10 +111,14 @@ func _physics_process(_delta: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_hill(st)
+	await CityBuilder.helper_pause_physics(self)  # a spread load gives the frame back between the steps, a plain one never suspends
 	_sample_street()
 	_hill_street(st, float(look["bridge"]) > 0.0, float(look["bridge"]))
+	await CityBuilder.helper_pause_physics(self)
 	_houses(st, float(look["lit"]), tod == "night")
+	await CityBuilder.helper_pause_physics(self)
 	_trees(st)
+	await CityBuilder.helper_pause_physics(self)
 	_mosque(st, Color(STONE * ({"day": STONE_DAY, "sunset": STONE_SUNSET} as Dictionary).get(tod, 1.0), 1.0))
 	_bridge(st, float(look["bridge"]))
 	var mesh: ArrayMesh = st.commit()

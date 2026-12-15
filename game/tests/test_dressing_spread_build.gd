@@ -56,6 +56,9 @@ func _dress(c: Array, spread: bool) -> Dictionary:
 		world.add_child(rows)
 		await rows.setup(track, String(c[1]))
 	await frames(60)  # the helpers that start on a physics tick
+	t0 = Time.get_ticks_msec()
+	while not track.helpers_idle() and Time.get_ticks_msec() - t0 < MAX_WAIT_MS:  # the spread helpers count themselves
+		await tree.process_frame
 	var sig: Dictionary = _signature(world)
 	world.queue_free()
 	await frames(5)

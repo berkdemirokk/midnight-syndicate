@@ -11,6 +11,7 @@ const DRESSING: Script = preload("res://world/istanbul_taksim/taksim_dressing.gd
 const TRAM: Script = preload("res://world/istanbul_taksim/taksim_tram.gd")
 const SHOPS: Script = preload("res://world/istanbul_taksim/taksim_shops.gd")
 const TRAM_CLEAR_M: float = 12.0  ## no one on the tram's side within this far (along the track) of its centre
+const PROP_CELL_M: float = 8.0  ## the grid of _near_prop: as wide as the widest PROP_CLEAR circle
 const SPAN_CLEAR_M: float = 8.0  ## no one within this far (along the track) of a landmark spanning the road (arch piers; walkers move 5 m)
 const LAYOUT: String = "res://assets/world/istanbul_taksim/istanbul_taksim_layout.json"
 const SIDEWALK_LIFT_M: float = 0.2  ## CityBuilder.SIDEWALK_LIFT_M: the pavement stands this far over the road
@@ -42,6 +43,7 @@ var people: int = 0  ## placed, for tests and the capture log
 var chunks: int = 0
 var placed: Array = []  ## [Transform3D, Color custom] per person (the headless renderer keeps no MultiMesh instance data)
 var _props: Array = []  ## [Vector2 xz, radius]
+var _prop_grid: Dictionary = {}  ## Vector2i cell (PROP_CELL_M) -> Array of the props whose circle touches the cell: _near_prop looks in one cell, not at every prop
 var _span_s: Array = []  ## track offsets of the landmarks that span the road
 
 
@@ -237,7 +239,10 @@ func _clear(track: Track, pos: Vector3, hint: float, half: float) -> bool:
 
 func _near_prop(pos: Vector3) -> bool:
 	var p := Vector2(pos.x, pos.z)
-	for pr: Array in _props:
+	var cell := Vector2i(floori(p.x / PROP_CELL_M), floori(p.y / PROP_CELL_M))
+	if not _prop_grid.has(cell):
+		return false
+	for pr: Array in _prop_grid[cell]:
 		if p.distance_to(pr[0]) < pr[1]:
 			return true
 	return false
@@ -245,6 +250,7 @@ func _near_prop(pos: Vector3) -> bool:
 
 func _load_props() -> void:
 	_props.clear()
+	_prop_grid.clear()
 	var f := FileAccess.open(LAYOUT, FileAccess.READ)
 	if f == null:
 		return
@@ -258,4 +264,12 @@ func _load_props() -> void:
 		if r <= 0.0:
 			continue
 		var p: Array = inst.get("position", [0, 0, 0])
-		_props.append([Vector2(float(p[0]), float(p[2])), r])
+		var prop: Array = [Vector2(float(p[0]), float(p[2])), r]
+		_props.append(prop)
+		var at: Vector2 = prop[0]
+		for cx: int in range(floori((at.x - r) / PROP_CELL_M), floori((at.x + r) / PROP_CELL_M) + 1):  # every cell the circle touches
+			for cz: int in range(floori((at.y - r) / PROP_CELL_M), floori((at.y + r) / PROP_CELL_M) + 1):
+				var key := Vector2i(cx, cz)
+				if not _prop_grid.has(key):
+					_prop_grid[key] = []
+				(_prop_grid[key] as Array).append(prop)

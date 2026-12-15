@@ -106,6 +106,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	_done = true
 	set_physics_process(false)
+	await _go()
+	CityBuilder.helper_end(self)  # the grid waits for this (CityBuilder.helpers_idle)
+
+
+func _go() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
@@ -113,15 +118,22 @@ func _physics_process(_delta: float) -> void:
 	_k = 1.0 if tod == "night" else (0.45 if tod == "sunset" else 0.0)
 	_low = Settings.get_preset_id() == "low"
 	_rng.seed = 20261208
+	# A spread load gives the frame back inside the loops and between the steps (helper_pause_physics); a plain one never suspends.
 	_read_cars(track)
-	_trees(track)
+	await _trees(track)
+	await CityBuilder.helper_pause_physics(self)
 	_terraces(track)
-	_bollards(track)
-	_people(track)
+	await CityBuilder.helper_pause_physics(self)
+	await _bollards(track)
+	await _people(track)
+	await CityBuilder.helper_pause_physics(self)
 	_vistas(track, tod)
 	_banners(track)
+	await CityBuilder.helper_pause_physics(self)
 	_pave(track)
+	await CityBuilder.helper_pause_physics(self)
 	PhotoFronts.SIGN_SPACING.thin(track)
+	await CityBuilder.helper_pause_physics(self)
 	_build()
 	if tod == "night":
 		_night_palette(track)
@@ -174,6 +186,7 @@ func _read_cars(track: Track) -> void:
 func _trees(track: Track) -> void:
 	var s: float = GRID_CLEAR_M[0]
 	while s < track.length - GRID_CLEAR_M[1]:
+		await CityBuilder.helper_pause_physics(self)
 		for side: float in [1.0, -1.0]:
 			var ss: float = fposmod(s + (0.0 if side > 0.0 else TREE_STEP_M * 0.5), track.length)
 			var p: Vector3 = track.get_point_at(ss)
@@ -243,6 +256,7 @@ func _terraces(track: Track) -> void:
 func _bollards(track: Track) -> void:
 	var s: float = 0.0
 	while s < track.length:
+		await CityBuilder.helper_pause_physics(self)
 		for side: float in [1.0, -1.0]:
 			var p: Vector3 = track.get_point_at(s)
 			var b: Vector3 = p + _flat_right(track, s) * side * (_kerb_out(track, s, side) + BOLLARD_KERB_M)
@@ -261,6 +275,7 @@ func _people(track: Track) -> void:
 	var density: float = PEOPLE_DENSITY[1] if _low else PEOPLE_DENSITY[0]
 	var s: float = 1.0
 	while s < track.length:
+		await CityBuilder.helper_pause_physics(self)
 		for side: float in [1.0, -1.0]:
 			if _rng.randf() > density:
 				continue

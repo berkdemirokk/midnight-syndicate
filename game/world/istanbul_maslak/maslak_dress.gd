@@ -89,15 +89,26 @@ func _build() -> void:
 			if String(rec["kind"]) == "bollard":
 				var o: Vector3 = (rec["xf"] as Transform3D).origin
 				_grid_add(Vector2(o.x, o.z))
+	# A spread load gives the frame back between the steps (helper_pause); a plain one never suspends.
+	await CityBuilder.helper_pause(self)
 	_place_gantries()
+	await CityBuilder.helper_pause(self)
 	_dress_towers()
+	await CityBuilder.helper_pause(self)
 	_dress_kerb()
+	await CityBuilder.helper_pause(self)
 	_flush()
+	await CityBuilder.helper_pause(self)
 	_glass_impostors()
+	await CityBuilder.helper_pause(self)
 	stats["paved_ground"] = MaterialLibrary.pave_ground(get_parent())
+	await CityBuilder.helper_pause(self)
 	_tunnel_look()
+	await CityBuilder.helper_pause(self)
 	_tower_glass_fronts()
+	await CityBuilder.helper_pause(self)
 	_skyline_ring(layout)
+	await CityBuilder.helper_pause(self)
 	_wet_streaks()
 	stats["tier"] = _tier
 

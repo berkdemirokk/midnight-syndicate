@@ -45,6 +45,7 @@ func _signature(root: Node) -> Dictionary:
 
 
 func _build(path: String, tod: String, spread: bool) -> Dictionary:
+	var sig_helpers_pending: int = 0
 	var track: Node = (load(path) as PackedScene).instantiate()
 	track.set("time_of_day", tod)
 	var city: CityBuilder = track as CityBuilder
@@ -54,9 +55,16 @@ func _build(path: String, tod: String, spread: bool) -> Dictionary:
 	var t0: int = Time.get_ticks_msec()
 	while city != null and not city.is_built and Time.get_ticks_msec() - t0 < MAX_WAIT_MS:
 		await tree.process_frame
-	await frames(SETTLE_FRAMES)
+	if spread and city != null:  # the helpers (dressing, crowd, guard wall) are done when the track says so, not after a number of frames a slow runner may not reach
+		while not city.helpers_idle() and Time.get_ticks_msec() - t0 < MAX_WAIT_MS:
+			await tree.process_frame
+		sig_helpers_pending = city.helpers_pending + city.helper_holds
+		await frames(5)  # a deferred node added by the last helper
+	else:
+		await frames(SETTLE_FRAMES)  # a plain build: deferred and physics-frame builders finish inside these
 	var sig: Dictionary = _signature(track)
 	sig["built"] = city != null and city.is_built
+	sig["helpers_pending"] = sig_helpers_pending
 	sig["frames_seen"] = city.longest_slice_us if city != null else 0
 	track.queue_free()
 	await frames(5)
@@ -73,6 +81,7 @@ func test_spread_build_is_the_same_world() -> void:
 		var spread: Dictionary = await _build(path, t[1], mode_b)
 		var tag: String = path.get_file()
 		check(bool(plain["built"]) and bool(spread["built"]), "%s: not built (plain %s, spread %s)" % [tag, str(plain["built"]), str(spread["built"])])
+		check(int(spread["helpers_pending"]) == 0, "%s: %d helpers still pending when the wait ended" % [tag, spread["helpers_pending"]])
 		check(plain["classes"] == spread["classes"], "%s: node counts by class differ: %s vs %s" % [tag, str(plain["classes"]), str(spread["classes"])])
 		check(plain["instances"] == spread["instances"], "%s: mesh + multimesh instances %d vs %d" % [tag, plain["instances"], spread["instances"]])
 		check(plain["lights"] == spread["lights"], "%s: lights %d vs %d" % [tag, plain["lights"], spread["lights"]])
@@ -99,3 +108,55 @@ func test_spread_build_is_the_same_world() -> void:
 		metric(tag + "_nodes", (plain["lines"] as PackedStringArray).size())
 		metric(tag + "_instances", plain["instances"])
 		metric(tag + "_longest_slice_ms", snappedf(float(spread["frames_seen"]) / 1000.0, 0.1))
+
+
+## A slow runner or phone: the helpers get a tiny budget per frame, so they take many frames after `built`. The world must still
+## be the same once helpers_idle() says so (it was not when the test waited a fixed 120 frames: CI, istanbul_taksim).
+func test_slow_helpers_still_build_the_same_world() -> void:
+	var path: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
+	var plain: Dictionary = await _build(path, "night", false)
+	var saved: int = CityBuilder.helper_budget_us
+	CityBuilder.helper_budget_us = 1500
+	var slow: Dictionary = await _build(path, "night", mode_b)
+	CityBuilder.helper_budget_us = saved
+	check(int(slow["helpers_pending"]) == 0, "taksim slow: %d helpers still pending" % slow["helpers_pending"])
+	check(plain["classes"] == slow["classes"], "taksim slow: node counts by class differ: %s vs %s" % [str(plain["classes"]), str(slow["classes"])])
+	check(plain["instances"] == slow["instances"], "taksim slow: instances %d vs %d" % [plain["instances"], slow["instances"]])
+	check(plain["hash"] == slow["hash"], "taksim slow: path + position hash differs")
+
+
+## The helper count: begin and end are idempotent per helper node, the track is idle only when built and nothing is pending, and
+## helpers_done fires once at the moment the last helper ends after the build.
+func test_helper_bookkeeping() -> void:
+	var city := CityBuilder.new()  # not in the tree: no _ready, no build
+	city.spread_build = true
+	var a := Node.new()
+	var b := Node.new()
+	city.add_child(a)
+	city.add_child(b)
+	var fired: Array[int] = [0]
+	city.helpers_done.connect(func() -> void: fired[0] += 1)
+	check(not city.helpers_idle(), "not idle before the build")
+	CityBuilder.helper_begin(a)
+	CityBuilder.helper_begin(a)
+	CityBuilder.helper_begin(b)
+	check(city.helpers_pending == 2, "two helpers pending, a begun twice counts once: %d" % city.helpers_pending)
+	city.is_built = true
+	check(not city.helpers_idle(), "built but helpers pending")
+	CityBuilder.helper_end(a)
+	CityBuilder.helper_end(a)
+	check(city.helpers_pending == 1 and fired[0] == 0, "a ended twice counts once, not done yet")
+	city.helper_holds = 1
+	CityBuilder.helper_end(b)
+	check(city.helpers_pending == 0 and not city.helpers_idle() and fired[0] == 0, "a hold keeps the track busy")
+	city.helper_holds = 0
+	city.helper_count(1)
+	city.helper_count(-1)
+	check(city.helpers_idle() and fired[0] == 1, "idle and signalled once the last one ended, fired %d" % fired[0])
+	var plain := CityBuilder.new()
+	var c := Node.new()
+	plain.add_child(c)
+	CityBuilder.helper_begin(c)
+	check(plain.helpers_pending == 0, "a plain build counts nothing")
+	city.free()
+	plain.free()

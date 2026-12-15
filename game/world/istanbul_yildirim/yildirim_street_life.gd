@@ -60,10 +60,16 @@ func _physics_process(_delta: float) -> void:
 		return
 	_done = true
 	set_physics_process(false)
+	await _go()
+	CityBuilder.helper_end(self)  # the grid waits for this (CityBuilder.helpers_idle)
+
+
+func _go() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
 	_place(track)
+	await CityBuilder.helper_pause_physics(self)  # a spread load gives the frame back here, a plain one stays in one piece
 	_build(track)
 
 

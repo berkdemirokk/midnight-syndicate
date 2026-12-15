@@ -28,9 +28,11 @@ func _physics_process(_delta: float) -> void:
 	if fronts == null or fronts.get_node_or_null("Fronts") == null:
 		if _frames > WAIT_FRAMES:
 			set_physics_process(false)
+			CityBuilder.helper_end(self)
 		return
 	set_physics_process(false)
 	_dress(fronts)
+	CityBuilder.helper_end(self)
 	print("[YildirimPartyWalls] dressed %d side walls" % dressed)
 
 

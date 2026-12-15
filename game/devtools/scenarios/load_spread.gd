@@ -59,7 +59,7 @@ func run() -> void:
 						warm_first = now - last
 				var cb0: CityBuilder = scene.track as CityBuilder if scene.track != null else null
 				built_before = cb0 != null and cb0.is_built
-				if now - last > 300000:  # where the long frames sit: at which load step and builder progress
+				if now - last > 200000:  # where the long frames sit: at which load step and builder progress
 					var cb: CityBuilder = scene.track as CityBuilder if scene.track != null else null
 					print("load_spread: long frame %.0f ms at +%.0f ms, steps done %d (%s), builder %s progress %.2f, warmup %s" % [
 						(now - last) / 1000.0, (now - t0) / 1000.0, RaceScene.load_steps.size(),
@@ -81,11 +81,17 @@ func run() -> void:
 				sorted[sorted.size() - 1] / 1000.0, sorted[sorted.size() - 2] / 1000.0, build_longest / 1000.0,
 				city.load_time_ms if city != null else -1.0, float(city.longest_slice_us) / 1000.0 if city != null else -1.0,
 				warm_frames, warm_first / 1000.0, warm_longest / 1000.0])
+			print("load_spread: helpers at ready: wait_ms=%d pending=%d built=%s warmup=%s" % [scene.helper_wait_ms, scene.helpers_pending_at_ready,
+				str(city != null and city.is_built), str(RaceWarmup.last_stats)])
 			if city != null:
+				print("load_spread: helpers %s" % [city.helper_log])
 				print("load_spread: steps %s" % [city.build_steps])
 				var crowd: Node = city.get_node_or_null("Crowd")  # Taksim: the helper that used to take 2.6-2.8 s in one piece
 				if crowd != null:
 					print("load_spread: Taksim crowd at ready: %d people in %d chunks, helper_holds %d" % [crowd.people, crowd.chunks, city.helper_holds])
+			var fronts_node: Node = scene.get_node_or_null("World/StreetFronts")
+			if fronts_node != null and fronts_node.get("phase_ms") != null:
+				print("load_spread: fronts phases %s" % [fronts_node.get("phase_ms")])
 			for st: Dictionary in RaceScene.load_steps:
 				print("load_spread: step %s %.1f ms" % [st["step"], float(st["ms"])])
 			scene.queue_free()

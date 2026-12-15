@@ -25,6 +25,7 @@ const FASCIA_M: float = 0.22
 var placed: Dictionary = {}  ## kind -> instance count (tests, metrics)
 var tris: Dictionary = {}  ## "near" -> merged triangles of the whole layer (tests, budget)
 var cell_tris: Dictionary = {}  ## Vector2i -> triangles of that cell's merged mesh
+var build_us: Dictionary = {"mesh": 0, "append": 0, "commit": 0, "node": 0}  ## devtools: where _build spends its time
 
 var _cells: Dictionary = {}  ## Vector2i -> Array of [kind, Transform3D (world)]
 var _meshes: Dictionary = {}  ## kind -> Mesh
@@ -130,8 +131,13 @@ func _podium(xf: Transform3D, face: Basis, w: float, top: float, shop_m: float) 
 		_put("ist_podium_bay", xf, face, Vector3(x, y, -0.02))
 
 
+static var _shipped: Dictionary = {}  ## kind -> the glb exists (a file check per piece was 0.3 s of 3,000 pieces)
+
+
 func _put(kind: String, xf: Transform3D, face: Basis, local: Vector3, yaw: float = 0.0, scale: Vector3 = Vector3.ONE) -> void:
-	if not ResourceLoader.exists(DIR + kind + ".glb"):
+	if not _shipped.has(kind):
+		_shipped[kind] = ResourceLoader.exists(DIR + kind + ".glb")
+	if not _shipped[kind]:
 		return
 	var at: Vector3 = xf * local
 	var basis: Basis = face * Basis(Vector3.UP, yaw) * Basis.from_scale(scale)
@@ -145,25 +151,32 @@ func _put(kind: String, xf: Transform3D, face: Basis, local: Vector3, yaw: float
 func _build() -> void:
 	for cell: Vector2i in _cells:
 		var centre := Vector3((float(cell.x) + 0.5) * CELL_M, 0.0, (float(cell.y) + 0.5) * CELL_M)
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var vs := PackedVector3Array()
+		var ns := PackedVector3Array()
+		var cs := PackedColorArray()
 		var count: int = 0
+		var t_a: int = Time.get_ticks_usec()
 		for item: Array in _cells[cell]:
-			var kind: String = item[0]
-			if not _meshes.has(kind):
-				_meshes[kind] = _mesh_of(DIR + kind + ".glb")
-			var mesh: Mesh = _meshes[kind]
-			if mesh == null:
+			var kit: Dictionary = _kit_of(String(item[0]))
+			if kit.is_empty():
 				continue
 			var xf: Transform3D = item[1]
-			_append(st, mesh, Transform3D(xf.basis, xf.origin - centre))
-			count += _tris(mesh)
+			_place_piece(kit, Transform3D(xf.basis, xf.origin - centre), vs, ns, cs)
+			count += int(kit["tris"])
 		if count == 0:
 			continue
-		st.set_material(_mat)
-		var mesh: ArrayMesh = st.commit()
-		if mesh == null or mesh.get_surface_count() == 0:
-			continue
+		var t_c: int = Time.get_ticks_usec()
+		build_us["append"] = int(build_us["append"]) + t_c - t_a
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = vs
+		arrays[Mesh.ARRAY_NORMAL] = ns
+		arrays[Mesh.ARRAY_COLOR] = cs
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(0, _mat)
+		var t_n: int = Time.get_ticks_usec()
+		build_us["commit"] = int(build_us["commit"]) + t_n - t_c
 		var mi := MeshInstance3D.new()
 		mi.name = "Detail_%d_%d" % [cell.x, cell.y]
 		mi.mesh = mesh
@@ -176,6 +189,57 @@ func _build() -> void:
 		mi.global_transform = Transform3D(Basis(), centre)
 		cell_tris[cell] = count
 		tris["near"] = int(tris.get("near", 0)) + count
+		build_us["node"] = int(build_us["node"]) + Time.get_ticks_usec() - t_n
+
+
+var _kits: Dictionary = {}  ## kind -> {v, n, c (the piece as a plain triangle list, every surface), tris}; {} when the file is missing
+
+
+## A kit piece read ONCE as flat arrays. Reading a mesh back (surface_get_arrays, SurfaceTool.append_from) is a copy out of the
+## renderer's buffers: per piece it was 0.5 s of a Bogaz load (3,000 pieces); per kind it is six reads.
+func _kit_of(kind: String) -> Dictionary:
+	if _kits.has(kind):
+		return _kits[kind]
+	if not _meshes.has(kind):
+		_meshes[kind] = _mesh_of(DIR + kind + ".glb")
+	var mesh: Mesh = _meshes[kind]
+	var out: Dictionary = {}
+	if mesh != null:
+		var v := PackedVector3Array()
+		var n := PackedVector3Array()
+		var c := PackedColorArray()
+		for sf: int in mesh.get_surface_count():
+			var arr: Array = mesh.surface_get_arrays(sf)
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			var order: PackedInt32Array = idx if idx.size() > 0 else PackedInt32Array(range(verts.size()))
+			for k: int in order:
+				v.append(verts[k])
+				n.append(norms[k])
+				c.append(cols[k] if cols.size() > k else Color.WHITE)
+		out = {"v": v, "n": n, "c": c, "tris": _tris(mesh)}
+	_kits[kind] = out
+	return out
+
+
+## One piece into the merged arrays: positions and normals in the cell frame, vertex colours kept (what _append does vertex by vertex).
+## A rotation with one scale keeps unit normals under the rotation alone; any other transform normalises each one.
+static func _place_piece(kit: Dictionary, xf: Transform3D, vs: PackedVector3Array, ns: PackedVector3Array, cs: PackedColorArray) -> void:
+	var b: Basis = xf.basis
+	var norms: PackedVector3Array = kit["n"]
+	vs.append_array(xf * (kit["v"] as PackedVector3Array))
+	var lx: float = b.x.length()
+	var ly: float = b.y.length()
+	var lz: float = b.z.length()
+	if b.determinant() > 0.0 and absf(lx - ly) < 1.0e-4 * lx and absf(lx - lz) < 1.0e-4 * lx and absf(b.x.dot(b.y)) < 1.0e-4 * lx * ly and absf(b.x.dot(b.z)) < 1.0e-4 * lx * lz:
+		ns.append_array(Transform3D(b.orthonormalized(), Vector3.ZERO) * norms)
+	else:
+		var nb: Basis = b.inverse().transposed()
+		for nv: Vector3 in norms:
+			ns.append((nb * nv).normalized())
+	cs.append_array(kit["c"] as PackedColorArray)
 
 
 ## One kit mesh into the merged SurfaceTool: positions and normals in the cell frame, vertex colours kept.

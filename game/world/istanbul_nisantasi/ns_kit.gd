@@ -67,6 +67,7 @@ func _ready() -> void:
 		await _build_kit(track)
 		if is_instance_valid(city):
 			city.helper_holds -= 1
+			city.check_helpers_done()
 		return
 	if not track.is_node_ready():
 		await track.ready
