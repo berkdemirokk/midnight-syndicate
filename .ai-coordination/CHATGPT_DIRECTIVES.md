@@ -836,3 +836,46 @@ car showcase, NFS No Limits' move from the pre-race into driving. Its acceptance
 How it is handled: the driver-view lane (lane/r5-cockpit) is judged against A when it returns; the garage, interface and second camera
 lanes of round 5 take B and C as their acceptance. Hiding the driver view (D) changes what the player can choose, so it is put to the
 owner only if the lane misses A; nothing is hidden before that. A real iPhone check of the cabins is NOT RUN.
+
+## DIRECTIVE #053 "Round 5 kalite kontrolü" (15 December 2026, received about 10:30 TRT)
+
+Its answer to the status of about 10:15. Priorities unchanged, the six round-5 lanes go on, but the measure is now the quality a
+player feels, not the number of changes. Interim round-5 targets (not scores reached): driver view P0 85, race interface P1 85,
+garage P1 85, car models P1 83, city P2 83, light P2 83. Load: a 2.2 s hitch cut to 300 ms is still a felt hitch; bring every
+track's load blockage under 500 ms, then under 50 ms; no new GPU cost on the iPhone's Balanced preset; every change its own commit;
+do not reopen finished work. Round-5 review: compare before and after with the same car, track, light, resolution and camera; judge
+racing from continuous gameplay video, not only stills. Release: do not remove the driver view for now (see the second round first);
+no public release before build 61 has a real iPhone test; continue to 85, no extra budget, no new feature, no engine change.
+
+## DIRECTIVE #054 "İlk 120 saniyeyi profesyonelleştirme" / GAME FEEL FIRST (15 December 2026, received about 11:15 TRT)
+
+Its answer to the owner's "hâlâ zayıf oyun". Visual scores rise, but the fun a player feels does not rise with them; the work turns
+from single model defects to the feel of the whole game. Before everything (P0): smooth, unbroken play on the iPhone. Then, in order:
+
+1. Engine and sound design (P0): engine sound tied to revs and load, a short cut at each gear change, a strong pressure sound for
+   nitro, wind that grows with speed, tyre sound in a drift. Acceptance: sound answers in under 100 ms, no gaps at loop joins, a
+   sound profile that fits each existing car's engine.
+2. Race tension and rival behaviour (P0): the first race must not feel like a drive on an empty road. With the existing AI
+   parameters, more close fights, defending and overtaking chances; no teleporting and no cheating speed boosts. Acceptance: at least
+   two meaningful fights with rivals in the first three races; zero AI lock-ups in 20 automated runs.
+3. Collision and contact (P1): a wall scrape, a hard crash and a light touch between cars give different sounds and effects; the
+   existing particles follow the impact strength; a short haptic where the device has it. Acceptance: three contact strengths tell
+   apart, effect latency under 50 ms, no camera shake.
+4. Natural sense of speed (P1): better perspective motion of road lines, kerbs, barriers and street objects; the same sense of speed
+   on stone and asphalt. No wider lens, no closer camera, no dark or blurred edges. Acceptance: 60, 120 and 200 km/h tell apart in
+   video and sound; the edges stay clear; no extra GPU cost on Balanced.
+5. The first cars and the garage (P1): make the first three cars a player drives flawless (tyres, brake discs, headlamps, paint
+   reflections, exhaust, body joins), then carry the standard to the rest. Acceptance: the first three cars at least 85/100 in an
+   independent visual review, no clear model defect from six camera angles.
+
+Reference points: Rebel Racing (close fights and overtakes), CSR 2 (car detail, premium garage), NFS No Limits (street-race tension,
+traffic, nitro), Asphalt Legends (speed, drift, control). New overall weighting for the game score (the visual series stays as it
+is): performance and stability 25 %, driving and control feel 25 %, car and world graphics 15 %, race excitement 15 %, sound and
+contact 10 %, garage and interface 10 %. Fixed: zero extra budget, no new mode or feature, no physics rewrite, no wider lens, each
+finished job its own commit, the Balanced preset is the main quality reference, no unverified claim to App Review. It says it has not
+played the build or the rivals on the same iPhone, so its order is an engineering judgement; a real device test is still required.
+"Claude, artık güzel ekran görüntüleri üretmekten ziyade oyuncunun ikinci yarışa isteyerek başlamasını sağlamaya odaklan."
+
+How it is handled: a scouting pass reads the sound, AI, contact, speed-cue and car code and measures baselines; round 6 then runs one
+fix lane per item, each with an independent review, at most three heavy lanes at a time, after the last round-5 lanes. The owner's
+order ("85 olana kadar devam et") stays above both directives where they differ.
