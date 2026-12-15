@@ -11,6 +11,7 @@ const PER_CAR: PackedStringArray = ["M_Paint", "M_Rim", "M_LightRear", "M_Plate"
 const KNOWN: PackedStringArray = [
 	"M_Paint", "M_Pillar", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire", "M_TireFar",
 	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood",
+	"M_TrimTail", "M_TrimTip", "M_Grille", "M_ChromeSteel",  # surfaces carved out of M_Trim at apply time (_carve)
 ]
 const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red from the brief
 ## The player's default silver (GameState.DEFAULT_RIM "c0c0c0" = 0.753; tests/test_car_materials.gd keeps the two equal).
@@ -110,6 +111,26 @@ const LENS_ALPHA: float = 0.1  ## clear cover: at 0.25 it laid a white veil over
 const SPLITTER_SATIN: Color = Color(1.0, 1.0, 1.0)
 const SATIN_ROUGHNESS: float = 0.7  ## Aurelion splitter and louvres: a wide lobe
 const SATIN_SPECULAR: float = 0.08  ## and a low one. The garage's rim light reaches a lying panel at a flat angle, where the mirror share is this value squared times 2.6: at 0.3 the splitter was mid grey, at 0.15 still grey
+## Aurelion tail (R4-CAR-01): the rear panel is satin trim that read as a flat grey, blocky slab (its vertex colours are near black, the
+## garage lamps and the satin reflection made it grey). A deliberate dark lacquer instead, and the tail pipes as brushed titanium
+## with a dark bore (the part colours of the tips stay as authored, lifted by TIP_LIFT).
+const TAIL_DARK: Color = Color(0.045, 0.13, 0.25)  # the Aurelion's petrol blue, one step down: the panel joins the quarter instead of splitting from it
+const TAIL_ROUGHNESS: float = 0.3
+const TAIL_SPECULAR: float = 0.22
+const TIP_SPECULAR: float = 0.9  ## a dielectric gloss on the dark lip: the part colours stay untinted (test_part_colours_reach_the_right_materials), so a metal would be as dark as they are
+const TIP_ROUGHNESS: float = 0.28
+## Muscle car chrome (Ironclad, R4-CAR-05 and V4-CAR-02): a mirror bumper and sill reflect the sky as one thick white bar and
+## white tubes. Satin steel keeps the metal and loses the white.
+const CHROME_SATIN_CARS: PackedStringArray = ["arden_bruiser"]
+const CHROME_SATIN_ALBEDO: Color = Color(0.46, 0.47, 0.5)  ## one steel tone for every chrome part of the car (its part colours are dropped: the bumper's was white)
+const CHROME_SATIN_ROUGHNESS: float = 0.38
+const CHROME_SATIN_METALLIC: float = 0.75
+## Kagero tyres (V4-CAR-01): a soft sheen on the tyre wall so the rim stands against it.
+const TIRE_KAGERO_RIM: float = 0.55
+const TIRE_KAGERO_SPECULAR: float = 0.55
+## Tenryu R (R4-CAR-02): cobalt with more candy depth and a livelier lobe, same hue.
+const LYNX_PAINT_DEPTH: float = 0.34
+const LYNX_PAINT_ROUGHNESS: float = 0.2
 const CARBON_CLEAR: float = 0.6
 const CARBON_CLEAR_ROUGHNESS: float = 0.2
 const CARBON_TILING: float = 10.0  ## repeats per metre of the 16-tow weave: a tow of 6 mm, twice life size so it reads at 3 m
@@ -143,7 +164,7 @@ const LED_MAP_SIZE: Vector2i = Vector2i(128, 32)  ## texels per segment, per row
 ## own colour there (assets_src/pipeline/prepare_vehicle.py, VC_TARGETS), so one material shows chrome, amber lamps,
 ## tan seats and black seals without one more surface.
 const WOOD_TILING: float = 0.9  ## one grain tile = 1.1 m: a few growth rings per panel
-const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint", "M_Wood"]
+const VERTEX_COLOURED: PackedStringArray = ["M_Trim", "M_Chrome", "M_Interior", "M_BrakeDisc", "M_Caliper", "M_Rim", "M_Paint", "M_Wood", "M_TrimTip"]
 const SHADOW_CASTERS: PackedStringArray = [
 	"body", "underbody", "trim", "wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR", "wheel_rig",
 ]
@@ -159,6 +180,7 @@ static var _tex: Dictionary = {}
 ## Drops the shared car materials and their textures (rebuilt on demand); MemoryRelief calls it when a race is left.
 static func clear_cache() -> void:
 	_shared.clear()
+	_carved.clear()
 	_tex.clear()
 
 
@@ -174,6 +196,13 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			continue
 		if mi.name.begins_with("lights_front") and not car_id.begins_with("police_"):  # a police car's blue lamps sit there
 			mi.mesh = _reverse_lamps_out(mi.mesh as ArrayMesh)
+		var far_lod: bool = mi.get_parent() != null and mi.get_parent().name == "LOD3"  # LOD3 keeps its few materials (test_car_lod3)
+		if far_lod:
+			pass
+		elif car_id == "bosfor_yildirim" and mi.name == "trim":
+			mi.mesh = _carve(mi.mesh as ArrayMesh, "M_Trim", PackedStringArray(["M_TrimTail", "M_TrimTip"]), _tail_group)
+		elif car_id == "kestrel_lynx" and (mi.name == "underbody" or mi.name == "trim"):
+			mi.mesh = _carve(mi.mesh as ArrayMesh, "M_Trim", PackedStringArray(["M_Grille"]), _grille_group)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if SHADOW_CASTERS.has(mi.name) \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for s: int in mi.mesh.get_surface_count():
@@ -212,6 +241,10 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 						tyre.emission = Color.WHITE
 						tyre.emission_texture = tyre.albedo_texture
 						tyre.emission_energy_multiplier = TIRE_FILL_KAGERO
+						tyre.rim_enabled = true
+						tyre.rim = TIRE_KAGERO_RIM
+						tyre.rim_tint = 0.5
+						tyre.metallic_specular = TIRE_KAGERO_SPECULAR
 				mat = _shared[key]
 			elif nm == "M_TireFar":
 				# LOD2 wheels (assets_src/pipeline/fix_lod2_rims.py): tyre and rim faces in one surface, told apart by vertex
@@ -241,9 +274,16 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 						mat.metallic_specular = SATIN_SPECULAR
 					_shared[weave_key] = mat
 				mat = _shared[weave_key]
+			elif nm == "M_TrimTail" or nm == "M_TrimTip" or nm == "M_Grille":
+				if not _shared.has(nm):
+					_shared[nm] = _carved_material(nm)
+				mat = _shared[nm]
 			elif PER_CAR.has(nm):
 				if not per_car.has(slot):
 					per_car[slot] = _build(nm, src, paint, finish, vc, tail_atlas)
+					if nm == "M_Paint" and car_id == "kestrel_lynx":
+						per_car[slot].roughness = LYNX_PAINT_ROUGHNESS
+						per_car[slot].set_meta("paint_depth", LYNX_PAINT_DEPTH)
 					if nm == "M_Rim" and RIM_SATIN_CARS.has(car_id):
 						per_car[slot].roughness = RIM_ROUGHNESS_SATIN
 					if tail_led:  # the first lamp mesh found (LOD0) sets the row phase for every LOD of this car
@@ -265,6 +305,9 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var under_glass: bool = car_id == "bosfor_yildirim" and nm == "M_LightFront"
 				if under_glass:
 					slot += "#under_glass"
+				var chrome_satin: bool = nm == "M_Chrome" and CHROME_SATIN_CARS.has(car_id)
+				if chrome_satin:
+					slot = "M_ChromeSteel"
 				# the police cars are not in the catalog, so car_id is empty for them: their scene's name instead
 				var lift: bool = nm == "M_Trim" and vc and not TRIM_LIT_CARS.has(car_id if car_id != "" else car.scene_file_path.get_file().get_basename())
 				if lift:
@@ -276,12 +319,20 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 					if sill_trim:
 						mat.roughness = 0.8
 						mat.metallic_specular = 0.16
+					if chrome_satin:
+						mat.resource_name = "M_ChromeSteel"
+						mat.vertex_color_use_as_albedo = false
+						mat.albedo_color = CHROME_SATIN_ALBEDO
+						mat.roughness = CHROME_SATIN_ROUGHNESS
+						mat.metallic = CHROME_SATIN_METALLIC
 					if under_glass:
 						mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 						mat.render_priority = 2  # the glass has 1
 					_shared[slot] = mat
 				mat = _shared[slot]
 			mi.set_surface_override_material(s, mat)
+	if car_id == "noctra_sable":
+		KageroDetails.attach(car)
 
 
 ## Whether this car's rear lamps without UVs are LED lamps: a catalog car of any maker but the heritage one (the brand
@@ -582,7 +633,7 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 	sm.set_shader_parameter("clearcoat_roughness", src.clearcoat_roughness)
 	sm.set_shader_parameter("rim", src.rim if src.rim_enabled else 0.0)
 	sm.set_shader_parameter("rim_tint", src.rim_tint)
-	sm.set_shader_parameter("depth", depth)
+	sm.set_shader_parameter("depth", maxf(depth, float(src.get_meta("paint_depth", 0.0))))
 	sm.set_shader_parameter("flake_strength", flake)
 	sm.set_shader_parameter("mirror_max", MIRROR_MAX)
 	sm.set_shader_parameter("mirror_tint", tint)
@@ -621,6 +672,130 @@ static func _paint_shader_material(shader: Shader, src: StandardMaterial3D, pano
 static func set_brake_lights(car: Node, on: bool) -> void:
 	var level: float = REAR_BRAKE if on else REAR_REST
 	_each_material(car, "M_LightRear", func(m: StandardMaterial3D) -> void: m.emission_energy_multiplier = level)
+
+
+static var _carved: Dictionary = {}
+
+
+## Aurelion tail: 1 = the rear panel and the lower bumper face, 2 = the tail pipes (centre of the tail, under the plate).
+static func _tail_group(a: Vector3, b: Vector3, c: Vector3) -> int:
+	var m: Vector3 = (a + b + c) / 3.0
+	if m.z < -2.1 and m.z > -2.3 and Vector2(absf(m.x) - 0.1034, m.y - 0.495).length() < 0.075:  # inside a pipe's circle: the panel between the pipes stays panel
+		return 2
+	if m.z < -1.95 and absf(m.x) < 0.92 and m.y > 0.14 and m.y < 0.78:
+		return 1
+	return 0
+
+
+## Tenryu R grille: the big front-facing triangles of its flat black grille planes (z 2.1 to 2.3, between the head lamps).
+static func _grille_group(a: Vector3, b: Vector3, c: Vector3) -> int:
+	var m: Vector3 = (a + b + c) / 3.0
+	var n: Vector3 = (b - a).cross(c - a)
+	var area: float = n.length() * 0.5
+	return 1 if area > 0.008 and absf(n.normalized().z) > 0.85 and m.z > 2.05 and absf(m.x) < 0.6 and m.y > 0.25 and m.y < 0.7 else 0
+
+
+## Moves the triangles of the surface whose material is `base` that `pick` assigns to group g (1-based, index g-1 in names) into
+## surfaces of their own, named by names[g-1], so apply() can give them a material. The same mesh comes back when nothing matches.
+## Split once per mesh.
+static func _carve(mesh: ArrayMesh, base: String, names: PackedStringArray, pick: Callable) -> ArrayMesh:
+	if mesh == null:
+		return null
+	var key: String = "%d:%s" % [mesh.get_instance_id(), ",".join(names)]
+	if _carved.has(key):
+		return _carved[key]
+	var out := ArrayMesh.new()
+	var changed: bool = false
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		var mat: Material = mesh.surface_get_material(s)
+		var parts: Array = []
+		var split: bool = false
+		if mat != null and mat.resource_name == base and arrays[Mesh.ARRAY_INDEX] != null:
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var groups: Array[PackedInt32Array] = []
+			for g: int in names.size() + 1:
+				groups.append(PackedInt32Array())
+			for t: int in range(0, ix.size(), 3):
+				groups[int(pick.call(verts[ix[t]], verts[ix[t + 1]], verts[ix[t + 2]]))].append_array(ix.slice(t, t + 3))
+			for g: int in range(1, groups.size()):
+				if not groups[g].is_empty():
+					changed = true
+					parts.append([g, groups[g]])
+			if not parts.is_empty():
+				arrays[Mesh.ARRAY_INDEX] = groups[0]
+				split = true
+		if split:
+			if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() > 0:
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				out.surface_set_material(out.get_surface_count() - 1, mat)
+		else:
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			out.surface_set_material(out.get_surface_count() - 1, mat)
+		for part: Array in parts:
+			var extra: Array = arrays.duplicate()
+			extra[Mesh.ARRAY_INDEX] = part[1]
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, extra)
+			var m := StandardMaterial3D.new()
+			m.resource_name = names[int(part[0]) - 1]
+			out.surface_set_material(out.get_surface_count() - 1, m)
+	if not changed:
+		out = mesh
+	_carved[key] = out
+	return out
+
+
+static func _carved_material(nm: String) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.resource_name = nm
+	match nm:
+		"M_TrimTail":
+			m.albedo_color = TAIL_DARK
+			m.roughness = TAIL_ROUGHNESS
+			m.metallic_specular = TAIL_SPECULAR
+			m.clearcoat_enabled = true
+			m.metallic = 0.5
+			m.clearcoat = 0.6
+			m.clearcoat_roughness = 0.2
+		"M_TrimTip":
+			m.vertex_color_use_as_albedo = true
+			m.metallic = 0.0
+			m.metallic_specular = TIP_SPECULAR
+			m.roughness = TIP_ROUGHNESS
+		"M_Grille":
+			_grille_look(m)
+	return m
+
+
+## A woven mesh by object-space projection: a dark hole in a lighter wire grid with a bump on the wires, 3 cm cells.
+static func _grille_look(m: StandardMaterial3D) -> void:
+	const N: int = 32
+	var alb := Image.create(N, N, false, Image.FORMAT_RGB8)
+	var nrm := Image.create(N, N, false, Image.FORMAT_RGB8)
+	for y: int in N:
+		for x: int in N:
+			var dx: float = absf((x + 0.5) / N - 0.5) * 2.0  # 0 centre of the cell, 1 on the wire
+			var dy: float = absf((y + 0.5) / N - 0.5) * 2.0
+			var wire: float = smoothstep(0.62, 0.86, maxf(dx, dy))
+			alb.set_pixel(x, y, Color(0.02, 0.02, 0.022).lerp(Color(0.42, 0.43, 0.46), wire))
+			var nx: float = signf((x + 0.5) / N - 0.5) * smoothstep(0.55, 0.9, dx) * wire * -0.7
+			var ny: float = signf((y + 0.5) / N - 0.5) * smoothstep(0.55, 0.9, dy) * wire * 0.7
+			var n := Vector3(nx, ny, 1.0).normalized()
+			nrm.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5))
+	alb.generate_mipmaps()
+	nrm.generate_mipmaps()
+	m.albedo_texture = ImageTexture.create_from_image(alb)
+	m.normal_enabled = true
+	m.normal_texture = ImageTexture.create_from_image(nrm)
+	m.normal_scale = 1.0
+	m.uv1_triplanar = true
+	m.uv1_triplanar_sharpness = 8.0
+	m.uv1_scale = Vector3(33.0, 33.0, 33.0)
+	m.texture_repeat = true
+	m.metallic = 0.7
+	m.roughness = 0.4
+	_grazing_filter(m)
 
 
 static var _reverse_split: Dictionary[Mesh, ArrayMesh] = {}
