@@ -159,6 +159,12 @@ func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	check(h.current_step() == OnboardingHints.STEP_NITRO, "no nitro: the nitro prompt stays")
 	car.set("nitro_active", true)
 	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_NITRO, "a blip of nitro shorter than NITRO_HOLD_S does not clear the step")
+	car.set("nitro_active", false)
+	h._process(0.1)
+	car.set("nitro_active", true)
+	h._process(0.1)
+	h._process(OnboardingHints.NITRO_HOLD_S)
 	check(h.current_step() == OnboardingHints.STEP_DRIFT and not h.is_showing(), "a nitro burn clears the nitro step")
 	car.set("nitro_active", false)
 	h._process(OnboardingHints.DONE_S + 0.1)  # the tick ends

@@ -19,6 +19,7 @@ const GAP_S: float = 1.5
 const DONE_S: float = 1.2  ## the tick after a step
 const STEP_GIVE_UP_S: float = 5.0  ## on screen: a step not done by then moves on (9 until 2026-12-14)
 const DRIFT_HOLD_S: float = 1.0
+const NITRO_HOLD_S: float = 0.5  ## the burn must run this long: a 1-3 frame blip of the pad does not clear the step
 const HEAVY_HIT_IMPULSE: float = 10000.0  ## half of ChaseCamera.hit_impulse_full: the "heavy wall hit" there
 const CORNER_LOOK_MIN_M: float = 40.0
 const CORNER_LOOK_MAX_M: float = 120.0
@@ -49,6 +50,7 @@ var _wait_s: float = FIRST_DELAY_S
 var _step_s: float = 0.0
 var _done_s: float = 0.0
 var _drift_s: float = 0.0
+var _nitro_s: float = 0.0
 var _corner_s: float = -1.0  ## track offset of the armed junction; -1 = none yet
 var _s: float = -1.0  ## the car's last track offset (progress hint)
 var _hit: bool = false
@@ -159,7 +161,8 @@ func _process(delta: float) -> void:
 			if _drift_s >= DRIFT_HOLD_S:
 				_complete()
 		STEP_NITRO:
-			if bool(_car.get("nitro_active")):
+			_nitro_s = _nitro_s + delta if bool(_car.get("nitro_active")) else 0.0
+			if _nitro_s >= NITRO_HOLD_S:
 				_complete()
 		STEP_JUNCTION:
 			_tick_junction()
@@ -246,6 +249,7 @@ func _show() -> void:
 	_showing = true
 	_step_s = 0.0
 	_drift_s = 0.0
+	_nitro_s = 0.0
 	_corner_s = -1.0
 	_panel.visible = _index == STEP_NITRO  # the other two wait for a tight turn ahead
 	if not _replay:

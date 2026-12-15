@@ -20,10 +20,16 @@ const WHEEL_COUNT: int = 4
 const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
 const BRAKE_HALO: float = 3.2  ## braking: the tail halo burns this much more on top of its running level
-const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs about this much (measured 0.046-0.058)
+const STATIC_SAG_M: float = 0.05  ## fallback when a car has no spec: its own weight compresses the springs about this much (measured 0.046-0.058 on the starter)
+const PITCH_GAIN: float = 1.25  ## dive and squat are the cue on a rear-view camera: pitch reads stronger than roll
+const PITCH_CAP_RAD: float = 0.0873  ## 5 deg soft cap of the pitch; the body pivots against fixed wheels (about 11 cm at an axle), so no more until the arch gap is measured
+const TILT_MASS_REF_KG: float = 1320.0  ## the starter: tilt scale 1.0
+const TILT_MASS_EXP: float = 0.8
+const TILT_MASS_MIN: float = 0.75
+const TILT_MASS_MAX: float = 1.35
 
-@export var tilt_max_rad: float = 0.068  ## body pitch and roll clamp (3.9 deg; 3.2 until 2026-12-14 hardly read from the chase camera); 0.03 read as a rigid box
-@export var tilt_per_accel: float = 0.0050  ## rad per m/s^2 of acceleration: a full stop dips the nose about 3.3 deg (0.0038, 2.5 deg, until 2026-12-14)
+@export var tilt_max_rad: float = 0.068  ## body roll soft clamp (tanh), pitch uses PITCH_CAP_RAD (3.9 deg; 3.2 until 2026-12-14 hardly read from the chase camera); 0.03 read as a rigid box
+@export var tilt_per_accel: float = 0.0075  ## rad per m/s^2 of acceleration for the 1320 kg starter (0.0050 until 2026-12-15, 0.0038 before 2026-12-14); scaled by mass, pitch x PITCH_GAIN
 @export var tilt_spring_hz: float = 2.1  ## body sway natural frequency: the body settles with one small rebound
 @export var tilt_damping: float = 0.55  ## damping ratio of the sway (1 = no rebound)
 @export var tilt_per_compression: float = 0.12  ## rad per unit of suspension compression difference
@@ -152,12 +158,29 @@ func _seat_model_on_suspension() -> void:
 			continue
 		var radius: float = _car.spec.wheel_radius_front if i < FRONT_COUNT else _car.spec.wheel_radius_rear
 		model_y += _chain(_wheels[i]).origin.y
-		phys_y += _car.spec.mount_height - _car.spec.suspension_rest + radius + STATIC_SAG_M
+		phys_y += _car.spec.mount_height - _car.spec.suspension_rest + radius + static_sag_m(_car.spec)
 		n += 1
 	if n == 0:
 		return
 	_tilt_rest.origin.y += (phys_y - model_y) / float(n)
 	_tilt_node.transform = _tilt_rest
+
+
+## The real static sag of a car: a quarter of its weight on one spring, never more than the suspension can give.
+static func static_sag_m(spec: CarSpec) -> float:
+	if spec == null or spec.spring_stiffness <= 0.0:
+		return STATIC_SAG_M
+	return clampf(spec.mass_kg * 9.8 / 4.0 / spec.spring_stiffness, 0.02, maxf(spec.suspension_travel * 0.8, 0.02))
+
+
+## Tilt scale of a car by its mass: a 1000 kg hatch sits lighter on its springs than a 2150 kg brute (x0.78 to x1.34).
+static func tilt_mass_scale(mass_kg: float) -> float:
+	return clampf(pow(maxf(mass_kg, 1.0) / TILT_MASS_REF_KG, TILT_MASS_EXP), TILT_MASS_MIN, TILT_MASS_MAX)
+
+
+## Smooth clamp: follows x for small values, never passes cap (so launch, brake and a cruise pull stay different).
+static func soft_clamp(x: float, cap: float) -> float:
+	return cap * tanh(x / cap)
 
 
 ## Sets the albedo of every M_Paint material. Materials were duplicated in setup, so cars never share them.
@@ -210,8 +233,9 @@ func _process(delta: float) -> void:
 
 
 func _update_tilt(delta: float) -> void:
-	var ax: float = -_accel_local.z * tilt_per_accel  # braking (negative forward accel) dips the nose
-	var ay: float = -_accel_local.x * tilt_per_accel  # the body leans away from the centre of a turn
+	var per_accel: float = tilt_per_accel * (tilt_mass_scale(_car.spec.mass_kg) if _car.spec != null else 1.0)
+	var ax: float = -_accel_local.z * per_accel * PITCH_GAIN  # braking (negative forward accel) dips the nose
+	var ay: float = -_accel_local.x * per_accel  # the body leans away from the centre of a turn
 	var comp_front: float = (_compression[0] + _compression[1]) * 0.5
 	var comp_rear: float = (_compression[2] + _compression[3]) * 0.5
 	var comp_left: float = (_compression[0] + _compression[2]) * 0.5
@@ -222,13 +246,13 @@ func _update_tilt(delta: float) -> void:
 	# brake or a quick flick of the wheel shows the weight move and settle with one small rebound. tilt_smooth_hz is kept
 	# as the input pre-filter (it takes the per-tick noise out of the finite-difference acceleration).
 	var k: float = 1.0 - exp(-tilt_smooth_hz * 2.0 * delta)
-	_tgt_pitch = lerpf(_tgt_pitch, clampf(ax, -tilt_max_rad, tilt_max_rad), k)
-	_tgt_roll = lerpf(_tgt_roll, clampf(ay, -tilt_max_rad, tilt_max_rad), k)
+	_tgt_pitch = lerpf(_tgt_pitch, soft_clamp(ax, PITCH_CAP_RAD), k)
+	_tgt_roll = lerpf(_tgt_roll, soft_clamp(ay, tilt_max_rad), k)
 	var w: float = TAU * tilt_spring_hz
 	var dt: float = minf(delta, 0.05)
 	_pitch_v += (w * w * (_tgt_pitch - _pitch) - 2.0 * tilt_damping * w * _pitch_v) * dt
 	_roll_v += (w * w * (_tgt_roll - _roll) - 2.0 * tilt_damping * w * _roll_v) * dt
-	_pitch = clampf(_pitch + _pitch_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
+	_pitch = clampf(_pitch + _pitch_v * dt, -PITCH_CAP_RAD * 1.2, PITCH_CAP_RAD * 1.2)
 	_roll = clampf(_roll + _roll_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
 	if _tilt_node != null:
 		_tremor_clock = fposmod(_tremor_clock + delta, 100.0)

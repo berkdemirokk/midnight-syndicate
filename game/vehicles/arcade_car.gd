@@ -112,7 +112,7 @@ const DRIFT_INTO_ASSIST_CUT: float = 0.35  ## share of the counter-steer assist 
 ## held steer of about 0.45..1 there (29 deg at 0.6), so it is a wide, readable band; the HUD drift popup turns gold.
 const DRIFT_SWEET_LO_DEG: float = 18.0
 const DRIFT_SWEET_HI_DEG: float = 44.0  ## a held pad is full steer and the servo then sits at 39-43 deg; 34 until 2026-12-14
-const DRIFT_SWEET_REFILL_MULT: float = 2.0  ## x nitro_refill_drift inside the band; it falls to half at no slip and past drift_max_angle_deg
+const DRIFT_SWEET_REFILL_MULT: float = 1.4  ## (2.0 until 2026-12-15: 0.32/s refill against a 0.3125/s drain made a held drift pay for its own nitro; 0.16 x 1.4 = 0.224/s is a net -0.09/s while it burns) x nitro_refill_drift inside the band; it falls to half at no slip and past drift_max_angle_deg
 const DRIFT_PUSH_MS2: float = 5.0  ## player car: push along the path in a slide with the throttle on, so a clean drift keeps its speed (150 -> 134 km/h without it)
 const DRIFT_PUSH_FADE_FROM: float = 0.95  ## share of the top speed where that push starts to fade; gone at 1.0
 ## Player car: a held grip turn costs speed, as tyre scrub does. Until 2026-12-14 a full-lock bend gained as much speed as a
@@ -124,7 +124,13 @@ const DRIFT_SERVO_KP: float = 30.0  ## 1/s^2, drift angle servo stiffness (about
 const DRIFT_SERVO_KD: float = 9.0  ## 1/s, servo damping on the slip rate (near critical with KP)
 const DRIFT_SERVO_MAX_SHARE: float = 0.8  ## full steer into the slide asks for this share of drift_max_angle_deg
 const DRIFT_SERVO_LIFT_SHARE: float = 0.55  ## off throttle the asked angle shrinks to this share: a lift tidies the slide
-const DRIFT_SERVO_COUNTER_BOOST: float = 0.8  ## a counter-steer straightens up to this much quicker than a centred wheel
+const DRIFT_SERVO_COUNTER_BOOST: float = 1.4  ## a counter-steer straightens up to this much quicker than a centred wheel (0.8 until 2026-12-15)
+const DRIFT_SERVO_RELEASE_SHARE: float = 0.7  ## share of that boost a released wheel and a lifted DRIFT pad get: the slide is let go, the car straightens at once
+const DRIFT_FAST_FROM_KMH: float = 100.0  ## above this the servo asks for a smaller slip angle: a shallow long slide stays on a 14 m road
+const DRIFT_FAST_TO_KMH: float = 220.0
+const DRIFT_FAST_ANGLE_SHARE: float = 0.6  ## share of the angle asked at DRIFT_FAST_TO_KMH (about 25 deg of 41)
+const HANDBRAKE_FAST_KMH: float = 150.0  ## above this the rear grip drop of a handbrake is spread over HANDBRAKE_RAMP_S
+const HANDBRAKE_RAMP_S: float = 0.15
 const DRIFT_SERVO_DAMP_SHARE: float = 0.25  ## share of the drift yaw damping (drift_yaw_damp_mult) kept while the servo holds the angle
 const GRIP_TURN_YAW_RAD_S: float = 0.45  ## yaw rate that counts as a grip turn (the push arms when it falls below)
 
@@ -406,7 +412,7 @@ func _physics_process(delta: float) -> void:
 		steer_angle_rad = lerpf(steer_angle_rad, steer_target, clampf(steer_rate * delta, 0.0, 1.0))
 
 	# 5. Nitro: start on key with enough charge, drain while active, refill otherwise.
-	var nitro_go: bool = nitro_key and nitro_amount > 0.0 and (nitro_active or nitro_amount >= spec.nitro_min_to_start)
+	var nitro_go: bool = nitro_key and brake <= 0.0 and nitro_amount > 0.0 and (nitro_active or nitro_amount >= spec.nitro_min_to_start)
 	if nitro_go != nitro_active:
 		nitro_active = nitro_go
 		if nitro_go:
@@ -463,7 +469,8 @@ func _physics_process(delta: float) -> void:
 			rear_target = lerpf(1.0, rear_target, clampf(clampf(steer_in * signf(drift_angle_deg), 0.0, 1.0) / spec.drift_straighten_steer, 0.0, 1.0))
 	# grip drops at once, comes back at drift_grip_recover so a drift exit is a ramp, not a snap
 	if rear_target < _rear_scale:
-		_rear_scale = rear_target
+		# fast handbrake: full steer and a sudden rear slide at once sheared the car sideways at 187 km/h (review 2026-12-15)
+		_rear_scale = maxf(rear_target, _rear_scale - (1.0 - rear_target) / HANDBRAKE_RAMP_S * delta) if handbrake and kmh > HANDBRAKE_FAST_KMH else rear_target
 	else:
 		_rear_scale = lerpf(_rear_scale, rear_target, clampf(spec.drift_grip_recover * delta, 0.0, 1.0))
 	var rear_mult: float = _rear_scale
@@ -540,10 +547,15 @@ func _physics_process(delta: float) -> void:
 		var s_rel: float = clampf(steer_in * _servo_dir, -1.0, 1.0)
 		var want: float = pow(maxf(s_rel, 0.0), 0.8) * spec.drift_max_angle_deg * DRIFT_SERVO_MAX_SHARE
 		want *= lerpf(DRIFT_SERVO_LIFT_SHARE, 1.0, throttle if not handbrake else 1.0)
+		want *= lerpf(1.0, DRIFT_FAST_ANGLE_SHARE, clampf((kmh - DRIFT_FAST_FROM_KMH) / (DRIFT_FAST_TO_KMH - DRIFT_FAST_FROM_KMH), 0.0, 1.0))
 		var err: float = deg_to_rad(want * _servo_dir - slip)
-		var kp: float = DRIFT_SERVO_KP * (1.0 + DRIFT_SERVO_COUNTER_BOOST * clampf(-s_rel, 0.0, 1.0))
+		var counter: float = clampf(-s_rel, 0.0, 1.0)
+		if not handbrake and s_rel < 0.15:
+			counter = maxf(counter, DRIFT_SERVO_RELEASE_SHARE)  # wheel centred and DRIFT lifted: the player lets the slide go
+		var boost: float = 1.0 + DRIFT_SERVO_COUNTER_BOOST * counter
+		var kp: float = DRIFT_SERVO_KP * boost
 		var i_yaw: float = mass / 12.0 * (spec.body_size.x * spec.body_size.x + spec.body_size.z * spec.body_size.z)
-		apply_torque(-up * (i_yaw * (kp * err - DRIFT_SERVO_KD * deg_to_rad(slip_rate))))
+		apply_torque(-up * (i_yaw * (kp * err - DRIFT_SERVO_KD * sqrt(boost) * deg_to_rad(slip_rate))))  # damping follows sqrt(kp): the same damping ratio at every boost, no overshoot into a spin
 	else:
 		_servo_dir = 0.0
 	var yaw_rate: float = w.dot(up)

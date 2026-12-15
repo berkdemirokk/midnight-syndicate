@@ -618,7 +618,7 @@ func test_nitro_flames_start_at_the_tail_pipes() -> void:
 		var points: PackedVector3Array = fx.flame_points()
 		check(points.size() == 2, "%s: %d flame points" % [c["id"], points.size()])
 		# road level in car space with the car at rest (a frozen car hangs its wheels at full droop, so not from the wheel)
-		var road_y: float = spec.mount_height - spec.suspension_rest + CarVisual.STATIC_SAG_M
+		var road_y: float = spec.mount_height - spec.suspension_rest + CarVisual.static_sag_m(spec)
 		var model: Node3D = car.get_node(CarFactory.VISUAL_NAME).get_child(0) as Node3D
 		var box: AABB = (to_car * model.global_transform) * _box(model, "LOD0")
 		for i: int in points.size():
