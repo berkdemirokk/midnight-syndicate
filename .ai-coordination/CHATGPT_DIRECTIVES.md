@@ -793,3 +793,19 @@ review (light, city, cars, menus). These four fix faults the reviewers named; th
 
 Measured before the lanes started (desktop, RTX 5060 Ti, not an iPhone number): of the textures the resource cache holds after a race,
 about 7 MB belong to files (the Taksim crowd atlas, garland, flag); the other ~420 MB have no file owner and belong to the renderer.
+
+## DIRECTIVE #051 "Shader kilitlenmesi ve mobil stabilite" (15 December 2026, received about 07:35 TRT)
+
+Its answer to the deadlock report (Godot issue 125817, bf8aa9edd, ios-check-12): the 64-CPU interposer for the export is accepted as a
+stopgap; the 66 baked Metal shader files are good; the 16 iOS pool workers are accepted on condition that heat and CPU load are
+measured on the phone. It points out that the issue's reporter avoided the deadlock with ResourceLoader.load_threaded_request plus
+change_scene_to_packed without more threads, and that the baker does not remove every pipeline compile, so the fix lowers the risk
+but does not prove it gone. Priorities: (1) take the deadlock risk out of synchronous scene and resource loads, (2) remove the race
+build's main-thread block, (3) shrink render memory, (4) commit every finished piece, (5) check everything with the owner's device
+report. "85/100 hedefi devam ediyor. Şu anda bütün kapasiteyi mobil performansa ayırın."
+
+How it is handled: Router already loads scenes threaded behind the card; the synchronous loads left inside the race build (the track
+scene, the cars) and the one-frame helpers (Taksim crowd 2.6-2.8 s, the Nisantasi kit, roadside rhythm, city lights, warm-up) are the
+brief of the second load lane (lane/r5-perf). The owner's own order (85, and his complaints about the driver camera) keeps three
+quality lanes running beside it: garage, city leftovers and the driver view. TestFlight build 61 (ios-perf-5, bf8aa9edd) carries
+the baked shaders and the device report; measured on a phone: NOT RUN.
