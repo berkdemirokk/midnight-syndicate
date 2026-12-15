@@ -59,8 +59,7 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	var head: Dictionary = MSTheme.screen_header(self, I18n.t("records.title"), _on_back)
 	_back_btn = head["back"]
-	populate()
-	_back_btn.grab_focus()
+	populate()  # no grab_focus on BACK: its focus ring drew a boxed outline no other screen's back button has (V4-UI-03)
 	var enter: Array = [_tabs_row]
 	enter.append_array(_list.get_children().slice(0, STAGGER_MAX))
 	MSTheme.stagger(enter)

@@ -63,10 +63,11 @@ func test_fade_restarts_and_footer_buttons_are_tall() -> void:
 
 ## D1 #13: the GAP column uses the race clock's precision and a unit, so "+3.200" no longer reads as a number.
 func test_gap_column_reads_as_seconds_and_fits() -> void:
-	check(ResultsScreen.fmt_gap(3.2) == "+3.20 s", "3.2 s gap reads '%s'" % ResultsScreen.fmt_gap(3.2))
-	check(ResultsScreen.fmt_gap(0.004) == "+0.00 s", "tiny gap reads '%s'" % ResultsScreen.fmt_gap(0.004))
-	check(ResultsScreen.fmt_gap(59.994) == "+59.99 s", "just under a minute reads '%s'" % ResultsScreen.fmt_gap(59.994))
-	check(ResultsScreen.fmt_gap(62.4) == "+1:02.40", "62.4 s gap reads '%s'" % ResultsScreen.fmt_gap(62.4))
+	check(ResultsScreen.fmt_gap(3.2, "en") == "+3.20 s", "3.2 s gap reads '%s'" % ResultsScreen.fmt_gap(3.2, "en"))
+	check(ResultsScreen.fmt_gap(3.2, "tr") == "+3,20 s" and ResultsScreen.fmt_gap(62.4, "tr") == "+1:02,40", "Turkish gaps use the decimal comma (R4-UI-02)")
+	check(ResultsScreen.fmt_gap(0.004, "en") == "+0.00 s", "tiny gap reads '%s'" % ResultsScreen.fmt_gap(0.004, "en"))
+	check(ResultsScreen.fmt_gap(59.994, "en") == "+59.99 s", "just under a minute reads '%s'" % ResultsScreen.fmt_gap(59.994, "en"))
+	check(ResultsScreen.fmt_gap(62.4, "en") == "+1:02.40", "62.4 s gap reads '%s'" % ResultsScreen.fmt_gap(62.4, "en"))
 	var rows: Array[Dictionary] = [
 		{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 20.0},
 		{"name": "B", "position": 2, "total_time": 73.2, "best_lap": 21.0, "is_player": true},

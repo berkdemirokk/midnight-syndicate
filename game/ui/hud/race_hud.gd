@@ -43,8 +43,8 @@ const COUNTDOWN_MAX_W: float = 0.4  ## ... but a word takes at most this share o
 const COUNTDOWN_PUNCH: float = 1.5
 const COUNTDOWN_PUNCH_GO: float = 1.9
 const COUNTDOWN_PUNCH_S: float = 0.22
-const COUNTDOWN_HOLD_S: float = 0.7
-const COUNTDOWN_FADE_S: float = 0.3
+const COUNTDOWN_HOLD_S: float = 0.05  ## R8 C1: the countdown text is gone 250 ms after GO (hold + fade)
+const COUNTDOWN_FADE_S: float = 0.2
 ## The finish banner: place and time at the line, held until the results. Place is the countdown's size drawn larger.
 const FINISH_PLACE_K: float = 2.2  ## about 85% of the countdown numeral (COUNTDOWN_BASE), so the place reads as the moment
 const FINISH_PUNCH: float = 1.3  ## the place lands this much larger and settles
@@ -60,24 +60,25 @@ const FINISH_RULE_W: float = 220.0
 const COUNT_LIGHTS: int = 3
 const LIGHT_R: float = 12.0
 const LIGHT_GAP: float = 56.0
-const LIGHT_Y: float = -168.0  ## above the numeral centre
+const LIGHT_Y: float = -112.0  ## above the numeral centre
+const CD_CY_K: float = 0.2  ## R8 C1: the whole countdown sits in the sky, this share of the frame height down, clear of the car and the road
 const LIGHT_HOUSING: float = 7.0
 const BEAM_PAD: float = 40.0
 const LIGHT_BREATH_HZ: float = 2.0
 const RULE_W: float = 440.0
 const RULE_H: float = 3.0
-const RULE_Y: float = 126.0  ## below the numeral centre
+const RULE_Y: float = 96.0  ## below the numeral centre
 const RULE_FILL_S: float = 0.3
-const CAPTION_DY: float = 72.0  ## the caption drops clear of the rival cars on the grid, which stand at the numeral's height (R3-UI-01)
+const CAPTION_DY: float = 14.0  ## the caption sits right under the rule, in the sky above the grid
 const CD_POOL_RX: float = 430.0
 const CD_POOL_RY: float = 190.0
 const CD_POOL_ALPHA: float = 0.6  ## at the centre, nothing at the rim (HudTris.pool)
 const COUNT_POOL_RX: float = 240.0  ## the countdown's own backing: small and light, a 430x190 pool at 0.6 turned the sunset sky brown (V3-03)
 const COUNT_POOL_RY: float = 150.0
 const COUNT_POOL_ALPHA: float = 0.28
-const GO_BURST_S: float = 0.6
+const GO_BURST_S: float = 0.25
 const GO_RING_MIN: float = 80.0
-const GO_RING_MAX: float = 380.0
+const GO_RING_MAX: float = 240.0
 
 const LB_ROWS: int = 4
 const LB_ROW_H: float = 32.0
@@ -121,7 +122,8 @@ const GAUGE_GAP: float = 28.0  ## between a gauge and the thumb zones under it
 const SHIFT_LIGHTS: int = 5
 const GEAR_FLASH_DECAY: float = 4.5  ## per second: a gear change lights the gear for about a fifth of a second
 
-const PLATE_A: float = 0.6  ## the plates behind small type
+const PLATE_A: float = 0.8  ## the plates behind small type; R8: near opaque, a half-clear grey patch dulled a sunset sky and let the type wash out (R4-LIG-06, R4-UI-04)
+const POP_PLATE_PAD: float = 28.0  ## the plate behind a popup runs this far past its text on each side
 const BAND_FADE_X: float = 110.0  ## a corner band fades out over this much toward the middle of the screen
 const BAND_FADE_Y: float = 18.0
 const STRIP_PLATE_PAD: float = 14.0  ## the top centre plate runs this far past the lap strip
@@ -544,7 +546,7 @@ func _layout_top_left(tr: HudTris) -> float:
 	# Behind place, lap and clock: the same slanted plate as the lap strip. Without one the type drowned in the shop signs of a
 	# day street; the soft band it once had read as a grey cloud on a bright sky.
 	var plate_h: float = y + TL_PLATE_PAD
-	tr.slant(Rect2(from_x, -frame_margin(), TL_X + TL_PLATE_W - from_x, plate_h + frame_margin()), (plate_h + frame_margin()) * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, PLATE_A * 0.75))
+	tr.slant(Rect2(from_x, -frame_margin(), TL_X + TL_PLATE_W - from_x, plate_h + frame_margin()), (plate_h + frame_margin()) * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, PLATE_A))
 	if not solo:
 		_tick(tr, TL_X - 16.0, ph * POS_TICK_TOP_K, ph * (POS_TICK_BOT_K - POS_TICK_TOP_K), MSTheme.ACCENT)
 	if rows > 0 and _sec_a > 0.02:  # the standings: a darker band, and the player's own row in lime on it
@@ -582,6 +584,7 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 			var bw: float = t.width()
 			t.pos = Vector2((sz.x - bw) * 0.5, by)
 			t.scale = CALLOUT_SCALE
+			tr.slant(Rect2((sz.x - bw * CALLOUT_SCALE) * 0.5 - POP_PLATE_PAD, by + h * 0.5 - h * 0.5 * CALLOUT_SCALE, bw * CALLOUT_SCALE + POP_PLATE_PAD * 2.0, h * CALLOUT_SCALE), h * CALLOUT_SCALE * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, PLATE_A * t.modulate.a))
 			t.pivot = t.pos + Vector2(bw, h) * 0.5
 			_tick(tr, (sz.x - bw * CALLOUT_SCALE) * 0.5 - 24.0, by + h * 0.5 - h * 0.3 * CALLOUT_SCALE, h * 0.6 * CALLOUT_SCALE, MSTheme.tint(MSTheme.ACCENT, t.modulate.a), TICK_W)
 			y += h
@@ -593,14 +596,17 @@ func _layout_popups(sz: Vector2, tr: HudTris, base_y: float) -> void:
 		elif t == _elim_label or (t == _drift_label and t.color == MSTheme.GOLD):
 			tick = MSTheme.GOLD
 		var x0: float
+		var span_w: float = t.width()
 		if t == _drift_label:
 			var group_w: float = _drift_cap.width() + pad + t.width()
 			x0 = (sz.x - group_w) * 0.5
+			span_w = group_w
 			_drift_cap.pos = Vector2(x0, py + (h - _drift_cap.height()) * 0.5 + 2.0)
 			t.pos = Vector2(x0 + _drift_cap.width() + pad, py)
 		else:
 			x0 = (sz.x - t.width()) * 0.5
 			t.pos = Vector2(x0, py)
+		tr.slant(Rect2(x0 - POP_PLATE_PAD, py, span_w + POP_PLATE_PAD * 2.0, h), h * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, PLATE_A * t.modulate.a))
 		_tick(tr, x0 - 22.0, py + h * 0.2, h * 0.6, MSTheme.tint(tick, t.modulate.a), TICK_W - 1.0)
 		y -= POP_GAP_PX
 
@@ -651,13 +657,13 @@ static func _pool_texture() -> GradientTexture2D:
 ## Places the countdown's pieces in frame space for a numeral of num_size: the numeral box centred, the lamp row,
 ## the rule and the caption's top. Painting and the layout test read the same numbers.
 static func countdown_layout(sz: Vector2, num_size: Vector2) -> Dictionary:
-	var centre: Vector2 = sz * 0.5
+	var centre := Vector2(sz.x * 0.5, sz.y * CD_CY_K)
 	var span: float = float(COUNT_LIGHTS - 1) * LIGHT_GAP * 0.5 + LIGHT_R + BEAM_PAD
 	var beam_y: float = centre.y + LIGHT_Y
 	var rule := Rect2(centre.x - RULE_W * 0.5, centre.y + RULE_Y, RULE_W, RULE_H)
 	return {
 		"centre": centre,
-		"num_pos": (sz - num_size) * 0.5,
+		"num_pos": centre - num_size * 0.5,
 		"beam": Rect2(centre.x - span, beam_y - 1.0, span * 2.0, 2.0),
 		"rule": rule,
 		"caption_y": rule.end.y + CAPTION_DY,
@@ -695,7 +701,7 @@ func _paint_finish(sz: Vector2, tr: HudTris) -> void:
 func _layout_countdown(sz: Vector2) -> void:
 	var lay: Dictionary = countdown_layout(sz, Vector2(_countdown.width(), _countdown.height()))
 	_countdown.pos = lay["num_pos"]
-	_countdown.pivot = sz * 0.5
+	_countdown.pivot = lay["centre"]
 	_cd_caption.pos = Vector2((sz.x - _cd_caption.width()) * 0.5, lay["caption_y"])
 	_cd_caption.pivot = _cd_caption.pos + Vector2(_cd_caption.width() * 0.5, 0.0)  # grows down and sideways, away from the rule
 
@@ -719,12 +725,12 @@ func _paint_countdown(sz: Vector2, tr: HudTris) -> void:
 	var a: float = _countdown.modulate.a
 	if a <= 0.001:
 		return
-	var centre: Vector2 = sz * 0.5
 	var go: bool = _go_t >= 0.0
 	var go_u: float = clampf(_go_t / GO_BURST_S, 0.0, 1.0) if go else 0.0
 	var burst: float = 1.0 - pow(1.0 - go_u, 3.0)
 	var accent: Color = MSTheme.GO if go else MSTheme.RED
 	var lay: Dictionary = countdown_layout(sz, Vector2(_countdown.width(), _countdown.height()))
+	var centre: Vector2 = lay["centre"]
 	tr.pool(centre, Vector2(COUNT_POOL_RX, COUNT_POOL_RY), Color(0.0, 0.0, 0.0, COUNT_POOL_ALPHA * a))
 	var beam: Rect2 = lay["beam"]
 	var beam_y: float = beam.position.y + beam.size.y * 0.5
@@ -738,6 +744,11 @@ func _paint_countdown(sz: Vector2, tr: HudTris) -> void:
 			tr.circle(p, LIGHT_R + 12.0, Color(accent.r, accent.g, accent.b, 0.10 * a * breathe))
 			tr.circle(p, LIGHT_R, Color(accent.r, accent.g, accent.b, 0.95 * a * breathe))
 			tr.circle(p, LIGHT_R * 0.5, Color(1.0, 0.95, 0.9, 0.55 * a * breathe))
+	if _cd_caption.visible:  # a plate under the words: GET READY and the tap hint read on any sky (R4-UI-03)
+		var cw: float = _cd_caption.width() * _cd_caption.scale
+		var ch: float = _cd_caption.height() * _cd_caption.scale
+		var cap_pad: float = float(MSTheme.GRID_PX) * 2.0
+		tr.slant(Rect2(centre.x - cw * 0.5 - cap_pad * 1.5, _cd_caption.pos.y - cap_pad * 0.5, cw + cap_pad * 3.0, ch + cap_pad), (ch + cap_pad) * MSTheme.SKEW_RATIO, MSTheme.tint(MSTheme.GRAPHITE, 0.78 * a))
 	var fill: float = _rule_fill()
 	var rule: Rect2 = lay["rule"]
 	var rule_x: float = rule.position.x
@@ -802,6 +813,7 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 ## The beat between the loading screen and the first lamp: the gauges came up for half a second there and went again.
 func wait_for_countdown() -> void:
 	_intro = true
+	_set_touch_grid(true)
 
 
 func get_readout() -> Dictionary:
@@ -1352,6 +1364,7 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	_cd_t = 0.0
 	_cd_step = 0 if go else clampi(_cd_total - seconds_left + 1, 1, _cd_total)
 	_intro = not go  # the race HUD stays out of the countdown's way, and is back the moment it goes
+	_set_touch_grid(not go)
 	var text: String = I18n.t("hud.go") if go else str(seconds_left)
 	# GO in green, the last second in racing red, the lights before it in pearl.
 	var col: Color = MSTheme.GO if go else (MSTheme.RED if seconds_left == 1 else MSTheme.PEARL)
@@ -1365,7 +1378,7 @@ func _on_countdown_tick(seconds_left: int) -> void:
 	# A touch device has no throttle: any pad counts as the press there (2026-12-14, it read "throttle now").
 	var tap: bool = seconds_left == 1 and touch_layout()
 	_cd_caption.set_text(I18n.t("hud.launch_hint_touch" if tap else "hud.launch_hint") if seconds_left == 1 else I18n.t("hud.get_ready"))
-	_cd_caption.color = MSTheme.PEARL if seconds_left == 1 else MSTheme.TITANIUM
+	_cd_caption.color = MSTheme.PEARL
 	_cd_caption.scale = CD_TAP_SCALE if tap else 1.0
 	_cd_caption.visible = not go
 	if go:
@@ -1417,6 +1430,7 @@ func _reset_countdown() -> void:
 	_cd_t = 0.0
 	_go_t = -1.0
 	_intro = false
+	_set_touch_grid(false)
 	_gear_flash = 0.0
 	_pos_flash = 0.0
 	_ints.clear()  # a retry must not compare against the last race's place or lap
@@ -1429,6 +1443,7 @@ func _reset_countdown() -> void:
 func _on_race_started() -> void:
 	_shown["race_started"] = true
 	_intro = false  # safety: the HUD comes back even if GO's tick never arrived
+	_set_touch_grid(false)
 
 
 func _on_position_changed(_car_changed: ArcadeCar, _pos: int) -> void:
@@ -1488,6 +1503,12 @@ func _tick_finish_fx(delta: float) -> void:
 
 
 ## Hides the touch pads and the pause button once the race is over, shows them again on a fresh binding.
+func _set_touch_grid(on: bool) -> void:
+	for ch: Node in get_children():
+		if ch is TouchControls:
+			(ch as TouchControls).set_grid(on)
+
+
 func _set_touch_over(over: bool) -> void:
 	for ch: Node in get_children():
 		if ch is TouchControls:

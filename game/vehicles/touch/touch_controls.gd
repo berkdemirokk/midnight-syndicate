@@ -17,7 +17,8 @@ const ZONE_COUNT: int = 6
 const MIN_DIV: float = 0.0001  ## divisor floor, not a tunable
 const PAUSE_SIDE_PX: float = 88.0  ## the pause button at 1080 px; on a phone the 44 pt target (MSTheme.button_h) is larger
 const PAUSE_GAP_PX: float = 16.0  ## between the lap strip and the pause button
-const EDGE_COL: Color = Color(0.945, 0.953, 0.949, 0.34)  ## pearl rim of a resting button
+const EDGE_COL: Color = Color(0.945, 0.953, 0.949, 0.62)  ## pearl rim of a resting button (R8: 0.34 let the pads melt into the road)
+const GRID_ALPHA: float = 0.35  ## the pads wait this faint on the grid, clear of the car, and come to full at GO
 const EDGE_PX: float = 2.5
 const FEATHER: float = HudTris.FEATHER_PX
 const CAPTION_PX: int = 24  ## the word under the brake and drift icons
@@ -42,7 +43,7 @@ const BUTTON_SIZE_FRAC: float = 0.14
 @export var pedal_width_frac: float = 0.14
 @export var zone_height_frac: float = ZONE_HEIGHT_FRAC  ## steer zones and pedal, fraction of the usable height
 @export var button_size_frac: float = BUTTON_SIZE_FRAC  ## nitro and drift, fraction of the usable height
-@export var idle_color: Color = MSTheme.tint(MSTheme.GRAPHITE, 0.58)  ## translucent carbon: the icon reads on a bright street through it
+@export var idle_color: Color = MSTheme.tint(MSTheme.GRAPHITE, 0.8)  ## translucent carbon: the icon reads on a bright street through it
 @export var pressed_color: Color = MSTheme.tint(MSTheme.ACCENT, 0.88)  ## the brand accent while held
 @export var brake_color: Color = MSTheme.tint(MSTheme.RED, 0.88)  ## the brake pedal while held
 
@@ -59,6 +60,7 @@ var _nitro: float = 1.0  ## tank 0..1 the ring shows
 var _nitro_firing: bool = false
 var _nitro_min: float = 0.0  ## least tank that starts the nitro: under it the bolt is grey
 var _nitro_key: int = -1
+var _grid: bool = false  ## countdown on: the pads are drawn faint
 var _race_over: bool = false  ## the player crossed the line: pads and pause button stay hidden until a new race
 
 
@@ -129,6 +131,13 @@ func set_race_over(over: bool) -> void:
 		_push()
 	else:
 		visible = force_visible or DisplayServer.is_touchscreen_available()
+
+
+## The grid before GO: the pads are faint so they never sit on the car, full at GO. One modulate, no redraw.
+func set_grid(on: bool) -> void:
+	_grid = on
+	if _pad != null:
+		_pad.modulate.a = GRID_ALPHA if on else 1.0
 
 
 func _on_visibility_changed() -> void:
