@@ -22,14 +22,14 @@ signal finish_pressed(finish: String)  ## PARLAK / METALİK / MAT (saved per car
 signal screen_changed(screen: String)  ## the garage moved to another screen (see SCREENS)
 
 const PAINTS: Array[Color] = [
-	Color("8E0F1E"), Color("0A1A5C"), Color("33363B"), Color("E8E9EE"), Color("0B0D12"), Color("1F5F7A"),
+	Color("8E0F1E"), Color("0A1A5C"), Color("E8E9EE"), Color("0B0D12"), Color("1F5F7A"),
 	Color("6B2D4A"), Color("FFC23D"), Color("0F4D2E"), Color("A9AFBA"), Color("4B1E8C"), Color("C4501B"),
 ]
 const RIM_KEYS: PackedStringArray = [
 	"garage.rim_gunmetal", "garage.rim_silver", "garage.rim_graphite", "garage.rim_chrome", "garage.rim_white", "garage.rim_bronze",
 ]
 const RIM_COLOURS: Array[Color] = [
-	Color(0.314, 0.333, 0.369), Color(0.75, 0.77, 0.8), Color(0.2, 0.21, 0.23), Color(0.92, 0.93, 0.95), Color(0.95, 0.95, 0.92), Color(0.55, 0.36, 0.18),
+	Color(0.314, 0.333, 0.369), Color(CarMaterials.DEFAULT_RIM), Color(0.2, 0.21, 0.23), Color(0.92, 0.93, 0.95), Color(0.95, 0.95, 0.92), Color(0.55, 0.36, 0.18),
 ]
 const PARTS: PackedStringArray = ["engine", "tires", "nitro", "weight"]
 const PART_KEYS: Dictionary = {"engine": "garage.part_engine", "tires": "garage.part_tires", "nitro": "garage.part_nitro", "weight": "garage.part_weight"}
@@ -116,6 +116,7 @@ var _ghosts: Dictionary = {}  ## stat -> ProgressBar under the live bar; its fil
 var _tabs: Dictionary = {}
 var _pages: Dictionary = {}
 var _swatch_buttons: Array[Button] = []
+var _factory_paint: Color = Color(CarMaterials.DEFAULT_PAINT)  ## the shown car's maker colour (state "factory_paint")
 var _rim_buttons: Array[Button] = []
 var _rows: Dictionary = {}
 var _views: Dictionary = {}
@@ -1248,7 +1249,8 @@ static func _line_icon_texture(kind: String, px: int) -> ImageTexture:
 
 ## The free swatches, then the colours of the paint packs the player bought (IAPService).
 func _paints() -> Array[Color]:
-	var out: Array[Color] = PAINTS.duplicate()
+	var out: Array[Color] = [_factory_paint]  # the first chip is always the maker's colour: it can be chosen again
+	out.append_array(PAINTS)
 	out.append_array(IAPService.extra_paints())
 	return out
 
@@ -1263,8 +1265,10 @@ func _build_paint_page() -> Control:
 	grid.columns = 4 if MSTheme.phone else SWATCH_COLS_DESKTOP
 	grid.add_theme_constant_override("h_separation", MSTheme.GRID_PX)
 	grid.add_theme_constant_override("v_separation", MSTheme.GRID_PX)
+	var first: bool = true
 	for c: Color in _paints():
-		var b: Button = _swatch(c)
+		var b: Button = _swatch(c, first)
+		first = false
 		grid.add_child(b)
 		_swatch_buttons.append(b)
 	page.add_child(grid)
@@ -1664,13 +1668,18 @@ func refresh(state: Dictionary) -> void:
 	_refresh_parts(state)
 	_refresh_strip(state)
 	var paint: Color = state.get("paint", Color.WHITE)
+	_factory_paint = state.get("factory_paint", _factory_paint)
+	if not _swatch_buttons.is_empty():
+		var fdot: Panel = _swatch_buttons[0].get_node("Dot") as Panel
+		(fdot.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = _factory_paint
+		fdot.queue_redraw()
 	_sync_strips(paint)
 	_sync_swatches(paint)
 	_sync_finish(str(state.get("finish", "gloss")))
 	var rim: Color = state.get("rim", Color.WHITE)
 	for i: int in _rim_buttons.size():
 		var rb: Button = _rim_buttons[i]
-		var on: bool = RIM_COLOURS[i].is_equal_approx(rim)
+		var on: bool = _same_colour(RIM_COLOURS[i], rim)
 		rb.disabled = false
 		if not rb.has_meta("on") or bool(rb.get_meta("on")) != on:  # the dot texture is rebuilt only when the ring moves
 			rb.set_meta("on", on)
@@ -2133,11 +2142,18 @@ func _sync_finish(finish: String) -> void:
 			b.add_theme_color_override(c, MSTheme.ACCENT if on else MSTheme.TITANIUM)
 
 
+## Saved colours are 8-bit hex, so a rim kept as 0.314 comes back as 0.3137: compare what the player sees.
+static func _same_colour(a: Color, b: Color) -> bool:
+	return a.to_html(false) == b.to_html(false)
+
+
 func _sync_swatches(paint: Color) -> void:
 	var paints: Array[Color] = _paints()
+	var marked: bool = false
 	for i: int in _swatch_buttons.size():
 		var c: Color = paints[i]
-		var on: bool = c.is_equal_approx(paint)
+		var on: bool = _same_colour(c, paint) and not marked  # one ring, on the first match
+		marked = marked or on
 		var b: Button = _swatch_buttons[i]
 		var side: float = b.custom_minimum_size.x
 		b.add_theme_stylebox_override("normal", _ring(side, MSTheme.PEARL) if on else StyleBoxEmpty.new())
@@ -2226,12 +2242,12 @@ func _on_strip_released(_t: float) -> void:
 	paint_committed.emit(Color.from_hsv(_hue, STEP_SATURATION, _value))
 
 
-func _swatch(c: Color) -> Button:
+func _swatch(c: Color, factory: bool = false) -> Button:
 	var b := Button.new()
 	var side: float = maxf(float(MSTheme.px(SWATCH_PX)), MSTheme.button_h()) if MSTheme.phone else floorf((MSTheme.px(panel_w()) - MSTheme.GRID_PX * (SWATCH_COLS_DESKTOP - 1)) / SWATCH_COLS_DESKTOP) - 2.0  # phone: the whole swatch is the 44 pt target; desktop: six fill the panel
 	b.custom_minimum_size = Vector2(side, side)
 	b.focus_mode = Control.FOCUS_ALL
-	b.pressed.connect(func() -> void: paint_committed.emit(c))
+	b.pressed.connect(func() -> void: paint_committed.emit(_factory_paint if factory else c))
 	var dot := Panel.new()  # the paint as a round dot inside the ring cell
 	dot.name = "Dot"
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE

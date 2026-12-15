@@ -260,7 +260,7 @@ const DICT: Dictionary = {
 	"garage.tab_upgrades": {"tr": "YÜKSELTME", "en": "UPGRADES", "es": "MEJORAS", "ca": "MILLORES"},
 	"garage.hue": {"tr": "TON / PARLAKLIK", "en": "HUE / VALUE", "es": "TONO / VALOR", "ca": "TO / VALOR"},
 	"garage.rim_gunmetal": {"tr": "ZIRH GRİ", "en": "GUNMETAL", "es": "METAL OSCURO", "ca": "METALL FOSC"},
-	"garage.rim_silver": {"tr": "GÜMÜŞ", "en": "SILVER", "es": "PLATA", "ca": "PLATA"},
+	"garage.rim_silver": {"tr": "FABRİKA", "en": "FACTORY", "es": "DE SERIE", "ca": "DE SÈRIE"},
 	"garage.rim_graphite": {"tr": "GRAFİT", "en": "GRAPHITE", "es": "GRAFITO", "ca": "GRAFIT"},
 	"garage.rim_chrome": {"tr": "KROM", "en": "CHROME", "es": "CROMO", "ca": "CROM"},
 	"garage.rim_white": {"tr": "BEYAZ", "en": "WHITE", "es": "BLANCO", "ca": "BLANC"},
