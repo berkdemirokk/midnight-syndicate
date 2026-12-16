@@ -400,7 +400,6 @@ func test_wrong_way_signal() -> void:
 	await cleanup(nodes)
 
 
-## Both reset candidates are occupied: no unchecked teleport, and retry succeeds once clear.
 func test_sideways_recovery_keeps_the_car_on_the_road() -> void:
 	var track: Track = TestTrack.build()
 	add(track)
@@ -414,9 +413,18 @@ func test_sideways_recovery_keeps_the_car_on_the_road() -> void:
 	var before := car.global_position
 	driver._tick_reverse(driver.reverse_time)
 	check(driver.reset_count == 0 and car.global_position == before, "lateral clearance with an open exit needs no reset")
+	car.rotate_y(0.4)
+	driver._mode_t = 0.0
+	car.forward_speed = 4.0
+	driver._tick_reverse(0.016)
+	var braking := car.input.steer
+	car.forward_speed = -4.0
+	driver._tick_reverse(0.016)
+	check(braking > 0.0 and car.input.steer < 0.0, "steer toward the road while braking and backing out")
 	await cleanup([car, track])
 
 
+## Both reset candidates are occupied: no unchecked teleport, and retry succeeds once clear.
 func test_reset_never_teleports_into_occupied_candidate() -> void:
 	var track: Track = TestTrack.build()
 	add(track)

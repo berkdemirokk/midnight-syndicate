@@ -867,7 +867,9 @@ func _tick_reverse(delta: float) -> void:
 	# Back out turning the nose toward the line (a reversing car turns the other way round), so the car faces along it
 	# when it is free and the check below does not end in a teleport.
 	var line_s: float = _track.get_progress(_car.global_position, _last_s)
-	inp.steer = -clampf(_heading_signed_deg(line_s) / REVERSE_STEER_DEG, -1.0, 1.0)
+	# Brake first slows forward motion. Reverse the steering only as the car starts backing out.
+	var direction := 1.0 if _car.forward_speed > REVERSE_MOVING_MS else -1.0
+	inp.steer = direction * clampf(_heading_signed_deg(line_s) / REVERSE_STEER_DEG, -1.0, 1.0)
 	inp.handbrake = false
 	inp.nitro = false
 	if _mode_t < reverse_time:
