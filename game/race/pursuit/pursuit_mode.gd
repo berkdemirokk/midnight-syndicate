@@ -424,7 +424,7 @@ func try_roadblock() -> bool:
 func _sync_drivers() -> void:
 	var moving := _cars + police
 	for car: ArcadeCar in moving:
-		if not is_instance_valid(car) or car == player:
+		if not is_instance_valid(car):
 			continue
 		var driver := car.get_node_or_null(DRIVER_NAME if car in police else RaceScene.AI_NAME) as AIDriver
 		if driver != null:

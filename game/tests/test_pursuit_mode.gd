@@ -168,7 +168,9 @@ func test_patrol_spawn_keeps_the_approaching_lane_clear() -> void:
 func test_despawn_far_behind() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
-	var scene: RaceScene = _make_scene(_cfg(true))
+	var cfg := _cfg(true)
+	cfg.autopilot = true
+	var scene: RaceScene = _make_scene(cfg)
 	await frames(2)
 	var pm: PursuitMode = _pursuit_of(scene)
 	pm.start()
@@ -180,6 +182,7 @@ func test_despawn_far_behind() -> void:
 	var driver := rival.get_node(RaceScene.AI_NAME) as AIDriver
 	var other := pm.police[1].get_node(PursuitMode.DRIVER_NAME) as PoliceDriver
 	check(driver._traffic.has(far) and other._traffic.has(far), "racers and patrols must see a slow police car ahead")
+	check(scene.player_ai._traffic.has(far), "autopilot also sees the patrol before merging")
 	check(not driver._spot_free(far.global_position), "a recovery may not land on a police car")
 	check(scene.cars.size() == 3 and not scene.cars.has(far), "patrols never enter the race standings")
 	var s_player: float = scene.track.get_progress(scene.player.global_position)
@@ -191,6 +194,7 @@ func test_despawn_far_behind() -> void:
 	check(pm.police.size() == before - 1, "police 300 m back should be removed: %d -> %d" % [before, pm.police.size()])
 	check(not pm.police.has(far), "the far police car is still listed")
 	check(not driver._traffic.has(far) and not other._traffic.has(far), "forget removed patrols before the next steering tick")
+	check(not scene.player_ai._traffic.has(far), "autopilot forgets the retired car")
 	await cleanup([scene])
 	PursuitMode.ENABLED = was
 
