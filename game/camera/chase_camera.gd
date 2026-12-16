@@ -76,6 +76,7 @@ const ACCEL_SMOOTH_S: float = 0.25
 const BRAKE_ATTACK_S: float = 0.14
 const SPEED_FEEL_FROM_KMH: float = 45.0  ## _speed_feel: the lens, height and distance start to change here
 const SPEED_FEEL_FULL_KMH: float = 205.0  ## and are complete here (a slower car: at its own top speed)
+const SPORT_SPEED_FULL_KMH: float = 250.0  ## keep some height and distance travel above 200 without a lens change
 const SLOPE_SMOOTH_S: float = 0.15  ## time constant of the slope the lens follows (a kerb or a bump tips the car, not the picture)
 const TAP_SOFT: float = 0.3  ## corner_ease: the input at which the lens follows half as hard
 const SHIFT_KICK_S: float = 0.16  ## time constant of the up-shift nudge
@@ -868,7 +869,7 @@ func _goal_offset() -> Vector3:
 	dist = minf(maxf(dist, min_distance_m), _wall_limit)
 	var slip: float = target.drift_angle_deg
 	var swing: float = -clampf(slip / maxf(drift_swing_norm_deg, MIN_DIV), -1.0, 1.0) * drift_swing_m
-	swing -= look_side * corner_swing_m * _motion_gain()  # outside of the corner
+	swing = (swing - look_side * corner_swing_m) * _motion_gain()
 	swing = minf(swing, _side_limit_right_m)
 	swing = maxf(swing, -_side_limit_left_m)
 	return Vector3(dist, swing, 0.0)
@@ -1001,4 +1002,5 @@ func _speed_feel() -> float:
 	if not is_instance_valid(target):
 		return 0.0
 	var top: float = target.spec.top_speed_kmh if target.spec != null else fallback_top_speed_kmh
-	return smoothstep(SPEED_FEEL_FROM_KMH, minf(SPEED_FEEL_FULL_KMH, top), target.speed_kmh)
+	var full := SPORT_SPEED_FULL_KMH if _settings != null and _settings.get("camera_style") == "sport" else SPEED_FEEL_FULL_KMH
+	return smoothstep(SPEED_FEEL_FROM_KMH, minf(full, top), target.speed_kmh)

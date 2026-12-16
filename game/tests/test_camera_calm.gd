@@ -74,3 +74,32 @@ func test_nothing_shakes_the_camera() -> void:
 	check(flips <= 1, "the camera goes up and down %d times" % flips)
 	cam.target = null
 	await cleanup([cam, car])
+
+
+func test_sport_drift_respects_motion_and_has_speed_travel_above_200() -> void:
+	var car := add(ArcadeCar.new()) as ArcadeCar
+	var cam := add(ChaseCamera.new()) as ChaseCamera
+	var old_style: String = Settings.camera_style
+	var old_motion: String = Settings.reduced_motion
+	Settings.camera_style = "sport"
+	cam.target = car
+	cam.apply_view("near")
+	car.drift_angle_deg = cam.drift_swing_norm_deg
+	var offsets: Array[float] = []
+	for level: String in ["off", "low", "high"]:
+		Settings.reduced_motion = level
+		offsets.append(absf(cam._goal_offset().y))
+	check(is_zero_approx(offsets[0]) and is_equal_approx(offsets[1], offsets[2] * 0.5) and offsets[2] > 0.0, "drift must respect motion level")
+	metric("drift_offset_m", offsets)
+	var distances: Array[float] = []
+	for speed: float in [100.0, 150.0, 200.0, 250.0]:
+		car.speed_kmh = speed
+		var dist := cam._goal_offset().x
+		check(distances.is_empty() or dist > distances[-1], "Sport camera stopped responding at %.0f km/h" % speed)
+		check(is_equal_approx(cam.compute_base_fov(), cam.fov_rest), "speed changed the fixed lens")
+		distances.append(dist)
+	metric("sport_distance_m", distances)
+	Settings.reduced_motion = old_motion
+	Settings.camera_style = old_style
+	cam.target = null
+	await cleanup([cam, car])
