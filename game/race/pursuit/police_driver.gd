@@ -22,7 +22,8 @@ var _my_s: float = -1.0  ## this car's own track progress on the last tick, for 
 
 func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	_my_s = s
-	if player == null or _track == null:
+	# The base driver has already aligned with the opening. Boxing would reapply full throttle.
+	if player == null or _track == null or is_finite(_gap_distance(s)):
 		super._drive(pos, s, v, lane)
 		return
 	var target: float = _track.get_lateral_offset(player.global_position, player_s)

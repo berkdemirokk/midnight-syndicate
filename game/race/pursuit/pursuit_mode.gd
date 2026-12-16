@@ -302,6 +302,7 @@ func spawn_police() -> bool:
 	car.add_child(drv)
 	drv.setup(_track)
 	drv.set_traffic(_cars)
+	drv.roadblock = roadblock
 	if ambient_traffic.size() > 0:
 		drv.set_ambient(ambient_traffic)
 	drv.player = player
@@ -404,19 +405,19 @@ func try_roadblock() -> bool:
 		if rb != null:
 			add_child(rb)
 			roadblock = rb
-			_guide_rivals(rb)
+			_guide_drivers(rb)
 			_park_block_cars(rb)
 			_roadblock_cd = ROADBLOCK_COOLDOWN_S
 			return true
 	return false
 
 
-## Rival cars can see the same opening as the player. They approach on their own lap clocks.
-func _guide_rivals(block: Roadblock) -> void:
-	for car: ArcadeCar in _cars:
+## Rivals and police approach the same opening on their own lap clocks.
+func _guide_drivers(block: Roadblock) -> void:
+	for car: ArcadeCar in _cars + police:
 		if not is_instance_valid(car) or car == player:
 			continue
-		var driver: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+		var driver := car.get_node_or_null(DRIVER_NAME if car in police else RaceScene.AI_NAME) as AIDriver
 		if driver != null:
 			driver.roadblock = block
 
@@ -424,7 +425,7 @@ func _guide_rivals(block: Roadblock) -> void:
 ## Frees the roadblock and its parked patrol cars.
 func _clear_roadblock() -> void:
 	if roadblock != null:
-		_guide_rivals(null)
+		_guide_drivers(null)
 		roadblock.queue_free()
 		roadblock = null
 	for c: ArcadeCar in _block_cars:

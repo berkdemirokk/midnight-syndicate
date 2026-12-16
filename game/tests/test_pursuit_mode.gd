@@ -273,6 +273,35 @@ func test_rivals_line_up_for_the_gap_then_resume_their_own_line() -> void:
 	PursuitMode.ENABLED = was
 
 
+func test_patrols_follow_the_gap_instead_of_boxing_into_concrete() -> void:
+	var cfg := _cfg(true)
+	cfg.pursuit_event = true
+	var scene := _make_scene(cfg)
+	await frames(2)
+	var pm := _pursuit_of(scene)
+	pm.start()
+	pm.state.heat = 4
+	check(pm.spawn_police(), "patrol before placement")
+	check(pm.try_roadblock(), "place roadblock")
+	check(pm.spawn_police(), "patrol after placement")
+	var block := pm.roadblock
+	if block != null:
+		for car: ArcadeCar in pm.police:
+			var driver := car.get_node(PursuitMode.DRIVER_NAME) as PoliceDriver
+			check(driver.roadblock == block, "both patrols must see their own barrier")
+			var s := block.progress - 16.0
+			driver.player_s = s + 5.0
+			driver.box_side = 1
+			driver._lat_me = -block.gap_lateral
+			car.forward_speed = 44.0
+			driver._drive(scene.track.get_point_at(s), s, car.forward_speed, block.gap_lateral)
+			check(car.input.brake > 0.0 and is_zero_approx(car.input.throttle), "the box order cannot override braking at an obstructed gap")
+		pm._clear_roadblock()
+		for car: ArcadeCar in pm.police:
+			check((car.get_node(PursuitMode.DRIVER_NAME) as PoliceDriver).roadblock == null, "resume pursuit once the boards leave")
+	await cleanup([scene])
+
+
 func test_roadblock_guidance_tracks_the_open_lane_and_clears_at_the_line() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
