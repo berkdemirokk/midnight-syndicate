@@ -1,5 +1,5 @@
-CURRENT_TASK — Final 001 on codex/se17-fix-16. Check the combined revision after adb3f2a74. No Apple submission until release blockers are closed.
+CURRENT_TASK — Final 001 candidate on codex/se17-fix-16. Hold Apple upload and review until all checks pass.
 ACCEPTANCE_CRITERIA — Keep all five cars, traffic, owned content, saves, Mobile and existing thresholds. One combined GitHub run. No store action.
-CHANGED_FILES — Retired patrol references, civilian clearance, autopilot waypoints, curve and oncoming braking, lane limits, quick key taps, privacy copy, menu probe and targeted tests.
-EVIDENCE — adb3f2a74 CI failed one autopilot check and 1873 freed patrol calls. Corrected locally. Eight focused events with matching rosters have no stuck events, resets, jumps or errors, not a full career. Harbour 5 traffic hits, wharf escape 11, survive 3. PC-grid recorded both wheel directions, brake and nitro on all five cars through keyboard event playback with PlayerDriver. No physical iPhone.
-NEXT_TASK — Verify one normal push on GitHub, build and play the corresponding Windows binary, review real footage, frame pacing, device and public privacy readiness. Keep the existing submission unchanged.
+CHANGED_FILES — Replay exit, finish camera, player grid heading, patrol lenses, hairpin steering, kerb clearance, oncoming avoidance and gate queues. Aligned listing drafts in four languages.
+EVIDENCE — b12d70f0a CI 1739/1740 and career 85/85. Failed hairpin fixed locally. Jolt kerb contact frames 430 and 838 to 0, head-on 8 to 0. Traffic 29/29 and AI/pursuit 59/59. Focused Simit, Wharf, Harbour each 3 stars, zero stalls, resets, jumps or script errors.
+NEXT_TASK — Confirm one GitHub run on this revision, Windows EXE and sound evidence. Still need physical iPhone checks and updated public privacy policy.
