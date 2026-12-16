@@ -35,6 +35,21 @@ func test_pass_rule_follows_the_gates() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
+func test_max_upgrade_restores_balance_before_cash_argument() -> void:
+	var prev: String = GameState.save_path
+	_fresh()
+	var car := "noctra_sable"
+	GameState.own_car(car)
+	GameState.select_car(car)
+	var before := GameState.get_cash()
+	BOT._max_upgrade(car)
+	GameState.add_cash(1234)
+	check(GameState.get_cash() == before + 1234, "maxup leaves only the requested cash")
+	for part: String in GameState.UPGRADE_PARTS:
+		check(GameState.get_upgrade_level(car, part) == GameState.MAX_UPGRADE_LEVEL, part)
+	_cleanup_save(prev)
+
+
 func test_bot_aims_through_the_gap_and_resumes_its_lane() -> void:
 	var pm := PursuitMode.new()
 	var track := Track.new()

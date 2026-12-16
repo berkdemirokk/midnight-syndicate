@@ -244,6 +244,19 @@ func _arg(key: String, fallback: String) -> String:
 	return fallback
 
 
+static func _max_upgrade(car_id: String) -> void:
+	var before := GameState.get_cash()
+	GameState.add_cash(100000000)
+	for part: String in GameState.UPGRADE_PARTS:
+		while GameState.get_upgrade_level(car_id, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(car_id, part):
+			pass
+	var difference := GameState.get_cash() - before
+	if difference > 0:
+		GameState.spend_cash(difference)
+	elif difference < 0:
+		GameState.add_cash(-difference)
+
+
 func _run() -> void:
 	MusicPlayer.get_instance()
 	UiSounds.get_instance()
@@ -277,11 +290,7 @@ func _run() -> void:
 		GameState.own_car(_fixed_car)
 		GameState.select_car(_fixed_car)
 		if "--maxup" in OS.get_cmdline_user_args():  # every part of the fixed car at the top level (the car of the late career)
-			GameState.add_cash(100000000)
-			for part: String in GameState.UPGRADE_PARTS:
-				while GameState.get_upgrade_level(_fixed_car, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(_fixed_car, part):
-					pass
-			GameState.add_cash(-100000000)
+			_max_upgrade(_fixed_car)
 	if not only.is_empty():
 		GameState.add_cash(int(_arg("--cash=", "0")))
 		GameState.add_rep(int(_arg("--rep=", "0")))
