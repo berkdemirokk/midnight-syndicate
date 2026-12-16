@@ -256,6 +256,8 @@ func _update_steer(delta: float) -> float:
 	var manual: float = _manual_steer(delta)
 	if mode == MODE_ASSIST:
 		assist_steer_last = _assist_steer()
+		if _car.is_drifting and manual * _car.drift_angle_deg < 0.0 and manual * assist_steer_last < 0.0:
+			assist_steer_last = 0.0  # Line guidance must not cancel a deliberate counter-steer.
 		return clampf(manual + assist_steer_last, -1.0, 1.0)  # steer keeps the manual value only (ramp state)
 	return manual + _align_steer(manual, delta)
 

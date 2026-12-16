@@ -29,6 +29,26 @@ func test_offline_release_matches_normal_wall_time() -> void:
 	await cleanup(_nodes)
 
 
+class OpposingGuide extends PlayerDriver:
+	func _assist_steer() -> float:
+		return 0.3
+
+
+func test_line_assist_does_not_cancel_countersteer() -> void:
+	_rig()
+	var guide := OpposingGuide.new()
+	_car.add_child(guide)
+	var saved := Settings.steering_mode
+	Settings.steering_mode = "assist"
+	_car.is_drifting = true
+	_car.drift_angle_deg = 20.0
+	guide.set_touch_steer(-1.0)
+	var command := guide._update_steer(DT)
+	Settings.steering_mode = saved
+	check(command < 0.0 and guide.assist_steer_last == 0.0, "guide reversed a counter-steer")
+	await cleanup(_nodes)
+
+
 func _rig() -> void:
 	_nodes.append(add(FlatWorld.make_ground()))
 	_car = ArcadeCar.new()

@@ -410,7 +410,9 @@ func _physics_process(delta: float) -> void:
 	elif drift_servo and steer_target * _guard_side > 0.0:
 		steer_target *= lerpf(GUARD_STEER_KEEP, 1.0, smoothstep(3.0, GUARD_SCRUB_FULL_MS, speed_ms))
 	var steer_rate: float = spec.steer_speed * lerpf(STEER_TURN_IN_LOW_MULT, STEER_TURN_IN_HIGH_MULT, t_speed)
-	if spec.steer_return_speed > 0.0 and absf(steer_target) < absf(steer_angle_rad):
+	# A reversal first has to unwind the old lock, even if the new demand is larger.
+	var unwinding := drift_servo and (is_drifting or _contact_t > 0.0) and steer_target * steer_angle_rad < 0.0
+	if spec.steer_return_speed > 0.0 and (absf(steer_target) < absf(steer_angle_rad) or unwinding):
 		steer_rate = spec.steer_return_speed  # centring is quicker than turn-in
 	if input.steer_direct:
 		steer_angle_rad = steer_target  # the touch driver already ramps the steer: one smoothing stage only
