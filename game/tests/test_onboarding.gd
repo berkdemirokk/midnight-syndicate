@@ -298,7 +298,9 @@ func test_how_to_play_replay_writes_nothing() -> void:
 	check(h != null and h.is_replay(), "the coach runs again in the replay, hints already done")
 	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
 	parent.add_child(car)
-	h.bind(car, _fake(FAKE_TRACK_SRC))
+	var track: Node = _fake(FAKE_TRACK_SRC)
+	parent.add_child(track)
+	h.bind(car, track)
 	car.set("speed_kmh", 30.0)
 	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
 	h._skip.pressed.emit()
