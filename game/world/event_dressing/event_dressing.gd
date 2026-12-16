@@ -75,7 +75,7 @@ const TOD: Dictionary = {
 var placements: Array[Dictionary] = []  ## {kind, pos, s, lateral, chunk, face, ...} per piece, for tests and the demo
 var rejected: Dictionary = {}  ## reason ("ground", "roof", "inside") -> spots refused, for the demo and tuning
 var _track: Track = null
-var _barrier_meshes: Dictionary = {}
+var _chunk_meshes: Dictionary = {}  ## Immutable geometry shared by this race's independently culled chunks.
 var _tod: String = "night"
 ## Low preset: barriers with sponsor boards only (no spectators, flags, cafes), drawn to barrier_range_m.
 ## Without them the Low race read as an empty public road next to the dressed High frame.
@@ -106,6 +106,7 @@ var _rng := RandomNumberGenerator.new()
 
 func setup(track_in: Track, time_of_day_id: String) -> void:
 	_track = track_in
+	_chunk_meshes.clear()
 	_tod = time_of_day_id if TOD.has(time_of_day_id) else "night"
 	_pending = true
 
@@ -330,7 +331,9 @@ func _build_group(kind: String, chunk: int, items: Array, inv: Transform3D) -> v
 	elif kind == "flag":
 		for p: Dictionary in items:
 			xf.append(Transform3D(_facing(p.face), p.pos))
-		_add(tag, _kit_mesh("event_flag.glb", [_pole_material(), _flag_material()]), xf, _range(RANGE_FLAG_M))
+		if not _chunk_meshes.has("flag"):
+			_chunk_meshes["flag"] = _kit_mesh("event_flag.glb", [_pole_material(), _flag_material()])
+		_add(tag, _chunk_meshes["flag"], xf, _range(RANGE_FLAG_M))
 	elif kind == "cafe":
 		_build_cafes(chunk, items, inv, lit)
 
@@ -357,12 +360,18 @@ func _build_cafes(chunk: int, items: Array, inv: Transform3D, lit: bool) -> void
 		for i: int in range(1, run.size()):
 			cable.append(inv * run[i - 1])
 			cable.append(inv * run[i])
-	_add("cafe_awning_c%d" % chunk, _kit_mesh("event_awning.glb", [_awning_material()]), awning, RANGE_CAFE_M)
-	_add("cafe_set_c%d" % chunk, _kit_mesh("event_cafe_set.glb", [_wood_material()]), sets, RANGE_CAFE_M)
+	if not _chunk_meshes.has("awning"):
+		_chunk_meshes["awning"] = _kit_mesh("event_awning.glb", [_awning_material()])
+		_chunk_meshes["set"] = _kit_mesh("event_cafe_set.glb", [_wood_material()])
+	_add("cafe_awning_c%d" % chunk, _chunk_meshes["awning"], awning, RANGE_CAFE_M)
+	_add("cafe_set_c%d" % chunk, _chunk_meshes["set"], sets, RANGE_CAFE_M)
 	if not lit:
 		return
-	_add("cafe_pool_c%d" % chunk, _pool_quad(), pools, RANGE_CAFE_M)
-	_add("cafe_bulb_c%d" % chunk, _bulb_sphere(), bulbs, RANGE_CAFE_M)
+	if not _chunk_meshes.has("pool"):
+		_chunk_meshes["pool"] = _pool_quad()
+		_chunk_meshes["bulb"] = _bulb_sphere()
+	_add("cafe_pool_c%d" % chunk, _chunk_meshes["pool"], pools, RANGE_CAFE_M)
+	_add("cafe_bulb_c%d" % chunk, _chunk_meshes["bulb"], bulbs, RANGE_CAFE_M)
 	if not cable.is_empty():
 		_add_lines("cafe_cable_c%d" % chunk, cable)
 
@@ -475,8 +484,8 @@ func _bulb_sphere() -> Mesh:
 ## The kit uses three legacy quarter-height banner rows. The current shader expects
 ## a centred 0.25..0.75 band. Map it to 0.5 m on the 0.8 m face for 1 m wide prints.
 func _barrier_mesh(kind: String) -> Mesh:
-	if _barrier_meshes.has(kind):
-		return _barrier_meshes[kind]
+	if _chunk_meshes.has(kind):
+		return _chunk_meshes[kind]
 	var kit := _kit_mesh("event_%s.glb" % kind, [])
 	var arrays := kit.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -489,7 +498,7 @@ func _barrier_mesh(kind: String) -> Mesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _board_material())
-	_barrier_meshes[kind] = mesh
+	_chunk_meshes[kind] = mesh
 	return mesh
 
 

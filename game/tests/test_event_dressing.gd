@@ -141,6 +141,19 @@ func test_night_per_chunk_nodes_have_ranges() -> void:
 	await cleanup([track])
 
 
+func test_event_chunks_share_geometry_but_keep_separate_transforms() -> void:
+	var d := add(EventDressing.new()) as EventDressing
+	for i in 2:
+		var items := [{"pos": Vector3.RIGHT * i * 20.0, "face": Vector3.FORWARD}]
+		d._build_group("flag", i, items, Transform3D.IDENTITY)
+		d._build_group("cafe", i, items, Transform3D.IDENTITY)
+	for name: String in ["flag", "cafe_awning", "cafe_set", "cafe_bulb", "cafe_pool"]:
+		var a := (d.get_node(name + "_c0") as MultiMeshInstance3D).multimesh
+		var b := (d.get_node(name + "_c1") as MultiMeshInstance3D).multimesh
+		check(a != b and a.mesh == b.mesh, name + " should share geometry but keep per-chunk instances")
+	await cleanup([d])
+
+
 func test_crowd_nodes_per_chunk_are_bounded() -> void:
 	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
 	add(track)
