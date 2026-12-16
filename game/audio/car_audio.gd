@@ -446,10 +446,14 @@ func update_audio(delta: float) -> void:
 		rpm_t = maxf(0.0, rpm_t - SHIFT_RPM_DIP)
 	elif blip_timer > 0.0:
 		rpm_t = minf(1.0, rpm_t + DOWNSHIFT_RPM_KICK)
+	# Rivals share the engine envelope but never run the player's nitro effects.
+	if car.nitro_active and not _nitro_prev:
+		_nitro_age = 0.0
 	var surge: float = clampf(1.0 - _nitro_age / NITRO_SURGE_S, 0.0, 1.0) if car.nitro_active else 0.0
 	if car.nitro_active:  # the engine climbs under the nitro, most at the ignition
 		rpm_t = minf(1.0, rpm_t + NITRO_BURN_RPM + NITRO_SURGE_RPM * surge)
 	_nitro_boost = (NITRO_BURN_LEVEL + NITRO_SURGE_LEVEL * surge) if car.nitro_active else 0.0
+	_nitro_age += delta
 	if _first:
 		rpm_smooth = rpm_t
 		_last_throttle = thr
@@ -479,6 +483,7 @@ func update_audio(delta: float) -> void:
 		var sc: float = clampf(scrape_level, 0.0, 1.0)
 		scrape.pitch_scale = lerpf(0.85, 1.25, clampf(car.speed_kmh / 250.0, 0.0, 1.0))
 		_set_loop(scrape, _db(sc * 0.8) if sc > 0.01 else -80.0)
+	_nitro_prev = car.nitro_active
 	_last_throttle = thr
 
 
@@ -694,7 +699,6 @@ func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
 	_cool_nitro_shot = maxf(0.0, _cool_nitro_shot - delta)
 	if on and not _nitro_prev:
-		_nitro_age = 0.0
 		_rumble_t = NITRO_RUMBLE_S
 	_rumble_t -= delta
 	if on and _rumble_t <= 0.0:
@@ -708,8 +712,6 @@ func _update_nitro(delta: float) -> void:
 		else:
 			_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
 		_cool_nitro_shot = 0.3
-	_nitro_prev = on
-	_nitro_age += delta
 	_nitro_gain = move_toward(_nitro_gain, 1.0 if on and _nitro_age >= NITRO_HISS else 0.0, (NITRO_RAMP if on else 2.2) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
 	var punch: float = 1.0 + NITRO_PUNCH * exp(-_nitro_age / 0.45)

@@ -210,6 +210,24 @@ func test_lift_off_fires_blowoff_and_load_tilt_and_deep_idle() -> void:
 	await cleanup([car])
 
 
+func test_rival_nitro_surge_expires_and_rearms() -> void:
+	var rig := _rig(false)
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	ca.update_audio(DT)
+	for cycle: int in 2:
+		car.nitro_active = true
+		ca.update_audio(DT)
+		check(ca._nitro_boost > CarAudio.NITRO_BURN_LEVEL, "rival ignition surge missing")
+		for tick: int in ceili(CarAudio.NITRO_SURGE_S / DT):
+			ca.update_audio(DT)
+		check(is_equal_approx(ca._nitro_boost, CarAudio.NITRO_BURN_LEVEL), "rival surge persisted into burn")
+		car.nitro_active = false
+		ca.update_audio(DT)
+		check(is_zero_approx(ca._nitro_boost), "rival boost persisted after release")
+	await cleanup([car])
+
+
 func test_rival_level_follows_rpm_and_keeps_a_floor() -> void:
 	var rig := _rig(false)
 	var car: ArcadeCar = rig[0]
