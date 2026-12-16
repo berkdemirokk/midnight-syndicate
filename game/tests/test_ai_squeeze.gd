@@ -213,3 +213,28 @@ func test_pass_waits_for_reachable_clearance_and_tracks_other_rivals() -> void:
 	ai._traffic_cap(79.0)
 	check(ai._pass_car == lead.car and ai._follow_brake > 0.0, "brake without steering back into the slowing lead")
 	_done()
+
+
+class TightBend extends Track:
+	var turn: float = 0.0
+
+	func get_curvature(offset: float) -> float:
+		return turn if offset >= 12.0 and offset <= 16.0 else 0.0
+
+
+func test_hairpin_keeps_the_inside_wheel_clear_and_yields_when_squeezed() -> void:
+	for sign_side: float in [-1.0, 1.0]:
+		var ai := _driver(8.0, 0.0, 5.0)
+		var curve := TightBend.new()
+		_made.append(curve)
+		ai._track = curve
+		ai._car.spec = CarSpec.new()
+		ai._last_s = 0.0
+		curve.turn = sign_side / 5.5
+		var min_radius := ai._car.spec.wheelbase / tan(deg_to_rad(ai._car.spec.steer_angle_low_deg))
+		var rival := _near(ai, 5.0, -sign_side, 7.0)
+		var aim := ai._clamp_lane(sign_side * 4.0)
+		check(5.5 - sign_side * aim - ai.car_width * 0.5 >= min_radius - 0.001, "inside path exceeds steering lock")
+		check(ai._squeeze == rival and ai._traffic_cap(8.0) < rival.speed, "yield when the inside lane disappears")
+		check(ai._lane_limits(24.0).is_equal_approx(Vector2(-5.0, 5.0)), "straight keeps the full lane")
+	_done()

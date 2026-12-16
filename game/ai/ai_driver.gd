@@ -1442,6 +1442,19 @@ func _lane_limits(s: float) -> Vector2:
 			sp = Vector2(maxf(sp.x, q.x), minf(sp.y, q.y))
 		var lo: float = maxf(-_lane_limit, sp.x + edge_margin)
 		var hi: float = minf(_lane_limit, sp.y - edge_margin)
+		# On the inside, lane offset subtracts from the corner radius. Reserve steering
+		# lock before turn-in so a squeezed car yields instead of crossing the apex.
+		if _car != null and _car.spec != null:
+			var radius := _car.spec.wheelbase / maxf(0.001, tan(deg_to_rad(_car.spec.steer_angle_low_deg))) + 0.5 * car_width
+			for i in ceili(2.0 * look_ahead_min / SPAN_BUCKET_M) + 1:
+				var bend := _track.get_curvature(float(k + i) * SPAN_BUCKET_M)
+				if absf(bend) * (radius + _lane_limit) <= 1.0:
+					continue
+				var room := maxf(0.0, 1.0 / absf(bend) - radius)
+				if bend > 0.0:
+					hi = minf(hi, maxf(lo, room))
+				else:
+					lo = maxf(lo, minf(hi, -room))
 		_span_cache[k] = Vector2(lo, hi) if lo <= hi else Vector2.ONE * (sp.x + sp.y) * 0.5
 	return _span_cache[k]
 
