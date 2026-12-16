@@ -747,6 +747,22 @@ func test_nitro_ignition_blur_is_nitro_only() -> void:
 	await _finish()
 
 
+func test_finish_orbit_keeps_the_lens_on_the_open_side_of_a_low_rail() -> void:
+	_rig(true)
+	_add_box(Vector3(3.0, 0.8, 0.0), Vector3(0.4, 1.6, 60.0)).collision_layer = TrackGuard.GUARD_LAYER
+	await _settle()
+	_driver.enabled = false
+	_cam.start_finish_orbit()
+	await frames(3)
+	check(_cam.global_position.x < _car.global_position.x, "finish camera must open away from pedestrians beyond the guard rail")
+	_cam._orbit_angle += PI
+	_sync_camera()
+	check(_cam.global_position.x < _car.global_position.x, "leaving results open must not sweep behind the rail")
+	_cam.set_mode(ChaseCamera.Mode.CHASE)
+	check(is_inf(_cam._finish_mid), "the next drive must not inherit the finish framing")
+	await _finish()
+
+
 func test_finish_orbit_circles_car_at_orbit_radius() -> void:
 	_rig(true)
 	await _settle()

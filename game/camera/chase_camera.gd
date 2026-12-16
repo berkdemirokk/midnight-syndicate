@@ -226,7 +226,7 @@ var _scraping: bool = false
 var _kick_clock: float = KICK_CLOCK_IDLE_S
 var _launch_clock: float = KICK_CLOCK_IDLE_S
 var _orbit_angle: float = 0.0
-var _orbit_dir: float = 1.0  ## sign of the drift; the results orbit drifts away from the wall
+var _finish_mid: float = INF  ## centre of the clear arc, INF for the unrestricted grid orbit
 var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()  ## reused every physics tick
 var _exclude: Array[RID] = []  ## the car's RID, kept out of the wall ray
 var _intro_t: float = -1.0  ## seconds into the grid intro, -1 when none runs
@@ -481,7 +481,7 @@ func _process(delta: float) -> void:
 	var calm: Transform3D = _calm_xf(xf, delta)
 	_kick_clock += delta
 	_launch_clock += delta
-	_orbit_angle += orbit_rate_rad_s * _orbit_dir * delta
+	_orbit_angle += orbit_rate_rad_s * delta
 	_update_lens(delta)
 	_update_feel(delta)
 	if is_instance_valid(_cockpit):
@@ -558,6 +558,7 @@ func snap() -> void:
 ## CHASE means "the player's view": with a mounted view chosen it gives HOOD, so race_scene's set_mode(CHASE) at GO
 ## keeps the saved view. ORBIT and HOOD are taken as given.
 func set_mode(new_mode: Mode) -> void:
+	_finish_mid = INF
 	mode = view_mode() if new_mode == Mode.CHASE else new_mode
 	snap()
 
@@ -571,16 +572,29 @@ func toggle_mode() -> void:
 
 ## Results-screen camera: a slow orbit around the car (ORBIT). Call when the race finishes.
 func start_finish_orbit() -> void:
-	set_mode(Mode.ORBIT)
 	if not is_instance_valid(target):
 		return
-	# _orbit_angle ran from scene load, so the camera parked at a random angle (bollard and parapet instead of the car):
-	# start in front of the car, 40 deg to the side with more open road. Ring is (cos, sin) in x,z, so +angle from
-	# the forward bearing is the car's right.
-	var f: Vector3 = -target.global_basis.z
-	var side: float = 1.0 if _side_limit_right_m >= _side_limit_left_m else -1.0
-	_orbit_angle = atan2(f.z, f.x) + side * deg_to_rad(40.0)
-	_orbit_dir = side  # swings front 3/4 -> side -> rear on the open side, about 27 s before it reaches the wall side
+	# The short chase probes miss low guard rails and cars between the lens and the finish line.
+	var f := -target.global_basis.z
+	var bearing := atan2(f.z, f.x)
+	var right := bearing + PI * 0.5
+	var left := bearing - PI * 0.5
+	var open_right := _finish_clearance(right) >= _finish_clearance(left)
+	_finish_mid = right if open_right else left
+	_orbit_angle = -PI * 0.5 if open_right else PI * 0.5
+	_orbit_limit = INF
+	mode = Mode.ORBIT
+	snap()
+
+
+func _finish_clearance(mid: float) -> float:
+	var anchor := target.global_position + Vector3.UP * wall_ray_height_m
+	var reach := orbit_radius_m + absf(h_offset)
+	var clear := 0.0
+	for a: float in [mid - deg_to_rad(50.0), mid, mid + deg_to_rad(50.0)]:
+		var hit := _cast(anchor, anchor + Vector3(cos(a), 0.0, sin(a)) * reach, wall_mask | TrackGuard.GUARD_LAYER | VEHICLE_MASK)
+		clear += reach if hit.is_empty() else anchor.distance_to(hit["position"])
+	return clear
 
 
 ## Grid intro: moves from from_pos (looking at from_look) to the live chase pose over duration_s, then hands
@@ -947,7 +961,8 @@ func _orbit_pos(xf: Transform3D) -> Vector3:
 
 
 func _orbit_point(xf: Transform3D, radius: float) -> Vector3:
-	var ring: Vector3 = Vector3(cos(_orbit_angle), 0.0, sin(_orbit_angle)) * radius
+	var angle := _orbit_angle if is_inf(_finish_mid) else _finish_mid + deg_to_rad(50.0) * sin(_orbit_angle)
+	var ring: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * radius
 	return xf.origin + ring + Vector3.UP * orbit_height_m
 
 

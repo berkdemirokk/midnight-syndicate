@@ -1831,8 +1831,8 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	if player_ai != null:
 		player_ai.set_racing(false)
 	if camera != null:
-		camera.start_finish_orbit()  # slow cinematic orbit behind the results screen
 		camera.h_offset = FINISH_SHIFT_M
+		camera.start_finish_orbit()  # include the results panel offset in the clearance test
 	if recorder != null:
 		recorder.stop()
 	results_screen.set_replay_enabled(recorder != null and recorder.has_data())
