@@ -546,9 +546,12 @@ func _roadblock_lane(lane: float, s: float) -> float:
 
 
 ## Time to move the actual body into the opening, even when the steering target is already clear.
-func _gap_speed_cap(ahead: float) -> float:
+func _gap_speed_cap(ahead: float, lateral_ms: float = 0.0) -> float:
 	var room := maxf(0.0, (roadblock.gap_width - car_width) * 0.5 - obstacle_margin)
-	var across := absf(roadblock.gap_lateral - _lat_me) - room
+	var offset := _lat_me - roadblock.gap_lateral
+	# Aiming at the opening does not arrest outward drift when the road widens.
+	var horizon := minf(look_ahead_time, ahead / maxf(_car.forward_speed, 1.0))
+	var across := absf(offset) + clampf(signf(offset) * lateral_ms * horizon, 0.0, car_width) - room
 	if across <= 0.0:
 		return INF
 	var left := ahead - (car_length + Roadblock.BARRIER_DEPTH_M) * 0.5
@@ -612,7 +615,9 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
 	want *= clampf(1.0 - lane_slack_gain * (maxf(absf(_lat_me - lane) - absf(_lane_speed) * lane_slack_lag_s, 0.0) - lane_slack_m), lane_slack_min, 1.0)
 	if ahead > 0.0 and is_finite(ahead):
-		want = minf(want, _gap_speed_cap(ahead))
+		var tangent := _track.get_tangent_at(s)
+		var lateral_ms := _car.linear_velocity.dot(Vector3(-tangent.z, 0.0, tangent.x))
+		want = minf(want, _gap_speed_cap(ahead, lateral_ms))
 	var cap: float = _traffic_cap(v)
 	_held = cap < want and not _cap_obstacle
 	want = minf(want, cap)

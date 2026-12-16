@@ -121,6 +121,12 @@ func test_gate_approach_needs_body_clearance_on_both_sides() -> void:
 		check(ai._gap_speed_cap(2.0) == ai.obstacle_creep_ms, "keep rolling to steer")
 		ai._lat_me = 2.2 * side
 		check(is_inf(ai._gap_speed_cap(10.0)), "clear cars carry speed through the opening")
+		ai._car.forward_speed = 58.0
+		ai.roadblock.gap_lateral = 4.78 * side
+		ai._lat_me = 3.4 * side
+		check(ai._gap_speed_cap(39.0, -1.3 * side) < 58.0, "brake while drifting away from the opening")
+		check(ai._gap_speed_cap(39.0, 1.3 * side) > 58.0, "do not penalise a car already moving into the gap")
+		ai._car.forward_speed = 41.0
 	_done()
 
 
