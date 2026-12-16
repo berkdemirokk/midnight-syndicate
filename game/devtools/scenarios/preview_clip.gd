@@ -62,5 +62,7 @@ func run() -> void:
 	var first: int = Engine.get_frames_drawn()
 	await cap.wait_frames(int(seconds * fps))
 	print("PREVIEW_CLIP first=%d last=%d track=%s tod=%s" % [first, Engine.get_frames_drawn(), track_key, tod])
+	# Verify a real frame after marking the clip so the image probe stays outside the edit.
+	await cap.shot("preview_end")
 	scene.queue_free()
 	await cap.wait_frames(3)
