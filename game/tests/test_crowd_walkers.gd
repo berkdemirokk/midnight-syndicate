@@ -141,6 +141,16 @@ func test_each_istanbul_track_uses_one_shared_walker_pool() -> void:
 	check(CrowdWalkers.COUNT["low"] == 2 and CrowdWalkers.COUNT["medium"] == 6 and CrowdWalkers.COUNT["high"] == 10, "unchanged walker budgets")
 
 
+func test_spectator_atlas_separates_poses() -> void:
+	var order := PavementCrowd.SPECTATORS
+	for id in 16:
+		check(order.count(id) == 1, "every outfit appears once in each cycle")
+	for camera in [0, 3, 6, 9, 15]:
+		var i := order.find(camera)
+		for gap in [1, 2]:
+			check(order[(i + gap) % order.size()] not in [0, 3, 6, 9, 15], "avoid several identical phone poses in a trio")
+
+
 func test_galata_spectators_clear_parked_cars() -> void:
 	# Recreate the Galata
 	# bend overlap in car space, then rotate the sedan across the world axes.
@@ -179,6 +189,14 @@ func test_galata_parked_footprints_survive_headless_build() -> void:
 		for inv in track.parked_inverse:
 			if box.has_point(inv * (person.pos + Vector3.UP * 0.6)):
 				overlaps += 1
+	var staggered := 0
+	for i in range(1, crowd.people.size()):
+		var delta: Vector3 = crowd.people[i].pos - crowd.people[i - 1].pos
+		var gap := Vector2(delta.x, delta.z).length()
+		if gap > 0.8 and gap < 1.1:
+			staggered += 1
+	metric("staggered_pairs", staggered)
+	check(staggered > 20, "spectator groups spread across the pavement where space allows")
 	metric("parked_overlaps", overlaps)
 	metric("spectators", crowd.people.size())
 	check(overlaps == 0, "spectators clear real parking bays")

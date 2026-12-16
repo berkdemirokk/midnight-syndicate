@@ -33,11 +33,21 @@ func test_every_track_gets_props_outside_the_corridor() -> void:
 				nearest = minf(nearest, pf.props.trees[i].origin.distance_to(pf.props.trees[j].origin))
 		check(nearest >= StreetProps.TREE_GAP_M - 0.01, "%s: two trees %.1f m apart, the row gap is %.1f" % [path.get_file(), nearest, StreetProps.TREE_GAP_M])
 		check(pf.props.get_child_count() > 0, "%s: no MultiMesh built" % path.get_file())
+		var terrace_heights := {}
+		var terrace_widths := {}
 		for cell: Vector2i in pf.props._cells:  # the headless renderer keeps no MultiMesh data: check the placement list
 			for prop: String in pf.props._cells[cell]:
 				for xf: Transform3D in pf.props._cells[cell][prop]:
 					var at: Vector3 = xf.origin
 					check(absf(track.get_lateral_offset(at)) >= StreetProps.CLEAR_M - 0.01, "%s prop in the corridor at %s" % [path.get_file(), at])
+					if prop in ["terrace_a", "terrace_b"]:
+						var scale := xf.basis.get_scale()
+						terrace_widths[snappedf(scale.x, 0.01)] = true
+						terrace_heights[snappedf(scale.y, 0.01)] = true
+						check(scale.x <= 1.001 and scale.z <= 1.001, "terrace must fit its original footprint")
+						check(StreetProps.PARASOL_H_M * scale.y >= 2.1, "canopy rim clears pedestrians")
+		if path.contains("bogaz"):
+			check(terrace_heights.size() > 3 and terrace_widths.size() > 3, "vary umbrella heights and spacing between cafés")
 		await cleanup([track])
 
 

@@ -134,6 +134,9 @@ var _relief_rows: Array = []  ## [world-to-row Transform3D, half width m, steppe
 var _shop_glass: Array[ShaderMaterial] = []  ## storefront glass per picture (index as _facades): the picture's shop is the room
 var _trims: Dictionary = {}  ## stone texture name -> storefront trim material
 var _shop_info: Array = []  ## {"xf", "w"} of every placed house, for StreetProps
+var _last_shop: Dictionary = {}  ## last elevation along each kerb, separately for the back row
+var _blade_sites: Array[Vector2] = []
+var _sign_sites: Dictionary = {}  ## atlas row -> shop positions
 var props: StreetProps = null
 var _groups: Array[Dictionary] = []  ## the track groups with "mats": indices into _facades of the shipped pictures
 
@@ -368,11 +371,13 @@ func _load_groups(groups: Array) -> bool:  ## true: the node left the tree meanw
 				if bool(group.get("night_look", false)):  # Bogaz: a continuous run of lit shops, not a third of them shuttered
 					facade.set_shader_parameter("street_wash", BOGAZ_WASH)
 					facade.set_shader_parameter("lit_share", 0.45)  # lit rooms on the dressed party walls (shader 0.4; 0.62 until 2026-12-14 glowed in every gap)
+					# The second set of shops keeps a quieter, cooler interior beside the warm cafés.
+					var quiet: bool = String(atlas_name).ends_with("_02")
 					gl.set_shader_parameter("closed_share", 0.03)
-					gl.set_shader_parameter("cool_share", 0.16)
-					gl.set_shader_parameter("warm_vary", 1.0)  # candle amber to near white, shop by shop
-					gl.set_shader_parameter("night_light", BOGAZ_SHOP_LIGHT)
-					gl.set_shader_parameter("room_gain", 2.2)
+					gl.set_shader_parameter("cool_share", 0.26 if quiet else 0.16)
+					gl.set_shader_parameter("warm_vary", 1.0)
+					gl.set_shader_parameter("night_light", BOGAZ_SHOP_LIGHT * (0.84 if quiet else 1.0))
+					gl.set_shader_parameter("room_gain", 1.85 if quiet else 2.2)
 				_shop_glass.append(gl)
 				if await _pause():
 					return true
@@ -617,6 +622,18 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		for mi: Node in root.find_children(lod_name, "MeshInstance3D", true, false):
 			(mi as MeshInstance3D).visible = false
 	_replaced.append(root)
+	if _relief.has(int(slots[0].mat)):
+		# Layout rows run along the kerb. On the right their local X runs backwards.
+		var side: String = d["side"]
+		var key: String = side + String(d["kind"])
+		var first := 0 if side == "left" else -1
+		var last: int = _last_shop.get(key, -1)
+		var next: int = slots[first].house
+		# Both signed atlases have pale cloth in columns 0 and 2. Rotate the whole row to retain its full cycle.
+		if next == last or (bool(group.get("signs", false)) and last % 2 == 0 and next % 2 == 0):
+			for slot in slots:
+				slot.house = (int(slot.house) + 1) % HOUSES_PER_ATLAS
+		_last_shop[key] = slots[-1 - first].house
 	var tools: Dictionary = {}  # facade index -> SurfaceTool (body and signs)
 	var glass_tools: Dictionary = {}  # facade index -> SurfaceTool of the storefront glass (near only)
 	var trim: SurfaceTool = null  # the 3D storefront stone and metal (near only)
@@ -663,6 +680,8 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		var house: int = int(slot["house"])
 		var house_w: float = float(group["w"]) * sx
 		var house_h: float = float(group["h"]) * (sy if keep else sx * sy)
+		var shop_world := root.global_transform * shop_xf
+		var sign_row := _sign_row(shop_world.origin) if trim != null and bool(group.get("signs", false)) else -1
 		if trim != null:
 			if not glass_tools.has(mat):
 				var gst := SurfaceTool.new()
@@ -670,8 +689,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 				glass_tools[mat] = gst
 			Storefront.build(trim, glass_tools[mat], tools[mat], shop_xf, house_w, house_h,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
-					frac, shop_rng, stone,
-					_sign_row(track, root.global_transform * local.origin) if bool(group.get("signs", false)) else -1)
+					frac, shop_rng, stone, sign_row)
 		var relief: Dictionary = _relief.get(mat, {})
 		var blade_edge: float = 0.0  ## the end of the front that carries the blade sign, 1 or -1 (StreetProps: no tree there)
 		if depth != null and relief.is_empty():  # a relief house has the bays, balconies and eave of its own picture
@@ -687,14 +705,20 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 			var blade: bool = (sign_first + nth) % 2 == 0 and trim != null  # its iron arm is in the depth mesh, balcony or not
 			if blade:
 				blade_edge = 1.0 if (sign_first + nth) % 4 < 2 else -1.0
+				var mount := shop_world * Vector3(blade_edge * house_w * 0.5, 0.0, -Storefront.BLADE_OFF - Storefront.BLADE_M * 0.5)
+				blade = _reserve_blade(Vector2(mount.x, mount.z))
+				if not blade:
+					blade_edge = 0.0
+				elif sign_row < 0:
+					sign_row = _sign_row(shop_world.origin)
 			depth_used = depth_used or blade or ((relief["houses"] as Array)[house] as Array).any(func(f: Variant) -> bool: return String(f[0]) == "balc")
 			Storefront.build_relief(tools[mat], depth, shop_xf, house_w, float(group["h"]) * sy,
 					float(house) / float(HOUSES_PER_ATLAS), float(house + 1) / float(HOUSES_PER_ATLAS),
 					(relief["houses"] as Array)[house], relief.get("awning", []) if trim != null else [],
 					(float(slot["bucket"]) + 0.5) / float(ID_BUCKETS) if group.has("id_meshes") else 0.0, frac * house_h, stone,
-					_sign_row(track, root.global_transform * local.origin) if blade else -1, (sign_first + nth) % 4 < 2)
+					sign_row if blade else -1, blade_edge > 0.0)
 		_shop_fronts.append(root.global_transform * local)
-		_shop_info.append({"xf": root.global_transform * shop_xf, "w": house_w,
+		_shop_info.append({"xf": shop_world, "w": house_w,
 				"top_m": float(group["h"]) * sy, "rise_m": float(group["roof"]) * sy,
 				"depth_m": float(group["depth"]), "flat": float(group["roof"]) <= 0.0,
 				"shop_m": frac * house_h, "no_podium": bool(group.get("no_podium", false)), "blade": blade_edge})
@@ -741,15 +765,37 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		row.add_child(shops)
 
 
-## Shop sign of a house: the twelve names follow the street in order, one every SIGN_PITCH_M, the two sides half a round
-## apart, so a name comes back after SIGN_PITCH_M * SIGN_ROWS = 66 m at the earliest. Drawn per frontage until 2026-12-14:
-## the end of one row and the start of the next often had the same shop.
 const SIGN_SPACING: Script = preload("res://world/street_fronts/sign_spacing.gd")
-const SIGN_PITCH_M: float = 5.5
+const BLADE_GAP_M := 8.5
 
 
-func _sign_row(track: Track, at: Vector3) -> int:
-	return (floori(track.get_progress(at) / SIGN_PITCH_M) + (SIGN_ROWS / 2 if track.get_lateral_offset(at) > 0.0 else 0)) % SIGN_ROWS
+func _reserve_blade(at: Vector2) -> bool:
+	for other in _blade_sites:
+		if at.distance_squared_to(other) < BLADE_GAP_M * BLADE_GAP_M:
+			return false
+	_blade_sites.append(at)
+	return true
+
+
+## A bend or a second row can put distant track offsets side by side. Pick the name with the most
+## clearance on the actual street, and share it between the fascia and blade of this shop.
+func _sign_row(at: Vector3) -> int:
+	var here := Vector2(at.x, at.z)
+	var first := posmod(hash(Vector2i(here)), SIGN_ROWS)
+	var best := first
+	var best_gap := -1.0
+	for i in SIGN_ROWS:
+		var row := (first + i) % SIGN_ROWS
+		var gap := INF
+		for other: Vector2 in _sign_sites.get(row, []):
+			gap = minf(gap, here.distance_squared_to(other))
+		if gap > best_gap:
+			best = row
+			best_gap = gap
+			if gap >= SIGN_SPACING.GAP_M * SIGN_SPACING.GAP_M:
+				break
+	(_sign_sites.get_or_add(best, []) as Array).append(here)
+	return best
 
 
 ## The shop LOD distance; a run may override it (--diag-shop-end=<m>) to tune the split without a rebuild.

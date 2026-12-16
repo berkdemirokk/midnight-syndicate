@@ -84,6 +84,7 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:  # a c
 	if flavour.get("terrace", false):
 		_bake_terraces(tod)
 	var rng := RandomNumberGenerator.new()
+	var terrace_rng := RandomNumberGenerator.new()
 	for shop: Dictionary in shops:
 		if float(shop.get("blade", 0.0)) != 0.0:
 			signs.append((shop["xf"] as Transform3D) * Vector3(float(shop["blade"]) * float(shop["w"]) / 2.0, 0.0, -Storefront.BLADE_OFF - Storefront.BLADE_M / 2.0))
@@ -100,9 +101,15 @@ func setup(track: Track, shops: Array, low_preset: bool = false) -> void:  # a c
 			continue
 		var r: float = rng.randf()
 		if pavement >= 3.0 and r < float(flavour["cafe"]) and w >= TERRACE_MIN_W_M and _custom.has("terrace_a"):
-			_put(track, "terrace_a" if rng.randf() < 0.5 else "terrace_b", xf, Vector3.ZERO, 0.0)
-			_put(track, "terrace_glow", xf, Vector3.ZERO, 0.0)  # night only
-			_put(track, "shade", xf, Vector3(0.0, 0.03, -1.3), 0.0, Vector3(5.2, 1.0, 3.0))  # day only
+			# Keep each pair, lantern and light together, inside the original terrace footprint.
+			terrace_rng.seed = hash(rng.seed)
+			var width := terrace_rng.randf_range(0.86, 1.0)
+			var size := Vector3(width, terrace_rng.randf_range(0.95, 1.08), lerpf(width, 1.0, 0.5))
+			var slack := TERRACE_MIN_W_M * (1.0 - width) * 0.5
+			var shift := Vector3(terrace_rng.randf_range(-slack, slack), 0.0, 0.0)
+			_put(track, "terrace_a" if rng.randf() < 0.5 else "terrace_b", xf, shift, 0.0, size)
+			_put(track, "terrace_glow", xf, shift, 0.0, size)  # night only
+			_put(track, "shade", xf, shift + Vector3(0.0, 0.03, -1.3 * size.z), 0.0, Vector3(TERRACE_MIN_W_M * width, 1.0, 3.0 * size.z))  # day only
 		elif pavement >= 3.0 and r < float(flavour["cafe"]) and w >= 3.5:
 			var n: int = 1 if w < 6.0 else 2
 			for k: int in n:

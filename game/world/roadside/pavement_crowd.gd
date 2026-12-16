@@ -9,6 +9,8 @@ extends Node3D
 const WORLD_MASK: int = 1  ## buildings, road and sidewalk colliders
 const BODY_M: float = 0.3
 const CELL_M: float = 120.0
+# The atlas includes alternate coats on the same models. Space those faces and phone poses apart.
+const SPECTATORS: Array[int] = [0, 1, 4, 9, 2, 5, 6, 8, 7, 3, 11, 12, 15, 14, 10, 13]
 ## Per hour: the card tone, the sky fill and a flat lift (the black coats). Dusk and night are lifted over the Nisantasi people (0.2 / 0.5): the first race's
 ## crowd stood as black cut-outs against the lit cafes (median 13 to 23 of 255, 2026-12-15 review).
 const TOD_LOOK: Dictionary = {"day": [Vector3(0.95, 0.95, 0.95), 0.0, 0.0], "sunset": [Vector3(0.95, 0.9, 0.86), 0.6, 0.022], "night": [Vector3(1.0, 0.95, 0.9), 1.2, 0.034]}
@@ -80,21 +82,33 @@ func _spot(track: Track, s: float, side: float) -> void:
 	var right: Vector3 = t.normalized().cross(Vector3.UP) * side
 	var along: Vector3 = Vector3.UP.cross(right)
 	var span: Vector2 = track.get_kerb_span(s)
-	var out: float = (span.y if side > 0.0 else -span.x) + _rng.randf_range(from_kerb_m.x, from_kerb_m.y)
+	var offset := _rng.randf_range(from_kerb_m.x, from_kerb_m.y)
+	var out: float = (span.y if side > 0.0 else -span.x) + offset
 	var centre: Vector3 = track.get_point_at(s) + right * out
 	var n: int = _rng.randi_range(2, 3) if _rng.randf() < group_chance else 1
 	for i: int in n:
-		var p: Vector3 = centre + along * (float(i) - float(n - 1) * 0.5) * 0.75
-		var gy: float = _ground(p, centre.y)
-		if is_nan(gy) or not _off_road(track, p, 0.7, s) or _in_tunnel(p):
-			continue
-		p.y = gy
-		if not _clear(p):
+		var p := _standing_point(track, centre + along * (float(i) - float(n - 1) * 0.5) * 0.75, s)
+		if not p.is_finite():
 			continue
 		# a group faces its middle, a single looks at the street or along it
 		var to_mid := Vector3(centre.x - p.x, 0.0, centre.z - p.z)
 		var face: Vector3 = to_mid if n > 1 and to_mid.length() > 0.2 else (-right).rotated(Vector3.UP, _rng.randf_range(-1.2, 1.2))
+		# Break the straight line of a pair or trio only after sampling its original pose.
+		if i == 1:
+			var shift := minf(0.5, (from_kerb_m.y - from_kerb_m.x) * 0.5)
+			var across := shift if offset < (from_kerb_m.x + from_kerb_m.y) * 0.5 else -shift
+			var stagger := _standing_point(track, Vector3(p.x, centre.y, p.z) + right * across, s)
+			if stagger.is_finite():
+				p = stagger
 		people.append({"pos": p, "face": face.normalized(), "scale": _rng.randf_range(0.94, 1.06), "cell": int(s / CELL_M)})
+
+
+func _standing_point(track: Track, p: Vector3, s: float) -> Vector3:
+	var gy := _ground(p, p.y)
+	if is_nan(gy) or not _off_road(track, p, 0.7, s) or _in_tunnel(p):
+		return Vector3.INF
+	p.y = gy
+	return p if _clear(p) else Vector3.INF
 
 
 ## True when pos stands more than margin outside the real kerb, measured to the nearest line sample. near_s (the spot's
@@ -162,8 +176,7 @@ func _build(track: Track) -> void:
 			cells[cell] = [[], []]
 		var b: Basis = Basis.looking_at(-(p["face"] as Vector3), Vector3.UP)  # the card's front is +Z
 		(cells[cell][0] as Array).append(inv * Transform3D(b, p["pos"]))
-		# Keep adjacent pedestrians distinct across cell boundaries without changing placement RNG.
-		var person := (ordinal * 7 + (ordinal / 16) * 4) % 16
+		var person := SPECTATORS[ordinal % SPECTATORS.size()]
 		ordinal += 1
 		(cells[cell][1] as Array).append(Color(float(person) / 16.0, float(p["scale"]), _rng.randf(), 0.0))
 	var end_m: float = range_low_m if Settings.get_preset_id() == "low" else range_m

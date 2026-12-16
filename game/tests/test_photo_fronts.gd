@@ -144,7 +144,25 @@ func test_bogaz_start_is_one_ortakoy_row() -> void:
 		check(int(pf._group_for(asset, 300.0)["id"]) == 0, "%s near the start is not an Ortakoy row" % asset)
 		check(int(pf._group_for(asset, 1500.0)["id"]) == 1, "%s far from the start lost the older pictures" % asset)
 	check(int(pf._group_for("bld_yali_b", 1500.0)["id"]) == 0, "bld_yali_b lost the Ortakoy pictures further on")
+	var blades := pf.props.signs
+	check(blades.size() > 100 and pf._sign_sites.size() == PhotoFronts.SIGN_ROWS, "keep a populated street and the full sign atlas")
+	var blade_gap := _nearest_m(blades)
+	var repeat_gap := INF
+	for sites: Array in pf._sign_sites.values():
+		repeat_gap = minf(repeat_gap, _nearest_m(sites))
+	metric("blade_gap_m", blade_gap)
+	metric("name_repeat_gap_m", repeat_gap)
+	check(blade_gap >= 8.0, "overlapping hanging signs across frontage boundaries")
+	check(repeat_gap >= 25.0, "same shop name on nearby buildings")
 	await cleanup([made[0]])
+
+
+func _nearest_m(points: Array) -> float:
+	var gap := INF
+	for i in points.size():
+		for j in i:
+			gap = minf(gap, points[i].distance_squared_to(points[j]))
+	return sqrt(gap)
 
 
 func test_glow_at_night_only() -> void:
@@ -158,6 +176,10 @@ func test_glow_at_night_only() -> void:
 	await cleanup([day[0]])
 	var night: Array = await _populate("night")
 	var pf_night: PhotoFronts = night[1]
+	var lights := {}
+	for gl in pf_night._shop_glass:
+		lights[gl.get_shader_parameter("night_light")] = true
+	check(lights.size() > 1, "shop lighting varies between elevations")
 	for m: ShaderMaterial in pf_night._facades:
 		check(float(m.get_shader_parameter("night")) > 0.5, "facade does not glow at night")
 		check(m.get_shader_parameter("night_tex") is Texture2D, "night picture missing")
