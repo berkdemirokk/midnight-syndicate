@@ -24,6 +24,8 @@ static func on_memory_warning(tree: SceneTree) -> Dictionary:
 		CarWheelBatch.clear_cache()
 		CarDrawMerge._cache.clear()
 		TrafficModels._cache.clear()
+		# Active players own their streams. Drop idle audio only outside races to avoid mid-lap loads.
+		AudioLib._cache.clear()
 		CarMaterials.clear_cache()  # kept between races (RaceScene.release_after_race); low memory is the reason to drop it
 	last_report = rep
 	push_warning("MemoryRelief: OS memory warning %d, freed %s" % [warnings_handled, str(rep)])

@@ -99,7 +99,14 @@ func test_row3_memory_warning_frees_preload_and_caches_outside_a_race() -> void:
 	CarMaterials._reverse_split[lamp] = lamp
 	CarMaterials._led_map()
 	RimPreview._cache["gap_test:72"] = []
+	var active := AudioStreamPlayer.new()
+	active.stream = AudioLib.get_stream(&"eng_i4_b1_on")
+	var stream: WeakRef = weakref(active.stream)
 	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)  # what iOS delivers (SceneTree propagates it)
+	check(not AudioLib._cache.has(&"eng_i4_b1_on"), "memory warning retained cached race audio")
+	check(active.stream != null and active.stream == stream.get_ref(), "active player lost its stream")
+	check(AudioLib.get_stream(&"eng_i4_b1_on") != null, "race audio must reload after memory relief")
+	active.free()
 	check(RimPreview._cache.is_empty(), "memory warning retained garage rim previews")
 	check(CarMaterials._reverse_split.is_empty(), "memory warning retained reverse lamp meshes")
 	check(CarMaterials._led_tex == null, "memory warning retained the LED texture")
@@ -112,9 +119,11 @@ func test_row3_memory_warning_frees_preload_and_caches_outside_a_race() -> void:
 func test_row3_memory_warning_in_a_race_keeps_shared_meshes() -> void:
 	var scene: RaceScene = _make_scene(_cfg())
 	await frames(SETTLE_FRAMES)
+	AudioLib.get_stream(&"eng_i4_b1_on")
 	CarWheelBatch._cache["gap_test"] = ArrayMesh.new()
 	RaceScene.preloaded_track = PackedScene.new()
 	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
+	check(AudioLib._cache.has(&"eng_i4_b1_on"), "in-race warning evicted warmed audio")
 	check(bool(MemoryRelief.last_report.get("in_race", false)), "race running, report says not in a race")
 	check(RaceScene.preloaded_track == null, "memory warning in a race kept the preloaded track")
 	check(CarWheelBatch._cache.has("gap_test"), "memory warning in a race cleared meshes the live cars share")

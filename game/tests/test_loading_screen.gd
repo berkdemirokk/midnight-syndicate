@@ -43,6 +43,8 @@ func test_threaded_load_of_a_real_race_scene_hands_over_to_the_router_target() -
 	var shown: Array = []  ## distinct bar values the card showed on the way
 	var ticks: int = 0  ## physics frames waited (--fixed-fps makes wall-clock time meaningless here)
 	while calls.is_empty() and ticks < 3600:
+		# Fixed FPS can run the whole loop before the disk worker finishes the track.
+		OS.delay_msec(1)
 		await frames(1)
 		ticks += 1
 		var st: int = ResourceLoader.load_threaded_get_status(RACE)
@@ -60,6 +62,9 @@ func test_threaded_load_of_a_real_race_scene_hands_over_to_the_router_target() -
 	check(float(card.get("_elapsed")) >= LoadingScreen.MIN_SHOW_S, "the card stays up at least MIN_SHOW_S")
 	check(card.get("_packed") is PackedScene, "the race scene came from the thread load")
 	check(ResourceLoader.load_threaded_get_status(RACE) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "the loader task was released")
+	check(RaceScene.preloaded_track != null and RaceScene.preloaded_track.resource_path == cfg.track_scene, "the requested track was handed over")
+	check(ResourceLoader.load_threaded_get_status(cfg.track_scene) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "the track loader task was released")
+	RaceScene.release_preloaded_track()
 	metric("loading_frames", ticks)
 	metric("loading_statuses", statuses)
 	metric("loading_bar_values", shown)
