@@ -1364,7 +1364,11 @@ func _clamp_lane(lane: float) -> float:
 			# A pass beyond the exit must not steer us into the barrier. Braking still sees all traffic.
 			if n.along > gap_distance + PursuitMode.ROADBLOCK_CLEARANCE_M:
 				var arrival := maxf(gap_distance, 0.0) / maxf(_car.forward_speed, PursuitMode.ROADBLOCK_MIN_APPROACH_MS)
-				if n.along - gap_distance + n.speed * arrival > PursuitMode.roadblock_exit_margin(n.speed):
+				# In the final approach we have already braked. Do not add the placement delay a second time.
+				var margin := PursuitMode.roadblock_exit_margin(n.speed)
+				if gap_distance <= PursuitMode.ROADBLOCK_CLEARANCE_M:
+					margin = PursuitMode.ROADBLOCK_CLEARANCE_M
+				if n.along - gap_distance + n.speed * arrival > margin:
 					continue
 			# Traffic ahead: go by on the side that has road (its lane is by the kerb), whichever side of it we are on.
 			var left_ok: bool = n.lat - need_o >= l.x

@@ -142,6 +142,23 @@ func test_wider_gate_does_not_pull_the_car_against_the_approach_rail() -> void:
 	_done()
 
 
+func test_do_not_turn_into_barrier_for_a_distant_oncoming_car() -> void:
+	for side: int in [-1, 1]:
+		var ai := _driver(28.0, side * 3.4, 6.0)
+		ai._track = Track.new()
+		ai._track.length = 1000.0
+		ai.roadblock = Roadblock.new()
+		_made.append_array([ai._track, ai.roadblock])
+		ai.roadblock.progress = ai._last_s + 35.8
+		var gap := side * 5.3
+		ai.roadblock.gap_lateral = gap
+		_near(ai, 145.3, side * 4.9, -16.1, true)
+		check(is_equal_approx(ai._clamp_lane(gap), gap), "finish the merge when the opposing lane is clear past the exit")
+		_near(ai, 95.0, side * 4.9, -16.1, true)
+		check(absf(ai._clamp_lane(gap)) < 3.0, "a car reaching the exit still blocks the lane")
+	_done()
+
+
 func test_gate_approach_needs_body_clearance_on_both_sides() -> void:
 	var ai := _driver(41.0, 0.95, 4.0)
 	ai.roadblock = Roadblock.new()
