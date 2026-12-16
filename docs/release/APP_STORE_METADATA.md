@@ -1,6 +1,6 @@
 # App Store Connect fields: Street Empire (1.0)
 
-Status: DRAFT for owner approval. Nothing is entered in App Store Connect, published or submitted.
+Draft for the five-car build. Confirm the live fields before release.
 The full store texts (description, promotional text, keywords, "what's new") in English and Turkish live in
 docs/store/APP_STORE_METADATA.md. This file does not copy them. It holds the fields that file lacks and the
 corrections found while checking the build.
@@ -9,7 +9,7 @@ corrections found while checking the build.
 
 | Field | English (en-US) | Turkish (tr) | Limit | Note |
 |---|---|---|---|---|
-| App name | TODO(owner): store name, Street Empire is the in-game brand | same as EN | 30 | "Street Empire" alone may be blocked or confusing next to "Street Empire Life Simulator" on the App Store (docs/brand/NAME_CHECK.md). Candidates: "Street Empire Racing" (20 characters), "Street Empire: Istanbul Racing" (30 characters). Trademark and availability check not done (RELEASE_CHECKLIST.md step 3). |
+| App name | Street Empire Racing | Street Empire Racing | 30 | Check the localized names in docs/store/APP_STORE_METADATA.md. |
 | Subtitle | Offline night street racing | Çevrimdışı gece sokak yarışı | 30 | Text in docs/store/APP_STORE_METADATA.md. |
 | Primary category | Games > Racing | same | | |
 | Secondary category | Games > Action | same | | |
@@ -17,12 +17,12 @@ corrections found while checking the build.
 Platform: iPhone, landscape only (`UISupportedInterfaceOrientations` = LandscapeLeft, LandscapeRight, verified in the
 dry export). iPad is not decided (RELEASE_CHECKLIST.md step 27).
 
-## 2. URLs (owner fills in; nothing is hosted by this repository)
+## 2. URLs
 
-- Support URL: `TODO(owner): public support page or contact page`
-- Marketing URL (optional): `TODO(owner): URL or leave empty`
-- Privacy policy URL: `TODO(owner): public URL that hosts the policy text in docs/store/PRIVACY.md, section 2`
-- Copyright line: `TODO(owner): 2026 <legal name of the copyright holder>`
+- [Support](https://berkdemirokk.github.io/midnight-syndicate/support.html)
+- [Marketing](https://berkdemirokk.github.io/midnight-syndicate/)
+- [Privacy](https://berkdemirokk.github.io/midnight-syndicate/privacy.html) still needs the multiplayer disclosure in [the policy draft](../store/PRIVACY.md).
+- Confirm the copyright line against the shared listing fields in docs/store/APP_STORE_METADATA.md.
 
 ## 3. Age rating questionnaire: corrections to docs/store/AGE_RATING.md
 
@@ -45,7 +45,7 @@ Suggested answers (owner confirms each in App Store Connect; the form wording ma
 | Simulated gambling, real gambling, contests | None | No wagers, no real-money play. Cash is earned by racing. |
 | Unrestricted web access | No | No web view or browser. The optional Online lobby uses direct game connections. |
 | User-generated content, messaging, ads, loot boxes | No | None. |
-| In-app purchases | No | Owner decision 2026-12-07: 1.0 is free, no in-app purchases, store button removed from all builds (BLOCKERS B24). |
+| In-app purchases | Yes | This build enables five optional one-time packs. See game/store/iap_service.gd and game/store/iap_catalog.gd. |
 | Profanity, sexual content, alcohol, tobacco, drugs, medical | None | None found in i18n strings or assets. Owner confirms. |
 
 Expected tier: the result shown by App Store Connect after the owner answers is the only one that counts.
@@ -65,7 +65,7 @@ Connect's export compliance questions (RELEASE_CHECKLIST.md step 32).
 ## 6. Owner checks before any of this is entered
 
 - The store copy in docs/store/APP_STORE_METADATA.md names police pursuits (promotional text, description and what's new, EN and TR). Keep it to what the basic mode shows. Apple expects the description to match the game.
-- Interface languages are Turkish, English, Spanish and Catalan (game/core/settings.gd LANGUAGES). The store listing text exists in English and Turkish only; the owner decides whether to add Spanish and Catalan listings.
+- The game supports Turkish, English, Spanish and Catalan. All four listings have draft copy. Check the English and Turkish fields saved for the older catalog.
 - The screenshots in docs/release/screenshots/ are outdated and must not be uploaded (README in that folder).
 - Bundle ID is `com.berkdemirok.midnightsyndicate` (game/export_presets.cfg:75). It was kept on purpose after the rename to Street Empire, because the iOS save sandbox is tied to the bundle id. Do not change it. Use the same ID in App Store Connect.
 - Team ID (`application/app_store_team_id`) is empty. The Godot editor refuses to export the iOS preset until it is
