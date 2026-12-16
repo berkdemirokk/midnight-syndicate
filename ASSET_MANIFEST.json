@@ -3140,7 +3140,7 @@
       "author": "MMC Works (@mmcworks)",
       "tris": 2287,
       "texture_sizes": {},
-      "material_count": 0,
+      "material_count": 3,
       "bytes": 136480,
       "sha256": "77c2707d0578020fc3aa5b9f08acda591b114803baae9ed82cb5c99706dcd063",
       "test_result": "pass",
