@@ -66,7 +66,7 @@ func _build(state: String) -> Array:
 		var rival := ArcadeCar.new()
 		race.rivals.append(rival)
 		race.fake_progress[rival.get_instance_id()] = prog[i]
-	hud.bind(car, race, (load(MOCK_TRACK) as Script).new())
+	race.bind_preview(hud, car, (load(MOCK_TRACK) as Script).new())
 	match state:
 		"fast":
 			car.speed_kmh = 187.4

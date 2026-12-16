@@ -36,7 +36,7 @@ func run() -> void:
 		var rival := ArcadeCar.new()
 		race.rivals.append(rival)
 		race.fake_progress[rival.get_instance_id()] = 0.1 + 0.2 * i
-	hud.bind(car, race, (load(MOCK_TRACK) as Script).new())
+	race.bind_preview(hud, car, (load(MOCK_TRACK) as Script).new())
 	car.speed_kmh = 187.4
 	car.gear = 4
 	car.rpm_norm = 0.82

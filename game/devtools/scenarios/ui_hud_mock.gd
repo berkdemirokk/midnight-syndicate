@@ -77,7 +77,7 @@ func _build() -> Object:
 		race.rivals.append(rival)
 		race.fake_progress[rival.get_instance_id()] = RIVAL_PROGRESS[i]
 	var track: Node3D = (load(MOCK_TRACK) as Script).new()
-	hud.bind(car, race, track)
+	race.bind_preview(hud, car, track)
 	car.speed_kmh = SPEED_KMH
 	car.gear = GEAR
 	car.rpm_norm = RPM_NORM

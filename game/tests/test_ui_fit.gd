@@ -171,7 +171,7 @@ func test_audit_every_critical_screen() -> void:
 			var hud_r: RaceHUD = (load("res://ui/hud/race_hud.tscn") as PackedScene).instantiate() as RaceHUD
 			sv_h.add_child(hud_r)
 			await frames(2)
-			hud_r.bind(car, race, null)
+			race.bind_preview(hud_r, car)
 			car.speed_kmh = 187.0
 			await frames(4)
 			_audit_node(hud_r, "race_hud %s %s%s" % [lang, size, " phone" if spec[1] else " desktop"], size, float(spec[2]))

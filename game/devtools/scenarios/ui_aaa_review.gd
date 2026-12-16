@@ -124,7 +124,7 @@ func _hud(tag: String, _sz: Vector2i) -> void:
 		race.rivals.append(rival)
 		race.fake_progress[rival.get_instance_id()] = prog[i]
 	var track: Node3D = (load("res://devtools/scenarios/ui_mock_track.gd") as Script).new()
-	hud.bind(car, race, track)
+	race.bind_preview(hud, car, track)
 	car.speed_kmh = 187.4
 	car.gear = 4
 	car.rpm_norm = 0.82

@@ -35,6 +35,16 @@ func get_lap_progress(car: ArcadeCar) -> float:
 	return float(fake_progress.get(car.get_instance_id(), 0.0))
 
 
+## Keep mock physics out of the tree, but release the whole fixture when the HUD leaves.
+func bind_preview(hud: RaceHUD, car: ArcadeCar, preview_track: Node3D = null) -> void:
+	for racer: ArcadeCar in rivals:
+		add_child(racer)
+	if preview_track != null:
+		add_child(preview_track)
+	hud.tree_exited.connect(free, CONNECT_ONE_SHOT)
+	hud.bind(car, self, preview_track)
+
+
 func get_cars() -> Array:
 	return rivals
 
