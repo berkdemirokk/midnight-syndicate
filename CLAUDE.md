@@ -5,11 +5,8 @@ Renamed from Midnight Syndicate on 2026-11-29. Do not change the iOS bundle id `
 Original cinematic 3D arcade street racing game. Godot 4.7.2 stable, GDScript, Mobile renderer,
 iOS first, offline. Goal: a commercially shippable game, not a demo.
 
-## Start of every session
-1. Read PROGRESS.md (where we are), BLOCKERS.md (what is stuck), ROADMAP.md (what is next).
-2. Read ARCHITECTURE.md before touching code, the art briefs in docs/art/ before touching assets.
-3. Do not redo finished work. Research lives in docs/research/ and REA_ANALYSIS.md: reuse it.
-4. Run the tests before and after changes (command below).
+## Working instructions
+Follow AGENTS.md and CURRENT_TASK.md. The commands below are references for the relevant check.
 
 ## Environment (Windows 11, RTX 5060 Ti 8 GB)
 - Godot: `C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe` (outside the repo)
@@ -34,13 +31,6 @@ GALLIVM_PERF=nopt VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json xvfb-run
 # golden frame comparison: side-by-sides + tripwire metrics (exit 1 = range broken, candidate missing or unlit)
 godot --headless --path game -s res://devtools/golden_compare.gd -- --manifest=evidence/golden/manifest.json --candidate=<dir> [--out=<dir>]
 ```
-
-## Model routing
-- Lead (Fable): architecture, contracts, art direction, critical graphics judgement, final review.
-- Subagents default to Haiku. Every delegated task names the files it owns and its acceptance
-  criteria, and is followed by an independent review before the lead accepts it.
-- Limited parallelism, disjoint file ownership. `game/project.godot`, `game/tests/run_tests.gd`
-  and the contract files are lead-owned.
 
 ## Rules that do not bend
 - Clean-room: public sources only. Never decompile, extract or copy another game's code, art,
