@@ -100,6 +100,22 @@ func test_oncoming_traffic_outranks_a_rival_alongside() -> void:
 	_free_all(ais)
 
 
+func test_allow_for_outward_slide_before_oncoming_traffic() -> void:
+	var drivers: Array[AIDriver] = []
+	for side: float in [-1.0, 1.0]:
+		var ai := _driver(56.0, side * 1.58)
+		drivers.append(ai)
+		ai._note(null, true, 46.0, side * 5.0, -16.4, 56.0)
+		_car.linear_velocity = Vector3(0.0, 0.0, -56.0)
+		var straight := ai._clamp_lane(side * 0.82)
+		_car.linear_velocity = Vector3(side * 2.6, 0.0, -56.0)
+		var away := ai._clamp_lane(side * 0.82)
+		check((straight - away) * side > 1.0, "steer away before drifting across the oncoming lane")
+		_car.linear_velocity = Vector3(-side * 2.6, 0.0, -56.0)
+		check(is_equal_approx(ai._clamp_lane(side * 0.82), straight), "do not keep pushing a car already leaving danger")
+	_free_all(drivers)
+
+
 func test_traffic_nose_to_nose_by_the_rail_sends_us_to_the_road_side() -> void:
 	var ai: AIDriver = _driver(3.0, -4.2)  # pushed against the left rail, the oncoming car's nose 4.7 m ahead (centres)
 	ai._note(null, true, 4.7, ONCOMING_LAT, -3.0, 3.0)

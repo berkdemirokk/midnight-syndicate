@@ -1346,11 +1346,18 @@ func _clamp_lane(lane: float) -> float:
 			var go_left: bool = n.dl >= 0.0  # no road on either side: stay on the side we are on
 			if left_ok != right_ok:
 				go_left = left_ok
-			if go_left and n.lat - need_o < hi_o:
-				hi_o = n.lat - need_o
+			var clearance := need_o
+			if n.speed < 0.0 and n.ttc < ttc_brake and _track != null:
+				# On a bend the body can still be sliding into traffic while the target is clear.
+				var t := _track.get_tangent_at(_last_s)
+				var lateral_ms := _car.linear_velocity.dot(Vector3(-t.z, 0.0, t.x))
+				var closing_ms := lateral_ms if go_left else -lateral_ms
+				clearance += clampf(closing_ms * look_ahead_time, 0.0, car_width)
+			if go_left and n.lat - clearance < hi_o:
+				hi_o = n.lat - clearance
 				hi_n = n
-			elif not go_left and n.lat + need_o > lo_o:
-				lo_o = n.lat + need_o
+			elif not go_left and n.lat + clearance > lo_o:
+				lo_o = n.lat + clearance
 				lo_n = n
 			continue
 		if n.obstacle:
