@@ -470,9 +470,8 @@ func _track_scene() -> String:
 
 func _stop_chase() -> void:
 	_active = false
-	# The race continues after an escape or survival. Inactive pursuits no longer run the distance cleanup.
-	if state.phase != PursuitState.Phase.BUSTED:
-		_clear_roadblock()
+	# Only the pursuing cars stay for the bust photo. Retire static obstacles on every exit.
+	_clear_roadblock()
 	if _hud != null:
 		_hud.clear()
 	PursuitSiren.stop_all(police)

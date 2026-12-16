@@ -659,10 +659,18 @@ func test_police_stay_after_a_bust() -> void:
 	pm.start()
 	pm.top_up()
 	_place_police(scene, pm.police[0], 200.0)
-	pm._stop_chase()
+	pm.state.heat = 3
+	check(pm.try_roadblock(), "place a barrier before a bust")
+	var barrier := pm.roadblock
+	var parked := pm._block_cars.duplicate()
 	pm.state.phase = PursuitState.Phase.BUSTED
+	pm._stop_chase()
 	pm._physics_process(STEP_S)
 	check(pm.police.size() == 1, "busted: the police stay, %d left" % pm.police.size())
+	await frames(2)
+	check(pm.roadblock == null and not is_instance_valid(barrier), "remove barrier after bust")
+	for patrol in parked:
+		check(not is_instance_valid(patrol), "remove parked patrol after bust")
 	await cleanup([scene])
 	PursuitMode.ENABLED = was
 
