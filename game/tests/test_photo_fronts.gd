@@ -9,6 +9,18 @@ const BODY_TRIS: int = 18  ## one flat pitched-roof house body: face, three wall
 const ROW_MAX_SURFACES: int = 5  ## up to 2 pictures + one stone depth surface on the row; the shop child keeps up to 3 (glass of each picture + trim)
 
 
+func test_house_cycle_uses_the_whole_atlas_set() -> void:
+	var fronts := PhotoFronts.new()
+	for count in [1, 2, 3]:
+		var group := {"w": 6.0, "id": 0, "mats": range(count)}
+		for seed_value in 8:
+			var seen := {}
+			for slot in fronts._slots(group, 24.0 * count, seed_value):
+				seen[Vector2i(slot.mat, slot.house)] = true
+			check(seen.size() == count * 4, "early storefront repetition")
+	fronts.free()
+
+
 func _populate(tod: String) -> Array:
 	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
 	add(track)

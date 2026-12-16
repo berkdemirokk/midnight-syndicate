@@ -156,6 +156,7 @@ func _build(track: Track) -> void:
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	var cells: Dictionary = {}  # cell -> [transforms, card data]
+	var ordinal := 0
 	var inv: Transform3D = global_transform.affine_inverse()
 	for p: Dictionary in people:
 		var cell: int = int(p["cell"])
@@ -163,8 +164,9 @@ func _build(track: Track) -> void:
 			cells[cell] = [[], []]
 		var b: Basis = Basis.looking_at(-(p["face"] as Vector3), Vector3.UP)  # the card's front is +Z
 		(cells[cell][0] as Array).append(inv * Transform3D(b, p["pos"]))
-		# Each draw starts at instance zero. Rotate the atlas order across successive cells.
-		var person := (cell * 5 + (cells[cell][1] as Array).size() * 7) % 16
+		# Keep adjacent pedestrians distinct across cell boundaries without changing placement RNG.
+		var person := (ordinal * 7 + (ordinal / 16) * 4) % 16
+		ordinal += 1
 		(cells[cell][1] as Array).append(Color(float(person) / 16.0, float(p["scale"]), _rng.randf(), 0.0))
 	var end_m: float = range_low_m if Settings.get_preset_id() == "low" else range_m
 	for cell: int in cells:

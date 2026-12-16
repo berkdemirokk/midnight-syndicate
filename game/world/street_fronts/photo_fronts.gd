@@ -586,11 +586,15 @@ func _slots(group: Dictionary, width: float, seed_value: int) -> Array[Dictionar
 	var seg: float = width / float(n)
 	var first: int = rng.randi() % kinds
 	var first_id: int = rng.randi() % ID_BUCKETS  ## the step 7 is coprime with 16: sixteen houses in a row all get another id
-	var step: int = 1 + 2 * (rng.randi() % 2)  # 1 or 3: both walk every building, neighbours never repeat
+	# Interleave the two atlases. A step of three repeats after four shops on a twelve-house row.
+	var step: int = kinds / 2 + 1 if kinds > HOUSES_PER_ATLAS else 1
+	if rng.randi() % 2 == 0:
+		step = kinds - step
+	var light_step := 5 if first % 2 == 0 else 7
 	for i: int in n:
 		var k: int = (first + i * step) % kinds
 		out.append({"id": "g%d" % int(group["id"]), "mat": int(group["mats"][k / HOUSES_PER_ATLAS]), "house": k % HOUSES_PER_ATLAS,
-				"x": -width / 2.0 + seg * (float(i) + 0.5), "sx": seg / house_w, "bucket": (first_id + i * 7) % ID_BUCKETS})
+				"x": -width / 2.0 + seg * (float(i) + 0.5), "sx": seg / house_w, "bucket": (first_id + i * light_step) % ID_BUCKETS})
 	return out
 
 
