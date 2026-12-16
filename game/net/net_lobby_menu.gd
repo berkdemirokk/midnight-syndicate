@@ -316,14 +316,14 @@ func _on_race_starting(info: Dictionary) -> void:
 		_session.call_deferred("close")
 		_status.text = I18n.t("net.not_in_race")
 		_ready_on = false
-		_refresh_buttons()
+		_refresh_buttons.call_deferred()
 		return
 	var track: String = str(info.get("track", ""))
 	if not NetConfig.track_usable(track):
 		_session.call_deferred("close")  ## leaves the race (bye) instead of racing another road
 		_status.text = I18n.t("net.track_missing") % track
 		_ready_on = false
-		_refresh_buttons()
+		_refresh_buttons.call_deferred()
 		return
 	var cfg := RaceConfig.new()
 	cfg.net_hold_grid = true
@@ -337,4 +337,6 @@ func _on_race_starting(info: Dictionary) -> void:
 
 
 func _enter_race(cfg: RaceConfig) -> void:
+	if _session.role != NetSession.ROLE_CLIENT or _session.race_info.is_empty():
+		return  # Disconnect and START can arrive in the same poll.
 	Router.goto(RACE_SCENE, {"config": cfg})

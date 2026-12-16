@@ -34,6 +34,9 @@ func _bind(scene: RaceScene) -> void:
 	_scene = scene
 	_session = NetSession.get_or_create(get_tree())
 	if _session.role != NetSession.ROLE_CLIENT:
+		# A disconnect during the scene change precedes our signal subscription.
+		if _session.last_message != "":
+			_on_lost(_session.last_message)
 		return
 	_session.snapshot_received.connect(_on_snapshot)
 	_session.peer_left.connect(_on_peer_left)
@@ -48,7 +51,7 @@ func _bind(scene: RaceScene) -> void:
 
 
 func _on_start(info: Dictionary) -> void:
-	if _started or _scene == null or _scene.track == null or _scene.player == null:
+	if _done or _started or _scene == null or _scene.track == null or _scene.player == null:
 		return
 	_started = true
 	var grid: Dictionary = info.get("grid", {})
@@ -289,7 +292,11 @@ func _leave_session() -> void:
 
 
 func _go_menu() -> void:
-	Router.goto(MENU_SCENE)
+	# Router ignores goto while the grid is fading in.
+	while is_inside_tree() and Router._busy:
+		await get_tree().process_frame
+	if is_inside_tree():
+		Router.goto(MENU_SCENE)
 
 
 func _exit_tree() -> void:

@@ -32,6 +32,23 @@ func test_lost_link_is_still_reported() -> void:
 	s.free()
 
 
+func test_link_lost_while_loading_releases_the_grid() -> void:
+	var session := NetSession.get_or_create(tree)
+	session.role = NetSession.ROLE_CLIENT
+	session._on_disconnect(null)
+	var scene := RaceScene.new()
+	scene.config_used = RaceConfig.new()
+	scene.config_used.net_hold_grid = true
+	var world := Node3D.new()
+	add(world)
+	var glue := NetRaceGlue.attach(scene, world)
+	check(glue._done and not glue._started, "a lost session cannot wait on a server countdown")
+	check(session.last_message == NetSession.LOST_MESSAGE, "the menu keeps the cause of the disconnect")
+	glue.free()  # Do not route the test runner to the main menu.
+	scene.free()
+	await cleanup([world, session])
+
+
 func test_hello_deadline() -> void:
 	check(not NetSession.hello_overdue(10.0, 10.0 + NetConfig.HELLO_DEADLINE_S), "a hello exactly at the deadline is in time")
 	check(NetSession.hello_overdue(10.0, 10.0 + NetConfig.HELLO_DEADLINE_S + 0.1), "a hello past the deadline is overdue")

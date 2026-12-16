@@ -272,6 +272,19 @@ func _free_lobby(menu: NetLobbyMenu) -> void:
 	await cleanup([menu, session])
 
 
+func test_refused_grid_reopens_lobby_controls() -> void:
+	var menu: NetLobbyMenu = _lobby()
+	for info: Dictionary in [{"resume": true}, {"track": "missing_test_track"}]:
+		menu._session.role = NetSession.ROLE_CLIENT
+		menu._session.my_pid = 1
+		menu._refresh_buttons()
+		menu._session._client_message(NetProtocol.MSG_START, info)
+		await frames(2)
+		check(menu._session.role == NetSession.ROLE_NONE, "refused start frees the session")
+		check(menu._address.editable and not menu._ready_btn.visible, "refused start restores join controls")
+	await _free_lobby(menu)
+
+
 func test_lobby_rejects_invalid_endpoints_before_opening_sockets() -> void:
 	var menu: NetLobbyMenu = _lobby()
 	menu._port.text = "65536"
