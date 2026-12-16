@@ -373,6 +373,9 @@ func test_every_car_one_shot_is_preloaded() -> void:
 	var rx := RegEx.create_from_string("_one_shot[(]&\"([a-z_]+)\"")
 	for m: RegExMatch in rx.search_all(src):
 		check(CarAudio.ONE_SHOTS.has(StringName(m.get_string(1))), "one-shot %s is not in CarAudio.ONE_SHOTS" % m.get_string(1))
+	# The exhaust variant is selected at runtime and cannot match the literal call above.
+	for i: int in range(1, 4):
+		check(CarAudio.ONE_SHOTS.has(StringName("backfire_%d" % i)), "cold backfire variant %d" % i)
 	for id: StringName in CarAudio.ONE_SHOTS:
 		check(AudioLib.get_stream(id) != null, "one-shot %s does not load" % id)
 	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("CarAudio.ONE_SHOTS"), "race build does not preload the one-shots")

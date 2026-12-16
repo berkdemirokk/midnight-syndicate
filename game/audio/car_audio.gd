@@ -67,7 +67,8 @@ const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifti
 const LOAD_TILT_OFF := 0.6
 ## Every one-shot this script plays; RaceScene loads them before the race so the first nitro, shift or hit does not read a
 ## WAV on the main thread mid-race (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2c).
-const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"shift_crack", &"impact_heavy", &"impact_light"]
+const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"shift_crack",
+	&"impact_heavy", &"impact_light", &"backfire_1", &"backfire_2", &"backfire_3"]
 const SHIFT_CRACK_DB := -1.0  ## dry exhaust crack on a hard upshift at high revs (throttle and rpm above the limits below)
 const SHIFT_CRACK_THROTTLE := 0.7
 const SHIFT_CRACK_RPM := 0.6

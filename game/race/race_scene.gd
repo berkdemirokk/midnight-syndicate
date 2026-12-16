@@ -1537,7 +1537,7 @@ func _night_pano_path() -> String:
 ## Loads the music GO will start (and the chase track when police can join) and the car one-shots behind the card, not
 ## in the racing frames (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2b).
 func _preload_audio() -> void:
-	for id: StringName in [&"countdown_beep", &"countdown_go"]:
+	for id: StringName in [&"countdown_beep", &"countdown_go", &"ui_confirm", &"cash_tick", &"race_finish_sting"]:
 		AudioLib.get_stream(id)
 	var mp: MusicPlayer = MusicPlayer.get_instance()
 	if mp != null:
