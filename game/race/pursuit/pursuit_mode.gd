@@ -353,9 +353,15 @@ func _gap_clear(dist: float, left: bool) -> bool:
 func _approach_cost(dist: float) -> float:
 	var s := _player_s + dist
 	var turn := 0.0
+	var span := _track.get_road_span(s)
+	var inset := 0.0
 	for offset: float in [-40.0, -20.0, 0.0, 20.0]:
 		turn += absf(_track.get_curvature(s + offset))
-	return turn + 1.0 / dist
+		var nearby := _track.get_road_span(s + offset)
+		inset = maxf(inset, maxf(nearby.x - span.x, span.y - nearby.y))
+	# Either side may be needed. Prefer an opening drivers can line up with before the kerb widens.
+	var room := Roadblock.OPEN_LANE_M * 0.5 - Roadblock.EDGE_MARGIN_M
+	return turn + 1.0 / dist + maxf(0.0, inset - room) / ROADBLOCK_CLEARANCE_M
 
 
 ## Places barriers ahead of the player. Only meaningful at heat 3+ (PursuitState.can_request_roadblock is the gate

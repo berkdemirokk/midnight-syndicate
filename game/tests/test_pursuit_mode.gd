@@ -353,6 +353,23 @@ func test_roadblock_waits_for_a_clear_side() -> void:
 	PursuitMode.ENABLED = was
 
 
+class FlaredRoad extends Track:
+	func get_road_span(offset: float) -> Vector2:
+		return Vector2(-7.0, 7.0) if offset >= 185.0 else Vector2(-5.0, 5.0)
+
+
+func test_roadblock_prefers_a_lane_reachable_before_the_flare() -> void:
+	var pm := PursuitMode.new()
+	var track := FlaredRoad.new()
+	pm._track = track
+	pm._player_s = 0.0
+	check(pm._approach_cost(150.0) < pm._approach_cost(200.0), "far gap starts outside the approach")
+	pm._player_s = 100.0
+	check(pm._approach_cost(200.0) < pm._approach_cost(150.0), "retain the longer run-up on a uniform road")
+	pm.free()
+	track.free()
+
+
 func test_roadblock_placement_is_safe() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
