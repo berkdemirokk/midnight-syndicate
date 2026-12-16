@@ -181,8 +181,6 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Phones load the car through show_car only after the studio draws. Avoid overlapping mesh and shader work.
 func _build_stage_later() -> void:
 	_stage_pending = true
-	var car_path: String = CarCatalog.scene_path(CarCatalog.race_car_id())
-	var threaded: bool = not MSTheme.phone and ResourceLoader.load_threaded_request(car_path) == OK
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
@@ -192,11 +190,9 @@ func _build_stage_later() -> void:
 	_build_stage(true)
 	_fit_car_gap()
 	await get_tree().process_frame
-	while threaded and is_inside_tree() and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await get_tree().process_frame
-	# Take the loaded scene: a threaded load nobody takes stays pinned by the loader for the whole session, one more car
-	# scene (meshes and textures) for every car the showroom has shown. show_car() finds it in the cache while this holds it.
-	var _car_scene: Resource = ResourceLoader.load_threaded_get(car_path) if threaded and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_LOADED else null
+	if not MSTheme.phone and is_inside_tree():
+		# Router outlives this menu and consumes the request even if the player leaves.
+		await Router.warm([CarCatalog.scene_path(CarCatalog.race_car_id())], 0.0)
 	if not is_inside_tree() or stage == null:
 		return
 	stage.call("show_car", CarCatalog.race_car_id())

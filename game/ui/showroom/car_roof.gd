@@ -76,10 +76,9 @@ static func _calm_paint(car: Node, car_id: String) -> void:
 				m.metallic_specular = float(c["specular"])
 
 
-static var _tuned: Dictionary = {}  ## source material -> showroom copy
-
-
 static func _tune_surfaces(car: Node) -> void:
+	# Only this car shares the copies. Its mesh overrides own them after this pass.
+	var tuned: Dictionary = {}
 	for n: Node in car.find_children("*", "MeshInstance3D", true, false):
 		var mi: MeshInstance3D = n as MeshInstance3D
 		if mi.mesh == null or mi.is_in_group("showroom_tuned"):
@@ -89,7 +88,7 @@ static func _tune_surfaces(car: Node) -> void:
 			if m == null or not ["M_Carbon", "M_Glass", "M_LightFront"].has(m.resource_name):
 				continue
 			var key: int = m.get_instance_id()
-			if not _tuned.has(key):
+			if not tuned.has(key):
 				var t: StandardMaterial3D = m.duplicate() as StandardMaterial3D
 				if m.resource_name == "M_LightFront":
 					t.emission_energy_multiplier = LAMP_CAP
@@ -101,8 +100,8 @@ static func _tune_surfaces(car: Node) -> void:
 				else:
 					t.metallic_specular = GLASS_SPECULAR
 					t.roughness = maxf(t.roughness, GLASS_ROUGHNESS)
-				_tuned[key] = t
-			mi.set_surface_override_material(s, _tuned[key])
+				tuned[key] = t
+			mi.set_surface_override_material(s, tuned[key])
 		mi.add_to_group("showroom_tuned")
 
 

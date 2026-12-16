@@ -57,3 +57,19 @@ func test_orbit_distance_jump_and_free_flag() -> void:
 	check(o.go_preset("side") and not o.is_free, "a preset re-seats the orbit")
 	o.nudge(0.1, 0.0)
 	check(o.is_free, "an orbit nudge frees it")
+
+
+func test_showroom_copies_are_shared_only_while_car_is_alive() -> void:
+	var car := Node3D.new()
+	var glass := StandardMaterial3D.new()
+	glass.resource_name = "M_Glass"
+	for i in 2:
+		var panel := MeshInstance3D.new()
+		panel.mesh = BoxMesh.new()
+		panel.set_surface_override_material(0, glass)
+		car.add_child(panel)
+	ROOF._tune_surfaces(car)
+	var copy: WeakRef = weakref(car.get_child(0).get_surface_override_material(0))
+	check(copy.get_ref() != glass and copy.get_ref() == car.get_child(1).get_surface_override_material(0), "same car shares one showroom copy")
+	car.free()
+	check(copy.get_ref() == null, "removed car must release its tuned material")
