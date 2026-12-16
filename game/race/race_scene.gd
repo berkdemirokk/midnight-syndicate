@@ -1288,6 +1288,8 @@ func _setup_player_driver() -> void:
 		_default_nitro_gap = player_ai.nitro_min_gap_ms
 		_default_nitro_curvature = player_ai.nitro_max_curvature
 		return
+	if config_used.traffic_enabled and not config_used.net_hold_grid:
+		_align_player_grid()
 	var pd := PlayerDriver.new()
 	pd.name = "PlayerDriver"
 	player.add_child(pd)
@@ -1298,6 +1300,23 @@ func _setup_player_driver() -> void:
 		hud.add_child(_touch)
 		(_touch as TouchControls).bind(pd)
 		(_touch as TouchControls).pause_pressed.connect(_on_touch_pause)
+
+
+## On a curved grid a tangent can point out of the starting column into oncoming traffic.
+## Aim one grid row beyond the stripe so both launch timings clear it. Never steer after GO.
+func _align_player_grid() -> void:
+	var origin := player.global_position
+	var lat := track.get_lateral_offset(origin)
+	var exit_s := track.get_finish_s() + 15.0
+	var right := track.get_tangent_at(exit_s).cross(Vector3.UP).normalized()
+	var along := track.get_point_at(exit_s) + right * lat - origin
+	along.y = 0.0
+	var forward := -player.global_basis.z
+	# Keep the authored heading for a straight, an inward drift or a sharp corner.
+	if lat * along.dot(player.global_basis.x) >= 0.0 or forward.angle_to(along) > deg_to_rad(5.0):
+		return
+	player.global_basis = Basis.looking_at(along)
+	player.reset_physics_interpolation()
 
 
 ## Gap audit row 15: close rival passes at speed whoosh and give a buzz (race/near_miss.gd).
