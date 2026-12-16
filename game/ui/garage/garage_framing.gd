@@ -151,7 +151,7 @@ func solve(yaw: float, pitch: float, axis: String, want: float, d0: float, sh0: 
 ## Fits one preset view: tries its yaws and keeps the one that reaches the view's aim best. Returns the pose (yaw, pitch,
 ## fov), the distance, the centring shift, the box's two axis fills and `limited` (the aim was not reachable inside CAP_OTHER
 ## with this car's proportions on this rect, so the view stopped at the cap).
-func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -> Dictionary:
+func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0, inspecting: bool = false) -> Dictionary:
 	var spec: Dictionary = VIEW_FIT[view]
 	var axis: String = spec["axis"]
 	var want: float = spec["want"]
@@ -175,7 +175,7 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 				best_score = score
 				best = {"yaw": yaw, "pitch": pitch, "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z), "axis_fill": a, "limited": a < float(spec["lo"]) - 0.005}
 				# A wide phone can lose another 5% to safe edges outside the HUD panels.
-			var target_min: float = 0.80 if view == "overview" else float(spec["lo"])
+			var target_min: float = 0.80 if view == "overview" and not inspecting else float(spec["lo"])
 			if a >= target_min and axis_fill(r, "h" if axis == "w" else "w") <= CAP_OTHER + 0.01:  # the yaws run from the 3/4 view towards the side: the first one that is wide enough wins, not the flattest
 					break
 		if not best.is_empty():

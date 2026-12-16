@@ -453,17 +453,18 @@ func _build_foreground() -> void:
 	bar.offset_right = -exr
 	bar.offset_top = ey
 	bar.custom_minimum_size = Vector2(0.0, MSTheme.button_h())
-	bar.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	bar.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_XS if MSTheme.phone else MSTheme.SP_M))
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(bar)
 	_intro_items.append(bar)
-	var logo := Logotype.new(0.5 if not MSTheme.phone else 0.58, false)
+	var logo := Logotype.new(0.5 if not MSTheme.phone else 0.44, false)
 	logo.name = "Logo"
 	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(logo)
 	var gap0 := Control.new()
 	gap0.custom_minimum_size = Vector2(MSTheme.px(MSTheme.SP_L), 0.0)
 	gap0.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap0.visible = not MSTheme.phone
 	bar.add_child(gap0)
 	var cities: Button = _link(bar, "menu.cities", _on_cities)
 	cities.name = "Cities"
@@ -486,8 +487,8 @@ func _build_foreground() -> void:
 	var pstrip := PanelContainer.new()
 	pstrip.name = "ProfileStrip"
 	var psb: StyleBoxFlat = MSTheme.box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
-	psb.content_margin_left = MSTheme.px(22)
-	psb.content_margin_right = MSTheme.px(22)
+	psb.content_margin_left = MSTheme.px(8 if MSTheme.phone else 22)
+	psb.content_margin_right = MSTheme.px(8 if MSTheme.phone else 22)
 	psb.content_margin_top = MSTheme.px(6)
 	psb.content_margin_bottom = MSTheme.px(6)
 	pstrip.add_theme_stylebox_override("panel", psb)

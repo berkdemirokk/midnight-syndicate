@@ -914,7 +914,7 @@ func _fit_orbit() -> void:
 	_rect_key = _framing.rect
 	var held: Rect2 = _rect_eased
 	for view: String in GarageOrbit.PRESETS:
-		var fit: Dictionary = _framing.fit_view(view, _turn_angle, orbit.max_dist)
+		var fit: Dictionary = _framing.fit_view(view, _turn_angle, orbit.max_dist, 6.0, _hud != null and _hud.get_screen() == "inspect")
 		orbit.view_pose[view] = {"yaw": fit["yaw"], "pitch": fit["pitch"], "fov": fit["fov"]}
 		orbit.view_dist[view] = clampf(float(fit["dist"]), orbit.min_dist, orbit.max_dist)
 		_view_shift[view] = fit["shift"]
