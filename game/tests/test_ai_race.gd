@@ -401,6 +401,22 @@ func test_wrong_way_signal() -> void:
 
 
 ## Both reset candidates are occupied: no unchecked teleport, and retry succeeds once clear.
+func test_sideways_recovery_keeps_the_car_on_the_road() -> void:
+	var track: Track = TestTrack.build()
+	add(track)
+	var car := _make_car(1.0, 0.0)
+	var driver := car.get_node("AIDriver") as AIDriver
+	driver.setup(track)
+	_place(track, car, 70.0)
+	driver._anchor_s = 70.0
+	driver._last_s = 70.0
+	driver._reverse_start = car.global_position + car.global_basis.x * 3.0
+	var before := car.global_position
+	driver._tick_reverse(driver.reverse_time)
+	check(driver.reset_count == 0 and car.global_position == before, "lateral clearance with an open exit needs no reset")
+	await cleanup([car, track])
+
+
 func test_reset_never_teleports_into_occupied_candidate() -> void:
 	var track: Track = TestTrack.build()
 	add(track)
@@ -420,6 +436,8 @@ func test_reset_never_teleports_into_occupied_candidate() -> void:
 	var before: Vector3 = car.global_position
 	check(not driver._reset_to_line(), "all candidates occupied: refuse reset")
 	check(car.global_position.distance_to(before) < 0.01, "no teleport to occupied spot")
+	_place(track, blocker_b, 90.0 + driver.reset_clear_m + 1.0)
+	check(not driver._reset_to_line(), "clear spot with obstructed exit is unsafe")
 	_place(track, blocker_b, 160.0)
 	check(driver._reset_to_line(), "last candidate is now clear")
 	check(absf(_wrap(track.get_progress(car.global_position) - 90.0, track.length)) < 1.0, "reset to checked second candidate")

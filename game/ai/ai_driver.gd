@@ -282,6 +282,7 @@ var _crawl_t: float = 0.0  ## s since the car was last crawl_m away from _crawl_
 var _crawl_origin: Vector3 = Vector3.INF
 var _rolling_out: bool = false  ## a reverse recovery just ended and the car still rolls backward: the stuck clock waits for it to stop
 var _anchor_s: float = -1.0  ## track progress at the last forward gain (or at recovery start)
+var _reverse_start: Vector3
 var _shift: float = 0.0
 var _last_s: float = -1.0
 var _last_stuck_s: float = -1.0e9  ## lap offset of the previous stuck event (repeat detection)
@@ -504,6 +505,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_last_stuck_s = s
 		_mode = Mode.REVERSE
+		_reverse_start = pos
 		_mode_t = 0.0
 		_anchor_s = s
 		_tick_reverse(delta)
@@ -870,10 +872,13 @@ func _tick_reverse(delta: float) -> void:
 	inp.nitro = false
 	if _mode_t < reverse_time:
 		return
-	# Free only if it gained progress since the recovery started and faces along the line.
-	var s: float = _track.get_progress(_car.global_position, _last_s)
-	# Reversing moves the car back along the line, so the test is distance moved, not forward progress.
-	var free: bool = absf(_wrap_signed(s - _anchor_s)) >= stuck_progress_m and _heading_error_deg(s) <= reset_yaw_deg
+	var s := line_s
+	# Backing off a rail can move the car across the road without changing lap progress.
+	var moved := _car.global_position - _reverse_start
+	var clear := absf(_wrap_signed(s - _anchor_s)) >= stuck_progress_m
+	if not clear and Vector2(moved.x, moved.z).length() >= stuck_progress_m:
+		clear = _reset_exit_free(s)
+	var free: bool = clear and _heading_error_deg(s) <= reset_yaw_deg
 	# Still swinging the nose round while it backs out (moving, steering toward the line): give it until reverse_max_s before the teleport.
 	if not free and _mode_t < reverse_max_s and absf(_car.forward_speed) > REVERSE_MOVING_MS and absf(_wrap_signed(s - _anchor_s)) < REVERSE_GIVE_UP_M:
 		return
@@ -911,7 +916,7 @@ func _reset_to_line() -> bool:
 	var s: float = s0 + reset_advance_m
 	var found: bool = false
 	for k: int in range(maxi(reset_probe_tries, 0) + 1):
-		if _spot_free(_track.get_point_at(s)):
+		if _reset_exit_free(s):
 			found = true
 			break
 		s += reset_probe_step_m
@@ -930,6 +935,17 @@ func _reset_to_line() -> bool:
 	reset_count += 1
 	_last_s = s
 	_lane_f = NAN
+	return true
+
+
+func _reset_exit_free(s: float) -> bool:
+	for offset: float in [0.0, reset_clear_m]:
+		var at_s := s + offset
+		var edges := _lane_limits(fposmod(at_s, _track.length))
+		if edges.x > 0.0 or edges.y < 0.0 or not _spot_free(_track.get_point_at(at_s)):
+			return false
+		if is_instance_valid(roadblock) and absf(_wrap_signed(roadblock.progress - at_s)) < reset_clear_m:
+			return false
 	return true
 
 
@@ -1207,8 +1223,13 @@ func _inside_side() -> int:
 ## A pass to this side may start: the target offset keeps kerb_margin from the kerb, and the side is free for
 ## the whole manoeuvre. (The bend check is in _update_shift: no pass while the zone ahead is a bend at shift_stop_curvature or tighter.)
 func _side_passable(side: int, anchor: float, blocker: Node3D) -> bool:
-	if absf(anchor + float(side) * overtake_shift) > _track.width * 0.5 - kerb_margin:
+	var target := anchor + float(side) * overtake_shift
+	if absf(target) > _track.width * 0.5 - kerb_margin:
 		return false
+	if _last_s >= 0.0 and _car.forward_speed < crawl_pass_ms:
+		var exit := _track.get_kerb_span(_last_s + side_long_range)
+		if target < exit.x + kerb_margin or target > exit.y - kerb_margin:
+			return false
 	return _side_free(side, anchor, blocker)
 
 
