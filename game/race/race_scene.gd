@@ -263,13 +263,8 @@ func _car_files() -> Array:
 	var files: Array = [config_used.car_scene, FX_CAR_SCENE]
 	files.append_array(CAR_SHARED_FILES)
 	var opponents: int = 0 if config_used.net_hold_grid else clampi(config_used.opponent_count, 0, MAX_OPPONENTS)
-	if config_used.rival_mix:
-		for r: Dictionary in CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, CarCatalog.race_car_id()):
-			files.append(str(r["scene"]))
-	if not config_used.boss_rival_key.is_empty():
-		var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id)
-		if not boss.is_empty():
-			files.append(CarCatalog.scene_path(str(boss["car"])))
+	for rival: Dictionary in grid_models(config_used, opponents):
+		files.append(rival["scene"])
 	files.append(_night_pano_path() if (tod.is_night() or config_used.time_of_day == "sunset") else STREET_PANO_DAY)
 	return files
 
@@ -958,27 +953,52 @@ static func rival_spec(spec: CarSpec) -> CarSpec:
 	return out
 
 
+## Reserve the actual driver's car and the leader before filling the other seats.
+static func grid_models(cfg: RaceConfig, count: int) -> Array[Dictionary]:
+	var grid: Array[Dictionary] = []
+	if count <= 0:
+		return grid
+	var player_id := CarCatalog.race_car_id()
+	for entry: Dictionary in CarCatalog.cars:
+		if CarCatalog.scene_path(entry["id"]) == cfg.car_scene:
+			player_id = entry["id"]
+			break
+	var classes := cfg.rival_class
+	if classes.is_empty() and player_id == CarCatalog.STARTER:
+		classes = "street,muscle"
+	var seed_value := hash(cfg.event_id)
+	var planned := CarCatalog.rival_models(count, seed_value, classes, player_id)
+	var ids: Array[String] = []
+	for option: Dictionary in planned + CarCatalog.rival_models(5, seed_value, "", player_id):
+		var id: String = option["id"]
+		if id != player_id and not ids.has(id):
+			ids.append(id)
+	for id: String in CarCatalog.available_ids():
+		if id != player_id and not ids.has(id):
+			ids.append(id)
+	if not cfg.boss_rival_key.is_empty():
+		var boss := DistrictCatalog.boss_setup(cfg.event_id)
+		if not boss.is_empty():
+			var leader: String = boss["car"]
+			if not ids.has(leader):
+				leader = ids[0]
+			ids.erase(leader)
+			grid.append({"id": leader, "scene": CarCatalog.scene_path(leader), "spec": CarCatalog.spec_path(leader), "tune": boss["tune"]})
+	if cfg.rival_mix:
+		var seat := grid.size()
+		for i: int in range(seat, count):
+			var id := ids[(i - seat) % ids.size()]
+			grid.append({"id": id, "scene": CarCatalog.scene_path(id), "spec": CarCatalog.spec_path(id), "pace": planned[i]["spec"]})
+	return grid
+
+
 func _spawn_cars() -> void:
 	var spec: CarSpec = load(config_used.car_spec_path) as CarSpec
 	cars.clear()
 	_car_paint.clear()
 	_names = PackedStringArray()
 	var opponents: int = 0 if config_used.net_hold_grid else clampi(config_used.opponent_count, 0, MAX_OPPONENTS)  ## net: remote players are spawned by NetRaceGlue
-	var rivals: Array[Dictionary] = []
-	if config_used.rival_mix:
-		# A loaner or showcase can differ from the selected garage car. Exclude the car on the grid.
-		var grid_id: String = CarCatalog.race_car_id()
-		for entry: Dictionary in CarCatalog.cars:
-			var id: String = str(entry["id"])
-			if CarCatalog.scene_path(id) == config_used.car_scene:
-				grid_id = id
-				break
-		var pool := config_used.rival_class
-		# Open grids use the first chapter's classes with the stock starter.
-		if pool.is_empty() and grid_id == CarCatalog.STARTER:
-			pool = "street,muscle"
-		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), pool, grid_id)
-	var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id) if not config_used.boss_rival_key.is_empty() else {}
+	var rivals := grid_models(config_used, opponents)
 	var worn: Array[Color] = [_player_paint()]
 	for i: int in opponents:
 		var r_scene: String = config_used.car_scene
@@ -988,18 +1008,18 @@ func _spawn_cars() -> void:
 			if loaded != null:
 				r_scene = str(rivals[i]["scene"])
 				r_spec = loaded
-		if i == 0 and not boss.is_empty():
-			# District leader (seat 0, see _opponent_name): their own car with every part at the district's tune level.
-			var b_spec: CarSpec = load(CarCatalog.spec_path(str(boss["car"]))) as CarSpec
-			if b_spec != null:
-				var lv: int = int(boss["tune"])
-				r_scene = CarCatalog.scene_path(str(boss["car"]))
-				r_spec = GarageStats.tuned_spec(b_spec, {"engine": lv, "tires": lv, "nitro": lv, "weight": lv})
+				if rivals[i].has("tune"):
+					var lv: int = rivals[i]["tune"]
+					r_spec = GarageStats.tuned_spec(loaded, {"engine": lv, "tires": lv, "nitro": lv, "weight": lv})
+				elif rivals[i]["pace"] != rivals[i]["spec"]:
+					# A wider selection must not put a full-power hypercar in the starter field.
+					var pace := load(rivals[i]["pace"]) as CarSpec
+					r_spec = loaded.duplicate() as CarSpec
+					r_spec.top_speed_kmh = pace.top_speed_kmh
+					r_spec.engine_force = pace.engine_force * loaded.mass_kg / pace.mass_kg
 		var r_paint: Color = config_used.opponent_paint(i)
 		if i < rivals.size():
 			r_paint = BrandPaint.apart(BrandPaint.maker_paint(str(rivals[i]["id"]), r_paint), worn)  # rivals wear their maker's colours
-		if i == 0 and not boss.is_empty():
-			r_paint = BrandPaint.maker_paint(str(boss["car"]), r_paint)
 		worn.append(r_paint)
 		var car: ArcadeCar = CarFactory.create(r_scene, rival_spec(r_spec), r_paint)
 		_car_paint[car] = r_paint

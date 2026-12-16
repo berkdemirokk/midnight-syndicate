@@ -153,6 +153,7 @@ func _run() -> void:
 		data["races"] = await _sim_soak()
 		data["flags"] = _flags(data["races"])
 	_write(data)
+	await MusicPlayer.release_if_active()
 	get_tree().quit(0)
 
 
@@ -212,6 +213,17 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	add_child(scene)
 	await get_tree().process_frame
 	_scene = scene  # warm-up already runs from add_child; only the instantiate hitch frame stays "load"
+	# Spread builds can outlast the fixed settling period.
+	for frame: int in 600:
+		if scene.race != null and scene.player != null:
+			break
+		await get_tree().physics_frame
+	if scene.race == null or scene.player == null:
+		push_error("Soak: race did not build")
+		scene.queue_free()
+		get_tree().quit(2)
+		await tree_exiting
+		return {}
 	_hook_cars(scene)
 	_update_phase()
 	for i: int in SETTLE_FRAMES - 1:

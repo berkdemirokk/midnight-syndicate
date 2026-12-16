@@ -130,7 +130,7 @@ const BAND_FADE_X: float = 110.0  ## a corner band fades out over this much towa
 const BAND_FADE_Y: float = 18.0
 const STRIP_PLATE_PAD: float = 14.0  ## the top centre plate runs this far past the lap strip
 const POOL_ALPHA: float = 0.2  ## darkest point of a pool (a radial gradient, nothing at the rim)
-const BANK_FLASH_S: float = 1.6
+const BANK_FLASH_S: float = 1.2
 const CALLOUT_GAP_S: float = 2.0
 const NEAR_MISS_WAIT_S: float = 0.25
 const RUN_IN_M: float = 300.0  ## the race calls out its last stretch, this far from the flag
@@ -161,8 +161,9 @@ const PLATE_PAD: float = 14.0  ## frame margin allowance (TouchControls places t
 const PHONE_HUD_SCALE: float = 1.4  ## 22 px labels are 30.8 px on an iPhone at the 1080 px base, over the type floor
 const POP_Y_K: float = 0.92  ## popups stack upward from this share of the frame height: bottom centre, under the car
 const POP_GAP_PX: float = 6.0
-const CALLOUT_Y_K: float = 0.29  ## call-outs sit in the free band above the car and under the progress bar: centred on this share of the frame height (24 to 34 %)
-const CALLOUT_SCALE: float = 1.1  ## a call-out is read at a glance
+const CALLOUT_Y_K: float = 0.215  ## under the track caption, above the road
+const CALLOUT_CLEAR_Y_K: float = 0.135  ## caption has faded
+const CALLOUT_SCALE: float = 0.9
 const POP_IN_S: float = 0.2  ## a popup slides up and fades in over this long
 const POP_SLIDE_PX: float = 16.0
 const OUT_SHOW_S: float = 2.5  ## elimination: the "out" line stays this long after a car leaves the race
@@ -824,6 +825,8 @@ func bind(car: ArcadeCar, race: RaceManager, track: Node3D = null) -> void:
 	_last_progress = 0.0
 	_run_in = false
 	_reset_countdown()
+	_clear_notices()
+	_slip_fill = 0.0
 	if car != null:
 		_connect(car.drift_started, _on_drift_started)
 		_connect(car.drift_ended, _on_drift_ended)
@@ -1108,7 +1111,9 @@ func _refresh_race() -> void:
 	var lap: int = _race.get_lap(_car)
 	var laps_total: int = maxi(_race.total_laps, 1)
 	var lap_p: float = _race.get_lap_progress(_car)
-	_strip_p = fposmod(lap_p, 1.0)
+	# Crossing the last gate wraps the track coordinate while the race waits for the other cars.
+	var crossed: bool = _frozen_clock_s >= 0.0 and _race.mode == RaceConfig.MODE_RACE
+	_strip_p = 1.0 if crossed else fposmod(lap_p, 1.0)
 	var timed: bool = _race.mode == RaceConfig.MODE_DRIFT
 	var lap_changed: bool = _int_changed("lap", lap)
 	var laps_changed: bool = _int_changed("laps_total", laps_total)
@@ -1120,7 +1125,7 @@ func _refresh_race() -> void:
 			UiSounds.confirm()
 	if not _run_in and not timed and lap == laps_total and _race.state == RaceManager.State.RACING and _track != null:
 		_run_in = (1.0 - _strip_p) * float(_track.get("length")) <= RUN_IN_M and _call_out(I18n.t("hud.run_in") % int(RUN_IN_M))
-	var pct: int = clampi(roundi((float(lap - 1) + lap_p) / float(laps_total) * 100.0), 0, 100)
+	var pct: int = 100 if crossed else clampi(roundi((float(lap - 1) + lap_p) / float(laps_total) * 100.0), 0, 100)
 	var clock_s: float = _race.race_time
 	if _frozen_clock_s >= 0.0:
 		clock_s = _frozen_clock_s
@@ -1218,7 +1223,7 @@ func show_moment(text: String) -> void:
 	if _drift_label.visible or _fin_on:
 		return
 	_near_miss_t = 0.0
-	_flash_bank(text)
+	_flash_bank(text, MSTheme.PEARL, false, true, true)
 
 
 ## Flashes a race moment on the banked-drift line. Never over a running drift score or within CALLOUT_GAP_S of the last flash.
@@ -1494,10 +1499,16 @@ func _on_launch_rated(perfect: bool) -> void:
 		_flash_bank(I18n.t("hud.perfect_start"))
 
 
-func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, centre: bool = true) -> void:
+func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, centre: bool = true, moment: bool = false) -> void:
+	if _fin_on:
+		return
 	_callout_t = CALLOUT_GAP_S
 	# Pick once so a pass notice never jumps as the track caption fades.
-	_callout_y = 0.165 if place and _cap_a <= 0.0 and not _mode_label.visible else CALLOUT_Y_K
+	_callout_y = CALLOUT_Y_K
+	if _mode_label.visible:
+		_callout_y = 0.29
+	elif (place or moment) and _cap_a <= 0.0:
+		_callout_y = CALLOUT_CLEAR_Y_K
 	_bank_place = place
 	_bank_centre = centre
 	_bank_label.color = col
@@ -1512,6 +1523,22 @@ func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, 
 	_bank_tw.tween_property(_bank_label, "modulate", Color.WHITE, BANK_FLASH_S * 0.15)
 	_bank_tw.tween_interval(BANK_FLASH_S * 0.60)
 	_bank_tw.tween_property(_bank_label, "modulate:a", 0.0, BANK_FLASH_S * 0.25)
+	_bank_tw.tween_callback(_hide_notice)
+
+
+func _hide_notice() -> void:
+	_bank_label.visible = false
+	_shown["bank_visible"] = false
+	_bank_place = false
+
+
+func _clear_notices() -> void:
+	if _bank_tw != null and _bank_tw.is_valid():
+		_bank_tw.kill()
+	_bank_tw = null
+	_near_miss_t = 0.0
+	_callout_t = 0.0
+	_hide_notice()
 
 
 func _on_countdown_tick(seconds_left: int) -> void:
@@ -1635,6 +1662,7 @@ func _player_place() -> int:
 ## Raises the finish banner (the line crossing) or, when it is already up, only corrects its place to the final one.
 func _show_finish(place: int, total_time: float) -> void:
 	if not _fin_on:
+		_clear_notices()
 		_fin_t = 0.0
 		_set_text("finish_time", _finish_time, fmt_time(total_time))
 	_fin_on = true

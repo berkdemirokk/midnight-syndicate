@@ -298,7 +298,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 						# Let the hood channels carry a broad base reflection under a narrow clear coat.
 						per_car[slot].roughness = 0.29
 						per_car[slot].clearcoat = 0.39
-						per_car[slot].clearcoat_roughness = 0.09
+						per_car[slot].clearcoat_roughness = 0.16
 					if nm == "M_Rim" and RIM_SATIN_CARS.has(car_id):
 						per_car[slot].roughness = RIM_ROUGHNESS_SATIN
 					if tail_led:  # the first lamp mesh found (LOD0) sets the row phase for every LOD of this car
@@ -337,8 +337,8 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 					mat = _build(nm, src, paint, finish, vc)
 					if canopy:
 						mat.albedo_color = Color(0.095, 0.145, 0.17, 0.50)
-						mat.roughness = 0.14
-						mat.rim = 0.85
+						mat.roughness = 0.19
+						mat.rim = 1.05
 					if lift:
 						mat.albedo_color = TRIM_LIFT
 					if sill_trim:

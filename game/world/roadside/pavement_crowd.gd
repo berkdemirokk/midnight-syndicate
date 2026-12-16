@@ -152,6 +152,7 @@ func _build(track: Track) -> void:
 	mat.set_shader_parameter("tone", look[0])
 	mat.set_shader_parameter("fill", float(look[1]))
 	mat.set_shader_parameter("lift", float(look[2]))
+	mat.set_shader_parameter("side_order", true)
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE
 	var cells: Dictionary = {}  # cell -> [transforms, card data]
@@ -162,7 +163,9 @@ func _build(track: Track) -> void:
 			cells[cell] = [[], []]
 		var b: Basis = Basis.looking_at(-(p["face"] as Vector3), Vector3.UP)  # the card's front is +Z
 		(cells[cell][0] as Array).append(inv * Transform3D(b, p["pos"]))
-		(cells[cell][1] as Array).append(Color(0.0, float(p["scale"]), _rng.randf(), 0.0))
+		# Each draw starts at instance zero. Rotate the atlas order across successive cells.
+		var person := (cell * 5 + (cells[cell][1] as Array).size() * 7) % 16
+		(cells[cell][1] as Array).append(Color(float(person) / 16.0, float(p["scale"]), _rng.randf(), 0.0))
 	var end_m: float = range_low_m if Settings.get_preset_id() == "low" else range_m
 	for cell: int in cells:
 		var xfs: Array = cells[cell][0]

@@ -14768,7 +14768,7 @@
       "texture_sizes": {},
       "material_count": 11,
       "bytes": 2678396,
-      "sha256": "eae60e34f6af7ade708c354bc430cb491ca7cd9d1fb648c14aaed93730ccca71",
+      "sha256": "7550aefb33a856a7d0b732c9376f88e53322260555cf975ff023204b944d12c4",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
@@ -14785,7 +14785,7 @@
       "texture_sizes": {},
       "material_count": 11,
       "bytes": 925388,
-      "sha256": "d5915d2d47655705ca4526c33771d833b16f32c5fe285dd08e4fc5569bbdc7c6",
+      "sha256": "735f9e7ee1b6aa56837b0ed906082e7f443d537d60db346c8008c48b08823f27",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
@@ -14802,7 +14802,7 @@
       "texture_sizes": {},
       "material_count": 6,
       "bytes": 289288,
-      "sha256": "40f6f071003f302b553fd4c5db86b83c0c30271d2e5c694fe3b5a3a0c87771de",
+      "sha256": "1fe2510afaa70067cf65f882f6d09c1a02110c7bf3b53c2b729db6e6a503ce70",
       "test_result": "pass",
       "added": "2026-12-07",
       "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
@@ -14819,7 +14819,7 @@
       "texture_sizes": {},
       "material_count": 3,
       "bytes": 120060,
-      "sha256": "61af50e1d46f34e352e515bfef1dfcae40e21259763d3f8aa3b34eae948db0e7",
+      "sha256": "c70916a18d3fb57ee4023f8bb36fa12a28d92232ae50bbcc85af50be6fde6713",
       "test_result": "pass",
       "added": "2026-11-30",
       "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). LOD3 made from the LOD2 file (make_lod3.py). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."

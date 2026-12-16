@@ -205,6 +205,43 @@ func test_roadblock_on_city_road() -> void:
 	await cleanup([city])
 
 
+func test_rivals_line_up_for_the_gap_then_resume_their_own_line() -> void:
+	var was: bool = PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var cfg: RaceConfig = _cfg(true)
+	cfg.autopilot = true
+	var scene: RaceScene = _make_scene(cfg)
+	await frames(2)
+	var pm: PursuitMode = _pursuit_of(scene)
+	pm.start()
+	pm._player_s = scene.track.length - 135.0
+	check(pm.try_roadblock(), "place a roadblock past the lap seam")
+	var block: Roadblock = pm.roadblock
+	var rivals: Array[AIDriver] = []
+	if block != null:
+		for car: ArcadeCar in scene.cars:
+			var ai: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+			if car == scene.player:
+				check(ai != null and ai.roadblock == null, "do not change the player or its autopilot")
+				continue
+			check(ai != null and ai.roadblock == block, "rival missing the active roadblock")
+			if ai == null or ai.roadblock == null:
+				continue
+			rivals.append(ai)
+			var gap: float = block.gap_lateral
+			var approach: float = fposmod(block.progress - 95.0, scene.track.length)
+			check(is_equal_approx(ai._roadblock_lane(-gap, approach), gap), "aim through the gap across the lap seam")
+			check(is_equal_approx(ai._roadblock_lane(-gap, block.progress + 4.0), gap), "stay clear of parked cars until the rear passes")
+			check(is_equal_approx(ai._roadblock_lane(-gap, block.progress + 12.0), -gap), "a rival already past the obstacle must leave its lane choice free")
+			check(is_equal_approx(ai._roadblock_lane(-gap, block.progress - 230.0), -gap), "keep normal line on a remote part of the track")
+		check(rivals.size() == 2, "both rivals must see the open lane")
+		pm._clear_roadblock()
+		for ai: AIDriver in rivals:
+			check(ai.roadblock == null, "discard the waypoint when the obstacle leaves the track")
+	await cleanup([scene])
+	PursuitMode.ENABLED = was
+
+
 func test_roadblock_guidance_tracks_the_open_lane_and_clears_at_the_line() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
@@ -269,6 +306,8 @@ func test_roadblock_checks_arriving_traffic_across_lap_seam() -> void:
 	car.placed = true
 	check(not pm._gap_clear(150.0, true), "oncoming car meets the player at the left opening")
 	check(pm._gap_clear(150.0, false), "the right opening remains available")
+	car.s = 50.0
+	check(not pm._gap_clear(150.0, true), "a car crossing the approach before arrival still blocks the merge")
 	car.s = 245.0
 	check(not pm._gap_clear(150.0, true), "an oncoming car still threatens the exit when braking for a bend")
 	car.dir = 1
@@ -668,6 +707,11 @@ func test_survive_event_reads_survived_when_the_time_is_up() -> void:
 	pm.start()
 	pm._spawn_t = INF
 	pm.top_up()
+	# A surviving player keeps racing to the line. The old barrier must go with the chase.
+	pm._player_s = scene.track.get_progress(scene.player.global_position)
+	check(pm.try_roadblock(), "place an active roadblock before the survival timer expires")
+	var old_block: Roadblock = pm.roadblock
+	var old_patrols: Array = pm._block_cars.duplicate()
 	var drv: AIDriver = pm.police[0].get_node_or_null(PursuitMode.DRIVER_NAME) as AIDriver
 	drv.enabled = false  # the car stays 75 m back: in range for a chase, too far for a bust
 	for i: int in 300:
@@ -678,6 +722,11 @@ func test_survive_event_reads_survived_when_the_time_is_up() -> void:
 	check(pm.state.total_s >= 2.0 and pm.survived(), "the survive time passed: %.2f s" % pm.state.total_s)
 	var banner: String = (pm._hud as PursuitHud)._banner.text
 	check(banner == I18n.t("pursuit.survived") % pm.escape_reward, "banner must read SURVIVED, got '%s'" % banner)
+	check(pm.roadblock == null and pm._block_cars.is_empty(), "a completed pursuit still obstructs the race")
+	await frames(2)
+	check(not is_instance_valid(old_block), "a finished chase left its barrier bodies on the track")
+	for parked: Variant in old_patrols:
+		check(not is_instance_valid(parked), "a stationary patrol stayed in the race")
 	await cleanup([scene])
 	_restore_profile(old)
 	PursuitMode.ENABLED = was

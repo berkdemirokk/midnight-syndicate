@@ -305,6 +305,7 @@ func _run() -> void:
 	print("CAREER_BOT races=%d blocked=%s districts=%s defences=%d cash=%d rep=%d level=%d errors=%d" % [_rows.size(), str(_blocked),
 		str(GameState.owned_districts()), _defences, GameState.get_cash(), GameState.get_rep(), GameState.get_level(), _err.count])
 	print("CAREER_BOT_COVERAGE events %d/%d played, unreached=%s" % [int(cov["covered"]), int(cov["total"]), str(cov["unreached"])])
+	await MusicPlayer.release_if_active()
 	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 else 1)
 
 

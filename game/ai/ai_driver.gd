@@ -264,6 +264,7 @@ var _corner_scale: float = 1.0  ## 1 = the car takes the track's corner speeds; 
 var _yaw_gain: float = 1.0 ## smoothed ratio of the yaw rate the car makes to the bicycle-model rate for its wheel angle (1 = neutral, below 1 = understeer)
 
 var _track: Track
+var roadblock: Roadblock  ## Active pursuit obstacle shared by the rival cars, never a steering override on the player.
 var _car: ArcadeCar
 var _traffic: Array[ArcadeCar] = []
 ## Ambient traffic: TrafficSystem.cars (shared array of TrafficCar). Untyped on purpose: naming TrafficCar here makes
@@ -337,6 +338,7 @@ func _init() -> void:
 
 func setup(track: Track) -> void:
 	_track = track
+	roadblock = null
 	_car = get_parent() as ArcadeCar
 	if _track == null or _car == null:
 		push_error("AIDriver needs a Track and an ArcadeCar parent")
@@ -522,6 +524,8 @@ func _physics_process(delta: float) -> void:
 		lane = _go_lat
 	else:
 		lane = lane_offset + _shift + _line_base(s, v) + _p_lane * p_lane_max + float(_mistake_side) * mistake_wide_m * _mistake_weight()
+	if is_instance_valid(roadblock):
+		lane = _roadblock_lane(lane, s)
 	lane = _clamp_lane(lane)
 	# The clamps and the lane release jump by metres in one tick; a step in the target at 200 km/h saturated the steer
 	# and the car overshot. The steering follows the lane at lane_rate_ms at most.
@@ -531,6 +535,15 @@ func _physics_process(delta: float) -> void:
 	_lane_speed = lerpf(_lane_speed, 0.0 if is_nan(lane_prev) else (lane - lane_prev) / maxf(delta, 0.0001), clampf(delta / 0.3, 0.0, 1.0))
 	_lane_cmd = lane
 	_drive(pos, s, v, lane)
+
+
+## Aim at the opening from approach to rear clearance. The usual traffic limits, steering rate
+## and braking still apply. Use this car's own progress, including across the start line.
+func _roadblock_lane(lane: float, s: float) -> float:
+	var ahead: float = _wrap_signed(roadblock.progress - s)
+	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > 200.0:
+		return lane
+	return roadblock.gap_lateral
 
 
 func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:

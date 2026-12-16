@@ -52,7 +52,7 @@ const POOL_ROAD_Y: float = -0.44  ## road level in car space (Underglow.ROAD_Y_L
 const POOL_BACK_M: float = 0.7  ## centre behind the tips
 const POOL_TINT: Color = Color(0.66, 0.82, 1.0)
 @export var pool_glow: float = 0.29  ## half of 0.58 since the night of 2026-12-14; times flame_glow: the faint wash on the road keeps the strength it had at 0.35 and a flame of 1.0
-@export var flame_glow: float = 0.6  ## HDR brightness of the jet; the core peaks near 2 times this (1.0 burned the whole jet to white)
+@export var flame_glow: float = 0.38  ## HDR brightness of the jet; the core peaks near 2 times this (1.0 burned the whole jet to white)
 ## Daylight (no headlights): additive blue on a sunlit road vanished (fx_feel day 2026-12-08, the flames read as two
 ## blue dots). By day the jet burns this much brighter; at night the HDR glow carries it.
 const DAY_GLOW_MUL: float = 1.6

@@ -630,7 +630,7 @@ func _replace_with(group: Dictionary, track: Track, root: Node3D, d: Dictionary,
 		depth = SurfaceTool.new()
 		depth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var shop_rng := RandomNumberGenerator.new()
-	shop_rng.seed = int(round(float(d["s_offset_m"]) * 10.0)) * 17 + 5
+	shop_rng.seed = int(round(float(d["s_offset_m"]) * 10.0)) * 17 + 5 + int(round(root.global_position.z * 13.0))
 	var sign_first: int = absi(int(round(float(d["s_offset_m"]) * 10.0)) * 7 + int(root.global_position.x * 3.0))  ## which houses of a frontage carry a blade sign
 	var height_vary: float = float(group.get("height_vary", HEIGHT_VARY))  ## per-group: an old market row breaks more than a tower plaza
 	var setback_max: float = float(group.get("setback", SETBACK_MAX_M))

@@ -106,6 +106,10 @@ func _quit_after_release() -> void:
 ## Stops and drops both streams before quitting. A playback still running when the tree is freed stays in the
 ## AudioServer and shows up as a leaked AudioStreamWAV at exit; it needs a couple of frames to be released.
 func release() -> void:
+	if is_instance_valid(UiSounds._inst):
+		for sound: AudioStreamPlayer in UiSounds._inst._pool:
+			sound.stop()
+			sound.stream = null
 	stop(0.0)
 	for p: AudioStreamPlayer in _players:
 		p.stop()

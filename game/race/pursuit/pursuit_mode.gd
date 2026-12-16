@@ -338,9 +338,20 @@ func _gap_clear(dist: float, left: bool) -> bool:
 		var at_arrival: float = offset + float(c.dir) * c.speed * arrival
 		# Give a driver braking into a bend time to clear the gap before an oncoming car arrives.
 		var exit_margin: float = ROADBLOCK_CLEARANCE_M + (ROADBLOCK_BRAKING_S * c.speed if c.dir < 0 else 0.0)
+		# An oncoming car can cross the approach before we reach the barriers.
+		if c.dir < 0 and offset > -dist and at_arrival < exit_margin:
+			return false
 		if at_arrival > -ROADBLOCK_CLEARANCE_M and at_arrival < exit_margin:
 			return false
 	return true
+
+
+func _approach_cost(dist: float) -> float:
+	var s := _player_s + dist
+	var turn := 0.0
+	for offset: float in [-40.0, -20.0, 0.0, 20.0]:
+		turn += absf(_track.get_curvature(s + offset))
+	return turn + 1.0 / dist
 
 
 ## Places barriers ahead of the player. Only meaningful at heat 3+ (PursuitState.can_request_roadblock is the gate
@@ -349,7 +360,10 @@ func try_roadblock() -> bool:
 	if roadblock != null or _track == null or player == null:
 		return false
 	var positions: PackedVector3Array = _car_positions()
-	for dist: float in ROADBLOCK_AHEAD_M:
+	# Prefer a straight approach with enough distance for the whole pack to merge.
+	var distances := Array(ROADBLOCK_AHEAD_M)
+	distances.sort_custom(func(a: float, b: float) -> bool: return _approach_cost(a) < _approach_cost(b))
+	for dist: float in distances:
 		var left: bool = int(_player_s / 50.0) % 2 == 1
 		if not _gap_clear(dist, left):
 			left = not left
@@ -359,15 +373,27 @@ func try_roadblock() -> bool:
 		if rb != null:
 			add_child(rb)
 			roadblock = rb
+			_guide_rivals(rb)
 			_park_block_cars(rb)
 			_roadblock_cd = ROADBLOCK_COOLDOWN_S
 			return true
 	return false
 
 
+## Rival cars can see the same opening as the player. They approach on their own lap clocks.
+func _guide_rivals(block: Roadblock) -> void:
+	for car: ArcadeCar in _cars:
+		if not is_instance_valid(car) or car == player:
+			continue
+		var driver: AIDriver = car.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+		if driver != null:
+			driver.roadblock = block
+
+
 ## Frees the roadblock and its parked patrol cars.
 func _clear_roadblock() -> void:
 	if roadblock != null:
+		_guide_rivals(null)
 		roadblock.queue_free()
 		roadblock = null
 	for c: ArcadeCar in _block_cars:
@@ -443,6 +469,9 @@ func _track_scene() -> String:
 
 func _stop_chase() -> void:
 	_active = false
+	# The race continues after an escape or survival. Inactive pursuits no longer run the distance cleanup.
+	if state.phase != PursuitState.Phase.BUSTED:
+		_clear_roadblock()
 	if _hud != null:
 		_hud.clear()
 	PursuitSiren.stop_all(police)
