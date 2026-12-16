@@ -584,6 +584,7 @@ func _race(id: String, why: String) -> Dictionary:
 		if scene.race.state != RaceManager.State.RACING:
 			continue
 		if chase != null and scene.player_ai != null:
+			scene.player_ai.roadblock = chase.roadblock
 			scene.player_ai.lane_offset = pursuit_lane(scene.player_ai, chase, normal_lane, scene.player.forward_speed)
 		for car: ArcadeCar in scene.cars:
 			if not is_instance_valid(car):

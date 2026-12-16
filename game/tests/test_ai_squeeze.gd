@@ -65,6 +65,30 @@ func test_squeeze_from_behind_or_with_room_does_not_slow_us() -> void:
 	_done()
 
 
+func test_post_exit_traffic_does_not_close_the_roadblock_gap() -> void:
+	var ai := _driver(50.0, 2.1, 4.0)
+	ai._track = Track.new()
+	ai._track.length = 1000.0
+	ai.roadblock = Roadblock.new()
+	_made.append_array([ai._track, ai.roadblock])
+	ai.roadblock.progress = ai._last_s + 60.0
+	ai.roadblock.gap_lateral = 2.65
+	var traffic := _near(ai, 130.0, 3.3, 14.0, true)
+	check(is_equal_approx(ai._clamp_lane(2.65), 2.65), "pass after the exit, not through the barrier")
+	traffic.along = 85.0
+	check(ai._clamp_lane(2.65) < 2.0, "keep avoiding traffic in the exit")
+	traffic.along = 130.0
+	traffic.speed = -14.0
+	check(ai._clamp_lane(2.65) < 2.0, "keep avoiding approaching traffic")
+	ai._near.clear()
+	ai._near_n = 0
+	_near(ai, 8.0, -1.5, 45.0)
+	check(ai._traffic_cap(50.0) < 45.0, "leave space for the other lane to merge")
+	ai.roadblock = null
+	check(is_inf(ai._traffic_cap(50.0)), "normal passing resumes once the opening is gone")
+	_done()
+
+
 func test_fixed_obstacle_requires_actual_clearance() -> void:
 	var ai := _driver(74.0, -2.5, 4.2)
 	var tram := _near(ai, 45.0, 0.0, 0.0, true)

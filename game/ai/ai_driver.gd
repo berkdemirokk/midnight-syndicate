@@ -542,10 +542,7 @@ func _physics_process(delta: float) -> void:
 ## Aim at the opening from approach to rear clearance. The usual traffic limits, steering rate
 ## and braking still apply. Use this car's own progress, including across the start line.
 func _roadblock_lane(lane: float, s: float) -> float:
-	var ahead: float = _wrap_signed(roadblock.progress - s)
-	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > 200.0:
-		return lane
-	return roadblock.gap_lateral
+	return lane if is_inf(_gap_distance(s)) else roadblock.gap_lateral
 
 
 func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
@@ -1026,8 +1023,16 @@ func _traffic_cap(v: float) -> float:
 	var passing: bool = _pass_side != SIDE_NONE
 	var limit: float = INF
 	var band: float = car_width + lane_margin
+	var gap_distance := _gap_distance(_last_s)
+	var merging := gap_distance > 0.0 and is_finite(gap_distance)
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
+		# Both lanes feed the same opening, so a pass cannot replace following here.
+		if merging and not n.obstacle and n.along > 0.0 and n.along <= gap_distance + Roadblock.CAR_BEHIND_M:
+			var room := n.along - follow_gap - follow_time_s * v
+			if room < 0.0 and n.speed + follow_gain * room < limit:
+				limit = maxf(n.speed + follow_gain * room, 0.0)
+				_cap_obstacle = false
 		# Already passing: the lane shift is the answer to the rivals, not braking behind them. Traffic and fixed obstacles
 		# still count: the pass ignored everything and ran into the Taksim tram at 212 km/h (probe r10, player 4 hits, 2 stuck, 1 reset).
 		if passing and (not n.obstacle or n.car == _pass_car):
@@ -1265,7 +1270,17 @@ func _clearance() -> float:
 	return side_clearance + side_clearance_per_ms * maxf(_car.forward_speed, 0.0)
 
 
+func _gap_distance(s: float) -> float:
+	if not is_instance_valid(roadblock):
+		return INF
+	var ahead := _wrap_signed(roadblock.progress - s)
+	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > PursuitMode.ROADBLOCK_AHEAD_M[-1]:
+		return INF
+	return ahead
+
+
 func _clamp_lane(lane: float) -> float:
+	var gap_distance := _gap_distance(_last_s)
 	var need: float = car_width + _clearance()
 	var need_o: float = need + obstacle_side_extra  # a traffic car does not move over for us: the pass keeps more room
 	var l: Vector2 = _lane_limits(_last_s)
@@ -1294,6 +1309,9 @@ func _clamp_lane(lane: float) -> float:
 			# out (pursuit_wharf_survive: 16 km/h beside the guard rail until the stuck rule; pursuit_harbour_chase the same).
 			ahead = true
 		if ahead:
+			# A pass beyond the exit must not steer us into the barrier. Braking still sees all traffic.
+			if n.speed >= 0.0 and n.along > gap_distance + PursuitMode.ROADBLOCK_CLEARANCE_M:
+				continue
 			# Traffic ahead: go by on the side that has road (its lane is by the kerb), whichever side of it we are on.
 			var left_ok: bool = n.lat - need_o >= l.x
 			var right_ok: bool = n.lat + need_o <= l.y

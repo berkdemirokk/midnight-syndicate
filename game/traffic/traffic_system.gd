@@ -61,6 +61,7 @@ const COUNT_NARROW: int = 4
 
 var cars: Array[TrafficCar] = []
 var track: Track
+var pursuit: PursuitMode
 var player: Node3D
 var race_cars: Array[ArcadeCar] = []
 var respawns: int = 0
@@ -178,6 +179,11 @@ func _physics_process(delta: float) -> void:
 			continue
 		var lat_target: float = c.lat
 		var want: float = _corner_speed(c)
+		if is_instance_valid(pursuit) and is_instance_valid(pursuit.roadblock):
+			var block := pursuit.roadblock
+			if (c.lat < 0.0) != block.gap_on_left:
+				var stop := block.progress + (Roadblock.CAR_BEHIND_M if c.dir < 0 else 0.0)
+				want = minf(want, _follow_limit(c, stop, 0.0, c.lat))
 		var head_on: bool = false  # held by something facing it: it will not move off, so this car must
 		for o: TrafficCar in cars:
 			if o != c:
@@ -280,6 +286,13 @@ func _spawn(c: TrafficCar, ahead_m: float) -> bool:
 
 ## True when no race car is within SPAWN_RACER_CLEAR_M and no other car is within the lane spacing of s.
 func is_spawn_free(s: float, me: TrafficCar) -> bool:
+	if is_instance_valid(pursuit) and is_instance_valid(pursuit.roadblock):
+		var to_block := _wrap(pursuit.roadblock.progress - _player_s)
+		var offset := _wrap(s - pursuit.roadblock.progress)
+		var arrival := maxf(to_block, 0.0) / PursuitMode.ROADBLOCK_MIN_APPROACH_MS
+		var predicted := offset + me.cruise * me.dir * arrival
+		if minf(offset, predicted) <= PursuitMode.ROADBLOCK_CLEARANCE_M and maxf(offset, predicted) >= -PursuitMode.ROADBLOCK_CLEARANCE_M:
+			return false
 	for rs: float in _race_s:
 		if absf(_wrap(rs - s)) < SPAWN_RACER_CLEAR_M:
 			return false

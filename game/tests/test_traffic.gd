@@ -136,6 +136,33 @@ func test_headlights_switch() -> void:
 	await cleanup([car] as Array[Node])
 
 
+func test_spawn_keeps_the_roadblock_approach_and_exit_clear_across_the_lap() -> void:
+	var traffic := TrafficSystem.new()
+	var track := Track.new()
+	track.length = 2000.0
+	traffic.track = track
+	traffic._player_s = 1900.0
+	var pm := PursuitMode.new()
+	traffic.pursuit = pm
+	var block := Roadblock.new()
+	pm.roadblock = block
+	block.progress = 75.0
+	var car := TrafficCar.new()
+	car.dir = -1
+	car.cruise = 18.0
+	check(not traffic.is_spawn_free(50.0, car), "no new car beside the barrier")
+	check(not traffic.is_spawn_free(220.0, car), "oncoming spawn would reach the exit during the merge")
+	car.dir = 1
+	check(traffic.is_spawn_free(220.0, car), "traffic driving away remains available")
+	pm.roadblock = null
+	check(traffic.is_spawn_free(50.0, car), "the lane reopens immediately after the chase")
+	car.free()
+	block.free()
+	pm.free()
+	track.free()
+	traffic.free()
+
+
 func test_lanes_count_and_clearance() -> void:
 	var city: CityBuilder = await _load_city()
 	var racer: ArcadeCar = _make_car(0.95, 1)
