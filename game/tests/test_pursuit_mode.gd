@@ -155,6 +155,12 @@ func test_despawn_far_behind() -> void:
 	pm.top_up()
 	check(pm.police.size() == 3, "heat 5 should spawn 3 police, got %d" % pm.police.size())
 	var far: ArcadeCar = pm.police[0]
+	var rival: ArcadeCar = scene.cars[0] if scene.cars[0] != scene.player else scene.cars[1]
+	var driver := rival.get_node(RaceScene.AI_NAME) as AIDriver
+	var other := pm.police[1].get_node(PursuitMode.DRIVER_NAME) as PoliceDriver
+	check(driver._traffic.has(far) and other._traffic.has(far), "racers and patrols must see a slow police car ahead")
+	check(not driver._spot_free(far.global_position), "a recovery may not land on a police car")
+	check(scene.cars.size() == 3 and not scene.cars.has(far), "patrols never enter the race standings")
 	var s_player: float = scene.track.get_progress(scene.player.global_position)
 	var p: Vector3 = scene.track.get_point_at(s_player - PursuitMode.DESPAWN_M - 50.0)
 	far.global_position = p + Vector3(0.0, PursuitMode.SPAWN_HEIGHT_M, 0.0)
@@ -163,6 +169,7 @@ func test_despawn_far_behind() -> void:
 	pm.step(STEP_S)
 	check(pm.police.size() == before - 1, "police 300 m back should be removed: %d -> %d" % [before, pm.police.size()])
 	check(not pm.police.has(far), "the far police car is still listed")
+	check(not driver._traffic.has(far) and not other._traffic.has(far), "forget removed patrols before the next steering tick")
 	await cleanup([scene])
 	PursuitMode.ENABLED = was
 

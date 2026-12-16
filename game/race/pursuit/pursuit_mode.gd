@@ -301,18 +301,18 @@ func spawn_police() -> bool:
 	drv.noise_seed = police.size() + 1
 	car.add_child(drv)
 	drv.setup(_track)
-	drv.set_traffic(_cars)
-	drv.roadblock = roadblock
 	if ambient_traffic.size() > 0:
 		drv.set_ambient(ambient_traffic)
 	drv.player = player
 	drv.set_racing(true)
 	police.append(car)
+	_sync_drivers()
 	return true
 
 
 ## Removes police that fell DESPAWN_M behind the player or ran that far ahead. Returns how many were removed.
 func cull() -> int:
+	var before := police.size()
 	var removed: int = 0
 	for i: int in range(police.size() - 1, -1, -1):
 		var c: ArcadeCar = police[i]
@@ -326,16 +326,18 @@ func cull() -> int:
 				_box[_box.find(c)] = null
 			c.queue_free()
 			removed += 1
+	if police.size() != before:
+		_sync_drivers()
 	return removed
 
 
 ## After the chase (escaped, or the player finished) the police leave: a car goes as soon as the camera does not see it,
 ## or once it is DESPAWN_M from the player. Until 2026-12-14 the cars stayed where _stop_chase left them, drivers off: they
-## coasted to a stop and lay on the road for the rest of the race, and race cars and traffic, which do not sense police,
-## ran into them (docs/art/review/final_production/pursuit/ROOT_CAUSE.md, 4.6). Returns how many were removed.
+## coasted to a stop and blocked the rest of the race. Returns how many were removed.
 func clear_unseen() -> int:
 	if police.is_empty():
 		return 0
+	var before := police.size()
 	var view: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	var removed: int = 0
 	for i: int in range(police.size() - 1, -1, -1):
@@ -351,6 +353,8 @@ func clear_unseen() -> int:
 			c.queue_free()
 			removed += 1
 		police.remove_at(i)
+	if police.size() != before:
+		_sync_drivers()
 	return removed
 
 
@@ -405,29 +409,31 @@ func try_roadblock() -> bool:
 		if rb != null:
 			add_child(rb)
 			roadblock = rb
-			_guide_drivers(rb)
+			_sync_drivers()
 			_park_block_cars(rb)
 			_roadblock_cd = ROADBLOCK_COOLDOWN_S
 			return true
 	return false
 
 
-## Rivals and police approach the same opening on their own lap clocks.
-func _guide_drivers(block: Roadblock) -> void:
-	for car: ArcadeCar in _cars + police:
+## The sensing list includes live patrols without adding them to the standings.
+func _sync_drivers() -> void:
+	var moving := _cars + police
+	for car: ArcadeCar in moving:
 		if not is_instance_valid(car) or car == player:
 			continue
 		var driver := car.get_node_or_null(DRIVER_NAME if car in police else RaceScene.AI_NAME) as AIDriver
 		if driver != null:
-			driver.roadblock = block
+			driver.set_traffic(moving)
+			driver.roadblock = roadblock
 
 
 ## Frees the roadblock and its parked patrol cars.
 func _clear_roadblock() -> void:
 	if roadblock != null:
-		_guide_drivers(null)
 		roadblock.queue_free()
 		roadblock = null
+		_sync_drivers()
 	for c: ArcadeCar in _block_cars:
 		if is_instance_valid(c):
 			c.queue_free()
