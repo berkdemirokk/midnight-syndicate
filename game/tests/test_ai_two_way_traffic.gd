@@ -100,6 +100,20 @@ func test_oncoming_traffic_outranks_a_rival_alongside() -> void:
 	_free_all(ais)
 
 
+func test_oncoming_closure_uses_the_body_instead_of_the_target_lane() -> void:
+	var drivers: Array[AIDriver] = []
+	for side: float in [-1.0, 1.0]:
+		var ai := _driver(54.0, side * 2.5)
+		drivers.append(ai)
+		ai._note(null, true, 35.0, side * 3.9, -15.0, 54.0)
+		ai._lane_cmd = -side * 0.4
+		_car.linear_velocity = Vector3(0.0, 0.0, -54.0)
+		check(ai._traffic_cap(54.0) < 54.0 and ai._follow_brake > 0.0, "brake before a head-on when still in its path")
+		_car.linear_velocity.x = -side * 3.0
+		check(is_inf(ai._traffic_cap(54.0)) and ai._follow_brake == 0.0, "keep pace if the body will clear before contact")
+	_free_all(drivers)
+
+
 func test_allow_for_outward_slide_before_oncoming_traffic() -> void:
 	var drivers: Array[AIDriver] = []
 	for side: float in [-1.0, 1.0]:

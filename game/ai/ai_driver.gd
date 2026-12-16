@@ -1073,6 +1073,7 @@ func _traffic_cap(v: float) -> float:
 				_cap_obstacle = false
 			continue
 		var band_n: float = band
+		var head_on := false
 		if n.obstacle:
 			band_n = car_width + obstacle_margin
 			# Traffic the steering already takes us clear of (_clamp_lane) does not slow us: braking for a car one
@@ -1080,11 +1081,17 @@ func _traffic_cap(v: float) -> float:
 			# A clear target lane does not mean the car has cleared a wide fixed obstacle yet.
 			if n.car in _static_obstacles and n.ttc < ttc_brake:
 				band_n += obstacle_side_extra
-			elif n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
-				continue
+			else:
+				if n.speed < 0.0 and n.ttc < look_ahead_time and absf(n.dl) < band_n:
+					# The lane command can be clear while the body is still on a collision course.
+					var t := _track.get_tangent_at(_last_s)
+					var lateral_ms := _car.linear_velocity.dot(Vector3(-t.z, 0.0, t.x))
+					head_on = (n.dl - lateral_ms * n.ttc) * signf(n.dl) < band_n
+				if not head_on and n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
+					continue
 		if n.along <= 0.0 or absf(n.dl) >= band_n:
 			continue
-		var passable := not passing and _pass_ok and _can_clear_before_contact(n) and _pick_side(n.car, n.dl) != SIDE_NONE
+		var passable := not head_on and not passing and _pass_ok and _can_clear_before_contact(n) and _pick_side(n.car, n.dl) != SIDE_NONE
 		var cap: float = INF
 		var headway: float = 0.0 if n.obstacle else follow_time_s * v  # a gap that is 0.03 s at 200 km/h touches on any speed wobble
 		# Launch room: for a few seconds after GO keep a longer gap to a rival ahead, so the launch variance
