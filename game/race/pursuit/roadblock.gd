@@ -23,6 +23,7 @@ const CAR_GAP_SHIFT_M: float = 1.3  ## inset the angled patrols from both ends o
 const CLEAR_M: float = 12.0  ## no car this close to any barrier
 
 var gap_lateral: float = 0.0  ## metres right of the racing line to the middle of the open lane
+var gap_width: float = OPEN_LANE_M
 var gap_on_left: bool = false  ## side of the road, independent of an off-centre racing line
 var progress: float = 0.0  ## track progress of the barrier line
 var car_spots: Array[Transform3D] = []  ## world transforms for the two parked police cars (car origin on the road, nose along the travel direction)
@@ -69,6 +70,7 @@ static func build(track: Track, s: float, car_positions: PackedVector3Array, mir
 	var edge: float = mid + offsets[-1] + (-0.5 if mirror else 0.5) * BARRIER_WIDTH_M
 	var kerb: float = span.x if mirror else span.y
 	rb.gap_lateral = (edge + kerb) * 0.5
+	rb.gap_width = absf(kerb - edge)
 	for k: int in spots.size():
 		rb.add_child(_barrier(orient, spots[k], k))
 	rb.car_spots = _patrol_spots(spots, t)

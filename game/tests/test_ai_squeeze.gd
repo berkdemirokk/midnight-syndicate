@@ -89,6 +89,23 @@ func test_post_exit_traffic_does_not_close_the_roadblock_gap() -> void:
 	_done()
 
 
+func test_gate_approach_needs_body_clearance_on_both_sides() -> void:
+	var ai := _driver(41.0, 0.95, 4.0)
+	ai.roadblock = Roadblock.new()
+	_made.append(ai.roadblock)
+	ai.roadblock.gap_width = 4.0
+	for side: float in [-1.0, 1.0]:
+		ai.roadblock.gap_lateral = 2.53 * side
+		ai._lane_cmd = ai.roadblock.gap_lateral
+		ai._lat_me = 0.95 * side
+		check(ai._gap_speed_cap(20.0) < 41.0, "brake for the remaining lateral move")
+		check(ai._gap_speed_cap(120.0) > 41.0, "do not slow an early approach")
+		check(ai._gap_speed_cap(2.0) == ai.obstacle_creep_ms, "keep rolling to steer")
+		ai._lat_me = 2.2 * side
+		check(is_inf(ai._gap_speed_cap(10.0)), "clear cars carry speed through the opening")
+	_done()
+
+
 func test_fixed_obstacle_requires_actual_clearance() -> void:
 	var ai := _driver(74.0, -2.5, 4.2)
 	var tram := _near(ai, 45.0, 0.0, 0.0, true)

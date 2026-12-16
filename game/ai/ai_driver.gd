@@ -545,13 +545,28 @@ func _roadblock_lane(lane: float, s: float) -> float:
 	return lane if is_inf(_gap_distance(s)) else roadblock.gap_lateral
 
 
+## Time to move the actual body into the opening, even when the steering target is already clear.
+func _gap_speed_cap(ahead: float) -> float:
+	var room := maxf(0.0, (roadblock.gap_width - car_width) * 0.5 - obstacle_margin)
+	var across := absf(roadblock.gap_lateral - _lat_me) - room
+	if across <= 0.0:
+		return INF
+	var left := ahead - (car_length + Roadblock.BARRIER_DEPTH_M) * 0.5
+	return maxf(obstacle_creep_ms, left * minf(shift_rate, lane_rate_ms) / across)
+
+
 func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var spec: CarSpec = _car.spec
 	var inp: VehicleInput = _car.input
 	var top_ms: float = spec.top_speed_kmh / KMH_PER_MS
 	_corner_scale = clampf(minf(spec.grip_front, spec.grip_rear) / corner_grip_ref, 0.7, 1.0) if corner_grip_ref > 0.0 else 1.0
 	# Steering: pure pursuit to a look-ahead point on the lane. Positive lateral is right.
-	var o: float = s + _look_ahead(v, s)
+	var ahead := _gap_distance(s)
+	var look := _look_ahead(v, s)
+	if is_finite(ahead):
+		# On the final approach, aim at the opening before following the turn beyond it.
+		look = minf(look, maxf(ahead, maxf(look_ahead_min, v * look_ahead_time_slow)))
+	var o: float = s + look
 	var c: Vector3 = _track.get_point_at(o)
 	var t: Vector3 = _track.get_tangent_at(o)
 	var target: Vector3 = c + Vector3(-t.z, 0.0, t.x) * lane
@@ -596,6 +611,8 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	# Off the lane by more than lane_slack_m: a car at the grip limit in a bend has nothing left to steer back with, and
 	# ran on into the oncoming lane / the kerb. Slower gives the tyres room to recover.
 	want *= clampf(1.0 - lane_slack_gain * (maxf(absf(_lat_me - lane) - absf(_lane_speed) * lane_slack_lag_s, 0.0) - lane_slack_m), lane_slack_min, 1.0)
+	if ahead > 0.0 and is_finite(ahead):
+		want = minf(want, _gap_speed_cap(ahead))
 	var cap: float = _traffic_cap(v)
 	_held = cap < want and not _cap_obstacle
 	want = minf(want, cap)
