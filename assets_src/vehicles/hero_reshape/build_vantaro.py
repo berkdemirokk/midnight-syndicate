@@ -56,25 +56,39 @@ def wheel(g, corner, lod):
         lathe([(.001,.29),(.24,.27),(.24,.10)], [.55,.28], 12)
 
     # Paired tapered spars twist into a Y. Separate machined faces and shadowed webs.
-    for i in range(5):
+    for i in range(6):
         for branch in (-1, 1):
             rows = []
             stations = [( .215,.24,.10,.11),(.39,.263,.074,.143),(.64,.348,.054,.213),
                         (.81,.46,.045,.278),(.921,.545,.055,.33)]
             for r, x, w, fork in (stations if not lod else stations[::2]):
-                angle = math.tau*i/5 + branch*fork + (r-.2)*.22
+                angle = math.tau*i/6 + branch*fork*.83 + (r-.2)*.13
                 edge = [(-1,-.113),(-1,-.026),(-.66,0),(.64,0),(1,-.026),(1,-.113)]
                 if lod:
                     edge = [(-1,-.11),(-1,0),(1,0),(1,-.11)]
-                rows.append([polar(r, angle + a*w/r, x+b) for a,b in edge])
-            loft(rows, [.19,.86,.67,1,.22,.13] if not lod else [.2,.79,.2,.13])
+                rows.append([polar(r, angle + a*w*.71/r, x+b) for a,b in edge])
+            loft(rows, [.10,.92,.48,1,.15,.08] if not lod else [.2,.79,.2,.13])
 
     # Brake rotor behind the spokes. Its recessed hat and outer band rotate with the wheel.
     if not lod:
-        lathe([(.21,.078),(.30,.078),(.35,.022),(.65,.022),(.68,.018),(.68,-.04)],
-              [.31,.14,.44,.63,.22], 36)
+        lathe([(.21,.078),(.30,.078),(.35,-.09),(.67,-.09),(.70,-.10),(.70,-.15)],
+              [.19,.10,.23,.53,.12], 42)
     else:
-        lathe([(.20,.02),(.68,.02)], [.40], 18)
+        lathe([(.20,-.09),(.70,-.09)], [.23], 18)
+
+    # The source brake node is the stationary caliper, previously hidden behind the rotor.
+    caliper = g.prim("brake_" + corner, "M_BrakeDisc")
+    attrs, indices = g.read(caliper)
+    xyz = attrs["POSITION"].copy()
+    xyz[:, 0] += sign * (scale * .11 - (xyz[:, 0] * sign).max())
+    xyz[:, 1:] *= .86
+    normal = attrs["NORMAL"].copy()
+    normal[:, 1:] /= .86
+    normal /= np.linalg.norm(normal, axis=1, keepdims=True)
+    attrs.update(POSITION=xyz, NORMAL=normal)
+    attrs["COLOR_0"] = np.full_like(attrs["COLOR_0"], [56000, 2300, 720, 65535])
+    assert np.linalg.norm(xyz[:, 1:], axis=1).max() < scale * .89
+    g.write(caliper, attrs, indices)
 
     mesh = bpy.data.meshes.new("Forged_" + corner)
     mesh.from_pydata(points, [], faces)
