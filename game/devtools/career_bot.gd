@@ -525,6 +525,9 @@ func _race(id: String, why: String) -> Dictionary:
 		return row
 	cfg.autopilot = true
 	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" or why == "city" else 0.0), 1.0)  # each failed try of an event is practice
+	# Preserve the actual setup phase. Never wait an extra tick for the probe.
+	var trace_start := id == "pursuit_harbour_chase" and "--harbour-start" in OS.get_cmdline_user_args() and not _rows.any(func(r: Dictionary) -> bool: return r.get("event") == id)
+	var setup_physics := Engine.is_in_physics_frame()
 	var err0: int = _err.count
 	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -575,10 +578,35 @@ func _race(id: String, why: String) -> Dictionary:
 	var teleports: int = 0
 	var player_resets: int = 0
 	var cap: int = int((float(cfg.laps) * SECONDS_PER_LAP_CAP + maxf(cfg.time_limit_s, float(EventCatalog.find(id).get("survive_s", 0.0))) + 60.0) * 60.0)
+	var flow: TrafficSystem = null
+	var lead: ArcadeCar = null
+	var driver: AIDriver = null
+	var spawn_tick := -1
+	if trace_start:
+		flow = scene._world.get_node_or_null("Traffic") as TrafficSystem
+		for candidate: ArcadeCar in scene.cars:
+			if candidate.spec.display_name == "Blackridge Wildfire":
+				lead = candidate
+				driver = lead.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+				break
+		if flow == null or driver == null:
+			row["harbour_start"] = {"error": "Missing traffic or Wildfire driver"}
+			trace_start = false
+		else:
+			row["harbour_start"] = {"phase_physics": setup_physics, "traffic_seed": flow.seed_value,
+				"start_level": GameState.get_level(), "start_rep": GameState.get_rep(),
+				"upgrades": GameState.get_setup(GameState.get_selected_car())["upgrades"].duplicate(),
+				"traffic_columns": ["id", "placed", "direction", "s", "lat", "speed", "cruise"],
+				"trace_columns": ["time_s", "progress_m", "x", "z", "kmh", "heading_deg", "lateral_m", "target_m",
+					"steer", "brake", "throttle", "stuck", "reset", "traffic_hits", "traffic_near_m", "rival_near_m",
+					"traffic_id", "traffic_x", "traffic_z", "road_left", "road_right", "pass_side"],
+				"wildfire": []}
 	var frames: int = 0
 	while frames < cap and scene.race.state != RaceManager.State.FINISHED and not scene._pursuit_busted:
 		await get_tree().physics_frame
 		frames += 1
+		if trace_start and spawn_tick < 0 and flow._warmup == 0:
+			spawn_tick = frames
 		if frames == cap / 2 or frames == cap - 1:  # half the cap is about twice a normal race: dump why nobody has finished
 			_stall_dump(id, scene, frames)
 		if scene.race.state != RaceManager.State.RACING:
@@ -652,6 +680,9 @@ func _race(id: String, why: String) -> Dictionary:
 					player_resets += 1
 				teleport_at.append([car.spec.display_name, roundi(last[car].x), roundi(last[car].z), roundi(p.x), roundi(p.z), snappedf(scene.race.race_time, 0.1)])
 			last[car] = p
+		if trace_start:
+			_trace_harbour(row["harbour_start"], scene, flow, lead, driver, frames, spawn_tick)
+			trace_start = scene.race.race_time < 11.9999
 	for i: int in 20:
 		await get_tree().physics_frame
 	row["frames"] = frames
@@ -797,6 +828,35 @@ func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
 		var hit: Dictionary = space.intersect_ray(q)
 		hit_names.append(String((hit["collider"] as Node).name) if hit.has("collider") else "")
 	return [snappedf(head, 0.1), snappedf(car.forward_speed, 0.01), idx, hit_names[0], hit_names[1], hit_names[2]]
+
+
+## Same sampling point and first 16 columns as SE_Liman_AB. Read only, no physics queries.
+func _trace_harbour(data: Dictionary, scene: RaceScene, flow: TrafficSystem, car: ArcadeCar, ai: AIDriver, frame: int, spawn: int) -> void:
+	var samples: Array = data["wildfire"]
+	if samples.is_empty():
+		data["go_frame_in_bot"] = frame
+		data["traffic_ticks_to_go"] = frame - spawn if spawn >= 0 else -1
+		var initial: Array = []
+		for t: TrafficCar in flow.cars:
+			initial.append([str(t.name), t.placed, t.dir, t.s, t.lat, t.speed, t.cruise])
+		data["go_traffic"] = initial
+	var pos := car.global_position
+	var nearest: TrafficCar = null
+	var distance := 10000.0
+	for t: TrafficCar in flow.cars:
+		if t.placed and pos.distance_to(t.global_position) < distance:
+			nearest = t
+			distance = pos.distance_to(t.global_position)
+	var rival := 10000.0
+	for other: ArcadeCar in scene.cars:
+		if other != car and is_instance_valid(other):
+			rival = minf(rival, pos.distance_to(other.global_position))
+	var s := ai._last_s
+	var span := scene.track.get_road_span(s) if s >= 0.0 else Vector2.ZERO
+	samples.append([scene.race.race_time, s, pos.x, pos.z, car.speed_kmh, ai._heading_signed_deg(s) if s >= 0.0 else 0.0,
+		ai._lat_me, ai._lane_cmd, car.input.steer, car.input.brake, car.input.throttle, ai.stuck_count, ai.reset_count,
+		flow.hit_count, distance, rival, str(nearest.name) if nearest else "", nearest.global_position.x if nearest else null,
+		nearest.global_position.z if nearest else null, span.x, span.y, ai._pass_side])
 
 
 ## One telemetry row (0.033 s): [x, z, s, lateral m, km/h, fwd m/s, lateral speed m/s, yaw rate rad/s,
