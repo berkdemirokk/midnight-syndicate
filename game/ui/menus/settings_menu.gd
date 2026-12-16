@@ -36,7 +36,7 @@ const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", 
 ## Public pages published by the owner's go-ahead on 2026-12-01 (GitHub Pages, `pages` branch).
 const SUPPORT_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/support.html"
 const PRIVACY_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/privacy.html"
-## Owner approved publishing the privacy policy on 2026-12-01 ("Yes, publish"); the in-app text matches the published page.
+## The About page shows a localized summary alongside the external policy link.
 const PRIVACY_TEXT_APPROVED: bool = true
 const COPYRIGHT_TEXT: String = "© 2026 Street Empire"
 
@@ -324,7 +324,7 @@ func _build_about(p: VBoxContainer) -> void:
 	links.add_child(_rate_btn)
 	_texts[_rate_btn] = "settings.rate"
 	if PRIVACY_TEXT_APPROVED:
-		_section(p, "settings.privacy")  # the policy URL is not published yet (owner blocker), so the page shows the policy itself
+		_section(p, "settings.privacy")
 		var policy: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 		policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		p.add_child(policy)

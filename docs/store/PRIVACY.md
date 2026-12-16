@@ -1,6 +1,6 @@
 # Privacy: App Privacy label, policy text and privacy manifest
 
-Status: DRAFT for owner approval. Nothing is published. The privacy policy must be hosted at a public URL by the owner (RELEASE_CHECKLIST.md step 30).
+[The public page](https://berkdemirokk.github.io/midnight-syndicate/privacy.html) still describes an offline game with a store. The replacement below is a draft for review. The four in-game summaries cover the store and optional multiplayer.
 
 ## 1. App Privacy "nutrition label" answers
 
@@ -10,7 +10,7 @@ Reasons, from the code as it stands (a code search, not a network capture):
 
 - Optional multiplayer uses ENet for peer-hosted races. Internet hosting also requests a router port via UPnP. See game/net/net_session.gd.
 - Support and privacy links open in the system browser.
-- No accounts, sign-in or ads. One-time purchases go through Apple (StoreKit) since 2026-12-15: Apple takes the payment and keeps the purchase record; the game only stores on the device which pack is owned, and nothing reaches us. The answer stays Data Not Collected; the owner confirms it when the build with the store is submitted.
+- StoreKit handles purchases. The local save records entitlements and recent transaction identifiers. Check the final privacy answers against the signed build.
 - Save and settings data stay on the device. game/core/game_state.gd and game/core/settings.gd write local files; they do not send anything.
 - The multiplayer flow still needs an iPhone network trace.
 
@@ -20,33 +20,33 @@ Before submission
 
 
 
-## 2. Privacy policy text (for the owner to host)
+## 2. Draft for the public privacy page
 
-Owner: publish these two texts at one public URL, for example as one page with an English and a Turkish section. Replace the contact placeholder before publishing.
+Keep the current device permissions notice and contact links. Set the effective date when publishing.
 
 ### English
 
-Career races work offline. The store uses Apple for one-time purchases. The game saves your pack entitlements on this device. There are no accounts, ads or analytics.
+Street Empire lets you play Career offline. It does not require an account and contains no advertising or analytics. The store and optional online races use network connections.
 
-Online races are optional. When you host or join, the devices exchange network addresses, nicknames, car positions and results to run the race. Race traffic is unencrypted. Only share invites with people you trust. Internet hosting asks the router to open a temporary port.
+On iOS, Apple handles one-time purchases and retains the purchase record. The game stores pack ownership and transaction identifiers on this device to restore access and prevent duplicate rewards. The developer does not receive your payment details.
 
-Your progress (career results, cash, garage choices and settings) is saved only on your device, in the app's own storage. We cannot see that data, and deleting the app deletes it.
+Career progress, garage choices and settings are stored locally. Removing the app removes its local data. You can restore eligible purchases with the same Apple Account.
 
-Questions about this policy: `TODO(owner): contact e-mail address`.
+Online racing is optional. When you host or join, devices exchange IP addresses, nicknames, car positions and results. Race data is unencrypted. Internet hosting requests a temporary port on your router. The invite code contains your IP address. Share it only with people you trust.
 
-Last updated: `TODO(owner): date`.
+[Contact support](https://github.com/berkdemirokk/midnight-syndicate/issues)
 
 ### Turkish
 
-Kariyer yarışları çevrimdışı çalışır. Tek seferlik satın alımları Apple işler. Oyun satın aldığınız paketleri cihazınıza kaydeder. Hesap, reklam ve analitik yoktur.
+Kariyeri çevrimdışı oynayabilirsiniz. Oyunda hesap, reklam veya analiz hizmeti yoktur. Mağaza ve isteğe bağlı çevrimiçi yarışlar ağ bağlantısı kullanır.
 
-Çevrimiçi yarış isteğe bağlıdır. Oda kurduğunuzda veya bir odaya katıldığınızda cihazlar yarış için ağ adreslerini, takma adları, araç konumlarını ve sonuçları paylaşır. Yarış trafiği şifrelenmez. Daveti yalnızca güvendiğiniz kişilerle paylaşın. İnternetten oda kurduğunuzda oyun yönlendiriciden geçici bir bağlantı noktası açmasını ister.
+iOS’ta tek seferlik satın alımları Apple işler ve satın alma kaydını tutar. Oyun, erişimi geri yüklemek ve aynı ödülün iki kez verilmesini önlemek için paket sahipliğinizi ve işlem kimliklerini cihazda saklar. Ödeme bilgileriniz geliştiriciye iletilmez.
 
-İlerlemeniz (kariyer sonuçları, nakit, garaj seçimleri ve ayarlar) yalnızca cihazınızda, uygulamanın kendi depolama alanında saklanır. Bu verilere biz erişemeyiz; uygulamayı silmek bu verileri de siler.
+Kariyer ilerlemeniz, garaj tercihleriniz ve ayarlarınız cihazda saklanır. Uygulamayı sildiğinizde yerel veriler de silinir. Uygun satın alımları aynı Apple Hesabı ile geri yükleyebilirsiniz.
 
-Bu politika hakkında sorularınız için: `TODO(owner): iletişim e-posta adresi`.
+Çevrimiçi yarış isteğe bağlıdır. Oda kurunca veya katılınca cihazlar IP adresi, takma ad, araç konumu ve sonuçları paylaşır. Yarış verileri şifrelenmez. İnternette oda kurarken oyun yönlendiriciden geçici bir bağlantı noktası ister. Davet kodu IP adresinizi içerir. Kodu yalnızca güvendiğiniz kişilerle paylaşın.
 
-Son güncelleme: `TODO(owner): tarih`.
+[Destek](https://github.com/berkdemirokk/midnight-syndicate/issues)
 
 ## 3. Privacy manifest (PrivacyInfo.xcprivacy): what is checked and what is not verified
 
