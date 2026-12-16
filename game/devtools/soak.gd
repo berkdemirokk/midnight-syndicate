@@ -212,7 +212,7 @@ func _race(tag: String, cfg: RaceConfig, abort_ms: float) -> Dictionary:
 	scene.config = cfg
 	add_child(scene)
 	await get_tree().process_frame
-	_scene = scene  # warm-up already runs from add_child; only the instantiate hitch frame stays "load"
+	_scene = scene
 	# Spread builds can outlast the fixed settling period.
 	for frame: int in 600:
 		if scene.race != null and scene.player != null:
@@ -436,6 +436,10 @@ func _emitting_particles() -> Dictionary:
 ## The phase follows the scene: a live RaceWarmup node, then the RaceManager state. load and teardown are set by _race.
 func _update_phase() -> void:
 	if _scene == null or not is_instance_valid(_scene):
+		return
+	# RaceManager exists on GRID before street dressing, HUD and audio have finished loading.
+	if _scene._building:
+		_phase = "load"
 		return
 	var w: Node = _scene.get_node_or_null("RaceWarmup")
 	if w != null and not w.is_queued_for_deletion():
