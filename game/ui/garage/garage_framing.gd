@@ -29,6 +29,8 @@ static var cache_cars: int = 32  ## silhouettes kept (LRU); the rest are sampled
 ## deg: front and rear use a long lens and a low camera, less floor and nose bulge), the axis the target is on ("w" width,
 ## "h" height), the accepted range and the aim inside it.
 const VIEW_FIT: Dictionary = {
+	"rear": {"yaws": [0.0], "pitch": 5.0, "fov": 30.0, "axis": "h", "lo": 0.65, "hi": 0.80, "want": 0.725},
+	"top": {"yaws": [1.5707963], "pitch": 80.0, "fov": 46.0, "axis": "w", "lo": 0.65, "hi": 0.85, "want": 0.80},
 	"front": {"yaws": [3.14159265], "pitch": 2.0, "fov": 30.0, "axis": "h", "lo": 0.65, "hi": 0.80, "want": 0.725},
 	"side": {"yaws": [1.5707963], "pitch": 3.0, "fov": 46.0, "axis": "w", "lo": 0.80, "hi": 0.88, "want": 0.84},
 	"rear34": {"yaws": [0.45, 0.65, 0.85, 1.05, 1.25], "pitch": 4.0, "fov": 34.0, "max_d": 7.5, "axis": "w", "lo": 0.75, "hi": 0.85, "want": 0.80},
@@ -68,8 +70,10 @@ static func pose_xform(aim: Vector3, look: float, yaw: float, pitch: float, dist
 	var p: float = deg_to_rad(pitch)
 	var pos: Vector3 = aim + Vector3(sin(yaw) * cos(p), sin(p), cos(yaw) * cos(p)) * dist
 	var right: Vector3 = (aim - pos).normalized().cross(Vector3.UP).normalized()
-	var at: Vector3 = aim + (right * (look + sh.x) + Vector3.UP * sh.y) * dist
-	return Transform3D(Basis(), pos).looking_at(at, Vector3.UP)
+	# Near vertical, world-up moves the aim along the sight line and rolls the image.
+	var up := Vector3.UP.slerp(right.cross((aim - pos).normalized()), smoothstep(40.0, 70.0, pitch))
+	var at: Vector3 = aim + (right * (look + sh.x) + up * sh.y) * dist
+	return Transform3D(Basis(), pos).looking_at(at, up)
 
 
 ## Aim shift (per metre of distance) that moves the image one pixel.
@@ -156,6 +160,8 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0, i
 	var axis: String = spec["axis"]
 	var want: float = spec["want"]
 	var pitch: float = maxf(float(spec["pitch"]) + pitch_off, PITCH_FLOOR) if pitch_off != 0.0 else float(spec["pitch"])
+	if view == "top":
+		pitch = float(spec["pitch"])
 	max_d = minf(max_d, float(spec.get("max_d", max_d)))  # a view may keep the lens nearer than the room's limit: the rear 3/4 ring has lift posts further out
 	var saved_fov: float = fov_deg
 	var best: Dictionary = {}

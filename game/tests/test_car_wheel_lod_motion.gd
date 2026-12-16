@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 
 
 func test_rival_wheels_follow_the_suspension_and_spin_after_lod_changes() -> void:
-	for entry: Dictionary in CarCatalog.DEFAULT_CARS:
+	for entry: Dictionary in CarCatalog.ALL_CARS:
 		var id := String(entry["id"])
 		var spec := load(CarCatalog.spec_path(id)) as CarSpec
 		var car := CarFactory.create(CarCatalog.scene_path(id), spec, Color.BLUE)

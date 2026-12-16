@@ -56,7 +56,7 @@ def parse_events():
 
 
 def parse_cars():
-    src = read("vehicles/car_catalog.gd")
+    src = read("vehicles/car_catalog.gd").split("const LEGACY_CARS", 1)[0]
     cars = []
     pattern = r"\{\"id\": \"([^\"]+)\", \"class\": \"([^\"]+)\", \"price\": (\d+), \"rep\": (\d+)([^}]*)\}"
     for m in re.finditer(pattern, src, re.S):

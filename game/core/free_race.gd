@@ -12,7 +12,7 @@ const MIN_RIVALS: int = 1
 const MAX_RIVALS: int = 5
 const DEFAULT_RIVALS: int = 3
 ## Track keys in menu order. An event without a "track" falls back to "bogaz" (the Ortakoy coast).
-const CUP_CLASSES: PackedStringArray = ["classic", "hatch"]  ## the open cups run one car class: not a base for a free race
+const CUP_EVENTS: PackedStringArray = ["classic_cup", "hatch_cup"]
 const TRACKS: PackedStringArray = ["maslak", "bogaz", "galata", "yildirim", "dolapdere", "taksim", "nisantasi"]
 ## Device-test builds (tag ios-perf-N in build-ios.yml) carry this export feature: every track is open for the owner's
 ## perf run. The repo's iOS preset, and so the App Store build, never has it (tests/test_export_perf_build.gd).
@@ -49,7 +49,7 @@ static func base_event(store: Object, track: String) -> String:
 		var ev: Dictionary = EventCatalog.find(id)
 		if track_of(ev) != track or bool(ev.get("pursuit", false)) or EventCatalog.mode_of(id) != RaceConfig.MODE_RACE:
 			continue
-		if CUP_CLASSES.has(str(ev.get("cls", ""))) or (ev.get("skills", []) as Array).size() < 2 or not (open_all or bool(store.call("is_event_unlocked", id))):
+		if CUP_EVENTS.has(id) or (ev.get("skills", []) as Array).size() < 2 or not (open_all or bool(store.call("is_event_unlocked", id))):
 			continue
 		if float(ev.get("mult", 1.0)) > best_mult:
 			best_mult = float(ev.get("mult", 1.0))

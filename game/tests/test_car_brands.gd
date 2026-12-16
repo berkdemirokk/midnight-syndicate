@@ -11,7 +11,7 @@ const REAL_MAKES: Array[String] = ["ferrari", "lamborghini", "porsche", "bmw", "
 
 
 func test_every_catalog_car_has_a_maker_and_model() -> void:
-	for c: Dictionary in CarCatalog.DEFAULT_CARS:
+	for c: Dictionary in CarCatalog.ALL_CARS:
 		var id: String = c["id"]
 		check(CarBrands.MODELS.has(id), "%s has no maker" % id)
 		check(CarBrands.BRANDS.has(CarBrands.brand_id(id)), "%s maker %s is unknown" % [id, CarBrands.brand_id(id)])

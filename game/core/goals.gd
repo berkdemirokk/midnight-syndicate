@@ -114,7 +114,7 @@ static func progress(id: String, profile: Dictionary) -> Vector2i:
 				return str(ev.get("tod", "")) == "night" and str(ev.get("weather", "")) != "dry" and not bool(ev.get("pursuit", false)) \
 					and (ev.get("skills", []) as Array).size() > 0 and _placed(rec, 1))
 		"classic_win":
-			cur = _count(career, func(_id: String, ev: Dictionary, rec: Dictionary) -> bool: return str(ev.get("cls", "")) == "classic" and _placed(rec, 1))
+			cur = _count(career, func(id: String, _ev: Dictionary, rec: Dictionary) -> bool: return id == "classic_cup" and _placed(rec, 1))
 		"three_stars":
 			cur = _count(career, func(_id: String, _ev: Dictionary, rec: Dictionary) -> bool: return int(rec.get("stars", 0)) >= MAX_STARS)
 		"free_races":

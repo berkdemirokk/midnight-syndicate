@@ -156,7 +156,7 @@ func test_every_car_stays_in_the_free_rect_on_purchase_screen() -> void:
 
 func _run(screens: Array) -> void:
 	var ids: Array[String] = CarCatalog.garage_ids()
-	check(ids.size() >= 30, "the catalogue has the 30 shop cars (%d)" % ids.size())
+	check(CarCatalog.available_ids().size() == 5 and CarCatalog.ALL_CARS.size() == 30, "five shop cars plus 25 legacy cars")
 	var checks: int = 0
 	for size: Vector2i in SIZES:
 		MSTheme.set_phone(size.x > 2500)
@@ -354,7 +354,9 @@ func test_silhouette_cache_is_bounded_and_follows_geometry() -> void:
 	GarageFraming.cache_cars = 8  # a small cap, so the test needs few cars to pass it
 	var root := Node3D.new()
 	add(root)
-	var ids: Array[String] = CarCatalog.garage_ids()
+	var ids: Array[String] = []
+	for entry: Dictionary in CarCatalog.ALL_CARS:
+		ids.append(str(entry["id"]))
 	var last: Node3D = null
 	for i: int in GarageFraming.cache_cars + 3:
 		var car: Node3D = (load(CarCatalog.scene_path(ids[i])) as PackedScene).instantiate() as Node3D
@@ -417,3 +419,14 @@ func test_first_load_cost_per_car() -> void:
 	metric("reduce_ms_mean_max", [snappedf(rs / reduce_ms.size(), 0.1), snappedf(reduce_ms.max(), 0.1)])
 	sv.queue_free()
 	await frames(2)
+
+
+func test_inspect_top_preset_holds() -> void:
+	var orbit := GarageOrbit.new()
+	check(orbit.go_preset("top"), "top preset exists")
+	orbit.step(GarageOrbit.PRESET_SECONDS + 0.1)
+	orbit.step(1.0)
+	check(orbit.pitch >= 75.0, "top remains near vertical after transition")
+	check(orbit.go_preset("front"), "front preset exists")
+	orbit.step(GarageOrbit.PRESET_SECONDS + 0.1)
+	check(orbit.pitch <= orbit.max_pitch, "front retains its normal pitch")

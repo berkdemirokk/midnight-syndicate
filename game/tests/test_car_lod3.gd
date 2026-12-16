@@ -12,7 +12,7 @@ var _spawned: Array[Node] = []
 
 func _ids() -> Array[String]:
 	var out: Array[String] = []
-	for d: Dictionary in CarCatalog.DEFAULT_CARS:
+	for d: Dictionary in CarCatalog.ALL_CARS:
 		out.append(String(d["id"]))
 	return out
 

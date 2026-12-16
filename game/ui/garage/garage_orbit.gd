@@ -5,6 +5,8 @@ extends RefCounted
 ## No nodes here: garage.gd reads camera_position() and looks at target. Limits come from garage_layout.json.
 
 const PRESETS: Dictionary = {
+	"rear": {"yaw": 0.0, "pitch": 5.0, "dist": 6.3},
+	"top": {"yaw": 1.5707963, "pitch": 80.0, "dist": 7.2},
 	"front": {"yaw": 3.14159265, "pitch": 7.0, "dist": 6.3},
 	"side": {"yaw": 1.5707963, "pitch": 8.0, "dist": 7.2},
 	"rear34": {"yaw": 0.45, "pitch": 8.0, "dist": 6.6},
@@ -36,7 +38,7 @@ var target: Vector3 = Vector3(0.0, 0.7, 0.0)
 var min_dist: float = 3.2
 var max_dist: float = 5.4
 var min_pitch: float = -2.0
-var max_pitch: float = 40.0
+var max_pitch: float = 82.0
 var fov: float = DEFAULT_FOV  ## vertical, degrees: front and rear use a longer lens (smaller fov) so the car fills more of the width
 var yaw: float = -2.5
 var pitch: float = 12.0

@@ -152,11 +152,16 @@ func test_v8_save_opens_on_istanbul_with_everything_kept() -> void:
 ## economy (docs: BLOCKERS.md, career bot q85 entry).
 func test_economy_band_with_and_without_city_packs() -> void:
 	var cost: float = 0.0
-	for car: Dictionary in CarCatalog.DEFAULT_CARS:
+	var active_cost := 0.0
+	# Keep the original 30-car pricing benchmark for returning owners.
+	for car: Dictionary in CarCatalog.ALL_CARS:
+		var prev := cost
 		cost += float(car["price"])
 		for part: String in GameState.UPGRADE_PARTS:
 			for lvl: int in GameState.MAX_UPGRADE_LEVEL:
 				cost += float(GameState.upgrade_cost(part, lvl))
+		if CarCatalog.DEFAULT_CARS.has(car):
+			active_cost += cost - prev
 	var ist: float = 0.0
 	for id: String in CityCatalog.raceable_event_ids("istanbul"):
 		ist += pow(EventCatalog.reward_multiplier(id), GameState.CASH_MULT_POWER) * GameState.REWARD_CASH[0]
@@ -166,6 +171,8 @@ func test_economy_band_with_and_without_city_packs() -> void:
 	metric("ratio_istanbul", snappedf(cost / ist, 0.01))
 	metric("ratio_with_barcelona", snappedf(cost / (ist + bcn), 0.01))
 	metric("barcelona_share_of_career_cash", snappedf(bcn / ist, 0.01))
+	metric("active_cost_ratio", snappedf(active_cost / ist, 0.01))
+	check(active_cost <= ist and active_cost > 0.0, "a perfect career can fund the active collection")
 	check(cost / ist >= 3.0 and cost / ist <= 4.0, "Istanbul career stays in the 3.0-4.0 band, got %.2f" % (cost / ist))
 	# Barcelona cash scale prototype (B32, owner approval pending): the pack may ease the shared garage economy, not
 	# collapse it. Proposed floor 2.6 with both cities (the old 1.33 floor was 0.89 of the old 1.5 band).

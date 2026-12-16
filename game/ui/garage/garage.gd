@@ -451,7 +451,7 @@ func state() -> Dictionary:
 		"price": CarCatalog.price(car_id),
 		"block": CarCatalog.buy_block(car_id),
 		"rep_needed": CarCatalog.rep_needed(car_id),
-		"car_count": CarCatalog.available_ids().size(),
+		"car_count": CarCatalog.garage_ids().size(),
 	}
 
 
@@ -1031,6 +1031,7 @@ func _update_camera(delta: float = -1.0) -> void:
 	var p := pose.origin.rotated(Vector3.UP, -GARAGE_ROOM.ROOM_TURN)
 	var reach := maxf(1.0, absf(p.x) / 9.7)
 	reach = maxf(reach, p.z / 10.25)
+	reach = maxf(reach, p.y / (GARAGE_ROOM.ROOM_H - 1.0))  # stay below the workshop lights in plan view
 	reach = maxf(reach, minf(-p.x / 7.25, -p.z / 1.55))
 	reach = maxf(reach, minf(p.x / 2.9, -p.z / 6.8))
 	if reach > 1.0 and _framing != null:

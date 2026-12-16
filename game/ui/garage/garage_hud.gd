@@ -39,7 +39,7 @@ const STAT_KEYS: Dictionary = {"speed": "garage.stat_speed_short", "accel": "gar
 const STAT_UNIT_KEYS: Dictionary = {"speed": "garage.unit_kmh", "accel": "garage.unit_s",  # accel reads as the 0-100 km/h time in seconds
 		 "handling": "garage.unit_mu", "nitro": "garage.unit_kmh"}  ## nitro: the speed a full tank adds
 const VIEWS: PackedStringArray = ["front", "side", "rear34", "overview"]
-const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.view_side", "rear34": "garage.view_rear", "overview": "garage.view_overview"}
+const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.view_side", "rear34": "garage.view_rear", "overview": "garage.view_overview", "rear": "garage.view_back", "top": "garage.view_top"}
 const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 ## The garage is a set of screens, one at a time (owner 2026-12-12): the root is the car alone with a few entry points;
 ## every other screen is reached from it and has BACK to its parent. "purchase" is the buy view of a car not yet owned.
@@ -425,7 +425,7 @@ func _build_top_bar(ins: Vector4) -> void:
 	views.add_theme_constant_override("separation", 0)
 	views.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var fh: float = float(MSTheme.font_px(MSTheme.px(MSTheme.TYPE_LABEL)))
-	for v: String in VIEWS:
+	for v: String in Array(VIEWS) + ["rear", "top"]:
 		var b: Button = _button(VIEW_KEYS[v], Vector2(MSTheme.px(TOUCH_H) if MSTheme.phone else 0.0, _bar_h()))
 		b.add_theme_font_override("font", MSTheme.font("tracked"))
 		b.add_theme_font_size_override("font_size", int(fh))
@@ -433,6 +433,7 @@ func _build_top_bar(ins: Vector4) -> void:
 		b.pressed.connect(func() -> void: view_pressed.emit(view))
 		views.add_child(b)
 		_views[v] = b
+		b.visible = v in VIEWS
 	var inspect := Button.new()
 	inspect.name = "Inspect"
 	inspect.text = "360°"
@@ -1140,6 +1141,8 @@ func go_screen(screen: String, animate: bool = true) -> void:
 	if changed and screen == "inspect":
 		_before_inspect = _screen
 	_screen = screen
+	for v: String in _views:
+		(_views[v] as Button).visible = (v in ["rear", "top"]) if screen == "inspect" else (v in VIEWS)
 	var sub: bool = screen == "modify" or screen in PAGES
 	var named: bool = screen == "garage" or screen == "upgrades" or screen == "purchase"
 	if _head != null:

@@ -471,7 +471,7 @@ func _shop() -> void:
 			buy = id
 	if buy != "":
 		GameState.buy_car(buy, CarCatalog.price(buy))
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
 		if GameState.has_car(id) and _top(id) > _top(GameState.get_selected_car()):
 			GameState.select_car(id)
 	cur = GameState.get_selected_car()
@@ -1021,13 +1021,13 @@ func _write(path: String) -> void:
 ## Vampa 691 to 958 (4 of 6 at 800+), Vortice 736 to 1057 (3 of 6), Rombo 500 to 911 (2 of 6): a heuristic with a small edge.
 func _drift_car() -> String:
 	var top: float = 0.0
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
 		if GameState.has_car(id):
 			top = maxf(top, _top(id))
 	var best: String = GameState.get_selected_car()
 	var best_wb: float = 1.0e9
 	var best_pw: float = 1.0e9
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
 		if GameState.has_car(id) and _top(id) >= top * DRIFT_CAR_SPEED_SHARE:
 			var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
 			# Equal wheelbase: the gentler car (drive force per kg). Kestrel Vanta vs maxed Ardore Vampa, both 2.64 m, five drift events x six

@@ -215,3 +215,22 @@ func test_garage_order_is_by_price() -> void:
 			check(CarCatalog.price(a) <= CarCatalog.price(b), "%s (%d) shown before the cheaper %s (%d)" % [a, CarCatalog.price(a), b, CarCatalog.price(b)])
 		else:
 			check(CarCatalog.is_heritage(b), "the street car %s follows the heritage section" % b)
+
+
+func test_active_roster_preserves_owned_legacy() -> void:
+	var old: Dictionary = _open_temp_profile()
+	CarCatalog.cars = CarCatalog.DEFAULT_CARS.duplicate(true)
+	var legacy: String = "noctra_vela"
+	check(CarCatalog.available_ids() == ["noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant"], "only five active cars are sold")
+	check(CarCatalog.is_available(legacy) and CarCatalog.buy_block(legacy) == "unknown", "legacy registry remains available but cannot be bought")
+	check(not GameState.buy_car(legacy, 0), "direct purchase cannot bypass the roster")
+	GameState.own_car(legacy)
+	check(CarCatalog.garage_ids().has(legacy), "owned legacy car remains in garage")
+	check(GameState.select_car(legacy) and GameState.set_paint(legacy, Color("#1e5aa0")), "customize legacy vehicle")
+	GameState.open_profile(TEMP_SAVE)
+	check(GameState.get_setup(legacy)["paint_color"] == "1e5aa0", "legacy paint survives reload")
+	check(CarCatalog.garage_ids().size() == 6 and GameState.has_car(legacy), "only the owned extra is visible after reload")
+	check(CarCatalog.race_car_id() == legacy, "owned legacy car remains usable")
+	for rival: Dictionary in CarCatalog.rival_models(20, 1):
+		check(CarCatalog.available_ids().has(str(rival["id"])), "rivals use active cars")
+	_restore(old)

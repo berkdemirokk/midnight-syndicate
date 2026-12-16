@@ -5,11 +5,17 @@ extends RefCounted
 ## Stats for the UI come from the CarSpec through GarageStats, so there is one source of truth.
 
 const STARTER: String = "noctra_sable"
+## Sales and seeded grids use this order. See THIRD_PARTY_LICENSES.md for source models.
 const DEFAULT_CARS: Array[Dictionary] = [
-	# Every listed car is a CC BY 4.0 model (noctra_azure: public domain), see THIRD_PARTY_LICENSES.md. "rival": true marks
-	# the cars that fill the rival grid: all but the Hotaru D (170 km/h) and the Vela (232 km/h). A rival drives its own spec, and a car slower than
-	# the track speed profile (Track.max_speed, 252 km/h) falls off the back of every grid, the final included.
 	{"id": "noctra_sable", "class": "street", "price": 0, "rep": 0, "rival": true},
+	{"id": "arden_havoc", "class": "muscle", "price": 20000, "rep": 0, "rival": true},  # entry purchase before the first boss
+	{"id": "noctra_azure", "class": "gt", "price": 40000, "rep": 1200, "rival": true},
+	{"id": "kestrel_apex", "class": "super", "price": 64000, "rep": 1900, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
+	{"id": "kestrel_revenant", "class": "hyper", "price": 125000, "rep": 4200, "rival": true},
+]
+
+## Kept for old profiles, purchased setups and restored entitlements. Never offered for sale.
+const LEGACY_CARS: Array[Dictionary] = [
 	# The cheap tuner sedan. Its stock and taxi variants (project-made models) run in traffic only.
 	{"id": "atmaca_modified", "class": "classic", "price": 3000, "rep": 0,
 		"scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn", "spec": "res://vehicles/specs/atmaca_modified.tres"},
@@ -25,7 +31,6 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "arden_bruiser", "class": "muscle", "price": 14000, "rep": 400, "rival": true},
 	{"id": "kestrel_gtr", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
 	{"id": "kestrel_vanta", "class": "super", "price": 56000, "rep": 1700, "rival": true},
-	{"id": "arden_havoc", "class": "muscle", "price": 20000, "rep": 600, "rival": true},
 	{"id": "kestrel_marten", "class": "sport", "price": 32000, "rep": 950, "rival": true},
 	{"id": "arden_ramjet", "class": "street", "price": 12000, "rep": 200, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "arden_shaker", "class": "muscle", "price": 16000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
@@ -38,12 +43,10 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "noctra_regent", "class": "sport", "price": 22000, "rep": 700},
 	{"id": "kestrel_lynx", "class": "sport", "price": 26000, "rep": 800, "rival": true},
 	# Concept cars by Unity Fan (Sketchfab), public domain by the author's statement: assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md
-	{"id": "noctra_azure", "class": "gt", "price": 40000, "rep": 1200, "rival": true},
 	{"id": "kestrel_strike", "class": "super", "price": 56000, "rep": 1700, "rival": true},
-	{"id": "kestrel_apex", "class": "super", "price": 64000, "rep": 1900, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
-	{"id": "kestrel_revenant", "class": "hyper", "price": 125000, "rep": 4200, "rival": true},
 ]
+const ALL_CARS: Array[Dictionary] = DEFAULT_CARS + LEGACY_CARS
 
 ## Tests swap this; the game never writes it.
 static var cars: Array[Dictionary] = DEFAULT_CARS.duplicate(true)
@@ -58,8 +61,18 @@ static func spec_path(id: String) -> String:
 
 
 ## The entry for id ({} when unknown).
-static func info(id: String) -> Dictionary:
+static func _active_entry(id: String) -> Dictionary:
 	for c: Dictionary in cars:
+		if c["id"] == id:
+			return c
+	return {}
+
+
+static func info(id: String) -> Dictionary:
+	var current := _active_entry(id)
+	if not current.is_empty():
+		return current
+	for c: Dictionary in LEGACY_CARS:
 		if c["id"] == id:
 			return c
 	return {}
@@ -89,7 +102,12 @@ static func is_heritage(id: String) -> bool:
 static func garage_ids() -> Array[String]:
 	var street: Array[String] = []
 	var classics: Array[String] = []
-	for id: String in available_ids():
+	var ids := available_ids()
+	for c: Dictionary in LEGACY_CARS:
+		var id: String = str(c["id"])
+		if GameState.has_car(id) and not ids.has(id) and is_available(id):
+			ids.append(id)
+	for id: String in ids:
 		(classics if is_heritage(id) else street).append(id)
 	return _by_price(street) + _by_price(classics)
 
@@ -129,6 +147,8 @@ static func buy_block(id: String) -> String:
 		return "unknown"
 	if GameState.has_car(id):
 		return "owned"
+	if _active_entry(id).is_empty():
+		return "unknown"
 	if GameState.get_rep() < rep_needed(id):
 		return "rep"
 	if GameState.get_cash() < price(id):

@@ -200,8 +200,10 @@ func test_chase_and_class_pools() -> void:
 			for r: Dictionary in CarCatalog.rival_models(5, 1, cls):
 				seen[r["id"]] = true
 			check(not cls.is_empty() and seen.size() >= 2, "ladder race has a class pool with 2+ rival models: " + str(ev["id"]))
-	for r: Dictionary in CarCatalog.rival_models(4, 3, "classic"):
-		check(CarCatalog.class_id(str(r["id"])) == "classic", "classic grid has classic cars only")
+	for cup: String in ["classic_cup", "hatch_cup"]:
+		var classes: String = EventCatalog.find(cup)["cls"]
+		for r: Dictionary in CarCatalog.rival_models(4, 3, classes):
+			check(CarCatalog.class_id(str(r["id"])) in classes.split(","), "cup grid respects classes: " + cup)
 	var grid: Array[Dictionary] = CarCatalog.rival_models(3, 9, str(EventCatalog.find("wharf_sprint")["cls"]), CarCatalog.STARTER)
 	var ids: Array[String] = []
 	for r: Dictionary in grid:

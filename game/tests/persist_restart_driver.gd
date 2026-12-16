@@ -7,7 +7,7 @@ extends SceneTree
 ## user://save.json at startup, read only; nothing here writes to it.
 
 ## Loaded at runtime, not preloaded: the autoloads must exist before any script that uses them compiles.
-const CAR: String = "noctra_vela"
+const CAR: String = "arden_havoc"
 const EVENT: String = "ortakoy_night"
 const TIME_TRIAL: String = "midnight_time_trial"
 

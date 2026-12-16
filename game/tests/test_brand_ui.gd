@@ -73,7 +73,7 @@ func test_badge_decals_stay_on_the_car() -> void:
 func test_saved_paint_beats_maker_paint() -> void:
 	var old: Dictionary = _open_temp_profile()
 	var maker: Color = CarBrands.paint(CAR)
-	GameState.buy_car(CAR, 0)
+	GameState.own_car(CAR)
 	check(not GameState.has_chosen_paint(CAR), "fresh car counts as painted")
 	check(BrandPaint.for_car(CAR).is_equal_approx(maker), "unpainted car does not wear the maker paint")
 	check(GameState.has_car(CAR), "test car not owned")

@@ -178,6 +178,33 @@ func test_restore_returns_products() -> void:
 	_restore(old)
 
 
+func test_restore_keeps_previous_pack_cars_and_setup() -> void:
+	var old := _open()
+	var pair := _service()
+	var svc: Node = pair[0]
+	var mock: IapBackendMock = pair[1]
+	# These SKUs used to contain vehicles that have since left the shop.
+	var legacy := ["bosfor_vali", "arden_ramjet", "arden_bruiser", "kestrel_marten", "kestrel_gtr", "kestrel_strike", "kestrel_vanta"]
+	for id: String in legacy:
+		GameState.own_car(id)
+	GameState.select_car("kestrel_vanta")
+	GameState.set_paint("kestrel_vanta", Color("#1e5aa0"))
+	GameState.open_profile(TEMP_SAVE)
+	mock.restorable = [IapCatalog.product_id(STARTER_PACK), IapCatalog.product_id("premium_car_collection"), IapCatalog.product_id("legendary_collection")]
+	check(svc.restore(), "start restoring the vehicle packs")
+	svc.pump()
+	GameState.open_profile(TEMP_SAVE)
+	var garage := CarCatalog.garage_ids()
+	check(garage.size() == 12, "five current plus seven previously granted cars")
+	for id: String in legacy:
+		check(garage.count(id) == 1 and GameState.has_car(id) and not CarCatalog.available_ids().has(id), "owned once outside shop: " + id)
+	for id: String in CarCatalog.available_ids():
+		check(GameState.has_car(id), "current entitlement: " + id)
+	check(CarCatalog.race_car_id() == "kestrel_vanta" and GameState.get_setup("kestrel_vanta")["paint_color"] == "1e5aa0", "restore preserves selection and paint")
+	svc.free()
+	_restore(old)
+
+
 func test_entitlements_persist_across_reload() -> void:
 	var old: Dictionary = _open()
 	var s: Array = _service()
@@ -254,7 +281,7 @@ func test_products_are_cosmetic_or_time_savers() -> void:
 		check(IapCatalog.sku_of(IapCatalog.product_id(sku)) == sku, "%s id round trip" % sku)
 		check(IapCatalog.product_id(sku).begins_with("com.berkdemirok.midnightsyndicate."), "%s id prefix" % sku)
 		for car: Variant in IapCatalog.cars_of(sku):
-			check(CarCatalog.is_available(str(car)) and CarCatalog.price(str(car)) > 0, "%s: %s is a real, buyable car" % [sku, car])
+			check(CarCatalog.available_ids().has(str(car)) and CarCatalog.price(str(car)) > 0, "%s: %s is a real, buyable car" % [sku, car])
 			check(not seen.has(car), "%s is in one pack only" % car)
 			seen[car] = true
 		for hex: Variant in IapCatalog.paints_of(sku):
@@ -265,7 +292,7 @@ func test_products_are_cosmetic_or_time_savers() -> void:
 			var k: String = str((IapCatalog.PRODUCTS[sku] as Dictionary)[key])
 			check(I18n.has_key(k), "%s has text key %s" % [sku, k])
 	check(IapCatalog.sku_of("com.other.app.starter_pack") == "" and IapCatalog.sku_of(IapCatalog.PREFIX + "gems") == "", "foreign ids are not ours")
-	check(CarCatalog.available_ids().size() == 30, "30 cars stay 30")
+	check(CarCatalog.available_ids().size() == 5, "five active cars")
 	# The shop code has no cash, boost or random reward path.
 	var src: String = FileAccess.get_file_as_string("res://store/iap_service.gd")
 	check(not src.contains("add_cash") and not src.contains("randi") and not src.contains("randf"), "no cash grant, no randomness")

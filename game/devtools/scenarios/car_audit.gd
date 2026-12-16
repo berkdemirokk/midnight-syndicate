@@ -18,13 +18,14 @@ const ANGLES: Array[Array] = [
 	["top", -25.0, 50.0],
 ]
 
-## --views=review: the views of the final before/after sheets (front, front 3/4, side, rear 3/4, rear) instead of ANGLES.
+## --views=review: the views of the final before/after sheets (front, front 3/4, side, rear 3/4, rear and roof) instead of ANGLES.
 const REVIEW_ANGLES: Array[Array] = [
 	["front", 0.0, 6.0],
 	["front34", -34.0, 10.0],
 	["side", -90.0, 8.0],
 	["rear34", 143.0, 10.0],
 	["rear", 180.0, 6.0],
+	["roof", 0.0, 89.8],
 ]
 
 
@@ -41,7 +42,7 @@ func run() -> void:
 	_root.add_child(we)
 	_set = ShowroomSet.new()
 	_root.add_child(_set)
-	_set.build_studio()
+	_set.build_studio(60.0, OS.get_cmdline_user_args().has("--views=review"))
 	_cam = Camera3D.new()
 	_cam.fov = CAM_FOV
 	_root.add_child(_cam)
@@ -72,7 +73,8 @@ func run() -> void:
 	_car.visible = true
 
 	for angle: Array in (REVIEW_ANGLES if OS.get_cmdline_user_args().has("--views=review") else ANGLES):
-		_aim_at(_eye(centre, dist, angle[1], angle[2]), centre)
+		var reach := dist * 1.24 if angle[0] == "roof" else dist
+		_aim_at(_eye(centre, reach, angle[1], angle[2]), centre)
 		await cap.wait_frames(SHOT_SETTLE_FRAMES)
 		await cap.shot("%s_%s" % [id, angle[0]])
 

@@ -44,7 +44,7 @@ func _place(cam: Camera3D, d: float) -> void:
 
 
 func test_every_car_draws_exactly_one_lod_on_low() -> void:
-	for entry: Dictionary in CarCatalog.DEFAULT_CARS:
+	for entry: Dictionary in CarCatalog.ALL_CARS:
 		var id: String = String(entry["id"])
 		for rival: bool in [false, true]:
 			var pair: Array = _spawn(id, rival)

@@ -72,7 +72,7 @@ func test_lira_wallet_and_prices_in_turkish() -> void:
 func test_owned_car_says_sahip_and_the_selected_one_says_secili() -> void:
 	var old: Dictionary = _open_temp_profile()
 	Settings.language = "tr"
-	GameState.buy_car(OWNED, 0)
+	GameState.own_car(OWNED)
 	var g: Variant = add((load(GARAGE) as PackedScene).instantiate())
 	await frames(3)
 	var hud: GarageHud = g.get_hud()

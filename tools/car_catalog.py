@@ -1,4 +1,4 @@
-"""Builds docs/release/car_catalog_30.jpg: every catalog car in its own paint, from fresh car_audit captures.
+"""Builds docs/release/car_catalog_five.jpg: every catalog car in its own paint, from fresh car_audit captures.
 Run from the repo root with APPDATA set to a scratch folder and the GPU lock held:  py -3.10 tools/car_catalog.py
 Steps: car_audit per car (--paint=<hex>), draws = worst angle minus the empty stage, front34 tiles with name and draws."""
 import json
@@ -12,7 +12,7 @@ GODOT = r"C:\Users\berk\tools\godot\Godot_v4.7.2-stable_win64_console.exe"
 PAINTS = ["#c1121f", "#1d4ed8", "#f5f5f0", "#111114", "#f2b705", "#0f7b4a", "#6d28d9", "#ea580c", "#64748b", "#be185d",
           "#0e7490", "#7c2d12", "#a3e635", "#38bdf8", "#facc15", "#14532d", "#9ca3af", "#831843", "#b45309", "#1e293b"]
 src = open("game/vehicles/car_catalog.gd", encoding="utf-8").read()
-ids = re.findall(r'\{"id": "(\w+)"', src[src.index("const DEFAULT_CARS"):src.index("static var cars")])
+ids = re.findall(r'\{"id": "(\w+)"', src[src.index("const DEFAULT_CARS"):src.index("const LEGACY_CARS")])
 brands = open("game/vehicles/car_brands.gd", encoding="utf-8").read()
 makers = dict(re.findall(r'"(\w+)": \{"name": "(\w+)"', brands))
 models = {m[0]: (makers[m[1]], m[2]) for m in re.findall(r'"(\w+)": \["(\w+)", "([^"]+)"\]', brands)}
@@ -43,10 +43,10 @@ for i, cid in enumerate(ids):
         big.resize((1280, round(big.height * 1280 / big.width))).save("%s/%s_%s.jpg" % (D, cid, a), quality=84)
         os.remove("%s/%s_%s.png" % (D, cid, a))
     print(cid, draws, flush=True)
-cols = 6
+cols = len(ids)
 sheet = Image.new("RGB", (480 * cols, 306 * ((len(tiles) + cols - 1) // cols)))
 for i, (_c, im, _d) in enumerate(tiles):
     sheet.paste(im, ((i % cols) * 480, (i // cols) * 306))
-sheet.save("docs/release/car_catalog_30.jpg", quality=86)
+sheet.save("docs/release/car_catalog_five.jpg", quality=86)
 over = [(c, d) for c, _i, d in tiles if d > 20]
 print("cars", len(tiles), "over 20 draws:", over or "none")

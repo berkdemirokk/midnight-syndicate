@@ -30,16 +30,16 @@ func test_money_mark_follows_the_language_and_the_amount_does_not() -> void:
 
 func test_goal_prioritizes_affordable_unlock_and_shows_real_shortfall() -> void:
 	var owned: Array = GameState.profile["owned_cars"]
-	GameState.profile["owned_cars"] = ["noctra_sable"]
-	var fresh := ResultsScreen.next_goal(49, 4500, 50, 5000)
-	var shortfall := ResultsScreen.next_goal(49, 4500, 50, 4900)
-	var funded := ResultsScreen.next_goal(50, 4900, 50, 5000)
+	GameState.profile["owned_cars"] = ["noctra_sable", "arden_havoc"]
+	var fresh := ResultsScreen.next_goal(1199, 39500, 1200, 40000)
+	var shortfall := ResultsScreen.next_goal(1199, 39500, 1200, 39900)
+	var funded := ResultsScreen.next_goal(1200, 39900, 1200, 40000)
 	GameState.profile["owned_cars"] = owned
-	check(fresh.get("kind") == "new" and fresh.get("car") == "bosfor_moda", "at 50 REP the affordable Moda leads over the 5500 cars")
-	check(shortfall.get("kind") == "next" and shortfall.get("car") == "bosfor_moda", "REP alone does not make a car purchasable")
-	var expected: String = I18n.t("results.goal_next_cash") % [CarBrands.model_name("bosfor_moda"), RaceHUD.money(5000), RaceHUD.money(100)]
+	check(fresh.get("kind") == "new" and fresh.get("car") == "noctra_azure", "at 1200 REP Windmere is attainable")
+	check(shortfall.get("kind") == "next" and shortfall.get("car") == "noctra_azure", "REP alone does not make a car purchasable")
+	var expected: String = I18n.t("results.goal_next_cash") % [CarBrands.model_name("noctra_azure"), RaceHUD.money(40000), RaceHUD.money(100)]
 	check(shortfall.get("text") == expected, "the garage goal shows the actual 100 cash still needed")
-	check(funded.get("kind") == "new" and funded.get("car") == "bosfor_moda", "crossing the cash threshold alone also announces a purchasable car")
+	check(funded.get("kind") == "new" and funded.get("car") == "noctra_azure", "crossing the cash threshold alone also announces a purchasable car")
 
 
 func test_phone_font_floor_is_11_pt_and_desktop_is_unchanged() -> void:

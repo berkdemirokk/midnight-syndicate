@@ -106,7 +106,7 @@ func test_stat_bars_end_on_the_shown_car() -> void:
 	await frames(4)
 	var hud: GarageHud = g.get_hud() as GarageHud
 	var ids: PackedStringArray = CarCatalog.garage_ids()
-	for id: String in [ids[ids.size() - 1], ids[0], ids[5]]:
+	for id: String in [ids[ids.size() - 1], ids[0], ids[ids.size() / 2]]:
 		g.show_car(id)
 		await frames(6)
 	await frames(150)

@@ -53,12 +53,19 @@ func test_career_cost_ratio_is_in_band() -> void:
 	for ev: Dictionary in EventCatalog.EVENTS:
 		three_star += pow(float(ev.get("mult", 1.0)), gs.CASH_MULT_POWER) * gs.REWARD_CASH[0]
 	var cost := 0.0
-	for car: Dictionary in CarCatalog.DEFAULT_CARS:
+	var active_cost := 0.0
+	# Keep the original 30-car pricing benchmark for returning owners.
+	for car: Dictionary in CarCatalog.ALL_CARS:
+		var prev := cost
 		cost += float(car["price"])
 		for part: String in gs.UPGRADE_PARTS:
 			for lvl: int in gs.MAX_UPGRADE_LEVEL:
 				cost += float(gs.upgrade_cost(part, lvl))
+		if CarCatalog.DEFAULT_CARS.has(car):
+			active_cost += cost - prev
 	var ratio: float = cost / three_star
+	metric("active_cost_ratio", snappedf(active_cost / three_star, 0.01))
+	check(active_cost <= three_star and active_cost > 0.0, "a perfect career can fund the active collection")
 	check(ratio >= 3.0 and ratio <= 4.0, "cost of all cars and upgrades is 3.0-4.0 career runs, got %.2f" % ratio)
 	gs.free()
 	_wipe()

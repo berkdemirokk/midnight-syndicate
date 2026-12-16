@@ -3087,14 +3087,14 @@
       "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
       "license": "CC-BY-4.0",
       "author": "MMC Works (@mmcworks)",
-      "tris": 112870,
+      "tris": 112982,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 3484332,
-      "sha256": "1f15a72f0d09491487b144f4a1faa90b51f2069fd547c9ac5a44deb683eac26d",
+      "bytes": 3492196,
+      "sha256": "2f868d8d6993bdb0d43b111e909eb86a4eefc192a4ca932d2fc9708ac8cdda3e",
       "test_result": "pass",
       "added": "2026-12-14",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_sable_lod1",
@@ -3104,14 +3104,14 @@
       "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
       "license": "CC-BY-4.0",
       "author": "MMC Works (@mmcworks)",
-      "tris": 23852,
+      "tris": 23932,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 836780,
-      "sha256": "7407ea1a2a1e317f5aeae48f5387e6099c7325f85d4d4e1dc29ea1e10aab17a0",
+      "bytes": 842412,
+      "sha256": "49b8c79fb088c94a3b88e810cd27565bd431c6a10d98ee800a354e8f216e80eb",
       "test_result": "pass",
       "added": "2026-12-14",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_sable_lod2",
@@ -3121,14 +3121,14 @@
       "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
       "license": "CC-BY-4.0",
       "author": "MMC Works (@mmcworks)",
-      "tris": 5857,
+      "tris": 5863,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 369440,
-      "sha256": "a55263e2650ff146aa1a5d38cd8c877bc1a057dbac2ec2a68c1907b3db41f2d6",
+      "bytes": 371156,
+      "sha256": "916c8872f7e5878ba0c6e4c9350c95965bc8badcdaab786849b3afb5ea4d2db3",
       "test_result": "pass",
       "added": "2026-12-14",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_sable_lod3",
@@ -3138,14 +3138,14 @@
       "source_url": "https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882",
       "license": "CC-BY-4.0",
       "author": "MMC Works (@mmcworks)",
-      "tris": 0,
+      "tris": 2287,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 136444,
-      "sha256": "fb5a682fac3f01db888756d5dae28cb5dd4ef1db5c424bba9bf5f62f53d49fd9",
+      "bytes": 136480,
+      "sha256": "77c2707d0578020fc3aa5b9f08acda591b114803baae9ed82cb5c99706dcd063",
       "test_result": "pass",
       "added": "2026-12-14",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py)."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py). Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "world_world_city_01_city_01_road",
@@ -9831,14 +9831,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 91318,
+      "tris": 91682,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2805408,
-      "sha256": "ecd9a208376e3071621c888f95a1a811737977b2784ec081caf81fbcd2694d96",
+      "bytes": 2830920,
+      "sha256": "6c125e79f293ae582b49528b531474fbe11bc2fca1acb2b9c10d88a5bfe23dbe",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "arden_havoc_lod1",
@@ -9848,14 +9848,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 27212,
+      "tris": 27469,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1101832,
-      "sha256": "f882c9975be9cfaf323c185ac416bfe3998001987083704595eeee2a9d37c8cf",
+      "bytes": 1120064,
+      "sha256": "0221236f10ae0c8b089c0bd782ecaa94b54fbe2ba93e7b19916765ae0bdfa05a",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "arden_havoc_lod2",
@@ -9865,14 +9865,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 7256,
+      "tris": 7265,
       "texture_sizes": {},
       "material_count": 5,
-      "bytes": 468600,
-      "sha256": "c300453b2b0d3b362d66227f397067194fb7d7b81fa9bef28ec5953f90ae8b4f",
+      "bytes": 472832,
+      "sha256": "11d486468954644fdc18e40301b0df26d5af1a3362e5b84e5f34323d4fac4414",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "arden_havoc_lod3",
@@ -9885,11 +9885,11 @@
       "tris": 2287,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 155320,
-      "sha256": "49eab2d86be9216b8cf58f49ad2af1b59cb13340a2a8c4385d3af661bae5951c",
+      "bytes": 155348,
+      "sha256": "06a488babc93792cb29881f040b26c34845ccc6eb743077fb5c2bc893b4a1e3c",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "vinish_widebody_drift_coupe",
@@ -14472,14 +14472,14 @@
       "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
       "license": "CC-BY-4.0",
       "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
-      "tris": 91756,
+      "tris": 92076,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 3144448,
-      "sha256": "26f6f11ed3ccb07c8ffe04741be0eafdabac0cdf66b551b87f1258d2b34b3bff",
+      "bytes": 3166876,
+      "sha256": "48941dc156167215692e1f699b7e57868b0bef9b23204b74046d3195b50760a7",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_lod1",
@@ -14489,14 +14489,14 @@
       "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
       "license": "CC-BY-4.0",
       "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
-      "tris": 27320,
+      "tris": 27576,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1108044,
-      "sha256": "134b9b6ac20cf0f5cb57f4fc81425a1d69718c0a403ea90a377bd37d7f30342d",
+      "bytes": 1126000,
+      "sha256": "d8382786b3c9f7fc7340c65d0a1b660cb87157aa4e732de021994d36b7738d0e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_lod2",
@@ -14506,14 +14506,14 @@
       "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
       "license": "CC-BY-4.0",
       "author": "Khronos Group / Darmstadt Graphics Group / Eric Chadwick",
-      "tris": 6684,
+      "tris": 6768,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 413980,
-      "sha256": "17bfa3a8a03bc556bb8e9d45ccb16d24cf6da05fba772671aaef83451038141a",
+      "bytes": 419892,
+      "sha256": "61d0a2f90fe67dfbf61679b26c731e24af489d91c1154bfb6b6078de1fedef2e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_lod3",
@@ -14526,11 +14526,11 @@
       "tris": 2288,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 135864,
-      "sha256": "f47c306ef06d01b11b9c3b2e63222878d6d944674c847cd71645fb26ce360146",
+      "bytes": 135896,
+      "sha256": "eb7a8292928ec51d6c09f579ab21fc45ff9b657e699572d88413fa6b35aa480a",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_plate",
@@ -14674,14 +14674,14 @@
       "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
       "license": "CC0-1.0",
       "author": "Unity Fan (@unityfan777)",
-      "tris": 93140,
+      "tris": 93644,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 2702760,
-      "sha256": "0d8105a860426e38af9ebf3d3434649e3b26575b9b9137ba9a664a5666c9cf8b",
+      "bytes": 2738128,
+      "sha256": "c8db147fee44fd9318a133bcbd9956d54d3bb17e5ec6ae5903ba8ea0e1024a83",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass repairs by project, assets_src/vehicles/noctra_azure/build_azure_details.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass repairs by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_azure_lod1",
@@ -14691,14 +14691,14 @@
       "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
       "license": "CC0-1.0",
       "author": "Unity Fan (@unityfan777)",
-      "tris": 20939,
+      "tris": 21299,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 878176,
-      "sha256": "68034fa80c1e75e445a6d9a62fd8fe483523fc9f96d0e7f501436acc0a6a25d0",
+      "bytes": 903456,
+      "sha256": "be01c8e37e64037c734da9ca0e76530c3480b76fabe0ce83e2652e7b63a84990",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_azure_lod2",
@@ -14708,14 +14708,14 @@
       "source_url": "https://sketchfab.com/3d-models/free-ai-based-conceptcar-049-public-domain-cc0-72547082a35946878d3f59101ab583fa",
       "license": "CC0-1.0",
       "author": "Unity Fan (@unityfan777)",
-      "tris": 6197,
+      "tris": 6281,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 496644,
-      "sha256": "6c9e6191c3f0f2e247200b92469930ba3cd54ae49d11e402f4fad7a1f5860255",
+      "bytes": 502608,
+      "sha256": "d55b9b8b503d2b519d2dd43837bf8cb368dcb703a28f4f3640dc9885b196593e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_azure_lod3",
@@ -14728,11 +14728,11 @@
       "tris": 2288,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 173628,
-      "sha256": "8138a8cc76d5a9d2ce59327ec0fa64d95d244fb3974dd2ed8b5819f7cbb746e5",
+      "bytes": 173656,
+      "sha256": "3ce11dd1f31037bc89bd3e7babb16776c3d492ec77f0114f0a6a3bca7ee65ddd",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_azure_plate",
@@ -14764,14 +14764,14 @@
       "source_url": "https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786",
       "license": "CC-BY-4.0",
       "author": "ollitei",
-      "tris": 86873,
+      "tris": 86333,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 2570408,
-      "sha256": "2f08ad59d12199a22004c60f9b2b1f4d2e22295258339b5465844afdc91ece49",
+      "bytes": 2578284,
+      "sha256": "5d884121abbb216b08aba354148d38001c00de2f8fc36ad0e45ff0f71c868c2c",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg)."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_revenant_lod1",
@@ -14781,14 +14781,14 @@
       "source_url": "https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786",
       "license": "CC-BY-4.0",
       "author": "ollitei",
-      "tris": 25553,
+      "tris": 25093,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 922056,
-      "sha256": "9d9744e7d81c002f14417bee121fa4e22469ab4fa18daf379db9afc411ad0b8b",
+      "bytes": 927684,
+      "sha256": "d87e8ed325e27ee89afa4afa83e638b497c20ee6c4d7fe0966bd2d8721df4b1c",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg)."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_revenant_lod2",
@@ -14798,14 +14798,14 @@
       "source_url": "https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786",
       "license": "CC-BY-4.0",
       "author": "ollitei",
-      "tris": 5900,
+      "tris": 5666,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 287004,
-      "sha256": "15db6c2f623d94b009b05b98e7d781d422caf8dfcad6fe2ed9384d5935f53f8d",
+      "bytes": 288716,
+      "sha256": "55956ede10d25792a2c4dcbe320b72af71a5f9fd20332d4eac637cc7bc9780bd",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg)."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_revenant_lod3",
@@ -14815,14 +14815,14 @@
       "source_url": "https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786",
       "license": "CC-BY-4.0",
       "author": "ollitei",
-      "tris": 2288,
+      "tris": 2188,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 120012,
-      "sha256": "c6e4f24bd48ea6f70b877d34c8cef7517c003b58214f7eaf1f2b6cc450f292f3",
+      "bytes": 120044,
+      "sha256": "58718b5505ea659a6804ffb0fb17525efea5866b6d16e58ce7fa849260b75ba9",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). LOD3 made from the LOD2 file (make_lod3.py)."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). LOD3 made from the LOD2 file (make_lod3.py). Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_revenant_plate",

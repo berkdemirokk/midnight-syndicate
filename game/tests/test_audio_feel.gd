@@ -258,7 +258,8 @@ func test_squeal_loop_joins_without_a_tick() -> void:
 
 func test_each_car_has_its_own_engine_pitch_inside_the_family() -> void:
 	var fam: Dictionary = {}
-	for id: String in CarCatalog.garage_ids():
+	for entry: Dictionary in CarCatalog.ALL_CARS:
+		var id: String = entry["id"]
 		var s: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
 		var e: int = EngineLayers.engine_for_spec(s)
 		var t: float = EngineLayers.trim_for_spec(s)

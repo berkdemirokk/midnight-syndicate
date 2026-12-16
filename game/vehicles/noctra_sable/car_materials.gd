@@ -19,9 +19,9 @@ const DEFAULT_PAINT: Color = Color(0.557, 0.059, 0.118)  ## #8E0F1E candy red fr
 ## a 0.40 gunmetal (0.40, 0.40, 0.41), so rivals ran dull dark wheels next to the player's silver ones. Before that:
 ## 0.314, 0.333, 0.369 had a blue bias baked in; 0.08 read as black.
 const DEFAULT_RIM: Color = Color("c0c0c0")
-const GLASS_TINT: Color = Color(0.09, 0.13, 0.16, 0.6)  ## blue-grey tint, opacity inside the test range (0.5-0.7). (0.015, 0.024, 0.03, 0.7) until 2026-12-15 read as a black hole with seats in it: the lit glass surface had no colour to show, so a windscreen looked like no glass (R4 V3-CAR-01)
+const GLASS_TINT: Color = Color(0.09, 0.13, 0.16, 0.54)  ## blue-grey tint, opacity inside the test range (0.5-0.7). (0.015, 0.024, 0.03, 0.7) until 2026-12-15 read as a black hole with seats in it: the lit glass surface had no colour to show, so a windscreen looked like no glass (R4 V3-CAR-01)
 const REFLECTION_BLUR_MAX: float = 1.6  ## mip cap on the street mirror: 2.5 smeared the paint reflections into flat bands (2026-11-28 carpaint)
-const GLASS_SPECULAR: float = 0.42  ## 0.3 until 2026-12-14 (clearer reflections on the dark tint); was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
+const GLASS_SPECULAR: float = 0.39  ## 0.3 until 2026-12-14 (clearer reflections on the dark tint); was 0.08 (carpaint 2026-11-28): real window reflections (0.25 read as a white plate)
 const GLASS_RIM: float = 1.6  ## rim light on the edges of the glass: the Fresnel edge that hints the interior (0.45 was barely visible)
 const WHITE_PAINT_METALLIC: float = 0.25  ## share of the finish's metallic a white paint keeps (see paint_metallic)
 const FINISH_SOLID: int = 0
@@ -40,7 +40,7 @@ const PAINT_ROUGHNESS: float = 0.26  ## base; the flake roughness map (0.67..1.0
 ## the bonnet of the Aurelion showed the same blotches in the garage close-up.)
 const PAINT_CLEAR: float = 0.35
 const PAINT_CLEAR_ROUGHNESS: float = 0.04
-const PAINT_DEPTH: float = 0.14  ## layer_paint: candy depth, share of the albedo taken away face-on (car_paint.gdshader)
+const PAINT_DEPTH: float = 0.17  ## layer_paint: candy depth, share of the albedo taken away face-on (car_paint.gdshader)
 const PAINT_FLAKE_STRENGTH: float = 0.0  ## layer_paint: object-space metallic flake micro normal
 const PAINT_FLAKE_SCALE: float = 0.035  ## flake normal strength, low on purpose (0.12 read as sandpaper on the wheel close-up)
 const PAINT_PEEL_SCALE: float = 0.04  ## solid paint: orange peel only, no sparkle
@@ -78,7 +78,7 @@ const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 ## Lumessa's thin spokes get the same satin so they catch the room from every side and stand off the disc behind them.
 const RIM_ROUGHNESS_SATIN: float = 0.6
 const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta"]
-const TIRE_ROUGHNESS: float = 0.92  ## rubber: matte, with sidewall variation from the map
+const TIRE_ROUGHNESS: float = 0.88  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
 ## Kagero, the starter car (2026-12-14): its whole rear tread stands below the bumper in the race view. With the shared tint
 ## over the dark tyre picture (0.023 linear) the rubber kept 0.0025, the tone of the shadow under the car: no tyre at all.

@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 ## Every test uses its own user:// file, never the real save.
 
 const GS: GDScript = preload("res://core/game_state.gd")
-const CAR: String = "noctra_vela"
+const CAR: String = "arden_havoc"
 const EVENT: String = "ortakoy_night"
 const TIME_TRIAL: String = "midnight_time_trial"
 
@@ -73,9 +73,9 @@ func test_full_career_survives_restart() -> void:
 
 	var again: Node = _open(path)
 	check(_snapshot(again) == before, "every progression field matches after restart")
-	# Directive #056 ledger: 5000 + 50000 - 7500 Vela - 800 and 2260 engine upgrades + 25848 earned.
-	check(CarCatalog.price(CAR) == 7500, "Vela price is 7500, got %d" % CarCatalog.price(CAR))
-	check(again.get_cash() == 70288, "cash is 70288 after restart, got %d" % again.get_cash())
+	# Directive #056 ledger: 5000 + 50000 - 20000 Wildfire - 800 and 2260 engine upgrades + 25848 earned.
+	check(CarCatalog.price(CAR) == 20000, "Wildfire price is 20000, got %d" % CarCatalog.price(CAR))
+	check(again.get_cash() == 57788, "cash is 57788 after restart, got %d" % again.get_cash())
 	check(again.has_car(CAR) and again.has_car(CarCatalog.STARTER), "both owned cars survive")
 	check(again.get_selected_car() == CAR, "selected car survives")
 	check(again.get_setup(CAR)["paint_color"] == "1e5aa0", "paint survives, got %s" % again.get_setup(CAR)["paint_color"])

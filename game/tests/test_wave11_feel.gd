@@ -21,7 +21,8 @@ static func handling_identity(s: CarSpec) -> String:
 
 func _catalog_specs() -> Dictionary:
 	var out: Dictionary = {}
-	for id: String in CarCatalog.available_ids():
+	for entry: Dictionary in CarCatalog.ALL_CARS:
+		var id: String = entry["id"]
 		var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
 		check(spec != null, "%s: spec does not load" % id)
 		if spec != null:

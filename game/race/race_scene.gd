@@ -42,7 +42,7 @@ const RIVAL_START_GAP_M: float = 1.5  ## m, extra follow gap in the first second
 const RIVAL_OVERTAKE_SHIFT: float = 3.0  ## m, lane shift a rival takes to pass (wider than the AIDriver default: less rubbing at the door)
 const RIVAL_CHASE_FAR_GAIN: float = 0.5  ## see AIDriver.chase_far_gain
 const RIVAL_DEFAULT_TUNE: Dictionary = {"hunt": 1.0, "hunt_from": 0.0, "hunt_range": 70.0, "chase_speed": 0.98}  ## configure_rival without an event row (directive #055 B limits, see AIDriver.leader_ease_max)
-const RIVAL_DEFAULT_SKILL: float = 0.91  ## share of the config skill a rival takes without an event row: the default field (0.93 to 0.85) was paced against the old 286 km/h starter; at top 240 a good launch was 4th at 10 s on five districts (2026-12-15)
+const RIVAL_DEFAULT_SKILL: float = 0.91  ## Default opponents outside the career ladder.
 const RIVAL_ATTACK_S: float = 4.0  ## s, AIDriver.attack_s
 const BOSS_ATTACK_S: float = 2.0  ## a duel is won or lost against one car: at 4 s a novice who led 96 % of it lost it on the line
 const RIVAL_YAW_DAMPING_MIN: float = 1.5  ## see rival_spec()
@@ -973,7 +973,11 @@ func _spawn_cars() -> void:
 			if CarCatalog.scene_path(id) == config_used.car_scene:
 				grid_id = id
 				break
-		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), config_used.rival_class, grid_id)
+		var pool := config_used.rival_class
+		# Open grids use the first chapter's classes with the stock starter.
+		if pool.is_empty() and grid_id == CarCatalog.STARTER:
+			pool = "street,muscle"
+		rivals = CarCatalog.rival_models(opponents, hash(config_used.event_id), pool, grid_id)
 	var boss: Dictionary = DistrictCatalog.boss_setup(config_used.event_id) if not config_used.boss_rival_key.is_empty() else {}
 	var worn: Array[Color] = [_player_paint()]
 	for i: int in opponents:

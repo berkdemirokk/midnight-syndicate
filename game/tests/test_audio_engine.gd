@@ -108,7 +108,8 @@ func test_engine_mapping_per_car() -> void:
 	# 2026-12-14: every car without gear ratios names its engine and its redline (the sound and the rev counter only). Before,
 	# all 30 turned to 7500 and an upgrade could change the engine family (top speed past 320 made a V8 a hypercar).
 	var notes: Dictionary = {}
-	for id: String in CarCatalog.garage_ids():
+	for entry: Dictionary in CarCatalog.ALL_CARS:
+		var id: String = entry["id"]
 		var s: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
 		check_range(s.redline_rpm, 5500.0, 9000.0, "%s redline" % id)
 		var full: CarSpec = GarageStats.tuned_spec(s, {"engine": 5, "tires": 5, "nitro": 5, "weight": 5})

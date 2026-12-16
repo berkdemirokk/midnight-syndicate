@@ -15,7 +15,7 @@ func _fresh() -> Node:
 
 
 func test_dearer_is_better_inside_a_class() -> void:
-	var cars: Array[Dictionary] = CarCatalog.DEFAULT_CARS
+	var cars: Array[Dictionary] = CarCatalog.ALL_CARS
 	for a: Dictionary in cars:
 		for b: Dictionary in cars:
 			if a["class"] != b["class"] or int(a["price"]) >= int(b["price"]):

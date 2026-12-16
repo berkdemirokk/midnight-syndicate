@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Car validation (2026-11-28): every shipped catalog car (CarCatalog.DEFAULT_CARS) has a loadable scene with LOD0-2
+## Car validation (2026-11-28): every shipped catalog car (CarCatalog.ALL_CARS) has a loadable scene with LOD0-2
 ## and the required nodes, a spec with physical values in range, wheels whose centres sit at their spec radius on the
 ## ground, rivals fast enough for the final track speed, and at most 20 visible mesh nodes at LOD0.
 ## Not the render budget: the studio perf JSON counts 39 objects/draw calls per car at LOD0 (over 20), a known FAIL
@@ -31,7 +31,7 @@ const POLICE_IDS: Array[String] = ["police_patrol", "police_interceptor", "polic
 
 func _ids() -> Array[String]:
 	var out: Array[String] = []
-	for c: Dictionary in CarCatalog.DEFAULT_CARS:
+	for c: Dictionary in CarCatalog.ALL_CARS:
 		out.append(str(c["id"]))
 	out.append_array(POLICE_IDS)
 	return out

@@ -65,7 +65,7 @@ func test_galata_is_a_district_with_its_own_races() -> void:
 	check(DistrictCatalog.of_event("wharf_sprint") == 1 and DistrictCatalog.of_event("classic_cup") == 0, "other events keep their district")
 	check(DistrictCatalog.rep_needed(GALATA) > DistrictCatalog.rep_needed(3) and DistrictCatalog.rep_needed(GALATA) < DistrictCatalog.rep_needed(4), "its reputation sits between Maslak and the City Crown")
 	var setup: Dictionary = DistrictCatalog.boss_setup(BOSS)
-	check(str(setup.get("car", "")) == "kestrel_strike" and int(setup.get("tune", 0)) == 2, "the leader drives a tuned Kestrel Strike, got %s" % str(setup))
+	check(str(setup.get("car", "")) == "kestrel_apex" and int(setup.get("tune", 0)) == 2, "the leader drives a tuned Kestrel Apex, got %s" % str(setup))
 	for key: String in ["district.5.name", "district.5.crew", "rival.boss.galata", "event.galata_duel.name", "event.galata_duel.brief", "chapter.5.name", "chapter.5.intro"]:
 		for lang: String in ["tr", "en"]:
 			check(not str((I18n.DICT[key] as Dictionary).get(lang, "")).is_empty() if I18n.has_key(key) else false, "text %s (%s) exists" % [key, lang])
@@ -170,3 +170,16 @@ func test_old_save_with_four_districts_keeps_rule_the_city() -> void:
 	gs4.free()
 	gs5.free()
 	_end()
+
+
+func test_active_roster_covers_leaders_and_cups() -> void:
+	var active: Array[String] = ["noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant"]
+	for district: Dictionary in DistrictCatalog.DISTRICTS:
+		check(active.has(str(district["leader_car"])), "district leader outside active roster: %s" % district)
+	for event_id: String in ["classic_cup", "hatch_cup"]:
+		var classes: PackedStringArray = str(EventCatalog.find(event_id).get("cls", "")).split(",")
+		var candidates: int = 0
+		for id: String in active:
+			if CarCatalog.class_id(id) in classes:
+				candidates += 1
+		check(candidates >= 2, "%s needs at least two active rival models" % event_id)

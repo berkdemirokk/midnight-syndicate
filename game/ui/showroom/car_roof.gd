@@ -8,10 +8,10 @@ extends RefCounted
 const CarMaterialsScript: Script = preload("res://vehicles/noctra_sable/car_materials.gd")
 ## The split follows triangle edges, so a zone must end where the body ends (a screen opening) or on a cut edge, never
 ## across a panel: z_min -1.35 ran the carbon down both C-pillars of the first body of 2026-12-14 as a row of teeth.
-## The coupe body has the roof cut out along x +-0.50 and dark in the paint's vertex colour (build_kagero_coupe.py), so the
-## zone is that panel: from the windscreen to the rear screen's header at z -1.13.
+## The atelier pass carries the coupe's carbon panel aft. Follow its baked dark vertices
+## so the triangle split never spills over the painted roof rails.
 const ZONES: Dictionary = {
-	"noctra_sable": {"y_min": 1.08, "z_min": -1.13, "z_max": 0.10, "x_max": 0.50, "up": 0.4},
+	"noctra_sable": {"y_min": 1.15, "z_min": -1.19, "z_max": -0.11, "x_max": 0.483, "up": 0.4},
 }
 const ROOF_ALBEDO: Color = Color(0.06, 0.065, 0.08)
 const ROOF_ROUGHNESS: float = 0.7
@@ -124,6 +124,7 @@ static func roof_material() -> StandardMaterial3D:
 static func _split(src: ArrayMesh, z: Dictionary) -> ArrayMesh:
 	var arr: Array = src.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 	var n: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
 	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
 	var rest := PackedInt32Array()
@@ -136,6 +137,8 @@ static func _split(src: ArrayMesh, z: Dictionary) -> ArrayMesh:
 		var up: float = (n[a].y + n[b].y + n[c].y) / 3.0
 		var in_roof: bool = up > float(z["up"]) and cen.y >= float(z["y_min"]) and cen.z >= float(z["z_min"]) \
 			and cen.z <= float(z["z_max"]) and absf(cen.x) <= float(z["x_max"])
+		if in_roof and not colors.is_empty():
+			in_roof = maxf(colors[a].r, maxf(colors[b].r, colors[c].r)) < 0.25
 		var dst: PackedInt32Array = roof if in_roof else rest
 		dst.append(a)
 		dst.append(b)

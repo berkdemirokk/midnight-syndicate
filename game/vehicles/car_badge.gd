@@ -28,7 +28,7 @@ const CAR_LAYERS: int = 1 | CarLod.DETAIL_LAYER_BIT  ## LOD0 meshes: the default
 static func car_id_of(root: Node) -> String:
 	if root == null or root.scene_file_path == "":
 		return ""
-	for c: Dictionary in CarCatalog.cars:
+	for c: Dictionary in CarCatalog.ALL_CARS:
 		if CarCatalog.scene_path(str(c["id"])) == root.scene_file_path:
 			return str(c["id"])
 	return ""

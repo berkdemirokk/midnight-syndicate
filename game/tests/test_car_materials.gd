@@ -533,7 +533,8 @@ func test_reverse_lamps_do_not_burn_like_head_lamps() -> void:
 ## Rivals drop to LOD1 at 6 m, and twenty cars carried only a white patch there: a blank plate in every race.
 func test_lod1_shows_the_number_of_lod0() -> void:
 	var shown: int = 0
-	for id: String in CarCatalog.available_ids():
+	for entry: Dictionary in CarCatalog.ALL_CARS:
+		var id: String = entry["id"]
 		var car: Node3D = (load(CarCatalog.scene_path(id)) as PackedScene).instantiate() as Node3D
 		add(car)
 		await frames(1)
