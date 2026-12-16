@@ -112,6 +112,8 @@ func test_playback_matches_recording_and_freezes_cars() -> void:
 	await frames(2)
 	var player := ReplayPlayer.new()
 	_nodes.append(add(player))
+	var finish := car0.global_transform
+	var velocity := car0.linear_velocity
 	player.setup(rec, cars, track, car0)
 	check(car0.freeze and not car0.is_physics_processing(), "cars are not frozen during the replay")
 	player.toggle_play()  ## pause, so the clock only moves when the test seeks
@@ -131,6 +133,9 @@ func test_playback_matches_recording_and_freezes_cars() -> void:
 	check(is_zero_approx(car0.forward_speed), "paused playback must not advance the wheel phase")
 	metric("replay_worst_sample_error_m", worst)
 	player.exit_replay()
+	check(car0.global_transform.is_equal_approx(finish), "exit restores the finish pose, not the paused sample")
+	check(car0.linear_velocity.is_equal_approx(velocity), "exit restores the finish velocity")
+	check(not player.is_physics_processing(), "an exited replay cannot write another sample")
 	await frames(2)
 	check(not car0.freeze and car0.is_physics_processing(), "cars were not restored on exit")
 	await _done()
@@ -254,6 +259,13 @@ func test_results_replay_signal_reaches_race_scene() -> void:
 		scene.recorder.start()
 		await frames(RECORD_FRAMES / 4)
 		scene.recorder.stop()
+		var pads := TouchControls.new()
+		pads.force_visible = true
+		scene.hud.add_child(pads)
+		scene._touch = pads
+		scene._set_results_up(true)
+		var changes := [0]
+		pads.visibility_changed.connect(func() -> void: changes[0] += 1)
 		scene.results_screen._replay_btn.pressed.emit()
 		check(scene.replay != null, "REPLAY with a recording did not start the replay")
 		if scene.replay != null:
@@ -261,4 +273,5 @@ func test_results_replay_signal_reaches_race_scene() -> void:
 			await frames(2)
 			check(scene.replay == null, "leaving the replay did not clear it")
 			check(scene.results_screen.visible, "leaving the replay did not show the results")
+			check(not pads.visible and changes[0] == 0, "results must never re-enable driving pads on replay exit")
 	await _done()

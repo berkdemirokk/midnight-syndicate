@@ -86,40 +86,45 @@ func _physics_process(delta: float) -> void:
 func _capture() -> void:
 	var base: int = _head * car_count * STRIDE
 	var prior := posmod(_head - 1, capacity) * car_count * STRIDE
+	write_frame(_data, base, prior if _count > 0 else -1)
+	_head = (_head + 1) % capacity
+	_count = mini(_count + 1, capacity)
+
+
+## Replay exit needs the live finish frame, which can be later than the last ring sample.
+func write_frame(out: PackedFloat32Array, base: int = 0, prior: int = -1) -> void:
 	for i: int in car_count:
 		var c: ArcadeCar = _cars[i]
 		var o: int = base + i * STRIDE
 		var xf: Transform3D = c.global_transform
 		var q: Quaternion = xf.basis.get_rotation_quaternion()
-		_data[o + F_POS] = xf.origin.x
-		_data[o + F_POS + 1] = xf.origin.y
-		_data[o + F_POS + 2] = xf.origin.z
-		_data[o + F_QUAT] = q.x
-		_data[o + F_QUAT + 1] = q.y
-		_data[o + F_QUAT + 2] = q.z
-		_data[o + F_QUAT + 3] = q.w
-		_data[o + F_STEER] = c.steer_angle_rad
+		out[o + F_POS] = xf.origin.x
+		out[o + F_POS + 1] = xf.origin.y
+		out[o + F_POS + 2] = xf.origin.z
+		out[o + F_QUAT] = q.x
+		out[o + F_QUAT + 1] = q.y
+		out[o + F_QUAT + 2] = q.z
+		out[o + F_QUAT + 3] = q.w
+		out[o + F_STEER] = c.steer_angle_rad
 		for w: int in WHEEL_COUNT:
 			var spin := c.wheel_spin_rad[w]
-			if _count > 0:
-				spin = c.wheel_phase_near(w, _data[prior + i * STRIDE + F_SPIN + w], SAMPLE_PERIOD_S)
-			_data[o + F_SPIN + w] = spin
-			_data[o + F_TRAVEL + w] = c.wheel_travel_m(w)
-		_data[o + F_SPEED] = c.speed_kmh
-		_data[o + F_VEL] = c.linear_velocity.x
-		_data[o + F_VEL + 1] = c.linear_velocity.y
-		_data[o + F_VEL + 2] = c.linear_velocity.z
-		_data[o + F_NITRO] = 1.0 if c.nitro_active else 0.0
-		_data[o + F_DRIFT] = 1.0 if c.is_drifting else 0.0
-		_data[o + F_DRIFT_DEG] = c.drift_angle_deg
-		_data[o + F_BRAKE] = c.input.brake if c.input != null else 0.0
+			if prior >= 0:
+				spin = c.wheel_phase_near(w, out[prior + i * STRIDE + F_SPIN + w], SAMPLE_PERIOD_S)
+			out[o + F_SPIN + w] = spin
+			out[o + F_TRAVEL + w] = c.wheel_travel_m(w)
+		out[o + F_SPEED] = c.speed_kmh
+		out[o + F_VEL] = c.linear_velocity.x
+		out[o + F_VEL + 1] = c.linear_velocity.y
+		out[o + F_VEL + 2] = c.linear_velocity.z
+		out[o + F_NITRO] = 1.0 if c.nitro_active else 0.0
+		out[o + F_DRIFT] = 1.0 if c.is_drifting else 0.0
+		out[o + F_DRIFT_DEG] = c.drift_angle_deg
+		out[o + F_BRAKE] = c.input.brake if c.input != null else 0.0
 		var bits: int = 0
 		for w: int in WHEEL_COUNT:
 			if c.wheel_contact[w]:
 				bits |= 1 << w
-		_data[o + F_CONTACT] = float(bits)
-	_head = (_head + 1) % capacity
-	_count = mini(_count + 1, capacity)
+		out[o + F_CONTACT] = float(bits)
 
 
 ## Slot of logical sample k (0 = oldest kept sample).

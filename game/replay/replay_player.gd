@@ -22,6 +22,7 @@ var _director: ReplayDirector = ReplayDirector.new()
 var _camera: Camera3D = null
 var _buf: PackedFloat32Array = PackedFloat32Array()
 var _exclude: Array[RID] = []
+var _finish_frame := PackedFloat32Array()
 var _saved_freeze: Array[bool] = []
 var _saved_process: Array[bool] = []
 var _prev_nitro: PackedByteArray = PackedByteArray()
@@ -40,6 +41,8 @@ func setup(recorder: ReplayRecorder, cars: Array[ArcadeCar], track: Track, playe
 	_cars = cars.duplicate()
 	_player_index = _cars.find(player)
 	_buf.resize(_cars.size() * ReplayRecorder.STRIDE)
+	_finish_frame.resize(_buf.size())
+	recorder.write_frame(_finish_frame)
 	_prev_nitro.resize(_cars.size())
 	_director.setup(track)
 	# Only the player's body is excluded from the director's view rays: rival cars are occluders.
@@ -146,7 +149,7 @@ func _apply_car(i: int) -> void:
 	car.global_transform = Transform3D(Basis(q), origin)
 	car.reset_physics_interpolation()
 	car.linear_velocity = Vector3(_buf[d + ReplayRecorder.F_VEL], _buf[d + ReplayRecorder.F_VEL + 1], _buf[d + ReplayRecorder.F_VEL + 2])
-	car.forward_speed = car.linear_velocity.dot(-car.global_basis.z) if _playing else 0.0
+	car.forward_speed = car.linear_velocity.dot(-car.global_basis.z) if _playing or _restore_done else 0.0
 	car.steer_angle_rad = _buf[d + ReplayRecorder.F_STEER]
 	for w: int in ReplayRecorder.WHEEL_COUNT:
 		car.wheel_spin_rad[w] = fposmod(_buf[d + ReplayRecorder.F_SPIN + w], TAU)
@@ -170,10 +173,14 @@ func _restore() -> void:
 	if _restore_done:
 		return
 	_restore_done = true
+	set_physics_process(false)
+	_buf = _finish_frame
 	for i: int in _cars.size():
 		var c: ArcadeCar = _cars[i]
 		if not is_instance_valid(c):
 			continue
+		if c.is_inside_tree():
+			_apply_car(i)
 		c.freeze = _saved_freeze[i]
 		c.set_physics_process(_saved_process[i])
 	if is_instance_valid(_camera):

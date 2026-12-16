@@ -1741,8 +1741,7 @@ func end_replay() -> void:
 	replay.queue_free()
 	replay = null
 	camera.make_current()
-	if _touch != null:
-		_touch.visible = true
+	camera.snap()
 	results_screen.visible = true
 	_set_results_up(true)
 
