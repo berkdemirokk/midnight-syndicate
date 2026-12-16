@@ -263,7 +263,9 @@ func _car_files() -> Array:
 	var files: Array = [config_used.car_scene, FX_CAR_SCENE]
 	files.append_array(CAR_SHARED_FILES)
 	if config_used.pursuit and (PursuitMode.ENABLED or config_used.pursuit_event):
-		files.append_array([PursuitMode.PATROL_SCENE, PursuitMode.PATROL_SPEC, PursuitSiren.STREAM_PATH])
+		files.append_array([PursuitMode.PATROL_SCENE, PursuitMode.PATROL_SPEC, PursuitSiren.STREAM_PATH,
+				PursuitMode.INTERCEPTOR_SCENE, PursuitMode.INTERCEPTOR_SPEC, PursuitMode.SUV_SCENE, PursuitMode.SUV_SPEC,
+				Roadblock.KIT_BARRIER % 1, Roadblock.KIT_BARRIER % 2, Roadblock.BOARD_ATLAS])
 	var opponents: int = 0 if config_used.net_hold_grid else clampi(config_used.opponent_count, 0, MAX_OPPONENTS)
 	for rival: Dictionary in grid_models(config_used, opponents):
 		files.append(rival["scene"])
@@ -691,7 +693,7 @@ func _build_race() -> void:
 		_world.add_child(pursuit)
 		pursuit.setup(track, player, cars, race)
 		if _spread:
-			pursuit.prepare_first_patrol()
+			pursuit.prepare_patrols()
 		pursuit.busted.connect(_on_pursuit_busted)
 		pursuit.gap_guidance.connect(hud.set_gap_guidance)
 	await _step("race_setup", 0.9)

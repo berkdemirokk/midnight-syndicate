@@ -89,7 +89,7 @@ var _survive_s: float = 0.0  ## survive goal of this race (EventCatalog "survive
 var _nearest_m: float = INF  ## metres to the nearest police car on the last step, for the HUD
 var _ram_cd: float = 0.0  ## s until the next ram is allowed
 var _box: Array[ArcadeCar] = [null, null]  ## boxing cars [left, right], by reference: a cull on one side keeps the other
-var _first_patrol: ArcadeCar
+var _prepared: Dictionary[String, ArcadeCar] = {}
 var _block_cars: Array[ArcadeCar] = []  ## the parked patrol cars of the roadblock: frozen, no driver, freed with it
 
 
@@ -239,16 +239,16 @@ func top_up() -> int:
 
 
 ## Build the patrol meshes under the loading card. No physics, siren or spawn position before GO.
-func prepare_first_patrol() -> void:
-	if _first_patrol != null:
-		return
-	var model := _police_model(0)
-	if model.get("scene", "") != PATROL_SCENE:
-		return
-	_first_patrol = CarFactory.create(PATROL_SCENE, model["spec"] as CarSpec, POLICE_PAINT)
-	_first_patrol.process_mode = Node.PROCESS_MODE_DISABLED
-	_first_patrol.hide()
-	add_child(_first_patrol)
+func prepare_patrols() -> void:
+	for heat: int in [1, INTERCEPTOR_HEAT, BOXERS_HEAT]:
+		var model := _police_model(0, heat)
+		if model.is_empty() or _prepared.has(model["scene"]):
+			continue
+		var car := CarFactory.create(model["scene"], model["spec"] as CarSpec, POLICE_PAINT)
+		car.process_mode = Node.PROCESS_MODE_DISABLED
+		car.hide()
+		add_child(car)
+		_prepared[model["scene"]] = car
 
 
 ## Spawns one police car behind the player, out of the camera view when a candidate spot allows it.
@@ -284,9 +284,9 @@ func spawn_police() -> bool:
 		return false
 	last_spawn_hidden = hidden
 	var car: ArcadeCar
-	if _first_patrol != null and model["scene"] == PATROL_SCENE:
-		car = _first_patrol
-		_first_patrol = null
+	if _prepared.has(model["scene"]):
+		car = _prepared[model["scene"]]
+		_prepared.erase(model["scene"])
 		car.global_transform = spot
 		car.process_mode = Node.PROCESS_MODE_INHERIT
 		car.show()
@@ -685,13 +685,13 @@ func _car_positions() -> PackedVector3Array:
 ## Model for the police car at this list index: the boxers (first two, from BOXERS_HEAT) are SUVs, the rest are
 ## patrol cars below INTERCEPTOR_HEAT and interceptors from it. Fallback: the Istanbul sedan, then the first catalog
 ## car, so a build without the new models still runs.
-func _police_model(index: int) -> Dictionary:
+func _police_model(index: int, heat: int = state.heat) -> Dictionary:
 	var scene_path: String = POLICE_SCENE
 	var spec_path: String = POLICE_SPEC
-	if index < boxers_for_heat(state.heat):
+	if index < boxers_for_heat(heat):
 		scene_path = SUV_SCENE
 		spec_path = SUV_SPEC
-	elif state.heat >= INTERCEPTOR_HEAT:
+	elif heat >= INTERCEPTOR_HEAT:
 		scene_path = INTERCEPTOR_SCENE
 		spec_path = INTERCEPTOR_SPEC
 	else:
