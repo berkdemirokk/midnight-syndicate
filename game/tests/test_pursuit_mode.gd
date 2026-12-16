@@ -136,6 +136,30 @@ func test_despawn_far_behind() -> void:
 	PursuitMode.ENABLED = was
 
 
+func test_parked_patrols_fit_their_barrier_row() -> void:
+	for width: float in [7.0, 8.0, 9.0, 10.0, 12.0, 14.0, 16.0, 20.0]:
+		for easy: bool in [false, true]:
+			for mirror: bool in [false, true]:
+				var row := Roadblock.layout(width, mirror, easy)
+				if row.is_empty():
+					check(easy and width < 9.0, "only skip streets too narrow for two boards and the gap")
+					continue
+				var spots := PackedVector3Array()
+				for offset in row:
+					spots.append(Vector3.RIGHT * offset)
+				var cars := Roadblock._patrol_spots(spots, Vector3.FORWARD)
+				var edge := absf(row[0]) + 1.0
+				var gap_start := row[-1] * (-1.0 if mirror else 1.0) + 1.0
+				check(width * 0.5 - gap_start >= (5.0 if easy else 3.0), "open lane width")
+				check(cars.size() == (1 if row.size() == 2 else 2), "patrol count")
+				var last := -edge
+				for car in cars:
+					var half := absf(car.basis.x.x) * 0.95 + absf(car.basis.z.x) * 2.4
+					var center := car.origin.x * (-1.0 if mirror else 1.0)
+					check(center - half >= last and center + half <= gap_start, "patrol crosses a car, kerb or open lane at %.1f m" % width)
+					last = center + half
+
+
 func test_roadblock_layout_leaves_a_lane_open() -> void:
 	check(Roadblock.layout(5.0).is_empty(), "a 5 m road must not get a roadblock")
 	for w: float in [14.0, 10.0, 8.0]:

@@ -355,7 +355,7 @@ func try_roadblock() -> bool:
 			left = not left
 			if not _gap_clear(dist, left):
 				continue
-		var rb: Roadblock = Roadblock.build(_track, _player_s + dist, positions, left)
+		var rb: Roadblock = Roadblock.build(_track, _player_s + dist, positions, left, Settings.difficulty == "easy")
 		if rb != null:
 			add_child(rb)
 			roadblock = rb
@@ -365,7 +365,7 @@ func try_roadblock() -> bool:
 	return false
 
 
-## Frees the roadblock and its two parked patrol cars.
+## Frees the roadblock and its parked patrol cars.
 func _clear_roadblock() -> void:
 	if roadblock != null:
 		roadblock.queue_free()
@@ -376,7 +376,7 @@ func _clear_roadblock() -> void:
 	_block_cars.clear()
 
 
-## Two patrol cars stand behind the ends of the barrier line with their light bars on: a frozen body, no driver, no
+## Patrol cars stand behind the barrier line with their light bars on: a frozen body, no driver, no
 ## siren. Skipped when the patrol model is missing.
 func _park_block_cars(rb: Roadblock) -> void:
 	if not (ResourceLoader.exists(PATROL_SCENE) and ResourceLoader.exists(PATROL_SPEC)):

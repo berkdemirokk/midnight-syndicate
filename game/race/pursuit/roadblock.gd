@@ -1,7 +1,7 @@
 class_name Roadblock
 extends Node3D
 ## Barrier props across a race road, built by PursuitMode.try_roadblock at heat 3+. Each barrier is a StaticBody3D,
-## so car physics stop on it. The layout always leaves one lane open on the right. No barrier is built when a car is
+## so car physics stop on it. The layout always leaves one lane open. No barrier is built when a car is
 ## within CLEAR_M of it.
 
 const BARRIER_WIDTH_M: float = 2.0  ## across the road: the 4 m event kit barrier scaled to half its length on X
@@ -13,12 +13,13 @@ const BARRIER_DEPTH_M: float = 0.6
 const BARRIER_HEIGHT_M: float = 0.8
 const BARRIER_SPACING_M: float = 2.0  ## barriers touch, as a jersey line does
 const EDGE_MARGIN_M: float = 1.0  ## gap between the left kerb line and the first barrier
-const OPEN_LANE_M: float = 3.0  ## the open lane on the right must be at least this wide
+const OPEN_LANE_M: float = 3.0
+const EASY_LANE_M: float = OPEN_LANE_M + BARRIER_WIDTH_M
 const MIN_BARRIERS: int = 2
 const MAX_BARRIERS: int = 6  ## 3 until 2026-12-15: on a 14 m road three boards left 8 m open, five leave a 4 m gap
-const CAR_BEHIND_M: float = 3.5  ## the two parked police cars stand this far behind the line, at its two ends
+const CAR_BEHIND_M: float = 3.5  ## parked cars stand this far behind the line, at its two ends
 const CAR_YAW_RAD: float = 0.6  ## and turn this far in, a V across the road
-const CAR_GAP_SHIFT_M: float = 1.3  ## the car beside the open lane moves this far toward the boards, so the gap stays
+const CAR_GAP_SHIFT_M: float = 1.3  ## inset the angled patrols from both ends of the barrier row
 const CLEAR_M: float = 12.0  ## no car this close to any barrier
 
 var gap_lateral: float = 0.0  ## metres right of the racing line to the middle of the open lane
@@ -29,13 +30,13 @@ var car_spots: Array[Transform3D] = []  ## world transforms for the two parked p
 
 ## Lateral centres of the barriers (m, positive = right). Empty when no layout leaves OPEN_LANE_M open on the right,
 ## or on the left when mirror is true (the same layout flipped).
-static func layout(width: float, mirror: bool = false) -> PackedFloat32Array:
+static func layout(width: float, mirror: bool = false, easy: bool = false) -> PackedFloat32Array:
 	for n: int in range(MAX_BARRIERS, MIN_BARRIERS - 1, -1):
 		var offsets := PackedFloat32Array()
 		for k: int in n:
 			offsets.append(-width * 0.5 + EDGE_MARGIN_M + float(k) * BARRIER_SPACING_M)
 		var right_edge: float = offsets[n - 1] + BARRIER_WIDTH_M * 0.5
-		if width * 0.5 - right_edge >= OPEN_LANE_M:
+		if width * 0.5 - right_edge >= (EASY_LANE_M if easy else OPEN_LANE_M):
 			if mirror:
 				for k: int in n:
 					offsets[k] = -offsets[k]
@@ -45,9 +46,9 @@ static func layout(width: float, mirror: bool = false) -> PackedFloat32Array:
 
 ## Null when the road has no layout or a car is within CLEAR_M of a barrier. Positions are world space. mirror leaves
 ## the open lane on the left.
-static func build(track: Track, s: float, car_positions: PackedVector3Array, mirror: bool = false) -> Roadblock:
+static func build(track: Track, s: float, car_positions: PackedVector3Array, mirror: bool = false, easy: bool = false) -> Roadblock:
 	var span: Vector2 = track.get_road_span(s)  # kerb lines relative to the line, which need not be the road centre
-	var offsets: PackedFloat32Array = layout(span.y - span.x, mirror)
+	var offsets: PackedFloat32Array = layout(span.y - span.x, mirror, easy)
 	if offsets.is_empty():
 		return null
 	var mid: float = (span.x + span.y) * 0.5
@@ -70,14 +71,24 @@ static func build(track: Track, s: float, car_positions: PackedVector3Array, mir
 	rb.gap_lateral = (edge + kerb) * 0.5
 	for k: int in spots.size():
 		rb.add_child(_barrier(orient, spots[k], k))
-	# Two patrol cars behind the first and the last board, nosed in. A yawed 4.8 x 1.9 m car reaches ~2.1 m
-	# to each side of its centre, wider than its board, so the car next to the open lane moves 1.3 m away from the gap.
-	for k: int in [0, spots.size() - 1]:
-		var yaw: float = CAR_YAW_RAD if k == 0 else -CAR_YAW_RAD
-		var heading: Vector3 = t.rotated(Vector3.UP, yaw)
-		var shift: Vector3 = Vector3.ZERO if k == 0 else right * (CAR_GAP_SHIFT_M if mirror else -CAR_GAP_SHIFT_M)
-		rb.car_spots.append(Transform3D(Basis.looking_at(heading, Vector3.UP), spots[k] + t * CAR_BEHIND_M + shift))
+	rb.car_spots = _patrol_spots(spots, t)
 	return rb
+
+
+static func _patrol_spots(spots: PackedVector3Array, forward: Vector3) -> Array[Transform3D]:
+	var result: Array[Transform3D] = []
+	var behind := forward * CAR_BEHIND_M
+	if spots.size() == 2:
+		result.append(Transform3D(Basis.looking_at(forward), spots[0].lerp(spots[1], 0.5) + behind))
+		return result
+	# A 4.8 x 1.9 m car at 0.6 rad occupies 4.3 m across the road. Keep short rows parallel.
+	var angled := spots.size() >= 5
+	for k: int in [0, spots.size() - 1]:
+		var inward := (spots[spots.size() - 1 - k] - spots[k]).normalized()
+		var heading := forward * cos(CAR_YAW_RAD) + inward * sin(CAR_YAW_RAD) if angled else forward
+		var shift := CAR_GAP_SHIFT_M if angled else 0.18
+		result.append(Transform3D(Basis.looking_at(heading), spots[k] + behind + inward * shift))
+	return result
 
 
 ## Event kit barrier (concrete jersey with sponsor boards), scaled to BARRIER_WIDTH_M across the road. Its origin sits
