@@ -291,10 +291,12 @@ func _manual_steer(delta: float) -> float:
 	else:
 		_pad_side = 0.0
 		_pad_held_s = 0.0
-	# Release in real time at offline pace. Keep turn-in and cinematic slow motion unchanged.
-	if target == 0.0 and is_equal_approx(Engine.time_scale, SlowMo.OFFLINE_PACE):
-		delta /= SlowMo.OFFLINE_PACE
-	steer = steer_step(steer, target, rate, centre_rate_mult, delta)
+	# Unwind in real time on release and touch reversals. Once the wheel crosses
+	# centre, steer_step spends the remaining tick at the normal turn-in rate.
+	var centre_mult := centre_rate_mult
+	if (target == 0.0 or (touch_steer != 0.0 and steer * target < 0.0)) and is_equal_approx(Engine.time_scale, SlowMo.OFFLINE_PACE):
+		centre_mult /= SlowMo.OFFLINE_PACE
+	steer = steer_step(steer, target, rate, centre_mult, delta)
 	return steer
 
 

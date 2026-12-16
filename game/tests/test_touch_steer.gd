@@ -29,6 +29,49 @@ func test_offline_release_matches_normal_wall_time() -> void:
 	await cleanup(_nodes)
 
 
+func test_touch_reversal_and_drift_direction_for_each_player_car() -> void:
+	var saved := Engine.time_scale
+	var measurements := {}
+	for entry: Dictionary in CarCatalog.DEFAULT_CARS:
+		var id: String = entry["id"]
+		var car := ArcadeCar.new()
+		car.spec = load(CarCatalog.spec_path(id)) as CarSpec
+		var driver := PlayerDriver.new()
+		car.add_child(driver)
+		add(car)
+		driver._settings = null
+		car.speed_kmh = 200.0
+		car.is_drifting = true
+		car.drift_angle_deg = 36.0
+		driver.set_touch_steer(0.20)
+		for k: int in 4:
+			driver._physics_process(DT)
+		var demand: float = car.input.steer
+		var spec := car.spec
+		var over := clampf((36.0 / spec.drift_max_angle_deg - spec.counter_steer_start) / (1.0 - spec.counter_steer_start), 0.0, 1.0)
+		var command := car._assisted_steer(demand, 36.0, over * (1.0 - ArcadeCar.DRIFT_INTO_ASSIST_CUT * demand))
+		measurements[id] = snappedf(command, 0.001)
+		check(car.drift_servo and is_equal_approx(demand, 0.20) and command > 0.0, id + " reversed the touch command")
+		driver.set_touch_steer(-1.0)
+		for hz: int in [30, 60, 120]:
+			var step := 1.0 / float(hz)
+			var ticks: Array[int] = []
+			for pace: float in [1.0, SlowMo.OFFLINE_PACE]:
+				Engine.time_scale = pace
+				driver.steer = 0.8
+				var n := 0
+				while driver.steer > 0.0 and n < hz:
+					driver._physics_process(step * pace)
+					n += 1
+				ticks.append(n)
+				check(driver.steer <= 0.0, id + " failed to unwind")
+			check(ticks[0] == ticks[1], id + " offline reversal delayed at %d Hz" % hz)
+		Engine.time_scale = saved
+		driver.enabled = false
+		await cleanup([car])
+	metric("touch_at_36_deg", measurements)
+
+
 class OpposingGuide extends PlayerDriver:
 	func _assist_steer() -> float:
 		return 0.3
