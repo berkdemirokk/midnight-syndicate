@@ -913,8 +913,12 @@ func _reset_to_line() -> bool:
 	var s0: float = _track.get_progress(_car.global_position, hint) if hint >= 0.0 else _track.get_progress(_car.global_position)
 	# Check every candidate, including the last one (previously it could be used unchecked).
 	var s: float = s0 + reset_advance_m
+	var block_ahead := _gap_distance(s0)
 	var found: bool = false
 	for k: int in range(maxi(reset_probe_tries, 0) + 1):
+		# A free landing and exit can both be on the far side of an active barrier.
+		if block_ahead >= 0.0 and s - s0 >= block_ahead:
+			break
 		if _reset_exit_free(s):
 			found = true
 			break

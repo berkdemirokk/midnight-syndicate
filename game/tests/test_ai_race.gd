@@ -424,6 +424,26 @@ func test_sideways_recovery_keeps_the_car_on_the_road() -> void:
 	await cleanup([car, track])
 
 
+func test_recovery_cannot_skip_a_roadblock_across_the_lap_seam() -> void:
+	var track: Track = TestTrack.build()
+	add(track)
+	var car := _make_car(1.0, 0.0)
+	var driver := car.get_node("AIDriver") as AIDriver
+	driver.setup(track)
+	_place(track, car, track.length - 6.0)
+	driver._last_s = track.length - 6.0
+	var block := Roadblock.new()
+	block.progress = 2.0
+	driver.roadblock = block
+	var start := car.global_position
+	check(not driver._reset_to_line(), "a clear probe beyond the block is not an escape")
+	check(driver.reset_count == 0 and car.global_position == start, "blocked recovery must stay on the approach")
+	block.progress = track.length - 30.0
+	check(driver._reset_to_line(), "a cleared roadblock behind us does not prevent recovery")
+	block.free()
+	await cleanup([car, track])
+
+
 ## Both reset candidates are occupied: no unchecked teleport, and retry succeeds once clear.
 func test_reset_never_teleports_into_occupied_candidate() -> void:
 	var track: Track = TestTrack.build()
