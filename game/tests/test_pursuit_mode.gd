@@ -94,6 +94,29 @@ func test_spawn_counts_per_heat() -> void:
 	PursuitMode.ENABLED = was
 
 
+func test_first_patrol_enters_physics_only_at_spawn() -> void:
+	var cfg := _cfg(true)
+	cfg.pursuit_event = true
+	var scene := _make_scene(cfg)
+	await frames(2)
+	var pm := _pursuit_of(scene)
+	pm.prepare_first_patrol()
+	var car := pm._first_patrol
+	pm.prepare_first_patrol()
+	await frames(2)
+	check(car != null and car == pm._first_patrol and pm.police.is_empty(), "stage one patrol outside the chase")
+	if car != null:
+		check(not car.visible and not car.can_process() and not PhysicsServer3D.body_get_space(car.get_rid()).is_valid(), "no patrol physics on grid")
+		check(car.get_node_or_null("Siren") == null, "no early siren")
+		pm.start()
+		check(pm.spawn_police(), "first chase spawn")
+		check(pm.police.has(car) and pm._first_patrol == null, "reuse the prepared patrol once")
+		check(car.visible and car.can_process() and PhysicsServer3D.body_get_space(car.get_rid()).is_valid(), "restore full patrol physics")
+		check(car.global_position.distance_to(scene.player.global_position) >= PursuitMode.SPAWN_CLEAR_M, "respect clearance at activation")
+	await cleanup([scene])
+	check(not is_instance_valid(car), "patrol cannot outlive the race")
+
+
 func test_police_spawn_behind_player() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true

@@ -89,6 +89,7 @@ var _survive_s: float = 0.0  ## survive goal of this race (EventCatalog "survive
 var _nearest_m: float = INF  ## metres to the nearest police car on the last step, for the HUD
 var _ram_cd: float = 0.0  ## s until the next ram is allowed
 var _box: Array[ArcadeCar] = [null, null]  ## boxing cars [left, right], by reference: a cull on one side keeps the other
+var _first_patrol: ArcadeCar
 var _block_cars: Array[ArcadeCar] = []  ## the parked patrol cars of the roadblock: frozen, no driver, freed with it
 
 
@@ -237,6 +238,19 @@ func top_up() -> int:
 	return n
 
 
+## Build the patrol meshes under the loading card. No physics, siren or spawn position before GO.
+func prepare_first_patrol() -> void:
+	if _first_patrol != null:
+		return
+	var model := _police_model(0)
+	if model.get("scene", "") != PATROL_SCENE:
+		return
+	_first_patrol = CarFactory.create(PATROL_SCENE, model["spec"] as CarSpec, POLICE_PAINT)
+	_first_patrol.process_mode = Node.PROCESS_MODE_DISABLED
+	_first_patrol.hide()
+	add_child(_first_patrol)
+
+
 ## Spawns one police car behind the player, out of the camera view when a candidate spot allows it.
 ## Returns false when every candidate spot is blocked by a car.
 func spawn_police() -> bool:
@@ -269,9 +283,17 @@ func spawn_police() -> bool:
 	if not found:
 		return false
 	last_spawn_hidden = hidden
-	var car: ArcadeCar = CarFactory.create(str(model["scene"]), model["spec"] as CarSpec, POLICE_PAINT)
-	add_child(car)
-	car.global_transform = spot
+	var car: ArcadeCar
+	if _first_patrol != null and model["scene"] == PATROL_SCENE:
+		car = _first_patrol
+		_first_patrol = null
+		car.global_transform = spot
+		car.process_mode = Node.PROCESS_MODE_INHERIT
+		car.show()
+	else:
+		car = CarFactory.create(str(model["scene"]), model["spec"] as CarSpec, POLICE_PAINT)
+		add_child(car)
+		car.global_transform = spot
 	_add_lights(car)
 	PursuitSiren.attach(car)
 	var drv := PoliceDriver.new()
