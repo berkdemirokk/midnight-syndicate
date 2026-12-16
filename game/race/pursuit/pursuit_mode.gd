@@ -434,7 +434,8 @@ func _sync_drivers() -> void:
 		var driver := car.get_node_or_null(DRIVER_NAME if car in police else RaceScene.AI_NAME) as AIDriver
 		if driver != null:
 			driver.set_traffic(moving)
-			driver.roadblock = roadblock
+			if car != player:  # the career bot supplies its own waypoint
+				driver.roadblock = roadblock
 
 
 ## Frees the roadblock and its parked patrol cars.
