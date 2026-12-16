@@ -349,6 +349,10 @@ func test_roadblock_checks_arriving_traffic_across_lap_seam() -> void:
 	car.speed = 10.0
 	check(not pm._gap_clear(150.0, false), "do not force a pass and a merge in the approach")
 	car.speed = 18.0
+	car.s = 55.0
+	check(not pm._gap_clear(150.0, false), "keep the merge clear even when the car should pass the exit before arrival")
+	car.s = 85.0
+	check(not pm._gap_clear(150.0, false), "traffic in the exit would steer approaching cars into the boards")
 	car.s = 180.0
 	check(pm._gap_clear(150.0, false), "traffic moving away leaves the opening clear")
 	car.free()
