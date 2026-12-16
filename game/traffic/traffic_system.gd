@@ -45,7 +45,7 @@ const YIELD_CLOSING_MS: float = 6.0
 ## 2.75 m from the line on a 9.5 m street leave no room beside a race car, the oncoming cars stopped dead for every racer
 ## and the field crawled at 19 km/h behind them.
 const NARROW_ROAD_M: float = 11.0
-const NARROW_KERB_CLEAR_M: float = 1.5  ## lane centre this far inside the road edge (car half width 0.9)
+const NARROW_KERB_CLEAR_M: float = TrafficCar.KERB_CLEAR_M  ## lane centre this far inside the road edge (car half width 0.9)
 const NARROW_LANE_MAX_M: float = 0.9  ## nudge limit inside the road edge
 const COUNT_NARROW_LOW: int = 2
 const COUNT_NARROW: int = 4
@@ -196,12 +196,20 @@ func _physics_process(delta: float) -> void:
 				want = lim_r
 				head_on = c.dir < 0  # race cars run with the race direction
 			lat_target += _yield_nudge(c, i)
-		lat_target = clampf(lat_target, -LANE_MAX_M, LANE_MAX_M)
-		var span: Vector2 = _span_at(c.s)  # the fixed +-5 m lane sat on the rail where the road is narrower (Galata s ~1392: -4.0/+5.8)
-		if span.y - span.x > 2.0 * NARROW_KERB_CLEAR_M:
-			lat_target = clampf(lat_target, span.x + NARROW_KERB_CLEAR_M, span.y - NARROW_KERB_CLEAR_M)
-		c.drive(track, delta, want, lat_target)
+		c.drive(track, delta, want, _safe_lane(c, lat_target))
 		_check_respawn(c, delta, want, head_on)
+
+
+func _safe_lane(c: TrafficCar, target: float) -> float:
+	# The steering point can already be around a bend while the car is still on the straight.
+	var now := _span_at(c.s)
+	var ahead := _span_at(fposmod(c.s + c.look_offset(track), track.length))
+	var lo := maxf(now.x, ahead.x) + NARROW_KERB_CLEAR_M
+	var hi := minf(now.y, ahead.y) - NARROW_KERB_CLEAR_M
+	target = clampf(target, -LANE_MAX_M, LANE_MAX_M)
+	if lo <= hi:
+		return clampf(target, lo, hi)
+	return clampf(target, now.x + NARROW_KERB_CLEAR_M, now.y - NARROW_KERB_CLEAR_M)
 
 
 func _update_race_cars() -> void:

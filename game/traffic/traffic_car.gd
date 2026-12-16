@@ -12,11 +12,13 @@ const LOD_END_M: Array[float] = [30.0, 80.0, 170.0]
 const LOD_FADE_M: float = 4.0
 const MASS_KG: float = 1200.0
 const BODY_SIZE: Vector3 = Vector3(1.8, 1.25, 4.5)
+const KERB_CLEAR_M: float = 1.5  ## centre to kerb, including body width and turning room
 const BODY_LIFT_M: float = 0.2  ## collider bottom above the road
 const HIT_MIN_SPEED: float = 4.0  ## m/s relative speed of a race car contact that counts as a hit
 const HIT_FREE_S: float = 2.5
 const LOOK_MIN_M: float = 6.0
 const LOOK_MAX_M: float = 28.0
+const MAX_LOOK_TURN: float = 0.4  ## rad before the chord cuts across the inside kerb
 const ACCEL: float = 3.0  ## m/s^2
 const BRAKE: float = 7.0
 const VEL_BLEND: float = 14.0  ## m/s^2 that the velocity is pulled to the wanted one
@@ -146,13 +148,24 @@ func place(track: Track, s_new: float) -> void:
 	var t: Vector3 = track.get_tangent_at(s)
 	var right := Vector3(-t.z, 0.0, t.x)
 	var fwd := Vector3(t.x, 0.0, t.z) * float(dir)
-	global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c + right * lat)
+	# A fixed lane can put the car through the kerb before its first steering tick.
+	var edges := track.get_kerb_span(s)
+	var start_lat := clampf(lat, edges.x + KERB_CLEAR_M, edges.y - KERB_CLEAR_M)
+	global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c + right * start_lat)
 	speed = cruise
 	linear_velocity = fwd * cruise
 	angular_velocity = Vector3.ZERO
 	hit_t = 0.0
 	_road_y = c.y
 	_set_brake(false)
+
+
+func look_offset(track: Track) -> float:
+	var reach := clampf(LOOK_MIN_M + absf(speed) * 0.6, LOOK_MIN_M, LOOK_MAX_M)
+	var bend := absf(track.get_curvature(s + float(dir) * reach * 0.5))
+	if bend * reach > MAX_LOOK_TURN:
+		reach = maxf(BODY_SIZE.z, MAX_LOOK_TURN / bend)
+	return float(dir) * reach
 
 
 ## One physics tick. want is the speed limit from the system (curve, cars ahead), lat_target the lane to hold.
@@ -167,8 +180,7 @@ func drive(track: Track, delta: float, want: float, lat_target: float) -> void:
 	fwd.y = 0.0
 	fwd = fwd.normalized()
 	_advance_rims(v.dot(fwd) * delta)
-	var look: float = clampf(LOOK_MIN_M + absf(speed) * 0.6, LOOK_MIN_M, LOOK_MAX_M)
-	var s_t: float = s + float(dir) * look
+	var s_t: float = s + look_offset(track)
 	var t: Vector3 = track.get_tangent_at(s_t)
 	var target: Vector3 = track.get_point_at(s_t) + Vector3(-t.z, 0.0, t.x) * lat_target
 	var aim: Vector3 = target - global_position
