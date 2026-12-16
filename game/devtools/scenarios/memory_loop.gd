@@ -34,20 +34,27 @@ func run() -> void:
 			tree.root.add_child(scene)
 			while (scene._building or scene.race == null or scene.get_node_or_null("RaceWarmup") != null) and Time.get_ticks_msec() - t0 < 120000:
 				await tree.process_frame
+			if scene._building or scene.race == null or scene.get_node_or_null("RaceWarmup") != null:
+				cap.fail("memory_loop: %s did not finish loading" % id)
+				scene.queue_free()
+				return
 			var load_ms: int = Time.get_ticks_msec() - t0
 			await cap.wait_seconds(hold)
 			n += 1
 			print("memory_loop: race %d %s load_ms %d %s" % [n, id, load_ms, _mem()])
 			scene.queue_free()
 			await cap.wait_frames(10)
-			await _menu("menu_after %d round %d %s" % [n, r + 1, id])
+			await _menu("menu_after %d round %d %s" % [n, r + 1, id], n == events.size() * rounds)
 
 
-func _menu(tag: String) -> void:
+func _menu(tag: String, last: bool = false) -> void:
 	var menu: Node = (load(MENU) as PackedScene).instantiate()
 	tree.root.add_child(menu)
 	await cap.wait_seconds(3.0)
 	print("memory_loop: %s %s" % [tag, _mem()])
+	# Read back only after the last sample so screenshot allocations cannot affect the trend.
+	if last:
+		await cap.shot("last_menu")
 	menu.queue_free()
 	await cap.wait_frames(10)
 
