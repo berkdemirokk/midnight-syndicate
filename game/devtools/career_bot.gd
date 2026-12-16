@@ -582,6 +582,7 @@ func _race(id: String, why: String) -> Dictionary:
 	var lead: ArcadeCar = null
 	var driver: AIDriver = null
 	var spawn_tick := -1
+	var contact_hooks: Dictionary = {}
 	if trace_start:
 		flow = scene._world.get_node_or_null("Traffic") as TrafficSystem
 		for candidate: ArcadeCar in scene.cars:
@@ -600,7 +601,7 @@ func _race(id: String, why: String) -> Dictionary:
 				"trace_columns": ["time_s", "progress_m", "x", "z", "kmh", "heading_deg", "lateral_m", "target_m",
 					"steer", "brake", "throttle", "stuck", "reset", "traffic_hits", "traffic_near_m", "rival_near_m",
 					"traffic_id", "traffic_x", "traffic_z", "road_left", "road_right", "pass_side"],
-				"wildfire": []}
+				"wildfire": [], "contacts": []}
 	var frames: int = 0
 	while frames < cap and scene.race.state != RaceManager.State.FINISHED and not scene._pursuit_busted:
 		await get_tree().physics_frame
@@ -681,8 +682,14 @@ func _race(id: String, why: String) -> Dictionary:
 				teleport_at.append([car.spec.display_name, roundi(last[car].x), roundi(last[car].z), roundi(p.x), roundi(p.z), snappedf(scene.race.race_time, 0.1)])
 			last[car] = p
 		if trace_start:
+			if contact_hooks.is_empty():
+				contact_hooks = _watch_harbour_contacts(lead, scene.race, row["harbour_start"]["contacts"])
 			_trace_harbour(row["harbour_start"], scene, flow, lead, driver, frames, spawn_tick)
 			trace_start = scene.race.race_time < 11.9999
+			if not trace_start:
+				_stop_harbour_contacts(lead, contact_hooks)
+	if not contact_hooks.is_empty():
+		_stop_harbour_contacts(lead, contact_hooks)
 	for i: int in 20:
 		await get_tree().physics_frame
 	row["frames"] = frames
@@ -830,11 +837,38 @@ func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
 	return [snappedf(head, 0.1), snappedf(car.forward_speed, 0.01), idx, hit_names[0], hit_names[1], hit_names[2]]
 
 
+## body_entered identifies the collider. Impulse and touch signals can arrive in
+## either order, so keep them separate even when several bodies enter in one tick.
+func _watch_harbour_contacts(car: ArcadeCar, race: RaceManager, events: Array) -> Dictionary:
+	var entered := func(body: Node) -> void:
+		events.append({"frame": Engine.get_physics_frames(), "time_s": race.race_time, "signal": "body_entered",
+			"path": str(body.get_path()), "id": str(body.get_instance_id()),
+			"model": body.spec.display_name if body is ArcadeCar and body.spec != null else ""})
+	var hit := func(impulse: float, pos: Vector3) -> void:
+		events.append({"frame": Engine.get_physics_frames(), "time_s": race.race_time, "signal": "hit",
+			"kind": str(car.last_hit_kind), "impulse": impulse, "point": [pos.x, pos.y, pos.z]})
+	var touch := func(kind: StringName, speed: float, pos: Vector3) -> void:
+		events.append({"frame": Engine.get_physics_frames(), "time_s": race.race_time, "signal": "touch",
+			"kind": str(kind), "speed_ms": speed, "point": [pos.x, pos.y, pos.z]})
+	var hooks := {&"body_entered": entered, &"hit": hit, &"touch": touch}
+	for key: StringName in hooks:
+		car.connect(key, hooks[key])
+	return hooks
+
+
+func _stop_harbour_contacts(car: ArcadeCar, hooks: Dictionary) -> void:
+	if is_instance_valid(car):
+		for key: StringName in hooks:
+			car.disconnect(key, hooks[key])
+	hooks.clear()
+
+
 ## Same sampling point and first 16 columns as SE_Liman_AB. Read only, no physics queries.
 func _trace_harbour(data: Dictionary, scene: RaceScene, flow: TrafficSystem, car: ArcadeCar, ai: AIDriver, frame: int, spawn: int) -> void:
 	var samples: Array = data["wildfire"]
 	if samples.is_empty():
 		data["go_frame_in_bot"] = frame
+		data["go_physics_frame"] = Engine.get_physics_frames()
 		data["traffic_ticks_to_go"] = frame - spawn if spawn >= 0 else -1
 		var initial: Array = []
 		for t: TrafficCar in flow.cars:
