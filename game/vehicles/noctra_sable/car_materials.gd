@@ -294,6 +294,11 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 					if nm == "M_Paint" and car_id == "kestrel_lynx":
 						per_car[slot].roughness = LYNX_PAINT_ROUGHNESS
 						per_car[slot].set_meta("paint_depth", LYNX_PAINT_DEPTH)
+					if nm == "M_Paint" and car_id == "kestrel_revenant":
+						# Let the hood channels carry a broad base reflection under a narrow clear coat.
+						per_car[slot].roughness = 0.29
+						per_car[slot].clearcoat = 0.39
+						per_car[slot].clearcoat_roughness = 0.09
 					if nm == "M_Rim" and RIM_SATIN_CARS.has(car_id):
 						per_car[slot].roughness = RIM_ROUGHNESS_SATIN
 					if tail_led:  # the first lamp mesh found (LOD0) sets the row phase for every LOD of this car
@@ -325,8 +330,15 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var lift: bool = nm == "M_Trim" and vc and not TRIM_LIT_CARS.has(car_id if car_id != "" else car.scene_file_path.get_file().get_basename())
 				if lift:
 					slot += "#lift"
+				var canopy := nm == "M_Glass" and car_id == "kestrel_revenant"
+				if canopy:
+					slot += "#vantaro"
 				if not _shared.has(slot):
 					mat = _build(nm, src, paint, finish, vc)
+					if canopy:
+						mat.albedo_color = Color(0.095, 0.145, 0.17, 0.50)
+						mat.roughness = 0.14
+						mat.rim = 0.85
 					if lift:
 						mat.albedo_color = TRIM_LIFT
 					if sill_trim:

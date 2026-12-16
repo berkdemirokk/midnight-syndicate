@@ -42,9 +42,12 @@ def shell(car, p):
                                 - .041 * bonnet * shoulder, z + .124 * roof))
     # Central spine and high rear wings separated by two valleys.
     spine = np.exp(-(x / .19)**2) - .7 * np.exp(-((side - .43) / .18)**2)
-    return np.column_stack((x * (1 + .042 * rear * shoulder - .065 * roof),
-                            y + .067 * rear * ramp(.58, 1.04, y) * (spine + ramp(.58, .97, side))
-                            + .036 * bonnet * spine * shoulder, z - .064 * rear * roof))
+    canopy = ramp(.74, 1.13, y) * (1 - rear)
+    channel = np.exp(-((side - .48) / .155)**2) * bonnet * ramp(.35, .77, y)
+    return np.column_stack((x * (1 + .032 * rear * shoulder - .077 * roof),
+                            y + .061 * rear * ramp(.58, 1.04, y) * (spine + ramp(.58, .97, side))
+                            + .036 * bonnet * spine * shoulder - .051 * channel - .031 * canopy,
+                            z - .064 * rear * roof + .112 * canopy))
 
 
 def reshape(g, car):
@@ -181,7 +184,7 @@ def fascia(g, car, lod, sign):
 
 
 if __name__ == "__main__":
-    for car in CARS:
+    for car in CARS[:-1]:  # build_vantaro.py owns the forged wheels and optics.
         for lod in range(4):
             g = Glb(Path(ROOT) / car / f"{car}_lod{lod}.glb")
             extras = g.g["asset"].setdefault("extras", {})

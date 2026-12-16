@@ -480,6 +480,21 @@ func test_aurelion_carbon_is_neither_black_nor_a_pale_slab() -> void:
 	car.free()
 
 
+func test_vantaro_glass_isolated_from_other_cars() -> void:
+	var hero := _car(CarCatalog.scene_path("kestrel_revenant"))
+	var other := _car()
+	CarMaterials.apply(hero)
+	CarMaterials.apply(other)
+	var glass := _material(hero, "M_Glass")
+	var stock := _material(other, "M_Glass")
+	check(glass != stock and glass.roughness > stock.roughness, "Vantaro has a separate canopy finish")
+	check(stock.albedo_color.is_equal_approx(CarMaterials.GLASS_TINT), "other cars keep their tint")
+	var coat := _material(hero, "M_Paint")
+	check(coat.clearcoat_enabled and coat.roughness > coat.clearcoat_roughness, "paint has two distinct lobes")
+	hero.free()
+	other.free()
+
+
 ## Directive #036: satin rims. The Vantaro's turbine wheel (one dished plate) mirrored the floor as near-white patches,
 ## the Lumessa's gunmetal spokes had the tone of the brake disc behind them. Both get the wide lobe and a model rim colour
 ## between gunmetal and the plain silver; every other car keeps RIM_ROUGHNESS, and a rim the player picks keeps the lobe.
