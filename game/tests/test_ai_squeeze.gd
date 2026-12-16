@@ -182,6 +182,59 @@ func test_gate_approach_needs_body_clearance_on_both_sides() -> void:
 	_done()
 
 
+func test_fast_approach_does_not_abandon_the_gap_in_the_last_seconds() -> void:
+	var ai := _driver(54.0, -2.8, 4.3)
+	ai._track = Track.new()
+	ai._track.length = 1000.0
+	ai.roadblock = Roadblock.new()
+	_made.append_array([ai._track, ai.roadblock])
+	ai.roadblock.progress = ai._last_s + 87.0
+	ai.roadblock.gap_lateral = -3.5
+	_near(ai, 200.5, -4.0, -16.1, true)
+	check(is_equal_approx(ai._clamp_lane(-3.5), -3.5), "keep aiming through the gap at speed")
+	ai._car.forward_speed = 33.9
+	ai.roadblock.progress = ai._last_s + 39.1
+	_near(ai, 125.1, -3.9, -16.1, true)
+	check(is_equal_approx(ai._clamp_lane(-3.5), -3.5), "an entire car can clear the exit before opposing traffic arrives")
+	_done()
+
+
+func test_follow_the_rival_through_a_single_opening() -> void:
+	var ai := _driver(34.0, -2.3, 4.5)
+	ai._track = Track.new()
+	ai._track.length = 1000.0
+	ai.roadblock = Roadblock.new()
+	_made.append_array([ai._track, ai.roadblock])
+	ai.roadblock.progress = ai._last_s + 21.1
+	ai.roadblock.gap_lateral = -3.5
+	var rival := _near(ai, 17.5, -3.6, 20.0)
+	check(is_equal_approx(ai._clamp_lane(-3.5), -3.5), "queue behind the leader in the gap instead of steering into boards")
+	check(ai._traffic_cap(34.0) < 34.0 and ai._follow_brake > 0.0, "brake behind the slower car")
+	rival.along = 6.6
+	check(is_equal_approx(ai._clamp_lane(-3.5), -3.5), "a car fully ahead shares our lane through the opening")
+	rival.along = ai.car_length * 0.5
+	check(ai._clamp_lane(-3.5) > -2.0, "actual side overlap still needs separation")
+	_done()
+
+
+func test_closing_on_a_merging_leader_does_not_release_the_brake() -> void:
+	var ai := _driver(53.0, -1.1, 4.5)
+	ai._track = Track.new()
+	ai._track.length = 1000.0
+	ai.roadblock = Roadblock.new()
+	_made.append_array([ai._track, ai.roadblock])
+	ai.roadblock.progress = ai._last_s + 71.0
+	ai.roadblock.gap_lateral = -3.5
+	_near(ai, 22.5, -4.1, 42.5)
+	ai._pass_ok = true
+	ai._traffic_cap(53.0)
+	check(ai._follow_brake > 0.0, "the slower car occupies the same upcoming opening")
+	ai.roadblock = null
+	ai._traffic_cap(53.0)
+	check(ai._follow_brake == 0.0, "separate lanes remain available without a barrier")
+	_done()
+
+
 func test_fixed_obstacle_requires_actual_clearance() -> void:
 	var ai := _driver(74.0, -2.5, 4.2)
 	var tram := _near(ai, 45.0, 0.0, 0.0, true)

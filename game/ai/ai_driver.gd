@@ -1061,17 +1061,12 @@ func _traffic_cap(v: float) -> float:
 	var merging := gap_distance > 0.0 and is_finite(gap_distance)
 	for i: int in _near_n:
 		var n: NearCar = _near[i]
-		# Both lanes feed the same opening, so a pass cannot replace following here.
-		if merging and not n.obstacle and n.along > 0.0 and n.along <= gap_distance + Roadblock.CAR_BEHIND_M:
-			var room := n.along - follow_gap - follow_time_s * v
-			if room < 0.0 and n.speed + follow_gain * room < limit:
-				limit = maxf(n.speed + follow_gain * room, 0.0)
-				_cap_obstacle = false
-		# Only the selected lead has a planned way around it. A second rival can still cut in.
-		var pass_target := passing and n.car == _pass_car and n.speed >= 0.0
+		# At a single opening, a slower car in the other lane is already our lead.
+		var joining := merging and not n.obstacle and n.along > 0.0 and n.along <= gap_distance + Roadblock.CAR_BEHIND_M
+		var pass_target := passing and n.car == _pass_car and n.speed >= 0.0 and not joining
 		if pass_target and (absf(n.dl) >= car_width or _can_clear_before_contact(n)):
 			continue
-		if n == _squeeze and squeeze_yield_ms > 0.0:
+		if not joining and n == _squeeze and squeeze_yield_ms > 0.0:
 			if n.speed - squeeze_yield_ms < limit:
 				limit = maxf(n.speed - squeeze_yield_ms, 0.0)
 				_cap_obstacle = false
@@ -1095,9 +1090,9 @@ func _traffic_cap(v: float) -> float:
 						_oncoming_ahead = minf(_oncoming_ahead, v * n.ttc)
 				if not head_on and n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
 					continue
-		if n.along <= 0.0 or absf(n.dl) >= band_n:
+		if n.along <= 0.0 or (not joining and absf(n.dl) >= band_n):
 			continue
-		var passable := not head_on and not passing and _pass_ok and _can_clear_before_contact(n) and _pick_side(n.car, n.dl) != SIDE_NONE
+		var passable := not joining and not head_on and not passing and _pass_ok and _can_clear_before_contact(n) and _pick_side(n.car, n.dl) != SIDE_NONE
 		var cap: float = INF
 		var headway: float = 0.0 if n.obstacle else follow_time_s * v  # a gap that is 0.03 s at 200 km/h touches on any speed wobble
 		# Launch room: for a few seconds after GO keep a longer gap to a rival ahead, so the launch variance
@@ -1349,7 +1344,10 @@ func _clamp_lane(lane: float) -> float:
 		# A car that closes on us (or that we close on) is alongside sooner: at 200 km/h a 29 m/s gap closes the 7 m window in 0.24 s,
 		# too late for a 2.5 m/s lane move, and the steer toward each other ended side by side (1.9 m apart).
 		var window: float = side_long_range
-		if not n.obstacle and side_lead_s > 0.0 and absf(n.dl) >= car_width * 0.5:  # in line: the follow and pass logic answers, not a hard sidestep
+		# Queue at the single opening. Keep side separation, but do not steer around a future overlap.
+		if not n.obstacle and gap_distance <= PursuitMode.ROADBLOCK_CLEARANCE_M:
+			window = minf(window, car_length)
+		elif not n.obstacle and side_lead_s > 0.0 and absf(n.dl) >= car_width * 0.5:  # in line: the follow and pass logic answers, not a hard sidestep
 			window += minf(side_lead_s * maxf((n.speed - _car.forward_speed) if n.along < 0.0 else (_car.forward_speed - n.speed), 0.0), SIDE_LEAD_MAX_M)
 		var ahead: bool = absf(n.along) >= window
 		if ahead:
@@ -1364,10 +1362,10 @@ func _clamp_lane(lane: float) -> float:
 			# A pass beyond the exit must not steer us into the barrier. Braking still sees all traffic.
 			if n.along > gap_distance + PursuitMode.ROADBLOCK_CLEARANCE_M:
 				var arrival := maxf(gap_distance, 0.0) / maxf(_car.forward_speed, PursuitMode.ROADBLOCK_MIN_APPROACH_MS)
-				# In the final approach we have already braked. Do not add the placement delay a second time.
+				# In the braking window require the full car to clear the exit before opposing traffic arrives.
 				var margin := PursuitMode.roadblock_exit_margin(n.speed)
-				if gap_distance <= PursuitMode.ROADBLOCK_CLEARANCE_M:
-					margin = PursuitMode.ROADBLOCK_CLEARANCE_M
+				if n.speed < 0.0 and arrival <= PursuitMode.ROADBLOCK_BRAKING_S:
+					margin = PursuitMode.ROADBLOCK_CLEARANCE_M + car_length
 				if n.along - gap_distance + n.speed * arrival > margin:
 					continue
 			# Traffic ahead: go by on the side that has road (its lane is by the kerb), whichever side of it we are on.
