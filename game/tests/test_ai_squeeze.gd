@@ -89,6 +89,24 @@ func test_post_exit_traffic_does_not_close_the_roadblock_gap() -> void:
 	_done()
 
 
+func test_oncoming_traffic_beyond_the_exit_does_not_steer_into_boards() -> void:
+	var ai := _driver(51.0, -1.88, 6.0)
+	ai._track = Track.new()
+	ai._track.length = 1000.0
+	ai.roadblock = Roadblock.new()
+	_made.append_array([ai._track, ai.roadblock])
+	ai.roadblock.progress = ai._last_s + 101.0
+	ai.roadblock.gap_lateral = -5.63
+	_near(ai, 227.0, -4.9, -16.0, true)
+	check(is_equal_approx(ai._clamp_lane(-5.63), -5.63), "the oncoming car will still be beyond the exit")
+	ai._car.forward_speed = 24.0
+	check(ai._clamp_lane(-5.63) > -3.0, "a slower arrival conflicts with the oncoming car")
+	ai.roadblock = null
+	ai._car.forward_speed = 51.0
+	check(ai._clamp_lane(-5.63) > -3.0, "no gap means normal avoidance")
+	_done()
+
+
 func test_gate_approach_needs_body_clearance_on_both_sides() -> void:
 	var ai := _driver(41.0, 0.95, 4.0)
 	ai.roadblock = Roadblock.new()

@@ -362,6 +362,11 @@ func clear_unseen() -> int:
 	return removed
 
 
+## Placement and steering must agree on how far an oncoming car can travel before the exit.
+static func roadblock_exit_margin(traffic_ms: float) -> float:
+	return ROADBLOCK_CLEARANCE_M + ROADBLOCK_BRAKING_S * maxf(-traffic_ms, 0.0)
+
+
 ## Leave room to line up and exit. Predict civilian positions at the player's arrival, including across the lap seam.
 func _gap_clear(dist: float, left: bool) -> bool:
 	var arrival: float = dist / maxf(player.forward_speed, ROADBLOCK_MIN_APPROACH_MS)
@@ -371,7 +376,7 @@ func _gap_clear(dist: float, left: bool) -> bool:
 		var offset: float = _wrap(c.s - _player_s - dist)
 		var at_arrival: float = offset + float(c.dir) * c.speed * arrival
 		# Give a driver braking into a bend time to clear the gap before an oncoming car arrives.
-		var exit_margin: float = ROADBLOCK_CLEARANCE_M + (ROADBLOCK_BRAKING_S * c.speed if c.dir < 0 else 0.0)
+		var exit_margin := roadblock_exit_margin(float(c.dir) * c.speed)
 		# Steering reacts to traffic in the opening now, even if it should be gone by arrival.
 		if offset > -dist and minf(offset, at_arrival) < exit_margin:
 			return false
