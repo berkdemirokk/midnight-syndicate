@@ -815,7 +815,8 @@ func _geared() -> bool:
 func _assisted_steer(steer_in: float, slip: float, over: float) -> float:
 	if over <= 0.0:
 		return steer_in
-	var input_priority: float = clampf(spec.counter_steer_input_priority, 0.0, 1.0)
+	# PlayerDriver enables the drift servo. Preserve the original spec blend for AI cars.
+	var input_priority: float = 1.0 if drift_servo else clampf(spec.counter_steer_input_priority, 0.0, 1.0)
 	var assist_weight: float = clampf(over * spec.counter_steer_assist, 0.0, 1.0)
 	var legacy_command: float = lerpf(steer_in, -signf(slip), assist_weight)
 	# With full input priority the assist scales with player input, so it approaches zero

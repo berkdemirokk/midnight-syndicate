@@ -277,6 +277,37 @@ func _run_to_kmh(car: ArcadeCar, kmh: float) -> void:
 		guard += 1
 
 
+class OpposingGuide extends PlayerDriver:
+	var requested: float
+
+	func _manual_steer(_delta: float) -> float:
+		return requested
+
+	func _assist_steer() -> float:
+		return -signf(requested) * 0.5 if requested != 0.0 else 0.5
+
+
+func test_player_assists_respect_direction_across_catalogue() -> void:
+	var car := ArcadeCar.new()
+	var driver := OpposingGuide.new()
+	driver._car = car
+	driver.steering_mode_fallback = PlayerDriver.MODE_ASSIST
+	car.drift_servo = true
+	for entry: Dictionary in CarCatalog.DEFAULT_CARS:
+		var id: String = entry["id"]
+		car.spec = load(CarCatalog.spec_path(id)) as CarSpec
+		driver.requested = 0.0
+		check(driver._update_steer(1.0 / 60.0) > 0.0, id + " lost hands-off guidance")
+		for request: float in [-1.0, -0.1, 0.1, 1.0]:
+			driver.requested = request
+			var guided := driver._update_steer(1.0 / 60.0)
+			check(guided * request > 0.0, id + " line guidance opposed manual steering")
+			for angle: float in [-45.0, 45.0]:
+				check(car._assisted_steer(guided, angle, 1.0) * request > 0.0, id + " drift assist reversed steering")
+	driver.free()
+	car.free()
+
+
 func test_sable_analog_steering_preserves_direction_and_is_continuous() -> void:
 	var car := ArcadeCar.new()
 	car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
