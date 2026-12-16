@@ -338,8 +338,9 @@ func _gap_clear(dist: float, left: bool) -> bool:
 		var at_arrival: float = offset + float(c.dir) * c.speed * arrival
 		# Give a driver braking into a bend time to clear the gap before an oncoming car arrives.
 		var exit_margin: float = ROADBLOCK_CLEARANCE_M + (ROADBLOCK_BRAKING_S * c.speed if c.dir < 0 else 0.0)
-		# An oncoming car can cross the approach before we reach the barriers.
-		if c.dir < 0 and offset > -dist and at_arrival < exit_margin:
+		# A slower car between the player and the gap forces a late lane change
+		# even when it will fall behind the clearance radius by arrival.
+		if offset > -dist and at_arrival < exit_margin:
 			return false
 		if at_arrival > -ROADBLOCK_CLEARANCE_M and at_arrival < exit_margin:
 			return false
