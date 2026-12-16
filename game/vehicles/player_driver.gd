@@ -118,6 +118,12 @@ func _ready() -> void:
 	_settings = get_node_or_null("/root/Settings")
 
 
+# A quick press and release can both arrive before the next physics tick.
+static func _action_strength(action: StringName) -> float:
+	var strength := Input.get_action_strength(action)
+	return 1.0 if strength == 0.0 and Input.is_action_just_pressed(action) else strength
+
+
 func _physics_process(delta: float) -> void:
 	if _car == null:
 		return
@@ -129,20 +135,21 @@ func _physics_process(delta: float) -> void:
 		vi.clear()
 		steer = 0.0
 		return
+	var pedal := _action_strength(&"accelerate")
 	if touch_device and _car.is_frozen_for_grid():
 		# No throttle pedal on a phone: until 2026-12-14 the automatic throttle was held from the first lamp, so a perfect
 		# start was out of reach. A new press on any pad is the throttle here, and nothing else acts before GO.
 		_grid_tapped = _grid_tapped or pad_pressed
 		vi.clear()
 		steer = 0.0
-		vi.throttle = 1.0 if _grid_tapped else Input.get_action_strength("accelerate")
+		vi.throttle = 1.0 if _grid_tapped else pedal
 		return
 	_grid_tapped = false
-	var brake_in: float = maxf(Input.get_action_strength("brake"), 1.0 if touch_brake else 0.0)
+	var brake_in: float = maxf(_action_strength(&"brake"), 1.0 if touch_brake else 0.0)
 	var throttle: float = 0.0
 	if brake_in <= 0.0:
-		throttle = 1.0 if _auto_accelerate() else Input.get_action_strength("accelerate")
-	if _setting_str("steering_mode", steering_mode_fallback) == MODE_ASSIST and Input.get_action_strength("accelerate") <= 0.0 and brake_in <= 0.0:
+		throttle = 1.0 if _auto_accelerate() else pedal
+	if _setting_str("steering_mode", steering_mode_fallback) == MODE_ASSIST and pedal <= 0.0 and brake_in <= 0.0:
 		var sp: Vector2 = _assist_speed()  # no pedal held: without it a zero-input lap ends in the walls at top speed; a held pedal stays manual
 		throttle = minf(throttle, sp.x)
 		brake_in = maxf(brake_in, sp.y)
@@ -151,7 +158,7 @@ func _physics_process(delta: float) -> void:
 	vi.steer = _update_steer(delta)
 	vi.steer_direct = _touch_source and _setting_str("steering_mode", steering_mode_fallback) != MODE_TILT
 	vi.handbrake = _handbrake_in(delta, vi.steer)
-	vi.nitro = (_nitro_in(delta, brake_in > 0.0) or Input.is_action_pressed("nitro")) and brake_in <= 0.0  # no burn against the player's own brake
+	vi.nitro = (_nitro_in(delta, brake_in > 0.0) or _action_strength(&"nitro") > 0.0) and brake_in <= 0.0  # no burn against the player's own brake
 	if Input.is_action_just_pressed("reset_car"):
 		reset_requested.emit()
 
@@ -165,7 +172,7 @@ func _pads_held() -> int:
 func _handbrake_in(delta: float, steer_now: float) -> bool:
 	_tap_drift_s = maxf(_tap_drift_s - delta, 0.0)
 	_hard_steer_s = _hard_steer_s + delta if absf(steer_now) >= TAP_DRIFT_STEER else 0.0
-	if touch_handbrake or Input.is_action_pressed("handbrake"):
+	if touch_handbrake or _action_strength(&"handbrake") > 0.0:
 		# A brake press overlapping manual drift cannot also be a tap on release.
 		cancel_brake_tap()
 		return true
@@ -271,8 +278,8 @@ func _manual_steer(delta: float) -> float:
 		return steer
 	var target: float = touch_steer
 	if target == 0.0:
-		target = (1.0 if Input.is_action_pressed("steer_right") else 0.0) \
-			- (1.0 if Input.is_action_pressed("steer_left") else 0.0)
+		target = (1.0 if _action_strength(&"steer_right") > 0.0 else 0.0) \
+			- (1.0 if _action_strength(&"steer_left") > 0.0 else 0.0)
 		if target != 0.0:
 			_touch_source = false
 	var high: float = clampf(_car.speed_kmh / maxf(speed_norm_kmh, MIN_DIV), 0.0, 1.0)

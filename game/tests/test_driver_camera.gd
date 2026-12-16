@@ -97,6 +97,42 @@ func test_accelerate_gives_full_throttle() -> void:
 	await _finish()
 
 
+func _key_tap(key: Key) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.pressed = down
+		Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func test_key_taps_between_physics_ticks_are_consumed_once() -> void:
+	_rig(false)
+	await _settle()
+	_key_tap(KEY_D)
+	_key_tap(KEY_SHIFT)
+	# The frame signal is before PlayerDriver. Read the output after the input tick.
+	await frames(1)
+	check(Input.is_action_just_pressed("steer_right") and not Input.is_action_pressed("steer_right"), "one sub-tick tap")
+	await frames(1)
+	check(_car.input.steer > 0.0 and _car.input.nitro, "brief steer and boost must reach the car")
+	await frames(2)
+	check(is_zero_approx(_car.input.steer) and not _car.input.nitro, "a tap is not a hold")
+	_key_tap(KEY_A)
+	_key_tap(KEY_S)
+	_key_tap(KEY_SHIFT)
+	await frames(2)
+	check(_car.input.steer < 0.0 and _car.input.brake > 0.0, "brief countersteer and brake")
+	check(not _car.input.nitro and _car.input.throttle == 0.0, "brake wins even for short taps")
+	await frames(2)
+	check(_car.input.brake == 0.0, "short brake releases")
+	Input.action_press("brake", 0.37)
+	await frames(2)
+	check(is_equal_approx(_car.input.brake, 0.37), "keep analog pedal strength")
+	Input.action_release("brake")
+	await _finish()
+
+
 func test_keyboard_steering_ramps_and_is_slower_at_speed() -> void:
 	_rig(false)
 	await _settle()
