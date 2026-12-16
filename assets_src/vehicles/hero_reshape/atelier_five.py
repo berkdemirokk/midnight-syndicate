@@ -44,10 +44,15 @@ def shell(car, p):
     spine = np.exp(-(x / .19)**2) - .7 * np.exp(-((side - .43) / .18)**2)
     canopy = ramp(.74, 1.13, y) * (1 - rear)
     channel = np.exp(-((side - .48) / .155)**2) * bonnet * ramp(.35, .77, y)
-    return np.column_stack((x * (1 + .032 * rear * shoulder - .077 * roof),
-                            y + .061 * rear * ramp(.58, 1.04, y) * (spine + ramp(.58, .97, side))
+    # Roll the shoulders into the tail and tuck the lower valance above the diffuser.
+    tail = ramp(1.73, 2.12, -z)
+    valance = tail * (1 - ramp(.18, .52, y)) * ramp(.52, .76, side)
+    crown = tail * ramp(.27, .95, side) * ramp(.47, .88, y)
+    return np.column_stack((x * (1 + .032 * rear * shoulder - .077 * roof - .055 * valance),
+                            y + .035 * rear * ramp(.58, 1.04, y) * (spine + ramp(.58, .97, side))
+                            + .082 * valance - .058 * crown
                             + .036 * bonnet * spine * shoulder - .051 * channel - .031 * canopy,
-                            z - .064 * rear * roof + .112 * canopy))
+                            z - .064 * rear * roof + .112 * canopy + .085 * crown + .048 * valance))
 
 
 def reshape(g, car):

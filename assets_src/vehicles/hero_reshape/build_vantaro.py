@@ -10,9 +10,29 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hero_defects import ROOT, Glb, add
-from atelier_five import reshape
+from atelier_five import ramp, reshape
 
 CAR = "kestrel_revenant"
+
+
+def finish_tail(g):
+    # Blend normals along connected paint faces only. Keep hard splits and lamp seams.
+    prim = g.prim("body", "M_Paint")
+    attrs, faces = g.read(prim)
+    p, n = attrs["POSITION"], attrs["NORMAL"].copy()
+    i, j = faces.ravel(), np.roll(faces, 1, axis=1).ravel()
+    i, j = np.r_[i, j], np.r_[j, i]
+    keep = (p[i, 2] < -1.15) & ((n[i] * n[j]).sum(axis=1) > .89)
+    i, j = i[keep], j[keep]
+    weight = ramp(1.15, 1.85, -p[:, 2])[:, None] * .55
+    for _ in range(3):
+        avg = n.copy()
+        np.add.at(avg, i, n[j])
+        avg /= np.maximum(1e-8, np.linalg.norm(avg, axis=1, keepdims=True))
+        n += weight * (avg - n)
+        n /= np.maximum(1e-8, np.linalg.norm(n, axis=1, keepdims=True))
+    assert np.allclose(np.linalg.norm(n, axis=1), 1, atol=.001)
+    g.put(prim["attributes"]["NORMAL"], n)
 
 
 def wheel(g, corner, lod):
@@ -140,6 +160,7 @@ for lod in range(4):
         continue
     assert not extras.get("street_atelier"), "start with the pre-atelier GLBs"
     reshape(g, CAR)
+    finish_tail(g)
     if lod <= 2:
         optics(g, lod)
     if lod < 2:
