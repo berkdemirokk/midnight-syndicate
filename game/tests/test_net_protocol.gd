@@ -71,7 +71,7 @@ func test_lobby_ready_and_capacity() -> void:
 	check(lobby.ready_count() == 0, "reset clears the ready flags")
 	lobby.leave(2)
 	check(not lobby.has(2), "a player who leaves is removed")
-	check(NetConfig.is_enabled() == false, "online is off by default (NetConfig.ENABLED false, no --experimental-online flag)")
+	check(NetConfig.is_enabled(), "online is enabled by default")
 
 
 func test_grid_cap_matches_track() -> void:

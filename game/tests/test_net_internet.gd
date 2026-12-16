@@ -272,6 +272,18 @@ func _free_lobby(menu: NetLobbyMenu) -> void:
 	await cleanup([menu, session])
 
 
+func test_lobby_rejects_invalid_endpoints_before_opening_sockets() -> void:
+	var menu: NetLobbyMenu = _lobby()
+	menu._port.text = "65536"
+	menu._on_host()
+	check(menu._session.hosted_server == null and menu._status.text == I18n.t("net.invalid_port"), "invalid host port")
+	menu._port.text = "24580"
+	menu._address.text = "not an address"
+	menu._on_join()
+	check(menu._session.role == NetSession.ROLE_NONE and menu._status.text == I18n.t("net.address_bad"), "invalid join address")
+	await _free_lobby(menu)
+
+
 func test_lobby_shows_invite_and_failure() -> void:
 	var menu: NetLobbyMenu = _lobby()
 	await frames(1)

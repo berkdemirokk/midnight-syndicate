@@ -4,7 +4,9 @@ Status: DRAFT for owner approval. Replace the contact placeholder before publish
 
 ## English
 
-Street Empire is an arcade street racing game. It runs fully offline. It is free to download, with no accounts and no ads, and it collects no data. Optional one-time packs are sold in the STORE screen; RESTORE PURCHASES at the bottom of that screen brings them back on a new phone.
+For a private race, both players need the same version. Open Online, host on Wi-Fi and share the address, port and code with a friend. Both players press Ready. Internet hosting depends on your router.
+
+Street Empire is an arcade street racing game. Career races work offline. The game is free to download with no accounts or ads. Optional one-time packs are sold in the STORE screen; RESTORE PURCHASES at the bottom of that screen brings them back on a new phone.
 
 **Contact:** `TODO(owner): contact e-mail address`
 
@@ -12,7 +14,7 @@ Street Empire is an arcade street racing game. It runs fully offline. It is free
 Steering, throttle, brake and nitro are touch controls on the screen. The steering mode and the graphics presets (Low, Medium, High) are in Settings.
 
 ### Where your progress is saved
-- Career results, cash, garage choices and settings are saved on your device only. Nothing is sent anywhere.
+- Career results, cash, garage choices and settings are saved on your device only.
 - iPhone: the data is in the app's own storage. Deleting the app deletes it.
 - Windows desktop build: the files are in `%APPDATA%\Godot\app_userdata\Midnight Syndicate\`. The career save is `save.json` and the settings are in `settings.cfg`.
 
@@ -31,7 +33,9 @@ The full privacy policy is at `TODO(owner): public privacy policy URL`.
 
 ## Türkçe
 
-Street Empire bir arcade sokak yarışı oyunudur. Çevrimdışı çalışır. Ücretsiz indirilir; hesap ve reklam yoktur, hiçbir veri toplanmaz. MAĞAZA ekranında isteğe bağlı, tek seferlik paketler satılır; aynı ekranın altındaki SATIN ALIMLARI GERİ YÜKLE düğmesi bunları yeni telefona geri getirir.
+Arkadaş yarışında iki oyuncu da aynı sürümü kullanmalı. Aynı Wi-Fi ağında Çevrimiçi menüsünden oda kurun. Adresi, portu ve kodu arkadaşınıza verin. İki oyuncu da Hazırım düğmesine bassın. İnternetten oda kurmak yönlendiriciye bağlıdır.
+
+Street Empire bir arcade sokak yarışı oyunudur. Kariyer yarışları çevrimdışı çalışır. Oyun ücretsizdir. Hesap ve reklam yoktur. MAĞAZA ekranında isteğe bağlı, tek seferlik paketler satılır; aynı ekranın altındaki SATIN ALIMLARI GERİ YÜKLE düğmesi bunları yeni telefona geri getirir.
 
 **İletişim:** `TODO(owner): iletişim e-posta adresi`
 
@@ -39,7 +43,7 @@ Street Empire bir arcade sokak yarışı oyunudur. Çevrimdışı çalışır. �
 Direksiyon, gaz, fren ve nitro ekrandaki dokunmatik kontrollerle kullanılır. Direksiyon modu ve grafik ayarları (Düşük, Orta, Yüksek) Ayarlar ekranındadır.
 
 ### İlerlemenin nerede saklandığı
-- Kariyer sonuçları, nakit, garaj seçimleri ve ayarlar yalnızca cihazınızda saklanır. Hiçbir şey başka bir yere gönderilmez.
+- Kariyer sonuçları, nakit, garaj seçimleri ve ayarlar yalnızca cihazınızda saklanır.
 - iPhone: veriler uygulamanın kendi depolama alanındadır. Uygulamayı silmek bu verileri de siler.
 - Windows masaüstü sürümü: dosyalar `%APPDATA%\Godot\app_userdata\Midnight Syndicate\` klasöründedir. Kariyer kaydı `save.json`, ayarlar `settings.cfg` dosyasındadır.
 

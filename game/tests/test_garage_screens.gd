@@ -16,12 +16,30 @@ func _hud(size: Vector2i) -> Array:
 	return [sv, g, g.get_hud()]
 
 
+func test_inspect_opens_the_full_width_and_returns_to_previous_page() -> void:
+	MSTheme.set_phone(true)
+	var h := await _hud(Vector2i(1920, 1080))
+	var hud: GarageHud = h[2]
+	hud.go_screen("upgrades")
+	await frames(3)
+	var previous := hud.car_rect()
+	var inspect := hud.find_child("Inspect", true, false) as Button
+	inspect.pressed.emit()
+	await frames(4)
+	check(hud.get_screen() == "inspect" and hud.car_rect().size.x > 1700.0, "both columns cleared")
+	hud.back_screen()
+	await frames(4)
+	check(hud.get_screen() == "upgrades" and hud.car_rect().is_equal_approx(previous), "restores the previous panels")
+	await cleanup([h[0]])
+	MSTheme.set_phone(false)
+
+
 func test_root_has_no_side_panel_and_the_car_gets_the_width() -> void:
 	MSTheme.set_phone(true)
 	var size := Vector2i(1920, 1080)
 	var h: Array = await _hud(size)
 	var hud: GarageHud = h[2]
-	hud.go_screen("garage")  # a fresh profile opens on the guided upgrade
+	check(hud.get_screen() == "garage", "normal entry starts with the car, not the upgrade list")
 	await frames(3)
 	check(hud.get_screen() == "garage", "is on the garage root")
 	check(not (hud.find_child("Panel", true, false) as Control).visible, "no side panel on the root")

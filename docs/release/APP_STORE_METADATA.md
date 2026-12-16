@@ -43,7 +43,7 @@ Suggested answers (owner confirms each in App Store Connect; the form wording ma
 | Prolonged graphic or sadistic violence | None | No gore. |
 | Fear or horror themes | None | Night setting is atmosphere only. |
 | Simulated gambling, real gambling, contests | None | No wagers, no real-money play. Cash is earned by racing. |
-| Unrestricted web access | No | No web view or browser. LAN online code exists but stays off unless `NetConfig.ENABLED` (net/net_config.gd:7, false) is true or the app is launched with `--experimental-online`; iOS users cannot pass that flag. |
+| Unrestricted web access | No | No web view or browser. The optional Online lobby uses direct game connections. |
 | User-generated content, messaging, ads, loot boxes | No | None. |
 | In-app purchases | No | Owner decision 2026-12-07: 1.0 is free, no in-app purchases, store button removed from all builds (BLOCKERS B24). |
 | Profanity, sexual content, alcohol, tobacco, drugs, medical | None | None found in i18n strings or assets. Owner confirms. |
@@ -54,19 +54,12 @@ unverified.
 
 ## 4. App Privacy ("nutrition label")
 
-Answer: Data Not Collected. Tracking: No. Full reasons and conditions are in docs/store/PRIVACY.md, section 1.
-
-Additional facts from the dry export (see docs/release/IOS_EXPORT_NOTES.md, section 7):
-- The generated PrivacyInfo.xcprivacy says `NSPrivacyTracking` = false.
-- Required-reason API declarations are file timestamp, system boot time and disk space (engine defaults). None is a
-  data collection item, so the label is unaffected.
-- LAN online is OFF in 1.0. If `NetConfig.ENABLED` is turned on, the label, the policy and
-  NSLocalNetworkUsageDescription must all change before that build is submitted.
+Reassess the privacy label and public policy for one-time purchases and peer-hosted races before submission. Verify the local network prompt on an iPhone.
 
 ## 5. Export compliance
 
 `ITSAppUsesNonExemptEncryption` = false is written by the Godot template in the exported Info.plist (verified in the
-dry export). The game has no custom cryptography and its LAN code is off in 1.0 (see section 3), so it uses no non-exempt encryption (verify on the exported project). Owner confirms this in App Store
+dry export). The game has no custom cryptography and peer race traffic is unencrypted, so it uses no non-exempt encryption (verify on the exported project). Owner confirms this in App Store
 Connect's export compliance questions (RELEASE_CHECKLIST.md step 32).
 
 ## 6. Owner checks before any of this is entered

@@ -101,7 +101,7 @@ var _district_rows: Array = []  ## [district id, name label, count label, bar]
 var _districts_title: Label
 var _map_btn: Button  ## CITY MAP, on the district panel's title row (desktop; phones open the map from the career screen)
 var _profile_card: Control = null
-var _garage_art: TextureRect = null  ## the player's car on the garage tile
+var _garage_art: TextureRect = null  ## selected car in the lightweight recovery menu
 var _intro_items: Array[Control] = []
 var _text_nodes: Array = []  ## [node, i18n key] pairs refreshed on language change
 
@@ -115,7 +115,18 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop = MenuBackdrop.new(0.2)
 	add_child(_backdrop)
-	var want_stage: bool = showroom_enabled and ResourceLoader.exists(STAGE_SCRIPT)
+	var recovering: bool = MSTheme.phone and FlightLog.recover_menu
+	var want_stage: bool = showroom_enabled and not recovering and ResourceLoader.exists(STAGE_SCRIPT)
+	if recovering:
+		_garage_art = TextureRect.new()
+		_garage_art.name = "RecoveryCar"
+		_garage_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_garage_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_garage_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_garage_art)
+		_garage_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_garage_art.anchor_left = 0.22
+		_garage_art.anchor_bottom = 0.88
 	var build_later: bool = want_stage and stage_async and Router.parked_peek(PARK_KEY) == null  # a parked stage comes back at once
 	if want_stage and not build_later:
 		_build_stage()
@@ -148,7 +159,7 @@ func _ready() -> void:
 		_show_toast(I18n.t("net.lost") if net.last_message == NetSession.LOST_MESSAGE else (I18n.t("net.unreachable") if net.last_message == NetSession.UNREACHABLE_MESSAGE else net.last_message))
 		net.last_message = ""
 	call_deferred("_maybe_onboard")
-	if get_tree().current_scene == self:
+	if get_tree().current_scene == self and not MSTheme.phone:
 		Router.warm([GARAGE_SCENE, EVENT_SELECT_SCENE, DISTRICT_MAP_SCENE])  # read on threads while the menu idles
 
 
@@ -167,24 +178,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # --- 3D showroom ---------------------------------------------------------------------------------
 
-## The showroom comes after the first picture: the car's scene starts loading on a thread, the studio is built two
-## frames later (the interface has been drawn by then), the car a frame after that, and the stage fades in.
+## Phones load the car through show_car only after the studio draws. Avoid overlapping mesh and shader work.
 func _build_stage_later() -> void:
 	_stage_pending = true
 	var car_path: String = CarCatalog.scene_path(CarCatalog.race_car_id())
-	ResourceLoader.load_threaded_request(car_path)
+	var threaded: bool = not MSTheme.phone and ResourceLoader.load_threaded_request(car_path) == OK
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
 	_build_stage(true)
 	_fit_car_gap()
 	await get_tree().process_frame
-	while is_inside_tree() and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+	while threaded and is_inside_tree() and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 		await get_tree().process_frame
 	# Take the loaded scene: a threaded load nobody takes stays pinned by the loader for the whole session, one more car
 	# scene (meshes and textures) for every car the showroom has shown. show_car() finds it in the cache while this holds it.
-	var _car_scene: Resource = ResourceLoader.load_threaded_get(car_path) if ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_LOADED else null
+	var _car_scene: Resource = ResourceLoader.load_threaded_get(car_path) if threaded and ResourceLoader.load_threaded_get_status(car_path) == ResourceLoader.THREAD_LOAD_LOADED else null
 	if not is_inside_tree() or stage == null:
 		return
 	stage.call("show_car", CarCatalog.race_car_id())
@@ -459,7 +471,7 @@ func _build_foreground() -> void:
 	_records_btn = _link(bar, "menu.records", _on_records)
 	_records_btn.visible = not MSTheme.phone  # phone: the profile card opens records; the bar must fit a 1920 canvas
 	_settings_btn = _link(bar, "menu.settings", _on_settings)
-	if NetConfig.is_enabled():  # experimental LAN online (docs/design/ONLINE_LAN.md)
+	if NetConfig.is_enabled():  # Friend races are opt-in. Opening the lobby does not host a session.
 		_online_btn = _link(bar, "net.menu_button", _on_online)
 	if IAPService.store_visible() and not MSTheme.phone:
 		_link(bar, "menu.store", _on_store)
@@ -972,7 +984,7 @@ func _refresh_goals() -> void:
 	var goals := GameState.race_goals()
 	var daily := I18n.t("menu.daily_done") if goals.daily_done else I18n.t("menu.daily_race") % _money(goals.daily_cash)
 	var weekly := I18n.t("menu.week_days") % [goals.weekly_days, goals.weekly_target]
-	_race_goals.text = daily + "  ·  " + weekly + ("  ✓" if goals.weekly_done else "  +" + _money(goals.weekly_cash))
+	_race_goals.text = daily + "\n" + weekly + ("  ✓" if goals.weekly_done else "  +" + _money(goals.weekly_cash))
 
 
 func _refresh_stats() -> void:

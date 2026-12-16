@@ -153,6 +153,7 @@ func test_disabled_driver_clears_input() -> void:
 
 func test_chase_camera_behind_car_after_five_seconds() -> void:
 	_rig(true)
+	_cam.apply_view("near")  # This distance contract is specific to the near lens.
 	await _settle()
 	Input.action_press("accelerate")
 	var non_finite: bool = false
@@ -252,6 +253,7 @@ func test_hits_do_not_shake_or_widen_the_lens() -> void:
 
 func test_snap_places_camera_at_ideal_pose() -> void:
 	_rig(true)
+	_cam.apply_view("near")  # This distance contract is specific to the near lens.
 	await _settle()
 	_car.linear_velocity = Vector3(0.0, 0.0, -20.0)
 	await frames(30)

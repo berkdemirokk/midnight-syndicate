@@ -22,7 +22,7 @@ var _one: bool = false
 
 
 func run() -> void:
-	var view: String = "near"
+	var view: String = ChaseCamera.DEFAULT_VIEW
 	var car_scene: String = CAR_SCENE
 	var car_spec: String = CAR_SPEC
 	var footage_s: float = FOOTAGE_S
@@ -42,11 +42,14 @@ func run() -> void:
 			every = maxi(int(a.trim_prefix("--every=")), 1)
 	var cfg := RaceConfig.new()
 	cfg.use_garage_paint = false
-	cfg.autopilot = true
+	cfg.autopilot = not OS.get_cmdline_user_args().has("--player-assist")
+	if not cfg.autopilot:
+		Settings.steering_mode = "assist"
+		Settings.auto_accelerate = true
 	cfg.rival_mix = "--mixed-grid" in OS.get_cmdline_user_args()
 	cfg.laps = 2
 	cfg.opponent_count = 3
-	cfg.track_scene = CITY_SCENE
+	cfg.track_scene = "res://world/istanbul_galata/istanbul_galata.tscn" if OS.get_cmdline_user_args().has("--galata") else CITY_SCENE
 	cfg.car_scene = car_scene
 	cfg.car_spec_path = car_spec
 	var scene: RaceScene = (load(SCENE) as PackedScene).instantiate() as RaceScene
@@ -54,6 +57,10 @@ func run() -> void:
 	tree.root.add_child(scene)
 	tree.auto_accept_quit = false
 	await cap.wait_frames(SETTLE_FRAMES)
+	if not cfg.autopilot and scene.player != null:
+		var driver := scene.player.get_node_or_null("PlayerDriver") as PlayerDriver
+		if driver != null:
+			driver.touch_device = true
 	if scene.dev_track_used or scene.dev_car_used:
 		cap.fail("dev track or car in the footage run")
 		return

@@ -29,6 +29,19 @@ func _end() -> void:
 	await frames(1)
 
 
+func test_phone_recovery_keeps_car_without_3d() -> void:
+	_begin(true)
+	var old := FlightLog.recover_menu
+	FlightLog.recover_menu = true
+	var menu := await _menu()
+	var art := menu.get_node_or_null("RecoveryCar") as TextureRect
+	check(menu.stage == null and not menu._stage_pending, "no showroom during recovery")
+	check(art != null and art.texture != null, "selected car visible in recovery")
+	await cleanup([menu])
+	FlightLog.recover_menu = old
+	await _end()
+
+
 func _window(size: Vector2i) -> void:
 	tree.root.size = size
 	await frames(1)

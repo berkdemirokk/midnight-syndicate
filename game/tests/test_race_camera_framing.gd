@@ -84,12 +84,12 @@ func _clipping(cam: ChaseCamera, car: ArcadeCar) -> String:
 	return ""
 
 
-func test_default_view_is_the_near_chase() -> void:
-	check(ChaseCamera.DEFAULT_VIEW == "near", "DEFAULT_VIEW must be the near chase, is %s" % ChaseCamera.DEFAULT_VIEW)
+func test_default_view_is_the_far_chase() -> void:
+	check(ChaseCamera.DEFAULT_VIEW == "far", "DEFAULT_VIEW must be the far chase, is %s" % ChaseCamera.DEFAULT_VIEW)
 	var cam := ChaseCamera.new()
 	cam.view_store_path = "user://test_racecam_no_such_store.cfg"
 	add(cam)
-	check(cam.view == "near" and cam.mode == ChaseCamera.Mode.CHASE, "a fresh profile starts on the near chase (view %s)" % cam.view)
+	check(cam.view == "far" and cam.mode == ChaseCamera.Mode.CHASE, "a fresh profile starts on the far chase (view %s)" % cam.view)
 	await cleanup([cam])
 
 
@@ -99,7 +99,7 @@ func test_chase_camera_frames_the_player_through_an_ortakoy_lap() -> void:
 	check(not scene.dev_track_used, "real Ortakoy track expected")
 	var cam: ChaseCamera = scene.camera
 	var car: ArcadeCar = scene.player
-	cam.apply_view("near")  # this PC's saved view may be "bumper": the default chase is what is audited
+	cam.apply_view("near")  # this PC's saved view may be "bumper": audit the tighter chase explicitly
 	var ticks: int = 0
 	var limit: int = roundi(RACE_LIMIT_S * HZ)
 	var n: int = 0

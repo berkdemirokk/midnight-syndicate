@@ -174,7 +174,9 @@ func fit_view(view: String, turn: float, max_d: float = 10.5, d0: float = 6.0) -
 			if fit.x <= max_d and score > best_score:
 				best_score = score
 				best = {"yaw": yaw, "pitch": pitch, "fov": fov, "dist": fit.x, "shift": Vector2(fit.y, fit.z), "axis_fill": a, "limited": a < float(spec["lo"]) - 0.005}
-				if a >= float(spec["lo"]) and axis_fill(r, "h" if axis == "w" else "w") <= CAP_OTHER + 0.01:  # the yaws run from the 3/4 view towards the side: the first one that is wide enough wins, not the flattest
+				# A wide phone can lose another 5% to safe edges outside the HUD panels.
+			var target_min: float = 0.80 if view == "overview" else float(spec["lo"])
+			if a >= target_min and axis_fill(r, "h" if axis == "w" else "w") <= CAP_OTHER + 0.01:  # the yaws run from the 3/4 view towards the side: the first one that is wide enough wins, not the flattest
 					break
 		if not best.is_empty():
 			break

@@ -43,7 +43,7 @@ const VIEW_KEYS: Dictionary = {"front": "garage.view_front", "side": "garage.vie
 const PAGES: PackedStringArray = ["paint", "rims", "upgrades"]
 ## The garage is a set of screens, one at a time (owner 2026-12-12): the root is the car alone with a few entry points;
 ## every other screen is reached from it and has BACK to its parent. "purchase" is the buy view of a car not yet owned.
-const SCREENS: PackedStringArray = ["garage", "collection", "upgrades", "modify", "paint", "rims", "purchase"]
+const SCREENS: PackedStringArray = ["garage", "collection", "upgrades", "modify", "paint", "rims", "purchase", "inspect"]
 const SCREEN_PARENT: Dictionary = {"collection": "garage", "upgrades": "modify", "modify": "garage", "paint": "modify", "rims": "modify", "purchase": "collection"}
 const SCREEN_TITLE_KEYS: Dictionary = {"collection": "garage.collection", "upgrades": "garage.tab_upgrades", "modify": "garage.modify_all", "paint": "garage.tab_paint", "rims": "garage.tab_rims", "purchase": "garage.collection"}
 const PAGE_KEYS: Dictionary = {"paint": "garage.tab_paint", "rims": "garage.tab_rims", "upgrades": "garage.tab_upgrades"}
@@ -158,6 +158,7 @@ var _garage: Node = null  ## the garage root, found once: it keeps the last came
 var _view_shown: String = "overview"
 var _fade_tw: Tween = null  ## the page fade of a screen change
 var _screen: String = "garage"
+var _before_inspect: String = "garage"
 var _finish_buttons: Dictionary = {}
 var _cta: Button = null  ## BUY / rep lock on the purchase screen
 var _prev_stat: Dictionary = {}
@@ -432,6 +433,14 @@ func _build_top_bar(ins: Vector4) -> void:
 		b.pressed.connect(func() -> void: view_pressed.emit(view))
 		views.add_child(b)
 		_views[v] = b
+	var inspect := Button.new()
+	inspect.name = "Inspect"
+	inspect.text = "360°"
+	inspect.theme_type_variation = &"GhostButton"
+	inspect.custom_minimum_size = Vector2(MSTheme.px(TOUCH_H), _bar_h())
+	inspect.add_theme_font_size_override("font_size", int(fh))
+	inspect.pressed.connect(func() -> void: go_screen(_before_inspect if _screen == "inspect" else "inspect"))
+	views.add_child(inspect)
 	bar.add_child(_plate(views, "ViewsPlate"))
 	_mark_view(_view_shown)
 	bar.add_child(_spacer())  # the wallet and the gear (added by _build_panel) close the bar
@@ -1128,8 +1137,10 @@ func go_screen(screen: String, animate: bool = true) -> void:
 	if not SCREENS.has(screen):
 		return
 	var changed: bool = screen != _screen
+	if changed and screen == "inspect":
+		_before_inspect = _screen
 	_screen = screen
-	var sub: bool = screen != "garage" and screen != "collection" and screen != "purchase"
+	var sub: bool = screen == "modify" or screen in PAGES
 	var named: bool = screen == "garage" or screen == "upgrades" or screen == "purchase"
 	if _head != null:
 		_head.visible = named
@@ -1208,7 +1219,9 @@ func get_screen() -> String:
 
 ## BACK: up to the parent screen; on the root the garage itself closes (back_pressed).
 func back_screen() -> void:
-	if SCREEN_PARENT.has(_screen):
+	if _screen == "inspect":
+		go_screen(_before_inspect)
+	elif SCREEN_PARENT.has(_screen):
 		go_screen(str(SCREEN_PARENT[_screen]))
 	else:
 		back_pressed.emit()
@@ -1653,7 +1666,10 @@ func _on_confirm_ok() -> void:
 
 ## Escape and controller back cancel an open confirmation.
 func _unhandled_input(event: InputEvent) -> void:
-	if confirm_open() and event.is_action_pressed("ui_cancel"):
+	if _screen == "inspect" and event.is_action_pressed("ui_cancel"):
+		back_screen()
+		get_viewport().set_input_as_handled()
+	elif confirm_open() and event.is_action_pressed("ui_cancel"):
 		_close_confirm()
 		get_viewport().set_input_as_handled()
 

@@ -148,6 +148,7 @@ def main():
     srv = read(logs["server"])
     cl = {n: read(logs[n]) for n in CLIENTS}
     checks = {}
+    checks["no_engine_errors"] = all(not re.search(r"^(?:SCRIPT )?ERROR:", read(path), re.M) for path in logs.values())
     checks["server_exit_0"] = procs["server"].returncode == 0
     checks["wrong_code_refused"] = ("[smoke] Eve rejected: wrong join code" in read(logs["eve"])
                                     and "[net] reject hello: wrong join code" in srv)

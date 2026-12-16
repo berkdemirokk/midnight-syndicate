@@ -193,14 +193,15 @@ func _ready() -> void:
 	orbit.max_dist = ORBIT_MAX_DIST
 	orbit.set_pose(GarageOrbit.PRESETS["overview"]["yaw"], GarageOrbit.PRESETS["overview"]["pitch"], GarageOrbit.PRESETS["overview"]["dist"])
 	car_id = CarCatalog.race_car_id()
-	var want_car: String = str(Router.take_params().get("car", ""))  # the results screen's goal line opens the garage on that car
+	var params := Router.take_params()
+	var want_car: String = str(params.get("car", ""))  # the results screen's goal line opens the garage on that car
 	if want_car != "" and CarCatalog.is_available(want_car):
 		car_id = want_car
 	spec = load(CarCatalog.spec_path(car_id)) as CarSpec
 	_pivot.position = Vector3(0.0, CAR_Y, 0.0)
 	if not world_async:
 		_build_world()
-	_build_hud()
+	_build_hud(bool(params.get("upgrade", false)))
 	Settings.attach_viewport(get_viewport())
 	Settings.set_showroom(true)  # one static car: native scale and MSAA 4x on desktop (Settings.SHOWROOM_MSAA)
 	Settings.changed.connect(_on_settings_changed)
@@ -837,7 +838,7 @@ func _build_showroom() -> void:
 	GARAGE_ROOM.build(_set, _set.floor_material, TURNTABLE_R, CAR_Y)
 
 
-func _build_hud() -> void:
+func _build_hud(upgrade: bool) -> void:
 	_hud = GarageHud.new()
 	_hud.name = "Hud"
 	$UI.add_child(_hud)
@@ -858,7 +859,7 @@ func _build_hud() -> void:
 	_hud.car_picked.connect(show_car)
 	_hud.car_action_pressed.connect(car_action)
 	_refresh_hud()
-	if GarageHud.guided_part() != "":  # first-ten-minutes guided upgrade (ROADMAP step 7): open on the parts, name the step
+	if upgrade and GarageHud.guided_part() != "":  # Only the results screen asks to start on parts.
 		_hud.set_active_page("upgrades")
 		if not MSTheme.phone:  # phone: the START HERE tag on the lit card is the hint; the line crowded the stat column beside the car
 			_hud.show_message("garage.guided", false, GarageHud.GUIDE_HOLD_S)

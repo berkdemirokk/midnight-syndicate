@@ -39,19 +39,7 @@ Owner decision 2026-12-07, in the owner's words: "Ücretsiz, buton kalksın" (fr
 
 ## 2. App Privacy (step 31): checked against the code on 2026-12-07
 
-Answer: **"No, we do not collect data from this app"** (Data Not Collected). Tracking: **No**.
-
-Code check (grep of `game/` excluding tests):
-- No `HTTPRequest`, `HTTPClient`, `WebSocket`, TLS stream, analytics, ads or crash-reporter SDK.
-- No device id read (`OS.get_unique_id` not used).
-- Online/LAN code is off: `game/net/net_config.gd:7` `ENABLED = false`; only `--experimental-online` turns it on, and
-  an iOS user cannot pass command-line flags.
-- `OS.shell_open` opens Safari for the support, privacy and Apple terms pages (`settings_menu.gd:239,245`,
-  `store_menu.gd:129,132`). The app itself sends nothing.
-- Save data stays on the device (`user://`).
-- No purchases in 1.0: answer "Purchases" as not collected (no in-app purchases exist).
-- `PrivacyInfo.xcprivacy` from the export: `NSPrivacyTracking` false; required-reason APIs are engine defaults (file
-  timestamp, boot time, disk space), not data collection (IOS_EXPORT_NOTES.md section 7).
+Reassess privacy answers for the new multiplayer and StoreKit flows. Verify network behaviour on a physical device. See docs/store/PRIVACY.md.
 
 Re-answer before any build that adds analytics, crash reporting, cloud save, leaderboards, sign-in or online play.
 
@@ -85,8 +73,8 @@ predicts it. The store copy already names police pursuits (`docs/store/APP_STORE
 
 - Exported Info.plist has `ITSAppUsesNonExemptEncryption = false` once (Godot template; checked in the dry export,
   RELEASE_CHECKLIST step 17). With this key Apple does not ask the question per build.
-- If asked: "Does your app use encryption?" -> **No** / "only exempt encryption". Basis: no custom cryptography, no
-  network code active in 1.0; HTTPS links are opened by Safari, not the app; StoreKit (if on) is Apple's own system
+- If asked: "Does your app use encryption?" -> **No** / "only exempt encryption". Basis: no custom cryptography, unencrypted
+  peer race traffic; HTTPS links are opened by Safari, not the app; StoreKit (if on) is Apple's own system
   encryption, which is exempt. The engine contains a TLS library (mbedTLS) that 1.0 never uses for a connection.
 - France / documentation upload: not needed with the answers above.
 

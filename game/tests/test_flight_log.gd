@@ -11,6 +11,13 @@ func test_abnormal_only_after_foreground() -> void:
 	check(not FL.is_abnormal({}), "no previous session is not abnormal")
 
 
+func test_only_interrupted_boot_or_menu_get_lightweight_menu() -> void:
+	check(FL.interrupted_menu({"state": "foreground", "screen": ""}), "interrupted boot")
+	check(FL.interrupted_menu({"state": "foreground", "screen": "res://ui/menus/main_menu.tscn"}), "interrupted menu")
+	check(not FL.interrupted_menu({"state": "background", "screen": ""}), "normal suspension")
+	check(not FL.interrupted_menu({"state": "foreground", "screen": "res://race/race_scene.tscn"}), "race interruption")
+
+
 func test_begin_session_moves_only_abnormal() -> void:
 	var d: Dictionary = FL.begin_session({"session": {"state": "foreground", "screen": "res://a.tscn"}, "abnormal": [], "races": [], "screens": []})
 	check((d["abnormal"] as Array).size() == 1 and d["session"].is_empty(), "foreground session is listed and the session is cleared")

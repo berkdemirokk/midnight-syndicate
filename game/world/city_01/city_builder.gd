@@ -314,6 +314,7 @@ var _soft_mats: Dictionary = {}  ## "steam" / "glow" -> shared ShaderMaterial of
 signal built  ## the whole track is built (end of _ready, or later when spread_build is on)
 const SLICE_US: int = 40000  ## spread build: work per frame before the next slice (see _slice); 25 ms until 2026-12-15: the frame around a slice costs about 15 ms on the desktop
 var is_built: bool = false
+var grid_only: bool = false  ## An online host needs progress and grid data without a second physical city.
 var spread_build: bool = false  ## set by the caller before add_child: the heavy steps run over several frames
 var build_progress: float = 0.0  ## 0..1 over the heavy steps
 var build_steps: Array[Dictionary] = []  ## {step, ms}: wall time of every heavy step (frames given back included)
@@ -360,6 +361,10 @@ func _ready() -> void:
 		finish_offset_m = get_progress(_vec((racing["start_line"] as Dictionary)["pos"]))
 	_build_start_grid(racing["grid_slots"])
 	_build_grid()  # Track: collects Grid0..Grid7
+	if grid_only:
+		is_built = true
+		built.emit()
+		return
 	_build_checkpoints(racing["start_line"], racing["gates"])
 	var n_chunks: int = maxi(1, ceili(lap / chunk_m))
 	_build_started_us = t0

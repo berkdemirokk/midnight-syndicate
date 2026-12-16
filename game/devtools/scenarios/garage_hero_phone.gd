@@ -17,6 +17,9 @@ func _car() -> String:
 
 func run() -> void:
 	var car: String = _car()
+	if not CarCatalog.is_available(car):
+		cap.fail("Unknown garage car " + car)
+		return
 	var old_path: String = GameState.save_path
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(TEMP_SAVE)
@@ -38,6 +41,13 @@ func run() -> void:
 		await cap.wait_seconds(1.6)
 		g.orbit.touch()
 		await cap.shot("phone_" + view)
+	g.get_hud().go_screen("inspect")
+	g.go_view("overview")
+	await cap.wait_seconds(1.6)
+	await cap.shot("phone_inspect")
+	cap.set_size(1920, 1080)
+	await cap.wait_seconds(1.6)
+	await cap.shot("compact_inspect")
 	MSTheme.set_phone(false)
 	cap.set_size(1920, 1080)
 	GameState.save_path = old_path

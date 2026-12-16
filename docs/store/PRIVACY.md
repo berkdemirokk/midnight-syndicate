@@ -4,21 +4,21 @@ Status: DRAFT for owner approval. Nothing is published. The privacy policy must 
 
 ## 1. App Privacy "nutrition label" answers
 
-Answer for App Store Connect: **Data Not Collected**. Tracking: **No**.
+Recheck the privacy answers before submitting this build. The old offline-only answers predate multiplayer.
 
 Reasons, from the code as it stands (a code search, not a network capture):
 
-- The build includes multiplayer network code in game/net/ (ENet, and a UPnP router search for internet hosting). It is switched off: game/net/net_config.gd:7 sets `ENABLED = false`, and `NetConfig.is_enabled()` is true only if that constant is changed or the command line carries `--experimental-online`, which a player cannot pass on an iPhone. The main menu shows the online entry only when `is_enabled()` is true (game/ui/menus/main_menu.gd:361). So in a release build the network code does not run and the game opens no connection of its own.
-- Apart from that code, a search of game/ for HTTPRequest, HTTPClient, WebSocket and "analytics" found no internet calls in the game scripts or scenes. The only outward links are the support, privacy and rate-the-app buttons, which hand a web address to the system browser (`OS.shell_open`, game/ui/menus/settings_menu.gd); the game itself sends nothing.
+- Optional multiplayer uses ENet for peer-hosted races. Internet hosting also requests a router port via UPnP. See game/net/net_session.gd.
+- Support and privacy links open in the system browser.
 - No accounts, sign-in or ads. One-time purchases go through Apple (StoreKit) since 2026-12-15: Apple takes the payment and keeps the purchase record; the game only stores on the device which pack is owned, and nothing reaches us. The answer stays Data Not Collected; the owner confirms it when the build with the store is submitted.
 - Save and settings data stay on the device. game/core/game_state.gd and game/core/settings.gd write local files; they do not send anything.
-- Apple's "collect" means sending data off the device in a way the developer or a third party can access. Local-only save data is not collected under that definition.
+- The multiplayer flow still needs an iPhone network trace.
 
-Conditions for keeping this answer:
+Before submission
 
-- The owner must confirm it, because App Store Connect answers are the owner's responsibility (RELEASE_CHECKLIST.md step 31).
-- The answer changes if any of these are added later: a crash reporter, analytics or ad SDK, a cloud save, a leaderboard, a sign-in, or an in-app purchase. Re-answer the label before each such release.
-- The code search is not a device test. Confirm with a network trace on a real iPhone build once one exists (RELEASE_CHECKLIST.md step 23).
+- Review the public policy and App Store Connect answers against the current build, including purchases and multiplayer.
+
+
 
 ## 2. Privacy policy text (for the owner to host)
 
@@ -26,7 +26,9 @@ Owner: publish these two texts at one public URL, for example as one page with a
 
 ### English
 
-Street Empire does not collect, transmit, share or sell any personal data. The game works offline; only the in-game store needs a connection. It has no accounts, no advertising and no analytics. Optional purchases are made through Apple with your Apple ID: we never see your name, payment details or Apple ID, and the game only remembers on your device which packs you own.
+Career races work offline. The store uses Apple for one-time purchases. The game saves your pack entitlements on this device. There are no accounts, ads or analytics.
+
+Online races are optional. When you host or join, the devices exchange network addresses, nicknames, car positions and results to run the race. Race traffic is unencrypted. Only share invites with people you trust. Internet hosting asks the router to open a temporary port.
 
 Your progress (career results, cash, garage choices and settings) is saved only on your device, in the app's own storage. We cannot see that data, and deleting the app deletes it.
 
@@ -36,7 +38,9 @@ Last updated: `TODO(owner): date`.
 
 ### Turkish
 
-Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun çevrimdışı çalışır; yalnızca oyun içi mağaza bağlantı ister. Hesap, reklam ve analitik yoktur. İsteğe bağlı satın alımlar Apple üzerinden, Apple Kimliğinizle yapılır: adınızı, ödeme bilginizi veya Apple Kimliğinizi görmeyiz; oyun yalnızca hangi paketlere sahip olduğunuzu cihazınızda saklar.
+Kariyer yarışları çevrimdışı çalışır. Tek seferlik satın alımları Apple işler. Oyun satın aldığınız paketleri cihazınıza kaydeder. Hesap, reklam ve analitik yoktur.
+
+Çevrimiçi yarış isteğe bağlıdır. Oda kurduğunuzda veya bir odaya katıldığınızda cihazlar yarış için ağ adreslerini, takma adları, araç konumlarını ve sonuçları paylaşır. Yarış trafiği şifrelenmez. Daveti yalnızca güvendiğiniz kişilerle paylaşın. İnternetten oda kurduğunuzda oyun yönlendiriciden geçici bir bağlantı noktası açmasını ister.
 
 İlerlemeniz (kariyer sonuçları, nakit, garaj seçimleri ve ayarlar) yalnızca cihazınızda, uygulamanın kendi depolama alanında saklanır. Bu verilere biz erişemeyiz; uygulamayı silmek bu verileri de siler.
 

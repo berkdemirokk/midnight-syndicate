@@ -1,22 +1,24 @@
+> Update 16 December 2026: Online is enabled by default. Hosting starts a server on a private LAN IPv4 and a playable local client. Automatic address selection may pick the wrong adapter on VPN or multi-adapter systems. Internet hosting requires an explicit action. This new flow was tested on localhost only; physical-device testing remains.
+
 # Online LAN race (experimental)
 
-Status: experimental, OFF by default. This file is the local network / loopback mode.
-Internet play (host through the home router, invite code, no account, no server) is built on top of it and has its
-own file: `docs/design/ONLINE_INTERNET.md`. No paid servers, no hosting, no encryption, no authentication.
-The plain Host button never opens the PC to the internet; only "Host on internet" does, and only while its lobby runs.
+The Online button opens a private race lobby. Hosting or joining is always an explicit action.
+There is no public matchmaking service. Use trusted networks because gameplay packets are unencrypted.
 
-## How to switch it on
-- `game/net/net_config.gd`: `ENABLED = false` (default). Set it to true only for a deliberate test build.
-- Or start the game with `--experimental-online` (after the user arguments: `-- --experimental-online`).
+## Play with a friend
+- Connect both devices to the same Wi-Fi network. Open Online and choose Host on one device.
+- Share the displayed IPv4 address, port and code with your friend. The host is also a driver.
+- The guest enters those details and presses Join. Both players press Ready.
+- If only 127.0.0.1 appears, the game found no private network adapter and only local testing is possible.
+- For separate networks, see [Internet invites](ONLINE_INTERNET.md).
 - Join code: the host gets a 6-character code (random, from 23 letters and 8 digits, no 0, O, 1, I, L) shown in the
   lobby overlay. Joining needs the same code in the Code field. `--code=ABCDEF` on the host or the joiner sets it
   (tests only; the code is then the same for every run that uses it). The code is checked on the server only and is
   never sent to other clients or written to the logs. It travels unencrypted in the hello, so anyone who can
   read LAN traffic can read it: the code keeps out guessers on a trusted LAN, not eavesdroppers.
-- With either, the main menu shows "Online (experimental)" (Turkish: "Online (deneysel)"). Without them the
-  button does not exist. All menu and lobby text goes through I18n (keys `net.*` in `ui/i18n.gd`).
-- The server binds 127.0.0.1. A LAN address is accepted only when the game is started with `--address=<LAN IP>`;
-  `0.0.0.0` and any other address are refused by the server itself (`NetSession.start_server`), not only by the UI.
+- The command-line test server defaults to loopback and accepts a different bind address only when explicitly provided.
+
+Both players need protocol 2. The host waits for every participating device to build the track and confirm grid placement before the shared countdown. A missing grid acknowledgement times out after 60 seconds.
 
 ## Smoke test
 `py -3 tools/net_smoke.py` starts 1 server and 2 client Godot processes on 127.0.0.1 (headless, no GPU lock needed),
@@ -27,7 +29,7 @@ start, GO, server results with a finished car, per-client snapshots and exit cod
 ## Files
 | file | role |
 |---|---|
-| game/net/net_config.gd | flags, constants (protocol 1, port 24580, bind 127.0.0.1, 8 players, 20 Hz, 100 ms interpolation, 120 m/s limit, rate and projection caps) |
+| game/net/net_config.gd | flags, constants (protocol 2, port 24580, bind 127.0.0.1, 8 players, 20 Hz, 100 ms interpolation, 120 m/s limit, rate and projection caps) |
 | game/net/net_protocol.gd | message names, hello check, `validate_state` (finite values, speed, steer, sequence, teleport; a flagged reset waives only the teleport limit) |
 | game/net/net_lobby.gd | lobby players, ready flags, start rule (2 ready), grid order = join order |
 | game/net/net_race_authority.gd | server race truth: progress from validated positions (Track.get_progress), laps, finish order, DNF |

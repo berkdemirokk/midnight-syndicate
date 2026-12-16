@@ -336,6 +336,12 @@ jobs:
           plutil -p "$f"
           PROJ=$(ls -d build/ios/*.xcodeproj | head -1)
           [ -n "$PROJ" ] || { echo "::error::No .xcodeproj produced"; exit 1; }
+          # Read the app target's actual path instead of changing an embedded SDK plist.
+          app_plist=$(xcodebuild -project "$PROJ" -scheme "$(basename "$PROJ" .xcodeproj)" -configuration Release -showBuildSettings | awk -F ' = ' '/^ +INFOPLIST_FILE = / && !seen++ {print $2}')
+          [[ -n "$app_plist" && "$app_plist" != /* ]] && app_plist="$(dirname "$PROJ")/$app_plist"
+          test -f "$app_plist"
+          plutil -replace NSLocalNetworkUsageDescription -string "Host or join a race with friends on the same Wi-Fi network." "$app_plist"
+          plutil -lint "$app_plist"
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$PROJ" .xcodeproj)" >> "$GITHUB_ENV"
           # The purchase code needs the StoreKit plugin inside the project: stop here when the export left it out.
@@ -399,6 +405,8 @@ jobs:
             -archivePath "$GITHUB_WORKSPACE/build/ios/StreetEmpire.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
+
+          plutil -extract NSLocalNetworkUsageDescription raw build/ios/StreetEmpire.xcarchive/Products/Applications/*.app/Info.plist
 
       - name: Export the IPA (and upload to App Store Connect when asked)
         env:

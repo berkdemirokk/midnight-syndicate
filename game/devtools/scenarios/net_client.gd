@@ -13,6 +13,15 @@ const WAIT_GO_S: float = 30.0
 const RACING_SHOT_S: float = 5.0
 const WAIT_RESULTS_S: float = 200.0
 
+## --local-host exercises the actual host action without ever binding the LAN or router.
+class LocalLobby extends NetLobbyMenu:
+	func _lan_address() -> String:
+		return NetConfig.DEFAULT_BIND
+
+	func _enter_race(_cfg: RaceConfig) -> void:
+		queue_free()  # This capture installs the race with autopilot after the start message.
+
+
 var _session: NetSession
 var _info: Dictionary = {}
 var _results: Array = []
@@ -30,13 +39,32 @@ func run() -> void:
 		elif a.begins_with("--code="):
 			join_code = a.trim_prefix("--code=")
 	_session = NetSession.get_or_create(tree)
-	_session.welcomed.connect(func(_pid: int) -> void: _session.send_ready(true))
+	var hosting := OS.get_cmdline_user_args().has("--local-host")
+	if not hosting:
+		_session.welcomed.connect(func(_pid: int) -> void: _session.send_ready(true))
 	_session.race_starting.connect(func(info: Dictionary) -> void: _info = info)
 	_session.results_received.connect(func(rows: Array) -> void: _results = rows)
-	var err: String = _session.connect_to_server(NetConfig.DEFAULT_BIND, port, player_name, join_code)
-	if err != "":
-		cap.fail("connect: " + err)
-		return
+	if hosting:
+		var lobby := LocalLobby.new()
+		tree.root.add_child(lobby)
+		lobby.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		lobby._port.text = str(port)
+		lobby._name.text = player_name
+		lobby._on_host()
+		for frame in 300:
+			await cap.wait_frames(1)
+			if lobby._ready_btn.visible:
+				break
+		if not lobby._ready_btn.visible or not lobby._status.text.contains(join_code):
+			cap.fail("host cannot ready or join code disappeared")
+			return
+		await cap.shot("net_host")
+		lobby._ready_btn.pressed.emit()
+	else:
+		var err: String = _session.connect_to_server(NetConfig.DEFAULT_BIND, port, player_name, join_code)
+		if err != "":
+			cap.fail("connect: " + err)
+			return
 	var t: float = 0.0
 	while _info.is_empty() and t < WAIT_JOIN_S:
 		await cap.wait_seconds(0.1)

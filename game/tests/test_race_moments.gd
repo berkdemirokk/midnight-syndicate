@@ -93,6 +93,37 @@ func test_time_scale_is_one_after_pause_retry_and_exit() -> void:
 	Engine.time_scale = 1.0
 
 
+func test_player_pace_survives_moments_and_resets_outside_racing() -> void:
+	var cfg := _cfg(0)
+	cfg.autopilot = false
+	var scene := _scene(cfg)
+	for i: int in 600:
+		await frames(1)
+		if scene.race != null and scene.race.state == RaceManager.State.RACING:
+			break
+	var sm := scene.find_child("SlowMo", true, false) as SlowMo
+	check(is_equal_approx(Engine.time_scale, 0.8), "offline player gets 25% more reaction time")
+	var t0 := scene.race.race_time
+	await frames(120)
+	check_range(scene.race.race_time - t0, 1.56, 1.64, "simulation seconds in 120 physics ticks")
+	sm.trigger(0.35, 1.0, 0.25, true)
+	sm.restore()
+	check(is_equal_approx(Engine.time_scale, 0.8), "moment restores race pace")
+	tree.paused = true
+	await tree.process_frame
+	await tree.process_frame
+	check(Engine.time_scale == 1.0, "pause menu runs at normal speed")
+	tree.paused = false
+	await frames(2)
+	check(is_equal_approx(Engine.time_scale, 0.8), "resume restores race pace")
+	scene._set_results_up(true)
+	check(Engine.time_scale == 1.0, "results at normal speed")
+	scene._set_results_up(false)
+	check(is_equal_approx(Engine.time_scale, 0.8), "replay matches offline player pace")
+	await cleanup([scene])
+	check(Engine.time_scale == 1.0, "leaving mid-race restores normal speed")
+
+
 func test_no_slow_motion_with_reduced_motion() -> void:
 	var sm := SlowMo.new()
 	add(sm)

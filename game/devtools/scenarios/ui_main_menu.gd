@@ -1,6 +1,6 @@
 extends "res://devtools/capture_scenario.gd"
 ## STREET EMPIRE main screen at desktop and iPhone-landscape sizes, English and Turkish, plus a dragged orbit and the
-## profile card. The showroom camera intro takes 2.4 s, so shots wait for it.
+## profile card. The showroom camera intro takes 3 s, so shots wait for it.
 
 const SCENE: String = "res://ui/menus/main_menu.tscn"
 const SETTLE_S: float = 3.2
@@ -35,8 +35,22 @@ func run() -> void:
 	Settings.language = lang if not cap._lang.is_empty() else "en"
 	MSTheme.set_phone(true)  # the phone layout (type x1.5, 44 pt targets) is chosen at build time: rebuild the scene
 	cap.set_size(PHONE_W, PHONE_H)
-	await cap.load_scene(SCENE)
+	menu = await cap.load_scene(SCENE)
 	await cap.wait_seconds(SETTLE_S)
 	await cap.shot("iphone_%dx%d" % [PHONE_W, PHONE_H])
+	if NetConfig.is_enabled():
+		menu._online_btn.pressed.emit()
+		await cap.wait_frames(10)
+		await cap.shot("phone_lobby")
+		cap.set_size(1920, 1080)
+		await cap.wait_frames(10)
+		await cap.shot("compact_lobby")
+	var old := FlightLog.recover_menu
+	FlightLog.recover_menu = true
+	cap.set_size(2556, 1179)
+	await cap.load_scene(SCENE)
+	await cap.wait_seconds(SETTLE_S)
+	await cap.shot("phone_recovery")
+	FlightLog.recover_menu = old
 	MSTheme.set_phone(false)
 	Settings.language = lang

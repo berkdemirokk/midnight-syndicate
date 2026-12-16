@@ -111,6 +111,12 @@ func test_every_car_stays_in_the_free_rect_on_every_screen() -> void:
 	await _run(["garage"])
 
 
+func test_every_car_stays_in_the_free_rect_in_inspect() -> void:
+	if _skip("test_every_car_stays_in_the_free_rect_in_inspect"):
+		return
+	await _run(["inspect"])
+
+
 ## The same on the other six garage screens, one test each (each has its own free rect: GarageHud.car_rect follows the screen).
 func test_every_car_stays_in_the_free_rect_on_collection_screen() -> void:
 	if _skip("test_every_car_stays_in_the_free_rect_on_collection_screen"):

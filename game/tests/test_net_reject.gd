@@ -37,3 +37,55 @@ func test_hello_deadline() -> void:
 	check(NetSession.hello_overdue(10.0, 10.0 + NetConfig.HELLO_DEADLINE_S + 0.1), "a hello past the deadline is overdue")
 	check(not NetSession.hello_overdue(10.0, 11.0), "a fresh connection is not overdue")
 	check(NetConfig.HELLO_DEADLINE_S == 5.0, "the hello deadline is 5 s")
+
+func test_host_and_guest_join_loopback() -> void:
+	var host := NetSession.new()
+	add(host)
+	var server := NetSession.new()
+	host.add_child(server)
+	host.hosted_server = server
+	var guest := NetSession.new()
+	add(guest)
+	var err: String = server.start_server("127.0.0.1", 24983, 1, NetConfig.TRACK_SCENE, "K7QF2M")
+	check(err == "", "server starts: " + err)
+	if err == "":
+		check(server._track.length > 100.0 and server._track.get_grid_transform(0).origin.is_finite(), "host has track progress and grid")
+		check(server._track.find_children("*", "MeshInstance3D", true, false).is_empty(), "host builds no duplicate city")
+		check(server._track.find_children("*", "CollisionObject3D", true, false).is_empty(), "no duplicate collisions")
+		check(host.connect_to_server("127.0.0.1", 24983, "Host", server.join_code()) == "", "host connects")
+		check(guest.connect_to_server("127.0.0.1", 24983, "Guest", server.join_code()) == "", "guest connects")
+		for i: int in 150:
+			OS.delay_msec(2)
+			await frames(1)
+			if host.my_pid > 0 and guest.my_pid > 0:
+				break
+		check(host.my_pid > 0 and guest.my_pid > 0, "host and guest both welcomed")
+		host.send_ready(true)
+		guest.send_ready(true)
+		for i: int in 150:
+			OS.delay_msec(2)
+			await frames(1)
+			if not host.race_info.is_empty() and not guest.race_info.is_empty():
+				break
+		check(not host.race_info.is_empty() and not guest.race_info.is_empty(), "both receive race start")
+		host.send_on_grid()
+		host.send_on_grid()
+		await frames(8)
+		server._tick_server(NetConfig.COUNTDOWN_S + 1.0)
+		check(server._state == NetSession.STATE_LOADING, "one fast client cannot start the clock")
+		guest.send_on_grid()
+		for i: int in 120:
+			OS.delay_msec(2)
+			await frames(1)
+			if server._state == NetSession.STATE_COUNTDOWN:
+				break
+		check(server._state == NetSession.STATE_COUNTDOWN, "countdown after both cars load")
+		var glue := NetRaceGlue.new()
+		glue._session = host
+		add(glue)
+		glue.queue_free()
+		await frames(1)
+	host.close()
+	check(host.hosted_server == null and not is_instance_valid(server), "closing host frees server")
+	guest.close()
+	await cleanup([host, guest])

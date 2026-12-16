@@ -17,6 +17,7 @@ const MB: float = 1048576.0
 const REPORT_LINES: int = 60
 
 var _active: bool = false
+var recover_menu: bool = false
 var _data: Dictionary = {"session": {}, "abnormal": [], "races": [], "screens": []}
 var _session: Dictionary = {}
 var _task: int = -1
@@ -42,6 +43,7 @@ func _ready() -> void:
 	if not _active:
 		return
 	_data = parse(FileAccess.get_file_as_string(PATH) if FileAccess.file_exists(PATH) else "")
+	recover_menu = interrupted_menu(_data["session"])
 	_data = begin_session(_data)
 	_session = {
 		"build": BuildInfo.tag(), "model": OS.get_model_name(), "os": "%s %s" % [OS.get_name(), OS.get_version()],
@@ -281,6 +283,11 @@ static func parse(text: String) -> Dictionary:
 ## The last session ended abnormally when it was still "foreground" (a clean exit or a background pause writes another state).
 static func is_abnormal(prev: Dictionary) -> bool:
 	return prev.get("state", "") == "foreground"
+
+
+## An unclean stop is a hint, not proof of a crash. Retry 3D on the next clean launch.
+static func interrupted_menu(prev: Dictionary) -> bool:
+	return is_abnormal(prev) and prev.get("screen", "") in ["", "res://ui/menus/main_menu.tscn"]
 
 
 ## Moves the previous session into the abnormal list when it ended abnormally. Returns the new log.

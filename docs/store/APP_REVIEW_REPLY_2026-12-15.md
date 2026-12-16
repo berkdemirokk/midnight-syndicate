@@ -43,7 +43,7 @@ Best regards
 
 | Claim | Source |
 |---|---|
-| No online play | `game/net/net_config.gd:8` `ENABLED = false`; the ONLINE button only with a desktop command-line flag |
+| Optional friend races | The Online menu offers a private Wi-Fi race or a direct internet invite. Career remains offline. |
 | In-App Purchases and the STORE link | `game/store/iap_service.gd` `PURCHASES_ENABLED = true`; `game/store/iap_catalog.gd` (five products and contents); `game/ui/menus/main_menu.gd` `store_visible()`; `game/ui/menus/store_menu.gd` (restore, terms, privacy) |
 | Every pack car can be earned | `game/vehicles/car_catalog.gd`: each of the four cars has an in-game price and a reputation gate |
 | No account, no analytics, ads, Game Center | none in `game/` outside dev tools (grep) |

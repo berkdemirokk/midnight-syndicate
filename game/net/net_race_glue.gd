@@ -79,7 +79,11 @@ func _on_start(info: Dictionary) -> void:
 	for pid: int in grid:
 		grid_rows.append({"pid": pid, "place": int(grid[pid]) + 1, "lap": 0, "dist": 0.0})
 	_on_order(grid_rows)
-	_scene.start_net_countdown()
+	if bool(info.get("resume", false)):
+		_scene.start_net_countdown()
+	else:
+		_session.countdown_started.connect(_scene.start_net_countdown, CONNECT_ONE_SHOT)
+		_session.send_on_grid()
 
 
 ## Live standings: the server's order (4 Hz) becomes the HUD rows, with the cars shown in the race. Rows of pids
@@ -286,3 +290,7 @@ func _leave_session() -> void:
 
 func _go_menu() -> void:
 	Router.goto(MENU_SCENE)
+
+
+func _exit_tree() -> void:
+	_leave_session()
