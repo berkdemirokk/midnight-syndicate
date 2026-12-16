@@ -288,6 +288,9 @@ func _manual_steer(delta: float) -> float:
 	else:
 		_pad_side = 0.0
 		_pad_held_s = 0.0
+	# Release in real time at offline pace. Keep turn-in and cinematic slow motion unchanged.
+	if target == 0.0 and is_equal_approx(Engine.time_scale, SlowMo.OFFLINE_PACE):
+		delta /= SlowMo.OFFLINE_PACE
 	steer = steer_step(steer, target, rate, centre_rate_mult, delta)
 	return steer
 

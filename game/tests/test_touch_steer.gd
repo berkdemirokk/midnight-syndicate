@@ -15,6 +15,20 @@ var _driver: PlayerDriver = null
 var _nodes: Array[Node] = []
 
 
+func test_offline_release_matches_normal_wall_time() -> void:
+	_rig()
+	var saved := Engine.time_scale
+	Engine.time_scale = 1.0
+	_driver.steer = 0.8
+	var normal := _driver._manual_steer(DT)
+	Engine.time_scale = SlowMo.OFFLINE_PACE
+	_driver.steer = 0.8
+	var offline := _driver._manual_steer(DT * SlowMo.OFFLINE_PACE)
+	Engine.time_scale = saved
+	check(normal < 0.8 and normal > 0.0 and is_equal_approx(normal, offline), "release must not lag at offline pace")
+	await cleanup(_nodes)
+
+
 func _rig() -> void:
 	_nodes.append(add(FlatWorld.make_ground()))
 	_car = ArcadeCar.new()
