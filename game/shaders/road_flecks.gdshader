@@ -52,7 +52,8 @@ void vertex() {
 		to_cam = CAMERA_POSITION_WORLD - p;
 		side = normalize(cross(fwd, to_cam) + vec3(0.0001));
 		VERTEX = p + fwd * (UV.x - 0.5) * (0.7 + 1.1 * t) + side * (UV.y - 0.5) * (0.3 + 0.7 * t);
-		v_alpha = amount * (0.06 + 0.23 * h1(turn + 5.0)) * sin(PI * t) * smoothstep(0.6, 2.0, length(to_cam));
+		// Nitro stretches passing grit, but cannot increase the spray behind the tyres.
+		v_alpha = min(amount, 1.0) * (0.024 + 0.092 * h1(turn + 5.0)) * sin(PI * t) * smoothstep(0.6, 2.0, length(to_cam));
 		v_streamer = vec2(1.0, h1(turn + 23.0) * 6.28);
 	}
 }

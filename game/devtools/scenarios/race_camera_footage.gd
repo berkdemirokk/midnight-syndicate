@@ -21,6 +21,18 @@ var _go: bool = false
 var _one: bool = false
 
 
+func _log_recovery(rival: ArcadeCar, _contact: Vector3, scene: RaceScene) -> void:
+	var start := scene.race.race_time
+	for seconds: float in [0.0, 1.0, 2.0]:
+		while is_instance_valid(scene) and scene.race.race_time < start + seconds:
+			await tree.physics_frame
+		if not is_instance_valid(rival) or not is_instance_valid(scene):
+			return
+		var road := scene.track.get_tangent_at(scene.track.get_progress(rival.global_position))
+		var forward := -rival.global_basis.z
+		print("[RECOVERY] t=%.2f elapsed=%.1f rival=%.1f player=%.1f heading=%.1f" % [start, seconds, rival.speed_kmh, scene.player.speed_kmh, rad_to_deg(forward.angle_to(road))])
+
+
 func run() -> void:
 	var view: String = ChaseCamera.DEFAULT_VIEW
 	var car_scene: String = CAR_SCENE
@@ -64,6 +76,9 @@ func run() -> void:
 	if scene.dev_track_used or scene.dev_car_used:
 		cap.fail("dev track or car in the footage run")
 		return
+	var kd := scene.find_child("Knockdown", true, false) as Knockdown
+	if kd != null:
+		kd.knocked_down.connect(_log_recovery.bind(scene))
 	scene.race.race_started.connect(func() -> void: _go = true)
 	scene.race.countdown_tick.connect(func(left: int) -> void: _one = _one or left == 1)
 	while scene.get_node_or_null("RaceWarmup") != null:

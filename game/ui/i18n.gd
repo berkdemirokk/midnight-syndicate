@@ -147,6 +147,7 @@ const DICT: Dictionary = {
 	"settings.motion_low": {"tr": "AZALTILMIŞ", "en": "REDUCED", "es": "REDUCIDOS", "ca": "REDUÏTS"},
 	"settings.camera_style": {"tr": "KAMERA STİLİ", "en": "CAMERA STYLE", "es": "ESTILO DE CÁMARA", "ca": "ESTIL DE CÀMERA"},
 	"settings.camera_steady": {"tr": "SABİT", "en": "STEADY", "es": "ESTABLE", "ca": "ESTABLE"},
+	"settings.camera_sport": {"tr": "SPORT", "en": "SPORT", "es": "DEPORTIVA", "ca": "ESPORTIVA"},
 	"settings.camera_dynamic": {"tr": "DİNAMİK", "en": "DYNAMIC", "es": "DINÁMICA", "ca": "DINÀMICA"},
 	"settings.bloom": {"tr": "IŞIK PARLAMASI", "en": "BLOOM", "es": "RESPLANDOR", "ca": "RESPLENDOR"},
 	"settings.bloom_normal": {"tr": "NORMAL", "en": "NORMAL", "es": "NORMAL", "ca": "NORMAL"},

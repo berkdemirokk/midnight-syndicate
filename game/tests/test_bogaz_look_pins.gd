@@ -147,6 +147,12 @@ func test_other_tracks_keep_the_plain_road() -> void:
 			check(is_equal_approx(float(sm.get_shader_parameter("lamp_glint")), glint), "%s %s: the asphalt gets the lamp highlight %.1f" % [track.get_file(), hour, glint])
 	var bogaz: TimeOfDay = TimeOfDay.preset("night").for_track(BOGAZ)
 	check(is_equal_approx(bogaz.road_damp_patchiness, 0.62) and is_equal_approx(bogaz.road_dry_micro, 0.4), "Bogaz night: drier, grainier dry patches (0.62 / 0.4)")
+	var asphalt := ShaderMaterial.new()
+	asphalt.shader = load(ASPHALT) as Shader
+	bogaz.tune_material(asphalt)
+	check(asphalt.get_shader_parameter("broken_film") == true, "night asphalt scatters the reflected light")
+	TimeOfDay.preset("day").for_track(BOGAZ).tune_material(asphalt)
+	check(asphalt.get_shader_parameter("broken_film") == false, "day resets the night film on reused asphalt")
 	check(is_equal_approx(bogaz.road_lamp_glint, 0.3) and is_equal_approx(bogaz.road_damp_rough, 0.4) and is_equal_approx(bogaz.road_reflection, 0.8), "Bogaz night: the damp road of the look pass (glint 0.3, film roughness 0.4, mirror 0.8)")
 
 

@@ -91,15 +91,15 @@ func setup(track: Track) -> void:
 	# baked occlusion to the power 1.6, so the arcade, the window reveals and the upper hall fall darker; amber windows stay.
 	look = {
 		# bounce (2026-12-14, sunset): shaded stone read 59, 57, 71 against the sunset, courses and arches lost; warm, so the blue shade goes to a neutral stone grey
-		"M_Stone": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 2.2, "bounce": Vector3(0.58, 0.57, 0.30)},  # flood 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
+		"M_Stone": {"glow_color": Color(1.0, 0.82, 0.61), "flood": 2.0, "bounce": Vector3(0.58, 0.57, 0.30)},  # flood 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
 		"M_Dome": {"glow_color": Color(1.0, 0.88, 0.72)},
 		"M_Glass": {"glow_color": Color(1.0, 0.72, 0.42), "glow": 1.0, "lattice": 0.42},  # 2.6 of 1.0, 0.6, 0.24 clipped every window to yellow-white; 1.5 of 1.0, 0.78, 0.5 still read 255, 250, 211
 		"M_Iron": {"glow_color": Color(1.0, 0.88, 0.72)},
 		"M_Paving": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 0.15}}  # 0.25: the quay steps clipped under the wall lights
 	night_tint = Vector3(1.0, 0.93, 0.84)
-	flood_height_m = 8.0
-	flood_floor = 0.12
-	light_gain = 0.8
+	flood_height_m = 11.0
+	flood_floor = 0.18
+	light_gain = 0.52
 	flood_ao = 1.6
 	light_colour = Color(1.0, 0.87, 0.72)
 	var c: Vector3 = track.get_point_at(placed_s)

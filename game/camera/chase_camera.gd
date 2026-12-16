@@ -58,6 +58,7 @@ const PRESETS: Dictionary = {
 	## (vertical 46 -> 52 deg on the phone), the camera further back so the car keeps a fifth of the width, and only 0.6 m of closing in.
 	## 15 December, evening (owner rule: the lens never widens for speed): N and F keep one lens at every speed and in a nitro burst; the camera
 	## stands 0.4 m (N) and 0.2 m (F) further back at top speed instead, so the car keeps its share of the frame (a fifth of the width at rest, a sixth and a half at speed).
+	"S": {"rest": 6.15, "top": 6.55, "height": 1.52, "look_h": -0.5, "ahead": 13.0, "fov_rest": 50.0, "fov_top": 50.0, "hz_rest": 0.39, "hz_top": 0.41},
 	"N": {"rest": 7.7, "top": 8.1, "height": 1.95, "look_h": -0.5, "ahead": 13.0, "fov_rest": 50.0, "fov_top": 50.0, "hz_rest": 0.42, "hz_top": 0.44},
 	## F is the far chase view: further back and higher than N, the whole car and more road ahead.
 	"F": {"rest": 8.7, "top": 8.9, "height": 2.5, "look_h": 1.0, "ahead": 15.0, "fov_rest": 50.0, "fov_top": 50.0, "hz_rest": 0.39, "hz_top": 0.41},
@@ -235,8 +236,8 @@ var _intro_from_look: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	apply_view(_start_view())
 	_settings = get_node_or_null("/root/Settings")
+	apply_view(_start_view())
 	_fov_now = fov_rest
 	fov = fov_rest
 	if is_instance_valid(target):
@@ -271,6 +272,8 @@ func _view_preset(v: String) -> String:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--camera="):
 			return a.trim_prefix("--camera=").to_upper()
+	if _settings != null and _settings.get("camera_style") == "sport":
+		return "S" if v == "near" else "N"
 	return str(VIEW_PRESET.get(v, CAMERA_PRESET))
 
 

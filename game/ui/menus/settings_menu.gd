@@ -28,7 +28,7 @@ const VOLUME_LABEL_KEYS: Dictionary = {
 const PRESET_KEYS: Array[String] = ["settings.preset_low", "settings.preset_medium", "settings.preset_high"]
 const PRESET_DESC_KEYS: Array[String] = ["settings.preset_desc_low", "settings.preset_desc_medium", "settings.preset_desc_high"]
 const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_tilt", "settings.steer_assist"]
-const CAMERA_STYLE_KEYS: Array[String] = ["settings.camera_steady", "settings.camera_dynamic"]  ## = Settings.CAMERA_STYLES
+const CAMERA_STYLE_KEYS: Array[String] = ["settings.camera_steady", "settings.camera_dynamic", "settings.camera_sport"]  ## = Settings.CAMERA_STYLES
 const BLOOM_KEYS: Array[String] = ["settings.bloom_normal", "settings.bloom_soft"]  ## = Settings.BLOOM_LEVELS
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
 const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en", "settings.lang_es", "settings.lang_ca"]

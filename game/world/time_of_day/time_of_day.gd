@@ -236,14 +236,16 @@ const TRACK_HOURS: Dictionary = {
 			# lit window kept a crisp outline in the road), and fewer pools hold standing water. road_lamp_glint 0.3 and
 			# road_lamp_rough_min 0.4 (the film's own roughness): each lamp head drew a wide streak clipped to white, as bright
 			# as the lamp itself; at 0.3 alone its core in the polished patches still clipped.
-			"road_reflection": 0.8, "road_damp_reflect": 0.3, "road_reflection_smear": 0.03,
+			"road_reflection": 0.8, "road_damp_reflect": 0.52, "road_reflection_smear": 0.03,
+			"road_broken_film": true, "road_streak_length": 0.25, "road_streak_gain": 0.78, "road_streak_threshold": 0.5,
+			"road_streak_saturation": 1.25,
 			"road_damp_albedo": 0.55, "road_damp_rough": 0.4, "road_pool_bias": 0.08, "road_lamp_glint": 0.3, "road_lamp_rough_min": 0.4,
-			"road_reflection_spread": 0.012, "road_reflection_grain": 0.05,
+			"road_reflection_spread": 0.012, "road_reflection_grain": 0.11,
 			# Fine tune (2026-12-14): the wet patches stay as they are. Between them the road is drier (film share 0.6 -> 0.44 of
 			# the wet patches': rougher, lighter, 0.38 instead of 0.55 of their mirror) and its aggregate stands out (grain
 			# contrast and tilt x1.4 there): a clearer step in roughness and texture between dry and wet, no more mirror.
 			"road_damp_patchiness": 0.62, "road_dry_micro": 0.4,
-			"road_streak_break": 0.76, "road_puddle_variety": 0.32, "road_wet_ripple": 0.35, "night_sky": {}}},
+			"road_streak_break": 0.48, "road_puddle_variety": 0.65, "road_wet_ripple": 0.5, "night_sky": {}}},
 	# Istanbul nights (lead review 2026-12-07): at the default mirror (2.4) the bright shop windows and facades drew hard
 	# gold bars on the wet road near the camera on High (Nisantasi, Yildirim, Dolapdere, nc_before). Maslak's 1.3/0.42
 	# with a wider smear, shorter and dimmer bold streaks (length 0.6, gain 1.4 from 2.5-2.8, threshold 0.62) and
@@ -459,6 +461,7 @@ var road_reflection_smear: float = 0.012
 var road_streak_length: float = 0.0  ## wet_asphalt streak_length: long colour-keeping highlight streak of the mirror (High night). Per track in TRACK_HOURS
 var road_streak_saturation: float = 1.0
 var road_puddle_variety: float = 0.0  ## wet_asphalt puddle_variety: stretched, size-varied mirror pools
+var road_broken_film: bool = false
 var road_streak_gain: float = 0.0  ## wet_asphalt streak_gain: bold long streak on its own emission term (0 = pass-1 streak)
 var road_streak_threshold: float = 0.8
 var road_surface_detail: float = 1.0  ## wet_asphalt surface_detail: trenches, skid marks, cracks, arrows, gutter grime (setts: 0)
@@ -1074,6 +1077,7 @@ func tune_material(m: Material) -> void:
 				sm.set_shader_parameter("puddle_variety", road_puddle_variety)
 				sm.set_shader_parameter("wet_ripple", road_wet_ripple)
 				sm.set_shader_parameter("surface_detail", 0.0 if setts else road_surface_detail)
+				sm.set_shader_parameter("broken_film", road_broken_film)
 				sm.set_shader_parameter("streak_gain", road_streak_gain)
 				sm.set_shader_parameter("streak_threshold", road_streak_threshold)
 				sm.set_shader_parameter("streak_break", road_streak_break)

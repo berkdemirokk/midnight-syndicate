@@ -97,6 +97,7 @@ uniform float streak_saturation : hint_range(0.0, 2.0) = 1.0;
 // not through the pool mask: damp asphalt between the pools kept 5 % of the mirror, so the streaks only showed in pools.
 // Twelve taps over a longer reach, a saturation-aware threshold (a saturated light streaks from streak_threshold, a pale
 // one only from 0.85: lit beige facades do not sheet), and a hue-keeping cap on the brightest channel instead of a white clip.
+uniform bool broken_film = false;
 uniform float streak_gain : hint_range(0.0, 8.0) = 0.0;
 uniform float streak_threshold : hint_range(0.0, 1.0) = 0.8;
 uniform float streak_cap : hint_range(0.5, 4.0) = 1.3;
@@ -370,7 +371,11 @@ void fragment() {
 	// about as wide as its lamp's glow), and the grain breaks it into glints instead of the metre-wide roughness blotches
 	// that smeared every highlight into a soft blob.
 	float rough = mix(base_r, low_wet ? 0.15 : damp_rough, damp);
-	rough = mix(rough, 0.08, puddle);
+	if (broken_film && planar_enabled > 0.5) {
+		rough = mix(mix(0.77, 0.42, wet_noise), 0.17, puddle);
+	} else {
+		rough = mix(rough, 0.08, puddle);
+	}
 	rough *= mix(1.0, 0.6, wear * wetness);
 	rough *= (1.0 - 0.18 * rubber * 4.0) * (1.0 - 0.3 * oil);  // polished rubber and oil are smoother than the stone
 	// Damp road breaks up in world metres: a 2.6 m and a 0.9 m noise make it rough in patches, so the mirror breaks
@@ -546,6 +551,13 @@ void fragment() {
 		float pool = max(max(puddle, smoothstep(pthr, pthr + 0.08, pn)), big);
 		float amount = mix(damp_reflectivity * mix(1.0 - damp_patchiness, 1.0, wet_noise), 1.0, puddle) * wetness * mix(0.12, 1.0, pool);
 		float brk = 1.0;
+		// Reuse the road grain for both the reflected image and its light trails.
+		float film = 1.0;
+		if (broken_film) {
+			float grit = dot(gr, vec2(0.65, 0.35)) * aa_grain;
+			film = mix(0.09, 1.0, smoothstep(0.24, 0.72, breakup + grit + 0.18 * wet_noise));
+			film *= mix(1.0, 0.38, smoothstep(0.42, 0.78, rough));
+		}
 		float near = smoothstep(3.0, 16.0, length(world_pos - CAMERA_POSITION_WORLD));
 		if (streak_break > 0.0) {
 			float cell = smoothstep(0.32, 0.68, vnoise(wp / 0.9 + 17.0)) * 0.7 + vnoise(wp / 0.35 + 5.0) * 0.3;
@@ -553,6 +565,7 @@ void fragment() {
 			// the pools too: spared, they carried the long mirror columns on their own (pass 2 sheet, 2026-12-08)
 			amount *= mix(1.0, mix(0.45, 1.0, smoothstep(0.4, 0.75, vnoise(wp / 0.6 + 41.0))), streak_break * pool);
 		}
+		brk *= film;
 		EMISSION = refl * fres * amount * reflection_strength * ao * brk;
 		if (streak_break > 0.0) {
 			// near the camera a bright shop front still mirrored as one blown pool at the kerb (Yildirim pass 4): cap its

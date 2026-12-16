@@ -133,6 +133,23 @@ func test_chase_car_is_a_sixth_to_a_fifth_of_the_width_for_every_car_at_speed() 
 	check(means.max() / means.min() <= 1.0 + SIZE_SPREAD_MAX, "the biggest car looks %.0f percent bigger than the smallest, limit %.0f" % [(means.max() / means.min() - 1.0) * 100.0, SIZE_SPREAD_MAX * 100.0])
 
 
+func test_sport_keeps_the_road_visible_with_a_closer_fixed_lens() -> void:
+	var previous: String = Settings.camera_style
+	Settings.camera_style = "sport"
+	var r: Array = _rig("kestrel_revenant", "near", true)
+	var car: ArcadeCar = r[0]
+	var cam: ChaseCamera = r[1]
+	_launch(car, 170.0)
+	await _run(car, cam, 75, func(_i: int) -> void: pass)
+	var share: float = _share(cam, car)
+	check(share >= 0.22 and share <= 0.32, "sport framing %.3f" % share)
+	var close_m: float = cam.distance_rest_m
+	cam.apply_view("far")
+	check(cam.distance_rest_m > close_m and cam.fov_rest == cam.fov_top, "sport far keeps a fixed wider view")
+	await _free_rig()
+	Settings.camera_style = previous
+
+
 func test_view_cycle_order_and_the_one_second_name() -> void:
 	check(ChaseCamera.VIEWS == PackedStringArray(["near", "far", "driver", "hood", "bumper"]), "the touch cycle must run near, far, driver, then hood and bumper")
 	var r: Array = _rig("noctra_sable", "near", false)

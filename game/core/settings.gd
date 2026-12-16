@@ -17,7 +17,7 @@ const DIFFICULTY_MULTS: PackedFloat32Array = [0.90, 1.0, 1.08]  ## hard 1.04 unt
 const BUZZ_GAP_MS: int = 250
 const IMPACT_GAP_MS: int = 80  ## impacts skip BUZZ_GAP_MS but keep this short gap, so a grinding contact is not one long buzz
 const REDUCED_MOTION_LEVELS: PackedStringArray = ["off", "low", "high"]
-const CAMERA_STYLES: PackedStringArray = ["steady", "dynamic"]  ## steady: small speed/nitro lens change, no nitro pull-back (players prone to motion sickness)
+const CAMERA_STYLES: PackedStringArray = ["steady", "dynamic", "sport"]  ## steady: small speed/nitro lens change, no nitro pull-back (players prone to motion sickness)
 const BLOOM_LEVELS: PackedStringArray = ["normal", "soft"]
 const BLOOM_SOFT_MUL: float = 0.6  ## soft bloom: the preset's (and the hour's) glow at 60 %
 ## Frame rate caps offered in the settings screen (Engine.max_fps).

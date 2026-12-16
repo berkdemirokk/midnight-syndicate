@@ -183,7 +183,7 @@ func _process(delta: float) -> void:
 				if car.is_drifting:
 					amount = maxf(amount, DRIFT_SMOKE_MIN)
 			if amount == 0.0 and car.speed_kmh < smoke_launch_max_kmh and car.input.throttle >= smoke_launch_throttle:
-				amount = 0.4  ## standing-start wheelspin
+				amount = 0.14 if wet_road else 0.4  ## less tyre smoke on a wet launch
 			var sliding: bool = car.is_drifting or slip_deg >= skid_slip_deg
 			if braking and not sliding:
 				amount = maxf(amount, BRAKE_SMOKE)

@@ -675,7 +675,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if tangent_speed > DIV_EPS:
 			var reduction: float = 0.0
 			if _guard_contact_s > GUARD_SCRUB_DELAY_S:
-				reduction = spec.guard_scrub_coefficient * clampf(tangent_speed / GUARD_SCRUB_FULL_MS, 0.0, 1.0) * guard_impulse * state.inverse_mass
+				# Ease out of a slow scrape without changing the full-speed wall ride penalty.
+				var scrub := minf(tangent_speed / GUARD_SCRUB_FULL_MS, 1.0)
+				reduction = spec.guard_scrub_coefficient * scrub * scrub * guard_impulse * state.inverse_mass
 			if drift_servo:
 				reduction += GUARD_RIDE_MS2 * _guard_ride_s / GUARD_RIDE_FULL_S * clampf((tangent_speed - GUARD_RIDE_FROM_MS) / GUARD_RIDE_SPAN_MS, 0.0, 1.0) * state.step
 			state.linear_velocity -= tangent / tangent_speed * minf(reduction, tangent_speed)

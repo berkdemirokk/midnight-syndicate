@@ -13,10 +13,10 @@ const MIN_PLAYER_KMH: float = 90.0
 const MIN_CLOSING_MS: float = 7.0  ## the player's speed towards the rival minus the rival's own (25 km/h); a rub is 2-3 m/s
 const MIN_PUSH_MS: float = 2.0  ## the player's own speed along the line to the rival: a rival that rams the player does not count
 const COOLDOWN_S: float = 20.0  ## ordinary driving: about one a lap-quarter, it stays special
-const DOWN_S: float = 2.5
+const DOWN_S: float = 0.85
 const NEAR_M: float = 6.5  ## rivals this close are checked for contact
-const SPIN_RAD_S: float = 3.5  ## peak yaw rate of the spin; it fades to 0 over SPIN_S (about 100 degrees round in all)
-const SPIN_S: float = 1.0
+const SPIN_RAD_S: float = 2.5  ## brief slide, then let the driver countersteer
+const SPIN_S: float = 0.45
 const KICK_MS: float = 3.5  ## sideways speed given to the rival
 const KEEP_SPEED: float = 0.95  ## share of his speed the player keeps through the hit
 const SPEED_KEEP: float = 0.85
@@ -130,8 +130,9 @@ func check_hit(r: ArcadeCar, closing: float, push: float, player_kmh: float) -> 
 	var side: float = 1.0 if (r.global_position - player.global_position).dot(right) >= 0.0 else -1.0
 	var v: Vector3 = r.linear_velocity * SPEED_KEEP + right * side * KICK_MS
 	r.linear_velocity = v
-	r.angular_velocity = Vector3(0.0, side * SPIN_RAD_S, 0.0)
-	_spin[r] = Vector2(side, SPIN_S)
+	# Forward is -Z. Positive yaw turns left, so yaw away from the player.
+	r.angular_velocity = Vector3(0.0, -side * SPIN_RAD_S, 0.0)
+	_spin[r] = Vector2(-side, SPIN_S)
 	var contact: Vector3 = (r.global_position + player.global_position) * 0.5 + Vector3(0.0, 0.4, 0.0)
 	for c: Node in r.get_children():
 		if c is CarFx:
@@ -155,6 +156,7 @@ func _tick_down(delta: float, racing: bool) -> void:
 			r.apply_central_force(-h.normalized() * r.mass * DECEL_MS2)
 		if float(_down[r]) <= 0.0 or not racing:
 			_down.erase(r)
+			_spin.erase(r)
 			var ai: AIDriver = r.get_node_or_null("AIDriver") as AIDriver
 			if ai != null:
 				ai.enabled = true
