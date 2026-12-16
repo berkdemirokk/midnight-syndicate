@@ -330,9 +330,14 @@ func test_overtake_shifts_lane() -> void:
 	_place(track, chaser, OVERTAKE_CHASER_O)
 	chaser_driver.set_racing(true)
 	var max_shift: float = 0.0
+	var touches := 0
 	for i: int in roundi(OVERTAKE_RUN_S * HZ):
 		await frames(1)
+		if chaser.get_colliding_bodies().has(blocker):
+			touches += 1
 		max_shift = maxf(max_shift, absf(track.get_lateral_offset(chaser.global_position)))
+	metric("overtake_contact_ticks", touches)
+	check(touches == 0, "chaser hit the parked car for %d ticks" % touches)
 	metric("overtake_max_shift_m", max_shift)
 	check(max_shift > OVERTAKE_MIN_SHIFT_M, "chaser did not shift lane to pass (max %.2f m)" % max_shift)
 	check(max_shift < track.width * 0.5, "chaser left the track while passing: %.2f m" % max_shift)

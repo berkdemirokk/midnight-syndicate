@@ -642,7 +642,7 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	# A car ahead that is pulling away is no reason to hold nitro back: the cap behind it still leaves room (err > nitro_gap).
 	# Behind the start's pace setter the stand-in sat on a full charge for 10 s (Nisantasi: 11.8 m behind 3rd at 10 s, now 1.5 m).
 	var lead: int = _lead_index()
-	var clear_ahead: bool = is_inf(cap) or (lead >= 0 and not _near[lead].obstacle and _near[lead].speed >= v)
+	var clear_ahead: bool = (is_inf(cap) and _follow_brake <= 0.0) or (lead >= 0 and not _near[lead].obstacle and _near[lead].speed >= v)
 	inp.nitro = err > nitro_gap and charged and fast_enough and clear_ahead and get_pack_throttle() > PACK_NITRO_MIN_THROTTLE and _straight_ahead(s)
 
 
@@ -839,6 +839,9 @@ func _look_ahead(v: float, s: float = -1.0) -> float:
 		var k: float = absf(_strongest_curv_ahead(s, look * 0.5))
 		if k > 1.0e-4:
 			look = clampf(minf(look, look_radius_share / k), look_ahead_min, look_ahead_max)
+	# At walking pace a distant steering target reaches the bumper before the passing lane.
+	if _pass_side != SIDE_NONE and v < LOOK_FAST_FROM_MS:
+		look = lerpf(car_length, look, smoothstep(0.0, LOOK_FAST_FROM_MS, v))
 	return look
 
 
@@ -1037,9 +1040,9 @@ func _traffic_cap(v: float) -> float:
 			if room < 0.0 and n.speed + follow_gain * room < limit:
 				limit = maxf(n.speed + follow_gain * room, 0.0)
 				_cap_obstacle = false
-		# Already passing: the lane shift is the answer to the rivals, not braking behind them. Traffic and fixed obstacles
-		# still count: the pass ignored everything and ran into the Taksim tram at 212 km/h (probe r10, player 4 hits, 2 stuck, 1 reset).
-		if passing and (not n.obstacle or n.car == _pass_car):
+		# Only the selected lead has a planned way around it. A second rival can still cut in.
+		var pass_target := passing and n.car == _pass_car
+		if pass_target and (absf(n.dl) >= car_width or _can_clear_before_contact(n)):
 			continue
 		if n == _squeeze and squeeze_yield_ms > 0.0:
 			if n.speed - squeeze_yield_ms < limit:
@@ -1058,11 +1061,7 @@ func _traffic_cap(v: float) -> float:
 				continue
 		if n.along <= 0.0 or absf(n.dl) >= band_n:
 			continue
-		var passable: bool = not passing and _pass_ok and n.car not in _static_obstacles and _pick_side(n.car, n.dl) != SIDE_NONE
-		# A pass only answers the car ahead once the lateral gap is there: at 15 m/s closing the shift (1.5 m/s) has not
-		# opened it, and the rear-end at 150+ km/h was the commonest start of a pile-up. Until then brake as for a queue.
-		if passable and _pass_side == SIDE_NONE and absf(n.dl) + minf(shift_rate * n.ttc, overtake_shift) < car_width + lane_margin:
-			passable = false
+		var passable := not passing and _pass_ok and _can_clear_before_contact(n) and _pick_side(n.car, n.dl) != SIDE_NONE
 		var cap: float = INF
 		var headway: float = 0.0 if n.obstacle else follow_time_s * v  # a gap that is 0.03 s at 200 km/h touches on any speed wobble
 		# Launch room: for a few seconds after GO keep a longer gap to a rival ahead, so the launch variance
@@ -1076,11 +1075,14 @@ func _traffic_cap(v: float) -> float:
 		# never part. Rolling on lets the steering take us round it, or shoves it aside at walking pace.
 		if n.obstacle:
 			cap = maxf(cap, obstacle_creep_ms)
-		if cap < limit:
+		# Keep steering past the lead if it brakes. Apply closing-speed braking below
+		# without trying to recover a full queue gap midway through the lane change.
+		if not pass_target and cap < limit:
 			limit = cap
 			_cap_obstacle = n.obstacle
 		var closing: float = v - n.speed
-		if closing > 0.0 and not passable and not (n.obstacle and v <= obstacle_creep_ms):
+		# A committed pass needs rolling speed to steer around a stopped car.
+		if closing > 0.0 and not passable and not ((n.obstacle or pass_target) and v <= obstacle_creep_ms):
 			var stop_decel: float = closing * closing / (2.0 * maxf(n.along - car_length, 0.05))
 			# Traffic far ahead is steered round, not braked for: any brake here also shuts the throttle, so a car sensed 100 m before
 			# the Taksim tram crawled up to it at 18 km/h and the field queued behind (2026-12-15: 8 s lost by three of six cars).
@@ -1088,6 +1090,11 @@ func _traffic_cap(v: float) -> float:
 				continue
 			_follow_brake = maxf(_follow_brake, stop_decel / follow_decel)
 	return limit
+
+
+## A free lane only helps if the car can move into it before the bumpers meet.
+func _can_clear_before_contact(n: NearCar) -> bool:
+	return n.car not in _static_obstacles and absf(n.dl) + minf(shift_rate * n.ttc, overtake_shift) >= car_width + lane_margin
 
 
 ## Lane shift state: starts a pass of a slower car ahead, holds the pass, aborts it, or returns to the lane.
@@ -1113,7 +1120,7 @@ func _update_shift(s: float, v: float, delta: float) -> void:
 			# An aggressive driver pulls out for a car further ahead or at a smaller closing speed; a patient one waits.
 			var pass_range: float = overtake_range * (1.0 + p_aggr_range * _p_aggr)
 			var pass_lead: float = pass_lead_s * (1.0 + p_aggr_range * _p_aggr)
-			if n.along < maxf(pass_range, pass_lead * maxf(v - n.speed, 0.0)) and slower:
+			if n.along < maxf(pass_range, pass_lead * maxf(v - n.speed, 0.0)) and slower and _can_clear_before_contact(n):
 				var side: int = _pick_side(n.car, n.dl)
 				if side != SIDE_NONE:
 					_clear_defence()  # a pass ends the cover move: left set, the cover read as held (and blocked a re-cover) for the whole pass

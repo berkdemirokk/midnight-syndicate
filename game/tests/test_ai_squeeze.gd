@@ -111,3 +111,29 @@ func test_a_pass_still_brakes_for_a_fixed_obstacle_in_its_lane() -> void:
 	var cap: float = ai._traffic_cap(40.0)
 	check(cap <= ai.obstacle_creep_ms + 0.001 and ai._follow_brake >= 1.0, "the pass brakes for the obstacle (cap %.1f, brake %.2f)" % [cap, ai._follow_brake])
 	_done()
+
+
+func test_pass_waits_for_reachable_clearance_and_tracks_other_rivals() -> void:
+	var ai := _driver(79.0, 0.0, 4.0)
+	ai._track = preload("res://tests/helpers/test_track.gd").build()
+	_made.append(ai._track)
+	ai._last_s = 70.0
+	var lead := _near(ai, 12.0, 1.1, 67.0)
+	ai._update_shift(70.0, 79.0, 1.0 / 60.0)
+	check(ai._pass_car == null, "the cars would touch before the lateral shift clears their bodies")
+	check(ai._traffic_cap(79.0) < 79.0 and ai._follow_brake > 0.0, "brake while there is no pass")
+	ai._clear_pass()
+	lead.along = 29.0
+	lead.ttc = (lead.along - ai.car_length) / 12.0
+	ai._update_shift(70.0, 79.0, 1.0 / 60.0)
+	check(ai._pass_car == lead.car, "a safe opening still starts a pass")
+	var other := _near(ai, 9.0, 0.4, 65.0)
+	check(ai._traffic_cap(79.0) < 79.0 and ai._follow_brake > 0.0, "another rival cuts in during the pass")
+	other.dl = 3.5
+	check(is_inf(ai._traffic_cap(79.0)) and ai._follow_brake == 0.0, "a clear adjacent lane keeps race pace")
+	lead.along = 8.0
+	lead.speed = 58.0
+	lead.ttc = (lead.along - ai.car_length) / (79.0 - lead.speed)
+	ai._traffic_cap(79.0)
+	check(ai._pass_car == lead.car and ai._follow_brake > 0.0, "brake without steering back into the slowing lead")
+	_done()
