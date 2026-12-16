@@ -1,5 +1,5 @@
-CURRENT_TASK — Final 001. Validate pursuit traffic, barrier exits and late chase streaming before one integration push.
+CURRENT_TASK — Final 001. Inspect the single combined CI and career run on codex/se17-fix-16, including Istanbul failures and resets.
 ACCEPTANCE_CRITERIA — Keep all five cars, traffic, owned content, saves, Mobile and existing thresholds. One combined GitHub run. No store action.
-CHANGED_FILES — AI driver, RaceScene, PursuitMode, Roadblock and tests. Previous camera, audio, art, UI, ownership and net fixes retained.
-EVIDENCE — GitHub 2b1378b3b: first Wildfire impact TrafficCar4 at 5.017s. Targeted run with matching GO traffic and roster, level 2 vs 12: no opening impacts, 480 m at stop to 666 m at 145 km/h at 9.8s. Three stuck to one, resets and jumps to zero. High window 1920x1061 countdown max 203.26 to 34.00 ms. Both old worlds released.
-NEXT_TASK — Trace police contacts in wharf and gauntlet, verify heat transitions on GPU, then final GitHub CI and career. No App Store action until all gates pass.
+CHANGED_FILES — Drivers and pursuit lifecycle, AI clearance and braking, camera, sound, UI cleanup, network fallback, vehicle meshes and Istanbul frontage. Added camera test UID.
+EVIDENCE — 5/5 cars exercised through synthetic touches and PlayerDriver + Jolt. On matched harbour start TrafficCar4 at 5.017s became 12s clear, 145 km/h at 9.8s vs stopped. Levels differ. Gate timing and outward drift 8 checks. Windows 1080p High retry freed the prior scene, 0 orphans, 7 separate Texture RIDs. Long desktop stalls remain under investigation.
+NEXT_TASK — Verify career outcomes, display stalls, Windows executable and real phone. No Apple submission until all blockers close.
