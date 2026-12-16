@@ -94,8 +94,8 @@ func run() -> void:
 	car.linear_velocity = _scene.player.linear_velocity  # keep pace for the shot instead of starting from rest
 	await cap.wait_seconds(0.3)
 	var cam: Camera3D = tree.root.get_viewport().get_camera_3d()
-	var bar: Node3D = car.get_node("LightBar") as Node3D
-	var in_frame: bool = cam != null and cam.is_position_in_frustum(bar.global_position)
+	var bar := car.find_child("LightBar", true, false) as Node3D
+	var in_frame: bool = cam != null and bar != null and cam.is_position_in_frustum(bar.global_position)
 	print("PURSUIT_DEMO police=%s player=%s cam=%s light_bar_in_frame=%s" % [car.global_position, _scene.player.global_position, cam.global_position if cam else Vector3.ZERO, in_frame])
 	if not in_frame:
 		cap.fail("police light bar is not in the camera frame")

@@ -30,7 +30,6 @@ const LIGHT_BLUE: Color = Color("#2A7BFF")
 const LIGHT_FLASH_S: float = 0.12  ## half period of the light bar
 const LIGHT_BAR_Y_M: float = 1.25  ## light bar height above the car origin when the body has no mesh to measure
 const LIGHT_BAR_HALF_H_M: float = 0.07  ## half the lamp height: the bar sits on the roof
-const LIGHT_BAR_X_M: float = 0.3  ## each lamp this far left or right of the centre line
 const DRIVER_NAME: String = "PoliceDriver"
 const SKILL_BASE: float = 0.94
 const SKILL_PER_HEAT: float = 0.01
@@ -757,16 +756,20 @@ static func tuned_spec(spec: CarSpec, min_top_kmh: float) -> CarSpec:
 
 
 func _add_lights(car: ArcadeCar) -> void:
-	var bar := Node3D.new()
-	bar.name = "LightBar"
-	bar.position = Vector3(0.0, _roof_y(car) + LIGHT_BAR_HALF_H_M, 0.0)
-	car.add_child(bar)
+	# The three patrol scenes size the mount to the existing lens. It must move with body roll.
+	var bar := car.find_child("LightBar", true, false) as Node3D
+	if bar == null:  # fallback sedan without a roof rack
+		bar = Node3D.new()
+		bar.name = "LightBar"
+		bar.position = Vector3(0.0, _roof_y(car) + LIGHT_BAR_HALF_H_M, 0.0)
+		bar.scale = Vector3(1.0, LIGHT_BAR_HALF_H_M * 2.0, 0.22)
+		car.add_child(bar)
 	for side: float in [-1.0, 1.0]:
 		var lamp := MeshInstance3D.new()
 		var box := BoxMesh.new()
-		box.size = Vector3(0.4, 0.14, 0.22)
+		box.size = Vector3(0.49, 1.0, 1.0)
 		lamp.mesh = box
-		lamp.position = Vector3(LIGHT_BAR_X_M * side, 0.0, 0.0)
+		lamp.position.x = 0.25 * side
 		lamp.material_override = _red if side < 0.0 else _blue
 		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		bar.add_child(lamp)

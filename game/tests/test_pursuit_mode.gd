@@ -949,6 +949,26 @@ func test_police_models_by_heat() -> void:
 	pm.top_up()
 	check(not pm.police.is_empty(), "heat 1 spawned no police car")
 	if not pm.police.is_empty():
-		check(pm.police[0].find_child("LightBar", true, false) != null, "police car has no light bar")
+		var bar := pm.police[0].find_child("LightBar", true, false) as Node3D
+		check(bar != null and bar.get_child_count() == 2, "police car needs both flashing lenses")
 	await cleanup([scene])
 	PursuitMode.ENABLED = was
+
+func test_police_flashers_follow_the_roof_rack() -> void:
+	var pm := PursuitMode.new()
+	add(pm)
+	pm._red = pm._lamp_material(PursuitMode.LIGHT_RED)
+	pm._blue = pm._lamp_material(PursuitMode.LIGHT_BLUE)
+	for heat: int in [1, PursuitMode.INTERCEPTOR_HEAT, PursuitMode.BOXERS_HEAT]:
+		var model := pm._police_model(0, heat)
+		var car := CarFactory.create(model.scene, model.spec, PursuitMode.POLICE_PAINT)
+		pm.add_child(car)
+		pm._add_lights(car)
+		var visual := car.get_node("Visual") as Node3D
+		var bar := car.find_child("LightBar", true, false) as Node3D
+		check(visual.is_ancestor_of(bar) and bar.get_child_count() == 2, "flashing lenses must tilt with each police body")
+		var lens := visual.find_child("lights_front", true, false) as MeshInstance3D
+		var roof := (visual.global_transform.affine_inverse() * lens.global_transform * lens.get_aabb()).end.y
+		var y := visual.to_local(bar.global_position).y
+		check(absf(y - roof) < 0.03, "heat %d flashers sit on the model lens, not the antenna" % heat)
+	await cleanup([pm])
