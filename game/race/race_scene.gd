@@ -1014,9 +1014,15 @@ func _spawn_cars() -> void:
 				elif rivals[i]["pace"] != rivals[i]["spec"]:
 					# A wider selection must not put a full-power hypercar in the starter field.
 					var pace := load(rivals[i]["pace"]) as CarSpec
-					r_spec = loaded.duplicate() as CarSpec
-					r_spec.top_speed_kmh = pace.top_speed_kmh
-					r_spec.engine_force = pace.engine_force * loaded.mass_kg / pace.mass_kg
+					# Geared cars use torque and ratios, not engine_force. Keep the seat's full tuning.
+					r_spec = pace.duplicate() as CarSpec
+					r_spec.display_name = loaded.display_name
+					r_spec.body_size = loaded.body_size
+					r_spec.wheelbase = loaded.wheelbase
+					r_spec.track_front = loaded.track_front
+					r_spec.track_rear = loaded.track_rear
+					r_spec.wheel_radius_front = loaded.wheel_radius_front
+					r_spec.wheel_radius_rear = loaded.wheel_radius_rear
 		var r_paint: Color = config_used.opponent_paint(i)
 		if i < rivals.size():
 			r_paint = BrandPaint.apart(BrandPaint.maker_paint(str(rivals[i]["id"]), r_paint), worn)  # rivals wear their maker's colours
@@ -1652,7 +1658,7 @@ func _attach_optional() -> void:
 		rain.autoplay = true
 		_world.add_child(rain)
 	# No RainOnLens in races (2026-12-01): its sliding drops bent kerbs and cobbles at the screen edges and the owner
-	# read them as broken geometry ("o kırık hep var oynanışta"). The class stays for the wetfx_demo scenario.
+	# read them as broken geometry ("o kÄ±rÄ±k hep var oynanÄ±ÅŸta"). The class stays for the wetfx_demo scenario.
 
 
 func _ensure_watermark() -> void:
