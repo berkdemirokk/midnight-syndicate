@@ -114,6 +114,26 @@ func test_oncoming_closure_uses_the_body_instead_of_the_target_lane() -> void:
 	_free_all(drivers)
 
 
+func test_pass_commit_does_not_exempt_an_oncoming_car() -> void:
+	var drivers: Array[AIDriver] = []
+	var traffic := Node3D.new()
+	for side: int in [-1, 1]:
+		var ai := _driver(51.5, side * 2.0)
+		drivers.append(ai)
+		ai._pass_car = traffic
+		ai._pass_side = -side
+		ai._lane_cmd = -side * 0.3
+		ai._note(traffic, true, 47.7, side * 3.8, -18.2, 51.5)
+		_car.linear_velocity = Vector3(-side * 0.4, 0, -51.5)
+		check(ai._traffic_cap(51.5) < 51.5 and ai._follow_brake > 0.0, "a planned pass cannot cancel head-on braking")
+		check(ai._oncoming_ahead > 0.0 and ai._oncoming_ahead < 47.7, "steer before the meeting point")
+		_car.linear_velocity.x = -side * 3.0
+		ai._traffic_cap(51.5)
+		check(is_inf(ai._oncoming_ahead), "release the short steering target after clearing the oncoming lane")
+	traffic.free()
+	_free_all(drivers)
+
+
 func test_allow_for_outward_slide_before_oncoming_traffic() -> void:
 	var drivers: Array[AIDriver] = []
 	for side: float in [-1.0, 1.0]:

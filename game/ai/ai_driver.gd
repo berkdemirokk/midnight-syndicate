@@ -326,6 +326,7 @@ var _race_t: float = 0.0  ## s since GO (racing, not reversing)
 var _race_m: float = 0.0  ## m along the race since GO, unwrapped (a lap is not wrapped back to zero)
 var _race_s_prev: float = 0.0  ## track progress on the last tick, for _race_m
 var _follow_brake: float = 0.0  ## this tick: brake (0..1) the car ahead needs from us, from the closing speed and the bumper gap
+var _oncoming_ahead: float = INF  ## distance to a projected head-on, in our direction of travel
 var _cap_obstacle: bool = false  ## this tick: the speed cap comes from ambient traffic, which does not recover by itself
 var _held: bool = false  ## last tick: the car ahead caps our speed (a queue, not a wedge), so it is not counted as stuck
 var _defend_side: int = SIDE_NONE  ## side of the defence move (-1 = left, +1 = right), SIDE_NONE when not defending
@@ -565,10 +566,13 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	_corner_scale = clampf(minf(spec.grip_front, spec.grip_rear) / corner_grip_ref, 0.7, 1.0) if corner_grip_ref > 0.0 else 1.0
 	# Steering: pure pursuit to a look-ahead point on the lane. Positive lateral is right.
 	var ahead := _gap_distance(s)
+	var cap := _traffic_cap(v)
 	var look := _look_ahead(v, s)
+	# Reach the safe lane before meeting the oncoming car or the barrier.
 	if is_finite(ahead):
-		# On the final approach, aim at the opening before following the turn beyond it.
 		look = minf(look, maxf(ahead, maxf(look_ahead_min, v * look_ahead_time_slow)))
+	if is_finite(_oncoming_ahead):
+		look = minf(look, maxf(look_ahead_min, minf(_oncoming_ahead, v * look_ahead_time_slow)))
 	var o: float = s + look
 	var c: Vector3 = _track.get_point_at(o)
 	var t: Vector3 = _track.get_tangent_at(o)
@@ -618,7 +622,6 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 		var tangent := _track.get_tangent_at(s)
 		var lateral_ms := _car.linear_velocity.dot(Vector3(-tangent.z, 0.0, tangent.x))
 		want = minf(want, _gap_speed_cap(ahead, lateral_ms))
-	var cap: float = _traffic_cap(v)
 	_held = cap < want and not _cap_obstacle
 	want = minf(want, cap)
 	want = minf(want, top_ms)
@@ -1048,6 +1051,7 @@ func _lead_index() -> int:
 ## Speed cap from the cars ahead in our lane. Gap rule: match the car ahead at follow_gap, more gap allows more speed.
 ## Time rule: a car ahead closer than ttc_brake in time is matched in speed, unless a pass to a free side is possible.
 func _traffic_cap(v: float) -> float:
+	_oncoming_ahead = INF
 	_follow_brake = 0.0
 	_cap_obstacle = false
 	var passing: bool = _pass_side != SIDE_NONE
@@ -1064,7 +1068,7 @@ func _traffic_cap(v: float) -> float:
 				limit = maxf(n.speed + follow_gain * room, 0.0)
 				_cap_obstacle = false
 		# Only the selected lead has a planned way around it. A second rival can still cut in.
-		var pass_target := passing and n.car == _pass_car
+		var pass_target := passing and n.car == _pass_car and n.speed >= 0.0
 		if pass_target and (absf(n.dl) >= car_width or _can_clear_before_contact(n)):
 			continue
 		if n == _squeeze and squeeze_yield_ms > 0.0:
@@ -1087,6 +1091,8 @@ func _traffic_cap(v: float) -> float:
 					var t := _track.get_tangent_at(_last_s)
 					var lateral_ms := _car.linear_velocity.dot(Vector3(-t.z, 0.0, t.x))
 					head_on = (n.dl - lateral_ms * n.ttc) * signf(n.dl) < band_n
+					if head_on and (n.lat - _lane_cmd) * signf(n.dl) >= band_n:
+						_oncoming_ahead = minf(_oncoming_ahead, v * n.ttc)
 				if not head_on and n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
 					continue
 		if n.along <= 0.0 or absf(n.dl) >= band_n:
