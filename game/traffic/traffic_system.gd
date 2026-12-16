@@ -69,6 +69,7 @@ var hit_count: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _race_s: PackedFloat32Array = PackedFloat32Array()
+var _race_lat: PackedFloat32Array = PackedFloat32Array()
 var _race_v: PackedFloat32Array = PackedFloat32Array()  ## m/s along the race direction
 var _player_s: float = 0.0
 var _lost_t: Dictionary = {}
@@ -108,8 +109,6 @@ func setup(track_in: Track, player_in: Node3D, race_cars_in: Array[ArcadeCar]) -
 		host = host.get_parent()
 	if host != null:  # a race: the traffic has its lamps lit at the same hours as the racers
 		headlights = (host.get("tod") as TimeOfDay).headlights_on
-	_race_s.resize(race_cars.size())
-	_race_v.resize(race_cars.size())
 	_warmup = WARMUP_TICKS
 	for i: int in target_count():
 		var c := TrafficCar.new()
@@ -191,8 +190,8 @@ func _physics_process(delta: float) -> void:
 				if lim < want:
 					want = lim
 					head_on = o.dir != c.dir
-		for i: int in race_cars.size():
-			var lim_r: float = _follow_limit(c, _race_s[i], _race_v[i], _lat_of(race_cars[i], _race_s[i]))
+		for i: int in _race_s.size():
+			var lim_r: float = _follow_limit(c, _race_s[i], _race_v[i], _race_lat[i])
 			if lim_r < want:
 				want = lim_r
 				head_on = c.dir < 0  # race cars run with the race direction
@@ -207,10 +206,18 @@ func _physics_process(delta: float) -> void:
 
 func _update_race_cars() -> void:
 	_player_s = _progress_of(player, _player_s)
-	for i: int in race_cars.size():
-		var car: ArcadeCar = race_cars[i]
-		_race_s[i] = _progress_of(car, _race_s[i])
+	# Civilians must also see moving patrols when following, yielding and looking for spawn space.
+	var racers := race_cars.size()
+	var count := racers + (pursuit.police.size() if is_instance_valid(pursuit) else 0)
+	if _race_s.size() != count:
+		_race_s.resize(count)
+		_race_v.resize(count)
+		_race_lat.resize(count)
+	for i: int in count:
+		var car := race_cars[i] if i < racers else pursuit.police[i - racers]
+		_race_s[i] = _progress_of(car, _race_s[i] if i < racers else Track.UNSET_HINT)
 		_race_v[i] = car.linear_velocity.dot(track.get_tangent_at(_race_s[i]))
+		_race_lat[i] = _lat_of(car, _race_s[i])
 
 
 func _progress_of(n: Node3D, hint: float) -> float:

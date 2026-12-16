@@ -136,6 +136,35 @@ func test_headlights_switch() -> void:
 	await cleanup([car] as Array[Node])
 
 
+func test_patrol_occupies_a_lane_until_it_leaves() -> void:
+	var track: Track = preload("res://tests/helpers/test_track.gd").build()
+	add(track)
+	var traffic := TrafficSystem.new()
+	var pursuit := PursuitMode.new()
+	traffic.track = track
+	traffic.pursuit = pursuit
+	var patrol := _make_car(0.95, 1)
+	patrol.global_position = track.get_point_at(140.0)
+	pursuit.police.append(patrol)
+	var civilian := TrafficCar.new()
+	add(civilian)
+	civilian.cruise = 16.0
+	civilian.lat = 0.0
+	civilian.dir = 1
+	civilian.place(track, 132.0)
+	traffic.cars.append(civilian)
+	traffic._physics_process(1.0 / HZ)
+	check(not traffic.is_spawn_free(140.0, civilian), "traffic cannot spawn on a patrol")
+	check(civilian.braking, "traffic brakes for a slow patrol ahead")
+	check(traffic.race_cars.is_empty(), "a patrol does not become a racer")
+	pursuit.police.clear()
+	traffic._physics_process(1.0 / HZ)
+	check(traffic.is_spawn_free(140.0, civilian) and not civilian.braking, "a retired patrol no longer occupies the road")
+	traffic.free()
+	pursuit.free()
+	await cleanup([civilian, patrol, track])
+
+
 func test_spawn_keeps_the_roadblock_approach_and_exit_clear_across_the_lap() -> void:
 	var traffic := TrafficSystem.new()
 	var track := Track.new()
