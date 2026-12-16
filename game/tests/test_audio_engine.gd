@@ -23,6 +23,19 @@ func _rig(is_player: bool = true, layered: bool = true, spec_name: String = "noc
 	return [car, ca]
 
 
+func test_close_releases_engine_voices() -> void:
+	for player in [true, false]:
+		var rig := _rig(player)
+		var ca: CarAudio = rig[1]
+		_sweep(rig[0], ca)
+		check(ca.engine_voices_playing() > 0, "engine running before close")
+		ca._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+		ca.update_audio(DT)
+		for voice in ca._all_players():
+			check(not voice.playing and voice.stream == null, "voice retained on exit")
+		await cleanup([rig[0]])
+
+
 ## Sweeps rpm up and down with a changing throttle; returns [max voices playing, max audible bands, max bands seen].
 func _sweep(car: ArcadeCar, ca: CarAudio) -> Array:
 	var max_voices: int = 0

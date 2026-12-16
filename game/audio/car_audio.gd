@@ -255,6 +255,15 @@ static func layer_pitches(rpm: float) -> Vector3:
 	return Vector3(lerpf(0.72, 1.45, r), lerpf(0.62, 1.6, r), lerpf(0.72, 1.7, r))
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# Let the mixer retire active loops during MusicPlayer's shutdown frames.
+		enabled = false
+		for voice: AudioStreamPlayer3D in _all_players():
+			voice.stop()
+			voice.stream = null
+
+
 func set_enabled(on: bool) -> void:
 	enabled = on
 	for p: AudioStreamPlayer3D in _all_players():
