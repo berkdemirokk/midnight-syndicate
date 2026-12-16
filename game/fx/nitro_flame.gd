@@ -31,8 +31,8 @@ const FLICKER_HZ: float = 23.0
 const FLICKER_LEN: float = 0.05  ## length jitter from the sine; the rest of the flicker is in the shader
 const PARAM_EPS: float = 0.02  ## smaller changes of a material parameter are not written (each write re-uploads the material)
 
-@export var light_energy: float = 0.5  ## 1.0 and 4 m until the night of 2026-12-14: light and pool together were a broad white beam on the road
-@export var light_range: float = 3.0
+@export var light_energy: float = 0.32  ## Keep the wet asphalt visible beneath the additive pool.
+@export var light_range: float = 2.25
 ## Rivals build no light (CarFx): a moving OmniLight changes the pipeline class of every mesh it passes (HITCHES.md).
 @export var with_light: bool = true
 static var diag_rival_light: bool = false  ## devtools A/B: rivals keep their nitro light
@@ -193,10 +193,10 @@ func _process(delta: float) -> void:
 		return
 	var jitter: float = sin(_time * TAU * FLICKER_HZ) * FLICKER_LEN
 	var cam_mul: float = _camera_mul()
-	var length: float = lerpf(LEN_MIN, LEN_MAX, _strength) * (POP_LEN_MUL if popping else 1.0) * (1.0 + jitter) * cam_mul
+	var surge: float = _pop_timer / POP_TIME
+	var length: float = lerpf(LEN_MIN, LEN_MAX, _strength) * lerpf(1.0, POP_LEN_MUL, surge) * (1.0 + jitter) * cam_mul
 	for jet: MeshInstance3D in _jets:
 		jet.scale = Vector3(1.0, length, 1.0)
-	var surge: float = _pop_timer / POP_TIME
 	var glow: float = flame_glow * lerpf(1.0, POP_GLOW_MUL, surge) * lerpf(1.0, FULL_BURN_GLOW_MUL, _strength)
 	_write(_flame_mat, &"half_width_m", HALF_WIDTH_M * cam_mul)
 	_write(_flame_mat, &"mouth_m", MOUTH_M * lerpf(1.0, FLARE_MOUTH_MUL, surge) * cam_mul)
@@ -206,7 +206,7 @@ func _process(delta: float) -> void:
 	# not DAY_GLOW_MUL: by day that blew the pool up into a bright patch
 	_write(_pool_mat, &"strength", pool_glow * maxf(_strength, 0.35) * glow * lerpf(1.0, POP_POOL_MUL, surge) * road)
 	if _light != null:
-		_light.light_energy = light_energy * _strength * (POP_LIGHT_MUL if popping else 1.0) * (1.0 if wet_road else DRY_LIGHT_MUL) if _active else 0.0
+		_light.light_energy = light_energy * _strength * lerpf(1.0, POP_LIGHT_MUL, surge) * (1.0 if wet_road else DRY_LIGHT_MUL) if _active else 0.0
 
 
 ## 1..CAM_MUL_MAX by the distance from the viewport camera to the pipes; 1 with no camera.

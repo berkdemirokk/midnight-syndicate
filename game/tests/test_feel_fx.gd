@@ -121,6 +121,24 @@ func test_drift_smoke_rides_with_the_car() -> void:
 	await cleanup([sm])
 
 
+func test_nitro_light_settles_through_the_ignition_window() -> void:
+	var f := NitroFlame.new()
+	f.wet_road = true
+	add(f)
+	f.set_strength(1.0)
+	f.set_active(true)
+	f.pop()
+	f._process(0.0)
+	var peak := f._light.light_energy
+	f._process(NitroFlame.POP_TIME * 0.5)
+	var mid := f._light.light_energy
+	f._process(NitroFlame.POP_TIME * 0.5)
+	var burn := f._light.light_energy
+	check(peak > mid and mid > burn and is_equal_approx(burn, f.light_energy), "nitro flash must decay before the steady burn")
+	metric("nitro_energy", [peak, mid, burn])
+	await cleanup([f])
+
+
 ## A big saturated blue nitro pool painted the dry sunset road (Lane A, 2026-12-08): small and faint when dry. Pale and cool
 ## since 2026-12-14 (the orange wash did not belong to a blue-white jet): blue leads, but never saturated and never violet.
 func test_nitro_pool_is_pale_cool_and_faint_on_a_dry_road() -> void:
