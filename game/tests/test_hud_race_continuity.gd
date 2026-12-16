@@ -38,6 +38,11 @@ func test_moment_clears_the_road_and_expires() -> void:
 	add(hud)
 	await frames(1)
 	hud._cap_a = 0.0
+	hud.set_gap_guidance(true)
+	hud.show_moment("WAIT")
+	check(not hud._bank_label.visible, "moment covered roadblock guidance")
+	hud.set_gap_guidance(false)
+	check(hud._bank_label.visible, "notice did not resume after the barrier")
 	hud.show_moment("RIVAL")
 	check(hud._callout_y < 0.2, "a knockdown should use the free space over the horizon")
 	check(hud._bank_label.visible, "the first notice is missing")

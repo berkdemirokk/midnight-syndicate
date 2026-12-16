@@ -689,6 +689,7 @@ func _build_race() -> void:
 		_world.add_child(pursuit)
 		pursuit.setup(track, player, cars, race)
 		pursuit.busted.connect(_on_pursuit_busted)
+		pursuit.gap_guidance.connect(hud.set_gap_guidance)
 	await _step("race_setup", 0.9)
 	if _build_gone():
 		return

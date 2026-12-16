@@ -207,6 +207,8 @@ var _pos_flash_col: Color = MSTheme.GO
 var _ints: Dictionary = {}  ## last integer behind each readout; strings are built only when it changes
 var _bank_tw: Tween = null
 var _callout_t: float = 0.0  ## seconds until the next call-out may flash
+var _gap_guidance := false
+var _deferred_notice: Array = []
 var _run_in: bool = false  ## the last stretch was called out
 var _near_miss_t: float = 0.0  ## a near miss waits to be called out while above 0
 var _strip_p: float = 0.0  ## player lap progress, 0..1, for the top strip
@@ -1499,8 +1501,26 @@ func _on_launch_rated(perfect: bool) -> void:
 		_flash_bank(I18n.t("hud.perfect_start"))
 
 
+func set_gap_guidance(active: bool) -> void:
+	_gap_guidance = active
+	if active and _bank_label.visible:
+		if _bank_tw != null and _bank_tw.is_valid():
+			_bank_tw.kill()
+		_hide_notice()
+		_callout_t = 0.0
+	elif not active and not _deferred_notice.is_empty():
+		var notice := _deferred_notice
+		_deferred_notice = []
+		if not _drift_label.visible:
+			_flash_bank.callv(notice)
+
+
 func _flash_bank(text: String, col: Color = MSTheme.PEARL, place: bool = false, centre: bool = true, moment: bool = false) -> void:
 	if _fin_on:
+		return
+	if _gap_guidance:
+		# Only the latest place is meaningful after the gap.
+		_deferred_notice = [text, col, place, centre, moment]
 		return
 	_callout_t = CALLOUT_GAP_S
 	# Pick once so a pass notice never jumps as the track caption fades.
@@ -1533,6 +1553,8 @@ func _hide_notice() -> void:
 
 
 func _clear_notices() -> void:
+	_gap_guidance = false
+	_deferred_notice.clear()
 	if _bank_tw != null and _bank_tw.is_valid():
 		_bank_tw.kill()
 	_bank_tw = null

@@ -11,6 +11,9 @@ static var ENABLED: bool = false
 
 ## Emitted once, on BUSTED. race_scene stops the race and shows a result with no reward.
 signal busted
+signal gap_guidance(active: bool)
+
+var _guiding_gap := false
 
 const POLICE_SCENE: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## Istanbul sedan, fictional brand
 const POLICE_SPEC: String = "res://vehicles/specs/atmaca_stock.tres"
@@ -470,6 +473,7 @@ func _track_scene() -> String:
 
 func _stop_chase() -> void:
 	_active = false
+	_set_gap_guidance(false)
 	# Only the pursuing cars stay for the bust photo. Retire static obstacles on every exit.
 	_clear_roadblock()
 	if _hud != null:
@@ -507,6 +511,12 @@ func survived() -> bool:
 	return _survive_s > 0.0 and state.phase == PursuitState.Phase.ESCAPED and state.total_s >= _survive_s
 
 
+func _set_gap_guidance(active: bool) -> void:
+	if active != _guiding_gap:
+		_guiding_gap = active
+		gap_guidance.emit(active)
+
+
 func _update_hud() -> void:
 	if _hud == null:
 		return
@@ -518,7 +528,9 @@ func _update_hud() -> void:
 	else:
 		_hud.set_banner("")
 	_hud.set_goal(_goal_text())
-	_hud.set_hint(_hint_text())
+	var hint := _hint_text()
+	_hud.set_hint(hint)
+	_set_gap_guidance(not hint.is_empty() and _gap_ahead())
 	var bust: float = state.bust_s / PursuitState.BUST_TIME_S
 	var escape: float = state.cooldown_s / PursuitState.ESCAPE_TIME_S if state.phase == PursuitState.Phase.COOLDOWN else 0.0
 	_hud.set_nearest(_nearest_m)
@@ -551,15 +563,21 @@ func _event_data() -> Dictionary:
 
 
 ## A roadblock stays in the scene behind the car for a while. Only guide to a gap still ahead.
+func _gap_ahead() -> bool:
+	if not is_instance_valid(roadblock):
+		return false
+	var ahead := _wrap(roadblock.progress - _player_s)
+	return ahead > 0.0 and ahead <= ROADBLOCK_AHEAD_M[-1] + 0.001
+
+
 func _hint_text() -> String:
 	if _track == null or not _active or state.bust_s > 0.0:
 		return ""
 	if state.phase != PursuitState.Phase.CHASE and state.phase != PursuitState.Phase.COOLDOWN:
 		return ""
-	if roadblock != null:
-		var ahead: float = _wrap(roadblock.progress - _player_s)
-		if ahead > 0.0 and ahead <= ROADBLOCK_AHEAD_M[-1] + 0.001:
-			return I18n.t("pursuit.gap.left" if roadblock.gap_on_left else "pursuit.gap.right") % maxi(1, roundi(ahead))
+	if _gap_ahead():
+		var ahead := _wrap(roadblock.progress - _player_s)
+		return I18n.t("pursuit.gap.left" if roadblock.gap_on_left else "pursuit.gap.right") % maxi(1, roundi(ahead))
 	if HidingSpots.index_at(_track_scene(), _player_s, _track.length) < 0:
 		return ""
 	return I18n.t("pursuit.hide.seen" if _police_in_view() else "pursuit.hide.on")
