@@ -49,7 +49,6 @@ const LAMP_WASH: Color = Color(1.0, 0.86, 0.68)  ## promenade lamp wash on the h
 ## Paint of the clapboards per variant: oxblood red, ochre, off-white, blue-grey (the old Bosphorus house paints)
 const TIMBER_TINT: Dictionary = {
 	"a": Color(0.37, 0.12, 0.1), "b": Color(0.8, 0.62, 0.34), "c": Color(0.86, 0.83, 0.74), "d": Color(0.5, 0.6, 0.67)}
-const SURFACE_SHADER: Shader = preload("res://world/istanbul_bogaz/bogaz_waterfront.gdshader")
 ## Kit surface -> [tint, CC0 texture folder, tile m, roughness, texture share, texture colour share, texture gain]
 const SURFACES: Dictionary = {
 	"M_Timber": [Color.WHITE, "white_plaster_02", 3.0, 0.7, 0.3, 0.0, 4.0],  # weathered paint: the texture's luminance only
@@ -71,7 +70,8 @@ const WASH_ENERGY: float = 0.6  ## promenade lamp wash on the house at night
 const TIMBER_WASH_LUMA: float = 0.28  ## the timber wash is scaled to this paint luminance: oxblood needs 2.5 times the wash, off-white half of it
 const NIGHT_FILL: Vector3 = Vector3(0.12, 0.16, 0.26)  ## moon and sky fill at night, linear share of the paint: the upper storey fell to black above the lamps
 const SUNSET_BOUNCE: Vector3 = Vector3(0.25, 0.21, 0.10)  ## sunset only (shader bounce), linear share of the paint: the house fronts that look away from the low sun were near black. Painted boards take it scaled to their paint like the night wash (TIMBER_WASH_LUMA): at the plain share the oxblood boards stayed at 13, 0, 0
-const WATER_SHADER: Shader = preload("res://shaders/bogaz_water.gdshader")
+# Loading shaders inside a threaded track preload leaks RefCounteds on Godot 4.7.2.
+const SURFACE_SHADER_PATH := "res://world/istanbul_bogaz/bogaz_waterfront.gdshader"
 const WATER_TEX: String = "res://assets/world/water/"
 const WATER_TRIES: int = 120  ## frames to wait for the builder's water meshes
 ## bogaz_water.gdshader uniforms per time of day (TimeOfDay tunes only world/materials/water.gdshader). sun_colour is
@@ -463,7 +463,7 @@ func _material(surface: String, variant: String) -> Material:
 	var wash_k: float = clampf(TIMBER_WASH_LUMA / maxf(paint.get_luminance(), 0.01), 0.5, 2.5)
 	if surface == "M_Photo":
 		var pm := ShaderMaterial.new()
-		pm.shader = SURFACE_SHADER
+		pm.shader = load(SURFACE_SHADER_PATH)
 		pm.set_shader_parameter("photo", 1.0)
 		pm.set_shader_parameter("photo_tex", load(PHOTO_DIR + "yali_%s.jpg" % variant))
 		pm.set_shader_parameter("light_tex", load(PHOTO_DIR + "yali_%s_lights.jpg" % PHOTO_OF.get(variant, "01")))
@@ -477,7 +477,7 @@ func _material(surface: String, variant: String) -> Material:
 		m = pm
 	elif SURFACES.has(surface) or surface == "M_Glass":
 		var sm := ShaderMaterial.new()
-		sm.shader = SURFACE_SHADER
+		sm.shader = load(SURFACE_SHADER_PATH)
 		if surface == "M_Glass":
 			sm.set_shader_parameter("pane", 1.0)
 			sm.set_shader_parameter("glow", PANE_GLOW * _night)
@@ -525,7 +525,7 @@ func _dress_water() -> void:
 		return
 	var sm := ShaderMaterial.new()
 	sm.resource_name = "M_BogazWater"
-	sm.shader = WATER_SHADER
+	sm.shader = load("res://shaders/bogaz_water.gdshader")
 	sm.set_shader_parameter("swell_tex", load(WATER_TEX + "water_swell.png"))
 	sm.set_shader_parameter("chop_tex", load(WATER_TEX + "water_chop.png"))
 	var look: Dictionary = WATER_LOOK.get(_tod, WATER_LOOK["day"])

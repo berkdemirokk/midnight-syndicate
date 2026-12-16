@@ -8,7 +8,6 @@ extends Node3D
 ## The FarScenery photo band stays behind it as the far skyline. Seeded, so the view is always the same. Scenery only.
 ## Time of day is read from the RaceScene above (config.time_of_day); without one it is day.
 
-const SHADER: Shader = preload("res://world/istanbul_bogaz/bogaz_shore.gdshader")
 const X0: float = 652.0  ## water line of the far shore (FarScenery.SHORE_X is 640)
 const X1: float = 1188.0  ## back edge, in front of the FarScenery photo band at 1200
 const Z_HALF: float = 1000.0
@@ -401,10 +400,10 @@ func _commit_part(node_name: String, mesh: Mesh, items: Array, wall_shader: bool
 	mmi.custom_aabb = AABB(Vector3(X0 - 50.0, -10.0, z0), Vector3(X1 - X0 + 100.0, 260.0, z1 - z0))
 	if wall_shader:
 		var sm := ShaderMaterial.new()
-		sm.shader = SHADER
+		sm.shader = load("res://world/istanbul_bogaz/bogaz_shore.gdshader")
 		if _fog_off:
 			var day_shader := Shader.new()
-			day_shader.code = SHADER.code.replace("// FOG_MARKER", "render_mode fog_disabled;")
+			day_shader.code = sm.shader.code.replace("// FOG_MARKER", "render_mode fog_disabled;")
 			sm.shader = day_shader
 		sm.set_shader_parameter("night", _night())
 		sm.set_shader_parameter("albedo_k", _albedo_k * (DAY_SHADE_GAIN if _tod == "day" else 1.0))

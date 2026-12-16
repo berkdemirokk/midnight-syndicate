@@ -6,8 +6,6 @@ extends Node3D
 ## Low thins the crowd and draws it nearer. Child of the track (CityBuilder): places on its first physics frame, after the
 ## track built its colliders.
 
-const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
-const CARD_ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
 const WORLD_MASK: int = 1  ## buildings, road and sidewalk colliders
 const BODY_M: float = 0.3
 const CELL_M: float = 120.0
@@ -147,8 +145,8 @@ func _clear(pos: Vector3) -> bool:
 func _build(track: Track) -> void:
 	var look: Array = TOD_LOOK.get(String(track.get("time_of_day")), TOD_LOOK["night"])
 	var mat := ShaderMaterial.new()
-	mat.shader = CARD_SHADER
-	mat.set_shader_parameter("atlas", CARD_ATLAS)
+	mat.shader = load("res://world/istanbul_taksim/taksim_crowd.gdshader")
+	mat.set_shader_parameter("atlas", load("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png"))
 	mat.set_shader_parameter("tone", look[0])
 	mat.set_shader_parameter("fill", float(look[1]))
 	mat.set_shader_parameter("lift", float(look[2]))

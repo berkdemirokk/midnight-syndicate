@@ -9,7 +9,6 @@ extends Node3D
 ## tram. Count and range per preset; Low is two skinned draws.
 
 const WALKER_DIR: String = "res://assets/world/crowd_anim/walker_%s.glb"
-const SHADER: Shader = preload("res://world/crowd_anim/crowd_walker.gdshader")
 const FIGURES: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
 const COUNT: Dictionary = {"high": 10, "medium": 6, "low": 2}
 const AHEAD_M: Dictionary = {"high": 70.0, "medium": 60.0, "low": 42.0}  ## range ahead of the camera along the track
@@ -82,7 +81,7 @@ func _build() -> void:
 		if not mats.has(fig):
 			var box: AABB = mi.get_aabb()
 			var m := ShaderMaterial.new()
-			m.shader = SHADER
+			m.shader = load("res://world/crowd_anim/crowd_walker.gdshader")
 			m.set_shader_parameter("tone", look.tone)
 			m.set_shader_parameter("fill", float(look.fill) * 0.8)
 			m.set_shader_parameter("lift", float(look.lift))
