@@ -22,3 +22,16 @@ func test_grid_during_build_is_load() -> void:
 	check(soak._phase == "countdown", "do not hide real grid stalls")
 	scene.free()
 	soak.free()
+
+
+func test_render_buckets_use_elapsed_time_including_stalls() -> void:
+	var soak = load("res://devtools/soak.gd").new()
+	soak._wall_ms = PackedFloat64Array([150.0, 10.0, 30.0])
+	soak._frame_minute = PackedInt32Array([0, 0, 0])
+	soak._wall_race = PackedByteArray([0, 1, 1])
+	soak._wall_phase = PackedStringArray(["countdown", "race", "race"])
+	var minute: Dictionary = soak._per_minute()[0]
+	check(minute.frames_over_33ms == 1 and minute.frame_ms_max == 150.0, "countdown stall was clipped")
+	check(is_equal_approx(minute.fps_avg, 15.79), "average FPS must include the stall")
+	check(soak._per_minute_race()[0].fps_avg == 50.0 and soak._per_phase().race.fps_avg == 50.0, "race FPS uses the whole 40 ms")
+	soak.free()

@@ -77,12 +77,10 @@ var _hard_stop: bool = false
 var _render_on: bool = false
 var _t0_ms: float = 0.0
 var _last_minute: int = -1
-var _frame_ms := PackedFloat64Array()
 var _frame_minute := PackedInt32Array()
 var _minute_mem: Array = []
-## Race phase of the current frame: per_minute counts every frame (delta, as before); per_minute_race counts only "race"
-## frames on the wall clock. Load, settle and teardown frames were counted as race hitches, and delta is clamped by
-## the engine near 83 ms, so a multi-second load showed as one 70-82 ms frame (hitch-hunt 2026-12-11).
+## All buckets use wall time. The game delta is scaled by offline pace and clamps long stalls.
+## Only per_minute_race excludes loading, countdown, finish and teardown.
 var _phase: String = "load"
 var _last_us: int = 0
 var _wall_ms := PackedFloat64Array()
@@ -146,8 +144,11 @@ func _run() -> void:
 		data["adapter"] = RenderingServer.get_video_adapter_name()
 		data["renderer"] = RenderingServer.get_current_rendering_method()
 		data["screen_refresh_hz"] = DisplayServer.screen_get_refresh_rate()
+		var size := DisplayServer.window_get_size()
+		data["window_px"] = [size.x, size.y]
+		data["render_scale"] = get_tree().root.scaling_3d_scale
 		data["run_minutes_target"] = _minutes
-		data["vsync_note"] = "frame cap is project run/max_fps=60 (project.godot), not vsync; vsync left at project default; frame times are real frame deltas"
+		data["vsync_note"] = "frame cap is project run/max_fps=60 (project.godot), not vsync; vsync left at project default; frame times use wall-clock intervals"
 		data.merge(await _render_soak())
 	else:
 		data["races"] = await _sim_soak()
@@ -289,7 +290,7 @@ func _render_soak() -> Dictionary:
 		print("soak: %s done after %.0f s" % [tag, (float(Time.get_ticks_msec()) - _t0_ms) / 1000.0])
 	_render_on = false
 	var wall_s: float = (float(Time.get_ticks_msec()) - _t0_ms) / 1000.0
-	return {"wall_seconds": snappedf(wall_s, 0.1), "frames_total": _frame_ms.size(),
+	return {"wall_seconds": snappedf(wall_s, 0.1), "frames_total": _wall_ms.size(),
 		"per_minute": _per_minute(), "per_minute_race": _per_minute_race(), "per_phase": _per_phase(),
 		"compiles_after_go": _after_go(_phase_compiles), "compile_events": _compile_events, "slow_frames": _slow, "minute_memory": _minute_mem, "races": races}
 
@@ -300,7 +301,6 @@ func _process(delta: float) -> void:
 		return
 	var elapsed_ms: float = float(Time.get_ticks_msec()) - _t0_ms
 	var minute: int = int(elapsed_ms / 60000.0)
-	_frame_ms.append(delta * 1000.0)
 	_frame_minute.append(minute)
 	var now_us: int = Time.get_ticks_usec()
 	var wall: float = float(now_us - _last_us) / 1000.0 if _last_us > 0 else delta * 1000.0
@@ -505,15 +505,15 @@ func _per_phase() -> Dictionary:
 	return out
 
 
-## Frames arrive in minute order, so each minute is one contiguous slice of _frame_ms. (Packed arrays are value
+## Frames arrive in minute order, so each minute is one contiguous slice of _wall_ms. (Packed arrays are value
 ## types: appending through a dictionary entry does not update the stored array, so the buckets stayed empty.)
 func _per_minute() -> Array:
 	var out: Array = []
-	var n: int = _frame_ms.size()
+	var n: int = _wall_ms.size()
 	var start: int = 0
 	for i: int in range(1, n + 1):
 		if i == n or _frame_minute[i] != _frame_minute[start]:
-			out.append(_minute_stats(_frame_minute[start], _frame_ms.slice(start, i)))
+			out.append(_minute_stats(_frame_minute[start], _wall_ms.slice(start, i)))
 			start = i
 	return out
 
@@ -539,10 +539,13 @@ func _minute_stats(minute: int, arr: PackedFloat64Array) -> Dictionary:
 	var sorted: PackedFloat64Array = arr.duplicate()
 	sorted.sort()
 	var slow: int = 0
+	var duration_ms := 0.0
 	for v: float in arr:
+		duration_ms += v
 		if v > SLOW_MS:
 			slow += 1
-	return {"minute": minute, "frames": arr.size(), "frame_ms_p50": _pct(sorted, 0.50),
+	var fps := arr.size() * 1000.0 / duration_ms if duration_ms > 0.0 else 0.0
+	return {"minute": minute, "frames": arr.size(), "fps_avg": snappedf(fps, 0.01), "frame_ms_p50": _pct(sorted, 0.50),
 		"frame_ms_p95": _pct(sorted, 0.95), "frame_ms_p99": _pct(sorted, 0.99),
 		"frame_ms_max": snappedf(sorted[sorted.size() - 1], 0.01), "frames_over_33ms": slow}
 
