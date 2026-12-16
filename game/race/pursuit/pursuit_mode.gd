@@ -37,6 +37,8 @@ const SKILL_PER_HEAT: float = 0.01
 const SPAWN_DISTANCES_M: PackedFloat32Array = [40.0, 48.0, 56.0]  ## behind the player, all inside PursuitState.ESCAPE_DISTANCE_M
 const SPAWN_SIDE_M: PackedFloat32Array = [0.0, 3.0, -3.0]  ## lane offsets tried at each distance
 const SPAWN_CLEAR_M: float = 6.0  ## no car this close to a spawn point
+const SPAWN_LEAD_S: float = 0.8  ## time for approaching traffic to see the new patrol and steer
+const SPAWN_PATH_M: float = 2.5  ## two vehicle half-widths and lateral clearance
 const SPAWN_INTERVAL_S: float = 4.0
 const SPAWN_HEIGHT_M: float = 0.47  ## car origin height, as AIDriver.reset_height
 const DESPAWN_M: float = 250.0  ## police this far behind or ahead of the player are removed
@@ -259,16 +261,18 @@ func spawn_police() -> bool:
 		return false
 	_player_s = _track.get_progress(player.global_position, _player_s)
 	var lateral: float = _track.get_lateral_offset(player.global_position, _player_s)
-	var half: float = _track.width * 0.5 - 1.5
 	var view: Camera3D = get_viewport().get_camera_3d()
 	var spot: Transform3D = Transform3D.IDENTITY
 	var found: bool = false
 	var hidden: bool = false
 	for dist: float in SPAWN_DISTANCES_M:
+		var s: float = _player_s - dist
+		var span := _track.get_road_span(s)
+		if span.y - span.x < 3.0:
+			continue
+		var t := _track.get_tangent_at(s)
 		for side: float in SPAWN_SIDE_M:
-			var s: float = _player_s - dist
-			var t: Vector3 = _track.get_tangent_at(s)
-			var lat: float = clampf(lateral + side, -half, half)
+			var lat := clampf(lateral + side, span.x + 1.5, span.y - 1.5)
 			var pos: Vector3 = _track.get_point_at(s) + Vector3(-t.z, 0.0, t.x) * lat
 			pos.y += SPAWN_HEIGHT_M
 			if not _spot_free(pos):
@@ -668,12 +672,25 @@ func _wrap(d: float) -> float:
 
 func _spot_free(p: Vector3) -> bool:
 	for c: ArcadeCar in _cars:
-		if c.global_position.distance_to(p) < SPAWN_CLEAR_M:
+		if _blocks_spawn(c, p):
 			return false
 	for c: ArcadeCar in police:
-		if c.global_position.distance_to(p) < SPAWN_CLEAR_M:
+		if _blocks_spawn(c, p):
+			return false
+	for c: TrafficCar in ambient_traffic:
+		if is_instance_valid(c) and c.placed and _blocks_spawn(c, p):
 			return false
 	return true
+
+
+static func _blocks_spawn(car: RigidBody3D, pos: Vector3) -> bool:
+	var from := car.global_position
+	if from.distance_to(pos) < SPAWN_CLEAR_M:
+		return true
+	if car.linear_velocity.dot(pos - from) <= 0.0:
+		return false
+	var closest := Geometry3D.get_closest_point_to_segment(pos, from, from + car.linear_velocity * SPAWN_LEAD_S)
+	return closest.distance_to(pos) < SPAWN_PATH_M
 
 
 func _car_positions() -> PackedVector3Array:

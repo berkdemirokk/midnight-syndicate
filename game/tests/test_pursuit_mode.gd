@@ -144,6 +144,27 @@ func test_police_spawn_behind_player() -> void:
 	PursuitMode.ENABLED = was
 
 
+func test_patrol_spawn_keeps_the_approaching_lane_clear() -> void:
+	var pm := PursuitMode.new()
+	add(pm)
+	var racer := ArcadeCar.new()
+	pm.add_child(racer)
+	pm._cars.append(racer)
+	racer.linear_velocity = Vector3.FORWARD * (149.0 / 3.6)
+	var ahead := Vector3(0.3, 0.0, -7.8)
+	check(not pm._spot_free(ahead), "an arriving racer would hit the new patrol before it could steer")
+	check(pm._spot_free(ahead + Vector3.RIGHT * 3.0), "the next lane is available")
+	check(pm._spot_free(-ahead), "a departing racer leaves the spawn free")
+	var traffic := TrafficCar.new()
+	pm.add_child(traffic)
+	pm.ambient_traffic.append(traffic)
+	traffic.global_position = -ahead
+	check(pm._spot_free(-ahead), "ignore unplaced traffic")
+	traffic.placed = true
+	check(not pm._spot_free(-ahead), "keep patrols off occupied traffic lanes")
+	await cleanup([pm])
+
+
 func test_despawn_far_behind() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true
@@ -306,6 +327,32 @@ func test_patrols_follow_the_gap_instead_of_boxing_into_concrete() -> void:
 		pm._clear_roadblock()
 		for car: ArcadeCar in pm.police:
 			check((car.get_node(PursuitMode.DRIVER_NAME) as PoliceDriver).roadblock == null, "resume pursuit once the boards leave")
+	await cleanup([scene])
+
+
+func test_boxing_preserves_emergency_braking_for_traffic() -> void:
+	var cfg := _cfg(true)
+	cfg.pursuit_event = true
+	var scene := _make_scene(cfg)
+	await frames(2)
+	var pm := _pursuit_of(scene)
+	pm.start()
+	pm.state.heat = 4
+	check(pm.spawn_police(), "spawn boxing patrol")
+	var car := pm.police[0]
+	var driver := car.get_node(PursuitMode.DRIVER_NAME) as PoliceDriver
+	var s := scene.track.get_progress(car.global_position)
+	driver.player_s = s + 30.0
+	driver.box_side = 1
+	driver._lat_me = 0.0
+	car.forward_speed = 44.0
+	driver._drive(car.global_position, s, 44.0, 0.0)
+	check(car.input.throttle == 1.0, "keep closing on a clear road")
+	var traffic := TrafficCar.new()
+	scene.add_child(traffic)
+	driver._note(traffic, true, 8.0, 0.0, 8.0, 44.0)
+	driver._drive(car.global_position, s, 44.0, 0.0)
+	check(car.input.brake > 0.0 and is_zero_approx(car.input.throttle), "do not accelerate through slower traffic to catch the player")
 	await cleanup([scene])
 
 

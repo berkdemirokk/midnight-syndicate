@@ -29,10 +29,11 @@ func _drive(pos: Vector3, s: float, v: float, lane: float) -> void:
 	var target: float = _track.get_lateral_offset(player.global_position, player_s)
 	if box_side != 0:
 		target += float(box_side) * BOX_SIDE_OFFSET_M
-	super._drive(pos, s, v, _clamp_lane(target))
+	_lane_cmd = _clamp_lane(target)
+	super._drive(pos, s, v, _lane_cmd)
 	if box_side != 0:
 		var push: float = box_throttle(box_gap_m(s, player_s, _track.length), box_ahead_m)
-		if push > 0.0:
+		if push > 0.0 and not _cap_obstacle and _follow_brake <= 0.0:
 			_car.input.throttle = 1.0
 			_car.input.brake = 0.0
 		elif push < 0.0:
