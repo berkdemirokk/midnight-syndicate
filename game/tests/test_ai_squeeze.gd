@@ -65,6 +65,18 @@ func test_squeeze_from_behind_or_with_room_does_not_slow_us() -> void:
 	_done()
 
 
+func test_fixed_obstacle_requires_actual_clearance() -> void:
+	var ai := _driver(74.0, -2.5, 4.2)
+	var tram := _near(ai, 45.0, 0.0, 0.0, true)
+	ai._static_obstacles.append(tram.car)
+	ai._lane_cmd = -4.2
+	ai._traffic_cap(74.0)
+	check(ai._follow_brake > 0.0, "a clear lane target cannot cancel braking before lateral clearance")
+	tram.dl = 4.2
+	check(is_inf(ai._traffic_cap(74.0)) and ai._follow_brake == 0.0, "clear of tram, release brake")
+	_done()
+
+
 func test_a_pass_still_brakes_for_a_fixed_obstacle_in_its_lane() -> void:
 	var ai: AIDriver = _driver(40.0, 0.0, 4.0)
 	var rival: AIDriver.NearCar = _near(ai, 10.0, 0.0, 20.0)  # the car being passed, in our lane: the pass answers it

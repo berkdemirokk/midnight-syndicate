@@ -1042,11 +1042,14 @@ func _traffic_cap(v: float) -> float:
 			band_n = car_width + obstacle_margin
 			# Traffic the steering already takes us clear of (_clamp_lane) does not slow us: braking for a car one
 			# lane over gets a rival rear-ended. It does once it is close and still in front of us.
-			if n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
+			# A clear target lane does not mean the car has cleared a wide fixed obstacle yet.
+			if n.car in _static_obstacles and n.ttc < ttc_brake:
+				band_n += obstacle_side_extra
+			elif n.along > follow_range and absf(n.lat - _lane_cmd) >= band_n:
 				continue
 		if n.along <= 0.0 or absf(n.dl) >= band_n:
 			continue
-		var passable: bool = not passing and _pass_ok and _pick_side(n.car, n.dl) != SIDE_NONE  # a pass already holds its side
+		var passable: bool = not passing and _pass_ok and n.car not in _static_obstacles and _pick_side(n.car, n.dl) != SIDE_NONE
 		# A pass only answers the car ahead once the lateral gap is there: at 15 m/s closing the shift (1.5 m/s) has not
 		# opened it, and the rear-end at 150+ km/h was the commonest start of a pile-up. Until then brake as for a queue.
 		if passable and _pass_side == SIDE_NONE and absf(n.dl) + minf(shift_rate * n.ttc, overtake_shift) < car_width + lane_margin:
