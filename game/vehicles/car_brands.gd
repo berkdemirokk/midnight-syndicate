@@ -104,6 +104,9 @@ const MODEL_PAINT: Dictionary = {
 ## Default rim colour of a model whose wheels are not the plain silver (CarMaterials.DEFAULT_RIM): worn by rivals, the
 ## shop and the studio, and the starting rim of a new setup (GameState.default_rim). A rim the player picked wins.
 const MODEL_RIM: Dictionary = {
+	"arden_havoc": Color(0.52, 0.51, 0.49),  # Wildfire: smoked five-spoke alloy
+	"noctra_azure": Color(0.61, 0.64, 0.68),  # Windmere: cool satin silver
+	"kestrel_apex": Color(0.54, 0.55, 0.57),  # Cassira: graphite split spokes
 	"noctra_sable": Color(0.66, 0.67, 0.70),  # Kagero: satin alloy 5-spokes (0.44 gunmetal until 2026-12-15: a dark rim on a black tyre read as one disc, V4-CAR-01). Gunmetal 5-spokes. 0.17 until 2026-12-14: rim and tyre were one black disc in the garage and in the race
 	"kestrel_vanta": Color(0.70, 0.71, 0.73),  # Lumessa: satin silver twisted 5-spokes. A 0.36 gunmetal until 2026-12-14: its brake disc (a 0.16 linear metal, 90 % of the rim's radius) sits right behind the spokes, they had its tone and the wheel read as one flat disc (0.60 still matched the disc on the shadow side)
 	"kestrel_revenant": Color(0.56, 0.57, 0.59),  # Vantaro: satin alloy turbine wheel. The plain silver made its wide petals near-white mirror patches (see CarMaterials.RIM_SATIN_CARS)

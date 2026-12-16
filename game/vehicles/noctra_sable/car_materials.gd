@@ -77,7 +77,7 @@ const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 ## plate: at RIM_ROUGHNESS it mirrored the floor and the lamps as near-white patches (studio, garage, day race). The
 ## Lumessa's thin spokes get the same satin so they catch the room from every side and stand off the disc behind them.
 const RIM_ROUGHNESS_SATIN: float = 0.6
-const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta"]
+const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta", "arden_havoc", "noctra_azure", "kestrel_apex"]
 const TIRE_ROUGHNESS: float = 0.88  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
 ## Kagero, the starter car (2026-12-14): its whole rear tread stands below the bumper in the race view. With the shared tint
