@@ -46,7 +46,8 @@ def shell(car, p):
     channel = np.exp(-((side - .48) / .155)**2) * bonnet * ramp(.35, .77, y)
     # Roll the shoulders into the tail and tuck the lower valance above the diffuser.
     tail = ramp(1.73, 2.12, -z)
-    valance = tail * (1 - ramp(.18, .52, y)) * ramp(.52, .76, side)
+    # Keep the roll convex down to the lip so the reflection never doubles back.
+    valance = tail * (np.maximum(.52 - y, 0) / .37)**1.5 * ramp(.48, .83, side)
     crown = tail * ramp(.27, .95, side) * ramp(.47, .88, y)
     return np.column_stack((x * (1 + .032 * rear * shoulder - .077 * roof - .055 * valance),
                             y + .035 * rear * ramp(.58, 1.04, y) * (spine + ramp(.58, .97, side))

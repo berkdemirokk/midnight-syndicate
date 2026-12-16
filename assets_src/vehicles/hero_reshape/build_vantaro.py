@@ -31,16 +31,6 @@ def finish_tail(g):
         avg /= np.maximum(1e-8, np.linalg.norm(avg, axis=1, keepdims=True))
         n += weight * (avg - n)
         n /= np.maximum(1e-8, np.linalg.norm(n, axis=1, keepdims=True))
-    # Fair the lower bumper across triangulation seams, without blending the diffuser lip.
-    x, y, z = p.T
-    region = (np.abs(x) > .49) & (z < -1.85) & (y < .55) & (n[:, 2] < -.4)
-    for k in np.flatnonzero(region):
-        delta = p[region] - p[k]
-        weights = np.exp(-np.sum(delta**2, axis=1) / .012) * ramp(.68, .92, n[region] @ n[k])
-        mean = weights @ n[region]
-        mix = ramp(.14, .23, y[k]) * ramp(.54, .395, y[k]) * ramp(.52, .64, abs(x[k]))
-        n[k] += mix * (mean / np.linalg.norm(mean) - n[k])
-        n[k] /= np.linalg.norm(n[k])
     assert np.allclose(np.linalg.norm(n, axis=1), 1, atol=.001)
     g.put(prim["attributes"]["NORMAL"], n)
 
