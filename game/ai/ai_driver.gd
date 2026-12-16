@@ -1318,6 +1318,11 @@ func _clamp_lane(lane: float) -> float:
 	var need: float = car_width + _clearance()
 	var need_o: float = need + obstacle_side_extra  # a traffic car does not move over for us: the pass keeps more room
 	var l: Vector2 = _lane_limits(_last_s)
+	if is_finite(gap_distance) and gap_distance > car_length and (lane < l.x or lane > l.y):
+		# Inside braking distance a rail strike leaves no time to realign with a wider opening.
+		var speed := maxf(_car.forward_speed, 0.0)
+		if speed * speed >= 2.0 * _brake_decel() * gap_distance:
+			lane = move_toward(clampf(lane, l.x, l.y), (l.x + l.y) * 0.5, maxf(kerb_margin - edge_margin, 0.0))
 	var lo: float = -INF  # limits from the rivals alongside
 	var hi: float = INF
 	var lo_car: NearCar = null

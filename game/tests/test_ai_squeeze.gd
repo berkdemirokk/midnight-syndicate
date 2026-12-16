@@ -120,6 +120,28 @@ func test_oncoming_traffic_beyond_the_exit_does_not_steer_into_boards() -> void:
 	_done()
 
 
+func test_wider_gate_does_not_pull_the_car_against_the_approach_rail() -> void:
+	var ai := _driver(51.0, 0.0, 3.92)
+	ai._track = Track.new()
+	ai._track.length = 1000.0
+	ai.roadblock = Roadblock.new()
+	_made.append_array([ai._track, ai.roadblock])
+	ai.roadblock.progress = ai._last_s + 80.0
+	for side: float in [-1.0, 1.0]:
+		ai._car.forward_speed = 51.0
+		ai._lane_limit = 3.92
+		var gap := 4.78 * side
+		ai.roadblock.gap_lateral = gap
+		var aim := ai._clamp_lane(gap)
+		check(is_equal_approx(aim * side, ai._lane_limit + ai.edge_margin - ai.kerb_margin), "leave room for the body on the narrow approach")
+		ai._car.forward_speed = 15.0
+		check(is_equal_approx(ai._clamp_lane(gap), side * ai._lane_limit), "avoid a premature sidestep at low speed")
+		ai._car.forward_speed = 51.0
+		ai._lane_limit = 5.8
+		check(is_equal_approx(ai._clamp_lane(gap), gap), "take the full opening once the road widens")
+	_done()
+
+
 func test_gate_approach_needs_body_clearance_on_both_sides() -> void:
 	var ai := _driver(41.0, 0.95, 4.0)
 	ai.roadblock = Roadblock.new()
