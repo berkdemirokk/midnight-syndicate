@@ -6,6 +6,24 @@ const STEP_S: float = 0.5
 const BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
 
 
+func test_patrol_recovers_its_lane_before_using_catch_up() -> void:
+	var driver := PoliceDriver.new()
+	driver._track = Track.new()
+	driver._track.length = 1000.0
+	driver._my_s = 960.0
+	driver.player_s = 60.0
+	driver.heat = 2
+	var base := 1.0 + driver.heat * PoliceDriver.CATCH_UP_PER_HEAT
+	for side: float in [-1.0, 1.0]:
+		driver._lane_cmd = side * 0.14
+		driver._lat_me = side * 2.27
+		check(is_equal_approx(driver.get_rubber_band(), base), "keep heat but leave room to steer back from traffic")
+		driver._lat_me = driver._lane_cmd
+		check(is_equal_approx(driver.get_rubber_band(), base + PoliceDriver.CATCH_UP_GAP_MAX), "restore catch-up on the clear straight")
+	driver._track.free()
+	driver.free()
+
+
 func test_boxers_only_from_heat_4_and_one_per_side() -> void:
 	check(PursuitMode.boxers_for_heat(3) == 0, "no boxing at heat 3")
 	check(PursuitMode.boxers_for_heat(4) == 2 and PursuitMode.boxers_for_heat(5) == 2, "two boxers at heat 4 and 5")

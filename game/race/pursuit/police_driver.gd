@@ -47,7 +47,10 @@ func get_rubber_band() -> float:
 	var heat_gain: float = 1.0 + CATCH_UP_PER_HEAT * float(heat)
 	if _track == null or player_s < 0.0 or _my_s < 0.0 or absf(_strongest_curv_ahead(_my_s, MISTAKE_STRAIGHT_LOOK_M)) > MISTAKE_STRAIGHT_CURV:
 		return heat_gain
-	return heat_gain + gap_gain(-box_gap_m(_my_s, player_s, _track.length))
+	# Catch-up must not cancel the lane recovery slowdown into oncoming traffic.
+	var off_line := absf(_lat_me - _lane_cmd)
+	var aligned := 1.0 - smoothstep(lane_slack_m, maxf(lane_slack_m + 0.01, car_width), off_line)
+	return heat_gain + aligned * gap_gain(-box_gap_m(_my_s, player_s, _track.length))
 
 
 ## Speed gain for a car this many metres behind the player (negative or zero = beside or ahead: no gain).
