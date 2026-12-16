@@ -1185,7 +1185,7 @@ func _continue_pass(s: float, delta: float) -> float:
 func _defence_shift(v: float, delta: float) -> float:
 	if _defend_side != SIDE_NONE:
 		_defend_t += delta
-		var held: NearCar = _near_car(_defend_car)
+		var held: NearCar = _near_car(_defend_car) if is_instance_valid(_defend_car) else null
 		if held == null or held.along > -car_length * DEFENCE_RELEASE_SHARE or _defend_t >= defence_hold_s * (1.0 + 0.3 * _p_def) or absf(_zone_curv) >= corner_hold_curvature:
 			_clear_defence()
 			return 0.0

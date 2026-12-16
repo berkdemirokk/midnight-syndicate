@@ -15,6 +15,17 @@ const WINDOW_S: float = 2.0
 const MIN_DEFENCE_M: float = 0.3  ## commanded lateral move toward the attacker within the window (the car follows it with lag)
 
 
+func test_retired_attacker_releases_defence() -> void:
+	var driver := AIDriver.new()
+	var attacker := ArcadeCar.new()
+	driver._defend_side = 1
+	driver._defend_car = attacker
+	attacker.free()  # a patrol can be retired while the rival is covering it
+	var shift := driver._defence_shift(DEFENDER_SPEED_MS, 1.0 / HZ)
+	check(is_zero_approx(shift) and driver._defend_side == AIDriver.SIDE_NONE, "let go of a retired attacker")
+	driver.free()
+
+
 func _make_car(skill: float, lane: float, seed_value: int) -> ArcadeCar:
 	var car := ArcadeCar.new()
 	car.spec = load(SPEC_PATH) as CarSpec
