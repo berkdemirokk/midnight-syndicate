@@ -810,7 +810,8 @@ func _limit_front_slip(steer: float, v: float, lock_deg: float) -> float:
 func _planned_speed(s: float, v: float) -> float:
 	var best: float = _car_corner_speed(s)
 	var decel: float = _brake_decel()
-	var reach: float = minf(maxf(v * v - best * best, 0.0) / (2.0 * decel) + PLAN_STEP_M, brake_plan_max_m)
+	# The current limit says nothing about a slower corner inside the stopping distance.
+	var reach: float = minf(v * v / (2.0 * decel) + PLAN_STEP_M, brake_plan_max_m)
 	var d: float = PLAN_STEP_M
 	while d <= reach:
 		var t: float = _car_corner_speed(s + d)

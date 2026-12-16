@@ -42,6 +42,19 @@ func _near(ai: AIDriver, along: float, lat: float, speed_ms: float, obstacle: bo
 	return n
 
 
+class BrakeApproach extends AIDriver:
+	func _car_corner_speed(offset: float) -> float:
+		return 40.0 if offset >= 80.0 and offset < 90.0 else 70.0
+
+
+func test_braking_point_is_visible_before_the_current_speed_limit_drops() -> void:
+	var ai := BrakeApproach.new()
+	var target := ai._planned_speed(0.0, 60.0)
+	check(is_equal_approx(target, sqrt(40.0 * 40.0 + 2.0 * ai.brake_plan_decel * 80.0)), "allow enough braking distance for the bend")
+	check(is_equal_approx(ai._planned_speed(100.0, 60.0), 70.0), "no speed cut on a clear straight")
+	ai.free()
+
+
 func test_squeezed_against_the_edge_by_a_car_ahead_drops_back() -> void:
 	var ai: AIDriver = _driver(40.0, -3.5, 3.6)
 	_near(ai, 3.0, -0.5, 41.0)  # alongside, 3 m ahead, 3 m to our right: its clearance (3.3 m) puts us at -3.8, past the -3.6 limit
