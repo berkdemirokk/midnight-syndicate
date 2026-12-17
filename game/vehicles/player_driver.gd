@@ -90,6 +90,7 @@ var _nitro_press_s: float = -1.0  ## seconds the touch nitro pad has been held, 
 var _nitro_latched: bool = false  ## a short press keeps the burn on (see NITRO_TAP_S)
 var _nitro_latch_s: float = 0.0
 var _nitro_second_tap: bool = false  ## the press that came while latched: it ends the burn and never latches again
+var race_over := false
 var touch_device: bool = DisplayServer.is_touchscreen_available()  ## touch has no gas zone: auto throttle is forced (test seam)
 
 var _pads_prev: int = 0  ## touch pads held last tick, as bits (_pads_held)
@@ -131,8 +132,11 @@ func _physics_process(delta: float) -> void:
 	var pads: int = _pads_held()
 	var pad_pressed: bool = (pads & ~_pads_prev) != 0
 	_pads_prev = pads
-	if not enabled:
+	if not enabled or race_over:
 		vi.clear()
+		# Holding the brake at walking speed would engage reverse.
+		if race_over and _car.forward_speed > maxf(1.0, _car.spec.reverse_engage_ms):
+			vi.brake = 1.0
 		steer = 0.0
 		return
 	var pedal := _action_strength(&"accelerate")

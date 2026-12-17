@@ -1867,8 +1867,13 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 ## Results up: no mirror pass and no race HUD behind the panel. The replay and a retry bring both back.
 func _set_results_up(on: bool) -> void:
 	_results_up = on
-	if _slow_mo != null and not config_used.net_hold_grid and not config_used.autopilot:
-		_slow_mo.set_pace(1.0 if on else SlowMo.OFFLINE_PACE)
+	if not config_used.net_hold_grid and not config_used.autopilot:
+		if on:
+			var driver := player.get_node_or_null("PlayerDriver") as PlayerDriver
+			if driver != null:
+				driver.race_over = true  # replay hides the overlay, only retry creates a live driver
+		if _slow_mo != null:
+			_slow_mo.set_pace(1.0 if on else SlowMo.OFFLINE_PACE)
 	hud.visible = not on and replay == null
 	if _touch != null and replay == null:  # the pads are a nested CanvasLayer, so hud.visible does not reach them; covers the bust path too
 		(_touch as TouchControls).set_race_over(on)

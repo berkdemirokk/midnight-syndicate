@@ -468,6 +468,31 @@ func test_busted_race_cannot_be_paused() -> void:
 
 ## The touch pads are a nested CanvasLayer: hiding the HUD does not hide them, so every results path (a finish and a
 ## pursuit bust, which fires neither race signal) must switch them off through _set_results_up.
+func test_results_release_auto_throttle_then_retry_restores_driving() -> void:
+	var scene := _make_scene(_cfg(false, 1, 2))
+	await frames(2)
+	var driver := scene.player.get_node("PlayerDriver") as PlayerDriver
+	driver.touch_device = true
+	scene.player.set_frozen_for_grid(false)
+	scene.player.linear_velocity = -scene.player.global_basis.z * 22.0
+	await frames(3)
+	check(scene.player.input.throttle > 0.0, "precondition: phone auto throttle")
+	scene._set_results_up(true)
+	await frames(4)
+	check(scene.player.input.throttle == 0.0 and scene.player.input.brake > 0.0, "results must slow the car instead of driving into traffic")
+	scene.player.linear_velocity = Vector3.ZERO
+	await frames(4)
+	check(scene.player.input.throttle == 0.0 and scene.player.input.brake == 0.0, "a parked car must not engage reverse")
+	scene.retry()
+	await frames(3)
+	driver = scene.player.get_node("PlayerDriver") as PlayerDriver
+	driver.touch_device = true
+	scene.player.set_frozen_for_grid(false)
+	await frames(2)
+	check(scene.player.input.throttle > 0.0, "the next race needs a live driver")
+	await cleanup([scene])
+
+
 func test_touch_pads_hide_behind_busted_results() -> void:
 	var scene: RaceScene = _make_scene(_cfg(false, 1, 2))
 	await frames(2)
