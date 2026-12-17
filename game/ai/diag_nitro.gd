@@ -12,8 +12,8 @@ const BIN_M: float = 50.0
 
 
 class Monitor extends Node:
-	var city: CityBuilder
-	var manager: RaceManager
+	var city: Track
+	var manager: Node
 	var car: ArcadeCar
 	var driver: AIDriver
 	var out_name: String = "nitro_trace.json"
@@ -39,7 +39,7 @@ class Monitor extends Node:
 		var s: float = city.get_progress(car.global_position, last_s)
 		last_s = s
 		var lap: int = manager.get_lap(car)
-		if lap != cur_lap and manager.state == RaceManager.State.RACING:
+		if lap != cur_lap and manager.state == manager.get_script().State.RACING:
 			_close_lap()
 			cur_lap = lap
 		var kmh: float = car.speed_kmh
@@ -59,7 +59,7 @@ class Monitor extends Node:
 			bin_nitro[key] = int(bin_nitro.get(key, 0)) + 1
 		if tick % 2 == 0:
 			rows.append([tick, cur_lap, snappedf(s, 0.1), snappedf(kmh, 0.1), snappedf(car.nitro_amount, 0.001), 1 if active else 0, snappedf(car.input.throttle, 0.01), snappedf(car.input.brake, 0.01)])
-		if manager.state == RaceManager.State.FINISHED or tick >= MAX_TICKS:
+		if manager.state == manager.get_script().State.FINISHED or tick >= MAX_TICKS:
 			_close_lap()
 			_finish_run()
 
@@ -114,9 +114,10 @@ func _start() -> void:
 			laps = int(a.trim_prefix("--laps="))
 		if a.begins_with("--out="):
 			out_name = a.trim_prefix("--out=")
-	var city: CityBuilder = (load(SCENE_PATH) as PackedScene).instantiate() as CityBuilder
+	var city: Track = (load(SCENE_PATH) as PackedScene).instantiate() as Track
 	root.add_child(city)
-	var manager := RaceManager.new()
+	# Standalone scripts load before the autoloads used by RaceManager.
+	var manager: Node = load("res://race/race_manager.gd").new()
 	manager.total_laps = laps
 	root.add_child(manager)
 	var car := ArcadeCar.new()
