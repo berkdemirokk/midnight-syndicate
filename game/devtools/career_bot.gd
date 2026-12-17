@@ -507,7 +507,7 @@ static func pursuit_lane(ai: AIDriver, pm: PursuitMode, normal: float, speed_ms:
 	if not pm._active or pm.roadblock == null:
 		return normal
 	var ahead: float = pm._wrap(pm.roadblock.progress - pm._player_s)
-	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > PursuitMode.ROADBLOCK_AHEAD_M[-1]:
+	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > Roadblock.AHEAD_M[-1]:
 		return normal
 	# The gap is an absolute track offset. AIDriver adds its own passing, bend and preference offsets.
 	return pm.roadblock.gap_lateral - ai._shift - ai._line_base(pm._player_s, maxf(speed_ms, 0.0)) - ai._p_lane * ai.p_lane_max

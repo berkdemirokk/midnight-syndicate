@@ -304,9 +304,9 @@ func is_spawn_free(s: float, me: TrafficCar) -> bool:
 	if is_instance_valid(pursuit) and is_instance_valid(pursuit.roadblock):
 		var to_block := _wrap(pursuit.roadblock.progress - _player_s)
 		var offset := _wrap(s - pursuit.roadblock.progress)
-		var arrival := maxf(to_block, 0.0) / PursuitMode.ROADBLOCK_MIN_APPROACH_MS
+		var arrival := maxf(to_block, 0.0) / Roadblock.MIN_APPROACH_MS
 		var predicted := offset + me.cruise * me.dir * arrival
-		if minf(offset, predicted) <= PursuitMode.ROADBLOCK_CLEARANCE_M and maxf(offset, predicted) >= -PursuitMode.ROADBLOCK_CLEARANCE_M:
+		if minf(offset, predicted) <= Roadblock.APPROACH_CLEARANCE_M and maxf(offset, predicted) >= -Roadblock.APPROACH_CLEARANCE_M:
 			return false
 	for rs: float in _race_s:
 		if absf(_wrap(rs - s)) < SPAWN_RACER_CLEAR_M:

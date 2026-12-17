@@ -1316,7 +1316,7 @@ func _gap_distance(s: float) -> float:
 	if not is_instance_valid(roadblock):
 		return INF
 	var ahead := _wrap_signed(roadblock.progress - s)
-	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > PursuitMode.ROADBLOCK_AHEAD_M[-1]:
+	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > Roadblock.AHEAD_M[-1]:
 		return INF
 	return ahead
 
@@ -1345,7 +1345,7 @@ func _clamp_lane(lane: float) -> float:
 		# too late for a 2.5 m/s lane move, and the steer toward each other ended side by side (1.9 m apart).
 		var window: float = side_long_range
 		# Queue at the single opening. Keep side separation, but do not steer around a future overlap.
-		if not n.obstacle and gap_distance <= PursuitMode.ROADBLOCK_CLEARANCE_M:
+		if not n.obstacle and gap_distance <= Roadblock.APPROACH_CLEARANCE_M:
 			window = minf(window, car_length)
 		elif not n.obstacle and side_lead_s > 0.0 and absf(n.dl) >= car_width * 0.5:  # in line: the follow and pass logic answers, not a hard sidestep
 			window += minf(side_lead_s * maxf((n.speed - _car.forward_speed) if n.along < 0.0 else (_car.forward_speed - n.speed), 0.0), SIDE_LEAD_MAX_M)
@@ -1360,12 +1360,12 @@ func _clamp_lane(lane: float) -> float:
 			ahead = true
 		if ahead:
 			# A pass beyond the exit must not steer us into the barrier. Braking still sees all traffic.
-			if n.along > gap_distance + PursuitMode.ROADBLOCK_CLEARANCE_M:
-				var arrival := maxf(gap_distance, 0.0) / maxf(_car.forward_speed, PursuitMode.ROADBLOCK_MIN_APPROACH_MS)
+			if n.along > gap_distance + Roadblock.APPROACH_CLEARANCE_M:
+				var arrival := maxf(gap_distance, 0.0) / maxf(_car.forward_speed, Roadblock.MIN_APPROACH_MS)
 				# In the braking window require the full car to clear the exit before opposing traffic arrives.
-				var margin := PursuitMode.roadblock_exit_margin(n.speed)
-				if n.speed < 0.0 and arrival <= PursuitMode.ROADBLOCK_BRAKING_S:
-					margin = PursuitMode.ROADBLOCK_CLEARANCE_M + car_length
+				var margin := Roadblock.exit_margin(n.speed)
+				if n.speed < 0.0 and arrival <= Roadblock.BRAKING_S:
+					margin = Roadblock.APPROACH_CLEARANCE_M + car_length
 				if n.along - gap_distance + n.speed * arrival > margin:
 					continue
 			# Traffic ahead: go by on the side that has road (its lane is by the kerb), whichever side of it we are on.

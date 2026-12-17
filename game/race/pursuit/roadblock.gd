@@ -20,6 +20,10 @@ const MAX_BARRIERS: int = 6  ## 3 until 2026-12-15: on a 14 m road three boards 
 const CAR_BEHIND_M: float = 3.5  ## parked cars stand this far behind the line, at its two ends
 const CAR_YAW_RAD: float = 0.6  ## and turn this far in, a V across the road
 const CAR_GAP_SHIFT_M: float = 1.3  ## inset the angled patrols from both ends of the barrier row
+const AHEAD_M: PackedFloat32Array = [150.0, 175.0, 200.0]
+const APPROACH_CLEARANCE_M: float = 50.0  ## room to line up and leave the open lane
+const BRAKING_S: float = 2.5  ## allow a later arrival when braking into bends
+const MIN_APPROACH_MS: float = 20.0  ## bound the prediction horizon for a slow or reversing player
 const CLEAR_M: float = 12.0  ## no car this close to any barrier
 
 var gap_lateral: float = 0.0  ## metres right of the racing line to the middle of the open lane
@@ -27,6 +31,11 @@ var gap_width: float = OPEN_LANE_M
 var gap_on_left: bool = false  ## side of the road, independent of an off-centre racing line
 var progress: float = 0.0  ## track progress of the barrier line
 var car_spots: Array[Transform3D] = []  ## world transforms for the two parked police cars (car origin on the road, nose along the travel direction)
+
+
+## Placement and steering must agree on how far an oncoming car can travel before the exit.
+static func exit_margin(traffic_ms: float) -> float:
+	return APPROACH_CLEARANCE_M + BRAKING_S * maxf(-traffic_ms, 0.0)
 
 
 ## Lateral centres of the barriers (m, positive = right). Empty when no layout leaves OPEN_LANE_M open on the right,

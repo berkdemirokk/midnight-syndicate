@@ -41,10 +41,6 @@ const SPAWN_PATH_M: float = 2.5  ## two vehicle half-widths and lateral clearanc
 const SPAWN_INTERVAL_S: float = 4.0
 const SPAWN_HEIGHT_M: float = 0.47  ## car origin height, as AIDriver.reset_height
 const DESPAWN_M: float = 250.0  ## police this far behind or ahead of the player are removed
-const ROADBLOCK_AHEAD_M: PackedFloat32Array = [150.0, 175.0, 200.0]
-const ROADBLOCK_CLEARANCE_M: float = 50.0  ## room to line up and leave the open lane
-const ROADBLOCK_BRAKING_S: float = 2.5  ## allow a later arrival when braking into bends
-const ROADBLOCK_MIN_APPROACH_MS: float = 20.0  ## bound the prediction horizon for a slow or reversing player
 const ROADBLOCK_COOLDOWN_S: float = 30.0
 const ROADBLOCK_PASSED_M: float = 40.0  ## the player this far past the barriers removes them
 const ESCAPE_REWARD_PER_HEAT: int = 200  ## cash on ESCAPED, through GameState.add_cash
@@ -361,25 +357,20 @@ func clear_unseen() -> int:
 	return removed
 
 
-## Placement and steering must agree on how far an oncoming car can travel before the exit.
-static func roadblock_exit_margin(traffic_ms: float) -> float:
-	return ROADBLOCK_CLEARANCE_M + ROADBLOCK_BRAKING_S * maxf(-traffic_ms, 0.0)
-
-
 ## Leave room to line up and exit. Predict civilian positions at the player's arrival, including across the lap seam.
 func _gap_clear(dist: float, left: bool) -> bool:
-	var arrival: float = dist / maxf(player.forward_speed, ROADBLOCK_MIN_APPROACH_MS)
+	var arrival: float = dist / maxf(player.forward_speed, Roadblock.MIN_APPROACH_MS)
 	for c: TrafficCar in ambient_traffic:
 		if not is_instance_valid(c) or not c.placed or (c.lat < 0.0) != left:
 			continue
 		var offset: float = _wrap(c.s - _player_s - dist)
 		var at_arrival: float = offset + float(c.dir) * c.speed * arrival
 		# Give a driver braking into a bend time to clear the gap before an oncoming car arrives.
-		var exit_margin := roadblock_exit_margin(float(c.dir) * c.speed)
+		var exit_margin := Roadblock.exit_margin(float(c.dir) * c.speed)
 		# Steering reacts to traffic in the opening now, even if it should be gone by arrival.
 		if offset > -dist and minf(offset, at_arrival) < exit_margin:
 			return false
-		if at_arrival > -ROADBLOCK_CLEARANCE_M and at_arrival < exit_margin:
+		if at_arrival > -Roadblock.APPROACH_CLEARANCE_M and at_arrival < exit_margin:
 			return false
 	return true
 
@@ -395,7 +386,7 @@ func _approach_cost(dist: float) -> float:
 		inset = maxf(inset, maxf(nearby.x - span.x, span.y - nearby.y))
 	# Either side may be needed. Prefer an opening drivers can line up with before the kerb widens.
 	var room := Roadblock.OPEN_LANE_M * 0.5 - Roadblock.EDGE_MARGIN_M
-	return turn + 1.0 / dist + maxf(0.0, inset - room) / ROADBLOCK_CLEARANCE_M
+	return turn + 1.0 / dist + maxf(0.0, inset - room) / Roadblock.APPROACH_CLEARANCE_M
 
 
 ## Places barriers ahead of the player. Only meaningful at heat 3+ (PursuitState.can_request_roadblock is the gate
@@ -405,7 +396,7 @@ func try_roadblock() -> bool:
 		return false
 	var positions: PackedVector3Array = _car_positions()
 	# Prefer a straight approach with enough distance for the whole pack to merge.
-	var distances := Array(ROADBLOCK_AHEAD_M)
+	var distances := Array(Roadblock.AHEAD_M)
 	distances.sort_custom(func(a: float, b: float) -> bool: return _approach_cost(a) < _approach_cost(b))
 	for dist: float in distances:
 		var left: bool = int(_player_s / 50.0) % 2 == 1
@@ -610,7 +601,7 @@ func _gap_ahead() -> bool:
 	if not is_instance_valid(roadblock):
 		return false
 	var ahead := _wrap(roadblock.progress - _player_s)
-	return ahead > 0.0 and ahead <= ROADBLOCK_AHEAD_M[-1] + 0.001
+	return ahead > 0.0 and ahead <= Roadblock.AHEAD_M[-1] + 0.001
 
 
 func _hint_text() -> String:
