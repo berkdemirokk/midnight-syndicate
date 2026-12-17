@@ -763,6 +763,24 @@ func test_finish_orbit_keeps_the_lens_on_the_open_side_of_a_low_rail() -> void:
 	await _finish()
 
 
+func test_finish_orbit_sees_low_rival_bodies_in_front_of_the_car() -> void:
+	_rig(true)
+	_add_box(Vector3(-2.0, 0.8, 0.0), Vector3(0.4, 1.6, 60.0)).collision_layer = TrackGuard.GUARD_LAYER
+	await _settle()
+	_driver.enabled = false
+	var offset := Vector3(3.15, 0.0, -4.4)
+	var rival := _add_box(_car.global_position + offset, Vector3(1.95, 0.5, 4.6))
+	rival.collision_layer = ChaseCamera.VEHICLE_MASK
+	await frames(2)
+	_cam.h_offset = RaceScene.FINISH_SHIFT_M
+	_cam.start_finish_orbit()
+	_sync_camera()
+	var lens := _cam.get_camera_transform().origin
+	check(lens.x > _car.global_position.x, "do not escape to the far side of the rail")
+	check(lens.z > rival.global_position.z + 2.3, "the low rival must not cover the player at the reveal")
+	await _finish()
+
+
 func test_finish_orbit_circles_car_at_orbit_radius() -> void:
 	_rig(true)
 	await _settle()

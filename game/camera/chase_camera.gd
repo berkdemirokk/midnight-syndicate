@@ -82,6 +82,7 @@ const TAP_SOFT: float = 0.3  ## corner_ease: the input at which the lens follows
 const SHIFT_KICK_S: float = 0.16  ## time constant of the up-shift nudge
 const SHIFT_KICK_MIN_KMH: float = 40.0
 const VEHICLE_MASK: int = 2  ## race cars and traffic
+const FINISH_SWEEP := deg_to_rad(50.0)
 const VIEW_LABEL_S: float = 1.0  ## the view's name stays this long by the camera button
 const VIEW_LABEL_KEYS: Dictionary = {"near": "cam.near", "far": "cam.far", "driver": "cam.driver", "hood": "cam.hood", "bumper": "cam.bumper"}
 const REF_CAR_WIDTH_M: float = 2.0  ## the starter's body shell (width, and where its tail ends behind the origin): the chase distances are tuned on it
@@ -226,6 +227,7 @@ var _scraping: bool = false
 var _kick_clock: float = KICK_CLOCK_IDLE_S
 var _launch_clock: float = KICK_CLOCK_IDLE_S
 var _orbit_angle: float = 0.0
+var _finish_sweep := FINISH_SWEEP
 var _finish_mid: float = INF  ## centre of the clear arc, INF for the unrestricted grid orbit
 var _ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()  ## reused every physics tick
 var _exclude: Array[RID] = []  ## the car's RID, kept out of the wall ray
@@ -581,6 +583,14 @@ func start_finish_orbit() -> void:
 	var left := bearing - PI * 0.5
 	var open_right := _finish_clearance(right) >= _finish_clearance(left)
 	_finish_mid = right if open_right else left
+	_finish_sweep = FINISH_SWEEP
+	# The wall probe passes above the low vehicle boxes. Check both ends at chassis height.
+	var hub := target.global_position
+	for angle: float in [_finish_mid - FINISH_SWEEP, _finish_mid + FINISH_SWEEP]:
+		var lens := hub + Vector3(cos(angle), 0.0, sin(angle)) * orbit_radius_m
+		if not _cast(hub, lens, VEHICLE_MASK).is_empty():
+			_finish_sweep = deg_to_rad(8.0)
+			break
 	_orbit_angle = -PI * 0.5 if open_right else PI * 0.5
 	_orbit_limit = INF
 	mode = Mode.ORBIT
@@ -591,7 +601,7 @@ func _finish_clearance(mid: float) -> float:
 	var anchor := target.global_position + Vector3.UP * wall_ray_height_m
 	var reach := orbit_radius_m + absf(h_offset)
 	var clear := 0.0
-	for a: float in [mid - deg_to_rad(50.0), mid, mid + deg_to_rad(50.0)]:
+	for a: float in [mid - FINISH_SWEEP, mid, mid + FINISH_SWEEP]:
 		var hit := _cast(anchor, anchor + Vector3(cos(a), 0.0, sin(a)) * reach, wall_mask | TrackGuard.GUARD_LAYER | VEHICLE_MASK)
 		clear += reach if hit.is_empty() else anchor.distance_to(hit["position"])
 	return clear
@@ -961,7 +971,7 @@ func _orbit_pos(xf: Transform3D) -> Vector3:
 
 
 func _orbit_point(xf: Transform3D, radius: float) -> Vector3:
-	var angle := _orbit_angle if is_inf(_finish_mid) else _finish_mid + deg_to_rad(50.0) * sin(_orbit_angle)
+	var angle := _orbit_angle if is_inf(_finish_mid) else _finish_mid + _finish_sweep * sin(_orbit_angle)
 	var ring: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * radius
 	return xf.origin + ring + Vector3.UP * orbit_height_m
 
