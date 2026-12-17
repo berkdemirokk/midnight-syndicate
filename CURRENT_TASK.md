@@ -1,5 +1,5 @@
-CURRENT_TASK — Final 001 candidate on codex/se17-fix-16. Hold Apple upload and review until all checks pass.
+CURRENT_TASK — Verify the final Windows candidate on codex/se17-fix-16. Apple upload and review remain on hold pending all checks.
 ACCEPTANCE_CRITERIA — Keep all five cars, traffic, owned content, saves, Mobile and existing thresholds. One combined GitHub run. No store action.
-CHANGED_FILES — Replay exit, finish camera, player grid heading, patrol lenses, hairpin steering, kerb clearance, oncoming avoidance and gate queues. Aligned listing drafts in four languages.
-EVIDENCE — b12d70f0a CI 1739/1740 and career 85/85. Failed hairpin fixed locally. Jolt kerb contact frames 430 and 838 to 0, head-on 8 to 0. Traffic 29/29 and AI/pursuit 59/59. Focused Simit, Wharf, Harbour each 3 stars, zero stalls, resets, jumps or script errors.
-NEXT_TASK — Confirm one GitHub run on this revision, Windows EXE and sound evidence. Still need physical iPhone checks and updated public privacy policy.
+CHANGED_FILES — Roadblock now owns shared approach math for drivers, placement, traffic and telemetry. Standalone AI and network tools no longer load game singletons too soon. Finish orbit checks the chassis of nearby cars.
+EVIDENCE — a3967dbab EXE preserved v9 saves and awards across replay, retry and reload. Local loopback 22/22, AI and pursuit 13/13, camera 3/3 including a previously obstructed finish. Actual close on results 0 ObjectDB and 7 texture RIDs. A direct test harness quit bypassed audio shutdown.
+NEXT_TASK — Verify final SHA on GitHub once, separate Windows EXE and PCK, audio and 1080p capture. Check the two former stalls against career 002. Physical iPhone, public privacy and store validation remain.
