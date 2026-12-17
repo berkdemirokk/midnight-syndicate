@@ -150,7 +150,11 @@ func place(track: Track, s_new: float) -> void:
 	var fwd := Vector3(t.x, 0.0, t.z) * float(dir)
 	# A fixed lane can put the car through the kerb before its first steering tick.
 	var edges := track.get_kerb_span(s)
-	var start_lat := clampf(lat, edges.x + KERB_CLEAR_M, edges.y - KERB_CLEAR_M)
+	# Leave one car length to steer when spawning on a narrowing approach.
+	var ahead := track.get_kerb_span(s + float(dir) * BODY_SIZE.z)
+	var lo := maxf(edges.x, ahead.x) + KERB_CLEAR_M
+	var hi := minf(edges.y, ahead.y) - KERB_CLEAR_M
+	var start_lat := clampf(lat, lo, hi) if lo <= hi else clampf(lat, edges.x + KERB_CLEAR_M, edges.y - KERB_CLEAR_M)
 	global_transform = Transform3D(Basis.looking_at(fwd, Vector3.UP), c + right * start_lat)
 	speed = cruise
 	linear_velocity = fwd * cruise
@@ -172,7 +176,14 @@ func look_offset(track: Track) -> float:
 func drive(track: Track, delta: float, want: float, lat_target: float) -> void:
 	s = track.get_progress(global_position, s)
 	var c0: Vector3 = track.get_point_at(s)
-	_road_y = c0.y
+	# Pitch is locked. On a steep grade the uphill end of the level box
+	# reaches the tarmac before the centre does. Include the height servo's lag.
+	var half_length := BODY_SIZE.z * 0.5
+	var front_y := track.get_point_at(s + half_length).y
+	var rear_y := track.get_point_at(s - half_length).y
+	var rise := (front_y - rear_y) * float(dir) * speed / BODY_SIZE.z
+	var high_end := maxf(front_y, rear_y) + maxf(0.0, rise) / Y_GAIN
+	_road_y = maxf(c0.y, high_end - BODY_LIFT_M * 0.5)
 	var vy: float = clampf((_road_y - global_position.y) * Y_GAIN, -Y_MAX, Y_MAX)
 	var v: Vector3 = linear_velocity
 	_v_prev = v

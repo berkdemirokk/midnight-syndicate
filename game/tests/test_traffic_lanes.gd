@@ -47,15 +47,23 @@ func test_both_directions_aim_inside_the_approaching_kerb() -> void:
 
 
 func test_traffic_rounds_the_tight_yildirim_kerb_without_wedging() -> void:
-	var city := (load("res://world/istanbul_yildirim/istanbul_yildirim.tscn") as PackedScene).instantiate() as CityBuilder
+	await _drive_bend("res://world/istanbul_yildirim/istanbul_yildirim.tscn", 10.56, [1310.0, 1379.46], 1410.0)
+
+
+func test_traffic_clears_the_dolapdere_grade_before_the_pack_arrives() -> void:
+	await _drive_bend("res://world/istanbul_dolapdere/istanbul_dolapdere.tscn", 13.99, [678.14, 709.91], 757.0)
+
+
+func _drive_bend(path: String, cruise: float, starts: Array[float], finish: float) -> void:
+	var city := (load(path) as PackedScene).instantiate() as CityBuilder
 	add(city)
 	var ts := TrafficSystem.new()
 	ts.track = city
 	var c := TrafficCar.new()
 	add(c)
 	c.lat = ts._lane_lat(false)
-	c.cruise = 10.56
-	for start: float in [1310.0, 1379.46]:
+	c.cruise = cruise
+	for start: float in starts:
 		c.place(city, start)
 		var contacts := 0
 		for frame in 840:
@@ -63,9 +71,9 @@ func test_traffic_rounds_the_tight_yildirim_kerb_without_wedging() -> void:
 			await city.get_tree().physics_frame
 			if c.get_contact_count() > 0:
 				contacts += 1
-			if c.s >= 1410.0:
+			if c.s >= finish:
 				break
 		metric("kerb_contacts_from_%d" % start, contacts)
-		check(contacts == 0 and c.s >= 1410.0, "drive the bend without touching the kerb or needing a respawn")
+		check(contacts == 0 and c.s >= finish, "drive the bend without touching the kerb or needing a respawn")
 	ts.free()
 	await cleanup([c, city])
