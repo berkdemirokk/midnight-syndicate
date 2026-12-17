@@ -1,5 +1,5 @@
-CURRENT_TASK — Check the final Windows candidate on codex/se17-fix-16. No Apple submission before every blocker is closed.
-ACCEPTANCE_CRITERIA — Keep all five cars, traffic, owned content, saves, Mobile and existing thresholds. One combined GitHub run. No store action.
-CHANGED_FILES — Shared roadblock math, standalone AI diagnostics, low-car camera clearance and offline results braking. Kept player inputs, saves, ownership, traffic, mobile renderer and online authority intact.
-EVIDENCE — a3967dbab 1751/1751 CI. Network loopback 22/22, gate 13/13, camera 3/3 and results/retry 3/3. Same Galata staging 3.25s into results 103.41 to 0.02 km/h. 4f980a7be Windows stereo and save reload OK. Its two largest frame gaps also affected the system clock.
-NEXT_TASK — Check GitHub CI and all 73 Istanbul events once on final HEAD. Verify EXE+PCK, frame pacing, video and replay reload. Keep 7 engine texture RIDs separate from ObjectDB. Physical iPhone, published privacy and store validation pending.
+CURRENT_TASK — Verify the combined codex/se17-fix-16 candidate. No Apple upload or review until every release blocker is closed.
+ACCEPTANCE_CRITERIA — Keep all five cars, traffic density, collision geometry, ownership, saves, Mobile and existing thresholds. Use the normal push runs once.
+CHANGED_FILES — 0cfd289df keeps traffic clear of rising pavement and narrowing spawns. Includes shared roadblock math, standalone drivers, finish camera and automatic throttle release.
+EVIDENCE — a3967dbab 1751/1751 CI, 73/73 Istanbul, 12/12 dev. Dolapdere isolated before/after 4→0 stuck, 1→0 reset, 1→1 traffic hits. Traffic tests 21/21. 78a2d8082 Windows replay/retry/reload, stereo clip and 1080p High 60 FPS p99 17.82 ms. Evidence in ../Final001.
+NEXT_TASK — Check final CI and career, especially Bogaz (9 stuck in the previous career, 0 isolated) and Dolapdere. Verify final EXE+PCK. Physical iPhone, StoreKit and public privacy still required. Separate seven engine texture RIDs from ObjectDB.
