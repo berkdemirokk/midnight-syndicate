@@ -62,13 +62,26 @@ func test_roadside_counts_and_clearance() -> void:
 			continue
 		var mmis: Array[MultiMeshInstance3D] = []
 		var shadow_free: bool = true
+		var dressed_post := false
 		for n: Node in root.get_children():
 			var mmi: MultiMeshInstance3D = n as MultiMeshInstance3D
 			if mmi == null:
 				continue
 			mmis.append(mmi)
+			if not dressed_post and String(mmi.name).begins_with("rs_bollard_"):
+				# BogazDressing replaces the kit on both kerbs with cast iron.
+				if key == "bogaz":
+					var iron := mmi.material_override as ShaderMaterial
+					dressed_post = iron != null and iron.shader != null and iron.shader.code == BogazDressing.IRON_SHADER
+				else:
+					var mesh := mmi.multimesh.mesh
+					for surface in mesh.get_surface_count():
+						var mat := mesh.surface_get_material(surface) as ShaderMaterial
+						if mat != null and mat == city._kit_shader_material("bollard"):
+							dressed_post = mat.get_shader_parameter("stone") is Texture2D
 			shadow_free = shadow_free and mmi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		check(shadow_free, "%s: no roadside shadow casters" % key)
+		check(b == 0 or dressed_post, "%s: posts use the district material" % key)
 		var centres: Array[Vector3] = []  # group centre from emit's meta: a headless run keeps no MultiMesh data
 		for mmi: MultiMeshInstance3D in mmis:
 			centres.append(city.global_transform * (mmi.get_meta("centre", Vector3.ZERO) as Vector3))

@@ -69,10 +69,12 @@ void fragment() {
 			room_uv = vec2(hit.x / size.x, hit.y / size.y);
 			off = OFF_BACK;
 		} else if (th == ty) {
-			room_uv = vec2(hit.x / size.x, hit.z / room_depth_m);
+			// Blender's upward camera looks toward the entrance at the top of its image.
+			room_uv = vec2(hit.x / size.x, r.y > 0.0 ? 1.0 - depth01 : depth01);
 			off = r.y > 0.0 ? OFF_CEIL : OFF_FLOOR;
 		} else {
-			room_uv = vec2(hit.z / room_depth_m, hit.y / size.y);
+			// Camera rotated -90 degrees about Y. Image X is height and Y is depth.
+			room_uv = vec2(hit.y / size.y, depth01);
 			off = OFF_SIDE;
 		}
 	} else {
@@ -82,7 +84,7 @@ void fragment() {
 	// One room per window: a hash of the window's bottom-left corner mirrors the room, so neighbours differ.
 	vec3 edge = world_pos - t * p.x - vec3(0.0, p.y, 0.0);
 	float h = hash_w(floor(edge * 2.0));
-	if (h > 0.5) {
+	if (h > 0.5 && off != OFF_SIDE) {
 		room_uv.x = 1.0 - room_uv.x;
 	}
 	// Face tile in y-down atlas UV. Each 256 px tile holds the 240 px face inside an 8 px gutter of repeated edge pixels

@@ -9,7 +9,7 @@ const MASLAK_TRACK: String = "res://world/istanbul_maslak/istanbul_maslak.tscn"
 const AI_COUNT: int = 2
 const RACE_LIMIT_S: float = 240.0
 const HZ: float = 60.0
-const REVERSE_IDS: Array[String] = ["neon_strip_circuit", "overpass_duel", "wharf_duel", "wharf_endurance", "bogaz_circuit", "bogaz_duel", "bogaz_night_duel", "maslak_duel", "maslak_elite", "maslak_rush"]
+const REVERSE_IDS: Array[String] = ["overpass_duel", "wharf_duel", "wharf_endurance", "bogaz_circuit", "bogaz_duel", "bogaz_night_duel", "maslak_duel", "maslak_elite", "maslak_rush"]
 
 var _results: Array[Dictionary] = []
 var _finished_events: int = 0
@@ -95,9 +95,9 @@ func test_reverse_names_in_both_languages() -> void:
 		var key: String = EventCatalog.name_key(id)
 		check(key == "event.%s.reverse.name" % id, "reverse name key for " + id)
 		Settings.set_language("tr")
-		check(I18n.t(key).begins_with("Ters Yön"), "Turkish reverse name for " + id)
+		check(I18n.t(key).begins_with("Ters: "), "Turkish reverse name for " + id)  # was "Ters Yön", shortened 2026-12-14 (UX-07: card names fit a phone)
 		Settings.set_language("en")
-		check(I18n.t(key).begins_with("Reverse"), "English reverse name for " + id)
+		check(I18n.t(key).begins_with("Rev. "), "English reverse name for " + id)  # was "Reverse"
 	check(EventCatalog.name_key("wharf_sprint") == "event.wharf_sprint.name", "forward names unchanged")
 	Settings.set_language(saved)
 

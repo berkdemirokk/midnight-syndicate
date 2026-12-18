@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Reduced motion: blur taps by preset and level; OFF leaves no blur, no speed shake and no nitro kick (gain 0).
+## Reduced motion: blur taps by preset and level; OFF leaves no blur, no push-back and no nitro kick (gain 0).
 
 
 func test_blur_taps_and_motion_gain() -> void:
@@ -8,8 +8,8 @@ func test_blur_taps_and_motion_gain() -> void:
 	for preset: String in ["low", "medium", "high"]:
 		check(PostFx.blur_taps_for(preset, "off") == 0, "no blur on %s with reduced motion off" % preset)
 		check(PostFx.blur_taps_for(preset, "low") <= 3, "at most 3 taps on %s with reduced motion low" % preset)
-	check(PostFx.blur_taps_for("medium", "high") > 0, "Medium keeps the nitro blur")
-	check(ChaseCamera.motion_gain("off") == 0.0, "off gives zero shake and kick gain")
+	check(PostFx.blur_taps_for("medium", "high") == 0, "no blur taps since 2026-12-15, nitro included")
+	check(ChaseCamera.motion_gain("off") == 0.0, "off gives zero kick gain")
 	check(ChaseCamera.motion_gain("low") == 0.5, "low gives half gain")
 	check(ChaseCamera.motion_gain("high") == 1.0, "high gives full gain")
 
@@ -35,7 +35,7 @@ func test_off_gives_zero_blur_and_high_keeps_it() -> void:
 	fx.set_speed(300.0, false)
 	await frames(60)
 	check(fx.get_blur() == 0.0, "high must not bring the removed speed blur back, got %.2f" % fx.get_blur())
-	check(int(mat.get_shader_parameter("blur_taps")) > 0, "high on the High preset keeps taps for the nitro blur")
+	check(int(mat.get_shader_parameter("blur_taps")) == 0, "no blur taps on High either (2026-12-15)")
 	Settings.set_preset(prev_preset)
 	Settings.set_reduced_motion(prev_motion)
 	Settings.autosave = prev_autosave
@@ -43,7 +43,7 @@ func test_off_gives_zero_blur_and_high_keeps_it() -> void:
 
 
 ## Runs a ChaseCamera at speed_kmh with nitro on under a reduced_motion level.
-## Returns [largest speed-shake offset, settled FOV, base FOV for the speed] (the base FOV has no kick).
+## Returns [settled FOV, base FOV for the speed] (the base FOV has no kick).
 func _motion_probe(level: String, speed_kmh: float) -> Array:
 	Settings.set_reduced_motion(level)
 	var cam := ChaseCamera.new()
@@ -52,37 +52,56 @@ func _motion_probe(level: String, speed_kmh: float) -> Array:
 	car.speed_kmh = speed_kmh
 	car.nitro_active = true
 	cam.target = car  # set after add(): snap() in _ready would read a car that is not in the tree
-	var shake: float = 0.0
-	for i: int in 12:
-		cam._shake_clock += 0.0137
-		shake = maxf(shake, cam._speed_shake_offset(Basis.IDENTITY).length())
 	for i: int in 120:
 		cam._update_lens(1.0 / 60.0)
-	var result: Array = [shake, cam.fov, cam.compute_base_fov()]
+	var result: Array = [cam.fov, cam.compute_base_fov()]
 	cam.target = null
 	car.free()
 	await cleanup([cam])
 	return result
 
 
-func test_reduced_motion_gates_speed_shake_and_nitro_kick() -> void:
+func test_no_nitro_kick_on_any_motion_level() -> void:
 	var prev_motion: String = Settings.reduced_motion
-	var prev_shake: float = Settings.camera_shake
 	var prev_autosave: bool = Settings.autosave
 	Settings.autosave = false
-	Settings.set_camera_shake(0.6)
-	var off_shake: Array = await _motion_probe("off", 280.0)
-	var low_shake: Array = await _motion_probe("low", 280.0)
-	var high_shake: Array = await _motion_probe("high", 280.0)
-	check(off_shake[0] == 0.0, "OFF must give zero speed shake, got %.5f" % off_shake[0])
-	check(high_shake[0] > 0.001, "HIGH must keep the speed shake, got %.5f" % high_shake[0])
-	check(low_shake[0] > 0.0 and low_shake[0] < high_shake[0], "LOW shake must be between 0 and HIGH")
-	var off_fov: Array = await _motion_probe("off", 100.0)
-	var high_fov: Array = await _motion_probe("high", 100.0)
-	check(absf(off_fov[1] - off_fov[2]) < 0.05, "OFF must give no nitro kick: fov %.2f vs base %.2f" % [off_fov[1], off_fov[2]])
-	check(high_fov[1] - high_fov[2] > 1.0, "HIGH must keep the nitro kick: fov %.2f vs base %.2f" % [high_fov[1], high_fov[2]])
+	for level: String in ["off", "low", "high"]:
+		var lens: Array = await _motion_probe(level, 100.0)
+		check(absf(lens[0] - lens[1]) < 0.05, "%s: one lens, also with nitro (2026-12-15): fov %.2f vs base %.2f" % [level, lens[0], lens[1]])
 	Settings.set_reduced_motion(prev_motion)
-	Settings.set_camera_shake(prev_shake)
+	Settings.autosave = prev_autosave
+
+
+## Corner lead and hit kick: gone with reduced motion off, leaning into the corner otherwise, and the kick dies within 1 s.
+func test_corner_lead_and_hit_kick_follow_reduced_motion() -> void:
+	var prev_motion: String = Settings.reduced_motion
+	var prev_autosave: bool = Settings.autosave
+	Settings.autosave = false
+	var results: Array = []
+	for level: String in ["off", "high"]:
+		Settings.set_reduced_motion(level)
+		var cam := ChaseCamera.new()
+		add(cam)
+		var car := add(ArcadeCar.new()) as ArcadeCar  # in the tree: the camera reads its interpolated transform
+		car.speed_kmh = 100.0
+		cam.target = car  # set after add(), like _motion_probe
+		cam.snap()
+		var base: Vector3 = cam._look_point(Transform3D.IDENTITY)
+		car.steer_angle_rad = 0.35  # positive = right
+		cam._on_car_hit(20000.0, Vector3.ZERO)
+		for i: int in 30:
+			cam._update_feel(1.0 / 60.0)
+		var right: Vector3 = cam._dir.cross(Vector3.UP)
+		results.append([cam.kick_back_m, (cam._look_point(Transform3D.IDENTITY) - base).dot(right)])
+		for i: int in 60:
+			cam._update_feel(1.0 / 60.0)
+		results.append(cam.hit_kick)
+		cam.target = null
+		await cleanup([cam, car])
+	check(absf(results[0][0]) < 0.01 and absf(results[0][1]) < 0.01, "OFF must give no hit kick and no corner lead: %s" % [results[0]])
+	check(results[2][1] > 0.02, "high motion must lead the look point to the right on a right steer: %s" % [results[2]])
+	check(results[3] < 0.05, "hit kick must decay below 0.05 within 1 s, got %.3f" % results[3])
+	Settings.set_reduced_motion(prev_motion)
 	Settings.autosave = prev_autosave
 
 

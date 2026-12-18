@@ -20,7 +20,7 @@ const VISTAS: Array = [  # the start straight (s 0) has the 3D vista of yildirim
 	[820.0, "prop_skyline_asia_hills.glb", 760.0, 30.0, 8.0, 1.7],
 ]
 ## Window glow of the skyline cards by time of day: the card windows were lost in the fog at night.
-const VISTA_GLOW: Dictionary = {"night": 3.0, "sunset": 1.6}
+const VISTA_GLOW: Dictionary = {"night": 3.0, "sunset": 0.5}
 const VISTA_NEAR_M: float = 260.0  ## hidden nearer than this: a flat card reads as a card up close
 const VISTA_FAR_M: float = 1400.0
 const CAFE: String = "res://assets/world/yildirim/props/cafe_set_yd.glb"  ## CC0 Poly Haven set decimated 3k -> 1.1k (decimate_cafe.py)
@@ -31,6 +31,7 @@ const CAFE_FROM_FACADE_M: Array[float] = [2.1, 2.8]  ## the building collider bo
 const CAFE_CLEAR_M: float = 0.45
 const CAFE_RANGE_M: Array[float] = [80.0, 25.0]  ## High/Medium, Low; the 1.1k set lets the hero terraces at s 84-110 show from the 10 s race view (s 52)
 const BOLLARD_STEP_M: float = 1.8
+const LAMP_TREE_CLEAR_M: float = 2.2  ## a tree this near a street lamp grows round its head (yildirim day: the lamp stood inside the crown)
 ## Seated cafe guests (High only): the vinish casual-people figures posed sitting (prepare_seated.py), origin under the
 ## hips, facing -Z. The cafe set has a chair at local z +-SEAT_Z_M facing the table.
 const SEATED: PackedStringArray = ["flannel", "hoodie", "denim_jacket", "puffer"]
@@ -46,7 +47,7 @@ const UPLIGHTS: int = 9  ## all warm OmniLights of this node: tree uplights and 
 const STREET_S: Array[float] = [30.0, 380.0]
 const STREET_TREE_STEP_M: float = 30.0  ## 17 m made a closed tunnel of crowns over the start straight
 const STREET_TREE_SCALE: float = 0.45  ## smaller than the terrace tree: the race camera sits low and the 0.6 crowns hid the facades
-const TREE_ROAD_M: float = 0.6  ## trunk at least this far outside the drivable edge; the crown may overhang the road
+const TREE_ROAD_M: float = 1.0  ## trunk at least this far outside the real kerb (track.get_kerb_span); the crown may overhang the road
 const TREE_UPLIGHT_EVERY: int = 2
 const HERO_S: Array[float] = [84.0, 98.0, 110.0]  ## terrace centres on the start straight, right, left, right: at 10 s the car is near s 52
 ## People: the Taksim crowd impostor cards (standing frames only) by the terraces and at the shop fronts of the start straight.
@@ -63,12 +64,14 @@ const PENNANT_STEP_M: float = 0.55
 ## Street props built in code (one mesh, yd_props.gdshader): laundry lines high across the street, a corner bufe with a
 ## lit drinks fridge, a stone cesme fountain beside the right hero terrace, warm bakery windows on the facades.
 const PROPS_SHADER: String = "res://world/istanbul_yildirim/yd_props.gdshader"
-const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 1.1, "day": 0.35}
+const PROPS_GLOW: Dictionary = {"night": 2.0, "sunset": 0.5, "day": 0.35}
 ## warm tree uplights and terrace spills per hour: at noon (2026-12-08 phone day frame) they lit the crowns orange as if at night
-const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.6, "day": 0.0}
+const TREE_DAY_TINT: Color = Color(0.82, 0.74, 0.62)  ## the sunlit photo crowns read lime (as on Bogaz and Nisantasi): a dusty olive green; night keeps the photo
+const UPLIGHT_TOD: Dictionary = {"night": 1.0, "sunset": 0.12, "day": 0.0}
 const LAUNDRY_S: Array[float] = [104.0, 182.0, 246.0]
 const LAUNDRY_H_M: float = 9.8
-const CLOTH: Array[Color] = [Color(0.9, 0.9, 0.86), Color(0.45, 0.62, 0.8), Color(0.75, 0.16, 0.14), Color(0.92, 0.78, 0.3), Color(0.86, 0.55, 0.62), Color(0.2, 0.25, 0.45)]
+const CLOTH: Array[Color] = [Color(0.72, 0.7, 0.66), Color(0.35, 0.5, 0.7), Color(0.7, 0.15, 0.13), Color(0.82, 0.62, 0.18), Color(0.75, 0.42, 0.5), Color(0.2, 0.25, 0.45)]  ## sRGB design colours, converted at use (the vertex colour is linear: 0.9 read as near white, R4-CIT-02 / V4-LIG-03)
+const CLOTH_TOD_K: Dictionary = {"day": 1.0, "sunset": 0.85, "night": 0.55}  ## the lamp-lit street doubles a sheet's light at night
 const BUFE_S: float = 86.0  ## search start: ahead of the car at 10 s (near s 70)
 const BUFE_NAME: String = "SEFA BÜFE"
 const BAKERIES: Array = [[72.0, 1.0, "FIRIN"], [88.0, -1.0, "ODUN FIRINI"], [158.0, 1.0, "FIRIN · PASTANE"]]  ## s, side (+1 right), sign
@@ -79,10 +82,12 @@ const FESTOON_COLOR := Color(1.0, 0.62, 0.28)
 const FESTOON_EVERY: int = 2  ## a bulb on every second pennant sample (1.1 m)
 const NIGHT_LIGHT: Dictionary = {"lamp_head": Color(1.0, 0.66, 0.34), "neon_fill": Color(1.0, 0.72, 0.42)}
 const NIGHT_POOL_TINT: Color = Color(1.0, 0.6, 0.3)
-const PENNANT_COLOURS: Array[Color] = [Color(0.78, 0.1, 0.1), Color(0.92, 0.9, 0.84), Color(0.95, 0.68, 0.12), Color(0.1, 0.42, 0.62), Color(0.2, 0.55, 0.3)]
+const PENNANT_COLOURS: Array[Color] = [Color(0.7, 0.1, 0.1), Color(0.7, 0.62, 0.48), Color(0.85, 0.6, 0.1), Color(0.12, 0.35, 0.6), Color(0.15, 0.5, 0.28)]  ## sRGB design colours (converted to the linear vertex colour at use); round 5: the old set (white 0.92, read as linear) blew out in the sun and under the festoon bulbs as pale cut-out cards
+const PENNANT_NIGHT_K: float = 0.73  ## albedo_color is sRGB: 0.73 is half the cloth light (linear 0.5); the amber festoon lights every flag at night
 
 var cafes: Array[Transform3D] = []
 var bollards: Array[Transform3D] = []
+var _lamps: Array[Vector2] = []  ## xz of the layout street lamps, read on the first tree
 var trees: Array[Transform3D] = []
 var vistas: Array[Node3D] = []
 var _lit_trees: Array[int] = []
@@ -93,6 +98,10 @@ var festoon_bulbs: int = 0
 const LOW_LAMP_SCALE: float = 0.55
 var props_built: Dictionary = {"laundry": 0, "bufe": 0, "cesme": 0, "bakery": 0}
 var _hero: Array = []  ## [terrace centre, right (road to facade), along] per hero terrace
+var cesme_at: Vector3 = Vector3.INF  ## the fountain's foot and the way its face looks (to the road), for the capture gate
+var cesme_face: Vector3 = Vector3.ZERO
+var _bufe_at: Vector3 = Vector3.INF  ## the kiosk has no collider, so _clear() does not see it: the cesme keeps CESME_BUFE_GAP_M off it
+const CESME_BUFE_GAP_M: float = 4.0
 var lamps_dimmed: int = 0
 var seated: int = 0  ## cafe guests placed (High only)
 var _done: bool = false
@@ -100,25 +109,41 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _physics_process(_delta: float) -> void:
+	if CityBuilder.build_pending(self):  # a spread build is still adding the colliders this reads
+		return
 	if _done:
 		return
 	_done = true
 	set_physics_process(false)
+	await _go()
+	CityBuilder.helper_end(self)  # the grid waits for this (CityBuilder.helpers_idle)
+
+
+func _go() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
+	# A spread load gives the frame back between the steps (helper_pause_physics); a plain one never suspends.
 	_vistas(track)
+	await CityBuilder.helper_pause_physics(self)
 	_street(track)
+	await CityBuilder.helper_pause_physics(self)
 	_terraces(track)
+	await CityBuilder.helper_pause_physics(self)
 	_people(track)
+	await CityBuilder.helper_pause_physics(self)
 	_bunting(track)
+	await CityBuilder.helper_pause_physics(self)
 	_props(track)
+	await CityBuilder.helper_pause_physics(self)
 	_build()
 	if String(track.get("time_of_day")) == "night":
 		_night_palette(track)
 
 
 func _vistas(track: Track) -> void:
+	if String(track.get("time_of_day")) == "day":
+		return  # the cards are night art (black hills, lit windows): under a noon sky they read as a night skyline; the 3D vista carries the day end
 	for v: Array in VISTAS:
 		var s: float = fposmod(float(v[0]) * track.length / 1615.436, track.length)
 		var p: Vector3 = track.get_point_at(s)
@@ -160,7 +185,6 @@ func _boost_glow(mi: MeshInstance3D, k: float) -> void:
 ## Start straight: a plane tree every STREET_TREE_STEP_M on both pavements (staggered), at the first clear spot from the
 ## kerb outward, and one hero terrace per side in the camera's view, with bollards on the kerb and a warm interior spill.
 func _street(track: Track) -> void:
-	var half: float = track.width * 0.5
 	var n: int = 0
 	var s: float = STREET_S[0]
 	while s <= STREET_S[1]:
@@ -168,11 +192,12 @@ func _street(track: Track) -> void:
 			var ss: float = fposmod(s + (0.0 if side > 0.0 else STREET_TREE_STEP_M * 0.5), track.length)
 			var p: Vector3 = track.get_point_at(ss)
 			var right: Vector3 = _flat_right(track, ss)
+			var half: float = _kerb_out(track, ss, side)
 			var off: float = half + TREE_ROAD_M + 0.1
 			while off <= half + 3.2:
 				var tp: Vector3 = p + right * side * off
 				var ty: float = _ground(tp, p.y)
-				if not is_nan(ty) and _off_road(track, tp, TREE_ROAD_M) and _clear(Vector3(tp.x, ty, tp.z), 0.35):
+				if not is_nan(ty) and _off_road(track, tp, TREE_ROAD_M) and _clear(Vector3(tp.x, ty, tp.z), 0.35) and _lamp_clear(track, tp):
 					trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * STREET_TREE_SCALE), Vector3(tp.x, ty, tp.z)))
 					if n % TREE_UPLIGHT_EVERY == 0:
 						_lit_trees.append(trees.size() - 1)
@@ -186,6 +211,7 @@ func _street(track: Track) -> void:
 		var p: Vector3 = track.get_point_at(ss)
 		var right: Vector3 = _flat_right(track, ss) * side
 		var along: Vector3 = Vector3.UP.cross(right)
+		var half: float = _kerb_out(track, ss, side)
 		var off: float = half + 6.0
 		while off >= half + 1.8:  # nearest the facade first: the terrace sits against the cafe front
 			var row: Array[Transform3D] = []
@@ -212,7 +238,6 @@ func _street(track: Track) -> void:
 
 ## Standing people: one or two beside every terrace set and, on the start straight, a loose line at the shop fronts.
 func _people(track: Track) -> void:
-	var half: float = track.width * 0.5
 	for c: Transform3D in cafes:
 		for k: int in _rng.randi_range(1, 2):
 			var off: Vector3 = Vector3(_rng.randf_range(-1.2, 1.2), 0.0, _rng.randf_range(-1.2, 1.2))
@@ -227,7 +252,7 @@ func _people(track: Track) -> void:
 			var ss: float = fposmod(s + _rng.randf_range(-1.5, 1.5), track.length)
 			var p: Vector3 = track.get_point_at(ss)
 			var right: Vector3 = _flat_right(track, ss) * side
-			var at: Vector3 = p + right * (half + _rng.randf_range(2.6, 3.6))
+			var at: Vector3 = p + right * (_kerb_out(track, ss, side) + _rng.randf_range(2.6, 3.6))
 			var face: Vector3 = (right if _rng.randf() < 0.6 else -right).rotated(Vector3.UP, _rng.randf_range(-0.7, 0.7))
 			_person(track, at, face)
 		s += SHOPFRONT_STEP_M
@@ -294,8 +319,10 @@ func _bunting(track: Track) -> void:
 				_quad(st, prev, q, Vector3.DOWN * 0.03, Color(0.12, 0.1, 0.09))
 				if i < n:
 					var w: float = PENNANT_STEP_M * 0.38
-					var col: Color = PENNANT_COLOURS[(i + int(b)) % PENNANT_COLOURS.size()]
-					_tri(st, q - along * w, q + along * w, q + Vector3.DOWN * 0.42, col)
+					var col: Color = PENNANT_COLOURS[(i + int(b)) % PENNANT_COLOURS.size()].srgb_to_linear()
+					var jit: float = fposmod(float(i) * 0.6180339 + b * 0.37, 1.0)  # each flag its own cloth shade, hang length and sway
+					col = col * (0.82 + 0.3 * jit)
+					_tri(st, q - along * w, q + along * w, q + Vector3.DOWN * (0.34 + 0.14 * jit) + along * (jit - 0.5) * 0.16, col)
 					if night and i % FESTOON_EVERY == 1:
 						bulbs.append(q + Vector3.DOWN * 0.08)
 			prev = q
@@ -309,6 +336,8 @@ func _bunting(track: Track) -> void:
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = 0.85
+	if night:
+		m.albedo_color = Color(PENNANT_NIGHT_K, PENNANT_NIGHT_K, PENNANT_NIGHT_K)
 	var mi := MeshInstance3D.new()
 	mi.name = "bunting"
 	mi.mesh = mesh
@@ -365,9 +394,7 @@ func _props(track: Track) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_laundry(st, track)
-	_bufe(st, track)
-	_cesme(st, track)
-	_bakeries(st, track)
+	# release: the kiosk, the fountain and the bakery fronts are flat-colour boxes that read as placeholders (red team CG3)
 	var mesh: ArrayMesh = st.commit()
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
@@ -413,7 +440,7 @@ func _laundry(st: SurfaceTool, track: Track) -> void:
 		while x < span:
 			var step: float = minf(0.5, span - x)
 			var q: Vector3 = (a as Vector3).lerp(e, (x + step) / span) + Vector3.DOWN * 0.7 * 4.0 * ((x + step) / span) * (1.0 - (x + step) / span)
-			YdMesh.quad(st, prev, q, q + Vector3.DOWN * 0.025, prev + Vector3.DOWN * 0.025, fwd, Color(0.85, 0.85, 0.82))
+			YdMesh.quad(st, prev, q, q + Vector3.DOWN * 0.025, prev + Vector3.DOWN * 0.025, fwd, Color(0.6, 0.6, 0.57).srgb_to_linear() * float(CLOTH_TOD_K.get(String(track.get("time_of_day")), 1.0)))
 			prev = q
 			x += step
 		x = _rng.randf_range(0.8, 1.6)
@@ -422,7 +449,8 @@ func _laundry(st: SurfaceTool, track: Track) -> void:
 			var h: float = _rng.randf_range(0.5, 1.1)
 			var u: float = x / span
 			var top: Vector3 = (a as Vector3).lerp(e, u) + Vector3.DOWN * 0.7 * 4.0 * u * (1.0 - u)
-			var col: Color = CLOTH[_rng.randi() % CLOTH.size()]
+			var col: Color = CLOTH[_rng.randi() % CLOTH.size()].srgb_to_linear() * float(CLOTH_TOD_K.get(String(track.get("time_of_day")), 1.0))
+			col.a = 1.0
 			YdMesh.quad(st, top, top + along * w, top + along * w + Vector3.DOWN * h, top + Vector3.DOWN * h, fwd, col)
 			x += w + _rng.randf_range(0.15, 0.9)
 		props_built["laundry"] += 1
@@ -442,6 +470,7 @@ func _bufe(st: SurfaceTool, track: Track) -> void:
 				var gy: float = _ground(c, p.y)
 				if not is_nan(gy) and _off_road(track, c, 1.1) and _clear(Vector3(c.x, gy, c.z), 0.45) 						and _clear(Vector3(c.x, gy, c.z) + along * 0.8, 0.4) and _clear(Vector3(c.x, gy, c.z) - along * 0.8, 0.4):
 					c.y = gy
+					_bufe_at = c
 					_kiosk(st, c, along, right)
 					props_built["bufe"] = 1
 					return
@@ -474,8 +503,10 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 	var h: Array = _hero[0]
 	var right: Vector3 = h[1]
 	var along: Vector3 = h[2]
-	for k: float in [4.0, -4.0, 4.8, -4.8, 5.6, -5.6, 6.4, -6.4, 7.2, -7.2, 8.0, -8.0]:
+	for k: float in [4.0, -4.0, 4.8, -4.8, 5.6, -5.6, 6.4, -6.4, 7.2, -7.2, 8.0, -8.0, 9.0, -9.0, 10.0, -10.0, 11.0, -11.0]:
 		var c: Vector3 = (h[0] as Vector3) + along * k
+		if Vector2(c.x - _bufe_at.x, c.z - _bufe_at.z).length() < CESME_BUFE_GAP_M:
+			continue  # districts-art 2026-12-10: the Low night frame showed the fountain buried in the kiosk
 		var gy: float = _ground(c, c.y)
 		if is_nan(gy) or not _off_road(track, c, 1.0) or not _clear(Vector3(c.x, gy, c.z), 0.45):
 			continue
@@ -483,7 +514,7 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 		var stone := Color(0.74, 0.7, 0.62)
 		var up := Vector3.UP
 		var back: Vector3 = c + right * 0.55
-		YdMesh.box(st, back, along, right, 2.4, 0.6, 2.8, stone)
+		YdMesh.box(st, back, along, right, 2.4, 0.6, 2.8, stone, 0.16)  # floodlit stone: reads warm between the lamp pools
 		var face: Vector3 = back - right * 0.31
 		YdMesh.quad(st, face - along * 0.55 + up * 0.7, face + along * 0.55 + up * 0.7, face + along * 0.55 + up * 2.0, face - along * 0.55 + up * 2.0, -right, Color(0.3, 0.28, 0.25))
 		for i: int in 6:  # the pointed arch over the niche
@@ -494,13 +525,15 @@ func _cesme(st: SurfaceTool, track: Track) -> void:
 		YdMesh.quad(st, face - along * 0.5 + up * 2.5, face + along * 0.5 + up * 2.5, face + along * 0.5 + up * 2.72, face - along * 0.5 + up * 2.72, -right, Color(0.86, 0.82, 0.72))
 		YdMesh.box(st, back + up * 2.8, along, right, 2.8, 0.85, 0.22, stone.darkened(0.1))
 		YdMesh.hip_roof(st, back + up * 3.02, along, right, 2.8, 0.85, 0.35, Color(0.45, 0.47, 0.5))
-		YdMesh.box(st, c - right * 0.15, along, right, 1.7, 0.65, 0.5, stone.darkened(0.15))
+		YdMesh.box(st, c - right * 0.15, along, right, 1.7, 0.65, 0.5, stone.darkened(0.15), 0.1)
 		YdMesh.box(st, face - right * 0.12 + up * 1.05, along, right, 0.08, 0.25, 0.08, Color(0.7, 0.55, 0.25))
 		for m: float in [-1.8, -0.6, 0.6, 1.8]:
 			var b: Vector3 = c - right * 1.5 + along * m
 			var by: float = _ground(b, c.y)
 			if not is_nan(by) and _off_road(track, b, 0.4):
 				bollards.append(Transform3D(Basis(), Vector3(b.x, by, b.z)))
+		cesme_at = c
+		cesme_face = -right
 		props_built["cesme"] = 1
 		return
 
@@ -636,10 +669,11 @@ func _terraces(track: Track) -> void:
 		if n % 2 == 1:
 			var tp: Vector3 = sign_at + out * 2.6 + along * 4.2
 			var ty: float = _ground(tp, road.y)
-			if not is_nan(ty) and _off_road(track, tp, TREE_CROWN_M) and _clear(Vector3(tp.x, ty, tp.z), 0.3):
+			if not is_nan(ty) and _off_road(track, tp, TREE_CROWN_M) and _clear(Vector3(tp.x, ty, tp.z), 0.3) and _lamp_clear(track, tp):
 				trees.append(Transform3D(Basis(Vector3.UP, _rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * TREE_SCALE), Vector3(tp.x, ty, tp.z)))
 		# stone bollards on the kerb line in front of the terrace
-		var kerb: float = dist - track.width * 0.5 - 0.45
+		var side_of: float = 1.0 if (sign_at - road).dot(_flat_right(track, s)) > 0.0 else -1.0
+		var kerb: float = dist - _kerb_out(track, s, side_of) - 0.45
 		if kerb < 3.2:
 			continue
 		var m: float = -3.6
@@ -651,6 +685,20 @@ func _terraces(track: Track) -> void:
 			m += BOLLARD_STEP_M
 
 
+## The terrace, cesme and shop-front rows each lay their own bollards: where two rows meet, a post stands twice 0.2-0.5 m apart.
+static func _one_per_spot(spots: Array[Transform3D]) -> Array[Transform3D]:
+	var kept: Array[Transform3D] = []
+	for t: Transform3D in spots:
+		var dup: bool = false
+		for k: Transform3D in kept:
+			if k.origin.distance_squared_to(t.origin) < 0.81:  # 0.9 m: the row step is 1.8 m
+				dup = true
+				break
+		if not dup:
+			kept.append(t)
+	return kept
+
+
 func _build() -> void:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var low: bool = Settings.get_preset_id() == "low"
@@ -658,7 +706,7 @@ func _build() -> void:
 	if low:
 		_dim_lamps()
 	_emit("cafe", StreetProps._mesh_of(CAFE), cafes, inv, end_m)
-	_emit("bollard", StreetProps._mesh_of(BOLLARD), bollards, inv, end_m)
+	_emit("bollard", StreetProps._mesh_of(BOLLARD), _one_per_spot(bollards), inv, end_m)
 	if Settings.get_preset_id() == "high":
 		_seated(inv, end_m)
 	_emit_people(inv, PEOPLE_RANGE_M[1] if low else PEOPLE_RANGE_M[0])
@@ -667,7 +715,9 @@ func _build() -> void:
 	var tree_data: Array[Color] = []
 	for i: int in trees.size():
 		tree_data.append(Color(0.5 * float(i % 2), 0.0, 0.0, 0.0))
-	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, 220.0, tree_data, null, true)
+	var tree_mat: ShaderMaterial = Greenery.tinted_photo_material("plane", TREE_DAY_TINT)
+	tree_mat.set_shader_parameter("translucency", 0.35)
+	_emit("trees", Greenery._photo_mesh("plane"), trees, inv, 220.0, tree_data, tree_mat, true)
 	var lights: int = 0
 	for i: int in _lit_trees:  # warm light washing up into the crown, as the concept's square tree
 		if i >= trees.size() or lights >= UPLIGHTS - _spills.size():
@@ -772,10 +822,19 @@ func _emit(tag: String, mesh: Mesh, xfs: Array[Transform3D], inv: Transform3D, e
 		add_child(mmi)
 
 
-## True when pos stands more than margin outside the drivable half width, measured to the nearest line sample.
+## Distance from the line to the real kerb on one side (track.get_kerb_span), not track.width * 0.5: the road is wider than the scene's width.
+func _kerb_out(track: Track, s: float, side: float) -> float:
+	var span: Vector2 = track.get_kerb_span(s)
+	return span.y if side > 0.0 else -span.x
+
+
+## True when pos stands more than margin outside the real kerb, measured to the nearest line sample.
 func _off_road(track: Track, pos: Vector3, margin: float) -> bool:
-	var c: Vector3 = track.get_point_at(track.get_progress(pos))
-	return Vector2(pos.x - c.x, pos.z - c.z).length() > track.width * 0.5 + margin
+	var s: float = track.get_progress(pos)
+	var c: Vector3 = track.get_point_at(s)
+	var lat: float = Vector3(pos.x - c.x, 0.0, pos.z - c.z).dot(_flat_right(track, s))
+	var span: Vector2 = track.get_kerb_span(s)
+	return lat > span.y + margin or lat < span.x - margin
 
 
 func _ground(pos: Vector3, ref_y: float) -> float:
@@ -786,6 +845,21 @@ func _ground(pos: Vector3, ref_y: float) -> float:
 		return NAN
 	var y: float = (hit["position"] as Vector3).y
 	return y if absf(y - ref_y) < 1.2 else NAN
+
+
+## False when a street lamp of the layout stands inside the crown a tree at pos would grow (the lamps have no collider to _clear against).
+func _lamp_clear(track: Track, pos: Vector3) -> bool:
+	if _lamps.is_empty():
+		var lay: Variant = JSON.parse_string(FileAccess.get_file_as_string(String(track.get(LAYOUT_KEY))))
+		for d: Dictionary in (lay as Dictionary).get("instances", []) if lay is Dictionary else []:
+			if String(d.get("category", "")) == "lamp":
+				var lp: Array = d["position"]
+				_lamps.append(Vector2(float(lp[0]), float(lp[2])))
+		_lamps.append(Vector2(INF, INF))  # a marker: the layout is read once, also when it holds no lamp
+	for l: Vector2 in _lamps:
+		if l.distance_to(Vector2(pos.x, pos.z)) < LAMP_TREE_CLEAR_M:
+			return false
+	return true
 
 
 func _clear(pos: Vector3, r: float) -> bool:

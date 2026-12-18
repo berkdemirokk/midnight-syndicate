@@ -60,7 +60,7 @@ func test_map_shows_real_district_state() -> void:
 	check(screen.get_status_text() == I18n.t("district.status.contested"), "district 1 is contested: " + screen.get_status_text())
 	check(screen.is_go_enabled(), "a contested district can be raced")
 	var texts: PackedStringArray = screen.get_detail_texts()
-	check(texts.has(I18n.t(DistrictCatalog.crew_key(1))) and texts.has(I18n.t(DistrictCatalog.leader_key(1))), "crew and leader are named")
+	check(texts.has(I18n.t("district.crew_led") % [I18n.t(DistrictCatalog.crew_key(1)), I18n.t(DistrictCatalog.leader_key(1))]), "crew and leader are named on one line: %s" % str(texts))
 	check(texts.has("0 / %d" % DistrictCatalog.qualifiers(1).size()), "qualification progress starts at zero: %s" % str(texts))
 	screen.select(2)
 	check(screen.get_status_text() == I18n.t("district.status.locked") and not screen.is_go_enabled(), "district 2 is locked and cannot be raced")

@@ -123,7 +123,7 @@ func test_event_select_phone_window_follows_selection() -> void:
 	for b: Button in rows:
 		if b.visible:
 			visible_n += 1
-	var want: int = mini(EventSelect.PHONE_WINDOW_ROWS, es.get_district_event_count())
+	var want: int = es.get_district_event_count()  # the district's cards scroll (2026-12-11), no window of four
 	check(visible_n == want, "phone shows %d rows, expected %d" % [visible_n, want])
 	var last: int = es.get_row_count() - 1
 	es.select(last)
@@ -142,12 +142,12 @@ func test_event_select_desktop_window_follows_selection() -> void:
 	var es: EventSelect = add(load(EVENTS).instantiate()) as EventSelect
 	await frames(3)
 	var rows: Array[Button] = es.get("_row_btns")
-	check(es.get_visible_row_count() == mini(EventSelect.DESKTOP_WINDOW_ROWS, es.get_district_event_count()), "desktop window bounds the district list")
+	check(es.get_visible_row_count() == es.get_district_event_count(), "desktop list holds the district's cards")
 	var last: int = es.get_row_count() - 1
 	es.select(last)
 	await frames(2)
 	check(rows[last].visible and not rows[0].visible, "desktop can reach final event")
-	check(es.get_visible_row_count() == mini(EventSelect.DESKTOP_WINDOW_ROWS, es.get_district_event_count()), "desktop window stays bounded at end")
+	check(es.get_visible_row_count() == es.get_district_event_count(), "desktop list holds the final district's cards")
 	es.select(0)
 	await frames(2)
 	check(rows[0].visible and not rows[last].visible, "desktop window returns to top")
@@ -224,6 +224,29 @@ func test_hud_frame_scales_on_phone_and_stays_inside_screen() -> void:
 	_end()
 
 
+## Between the loading screen and the first lamp the gauges stay away; GO brings them.
+func test_hud_waits_for_the_countdown() -> void:
+	_begin(false)
+	var race = load(MOCK_RACE).new()
+	var car := ArcadeCar.new()
+	race.rivals.append(car)
+	var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+	await frames(2)
+	hud.bind(car, race, null)
+	await frames(2)
+	var normal: int = hud.draw_count()
+	hud.wait_for_countdown()
+	await frames(2)
+	check(hud.draw_count() < normal, "gauges on screen before the countdown (%d draws, %d in the race)" % [hud.draw_count(), normal])
+	race.countdown_tick.emit(0)
+	await frames(2)
+	check(hud.get("_intro") == false, "GO did not bring the gauges")
+	race.free()
+	car.free()
+	await cleanup([hud])
+	_end()
+
+
 ## The countdown is a start gantry now: one lamp per second over a rule that fills with them, GO green with a
 ## burst, then the whole thing fades. The race HUD steps aside for it and comes back at GO.
 func test_countdown_gantry_lights_rule_and_go() -> void:
@@ -262,6 +285,40 @@ func test_countdown_gantry_lights_rule_and_go() -> void:
 	await frames(int((RaceHUD.COUNTDOWN_HOLD_S + RaceHUD.COUNTDOWN_FADE_S) * 60.0) + 6)
 	check(hud.get("_cd_active") == false, "the countdown ends after its fade")
 	check(hud.get_readout().get("countdown_visible", true) == false, "the countdown readout is cleared")
+	race.free()
+	car.free()
+	await cleanup([hud])
+	_end()
+
+
+## The go word keeps to the middle of the frame in every language: "BAŞLA" at the digits' size covered the standings.
+func test_go_word_stays_off_the_standings() -> void:
+	for phone: bool in [false, true]:
+		await _check_launch_text(phone)
+
+
+func _check_launch_text(phone: bool) -> void:
+	_begin(phone)
+	var race = load(MOCK_RACE).new()
+	var car := ArcadeCar.new()
+	race.rivals.append(car)
+	var hud: RaceHUD = add(RaceHUD.new()) as RaceHUD
+	await frames(2)
+	hud.bind(car, race, null)
+	var text: HudText = hud.get("_countdown") as HudText
+	var frame_w: float = (hud.get("_frame") as Control).size.x
+	for l: String in ["tr", "en", "es", "ca"]:
+		Settings.set_language(l)
+		race.countdown_tick.emit(3)
+		check(text.scale <= RaceHUD.COUNTDOWN_BASE, "%s: first digit frame must clear the lamps" % l)
+		await frames(20)
+		check(is_equal_approx(text.scale, RaceHUD.COUNTDOWN_BASE), "%s: the digits keep their size (%.2f)" % [l, text.scale])
+		race.countdown_tick.emit(0)
+		for i: int in 20:
+			check(text.width() * text.scale <= frame_w * RaceHUD.COUNTDOWN_MAX_W + 1.0, "%s: GO covers standings on frame %d" % [l, i])
+			await frames(1)
+		var w: float = text.width() * text.scale
+		check(text.text == I18n.t("hud.go") and w <= frame_w * RaceHUD.COUNTDOWN_MAX_W + 1.0, "%s: '%s' is %.0f wide in a frame of %.0f" % [l, text.text, w, frame_w])
 	race.free()
 	car.free()
 	await cleanup([hud])

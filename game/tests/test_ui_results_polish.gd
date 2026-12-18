@@ -18,6 +18,29 @@ func test_paint_of_reads_hex_colour_and_falls_back() -> void:
 	check(ResultsScreen._paint_of({}) == MSTheme.MUTED, "missing paint uses the muted chip colour")
 
 
+func test_the_player_reads_you_until_the_profile_has_a_name() -> void:
+	var mine: String = GameState.DEFAULT_DRIVER_NAME
+	check(ResultsScreen.shown_name({"name": mine, "is_player": true}) == I18n.t("hud.you"), "the player's row reads like the race HUD")
+	check(ResultsScreen.shown_name({"name": "Deniz K", "is_player": true}) == "Deniz K", "a name the player chose stays")
+	check(ResultsScreen.shown_name({"name": mine, "is_player": false}) == mine, "a rival's name is never replaced")
+
+
+func test_repeat_race_shows_signed_gap_to_personal_record() -> void:
+	var screen: ResultsScreen = add((load(RESULTS) as PackedScene).instantiate()) as ResultsScreen
+	await frames(2)
+	var tag: HudText = screen.get("_best_tag")
+	screen.show_results(_rows(), {"new_best": true, "best_delta": -2.5})
+	check(tag.text == I18n.t("results.new_best") + "  -" + I18n.decimal(2.5, 2) + " s", "record margin")
+	screen.show_results(_rows(), {"best_delta": 61.2})
+	check(tag.text.ends_with(ResultsScreen.fmt_gap(61.2)), "missed record over a minute")
+	screen.show_results(_rows(), {"best_delta": 0.0})
+	check(tag.text != "" and not tag.text.contains("+"), "tie has its own caption")
+	for mode: String in [RaceConfig.MODE_DRIFT, RaceConfig.MODE_ELIMINATION]:
+		screen.show_results(_rows(), {"mode": mode, "best_delta": 1.0})
+		check(tag.text == "", "no race comparison in " + mode)
+	await cleanup([screen])
+
+
 func test_rows_carry_paint_and_new_best_tag() -> void:
 	var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen
 	add(screen)
@@ -56,10 +79,11 @@ func test_fade_restarts_and_footer_buttons_are_tall() -> void:
 
 ## D1 #13: the GAP column uses the race clock's precision and a unit, so "+3.200" no longer reads as a number.
 func test_gap_column_reads_as_seconds_and_fits() -> void:
-	check(ResultsScreen.fmt_gap(3.2) == "+3.20 s", "3.2 s gap reads '%s'" % ResultsScreen.fmt_gap(3.2))
-	check(ResultsScreen.fmt_gap(0.004) == "+0.00 s", "tiny gap reads '%s'" % ResultsScreen.fmt_gap(0.004))
-	check(ResultsScreen.fmt_gap(59.994) == "+59.99 s", "just under a minute reads '%s'" % ResultsScreen.fmt_gap(59.994))
-	check(ResultsScreen.fmt_gap(62.4) == "+1:02.40", "62.4 s gap reads '%s'" % ResultsScreen.fmt_gap(62.4))
+	check(ResultsScreen.fmt_gap(3.2, "en") == "+3.20 s", "3.2 s gap reads '%s'" % ResultsScreen.fmt_gap(3.2, "en"))
+	check(ResultsScreen.fmt_gap(3.2, "tr") == "+3,20 s" and ResultsScreen.fmt_gap(62.4, "tr") == "+1:02,40", "Turkish gaps use the decimal comma (R4-UI-02)")
+	check(ResultsScreen.fmt_gap(0.004, "en") == "+0.00 s", "tiny gap reads '%s'" % ResultsScreen.fmt_gap(0.004, "en"))
+	check(ResultsScreen.fmt_gap(59.994, "en") == "+59.99 s", "just under a minute reads '%s'" % ResultsScreen.fmt_gap(59.994, "en"))
+	check(ResultsScreen.fmt_gap(62.4, "en") == "+1:02.40", "62.4 s gap reads '%s'" % ResultsScreen.fmt_gap(62.4, "en"))
 	var rows: Array[Dictionary] = [
 		{"name": "A", "position": 1, "total_time": 70.0, "best_lap": 20.0},
 		{"name": "B", "position": 2, "total_time": 73.2, "best_lap": 21.0, "is_player": true},

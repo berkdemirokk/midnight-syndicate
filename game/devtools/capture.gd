@@ -125,6 +125,9 @@ func _run() -> void:
 	if _size != Vector2i.ZERO:
 		set_size(_size.x, _size.y)
 	Settings.autosave = false
+	# A capture renders under --fixed-fps (30 for the movie writer): the guard reads those 30 fps as heat and steps the
+	# tier down mid-recording ("Device is hot" on the results screen). Evidence is of the chosen preset, so it stays off.
+	Settings.thermal_guard = false
 	if _lang != "":
 		Settings.set_language(_lang)
 	if not Settings.set_preset(_preset):
@@ -345,4 +348,15 @@ func _finish(code: int) -> void:
 	print("[CAPTURE] scenario=%s shots=%d errors=%d exit=%d" % [scenario_name, _shots, _errors, code])
 	if not _lighting_valid:
 		print(UNLIT_WARNING)  # again at the end: people read the tail of a capture log
+	if code != EXIT_TIMEOUT:
+		# End race loops before the audio drain. Otherwise the engine and city
+		# bed can start new voices while the movie writer flushes its final frames.
+		if "--with-audio" in OS.get_cmdline_user_args():
+			for race in get_tree().root.find_children("*", "RaceScene", true, false):
+				race.process_mode = Node.PROCESS_MODE_DISABLED
+				for voice in race.find_children("*", "AudioStreamPlayer3D", true, false):
+					(voice as AudioStreamPlayer3D).stop()
+				for voice in race.find_children("*", "AudioStreamPlayer", true, false):
+					(voice as AudioStreamPlayer).stop()
+		await MusicPlayer.release_if_active()
 	get_tree().quit(code)

@@ -10,25 +10,29 @@ signal restore_finished(result: String, count: int)  ## "ok", "error"
 signal entitlements_changed
 
 const MOCK_ARG: String = "--iap-mock"
-## Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 ships free. With this false no build installs a store
-## backend, the shop button is never shown and buy() refuses, on iOS too. Entitlements already saved still apply.
-## Flip to true (and re-answer the App Privacy and store texts, docs/release/IAP_AUDIT.md) to bring purchases back.
-const PURCHASES_ENABLED: bool = false
+## Owner decision 2026-12-15: the game earns money with one-time purchases (free to download, no ads, no currency).
+## With this false no build installs a store backend, the shop button is never shown and buy() refuses, on iOS too;
+## entitlements already saved still apply. 1.0 up to build 61 shipped with it off.
+const PURCHASES_ENABLED: bool = true
 const POLL_S: float = 0.25
 ## A purchase sheet with no answer after this long frees the shop (an "error" result); a late answer still grants.
 const PURCHASE_TIMEOUT_MS: int = 180000
+const PRODUCT_TIMEOUT_MS: int = 30000
 
 var enabled: bool = PURCHASES_ENABLED  ## tests of the purchase flow switch it on for their own service instance
 var backend: IapBackend = null
 var status: String = "idle"  ## "idle", "loading", "ready", "error", "unavailable"
 var busy_sku: String = ""  ## the purchase sheet is open for this product
-var busy_since_ms: int = 0  ## Time.get_ticks_msec() when busy_sku was set
+var busy_since_ms: int = 0  ## Start time of the active purchase or restore
 var restoring: bool = false
 var last_error: String = ""
 var pending_skus: Array[String] = []  ## Ask to Buy: waiting for approval
 var _info: Dictionary = {}  ## sku -> {price, title, desc}
 var _poll_t: float = 0.0
 var _restored: int = 0
+var _restore_failed: bool = false
+var _awaiting_restore_end: bool = false
+var _products_since_ms: int = 0
 var _applying: bool = false
 
 
@@ -87,16 +91,26 @@ func pump() -> void:
 	if backend == null:
 		return
 	backend.poll()
-	if not busy_sku.is_empty() and Time.get_ticks_msec() - busy_since_ms > PURCHASE_TIMEOUT_MS:
-		var sku: String = busy_sku
-		busy_sku = ""
-		last_error = "timeout"
-		purchase_finished.emit(sku, "error")
 	while true:
 		var e: Dictionary = backend.pop_event()
 		if e.is_empty():
 			break
 		_on_event(e)
+	if status == "loading" and Time.get_ticks_msec() - _products_since_ms > PRODUCT_TIMEOUT_MS:
+		status = "error"
+		last_error = "timeout"
+		products_changed.emit()
+	if restoring and Time.get_ticks_msec() - busy_since_ms > PURCHASE_TIMEOUT_MS:
+		restoring = false
+		# StoreKit completion has no request id. Allow purchases, but never overlap two restores.
+		_awaiting_restore_end = true
+		last_error = "timeout"
+		restore_finished.emit("error", _restored)
+	if not busy_sku.is_empty() and Time.get_ticks_msec() - busy_since_ms > PURCHASE_TIMEOUT_MS:
+		var sku: String = busy_sku
+		busy_sku = ""
+		last_error = "timeout"
+		purchase_finished.emit(sku, "error")
 
 
 ## The shop button is shown only when a store exists on this build.
@@ -113,6 +127,8 @@ func refresh_products() -> void:
 		status = "unavailable"
 		return
 	status = "loading"
+	_products_since_ms = Time.get_ticks_msec()
+	_info.clear()
 	last_error = ""
 	if not backend.request_products(IapCatalog.store_ids()):
 		status = "error"
@@ -124,9 +140,29 @@ func price_text(sku: String) -> String:
 	return str((_info.get(sku, {}) as Dictionary).get("price", ""))
 
 
+func has_missing_products() -> bool:
+	for sku: String in IapCatalog.skus():
+		if not _info.has(sku):
+			return true
+	return false
+
+
+## A car-only pack can be exhausted through gameplay without purchasing its entitlement.
+func has_all_contents(sku: String) -> bool:
+	if is_owned(sku):
+		return true
+	var item: Dictionary = IapCatalog.def_of(sku)
+	if item.is_empty() or item["vip"] or not IapCatalog.paints_of(sku).is_empty():
+		return false
+	for car: String in IapCatalog.cars_of(sku):
+		if not GameState.has_car(car):
+			return false
+	return not IapCatalog.cars_of(sku).is_empty()
+
+
 func can_buy(sku: String) -> bool:
 	return enabled and backend != null and status == "ready" and busy_sku.is_empty() and not restoring \
-		and _info.has(sku) and not is_owned(sku) and not pending_skus.has(sku)
+		and _info.has(sku) and not has_all_contents(sku) and not pending_skus.has(sku)
 
 
 ## Starts the purchase sheet. The outcome arrives through purchase_finished.
@@ -142,10 +178,16 @@ func buy(sku: String) -> bool:
 	return true
 
 
+func can_restore() -> bool:
+	return enabled and backend != null and not restoring and not _awaiting_restore_end and busy_sku.is_empty()
+
+
 func restore() -> bool:
-	if backend == null or restoring or not busy_sku.is_empty():
+	if not can_restore():
 		return false
 	restoring = true
+	busy_since_ms = Time.get_ticks_msec()
+	_restore_failed = false
 	_restored = 0
 	if not backend.restore():
 		restoring = false
@@ -175,9 +217,8 @@ func extra_paints() -> Array[Color]:
 	return out
 
 
-## Owned products give their cars, but only once the career rep that normally opens each car is reached:
-## a pack never skips the rep gate, so nobody starts with a supercar. Idempotent: runs at start, after every
-## grant and whenever the profile changes (rep earned in a race).
+## Owned products put their cars in the garage at once: somebody who paid never waits for a rep gate.
+## Idempotent: runs at start, after every grant and whenever the profile changes.
 func reapply_entitlements() -> void:
 	if _applying:
 		return
@@ -186,33 +227,11 @@ func reapply_entitlements() -> void:
 	for sku: String in IapCatalog.PRODUCTS:
 		if is_owned(sku):
 			for car: Variant in IapCatalog.cars_of(sku):
-				if not CarCatalog.info(str(car)).is_empty() and GameState.get_rep() >= CarCatalog.rep_needed(str(car)) \
-						and GameState.own_car(str(car)):
+				if not CarCatalog.info(str(car)).is_empty() and GameState.own_car(str(car)):
 					changed = true
 	_applying = false
 	if changed:
 		entitlements_changed.emit()
-
-
-## True when an owned product holds this car and it is not in the garage yet (it waits for its rep gate).
-func is_reserved(car_id: String) -> bool:
-	if GameState.has_car(car_id):
-		return false
-	for sku: String in IapCatalog.PRODUCTS:
-		if is_owned(sku) and IapCatalog.cars_of(sku).has(car_id):
-			return true
-	return false
-
-
-## Cars of owned products still waiting for their rep: [{id, rep}] (owned but locked).
-func locked_cars() -> Array:
-	var out: Array = []
-	for sku: String in IapCatalog.PRODUCTS:
-		if is_owned(sku):
-			for car: Variant in IapCatalog.cars_of(sku):
-				if not GameState.has_car(str(car)) and GameState.get_rep() < CarCatalog.rep_needed(str(car)):
-					out.append({"id": str(car), "rep": CarCatalog.rep_needed(str(car))})
-	return out
 
 
 func _on_event(e: Dictionary) -> void:
@@ -234,8 +253,10 @@ func _on_products(e: Dictionary) -> void:
 	_info.clear()
 	for pid: Variant in (e.get("items", {}) as Dictionary):
 		var sku: String = IapCatalog.sku_of(str(pid))
-		if not sku.is_empty():
-			_info[sku] = (e["items"] as Dictionary)[pid]
+		var item: Dictionary = (e["items"] as Dictionary)[pid]
+		var price: Variant = item.get("price")
+		if IapCatalog.skus().has(sku) and price is String and not price.strip_edges().is_empty():
+			_info[sku] = item
 	status = "ready" if not _info.is_empty() else "error"
 	last_error = "" if status == "ready" else "no_products"
 	products_changed.emit()
@@ -255,6 +276,9 @@ func _on_purchase(e: Dictionary) -> void:
 		"ok":
 			pending_skus.erase(sku)
 			var fresh: bool = _grant(sku, str(e.get("transaction_id", "")))
+			if not fresh and not last_error.is_empty():
+				purchase_finished.emit(sku, "error")
+				return
 			backend.finish(pid)
 			purchase_finished.emit(sku, "ok" if fresh else "duplicate")
 		"pending":
@@ -276,14 +300,23 @@ func _on_restore(e: Dictionary) -> void:
 		if not sku.is_empty():
 			pending_skus.erase(sku)
 			var had: bool = is_owned(sku)
-			_grant(sku, str(e.get("transaction_id", "")))
-			if not had:
+			var fresh: bool = _grant(sku, str(e.get("transaction_id", "")))
+			if not fresh and not last_error.is_empty():
+				_restore_failed = true
+				return
+			if restoring and not had:
 				_restored += 1
 		backend.finish(pid)
 		return
+	if _awaiting_restore_end:
+		_awaiting_restore_end = false
+		products_changed.emit()  # refresh the restore button without reporting success after timeout
+		return
+	if not restoring:
+		return
 	restoring = false
 	if result == "completed":
-		restore_finished.emit("ok", _restored)
+		restore_finished.emit("error" if _restore_failed else "ok", _restored)
 	else:
 		last_error = str(e.get("error", ""))
 		restore_finished.emit("error", 0)
@@ -297,7 +330,11 @@ func _grant(sku: String, transaction_id: String) -> bool:
 	if IapCatalog.is_city_pack(sku) and transaction_id.strip_edges().is_empty():
 		last_error = "no_transaction"
 		return false
+	last_error = ""
 	var fresh: bool = GameState.iap_record(sku, transaction_id)
+	if not fresh and not (is_owned(sku) and GameState.iap_has_transaction(transaction_id)):
+		last_error = "save"
+		return false
 	reapply_entitlements()
 	if fresh:
 		entitlements_changed.emit()

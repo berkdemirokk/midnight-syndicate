@@ -79,3 +79,49 @@ func test_no_crash_on_the_grid_or_first_corner() -> void:
 	check(player_progress > MIN_PLAYER_PROGRESS, "player at %.1f %% of the lap after 10 s, want over %.0f %%" % [player_progress * 100.0, MIN_PLAYER_PROGRESS * 100.0])
 	GameState.open_profile(prev_profile_path)
 	await cleanup([scene])
+
+
+func test_player_launch_keeps_its_lane_across_the_start_line() -> void:
+	var old_preset := Settings.get_preset_id()
+	var old_mode := Settings.steering_mode
+	var old_auto := Settings.auto_accelerate
+	Settings.set_preset("high")
+	Settings.set_steering_mode("buttons")
+	Settings.set_auto_accelerate(true)
+	var cfg := EventCatalog.config_for("wharf_sprint")
+	cfg.car_scene = CarCatalog.scene_path("noctra_sable")
+	cfg.car_spec_path = CarCatalog.spec_path("noctra_sable")
+	cfg.autopilot = false
+	var scene := (load(SCENE) as PackedScene).instantiate() as RaceScene
+	scene.config = cfg
+	add(scene)
+	await _check_player_launch(scene, "launch")
+	scene.retry()
+	await _check_player_launch(scene, "restart")
+	await cleanup([scene])
+	Settings.set_auto_accelerate(old_auto)
+	Settings.set_steering_mode(old_mode)
+	Settings.set_preset(old_preset)
+
+
+func _check_player_launch(scene: RaceScene, tag: String) -> void:
+	var contacts: Array[StringName] = []
+	var start_lat := INF
+	var end_lat := INF
+	for tick in 60 * 15:
+		await frames(1)
+		if scene.race == null or scene.race.state != RaceManager.State.RACING:
+			continue
+		var car := scene.player
+		var track := scene.track
+		if is_inf(start_lat):
+			start_lat = track.get_lateral_offset(car.global_position)
+			car.body_entered.connect(func(body: Node) -> void: contacts.append(body.name))
+			check(scene._ambient.size() == TrafficSystem.COUNT_HIGH, "the complete traffic field must be present")
+		if track.get_progress(car.global_position) >= track.get_finish_s() + 15.0:
+			end_lat = track.get_lateral_offset(car.global_position)
+			break
+	if is_finite(end_lat):
+		metric(tag + "_lateral_change_m", end_lat - start_lat)
+	check(is_finite(end_lat) and absf(end_lat - start_lat) < 1.0, "straight launch drifted out of its grid column")
+	check(contacts.is_empty(), "player hit %s while crossing the start line" % str(contacts))

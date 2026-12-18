@@ -30,7 +30,8 @@ func _start() -> void:
 	if OS.get_cmdline_user_args().has("--nohold"):
 		d.grid_hold_m = 0.0
 	car.add_child(d)
-	var manager := RaceManager.new()
+	# Standalone scripts load before the autoloads used by RaceManager.
+	var manager: Node = load("res://race/race_manager.gd").new()
 	manager.total_laps = 2
 	root.add_child(manager)
 	var cars: Array[ArcadeCar] = [car]
@@ -40,7 +41,7 @@ func _start() -> void:
 	var ticks: int = 0
 	var max_lat: float = 0.0
 	var max_s: float = 0.0
-	while manager.state != RaceManager.State.FINISHED and ticks < MAX_TICKS:
+	while manager.state != manager.get_script().State.FINISHED and ticks < MAX_TICKS:
 		await physics_frame
 		ticks += 1
 		var s: float = track.get_progress(car.global_position)

@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.973,
+  "luma_min": 0.0,
+  "name": "hill_crest",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 101,
+    "draw_calls_min": 101,
+    "driver": "vulkan",
+    "fps": 699.244,
+    "frame_ms_avg": 1.43,
+    "frame_ms_p95": 1.521,
+    "frame_ms_p99": 1.569,
+    "frames": 60,
+    "objects": 101,
+    "os": "Windows",
+    "primitives": 154424,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 507.329,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/aaa-int/evidence/screens/bogaz_districts/hill_crest.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "bogaz_districts"
+}

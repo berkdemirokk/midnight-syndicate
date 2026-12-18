@@ -95,7 +95,7 @@ Her iki dil için (EN ve TR) metinleri `docs/store/APP_STORE_METADATA.md` dosyas
 | Description | "Description" / "Açıklama" |
 | Keywords | "Keywords" / "Anahtar kelimeler" |
 | Support URL | destek adresin |
-| Marketing URL | boş bırakılabilir |
+| Marketing URL | https://berkdemirokk.github.io/midnight-syndicate/ (15 Aralık 2026'da girildi) |
 | Version | `1.0` |
 | Copyright | `2026 <yasal ad>` |
 | What's New | ilk sürümde istenmez; isterse "What's new in 1.0" metni |

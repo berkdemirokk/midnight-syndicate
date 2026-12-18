@@ -1,7 +1,8 @@
 class_name PostFx
 extends CanvasLayer
 ## Finishing pass under the HUD (post_grade.gdshader): nitro-only radial blur, grade and vignette. Hidden on the Low preset.
-## set_speed(kmh, nitro) each frame; set_time_of_day(id) once per race.
+## set_speed(kmh, nitro) each frame; set_time_of_day(id) once per race. A track with its own split tone calls
+## set_track_tone; on Low that tone is carried by the race's environment instead (set_environment, _sync_low_tone).
 
 const LAYER: int = 2  ## under the speed lines (5) and the HUD
 const BLUR_RATE: float = 4.0  ## 1/s smoothing so the blur does not pop
@@ -13,8 +14,9 @@ const STREAK_RATE: float = 8.0  ## 1/s, nitro edge streaks fade in and out
 ## without nitro): a short edge blur on the boost, inside this existing pass (no extra screen copy). Cost estimate for a
 ## phone-class GPU, not measured: 3 taps over the outer ~70 % of a 2556x1179 frame is about 6M extra texel reads,
 ## roughly 0.3-0.6 ms, and only during the boost. Low has no PostFx at all.
-const BLUR_TAPS: Dictionary = {"low": 0, "medium": 3, "high": 4}
-const NITRO_ONLY_BLUR: float = 0.55  ## blur level while nitro burns at speed (the shader keeps the centre sharp)
+## 2026-12-15 (owner on the iPhone: "the sides cannot be made out"): no blur at all, nitro included. The taps stay 0 on every preset.
+const BLUR_TAPS: Dictionary = {"low": 0, "medium": 0, "high": 0}
+const NITRO_ONLY_BLUR: float = 0.0  ## (0.55 before 2026-12-15) blur level while nitro burns at speed (the shader keeps the centre sharp)
 const NITRO_BLUR_FROM_KMH: float = 40.0  ## a boost from a standstill blurs less, full from NITRO_BLUR_FULL_KMH
 const NITRO_BLUR_FULL_KMH: float = 140.0
 const STEADY_BLUR_MUL: float = 0.5  ## Steady camera style: half the nitro blur
@@ -22,8 +24,8 @@ const STEADY_BLUR_MUL: float = 0.5  ## Steady camera style: half the nitro blur
 ## nitro, so the eye is pulled to the road ahead. Medium/High only (the whole pass is hidden on Low).
 const VIG_FROM_KMH: float = 120.0
 const VIG_FULL_KMH: float = 260.0
-const VIG_SPEED_ADD: float = 0.14  ## added to the hour's vignette at VIG_FULL_KMH
-const VIG_NITRO_ADD: float = 0.06
+const VIG_SPEED_ADD: float = 0.04  ## (0.14 before 2026-12-15: dark sides at speed) added to the hour's vignette at VIG_FULL_KMH
+const VIG_NITRO_ADD: float = 0.02  ## (0.06 before 2026-12-15)
 const VIG_RATE: float = 3.0  ## 1/s smoothing
 
 var _rect: ColorRect = ColorRect.new()
@@ -36,6 +38,8 @@ var _taps: int = 5
 var _vig_base: float = 0.32  ## the hour's vignette (set_time_of_day)
 var _vig_add: float = 0.0  ## eased speed vignette
 var _vig_target: float = 0.0
+var _tone: Array = []  ## [shadow, highlight] while a track replaces the hour's split tone (set_track_tone)
+var _env: Environment = null  ## the race's environment (set_environment): carries the track tone on Low
 
 
 func _ready() -> void:
@@ -62,6 +66,7 @@ func _on_settings_changed(_section: String) -> void:
 	if _taps == 0:
 		_blur = 0.0
 		_burst = 0.0
+	_sync_low_tone()
 
 
 func _process(delta: float) -> void:
@@ -108,16 +113,69 @@ func get_blur() -> float:
 	return _blur
 
 
+## The race's environment, from RaceScene once per race.
+func set_environment(env: Environment) -> void:
+	if _env != null and _env != env:
+		_env.adjustment_color_correction = null
+	_env = env
+	_sync_low_tone()
+
+
+## A track's own split tone for the hour, in place of the hour's tints; saturation scales the hour's (BogazWaterfront).
+func set_track_tone(shadow: Vector3, highlight: Vector3, saturation: float) -> void:
+	var m: ShaderMaterial = _rect.material as ShaderMaterial
+	m.set_shader_parameter("track_shadow", shadow)
+	m.set_shader_parameter("track_highlight", highlight)
+	m.set_shader_parameter("track_saturation", saturation)
+	m.set_shader_parameter("track_tone", 1.0)
+	_tone = [shadow, highlight]
+	_sync_low_tone()
+
+
+## Back to the hour's own grade (the pass may outlive the track).
+func clear_track_tone() -> void:
+	var m: ShaderMaterial = _rect.material as ShaderMaterial
+	m.set_shader_parameter("track_tone", 0.0)
+	m.set_shader_parameter("track_saturation", 1.0)
+	_tone = []
+	_sync_low_tone()
+
+
+## Low hides this pass, and a track's split tone went with it: the Bogaz dusk and night lost their cool shade on the preset a
+## phone is most likely to run. On Low the tone goes into the environment's colour correction instead: one small table read
+## by the tonemap that runs anyway, so no screen copy and no extra pass. Only the track tone: the hour's own grade (contrast,
+## saturation, vignette) stays off on Low, whose exposure is tuned without it (TrackGrade low_exposure).
+func _sync_low_tone() -> void:
+	if _env == null:
+		return
+	var on: bool = not visible and not _tone.is_empty()
+	_env.adjustment_color_correction = tone_table(_tone[0], _tone[1]) if on else null
+	if on:
+		_env.adjustment_enabled = true  # the table is read only with adjustments on (a graded track has them on already)
+
+
+## A split tone as a 1D colour table for Environment.adjustment_color_correction: what post_grade.gdshader does with its
+## tints, per channel instead of by luma (the same on greys, close on the muted colours of a street).
+static func tone_table(shadow: Vector3, highlight: Vector3) -> ImageTexture:
+	var img := Image.create(256, 1, false, Image.FORMAT_RGBAH)
+	for i: int in 256:
+		var x: float = (float(i) + 0.5) / 256.0  # the value whose lookup lands on the centre of texel i
+		var t: Vector3 = shadow.lerp(highlight, smoothstep(0.05, 0.7, x))
+		img.set_pixel(i, 0, Color(x * t.x, x * t.y, x * t.z))
+	return ImageTexture.create_from_image(img)
+
+
 ## Grade per hour: richer and cooler at night, cleaner by day, warm at sunset.
 func set_time_of_day(tod_id: String) -> void:
 	var m: ShaderMaterial = _rect.material as ShaderMaterial
 	match tod_id:
 		"day":
-			_grade(m, 1.06, 1.05, Color(0.97, 0.99, 1.04), Color(1.02, 1.0, 0.97), 0.18)
+			_grade(m, 1.02, 1.05, Color(0.99, 1.0, 1.02), Color(1.02, 1.0, 0.97), 0.14)  # vignettes 0.18 / 0.26 / 0.28 before 2026-12-15
 		"sunset":
-			_grade(m, 1.1, 1.07, Color(0.95, 0.93, 1.06), Color(1.07, 1.0, 0.92), 0.26)
+			# Warm-neutral shadows: the cool 0.95/0.93/1.06 tint turned building-shaded asphalt navy on High (PostFx is hidden on Low, which stays grey).
+			_grade(m, 1.1, 1.07, Color(1.0, 0.98, 0.96), Color(1.07, 1.0, 0.92), 0.2)
 		_:
-			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.36)
+			_grade(m, 1.16, 1.1, Color(0.9, 0.95, 1.12), Color(1.05, 1.0, 0.95), 0.2)  # vignette 0.36 until 2026-12-14: the corners went black
 
 
 func _grade(m: ShaderMaterial, sat: float, con: float, shadows: Color, highlights: Color, vig: float) -> void:
@@ -127,3 +185,4 @@ func _grade(m: ShaderMaterial, sat: float, con: float, shadows: Color, highlight
 	m.set_shader_parameter("highlight_tint", highlights)
 	_vig_base = vig
 	m.set_shader_parameter("vignette", vig + _vig_add)
+

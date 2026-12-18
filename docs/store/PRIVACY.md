@@ -1,47 +1,52 @@
 # Privacy: App Privacy label, policy text and privacy manifest
 
-Status: DRAFT for owner approval. Nothing is published. The privacy policy must be hosted at a public URL by the owner (RELEASE_CHECKLIST.md step 30).
+[The public page](https://berkdemirokk.github.io/midnight-syndicate/privacy.html) still describes an offline game with a store. The replacement below is a draft for review. The four in-game summaries cover the store and optional multiplayer.
 
 ## 1. App Privacy "nutrition label" answers
 
-Answer for App Store Connect: **Data Not Collected**. Tracking: **No**.
+Recheck the privacy answers before submitting this build. The old offline-only answers predate multiplayer.
 
 Reasons, from the code as it stands (a code search, not a network capture):
 
-- The build includes local-network (LAN) multiplayer code in game/net/. It is off by default (game/net/net_config.gd:7 `ENABLED=false`) and only a developer command-line flag turns it on, so players cannot reach it in 1.0. Nothing contacts the internet: a search of game/ for HTTPRequest, HTTPClient, WebSocket, OS.shell_open and "analytics" found no internet calls in the game scripts or scenes.
-- No accounts, sign-in, ads or in-app purchases. Owner decision 2026-12-07 ("Ücretsiz, buton kalksın"): 1.0 is free with no in-app purchases; the store button is removed from all builds. IAP may return in a later version; then this text, the App Privacy label and the age rating are answered again.
+- Optional multiplayer uses ENet for peer-hosted races. Internet hosting also requests a router port via UPnP. See game/net/net_session.gd.
+- Support and privacy links open in the system browser.
+- StoreKit handles purchases. The local save records entitlements and recent transaction identifiers. Check the final privacy answers against the signed build.
 - Save and settings data stay on the device. game/core/game_state.gd and game/core/settings.gd write local files; they do not send anything.
-- Apple's "collect" means sending data off the device in a way the developer or a third party can access. Local-only save data is not collected under that definition.
+- The multiplayer flow still needs an iPhone network trace.
 
-Conditions for keeping this answer:
+Before submission
 
-- The owner must confirm it, because App Store Connect answers are the owner's responsibility (RELEASE_CHECKLIST.md step 31).
-- The answer changes if any of these are added later: a crash reporter, analytics or ad SDK, a cloud save, a leaderboard, a sign-in, or an in-app purchase. Re-answer the label before each such release.
-- The code search is not a device test. Confirm with a network trace on a real iPhone build once one exists (RELEASE_CHECKLIST.md step 23).
+- Review the public policy and App Store Connect answers against the current build, including purchases and multiplayer.
 
-## 2. Privacy policy text (for the owner to host)
 
-Owner: publish these two texts at one public URL, for example as one page with an English and a Turkish section. Replace the contact placeholder before publishing.
+
+## 2. Draft for the public privacy page
+
+Keep the current device permissions notice and contact links. Set the effective date when publishing.
 
 ### English
 
-Street Empire does not collect, transmit, share or sell any personal data. The game works fully offline. It has no accounts, no advertising, no analytics and no in-app purchases.
+Street Empire lets you play Career offline. It does not require an account and contains no advertising or analytics. The store and optional online races use network connections.
 
-Your progress (career results, cash, garage choices and settings) is saved only on your device, in the app's own storage. We cannot see that data, and deleting the app deletes it.
+On iOS, Apple handles one-time purchases and retains the purchase record. The game stores pack ownership and transaction identifiers on this device to restore access and prevent duplicate rewards. The developer does not receive your payment details.
 
-Questions about this policy: `TODO(owner): contact e-mail address`.
+Career progress, garage choices and settings are stored locally. Removing the app removes its local data. You can restore eligible purchases with the same Apple Account.
 
-Last updated: `TODO(owner): date`.
+Online racing is optional. When you host or join, devices exchange IP addresses, nicknames, car positions and results. Race data is unencrypted. Internet hosting requests a temporary port on your router. The invite code contains your IP address. Share it only with people you trust.
+
+[Contact support](https://github.com/berkdemirokk/midnight-syndicate/issues)
 
 ### Turkish
 
-Street Empire hiçbir kişisel veriyi toplamaz, iletmez, paylaşmaz veya satmaz. Oyun tamamen çevrimdışı çalışır. Hesap, reklam, analitik veya uygulama içi satın alma yoktur.
+Kariyeri çevrimdışı oynayabilirsiniz. Oyunda hesap, reklam veya analiz hizmeti yoktur. Mağaza ve isteğe bağlı çevrimiçi yarışlar ağ bağlantısı kullanır.
 
-İlerlemeniz (kariyer sonuçları, nakit, garaj seçimleri ve ayarlar) yalnızca cihazınızda, uygulamanın kendi depolama alanında saklanır. Bu verilere biz erişemeyiz; uygulamayı silmek bu verileri de siler.
+iOS’ta tek seferlik satın alımları Apple işler ve satın alma kaydını tutar. Oyun, erişimi geri yüklemek ve aynı ödülün iki kez verilmesini önlemek için paket sahipliğinizi ve işlem kimliklerini cihazda saklar. Ödeme bilgileriniz geliştiriciye iletilmez.
 
-Bu politika hakkında sorularınız için: `TODO(owner): iletişim e-posta adresi`.
+Kariyer ilerlemeniz, garaj tercihleriniz ve ayarlarınız cihazda saklanır. Uygulamayı sildiğinizde yerel veriler de silinir. Uygun satın alımları aynı Apple Hesabı ile geri yükleyebilirsiniz.
 
-Son güncelleme: `TODO(owner): tarih`.
+Çevrimiçi yarış isteğe bağlıdır. Oda kurunca veya katılınca cihazlar IP adresi, takma ad, araç konumu ve sonuçları paylaşır. Yarış verileri şifrelenmez. İnternette oda kurarken oyun yönlendiriciden geçici bir bağlantı noktası ister. Davet kodu IP adresinizi içerir. Kodu yalnızca güvendiğiniz kişilerle paylaşın.
+
+[Destek](https://github.com/berkdemirokk/midnight-syndicate/issues)
 
 ## 3. Privacy manifest (PrivacyInfo.xcprivacy): what is checked and what is not verified
 

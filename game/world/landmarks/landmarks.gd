@@ -31,12 +31,18 @@ const PHOTO_SHADER: Shader = preload("res://world/street_fronts/photo_facade.gds
 const HALL_HALF_M: float = 10.0
 const WALL_TOP_M: float = 15.0
 const PHOTO_OFF_M: float = 0.62  ## in front of the window surrounds (0.54 m proud of the glass)
+const FOUNDATION_HALF_M: float = 14.8  ## just wider than the kit's 14.6 m plinth edge
+const FOUNDATION_DEPTH_M: float = 1.6  ## from the plinth base down past the water plane at -1.2 m
+const FOUNDATION_STEPS_M: float = 1.5  ## extra block on the road (+Z) side: the entrance steps reach 15.8 m from the hall centre, still open-bottomed
 const PHOTO_END_M: float = 320.0  ## to the end of LOD1
-const PHOTO_GLOW: float = 1.3
+const PHOTO_GLOW: float = 0.94
 const HALL_CENTRE_LOCAL: Vector3 = Vector3(0.0, 8.0, -18.0)  ## local (Godot) centre of the prayer hall, at the walls' mid-height
 const WARM: Color = Color(1.0, 0.74, 0.5)  ## about 3000 K warm-white flood (was sodium gold 1.0, 0.64, 0.3: the hall read flat orange, lead 2026-12-08)
 const DOME_MATERIAL: String = "M_Dome"  ## the lathe-built domes, turret caps, pencil caps and the rib prisms on the dome
 const CREASE_COS: float = 0.5  ## faces more than 60 degrees apart keep a hard edge (rib sides, the dome rim)
+## Night level of a sunset race (RaceScene). The sunset bounce of a surface (look "bounce", shader bounce) is full there
+## and falls to none by day (0) and at twice this level, where the floodlights carry the stone.
+const BOUNCE_NIGHT: float = 0.3
 
 ## Surface name (glTF material name from the kit) -> look. glow is emission at night in units of the shader.
 const MATERIALS: Dictionary = {
@@ -58,6 +64,16 @@ var placed_s: float = PLACE_S_M
 ## base, a taller landmark (the 67 m tower) sets its own before setup styles the meshes
 var flood_height_m: float = 12.0
 var flood_floor: float = 0.3
+## night level where the floodlight wash starts (shader flood_start): 0 keeps the old linear ramp (Galata), the mosque sets
+## 0.5 in setup so at sunset (night 0.3) the sun alone lights its stone
+var flood_start: float = 0.0
+## Per-instance changes to MATERIALS (surface -> {key: value}) and to the shader's night values, set before the meshes are
+## styled. The quay mosque sets its warm-white night in setup; the Galata tower keeps the table as it is.
+var look: Dictionary = {}
+var night_tint: Vector3 = Vector3(1.0, 0.8, 0.58)  ## shader night_tint (the shader's default)
+var flood_ao: float = 1.0  ## shader flood_ao: power of the baked occlusion in the flood
+var light_gain: float = 1.0  ## multiplies the night energy of the landmark's own lights
+var light_colour: Color = WARM  ## the real flood lights
 var _lod0: Array[MeshInstance3D] = []  ## the LOD0 meshes: the stone slices and the rest, shown together while the camera is inside LOD_RANGES[0]
 var _lod0_on: bool = true
 var _lod1_ref: MeshInstance3D = null  ## the LOD1 mesh whose box centre decides its range: LOD0 uses the same distance, so the two never show together or leave a hole
@@ -68,6 +84,24 @@ var _photo: ShaderMaterial = null
 
 
 func setup(track: Track) -> void:
+	flood_start = 0.5
+	# Final production (2026-12-14): the hall was one saturated yellow-orange glow at night. The flood colour 1.0, 0.76, 0.5
+	# is an sRGB uniform (linear 1.0, 0.54, 0.21: sodium orange) on stone already tinted 1.0, 0.8, 0.58. Warm white now
+	# (linear 1.0, 0.75, 0.48: slight amber), a steeper fall-off from the ground lights (12 m / 0.3 -> 8 m / 0.12) and the
+	# baked occlusion to the power 1.6, so the arcade, the window reveals and the upper hall fall darker; amber windows stay.
+	look = {
+		# bounce (2026-12-14, sunset): shaded stone read 59, 57, 71 against the sunset, courses and arches lost; warm, so the blue shade goes to a neutral stone grey
+		"M_Stone": {"glow_color": Color(1.0, 0.82, 0.61), "flood": 2.0, "bounce": Vector3(0.58, 0.57, 0.30)},  # flood 1.5 before: the squared occlusion and the faster fall-off take more than half of it back
+		"M_Dome": {"glow_color": Color(1.0, 0.88, 0.72)},
+		"M_Glass": {"glow_color": Color(1.0, 0.72, 0.42), "glow": 1.0, "lattice": 0.42},  # 2.6 of 1.0, 0.6, 0.24 clipped every window to yellow-white; 1.5 of 1.0, 0.78, 0.5 still read 255, 250, 211
+		"M_Iron": {"glow_color": Color(1.0, 0.88, 0.72)},
+		"M_Paving": {"glow_color": Color(1.0, 0.88, 0.72), "flood": 0.15}}  # 0.25: the quay steps clipped under the wall lights
+	night_tint = Vector3(1.0, 0.93, 0.84)
+	flood_height_m = 11.0
+	flood_floor = 0.18
+	light_gain = 0.52
+	flood_ao = 1.6
+	light_colour = Color(1.0, 0.87, 0.72)
 	var c: Vector3 = track.get_point_at(placed_s)
 	var t: Vector3 = track.get_tangent_at(placed_s)
 	t.y = 0.0
@@ -81,6 +115,7 @@ func setup(track: Track) -> void:
 		for mi: Node in root.find_children("*", "MeshInstance3D", true, false):
 			_style(mi as MeshInstance3D, i)
 	# no photo walls: they were cut for the v1 hall walls, the v2 kit carries its window relief in geometry
+	_add_foundation()
 	_add_collider()
 	_add_lights()
 	set_night(_night)
@@ -135,12 +170,18 @@ func set_night(amount: float) -> void:
 	_night = clampf(amount, 0.0, 1.0)
 	for m: Variant in _materials.values():
 		(m as ShaderMaterial).set_shader_parameter("night", _night)
+		(m as ShaderMaterial).set_shader_parameter("bounce_level", bounce_level())
 	if _photo != null:
 		_photo.set_shader_parameter("night", _night * PHOTO_GLOW)
 		_photo.set_shader_parameter("tint", Vector3(0.9, 0.78, 0.6).lerp(Vector3(0.72, 0.5, 0.26), _night))  # by day: the sandstone of the towers
 	for l: OmniLight3D in _lights:
 		l.visible = _night > 0.0
 		l.light_energy = _light_energy(l.name)
+
+
+## Share of the sunset bounce at the current night level: 1 at BOUNCE_NIGHT, 0 by day and from twice that level on.
+func bounce_level() -> float:
+	return clampf(1.0 - absf(_night - BOUNCE_NIGHT) / BOUNCE_NIGHT, 0.0, 1.0)
 
 
 func _add_photo_walls() -> void:
@@ -356,7 +397,8 @@ static func _weld_key(p: Vector3) -> Vector3i:
 func _material(surface: String) -> ShaderMaterial:
 	if _materials.has(surface):
 		return _materials[surface] as ShaderMaterial
-	var p: Dictionary = MATERIALS[surface]
+	var p: Dictionary = (MATERIALS[surface] as Dictionary).duplicate()
+	p.merge(look.get(surface, {}), true)
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	m.resource_name = surface
@@ -366,8 +408,12 @@ func _material(surface: String) -> ShaderMaterial:
 	m.set_shader_parameter("glow", p.glow)
 	m.set_shader_parameter("flood", p.flood)
 	m.set_shader_parameter("course_m", float(p.get("course", 0.0)))
+	m.set_shader_parameter("lattice_m", float(p.get("lattice", 0.0)))
 	m.set_shader_parameter("flood_height_m", flood_height_m)
 	m.set_shader_parameter("flood_floor", flood_floor)
+	m.set_shader_parameter("flood_start", flood_start)
+	m.set_shader_parameter("flood_ao", flood_ao)
+	m.set_shader_parameter("night_tint", night_tint)
 	m.set_shader_parameter("tex_sat", float(p.get("tex_sat", 1.0)))
 	if p.has("tex"):  # photo-based CC0 set (Poly Haven), projected in model space
 		m.set_shader_parameter("albedo_tex", load(CC0_DIR + str(p.tex) + "/basecolor.jpg"))
@@ -375,9 +421,26 @@ func _material(surface: String) -> ShaderMaterial:
 		m.set_shader_parameter("tex_mix", 1.0)
 		m.set_shader_parameter("tex_tile_m", float(p.tile))
 	m.set_shader_parameter("glow_color", p.glow_color)
+	m.set_shader_parameter("bounce", p.get("bounce", Vector3.ZERO))
+	m.set_shader_parameter("bounce_level", bounce_level())
 	m.set_shader_parameter("night", _night)
 	_materials[surface] = m
 	return m
+
+
+## The v2 hall's plinth has no underside (bottom=False) and the kit has no quay, so the hall hovered over the water with a
+## straight edge. A stone block from below the water plane (-1.2) up to the plinth's base closes it and meets the water.
+func _add_foundation() -> void:
+	var block := MeshInstance3D.new()
+	block.name = "Foundation"
+	var box := BoxMesh.new()
+	box.size = Vector3(FOUNDATION_HALF_M * 2.0, FOUNDATION_DEPTH_M, FOUNDATION_HALF_M * 2.0 + FOUNDATION_STEPS_M)
+	block.mesh = box
+	block.set_surface_override_material(0, _material(STONE_MATERIAL))
+	block.layers = MIRROR_SKIP_BIT  ## like LOD0/LOD1 (the wet-road mirror draws LOD2 only); tests tell it from the LOD0 stone by its name
+	block.visibility_range_end = float(LOD_RANGES[2][1])  ## as far as the LOD2 hall, or it hovers again from 320 m
+	block.position = Vector3(HALL_CENTRE_LOCAL.x, -FOUNDATION_DEPTH_M * 0.5, HALL_CENTRE_LOCAL.z + FOUNDATION_STEPS_M * 0.5)
+	add_child(block)
 
 
 ## Two boxes: the quay (80 x 32 m, top at the kerb height 0.15 m) and the prayer hall. Nothing else blocks a car.
@@ -411,7 +474,7 @@ func _light(light_name: String, at: Vector3, range_m: float) -> OmniLight3D:
 	l.name = light_name
 	l.position = at
 	l.omni_range = range_m
-	l.light_color = WARM
+	l.light_color = light_colour
 	l.shadow_enabled = false
 	add_child(l)
 	return l
@@ -419,4 +482,4 @@ func _light(light_name: String, at: Vector3, range_m: float) -> OmniLight3D:
 
 func _light_energy(light_name: String) -> float:
 	var full: float = 0.95 if light_name == "FrontFlood" else 0.9  # 2.2 / 1.6 burnt the stone to white
-	return full * _night
+	return full * _night * light_gain

@@ -20,6 +20,10 @@ const TRACKS: Dictionary = {
 	"city": "res://world/city_01/city_01.tscn",
 	"maslak": "res://world/istanbul_maslak/istanbul_maslak.tscn",
 	"galata": "res://world/istanbul_galata/istanbul_galata.tscn",
+	"yildirim": "res://world/istanbul_yildirim/istanbul_yildirim.tscn",
+	"dolapdere": "res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+	"taksim": "res://world/istanbul_taksim/istanbul_taksim.tscn",
+	"nisantasi": "res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
 }
 const OPPONENTS: int = 5
 const GUARD_S: float = 150.0
@@ -84,10 +88,7 @@ func run() -> void:
 		if scene.player == null:
 			continue
 		if OS.get_cmdline_user_args().has("--touch") and scene.find_children("*", "TouchControls", true, false).is_empty():
-			# the autopilot race has no touch layer: add an unbound one so UI review frames show the pads over the car
-			var touch: TouchControls = (load("res://vehicles/touch/touch_controls.tscn") as PackedScene).instantiate() as TouchControls
-			touch.force_visible = true
-			scene.hud.add_child(touch)
+			add_phone_pads(scene)
 		if OS.get_cmdline_user_args().has("--nolens") and scene.get_node_or_null("RainOnLens") != null:
 			scene.get_node("RainOnLens").queue_free()
 		for ua: String in OS.get_cmdline_user_args():

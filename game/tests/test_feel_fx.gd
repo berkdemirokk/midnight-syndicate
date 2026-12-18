@@ -1,19 +1,6 @@
 extends "res://tests/test_case.gd"
-## Feel-first FX pass (lane B, 2026-12-08): world-space wind streaks, nitro air trail, daylight nitro, impact debris and
+## Feel-first FX pass (lane B, 2026-12-08): nitro air trail, daylight nitro, impact debris and
 ## daylight drift smoke. No screen-space effect is added (owner ban on screen-edge and radial blur).
-
-
-func test_wind_streaks_only_at_speed() -> void:
-	check(WindStreaks.target_for(100.0) == 0.0, "streaks below 150 km/h")
-	check(WindStreaks.target_for(WindStreaks.FROM_KMH) == 0.0, "streaks at the threshold")
-	check(WindStreaks.target_for(WindStreaks.FULL_KMH) == 1.0, "streaks not full at full speed")
-	var w := WindStreaks.new()
-	add(w)
-	await frames(2)
-	check(not w._emitter.emitting, "streaks emit with no car")
-	check(w._emitter.local_coords == false, "streaks must stand still in the world")
-	check(w._emitter.amount <= 40, "streak count %d above budget" % w._emitter.amount)
-	await cleanup([w])
 
 
 func test_air_trail_shows_with_nitro_and_fades() -> void:
@@ -53,7 +40,24 @@ func test_air_trail_length_is_capped() -> void:
 	await cleanup([t])
 
 
-func test_player_car_fx_builds_streaks_and_trail_rivals_do_not() -> void:
+## Career bot taksim_reverse 2026-12-11: "No vertices were added, surface can't be created" (air_trail.gd _build). Nitro
+## on and the car pinned (nose-on against the tram) while still reporting speed: every sample sat on one point and the
+## surface closed empty. A trail with only zero-length segments draws no surface.
+func test_air_trail_held_still_draws_no_empty_surface() -> void:
+	var t := AirTrail.new()
+	t.corners = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT])
+	add(t)
+	await frames(1)
+	t._fade = 1.0
+	t._active = true
+	for k: int in AirTrail.SAMPLES:
+		t._hist.append(PackedVector3Array([Vector3(1.0, 0.5, 2.0), Vector3(2.0, 0.5, 2.0)]))
+	t._build(true)
+	check(t._im.get_surface_count() == 0, "a still trail built %d surface(s)" % t._im.get_surface_count())
+	await cleanup([t])
+
+
+func test_player_car_fx_builds_trail_rivals_do_not() -> void:
 	for rival: bool in [false, true]:
 		var car := ArcadeCar.new()
 		car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
@@ -62,7 +66,6 @@ func test_player_car_fx_builds_streaks_and_trail_rivals_do_not() -> void:
 		car.add_child(fx)
 		add(car)
 		await frames(1)
-		check((fx.wind != null) == not rival, "wind streaks on the wrong car (rival=%s)" % rival)
 		check((fx.trail != null) == not rival, "air trail on the wrong car (rival=%s)" % rival)
 		if fx.trail != null:
 			check(fx.trail.corners.size() == 2 and fx.trail.corners[0].z > 0.0, "trail points are not at the tail (+Z)")
@@ -78,11 +81,12 @@ func test_nitro_flame_burns_brighter_by_day() -> void:
 	f.set_active(true)
 	f.daylight = false
 	await frames(2)
-	var night_glow: float = f._core_mat.albedo_color.r
+	var night_glow: float = f._flame_mat.get_shader_parameter("glow")
 	f.daylight = true
 	await frames(2)
-	check(f._core_mat.albedo_color.r > night_glow * 1.5, "daylight flame %.2f not brighter than night %.2f" % [f._core_mat.albedo_color.r, night_glow])
-	check(NitroFlame.LEN_MAX >= 1.4, "nitro flame too short to read on a phone")
+	var day_glow: float = f._flame_mat.get_shader_parameter("glow")
+	check(day_glow > night_glow * 1.5, "daylight flame %.2f not brighter than night %.2f" % [day_glow, night_glow])
+	check(NitroFlame.LEN_MAX >= 1.0 and NitroFlame.LEN_MAX <= 1.1, "nitro flame %.2f m: shorter does not read on a phone, longer is a white beam at 200 km/h" % NitroFlame.LEN_MAX)
 	await cleanup([f])
 
 
@@ -117,8 +121,27 @@ func test_drift_smoke_rides_with_the_car() -> void:
 	await cleanup([sm])
 
 
-## A big saturated blue nitro pool painted the dry sunset road (Lane A, 2026-12-08): warm, small and faint when dry.
-func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
+func test_nitro_light_settles_through_the_ignition_window() -> void:
+	var f := NitroFlame.new()
+	f.wet_road = true
+	add(f)
+	f.set_strength(1.0)
+	f.set_active(true)
+	f.pop()
+	f._process(0.0)
+	var peak := f._light.light_energy
+	f._process(NitroFlame.POP_TIME * 0.5)
+	var mid := f._light.light_energy
+	f._process(NitroFlame.POP_TIME * 0.5)
+	var burn := f._light.light_energy
+	check(peak > mid and mid > burn and is_equal_approx(burn, f.light_energy), "nitro flash must decay before the steady burn")
+	metric("nitro_energy", [peak, mid, burn])
+	await cleanup([f])
+
+
+## A big saturated blue nitro pool painted the dry sunset road (Lane A, 2026-12-08): small and faint when dry. Pale and cool
+## since 2026-12-14 (the orange wash did not belong to a blue-white jet): blue leads, but never saturated and never violet.
+func test_nitro_pool_is_pale_cool_and_faint_on_a_dry_road() -> void:
 	var dry := NitroFlame.new()
 	var wet := NitroFlame.new()
 	wet.wet_road = true
@@ -128,7 +151,9 @@ func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
 		f.set_strength(1.0)
 		f.set_active(true)
 	await frames(3)
-	check(NitroFlame.POOL_TINT.r > NitroFlame.POOL_TINT.b, "nitro pool is not warm")
+	for c: Color in [NitroFlame.POOL_TINT, NitroFlame.LIGHT_COLOUR]:
+		check(c.b > c.g and c.g > c.r, "nitro road light %s is not a cool blue-white (or leans violet)" % c)
+		check(c.s < 0.4, "nitro road light %s is saturated: it reads as paint on the tarmac" % c)
 	var r_dry: float = dry._pool_mat.get_shader_parameter("radius_m")
 	var r_wet: float = wet._pool_mat.get_shader_parameter("radius_m")
 	check(r_dry < r_wet * 0.7, "dry pool radius %.2f not smaller than wet %.2f" % [r_dry, r_wet])
@@ -136,3 +161,34 @@ func test_nitro_pool_is_warm_and_faint_on_a_dry_road() -> void:
 	var s_wet: float = wet._pool_mat.get_shader_parameter("strength")
 	check(s_dry < s_wet * 0.5, "dry pool strength %.2f not far below wet %.2f" % [s_dry, s_wet])
 	await cleanup([dry, wet])
+
+
+## Grit and dust that rush past at speed (2026-12-14): the player's car only, nothing at town speed, off on the gentle settings.
+func test_road_flecks_show_only_at_speed_and_only_for_the_player() -> void:
+	check(RoadFlecks.amount_for(90.0) == 0.0 and RoadFlecks.amount_for(200.0) == 1.0, "flecks must start above town speed and be full at 200 km/h")
+	var old_style: String = Settings.camera_style
+	var old_motion: String = Settings.reduced_motion
+	Settings.camera_style = "dynamic"
+	Settings.reduced_motion = "high"
+	for rival: bool in [false, true]:
+		var car := ArcadeCar.new()
+		car.spec = load("res://vehicles/specs/noctra_sable.tres") as CarSpec
+		var fx := CarFx.new()
+		fx.lamp_pools = rival
+		car.add_child(fx)
+		add(car)
+		car.set_physics_process(false)
+		await frames(2)
+		check((fx.flecks != null) == not rival, "flecks on the wrong car (rival=%s)" % rival)
+		if fx.flecks != null:
+			check(not fx.flecks.visible, "flecks drawn while the car stands")
+			car.speed_kmh = 180.0
+			fx.flecks._process(0.016)
+			check(fx.flecks.visible, "no flecks at 180 km/h")
+			Settings.camera_style = "steady"
+			fx.flecks._process(0.016)
+			check(not fx.flecks.visible, "flecks drawn on the Steady camera style")
+			Settings.camera_style = "dynamic"
+		await cleanup([car])
+	Settings.camera_style = old_style
+	Settings.reduced_motion = old_motion

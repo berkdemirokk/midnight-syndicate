@@ -29,8 +29,8 @@ func test_bust_wins_over_survive_goal() -> void:
 	var p := PursuitState.new()
 	p.start(1, 60.0)
 	for i: int in 8:
-		p.tick(STEP_S, 5.0, 0.0)  # boxed and stopped for 4 s, far from the 60 s goal
-	check(p.phase == PursuitState.Phase.BUSTED, "bust at 4 s even with a survive goal")
+		p.tick(STEP_S, 5.0, 0.0)  # boxed and stopped for 4 s (a bust needs 2), far from the 60 s goal
+	check(p.phase == PursuitState.Phase.BUSTED, "bust at 2 s even with a survive goal")
 
 
 func test_escape_goal_never_ends_by_timer() -> void:
@@ -72,6 +72,26 @@ func test_pursuit_events_are_consistent() -> void:
 			check(I18n.t(key) != key, "name translated (" + lang + "): " + id)
 		Settings.set_language(saved)
 	check(survive_count >= 3, "at least three survive events")
+
+
+## A survive event is also won by losing the police, so its goal line names the escape too, in every language, and
+## its name does not promise minutes of survival (2026-12-14: the names read "survive 2.5 min" and the usual run ended
+## 8 s after GO).
+func test_survive_goal_text_names_the_escape_too() -> void:
+	var saved: String = Settings.language
+	for lang: String in ["tr", "en", "es", "ca"]:
+		Settings.set_language(lang)
+		var goal: String = I18n.t("pursuit.goal.survive") % [2, 30]
+		check(goal.contains("2:30"), "survive goal shows the time (%s): %s" % [lang, goal])
+		check(goal.contains(I18n.t("pursuit.goal.escape")), "survive goal names the escape (%s): %s" % [lang, goal])
+		for i: int in EventCatalog.count():
+			var id: String = EventCatalog.id_at(i)
+			if not EventCatalog.find(id).has("survive_s"):
+				continue
+			var title: String = I18n.t(EventCatalog.name_key(id))
+			for digit: String in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]:
+				check(not title.contains(digit), "a survive event's name states no time (%s, %s): %s" % [lang, id, title])
+	Settings.set_language(saved)
 
 
 func test_career_pursuit_events_are_gated_by_the_ladder() -> void:

@@ -34,6 +34,9 @@ func _bind(scene: RaceScene) -> void:
 	_scene = scene
 	_session = NetSession.get_or_create(get_tree())
 	if _session.role != NetSession.ROLE_CLIENT:
+		# A disconnect during the scene change precedes our signal subscription.
+		if _session.last_message != "":
+			_on_lost(_session.last_message)
 		return
 	_session.snapshot_received.connect(_on_snapshot)
 	_session.peer_left.connect(_on_peer_left)
@@ -48,7 +51,7 @@ func _bind(scene: RaceScene) -> void:
 
 
 func _on_start(info: Dictionary) -> void:
-	if _started or _scene == null or _scene.track == null or _scene.player == null:
+	if _done or _started or _scene == null or _scene.track == null or _scene.player == null:
 		return
 	_started = true
 	var grid: Dictionary = info.get("grid", {})
@@ -79,7 +82,11 @@ func _on_start(info: Dictionary) -> void:
 	for pid: int in grid:
 		grid_rows.append({"pid": pid, "place": int(grid[pid]) + 1, "lap": 0, "dist": 0.0})
 	_on_order(grid_rows)
-	_scene.start_net_countdown()
+	if bool(info.get("resume", false)):
+		_scene.start_net_countdown()
+	else:
+		_session.countdown_started.connect(_scene.start_net_countdown, CONNECT_ONE_SHOT)
+		_session.send_on_grid()
 
 
 ## Live standings: the server's order (4 Hz) becomes the HUD rows, with the cars shown in the race. Rows of pids
@@ -117,10 +124,10 @@ func _physics_process(delta: float) -> void:
 	var reset: bool = _has_last and p.global_position.distance_to(_last_origin) > NetConfig.RESET_TRIGGER_M
 	_last_origin = p.global_position
 	_has_last = true
-	_session.send_state(_seq, p.global_transform, p.linear_velocity, steer, reset)
+	_session.send_state(_seq, p.global_transform, p.linear_velocity, steer, reset, p.input.brake if p.input != null else 0.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _cars.is_empty():
 		return
 	var now: float = Time.get_ticks_msec() / 1000.0
@@ -129,8 +136,26 @@ func _process(_delta: float) -> void:
 		if buffer == null or buffer.is_empty():
 			continue
 		var car: ArcadeCar = _cars[pid]
-		car.global_transform = buffer.sample(now)
+		var pose := buffer.sample(now)
+		update_remote_wheels(car, pose.origin - car.global_position, -pose.basis.z, buffer.steer, delta)
+		# As in ReplayPlayer, the frozen body carries velocity for CarVisual's sprung pitch and roll.
+		car.linear_velocity = buffer.velocity
+		car.input.brake = buffer.brake
+		car.global_transform = pose
 		car.reset_physics_interpolation()
+
+
+## Remote bodies stay frozen and non-colliding. Roll only as far as the rendered car actually moved.
+static func update_remote_wheels(car: ArcadeCar, travel: Vector3, forward: Vector3, steer: float, delta: float) -> void:
+	if delta <= 0.0 or travel.length() > NetConfig.MAX_SPEED_MS * delta:
+		car.speed_kmh = 0.0
+		car.forward_speed = 0.0
+		return
+	car.forward_speed = travel.dot(forward.normalized()) / delta
+	car.speed_kmh = travel.length() * ArcadeCar.KMH_PER_MS / delta
+	car.advance_wheels(car.forward_speed, delta)
+	var ratio := clampf(absf(car.forward_speed) * ArcadeCar.KMH_PER_MS / maxf(car.spec.top_speed_kmh, 1.0), 0.0, 1.0)
+	car.steer_angle_rad = lerpf(car.steer_angle_rad, steer * car.steering_lock(ratio), 1.0 - exp(-14.0 * delta))
 
 
 ## The snapshots of one remote car and where to draw it now (tests/test_net_latency.gd drives it over a simulated link).
@@ -142,14 +167,17 @@ class RemoteBuffer extends RefCounted:
 	const OFFSET_CREEP_S: float = 0.0005  ## per snapshot: lets the clock offset follow a route that got slower (10 ms/s)
 	const RESTART_GAP_S: float = 1.0  ## a sequence this far back is a sender that started again (rejoin), not reordering
 
-	var _samples: Array = []  ## [sender_time_s, xf], oldest first
+	var steer := 0.0
+	var brake := 0.0
+	var velocity := Vector3.ZERO
+	var _samples: Array = []  ## [sender_time_s, xf, steer, reset, brake, velocity], oldest first
 	var _offset: float = INF  ## local clock minus sender clock over the fastest path seen lately
 
 	func is_empty() -> bool:
 		return _samples.is_empty()
 
 	## A snapshot that arrived at arrival_s (local clock) with the sender's sequence number.
-	func push(arrival_s: float, seq: int, xf: Transform3D) -> void:
+	func push(arrival_s: float, seq: int, xf: Transform3D, steering: float = 0.0, reset: bool = false, pedal: float = 0.0, vel: Vector3 = Vector3.ZERO) -> void:
 		var sent: float = float(seq) / NetConfig.SNAP_HZ
 		if not _samples.is_empty() and sent <= float((_samples[_samples.size() - 1] as Array)[0]):
 			if float((_samples[_samples.size() - 1] as Array)[0]) - sent < RESTART_GAP_S:
@@ -157,39 +185,49 @@ class RemoteBuffer extends RefCounted:
 			_samples.clear()
 			_offset = INF
 		_offset = minf(_offset + OFFSET_CREEP_S, arrival_s - sent)
-		_samples.append([sent, xf])
+		# Older relays or a lost reset packet can leave a discontinuity with no flag.
+		if not _samples.is_empty():
+			var previous: Array = _samples.back()
+			var limit := NetConfig.MAX_SPEED_MS * (sent - float(previous[0])) * NetConfig.JUMP_FACTOR + NetConfig.JUMP_SLACK_M
+			reset = reset or (previous[1] as Transform3D).origin.distance_to(xf.origin) > limit
+		_samples.append([sent, xf, clampf(steering, -1.0, 1.0) if is_finite(steering) else 0.0, reset, pedal, vel])
 		while _samples.size() > NetRaceGlue.SAMPLES_MAX:
 			_samples.pop_front()
+
+	func _read_motion(frame: Array) -> void:
+		steer = float(frame[2])
+		brake = float(frame[4])
+		velocity = frame[5]
 
 	## The transform to draw at local time now_s: INTERP_DELAY_S behind the sender's clock.
 	func sample(now_s: float) -> Transform3D:
 		var t: float = now_s - _offset - NetConfig.INTERP_DELAY_S
+		var first: Array = _samples[0]
+		if t <= float(first[0]) or _samples.size() == 1:
+			_read_motion(first)
+			return first[1]
+		# The wheels and chassis use the same delayed instant, including on a jittery link.
+		for i: int in range(1, _samples.size()):
+			var b: Array = _samples[i]
+			if t <= float(b[0]):
+				var a: Array = _samples[i - 1]
+				if b[3]:
+					var pose: Array = a if t < float(b[0]) else b
+					_read_motion(pose)
+					return pose[1]
+				var k := (t - float(a[0])) / (float(b[0]) - float(a[0]))
+				steer = lerpf(float(a[2]), float(b[2]), k)
+				brake = lerpf(float(a[4]), float(b[4]), k)
+				velocity = (a[5] as Vector3).lerp(b[5], k)
+				return (a[1] as Transform3D).interpolate_with(b[1] as Transform3D, k)
 		var last: Array = _samples[_samples.size() - 1]
-		if t <= float(last[0]) or _samples.size() < 2:
-			return NetRaceGlue._sample_at(_samples, t)
+		_read_motion(last)
+		if last[3]:
+			return last[1]  # never extrapolate with the velocity of a teleport
 		var prev: Array = _samples[_samples.size() - 2]
-		var velocity: Vector3 = ((last[1] as Transform3D).origin - (prev[1] as Transform3D).origin) / maxf(float(last[0]) - float(prev[0]), 0.0001)
+		var extrapolation: Vector3 = ((last[1] as Transform3D).origin - (prev[1] as Transform3D).origin) / maxf(float(last[0]) - float(prev[0]), 0.0001)
 		var ahead: float = minf(t - float(last[0]), NetConfig.EXTRAPOLATE_MAX_S)
-		return Transform3D((last[1] as Transform3D).basis, (last[1] as Transform3D).origin + velocity * ahead)
-
-
-## Interpolated transform at time t from [time_s, xf] samples sorted by time. Clamped at both ends.
-static func _sample_at(samples: Array, t: float) -> Transform3D:
-	var first: Array = samples[0]
-	if t <= float(first[0]):
-		return first[1]
-	var last: Array = samples[samples.size() - 1]
-	if t >= float(last[0]):
-		return last[1]
-	for i: int in range(samples.size() - 1):
-		var a: Array = samples[i]
-		var b: Array = samples[i + 1]
-		var ta: float = float(a[0])
-		var tb: float = float(b[0])
-		if t >= ta and t <= tb:
-			var k: float = (t - ta) / maxf(tb - ta, 0.0001)
-			return (a[1] as Transform3D).interpolate_with(b[1] as Transform3D, k)
-	return last[1]
+		return Transform3D((last[1] as Transform3D).basis, (last[1] as Transform3D).origin + extrapolation * ahead)
 
 
 func _on_snapshot(pid: int, d: Dictionary) -> void:
@@ -198,12 +236,19 @@ func _on_snapshot(pid: int, d: Dictionary) -> void:
 	var xf: Variant = d.get("xf")
 	if not (xf is Transform3D) or not NetProtocol.xf_finite(xf):
 		return
-	(_samples[pid] as RemoteBuffer).push(Time.get_ticks_msec() / 1000.0, int(d.get("seq", 0)) if d.get("seq") is int else 0, xf)
+	var steer: Variant = d.get("steer")
+	var vel: Variant = d.get("vel")
+	var motion: Vector3 = vel if vel is Vector3 and NetProtocol.vec_finite(vel) and vel.length() <= NetConfig.MAX_SPEED_MS else Vector3.ZERO
+	(_samples[pid] as RemoteBuffer).push(Time.get_ticks_msec() / 1000.0, int(d.get("seq", 0)) if d.get("seq") is int else 0,
+			xf, float(steer) if steer is float else 0.0, d.get("reset", false) == true, NetProtocol.brake_input(d.get("brake")), motion)
 
 
 func _on_peer_left(pid: int) -> void:
 	if _cars.has(pid):
-		(_cars[pid] as ArcadeCar).queue_free()
+		var car := _cars[pid] as ArcadeCar
+		if is_instance_valid(_scene) and is_instance_valid(_scene.hud):
+			_scene.hud.remove_online_car(car)
+		car.queue_free()
 		_cars.erase(pid)
 		_samples.erase(pid)
 
@@ -247,4 +292,12 @@ func _leave_session() -> void:
 
 
 func _go_menu() -> void:
-	Router.goto(MENU_SCENE)
+	# Router ignores goto while the grid is fading in.
+	while is_inside_tree() and Router._busy:
+		await get_tree().process_frame
+	if is_inside_tree():
+		Router.goto(MENU_SCENE)
+
+
+func _exit_tree() -> void:
+	_leave_session()

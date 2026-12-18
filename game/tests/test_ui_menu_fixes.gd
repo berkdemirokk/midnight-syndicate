@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Audit fixes: the pause panel hides while the Settings overlay is open and returns when it closes; the About page
-## shows the offline privacy text in both languages because no public privacy URL exists yet.
+## shows the local privacy summary and the public policy link.
 
 const PAUSE: String = "res://ui/menus/pause_menu.tscn"
 const SETTINGS: String = "res://ui/menus/settings_menu.tscn"
@@ -25,9 +25,8 @@ func test_pause_panel_hidden_behind_settings() -> void:
 
 
 func test_about_privacy_text_follows_owner_approval() -> void:
-	# The owner approved publishing the policy on 2026-12-01: the About page shows it and links the public pages.
 	var lang: String = Settings.language
-	for l: String in ["tr", "en"]:
+	for l: String in Settings.LANGUAGES:
 		Settings.set_language(l)
 		var menu: SettingsMenu = add((load(SETTINGS) as PackedScene).instantiate()) as SettingsMenu
 		await frames(2)
@@ -37,6 +36,9 @@ func test_about_privacy_text_follows_owner_approval() -> void:
 				found = true
 		check(found == SettingsMenu.PRIVACY_TEXT_APPROVED, "%s: privacy text shown=%s but approved=%s" % [l, found, SettingsMenu.PRIVACY_TEXT_APPROVED])
 		check(not SettingsMenu.PRIVACY_TEXT_APPROVED or I18n.t("settings.privacy_text").length() > 80, "%s: privacy text missing" % l)
+		var notice := I18n.t("settings.privacy_text")
+		check(not IAPService.PURCHASES_ENABLED or notice.contains("Apple"), "%s: missing purchase processor" % l)
+		check(not NetConfig.is_enabled() or notice.contains("IP"), "%s: missing network address disclosure" % l)
 		await cleanup([menu])
 	check(SettingsMenu.PRIVACY_TEXT_APPROVED, "approved privacy text must be shown")
 	check(SettingsMenu.PRIVACY_URL.begins_with("https://") and SettingsMenu.SUPPORT_URL.begins_with("https://"), "public privacy and support URLs set")

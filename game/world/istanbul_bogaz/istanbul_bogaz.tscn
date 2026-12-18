@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_shore.gd" id="2_shore"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_waterfront.gd" id="3_waterfront"]
 [ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_dressing.gd" id="4_dressing"]
+[ext_resource type="Script" path="res://world/istanbul_bogaz/bogaz_pavement_crowd.gd" id="9_crowd"]
+[ext_resource type="Script" path="res://world/crowd_anim/crowd_walkers.gd" id="10_walkers"]
 
 [node name="IstanbulBogaz" type="Node3D"]
 script = ExtResource("1_builder")
@@ -13,6 +15,7 @@ layout_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_layout.json"
 road_glb = "res://assets/world/istanbul_bogaz/istanbul_bogaz_road.glb"
 catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_bogaz/istanbul_bogaz_centerline.json"
+lane_lines_m = PackedFloat32Array(-3.5, 0.0, 3.5)
 lamp_pool_lift_m = 0.18
 lamp_district_scale = {
 "arnavutkoy": 2.0,
@@ -37,12 +40,14 @@ moon_energy = 0.45
 lod0_end_m = 50.0
 lod1_end_m = 150.0
 prop_far_end_m = 200.0
+impostor_walls = true
 parked_car_count = 12
 material_looks = {
 "M_Brick_Red": {
 "albedo_mul": Color(1.05, 1.02, 1.0, 1)
 },
 "M_ImpostorAtlas": {
+"front_mode": 1.0,
 "glow_energy_mul": 0.3,
 "glow_saturation": 0.9
 },
@@ -100,3 +105,13 @@ script = ExtResource("3_waterfront")
 
 [node name="Dressing" type="Node3D" parent="."]
 script = ExtResource("4_dressing")
+
+[node name="PavementCrowd" type="Node3D" parent="."]
+script = ExtResource("9_crowd")
+step_m = 6.0
+density = 0.7
+group_chance = 0.45
+seed_value = 20261218
+
+[node name="CrowdWalkers" type="Node3D" parent="."]
+script = ExtResource("10_walkers")

@@ -11,8 +11,8 @@
         1.0,
         0.254
       ],
-      "tris": 1460,
-      "lod1_tris": 181,
+      "tris": 1716,
+      "lod1_tris": 211,
       "lod1_file": "prop_sign_box_gece_kahvesi_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -50,8 +50,8 @@
         1.0,
         0.254
       ],
-      "tris": 1492,
-      "lod1_tris": 199,
+      "tris": 2180,
+      "lod1_tris": 286,
       "lod1_file": "prop_sign_box_bogaz_balik_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -86,7 +86,7 @@
       "file": "prop_sign_box_lale_pasaji_8m.glb",
       "size": [
         8.0,
-        1.168,
+        1.0,
         0.254
       ],
       "tris": 1124,
@@ -128,8 +128,8 @@
         1.0,
         0.254
       ],
-      "tris": 1140,
-      "lod1_tris": 145,
+      "tris": 2524,
+      "lod1_tris": 320,
       "lod1_file": "prop_sign_box_is_merkezi_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -167,8 +167,8 @@
         1.0,
         0.254
       ],
-      "tris": 1068,
-      "lod1_tris": 134,
+      "tris": 1324,
+      "lod1_tris": 164,
       "lod1_file": "prop_sign_box_finans_hatti_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -206,8 +206,8 @@
         1.0,
         0.254
       ],
-      "tris": 1172,
-      "lod1_tris": 145,
+      "tris": 1428,
+      "lod1_tris": 175,
       "lod1_file": "prop_sign_box_yildiz_sinema_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -245,8 +245,8 @@
         1.0,
         0.254
       ],
-      "tris": 964,
-      "lod1_tris": 125,
+      "tris": 1220,
+      "lod1_tris": 155,
       "lod1_file": "prop_sign_box_kule_kitap_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -284,8 +284,8 @@
         1.0,
         0.254
       ],
-      "tris": 860,
-      "lod1_tris": 114,
+      "tris": 2420,
+      "lod1_tris": 316,
       "lod1_file": "prop_sign_box_ay_isigi_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -323,8 +323,8 @@
         2.6,
         1.42
       ],
-      "tris": 1352,
-      "lod1_tris": 175,
+      "tris": 1848,
+      "lod1_tris": 235,
       "lod1_file": "prop_sign_blade_cinar_cay_evi_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -363,8 +363,8 @@
         2.6,
         1.42
       ],
-      "tris": 1152,
-      "lod1_tris": 146,
+      "tris": 1664,
+      "lod1_tris": 206,
       "lod1_file": "prop_sign_blade_simit_firini_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -404,8 +404,8 @@
         2.6,
         1.42
       ],
-      "tris": 1424,
-      "lod1_tris": 184,
+      "tris": 1808,
+      "lod1_tris": 224,
       "lod1_file": "prop_sign_blade_zumrut_otel_lod1.glb",
       "collider_tris": 0,
       "materials": [

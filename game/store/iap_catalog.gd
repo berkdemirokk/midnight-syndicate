@@ -1,8 +1,10 @@
 class_name IapCatalog
 extends RefCounted
 ## The five real-money products. Cosmetic or time-saver only: no stat boost, no random reward, no currency.
-## Every car is a normal in-game purchase for free players (CarCatalog); a pack reserves it
-## (no cash needed) but it still opens only at its normal rep gate (IAPService.reapply_entitlements).
+## Every car is a normal in-game purchase for free players (CarCatalog); a pack puts it in the garage at once, with no
+## cash and no rep (IAPService.reapply_entitlements). Every pack car is faster than the 240 km/h starter.
+## The four cars are the ones that stay when the car list shrinks to five (owner work order 2026-12-15): nothing sold here may
+## ever leave the game.
 ## Prices are never stored here: StoreKit supplies the localized price at runtime (IAPService.price_text).
 
 const PREFIX: String = "com.berkdemirok.midnightsyndicate."
@@ -12,13 +14,13 @@ const TX_KEEP: int = 200  ## newest transaction ids kept for the duplicate check
 ## sku -> {cars, paints (hex, no #), vip, title/desc i18n keys}. Order = shop order.
 const PRODUCTS: Dictionary = {
 	"starter_pack": {
-		"cars": ["bosfor_kivilcim", "bosfor_serce", "bosfor_pera"], "paints": [], "vip": false,
+		"cars": ["arden_havoc"], "paints": ["00A3E0", "D7F205"], "vip": false,
 		"title": "store.starter.title", "desc": "store.starter.desc"},
 	"premium_car_collection": {
-		"cars": ["bosfor_lale", "bosfor_moda", "bosfor_kartal"], "paints": [], "vip": false,
+		"cars": ["noctra_azure", "kestrel_apex"], "paints": [], "vip": false,
 		"title": "store.premium.title", "desc": "store.premium.desc"},
 	"legendary_collection": {
-		"cars": ["kestrel_vanta", "noctra_titan", "kestrel_apex"], "paints": [], "vip": false,
+		"cars": ["kestrel_revenant"], "paints": ["FF2400", "E3D2A6", "6E7276"], "vip": false,
 		"title": "store.legendary.title", "desc": "store.legendary.desc"},
 	"exclusive_paint_pack": {
 		"cars": [], "paints": ["F2F0E6", "14B8A6", "D6336C", "E8A317", "5B6CFF", "2E2A3B", "9FE870", "B87333"], "vip": false,

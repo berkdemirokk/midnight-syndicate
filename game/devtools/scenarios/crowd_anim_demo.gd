@@ -9,7 +9,7 @@ const SCENE: String = "res://race/race_scene.tscn"
 const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
 const CAR_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const TRACK: String = "res://world/istanbul_taksim/istanbul_taksim.tscn"
-const TRACKS: Dictionary = {"taksim": TRACK, "bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn"}  ## --track=taksim|bogaz
+const TRACKS: Dictionary = {"taksim": TRACK, "galata": "res://world/istanbul_galata/istanbul_galata.tscn", "bogaz": "res://world/istanbul_bogaz/istanbul_bogaz.tscn"}  ## --track=taksim|bogaz|galata
 const VIEWS: Dictionary = {"street": [160.0, 1.0], "corner": [420.0, -1.0]}  ## name -> [s, side of the pavement]
 
 
@@ -44,9 +44,11 @@ func run() -> void:
 		cap.fail("no track")
 		return
 	race.hud.visible = false
-	var walkers := CrowdWalkers.new()
-	walkers.name = "CrowdWalkers"
-	race.track.add_child(walkers)
+	var walkers := race.track.get_node_or_null("CrowdWalkers") as CrowdWalkers
+	if walkers == null:
+		walkers = CrowdWalkers.new()
+		walkers.name = "CrowdWalkers"
+		race.track.add_child(walkers)
 	var suffix: String = "" if Settings.get_preset_id() == "high" else "_" + Settings.get_preset_id()
 	if track_key != "taksim":
 		suffix = "_" + track_key + suffix
@@ -86,5 +88,15 @@ func run() -> void:
 		await cap.shot("crowd_%s_%s_b%s" % [tod, view, suffix])
 		cam.queue_free()
 		await cap.wait_frames(2)
+	if track_key == "galata" and tod == "day":
+		var sky_cam := Camera3D.new()
+		race.add_child(sky_cam)
+		sky_cam.fov = 42.0
+		sky_cam.global_position = Vector3(-125, 7, 25)
+		sky_cam.look_at(Vector3(-125, 28, -19))
+		sky_cam.make_current()
+		for step in range(3):
+			await cap.wait_frames(20)
+			await cap.shot("galata_flock_%d" % step)
 	race.queue_free()
 	await cap.wait_frames(5)

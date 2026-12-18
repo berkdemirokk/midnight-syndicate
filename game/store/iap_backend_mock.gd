@@ -5,6 +5,12 @@ extends IapBackend
 ## `next` picks the outcome of the next purchase: "ok", "cancel", "pending", "fail", "dup" (ok twice, same transaction),
 ## "hang" (the sheet never answers).
 
+## Approved US preview fixtures. Production prices always come from StoreKit.
+const US_PREVIEW := {
+	"exclusive_paint_pack": "0.99", "starter_pack": "1.99", "vip_collection": "2.99",
+	"premium_car_collection": "4.99", "legendary_collection": "9.99",
+}
+
 var next: String = "ok"
 var products_fail: bool = false
 var restorable: Array[String] = []  ## product ids a restore returns
@@ -22,8 +28,9 @@ func request_products(ids: PackedStringArray) -> bool:
 		events.append({"type": "products", "result": "error", "items": {}, "error": "mock: store offline"})
 		return true
 	var items: Dictionary = {}
-	for i: int in ids.size():
-		items[ids[i]] = {"price": "MOCK %d.99" % (i + 1), "title": ids[i].get_extension(), "desc": ""}
+	for pid: String in ids:
+		var sku := IapCatalog.sku_of(pid)
+		items[pid] = {"price": "MOCK " + str(US_PREVIEW.get(sku, "—")), "title": sku, "desc": ""}
 	events.append({"type": "products", "result": "ok", "items": items, "error": ""})
 	return true
 

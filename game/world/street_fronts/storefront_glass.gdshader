@@ -19,6 +19,11 @@ uniform float engine_specular = 0.06;
 uniform float room_gain = 1.0;  // night: walls, floor and ceiling of the room glow this much brighter (Bogaz shops read as lit rooms from a grazing angle)
 uniform float closed_share = 0.2;  // shops with the shutter down after dark
 uniform float cool_share = 0.25;  // shops with cool white LED light
+// As photo_facade: finishing of the lit room, set per track; the defaults change nothing.
+uniform float emit_gain = 1.0;
+uniform float emit_warmth : hint_range(0.0, 1.0) = 1.0;
+uniform vec3 emit_white = vec3(1.0, 0.8, 0.58);
+uniform float warm_vary : hint_range(0.0, 1.0) = 0.0;  // warm shops spread from candle amber to near white (0: every warm shop keeps the picture's one orange)
 uniform vec3 shutter_colour : source_color = vec3(0.16, 0.16, 0.17);
 uniform float mirror_strength = 0.85;
 uniform vec3 street_day : source_color = vec3(0.16, 0.15, 0.14);
@@ -91,6 +96,7 @@ void fragment() {
 		col = mix(col, mix(col, vec3(l) * vec3(0.82, 0.92, 1.08), 0.5) * 0.8, lit_dusk);
 	} else {
 		col *= mix(1.0, mix(0.6, 1.25, fract(sh * 9.7)), lit_dusk);
+		col *= mix(vec3(1.0), mix(vec3(1.0, 0.8, 0.58), vec3(0.95, 1.0, 1.0), fract(sh * 23.3)), warm_vary * lit_dusk);
 	}
 	// Mirror: at the grazing chase angle shop glass reflects the far side of the street, not the sky. The probes here
 	// hold mostly sky, so the engine specular is kept weak and the shader adds the street: dark facades below the
@@ -106,5 +112,10 @@ void fragment() {
 	METALLIC = 0.0;
 	SPECULAR = engine_specular;
 	ROUGHNESS = glass_roughness;
+	if (emit_warmth < 1.0 || emit_gain != 1.0) {
+		vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+		vec3 fin = mix(emit_white * (dot(col, lw) / dot(emit_white, lw)), col, emit_warmth) * emit_gain;
+		col = mix(col, fin, clamp(night, 0.0, 1.0));  // the lit room only: the day room keeps its picture
+	}
 	EMISSION = col;
 }

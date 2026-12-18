@@ -62,6 +62,9 @@ func test_badge_decals_stay_on_the_car() -> void:
 		if decals.size() == 2:
 			check(decals[0].position.z > 0.0 and decals[1].position.z < 0.0, "front decal not in front of the rear one")
 			check(absf(decals[0].position.x - decals[1].position.x) < 0.01, "decals are not on the centre line")
+			# A decal picture's top is local -Z, its right is local +X. The car faces +Z, so right is -X for a driver behind it.
+			check(-decals[1].basis.z.normalized().y > 0.99, "the tail emblem is upside down, its top points to %s" % -decals[1].basis.z)
+			check(-decals[1].basis.x.normalized().x > 0.99, "the tail emblem is mirrored, its right points to %s" % decals[1].basis.x)
 		check(CarBadge.attach(car, CAR, true).size() == 2 and lod.get_children().filter(func(n: Node) -> bool: return n is Decal).size() == 2, "a second attach stacked decals")
 	await cleanup([car])
 	await frames(1)
@@ -70,7 +73,7 @@ func test_badge_decals_stay_on_the_car() -> void:
 func test_saved_paint_beats_maker_paint() -> void:
 	var old: Dictionary = _open_temp_profile()
 	var maker: Color = CarBrands.paint(CAR)
-	GameState.buy_car(CAR, 0)
+	GameState.own_car(CAR)
 	check(not GameState.has_chosen_paint(CAR), "fresh car counts as painted")
 	check(BrandPaint.for_car(CAR).is_equal_approx(maker), "unpainted car does not wear the maker paint")
 	check(GameState.has_car(CAR), "test car not owned")
@@ -104,3 +107,14 @@ func test_models_of_a_maker_have_their_own_paint() -> void:
 		check(not seen.has(key), "%s has the same factory paint as %s" % [id, seen.get(key, "")])
 		seen[key] = id
 	await frames(1)
+
+
+func test_no_rival_wears_the_players_colour() -> void:
+	var red: Color = CarBrands.paint("noctra_sable")
+	var worn: Array[Color] = [red]
+	for id: String in ["arden_havoc", "noctra_sovereign", "bosfor_pera", "kestrel_strike"]:
+		var c: Color = BrandPaint.apart(CarBrands.paint(id), worn)
+		for w: Color in worn:
+			check(Vector3(c.r - w.r, c.g - w.g, c.b - w.b).length() >= BrandPaint.ALIKE, "%s is hard to tell from another car on the grid" % id)
+		worn.append(c)
+	check(worn[4] == CarBrands.paint("kestrel_strike"), "a paint nobody wears stays the maker's")

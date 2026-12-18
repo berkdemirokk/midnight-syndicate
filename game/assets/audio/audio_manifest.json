@@ -4,6 +4,16 @@
   "license": "original, procedurally synthesised, project-owned"
  },
  "files": {
+  "air_loop": {
+   "bytes": 176512,
+   "channels": 1,
+   "frames": 88200,
+   "loop": true,
+   "path": "res://assets/audio/sfx/air_loop.wav",
+   "sample_rate": 44100,
+   "seconds": 2.0,
+   "sha256": "7dcf96f1ce2cc00d0abb5252c45d9c2ef78f681a3d43eba7f4767fb751db2877"
+  },
   "backfire_1": {
    "bytes": 26504,
    "channels": 1,
@@ -12,7 +22,7 @@
    "path": "res://assets/audio/sfx/backfire_1.wav",
    "sample_rate": 44100,
    "seconds": 0.3,
-   "sha256": "4b75df15e9b7a6b28ec8cae5c3914692f0311d719767006475dc2398d48f62c6"
+   "sha256": "3426e4548f6e9803ec5e4dda3617733029e868f08f0cc5d928414ad82318ea30"
   },
   "backfire_2": {
    "bytes": 30912,
@@ -22,7 +32,7 @@
    "path": "res://assets/audio/sfx/backfire_2.wav",
    "sample_rate": 44100,
    "seconds": 0.35,
-   "sha256": "97653fcda55ab3765730fb9483fd692160defd0ab84ae302b227c9379b31a2dc"
+   "sha256": "31474af2ac44f91f4db3a89988854372e866026c632896f6cabb261b05c46165"
   },
   "backfire_3": {
    "bytes": 35324,
@@ -32,7 +42,7 @@
    "path": "res://assets/audio/sfx/backfire_3.wav",
    "sample_rate": 44100,
    "seconds": 0.4,
-   "sha256": "cfbf1e89cdc0a40736e34ce96bf98ceaf1930666cf89c3b415cf332a779f3cb6"
+   "sha256": "f6d4d2d09018ab8525d712d505085b18aac34565173c7027ab33234f9b97a3db"
   },
   "blowoff": {
    "bytes": 79424,
@@ -44,6 +54,16 @@
    "seconds": 0.9,
    "sha256": "18ed7d3a76028029a90d3bafa002bed3b83b50c23a086f3a58c1dc969bd7fdcc"
   },
+  "car_horn": {
+   "bytes": 19888,
+   "channels": 1,
+   "frames": 9922,
+   "loop": false,
+   "path": "res://assets/audio/sfx/car_horn.wav",
+   "sample_rate": 22050,
+   "seconds": 0.45,
+   "sha256": "d382ef94d26d107a36d35ae2d705cb4ea8e16919715489276037a60a7ca3df65"
+  },
   "cash_tick": {
    "bytes": 30914,
    "channels": 1,
@@ -53,6 +73,26 @@
    "sample_rate": 44100,
    "seconds": 0.35,
    "sha256": "32b007c2f9ae2f3eff3e60b9ed22ec4a650914e8c6ca491df50b84525839093c"
+  },
+  "city_bed_street": {
+   "bytes": 352912,
+   "channels": 1,
+   "frames": 176400,
+   "loop": true,
+   "path": "res://assets/audio/sfx/city_bed_street.wav",
+   "sample_rate": 22050,
+   "seconds": 8.0,
+   "sha256": "2812c18835f8d90810566a9253687cd26cb43fad3ca2b54ab7c5af350e9264e2"
+  },
+  "city_bed_water": {
+   "bytes": 352912,
+   "channels": 1,
+   "frames": 176400,
+   "loop": true,
+   "path": "res://assets/audio/sfx/city_bed_water.wav",
+   "sample_rate": 22050,
+   "seconds": 8.0,
+   "sha256": "011adba3001f98b9062b0805d60540bc9db971ab477dbee5615ff306c71cc30d"
   },
   "countdown_beep": {
    "bytes": 17684,
@@ -112,7 +152,7 @@
    "path": "res://assets/audio/sfx/impact_heavy.wav",
    "sample_rate": 44100,
    "seconds": 1.1,
-   "sha256": "f87220235729c43ac31d5fa204659b295b836b75e47166f18b6f0adfdbaeac87"
+   "sha256": "d2af58c2f838edb38284b48f26a61a132a327d7fe8dca27da720060db305302c"
   },
   "impact_light": {
    "bytes": 39734,
@@ -122,7 +162,7 @@
    "path": "res://assets/audio/sfx/impact_light.wav",
    "sample_rate": 44100,
    "seconds": 0.45,
-   "sha256": "3840196f63bf9f5962b0e28d6e045bb41268d288451b71b02ecaf9cb0afd2a8a"
+   "sha256": "4a29882a83c122835a41451f7672d6ba5fb9976510e3f4e178800494a7439fa7"
   },
   "music_menu_loop": {
    "bytes": 4096112,
@@ -142,17 +182,17 @@
    "path": "res://assets/audio/sfx/nitro_ignite.wav",
    "sample_rate": 44100,
    "seconds": 1.1,
-   "sha256": "48441a3e3f10495710177554655cc1983da61b6449fe049532c1ce64641f58bc"
+   "sha256": "3f0ff2bbed9062d8b5589b10e87a7f1ae25845721ac06402a61d9aeb3e5c1412"
   },
   "nitro_loop": {
-   "bytes": 176572,
+   "bytes": 176512,
    "channels": 1,
-   "frames": 88230,
+   "frames": 88200,
    "loop": true,
    "path": "res://assets/audio/sfx/nitro_loop.wav",
    "sample_rate": 44100,
-   "seconds": 2.001,
-   "sha256": "68e5c3f2aff65a1d24094619fefe74108acfc63d3a46314f2783ea2148d055d0"
+   "seconds": 2.0,
+   "sha256": "c89eae56469276655016e7ae4b29b204bca3d31df9e95737ff6fff1cf4ed64df"
   },
   "race_finish_sting": {
    "bytes": 229364,
@@ -195,14 +235,34 @@
    "sha256": "47cfda71f174b742ee81887a9efad4596b1cc131f651c18e188d80cf5f3891b2"
   },
   "shift_clunk": {
-   "bytes": 19448,
+   "bytes": 14156,
    "channels": 1,
-   "frames": 9702,
+   "frames": 7056,
    "loop": false,
    "path": "res://assets/audio/sfx/shift_clunk.wav",
    "sample_rate": 44100,
-   "seconds": 0.22,
-   "sha256": "254333af021be5a909b5ada63e1ecb1e74c346f81ff9316a469e3a84d426c2c9"
+   "seconds": 0.16,
+   "sha256": "d9d730a7273f9d98ca8ae02aff04e3e1ed4adca24ae3dd68373fadcce24a9168"
+  },
+  "shift_crack": {
+   "bytes": 14156,
+   "channels": 1,
+   "frames": 7056,
+   "loop": false,
+   "path": "res://assets/audio/sfx/shift_crack.wav",
+   "sample_rate": 44100,
+   "seconds": 0.16,
+   "sha256": "53f6c8f5c6d97c11da8cbdf3aa8756054fa20f4edbb567466f83ecb708e5cf4b"
+  },
+  "traffic_hum_loop": {
+   "bytes": 44212,
+   "channels": 1,
+   "frames": 22050,
+   "loop": true,
+   "path": "res://assets/audio/sfx/traffic_hum_loop.wav",
+   "sample_rate": 22050,
+   "seconds": 1.0,
+   "sha256": "2f179ec21043a9775f9b9fe3d79e936e0078ac5e66a4f3e281b15579e4475464"
   },
   "turbo_whistle_loop": {
    "bytes": 176512,
@@ -252,7 +312,7 @@
    "path": "res://assets/audio/sfx/tyre_squeal_loop.wav",
    "sample_rate": 44100,
    "seconds": 1.5,
-   "sha256": "0efc3ecc801322a12fa9bb122f77a1147c5a14eb6464b3346ea06ee814811d93"
+   "sha256": "f72eaae1979cbe6c2624af8dbb399155c3cf38418592536cc217e3376e7af2c8"
   },
   "ui_back": {
    "bytes": 33118,

@@ -330,9 +330,14 @@ func test_overtake_shifts_lane() -> void:
 	_place(track, chaser, OVERTAKE_CHASER_O)
 	chaser_driver.set_racing(true)
 	var max_shift: float = 0.0
+	var touches := 0
 	for i: int in roundi(OVERTAKE_RUN_S * HZ):
 		await frames(1)
+		if chaser.get_colliding_bodies().has(blocker):
+			touches += 1
 		max_shift = maxf(max_shift, absf(track.get_lateral_offset(chaser.global_position)))
+	metric("overtake_contact_ticks", touches)
+	check(touches == 0, "chaser hit the parked car for %d ticks" % touches)
 	metric("overtake_max_shift_m", max_shift)
 	check(max_shift > OVERTAKE_MIN_SHIFT_M, "chaser did not shift lane to pass (max %.2f m)" % max_shift)
 	check(max_shift < track.width * 0.5, "chaser left the track while passing: %.2f m" % max_shift)
@@ -400,6 +405,50 @@ func test_wrong_way_signal() -> void:
 	await cleanup(nodes)
 
 
+func test_sideways_recovery_keeps_the_car_on_the_road() -> void:
+	var track: Track = TestTrack.build()
+	add(track)
+	var car := _make_car(1.0, 0.0)
+	var driver := car.get_node("AIDriver") as AIDriver
+	driver.setup(track)
+	_place(track, car, 70.0)
+	driver._anchor_s = 70.0
+	driver._last_s = 70.0
+	driver._reverse_start = car.global_position + car.global_basis.x * 3.0
+	var before := car.global_position
+	driver._tick_reverse(driver.reverse_time)
+	check(driver.reset_count == 0 and car.global_position == before, "lateral clearance with an open exit needs no reset")
+	car.rotate_y(0.4)
+	driver._mode_t = 0.0
+	car.forward_speed = 4.0
+	driver._tick_reverse(0.016)
+	var braking := car.input.steer
+	car.forward_speed = -4.0
+	driver._tick_reverse(0.016)
+	check(braking > 0.0 and car.input.steer < 0.0, "steer toward the road while braking and backing out")
+	await cleanup([car, track])
+
+
+func test_recovery_cannot_skip_a_roadblock_across_the_lap_seam() -> void:
+	var track: Track = TestTrack.build()
+	add(track)
+	var car := _make_car(1.0, 0.0)
+	var driver := car.get_node("AIDriver") as AIDriver
+	driver.setup(track)
+	_place(track, car, track.length - 6.0)
+	driver._last_s = track.length - 6.0
+	var block := Roadblock.new()
+	block.progress = 2.0
+	driver.roadblock = block
+	var start := car.global_position
+	check(not driver._reset_to_line(), "a clear probe beyond the block is not an escape")
+	check(driver.reset_count == 0 and car.global_position == start, "blocked recovery must stay on the approach")
+	block.progress = track.length - 30.0
+	check(driver._reset_to_line(), "a cleared roadblock behind us does not prevent recovery")
+	block.free()
+	await cleanup([car, track])
+
+
 ## Both reset candidates are occupied: no unchecked teleport, and retry succeeds once clear.
 func test_reset_never_teleports_into_occupied_candidate() -> void:
 	var track: Track = TestTrack.build()
@@ -420,6 +469,8 @@ func test_reset_never_teleports_into_occupied_candidate() -> void:
 	var before: Vector3 = car.global_position
 	check(not driver._reset_to_line(), "all candidates occupied: refuse reset")
 	check(car.global_position.distance_to(before) < 0.01, "no teleport to occupied spot")
+	_place(track, blocker_b, 90.0 + driver.reset_clear_m + 1.0)
+	check(not driver._reset_to_line(), "clear spot with obstructed exit is unsafe")
 	_place(track, blocker_b, 160.0)
 	check(driver._reset_to_line(), "last candidate is now clear")
 	check(absf(_wrap(track.get_progress(car.global_position) - 90.0, track.length)) < 1.0, "reset to checked second candidate")

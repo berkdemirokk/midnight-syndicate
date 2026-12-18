@@ -14,10 +14,15 @@ func test_lap_delta_sign_and_progress() -> void:
 
 
 func test_fmt_delta_signed_two_decimals() -> void:
+	var saved := Settings.language
+	Settings.language = "en"
 	check(RaceHUD.fmt_delta(0.42) == "+0.42", "fmt_delta(0.42) is +0.42")
 	check(RaceHUD.fmt_delta(-0.18) == "-0.18", "fmt_delta(-0.18) is -0.18")
 	check(RaceHUD.fmt_delta(0.0) == "+0.00", "fmt_delta(0) is +0.00")
 	check(RaceHUD.fmt_delta(-12.345) == "-12.35", "fmt_delta rounds to two decimals")
+	Settings.language = "tr"
+	check(RaceHUD.fmt_delta(-12.345) == "-12,35", "Turkish delta keeps its sign and rounds to two decimals")
+	Settings.language = saved
 
 
 func test_nitro_segment_fills_in_order() -> void:
@@ -32,3 +37,14 @@ func test_nitro_segment_fills_in_order() -> void:
 	check(absf(NitroBar.segment_fills(0.0, 10)[0]) < EPS, "empty tank fills nothing")
 	check(absf(NitroBar.segment_fills(1.0, 10)[9] - 1.0) < EPS, "full tank fills the last segment")
 	check(absf(NitroBar.segment_fills(3.0, 10)[9] - 1.0) < EPS, "over-full input is clamped")
+
+
+func test_decimal_mark_follows_language() -> void:
+	check(I18n.decimal(1.5, 1, "tr") == "1,5", "Turkish writes the decimal comma")
+	check(I18n.decimal(1.5, 2, "en") == "1.50", "English writes the decimal point, padded")
+	check(I18n.decimal(2.0, 1, "tr") == "2,0", "a whole number keeps its decimal place")
+	check(I18n.decimal(-0.18, 2, "tr") == "-0,18", "negative values keep the sign")
+	var saved: String = Settings.language
+	Settings.language = "tr"
+	check(RaceHUD.fmt_delta(0.42) == "+0,42", "the lap delta uses the language's mark")
+	Settings.language = saved

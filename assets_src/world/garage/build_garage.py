@@ -586,7 +586,7 @@ def write_json_files(objs):
         "lights": lights,
         "reflection_probe": {"centre": [0.0, 2.3, 0.0], "half_extents": [8.0, 2.3, 6.0]},
         "camera_orbit": {"target": [0.0, 0.7, 0.0], "min_distance_m": 3.2, "max_distance_m": 5.4,
-                         "min_pitch_deg": -2.0, "max_pitch_deg": 40.0,
+                         "min_pitch_deg": -2.0, "max_pitch_deg": 82.0,
                          "note": "keeps camera inside room: max height ~4.1 m, max radius ~4.1 m from walls"},
     }
     with open(os.path.join(OUT, "garage_layout.json"), "w", encoding="utf-8") as fh:

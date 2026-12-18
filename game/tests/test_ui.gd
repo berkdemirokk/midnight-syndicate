@@ -195,6 +195,10 @@ func test_hud_readout_follows_car_and_race() -> void:
 	check(RaceHUD._gap_text(50.0, 25.0) == "-2.00", "a row 50 m ahead at 25 m/s reads -2.00 (ahead is minus)")
 	check(RaceHUD._gap_text(-25.0, 25.0) == "+1.00", "a row 25 m behind at 25 m/s reads +1.00")
 	check(RaceHUD._gap_text(5000.0, 8.0) == "-99.99", "gap is capped at 99.99 s")
+	var saved_lang: String = Settings.language
+	Settings.set_language("tr")
+	check(RaceHUD._gap_text(50.0, 25.0) == "-2,00", "Turkish writes the gap with a decimal comma")
+	Settings.set_language(saved_lang)
 
 	race.free()
 	car.free()
@@ -205,6 +209,9 @@ func test_hud_readout_follows_car_and_race() -> void:
 
 func test_results_rewards_and_signals() -> void:
 	_begin()
+	# The results board claims outstanding career milestones. Keep this fixed payout independent of earlier races.
+	var previous := GameState.profile
+	GameState.profile = GameState.default_profile()
 	var screen: ResultsScreen = add(load(RESULTS).instantiate()) as ResultsScreen
 	await frames(1)
 	var results: Array[Dictionary] = []
@@ -224,6 +231,7 @@ func test_results_rewards_and_signals() -> void:
 	(screen.get("_retry_btn") as Button).pressed.emit()
 	check(retried[0] == true, "retry_pressed not emitted")
 	await cleanup([screen])
+	GameState.profile = previous
 	_end()
 
 
@@ -246,7 +254,7 @@ func test_i18n_keys_complete_and_used() -> void:
 	var missing: Array[String] = []
 	for key: String in I18n.all_keys():
 		var entry: Dictionary = I18n.DICT[key]
-		for lang: String in ["tr", "en"]:
+		for lang: String in ["tr", "en", "es", "ca"]:  # every shipped language: a missing one falls back to English on screen
 			if not entry.has(lang) or str(entry[lang]).strip_edges().is_empty():
 				missing.append("%s:%s" % [key, lang])
 	check(missing.is_empty(), "keys missing a language: %s" % str(missing))

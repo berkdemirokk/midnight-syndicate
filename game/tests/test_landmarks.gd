@@ -192,7 +192,7 @@ func test_lod0_stone_is_sliced_and_culled_by_its_own_box() -> void:
 	var tris: int = 0
 	var pieces: Array[MeshInstance3D] = []
 	for mi: MeshInstance3D in _meshes(lm):
-		if mi.layers == Landmarks.MIRROR_SKIP_BIT and mi.visibility_range_begin < 1.0:  # LOD1 has the bit too (begins at LOD0 end)
+		if mi.layers == Landmarks.MIRROR_SKIP_BIT and mi.visibility_range_begin < 1.0 and mi.name != "Foundation":  # LOD1 has the bit too (begins at LOD0 end)
 			pieces.append(mi)
 			tris += _tris(mi.mesh)
 	metric("landmark_lod0_pieces", pieces.size())
@@ -249,7 +249,9 @@ func test_mirror_layers() -> void:
 	check(mirror_copies > 0 and mirror_copies == lod2_mains, "one mirror-only copy per LOD2 mesh (%d vs %d)" % [mirror_copies, lod2_mains])
 	# the copy's bit is not a car light bit, is in the mirror's cull mask and is kept out of the current camera
 	check(Landmarks.MIRROR_ONLY_BIT & RaceScene.CAR_LIGHT_MASK == 0, "landmark mirror copy is lit by the car fill and rim lights")
-	check(Landmarks.MIRROR_ONLY_BIT & PlanarReflection.new().excluded_layers == 0, "planar mirror leaves the landmark copy out")
+	var reflection := PlanarReflection.new()
+	check(Landmarks.MIRROR_ONLY_BIT & reflection.excluded_layers == 0, "planar mirror leaves the landmark copy out")
+	reflection.free()
 	var cam := Camera3D.new()
 	track.add_child(cam)
 	cam.make_current()

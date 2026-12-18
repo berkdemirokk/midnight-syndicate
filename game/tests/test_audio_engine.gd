@@ -23,6 +23,19 @@ func _rig(is_player: bool = true, layered: bool = true, spec_name: String = "noc
 	return [car, ca]
 
 
+func test_close_releases_engine_voices() -> void:
+	for player in [true, false]:
+		var rig := _rig(player)
+		var ca: CarAudio = rig[1]
+		_sweep(rig[0], ca)
+		check(ca.engine_voices_playing() > 0, "engine running before close")
+		ca._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+		ca.update_audio(DT)
+		for voice in ca._all_players():
+			check(not voice.playing and voice.stream == null, "voice retained on exit")
+		await cleanup([rig[0]])
+
+
 ## Sweeps rpm up and down with a changing throttle; returns [max voices playing, max audible bands, max bands seen].
 func _sweep(car: ArcadeCar, ca: CarAudio) -> Array:
 	var max_voices: int = 0
@@ -105,6 +118,20 @@ func test_engine_mapping_per_car() -> void:
 		var spec: CarSpec = load(SPEC_DIR + SPECS[i] + ".tres") as CarSpec
 		check(EngineLayers.engine_for_spec(spec) == EXPECT_ENGINE[i], "%s maps to engine %d, expected %d" % [SPECS[i], EngineLayers.engine_for_spec(spec), EXPECT_ENGINE[i]])
 	check(EngineLayers.engine_for_spec(null) == 2, "null spec should map to the default v8")
+	# 2026-12-14: every car without gear ratios names its engine and its redline (the sound and the rev counter only). Before,
+	# all 30 turned to 7500 and an upgrade could change the engine family (top speed past 320 made a V8 a hypercar).
+	var notes: Dictionary = {}
+	for entry: Dictionary in CarCatalog.ALL_CARS:
+		var id: String = entry["id"]
+		var s: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+		check_range(s.redline_rpm, 5500.0, 9000.0, "%s redline" % id)
+		var full: CarSpec = GarageStats.tuned_spec(s, {"engine": 5, "tires": 5, "nitro": 5, "weight": 5})
+		check(EngineLayers.engine_for_spec(full) == EngineLayers.engine_for_spec(s), "%s changes its engine sound when tuned" % id)
+		if s.gear_ratios.is_empty():
+			check(s.has_meta(&"engine_type"), "%s does not name its engine" % id)
+		notes["%d %d" % [EngineLayers.engine_for_spec(s), int(s.redline_rpm)]] = true
+	metric("engine_notes", notes.size())
+	check(notes.size() >= 12, "only %d different engine notes in the garage" % notes.size())
 	# Mass decides where top speed alone would be wrong: a 268 km/h muscle car is a V8, a 1000 kg classic a four.
 	check(EngineLayers.engine_for_spec(load(SPEC_DIR + "arden_bruiser.tres") as CarSpec) == 2, "the muscle coupe should get the V8")
 	check(EngineLayers.engine_for_spec(load(SPEC_DIR + "bosfor_kartal.tres") as CarSpec) == 0, "the light classic should get the four")
@@ -180,6 +207,24 @@ func test_lift_off_fires_blowoff_and_load_tilt_and_deep_idle() -> void:
 	check(EngineLayers.band_pitch(900.0, 0) < 0.75, "idle is not deeper than the old clamp")
 	check(CarAudio.LOAD_TILT_ON > CarAudio.LOAD_TILT_OFF * 1.3, "on/off load level difference too small to hear")
 	metric("load_voice_gain_on_off", [snappedf(w_on, 0.001), snappedf(w_off, 0.001)])
+	await cleanup([car])
+
+
+func test_rival_nitro_surge_expires_and_rearms() -> void:
+	var rig := _rig(false)
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	ca.update_audio(DT)
+	for cycle: int in 2:
+		car.nitro_active = true
+		ca.update_audio(DT)
+		check(ca._nitro_boost > CarAudio.NITRO_BURN_LEVEL, "rival ignition surge missing")
+		for tick: int in ceili(CarAudio.NITRO_SURGE_S / DT):
+			ca.update_audio(DT)
+		check(is_equal_approx(ca._nitro_boost, CarAudio.NITRO_BURN_LEVEL), "rival surge persisted into burn")
+		car.nitro_active = false
+		ca.update_audio(DT)
+		check(is_zero_approx(ca._nitro_boost), "rival boost persisted after release")
 	await cleanup([car])
 
 
@@ -367,6 +412,36 @@ func test_turbo_launch_window_expires() -> void:
 	check(ca._shot_next == 0, "spool fired after launch window expired")
 	await cleanup([car])
 
+
+## 2026-12-14: Godot's 3D player cuts above 5 kHz by how far it plays under 0 dB, which took the hiss off the nitro and the hits.
+func test_nitro_and_hits_keep_their_top_and_the_roar_stays_in_range() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	check(ca.nitro.attenuation_filter_db == 0.0, "the nitro roar is muffled")
+	for p: AudioStreamPlayer3D in ca._shots:
+		check(p.attenuation_filter_db == 0.0, "a one-shot is muffled")
+	check(ca.roll.attenuation_filter_db < -1.0, "the road noise lost its filter: it would hiss")
+	check_range(CarAudio.NITRO_GAIN, 0.45, 0.55, "nitro roar gain")
+	Settings.buzz_test_mode = true
+	var had: bool = Settings.haptics
+	Settings.haptics = true
+	Settings._last_buzz_ms = -1000000
+	car.nitro_active = true
+	var n0: int = Settings.buzz_fired
+	for i: int in 24:  # 0.4 s: one pulse at 0.3 s
+		ca.update_audio(DT)
+	check(Settings.buzz_fired == n0 + 1, "the burning nitro gave %d pulses in 0.4 s, expected 1" % (Settings.buzz_fired - n0))
+	car.nitro_active = false
+	Settings._last_buzz_ms = -1000000
+	for i: int in 24:
+		ca.update_audio(DT)
+	check(Settings.buzz_fired == n0 + 1, "the rumble goes on after the nitro")
+	Settings.haptics = had
+	Settings.buzz_test_mode = false
+	await cleanup([car])
+
+
 func test_wave4_non_turbo_car_has_no_boost_sounds() -> void:
 	var rig := _rig()  # the V8 hero: naturally aspirated here, so no spool, whistle or blow-off
 	var car: ArcadeCar = rig[0]
@@ -522,4 +597,117 @@ func test_downshift_blip_keeps_the_turbo_spinning() -> void:
 		ca.update_audio(DT)
 	metric("boost_blip_fall", snappedf(ca.boost / maxf(at_shift, 1e-6), 0.01))
 	check(ca.boost > at_shift * 0.85, "boost fell to %f of %f during the rev-match blip" % [ca.boost, at_shift])
+	await cleanup([car])
+
+
+func _shot_playing(ca: CarAudio, id: StringName) -> bool:
+	for p: AudioStreamPlayer3D in ca._shots:
+		if p.playing and p.stream == AudioLib.get_stream(id):
+			return true
+	return false
+
+
+## 2026-12-14: the exhaust cracks on a hard upshift at high revs and stays quiet on a lazy one.
+func test_hard_upshift_cracks_and_a_lazy_one_does_not() -> void:
+	for hard: bool in [true, false]:
+		var rig := _rig()
+		var car: ArcadeCar = rig[0]
+		var ca: CarAudio = rig[1]
+		car.rpm_norm = 0.95 if hard else 0.5
+		car.input.throttle = 1.0 if hard else 0.6
+		car.gear = 2
+		for i: int in 30:
+			ca.update_audio(DT)
+		car.gear = 3
+		car.rpm_norm *= 0.6
+		var crack: bool = false
+		for i: int in 10:
+			ca.update_audio(DT)
+			crack = crack or _shot_playing(ca, &"shift_crack")
+		check(crack == hard, "shift crack %s on a %s upshift" % [crack, "hard" if hard else "lazy"])
+		await cleanup([car])
+
+
+## 2026-12-14: a light contact makes the engine step back for a moment, then the engine is back at full level.
+func test_engine_steps_back_under_a_hit() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.7
+	car.input.throttle = 1.0
+	for i: int in 60:
+		ca.update_audio(DT)
+	var level := func() -> float: return sqrt(ca.voice_gain(0) ** 2 + ca.voice_gain(1) ** 2 + ca.voice_gain(2) ** 2 + ca.voice_gain(3) ** 2)
+	var before: float = level.call()
+	car.hit.emit(4000.0, Vector3.ZERO)  # 2026-12-15: 1500 N*s is a touch now (about 1 m/s), no duck
+	for i: int in 6:
+		ca.update_audio(DT)
+	check(level.call() < before * 0.75, "engine does not step back under a hit: %f of %f" % [level.call(), before])
+	check(_shot_playing(ca, &"impact_light"), "no light impact")
+	for i: int in 40:
+		ca.update_audio(DT)
+	check(level.call() > before * 0.97, "engine did not return after a hit: %f of %f" % [level.call(), before])
+	await cleanup([car])
+
+
+## A scrape along a wall is a row of hits: only the first one steps the engine back, or it would be half silent all the way.
+func test_engine_is_not_held_down_by_a_scrape() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.7
+	car.input.throttle = 1.0
+	for i: int in 60:
+		ca.update_audio(DT)
+	var level := func() -> float: return sqrt(ca.voice_gain(0) ** 2 + ca.voice_gain(1) ** 2 + ca.voice_gain(2) ** 2 + ca.voice_gain(3) ** 2)
+	var before: float = level.call()
+	for i: int in 120:
+		if i % 6 == 0:
+			car.hit.emit(4000.0 if i % 12 == 0 else 5200.0, Vector3.ZERO)
+		ca.update_audio(DT)
+	check(level.call() > before * 0.95, "engine held down during a scrape: %f of %f" % [level.call(), before])
+	await cleanup([car])
+
+
+## 2026-12-14: feathering the throttle gives at most one short burst of overrun pops per cooldown.
+func test_overrun_pops_are_rate_limited() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	car.rpm_norm = 0.8
+	var pops: int = 0
+	for i: int in int(CarAudio.OVERRUN_COOLDOWN / DT) - 30:
+		car.input.throttle = 1.0 if i % 40 < 20 else 0.0
+		var n: int = ca._pops.size()
+		ca.update_audio(DT)
+		pops += maxi(0, ca._pops.size() - n)
+	metric("overrun_pops_feathering", pops)
+	check(pops <= CarAudio.OVERRUN_MAX_POPS, "%d pops while feathering the throttle" % pops)
+	await cleanup([car])
+
+
+## 2026-12-14: nitro opens with a hiss, punches, then settles; it goes out softly.
+func test_nitro_punches_then_settles() -> void:
+	var rig := _rig()
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	ca.update_audio(DT)
+	car.nitro_active = true
+	ca.update_audio(DT)  # 2026-12-15: the hiss gate is 30 ms (120 ms before), so one frame; the punch is already playing
+	check(_shot_playing(ca, &"nitro_ignite"), "no ignition")
+	check(not ca.nitro.playing, "the roar starts before the hiss is over")
+	for i: int in 2:
+		ca.update_audio(DT)
+	for i: int in 15:
+		ca.update_audio(DT)
+	var punch: float = ca.nitro.volume_db
+	for i: int in 120:
+		ca.update_audio(DT)
+	var steady: float = ca.nitro.volume_db
+	metric("nitro_punch_steady_db", [snappedf(punch, 0.1), snappedf(steady, 0.1)])
+	check(punch > steady + 1.0, "nitro has no punch: %f then %f" % [punch, steady])
+	car.nitro_active = false
+	for i: int in 12:
+		ca.update_audio(DT)
+	check(ca.nitro.playing and ca.nitro.volume_db < steady - 2.0, "nitro does not fade out softly")
 	await cleanup([car])

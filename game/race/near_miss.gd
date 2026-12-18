@@ -1,9 +1,9 @@
 class_name NearMiss
 extends Node
-## Gap audit row 15: a rival passing close at speed gives a small camera punch and a light buzz.
+## Gap audit row 15: a rival passing close at speed whooshes and gives a light buzz.
 ## A pass is a rival crossing the player's front-back line (either way: it overtakes, or the player overtakes it) within
-## PASS_LATERAL_M to the side while the player is at speed. One cue per COOLDOWN_S. Uses only the chase camera's public
-## add_trauma(); the punch is scaled by the reduced-motion level, and the buzz follows the haptics toggle (Settings.buzz).
+## PASS_LATERAL_M to the side while the player is at speed. One cue per COOLDOWN_S. The buzz
+## follows the haptics toggle (Settings.buzz). 2026-12-14: traffic counts too. 2026-12-15: no camera punch, nothing shakes the picture.
 ## RaceScene builds one under its World, so retry() gets a fresh one.
 
 signal near_miss(rival: Node3D, lateral_m: float)
@@ -12,23 +12,36 @@ const PASS_LATERAL_M: float = 3.0  ## centre-to-centre side distance at the mome
 const MIN_KMH: float = 80.0  ## the player's speed below which a pass is not a moment
 const MAX_LONG_STEP_M: float = 12.0  ## a front-back jump bigger than this in one tick is a reset or teleport, not a pass
 const COOLDOWN_S: float = 2.0
-const PUNCH_TRAUMA: float = 0.12  ## camera shake added at full motion (a wall scrape tap is in the same range)
 const BUZZ_MS: int = 12
 const BUZZ_AMP: float = 0.3
+const WHOOSH_DB: float = -3.0
+const WHOOSH_PITCH: float = 0.7
+const WHOOSH_UNIT_M: float = 9.0  ## as CarAudio's far players
 
 var player: ArcadeCar = null
 var rivals: Array[Node3D] = []
-var camera: ChaseCamera = null
 var race: RaceManager = null
 var fired: int = 0  ## cues given this race (tests read it)
 var _since_s: float = COOLDOWN_S
+var _whoosh: AudioStreamPlayer3D = null
 var _prev_long: Dictionary = {}  ## rival instance id -> its front-back offset last tick (m, + ahead)
 
 
-func setup(p: ArcadeCar, r: Array[Node3D], cam: ChaseCamera, rm: RaceManager) -> void:
+func _ready() -> void:
+	_whoosh = AudioStreamPlayer3D.new()
+	_whoosh.name = "PassWhoosh"
+	_whoosh.bus = AudioLib.BUS_SFX
+	_whoosh.stream = AudioLib.get_stream(&"turbo_whoosh")
+	_whoosh.volume_db = WHOOSH_DB
+	_whoosh.pitch_scale = WHOOSH_PITCH
+	_whoosh.unit_size = WHOOSH_UNIT_M
+	_whoosh.attenuation_filter_db = 0.0
+	add_child(_whoosh)
+
+
+func setup(p: ArcadeCar, r: Array[Node3D], rm: RaceManager) -> void:
 	player = p
 	rivals = r
-	camera = cam
 	race = rm
 	_prev_long.clear()
 	_since_s = COOLDOWN_S
@@ -63,8 +76,9 @@ func check_pass(r: Node3D, lateral_m: float) -> bool:
 		return false
 	_since_s = 0.0
 	fired += 1
-	if is_instance_valid(camera):
-		camera.add_trauma(PUNCH_TRAUMA * ChaseCamera.motion_gain(str(Settings.reduced_motion)))
-	Settings.buzz(BUZZ_MS, BUZZ_AMP)
+	if _whoosh != null and _whoosh.is_inside_tree():
+		_whoosh.global_position = r.global_position
+		_whoosh.play()
+	Settings.buzz(BUZZ_MS, BUZZ_AMP, true)
 	near_miss.emit(r, lateral_m)
 	return true

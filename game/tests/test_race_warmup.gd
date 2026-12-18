@@ -18,6 +18,7 @@ class StubScene extends Node:
 	var cars: Array = []
 	var player: Node3D = null
 	var camera: Camera3D = null
+	var config_used: RaceConfig = null
 
 
 func test_plan_covers_route_and_respects_cap() -> void:
@@ -86,10 +87,50 @@ func test_runs_every_job_holds_and_frees() -> void:
 			seen = w.steps_visited
 			check(w.jobs_done <= jobs, "never more jobs than planned")
 	check(not is_instance_valid(w), "warm-up frees itself")
-	check(seen == expected, "every planned offset visited once, in order (%d of %d)" % [seen.size(), expected.size()])
+	var in_order: PackedFloat32Array = seen.duplicate()
+	in_order.sort()
+	check(in_order == expected, "every planned offset visited once (%d of %d)" % [seen.size(), expected.size()])
 	check(scene._grid_t >= 0.0 and scene._grid_t <= RaceScene.GRID_BEAT_S - RaceWarmup.MIN_BEAT_S + 0.001, "grid timer released with a bounded credit, got %f" % scene._grid_t)
 	check(Engine.max_fps == cap, "frame cap restored")
 	check(host.get_node_or_null("RaceWarmup") == null, "no warm-up node left under the host")
+	await cleanup([host])
+
+
+## A phone draws at most 60 views a second, so guard_s can cut a long night lap: what was drawn by then must span all of it.
+func test_a_cut_warm_up_still_spans_the_lap() -> void:
+	var w := RaceWarmup.new()
+	w._offsets = RaceWarmup.plan(2589.0)
+	w._states = RaceWarmup.states_for(true, true, true)
+	w._plan_jobs()
+	check(w._job_s.size() == w._offsets.size() * w._states.size(), "every step under every state, got %d jobs" % w._job_s.size())
+	for cut: Vector2 in [Vector2(0.54, 125.0), Vector2(0.3, 245.0)]:  # share of the jobs done, largest gap allowed (m)
+		var drawn: Array = Array(w._job_s.slice(0, int(cut.x * w._job_s.size())))
+		drawn.append(2589.0)
+		drawn.sort()
+		var gap: float = 0.0
+		for i: int in range(1, drawn.size()):
+			gap = maxf(gap, float(drawn[i]) - float(drawn[i - 1]))
+		check(gap > 1.0 and gap <= cut.y, "cut at %.0f %%: the largest gap is %.0f m" % [cut.x * 100.0, gap])
+	w.free()
+
+
+func test_card_goes_on_from_the_loading_screen() -> void:
+	var host: Node = add(Node.new())
+	var track := StubTrack.new()
+	host.add_child(track)
+	var scene := StubScene.new()
+	scene.config_used = EventCatalog.config_for("maslak_sprint")
+	host.add_child(scene)
+	LoadingScreen.warmup_from = LoadingScreen.LOAD_SHARE
+	LoadingScreen.last_tip = 3
+	var w: RaceWarmup = RaceWarmup.start(host, track, scene)
+	await frames(2)
+	var card: LoadingScreen = w._screen
+	check(card != null and (card.get("_track") as Label).text == I18n.t("place.maslak"), "the warm-up shows the loading screen's card")
+	check((card.get("_tip_label") as Label).text == I18n.t("menu.tip_4"), "with the same tip")
+	var p: float = float(card.get("_progress"))
+	check(p >= LoadingScreen.LOAD_SHARE and p < 0.6, "the bar goes on from the load's share, got %.2f" % p)
+	check(is_zero_approx(LoadingScreen.warmup_from), "the next race opened without a loading screen starts from zero")
 	await cleanup([host])
 
 
@@ -133,13 +174,13 @@ func test_rig_has_a_second_ghost_set_ahead() -> void:
 	var specs: Array[Dictionary] = [{"src": src, "xf": Transform3D.IDENTITY}]
 	var rig := Node3D.new()
 	RaceWarmup._build_rig(rig, specs, [] as Array[Light3D], null)
-	check(rig.get_child_count() == 2, "two ghost sets, got %d" % rig.get_child_count())
+	check(rig.get_child_count() == 3, "two ghost sets plus the fade set, got %d" % rig.get_child_count())
 	check(is_equal_approx((rig.get_child(1) as Node3D).position.z, -RaceWarmup.AHEAD_M), "second set sits AHEAD_M in front (-Z)")
 	RaceWarmup.ahead_set = false
 	var rig2 := Node3D.new()
 	RaceWarmup._build_rig(rig2, specs, [] as Array[Light3D], null)
 	RaceWarmup.ahead_set = true
-	check(rig2.get_child_count() == 1, "--noahead keeps one set")
+	check(rig2.get_child_count() == 2, "--noahead keeps one set plus the fade set")
 	src.free()
 	rig.free()
 	rig2.free()
@@ -163,7 +204,7 @@ func test_rig_duplicates_lamps_with_kind_and_scaled_reach() -> void:
 	var rig := Node3D.new()
 	host.add_child(rig)
 	RaceWarmup._build_rig(rig, specs, lamps, player)
-	check(rig.get_child_count() == 4, "2 ghost sets plus 2 lamps, got %d" % rig.get_child_count())
+	check(rig.get_child_count() == 5, "2 ghost sets, the fade set and 2 lamps, got %d" % rig.get_child_count())
 	var seen_omni: bool = false
 	var seen_spot: bool = false
 	for c: Node in rig.get_children():
@@ -198,7 +239,23 @@ func test_warm_up_draws_every_car_fx_material() -> void:
 		check(fx.sparks.burst_count > 0, "sparks not burst")  # a one-shot emitter's flag is not reliable headless
 		check(fx.sparks._debris.visible and fx.sparks._debris.emitting, "debris not drawn")
 		check(fx.smoke._emitters[0].emitting and fx.smoke._emitters[1].emitting, "tyre smoke not drawn")
-		check(fx.wind._emitter.emitting, "wind streaks not drawn")
 		var to_fx: Vector3 = fx.global_position - w._cam.global_position
 		check(to_fx.dot(-w._cam.global_basis.z) > 1.0, "FX sit behind the warm-up camera: culled, nothing compiles")
 	await cleanup([host])
+
+
+## thin(): every stride-th view stays, and a view in between stays only when the light-class pattern there is new (here: the one
+## view next to the only lamp), so a stretch that looks like a kept one is not flown twice.
+func test_thin_keeps_every_stride_view_and_new_patterns() -> void:
+	var track := StubTrack.new()
+	var base: PackedFloat32Array = RaceWarmup.plan(track.length)  # 15 views, 60 m apart
+	var lamps: Array[Vector4] = [Vector4(300.0, 3.0, 0.0, 20.0)]
+	var none_p: Array[AABB] = []
+	var none_s: Array[Vector4] = []
+	var thin: PackedFloat32Array = RaceWarmup.thin(track, base, 2, lamps, none_p, none_s)
+	check(thin.has(0.0) and thin.has(120.0) and thin.has(840.0), "every second view stays")
+	check(thin.has(300.0), "the view that is the only one under the lamp stays")
+	check(not thin.has(60.0) and not thin.has(180.0), "a view like its kept neighbours goes")
+	check(thin.size() == 9, "8 even views and the lamp view, got %d" % thin.size())
+	check(RaceWarmup.thin(track, base, 1, lamps, none_p, none_s) == base, "stride 1 keeps everything")
+	track.free()

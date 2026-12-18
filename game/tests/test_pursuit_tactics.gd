@@ -1,9 +1,27 @@
 extends "res://tests/test_case.gd"
-## Pursuit tactics: boxing (heat 4+), the ram (heat 5, behind, cooldown), hiding spots (cooldown x2 out of sight), and
+## Pursuit tactics: boxing (heat 4+), the ram (heat 3+, behind, cooldown), hiding spots (cooldown x2 out of sight), and
 ## the HUD hint. The rules are pure functions or PursuitState, so no scene is needed.
 
 const STEP_S: float = 0.5
 const BOGAZ: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"
+
+
+func test_patrol_recovers_its_lane_before_using_catch_up() -> void:
+	var driver := PoliceDriver.new()
+	driver._track = Track.new()
+	driver._track.length = 1000.0
+	driver._my_s = 960.0
+	driver.player_s = 60.0
+	driver.heat = 2
+	var base := 1.0 + driver.heat * PoliceDriver.CATCH_UP_PER_HEAT
+	for side: float in [-1.0, 1.0]:
+		driver._lane_cmd = side * 0.14
+		driver._lat_me = side * 2.27
+		check(is_equal_approx(driver.get_rubber_band(), base), "keep heat but leave room to steer back from traffic")
+		driver._lat_me = driver._lane_cmd
+		check(is_equal_approx(driver.get_rubber_band(), base + PoliceDriver.CATCH_UP_GAP_MAX), "restore catch-up on the clear straight")
+	driver._track.free()
+	driver.free()
 
 
 func test_boxers_only_from_heat_4_and_one_per_side() -> void:
@@ -28,7 +46,8 @@ func test_box_throttle_pushes_behind_holds_past_and_idles_at_the_point() -> void
 
 
 func test_ram_needs_heat_5_cooldown_done_behind_range_and_lane() -> void:
-	check(not PursuitMode.can_ram(4, 0.0, 3.0, true, 0.0), "no ram at heat 4")
+	check(not PursuitMode.can_ram(2, 0.0, 3.0, true, 0.0), "no ram at heat 2")
+	check(PursuitMode.can_ram(3, 0.0, 3.0, true, 0.0), "ram from heat 3")
 	check(PursuitMode.can_ram(5, 0.0, 3.0, true, 0.0), "heat 5, behind, in range, cooldown done: ram")
 	check(not PursuitMode.can_ram(5, 2.0, 3.0, true, 0.0), "cooldown still running: no ram")
 	check(not PursuitMode.can_ram(5, 0.0, 3.0, false, 0.0), "a car ahead does not ram")

@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Car validation (2026-11-28): every shipped catalog car (CarCatalog.DEFAULT_CARS) has a loadable scene with LOD0-2
+## Car validation (2026-11-28): every shipped catalog car (CarCatalog.ALL_CARS) has a loadable scene with LOD0-2
 ## and the required nodes, a spec with physical values in range, wheels whose centres sit at their spec radius on the
 ## ground, rivals fast enough for the final track speed, and at most 20 visible mesh nodes at LOD0.
 ## Not the render budget: the studio perf JSON counts 39 objects/draw calls per car at LOD0 (over 20), a known FAIL
@@ -12,12 +12,13 @@ const REQUIRED: PackedStringArray = [
 const LOD0_NODES_MAX: int = 20
 const WHEEL_Y_TOL_M: float = 0.03
 const TRACK_MAX_SPEED_KMH: float = 252.0  ## Track.max_speed: a rival slower than this falls off the grid
+const STARTER_TOP_KMH: float = 240.0  ## DIRECTIVE #055 (2026-12-15) ordered it; a starter among the rivals holds the plan of a 0.95 rival (239 km/h)
 ## Surface ratchet (carmerge, 2026-11-28): LOD0 visible surfaces per car may not grow above what the shipped model has.
 ## These are the current counts, not the target: the draw-call target (<= 20 per car) needs a material merge that is not done yet.
-## kestrel_vanta 24 (2026-12-08): +1 is its stock rear wing, split into a "wing" node so CarVisual can tilt it.
+## kestrel_vanta 22 (2026-12-11): Lumessa is an original body with no wing (it had 24 with its stock rear wing node).
 const LOD0_SURFACES_MAX: Dictionary = {
 	"arden_bruiser": 21, "arden_havoc": 22, "atmaca_modified": 23, "bosfor_yildirim": 23, "kestrel_gtr": 23, "kestrel_marten": 22,
-	"kestrel_vanta": 24, "noctra_meridian": 23, "noctra_sable": 23, "noctra_vela": 22,
+	"kestrel_vanta": 22, "noctra_meridian": 23, "noctra_sable": 23, "noctra_vela": 22,
 	"bosfor_kivilcim": 22, "bosfor_serce": 22, "arden_ramjet": 21, "arden_shaker": 21,
 	"bosfor_kartal": 23, "bosfor_lale": 23, "bosfor_galata": 23, "bosfor_moda": 23, "bosfor_pera": 23, "bosfor_sahil": 22,
 	"noctra_volta": 23, "noctra_sovereign": 23, "noctra_titan": 22, "kestrel_apex": 22, "bosfor_vali": 22, "kestrel_lynx": 23, "noctra_regent": 22, "kestrel_strike": 22, "noctra_azure": 21, "kestrel_revenant": 22,
@@ -30,7 +31,7 @@ const POLICE_IDS: Array[String] = ["police_patrol", "police_interceptor", "polic
 
 func _ids() -> Array[String]:
 	var out: Array[String] = []
-	for c: Dictionary in CarCatalog.DEFAULT_CARS:
+	for c: Dictionary in CarCatalog.ALL_CARS:
 		out.append(str(c["id"]))
 	out.append_array(POLICE_IDS)
 	return out
@@ -92,7 +93,8 @@ func test_every_car_spec_is_physical() -> void:
 		check(spec.top_speed_kmh > 0.0 and spec.engine_force > 0.0, "%s: no top speed or engine force" % id)
 		check(spec.brake_force > 0.0 and spec.grip_front > 0.0 and spec.grip_rear > 0.0, "%s: brake or grip missing" % id)
 		if CarCatalog.info(id).get("rival", false):
-			check(spec.top_speed_kmh >= TRACK_MAX_SPEED_KMH, "%s: rival top speed %.0f below track %.0f km/h" % [id, spec.top_speed_kmh, TRACK_MAX_SPEED_KMH])
+			var need: float = STARTER_TOP_KMH if id == CarCatalog.STARTER else TRACK_MAX_SPEED_KMH
+			check(spec.top_speed_kmh >= need, "%s: rival top speed %.0f below %.0f km/h" % [id, spec.top_speed_kmh, need])
 
 
 func test_every_car_wheels_sit_on_the_ground() -> void:

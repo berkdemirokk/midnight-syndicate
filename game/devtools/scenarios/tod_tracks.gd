@@ -55,6 +55,7 @@ func _one(track_key: String, tod_id: String) -> void:
 	cfg.car_spec_path = CAR_SPEC
 	cfg.time_of_day = tod_id
 	cfg.rival_mix = true  # rivals drive a mix of catalog cars, as in the career, not six copies of the player's car
+	cfg.event_id = "tod_%s" % track_key  # the grid is seeded by the event id (CarCatalog.rival_models): the default id gave every track the same six rivals, a career race has its own
 	_go_seen = false
 	_scene = (load(SCENE) as PackedScene).instantiate() as RaceScene
 	_scene.config = cfg
@@ -154,9 +155,7 @@ func _one(track_key: String, tod_id: String) -> void:
 		if pool_draws == 0:
 			cap.fail("lamp-pool diagnostic found no meshes")
 	if MSTheme.phone:  # the autopilot race builds no touch pads and a desktop has no touchscreen: add the phone player's pads, unbound
-		var touch: TouchControls = (load(RaceScene.TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
-		touch.force_visible = true
-		_scene.hud.add_child(touch)
+		add_phone_pads(_scene)
 	if _scene.dev_track_used or _scene.dev_car_used or _scene.find_child("DevWatermark", true, false) != null:
 		cap.fail("%s/%s: dev track, dev mule or DevWatermark present" % [track_key, tod_id])
 		_scene.queue_free()
@@ -301,6 +300,8 @@ func _flow(track_key: String, tod_id: String) -> void:
 		return
 	await cap.wait_seconds(1.0)
 	await cap.shot("%s_%s_results" % [track_key, tod_id])
+	await cap.wait_seconds(5.0)  # the intro has handed over to the board over the finish orbit
+	await cap.shot("%s_%s_results_board" % [track_key, tod_id])
 	_scene.results_screen._replay_btn.pressed.emit()
 	await cap.wait_seconds(6.0)
 	await cap.shot("%s_%s_replay" % [track_key, tod_id])

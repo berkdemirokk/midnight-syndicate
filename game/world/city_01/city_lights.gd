@@ -67,6 +67,17 @@ static func budget(lights: Array, volumes: Array, names: PackedStringArray, soft
 		"over_volumes": over.size(), "soft_over": soft_over, "log": log}
 
 
+## budget() on a WorkerThreadPool task while the caller's frames go on (a spread build; await it). Same result: the inputs
+## are only read, and the caller waits here, so nothing writes them meanwhile.
+static func budget_threaded(tree: SceneTree, lights: Array, volumes: Array, names: PackedStringArray, soft: Array = []) -> Dictionary:
+	var out: Array = [{}]
+	var id: int = WorkerThreadPool.add_task(func() -> void: out[0] = budget(lights, volumes, names, soft))
+	while not WorkerThreadPool.is_task_completed(id):
+		await tree.process_frame
+	WorkerThreadPool.wait_for_task_completion(id)
+	return out[0]
+
+
 ## Largest number of lights of each type whose range touches one volume (for the tests and reports).
 static func worst_per_volume(lights: Array, volumes: Array) -> Dictionary:
 	var worst: Dictionary = {"omni": 0, "spot": 0}

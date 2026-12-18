@@ -91,6 +91,10 @@ func test_truncated_main_restores_backup() -> void:
 		var empty: Node = _open(path)
 		check(empty.get_cash() == 5000, "empty main save did not load the backup: cash %d" % empty.get_cash())
 		_close(empty)
+		_write_text(path, "{}")
+		var blank: Node = _open(path)
+		check(blank.get_rep() == 3, "empty JSON object must recover from the backup")
+		_close(blank)
 		_wipe(path)
 
 
@@ -162,7 +166,7 @@ func test_upgrade_costs_and_max_level() -> void:
 	var spent: int = 0
 	for level: int in 5:
 		var cost: int = gs.upgrade_cost("engine", level)
-		check(cost == 800 * (level + 1), "engine level %d costs %d" % [level, cost])
+		check(cost == [800, 2260, 4160, 6400, 8940][level], "engine level %d costs %d" % [level, cost])
 		check(gs.upgrade(CarCatalog.STARTER, "engine"), "upgrade to level %d succeeds" % (level + 1))
 		spent += cost
 	check(gs.get_upgrade_level(CarCatalog.STARTER, "engine") == 5, "engine reaches max level 5")
@@ -225,22 +229,26 @@ func test_record_result_keeps_best_time() -> void:
 	_wipe(path)
 	var gs: Node = _open(path)
 	var r1: Dictionary = gs.record_result("ev_harbor", 42.5, 2)
+	check(not r1.has("best_delta"), "debut has no comparison")
 	check(r1["cash"] == 5280, "2nd place pays 5280")
 	check(r1["new_best"] == true, "first run is a new best")
 	check(r1["stars"] == 2, "2nd place earns 2 stars")
 
 	var r2: Dictionary = gs.record_result("ev_harbor", 50.0, 1)
+	check(r2.get("best_delta") == 7.5, "slower by 7.50 seconds")
 	check(r2["new_best"] == false, "slower run is not a new best")
 	check(r2["stars"] == 3, "1st place earns 3 stars")
 
 	var r3: Dictionary = gs.record_result("ev_harbor", 40.0, 5)
 	check(r3["new_best"] == true, "faster run is a new best")
+	check(r3.get("best_delta") == -2.5, "compare against the fastest, not the last run")
 	check(r3["cash"] == 0, "5th place is past the reward table and pays nothing")
 	check(r3["stars"] == 0, "5th place earns no stars")
 	var rec: Dictionary = gs.profile["career"]["ev_harbor"]
 	check(is_equal_approx(rec["best_time"], 40.0), "best time is the fastest run, got %f" % rec["best_time"])
 	check(rec["best_position"] == 1, "best position is the best finish")
 	check(rec["stars"] == 3, "stars keep the best value")
+	check(gs.record_result("ev_harbor", 40.0, 1).get("best_delta") == 0.0, "exact tie")
 	check(gs.record_result("", 10.0, 1).is_empty(), "empty event id rejected")
 	check(gs.record_result("ev_harbor", 0.0, 1).is_empty(), "zero time rejected")
 	check(gs.record_result("ev_harbor", NAN, 1).is_empty(), "NaN time rejected")

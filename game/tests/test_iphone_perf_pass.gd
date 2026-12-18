@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## iPhone 16 stutter pass (2026-12-09, cloud, code reading only): frame limiter off where vsync paces at the cap, phone
-## Balanced shadow filter and anisotropy one step down, rivals' LOD3 from 60 m on the phone profile, and car materials
+## Balanced anisotropy one step down, rivals' LOD3 from 60 m on the phone profile, and car materials
 ## written only when a value changes. No iPhone numbers here.
 
 const SETTINGS: GDScript = preload("res://core/settings.gd")
@@ -10,7 +10,9 @@ func test_frame_limiter_off_only_where_vsync_paces_at_the_cap() -> void:
 	check(SETTINGS.engine_max_fps(60, true, true, 60.0) == 0, "iPhone 16 (60 Hz, vsync, cap 60): limiter off, vsync paces")
 	check(SETTINGS.engine_max_fps(60, true, true, 59.94) == 0, "59.94 Hz panel counts as 60")
 	check(SETTINGS.engine_max_fps(30, true, true, 60.0) == 30, "30 cap keeps the limiter (vsync alone would give 60)")
-	check(SETTINGS.engine_max_fps(60, true, true, 120.0) == 60, "120 Hz panel keeps the 60 limiter")
+	check(SETTINGS.engine_max_fps(60, true, true, 120.0) == 63, "120 Hz iPhone: the limiter sits just above the 60 Hz display link, so only one clock paces")
+	check(SETTINGS.engine_max_fps(30, true, true, 120.0) == 30, "30 cap keeps the limiter on a 120 Hz panel")
+	check(SETTINGS.engine_max_fps(60, true, false, 120.0) == 60 and SETTINGS.engine_max_fps(60, false, true, 120.0) == 60, "120 Hz without vsync or on desktop: plain cap")
 	check(SETTINGS.engine_max_fps(60, true, true, -1.0) == 60, "unknown refresh rate keeps the limiter")
 	check(SETTINGS.engine_max_fps(60, true, false, 60.0) == 60, "vsync off keeps the limiter")
 	check(SETTINGS.engine_max_fps(60, false, true, 60.0) == 60, "desktop unchanged (benchmarks and captures rely on the cap)")
@@ -31,7 +33,9 @@ func test_settings_cap_on_desktop_still_reaches_engine() -> void:
 func test_phone_medium_is_one_step_cheaper_desktop_unchanged() -> void:
 	var phone: GraphicsPreset = GraphicsPreset.build("medium", 1)
 	var desk: GraphicsPreset = GraphicsPreset.build("medium", 0)
-	check(phone.shadow_filter == RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "phone Balanced: very-low soft shadow filter")
+	check(phone.shadow_filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW, "phone Balanced: the 4-tap soft shadow filter, no dotted edges and no dearer one")
+	check(phone.dynamic_resolution and phone.scaling_confirmed_on_device and is_equal_approx(phone.min_scaling_3d_scale, 0.7), "phone Balanced: dynamic resolution on, floor 0.7")
+	check(not desk.dynamic_resolution, "desktop Balanced: fixed scale")
 	check(phone.anisotropy == Viewport.ANISOTROPY_8X, "phone Balanced: 8x anisotropy")
 	check(phone.msaa_3d == Viewport.MSAA_2X, "phone Balanced keeps MSAA 2x (owner's rough-image report)")
 	check(phone.reflection_probes_enabled and phone.glow_enabled, "probes and glow untouched")
@@ -58,6 +62,8 @@ func test_phone_rivals_take_lod3_from_60_m() -> void:
 	lod.lod1_start_m = cfg.rival_lod1_start_m
 	lod.lod2_start_m = cfg.rival_lod2_start("medium", true)
 	lod.lod3_start_m = cfg.rival_lod3_start_phone_m
+	check(cfg.rival_lod2_start("medium", true) >= 27.0 and cfg.rival_lod2_start("medium", true) <= 35.0, "phone Medium: the chased rival keeps LOD1 to about 32 m, the grid behind it does not")
+	check(lod.lod_for_distance(27.0) == 1, "27 m: still LOD1")
 	check(lod.lod_for_distance(40.0) == 2, "40 m: LOD2")
 	# No LOD3 child in a bare CarLod: the car ends at LOD2 (cars without LOD3 are safe)
 	check(lod.lod_for_distance(80.0) == 2, "80 m without a LOD3 model: stays LOD2")

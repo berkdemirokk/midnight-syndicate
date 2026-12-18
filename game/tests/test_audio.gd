@@ -106,6 +106,21 @@ func test_layer_math() -> void:
 	check(CarAudio.layer_gains(1.0).z > 0.9, "redline is the high layer")
 
 
+func test_sett_transition() -> void:
+	var rig := _rig()
+	var ca: CarAudio = rig[1]
+	_settle(ca)
+	var pitch: float = ca.roll.pitch_scale
+	var db: float = ca.roll.volume_db
+	ca.on_setts = true
+	_settle(ca)
+	check(ca.roll.pitch_scale < pitch and ca.roll.volume_db > db, "stone roll is lower and louder")
+	ca.on_setts = false
+	_settle(ca)
+	check(is_equal_approx(ca.roll.pitch_scale, pitch) and is_equal_approx(ca.roll.volume_db, db), "asphalt sound restored")
+	await cleanup([rig[0]])
+
+
 func test_pitch_rises_with_rpm() -> void:
 	var rig := _rig()
 	var car: ArcadeCar = rig[0]
@@ -201,7 +216,8 @@ func test_nitro_loop_only_with_nitro() -> void:
 	car.nitro_active = true
 	_settle(ca)
 	check(ca.nitro.playing, "nitro loop not playing with nitro")
-	check(ca.nitro.volume_db > -6.0, "nitro too quiet: %.1f" % ca.nitro.volume_db)
+	# nitro mix gain is 0.3 (about -10.5 dB) so the loop sits under the engine; -12 still catches a silent loop
+	check(ca.nitro.volume_db > -12.0, "nitro too quiet: %.1f" % ca.nitro.volume_db)
 	car.nitro_active = false
 	_settle(ca, 60)
 	check(not ca.nitro.playing, "nitro loop did not stop after nitro ended")
@@ -229,9 +245,13 @@ func test_wind_rises_with_speed() -> void:
 	var rig := _rig()
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
+	# 2026-12-15: speed is heard from city speeds (the wind began at 90 km/h before), so the silent speed is a crawl
+	car.speed_kmh = 20.0
+	_settle(ca)
+	check(ca.wind.volume_db <= -60.0, "wind audible at 20 km/h: %.1f" % ca.wind.volume_db)
 	car.speed_kmh = 60.0
 	_settle(ca)
-	check(ca.wind.volume_db <= -60.0, "wind audible at 60 km/h: %.1f" % ca.wind.volume_db)
+	check(ca.wind.playing and ca.wind.volume_db > -30.0, "wind not heard at 60 km/h: %.1f" % ca.wind.volume_db)
 	car.speed_kmh = 240.0
 	_settle(ca)
 	check(ca.wind.playing and ca.wind.volume_db > -20.0, "wind too quiet at 240 km/h: %.1f" % ca.wind.volume_db)
@@ -273,7 +293,10 @@ func test_music_player_crossfade_and_duck() -> void:
 	await frames(3)
 	m.play_menu(0.5)
 	check(m.current_track() == MusicPlayer.TRACK_MENU, "menu track not selected")
+	check(not MusicPlayer.RACE_TRACKS.has(MusicPlayer.TRACK_MENU), "the menu track also plays in the race")
 	await frames(10)
+	m.current_player().emit_signal("finished")  # the menu track is not a looped file
+	check(m.current_track() == MusicPlayer.TRACK_MENU and m.current_player().playing, "the menu music did not start again")
 	m.play_race(0.5)
 	check(MusicPlayer.RACE_TRACKS.has(m.current_track()), "race track not selected")
 	var pl: AudioStreamPlayer = m.current_player()
@@ -287,6 +310,20 @@ func test_music_player_crossfade_and_duck() -> void:
 	await frames(15)
 	check_range(pl.volume_db, base - 0.5, base + 0.5, "unduck restores level")
 	m.stop(0.1)
+
+
+func test_music_steps_back_for_a_moment_only() -> void:
+	var m := MusicPlayer.get_instance()
+	await frames(3)
+	m.play_race(0.0)
+	await frames(30)
+	check(absf(m._bed_db) < 0.01, "the race music carries a standing duck of %.1f dB" % m._bed_db)
+	MusicPlayer.dip(-4.0, 0.15)
+	await frames(6)
+	check(m._bed_db < -3.5, "the music did not step back for a hit: %.1f dB" % m._bed_db)
+	await frames(45)
+	check(absf(m._bed_db) < 0.01, "the music is still down %.1f dB after the hit" % m._bed_db)
+	m.stop(0.0)
 
 
 func test_race_rotates_and_pursuit_restarts() -> void:
@@ -322,6 +359,11 @@ func test_prepared_race_track_is_loaded_before_go_and_played_at_go() -> void:
 	check(AudioLib._cache.has(id), "prepared track is not loaded before GO")
 	m.play_race(0.0)
 	check(m.current_track() == id, "play_race did not play the prepared track (%s, now %s)" % [id, m.current_track()])
+	var cached := AudioLib._cache.size()
+	check(m.prepare_race() == id, "retry prepared a different song while the current race song continues")
+	check(AudioLib._cache.size() == cached, "retry loaded an unused race song")
+	m.play_race(0.0)
+	check(m.current_track() == id, "retry interrupted the race song")
 	m.stop(0.0)
 	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("_preload_audio()"), "race build does not preload the GO music")
 
@@ -331,6 +373,9 @@ func test_every_car_one_shot_is_preloaded() -> void:
 	var rx := RegEx.create_from_string("_one_shot[(]&\"([a-z_]+)\"")
 	for m: RegExMatch in rx.search_all(src):
 		check(CarAudio.ONE_SHOTS.has(StringName(m.get_string(1))), "one-shot %s is not in CarAudio.ONE_SHOTS" % m.get_string(1))
+	# The exhaust variant is selected at runtime and cannot match the literal call above.
+	for i: int in range(1, 4):
+		check(CarAudio.ONE_SHOTS.has(StringName("backfire_%d" % i)), "cold backfire variant %d" % i)
 	for id: StringName in CarAudio.ONE_SHOTS:
 		check(AudioLib.get_stream(id) != null, "one-shot %s does not load" % id)
 	check(FileAccess.get_file_as_string("res://race/race_scene.gd").contains("CarAudio.ONE_SHOTS"), "race build does not preload the one-shots")

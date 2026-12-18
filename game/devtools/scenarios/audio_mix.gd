@@ -4,9 +4,10 @@ extends "res://devtools/capture_scenario.gd"
 ## stem per bus (Music after its ducking compressor and music_pre before it, SFX, Engine, UI), plus a CSV of the
 ## player car's state per frame. Stems are taken before the bus fader (Music runs at 0.8 by default).
 ## Segments: menu, garage (with UI one-shots), race (Ortakoy sunset, autopilot: launch, nitro, a forced handbrake
-## slide, two emitted hits, the finish), results, pursuit (city, siren).
+## slide, a touch, a hit and two crashes emitted, the finish), results, pursuit (city, siren).
 ## Run silent: the Dummy audio driver mixes without a device, and --with-audio keeps the harness from muting Master.
 ##   godot --path game --audio-driver Dummy --position 20000,0 res://devtools/capture_boot.tscn -- --capture=audio_mix --with-audio --timeout=600
+## --car=<catalogue id> drives that car in the race segment instead of the default one.
 ## Output: <repo>/evidence/audio/mix/<segment>_<bus>.wav and <segment>.csv (not shipped). --only=<segment> runs one.
 
 const RACE: String = "res://race/race_scene.tscn"
@@ -23,6 +24,10 @@ var _rec: Dictionary = {}  ## bus name -> AudioEffectRecord
 var _log: PackedStringArray = []
 var _t0: int = 0
 var _marks: PackedStringArray = []
+## Audio clock (2026-12-14): the Dummy driver mixes in bursts and falls up to 3 s behind the game clock, not at a constant
+## rate, so two sync clicks cannot map one onto the other. This silent stream's position is the time in the recording.
+var _clock: AudioStreamPlayer
+const CLOCK_HZ: int = 44100  ## the mixer reads a voice ahead by 128 of its own samples: at 1000 Hz that was 0.1 s
 
 
 func run() -> void:
@@ -82,6 +87,10 @@ func _race() -> void:
 	cfg.rival_mix = true
 	cfg.track_scene = BOGAZ
 	cfg.time_of_day = "sunset"
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--car="):
+			cfg.car_scene = CarCatalog.scene_path(a.trim_prefix("--car="))
+			cfg.car_spec_path = CarCatalog.spec_path(a.trim_prefix("--car="))
 	var race: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	race.config = cfg
 	tree.root.add_child(race)
@@ -100,9 +109,16 @@ func _race() -> void:
 	race.force_player_nitro(false)
 	_mark("nitro_off")
 	await _hold(4.0, car)
-	for imp: float in [1500.0, 9000.0]:  # the real one-shots at race speed; emitted, not a physical crash
-		_mark("hit_%d" % int(imp))
-		car.hit.emit(imp, car.global_position)
+	# The real one-shots at race speed; emitted, not a physical crash: [impulse N*s, closing speed m/s, signal]. 900 is a
+	# touch (paint rub), 1500 a hit, 9000 and 20000 crashes (2026-12-15: the contact sound has three strengths).
+	for ev: Array in [[900.0, 1.0, "touch"], [1500.0, 2.5, "hit"], [9000.0, 9.0, "hit"], [20000.0, 13.0, "hit"]]:
+		_mark("%s_%d" % [ev[2] if ev[2] == "touch" else "hit", int(ev[0])])
+		car.last_hit_kind = &"wall"
+		car.last_hit_speed_ms = ev[1]
+		if ev[2] == "touch":
+			car.touch.emit(&"wall", ev[1], car.global_position)
+		else:
+			car.hit.emit(ev[0], car.global_position)
 		await _hold(2.0, car)
 	# A handbrake slide by hand: the autopilot never drifts. Its driver is paused for the slide.
 	if race.player_ai != null:
@@ -157,8 +173,20 @@ func _pursuit() -> void:
 
 
 func _start() -> void:
-	_log = PackedStringArray(["t,speed_kmh,rpm_norm,rpm_abs,gear,throttle,nitro,drifting,duck_db,slip,rpm_true"])
+	_log = PackedStringArray(["t,speed_kmh,rpm_norm,rpm_abs,gear,throttle,nitro,drifting,duck_db,slip,rpm_true,t_audio"])
 	_marks = PackedStringArray()
+	if _clock == null:
+		var silence := AudioStreamWAV.new()
+		silence.format = AudioStreamWAV.FORMAT_8_BITS
+		silence.mix_rate = CLOCK_HZ
+		var zeros := PackedByteArray()
+		zeros.resize(CLOCK_HZ * 300)
+		silence.data = zeros
+		_clock = AudioStreamPlayer.new()
+		_clock.process_mode = Node.PROCESS_MODE_ALWAYS
+		_clock.stream = silence
+		tree.root.add_child(_clock)
+	_clock.play()
 	for fx: AudioEffectRecord in _rec.values():
 		fx.set_recording_active(true)
 	_t0 = Time.get_ticks_usec()
@@ -190,8 +218,8 @@ func _hold(seconds: float, car: ArcadeCar) -> void:
 				slip = maxf(slip, s)
 			# rpm_true: the car's own rpm from rpm_norm, before the audio smoothing and the upshift dip (what the pitch should follow)
 			var rpm_true: float = car.spec.idle_rpm + car.rpm_norm * (car.spec.redline_rpm - car.spec.idle_rpm) if car.spec != null else 0.0
-			_log.append("%.3f,%.1f,%.3f,%.0f,%d,%.2f,%d,%d,%.1f,%.2f,%.0f" % [_now(), car.speed_kmh, car.rpm_norm, ca.rpm_abs() if ca != null else 0.0,
-				car.gear, car.input.throttle, int(car.nitro_active), int(car.is_drifting), MusicPlayer.get_instance().duck_db(), slip, rpm_true])
+			_log.append("%.3f,%.1f,%.3f,%.0f,%d,%.2f,%d,%d,%.1f,%.2f,%.0f,%.3f" % [_now(), car.speed_kmh, car.rpm_norm, ca.rpm_abs() if ca != null else 0.0,
+				car.gear, car.input.throttle, int(car.nitro_active), int(car.is_drifting), MusicPlayer.get_instance().duck_db(), slip, rpm_true, _clock.get_playback_position()])
 
 
 func _stop(seg: String) -> void:

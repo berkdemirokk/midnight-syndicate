@@ -93,7 +93,7 @@ jobs:
           export XDG_DATA_HOME="$RUNNER_TEMP/fresh-xdg"
           rm -rf "$XDG_DATA_HOME"; mkdir -p "$XDG_DATA_HOME"
           godot --headless --audio-driver Dummy --fixed-fps 60 --path game -s res://devtools/career_bot_boot.gd -- \
-            --skill=0.97 --max-races="$MAX_RACES" --out="$GITHUB_WORKSPACE/evidence/playthrough/career_bot.json" \
+            --skill=0.97 --harbour-start --max-races="$MAX_RACES" --out="$GITHUB_WORKSPACE/evidence/playthrough/career_bot.json" \
             2>&1 | tee evidence/logs/ci/career_bot.log
           code=${PIPESTATUS[0]}
           echo "godot exit code: $code"

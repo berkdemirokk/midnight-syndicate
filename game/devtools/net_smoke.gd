@@ -154,7 +154,9 @@ func _on_start(info: Dictionary) -> void:
 		_track = DevTrack.build()
 	root.add_child(_track)
 	var spec: CarSpec = load(SPEC_PATH) as CarSpec
-	_car = CarFactory.create(CAR_SCENE, spec, PAINT)
+	# A -s SceneTree compiles before autoloads exist. Load the visual factory after startup.
+	var factory: Script = load("res://vehicles/car_factory.gd")
+	_car = factory.create(CAR_SCENE, spec, PAINT)
 	root.add_child(_car)
 	_car.reset_to(_track.get_grid_transform(slot))
 	_car.set_frozen_for_grid(true)
@@ -164,8 +166,11 @@ func _on_start(info: Dictionary) -> void:
 	_car.add_child(_ai)
 	_ai.setup(_track)
 	_ai.set_racing(false)
-	_countdown_left = float(info["countdown"])
-	print("[smoke] %s on grid slot %d, countdown %.1f s, %d racers" % [_name, slot, _countdown_left, grid.size()])
+	if bool(info.get("resume", false)):
+		return
+	_session.countdown_started.connect(func() -> void: _countdown_left = NetConfig.COUNTDOWN_S, CONNECT_ONE_SHOT)
+	_session.send_on_grid()
+	print("[smoke] %s on grid slot %d, countdown %.1f s, %d racers" % [_name, slot, NetConfig.COUNTDOWN_S, grid.size()])
 
 
 func _on_results(rows: Array) -> void:

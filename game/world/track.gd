@@ -39,6 +39,7 @@ var _grid: Array[Transform3D] = []
 var _reversed: bool = false  ## true while the line and grid run the other way (set_reversed)
 var _grid_forward: Array[Transform3D] = []  ## the grid in the authored direction, kept while reversed
 var _line_off: PackedFloat32Array = PackedFloat32Array()  ## m, racing line offset per sample (positive = right)
+var _near: NearestGrid = null  ## unhinted get_progress (_nearest_sample), built on first use
 var _line_speed: PackedFloat32Array = PackedFloat32Array()  ## m/s, target speed profile along the racing line
 
 
@@ -300,6 +301,13 @@ func _nearest_sample(p: Vector2, hint: float) -> int:
 				best = i
 		if best_d2 <= width * width:
 			return best
+	if _near == null or _near.size() != _count:
+		_near = NearestGrid.new(_xz)
+	var hit: int = _near.nearest(p)
+	return hit if hit >= 0 else _scan_nearest(p)
+
+
+func _scan_nearest(p: Vector2) -> int:
 	var nearest: int = 0
 	var nearest_d2: float = INF
 	for i: int in _count:
@@ -308,6 +316,57 @@ func _nearest_sample(p: Vector2, hint: float) -> int:
 			nearest_d2 = d2
 			nearest = i
 	return nearest
+
+
+## Exact nearest point of a fixed point list (the same index as a full scan, ties to the lower index) from a cell grid built
+## once, so an unhinted lookup reads a few cells instead of every point. nearest() is -1 when the query is far from every
+## point: the caller then scans. Rebuild it when the points move.
+class NearestGrid:
+	const CELL_M: float = 30.0
+	const RINGS: int = 16  ## beyond this many cells from the points the plain scan is cheaper
+	const KEY_SHIFT: int = 20  ## key = cell x << 20 + cell z
+
+	var _pts: PackedVector2Array
+	var _cells: Dictionary = {}  ## key -> PackedInt32Array of point indices, ascending
+	var _lo: Vector2i = Vector2i(1 << 30, 1 << 30)
+	var _hi: Vector2i = Vector2i(-(1 << 30), -(1 << 30))
+
+	func _init(pts: PackedVector2Array) -> void:
+		_pts = pts.duplicate()
+		for i: int in _pts.size():
+			var cx: int = floori(_pts[i].x / CELL_M)
+			var cz: int = floori(_pts[i].y / CELL_M)
+			_lo = Vector2i(mini(_lo.x, cx), mini(_lo.y, cz))
+			_hi = Vector2i(maxi(_hi.x, cx), maxi(_hi.y, cz))
+			var key: int = (cx << KEY_SHIFT) + cz
+			var list: PackedInt32Array = _cells.get(key, PackedInt32Array())  # packed arrays are values: put it back after appending
+			list.append(i)
+			_cells[key] = list
+
+	func size() -> int:
+		return _pts.size()
+
+	func nearest(p: Vector2) -> int:
+		var cx: int = floori(p.x / CELL_M)
+		var cz: int = floori(p.y / CELL_M)
+		var far: int = maxi(maxi(absi(cx - _lo.x), absi(cx - _hi.x)), maxi(absi(cz - _lo.y), absi(cz - _hi.y)))
+		var best: int = -1
+		var best_d2: float = INF
+		for r: int in mini(far, RINGS) + 1:
+			for dx: int in range(-r, r + 1):
+				var full: bool = dx == -r or dx == r  # the ring's left and right columns are whole, the rest is two cells per column
+				for dz: int in range(-r, r + 1, 1 if full else maxi(2 * r, 1)):
+					var idx: Variant = _cells.get(((cx + dx) << KEY_SHIFT) + cz + dz)
+					if idx == null:
+						continue
+					for i: int in (idx as PackedInt32Array):
+						var d2: float = p.distance_squared_to(_pts[i])
+						if d2 < best_d2 or (d2 == best_d2 and i < best):
+							best_d2 = d2
+							best = i
+			if best >= 0 and best_d2 < float(r * r) * CELL_M * CELL_M:  # whatever is unread lies at least r cells off
+				return best
+		return best if far <= RINGS else -1
 
 
 ## Runs the track the other way round (route variants, no new geometry): the racing line is flipped, the curvature
@@ -365,5 +424,6 @@ func _flip_line() -> void:
 		_tan[j] = -old_tan[src]
 		_curv[j] = -old_curv[src]
 		_line_off[j] = -old_off[src]
+	_near = null  # the samples moved
 	_build_speed_profile()
 	_build_line_speed()

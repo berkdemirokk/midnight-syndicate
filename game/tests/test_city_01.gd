@@ -154,6 +154,28 @@ func test_split_keeps_tunnel_lights() -> void:
 	await cleanup(nodes)
 
 
+func test_far_building_prototype_only_maps_the_distant_mesh() -> void:
+	var city := CityBuilder.new()
+	var asset := "bld_tk_a1"
+	var info: Dictionary = city._prototype(CityBuilder._bld_path(asset), asset)
+	var meshes: Array = info["meshes"]
+	check(meshes.size() == 1 and String(meshes[0]["name"]) == "LOD2", "far building must not duplicate near meshes")
+	check(not city._find_mesh(info, "LOD2").is_empty(), "far building keeps its visible mesh")
+	city.free()
+
+
+func test_back_row_extension_preserves_roof_and_footprint() -> void:
+	var xf := Transform3D(Basis(Vector3.UP, -0.76576), Vector3(745.991, 20.109, -348.733))
+	var box := AABB(Vector3(-5.7, 0.15, -14.0), Vector3(11.4, 25.2, 14.0))
+	var floors: Dictionary = CityBuilder.BACK_ROW_BASES.FLOORS["istanbul_dolapdere_road.glb"]
+	var target: float = floors[Vector2i(745991, -348733)]
+	var before: AABB = xf * box
+	var after: AABB = CityBuilder._extend_back_row(xf, box, target) * box
+	check(is_equal_approx(after.position.y, target) and target < 18.15, "Dolapdere rear row meets the terrain")
+	check(after.end.is_equal_approx(before.end) and is_equal_approx(after.position.x, before.position.x) and is_equal_approx(after.position.z, before.position.z), "roof and footprint stay unchanged")
+	check(CityBuilder._extend_back_row(xf, box, 21.0) == xf, "an already buried building stays put")
+
+
 func test_blade_sign_lettering_on_both_faces() -> void:
 	var city: CityBuilder = await _load_city()
 	var info: Dictionary = city._prototype("res://assets/world/kits/props/prop_sign_blade_hotel_arden.glb", "")
@@ -357,6 +379,7 @@ func test_first_row_lod2_is_instanced() -> void:
 	var total: int = 0
 	for m: Node in mmis:
 		total += ((m as MultiMeshInstance3D).multimesh).instance_count
+		check(m.physics_interpolation_mode == Node.PHYSICS_INTERPOLATION_MODE_OFF, "static LOD2 slots must not interpolate between buildings")
 	metric("first_row_lod2_multimeshes", mmis.size())
 	check(total == int(city.stats["first_row"]), "LOD2 instances %d for %d buildings" % [total, int(city.stats["first_row"])])
 	check(mmis.size() > 0 and mmis.size() < int(city.stats["first_row"]), "LOD2 batches %d not fewer than %d buildings" % [mmis.size(), int(city.stats["first_row"])])

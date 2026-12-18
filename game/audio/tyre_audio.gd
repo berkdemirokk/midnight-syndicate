@@ -18,8 +18,10 @@ const PITCH_HIGH := 1.08  ## high slip sits +8 % above mid
 ## At 0.8 each, voices started in one frame summed coherently to 3.2 linear.
 ## 0.2 since the measured mix (docs/design/AUDIO_MEASURED.md): at 0.4 every corner put the tyres 9 to 12 dB above the
 ## engine and ducked the music by up to 20 dB.
-const GAIN_SCALE := 0.2
+const GAIN_SCALE := 0.065  ## 2026-12-14: follows the engine down
 const AUDIBLE_GAIN := 0.005
+const RAMP_UP := 12.0  ## 1/s, gain rise (6 until 2026-12-15: a slide was heard 170 ms after it began)
+const RAMP_DOWN := 4.0
 
 var players: Array[AudioStreamPlayer3D] = []
 var _gain := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
@@ -53,6 +55,7 @@ func setup(stream: AudioStream, make: Callable) -> void:
 		var p: AudioStreamPlayer3D = make.call()
 		p.stream = stream
 		p.max_polyphony = 1
+		p.attenuation_filter_db = 0.0  # Godot muffles a quiet 3D voice above 5 kHz: the squeal keeps its bite on a phone
 		players.append(p)
 
 
@@ -63,7 +66,7 @@ func update(slip: PackedFloat32Array, speed_kmh: float, grounded: bool, delta: f
 	for i: int in mini(VOICES, slip.size()):
 		var s: float = slip[i] * (0.8 if i < 2 else 1.0)  # front tyres sit lower, as in CarAudio
 		var target: float = sliding_gain(s) * speed_f if grounded else 0.0
-		_gain[i] = move_toward(_gain[i], target, (6.0 if target > _gain[i] else 4.0) * delta)
+		_gain[i] = move_toward(_gain[i], target, (RAMP_UP if target > _gain[i] else RAMP_DOWN) * delta)
 		var p: AudioStreamPlayer3D = players[i]
 		p.pitch_scale = pitch_base * range_pitch(s)
 		if _gain[i] > AUDIBLE_GAIN:

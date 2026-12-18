@@ -29,8 +29,11 @@ Garage, cars, upgrades, cash, reputation and XP stay global (one profile).
 ## Rules
 - `available`: playable when owned (free, or `GameState.iap_owns(sku)`); purchasable when paid and not owned.
 - `in_development`: listed with an IN DEVELOPMENT badge, never purchasable, playable only in debug builds
-  (`OS.is_debug_build()`: editor, tests, CI) or with `CityCatalog.dev_override` (tests/captures). Release builds show it locked.
+  (`OS.is_debug_build()`: editor, tests, CI) or with `CityCatalog.dev_override` (tests/captures).
 - `coming_soon`: teaser card only. Not playable, not purchasable, no track shown as playable.
+- Release builds list only `available` cities (decision of 2026-12-14): a city in development or a teaser is
+  content the player cannot reach, so the 1.0 release shows Istanbul only and the main menu hides the CITIES link
+  while one city is listed. Debug builds (editor, tests, CI, the capture harness) list all of them as before.
 - `EventCatalog.find(id)` falls back to `CityCatalog.city_event(id)`; `EventCatalog.index_of/count/next_id` stay Istanbul-only,
   so the legacy ladder, districts and quick race are untouched.
 - City event unlocks: city playable + track `playable` + podium in the previous raceable ladder event (win after a `boss`).

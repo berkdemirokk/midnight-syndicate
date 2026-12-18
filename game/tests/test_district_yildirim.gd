@@ -82,7 +82,7 @@ func test_district_six_on_the_map() -> void:
 			check(DistrictCatalog.of_event(ev) == YILDIRIM, "%s belongs to Yildirim" % ev)
 	check(DistrictCatalog.rep_needed(YILDIRIM) < DistrictCatalog.rep_needed(2), "an early district: below the chapter 2 reputation")
 	var setup: Dictionary = DistrictCatalog.boss_setup(BOSS)
-	check(str(setup.get("car", "")) == "arden_ramjet" and int(setup.get("tune", 0)) == 1, "the leader drives a street-class Ramjet at level 1, got %s" % str(setup))
+	check(str(setup.get("car", "")) == "noctra_sable" and int(setup.get("tune", 0)) == 1, "the leader drives a street-class Sable at level 1, got %s" % str(setup))
 	check(DistrictCatalog.route_from(YILDIRIM) == 1 and DistrictCatalog.opens(YILDIRIM) == 0, "drawn from Ortakoy, opens no chapter")
 	check(DistrictMap.NODE_AT.size() == DistrictCatalog.count(), "the map has a node for every district")
 	for key: String in ["district.6.name", "district.6.crew", "rival.boss.yildirim", "chapter.6.name", "chapter.6.intro"]:
@@ -104,7 +104,7 @@ func test_boss_gate_and_conquest() -> void:
 	var cash0: int = GameState.get_cash()
 	var won: Dictionary = GameState.record_result(BOSS, 130.0, 1)
 	check(GameState.owns_district(YILDIRIM) and int(won.get("conquered", 0)) == YILDIRIM, "a win conquers Yildirim")
-	check(int(won.get("conquest_cash", 0)) == 3000 and GameState.get_cash() == cash0 + int(won["cash"]) + 3000, "the conquest pays 3 000 on top of the race reward")
+	check(int(won.get("conquest_cash", 0)) == 3000 and GameState.get_cash() == cash0 + int(won["cash"]) + int(won.get("district_income", 0)) + 3000, "the conquest pays 3 000 on top of the race reward")
 	var reloaded: Node = GS.new()
 	reloaded.save_path = PROFILE
 	reloaded.profile = reloaded._sanitize(reloaded._load_from_disk())

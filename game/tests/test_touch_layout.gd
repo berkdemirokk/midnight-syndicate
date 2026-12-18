@@ -85,3 +85,56 @@ func test_tilt_steering_draws_no_pads() -> void:
 	Settings.steering_mode = before
 	await cleanup(_nodes)
 	_nodes.clear()
+
+
+## The finishing pass smears the screen edges while nitro burns: the pads must be drawn after it, and under the HUD.
+func test_pads_are_drawn_above_the_nitro_blur() -> void:
+	var touch: CanvasLayer = add((load("res://vehicles/touch/touch_controls.tscn") as PackedScene).instantiate()) as CanvasLayer
+	_nodes.append(touch)
+	var hud: CanvasLayer = add((load("res://ui/hud/race_hud.tscn") as PackedScene).instantiate()) as CanvasLayer
+	_nodes.append(hud)
+	check(touch.layer > PostFx.LAYER and touch.layer < hud.layer, "pads on layer %d, post fx %d, HUD %d" % [touch.layer, PostFx.LAYER, hud.layer])
+	await cleanup(_nodes)
+	_nodes.clear()
+
+
+## 2026-12-14: the steer hit areas cover the lower left of the screen, the plates are one margin apart, and a finger that
+## comes down beside the pads and slides in steers.
+func test_a_thumb_anywhere_low_on_the_left_steers() -> void:
+	for vp: Vector2 in SIZES:
+		var touch: TouchControls = _touch()
+		touch._layout(vp)
+		var tag: String = "%dx%d" % [int(vp.x), int(vp.y)]
+		check(touch._zone_at(Vector2(vp.x * 0.02, vp.y * 0.6)) == TouchControls.Zone.STEER_LEFT, tag + ": left edge steers left")
+		check(touch._zone_at(Vector2(vp.x * 0.1, vp.y * 0.5)) == TouchControls.Zone.STEER_LEFT, tag + ": 10 % of the width steers left")
+		check(touch._zone_at(Vector2(vp.x * 0.35, vp.y * 0.5)) == TouchControls.Zone.STEER_RIGHT, tag + ": 35 % of the width steers right")
+		check(touch._zone_at(Vector2(vp.x * 0.45, vp.y * 0.6)) == TouchControls.Zone.NONE, tag + ": the middle stays free")
+		check(touch._zone_at(Vector2(vp.x * 0.1, vp.y * 0.35)) == TouchControls.Zone.NONE, tag + ": the upper part stays free")
+		for z: int in [TouchControls.Zone.STEER_LEFT, TouchControls.Zone.STEER_RIGHT]:
+			for other: int in [TouchControls.Zone.BRAKE, TouchControls.Zone.NITRO, TouchControls.Zone.DRIFT]:
+				check(not touch._hit_rects[z].intersects(touch._hit_rects[other]), "%s: steer area %d reaches button %d" % [tag, z, other])
+			check(not touch._hit_rects[z].intersects(touch.get_pause_rect()) and not touch._hit_rects[z].intersects(touch.get_camera_rect()), tag + ": steer area clear of pause and camera")
+		var l: Rect2 = touch._chip_rect(touch.get_zone_rect(TouchControls.Zone.STEER_LEFT), 1.0)
+		var r: Rect2 = touch._chip_rect(touch.get_zone_rect(TouchControls.Zone.STEER_RIGHT), 0.0)
+		check(absf(r.position.x - l.end.x - touch.margin_px) < 0.5, tag + ": the plates are one margin apart")
+		await cleanup(_nodes)
+		_nodes.clear()
+	var t: TouchControls = _touch()
+	var pd := PlayerDriver.new()
+	t._driver = pd
+	t._layout(SIZES[0])
+	var drag := InputEventScreenDrag.new()
+	drag.index = 3
+	drag.position = SIZES[0] * Vector2(0.45, 0.2)
+	t._input(drag)
+	check(t._touches.is_empty(), "a finger beside the pads does nothing")
+	drag.position = SIZES[0] * Vector2(0.3, 0.8)
+	t._input(drag)
+	check(t._touches.get(3, 0) == TouchControls.Zone.STEER_RIGHT, "sliding in steers right")
+	drag.position = SIZES[0] * Vector2(0.05, 0.8)
+	t._input(drag)
+	check(t._touches.get(3, 0) == TouchControls.Zone.STEER_LEFT, "sliding over steers left")
+	t._driver = null
+	pd.free()
+	await cleanup(_nodes)
+	_nodes.clear()

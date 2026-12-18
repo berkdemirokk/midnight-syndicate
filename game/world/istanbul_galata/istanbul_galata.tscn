@@ -1,15 +1,21 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
+[ext_resource type="Script" path="res://world/roadside/pavement_crowd.gd" id="9_crowd"]
+[ext_resource type="Script" path="res://world/crowd_anim/crowd_walkers.gd" id="10_walkers"]
 
 [node name="IstanbulGalata" type="Node3D"]
 script = ExtResource("1_builder")
 track_name = "Karaköy – Galata"
 width = 14.0
+parked_car_count = 8
+parked_walk_clear_m = 1.8
+parked_surface_lift_m = 0.15
 layout_path = "res://assets/world/istanbul_galata/istanbul_galata_layout.json"
 road_glb = "res://assets/world/istanbul_galata/istanbul_galata_road.glb"
 catalog_path = "res://assets/world/kits/istanbul/catalog.json"
 centre_path = "res://assets/world/istanbul_galata/istanbul_galata_centerline.json"
+lane_lines_m = PackedFloat32Array(-3.5, 0.0, 3.5)
 lamp_district_scale = {
 "bankalar": 1.6,
 "kaldirim": 1.6,
@@ -20,16 +26,17 @@ lamp_district_scale = {
 ambient_color = Color(0.10, 0.11, 0.17, 1)
 ambient_energy = 0.8
 glow_intensity = 0.95
-glow_bloom = 0.15
+glow_bloom = 0.04
 glow_threshold = 1.0
-sky_glow_colour = Color(0.16, 0.09, 0.05, 1)
-sky_mid_colour = Color(0.03, 0.06, 0.20, 1)
+sky_glow_colour = Color(0.2, 0.14, 0.16, 1)
+sky_mid_colour = Color(0.12, 0.2, 0.46, 1)
 moon_energy = 0.4
 night_sky = {
-"sky_saturation": 0.9,
-"zenith_colour": Color(0.01, 0.022, 0.085, 1),
-"glow_energy": 0.55,
-"cloud_strength": 0.4
+"sky_saturation": 1.0,
+"zenith_colour": Color(0.03, 0.06, 0.2, 1),
+"glow_energy": 0.4,
+"cloud_strength": 0.3,
+"moon_energy": 1.2
 }
 lod0_end_m = 50.0
 lod1_end_m = 150.0
@@ -43,6 +50,7 @@ material_looks = {
 "grime": 0.35
 },
 "M_ImpostorAtlas": {
+"front_mode": 1.0,
 "glow_energy_mul": 0.9
 },
 "M_Lamp_Interior": {
@@ -94,3 +102,13 @@ material_looks = {
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="PavementCrowd" type="Node3D" parent="."]
+script = ExtResource("9_crowd")
+step_m = 6.0
+density = 0.7
+group_chance = 0.4
+seed_value = 20261219
+
+[node name="CrowdWalkers" type="Node3D" parent="."]
+script = ExtResource("10_walkers")

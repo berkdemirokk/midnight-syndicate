@@ -41,12 +41,15 @@ func test_gauges_are_restrained() -> void:
 	MSTheme.set_phone(false)
 
 
-## Speed, gear and the nitro disc fit inside their ring plate, and the gear box sits in the arc's gap under the speed.
+## The speed cluster (2026-12-14: the nitro bar lies under the rev bar): both fit its width, the stack fits its height; the
+## minimap sits wholly in the top right corner of the frame.
 func test_speed_cluster_geometry() -> void:
-	check(RaceHUD.GEAR_DY + RaceHUD.GEAR_BOX_H * 0.5 <= RaceHUD.TACH_PLATE_R, "the gear box ends inside the ring plate")
-	check(Vector2(RaceHUD.GEAR_BOX_W * 0.5, RaceHUD.GEAR_DY + RaceHUD.GEAR_BOX_H * 0.5).length() <= RaceHUD.TACH_PLATE_R, "the gear box corner ends inside the ring plate")
-	check(RaceHUD.GEAR_DY - RaceHUD.GEAR_BOX_H * 0.5 > RaceHUD.UNIT_DY + float(RaceHUD.SMALL_PX), "the gear box starts below the unit caption")
-	check(RaceHUD.TACH_R < RaceHUD.TACH_PLATE_R, "the arc sits inside the plate")
+	check(RaceHUD.CL_BAR_W <= RaceHUD.CL_W and RaceHUD.CL_NITRO_W <= RaceHUD.CL_W, "the rev bar and the nitro cell fit the cluster width")
+	check(RaceHUD.CL_SPEED_H + RaceHUD.CL_GAP + RaceHUD.CL_NITRO_H <= RaceHUD.CL_H, "digits, rev bar, gap and nitro cell fit the cluster height")
+	check(NitroBar.BAR_H_PX <= RaceHUD.CL_NITRO_H and NitroBar.BOLT_H_PX <= RaceHUD.CL_NITRO_H, "the nitro bar and its bolt fit their cell")
+	var c: Dictionary = RaceHUD.gauge_centres(Vector2(1600.0, 800.0), INF)
+	var mm: Vector2 = c["minimap"]
+	check(mm.x + RaceHUD.MM_R <= 1600.0 and mm.y - RaceHUD.MM_R >= 0.0, "the minimap sits inside the top right corner")
 
 
 func test_lira_wallet_and_prices_in_turkish() -> void:
@@ -69,7 +72,7 @@ func test_lira_wallet_and_prices_in_turkish() -> void:
 func test_owned_car_says_sahip_and_the_selected_one_says_secili() -> void:
 	var old: Dictionary = _open_temp_profile()
 	Settings.language = "tr"
-	GameState.buy_car(OWNED, 0)
+	GameState.own_car(OWNED)
 	var g: Variant = add((load(GARAGE) as PackedScene).instantiate())
 	await frames(3)
 	var hud: GarageHud = g.get_hud()

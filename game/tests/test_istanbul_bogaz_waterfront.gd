@@ -3,7 +3,7 @@ extends "res://tests/test_case.gd"
 ## the mosque quay or a ferry pier, a quay shelf along the open stretches, every kit surface mapped to a material, the
 ## draw and triangle cost small, and the kit meshes themselves sane.
 
-const KNOWN: PackedStringArray = ["M_Timber", "M_Trim", "M_Stone", "M_Paving", "M_Roof", "M_Glass", "M_Dark", "M_Iron"]
+const KNOWN: PackedStringArray = ["M_Timber", "M_Trim", "M_Stone", "M_Paving", "M_Roof", "M_Glass", "M_Dark", "M_Iron", "M_Photo"]
 const MAX_DRAWS_ALL_LODS: int = 140  ## every instance, every LOD counted (the camera sees one LOD per house at a time)
 const MAX_QUAY_TRIS: int = 40000
 
@@ -27,6 +27,10 @@ func test_waterfront_builds_on_the_sea_side() -> void:
 		# the sea is on the left of the race direction: local -Z (seaward) must point to +X on this straight, local +X along the road
 		check(y.global_transform.basis.z.x < -0.9, "%s seaward axis points to the water (+X)" % n.name)
 		check(y.global_position.x > 300.0 and y.global_position.x < 350.0, "%s stands on the sea side of the straight: x=%.1f" % [n.name, y.global_position.x])
+	# a quay module is stretched over its span: on the bend at s 178 the fixed 12 m modules left 1 m of open water between them
+	var span: Transform3D = wf._span(178.0, 190.0)
+	check((span * Vector3(-6.0, 0.0, 0.0)).distance_to(wf.frame_at(178.0).origin) < 0.01 and (span * Vector3(6.0, 0.0, 0.0)).distance_to(wf.frame_at(190.0).origin) < 0.01,
+		"a quay module meets the shelf edge at both ends of its span")
 	wf.free()
 
 
@@ -37,6 +41,7 @@ func test_waterfront_materials_and_cost() -> void:
 	var draws: int = 0
 	var tris: int = 0
 	var quay_tris: int = 0
+	var photo_surfaces: int = 0
 	for n: Node in wf.find_children("*", "GeometryInstance3D", true, false):
 		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
 			var mi: MeshInstance3D = n as MeshInstance3D
@@ -48,11 +53,17 @@ func test_waterfront_materials_and_cost() -> void:
 				var m: Material = mi.get_surface_override_material(i)
 				var base: String = m.resource_name.get_slice("/", 0) if m != null else ""
 				check(KNOWN.has(base), "surface %d of %s has a known material (%s)" % [i, mi.get_path(), base])
+				if base == "M_Photo":  # LOD2: the photo elevation and its night light must be loaded, or the house is white
+					var pm: ShaderMaterial = m as ShaderMaterial
+					check(pm != null and pm.get_shader_parameter("photo_tex") is Texture2D and pm.get_shader_parameter("light_tex") is Texture2D,
+						"photo surface of %s has its day picture and night light" % mi.get_path())
+					photo_surfaces += 1
 		elif n is MultiMeshInstance3D:
 			var mm: MultiMesh = (n as MultiMeshInstance3D).multimesh
 			draws += mm.mesh.get_surface_count()
 			quay_tris += _tris(mm.mesh) * mm.instance_count
 			tris += _tris(mm.mesh) * mm.instance_count
+	check(photo_surfaces >= int(wf.stats.get("yali", 0)), "every yali has a photo surface on LOD2: %d" % photo_surfaces)
 	metric("bogaz_waterfront_draws_all_lods", draws)
 	metric("bogaz_waterfront_tris_all_lods", tris)
 	check(draws <= MAX_DRAWS_ALL_LODS, "waterfront surfaces %d <= %d" % [draws, MAX_DRAWS_ALL_LODS])

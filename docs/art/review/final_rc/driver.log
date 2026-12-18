@@ -1,0 +1,87 @@
+19:57:16 START item1_main_menu try=1
+19:57:40 END item1_main_menu try=1 rc=0
+19:57:40 START item1_garage_sweep_tr try=1
+19:58:30 END item1_garage_sweep_tr try=1 rc=0
+19:58:30 START item1_garage_sweep_en try=1
+19:59:20 END item1_garage_sweep_en try=1 rc=0
+19:59:20 START item2_garage_flagships try=1
+20:00:05 END item2_garage_flagships try=1 rc=0
+20:00:05 START item3_car_audit/noctra_sable try=1
+20:00:17 END item3_car_audit/noctra_sable try=1 rc=0
+20:00:17 START item3_car_audit/atmaca_modified try=1
+20:00:29 END item3_car_audit/atmaca_modified try=1 rc=0
+20:00:29 START item3_car_audit/noctra_vela try=1
+20:00:42 END item3_car_audit/noctra_vela try=1 rc=0
+20:00:42 START item3_car_audit/bosfor_kivilcim try=1
+20:00:54 END item3_car_audit/bosfor_kivilcim try=1 rc=0
+20:00:54 START item3_car_audit/bosfor_serce try=1
+20:01:06 END item3_car_audit/bosfor_serce try=1 rc=0
+20:01:06 START item3_car_audit/bosfor_kartal try=1
+20:01:18 END item3_car_audit/bosfor_kartal try=1 rc=0
+20:01:18 START item3_car_audit/bosfor_lale try=1
+20:01:30 END item3_car_audit/bosfor_lale try=1 rc=0
+20:01:31 START item3_car_audit/bosfor_galata try=1
+20:01:43 END item3_car_audit/bosfor_galata try=1 rc=0
+20:01:43 START item3_car_audit/bosfor_moda try=1
+20:01:55 END item3_car_audit/bosfor_moda try=1 rc=0
+20:01:55 START item3_car_audit/bosfor_pera try=1
+20:02:07 END item3_car_audit/bosfor_pera try=1 rc=0
+20:02:07 START item3_car_audit/bosfor_sahil try=1
+20:02:19 END item3_car_audit/bosfor_sahil try=1 rc=0
+20:02:19 START item3_car_audit/arden_bruiser try=1
+20:02:32 END item3_car_audit/arden_bruiser try=1 rc=0
+20:02:32 START item3_car_audit/kestrel_gtr try=1
+20:02:44 END item3_car_audit/kestrel_gtr try=1 rc=0
+20:02:44 START item3_car_audit/kestrel_vanta try=1
+20:02:56 END item3_car_audit/kestrel_vanta try=1 rc=0
+20:02:56 START item3_car_audit/arden_havoc try=1
+20:03:08 END item3_car_audit/arden_havoc try=1 rc=0
+20:03:08 START item3_car_audit/kestrel_marten try=1
+20:03:20 END item3_car_audit/kestrel_marten try=1 rc=0
+20:03:20 START item3_car_audit/arden_ramjet try=1
+20:03:33 END item3_car_audit/arden_ramjet try=1 rc=0
+20:03:33 START item3_car_audit/arden_shaker try=1
+20:03:45 END item3_car_audit/arden_shaker try=1 rc=0
+20:03:45 START item3_car_audit/noctra_meridian try=1
+20:03:57 END item3_car_audit/noctra_meridian try=1 rc=0
+20:03:57 START item3_car_audit/noctra_sovereign try=1
+20:04:09 END item3_car_audit/noctra_sovereign try=1 rc=0
+20:04:09 START item3_car_audit/noctra_volta try=1
+20:04:22 END item3_car_audit/noctra_volta try=1 rc=0
+20:04:22 START item3_car_audit/noctra_titan try=1
+20:04:34 END item3_car_audit/noctra_titan try=1 rc=0
+20:04:34 START item3_car_audit/bosfor_vali try=1
+20:04:46 END item3_car_audit/bosfor_vali try=1 rc=0
+20:04:46 START item3_car_audit/noctra_regent try=1
+20:04:58 END item3_car_audit/noctra_regent try=1 rc=0
+20:04:58 START item3_car_audit/kestrel_lynx try=1
+20:05:11 END item3_car_audit/kestrel_lynx try=1 rc=0
+20:05:11 START item3_car_audit/noctra_azure try=1
+20:05:23 END item3_car_audit/noctra_azure try=1 rc=0
+20:05:23 START item3_car_audit/kestrel_strike try=1
+20:05:35 END item3_car_audit/kestrel_strike try=1 rc=0
+20:05:35 START item3_car_audit/kestrel_apex try=1
+20:05:47 END item3_car_audit/kestrel_apex try=1 rc=0
+20:05:47 START item3_car_audit/bosfor_yildirim try=1
+20:05:59 END item3_car_audit/bosfor_yildirim try=1 rc=0
+20:05:59 START item3_car_audit/kestrel_revenant try=1
+20:06:12 END item3_car_audit/kestrel_revenant try=1 rc=0
+20:06:12 START item4_garage_shop try=1
+20:06:29 END item4_garage_shop try=1 rc=0
+20:06:29 START item5_gameplay_reel try=1
+20:12:28 END item5_gameplay_reel try=1 rc=0
+20:12:28 START item6_city_districts try=1
+20:22:33 END item6_city_districts try=1 rc=93
+20:22:33 START item6_city_districts try=2
+20:32:40 END item6_city_districts try=2 rc=93
+20:32:40 START item6_bogaz_districts try=1
+20:33:14 END item6_bogaz_districts try=1 rc=0
+20:33:14 START item6_tod_tracks try=1
+20:38:27 END item6_tod_tracks try=1 rc=91
+20:38:27 START item6_tod_tracks try=2
+20:41:34 END item6_tod_tracks try=2 rc=91
+20:41:34 START item7_evidence_career try=1
+20:47:06 END item7_evidence_career try=1 rc=0
+20:47:06 START item8_ortakoy_benchmark try=1
+20:47:41 END item8_ortakoy_benchmark try=1 rc=0
+20:47:41 ALLDONE

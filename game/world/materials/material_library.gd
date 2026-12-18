@@ -37,10 +37,14 @@ const CC0_SETS: Dictionary = {
 	"M_Stone_Plinth": "sandstone_blocks_08",
 }
 const ASPHALT_SET: String = "asphalt_02"
+const COVER_TEX: String = "res://assets/world/materials/manhole_cover.png"
+const COVER_NORMAL: String = "res://assets/world/materials/manhole_cover_n.png"
+const GRATE_TEX: String = "res://assets/world/materials/gully_grate.png"
+const GRATE_TILE_M: float = 0.2
 ## Round 2 CC0 PBR sets that replace the texture of a recipe (JSON untouched): set id and metres per repeat = real size of the scan
 ## (Poly Haven lists it: granite setts 2.0 m, pan tiles 2.6 m, limestone blocks 3.0 m, worn brick 1.8 m, lime plaster 2.2 m).
 const CC0_OVERRIDES: Dictionary = {
-	"M_Cobble": ["cobblestone_floor_08", 2.0],
+	"M_Cobble": ["cobblestone_floor_08", 1.2],  # 2.0 until 2026-12-14: 28 cm stones made the road stand still at 150 km/h; 17 cm now (Taksim 1.04)
 	"M_Roof_Tile": ["clay_roof_tiles_03", 2.6],
 	"M_Stone_Plinth": ["large_sandstone_blocks_01", 3.0],
 	"M_Brick_Painted": ["painted_worn_brick", 1.8],
@@ -74,6 +78,14 @@ static var _per_building: Dictionary = {}     # "name|building_id" -> Material
 static var _unbound: Dictionary = {}          # name -> hits that fell back to magenta
 static var _textures_used: Dictionary = {}    # res:// path -> true
 static var _debug: StandardMaterial3D
+
+
+## Drops the built materials (and with them their textures) so a track left behind does not stay resident; recipes and tuning stay.
+## RaceScene calls it on exit: texture memory rose by one track per new track without it. Materials are rebuilt on demand.
+static func clear_cache() -> void:
+	_shared.clear()
+	_per_building.clear()
+	_textures_used.clear()
 
 
 ## True when the name has a recipe in one of the materials.json files.
@@ -123,6 +135,9 @@ static func apply(root: Node, building_id: String = "") -> int:
 		var mesh: Mesh = mi.mesh
 		if mesh == null:
 			continue
+		if mesh is ArrayMesh:
+			mesh = map_cover_uvs(mesh as ArrayMesh)
+			mi.mesh = mesh
 		for s: int in mesh.get_surface_count():
 			var src: Material = mesh.surface_get_material(s)
 			var mat_name: String = src.resource_name if src != null else ""
@@ -130,6 +145,84 @@ static func apply(root: Node, building_id: String = "") -> int:
 			bound += 1
 		_set_lod_range(mi)
 	return bound
+
+
+## The road GLB and the kit decal give the manhole discs no UVs (every vertex at 0,1), so the cover texture cannot sit on them.
+## Every M_Manhole surface is cut into its discs (triangle fans around a centre, found by proximity) and mapped with the
+## centre at (0.5, 0.5) and the rim at radius 0.5. Returns the same mesh when it has no manhole, else a rebuilt copy.
+## The custom channel formats of a surface (CUSTOM0..3, 3 bits each): add_surface_from_arrays needs them again, or it
+## reads a float custom channel (a glTF TEXCOORD_2+) as RGBA8 and refuses the surface (career-bot log, Barcelona).
+const _CUSTOM_FORMATS: int = (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT) \
+		| (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM3_SHIFT)
+
+
+static func map_cover_uvs(mesh: ArrayMesh) -> ArrayMesh:
+	var cover: PackedInt32Array = PackedInt32Array()
+	for s: int in mesh.get_surface_count():
+		var sm: Material = mesh.surface_get_material(s)
+		if sm != null and sm.resource_name == "M_Manhole":
+			cover.append(s)
+	if cover.is_empty():
+		return mesh
+	var out := ArrayMesh.new()
+	out.resource_name = mesh.resource_name
+	for s: int in mesh.get_surface_count():
+		var arrays: Array = mesh.surface_get_arrays(s)
+		if arrays.is_empty() or arrays[Mesh.ARRAY_VERTEX] == null:
+			return mesh  # the dummy renderer of the tests keeps no vertex data
+		if cover.has(s):
+			arrays[Mesh.ARRAY_TEX_UV] = _disc_uvs(arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array, arrays[Mesh.ARRAY_INDEX] as PackedInt32Array if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array())
+		var before: int = out.get_surface_count()
+		out.add_surface_from_arrays(mesh.surface_get_primitive_type(s), arrays, [], {}, mesh.surface_get_format(s) & _CUSTOM_FORMATS)
+		if out.get_surface_count() == before:
+			return mesh  # a surface that will not rebuild: keep the whole original rather than a mesh with a hole
+		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(s))
+		out.surface_set_name(out.get_surface_count() - 1, mesh.surface_get_name(s))
+	return out
+
+
+static func _disc_uvs(v: PackedVector3Array, index: PackedInt32Array) -> PackedVector2Array:
+	var tri: PackedInt32Array = index
+	if tri.is_empty():
+		tri = PackedInt32Array()
+		tri.resize(v.size())
+		for i: int in v.size():
+			tri[i] = i
+	var sums: Array[Vector3] = []
+	var counts: Array[int] = []
+	var owner: PackedInt32Array = PackedInt32Array()  # per triangle: its disc
+	for t: int in range(0, tri.size() - 2, 3):
+		var c: Vector3 = (v[tri[t]] + v[tri[t + 1]] + v[tri[t + 2]]) / 3.0
+		var found: int = -1
+		for d: int in sums.size():
+			if c.distance_to(sums[d] / float(counts[d])) < 0.5:
+				found = d
+				break
+		if found < 0:
+			sums.append(Vector3.ZERO)
+			counts.append(0)
+			found = sums.size() - 1
+		sums[found] += c
+		counts[found] += 1
+		owner.append(found)
+	var radius: PackedFloat32Array = PackedFloat32Array()
+	radius.resize(sums.size())
+	for t: int in owner.size():
+		var centre: Vector3 = sums[owner[t]] / float(counts[owner[t]])
+		for k: int in 3:
+			var p: Vector3 = v[tri[t * 3 + k]]
+			radius[owner[t]] = maxf(radius[owner[t]], Vector2(p.x - centre.x, p.z - centre.z).length())
+	var uv := PackedVector2Array()
+	uv.resize(v.size())
+	for t: int in owner.size():
+		var centre: Vector3 = sums[owner[t]] / float(counts[owner[t]])
+		var r: float = maxf(radius[owner[t]], 0.05)
+		for k: int in 3:
+			var vi: int = tri[t * 3 + k]
+			uv[vi] = Vector2(0.5 + 0.5 * (v[vi].x - centre.x) / r, 0.5 + 0.5 * (v[vi].z - centre.z) / r)
+	return uv
 
 
 ## Building GLBs ship LOD0, LOD1 and LOD2 as sibling nodes. Godot keeps all three visible unless a
@@ -372,22 +465,32 @@ static func _standard(mat_name: String, r: Dictionary) -> StandardMaterial3D:
 		m.normal_scale = 0.5  # the old 1 m navy texture needed 0.35; the 2 m scan with anisotropic filtering holds 0.5
 		m.metallic_specular = 0.3
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if mat_name == "M_Manhole" or mat_name == "M_Grate":
+	if mat_name == "M_Manhole":
+		# Cast-iron cover drawn for the game (assets_src/world/manhole): a dark seat gap, a frame ring, a diamond tread and two
+		# lifting slots, mapped per disc by map_cover_uvs. The old flat colour with the asphalt normal read as a brown
+		# blob in daylight (Maslak, Yildirim). Neutral cool iron, a little darker than the asphalt, never a black hole.
+		m.albedo_color = Color(0.75, 0.75, 0.76)
+		m.albedo_texture = _tex(COVER_TEX)
+		m.normal_enabled = true
+		m.normal_texture = _tex(COVER_NORMAL)
+		m.normal_scale = 0.8
+		m.metallic = 0.0
+		m.roughness = 0.62
+		m.metallic_specular = 0.3
+		m.uv1_triplanar = false
+	elif mat_name == "M_Grate":
 		# Cast iron, not a mirror: the untextured slate-blue discs (metallic 0.3/0.6) took the sun and sky and read as
 		# pale beige, grey and blue blobs on the lane next to the car (ray pick, Taksim day, GPU run 20261204_032442).
 		# Dark worn iron with the asphalt grain sits in the road like a real cover, day and night, High and Low.
-		m.albedo_color = Color(0.075, 0.072, 0.07) if mat_name == "M_Manhole" else Color(0.05, 0.05, 0.052)
+		# 2026-12-15: bars and slots (assets_src/world/manhole/make_gully_grate.py); one flat colour was a black square by day.
+		m.albedo_color = Color(0.85, 0.85, 0.86)
+		m.albedo_texture = _tex(GRATE_TEX)
 		m.metallic = 0.0
 		m.roughness = 0.7
 		m.metallic_specular = 0.3
-		var iron_set: Dictionary = _cc0_set(ASPHALT_SET)
-		m.normal_enabled = true
-		m.normal_texture = _tex(iron_set["normal"])
-		m.normal_scale = 0.6
 		m.uv1_triplanar = true
 		m.uv1_world_triplanar = true
-		var ki: float = 1.0 / maxf(tuning.asphalt_tile_m, 0.5)
-		m.uv1_scale = Vector3(ki, ki, ki)
+		m.uv1_scale = Vector3.ONE / GRATE_TILE_M
 	if mat_name == "M_Curb":
 		m.albedo_color = _scale_rgb(m.albedo_color, tuning.kerb_albedo_scale)
 	if mat_name == "M_Paving":
@@ -677,3 +780,20 @@ static func _magenta() -> StandardMaterial3D:
 		_debug.albedo_color = Color(1.0, 0.0, 1.0)
 		_debug.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return _debug
+
+## The ground plane between the pavements and the houses drew the bare brown M_Ground (day frames 2026-12-15, black in
+## shade): the pavement's own slabs (M_Paving, world-projected) cover it, so a gap between two houses reads as a yard.
+## Returns the number of surfaces changed.
+static func pave_ground(track: Node) -> int:
+	var paving: Material = get_material("M_Paving", "")
+	var n: int = 0
+	for g: Node in track.find_children("ground*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = g as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for s: int in mi.mesh.get_surface_count():
+			var m: Material = mi.get_surface_override_material(s)
+			if m != null and m.resource_name == "M_Ground":
+				mi.set_surface_override_material(s, paving)
+				n += 1
+	return n

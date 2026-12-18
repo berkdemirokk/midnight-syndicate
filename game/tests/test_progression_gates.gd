@@ -147,27 +147,34 @@ func test_v8_save_opens_on_istanbul_with_everything_kept() -> void:
 	_end()
 
 
-## The economy band (test_economy: cost of every car and upgrade over a three-star career, 1.5-2.0) is an Istanbul figure.
+## The economy band (test_economy: cost of every car and upgrade over a three-star career, 3.0-4.0 since directive #056) is an Istanbul figure.
 ## The in-development Barcelona pack would add its own rewards on top: reported here, not gated, until the owner sets its
 ## economy (docs: BLOCKERS.md, career bot q85 entry).
 func test_economy_band_with_and_without_city_packs() -> void:
 	var cost: float = 0.0
-	for car: Dictionary in CarCatalog.DEFAULT_CARS:
+	var active_cost := 0.0
+	# Keep the original 30-car pricing benchmark for returning owners.
+	for car: Dictionary in CarCatalog.ALL_CARS:
+		var prev := cost
 		cost += float(car["price"])
 		for part: String in GameState.UPGRADE_PARTS:
 			for lvl: int in GameState.MAX_UPGRADE_LEVEL:
 				cost += float(GameState.upgrade_cost(part, lvl))
+		if CarCatalog.DEFAULT_CARS.has(car):
+			active_cost += cost - prev
 	var ist: float = 0.0
 	for id: String in CityCatalog.raceable_event_ids("istanbul"):
-		ist += EventCatalog.reward_multiplier(id) * GameState.REWARD_CASH[0]
+		ist += pow(EventCatalog.reward_multiplier(id), GameState.CASH_MULT_POWER) * GameState.REWARD_CASH[0]
 	var bcn: float = 0.0
 	for id: String in CityCatalog.raceable_event_ids("barcelona"):
-		bcn += EventCatalog.reward_multiplier(id) * GameState.REWARD_CASH[0] * CityCatalog.cash_scale_of_event(id)
+		bcn += pow(EventCatalog.reward_multiplier(id), GameState.CASH_MULT_POWER) * GameState.REWARD_CASH[0] * CityCatalog.cash_scale_of_event(id)
 	metric("ratio_istanbul", snappedf(cost / ist, 0.01))
 	metric("ratio_with_barcelona", snappedf(cost / (ist + bcn), 0.01))
 	metric("barcelona_share_of_career_cash", snappedf(bcn / ist, 0.01))
-	check(cost / ist >= 1.5 and cost / ist <= 2.0, "Istanbul career stays in the 1.5-2.0 band, got %.2f" % (cost / ist))
+	metric("active_cost_ratio", snappedf(active_cost / ist, 0.01))
+	check(active_cost <= ist and active_cost > 0.0, "a perfect career can fund the active collection")
+	check(cost / ist >= 3.0 and cost / ist <= 4.0, "Istanbul career stays in the 3.0-4.0 band, got %.2f" % (cost / ist))
 	# Barcelona cash scale prototype (B32, owner approval pending): the pack may ease the shared garage economy, not
-	# collapse it. Proposed floor 1.33 with both cities (1.17 unscaled).
+	# collapse it. Proposed floor 2.6 with both cities (the old 1.33 floor was 0.89 of the old 1.5 band).
 	metric("barcelona_cash_scale", CityCatalog.cash_scale_of_event("bcn_eixample_sprint"))
-	check(cost / (ist + bcn) >= 1.33, "Istanbul + Barcelona stays at or above 1.33, got %.2f" % (cost / (ist + bcn)))
+	check(cost / (ist + bcn) >= 2.6, "Istanbul + Barcelona stays at or above 2.6, got %.2f" % (cost / (ist + bcn)))

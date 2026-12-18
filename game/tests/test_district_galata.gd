@@ -65,7 +65,7 @@ func test_galata_is_a_district_with_its_own_races() -> void:
 	check(DistrictCatalog.of_event("wharf_sprint") == 1 and DistrictCatalog.of_event("classic_cup") == 0, "other events keep their district")
 	check(DistrictCatalog.rep_needed(GALATA) > DistrictCatalog.rep_needed(3) and DistrictCatalog.rep_needed(GALATA) < DistrictCatalog.rep_needed(4), "its reputation sits between Maslak and the City Crown")
 	var setup: Dictionary = DistrictCatalog.boss_setup(BOSS)
-	check(str(setup.get("car", "")) == "kestrel_strike" and int(setup.get("tune", 0)) == 2, "the leader drives a tuned Kestrel Strike, got %s" % str(setup))
+	check(str(setup.get("car", "")) == "kestrel_apex" and int(setup.get("tune", 0)) == 2, "the leader drives a tuned Kestrel Apex, got %s" % str(setup))
 	for key: String in ["district.5.name", "district.5.crew", "rival.boss.galata", "event.galata_duel.name", "event.galata_duel.brief", "chapter.5.name", "chapter.5.intro"]:
 		for lang: String in ["tr", "en"]:
 			check(not str((I18n.DICT[key] as Dictionary).get(lang, "")).is_empty() if I18n.has_key(key) else false, "text %s (%s) exists" % [key, lang])
@@ -104,7 +104,7 @@ func test_conquest_pays_once_and_the_district_is_defended() -> void:
 	cash0 = GameState.get_cash()
 	var won: Dictionary = GameState.record_result(BOSS, 190.0, 1)
 	check(GameState.owns_district(GALATA) and int(won.get("conquered", 0)) == GALATA, "a win conquers Galata")
-	check(int(won.get("conquest_cash", 0)) == 12000 and GameState.get_cash() == cash0 + int(won["cash"]) + 12000, "the conquest pays 12 000 on top of the race reward")
+	check(int(won.get("conquest_cash", 0)) == 12000 and GameState.get_cash() == cash0 + int(won["cash"]) + int(won.get("district_income", 0)) + 12000, "the conquest pays 12 000 on top of the race reward")
 	check(DistrictCatalog.status(GALATA) == DistrictCatalog.STATUS_OWNED, "owned on the map")
 	for i: int in DistrictCatalog.DEFENCE_AFTER_RACES:
 		GameState.record_result("wharf_sprint", 120.0, 4)
@@ -113,7 +113,7 @@ func test_conquest_pays_once_and_the_district_is_defended() -> void:
 	check(not GameState.owns_district(GALATA), "a lost defence loses the district")
 	cash0 = GameState.get_cash()
 	var again: Dictionary = GameState.record_result(BOSS, 185.0, 1)
-	check(GameState.owns_district(GALATA) and GameState.get_cash() == cash0 + int(again["cash"]), "retaken, and the conquest reward is not paid twice")
+	check(GameState.owns_district(GALATA) and GameState.get_cash() == cash0 + int(again["cash"]) + int(again.get("district_income", 0)), "retaken, and the conquest reward is not paid twice")
 	var reloaded: Node = GS.new()
 	reloaded.save_path = PROFILE
 	reloaded.profile = reloaded._sanitize(reloaded._load_from_disk())
@@ -170,3 +170,16 @@ func test_old_save_with_four_districts_keeps_rule_the_city() -> void:
 	gs4.free()
 	gs5.free()
 	_end()
+
+
+func test_active_roster_covers_leaders_and_cups() -> void:
+	var active: Array[String] = ["noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant"]
+	for district: Dictionary in DistrictCatalog.DISTRICTS:
+		check(active.has(str(district["leader_car"])), "district leader outside active roster: %s" % district)
+	for event_id: String in ["classic_cup", "hatch_cup"]:
+		var classes: PackedStringArray = str(EventCatalog.find(event_id).get("cls", "")).split(",")
+		var candidates: int = 0
+		for id: String in active:
+			if CarCatalog.class_id(id) in classes:
+				candidates += 1
+		check(candidates >= 2, "%s needs at least two active rival models" % event_id)

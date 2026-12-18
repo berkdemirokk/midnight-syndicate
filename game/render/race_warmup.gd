@@ -12,6 +12,8 @@ extends Node
 ## credited against the grid beat (RaceScene), so the countdown does not start much later.
 
 const STEP_M: float = 60.0  ## route metres between two views
+const CARD_AFTER_FRAMES: int = 3  ## the card stays over the race camera's first pictures: the shop fronts were missing in the first one
+const FADE_TRANSPARENCY := 0.5  ## instance transparency of the translucent ghost set (see _build_rig)
 const MAX_STEPS: int = 400  ## cap whatever the track length
 const REACH_SCALE: float = 2.0  ## ghost lamps reach this much further than the real ones
 const CAM_BACK_M: float = 9.0
@@ -22,6 +24,7 @@ const CAM_FAR_M: float = 900.0
 const HOLD_VALUE: float = -1.0e9  ## RaceScene._grid_t while holding
 const MIN_BEAT_S: float = 0.5  ## grid beat left after the warm-up
 const CARD_LAYER: int = 120
+const CARD_SCREEN_NAME: String = "LoadingCard"  ## the loading picture inside the card layer
 const AHEAD_M: float = 5.0  ## second ghost set this far ahead of the rig (a rival in the player's beam)
 const EXTRA_MAX: int = 12## extra views (each x light states) for classes the centre-line pass misses
 const EXTRA_STEP_M: float = 8.0  ## route spacing of the class survey
@@ -32,6 +35,10 @@ const SURVEY_Y_M: float = 0.7  ## height of the surveyed car centre over the roa
 ## Bogaz, far more than the extra views can cover, and no fewer compiles (docs/design/HITCHES.md).
 const SURVEY_POINTS: Array[Vector4] = [Vector4(0, 0, 0, 2.7), Vector4(0, 0, 0, 0.6)]
 
+## Views kept of the STEP_M grid: every thin_stride-th one, plus any other whose light-class pattern (_pattern: what the car's big and small
+## parts touch) none of the kept views has. 1 = every view as before. A route has 25-43 views but only 5-11 distinct patterns, and four
+## times the views removed only 5-24 % of the residual compiles (HITCHES.md), so the in-between views repeat what a kept one compiled.
+static var thin_stride: int = 2
 static var guard_s: float = 4.0  ## never hold the grid longer than this (devtools may raise it)
 static var diag_no_cars: bool = false  ## devtools: lamps only, no ghost cars
 static var diag_states: int = 0  ## devtools: use only the first n light states (0 = all)
@@ -57,6 +64,10 @@ var _cam: Camera3D = null
 var _rig: Node3D = null
 var _lamps: Array = []
 var _card: CanvasLayer = null
+var _canvas_ghost: CanvasLayer = null  ## draw commands hidden under the card (_add_canvas_ghost)
+var _screen: LoadingScreen = null  ## the loading screen's picture on the card; its bar shows the jobs
+var _after: int = CARD_AFTER_FRAMES
+var _from: float = 0.0  ## of the bar, filled by the loading screen before the race scene opened
 var _job: int = 0
 var _job_s: PackedFloat32Array = PackedFloat32Array()  ## route offset of each job
 var _job_lat: PackedFloat32Array = PackedFloat32Array()  ## lateral offset of each job (0 on the centre line)
@@ -148,41 +159,132 @@ func _ready() -> void:
 		if world != null:
 			_extra = plan_extra(_track, _world_omnis(world), _world_probes(world), _offsets, EXTRA_MAX, _world_spots(world))
 		_survey_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	_thin_views()
 	_plan_jobs()
 	_rig = Node3D.new()
 	_rig.name = "Rig"
-	_build_rig(_rig, _ghost_specs([] if diag_no_cars else cars), lamps, player)
+	var ambient: Array = (_scene.get("_ambient") as Array) if _scene != null and _scene.get("_ambient") != null else []
+	_build_rig(_rig, _ghost_specs([] if diag_no_cars else cars, [] if diag_no_cars else ambient), lamps, player)
 	add_child(_rig)
 	_lamps = _rig_lamps(_rig)
-	_rig.add_child(FxWarm.new())  ## the player's car FX emit on the rig, so the first nitro and hit compile nothing
+	var fx := FxWarm.new()  ## the player's car FX emit on the rig, so the first nitro and hit compile nothing
+	fx.body_layers = body_layers_of(player)
+	_rig.add_child(fx)
+	_add_canvas_ghost()
 	_cam = Camera3D.new()
+	_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # render-frame cuts behind the card
 	if not mirror_ghosts:
 		_cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
 	_cam.fov = 85.0
 	_cam.far = CAM_FAR_M
 	add_child(_cam)
 	_cam.current = true
-	_card = CanvasLayer.new()  ## black card: the fly-through is never seen
-	_card.layer = CARD_LAYER
-	var black := ColorRect.new()
-	black.color = Color.BLACK
-	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.add_child(black)
-	add_child(_card)
+	var early: CanvasLayer = _scene.get("_load_card") as CanvasLayer if _scene != null else null  ## RaceScene put the card up before it built the race
+	if is_instance_valid(early):
+		_card = early  ## stays under the scene: freed with this node, see _exit_tree
+	else:
+		_card = make_card(_scene.get("config_used") as RaceConfig if _scene != null else null)  ## black card: the fly-through is never seen
+		add_child(_card)
+	_from = LoadingScreen.warmup_from
+	LoadingScreen.warmup_from = 0.0
+	_screen = _card.get_node_or_null(CARD_SCREEN_NAME) as LoadingScreen
 	if diag_keep_vsync:
 		return
 	_vsync = DisplayServer.window_get_vsync_mode()
 	_max_fps = Engine.max_fps
 	_saved = true
+	Settings.hold_dynamic = true
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  ## one view per frame: do not wait for the display
 
 
+## Render layers CarFx gives the FX of a car: those of its first mesh (the fill-light bit included, the mirror-only bit
+## never), so a ghost FX meets the same lights as the real one.
+static func body_layers_of(car: Node3D) -> int:
+	if car != null:
+		for n: Node in car.find_children("*", "MeshInstance3D", true, false):
+			var l: int = (n as MeshInstance3D).layers & ~CarLod.MIRROR_LAYER_BIT
+			if l != 0:
+				return l
+	return 1
+
+
+## Draw commands of the kinds the HUD finish banner and the results screen use, one frame each, on a canvas layer just
+## under the black card (the card hides them, but a canvas item under an opaque one is still drawn and its pipeline
+## compiled). The soak counted 2-3 "canvas" compiles at the finish that no frame before it asked for.
+func _add_canvas_ghost() -> void:
+	_canvas_ghost = CanvasLayer.new()
+	_canvas_ghost.layer = CARD_LAYER - 1
+	_canvas_ghost.add_child(CanvasGhost.new())
+	add_child(_canvas_ghost)
+
+
+class CanvasGhost extends Control:
+	## Held here: draw_mesh keeps only the mesh RID, so a QuadMesh.new() freed after _draw left a dead RID that
+	## the canvas renderer read every frame ("Parameter \"mesh\" is null", 222 per Bogaz warm-up).
+	var _quad := QuadMesh.new()
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		size = Vector2(32.0, 32.0)
+
+	func _draw() -> void:
+		var tex: Texture2D = FxUtil.soft_sprite()
+		draw_rect(Rect2(0, 0, 8, 8), Color.WHITE)
+		draw_rect(Rect2(0, 0, 8, 8), Color(1, 1, 1, 0.5), false, 2.0)
+		draw_texture_rect(tex, Rect2(8, 0, 8, 8), false, Color(1, 0, 0, 0.7))
+		draw_colored_polygon(PackedVector2Array([Vector2(16, 0), Vector2(24, 0), Vector2(20, 8)]), Color(1, 1, 1, 0.6))
+		draw_polygon(PackedVector2Array([Vector2(24, 0), Vector2(32, 0), Vector2(28, 8)]),
+			PackedColorArray([Color.RED, Color.WHITE, Color(1, 1, 1, 0.3)]))
+		draw_line(Vector2(0, 10), Vector2(8, 12), Color.WHITE, 1.0)
+		draw_line(Vector2(8, 10), Vector2(16, 12), Color.WHITE, 2.0, true)
+		draw_polyline(PackedVector2Array([Vector2(16, 10), Vector2(20, 14), Vector2(24, 10)]), Color.WHITE, 2.0, true)
+		draw_polyline_colors(PackedVector2Array([Vector2(24, 10), Vector2(28, 14), Vector2(32, 10)]), PackedColorArray([Color.WHITE, Color.RED, Color.WHITE]), 1.0)
+		draw_arc(Vector2(4, 22), 3.0, 0.0, PI * 1.5, 12, Color.WHITE, 2.0, true)
+		draw_circle(Vector2(12, 22), 3.0, Color(1, 1, 1, 0.8))
+		draw_multiline(PackedVector2Array([Vector2(16, 18), Vector2(20, 26), Vector2(20, 18), Vector2(24, 26)]), Color.WHITE, 1.0)
+		draw_primitive(PackedVector2Array([Vector2(28, 22)]), PackedColorArray([Color.WHITE]), PackedVector2Array())
+		draw_mesh(_quad, null, Transform2D(0.0, Vector2(8, 8), 0.0, Vector2(26, 28)))
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.1, 0.1, 0.12, 0.8)
+		box.set_corner_radius_all(3)
+		box.set_border_width_all(1)
+		box.border_color = Color(1, 1, 1, 0.5)
+		box.shadow_size = 3
+		box.shadow_color = Color(0, 0, 0, 0.5)
+		draw_style_box(box, Rect2(0, 24, 14, 8))
+		draw_string(ThemeDB.fallback_font, Vector2(14, 31), "12", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, Color.WHITE)
+		draw_string_outline(ThemeDB.fallback_font, Vector2(22, 31), "1", HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, 2, Color.BLACK)
+
+
+## The black card with the loading screen's picture on it (the same tip), for the warm-up's ~4 s of pipeline compiling and,
+## from RaceScene, for the build before it. Its bar goes on from where the load left it. Until 2026-12-14 this was a second
+## card with another title and a bar that started again from zero. cfg null: the black layer alone.
+static func make_card(cfg: RaceConfig) -> CanvasLayer:
+	var card := CanvasLayer.new()
+	card.layer = CARD_LAYER
+	var black := ColorRect.new()
+	black.color = Color.BLACK
+	black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(black)
+	if cfg != null:
+		var screen := LoadingScreen.new()
+		screen.name = CARD_SCREEN_NAME
+		screen.configure("", {RaceScene.CONFIG_PARAM: cfg}, LoadingScreen.last_tip)
+		card.add_child(screen)
+	return card
+
+
 func _process(delta: float) -> void:
 	if finished:
+		_after -= 1
+		if _after <= 0:
+			queue_free()
 		return
 	elapsed_s += delta
+	if _screen != null and not _job_s.is_empty():  # jobs or time, whichever ends the warm-up first: the bar always fills up
+		_screen.set_progress(lerpf(_from, 1.0, minf(maxf(float(_job) / float(_job_s.size()), elapsed_s / guard_s), 1.0)))
 	if _scene != null:
 		_scene.set("_grid_t", HOLD_VALUE)
 	if _job >= _job_s.size() or elapsed_s > guard_s:
@@ -193,13 +295,46 @@ func _process(delta: float) -> void:
 	jobs_done += 1
 
 
+## Drops the views a kept one repeats (thin_stride, see there). Needs the street's lights: with none in the world (a stub track) every
+## view looks alike and nothing is dropped.
+func _thin_views() -> void:
+	var stride: int = thin_stride
+	for a: String in OS.get_cmdline_user_args():  # devtools A/B: --warm-stride=<n>
+		if a.begins_with("--warm-stride="):
+			stride = a.trim_prefix("--warm-stride=").to_int()
+	if stride <= 1 or _offsets.size() < 3 or get_parent() == null:
+		return
+	var world: Node = get_parent()
+	var omnis: Array[Vector4] = _world_omnis(world)
+	var probes: Array[AABB] = _world_probes(world)
+	var spots: Array[Vector4] = _world_spots(world)
+	if omnis.is_empty() and probes.is_empty() and spots.is_empty():
+		return
+	_offsets = thin(_track, _offsets, stride, omnis, probes, spots)
+
+
+## base thinned: index i is kept when i % stride == 0 or its pattern is new among the views kept before it (in route order).
+static func thin(track: Object, base: PackedFloat32Array, stride: int, omnis: Array[Vector4], probes: Array[AABB], spots: Array[Vector4]) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	var seen: Dictionary = {}
+	for i: int in base.size():
+		var pat: int = _pattern(track, base[i], 0.0, omnis, probes, spots)
+		if i % stride == 0 or not seen.has(pat):
+			out.append(base[i])
+		seen[pat] = true
+	return out
+
+
 ## Jobs: every route step under every light state, then the survey extras (other lanes, probe and lamp edges).
+## Coarse to fine: every fourth step of the lap, then the steps between. A phone draws at most 60 views a second, so guard_s can
+## cut a long night lap; in route order (until 2026-12-14) the cut always left the end of the lap without any view.
 func _plan_jobs() -> void:
-	for s: float in _offsets:
-		for st: Vector4i in _states:
-			_job_s.append(s)
-			_job_lat.append(0.0)
-			_job_state.append(st)
+	for first: int in [0, 2, 1, 3]:
+		for i: int in range(first, _offsets.size(), 4):
+			for st: Vector4i in _states:
+				_job_s.append(_offsets[i])
+				_job_lat.append(0.0)
+				_job_state.append(st)
 	_base_jobs = _job_s.size()
 	for e: Vector2 in _extra:
 		for st: Vector4i in _states:
@@ -251,19 +386,29 @@ func _finish() -> void:
 		var cam: Camera3D = _scene.get("camera") as Camera3D
 		if cam != null and _cam != null:
 			cam.make_current()
+			var race_cars: Variant = _scene.get("cars")  # LODs picked from the fly-through camera would show for a frame
+			if race_cars is Array and _scene.has_method("_car_lod"):
+				for car: Variant in race_cars:
+					var lod: CarLod = _scene.call("_car_lod", car) as CarLod
+					if lod != null:
+						lod.refresh()
 		_scene.set("_grid_t", clampf(elapsed_s, 0.0, maxf(0.0, RaceScene.GRID_BEAT_S - MIN_BEAT_S)))
 	_restore()
-	queue_free()
+	if _rig != null:  # null when the route gave no views to warm
+		_rig.visible = false  # _process frees the node CARD_AFTER_FRAMES later
 
 
 func _exit_tree() -> void:
 	_restore()  ## also when the node is freed before _finish (race left or restarted mid warm-up)
+	if is_instance_valid(_card) and _card.get_parent() != self:
+		_card.queue_free()  ## the card RaceScene put up is not our child
 
 
 func _restore() -> void:
 	if not _saved:
 		return
 	_saved = false
+	Settings.hold_dynamic = false
 	DisplayServer.window_set_vsync_mode(_vsync)
 	Engine.max_fps = _max_fps
 
@@ -434,10 +579,18 @@ static func _rig_lamps(rig: Node3D) -> Array:
 
 
 ## One entry per distinct mesh+materials among the cars: the source node and its car-local transform.
-static func _ghost_specs(cars: Array) -> Array[Dictionary]:
+## ambient: traffic cars, whose per-car lamp materials would make every car its own entry: they are keyed by mesh only.
+static func _ghost_specs(cars: Array, ambient: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var seen: Dictionary = {}
-	for c: Variant in cars:
+	var all: Array = []  # not cars + ambient: two typed arrays of other element types do not add
+	all.append_array(cars)
+	all.append_array(ambient)
+	# The two source arrays have different script types. A typed traffic array
+	# rejects has(racer), so classify once by the append boundary.
+	for index: int in all.size():
+		var c: Variant = all[index]
+		var is_traffic := index >= cars.size()
 		var car: Node3D = c as Node3D
 		if car == null or not is_instance_valid(car):
 			continue
@@ -449,6 +602,8 @@ static func _ghost_specs(cars: Array) -> Array[Dictionary]:
 			if not mirror_ghosts and gi.layers != 0 and (gi.layers & ~CarLod.MIRROR_LAYER_BIT) == 0:
 				continue  ## mirror-only copies are drawn by the planar mirror camera, not by this one
 			var key: String = _geo_key(gi)
+			if is_traffic and gi is MeshInstance3D:
+				key = "t%d" % (gi as MeshInstance3D).mesh.get_instance_id() if (gi as MeshInstance3D).mesh != null else ""
 			if key.is_empty() or seen.has(key):
 				continue
 			seen[key] = true
@@ -479,14 +634,27 @@ static func _geo_key(gi: GeometryInstance3D) -> String:
 static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Light3D], player: Node3D) -> void:
 	# Second set of the same meshes AHEAD_M in front: a rival in the player's beam and underglow. The lamps sit inside the
 	# first set's own bodies, so that set never meets "a spot plus the underglow" (HITCHES.md, round 3).
-	_add_ghosts(rig, ghosts, Vector3.ZERO)
+	var skels: Dictionary = {}  ## source skeleton id -> its ghost Skeleton3D, shared by every set
+	_add_ghosts(rig, ghosts, Vector3.ZERO, skels)
 	if ahead_set:
-		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M))
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M), skels)
 	for d: float in far_sets:
-		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -d))
+		_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -d), skels)
+	# LOD crossfade (FADE_SELF on CarLod, traffic, contact shadow): the engine draws a fading instance through the transparent list, a
+	# different pipeline for every car material. Instance transparency takes the same path, so one translucent set compiles them.
+	_add_ghosts(rig, ghosts, Vector3(0.0, 0.0, -AHEAD_M), skels, FADE_TRANSPARENCY)
 	if player == null:
 		return
 	var inv: Transform3D = player.global_transform.affine_inverse()
+	# The rear badge (and merged-body) Decal nodes are not GeometryInstance3D, so the ghost cars never showed them: their
+	# first draw landed in the first frames after GO (hitch_probe: 28 and 38 ms spikes beside the BadgeRear Decal).
+	for n: Node in player.find_children("*", "Decal", true, false):
+		var d: Decal = n as Decal
+		if d == null or not d.is_visible_in_tree():
+			continue
+		var dd: Decal = d.duplicate() as Decal
+		dd.transform = inv * d.global_transform
+		rig.add_child(dd)
 	for l: Light3D in lamps:
 		var dup: Light3D = l.duplicate() as Light3D
 		dup.set_meta("warm_kind", _lamp_kind(l))
@@ -499,7 +667,7 @@ static func _build_rig(rig: Node3D, ghosts: Array[Dictionary], lamps: Array[Ligh
 		rig.add_child(dup)
 
 
-static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) -> void:
+static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3, skels: Dictionary = {}, fade: float = 0.0) -> void:
 	for g: Dictionary in ghosts:
 		var src: GeometryInstance3D = g["src"] as GeometryInstance3D
 		var copy: GeometryInstance3D = null
@@ -508,6 +676,10 @@ static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) 
 			mi.mesh = (src as MeshInstance3D).mesh
 			for i: int in mi.mesh.get_surface_count():
 				mi.set_surface_override_material(i, (src as MeshInstance3D).get_surface_override_material(i))
+			var sk: Skeleton3D = _ghost_skeleton(rig, src as MeshInstance3D, skels)
+			if sk != null:  # a skinned mesh (the wheel rig) is another vertex format from the same mesh without a skeleton: another pipeline
+				mi.skin = (src as MeshInstance3D).skin
+				mi.skeleton = NodePath("../" + String(sk.name))
 			copy = mi
 		else:
 			var mm := MultiMeshInstance3D.new()
@@ -517,6 +689,33 @@ static func _add_ghosts(rig: Node3D, ghosts: Array[Dictionary], shift: Vector3) 
 		copy.material_overlay = src.material_overlay
 		copy.layers = src.layers
 		copy.cast_shadow = src.cast_shadow
+		copy.transparency = fade
 		var xf: Transform3D = g["xf"] as Transform3D
 		copy.transform = Transform3D(xf.basis, xf.origin + shift)
 		rig.add_child(copy)
+
+
+## A Skeleton3D under the rig with the bones (names, parents, rest and current pose) of the one the skinned mesh src
+## uses; null for an unskinned mesh. One per source skeleton, kept in skels.
+static func _ghost_skeleton(rig: Node3D, src: MeshInstance3D, skels: Dictionary) -> Skeleton3D:
+	if src.skin == null or src.skeleton.is_empty():
+		return null
+	var orig: Skeleton3D = src.get_node_or_null(src.skeleton) as Skeleton3D
+	if orig == null:
+		return null
+	var id: int = orig.get_instance_id()
+	if skels.has(id):
+		return skels[id] as Skeleton3D
+	var sk := Skeleton3D.new()
+	sk.name = "GhostSkeleton%d" % skels.size()
+	for i: int in orig.get_bone_count():
+		sk.add_bone(orig.get_bone_name(i))
+	for i: int in orig.get_bone_count():
+		sk.set_bone_parent(i, orig.get_bone_parent(i))
+		sk.set_bone_rest(i, orig.get_bone_rest(i))
+		sk.set_bone_pose_position(i, orig.get_bone_pose_position(i))
+		sk.set_bone_pose_rotation(i, orig.get_bone_pose_rotation(i))
+		sk.set_bone_pose_scale(i, orig.get_bone_pose_scale(i))
+	rig.add_child(sk)
+	skels[id] = sk
+	return sk

@@ -50,6 +50,7 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 20  # a finger drag that starts on a row scrolls the list (UX-02)
 	col.add_child(scroll)
 	ScrollFade.attach(scroll)  # a row cut by the bottom edge reads as "more below"
 	_list = VBoxContainer.new()
@@ -58,8 +59,7 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	var head: Dictionary = MSTheme.screen_header(self, I18n.t("records.title"), _on_back)
 	_back_btn = head["back"]
-	populate()
-	_back_btn.grab_focus()
+	populate()  # no grab_focus on BACK: its focus ring drew a boxed outline no other screen's back button has (V4-UI-03)
 	var enter: Array = [_tabs_row]
 	enter.append_array(_list.get_children().slice(0, STAGGER_MAX))
 	MSTheme.stagger(enter)
@@ -127,6 +127,7 @@ func _populate_goals(gs: Node) -> void:
 
 func _goal_row(id: String, done: bool, prog: Vector2i) -> Control:
 	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag that starts on a row reaches the ScrollContainer
 	card.add_theme_stylebox_override("panel", MSTheme.edged(MSTheme.PANEL_BG, MSTheme.GO) if done else MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))
@@ -193,7 +194,7 @@ func _tab_button(parent: Container, handler: Callable) -> Button:
 	b.add_theme_font_override("font", MSTheme.font("bold"))
 	b.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(MSTheme.TYPE_HEADING)))
 	var plate: StyleBoxFlat = MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER)
-	var picked: StyleBoxFlat = MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED)
+	var picked: StyleBoxFlat = MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.ACCENT)
 	for state: String in ["normal", "hover", "focus"]:
 		b.add_theme_stylebox_override(state, plate)
 	for state: String in ["pressed", "hover_pressed"]:
@@ -211,6 +212,7 @@ func _tab_button(parent: Container, handler: Callable) -> Button:
 ## One leaderboard row: rank, event and car, the best time big, the stars.
 func _row(rank: int, id: String, rec: Dictionary, is_best: bool) -> Control:
 	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag that starts on a row reaches the ScrollContainer
 	card.add_theme_stylebox_override("panel", MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.GO) if is_best else MSTheme.card(MSTheme.PANEL_BG, MSTheme.BORDER))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_L))

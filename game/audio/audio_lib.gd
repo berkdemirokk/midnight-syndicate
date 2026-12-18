@@ -65,6 +65,7 @@ const FILES: Dictionary = {
 	&"eng_hy_b6_off": ["engine/hy_b6_off.wav", true],
 	&"turbo_whistle_loop": ["sfx/turbo_whistle_loop.wav", true],
 	&"shift_clunk": ["sfx/shift_clunk.wav", false],
+	&"shift_crack": ["sfx/shift_crack.wav", false],
 	&"tyre_scrub_loop": ["sfx/tyre_scrub_loop.wav", true],
 	&"road_noise_loop": ["sfx/road_noise_loop.wav", true],
 	&"turbo_whoosh": ["sfx/turbo_whoosh.wav", false],
@@ -80,7 +81,12 @@ const FILES: Dictionary = {
 	&"impact_heavy": ["sfx/impact_heavy.wav", false],
 	&"scrape_loop": ["sfx/scrape_loop.wav", true],
 	&"rain_loop": ["sfx/rain_loop.wav", true],
+	&"air_loop": ["sfx/air_loop.wav", true],  # generated broadband air rush (tools/audio_synth/wave4_sfx.py)
 	&"wind_loop": ["sfx/wind_loop.ogg", true],  # CC0 wind woosh (OpenGameArt, see ASSET_MANIFEST.json)
+	&"city_bed_water": ["sfx/city_bed_water.wav", true],  # world beds, hum and horn: tools/audio_synth/world_sfx.py (WorldAudio)
+	&"city_bed_street": ["sfx/city_bed_street.wav", true],
+	&"traffic_hum_loop": ["sfx/traffic_hum_loop.wav", true],
+	&"car_horn": ["sfx/car_horn.wav", false],
 	&"ui_click": ["ui/ui_click.wav", false],
 	&"ui_confirm": ["ui/ui_confirm.wav", false],
 	&"ui_back": ["ui/ui_back.wav", false],

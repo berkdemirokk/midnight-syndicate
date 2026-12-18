@@ -14,7 +14,7 @@ func test_sheet_matches_measured_launch() -> void:
 	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
 	add(ground)
 	var ids: Array[String] = []
-	for c: Dictionary in CarCatalog.DEFAULT_CARS:
+	for c: Dictionary in CarCatalog.ALL_CARS:
 		ids.append(str(c["id"]))
 	var cars: Array[ArcadeCar] = []
 	for i: int in ids.size():

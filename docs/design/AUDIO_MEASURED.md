@@ -160,3 +160,62 @@ Headphones first, then phone speaker. Use your normal in-game volume.
 10. Pursuit: siren vs engine and music; audible, not shouting.
 
 For each item write: fine, too loud, too quiet, or pumping/harsh, and at what moment.
+
+## 2026-12-15, round 9 sound lane (engine, nitro, wind, tyres): before and after
+
+Machine: Windows 11, RTX 5060 Ti, Dummy audio driver, `audio_mix --only=race` through the serial runner. Nobody listened; these are
+measured levels and headless-test numbers. Raw files: scratchpad `r9/sound/before`, `after`, `after2` (mix WAVs, CSVs, `levels_*.txt`).
+The autopilot race is not identical run to run (hits and nitro land a few hundred ms apart), so window levels move by about 0.5 dB
+between runs of the same build; only the large differences below mean anything.
+
+| item | before | after | how |
+|---|---|---|---|
+| A3 engine level, summed voice gain, rpm 0.1 over 0.9 | flat (no rpm term in `_update_layers`) | 0.632 (0.553 / 0.874) | `test_audio_feel` |
+| A3 level at rpm 0.7 and up | 1.0 | 1.0 (`engine_level(0.9) == 1.0`) | same test; top engine stem above 170 km/h -21.5 -> -22.2 dBFS (run noise 0.5 dB) |
+| A1 nitro roar above -20 dB | about 0.15 s after the tap | 0.033 s | headless; capture: first 5 ms window above -22 dB in the SFX stem 90 ms after the tap before, 45 ms after |
+| A1 nitro event vs engine stem | +6.1 dB | +7.4 dB (after2), +5.7 (after) | capture, run to run noise |
+| A1 engine surge, rpm 0.2 s after the tap | 0 | +196 rpm over a car without nitro | headless |
+| A2 wind, loop gain at 60 / 100 / 120 / 200 km/h | -90 / -25.6 / -16.1 / -2.4 dB | -26.8 / -12.9 / -9.3 / -1.95 dB (+ air layer -36.7 / -25.2 / -22.0 / -17.1 dB) | headless |
+| A4 pitch reached 100 ms after an rpm step (car and audio smoothers) | 0.75 (calculation) | 0.974 | headless, `ArcadeCar.RPM_DISP_RATE` 20 -> 32, `RPM_SMOOTH_RATE` 40 -> 60 |
+| A5 shift_clunk energy above 250 Hz | 21 % | 81 % (peak 0.80, 0.16 s) | Goertzel on the source WAV |
+| A6 limiter flutter, 33 cars without gear ratios | never | min 0.76, max 0.99 in the last gear at 95 % of top speed; none in gear 3 or at 50 % speed | headless |
+| A7 tyre gain 4 frames after a slip step | 0.40 | 0.80 | headless |
+| A7 squeal loop join step over the local median step | 4.6 | 0.77 | `test_audio_feel`, level jump across the join 1.5 dB -> 0.01 dB |
+| A8 widest engine-pitch spread inside a family | 0 | 6.2 % (limit 12 %) | headless |
+
+Mix checks of `audio_levels.py --mix`: Master -13.8 -> -13.6 LUFS, sample peak -2.0 dBFS, no clipping, both runs. Tyres sliding
++2.0 -> +3.0 dB against the engine (limit -4 to +1 in the lane brief is kept as a listening item: the unfiltered tyre voices are
+brighter). The check "effects bed above engine by more than 3 dB over the race" went from 1.9 dB to 3.7 dB in `after2` (wind and air
+now speak from city speeds, the engine is quieter below rpm 0.7). After that run the air layer was cut from 0.22 to 0.14 and the wind
+exponent raised from 0.8 to 0.9 to pull it back; that last setting is covered by the headless tests only, it was not captured again.
+The old failing check "music is not under the engine at speed" (-2.0 dB before, -1.2 dB after) is not touched by this lane.
+
+## 2026-12-15, round 9 sound lane part 2 (contact sound): before and after
+
+Source: `audio_mix` race segment on the Dummy driver, same car and track, one capture on the base (`27dc084d0`) and one on the new code;
+the scenario now emits four contacts at race speed (touch 900 N*s at 1.0 m/s, hit 1500 at 2.5 m/s, crash 9000 at 9 m/s, crash 20000 at 13 m/s).
+On the base the same four events were emitted as plain hits (no kind, so every one was the old light/heavy impact). Peak of the SFX stem in a
+50 ms window, dBFS (the two captures differ a little from run to run: the autopilot is not identical, the touch row's bed was louder in the second run):
+
+| event | before | after |
+|---|---|---|
+| touch 900 N*s | -13.7 (old light hit, engine ducked, music dipped) | -19.2 (quiet high tick, no duck, no dip), 12.0 dB under the 20000 crash (-7.2) |
+| hit 1500 | -13.0 | -9.3 (same sample and level path; window jitter) |
+| crash 9000 | -8.4 | -8.6 |
+| crash 20000 | -7.3 | -7.2 |
+
+Headless (`test_audio_contact`): a 20 m/s guard wall hit reports kind wall and 19.9 m/s (sum of the contact impulses over mass; the best single
+contact was 13157 N*s, half of it, because a flat face reports two points); a car into a car reports kind car; the scrape loop is -2.9 dB at
+150 km/h, -13.6 dB at 60 km/h and below -60 dB 83 ms after the wall; no tap one-shot over a loud scrape; touch -11.5 dB with no duck, hit -2.5 dB
+with duck 0.62, crash -0.4 dB with duck 0.55, heavy sample and a 40 ms delayed low tail; every class starts its voice in the frame of the signal.
+Not measured here: how it sounds on the phone speaker, the real scrape on a track wall (the capture cannot hold a wall contact), the haptics.
+
+## Mix fix-up after the independent review (2026-12-15)
+
+The first lane captures broke three recorded-mix guards (effects bed 3.2 and 3.7 dB over the engine, light hit masked at
+5.5 dB, nitro +7.4 dB, tyres +3.0 dB). Constants trimmed, no shelf put back: AIR_GAIN 0.14 to 0.09, wind exponent 0.9 to 1.0,
+tyre GAIN_SCALE 0.15 to 0.065, SCRUB_GAIN 0.38 to 0.24, ROAD_GAIN 0.42 to 0.36, SCRAPE_MAX 0.9 to 0.55, NITRO_GAIN 0.52 to 0.45,
+ignite -3 dB and whoosh -17 dB, ENGINE_LEVEL_IDLE 0.62 to 0.70, race music trim -4 to -6 dB (the guard fails on the base, -2.0 dB).
+Final captures (race segment): effects bed 1.4 / 1.9 dB over the engine at most, light hit rises 16 dB, nitro +4.4 to +4.8 dB,
+music -3.5 / -3.6 dB under the engine. The "tyres sliding" line is not stable run to run (-1.8 to +3.2 dB): the frames with slip above
+0.6 include incidental wall hits, scrapes and 200+ km/h wind of the autopilot, so it is read against the 6 dB guard, not the -4..+1 target.

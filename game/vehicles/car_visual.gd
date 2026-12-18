@@ -19,10 +19,19 @@ const DISC_RING_SEGMENTS: int = 24
 const WHEEL_COUNT: int = 4
 const FRONT_COUNT: int = 2
 const MIN_DT: float = 0.0001  ## divisor floor for the acceleration estimate, not a tunable
-const STATIC_SAG_M: float = 0.05  ## the car's own weight compresses the springs about this much (measured 0.046-0.058)
+const BRAKE_HALO: float = 3.2  ## braking: the tail halo burns this much more on top of its running level
+const STATIC_SAG_M: float = 0.05  ## fallback when a car has no spec: its own weight compresses the springs about this much (measured 0.046-0.058 on the starter)
+const ARCH_TRAVEL_M: float = 0.032  ## Combined pitch and roll travel at the most compressed corner.
+const ARCH_LIMIT_M: float = 0.044  ## Reserve 12 mm more for suspension movement before lifting the shell.
+const PITCH_GAIN: float = 1.25  ## dive and squat are the cue on a rear-view camera: pitch reads stronger than roll
+const PITCH_CAP_RAD: float = 0.0873  ## Soft spring target, constrained by the wheel arches before rendering.
+const TILT_MASS_REF_KG: float = 1320.0  ## the starter: tilt scale 1.0
+const TILT_MASS_EXP: float = 0.8
+const TILT_MASS_MIN: float = 0.75
+const TILT_MASS_MAX: float = 1.35
 
-@export var tilt_max_rad: float = 0.055  ## body pitch and roll clamp (3.2 deg); 0.03 read as a rigid box
-@export var tilt_per_accel: float = 0.0038  ## rad per m/s^2 of acceleration: a full stop dips the nose about 2.5 deg
+@export var tilt_max_rad: float = 0.068  ## body roll soft clamp (tanh), pitch uses PITCH_CAP_RAD (3.9 deg; 3.2 until 2026-12-14 hardly read from the chase camera); 0.03 read as a rigid box
+@export var tilt_per_accel: float = 0.0075  ## rad per m/s^2 of acceleration for the 1320 kg starter (0.0050 until 2026-12-15, 0.0038 before 2026-12-14); scaled by mass, pitch x PITCH_GAIN
 @export var tilt_spring_hz: float = 2.1  ## body sway natural frequency: the body settles with one small rebound
 @export var tilt_damping: float = 0.55  ## damping ratio of the sway (1 = no rebound)
 @export var tilt_per_compression: float = 0.12  ## rad per unit of suspension compression difference
@@ -48,7 +57,9 @@ var _model: Node3D = null
 var _tilt_node: Node3D = null  ## the node that carries the body tilt (the Visual under the car)
 var _tilt_rest: Transform3D = Transform3D.IDENTITY
 var _wheels: Array[Node3D] = []
-var _brakes: Array[Node3D] = []
+var _brakes: Array[Node3D] = []  ## LOD0 also anchors the hot-disc overlay.
+var _active_brakes: Array[Node3D] = []
+var _wheel_lod := 0
 var _wheel_rest: Array[Basis] = []
 var _brake_rest: Array[Basis] = []
 var _prev_pos: Array[Vector3] = []
@@ -60,6 +71,7 @@ var _curr_steer: float = 0.0
 var _prev_vel: Vector3 = Vector3.ZERO
 var _accel_local: Vector3 = Vector3.ZERO  ## m/s^2 in car space, x right, z backward
 var _compression: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var _wheel_rest_y: Array[float] = []
 var _pitch: float = 0.0
 var _roll: float = 0.0
 var _pitch_v: float = 0.0
@@ -107,6 +119,9 @@ func setup(car: ArcadeCar, model: Node3D) -> void:
 	if _tilt_node == null or _tilt_node == car:
 		_tilt_node = model
 	_tilt_rest = _tilt_node.transform
+	# The body tilt, the wheels and the moving parts are posed in _process, with the tick fraction already in them. Left on, the engine blended
+	# each pose with the frame before by the same fraction, so body and wheels trembled whenever frames and ticks drifted apart (2026-12-15).
+	_tilt_node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	for i: int in WHEEL_COUNT:
 		var w: Node3D = _find(WHEEL_NAMES[i])
 		var b: Node3D = _find(BRAKE_NAMES[i])
@@ -120,6 +135,7 @@ func setup(car: ArcadeCar, model: Node3D) -> void:
 		_compression[i] = _car.wheel_compression[i]
 		_prev_spin[i] = _car.wheel_spin_rad[i]
 		_curr_spin[i] = _car.wheel_spin_rad[i]
+	_active_brakes = _brakes
 	_prev_steer = _car.steer_angle_rad
 	_curr_steer = _car.steer_angle_rad
 	_prev_vel = _car.linear_velocity
@@ -148,7 +164,9 @@ func _seat_model_on_suspension() -> void:
 			continue
 		var radius: float = _car.spec.wheel_radius_front if i < FRONT_COUNT else _car.spec.wheel_radius_rear
 		model_y += _chain(_wheels[i]).origin.y
-		phys_y += _car.spec.mount_height - _car.spec.suspension_rest + radius + STATIC_SAG_M
+		var rest_y := _car.spec.mount_height - _car.spec.suspension_rest + radius + static_sag_m(_car.spec)
+		phys_y += rest_y
+		_wheel_rest_y.append(rest_y)
 		n += 1
 	if n == 0:
 		return
@@ -156,8 +174,30 @@ func _seat_model_on_suspension() -> void:
 	_tilt_node.transform = _tilt_rest
 
 
+## The real static sag of a car: a quarter of its weight on one spring, never more than the suspension can give.
+static func static_sag_m(spec: CarSpec) -> float:
+	if spec == null or spec.spring_stiffness <= 0.0:
+		return STATIC_SAG_M
+	return clampf(spec.mass_kg * 9.8 / 4.0 / spec.spring_stiffness, 0.02, maxf(spec.suspension_travel * 0.8, 0.02))
+
+
+## Tilt scale of a car by its mass: a 1000 kg hatch sits lighter on its springs than a 2150 kg brute (x0.78 to x1.34).
+static func tilt_mass_scale(mass_kg: float) -> float:
+	return clampf(pow(maxf(mass_kg, 1.0) / TILT_MASS_REF_KG, TILT_MASS_EXP), TILT_MASS_MIN, TILT_MASS_MAX)
+
+
+## Smooth clamp: follows x for small values, never passes cap (so launch, brake and a cruise pull stay different).
+static func soft_clamp(x: float, cap: float) -> float:
+	return cap * tanh(x / cap)
+
+
 ## Sets the albedo of every M_Paint material. Materials were duplicated in setup, so cars never share them.
 func set_paint(colour: Color) -> void:
+	# Layered paint replaces surface materials after setup. Recolour the active LODs too.
+	if _model is CarLod:
+		(_model as CarLod).paint_colour = colour
+		CarMaterials.set_paint(_model, colour)
+		return
 	for m: StandardMaterial3D in _paint_mats:
 		m.albedo_color = colour
 
@@ -179,8 +219,8 @@ func _physics_process(delta: float) -> void:
 	for i: int in WHEEL_COUNT:
 		_prev_pos[i] = _curr_pos[i]
 		_curr_pos[i] = _car.get_wheel_local_position(i)
-		_prev_spin[i] = _curr_spin[i]
-		_curr_spin[i] = _car.wheel_spin_rad[i]
+		_prev_spin[i] = fposmod(_curr_spin[i], TAU)
+		_curr_spin[i] = _car.wheel_phase_near(i, _prev_spin[i], delta)
 		_compression[i] = _car.wheel_compression[i]
 	_prev_steer = _curr_steer
 	_curr_steer = _car.steer_angle_rad
@@ -194,15 +234,16 @@ func _process(delta: float) -> void:
 	if _car == null:
 		return
 	var f: float = Engine.get_physics_interpolation_fraction()
-	_update_tilt(delta)
+	_update_tilt(delta, f)
 	_place_wheels(f)
 	_update_lights(delta)
 	_update_living_parts(delta)
 
 
-func _update_tilt(delta: float) -> void:
-	var ax: float = -_accel_local.z * tilt_per_accel  # braking (negative forward accel) dips the nose
-	var ay: float = -_accel_local.x * tilt_per_accel  # the body leans away from the centre of a turn
+func _update_tilt(delta: float, f: float = 1.0) -> void:
+	var per_accel: float = tilt_per_accel * (tilt_mass_scale(_car.spec.mass_kg) if _car.spec != null else 1.0)
+	var ax: float = -_accel_local.z * per_accel * PITCH_GAIN  # braking (negative forward accel) dips the nose
+	var ay: float = -_accel_local.x * per_accel  # the body leans away from the centre of a turn
 	var comp_front: float = (_compression[0] + _compression[1]) * 0.5
 	var comp_rear: float = (_compression[2] + _compression[3]) * 0.5
 	var comp_left: float = (_compression[0] + _compression[2]) * 0.5
@@ -213,19 +254,54 @@ func _update_tilt(delta: float) -> void:
 	# brake or a quick flick of the wheel shows the weight move and settle with one small rebound. tilt_smooth_hz is kept
 	# as the input pre-filter (it takes the per-tick noise out of the finite-difference acceleration).
 	var k: float = 1.0 - exp(-tilt_smooth_hz * 2.0 * delta)
-	_tgt_pitch = lerpf(_tgt_pitch, clampf(ax, -tilt_max_rad, tilt_max_rad), k)
-	_tgt_roll = lerpf(_tgt_roll, clampf(ay, -tilt_max_rad, tilt_max_rad), k)
+	_tgt_pitch = lerpf(_tgt_pitch, soft_clamp(ax, PITCH_CAP_RAD), k)
+	_tgt_roll = lerpf(_tgt_roll, soft_clamp(ay, tilt_max_rad), k)
 	var w: float = TAU * tilt_spring_hz
 	var dt: float = minf(delta, 0.05)
 	_pitch_v += (w * w * (_tgt_pitch - _pitch) - 2.0 * tilt_damping * w * _pitch_v) * dt
 	_roll_v += (w * w * (_tgt_roll - _roll) - 2.0 * tilt_damping * w * _roll_v) * dt
-	_pitch = clampf(_pitch + _pitch_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
+	_pitch = clampf(_pitch + _pitch_v * dt, -PITCH_CAP_RAD * 1.2, PITCH_CAP_RAD * 1.2)
 	_roll = clampf(_roll + _roll_v * dt, -tilt_max_rad * 1.2, tilt_max_rad * 1.2)
 	if _tilt_node != null:
-		_tilt_node.transform = Transform3D(Basis.from_euler(Vector3(_pitch, 0.0, _roll)) * _tilt_rest.basis, _tilt_rest.origin)
+		_tilt_node.transform = _body_pose(f)
+
+
+## Wheels stay on their physical contacts. Limit the extra artistic lean by axle reach,
+## then let the shell rise if a bump pushes a wheel farther into the arch.
+func _body_pose(f: float) -> Transform3D:
+	var lean := Vector3(_pitch, 0.0, _roll)
+	var pose := _tilt_rest
+	var lift := 0.0
+	if _wheel_rest_y.size() == WHEEL_COUNT:
+		var reach := 0.0
+		var compression := 0.0
+		for i: int in WHEEL_COUNT:
+			var p := _prev_pos[i].lerp(_curr_pos[i], f)
+			var dip := _pitch * p.z - _roll * p.x
+			reach = maxf(reach, absf(dip))
+			compression = maxf(compression, p.y - _wheel_rest_y[i])
+		if reach > 0.00001:
+			lean *= soft_clamp(reach, ARCH_TRAVEL_M) / reach
+		if compression > ARCH_LIMIT_M - ARCH_TRAVEL_M:
+			for i: int in WHEEL_COUNT:
+				var p := _prev_pos[i].lerp(_curr_pos[i], f)
+				lift = maxf(lift, p.y - _wheel_rest_y[i] + lean.x * p.z - lean.z * p.x - ARCH_LIMIT_M)
+	pose.basis = Basis.from_euler(lean) * _tilt_rest.basis
+	pose.origin.y += lift
+	return pose
 
 
 func _place_wheels(f: float) -> void:
+	# Setup finds the first wheel set (LOD0). Rebind only on the frame a different
+	# set is drawn, before CarWheelBatch copies the poses. Far LODs omit brakes.
+	if _model is CarLod:
+		var lod := _model as CarLod
+		if _wheel_lod != lod.get_active_lod():
+			_wheel_lod = lod.get_active_lod()
+			var wheels := lod.get_wheel_nodes()
+			if wheels.size() == WHEEL_COUNT:
+				_wheels = wheels
+				_active_brakes = lod.get_brake_nodes()
 	var steer: float = lerpf(_prev_steer, _curr_steer, f)
 	var steer_basis: Basis = Basis(Vector3.UP, -steer)  ## positive steer = right; a right turn is a negative yaw
 	for i: int in WHEEL_COUNT:
@@ -235,7 +311,7 @@ func _place_wheels(f: float) -> void:
 		var w: Node3D = _wheels[i]
 		if w != null:
 			_set_car_pose(w, Transform3D(yaw * _wheel_rest[i] * Basis(Vector3.RIGHT, spin), pos))
-		var br: Node3D = _brakes[i]
+		var br: Node3D = _active_brakes[i] if i < _active_brakes.size() else null
 		if br != null:
 			_set_car_pose(br, Transform3D(yaw * _brake_rest[i], pos))
 
@@ -340,7 +416,7 @@ func _update_lamp_glow() -> void:
 			_lamp_glow.set_gains(0.0, 0.0, 0.0)
 		return
 	var brake_k: float = clampf((_light_now - light_rest) / maxf(light_brake - light_rest, MIN_DT), 0.0, 1.0)
-	_lamp_glow.set_gains(1.0, 1.0 + 1.4 * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
+	_lamp_glow.set_gains(_headlights.lens_gain, 1.0 + BRAKE_HALO * brake_k, 0.0 if _headlights.lamp_pools else 1.0)
 
 
 ## One dim glow ring per brake disc (disc_glow.gdshader), on the friction zone just outboard of the disc face, as a

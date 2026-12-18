@@ -33,6 +33,16 @@ func test_city_day_build() -> void:
 	if b != null:
 		var mmis: int = b.find_children("*", "MultiMeshInstance3D", false, false).size()
 		check(mmis == 2, "two strip draw calls (fronts, kerbs), got %d" % mmis)
+		var fronts: Array = (b as DayBounce).fronts
+		var across: int = 0
+		for s: Array in fronts:
+			for k: float in [0.0, 0.5, 1.0]:
+				var p: Vector3 = (s[0] as Vector3) + (s[2] as Vector3) * (float(s[3]) * k) + (s[1] as Vector3) * DayBounce.FRONT_W
+				var kerbs: Vector2 = scene.track.get_kerb_span(scene.track.get_progress(p))
+				var lat: float = scene.track.get_lateral_offset(p)
+				across += 1 if lat > kerbs.x and lat < kerbs.y else 0
+		metric("day_front_strips", fronts.size())
+		check(fronts.size() > 20 and across == 0, "%d frontage strips, %d points of them on the road" % [fronts.size(), across])
 		var fill: DirectionalLight3D = b.find_child("DayFill", false, false) as DirectionalLight3D
 		check(fill != null and not fill.shadow_enabled and fill.light_energy <= 0.5, "warm fill, low and shadowless")
 	scene.queue_free()

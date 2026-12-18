@@ -111,3 +111,36 @@ func test_window_data_is_sane() -> void:
 				check(float(c[0]) >= 0.0 and float(c[1]) <= 500.0 and float(c[1]) > float(c[0]), "%s col in house width %s" % [atlas, str(c)])
 			for r: Array in rec.get("rows", []):
 				check(float(r[0]) >= 0.0 and float(r[1]) <= 780.0 and float(r[1]) > float(r[0]), "%s row above the shop zone %s" % [atlas, str(r)])
+
+
+func test_recessed_passages_keep_the_galata_sidewalk_clear() -> void:
+	var trim := GalataTrim.new()
+	trim.setup(0.0, true)
+	trim.add_passages()
+	trim.build()
+	check(trim.counts.get("passage", 0) == 3, "two bank passages and the market arcade")
+	check(trim.passage_lamps.size() == 6, "each passage has a pair of wall lanterns")
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GalataProps.CENTRE_PATH))
+	var meshes := trim.find_children("Trim_basic_*", "MeshInstance3D", true, false)
+	check(meshes.size() == 3, "passages are batched into their three street cells")
+	var margin := INF
+	for node: Node in meshes:
+		var mi := node as MeshInstance3D
+		var verts: PackedVector3Array = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var footprint := PackedVector2Array()
+		for point: Vector3 in verts:
+			var pos := mi.position + point
+			footprint.append(Vector2(pos.x, pos.z))
+		var hull := Geometry2D.convex_hull(footprint)
+		for sample: Dictionary in data["samples"]:
+			var p: Array = sample["pos"]
+			var road := Vector2(p[0], p[2])
+			if road.distance_squared_to(hull[0]) > 30.0 * 30.0:
+				continue
+			for i in range(1, hull.size()):
+				var edge := Geometry2D.get_closest_point_to_segment(road, hull[i - 1], hull[i])
+				margin = minf(margin, road.distance_to(edge) - float(sample["width"]) * 0.5)
+	metric("passage_min_kerb_clearance_m", margin)
+	check(is_finite(margin) and margin >= 2.0, "clear path between arcade steps and kerb")
+	check(int(trim.tris["basic"]) < 3000, "three passages share a 3000 triangle budget")
+	trim.free()

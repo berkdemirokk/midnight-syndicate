@@ -35,7 +35,8 @@ func _low(path: String) -> Dictionary:
 	return PHONE_LOW_YILDIRIM if (path.contains("yildirim") or path.contains("dolapdere")) else PHONE_LOW
 
 
-## Nisantasi: denser kerb parking for the boulevard concept (district pass 701b276e, 2026-12-07): 64 on the phone values, 110 on desktop.
+## Nisantasi: denser kerb parking for the boulevard concept (district pass 701b276e, 2026-12-07): 64 on the phone values; desktop
+## 80 cars and a 35 m prop LOD1 since round 2 (ff485162, 2026-12-11).
 ## Taksim: no parked cars (pedestrian Istiklal).
 ## Yildirim: desktop LOD0 27 m (lead-accepted budget cut 2026-12-07: High with AI cars beside the camera 413k, was 514k at 45 m).
 func _w(path: String, want: Dictionary) -> Dictionary:
@@ -51,13 +52,19 @@ func _w(path: String, want: Dictionary) -> Dictionary:
 	if not path.contains("nisantasi"):
 		return want
 	var d: Dictionary = want.duplicate()
-	d["parked_car_count"] = 110 if want == DESKTOP else 64
+	if want == DESKTOP:
+		# round 2 budget cut (ff485162, High prims 287k to 254k): props hand over to LOD1 at 35 m, 80 parked cars
+		d["prop_lod1_begin_m"] = 35.0
+		d["parked_car_count"] = 80
+	else:
+		d["parked_car_count"] = 64
 	return d
 const DESKTOP: Dictionary = {"lod0_end_m": 45.0, "lod1_end_m": 140.0, "prop_lod1_begin_m": 60.0, "prop_far_end_m": 200.0, "parked_car_count": 80}
 const SIGN_END_LOW_M: float = 40.0  ## Low: min(prop_far_end_m, prop_far_end_low_m 75, prop_sign_end_low_m 40)
 const SIGN_LOD1_LOW_M: float = 1.0  ## sign_lod1_begin_low_m of the four districts
 const RIVAL_LOD1_M: float = 6.0
 const RIVAL_LOD2_PHONE_M: float = 20.0
+const RIVAL_LOD2_PHONE_MEDIUM_M: float = 32.0
 const RIVAL_LOD2_DESKTOP_M: float = 50.0
 const RIVAL_LOD2_LOW_M: float = 12.0
 const BIAS_LOW: float = 0.3
@@ -170,9 +177,9 @@ func test_built_districts_take_the_desktop_ranges_off_the_phone_profile() -> voi
 	GraphicsPreset.set_phone_profile_for_test(0)
 	Settings.set_preset("high")
 	for path: String in DISTRICTS:
-		await _check_built(path, DESKTOP, float(DESKTOP["prop_lod1_begin_m"]), float(DESKTOP["prop_far_end_m"]), "desktop high")
+		await _check_built(path, DESKTOP, float(_w(path, DESKTOP)["prop_lod1_begin_m"]), float(DESKTOP["prop_far_end_m"]), "desktop high")
 	Settings.set_preset("medium")
-	await _check_built(DISTRICTS[3], DESKTOP, float(DESKTOP["prop_lod1_begin_m"]), float(DESKTOP["prop_far_end_m"]), "desktop medium")
+	await _check_built(DISTRICTS[3], DESKTOP, float(_w(DISTRICTS[3], DESKTOP)["prop_lod1_begin_m"]), float(DESKTOP["prop_far_end_m"]), "desktop medium")
 	# Low is the weak-machine choice on desktop too: it keeps the phone city, sign cuts included.
 	Settings.set_preset("low")
 	await _check_built(DISTRICTS[3], _low(DISTRICTS[3]), SIGN_LOD1_LOW_M, SIGN_END_LOW_M, "desktop low")
@@ -185,7 +192,7 @@ func test_rival_lod2_start_by_preset_and_profile() -> void:
 	var cfg := RaceConfig.new()
 	check(is_equal_approx(cfg.rival_lod2_start_m, RIVAL_LOD2_PHONE_M) and is_equal_approx(cfg.rival_lod2_start_low_m, RIVAL_LOD2_LOW_M), "the phone rival LOD2 distances changed")
 	for preset: String in ["high", "medium"]:
-		check(is_equal_approx(cfg.rival_lod2_start(preset, true), RIVAL_LOD2_PHONE_M), "%s phone profile: rivals drop to LOD2 at %.1f m" % [preset, cfg.rival_lod2_start(preset, true)])
+		check(is_equal_approx(cfg.rival_lod2_start(preset, true), RIVAL_LOD2_PHONE_MEDIUM_M if preset == "medium" else RIVAL_LOD2_PHONE_M), "%s phone profile: rivals drop to LOD2 at %.1f m" % [preset, cfg.rival_lod2_start(preset, true)])
 		check(is_equal_approx(cfg.rival_lod2_start(preset, false), RIVAL_LOD2_DESKTOP_M), "%s desktop profile: rivals drop to LOD2 at %.1f m" % [preset, cfg.rival_lod2_start(preset, false)])
 	for phone: bool in [true, false]:
 		check(is_equal_approx(cfg.rival_lod2_start("low", phone), RIVAL_LOD2_LOW_M), "low: rivals drop to LOD2 at %.1f m" % cfg.rival_lod2_start("low", phone))
@@ -237,7 +244,7 @@ func test_race_cars_keep_the_phone_lods_on_the_phone_profile() -> void:
 	Settings.autosave = false
 	GraphicsPreset.set_phone_profile_for_test(1)
 	await _check_race("high", RIVAL_LOD2_PHONE_M, 1.0, 1.0, "phone high")
-	await _check_race("medium", RIVAL_LOD2_PHONE_M, 1.0, 1.0, "phone medium")
+	await _check_race("medium", RIVAL_LOD2_PHONE_MEDIUM_M, 1.0, 1.0, "phone medium")
 	await _check_race("low", RIVAL_LOD2_LOW_M, BIAS_LOW, BIAS_LOW, "phone low")
 	Settings.set_preset(prev_preset)
 	Settings.autosave = prev_autosave

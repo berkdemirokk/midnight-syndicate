@@ -5,6 +5,12 @@ extends Node
 
 signal cash_changed(new_cash: int)
 signal profile_changed
+signal save_failed  ## a commit could not be written (locked file, full disk); the in-memory profile is kept
+
+const SAVE_NOTICE: GDScript = preload("res://ui/save_notice.gd")
+const SAVE_NOTICE_COOLDOWN_MS: int = 15000  ## a burst of failed commits shows the notice once
+
+var _save_notice_ms: int = -SAVE_NOTICE_COOLDOWN_MS
 
 const CURRENT_VERSION: int = 9
 const V8_LAST_EVENT: String = "yildirim_duel"  ## the last event of the version 8 catalog (the version 9 migration)
@@ -16,6 +22,9 @@ const RETIRED_CAR: String = "noctra_tayfun"  ## left the game in save version 3 
 const STARTER_CASH: int = 5000
 const FIRST_RACE_EVENT: String = "ortakoy_night"  ## the guided first race (OnboardingHints.EVENT_ID)
 const FIRST_RACE_BONUS: int = 2000  ## paid once, on the first finish of FIRST_RACE_EVENT, whatever the place
+const DAILY_CASH: int = 500
+const WEEKLY_CASH: int = 2000
+const WEEKLY_TARGET: int = 3
 const MAX_CASH: int = 1000000000
 const MAX_UPGRADE_LEVEL: int = 5
 const MAX_STARS: int = 3
@@ -25,8 +34,17 @@ const XP_BASE: int = 40  ## XP of any finished race, before the event's reward m
 const XP_PER_STAR: int = 20
 const XP_LEVEL_STEP: int = 150  ## level L starts at XP_LEVEL_STEP * (L - 1) * L / 2
 const UPGRADE_PARTS: PackedStringArray = ["engine", "tires", "nitro", "weight"]
-## Upgrade from level n to n+1 costs base * (n + 1).
+## Upgrade from level n to n+1 costs base * (n + 1) ** UPGRADE_COST_POWER, rounded to 10 (level 5 costs 11 times level 1,
+## so the last steps are a real sink: one car's full set is about 96,000 where it was 51,000).
 const UPGRADE_BASE_COST: Dictionary = {"engine": 800, "tires": 500, "nitro": 1200, "weight": 900}
+const UPGRADE_COST_POWER: float = 1.5
+## Pacing (2026-12-15, directive #056): the cash of a ladder race grows as mult ** CASH_MULT_POWER, slower than the event
+## multiplier, so late races no longer make the garage meaningless; rep and XP stay linear in mult. A replay of an event
+## that already has 3 stars pays REPLAY_PAY of the cash (a first clear and every new star pay in full). Each owned
+## district adds DISTRICT_INCOME of the race's cash payout.
+const CASH_MULT_POWER: float = 0.6
+const REPLAY_PAY: float = 0.4
+const DISTRICT_INCOME: float = 0.025
 ## Rewards by finishing position (index 0 = 1st). Positions past the table earn nothing.
 const REWARD_CASH: PackedInt32Array = [8800, 5280, 2640, 880]  ## x1.12 on 2026-11-29 for the 30-car roster (six new cars; was 7840 for 24 cars): owning everything stays 1.5-2.0 careers (tools/economy_sim.py)
 const REWARD_REP: PackedInt32Array = [100, 60, 30, 10]
@@ -60,8 +78,9 @@ func default_profile() -> Dictionary:
 		"rep": 0,
 		"owned_cars": [STARTER_CAR],
 		"selected_car": STARTER_CAR,
-		"car_setups": {STARTER_CAR: _default_setup()},
+		"car_setups": {STARTER_CAR: _default_setup(STARTER_CAR)},
 		"career": {},
+		"race_goals": {"last_day": -1, "days": 0},
 		"stats": {"races": 0, "wins": 0, "cash_earned": 0},
 		"onboarded": false,  ## the first-launch flow ran (saves from before it existed count as onboarded: see _sanitize)
 		"hints_done": false,  ## the three first-race hints were shown or skipped
@@ -128,22 +147,31 @@ func iap_owns(sku: String) -> bool:
 	return ((profile["iap"] as Dictionary)["products"] as Array).has(sku)
 
 
+func iap_has_transaction(transaction_id: String) -> bool:
+	return not transaction_id.is_empty() and ((profile["iap"] as Dictionary)["tx"] as Array).has(transaction_id)
+
+
 ## Saves the product and the transaction id in one write. False (nothing written) when the transaction id was
 ## already seen: a store that repeats an event cannot grant twice. An empty id is never a duplicate.
 func iap_record(sku: String, transaction_id: String) -> bool:
-	if not IapCatalog.is_known(sku):
+	if not IapCatalog.is_known(sku) or iap_has_transaction(transaction_id):
 		return false
-	var iap: Dictionary = profile["iap"]
+	var previous: Dictionary = profile["iap"]
+	var iap: Dictionary = previous.duplicate(true)
 	var tx: Array = iap["tx"]
-	if not transaction_id.is_empty() and tx.has(transaction_id):
-		return false
 	if not transaction_id.is_empty():
 		tx.append(transaction_id)
 		if tx.size() > IapCatalog.TX_KEEP:
 			iap["tx"] = tx.slice(tx.size() - IapCatalog.TX_KEEP)
 	if not (iap["products"] as Array).has(sku):
 		(iap["products"] as Array).append(sku)
-	_commit()
+	# Publish only durable entitlements. Listeners can grant cars and trigger nested saves.
+	profile["iap"] = iap
+	if not save_profile():
+		profile["iap"] = previous
+		save_failed.emit()
+		return false
+	profile_changed.emit()
 	return true
 
 
@@ -175,7 +203,7 @@ func own_car(car_id: String) -> bool:
 	if car_id.is_empty() or has_car(car_id):
 		return false
 	(profile["owned_cars"] as Array).append(car_id)
-	_setups()[car_id] = _default_setup()
+	_setups()[car_id] = _default_setup(car_id)
 	_goals_update()
 	_commit()
 	return true
@@ -183,11 +211,11 @@ func own_car(car_id: String) -> bool:
 
 ## Pays price and adds the car in one save. False when owned, unaffordable or the price is negative.
 func buy_car(car_id: String, price: int) -> bool:
-	if car_id.is_empty() or has_car(car_id) or price < 0 or price > get_cash():
+	if not CarCatalog.available_ids().has(car_id) or has_car(car_id) or price < 0 or price > get_cash():
 		return false
 	profile["cash"] = get_cash() - price
 	(profile["owned_cars"] as Array).append(car_id)
-	_setups()[car_id] = _default_setup()
+	_setups()[car_id] = _default_setup(car_id)
 	_goals_update()
 	_commit()
 	return true
@@ -209,7 +237,7 @@ func get_setup(car_id: String) -> Dictionary:
 	var setups: Dictionary = _setups()
 	if setups.has(car_id):
 		return (setups[car_id] as Dictionary).duplicate(true)
-	return _default_setup()
+	return _default_setup(car_id)
 
 
 ## True once the player picked a paint for this car (or an older save holds a non-default one): the maker's paint
@@ -223,6 +251,27 @@ func set_paint(car_id: String, color: Color) -> bool:
 	return _set_color(car_id, "paint_color", color)
 
 
+const PAINT_FINISHES: PackedStringArray = ["gloss", "metallic", "matte"]
+
+
+## "gloss" (the default and what every older save means), "metallic" or "matte".
+func get_paint_finish(car_id: String) -> String:
+	var f: String = str(get_setup(car_id).get("paint_finish", "gloss"))
+	return f if PAINT_FINISHES.has(f) else "gloss"
+
+
+func set_paint_finish(car_id: String, finish: String) -> bool:
+	if not has_car(car_id) or not PAINT_FINISHES.has(finish):
+		return false
+	var setup: Dictionary = _setup_ref(car_id)
+	if finish == "gloss":
+		setup.erase("paint_finish")
+	else:
+		setup["paint_finish"] = finish
+	_commit()
+	return true
+
+
 func set_rim(car_id: String, color: Color) -> bool:
 	return _set_color(car_id, "rim_color", color)
 
@@ -234,7 +283,7 @@ func get_upgrade_level(car_id: String, part: String) -> int:
 
 ## Cost of the next level for part when the car is at level (0-based current level).
 func upgrade_cost(part: String, level: int) -> int:
-	return int(UPGRADE_BASE_COST[part]) * (level + 1)
+	return roundi(float(UPGRADE_BASE_COST[part]) * pow(float(level + 1), UPGRADE_COST_POWER) / 10.0) * 10
 
 
 ## Returns false for an unowned car, unknown part, max level or too little cash.
@@ -257,12 +306,48 @@ func upgrade(car_id: String, part: String) -> bool:
 
 # --- career -----------------------------------------------------------------
 
+## Count local calendar dates, not elapsed hours (DST and midnight). Only the latest
+## date can advance, so turning the clock back cannot pay a claimed day again.
+static func _local_day() -> int:
+	return int(Time.get_unix_time_from_datetime_dict(Time.get_date_dict_from_system()) / 86400)
+
+
+func race_goals(day: int = -1) -> Dictionary:
+	if day < 0:
+		day = _local_day()
+	var stamp: Dictionary = profile["race_goals"]
+	var last: int = stamp["last_day"]
+	# Unix day zero was a Thursday. Weeks start Monday, including across New Year.
+	var days: int = stamp["days"] if last >= 0 and int((day + 3) / 7) <= int((last + 3) / 7) else 0
+	return {"daily_done": day <= last, "daily_cash": DAILY_CASH, "weekly_days": days,
+			"weekly_target": WEEKLY_TARGET, "weekly_done": days == WEEKLY_TARGET, "weekly_cash": WEEKLY_CASH}
+
+
+## Part of the race's own save. Both awards and the date stamp are persisted together.
+func _pay_race_goals(out: Dictionary, day: int) -> void:
+	var status := race_goals(day)
+	if status.daily_done:
+		return
+	var days := int(status.weekly_days) + 1
+	profile["race_goals"] = {"last_day": day, "days": mini(days, WEEKLY_TARGET)}
+	var daily := mini(DAILY_CASH, MAX_CASH - get_cash())
+	var weekly := mini(WEEKLY_CASH, MAX_CASH - get_cash() - daily) if days == WEEKLY_TARGET else 0
+	if daily > 0:
+		out["daily_bonus"] = daily
+	if weekly > 0:
+		out["weekly_bonus"] = weekly
+	profile["cash"] = get_cash() + daily + weekly
+	var stats: Dictionary = profile["stats"]
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + daily + weekly, MAX_CASH)
+
+
 ## Records a finished event and returns the rewards: {cash, rep, stars, new_best, xp, level, level_up} and, when the
 ## result conquers a district, {conquered (district id), conquest_cash, conquest_car ("" = none)}.
 ## Rewards scale with the event's multiplier and stars follow its rule (EventCatalog); other ids use position only.
 ## score: the drift score of a drift event (score events take their stars from it); -1 for every other event.
 ## Returns an empty dictionary for a bad event id, time or position.
-func record_result(event_id: String, time_s: float, position: int, score: float = -1.0) -> Dictionary:
+## career_finish is true only for a player completion in RaceScene, never a simulated record.
+func record_result(event_id: String, time_s: float, position: int, score: float = -1.0, career_finish: bool = false) -> Dictionary:
 	# Written as a positive test so NaN (every comparison false) and infinity are rejected too.
 	if event_id.is_empty() or not (time_s > 0.0 and time_s <= MAX_TIME_S) or position < 1:
 		push_warning("GameState: bad result for event '%s'" % event_id)
@@ -275,13 +360,19 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	# using the existing 1st/2nd/3rd reward table, so a slow lap or a low score does not earn the top prize.
 	var by_stars: bool = EventCatalog.is_time_event(event_id) or EventCatalog.is_score_event(event_id)
 	var reward_position: int = (MAX_STARS - stars + 1) if by_stars else position
-	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * mult * CityCatalog.cash_scale_of_event(event_id))
-	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
 	var career: Dictionary = profile["career"]
 	var rec: Dictionary = career.get(event_id, {"best_time": 0.0, "best_position": 0, "stars": 0, "best_score": 0.0, "car": ""})
+	# A replay of an event that already has every star pays REPLAY_PAY of the cash; a first clear and any new star pay in full.
+	var replay: bool = int(rec["stars"]) >= MAX_STARS
+	var cash_reward: int = roundi(_reward(REWARD_CASH, reward_position) * pow(mult, CASH_MULT_POWER) * CityCatalog.cash_scale_of_event(event_id) * (REPLAY_PAY if replay else 1.0))
+	var rep_reward: int = roundi(_reward(REWARD_REP, reward_position) * mult)
+	# Territory income: each district held before this race adds DISTRICT_INCOME of the race's cash (a conquest pays from the next race on).
+	var held: int = (profile["owned_districts"] as Array).size()
+	var district_income: int = roundi(float(cash_reward) * DISTRICT_INCOME * float(held))
 	# Drift sessions always last the time limit and an early elimination is short: only race mode keeps a best time.
 	var keeps_best: bool = EventCatalog.mode_of(event_id) == RaceConfig.MODE_RACE
-	var new_best: bool = keeps_best and (float(rec["best_time"]) <= 0.0 or time_s < float(rec["best_time"]))
+	var previous_best: float = float(rec["best_time"])
+	var new_best: bool = keeps_best and (previous_best <= 0.0 or time_s < previous_best)
 	if new_best:
 		rec["best_time"] = time_s
 	var new_score: bool = score >= 0.0 and EventCatalog.is_score_event(event_id) and score > float(rec["best_score"])
@@ -294,7 +385,7 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	rec["best_position"] = position if best_pos <= 0 else mini(best_pos, position)
 	rec["stars"] = maxi(int(rec["stars"]), stars)
 	career[event_id] = rec
-	profile["cash"] = mini(get_cash() + cash_reward, MAX_CASH)
+	profile["cash"] = mini(get_cash() + cash_reward + district_income, MAX_CASH)
 	profile["rep"] = mini(get_rep() + rep_reward, MAX_CASH)
 	var stats: Dictionary = profile["stats"]
 	# Read before this race is counted: a boss replay that ends the count is not the defence race (it was not due).
@@ -303,8 +394,15 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 	stats["races"] = mini(int(stats["races"]) + 1, MAX_CASH)
 	if reward_position == 1:
 		stats["wins"] = mini(int(stats["wins"]) + 1, MAX_CASH)
-	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward, MAX_CASH)
+	stats["cash_earned"] = mini(int(stats["cash_earned"]) + cash_reward + district_income, MAX_CASH)
 	var out: Dictionary = {"cash": cash_reward, "rep": rep_reward, "stars": stars, "new_best": new_best}
+	if keeps_best and previous_best > 0.0:
+		out["best_delta"] = time_s - previous_best
+	if replay:
+		out["replay"] = true  # the results screen says the cash is the replay rate
+	if district_income > 0:
+		out["district_income"] = district_income  # paid on top of "cash"; the results screen shows it as its own line
+		out["districts_held"] = held
 	var level_before: int = get_level()
 	out["xp"] = xp_for(event_id, stars)
 	profile["xp"] = mini(get_xp() + int(out["xp"]), MAX_CASH)
@@ -341,11 +439,20 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 		stats["cash_earned"] = mini(int(stats["cash_earned"]) + FIRST_RACE_BONUS, MAX_CASH)
 		out["first_bonus"] = FIRST_RACE_BONUS  # the results screen names it with the car that is now the player's
 		out["first_car"] = get_selected_car()
+	if career_finish and not EventCatalog.find(event_id).is_empty():
+		_pay_race_goals(out, _local_day())
 	var fresh: Array[String] = _goals_update()
 	_commit()
 	if not fresh.is_empty():
 		out["goals"] = fresh  # goals this result completed: the results screen claims them and shows the toast
 	return out
+
+
+## The cash a win of event_id pays now (the preview on the select card, the menu and the results): the event's pay with the
+## replay rate when the event already has every star. Same formula as record_result for a 1st place.
+func win_cash(event_id: String) -> int:
+	var replay: bool = event_stars(event_id) >= MAX_STARS
+	return roundi(float(REWARD_CASH[0]) * pow(EventCatalog.reward_multiplier(event_id), CASH_MULT_POWER) * CityCatalog.cash_scale_of_event(event_id) * (REPLAY_PAY if replay else 1.0))
 
 
 ## A finished free race: 25% of the base event's cash by place, no rep, no stars, no record, no career stats. Only the
@@ -591,7 +698,7 @@ func _grant_district(p: Dictionary, id: int) -> Dictionary:
 			car = ""
 		else:
 			(p["owned_cars"] as Array).append(car)
-			(p["car_setups"] as Dictionary)[car] = _default_setup()
+			(p["car_setups"] as Dictionary)[car] = _default_setup(car)
 	p["cash"] = mini(int(p["cash"]) + cash, MAX_CASH)
 	return {"cash": cash, "car": car}
 
@@ -640,7 +747,19 @@ func _commit() -> void:
 		_announced_cash = cash
 		cash_changed.emit(cash)
 	profile_changed.emit()
-	save_profile()
+	if not save_profile():
+		push_warning("GameState: commit not saved to %s (progress is kept in memory only)" % save_path)
+		save_failed.emit()
+		_show_save_notice()
+
+
+## One global, non-blocking notice; no rollback. Needs the tree (the autoload has it; a bare test instance stays silent).
+func _show_save_notice() -> void:
+	var now: int = Time.get_ticks_msec()
+	if not is_inside_tree() or now - _save_notice_ms < SAVE_NOTICE_COOLDOWN_MS:
+		return
+	_save_notice_ms = now
+	get_tree().root.add_child(SAVE_NOTICE.new())
 
 
 func _load_from_disk() -> Dictionary:
@@ -654,12 +773,15 @@ func _load_from_disk() -> Dictionary:
 	return default_profile()
 
 
-## Returns the parsed dictionary, or null when the file is missing or not a JSON object.
+## An empty object has no profile fields and must never replace a readable backup.
 func _read_file(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return parsed if parsed is Dictionary else null
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return null
+	var parsed: Variant = json.data
+	return parsed if parsed is Dictionary and not parsed.is_empty() else null
 
 
 ## Migrates old saves, then rebuilds every field with type checks and clamps.
@@ -691,7 +813,7 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 	var raw_setups: Dictionary = data.get("car_setups") if data.get("car_setups") is Dictionary else {}
 	var setups: Dictionary = {}
 	for car_id: String in owned:
-		setups[car_id] = _sanitize_setup(raw_setups.get(car_id))
+		setups[car_id] = _sanitize_setup(raw_setups.get(car_id), car_id)
 	out["car_setups"] = setups
 
 	var career: Dictionary = {}
@@ -709,6 +831,11 @@ func _sanitize(raw: Dictionary) -> Dictionary:
 				}
 	out["career"] = career
 	out["goals"] = _sanitize_goals(data.get("goals"))
+	if data.get("race_goals") is Dictionary:
+		var stamp: Dictionary = data["race_goals"]
+		var day := _as_int(stamp.get("last_day"), -1, -1, 2932896)  # up to 9999-12-31
+		if day >= 0:
+			out["race_goals"] = {"last_day": day, "days": _as_int(stamp.get("days"), 1, 1, WEEKLY_TARGET)}
 	out["iap"] = IapCatalog.sanitize(data.get("iap"))
 	var raw_city: Dictionary = data["city"] if data.get("city") is Dictionary else {}
 	var sel_city: Variant = raw_city.get("selected")
@@ -914,15 +1041,18 @@ func _migrate(raw: Dictionary) -> Dictionary:
 	return data
 
 
-func _sanitize_setup(raw: Variant) -> Dictionary:
-	var s: Dictionary = _default_setup()
+func _sanitize_setup(raw: Variant, car_id: String = "") -> Dictionary:
+	var s: Dictionary = _default_setup(car_id)
 	if not (raw is Dictionary):
 		return s
 	var d: Dictionary = raw
 	s["paint_color"] = _as_color_html(d.get("paint_color"), DEFAULT_PAINT)
-	s["rim_color"] = _as_color_html(d.get("rim_color"), DEFAULT_RIM)
+	s["rim_color"] = _as_color_html(d.get("rim_color"), str(s["rim_color"]))
 	if d.get("paint_set") == true:
 		s["paint_set"] = true
+	var fin: Variant = d.get("paint_finish")  # optional (2026-12-12): absent = the car's own gloss, so older saves load unchanged
+	if fin is String and PAINT_FINISHES.has(fin) and fin != "gloss":
+		s["paint_finish"] = fin
 	var raw_up: Variant = d.get("upgrades")
 	if raw_up is Dictionary:
 		var up: Dictionary = s["upgrades"]
@@ -931,10 +1061,11 @@ func _sanitize_setup(raw: Variant) -> Dictionary:
 	return s
 
 
-func _default_setup() -> Dictionary:
+## A new setup: the model's own rim colour (CarBrands.MODEL_RIM, Kagero's gunmetal) or DEFAULT_RIM.
+func _default_setup(car_id: String = "") -> Dictionary:
 	return {
 		"paint_color": DEFAULT_PAINT,
-		"rim_color": DEFAULT_RIM,
+		"rim_color": CarBrands.default_rim(car_id).to_html(false) if CarBrands.MODEL_RIM.has(car_id) else DEFAULT_RIM,
 		"upgrades": {"engine": 0, "tires": 0, "nitro": 0, "weight": 0},
 	}
 
@@ -980,7 +1111,7 @@ func _setups() -> Dictionary:
 func _setup_ref(car_id: String) -> Dictionary:
 	var setups: Dictionary = _setups()
 	if not setups.has(car_id):
-		setups[car_id] = _default_setup()
+		setups[car_id] = _default_setup(car_id)
 	return setups[car_id] as Dictionary
 
 

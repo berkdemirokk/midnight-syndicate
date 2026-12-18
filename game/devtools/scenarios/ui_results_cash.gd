@@ -32,6 +32,11 @@ func run() -> void:
 			await cap.wait_frames(COUNT_FRAMES)
 			var tag: String = "iphone_%dx%d" % [PHONE_W, PHONE_H] if phone else "desktop_%dx%d" % [DESKTOP_W, DESKTOP_H]
 			await cap.shot("cash5_%s_%s" % [tag, lang])
+			screen.show_results(_results(), {"cash": CASH_REWARD, "rep": REP_REWARD, "daily_bonus": 500, "weekly_bonus": 2000})
+			if screen.intro != null:
+				screen.intro.finish()
+			await cap.wait_frames(COUNT_FRAMES)
+			await cap.shot("bonuses_%s_%s" % [tag, lang])
 	MSTheme.set_phone(false)
 	Settings.set_language("en")
 	for p: String in [PROFILE, PROFILE + ".bak", PROFILE + ".tmp"]:

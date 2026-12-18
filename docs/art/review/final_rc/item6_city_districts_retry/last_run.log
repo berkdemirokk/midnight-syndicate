@@ -1,0 +1,59 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+CityBuilder: dressing placed 133 { "bollard": 89, "bench": 12, "litter_bin": 11, "lamp_sodium": 14, "gantry_crane": 1, "container_stack": 2, "bus_shelter": 2, "newspaper_box": 1, "planter_shrub": 1 }, missed { "bench": 3, "newspaper_box": 3, "planter_shrub": 3, "bus_shelter": 2 }, reasons { "bollard:clash": 5, "litter_bin:walk": 40, "bench:walk": 38, "litter_bin:clash": 2, "litter_bin:box": 1, "bench:clash": 11, "bench:deck": 189, "newspaper_box:deck": 189, "planter_shrub:deck": 189, "bus_shelter:deck": 126 }
+CityBuilder: parked cars 80 of 161 candidates, worst corridor margin -0.90 m
+CityBuilder: roadside { "bollard": 571, "delineator": 167 }
+city_districts: lights dropped=2 over_volumes=2
+city_districts: budget sidewalk_15: omni 9 lights, keeping 8 nearest
+city_districts: budget sidewalk_16: omni 9 lights, keeping 8 nearest
+city_districts: floodlights in scene=12
+city_districts: dressing bench waterfront right s=1027.6 lat=8.23 pos=[497.649200439453, 1.41280007362366, -228.477920532227]
+city_districts: dressing litter_bin waterfront right s=1029.6 lat=8.21 pos=[497.990203857422, 1.38540005683899, -226.634094238281]
+city_districts: dressing bench waterfront right s=1079.6 lat=8.23 pos=[500.291534423828, 0.74299997091293, -178.234100341797]
+city_districts: dressing litter_bin waterfront right s=1081.6 lat=8.21 pos=[500.283874511719, 0.7199000120163, -176.244506835938]
+city_districts: dressing bench waterfront right s=1107.6 lat=8.23 pos=[499.999206542969, 0.44510000944138, -150.091369628906]
+city_districts: dressing litter_bin waterfront right s=1111.6 lat=8.21 pos=[500.060333251953, 0.40799999237061, -146.015075683594]
+city_districts: dressing bench waterfront right s=1143.6 lat=8.23 pos=[502.761932373047, 0.18269999325275, -112.921310424805]
+city_districts: dressing litter_bin waterfront right s=1141.6 lat=8.21 pos=[502.445251464844, 0.19230000674725, -114.979331970215]
+city_districts: dressing bench waterfront right s=1207.6 lat=8.23 pos=[518.014221191406, 0.15520000457764, -50.3952445983887]
+city_districts: dressing litter_bin waterfront right s=1201.6 lat=8.21 pos=[516.719970703125, 0.1444000005722, -56.0741844177246]
+city_districts: dressing bench waterfront right s=1217.6 lat=8.23 pos=[519.861145019531, 0.1727000027895, -40.9783554077148]
+city_districts: dressing litter_bin waterfront right s=1245.6 lat=8.21 pos=[521.687133789063, 0.2102999985218, -14.8026123046875]
+city_districts: dressing bench waterfront right s=1269.6 lat=8.23 pos=[519.119140625, 0.26820001006126, 7.92119884490967]
+city_districts: dressing litter_bin waterfront right s=1271.6 lat=8.21 pos=[518.797424316406, 0.27450001239777, 9.8245735168457]
+city_districts: dressing bench waterfront right s=1307.6 lat=8.23 pos=[510.630523681641, 0.34579998254776, 44.1986465454102]
+city_districts: dressing litter_bin waterfront right s=1311.6 lat=8.21 pos=[509.618835449219, 0.34239998459816, 48.0603103637695]
+city_districts: dressing bench waterfront right s=1345.6 lat=8.23 pos=[501.260681152344, 0.14229999482632, 81.4856796264648]
+city_districts: dressing litter_bin waterfront right s=1351.6 lat=8.21 pos=[500.103698730469, 0.0705000013113, 87.5876235961914]
+city_districts: dressing bench waterfront right s=1385.6 lat=8.23 pos=[495.197265625, -0.50180000066757, 121.615913391113]
+city_districts: dressing litter_bin waterfront right s=1391.6 lat=8.21 pos=[494.431884765625, -0.62380003929138, 127.525856018066]
+city_districts: dressing bench waterfront right s=1427.6 lat=8.23 pos=[488.222473144531, -1.423299908638, 162.006149291992]
+city_districts: dressing litter_bin waterfront right s=1431.6 lat=8.21 pos=[487.264465332031, -1.51549994945526, 165.683502197266]
+city_districts: dressing lamp_sodium waterfront right s=1022.6 lat=8.16 pos=[496.991729736328, 1.46780002117157, -232.148254394531]
+city_districts: dressing lamp_sodium waterfront right s=1412.6 lat=8.16 pos=[491.147796630859, -1.10269999504089, 148.858123779297]
+city_districts: dressing lamp_sodium waterfront right s=1442.6 lat=8.16 pos=[483.822570800781, -1.78919994831085, 176.370819091797]
+city_districts: dressing gantry_crane waterfront right s=1427.5 lat=46.00 pos=[451.611724853516, -1.423299908638, 152.720413208008]
+city_districts: dressing container_stack waterfront right s=1367.5 lat=22.00 pos=[483.922149658203, -0.1688000112772, 101.814590454102]
+city_districts: dressing container_stack waterfront right s=1447.5 lat=22.00 pos=[469.722106933594, -1.87839984893799, 174.325668334961]
+city_districts: dressing bus_shelter downtown right s=528.8 lat=8.70 pos=[86.393196105957, 0.15999999642372, -330.600982666016]
+city_districts: dressing bench downtown left s=573.8 lat=8.23 pos=[128.395599365234, 0.10470000654459, -350.977752685547]
+city_districts: dressing newspaper_box downtown right s=598.8 lat=8.18 pos=[153.089004516602, 0.17960000038147, -332.658935546875]
+city_districts: dressing planter_shrub downtown left s=623.8 lat=8.27 pos=[180.364517211914, 0.37079998850822, -342.833465576172]
+city_districts: dressing bus_shelter downtown left s=648.8 lat=8.70 pos=[204.8291015625, 0.67449998855591, -331.211944580078]
+city_districts: dressing lamp_sodium downtown right s=693.8 lat=8.16 pos=[236.865249633789, 1.33460009098053, -295.831970214844]
+city_districts: dressing lamp_sodium downtown left s=723.8 lat=8.16 pos=[266.306427001953, 1.8885999917984, -309.581726074219]
+city_districts: dressing lamp_sodium downtown right s=753.8 lat=8.16 pos=[299.263702392578, 2.50049996376038, -311.666381835938]
+city_districts: dressing lamp_sodium downtown left s=783.8 lat=8.16 pos=[314.451629638672, 3.02209997177124, -342.862365722656]
+city_districts: dressing lamp_sodium downtown right s=813.8 lat=8.16 pos=[347.970947265625, 3.31130003929138, -334.470886230469]
+city_districts: dressing lamp_sodium downtown left s=843.8 lat=8.16 pos=[377.673248291016, 3.39059996604919, -351.173309326172]
+city_districts: dressing lamp_sodium downtown right s=873.8 lat=8.16 pos=[404.763122558594, 3.33249998092651, -330.6171875]
+city_districts: dressing lamp_sodium downtown left s=903.8 lat=8.16 pos=[438.638824462891, 3.14160013198853, -334.565246582031]
+city_districts: dressing lamp_sodium downtown right s=933.8 lat=8.16 pos=[452.821136474609, 2.79159998893738, -303.502105712891]
+city_districts: dressing lamp_sodium downtown left s=963.8 lat=8.16 pos=[484.891510009766, 2.34640002250671, -292.055572509766]
+city_districts: dressing lamp_sodium downtown right s=993.8 lat=8.16 pos=[487.188262939453, 1.89010000228882, -258.068389892578]
+city_districts: preset=high planar=true road_mats=1
+[CAPTURE] scenario=city_districts shots=10 errors=0 exit=0
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)

@@ -30,5 +30,8 @@ void vertex() {
 
 void fragment() {
 	ALBEDO = streak_color.rgb;
-	ALPHA = streak_color.a * v_alpha;
+	// Tapered ends: a hard-ended ribbon reads as a drawn line, a taper as a falling drop.
+	float taper = 1.0 - abs(UV.y * 2.0 - 1.0);
+	float across = 1.0 - abs(UV.x * 2.0 - 1.0);  // soft sides: a hard-edged ribbon reads as a drawn line
+	ALPHA = streak_color.a * v_alpha * taper * taper * across;
 }

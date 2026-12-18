@@ -1,0 +1,21 @@
+race_mem_probe: start - video_mb 0.0 texture_mb 0.0 buffer_mb 0.0 static_mb 1565.8 objects 1773 resources 189 nodes 23 load_ms 0 unload_ms 0
+race_mem_probe: race 1 city:day loaded video_mb 736.7 texture_mb 553.0 buffer_mb 102.4 static_mb 1711.4 objects 14310 resources 2839 nodes 5701 load_ms 9786 unload_ms 0
+race_mem_probe: race 1 city:day freed video_mb 602.1 texture_mb 494.4 buffer_mb 26.5 static_mb 1630.6 objects 2343 resources 467 nodes 33 load_ms 9786 unload_ms 1033
+race_mem_probe: race 2 maslak:day loaded video_mb 733.2 texture_mb 541.7 buffer_mb 110.3 static_mb 1706.7 objects 12193 resources 2603 nodes 4483 load_ms 8504 unload_ms 0
+race_mem_probe: race 2 maslak:day freed video_mb 589.6 texture_mb 479.3 buffer_mb 29.0 static_mb 1633.0 objects 2347 resources 486 nodes 33 load_ms 8504 unload_ms 1027
+race_mem_probe: race 3 bogaz:day loaded video_mb 772.1 texture_mb 585.2 buffer_mb 105.7 static_mb 1717.3 objects 12185 resources 2299 nodes 4744 load_ms 9890 unload_ms 0
+race_mem_probe: race 3 bogaz:day freed video_mb 590.7 texture_mb 478.1 buffer_mb 31.3 static_mb 1637.8 objects 2353 resources 501 nodes 33 load_ms 9890 unload_ms 1025
+race_mem_probe: race 4 galata:day loaded video_mb 788.5 texture_mb 596.4 buffer_mb 110.8 static_mb 1846.4 objects 13662 resources 2689 nodes 5112 load_ms 8097 unload_ms 0
+race_mem_probe: race 4 galata:day freed video_mb 635.9 texture_mb 521.0 buffer_mb 33.6 static_mb 1641.0 objects 2504 resources 587 nodes 33 load_ms 8097 unload_ms 1041
+race_mem_probe: race 5 yildirim:day loaded video_mb 750.2 texture_mb 572.1 buffer_mb 96.8 static_mb 1725.0 objects 14710 resources 2515 nodes 6085 load_ms 8692 unload_ms 0
+race_mem_probe: race 5 yildirim:day freed video_mb 650.4 texture_mb 534.2 buffer_mb 35.0 static_mb 1646.8 objects 2521 resources 605 nodes 33 load_ms 8692 unload_ms 1049
+race_mem_probe: race 6 dolapdere:day loaded video_mb 735.6 texture_mb 551.0 buffer_mb 103.3 static_mb 1750.8 objects 18425 resources 2776 nodes 8773 load_ms 9870 unload_ms 0
+race_mem_probe: race 6 dolapdere:day freed video_mb 636.4 texture_mb 518.2 buffer_mb 37.0 static_mb 1653.6 objects 2599 resources 661 nodes 33 load_ms 9870 unload_ms 1055
+race_mem_probe: race 7 taksim:day loaded video_mb 762.7 texture_mb 581.0 buffer_mb 100.5 static_mb 1763.4 objects 19449 resources 2661 nodes 8950 load_ms 11921 unload_ms 0
+race_mem_probe: race 7 taksim:day freed video_mb 621.2 texture_mb 515.5 buffer_mb 24.5 static_mb 1660.4 objects 2302 resources 447 nodes 33 load_ms 11921 unload_ms 1064
+race_mem_probe: race 8 nisantasi:day loaded video_mb 769.4 texture_mb 598.8 buffer_mb 89.2 static_mb 1730.3 objects 12641 resources 2374 nodes 5135 load_ms 7508 unload_ms 0
+race_mem_probe: race 8 nisantasi:day freed video_mb 637.1 texture_mb 528.2 buffer_mb 27.7 static_mb 1661.4 objects 2369 resources 495 nodes 33 load_ms 7508 unload_ms 1028
+[gpu_run] start 21:52:22 temp=34.18 args: --capture=race_mem_probe --seq=city:day,maslak:day,bogaz:day,galata:day,yildirim:day,dolapdere:day,taksim:day,nisantasi:day,city:night,bogaz:night
+[gpu_run] KILL memory 6017776 KB
+[gpu_run] end rc=91 secs=141 peak_mem_kb=6017776 temp=45
+# 2nd approach (clear at track change in RaceScene._load_track, 8 of 10 races: runner killed rc=91 on its memory cap at peak 6.0 GB). Replaces the exit-clear run (texture 416.5 -> 428.7, runner output lost).

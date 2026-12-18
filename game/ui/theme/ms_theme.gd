@@ -7,13 +7,13 @@ extends RefCounted
 ## names are aliases of the brand tokens: CYAN is the accent (racing red), MAGENTA the focus ring (pearl).
 
 # Brand tokens (docs/brand/BRAND_GUIDELINES.md).
-const GRAPHITE: Color = Color(0.063, 0.071, 0.086)  ## #101216 base
+const GRAPHITE: Color = Color(0.0627, 0.0706, 0.0784)  ## #101214 Carbon: the base
 const GRAPHITE_2: Color = Color(0.094, 0.106, 0.129)  ## #181B21 raised surface
-const GRAPHITE_3: Color = Color(0.141, 0.153, 0.180)  ## #24272E hover surface, tracks
-const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: primary action, accent, progress
-const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #B82A1C pressed red
-const TITANIUM: Color = Color(0.769, 0.784, 0.808)  ## #C4C8CE secondary text, hairlines, inactive icons
-const PEARL: Color = Color(0.957, 0.957, 0.957)  ## #F4F4F4 primary text, focus ring
+const GRAPHITE_3: Color = Color(0.141, 0.157, 0.173)  ## #24282C Graphite: hover surface, tracks
+const RED: Color = Color(0.941, 0.267, 0.196)  ## #F04432 racing red: danger-adjacent HUD marks (minimap arrow, redline, touch), pursuit. NOT the brand accent: see ACCENT
+const RED_DEEP: Color = Color(0.722, 0.165, 0.110)  ## #9C7C3F pressed gold
+const TITANIUM: Color = Color(0.784, 0.773, 0.757)  ## #C8C5C1 secondary text, hairlines, inactive icons (warm grey)
+const PEARL: Color = Color(0.945, 0.953, 0.949)  ## #F1F3F2 White: primary text, focus ring
 const STEEL: Color = Color(0.557, 0.580, 0.616)  ## #8E949D captions (6.1:1 on graphite)
 const GOLD: Color = Color(0.914, 0.722, 0.337)  ## #E9B856 currency, stars (sparingly)
 const GO: Color = Color(0.333, 0.780, 0.557)  ## #55C78E owned, gained, personal best
@@ -28,7 +28,7 @@ const AMBER: Color = GOLD
 const DANGER: Color = Color(1.0, 0.329, 0.251)  ## #FF5440 redline, wrong way, busted
 const TEXT: Color = PEARL
 const MUTED: Color = STEEL
-const BORDER: Color = Color(0.769, 0.784, 0.808, 0.16)
+const BORDER: Color = Color(0.784, 0.773, 0.757, 0.14)
 const OUTLINE: Color = Color(0.0, 0.0, 0.0, 0.55)
 const DISABLED_BG: Color = Color(0.094, 0.106, 0.129, 0.55)
 
@@ -41,6 +41,7 @@ const HUD_OUTLINE_PX: int = 3
 const ICON_PX: int = 20
 const CHECK_PX: int = 28  ## checkbox square, larger than the slider grabber so on/off reads at a glance
 const BUTTON_MIN_W: float = 360.0
+const FIT_LABEL: Script = preload("res://ui/theme/fit_label.gd")
 const BUTTON_MIN_H: float = 64.0
 const BUTTON_PAD_X: float = 28.0
 const BUTTON_PAD_Y: float = 12.0
@@ -92,7 +93,44 @@ const FONT_FILES: Dictionary = {
 	"ui_medium": ["Inter-Variable.ttf", 500],
 	"ui_bold": ["Inter-Variable.ttf", 700],
 	"ui_heavy": ["Inter-Variable.ttf", 800],
+	"ui_light": ["Inter-Variable.ttf", 300],
 }
+
+## Brand accent presets: Acid Lime is the brand (owner 2026-12-12), gold is kept as a preset. ACCENT is only for primary actions,
+## the selected state, progress and active controls. Danger / police / redline stay RED and DANGER, warning stays amber,
+## success GO, locked STEEL, currency GOLD: the semantic tokens below do not follow the accent.
+const ACCENTS: Dictionary = {
+	"gold": {"accent": Color(0.788, 0.635, 0.353), "deep": Color(0.612, 0.486, 0.247), "hover": Color(0.87, 0.73, 0.45), "ink": Color(0.063, 0.071, 0.086)},
+	"lime": {"accent": Color(0.776, 0.945, 0.208), "deep": Color(0.545, 0.690, 0.122), "hover": Color(0.851, 0.984, 0.396), "ink": Color(0.063, 0.071, 0.078)},  ## Acid Lime #C6F135, Carbon #101214 label
+}
+static var ACCENT: Color = Color(0.776, 0.945, 0.208)  ## Acid Lime #C6F135, the brand (owner-approved 2026-12-12)
+static var ACCENT_DEEP: Color = Color(0.545, 0.690, 0.122)
+static var ACCENT_HOVER: Color = Color(0.851, 0.984, 0.396)
+static var ACCENT_INK: Color = Color(0.063, 0.071, 0.078)  ## the dark label on a filled accent bar
+static var accent_name: String = "lime"
+
+# Semantic tokens: one meaning each. primary and selected follow the accent; the rest never do.
+static var PRIMARY: Color = ACCENT
+static var SELECTED: Color = ACCENT
+const SUCCESS: Color = GO
+const WARNING: Color = Color(0.980, 0.690, 0.200)  ## amber: caution, low fuel
+const LOCKED: Color = STEEL
+const CURRENCY: Color = GOLD
+
+
+static func set_accent(name: String) -> void:
+	var key: String = "lime" if name == "green" else name
+	var a: Dictionary = ACCENTS.get(key, ACCENTS["lime"])
+	accent_name = key if ACCENTS.has(key) else "lime"
+	ACCENT = a["accent"]
+	ACCENT_DEEP = a["deep"]
+	ACCENT_HOVER = a["hover"]
+	ACCENT_INK = a["ink"]
+	PRIMARY = ACCENT
+	SELECTED = ACCENT
+	_theme = null
+	_textures.clear()
+
 
 static var phone: bool = OS.has_feature("mobile")
 static var safe_override: Vector4 = Vector4.ZERO  ## captures preview an iPhone notch and home bar on desktop; zero asks the platform
@@ -163,7 +201,10 @@ static func _file(id: String) -> Font:
 	return f
 
 
+## Type rule: "slant" (the italic) = screen titles and car names; "bold" = panel headers, rows and buttons;
+## "tracked" capitals = captions; "digits" = every number. One role per kind: do not mix them for the same thing.
 ## kind:
+##   "elegant" Inter Light, wide-tracked: the big car name and quiet titles (set the tracking per size with elegant())
 ##   "body"    Inter Medium, running text
 ##   "bold"    Inter ExtraBold, buttons and titles in the UI face
 ##   "digits"  Inter ExtraBold with tabular figures (times, money, counters)
@@ -190,10 +231,14 @@ static func font(kind: String) -> Font:
 		"brand":
 			f.base_font = _file("brand")
 			f.spacing_glyph = 1
+		"elegant":
+			f.base_font = _file("ui_light")
+			f.spacing_glyph = 10
 		"slant":
 			f.base_font = _file("display")
 			f.spacing_glyph = 1
-			f.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(-SKEW_RATIO, 1.0), Vector2.ZERO)
+			# the slant goes into the x axis vector (Godot FontVariation docs); in the y one the letters stepped down like saw teeth
+			f.variation_transform = Transform2D(Vector2(1.0, SKEW_RATIO), Vector2(0.0, 1.0), Vector2.ZERO)
 		_:
 			f.base_font = _file("ui_medium")
 	# nested FontVariation drops the inner weight: lift it onto this variation
@@ -203,6 +248,60 @@ static func font(kind: String) -> Font:
 		f.base_font = inner.base_font
 	_fonts[kind] = f
 	return f
+
+
+## Wide-tracked light face (the owner target's car name): `tracking_px` between glyphs, cached per value.
+static func elegant(tracking_px: int) -> Font:
+	var key: String = "elegant_%d" % tracking_px
+	if _fonts.has(key):
+		return _fonts[key] as Font
+	var f := FontVariation.new()
+	f.base_font = _file("ui_light")
+	var inner: FontVariation = f.base_font as FontVariation
+	if inner != null:
+		f.variation_opentype = inner.variation_opentype
+		f.base_font = inner.base_font
+	f.spacing_glyph = tracking_px
+	_fonts[key] = f
+	return f
+
+
+## Soft gradient laid over a scene so type reads on it without a plate: `from_edge` is the side the dark starts at
+## ("left", "right", "top", "bottom"), `reach` the share of the screen it covers (alpha eases out, no hard edge).
+## Add it under the content; it ignores the mouse.
+static func scrim(from_edge: String, reach: float = 0.5, alpha: float = 0.8, ground: Color = GRAPHITE) -> TextureRect:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	g.colors = PackedColorArray([tint(ground, alpha), tint(ground, alpha * 0.42), tint(ground, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256
+	gt.height = 256
+	var horizontal: bool = from_edge == "left" or from_edge == "right"
+	gt.fill_from = Vector2(1.0, 0.0) if from_edge == "right" else (Vector2(0.0, 1.0) if from_edge == "bottom" else Vector2.ZERO)
+	gt.fill_to = Vector2.ZERO if horizontal and from_edge == "right" else (Vector2(1.0, 0.0) if horizontal else (Vector2.ZERO if from_edge == "bottom" else Vector2(0.0, 1.0)))
+	var tr := TextureRect.new()
+	tr.name = "Scrim_" + from_edge
+	tr.texture = gt
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	match from_edge:
+		"left":
+			tr.anchor_right = reach
+			tr.anchor_bottom = 1.0
+		"right":
+			tr.anchor_left = 1.0 - reach
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = 1.0
+		"top":
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = reach
+		_:
+			tr.anchor_top = 1.0 - reach
+			tr.anchor_right = 1.0
+			tr.anchor_bottom = 1.0
+	return tr
 
 
 ## Panel box: flat fill, hairline border, top-right and bottom-left corners cut at 45 degrees (corner_detail 1 draws
@@ -242,8 +341,8 @@ static func edged(bg: Color, edge: Color, edge_px: int = 4) -> StyleBoxFlat:
 	return sb
 
 
-static func make_label(text: String, kind: String, px: int, color: Color = TEXT, outlined: bool = false) -> Label:
-	var l := Label.new()
+static func make_label(text: String, kind: String, px: int, color: Color = TEXT, outlined: bool = false, fit: bool = false) -> Label:
+	var l: Label = FIT_LABEL.new() if fit else Label.new()  # fit: the text shrinks to its width instead of being clipped
 	l.text = text
 	l.add_theme_font_override("font", font(kind))
 	l.add_theme_font_size_override("font_size", font_px(px))
@@ -251,6 +350,13 @@ static func make_label(text: String, kind: String, px: int, color: Color = TEXT,
 	l.add_theme_color_override("font_outline_color", OUTLINE)
 	l.add_theme_constant_override("outline_size", HUD_OUTLINE_PX if outlined else 0)
 	return l
+
+
+## The back chevron of the icon set turned to point down: the dropdown arrow.
+static func dropdown_arrow(size_px: int) -> ImageTexture:
+	var img: Image = GarageHud._line_icon_texture("back", size_px).get_image()
+	img.rotate_90(COUNTERCLOCKWISE)
+	return ImageTexture.create_from_image(img)
 
 
 static func disc_texture(px: int, col: Color) -> ImageTexture:
@@ -279,7 +385,7 @@ static func check_texture(px: int, filled: bool) -> ImageTexture:
 		for x: int in px:
 			var edge: bool = x < FOCUS_PX or y < FOCUS_PX or x >= px - FOCUS_PX or y >= px - FOCUS_PX
 			if filled:
-				img.set_pixel(x, y, RED)
+				img.set_pixel(x, y, ACCENT)
 			elif edge:
 				img.set_pixel(x, y, tint(TITANIUM, 0.7))
 	if filled:
@@ -341,7 +447,7 @@ static func screen_header(parent: Control, title: String, back_handler: Callable
 	var back: Button = back_button(back_handler)
 	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bar.add_child(back)
-	var t: Label = make_label(title, "slant", px(TYPE_DISPLAY), TEXT)
+	var t: Label = make_label(title, "slant", px(TYPE_DISPLAY), TEXT, false, true)  # a long ES/CA title shrinks beside the right slot
 	t.name = "Title"
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -386,17 +492,18 @@ static func build() -> Theme:
 	th.set_constant("outline_size", "Label", 0)
 
 	# Secondary buttons: graphite plate, hairline; hover lifts the surface and draws a red left edge.
-	var b_normal: StyleBoxFlat = box(PANEL_BG, BORDER)
-	var b_hover: StyleBoxFlat = box(GRAPHITE_3, tint(TITANIUM, 0.35))
+	# Secondary buttons: a soft warm-white wash, no outline (a frame round every control is the old look); hover and
+	# press draw the red edge on the left.
+	var b_normal: StyleBoxFlat = box(tint(PEARL, 0.07), Color(0, 0, 0, 0), 0)
+	var b_hover: StyleBoxFlat = box(tint(PEARL, 0.13), ACCENT, 0)
 	b_hover.border_width_left = 4
-	b_hover.border_color = tint(TITANIUM, 0.35)
-	var b_pressed: StyleBoxFlat = box(GRAPHITE_2, RED)
+	var b_pressed: StyleBoxFlat = box(tint(PEARL, 0.07), ACCENT, 0)  # the selected state: the normal dark plate, a 4 px lime bar, a lime label (was an olive block)
 	b_pressed.border_width_left = 4
 	var b_disabled: StyleBoxFlat = box(DISABLED_BG, tint(STEEL, 0.18))
 	var b_focus := StyleBoxFlat.new()
 	b_focus.draw_center = false
 	b_focus.set_border_width_all(FOCUS_PX)
-	b_focus.border_color = PEARL
+	b_focus.border_color = ACCENT  # a keyboard or pad focus ring is the same lime as the selected state
 	b_focus.corner_detail = 1
 	b_focus.corner_radius_top_right = CHAMFER_PX
 	b_focus.corner_radius_bottom_left = CHAMFER_PX
@@ -411,24 +518,37 @@ static func build() -> Theme:
 	th.set_stylebox("focus", "Button", b_focus)
 	th.set_color("font_color", "Button", TEXT)
 	th.set_color("font_hover_color", "Button", PEARL)
-	th.set_color("font_pressed_color", "Button", PEARL)
+	th.set_color("font_pressed_color", "Button", ACCENT)
 	th.set_color("font_focus_color", "Button", PEARL)
-	th.set_color("font_hover_pressed_color", "Button", PEARL)
+	th.set_color("font_hover_pressed_color", "Button", ACCENT)
 	th.set_color("font_disabled_color", "Button", tint(STEEL, 0.7))
 	th.set_font("font", "Button", font("bold"))
 	th.set_font_size("font_size", "Button", px(SIZE_BUTTON))
 
 	# Primary call to action: solid racing red, pearl label. One per screen (PLAY, START, NEXT EVENT).
 	th.set_type_variation("PrimaryButton", "Button")
-	th.set_stylebox("normal", "PrimaryButton", box(RED, RED, 0))
-	th.set_stylebox("hover", "PrimaryButton", box(Color(1.0, 0.36, 0.29), Color(1.0, 0.36, 0.29), 0))
-	th.set_stylebox("pressed", "PrimaryButton", box(RED_DEEP, RED_DEEP, 0))
+	# Primary call to action (V2 #009): a filled accent bar, angled, with a dark label. Secondary buttons stay plain.
+	var p_norm: StyleBoxFlat = box(ACCENT, ACCENT, 0)
+	var p_hover: StyleBoxFlat = box(ACCENT_HOVER, ACCENT_HOVER, 0)
+	var p_press: StyleBoxFlat = box(ACCENT_DEEP, ACCENT_DEEP, 0)
+	for sb: StyleBoxFlat in [p_norm, p_hover, p_press]:
+		sb.skew = Vector2(0.16, 0.0)
+		sb.corner_radius_top_right = 0
+		sb.corner_radius_bottom_left = 0
+	th.set_stylebox("normal", "PrimaryButton", p_norm)
+	th.set_stylebox("hover", "PrimaryButton", p_hover)
+	th.set_stylebox("pressed", "PrimaryButton", p_press)
 	th.set_stylebox("disabled", "PrimaryButton", b_disabled)
-	th.set_color("font_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_color", "PrimaryButton", PEARL)
-	th.set_color("font_pressed_color", "PrimaryButton", PEARL)
-	th.set_color("font_focus_color", "PrimaryButton", PEARL)
-	th.set_color("font_hover_pressed_color", "PrimaryButton", PEARL)
+	var p_focus: StyleBoxFlat = b_focus.duplicate() as StyleBoxFlat  # the straight Button frame stuck out of the slanted bar
+	p_focus.skew = p_norm.skew
+	p_focus.corner_radius_top_right = 0
+	p_focus.corner_radius_bottom_left = 0
+	th.set_stylebox("focus", "PrimaryButton", p_focus)
+	th.set_color("font_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_hover_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_pressed_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_focus_color", "PrimaryButton", ACCENT_INK)
+	th.set_color("font_hover_pressed_color", "PrimaryButton", ACCENT_INK)
 	th.set_color("font_disabled_color", "PrimaryButton", tint(STEEL, 0.7))
 
 	# Quiet text button (BACK, links): no plate until hovered.
@@ -450,6 +570,8 @@ static func build() -> Theme:
 	th.set_stylebox("pressed", "OptionButton", b_pressed)
 	th.set_stylebox("focus", "OptionButton", b_focus)
 	th.set_stylebox("disabled", "OptionButton", b_disabled)
+	th.set_icon("arrow", "OptionButton", dropdown_arrow(px(24)))  # the engine's own arrow is ~8 px and vanishes on the dark plate
+	th.set_constant("arrow_margin", "OptionButton", px(14))
 	th.set_color("font_color", "OptionButton", TEXT)
 	th.set_color("font_hover_color", "OptionButton", PEARL)
 	th.set_color("font_focus_color", "OptionButton", TEXT)
@@ -467,7 +589,7 @@ static func build() -> Theme:
 	slider_bg.content_margin_bottom = 3.0
 	slider_bg.content_margin_left = 0.0
 	slider_bg.content_margin_right = 0.0
-	var slider_fill: StyleBoxFlat = card(RED, Color(0, 0, 0, 0), 0)
+	var slider_fill: StyleBoxFlat = card(ACCENT, Color(0, 0, 0, 0), 0)
 	slider_fill.content_margin_top = 3.0
 	slider_fill.content_margin_bottom = 3.0
 	slider_fill.content_margin_left = 0.0
@@ -486,6 +608,9 @@ static func build() -> Theme:
 	th.set_color("font_color", "CheckButton", TEXT)
 	th.set_color("font_hover_color", "CheckButton", PEARL)
 	th.set_color("font_focus_color", "CheckButton", TEXT)
+	for st: String in ["font_pressed_color", "font_hover_pressed_color"]:  # a switch that is on is not a selected row: keep its label pearl
+		th.set_color(st, "CheckButton", TEXT)
+		th.set_color(st, "CheckBox", TEXT)
 	th.set_font("font", "CheckButton", font("bold"))
 	th.set_font_size("font_size", "CheckButton", px(SIZE_BUTTON))
 	var none: StyleBoxFlat = box(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
@@ -503,7 +628,7 @@ static func build() -> Theme:
 	for sb_name: String in ["VScrollBar", "HScrollBar"]:
 		var styles: Dictionary = {
 			"scroll": tint(TITANIUM, 0.06), "grabber": tint(TITANIUM, 0.35),
-			"grabber_highlight": tint(PEARL, 0.6), "grabber_pressed": RED,
+			"grabber_highlight": tint(PEARL, 0.6), "grabber_pressed": ACCENT,
 		}
 		for key: String in styles:
 			var sb: StyleBoxFlat = card(styles[key], Color(0, 0, 0, 0), 0)

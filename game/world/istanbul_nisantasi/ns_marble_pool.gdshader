@@ -41,6 +41,6 @@ void fragment() {
 	float vein;
 	ns_marble(ns_marble_rot(world_pos.xz, v_yaw).xy, true, col, joint, granite, vein);
 	float on_pave = 1.0 - smoothstep(v_edge - 0.15, v_edge + 0.15, local_pos.z);
-	ALBEDO = tint * strength * a * mix(vec3(1.0), col * stone_gain, on_pave);
+	ALBEDO = tint * strength * a * mix(vec3(0.15), col * stone_gain, on_pave);  // off the pavement only a faint spill: the full glow laid a dry brown sheet over the wet outer lane (round 3, nisantasi_night_low)
 	ALPHA = 1.0;
 }

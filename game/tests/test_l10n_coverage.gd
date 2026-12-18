@@ -105,3 +105,33 @@ func test_new_districts_and_barcelona_events_are_named() -> void:
 		for lang: String in LANGS:
 			check(not str(e.get(lang, "")).is_empty(), "%s name in %s" % [eid, lang])
 		check(str(e.get("es", "")) != str(e.get("en", "")), "%s Spanish name is translated" % eid)
+
+
+## The garage's own table (GarageText.DICT) has every key in tr, en, es and ca, with the same format specifiers
+## (the Catalan garage was English on screen: 1 of 26 keys had a "ca" entry).
+func test_garage_text_has_all_four_languages() -> void:
+	check(GarageText.DICT.size() >= 26, "the garage table was read (%d keys)" % GarageText.DICT.size())
+	for key: String in GarageText.DICT:
+		var e: Dictionary = GarageText.DICT[key]
+		var en_spec: Array = _specifiers(str(e.get("en", "")))
+		for lang: String in LANGS:
+			var s: String = str(e.get(lang, "")).strip_edges()
+			check(not s.is_empty(), "GarageText %s in %s" % [key, lang])
+			check(_specifiers(s) == en_spec, "GarageText %s in %s keeps the en format specifiers" % [key, lang])
+		if not ["garage.car_buy", "garage.class_muscle", "garage.class_gt"].has(key) and str(e.get("en", "")).length() > 5:
+			check(str(e.get("ca", "")) != str(e.get("en", "")), "GarageText %s: the Catalan text is not the English one" % key)
+
+
+## Every city the world screen lists names itself, its country, its tagline and its tracks in all four languages:
+## es and ca showed the English Istanbul tagline and track names.
+func test_city_texts_have_all_four_languages() -> void:
+	for cid: String in CityCatalog.ids():
+		var m: Dictionary = CityCatalog.manifest(cid)
+		var texts: Dictionary = {"names": m.get("names", {}), "country_names": m.get("country_names", {})}
+		if m.has("tagline"):
+			texts["tagline"] = m["tagline"]
+		for t: Variant in m.get("tracks", []):
+			texts["track " + str((t as Dictionary).get("id", ""))] = (t as Dictionary).get("names", {})
+		for what: String in texts:
+			for lang: String in LANGS:
+				check(not str((texts[what] as Dictionary).get(lang, "")).strip_edges().is_empty(), "%s: %s in %s" % [cid, what, lang])

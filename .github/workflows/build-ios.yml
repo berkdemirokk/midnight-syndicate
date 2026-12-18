@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # STREET EMPIRE - iOS build and TestFlight upload. MANUAL ONLY (workflow_dispatch), macOS runner.
 #
 # Cost: the repo is public, so GitHub-hosted macOS runners are free (docs/research/07).
@@ -246,6 +246,12 @@ jobs:
           if [ "$WITH_IAP" = "true" ]; then
             grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
           fi
+
+      - name: Patch the Xcode project for thermal state plugin
+        run: |
+          set -euo pipefail
+          python3 tools/ios/patch_thermal_state.py "$PROJ"
+          grep -rqi "thermal_state_plugin" "$PROJ/project.pbxproj" || { echo "::error::thermal_state_plugin not in the exported Xcode project"; exit 1; }
 
       - name: Save the Godot import cache
         # Saved right after the export, so a later archive or upload failure still keeps the import work.

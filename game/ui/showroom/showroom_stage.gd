@@ -25,19 +25,20 @@ const MENU_KEY_ENERGY: float = 9.0
 const MENU_KEY: Color = Color(1.0, 0.86, 0.70)  ## warm key: the body lines catch a gold-white highlight
 const MENU_RIM: Color = Color(0.62, 0.78, 1.0)  ## cool rims from behind on both sides: the silhouette separates from the room
 const MENU_LITE_MIRROR: float = 0.35  ## phone/Low floor mirror resolution: one car on a still stage, the menu can afford it
+const CAR_ROOF: Script = preload("res://ui/showroom/car_roof.gd")
 const PLANAR: Script = preload("res://fx/planar_reflection.gd")
 
 const TARGET: Vector3 = Vector3(0.0, 0.62, 0.0)
 const CAMERA_FOV: float = 34.0  ## long lens: flatter, more premium perspective on the body
 const BASE_YAW_DEG: float = 38.0  ## front three-quarter, driver side toward the camera
 const YAW_SWING_DEG: float = 26.0  ## the slow path swings this far either way
-const PATH_PERIOD_S: float = 46.0
+const PATH_PERIOD_S: float = 57.5
 const BASE_PITCH_DEG: float = 9.0
 const PITCH_SWING_DEG: float = 3.0
 const BASE_DIST: float = 7.2  ## the car fills the frame (8.6 left it small in a dark field)
 const DIST_SWING: float = 0.45
 const INTRO_DIST_ADD: float = 3.2  ## the camera starts this much farther out and settles in
-const INTRO_S: float = 2.4
+const INTRO_S: float = 3.0
 const DRAG_YAW_PER_PX: float = 0.0045
 const DRAG_PITCH_PER_PX: float = 0.0025
 const PITCH_MIN_DEG: float = 2.0
@@ -49,6 +50,8 @@ const PHONE_DIST_K: float = 1.16  ## phone: the car must fit between the nav col
 const PHONE_H_OFFSET: float = 0.55  ## phone: the feature card is wider, so the car sits between the nav column and the card
 const PHONE_V_OFFSET: float = -0.3  ## phone: lifts the car clear of the name plate
 const CAR_FIT_W_M: float = 4.5  ## width a car takes on screen from the front three-quarter path (the Vampa measures 4.3 m, a 5 m saloon about 4.8 m)
+const FIT_LIFT: float = 0.04  ## fit_gap() lifts the car by this share of the screen height
+const PHONE_FIT_LIFT: float = 0.14  ## phone: more, its front wheel stays clear of the race named over PLAY
 const H_OFFSET: float = -0.55  ## frames the car right of centre (menu column on the left)
 
 const BG: Color = Color(0.018, 0.020, 0.025)
@@ -67,8 +70,10 @@ const CYC_FACE: Vector3 = Vector3(0.616, 0.0, 0.788)
 const CYC_POS: Vector3 = Vector3(-5.6, 3.2, -12.2)
 
 var quality: String = "full"
+var autoshow: bool = true  ## false: _ready builds the room only; the owner calls show_car() when it wants the car (the menu loads it a frame later)
 var car: Node3D = null
 var car_id: String = ""
+var _car_look: String = ""  ## paint, rims and finish of the car on the stage: the same look is not built again
 var camera: Camera3D
 var floor_material: ShaderMaterial
 var planar: Node = null
@@ -143,7 +148,8 @@ func _ready() -> void:
 	camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
 	add_child(camera)
 	camera.current = true
-	show_car(CarCatalog.race_car_id())
+	if autoshow:
+		show_car(CarCatalog.race_car_id())
 	_update_camera(0.0)
 
 
@@ -160,6 +166,12 @@ func _process(delta: float) -> void:
 		_yaw_off = lerpf(_yaw_off, 0.0, k)
 		_pitch_off = lerpf(_pitch_off, 0.0, k)
 	_update_camera(delta)
+
+
+## The stage comes back into a new menu: the camera flies in again, as it does on a fresh stage.
+func replay_intro() -> void:
+	_intro = 0.0
+	_update_camera(0.0)
 
 
 ## Drag from the menu's orbit area, in screen pixels.
@@ -188,10 +200,11 @@ func _path_yaw() -> float:
 func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
 	var half_h: float = tan(deg_to_rad(CAMERA_FOV) * 0.5)
 	var span: float = maxf(right - left, 0.1) * fill
-	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.86, BASE_DIST * 2.6)  # 0.86: the menu hero fills about half the screen height, nose and tail in frame
+	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.78, BASE_DIST * 2.6)  # 0.78: the menu hero fills about half the screen width, nose and tail in frame
 	var vis_w: float = 2.0 * half_h * aspect * _fit_dist
 	if camera != null:
 		camera.h_offset = -((left + right) * 0.5 - 0.5) * vis_w
+		camera.v_offset = -(PHONE_FIT_LIFT if MSTheme.phone else FIT_LIFT) * 2.0 * half_h * _fit_dist
 	_update_camera(0.0)
 
 
@@ -208,25 +221,39 @@ func _update_camera(_delta: float) -> void:
 	camera.look_at(TARGET, Vector3.UP)
 
 
-## Swaps the car on the stage to `id` with the player's saved paint and rims.
+## Dark greys need a lift. White lacquer keeps more diffuse light and clips under that same boost.
+static func key_energy(paint: Color) -> float:
+	var neutral := 1.0 - smoothstep(0.10, 0.22, paint.s)
+	var gain := lerpf(GREY_KEY_GAIN, 0.44, smoothstep(0.72, 0.94, paint.v))
+	return MENU_KEY_ENERGY * lerpf(1.0, gain, neutral)
+
+
+## Swaps the car on the stage to `id` with the player's saved paint and rims. The car already standing there in that
+## look stays (the menu comes back from the garage with the same car most of the time).
 func show_car(id: String) -> void:
+	var setup: Dictionary = GameState.get_setup(id)
+	var look: String = id + str(setup["rim_color"]) + str(BrandPaint.for_car(id)) + str(GameState.get_paint_finish(id))
+	if car != null and is_instance_valid(car) and look == _car_look:
+		return
 	if car != null:
 		car.queue_free()
 		car = null
 	car_id = id
+	_car_look = ""
 	var path: String = CarCatalog.scene_path(id)
 	if not ResourceLoader.exists(path):
 		return
-	var packed: PackedScene = load(path) as PackedScene
+	var packed: PackedScene = Router.hold_car(path)  # kept: the garage and the next menu visit use it again
 	if packed == null:
 		return
+	_car_look = look
 	var node: Node = packed.instantiate()
 	car = node as Node3D
-	var setup: Dictionary = GameState.get_setup(id)
 	if node is CarLod:
 		(node as CarLod).force_lod0 = quality == "full"
 		(node as CarLod).paint_colour = BrandPaint.for_car(id)  # the player's paint, else the maker's
 	_pivot.add_child(car)
+	CAR_ROOF.apply(car, id)
 	if planar != null and node is CarLod:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
 	CarMaterials.set_rim_color(car, Color.from_string(str(setup["rim_color"]), CarMaterials.DEFAULT_RIM))
@@ -235,7 +262,7 @@ func show_car(id: String) -> void:
 	# reads the softest mip, so the clear coat carries soft softbox highlights rather than blotches.
 	var grey: bool = BrandPaint.for_car(id).s < 0.2  # lead 2026-12-08: the default grey read matte
 	if key != null:
-		key.light_energy = MENU_KEY_ENERGY * (GREY_KEY_GAIN if grey else 1.0)
+		key.light_energy = key_energy(BrandPaint.for_car(id))
 	CarMaterials.set_reflection(car, studio_pano(), GREY_MIRROR if grey else MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)  # menu: both tiers, the paint needs the softbox highlights (lead 2026-12-08)
 
 
@@ -244,6 +271,7 @@ func show_car(id: String) -> void:
 ## red wash. The garage passes spots false: it lights the car with its own directional key and fill.
 ## Returns {"env", "floor_material", "planar", "floor"}. Every node is added to `parent`.
 static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool = true, decor: bool = true) -> Dictionary:
+	Router.hold(SHOWROOM_SET.FLOOR_SHADER)  # the shader stays for the session: the next studio does not compile it again
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = BG
@@ -292,7 +320,7 @@ static func build_studio(parent: Node3D, q: String, key_spot: bool, spots: bool 
 		pl = PLANAR.new()
 		pl.name = "FloorMirror"
 		pl.set("plane_height", 0.0)
-		pl.set("resolution_fraction", 0.5)
+		pl.set("resolution_fraction", 0.7)
 		pl.set("max_distance_m", 40.0)
 		parent.add_child(pl)
 		pl.call("add_target_material", fm)
@@ -348,4 +376,4 @@ static func _spot(parent: Node3D, pos: Vector3, colour: Color, energy: float, an
 ## dark ceiling), Poly Haven "Studio Small 08" (CC0). Replaces the painted strip panorama: real softbox shapes in the
 ## clear coat are what makes the body read as car paint and not plastic. `small` is kept for the callers.
 static func studio_pano(_small: bool = false) -> Texture2D:
-	return load(STUDIO_HDRI) as Texture2D
+	return Router.hold(STUDIO_HDRI) as Texture2D

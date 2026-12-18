@@ -51,6 +51,147 @@ func test_models_share_arden_civic() -> void:
 	check(TrafficModels.lod(0) == TrafficModels.lod(0), "the bake is cached")
 
 
+## Nearest surface met by a ray that comes from in front of the car (nose +Z) through (x, y), as z (-INF: none).
+func _front_z(tris: PackedVector3Array, x: float, y: float) -> float:
+	var out: float = -INF
+	for i: int in range(0, tris.size(), 3):
+		var hit: Variant = Geometry3D.ray_intersects_triangle(Vector3(x, y, 9.0), Vector3.FORWARD, tris[i], tris[i + 1], tris[i + 2])
+		if hit != null:
+			out = maxf(out, (hit as Vector3).z)
+	return out
+
+
+func test_head_lamps_lie_in_front_of_the_paint() -> void:
+	# Until 2026-12-14 the lamps lay 80 mm inside the nose: every traffic car had a blank face, also at night.
+	for lod: int in TrafficModels.LOD_COUNT:
+		var m: Dictionary = TrafficModels.lod(lod)
+		var lens: PackedVector3Array = m["lens"]
+		check(lens.size() >= 6, "LOD%d has no head lamp triangles" % lod)
+		var shell: PackedVector3Array = (m["paint"] as ArrayMesh).get_faces()
+		shell.append_array((m["body"] as ArrayMesh).get_faces())
+		var parked: Dictionary = ParkedCars.bake(lod, 0)
+		var parked_lamp: PackedVector3Array = (parked["body"] as ArrayMesh).get_faces()
+		var parked_paint: PackedVector3Array = (parked["paint"] as ArrayMesh).get_faces()
+		var sides := {-1.0: 0, 1.0: 0}
+		for i: int in range(0, lens.size(), 3):
+			var c: Vector3 = (lens[i] + lens[i + 1] + lens[i + 2]) / 3.0
+			sides[signf(c.x)] += 1
+			check(c.z > _front_z(shell, c.x, c.y), "LOD%d: the head lamp at (%.2f, %.2f) lies behind the bodywork" % [lod, c.x, c.y])
+			check(_front_z(parked_lamp, c.x, c.y) > _front_z(parked_paint, c.x, c.y), "LOD%d: a parked car shows bare paint where its head lamp at (%.2f, %.2f) belongs" % [lod, c.x, c.y])
+		check(sides[-1.0] >= 2 and sides[1.0] >= 2, "LOD%d: a head lamp is missing on one side" % lod)
+
+
+func test_sedan_wheel_phase_follows_signed_travel_per_car() -> void:
+	var sedan := TrafficCar.new()
+	var parked := TrafficCar.new()
+	add(sedan)
+	add(parked)
+	sedan.build_visual(0)
+	parked.build_visual(0)
+	check(not sedan._rim_bodies.is_empty(), "near wheel surfaces were not bound")
+	sedan._advance_rims(0.32 * PI / 2.0)
+	for body: MeshInstance3D in sedan._rim_bodies:
+		var cs: Vector2 = body.get_instance_shader_parameter(&"wheel_cs")
+		check(cs.is_equal_approx(Vector2.DOWN), "quarter turn towards local +Z at both detail levels")
+	check(parked._rim_angle == 0.0, "parked sedan keeps its own wheel angle")
+	sedan._advance_rims(-0.32 * PI / 2.0)
+	check(is_zero_approx(sin(sedan._rim_angle)) and cos(sedan._rim_angle) > 0.0, "rolling back undoes forward travel")
+	await cleanup([sedan, parked])
+
+
+func test_sedan_spoke_mask_matches_all_four_wheels() -> void:
+	for level: int in TrafficModels.LOD_COUNT:
+		var body := TrafficModels.lod(level)["body"] as ArrayMesh
+		var wheels := {}
+		var moving_surfaces := 0
+		for surface: int in body.get_surface_count():
+			var mat := body.surface_get_material(surface) as ShaderMaterial
+			if mat == null or mat.shader != TrafficModels.CIVIC_RIM:
+				continue
+			moving_surfaces += 1
+			var vertices: PackedVector3Array = body.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for v: Vector3 in vertices:
+				if absf(absf(v.x) - 0.8585) >= 0.009:
+					continue
+				var offset := Vector2(v.y - 0.32, absf(v.z) - 1.375)
+				if offset.length_squared() < 0.04:
+					var corner := Vector2(signf(v.x), signf(v.z))
+					wheels[corner] = int(wheels.get(corner, 0)) + 1
+		for count: int in wheels.values():
+			check(count >= 5 * 8, "each corner needs all five spoke boxes")
+		check(moving_surfaces == (1 if level < 2 else 0), "one moving rim surface on close LODs only")
+		check(wheels.size() == (4 if level < 2 else 0), "spoke geometry at all four wheel centres, LOD%d" % level)
+
+
+func test_headlights_switch() -> void:
+	var car := TrafficCar.new()
+	add(car)
+	car.build_visual(0)
+	for on: bool in [false, true]:
+		car.set_headlights(on)
+		var heads: Array[Node] = car.find_children("head", "MeshInstance3D", true, false)
+		check(heads.size() >= 2, "a traffic car has a head lamp on every LOD")
+		for h: Node in heads:
+			check((h as MeshInstance3D).visible == on, "the lit head lamp follows the light switch")
+	await cleanup([car] as Array[Node])
+
+
+func test_patrol_occupies_a_lane_until_it_leaves() -> void:
+	var track: Track = preload("res://tests/helpers/test_track.gd").build()
+	add(track)
+	var traffic := TrafficSystem.new()
+	var pursuit := PursuitMode.new()
+	traffic.track = track
+	traffic.pursuit = pursuit
+	var patrol := _make_car(0.95, 1)
+	patrol.global_position = track.get_point_at(140.0)
+	pursuit.police.append(patrol)
+	var civilian := TrafficCar.new()
+	add(civilian)
+	civilian.cruise = 16.0
+	civilian.lat = 0.0
+	civilian.dir = 1
+	civilian.place(track, 132.0)
+	traffic.cars.append(civilian)
+	traffic._physics_process(1.0 / HZ)
+	check(not traffic.is_spawn_free(140.0, civilian), "traffic cannot spawn on a patrol")
+	check(civilian.braking, "traffic brakes for a slow patrol ahead")
+	check(traffic.race_cars.is_empty(), "a patrol does not become a racer")
+	pursuit.police.clear()
+	traffic._physics_process(1.0 / HZ)
+	check(traffic.is_spawn_free(140.0, civilian) and not civilian.braking, "a retired patrol no longer occupies the road")
+	traffic.free()
+	pursuit.free()
+	await cleanup([civilian, patrol, track])
+
+
+func test_spawn_keeps_the_roadblock_approach_and_exit_clear_across_the_lap() -> void:
+	var traffic := TrafficSystem.new()
+	var track := Track.new()
+	track.length = 2000.0
+	traffic.track = track
+	traffic._player_s = 1900.0
+	var pm := PursuitMode.new()
+	traffic.pursuit = pm
+	var block := Roadblock.new()
+	pm.roadblock = block
+	block.progress = 75.0
+	var car := TrafficCar.new()
+	car.dir = -1
+	car.cruise = 18.0
+	check(not traffic.is_spawn_free(50.0, car), "no new car beside the barrier")
+	check(not traffic.is_spawn_free(220.0, car), "oncoming spawn would reach the exit during the merge")
+	car.dir = 1
+	check(traffic.is_spawn_free(220.0, car), "traffic driving away remains available")
+	pm.roadblock = null
+	check(traffic.is_spawn_free(50.0, car), "the lane reopens immediately after the chase")
+	car.free()
+	block.free()
+	pm.free()
+	track.free()
+	traffic.free()
+
+
 func test_lanes_count_and_clearance() -> void:
 	var city: CityBuilder = await _load_city()
 	var racer: ArcadeCar = _make_car(0.95, 1)
@@ -118,8 +259,8 @@ func test_push_on_contact_and_follow() -> void:
 	driver.enabled = false
 	# A parked-speed lead car in the lane with a race car rolling up from behind: the lead keeps a gap and lights its brakes.
 	var s0: float = 600.0
+	c.cruise = 6.0  # place() initializes the actual velocity from cruise.
 	c.place(city, s0)
-	c.cruise = 6.0
 	var rp: Vector3 = city.get_point_at(s0 - 14.0)
 	var t0: Vector3 = city.get_tangent_at(s0 - 14.0)
 	racer.reset_to(Transform3D(Basis.looking_at(t0, Vector3.UP), rp + Vector3(-t0.z, 0.0, t0.x) * c.lat + Vector3.UP * 0.47))
@@ -188,6 +329,71 @@ func test_rival_steers_around_slow_traffic() -> void:
 
 func test_rival_leaves_parked_traffic() -> void:
 	await _rival_meets_traffic(8.0, 0.0, 0.0, 900, "rival_standstill", false)
+
+
+## A traffic car pinned against something while it is free to drive (the Dolapdere hairpin kerb: 0.1 m/s for the rest of
+## the race, the field queued behind it) is respawned like a lost car instead of blocking the street.
+func test_wedged_traffic_respawns() -> void:
+	var city: CityBuilder = await _load_city()
+	var racer: ArcadeCar = _make_car(0.95, 1)
+	var cars: Array[ArcadeCar] = [racer]
+	var traffic := TrafficSystem.new()
+	traffic.count_override = 1
+	traffic.oncoming_fraction = 0.0
+	city.add_child(traffic)
+	traffic.setup(city, racer, cars)
+	await frames(TrafficSystem.WARMUP_TICKS + 2)
+	var c: TrafficCar = traffic.cars[0]
+	var s0: float = 600.0
+	c.place(city, s0)
+	var t0: Vector3 = city.get_tangent_at(s0)
+	var block := StaticBody3D.new()  # a wall across its lane, 4 m ahead
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(6.0, 3.0, 0.5)
+	shape.shape = box
+	block.add_child(shape)
+	add(block)
+	block.global_transform = Transform3D(Basis.looking_at(t0, Vector3.UP), c.global_position + t0 * 4.0 + Vector3.UP * 0.5)
+	var r0: int = traffic.respawns
+	var moved_tick: int = -1
+	for i: int in roundi((TrafficSystem.LOST_TIME_S + 3.0) * HZ):
+		await frames(1)
+		if traffic.respawns > r0:
+			moved_tick = i
+			break
+	metric("wedged_respawn_s", snappedf(float(moved_tick) / HZ, 0.01))
+	check(moved_tick >= 0, "a traffic car wedged on a wall was never respawned")
+	check(c.global_position.distance_to(block.global_position) > 20.0, "the respawned car is still at the wall")
+	await cleanup([traffic, racer, block, city] as Array[Node])
+
+
+func test_head_on_blocked_traffic_respawns() -> void:
+	var city: CityBuilder = await _load_city()
+	var racer: ArcadeCar = _make_car(0.95, 1)
+	var cars: Array[ArcadeCar] = [racer]
+	var traffic := TrafficSystem.new()
+	traffic.count_override = 1
+	traffic.oncoming_fraction = 1.0
+	city.add_child(traffic)
+	traffic.setup(city, racer, cars)
+	await frames(TrafficSystem.WARMUP_TICKS + 2)
+	var c: TrafficCar = traffic.cars[0]
+	c.dir = -1
+	c.place(city, 600.0)
+	var t0: Vector3 = city.get_tangent_at(600.0)
+	racer.freeze = true  # a stopped race car in its lane, facing it: neither would ever move off
+	racer.global_transform = Transform3D(Basis.looking_at(-t0, Vector3.UP), c.global_position - t0 * 12.0 + Vector3.UP * 0.5)
+	var r0: int = traffic.respawns
+	var moved_tick: int = -1
+	for i: int in roundi((TrafficSystem.LOST_TIME_S + 4.0) * HZ):
+		await frames(1)
+		if traffic.respawns > r0:
+			moved_tick = i
+			break
+	metric("head_on_respawn_s", snappedf(float(moved_tick) / HZ, 0.01))
+	check(moved_tick >= 0, "oncoming traffic held by a stopped race car was never respawned")
+	await cleanup([traffic, racer, city] as Array[Node])
 
 
 func test_five_ai_race_with_traffic_finishes() -> void:
@@ -262,3 +468,12 @@ func test_pool_models_have_lods_and_length() -> void:
 			check((m["tail"] as ArrayMesh).get_surface_count() >= 1, "model %d LOD%d has no tail lamp surface" % [model, i])
 		var box: AABB = TrafficModels.lod(1, model)["aabb"]
 		check_range(box.size.z, 3.8, 6.0, "model %d length" % model)
+
+
+func test_traffic_brake_lights_while_queued() -> void:
+	check(TrafficCar.brake_lights_for(12.0, 10.0, false), "braking switches lamps on")
+	check(TrafficCar.brake_lights_for(10.6, 10.0, true), "small gap adjustments do not flash the lamps")
+	check(not TrafficCar.brake_lights_for(10.6, 10.0, false), "coasting keeps the lamps off")
+	check(TrafficCar.brake_lights_for(0.0, 0.0, true), "stopped traffic keeps the brake pedal down")
+	check(TrafficCar.brake_lights_for(0.0, 0.2, true), "creep noise at a stop does not flash")
+	check(not TrafficCar.brake_lights_for(0.0, 4.0, true), "pulling away releases the pedal")

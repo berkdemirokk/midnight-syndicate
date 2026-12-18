@@ -25,7 +25,10 @@ const LOD2_MAX: int = 7000
 ## The engine material contract (prepare_vehicle.py KNOWN): a hero may use no other name at LOD0.
 const ENGINE_MATERIALS: PackedStringArray = [
 	"M_Paint", "M_Glass", "M_Lens", "M_LightFront", "M_LightRear", "M_Carbon", "M_Rim", "M_Tire",
-	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood",
+	"M_BrakeDisc", "M_Caliper", "M_Trim", "M_Chrome", "M_Interior", "M_Plate", "M_Wood", "M_ReverseLamp",
+	# Not in the asset files: CarMaterials._carve splits these out of M_Trim when the car is dressed (CarMaterials.KNOWN, d5f5d4ebf)
+	"M_TrimTail", "M_TrimTip", "M_Grille", "M_ChromeSteel",
+	"KageroSlat",  # KageroDetails: the Kagero's intake slats and diffuser fins, one extra mesh at LOD0 and LOD1 (d5f5d4ebf)
 ]
 ## Cars whose source carries carbon parts: their LOD0 keeps a carbon surface instead of folding it into trim.
 ## The Revenant's Goblin source has no carbon parts (split.json maps none), so it is not listed.

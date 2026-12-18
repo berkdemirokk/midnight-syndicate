@@ -9,6 +9,8 @@ const MSG_REJECT: String = "reject"
 const MSG_LOBBY: String = "lobby"
 const MSG_READY: String = "ready"
 const MSG_START: String = "start"
+const MSG_ON_GRID: String = "on_grid"
+const MSG_COUNTDOWN: String = "countdown"
 const MSG_STATE: String = "state"
 const MSG_SNAP: String = "snap"
 const MSG_PEER_LEFT: String = "peer_left"
@@ -91,6 +93,11 @@ static func vec_finite(v: Vector3) -> bool:
 
 static func xf_finite(xf: Transform3D) -> bool:
 	return vec_finite(xf.origin) and vec_finite(xf.basis.x) and vec_finite(xf.basis.y) and vec_finite(xf.basis.z)
+
+
+## Cosmetic and optional so older peers still drive. Ignore invalid pedal samples.
+static func brake_input(value: Variant) -> float:
+	return clampf(value, 0.0, 1.0) if value is float and is_finite(value) else 0.0
 
 
 ## Car state as sent by a client: sequence number, world transform, velocity (m/s), steer (-1..1).

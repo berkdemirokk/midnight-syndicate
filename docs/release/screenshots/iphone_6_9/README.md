@@ -1,3 +1,5 @@
+> OUTDATED (2026-12-14): these frames were captured before the rename of 2026-12-08 and must not be uploaded. See ../README.md.
+
 # iPhone App Store screenshots (landscape, RGB PNG, no alpha)
 
 Four sets, nine frames each. Frames 01-04 and 06 captured 2026-12-01 on build head 424442c9 (release candidate: merged lanes A cars/garage, B city architecture, D finish/perf); 08 unchanged from the round 4 pass (re-shot after the lane A fix stage: own vector Istanbul backdrop); 05_garage, 07_career and 09_results re-captured 2026-12-01 on head c80f4566 plus the garage fix commit (the commit that carries this README line: garage panorama turn and Tenko R livery stripes) with the commands below. Raw captures and logs: evidence/screens/rc_424442c9/store_raw/. From the capture harness (TR and EN; dev PC, RTX 5060 Ti; not an iPhone render),

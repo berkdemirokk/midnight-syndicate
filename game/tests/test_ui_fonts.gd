@@ -24,3 +24,16 @@ func test_ui_weights_differ() -> void:
 	var body: float = MSTheme.font("body").get_string_size("YARIŞ 286", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var bold: float = MSTheme.font("bold").get_string_size("YARIŞ 286", HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	check(bold > body, "bold (%.1f px) is not wider than body (%.1f px): the variable weight is not applied" % [bold, body])
+
+
+func test_title_face_leans_right_and_keeps_its_baseline() -> void:
+	var m: Transform2D = (MSTheme.font("slant") as FontVariation).variation_transform
+	check(m.x.y > 0.1, "the title face does not lean (x axis %s)" % m.x)
+	check(is_zero_approx(m.y.x), "the title face is sheared upwards (y axis %s): letters step down" % m.y)
+
+
+func test_primary_button_focus_frame_follows_the_slant() -> void:
+	var th: Theme = MSTheme.build()
+	var bar: StyleBoxFlat = th.get_stylebox("normal", "PrimaryButton") as StyleBoxFlat
+	var frame: StyleBoxFlat = th.get_stylebox("focus", "PrimaryButton") as StyleBoxFlat
+	check(frame.skew == bar.skew, "focus frame skew %s, button skew %s" % [frame.skew, bar.skew])

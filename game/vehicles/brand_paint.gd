@@ -17,6 +17,22 @@ static func maker_paint(car_id: String, fallback: Color) -> Color:
 	return CarBrands.paint(car_id, fallback)
 
 
+## Paints for a rival whose own would pass for another car's on the grid: pearl, sapphire, yellow, olive, gunmetal, teal.
+const SPARE: Array[Color] = [Color(0.92, 0.92, 0.90), Color(0.10, 0.30, 0.68), Color(0.98, 0.78, 0.10), Color(0.26, 0.44, 0.10), Color(0.17, 0.18, 0.20), Color(0.02, 0.75, 0.71)]
+const ALIKE: float = 0.25  ## distance in the paint values below which two cars read as one colour from behind
+
+
+## paint when no car on the grid wears one like it yet, else the first spare colour that stands apart: the red Kagero
+## chased a brick-red Wildfire in its first races and the player lost their own car in the pack.
+static func apart(paint: Color, taken: Array[Color]) -> Color:
+	var choices: Array[Color] = [paint]
+	choices.append_array(SPARE)
+	for c: Color in choices:
+		if taken.all(func(t: Color) -> bool: return Vector3(c.r - t.r, c.g - t.g, c.b - t.b).length() >= ALIKE):
+			return c
+	return paint
+
+
 ## Maker caliper colour on the car's brake calipers (a car node with CarLod children); no-op without a maker.
 static func apply_caliper(car: Node, car_id: String) -> void:
 	var b: Dictionary = CarBrands.brand(car_id)

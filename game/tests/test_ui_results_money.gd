@@ -28,6 +28,20 @@ func test_money_mark_follows_the_language_and_the_amount_does_not() -> void:
 	Settings.language = before
 
 
+func test_goal_prioritizes_affordable_unlock_and_shows_real_shortfall() -> void:
+	var owned: Array = GameState.profile["owned_cars"]
+	GameState.profile["owned_cars"] = ["noctra_sable", "arden_havoc"]
+	var fresh := ResultsScreen.next_goal(1199, 39500, 1200, 40000)
+	var shortfall := ResultsScreen.next_goal(1199, 39500, 1200, 39900)
+	var funded := ResultsScreen.next_goal(1200, 39900, 1200, 40000)
+	GameState.profile["owned_cars"] = owned
+	check(fresh.get("kind") == "new" and fresh.get("car") == "noctra_azure", "at 1200 REP Windmere is attainable")
+	check(shortfall.get("kind") == "next" and shortfall.get("car") == "noctra_azure", "REP alone does not make a car purchasable")
+	var expected: String = I18n.t("results.goal_next_cash") % [CarBrands.model_name("noctra_azure"), RaceHUD.money(40000), RaceHUD.money(100)]
+	check(shortfall.get("text") == expected, "the garage goal shows the actual 100 cash still needed")
+	check(funded.get("kind") == "new" and funded.get("car") == "noctra_azure", "crossing the cash threshold alone also announces a purchasable car")
+
+
 func test_phone_font_floor_is_11_pt_and_desktop_is_unchanged() -> void:
 	var was: bool = MSTheme.phone
 	MSTheme.set_phone(true)
@@ -38,7 +52,8 @@ func test_phone_font_floor_is_11_pt_and_desktop_is_unchanged() -> void:
 	MSTheme.set_phone(was)
 
 
-func test_new_best_tag_sits_on_caption_row_clear_of_rep_value() -> void:
+## NEW BEST hangs under the stars beside the place (2026-12-11 results pass): clear of the place digits and above REP.
+func test_new_best_tag_sits_under_the_stars_clear_of_rep_value() -> void:
 	var screen: ResultsScreen = (load(RESULTS) as PackedScene).instantiate() as ResultsScreen
 	add(screen)
 	await frames(2)
@@ -46,10 +61,12 @@ func test_new_best_tag_sits_on_caption_row_clear_of_rep_value() -> void:
 	await frames(2)
 	var tag: HudText = screen.get("_best_tag")
 	var rep: HudText = screen.get("_rep_val")
-	var caption: HudText = screen.get("_rep_caption")
+	var hero: HudText = screen.get("_hero_pos")
+	var panel: Rect2 = screen.call("_local_rect", screen.get("_reward_slot"))
 	check(tag.text == I18n.t("results.new_best"), "NEW BEST shown")
-	check(tag.pos.y + tag.height() <= rep.pos.y + 0.5, "NEW BEST ends above the REP value (no overlap with the stars row)")
-	check(tag.pos.x >= caption.pos.x + caption.width(), "NEW BEST sits right of the REP caption")
+	check(tag.pos.y + tag.height() <= rep.pos.y + 0.5, "NEW BEST ends above the REP value")
+	check(tag.pos.x >= hero.pos.x + hero.width() or tag.pos.y >= hero.pos.y + hero.height(), "NEW BEST is clear of the place digits")
+	check(tag.pos.x + tag.width() <= panel.end.x + 1.0, "NEW BEST ends inside the hero panel")
 	cleanup([screen])
 	await frames(2)
 
@@ -59,7 +76,7 @@ func test_standalone_results_keeps_backdrop_and_race_flag_is_off() -> void:
 	add(screen)
 	await frames(2)
 	check(screen.get("_over_race") == false, "standalone results is not over a race")
-	check(is_equal_approx(screen.get("_dim_alpha"), 0.84), "standalone dim keeps the full 0.84")
+	check(is_equal_approx(ResultsScreen.DIM_A, 0.84), "standalone dim keeps the full 0.84")
 	var has_backdrop: bool = false
 	for ch: Node in screen.get_children():
 		has_backdrop = has_backdrop or ch is MenuBackdrop

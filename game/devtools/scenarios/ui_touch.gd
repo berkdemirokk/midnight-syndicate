@@ -58,7 +58,7 @@ func _build() -> Object:
 	race.rivals.append(car)
 	race.fake_progress[car.get_instance_id()] = PLAYER_PROGRESS
 	var track: Node3D = (load(MOCK_TRACK) as Script).new()
-	hud.bind(car, race, track)
+	race.bind_preview(hud, car, track)
 	car.speed_kmh = SPEED_KMH
 	car.gear = GEAR
 	car.nitro_amount = NITRO_AMOUNT
@@ -72,6 +72,7 @@ func _touch() -> TouchControls:
 	touch.force_visible = true
 	touch.visible = true
 	touch._on_viewport_resized()
+	touch.set_nitro(0.6, false, 0.15)  # no driver here: the HUD mock's tank
 	return touch
 
 

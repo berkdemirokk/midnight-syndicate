@@ -1,34 +1,49 @@
 class_name YildirimStreetLife
 extends Node3D
 ## Yildirim only: people on the pavement in front of the shops (the bakkal, the barber, the pide salonu) so the first
-## career district reads as a lived-in neighbourhood and not an empty set. Licensed CC BY figures of the crowd kit
-## (assets/world/kits/crowd, credited in ui/credits_third_party.txt), static, in groups of one to three by a shop
-## sign, between the facade and the kerb. One MultiMesh per figure, chunk and LOD; Low draws them nearer.
+## career district reads as a lived-in neighbourhood and not an empty set. Photo cards (the Taksim crowd's shader and
+## atlas, as the dressing's people), in groups of one to three by a shop sign, between the facade and the kerb. One
+## MultiMesh per chunk; Low draws them nearer. Until 2026-12-14 they were faceless low-poly figures.
 ## Child of the track (CityBuilder): it places on its first physics frame, after the track built its colliders.
 
 const LAYOUT_KEY: String = "layout_path"
-const CROWD_DIR: String = "res://assets/world/kits/crowd/"
-const FIGURE_SHADER: Shader = preload("res://shaders/crowd_figure.gdshader")
-const FIGURE_IDS: PackedStringArray = ["hoodie", "summer_dress", "shorts_cap", "denim_jacket", "flannel", "puffer", "backpack", "tracksuit"]
+const CARD_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_crowd.gdshader")
+const CARD_ATLAS: Texture2D = preload("res://assets/world/istanbul_taksim/crowd/taksim_crowd_atlas.png")
 const WORLD_MASK: int = 1  ## buildings, road and sidewalk colliders
 const GROUP_STEP_M: float = 24.0  ## at most one group per 24 m of lap (signs are closer than that)
 const FROM_FACADE_M: Array[float] = [1.1, 1.6, 2.1]  ## out from the sign towards the kerb
 const BODY_M: float = 0.32
 const CHUNK_M: float = 120.0
-const IDS_PER_CHUNK: int = 3  ## draw budget: three figure models per chunk
-## [lod0 end, lod1 end] in metres: High/Medium, Low.
-const RANGE_M: Array[float] = [25.0, 140.0]  # lod0 was 40: High day budget with cars beside the camera
-const RANGE_LOW_M: Array[float] = [22.0, 70.0]
+const RANGE_M: float = 140.0
+const RANGE_LOW_M: float = 70.0
 const PLANTER: String = "res://assets/world/kits/props/prop_planter_shrub.glb"  ## kit prop, one beside the door of every second group
 const PLANTER_RANGE_M: float = 60.0
 ## Laundry lines across the street between facing facades, as in the apartment streets of Bayrampasa: one every
-## LINE_STEP_M where both facades stand within LINE_SPAN_M, 7-12 m up (well above any car), a few garments on each.
-const LINE_STEP_M: float = 55.0
+## LINE_STEP_M where both facades stand within LINE_SPAN_M, 6.5-10.5 m up (well above any car), a few garments on each;
+## on some spans a second line one storey higher (concept 07: the street is criss-crossed, not one line per block).
+## Districts-art pass 2026-12-10: every 55 m at 7-12 m read as nothing in the Low night frames (one line in view, dark
+## cloth, culled 90 m from its chunk's centre); now denser, a storey lower, lit by the windows after dark.
+const LINE_STEP_M: float = 26.0
 const LINE_SPAN_M: Array[float] = [11.0, 26.0]
-const LINE_H_M: Array[float] = [7.0, 12.0]
-const LINE_RANGE_M: float = 160.0
-const LINE_RANGE_LOW_M: float = 90.0
-const CLOTH_COLOURS: Array[Color] = [Color(0.92, 0.91, 0.88), Color(0.85, 0.86, 0.9), Color(0.2, 0.32, 0.55), Color(0.62, 0.16, 0.14),
+const LINE_H_M: Array[float] = [6.5, 10.5]
+const LINE_STACK_CHANCE: float = 0.45  ## a second line STACK_M above
+const LINE_STACK_M: float = 2.9
+const LINE_RANGE_M: float = 170.0
+const LINE_RANGE_LOW_M: float = 100.0  ## from the 120 m chunk's centre (140 put Low car-beside at 234k prims, lead review PR 28)
+## window and lamp light on the cloth after dark (emission = cloth colour x this): the lines hang between lamp pools
+const LINE_GLOW: Dictionary = {"day": 0.0, "sunset": 0.12, "night": 0.3}
+const LINE_SHADER_CODE: String = """shader_type spatial;
+render_mode cull_disabled;
+uniform float glow = 0.0;
+void fragment() {
+	ALBEDO = COLOR.rgb;
+	ROUGHNESS = 0.95;
+	EMISSION = COLOR.rgb * glow;
+}
+"""
+## sRGB design colours, converted to the linear vertex colour where the garments are built (round 5, R4-CIT-02 / V4-LIG-03: read as linear, 0.92 was
+## a near-white card in the sun and under the lamps; the pale ones are 0.78 / 0.7 now).
+const CLOTH_COLOURS: Array[Color] = [Color(0.78, 0.77, 0.74), Color(0.7, 0.72, 0.78), Color(0.2, 0.32, 0.55), Color(0.62, 0.16, 0.14),
 	Color(0.86, 0.68, 0.22), Color(0.3, 0.45, 0.32), Color(0.55, 0.52, 0.48), Color(0.78, 0.52, 0.58), Color(0.15, 0.15, 0.17)]
 
 var placements: Array[Dictionary] = []
@@ -39,14 +54,22 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _physics_process(_delta: float) -> void:
+	if CityBuilder.build_pending(self):  # a spread build is still adding the colliders this reads
+		return
 	if _done:
 		return
 	_done = true
 	set_physics_process(false)
+	await _go()
+	CityBuilder.helper_end(self)  # the grid waits for this (CityBuilder.helpers_idle)
+
+
+func _go() -> void:
 	var track: Track = get_parent() as Track
 	if track == null or track.length <= 0.0:
 		return
 	_place(track)
+	await CityBuilder.helper_pause_physics(self)  # a spread load gives the frame back here, a plain one stays in one piece
 	_build(track)
 
 
@@ -122,6 +145,16 @@ func _place_lines(track: Track) -> void:
 		if hits.size() == 2 and hits[0].distance_to(hits[1]) >= LINE_SPAN_M[0]:
 			var skew: Vector3 = t.normalized() * _rng.randf_range(-2.0, 2.0)  # strung a little across, not square to the street
 			lines.append({"a": hits[0] + skew, "b": hits[1] - skew, "chunk": int(s / CHUNK_M)})
+			if _rng.randf() < LINE_STACK_CHANCE and Settings.get_preset_id() != "low":  # Low: one line a span (prim budget)
+				var up: Vector3 = Vector3.UP * LINE_STACK_M
+				var o2: Vector3 = o + up
+				var hits2: Array[Vector3] = []
+				for side2: float in [1.0, -1.0]:
+					var hit2: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(o2, o2 + right * side2 * LINE_SPAN_M[1], WORLD_MASK))
+					if not hit2.is_empty():
+						hits2.append((hit2["position"] as Vector3) - right * side2 * 0.15)
+				if hits2.size() == 2 and hits2[0].distance_to(hits2[1]) >= LINE_SPAN_M[0]:
+					lines.append({"a": hits2[0] - skew * 0.5, "b": hits2[1] + skew * 0.5, "chunk": int(s / CHUNK_M)})
 			s += LINE_STEP_M * _rng.randf_range(0.7, 1.3)
 		else:
 			s += 12.0
@@ -153,30 +186,28 @@ func _clear(pos: Vector3) -> bool:
 
 
 func _build(track: Track) -> void:
-	var ranges: Array[float] = RANGE_LOW_M if Settings.get_preset_id() == "low" else RANGE_M
-	var night: bool = String(track.get("time_of_day")) != "day"
+	var look: Array = YildirimDressing.CROWD_TOD.get(String(track.get("time_of_day")), YildirimDressing.CROWD_TOD["night"])  # as the people at the terraces
 	var mat := ShaderMaterial.new()
-	mat.shader = FIGURE_SHADER
-	mat.set_shader_parameter("tone", Vector3(0.9, 0.88, 0.85) if night else Vector3.ONE)
-	mat.set_shader_parameter("fill", 0.06 if night else 0.0)  # clothes stay readable between lamp pools
-	var groups: Dictionary = {}  # "chunk|figure" -> transforms
+	mat.shader = CARD_SHADER
+	mat.set_shader_parameter("atlas", CARD_ATLAS)
+	mat.set_shader_parameter("tone", look[0])
+	mat.set_shader_parameter("fill", float(look[1]))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.material = mat
+	var chunks: Dictionary = {}  # chunk -> [transforms, card data]
 	var inv: Transform3D = global_transform.affine_inverse()
 	for p: Dictionary in placements:
 		var chunk: int = int(p["chunk"])
-		var fig: int = (chunk * IDS_PER_CHUNK + _rng.randi_range(0, IDS_PER_CHUNK - 1)) % FIGURE_IDS.size()
-		var key: String = "%d|%d" % [chunk, fig]
-		if not groups.has(key):
-			groups[key] = []
-		var b: Basis = Basis.looking_at(p["face"], Vector3.UP).scaled(Vector3.ONE * float(p["scale"]))
-		(groups[key] as Array).append(inv * Transform3D(b, p["pos"]))
-	var meshes: Dictionary = {}
-	for key: String in groups:
-		var fig_id: String = FIGURE_IDS[int(key.split("|")[1])]
-		for lod: int in 2:
-			var path: String = "%scrowd_%s_lod%d.glb" % [CROWD_DIR, fig_id, lod]
-			if not meshes.has(path):
-				meshes[path] = _mesh(path, mat)
-			_add("people_%s_lod%d" % [key.replace("|", "_"), lod], meshes[path], groups[key], 0.0 if lod == 0 else ranges[0], ranges[lod])
+		if not chunks.has(chunk):
+			chunks[chunk] = [[], []]
+		var b: Basis = Basis.looking_at(-(p["face"] as Vector3), Vector3.UP)  # the card's front is +Z
+		(chunks[chunk][0] as Array).append(inv * Transform3D(b, p["pos"]))
+		(chunks[chunk][1] as Array).append(Color(0.0, float(p["scale"]), _rng.randf(), 0.0))
+	for chunk: int in chunks:
+		_add("people_%d" % chunk, quad, chunks[chunk][0], 0.0, RANGE_LOW_M if Settings.get_preset_id() == "low" else RANGE_M, chunks[chunk][1])
+	_clear_seated.call_deferred(track)
+	GalataDistrict._lower_barriers(track)  # the 0.55 m wall along the pavement drawn at kerb height, as in Galata
 	if not planters.is_empty() and ResourceLoader.exists(PLANTER):
 		var pm: Mesh = _mesh_keep(PLANTER)
 		var by_chunk: Dictionary = {}
@@ -187,20 +218,21 @@ func _build(track: Track) -> void:
 			(by_chunk[ck] as Array).append(inv * xf)
 		for ck: int in by_chunk:
 			_add("planters_%d" % ck, pm, by_chunk[ck], 0.0, PLANTER_RANGE_M)
-	_build_lines(inv, LINE_RANGE_LOW_M if Settings.get_preset_id() == "low" else LINE_RANGE_M)
+	_build_lines(inv, LINE_RANGE_LOW_M if Settings.get_preset_id() == "low" else LINE_RANGE_M, float(LINE_GLOW.get(String(track.get("time_of_day")), 0.3)))
 
 
 ## One mesh per chunk: the cord (a thin ribbon that sags) and the garments pegged to it (cloth quads, both faces).
-func _build_lines(inv: Transform3D, range_m: float) -> void:
+func _build_lines(inv: Transform3D, range_m: float, glow: float = 0.0) -> void:
 	var by_chunk: Dictionary = {}
 	for l: Dictionary in lines:
 		if not by_chunk.has(l["chunk"]):
 			by_chunk[l["chunk"]] = []
 		(by_chunk[l["chunk"]] as Array).append(l)
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.roughness = 0.95
+	var sh := Shader.new()
+	sh.code = LINE_SHADER_CODE
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	mat.set_shader_parameter("glow", glow)
 	for ck: int in by_chunk:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -218,7 +250,7 @@ func _build_lines(inv: Transform3D, range_m: float) -> void:
 			while u < 0.9:
 				var w: float = _rng.randf_range(0.35, 0.85)
 				var hgt: float = _rng.randf_range(0.45, 0.95)
-				var col: Color = CLOTH_COLOURS[_rng.randi_range(0, CLOTH_COLOURS.size() - 1)]
+				var col: Color = CLOTH_COLOURS[_rng.randi_range(0, CLOTH_COLOURS.size() - 1)].srgb_to_linear()
 				var top: Vector3 = pt.call(u)
 				var top2: Vector3 = pt.call(minf(u + w / span, 0.95))
 				_quad(st, top, top2, Vector3.DOWN * hgt + dir.cross(Vector3.UP) * _rng.randf_range(-0.12, 0.12), col)
@@ -251,23 +283,24 @@ static func _mesh_keep(path: String) -> Mesh:
 	return mesh
 
 
-static func _mesh(path: String, mat: Material) -> Mesh:
-	var inst: Node = (load(path) as PackedScene).instantiate()
-	var mi: MeshInstance3D = inst.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var mesh: ArrayMesh = (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
-	inst.free()
-	for i: int in mesh.get_surface_count():
-		mesh.surface_set_material(i, mat)
-	return mesh
+## The dressing's seated cafe guests are four faceless low-poly figures, the nearest thing to the road on the start
+## straight, the same one two and three times at a table row. There are no photographs of seated people, so the tables stay
+## free; the standing photo people beside them keep the terrace alive.
+static func _clear_seated(track: Node) -> void:
+	for n: Node in track.find_children("*seated_*", "MultiMeshInstance3D", true, false):
+		(n as MultiMeshInstance3D).visible = false
 
 
-func _add(node_name: String, mesh: Mesh, xf: Array, begin_m: float, end_m: float) -> void:
+func _add(node_name: String, mesh: Mesh, xf: Array, begin_m: float, end_m: float, data: Array = []) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = not data.is_empty()
 	mm.mesh = mesh
 	mm.instance_count = xf.size()
 	for i: int in xf.size():
 		mm.set_instance_transform(i, xf[i])
+		if mm.use_custom_data:
+			mm.set_instance_custom_data(i, data[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm

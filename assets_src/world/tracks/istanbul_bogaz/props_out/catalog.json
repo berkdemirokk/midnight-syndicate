@@ -11,8 +11,8 @@
         1.0,
         0.254
       ],
-      "tris": 1436,
-      "lod1_tris": 174,
+      "tris": 1948,
+      "lod1_tris": 234,
       "lod1_file": "prop_sign_box_iskele_kahvesi_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -89,8 +89,8 @@
         1.0,
         0.254
       ],
-      "tris": 1236,
-      "lod1_tris": 157,
+      "tris": 1492,
+      "lod1_tris": 187,
       "lod1_file": "prop_sign_box_kandil_lokanta_8m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -128,8 +128,8 @@
         1.0,
         0.254
       ],
-      "tris": 820,
-      "lod1_tris": 107,
+      "tris": 1332,
+      "lod1_tris": 167,
       "lod1_file": "prop_sign_box_mavi_deniz_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -167,9 +167,9 @@
         1.0,
         0.254
       ],
-      "tris": 708,
-      "lod1_tris": null,
-      "lod1_file": null,
+      "tris": 964,
+      "lod1_tris": 129,
+      "lod1_file": "prop_sign_box_nar_evi_4m_lod1.glb",
       "collider_tris": 0,
       "materials": [
         "M_SignBox",
@@ -207,7 +207,7 @@
         1.42
       ],
       "tris": 1208,
-      "lod1_tris": 159,
+      "lod1_tris": 163,
       "lod1_file": "prop_sign_blade_nar_meyhane_lod1.glb",
       "collider_tris": 0,
       "materials": [
@@ -247,8 +247,8 @@
         2.6,
         1.42
       ],
-      "tris": 912,
-      "lod1_tris": 122,
+      "tris": 1168,
+      "lod1_tris": 152,
       "lod1_file": "prop_sign_blade_deniz_kafe_lod1.glb",
       "collider_tris": 0,
       "materials": [

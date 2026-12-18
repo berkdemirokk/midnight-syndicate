@@ -1,0 +1,52 @@
+{
+  "image_size": [
+    1920,
+    1061
+  ],
+  "luma_max": 0.959,
+  "luma_min": 0.0,
+  "name": "arden_bruiser_empty",
+  "perf": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "draw_calls": 25,
+    "draw_calls_min": 25,
+    "driver": "vulkan",
+    "fps": 1365.001,
+    "frame_ms_avg": 0.733,
+    "frame_ms_p95": 0.774,
+    "frame_ms_p99": 0.802,
+    "frames": 60,
+    "objects": 25,
+    "os": "Windows",
+    "primitives": 1662,
+    "renderer": "mobile",
+    "scaling_3d_scale": 1.0,
+    "video_mem_mb": 469.582,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "png": "C:/Users/berk/car race/.claude/worktrees/aaa-int/evidence/screens/car_audit/arden_bruiser_empty.png",
+  "preset": "high",
+  "render": {
+    "adapter": "NVIDIA GeForce RTX 5060 Ti",
+    "adapter_type": "discrete",
+    "anisotropic_filtering": 16,
+    "gallivm_perf": "",
+    "lighting_valid": true,
+    "msaa_3d": 2,
+    "phone_profile": false,
+    "preset": "high",
+    "rendering_method": "mobile",
+    "scaling_3d_scale": 1.0,
+    "screen_space_aa": "off",
+    "showroom": false,
+    "software_renderer": false,
+    "viewport_size": [
+      1920,
+      1061
+    ]
+  },
+  "scenario": "car_audit"
+}

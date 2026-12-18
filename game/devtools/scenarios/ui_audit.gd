@@ -16,16 +16,26 @@ const CARS: Array[String] = ["bosfor_yildirim", "noctra_sable"]
 
 func run() -> void:
 	var lang: String = "tr"
+	var sizes: Array[Vector2i] = [Vector2i(W, H)]
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--lang="):
 			lang = a.trim_prefix("--lang=")
+		elif a.begins_with("--sizes="):  # e.g. --sizes=1334x750,2556x1179: one pass per size, shots get a _<w>x<h> suffix
+			sizes.clear()
+			for w: String in a.trim_prefix("--sizes=").split(","):
+				sizes.append(Vector2i(int(w.get_slice("x", 0)), int(w.get_slice("x", 1))))
+	for sz: Vector2i in sizes:
+		await _pass(sz, lang, sizes.size() > 1 or sz != Vector2i(W, H))
+
+
+func _pass(sz: Vector2i, lang: String, sized_tag: bool) -> void:
 	# --notch: iPhone notch and home bar in landscape (59 pt sides, 21 pt bottom at 3x); shots get a _notch suffix
 	var notch: bool = OS.get_cmdline_user_args().has("--notch")
 	MSTheme.safe_override = NOTCH_SAFE if notch else Vector4.ZERO
 	var saved_language: String = Settings.language
 	Settings.set_language(lang)
 	MSTheme.set_phone(true)
-	cap.set_size(W, H)
+	cap.set_size(sz.x, sz.y)
 	GameState.open_profile(PROFILE)
 	GameState.reset_profile()
 	GameState.profile["cash"] = 250000
@@ -36,7 +46,7 @@ func run() -> void:
 	GameState.record_result("wharf_sprint", 66.4, 1)
 	GameState.record_result("neon_strip_circuit", 135.2, 3)
 	await cap.wait_frames(6)
-	var t: String = "_" + lang + ("_notch" if notch else "")
+	var t: String = "_" + lang + ("_notch" if notch else "") + (("_%dx%d" % [sz.x, sz.y]) if sized_tag else "")
 
 	await cap.load_scene("res://ui/menus/main_menu.tscn")
 	await cap.wait_seconds(3.2)
@@ -69,6 +79,20 @@ func run() -> void:
 		race.race_time += 1.0 / 60.0
 		await cap.wait_frames(1)
 	await cap.shot("ui_hud" + t)
+	var touch: TouchControls = (load("res://vehicles/touch/touch_controls.tscn") as PackedScene).instantiate() as TouchControls
+	tree.root.add_child(touch)
+	touch.force_visible = true
+	touch.visible = true
+	touch._on_viewport_resized()
+	touch.set_nitro(0.6, false, 0.15)  # no driver here: the HUD mock's tank
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("ui_hud_touch" + t)
+	touch.queue_free()
+	var notice: Node = (load("res://ui/save_notice.gd") as Script).new()
+	tree.root.add_child(notice)
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("ui_save_notice" + t)
+	notice.queue_free()
 
 	var pause: PauseMenu = await cap.load_scene("res://ui/menus/pause_menu.tscn") as PauseMenu
 	pause.pause()
@@ -112,6 +136,7 @@ func run() -> void:
 		card.set_progress(0.62)
 		await cap.wait_frames(2)
 		await cap.shot("ui_loading" + t)
+		card.queue_free()  # cap.load_scene does not free a scene Router loaded: it would sit under the next pass's garage and HUD
 
 	# last: the onboarding screen applies its default language (Turkish) when it opens
 	await cap.load_scene("res://ui/menus/onboarding.tscn")
@@ -144,7 +169,7 @@ func _hud() -> Object:
 		var rival := ArcadeCar.new()
 		race.rivals.append(rival)
 		race.fake_progress[rival.get_instance_id()] = p
-	hud.bind(car, race, (load(MOCK_TRACK) as Script).new())
+	race.bind_preview(hud, car, (load(MOCK_TRACK) as Script).new())
 	car.speed_kmh = 187.4
 	car.gear = 4
 	car.rpm_norm = 0.82

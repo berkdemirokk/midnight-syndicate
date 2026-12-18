@@ -15,7 +15,7 @@ const CARD_SHADER: Shader = preload("res://shaders/crowd_card.gdshader")
 const BOARD_ATLAS: String = PHOTO_KIT + "sponsor_boards_atlas.jpg"
 const CARDS_ATLAS: String = PHOTO_KIT + "crowd_cards_atlas.png"
 const BOARD_COUNT: int = 4  ## sponsor boards in the atlas, four per 4 m barrier segment
-const CARD_CELLS: int = 11  ## spectators in the atlas front row; the back row is CARD_CELLS more cells (see the shader)
+const CARD_CELLS: int = 16  ## spectators in the atlas front row; the back row is CARD_CELLS more cells (see the shader)
 const CARD_H_M: float = 1.75  ## a card is one cell: 256 x 512 px, 1.75 m tall, feet on the ground
 const CARD_W_M: float = 0.875
 const FLAG_TEX: String = KIT + "flag_tr.png"
@@ -36,8 +36,8 @@ const CROWD_GAP_M: float = 0.85  ## along the road, +- 0.25 m random per spectat
 const CROWD_ENABLED: bool = true  ## licensed 3D figures (assets/world/kits/crowd), see _build_figures
 const CROWD_GROUP_MIN: int = 5
 const CROWD_GROUP_MAX: int = 12
-const CROWD_STEP_EARLY_M: float = 45.0  ## groups every 45 m before EARLY_END_M (the start line), then every 120 m
-const CROWD_STEP_M: float = 120.0
+const CROWD_STEP_EARLY_M: float = 45.0  ## groups every 45 m before EARLY_END_M (the start line), then every 60 m
+const CROWD_STEP_M: float = 60.0  ## 120 until 2026-12-14: the streets stood empty after the start
 const EARLY_END_M: float = 350.0
 ## The retired 3D figures (assets/world/kits/crowd, 8 low-poly GLBs, 2 LODs each). No longer placed: the photo cards
 ## replaced them. Kept because test_crowd.gd still checks their budget; remove with those tests.
@@ -75,20 +75,38 @@ const TOD: Dictionary = {
 var placements: Array[Dictionary] = []  ## {kind, pos, s, lateral, chunk, face, ...} per piece, for tests and the demo
 var rejected: Dictionary = {}  ## reason ("ground", "roof", "inside") -> spots refused, for the demo and tuning
 var _track: Track = null
+var _chunk_meshes: Dictionary = {}  ## Immutable geometry shared by this race's independently culled chunks.
 var _tod: String = "night"
 ## Low preset: barriers with sponsor boards only (no spectators, flags, cafes), drawn to barrier_range_m.
 ## Without them the Low race read as an empty public road next to the dressed High frame.
 var barriers_only: bool = false
+## When the physical wall is taller than its visual kerb, seat the mesh on the pavement.
+var barrier_pavement_height_m: float = INF
 var barrier_range_m: float = RANGE_BARRIER_M
 ## Low preset on the Bosphorus quay: spectators and flags as well (no cafes), drawn to barrier_range_m. The owner's
 ## Ortakoy reference has people and flags on the quay; without them the Low quay read as empty (scorecard 2026-12-07b).
 var low_life: bool = false
+## Side of the road that looks out over open water (-1 left, +1 right, 0 none). There the barrier row stops outside the
+## start/finish zone, so the quay railing, the promenade lamps and the sea read from the chase camera. On Bogaz the row
+## stood on the far-shore water line and hid the Bosphorus (gap audit 2026-12-09 #8; CPU look frame 2026-12-10).
+var open_side: float = 0.0
+var open_keep_before_m: float = 90.0  ## barriers stay on the open side this far before the start/finish line (the grid)
+var open_keep_after_m: float = 70.0  ## and this far after it
+## Both sides open outside the start/finish zone. On Bogaz the land side is a cafe row and the board wall hid its ground
+## floor (GPU frames 2026-12-10); the road's own stone edge barrier still lines the kerb there.
+var open_both: bool = false
 var _pending: bool = false
+## Spread race load: the placement rays and the node builds give the physics frame back every PACE_US, so the dressing no
+## longer lands as one long tick; the same pieces in the same order (the rng sequence is untouched). False: one piece, as before.
+var spread: bool = false
+const PACE_US: int = 6000
+var _pace_t0: int = 0
 var _rng := RandomNumberGenerator.new()
 
 
 func setup(track_in: Track, time_of_day_id: String) -> void:
 	_track = track_in
+	_chunk_meshes.clear()
 	_tod = time_of_day_id if TOD.has(time_of_day_id) else "night"
 	_pending = true
 
@@ -105,11 +123,21 @@ func kind_counts() -> Dictionary:
 
 
 func _physics_process(_delta: float) -> void:
+	if CityBuilder.build_pending(self):  # a spread build is still adding the colliders this reads
+		return
 	if not _pending:
 		return
 	_pending = false
-	_place()
-	_build_nodes()
+	_pace_t0 = Time.get_ticks_usec()
+	await _place()
+	await _build_nodes()
+
+
+## Gives the next physics frame back once this slice used PACE_US (spread load only).
+func _pace() -> void:
+	if spread and is_inside_tree() and Time.get_ticks_usec() - _pace_t0 > PACE_US:
+		await get_tree().physics_frame
+		_pace_t0 = Time.get_ticks_usec()
 
 
 func _place() -> void:
@@ -117,21 +145,24 @@ func _place() -> void:
 		push_error("EventDressing needs a placed track with a racing line")
 		return
 	_rng.seed = int(_track.length * 1000.0) + 7
-	_place_barriers()
+	await _place_barriers()
 	if barriers_only:
 		if low_life:
-			_place_crowds()
-			_place_flags()
+			await _place_crowds()
+			await _place_flags()
 		return
-	_place_crowds()
-	_place_flags()
-	_place_cafes()
+	await _place_crowds()
+	await _place_flags()
+	await _place_cafes()
 
 
 func _place_barriers() -> void:
 	var s: float = 0.0
 	while s < _track.length:
+		await _pace()
 		for side: float in [-1.0, 1.0]:
+			if (open_both or (open_side != 0.0 and side == open_side)) and not _in_start_zone(s):
+				continue
 			_put_any("barrier_%d" % _rng.randi_range(0, 2), s, side, [BARRIER_LAT_M], {"board": _rng.randi_range(0, BOARD_COUNT - 1)})
 		s += BARRIER_STEP_M
 
@@ -141,11 +172,15 @@ func _place_crowds() -> void:
 		return
 	var s: float = _rng.randf_range(10.0, 30.0)
 	while s < _track.length:
+		await _pace()
 		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
+		if open_side != 0.0 and side == open_side:
+			side = -side  # the open quay keeps its railing view: the photo cards stood cut out against the water (bogaz_shore 2026-12-11)
 		var n: int = _rng.randi_range(CROWD_GROUP_MIN, CROWD_GROUP_MAX)
+		var deal: int = _rng.randi_range(0, CARD_CELLS - 1)
 		for i: int in n:
 			var along: float = s + (float(i) - float(n) * 0.5) * CROWD_GAP_M + _rng.randf_range(-0.25, 0.25)
-			var extra: Dictionary = {"fig": _rng.randi_range(0, CARD_CELLS - 1),
+			var extra: Dictionary = {"fig": (deal + i * 5) % CARD_CELLS,  # 5 is coprime with 16: no one stands twice in a group
 				"yaw": _rng.randf_range(-CROWD_YAW_RAD, CROWD_YAW_RAD), "scale": _rng.randf_range(CROWD_SCALE_MIN, CROWD_SCALE_MAX)}
 			_put_any("crowd", along, side, [CROWD_LAT_M, CROWD_LAT_M + 0.5, CROWD_LAT_M + 1.0, CROWD_LAT_M - 0.4, CROWD_LAT_M + 1.6], extra)
 		var step: float = CROWD_STEP_EARLY_M if s < EARLY_END_M else CROWD_STEP_M
@@ -156,6 +191,7 @@ func _place_flags() -> void:
 	var side: float = 1.0
 	var s: float = 20.0
 	while s < _track.length:
+		await _pace()
 		side = -side
 		_put_any("flag", s, side, [FLAG_LAT_M, FLAG_LAT_M - 0.6, FLAG_LAT_M + 0.8, FLAG_LAT_M + 1.6], {})
 		s += FLAG_STEP_M
@@ -164,9 +200,16 @@ func _place_flags() -> void:
 func _place_cafes() -> void:
 	var s: float = CAFE_OFFSET_M
 	while s < _track.length:
+		await _pace()
 		var side: float = 1.0 if _rng.randf() < 0.5 else -1.0
 		_put_any("cafe", s, side, [CAFE_LAT_M, CAFE_LAT_M - 0.8, CAFE_LAT_M + 1.0, CAFE_LAT_M + 2.0], {})
 		s += CAFE_STEP_M
+
+
+## True inside the start/finish zone, where the open side keeps its barrier row.
+func _in_start_zone(s: float) -> bool:
+	var d: float = fposmod(s - _track.finish_offset_m, _track.length)
+	return d <= open_keep_after_m or d >= _track.length - open_keep_before_m
 
 
 ## Tries the offsets (metres beyond the road half width, on the given side) in order; the first free spot wins.
@@ -265,6 +308,7 @@ func _build_nodes() -> void:
 		groups[key].append(p)
 	var inv: Transform3D = global_transform.affine_inverse()
 	for key: String in groups:
+		await _pace()
 		var parts: PackedStringArray = key.split("|")
 		_build_group(parts[0], int(parts[1]), groups[key], inv)
 
@@ -276,15 +320,20 @@ func _build_group(kind: String, chunk: int, items: Array, inv: Transform3D) -> v
 	if kind.begins_with("barrier"):
 		var boards: Array[Color] = []
 		for p: Dictionary in items:
-			xf.append(Transform3D(_facing(p.face), p.pos))
+			var base: Vector3 = p.pos
+			if is_finite(barrier_pavement_height_m):
+				base.y = minf(base.y, _track.get_point_at(p.s).y + barrier_pavement_height_m)
+			xf.append(Transform3D(_facing(p.face), base))
 			boards.append(Color(float(p.board) / float(BOARD_COUNT), 0.0, 0.0, 1.0))
-		_add(tag, _kit_mesh("event_%s.glb" % kind, [_board_material()]), xf, barrier_range_m, boards)
+		_add(tag, _barrier_mesh(kind), xf, barrier_range_m, boards)
 	elif kind == "crowd":
 		_build_cards(chunk, items)
 	elif kind == "flag":
 		for p: Dictionary in items:
 			xf.append(Transform3D(_facing(p.face), p.pos))
-		_add(tag, _kit_mesh("event_flag.glb", [_pole_material(), _flag_material()]), xf, _range(RANGE_FLAG_M))
+		if not _chunk_meshes.has("flag"):
+			_chunk_meshes["flag"] = _kit_mesh("event_flag.glb", [_pole_material(), _flag_material()])
+		_add(tag, _chunk_meshes["flag"], xf, _range(RANGE_FLAG_M))
 	elif kind == "cafe":
 		_build_cafes(chunk, items, inv, lit)
 
@@ -311,12 +360,18 @@ func _build_cafes(chunk: int, items: Array, inv: Transform3D, lit: bool) -> void
 		for i: int in range(1, run.size()):
 			cable.append(inv * run[i - 1])
 			cable.append(inv * run[i])
-	_add("cafe_awning_c%d" % chunk, _kit_mesh("event_awning.glb", [_awning_material()]), awning, RANGE_CAFE_M)
-	_add("cafe_set_c%d" % chunk, _kit_mesh("event_cafe_set.glb", [_wood_material()]), sets, RANGE_CAFE_M)
+	if not _chunk_meshes.has("awning"):
+		_chunk_meshes["awning"] = _kit_mesh("event_awning.glb", [_awning_material()])
+		_chunk_meshes["set"] = _kit_mesh("event_cafe_set.glb", [_wood_material()])
+	_add("cafe_awning_c%d" % chunk, _chunk_meshes["awning"], awning, RANGE_CAFE_M)
+	_add("cafe_set_c%d" % chunk, _chunk_meshes["set"], sets, RANGE_CAFE_M)
 	if not lit:
 		return
-	_add("cafe_pool_c%d" % chunk, _pool_quad(), pools, RANGE_CAFE_M)
-	_add("cafe_bulb_c%d" % chunk, _bulb_sphere(), bulbs, RANGE_CAFE_M)
+	if not _chunk_meshes.has("pool"):
+		_chunk_meshes["pool"] = _pool_quad()
+		_chunk_meshes["bulb"] = _bulb_sphere()
+	_add("cafe_pool_c%d" % chunk, _chunk_meshes["pool"], pools, RANGE_CAFE_M)
+	_add("cafe_bulb_c%d" % chunk, _chunk_meshes["bulb"], bulbs, RANGE_CAFE_M)
 	if not cable.is_empty():
 		_add_lines("cafe_cable_c%d" % chunk, cable)
 
@@ -426,11 +481,34 @@ func _bulb_sphere() -> Mesh:
 	return s
 
 
+## The kit uses three legacy quarter-height banner rows. The current shader expects
+## a centred 0.25..0.75 band. Map it to 0.5 m on the 0.8 m face for 1 m wide prints.
+func _barrier_mesh(kind: String) -> Mesh:
+	if _chunk_meshes.has(kind):
+		return _chunk_meshes[kind]
+	var kit := _kit_mesh("event_%s.glb" % kind, [])
+	var arrays := kit.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for i in vertices.size():
+		if vertices[i].z > 0.0 and absf(normals[i].z) > 0.9:
+			uv[i].y = 0.9 - vertices[i].y
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _board_material())
+	_chunk_meshes[kind] = mesh
+	return mesh
+
+
 ## Four printed sponsor boards per barrier segment (board_sponsor.gdshader). Two-sided: kit winding is not reliable.
 func _board_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = BOARD_SHADER
 	m.set_shader_parameter("boards", load(BOARD_ATLAS))
+	m.set_shader_parameter("concrete", Vector3(0.44, 0.43, 0.4))  # times the dirty_concrete scan (mean about 0.45): weathered grey near 0.2, not a flat slab
+	m.set_shader_parameter("concrete_tex", load("res://assets/textures/cc0/dirty_concrete/basecolor.jpg"))
 	return m
 
 

@@ -53,12 +53,12 @@ before release (docs/design/VEHICLE_BRANDS.md).
 | 15 | noctra_regent | sport | Ravenholt | Valiance | **Marlowe** | A British surname as a model name: gentlemanly, easy to say in Turkish |
 | 16 | noctra_titan | super | Vexron | Obsidian R9 | **Stahl R9** | German "steel": the hard edge of the range; the R9 trim stays |
 | 17 | noctra_volta | gt | Vexron | Pulse GT-X | **Funke GT-X** | German "spark": the lively GT, keeps the GT-X trim |
-| 18 | kestrel_gtr | gt | Vexron | Apex GT-R | **Kante GT-R** | German "edge": a track GT on the limit |
+| 18 | kestrel_gtr | gt | Vexron | Apex GT-R | **Kante GT** | German "edge": a track GT on the limit |
 | 19 | kestrel_marten | sport | Vexron | Raptor RS | **Falke RS** | German "falcon": the light sport car; drops the Ford clash |
 | 20 | kestrel_revenant | hyper | Aerovane | Phantom | **Vantaro** | Coined Italian sound for the top car: rare, fast and expensive |
 | 21 | bosfor_yildirim | hyper | Aerovane | Valkyr | **Aurelion** | Golden and regal, matches the maker's gold accent |
 | 22 | kestrel_apex | super | Aerovane | Eclipse | **Cassira** | Soft, exotic coined name for the 60 000 car; drops the Mitsubishi clash |
-| 23 | kestrel_vanta | super | Aerovane | Velocity | **Altessa** | "Highness" in feel: the first supercar the player can earn |
+| 23 | kestrel_vanta | super | Aerovane | Velocity | **Lumessa** | "light" in feel (renamed 2026-12-11: Altessa was one letter from a real model): the first supercar the player can earn |
 | 24 | kestrel_strike | super | Aerovane | Raze | **Furore** | Italian "uproar": the loud, angular one |
 | 25 | bosfor_kartal | classic | Nightforge | Raze Mk II | **Arcturus Mk II** | The brightest star of the northern sky: the strongest heritage car |
 | 26 | bosfor_lale | classic | Nightforge | Eclipse Mk I | **Vesper Mk I** | The evening star: an elegant 1950s grand tourer name |

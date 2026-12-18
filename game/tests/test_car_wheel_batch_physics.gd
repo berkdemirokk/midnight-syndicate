@@ -35,3 +35,19 @@ func test_tyres_move_on_physics_tick_only() -> void:
 	batch.call("_physics_process", 1.0 / 60.0)
 	check(_tyre_xforms(batch) != before, "_physics_process did not move the spun tyre")
 	await cleanup([car])
+
+
+## A wheel turns 90 to 160 degrees per tick at 120 to 200 km/h. The fast quality blends two such poses per axis, which
+## pulls the tyre in towards its axle: until 2026-12-14 cars stood on bare rims between two ticks.
+func test_tyres_turn_between_ticks_instead_of_shrinking() -> void:
+	var car: CarLod = (load(SCENE) as PackedScene).instantiate() as CarLod
+	car.set("force_lod0", true)
+	add(car)
+	await frames(2)
+	var batch: Node = car.get_node("LOD0").find_child(CarWheelBatch.BATCH_NAME, true, false)
+	var groups: Array = batch.get("_tyre_groups") if batch != null else []
+	check(not groups.is_empty(), "no batched tyres")
+	for g: Dictionary in groups:
+		var mm: MultiMesh = (g["mm"] as MultiMeshInstance3D).multimesh
+		check(mm.physics_interpolation_quality == MultiMesh.INTERP_QUALITY_HIGH, "%s blends its poses per axis: the tyres shrink at speed" % (g["mm"] as Node).name)
+	await cleanup([car])

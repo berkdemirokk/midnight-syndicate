@@ -6,6 +6,9 @@ extends Node3D
 
 const LOD_NAMES: PackedStringArray = ["LOD0", "LOD1", "LOD2", "LOD3"]
 const PLATE_INTO_TRIM: PackedStringArray = ["noctra_titan", "noctra_regent"]  ## one draw over the 20 budget: their plate quad becomes white trim
+const PLATE_NAME: String = "plate_rear"
+const PLATE_LIFT_M: float = 0.006  ## LOD1's own blank plate lies up to 3.5 mm outside the LOD0 quad
+const PLATE_LIFT_OWN: Dictionary = {"bosfor_vali": 0.016}  ## its LOD1 bumper bulges 12 mm over the plate (the Tenryu R plate now stands proud of its lip at LOD0, see hero_reshape/lynx_plate.py)
 const COL_NAME: String = "col_body"
 const WHEEL_NAMES: PackedStringArray = ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"]
 const BRAKE_NAMES: PackedStringArray = ["brake_FL", "brake_FR", "brake_RL", "brake_RR"]
@@ -49,8 +52,11 @@ func _ready() -> void:
 	for lod: Node3D in _lods:
 		if lod != null:
 			_hide_col_body(lod)
+	if CarBadge.car_id_of(self) == "noctra_sable":
+		preload("res://vehicles/noctra_sable/kagero_rim.gd").fit(self)
 	CarMaterials.apply(self, paint_colour)
 	_batch_lods()
+	_plate_on_lod1()
 	_apply_ranges()
 	if force_lod0:  # garage and menu: the key light's shadow pass drew body, trim and wheels of LOD0 again (about 65k triangles)
 		add_shadow_proxy(1)
@@ -58,6 +64,8 @@ func _ready() -> void:
 	if maker_car != "":
 		CarBadge.attach(self, maker_car)
 		BrandPaint.apply_caliper(self, maker_car)
+		if CarBrands.MODEL_RIM.has(maker_car):
+			CarMaterials.set_rim_color(self, CarBrands.default_rim(maker_car))
 
 
 ## LOD0 and LOD1 draw batching (docs/design/CAR_AUDIT.md): underbody into trim, wheels and brakes into one skinned mesh
@@ -73,11 +81,33 @@ func _batch_lods() -> void:
 			if i < 2:
 				CarDrawMerge.merge_into(_lods[i], "trim", "underbody")
 				if PLATE_INTO_TRIM.has(CarBadge.car_id_of(self)):
-					CarDrawMerge.merge_plate(_lods[i], "trim", "plate_rear")
+					CarDrawMerge.merge_plate(_lods[i], "trim", PLATE_NAME)
 			CarWheelBatch.build(self, _lods[i], i, WHEEL_NAMES, BRAKE_NAMES)
 
 
+## Twenty cars carry only a white patch where LOD1's plate should be, so a rival wore a blank plate from 6 m on. LOD1
+## draws the LOD0 quad too (same mesh, same M_Plate of this car), just outside its own surface: one draw. The
+## PLATE_INTO_TRIM cars print the number with a decal that reaches LOD1 already.
+func _plate_on_lod1() -> void:
+	var id: String = CarBadge.car_id_of(self)
+	if _lods[0] == null or _lods[1] == null or _lods[1].find_child(PLATE_NAME, true, false) != null or PLATE_INTO_TRIM.has(id):
+		return
+	var src: MeshInstance3D = _lods[0].find_child(PLATE_NAME, true, false) as MeshInstance3D
+	if src == null:
+		return
+	var plate: MeshInstance3D = src.duplicate() as MeshInstance3D
+	_lods[1].add_child(plate)
+	plate.transform = _lods[0].global_transform.affine_inverse() * src.global_transform
+	plate.position.z -= float(PLATE_LIFT_OWN.get(id, PLATE_LIFT_M))  # the tail looks along -Z
+
+
 func _process(_delta: float) -> void:
+	refresh()
+
+
+## Picks the LOD for the current camera now. Call it right after another camera is made current: the warm-up's
+## fly-through camera left every car on a far LOD, and the first chase frame drew it (phone grid shot, crumpled hero car).
+func refresh() -> void:
 	var prev: int = _active
 	if _forced_index() >= 0:
 		_active = _forced_index()
@@ -126,7 +156,7 @@ func build_mirror_lod() -> void:
 
 
 ## Shadow of the car from one far LOD only: every mesh stops casting and a copy of that LOD (the SHADOW_CASTERS
-## nodes of it), on the mirror-only layer and shadows-only, casts instead. No camera draws the copy and it has no
+## nodes of it), on the detail layer and shadows-only, casts instead. No camera draws the copy and it has no
 ## visibility range, so it is a plain shadow caster at any distance. source_lod 2 (7k triangles) for the race sun,
 ## 1 for a close-up light (garage): the far LOD's body sits centimetres off LOD0 and would shade it in patches.
 func add_shadow_proxy(source_lod: int = 2) -> void:
@@ -145,7 +175,7 @@ func add_shadow_proxy(source_lod: int = 2) -> void:
 		if not CarMaterials.SHADOW_CASTERS.has(String(mi.name)):
 			mi.queue_free()  # glass, lamps and the like: not worth a draw in the shadow pass
 			continue
-		mi.layers = DETAIL_LAYER_BIT if force_lod0 else MIRROR_LAYER_BIT  # garage and menu cameras leave the mirror layer out
+		mi.layers = DETAIL_LAYER_BIT  # a sun shadow is drawn only from casters on a layer the camera sees; the planar mirror leaves this one out
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		mi.visibility_range_begin = 0.0
 		mi.visibility_range_end = 0.0

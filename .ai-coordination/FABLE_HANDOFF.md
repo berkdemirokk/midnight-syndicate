@@ -1,0 +1,54 @@
+## 13 December 2026 · Production update through 8aa02f5d
+
+Branch production/asta3-2026-12-13 from 96e98e38. This entry supersedes earlier status below. No main or RC changes. No TestFlight upload.
+
+Start at the production branch tip and read ASTA3_REPORT, BLOCKERS and TASK_QUEUE first. Use the corrected traffic reel, not the historical qa5 run. Preserve the regression checks, capture watchdog, input and audio behavior. Review GitHub Actions for that exact revision. No TestFlight without owner approval.
+
+---
+
+## 13 December 2026 · ASTA 3 follow-up
+
+Base 96e98e38. Runtime changes through 85442ec7 passed CI, Blender, Career Bot and both builds. GitHub branch production/asta3-2026-12-13 now points to 23f206e5 with the warm-up capture fix. Ten day/night views verified in docs/art/review/asta3/Ortakoy.jpg. Local 500c1415 drains audio before the test and capture runners quit. Three 46-test runs passed without audio leak diagnostics. No changes to player driving or audio mixing. TestFlight disabled. The original Chrome coordination tab was unavailable at follow-up.
+
+Desktop RTX 5060 Ti High, Vulkan Mobile, verbose logging. Five seconds after GO, 60 settle frames, 250 ms RSS samples, unchanged 6 GiB watchdog. GPU-5s.csv contains all 20 loads. The two processes started at different stages of the shutdown fix. These numbers do not establish a RAM improvement vs the previous RC.
+- Mixed, eight tracks across ten loads before audio fix. Peak RSS 3693.3 MiB, 60.01 FPS, maximum race p95/p99 17.147/17.807 ms, final freed video 594.7 MiB. Exit reported 4 audio objects and 2 resources.
+- City ten times during shutdown fix. Peak RSS 3235.7 MiB, 60.04 FPS, maximum race p95/p99 17.191/17.660 ms. Freed resources 433 to 439, stable across final six, video 599.6 MiB, textures 494.4 MiB.
+- City then Bogaz after fix, no audio objects reported. Both long probes and this follow-up exited 0. Initial two-frame audio release alone failed. Allowing the mixer 150 ms at runner shutdown resolved the reproduced audio diagnostics.
+
+Seven texture RIDs still reported on garage and race shutdown, absent in flat, box, sky, single-car and empty controls. Origin unresolved. Verbose Vulkan logs note missing Steam layer manifests. Physical iPhone not tested. Garage board overlaps remain diagnostic issues. Static road reflections and orange lighting, Kagero sill, Lumessa body and bright Aurelion splitter need review. No release approval.
+
+1. Check all 23f206e5 runs before pushing 500c1415 and handoff. Verify CI, Career Bot and both builds on the new head with upload=false.
+2. Isolate shared garage/race render passes and reflection textures. Repeat both 10-load tests and garage swaps on a real device.
+3. Review HUD overlap and flagship geometry, run sustained driving, audio, pursuit, traffic and multilingual UI checks. Obtain Berk approval before TestFlight.
+
+- [career-bot](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089171449) in_progress
+- [build-windows](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089169085) in_progress
+- [ci](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089167696) in_progress
+- [build-ios (manual, macOS)](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49089166842) success
+
+<!-- prior checkpoint -->
+## ASTA 3 · 2026-12-13 · production/asta3-2026-12-13
+
+Base 96e98e38 (game matches b0a3134a). Integration 85442ec75772d0cbb75a7a62ad19d4f05ad083d2.
+
+4ba17a7d releases wheel mesh pins, samples frame times and applies the selected finish in races. ff2248c8 adds 24 triangles per Aurelion LOD 0–2 for splitter supports. 85442ec7 adjusts the garage camera and lens, Bosphorus wet asphalt and daylight nitro. Blocked free poses 37 → 0. Local tests 37 product, 18 gap, 25 FX passed. Asset validation 1779/0.
+
+No iPhone test. No TestFlight upload. Desktop shutdown reported 7 texture RIDs, plus 4 ObjectDB instances and 2 resources after the mixed series. City freed textures 494.4 → 506.2 MiB on revisit. Initial lens compensation failed 236 collection views. The revised solver passed the targeted sweep. Board diagnostics still list HUD overlaps. No release sign-off.
+
+1. Repeat both 10-load runs on the integrated SHA with --hold=5 and --verbose. Check cross-track exit references and compare City on visits 1 and 9. Trace texture owners and shared menu retention before changing compression.
+2. Exercise garage → race → garage and wheel swaps. Recheck HUD overlaps on modify, upgrades, paint and rims. Review the three flagships on device, especially Kagero sill and Lumessa shoulder and rear lamps. Rebuild Aurelion from Blender and compare against the edited GLBs.
+3. Complete driving, sound, collision, traffic and pursuit review, sustained device profiling and TR/EN/ES/CA checks. Keep TestFlight gated by Berk.
+
+- garage_fixed — == 14 tests, 0 failed ==
+- pregarage — [CAPTURE] scenario=garage_aaa shots=15 errors=0 exit=0
+- postgarage — [CAPTURE] scenario=garage_aaa shots=15 errors=0 exit=0
+- precoast — [CAPTURE] scenario=ortakoy_benchmark shots=5 errors=0 exit=0
+- postcoast — [CAPTURE] scenario=ortakoy_benchmark shots=5 errors=0 exit=0
+- reel — CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+- [build-windows](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032100648) in_progress
+- [ci](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032098058) in_progress
+- [blender-assets](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032097948) in_progress
+- [build-ios (manual, macOS)](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032097643) in_progress
+- [career-bot](https://github.com/berkdemirokk/midnight-syndicate/actions/runs/49032097945) in_progress
+
+<!-- earlier -->

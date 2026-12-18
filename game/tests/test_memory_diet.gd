@@ -8,9 +8,8 @@ const ATLAS_MB_MEASURED: float = 392.5  ## RenderDoc, desktop, reflection_size 2
 const ATLAS_SIZE_MEASURED: float = 256.0
 const ATLAS_COUNT_MEASURED: float = 64.0
 const PROBES_MAX_PER_TRACK: int = 44  ## Dolapdere layout (44 since the three-lane road, 2026-12-08); the atlas must hold every probe, or UPDATE_ONCE probes re-render
-## Lead review 2026-12-07: reflection_count stays at the default 64 (48 needs a look check on the busiest track first),
-## so the phone atlas is size 128 x 64 layers = 98.1 MB estimated. Lower this budget only together with the count.
-const ATLAS_MB_PHONE_MAX: float = 100.0
+## 44 probes in Dolapdere plus four spare layers. Same resolution per reflection.
+const ATLAS_MB_PHONE_MAX: float = 74.0
 const POS_SHADOW_PHONE_LOW_MAX: int = 1024
 ## Owner decision 2026-12-03 (5110e4ec) kept nine near-camera car textures lossless; gap audit row 14 (2026-12-09)
 ## compressed them (tail atlases and tyre face high quality). Same list as tools/texture_diet.py.
@@ -36,6 +35,7 @@ func test_reflection_atlas_fits_the_phone_and_every_probe() -> void:
 	check(phone <= ATLAS_MB_PHONE_MAX, "phone reflection atlas %.1f MB over %.0f MB" % [phone, ATLAS_MB_PHONE_MAX])
 	check(atlas_mb(false) <= ATLAS_MB_MEASURED, "desktop atlas %.1f MB is not above the 392.5 MB RenderDoc measured" % atlas_mb(false))
 	var count: int = _setting("reflections/reflection_atlas/reflection_count", true)
+	check(_setting("reflections/reflection_atlas/reflection_count", false) >= PROBES_MAX_PER_TRACK, "desktop atlas cannot hold the busiest track")
 	check(count >= PROBES_MAX_PER_TRACK, "reflection_count %d holds the %d probes of the largest track" % [count, PROBES_MAX_PER_TRACK])
 
 

@@ -22,7 +22,7 @@ const RAIL_W: float = 0.075
 const RAIL_STEP_M: float = 4.0
 const GROOVE_W: float = 0.04  ## dark flangeway on the gauge side of each head
 const BAND_W: float = 0.024  ## polished running band down the middle of the head
-const BAND_GLOW: Array = [0.0, 0.25, 0.5]  ## band sheen per time of day [day, sunset, night]
+const BAND_GLOW: Array = [0.0, 0.0, 0.25]  ## band sheen per time of day [day, sunset, night]
 const RAIL_LIFT_M: float = 0.012  ## above the road surface (no z-fight with the wet road)
 const WIRE_H_M: float = 5.5  ## contact wire over the road centre (the LOD0/LOD1 bow collector reaches it)
 const WIRE_STAGGER_M: float = 0.2  ## the wire zig-zags this far either side of the track centre, span to span
@@ -30,7 +30,7 @@ const WIRE_W: float = 0.03  ## drawn thickness (crossed ribbons): thinner shimme
 const SPAN_M: float = 30.0  ## a span wire across the street every this far, hung from facade rosettes
 const SPAN_ANCHOR_H_M: float = 7.0  ## rosette height on the facades
 const SPAN_RISE_M: float = 0.45  ## span wire over the contact wire at the hanger
-const BOARD_FONT: Font = preload("res://assets/branding/fonts/Manrope-Bold.ttf")
+const BOARD_FONT := "res://assets/branding/fonts/Manrope-Bold.ttf"
 const ROUTE_TEXT: String = "3   TAKSİM – TÜNEL"  ## place names and our own route number only: no operator mark
 const BOARD_X_M: float = 6.311  ## tram local: the destination board face (build_tram.py HL + 0.11)
 const BOARD_Z_M: float = 2.95  ## tram local height of the board centre
@@ -42,21 +42,23 @@ const ROAD_MASK: int = 1  ## world layer: the road's StaticBody3D (the tram's ow
 const ROAD_CROWN_M: float = 0.07  ## road surface over the centre line at the gauge where no ray hits
 ## per material: albedo, roughness, metallic, emission colour, emission per time of day [day, sunset, night]
 const LOOK: Dictionary = {
-	"M_Tram_Red": [Color(0.5, 0.04, 0.035), 0.42, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
+	## districts-art pass 2026-12-10: the Low night frames read the body maroon-black between the lamp pools; a brighter
+	## enamel red and a faint self-light (lamp spill on gloss) keep the hero red at night, the interior glows stronger
+	"M_Tram_Red": [Color(0.62, 0.05, 0.04), 0.4, 0.0, Color(0.55, 0.05, 0.03), [0.0, 0.08, 0.16]],
 	"M_Tram_RedShade": [Color(0.28, 0.025, 0.02), 0.5, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Cream": [Color(0.86, 0.8, 0.66), 0.4, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Dark": [Color(0.09, 0.09, 0.1), 0.6, 0.2, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Iron_Black": [Color(0.06, 0.06, 0.07), 0.5, 0.6, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Brass": [Color(0.75, 0.56, 0.25), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Tram_Glass": [Color(0.07, 0.1, 0.11, 0.14), 0.04, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
-	"M_Tram_Lamp": [Color(1.0, 0.8, 0.55), 0.5, 0.0, Color(1.0, 0.72, 0.42), [0.4, 2.0, 3.2]],
+	"M_Tram_Lamp": [Color(1.0, 0.8, 0.55), 0.5, 0.0, Color(1.0, 0.72, 0.42), [0.4, 1.4, 1.9]],  ## 3.2 at night blew the destination board out under its lettering (round 4)
 	"M_Tram_Head": [Color(1.0, 0.96, 0.88), 0.2, 0.0, Color(1.0, 0.93, 0.8), [1.0, 5.0, 8.0]],
 	"M_Tram_Tail": [Color(0.9, 0.08, 0.04), 0.3, 0.0, Color(1.0, 0.08, 0.03), [0.6, 2.0, 3.0]],
 	"M_Tram_Wood": [Color(0.36, 0.24, 0.15), 0.55, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	## concept 03: the car glows warm inside after dark, ~2700 K (sRGB 255/169/87); seats catch some of it, the
 	## passengers stay unlit so they read as silhouettes against the walls and ceiling
-	"M_Tram_Interior": [Color(0.85, 0.77, 0.6), 0.7, 0.0, Color(1.0, 0.66, 0.34), [0.0, 0.9, 1.6]],
-	"M_Tram_Seat": [Color(0.32, 0.1, 0.07), 0.6, 0.0, Color(1.0, 0.55, 0.3), [0.0, 0.2, 0.35]],
+	"M_Tram_Interior": [Color(0.85, 0.77, 0.6), 0.7, 0.0, Color(1.0, 0.66, 0.34), [0.0, 1.3, 2.6]],
+	"M_Tram_Seat": [Color(0.32, 0.1, 0.07), 0.6, 0.0, Color(1.0, 0.55, 0.3), [0.0, 0.3, 0.55]],
 	"M_Tram_People": [Color(0.05, 0.045, 0.045), 0.9, 0.0, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 	"M_Rail": [Color(0.55, 0.55, 0.56), 0.3, 0.9, Color(0, 0, 0), [0.0, 0.0, 0.0]],
 }
@@ -70,7 +72,9 @@ var route_boards: int = 0
 
 func _ready() -> void:
 	var p: Node = get_parent()
-	if p != null and not p.is_node_ready():
+	if p is CityBuilder and (p as CityBuilder).spread_build and not (p as CityBuilder).is_built:
+		CityBuilder.after_built(self, _build)
+	elif p != null and not p.is_node_ready():
 		p.ready.connect(_build, CONNECT_ONE_SHOT)
 	else:
 		call_deferred("_build")
@@ -190,7 +194,7 @@ func _material(mat_name: String, ti: int, far: bool = false) -> StandardMaterial
 			m.albedo_color = Color(0.3, 0.2, 0.1, 0.92)
 			m.emission_enabled = true
 			m.emission = Color(1.0, 0.66, 0.34)
-			m.emission_energy_multiplier = 1.4 if ti == 2 else 0.7
+			m.emission_energy_multiplier = 2.2 if ti == 2 else 1.0
 	return m
 
 
@@ -203,7 +207,8 @@ func _road_y(p: Vector3, fallback: float) -> float:
 
 
 ## Two steel rails along the straight at the tram's gauge, readable on Low too (concept 03: two thin bright lines in the
-## setts): per rail a dark flangeway groove on the gauge side, a pale steel head, and down its middle a narrow polished
+## setts): per rail a dark flangeway groove on the gauge side, a dark worn steel head (pale 0.62 until 2026-12-14: it took
+## the blue sky and read as two thick blue pipes), and down its middle a narrow polished
 ## running band that holds a faint sheen after dark (Low has no road mirror to show the rails' reflection). Vertex
 ## colour separates groove and head in one surface; the band is the second. One mesh, two draws.
 func _build_rails(track: Track, ti: int) -> void:
@@ -216,7 +221,7 @@ func _build_rails(track: Track, ti: int) -> void:
 		# strips across the rail: [lateral from the rail centre, width, lift, colour or null for the band]
 		var strips: Array = [
 			[inward * (RAIL_W * 0.5 + GROOVE_W * 0.5), GROOVE_W, RAIL_LIFT_M + 0.006, Color(0.02, 0.02, 0.02), steel],
-			[0.0, RAIL_W, RAIL_LIFT_M + 0.008, Color(0.62, 0.62, 0.64), steel],
+			[0.0, RAIL_W, RAIL_LIFT_M + 0.008, Color(0.12, 0.115, 0.11), steel],
 			[0.0, BAND_W, RAIL_LIFT_M + 0.01, Color(1, 1, 1), band],
 		]
 		for st_def: Array in strips:
@@ -245,15 +250,20 @@ func _build_rails(track: Track, ti: int) -> void:
 	var head := StandardMaterial3D.new()
 	head.resource_name = "M_Rail"
 	head.vertex_color_use_as_albedo = true
-	head.metallic = 0.6
-	head.roughness = 0.22
+	head.metallic_specular = 0.15  # steel that took the sky was a blue pipe by day
+	head.roughness = 0.7
+	if ti == 1:
+		head.albedo_color = Color(1.0, 0.95, 0.86)
 	head.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mesh.surface_set_material(0, head)
 	var shine := StandardMaterial3D.new()
 	shine.resource_name = "M_Rail_Band"
-	shine.albedo_color = Color(0.85, 0.86, 0.88)
-	shine.metallic = 0.3
-	shine.roughness = 0.08
+	shine.albedo_color = Color(0.4, 0.39, 0.37)
+	shine.metallic_specular = 0.3
+	shine.roughness = 0.4
+	if ti == 1:  # the cool sunset fill painted the pale band as a blue line: dark worn steel
+		shine.albedo_color = Color(0.24, 0.225, 0.2)
+		shine.metallic_specular = 0.1
 	shine.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var glow: float = float(BAND_GLOW[ti])
 	if glow > 0.0:
@@ -353,11 +363,12 @@ func _add_route_boards(end_m: float, ti: int) -> void:
 		var l := Label3D.new()
 		l.name = "RouteBoard%d" % int(sgn)
 		l.text = ROUTE_TEXT
-		l.font = BOARD_FONT
+		l.font = load(BOARD_FONT)
 		l.font_size = 64
 		l.pixel_size = 0.0018
 		l.modulate = Color(0.12, 0.06, 0.03) if ti > 0 else Color(0.08, 0.06, 0.05)
-		l.outline_size = 0
+		l.outline_size = 10  # same colour as the letters: a bolder stroke so the place names read at 20 m
+		l.outline_modulate = l.modulate
 		l.shaded = false
 		l.double_sided = false
 		l.no_depth_test = false

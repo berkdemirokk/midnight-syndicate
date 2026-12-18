@@ -29,11 +29,17 @@ const TICK_S: float = 1.0 / 60.0
 const CAM_EVERY: int = 6  ## physics ticks between camera samples (0.1 s)
 const CAM_SECONDS: float = 3.0
 const MIN_GAP_SPEED_MS: float = 8.0  ## gaps in seconds are read against at least this speed
+const FIGHT_FROM_S: float = 6.0  ## fight measure: windows count from this race time
+const FIGHT_M: float = 15.0  ## a rival this close (m) or within FIGHT_S is "in a fight"
+const FIGHT_S: float = 1.0
+const FIGHT_MIN_S: float = 5.0  ## a fight is this long at least
+const PLACE_CHANGE_FROM_S: float = 12.0
 
 var _scene: RaceScene
 var _player_place_changes: Array = []
 var _field_swaps: int = 0
 var _last_places: Dictionary = {}
+var _results: Array = []  ## --full: race_finished results
 var _contacts: Array = []  ## merged hit events: {t, car, other (car name or "wall"), peak_impulse, ticks}
 var _open_contact: Dictionary = {}  ## "car|other" -> index in _contacts of the event still running
 const CONTACT_MERGE_S: float = 0.25  ## hit signals of one pair closer than this are one contact
@@ -46,6 +52,13 @@ const CONTACT_CAR_RANGE_M: float = 3.4  ## another car this close to the hit poi
 const EDGE_RIDE_M: float = 1.2  ## car centre this close to the road edge (about 0.2 m of body to the wall) counts as wall riding
 const EDGE_RIDE_MIN_KMH: float = 30.0
 var _edge_s: Dictionary = {}  ## car -> seconds ridden along the road edge
+var _peak_kmh: Dictionary = {}  ## car -> highest speed of the race (catch-up check: against the spec top speed)
+var _peak_band: Dictionary = {}  ## car -> highest rubber-band factor its driver applied
+var _peak_factor: Dictionary = {}  ## car -> highest skill x rubber band x pack factor of its driver (1.0 = the planned line speed; rivals must not exceed it, except the chase_speed of a leading player)
+var _edge_log: Array = []  ## --edgelog: per-car lane state every EDGE_LOG_S while a car rides the edge or hits a wall
+var _edge_log_on: bool = false
+var _edge_log_next: Dictionary = {}  ## car -> race time of its next log line
+const EDGE_LOG_S: float = 0.25
 
 
 func _ready() -> void:
@@ -69,6 +82,13 @@ func _run() -> void:
 	var last_slot: bool = false
 	var old_pack: bool = false
 	var out_path: String = "evidence/race_start/probe.json"
+	var event_id: String = ""  # --event=<id>: the event's own config (rivals, skills, rubber band, laps, traffic), probe car and autopilot
+	var full: bool = false  # --full: run until the race is finished (cap: laps x 200 s), --seconds is ignored
+	var pai_spec: String = ""  # --pai=name=value,...: AIDriver exports of the player's autopilot only (player profiles)
+	var p_mistake: float = -1.0  # --pmistake=0..1: the player's lapse rate (late brake point and steer wobble, AIDriver._tick_lapse)
+	var ai_rivals_only: bool = false  # --ai-rivals: --ai= leaves the player's autopilot alone
+	var ai_spec: String = ""  # --ai=name=value,...: AIDriver exports set on every driver, the player's autopilot included (A/B of a tunable)
+	var reel: bool = false  # --reel: the gameplay_reel race (one model for the field, civilian traffic on) instead of the mixed, empty-street field
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--track="):
 			track_key = a.trim_prefix("--track=")
@@ -92,20 +112,51 @@ func _run() -> void:
 			last_slot = true
 		elif a == "--oldpack":
 			old_pack = true
+		elif a == "--edgelog":
+			_edge_log_on = true
+		elif a.begins_with("--event="):
+			event_id = a.trim_prefix("--event=")
+		elif a == "--full":
+			full = true
+		elif a.begins_with("--pai="):
+			pai_spec = a.trim_prefix("--pai=")
+		elif a.begins_with("--pmistake="):
+			p_mistake = a.trim_prefix("--pmistake=").to_float()
+		elif a == "--ai-rivals":
+			ai_rivals_only = true
+		elif a == "--reel":
+			reel = true
+		elif a.begins_with("--ai="):
+			ai_spec = a.trim_prefix("--ai=")
 
 		elif a.begins_with("--out="):
 			out_path = a.trim_prefix("--out=")
 	var cfg := RaceConfig.new()
+	if event_id != "":
+		cfg = EventCatalog.config_for(event_id)
+		if cfg == null:
+			push_error("race_start_probe: no event %s" % event_id)
+			get_tree().quit(1)
+			return
+		track_key = event_id
+		tod = cfg.time_of_day
+		opponents = cfg.opponent_count
+	else:
+		if not TRACKS.has(track_key):  # a script error here left Godot running until the wrapper's timeout, with no JSON
+			push_error("race_start_probe: no track %s (known: %s)" % [track_key, ", ".join(TRACKS.keys())])
+			get_tree().quit(1)
+			return
+		cfg.laps = 2
+		cfg.opponent_count = opponents
+		cfg.track_scene = TRACKS[track_key]
+		cfg.time_of_day = tod
+		cfg.rival_mix = not reel
+		cfg.traffic_enabled = reel
 	cfg.use_garage_paint = false
 	cfg.autopilot = true
 	cfg.autopilot_skill = skill
-	cfg.laps = 2
-	cfg.opponent_count = opponents
-	cfg.track_scene = TRACKS[track_key]
-	cfg.car_scene = CAR_SCENE
+	cfg.car_scene = CAR_SCENE  # the starter car, whatever the local save holds
 	cfg.car_spec_path = CAR_SPEC
-	cfg.time_of_day = tod
-	cfg.rival_mix = true
 	if last_slot:
 		cfg.player_grid_slot = -1
 	_scene = (load(RACE) as PackedScene).instantiate() as RaceScene
@@ -123,10 +174,31 @@ func _run() -> void:
 	if legacy and _scene.player_ai != null:
 		_scene.player_ai.grid_hold_m = 150.0
 		_scene.player_ai.pass_held = false
+	if ai_spec != "":
+		var drivers: Array = []
+		for car: ArcadeCar in _scene.cars:
+			if car != _scene.player:
+				drivers.append(car.get_node_or_null("AIDriver"))
+		if not ai_rivals_only:
+			drivers.append(_scene.player_ai)
+		for d in drivers:
+			if d == null:
+				continue
+			for kv: String in ai_spec.split(",", false):
+				var parts: PackedStringArray = kv.split("=")
+				if parts.size() == 2:
+					d.set(parts[0], float(parts[1]))
+	if _scene.player_ai != null:
+		for kv: String in pai_spec.split(",", false):
+			var parts: PackedStringArray = kv.split("=")
+			if parts.size() == 2:
+				_scene.player_ai.set(parts[0], float(parts[1]))
+		if p_mistake >= 0.0:
+			_scene.player_ai._p_mistake = clampf(p_mistake, 0.0, 1.0)
+			_scene.player_ai._lapse_wait = _scene.player_ai.p_lapse_gap_s * (1.0 - 0.5 * _scene.player_ai._p_mistake) * 0.5
 	if nolaunch:
 		_scene.camera.launch_fov_deg = 0.0
 		_scene.camera.launch_kick_back_m = 0.0
-		_scene.camera.launch_trauma = 0.0
 	if nopack or old_pack:
 		for car: ArcadeCar in _scene.cars:
 			var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
@@ -144,6 +216,10 @@ func _run() -> void:
 					d._launch_cap = 1.0
 	var player: ArcadeCar = _scene.player
 	race.position_changed.connect(_on_position_changed)
+	race.race_finished.connect(func(r: Array[Dictionary]) -> void: _results = r)
+	if full:
+		seconds = float(cfg.laps) * 200.0 + 60.0
+	var first_frames: int = 0
 	for st0: Dictionary in race.get_standings():
 		_names[st0["car"]] = str(st0["name"])
 	for c: ArcadeCar in _scene.cars:
@@ -165,9 +241,27 @@ func _run() -> void:
 		if race.race_time >= t_next - 0.0001:
 			samples.append(_sample(race, player, t_next))
 			t_next += SAMPLE_S
+		if full and race.race_time > 0.0 and race.get_position(player) == 1:
+			first_frames += 1
 		await get_tree().physics_frame
 		frames += 1
+		if full and race.state == RaceManager.State.FINISHED:
+			break
 	var summary: Dictionary = _summary(samples, seconds)
+	if full:
+		summary["finished"] = race.state == RaceManager.State.FINISHED
+		summary["seconds_in_first"] = snappedf(first_frames * TICK_S, 0.1)
+		var win_t: float = INF
+		for r: Dictionary in _results:
+			if int(r["position"]) == 1:
+				win_t = float(r["total_time"])
+		for r: Dictionary in _results:
+			if r["is_player"]:
+				summary["final_place"] = int(r["position"])
+				summary["time_s"] = snappedf(float(r["total_time"]), 0.01)
+				summary["gap_to_first_s"] = snappedf(float(r["total_time"]) - win_t, 0.01)
+		summary["field"] = _results.size()
+		summary["event"] = event_id
 	summary["contacts"] = _contact_summary(player)
 	summary["touches"] = _touch_summary(player)
 	summary["ai_quality"] = _ai_quality()
@@ -189,9 +283,15 @@ func _run() -> void:
 		"touches": _touches,
 		"samples": samples,
 	}
-	var abs_path: String = ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
+	if _edge_log_on:
+		report["edge_log"] = _edge_log
+	var abs_path: String = out_path if out_path.is_absolute_path() else ProjectSettings.globalize_path("res://").path_join("../").path_join(out_path).simplify_path()
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
 	var f: FileAccess = FileAccess.open(abs_path, FileAccess.WRITE)
+	if f == null:  # a script error here left the process hanging until the caller's timeout (40 min of a serial GPU queue)
+		push_error("race_start_probe: cannot write %s (%s)" % [abs_path, error_string(FileAccess.get_open_error())])
+		get_tree().quit(1)
+		return
 	f.store_string(JSON.stringify(report, "\t"))
 	f.close()
 	print("RACE_START_PROBE ", JSON.stringify(summary))
@@ -309,13 +409,49 @@ func _on_position_changed(car: ArcadeCar, place: int) -> void:
 ## Wall riding: seconds each car spends at speed with its centre within EDGE_RIDE_M of the road edge.
 func _track_edges() -> void:
 	for car: ArcadeCar in _scene.cars:
-		if car.speed_kmh < EDGE_RIDE_MIN_KMH:
-			continue
+		_peak_kmh[car] = maxf(float(_peak_kmh.get(car, 0.0)), car.speed_kmh)
+		var ad: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+		if ad != null:
+			_peak_band[car] = maxf(float(_peak_band.get(car, 1.0)), ad.get_rubber_band())
+			if car != _scene.player:
+				_peak_factor[car] = maxf(float(_peak_factor.get(car, 0.0)), ad.skill * ad.get_rubber_band() * ad.get_pack_factor())
 		var s: float = _scene.track.get_progress(car.global_position)
 		var lat: float = _scene.track.get_lateral_offset(car.global_position, s)
 		var span: Vector2 = _scene.track.get_road_span(s)
-		if minf(lat - span.x, span.y - lat) < EDGE_RIDE_M:
+		var edge: bool = minf(lat - span.x, span.y - lat) < EDGE_RIDE_M
+		if _edge_log_on:
+			_log_edge(car, s, lat, span, edge and car.speed_kmh >= EDGE_RIDE_MIN_KMH)  # every car, so the car beside an edge rider has a trace too
+		if car.speed_kmh < EDGE_RIDE_MIN_KMH:
+			continue
+		if edge:
 			_edge_s[car] = float(_edge_s.get(car, 0.0)) + TICK_S
+
+
+## One diagnostic line of a car's lane state (what its AIDriver aims for and why).
+func _log_edge(car: ArcadeCar, s: float, lat: float, span: Vector2, edge: bool) -> void:
+	var t: float = _scene.race.race_time
+	if t < float(_edge_log_next.get(car, 0.0)):
+		return
+	_edge_log_next[car] = t + EDGE_LOG_S
+	var d: AIDriver = car.get_node_or_null("AIDriver") as AIDriver
+	if d == null:
+		d = _scene.player_ai if car == _scene.player else null
+	var e: Dictionary = {"t": snappedf(t, 0.01), "car": str(_names.get(car, car.name)), "s": snappedf(s, 0.1), "lat": snappedf(lat, 0.01),
+		"span": [snappedf(span.x, 0.01), snappedf(span.y, 0.01)], "kmh": snappedf(car.speed_kmh, 0.1), "curv": snappedf(_scene.track.get_curvature(s), 0.0001), "edge": edge}
+	if d != null:
+		var lim: Vector2 = d._lane_limits(s)
+		var v: float = maxf(car.forward_speed, 0.0)
+		e.merge({"yaw_gain": snappedf(d._yaw_gain, 0.01), "slip_cut": snappedf(d._slip_cut, 0.01), "lane_cmd": snappedf(d._lane_cmd, 0.01), "lim": [snappedf(lim.x, 0.01), snappedf(lim.y, 0.01)], "shift": snappedf(d._shift, 0.01),
+			"line_base": snappedf(d._line_base(s, v), 0.01), "taste": snappedf(d._p_lane * d.p_lane_max, 0.01), "pass": d._pass_side,
+			"defend": d._defend_side, "held": d._held, "grid_hold": d._grid_hold and d._race_m < d.grid_hold_m,
+			"want_raw": snappedf(d.lane_offset + d._shift + d._line_base(s, v) + d._p_lane * d.p_lane_max, 0.01)})
+		var near: Array = []
+		for i: int in d._near_n:
+			var n: AIDriver.NearCar = d._near[i]
+			if absf(n.along) < 25.0:
+				near.append([str(_names.get(n.car, n.car.name)) if not n.obstacle else "traffic", snappedf(n.along, 0.1), snappedf(n.dl, 0.01), snappedf(n.speed * 3.6, 0.1)])
+		e["near"] = near
+	_edge_log.append(e)
 
 
 ## Per car: stuck recoveries, teleports, wall hits and seconds of wall riding (AIDriver.stuck_count / reset_count).
@@ -330,7 +466,9 @@ func _ai_quality() -> Dictionary:
 			if ev["other"] == "wall" and ev["car"] == str(_names.get(car, car.name)):
 				walls += 1
 		out[str(_names.get(car, car.name))] = {"stuck": d.stuck_count if d != null else -1, "resets": d.reset_count if d != null else -1,
-			"wall_hits": walls, "edge_ride_s": snappedf(float(_edge_s.get(car, 0.0)), 0.1), "is_player": car == _scene.player}
+			"wall_hits": walls, "edge_ride_s": snappedf(float(_edge_s.get(car, 0.0)), 0.1), "is_player": car == _scene.player,
+			"peak_kmh": snappedf(float(_peak_kmh.get(car, 0.0)), 0.1), "top_kmh": car.spec.top_speed_kmh if car.spec != null else -1.0,
+			"peak_band": snappedf(float(_peak_band.get(car, 1.0)), 0.001), "peak_plan_share": snappedf(float(_peak_factor.get(car, 0.0)), 0.001)}
 	return out
 
 
@@ -425,6 +563,7 @@ func _summary(samples: Array, seconds: float) -> Dictionary:
 		if p >= int(samples[0]["field"].size()):
 			last_place_s += SAMPLE_S
 	return {
+		"fight": _fight_stats(samples),
 		"overtakes_made": made,
 		"overtakes_lost": lost,
 		"field_place_swaps": _field_swaps,
@@ -436,3 +575,79 @@ func _summary(samples: Array, seconds: float) -> Dictionary:
 		"at": at,
 		"window_s": seconds,
 	}
+
+
+## Race-tension measure (directive #054 T1), from the 0.5 s samples: a fight is ONE rival within FIGHT_M (or FIGHT_S) of the
+## player for FIGHT_MIN_S or more counted from FIGHT_FROM_S, or a player place change from FIGHT_FROM_S that is not inside
+## such a window (+-1 s). Per rival, so a fight with one car that ends and one with the next car are two fights. Also: the place
+## changes after 12 s, the median distance to the nearest rival, the share of the time with a rival within 15 m and 25 m, and the
+## player's average speed (GO to the last sample).
+func _fight_stats(samples: Array) -> Dictionary:
+	var windows: Array = []  ## [rival, from_t, to_t]
+	var run: Dictionary = {}  ## rival -> [start, last close sample time]
+	var nearest: Array = []
+	var in15: int = 0
+	var in25: int = 0
+	var timed: int = 0
+	var speed_sum: float = 0.0
+	var speed_n: int = 0
+	var names: Array = []
+	for s: Dictionary in samples:
+		var t: float = float(s["t"])
+		if t > 0.0:
+			speed_sum += float(s["player_kmh"])
+			speed_n += 1
+		var near_m: float = INF
+		var closing: Dictionary = {}
+		var my_v: float = maxf(float(s["player_kmh"]) / 3.6, MIN_GAP_SPEED_MS)
+		for c: Dictionary in s["field"]:
+			if str(c["name"]) == str(_names.get(_scene.player, "")):
+				continue
+			var d: float = absf(float(c["rel_m"]))
+			near_m = minf(near_m, d)
+			if t >= FIGHT_FROM_S and (d <= FIGHT_M or d / my_v <= FIGHT_S):
+				closing[str(c["name"])] = true
+			if not names.has(str(c["name"])):
+				names.append(str(c["name"]))
+		if t >= FIGHT_FROM_S:
+			timed += 1
+			if near_m < INF:
+				nearest.append(near_m)
+			if near_m <= 15.0:
+				in15 += 1
+			if near_m <= 25.0:
+				in25 += 1
+		for n: String in names:
+			if closing.has(n):
+				if not run.has(n):
+					run[n] = [t, t]
+				else:
+					run[n][1] = t
+			elif run.has(n):
+				if float(run[n][1]) - float(run[n][0]) + SAMPLE_S >= FIGHT_MIN_S:
+					windows.append([n, run[n][0], run[n][1] + SAMPLE_S])
+				run.erase(n)
+	for n: String in run:
+		if float(run[n][1]) - float(run[n][0]) + SAMPLE_S >= FIGHT_MIN_S:
+			windows.append([n, run[n][0], run[n][1] + SAMPLE_S])
+	var changes_6: int = 0
+	var changes_12: int = 0
+	var loose_changes: int = 0
+	for c: Dictionary in _player_place_changes:
+		var ct: float = float(c["t"])
+		if ct >= FIGHT_FROM_S:
+			changes_6 += 1
+			var inside: bool = false
+			for w: Array in windows:
+				if ct >= float(w[1]) - 1.0 and ct <= float(w[2]) + 1.0:
+					inside = true
+			if not inside:
+				loose_changes += 1
+		if ct >= PLACE_CHANGE_FROM_S:
+			changes_12 += 1
+	nearest.sort()
+	return {"fights": windows.size() + loose_changes, "fight_windows": windows.size(), "fight_windows_t": windows, "fights_incl_all_place_changes": windows.size() + changes_6,
+		"place_changes_after_6s": changes_6, "place_changes_after_12s": changes_12,
+		"median_nearest_rival_m": snappedf(float(nearest[nearest.size() / 2]), 0.1) if not nearest.is_empty() else -1.0,
+		"share_within_15m": snappedf(float(in15) / maxf(timed, 1), 0.01), "share_within_25m": snappedf(float(in25) / maxf(timed, 1), 0.01),
+		"player_avg_kmh": snappedf(speed_sum / maxf(speed_n, 1), 0.1)}

@@ -28,8 +28,8 @@ func test_sheen_shader_has_no_texture_read() -> void:
 	var src: String = f.get_as_text()
 	var tail: String = src.substr(src.find("else if (sheen_strength"))
 	check(tail.find("texture(") == -1, "sheen branch reads no texture (cheap path)")
-	# The Low night baked reflection is the only read on that path: one panorama lookup (5 taps in a loop), no mirror.
-	check(tail.count("textureLod(pano_reflection") == 1 and tail.count("textureLod(") == 1, "pano reflection: one lookup, nothing else")
+	# The street picture is not mirrored any more (its lights are not this road's lights: streaks with no source, 2026-12-11).
+	check(tail.find("textureLod(") == -1 and tail.find("pano_reflection") == -1, "no street picture read on the no-mirror path")
 	check(tail.find("planar_reflection") == -1, "no planar mirror read without the mirror")
 
 

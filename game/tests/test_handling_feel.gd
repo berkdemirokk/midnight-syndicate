@@ -11,11 +11,12 @@ const SPEC_NAMES: Array[String] = ["noctra_sable", "noctra_vela", "kestrel_gtr",
 ## The Bruiser bands moved down with the grip balance fix (rear grip 1.24 -> 1.46: the old rear spun the wheels, 4.25 s -> 3.47 s).
 ## 0-100 km/h bands per class (dev PC, headless, 60 Hz): each class keeps its own pull.
 ## Feel pass 2026-12-08 (ArcadeCar.ARCADE_DRIVE_MULT 1.25): every band moved about 20 % quicker, class order kept.
-const LAUNCH_BAND: Dictionary = {"noctra_sable": [2.8, 3.5], "noctra_vela": [3.0, 3.7], "kestrel_gtr": [2.4, 3.1], "arden_bruiser": [3.1, 3.9], "atmaca_stock": [6.1, 7.6]}
+## The starter's bands are DIRECTIVE #055 (2026-12-15): 240 km/h, 0-100 in 4.5-5.0 s, 0-200 in 13-16 s (CI: 4.83 s and 13.05 s).
+const LAUNCH_BAND: Dictionary = {"noctra_sable": [4.5, 5.0], "noctra_vela": [3.0, 3.7], "kestrel_gtr": [2.4, 3.1], "arden_bruiser": [3.1, 3.9], "atmaca_stock": [6.1, 7.6]}
 ## 90 % of top speed from rest (s), pinned to about +-8 % of the 2026-11-28 speed-feel tune (HANDLING doc, "Speed feel").
 ## Street cars must stay within STREET_TIME90_MAX_S (13 s). A tuning pass moves these bands on purpose.
-const TIME90_BAND: Dictionary = {"noctra_sable": [9.5, 11.2], "noctra_vela": [8.3, 9.8], "kestrel_gtr": [10.6, 12.5], "arden_bruiser": [8.3, 9.8], "atmaca_stock": [9.3, 11.0]}
-## Street cars (all but the Kestrel GT) must also reach 90 % of top speed within the brief target of 13 s.
+const TIME90_BAND: Dictionary = {"noctra_sable": [13.8, 16.2], "noctra_vela": [8.3, 9.8], "kestrel_gtr": [10.6, 12.5], "arden_bruiser": [8.3, 9.8], "atmaca_stock": [9.3, 11.0]}
+## Street cars (all but the Kestrel GT and the starter, which has its ordered pace) must also reach 90 % of top speed within the brief target of 13 s.
 const STREET_TIME90_MAX_S: float = 13.0
 
 
@@ -73,14 +74,14 @@ func test_feel_launch_per_class() -> void:
 		check_range(t100, band[0], band[1], spec_name + " 0-100 km/h (s)")
 		var band90: Array = TIME90_BAND[spec_name]
 		check_range(t90, band90[0], band90[1], spec_name + " time to 90 % of top (s)")
-		if spec_name != "kestrel_gtr":
+		if not ["kestrel_gtr", "noctra_sable"].has(spec_name):
 			check(t90 > 0.0 and t90 <= STREET_TIME90_MAX_S, "%s time to 90 %% of top %.2f s, want <= %.1f" % [spec_name, t90, STREET_TIME90_MAX_S])
 		_say(spec_name + "_90pct_top_s", t90)
 		_say(spec_name + "_top_kmh", top)
 		await cleanup([car])
-	# class identity: the heavy truck and the Vela launch slower than the hero car (the rear-grip fix had made them quicker)
-	check(float(t100s["arden_bruiser"]) > float(t100s["noctra_sable"]), "Bruiser 0-100 %.2f s must be slower than Sable %.2f s" % [t100s["arden_bruiser"], t100s["noctra_sable"]])
-	check(float(t100s["noctra_vela"]) > float(t100s["noctra_sable"]), "Vela 0-100 %.2f s must be slower than Sable %.2f s" % [t100s["noctra_vela"], t100s["noctra_sable"]])
+	# class identity since DIRECTIVE #055: the starter is the slowest modern car off the line, so every car bought after it launches harder
+	check(float(t100s["arden_bruiser"]) < float(t100s["noctra_sable"]), "Bruiser 0-100 %.2f s must be quicker than the starter's %.2f s" % [t100s["arden_bruiser"], t100s["noctra_sable"]])
+	check(float(t100s["noctra_vela"]) < float(t100s["noctra_sable"]), "Vela 0-100 %.2f s must be quicker than the starter's %.2f s" % [t100s["noctra_vela"], t100s["noctra_sable"]])
 	await cleanup([ground])
 
 
@@ -185,6 +186,65 @@ func test_guard_glancing_speed_retention() -> void:
 			check(retained >= minimum, "guard %.0f km/h at %.0f deg retained %.3f of speed; expected at least %.2f" % [speed, angle, retained, minimum])
 
 
+## Starter as PlayerDriver sets it up, at kmh on flat ground, full steer (and the drift button) for hold_s. Returns the speed
+## at the end of the hold and 1 s after it.
+func _corner(kmh: float, drift: bool, hold_s: float) -> Vector2:
+	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
+	add(ground)
+	var car: ArcadeCar = _spawn("noctra_sable", 0.0)
+	car.drift_servo = true
+	await _run_to_kmh(car, kmh)
+	car.input.steer = 1.0
+	car.input.handbrake = drift
+	await frames(roundi(hold_s * HZ))
+	var at_end: float = car.speed_kmh
+	car.input.steer = 0.0
+	car.input.handbrake = false
+	await frames(60)
+	var after: float = car.speed_kmh
+	await cleanup([car, ground])
+	return Vector2(at_end, after)
+
+
+## 2026-12-14: a full-lock bend gained 29 km/h in 2 s and a 150 km/h drift came out at 134: nobody needed the brake or the drift.
+func test_player_bend_costs_speed_and_a_drift_pays() -> void:
+	var bend: Vector2 = await _corner(200.0, false, 2.0)
+	_say("sable_bend_200_after_2s_kmh", bend.x)
+	# 185 to 210 with the 286 km/h starter; at 200 the ordered 240 km/h one has little drive left over, so full lock costs it more (CI: 179)
+	check_range(bend.x, 172.0, 200.0, "full lock for 2 s from 200 km/h costs some speed, no straight-line pull (km/h)")
+	var drift: Vector2 = await _corner(150.0, true, 1.5)
+	_say("sable_drift_150_end_kmh", drift.x)
+	_say("sable_drift_150_exit_kmh", drift.y)
+	check_range(drift.x, 148.0, 172.0, "a held 1.5 s drift from 150 km/h keeps its speed (km/h)")
+
+
+## 2026-12-14: the guard wall was a free rail (150 -> 182 km/h in 2 s with the pad held into it).
+func test_leaning_on_the_guard_costs_speed_and_never_holds_the_car() -> void:
+	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
+	add(ground)
+	var wall: StaticBody3D = _wall_box(Vector3(0.5, 6.0, 900.0), Vector3(3.25, 3.0, -300.0))
+	wall.collision_layer = 32
+	var material := PhysicsMaterial.new()
+	material.friction = 0.0
+	wall.physics_material_override = material
+	add(wall)
+	var car: ArcadeCar = _spawn("noctra_sable", 1.6)
+	car.drift_servo = true
+	await frames(2)
+	car.linear_velocity = Vector3(0.0, 0.0, -150.0 / KMH_PER_MS)
+	car.input.throttle = 1.0
+	car.input.steer = 1.0
+	await frames(90)
+	_say("sable_guard_lean_150_after_1_5s_kmh", car.speed_kmh)
+	check(car.wall_contact_s() > 0.5, "the car leans on the guard (%.2f s)" % car.wall_contact_s())
+	check_range(car.speed_kmh, 70.0, 145.0, "speed after 1.5 s of leaning on the guard from 150 km/h (km/h)")
+	car.linear_velocity = Vector3.ZERO
+	await frames(120)
+	_say("sable_guard_restart_2s_kmh", car.speed_kmh)
+	check(car.speed_kmh > 25.0, "from a standstill the car still drives along the wall with the pad held into it (%.0f km/h)" % car.speed_kmh)
+	await cleanup([car, wall, ground])
+
+
 func test_feel_nitro_kick() -> void:
 	var ground: StaticBody3D = FlatWorld.make_ground(0.0)
 	add(ground)
@@ -215,6 +275,37 @@ func _run_to_kmh(car: ArcadeCar, kmh: float) -> void:
 	while car.speed_kmh < kmh and guard < 60 * 40:
 		await frames(1)
 		guard += 1
+
+
+class OpposingGuide extends PlayerDriver:
+	var requested: float
+
+	func _manual_steer(_delta: float) -> float:
+		return requested
+
+	func _assist_steer() -> float:
+		return -signf(requested) * 0.5 if requested != 0.0 else 0.5
+
+
+func test_player_assists_respect_direction_across_catalogue() -> void:
+	var car := ArcadeCar.new()
+	var driver := OpposingGuide.new()
+	driver._car = car
+	driver.steering_mode_fallback = PlayerDriver.MODE_ASSIST
+	car.drift_servo = true
+	for entry: Dictionary in CarCatalog.DEFAULT_CARS:
+		var id: String = entry["id"]
+		car.spec = load(CarCatalog.spec_path(id)) as CarSpec
+		driver.requested = 0.0
+		check(driver._update_steer(1.0 / 60.0) > 0.0, id + " lost hands-off guidance")
+		for request: float in [-1.0, -0.1, 0.1, 1.0]:
+			driver.requested = request
+			var guided := driver._update_steer(1.0 / 60.0)
+			check(guided * request > 0.0, id + " line guidance opposed manual steering")
+			for angle: float in [-45.0, 45.0]:
+				check(car._assisted_steer(guided, angle, 1.0) * request > 0.0, id + " drift assist reversed steering")
+	driver.free()
+	car.free()
 
 
 func test_sable_analog_steering_preserves_direction_and_is_continuous() -> void:

@@ -134,7 +134,7 @@ jobs:
             -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -NoNewWindow
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'smoke test timed out after 180 s' }
           Get-Content $log, "$log.err" -ErrorAction SilentlyContinue | Select-Object -Last 20
-          if (Select-String -Path $log, "$log.err" -Pattern 'SCRIPT ERROR|Parse Error' -Quiet) { throw 'SCRIPT ERROR in smoke test output' }
+          if (Select-String -Path $log, "$log.err" -Pattern 'SCRIPT ERROR|Parse Error|^ERROR:' -Quiet) { throw 'Engine error in smoke test output' }
           if ($p.ExitCode -ne 0) { throw "smoke test exit code $($p.ExitCode)" }
 
       - name: Zip and checksum

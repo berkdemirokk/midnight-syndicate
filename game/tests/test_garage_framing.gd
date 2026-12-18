@@ -16,10 +16,9 @@ func test_picked_car_lands_square_and_inside_the_panels() -> void:
 		await frames(150)  # past the entrance (1.1 s at 60 fps)
 		check(absf(wrapf(g._pivot.rotation.y, -PI, PI)) < 0.05, "%s: stand is square after the entrance (%.3f rad)" % [size, g._pivot.rotation.y])
 		var free: Rect2 = g.get_hud().car_rect()
-		var air: float = free.size.x * 0.03
 		for view: String in GarageOrbit.PRESETS:
 			var r: Rect2 = g.car_screen_rect(view)
-			check(r.position.x >= free.position.x - air and r.end.x <= free.end.x + air, "%s %s: car %s between the panels %s" % [size, view, r, free])
+			check(r.position.x >= free.position.x - 0.5 and r.end.x <= free.end.x + 0.5, "%s %s: car %s between the panels %s" % [size, view, r, free])
 		sv.queue_free()
 		await frames(1)
 	MSTheme.set_phone(false)

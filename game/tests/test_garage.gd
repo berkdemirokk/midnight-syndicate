@@ -7,7 +7,7 @@ const GARAGE: String = "res://ui/garage/garage.tscn"
 const LAYOUT: String = "res://assets/world/garage/garage_layout.json"
 const TEMP_SAVE: String = "user://test_garage_save.json"
 const SETTLE: int = 70  ## physics frames: preset transitions take 0.9 s at 60 Hz
-const SWATCH_INDEX: int = 1  ## deep blue in the curated list
+const SWATCH_INDEX: int = 2  ## deep blue: the factory chip leads, then the curated list
 
 
 func _open_temp_profile() -> Dictionary:
@@ -71,7 +71,8 @@ func test_scene_instantiates() -> void:
 	check(g.find_children("CeilingPanel*", "MeshInstance3D", true, false).size() == 4, "showroom: four ceiling light panels light the paint")
 	check(g.find_child("CityView", true, false) != null, "showroom: the Istanbul skyline behind the glass")
 	check(g.find_child("WallSign", true, false) is MeshInstance3D, "showroom: the large STREET EMPIRE wall sign (owner brief 2026-12-04, 11_GARAGE_ART_DIRECTION)")
-	check(g.find_child("Turntable", true, false) != null, "studio: the car stands on a turntable")
+	check(g.find_child("Turntable", true, false) == null, "garage v2: no turntable, the car stands on the floor")
+	check(g.find_child("TyreMarks", true, false) is MeshInstance3D and g.find_child("OilStains", true, false) is MeshInstance3D and g.find_child("BayMarking", true, false) == null, "garage v3: tyre marks and a few oil stains, no bay lines at the hero")
 	metric("omni_spot_lights", omni_spot)
 	await cleanup([g])
 	_restore(old)
@@ -95,6 +96,26 @@ func test_paint_has_no_studio_photo_pass() -> void:
 		check(paint != null and paint.next_pass == null, "paint carries a second pass after switching car on %s" % preset)
 		await cleanup([g])
 	Settings.set_preset(prev)
+	_restore(old)
+
+
+## The four bars sweep to the values of the car on screen, also while the last car's count-up is still running.
+func test_stat_bars_end_on_the_shown_car() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var g: Variant = _spawn_garage()
+	await frames(4)
+	var hud: GarageHud = g.get_hud() as GarageHud
+	var ids: PackedStringArray = CarCatalog.garage_ids()
+	for id: String in [ids[ids.size() - 1], ids[0], ids[ids.size() / 2]]:
+		g.show_car(id)
+		await frames(6)
+	await frames(150)
+	for s: String in GarageHud.STATS:
+		var want: float = float(((hud.get("_prev_stat") as Dictionary)[s] as Array)[0])
+		var got: float = ((hud.get("_bars") as Dictionary)[s] as ProgressBar).value
+		check(absf(got - want) < 0.01, "%s bar ends at %.3f, the car has %.3f" % [s, got, want])
+	(g as Node).queue_free()
+	await frames(2)
 	_restore(old)
 
 
@@ -185,7 +206,7 @@ func test_swatch_changes_paint_and_saved_setup() -> void:
 	var g: Variant = _spawn_garage()
 	await frames(2)
 	var swatches: Array[Button] = g.get_hud().get_swatch_buttons()
-	check(swatches.size() == 12, "12 curated paint swatches, got %d" % swatches.size())
+	check(swatches.size() == 12, "the factory chip and 11 curated paint swatches, got %d" % swatches.size())
 	var target_paint: Color = Color("0A1A5C")
 	swatches[SWATCH_INDEX].pressed.emit()
 	await frames(2)
@@ -255,7 +276,13 @@ func test_preset_views_reach_targets() -> void:
 		var want: Dictionary = g.orbit.preset_pose(view)
 		check(absf(g.orbit.yaw - float(want["yaw"])) < 0.002, "%s yaw reaches target" % view)
 		check(absf(g.orbit.pitch - float(want["pitch"])) < 0.01, "%s pitch reaches target" % view)
-		check(absf(g.orbit.dist - float(want["dist"])) < 0.01, "%s distance reaches target" % view)
+		# The target distance is the per-view fit (garage_framing.gd), clamped to the zoom limit. A view the fit could not finish
+		# inside the limit (view_limited) may rest a little farther out: the governor keeps the whole car in the free rect.
+		var dist_gap: float = g.orbit.dist - float(want["dist"])
+		if g.view_limited(view) and absf(float(want["dist"]) - g.orbit.max_dist) < 0.01:
+			check(dist_gap > -0.01 and dist_gap < 0.15, "%s distance reaches target (limited at the zoom limit, gap %.3f m)" % [view, dist_gap])
+		else:
+			check(absf(dist_gap) < 0.01, "%s distance reaches target" % view)
 		check(not g.orbit.is_preset_moving(), "%s transition has finished" % view)
 	await cleanup([g])
 	_restore(old)
@@ -308,14 +335,37 @@ func test_tuned_spec_does_not_change_shared_resource() -> void:
 	var base_torque: float = spec.peak_torque_nm
 	var tuned: CarSpec = GarageStats.tuned_spec(spec, {"engine": 2, "tires": 3, "nitro": 1, "weight": 4})
 	check(tuned != spec, "upgrades use a private spec")
-	check(is_equal_approx(tuned.engine_force, base_force * 1.10), "legacy drive force increases")
-	check(is_equal_approx(tuned.peak_torque_nm, base_torque * 1.10), "geared engine torque increases")
+	check(is_equal_approx(tuned.engine_force, base_force * 1.12), "legacy drive force increases")
+	check(is_equal_approx(tuned.peak_torque_nm, base_torque * 1.12), "geared engine torque increases")
 	check(is_equal_approx(tuned.mass_kg, base_mass * 0.92), "weight reduction applies")
-	check(is_equal_approx(tuned.top_speed_kmh, spec.top_speed_kmh + 8.0), "speed cap rises")
-	check(is_equal_approx(tuned.grip_front, spec.grip_front * 1.12), "front grip increases")
-	check(is_equal_approx(tuned.grip_rear, spec.grip_rear * 1.12), "rear grip increases")
+	check(is_equal_approx(tuned.top_speed_kmh, spec.top_speed_kmh + 12.0), "speed cap rises")
+	check(is_equal_approx(tuned.grip_front, spec.grip_front * 1.15), "front grip increases")
+	check(is_equal_approx(tuned.grip_rear, spec.grip_rear * 1.15), "rear grip increases")
 	check(is_equal_approx(tuned.nitro_capacity_s, spec.nitro_capacity_s * 1.10), "nitro capacity increases")
 	check(is_equal_approx(spec.mass_kg, base_mass) and is_equal_approx(spec.peak_torque_nm, base_torque), "base spec unchanged")
 	var clamped: CarSpec = GarageStats.tuned_spec(spec, {"engine": 99, "weight": -3})
-	check(is_equal_approx(clamped.peak_torque_nm, base_torque * 1.25), "engine level capped at five")
+	check(is_equal_approx(clamped.peak_torque_nm, base_torque * 1.30), "engine level capped at five")
 	check(is_equal_approx(clamped.mass_kg, base_mass), "negative level clamped")
+
+
+func test_factory_paint_and_rim_can_be_chosen_again() -> void:
+	var old: Dictionary = _open_temp_profile()
+	var g: Variant = _spawn_garage()
+	await frames(2)
+	var hud: Variant = g.get_hud()
+	var stock_rim := CarBrands.default_rim(g.car_id).to_html(false)
+	check(str(GameState.get_setup(g.car_id)["rim_color"]) == stock_rim, "fresh garage starts with the model rim")
+	var factory: Color = BrandPaint.maker_paint(g.car_id, Color(CarMaterials.DEFAULT_PAINT))
+	hud.get_swatch_buttons()[SWATCH_INDEX].pressed.emit()
+	hud.get_rim_buttons()[0].pressed.emit()
+	await frames(2)
+	check(BrandPaint.for_car(g.car_id).to_html(false) != factory.to_html(false), "another paint is on the car")
+	check(str(GameState.get_setup(g.car_id)["rim_color"]) != stock_rim, "another rim is on the car")
+	hud.get_swatch_buttons()[0].pressed.emit()
+	hud.get_rim_buttons()[1].pressed.emit()
+	await frames(2)
+	check(BrandPaint.for_car(g.car_id).to_html(false) == factory.to_html(false), "the factory chip brings the maker's paint back")
+	check(str(GameState.get_setup(g.car_id)["rim_color"]) == stock_rim, "the factory rim brings the stock rim back")
+	check((hud.get_rim_buttons()[1] as Button).has_meta("on") and bool((hud.get_rim_buttons()[1] as Button).get_meta("on")), "the chosen rim is marked")
+	await cleanup([g])
+	_restore(old)

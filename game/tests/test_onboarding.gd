@@ -107,6 +107,7 @@ signal hit(impulse: float, world_pos: Vector3)
 var is_drifting: bool = false
 var nitro_active: bool = false
 var speed_kmh: float = 0.0
+var input: Dictionary = {"brake": 0.0}
 """
 const FAKE_TRACK_SRC: String = """extends Node
 var s: float = 0.0
@@ -148,11 +149,32 @@ func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	var h: OnboardingHints = OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs)
 	check(h != null, "the coach attaches to the first race once onboarded")
 	h.bind(car, track)
+	h._process(OnboardingHints.FIRST_DELAY_S + 10.0)
+	check(not h.is_showing(), "no prompt over the start lights: the car still stands on the grid")
+	car.set("speed_kmh", 30.0)
 	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
-	check(h.is_showing() and h.current_step() == OnboardingHints.STEP_DRIFT, "the drift prompt shows after the grid")
-	check(gs.hints_done(), "the set is saved as done once a prompt has shown (quitting mid-race keeps it done)")
-	h._process(5.0)
-	check(h.current_step() == OnboardingHints.STEP_DRIFT, "no drift: the drift prompt stays")
+	check(h.is_showing() and h._panel.visible and h.current_step() == OnboardingHints.STEP_NITRO, "the nitro prompt shows first, on the opening straight")
+	check(not gs.hints_done(), "seeing the first prompt alone does not complete the coach")
+	h._process(3.0)
+	check(h.current_step() == OnboardingHints.STEP_NITRO, "no nitro: the nitro prompt stays")
+	car.set("nitro_active", true)
+	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_NITRO, "a blip of nitro shorter than NITRO_HOLD_S does not clear the step")
+	car.set("nitro_active", false)
+	h._process(0.1)
+	car.set("nitro_active", true)
+	h._process(0.1)
+	h._process(OnboardingHints.NITRO_HOLD_S)
+	check(h.current_step() == OnboardingHints.STEP_DRIFT and not h.is_showing(), "a nitro burn clears the nitro step")
+	car.set("nitro_active", false)
+	h._process(OnboardingHints.DONE_S + 0.1)  # the tick ends
+	h._process(OnboardingHints.GAP_S + 0.1)  # then the gap
+	car.set("speed_kmh", 150.0)
+	h._process(10.0)
+	check(h.is_showing() and not h._panel.visible and h.current_step() == OnboardingHints.STEP_DRIFT, "the drift step waits, hidden, on an open road")
+	track.set("s", 200.0)
+	h._process(0.1)
+	check(h._panel.visible, "a tight turn 100 m ahead shows the drift prompt")
 	car.set("is_drifting", true)
 	h._process(0.5)
 	car.set("is_drifting", false)
@@ -161,15 +183,9 @@ func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	car.set("is_drifting", true)
 	for i: int in 11:
 		h._process(0.1)
-	check(h.current_step() == OnboardingHints.STEP_NITRO and not h.is_showing(), "a 1 s drift clears the drift step")
+	check(h.current_step() == OnboardingHints.STEP_JUNCTION and not h.is_showing(), "a 1 s drift clears the drift step")
 	car.set("is_drifting", false)
-	h._process(OnboardingHints.DONE_S + 0.1)  # the tick ends
-	h._process(OnboardingHints.GAP_S + 0.1)  # then the gap
-	check(h.is_showing() and h.current_step() == OnboardingHints.STEP_NITRO, "the nitro prompt follows")
-	car.set("nitro_active", true)
-	h._process(0.1)
-	check(h.current_step() == OnboardingHints.STEP_JUNCTION, "a nitro burn clears the nitro step")
-	car.set("nitro_active", false)
+	track.set("s", 0.0)
 	h._process(OnboardingHints.DONE_S + 0.1)  # the tick ends
 	h._process(OnboardingHints.GAP_S + 0.1)  # then the gap
 	check(h.is_showing() and not h._panel.visible, "the junction step waits, hidden, while the road ahead is open")
@@ -184,11 +200,14 @@ func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	track.set("s", 220.0)
 	h._process(0.1)
 	track.set("s", 310.0)
+	car.set("input", {"brake": 1.0})
 	h._process(0.1)
+	car.set("input", {"brake": 0.0})
 	check(h.current_step() == OnboardingHints.STEP_JUNCTION, "still in the turn: not cleared yet")
 	track.set("s", 330.0)
 	h._process(0.1)
 	check(h.current_step() == OnboardingHints.STEP_COUNT, "a clean pass of the turn clears the junction step")
+	check(h._panel.visible, "a braked turn gets its tick")
 	track.set("corner_from", 20.0)
 	track.set("corner_to", 30.0)
 	check(is_equal_approx(OnboardingHints.corner_ahead(track, 960.0, 40.0), 20.0), "a turn past the lap end is found (wraps at the lap length)")
@@ -196,6 +215,36 @@ func test_coach_steps_clear_on_actions_once_in_first_race() -> void:
 	check(h.is_done(), "the set ends after the last tick")
 	check(OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs) == null, "the coach never comes back")
 	Settings.autosave = saved_auto
+	await cleanup([parent])
+	gs.free()
+	_wipe(path)
+
+
+func test_interrupted_coach_restarts_after_profile_reload() -> void:
+	var path := _path("interrupted")
+	_wipe(path)
+	var gs: Node = _open(path)
+	gs.set_onboarded()
+	var parent := Node.new()
+	add(parent)
+	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
+	var track: Node = _fake(FAKE_TRACK_SRC)
+	parent.add_child(car)
+	parent.add_child(track)
+	car.set("speed_kmh", 30.0)
+	var h := OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs)
+	h.bind(car, track)
+	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
+	check(h.is_showing(), "the coach was visible before interruption")
+	h.free()
+	gs.free()
+	gs = _open(path)
+	h = OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs)
+	check(h != null, "quitting mid-race allows the coach to attach after reload")
+	if h != null:
+		h.bind(car, track)
+		h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
+		check(h.is_showing() and h.current_step() == OnboardingHints.STEP_NITRO, "the restarted race teaches nitro again")
 	await cleanup([parent])
 	gs.free()
 	_wipe(path)
@@ -211,10 +260,22 @@ func test_coach_skip_and_give_up() -> void:
 	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
 	parent.add_child(car)
 	var h: OnboardingHints = OnboardingHints.attach(parent, EventCatalog.config_for(FIRST_RACE), null, gs)
-	h.bind(car, _fake(FAKE_TRACK_SRC))
+	var track: Node = _fake(FAKE_TRACK_SRC)
+	parent.add_child(track)
+	h.bind(car, track)
+	car.set("speed_kmh", 30.0)
 	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
 	h._process(OnboardingHints.STEP_GIVE_UP_S + 0.1)
-	check(h.current_step() == OnboardingHints.STEP_NITRO, "a step not done in time moves on")
+	check(h.current_step() == OnboardingHints.STEP_DRIFT and not h._panel.visible, "a step not done in time moves on, no tick")
+	h._index = OnboardingHints.STEP_JUNCTION
+	h._process(OnboardingHints.GAP_S + 0.1)
+	car.set("speed_kmh", 150.0)
+	track.set("s", 220.0)
+	h._process(0.1)
+	check(h._panel.visible, "the junction prompt is up")
+	track.set("s", 330.0)
+	h._process(0.1)
+	check(h.current_step() == OnboardingHints.STEP_COUNT and not h._panel.visible, "a turn taken without the brake gets no praise")
 	h._skip.pressed.emit()
 	check(h.is_done() and gs.hints_done(), "SKIP ends the set and saves it")
 	await cleanup([parent])
@@ -237,7 +298,10 @@ func test_how_to_play_replay_writes_nothing() -> void:
 	check(h != null and h.is_replay(), "the coach runs again in the replay, hints already done")
 	var car: Node3D = _fake(FAKE_CAR_SRC) as Node3D
 	parent.add_child(car)
-	h.bind(car, _fake(FAKE_TRACK_SRC))
+	var track: Node = _fake(FAKE_TRACK_SRC)
+	parent.add_child(track)
+	h.bind(car, track)
+	car.set("speed_kmh", 30.0)
 	h._process(OnboardingHints.FIRST_DELAY_S + 0.1)
 	h._skip.pressed.emit()
 	check(h.is_done(), "the replay coach can be skipped")
@@ -341,6 +405,38 @@ func test_controls_step_text_clears_the_touch_pads() -> void:
 				var r: Rect2 = c.get_global_rect()
 				for p: Rect2 in pads:
 					check(not r.grow(-1.0).intersects(p), "onboarding %s %s: %s %s overlaps touch pad %s" % [lang, size, c.name, r, p])
+			sv.queue_free()
+			await frames(1)
+	MSTheme.set_phone(false)
+	Settings.set_language(saved_lang)
+	Settings.autosave = saved_auto
+
+
+## The coach of the first race lies in the middle of the screen: never over the pause or camera button of a phone
+## (2026-12-14: SKIP lay on the camera button).
+func test_coach_clears_the_pause_and_camera_buttons() -> void:
+	const Fit = preload("res://tests/helpers/ui_fit.gd")
+	var saved_lang: String = Settings.language
+	var saved_auto: bool = Settings.autosave
+	Settings.autosave = false
+	MSTheme.set_phone(true)
+	for size: Vector2i in Fit.SIZES:
+		for lang: String in ["tr", "es"]:
+			Settings.set_language(lang)
+			var root := Control.new()
+			var sv: SubViewport = Fit.host(tree, root, size)
+			var touch: TouchControls = (load(RaceScene.TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
+			touch.force_visible = true
+			root.add_child(touch)
+			var coach := OnboardingHints.new()
+			root.add_child(coach)
+			coach._text.text = I18n.t("coach.drift_touch")
+			coach._panel.visible = true
+			await frames(3)
+			var r: Rect2 = coach._panel.get_global_rect()
+			check(r.size.x > 100.0 and r.size.y > 40.0, "coach panel laid out: %s" % r)
+			for p: Rect2 in [touch.get_pause_rect(), touch.get_camera_rect()]:
+				check(not r.intersects(p), "%s %s: coach %s lies on the button %s" % [lang, size, r, p])
 			sv.queue_free()
 			await frames(1)
 	MSTheme.set_phone(false)

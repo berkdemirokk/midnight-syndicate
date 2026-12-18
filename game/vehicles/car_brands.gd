@@ -20,8 +20,8 @@ const BRANDS: Dictionary = {
 
 ## car id -> brand id, model name (a variant letter or suffix such as R stays part of the model).
 ## Naming conventions per maker:
-##   AEROVANE   coined Italian-sounding words (Vantaro, Aurelion, Cassira, Altessa, Furore)
-##   VEXRON     German word + motorsport trim (Stahl R9, Funke GT-X, Kante GT-R, Falke RS)
+##   AEROVANE   coined Italian-sounding words (Vantaro, Aurelion, Cassira, Lumessa, Furore); not Altessa (a real model name)
+##   VEXRON     German word + motorsport trim (Stahl R9, Funke GT-X, Kante GT, Falke RS); no GT-R (a real maker's mark)
 ##   BLACKRIDGE blunt American nouns (Ironclad, Stampede, Wildfire, Hardline)
 ##   RAVENHOLT  English place, bird and family names (Ashcombe, Halcyon, Windmere, Marlowe)
 ##   KAIROVA    Japanese nature words, optional variant letter (Kagero, Hotaru D, Tenryu R, Kumo)
@@ -32,12 +32,12 @@ const MODELS: Dictionary = {
 	"kestrel_revenant": ["aerovane", "Vantaro"],
 	"bosfor_yildirim": ["aerovane", "Aurelion"],
 	"kestrel_apex": ["aerovane", "Cassira"],
-	"kestrel_vanta": ["aerovane", "Altessa"],
+	"kestrel_vanta": ["aerovane", "Lumessa"],
 	"kestrel_strike": ["aerovane", "Furore"],
 	# VEXRON - aggressive high-performance sports machines
 	"noctra_titan": ["vexron", "Stahl R9"],
 	"noctra_volta": ["vexron", "Funke GT-X"],
-	"kestrel_gtr": ["vexron", "Kante GT-R"],
+	"kestrel_gtr": ["vexron", "Kante GT"],
 	"kestrel_marten": ["vexron", "Falke RS"],
 	# BLACKRIDGE - American muscle
 	"arden_bruiser": ["blackridge", "Ironclad"],
@@ -69,35 +69,53 @@ const MODELS: Dictionary = {
 }
 
 
-## Factory colour of a model when it is not the maker's own paint. Several makers sell look-alike hulls (one vinish.dev
-## body family carries the Aurelion, Vantaro and Kagero; Blackridge's four coupes share a shape), so every model of a
+## Factory colour of a model when it is not the maker's own paint. Several makers sell look-alike hulls (Blackridge's
+## four coupes share a shape), so every model of a
 ## maker gets its own colour and the collection, the rival grid and the thumbnails read as different cars. The ids and
 ## saves are untouched: this is only the default paint of a car the player has not painted (BrandPaint.for_car).
 const MODEL_PAINT: Dictionary = {
-	"bosfor_yildirim": Color(0.30, 0.32, 0.36),  # Aurelion: titanium with the gold Aerovane calipers
-	"kestrel_vanta": Color(0.96, 0.70, 0.06),  # Altessa: giallo
+	"noctra_sable": Color(0.557, 0.059, 0.118),  # Kagero: the candy red of its brief (CarMaterials.DEFAULT_PAINT) and of every picture of the game. Navy until 2026-12-14: the first car a player drives was nearly black in its first race at sunset
+	"bosfor_yildirim": Color(0.035, 0.13, 0.22),  # Aurelion: deep petrol-blue metallic under clearcoat (titanium grey did not separate from the grey plinth); gold Aerovane calipers
+	"kestrel_vanta": Color(0.79, 0.78, 0.74),  # Lumessa: pearl (its design sheet). 0.93 until 2026-12-14: two thirds of its flank clipped to flat white by day and it read as clay
 	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
 	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Cassira: verde
 	"noctra_regent": Color(0.05, 0.07, 0.15),  # Marlowe: midnight blue
 	"noctra_sovereign": Color(0.32, 0.04, 0.08),  # Ashcombe: claret
 	"noctra_azure": Color(0.56, 0.64, 0.72),  # Windmere: glacier blue
+	"arden_bruiser": Color(0.05, 0.17, 0.12),  # Ironclad: racing green (the Blackridge blue made its flat bumper shelf mirror the sky as one thick pale bar, R4-CAR-05)
 	"arden_havoc": Color(0.50, 0.04, 0.05),  # Wildfire: brick red
 	"arden_shaker": Color(0.26, 0.44, 0.10),  # Stampede: olive
 	"arden_ramjet": Color(0.17, 0.18, 0.20),  # Hardline: gunmetal
 	"atmaca_modified": Color(0.22, 0.08, 0.34),  # Hotaru D: midnight purple
-	"kestrel_lynx": Color(0.70, 0.06, 0.09),  # Tenryu R: crimson
+	"kestrel_lynx": Color(0.06, 0.19, 0.48),  # Tenryu R: sapphire, a little deeper from 2026-12-15 (0.05, 0.21, 0.55 read flat and over-saturated, R4 V4-CAR-04); (crimson until 2026-12-14: too close to the red Kagero it races in the first event)
 	"bosfor_vali": Color(0.52, 0.24, 0.09),  # Kumo: copper
 	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Flux R: Voltrone yellow
 	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
 	"noctra_titan": Color(0.11, 0.12, 0.13),  # Stahl R9: graphite
-	"noctra_volta": Color(0.88, 0.88, 0.86),  # Funke GT-X: pearl white
-	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT-R: Vexron blue
+	"noctra_volta": Color(0.82, 0.82, 0.81),  # Funke GT-X: white
+	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT: Vexron blue
 	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Vesper Mk I: hyacinth
 	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Belvane Mk I: bottle green
 	"bosfor_moda": Color(0.08, 0.12, 0.27),  # Belvane Mk II: navy
 	"bosfor_pera": Color(0.38, 0.06, 0.07),  # Linnet Mk I: maroon
 	"bosfor_sahil": Color(0.56, 0.70, 0.62),  # Tidewater Mk I: sea foam
 }
+
+## Default rim colour of a model whose wheels are not the plain silver (CarMaterials.DEFAULT_RIM): worn by rivals, the
+## shop and the studio, and the starting rim of a new setup (GameState.default_rim). A rim the player picked wins.
+const MODEL_RIM: Dictionary = {
+	"arden_havoc": Color(0.52, 0.51, 0.49),  # Wildfire: smoked five-spoke alloy
+	"noctra_azure": Color(0.61, 0.64, 0.68),  # Windmere: cool satin silver
+	"kestrel_apex": Color(0.54, 0.55, 0.57),  # Cassira: graphite split spokes
+	"noctra_sable": Color(0.66, 0.67, 0.70),  # Kagero: satin alloy 5-spokes (0.44 gunmetal until 2026-12-15: a dark rim on a black tyre read as one disc, V4-CAR-01). Gunmetal 5-spokes. 0.17 until 2026-12-14: rim and tyre were one black disc in the garage and in the race
+	"kestrel_vanta": Color(0.70, 0.71, 0.73),  # Lumessa: satin silver twisted 5-spokes. A 0.36 gunmetal until 2026-12-14: its brake disc (a 0.16 linear metal, 90 % of the rim's radius) sits right behind the spokes, they had its tone and the wheel read as one flat disc (0.60 still matched the disc on the shadow side)
+	"kestrel_revenant": Color(0.56, 0.57, 0.59),  # Vantaro: satin alloy turbine wheel. The plain silver made its wide petals near-white mirror patches (see CarMaterials.RIM_SATIN_CARS)
+}
+
+
+static func default_rim(car_id: String) -> Color:
+	return MODEL_RIM.get(car_id, Color("c0c0c0"))
+
 
 static func brand_id(car_id: String) -> String:
 	return str(MODELS[car_id][0]) if MODELS.has(car_id) else ""

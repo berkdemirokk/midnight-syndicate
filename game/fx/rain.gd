@@ -10,11 +10,11 @@ const SHELTER_RANGE_M: float = 40.0
 const GROUND_RANGE_M: float = 60.0
 const PROBE_INTERVAL_S: float = 0.05  ## about every 3 frames at 60 fps
 const SHELTER_FADE_S: float = 0.3
-const MAX_SLANT_RATIO: float = 0.6  ## streak slant toward the camera's motion, as a share of fall speed
+const MAX_SLANT_RATIO: float = 0.12  ## streak slant toward the camera's motion, as a share of fall speed (0.6 read as white speed lines in the sky, owner forbids)
 const CAM_VEL_RATE: float = 8.0  ## 1/s: camera velocity smoothing for the streak slant
-const SPLASH_RGBA: Color = Color(0.5, 0.7, 0.9, 0.35)
-const STREAK_RGBA: Color = Color(0.42, 0.52, 0.7, 0.5)
-const RIPPLE_RGBA: Color = Color(0.55, 0.68, 0.9, 0.32)
+const SPLASH_RGBA: Color = Color(0.55, 0.62, 0.72, 0.14)  ## dim grey: 0.35 cyan drops read as noise pixels on the dark road
+const STREAK_RGBA: Color = Color(0.55, 0.62, 0.75, 0.6)  ## faint: rain is a texture on the night, not lines
+const RIPPLE_RGBA: Color = Color(0.55, 0.68, 0.9, 0.22)
 const CAM_CUT_M: float = 5.0  ## a camera jump larger than this per frame is a cut: the slant restarts from rest
 
 @export var box_half_extent: Vector3 = Vector3(18.0, 0.0, 18.0)  ## metres around the camera
@@ -51,7 +51,7 @@ func _ready() -> void:
 	_streak_mat.shader = load("res://shaders/rain_streak.gdshader") as Shader
 	_streak_mat.set_shader_parameter("streak_color", STREAK_RGBA)
 	_streak_pm = _streak_process()
-	_streaks = FxUtil.emitter(streak_amount, 0.9, _streak_pm, _streak_mat, Vector2(0.012, 0.8))
+	_streaks = FxUtil.emitter(streak_amount, 0.9, _streak_pm, _streak_mat, Vector2(0.02, 0.4))  # short soft drops, not 0.8 m lines; 1 cm wide was under a pixel and the rain vanished
 	_streaks.visibility_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 40, 80))
 	_splash_mat = FxUtil.billboard_material(true, SPLASH_RGBA) as StandardMaterial3D
 	_splash = FxUtil.emitter(splash_amount, 0.25, _splash_process(), _splash_mat, Vector2(0.05, 0.05))
@@ -59,7 +59,7 @@ func _ready() -> void:
 	_ripple_mat = ShaderMaterial.new()
 	_ripple_mat.shader = load("res://shaders/rain_ripple.gdshader") as Shader
 	_ripple_mat.set_shader_parameter("ring_color", RIPPLE_RGBA)
-	_ripples = FxUtil.emitter(ripple_amount, 0.45, _ripple_process(), _ripple_mat, Vector2(0.55, 0.55))
+	_ripples = FxUtil.emitter(ripple_amount, 0.45, _ripple_process(), _ripple_mat, Vector2(0.32, 0.32))  # small rings: 0.55 m read as hoops on the road
 	_ripples.visibility_aabb = AABB(Vector3(-40, -4, -40), Vector3(80, 8, 80))
 	add_child(_streaks)
 	add_child(_splash)

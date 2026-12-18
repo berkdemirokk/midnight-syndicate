@@ -293,7 +293,7 @@
     "min_distance_m": 3.2,
     "max_distance_m": 5.4,
     "min_pitch_deg": -2.0,
-    "max_pitch_deg": 40.0,
+    "max_pitch_deg": 82.0,
     "note": "keeps camera inside room: max height ~4.1 m, max radius ~4.1 m from walls"
   }
 }

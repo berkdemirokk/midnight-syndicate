@@ -31,3 +31,43 @@ func test_event_race_runs_with_mixed_rivals_and_traffic() -> void:
 	check(models.size() >= 2 or CarCatalog.available_ids().size() < 2, "rivals all drive the same model")
 	check(moving >= scene.cars.size() - 1, "only %d of %d cars are moving after 10 s" % [moving, scene.cars.size()])
 	await cleanup([scene])
+
+
+## 2026-12-14: a car knocked round to face backwards goes back on the road by itself, rolling; traffic passes count as near
+## misses and pay nitro; a wet race plays the rain loop.
+func test_a_turned_car_rolls_again_and_passes_pay() -> void:
+	var cfg: RaceConfig = EventCatalog.config_for("wharf_sprint")
+	cfg.time_of_day = "night"  # the default night is wet
+	var scene: RaceScene = (load(SCENE_PATH) as PackedScene).instantiate() as RaceScene
+	scene.config = cfg
+	add(scene)
+	for i: int in 600:
+		await frames(1)
+		if scene.race != null and scene.race.state == RaceManager.State.RACING:
+			break
+	await frames(30)
+	var rain: AudioStreamPlayer = scene.find_child("RainLoop", true, false) as AudioStreamPlayer
+	check(rain != null and rain.stream != null and rain.playing, "no rain sound in a wet race")
+	var p: ArcadeCar = scene.player
+	var nm: NearMiss = scene.find_child("NearMiss", true, false) as NearMiss
+	check(nm.rivals.size() == scene.cars.size() - 1 + scene._ambient.size() and not scene._ambient.is_empty(), "near misses watch rivals and traffic")
+	p.nitro_amount = 0.5
+	nm.near_miss.emit(nm.rivals[0], 2.0)
+	check(p.nitro_amount > 0.55 and p.nitro_amount < 0.57, "a near miss pays 0.06 nitro: %.3f" % p.nitro_amount)
+	p.nitro_amount = 0.99
+	nm.near_miss.emit(nm.rivals[0], 2.0)
+	check(p.nitro_amount <= 1.0, "and never overfills the tank")
+	var road: Vector3 = scene.track.get_tangent_at(scene._last_s)
+	p.reset_to(Transform3D(Basis.looking_at(-road, Vector3.UP), p.global_position), false)
+	p.nitro_amount = 0.2
+	var at: int = -1
+	for i: int in 240:
+		await frames(1)
+		if scene.stuck_resets > 0:
+			at = i
+			break
+	check(at >= 80 and at <= 130, "a turned car is put back after about 1.5 s (frame %d)" % at)
+	check((-p.global_transform.basis.z).dot(scene.track.get_tangent_at(scene._last_s)) > 0.9, "it faces down the road")
+	check(p.linear_velocity.length() * 3.6 > 50.0 and p.linear_velocity.length() * 3.6 < 70.0, "and rolls at about 60 km/h (%.0f)" % (p.linear_velocity.length() * 3.6))
+	check(p.nitro_amount < 0.5, "with no free tank")
+	await cleanup([scene])

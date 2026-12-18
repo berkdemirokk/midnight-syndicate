@@ -28,7 +28,7 @@ const STATE_FINISHED: int = 3  ## RaceManager.State.FINISHED
 
 class Monitor extends Node:
 	var city: Track
-	var manager: RaceManager
+	var manager: Node
 	var traffic: Node = null  ## a TrafficSystem, loaded at run time (its script needs the Settings autoload)
 	var cars: Array[ArcadeCar] = []
 	var drivers: Array[AIDriver] = []
@@ -211,7 +211,8 @@ func _start() -> void:
 	root.add_child(city)
 	if reverse:
 		city.set_reversed(true)
-	var manager := RaceManager.new()
+	# Standalone scripts load before the autoloads used by RaceManager.
+	var manager: Node = load("res://race/race_manager.gd").new()
 	manager.total_laps = laps
 	root.add_child(manager)
 	var cars: Array[ArcadeCar] = []
@@ -258,7 +259,7 @@ func _start() -> void:
 		city.add_child(mon.traffic)
 		mon.traffic.call("setup", city, cars[0], cars)
 		if blind:
-			var none: Array[TrafficCar] = []
+			var none: Array = []
 			for d: AIDriver in drivers:
 				d.set_ambient(none)
 	manager.race_finished.connect(mon._on_finished)

@@ -5,6 +5,9 @@
   "copyright": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
   "plate_text": "34 NT 905",
   "plate_image": "game/assets/vehicles/noctra_titan/noctra_titan_plate_base.png",
+  "paint_unify_deg": 30,
+  "paint_passes": 16,
+  "paint_minor_share": 0.35,
   "lods": [
     0,
     1,

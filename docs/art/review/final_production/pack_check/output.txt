@@ -1,0 +1,174 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Preload file "res://tests/helpers/test_track.gd" does not exist.
+   at: GDScript::reload (res://ai/diag_solo_track.gd:9)
+   GDScript backtrace (most recent call first):
+       [0] _run (C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/final/pack/pack_check_now.gd:54)
+ERROR: Failed to load script "res://ai/diag_solo_track.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _run (C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/final/pack/pack_check_now.gd:54)
+SCRIPT ERROR: Parse Error: Preload file "res://tests/helpers/test_track.gd" does not exist.
+   at: GDScript::reload (res://ai/diag_track_profile.gd:6)
+   GDScript backtrace (most recent call first):
+       [0] _run (C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/final/pack/pack_check_now.gd:54)
+ERROR: Failed to load script "res://ai/diag_track_profile.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _run (C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/final/pack/pack_check_now.gd:54)
+SCRIPT ERROR: Parse Error: Could not resolve super class path "res://devtools/net_smoke.gd".
+   at: GDScript::reload (res://net/net_lan_smoke.gd:1)
+   GDScript backtrace (most recent call first):
+       [0] _run (C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/final/pack/pack_check_now.gd:54)
+ERROR: Failed to load script "res://net/net_lan_smoke.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+   GDScript backtrace (most recent call first):
+       [0] _run (C:/Users/berk/AppData/Local/Temp/claude/s/172638298457/scratchpad/final/pack/pack_check_now.gd:54)
+[PACK] files 2870, loaded 2489 { "gd": 207, "ogg": 7, "wav": 113, "svg": 14, "ttf": 6, "png": 606, "jpg": 440, "hdr": 3, "glb": 916, "tres": 37, "tscn": 69, "gdshader": 71 } in 7.2 s
+[PACK] career events 73, district and hour pairs 21
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PACK] race istanbul_bogaz sunset      ortakoy_night            started=true frames=512 cars=4 player_kmh=173 track=istanbul_bogaz.tscn
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+CityBuilder: roadside { "bollard": 415, "delineator": 85 }
+[PACK] race istanbul_galata day        wharf_sprint             started=true frames=512 cars=4 player_kmh=100 track=istanbul_galata.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PACK] race istanbul_bogaz night       neon_strip_circuit       started=true frames=512 cars=6 player_kmh=81 track=istanbul_bogaz.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 192 candidates, worst corridor margin -0.80 m
+CityBuilder: roadside { "bollard": 441, "delineator": 97 }
+[YildirimPartyWalls] dressed 366 side walls
+[PACK] race istanbul_yildirim night    midnight_time_trial      started=true frames=512 cars=1 player_kmh=89 track=istanbul_yildirim.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 70 candidates, worst corridor margin -0.94 m
+CityBuilder: roadside { "bollard": 687, "delineator": 24 }
+[PACK] race istanbul_bogaz day         overpass_duel            started=true frames=512 cars=2 player_kmh=127 track=istanbul_bogaz.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(91.3629, 0.1873, 316.5201)
+MaslakDress: gantry at s=2150 pos=(-86.3611, 0.05, 282.3088)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+[PACK] race istanbul_maslak day        maslak_sprint            started=true frames=512 cars=4 player_kmh=198 track=istanbul_maslak.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(91.3629, 0.1873, 316.5201)
+MaslakDress: gantry at s=2150 pos=(-86.3611, 0.05, 282.3088)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+[PACK] race istanbul_maslak night      maslak_night             started=true frames=512 cars=6 player_kmh=202 track=istanbul_maslak.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:clash": 18, "bollard:walk": 1 }
+CityBuilder: parked cars 80 of 98 candidates, worst corridor margin -0.97 m
+CityBuilder: roadside { "bollard": 672, "delineator": 53 }
+MaslakDress: gantry at s=150 pos=(-69.9486, 0.05, 40.11)
+MaslakDress: gantry at s=440 pos=(-65.8759, 0.05, -253.654)
+MaslakDress: gantry at s=612 pos=(4.8736, 0.05, -400.0972)
+MaslakDress: gantry at s=1960 pos=(91.3629, 0.1873, 316.5201)
+MaslakDress: gantry at s=2150 pos=(-86.3611, 0.05, 282.3088)
+MaslakDress: 53 glass impostor batches, 132 skyline towers
+[PACK] race istanbul_maslak sunset     maslak_rush              started=true frames=512 cars=4 player_kmh=163 track=istanbul_maslak.tscn
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+CityBuilder: roadside { "bollard": 415, "delineator": 85 }
+[PACK] race istanbul_galata sunset     galata_circuit           started=true frames=512 cars=5 player_kmh=101 track=istanbul_galata.tscn
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 171 candidates, worst corridor margin -0.81 m
+CityBuilder: roadside { "bollard": 415, "delineator": 85 }
+[PACK] race istanbul_galata night      galata_night             started=true frames=512 cars=5 player_kmh=122 track=istanbul_galata.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 192 candidates, worst corridor margin -0.80 m
+CityBuilder: roadside { "bollard": 441, "delineator": 97 }
+[YildirimPartyWalls] dressed 366 side walls
+[PACK] race istanbul_yildirim day      yildirim_simit           started=true frames=512 cars=4 player_kmh=98 track=istanbul_yildirim.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 192 candidates, worst corridor margin -0.80 m
+CityBuilder: roadside { "bollard": 441, "delineator": 97 }
+[YildirimPartyWalls] dressed 366 side walls
+[PACK] race istanbul_yildirim sunset   yildirim_isinma          started=true frames=512 cars=1 player_kmh=89 track=istanbul_yildirim.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:walk": 2, "bollard:clash": 1 }
+CityBuilder: parked cars 80 of 380 candidates, worst corridor margin -0.42 m
+CityBuilder: roadside { "bollard": 744, "delineator": 95 }
+DolapdereDressing: bays=182 cells=39 pool_hits=182 blades=68
+DolapdereDressing: show workshop at (291.669, 5.788, -79.157) car=true board=true parapets=63 barrier=44
+DolapdereDressing: cables at s [270.0, 352.0, 440.0, 1735.0, 1905.0, 330.0], wire spans 130
+[PACK] race istanbul_dolapdere day     dolapdere_sprint         started=true frames=512 cars=4 player_kmh=108 track=istanbul_dolapdere.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:walk": 2, "bollard:clash": 1 }
+CityBuilder: parked cars 80 of 380 candidates, worst corridor margin -0.42 m
+CityBuilder: roadside { "bollard": 744, "delineator": 95 }
+DolapdereDressing: bays=182 cells=39 pool_hits=182 blades=68
+DolapdereDressing: show workshop at (291.669, 5.788, -79.157) car=true board=true parapets=63 barrier=44
+DolapdereDressing: cables at s [270.0, 352.0, 440.0, 1735.0, 1905.0, 330.0], wire spans 130
+[PACK] race istanbul_dolapdere sunset  dolapdere_hill_tt        started=true frames=512 cars=1 player_kmh=96 track=istanbul_dolapdere.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons { "bollard:walk": 2, "bollard:clash": 1 }
+CityBuilder: parked cars 80 of 380 candidates, worst corridor margin -0.42 m
+CityBuilder: roadside { "bollard": 744, "delineator": 95 }
+DolapdereDressing: bays=182 cells=39 pool_hits=182 blades=68
+DolapdereDressing: show workshop at (291.669, 5.788, -79.157) car=true board=true parapets=63 barrier=44
+DolapdereDressing: cables at s [270.0, 352.0, 440.0, 1735.0, 1905.0, 330.0], wire spans 130
+[PACK] race istanbul_dolapdere night   dolapdere_drift          started=true frames=512 cars=1 player_kmh=96 track=istanbul_dolapdere.tscn
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 342 candidates, worst corridor margin -0.74 m
+CityBuilder: roadside { "bollard": 586, "delineator": 79 }
+[NisantasiKit] kit_beyoglu.json: hidden sign batches 658
+[NisantasiKit] first row 238, far batches 22, second row 329, preset high, LOD0 to 22 m, LOD1 to 100 m
+[TAKSIM_STREET] cobbled=27 markings_hidden=18 walls_hidden=27 bollards=2038 rope_gaps=221 preset=high
+[TAKSIM_CROWD] people=7449 chunks=26 preset=high
+[TAKSIM_DRESSING] garlands=40 flags=49 balcony_flags=8 vistas=3 toned=714 warmed=0 beams=0 flower_boxes=960 shop_bays=1203 infills=211 road_sources=0 preset=high
+[TAKSIM_SHOPS] shops=2 tables=8 tod=day
+[TAKSIM_TRAM] lods=2 rails_m=1600 s=650 lat=0.0 preset=high tod=day
+[PACK] race istanbul_taksim day        taksim_sprint            started=true frames=512 cars=4 player_kmh=169 track=istanbul_taksim.tscn
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 342 candidates, worst corridor margin -0.74 m
+CityBuilder: roadside { "bollard": 586, "delineator": 79 }
+[NisantasiKit] kit_beyoglu.json: hidden sign batches 658
+[NisantasiKit] first row 238, far batches 22, second row 329, preset high, LOD0 to 22 m, LOD1 to 100 m
+[TAKSIM_STREET] cobbled=27 markings_hidden=18 walls_hidden=27 bollards=2038 rope_gaps=221 preset=high
+[TAKSIM_CROWD] people=7449 chunks=26 preset=high
+[TAKSIM_DRESSING] garlands=40 flags=49 balcony_flags=8 vistas=3 toned=714 warmed=0 beams=0 flower_boxes=960 shop_bays=1203 infills=211 road_sources=0 preset=high
+[TAKSIM_SHOPS] shops=2 tables=8 tod=sunset
+[TAKSIM_TRAM] lods=2 rails_m=1600 s=650 lat=0.0 preset=high tod=sunset
+[PACK] race istanbul_taksim sunset     taksim_time_attack       started=true frames=512 cars=1 player_kmh=175 track=istanbul_taksim.tscn
+CityBuilder: dressing placed 0 {  }, missed {  }, reasons {  }
+CityBuilder: parked cars 0 of 342 candidates, worst corridor margin -0.74 m
+CityBuilder: roadside { "bollard": 586, "delineator": 79 }
+[NisantasiKit] kit_beyoglu.json: hidden sign batches 658
+[NisantasiKit] first row 238, far batches 22, second row 329, preset high, LOD0 to 22 m, LOD1 to 100 m
+[TAKSIM_STREET] cobbled=27 markings_hidden=18 walls_hidden=27 bollards=2038 rope_gaps=221 preset=high
+[TAKSIM_CROWD] people=5381 chunks=26 preset=high
+[TAKSIM_DRESSING] garlands=40 flags=49 balcony_flags=8 vistas=3 toned=476 warmed=7 beams=3 flower_boxes=960 shop_bays=1203 infills=211 road_sources=0 preset=high
+[TAKSIM_SHOPS] shops=2 tables=8 tod=night
+[TAKSIM_TRAM] lods=2 rails_m=1600 s=650 lat=0.0 preset=high tod=night
+[PACK] race istanbul_taksim night      taksim_drift             started=true frames=512 cars=1 player_kmh=175 track=istanbul_taksim.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 219 candidates, worst corridor margin -0.53 m
+CityBuilder: roadside { "bollard": 302, "delineator": 75 }
+[NisantasiKit] kit.json: hidden sign batches 343
+[NisantasiKit] first row 142, far batches 16, second row 182, preset high, LOD0 to 22 m, LOD1 to 140 m
+[NisantasiBoulevard] trees 73, bulbs 0, cafe sets 227, people 785, bollards 465, vistas 0, banners 47, paved 50, lamp pools 0
+[PACK] race istanbul_nisantasi day     nisantasi_time_attack    started=true frames=512 cars=1 player_kmh=133 track=istanbul_nisantasi.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 219 candidates, worst corridor margin -0.53 m
+CityBuilder: roadside { "bollard": 302, "delineator": 75 }
+[NisantasiKit] kit.json: hidden sign batches 343
+[NisantasiKit] first row 142, far batches 16, second row 182, preset high, LOD0 to 22 m, LOD1 to 140 m
+[NisantasiBoulevard] trees 73, bulbs 3066, cafe sets 227, people 785, bollards 465, vistas 0, banners 47, paved 50, lamp pools 37
+[PACK] race istanbul_nisantasi sunset  nisantasi_sprint         started=true frames=512 cars=4 player_kmh=122 track=istanbul_nisantasi.tscn
+CityBuilder: dressing placed 12 { "bollard": 12 }, missed {  }, reasons {  }
+CityBuilder: parked cars 80 of 219 candidates, worst corridor margin -0.53 m
+CityBuilder: roadside { "bollard": 302, "delineator": 75 }
+[NisantasiKit] kit.json: hidden sign batches 343
+[NisantasiKit] first row 142, far batches 16, second row 182, preset high, LOD0 to 22 m, LOD1 to 140 m
+[NisantasiBoulevard] trees 73, bulbs 3066, cafe sets 227, people 785, bollards 465, vistas 8, banners 47, paved 50, lamp pools 37
+[PACK] race istanbul_nisantasi night   nisantasi_concours       started=true frames=512 cars=1 player_kmh=133 track=istanbul_nisantasi.tscn
+[PACK] DONE fails=0
+exit 0

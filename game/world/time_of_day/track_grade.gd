@@ -11,7 +11,7 @@ extends RefCounted
 
 const BASE_META: StringName = &"grade_base"
 ## Track scene file name -> table key. Anything else (the development circuit, unknown tracks) is not graded.
-const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", "istanbul_bogaz": "bogaz", "istanbul_galata": "bogaz", "istanbul_yildirim": "yildirim", "istanbul_dolapdere": "yildirim", "istanbul_taksim": "maslak", "istanbul_nisantasi": "bogaz"}
+const TRACK_KEYS: Dictionary = {"city_01": "city", "istanbul_maslak": "maslak", "istanbul_bogaz": "bogaz", "istanbul_galata": "galata", "istanbul_yildirim": "yildirim", "istanbul_dolapdere": "yildirim", "istanbul_taksim": "maslak", "istanbul_nisantasi": "nisantasi"}
 ## Per track and hour. exposure, contrast and saturation multiply the environment's own values.
 ## ambient: rgb multiplier of the ambient light (the shadows, the street in shade); fog: the depth fog colour, mixed in by fog_mix.
 ## Every ambient multiplier stays at or under 1.2 (shade only: the sunlit faces are not multiplied) and luma_max is checked in the capture JSON.
@@ -28,14 +28,26 @@ const TABLE: Dictionary = {
 	},
 	"bogaz": {
 		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.4},  # warm gold haze on the Bosphorus
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.0, 1.0, 1.02), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},  # ambient 0.97, 1.0, 1.05 until the fine tune: the shade leaned blue-teal on top of the cool fill. Final production 2026-12-14: cool shade and a blue-grey haze (the asphalt is kept neutral by its own cast, TimeOfDay road_dry_cast). Before: golden hour: warm shade multiplier (the ambient is mostly sky radiance, navy-purple at the zenith: a neutral one turned the shaded asphalt navy on High); the sepia came from the fog mix, saturation and exposure, not from this
+		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 0.98, "ambient": Color(1.0, 1.0, 1.0), "fog": Color(0.40, 0.42, 0.46), "fog_mix": 0.1},  # final production 2026-12-14: no warm push on the moonlit shade, no brown haze (the lit walls read orange)
+	},
+	# Galata (and Nisantasi by day and night): the Bogaz day and night, and the warmer sunset they had before the Bogaz golden hour was neutralised.
+	"galata": {
+		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.0, 1.0, 1.02), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},  # 2026-12-14: the Bogaz row; the warm gold haze turned stone, brick and cars orange
+		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
+	},
+	# Nisantasi: Galata's day and night; its sunset takes the Yildirim row (2026-12-14): the warm gold haze turned the stone street brown.
+	"nisantasi": {
+		"day": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
+		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.0, 1.0, 1.02), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
 	},
 	# Yildirim: the Bogaz grade, and on the Low preset (no sun shadows, so the street is lit end to end) a lower day exposure:
 	# "low_exposure" multiplies the exposure there, the road and the pale stucco were near white.
 	"yildirim": {
 		"day": {"exposure": 1.0, "low_exposure": 0.86, "contrast": 1.02, "saturation": 1.05, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.92, 0.82, 0.66), "fog_mix": 0.3},
-		"sunset": {"exposure": 1.0, "contrast": 1.02, "saturation": 1.06, "ambient": Color(1.08, 0.99, 0.92), "fog": Color(0.92, 0.60, 0.40), "fog_mix": 0.4},
+		"sunset": {"exposure": 1.0, "low_exposure": 0.85, "contrast": 1.02, "saturation": 1.0, "ambient": Color(1.0, 1.0, 1.02), "fog": Color(0.72, 0.72, 0.80), "fog_mix": 0.1},  # 2026-12-14: the Bogaz row; the warm one burned the walls orange
 		"night": {"exposure": 1.0, "contrast": 1.0, "saturation": 1.04, "ambient": Color(1.06, 1.0, 0.94), "fog": Color(0.50, 0.42, 0.34), "fog_mix": 0.2},
 	},
 }

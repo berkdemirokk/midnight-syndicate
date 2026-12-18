@@ -18,7 +18,6 @@ const MENU: String = "res://ui/menus/main_menu.tscn"
 const GARAGE: String = "res://ui/garage/garage.tscn"
 const EVENT_SELECT: String = "res://ui/menus/event_select.tscn"
 const RACE: String = "res://race/race_scene.tscn"
-const TOUCH_SCENE: String = "res://vehicles/touch/touch_controls.tscn"
 const PROFILE: String = "user://capture_full_race_benchmark.json"
 const HERO_ID: String = "noctra_sable"
 const DEFAULT_EVENT: String = "ortakoy_night"
@@ -75,7 +74,8 @@ func run() -> void:
 		GraphicsPreset.set_phone_profile_for_test(1)
 		MSTheme.set_phone(true)
 		Settings.set_preset(Settings.get_preset_id())  # the harness applied the preset before the profile switched
-	Settings.set_language("en")
+	if cap._lang.is_empty():
+		Settings.set_language("en")
 	var old_path: String = GameState.save_path
 	var old_profile: Dictionary = GameState.profile.duplicate(true)
 	GameState.open_profile(PROFILE)
@@ -153,6 +153,9 @@ func _flow_career_and_loading() -> void:
 	screen.select(EventCatalog.index_of(_event_id))
 	await _hold(EVENT_HOLD_S)
 	_mark("event_select")
+	if screen.get_selected_id() != _event_id:  # something moved the list focus during the hold (a pad's stick drift on the owner's desk)
+		print("[BENCH] selection moved to %s (rows %d, want index %d); selecting %s again" % [screen.get_selected_id(), screen.get_row_count(), EventCatalog.index_of(_event_id), _event_id])
+		screen.select(EventCatalog.index_of(_event_id))
 	var params: Dictionary = screen.build_start_params()
 	if params.is_empty():
 		cap.fail("event %s is locked or unknown" % _event_id)
@@ -168,8 +171,9 @@ func _flow_career_and_loading() -> void:
 ## Grid, countdown, GO and the lap with its scripted drift and nitro, the finish, the results screen.
 func _flow_race(scene: RaceScene) -> void:
 	var cfg: RaceConfig = scene.config_used
-	if cfg.track_scene.find("istanbul_bogaz") < 0 or cfg.time_of_day != "night":
-		cap.fail("the event is not the Bosphorus coast road at night (%s, %s)" % [cfg.track_scene, cfg.time_of_day])
+	var event_tod: String = str(EventCatalog.find(cfg.event_id).get("tod", "night"))
+	if cfg.track_scene.find("istanbul_bogaz") < 0 or cfg.time_of_day != event_tod:
+		cap.fail("the event is not the Bosphorus coast road at its own hour (%s, %s, event says %s)" % [cfg.track_scene, cfg.time_of_day, event_tod])
 	_mark("race_loaded", "laps=%d rivals=%d" % [cfg.laps, cfg.opponent_count])
 	var player: ArcadeCar = scene.player
 	scene.race.countdown_tick.connect(func(left: int) -> void:
@@ -204,10 +208,7 @@ func _flow_race(scene: RaceScene) -> void:
 			scene.force_player_nitro(false)
 			_mark("nitro_end"))
 	if _phone and scene.find_children("*", "TouchControls", true, false).is_empty():
-		# the autopilot race has no touch layer: add an unbound one so the phone frames show the pads over the road
-		var touch: TouchControls = (load(TOUCH_SCENE) as PackedScene).instantiate() as TouchControls
-		touch.force_visible = true
-		scene.hud.add_child(touch)
+		add_phone_pads(scene)
 	await cap.wait_frames(20)
 	var guard: int = int(SCENE_GUARD_S * _fps)
 	while scene.get_node_or_null("RaceWarmup") != null and guard > 0:  # the pre-race warm-up draws behind a black card

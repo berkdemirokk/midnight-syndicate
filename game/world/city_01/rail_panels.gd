@@ -84,6 +84,10 @@ static func tag(arr: Array) -> int:
 	return n
 
 
+static func clear_cache() -> void:
+	_materials.clear()
+
+
 ## Cut-out copy of a library rail material (colour, roughness, metallic, vertex AO kept). One per source material.
 static func material_for(base: Material) -> Material:
 	var key: String = "%s|%d" % [base.resource_name, base.get_instance_id()]  # a track look is its own instance

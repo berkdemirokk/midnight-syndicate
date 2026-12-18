@@ -56,6 +56,40 @@ func test_recorder_ring_is_preallocated_and_wraps() -> void:
 	await _done()
 
 
+func test_replay_preserves_signed_travel_and_fast_wheel_rotation() -> void:
+	var car := _car(Vector3.ZERO)
+	var rec := ReplayRecorder.new()
+	var player := ReplayPlayer.new()
+	player._cars.append(car)
+	player._buf.resize(ReplayRecorder.STRIDE)
+	rec.setup(player._cars)
+	car.wheel_contact[0] = true
+	car.apply_replay_travel(0, -0.08)
+	var low := car.get_wheel_local_position(0).y
+	car.wheel_spin_rad[0] = 5.9
+	rec._capture()
+	var step := 5.0
+	car.forward_speed = step * car.spec.wheel_radius_front * ReplayRecorder.SAMPLE_HZ
+	car.wheel_spin_rad[0] = fposmod(5.9 + step, TAU)
+	car.apply_replay_travel(0, 0.12)
+	rec._capture()
+	car.forward_speed *= -1.0
+	car.wheel_spin_rad[0] = 5.9
+	rec._capture()
+	for time: float in [0.5, 1.5]:
+		rec.read(time * ReplayRecorder.SAMPLE_PERIOD_S, player._buf)
+		player._apply_car(0)
+		check(absf(angle_difference(car.wheel_spin_rad[0], 5.9 + step * 0.5)) < 0.001, "fast spin interpolates in the recorded direction at %.1f" % time)
+		if time < 1.0:
+			check(absf(car.get_wheel_local_position(0).y - low - 0.10) < 0.001, "midpoint blends droop into compression")
+	rec.read(0.0, player._buf)
+	player._apply_car(0)
+	check(is_equal_approx(car.get_wheel_local_position(0).y, low) and is_zero_approx(car.wheel_compression[0]), "seeking back restores negative travel")
+	player.free()
+	rec.free()
+	await _done()
+
+
 ## Playback at the sample times reproduces the recording within 5 cm, the midpoints are between their neighbours,
 ## and the cars are frozen and their physics is off while the replay plays, restored on exit.
 func test_playback_matches_recording_and_freezes_cars() -> void:
@@ -78,6 +112,8 @@ func test_playback_matches_recording_and_freezes_cars() -> void:
 	await frames(2)
 	var player := ReplayPlayer.new()
 	_nodes.append(add(player))
+	var finish := car0.global_transform
+	var velocity := car0.linear_velocity
 	player.setup(rec, cars, track, car0)
 	check(car0.freeze and not car0.is_physics_processing(), "cars are not frozen during the replay")
 	player.toggle_play()  ## pause, so the clock only moves when the test seeks
@@ -94,8 +130,12 @@ func test_playback_matches_recording_and_freezes_cars() -> void:
 	await frames(2)
 	var mid_ref: Vector3 = (rec.origin_at(0, k_mid) + rec.origin_at(0, k_mid + 1)) * 0.5
 	check(car0.global_position.distance_to(mid_ref) <= POS_TOL_M, "midpoint off the straight line between samples")
+	check(is_zero_approx(car0.forward_speed), "paused playback must not advance the wheel phase")
 	metric("replay_worst_sample_error_m", worst)
 	player.exit_replay()
+	check(car0.global_transform.is_equal_approx(finish), "exit restores the finish pose, not the paused sample")
+	check(car0.linear_velocity.is_equal_approx(velocity), "exit restores the finish velocity")
+	check(not player.is_physics_processing(), "an exited replay cannot write another sample")
 	await frames(2)
 	check(not car0.freeze and car0.is_physics_processing(), "cars were not restored on exit")
 	await _done()
@@ -219,6 +259,13 @@ func test_results_replay_signal_reaches_race_scene() -> void:
 		scene.recorder.start()
 		await frames(RECORD_FRAMES / 4)
 		scene.recorder.stop()
+		var pads := TouchControls.new()
+		pads.force_visible = true
+		scene.hud.add_child(pads)
+		scene._touch = pads
+		scene._set_results_up(true)
+		var changes := [0]
+		pads.visibility_changed.connect(func() -> void: changes[0] += 1)
 		scene.results_screen._replay_btn.pressed.emit()
 		check(scene.replay != null, "REPLAY with a recording did not start the replay")
 		if scene.replay != null:
@@ -226,4 +273,5 @@ func test_results_replay_signal_reaches_race_scene() -> void:
 			await frames(2)
 			check(scene.replay == null, "leaving the replay did not clear it")
 			check(scene.results_screen.visible, "leaving the replay did not show the results")
+			check(not pads.visible and changes[0] == 0, "results must never re-enable driving pads on replay exit")
 	await _done()

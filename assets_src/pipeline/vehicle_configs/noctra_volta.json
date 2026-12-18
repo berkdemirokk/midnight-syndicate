@@ -5,6 +5,9 @@
   "copyright": "\"Electric Sports Saloon\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0, modified",
   "plate_text": "34 NV 901",
   "plate_image": "game/assets/vehicles/noctra_volta/noctra_volta_plate_base.png",
+  "paint_unify_deg": 30,
+  "paint_passes": 20,
+  "paint_minor_share": 0.35,
   "lods": [
     0,
     1,

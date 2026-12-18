@@ -84,6 +84,68 @@ def build_shell():
     lamp((-W / 2 + 0.3, D * 0.8, H - 0.5), (1.0, 0.75, 0.5), 60)
 
 
+def boutique(wood):
+    """A warm fitting room with a hanging rail, folded stock and a stone plinth."""
+    charcoal = mat("powder coat", (0.025, 0.029, 0.04), 0.34)
+    brass = mat("brass trim", (0.50, 0.27, 0.075), 0.24)
+    stone = mat("travertine", (0.68, 0.57, 0.45), 0.44)
+    glow = mat("linear lamp", (1.0, 0.74, 0.42), emit=5.5)
+    fabrics = [mat(name, col, 0.91) for name, col in [
+        ("indigo", (0.025, 0.066, 0.155)), ("sand", (0.65, 0.44, 0.24)),
+        ("wine", (0.40, 0.028, 0.035)), ("oat", (0.86, 0.81, 0.67)),
+        ("spruce", (0.028, 0.17, 0.135))]]
+
+    def piece(name, centre, size, material, bevel=0.0):
+        mid, half = Vector(centre), Vector(size) * 0.5
+        ob = box(mid - half, mid + half, material)
+        ob.name = name
+        if bevel:
+            edge = ob.modifiers.new("Soft edge", "BEVEL")
+            edge.width = bevel
+            edge.segments = 3
+        return ob
+
+    # The atlas cameras sit at y=3 facing +Y and +X. Keep the aisle open.
+    piece("Rear lining", (0, 5.92, 1.6), (3.98, 0.12, 3.18), charcoal)
+    for i in range(25):
+        piece("Walnut flute", ((i - 12) * 0.154, 5.82, 1.55), (0.115, 0.095, 3.08), wood, 0.009)
+    for x in (-1.78, 1.78):
+        piece("Upright", (x, 5.16, 1.47), (0.052, 0.055, 2.94), brass)
+        piece("Cove", (x, 5.64, 1.63), (0.045, 0.04, 2.65), glow)
+    piece("Clothes rail", (0, 5.15, 2.22), (3.58, 0.05, 0.045), brass)
+    piece("Storage", (0, 5.42, 0.26), (3.68, 0.81, 0.52), wood, 0.025)
+    piece("Kick light", (0, 5.01, 0.12), (3.52, 0.03, 0.027), glow)
+    for i in range(5):
+        x = (i - 2) * 0.68
+        fabric = fabrics[i]
+        piece("Hanger", (x, 5.15, 2.125), (0.022, 0.02, 0.19), brass)
+        piece("Jacket", (x, 5.15, 1.53), (0.46, 0.18, 0.95), fabric, 0.068)
+        piece("Collar", (x, 5.15, 2.0), (0.21, 0.16, 0.12), fabric, 0.035)
+        piece("Zip", (x, 5.056, 1.55), (0.012, 0.009, 0.83), brass)
+        for side in (-1, 1):
+            sleeve = piece("Sleeve", (x + 0.25 * side, 5.15, 1.6), (0.125, 0.17, 0.73), fabric, 0.05)
+            sleeve.rotation_euler.y = -side * 0.10
+    for side in (-1, 1):
+        piece("Side lining", (side * 1.94, 2.96, 1.55), (0.09, 3.78, 3.1), charcoal)
+        for level in range(4):
+            z = 0.44 + level * 0.58
+            piece("Shelf", (side * 1.72, 2.96, z), (0.43, 3.55, 0.065), wood)
+            piece("Shelf light", (side * 1.52, 2.96, z - 0.03), (0.022, 3.53, 0.02), glow)
+            for j in range(5):
+                for k in range(1 + (level + j) % 3):
+                    piece("Folded fabric", (side * 1.7, 1.62 + j * 0.66, z + 0.093 + k * 0.10),
+                          (0.36, 0.46, 0.11), fabrics[(j + level) % 5], 0.032)
+        piece("Ceiling track", (0.94 * side, 3.0, 3.13), (0.115, 5.7, 0.09), charcoal)
+        piece("Downlight", (0.94 * side, 3.0, 3.075), (0.065, 5.38, 0.025), glow)
+    for j in range(8):
+        piece("Floor joint", (0, 0.35 + 0.75 * j, 0.002), (3.96, 0.012, 0.004), charcoal)
+    piece("Display plinth", (0, 3.25, 0.33), (1.52, 0.83, 0.66), stone, 0.04)
+    for i in range(3):
+        piece("Leather case", ((i - 1) * 0.44, 3.25, 0.765), (0.34, 0.24, 0.22), fabrics[2 * i], 0.04)
+    lamp((0, 4.28, 2.64), (1, 0.87, 0.74), 95).name = "Rail key"
+    lamp((1.12, 3.1, 2.8), (1, 0.77, 0.52), 42).name = "Shelf wash"
+
+
 def props(kind):
     wood = mat("wood", (0.3, 0.18, 0.1), 0.5)
     if kind == "cafe":
@@ -96,14 +158,7 @@ def props(kind):
         for i in range(4):
             box((-1.4 + i * 0.9, D - 0.9, 1.0), (-1.3 + i * 0.9, D - 0.8, 1.15), cup)
     elif kind == "boutique":
-        pole = mat("pole", (0.6, 0.55, 0.5), 0.3)
-        body = mat("mannequin", (0.85, 0.82, 0.78), 0.5)
-        box((-W / 2 + 0.05, 0.7, 1.5), (W / 2 - 0.05, 0.72, 1.55), pole)
-        for i in range(3):
-            x = -1.2 + i * 1.2
-            box((x - 0.2, 2.0, 0.4), (x + 0.2, 2.25, 1.35), body)
-            box((x - 0.1, 2.05, 1.4), (x + 0.1, 2.2, 1.65), body)
-        box((-W / 2 + 0.3, D - 0.8, 0.9), (W / 2 - 0.3, D - 0.7, 1.9), wood)
+        boutique(wood)
     elif kind == "bakery":
         counter = mat("counter", (0.7, 0.62, 0.5), 0.6)
         box((-W / 2 + 0.1, 0.4, 0), (W / 2 - 0.1, 0.9, 1.1), counter)
@@ -206,7 +261,10 @@ def assemble(kind, paths):
     print("ROOM_DONE", kind, out_path)
 
 
-for room in ROOMS:
+selected = sys.argv[sys.argv.index("--") + 2:] if "--" in sys.argv else []
+for room in selected or ROOMS:
+    if room not in ROOMS:
+        raise ValueError("Unknown room: " + room)
     new_scene()
     build_shell()
     props(room)

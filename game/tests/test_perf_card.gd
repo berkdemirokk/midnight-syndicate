@@ -5,6 +5,14 @@ extends "res://tests/test_case.gd"
 const WARM: GDScript = preload("res://core/pipeline_warmup.gd")
 
 
+## The store build's main menu names its build number and nothing else; commit, branch and run are for test builds.
+func test_store_version_line_has_no_commit() -> void:
+	var tag: String = "8f5352a5 rc/v1.0-final-production run 45"
+	check(BuildInfo.suffix(tag, false) == " (45)", "store: got '%s'" % BuildInfo.suffix(tag, false))
+	check(BuildInfo.suffix(tag, true).ends_with(tag), "test build: the whole stamp")
+	check(BuildInfo.suffix("", false) == "" and BuildInfo.suffix("", true) == "", "no stamp, no text")
+
+
 func test_ring_buffer_caps_at_36000() -> void:
 	var c: PerfCard = PerfCard.new()
 	for i: int in 36005:
@@ -167,7 +175,7 @@ func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
 		c.record(float(i))
 	var t: String = PerfCard.card_text(c.stats())
 	for part: String in ["PERF " + Settings.get_preset_id(), "p50", "p95", "p99", ">20ms", "max after GO", "mem ", "vram ",
-			"mem warnings 0", "thermal n/a", "step 0", "min20", OS.get_name(), "gpu ", "msaa ", "mirror off", "lightmaps 0"]:
+			"mem warnings 0", "thermal n/a", "step 0", "min20", OS.get_name(), "gpu ", "msaa ", "mirror off", "lightmaps 0", "dev build"]:  # no build_info.txt outside a CI export
 		check(t.contains(part), "card text shows '%s'" % part)
 	check(t.split("\n").size() == 6, "six lines")
 	c.free()

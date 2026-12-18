@@ -7,6 +7,10 @@ extends RefCounted
 ## (one per size when nothing is outlined). Glyphs of one font file and size share an atlas, so sort_for_batching
 ## groups items by size, then font file: interleaved faces of one size would split the batch at every change.
 
+## A little heavier than the menu text outline: HUD type sits on a moving, often bright, 3D scene.
+const OUTLINE_PX: int = MSTheme.HUD_OUTLINE_PX + 1
+const OUTLINE_COL: Color = Color(0.0, 0.0, 0.0, 0.7)
+
 var text: String = ""
 var size_px: int = 18
 var color: Color = MSTheme.TEXT
@@ -86,7 +90,7 @@ func _draw_pass(ci: CanvasItem, rid: RID, outline: bool) -> void:
 	if scaled:
 		ci.draw_set_transform_matrix(Transform2D(0.0, Vector2(scale, scale), 0.0, pivot - pivot * scale))
 	if outline:
-		_line.draw_outline(rid, pos, MSTheme.HUD_OUTLINE_PX, MSTheme.OUTLINE * modulate)
+		_line.draw_outline(rid, pos, OUTLINE_PX, OUTLINE_COL * modulate)
 	else:
 		_line.draw(rid, pos, color * modulate)
 	if scaled:

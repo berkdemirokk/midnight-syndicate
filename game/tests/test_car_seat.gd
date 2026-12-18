@@ -35,3 +35,16 @@ func test_model_wheels_rest_on_the_suspension() -> void:
 		metric("%s_wheel_gap_m" % lod_name, snappedf(static_y - phys_y, 0.001))
 		check(absf(static_y - phys_y) < MAX_GAP_M, "%s wheel centre %.3f m off the suspension (static %.3f, physics %.3f)" % [lod_name, static_y - phys_y, static_y, phys_y])
 	await cleanup([car, ground])
+
+
+func test_frozen_remote_starts_at_loaded_ride_height() -> void:
+	var car := add(ArcadeCar.new()) as ArcadeCar
+	car.set_physics_process(false)
+	car.set_frozen_for_grid(true)
+	var spec := car.spec
+	var ground_y := spec.mount_height - spec.suspension_rest + CarVisual.static_sag_m(spec)
+	for i in ArcadeCar.WHEEL_COUNT:
+		var radius := spec.wheel_radius_front if i < ArcadeCar.FRONT_COUNT else spec.wheel_radius_rear
+		var contact_y := car.get_wheel_local_position(i).y - radius
+		check(absf(contact_y - ground_y) < 0.005, "remote wheel %d must not hang at full extension" % i)
+	await cleanup([car])

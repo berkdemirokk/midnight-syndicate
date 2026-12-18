@@ -41,7 +41,13 @@ func test_catalog_shape() -> void:
 		var c: RaceConfig = EventCatalog.config_for(id)
 		check(c != null and ResourceLoader.exists(c.track_scene) and c.track_scene.contains("istanbul"), "%s races on an Istanbul track" % id)
 		check(I18n.t(EventCatalog.name_key(id)) != EventCatalog.name_key(id), "%s has a name" % id)
-	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("bogaz"), "the former City 01 events run on the Ortakoy coast")
+	var first_tracks: Dictionary = {}  # 2026-12-14: the first seven ladder races all ran on the Ortakoy coast
+	for id: String in ["ortakoy_night", "wharf_sprint", "neon_strip_circuit", "midnight_time_trial"]:
+		first_tracks[EventCatalog.config_for(id).track_scene] = true
+	check(first_tracks.size() == 4, "the first four races use %d streets, one each wanted" % first_tracks.size())
+	check(EventCatalog.config_for("wharf_sprint").track_scene.contains("galata"), "the second race is on the Galata quay")
+	check(EventCatalog.config_for("neon_strip_circuit").track_scene.contains("taksim"), "the third race is on Taksim")
+	check(EventCatalog.config_for("harbour_run").track_scene.contains("nisantasi"), "the sixth race is in Nisantasi")
 	var ids: Dictionary = {}
 	for i: int in EventCatalog.count():
 		var id: String = EventCatalog.id_at(i)
@@ -104,12 +110,12 @@ func test_stars_and_rewards() -> void:
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 1) == 3, "1st = 3 stars")
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 3) == 2, "podium = 2 stars")
 	check(EventCatalog.stars_for("wharf_sprint", 70.0, 6) == 1, "finish = 1 star")
-	check(EventCatalog.stars_for("midnight_time_trial", 70.0, 1) == 3, "fast trial = 3 stars")
-	check(EventCatalog.stars_for("midnight_time_trial", 80.0, 1) == 2, "medium trial = 2 stars")
-	check(EventCatalog.stars_for("midnight_time_trial", 95.0, 1) == 1, "slow trial = 1 star")
+	check(EventCatalog.stars_for("midnight_time_trial", 49.0, 1) == 3, "fast trial = 3 stars")
+	check(EventCatalog.stars_for("midnight_time_trial", 60.0, 1) == 2, "medium trial = 2 stars")
+	check(EventCatalog.stars_for("midnight_time_trial", 76.0, 1) == 1, "slow trial = 1 star")
 	check(EventCatalog.stars_for("midnight_time_trial", 130.0, 1) == 1, "any trial finish = at least 1 star (opens the next event)")
 	var r: Dictionary = GameState.record_result("syndicate_final", 200.0, 1)
-	check(int(r["cash"]) == 26400 and int(r["rep"]) == 300 and int(r["stars"]) == 3, "final win pays x3")
+	check(int(r["cash"]) == 17012 and int(r["rep"]) == 300 and int(r["stars"]) == 3, "final win pays 8800 x 3 ^ 0.6, rep x3")
 	var legacy: Dictionary = GameState.record_result("dev_circuit", 100.0, 1)
 	check(int(legacy["cash"]) == 8800 and int(legacy["stars"]) == 3, "unknown event keeps base rewards")
 	var t: Dictionary = GameState.record_result("midnight_time_trial", 130.0, 1)
@@ -137,11 +143,11 @@ func test_unlock_rules() -> void:
 	GameState.add_rep(DistrictCatalog.rep_needed(1))
 	GameState.record_result("midnight_time_trial", 130.0, 1)  # a slow finish: 1 star
 	check(not GameState.is_event_unlocked("overpass_duel"), "a 1-star trial does not open the duel")
-	GameState.record_result("midnight_time_trial", 80.0, 1)  # under the 2-star time
+	GameState.record_result("midnight_time_trial", 60.0, 1)  # under the 2-star time
 	check(GameState.is_event_unlocked("overpass_duel"), "a 2-star trial opens the duel")
 	GameState.record_result("midnight_time_trial", 99.0, 1)
 	check(GameState.total_stars() == 6, "total stars add up")
-	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 80.0), "best time kept")
+	check(is_equal_approx(GameState.best_time("midnight_time_trial"), 60.0), "best time kept")
 	_end()
 
 
@@ -194,14 +200,16 @@ func test_chase_and_class_pools() -> void:
 			for r: Dictionary in CarCatalog.rival_models(5, 1, cls):
 				seen[r["id"]] = true
 			check(not cls.is_empty() and seen.size() >= 2, "ladder race has a class pool with 2+ rival models: " + str(ev["id"]))
-	for r: Dictionary in CarCatalog.rival_models(4, 3, "classic"):
-		check(CarCatalog.class_id(str(r["id"])) == "classic", "classic grid has classic cars only")
-	var grid: Array[Dictionary] = CarCatalog.rival_models(3, 9, "street,muscle", CarCatalog.STARTER)
+	for cup: String in ["classic_cup", "hatch_cup"]:
+		var classes: String = EventCatalog.find(cup)["cls"]
+		for r: Dictionary in CarCatalog.rival_models(4, 3, classes):
+			check(CarCatalog.class_id(str(r["id"])) in classes.split(","), "cup grid respects classes: " + cup)
+	var grid: Array[Dictionary] = CarCatalog.rival_models(3, 9, str(EventCatalog.find("wharf_sprint")["cls"]), CarCatalog.STARTER)
 	var ids: Array[String] = []
 	for r: Dictionary in grid:
 		ids.append(str(r["id"]))
 		check(str(r["id"]) != CarCatalog.STARTER, "the player's car leaves the grid while the pool allows")
-	check(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2], "no model repeats in a three-car street grid")
+	check(ids.size() == 3 and ids[0] != ids[1] and ids[1] != ids[2] and ids[0] != ids[2], "no model repeats in a three-car street grid")
 
 
 func test_event_select_screen() -> void:
@@ -211,22 +219,33 @@ func test_event_select_screen() -> void:
 	add(screen)
 	await frames(3)
 	check(screen.get_row_count() == EventCatalog.count(), "one row per event")
-	check(screen.get_selected_id() == "ortakoy_night", "opens on the first unfinished unlocked event (the showcase)")
+	check(screen.get_selected_id() == "neon_strip_circuit", "opens on the event that carries the NEXT badge (UX-09, 2026-12-14; it used to open on the showcase ortakoy_night)")
 	check(screen.is_start_enabled(), "start enabled on an unlocked event")
 	var params: Dictionary = screen.build_start_params()
 	var cfg: RaceConfig = params.get(RaceScene.CONFIG_PARAM) as RaceConfig
-	check(cfg != null and cfg.event_id == "ortakoy_night" and cfg.track_scene.contains("istanbul_bogaz") and cfg.time_of_day == "sunset", "start params carry the RaceConfig")
+	check(cfg != null and cfg.event_id == "neon_strip_circuit" and cfg.track_scene.contains("istanbul_taksim") and cfg.time_of_day == "night", "start params carry the RaceConfig")
 	screen.select(EventCatalog.index_of("harbour_run"))
 	check(screen.get_selected_id() == "harbour_run" and not screen.is_start_enabled(), "locked event disables start")
 	check(screen.build_start_params().is_empty(), "locked event gives no params")
 	# Turkish text renders without unknown keys.
 	Settings.set_language("tr")
 	await frames(2)
-	check(I18n.t(EventCatalog.name_key("harbour_run")) == "Liman Koşusu", "turkish event name")
+	check(I18n.t(EventCatalog.name_key("harbour_run")) == "Nişantaşı Koşusu", "turkish event name")
 	var draws: int = int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	metric("event_select_draw_calls_headless", draws)
 	cleanup([screen])
 	await frames(2)
+	_end()
+
+
+## PLAY on the main menu offers the race the career screen marks NEXT, not a passed race that still misses a star.
+func test_play_moves_on_after_a_podium() -> void:
+	_begin()
+	check(MainMenu.featured_event_id() == "wharf_sprint", "a new profile starts at %s" % MainMenu.featured_event_id())
+	GameState.record_result("wharf_sprint", 70.0, 2)
+	check(GameState.event_stars("wharf_sprint") == 2, "second place gives two stars")
+	check(MainMenu.featured_event_id() == EventCatalog.id_at(EventSelect.next_career_index()), "PLAY and NEXT differ: %s" % MainMenu.featured_event_id())
+	check(MainMenu.featured_event_id() == "neon_strip_circuit", "PLAY sends the player back to %s" % MainMenu.featured_event_id())
 	_end()
 
 
@@ -275,7 +294,7 @@ func test_extended_tour_preserves_original_ids_and_unlocks() -> void:
 			GameState.record_result(gate, 150.0, 1)
 		check(GameState.is_event_unlocked(id), "extension unlocks in order: " + id)
 		var score: float = 1400.0 if EventCatalog.is_score_event(id) else -1.0  # the top drift score: 3 stars
-		var result: Dictionary = GameState.record_result(id, 70.0 if EventCatalog.is_time_event(id) else 210.0, 1, score)
+		var result: Dictionary = GameState.record_result(id, 40.0 if EventCatalog.is_time_event(id) else 210.0, 1, score)
 		check(int(result["stars"]) >= 1, "finish earns star: " + id)
 		for lang: String in ["tr", "en"]:
 			Settings.set_language(lang)
@@ -289,13 +308,75 @@ func test_long_career_list_keeps_selected_row_visible() -> void:
 	add(screen)
 	await frames(3)
 	check(screen.get_row_count() == 73, "all career events exist")
-	var capacity: int = EventSelect.PHONE_WINDOW_ROWS if MSTheme.phone else EventSelect.DESKTOP_WINDOW_ROWS
 	for i: int in [0, 11, 30, 0]:
 		screen.select(i)
-		await frames(2)
+		await frames(3)  # the list scrolls a frame after the cards it shows are laid out
 		check(screen.get_selected_id() == EventCatalog.id_at(i), "selection reachable: %d" % i)
 		check(screen.is_selected_row_visible(), "selected row visible: %d" % i)
-		check(screen.get_visible_row_count() == mini(capacity, screen.get_district_event_count()), "bounded event window in its district")
+		check(screen.get_visible_row_count() == screen.get_district_event_count(), "the scrolling list holds exactly the cards of the selected district")
 	cleanup([screen])
 	await frames(2)
+	_end()
+
+
+## The district list scrolls: the last card of the longest district comes into view (and the first leaves it, so the
+## visibility check is a real rect test), and a map link straight to a deep event opens with its card shown.
+func test_career_list_scrolls_to_deep_cards() -> void:
+	_begin()
+	var screen: EventSelect = add((load(SELECT) as PackedScene).instantiate()) as EventSelect
+	await frames(3)
+	var deep: Array = []
+	for g: Variant in screen.get("_district_ids"):
+		if (g as Array).size() > deep.size():
+			deep = g
+	check(deep.size() >= 12, "a long district exists, got %d cards" % deep.size())
+	var rows: Array[Button] = screen.get("_row_btns")
+	var view: ScrollContainer = screen.get("_list_scroll")
+	screen.select(int(deep[0]))
+	await frames(3)
+	check(screen.is_selected_row_visible(), "first card of the long district visible")
+	screen.select(int(deep[deep.size() - 1]))
+	await frames(3)
+	check(screen.is_selected_row_visible(), "last card of the long district scrolled into view")
+	check(not view.get_global_rect().encloses(rows[int(deep[0])].get_global_rect()), "the first card left the view: the list really scrolled")
+	await cleanup([screen])
+	var deep_id: String = EventCatalog.id_at(int(deep[deep.size() - 1]))
+	Router.set("_params", {"event": deep_id})
+	var linked: EventSelect = add((load(SELECT) as PackedScene).instantiate()) as EventSelect
+	await frames(4)
+	check(linked.get_selected_id() == deep_id, "map link opens on its event")
+	check(linked.is_selected_row_visible(), "map link to a deep event shows its card")
+	await cleanup([linked])
+	_end()
+
+
+## NEXT marks the next ladder race, never an open-run showcase, and leaves the list when the ladder is done.
+func test_next_tag_marks_the_next_ladder_event() -> void:
+	_begin()
+	var nxt: int = EventSelect.next_career_index()
+	var id: String = EventCatalog.id_at(nxt) if nxt >= 0 else ""
+	check(nxt >= 0 and not EventCatalog.is_open(id) and GameState.is_event_unlocked(id) and GameState.event_stars(id) == 0, "NEXT is an unlocked ladder race without a star, got '%s'" % id)
+	var screen: EventSelect = add((load(SELECT) as PackedScene).instantiate()) as EventSelect
+	await frames(3)
+	var tags: Array[Label] = screen.get("_row_next")
+	var shown: Array[int] = []
+	for i: int in tags.size():
+		if tags[i].visible:
+			shown.append(i)
+	check(shown.size() == 1 and shown[0] == nxt, "only the next ladder race carries NEXT, got %s" % str(shown))
+	check(not tags[EventCatalog.index_of("ortakoy_night")].visible, "the open-run showcase never carries NEXT")
+	check(tags[nxt].text == I18n.t("career.next"), "NEXT tag text")
+	var career: Dictionary = GameState.profile["career"]
+	if not EventCatalog.is_boss(id):
+		career[id] = {"best_time": 0.0, "best_position": 3, "stars": 1, "best_score": 0.0, "car": ""}
+		check(EventSelect.next_career_index() == nxt, "one star short of the podium keeps the race NEXT")
+	for i: int in EventCatalog.count():
+		career[EventCatalog.id_at(i)] = {"best_time": 0.0, "best_position": 1, "stars": GameState.MAX_STARS, "best_score": 0.0, "car": ""}
+	check(EventSelect.next_career_index() == -1, "no NEXT once every race is starred")
+	screen.call("_refresh_text")
+	var any_tag: bool = false
+	for t: Label in tags:
+		any_tag = any_tag or t.visible
+	check(not any_tag, "no card carries NEXT once the ladder is done")
+	await cleanup([screen])
 	_end()

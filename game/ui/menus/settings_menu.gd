@@ -28,7 +28,7 @@ const VOLUME_LABEL_KEYS: Dictionary = {
 const PRESET_KEYS: Array[String] = ["settings.preset_low", "settings.preset_medium", "settings.preset_high"]
 const PRESET_DESC_KEYS: Array[String] = ["settings.preset_desc_low", "settings.preset_desc_medium", "settings.preset_desc_high"]
 const STEER_KEYS: Array[String] = ["settings.steer_buttons", "settings.steer_tilt", "settings.steer_assist"]
-const CAMERA_STYLE_KEYS: Array[String] = ["settings.camera_steady", "settings.camera_dynamic"]  ## = Settings.CAMERA_STYLES
+const CAMERA_STYLE_KEYS: Array[String] = ["settings.camera_steady", "settings.camera_dynamic", "settings.camera_sport"]  ## = Settings.CAMERA_STYLES
 const BLOOM_KEYS: Array[String] = ["settings.bloom_normal", "settings.bloom_soft"]  ## = Settings.BLOOM_LEVELS
 const MOTION_KEYS: Array[String] = ["settings.motion_off", "settings.motion_low", "settings.motion_full"]  ## = Settings.REDUCED_MOTION_LEVELS
 const LANG_KEYS: Array[String] = ["settings.lang_tr", "settings.lang_en", "settings.lang_es", "settings.lang_ca"]
@@ -36,7 +36,7 @@ const DIFF_KEYS: Array[String] = ["settings.diff_easy", "settings.diff_normal", 
 ## Public pages published by the owner's go-ahead on 2026-12-01 (GitHub Pages, `pages` branch).
 const SUPPORT_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/support.html"
 const PRIVACY_URL: String = "https://berkdemirokk.github.io/midnight-syndicate/privacy.html"
-## Owner approved publishing the privacy policy on 2026-12-01 ("Yes, publish"); the in-app text matches the published page.
+## The About page shows a localized summary alongside the external policy link.
 const PRIVACY_TEXT_APPROVED: bool = true
 const COPYRIGHT_TEXT: String = "© 2026 Street Empire"
 
@@ -61,14 +61,14 @@ var _thermal: CheckButton
 var _version_lbl: Label
 var _support_btn: Button
 var _rate_btn: Button
+var _report_btn: Button  ## copies the flight log report to the clipboard (device-test builds only)
 var _how_btn: Button  ## How to play: the guided first race again (no reward, no record)
 var _privacy_btn: Button
-var _shake: HSlider
-var _shake_val: Label
 var _motion_opt: OptionButton
 var _camera_style_opt: OptionButton
 var _bloom_opt: OptionButton
-var _lang_opt: OptionButton
+var _lang_opt: OptionButton  ## the value store behind the language tiles (hidden); tests and the tiles both drive it
+var _lang_tiles: Array[Button] = []
 var _volume_sliders: Dictionary = {}  ## bus key -> HSlider
 var _volume_vals: Dictionary = {}  ## bus key -> Label
 var _credits: CreditsPanel
@@ -125,7 +125,7 @@ func _build() -> void:
 	rail.custom_minimum_size.x = MSTheme.px(RAIL_W)
 	body.add_child(rail)
 	var group := ButtonGroup.new()
-	var tab_on: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.RED, MSTheme.px(4))
+	var tab_on: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.ACCENT, MSTheme.px(4))
 	var tab_off: StyleBoxFlat = MSTheme.card(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 0)
 	var tab_hover: StyleBoxFlat = MSTheme.card(MSTheme.tint(MSTheme.PEARL, 0.05), Color(0, 0, 0, 0), 0)
 	for sb: StyleBoxFlat in [tab_on, tab_off, tab_hover]:
@@ -185,7 +185,6 @@ func _build() -> void:
 	if _perf_card != null:
 		_perf_card.toggled.connect(_on_perf_card)
 	_thermal.toggled.connect(_on_thermal)
-	_shake.value_changed.connect(_on_shake)
 	_motion_opt.item_selected.connect(_on_motion)
 	_camera_style_opt.item_selected.connect(_on_camera_style)
 	_bloom_opt.item_selected.connect(_on_bloom)
@@ -209,6 +208,12 @@ func _build_graphics(p: VBoxContainer) -> void:
 	_row(p, "settings.bloom", _bloom_opt)
 	if Settings.perf_card_allowed():  # device-test and debug builds only; the store build has no row
 		_perf_card = _toggle(p, "settings.show_perf")
+		_report_btn = Button.new()
+		_report_btn.name = "DeviceReport"
+		_report_btn.custom_minimum_size = Vector2(MSTheme.px(CONTROL_W), MSTheme.px(TOUCH_PX))
+		_report_btn.pressed.connect(_on_copy_report)
+		_row(p, "settings.device_report", _report_btn)
+		_texts[_report_btn] = "settings.copy"
 
 
 func _build_controls(p: VBoxContainer) -> void:
@@ -220,9 +225,6 @@ func _build_controls(p: VBoxContainer) -> void:
 	_diff_opt = _option(DIFF_KEYS)
 	_row(p, "settings.difficulty", _diff_opt)
 	_haptics = _toggle(p, "settings.haptics")
-	_shake_val = _value_label()
-	_shake = _slider()
-	_row(p, "settings.camera_shake", _slider_box(_shake, _shake_val))
 	_motion_opt = _option(MOTION_KEYS)
 	_row(p, "settings.motion_fx", _motion_opt)
 	_camera_style_opt = _option(CAMERA_STYLE_KEYS)
@@ -250,7 +252,42 @@ func _build_audio(p: VBoxContainer) -> void:
 func _build_language(p: VBoxContainer) -> void:
 	_section(p, "settings.language")
 	_lang_opt = _option(LANG_KEYS)
-	_row(p, "settings.language", _lang_opt)
+	_lang_opt.visible = false
+	p.add_child(_lang_opt)
+	# One tile per language, the chosen one with the lime bar (V4-UI-05: a lone dropdown on an empty pane)
+	var tiles := GridContainer.new()
+	tiles.columns = 2
+	tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tiles.add_theme_constant_override("h_separation", MSTheme.px(MSTheme.SP_M))
+	tiles.add_theme_constant_override("v_separation", MSTheme.px(MSTheme.SP_M))
+	p.add_child(tiles)
+	var group := ButtonGroup.new()
+	var on_box: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_3, 0.95), MSTheme.ACCENT, MSTheme.px(4))
+	var off_box: StyleBoxFlat = MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), Color(0, 0, 0, 0), MSTheme.px(4))
+	for sb: StyleBoxFlat in [on_box, off_box]:
+		sb.content_margin_left = MSTheme.px(MSTheme.SP_L)
+	for i: int in LANG_KEYS.size():
+		var t := Button.new()
+		t.toggle_mode = true
+		t.button_group = group
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		t.custom_minimum_size = Vector2(0.0, maxf(MSTheme.button_h(), MSTheme.px(TOUCH_PX)))
+		t.add_theme_stylebox_override("normal", off_box)
+		t.add_theme_stylebox_override("hover", off_box)
+		t.add_theme_stylebox_override("pressed", on_box)
+		t.add_theme_stylebox_override("hover_pressed", on_box)
+		t.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		t.add_theme_color_override("font_color", MSTheme.PEARL)
+		t.add_theme_color_override("font_pressed_color", MSTheme.ACCENT)
+		t.add_theme_color_override("font_hover_pressed_color", MSTheme.ACCENT)
+		t.pressed.connect(func() -> void:
+			_lang_opt.select(i)
+			_on_language(i))
+		MSTheme.press_feedback(t)
+		tiles.add_child(t)
+		_lang_tiles.append(t)
+		_texts[t] = LANG_KEYS[i]
 	var desc: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	p.add_child(desc)
@@ -287,7 +324,7 @@ func _build_about(p: VBoxContainer) -> void:
 	links.add_child(_rate_btn)
 	_texts[_rate_btn] = "settings.rate"
 	if PRIVACY_TEXT_APPROVED:
-		_section(p, "settings.privacy")  # the policy URL is not published yet (owner blocker), so the page shows the policy itself
+		_section(p, "settings.privacy")
 		var policy: Label = MSTheme.make_label("", "bold", MSTheme.px(DESC_PX), MSTheme.MUTED)
 		policy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		p.add_child(policy)
@@ -435,12 +472,12 @@ func _sync_from_settings() -> void:
 	_diff_opt.select(maxi(Settings.DIFFICULTY_IDS.find(Settings.difficulty), 0))
 	if _perf_card != null:
 		_perf_card.set_pressed_no_signal(Settings.perf_card)
-	_shake.set_value_no_signal(Settings.camera_shake)
-	_shake_val.text = _percent(Settings.camera_shake)
 	_motion_opt.select(maxi(Settings.REDUCED_MOTION_LEVELS.find(Settings.reduced_motion), 0))
 	_camera_style_opt.select(maxi(Settings.CAMERA_STYLES.find(Settings.camera_style), 0))
 	_bloom_opt.select(maxi(Settings.BLOOM_LEVELS.find(Settings.bloom), 0))
 	_lang_opt.select(maxi(Settings.LANGUAGES.find(Settings.language), 0))
+	for i: int in _lang_tiles.size():
+		_lang_tiles[i].set_pressed_no_signal(i == _lang_opt.selected)
 	_syncing = false
 
 
@@ -457,7 +494,7 @@ func _refresh_text() -> void:
 
 
 func _percent(v: float) -> String:
-	return "%d%%" % roundi(v * VOLUME_PERCENT)
+	return I18n.t("hud.percent") % roundi(v * VOLUME_PERCENT)
 
 
 func _on_settings_changed(_section: String) -> void:
@@ -505,15 +542,17 @@ func _on_thermal(on: bool) -> void:
 		Settings.set_thermal_guard(on)
 
 
+func _on_copy_report() -> void:
+	DisplayServer.clipboard_set(FlightLog.report())
+	_report_btn.text = I18n.t("settings.copied")
+	await get_tree().create_timer(2.0).timeout
+	if is_instance_valid(_report_btn):
+		_report_btn.text = I18n.t("settings.copy")
+
+
 func _on_perf_card(on: bool) -> void:
 	if not _syncing:
 		Settings.set_perf_card(on)
-
-
-func _on_shake(value: float) -> void:
-	_shake_val.text = _percent(value)
-	if not _syncing:
-		Settings.set_camera_shake(value)
 
 
 func _on_camera_style(index: int) -> void:

@@ -105,7 +105,7 @@ func test_winning_the_boss_conquers_the_district() -> void:
 	_begin()
 	var boss: String = DistrictCatalog.boss_id(1)
 	for id: String in DistrictCatalog.qualifiers(1):
-		GameState.record_result(id, 70.0, 1)
+		GameState.record_result(id, 48.0, 1)  # a three-star time in the time trial
 	check(GameState.is_event_unlocked(boss), "wins earn the reputation for the boss")
 	var lost: Dictionary = GameState.record_result(boss, 130.0, 2)
 	check(not lost.has("conquered") and not GameState.owns_district(1), "second place against the boss conquers nothing")
@@ -116,7 +116,7 @@ func test_winning_the_boss_conquers_the_district() -> void:
 	check(GameState.owns_district(1) and DistrictCatalog.status(1) == DistrictCatalog.STATUS_OWNED, "district 1 is owned")
 	check(int(won["conquest_cash"]) == int(info["cash"]), "the conquest pays the district's cash")
 	check(str(won["conquest_car"]) == str(info["car"]) and GameState.has_car(str(info["car"])), "the leader's car is the trophy")
-	check(GameState.get_cash() == cash_before + int(won["cash"]) + int(info["cash"]), "cash = race reward + conquest reward")
+	check(GameState.get_cash() == cash_before + int(won["cash"]) + int(won.get("district_income", 0)) + int(info["cash"]), "cash = race reward + conquest reward")
 	check(GameState.is_event_unlocked(DistrictCatalog.qualifiers(2)[0]), "the conquest opens the next district's first race")
 	check(DistrictCatalog.status(2) == DistrictCatalog.STATUS_CONTESTED, "district 2 is contested after the conquest")
 	var again: Dictionary = GameState.record_result(boss, 118.0, 1)

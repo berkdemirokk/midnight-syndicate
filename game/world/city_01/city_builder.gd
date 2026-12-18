@@ -6,7 +6,9 @@ extends Track
 ## environment, racing line, start grid and checkpoints. The JSON is the source of truth; nothing is cached.
 ## Build notes and numbers: docs/design/CITY_01_ENGINE.md.
 
+const BACK_ROW_BASES = preload("res://world/city_01/back_row_bases.gd")
 const FAR_LOD_UPDATE_MS: int = 100
+const FAR_LOD_CUT_M: float = 20.0  ## the eye moved this far since the last LOD2 update: a cut, update now
 const FAR_LOD_CHUNKS: int = 3  ## prop chunks per LOD2 batch
 const BUILDING_DIR: String = "res://assets/world/kits/buildings/"
 const PROP_DIR: String = "res://assets/world/kits/props/"
@@ -44,6 +46,58 @@ const DRESS_KIT: Dictionary = {
 }
 const DRESS_FREE_STEP_M: float = 0.25  ## step of the walking-lane scan outward from a sidewalk prop
 const DRESS_SLACK_M: float = 0.1  ## kerb-side props sit this much inside the clearance line, not on it
+## Bogaz (Ortakoy concept): no start-zone cones on the promenade, no lamp at the ferry pier (it has its own pier lights,
+## and the post stood in the chase camera's face, High night 2026-12-11), and the land-side edge barrier drawn at kerb height.
+const BOGAZ_ROAD: String = "istanbul_bogaz_road.glb"
+const BOGAZ_NO_LAMP_S: Vector2 = Vector2(630.0, 655.0)
+## Bogaz first-row houses moved back from the road ("asset|s_offset_m" -> m). PhotoFronts keeps the whole kit house when one
+## of its row-house slots reaches within 7.3 m of the centre line; at the Cengelkoy bend the end slot of bld_yali_a stood at
+## 6.6 m, so the plain blue-grey kit box (streaked LOD facade, painted windows) stayed beside the finish straight.
+const BOGAZ_SETBACK_M: Dictionary = {"bld_yali_a|150.1": 1.5}
+const BOGAZ_TRAM_OUT_M: float = 1.0  ## the tram line moves out by this: its masts stood up to 0.8 m inside the kerb, on the road
+const TRAM_MAST_M: float = 2.3  ## masts beside the rail centre, local -Z (assets_src istanbul_props.py p_tram)
+const LOW_KERB_TOP_M: float = 0.32  ## visual top of the lowered barrier above the centreline: 12 cm over the 0.2 m pavement
+## Promenade lamp glass: frosted amber glass with iron mullions by day, a warm lantern after dark (no light of its own).
+const LANTERN_SHADER: String = """shader_type spatial;
+render_mode cull_disabled;  // the kit glass is single-sided, wound inward in places (the kit's neon material draws both sides)
+uniform vec3 glass : source_color = vec3(0.5, 0.4, 0.26);
+uniform vec3 glow_colour : source_color = vec3(1.0, 0.55, 0.22);
+uniform float glow = 0.0;
+varying vec3 lp;
+void vertex() { lp = VERTEX; }
+void fragment() {
+	float frame = 0.0;
+	if (lp.y > 3.6) {  // the top lantern: six iron bars round it, iron rims at its foot and cap; the arm globes stay plain
+		float a = fract(atan(lp.z, lp.x) / 6.2832 * 6.0);
+		frame = max(step(abs(a - 0.5), 0.05), step(lp.y, 4.13) + step(4.55, lp.y));
+	}
+	ALBEDO = mix(glass, vec3(0.03), frame);
+	ROUGHNESS = mix(0.45, 0.6, frame);  // frosted: clear glass mirrored the sky by day and the lantern read as empty
+	SPECULAR = 0.25;
+	EMISSION = glow_colour * glow * (1.0 - frame) * (0.7 + 0.3 * smoothstep(3.0, 4.6, lp.y));
+}
+"""
+## Quay railing plinth: sandstone with a coping course and its shadow joint (the kit's pale M_Concrete read as a flat
+## white slab by day and lavender under the moon).
+const PARAPET_SHADER: String = """shader_type spatial;
+uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec3 tint : source_color = vec3(0.8, 0.78, 0.74);
+uniform float tile_m = 2.2;
+uniform float top_m = 0.46;
+varying vec3 wp;
+varying float h;
+void vertex() { h = VERTEX.y; wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec3 wn = abs((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec2 uv = wn.y > 0.7 ? wp.xz : vec2(wp.x + wp.z, wp.y);
+	float cope = step(top_m - 0.07, h);
+	float joint = step(top_m - 0.095, h) * (1.0 - cope);
+	vec3 st = texture(stone, uv / tile_m).rgb;
+	st = mix(vec3(dot(st, vec3(0.3, 0.59, 0.11))), st, 0.45);  // the sandstone scan is orange: toward a grey limestone
+	ALBEDO = st * tint * mix(1.0, 1.3, cope) * (1.0 - 0.7 * joint);
+	ROUGHNESS = mix(0.88, 0.72, cope);
+}
+"""
 const DRESS_OFFSETS: Array = [0.0, 2.0, -2.0, 4.0, -4.0, 6.0, -6.0, 8.0, -8.0, 10.0, -10.0, 12.0, -12.0, 14.0, -14.0, 16.0, -16.0, 18.0, -18.0, 20.0, -20.0]  ## along-road search order, 2 m steps: finds the gaps between buildings
 
 @export_group("Track data (defaults = City 01)")
@@ -157,7 +211,11 @@ const PARKED_LOD_END_LOW_M: Array[float] = [14.0, 40.0, 120.0]  ## 45/150 m: Bog
 @export var parked_spacing_m: float = 12.0  ## candidate spacing along the lap, both kerbs
 @export var parked_clear_m: float = 1.0  ## free gap between the corridor edge and a parked car's near side
 @export var roadside_enabled: bool = true  ## kerb bollards and bend delineators (RoadsideRhythm), the near speed references
+@export var roadside_near_enabled: bool = true  ## painted kerbs, barrier panels and road studs (RoadsideNear), the nearest speed references
+@export var lane_lines_m: PackedFloat32Array = PackedFloat32Array()  ## the road model's dashed lane lines, m from the road centre, +left (build_road config lane_lines): RoadsideNear puts studs in their gaps
 @export var parked_box_clear_m: float = 0.5  ## free space kept around building and prop boxes
+@export var parked_walk_clear_m: float = 0.0  ## pedestrian space required beyond the outer door
+@export var parked_surface_lift_m: float = 0.0  ## top of a raised parking apron above the road
 @export var parked_seed: int = 7
 @export var parked_cell_m: float = 40.0  ## parked cars are grouped in cells this size and culled per cell
 @export var parked_worst_limit_m: float = -0.4  ## every car corner must sit at least this far outside the corridor
@@ -213,12 +271,16 @@ var light_volumes_hard: Array = []  ## the same without prop MultiMeshes (soft v
 var load_time_ms: float = 0.0
 
 var _geo: Node3D
+# Render-only parked cars have no physics bodies. Keep the same bounds for spectator placement on all renderers.
+var parked_bounds: AABB
+var parked_inverse: Array[Transform3D] = []
 var _lighting: Node3D
 var _checkpoints: Node3D
 var _grid_root: Node3D
 var _packed: Dictionary = {}  ## res path -> PackedScene
 var _proto: Dictionary = {}  ## "path|owner" -> {meshes: Array, shapes: Array}
 var _bodies: Dictionary = {}  ## chunk index -> merged StaticBody3D of props with colliders
+var _c_near: Track.NearestGrid = null  ## exact nearest-centreline lookup for _nearest_c, built on first use
 var _c_pos: PackedVector2Array = PackedVector2Array()  ## centreline samples (x, z), 2 m apart
 var _c_right: PackedVector2Array = PackedVector2Array()  ## unit right vector per sample (x, z)
 var _c_half: PackedFloat32Array = PackedFloat32Array()  ## corridor half width per sample: kerb + margin
@@ -233,9 +295,11 @@ var _solid: Array[Dictionary] = []  ## {inv, half}: world-to-box transform and h
 var _dress_lap: float = 0.0
 var _dress_obs: Array[Dictionary] = []  ## {pos: Vector2, r: float}: street furniture the dressing keeps clear of
 var roadside: RoadsideRhythm = null  ## the kerb speed references of this build (tests read counts and records)
+var roadside_near: RoadsideNear = null  ## painted kerbs / barrier panels / studs; filled a physics frame after the build
 var _dress_recs: Array[Dictionary] = []  ## placed dressing props: kit, footprint, transform and log fields
 var _far_groups: Dictionary = {}  ## "asset|chunk" -> {asset, chunk, xfs, mm, centres, active}: first-row LOD2 batches
 var _far_next_ms: int = 0
+var _far_eye: Vector3 = Vector3.INF
 var _crown_xfs: Array[Transform3D] = []  ## LED crown strips (scaled unit boxes) of the tall first-row buildings
 static var _UNIFORM_RX: RegEx = RegEx.create_from_string(r"uniform\s+\w+\s+(\w+)")
 var _tint_cache: Dictionary = {}  ## "material|owner" -> tinted copy of a window material
@@ -247,11 +311,33 @@ var _signal_state: Array[int] = [-1, -1]  ## colour currently shown per phase, -
 var _soft_mats: Dictionary = {}  ## "steam" / "glow" -> shared ShaderMaterial of the soft street cards
 
 
+signal built  ## the whole track is built (end of _ready, or later when spread_build is on)
+const SLICE_US: int = 40000  ## spread build: work per frame before the next slice (see _slice); 25 ms until 2026-12-15: the frame around a slice costs about 15 ms on the desktop
+var is_built: bool = false
+var grid_only: bool = false  ## An online host needs progress and grid data without a second physical city.
+var spread_build: bool = false  ## set by the caller before add_child: the heavy steps run over several frames
+var build_progress: float = 0.0  ## 0..1 over the heavy steps
+var build_steps: Array[Dictionary] = []  ## {step, ms}: wall time of every heavy step (frames given back included)
+var longest_slice_us: int = 0  ## spread build: the longest stretch of work between two frames
+var _build_started_us: int = 0
+var _slice_t0: int = 0
+var _build_aborted: bool = false
+const HELPER_BUDGET_US: int = 30000  ## spread build: helper work per frame, after the build (build_pending)
+static var helper_budget_us: int = HELPER_BUDGET_US  ## tests lower it to make the helpers take many frames, as on a slow runner or phone
+var _helper_ledger: Array = [-1, 0, 0]  ## [process frame, helper us used in it, time of the last ask]
+var helper_holds: int = 0  ## spread build: helpers that must finish before the next one starts (the Nisantasi kit, which the Taksim dressing reads); see when_due
+var helpers_pending: int = 0  ## spread build: helpers that asked to build (after_built, build_pending) and have not finished; see helpers_idle
+var helper_log: Array[Dictionary] = []  ## devtools: {name, start_ms (since the build began), ms} of every helper that finished (wall time, frames given back included)
+signal helpers_done  ## is_built and no helper pending (emitted when the last one finishes, and at the end of a build that has none)
+
+
 func _ready() -> void:
 	var t0: int = Time.get_ticks_usec()
 	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(layout_path))
 	if not layout is Dictionary:
 		push_error("CityBuilder: cannot parse " + layout_path)
+		is_built = true  # nothing more will come: whoever waits for the build must not wait for ever
+		built.emit()
 		return
 	var d: Dictionary = layout
 	_geo = get_node("Geometry") as Node3D
@@ -275,25 +361,204 @@ func _ready() -> void:
 		finish_offset_m = get_progress(_vec((racing["start_line"] as Dictionary)["pos"]))
 	_build_start_grid(racing["grid_slots"])
 	_build_grid()  # Track: collects Grid0..Grid7
+	if grid_only:
+		is_built = true
+		built.emit()
+		return
 	_build_checkpoints(racing["start_line"], racing["gates"])
 	var n_chunks: int = maxi(1, ceili(lap / chunk_m))
-	var inst: Array = d["instances"]
-	_build_road()
-	_build_buildings(inst, lap)
-	_build_props(inst, lap, n_chunks)
-	_dress_districts(inst, lap, n_chunks)
-	_build_parked_cars(lap)
-	_build_roadside(inst)
-	_build_lights(d["lights"], inst)
-	_build_lamp_pools(d["lights"])
-	_build_facade_wash(d["lights"], inst)
+	_build_started_us = t0
+	_slice_t0 = t0
+	_build_rest(d, d["instances"], lap, n_chunks)  # not awaited: a spread build suspends in here and _ready ends (ready fires); a plain one never suspends
+
+
+## The heavy part of the build, in the order it always had. With spread_build it gives the frame back at every step and
+## whenever SLICE_US of work is used up inside a step (_slice); without it _slice never suspends, so this runs to the end
+## inside _ready exactly as before. Ends with is_built and the built signal.
+func _build_rest(d: Dictionary, inst: Array, lap: float, n_chunks: int) -> void:
+	var steps: Array[Callable] = [
+		_build_road,
+		_build_buildings.bind(inst, lap),
+		_build_props.bind(inst, lap, n_chunks),
+		_dress_districts.bind(inst, lap, n_chunks),
+		_build_parked_cars.bind(lap),
+		_build_roadside.bind(inst),
+		_build_lights.bind(d["lights"], inst),
+		_build_lamp_pools.bind(d["lights"]),
+		_build_facade_wash.bind(d["lights"], inst),
+	]
 	if Settings.get_preset().reflection_probes_enabled:
-		_build_probes(d["reflection_probes"])
-	_build_environment()
-	_apply_time_of_day()
+		steps.append(_build_probes.bind(d["reflection_probes"]))
+	steps.append_array([_build_environment, _apply_time_of_day])
+	build_steps.clear()
+	for i: int in steps.size():
+		var step_t: int = Time.get_ticks_usec()
+		await steps[i].call()  # a step that yields is a coroutine: awaiting a plain one costs nothing
+		if _build_aborted:
+			return
+		build_steps.append({"step": String((steps[i] as Callable).get_method()), "ms": snappedf(float(Time.get_ticks_usec() - step_t) / 1000.0, 0.1)})
+		build_progress = float(i + 1) / float(steps.size())
+		if await _slice(true):
+			return
+	if roadside_near_enabled and not _c_pos.is_empty():
+		helper_count(1)  # RoadsideNear gives it back when its plan is emitted
+		roadside_near = RoadsideNear.build_soon(self, Settings.get_preset_id())  # a physics frame later: it measures the kerb and barrier with rays
+	helper_count(1)  # TrackGuard gives it back when the wall is built
 	TrackGuard.build_soon(self)  # a physics frame later, once the colliders above are in the space: one smooth wall in front of every seam and building box
-	load_time_ms = float(Time.get_ticks_usec() - t0) / 1000.0
+	load_time_ms = float(Time.get_ticks_usec() - _build_started_us) / 1000.0
 	stats["load_time_ms"] = load_time_ms
+	is_built = true
+	built.emit()
+	check_helpers_done()
+
+
+## Spread build: true when the build must stop (the node left the tree). Yields one frame when `force` or when the frame
+## budget is used up; never suspends in a plain build. `if await _slice(): return` in a loop is the whole protocol.
+func _slice(force: bool = false) -> bool:
+	if not spread_build:
+		return false
+	if not is_inside_tree():
+		_build_aborted = true
+		return true
+	if not force and Time.get_ticks_usec() - _slice_t0 < SLICE_US:
+		return false
+	var long_us: int = Time.get_ticks_usec() - _slice_t0
+	if long_us > longest_slice_us:
+		longest_slice_us = long_us
+	await get_tree().process_frame
+	if not is_inside_tree():
+		_build_aborted = true
+		return true
+	_slice_t0 = Time.get_ticks_usec()
+	return false
+
+
+## True while a helper node under a spread-built track must not start its build yet: the track is not built, or this frame's
+## helper work already used HELPER_BUDGET_US (the helpers of a track take 20 to 3000 ms each: they get a frame of their own
+## and the next one waits). A helper that ray-casts into the track's colliders on its first physics frame starts with
+## `if CityBuilder.build_pending(self): return`. Always false for a plain build.
+static func build_pending(node: Node) -> bool:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build:
+		return false
+	helper_begin(node)  # idempotent: the helper calls helper_end(self) when its work is done
+	var wait: bool = not track.is_built or track._over_budget()
+	if not wait and not node.has_meta(&"helper_t0"):
+		node.set_meta(&"helper_t0", Time.get_ticks_usec())  # devtools: when its work started
+	return wait
+
+
+## For a helper node under a track (dressing, crowd, tram...): runs `fn` once the track's build is complete. A spread
+## build waits for `built`, then for a frame with helper budget left, in the order the helpers asked; a plain one is
+## complete by the time a deferred call runs, so it stays call_deferred as before.
+static func after_built(node: Node, fn: Callable) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track != null and track.spread_build and not track.is_built:
+		_call_when_due(track, fn)  # a coroutine, not awaited
+	else:
+		fn.call_deferred()
+
+
+static func _call_when_due(track: CityBuilder, fn: Callable) -> void:
+	track.helpers_pending += 1  # counted from the call, so the count never reads 0 between two helpers
+	await when_due(track)
+	var t0: int = Time.get_ticks_usec()
+	var label: String = "%s.%s" % [str(fn.get_object().name) if fn.get_object() is Node else "?", fn.get_method()]
+	if is_instance_valid(track) and track.is_inside_tree() and is_instance_valid(fn.get_object()):
+		await fn.call()  # a coroutine helper counts until its last await
+	if is_instance_valid(track):
+		track.helper_log.append({"name": label, "start_ms": snappedf(float(t0 - track._build_started_us) / 1000.0, 1.0), "ms": snappedf(float(Time.get_ticks_usec() - t0) / 1000.0, 1.0)})
+		track.helpers_pending -= 1
+		track.check_helpers_done()
+
+
+## True once the track is built and no helper (after_built, build_pending users, the guard wall, the near-road kit) is still working.
+## Always true for a plain build after is_built. RaceScene holds the grid on this, the tests wait on it.
+func helpers_idle() -> bool:
+	return is_built and helpers_pending <= 0 and helper_holds <= 0
+
+
+func check_helpers_done() -> void:
+	if helpers_idle():
+		helpers_done.emit()
+
+
+## A helper node under a spread-built track says it has work to do (idempotent); `helper_end` says it is finished. build_pending
+## calls helper_begin for its users, which only have to call helper_end(self) at the end of their build (every path).
+static func helper_begin(node: Node) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build or node.has_meta(&"helper_open"):
+		return
+	node.set_meta(&"helper_open", true)
+	track.helpers_pending += 1
+
+
+static func helper_end(node: Node) -> void:
+	if not node.has_meta(&"helper_open"):
+		return
+	node.remove_meta(&"helper_open")
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track != null:
+		var t0: int = int(node.get_meta(&"helper_t0", Time.get_ticks_usec()))
+		track.helper_log.append({"name": str(node.name), "start_ms": snappedf(float(t0 - track._build_started_us) / 1000.0, 1.0), "ms": snappedf(float(Time.get_ticks_usec() - t0) / 1000.0, 1.0)})
+		track.helpers_pending -= 1
+		track.check_helpers_done()
+
+
+## Same as helper_begin/helper_end for a static builder that has no node of its own (TrackGuard, RoadsideNear).
+func helper_count(delta: int) -> void:
+	if not spread_build:
+		return
+	helpers_pending += delta
+	check_helpers_done()
+
+
+## Coroutine: returns when the track is built, a frame later (the nodes that build at once on `built` go first) and with
+## helper budget left in that frame (see build_pending).
+static func when_due(track: CityBuilder) -> void:
+	if not track.is_built:
+		await track.built
+	if is_instance_valid(track) and track.is_inside_tree():
+		await track.get_tree().process_frame
+	while is_instance_valid(track) and track.is_inside_tree() and (track.helper_holds > 0 or track._over_budget()):
+		await track.get_tree().process_frame
+
+
+## Yield point of a helper node (a direct child of the track) inside a long loop: `await CityBuilder.helper_pause(self)`.
+## Gives the frame back once this frame's helper work used up HELPER_BUDGET_US, so one helper no longer takes 300 to
+## 2800 ms in one piece. Never suspends in a plain build or on a node that is not under a spread-built track.
+static func helper_pause(node: Node) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build or not node.is_inside_tree():
+		return
+	if track._over_budget():
+		await node.get_tree().process_frame
+
+
+## helper_pause for a helper that ray-casts or reads the physics space (its work runs on a physics tick): the frame it gives
+## back is the next physics frame, charged to the physics ledger build_pending reads.
+static func helper_pause_physics(node: Node) -> void:
+	var track: CityBuilder = node.get_parent() as CityBuilder
+	if track == null or not track.spread_build or not node.is_inside_tree():
+		return
+	if track._over_budget():
+		await node.get_tree().physics_frame
+
+
+## Helper ledger of one RENDERED frame, shared by the helpers that run on a process frame and on a physics tick: the time since
+## the previous ask is charged to the helper that ran in between. True once the frame's helpers used up HELPER_BUDGET_US.
+## Keyed by the process frame, not the physics frame: a slow frame runs several physics ticks, and a ledger of its own per tick gave
+## each of them a fresh budget (2-3 helpers of 200-300 ms stacked into one 500-600 ms frame).
+func _over_budget() -> bool:
+	var frame: int = Engine.get_process_frames()
+	var now: int = Time.get_ticks_usec()
+	var led: Array = _helper_ledger
+	if int(led[0]) != frame:
+		led = [frame, 0, now]
+	else:
+		led = [frame, int(led[1]) + now - int(led[2]), now]
+	_helper_ledger = led
+	return int(led[1]) >= helper_budget_us
 
 
 ## LOD distances and parked-car count this track builds with, by property name (call it before _ready(), which writes
@@ -373,10 +638,18 @@ func _build_checkpoints(start: Dictionary, gates: Array) -> void:
 func _build_road() -> void:
 	var road: Node3D = _scene(road_glb).instantiate() as Node3D
 	road.name = "Road"
+	if await _slice():
+		return
 	stats["road_surfaces"] = MaterialLibrary.apply(road)
+	if await _slice():
+		return
 	stats["road_ao_surfaces"] = MaterialLibrary.bind_road_ao(road, road_glb.get_basename() + "_ao.png" if road_ao else "",
 		road_glb.get_basename() + "_ao_world" if road_ao else "")
 	stats["road_ao_world"] = road_ao and MaterialLibrary.road_ao_world_rect(road_glb.get_basename() + "_ao_world", road).z > 0.0
+	if await _slice():
+		return
+	if road_glb.get_file() == BOGAZ_ROAD:
+		stats["kerb_walls_lowered"] = _lower_land_barrier(road)
 	# The "ground" plane collider sits at about -0.3 m, above the underpass approach where the road drops below it,
 	# so cars stepped off it. The road and sidewalk colliders cover the drivable surface; the ground mesh stays.
 	var ground: Node = road.get_node_or_null("ground")
@@ -511,6 +784,7 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		var xf := Transform3D(Basis(Vector3.UP, float(d["yaw"])), _vec(d["position"]))
 		if kind == "building" and colliders.has(asset):
 			xf = _clear_corridor(xf, asset, float(d.get("s_offset_m", 0.0)), lap, colliders[asset])
+			xf = _bogaz_setback(xf, asset, float(d.get("s_offset_m", 0.0)), lap)
 		if kind == "building_lod2_only":
 			var bucket: String = asset
 			if second_row_cell_m > 0.0:
@@ -537,8 +811,11 @@ func _build_buildings(inst: Array, lap: float) -> void:
 			_solid.append(_box_entry(_rel_xf(root, self) * Transform3D(Basis(), box_centre), colliders[asset]["size"] as Vector3))
 		stats["first_row"] = int(stats["first_row"]) + 1
 		_collect_crown(d, xf)
+		if await _slice():
+			return
 	_emit_far_lod(first)
 	_emit_crowns(first)
+	var floors: Dictionary = BACK_ROW_BASES.FLOORS.get(road_glb.get_file(), {})
 	for bucket: String in lod2_xfs.keys():
 		var arr: Array = lod2_xfs[bucket]
 		var asset: String = bucket.get_slice("|", 0)
@@ -554,14 +831,50 @@ func _build_buildings(inst: Array, lap: float) -> void:
 		mm.mesh = lod2["mesh"]
 		mm.instance_count = arr.size()
 		var rel: Transform3D = lod2["xf"]
+		var bounds: AABB = mm.mesh.get_aabb()
 		for i: int in arr.size():
-			mm.set_instance_transform(i, (arr[i] as Transform3D) * rel)
+			var layout: Transform3D = arr[i]
+			var visual: Transform3D = layout * rel
+			var key := Vector2i(roundi(layout.origin.x * 1000.0), roundi(layout.origin.z * 1000.0))
+			if floors.has(key):
+				visual = _extend_back_row(visual, bounds, float(floors[key]))
+			mm.set_instance_transform(i, visual)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = bucket.replace("|", "_LOD2_") if bucket.contains("|") else asset + "_LOD2"
 		mmi.multimesh = mm
 		second.add_child(mmi)
 		stats["second_row_multimeshes"] = int(stats["second_row_multimeshes"]) + 1
 		stats["second_row_instances"] = int(stats["second_row_instances"]) + arr.size()
+
+
+## Scale the rendered box around its roof. Layout, street clearance and collider transforms stay intact.
+static func _extend_back_row(visual: Transform3D, bounds: AABB, floor_y: float) -> Transform3D:
+	var box: AABB = visual * bounds
+	if floor_y >= box.position.y or box.size.y <= 0.0:
+		return visual
+	var roof_y: float = box.end.y
+	var factor: float = (roof_y - floor_y) / box.size.y
+	visual.basis = visual.basis.scaled(Vector3(1.0, factor, 1.0))
+	visual.origin.y = roof_y + (visual.origin.y - roof_y) * factor
+	return visual
+
+
+## BOGAZ_TRAM_OUT_M: rails, masts and wires move together, the same way for every segment so the joints still meet.
+func _bogaz_tram(xf: Transform3D) -> Transform3D:
+	return xf.translated_local(Vector3(0.0, 0.0, -BOGAZ_TRAM_OUT_M))
+
+
+## BOGAZ_SETBACK_M: the building moves straight back (away from the road) along its facing normal.
+func _bogaz_setback(xf: Transform3D, asset: String, s: float, lap: float) -> Transform3D:
+	var push: float = float(BOGAZ_SETBACK_M.get("%s|%.1f" % [asset, s], 0.0))
+	if push == 0.0 or road_glb.get_file() != BOGAZ_ROAD or _c_pos.is_empty():
+		return xf
+	var ci: int = roundi(fposmod(s, lap) / _c_spacing) % _c_pos.size()
+	var front: Vector3 = xf.basis.z.normalized()
+	var lat: float = (Vector2(xf.origin.x, xf.origin.z) - _c_pos[ci]).dot(_c_right[ci])
+	var sign_dir: float = signf(lat) * signf(Vector2(front.x, front.z).dot(_c_right[ci]))
+	xf.origin += front * (sign_dir if sign_dir != 0.0 else 1.0) * push
+	return xf
 
 
 ## Pulls the LOD2 impostor out of a first-row building (one MeshInstance3D per building was ~1 draw each) and files it
@@ -615,6 +928,8 @@ func _emit_far_lod(first: Node3D) -> void:
 			all_box = (t * box) if i == 0 else all_box.merge(t * box)
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "%s_LOD2_%02d" % [asset, int(g["chunk"])]
+		# A slot can switch between unrelated static buildings as the visible set changes.
+		mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		mmi.multimesh = mm
 		mmi.custom_aabb = all_box  # cull the batch as a whole even when the subset changes
 		holder.add_child(mmi)
@@ -626,15 +941,22 @@ func _emit_far_lod(first: Node3D) -> void:
 
 
 func _process(_delta: float) -> void:
+	if spread_build and not is_built:
+		return
 	if not _signal_lens.is_empty():
 		_update_signals()
 	var now: int = Time.get_ticks_msec()  # wall clock: the draw_breakdown freeze sets time_scale 0
-	if now < _far_next_ms:
+	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return
+	var eye: Vector3 = cam.global_position
+	# a camera cut (race start, replay, results orbit, capture views) updates at once: on the timer alone the old
+	# impostors stood over the real buildings for up to FAR_LOD_UPDATE_MS (grey blocks in the Yildirim Low frames)
+	if now < _far_next_ms and eye.distance_squared_to(_far_eye) < FAR_LOD_CUT_M * FAR_LOD_CUT_M:
 		return
 	_far_next_ms = now + FAR_LOD_UPDATE_MS
-	var cam: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	if cam != null:
-		update_far_lod(cam.global_position)
+	_far_eye = eye
+	update_far_lod(eye)
 
 
 ## Shows, per batch, the buildings whose LOD2 centre is at least lod1_end_m from eye. Rewrites a batch only when its set changed.
@@ -785,8 +1107,16 @@ func _nearest_c(offset: float, hint: int) -> int:
 				best = i
 		if best_d2 <= CORRIDOR_NEAR_M * CORRIDOR_NEAR_M:
 			return best
-		best_d2 = INF
-	for i: int in n:
+	if _c_near == null or _c_near.size() != n:
+		_c_near = Track.NearestGrid.new(_c_pos)   # exact, and far cheaper than scanning every sample on each unhinted kerb lookup
+	var hit: int = _c_near.nearest(q)
+	return hit if hit >= 0 else _scan_c(q)
+
+
+func _scan_c(q: Vector2) -> int:
+	var best: int = 0
+	var best_d2: float = INF
+	for i: int in _c_pos.size():
 		var d2: float = q.distance_squared_to(_c_pos[i])
 		if d2 < best_d2:
 			best_d2 = d2
@@ -889,6 +1219,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 	var buckets: Dictionary = {}
 	var kept_signs: Array[Dictionary] = []
 	for v: Variant in inst:
+		if await _slice():
+			return
 		var d: Dictionary = v
 		if String(d["kind"]) != "prop":
 			continue
@@ -897,6 +1229,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 			stats["signs_dropped_overlap"] = int(stats.get("signs_dropped_overlap", 0)) + 1
 			continue
 		var file: String = String(d["file"]).get_file()
+		if road_glb.get_file() == BOGAZ_ROAD and _bogaz_drop(d):
+			continue
 		if not ResourceLoader.exists(_prop_path(file)):
 			stats["missing_props"] = int(stats["missing_props"]) + 1
 			push_warning("CityBuilder: missing prop " + file)
@@ -907,6 +1241,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 			xf.basis = xf.basis.scaled(Vector3.ONE * float(d["scale"]))
 		if flip_signs and cat == "sign":
 			xf = xf * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		if cat == "tram" and road_glb.get_file() == BOGAZ_ROAD:
+			xf = _bogaz_tram(xf)
 		var chunk: int = _chunk_of(float(d.get("s_offset_m", 0.0)), lap, n_chunks)
 		if _is_street_cat(cat):
 			chunk = 1000 + int(float(d.get("s_offset_m", 0.0)) / street_cell_m)  # own cells: street props are small and short-ranged
@@ -925,6 +1261,8 @@ func _build_props(inst: Array, lap: float, n_chunks: int) -> void:
 		if shapes.is_empty() and String(b["file"]).contains("railing"):
 			shapes = [_box_shape_of(near["meshes"])]  # the quay railings ship without a collider
 		_add_prop_colliders(shapes, xfs, int(b["chunk"]))
+		if await _slice():
+			return
 
 
 ## Mesh children of one prop group (one file, chunk and category): a near MultiMesh per mesh and a far LOD1 band
@@ -999,6 +1337,7 @@ func _street_hooks(mmi: MultiMeshInstance3D, mesh_name: String, cat: String) -> 
 	elif mesh_name.begins_with("glowpool") or mesh_name.begins_with("glowwall"):
 		mmi.material_override = _soft_material("glow" if mesh_name.begins_with("glowpool") else "glow_wall")
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visible = time_of_day != "day"  # an additive lamp glow is a night card: by day it drew an orange disc on the wall
 	elif cat.begins_with("signal_") and mesh_name.begins_with("signal_lens_"):
 		var colour: int = ["red", "amber", "green"].find(mesh_name.trim_prefix("signal_lens_"))
 		if colour >= 0:
@@ -1094,11 +1433,17 @@ func _multimesh_node(m: Dictionary, xfs: Array, node_name: String, begin: float,
 	mm.mesh = m["mesh"]
 	mm.instance_count = xfs.size()
 	var rel: Transform3D = m["xf"]
+	var origins := PackedVector3Array()
 	for i: int in xfs.size():
-		mm.set_instance_transform(i, (xfs[i] as Transform3D) * rel)
+		var xf: Transform3D = (xfs[i] as Transform3D) * rel
+		mm.set_instance_transform(i, xf)
+		origins.append(xf.origin)
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
+	if node_name.contains("lamp"):
+		# RoadLightFeed.bind_lamp_meshes reads these: a headless MultiMesh hands no transforms or AABB back
+		mmi.set_meta(RoadLightFeed.ORIGINS_META, origins)
 	mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	mmi.visibility_range_begin = begin
 	mmi.visibility_range_begin_margin = lod_fade_m if begin > 0.0 else 0.0
@@ -1127,7 +1472,12 @@ func _prototype(path: String, owner_id: String) -> Dictionary:
 	var root: Node3D = _scene(path).instantiate() as Node3D
 	var meshes: Array = []
 	var shapes: Array = []
+	# Only buildings pass a material owner. Their two prototype consumers use LOD2
+	# exclusively. Near facades are instantiated separately in _build_buildings.
+	var distant_building := not owner_id.is_empty()
 	for n: Node in _all_nodes(root):
+		if distant_building and n.name != &"LOD2":
+			continue
 		if n is MeshInstance3D and (n as MeshInstance3D).mesh != null:
 			meshes.append({"name": String(n.name), "mesh": _library_mesh((n as MeshInstance3D).mesh, owner_id), "xf": _rel_xf(n, root)})
 		elif n is CollisionShape3D and (n as CollisionShape3D).shape != null:
@@ -1135,9 +1485,148 @@ func _prototype(path: String, owner_id: String) -> Dictionary:
 	root.free()  # the prototype never enters the tree; its meshes and shapes survive as resources
 	if path.get_file().begins_with("prop_sign_blade"):
 		_print_blade_back(meshes)
+	_restyle_kit(path, meshes)
 	var info: Dictionary = {"meshes": meshes, "shapes": shapes}
 	_proto[key] = info
 	return info
+
+
+## Istanbul kit promenade lamps and quay railings: the lamp's pale concrete foot read as a white collar (saturated blue
+## at night) under the iron post, so it takes the post's iron; the sodium glass, a white blob by day, becomes LANTERN_SHADER;
+## the railing plinth becomes PARAPET_SHADER stone. Every track with these kit pieces gets it (Bogaz, Galata).
+func _restyle_kit(path: String, meshes: Array) -> void:
+	var file: String = path.get_file()
+	var lamp: bool = file.begins_with("prop_promenade_lamp")
+	var bollard := file == "prop_street_bollard_stone.glb"
+	if not lamp and not bollard and not file.begins_with("prop_seaside_railing"):
+		return
+	for m: Dictionary in meshes:
+		var mesh: ArrayMesh = m["mesh"] as ArrayMesh
+		if mesh == null:
+			continue
+		var s0: Material = mesh.surface_get_material(0)
+		if lamp and file.ends_with("_lod1.glb") and mesh.get_surface_count() == 1 and s0 != null and s0.resource_name.begins_with("M_Lamp"):
+			var full: ArrayMesh = _lod0_lamp_glass(path)
+			if full != null:
+				mesh = full
+				m["mesh"] = full
+		var iron: Material = null
+		for s: int in mesh.get_surface_count():
+			var sm: Material = mesh.surface_get_material(s)
+			if sm != null and sm.resource_name == "M_Metal_Dark":
+				iron = sm
+		for s: int in mesh.get_surface_count():
+			var sm: Material = mesh.surface_get_material(s)
+			var nm: String = sm.resource_name if sm != null else ""
+			if bollard and nm == "M_Concrete":
+				mesh.surface_set_material(s, _kit_shader_material("bollard"))
+			elif nm == "M_Concrete":
+				mesh.surface_set_material(s, iron if lamp and iron != null else _kit_shader_material("parapet"))
+			elif nm.begins_with("M_Lamp"):
+				mesh.surface_set_material(s, _kit_shader_material("lantern"))
+
+
+## LOD0 glass of the promenade lamp for its LOD1: the decimated LOD1 glass is a single triangle (a cap floating on two
+## bars by day, no lantern at night); the six-sided LOD0 lantern and arm globes cost about 70 triangles more.
+func _lod0_lamp_glass(lod1_path: String) -> ArrayMesh:
+	var root: Node3D = _scene(lod1_path.replace("_lod1.glb", ".glb")).instantiate() as Node3D
+	var out: ArrayMesh = null
+	for n: Node in _all_nodes(root):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi != null and mi.mesh != null and mi.mesh.get_surface_count() == 1 and mi.mesh.surface_get_material(0) != null \
+				and mi.mesh.surface_get_material(0).resource_name.begins_with("M_Lamp"):
+			out = mi.mesh.duplicate() as ArrayMesh
+	root.free()
+	return out
+
+
+## The lantern, parapet or kerb material of _restyle_kit and _lower_land_barrier, one per build (the lantern glow follows time_of_day).
+func _kit_shader_material(kind: String) -> ShaderMaterial:
+	var key: String = "kit_" + kind
+	if _soft_mats.has(key):
+		return _soft_mats[key]
+	var sh := Shader.new()
+	sh.code = LANTERN_SHADER if kind == "lantern" else PARAPET_SHADER  # "kerb": the parapet stone on the lowered road barrier
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	if kind == "lantern":
+		m.set_shader_parameter("glow", {"night": 3.2, "sunset": 1.6}.get(time_of_day, 0.0))
+	else:
+		var plinth: Material = MaterialLibrary.get_material("M_Stone_Plinth", "")  # the road barrier's sandstone scan
+		var tex: Variant = plinth.get("albedo_texture") if plinth is BaseMaterial3D else ((plinth as ShaderMaterial).get_shader_parameter("albedo_tex") if plinth is ShaderMaterial else null)
+		if tex is Texture2D:
+			m.set_shader_parameter("stone", tex)
+		if kind == "bollard":
+			# The existing iron collar at 42–48 cm covers the coping joint.
+			m.set_shader_parameter("top_m", 0.53)
+			m.set_shader_parameter("tile_m", 0.72)
+			m.set_shader_parameter("tint", Color(0.54, 0.56, 0.58))
+		elif kind == "kerb":
+			m.set_shader_parameter("top_m", 1.0e4)  # road meshes sit in world heights: no coping course
+	_soft_mats[key] = m
+	return m
+
+
+## Bogaz layout props left out: the start-zone traffic cones (they stood on the promenade, bogaz_shore frames) and the
+## promenade lamp at the ferry pier (BOGAZ_NO_LAMP_S).
+func _bogaz_drop(d: Dictionary) -> bool:
+	var asset: String = String(d.get("asset", ""))
+	var s: float = float(d.get("s_offset_m", 0.0))
+	return asset == "traffic_cone" or (asset == "promenade_lamp" and s >= BOGAZ_NO_LAMP_S.x and s <= BOGAZ_NO_LAMP_S.y)
+
+
+## Bogaz: the land-side half of the road's 0.5 m stone edge barrier (structure_* meshes that are one plinth surface, not
+## the retaining walls of the hill) drawn at kerb height, LOW_KERB_TOP_M, so the chase camera sees the cafe terraces and
+## their light. Only the drawn mesh changes: the collider under it keeps the full wall (TrackGuard.RAY_HEIGHT_M).
+func _lower_land_barrier(road: Node) -> int:
+	var lowered: int = 0
+	var hint: int = -1
+	var t0: int = Time.get_ticks_msec()
+	for n: Node in road.find_children("structure*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi.mesh == null or mi.mesh.get_surface_count() != 1:
+			continue
+		var arr: Array = mi.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		for i: int in verts.size():
+			var w: Vector3 = mi.transform * verts[i]
+			hint = _nearest_c_xz(Vector2(w.x, w.z), hint)
+			if (Vector2(w.x, w.z) - _c_pos[hint]).dot(_c_right[hint]) > 0.0 and w.y > _c_y[hint] + LOW_KERB_TOP_M:
+				var v: Vector3 = verts[i]
+				v.y -= w.y - (_c_y[hint] + LOW_KERB_TOP_M)
+				verts[i] = v
+		arr[Mesh.ARRAY_VERTEX] = verts
+		var low := ArrayMesh.new()
+		low.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		mi.mesh = low
+		mi.set_surface_override_material(0, _kit_shader_material("kerb"))  # the plinth scan squashed to 12 cm read as a mustard gutter stripe
+		lowered += 1
+	stats["kerb_walls_ms"] = Time.get_ticks_msec() - t0
+	return lowered
+
+
+## Centreline sample nearest the point q (x, z): 8 samples either side of hint first (mesh vertices come in runs along
+## the road), the full scan when that misses.
+func _nearest_c_xz(q: Vector2, hint: int) -> int:
+	var n: int = _c_pos.size()
+	var best: int = 0
+	var best_d2: float = INF
+	if hint >= 0:
+		for k: int in range(-8, 9):
+			var i: int = posmod(hint + k, n)
+			var d2: float = q.distance_squared_to(_c_pos[i])
+			if d2 < best_d2:
+				best_d2 = d2
+				best = i
+		if best_d2 <= CORRIDOR_NEAR_M * CORRIDOR_NEAR_M:
+			return best
+		best_d2 = INF
+	for i: int in n:
+		var d2: float = q.distance_squared_to(_c_pos[i])
+		if d2 < best_d2:
+			best_d2 = d2
+			best = i
+	return best
 
 
 ## Box collider over all mesh children of a prototype, as {shape, xf} like a collision shape.
@@ -1154,11 +1643,15 @@ func _box_shape_of(meshes: Array) -> Dictionary:
 
 
 func _library_mesh(src: Mesh, owner_id: String) -> Mesh:
-	var m: ArrayMesh = src.duplicate(true) as ArrayMesh
+	var m: ArrayMesh = MaterialLibrary.map_cover_uvs(src.duplicate(true) as ArrayMesh)
 	for s: int in m.get_surface_count():
 		var src_mat: Material = m.surface_get_material(s)
 		var mat_name: String = src_mat.resource_name if src_mat != null else ""
-		m.surface_set_material(s, _track_material(mat_name, owner_id))
+		var tm: Material = _track_material(mat_name, owner_id)
+		var fm: Variant = (tm as ShaderMaterial).get_shader_parameter("front_mode") if mat_name == "M_ImpostorAtlas" and tm is ShaderMaterial else null
+		if fm != null and float(fm) > 0.0:
+			(tm as ShaderMaterial).set_shader_parameter("front_h", m.get_aabb().size.y)  # the box's cornice height (window_atlas front_mode)
+		m.surface_set_material(s, tm)
 	return m
 
 
@@ -1702,7 +2195,9 @@ func _parked_range(mmi: MultiMeshInstance3D, begin_m: float, end_m: float) -> vo
 func _build_roadside(inst: Array) -> void:
 	if not roadside_enabled or _c_pos.is_empty():
 		return
-	roadside = RoadsideRhythm.build(self, Settings.get_preset_id(), inst)
+	roadside = await RoadsideRhythm.build(self, Settings.get_preset_id(), inst, _slice)
+	if _build_aborted:
+		return
 	stats["roadside_counts"] = roadside.counts.duplicate()
 	print("CityBuilder: roadside %s" % [roadside.counts])
 
@@ -1717,7 +2212,7 @@ func _build_parked_cars(lap: float) -> void:
 	var aabb: AABB = car["aabb"]
 	var half_w: float = aabb.size.x * 0.5
 	var half_l: float = aabb.size.z * 0.5
-	var lift: float = -aabb.position.y  ## origin height that puts the lowest point of the car on the road
+	var lift: float = parked_surface_lift_m - aabb.position.y
 	for b: Dictionary in _collect_prop_boxes():
 		_solid.append(b)
 	var step: int = maxi(1, roundi(parked_spacing_m / _c_spacing))
@@ -1732,6 +2227,8 @@ func _build_parked_cars(lap: float) -> void:
 		for side: float in [-1.0, 1.0]:
 			var centre: Vector2 = _c_pos[i] + right * side * (_c_half[i] + parked_clear_m + half_w)
 			var pts: Array[Vector2] = _footprint_points(centre, fwd, right, half_l, half_w)
+			if parked_walk_clear_m > 0.0 and not _walkway_clear(pts, i, side, ceili(half_l / _c_spacing)):
+				continue
 			var margin: float = -INF
 			for p: Vector2 in pts:
 				margin = maxf(margin, _corridor_margin(p, i))
@@ -1749,11 +2246,15 @@ func _build_parked_cars(lap: float) -> void:
 	parked.name = "ParkedCars"
 	_geo.add_child(parked)
 	var count: int = mini(parked_car_count, found.size())
+	if road_glb.get_file() == BOGAZ_ROAD:
+		count = 0  # the Ortakoy quay has no kerbside parking; the low LODs read as toy cars once the barrier was lowered
 	var colours: Array[Color] = ParkedCars.paint_colours()
 	var names: PackedStringArray = ParkedCars.paint_names()
 	var per_colour: Array = []
 	for c: int in colours.size():
 		per_colour.append([])
+	parked_bounds = lods[0]["aabb"]
+	parked_inverse.clear()
 	var body_xfs: Array[Transform3D] = []
 	for k: int in count:
 		var pick: Dictionary = found[(k * found.size()) / count]
@@ -1763,6 +2264,7 @@ func _build_parked_cars(lap: float) -> void:
 		if rng.randf() < 0.5:
 			model = place
 		body_xfs.append(model)
+		parked_inverse.append((_geo.global_transform * model).affine_inverse())
 		(per_colour[rng.randi_range(0, colours.size() - 1)] as Array).append(model)
 	# Cars are grouped into cells of parked_cell_m with the node at the cell centre, so each group can
 	# be culled by distance (one MultiMesh over the whole city was drawn everywhere: 90 cars x 6.8k
@@ -1828,6 +2330,17 @@ func _build_parked_cars(lap: float) -> void:
 	stats["parked_worst_margin_m"] = worst
 	stats["parked_colour_counts"] = per_colour.map(func(a: Array) -> int: return a.size())
 	print("CityBuilder: parked cars %d of %d candidates, worst corridor margin %.2f m" % [count, found.size(), worst])
+
+
+## Project the whole footprint onto each local street normal, including across bends.
+func _walkway_clear(pts: Array[Vector2], centre_index: int, side: float, reach: int) -> bool:
+	for j: int in range(centre_index - reach, centre_index + reach + 1):
+		var k := posmod(j, _c_pos.size())
+		var edge := _c_water[k] if side < 0.0 else _c_land[k]
+		for point: Vector2 in pts:
+			if edge - side * (point - _c_pos[k]).dot(_c_right[k]) < parked_walk_clear_m:
+				return false
+	return true
 
 
 func _footprint_points(centre: Vector2, fwd: Vector2, right: Vector2, half_l: float, half_w: float) -> Array[Vector2]:
@@ -1905,14 +2418,26 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		lights.append({"type": String(d["type"]), "pos": p, "range": rng, "src": d})
 	lights.append_array(_wall_wash_lights(inst))
 	lights.append_array(_floodlights(inst))
+	if await _slice():
+		return
 	_split_over_budget(lights)
+	if await _slice():
+		return
 	var vols: Dictionary = _budget_volumes()
+	if await _slice():
+		return
 	light_volumes = vols["aabbs"]
 	light_volumes_hard = []
 	for i: int in light_volumes.size():
 		if not bool(vols["soft"][i]):
 			light_volumes_hard.append(light_volumes[i])
-	var report: Dictionary = CityLights.budget(lights, light_volumes, vols["names"], vols["soft"])
+	var report: Dictionary
+	if spread_build:  # 100-250 ms of pure arithmetic: a worker thread, the frames go on meanwhile
+		report = await CityLights.budget_threaded(get_tree(), lights, light_volumes, vols["names"], vols["soft"])
+	else:
+		report = CityLights.budget(lights, light_volumes, vols["names"], vols["soft"])
+	if await _slice():
+		return
 	var keep: Array = report["keep"]
 	light_report = {"dropped": report["dropped"], "worst_all": report["worst_all"], "worst_kept": report["worst_kept"],
 		"over_volumes": report["over_volumes"], "soft_over": report["soft_over"], "volumes": light_volumes.size(), "log": report["log"]}
@@ -1962,6 +2487,8 @@ func _build_lights(raw: Array, inst: Array) -> void:
 		light.distance_fade_length = light_fade_length_m
 		_lighting.add_child(light)
 		stats["lights"] = int(stats["lights"]) + 1
+		if await _slice():
+			return
 
 
 ## Baked lamp pools for the presets without the planar road mirror (Low, Medium): the night road under a lamp that lost its spot
@@ -2192,6 +2719,13 @@ func _floodlight_at(b: Vector3) -> Dictionary:
 			"energy": floodlight_energy, "direction": [dir.x, dir.y, dir.z]}}
 
 
+## By day and, between the sunlit fronts of the narrow streets, at sunset. At full strength the sunlit stone and sky in the probes washed the car paint at grazing
+## angles: the red starter car had a cream flank and roof in Nisantasi and a pink deck on the Bosphorus (2026-12-14). The Bosphorus sunset
+## keeps the full reflection: its fill is low, and the car's shaded tail went dark without it.
+const PROBE_DAYLIGHT: float = 0.3
+const PROBE_EVENING: float = 0.45
+
+
 func _build_probes(raw: Array) -> void:
 	var probes := Node3D.new()
 	probes.name = "ReflectionProbes"
@@ -2209,6 +2743,10 @@ func _build_probes(raw: Array) -> void:
 		rp.interior = false
 		rp.update_mode = ReflectionProbe.UPDATE_ONCE
 		rp.set("max_distance", probe_max_distance_m)
+		if time_of_day == TimeOfDay.DAY:
+			rp.intensity = PROBE_DAYLIGHT
+		elif time_of_day == TimeOfDay.SUNSET and not scene_file_path.contains("istanbul_bogaz"):
+			rp.intensity = PROBE_EVENING
 		rp.transform = Transform3D(Basis(Vector3.UP, float(d["yaw"])), _vec(d["position"]))
 		probes.add_child(rp)
 		stats["probes"] = int(stats["probes"]) + 1

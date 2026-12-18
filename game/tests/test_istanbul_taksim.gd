@@ -88,6 +88,10 @@ func test_scene_builds_with_real_content() -> void:
 	metric("own_families", own.size())
 	check(own.size() >= 3, "only %d Taksim stone and hotel families (bld_tk_*) in the first row: %s" % [own.size(), str(own.keys())])
 	check(signs.size() >= 8, "only %d shop sign types placed" % signs.size())
+	var doubled: int = 0
+	for n: Node in track.find_children("rs_bollard_*", "MultiMeshInstance3D", true, false):
+		doubled += 1 if (n as Node3D).visible else 0
+	check(doubled == 0, "%d groups of shared bollards are drawn in the line of Taksim's own chain posts" % doubled)
 	await cleanup([track])
 
 

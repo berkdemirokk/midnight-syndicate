@@ -15,7 +15,8 @@ extends Node
 ## sees the mirror-only LOD1 copy on bit 3 instead), small props, dressing and parked cars (bit 4) and rain
 ## particles (bit 9) and the car fill bit (19: LOD0 and the other car meshes keep bit 0 or 3 for the mirror). See the layer table at the top of race_scene.gd.
 ## Bit 0 (default layer of every VisualInstance3D) must stay in, or the mirror shows nothing.
-@export var excluded_layers: int = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 9) | (1 << 19)
+## Bit 16 is the tyre spray (WheelSpray.SPRAY_LAYER): a faint mist under the car is not worth 2 draws per car in the mirror.
+@export var excluded_layers: int = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 9) | (1 << 16) | (1 << 19)
 ## Mesh LOD error (pixels) of the mirror view: a blurred, part-size reflection does not need the detail of the main view.
 @export_range(0.5, 16.0, 0.1) var mesh_lod_threshold: float = 1.0
 
@@ -87,6 +88,17 @@ func _process(_delta: float) -> void:
 		_vp.size = target
 	_vp.mesh_lod_threshold = mesh_lod_threshold
 	_make_far_environment()
+	_frame += 1
+	# Re-rendered on even frames only; the texture keeps the last frame on the others.
+	var render_now: bool = not every_second_frame or _frame % 2 == 0
+	if every_second_frame:
+		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if render_now else SubViewport.UPDATE_DISABLED
+	else:
+		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# A kept texture keeps the camera and planar_vp it was drawn with: the new projection over the old picture moved every
+	# reflection by one frame of camera travel (about 0.8 m at 180 km/h), a 30 Hz judder of the wet road.
+	if not render_now:
+		return
 	_cam.fov = main.fov
 	_cam.keep_aspect = main.keep_aspect
 	_cam.near = main.near
@@ -103,12 +115,6 @@ func _process(_delta: float) -> void:
 	var vp: Projection = _cam.get_camera_projection() * view
 	for m: ShaderMaterial in _materials:
 		m.set_shader_parameter("planar_vp", vp)
-	_frame += 1
-	# Re-rendered on even frames only; the texture keeps the last frame on the others.
-	if every_second_frame:
-		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if (_frame % 2 == 0) else SubViewport.UPDATE_DISABLED
-	else:
-		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 
 ## Beyond the far clip the mirror camera would show the night sky (a bright violet band on the far road). The mirror

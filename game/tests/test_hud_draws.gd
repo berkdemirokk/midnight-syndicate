@@ -52,7 +52,7 @@ func test_race_hud_draws_stay_under_budget() -> void:
 	var busy: int = hud.draw_count()
 	print("HUD draw_count (nitro + drift popup): %d" % busy)
 	check(busy <= RaceHUD.HUD_DRAW_BUDGET + POPUP_EXTRA, "busy HUD draws %d over %d" % [busy, RaceHUD.HUD_DRAW_BUDGET + POPUP_EXTRA])
-	var nodes: Array[Node] = [hud]
+	var nodes: Array[Node] = [hud, made[2]]
 	nodes.append_array((made[2] as Object).get("rivals"))
 	await cleanup(nodes)
 

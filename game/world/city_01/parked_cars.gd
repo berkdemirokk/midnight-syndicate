@@ -1,7 +1,8 @@
 class_name ParkedCars
 extends RefCounted
 ## Shared meshes for the parked cars of city 01, baked from the traffic sedan traffic sedan (LOD0-2) in model space.
-## "body" holds every non-paint surface (headlights left out), "paint" holds the M_Paint surfaces so one
+## "body" holds every non-paint surface (the light of the head lamps left out: a parked car shows the
+## dark housing and the reflector, which are M_Trim and M_Rim), "paint" holds the M_Paint surfaces so one
 ## MultiMesh per colour can colour them with a material override. Placement is done by CityBuilder.
 
 const LOD_PATHS: PackedStringArray = [
@@ -15,7 +16,8 @@ const HEADLIGHT_NAME: String = "M_LightFront"  ## parked cars have their headlig
 
 ## Muted night paints, one MultiMesh each. Order matches paint_names(). Traffic cars use these.
 static func paint_colours() -> Array[Color]:
-	return [Color(0.085, 0.09, 0.10), Color(0.03, 0.05, 0.11), Color(0.20, 0.04, 0.05),
+	# dark_grey, navy and maroon lifted (R4-CAR-07): parked paint is metallic 0.7 and at night mirrors the black street, panel lines were lost. Traffic floors these at 0.16 anyway.
+	return [Color(0.12, 0.125, 0.14), Color(0.05, 0.08, 0.19), Color(0.30, 0.05, 0.07),
 		Color(0.72, 0.73, 0.75), Color(0.45, 0.47, 0.50), Color(0.015, 0.015, 0.02)]
 
 

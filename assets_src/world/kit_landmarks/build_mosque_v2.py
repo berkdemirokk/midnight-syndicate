@@ -454,12 +454,13 @@ def build_hall(p):
     for i in range(4):
         hall_wall(p, i)
     z = CORNICE_Z
-    p.box(-H - 0.55, H + 0.55, -H - 0.55, H + 0.55, z, z + 0.4, STONE, bottom=False)
-    p.box(-H - 0.85, H + 0.85, -H - 0.85, H + 0.85, z + 0.4, z + 0.8, STONE, bottom=False)
-    p.box(-H - 1.15, H + 1.15, -H - 1.15, H + 1.15, z + 0.8, z + 1.2, STONE, bottom=False)
+    # the steps overhang: without undersides the sky showed through them from the street
+    p.box(-H - 0.55, H + 0.55, -H - 0.55, H + 0.55, z, z + 0.4, STONE)
+    p.box(-H - 0.85, H + 0.85, -H - 0.85, H + 0.85, z + 0.4, z + 0.8, STONE)
+    p.box(-H - 1.15, H + 1.15, -H - 1.15, H + 1.15, z + 0.8, z + 1.2, STONE)
     top = z + 1.2
     # parapet: rail on balusters
-    p.box(-H - 1.0, H + 1.0, -H - 1.0, H + 1.0, top, top + 0.15, STONE, bottom=False)
+    p.box(-H - 1.0, H + 1.0, -H - 1.0, H + 1.0, top, top + 0.15, STONE)
     if p.detail >= 2:
         return top + 1.15
     if p.detail == 0:
@@ -473,7 +474,7 @@ def build_hall(p):
         for (x0, x1, y0, y1) in ((-H - 1.0, H + 1.0, -H - 0.9, -H - 0.7), (-H - 1.0, H + 1.0, H + 0.7, H + 0.9),
                                  (-H - 0.9, -H - 0.7, -H - 1.0, H + 1.0), (H + 0.7, H + 0.9, -H - 1.0, H + 1.0)):
             p.box(x0, x1, y0, y1, top + 0.15, top + 1.0, STONE, bottom=False)
-    p.box(-H - 1.0, H + 1.0, -H - 1.0, H + 1.0, top + 1.0, top + 1.15, STONE, bottom=False)
+    p.box(-H - 1.0, H + 1.0, -H - 1.0, H + 1.0, top + 1.0, top + 1.15, STONE)
     return top + 1.15
 
 

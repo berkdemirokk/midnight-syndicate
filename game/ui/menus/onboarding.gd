@@ -31,7 +31,6 @@ var _title: Label
 var _body: Label
 var _lang_row: GridContainer
 var _promise: Label
-var _dock: Control  ## step 1: holds DEVAM in the bottom-right thumb zone
 var _art_layer: Control  ## track photo (or red glow) behind the right half, step 1 only
 var _lang_btns: Dictionary = {}  ## language code -> Button
 var _diff_row: HBoxContainer  ## step 2: EASY / NORMAL / HARD (gap audit row 16), the same Settings.difficulty as the settings screen
@@ -109,11 +108,6 @@ func _ready() -> void:
 		MSTheme.press_feedback(d)
 		_diff_row.add_child(d)
 		_diff_btns[id] = d
-	_dock = Control.new()
-	_dock.name = "Dock"
-	_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_dock)
 	_next_btn = Button.new()
 	_next_btn.theme_type_variation = &"PrimaryButton"
 	_next_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN  # not full width in the step 2 column
@@ -123,7 +117,7 @@ func _ready() -> void:
 	_next_btn.pressed.connect(func() -> void: UiSounds.click())
 	_next_btn.pressed.connect(_on_next)
 	MSTheme.press_feedback(_next_btn)
-	_dock.add_child(_next_btn)
+	_col.add_child(_next_btn)
 	Settings.set_language(default_language())
 	Settings.changed.connect(_on_settings_changed)
 	set_step(STEP_LANGUAGE)
@@ -141,7 +135,7 @@ func _build_art() -> Control:
 	root.name = "Art"
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var path: String = EventSelect.thumb_path(FIRST_EVENT)
+	var path: String = preload("res://ui/menus/loading_card.gd").art_path(FIRST_EVENT)
 	if not path.is_empty():
 		var pic := TextureRect.new()
 		pic.texture = load(path) as Texture2D
@@ -153,7 +147,7 @@ func _build_art() -> Control:
 		root.add_child(pic)
 	else:
 		var glow := Gradient.new()
-		glow.set_color(0, MSTheme.tint(MSTheme.RED, 0.38))
+		glow.set_color(0, MSTheme.tint(MSTheme.ACCENT, 0.16))
 		glow.set_color(1, MSTheme.tint(MSTheme.GRAPHITE_2, 0.0))
 		var gtex := GradientTexture2D.new()
 		gtex.gradient = glow
@@ -186,23 +180,11 @@ func _build_art() -> Control:
 	return root
 
 
-## Step 1: DEVAM bottom-right in the thumb zone. Step 2: under the text at the left, clear of the touch pads.
+## Both steps: DEVAM under the text at the left, clear of the car on the photo (R4-UI-06) and of the touch pads.
 func _place_next() -> void:
-	var want: Node = _dock if step == STEP_LANGUAGE else _col
-	if _next_btn.get_parent() != want:
-		_next_btn.reparent(want, false)
-	if step == STEP_LANGUAGE:
-		var ins: Vector4 = MSTheme.safe_insets()
-		var edge: float = MSTheme.px(MSTheme.SP_3XL)
-		var w: float = _next_btn.custom_minimum_size.x
-		var h: float = _next_btn.custom_minimum_size.y
-		_next_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		_next_btn.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		_next_btn.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		_next_btn.offset_right = -(ins.z + edge)
-		_next_btn.offset_bottom = -(ins.w + edge)
-		_next_btn.offset_left = _next_btn.offset_right - w
-		_next_btn.offset_top = _next_btn.offset_bottom - h
+	if _next_btn.get_parent() != _col:
+		_next_btn.reparent(_col, false)
+		_col.move_child(_next_btn, -1)
 
 
 func _exit_tree() -> void:
@@ -274,22 +256,17 @@ func _refresh_text() -> void:
 	for code: String in _lang_btns:
 		var b: Button = _lang_btns[code]
 		var on: bool = code == Settings.language
-		b.add_theme_color_override("font_color", MSTheme.PEARL if on else MSTheme.TITANIUM)
+		b.add_theme_color_override("font_color", MSTheme.ACCENT if on else MSTheme.PEARL)
+		# One selected state: the normal dark plate with a 4 px lime bar and a lime label; every tile has the same plate over the photo.
 		for state: String in ["normal", "hover", "pressed"]:
-			if on:
-				b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
-			else:
-				b.remove_theme_stylebox_override(state)
+			b.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), MSTheme.ACCENT if on else Color(0, 0, 0, 0), 4))
 	for id: String in _diff_btns:
 		var d: Button = _diff_btns[id]
 		var sel: bool = id == Settings.difficulty
 		d.text = I18n.t({"easy": "settings.diff_easy", "normal": "settings.diff_normal", "hard": "settings.diff_hard"}[id])  # whole keys: the i18n test scans literals
-		d.add_theme_color_override("font_color", MSTheme.PEARL if sel else MSTheme.TITANIUM)
+		d.add_theme_color_override("font_color", MSTheme.ACCENT if sel else MSTheme.PEARL)
 		for state: String in ["normal", "hover", "pressed"]:
-			if sel:
-				d.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.GRAPHITE_3, MSTheme.RED))
-			else:
-				d.remove_theme_stylebox_override(state)
+			d.add_theme_stylebox_override(state, MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.92), MSTheme.ACCENT if sel else Color(0, 0, 0, 0), 4))
 	if step == STEP_LANGUAGE:
 		_title.text = I18n.t("onboard.title")
 		_body.text = I18n.t("onboard.lang_body")

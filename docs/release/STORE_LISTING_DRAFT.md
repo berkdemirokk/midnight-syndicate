@@ -1,5 +1,7 @@
 # App Store listing draft (STREET EMPIRE) - TR and EN
 
+> NOTE (2026-12-14): this file is superseded by docs/release/APP_STORE_METADATA.md (field notes) and docs/release/G2_APP_STORE_CONNECT_SHEET.md (fill-in sheet). The store text lives in docs/store/APP_STORE_METADATA.md. Do NOT paste anything from this file into App Store Connect. It is kept as history only; the three statements about police chases, the age rating basis and screenshot sizes below were corrected in place.
+
 > SUPERSEDED (2026-11-29): the store text now lives in docs/store/APP_STORE_METADATA.md (EN and TR). This older
 > vertical-slice draft (three cars, one track, "LATER" features) is kept as history only. Do not copy text from it.
 
@@ -91,9 +93,9 @@ Each line describes only VS features. Update this when a milestone ships.
 Owner must answer the questionnaire in App Store Connect. Apple's 2025 overhaul added 13+, 16+ and 18+ [S].
 The questionnaire deadline (2026-01-31) has passed [S]. Owner answers for the current app.
 
-Draft reasoning, based on the design docs (not on the built game):
+Draft reasoning, corrected 2026-12-14 against the built game where marked (docs/store/AGE_RATING.md is the current answer set):
 - Genre: racing. Cars, speed, drift. No real-world brands in the vertical slice [ARCHITECTURE.md; verify in art].
-- Crime theme: police chases are LATER. Mild, cartoon-style chase; no weapons in the design docs [unverified].
+- Crime theme: police chases ARE in 1.0 as a basic mode (police cars chase the player, the player escapes or is busted; game/race/pursuit/). No weapons, no injury shown [checked in the build, see docs/store/AGE_RATING.md].
 - Violence: crashes may show. Depth of crash visuals is not decided [unverified]. Owner decides the level.
 - Gambling: none planned for VS. Any paid random item would need odds disclosure (3.1.1) and changes this answer.
 - Mature content: none in the design docs. No user-generated content, no chat, no web links [ARCHITECTURE.md].
@@ -105,6 +107,6 @@ and whether the store page or in-app text has any mature wording.
 
 ## 10. Screenshots and previews (store listing, owner approves)
 
-Sizes from the research [S]: iPhone Dynamic Island set 1179 x 2556 or 1206 x 2622 (portrait), 1 to 10 images,
-no alpha. iPad 13-inch 2064 x 2752 or 2048 x 2732 if the app runs on iPad [S]. Screenshots must come from the
+Sizes: the game is landscape only, so iPhone screenshots are landscape: 2868 x 1320 (6.9-inch) or 2556 x 1179, 1 to 10 images,
+no alpha (docs/release/G3_STORE_SCREENSHOT_SHOTLIST.md). iPad 13-inch 2064 x 2752 or 2048 x 2732 if the app runs on iPad [S]. Screenshots must come from the
 capture harness or a real device. Desktop numbers are not iPhone numbers (ARCHITECTURE.md).

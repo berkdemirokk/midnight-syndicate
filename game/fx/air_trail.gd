@@ -6,10 +6,11 @@ extends MeshInstance3D
 
 const SAMPLES: int = 12
 const SAMPLE_S: float = 0.025  ## 12 x 25 ms: 0.3 s of history, drawn up to MAX_LEN_M
-const WIDTH_M: float = 0.09
+const WIDTH_M: float = 0.06  ## half width at the car; soft: alpha is 0 at both long edges
 const FADE_S: float = 0.35
 const COLOUR: Color = Color(0.86, 0.93, 1.0)
-const ALPHA: float = 0.6
+const ALPHA: float = 0.32  ## 0.25 until the fx2 pass (a brighter short streak, 0.6 was far too much): 0.6 read as two grey planks painted on the road (red team CAR-07)
+const ROOT_RAMP: float = 0.2  ## share of the length over which alpha rises from 0 at the car
 const MIN_SPEED_MS: float = 8.0
 ## an 18 m ribbon ran past the chase camera and filled the lower frame with white slabs (fx_feel day 2026-12-08):
 ## the streak stops this far behind its corner, and fades out within NEAR_FADE_M of the lens
@@ -92,7 +93,7 @@ func _build(moving: bool) -> void:
 		return
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	var eye: Vector3 = cam.global_position if cam != null else Vector3.ZERO
-	_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var open: bool = false  # the surface opens at the first quad: a car held still while moving (stuck recovery) has only zero-length segments, and an empty surface is an engine error
 	for s: int in corners.size():
 		var run: float = 0.0
 		for k: int in _hist.size() - 1:
@@ -110,15 +111,28 @@ func _build(moving: bool) -> void:
 			var t1: float = run / MAX_LEN_M
 			var w0: float = WIDTH_M * (1.0 - t0 * 0.6)
 			var w1: float = WIDTH_M * (1.0 - t1 * 0.6)
-			var c0 := Color(COLOUR.r, COLOUR.g, COLOUR.b, ALPHA * _fade * (1.0 - t0) * minf(1.0, float(k) + 0.3))
-			var c1 := Color(COLOUR.r, COLOUR.g, COLOUR.b, ALPHA * _fade * (1.0 - t1))
-			_quad(a - side * w0, a + side * w0, b + side * w1, b - side * w1, c0, c1)
+			var c0 := Color(COLOUR.r, COLOUR.g, COLOUR.b, ALPHA * _fade * _profile(t0))
+			var c1 := Color(COLOUR.r, COLOUR.g, COLOUR.b, ALPHA * _fade * _profile(t1))
+			if not open:
+				_im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+				open = true
+			# two quads per segment: alpha 0 on both long edges, c0/c1 on the centre line
+			var e0 := Color(c0.r, c0.g, c0.b, 0.0)
+			var e1 := Color(c1.r, c1.g, c1.b, 0.0)
+			_quad(a - side * w0, a, b, b - side * w1, e0, c0, c1, e1)
+			_quad(a, a + side * w0, b + side * w1, b, c0, e0, e1, c1)
 			if run >= MAX_LEN_M - 0.001:
 				break
-	_im.surface_end()
+	if open:
+		_im.surface_end()
 
 
-func _quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color) -> void:
-	for v: Array in [[p0, c0], [p1, c0], [p2, c1], [p0, c0], [p2, c1], [p3, c1]]:
+## 0 at the car, up to 1 at ROOT_RAMP of the length, back to 0 at the end
+static func _profile(t: float) -> float:
+	return smoothstep(0.0, ROOT_RAMP, t) * (1.0 - t)
+
+
+func _quad(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, c0: Color, c1: Color, c2: Color, c3: Color) -> void:
+	for v: Array in [[p0, c0], [p1, c1], [p2, c2], [p0, c0], [p2, c2], [p3, c3]]:
 		_im.surface_set_color(v[1])
 		_im.surface_add_vertex(v[0])

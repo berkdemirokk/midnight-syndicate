@@ -6,7 +6,7 @@ extends Node3D
 ## brands. About 4 draws per shop, visibility range RANGE_M; no shadows, no collision (the case stays on the sidewalk).
 
 const SHOP_SHADER: Shader = preload("res://world/istanbul_taksim/taksim_shop.gdshader")
-const SIGN_FONT: Font = preload("res://assets/branding/fonts/Manrope-Bold.ttf")
+const SIGN_FONT := "res://assets/branding/fonts/Manrope-Bold.ttf"
 const RANGE_M: float = 110.0
 const PROUD_M: float = 0.15  ## the case's glass line in front of the wall
 const RISER_M: float = 0.45
@@ -36,7 +36,7 @@ var _night: float = 1.0
 
 
 func _ready() -> void:
-	call_deferred("_build")
+	CityBuilder.after_built(self, _build)
 
 
 func _build() -> void:
@@ -45,7 +45,7 @@ func _build() -> void:
 	if track == null or track.length <= 0.0 or dressing == null:
 		return
 	var tod: String = String(track.get("time_of_day")) if track.get("time_of_day") != null else "night"
-	_night = {"day": 0.0, "sunset": 0.4}.get(tod, 1.0)
+	_night = {"day": 0.0, "sunset": 0.12}.get(tod, 1.0)
 	for spec: Dictionary in SHOPS:
 		var f: Array = dressing.call("_front_near", int(spec["side"]), float(spec["s"]), 10.0)
 		if f.is_empty():
@@ -123,7 +123,7 @@ func _shop(spec: Dictionary, xf: Transform3D) -> void:
 	var sign := Label3D.new()
 	sign.name = "Sign"
 	sign.text = String(spec["sign"])
-	sign.font = SIGN_FONT
+	sign.font = load(SIGN_FONT)
 	sign.font_size = 96
 	sign.pixel_size = 0.0028
 	sign.outline_size = 0
@@ -138,6 +138,10 @@ func _shop(spec: Dictionary, xf: Transform3D) -> void:
 	root.add_child(sign)
 	if int(spec["kind"]) == 0:
 		root.add_child(_neon(w, top))
+		# Low wet night: the red tube streaks on the setts by the tram line (RoadLightFeed, set up before this build)
+		var feed: Node = get_parent().get_parent().get_node_or_null("RoadLightFeed") if _night >= 1.0 and get_parent().get_parent() != null else null
+		if feed != null and feed.has_method("add_source"):
+			feed.call("add_source", xf * Vector3(w * 0.5, top + 0.1, 0.1), 0.5, Color(1.0, 0.08, 0.05), 12.0, 1.5)
 	# both carry an awning: it also covers the kit's own shorter awning, which would cut across the glass
 	root.add_child(_awning(w, top, spec["awning"]))
 

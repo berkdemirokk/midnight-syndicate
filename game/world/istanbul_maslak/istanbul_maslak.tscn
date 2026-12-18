@@ -1,7 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://world/city_01/city_builder.gd" id="1_builder"]
 [ext_resource type="Script" path="res://world/istanbul_maslak/maslak_dress.gd" id="2_dress"]
+[ext_resource type="Script" path="res://world/roadside/pavement_crowd.gd" id="9_crowd"]
+[ext_resource type="Script" path="res://world/crowd_anim/crowd_walkers.gd" id="10_walkers"]
 
 [node name="IstanbulMaslak" type="Node3D"]
 script = ExtResource("1_builder")
@@ -11,6 +13,7 @@ width = 18.0
 layout_path = "res://assets/world/istanbul_maslak/istanbul_maslak_layout.json"
 road_glb = "res://assets/world/istanbul_maslak/istanbul_maslak_road.glb"
 centre_path = "res://assets/world/istanbul_maslak/istanbul_maslak_centerline.json"
+lane_lines_m = PackedFloat32Array(-6.0, -3.0, 0.0, 3.0, 6.0)
 catalog_path = "res://assets/world/kits/towers/catalog.json"
 pane_glow_tint = Color(0.9, 0.95, 1, 1)
 pane_albedo_tint = Color(0.62, 0.78, 0.86, 1)
@@ -46,6 +49,9 @@ material_looks = {
 },
 "M_ImpostorAtlas": {
 "curtain_strength": 0.9
+},
+"M_Skyline": {
+"card_glass": 1.0
 },
 "M_Metal_Corrugated": {
 "albedo_mul": Color(1.1, 1.1, 1.12, 1)
@@ -83,3 +89,12 @@ script = ExtResource("2_dress")
 [node name="Checkpoints" type="Node3D" parent="."]
 
 [node name="Lighting" type="Node3D" parent="."]
+
+[node name="PavementCrowd" type="Node3D" parent="."]
+script = ExtResource("9_crowd")
+step_m = 5.0
+density = 0.55
+seed_value = 20261217
+
+[node name="CrowdWalkers" type="Node3D" parent="."]
+script = ExtResource("10_walkers")

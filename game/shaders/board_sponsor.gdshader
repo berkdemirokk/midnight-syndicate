@@ -8,6 +8,8 @@ render_mode cull_disabled;
 uniform sampler2D boards : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 concrete = vec3(0.42, 0.42, 0.40);
 uniform vec3 tone = vec3(1.0);
+uniform sampler2D concrete_tex : source_color, filter_linear_mipmap, repeat_enable, hint_default_white;
+uniform float concrete_tile = 2.0;  // scan repeats per 4 m segment
 
 varying flat float board_start;
 
@@ -22,7 +24,9 @@ void fragment() {
 	float band_v = (UV.y - 0.25) * 2.0;
 	bool in_band = band_v >= 0.0 && band_v <= 1.0;
 	vec3 board = texture(boards, vec2((cell + local_u) / 4.0, clamp(band_v, 0.0, 1.0))).rgb;
-	ALBEDO = (in_band ? board : concrete) * tone;
+	vec3 scan = texture(concrete_tex, vec2(UV.x * concrete_tile, UV.y)).rgb;
+	float edge = smoothstep(0.0, 0.06, UV.y) * smoothstep(1.0, 0.94, UV.y) * smoothstep(0.0, 0.02, UV.x) * smoothstep(1.0, 0.98, UV.x);  // worn arrises
+	ALBEDO = (in_band ? board : concrete * scan * mix(0.7, 1.0, edge)) * tone;
 	ROUGHNESS = in_band ? 0.3 : 0.8;  // printed vinyl is glossy
 	SPECULAR = in_band ? 0.6 : 0.3;
 }

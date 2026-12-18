@@ -2,7 +2,7 @@ extends "res://devtools/scenarios/car_studio_vanta.gd"
 ## Catalog audit: one car per run on the Vanta studio stage, four angles at LOD0 (LOD forced, so the pictures and the
 ## draw counts are the close-up model). Camera distance and height scale with the car's own bounds, so a small car and
 ## a long one fill the frame alike. Run once per car:
-##   -- --capture=car_audit --car=<id> [--paint=<hex>]
+##   -- --capture=car_audit --car=<id> [--paint=<hex> | --factory-paint] [--views=review]
 ## Shots (evidence/screens/car_audit/): <id>_empty (car hidden, stage baseline), <id>_front34, <id>_side, <id>_rear34,
 ## <id>_top (high front). Each json carries perf.draw_calls and perf.primitives: the car's own cost is the angle shot
 ## minus the empty shot. Front is +z, as in car_studio_vanta.gd.
@@ -16,6 +16,16 @@ const ANGLES: Array[Array] = [
 	["side", -90.0, 8.0],
 	["rear34", 143.0, 10.0],
 	["top", -25.0, 50.0],
+]
+
+## --views=review: the views of the final before/after sheets (front, front 3/4, side, rear 3/4, rear and roof) instead of ANGLES.
+const REVIEW_ANGLES: Array[Array] = [
+	["front", 0.0, 6.0],
+	["front34", -34.0, 10.0],
+	["side", -90.0, 8.0],
+	["rear34", 143.0, 10.0],
+	["rear", 180.0, 6.0],
+	["roof", 0.0, 89.8],
 ]
 
 
@@ -32,7 +42,7 @@ func run() -> void:
 	_root.add_child(we)
 	_set = ShowroomSet.new()
 	_root.add_child(_set)
-	_set.build_studio()
+	_set.build_studio(60.0, OS.get_cmdline_user_args().has("--views=review"))
 	_cam = Camera3D.new()
 	_cam.fov = CAM_FOV
 	_root.add_child(_cam)
@@ -62,8 +72,9 @@ func run() -> void:
 	await cap.shot(id + "_empty")
 	_car.visible = true
 
-	for angle: Array in ANGLES:
-		_aim_at(_eye(centre, dist, angle[1], angle[2]), centre)
+	for angle: Array in (REVIEW_ANGLES if OS.get_cmdline_user_args().has("--views=review") else ANGLES):
+		var reach := dist * 1.24 if angle[0] == "roof" else dist
+		_aim_at(_eye(centre, reach, angle[1], angle[2]), centre)
 		await cap.wait_frames(SHOT_SETTLE_FRAMES)
 		await cap.shot("%s_%s" % [id, angle[0]])
 
@@ -71,9 +82,12 @@ func run() -> void:
 	await cap.wait_frames(SHOT_SETTLE_FRAMES)
 
 
-## The paint from --paint=<hex> (the catalog sheet gives every car its own); the Vanta scenario's first paint otherwise.
+## The paint from --paint=<hex> (the catalog sheet gives every car its own) or, with --factory-paint, the colour the
+## shop shows the car in; the Vanta scenario's first paint otherwise.
 func _audit_paint() -> Color:
 	for a: String in OS.get_cmdline_user_args():
+		if a == "--factory-paint":
+			return BrandPaint.maker_paint(_car_id(), PAINTS[0])
 		if a.begins_with("--paint="):
 			return Color.from_string(a.trim_prefix("--paint="), PAINTS[0])
 	return PAINTS[0]

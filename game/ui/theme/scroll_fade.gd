@@ -4,7 +4,7 @@ extends Control
 ## "more below" instead of a broken layout (D1 2026-12-07: settings, city map card, career card). Hidden at the end of
 ## the list. A top-level child, so the ScrollContainer does not lay it out as content; it follows the scroll's rect.
 
-const H_PX: float = 56.0
+const H_PX: float = 64.0
 
 var _scroll: ScrollContainer
 var _tex: GradientTexture2D
@@ -20,7 +20,8 @@ static func attach(scroll: ScrollContainer, col: Color = MSTheme.GRAPHITE) -> Sc
 	f.focus_mode = Control.FOCUS_NONE
 	var g := Gradient.new()
 	g.set_color(0, Color(col, 0.0))
-	g.set_color(1, Color(col, 0.96))
+	g.set_color(1, Color(col, 1.0))  # opaque at the edge: a row cut by it vanishes instead of showing half a line
+	g.add_point(0.55, Color(col, 0.7))
 	f._tex = GradientTexture2D.new()
 	f._tex.gradient = g
 	f._tex.fill_from = Vector2(0.5, 0.0)

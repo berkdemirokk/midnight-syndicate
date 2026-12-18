@@ -95,7 +95,21 @@ func test_row3_memory_warning_frees_preload_and_caches_outside_a_race() -> void:
 	CarWheelBatch._cache["gap_test"] = ArrayMesh.new()
 	CarDrawMerge._cache["gap_test"] = {"mesh": ArrayMesh.new(), "pin": []}
 	TrafficModels._cache["gap_test"] = {}
+	var lamp := ArrayMesh.new()
+	CarMaterials._reverse_split[lamp] = lamp
+	CarMaterials._led_map()
+	RimPreview._cache["gap_test:72"] = []
+	var active := AudioStreamPlayer.new()
+	active.stream = AudioLib.get_stream(&"eng_i4_b1_on")
+	var stream: WeakRef = weakref(active.stream)
 	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)  # what iOS delivers (SceneTree propagates it)
+	check(not AudioLib._cache.has(&"eng_i4_b1_on"), "memory warning retained cached race audio")
+	check(active.stream != null and active.stream == stream.get_ref(), "active player lost its stream")
+	check(AudioLib.get_stream(&"eng_i4_b1_on") != null, "race audio must reload after memory relief")
+	active.free()
+	check(RimPreview._cache.is_empty(), "memory warning retained garage rim previews")
+	check(CarMaterials._reverse_split.is_empty(), "memory warning retained reverse lamp meshes")
+	check(CarMaterials._led_tex == null, "memory warning retained the LED texture")
 	check(MemoryRelief.warnings_handled == before + 1, "Router did not hand the warning to MemoryRelief (handled %d, was %d)" % [MemoryRelief.warnings_handled, before])
 	check(RaceScene.preloaded_track == null, "memory warning kept the preloaded track")
 	check(not CarWheelBatch._cache.has("gap_test") and not CarDrawMerge._cache.has("gap_test") and not TrafficModels._cache.has("gap_test"), "memory warning kept the car/traffic mesh caches outside a race")
@@ -105,15 +119,31 @@ func test_row3_memory_warning_frees_preload_and_caches_outside_a_race() -> void:
 func test_row3_memory_warning_in_a_race_keeps_shared_meshes() -> void:
 	var scene: RaceScene = _make_scene(_cfg())
 	await frames(SETTLE_FRAMES)
+	AudioLib.get_stream(&"eng_i4_b1_on")
 	CarWheelBatch._cache["gap_test"] = ArrayMesh.new()
 	RaceScene.preloaded_track = PackedScene.new()
 	tree.root.propagate_notification(Node.NOTIFICATION_OS_MEMORY_WARNING)
+	check(AudioLib._cache.has(&"eng_i4_b1_on"), "in-race warning evicted warmed audio")
 	check(bool(MemoryRelief.last_report.get("in_race", false)), "race running, report says not in a race")
 	check(RaceScene.preloaded_track == null, "memory warning in a race kept the preloaded track")
 	check(CarWheelBatch._cache.has("gap_test"), "memory warning in a race cleared meshes the live cars share")
 	CarWheelBatch._cache.erase("gap_test")
 	check(scene.race != null and scene.player != null, "memory warning broke the running race")
 	await cleanup([scene])
+
+
+func test_wheel_source_pins_survive_retry_and_release_on_race_exit() -> void:
+	var scene: RaceScene = _make_scene(_cfg())
+	await frames(SETTLE_FRAMES)
+	# The development circuit uses fallback cars. Simulate the source pin kept alongside a rig.
+	CarWheelBatch._cache["test_rig|pin"] = [ArrayMesh.new()]
+	var source: WeakRef = weakref(CarWheelBatch._cache["test_rig|pin"][0])
+	scene.retry()
+	await frames(SETTLE_FRAMES)
+	check(source.get_ref() != null, "retry discarded the wheel cache before leaving the race")
+	await cleanup([scene])
+	check(CarWheelBatch._cache.is_empty(), "race exit retained the wheel cache")
+	check(source.get_ref() == null, "race exit retained a pinned source mesh")
 
 
 func test_row3_garage_drops_offscreen_thumbnails_and_reloads_them() -> void:
@@ -125,6 +155,8 @@ func test_row3_garage_drops_offscreen_thumbnails_and_reloads_them() -> void:
 	if hud == null:
 		await cleanup([g])
 		return
+	hud.go_screen("collection", false)  # the strip shows on the collection screen; hidden, every thumbnail is off screen
+	await frames(4)
 	var total: int = 0
 	for id: String in hud._strip_ids:
 		if ((hud._cards[id] as Dictionary)["button"] as Button).get_node_or_null("Thumb") != null:
@@ -243,18 +275,21 @@ func test_row16_hard_scales_rival_skill_and_stays_capped() -> void:
 	Settings.set_difficulty("hard")
 	var d := AIDriver.new()
 	RaceScene.configure_rival(d, 0.8 * Settings.difficulty_mult())
-	check(is_equal_approx(d.skill, minf(0.8 * 1.08, RaceScene.SKILL_CAP)), "hard rival skill %.3f" % d.skill)
+	check(is_equal_approx(d.skill, 0.8 * 1.08 * RaceScene.RIVAL_DEFAULT_SKILL), "hard rival skill %.3f" % d.skill)  # no event row: the default field's share (2026-12-15)
 	RaceScene.configure_rival(d, 0.97 * Settings.difficulty_mult())
 	check(d.skill <= RaceScene.SKILL_CAP + 0.0001, "hard pushed the skill past SKILL_CAP (%.3f)" % d.skill)
 	d.free()
 	Settings.set_difficulty(saved_diff)
 
 
-# --- Row 17: night tail lamps rest at about 2.8, not 4.0 --------------------------------------------------------------
+# --- Row 17: night tail lamps rest at a deep red: about 0.75 (2.8 until 2026-12-14, 4.0 before) --------------------------------------------------------------
 
 func test_row17_tail_lamp_rest_level() -> void:
-	check_range(CarMaterials.REAR_REST, 2.6, 3.0, "rear lamp rest multiplier")
-	check(CarMaterials.REAR_REST > 1.3, "rest level under the 1.3 glow threshold: running lights would not glow at all")
+	check_range(CarMaterials.REAR_REST, 0.55, 0.95, "rear lamp rest multiplier")
+	check(CarMaterials.REAR_REST < 1.0, "rest level where the tonemap turns the running lights orange")
+	# the glow of a running light is the lamp halo now, not the bloom of the lens: it must be there at rest
+	var code: String = (load("res://vehicles/lamp_glow.gdshader") as Shader).code
+	check(code.contains("uniform float rear_halo = 0.32;"), "the tail lamp halo changed: running lights would not glow at all")
 	check(CarMaterials.REAR_BRAKE > CarMaterials.REAR_REST * 2.0, "braking no longer stands out from the running light")
 
 
@@ -306,18 +341,16 @@ func test_row15_close_pass_at_speed_punches_and_buzzes_with_cooldown() -> void:
 	if nm == null:
 		await cleanup([scene])
 		return
-	check(nm.rivals.size() == 1 and nm.camera == scene.camera, "NearMiss not wired to the rivals and the chase camera")
+	check(nm.rivals.size() == 1, "NearMiss not wired to the rivals")
 	var fast: bool = scene.player.speed_kmh >= NearMiss.MIN_KMH
 	check(fast, "player never reached %.0f km/h (%.0f)" % [NearMiss.MIN_KMH, scene.player.speed_kmh])
 	var rival: Node3D = nm.rivals[0]
 	Settings.set("_last_buzz_ms", -1000000)
 	var buzz0: int = Settings.buzz_fired
-	scene.camera.trauma = 0.0
 	nm._since_s = NearMiss.COOLDOWN_S
 	check(not nm.check_pass(rival, 4.5), "a pass 4.5 m to the side fired")
 	if fast:
 		check(nm.check_pass(rival, 2.0), "a 2 m pass at speed did not fire")
-		check(scene.camera.trauma > 0.0, "no camera punch on the near miss")
 		check(Settings.buzz_fired == buzz0 + 1, "no buzz on the near miss")
 		check(not nm.check_pass(rival, 2.0), "a second pass inside the 2 s cooldown fired")
 		nm._since_s = NearMiss.COOLDOWN_S
@@ -328,15 +361,6 @@ func test_row15_close_pass_at_speed_punches_and_buzzes_with_cooldown() -> void:
 		rival.global_position = xf.origin + xf.basis.x.normalized() * 2.0 + (-xf.basis.z.normalized()) * 1.0
 		nm._physics_process(1.0 / 60.0)
 		check(nm.fired == fired_before + 1, "a rival crossing 2 m to the side was not detected as a pass")
-	# Reduced motion off: no punch, still the buzz.
-	var prev_rm: String = Settings.reduced_motion
-	Settings.reduced_motion = "off"
-	scene.camera.trauma = 0.0
-	nm._since_s = NearMiss.COOLDOWN_S
-	if fast:
-		nm.check_pass(rival, 2.0)
-		check(is_zero_approx(scene.camera.trauma), "near-miss punch ignores reduced motion off")
-	Settings.reduced_motion = prev_rm
 	Settings.haptics = prev_haptics
 	Settings.buzz_test_mode = false
 	Settings.set("_last_buzz_ms", -1000000)

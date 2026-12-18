@@ -1,28 +1,27 @@
 {
  "car_id": "kestrel_vanta",
- "source": "assets_src/third_party/vinish_cars/ardore/kestrel_vanta.glb",
+ "source": "assets_src/vehicles/hero_bodies/lumessa/out/lumessa_source.glb",
  "lod0": {
-  "tris": 88248,
+  "tris": 87484,
   "tris_by_node": {
-   "body": 24701,
-   "brake_FL": 2276,
-   "brake_FR": 2277,
-   "brake_RL": 2215,
-   "brake_RR": 2215,
+   "body": 47076,
+   "brake_FL": 828,
+   "brake_FR": 828,
+   "brake_RL": 828,
+   "brake_RR": 828,
    "col_body": 90,
-   "exhaust": 3864,
-   "glass": 4046,
-   "interior": 7789,
-   "lights_front": 788,
-   "lights_rear": 752,
-   "plate_rear": 2,
-   "trim": 17872,
-   "underbody": 1751,
-   "wheel_FL": 4382,
-   "wheel_FR": 4383,
-   "wheel_RL": 4346,
-   "wheel_RR": 4345,
-   "wing": 154
+   "exhaust": 2152,
+   "glass": 1036,
+   "interior": 2989,
+   "lights_front": 320,
+   "lights_rear": 1792,
+   "plate_rear": 40,
+   "trim": 7787,
+   "underbody": 198,
+   "wheel_FL": 5062,
+   "wheel_FR": 5062,
+   "wheel_RL": 5284,
+   "wheel_RR": 5284
   },
   "slots_by_node": {
    "body": [
@@ -42,7 +41,8 @@
    ],
    "col_body": [],
    "exhaust": [
-    "M_Chrome"
+    "M_Chrome",
+    "M_Trim"
    ],
    "glass": [
     "M_Glass"
@@ -51,7 +51,6 @@
     "M_Interior"
    ],
    "lights_front": [
-    "M_Lens",
     "M_LightFront"
    ],
    "lights_rear": [
@@ -61,7 +60,6 @@
     "M_Plate"
    ],
    "trim": [
-    "M_Carbon",
     "M_Trim"
    ],
    "underbody": [
@@ -82,19 +80,14 @@
    "wheel_RR": [
     "M_Rim",
     "M_Tire"
-   ],
-   "wing": [
-    "M_Carbon"
    ]
   },
-  "surfaces": 24,
+  "surfaces": 22,
   "materials": [
    "M_BrakeDisc",
-   "M_Carbon",
    "M_Chrome",
    "M_Glass",
    "M_Interior",
-   "M_Lens",
    "M_LightFront",
    "M_LightRear",
    "M_Paint",
@@ -103,42 +96,46 @@
    "M_Tire",
    "M_Trim"
   ],
-  "material_count": 13,
+  "material_count": 11,
   "box": [
    [
-    -1.0790693759918213,
-    -2.2760848999023438,
-    0.0
+    -0.9643392562866211,
+    -2.248677968978882,
+    5.97536563873291e-05
    ],
    [
-    1.0790693759918213,
-    2.214512825012207,
-    1.159999966621399
+    0.9638111591339111,
+    2.1186835765838623,
+    1.2113906145095825
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 2
  },
  "lod1": {
-  "tris": 23346,
+  "tris": 27654,
   "tris_by_node": {
-   "body": 6173,
+   "body": 14403,
    "col_body": 90,
-   "glass": 808,
-   "interior": 3894,
-   "lights_front": 482,
-   "lights_rear": 376,
-   "trim": 8036,
-   "wheel_FL": 876,
-   "wheel_FR": 875,
-   "wheel_RL": 868,
-   "wheel_RR": 868
+   "exhaust": 2772,
+   "glass": 414,
+   "interior": 1327,
+   "lights_front": 160,
+   "lights_rear": 716,
+   "trim": 3496,
+   "wheel_FL": 1046,
+   "wheel_FR": 1046,
+   "wheel_RL": 1092,
+   "wheel_RR": 1092
   },
   "slots_by_node": {
    "body": [
     "M_Paint"
    ],
    "col_body": [],
+   "exhaust": [
+    "M_Trim"
+   ],
    "glass": [
     "M_Glass"
    ],
@@ -171,7 +168,7 @@
     "M_Tire"
    ]
   },
-  "surfaces": 14,
+  "surfaces": 15,
   "materials": [
    "M_Glass",
    "M_Interior",
@@ -185,37 +182,41 @@
   "material_count": 8,
   "box": [
    [
-    -1.0759788751602173,
-    -2.2752857208251953,
-    -0.0013274848461151123
+    -0.9643392562866211,
+    -2.248677968978882,
+    0.00015813112258911133
    ],
    [
-    1.0759788751602173,
-    2.214899778366089,
-    1.1615501642227173
+    0.9638111591339111,
+    2.1186835765838623,
+    1.2112150192260742
    ]
   ],
   "stray_verts_moved": {},
   "tail_pipes": 0
  },
  "lod2": {
-  "tris": 7553,
+  "tris": 6784,
   "tris_by_node": {
-   "body": 2465,
+   "body": 3766,
    "col_body": 90,
-   "glass": 404,
-   "lights_rear": 90,
-   "trim": 2851,
-   "wheel_FL": 415,
-   "wheel_FR": 415,
-   "wheel_RL": 411,
-   "wheel_RR": 412
+   "exhaust": 183,
+   "glass": 103,
+   "lights_rear": 48,
+   "trim": 1202,
+   "wheel_FL": 332,
+   "wheel_FR": 332,
+   "wheel_RL": 364,
+   "wheel_RR": 364
   },
   "slots_by_node": {
    "body": [
     "M_Paint"
    ],
    "col_body": [],
+   "exhaust": [
+    "M_Trim"
+   ],
    "glass": [
     "M_Glass"
    ],
@@ -226,43 +227,45 @@
     "M_Trim"
    ],
    "wheel_FL": [
+    "M_Rim",
     "M_Tire"
    ],
    "wheel_FR": [
+    "M_Rim",
     "M_Tire"
    ],
    "wheel_RL": [
+    "M_Rim",
     "M_Tire"
    ],
    "wheel_RR": [
+    "M_Rim",
     "M_Tire"
    ]
   },
-  "surfaces": 8,
+  "surfaces": 13,
   "materials": [
    "M_Glass",
    "M_LightRear",
    "M_Paint",
+   "M_Rim",
    "M_Tire",
    "M_Trim"
   ],
-  "material_count": 5,
+  "material_count": 6,
   "box": [
    [
-    -1.0932660102844238,
-    -2.2760848999023438,
-    -0.0026562511920928955
+    -0.9656183123588562,
+    -2.24790620803833,
+    0.00016671419143676758
    ],
    [
-    1.0932660102844238,
-    2.2009999752044678,
-    1.1615501642227173
+    0.9650902152061462,
+    2.1183524131774902,
+    1.212276577949524
    ]
   ],
-  "stray_verts_moved": {
-   "body": 11,
-   "trim": 36
-  },
+  "stray_verts_moved": {},
   "tail_pipes": 0
  }
 }

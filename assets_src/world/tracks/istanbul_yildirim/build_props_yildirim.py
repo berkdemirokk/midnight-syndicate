@@ -1,5 +1,5 @@
-"""Istanbul Bogaz per-track props: original Turkish neon signs (invented names, ASCII text because Blender's
-built-in font has no dotless i / s-cedilla). Same kit generator and materials as the Maslak props.
+"""Istanbul Bogaz per-track props: original Turkish neon signs (invented names, Turkish letters come from
+Blender's built-in font). Same kit generator and materials as the Maslak props.
 
 Run: "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe" --background --factory-startup --python build_props_bogaz.py
 Writes props_out/prop_<id>.glb (+ _lod1) and props_out/catalog.json (kit item format).
@@ -59,43 +59,43 @@ bp.box_sign = lambda *a, **k: _board_keep(_box_sign(*a, **k), "_box")
 CY, MG, AM, RD, WH = "M_Neon_Cyan", "M_Neon_Magenta", "M_Neon_Amber", "M_Neon_Red", "M_Neon_White"
 
 SIGNS = [
-    ("sign_box_firin_kara_simit_8m", "box8", [("FIRIN KARA SIMIT", AM)]),
-    ("sign_box_cumba_cay_ocagi_8m", "box8", [("CUMBA CAY OCAGI", WH)]),
-    ("sign_box_kir_kahvesi_yildiz_8m", "box8", [("KIR KAHVESI YILDIZ", AM)]),
-    ("sign_box_tamirci_yilmaz_usta_8m", "box8", [("TAMIRCI YILMAZ USTA", WH)]),
-    ("sign_box_pide_salonu_ocak_8m", "box8", [("PIDE SALONU OCAK", AM)]),
-    ("sign_box_bakkal_gulizar_4m", "box4", [("BAKKAL GULIZAR", WH)]),
+    ("sign_box_firin_kara_simit_8m", "box8", [("FIRIN KARA SİMİT", AM)]),
+    ("sign_box_cumba_cay_ocagi_8m", "box8", [("CUMBA ÇAY OCAĞI", WH)]),
+    ("sign_box_kir_kahvesi_yildiz_8m", "box8", [("KIR KAHVESİ YILDIZ", AM)]),
+    ("sign_box_tamirci_yilmaz_usta_8m", "box8", [("TAMİRCİ YILMAZ USTA", WH)]),
+    ("sign_box_pide_salonu_ocak_8m", "box8", [("PİDE SALONU OCAK", AM)]),
+    ("sign_box_bakkal_gulizar_4m", "box4", [("BAKKAL GÜLİZAR", WH)]),
     ("sign_box_manav_taze_dal_4m", "box4", [("MANAV TAZE DAL", AM)]),
-    ("sign_box_hirdavat_cekic_4m", "box4", [("HIRDAVAT CEKIC", WH)]),
+    ("sign_box_hirdavat_cekic_4m", "box4", [("HIRDAVAT ÇEKİÇ", WH)]),
     ("sign_blade_eczane_sefa", "blade", [("ECZANE", RD), ("SEFA", WH)]),
-    ("sign_blade_berber_sinan_abi", "blade", [("BERBER", AM), ("SINAN ABI", WH)]),
-    ("sign_blade_kuafor_nergis", "blade", [("KUAFOR", WH), ("NERGIS", AM)]),
-    ("sign_blade_terzi_hatice", "blade", [("TERZI", AM), ("HATICE", WH)]),
+    ("sign_blade_berber_sinan_abi", "blade", [("BERBER", AM), ("SİNAN ABİ", WH)]),
+    ("sign_blade_kuafor_nergis", "blade", [("KUAFÖR", WH), ("NERGİS", AM)]),
+    ("sign_blade_terzi_hatice", "blade", [("TERZİ", AM), ("HATİCE", WH)]),
     # Nisantasi (limestone luxury district): boutiques, jewellers, patisseries, galleries, cafes. Invented names.
     ("sign_box_kuyumcu_altinkum_8m", "box8", [("KUYUMCU ALTINKUM", AM)]),
-    ("sign_box_butik_sedef_8m", "box8", [("BUTIK SEDEF", WH)]),
+    ("sign_box_butik_sedef_8m", "box8", [("BUTİK SEDEF", WH)]),
     ("sign_box_pastane_zerda_8m", "box8", [("PASTANE ZERDA", AM)]),
-    ("sign_box_galeri_beyaz_konak_8m", "box8", [("GALERI BEYAZ KONAK", WH)]),
+    ("sign_box_galeri_beyaz_konak_8m", "box8", [("GALERİ BEYAZ KONAK", WH)]),
     ("sign_box_kafe_manolya_8m", "box8", [("KAFE MANOLYA", AM)]),
-    ("sign_box_parfumeri_inci_4m", "box4", [("PARFUMERI INCI", WH)]),
-    ("sign_box_cikolata_nur_4m", "box4", [("CIKOLATA NUR", AM)]),
-    ("sign_box_atolye_sun_4m", "box4", [("ATOLYE SUN", WH)]),
-    ("sign_blade_butik_nil", "blade", [("BUTIK", WH), ("NIL", AM)]),
-    ("sign_blade_kuyumcu_zerrin", "blade", [("KUYUMCU", AM), ("ZERRIN", WH)]),
-    ("sign_blade_galeri_mor", "blade", [("GALERI", WH), ("MOR", MG)]),
-    ("sign_blade_pastane_filiz", "blade", [("PASTANE", AM), ("FILIZ", WH)]),
-    # Taksim: hotels, meyhanes, music shops, bookshops, pastanes. Invented names.
-    ("sign_box_otel_kadife_8m", "box8", [("OTEL KADIFE", WH)]),
-    ("sign_box_meyhane_cinaralti_8m", "box8", [("MEYHANE CINARALTI", AM)]),
-    ("sign_box_plakci_nota_8m", "box8", [("PLAKCI NOTA", MG)]),
-    ("sign_box_kitabevi_sahaf_8m", "box8", [("KITABEVI SAHAF", WH)]),
-    ("sign_box_pastane_gulbahar_8m", "box8", [("PASTANE GULBAHAR", AM)]),
-    ("sign_box_saz_evi_4m", "box4", [("SAZ EVI", AM)]),
+    ("sign_box_parfumeri_inci_4m", "box4", [("PARFÜMERİ İNCİ", WH)]),
+    ("sign_box_cikolata_nur_4m", "box4", [("ÇİKOLATA NUR", AM)]),
+    ("sign_box_atolye_sun_4m", "box4", [("ATÖLYE SUN", WH)]),
+    ("sign_blade_butik_nil", "blade", [("BUTİK", WH), ("NİL", AM)]),
+    ("sign_blade_kuyumcu_zerrin", "blade", [("KUYUMCU", AM), ("ZERRİN", WH)]),
+    ("sign_blade_galeri_mor", "blade", [("GALERİ", WH), ("MOR", MG)]),
+    ("sign_blade_pastane_filiz", "blade", [("PASTANE", AM), ("FİLİZ", WH)]),
+    # Taksim: hotels, restaurants, music shops, bookshops, pastanes. Invented names.
+    ("sign_box_otel_kadife_8m", "box8", [("OTEL KADİFE", WH)]),
+    ("sign_box_meyhane_cinaralti_8m", "box8", [("LOKANTA ÇINARALTI", AM)]),
+    ("sign_box_plakci_nota_8m", "box8", [("PLAKÇI NOTA", MG)]),
+    ("sign_box_kitabevi_sahaf_8m", "box8", [("KİTABEVİ SAHAF", WH)]),
+    ("sign_box_pastane_gulbahar_8m", "box8", [("PASTANE GÜLBAHAR", AM)]),
+    ("sign_box_saz_evi_4m", "box4", [("SAZ EVİ", AM)]),
     ("sign_box_sahaf_kalem_4m", "box4", [("SAHAF KALEM", WH)]),
-    ("sign_box_meyhane_telli_4m", "box4", [("MEYHANE TELLI", AM)]),
-    ("sign_blade_meyhane_fasil", "blade", [("MEYHANE", AM), ("FASIL", WH)]),
-    ("sign_blade_plak_45lik", "blade", [("PLAK", MG), ("45LIK", WH)]),
-    ("sign_blade_kitap_evi", "blade", [("KITAP", WH), ("EVI", AM)]),
+    ("sign_box_meyhane_telli_4m", "box4", [("KEBAP TELLİ", AM)]),
+    ("sign_blade_meyhane_fasil", "blade", [("KEBAP", AM), ("OCAK", WH)]),
+    ("sign_blade_plak_45lik", "blade", [("PLAK", MG), ("45'LİK", WH)]),
+    ("sign_blade_kitap_evi", "blade", [("KİTAP", WH), ("EVİ", AM)]),
     ("sign_blade_pastane_hayal", "blade", [("PASTANE", AM), ("HAYAL", WH)]),
 ]
 

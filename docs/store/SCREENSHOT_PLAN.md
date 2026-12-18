@@ -20,7 +20,7 @@ Status: PLAN ONLY. No screenshot for the store has been captured or approved by 
 
 These two sizes are the ones named in the brief. Check them against the sizes App Store Connect accepts on the day of upload. The accepted sizes are not verified here.
 
-Older checklist note: RELEASE_CHECKLIST.md step 26 lists 1179 x 2556 and 1206 x 2622, which are portrait sizes. This plan is landscape, so that step must be updated to landscape sizes before upload.
+The game is landscape only (game/project.godot, window/handheld/orientation). All store screenshots are landscape. RELEASE_CHECKLIST.md step 26 was corrected to landscape sizes on 2026-12-14. The frames in docs/release/screenshots/ are outdated and are not used (see the README in that folder); every frame is captured again from the final build.
 
 ## Command
 
@@ -42,10 +42,10 @@ Six shots per device size, which fits Apple's 1 to 10 limit (RELEASE_CHECKLIST.m
 |---|---|---|---|---|---|
 | 1 | Night race on the Bogaz coast road | `race_bogaz`, shot `racing_10s_high` (or the night capture in `tod_tracks`, shot `bogaz_night`) | Night lighting, car and coast road in frame, HUD readable, no debug text. Confirm the scene is night. | Night race on the Bogaz coast road. | Boğaz sahil yolunda gece yarışı. |
 | 2 | Daytime race through Maslak | `race_maslak`, shot `racing_10s_high` (or `tod_tracks`, shot `maslak_day`) | Daylight, towers in frame, the car is not clipped. Confirm the scene is day. | Daytime race through the Maslak towers. | Maslak kulelerinin arasında gündüz yarışı. |
-| 3 | Drift and nitro in Arden Bay | `race_city`, shots `drift` and `racing_nitro` | Drift smoke and nitro flame visible, car not clipped into the road. | Drift to fill the nitro, then burst ahead. | Drift yap, nitroyu doldur, öne geç. |
+| 3 | Drift and nitro on the Ortaköy coast | `race_bogaz`, shots `drift` and `racing_nitro` (confirm the scenario has these shots; the old `race_city` scenario runs a city circuit that no release event uses) | Drift smoke and nitro flame visible, car not clipped into the road. | Drift to fill the nitro, then burst ahead. | Drift yap, nitroyu doldur, öne geç. |
 | 4 | Garage: paint, rims and upgrades | `garage` (paint tab), and a rims or upgrades tab shot if the scenario provides one | The car is the one the game names, the tab labels are in the chosen language, no empty prices. | Paint, rims and upgrades in the garage. | Garajda boya, jant ve yükseltmeler. |
-| 5 | Career: ten events in two places | `ui_event_select` | Real event select screen on a test save. Event names and star display match the game. The profile name is not visible. | Career: ten events in Arden Bay and Istanbul. | Kariyer: Arden Bay ve İstanbul'da on etkinlik. |
-| 6 | Results with stars | `race_city`, shot `results`, from a real finish | Results table and stars come from a real race, not `ui_results_mock`. Stars match the rule for the position. | Results: stars for position and for time. | Sonuçlar: konuma ve süreye göre yıldız. |
+| 5 | Career: events across Istanbul | `ui_event_select` | Real event select screen on a test save. Event names and star display match the game. The profile name is not visible. | Career: events across Istanbul. | Kariyer: İstanbul'da etkinlikler. |
+| 6 | Results with stars | a real finish from the harness (for example `evidence_career --only=results`), shot `results` | Results table and stars come from a real race, not `ui_results_mock`. Stars match the rule for the position. | Results: stars for position and for time. | Sonuçlar: konuma ve süreye göre yıldız. |
 
 Notes on the list:
 
@@ -65,6 +65,6 @@ Notes on the list:
 - The exact time of day and rain state of each race scenario is not confirmed here.
 - The accepted App Store Connect sizes are not verified here.
 - No device capture exists yet. Store frames come from the dev PC capture harness, and that is stated in the store notes.
-- RELEASE_CHECKLIST.md step 26 needs its portrait sizes changed to landscape before use.
+- The files in docs/release/screenshots/ were captured before the rename of 2026-12-08 and show removed names. They must not be uploaded.
 - No App Store app preview video is planned yet (RELEASE_CHECKLIST.md step 43). A preview would be 15-30 seconds of real harness footage, cut from evidence/screens/gameplay_reel or captured with the harness, with no UI mockups. Its size is not verified here.
 - Capture note: race_city, race_bogaz, race_maslak, tod_tracks and city_night need `--timeout=420`. The default 120 s limit ends them before the last shot (game/devtools/capture.gd:21).

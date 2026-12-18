@@ -94,6 +94,30 @@ func test_scene_builds_with_real_content() -> void:
 	await cleanup([track])
 
 
+## Art pass 2026-12-11: every open bay of the workshop sheds gets a lit room (DolapdereDressing._bays, merged per cell),
+## and the old wooden house kit on the start straight takes the Dolapdere photo row (PhotoFronts istanbul_dolapdere).
+func test_workshop_bays_and_photo_row() -> void:
+	var track: CityBuilder = await _load_track()
+	await frames(3)
+	var dress: DolapdereDressing = track.get_node("Dressing") as DolapdereDressing
+	metric("lit_bays", dress.bays)
+	check(dress.bays >= 40, "only %d workshop bays got a room" % dress.bays)
+	check(dress.bay_cells >= 3 and dress.bay_cells * 2 < dress.bays, "%d bay cells for %d bays: the rooms are not merged per cell" % [dress.bay_cells, dress.bays])
+	check(PhotoFronts.has_set(SCENE_PATH), "the Dolapdere photo row picture is not shipped")
+	# round 2: hanging trade signs on the workshops and wires along the fronts (concept 06_Dolapdere)
+	metric("blade_signs", dress.blades)
+	metric("wire_spans", dress.wire_spans)
+	check(dress.blades >= 20, "only %d workshop blade signs" % dress.blades)
+	check(dress.wire_spans >= 40, "only %d wire spans along the fronts" % dress.wire_spans)
+	check(ResourceLoader.exists(DolapdereDressing.BLADE_TEX), "the blade sign atlas is missing")
+	# round 3: parapets over the F1 gable roofs, the show workshop (car on the lift, one draw; its board), the kerb barrier aged
+	metric("parapets", dress.parapets)
+	check(dress.parapets >= 30, "only %d F1 sheds got a parapet" % dress.parapets)
+	check(dress.show_car != null and dress.show_car.mesh.get_surface_count() == 1, "the show workshop has no single-draw lift car")
+	check(dress.show_sign != null, "the show workshop board is missing")
+	check(dress.barrier_walls > 0, "the kerb barrier kept the plain wall material")
+	await cleanup([track])
+
 func test_track_data_matches_layout() -> void:
 	var c: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CENTRE_PATH))
 	var l: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))

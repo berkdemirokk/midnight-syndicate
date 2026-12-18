@@ -9,11 +9,13 @@ extends Node3D
 ## missing: the old 3 single engine loops.
 ## Opponent (is_player = false): 1 engine loop (voice budget) + squeal, positional with Doppler, quieter.
 
-const SHIFT_TIME := 0.20  ## seconds of rpm dip + level dip after an upshift
-const SHIFT_RPM_DIP := 0.16
-const SHIFT_CUT_TIME := 0.06  ## upshift cut: throttle dip and volume duck, seconds
+## 2026-12-14: the car's own rpm already falls by the gear ratio, so the extra dip is only the clutch's brief undershoot. At
+## 0.22 for 0.2 s the note fell 1400 rpm too far and climbed back, which read as two shifts.
+const SHIFT_TIME := 0.12  ## seconds of rpm dip + level dip after an upshift
+const SHIFT_RPM_DIP := 0.05
+const SHIFT_CUT_TIME := 0.08  ## upshift cut: throttle dip and volume duck, seconds
 const SHIFT_CUT_THROTTLE := 0.4  ## throttle multiplier during the cut
-const SHIFT_CUT_GAIN := 0.3  ## volume multiplier during the cut
+const SHIFT_CUT_GAIN := 0.2  ## volume multiplier during the cut
 ## Downshift rev-match blip (cloud sprint 2026-12-02; the feel lane measured no downshift handling at all): for this
 ## long after a player downshift above walking pace the engine plays on-load at least DOWNSHIFT_BLIP_THROTTLE and the
 ## rpm reads DOWNSHIFT_RPM_KICK higher, so the heel-and-toe blip is heard; off throttle it may end in an overrun pop.
@@ -24,6 +26,21 @@ const DOWNSHIFT_MIN_KMH := 25.0
 const LIMITER_RPM_NORM := 0.98  ## limiter bounce starts at this rpm_norm with throttle on
 const LIMITER_HZ := 16.0
 const LIMITER_DEPTH := 0.45  ## bounce dips the engine gain by this fraction
+## 2026-12-15: a car without gear ratios tops out at rpm_norm 0.964..0.966, under LIMITER_RPM_NORM, so its top speed was a flat drone.
+## In the last gear near top speed it now flutters, gently.
+const FLUTTER_RPM_NORM := 0.95
+const FLUTTER_SPEED := 0.9  ## share of top speed
+const FLUTTER_DEPTH := 0.25
+## The player's engine is quieter at idle than at the top (the rival path always was): the level at rpm 0.7 and up is 1.0.
+const ENGINE_LEVEL_IDLE := 0.70
+## Launch (2026-12-15): the engine was no louder at the start than at cruise. Under LAUNCH_FULL_KMH with the throttle down it plays
+## LAUNCH_BOOST louder (x1.35, +2.6 dB over the cruise level), the extra gone by LAUNCH_END_KMH; it comes in over the first
+## LAUNCH_ONSET_KMH of rolling, so a car revving on the grid is not louder. The strongest voice stays at 0.86 x 1.35 x 1.15 = 1.34,
+## under the +3 dB (1.41) cap of a 3D voice.
+const LAUNCH_BOOST := 0.35
+const LAUNCH_FULL_KMH := 40.0
+const LAUNCH_END_KMH := 120.0
+const LAUNCH_ONSET_KMH := 8.0
 ## Wave 4 (2026-12-04). Turbo (V6 family, or a spec with meta "turbo"): boost follows throttle x rpm with lag; the whistle loop
 ## plays at a pitch and level that follow boost, so spool and release are heard as a sweep; the blow-off needs boost to vent.
 const TURBO_UP := 2.2  ## 1/s boost build rate (about 0.45 s to 63 %)
@@ -34,32 +51,87 @@ const BOV_MIN_BOOST := 0.3
 const OVERRUN_RATE: Array[float] = [2.0, 1.2, 5.0, 2.5]
 const OVERRUN_FADE := 1.4
 const OVERRUN_MAX_AGE := 3.5
-const CLUNK_DB := -9.0  ## gearbox engagement thud on every upshift, scaled by throttle; downshifts are softer
-const ROAD_GAIN := 0.5  ## tyre/asphalt roll noise at speed; wind carries the top speeds
-const SCRUB_GAIN := 0.45  ## the grit of a sliding tyre (drift range), under the squeal
+const OVERRUN_MAX_POPS := 4  ## per lift; feathering the throttle must not turn the pipe into a machine gun (2026-12-14)
+const OVERRUN_COOLDOWN := 5.0  ## seconds between two lifts that pop
+const CLUNK_DB := -8.0  ## gearbox engagement thud on every upshift, scaled by throttle; downshifts are softer
+const AIR_GAIN := 0.09  ## air rush at 200 km/h and up
+const ROAD_GAIN := 0.36  ## tyre/asphalt roll noise at 260 km/h; it keeps growing past 120 (2026-12-14: it was flat from 140 on)
+const SCRUB_GAIN := 0.24  ## the grit of a sliding tyre (drift range), under the squeal
 const LAYER_DB := -2.0
 const LAYER_GAIN := 0.8  ## linear, same level as LAYER_DB for the layered voices
-const OPPONENT_DB := -10.0
+const OPPONENT_DB := -6.0  ## -10 until 2026-12-14: a rival two car lengths away sat 14 dB under the player's own engine
 const RIVAL_MID_FLOOR := 0.5  ## rival level floor (-6 dB): the mid weight is zero at redline
 const HEAVY_HIT_IMPULSE := 6000.0
 const MIN_HIT_IMPULSE := 700.0
 const LOAD_TILT_ON := 1.15  ## on-load voices louder, off-load quieter, so lifting off is audible as a change of timbre
-const LOAD_TILT_OFF := 0.75
+const LOAD_TILT_OFF := 0.6
 ## Every one-shot this script plays; RaceScene loads them before the race so the first nitro, shift or hit does not read a
 ## WAV on the main thread mid-race (docs/release/STARTUP_HITCH_AUDIT_2026-12-08.md, 2c).
-const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"impact_heavy", &"impact_light"]
-const SHIFT_POP_DB := -11.0  ## small pop on every hard upshift, under the engine
+const ONE_SHOTS: Array[StringName] = [&"nitro_ignite", &"blowoff", &"turbo_whoosh", &"shift_clunk", &"shift_crack",
+	&"impact_heavy", &"impact_light", &"backfire_1", &"backfire_2", &"backfire_3"]
+const SHIFT_CRACK_DB := -1.0  ## dry exhaust crack on a hard upshift at high revs (throttle and rpm above the limits below)
+const SHIFT_CRACK_THROTTLE := 0.7
+const SHIFT_CRACK_RPM := 0.6
+## Nitro as an event: the ignite one-shot (intake hiss, then the burst) and a roar that opens over the engine, settles a
+## little and goes out softly. NITRO_HISS is the hiss at the head of nitro_ignite.wav: the roar starts behind it.
+const NITRO_HISS := 0.03  ## 0.12 until 2026-12-15: the punch came 120 ms and the full roar 220 ms after the tap
+const NITRO_RAMP := 30.0  ## 1/s, roar gain ramp up (14 until 2026-12-15)
+const NITRO_IGNITE_SKIP := 0.08  ## seconds of the quiet intake hiss at the head of nitro_ignite.wav that are not played
+const NITRO_SURGE_S := 0.35  ## the engine surges for this long after the ignition
+const NITRO_SURGE_RPM := 0.03  ## extra rpm_norm at the ignition, falling to 0
+const NITRO_SURGE_LEVEL := 0.10  ## extra engine level at the ignition, falling to 0
+const NITRO_BURN_RPM := 0.015  ## extra rpm_norm while the nitro burns
+const NITRO_BURN_LEVEL := 0.05
+const NITRO_GAIN := 0.52  ## 0.45 until 2026-12-15 (the roar was 3.4 dB over the engine in the last mix, the target is 4 and over the whole burn); steady roar; 0.9 sat 13 dB over the engine (measured); 0.37 until 2026-12-14: on a phone speaker it sat under the engine
+## Haptics while the nitro burns (2026-12-14, there was one 30 ms tick): a firm hit at the start, then a soft pulse every NITRO_RUMBLE_S.
+const NITRO_RUMBLE_S := 0.3
+const NITRO_RUMBLE_MS := 60
+const NITRO_RUMBLE_AMP := 0.3
+const NITRO_PUNCH := 0.5  ## extra share at the ignition, gone after about a second
+## The engine steps back under a hit, so a light contact is heard at full throttle: linear gain at the hit, then recovery.
+const HIT_DUCK := 0.5
+const HIT_HOLD := 0.10
+const HIT_RECOVER := 3.0  ## 1/s
+const SCRAPE_GAP := 0.5  ## hits closer together than this are one scrape along a wall: only its first hit, or a much heavier one, steps the engine and the music back
+## Contact classes (2026-12-15), by the normal closing speed ArcadeCar reports in last_hit_speed_ms: a touch (paint rub, kerb kiss)
+## is a quiet high tick with no engine duck and no music dip; a hit is the old impact; a crash adds the heavy sample, a low tail and the dip.
+const TOUCH_MAX_MS := 2.0
+const CRASH_MIN_MS := 8.0
+const GROUND_QUIET_MS := 3.0  ## landings and kerb contacts under this make no sound at all
+const TOUCH_DB_LOW := -14.0
+const TOUCH_DB_HIGH := -9.0
+const TOUCH_FADE_S := 0.08  ## fade-in of a touch sound, so a kiss does not click
+const TOUCH_FADE_DB := 24.0  ## the touch starts this far under its level
+const CRASH_TAIL_DELAY := 0.04
+const CRASH_TAIL_DB := -6.0
+const CRASH_TAIL_PITCH := 0.7
+## The scrape loop follows a wall contact: level from SCRAPE_FROM_KMH up, quick attack, release that ends about 80 ms after the wall.
+const SCRAPE_FROM_KMH := 25.0
+const SCRAPE_SPAN_KMH := 120.0
+const SCRAPE_MAX := 0.55
+const SCRAPE_ATTACK := 40.0  ## 1/s
+const SCRAPE_RELEASE := 12.0  ## 1/s
+const SCRAPE_LOUD := 0.15  ## above this level the loop is the scrape and the wall's light impact taps are skipped
 const PEAK_DECAY := 2.5  ## 1/s, throttle peak memory: the blow-off fires on a lift from a recent peak, even when the input eases off over a few frames
 const HIT_COOLDOWN := 0.07  ## seconds between impact one-shots, so one crash is not 10 stacked voices
 const AUDIBLE_FLOOR := 0.0001  ## band weight below this counts as silent
 const STEAL_GAIN := 0.1  ## a silent band's slot may be taken by a new band once its voices are below this (-20 dB)
 const VOICE_FADE := 40.0  ## 1/s, layered voice gain smoothing (about 25 ms time constant)
-const RPM_SMOOTH_RATE := 24.0  ## 1/s, rpm follow rate: the pitch lags the car by about 1/rate
+const RPM_SMOOTH_RATE := 60.0  ## 1/s, rpm follow rate: the pitch lags the car by about 1/rate (the car smooths its own rpm too, ArcadeCar.RPM_DISP_RATE); 40 until 2026-12-15
 
 @export var is_player: bool = true
 @export_range(0.0, 1.0) var wetness: float = 0.0  ## set by the weather system; scales tyre hiss on wet road
 @export var layered_engine: bool = true  ## player only: false keeps the old single-loop engine
-var scrape_level: float = 0.0  ## 0..1, set by whoever knows about wall contact
+var scrape_level: float = 0.0  ## 0..1, follows the car's wall contact and speed (update_audio)
+var last_contact_class: StringName = &""  ## &"touch", &"hit" or &"crash": the class of the last contact sound
+var last_contact_db: float = -80.0  ## its level (a touch ends there after its fade-in)
+var _hit_frame: int = -1
+var _fade_p: AudioStreamPlayer3D
+var _fade_stream: AudioStream
+var _fade_t: float = 0.0
+var _fade_db: float = 0.0
+var _tail_t: float = -1.0
+var _tail_db: float = 0.0
 
 var car: ArcadeCar
 var enabled: bool = true
@@ -78,6 +150,7 @@ var hiss: AudioStreamPlayer3D
 var nitro: AudioStreamPlayer3D
 var scrape: AudioStreamPlayer3D
 var wind: AudioStreamPlayer3D  ## air rush at speed, player only
+var air: AudioStreamPlayer3D  ## broadband air rush (generated loop) that a phone speaker plays, under the wind, player only
 var whistle: AudioStreamPlayer3D  ## turbo whistle, played by boost on turbo cars, player only
 var roll: AudioStreamPlayer3D  ## tyre and asphalt roll noise by speed, player only
 var scrub: AudioStreamPlayer3D  ## sliding-tyre grit by slip, player only
@@ -100,6 +173,15 @@ var _last_gear: int = 1
 var _last_throttle: float = 0.0
 var _nitro_prev: bool = false
 var _nitro_gain: float = 0.0
+var _nitro_age: float = 0.0  ## seconds since the nitro opened
+var _nitro_boost: float = 0.0  ## extra engine level while the nitro burns
+var _rumble_t: float = 0.0  ## seconds to the next nitro pulse under the thumb
+var _hit_duck: float = 1.0  ## engine gain under a hit
+var _hit_hold: float = 0.0
+var _since_hit: float = SCRAPE_GAP
+var _scrape_peak: float = 0.0  ## the heaviest hit of the current scrape
+var _overrun_cool: float = 0.0
+var _overrun_left: int = 0
 var _squeal_gain: float = 0.0
 var _shift_gain: float = 1.0
 var _first: bool = true
@@ -107,6 +189,7 @@ var _turbo_armed: bool = true  ## armed again only after the throttle is release
 var _turbo_wait: float = 0.0  ## brief launch window while the engine reaches boost
 var _cool_turbo: float = 0.0
 var _cool_bov: float = 0.0
+var _cool_nitro_shot: float = 0.0  ## repeated nitro taps must not machine-gun the ignite / cut-off one-shots
 var _thr_peak: float = 0.0
 var _shift_pop_t: float = -1.0  ## time until the upshift pop, -1 none
 var _clunk_t: float = -1.0  ## time until the gear clunk, -1 none
@@ -116,6 +199,8 @@ var _lift_age: float = -1.0  ## seconds since a lift from power, -1 while on pow
 var _on_power: bool = false
 var _slip_max: float = 0.0
 var _scrub_gain: float = 0.0
+var on_setts: bool = false
+var _sett_mix: float = 0.0
 var _road_roll_gain: float = 0.0
 var _wet_hiss_gain: float = 0.0
 var _hit_cool: float = 0.0
@@ -139,10 +224,18 @@ func _ready() -> void:
 func bind(c: ArcadeCar) -> void:
 	if car != null and car.hit.is_connected(_on_car_hit):
 		car.hit.disconnect(_on_car_hit)
+	if car != null and car.touch.is_connected(_on_car_touch):
+		car.touch.disconnect(_on_car_touch)
 	car = c
 	_first = true
 	if car != null and is_player:
 		car.hit.connect(_on_car_hit)
+		car.touch.connect(_on_car_touch)
+
+
+## Level of the player's engine by rpm_norm: ENGINE_LEVEL_IDLE at idle, 1.0 from rpm_norm 0.7.
+static func engine_level(rpm: float) -> float:
+	return lerpf(ENGINE_LEVEL_IDLE, 1.0, smoothstep(0.0, 0.7, rpm))
 
 
 ## Normalised crossfade weights (x low, y mid, z high) for an rpm 0..1; sum of squares = 1.
@@ -161,6 +254,15 @@ static func layer_gains(rpm: float) -> Vector3:
 static func layer_pitches(rpm: float) -> Vector3:
 	var r: float = clampf(rpm, 0.0, 1.0)
 	return Vector3(lerpf(0.72, 1.45, r), lerpf(0.62, 1.6, r), lerpf(0.72, 1.7, r))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		# Let the mixer retire active loops during MusicPlayer's shutdown frames.
+		enabled = false
+		for voice: AudioStreamPlayer3D in _all_players():
+			voice.stop()
+			voice.stream = null
 
 
 func set_enabled(on: bool) -> void:
@@ -190,14 +292,19 @@ func _build() -> void:
 		tyre = TyreAudio.new()
 		tyre.setup(AudioLib.get_stream(&"tyre_squeal_loop"), _make_player.bind(true))
 		nitro = _loop_player(&"nitro_loop", -80.0, true)
+		nitro.attenuation_filter_db = 0.0  # Godot muffles a 3D voice above 5 kHz by how far it plays under 0 dB: 12 to 18 dB of hiss
 		scrape = _loop_player(&"scrape_loop", -80.0, true)
 		wind = _loop_player(&"wind_loop", -80.0, true)
+		air = _loop_player(&"air_loop", -80.0, true)
+		air.attenuation_filter_db = 0.0
 		whistle = _loop_player(&"turbo_whistle_loop", -80.0, true)
 		roll = _loop_player(&"road_noise_loop", -80.0, true)
 		scrub = _loop_player(&"tyre_scrub_loop", -80.0, true)
+		scrub.attenuation_filter_db = 0.0  # like the tyre voices: the grit keeps its top
 		for i: int in 4:
 			var p := _make_player(true)
 			p.max_polyphony = 2
+			p.attenuation_filter_db = 0.0  # hits, pops and hisses keep their top, like the nitro
 			_shots.append(p)
 	# Engine layers on the Engine bus (its own volume slider in Settings) when it exists.
 	if AudioServer.get_bus_index(&"Engine") >= 0:
@@ -205,7 +312,7 @@ func _build() -> void:
 			p.bus = &"Engine"
 	if whistle != null and AudioServer.get_bus_index(&"Engine") >= 0:
 		whistle.bus = &"Engine"
-	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind, whistle, roll, scrub]:
+	for p: AudioStreamPlayer3D in [low, mid, high, squeal, hiss, nitro, scrape, wind, air, whistle, roll, scrub]:
 		if p != null and p.stream != null and p.is_inside_tree():
 			p.play()
 
@@ -221,7 +328,7 @@ func _engine_players() -> Array[AudioStreamPlayer3D]:
 
 func _all_players() -> Array[AudioStreamPlayer3D]:
 	var out: Array[AudioStreamPlayer3D] = []
-	for p: AudioStreamPlayer3D in [low, mid, mid2, high, squeal, hiss, nitro, scrape, wind, whistle, roll, scrub]:
+	for p: AudioStreamPlayer3D in [low, mid, mid2, high, squeal, hiss, nitro, scrape, wind, air, whistle, roll, scrub]:
 		if p != null:
 			out.append(p)
 	out.append_array(_lv)
@@ -314,11 +421,10 @@ func update_audio(delta: float) -> void:
 		if is_player:
 			_clunk_t = SHIFT_CUT_TIME  # the gear engages as the cut ends: a thud, harder on power
 			_clunk_db = CLUNK_DB + lerpf(-6.0, 0.0, clampf(thr, 0.0, 1.0))
-		if is_player and thr > 0.5 and car.rpm_norm > 0.4:
-			_shift_pop_t = SHIFT_CUT_TIME  ## pop as the cut ends, as the next gear catches
-			Settings.buzz(10, 0.25)  ## faint tick under the thumb: the gear catching
-			if thr > 0.7 and car.rpm_norm > 0.55 and _rng.randf() < 0.35:
-				_pops.append(_rng.randf_range(0.04, 0.12))
+		if is_player and thr > 0.5 and rpm_smooth > 0.4:  # rpm_smooth still holds the revs of the gear just left
+			Settings.buzz(18, 0.4)  ## tick under the thumb: the gear catching (10 ms at 0.25 until 2026-12-14, not felt)
+			if thr > SHIFT_CRACK_THROTTLE and rpm_smooth > SHIFT_CRACK_RPM:
+				_shift_pop_t = SHIFT_CUT_TIME * 0.5  ## in the middle of the cut, where the engine leaves room for it
 	elif gear_now < _last_gear and gear_now >= 1 and is_player and car.speed_kmh > DOWNSHIFT_MIN_KMH:
 		blip_timer = DOWNSHIFT_BLIP_TIME
 		_clunk_t = DOWNSHIFT_BLIP_TIME
@@ -328,7 +434,12 @@ func update_audio(delta: float) -> void:
 	_last_gear = gear_now
 	blip_timer = maxf(0.0, blip_timer - delta)
 	_hit_cool = maxf(0.0, _hit_cool - delta)
+	_update_contact_voices(delta)
 	shift_timer = maxf(0.0, shift_timer - delta)
+	_hit_hold = maxf(0.0, _hit_hold - delta)
+	_since_hit += delta
+	if _hit_hold <= 0.0:
+		_hit_duck = move_toward(_hit_duck, 1.0, HIT_RECOVER * delta)
 	_cut_t = maxf(0.0, _cut_t - delta)
 
 	var rpm_t: float = car.rpm_norm
@@ -336,6 +447,14 @@ func update_audio(delta: float) -> void:
 		rpm_t = maxf(0.0, rpm_t - SHIFT_RPM_DIP)
 	elif blip_timer > 0.0:
 		rpm_t = minf(1.0, rpm_t + DOWNSHIFT_RPM_KICK)
+	# Rivals share the engine envelope but never run the player's nitro effects.
+	if car.nitro_active and not _nitro_prev:
+		_nitro_age = 0.0
+	var surge: float = clampf(1.0 - _nitro_age / NITRO_SURGE_S, 0.0, 1.0) if car.nitro_active else 0.0
+	if car.nitro_active:  # the engine climbs under the nitro, most at the ignition
+		rpm_t = minf(1.0, rpm_t + NITRO_BURN_RPM + NITRO_SURGE_RPM * surge)
+	_nitro_boost = (NITRO_BURN_LEVEL + NITRO_SURGE_LEVEL * surge) if car.nitro_active else 0.0
+	_nitro_age += delta
 	if _first:
 		rpm_smooth = rpm_t
 		_last_throttle = thr
@@ -343,7 +462,7 @@ func update_audio(delta: float) -> void:
 		_turbo_wait = 0.0
 		_nitro_prev = car.nitro_active
 		_first = false
-	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 24/s: about 42 ms lag, was 71 ms at 14/s
+	rpm_smooth = lerpf(rpm_smooth, rpm_t, 1.0 - exp(-RPM_SMOOTH_RATE * delta))  ## 40/s: about 25 ms lag, was 42 ms at 24/s
 	_shift_gain = move_toward(_shift_gain, 0.55 if shift_timer > 0.0 else 1.0, 7.0 * delta)
 
 	if layered:
@@ -360,8 +479,12 @@ func update_audio(delta: float) -> void:
 		_update_road(delta)
 		_update_hiss(delta)
 		_update_wind()
+		var want: float = clampf((car.speed_kmh - SCRAPE_FROM_KMH) / SCRAPE_SPAN_KMH, 0.0, 1.0) * SCRAPE_MAX if car.wall_contact_s() > 0.0 else 0.0
+		scrape_level = move_toward(scrape_level, want, (SCRAPE_ATTACK if want > scrape_level else SCRAPE_RELEASE) * delta)
 		var sc: float = clampf(scrape_level, 0.0, 1.0)
+		scrape.pitch_scale = lerpf(0.85, 1.25, clampf(car.speed_kmh / 250.0, 0.0, 1.0))
 		_set_loop(scrape, _db(sc * 0.8) if sc > 0.01 else -80.0)
+	_nitro_prev = car.nitro_active
 	_last_throttle = thr
 
 
@@ -385,10 +508,18 @@ func _update_layers(thr: float, delta: float) -> void:
 	var bounce_t: float = 1.0
 	if car.rpm_norm >= LIMITER_RPM_NORM and thr > 0.5:
 		bounce_t = 1.0 - LIMITER_DEPTH * (0.5 - 0.5 * cos(TAU * LIMITER_HZ * _limit_t))
+	elif thr > 0.5 and sp != null and car.rpm_norm >= FLUTTER_RPM_NORM and car.gear >= sp.gear_count and car.speed_kmh > FLUTTER_SPEED * sp.top_speed_kmh:
+		bounce_t = 1.0 - FLUTTER_DEPTH * (0.5 - 0.5 * cos(TAU * LIMITER_HZ * _limit_t))
 	_bounce = lerpf(_bounce, bounce_t, 1.0 - exp(-200.0 * delta))  ## fast enough to keep the 16 Hz bounce in its shape
 
-	var w: PackedFloat32Array = EngineLayers.band_weights(_rpm_abs, _thr_eff)
+	var trim: float = EngineLayers.trim_for_spec(sp)  # this car's own note: heavier lower, lighter higher, inside the family
+	var rpm_snd: float = _rpm_abs * trim
+	var w: PackedFloat32Array = EngineLayers.band_weights(rpm_snd, _thr_eff)
 	_assign_slots(w)
+	var level: float = engine_level(rpm_smooth) * (1.0 + _nitro_boost)
+	if is_player:
+		var launch_span: float = clampf((LAUNCH_END_KMH - car.speed_kmh) / (LAUNCH_END_KMH - LAUNCH_FULL_KMH), 0.0, 1.0)
+		level *= 1.0 + LAUNCH_BOOST * clampf(thr, 0.0, 1.0) * launch_span * clampf(car.speed_kmh / LAUNCH_ONSET_KMH, 0.0, 1.0)
 	var k: float = 1.0 - exp(-VOICE_FADE * delta)
 	for s: int in 2:
 		var b: int = _slot_band[s]
@@ -396,8 +527,8 @@ func _update_layers(thr: float, delta: float) -> void:
 			var v: int = s * 2 + l
 			var target: float = 0.0
 			if b >= 0:
-				target = w[b * 2 + l] * (LOAD_TILT_ON if l == 1 else LOAD_TILT_OFF) * EngineLayers.loop_norm(eng, b, l) * LAYER_GAIN * _duck * _bounce * _shift_gain
-				_vpitch[v] = EngineLayers.band_pitch(_rpm_abs, b)
+				target = w[b * 2 + l] * (LOAD_TILT_ON if l == 1 else LOAD_TILT_OFF) * EngineLayers.loop_norm(eng, b, l) * LAYER_GAIN * _duck * _bounce * _shift_gain * _hit_duck * level
+				_vpitch[v] = EngineLayers.band_pitch(rpm_snd, b)
 				_lv[v].pitch_scale = _vpitch[v]
 			_vgain[v] = lerpf(_vgain[v], target, k)
 			_lv[v].volume_db = _db(_vgain[v])
@@ -552,23 +683,40 @@ func _update_hiss(delta: float) -> void:
 	_set_loop(hiss, _db(_wet_hiss_gain * 0.6) if _wet_hiss_gain > 0.01 else -80.0)
 
 
-## Air rush: silent below ~90 km/h, full at the top speeds; a little higher in pitch with speed.
+## Air rush from city speeds (2026-12-15): the old curve was silent below 90 km/h and -25 dB at 100. The wind file is a low
+## drone, so a generated broadband air loop rides under it; the top of the curve (200 km/h and up) is where it was.
 func _update_wind() -> void:
-	var lvl: float = smoothstep(75.0, 250.0, car.speed_kmh) * (1.0 if car.is_grounded else 0.5)
-	wind.pitch_scale = 0.85 + 0.3 * clampf(car.speed_kmh / 250.0, 0.0, 1.0)
-	_set_loop(wind, _db(lvl * 1.2) if lvl > 0.01 else -80.0)  # up from 0.85 with the louder engine, so speed still adds air
+	var kmh: float = car.speed_kmh
+	var g: float = 1.0 if car.is_grounded else 0.5
+	var lvl: float = pow(smoothstep(35.0, 260.0, kmh), 1.0) * g
+	wind.pitch_scale = 0.95 + 0.15 * clampf(kmh / 250.0, 0.0, 1.0)  # 0.85..1.15 until 2026-12-15: it read as a tone
+	_set_loop(wind, _db(lvl * 0.95) if lvl > 0.01 else -80.0)
+	var air_l: float = AIR_GAIN * smoothstep(20.0, 200.0, kmh) * g
+	air.pitch_scale = 0.9 + 0.2 * clampf(kmh / 250.0, 0.0, 1.0)
+	_set_loop(air, _db(air_l) if air_l > 0.005 else -80.0)
 
 
 func _update_nitro(delta: float) -> void:
 	var on: bool = car.nitro_active
+	_cool_nitro_shot = maxf(0.0, _cool_nitro_shot - delta)
 	if on and not _nitro_prev:
-		_one_shot(&"nitro_ignite", -4.0, 1.0)
-	if _nitro_prev and not on:
-		_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
-	_nitro_prev = on
-	_nitro_gain = move_toward(_nitro_gain, 1.0 if on else 0.0, (7.0 if on else 4.0) * delta)
+		_rumble_t = NITRO_RUMBLE_S
+	_rumble_t -= delta
+	if on and _rumble_t <= 0.0:
+		Settings.buzz(NITRO_RUMBLE_MS, NITRO_RUMBLE_AMP)
+		_rumble_t = NITRO_RUMBLE_S
+	if on != _nitro_prev and _cool_nitro_shot <= 0.0:
+		if on:
+			_one_shot(&"nitro_ignite", -3.0, 1.0, NITRO_IGNITE_SKIP)
+			_one_shot(&"turbo_whoosh", -17.0, 0.85)  # a broadband push that a phone speaker plays, for every car
+			MusicPlayer.dip(-3.5, 0.15)
+		else:
+			_one_shot(&"blowoff", -6.0, 0.8)  ## nitro cut-off hiss
+		_cool_nitro_shot = 0.3
+	_nitro_gain = move_toward(_nitro_gain, 1.0 if on and _nitro_age >= NITRO_HISS else 0.0, (NITRO_RAMP if on else 2.2) * delta)
 	nitro.pitch_scale = 0.9 + 0.25 * clampf(car.speed_kmh / 300.0, 0.0, 1.0)
-	_set_loop(nitro, _db(_nitro_gain * 0.75) if _nitro_gain > 0.005 else -80.0)  # 0.9 sat 13 dB over the engine (measured)
+	var punch: float = 1.0 + NITRO_PUNCH * exp(-_nitro_age / 0.45)
+	_set_loop(nitro, _db(_nitro_gain * _nitro_gain * NITRO_GAIN * punch) if _nitro_gain > 0.005 else -80.0)
 
 
 func _update_turbo(thr: float, delta: float) -> void:
@@ -603,7 +751,7 @@ func _update_turbo(thr: float, delta: float) -> void:
 	if _shift_pop_t >= 0.0:
 		_shift_pop_t -= delta
 		if _shift_pop_t < 0.0:
-			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), SHIFT_POP_DB, _rng.randf_range(1.15, 1.35))
+			_one_shot(&"shift_crack", SHIFT_CRACK_DB, _rng.randf_range(0.92, 1.08))
 			_shift_pop_t = -1.0
 	if _clunk_t >= 0.0:
 		_clunk_t -= delta
@@ -614,7 +762,7 @@ func _update_turbo(thr: float, delta: float) -> void:
 	while i >= 0:
 		_pops[i] -= delta
 		if _pops[i] <= 0.0:
-			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), _rng.randf_range(-13.0, -8.0), _rng.randf_range(0.9, 1.1))
+			_one_shot(StringName("backfire_%d" % _rng.randi_range(1, 3)), _rng.randf_range(-12.0, -7.0), _rng.randf_range(0.9, 1.1))
 			_pops.remove_at(i)
 		i -= 1
 
@@ -642,12 +790,17 @@ func _update_boost(thr: float, delta: float) -> void:
 
 ## Overrun crackle: for a couple of seconds after a lift from power at rpm the pipe pops at random, the V8 most.
 func _update_overrun(thr: float, delta: float) -> void:
+	_overrun_cool = maxf(0.0, _overrun_cool - delta)
 	if thr > 0.6:
 		_on_power = true
 		_lift_age = -1.0
 	elif _on_power and thr < 0.12:
 		_on_power = false
 		_lift_age = 0.0  # just lifted
+		_overrun_left = 0
+		if _overrun_cool <= 0.0 and car.rpm_norm >= 0.45:
+			_overrun_left = OVERRUN_MAX_POPS
+			_overrun_cool = OVERRUN_COOLDOWN
 	elif _lift_age >= 0.0:
 		if thr > 0.25:
 			_lift_age = -1.0
@@ -655,21 +808,23 @@ func _update_overrun(thr: float, delta: float) -> void:
 			_lift_age += delta
 			if _lift_age > OVERRUN_MAX_AGE:
 				_lift_age = -1.0
-	if _lift_age < 0.0 or car.rpm_norm < 0.45 or car.speed_kmh < 30.0:
+	if _lift_age < 0.0 or _overrun_left <= 0 or car.rpm_norm < 0.45 or car.speed_kmh < 30.0:
 		return
 	var rate: float = OVERRUN_RATE[clampi(engine_index, 0, 3)] * exp(-_lift_age / OVERRUN_FADE) * lerpf(0.5, 1.0, clampf(car.rpm_norm, 0.0, 1.0))
-	if _pops.size() < 4 and _rng.randf() < rate * delta:
-		_pops.append(_rng.randf_range(0.0, 0.05))
+	if _pops.is_empty() and _rng.randf() < rate * delta:
+		_pops.append(_rng.randf_range(0.02, 0.10))
+		_overrun_left -= 1
 
 
 ## Tyre and asphalt roll noise by speed (fades as the tyres let go), and the grit of a slide on top of the squeal.
 func _update_road(delta: float) -> void:
 	var g: float = 1.0 if car.is_grounded else 0.0
 	var spd: float = car.speed_kmh
-	var roll_l: float = smoothstep(6.0, 140.0, spd) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
+	var roll_l: float = (0.55 * smoothstep(6.0, 110.0, spd) + 0.45 * smoothstep(90.0, 260.0, spd)) * g * (1.0 - 0.6 * smoothstep(0.4, 0.9, _slip_max))
 	_road_roll_gain = move_toward(_road_roll_gain, roll_l, 6.0 * delta)
-	roll.pitch_scale = 0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)
-	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN) if _road_roll_gain > 0.01 else -80.0)
+	_sett_mix = move_toward(_sett_mix, 1.0 if on_setts else 0.0, delta * 5.0)
+	roll.pitch_scale = (0.7 + 0.7 * clampf(spd / 250.0, 0.0, 1.0)) * (1.0 - 0.18 * _sett_mix)
+	_set_loop(roll, _db(_road_roll_gain * ROAD_GAIN * (1.0 + 0.38 * _sett_mix)) if _road_roll_gain > 0.01 else -80.0)
 	var sc: float = smoothstep(0.55, 1.0, _slip_max) * smoothstep(10.0, 50.0, spd) * g
 	_scrub_gain = move_toward(_scrub_gain, sc, (5.0 if sc > _scrub_gain else 3.0) * delta)
 	scrub.pitch_scale = 0.85 + 0.25 * _slip_max
@@ -685,32 +840,100 @@ func _set_loop(p: AudioStreamPlayer3D, db: float) -> void:
 		p.stop()
 
 
-func _one_shot(id: StringName, db: float, pitch: float) -> void:
+func _one_shot(id: StringName, db: float, pitch: float, from: float = 0.0) -> AudioStreamPlayer3D:
 	if _shots.is_empty() or not is_inside_tree():
-		return
+		return null
 	var s := AudioLib.get_stream(id)
 	if s == null:
-		return
+		return null
 	var p: AudioStreamPlayer3D = _shots[_shot_next]
 	_shot_next = (_shot_next + 1) % _shots.size()
 	p.stream = s
 	p.volume_db = db
 	p.pitch_scale = pitch
-	p.play()
+	p.play(from)
+	return p
 
 
 func _on_car_hit(impulse: float, _world_pos: Vector3) -> void:
+	_hit_frame = Engine.get_physics_frames()  # the touch signal of this tick is then not a second sound
 	if impulse < MIN_HIT_IMPULSE or (_hit_cool > 0.0 and impulse < _last_hit_impulse * 2.0):
 		return  # inside the cooldown only a clearly heavier hit (the wall after a scrape) plays
 	_hit_cool = HIT_COOLDOWN
+	if _since_hit >= SCRAPE_GAP:
+		_scrape_peak = 0.0
+	var fresh: bool = impulse >= _scrape_peak * 2.0
+	_scrape_peak = maxf(_scrape_peak, impulse)
+	_since_hit = 0.0
 	_last_hit_impulse = impulse
+	var kind: StringName = car.last_hit_kind
+	var speed: float = car.last_hit_speed_ms
+	if kind == &"":  # a car that did not classify the contact: read it as a wall hit of this impulse
+		kind = ArcadeCar.KIND_WALL
+		speed = impulse / car.mass
+	if kind == ArcadeCar.KIND_GROUND and speed < GROUND_QUIET_MS:
+		return
+	if kind == ArcadeCar.KIND_WALL and not fresh and scrape_level > SCRAPE_LOUD and impulse < HEAVY_HIT_IMPULSE:
+		return  # the scrape loop is the sound of a grind: no tap train on top of it
+	if speed < TOUCH_MAX_MS:
+		_touch_sound(speed)
+		return
 	# Level and pitch follow the impulse: a scrape tap is high and thin, a wall hit low and loud, and a heavy
 	# one adds the light impact underneath for the crunch.
 	var f: float = clampf(impulse / 20000.0, 0.0, 1.0)
-	var db: float = lerpf(-12.0, -1.0, sqrt(f))  # floor up from -14: a light tap sat 8 dB under the engine (measured)
+	var db: float = lerpf(-5.0, 1.0, sqrt(f))  # 2026-12-14: from -12..-1: a light contact sat 3 dB under a full-throttle engine (measured)
+	if fresh:
+		_hit_duck = minf(_hit_duck, lerpf(HIT_DUCK + 0.2, HIT_DUCK, sqrt(f)))
+		_hit_hold = HIT_HOLD
+		MusicPlayer.dip(-3.5, 0.12)
 	var pitch: float = lerpf(1.2, 0.8, f) * _rng.randf_range(0.95, 1.05)
-	if impulse >= HEAVY_HIT_IMPULSE:
+	last_contact_db = db
+	if speed >= CRASH_MIN_MS:
+		last_contact_class = &"crash"
+		_one_shot(&"impact_heavy", db, pitch)
+		_one_shot(&"impact_light", db - 5.0, pitch * 0.9)
+		_tail_t = CRASH_TAIL_DELAY
+		_tail_db = db + CRASH_TAIL_DB
+	elif impulse >= HEAVY_HIT_IMPULSE:
+		last_contact_class = &"hit"
 		_one_shot(&"impact_heavy", db, pitch)
 		_one_shot(&"impact_light", db - 5.0, pitch * 0.9)
 	else:
+		last_contact_class = &"hit"
 		_one_shot(&"impact_light", db, pitch)
+
+
+## Paint rubs and kerb kisses (car.touch under hit_min_impulse): a quiet impact only, no duck, no dip.
+func _on_car_touch(kind: StringName, speed_ms: float, _world_pos: Vector3) -> void:
+	if kind == ArcadeCar.KIND_GROUND or speed_ms >= TOUCH_MAX_MS or _hit_frame == Engine.get_physics_frames():
+		return
+	if kind == ArcadeCar.KIND_WALL and scrape_level > SCRAPE_LOUD:
+		return
+	_touch_sound(speed_ms)
+
+
+func _touch_sound(speed_ms: float) -> void:
+	var db: float = lerpf(TOUCH_DB_LOW, TOUCH_DB_HIGH, clampf(speed_ms / TOUCH_MAX_MS, 0.0, 1.0))
+	last_contact_class = &"touch"
+	last_contact_db = db
+	var p: AudioStreamPlayer3D = _one_shot(&"impact_light", db - TOUCH_FADE_DB, _rng.randf_range(1.1, 1.3))
+	if p != null:
+		_fade_p = p
+		_fade_stream = p.stream
+		_fade_t = 0.0
+		_fade_db = db
+
+
+## The fade-in of a touch and the delayed low tail of a crash.
+func _update_contact_voices(delta: float) -> void:
+	if _fade_p != null:
+		_fade_t += delta
+		var same: bool = _fade_p.stream == _fade_stream
+		if same:
+			_fade_p.volume_db = _fade_db - TOUCH_FADE_DB * maxf(0.0, 1.0 - _fade_t / TOUCH_FADE_S)
+		if not same or _fade_t >= TOUCH_FADE_S:
+			_fade_p = null
+	if _tail_t >= 0.0:
+		_tail_t -= delta
+		if _tail_t < 0.0:
+			_one_shot(&"impact_heavy", _tail_db, CRASH_TAIL_PITCH)

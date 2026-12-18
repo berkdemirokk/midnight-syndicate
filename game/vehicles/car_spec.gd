@@ -15,6 +15,10 @@ extends Resource
 @export var center_of_mass_height: float = 0.32  ## metres above ground at rest; sets the custom centre of mass
 @export var weight_front: float = 0.44  ## static front axle share (mid-engine); sets the centre of mass fore-aft
 @export var body_size: Vector3 = Vector3(1.86, 0.50, 4.30)  ## box collider, used when the node has no CollisionShape3D
+@export var nose_z_m: float = -2.25  ## z of the front-most body point in car space, measured on the model (the bumper camera sits just ahead of it)
+@export var bonnet_top_m: float = 0.52  ## height of the body 1 m ahead of the car centre, measured on the model (the hood camera sits just above it)
+@export var driver_eye: Vector3 = Vector3.ZERO  ## the driver's eye in car space, measured on the model's cabin (the "driver" camera view); zero = half a metre above the bonnet line
+@export var steer_wheel: Vector3 = Vector3.ZERO  ## centre of the steering wheel in the model's cabin, car space (Cockpit turns it); zero = the cabin has none
 @export var mount_height: float = -0.20  ## suspension mount height in car local Y (origin = box centre)
 
 @export_group("Suspension")
@@ -52,13 +56,13 @@ extends Resource
 @export var downshift_rpm_norm: float = 0.42
 @export var min_shift_gap_s: float = 0.4  ## no second shift sooner than this
 @export var brake_ramp_rate: float = 7.0  ## 1/s, how fast the brake pedal builds pressure (releases twice as fast)
-@export var gear_dip_s: float = 0.15  ## rpm dip after an upshift, seconds
-@export var gear_dip_mult: float = 0.6  ## rpm multiplier during the dip
+@export var gear_dip_s: float = 0.15  ## not used since 2026-12-14: the rpm falls by the real gear ratio (ArcadeCar); kept because the specs carry it
+@export var gear_dip_mult: float = 0.6  ## not used, as gear_dip_s
 @export var drag: float = 0.42  ## quadratic air drag coefficient (arcade lumped)
 @export var rolling_resistance: float = 180.0
 
 @export_group("Grip")
-@export var guard_scrub_coefficient: float = 0.0  ## tangential drag after sustained contact with the frictionless TrackGuard, as a share of the normal impulse; 0 = legacy (no scrub)
+@export var guard_scrub_coefficient: float = 1.0  ## tangential drag after sustained contact with the frictionless TrackGuard, as a share of the normal impulse; 0 = legacy (no scrub), the default until 2026-12-14: the wall was a free guide rail
 @export var grip_front: float = 1.5  ## peak lateral friction coefficient, arcade
 @export var grip_rear: float = 1.6
 @export var lateral_stiffness: float = 1.0  ## lateral grip saturates at this slip speed (m/s) when standing still

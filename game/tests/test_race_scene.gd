@@ -60,6 +60,9 @@ func test_countdown_runs_and_race_starts() -> void:
 	_race_started_count = 0
 	var scene: RaceScene = _make_scene(_cfg(true, 1, 3))
 	await frames(2)
+	# the default view, not the one the user's profile saved (user://camera_view.cfg "bumper" puts GO in HOOD)
+	scene.camera.view_store_path = "user://test_race_scene_camera_view.cfg"
+	scene.camera.apply_view(ChaseCamera.DEFAULT_VIEW)
 	scene.race.countdown_tick.connect(_on_tick)
 	scene.race.race_started.connect(_on_started)
 	await frames(GRID_WAIT_FRAMES)
@@ -99,6 +102,7 @@ func test_autopilot_completes_one_lap_with_results() -> void:
 
 func test_results_bound_the_wait_for_unfinished_rivals() -> void:
 	var race := RaceManager.new()
+	race.finish_wait_s = 5.0  # pins the wait-then-extrapolate rule, independent of the tuned default
 	var track := Track.new()
 	track.length = 1000.0
 	race._track = track
@@ -287,6 +291,7 @@ func test_car_fill_light_reaches_only_the_car_layer() -> void:
 	if fill != null:
 		check(fill.light_cull_mask == light_mask, "fill light mask %d, expected only the car layers %d" % [fill.light_cull_mask, light_mask])
 		check(not fill.shadow_enabled, "fill light must not cast shadows")
+		check(is_equal_approx(fill.omni_attenuation, 0.1 if scene.tod.is_night() else 1.0), "only night uses softer car light falloff")
 	var rim: DirectionalLight3D = scene.camera.get_node_or_null(RaceScene.RIM_LIGHT_NAME) as DirectionalLight3D
 	check(rim != null, "car rim light missing under the chase camera")
 	if rim != null:
@@ -317,6 +322,7 @@ func test_car_fill_light_reaches_only_the_car_layer() -> void:
 func test_finished_race_pays_table_rewards() -> void:
 	var prev_path: String = GameState.save_path
 	GameState.open_profile(SAVE_TEST_PATH)
+	GameState.reset_profile()  # An earlier autopilot win would trigger the three-star replay discount.
 	var scene: RaceScene = _make_scene(_cfg(true, 1, 3))
 	await frames(2)
 	var cash0: int = GameState.get_cash()
@@ -328,8 +334,7 @@ func test_finished_race_pays_table_rewards() -> void:
 	for id: Variant in (GameState.profile["goals"] as Dictionary)["done"]:
 		if not done0.has(id):
 			goal_cash += preload("res://core/goals.gd").reward(str(id))
-	# ... and career milestones (first win): paid once on that screen too. On a fresh profile (CI) both are paid here;
-	# a profile left by an earlier run has them already, so neither may be assumed.
+	# Career milestones (first win) also pay once on that screen.
 	for id: Variant in GameState.profile["milestones_paid"]:
 		if not paid0.has(id):
 			goal_cash += DistrictCatalog.milestone_cash(str(id))
@@ -433,7 +438,7 @@ func test_owned_player_upgrades_do_not_tune_rivals() -> void:
 	var scene: RaceScene = _make_scene(cfg)
 	await frames(2)
 	check(scene.player.spec != base_spec, "player has a private spec")
-	check(is_equal_approx(scene.player.spec.peak_torque_nm, base_torque * 1.10), "player receives purchased engine upgrade")
+	check(is_equal_approx(scene.player.spec.peak_torque_nm, base_torque * 1.12), "player receives purchased engine upgrade")
 	check(is_equal_approx(scene.player.spec.mass_kg, base_spec.mass_kg * 0.98), "player receives weight upgrade")
 	check(is_equal_approx(scene.cars[0].spec.peak_torque_nm, base_torque), "rival engine remains stock")
 	check(is_equal_approx(base_spec.peak_torque_nm, base_torque), "loaded resource remains stock")
@@ -458,4 +463,63 @@ func test_busted_race_cannot_be_paused() -> void:
 	scene._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(scene.pause_menu.is_paused_menu_open(), "focus out pauses a race that is not busted")
 	scene.pause_menu.resume()
+	await cleanup([scene])
+
+
+## The touch pads are a nested CanvasLayer: hiding the HUD does not hide them, so every results path (a finish and a
+## pursuit bust, which fires neither race signal) must switch them off through _set_results_up.
+func test_results_release_auto_throttle_then_retry_restores_driving() -> void:
+	var scene := _make_scene(_cfg(false, 1, 2))
+	await frames(2)
+	var driver := scene.player.get_node("PlayerDriver") as PlayerDriver
+	driver.touch_device = true
+	scene.player.set_frozen_for_grid(false)
+	scene.player.linear_velocity = -scene.player.global_basis.z * 22.0
+	await frames(3)
+	check(scene.player.input.throttle > 0.0, "precondition: phone auto throttle")
+	scene._set_results_up(true)
+	await frames(4)
+	check(scene.player.input.throttle == 0.0 and scene.player.input.brake > 0.0, "results must slow the car instead of driving into traffic")
+	scene.player.linear_velocity = Vector3.ZERO
+	await frames(4)
+	check(scene.player.input.throttle == 0.0 and scene.player.input.brake == 0.0, "a parked car must not engage reverse")
+	scene.retry()
+	await frames(3)
+	driver = scene.player.get_node("PlayerDriver") as PlayerDriver
+	driver.touch_device = true
+	scene.player.set_frozen_for_grid(false)
+	await frames(2)
+	check(scene.player.input.throttle > 0.0, "the next race needs a live driver")
+	await cleanup([scene])
+
+
+func test_touch_pads_hide_behind_busted_results() -> void:
+	var scene: RaceScene = _make_scene(_cfg(false, 1, 2))
+	await frames(2)
+	var touch: TouchControls = scene._touch as TouchControls
+	check(touch != null, "the race scene owns touch controls")
+	if touch != null:
+		touch.force_visible = true
+		touch.set_race_over(false)
+		check(touch.visible, "pads show during the race")
+		scene._pursuit_busted = true
+		scene._show_busted()
+		check(not touch.visible, "pads hide behind the busted results")
+		scene._set_results_up(false)
+		check(touch.visible, "pads return when the results close")
+	scene._pursuit_busted = false
+	await cleanup([scene])
+
+
+func test_showcase_grid_excludes_the_actual_player_model() -> void:
+	var cfg: RaceConfig = _cfg(true, 1, 3)
+	cfg.rival_mix = true
+	cfg.car_scene = CarCatalog.scene_path("kestrel_vanta")
+	cfg.car_spec_path = CarCatalog.spec_path("kestrel_vanta")
+	var scene: RaceScene = _make_scene(cfg)
+	await frames(2)
+	check(scene.cars.size() == 4, "full showcase grid")
+	for car: ArcadeCar in scene.cars:
+		if car != scene.player:
+			check(car.spec.display_name != scene.player.spec.display_name, "showcase rival repeats the player model and plate")
 	await cleanup([scene])

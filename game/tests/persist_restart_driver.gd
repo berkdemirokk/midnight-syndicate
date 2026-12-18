@@ -7,7 +7,7 @@ extends SceneTree
 ## user://save.json at startup, read only; nothing here writes to it.
 
 ## Loaded at runtime, not preloaded: the autoloads must exist before any script that uses them compiles.
-const CAR: String = "noctra_vela"
+const CAR: String = "arden_havoc"
 const EVENT: String = "ortakoy_night"
 const TIME_TRIAL: String = "midnight_time_trial"
 
@@ -67,7 +67,7 @@ func _setup(gs: Node) -> PackedStringArray:
 		fails.append("engine upgrades failed")
 	gs.record_result(EVENT, 61.0, 2)
 	gs.record_result(EVENT, 58.0, 1)
-	gs.record_result(TIME_TRIAL, 80.0, 1)
+	gs.record_result(TIME_TRIAL, 60.0, 1)
 	if not gs.select_car(CAR):
 		fails.append("select_car failed")
 	return fails

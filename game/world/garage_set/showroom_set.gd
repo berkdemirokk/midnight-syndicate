@@ -36,7 +36,7 @@ static var _soft_tex: GradientTexture2D = null
 
 
 ## Whole stage around a car at the origin: floor (60 m disc-like plane), mirror, probe, lights, panels, neon, backdrop.
-func build_studio(floor_size: float = 60.0) -> void:
+func build_studio(floor_size: float = 60.0, neutral: bool = false) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Floor"
 	var mesh := PlaneMesh.new()
@@ -51,8 +51,9 @@ func build_studio(floor_size: float = 60.0) -> void:
 	add_child(_probe())
 	_add_studio_lights()
 	_add_softboxes()
-	_add_backdrop_cards()
-	_add_neon()
+	if not neutral:
+		_add_backdrop_cards()
+		_add_neon()
 	contact_shadow = make_contact_shadow(0.006)
 	add_child(contact_shadow)
 
@@ -139,7 +140,7 @@ static func make_contact_shadow(lift: float) -> Node3D:
 	var root := Node3D.new()
 	root.name = "ContactShadow"
 	root.position = Vector3(0.0, lift, 0.0)
-	root.add_child(_shadow_quad(Vector2.ZERO, SHADOW_BODY, 0.8, 0))
+	root.add_child(_shadow_quad(Vector2.ZERO, SHADOW_BODY, 0.95, 0))
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			root.add_child(_shadow_quad(Vector2(sx * WHEEL_X, sz * WHEEL_Z), SHADOW_TYRE, 0.95, 1))

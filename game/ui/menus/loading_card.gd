@@ -6,6 +6,7 @@ extends Control
 ## which Router loads on a worker thread while the card is up (D1 2026-12-07 #16). Captured by
 ## devtools/scenarios/ui_loading_card.gd.
 
+const ART_DIR: String = "res://assets/ui/track_art/"  ## full-screen frames, 1600x900 (tools/track_art.py)
 const RULE_W: float = 220.0
 const TIP_PX: float = 22.0
 const TIP_W: float = 900.0
@@ -47,7 +48,7 @@ func _ready() -> void:
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.add_child(logo)
 	var bar := ColorRect.new()
-	bar.color = MSTheme.RED
+	bar.color = MSTheme.ACCENT
 	bar.custom_minimum_size = Vector2(RULE_W, 3.0)
 	bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -66,7 +67,7 @@ func _ready() -> void:
 	_track.visible = false
 	col.add_child(_track)
 	_fill = ColorRect.new()
-	_fill.color = MSTheme.RED
+	_fill.color = MSTheme.ACCENT
 	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_track.add_child(_fill)
 	var cap: Label = MSTheme.make_label(I18n.t("common.loading"), "tracked", MSTheme.px(14), MSTheme.STEEL)
@@ -122,7 +123,15 @@ static func event_name(params: Dictionary) -> String:
 	return I18n.t(key) if I18n.has_key(key) else ""
 
 
-## Key art (gap 10, 2026-12-07): the event's track frame (EventSelect.thumb_path, the tod_tracks captures) fills the
+## The full-screen picture of an event's district and hour: a frame of the current build (track_art.gd scenario), or its
+## career card where no larger one exists (the Barcelona pack).
+static func art_path(id: String) -> String:
+	var thumb: String = EventSelect.thumb_path(id) if not id.is_empty() else ""
+	var big: String = ART_DIR + thumb.get_file()
+	return big if not thumb.is_empty() and ResourceLoader.exists(big) else thumb
+
+
+## Key art (gap 10, 2026-12-07): the event's track frame (art_path) fills the
 ## screen behind the text, dimmed under a gradient so the words stay readable. Hidden when there is no event. bottom:
 ## the text sits at the bottom (race loading screen), so the shade is heaviest there; else it is heaviest at the edges.
 static func key_art(id: String, bottom: bool) -> Control:
@@ -163,7 +172,7 @@ static func key_art(id: String, bottom: bool) -> Control:
 
 
 static func _show_art(art: TextureRect, id: String) -> void:
-	var path: String = EventSelect.thumb_path(id) if not id.is_empty() else ""
+	var path: String = art_path(id)
 	art.texture = load(path) as Texture2D if not path.is_empty() else null
 	art.visible = art.texture != null
 

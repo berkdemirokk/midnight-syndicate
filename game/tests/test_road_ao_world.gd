@@ -66,6 +66,8 @@ func test_centreline_lands_on_open_road() -> void:
 		metric(track + "_centre_open_share", snappedf(share, 0.001))
 		metric(track + "_centre_jumps", jumps)
 		check(cover >= 0.6, "%s: %.1f %% of the centreline lands on baked asphalt (want 60 %%)" % [track, cover * 100.0])
+		if not track in ["istanbul_bogaz", "istanbul_galata"]:  # all asphalt: a hole is a stretch of black road (Dolapdere s 692-728, 2026-12-15)
+			check(covered == n, "%s: %d centreline samples fall into a hole of the AO map" % [track, n - covered])
 		check(share >= 0.9, "%s: %.1f %% of the covered centreline reads open road (want 90 %%)" % [track, share * 100.0])
 		check(float(jumps) / float(maxi(covered, 1)) < 0.03, "%s: AO jumps along the centreline %d of %d (a checkerboard jumps often)" % [track, jumps, covered])
 

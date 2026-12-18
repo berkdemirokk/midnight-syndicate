@@ -14,6 +14,8 @@ extends Node
 ## After the ladder the bot plays every open event once (TAIL first), then each in-development city pack through the city contract's own dev path
 ## (CityCatalog.dev_override: debug builds only, never a purchase; the city stays unpurchasable and nothing is written to the iap block),
 ## and writes a per-event and per-district report ("report" in the json: stuck, teleports, errors, blocked, unreached).
+## Pursuit races also log the police at every stuck event (row["stuck_police"], see _police_probe) and count the stuck events
+## that are a police stop of the player (row["boxed_by_police"]); those stay in row["stuck"], nothing is filtered.
 ## Drift events get a closed-loop drift controller on top of the AI (DriftAssist; the AI driver never drifts by itself).
 
 const SAVE: String = "user://career_bot_save.json"
@@ -23,6 +25,7 @@ const TRIES_MAX: int = 6
 const GRINDS_PER_TRY: int = 2  ## replays for cash before each further try
 const FASTER_KMH: float = 12.0  ## a car is worth buying when it is this much faster than the current one
 const TELEPORT_M: float = 6.0  ## a car that moves further than this in one tick was reset
+const POLICE_BLOCK_LAT_M: float = 2.5  ## a police car ahead of the player and no further than this to the side stands in its way (_police_probe)
 const DRIFT_CAR_SPEED_SHARE: float = 0.9  ## a drift event takes the shortest-wheelbase owned car with at least this share of the best top speed
 const PRACTICE_SKILL_STEP: float = 0.01  ## a driver learns an event: each failed try of it adds this to the autopilot skill (capped at 1.0, the 0.97 start is the --skill flag)
 const SECONDS_PER_LAP_CAP: float = 200.0
@@ -37,7 +40,7 @@ const TAIL: PackedStringArray = ["bogaz_escape", "pursuit_wharf_escape", "pursui
 ## drift_harbour 870 / 922, drift_bogaz 1526 / 1429, taksim_drift 331 / 332, yildirim_okul_drift 311 / 240, stuck 0 in all eight; the
 ## drift_harbour probe (0/300/1000/3000 bodies x skills 0.96/0.97/0.98) 909-998, stuck 0. The other rows are variants, not probed as fully.
 const DRIFT_TECHNIQUES: Array = [
-	[26.0, 5.0, 2.5, 0.5, 0.6],
+	[26.0, 5.0, 3.0, 0.5, 0.6],  # Exit half a metre earlier to avoid rail contact under different Jolt contact orders.
 	[26.0, 5.0, 2.5, 0.7, 0.8],
 	[24.0, 5.0, 2.5, 0.5, 0.8],
 	[28.0, 5.0, 2.5, 0.5, 0.6],
@@ -241,6 +244,19 @@ func _arg(key: String, fallback: String) -> String:
 	return fallback
 
 
+static func _max_upgrade(car_id: String) -> void:
+	var before := GameState.get_cash()
+	GameState.add_cash(100000000)
+	for part: String in GameState.UPGRADE_PARTS:
+		while GameState.get_upgrade_level(car_id, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(car_id, part):
+			pass
+	var difference := GameState.get_cash() - before
+	if difference > 0:
+		GameState.spend_cash(difference)
+	elif difference < 0:
+		GameState.add_cash(-difference)
+
+
 func _run() -> void:
 	MusicPlayer.get_instance()
 	UiSounds.get_instance()
@@ -274,11 +290,7 @@ func _run() -> void:
 		GameState.own_car(_fixed_car)
 		GameState.select_car(_fixed_car)
 		if "--maxup" in OS.get_cmdline_user_args():  # every part of the fixed car at the top level (the car of the late career)
-			GameState.add_cash(100000000)
-			for part: String in GameState.UPGRADE_PARTS:
-				while GameState.get_upgrade_level(_fixed_car, part) < GameState.MAX_UPGRADE_LEVEL and GameState.upgrade(_fixed_car, part):
-					pass
-			GameState.add_cash(-100000000)
+			_max_upgrade(_fixed_car)
 	if not only.is_empty():
 		GameState.add_cash(int(_arg("--cash=", "0")))
 		GameState.add_rep(int(_arg("--rep=", "0")))
@@ -302,6 +314,7 @@ func _run() -> void:
 	print("CAREER_BOT races=%d blocked=%s districts=%s defences=%d cash=%d rep=%d level=%d errors=%d" % [_rows.size(), str(_blocked),
 		str(GameState.owned_districts()), _defences, GameState.get_cash(), GameState.get_rep(), GameState.get_level(), _err.count])
 	print("CAREER_BOT_COVERAGE events %d/%d played, unreached=%s" % [int(cov["covered"]), int(cov["total"]), str(cov["unreached"])])
+	await MusicPlayer.release_if_active()
 	get_tree().quit(0 if _blocked.is_empty() and _err.count == 0 else 1)
 
 
@@ -420,7 +433,7 @@ func _best_paying() -> String:
 		var place: int = int(GameState.career_record(id).get("best_position", 0))
 		if place == 0:
 			place = 2 if EventCatalog.is_open(id) else 99
-		var cash: float = EventCatalog.reward_multiplier(id) * float(GameState.REWARD_CASH[place - 1]) if place <= GameState.REWARD_CASH.size() else 0.0
+		var cash: float = float(GameState.win_cash(id)) * float(GameState.REWARD_CASH[place - 1]) / float(GameState.REWARD_CASH[0]) if place <= GameState.REWARD_CASH.size() else 0.0
 		if cash > best_cash:
 			best_cash = cash
 			best = id
@@ -468,7 +481,7 @@ func _shop() -> void:
 			buy = id
 	if buy != "":
 		GameState.buy_car(buy, CarCatalog.price(buy))
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
 		if GameState.has_car(id) and _top(id) > _top(GameState.get_selected_car()):
 			GameState.select_car(id)
 	cur = GameState.get_selected_car()
@@ -488,6 +501,18 @@ func _shop() -> void:
 			break
 
 
+## Aim through a deployed gap, holding the lane until the rear clears the parked patrols.
+## Only change the bot's requested lane. AIDriver still limits lane speed, avoids cars and steers.
+static func pursuit_lane(ai: AIDriver, pm: PursuitMode, normal: float, speed_ms: float) -> float:
+	if not pm._active or pm.roadblock == null:
+		return normal
+	var ahead: float = pm._wrap(pm.roadblock.progress - pm._player_s)
+	if ahead < -(Roadblock.CAR_BEHIND_M + 5.0) or ahead > Roadblock.AHEAD_M[-1]:
+		return normal
+	# The gap is an absolute track offset. AIDriver adds its own passing, bend and preference offsets.
+	return pm.roadblock.gap_lateral - ai._shift - ai._line_base(pm._player_s, maxf(speed_ms, 0.0)) - ai._p_lane * ai.p_lane_max
+
+
 func _race(id: String, why: String) -> Dictionary:
 	if EventCatalog.mode_of(id) == RaceConfig.MODE_DRIFT and _fixed_car == "":
 		GameState.select_car(_drift_car())  # before config_for: the config copies the selected car
@@ -500,6 +525,9 @@ func _race(id: String, why: String) -> Dictionary:
 		return row
 	cfg.autopilot = true
 	cfg.autopilot_skill = minf(_skill + PRACTICE_SKILL_STEP * (maxf(float(_tries.get(id, 1)) - 1.0, 0.0) if why == "ladder" or why == "city" else 0.0), 1.0)  # each failed try of an event is practice
+	# Preserve the actual setup phase. Never wait an extra tick for the probe.
+	var trace_start := id == "pursuit_harbour_chase" and "--harbour-start" in OS.get_cmdline_user_args() and not _rows.any(func(r: Dictionary) -> bool: return r.get("event") == id)
+	var setup_physics := Engine.is_in_physics_frame()
 	var err0: int = _err.count
 	var scene: RaceScene = (load(RACE) as PackedScene).instantiate() as RaceScene
 	scene.config = cfg
@@ -531,9 +559,12 @@ func _race(id: String, why: String) -> Dictionary:
 	row["skill"] = cfg.autopilot_skill  # evidence: what this try actually used
 	row["style"] = style_i % PLAYER_STYLES.size()
 	_apply_player_ai(scene, style_i)
+	var chase: PursuitMode = scene._world.get_node_or_null("PursuitMode") as PursuitMode if cfg.pursuit and scene._world != null else null
+	var normal_lane: float = scene.player_ai.lane_offset if scene.player_ai != null else 0.0
 	var last: Dictionary = {}
 	var seen_stuck: Dictionary = {}
 	var stuck_at: Array = []
+	var stuck_police: Array = []
 	var teleport_at: Array = []
 	var tele: Dictionary = {}  ## car -> ring of per-frame telemetry (--telemetry): the 5 s before a reset
 	var tele_dump: Array = []
@@ -547,12 +578,43 @@ func _race(id: String, why: String) -> Dictionary:
 	var teleports: int = 0
 	var player_resets: int = 0
 	var cap: int = int((float(cfg.laps) * SECONDS_PER_LAP_CAP + maxf(cfg.time_limit_s, float(EventCatalog.find(id).get("survive_s", 0.0))) + 60.0) * 60.0)
+	var flow: TrafficSystem = null
+	var lead: ArcadeCar = null
+	var driver: AIDriver = null
+	var spawn_tick := -1
+	var contact_hooks: Dictionary = {}
+	if trace_start:
+		flow = scene._world.get_node_or_null("Traffic") as TrafficSystem
+		for candidate: ArcadeCar in scene.cars:
+			if candidate.spec.display_name == "Blackridge Wildfire":
+				lead = candidate
+				driver = lead.get_node_or_null(RaceScene.AI_NAME) as AIDriver
+				break
+		if flow == null or driver == null:
+			row["harbour_start"] = {"error": "Missing traffic or Wildfire driver"}
+			trace_start = false
+		else:
+			row["harbour_start"] = {"phase_physics": setup_physics, "traffic_seed": flow.seed_value,
+				"start_level": GameState.get_level(), "start_rep": GameState.get_rep(),
+				"upgrades": GameState.get_setup(GameState.get_selected_car())["upgrades"].duplicate(),
+				"traffic_columns": ["id", "placed", "direction", "s", "lat", "speed", "cruise"],
+				"trace_columns": ["time_s", "progress_m", "x", "z", "kmh", "heading_deg", "lateral_m", "target_m",
+					"steer", "brake", "throttle", "stuck", "reset", "traffic_hits", "traffic_near_m", "rival_near_m",
+					"traffic_id", "traffic_x", "traffic_z", "road_left", "road_right", "pass_side"],
+				"wildfire": [], "contacts": []}
 	var frames: int = 0
 	while frames < cap and scene.race.state != RaceManager.State.FINISHED and not scene._pursuit_busted:
 		await get_tree().physics_frame
 		frames += 1
+		if trace_start and spawn_tick < 0 and flow._warmup == 0:
+			spawn_tick = frames
+		if frames == cap / 2 or frames == cap - 1:  # half the cap is about twice a normal race: dump why nobody has finished
+			_stall_dump(id, scene, frames)
 		if scene.race.state != RaceManager.State.RACING:
 			continue
+		if chase != null and scene.player_ai != null:
+			scene.player_ai.roadblock = chase.roadblock
+			scene.player_ai.lane_offset = pursuit_lane(scene.player_ai, chase, normal_lane, scene.player.forward_speed)
 		for car: ArcadeCar in scene.cars:
 			if not is_instance_valid(car):
 				continue
@@ -581,6 +643,16 @@ func _race(id: String, why: String) -> Dictionary:
 					var kk: float = scene.track.get_curvature(ai._last_s + 15.0)
 					var side: String = "straight" if absf(kk) < 0.002 else ("inside" if (ai._lat_me - ai._lane_cmd) * kk > 0.0 else "outside")
 					probe_side[side] = int(probe_side.get(side, 0)) + 1
+			if car == scene.player and frames % 60 == 0 and "--chasetrace" in OS.get_cmdline_user_args():  # diagnosis: the chase and every police car, once a second
+				var pm0: PursuitMode = scene._world.get_node_or_null("PursuitMode") as PursuitMode if scene._world != null else null
+				if pm0 != null:
+					var ps: Array = []
+					for p0: ArcadeCar in pm0.police:
+						if is_instance_valid(p0):
+							var d0: AIDriver = p0.get_node_or_null(PursuitMode.DRIVER_NAME) as AIDriver
+							ps.append([roundi(pm0._progress_of(p0)), roundi(p0.speed_kmh), d0 != null and d0.enabled])
+					print("CHASE t=%.0f active=%s phase=%d heat=%d bust=%.1f player_s=%.0f kmh=%.0f police[s,kmh,driver]=%s" % [scene.race.race_time, pm0._active, pm0.state.phase, pm0.state.heat, pm0.state.bust_s,
+						ai._last_s if ai != null else -1.0, car.speed_kmh, str(ps)])
 			if car == scene.player and ai != null and frames % 60 == 0 and "--trace" in OS.get_cmdline_user_args():  # diagnosis: why the player is where it is, once a second
 				print("TRACE t=%.0f s=%.0f pos=%d kmh=%.0f want=%.0f held=%s pass_ok=%s side=%d zone_curv=%.4f lat=%.1f near=%d width=%.1f" % [scene.race.race_time, ai._last_s,
 					scene.race.get_position(car), car.speed_kmh, scene.track.get_target_speed(ai._last_s) * 3.6 * ai.skill,
@@ -594,6 +666,8 @@ func _race(id: String, why: String) -> Dictionary:
 			if ai != null and ai.stuck_count > int(seen_stuck.get(car, 0)):  # where on the lap, how fast, which car
 				seen_stuck[car] = ai.stuck_count
 				stuck_at.append([car.spec.display_name, roundi(ai._last_s), roundi(car.speed_kmh), snappedf(scene.race.race_time, 0.1), roundi(car.global_position.x), roundi(car.global_position.z)] + _reset_probe(car, scene.track, ai._last_s))
+				if cfg.pursuit:
+					stuck_police.append(_police_probe(car, scene))
 			if car == scene.player and cfg.mode == RaceConfig.MODE_DRIFT:
 				dstat[0] += 1
 				if car.is_drifting:
@@ -607,6 +681,15 @@ func _race(id: String, why: String) -> Dictionary:
 					player_resets += 1
 				teleport_at.append([car.spec.display_name, roundi(last[car].x), roundi(last[car].z), roundi(p.x), roundi(p.z), snappedf(scene.race.race_time, 0.1)])
 			last[car] = p
+		if trace_start:
+			if contact_hooks.is_empty():
+				contact_hooks = _watch_harbour_contacts(lead, scene.race, row["harbour_start"]["contacts"])
+			_trace_harbour(row["harbour_start"], scene, flow, lead, driver, frames, spawn_tick)
+			trace_start = scene.race.race_time < 11.9999
+			if not trace_start:
+				_stop_harbour_contacts(lead, contact_hooks)
+	if not contact_hooks.is_empty():
+		_stop_harbour_contacts(lead, contact_hooks)
 	for i: int in 20:
 		await get_tree().physics_frame
 	row["frames"] = frames
@@ -653,6 +736,9 @@ func _race(id: String, why: String) -> Dictionary:
 		row["telemetry"] = tele_dump
 		row["impacts"] = impacts
 	row["stuck_at"] = stuck_at  # [car, lap offset m, km/h, race time s, x, z]
+	if cfg.pursuit:
+		row["stuck_police"] = stuck_police  # see _police_probe
+		row["boxed_by_police"] = stuck_police.filter(func(p: Array) -> bool: return bool(p[2]) and bool(p[9])).size()  # of row["stuck"], not instead of it
 	row["teleport_at"] = teleport_at  # [car, from x, from z, to x, to z, race time s]
 	var traffic: Node = scene._world.get_node_or_null("Traffic") if scene._world != null else null
 	row["stuck"] = stuck
@@ -691,6 +777,49 @@ func _race(id: String, why: String) -> Dictionary:
 
 ## At a stuck reset: heading error vs the track (deg, + = nose to the right of the line), forward speed (m/s), the track
 ## sample index, and the collider 3 m to each side and ahead at bumper height ("" = nothing hit).
+## A race still running at half the frame cap (pursuit_wharf_survive 2026-12-11 ran to the cap once, results [] for every car,
+## stuck 0, and did not reproduce in five replays): one line with the tree pause, the race state and clock, and each
+## racer's lap counter (laps, gates in order this lap, quarter, distance, last lap start), so the next sample names the cause.
+func _stall_dump(id: String, scene: RaceScene, frames: int) -> void:
+	var race: RaceManager = scene.race
+	if race == null or race.state == RaceManager.State.FINISHED:
+		return
+	var cars: Array = []
+	for r: RaceManager.Racer in race._racers:
+		cars.append([r.display_name, "P" if r.is_player else "R", r.laps, r.gates, r.seg, roundi(r.distance), snappedf(r.lap_start, 0.1), r.finished,
+			roundi(r.car.speed_kmh) if is_instance_valid(r.car) else -1])
+	print("CAREER_BOT_STALL %s frames=%d paused=%s state=%d race_t=%.1f laps=%d finish_deadline=%.1f busted=%s cars=%s" % [id, frames,
+		get_tree().paused, race.state, race.race_time, race.total_laps, race._finish_deadline, scene._pursuit_busted, JSON.stringify(cars)])
+
+
+## The police around a car at a stuck event of a pursuit race: [car, race time s, is the player, nearest police car m (-1 = none),
+## its km/h, its place in the car's frame (m to the right, m ahead), heat, bust clock s, police stop]. Police stop = the bust clock
+## runs (PursuitState: a police car within BUST_DISTANCE_M of the player at BUST_SPEED_KMH or less) and a police car stands in
+## the car's way (ahead within BUST_DISTANCE_M, no more than POLICE_BLOCK_LAT_M to the side): the way a pursuit is lost, not a wedge.
+func _police_probe(car: ArcadeCar, scene: RaceScene) -> Array:
+	var pm: PursuitMode = scene._world.get_node_or_null("PursuitMode") as PursuitMode if scene._world != null else null
+	var out: Array = [car.spec.display_name, snappedf(scene.race.race_time, 0.1), car == scene.player, -1.0, 0, 0.0, 0.0, 0, 0.0, false]
+	if pm == null:
+		return out
+	out[7] = pm.state.heat
+	out[8] = snappedf(pm.state.bust_s, 0.01)
+	var best: float = INF
+	var inv: Transform3D = car.global_transform.affine_inverse()
+	for p: ArcadeCar in pm.police:
+		if not is_instance_valid(p):
+			continue
+		var loc: Vector3 = inv * p.global_position
+		if car == scene.player and pm.state.bust_s > 0.0 and -loc.z > 0.0 and -loc.z <= PursuitState.BUST_DISTANCE_M and absf(loc.x) <= POLICE_BLOCK_LAT_M:
+			out[9] = true
+		if loc.length() < best:
+			best = loc.length()
+			out[3] = snappedf(best, 0.1)
+			out[4] = roundi(p.speed_kmh)
+			out[5] = snappedf(loc.x, 0.1)
+			out[6] = snappedf(-loc.z, 0.1)
+	return out
+
+
 func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
 	var b: Basis = car.global_transform.basis
 	var fwd: Vector3 = -b.z
@@ -706,6 +835,62 @@ func _reset_probe(car: ArcadeCar, track: Track, s: float) -> Array:
 		var hit: Dictionary = space.intersect_ray(q)
 		hit_names.append(String((hit["collider"] as Node).name) if hit.has("collider") else "")
 	return [snappedf(head, 0.1), snappedf(car.forward_speed, 0.01), idx, hit_names[0], hit_names[1], hit_names[2]]
+
+
+## body_entered identifies the collider. Impulse and touch signals can arrive in
+## either order, so keep them separate even when several bodies enter in one tick.
+func _watch_harbour_contacts(car: ArcadeCar, race: RaceManager, events: Array) -> Dictionary:
+	var entered := func(body: Node) -> void:
+		events.append({"frame": Engine.get_physics_frames(), "time_s": race.race_time, "signal": "body_entered",
+			"path": str(body.get_path()), "id": str(body.get_instance_id()),
+			"model": body.spec.display_name if body is ArcadeCar and body.spec != null else ""})
+	var hit := func(impulse: float, pos: Vector3) -> void:
+		events.append({"frame": Engine.get_physics_frames(), "time_s": race.race_time, "signal": "hit",
+			"kind": str(car.last_hit_kind), "impulse": impulse, "point": [pos.x, pos.y, pos.z]})
+	var touch := func(kind: StringName, speed: float, pos: Vector3) -> void:
+		events.append({"frame": Engine.get_physics_frames(), "time_s": race.race_time, "signal": "touch",
+			"kind": str(kind), "speed_ms": speed, "point": [pos.x, pos.y, pos.z]})
+	var hooks := {&"body_entered": entered, &"hit": hit, &"touch": touch}
+	for key: StringName in hooks:
+		car.connect(key, hooks[key])
+	return hooks
+
+
+func _stop_harbour_contacts(car: ArcadeCar, hooks: Dictionary) -> void:
+	if is_instance_valid(car):
+		for key: StringName in hooks:
+			car.disconnect(key, hooks[key])
+	hooks.clear()
+
+
+## Same sampling point and first 16 columns as SE_Liman_AB. Read only, no physics queries.
+func _trace_harbour(data: Dictionary, scene: RaceScene, flow: TrafficSystem, car: ArcadeCar, ai: AIDriver, frame: int, spawn: int) -> void:
+	var samples: Array = data["wildfire"]
+	if samples.is_empty():
+		data["go_frame_in_bot"] = frame
+		data["go_physics_frame"] = Engine.get_physics_frames()
+		data["traffic_ticks_to_go"] = frame - spawn if spawn >= 0 else -1
+		var initial: Array = []
+		for t: TrafficCar in flow.cars:
+			initial.append([str(t.name), t.placed, t.dir, t.s, t.lat, t.speed, t.cruise])
+		data["go_traffic"] = initial
+	var pos := car.global_position
+	var nearest: TrafficCar = null
+	var distance := 10000.0
+	for t: TrafficCar in flow.cars:
+		if t.placed and pos.distance_to(t.global_position) < distance:
+			nearest = t
+			distance = pos.distance_to(t.global_position)
+	var rival := 10000.0
+	for other: ArcadeCar in scene.cars:
+		if other != car and is_instance_valid(other):
+			rival = minf(rival, pos.distance_to(other.global_position))
+	var s := ai._last_s
+	var span := scene.track.get_road_span(s) if s >= 0.0 else Vector2.ZERO
+	samples.append([scene.race.race_time, s, pos.x, pos.z, car.speed_kmh, ai._heading_signed_deg(s) if s >= 0.0 else 0.0,
+		ai._lat_me, ai._lane_cmd, car.input.steer, car.input.brake, car.input.throttle, ai.stuck_count, ai.reset_count,
+		flow.hit_count, distance, rival, str(nearest.name) if nearest else "", nearest.global_position.x if nearest else null,
+		nearest.global_position.z if nearest else null, span.x, span.y, ai._pass_side])
 
 
 ## One telemetry row (0.033 s): [x, z, s, lateral m, km/h, fwd m/s, lateral speed m/s, yaw rate rad/s,
@@ -787,7 +972,8 @@ func _impact_probe(impacts: Array, prev: Dictionary, car: ArcadeCar, ai: AIDrive
 				var rel: Vector3 = c.global_transform.basis.inverse() * -car.global_transform.basis.z
 				oinfo = [c.spec.display_name, snappedf(loc2.x, 0.1), snappedf(-loc2.z, 0.1), roundi(c.speed_kmh), roundi(rad_to_deg(atan2(rel.x, -rel.z)))]
 	impacts.append([car.spec.display_name + (" SPIN" if spun else ""), snappedf(scene.race.race_time, 0.1), roundi(ai._last_s), roundi(before), roundi(car.speed_kmh),
-		snappedf(ai._lat_me, 0.1), names, snappedf(near_traffic, 0.1), snappedf(other_car, 0.1), tinfo, oinfo, (tele[car] as Array).slice(-90) if tele.has(car) else []])
+		snappedf(ai._lat_me, 0.1), names, snappedf(near_traffic, 0.1), snappedf(other_car, 0.1), tinfo, oinfo, (tele[car] as Array).slice(-90) if tele.has(car) else [],
+		_police_probe(car, scene).slice(3, 7) if scene.config_used != null and scene.config_used.pursuit else []])  # nearest police car: m, km/h, m right, m ahead
 
 
 ## --ai=name=value,name=value: sets those AIDriver exports on every car's driver (A/B tests of an AI tunable).
@@ -940,13 +1126,13 @@ func _write(path: String) -> void:
 ## Vampa 691 to 958 (4 of 6 at 800+), Vortice 736 to 1057 (3 of 6), Rombo 500 to 911 (2 of 6): a heuristic with a small edge.
 func _drift_car() -> String:
 	var top: float = 0.0
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
 		if GameState.has_car(id):
 			top = maxf(top, _top(id))
 	var best: String = GameState.get_selected_car()
 	var best_wb: float = 1.0e9
 	var best_pw: float = 1.0e9
-	for id: String in CarCatalog.available_ids():
+	for id: String in CarCatalog.garage_ids():
 		if GameState.has_car(id) and _top(id) >= top * DRIFT_CAR_SPEED_SHARE:
 			var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
 			# Equal wheelbase: the gentler car (drive force per kg). Kestrel Vanta vs maxed Ardore Vampa, both 2.64 m, five drift events x six

@@ -39,6 +39,8 @@ func run() -> void:
 	for n: Node in _scene.find_children("*", "CanvasLayer", true, false):
 		(n as CanvasLayer).visible = false  # the concept has no HUD
 	var car: Node3D = _scene.player
+	# a slow renderer (lavapipe) reaches GO before the close views: the car drove out of them. Hold it where it stands.
+	car.process_mode = Node.PROCESS_MODE_DISABLED
 	var b: Basis = car.global_transform.basis
 	var o: Vector3 = car.global_position
 	var fwd: Vector3 = -b.z  # ArcadeCar drives along -Z
@@ -57,4 +59,10 @@ func run() -> void:
 		cam.make_current()
 		await cap.wait_frames(6)
 		await cap.shot(v[0])
+	CarMaterials.set_brake_lights(car, true)  # night tail glow while braking
+	cam.global_position = views[0][1]
+	cam.look_at(views[0][2], Vector3.UP)
+	await cap.wait_frames(6)
+	await cap.shot("rain_rear34_brake")
+	CarMaterials.set_brake_lights(car, false)
 	cam.queue_free()

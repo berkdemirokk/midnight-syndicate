@@ -8,6 +8,7 @@ extends Node
 signal lobby_changed(players: Array)
 signal welcomed(pid: int)
 signal rejected(reason: String)
+signal countdown_started
 signal race_starting(info: Dictionary)  ## client: start message (countdown, laps, grid, names)
 signal snapshot_received(pid: int, st: Dictionary)
 signal peer_left(pid: int)
@@ -22,6 +23,7 @@ const ROLE_NONE: int = 0
 const ROLE_SERVER: int = 1
 const ROLE_CLIENT: int = 2
 const STATE_LOBBY: String = "lobby"
+const STATE_LOADING: String = "loading"
 const STATE_COUNTDOWN: String = "countdown"
 const STATE_RACING: String = "racing"
 const LOST_MESSAGE: String = "lost the connection to the server"  ## English on the wire; menus show net.lost
@@ -37,6 +39,7 @@ var last_message: String = ""  ## read by the main menu after a reject or a lost
 var race_info: Dictionary = {}  ## client: the last start message
 var stats: Dictionary = {"accepted": 0, "rejected": 0, "relayed": 0, "rate_limited": 0, "snapshots_seen": 0, "orders_seen": 0}  ## logs and smoke tests
 
+var hosted_server: NetSession = null
 var _host: ENetConnection = null
 var _server_link: ENetPacketPeer = null  ## client: the connection to the server
 var _lobby: NetLobby = NetLobby.new()
@@ -48,6 +51,7 @@ var _sim_t: float = 0.0  ## server: summed frame time, so the rate cap follows g
 var _accepted_by_pid: Dictionary = {}  ## server: pid -> accepted states, printed at the end of the race
 var _state: String = STATE_LOBBY
 var _countdown_t: float = 0.0
+var _waiting_grid: Array[int] = []
 var _order_t: float = 0.0  ## server: time since the last order message
 var _track_path: String = ""  ## server: the allow-listed track scene the race uses, "" for the development circuit
 var _race: NetRaceAuthority = null
@@ -194,6 +198,12 @@ func start_server(bind_address: String, port: int, laps: int, track_scene: Strin
 	my_pid = 0
 	_laps = maxi(laps, 1)
 	_track = NetTrack.instance(track_scene)
+	if _track != null and "grid_only" in _track:
+		_track.set("grid_only", true)
+		# District dressing scripts build their own geometry when they enter the tree.
+		for child in _track.get_children():
+			if child.get_script() != null:
+				child.free()
 	_track_path = track_scene if _track != null else ""
 	if _track == null:
 		if track_scene != "":
@@ -214,6 +224,9 @@ func connect_to_server(address: String, port: int, player_name: String, join_cod
 		_host = null
 		return "could not create a client socket"
 	_server_link = _host.connect_to_host(address, port, 1, 0)
+	if _server_link == null:
+		close()
+		return UNREACHABLE_MESSAGE
 	role = ROLE_CLIENT
 	_connect_t = 0.0
 	_rejected = false
@@ -232,17 +245,25 @@ func rtt_avg_ms() -> float:
 	return _rtt_sum_ms / float(_rtt_n) if _rtt_n > 0 else -1.0
 
 
+func send_on_grid() -> void:
+	_send(_server_link, {"t": NetProtocol.MSG_ON_GRID})
+
+
 func send_ready(on: bool) -> void:
 	_send(_server_link, {"t": NetProtocol.MSG_READY, "on": on})
 
 
 ## Client: one car state (see NetProtocol.make_state). Unreliable: a late state is worthless.
-func send_state(seq: int, xf: Transform3D, vel: Vector3, steer: float, reset: bool = false) -> void:
-	_send(_server_link, {"t": NetProtocol.MSG_STATE, "seq": seq, "xf": xf, "vel": vel, "steer": steer, "reset": reset}, false)
+func send_state(seq: int, xf: Transform3D, vel: Vector3, steer: float, reset: bool = false, brake: float = 0.0) -> void:
+	_send(_server_link, {"t": NetProtocol.MSG_STATE, "seq": seq, "xf": xf, "vel": vel, "steer": steer, "reset": reset, "brake": brake}, false)
 
 
 ## Leaves cleanly: the server drops this player from the lobby or the race.
 func close() -> void:
+	if hosted_server != null:
+		hosted_server.close()
+		hosted_server.queue_free()
+		hosted_server = null
 	if _host != null:
 		if role == ROLE_CLIENT and _server_link != null and _server_link.get_state() == ENetPacketPeer.STATE_CONNECTED:
 			_send(_server_link, {"t": NetProtocol.MSG_BYE})
@@ -269,6 +290,7 @@ func close() -> void:
 	_peer_of.clear()
 	_next_pid = 1
 	_state = STATE_LOBBY
+	_waiting_grid.clear()
 	_race = null
 	_track_path = ""
 	_join_code = ""
@@ -308,7 +330,17 @@ func _tick_server(delta: float) -> void:
 		if _race != null:
 			_race.mark_dnf(seat, "disconnected")
 		print("[net] pid %d did not come back within the grace period: DNF" % seat)
-	if _state == STATE_COUNTDOWN:
+	if _state == STATE_LOADING:
+		_countdown_t -= delta
+		if _countdown_t <= 0.0:
+			for pid in _waiting_grid:
+				_race.mark_dnf(pid, "load_timeout")
+			_waiting_grid.clear()
+		if _waiting_grid.is_empty():
+			_state = STATE_COUNTDOWN
+			_countdown_t = NetConfig.COUNTDOWN_S
+			_broadcast({"t": NetProtocol.MSG_COUNTDOWN})
+	elif _state == STATE_COUNTDOWN:
 		_countdown_t -= delta
 		if _countdown_t <= 0.0:
 			_state = STATE_RACING
@@ -357,7 +389,10 @@ func _server_message(peer: ENetPacketPeer, t: String, d: Dictionary) -> void:
 			print("[net] ready pid %d: %s" % [pid, str(bool(d.get("on", false)))])
 			_broadcast_lobby()
 			if _lobby.can_start():
-				_begin_countdown()
+				_prepare_grid()
+		NetProtocol.MSG_ON_GRID:
+			if _state == STATE_LOADING:
+				_waiting_grid.erase(pid)
 		NetProtocol.MSG_STATE:
 			_on_state(pid, d)
 		NetProtocol.MSG_BYE:
@@ -410,7 +445,7 @@ func _on_hello(peer: ENetPacketPeer, key: String, d: Dictionary) -> void:
 ## out yet). A different address cannot take a live racer's seat. Trust assumption: a held seat is claimed by name
 ## plus the join code. -1 when there is none, and none during the countdown (the other cars are not moving yet).
 func _resume_seat(player_name: String, address: String) -> int:
-	if _race == null or _state == STATE_COUNTDOWN:
+	if _race == null or _state != STATE_RACING:
 		return -1
 	var seat: int = _seats.claim(player_name, _sim_t)
 	if seat >= 0:
@@ -478,7 +513,7 @@ func _on_state(pid: int, d: Dictionary) -> void:
 	for other: int in _peer_of:
 		if other == pid:
 			continue
-		_send(_peer_of[other], {"t": NetProtocol.MSG_SNAP, "pid": pid, "seq": st["seq"], "xf": st["xf"], "vel": st["vel"], "steer": st["steer"]}, false)
+		_send(_peer_of[other], {"t": NetProtocol.MSG_SNAP, "pid": pid, "seq": st["seq"], "xf": st["xf"], "vel": st["vel"], "steer": st["steer"], "reset": bool(d.get("reset", false)), "brake": NetProtocol.brake_input(d.get("brake"))}, false)
 		stats["relayed"] = int(stats["relayed"]) + 1
 
 
@@ -493,7 +528,7 @@ func _over_rate(pid: int) -> bool:
 	return int(w[1]) > NetConfig.MAX_STATES_PER_S
 
 
-func _begin_countdown() -> void:
+func _prepare_grid() -> void:
 	var racers: Array[int] = _lobby.racers()
 	var grid: Dictionary = {}
 	var names: Dictionary = {}
@@ -502,8 +537,10 @@ func _begin_countdown() -> void:
 		names[racers[i]] = _lobby.players[racers[i]]["name"]
 	_race = NetRaceAuthority.new()
 	_race.setup(_track, _laps, names, grid)
-	_state = STATE_COUNTDOWN
-	_countdown_t = NetConfig.COUNTDOWN_S
+	# A fast client must not drive while another device is still building the city.
+	_state = STATE_LOADING
+	_waiting_grid.assign(racers)
+	_countdown_t = NetConfig.GRID_LOAD_TIMEOUT_S
 	_order_t = 0.0
 	print("[net] start: %d racers, grid %s" % [racers.size(), str(grid)])
 	_start_msg = {"t": NetProtocol.MSG_START, "countdown": NetConfig.COUNTDOWN_S, "laps": _laps, "grid": grid, "names": names, "track": _track_path}
@@ -542,6 +579,7 @@ func _on_disconnect(peer: ENetPacketPeer) -> void:
 		return
 	_forget_pid_keys(pid)
 	_peer_of.erase(pid)
+	_waiting_grid.erase(pid)
 	_rate.erase(pid)
 	_lobby.leave(pid)
 	if _race != null and _race.is_racing(pid):
@@ -591,6 +629,8 @@ func _client_message(t: String, d: Dictionary) -> void:
 		NetProtocol.MSG_START:
 			race_info = d
 			race_starting.emit(d)
+		NetProtocol.MSG_COUNTDOWN:
+			countdown_started.emit()
 		NetProtocol.MSG_SNAP:
 			stats["snapshots_seen"] = int(stats["snapshots_seen"]) + 1
 			snapshot_received.emit(int(d.get("pid", -1)), d)

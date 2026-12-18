@@ -10,6 +10,8 @@ func test_menu_buttons_are_touch_size_and_race_leads() -> void:
 	await frames(2)
 	for b: Button in [menu.get("_quick_btn"), menu.get("_garage_btn"), menu.get("_pursuit_btn"), menu.get("_records_btn"), menu.get("_settings_btn"), menu.get("_quit_btn")]:
 		check(b.custom_minimum_size.y >= 88.0, "%s is at least 88 px tall" % b.text)
+	var left := menu.get_node("Scrim_left") as TextureRect
+	check(left.anchor_right >= 0.3 and left.anchor_right < 0.5 and left.mouse_filter == Control.MOUSE_FILTER_IGNORE, "menu contrast stays behind the links and leaves the car and touch input clear")
 	var race: Button = menu.get("_race_btn")
 	await frames(1)
 	var garage: Button = menu.get("_garage_btn")
@@ -44,7 +46,8 @@ func test_reduced_motion_off_shows_menu_items_at_once() -> void:
 func test_quick_race_picks_an_unlocked_ladder_race() -> void:
 	var id: String = MainMenu.quick_race_id()
 	check(id != "", "QUICK RACE finds a race")
-	check(GameState.is_event_unlocked(id) and not EventCatalog.is_open(id), "%s is an unlocked ladder race" % id)
+	check(GameState.is_event_unlocked(id), "%s is an unlocked race" % id)
+	check(str(EventCatalog.find(id).get("track", "")) != str(EventCatalog.find(MainMenu.featured_event_id()).get("track", "")), "QUICK RACE runs on another street than PLAY: %s" % id)
 	check(not bool(EventCatalog.find(id).get("pursuit", false)), "QUICK RACE never starts a pursuit run")
 
 
@@ -58,8 +61,13 @@ func test_featured_name_whole_and_districts_clear_of_nav() -> void:
 	if fname != null:
 		fname.text = "Istanbul Championship Grand Final"
 		await frames(2)
-		check(fname.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING and not fname.clip_text, "the featured name is trimmed")
-		check(fname.get_line_count() <= fname.max_lines_visible, "the featured name needs %d lines" % fname.get_line_count())
+		# 2026-12-14 (UI audit 10): the name is ONE line that shrinks to the card column; a second line grew up over the car.
+		# It ellipsizes only below the shrink floor, so the card stays within its column at any language.
+		check(fname.clip_text and fname.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS, "the featured name ellipsizes as the last resort")
+		check(fname.get_line_count() == 1, "the featured name needs %d lines" % fname.get_line_count())
+		var fpx: int = fname.get_theme_font_size("font_size")
+		var fits: bool = fname.get_theme_font("font").get_string_size(fname.text, HORIZONTAL_ALIGNMENT_LEFT, -1, fpx).x <= fname.size.x + 1.0
+		check(fits or fpx <= int(float(fname.get_meta("base_px")) * 0.7), "the featured name shrank to its column (%d px)" % fpx)
 	var dist: Control = menu.find_child("Districts", true, false) as Control
 	var nav: Control = menu.find_child("Menu", true, false) as Control
 	if dist != null and nav != null and dist.visible:
@@ -74,3 +82,33 @@ func test_phone_hero_car_runs_behind_the_card() -> void:
 	check(is_equal_approx(Menu.hero_right(0.6), 0.6 + Menu.PHONE_CAR_UNDER_CARD), "hero span ends past the card edge")
 	check(Menu.hero_right(0.95) <= 0.98, "hero span stays on screen")
 	check(Menu.PHONE_CAR_UNDER_CARD > 0.0 and Menu.PHONE_CAR_UNDER_CARD <= 0.15, "the car runs only a little behind the card")
+	check(is_equal_approx(Menu.hero_fill(2556.0 / 1179.0), Menu.PHONE_CAR_GAP_FILL), "a wide phone keeps the full hero fill")
+	check(Menu.hero_fill(1334.0 / 750.0) < Menu.PHONE_CAR_GAP_FILL * 0.9, "a 16:9 phone frames the car smaller, nose in frame")
+
+
+## Apple rejects quit buttons: QUIT never shows on iOS (or Android), and stays on desktop.
+func test_quit_hidden_on_ios_kept_on_desktop() -> void:
+	check(not MainMenu.quit_allowed("iOS"), "no QUIT on iOS")
+	check(not MainMenu.quit_allowed("Android"), "no QUIT on Android")
+	for os_name: String in ["Windows", "macOS", "Linux"]:
+		check(MainMenu.quit_allowed(os_name), "QUIT stays on " + os_name)
+	var menu: Node = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(1)
+	check((menu.get("_quit_btn") as Button).visible == (MainMenu.quit_allowed(OS.get_name()) and not MSTheme.phone), "the QUIT button follows the platform rule")
+	await cleanup([menu as Node])
+
+
+## With one listed city there is nothing to choose: the CITIES link is hidden (release builds list Istanbul only).
+func test_cities_link_needs_a_second_city() -> void:
+	var menu: Node = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(2)
+	var link: Button = menu.find_child("Cities", true, false) as Button
+	check(link != null and link.visible, "a debug build shows CITIES (it lists the cities in development)")
+	await cleanup([menu as Node])
+	CityCatalog.release_rules = true
+	menu = add((load(MAIN_MENU) as PackedScene).instantiate())
+	await frames(2)
+	link = menu.find_child("Cities", true, false) as Button
+	check(link != null and not link.visible, "CITIES is hidden when Istanbul is the only listed city")
+	CityCatalog.release_rules = false
+	await cleanup([menu as Node])

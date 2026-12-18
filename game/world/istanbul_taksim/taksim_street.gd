@@ -12,7 +12,7 @@ const RUNS: String = "res://world/istanbul_taksim/taksim_kerb_runs.json"
 const SETTS: String = "res://assets/textures/cc0/cobblestone_floor_08/"
 const SETT_TILE_M: float = 1.04  ## 2.6 drew 35-40 cm toy setts next to the car at speed (lead, taksim_speed 2026-12-08); 2.5x denser = 10-15 cm stones
 const BOLLARD_STEP_M: float = 2.0
-const BOLLARD_LAT_M: float = 7.1  ## on the wall line (kerb_runs.py median 7.10 on the 12.6 m road; was 5.8 on 10.5 m), in front of nothing the car can reach
+const BOLLARD_KERB_M: float = 0.8  ## past the real kerb, on the wall line (kerb_runs.py median 7.10 on the 12.6 m road): a fixed 7.1 m from the track line stood on the road where the road is off-centre
 const BOLLARD_FOOT_M: float = 0.15  ## the wall's foot above the centre line
 const CHUNK_M: float = 20.0
 const MARKINGS_SINK_M: float = 0.3
@@ -43,7 +43,9 @@ var rope_gaps: int = 0  ## open bays (post, no chain), for tests
 
 func _ready() -> void:
 	var p: Node = get_parent()
-	if p != null and not p.is_node_ready():
+	if p is CityBuilder and (p as CityBuilder).spread_build and not (p as CityBuilder).is_built:
+		CityBuilder.after_built(self, _build)
+	elif p != null and not p.is_node_ready():
 		p.ready.connect(_build, CONNECT_ONE_SHOT)
 	else:
 		call_deferred("_build")
@@ -117,6 +119,12 @@ func _setts(asphalt: ShaderMaterial) -> ShaderMaterial:
 				sm.set_shader_parameter(k, v2)
 	sm.set_shader_parameter("specular_scale", 1.0)
 	sm.set_shader_parameter("near_guard_m", NEAR_GUARD_M)
+	# This node builds after the track's own hour pass (its _build waits for the parent's _ready), so by day these setts kept the
+	# wet night recipe above (wetness 1, specular 1): a polished sheet that threw the sun back as a gold glare (A/B 2026-12-11).
+	var city: CityBuilder = get_parent() as CityBuilder
+	# Sunset too (2026-12-14): the same wet recipe drew a white pool of sun and lamp light on the dry evening road.
+	if city != null and city.time_of_day != TimeOfDay.NIGHT:
+		TimeOfDay.preset(city.time_of_day, city.weather).for_track(city.scene_file_path).tune_material(sm)
 	return sm
 
 
@@ -144,8 +152,8 @@ func _place_bollards(track: Track, preset: String) -> void:
 			var t: Vector3 = track.get_tangent_at(s)
 			t = Vector3(t.x, 0.0, t.z).normalized()
 			var right := Vector3(-t.z, 0.0, t.x)
-			var nxt: Vector3 = track.get_point_at(s + BOLLARD_STEP_M) + _right_at(track, s + BOLLARD_STEP_M) * side * BOLLARD_LAT_M
-			var pos: Vector3 = c + right * side * BOLLARD_LAT_M + Vector3.UP * BOLLARD_FOOT_M
+			var nxt: Vector3 = track.get_point_at(s + BOLLARD_STEP_M) + _right_at(track, s + BOLLARD_STEP_M) * side * _bollard_lat(track, s + BOLLARD_STEP_M, side)
+			var pos: Vector3 = c + right * side * _bollard_lat(track, s, side) + Vector3.UP * BOLLARD_FOOT_M
 			nxt.y += BOLLARD_FOOT_M
 			var fwd: Vector3 = nxt - pos
 			var span_m: float = fwd.length()
@@ -189,6 +197,14 @@ func _place_bollards(track: Track, preset: String) -> void:
 		mi.visibility_range_end = range_m
 		mi.visibility_range_end_margin = 10.0
 		add_child(mi)
+	# the shared stone bollards (RoadsideRhythm) stand in the same line: two posts side by side and the chain through the white one
+	for n: Node in track.find_children("rs_bollard_*", "MultiMeshInstance3D", true, false):
+		(n as Node3D).visible = false
+
+
+func _bollard_lat(track: Track, s: float, side: float) -> float:
+	var span: Vector2 = track.get_kerb_span(s)
+	return (span.y if side > 0.0 else -span.x) + BOLLARD_KERB_M
 
 
 ## Track offsets of the open bays per side [left, right]: each first-row building's front centre, and a few bays at

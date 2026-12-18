@@ -29,6 +29,19 @@ func _end() -> void:
 	await frames(1)
 
 
+func test_phone_recovery_keeps_car_without_3d() -> void:
+	_begin(true)
+	var old := FlightLog.recover_menu
+	FlightLog.recover_menu = true
+	var menu := await _menu()
+	var art := menu.get_node_or_null("RecoveryCar") as TextureRect
+	check(menu.stage == null and not menu._stage_pending, "no showroom during recovery")
+	check(art != null and art.texture != null, "selected car visible in recovery")
+	await cleanup([menu])
+	FlightLog.recover_menu = old
+	await _end()
+
+
 func _window(size: Vector2i) -> void:
 	tree.root.size = size
 	await frames(1)
@@ -250,4 +263,23 @@ func test_phone_stage_pixels_stay_under_the_clamp() -> void:
 	check(is_equal_approx(MainMenu.stage_3d_scale(0.8, Vector2(1921.0, 1080.0), Vector2i(1334, 750), true), 1.0), "the SE renders native, not 0.8 of its own pixels")
 	var low: float = MainMenu.stage_3d_scale(0.67, Vector2(1920.0, 1080.0), Vector2i(1366, 768), false)
 	check(absf(1366.0 * 768.0 * low * low - 1920.0 * 1080.0 * 0.67 * 0.67) < 1000.0, "desktop Low at 1366x768 keeps its old 3D pixel count, scale %.3f" % low)
+	await _end()
+
+
+func test_immediate_exit_does_not_pin_the_desktop_car() -> void:
+	_begin(false)
+	var old_async := MainMenu.stage_async
+	MainMenu.stage_async = true
+	Router.drop_held()
+	var path := CarCatalog.scene_path(CarCatalog.race_car_id())
+	var menu := (load(MAIN_MENU) as PackedScene).instantiate() as MainMenu
+	tree.root.add_child(menu)
+	check(menu._stage_pending, "desktop showroom build started")
+	menu.free()
+	MainMenu.stage_async = old_async
+	await frames(5)
+	var status := ResourceLoader.load_threaded_get_status(path)
+	check(status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "abandoned menu must not pin the car loader task")
+	if status != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_get(path)
 	await _end()

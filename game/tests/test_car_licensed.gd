@@ -52,8 +52,8 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "kestrel_vanta", "scene": "res://vehicles/kestrel_vanta/kestrel_vanta.tscn",
 		"spec": "res://vehicles/specs/kestrel_vanta.tres", "name": "Kestrel Vanta",
-		"len": 4.456, "width": 2.145, "height": 1.16,  # source GLB bounding box (metres), mid-engine-supercar.glb
-		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+		"len": 4.321, "width": 2.023, "height": 1.187,  # built LOD0 box (metres), Lumessa: original body from parameters (assets_src/vehicles/hero_bodies/lumessa)
+		"axle": 1.32, "front_r": 0.385, "rear_r": 0.405, "wheelbase": 2.64,
 	},
 	{
 		"id": "noctra_meridian", "scene": "res://vehicles/noctra_meridian/noctra_meridian.tscn",
@@ -142,8 +142,8 @@ const CARS: Array[Dictionary] = [
 	{
 		"id": "noctra_sable", "scene": "res://vehicles/noctra_sable/noctra_sable.tscn",
 		"spec": "res://vehicles/specs/noctra_sable.tres", "name": "Noctra Sable R",
-		"len": 4.607, "width": 2.145, "height": 1.30,  # source GLB bounding box (metres), track-day-coupe.glb
-		"axle": 1.32, "front_r": 0.33, "rear_r": 0.355, "wheelbase": 2.64,
+		"len": 4.358, "width": 2.0, "height": 1.291,  # built LOD0 box (metres), Kagero: Generic Sport Coupe Car (MMC Works, CC BY 4.0), reshaped by hero_bodies/kagero/build_kagero_coupe.py
+		"axle": 1.32, "front_r": 0.345, "rear_r": 0.355, "wheelbase": 2.64,
 	},
 	{
 		"id": "atmaca_modified", "scene": "res://vehicles/bosfor_atmaca/atmaca_modified.tscn",
@@ -204,11 +204,11 @@ const PAINT_TEST: Color = Color(0.0, 0.0, 1.0)
 const HERO_SPEC: String = "res://vehicles/specs/noctra_sable.tres"
 const PLAIN_CAR: String = "res://vehicles/bosfor_atmaca/atmaca_stock.tscn"  ## a project-made model: no vertex colours
 const LOD_BOX_MARGIN_M: float = 0.1  ## a far LOD may reach this far beyond the LOD0 box
-const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent"]  ## no tail_cell in their config: the rear lamp faces carry no UVs
-## Of those, the vintage cars ("tail_cell": null in their config): round bulb lamps, one plain red glow. The other ten are
+const NO_TAIL_ATLAS: PackedStringArray = ["noctra_vela", "kestrel_gtr", "bosfor_kivilcim", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil", "kestrel_apex", "kestrel_strike", "noctra_azure", "kestrel_revenant", "bosfor_vali", "kestrel_lynx", "noctra_regent", "kestrel_vanta", "noctra_sable", "bosfor_yildirim"]  ## no tail_cell in their config: the rear lamp faces carry no UVs (Lumessa, Aurelion: own lamps from assets_src/vehicles/hero_signatures, LOD0-2; Kagero: lamps modelled in its own body builder, assets_src/vehicles/hero_bodies/kagero)
+## Of those, the vintage cars ("tail_cell": null in their config): round bulb lamps, one plain red glow. The other thirteen are
 ## modern cars and get LED rows by projection (CarMaterials.TAIL_LED). The list is the expected result; the engine reads
-## the maker's segment in the brand table, not a list.
-const BULB_TAIL: PackedStringArray = ["bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]
+## the maker's segment in the brand table, with one exception: Lumessa's ring lamps (CarMaterials.RING_LAMP_CARS, a glowing torus that LED rows would stripe, is a short per-car list).
+const BULB_TAIL: PackedStringArray = ["kestrel_vanta", "bosfor_kartal", "bosfor_lale", "bosfor_galata", "bosfor_moda", "bosfor_pera", "bosfor_sahil"]
 const ANISO: int = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 ## No pipe markers: the Kestrel GT is an electric car, and the Bruiser's side pipes are hidden from the chase camera.
 const NO_TAIL_PIPES: PackedStringArray = ["kestrel_gtr", "arden_bruiser", "bosfor_kivilcim", "kestrel_apex"]
@@ -284,6 +284,24 @@ func _box(car: Node3D, lod_name: String) -> AABB:
 		box = b if first else box.merge(b)
 		first = false
 	return box
+
+
+func test_azure_mirror_pair_survives_driving_lods() -> void:
+	var car := _spawn("res://vehicles/noctra_azure/noctra_azure.tscn")
+	await frames(1)
+	for level in ["LOD0", "LOD1", "LOD2"]:
+		var body := car.get_node(level).find_child("body", true, false) as MeshInstance3D
+		check(body != null, "Azure body on " + level)
+		if body == null:
+			continue
+		var sides := 0
+		for surface: int in body.mesh.get_surface_count():
+			var vertices: PackedVector3Array = body.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for v: Vector3 in vertices:
+				if absf(v.x) > 1.025 and absf(v.y - 0.84) < 0.06 and absf(v.z - 0.55) < 0.1:
+					sides |= 1 if v.x < 0.0 else 2
+		check(sides == 3, "Azure needs both painted mirror housings at " + level)
+	await _done()
 
 
 func test_scene_has_three_lods_and_required_nodes() -> void:
@@ -397,10 +415,12 @@ func test_part_colours_reach_the_right_materials() -> void:
 				if m == null:
 					continue
 				var coloured: bool = (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_COLOR) != 0
-				var wanted: bool = coloured and CarMaterials.VERTEX_COLOURED.has(m.resource_name)
+				var wanted: bool = coloured and (CarMaterials.VERTEX_COLOURED.has(m.resource_name) or m.has_meta("far_wheel"))  # the LOD2 wheel tells rim from tyre by vertex colour (fix_lod2_rims.py)
 				check(m.vertex_color_use_as_albedo == wanted, "%s %s %s: vertex colour as albedo is %s" % [c["id"], mi.name, m.resource_name, m.vertex_color_use_as_albedo])
 				if wanted and m.resource_name != "M_Rim" and m.resource_name != "M_Paint":  # rim and paint: a shade under the player's colour
-					check(m.albedo_color.is_equal_approx(Color.WHITE), "%s %s: albedo %s would tint the part colours" % [c["id"], m.resource_name, m.albedo_color])
+					# near-black trim is lifted by one neutral factor; every other part colour stays as it is
+					var want: Color = CarMaterials.TRIM_LIFT if m.resource_name == "M_Trim" and not CarMaterials.TRIM_LIT_CARS.has(c["id"]) else Color.WHITE
+					check(m.albedo_color.is_equal_approx(want) and want.s == 0.0, "%s %s: albedo %s would tint the part colours" % [c["id"], m.resource_name, m.albedo_color])
 				if wanted:
 					used[m.resource_name] = true
 		for nm: String in ["M_Trim", "M_Interior", "M_Rim"]:
@@ -616,7 +636,7 @@ func test_nitro_flames_start_at_the_tail_pipes() -> void:
 		var points: PackedVector3Array = fx.flame_points()
 		check(points.size() == 2, "%s: %d flame points" % [c["id"], points.size()])
 		# road level in car space with the car at rest (a frozen car hangs its wheels at full droop, so not from the wheel)
-		var road_y: float = spec.mount_height - spec.suspension_rest + CarVisual.STATIC_SAG_M
+		var road_y: float = spec.mount_height - spec.suspension_rest + CarVisual.static_sag_m(spec)
 		var model: Node3D = car.get_node(CarFactory.VISUAL_NAME).get_child(0) as Node3D
 		var box: AABB = (to_car * model.global_transform) * _box(model, "LOD0")
 		for i: int in points.size():

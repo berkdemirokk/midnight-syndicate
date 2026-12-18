@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 ## Every test uses its own user:// file, never the real save.
 
 const GS: GDScript = preload("res://core/game_state.gd")
-const CAR: String = "noctra_vela"
+const CAR: String = "arden_havoc"
 const EVENT: String = "ortakoy_night"
 const TIME_TRIAL: String = "midnight_time_trial"
 
@@ -66,17 +66,16 @@ func test_full_career_survives_restart() -> void:
 	check(gs.upgrade(CAR, "engine") and gs.upgrade(CAR, "engine"), "two engine upgrades")
 	gs.record_result(EVENT, 61.0, 2)
 	gs.record_result(EVENT, 58.0, 1)
-	gs.record_result(TIME_TRIAL, 80.0, 1)
+	gs.record_result(TIME_TRIAL, 60.0, 1)
 	check(gs.select_car(CAR), "new car is selected")
 	var before: Dictionary = _snapshot(gs)
 	_close(gs)
 
 	var again: Node = _open(path)
 	check(_snapshot(again) == before, "every progression field matches after restart")
-	# 5000 start + 50000 grant - car price (14000 since the 2026-11-29 repricing) - 800 - 1600 upgrades + 3600 (2nd)
-	# + 6000 (1st) + 2880 (time trial, 2 stars): 63061; + 2000 one-time first-race bonus (EVENT is the first race, 2026-12-08)
-	check(CarCatalog.price(CAR) == 14000, "the ledger below assumes the Vela at 14000, got %d" % CarCatalog.price(CAR))
-	check(again.get_cash() == 68056, "cash is 68056 after restart, got %d" % again.get_cash())
+	# Directive #056 ledger: 5000 + 50000 - 20000 Wildfire - 800 and 2260 engine upgrades + 25848 earned.
+	check(CarCatalog.price(CAR) == 20000, "Wildfire price is 20000, got %d" % CarCatalog.price(CAR))
+	check(again.get_cash() == 57788, "cash is 57788 after restart, got %d" % again.get_cash())
 	check(again.has_car(CAR) and again.has_car(CarCatalog.STARTER), "both owned cars survive")
 	check(again.get_selected_car() == CAR, "selected car survives")
 	check(again.get_setup(CAR)["paint_color"] == "1e5aa0", "paint survives, got %s" % again.get_setup(CAR)["paint_color"])
@@ -88,7 +87,7 @@ func test_full_career_survives_restart() -> void:
 	check(again.total_stars() == 5, "total stars is 5, got %d" % again.total_stars())
 	var stats: Dictionary = again.profile["stats"]
 	check(stats["races"] == 3 and stats["wins"] == 1, "stats races 3 wins 1, got %s" % str(stats))
-	check(stats["cash_earned"] == 29456, "cash_earned is 29456, got %d" % stats["cash_earned"])
+	check(stats["cash_earned"] == 25848, "cash_earned is 25848, got %d" % stats["cash_earned"])
 	metric("cash_after_restart", again.get_cash())
 	metric("total_stars", again.total_stars())
 	_close(again)

@@ -1,7 +1,8 @@
+> Update 16 December 2026: Online is enabled by default. Hosting starts a server on a private LAN IPv4 and a playable local client. Automatic address selection may pick the wrong adapter on VPN or multi-adapter systems. Internet hosting requires an explicit action. This new flow was tested on localhost only; physical-device testing remains.
+
 # Online over the internet (experimental): no account, no server, no cost
 
-Status: experimental, OFF by default with the rest of the online mode (`NetConfig.ENABLED = false`, or start with
-`-- --experimental-online`). Built on the LAN mode (`docs/design/ONLINE_LAN.md`); the LAN paths are unchanged.
+The [LAN lobby](ONLINE_LAN.md) offers an explicit internet hosting option. It needs a compatible home router.
 **A real session between two networks has not been run from the development PC.** Everything below marked "tests" ran
 on one machine over loopback, with a fake router where a router is needed.
 
@@ -96,15 +97,14 @@ Not measured: the rendered look of a remote car on a real link; the car's headin
   service; not built).
 
 ## Owner check: two devices, two networks (five steps)
-1. On the home PC start the game with `-- --experimental-online`, open Online, press **Host on internet**. Allow the
+1. On the home PC start the game, open Online, press **Host on internet**. Allow the
    Windows firewall prompt for private and public networks if it appears.
 2. Read the status line. "Open to the internet" with an invite: go on. "Not open to the internet": forward UDP port
    24580 to the PC in the router, find the public IP (the router's status page), type it in Address, press
    **Make invite from address**. If the lobby said the router is behind another network, stop: this connection
    cannot host (carrier NAT); host from another network.
-3. On the same PC start a second game window with `-- --experimental-online`, Online, Address 127.0.0.1, type the
-   6-character join code from the host window's status line ("Join code: ..."), leave Invite empty, Join, Ready.
-4. On a second device on another network (a phone hotspot is enough) start the game with `-- --experimental-online`,
+3. Press Ready on the hosting device. It occupies the first grid slot.
+4. On a second device on another network (a phone hotspot is enough) start the game,
    Online, paste the invite in the Invite field, Join, Ready. The race starts when two players are ready.
 5. Drive a lap on both. Write down: did the join work, the lobby text if it did not, whether the other car moved
    smoothly, and the finish order on both screens. Then press Back on the host and check in the router that the

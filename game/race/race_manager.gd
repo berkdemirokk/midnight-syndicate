@@ -9,6 +9,7 @@ signal countdown_tick(seconds_left: int)  ## 3, 2, 1, then 0 = GO
 signal race_started
 signal lap_completed(car: ArcadeCar, lap: int, lap_time: float)
 signal position_changed(car: ArcadeCar, position: int)  ## 1-based
+signal player_crossed(total_time: float)  ## the player crossed the line; rivals may still be racing
 signal race_finished(results: Array[Dictionary])  ## sorted; keys: car, name, position, total_time, best_lap, is_player
 signal wrong_way_changed(is_wrong: bool)  ## player only
 signal car_eliminated(car: ArcadeCar, place: int)  ## elimination mode: the car is out; place is its final place
@@ -17,6 +18,7 @@ enum State { GRID, COUNTDOWN, RACING, FINISHED }
 
 const GATE_COUNT: int = 4  ## virtual gates per lap; the last one is the start/finish line
 const MIN_ESTIMATE_FRACTION: float = 0.05  ## floor for progress used in the finish time estimate
+const MISTAKES_PER_RACE: int = 3  ## visible rival errors (AIDriver mistakes) the whole field may make in one race
 const ELIM_GRACE_S: float = 60.0  ## elimination: a car still out on a lap this long after the lap leader is out, the last place goes anyway
 
 class Racer extends RefCounted:
@@ -40,7 +42,7 @@ class Racer extends RefCounted:
 
 @export var total_laps: int = 3
 @export var countdown_seconds: int = 3
-@export var finish_wait_s: float = 5.0  ## grace period for rivals after the player finishes, before estimating remaining times
+@export var finish_wait_s: float = 1.5  ## grace period for rivals after the player finishes, before estimating remaining times
 @export var wrong_way_speed_ms: float = 3.0  ## m/s backwards along the line
 @export var wrong_way_time_s: float = 0.5
 ## Race mode, set before setup(). MODE_RACE finishes on laps; MODE_DRIFT ends at time_limit_s and banks the drift
@@ -259,9 +261,18 @@ func _tick_race(delta: float) -> void:
 		if not r.eliminated:
 			_update_progress(r)
 	if _player != null:
+		var mistakes: int = 0  # the field makes at most MISTAKES_PER_RACE visible errors
+		for r: Racer in _racers:
+			if r.driver != null:
+				mistakes += r.driver.mistake_count
 		for r: Racer in _racers:
 			if r.driver != null and not r.eliminated:
+				r.driver.mistake_ok = mistakes < MISTAKES_PER_RACE
 				r.driver.set_reference_gap(_player.distance - r.distance)
+				r.driver.chase_leader = mode == RaceConfig.MODE_RACE and _player.place == 1
+				r.driver.attack_turn = r.place == _player.place + 1  # the car right behind the player, whatever place the player holds (was: the car in 2nd)
+				r.driver.hunt = mode == RaceConfig.MODE_RACE and r.place > _player.place
+				r.driver.set_race_left(float(total_laps) * _track.length - r.distance)
 	_update_wrong_way(delta)
 	_update_places()
 	if mode == RaceConfig.MODE_ELIMINATION:
@@ -313,6 +324,7 @@ func _finish(r: Racer) -> void:
 	if r.is_player:
 		if _finish_deadline < 0.0:
 			_finish_deadline = race_time + finish_wait_s
+		player_crossed.emit(r.total_time)
 	elif r.driver != null:
 		r.driver.set_racing(false)
 

@@ -71,8 +71,9 @@ const LOOP_RMS: Array[float] = [
 ]
 ## RMS of one full-weight loop in the game. Measured on the recorded race mix (docs/design/AUDIO_MEASURED.md): at 0.10
 ## the engine stem sat at -23.6 dBFS, 7 dB under the tyre and effect bed and level with the music. The engine is the
-## anchor of a racing mix, so it is the loudest sustained source.
-const TARGET_RMS: float = 0.17
+## anchor of a racing mix, so it is the loudest sustained source. 2026-12-14: 0.17 to 0.15 with the loops of engine_tone.py:
+## they carry their energy where the ear and a phone speaker are sensitive, 6 to 9 dB more above 350 Hz for the V8.
+const TARGET_RMS: float = 0.15
 
 static var _loops_ok: int = -1  ## cache: 1 when all 48 loops load, 0 when any is missing, -1 not checked yet
 
@@ -118,3 +119,15 @@ static func engine_for_spec(spec: CarSpec) -> int:
 	if kmh <= 200.0 or spec.mass_kg <= 1100.0:
 		return 0
 	return 1
+
+
+## Pitch trim of one car inside its engine family (2026-12-15: the 11 V8s played the same loops and differed by redline only).
+## Optional spec meta "engine_pitch_trim" wins; otherwise by mass: a 1000 kg car sings 2.9 % higher, a 2150 kg one sits 5 %
+## lower (never more than +-5 %). CarAudio multiplies the rpm the bands are chosen and pitched by with it, so the pitch stays
+## inside the band zone.
+static func trim_for_spec(spec: CarSpec) -> float:
+	if spec == null:
+		return 1.0
+	if spec.has_meta(&"engine_pitch_trim"):
+		return clampf(float(spec.get_meta(&"engine_pitch_trim")), 0.9, 1.1)
+	return 1.0 + clampf((1400.0 - spec.mass_kg) / 1400.0, -0.5, 0.5) * 0.10

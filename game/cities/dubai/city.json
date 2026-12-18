@@ -12,7 +12,9 @@
  },
  "country_names": {
   "en": "United Arab Emirates",
-  "tr": "Birleşik Arap Emirlikleri"
+  "tr": "Birleşik Arap Emirlikleri",
+  "es": "Emiratos Árabes Unidos",
+  "ca": "Emirats Àrabs Units"
  },
  "languages": [
   "en",

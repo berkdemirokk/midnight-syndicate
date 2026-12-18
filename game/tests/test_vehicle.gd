@@ -124,8 +124,9 @@ func test_acceleration() -> void:
 			break
 	metric("accel_0_100_s", t100)
 	metric("accel_0_200_s", t200)
-	check_range(t100, 2.8, 4.5, "0-100 km/h time (s)")
-	check_range(t200, 0.0, 12.0, "0-200 km/h time (s)")
+	# 2026-12-15 (directive #055): the free starter is softer off the line, 0-100 in 4.5-5.0 s and 0-200 in 13-16 s (was 2.8-4.5 and under 12)
+	check_range(t100, 4.5, 5.0, "0-100 km/h time (s)")
+	check_range(t200, 13.0, 16.0, "0-200 km/h time (s)")
 	await cleanup([car, ground])
 
 
@@ -172,7 +173,8 @@ func test_nitro() -> void:
 		max_kmh = maxf(max_kmh, car.speed_kmh)
 	metric("nitro_top_speed_kmh", max_kmh)
 	metric("nitro_top_speed_ratio", max_kmh / spec.top_speed_kmh)
-	check(max_kmh >= spec.top_speed_kmh * 1.10, "nitro top speed %.1f km/h, expected >= %.1f" % [max_kmh, spec.top_speed_kmh * 1.10])
+	# 2026-12-15 (directive #055): nitro top speed 260 km/h on a 240 km/h car, a share of 1.083 (was 1.10 on 286 km/h)
+	check(max_kmh >= spec.top_speed_kmh * 1.08, "nitro top speed %.1f km/h, expected >= %.1f" % [max_kmh, spec.top_speed_kmh * 1.08])
 
 	# Release: nitro_ended fires once, then the tank refills passively.
 	car.input.nitro = false
@@ -723,6 +725,19 @@ func test_legacy_spec_gear_and_reset() -> void:
 	var expected_gear: int = clampi(int(kmh / (legacy.top_speed_kmh / float(legacy.gear_count))) + 1, 1, legacy.gear_count)
 	check(car.gear == expected_gear, "legacy speed-band gear %d, expected %d" % [car.gear, expected_gear])
 	check(car.rpm_norm >= 0.0 and car.rpm_norm <= 1.0, "legacy RPM is out of range")
+	# 2026-12-14: an upshift falls by the gear ratio (3rd to 4th: to 3/4 of the revs), not to idle; no hunting at the shift speed
+	var band: float = legacy.top_speed_kmh / float(legacy.gear_count)
+	for i: int in 60:
+		car._update_gear_and_rpm(band * 2.99, band * 2.99 / 3.6, 1.0 / HZ)
+	var before: float = car._rpm_disp
+	for i: int in 60:
+		car._update_gear_and_rpm(band * 3.01, band * 3.01 / 3.6, 1.0 / HZ)
+	check(car.gear == 4, "legacy gear %d just above the shift speed, expected 4" % car.gear)
+	check_range(car._rpm_disp / before, 0.74, 0.77, "legacy upshift rpm ratio")
+	car._update_gear_and_rpm(band * 2.95, band * 2.95 / 3.6, 1.0 / HZ)
+	check(car.gear == 4, "legacy gearbox hunts at the shift speed")
+	car._update_gear_and_rpm(band * 2.5, band * 2.5 / 3.6, 1.0 / HZ)
+	check(car.gear == 3, "legacy gearbox does not shift down")
 	car.reset_to(_origin(0.0, 0.0))
 	check(car.gear == 1 and car.rpm_norm == 0.0, "legacy reset did not restore first gear and zero normalized RPM")
 	await cleanup([car])

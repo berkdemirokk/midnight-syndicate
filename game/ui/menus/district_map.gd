@@ -38,7 +38,7 @@ class MapPanel:
 
 	func _draw() -> void:
 		CityBackdrop.paint(self, size, MSTheme.font("regular"))
-		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4.0)), MSTheme.tint(MSTheme.RED, 0.85))
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4.0)), MSTheme.tint(MSTheme.ACCENT, 0.85))
 		var n: int = DistrictCatalog.count()
 		var r: float = MSTheme.px(DistrictMap.NODE_R)
 		for d: int in range(2, n + 1):  # the route into each district: gold where the player holds the district it leaves
@@ -57,7 +57,7 @@ class MapPanel:
 				draw_circle(c, r - 5.0, MSTheme.tint(MSTheme.GOLD, 0.9))
 			draw_arc(c, r, 0.0, TAU, 48, col, 3.0, true)
 			if d == screen.get_selected():
-				draw_arc(c, r + 8.0, 0.0, TAU, 48, MSTheme.RED, 3.0, true)
+				draw_arc(c, r + 8.0, 0.0, TAU, 48, MSTheme.ACCENT, 3.0, true)  # one selected state: the lime ring (R4-UI-05)
 			var num_px: int = MSTheme.px(30)
 			var num_w: float = num_font.get_string_size(str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px).x
 			draw_string(num_font, c + Vector2(-num_w * 0.5, float(num_px) * 0.36), str(d), HORIZONTAL_ALIGNMENT_LEFT, -1, num_px, MSTheme.GRAPHITE if mine else col)
@@ -268,7 +268,7 @@ func _detail_panel() -> Control:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	panel.add_child(v)
-	_d_name = _label("", "slant", MSTheme.TYPE_TITLE, MSTheme.TEXT)
+	_d_name = _label("", "slant", MSTheme.TYPE_HEADING if MSTheme.phone else MSTheme.TYPE_TITLE, MSTheme.TEXT)  # phone: the 60 px name cost two body lines of the scroll below
 	_d_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_d_name)
 	_d_status = _label("", "tracked", MSTheme.TYPE_LABEL, MSTheme.MUTED)
@@ -284,7 +284,7 @@ func _detail_panel() -> Control:
 	ScrollFade.attach(scroll, MSTheme.PLATE_BG)  # a block cut by the bottom edge reads as "more below"
 	_d_body = VBoxContainer.new()
 	_d_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_d_body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_M))
+	_d_body.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))  # SP_M cut the closing note at 2556x1179
 	scroll.add_child(_d_body)
 	_go_btn = Button.new()
 	_go_btn.name = "Races"
@@ -301,14 +301,14 @@ func _detail_panel() -> Control:
 
 
 ## A stat block: STEEL caps caption over a TYPE_HEADING value that wraps whole words; an optional bar under it.
-func _stat(parent: Container, caption_key: String, value: String, col: Color = MSTheme.TEXT, bar: float = -1.0) -> void:
+func _stat(parent: Container, caption_key: String, value: String, col: Color = MSTheme.TEXT, bar: float = -1.0, type_px: int = MSTheme.TYPE_HEADING) -> void:
 	var b := VBoxContainer.new()
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_XS))
 	var cap: Label = _label(I18n.t(caption_key), "tracked", MSTheme.TYPE_LABEL, MSTheme.STEEL)
 	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_child(cap)
-	var val: Label = _label(value, "digits", MSTheme.TYPE_HEADING, col)
+	var val: Label = _label(value, "digits", type_px, col)
 	val.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # whole words wrap; a long name is never cut
 	b.add_child(val)
 	if bar >= 0.0:
@@ -334,14 +334,17 @@ func _note(text: String, col: Color) -> void:
 
 # --- text and state -------------------------------------------------------------------------------------
 
+const NBSP: String = "\u00a0"  ## glues a car or district name: the reward wraps only between its parts, never "BOĞAZ" / "SAHİLİ"
+
+
 ## Reward of a conquest as one line: cash, the trophy car, and the district it opens (the city after the last one).
 static func reward_text(district: int) -> String:
 	var info: Dictionary = DistrictCatalog.find(district)
 	var parts: PackedStringArray = [RaceHUD.money(int(info.get("cash", 0)))]
 	if info.has("car"):
-		parts.append(RecordsScreen.car_name(str(info["car"])))
+		parts.append(RecordsScreen.car_name(str(info["car"])).replace(" ", NBSP))
 	if DistrictCatalog.opens(district) > 0:
-		parts.append(I18n.t(DistrictCatalog.name_key(DistrictCatalog.opens(district))))
+		parts.append(I18n.t(DistrictCatalog.name_key(DistrictCatalog.opens(district))).replace(" ", NBSP))
 	elif district == DistrictCatalog.MAIN_DISTRICTS:
 		parts.append(I18n.t("district.reward_city"))
 	return " · ".join(parts)
@@ -391,12 +394,13 @@ func _refresh_detail() -> void:
 	_d_name.text = I18n.t(DistrictCatalog.name_key(d))
 	_d_status.text = I18n.t("district.status.%s" % st)
 	_d_status.add_theme_color_override("font_color", STATUS_COL[st])
-	_d_crew.text = I18n.t(DistrictCatalog.crew_key(d))
+	_d_crew.text = I18n.t("district.crew_led") % [I18n.t(DistrictCatalog.crew_key(d)), I18n.t(DistrictCatalog.leader_key(d))]  # leader rides on the crew line: the REWARD block fits a phone panel
 	for c: Node in _d_body.get_children():
 		_d_body.remove_child(c)
 		c.queue_free()
-	_stat(_d_body, "district.leader", I18n.t(DistrictCatalog.leader_key(d)))
-	_stat(_d_body, "district.boss", I18n.t(EventCatalog.name_key(boss)))
+	# boss and prize in body size: on a 1334x750 phone the heading-size pair pushed REP NEEDED under the scroll fade
+	_stat(_d_body, "district.boss", I18n.t(EventCatalog.name_key(boss)), MSTheme.TEXT, -1.0, MSTheme.TYPE_BODY)
+	_stat(_d_body, "district.reward", reward_text(d), MSTheme.GOLD, -1.0, MSTheme.TYPE_BODY)
 	var need: int = DistrictCatalog.rep_needed(d)
 	var rep: int = GameState.get_rep()
 	var q: Array[String] = DistrictCatalog.qualifiers(d)
@@ -406,9 +410,8 @@ func _refresh_detail() -> void:
 		_stat(_d_body, "district.defence", I18n.t("district.defence_now") if left <= 0 else I18n.t("district.defence_in") % left, MSTheme.RED if left <= 0 else MSTheme.TEXT)
 	else:
 		var row: HBoxContainer = _pair()
-		_stat(row, "district.rep", "%s / %s" % [RaceHUD.group_int(mini(rep, need)), RaceHUD.group_int(need)], MSTheme.GO if rep >= need else MSTheme.TEXT, float(rep) / float(maxi(need, 1)))
-		_stat(row, "district.qualifiers", "%d / %d" % [passed, q.size()], MSTheme.GO if passed >= q.size() else MSTheme.TEXT, float(passed) / float(maxi(q.size(), 1)))
-	_stat(_d_body, "district.reward", reward_text(d), MSTheme.GOLD)
+		_stat(row, "district.rep", "%s / %s" % [RaceHUD.group_int(mini(rep, need)), RaceHUD.group_int(need)], MSTheme.GO if rep >= need else MSTheme.TEXT, float(rep) / float(maxi(need, 1)), MSTheme.TYPE_BODY if MSTheme.phone else MSTheme.TYPE_HEADING)
+		_stat(row, "district.qualifiers", "%d / %d" % [passed, q.size()], MSTheme.GO if passed >= q.size() else MSTheme.TEXT, float(passed) / float(maxi(q.size(), 1)), MSTheme.TYPE_BODY if MSTheme.phone else MSTheme.TYPE_HEADING)
 	match st:
 		DistrictCatalog.STATUS_OWNED:
 			_note(I18n.t("district.note.owned"), MSTheme.GOLD)

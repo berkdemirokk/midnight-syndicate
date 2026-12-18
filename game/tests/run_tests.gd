@@ -18,6 +18,11 @@ class ErrLogger extends Logger:
 
 var _err := ErrLogger.new()
 
+## Files dealt to the CI shards test by test instead of whole. The seven per-screen sweeps of the garage framing file take
+## 76 s each on the CI runner: 9.5 of the 16 minutes of the shard that drew the whole file, which then ran into the 35 minute
+## job limit behind a slow checkout and import (run 49233098175, 2026-12-14; no test failed). Every test still runs once.
+const SPLIT_BY_TEST: PackedStringArray = ["test_garage_camera_framing.gd"]
+
 
 func _initialize() -> void:
 	OS.add_logger(_err)
@@ -32,6 +37,13 @@ func _run() -> void:
 	# Tests that switch language or presets with autosave on must not rewrite the player's user://settings.cfg:
 	# the capture harness reads that file, and English HUDs leaked into district captures (2026-12-08).
 	root.get_node("Settings").set("config_path", "user://settings_tests.cfg")
+	# The Settings autoload has already read the player's user://settings.cfg (language, motion, camera style...). A test run
+	# starts from the defaults CI sees instead, so results do not depend on the machine's saved choices (a Turkish dev profile
+	# hid the English HUD's wider top column: CI failed 4 garage tests that passed here, 2026-12-12).
+	var fresh: Object = (load("res://core/settings.gd") as GDScript).new()
+	for key: String in ["steering_mode", "auto_accelerate", "haptics", "difficulty", "reduced_motion", "camera_style", "bloom", "language", "perf_card"]:
+		root.get_node("Settings").set(key, fresh.get(key))
+	fresh.free()
 	await process_frame
 	await process_frame
 	var only := PackedStringArray()
@@ -41,7 +53,8 @@ func _run() -> void:
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=").split(",")
 		elif a.begins_with("--shard="):
-			# CI splits the suite over parallel runners: --shard=0/4 runs files 0, 4, 8, ... of the sorted list.
+			# CI splits the suite over parallel runners: --shard=0/4 runs files 0, 4, 8, ... of the sorted list, and
+			# tests 0, 4, 8, ... of each SPLIT_BY_TEST file.
 			var kn := a.trim_prefix("--shard=").split("/")
 			shard_k = int(kn[0])
 			shard_n = maxi(1, int(kn[1]))
@@ -54,11 +67,13 @@ func _run() -> void:
 	if shard_n > 1:
 		var picked: Array[String] = []
 		for i: int in files.size():
-			if i % shard_n == shard_k:
+			if i % shard_n == shard_k or SPLIT_BY_TEST.has(files[i]):
 				picked.append(files[i])
 		files = picked
 
 	var out_path: String = ProjectSettings.globalize_path("res://").path_join("../evidence/test_results.json").simplify_path()
+	if "--local-report" in OS.get_cmdline_user_args():
+		out_path = out_path.get_base_dir().path_join("finish/shard%d.json" % shard_k)
 	var results: Dictionary = {}
 	# A full run rebuilds the file; a partial run (--only) merges into it.
 	if not only.is_empty() and FileAccess.file_exists(out_path):
@@ -77,9 +92,14 @@ func _run() -> void:
 			results[f] = {"error": "script does not load"}
 			continue
 		var file_result: Dictionary = {}
+		var split: bool = shard_n > 1 and SPLIT_BY_TEST.has(f)
+		var test_index := -1
 		for m: Dictionary in script.get_script_method_list():
 			var mname: String = m["name"]
 			if not mname.begins_with("test_"):
+				continue
+			test_index += 1
+			if split and test_index % shard_n != shard_k:
 				continue
 			var t: Object = script.new()
 			t.tree = self
@@ -110,7 +130,8 @@ func _run() -> void:
 				for msg: String in fails:
 					print("       - " + msg)
 			file_result[mname] = {"pass": fails.is_empty(), "failures": fails, "metrics": t.metrics}
-		results[f] = file_result
+		if not (split and file_result.is_empty()):  # a split file with fewer tests than shards leaves some shards none of it
+			results[f] = file_result
 
 	results["_meta"] = {
 		"godot": Engine.get_version_info()["string"],
@@ -123,4 +144,5 @@ func _run() -> void:
 		fa.store_string(JSON.stringify(results, "  "))
 		fa.close()
 	print("== %d tests, %d failed ==" % [total, failed])
+	await MusicPlayer.release_if_active()
 	quit(1 if failed > 0 else 0)

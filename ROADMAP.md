@@ -53,7 +53,7 @@ Each step closes on its acceptance line in the research file, not on this list.
     a fix build within 7 days. Other storefronts open after two crash-free weeks, not at a rating count.
 
 ### After 1.0
-- [ ] 1.1 cosmetic shop (owner decision 2026-12-07, "Evet, B olsun"): one-time in-app purchases for cosmetics only
+- [ ] Shop moved into 1.0 (owner, 2026-12-15: "para kazanmalıyız"; `docs/store/IN_APP_PURCHASES.md`). Scope from 2026-12-07, "Evet, B olsun": one-time in-app purchases for cosmetics only
   (paints, rims, car packs), never pay-to-win (no stat boosts, no cash, no currency, nothing random). No ads, so the
   App Privacy label stays "Data Not Collected". Reuse `game/store/`; before submitting: a real-iPhone sandbox purchase
   and restore (`docs/release/STOREKIT_SANDBOX_TEST.md`), privacy text, age rating and App Privacy answered again.
@@ -67,8 +67,8 @@ Each step closes on its acceptance line in the research file, not on this list.
   the surface pass on all eleven cars, facade depth. A hero render may serve icon, splash and posts only;
   store screenshots show the app in use.
 - No comparison sheet against the Ferrari card. Before/after sheets compare this game with itself.
-- Price decided 2026-12-07: 1.0 free with no in-app purchases and no ads; 1.1 adds a cosmetic shop (see "After
-  1.0"). Still open before store text: the design rule against real cities next to the shipped Istanbul landmarks.
+- Price: 1.0 is a free download with five optional one-time packs and no ads (owner, 2026-12-15, replaces the decision of
+  2026-12-07 to sell nothing before 1.1). Still open before store text: the design rule against real cities next to the shipped Istanbul landmarks.
 - Not covered by any step and needed for the goal: an audience (only the owner can bring it), sound judged by
   ear, first launch time on Metal, an iPad run, crash breadcrumbs readable without a Mac.
 

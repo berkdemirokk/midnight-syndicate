@@ -24,6 +24,7 @@ const CARS_FIXED: PackedStringArray = [
 	"bosfor_moda", "arden_shaker", "arden_bruiser", "arden_havoc", "arden_ramjet", "noctra_meridian",  # 2026-12-07 batch 3, same recipe (noise 12-14 -> 5.2-8.1, disagreement 0)
 	"bosfor_sahil", "kestrel_vanta", "bosfor_yildirim", "bosfor_vali", "kestrel_lynx", "kestrel_marten",  # 2026-12-08 batch 4, same recipe (noise 14-19 -> 4.0-8.3, disagreement 0)
 	"bosfor_kivilcim", "atmaca_modified",  # 2026-12-08 batch 5 (noise 20 -> 5.9 / 6.8, disagreement 0)
+	"noctra_volta", "noctra_sovereign", "noctra_titan",  # 2026-12-10 repaint_lod0.py on the shipped LOD0 (sources absent), Blender noise 21.5/19.9/20.0 -> 8.2/6.3/7.4
 ]
 ## The vitrine batch being rebuilt now (baseline in evidence/car_surface/baseline.json: only kestrel_apex passes).
 const CARS_NEXT: PackedStringArray = [

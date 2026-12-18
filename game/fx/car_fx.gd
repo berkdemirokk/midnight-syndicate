@@ -25,7 +25,17 @@ const SMOKE_SLIP_RANGE_DEG: float = 12.0
 ## Slip and drift smoke need this speed: a bump or spin at 20-30 km/h does not cook the tyres.
 @export var smoke_min_kmh: float = 35.0
 const SMOKE_MIN_SPEED_MS: float = 3.0  ## below this the slip angle is noise
-const DRIFT_SMOKE_MIN: float = 0.8  ## a drift always smokes hard, whatever its slip angle
+const DRIFT_SMOKE_MIN: float = 0.9  ## a drift always smokes hard, whatever its slip angle (0.8 until the 2026-12-15 fx2 pass); a wider slip adds the last tenth
+## Hard braking from speed (player only): light dark marks and a thin haze at the rear tyres.
+const BRAKE_MARK_MIN: float = 0.8  ## pedal
+const BRAKE_MARK_KMH: float = 120.0
+const BRAKE_MARK_STRENGTH: float = 0.5  ## alpha share of a drift mark
+const BRAKE_SMOKE: float = 0.3  ## share of the smoke emitters
+## Wall scrape: while the car rides a guard wall, a small spark puff every SCRAPE_STEP_S (0.13 s at 30 km/h down to 0.1 s at 200).
+const SCRAPE_MIN_S: float = 0.08  ## seconds of unbroken wall contact before it counts as a scrape, not a bump
+const SCRAPE_MIN_KMH: float = 30.0
+const SCRAPE_STEP_S: Vector2 = Vector2(0.13, 0.1)
+const HIT_FULL_IMPULSE: float = 12000.0  ## N*s: a hit this hard throws the full spark count
 const WIND_FRACTION: float = 0.3  ## puffs trail at 30% of the car's velocity
 ## Rear slip angle above which a wheel leaves a skid mark (drifts always do).
 @export var skid_slip_deg: float = 15.0
@@ -41,12 +51,15 @@ var smoke: TireSmoke
 var sparks: Sparks
 var headlights: Headlights
 var skid: SkidMarks
-var wind: WindStreaks  ## player only (no lamp pools): world-space speed streaks
 var trail: AirTrail  ## player only: nitro air streaks off the rear corners
+var flecks: RoadFlecks  ## player only: dust over the road that rushes past at speed
 var _wheel_world: PackedVector3Array = PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var _slip_out: PackedFloat32Array = PackedFloat32Array([0.0, 0.0])
 var _marks: PackedByteArray = PackedByteArray([0, 0])
 var _exclude: Array[RID] = []  ## the car itself, for the road probe
+var _contact_local: Vector3 = Vector3.ZERO  ## last contact point in car space (hit or touch): where a scrape throws its sparks
+var _contact_valid: bool = false
+var _scrape_clock: float = 0.0
 
 
 func _ready() -> void:
@@ -76,16 +89,23 @@ func _ready() -> void:
 	add_child(skid)
 	add_child(sparks)
 	_exclude.append(car.get_rid())
+	if car.spec != null:  # the wheel contacts follow the car's own track and wheelbase (the default is the starter's)
+		var hw: float = car.spec.track_rear * 0.5
+		var z: float = car.spec.wheelbase * 0.5
+		var y: float = car.spec.mount_height
+		rear_wheel_offsets = PackedVector3Array([Vector3(-hw, y, z), Vector3(hw, y, z)])
 	add_child(headlights)
 	if not lamp_pools:  # the player: rivals keep their budget (lamp_pools is set before the CarFx enters the tree)
-		wind = WindStreaks.new()
-		wind.car = car
-		add_child(wind)
 		trail = AirTrail.new()
 		trail.car = car
 		trail.corners = trail_points()
 		trail.layers = body_layers  ## every mesh under the car sits on the car layers (test_race_scene fill-light check)
 		add_child(trail)
+		flecks = RoadFlecks.new()
+		flecks.car = car
+		flecks.daylight = not headlights_on
+		flecks.layers = body_layers
+		add_child(flecks)
 	flames.set_exhaust_points(flame_points())
 	flames.daylight = not headlights_on  # race_scene turns the lamps on at sunset and night only
 	flames.set_wet_road(wet_road)
@@ -94,6 +114,8 @@ func _ready() -> void:
 	car.nitro_started.connect(_on_nitro_started)
 	car.nitro_ended.connect(_on_nitro_ended)
 	car.hit.connect(_on_hit)
+	car.touch.connect(_on_touch)
+	smoke.set_night(headlights_on)
 
 
 ## Car-space points (forward is -Z) where the nitro flames start: the tail pipe markers of the car's model. A model
@@ -133,6 +155,8 @@ func _exit_tree() -> void:
 			car.nitro_ended.disconnect(_on_nitro_ended)
 		if car.hit.is_connected(_on_hit):
 			car.hit.disconnect(_on_hit)
+		if car.touch.is_connected(_on_touch):
+			car.touch.disconnect(_on_touch)
 
 
 func _process(delta: float) -> void:
@@ -146,6 +170,8 @@ func _process(delta: float) -> void:
 	var lateral: float = car.linear_velocity.dot(xf.basis.x)
 	var wind: Vector3 = -car.linear_velocity * WIND_FRACTION
 	wind.y = 0.0
+	var light_mark: bool = false  ## a mark laid by braking only: fainter than a drift mark
+	var braking: bool = not lamp_pools and car.input.brake >= BRAKE_MARK_MIN and car.speed_kmh >= BRAKE_MARK_KMH
 	for i: int in 2:
 		var idx: int = RL + i
 		var amount: float = 0.0
@@ -157,12 +183,33 @@ func _process(delta: float) -> void:
 				if car.is_drifting:
 					amount = maxf(amount, DRIFT_SMOKE_MIN)
 			if amount == 0.0 and car.speed_kmh < smoke_launch_max_kmh and car.input.throttle >= smoke_launch_throttle:
-				amount = 0.4  ## standing-start wheelspin
-			_marks[i] = 1 if (car.is_drifting or slip_deg >= skid_slip_deg) else 0
+				amount = 0.14 if wet_road else 0.4  ## less tyre smoke on a wet launch
+			var sliding: bool = car.is_drifting or slip_deg >= skid_slip_deg
+			if braking and not sliding:
+				amount = maxf(amount, BRAKE_SMOKE)
+				light_mark = true
+			_marks[i] = 1 if (sliding or braking) else 0
 		_slip_out[i] = amount
 		_wheel_world[i] = xf * rear_wheel_offsets[i]
 	smoke.update_puffs(_wheel_world, _slip_out, xf.basis.x * signf(lateral), absf(lateral), wind, car.linear_velocity)
-	skid.update(_wheel_world, _marks, delta, car.get_world_3d().direct_space_state, _exclude)
+	skid.update(_wheel_world, _marks, delta, car.get_world_3d().direct_space_state, _exclude, BRAKE_MARK_STRENGTH if light_mark else 1.0)
+	_scrape(xf, delta)
+
+
+## A spark puff every SCRAPE_STEP_S while the car rides a wall guard (wall_contact_s feeds the camera and the sound too).
+func _scrape(xf: Transform3D, delta: float) -> void:
+	var contact_s: float = car.wall_contact_s()
+	if contact_s <= 0.0:
+		_contact_valid = false
+		_scrape_clock = 0.0
+		return
+	if not _contact_valid or contact_s < SCRAPE_MIN_S or car.speed_kmh < SCRAPE_MIN_KMH:
+		return
+	_scrape_clock -= delta
+	if _scrape_clock > 0.0:
+		return
+	_scrape_clock = lerpf(SCRAPE_STEP_S.x, SCRAPE_STEP_S.y, clampf(car.speed_kmh / NITRO_FULL_KMH, 0.0, 1.0))
+	sparks.scrape(xf * _contact_local, car.linear_velocity)
 
 
 ## Lateral slip angle in degrees at rear wheel i: the velocity of that contact point, body frame.
@@ -190,8 +237,18 @@ func _on_nitro_ended() -> void:
 
 
 func _on_hit(impulse: float, world_pos: Vector3) -> void:
+	_remember_contact(world_pos)
 	if impulse >= spark_min_impulse:
-		sparks.burst(world_pos)
+		sparks.burst(world_pos, car.linear_velocity, clampf(impulse / HIT_FULL_IMPULSE, 0.3, 1.0))
+
+
+func _on_touch(_kind: StringName, _speed_ms: float, world_pos: Vector3) -> void:
+	_remember_contact(world_pos)
+
+
+func _remember_contact(world_pos: Vector3) -> void:
+	_contact_local = car.global_transform.affine_inverse() * world_pos
+	_contact_valid = true
 
 
 func set_headlights(on: bool) -> void:

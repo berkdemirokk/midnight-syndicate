@@ -1,0 +1,34 @@
+== city
+[gpu_run] end rc=0 secs=55 peak_mem_kb=4466220 temp=42
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== maslak
+[gpu_run] end rc=0 secs=55 peak_mem_kb=4653628 temp=44
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== bogaz
+[gpu_run] end rc=0 secs=61 peak_mem_kb=4606032 temp=45
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== galata
+[gpu_run] end rc=0 secs=56 peak_mem_kb=4593780 temp=37
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== yildirim
+[gpu_run] end rc=0 secs=55 peak_mem_kb=4711104 temp=38
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== dolapdere
+[gpu_run] end rc=0 secs=55 peak_mem_kb=4920252 temp=40
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== taksim
+[gpu_run] end rc=0 secs=72 peak_mem_kb=5489148 temp=42
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== nisantasi
+[gpu_run] end rc=0 secs=50 peak_mem_kb=5518380 temp=44
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+[CAPTURE] scenario=tod_tracks shots=2 errors=0 exit=0
+== city_districts (timed)
+[gpu_run] end rc=0 secs=33 peak_mem_kb=4683828 temp=42

@@ -13,6 +13,25 @@ const MAX_TRIS: int = 400  ## per kit piece; the whole kit is a few hundred tria
 const MIN_PER_KIND: Dictionary = {"barrier": 150, "crowd": (40 if EventDressing.CROWD_ENABLED else 0), "flag": 30, "cafe": 5}
 
 
+func test_barrier_print_band() -> void:
+	var dressing := EventDressing.new()
+	for i in 3:
+		var kind := "barrier_%d" % i
+		var mesh := dressing._barrier_mesh(kind)
+		check(mesh == dressing._barrier_mesh(kind), "chunks reuse the same barrier mesh")
+		var arrays := mesh.surface_get_arrays(0)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+		var band := Vector2(1, 0)
+		for j in vertices.size():
+			if vertices[j].z > 0.0 and absf(normals[j].z) > 0.9:
+				band.x = minf(band.x, uv[j].y)
+				band.y = maxf(band.y, uv[j].y)
+		check(band.x <= 0.25 and band.y >= 0.75, "%s covers entire sponsor strip" % kind)
+	dressing.free()
+
+
 func _tris(mesh: Mesh) -> int:
 	var total: int = 0
 	for i: int in mesh.get_surface_count():
@@ -122,6 +141,19 @@ func test_night_per_chunk_nodes_have_ranges() -> void:
 	await cleanup([track])
 
 
+func test_event_chunks_share_geometry_but_keep_separate_transforms() -> void:
+	var d := add(EventDressing.new()) as EventDressing
+	for i in 2:
+		var items := [{"pos": Vector3.RIGHT * i * 20.0, "face": Vector3.FORWARD}]
+		d._build_group("flag", i, items, Transform3D.IDENTITY)
+		d._build_group("cafe", i, items, Transform3D.IDENTITY)
+	for name: String in ["flag", "cafe_awning", "cafe_set", "cafe_bulb", "cafe_pool"]:
+		var a := (d.get_node(name + "_c0") as MultiMeshInstance3D).multimesh
+		var b := (d.get_node(name + "_c1") as MultiMeshInstance3D).multimesh
+		check(a != b and a.mesh == b.mesh, name + " should share geometry but keep per-chunk instances")
+	await cleanup([d])
+
+
 func test_crowd_nodes_per_chunk_are_bounded() -> void:
 	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
 	add(track)
@@ -164,4 +196,60 @@ func test_low_barriers_only() -> void:
 			nodes += 1
 			check((n as GeometryInstance3D).visibility_range_end <= 120.0, "%s draws past the Low range" % n.name)
 	metric("event_nodes_low", nodes)
+	await cleanup([track])
+
+
+## Open water side (Bogaz, sea on the left): no barrier on that side outside the start/finish zone, the land side and the
+## grid zone keep theirs. The row hid the Bosphorus in the chase view (gap audit 2026-12-09 #8).
+func test_open_sea_side_keeps_only_the_grid_barriers() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(2)
+	var d := EventDressing.new()
+	d.open_side = -1.0
+	track.add_child(d)
+	d.setup(track, "night")
+	await frames(3)
+	var sea_in_zone: int = 0
+	var sea_outside: int = 0
+	var land: int = 0
+	for p: Dictionary in d.placements:
+		if not String(p.kind).begins_with("barrier"):
+			continue
+		if float(p.lateral) > 0.0:
+			land += 1
+		elif d._in_start_zone(float(p.s)):
+			sea_in_zone += 1
+		else:
+			sea_outside += 1
+	check(sea_outside == 0, "%d sea-side barriers outside the start/finish zone" % sea_outside)
+	check(sea_in_zone >= 20, "sea-side grid barriers %d, want >= 20 (the grid keeps its race-event row)" % sea_in_zone)
+	check(land >= 150, "land-side barriers %d, want >= 150" % land)
+	metric("sea_barriers_grid", sea_in_zone)
+	metric("land_barriers", land)
+	await cleanup([track])
+
+## Bogaz in the race: both sides open. Barriers stand only in the start/finish zone, on both sides of the grid.
+func test_open_both_sides_keeps_only_the_grid_barriers() -> void:
+	var track: Track = (load(TRACK) as PackedScene).instantiate() as Track
+	add(track)
+	await frames(2)
+	var d := EventDressing.new()
+	d.open_side = -1.0
+	d.open_both = true
+	track.add_child(d)
+	d.setup(track, "night")
+	await frames(3)
+	var in_zone: Array[int] = [0, 0]  # sea, land
+	var outside: int = 0
+	for p: Dictionary in d.placements:
+		if not String(p.kind).begins_with("barrier"):
+			continue
+		if d._in_start_zone(float(p.s)):
+			in_zone[1 if float(p.lateral) > 0.0 else 0] += 1
+		else:
+			outside += 1
+	check(outside == 0, "%d barriers outside the start/finish zone" % outside)
+	check(in_zone[0] >= 20 and in_zone[1] >= 20, "grid barriers sea %d land %d, want >= 20 each" % [in_zone[0], in_zone[1]])
+	metric("open_both_grid_barriers", in_zone)
 	await cleanup([track])

@@ -1,0 +1,40 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.357 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5060 Ti
+
+[CAPTURE] run preset=high profile=desktop adapter_type=discrete lighting_valid=true adapter=NVIDIA GeForce RTX 5060 Ti
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/LOD0/body surfaces=1
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/LOD1/body surfaces=1
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/LOD2/body surfaces=1
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/LOD3/body surfaces=1
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/SunShadowProxy/body surfaces=1
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/LOD1Mirror/body surfaces=1
+BODY arden_ramjet /root/Garage/Pivot/ArdenRamjet/LOD2Mirror/body surfaces=1
+FRAME desktop arden_ramjet overview car/free w=0.77 h=0.44 inside=true
+FRAME desktop arden_ramjet front car/free w=0.68 h=0.73 inside=true
+FRAME desktop arden_ramjet side car/free w=0.81 h=0.44 inside=true
+FRAME desktop arden_ramjet rear34 car/free w=0.77 h=0.45 inside=true
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/LOD0/body surfaces=2
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/LOD1/body surfaces=1
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/LOD2/body surfaces=1
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/LOD3/body surfaces=1
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/SunShadowProxy/body surfaces=1
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/LOD1Mirror/body surfaces=1
+BODY noctra_sable /root/Garage/Pivot/NoctraSable/LOD2Mirror/body surfaces=1
+FRAME desktop noctra_sable overview car/free w=0.77 h=0.54 inside=true
+FRAME desktop noctra_sable front car/free w=0.63 h=0.72 inside=true
+FRAME desktop noctra_sable side car/free w=0.81 h=0.48 inside=true
+FRAME desktop noctra_sable rear34 car/free w=0.77 h=0.54 inside=true
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/LOD0/body surfaces=1
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/LOD1/body surfaces=1
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/LOD2/body surfaces=1
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/LOD3/body surfaces=1
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/SunShadowProxy/body surfaces=1
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/LOD1Mirror/body surfaces=1
+BODY kestrel_vanta /root/Garage/Pivot/KestrelVanta/LOD2Mirror/body surfaces=1
+FRAME desktop kestrel_vanta overview car/free w=0.77 h=0.45 inside=true
+FRAME desktop kestrel_vanta front car/free w=0.70 h=0.73 inside=true
+FRAME desktop kestrel_vanta side car/free w=0.81 h=0.44 inside=true
+FRAME desktop kestrel_vanta rear34 car/free w=0.77 h=0.47 inside=true
+[CAPTURE] scenario=garage_aaa shots=15 errors=0 exit=0
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:8900)

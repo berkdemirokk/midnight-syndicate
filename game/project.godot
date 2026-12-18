@@ -27,6 +27,7 @@ Settings="*res://core/settings.gd"
 GameState="*res://core/game_state.gd"
 IAPService="*res://store/iap_service.gd"
 Router="*res://core/router.gd"
+FlightLog="*res://core/flight_log.gd"
 
 [display]
 
@@ -62,3 +63,10 @@ anti_aliasing/quality/msaa_3d=1
 lights_and_shadows/directional_shadow/size=2048
 lights_and_shadows/directional_shadow/size.mobile=1024
 reflections/reflection_atlas/reflection_size.mobile=128
+reflections/reflection_atlas/reflection_count=48
+rendering_device/pipeline_cache/enable.windows=false
+
+[threading]
+
+worker_pool/max_threads.ios=16
+worker_pool/low_priority_thread_ratio.ios=0.0625

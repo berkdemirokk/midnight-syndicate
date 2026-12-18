@@ -28,6 +28,9 @@ extends Resource
 @export_range(20.0, 400.0, 1.0) var reflection_max_distance_phone_m: float = 50.0 ## mirror far clip on the phone profile (Bogaz High launch at 450k with 60 m, fx/perf; the desktop profile keeps reflection_max_distance_m)
 @export_range(5.0, 60.0, 0.5) var rival_lod1_start_m: float = 6.0 ## rival cars drop from LOD0 to LOD1 here (18 m put 513k primitives in the replay orbit) (the player keeps CarLod's default)
 @export_range(10.0, 120.0, 0.5) var rival_lod2_start_m: float = 20.0 ## rivals drop to LOD2 here (CarLod default 70): 28k -> 7k triangles each; 35 m kept three grid rivals on LOD1 at the race start (High launch peaks 477-735k, gpu_verify 20261202_001304)
+## Phone Medium (20 m until 2026-12-14): the rival the player chases lost its stripes, wing and rims while still about 80 px
+## wide; at 32 m it is about 50 px. High keeps 20 m: its road mirror draws the cars again (the launch peaks above).
+@export_range(10.0, 120.0, 0.5) var rival_lod2_start_medium_m: float = 32.0
 ## Medium and High off the phone profile (GraphicsPreset.is_phone_profile): rivals keep LOD1 to here. At 20 m the grid
 ## rivals ahead started on LOD2, whose wheels have no rim surface on 29 of the 39 car files; LOD1 is about 21k triangles more per rival.
 @export_range(10.0, 120.0, 0.5) var rival_lod2_start_desktop_m: float = 50.0
@@ -65,12 +68,34 @@ const MODE_ELIMINATION: String = "elimination"  ## last car out at the end of ea
 @export var pursuit_event: bool = false  ## set by an event that opts in (EventCatalog "pursuit": true); the gate accepts it without ENABLED
 
 
-## Where rivals drop from LOD1 to LOD2 on this preset: the Low value on Low, else the phone value on the phone profile
+const STORE_DRIVE_ID: String = "store_drive"
+
+
+## A one-lap loaner. The garage never selects, owns or customises this car.
+static func store_drive(car_id: String, paint: Color) -> RaceConfig:
+	if not CarCatalog.is_available(car_id):
+		return null
+	var cfg := RaceConfig.new()
+	cfg.event_id = STORE_DRIVE_ID
+	cfg.track_scene = EventCatalog.TRACK_GALATA
+	cfg.time_of_day = "day"
+	cfg.car_scene = CarCatalog.scene_path(car_id)
+	cfg.car_spec_path = CarCatalog.spec_path(car_id)
+	cfg.player_paint = paint
+	cfg.use_garage_paint = false
+	cfg.opponent_count = 0
+	cfg.laps = 1
+	return cfg
+
+
+## Where rivals drop from LOD1 to LOD2 on this preset: the Low value on Low, else the phone values on the phone profile
 ## (the iPhone budgets are measured with it) and the desktop value everywhere else.
 func rival_lod2_start(preset_id: String, phone_profile: bool) -> float:
 	if preset_id == "low":
 		return rival_lod2_start_low_m
-	return rival_lod2_start_m if phone_profile else rival_lod2_start_desktop_m
+	if not phone_profile:
+		return rival_lod2_start_desktop_m
+	return rival_lod2_start_medium_m if preset_id == "medium" else rival_lod2_start_m
 
 
 ## Opponent paint by index, cycling through the list. Falls back to the player colour when no list is set.
