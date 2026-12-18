@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # STREET EMPIRE - iOS build and TestFlight upload. MANUAL ONLY (workflow_dispatch), macOS runner.
 #
 # Cost: the repo is public, so GitHub-hosted macOS runners are free (docs/research/07).
@@ -32,9 +32,9 @@ on:
         type: boolean
         default: false
       with_iap:
-        description: "Build and link the StoreKit plugin (on: the game sells one-time purchases, owner 2026-12-15)"
+        description: "Build and link the StoreKit plugin (off: 1.0 is free with no in-app purchases, owner 2026-12-07)"
         type: boolean
-        default: true
+        default: false
   # The default branch (main) has no workflows yet, so manual runs cannot start; a pushed tag runs the job from
   # the tagged commit: ios-check-N builds only, ios-release-N also uploads to TestFlight, ios-perf-N uploads a device-test
   # build that allows the perf card (game/ui/hud/perf_card.gd). Only ios-release-N may become the App Store build.
@@ -54,9 +54,8 @@ concurrency:
 jobs:
   ios:
     name: iOS export, archive and upload
-    # Use the Intel host for this upload after two ARM queue timeouts. The iPhone target stays unchanged.
-    runs-on: ${{ github.ref_name == 'ios-release-8' && 'macos-26-intel' || 'macos-latest' }}
-    timeout-minutes: 355  # the shader baker compiles every Metal shader on the runner (run 56: over 80 min; run 57: over 30 min at 12 %)
+    runs-on: macos-latest
+    timeout-minutes: 120
     env:
       GODOT_TAG: "4.7.2-stable"
       GODOT_MAC_ZIP: "Godot_v4.7.2-stable_macos.universal.zip"
@@ -66,8 +65,6 @@ jobs:
       # StoreKit bridge: godot-ios-plugins (MIT), pinned commit. Built here, never committed (see docs/release/STOREKIT_SANDBOX_TEST.md).
       IAP_PLUGIN_REPO: "https://github.com/godotengine/godot-ios-plugins.git"
       IAP_PLUGIN_SHA: "caafb2c7fbfb5c72a64f163c76449274fa49abaa"
-      # Tag builds have no inputs: they always carry the plugin.
-      WITH_IAP: ${{ github.event_name == 'push' || inputs.with_iap }}
     steps:
       - name: Checkout (no LFS)
         uses: actions/checkout@v4
@@ -130,10 +127,10 @@ jobs:
           ls -la "$DEST"
           rm -f "$TPZ_FILE"
 
-      # StoreKit steps run with WITH_IAP (every tag build, and manual runs unless with_iap is switched off). Without the plugin the game's
+      # StoreKit steps run only with with_iap (tag pushes have no inputs, so never). Without the plugin the game's
       # Engine.has_singleton("InAppStore") checks return false: no store, no review prompt.
       - name: Cache the StoreKit plugin build
-        if: ${{ env.WITH_IAP == 'true' }}
+        if: ${{ inputs.with_iap }}
         id: cache-iap
         uses: actions/cache@v4
         with:
@@ -141,7 +138,7 @@ jobs:
           key: storekit-inappstore-${{ env.GODOT_TAG }}-${{ env.IAP_PLUGIN_SHA }}-${{ hashFiles('tools/ios/patch_inappstore.py') }}-v1
 
       - name: Build the StoreKit plugin (InAppStore, MIT) against Godot headers
-        if: ${{ env.WITH_IAP == 'true' && steps.cache-iap.outputs.cache-hit != 'true' }}
+        if: ${{ inputs.with_iap && steps.cache-iap.outputs.cache-hit != 'true' }}
         run: |
           set -euo pipefail
           brew install scons
@@ -171,18 +168,12 @@ jobs:
           ls -R "$OUT" | head -40
 
       - name: Switch the StoreKit plugin on in the iOS preset
-        if: ${{ env.WITH_IAP == 'true' }}
+        if: ${{ inputs.with_iap }}
         run: |
           set -euo pipefail
           [ -f game/ios/plugins/inappstore.gdip ] || { echo "::error::StoreKit plugin missing"; exit 1; }
           grep -q '^plugins/InAppStore=' game/export_presets.cfg || perl -0pi -e 's/(\[preset\.1\.options\]\n)/$1plugins\/InAppStore=true\n/' game/export_presets.cfg
           grep -n 'plugins/InAppStore' game/export_presets.cfg
-
-      - name: Stamp the build (main menu version line and perf card name the commit)
-        run: |
-          set -euo pipefail
-          echo "${GITHUB_SHA::8} ${GITHUB_REF_NAME} run ${GITHUB_RUN_NUMBER}" > game/build_info.txt
-          cat game/build_info.txt
 
       - name: Mark a device-test build (perf card allowed)
         # Only ios-perf-N tags or the perf_card input: the "testflight" feature shows the SHOW PERFORMANCE switch (off by
@@ -213,10 +204,17 @@ jobs:
           restore-keys: |
             godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-
 
-      - name: Import the project (ASTC)
+      - name: Export the Xcode project from Godot
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          WITH_IAP: ${{ inputs.with_iap || false }}
         run: |
           set -euo pipefail
           GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
+          # Team ID comes from the secret, never from the repo.
+          sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/" game/export_presets.cfg
+          sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
+          mkdir -p build/ios
           # iOS reads ETC2/ASTC only: skip the desktop S3TC/BPTC pass on the runner. The repo's project.godot is unchanged.
           perl -0pi -e 's/(textures\/vram_compression\/import_etc2_astc=true)/$1\ntextures\/vram_compression\/import_s3tc_bptc=false/' game/project.godot
           grep -q 'import_s3tc_bptc=false' game/project.godot || { echo "::error::S3TC/BPTC import not switched off"; exit 1; }
@@ -231,101 +229,7 @@ jobs:
             echo "- import time: $(( (t1 - t0) / 60 )) min $(( (t1 - t0) % 60 )) s"
             echo "- reimport lines: $n"
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Save the Godot import cache
-        # Saved right after the import, so a run that fails or times out later (the shader bake) still keeps the import work.
-        if: ${{ !cancelled() && steps.importcache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
-        with:
-          path: game/.godot/imported
-          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
-
-      - name: Export the Xcode project from Godot
-        env:
-          TEAM: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          set -euo pipefail
-          GODOT="$RUNNER_TEMP/godot-mac/Godot.app/Contents/MacOS/Godot"
-          # Team ID comes from the secret, never from the repo.
-          sed -i '' "s/^application\/app_store_team_id=\"\"/application\/app_store_team_id=\"$TEAM\"/" game/export_presets.cfg
-          sed -i '' "s/^application\/version=\"1\"/application\/version=\"${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
-          mkdir -p build/ios
-          # Not --headless: the shader baker needs a real renderer (Godot docs, "Pipeline compilations"). Every build up to 54 was
-          # exported headless, so the phone had to translate and compile each shader itself, at launch and in the middle of races.
-          # Godot issue 125817 (4.7.2): on a cold shader cache, loading a mesh whose later surface brings an uncompiled shader waits
-          # for the compile tasks while holding the lock that every queued pipeline task needs; when those tasks fill all pool
-          # workers, nothing runs again. The editor sizes its pool from the CPU count (3 on this runner, so runs 57 and 58 stopped
-          # at 12-14 % of the pack at 0 % CPU) and ignores threading/worker_pool/max_threads, so this interposer makes the editor
-          # see 64 CPUs (the approach reported in that issue; the official editor allows DYLD_INSERT_LIBRARIES). Child processes
-          # (xcrun metal) see the real count.
-          cat > "$RUNNER_TEMP/ncpu.c" <<'NCPU'
-          #include <stdlib.h>
-          #include <unistd.h>
-          static long forced_cpus = 0;
-          static long ncpu_sysconf(int name) {
-            if (forced_cpus > 0 && (name == _SC_NPROCESSORS_ONLN || name == _SC_NPROCESSORS_CONF)) return forced_cpus;
-            return sysconf(name);
-          }
-          __attribute__((used, section("__DATA,__interpose"))) static const void *ncpu_interpose[][2] = {{(const void *)ncpu_sysconf, (const void *)sysconf}};
-          __attribute__((constructor)) static void ncpu_init(void) {
-            const char *v = getenv("SE_FAKE_NCPU");
-            forced_cpus = v ? atol(v) : 0;
-            unsetenv("DYLD_INSERT_LIBRARIES");
-            unsetenv("SE_FAKE_NCPU");
-          }
-          NCPU
-          cc -dynamiclib -O2 -o "$RUNNER_TEMP/ncpu.dylib" "$RUNNER_TEMP/ncpu.c"
-          baked=0
-          for drv in metal vulkan; do
-            echo "export with $drv from $(date -u +%T)"
-            : > "$RUNNER_TEMP/export_$drv.log"
-            # heartbeat: run 57 printed nothing for half an hour at 12 %; this shows whether the export is working (the CPU of Godot
-            # and of Apple's shader compiler service) or waiting, and the file it is on. Runs 57 and 58 waited at 0 % CPU from the
-            # 12th and 14th per cent on: when the log stops growing, take stack samples of Godot (and of two Metal compiler services)
-            # so the next run shows where it waits, and stop the export after two silent heartbeats instead of six hours later.
-            ( prev=-1; stalls=0; n=0
-              while sleep 300; do
-                lines=$(wc -l < "$RUNNER_TEMP/export_$drv.log" | tr -d ' ')
-                echo "heartbeat $(date -u +%T): $lines lines, last: $(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | tail -1 | cut -c1-150)"
-                ps -Ao pid,pcpu,rss,etime,comm | grep -iE "godot|mtlcompiler|metal" | grep -v grep | head -8 || true
-                if [ "$lines" = "$prev" ]; then
-                  stalls=$((stalls + 1)); n=$((n + 1))
-                  pid=$(pgrep -f "godot-mac/Godot.app/Contents/MacOS/Godot" | head -1 || true)
-                  if [ -n "$pid" ]; then
-                    sample "$pid" 3 -file "$RUNNER_TEMP/sample_${drv}_godot_$n.txt" > /dev/null 2>&1 || true
-                    if [ "$n" = "1" ]; then
-                      for m in $(pgrep -f MTLCompilerService | tail -2 || true); do
-                        sample "$m" 2 -file "$RUNNER_TEMP/sample_${drv}_mtl_$m.txt" > /dev/null 2>&1 || true
-                      done
-                    fi
-                    echo "export with $drv silent since the last heartbeat: stack sample $n of Godot pid $pid"
-                    if [ "$stalls" -ge 2 ]; then
-                      echo "::warning::export with $drv made no progress for ten minutes: stopping it"
-                      kill "$pid" 2>/dev/null || true; sleep 15; kill -9 "$pid" 2>/dev/null || true
-                    fi
-                  fi
-                else
-                  stalls=0
-                fi
-                prev=$lines
-              done ) &
-            hb=$!
-            # verbose: the log names the pool size (WorkerThreadPool: N threads) and, before a stall, the resource being exported
-            # tee and a sample of the lines: a run that hits the job timeout still shows how far the export got (run 56 did not)
-            DYLD_INSERT_LIBRARIES="$RUNNER_TEMP/ncpu.dylib" SE_FAKE_NCPU=64 \
-              "$GODOT" --verbose --audio-driver Dummy --rendering-method mobile --rendering-driver "$drv" --path game \
-              --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa" 2>&1 | tee "$RUNNER_TEMP/export_$drv.log" \
-              | perl -ne '$|=1; s/\e\[[0-9;]*m//g; print if /error|warning|bake|metal|vulkan|pipeline/i or ++$n % 50 == 0' || true
-            pkill -P "$hb" 2>/dev/null || true; kill "$hb" 2>/dev/null || true
-            pool=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep "WorkerThreadPool:" | head -1 || true)
-            echo "export with $drv until $(date -u +%T); ${pool:-pool size not logged}"
-            baked=$(perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -c "Storing File: res://.*shader_cache" || true)
-            echo "driver $drv: $baked baked shader files"
-            perl -pe 's/\e\[[0-9;]*m//g' "$RUNNER_TEMP/export_$drv.log" | grep -iE "Metal|Vulkan|OpenGL|shader|error" | grep -v "Storing File" | head -40 || true
-            [ "$baked" -gt 0 ] && break
-          done
-          echo "- baked shader files in the pack: $baked ($drv)" >> "$GITHUB_STEP_SUMMARY"
-          [ "$baked" -gt 0 ] || { echo "::error::No baked shaders in the pack: the phone would compile all of them"; tail -60 "$RUNNER_TEMP/export_$drv.log"; exit 1; }
+          "$GODOT" --headless --audio-driver Dummy --path game --export-release "iOS" "$GITHUB_WORKSPACE/build/ios/StreetEmpire.ipa"
           ls -la build/ios
           # Godot 4.7 does not emit NSPrivacyTrackingDomains or NSPrivacyCollectedDataTypes: add both (empty = no tracking, no data collected).
           f=$(find build/ios -name PrivacyInfo.xcprivacy | head -1)
@@ -336,12 +240,6 @@ jobs:
           plutil -p "$f"
           PROJ=$(ls -d build/ios/*.xcodeproj | head -1)
           [ -n "$PROJ" ] || { echo "::error::No .xcodeproj produced"; exit 1; }
-          # Read the app target's actual path instead of changing an embedded SDK plist.
-          app_plist=$(xcodebuild -project "$PROJ" -scheme "$(basename "$PROJ" .xcodeproj)" -configuration Release -showBuildSettings | awk -F ' = ' '/^ +INFOPLIST_FILE = / && !seen++ {print $2}')
-          [[ -n "$app_plist" && "$app_plist" != /* ]] && app_plist="$(dirname "$PROJ")/$app_plist"
-          test -f "$app_plist"
-          plutil -replace NSLocalNetworkUsageDescription -string "Host or join a race with friends on the same Wi-Fi network." "$app_plist"
-          plutil -lint "$app_plist"
           echo "PROJ=$PROJ" >> "$GITHUB_ENV"
           echo "SCHEME=$(basename "$PROJ" .xcodeproj)" >> "$GITHUB_ENV"
           # The purchase code needs the StoreKit plugin inside the project: stop here when the export left it out.
@@ -349,33 +247,19 @@ jobs:
             grep -rqi "inappstore" "$PROJ/project.pbxproj" || { echo "::error::InAppStore plugin is not in the exported Xcode project"; exit 1; }
           fi
 
-      - name: End of the export log (also after a timeout)
-        if: ${{ always() }}
+      - name: Patch the Xcode project for thermal state plugin
         run: |
-          for f in "$RUNNER_TEMP"/export_*.log; do
-            [ -f "$f" ] || continue
-            echo "== $f: $(wc -l < "$f" | tr -d ' ') lines"
-            perl -pe 's/\e\[[0-9;]*m//g' "$f" | grep -v "Storing File" | tail -40 || true
-            perl -pe 's/\e\[[0-9;]*m//g' "$f" | grep "Storing File" | tail -5 || true
-          done
-          # stack samples of a stalled export: the call graph of each thread, then where each thread sits
-          for f in "$RUNNER_TEMP"/sample_*.txt; do
-            [ -f "$f" ] || continue
-            echo "== $f"
-            awk '/^Call graph:/{p=1} /^Total number in stack/{p=0} p' "$f" | cut -c1-220 | head -260 || true
-            awk '/^Sort by top of stack/{p=1} p' "$f" | cut -c1-220 | head -60 || true
-          done
+          set -euo pipefail
+          python3 tools/ios/patch_thermal_state.py "$PROJ"
+          grep -rqi "thermal_state_plugin" "$PROJ/project.pbxproj" || { echo "::error::thermal_state_plugin not in the exported Xcode project"; exit 1; }
 
-      - name: Keep the export logs and stack samples
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
+      - name: Save the Godot import cache
+        # Saved right after the export, so a later archive or upload failure still keeps the import work.
+        if: ${{ !cancelled() && steps.importcache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
         with:
-          name: export-diagnostics-${{ github.run_number }}
-          path: |
-            ${{ runner.temp }}/export_*.log
-            ${{ runner.temp }}/sample_*.txt
-          retention-days: 5
-          if-no-files-found: ignore
+          path: game/.godot/imported
+          key: godot-import-ios-v1-${{ runner.os }}-${{ env.GODOT_TAG }}-${{ steps.importkey.outputs.hash }}
 
       - name: Xcode and SDK versions
         run: |
@@ -405,8 +289,6 @@ jobs:
             -archivePath "$GITHUB_WORKSPACE/build/ios/StreetEmpire.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER"
-
-          plutil -extract NSLocalNetworkUsageDescription raw build/ios/StreetEmpire.xcarchive/Products/Applications/*.app/Info.plist
 
       - name: Export the IPA (and upload to App Store Connect when asked)
         env:

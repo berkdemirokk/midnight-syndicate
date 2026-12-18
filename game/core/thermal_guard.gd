@@ -61,6 +61,17 @@ func _process(delta: float) -> void:
 	var tstate: ThermalState.ThermalLevel = ThermalState.get_thermal_state()
 	var now_ms: int = Time.get_ticks_msec()
 
+	if not ThermalState.plugin_available:
+		# Plugin yok (iOS degil veya derleme hatasi): mevcut FPS-tabanli fallback.
+		# UNKNOWN gizlenmez: plugin_available false oldugu belli olur.
+		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
+			return
+		pending = true
+		_secs = PackedFloat32Array()
+		if apply_now(Settings.get_fps_cap()):
+			safe_point(self)
+		return
+
 	if tstate == ThermalState.ThermalLevel.NOMINAL:
 		_nominal_since_ms = now_ms if _nominal_since_ms == 0 else _nominal_since_ms
 		# FPS proxy calismaya devam eder; termal basinc yok.

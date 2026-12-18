@@ -344,7 +344,9 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if _building or race == null or track == null or player == null:
 		return
-	if race.state == RaceManager.State.RACING and player.is_grounded:
+	if race.state != RaceManager.State.RACING:
+		return
+	if player.is_grounded:
 		var progress: float = track.get_progress(player.global_position, _last_s)
 		if not wrong_way:
 			_last_s = progress
@@ -1889,6 +1891,11 @@ func _set_results_up(on: bool) -> void:
 		(_touch as TouchControls).set_race_over(on)
 	if _reflection != null:
 		_reflection.set_enabled(not on)
+	# P0: stop per-frame work that serves no purpose while the results panel is up.
+	if on:
+		_set_road_streak(0.0)
+		if _post_fx != null and player != null:
+			_post_fx.set_speed(0.0, false)  # nitro/post-processing speed effect off
 
 
 func _on_wrong_way(is_wrong: bool) -> void:
