@@ -1,11 +1,6 @@
 class_name ThermalGuard
 extends Node
 
-## Preload ThermalState so the class is registered before _process references
-## ThermalState.get_thermal_state(). Without this, tests that load thermal_guard.gd
-## before thermal_state.gd hit "Nonexistent function 'get_thermal_state'".
-const _ThermalStatePreload = preload("res://core/thermal_state.gd")
-
 ## Thermal step-down (lane F; lead-accepted 2026-12-08, docs/release/THERMAL_STEPDOWN_PROPOSAL.md). Godot 4.7.2 has
 ## no thermal API (no OS.get_thermal_state), so a sustained frame-rate drop stands in for heat. While a race runs
 ## (after GO, not paused) it keeps the fps of each full second; when the median of the last WINDOW_S seconds is under
@@ -23,12 +18,23 @@ const LAYER: int = 95
 const NOTICE_S: float = 4.0
 const NOTICE_PX: int = 22
 
+## iOS termal seviyeleri (ProcessInfo.thermalState): -1 UNKNOWN, 0 NOMINAL, 1 FAIR, 2 SERIOUS, 3 CRITICAL.
+## Engine.get_singleton("ThermalStateProvider") iOS native plugin'den geliyor; yoksa -1 dondurulur.
+const THERMAL_UNKNOWN: int = -1
+const THERMAL_NOMINAL: int = 0
+const THERMAL_FAIR: int = 1
+const THERMAL_SERIOUS: int = 2
+const THERMAL_CRITICAL: int = 3
+
 ## Session state: static, lives until the app quits, never saved.
 static var step: int = 0  ## steps applied this session
 static var pending: bool = false  ## a step decided in a race, waiting for a safe point
 static var cooldown_until_ms: int = 0
 static var _last_thermal_level: int = -1  ## son bildirilen termal seviye (histerezi için)
 static var _nominal_since_ms: int = 0  ## NOMINAL sürüyor süresi (histerezi çıkış için)
+## iOS native plugin'in Engine singleton'i olarak yuklu olup olmadigi. Plugin eksiginin UNKNOWN fallback
+## arkasında gizlenmesini engellemek icin kullanilir.
+static var thermal_plugin_available: bool = false
 
 var _race: RaceManager = null
 var _secs: PackedFloat32Array = PackedFloat32Array()  ## fps of each full second while racing, newest last
@@ -42,6 +48,17 @@ func watch(race: RaceManager) -> void:
 	_secs = PackedFloat32Array()
 	_acc_s = 0.0
 	_acc_frames = 0
+
+
+## iOS native ProcessInfo.thermalState'i Engine singleton'i üzerinden okur.
+## Döndürür: -1 UNKNOWN, 0 NOMINAL, 1 FAIR, 2 SERIOUS, 3 CRITICAL.
+static func _get_thermal_state() -> int:
+	var native = Engine.get_singleton("ThermalStateProvider")
+	if native != null:
+		thermal_plugin_available = true
+		return native.get_thermal_state()
+	thermal_plugin_available = false
+	return THERMAL_UNKNOWN
 
 
 func _process(delta: float) -> void:
@@ -60,16 +77,15 @@ func _process(delta: float) -> void:
 	_acc_frames = 0
 	if pending or step >= ladder(Settings.chosen_preset_id(), Settings.chosen_fps_cap()).size():
 		return
-	## P0: iOS gercek termal durumu (ProcessInfo.thermalState via ThermalState).
+	## P0: iOS gercek termal durumu (ProcessInfo.thermalState via Engine singleton).
 	## NOMINAL: normal calisma, fps proxy aktif. FAIR: kontrollu izleme (cooldown daralir, surekli ise adim atilir).
 	## SERIOUS: kademeli yuk azaltma (bir basamak asilir). CRITICAL: agresif termal koruma (30 FPS cap'a indirilir).
 	## UNKNOWN: mevcut FPS-tabanli fallback. Histerezi ve cooldown ile surekli kalite degisimi engellenir.
-	var tstate: ThermalState.ThermalLevel = ThermalState.get_thermal_state()
+	var tstate: int = _get_thermal_state()
 	var now_ms: int = Time.get_ticks_msec()
 
-	if not ThermalState.plugin_available:
+	if tstate == THERMAL_UNKNOWN:
 		# Plugin yok (iOS degil veya derleme hatasi): mevcut FPS-tabanli fallback.
-		# UNKNOWN gizlenmez: plugin_available false oldugu belli olur.
 		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
 			return
 		pending = true
@@ -78,7 +94,7 @@ func _process(delta: float) -> void:
 			safe_point(self)
 		return
 
-	if tstate == ThermalState.ThermalLevel.NOMINAL:
+	if tstate == THERMAL_NOMINAL:
 		_nominal_since_ms = now_ms if _nominal_since_ms == 0 else _nominal_since_ms
 		# FPS proxy calismaya devam eder; termal basinc yok.
 		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
@@ -89,12 +105,12 @@ func _process(delta: float) -> void:
 			safe_point(self)
 		return
 
-	if tstate == ThermalState.ThermalLevel.FAIR:
+	if tstate == THERMAL_FAIR:
 		_nominal_since_ms = 0
 		# Kontrollu izleme: cooldown'dan once adim at, ama sadece surekli FAIR oldugunda.
-		if _last_thermal_level != ThermalState.ThermalLevel.FAIR:
-			_last_thermal_level = ThermalState.ThermalLevel.FAIR
-			return  # ilk FRAME'de atlamaz, bir sonraki surede sureklilik icin bekler
+		if _last_thermal_level != THERMAL_FAIR:
+			_last_thermal_level = THERMAL_FAIR
+			return  # ilk karede atlamaz, bir sonraki surede sureklilik icin bekler
 		if now_ms < cooldown_until_ms:
 			return
 		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
@@ -105,9 +121,9 @@ func _process(delta: float) -> void:
 			safe_point(self)
 		return
 
-	if tstate >= ThermalState.ThermalLevel.SERIOUS:
+	if tstate >= THERMAL_SERIOUS:
 		_nominal_since_ms = 0
-		_last_thermal_level = int(tstate)
+		_last_thermal_level = tstate
 		if now_ms < cooldown_until_ms:
 			return
 		pending = true
