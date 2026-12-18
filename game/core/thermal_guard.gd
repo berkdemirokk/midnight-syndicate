@@ -57,6 +57,9 @@ static func _get_thermal_state() -> int:
 		thermal_plugin_available = false
 		return THERMAL_UNKNOWN
 	var native = Engine.get_singleton("ThermalStateProvider")
+	if native == null:
+		thermal_plugin_available = false
+		return THERMAL_UNKNOWN
 	thermal_plugin_available = true
 	return native.get_thermal_state()
 
