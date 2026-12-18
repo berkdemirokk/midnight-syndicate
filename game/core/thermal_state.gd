@@ -15,9 +15,9 @@ static var plugin_available: bool = false
 
 ## Mevcut termal seviye. iOS'ta native plugin uzerinden, diger platformlarda UNKNOWN (-1).
 static func get_thermal_state() -> int:
+	if not Engine.has_singleton("ThermalStateProvider"):
+		plugin_available = false
+		return UNKNOWN
 	var native = Engine.get_singleton("ThermalStateProvider")
-	if native != null:
-		plugin_available = true
-		return native.get_thermal_state()
-	plugin_available = false
-	return UNKNOWN
+	plugin_available = true
+	return native.get_thermal_state()

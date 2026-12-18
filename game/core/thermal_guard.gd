@@ -53,12 +53,12 @@ func watch(race: RaceManager) -> void:
 ## iOS native ProcessInfo.thermalState'i Engine singleton'i üzerinden okur.
 ## Döndürür: -1 UNKNOWN, 0 NOMINAL, 1 FAIR, 2 SERIOUS, 3 CRITICAL.
 static func _get_thermal_state() -> int:
+	if not Engine.has_singleton("ThermalStateProvider"):
+		thermal_plugin_available = false
+		return THERMAL_UNKNOWN
 	var native = Engine.get_singleton("ThermalStateProvider")
-	if native != null:
-		thermal_plugin_available = true
-		return native.get_thermal_state()
-	thermal_plugin_available = false
-	return THERMAL_UNKNOWN
+	thermal_plugin_available = true
+	return native.get_thermal_state()
 
 
 func _process(delta: float) -> void:
