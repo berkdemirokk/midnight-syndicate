@@ -530,18 +530,24 @@ func retry() -> void:
 ## the next race, and the next race may be on another track. Without this the last track's materials, trees and their
 ## textures stayed resident (about 100 MB of texture memory on the desktop), and the menus and the next load sat on top of them.
 ## Not called by retry(): the same race builds again from these caches.
-static func release_after_race() -> void:
+## Cache temizleme son yarıştan: idempotent, sonuç ekranı sırasında da güvenli (sadece kaynak cache'leri,
+## viewport/MSAA değişikliği yok). Trace/özgün mesh, desen ve materials hala canlı node'lar tarafından referans
+## tutuluyor, bu yüzden GPU belleği doğrudan serbest kalmaz; yalnızca yeniden yükleme yolu kapatılır.
+static func release_race_caches() -> void:
 	MaterialLibrary.clear_cache()
 	Greenery.clear_cache()
 	RailPanels.clear_cache()
 	CarMaterials.clear_mesh_cache()
-	# CarMaterials keeps shared finishes: its textures and tyre/carbon materials took the first car of every race 0.2 s to rebuild (load_spread,
-	# 2026-12-15) and are the same for every car; MemoryRelief drops them on an OS memory warning outside a race.
 	CarWheelBatch.clear_cache()
 	CarDrawMerge._cache.clear()
 	TrafficModels._cache.clear()
 	release_preloaded_track()
 	release_track_caches_for("")
+
+## Tam temizleme: race scene'den ayrılırken (menü/garaj). Cache'leri temizler ve root viewport'un
+## çok örnekleme arabelleklerini (~100 MB, 2556x1179, 2x MSAA) iki karelik beklemeyle serbest bırakır.
+static func release_after_race() -> void:
+	release_race_caches()
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	if tree != null:
 		release_root_buffers(tree)
@@ -1862,6 +1868,10 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	results_screen.visible = true
 	_set_results_up(true)
 	ThermalGuard.safe_point(self)  # results screen: safe point for a pending thermal step
+	# P0: iPhone race end crash (memory peak). Sonuç ekranı açıldığında race kaynak cache'lerini serbest bırak:
+	# track/car/traffic materyal, desen ve wheel batch cache'leri. Viewport/MSAA değişmez (bunun için
+	# release_after_race() menüye çıkışta çağrılır), bu yüzden sonuç ekranının render'i bozulmaz. Idempotent.
+	RaceScene.release_race_caches()
 
 
 ## Results up: no mirror pass and no race HUD behind the panel. The replay and a retry bring both back.

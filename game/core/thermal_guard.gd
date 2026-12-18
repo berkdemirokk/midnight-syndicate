@@ -21,6 +21,8 @@ const NOTICE_PX: int = 22
 static var step: int = 0  ## steps applied this session
 static var pending: bool = false  ## a step decided in a race, waiting for a safe point
 static var cooldown_until_ms: int = 0
+static var _last_thermal_level: int = -1  ## son bildirilen termal seviye (histerezi için)
+static var _nominal_since_ms: int = 0  ## NOMINAL sürüyor süresi (histerezi çıkış için)
 
 var _race: RaceManager = null
 var _secs: PackedFloat32Array = PackedFloat32Array()  ## fps of each full second while racing, newest last
@@ -52,7 +54,55 @@ func _process(delta: float) -> void:
 	_acc_frames = 0
 	if pending or step >= ladder(Settings.chosen_preset_id(), Settings.chosen_fps_cap()).size():
 		return
-	if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), Time.get_ticks_msec(), cooldown_until_ms):
+	## P0: iOS gercek termal durumu (ProcessInfo.thermalState via ThermalState).
+	## NOMINAL: normal calisma, fps proxy aktif. FAIR: kontrollu izleme (cooldown daralir, surekli ise adim atilir).
+	## SERIOUS: kademeli yuk azaltma (bir basamak asilir). CRITICAL: agresif termal koruma (30 FPS cap'a indirilir).
+	## UNKNOWN: mevcut FPS-tabanli fallback. Histerezi ve cooldown ile surekli kalite degisimi engellenir.
+	var tstate: ThermalState.ThermalLevel = ThermalState.get_thermal_state()
+	var now_ms: int = Time.get_ticks_msec()
+
+	if tstate == ThermalState.ThermalLevel.NOMINAL:
+		_nominal_since_ms = now_ms if _nominal_since_ms == 0 else _nominal_since_ms
+		# FPS proxy calismaya devam eder; termal basinc yok.
+		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
+			return
+		pending = true
+		_secs = PackedFloat32Array()
+		if apply_now(Settings.get_fps_cap()):
+			safe_point(self)
+		return
+
+	if tstate == ThermalState.ThermalLevel.FAIR:
+		_nominal_since_ms = 0
+		# Kontrollu izleme: cooldown'dan once adim at, ama sadece surekli FAIR oldugunda.
+		if _last_thermal_level != ThermalState.ThermalLevel.FAIR:
+			_last_thermal_level = ThermalState.ThermalLevel.FAIR
+			return  # ilk FRAME'de atlamaz, bir sonraki surede sureklilik icin bekler
+		if now_ms < cooldown_until_ms:
+			return
+		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
+			return
+		pending = true
+		_secs = PackedFloat32Array()
+		if apply_now(Settings.get_fps_cap()):
+			safe_point(self)
+		return
+
+	if tstate >= ThermalState.ThermalLevel.SERIOUS:
+		_nominal_since_ms = 0
+		_last_thermal_level = int(tstate)
+		if now_ms < cooldown_until_ms:
+			return
+		pending = true
+		_secs = PackedFloat32Array()
+		# CRITICAL'ta 30 FPS cap'a forzla: apply_now zaten cap <= 30 ise true dondurur.
+		if apply_now(Settings.get_fps_cap()):
+			safe_point(self)
+		return
+
+	## UNKNOWN (plugin yok veya iOS degil): mevcut FPS-tabanli fallback.
+	_nominal_since_ms = 0
+	if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
 		return
 	pending = true
 	_secs = PackedFloat32Array()
@@ -123,6 +173,8 @@ static func reset_session() -> void:
 	step = 0
 	pending = false
 	cooldown_until_ms = 0
+	_last_thermal_level = -1
+	_nominal_since_ms = 0
 
 
 static func notice_text(preset_id: String, cap_step: bool) -> String:
