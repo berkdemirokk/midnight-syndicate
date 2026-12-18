@@ -1,5 +1,11 @@
 class_name ThermalGuard
 extends Node
+
+## Preload ThermalState so the class is registered before _process references
+## ThermalState.get_thermal_state(). Without this, tests that load thermal_guard.gd
+## before thermal_state.gd hit "Nonexistent function 'get_thermal_state'".
+const _ThermalStatePreload = preload("res://core/thermal_state.gd")
+
 ## Thermal step-down (lane F; lead-accepted 2026-12-08, docs/release/THERMAL_STEPDOWN_PROPOSAL.md). Godot 4.7.2 has
 ## no thermal API (no OS.get_thermal_state), so a sustained frame-rate drop stands in for heat. While a race runs
 ## (after GO, not paused) it keeps the fps of each full second; when the median of the last WINDOW_S seconds is under
