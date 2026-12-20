@@ -414,16 +414,23 @@ jobs:
           info="$app/Info.plist"
           plutil -lint "$info" "$app/PrivacyInfo.xcprivacy"
           test "$(plutil -extract CFBundleIdentifier raw "$info")" = "$BUNDLE_ID"
+          version=$(sed -n 's/^config\/version="\([^"]*\)"$/\1/p' game/project.godot)
+          test -n "$version"
+          test "$(plutil -extract CFBundleShortVersionString raw "$info")" = "$version"
           test "$(plutil -extract CFBundleVersion raw "$info")" = "$GITHUB_RUN_NUMBER"
           test "$(plutil -extract SEBuildCommit raw "$info")" = "$GITHUB_SHA"
           lan=$(plutil -extract NSLocalNetworkUsageDescription raw "$info")
           test -n "$lan"
           exe="$app/$(plutil -extract CFBundleExecutable raw "$info")"
           # Release strips symbols. Verify the live linker map and bound method names inside the archived executable.
-          awk '/^# Dead Stripped/ {exit} $1 ~ /^0x/ && /[0-9 ]register_thermal_state/ {thermal=1}
-               $1 ~ /^0x/ && /[0-9 ]register_inappstore_types/ {iap=1}
-               END {exit !(thermal && (ENVIRON["WITH_IAP"] != "true" || iap))}' "$linkmap" \
-            || { echo "::error::Native plugin initializer missing from live link map"; exit 1; }
+          # Link maps can contain non-UTF-8 string literals. Read bytes and match only live initializer symbols.
+          LC_ALL=C awk '/^# Dead Stripped/ {exit}
+            $1 ~ /^0x/ && /[0-9 _]register_thermal_state(v|\(\)|$)/ {thermal=1}
+            $1 ~ /^0x/ && /[0-9 _]register_inappstore_types(v|\(\)|$)/ {iap=1}
+            END {
+              printf "Linked initializers: ThermalStateProvider=%d StoreKit=%d\n", thermal, iap
+              exit !(thermal && (ENVIRON["WITH_IAP"] != "true" || iap))
+            }' "$linkmap" || { echo "::error::Could not verify live native plugin initializers"; exit 1; }
           for method in get_thermal_state get_process_memory_bytes; do
             LC_ALL=C grep -aFq "$method" "$exe" || { echo "::error::Missing $method in archived app"; exit 1; }
           done
