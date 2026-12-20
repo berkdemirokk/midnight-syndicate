@@ -154,6 +154,21 @@ func _ready() -> void:
 	camera.current = true
 	if get_parent() is SubViewport and get_parent().get_parent() is SubViewportContainer:
 		_menu_view = get_parent() as SubViewport
+		# Shape the silhouette with the existing lights. The store keeps neutral paint previews.
+		key.light_color = Color(0.92, 0.97, 1.0)
+		env.fog_light_color = Color(0.13, 0.17, 0.24)
+		env.fog_density = 0.04
+		var fill := get_node("FillL") as SpotLight3D
+		fill.light_color = Color(0.43, 0.65, 1.0)
+		fill.light_energy = 5.0
+		rim.position = Vector3(-4.9, 2.9, -4.6)
+		rim.look_at(to_global(Vector3(0.0, 0.7, 0.0)))
+		rim.light_energy = 14.0
+		var kicker := get_node("RimR") as SpotLight3D
+		kicker.position = Vector3(0.5, 2.45, -6.7)
+		kicker.look_at(to_global(Vector3(0.0, 0.7, 0.0)))
+		kicker.light_color = Color(1.0, 0.18, 0.09)
+		kicker.light_energy = 16.0
 		(_menu_view.get_parent() as SubViewportContainer).visibility_changed.connect(_refresh_menu)
 		_menu_view.size_changed.connect(_refresh_menu)
 		Settings.changed.connect(_on_settings_changed)
@@ -265,6 +280,8 @@ func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
 func _update_camera(_delta: float) -> void:
 	var yaw: float = _path_yaw() + _yaw_off
 	var base_pitch: float = BASE_PITCH_DEG + PITCH_SWING_DEG * sin(TAU * _t / (PATH_PERIOD_S * 0.73) + 1.3)
+	if _menu_view != null:
+		base_pitch -= 3.0
 	var pitch: float = clampf(deg_to_rad(base_pitch) + _pitch_off, deg_to_rad(PITCH_MIN_DEG), deg_to_rad(PITCH_MAX_DEG))
 	_pitch_off = pitch - deg_to_rad(base_pitch)
 	var ease_in: float = 1.0 - pow(1.0 - _intro, 3.0)

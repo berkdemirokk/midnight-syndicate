@@ -271,11 +271,11 @@ func _build_stage(defer_car: bool = false) -> void:
 	vp.add_child(stage)
 	var fm: ShaderMaterial = stage.get("floor_material") as ShaderMaterial
 	if fm != null:  # a worn concrete floor with a soft reflection, not a wet-black mirror full of light streaks
-		fm.set_shader_parameter("concrete_gain", 0.4)
-		fm.set_shader_parameter("roughness_base", 0.38)
+		fm.set_shader_parameter("concrete_gain", 0.20)
+		fm.set_shader_parameter("roughness_base", 0.23)
 		fm.set_shader_parameter("rough_var", 0.2)
-		fm.set_shader_parameter("reflection_strength", 0.3)
-		fm.set_shader_parameter("reflection_smear", 0.03)
+		fm.set_shader_parameter("reflection_strength", 0.56)
+		fm.set_shader_parameter("reflection_smear", 0.014)
 
 
 ## Pixel size of a 3D SubViewport that covers `canvas` units drawn at `px_per_unit` viewport pixels per unit: the
