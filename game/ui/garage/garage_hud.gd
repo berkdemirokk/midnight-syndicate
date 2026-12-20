@@ -1901,8 +1901,8 @@ func _refresh_car(state: Dictionary) -> void:
 	var sp: CarSpec = _spec_of(id)
 	_spec_row.text = ""
 	if sp != null:
-		var format := "%d HP  ·  %d Nm\n%d kg" if MSTheme.phone else "%d HP · %d Nm · %d kg"
-		_spec_row.text = format % [SpecSheet.peak_hp(sp), roundi(sp.peak_torque_nm), roundi(sp.mass_kg)]
+		var format := "%d HP  ·  %d Nm\n%d kg  ·  %s" if MSTheme.phone else "%d HP · %d Nm · %d kg · %s"
+		_spec_row.text = format % [SpecSheet.peak_hp(sp), roundi(sp.peak_torque_nm), roundi(sp.mass_kg), sp.drivetrain()]
 	if not MSTheme.phone:
 		_shrink_to_fit(_spec_row, MSTheme.px(16), MSTheme.px(left_w()) - 16.0)
 	_spec_line.text = str(state.get("spec_line", "")).replace("  ·  ", " · ")  # tight dots: the wide ones wrapped "· V8" onto a line of its own

@@ -52,6 +52,13 @@ func test_career_cost_ratio_is_in_band() -> void:
 	var three_star := 0.0
 	for ev: Dictionary in EventCatalog.EVENTS:
 		three_star += pow(float(ev.get("mult", 1.0)), gs.CASH_MULT_POWER) * gs.REWARD_CASH[0]
+		var reward: Dictionary = gs.record_result(ev["id"], 30.0, 1, 100000.0, false, true)
+		check(reward.get("stars") == 3 and not reward.has("replay"), "perfect first clear: " + str(ev["id"]))
+	var earned: int = gs.get_cash() - gs.STARTER_CASH
+	var star_prizes: int = gs.GOALS.reward("stars_35") + gs.GOALS.reward("stars_70")
+	check(gs.is_goal_done("stars_35") and gs.is_goal_done("stars_70"), "both collection prizes earned by playing")
+	gs.open_profile(PATH)
+	check(gs.claim_goals()["cash"] == 0 and gs.get_cash() == earned + gs.STARTER_CASH, "no duplicate payout on reload")
 	var cost := 0.0
 	var active_cost := 0.0
 	# Keep the original 30-car pricing benchmark for returning owners.
@@ -64,9 +71,13 @@ func test_career_cost_ratio_is_in_band() -> void:
 		if CarCatalog.DEFAULT_CARS.has(car):
 			active_cost += cost - prev
 	var ratio: float = cost / three_star
-	metric("active_cost_ratio", snappedf(active_cost / three_star, 0.01))
-	check(active_cost <= three_star and active_cost > 0.0, "a perfect career can fund the active collection")
+	metric("perfect_career_earned", earned)
+	metric("active_cost", active_cost)
+	metric("active_cost_ratio", snappedf(active_cost / earned, 0.001))
+	check(active_cost <= earned and active_cost > 0.0, "a perfect career can fund the active collection without starting cash, replays, or purchases")
 	check(ratio >= 3.0 and ratio <= 4.0, "cost of all cars and upgrades is 3.0-4.0 career runs, got %.2f" % ratio)
+	var with_prizes: float = cost / (three_star + star_prizes)
+	check(with_prizes >= 3.0 and with_prizes <= 4.0, "30-car economy after new prizes: %.3f" % with_prizes)
 	gs.free()
 	_wipe()
 

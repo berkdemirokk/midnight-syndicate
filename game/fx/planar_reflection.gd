@@ -24,6 +24,7 @@ var _vp: SubViewport
 var _cam: Camera3D
 var _materials: Array[ShaderMaterial] = []
 var _enabled: bool = false
+var _background: bool = false
 var _frame: int = 0
 var _env_made: bool = false
 
@@ -43,19 +44,46 @@ func _ready() -> void:
 	_cam.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_vp.add_child(_cam)
 	_cam.current = true
+	Settings.thermal_load_changed.connect(_on_thermal_load_changed)
 	set_enabled(false)
 
 
 func set_enabled(on: bool) -> void:
 	_enabled = on
-	if _vp:
-		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	_sync_render()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		_background = what == NOTIFICATION_APPLICATION_PAUSED
+		_sync_render()
+	elif what == NOTIFICATION_ENTER_TREE and _vp != null:
+		# A parked menu may have missed the resume notification.
+		_background = false
+		_sync_render()
+
+
+func _on_thermal_load_changed(_reduced: bool) -> void:
+	_sync_render()
+
+
+func _sync_render() -> void:
+	var active: bool = is_enabled()
+	refresh_source()
 	for m: ShaderMaterial in _materials:
-		m.set_shader_parameter("planar_enabled", 1.0 if on else 0.0)
+		m.set_shader_parameter("planar_enabled", 1.0 if active else 0.0)
+
+
+## A menu can freeze its viewport without disabling the reflection in the retained image.
+func refresh_source() -> void:
+	var source: SubViewport = get_viewport() as SubViewport if is_inside_tree() else null
+	set_process(is_enabled() and not _background and (source == null or source.render_target_update_mode != SubViewport.UPDATE_DISABLED))
+	if _vp != null and not is_processing():
+		_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 
 func is_enabled() -> bool:
-	return _enabled
+	return _enabled and not Settings.thermal_load_reduced
 
 
 ## Hands the mirror texture to a wet asphalt material (uniforms planar_reflection, planar_enabled, planar_vp).
@@ -64,7 +92,7 @@ func add_target_material(mat: ShaderMaterial) -> void:
 		return
 	_materials.append(mat)
 	mat.set_shader_parameter("planar_reflection", _vp.get_texture())
-	mat.set_shader_parameter("planar_enabled", 1.0 if _enabled else 0.0)
+	mat.set_shader_parameter("planar_enabled", 1.0 if is_enabled() else 0.0)
 
 
 ## The mirror render target (the perf card measures its GPU time).
@@ -77,12 +105,18 @@ func texture() -> Texture2D:
 
 
 func _process(_delta: float) -> void:
-	if not _enabled:
-		return
-	var main := get_viewport().get_camera_3d()
+	var source: Viewport = get_viewport()
+	if source is SubViewport:
+		var mode: SubViewport.UpdateMode = (source as SubViewport).render_target_update_mode
+		if mode == SubViewport.UPDATE_DISABLED:
+			return
+		if mode == SubViewport.UPDATE_ONCE:
+			# Godot keeps returning UPDATE_ONCE even after the rendering server consumes that request.
+			set_process(false)
+	var main: Camera3D = source.get_camera_3d()
 	if main == null:
 		return
-	var size: Vector2 = get_viewport().get_visible_rect().size * resolution_fraction
+	var size: Vector2 = source.get_visible_rect().size * resolution_fraction
 	var target := Vector2i(maxi(16, int(size.x)), maxi(16, int(size.y)))
 	if _vp.size != target:
 		_vp.size = target
@@ -91,10 +125,8 @@ func _process(_delta: float) -> void:
 	_frame += 1
 	# Re-rendered on even frames only; the texture keeps the last frame on the others.
 	var render_now: bool = not every_second_frame or _frame % 2 == 0
-	if every_second_frame:
-		_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if render_now else SubViewport.UPDATE_DISABLED
-	else:
-		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# Request only the frame we prepared. A hidden parent or paused tree cannot keep drawing stale mirrors.
+	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE if render_now else SubViewport.UPDATE_DISABLED
 	# A kept texture keeps the camera and planar_vp it was drawn with: the new projection over the old picture moved every
 	# reflection by one frame of camera travel (about 0.8 m at 180 km/h), a 30 Hz judder of the wet road.
 	if not render_now:

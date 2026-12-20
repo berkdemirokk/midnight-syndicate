@@ -45,6 +45,17 @@ func test_level_up_line_fits_the_panel() -> void:
 	Settings.language = lang
 
 
+func test_online_dnf_cannot_win_or_show_offline_payouts() -> void:
+	var screen := add((load(RESULTS) as PackedScene).instantiate()) as ResultsScreen
+	var rows: Array[Dictionary] = [{"name": "Ada", "dnf": true, "position": 1, "is_player": true, "total_time": 0.0}]
+	screen.show_results(rows, {"online": true})
+	check(not screen._victory and screen._hero_place == 0, "first DNF cannot be a winner")
+	check(screen._row_texts[0][2].text == I18n.t("net.dnf") and screen._row_texts[0][3].text.is_empty(), "DNF must not display a time or gap")
+	check(screen.intro == null and not screen._cash_val.visible and not screen._rep_val.visible, "no offline prize sequence")
+	check(screen._primary == screen._menu_btn and not screen._retry_btn.visible and not screen._next_btn.visible, "online result leaves via the menu")
+	await cleanup([screen])
+
+
 func test_no_level_up_is_plain() -> void:
 	var lang: String = Settings.language
 	var plain: Dictionary = REWARDS.merged({"level_up": false}, true)

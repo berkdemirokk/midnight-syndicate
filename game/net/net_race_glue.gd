@@ -17,6 +17,7 @@ var _seq: int = 0
 var _cars: Dictionary = {}  ## pid -> ArcadeCar (visual only)
 var _names: Dictionary = {}  ## pid -> display name, from the start message
 var _samples: Dictionary = {}  ## pid -> RemoteBuffer
+var _absent: Dictionary = {}  ## only a server roster change can restore a remote car after a drop
 var _last_origin: Vector3 = Vector3.ZERO
 var _has_last: bool = false
 
@@ -40,6 +41,7 @@ func _bind(scene: RaceScene) -> void:
 		return
 	_session.snapshot_received.connect(_on_snapshot)
 	_session.peer_left.connect(_on_peer_left)
+	_session.lobby_changed.connect(_on_roster)
 	_session.results_received.connect(_on_results)
 	_session.connection_lost.connect(_on_lost)
 	_session.race_starting.connect(_on_start)
@@ -60,14 +62,31 @@ func _on_start(info: Dictionary) -> void:
 		return
 	_names = info.get("names", {})
 	var track: Track = _scene.track
-	var spec: CarSpec = load(_scene.config_used.car_spec_path) as CarSpec
+	var car_ids: Dictionary = info["cars"]
+	if _scene.config_used.car_scene != CarCatalog.scene_path(_session.my_car_id) \
+			or _scene.config_used.car_spec_path != CarCatalog.spec_path(_session.my_car_id):
+		_on_lost(I18n.t("net.reject_car"))
+		return
 	_scene.player.reset_to(track.get_grid_transform(int(grid[_session.my_pid])))
 	_scene.player.set_frozen_for_grid(true)
 	for pid: int in grid:
 		if pid == _session.my_pid:
 			continue
-		var car: ArcadeCar = CarFactory.create(_scene.config_used.car_scene, spec, _scene.config_used.opponent_paint(pid))
+		var id: String = car_ids[pid]
+		if not NetConfig.car_usable(id):
+			_on_lost(I18n.t("net.reject_car"))
+			return
+		var spec: CarSpec = load(CarCatalog.spec_path(id)) as CarSpec
+		if spec == null:
+			_on_lost(I18n.t("net.reject_car"))
+			return
+		var car: ArcadeCar = CarFactory.create(CarCatalog.scene_path(id), spec, _scene.config_used.opponent_paint(pid))
+		if car.get_meta("dev_car", false):
+			car.free()
+			_on_lost(I18n.t("net.reject_car"))
+			return
 		get_parent().add_child(car)
+		_scene._dress_car(car, true)
 		car.set_physics_process(false)
 		# ghost: a frozen remote copy is a static wall on this machine (a finished car parked past the line stopped the
 		# local car 4 m short and cost it the race, net_ingame run 2026-11-28); positions come only from the server relay
@@ -77,13 +96,25 @@ func _on_start(info: Dictionary) -> void:
 		car.set_frozen_for_grid(true)
 		_cars[pid] = car
 		_samples[pid] = RemoteBuffer.new()
+	if not _session.final_rows.is_empty():
+		_on_results(_session.final_rows)
+		return
+	_on_roster(_session.lobby_players())
 	# until the first live order arrives, the standings show the grid
 	var grid_rows: Array = []
 	for pid: int in grid:
 		grid_rows.append({"pid": pid, "place": int(grid[pid]) + 1, "lap": 0, "dist": 0.0})
 	_on_order(grid_rows)
 	if bool(info.get("resume", false)):
-		_scene.start_net_countdown()
+		var seat := _session.resume
+		if not NetProtocol.valid_resume(seat) or not _scene.race.resume_online(seat["xf"], seat["vel"], seat["distance"], seat["elapsed"], seat["lap_start"]):
+			_on_lost(I18n.t("net.not_in_race"))
+			return
+		_scene.player.nitro_amount = seat["nitro"]
+		_scene.player.gear = clampi(seat["gear"], 0, maxi(1, _scene.player.spec.gear_ratios.size()))
+		_seq = seat["seq"]
+		_last_origin = _scene.player.global_position
+		_has_last = true
 	else:
 		_session.countdown_started.connect(_scene.start_net_countdown, CONNECT_ONE_SHOT)
 		_session.send_on_grid()
@@ -97,6 +128,8 @@ func _on_order(raw: Array) -> void:
 	var rows: Array = []
 	for r: Dictionary in NetProtocol.clean_order(raw, _scene.config_used.laps):
 		var pid: int = r["pid"]
+		if _absent.has(pid):
+			continue
 		var car: ArcadeCar = _scene.player if pid == _session.my_pid else _cars.get(pid) as ArcadeCar
 		if car == null:
 			continue
@@ -124,11 +157,12 @@ func _physics_process(delta: float) -> void:
 	var reset: bool = _has_last and p.global_position.distance_to(_last_origin) > NetConfig.RESET_TRIGGER_M
 	_last_origin = p.global_position
 	_has_last = true
-	_session.send_state(_seq, p.global_transform, p.linear_velocity, steer, reset, p.input.brake if p.input != null else 0.0)
+	_session.send_state(_seq, p.global_transform, p.linear_velocity, steer, reset, p.input.brake if p.input != null else 0.0,
+			p.nitro_amount, p.gear)
 
 
 func _process(delta: float) -> void:
-	if _cars.is_empty():
+	if _done or _cars.is_empty():
 		return
 	var now: float = Time.get_ticks_msec() / 1000.0
 	for pid: int in _cars:
@@ -231,11 +265,17 @@ class RemoteBuffer extends RefCounted:
 
 
 func _on_snapshot(pid: int, d: Dictionary) -> void:
-	if not _samples.has(pid):
+	if _done or _absent.has(pid) or not _samples.has(pid):
 		return
 	var xf: Variant = d.get("xf")
 	if not (xf is Transform3D) or not NetProtocol.xf_finite(xf):
 		return
+	var car: ArcadeCar = _cars[pid]
+	if not car.visible:
+		car.global_transform = xf
+		car.reset_physics_interpolation()
+		car.process_mode = Node.PROCESS_MODE_INHERIT
+		car.visible = true
 	var steer: Variant = d.get("steer")
 	var vel: Variant = d.get("vel")
 	var motion: Vector3 = vel if vel is Vector3 and NetProtocol.vec_finite(vel) and vel.length() <= NetConfig.MAX_SPEED_MS else Vector3.ZERO
@@ -244,19 +284,34 @@ func _on_snapshot(pid: int, d: Dictionary) -> void:
 
 
 func _on_peer_left(pid: int) -> void:
-	if _cars.has(pid):
+	if not _done and _cars.has(pid) and not _absent.has(pid):
 		var car := _cars[pid] as ArcadeCar
 		if is_instance_valid(_scene) and is_instance_valid(_scene.hud):
 			_scene.hud.remove_online_car(car)
-		car.queue_free()
-		_cars.erase(pid)
-		_samples.erase(pid)
+		_absent[pid] = true
+		car.visible = false
+		car.process_mode = Node.PROCESS_MODE_DISABLED
+		_samples[pid] = RemoteBuffer.new()
+
+
+func _on_roster(players: Array) -> void:
+	if _done or not _started:
+		return
+	var connected: Dictionary = {}
+	for p: Dictionary in players:
+		connected[p["pid"]] = true
+	for pid: int in _cars:
+		if not connected.has(pid):
+			_on_peer_left(pid)
+		else:
+			_absent.erase(pid)  # the first fresh snapshot will show the restored car
 
 
 func _on_results(rows: Array) -> void:
-	if _done:
+	if _done or not _started:
 		return
 	_done = true
+	FlightLog.finish_step("finish")
 	var out: Array[Dictionary] = []
 	for r: Variant in rows:
 		var row: Dictionary = r
@@ -265,15 +320,30 @@ func _on_results(rows: Array) -> void:
 			"name": str(row.get("name", "")),
 			"position": int(row.get("position", 0)),
 			"total_time": float(row.get("time", 0.0)) if finished else 0.0,
+			"dnf": not finished,
+			"finished": finished,
+			"online": true,
 			"best_lap": 0.0,
 			"is_player": int(row.get("pid", -1)) == _session.my_pid,
 		})
-	_scene.hud.visible = false
+	if _scene.pause_menu != null:
+		_scene.pause_menu.resume()
+	if _scene.player_ai != null:
+		_scene.player_ai.set_racing(false)
+	var driver := _scene.player.get_node_or_null("PlayerDriver") as PlayerDriver
+	if driver != null:
+		driver.race_over = true
+	for remote: ArcadeCar in _cars.values():
+		var audio := remote.get_node_or_null("CarAudio") as CarAudio
+		if audio != null:
+			audio.set_enabled(false)
+		remote.linear_velocity = Vector3.ZERO
+	_scene.race.set_physics_process(false)
+	_scene.last_results = out
 	_scene.results_screen.set_replay_enabled(false)
-	_scene.results_screen.show_results(out, {})
+	_scene.results_screen.show_results(out, {"online": true})
 	_scene.results_screen.visible = true
-	# Retry is not a new online race: the retry button goes back to the menu like the lobby does.
-	_scene.results_screen.retry_pressed.connect(_go_menu)
+	_scene._set_results_up(true)
 	call_deferred("_leave_session")
 
 

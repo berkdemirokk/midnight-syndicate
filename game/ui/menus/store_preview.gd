@@ -83,6 +83,7 @@ func _refresh() -> void:
 		# Garage uses a rotated base. Keep this upright projection out of its cached hull.
 		_fit.points = GarageFraming.cached("store/" + _id, _stage.car, Transform3D.IDENTITY, CarLod.MIRROR_LAYER_BIT)
 	CarMaterials.set_paint(_stage.car, _paint)
+	CarMaterials.set_finish(_stage.car, "metallic" if IapCatalog.is_vip_paint(_paint) else "gloss")
 	_stage.key.light_energy = Stage.key_energy(_paint)
 	_fit.configure(_fit.points, size, _stage.camera.fov, AIM, 0.0, Rect2(Vector2.ZERO, size))
 	_pose()

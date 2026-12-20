@@ -83,7 +83,8 @@ const MODEL_PAINT: Dictionary = {
 	"noctra_sovereign": Color(0.32, 0.04, 0.08),  # Ashcombe: claret
 	"noctra_azure": Color(0.56, 0.64, 0.72),  # Windmere: glacier blue
 	"arden_bruiser": Color(0.05, 0.17, 0.12),  # Ironclad: racing green (the Blackridge blue made its flat bumper shelf mirror the sky as one thick pale bar, R4-CAR-05)
-	"arden_havoc": Color(0.50, 0.04, 0.05),  # Wildfire: brick red
+	"arden_havoc": Color(0.67, 0.27, 0.055),  # Wildfire: burnt copper under the black stripes
+	"kestrel_revenant": Color(0.055, 0.235, 0.54),  # Vantaro: sapphire blue with gold calipers
 	"arden_shaker": Color(0.26, 0.44, 0.10),  # Stampede: olive
 	"arden_ramjet": Color(0.17, 0.18, 0.20),  # Hardline: gunmetal
 	"atmaca_modified": Color(0.22, 0.08, 0.34),  # Hotaru D: midnight purple
@@ -93,7 +94,7 @@ const MODEL_PAINT: Dictionary = {
 	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
 	"noctra_titan": Color(0.11, 0.12, 0.13),  # Stahl R9: graphite
 	"noctra_volta": Color(0.82, 0.82, 0.81),  # Funke GT-X: white
-	"kestrel_gtr": Color(0.08, 0.32, 0.60),  # Kante GT: Vexron blue
+	"kestrel_gtr": Color(0.33, 0.105, 0.52),  # Kante GT, metallic amethyst
 	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Vesper Mk I: hyacinth
 	"bosfor_galata": Color(0.08, 0.20, 0.14),  # Belvane Mk I: bottle green
 	"bosfor_moda": Color(0.08, 0.12, 0.27),  # Belvane Mk II: navy
@@ -108,7 +109,10 @@ const MODEL_RIM: Dictionary = {
 	"noctra_azure": Color(0.61, 0.64, 0.68),  # Windmere: cool satin silver
 	"kestrel_apex": Color(0.54, 0.55, 0.57),  # Cassira: graphite split spokes
 	"noctra_sable": Color(0.66, 0.67, 0.70),  # Kagero: satin alloy 5-spokes (0.44 gunmetal until 2026-12-15: a dark rim on a black tyre read as one disc, V4-CAR-01). Gunmetal 5-spokes. 0.17 until 2026-12-14: rim and tyre were one black disc in the garage and in the race
-	"kestrel_vanta": Color(0.70, 0.71, 0.73),  # Lumessa: satin silver twisted 5-spokes. A 0.36 gunmetal until 2026-12-14: its brake disc (a 0.16 linear metal, 90 % of the rim's radius) sits right behind the spokes, they had its tone and the wheel read as one flat disc (0.60 still matched the disc on the shadow side)
+	"kestrel_vanta": Color(0.56, 0.57, 0.59),  # Lumessa: satin titanium over a machined rotor
+	"kestrel_marten": Color(0.54, 0.55, 0.57),
+	"kestrel_gtr": Color(0.53, 0.55, 0.56),
+	"noctra_meridian": Color(0.58, 0.57, 0.55),
 	"kestrel_revenant": Color(0.56, 0.57, 0.59),  # Vantaro: satin alloy turbine wheel. The plain silver made its wide petals near-white mirror patches (see CarMaterials.RIM_SATIN_CARS)
 }
 

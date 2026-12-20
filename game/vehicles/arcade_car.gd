@@ -433,7 +433,7 @@ func _physics_process(delta: float) -> void:
 		var refill: float = spec.nitro_refill_drift * drift_refill_scale(drift_angle_deg, spec.drift_max_angle_deg) if is_drifting else spec.nitro_refill_passive
 		nitro_amount = minf(1.0, nitro_amount + refill * delta)
 
-	# 6. Longitudinal demand on the rear axle (drive, reverse) and the body (brake, engine brake).
+	# 6. Longitudinal demand. Drive, reverse and engine braking share the driven axles.
 	_exit_push_t = maxf(0.0, _exit_push_t - delta)
 	_drift_boost_t = maxf(0.0, _drift_boost_t - delta)
 	_launch_boost_t = maxf(0.0, _launch_boost_t - delta)
@@ -509,15 +509,14 @@ func _physics_process(delta: float) -> void:
 		var cap_long: float = sqrt(maxf(0.0, fmax * fmax - f_lat * f_lat))
 		if not front and is_drifting and throttle > 0.0:
 			cap_long = maxf(cap_long, load_n * spec.drift_throttle_grip)
+		var drive_share: float = spec.drive_front_share if front else 1.0 - spec.drive_front_share
 		var share: float = spec.brake_front_share if front else 1.0 - spec.brake_front_share
 		var resistance: float = brake_total * share * 0.5 + roll_each
-		if not front:
-			if handbrake:
-				resistance += spec.handbrake_force * 0.5
-			resistance += eb_total * 0.5
+		if not front and handbrake:
+			resistance += spec.handbrake_force * 0.5
+		resistance += eb_total * drive_share * 0.5
 		var f_long: float = _resist(resistance, vl, delta, mw)
-		if not front:
-			f_long += eng * 0.5
+		f_long += eng * drive_share * 0.5
 		f_long = clampf(f_long, -cap_long, cap_long)
 		_apply_at(cp, side * f_lat + fwd_w * f_long, com)
 		wheel_slip[i] = clampf(absf(f_lat) / maxf(fmax, MIN_DIVISOR), 0.0, 1.0)
@@ -836,7 +835,7 @@ func _gear_drive_force() -> float:
 	var cut: float = SHIFT_CUT_KEEP if _shift_t > 0.0 else 1.0  # a hard zero here kicked the yaw rate of a held corner at every shift
 	var rpm_eff: float = maxf(_rpm_raw, spec.launch_rpm)
 	var torque: float = spec.peak_torque_nm * spec.torque_curve.sample(clampf(rpm_eff / spec.redline_rpm, 0.0, 1.0))
-	var force: float = torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	var force: float = torque * _total_ratio(maxi(gear, 1)) * spec.drivetrain_efficiency / maxf(spec.drive_radius(), MIN_DIVISOR)
 	if spec.drive_force_limit_n > 0.0:
 		force = minf(force, spec.drive_force_limit_n)
 	return cut * force
@@ -866,7 +865,7 @@ func _update_gearbox(v_long: float, delta: float) -> void:
 		return
 	if gear < 1:
 		gear = 1
-	var r: float = maxf(spec.wheel_radius_rear, MIN_DIVISOR)
+	var r: float = maxf(spec.drive_radius(), MIN_DIVISOR)
 	_rpm_raw = maxf(v_long, 0.0) / r * _total_ratio(gear) * 60.0 / TAU
 	if _shift_t <= 0.0 and _since_shift >= spec.min_shift_gap_s:
 		if _rpm_raw >= spec.upshift_rpm_norm * spec.redline_rpm and gear < n:

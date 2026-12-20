@@ -1098,7 +1098,7 @@ static func shown_gear(drive_gear: int, kmh: float, spec: CarSpec) -> int:
 ## Speed at which the gearbox upshifts out of gear g (1-based): the forward speed at upshift_rpm_norm of the redline.
 static func _upshift_kmh(spec: CarSpec, g: int) -> float:
 	var rad_s: float = spec.upshift_rpm_norm * spec.redline_rpm * TAU / 60.0
-	return rad_s * spec.wheel_radius_rear / (spec.gear_ratios[g - 1] * spec.final_drive) * 3.6
+	return rad_s * spec.drive_radius() / (spec.gear_ratios[g - 1] * spec.final_drive) * 3.6
 
 
 func _gear_text() -> String:

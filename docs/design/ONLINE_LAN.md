@@ -1,4 +1,4 @@
-> Update 16 December 2026: Online is enabled by default. Hosting starts a server on a private LAN IPv4 and a playable local client. Automatic address selection may pick the wrong adapter on VPN or multi-adapter systems. Internet hosting requires an explicit action. This new flow was tested on localhost only; physical-device testing remains.
+> 20 December 2026. All players need protocol 3. The host drives in the same game window. A VPN or multiple network adapters can affect address selection. Testing used one PC and loopback. Physical iPhone and cross-network verification remain open.
 
 # Online LAN race (experimental)
 
@@ -6,9 +6,9 @@ The Online button opens a private race lobby. Hosting or joining is always an ex
 There is no public matchmaking service. Use trusted networks because gameplay packets are unencrypted.
 
 ## Play with a friend
-- Connect both devices to the same Wi-Fi network. Open Online and choose Host on one device.
-- Share the displayed IPv4 address, port and code with your friend. The host is also a driver.
-- The guest enters those details and presses Join. Both players press Ready.
+- Connect both devices to the same Wi-Fi network. Open Online and host a local room.
+- Share the room invite privately. The guest joins using the invite or the advanced IPv4 address, port and code fields.
+- Check the car, route and lap count. Every driver must confirm Ready. Changing the route or lap count resets all votes.
 - If only 127.0.0.1 appears, the game found no private network adapter and only local testing is possible.
 - For separate networks, see [Internet invites](ONLINE_INTERNET.md).
 - Join code: the host gets a 6-character code (random, from 23 letters and 8 digits, no 0, O, 1, I, L) shown in the
@@ -18,7 +18,7 @@ There is no public matchmaking service. Use trusted networks because gameplay pa
   read LAN traffic can read it: the code keeps out guessers on a trusted LAN, not eavesdroppers.
 - The command-line test server defaults to loopback and accepts a different bind address only when explicitly provided.
 
-Both players need protocol 2. The host waits for every participating device to build the track and confirm grid placement before the shared countdown. A missing grid acknowledgement times out after 60 seconds.
+The host waits for each device to confirm grid placement before the shared countdown. A missing grid acknowledgement times out after 60 seconds.
 
 ## Smoke test
 `py -3 tools/net_smoke.py` starts 1 server and 2 client Godot processes on 127.0.0.1 (headless, no GPU lock needed),
@@ -29,13 +29,13 @@ start, GO, server results with a finished car, per-client snapshots and exit cod
 ## Files
 | file | role |
 |---|---|
-| game/net/net_config.gd | flags, constants (protocol 2, port 24580, bind 127.0.0.1, 8 players, 20 Hz, 100 ms interpolation, 120 m/s limit, rate and projection caps) |
+| game/net/net_config.gd | protocol 3, port 24580, loopback default, 8 players, 20 Hz, 100 ms interpolation, 120 m/s limit, route and model checks |
 | game/net/net_protocol.gd | message names, hello check, `validate_state` (finite values, speed, steer, sequence, teleport; a flagged reset waives only the teleport limit) |
-| game/net/net_lobby.gd | lobby players, ready flags, start rule (2 ready), grid order = join order |
+| game/net/net_lobby.gd | unique driver names and stock model IDs, all 2–8 ready, grid in join order |
 | game/net/net_race_authority.gd | server race truth: progress from validated positions (Track.get_progress), laps, finish order, DNF |
 | game/net/net_session.gd | ENetConnection transport (create_host_bound), lobby and relay, rate cap, ping/pong |
 | game/net/net_race_glue.gd | client: grid slot, shared countdown, 20 Hz state send, remote car interpolation, live standings, results screen |
-| game/net/net_track.gd | the allow-listed track scene for the server and every client (`NetConfig.TRACK_ALLOW`); null falls back to DevTrack |
+| game/net/net_track.gd | loads only the seven İstanbul scenes in `NetConfig.TRACK_ALLOW` |
 | game/net/net_lobby_menu.gd | lobby overlay: host (shows the join code), join (code field), ready, back |
 | game/net/net_hello_limiter.gd | hello attempts per remote address: 5 per 10 s (wrong codes count) |
 | tools/net_smoke.py | launcher: 1 server + 2 clients, log checks, `evidence/net_smoke/<run>/summary.json` |
@@ -48,12 +48,12 @@ own countdown when net_hold_grid, `start_net_countdown()`, glue attach, local re
 online), `ui/menus/main_menu.gd` (button shown only when online is enabled, and a one-time reason toast after a lost
 connection).
 
-## Protocol (version 1)
+## Protocol 3
 Messages are Dictionaries with key "t", sent with var_to_bytes and read with bytes_to_var (objects not allowed).
 Packets above 64 KB are dropped.
-- client to server: hello {v, name}, ready {on}, state {seq, xf, vel, steer, reset?}, ping {ts}, bye
-- server to client: welcome {pid, v}, reject {reason}, lobby {players}, start {countdown, laps, grid, names},
-  snap {pid, seq, xf, vel, steer}, peer_left {pid}, results {rows}, pong {ts}
+- A client sends `hello` with version, unique name, code, car ID and a private seat token. Ready votes include the room revision.
+- The server confirms the track, laps, revision and stock rules. The roster and starting grid identify each driver's car.
+- State updates include motion, controls, nitro and gear. Only matching ping responses count toward measured RTT.
 - server to client also: order {rows} (unreliable, 4 Hz)
 - State is unreliable (FLAG_UNSEQUENCED); hello, ready, lobby, start and results are reliable.
 
@@ -63,12 +63,9 @@ Packets above 64 KB are dropped.
   host's join code (`code`, compared after trim and upper-case). Wrong code: rejected with reason "wrong join code"
   and key `code`; too many attempts: key `rate`. The client shows its own TR/EN text for both keys. Lobby full or a
   race running: rejected.
-- Track: the race runs on the Bosphorus track (`res://world/istanbul_bogaz/istanbul_bogaz.tscn`). The server loads that scene
-  for its racing line and grid, and names it in the start message (`track`). A client loads only an allow-listed name from
-  that message; a client that cannot race the named track (off the allow-list or missing,
-  `NetConfig.track_usable`) leaves the race with `net.track_missing` instead of racing another road. If the scene does not load on the server, the server logs a warning and uses the development circuit (
-  `track` is then "", the same on every machine). The log line `[net] track: ...` shows which one ran.
-- Start: when 2 or more players are ready the server sends start with a 3 s countdown. The race clock starts at GO on the server.
+- Choose 1–5 laps on Boğaz, Galata, Dolapdere, Maslak, Nişantaşı, Taksim or Yıldırım. Invalid routes are rejected. An explicit empty track is for development tests.
+- Both peers resolve the selected garage ID through their own installed car catalog. Local upgrades are disabled. The host cannot verify an offline purchase or a modified executable.
+- The server starts a 3-second countdown after every ready driver loads. GO starts the server clock.
 - Live order: while racing, the server sends `order` rows (pid, place, lap, metres) 4 times a second, unreliable. Clients
   check every row (`NetProtocol.clean_order`: integer pid, place 1..8, lap 0..laps, finite metres) and show the standings in the
   HUD (every online racer by name, the local player's place). Order rows are never trusted for progress or results.
@@ -91,20 +88,27 @@ Packets above 64 KB are dropped.
   a lap. Test: test_claimed_speed_cannot_outrun_the_server_clock (80 such states in 2 s: 800 m moved, 240 m credited).
 - Laps and order: laps come from the unwrapped distance along the line. Finish order is by server time. A car
   still running 15 s (FINISH_WAIT_S) after the first finish is DNF with reason time limit.
-- Disconnect: the car is DNF with reason disconnected; the others continue. The client sees peer_left.
-- Results: the server sends the rows (position, finished, dnf, time, distance, progress_jumps) and returns to the
-  lobby with the ready flags cleared. Clients send bye and go back to the menu.
-- Retry on an online results screen goes to the main menu (no new online race is started from it).
-- A lost server shows "lost the connection to the server" on the main menu.
+- A dropped driver's seat is held for 20 seconds during a running race, up to the end of the race. Rejoin the same room from the same profile with the original name and car. An active seat also requires the same remote address. A new race or a finished seat cannot be resumed.
+- A random local secret in `user://online_identity.bin` derives the private room token. The secret stays on the device. The network is unencrypted, so use trusted networks. The guest invite survives a link loss in memory and clears after results or host shutdown.
+- Rejoining restores the server's last accepted pose, velocity, gear, nitro, sequence and race progress. The host waits up to 12 seconds for reliable result acknowledgements. Another room can open during delivery. Online results award no career rewards.
 
 ## Client rules
-- Remote cars are visual only (CarFactory cars, frozen, no AI). They are drawn from snapshots 100 ms in the past
-  (linear position, slerp rotation), using the client receive time.
+- Remote cars use their negotiated models, frozen and non-colliding. They interpolate on the sender's sequence clock.
 - A client sends a reset flag when its car moved more than 12 m since the last sent state.
-- The client stops sending when its race leaves RACING (the race scene path, when the car finishes). The smoke
-  client does not know its finish; it sends until the results arrive, and the server drops those states silently.
+- Clients send until the server confirms the results. A local crossing cannot decide the final order.
 
-## Measured (this PC, headless, Godot 4.7.2, 127.0.0.1, not a real network)
+## Recovery checks on 20 December 2026
+
+The headless invite smoke run finished with two stock models and matching times on both clients.
+The simulated 150 ms RTT, 5% loss run restarted a client mid-race and both cars finished.
+The 250 ms RTT, 10% loss run held the departing driver's slot before DNF.
+The loopback tests also covered three drivers, host shutdown and actual RaceScene restoration on Galata.
+
+## Historical measurements and open issues before protocol 3
+
+The remaining notes describe earlier builds. Their start and rejoin limitations predate the recovery changes above.
+
+### Measured on this PC with headless Godot 4.7.2 and 127.0.0.1
 Join code run (lobby branch): `py -3.10 tools/net_smoke.py --run wp_lobby_1`, `evidence/net_smoke/wp_lobby_1/`. All 20
 checks passed, including the wrong-code refusal. Ada 1st (47.35 s, 2205 m), Bo 2nd (48.06 s). In-game check with the
 code: `py -3.10 tools/net_ingame_check.py --port 24631` under the GPU lock, exit 0, 4 shots, the server results match.
@@ -139,7 +143,7 @@ Earlier runs (not used as evidence):
 Unit tests: `game/tests/test_net_protocol.gd`, `test_net_race.gd`, `test_net_polish.gd`: 17 tests, 0 failed.
 Full suite at the time: 383 tests, 0 failed (current count: see the results section) (`evidence/test_results.json`).
 
-## Not done, risky
+### Earlier limitations
 - Not internet multiplayer. No NAT traversal, no encryption, no authentication, no anti-cheat beyond the checks above.
 - Clients load the race scene after the start message, so a slow-loading client reaches GO later than the server
   clock does; its finish time includes the load delay. Not a problem in the smoke test (no scene load), untested in game.
@@ -157,7 +161,7 @@ Full suite at the time: 383 tests, 0 failed (current count: see the results sect
 - ENet over WAN has not been tested. LAN or localhost only.
 - Projection failures are counted per car but a cap of 200 is a guess, not measured on real play.
 
-## Impairment and reconnect results (wp/net, dev PC, not a real network)
+### Earlier impairment and reconnect results (wp/net, dev PC)
 
 Status: sweep done on the dev PC (Windows 11, RTX 5060 Ti PC, Godot 4.7.2 headless, loopback plus one bind to the
 PC's Wi-Fi LAN address). Not a phone, not a second device, not internet. Two racers, not three (see limits).

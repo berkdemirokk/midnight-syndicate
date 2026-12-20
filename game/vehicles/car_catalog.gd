@@ -12,6 +12,11 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "noctra_azure", "class": "gt", "price": 40000, "rep": 1200, "rival": true},
 	{"id": "kestrel_apex", "class": "super", "price": 64000, "rep": 1900, "rival": true},  # CC BY 4.0 model (Khronos Car Concept), see THIRD_PARTY_LICENSES.md
 	{"id": "kestrel_revenant", "class": "hyper", "price": 125000, "rep": 4200, "rival": true},
+	{"id": "kestrel_marten", "class": "sport", "price": 32000, "rep": 950, "rival": true},
+	{"id": "kestrel_gtr", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
+	{"id": "noctra_meridian", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
+	{"id": "kestrel_vanta", "class": "super", "price": 56000, "rep": 1700, "rival": true},
+	{"id": "bosfor_yildirim", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
 ]
 
 ## Kept for old profiles, purchased setups and restored entitlements. Never offered for sale.
@@ -29,12 +34,8 @@ const LEGACY_CARS: Array[Dictionary] = [
 	{"id": "bosfor_pera", "class": "classic", "price": 7000, "rep": 100},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "bosfor_sahil", "class": "classic", "price": 4000, "rep": 0},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "arden_bruiser", "class": "muscle", "price": 14000, "rep": 400, "rival": true},
-	{"id": "kestrel_gtr", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
-	{"id": "kestrel_vanta", "class": "super", "price": 56000, "rep": 1700, "rival": true},
-	{"id": "kestrel_marten", "class": "sport", "price": 32000, "rep": 950, "rival": true},
 	{"id": "arden_ramjet", "class": "street", "price": 12000, "rep": 200, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "arden_shaker", "class": "muscle", "price": 16000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "noctra_meridian", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
 	{"id": "noctra_sovereign", "class": "sport", "price": 28000, "rep": 850},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_volta", "class": "gt", "price": 32000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_titan", "class": "super", "price": 48000, "rep": 1300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
@@ -44,7 +45,6 @@ const LEGACY_CARS: Array[Dictionary] = [
 	{"id": "kestrel_lynx", "class": "sport", "price": 26000, "rep": 800, "rival": true},
 	# Concept cars by Unity Fan (Sketchfab), public domain by the author's statement: assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md
 	{"id": "kestrel_strike", "class": "super", "price": 56000, "rep": 1700, "rival": true},
-	{"id": "bosfor_yildirim", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
 ]
 const ALL_CARS: Array[Dictionary] = DEFAULT_CARS + LEGACY_CARS
 

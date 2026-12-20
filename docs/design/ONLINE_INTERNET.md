@@ -1,4 +1,4 @@
-> Update 16 December 2026: Online is enabled by default. Hosting starts a server on a private LAN IPv4 and a playable local client. Automatic address selection may pick the wrong adapter on VPN or multi-adapter systems. Internet hosting requires an explicit action. This new flow was tested on localhost only; physical-device testing remains.
+> 20 December 2026. Both devices need [protocol 3](ONLINE_LAN.md). The host also drives. Internet hosting requires an explicit action. Testing used loopback and simulated link conditions. Physical devices and a router on a second network still need verification.
 
 # Online over the internet (experimental): no account, no server, no cost
 
@@ -90,9 +90,7 @@ Not measured: the rendered look of a remote car on a real link; the car's headin
   the game first listens on every interface (the owner must allow it, or inbound packets are dropped).
 - iPhone: `UPNP` is in the engine's iOS build, but hosting from a phone on home Wi-Fi was never run; iOS asks for the
   local network permission the first time.
-- The host cannot race from the same game window (LAN rule, unchanged): the host device runs the lobby, and a
-  second game window on that device joins 127.0.0.1 to race. Three and more racers have the LAN mode's start-rule
-  limit (the countdown starts at 2 ready).
+- A three-player room passed on loopback. A three-device race across the internet remains untested.
 - IPv6, NAT-PMP/PCP (some routers speak only that), hole punching through a STUN server (would need an outside
   service; not built).
 
@@ -105,7 +103,7 @@ Not measured: the rendered look of a remote car on a real link; the car's headin
    cannot host (carrier NAT); host from another network.
 3. Press Ready on the hosting device. It occupies the first grid slot.
 4. On a second device on another network (a phone hotspot is enough) start the game,
-   Online, paste the invite in the Invite field, Join, Ready. The race starts when two players are ready.
+   Online, paste the invite, join and press Ready. At least two drivers must join and every driver must be ready.
 5. Drive a lap on both. Write down: did the join work, the lobby text if it did not, whether the other car moved
    smoothly, and the finish order on both screens. Then press Back on the host and check in the router that the
    port mapping for "Street Empire" is gone.

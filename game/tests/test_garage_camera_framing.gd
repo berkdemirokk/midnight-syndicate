@@ -156,7 +156,7 @@ func test_every_car_stays_in_the_free_rect_on_purchase_screen() -> void:
 
 func _run(screens: Array) -> void:
 	var ids: Array[String] = CarCatalog.garage_ids()
-	check(CarCatalog.available_ids().size() == 5 and CarCatalog.ALL_CARS.size() == 30, "five shop cars plus 25 legacy cars")
+	check(CarCatalog.available_ids().size() == 10 and CarCatalog.ALL_CARS.size() == 30, "ten shop cars plus 20 legacy cars")
 	var checks: int = 0
 	for size: Vector2i in SIZES:
 		MSTheme.set_phone(size.x > 2500)

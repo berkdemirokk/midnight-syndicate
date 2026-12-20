@@ -1,11 +1,42 @@
 class_name NetReconnect
 extends RefCounted
 ## Grace seats for players who drop out of a running race (pure logic, unit tested in game/tests/test_net_reconnect.gd).
-## A dropped car keeps its pid and the server's last accepted state for NetConfig.RECONNECT_GRACE_S. A hello with the
-## same name (the join code is checked first, by the session) within that time takes the seat back. When the grace
-## runs out the car is DNF. Seats are keyed by pid; names are matched exactly, as typed in the lobby.
+## A dropped car keeps its pid and last accepted state for RECONNECT_GRACE_S. The session checks the join code,
+## original car, address and private seat token before claiming a seat. Names alone cannot take over another car.
+
+const IDENTITY_FILE: String = "user://online_identity.bin"
+const IDENTITY_SIZE: int = 32
+static var _identity: PackedByteArray
+static var _suffix: String = ""
 
 var _seats: Dictionary = {}  ## pid -> {name: String, until: float} (sim clock seconds)
+
+
+## A suggested public nickname suffix, independent of the private seat identity.
+static func driver_suffix() -> String:
+	if _suffix.is_empty():
+		_suffix = NetProtocol.make_code().left(4)
+	return _suffix
+
+
+## Per-install random bytes stay in the local profile, separate from career saves. Only a room-scoped token
+## travels in the private hello. A read-only profile can still reconnect until the process closes.
+## ENet traffic is unencrypted: use trusted networks. This is not an account or proof of ownership.
+static func seat_token(address: String, port: int, code: String, player_name: String, car_id: String) -> PackedByteArray:
+	if _identity.size() != IDENTITY_SIZE:
+		if FileAccess.file_exists(IDENTITY_FILE):
+			var source := FileAccess.open(IDENTITY_FILE, FileAccess.READ)
+			if source != null:
+				_identity = source.get_buffer(IDENTITY_SIZE)
+				source.close()
+		if _identity.size() != IDENTITY_SIZE:
+			_identity = Crypto.new().generate_random_bytes(IDENTITY_SIZE)
+			var target := FileAccess.open(IDENTITY_FILE, FileAccess.WRITE)
+			if target != null:
+				target.store_buffer(_identity)
+				target.close()
+	var scope := var_to_bytes([address, port, code, player_name, car_id])
+	return Crypto.new().hmac_digest(HashingContext.HASH_SHA256, _identity, scope)
 
 
 ## Keeps pid's seat for player_name until now_s + the grace period.

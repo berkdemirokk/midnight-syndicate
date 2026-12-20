@@ -97,6 +97,21 @@ func test_every_car_spec_is_physical() -> void:
 			check(spec.top_speed_kmh >= need, "%s: rival top speed %.0f below %.0f km/h" % [id, spec.top_speed_kmh, need])
 
 
+func test_showroom_drivetrains_match_their_specs() -> void:
+	var awd := ["kestrel_apex", "kestrel_revenant", "kestrel_gtr", "bosfor_yildirim"]
+	for id: String in CarCatalog.available_ids():
+		var spec := load(CarCatalog.spec_path(id)) as CarSpec
+		var expected := "AWD" if id in awd else ("FWD" if id == "noctra_meridian" else "RWD")
+		check(spec.drivetrain() == expected, "%s: expected %s" % [id, expected])
+		check_range(spec.drive_front_share, 0.0, 1.0, id + " front axle share")
+		check_range(spec.gear_count, 6, 8, id + " speeds")
+		check(spec.torque_curve != null and spec.gear_ratios.size() == spec.gear_count, id + " gearbox missing")
+		var previous := INF
+		for ratio: float in spec.gear_ratios:
+			check(ratio > 0.0 and ratio < previous, id + " invalid gearing")
+			previous = ratio
+
+
 func test_every_car_wheels_sit_on_the_ground() -> void:
 	for id: String in _ids():
 		var car: Node3D = _spawn(id)

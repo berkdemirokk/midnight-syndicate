@@ -156,7 +156,9 @@ func _ready() -> void:
 	# A lost online connection leaves its reason here once.
 	var net: NetSession = get_tree().root.get_node_or_null(NetSession.NODE_NAME) as NetSession
 	if net != null and net.last_message != "":
-		_show_toast(I18n.t("net.lost") if net.last_message == NetSession.LOST_MESSAGE else (I18n.t("net.unreachable") if net.last_message == NetSession.UNREACHABLE_MESSAGE else net.last_message))
+		_show_toast(NetLobbyMenu.disconnect_text(net.last_message))
+		if net.last_message == NetSession.LOST_MESSAGE and not net.last_invite.is_empty():
+			_on_online.call_deferred()
 		net.last_message = ""
 	call_deferred("_maybe_onboard")
 	if get_tree().current_scene == self and not MSTheme.phone:
@@ -196,6 +198,8 @@ func _build_stage_later() -> void:
 	if not is_inside_tree() or stage == null:
 		return
 	stage.call("show_car", CarCatalog.race_car_id())
+	if _profile_card != null or not _fg.visible:
+		stage.call("set_obscured", true)
 	_stage_pending = false
 	_hint.visible = not MSTheme.phone  # _build_foreground ran before the stage existed
 	if Settings.reduced_motion == "off":
@@ -559,6 +563,7 @@ func _build_foreground() -> void:
 		var store: Button = _link(col, "menu.store", _on_store)
 		store.size_flags_horizontal = Control.SIZE_SHRINK_END
 		store.add_theme_color_override("font_color", MSTheme.GOLD)
+		store.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE_2, 0.9), MSTheme.GOLD, 4))
 	var grid := VBoxContainer.new()  # the nav list: icon + display type + a hairline, no picture tiles crowding the car
 	grid.name = "Menu"
 	grid.add_theme_constant_override("separation", 0)
@@ -567,7 +572,7 @@ func _build_foreground() -> void:
 	nav.anchor_top = 0.0
 	nav.offset_left = ins.x + EDGE_PX
 	nav.offset_right = nav.offset_left + MSTheme.px(380)
-	nav.offset_top = ey + MSTheme.button_h() + MSTheme.px(MSTheme.SP_L)
+	nav.offset_top = ey + MSTheme.button_h() + MSTheme.px(MSTheme.SP_M if MSTheme.phone else MSTheme.SP_L)
 	nav.offset_bottom = nav.offset_top + MSTheme.button_h() * 4.0 + 8.0
 	_fg.add_child(nav)
 	nav.add_child(grid)
@@ -666,7 +671,7 @@ func _build_foreground() -> void:
 	plate.anchor_bottom = 1.0
 	plate.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	plate.offset_left = ex
-	plate.offset_bottom = -eyb
+	plate.offset_bottom = -(ins.w + EDGE_Y_PX * 0.5) if MSTheme.phone else -eyb
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fg.add_child(plate)
 	_intro_items.append(plate)
@@ -1069,6 +1074,9 @@ func open_profile() -> void:
 	col.add_theme_constant_override("separation", MSTheme.px(14))
 	panel.add_child(col)
 	var title: Label = MSTheme.make_label(I18n.t("menu.profile"), "display", MSTheme.px(48), MSTheme.PEARL)
+	if IAPService.has_vip():
+		title.text += "   ★ " + I18n.t("store.vip_badge")
+		title.add_theme_color_override("font_color", MSTheme.GOLD)
 	col.add_child(title)
 	var grid := GridContainer.new()
 	grid.name = "Grid"
@@ -1102,6 +1110,8 @@ func open_profile() -> void:
 
 ## While the profile card is open, nothing behind it can take keyboard or gamepad focus.
 func _set_background_focus(on: bool) -> void:
+	if stage != null:
+		stage.call("set_obscured", not on)
 	var btns: Array[Button] = _nav_btns.duplicate()
 	btns.append_array([_race_btn, _profile_btn, _map_btn])
 	for b: Button in btns:
@@ -1219,6 +1229,18 @@ func _on_pursuit() -> void:
 func _on_online() -> void:
 	var lobby := NetLobbyMenu.new()
 	lobby.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fg.hide()
+	_set_background_focus(false)
+	if _stage_box != null:
+		_stage_box.hide()
+	lobby.tree_exiting.connect(func() -> void:
+		if is_inside_tree() and not Router._busy:
+			_fg.show()
+			_set_background_focus(true)
+			if _stage_box != null:
+				_stage_box.show()
+			if _online_btn != null:
+				_online_btn.grab_focus())
 	add_child(lobby)
 
 

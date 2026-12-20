@@ -30,8 +30,8 @@ func _wipe(path: String) -> void:
 
 ## Plays every unlocked event with the given result until nothing new opens; reputation comes only from results (replays
 ## of the first race when a boss still asks for more, as a player would). Returns the events that never opened.
-func _play_out(position_for: Callable) -> Array[String]:
-	var ids: Array[String] = BOT.all_event_ids()
+func _play_out(position_for: Callable, istanbul_only: bool = false) -> Array[String]:
+	var ids: Array[String] = CityCatalog.raceable_event_ids("istanbul") if istanbul_only else BOT.all_event_ids()
 	var done: Dictionary = {}
 	var changed: bool = true
 	var rounds: int = 0
@@ -42,10 +42,11 @@ func _play_out(position_for: Callable) -> Array[String]:
 			if done.has(id) or not GameState.is_event_unlocked(id):
 				continue
 			var time_s: float = 30.0 if EventCatalog.is_time_event(id) else 120.0
-			GameState.record_result(id, time_s, int(position_for.call(id)), 5000.0 if EventCatalog.is_score_event(id) else -1.0)
+			var score := 100000.0 if istanbul_only else 5000.0
+			GameState.record_result(id, time_s, int(position_for.call(id)), score if EventCatalog.is_score_event(id) else -1.0, false, istanbul_only)
 			done[id] = true
 			changed = true
-		if not changed:
+		if not changed and not istanbul_only:
 			for id: String in ids:
 				if not GameState.is_event_unlocked(id) and GameState.boss_rep_missing(id) > 0:
 					for i: int in 400:
@@ -171,10 +172,23 @@ func test_economy_band_with_and_without_city_packs() -> void:
 	metric("ratio_istanbul", snappedf(cost / ist, 0.01))
 	metric("ratio_with_barcelona", snappedf(cost / (ist + bcn), 0.01))
 	metric("barcelona_share_of_career_cash", snappedf(bcn / ist, 0.01))
-	metric("active_cost_ratio", snappedf(active_cost / ist, 0.01))
-	check(active_cost <= ist and active_cost > 0.0, "a perfect career can fund the active collection")
+	_begin()
+	var locked := _play_out(func(_id: String) -> int: return 1, true)
+	check(locked.is_empty() and GameState.total_stars() == 219 and GameState.profile["stats"]["races"] == 73, "one perfect Istanbul career, no grinding")
+	var earned: int = GameState.get_cash() - GameState.STARTER_CASH
+	metric("active_cost_ratio", snappedf(active_cost / earned, 0.001))
+	check(active_cost <= earned and active_cost > 0.0, "a perfect career can fund the active collection without starting cash, replays, or purchases")
+	for id: String in CarCatalog.available_ids():
+		check(GameState.has_car(id) or CarCatalog.buy(id), "fund and unlock " + id)
+		for part: String in GameState.UPGRADE_PARTS:
+			for lvl: int in GameState.MAX_UPGRADE_LEVEL:
+				check(GameState.upgrade(id, part), "full career upgrade %s/%s/%d" % [id, part, lvl])
+	metric("cash_left_after_full_garage", GameState.get_cash())
+	_end()
 	check(cost / ist >= 3.0 and cost / ist <= 4.0, "Istanbul career stays in the 3.0-4.0 band, got %.2f" % (cost / ist))
 	# Barcelona cash scale prototype (B32, owner approval pending): the pack may ease the shared garage economy, not
 	# collapse it. Proposed floor 2.6 with both cities (the old 1.33 floor was 0.89 of the old 1.5 band).
 	metric("barcelona_cash_scale", CityCatalog.cash_scale_of_event("bcn_eixample_sprint"))
 	check(cost / (ist + bcn) >= 2.6, "Istanbul + Barcelona stays at or above 2.6, got %.2f" % (cost / (ist + bcn)))
+	var prizes: int = GS.GOALS.reward("stars_35") + GS.GOALS.reward("stars_70")
+	check(cost / (ist + bcn + prizes) >= 2.6, "both cities and the collection prizes keep the same floor")

@@ -99,7 +99,22 @@ func test_planar_reflection_keeps_default_layer_and_feeds_material() -> void:
 	check(vp is Projection, "planar_vp not set on material")
 	if vp is Projection:
 		check((vp as Projection) != Projection.IDENTITY, "planar_vp is still identity")
+	var old_pressure: int = Settings.thermal_pressure
+	Settings.set_thermal_pressure(ThermalGuard.THERMAL_FAIR)
+	check(not pr.is_enabled() and not pr.is_processing(), "thermal pressure suspends the mirror")
+	check(pr.viewport().render_target_update_mode == SubViewport.UPDATE_DISABLED, "thermal pressure stops the GPU pass")
+	check(mat.get_shader_parameter("planar_enabled") == 0.0, "hot material skips the mirror")
+	pr.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	Settings.set_thermal_pressure(ThermalGuard.THERMAL_NOMINAL)
+	check(not pr.is_processing(), "cooling in the background cannot restart rendering")
+	pr.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	await frames(2)
+	check(pr.is_enabled() and pr.is_processing(), "cool foreground restores the requested mirror")
+	check(mat.get_shader_parameter("planar_enabled") == 1.0, "cool foreground restores the shader")
+	Settings.set_thermal_pressure(ThermalGuard.THERMAL_SERIOUS)
 	pr.set_enabled(false)
+	Settings.set_thermal_pressure(old_pressure)
+	check(not pr.is_enabled() and not pr.is_processing(), "explicitly disabled mirror stays off after recovery")
 	check(mat.get_shader_parameter("planar_enabled") == 0.0, "planar_enabled not cleared")
 	await cleanup([holder])
 

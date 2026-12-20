@@ -86,10 +86,12 @@ func _on_start(info: Dictionary) -> void:
 	if rs.is_empty():
 		print("[smoke] %s resumes with no state, from the grid" % _name)
 	else:
-		_car.reset_to(rs["xf"])
 		_seq = int(rs["seq"])
 		print("[smoke] %s resumes from server seq %d" % [_name, _seq])
 	_car.set_frozen_for_grid(false)
+	if not rs.is_empty():
+		_car.reset_to(rs["xf"])
+		_car.linear_velocity = rs["vel"]
 	_countdown_left = -1.0
 	_ai.set_racing(true)
 	_racing = true

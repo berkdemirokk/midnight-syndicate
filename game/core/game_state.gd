@@ -1141,5 +1141,7 @@ func _set_color(car_id: String, key: String, color: Color) -> bool:
 	setup[key] = color.to_html(false)
 	if key == "paint_color":
 		setup["paint_set"] = true
+		if iap_owns("vip_collection") and IapCatalog.is_vip_paint(color):
+			setup["paint_finish"] = "metallic"
 	_commit()
 	return true

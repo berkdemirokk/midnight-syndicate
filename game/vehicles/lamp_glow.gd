@@ -23,27 +23,46 @@ var _fwd: Vector3 = Vector3.FORWARD
 var _gains: Vector3 = Vector3(-1.0, -1.0, -1.0)  ## last set_gains (front, rear, beam); -1 = never written
 
 
-## Lamp centres per side in car space: [left, right] at the front-most (front) or rear-most (rear) row of the lamp mesh.
+## Lamp centres per side in car space. The rear row also anchors the wet-road reflections.
 static func lamp_centres(mi: MeshInstance3D, to_car: Transform3D, front: bool) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	if mi == null or mi.mesh == null:
 		return out
-	var faces: PackedVector3Array = mi.mesh.get_faces()
+	var faces: PackedVector3Array = to_car * mi.mesh.get_faces()
 	for side: float in [-1.0, 1.0]:
+		if front:
+			# An LED strip across the nose can sit 44 cm ahead of the lens at the
+			# wing. Keep all three coordinates on one real lamp vertex. Cassira
+			# also shares this mesh with lights behind the cabin.
+			var samples := PackedVector3Array()
+			var total := Vector3.ZERO
+			for p: Vector3 in faces:
+				if p.x * side >= SIDE_MIN_M and p.z < 0.0:
+					samples.append(p)
+					total += p
+			if not samples.is_empty():
+				var mean := total / float(samples.size())
+				var anchor := samples[0]
+				var best := anchor.distance_squared_to(mean)
+				for p: Vector3 in samples:
+					var dist := p.distance_squared_to(mean)
+					if dist < best:
+						anchor = p
+						best = dist
+				out.append(anchor)
+			continue
 		var sum := Vector3.ZERO
 		var n: int = 0
 		var reach: float = 0.0
-		if not front:
-			for p: Vector3 in faces:
-				reach = maxf(reach, (to_car * p).x * side)
-		var edge: float = INF if front else -INF
 		for p: Vector3 in faces:
-			var q: Vector3 = to_car * p
+			reach = maxf(reach, p.x * side)
+		var edge: float = -INF
+		for q: Vector3 in faces:
 			if q.x * side < maxf(SIDE_MIN_M, reach * OUTER_SHARE):
 				continue
 			sum += q
 			n += 1
-			edge = minf(edge, q.z) if front else maxf(edge, q.z)
+			edge = maxf(edge, q.z)
 		if n > 0:
 			var c: Vector3 = sum / float(n)
 			out.append(Vector3(c.x, c.y, edge))

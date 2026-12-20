@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Round 9 sound lane: engine level by rpm, nitro answer, wind by speed, rpm response, the shift clunk on a phone speaker,
 ## the top-speed flutter on cars without gear ratios, tyre voices and per-car engine trim.
-## Every check steps CarAudio.update_audio with a stub car, like test_audio_engine.gd.
+## Step CarAudio.update_audio with stubs and with the same tuned models as a race.
 
 const SPEC_DIR := "res://vehicles/specs/"
 const DT: float = 1.0 / 60.0
@@ -184,6 +184,8 @@ func test_top_speed_flutter_on_a_car_without_gear_ratios() -> void:
 	var rig := _rig("atmaca_stock")
 	var car: ArcadeCar = rig[0]
 	var ca: CarAudio = rig[1]
+	car.spec = car.spec.duplicate() as CarSpec
+	car.spec.gear_ratios = PackedFloat32Array()
 	check(car.spec.gear_ratios.is_empty(), "the test car has gear ratios")
 	car.input.throttle = 1.0
 	car.rpm_norm = 0.963
@@ -254,6 +256,76 @@ func test_squeal_loop_joins_without_a_tick() -> void:
 	metric("squeal_join_over_median_level_jump_db", [snappedf(join / med, 0.01), snappedf(jump_db, 0.01)])
 	check(join <= 1.5 * med, "the squeal join step is %.2f times the local median" % (join / med))
 	check(jump_db <= 0.5, "the squeal level jumps %.2f dB at the join" % jump_db)
+
+
+func test_tuned_models_keep_their_note_as_player_and_rival() -> void:
+	var notes := {}
+	var heard := {}
+	for id: String in CarCatalog.available_ids():
+		var base := load(CarCatalog.spec_path(id)) as CarSpec
+		var spec := GarageStats.tuned_spec(base, {"engine": 1, "weight": 1})
+		var car := CarFactory.create(CarCatalog.scene_path(id), spec, Color.WHITE)
+		car.freeze = true
+		add(car)
+		car.set_physics_process(false)
+		car.speed_kmh = 132.0
+		car.gear = 3
+		car.input.throttle = 1.0
+		car.rpm_norm = (5000.0 - spec.idle_rpm) / (spec.redline_rpm - spec.idle_rpm)
+		var ca := CarAudio.new()
+		var rival := CarAudio.new()
+		rival.is_player = false
+		car.add_child(ca)
+		car.add_child(rival)
+		for i: int in 24:
+			ca.update_audio(DT)
+			rival.update_audio(DT)
+		var v := 1 if ca.voice_gain(1) > ca.voice_gain(3) else 3
+		var band := ca.slot_bands()[v >> 1]
+		check(band >= 0 and ca.voice_gain(v) > 0.01, id + " has no loaded engine band")
+		if band >= 0:
+			var other := rival.mid if band % 2 == 0 else rival.mid2
+			var trim := ca.voice_pitch(v) * EngineLayers.REF_RPM[band] / 5000.0
+			var cents := 1200.0 * log(trim) / log(2.0)
+			var cutoff := ca._lv[v].attenuation_filter_cutoff_hz
+			check_range(cents, -60.0, 60.0, id + " tone relative to rpm")
+			check(trim * spec.redline_rpm <= 9000.0, id + " clips the highest pitch at redline")
+			check(other.stream == ca._lv[v].stream and is_equal_approx(other.pitch_scale, ca.voice_pitch(v)), id + " rival note differs")
+			check(other.attenuation_filter_cutoff_hz == cutoff, id + " rival tone differs")
+			check(ca.engine_voices_playing() <= 4 and rival.engine_voices_playing() <= 2, id + " engine voice budget")
+			var family := EngineLayers.engine_for_spec(spec)
+			if not notes.has(family):
+				notes[family] = []
+			for note: Array in notes[family]:
+				check(absf(note[0] - cents) >= 18.0 and cutoff != note[1], "%s too similar to %s" % [id, note[2]])
+			notes[family].append([cents, cutoff, id])
+			heard[id] = [snappedf(cents, 0.1), cutoff]
+		# Shift at constant road speed, with the race gearbox's actual third-to-fourth step.
+		check(spec.gear_ratios.size() >= 4, id + " has no fourth gear")
+		if spec.gear_ratios.size() >= 4:
+			var fourth := 5000.0 * spec.gear_ratios[3] / spec.gear_ratios[2]
+			car.gear = 4
+			car.rpm_norm = (fourth - spec.idle_rpm) / (spec.redline_rpm - spec.idle_rpm)
+			ca.update_audio(DT)
+			check(ca.shift_timer > 0.0 and ca.rpm_abs() < 5000.0, id + " gear change lost its rpm drop")
+			for i: int in 24:
+				ca.update_audio(DT)
+			check(absf(ca.rpm_abs() - fourth) < 1.0 and _gain_sum(ca) > 0.1, id + " engine failed to settle in fourth")
+		await cleanup([car])
+	metric("tuned_model_cents_and_cutoff_hz", heard)
+	check(heard.size() >= 10, "fewer than ten distinct production engines")
+
+
+func test_explicit_turbo_flag_overrides_the_engine_family() -> void:
+	var rig := _rig("kestrel_gtr")
+	var car: ArcadeCar = rig[0]
+	var ca: CarAudio = rig[1]
+	check(ca.has_turbo(), "stock turbo is missing")
+	car.spec = car.spec.duplicate() as CarSpec
+	car.spec.set_meta(&"turbo", false)
+	_settle_rpm(car, ca, 0.8)
+	check(not ca.has_turbo() and ca.boost == 0.0 and ca.whistle.volume_db <= -79.0, "disabled turbo is audible")
+	await cleanup([car])
 
 
 func test_each_car_has_its_own_engine_pitch_inside_the_family() -> void:

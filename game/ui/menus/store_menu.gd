@@ -16,12 +16,16 @@ const TERMS_URL: String = "https://www.apple.com/legal/internet-services/itunes/
 @export var overlay: bool = false
 
 var _preview: Control
+var _inspect: Button
+var _shop_controls: Array[Control]
+var _inspecting := false
 var _model: Label
 var _next: Button
 var _swatches: HBoxContainer
 var _drive: Button
 var _details: VBoxContainer
 var _selected: String = "starter_pack"
+static var _last_drive: Dictionary = {}  ## Return to the same offer after a test lap, once per session visit.
 var _car_id: String
 var _paint: Color
 var _title: Label
@@ -145,7 +149,16 @@ func _build() -> void:
 		cards.append(card)
 	_drive = _button(0)
 	_drive.pressed.connect(_start_drive)
-	_select(_selected)
+	var loan_sku: String = _last_drive.get("sku", "")
+	if _cards.has(loan_sku):
+		_select(loan_sku, _last_drive)
+	else:
+		for sku: String in _cards:
+			if not IAPService.has_all_contents(sku) and (IAPService.status != "ready" or IAPService.can_buy(sku)):
+				_selected = sku
+				break
+		_select(_selected)
+	_last_drive = {}
 
 	# footer: the legal note, then restore / terms / privacy as ghost text buttons
 	_footer = MSTheme.make_label("", "body", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.STEEL)
@@ -167,6 +180,9 @@ func _build() -> void:
 	_vip = MSTheme.make_label("", "tracked", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.GOLD)
 	_vip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	(head["right"] as Control).add_child(_vip)
+	_inspect = _link(_set_inspecting.bind(true))
+	(head["right"] as Control).add_child(_inspect)
+	_shop_controls = [sidebar, _footer, links]
 	MSTheme.stagger(cards.slice(0, STAGGER_MAX))
 
 
@@ -228,7 +244,9 @@ func _build_card(sku: String) -> Control:
 	return tab
 
 
-func _select(sku: String) -> void:
+func _select(sku: String, loan: Dictionary = {}) -> void:
+	if _inspecting:
+		return
 	_selected = sku
 	for key: String in _cards:
 		var c: Dictionary = _cards[key]
@@ -248,6 +266,8 @@ func _select(sku: String) -> void:
 		if not GameState.has_car(id):
 			_car_id = id
 			break
+	if cars.has(loan.get("car", "")):
+		_car_id = loan["car"]
 	_next.visible = cars.size() > 1
 	_drive.visible = not IapCatalog.is_city_pack(sku)
 	_preview.visible = _drive.visible
@@ -263,7 +283,19 @@ func _select(sku: String) -> void:
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip.pressed.connect(_paint_car.bind(Color(hex)))
 		_swatches.add_child(chip)
-	_paint_car(Color(paints[0]) if not paints.is_empty() else Color("E8ECF1"))
+	var initial := Color(paints[0]) if not paints.is_empty() else Color("E8ECF1")
+	_paint_car(loan.get("paint", initial))
+	if _inspect != null:
+		_inspect.visible = _preview.visible
+
+
+func _set_inspecting(active: bool) -> void:
+	_inspecting = active
+	for control: Control in _shop_controls:
+		control.visible = not active
+	_cards[_selected].actions.visible = not active
+	_refresh()
+	(_back_btn if active else _inspect).grab_focus()
 
 
 func _next_car() -> void:
@@ -294,13 +326,17 @@ func _start_drive() -> void:
 		return
 	var cfg := RaceConfig.store_drive(_car_id, _paint)
 	if cfg != null:
+		_last_drive = {"sku": _selected, "car": _car_id, "paint": _paint}
 		Router.goto(LoadingScreen.SCENE, LoadingScreen.params_for("res://race/race_scene.tscn", {RaceScene.CONFIG_PARAM: cfg}))
 
 
 ## Repaints every state-dependent text and button from IAPService. Called on every store signal and language change.
 func _refresh() -> void:
 	_back_btn.text = I18n.t("common.back")
-	_title.text = I18n.t("store.title")
+	_title.text = I18n.t(IapCatalog.def_of(_selected).title) if _inspecting else I18n.t("store.title")
+	_inspect.text = I18n.t("store.inspect")
+	_inspect.visible = _preview.visible and not _inspecting
+	_inspect.disabled = IAPService.restoring or not IAPService.busy_sku.is_empty()
 	_drive.text = I18n.t("store.drive")
 	_drive.disabled = IAPService.restoring or not IAPService.busy_sku.is_empty()
 	_next.text = I18n.t("store.next_car") + "  ›"
@@ -397,7 +433,7 @@ func _status_text() -> String:
 
 
 func _on_buy(sku: String) -> void:
-	if sku != _selected:
+	if _inspecting or sku != _selected:
 		return
 	UiSounds.click()
 	_message_key = ""
@@ -435,6 +471,9 @@ func _on_settings_changed(section: String) -> void:
 
 
 func _on_back() -> void:
+	if _inspecting:
+		_set_inspecting(false)
+		return
 	if overlay:
 		closed.emit()
 		queue_free()

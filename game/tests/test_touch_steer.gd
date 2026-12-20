@@ -87,6 +87,10 @@ func test_line_assist_does_not_cancel_countersteer() -> void:
 	_car.drift_angle_deg = 20.0
 	guide.set_touch_steer(-1.0)
 	var command := guide._update_steer(DT)
+	guide.steer = 0.8
+	var reversing := guide._update_steer(DT)
+	metric("opposite_pad_extra", reversing - guide.steer)
+	check(is_equal_approx(reversing, guide.steer), "guide pushed the old direction while unwinding")
 	Settings.steering_mode = saved
 	check(command < 0.0 and guide.assist_steer_last == 0.0, "guide reversed a counter-steer")
 	await cleanup(_nodes)

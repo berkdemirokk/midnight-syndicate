@@ -60,18 +60,23 @@ static func build(lod: CarLod, lod0: Node3D, lod_index: int, wheel_names: Packed
 	batch._lod = lod
 	batch._index = lod_index
 	lod0.add_child(batch)
-	var rig_entries: Array[Array] = []  ## [part, surface, bone]
+	var rig_entries: Array[Array] = []  ## [part, surface, bone, rest, rotor bone or -1]
 	var tyre_surfaces: Array[Array] = []  ## [part, surface]
 	var bone_of: Dictionary = {}
 	for mi: MeshInstance3D in parts:
-		bone_of[mi] = batch._bone_nodes.size()
+		bone_of[String(mi.name)] = batch._bone_nodes.size()
 		batch._bone_nodes.append(mi)
 		batch._rests.append(batch.global_transform.affine_inverse() * mi.global_transform)
 		for s: int in mi.mesh.get_surface_count():
 			if mi.get_active_material(s).resource_name == TYRE_MATERIAL and String(mi.name).begins_with(WHEEL_PREFIX):
 				tyre_surfaces.append([mi, s])
 			else:
-				rig_entries.append([mi, s, bone_of[mi], batch._rests[bone_of[mi]]])
+				var bone: int = bone_of[String(mi.name)]
+				var rotor_bone: int = -1
+				if mi.get_active_material(s).has_meta(CarMaterials.ROTOR_UV):
+					# Wheels precede brakes in parts. Reuse the matching wheel pose, including steering.
+					rotor_bone = bone_of.get("wheel_" + String(mi.name).trim_prefix("brake_"), -1)
+				rig_entries.append([mi, s, bone, batch._rests[bone], rotor_bone])
 	if not rig_entries.is_empty() and not batch._build_rig(rig_entries):
 		batch.free()
 		return null
@@ -193,7 +198,7 @@ func _build_rig(entries: Array[Array]) -> bool:
 		if not groups.has(key):
 			groups[key] = {"material": mat, "items": []}
 		(groups[key]["items"] as Array).append(e)
-		key_parts.append("%d:%d:%d:%s:%s" % [mi.mesh.get_instance_id(), s, e[2], key, var_to_str(e[3])])
+		key_parts.append("%d:%d:%d:%d:%s:%s" % [mi.mesh.get_instance_id(), s, e[2], e[4], key, var_to_str(e[3])])
 	var cache_key: String = "rig|" + ";".join(key_parts)
 	var group_list: Array = groups.values()
 	var mesh: ArrayMesh
@@ -294,11 +299,13 @@ static func _merge(items: Array, lods_out: Dictionary) -> Array:
 		for k: int in idx.size():
 			index[at + k] += base
 		var bone: int = e[2]
+		var rotor_bone: int = e[4]
 		var b0: int = bones.size()
 		bones.resize(b0 + n * 4)
 		weights.resize(b0 + n * 4)
 		for k: int in n:
-			bones[b0 + k * 4] = bone
+			# The enamel uses UV zero. The sweep turns with the rim in the same draw.
+			bones[b0 + k * 4] = rotor_bone if rotor_bone >= 0 and uv[base + k].x > 0.01 else bone
 			weights[b0 + k * 4] = 1.0
 	var out: Array = []
 	out.resize(Mesh.ARRAY_MAX)

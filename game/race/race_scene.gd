@@ -1058,7 +1058,7 @@ func _spawn_cars() -> void:
 	var selected: String = GameState.get_selected_car()
 	var use_setup: bool = config_used.use_garage_paint and GameState.has_car(selected) and config_used.car_scene == CarCatalog.scene_path(selected) and config_used.car_spec_path == CarCatalog.spec_path(selected)
 	var player_spec: CarSpec = spec
-	if use_setup and spec != null:
+	if use_setup and not config_used.net_hold_grid and spec != null:
 		player_spec = GarageStats.tuned_spec(spec, GameState.get_setup(selected)["upgrades"])
 	player = CarFactory.create(config_used.car_scene, player_spec, _player_paint())
 	_car_paint[player] = _player_paint()
@@ -1149,6 +1149,8 @@ func _dress_car(car: ArcadeCar, rival: bool) -> void:
 		var finish := GameState.get_paint_finish(GameState.get_selected_car())
 		if finish != "gloss":
 			CarMaterials.set_finish(lod, finish)
+	elif lod != null and not rival and config_used.event_id == RaceConfig.STORE_DRIVE_ID and IapCatalog.is_vip_paint(config_used.player_paint):
+		CarMaterials.set_finish(lod, "metallic")
 	# Engine, tyres, nitro and impacts; rivals get the cheaper, quieter positional set.
 	var audio := CarAudio.new()
 	audio.name = "CarAudio"
@@ -1665,7 +1667,7 @@ func _exit_tree() -> void:
 
 ## Mirror plane eases to the road height under the car (ray down from the car, world layer only).
 func _follow_road_height(delta: float) -> void:
-	if _reflection == null:
+	if _reflection == null or not _reflection.is_enabled():
 		return
 	var from: Vector3 = player.global_position + Vector3.UP * PLANE_PROBE_UP_M
 	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * PLANE_PROBE_DOWN_M, WORLD_LAYER_MASK)

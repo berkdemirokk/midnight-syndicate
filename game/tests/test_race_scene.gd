@@ -447,6 +447,14 @@ func test_owned_player_upgrades_do_not_tune_rivals() -> void:
 	check(is_equal_approx(scene.cars[0].spec.peak_torque_nm, base_torque), "rival engine remains stock")
 	check(is_equal_approx(base_spec.peak_torque_nm, base_torque), "loaded resource remains stock")
 	await cleanup([scene])
+	cfg.net_hold_grid = true
+	var session := NetSession.get_or_create(tree)
+	var online_scene := _make_scene(cfg)
+	await frames(2)
+	check(is_equal_approx(online_scene.player.spec.peak_torque_nm, base_torque), "online engine must be stock")
+	check(is_equal_approx(online_scene.player.spec.mass_kg, base_spec.mass_kg), "local weight upgrades must stay offline")
+	check(GameState.get_setup(id)["upgrades"]["engine"] == 2, "online play must not remove an owned upgrade")
+	await cleanup([online_scene, session])
 	GameState.open_profile(original_path)
 	GameState.profile = original_profile
 	for suffix: String in ["", ".bak", ".tmp"]:

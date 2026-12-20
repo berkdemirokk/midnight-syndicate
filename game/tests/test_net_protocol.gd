@@ -78,3 +78,79 @@ func test_grid_cap_matches_track() -> void:
 	check(NetConfig.MAX_PLAYERS <= 8, "the online lobby never exceeds the 8 grid slots")
 	check(NetConfig.MIN_START_READY >= 2, "a race needs at least two players")
 	check(NetConfig.DEFAULT_BIND == "127.0.0.1", "the server binds loopback by default")
+
+
+func test_stock_grid_requires_unique_ready_drivers_and_local_catalog_ids() -> void:
+	var lobby := NetLobby.new()
+	check(lobby.join(1, "Ada", "noctra_sable").is_empty(), "the starter is raceable")
+	check(lobby.join(2, " ADA ", "arden_havoc") != "", "display names cannot collide after case and space normalization")
+	check(lobby.join(2, "Eve\nReady") != "", "a control character cannot add a fake row")
+	check(lobby.join(2, "Bo", "res://vehicles/noctra_sable/noctra_sable.tscn") != "", "a real local path is not a car ID")
+	check(lobby.join(2, "Bo", "../noctra_sable") != "", "a path traversal is not an ID")
+	check(lobby.join(2, "Bo", "arden_havoc") == "", "a second model joins")
+	check(lobby.join(3, "Cy", "noctra_azure") == "", "a third model joins")
+	lobby.set_ready(1, true)
+	lobby.set_ready(2, true)
+	check(not lobby.can_start(), "two ready players cannot lock the third out")
+	lobby.set_ready(3, true)
+	check(lobby.can_start() and lobby.racers() == [1, 2, 3], "all three ready in grid order")
+	check(lobby.snapshot()[1]["car_id"] == "arden_havoc", "the lobby keeps the actual model")
+	check(NetConfig.DEFAULT_CAR == CarCatalog.STARTER, "standalone network tools use the current starter")
+	for id: String in CarCatalog.available_ids():
+		check(NetConfig.car_usable(id), "a live catalog model is raceable: " + id)
+
+
+func test_start_and_result_contracts_refuse_partial_or_untrusted_payloads() -> void:
+	var start := {"grid": {7: 0, 2: 1}, "cars": {7: "noctra_sable", 2: "arden_havoc"}, "names": {7: "Ada", 2: "Bo"},
+			"track": NetConfig.TRACK_SCENE, "laps": 2, "stock": true, "countdown": NetConfig.COUNTDOWN_S}
+	check(NetProtocol.valid_start(start, 7, "noctra_sable", "Ada"), "a complete grid is accepted")
+	check(not NetProtocol.valid_start(start, 7, "arden_havoc", "Ada"), "a host cannot change the local model")
+	var bad_values := [
+		["track", "res://world/city_01/city_01.tscn"], ["track", ["path"]], ["laps", 0], ["laps", NetConfig.MAX_LAPS + 1],
+		["grid", {7: 0, 2: 0}], ["grid", {"7": 0, 2: 1}], ["grid", {7: 0, 2: 9}], ["names", {7: "Ada"}],
+		["cars", {7: "noctra_sable", 2: "res://vehicles/specs/arden_havoc.tres"}], ["cars", {7: 8, 2: "arden_havoc"}],
+		["stock", false], ["stock", "true"], ["countdown", NAN], ["resume", true],
+	]
+	for pair: Array in bad_values:
+		var changed := start.duplicate(true)
+		changed[pair[0]] = pair[1]
+		check(not NetProtocol.valid_start(changed, 7, "noctra_sable", "Ada"), "bad start field " + pair[0])
+	var rows := [
+		{"pid": 2, "name": "Bo", "finished": true, "dnf": false, "position": 1, "time": 42.5},
+		{"pid": 7, "name": "Ada", "finished": false, "dnf": true, "position": 2, "time": -1.0},
+	]
+	check(NetProtocol.valid_results(rows, start.names), "a finisher and a DNF form a complete result")
+	check(not NetProtocol.valid_results([rows[0]], start.names), "a missing player is not a result")
+	for pair: Array in [["pid", 2], ["time", INF], ["time", 52.3], ["position", 1], ["dnf", false], ["name", "Eve"]]:
+		var changed := rows.duplicate(true)
+		changed[1][pair[0]] = pair[1]
+		check(not NetProtocol.valid_results(changed, start.names), "bad result field " + pair[0])
+
+
+func test_every_allowed_istanbul_track_builds_eight_distinct_server_grid_slots() -> void:
+	var server := NetSession.new()
+	add(server)
+	var loopback := NetConfig.DEFAULT_BIND
+	check(server.start_server(loopback, 25284, 1, "res://project.godot") != "" and server.role == NetSession.ROLE_NONE,
+			"a non-track path cannot start a server")
+	var err := server.start_server(loopback, 25284, 1)
+	check(err == "", "start loopback room " + err)
+	if err.is_empty():
+		var lengths := {}
+		for path: String in NetConfig.TRACK_ALLOW:
+			check(path.begins_with("res://world/istanbul_") and server.set_lobby_rules(path, NetConfig.MAX_LAPS), "usable city route " + path)
+			var track := server._track
+			check(server.lobby_track == path and not lengths.has(path), "distinct route " + path)
+			check(track.length > 100.0 and track.find_children("*", "CollisionObject3D", true, false).is_empty(),
+					"server has a real line but no duplicate city collisions " + path)
+			var origins: Array[Vector3] = []
+			for i: int in NetConfig.MAX_PLAYERS:
+				var xf := track.get_grid_transform(i)
+				check(xf.is_finite() and not origins.has(xf.origin), "grid slot %d on %s" % [i, path])
+				origins.append(xf.origin)
+			lengths[path] = roundi(track.length)
+			await frames(1)
+		check(lengths.size() == 7, "all seven Istanbul circuits are available")
+		metric("server_track_lengths_m", lengths)
+	server.close()
+	await cleanup([server])

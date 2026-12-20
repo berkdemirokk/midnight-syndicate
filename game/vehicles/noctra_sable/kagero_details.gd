@@ -44,13 +44,17 @@ static func _build_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(-1)
-	st.set_color(Color(0.40, 0.42, 0.46))
 	for side: float in [1.0, -1.0]:
 		var t := Vector3(0.596 * side, 0.0, -0.803)  # along the corner panel
 		var n := Vector3(0.803 * side, 0.0, 0.596)  # out of it
-		var mid := Vector3(0.755 * side, 0.0, 1.9076) + n * 0.014
+		var mid := Vector3(0.755 * side, 0.0, 1.9076)
+		_intake(st, mid, t, n, side)
+		st.set_color(Color(0.40, 0.42, 0.46))
 		for y: float in SLAT_Y:
-			_box(st, mid + Vector3(0.0, y, 0.0), t, Vector3.UP, n, Vector3(0.145, 0.007, 0.008))
+			var left := -0.102 - 0.25 * (y - 0.325)
+			var right := 0.145
+			var centre := mid + Vector3.UP * y + t * ((left + right) * 0.5) + n * 0.030
+			_box(st, centre, t, Vector3.UP, n, Vector3((right - left) * 0.5, 0.005, 0.008))
 	for side: float in [1.0, -1.0]:
 		for x: float in FIN_X:
 			_box(st, Vector3(x * side, 0.3275, -2.09), Vector3.RIGHT, Vector3.UP, Vector3.BACK, Vector3(0.004, 0.0925, 0.012))
@@ -61,6 +65,37 @@ static func _build_mesh() -> ArrayMesh:
 	st.generate_normals()
 	_mesh = st.commit()
 	return _mesh
+
+
+## Seat the four blades in one tapered intake. Its rolled edge returns into
+## the curved bumper, hiding the gaps around the original recessed opening.
+static func _intake(st: SurfaceTool, mid: Vector3, t: Vector3, n: Vector3, side: float) -> void:
+	# Tangential offset, height and outward depth. The top corner wraps forward to meet the running light.
+	var profile: Array[Vector3] = [
+		Vector3(-0.149, 0.448, 0.026), Vector3(-0.144, 0.474, 0.026), Vector3(-0.113, 0.489, 0.026),
+		Vector3(0.020, 0.489, 0.026), Vector3(0.071, 0.498, 0.071), Vector3(0.112, 0.501, 0.076),
+		Vector3(0.148, 0.490, 0.078), Vector3(0.159, 0.462, 0.026),
+		Vector3(0.159, 0.303, 0.026), Vector3(-0.097, 0.303, 0.026), Vector3(-0.119, 0.319, 0.026),
+	]
+	if side < 0.0:
+		profile.reverse()
+	var centre := mid + Vector3.UP * 0.458 + n * 0.026
+	for i: int in profile.size():
+		var p := profile[i]
+		var q := profile[(i + 1) % profile.size()]
+		var a := mid + t * p.x + Vector3.UP * p.y + n * p.z
+		var b := mid + t * q.x + Vector3.UP * q.y + n * q.z
+		var c := a + (a - centre) * 0.04 + n * 0.007
+		var d := b + (b - centre) * 0.04 + n * 0.007
+		st.set_color(Color(0.075, 0.080, 0.09))
+		for v: Vector3 in [centre, a, b]:
+			st.add_vertex(v)
+		st.set_color(Color(0.22, 0.23, 0.25))
+		for v: Vector3 in [a, c, d, a, d, b]:
+			st.add_vertex(v)
+		st.set_color(Color(0.12, 0.13, 0.14))
+		for v: Vector3 in [c, c - n * 0.066, d - n * 0.066, c, d - n * 0.066, d]:
+			st.add_vertex(v)
 
 
 ## Measured LOD0 lower bumper seam: y 0.525 at x 0.618, rising to 0.602 at x 0.95.

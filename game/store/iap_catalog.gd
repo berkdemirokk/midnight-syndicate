@@ -3,8 +3,7 @@ extends RefCounted
 ## The five real-money products. Cosmetic or time-saver only: no stat boost, no random reward, no currency.
 ## Every car is a normal in-game purchase for free players (CarCatalog); a pack puts it in the garage at once, with no
 ## cash and no rep (IAPService.reapply_entitlements). Every pack car is faster than the 240 km/h starter.
-## The four cars are the ones that stay when the car list shrinks to five (owner work order 2026-12-15): nothing sold here may
-## ever leave the game.
+## Packs keep their original four car IDs as the career roster grows.
 ## Prices are never stored here: StoreKit supplies the localized price at runtime (IAPService.price_text).
 
 const PREFIX: String = "com.berkdemirok.midnightsyndicate."
@@ -94,6 +93,10 @@ static func cars_of(sku: String) -> Array:
 
 static func paints_of(sku: String) -> Array:
 	return (PRODUCTS[sku] as Dictionary)["paints"] if PRODUCTS.has(sku) else []
+
+
+static func is_vip_paint(color: Color) -> bool:
+	return paints_of("vip_collection").has(color.to_html(false).to_upper())
 
 
 static func default_save() -> Dictionary:

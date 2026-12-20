@@ -26,6 +26,8 @@ const GOALS: Array[Dictionary] = [
 	{"id": "classic_win", "kind": "classic_win", "cash": 2000},
 	{"id": "stars_10", "kind": "three_stars", "target": 10, "cash": 4000},
 	{"id": "free_5", "kind": "free_races", "target": 5, "cash": 1500},
+	{"id": "stars_35", "kind": "three_stars", "target": 35, "cash": 50000},
+	{"id": "stars_70", "kind": "three_stars", "target": 70, "cash": 125000},
 ]
 
 
@@ -116,7 +118,10 @@ static func progress(id: String, profile: Dictionary) -> Vector2i:
 		"classic_win":
 			cur = _count(career, func(id: String, _ev: Dictionary, rec: Dictionary) -> bool: return id == "classic_cup" and _placed(rec, 1))
 		"three_stars":
-			cur = _count(career, func(_id: String, _ev: Dictionary, rec: Dictionary) -> bool: return int(rec.get("stars", 0)) >= MAX_STARS)
+			for event_id: String in career:
+				var record: Variant = career[event_id]
+				if record is Dictionary and int(record.get("stars", 0)) >= MAX_STARS and not EventCatalog.find(event_id).is_empty():
+					cur += 1
 		"free_races":
 			cur = int(extra.get("free_races", 0))
 	return Vector2i(clampi(cur, 0, tgt), tgt)

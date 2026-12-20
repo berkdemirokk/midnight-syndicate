@@ -278,6 +278,11 @@ func _exit_tree() -> void:
 	Settings.set_showroom(false)  # the root viewport goes back to the preset's scale and MSAA
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		set_process(what == NOTIFICATION_APPLICATION_RESUMED)
+
+
 func _process(delta: float) -> void:
 	if _world_stage < 3:
 		return
@@ -357,6 +362,8 @@ func commit_paint(c: Color) -> bool:
 		_hud.show_message("garage.car_not_owned", true)
 		return false
 	preview_paint(c)
+	if car != null and IapCatalog.is_vip_paint(c):
+		CarMaterials.set_finish(car, GameState.get_paint_finish(car_id))
 	_refresh_hud()
 	return true
 

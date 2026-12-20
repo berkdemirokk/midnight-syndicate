@@ -676,6 +676,26 @@ func test_default_curve() -> void:
 
 
 ## Shift feedback and drive force must use the ratio of the newly selected gear on the same tick.
+func test_only_grounded_driven_axle_can_launch() -> void:
+	var platform := FlatWorld.make_drop_platform(Vector2(16.0, 6.0), 0.0, Vector2(0.0, -3.0))
+	add(platform)
+	var speeds: Array[float] = []
+	for front_share: float in [0.0, 0.35, 1.0]:
+		var spec := _spec().duplicate() as CarSpec
+		spec.drive_front_share = front_share
+		var car := _spawn_with(_origin(0.0, 0.0), spec)
+		car.lock_rotation = true
+		await frames(25)
+		car.input.throttle = 1.0
+		await frames(12)
+		check(car.wheel_contact[0] and car.wheel_contact[1] and not car.wheel_contact[2] and not car.wheel_contact[3], "front axle only")
+		speeds.append(-car.linear_velocity.z)
+		metric("front_contact_%s_mps" % spec.drivetrain(), speeds.back())
+		await cleanup([car])
+	check(absf(speeds[0]) < 0.05 and speeds[1] > 0.1 and speeds[2] > speeds[1], "drive split on front axle: %s" % [speeds])
+	await cleanup([platform])
+
+
 func test_geared_shift_rpm_uses_new_ratio() -> void:
 	var car: ArcadeCar = _spawn(_origin(0.0, 0.0))
 	car.gear = 1

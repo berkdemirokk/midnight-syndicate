@@ -36,16 +36,16 @@
   "t100": 3.5
  },
  "kestrel_gtr": {
-  "t100": 2.75
+  "t100": 2.7
  },
  "kestrel_vanta": {
-  "t100": 2.67
- },
- "arden_havoc": {
   "t100": 2.8
  },
+ "arden_havoc": {
+  "t100": 2.93
+ },
  "kestrel_marten": {
-  "t100": 2.5
+  "t100": 2.58
  },
  "arden_ramjet": {
   "t100": 2.87
@@ -54,7 +54,7 @@
   "t100": 2.8
  },
  "noctra_meridian": {
-  "t100": 2.65
+  "t100": 3.15
  },
  "noctra_sovereign": {
   "t100": 2.68
@@ -75,18 +75,18 @@
   "t100": 2.68
  },
  "noctra_azure": {
-  "t100": 2.67
+  "t100": 2.77
  },
  "kestrel_strike": {
   "t100": 2.57
  },
  "kestrel_apex": {
-  "t100": 2.62
+  "t100": 2.63
  },
  "bosfor_yildirim": {
-  "t100": 2.3
+  "t100": 2.22
  },
  "kestrel_revenant": {
-  "t100": 2.28
+  "t100": 2.12
  }
 }

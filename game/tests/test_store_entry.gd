@@ -59,11 +59,19 @@ func _check_store_cards() -> void:
 	await frames(3)
 	var starter: Dictionary = menu._cards["starter_pack"]
 	var premium: Dictionary = menu._cards["premium_car_collection"]
+	check(menu._selected == "premium_car_collection", "first available pack is selected when Starter has no price")
 	var before := GameState.profile.duplicate(true)
 	premium.tab.pressed.emit()
 	check(menu._next.visible and menu._car_id == "kestrel_apex", "preview opens the remaining Premium car")
+	menu._inspect.pressed.emit()
+	menu._refresh()
+	check(menu._title.text == premium.name.text and not premium.buy.is_visible_in_tree(), "expanded showroom shows pack without checkout")
+	premium.buy.pressed.emit()
+	check(IAPService.busy_sku.is_empty() and mock.events.is_empty(), "expanded preview cannot purchase")
 	menu._next.pressed.emit()
 	check(menu._car_id == "noctra_azure", "the individually earned car is still available to preview")
+	menu._on_back()
+	check(premium.buy.is_visible_in_tree() and menu._car_id == "noctra_azure", "back returns to the same selection")
 	menu._next.pressed.emit()
 	check(menu._car_id == "kestrel_apex", "preview cycles to locked car")
 	menu._cards["exclusive_paint_pack"].tab.pressed.emit()
@@ -106,3 +114,9 @@ func _check_store_cards() -> void:
 	IAPService.pump()
 	check(not menu._restore_btn.disabled, "late completion unlocks restore")
 	await cleanup([menu])
+	StoreMenu._last_drive = {"sku": "vip_collection", "car": CarCatalog.STARTER, "paint": Color("7A0019")}
+	var after_drive := add(StoreMenu.new()) as StoreMenu
+	await frames(2)
+	check(after_drive._selected == "vip_collection" and after_drive._paint == Color("7A0019"), "return to the tested colour and pack")
+	check(StoreMenu._last_drive.is_empty() and mock.events.is_empty() and IAPService.busy_sku.is_empty(), "reopen once, never start a purchase")
+	await cleanup([after_drive])

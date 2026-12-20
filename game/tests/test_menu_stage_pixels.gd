@@ -58,6 +58,53 @@ func _stage_vp(menu: MainMenu) -> SubViewport:
 	return box.get_child(0) as SubViewport if box != null else null
 
 
+func test_static_hidden_and_obscured_menu_stop_both_cameras_and_wake_on_input() -> void:
+	_begin(false)
+	var old_motion: String = Settings.reduced_motion
+	var old_save: bool = Settings.autosave
+	Settings.autosave = false
+	Settings.set_reduced_motion("off")
+	var menu: MainMenu = await _menu()
+	var vp: SubViewport = _stage_vp(menu)
+	check(vp != null and menu.stage != null, "menu stage built")
+	if vp != null and menu.stage != null:
+		var mirror: PlanarReflection = menu.stage.get_node("FloorMirror") as PlanarReflection
+		await frames(7)
+		check(not menu.stage.is_processing() and not mirror.is_processing(), "still frame stops both camera updates")
+		check(vp.render_target_update_mode != SubViewport.UPDATE_ALWAYS, "menu keeps the last still frame")
+		Settings.set_reduced_motion("high")
+		await frames(2)
+		check(menu.stage.is_processing() and mirror.is_processing(), "changing motion wakes the still showroom")
+		Settings.set_reduced_motion("off")
+		await frames(7)
+		check(not menu.stage.is_processing() and not mirror.is_processing(), "switching back to still mode settles again")
+		menu.stage.call("orbit_drag", Vector2(40, 0))
+		await frames(2)
+		check(menu.stage.is_processing() and mirror.is_processing(), "orbit wakes both cameras")
+		Settings.set_reduced_motion("high")
+		menu.open_profile()
+		await frames(3)
+		check(not menu.stage.is_processing() and not mirror.is_processing(), "profile keeps just the last frame")
+		menu._close_profile()
+		await frames(2)
+		check(menu.stage.is_processing() and mirror.is_processing(), "closing the profile restores motion")
+		menu._stage_box.hide()
+		await frames(2)
+		check(vp.render_target_update_mode == SubViewport.UPDATE_DISABLED and not mirror.is_processing(), "hidden stage and mirror stop drawing")
+		menu._stage_box.show()
+		await frames(2)
+		check(menu.stage.is_processing() and mirror.is_processing(), "visible menu resumes")
+		menu.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+		check(not menu.stage.is_processing() and not mirror.is_processing(), "background stops both cameras")
+		menu.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+		await frames(2)
+		check(menu.stage.is_processing() and mirror.is_processing(), "foreground restores both cameras")
+	await cleanup([menu])
+	Settings.set_reduced_motion(old_motion)
+	Settings.autosave = old_save
+	await _end()
+
+
 ## The box must cover the menu's rect: in canvas units, and as window pixels through the final transform.
 func _check_covers(menu: MainMenu, box: SubViewportContainer, tag: String) -> void:
 	var want: Rect2 = menu.get_global_rect()

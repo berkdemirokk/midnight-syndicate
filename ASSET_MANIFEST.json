@@ -3090,11 +3090,11 @@
       "tris": 112982,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 3492196,
-      "sha256": "2f868d8d6993bdb0d43b111e909eb86a4eefc192a4ca932d2fc9708ac8cdda3e",
+      "bytes": 3561300,
+      "sha256": "f82cc5ca742a9fef8dde5dacfce12af7fc02cbb3f7177fddc6c3d5d69ccd9fd1",
       "test_result": "pass",
       "added": "2026-12-14",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel, seated grille light guides)."
     },
     {
       "id": "noctra_sable_lod1",
@@ -3107,11 +3107,11 @@
       "tris": 23932,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 842412,
-      "sha256": "49b8c79fb088c94a3b88e810cd27565bd431c6a10d98ee800a354e8f216e80eb",
+      "bytes": 842432,
+      "sha256": "57d171861bc2dc6cc306bf1bc373d73d57cb447618b83f02886d4cde4d7d0fdc",
       "test_result": "pass",
       "added": "2026-12-14",
-      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Generic Sport Coupé Car\" by MMC Works (https://sketchfab.com/mmcworks), CC BY 4.0. Modified: body reshaped, new tail, lamps, diffuser, wing, intakes and wheels (assets_src/vehicles/hero_bodies/kagero/build_kagero_coupe.py), LODs, renamed in game (Kairova Kagero). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (seated grille light guides)."
     },
     {
       "id": "noctra_sable_lod2",
@@ -8772,14 +8772,14 @@
       "source_url": "https://vinish.dev/free-3d-models/supercars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 85455,
+      "tris": 85457,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 2561104,
-      "sha256": "032dab6dae8407da9268f033538345ffbdbf3062c509425ef6b148815e9ed1e1",
+      "bytes": 2599528,
+      "sha256": "87bdd82bdc76a2720dc1d9b8479de5b50935f1b0cbab3e30a0744d64fb7647f6",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Vexron Kante GT). Downloaded 2026-11-27; it replaced the project-made model of that car. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel, front plate, bonnet normals)."
     },
     {
       "id": "kestrel_gtr_lod1",
@@ -8796,7 +8796,7 @@
       "sha256": "fe99fe441961b608ad4c8e081b0bd6c9de9585e1618b5d1e325a9deb2990bb11",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Vexron Kante GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
       "id": "kestrel_gtr_lod2",
@@ -8813,7 +8813,7 @@
       "sha256": "0ca5e5b00f7de15ebb4104f544145904ec4a4f6386db9c58a4c052150dfca74b",
       "test_result": "pass",
       "added": "2026-11-27",
-      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
+      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Vexron Kante GT). Downloaded 2026-11-27; it replaced the project-made model of that car."
     },
     {
       "id": "kestrel_gtr_lod3",
@@ -8830,7 +8830,7 @@
       "sha256": "073c2fffe4304683e666d36b9cdc8321c3ecf83d0d38c28d813f06b2cf6aa48c",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Kestrel GT). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Electric Super GT\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, repainted and renamed in game (Vexron Kante GT). Downloaded 2026-11-27; it replaced the project-made model of that car. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "arden_bruiser_lod0",
@@ -9766,11 +9766,11 @@
       "tris": 87484,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 2437580,
-      "sha256": "d58c8a4c5c6c57db48ec2b8ec0f6f5fd87fab774fa1abffe8e2087ee4b9ff368",
+      "bytes": 2464320,
+      "sha256": "ee349e36022c00825789a0aa9077f232037c3a5e2536f1c84b5033e85ef3e097",
       "test_result": "pass",
       "added": "2026-12-11",
-      "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta."
+      "notes": "Lumessa body: original body built from parameters in Blender (assets_src/vehicles/hero_bodies/lumessa, build_lumessa.py: SubD quad cage, own lamps, intakes, five-spoke wheels), LODs by prepare_vehicle.py, LOD3 by make_lod3.py. No third-party model. Rebuild: assets_src/pipeline/rebuild_vehicles.py kestrel_vanta. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel)."
     },
     {
       "id": "kestrel_vanta_lod1",
@@ -9834,11 +9834,11 @@
       "tris": 91682,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2830920,
-      "sha256": "6c125e79f293ae582b49528b531474fbe11bc2fca1acb2b9c10d88a5bfe23dbe",
+      "bytes": 2910732,
+      "sha256": "7c62bd0be67ee582726b5ff6567ca1ccd9cb41dfa03c1c7e5f6c59381e14a5e3",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Muscle Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Blackridge Wildfire). Downloaded 2026-11-26. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel)."
     },
     {
       "id": "arden_havoc_lod1",
@@ -9933,14 +9933,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 98577,
+      "tris": 99083,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3027124,
-      "sha256": "14676a9eb3facbc16831adb06a19ce7cf160ff9943d482525a49c8f29cf97a7b",
+      "bytes": 3167836,
+      "sha256": "9074a0367bbe3312267194d632e3ccde0b10dad54bfd31e6779a13020203478a",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26."
+      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Ravenholt Halcyon). Downloaded 2026-11-26. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel, curved grille blades, front plate, bonnet normals)."
     },
     {
       "id": "noctra_meridian_lod1",
@@ -9950,14 +9950,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 23943,
+      "tris": 24236,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1018716,
-      "sha256": "151bbf156f1c4e35d7996aff0d9f8e8a73b0ff7939713c8884d67d21c590fad8",
+      "bytes": 1039336,
+      "sha256": "243b13e1866e3cd1969895e5fd83d9af6b638b7a5e46b088467b1a05800036c9",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26."
+      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Ravenholt Halcyon). Downloaded 2026-11-26. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (curved grille blades)."
     },
     {
       "id": "noctra_meridian_lod2",
@@ -9974,7 +9974,7 @@
       "sha256": "46f64df30e8ff6d6e96fab422adb3f0f461fc52ec5ec02a038ac9e81c84be389",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26."
+      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Ravenholt Halcyon). Downloaded 2026-11-26."
     },
     {
       "id": "noctra_meridian_lod3",
@@ -9991,7 +9991,7 @@
       "sha256": "57ac39f0b08052e7016ef6873ddcedcee55e00b84ca3209255131fa14ef31ffb",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Noctra Meridian). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Grand Tourer\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Ravenholt Halcyon). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "vinish_rear_engine_sports_coupe",
@@ -10021,11 +10021,11 @@
       "tris": 89500,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2774004,
-      "sha256": "d7df87620cbe1106b1a113718a87a9044f1ff7a88f8a9ae3e15b15fbe73c0d2a",
+      "bytes": 2853352,
+      "sha256": "c1f249760d86f04d7d03a47d50b81e86b2d6d1756fab342e028b637d04193e0a",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26."
+      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Falke RS). Downloaded 2026-11-26. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel, bonnet normals)."
     },
     {
       "id": "kestrel_marten_lod1",
@@ -10042,7 +10042,7 @@
       "sha256": "d9c5894f610a733cdb50418113749e0bac2819e61041fcdaff41e91d5a93ff22",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26."
+      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Falke RS). Downloaded 2026-11-26."
     },
     {
       "id": "kestrel_marten_lod2",
@@ -10059,7 +10059,7 @@
       "sha256": "0465be302495c2bbcf82d6d7c749c533dd711eff46ad6f3333941928b2a1da20",
       "test_result": "pass",
       "added": "2026-11-26",
-      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26."
+      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Falke RS). Downloaded 2026-11-26."
     },
     {
       "id": "kestrel_marten_lod3",
@@ -10076,7 +10076,7 @@
       "sha256": "3b41458c05e0dd4b1cd9bdb253f83ea1c33b2e261e0b4f4f64a17371f5eeddbc",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Marten). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Rear-Engine Sports Coupe\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Falke RS). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
     },
     {
       "id": "vinish_hypercar",
@@ -10103,14 +10103,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 102137,
+      "tris": 102123,
       "texture_sizes": {},
       "material_count": 13,
-      "bytes": 3255768,
-      "sha256": "7feb1219ae50269d6b377c34b9e1191fd6319acd89c730539a5247a9b611de14",
+      "bytes": 3360088,
+      "sha256": "cabd8487e44b14d5f36feaa1353bce3175c95379566d7898a2723ddd485ada60",
       "test_result": "pass",
       "added": "2026-12-12",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. 2026-12-15: exhaust tips re-shaded as dark satin metal tubes with a deeper dark bore (assets_src/vehicles/hero_reshape/aurelion_exhaust_bore.py)."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Aurelion). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. 2026-12-15: exhaust tips re-shaded as dark satin metal tubes with a deeper dark bore (assets_src/vehicles/hero_reshape/aurelion_exhaust_bore.py). Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel, removal of detached wing fragments)."
     },
     {
       "id": "bosfor_yildirim_lod1",
@@ -10120,14 +10120,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 25152,
+      "tris": 25142,
       "texture_sizes": {},
-      "material_count": 8,
-      "bytes": 1159900,
-      "sha256": "36a55119486a29dc1980a3f7a1040463e306f2e2633a4c7b1d593ef449feb9b5",
+      "material_count": 11,
+      "bytes": 1159652,
+      "sha256": "0e7fd83c2bed0fd80baca339110c25bccb7d0b202fdcb4e5cc2e754bf48905e6",
       "test_result": "pass",
       "added": "2026-12-12",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. 2026-12-15: exhaust tips re-shaded as dark satin metal tubes with a deeper dark bore (assets_src/vehicles/hero_reshape/aurelion_exhaust_bore.py)."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Aurelion). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. 2026-12-15: exhaust tips re-shaded as dark satin metal tubes with a deeper dark bore (assets_src/vehicles/hero_reshape/aurelion_exhaust_bore.py). Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (removal of detached wing fragments)."
     },
     {
       "id": "bosfor_yildirim_lod2",
@@ -10137,14 +10137,14 @@
       "source_url": "https://vinish.dev/free-3d-models/realistic-cars",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 8268,
+      "tris": 8264,
       "texture_sizes": {},
-      "material_count": 5,
-      "bytes": 552808,
-      "sha256": "d32f88051bc5b9b72e2f3f2ca1a7bb9465707ac1dc825b3fa0b4d7fcfb7ce7a5",
+      "material_count": 7,
+      "bytes": 552564,
+      "sha256": "e3ab494545a2951b9b7686f63bbb0aca1308a89e111f29c3f2975f97fbe639a4",
       "test_result": "pass",
       "added": "2026-12-12",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Aurelion). Downloaded 2026-11-26. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (removal of detached wing fragments)."
     },
     {
       "id": "bosfor_yildirim_lod3",
@@ -10161,7 +10161,7 @@
       "sha256": "2606bdd66b338fe4c7464a478bcdd10ee0d9c8c1d612949f0e853175b5f08cb9",
       "test_result": "pass",
       "added": "2026-12-12",
-      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Velmar Fulmen). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
+      "notes": "\"Hypercar\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: body kit (kit_vehicle.py vampa: shark nose, roof snorkel, dorsal fin, rear haunches, ducktail, bonnet duct, splitter, canards), materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Aurelion). Downloaded 2026-11-26. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-11: hero lamp signatures (assets_src/vehicles/hero_signatures/apply_signatures.py), Aurelion reshape with own rim, wing, splitter and light blade (assets_src/vehicles/hero_reshape/aurelion.py), LOD0 paint normals fitted on four patches; LOD3 made from the LOD2 file (make_lod3.py); all of it reproduced by rebuild_vehicles.py bosfor_yildirim (config post steps). Modified 2026-12-12 (AAA gate 1): aurelion_aaa.py, last post step: low-passed paint normals, light blade moved onto the nose lip per the design sheet, recessed intake mouth with bezel, corner lamp units with housing, reflector, LEDs and lens, smoothed hood vents; LOD3 unchanged. Modified 2026-12-12 round 2: flank (door and sill) vertices pulled onto a fitted smooth surface with analytic normals. Round 2: tail lamps with carbon housing rim, lens and inner light bar. Round 2: brake nodes rebuilt (vented drilled disc, hat, red monobloc caliper with bolts). Round 2: shallow dark panel gap ribbons along the door, hood, fender, bumper and deck cut lines. Round 2: cabin vertex colours lifted so the interior reads through the shared smoked glass."
     },
     {
       "id": "sandstone_blocks_08",
@@ -14339,8 +14339,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1604298,
-      "sha256": "55df7920a292304d66610d6828475ed4516c754d3a7e58533a76220183d3216e",
+      "bytes": 1602400,
+      "sha256": "5a7f3996da55d9892e599de1ef2224e239f7ff115d1e0691bbcc29842db3fcc9",
       "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Garage collection thumbnails rendered from the shipped car models by game/devtools/scenarios/ui_car_thumbs.gd (re-run after a model change)"
@@ -14475,11 +14475,11 @@
       "tris": 92076,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 3166876,
-      "sha256": "48941dc156167215692e1f699b7e57868b0bef9b23204b74046d3195b50760a7",
+      "bytes": 3209240,
+      "sha256": "126c181d202e62b06dba445d4d947e7305fb9cb40fe12c04b495206906d4dc4b",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Cassira). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel)."
     },
     {
       "id": "kestrel_apex_lod1",
@@ -14496,7 +14496,7 @@
       "sha256": "d8382786b3c9f7fc7340c65d0a1b660cb87157aa4e732de021994d36b7738d0e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Cassira). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_lod2",
@@ -14513,7 +14513,7 @@
       "sha256": "61d0a2f90fe67dfbf61679b26c731e24af489d91c1154bfb6b6078de1fedef2e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Cassira). Downloaded 2026-11-29. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_lod3",
@@ -14530,7 +14530,7 @@
       "sha256": "eb7a8292928ec51d6c09f579ab21fc45ff9b657e699572d88413fa6b35aa480a",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Kestrel Apex). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"Car Concept\" by Khronos Group, Darmstadt Graphics Group and Eric Chadwick, from a CC0 model by Unity Fan (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), CC BY 4.0. Modified: Khronos logos and plate removed, wheels straightened, materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Aerovane Cassira). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "kestrel_apex_plate",
@@ -14677,11 +14677,11 @@
       "tris": 93684,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 2765116,
-      "sha256": "268c3e0b40419e647cd101345ef441d1a7651ab4a041d6dd1034f131ae92ca36",
+      "bytes": 2776000,
+      "sha256": "41a84a2fe11184051c692c5200fd4eafd58853950df650555eb22a3bed71cb6f",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass repairs by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Project rotor and caliper geometry and headlamp retessellation in assets_src/vehicles/hero_reshape/build_windmere.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game (Ravenholt Windmere). Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass repairs by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Project rotor and caliper geometry and headlamp retessellation in assets_src/vehicles/hero_reshape/build_windmere.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel, inset door lining)."
     },
     {
       "id": "noctra_azure_lod1",
@@ -14694,11 +14694,11 @@
       "tris": 21299,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 903456,
-      "sha256": "be01c8e37e64037c734da9ca0e76530c3480b76fabe0ce83e2652e7b63a84990",
+      "bytes": 903480,
+      "sha256": "522ba262988bdea84ac92fdbc4caff6d70f4b3974b2d8dc7fd54d89ae9333386",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game (Ravenholt Windmere). Downloaded 2026-11-29. Mirror housings and flush door handles and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (inset door lining)."
     },
     {
       "id": "noctra_azure_lod2",
@@ -14715,7 +14715,7 @@
       "sha256": "d55b9b8b503d2b519d2dd43837bf8cb368dcb703a28f4f3640dc9885b196593e",
       "test_result": "pass",
       "added": "2026-11-29",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. Mirror housings and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game (Ravenholt Windmere). Downloaded 2026-11-29. Mirror housings and side-glass normal refinement by project, assets_src/vehicles/noctra_azure/build_azure_details.py. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_azure_lod3",
@@ -14732,7 +14732,7 @@
       "sha256": "3ce11dd1f31037bc89bd3e7babb16776c3d492ec77f0114f0a6a3bca7ee65ddd",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game. Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
+      "notes": "\"FREE Ai based ConceptCar 049 public domain (CC0)\" by Unity Fan, public domain by the author's statement on the model page (Sketchfab label: Free Standard). Modified: wheels split and straightened, sub-D levels removed, materials merged, floor, exhaust tips, plate, LODs, renamed in game (Ravenholt Windmere). Downloaded 2026-11-29. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Body and fascia pass in assets_src/vehicles/hero_reshape/atelier_five.py."
     },
     {
       "id": "noctra_azure_plate",
@@ -14767,11 +14767,11 @@
       "tris": 86278,
       "texture_sizes": {},
       "material_count": 11,
-      "bytes": 2678396,
-      "sha256": "1fd16bea3808ddb6121a76a011f7131c1712a9011cf1d6ff26f3ea73260d2bfd",
+      "bytes": 2709812,
+      "sha256": "32191d10a81718184e7573e8bbe29cb69ac41646923100233db60cde69398ba5",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Aerovane Vantaro). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (machined brake discs and caliper enamel)."
     },
     {
       "id": "kestrel_revenant_lod1",
@@ -14788,7 +14788,7 @@
       "sha256": "b9ff426288ce54ffc8fc518d44080361fe82d159cbdaac7dc8e746d52ace779d",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Aerovane Vantaro). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
     },
     {
       "id": "kestrel_revenant_lod2",
@@ -14805,7 +14805,7 @@
       "sha256": "3217910e8d593d26b7de81f25c7bb3feb69f08e50a13afe4445b92171e90dc2e",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Aerovane Vantaro). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
     },
     {
       "id": "kestrel_revenant_lod3",
@@ -14822,7 +14822,7 @@
       "sha256": "7691ee9df24eef321d0704e6c88105c7d417e9d910bb199fcd789c1f45152b6c",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Kestrel Revenant). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). LOD3 made from the LOD2 file (make_lod3.py). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
+      "notes": "\"Fictional supercar - V12 Goblin\" by ollitei (https://sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786), CC BY 4.0. Modified: texture atlas split into solid part colours, hidden body faces under the paint shell removed, paint shell re-subdivided (one Catmull-Clark level, creases kept) and re-reduced, wheels split and straightened, rescaled to 4.55 m, LODs, plate, renamed in game (Aerovane Vantaro). Downloaded 2026-12-07; it replaced Unity Fan's ConceptCar 050 on this car (paint noise p99 18.2 -> 8.2 deg). LOD3 made from the LOD2 file (make_lod3.py). Vantaro body, optics and six paired spokes and repositioned brake calipers in assets_src/vehicles/hero_reshape/build_vantaro.py."
     },
     {
       "id": "kestrel_revenant_plate",
@@ -33952,6 +33952,28 @@
       "test_result": "pass",
       "added": "2026-12-15",
       "notes": "Cast-iron gully grate (bars and slots, 0.2 m tile) for M_Grate; made by assets_src/world/manhole/make_gully_grate.py (2026-12-15)."
+    },
+    {
+      "id": "car_rotor",
+      "kind": "texture",
+      "path": "game/assets/vehicles/shared/car_rotor.png",
+      "source": "generated:script",
+      "source_url": "",
+      "license": "project-owned",
+      "author": "project",
+      "tris": 0,
+      "texture_sizes": {
+        "car_rotor.png": [
+          256,
+          256
+        ]
+      },
+      "material_count": 0,
+      "bytes": 17673,
+      "sha256": "ba42c9466286c6a1ec9aed0fba237a578631906d67b98e60ad2f021ab304545d",
+      "test_result": "pass",
+      "added": "2026-12-20",
+      "notes": "Shared machined brake disc and drilled vent mask generated by assets_src/vehicles/hero_reshape/production_finish.py."
     }
   ]
 }

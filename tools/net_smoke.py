@@ -23,6 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GAME = os.path.join(ROOT, "game")
 DEFAULT_GODOT = "C:/Users/berk/tools/godot/Godot_v4.7.2-stable_win64_console.exe"
 CLIENTS = ["Ada", "Bo"]
+CARS = {"Ada": "noctra_sable", "Bo": "arden_havoc"}
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  ## same as NetConfig.CODE_ALPHABET (no 0, O, 1, I, L)
 CODE_LEN = 6
 WRONG_CODE = "ZZZZZZ"  ## valid form, not the host's code (unless the host code is that, then YYYYYY)
@@ -52,6 +53,8 @@ def godot_cmd(godot, role, port, laps, name=None, code=None, invite=None):
             "-s", "res://devtools/net_smoke.gd", "--", "--role=" + role, "--port=%d" % port, "--laps=%d" % laps]
     if name:
         args.append("--name=" + name)
+    if name in CARS:
+        args.append("--car=" + CARS[name])
     if invite:
         args.append("--invite=" + invite)
     elif code:
@@ -172,6 +175,10 @@ def main():
         snaps[n + "_rtt_ms"] = [float(rtt.group(i)) for i in (1, 2, 3)] if rtt else None
         checks[n + "_go"] = ("[smoke] %s GO" % n) in cl[n]
         checks[n + "_results"] = ("[smoke] %s results:" % n) in cl[n]
+        line_client = next((ln for ln in cl[n].splitlines() if ln.startswith("[smoke] %s results:" % n)), "")
+        checks[n + "_server_order_and_times"] = bool(rows) and parse_results(line_client) == rows
+        checks[n + "_stock_models"] = all("[smoke] stock car %s=%s" % pair in cl[n] for pair in CARS.items())
+        checks[n + "_measured_rtt"] = rtt is not None and float(rtt.group(3)) > 0
         checks[n + "_exit_0"] = procs[n].returncode == 0
         checks[n + "_snapshots"] = snaps[n] > 0
         orders = re.search(r"orders seen (\d+)", cl[n])

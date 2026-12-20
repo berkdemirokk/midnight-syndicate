@@ -119,6 +119,21 @@ const STEAL_GAIN := 0.1  ## a silent band's slot may be taken by a new band once
 const VOICE_FADE := 40.0  ## 1/s, layered voice gain smoothing (about 25 ms time constant)
 const RPM_SMOOTH_RATE := 60.0  ## 1/s, rpm follow rate: the pitch lags the car by about 1/rate (the car smooths its own rpm too, ArcadeCar.RPM_DISP_RATE); 40 until 2026-12-15
 
+## Pitch at the firing order and high-shelf cutoff (Hz). Keep the note within 60 cents of
+## the tachometer and below the top loop's 9000 rpm ceiling. No extra voices or buses.
+const ENGINE_VOICES := {
+	"noctra_sable": Vector2(1.006, 5000),
+	"arden_havoc": Vector2(0.968, 1250),
+	"noctra_azure": Vector2(0.987, 2250),
+	"kestrel_marten": Vector2(1.031, 6900),
+	"kestrel_gtr": Vector2(0.976, 4300),
+	"noctra_meridian": Vector2(1.021, 1150),
+	"kestrel_apex": Vector2(0.967, 1550),
+	"bosfor_yildirim": Vector2(0.988, 2700),
+	"kestrel_revenant": Vector2(1.009, 3650),
+	"kestrel_vanta": Vector2(1.021, 7200),
+}
+
 @export var is_player: bool = true
 @export_range(0.0, 1.0) var wetness: float = 0.0  ## set by the weather system; scales tyre hiss on wet road
 @export var layered_engine: bool = true  ## player only: false keeps the old single-loop engine
@@ -161,6 +176,7 @@ var _vgain := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])  ## smoothed linear gain 
 var _vpitch := PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 var _amp := PackedFloat32Array()  ## per-band audible amplitude, reused every frame
 var _rpm_abs: float = 0.0
+var _pitch_trim: float = 1.0
 var _thr_eff: float = 0.0
 var _cut_t: float = 0.0
 var blip_timer: float = 0.0  ## seconds left of the downshift blip (public for tests)
@@ -228,6 +244,15 @@ func bind(c: ArcadeCar) -> void:
 		car.touch.disconnect(_on_car_touch)
 	car = c
 	_first = true
+	# A tuned spec is a duplicate without a resource path. Resolve the model once from the scene.
+	if car != null:
+		var visual := car.get_node_or_null(CarFactory.VISUAL_NAME)
+		var id := CarBadge.car_id_of(visual.get_child(0)) if visual != null and visual.get_child_count() > 0 else ""
+		var fallback := EngineLayers.trim_for_spec(car.spec)
+		var voice: Vector2 = ENGINE_VOICES.get(id, Vector2(fallback, 5000))
+		_pitch_trim = fallback if car.spec != null and car.spec.has_meta(&"engine_pitch_trim") else voice.x
+		for p: AudioStreamPlayer3D in _engine_players():
+			p.attenuation_filter_cutoff_hz = voice.y
 	if car != null and is_player:
 		car.hit.connect(_on_car_hit)
 		car.touch.connect(_on_car_touch)
@@ -512,8 +537,7 @@ func _update_layers(thr: float, delta: float) -> void:
 		bounce_t = 1.0 - FLUTTER_DEPTH * (0.5 - 0.5 * cos(TAU * LIMITER_HZ * _limit_t))
 	_bounce = lerpf(_bounce, bounce_t, 1.0 - exp(-200.0 * delta))  ## fast enough to keep the 16 Hz bounce in its shape
 
-	var trim: float = EngineLayers.trim_for_spec(sp)  # this car's own note: heavier lower, lighter higher, inside the family
-	var rpm_snd: float = _rpm_abs * trim
+	var rpm_snd: float = _rpm_abs * _pitch_trim
 	var w: PackedFloat32Array = EngineLayers.band_weights(rpm_snd, _thr_eff)
 	_assign_slots(w)
 	var level: float = engine_level(rpm_smooth) * (1.0 + _nitro_boost)
@@ -595,7 +619,8 @@ func _update_rival(thr: float, delta: float) -> void:
 	var redline: float = sp.redline_rpm if sp != null else 7500.0
 	engine_index = EngineLayers.engine_for_spec(sp)
 	_rpm_abs = idle + clampf(rpm_smooth, 0.0, 1.0) * (redline - idle)
-	var w: PackedFloat32Array = EngineLayers.band_weights(_rpm_abs, 1.0)
+	var rpm_snd := _rpm_abs * _pitch_trim
+	var w: PackedFloat32Array = EngineLayers.band_weights(rpm_snd, 1.0)
 	var level: float = lerpf(0.55, 1.0, clampf(rpm_smooth, 0.0, 1.0)) * lerpf(0.6, 1.0, clampf(thr, 0.0, 1.0)) * _shift_gain
 	var k: float = 1.0 - exp(-VOICE_FADE * delta)
 	for parity: int in 2:
@@ -616,7 +641,7 @@ func _update_rival(thr: float, delta: float) -> void:
 					p.play(_rng.randf_range(0.0, 1.5))  # rivals on the same family do not phase-lock
 			if p.stream == s:
 				target = wb * EngineLayers.loop_norm(engine_index, band, 1) * LAYER_GAIN * level
-				p.pitch_scale = EngineLayers.band_pitch(_rpm_abs, band)
+				p.pitch_scale = EngineLayers.band_pitch(rpm_snd, band)
 		_vgain[parity] = lerpf(_vgain[parity], target, k)
 		p.volume_db = _db(_vgain[parity]) + OPPONENT_DB
 		if not p.playing and p.stream != null and p.is_inside_tree() and target > 0.0:
@@ -767,9 +792,11 @@ func _update_turbo(thr: float, delta: float) -> void:
 		i -= 1
 
 
-## True for the engine family with a turbo (the V6) or a spec flagged with meta "turbo".
+## V6 by default, unless explicitly overridden on this engine.
 func has_turbo() -> bool:
-	return car != null and (EngineLayers.engine_for_spec(car.spec) == 1 or (car.spec != null and car.spec.has_meta(&"turbo")))
+	if car == null or car.spec == null:
+		return false
+	return bool(car.spec.get_meta(&"turbo", EngineLayers.engine_for_spec(car.spec) == 1))
 
 
 ## Boost follows throttle and rpm with lag (builds slower than it releases); the whistle sweeps with it.

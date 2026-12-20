@@ -6,11 +6,14 @@ extends RefCounted
 
 const ENABLED: bool = true
 const FLAG: String = "--experimental-online"
-const PROTOCOL_VERSION: int = 2
+const PROTOCOL_VERSION: int = 3  ## selected stock cars and revised room rules are mandatory on every peer
 const DEFAULT_PORT: int = 24580
 const DEFAULT_BIND: String = "127.0.0.1"
 const MAX_PLAYERS: int = 8  ## the grid has 8 slots
-const MIN_START_READY: int = 2  ## the countdown starts when this many players are ready
+const MIN_START_READY: int = 2  ## at least two drivers, with everyone in the room ready
+const MAX_LAPS: int = 5
+const DEFAULT_CAR: String = "noctra_sable"  ## standalone tools without a player profile
+const PING_EVERY_S: float = 1.0
 const SNAP_HZ: float = 20.0  ## client car state rate
 const INTERP_DELAY_S: float = 0.1  ## remote cars are drawn this far behind the newest snapshot
 const EXTRAPOLATE_MAX_S: float = 0.25  ## a remote car with no newer snapshot keeps its last speed this long, then stands
@@ -28,7 +31,15 @@ const MAX_NAME_LEN: int = 24
 const MAX_PACKET_BYTES: int = 65536
 const SERVER_CHANNEL: int = 0
 const TRACK_SCENE: String = "res://world/istanbul_bogaz/istanbul_bogaz.tscn"  ## the race track, chosen by the server
-const TRACK_ALLOW: PackedStringArray = [TRACK_SCENE]  ## the only track scenes a start message may name
+const TRACK_ALLOW: PackedStringArray = [
+	TRACK_SCENE,
+	"res://world/istanbul_galata/istanbul_galata.tscn",
+	"res://world/istanbul_dolapdere/istanbul_dolapdere.tscn",
+	"res://world/istanbul_maslak/istanbul_maslak.tscn",
+	"res://world/istanbul_nisantasi/istanbul_nisantasi.tscn",
+	"res://world/istanbul_taksim/istanbul_taksim.tscn",
+	"res://world/istanbul_yildirim/istanbul_yildirim.tscn",
+]
 const ORDER_HZ: float = 4.0  ## server: live standings (place, lap, metres) for every racer
 const CODE_LEN: int = 6  ## join code length, chosen by the host (random unless --code= is given)
 const CODE_ALPHABET: String = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  ## no look-alikes: 0, O, 1, I, L are left out
@@ -51,6 +62,19 @@ static func track_for(path: String) -> String:
 ## the development circuit instead would put this client on a different road from the server, so it must refuse.
 static func track_usable(path: String) -> bool:
 	return path == "" or (TRACK_ALLOW.has(path) and ResourceLoader.exists(path))
+
+
+## A peer supplies only an ID. CarCatalog checks membership before resolving either local resource path.
+## The standalone -s LAN runner compiles before autoloads exist, so defer the catalog dependency.
+static func car_usable(id: Variant) -> bool:
+	if not id is String or id.is_empty() or id.length() > 64:
+		return false
+	var catalog: Script = load("res://vehicles/car_catalog.gd")
+	return catalog.is_available(id)
+
+
+static func rules_usable(track: Variant, laps: Variant) -> bool:
+	return track is String and laps is int and laps >= 1 and laps <= MAX_LAPS and track_usable(track)
 
 
 ## True when the server may bind this address: loopback always, anything else only when given with --address.

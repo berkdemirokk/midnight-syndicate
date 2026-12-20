@@ -16,6 +16,8 @@ class NetDriver extends RefCounted:
 	var last_t: float = 0.0  ## race clock of the last accepted state
 	var progress: float = 0.0  ## metres along the line, last sample
 	var distance: float = 0.0  ## metres along the race, unwrapped
+	var lap_start: float = 0.0  ## last completed lap boundary on the server clock
+	var laps_completed: int = 0
 	var finished: bool = false
 	var finish_seq: int = 0
 	var finish_t: float = -1.0
@@ -113,6 +115,10 @@ func tick(dt: float) -> void:
 			d.credit_budget -= step
 		d.distance += step
 		d.progress = p
+		var lap := floori(d.distance / _track.length)
+		if lap > d.laps_completed:
+			d.laps_completed = lap
+			d.lap_start = race_t
 		if d.distance >= float(total_laps) * _track.length:
 			_finish(d)
 	if _first_finish_t >= 0.0 and race_t >= _first_finish_t + NetConfig.FINISH_WAIT_S:
@@ -152,6 +158,7 @@ func results() -> Array[Dictionary]:
 			"time": d.finish_t,
 			"distance": d.distance,
 			"progress_jumps": d.progress_jumps,
+			"dnf_reason": d.dnf_reason,
 		})
 	return out
 

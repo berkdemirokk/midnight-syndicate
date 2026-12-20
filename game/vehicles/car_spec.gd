@@ -42,6 +42,7 @@ extends Resource
 @export var brake_front_share: float = 0.62  ## fraction of brake force on the front axle
 @export var engine_brake: float = 1400.0
 @export var gear_count: int = 6
+@export_range(0.0, 1.0, 0.01) var drive_front_share: float = 0.0  ## 0 RWD, 1 FWD, in between AWD.
 @export var gear_ratios: PackedFloat32Array = PackedFloat32Array()  ## per-gear ratio, 1st first; empty = legacy speed-curve drive, no gearbox
 @export var final_drive: float = 3.2
 @export var drivetrain_efficiency: float = 0.9
@@ -118,6 +119,16 @@ extends Resource
 @export var air_ang_damp: float = 0.0  ## N*m*s per rad/s of spin while airborne
 @export var hit_min_impulse: float = 1500.0  ## contact impulse (N*s per tick) that emits hit
 @export var max_contacts_reported: int = 8  ## body contacts read per tick for the hit signal
+
+
+func drive_radius() -> float:
+	return lerpf(wheel_radius_rear, wheel_radius_front, drive_front_share)
+
+
+func drivetrain() -> String:
+	if drive_front_share <= 0.0:
+		return "RWD"
+	return "FWD" if drive_front_share >= 1.0 else "AWD"
 
 
 ## Default engine torque curve (x = rpm / redline), used by the gearbox when a spec has none.

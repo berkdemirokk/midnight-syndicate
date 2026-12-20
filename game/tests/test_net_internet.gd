@@ -313,7 +313,7 @@ func test_lobby_shows_invite_and_failure() -> void:
 	none.found = false
 	check(menu._session.host_internet(PORT_A, 1, "", CODE, none) == "", "hosting starts again")
 	await _wait_internet(menu._session)
-	check(menu._status.text.contains(I18n.t("net.internet_fail_no_gateway")) and menu._status.text.contains(I18n.t("net.internet_manual") % menu._port.text),
+	check(menu._status.text.contains(I18n.t("net.internet_fail_no_gateway")) and menu._details.text.contains(I18n.t("net.internet_manual") % menu._port.text) and not menu._status.text.contains(menu._port.text),
 			"a failed router request is said plainly with the manual way, got '%s'" % menu._status.text)
 	check(not menu._status.text.contains(shown) and menu._make_code_btn.visible, "no invite is shown and the manual button appears")
 	menu._address.text = "router"
@@ -344,6 +344,37 @@ func test_lobby_refuses_a_bad_invite_before_connecting() -> void:
 	menu._session.last_reject_key = NetProtocol.REJECT_VERSION
 	menu._on_rejected("version mismatch: server 1, client 2")
 	check(menu._status.text == I18n.t("net.rejected") % I18n.t("net.reject_version"), "a version mismatch is reported in the player's language, got '%s'" % menu._status.text)
+	await _free_lobby(menu)
+
+
+func test_menu_room_uses_the_selected_car_and_actual_ping() -> void:
+	var menu := _lobby()
+	await frames(2)
+	check(not menu._address.is_visible_in_tree() and not menu._port.is_visible_in_tree(), "manual endpoint is not on the landing screen")
+	menu._advanced()
+	check(menu._address.is_visible_in_tree() and menu._port.is_visible_in_tree(), "manual endpoints available in Advanced")
+	menu._port.text = str(PORT_C)
+	menu._on_back()
+	menu._show_page(NetLobbyMenu.Page.LAN)
+	menu._change_rules(1, true)
+	menu._change_rules(1, false)
+	menu._on_host()
+	for i: int in WAIT_FRAMES:
+		if menu._session.rtt_last_ms >= 0.0 and menu._players.get_child_count() == 1:
+			break
+		await frames(1)
+	check(menu._page == NetLobbyMenu.Page.ROOM and menu._ready_btn.visible, "local host joins the same room")
+	check(menu._session.my_car_id == CarCatalog.race_car_id(), "garage choice on the wire")
+	check(menu._session.lobby_track == NetConfig.TRACK_ALLOW[1] and menu._session.lobby_laps == 2, "server honours the preview")
+	check(menu._session.rtt_last_ms >= 0.0 and menu._ping.text.contains("ms"), "measured RTT")
+	var decoded := NetInvite.decode(menu._share.text)
+	check(decoded.get("port") == PORT_C and decoded.get("code") == menu._server().join_code(), "copied LAN code names this room")
+	menu._on_ready()
+	menu._change_rules(1, false)
+	await frames(10)
+	check(not menu._ready_on and menu._session.lobby_laps == 3, "changing laps clears readiness")
+	menu._on_back()
+	check(menu._session.role == NetSession.ROLE_NONE and menu._page == NetLobbyMenu.Page.HOME, "leave returns to room selection")
 	await _free_lobby(menu)
 
 

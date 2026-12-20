@@ -35,6 +35,7 @@ const HORN_NEAR_M := 3.8  ## a car this close to the player, centre to centre, w
 const HORN_MIN_KMH := 100.0
 const HORN_RANGE_M := 45.0  ## a hit this far from the player or more makes no horn
 const ASSIGN_EVERY_S := 0.1
+const TUNNEL_BED_DROP_DB := 5.0
 const HUM_VOICES_LOW := 2
 const HUM_VOICES_MEDIUM := 3
 const HUM_VOICES_HIGH := 4
@@ -53,6 +54,8 @@ var _horns: Array[AudioStreamPlayer3D] = []
 var _horn_next: int = 0
 var _horn_cool: float = 0.0
 var _assign_t: float = 0.0
+var _roof_last: bool = false
+var _under_roof: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -166,12 +169,14 @@ func horn_for(car: Node3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if _player == null:
+	if not is_instance_valid(_player):
 		return
 	var sv: Variant = _player.get("speed_kmh")  # a test stand-in without the property reads as standing still
 	var speed_kmh: float = float(sv) if sv is float else 0.0
 	if _bed != null:
 		var want: float = BED_DB - BED_SPEED_DROP_DB * clampf(speed_kmh / 250.0, 0.0, 1.0)
+		if _under_roof:
+			want -= TUNNEL_BED_DROP_DB
 		_bed_db = move_toward(_bed_db, want, BED_FADE_DB_PER_S * delta)
 		if _quay != null:
 			var pos := _player.global_position
@@ -185,6 +190,7 @@ func _physics_process(delta: float) -> void:
 	_assign_t -= delta
 	if _assign_t <= 0.0:
 		_assign_t = ASSIGN_EVERY_S
+		_update_roof()
 		_assign()
 	var pp: Vector3 = _player.global_position
 	for i: int in _hum.size():
@@ -208,6 +214,28 @@ func _physics_process(delta: float) -> void:
 		p.volume_db = HUM_DB + linear_to_db(maxf(_hum_gain[i], 0.0001))
 		if not p.playing:
 			p.play(_rng.randf() * 0.9)
+
+
+## Use the traffic cadence in any weather. Two agreeing samples ignore signs and bridge seams.
+func _update_roof() -> void:
+	if not is_instance_valid(_district) or not _player.is_inside_tree():
+		return
+	var pos := _player.global_position
+	var ray := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 1.5, pos + Vector3.UP * 14.0, 1)
+	ray.hit_back_faces = true
+	var covered := not _player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+	if covered == _roof_last and covered != _under_roof:
+		_under_roof = covered
+		if AudioLib.environment_name == &"street" or AudioLib.environment_name == &"tunnel":
+			AudioLib.set_environment(&"tunnel" if covered else &"street")
+	_roof_last = covered
+
+
+func _exit_tree() -> void:
+	if _under_roof and AudioLib.environment_name == &"tunnel":
+		AudioLib.set_environment(&"street")
+	_under_roof = false
+	_roof_last = false
 
 
 ## Gives the hum voices to the nearest civilian cars inside HUM_FAR_M; a voice whose car has left fades out before it is reused.

@@ -88,6 +88,10 @@ var _t: float = 0.0
 var _intro: float = 0.0
 var _pivot: Node3D
 var _fit_dist: float = 0.0  ## rest dolly distance set by fit_gap(); 0 keeps the BASE_DIST / PHONE_DIST_K default
+var _menu_view: SubViewport
+var _obscured: bool = false
+var _background: bool = false
+var _still_frames: int = 0
 
 
 
@@ -148,9 +152,49 @@ func _ready() -> void:
 	camera.cull_mask &= ~CarLod.MIRROR_LAYER_BIT  # the mirror-only car copy is for the floor mirror alone
 	add_child(camera)
 	camera.current = true
+	if get_parent() is SubViewport and get_parent().get_parent() is SubViewportContainer:
+		_menu_view = get_parent() as SubViewport
+		(_menu_view.get_parent() as SubViewportContainer).visibility_changed.connect(_refresh_menu)
+		_menu_view.size_changed.connect(_refresh_menu)
+		Settings.changed.connect(_on_settings_changed)
+		Settings.thermal_load_changed.connect(_on_thermal_load_changed)
 	if autoshow:
 		show_car(CarCatalog.race_car_id())
 	_update_camera(0.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		_background = what == NOTIFICATION_APPLICATION_PAUSED
+		_refresh_menu()
+
+
+func _on_settings_changed(section: String) -> void:
+	if section == Settings.SECTION_CONTROLS or section == Settings.SECTION_GRAPHICS:
+		_refresh_menu()
+
+
+func _on_thermal_load_changed(_reduced: bool) -> void:
+	_refresh_menu()
+
+
+func set_obscured(on: bool) -> void:
+	_obscured = on
+	_refresh_menu()
+
+
+## The store owns its own one-shot viewport. Only the menu stage controls its container.
+func _refresh_menu() -> void:
+	if not is_instance_valid(_menu_view) or not _menu_view.get_parent() is SubViewportContainer:
+		return
+	_still_frames = 0
+	var visible_now: bool = not _background and (_menu_view.get_parent() as SubViewportContainer).is_visible_in_tree()
+	set_process(visible_now and not _obscured)
+	if not visible_now:
+		_menu_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	else:
+		_menu_view.render_target_update_mode = SubViewport.UPDATE_ONCE if _obscured else SubViewport.UPDATE_ALWAYS
+	(planar as PlanarReflection).refresh_source()
 
 
 func _process(delta: float) -> void:
@@ -166,16 +210,25 @@ func _process(delta: float) -> void:
 		_yaw_off = lerpf(_yaw_off, 0.0, k)
 		_pitch_off = lerpf(_pitch_off, 0.0, k)
 	_update_camera(delta)
+	if _menu_view != null and g == 0.0 and absf(_yaw_vel) <= 0.0001 and is_zero_approx(_yaw_off) and is_zero_approx(_pitch_off):
+		_still_frames += 1
+		if _still_frames >= 4:  # let the camera and shadow settle before keeping the rendered frame
+			_menu_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+			set_process(false)
 
 
 ## The stage comes back into a new menu: the camera flies in again, as it does on a fresh stage.
 func replay_intro() -> void:
+	_background = false
+	set_obscured(false)
 	_intro = 0.0
 	_update_camera(0.0)
 
 
 ## Drag from the menu's orbit area, in screen pixels.
 func orbit_drag(rel: Vector2) -> void:
+	if not is_processing():
+		_refresh_menu()
 	_idle_s = 0.0
 	_yaw_off -= rel.x * DRAG_YAW_PER_PX
 	_pitch_off += rel.y * DRAG_PITCH_PER_PX
@@ -198,6 +251,7 @@ func _path_yaw() -> float:
 ## Frames the car inside the free span [left, right] (fractions of the screen width) of a screen `aspect` wide: the dolly
 ## makes the car's width (CAR_FIT_W_M, the three-quarter view) `fill` of the span and the camera shift centres it.
 func fit_gap(left: float, right: float, aspect: float, fill: float) -> void:
+	_refresh_menu()
 	var half_h: float = tan(deg_to_rad(CAMERA_FOV) * 0.5)
 	var span: float = maxf(right - left, 0.1) * fill
 	_fit_dist = clampf(CAR_FIT_W_M / (span * 2.0 * half_h * aspect), BASE_DIST * 0.78, BASE_DIST * 2.6)  # 0.78: the menu hero fills about half the screen width, nose and tail in frame
@@ -235,6 +289,7 @@ func show_car(id: String) -> void:
 	var look: String = id + str(setup["rim_color"]) + str(BrandPaint.for_car(id)) + str(GameState.get_paint_finish(id))
 	if car != null and is_instance_valid(car) and look == _car_look:
 		return
+	_refresh_menu()
 	if car != null:
 		car.queue_free()
 		car = null

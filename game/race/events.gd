@@ -150,6 +150,10 @@ const EVENTS: Array[Dictionary] = [
 ]
 
 
+## Goal checks at the finish look up each career record several times.
+static var _indices: Dictionary[String, int] = _build_indices()
+
+
 ## Race mode of an event: RaceConfig.MODE_RACE unless the event names another one.
 static func mode_of(id: String) -> String:
 	return str(find(id).get("mode", RaceConfig.MODE_RACE))
@@ -179,11 +183,15 @@ static func count() -> int:
 	return EVENTS.size()
 
 
-static func index_of(id: String) -> int:
+static func _build_indices() -> Dictionary[String, int]:
+	var result: Dictionary[String, int] = {}
 	for i: int in EVENTS.size():
-		if EVENTS[i]["id"] == id:
-			return i
-	return -1
+		result[EVENTS[i]["id"]] = i
+	return result
+
+
+static func index_of(id: String) -> int:
+	return _indices.get(id, -1)
 
 
 ## The event dictionary for id, or an empty one. Ids outside this ladder are looked up in the city packs

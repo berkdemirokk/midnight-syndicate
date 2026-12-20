@@ -19,16 +19,17 @@ func run() -> void:
 	GameState.open_profile(TEMP_SAVE)
 	GameState.reset_profile()
 	IAPService.enabled = true
-	if IAPService.backend == null:
-		IAPService.use_backend(IapBackendMock.new())
 	# --store-layout captures only the matching render profile, without the garage.
 	var focused: bool = OS.get_cmdline_user_args().has("--store-layout")
-	if not focused or not GraphicsPreset.is_phone_profile():
+	var inspect: bool = OS.get_cmdline_user_args().has("--store-inspect")
+	if inspect:
+		await _inspect_packs()
+	elif not focused or not GraphicsPreset.is_phone_profile():
 		await _states("desktop", DESKTOP)
-	if not focused or GraphicsPreset.is_phone_profile():
+	if not inspect and (not focused or GraphicsPreset.is_phone_profile()):
 		MSTheme.set_phone(true)
 		await _states("iphone", PHONE)
-	if not focused:
+	if not inspect and not focused:
 		await _garage()
 	MSTheme.set_phone(false)
 	IAPService.enabled = IAPService.PURCHASES_ENABLED
@@ -38,6 +39,23 @@ func run() -> void:
 	for suffix: String in ["", ".bak", ".tmp"]:
 		if FileAccess.file_exists(TEMP_SAVE + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_SAVE + suffix))
+
+
+## Capture the in-game pack contents without connecting a price or purchase backend.
+func _inspect_packs() -> void:
+	var phone := GraphicsPreset.is_phone_profile()
+	MSTheme.set_phone(phone)
+	var size := PHONE if phone else DESKTOP
+	cap.set_size(size.x, size.y)
+	_set_lang("en" if phone else "tr")
+	var shop := await cap.load_scene(SCENE) as StoreMenu
+	await cap.wait_frames(SETTLE_FRAMES)
+	for sku: String in IapCatalog.PRODUCTS:
+		shop._cards[sku].tab.pressed.emit()
+		shop._inspect.pressed.emit()
+		await cap.wait_frames(SETTLE_FRAMES)
+		await cap.shot(("iphone_" if phone else "desktop_") + sku)
+		shop._on_back()
 
 
 func _set_lang(lang: String) -> void:

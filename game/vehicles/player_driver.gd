@@ -268,7 +268,8 @@ func _update_steer(delta: float) -> float:
 	if mode == MODE_ASSIST:
 		assist_steer_last = _assist_steer()
 		# Never pull across centre against the player's steering, including at drift entry.
-		if manual * assist_steer_last < 0.0:
+		# The wheel can still point the old way after the player switches pads.
+		if manual * assist_steer_last < 0.0 or (_touch_source and touch_steer * assist_steer_last < 0.0):
 			assist_steer_last = 0.0
 		return clampf(manual + assist_steer_last, -1.0, 1.0)  # steer keeps the manual value only (ramp state)
 	return manual + _align_steer(manual, delta)

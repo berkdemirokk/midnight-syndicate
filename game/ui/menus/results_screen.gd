@@ -109,6 +109,7 @@ var _rep_caption: HudText
 var _hero_pos: HudText
 var _hero_suffix: HudText
 var _hero_place: int = 0
+var _online := false
 var _hero_fit_key: Vector3 = Vector3.ZERO  ## column size and text the hero size was fitted for
 var _primary: Button = null
 var _star_pop: Array[float] = [0.0, 0.0, 0.0]  ## 0..1 pop progress per star
@@ -548,14 +549,21 @@ func get_reward_text() -> Dictionary:
 func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	var leader_time: float = 0.0
 	var player_won: bool = false
+	_online = bool(rewards.get("online", false))
+	var player_dnf := false
 	for r: Dictionary in results:
-		if int(r.get("position", 0)) == 1:
+		if bool(r.get("dnf", false)):
+			if bool(r.get("is_player", false)):
+				player_dnf = true
+		elif int(r.get("position", 0)) == 1:
 			leader_time = float(r.get("total_time", 0.0))
 			player_won = bool(r.get("is_player", false))
 	_mode = str(rewards.get("mode", RaceConfig.MODE_RACE))
 	_victory = player_won
 	_title.set_text(I18n.t("results.title") if _mode == RaceConfig.MODE_RACE else "%s · %s" % [I18n.t("results.title"), I18n.t("mode.%s" % _mode)])
 	_subtitle.set_text(I18n.t("results.won") if player_won else I18n.t("results.done"))
+	if player_dnf:
+		_subtitle.set_text(I18n.t("net.unranked"))
 	if int(rewards.get("evade_bonus", 0)) > 0:
 		_subtitle.set_text("%s  ·  %s" % [_subtitle.text, I18n.t("pursuit.evade") % int(rewards["evade_bonus"])])
 	if _row_tw != null and _row_tw.is_valid():
@@ -580,9 +588,13 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_cascade_rows()
 	# The whole payout counts up: race cash, the one-time first-race bonus and the goals and milestones this result completed
 	# (normally paid with the result), then the wallet is named in one line.
-	var total_cash: int = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + int(rewards.get("district_income", 0)) + _show_goal_toast(rewards)
-	_show_goal_line(rewards, total_cash)
-	_count_rewards(total_cash, int(rewards.get("rep", 0)))
+	var total_cash := 0
+	for item: HudText in [_cash_caption, _cash_val, _rep_caption, _rep_val]:
+		item.visible = not _online
+	if not _online:
+		total_cash = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + int(rewards.get("district_income", 0)) + _show_goal_toast(rewards)
+		_show_goal_line(rewards, total_cash)
+		_count_rewards(total_cash, int(rewards.get("rep", 0)))
 	_income_tag.set_text(income_text(rewards))
 	_wallet_tag.set_text(I18n.t("results.wallet") % RaceHUD.money(GameState.get_cash()) if rewards.has("cash") else "")
 	_best_tag.color = MSTheme.GO if bool(rewards.get("new_best", false)) else MSTheme.PEARL
@@ -611,10 +623,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_fade_tw = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 	_fade_tw.tween_property(_board, "modulate:a", 1.0, 0.3)
 	var event_id: String = _current_event_id()
-	_show_stars = EventCatalog.index_of(event_id) >= 0
+	_show_stars = not _online and EventCatalog.index_of(event_id) >= 0
 	_stars = int(rewards.get("stars", 0))
 	var next: String = EventCatalog.next_id(event_id)
-	_next_id = next if not next.is_empty() and GameState.is_event_unlocked(next) else ""
+	_next_id = next if not _online and not next.is_empty() and GameState.is_event_unlocked(next) else ""
 	_next_btn.visible = not _next_id.is_empty()
 	_next_variants = next_event_variants(_next_id) if not _next_id.is_empty() else []
 	_next_key = ""
@@ -626,6 +638,11 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_garage_btn.set_meta("icon_kind", "upgrade" if guided else "garage")
 	if guided and not _next_btn.visible:  # the career leads (owner 2026-12-11): UPGRADE is primary only when no next race is open
 		_primary = _garage_btn
+	_retry_btn.visible = not _online
+	if _online:
+		_garage_btn.hide()
+		_replay_btn.hide()
+		_primary = _menu_btn
 	for b: Button in _buttons:
 		_style_button(b, b == _primary)
 	_refresh_text()
@@ -642,7 +659,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_primary.grab_focus()
 	var player_pos: int = 0
 	for r: Dictionary in results:
-		if bool(r.get("is_player", false)):
+		if bool(r.get("is_player", false)) and not player_dnf:
 			player_pos = int(r.get("position", 0))
 	var tr_dot: bool = Settings.language == "tr" and player_pos > 0  # the Turkish ordinal is a lone dot: set it in the hero face
 	_hero_fit_key = Vector3.ZERO
@@ -655,10 +672,10 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_subtitle.color = MSTheme.GOLD if _victory else MSTheme.TITANIUM
 	_pop_stars()
 	_enter = 0.0 if not MSTheme._still() else 1.0
-	_play_intro(player_pos, rewards, total_cash)
+	_play_intro(0 if _online else player_pos, rewards, total_cash)
 	if intro == null:
 		_start_enter()
-	if player_won and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
+	if player_won and not _online and ReviewPrompt.available():  # the system rating sheet, after the board has settled (ROADMAP step 8)
 		var wins: int = int((GameState.profile.get("stats", {}) as Dictionary).get("wins", 0))
 		get_tree().create_timer(REVIEW_DELAY_S).timeout.connect(func() -> void: ReviewPrompt.after_race(true, wins))
 	_board.queue_redraw()
@@ -1015,14 +1032,18 @@ func _result_row(r: Dictionary, leader_time: float) -> Array[HudText]:
 	var time_text: String = RaceHUD.fmt_time(total) if total > 0.0 else I18n.t("hud.no_time")
 	if _mode == RaceConfig.MODE_ELIMINATION and pos != 1:
 		gap_text = ""  # cars still in when the race ended share the session time: a gap would read +0.000
-	if out_lap > 0:  # elimination: the lap the car went out at, no gap
+	if bool(r.get("dnf", false)):
+		time_text = I18n.t("net.dnf")
+		gap_text = ""
+		pos = 0
+	elif out_lap > 0:  # elimination: the lap the car went out at, no gap
 		time_text = I18n.t("results.out") % out_lap
 		gap_text = ""
 	elif is_player and _mode == RaceConfig.MODE_DRIFT:
 		gap_text = I18n.t("results.pts") % RaceHUD.group_int(int(r.get("score", 0.0)))
 	var cells: Array[HudText] = []
 	var specs: Array = [
-		["digits", str(pos), MSTheme.GOLD if pos == 1 and not is_player else ink],
+		["digits", str(pos) if pos > 0 else "–", MSTheme.GOLD if pos == 1 and not is_player else ink],
 		["bold", shown_name(r), ink],
 		["digits", time_text, ink],
 		["digits", gap_text, MSTheme.TITANIUM if is_player else MSTheme.MUTED],
@@ -1385,7 +1406,8 @@ func _paint_board(c: Control) -> void:
 	_income_tag.pos = Vector2(rx, _xp_tag.pos.y + ((_xp_tag.height() + sep * 0.25) if _xp_tag.text != "" else 0.0))
 	_wallet_tag.pos = Vector2(rx, _income_tag.pos.y + ((_income_tag.height() + sep * 0.25) if _income_tag.text != "" else 0.0))
 	var tags_end: float = (_wallet_tag.pos.y + _wallet_tag.height()) if _wallet_tag.text != "" else (_xp_tag.pos.y + _xp_tag.height())
-	rules.append(Rect2(rx, rewards_top - sep, col_w, HAIR_PX))
+	if not _online:
+		rules.append(Rect2(rx, rewards_top - sep, col_w, HAIR_PX))
 	var rep_rule := Rect2(rep_x - sep * 2.0, rewards_top, HAIR_PX, _cash_caption.height() + sep * 0.5 + _cash_val.height())
 
 	# --- The player's car on a light pool at the floor, between the place and the standings (non-race only).
@@ -1482,7 +1504,8 @@ func _paint_board(c: Control) -> void:
 			_car_tex)
 	for rule: Rect2 in rules:
 		c.draw_rect(rule, MSTheme.tint(MSTheme.TITANIUM, 0.16))
-	c.draw_rect(rep_rule, MSTheme.tint(MSTheme.TITANIUM, 0.16))
+	if not _online:
+		c.draw_rect(rep_rule, MSTheme.tint(MSTheme.TITANIUM, 0.16))
 	if has_highlight:
 		c.draw_rect(highlight, MSTheme.tint(MSTheme.PEARL, 0.06))
 		c.draw_rect(Rect2(highlight.position, Vector2(ROW_EDGE_PX, highlight.size.y)), MSTheme.ACCENT)

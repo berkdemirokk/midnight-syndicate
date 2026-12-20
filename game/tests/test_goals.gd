@@ -150,6 +150,12 @@ func test_progress_kinds() -> void:
 	_wipe(_path("kinds"))
 
 
+func test_event_index_preserves_save_ids() -> void:
+	for i: int in EventCatalog.count():
+		check(EventCatalog.index_of(EventCatalog.id_at(i)) == i, "career index %d" % i)
+	check(EventCatalog.index_of("not_an_event") == -1, "unrecognised id is outside the ladder")
+
+
 func test_three_star_count() -> void:
 	var gs: Node = _fresh("stars")
 	var wins: Array[String] = ["ortakoy_night", "wharf_sprint", "neon_strip_circuit", "overpass_duel", "harbour_run", "syndicate_final", "maslak_sprint", "bogaz_circuit", "maslak_night", "bogaz_final"]

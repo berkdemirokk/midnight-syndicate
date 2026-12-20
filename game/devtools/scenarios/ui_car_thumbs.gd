@@ -1,7 +1,6 @@
 extends "res://devtools/capture_scenario.gd"
-## Renders the garage collection thumbnails: every available car in its the maker's paint with its badge decals (not the player's saved colour:
-## the thumbnails are shipped files), 3/4 front, studio light, transparent background, 480x240.
-## Output: res://assets/ui/car_thumbs/<id>.png (generated, project-owned; re-run after a car model changes).
+## Render each available car with its factory paint, rims and badges from a front three-quarter view.
+## The 480x240 PNGs in res://assets/ui/car_thumbs/ have a transparent background. Rebuild them after a model change.
 
 const OUT_DIR: String = "res://assets/ui/car_thumbs/"
 const W: int = 480
@@ -30,11 +29,11 @@ func run() -> void:
 	we.environment = env
 	world.add_child(we)
 	var key := DirectionalLight3D.new()
-	key.light_energy = 2.2
+	key.light_energy = 2.5
 	key.rotation_degrees = Vector3(-50.0, 35.0, 0.0)
 	world.add_child(key)
 	var fill := DirectionalLight3D.new()
-	fill.light_energy = 0.9
+	fill.light_energy = 1.4
 	fill.rotation_degrees = Vector3(-20.0, -140.0, 0.0)
 	world.add_child(fill)
 	var cam := Camera3D.new()
@@ -52,11 +51,17 @@ func run() -> void:
 		if packed == null:
 			continue
 		var car: Node3D = packed.instantiate() as Node3D
+		var paint := BrandPaint.maker_paint(id, CarMaterials.DEFAULT_PAINT)
+		# A dark factory finish needs more fill on the graphite card. Keep the same framing for saved legacy cars.
+		env.tonemap_exposure = 1.14 + 0.30 * (1.0 - smoothstep(0.2, 0.45, paint.v))
 		if car is CarLod:
 			(car as CarLod).force_lod0 = true
-			(car as CarLod).paint_colour = BrandPaint.maker_paint(id, CarMaterials.DEFAULT_PAINT)  # the maker's paint; badge decals attach in CarLod._ready
+			(car as CarLod).paint_colour = paint
 		world.add_child(car)
-		CarMaterials.set_reflection(car, STAGE.studio_pano(), STAGE.MIRROR_STRENGTH, STAGE.MIRROR_BLUR, 0.0)
+		CarMaterials.set_rim_color(car, CarBrands.default_rim(id))
+		# The race shader limits the bright studio strips on the flanks and keeps the colour of the clear coat.
+		CarMaterials.layer_paint(car, STAGE.studio_pano(), 0.18, CarMaterials.REFLECTION_BLUR_MAX,
+			0.0, 0.05, 0.0, 1.0, CarMaterials.PAINT_DEPTH, CarMaterials.PAINT_FLAKE_STRENGTH, 0.72, 0.5)
 		await cap.wait_frames(12)
 		await RenderingServer.frame_post_draw
 		var img: Image = vp.get_texture().get_image()
@@ -82,8 +87,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(shot_dir)
 	sheet.save_png(shot_dir + "contact_sheet.png")
 	vp.queue_free()
-	if made == 0:
-		cap.fail("no thumbnails rendered")
+	if made == 0 or made != CarCatalog.available_ids().size():
+		cap.fail("rendered %d of %d car thumbnails" % [made, CarCatalog.available_ids().size()])
 		return
 	print("[THUMBS] %d thumbnails in %s" % [made, OUT_DIR])
 	var view := TextureRect.new()  # the harness shot shows the sheet itself

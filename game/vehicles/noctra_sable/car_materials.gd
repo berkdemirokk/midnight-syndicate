@@ -78,6 +78,12 @@ const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 ## Lumessa's thin spokes get the same satin so they catch the room from every side and stand off the disc behind them.
 const RIM_ROUGHNESS_SATIN: float = 0.6
 const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta", "arden_havoc", "noctra_azure", "kestrel_apex"]
+## production_finish.py maps the steel sweep into UV0. The caliper samples the white corner.
+const ROTOR_UV: StringName = &"rotor_uv"
+const ROTOR_CARS: PackedStringArray = [
+	"noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant",
+	"kestrel_vanta", "bosfor_yildirim", "kestrel_gtr", "kestrel_marten", "noctra_meridian",
+]
 const TIRE_ROUGHNESS: float = 0.88  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
 ## Kagero, the starter car (2026-12-14): its whole rear tread stands below the bumper in the race view. With the shared tint
@@ -109,7 +115,7 @@ const LENS_ALPHA: float = 0.1  ## clear cover: at 0.25 it laid a white veil over
 ## picture's own carbon grey, a diffuse of 0.02 to 0.07. Until 2026-12-14 a 0.42 grey: as an sRGB tint that is 0.15 linear,
 ## a diffuse of 0.005, and with the sheen below taken away the splitter, the louvres and the black trim behind them were
 ## one black mass. Its pale grey was never this colour (0.48 and 0.06 looked alike): it was the sheen below, which stays low.
-const SPLITTER_SATIN: Color = Color(1.0, 1.0, 1.0)
+const SPLITTER_SATIN: Color = Color(0.80, 0.81, 0.82)
 const SATIN_ROUGHNESS: float = 0.7  ## Aurelion splitter and louvres: a wide lobe
 const SATIN_SPECULAR: float = 0.08  ## and a low one. The garage's rim light reaches a lying panel at a flat angle, where the mirror share is this value squared times 2.6: at 0.3 the splitter was mid grey, at 0.15 still grey
 ## Aurelion tail (R4-CAR-01): the rear panel is satin trim that read as a flat grey, blocky slab (its vertex colours are near black, the
@@ -122,7 +128,7 @@ const TIP_SPECULAR: float = 0.9  ## a dielectric gloss on the dark lip: the part
 const TIP_ROUGHNESS: float = 0.28
 ## Muscle car chrome (Ironclad, R4-CAR-05 and V4-CAR-02): a mirror bumper and sill reflect the sky as one thick white bar and
 ## white tubes. Satin steel keeps the metal and loses the white.
-const CHROME_SATIN_CARS: PackedStringArray = ["arden_bruiser"]
+const CHROME_SATIN_CARS: PackedStringArray = ["arden_bruiser", "arden_havoc", "noctra_meridian", "kestrel_marten"]
 const CHROME_SATIN_ALBEDO: Color = Color(0.46, 0.47, 0.5)  ## one steel tone for every chrome part of the car (its part colours are dropped: the bumper's was white)
 const CHROME_SATIN_ROUGHNESS: float = 0.38
 const CHROME_SATIN_METALLIC: float = 0.75
@@ -239,22 +245,23 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 			var mat: StandardMaterial3D
 			if nm == "M_Tire" and String(mi.name).begins_with("wheel"):
 				# per wheel size: the tyre picture is projected along the axle and must span one tyre diameter
-				var own_tint: bool = car_id == "noctra_sable" or car_id == "kestrel_vanta" or car_id == "kestrel_lynx"  # the Lumessa starts in front of the player in nearly every race: its tyres were black discs without a tread
-				var key: String = "M_Tire:%.2f%s" % [mi.mesh.get_aabb().size.y, "#kagero" if own_tint else ""]
+				var own_tint: bool = car_id in ["noctra_sable", "kestrel_lynx"]
+				var road_tint: bool = not own_tint and ROTOR_CARS.has(car_id)
+				var key: String = "M_Tire:%.2f%s" % [mi.mesh.get_aabb().size.y, "#kagero" if own_tint else ("#road" if road_tint else "")]
 				if not _shared.has(key):
 					_shared[key] = _tyre_photo(_build(nm, src, paint, finish), mi.mesh.get_aabb().size.y)
-					if own_tint:
+					if own_tint or road_tint:
 						var tyre: StandardMaterial3D = _shared[key]
-						tyre.albedo_color = TIRE_ALBEDO_KAGERO
+						tyre.albedo_color = TIRE_ALBEDO_KAGERO if own_tint else Color(0.52, 0.52, 0.53)
 						tyre.emission_enabled = true
 						tyre.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 						tyre.emission = Color.WHITE
 						tyre.emission_texture = tyre.albedo_texture
-						tyre.emission_energy_multiplier = TIRE_FILL_KAGERO
+						tyre.emission_energy_multiplier = TIRE_FILL_KAGERO if own_tint else 0.42
 						tyre.rim_enabled = true
-						tyre.rim = TIRE_KAGERO_RIM
+						tyre.rim = TIRE_KAGERO_RIM if own_tint else 0.32
 						tyre.rim_tint = 0.5
-						tyre.metallic_specular = TIRE_KAGERO_SPECULAR
+						tyre.metallic_specular = TIRE_KAGERO_SPECULAR if own_tint else 0.4
 				mat = _shared[key]
 			elif nm == "M_TireFar":
 				# LOD2 wheels (assets_src/pipeline/fix_lod2_rims.py): tyre and rim faces in one surface, told apart by vertex
@@ -274,14 +281,25 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				# Aurelion's horizontal splitter reflects the entire garage ceiling. Keep its
 				# satin weave separate from the clear-coated carbon used on other models.
 				var satin: bool = car_id == "bosfor_yildirim"
-				var weave_key: String = "M_Carbon#satin" if satin else "M_Carbon#weave"
+				var twill: bool = car_id in ["noctra_sable", "kestrel_apex"]
+				var weave_key: String = "M_Carbon#satin" if satin else ("M_Carbon#twill" if twill else "M_Carbon#weave")
 				if not _shared.has(weave_key):
 					mat = _carbon_weave(_build(nm, src, paint, finish))
 					if satin:
-						mat.albedo_color = SPLITTER_SATIN  # the weave at its own grey: carbon in front of black trim
+						mat.albedo_color = SPLITTER_SATIN
+						mat.uv1_scale = Vector3.ONE * 16.0
+						mat.normal_scale = 0.28
 						mat.clearcoat_enabled = false
 						mat.roughness = SATIN_ROUGHNESS
 						mat.metallic_specular = SATIN_SPECULAR
+					elif twill:
+						# Tight twill on the flank. The large bright weave read as a silver cloth patch.
+						mat.albedo_color = Color(0.77, 0.78, 0.80)
+						mat.uv1_scale = Vector3.ONE * 16.0
+						mat.clearcoat = 0.32
+						mat.clearcoat_roughness = 0.32
+						mat.metallic_specular = 0.20
+						mat.normal_scale = 0.31
 					_shared[weave_key] = mat
 				mat = _shared[weave_key]
 			elif nm == "M_TrimTail" or nm == "M_TrimTip" or nm == "M_Grille":
@@ -333,12 +351,29 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var canopy := nm == "M_Glass" and car_id == "kestrel_revenant"
 				if canopy:
 					slot += "#vantaro"
+				var smoked_cover := nm == "M_Lens" and car_id in ["noctra_meridian", "kestrel_marten", "kestrel_gtr"]
+				if smoked_cover:
+					slot += "#smoke"
+				var rotor := nm == "M_BrakeDisc" and vc and ROTOR_CARS.has(car_id) and (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) != 0
+				if rotor:
+					slot += "#rotor"
 				if not _shared.has(slot):
 					mat = _build(nm, src, paint, finish, vc)
+					if rotor:
+						mat.albedo_texture = _tex_file("car_rotor.png")
+						mat.texture_repeat = false
+						mat.metallic = 0.54
+						mat.roughness = 0.53
+						mat.set_meta(ROTOR_UV, true)
+						_grazing_filter(mat)
 					if canopy:
 						mat.albedo_color = Color(0.095, 0.145, 0.17, 0.50)
 						mat.roughness = 0.19
 						mat.rim = 1.05
+					if smoked_cover:
+						mat.albedo_color = Color(0.045, 0.067, 0.095, 0.42)
+						mat.roughness = 0.14
+						mat.metallic_specular = 0.28
 					if lift:
 						mat.albedo_color = TRIM_LIFT
 					if sill_trim:
@@ -526,7 +561,12 @@ static func add_shell_liner(car: Node) -> void:
 	var lod0: Node = car.get_node_or_null("LOD0")
 	if lod0 == null or lod0.find_child("ShellLiner", true, false) != null:
 		return
+	var has_inner_panels := CarBadge.car_id_of(car) in ["noctra_azure", "kestrel_vanta"]
 	for mi: MeshInstance3D in _mesh_instances(lod0):
+		# These cars have inner panels. The extra back-face pass cut black slivers
+		# through Windmere's door crease and the lip over Lumessa's tail lamps.
+		if has_inner_panels and mi.name == "body":
+			continue
 		var shell: bool = false
 		for s: int in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
 			var m: Material = mi.get_active_material(s)

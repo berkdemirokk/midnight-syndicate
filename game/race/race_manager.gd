@@ -157,6 +157,29 @@ func start_countdown() -> void:
 	set_physics_process(true)
 
 
+## A rejoining car has already passed GO. Rebuild the local HUD clock and gate progress from the server's
+## accepted seat. Only the server can record an online finish or decide the order.
+func resume_online(xf: Transform3D, velocity: Vector3, distance: float, elapsed: float, lap_start: float = 0.0) -> bool:
+	if state != State.GRID or _track == null or _player == null or _racers.size() != 1 or _track.length <= 0.0:
+		return false
+	if not xf.is_finite() or not velocity.is_finite() or not is_finite(distance) or not is_finite(elapsed) or not is_finite(lap_start):
+		return false
+	if distance >= _track.length * total_laps or lap_start < 0.0 or elapsed < lap_start:
+		return false
+	player_car.reset_to(xf, false)
+	_player.progress = _track.get_progress(xf.origin)
+	_player.seg = _segment_of(_player.progress)
+	_player.distance = distance
+	_player.laps = floori(maxf(0.0, distance) / _track.length)
+	_player.gates = 0 if distance < 0.0 else _player.seg
+	set_physics_process(true)
+	_go()  # unfreezes the body and zeroes its velocity, so apply the accepted velocity afterwards
+	race_time = elapsed
+	_player.lap_start = lap_start
+	player_car.linear_velocity = velocity
+	return true
+
+
 func player_finished() -> bool:  ## true once the player's car has crossed the finish; the rest of the race may run on
 	return _finish_deadline >= 0.0
 

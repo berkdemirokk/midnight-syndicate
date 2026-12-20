@@ -15,6 +15,8 @@ const MSG_STATE: String = "state"
 const MSG_SNAP: String = "snap"
 const MSG_PEER_LEFT: String = "peer_left"
 const MSG_RESULTS: String = "results"
+const MSG_RESULTS_ACK: String = "results_ack"
+const MSG_HOST_CLOSED: String = "host_closed"
 const MSG_BYE: String = "bye"
 const MSG_PING: String = "ping"
 const MSG_PONG: String = "pong"
@@ -22,6 +24,8 @@ const MSG_ORDER: String = "order"
 const REJECT_CODE: String = "code"  ## reject key: wrong join code (the client shows its own TR/EN text)
 const REJECT_RATE: String = "rate"  ## reject key: too many hello attempts from this address
 const REJECT_VERSION: String = "version"  ## reject key: the two games speak different protocol versions
+const REJECT_CAR: String = "car"
+const REJECT_NAME: String = "name"
 
 
 ## Live order rows from the server, validated on the client: integer pid, place 1..MAX_PLAYERS, lap 0..laps and
@@ -55,7 +59,80 @@ static func check_hello(version: int, player_name: String) -> String:
 	var clean: String = player_name.strip_edges()
 	if clean.is_empty() or clean.length() > NetConfig.MAX_NAME_LEN:
 		return "name must be 1 to %d characters" % NetConfig.MAX_NAME_LEN
+	for i: int in clean.length():
+		var ch: int = clean.unicode_at(i)
+		if ch < 32 or (ch >= 127 and ch <= 159) or (ch >= 0x2028 and ch <= 0x202E) or (ch >= 0x2066 and ch <= 0x2069):
+			return "invalid character in name"
 	return ""
+
+
+## A server cannot send arbitrary scenes, local upgrades, mismatched cars or a partial starting grid.
+static func valid_start(d: Dictionary, my_pid: int, my_car_id: String, my_name: String) -> bool:
+	if not NetConfig.rules_usable(d.get("track"), d.get("laps")) or not d.get("stock") is bool or not d["stock"]:
+		return false
+	if not (d.get("grid") is Dictionary and d.get("cars") is Dictionary and d.get("names") is Dictionary):
+		return false
+	var grid: Dictionary = d["grid"]
+	var names: Dictionary = d["names"]
+	var cars: Dictionary = d["cars"]
+	if grid.size() < NetConfig.MIN_START_READY or grid.size() > NetConfig.MAX_PLAYERS or not grid.has(my_pid):
+		return false
+	if names.size() != grid.size() or cars.size() != grid.size() or not cars.get(my_pid) is String or not names.get(my_pid) is String:
+		return false
+	if cars[my_pid] != my_car_id or names[my_pid] != my_name:
+		return false
+	var used: Dictionary = {}
+	var drivers := NetLobby.new()
+	for pid: Variant in grid:
+		var slot: Variant = grid[pid]
+		if not pid is int or pid <= 0 or not slot is int or slot < 0 or slot >= grid.size() or used.has(slot):
+			return false
+		if not names.get(pid) is String or not cars.get(pid) is String or drivers.join(pid, names[pid], cars[pid]) != "":
+			return false
+		used[slot] = true
+	var returning: Variant = d.get("resume", false)
+	return returning is bool and d.get("countdown") is float and d["countdown"] == (0.0 if returning else NetConfig.COUNTDOWN_S)
+
+
+## Reliable results are one complete order, including dropouts. Never display a partial, duplicate or
+## non-finite score sheet, or accept a display name other than the one negotiated at the start.
+static func valid_results(rows: Variant, names: Dictionary) -> bool:
+	if not rows is Array or names.is_empty() or rows.size() != names.size() or rows.size() > NetConfig.MAX_PLAYERS:
+		return false
+	var seen: Dictionary = {}
+	var last_time := 0.0
+	var has_dnf := false
+	for row: Variant in rows:
+		if not row is Dictionary or not row.get("pid") is int or not row.get("position") is int:
+			return false
+		var pid: int = row["pid"]
+		if seen.has(pid) or not names.has(pid) or row["position"] != seen.size() + 1 or not row.get("name") is String or row["name"] != names[pid]:
+			return false
+		if not row.get("finished") is bool or not row.get("dnf") is bool or row["finished"] == row["dnf"]:
+			return false
+		if not row.get("time") is float or not is_finite(row["time"]):
+			return false
+		if row["finished"]:
+			if has_dnf or row["time"] < last_time:
+				return false
+			last_time = row["time"]
+		else:
+			if row["time"] != -1.0:
+				return false
+			has_dnf = true
+		seen[pid] = true
+	return true
+
+
+static func valid_resume(seat: Variant) -> bool:
+	if not seat is Dictionary or validate_state({}, seat, 0.0) != "" or seat["seq"] < 0:
+		return false
+	for key: String in ["distance", "elapsed", "lap_start", "nitro"]:
+		if not seat.get(key) is float or not is_finite(seat[key]):
+			return false
+	if not seat.get("gear") is int or seat["gear"] < 0 or seat["gear"] > 12 or seat["nitro"] < 0.0 or seat["nitro"] > 1.0:
+		return false
+	return seat["lap_start"] >= 0.0 and seat["lap_start"] <= seat["elapsed"]
 
 
 ## A new random join code from NetConfig.CODE_ALPHABET.
@@ -84,7 +161,7 @@ static func code_valid(code: String) -> bool:
 
 ## True when the given code (as typed by the client) is the host's code. Empty or malformed host codes match nothing.
 static func code_matches(expected: String, given: Variant) -> bool:
-	return code_valid(expected) and normalize_code(given) == expected
+	return given is String and code_valid(expected) and normalize_code(given) == expected
 
 
 static func vec_finite(v: Vector3) -> bool:

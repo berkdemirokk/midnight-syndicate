@@ -34,23 +34,28 @@ func _pass(sz: Vector2i, lang: String, sized_tag: bool) -> void:
 	MSTheme.safe_override = NOTCH_SAFE if notch else Vector4.ZERO
 	var saved_language: String = Settings.language
 	Settings.set_language(lang)
-	MSTheme.set_phone(true)
+	MSTheme.set_phone(not OS.get_cmdline_user_args().has("--desktop"))
 	cap.set_size(sz.x, sz.y)
 	GameState.open_profile(PROFILE)
 	GameState.reset_profile()
 	GameState.profile["cash"] = 250000
-	GameState.profile["rep"] = 1200
+	GameState.profile["rep"] = 4200
 	for c: String in CARS:
-		GameState.buy_car(c, 0)
+		if not GameState.has_car(c):
+			CarCatalog.buy(c)
 	GameState.select_car(CARS[0])
 	GameState.record_result("wharf_sprint", 66.4, 1)
 	GameState.record_result("neon_strip_circuit", 135.2, 3)
 	await cap.wait_frames(6)
 	var t: String = "_" + lang + ("_notch" if notch else "") + (("_%dx%d" % [sz.x, sz.y]) if sized_tag else "")
 
-	await cap.load_scene("res://ui/menus/main_menu.tscn")
+	var main := await cap.load_scene("res://ui/menus/main_menu.tscn") as MainMenu
 	await cap.wait_seconds(3.2)
 	await cap.shot("ui_main" + t)
+	main.open_profile()
+	await cap.wait_frames(SETTLE_FRAMES)
+	await cap.shot("ui_profile" + t)
+	main._close_profile()
 
 	var g: Variant = await cap.load_scene("res://ui/garage/garage.tscn")
 	await cap.wait_seconds(1.5)
@@ -59,6 +64,17 @@ func _pass(sz: Vector2i, lang: String, sized_tag: bool) -> void:
 	g.go_view("overview")
 	await cap.wait_seconds(1.6)
 	await cap.shot("ui_garage" + t)
+	var garage_hud := g.get_hud() as GarageHud
+	garage_hud.go_screen("collection")
+	await cap.wait_seconds(0.8)
+	await cap.shot("ui_collection" + t)
+	garage_hud._jump_to("kestrel_marten")
+	await cap.wait_seconds(1.2)
+	await cap.shot("ui_purchase" + t)
+	g.show_car(CARS[0])
+	garage_hud.go_screen("modify")
+	await cap.wait_seconds(0.8)
+	await cap.shot("ui_modify" + t)
 	for page: String in ["paint", "rims", "upgrades"]:
 		(g.get_hud() as GarageHud).set_active_page(page)
 		await cap.wait_seconds(0.8)
@@ -147,6 +163,7 @@ func _pass(sz: Vector2i, lang: String, sized_tag: bool) -> void:
 		if FileAccess.file_exists(p):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 	MSTheme.set_phone(false)
+	MSTheme.safe_override = Vector4.ZERO
 	Settings.set_language(saved_language)
 	MSTheme.safe_override = Vector4.ZERO
 

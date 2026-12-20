@@ -6,11 +6,9 @@ extends SceneTree
 ## A client given --invite=<internet invite> takes address, port and join code from it instead (NetInvite).
 ## (tools/net_smoke.py starts all three and checks the logs. No --fixed-fps: the server clock must be wall time.)
 ## Clients are real game processes: each drives a real ArcadeCar with the racing AI (AIDriver, RaceConfig.autopilot
-## style) on the development circuit and sends its car state at SNAP_HZ. The server validates, relays, and decides
+## style) on the server's circuit and sends its car state at SNAP_HZ. The server validates, relays, and decides
 ## laps, finish order and times. Prints "[smoke]" lines; exit code 0 when the results arrived.
 
-const CAR_SCENE: String = "res://vehicles/noctra_sable/noctra_sable.tscn"
-const SPEC_PATH: String = "res://vehicles/specs/noctra_sable.tres"
 const PAINT: Color = Color("#8E0F1E")
 const AUTOPILOT_SKILL: float = 0.97
 const CLIENT_TIMEOUT_S: float = 240.0
@@ -20,6 +18,7 @@ const PING_EVERY_S: float = 0.5
 var _session: NetSession
 var _role: String = "server"
 var _name: String = "Client"
+var _car_id: String = NetConfig.DEFAULT_CAR
 var _port: int = NetConfig.DEFAULT_PORT
 var _laps: int = 1
 var _code: String = ""  ## the join code: the server hosts it, the clients send it
@@ -44,6 +43,8 @@ func _initialize() -> void:
 			_role = a.trim_prefix("--role=")
 		elif a.begins_with("--name="):
 			_name = a.trim_prefix("--name=")
+		elif a.begins_with("--car="):
+			_car_id = a.trim_prefix("--car=")
 		elif a.begins_with("--port="):
 			_port = int(a.trim_prefix("--port="))
 		elif a.begins_with("--laps="):
@@ -73,7 +74,7 @@ func _initialize() -> void:
 			_port = int(d["port"])
 			_code = str(d["code"])
 			print("[smoke] %s joining by invite" % _name)
-		var err2: String = _session.connect_to_server(address, _port, _name, _code)
+		var err2: String = _session.connect_to_server(address, _port, _name, _code, _car_id)
 		if err2 != "":
 			print("[smoke] client failed: %s" % err2)
 			quit(2)
@@ -153,10 +154,18 @@ func _on_start(info: Dictionary) -> void:
 	if _track == null:
 		_track = DevTrack.build()
 	root.add_child(_track)
-	var spec: CarSpec = load(SPEC_PATH) as CarSpec
 	# A -s SceneTree compiles before autoloads exist. Load the visual factory after startup.
+	var catalog: Script = load("res://vehicles/car_catalog.gd")
 	var factory: Script = load("res://vehicles/car_factory.gd")
-	_car = factory.create(CAR_SCENE, spec, PAINT)
+	var selected: String = info["cars"][_session.my_pid]
+	var spec: CarSpec = load(catalog.spec_path(selected)) as CarSpec
+	_car = factory.create(catalog.scene_path(selected), spec, PAINT)
+	if bool(_car.get_meta("dev_car")) or selected != _car_id or not info["stock"]:
+		print("[smoke] model mismatch")
+		quit(1)
+		return
+	for pid: int in grid:
+		print("[smoke] stock car %s=%s" % [info["names"][pid], info["cars"][pid]])
 	root.add_child(_car)
 	_car.reset_to(_track.get_grid_transform(slot))
 	_car.set_frozen_for_grid(true)
