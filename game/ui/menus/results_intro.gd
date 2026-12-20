@@ -100,19 +100,7 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 	_over_race = over_race
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	# Clean backdrop (the board is hidden underneath): a dark radial gradient, a touch lighter behind the numbers.
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0.075, 0.085, 0.115))
-	grad.set_color(1, Color(0.008, 0.009, 0.013))
-	var tex := GradientTexture2D.new()
-	tex.gradient = grad
-	tex.fill = GradientTexture2D.FILL_RADIAL
-	tex.fill_from = Vector2(0.5, 0.45)
-	tex.fill_to = Vector2(1.05, 1.0)
-	tex.width = 1024  # 256 banded into rings on a 2556 px screen
-	tex.height = 512
 	var dim := TextureRect.new()
-	dim.texture = tex
 	dim.stretch_mode = TextureRect.STRETCH_SCALE
 	dim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	dim.modulate.a = DIM
@@ -128,6 +116,18 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 		shade_tex.width = 512
 		shade_tex.height = 4
 		dim.texture = shade_tex
+	else:
+		var grad := Gradient.new()
+		grad.set_color(0, Color(0.075, 0.085, 0.115))
+		grad.set_color(1, Color(0.008, 0.009, 0.013))
+		var tex := GradientTexture2D.new()
+		tex.gradient = grad
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.45)
+		tex.fill_to = Vector2(1.05, 1.0)
+		tex.width = 1024  # 256 banded into rings on a 2556 px screen
+		tex.height = 512
+		dim.texture = tex
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
@@ -212,12 +212,15 @@ func setup(place: int, place_suffix: String, subtitle: String, star_count: int, 
 
 func _label(parent: Node, kind: String, px: int, col: Color) -> Label:
 	var l := Label.new()
-	var outline: int = MSTheme.px(6.0) if _over_race else 0  # a clean backdrop needs no outline; the world behind the board does
 	l.add_theme_font_override("font", MSTheme.font(kind))
 	l.add_theme_font_size_override("font_size", MSTheme.font_px(MSTheme.px(float(px))))
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
-	l.add_theme_constant_override("outline_size", outline)
+	# A shadow reuses the glyph atlas. Outlines allocated a second atlas per size at the flag.
+	l.add_theme_constant_override("outline_size", 0)
+	if _over_race:
+		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", MSTheme.px(3.0))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

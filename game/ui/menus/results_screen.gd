@@ -22,7 +22,6 @@ const NEXT_INFO_PX: int = 17  ## the next-event line beside the lead button
 const GAP_HINT_S: float = 0.5  ## second place within this of the winner shows the gap next to the place
 const TOAST_S: float = 3.5  ## goal-complete toast: visible time before it fades
 const TOAST_PX: int = 22
-const TOAST_BONUS_PX: int = 30  ## the first-race bonus toast: the player's first reward, read at a glance
 const STAR_R: float = 32.0
 const STAR_STEP: float = 80.0
 const COUNT_UP_S: float = 1.1
@@ -580,7 +579,7 @@ func show_results(results: Array[Dictionary], rewards: Dictionary) -> void:
 	_sort_texts()
 	_cascade_rows()
 	# The whole payout counts up: race cash, the one-time first-race bonus and the goals and milestones this result completed
-	# (claimed here, before the count starts), then the wallet is named in one line.
+	# (normally paid with the result), then the wallet is named in one line.
 	var total_cash: int = int(rewards.get("cash", 0)) + int(rewards.get("first_bonus", 0)) + int(rewards.get("district_income", 0)) + _show_goal_toast(rewards)
 	_show_goal_line(rewards, total_cash)
 	_count_rewards(total_cash, int(rewards.get("rep", 0)))
@@ -753,6 +752,7 @@ func _play_intro(player_pos: int, rewards: Dictionary, total_cash: int) -> void:
 	if intro != null and is_instance_valid(intro):
 		intro.queue_free()
 	intro = null
+	_board.show()
 	_margin.modulate.a = 1.0
 	if MSTheme._still() or player_pos <= 0:  # no place, no reward sequence: a bust showed RACE COMPLETE and three empty stars
 		return
@@ -763,8 +763,9 @@ func _play_intro(player_pos: int, rewards: Dictionary, total_cash: int) -> void:
 	if tr_dot:
 		intro.place_label.text += "."
 	add_child(intro)
-	# The board and its buttons stay fully hidden during the sequence (lead 2026-12-08: the dimmed table read as clutter),
-	# then fade in as the second view while the columns slide in. Alpha only here: layout and the count-up run on underneath.
+	# Postpone painting the standings until the reveal. Alpha alone still builds all the glyph atlases.
+	if _over_race:
+		_board.hide()
 	if _fade_tw != null and _fade_tw.is_valid():
 		_fade_tw.kill()
 	_board.modulate.a = 0.0
@@ -775,6 +776,7 @@ func _play_intro(player_pos: int, rewards: Dictionary, total_cash: int) -> void:
 			_toast_tw.pause()
 	intro.finished.connect(func() -> void:
 		intro = null
+		_board.show()
 		if _toast != null:
 			_toast.show()
 			if _toast_tw != null and _toast_tw.is_valid():
@@ -851,7 +853,7 @@ func _show_goal_toast(rewards: Dictionary) -> int:
 		lines.append("   ·   ".join(bonuses))
 	var fresh: Variant = rewards.get("goals", [])
 	if fresh is Array and not (fresh as Array).is_empty():
-		var claim: Dictionary = GameState.claim_goals()
+		var claim: Dictionary = rewards["goal_claim"] if rewards.has("goal_claim") else GameState.claim_goals()
 		paid += int(claim["cash"])
 		var ids: Array = claim["ids"]
 		var money: String = RaceHUD.money(int(claim["cash"]))
@@ -859,8 +861,9 @@ func _show_goal_toast(rewards: Dictionary) -> int:
 			lines.append(I18n.t("goals.toast") % [I18n.t(GOALS.name_key(str(ids[0]))), money])
 		elif ids.size() > 1:
 			lines.append(I18n.t("goals.toast_many") % [ids.size(), money])
-	# Career milestones this result reached (DistrictCatalog.MILESTONES) are paid here, once, and named in the same toast.
-	var ms: Dictionary = GameState.claim_milestones() if rewards.has("cash") else {"ids": [], "cash": 0}  # no record (busted, How to play replay): nothing claimed
+	var ms: Dictionary = rewards.get("milestone_claim", {"ids": [], "cash": 0})
+	if rewards.has("cash") and not rewards.has("milestone_claim"):
+		ms = GameState.claim_milestones()
 	paid += int(ms["cash"])
 	var ms_ids: Array = ms["ids"]
 	if ms_ids.size() == 1:
@@ -872,14 +875,18 @@ func _show_goal_toast(rewards: Dictionary) -> int:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_theme_stylebox_override("panel", MSTheme.edged(Color(MSTheme.GRAPHITE_2.r, MSTheme.GRAPHITE_2.g, MSTheme.GRAPHITE_2.b, 0.96), MSTheme.GO))
-	var px: int = TOAST_BONUS_PX if int(rewards.get("first_bonus", 0)) > 0 else TOAST_PX
-	_toast_label = MSTheme.make_label("\n".join(lines), "bold", MSTheme.px(px), MSTheme.GO)
+	_toast_label = MSTheme.make_label("\n".join(lines), "bold", MSTheme.px(TOAST_PX), MSTheme.GO)
+	_toast_label.max_lines_visible = 2
 	panel.add_child(_toast_label)
 	_goal_box().add_child(panel)
 	_toast_panel = panel
 	_toast_tw = create_tween()
-	_toast_tw.tween_interval(TOAST_S)
+	# Share the slot with the next goal so a stack of bonuses never hides the payout.
+	for first: int in range(0, lines.size(), 2):
+		_toast_tw.tween_callback(_toast_label.set_lines_skipped.bind(first))
+		_toast_tw.tween_interval(TOAST_S if lines.size() <= 2 else 2.5)
 	_toast_tw.tween_property(panel, "modulate:a", 0.0, 0.5)
+	_toast_tw.tween_callback(panel.hide)
 	return paid
 
 
@@ -946,6 +953,9 @@ func _show_goal_line(rewards: Dictionary, total_cash: int) -> void:
 		Router.goto(GARAGE_SCENE, {"car": car_id}))
 	row.add_child(b)
 	_goal_box().add_child(panel)
+	if _toast_panel != null:
+		panel.hide()
+		_toast_tw.tween_callback(panel.show)
 	_goal_text = str(goal["text"])
 
 

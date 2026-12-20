@@ -409,6 +409,10 @@ func test_mirror_layers_results_and_retry() -> void:
 	var refl: PlanarReflection = scene.find_child(RaceScene.REFLECTION_NAME, true, false) as PlanarReflection
 	check(refl != null and refl.is_enabled() and absf(refl.max_distance_m - (cfg.reflection_max_distance_phone_m if GraphicsPreset.is_phone_profile() else cfg.reflection_max_distance_m)) < 0.01, "mirror missing, off or wrong distance")
 	check(scene.hud.visible, "HUD hidden during the race")
+	scene._on_thermal_load_changed(true)
+	check(refl != null and not refl.is_enabled(), "thermal pressure should cut the mirror immediately")
+	scene._on_thermal_load_changed(false)
+	check(refl != null and refl.is_enabled(), "a cool race may restore its mirror")
 	scene._set_results_up(true)
 	check(not scene.hud.visible, "HUD still visible behind the results")
 	check(refl != null and not refl.is_enabled(), "mirror still on behind the results")
@@ -483,6 +487,11 @@ func test_results_release_auto_throttle_then_retry_restores_driving() -> void:
 	scene.player.linear_velocity = Vector3.ZERO
 	await frames(4)
 	check(scene.player.input.throttle == 0.0 and scene.player.input.brake == 0.0, "a parked car must not engage reverse")
+	scene.player.linear_velocity = -scene.player.global_basis.z * 10.0
+	scene.player.is_grounded = true
+	scene._rest_finished_world()
+	check(scene.player.freeze and not scene.player.is_physics_processing() and not driver.is_physics_processing(), "a car still coasting at the deadline must stop simulating behind the board")
+	check(scene.player.linear_velocity.is_zero_approx() and scene.player.speed_kmh == 0.0, "parked car still drives motion effects")
 	scene.retry()
 	await frames(3)
 	driver = scene.player.get_node("PlayerDriver") as PlayerDriver
@@ -490,6 +499,7 @@ func test_results_release_auto_throttle_then_retry_restores_driving() -> void:
 	scene.player.set_frozen_for_grid(false)
 	await frames(2)
 	check(scene.player.input.throttle > 0.0, "the next race needs a live driver")
+	check(scene.player.linear_damp == 0.0 and scene.player.is_physics_processing(), "finish braking must not carry into a retry")
 	await cleanup([scene])
 
 

@@ -1,15 +1,14 @@
 class_name ThermalGuard
 extends Node
 
-## Thermal step-down (lane F; lead-accepted 2026-12-08, docs/release/THERMAL_STEPDOWN_PROPOSAL.md). Godot 4.7.2 has
-## no thermal API (no OS.get_thermal_state), so a sustained frame-rate drop stands in for heat. While a race runs
-## (after GO, not paused) it keeps the fps of each full second; when the median of the last WINDOW_S seconds is under
-## the target and dynamic resolution is at its floor, it decides one step down the ladder of the player's chosen tier:
-## Quality -> Balanced -> Performance -> 30 FPS cap. The step waits for a safe point (results, pause, next race load),
-## because a tier switch can compile shaders mid-race; only at the 30 FPS cap does it apply at once. Car paint
-## reflections are in the paint pass on every tier, so they never drop. Session only: the settings file keeps the
-## player's choice (Settings.chosen_preset_id); the next launch starts there again. Off: Settings.thermal_guard.
-
+## Native heat limits pacing and expensive passes immediately. Full preset switches wait for
+## a safe load. The race-only frame window is also the fallback on systems without a provider.
+const ThermalState: GDScript = preload("res://core/thermal_state.gd")
+const THERMAL_UNKNOWN: int = ThermalState.UNKNOWN
+const THERMAL_NOMINAL: int = ThermalState.NOMINAL
+const THERMAL_FAIR: int = ThermalState.FAIR
+const THERMAL_SERIOUS: int = ThermalState.SERIOUS
+const THERMAL_CRITICAL: int = ThermalState.CRITICAL
 const WINDOW_S: int = 20
 const COOLDOWN_MS: int = 60000
 const MIN_FPS_60: float = 52.0
@@ -18,131 +17,107 @@ const LAYER: int = 95
 const NOTICE_S: float = 4.0
 const NOTICE_PX: int = 22
 
-## iOS termal seviyeleri (ProcessInfo.thermalState): -1 UNKNOWN, 0 NOMINAL, 1 FAIR, 2 SERIOUS, 3 CRITICAL.
-## Engine.get_singleton("ThermalStateProvider") iOS native plugin'den geliyor; yoksa -1 dondurulur.
-const THERMAL_UNKNOWN: int = -1
-const THERMAL_NOMINAL: int = 0
-const THERMAL_FAIR: int = 1
-const THERMAL_SERIOUS: int = 2
-const THERMAL_CRITICAL: int = 3
-
-## Session state: static, lives until the app quits, never saved.
-static var step: int = 0  ## steps applied this session
-static var pending: bool = false  ## a step decided in a race, waiting for a safe point
+static var step: int = 0
+static var pending: bool = false
 static var cooldown_until_ms: int = 0
-static var _last_thermal_level: int = -1  ## son bildirilen termal seviye (histerezi için)
-static var _nominal_since_ms: int = 0  ## NOMINAL sürüyor süresi (histerezi çıkış için)
-## iOS native plugin'in Engine singleton'i olarak yuklu olup olmadigi. Plugin eksiginin UNKNOWN fallback
-## arkasında gizlenmesini engellemek icin kullanilir.
-static var thermal_plugin_available: bool = false
+static var _recovering: bool = false
+static var _last_thermal_level: int = THERMAL_UNKNOWN
+static var _nominal_since_ms: int = 0
+static var _fair_since_ms: int = 0
+static var thermal_plugin_available: bool:
+	get:
+		return ThermalState.plugin_available
 
 var _race: RaceManager = null
-var _secs: PackedFloat32Array = PackedFloat32Array()  ## fps of each full second while racing, newest last
-var _acc_s: float = 0.0
+var _secs := PackedFloat32Array()
+var _sample_start_us: int = -1
 var _acc_frames: int = 0
 
 
-## Starts watching a race. Each race starts a fresh window.
 func watch(race: RaceManager) -> void:
 	_race = race
-	_secs = PackedFloat32Array()
-	_acc_s = 0.0
-	_acc_frames = 0
+	_secs.clear()
+	_sample_start_us = -1
 
 
-## iOS native ProcessInfo.thermalState'i Engine singleton'i üzerinden okur.
-## Döndürür: -1 UNKNOWN, 0 NOMINAL, 1 FAIR, 2 SERIOUS, 3 CRITICAL.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_PAUSED:
+		_sample_start_us = -1
+
+
 static func _get_thermal_state() -> int:
-	if not Engine.has_singleton("ThermalStateProvider"):
-		thermal_plugin_available = false
-		return THERMAL_UNKNOWN
-	var native = Engine.get_singleton("ThermalStateProvider")
-	if native == null:
-		thermal_plugin_available = false
-		return THERMAL_UNKNOWN
-	thermal_plugin_available = true
-	return native.get_thermal_state()
+	return ThermalState.get_thermal_state()
 
 
-func _process(delta: float) -> void:
-	if _race == null or not is_instance_valid(_race) or _race.state != RaceManager.State.RACING or not Settings.thermal_guard:
+## Called once a second by Settings, including menus and when a slower preset is already pending.
+static func observe_native(level: int, now_ms: int) -> void:
+	if not Settings.thermal_guard:
 		return
-	if get_tree().paused:
+	if level != _last_thermal_level:
+		_last_thermal_level = level
+		_nominal_since_ms = now_ms if level == THERMAL_NOMINAL else 0
+		_fair_since_ms = now_ms if level == THERMAL_FAIR else 0
+		if _recovering:
+			_recovering = false
+			pending = false
+	if level >= THERMAL_SERIOUS:
+		if level > Settings.thermal_pressure:
+			Settings.set_thermal_pressure(level)
+			pending = step < ladder(Settings.chosen_preset_id(), Settings.chosen_fps_cap()).size()
+			cooldown_until_ms = now_ms + COOLDOWN_MS
 		return
-	_acc_s += delta
+	if level == THERMAL_FAIR:
+		if not Settings.thermal_load_reduced and now_ms - _fair_since_ms >= WINDOW_S * 1000:
+			Settings.set_thermal_pressure(level)
+		return
+	if level != THERMAL_NOMINAL or now_ms < cooldown_until_ms or now_ms - _nominal_since_ms < COOLDOWN_MS:
+		return
+	if Settings.thermal_pressure >= THERMAL_SERIOUS:
+		pending = false  # the queued hot tier is stale
+		Settings.set_thermal_pressure(THERMAL_FAIR)
+		cooldown_until_ms = now_ms + COOLDOWN_MS
+	elif step > 0 and not pending:
+		_recovering = true
+		pending = true
+	elif step == 0 and Settings.thermal_load_reduced:
+		Settings.set_thermal_pressure(THERMAL_NOMINAL)
+
+
+func _process(_delta: float) -> void:
+	if not Settings.thermal_guard or not Settings.race_active() or not is_instance_valid(_race) \
+			or _race.state != RaceManager.State.RACING or not _race.is_physics_processing() or _race.player_finished():
+		_sample_start_us = -1
+		return
+	_sample_frame(Time.get_ticks_usec())
+
+
+## Gameplay pace and finish slow motion scale delta. Only real elapsed time measures FPS.
+func _sample_frame(now_us: int) -> void:
+	if _sample_start_us < 0:
+		_sample_start_us = now_us
+		_acc_frames = 0
+		return
 	_acc_frames += 1
-	if _acc_s < 1.0:
+	var elapsed_us: int = now_us - _sample_start_us
+	if elapsed_us < 1000000:
 		return
-	_secs.append(float(_acc_frames) / _acc_s)
+	_secs.append(_acc_frames * 1000000.0 / elapsed_us)
 	if _secs.size() > WINDOW_S:
 		_secs.remove_at(0)
-	_acc_s = 0.0
+	_sample_start_us = now_us
 	_acc_frames = 0
-	if pending or step >= ladder(Settings.chosen_preset_id(), Settings.chosen_fps_cap()).size():
+	var cap: int = Settings.get_fps_cap()
+	if (pending and not _recovering) or not step_due(_secs, cap, Settings.dynamic_at_floor(), now_us / 1000, cooldown_until_ms):
 		return
-	## P0: iOS gercek termal durumu (ProcessInfo.thermalState via Engine singleton).
-	## NOMINAL: normal calisma, fps proxy aktif. FAIR: kontrollu izleme (cooldown daralir, surekli ise adim atilir).
-	## SERIOUS: kademeli yuk azaltma (bir basamak asilir). CRITICAL: agresif termal koruma (30 FPS cap'a indirilir).
-	## UNKNOWN: mevcut FPS-tabanli fallback. Histerezi ve cooldown ile surekli kalite degisimi engellenir.
-	var tstate: int = _get_thermal_state()
-	var now_ms: int = Time.get_ticks_msec()
-
-	if tstate == THERMAL_UNKNOWN:
-		# Plugin yok (iOS degil veya derleme hatasi): mevcut FPS-tabanli fallback.
-		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
-			return
-		pending = true
-		_secs = PackedFloat32Array()
-		if apply_now(Settings.get_fps_cap()):
-			safe_point(self)
-		return
-
-	if tstate == THERMAL_NOMINAL:
-		_nominal_since_ms = now_ms if _nominal_since_ms == 0 else _nominal_since_ms
-		# FPS proxy calismaya devam eder; termal basinc yok.
-		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
-			return
-		pending = true
-		_secs = PackedFloat32Array()
-		if apply_now(Settings.get_fps_cap()):
-			safe_point(self)
-		return
-
-	if tstate == THERMAL_FAIR:
-		_nominal_since_ms = 0
-		# Kontrollu izleme: cooldown'dan once adim at, ama sadece surekli FAIR oldugunda.
-		if _last_thermal_level != THERMAL_FAIR:
-			_last_thermal_level = THERMAL_FAIR
-			return  # ilk karede atlamaz, bir sonraki surede sureklilik icin bekler
-		if now_ms < cooldown_until_ms:
-			return
-		if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
-			return
-		pending = true
-		_secs = PackedFloat32Array()
-		if apply_now(Settings.get_fps_cap()):
-			safe_point(self)
-		return
-
-	if tstate >= THERMAL_SERIOUS:
-		_nominal_since_ms = 0
-		_last_thermal_level = tstate
-		if now_ms < cooldown_until_ms:
-			return
-		pending = true
-		_secs = PackedFloat32Array()
-		# CRITICAL'ta 30 FPS cap'a forzla: apply_now zaten cap <= 30 ise true dondurur.
-		if apply_now(Settings.get_fps_cap()):
-			safe_point(self)
-		return
-
-	## UNKNOWN (plugin yok veya iOS degil): mevcut FPS-tabanli fallback.
-	_nominal_since_ms = 0
-	if not step_due(_secs, Settings.get_fps_cap(), Settings.dynamic_at_floor(), now_ms, cooldown_until_ms):
+	if _recovering:
+		_recovering = false
+		pending = false
+		cooldown_until_ms = now_us / 1000 + COOLDOWN_MS
+	if step >= ladder(Settings.chosen_preset_id(), Settings.chosen_fps_cap()).size():
 		return
 	pending = true
-	_secs = PackedFloat32Array()
-	if apply_now(Settings.get_fps_cap()):
+	_secs.clear()
+	if apply_now(cap):
 		safe_point(self)
 
 
@@ -171,9 +146,9 @@ static func target_fps(cap: int) -> float:
 	return MIN_FPS_30 if cap <= 30 else MIN_FPS_60
 
 
-## Lead's exception: already at the 30 FPS cap and still under 27, a mid-race hitch costs less than waiting.
-static func apply_now(cap: int) -> bool:
-	return cap <= 30
+## A serious native reading bypasses the 60 FPS wait. The FPS fallback alone keeps the 30-cap exception.
+static func apply_now(cap: int, level: int = THERMAL_UNKNOWN) -> bool:
+	return cap <= 30 or level >= THERMAL_SERIOUS
 
 
 static func median(v: PackedFloat32Array) -> float:
@@ -185,21 +160,34 @@ static func median(v: PackedFloat32Array) -> float:
 	return s[n / 2] if n % 2 == 1 else 0.5 * (s[n / 2 - 1] + s[n / 2])
 
 
-## Applies a pending step. Called at safe points: the results screen, the pause menu, the next race load. Returns true
-## when a step was applied; the first one of the session shows a short notice (host: a node in the tree, or null).
+## A full tier change can recreate render targets. Never call from the finish transition.
 static func safe_point(host: Node) -> bool:
+	if _recovering and thermal_plugin_available:
+		observe_native(_get_thermal_state(), Time.get_ticks_msec())
 	if not pending:
 		return false
 	pending = false
 	var lad: Array[Dictionary] = ladder(Settings.chosen_preset_id(), Settings.chosen_fps_cap())
-	if step >= lad.size() or not Settings.thermal_guard:
+	var restoring: bool = _recovering
+	_recovering = false
+	if not Settings.thermal_guard or (step >= lad.size() and not restoring):
 		return false
-	var to: Dictionary = lad[step]
+	if restoring:
+		step -= 1
+	elif Settings.thermal_pressure == THERMAL_CRITICAL:
+		step = lad.size()
+	else:
+		step += 1
+	if step == 0:
+		Settings._drop_thermal_hold()
+		Settings.changed.emit(Settings.SECTION_GRAPHICS)
+		cooldown_until_ms = Time.get_ticks_msec() + COOLDOWN_MS
+		return true
+	var to: Dictionary = lad[step - 1]
 	var cap_step: bool = str(to["preset"]) == Settings.get_preset_id()  ## same tier, so this step is the 30 FPS cap
 	Settings.apply_thermal(str(to["preset"]), int(to["fps"]))
-	step += 1
 	cooldown_until_ms = Time.get_ticks_msec() + COOLDOWN_MS
-	if step == 1 and host != null and host.is_inside_tree():
+	if not restoring and (step == 1 or Settings.thermal_pressure == THERMAL_CRITICAL) and host != null and host.is_inside_tree():
 		show_notice(host, notice_text(str(to["preset"]), cap_step))
 	return true
 
@@ -208,9 +196,11 @@ static func safe_point(host: Node) -> bool:
 static func reset_session() -> void:
 	step = 0
 	pending = false
+	_recovering = false
 	cooldown_until_ms = 0
-	_last_thermal_level = -1
+	_last_thermal_level = THERMAL_UNKNOWN
 	_nominal_since_ms = 0
+	_fair_since_ms = 0
 
 
 static func notice_text(preset_id: String, cap_step: bool) -> String:

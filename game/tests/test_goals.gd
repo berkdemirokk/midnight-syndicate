@@ -96,6 +96,23 @@ func test_first_win_podium_and_claim() -> void:
 	_wipe(_path("claim"))
 
 
+func test_live_finish_commits_all_rewards_once() -> void:
+	var gs: Node = _fresh("finish")
+	var changes := [0]
+	gs.profile_changed.connect(func() -> void: changes[0] += 1)
+	var before: int = gs.get_cash()
+	var win: Dictionary = gs.record_result("wharf_sprint", 60.0, 1, -1.0, false, true)
+	var expected: int = before + int(win["cash"]) + int(win.get("first_bonus", 0))
+	expected += int(win["goal_claim"]["cash"]) + int(win["milestone_claim"]["cash"])
+	check(changes[0] == 1, "race, goals and milestones must commit together")
+	check(win["goal_claim"]["cash"] > 0 and win["milestone_claim"]["cash"] > 0, "the first win should exercise both claims")
+	gs.open_profile(_path("finish"))
+	check(gs.get_cash() == expected, "the saved wallet includes the displayed payout")
+	check(gs.claim_goals()["cash"] == 0 and gs.claim_milestones()["cash"] == 0, "reload cannot pay again")
+	gs.free()
+	_wipe(_path("finish"))
+
+
 func test_progress_kinds() -> void:
 	var gs: Node = _fresh("kinds")
 	gs.add_cash(500000)
@@ -352,6 +369,12 @@ func test_results_toast_for_completed_goal() -> void:
 	var text: String = screen.get_toast_text()
 	check(text.contains(I18n.t("goal.first_win.name")) or text.contains("2"), "the toast names the goal or counts them, got '%s'" % text)
 	check(GameState.get_cash() > cash_before and GameState.goals_unclaimed().is_empty(), "the toast claims the goal cash")
+	check(screen._toast_label.max_lines_visible == 2, "bonus lines must share the slot below the wallet")
+	if not screen.get_goal_text().is_empty():
+		var next_goal := screen._toast.get_child(-1) as Control
+		check(not next_goal.visible, "the next car must not push rewards over the wallet")
+		screen._toast_tw.custom_step(10.0)
+		check(next_goal.visible and not screen._toast_panel.visible, "the next car appears after bonuses")
 	var none: Array[Dictionary] = []
 	var balance := GameState.get_cash()
 	screen.show_results(rows, {"cash": 0, "daily_bonus": 500, "weekly_bonus": 2000})

@@ -763,6 +763,21 @@ func test_finish_orbit_keeps_the_lens_on_the_open_side_of_a_low_rail() -> void:
 	await _finish()
 
 
+func test_finish_orbit_avoids_a_rail_after_coasting() -> void:
+	_rig(true)
+	await _settle()
+	_driver.enabled = false
+	_cam.h_offset = RaceScene.FINISH_SHIFT_M
+	_cam.start_finish_orbit()
+	_sync_camera()
+	var side := signf(_cam.global_position.x - _car.global_position.x)
+	_add_box(Vector3(side * 3.0, 0.8, 0.0), Vector3(0.4, 1.6, 60.0)).collision_layer = TrackGuard.GUARD_LAYER
+	await frames(4)
+	_sync_camera()
+	check((_cam.global_position.x - _car.global_position.x) * side < 0.0, "a new guard must not split the camera from the car")
+	await _finish()
+
+
 func test_finish_orbit_sees_low_rival_bodies_in_front_of_the_car() -> void:
 	_rig(true)
 	_add_box(Vector3(-2.0, 0.8, 0.0), Vector3(0.4, 1.6, 60.0)).collision_layer = TrackGuard.GUARD_LAYER

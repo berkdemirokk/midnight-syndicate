@@ -203,6 +203,7 @@ func _ready() -> void:
 	Settings.attach_viewport(get_viewport())
 	_apply_mesh_lod()
 	Settings.changed.connect(_on_settings_changed)
+	Settings.thermal_load_changed.connect(_on_thermal_load_changed)
 	_thermal = ThermalGuard.new()
 	_thermal.name = "ThermalGuard"
 	add_child(_thermal)
@@ -320,7 +321,7 @@ func _process(delta: float) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null and (cam.cull_mask & CarLod.MIRROR_LAYER_BIT) != 0:
 		cam.cull_mask &= ~CarLod.MIRROR_LAYER_BIT
-	if race == null or _building:
+	if race == null or _building or _results_up:
 		return
 	if hud != null:
 		hud.set_slipstream(_slip.fill if is_instance_valid(_slip) else 0.0)
@@ -330,7 +331,7 @@ func _process(delta: float) -> void:
 		var racing: bool = race.state == RaceManager.State.RACING and not get_tree().paused
 		_set_road_streak(move_toward(_road_streak, road_streak_for(player.speed_kmh, player.nitro_active) if racing else 0.0, delta * 2.0))
 	if player != null and Engine.get_process_frames() % 20 == 0:
-		WheelSpray.update_nearest(cars, player)
+		WheelSpray.update_nearest(cars, player, 0 if Settings.thermal_load_reduced else 2)
 	if _warm_pending_key != "" and not RaceWarmup.last_stats.is_empty():
 		_warmed_key = _warm_pending_key  ## the warm-up ran to its end (an aborted one leaves last_stats empty)
 		_warm_pending_key = ""
@@ -532,9 +533,7 @@ func retry() -> void:
 ## the next race, and the next race may be on another track. Without this the last track's materials, trees and their
 ## textures stayed resident (about 100 MB of texture memory on the desktop), and the menus and the next load sat on top of them.
 ## Not called by retry(): the same race builds again from these caches.
-## Cache temizleme son yarıştan: idempotent, sonuç ekranı sırasında da güvenli (sadece kaynak cache'leri,
-## viewport/MSAA değişikliği yok). Trace/özgün mesh, desen ve materials hala canlı node'lar tarafından referans
-## tutuluyor, bu yüzden GPU belleği doğrudan serbest kalmaz; yalnızca yeniden yükleme yolu kapatılır.
+## The results camera and replay still render this world. Keep material owners until _release_when_freed.
 static func release_race_caches() -> void:
 	MaterialLibrary.clear_cache()
 	Greenery.clear_cache()
@@ -546,8 +545,7 @@ static func release_race_caches() -> void:
 	release_preloaded_track()
 	release_track_caches_for("")
 
-## Tam temizleme: race scene'den ayrılırken (menü/garaj). Cache'leri temizler ve root viewport'un
-## çok örnekleme arabelleklerini (~100 MB, 2556x1179, 2x MSAA) iki karelik beklemeyle serbest bırakır.
+
 static func release_after_race() -> void:
 	release_race_caches()
 	var tree: SceneTree = Engine.get_main_loop() as SceneTree
@@ -612,9 +610,9 @@ func _build_chrome() -> void:
 	pause_menu.reset_requested.connect(reset_player)
 	pause_menu.set_keeps_running(config_used.net_hold_grid)
 	pause_menu.visibility_changed.connect(func() -> void:
+		Settings.set_race_active(not pause_menu.visible and not _results_up and is_inside_tree())
 		if pause_menu.visible:
-			_set_road_streak(0.0)
-			ThermalGuard.safe_point(self))  # pause is a safe point for a pending thermal step
+			_set_road_streak(0.0))
 	results_screen = (load(RESULTS_SCENE) as PackedScene).instantiate() as ResultsScreen
 	_overlay.add_child(results_screen)
 	results_screen.visible = false
@@ -633,6 +631,8 @@ func _build_chrome() -> void:
 
 func _build_race() -> void:
 	_building = true
+	set_physics_process(true)
+	Settings.set_race_active(true)
 	ThermalGuard.safe_point(self)  # the next race load is a safe point: the world below is built on the stepped tier
 	_grid_t = 0.0
 	_last_s = -1.0
@@ -1558,7 +1558,14 @@ func _apply_reflection() -> void:
 	_reflection.max_distance_m = config_used.reflection_max_distance_phone_m if GraphicsPreset.is_phone_profile() else config_used.reflection_max_distance_m
 	_reflection.mesh_lod_threshold = config_used.reflection_mesh_lod_threshold_high
 	_reflection.every_second_frame = true
-	_reflection.set_enabled(not _results_up)
+	_on_thermal_load_changed(Settings.thermal_load_reduced)
+
+
+func _on_thermal_load_changed(reduced: bool) -> void:
+	if is_instance_valid(_reflection):
+		_reflection.set_enabled(not _results_up and not reduced)
+	if not _results_up and is_instance_valid(player):
+		WheelSpray.update_nearest(cars, player, 0 if reduced else 2)
 
 
 ## The night street picture (street_pano_<track>_night.jpg when the district has one).
@@ -1637,6 +1644,7 @@ func _apply_mesh_lod() -> void:
 
 
 func _exit_tree() -> void:
+	Settings.set_race_active(false)
 	_set_road_streak(0.0)  # the menus draw the same shared asphalt
 	release_preloaded_track()
 	# Wheel batches pin source meshes by instance ID. A fresh grid gets new IDs,
@@ -1813,6 +1821,7 @@ func _on_pursuit_busted() -> void:
 func _show_busted() -> void:
 	if not _pursuit_busted:
 		return  ## retried or left before the banner ended
+	FlightLog.finish_step("finish")
 	last_results.clear()
 	results_screen.set_replay_enabled(false)
 	results_screen.show_results([], {})
@@ -1836,18 +1845,16 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 		return  ## online: NetRaceGlue shows the server results instead
 	if _pursuit_busted:
 		return  ## busted: the result screen is already up with no reward
+	FlightLog.finish_step("finish")
 	last_results = results
 	MusicPlayer.get_instance().duck(-10.0, 0.15)
 	get_tree().create_timer(2.5).timeout.connect(func() -> void: MusicPlayer.get_instance().unduck(1.0))
-	for car: ArcadeCar in cars:
-		var ca: CarAudio = car.get_node_or_null("CarAudio") as CarAudio
-		if ca != null and not ca.is_player:
-			ca.set_enabled(false)  # rivals fall silent behind the results; the player car idles on
 	var rewards: Dictionary = {}
 	for r: Dictionary in results:
 		if bool(r.get("is_player", false)) and not config_used.tutorial and config_used.event_id != RaceConfig.STORE_DRIVE_ID:
 			var completed := race.player_finished() if config_used.mode == RaceConfig.MODE_RACE else int(r.get("out_lap", 0)) == 0
-			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)), completed and not config_used.autopilot)
+			rewards = GameState.record_result(config_used.event_id, float(r.get("total_time", 0.0)), int(r.get("position", 0)), float(r.get("score", -1.0)), completed and not config_used.autopilot, true)
+			break
 	rewards["mode"] = config_used.mode  # the results screen labels the mode and shows the drift score
 	for r: Dictionary in results:
 		if _car_paint.has(r.get("car")):
@@ -1860,8 +1867,7 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 	if camera != null:
 		camera.h_offset = FINISH_SHIFT_M
 		camera.start_finish_orbit()  # include the results panel offset in the clearance test
-	if recorder != null:
-		recorder.stop()
+		FlightLog.finish_step("orbit")
 	results_screen.set_replay_enabled(recorder != null and recorder.has_data())
 	if config_used.event_id == RaceConfig.STORE_DRIVE_ID:
 		results_screen.show_drive(player.spec.display_name, race.race_time)
@@ -1869,16 +1875,13 @@ func _on_race_finished(results: Array[Dictionary]) -> void:
 		results_screen.show_results(results, rewards)
 	results_screen.visible = true
 	_set_results_up(true)
-	ThermalGuard.safe_point(self)  # results screen: safe point for a pending thermal step
-	# P0: iPhone race end crash (memory peak). Sonuç ekranı açıldığında race kaynak cache'lerini serbest bırak:
-	# track/car/traffic materyal, desen ve wheel batch cache'leri. Viewport/MSAA değişmez (bunun için
-	# release_after_race() menüye çıkışta çağrılır), bu yüzden sonuç ekranının render'i bozulmaz. Idempotent.
-	RaceScene.release_race_caches()
 
 
 ## Results up: no mirror pass and no race HUD behind the panel. The replay and a retry bring both back.
 func _set_results_up(on: bool) -> void:
 	_results_up = on
+	Settings.set_race_active(not on)
+	set_physics_process(not on)
 	if not config_used.net_hold_grid and not config_used.autopilot:
 		if on:
 			var driver := player.get_node_or_null("PlayerDriver") as PlayerDriver
@@ -1889,13 +1892,54 @@ func _set_results_up(on: bool) -> void:
 	hud.visible = not on and replay == null
 	if _touch != null and replay == null:  # the pads are a nested CanvasLayer, so hud.visible does not reach them; covers the bust path too
 		(_touch as TouchControls).set_race_over(on)
-	if _reflection != null:
-		_reflection.set_enabled(not on)
-	# P0: stop per-frame work that serves no purpose while the results panel is up.
+	_on_thermal_load_changed(Settings.thermal_load_reduced)
+	for car: ArcadeCar in cars:
+		var ca := car.get_node_or_null("CarAudio") as CarAudio
+		if ca != null and not ca.is_player:
+			ca.set_enabled(not on)
+		if on:
+			# The results orbit follows the car. Coast to rest before it leaves the finish straight.
+			car.linear_damp = 1.6
+			var spray := car.get_node_or_null(WheelSpray.NODE_NAME) as WheelSpray
+			if spray != null:
+				spray.set_active(false)
 	if on:
+		if recorder != null:
+			recorder.stop()
 		_set_road_streak(0.0)
 		if _post_fx != null and player != null:
-			_post_fx.set_speed(0.0, false)  # nitro/post-processing speed effect off
+			_post_fx.set_speed(0.0, false)
+		# Let brakes settle first. Binding the delay to this world cancels it on retry.
+		_world.create_tween().tween_interval(3.0).finished.connect(_rest_finished_world)
+		FlightLog.finish_step("results")
+
+
+func _rest_finished_world(attempt: int = 0) -> void:
+	if not _results_up:
+		return
+	for id: String in ["Traffic", "PursuitMode", "NearMiss", "Slipstream", "Knockdown"]:
+		var system := _world.get_node_or_null(id)
+		if system != null:
+			system.set_physics_process(false)
+	var settling := false
+	for car: ArcadeCar in cars:
+		if not car.is_physics_processing():
+			continue
+		if not car.is_grounded:
+			settling = true
+			continue
+		car.set_frozen_for_grid(true)
+		car.input.clear()
+		car.speed_kmh = 0.0
+		car.forward_speed = 0.0
+		car.rpm_norm = 0.0
+		car.nitro_active = false
+		car.set_physics_process(false)
+		for driver: Node in car.get_children():
+			if driver is AIDriver or driver is PlayerDriver:
+				driver.set_physics_process(false)
+	if settling and attempt < 6:
+		_world.create_tween().tween_interval(0.5).finished.connect(_rest_finished_world.bind(attempt + 1))
 
 
 func _on_wrong_way(is_wrong: bool) -> void:

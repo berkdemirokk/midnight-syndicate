@@ -55,3 +55,12 @@ func test_corrupt_or_missing_file_starts_empty() -> void:
 		var d: Dictionary = FL.parse(bad)
 		check(d["session"].is_empty() and (d["races"] as Array).is_empty() and (d["abnormal"] as Array).is_empty(), "empty log for: " + bad)
 	check(FL.report_text(FL.parse("garbage")).begins_with("FLIGHT LOG"), "report of an empty log still works")
+
+
+func test_abnormal_end_retains_finish_checkpoint_and_memory() -> void:
+	var finish := {"last": "saved", "save_ms": 3.25, "samples": [{"process_mb": 890, "thermal": 2}]}
+	var prev := {"state": "foreground", "finish": finish}
+	var d: Dictionary = FL.begin_session(FL.parse(JSON.stringify({"session": prev})))
+	var report: String = FL.report_text(d)
+	check(report.contains("saved") and report.contains("3.25"), "last completed finish action and save duration")
+	check(report.contains("890") and report.contains("thermal"), "memory and heat survive relaunch")

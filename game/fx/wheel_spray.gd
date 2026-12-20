@@ -65,7 +65,7 @@ func _ready() -> void:
 		add_child(e)
 	Settings.changed.connect(_on_settings_changed)
 	_apply_settings()
-	set_process(car != null)  ## not under an ArcadeCar: no spray, nothing to follow
+	set_process(car != null and _active)
 
 
 func _exit_tree() -> void:
@@ -118,7 +118,13 @@ func set_wetness(w: float) -> void:
 
 
 func set_active(on: bool) -> void:
+	if _active == on:
+		return
 	_active = on
+	set_process(on and car != null)
+	if not on and _mist != null:
+		_mist.emitting = false
+		_streaks.emitting = false
 
 
 func is_active() -> bool:

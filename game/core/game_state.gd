@@ -347,13 +347,13 @@ func _pay_race_goals(out: Dictionary, day: int) -> void:
 ## score: the drift score of a drift event (score events take their stars from it); -1 for every other event.
 ## Returns an empty dictionary for a bad event id, time or position.
 ## career_finish is true only for a player completion in RaceScene, never a simulated record.
-func record_result(event_id: String, time_s: float, position: int, score: float = -1.0, career_finish: bool = false) -> Dictionary:
+func record_result(event_id: String, time_s: float, position: int, score: float = -1.0, career_finish: bool = false, collect_rewards: bool = false) -> Dictionary:
 	# Written as a positive test so NaN (every comparison false) and infinity are rejected too.
 	if event_id.is_empty() or not (time_s > 0.0 and time_s <= MAX_TIME_S) or position < 1:
 		push_warning("GameState: bad result for event '%s'" % event_id)
 		return {}
 	if event_id == FREE_RACE.EVENT_ID:
-		return _record_free(position)
+		return _commit_result(_record_free(position), collect_rewards)
 	var mult: float = EventCatalog.reward_multiplier(event_id)
 	var stars: int = EventCatalog.stars_for(event_id, time_s, position, score)
 	# A solo time trial or drift session always finishes in position 1. Pay by achieved star tier instead,
@@ -441,10 +441,19 @@ func record_result(event_id: String, time_s: float, position: int, score: float 
 		out["first_car"] = get_selected_car()
 	if career_finish and not EventCatalog.find(event_id).is_empty():
 		_pay_race_goals(out, _local_day())
+	return _commit_result(out, collect_rewards)
+
+
+## A live finish pays the same claims as the results panel, in one verified profile write.
+func _commit_result(out: Dictionary, collect_rewards: bool) -> Dictionary:
 	var fresh: Array[String] = _goals_update()
-	_commit()
 	if not fresh.is_empty():
-		out["goals"] = fresh  # goals this result completed: the results screen claims them and shows the toast
+		out["goals"] = fresh
+		if collect_rewards:
+			out["goal_claim"] = _pay_goals()
+	if collect_rewards:
+		out["milestone_claim"] = _pay_milestones()
+	_commit()
 	return out
 
 
@@ -470,12 +479,7 @@ func _record_free(position: int) -> Dictionary:
 		flags["reverse"] = true
 	if position == 1 and str(ctx.get("tod", "")) == "night" and str(ctx.get("weather", "")) != "dry":  # night rains unless forced dry
 		flags["night_rain_win"] = true
-	var fresh: Array[String] = _goals_update()
-	_commit()
-	var out: Dictionary = {"cash": cash_reward, "rep": 0, "stars": 0, "new_best": false, "free": true}
-	if not fresh.is_empty():
-		out["goals"] = fresh
-	return out
+	return {"cash": cash_reward, "rep": 0, "stars": 0, "new_best": false, "free": true}
 
 
 # --- goals --------------------------------------------------------------------
@@ -505,6 +509,13 @@ func goals_unclaimed() -> Array[String]:
 
 ## Pays every done and unclaimed goal. Returns {"ids": Array[String], "cash": int}; nothing is saved when none is due.
 func claim_goals() -> Dictionary:
+	var claim := _pay_goals()
+	if not claim["ids"].is_empty():
+		_commit()
+	return claim
+
+
+func _pay_goals() -> Dictionary:
 	var ids: Array[String] = goals_unclaimed()
 	var total: int = 0
 	for id: String in ids:
@@ -512,7 +523,6 @@ func claim_goals() -> Dictionary:
 		((profile["goals"] as Dictionary)["claimed"] as Array).append(id)
 	if not ids.is_empty():
 		profile["cash"] = mini(get_cash() + total, MAX_CASH)
-		_commit()
 	return {"ids": ids, "cash": total}
 
 
@@ -641,6 +651,13 @@ func owns_district(id: int) -> bool:
 ## Returns {"ids": Array[String], "cash": int}; nothing is saved when none is due. The results screen and the city map
 ## call it, so the player sees the payment; a save from before milestone rewards is paid at its first claim.
 func claim_milestones() -> Dictionary:
+	var claim := _pay_milestones()
+	if not claim["ids"].is_empty():
+		_commit()
+	return claim
+
+
+func _pay_milestones() -> Dictionary:
 	var ids: Array[String] = DistrictCatalog.milestones_due(profile)
 	var total: int = 0
 	for id: String in ids:
@@ -648,7 +665,6 @@ func claim_milestones() -> Dictionary:
 		(profile["milestones_paid"] as Array).append(id)
 	if not ids.is_empty():
 		profile["cash"] = mini(get_cash() + total, MAX_CASH)
-		_commit()
 	return {"ids": ids, "cash": total}
 
 
@@ -747,7 +763,10 @@ func _commit() -> void:
 		_announced_cash = cash
 		cash_changed.emit(cash)
 	profile_changed.emit()
-	if not save_profile():
+	var started_us := Time.get_ticks_usec()
+	var saved := save_profile()
+	FlightLog.profile_saved(Time.get_ticks_usec() - started_us, saved)
+	if not saved:
 		push_warning("GameState: commit not saved to %s (progress is kept in memory only)" % save_path)
 		save_failed.emit()
 		_show_save_notice()

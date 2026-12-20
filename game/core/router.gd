@@ -3,6 +3,7 @@ extends Node
 ## so goto() never waits on a tween there.
 
 signal scene_changed(path: String)
+signal scene_changing
 
 @export_range(0.0, 2.0, 0.01) var fade_seconds: float = 0.12
 
@@ -138,6 +139,7 @@ func goto(scene_path: String, params: Dictionary = {}) -> void:
 		push_warning("Router: busy, ignoring goto " + scene_path)
 		return
 	_busy = true
+	scene_changing.emit()
 	_params = params.duplicate()
 	# One loading picture from the menu to the grid: plain black in front of the loading screen, and no fade behind it, because
 	# the race scene opens on the same picture (RaceWarmup).

@@ -11,6 +11,7 @@ const KEEP_RACES: int = 8
 const KEEP_SCREENS: int = 12
 const SAMPLE_RACE_MS: int = 5000
 const SAMPLE_MENU_MS: int = 30000
+const FINISH_WINDOW_MS: int = 5000
 const SLOW_MS: float = 20.0
 const HITCH_MS: float = 50.0
 const MB: float = 1048576.0
@@ -34,6 +35,13 @@ var _load_t0: int = -1
 var _go: bool = false
 var _pipe_at_go: int = 0
 var _pipe_base: int = 0
+var _prev_us: int = 0
+var _window_peak_ms: float = 0.0
+var _window_start: int = 0
+var _before: Array = []
+var _finish: Dictionary = {}
+var _finish_us: int = 0
+var _results_ms: int = -1
 
 
 func _ready() -> void:
@@ -51,6 +59,7 @@ func _ready() -> void:
 		"screen": "", "rs": 1.0, "mem_warn": 0, "pipe": 0,
 	}
 	_pipe_base = _pipelines()
+	Router.scene_changing.connect(func() -> void: _nav_start_ms = Time.get_ticks_msec())
 	Router.scene_changed.connect(_on_scene_changed)
 	_write(false)
 	await RenderingServer.frame_post_draw
@@ -62,7 +71,6 @@ func _notification(what: int) -> void:
 	if not _active:
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED:
-		_finish_race()
 		_session["state"] = "background"
 		_write(true)  # synchronous: the system may freeze the process right after
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
@@ -77,16 +85,18 @@ func _notification(what: int) -> void:
 		_session["mem_warn"] = _mem_warnings
 
 
-func _process(delta: float) -> void:
-	var now: int = Time.get_ticks_msec()
-	if _nav_start_ms < 0 and Router._busy:
-		_nav_start_ms = now
-	var ms: float = delta * 1000.0
+func _process(_delta: float) -> void:
+	var us := Time.get_ticks_usec()
+	var now: int = us / 1000
+	# Slow motion and the offline driving pace scale delta, but never wall time.
+	var ms: float = (us - _prev_us) / 1000.0
+	_prev_us = us
 	if _skip_frame:
 		_skip_frame = false
 	else:
 		_max_frame_ms = maxf(_max_frame_ms, ms)
-		if not _race.is_empty() and _go and not get_tree().paused:
+		_window_peak_ms = maxf(_window_peak_ms, ms)
+		if not _race.is_empty() and _go and _finish.is_empty() and not get_tree().paused:
 			_race["frames"] += 1
 			_race["sum_ms"] += ms
 			_race["slow"] += 1 if ms > SLOW_MS else 0
@@ -94,6 +104,14 @@ func _process(delta: float) -> void:
 			_race["max_ms"] = maxf(_race["max_ms"], ms)
 	if _rs != null and is_instance_valid(_rs):
 		_hook_race()
+	if _results_ms >= 0 and (now - _window_start >= 1000 or now - _results_ms >= FINISH_WINDOW_MS):
+		_finish["samples"].append(_window_sample(now))
+		if now - _results_ms >= FINISH_WINDOW_MS:
+			_results_ms = -1
+			_finish["last"] = "results+5s"
+		_write(false)
+	elif _go and _finish.is_empty() and not get_tree().paused and now - _window_start >= 1000:
+		_before = trim(_before, _window_sample(now), 5)
 	if _dirty and (_task < 0 or WorkerThreadPool.is_task_completed(_task)):
 		_write(false)  # a write skipped because the last one was still running
 	var every: int = SAMPLE_RACE_MS if not _race.is_empty() else SAMPLE_MENU_MS
@@ -101,6 +119,56 @@ func _process(delta: float) -> void:
 		_last_sample_ms = now
 		_sample()
 		_write(false)
+
+
+## One small sample per second. Unavailable process and GPU counters are distinct from free memory.
+func _window_sample(now: int) -> Dictionary:
+	var footprint: int = -1
+	if Engine.has_singleton("ThermalStateProvider"):
+		var provider := Engine.get_singleton("ThermalStateProvider")
+		if provider != null and provider.has_method("get_process_memory_bytes"):
+			footprint = provider.call("get_process_memory_bytes")
+	var video := Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+	var sample := {"ms": now, "frame_max_ms": snappedf(_window_peak_ms, 0.1),
+		"process_ms": snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01),
+		"static_mb": roundi(OS.get_static_memory_usage() / MB), "process_mb": roundi(footprint / MB) if footprint > 0 else -1,
+		"video_mb": roundi(video / MB) if video > 0 else -1, "objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), "thermal": ThermalGuard._get_thermal_state(),
+		"fps": Engine.get_frames_per_second(), "warnings": _mem_warnings, "pipelines": _pipelines() - _pipe_base}
+	_window_peak_ms = 0.0
+	_window_start = now
+	return sample
+
+
+## The existing async writer coalesces checkpoints if storage is busy. No profile or driver data.
+func finish_step(stage: String) -> void:
+	if not _active:
+		return
+	if stage == "results" and _finish.has("results_ms"):
+		return  # replay exit is not another finish
+	var us := Time.get_ticks_usec()
+	if stage == "finish":
+		_finish_us = us
+		_finish = {"start_ms": us / 1000, "samples": _before, "event": _race.get("event", "")}
+		_before = []
+		_session["finish"] = _finish
+		_finish["samples"].append(_window_sample(us / 1000))
+	if _finish.is_empty():
+		return
+	_finish["last"] = stage
+	_finish[stage + "_ms"] = snappedf((us - _finish_us) / 1000.0, 0.01)
+	if stage == "results":
+		_results_ms = us / 1000
+		_window_start = _results_ms
+		RenderingServer.frame_post_draw.connect(finish_step.bind("drawn"), CONNECT_ONE_SHOT)
+	_write(false)
+
+
+func profile_saved(duration_us: int, saved: bool) -> void:
+	if not _finish.is_empty() and not _finish.has("results_ms"):
+		_finish["save_ms"] = snappedf(duration_us / 1000.0, 0.01)
+		_finish["saved"] = saved
+		finish_step("saved" if saved else "save_failed")
 
 
 func _on_scene_changed(path: String) -> void:
@@ -111,6 +179,9 @@ func _on_scene_changed(path: String) -> void:
 	_nav_start_ms = -1
 	var cur: Node = get_tree().current_scene
 	_session["screen"] = path
+	if not _finish.is_empty() and not _finish.has("exit_ms"):
+		_finish["exit_ms"] = took
+		_finish["to"] = path.get_file()
 	if path == LoadingScreen.SCENE or cur is RaceScene:
 		if _load_t0 < 0:
 			_load_t0 = start
@@ -131,6 +202,10 @@ func _begin_race(rs: Node) -> void:
 	_finish_race()
 	_load_t0 = t0
 	_rs = rs
+	_session.erase("finish")
+	_finish = {}
+	_before = []
+	_results_ms = -1
 	_hooked = null
 	_go = false
 	_race = {"frames": 0, "sum_ms": 0.0, "slow": 0, "hitch": 0, "max_ms": 0.0, "comp": 0, "load_ms": -1, "mem": 0.0, "tex": 0.0,
@@ -143,6 +218,8 @@ func _hook_race() -> void:
 	var rm: Object = _rs.get("race")
 	if rm == null or rm == _hooked:
 		return
+	if _hooked != null or _go:
+		_begin_race(_rs)  # in-place retry replaces the manager without a Router transition
 	_hooked = rm
 	rm.connect("countdown_tick", _on_tick)
 	_fill_race_ctx()
@@ -155,6 +232,8 @@ func _on_tick(left: int) -> void:
 		_race["load_ms"] = Time.get_ticks_msec() - _load_t0
 	if left == 0:
 		_go = true
+		_window_start = Time.get_ticks_msec()
+		_window_peak_ms = 0.0
 		_pipe_at_go = _pipelines()
 
 
@@ -176,7 +255,13 @@ func _finish_race() -> void:
 	_race["thermal"] = ThermalGuard.step
 	_sample()
 	if _race["frames"] > 0 or _race["load_ms"] >= 0:
-		_data["races"] = trim(_data["races"] as Array, race_record(_race), KEEP_RACES)
+		var record := race_record(_race)
+		if not _finish.is_empty():
+			# Keep the full trace in the current session, not in every historical row on every write.
+			var summary := _finish.duplicate()
+			summary.erase("samples")
+			record["finish"] = summary
+		_data["races"] = trim(_data["races"] as Array, record, KEEP_RACES)
 	_race = {}
 	_rs = null
 	_hooked = null
@@ -323,10 +408,13 @@ static func race_record(r: Dictionary) -> Dictionary:
 
 
 static func _end_line(s: Dictionary) -> String:
-	return "  %s up %ss screen %s %s fps %s maxframe %sms mem static %s tex %s vid %s avail %sMB scale %s warn %s pipe %s" % [
+	var line := "  %s up %ss screen %s %s fps %s maxframe %sms mem static %s tex %s vid %s avail %sMB scale %s warn %s pipe %s" % [
 		s.get("start", "?"), s.get("up_s", "?"), str(s.get("screen", "?")).get_file(), s.get("race_ctx", ""), s.get("fps", "?"),
 		s.get("max_ms", "?"), s.get("static_mb", "?"), s.get("tex_mb", "?"), s.get("vid_mb", "?"), s.get("avail_mb", "?"),
 		s.get("rs", "?"), s.get("mem_warn", 0), s.get("pipe", 0)]
+	if s.get("finish") is Dictionary:
+		line += " finish " + JSON.stringify(s["finish"])
+	return line
 
 
 ## Plain text, at most REPORT_LINES lines, no personal data.
@@ -351,6 +439,10 @@ static func report_text(data: Dictionary) -> String:
 			r.get("event", ""), r.get("track", ""), r.get("hour", ""), r.get("preset", ""), r.get("laps", 0), r.get("load_ms", -1),
 			r.get("frames", 0), r.get("avg_fps", 0), r.get("slow_pct", 0), r.get("over50", 0), r.get("max_ms", 0), r.get("comp", 0),
 			r.get("mem", 0), r.get("tex", 0), r.get("vid", 0), r.get("scale", 1), r.get("thermal", 0)])
+		if r.get("finish") is Dictionary:
+			var f: Dictionary = r["finish"]
+			lines.append("  finish %s save %sms results %sms drawn %sms exit %sms" % [
+				f.get("last", "?"), f.get("save_ms", "-"), f.get("results_ms", "-"), f.get("drawn_ms", "-"), f.get("exit_ms", "-")])
 	var scr: Array = data.get("screens", [])
 	lines.append("SCREENS (last %d, ms from goto to first frame): %d" % [KEEP_SCREENS, scr.size()])
 	for i: int in range(scr.size() - 1, -1, -1):

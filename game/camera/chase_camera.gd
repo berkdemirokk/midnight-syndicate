@@ -428,6 +428,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_sample_vehicle_motion(delta)
 	var xf: Transform3D = target.global_transform
+	if mode == Mode.ORBIT:
+		_probe_orbit(xf)
+		return
 	var dir: Vector3 = _goal_dir(xf)
 	var right: Vector3 = dir.cross(Vector3.UP)
 	var base: float = _car_dist(lerpf(distance_rest_m, distance_top_m, _speed_feel())) + kick_back_m
@@ -465,12 +468,23 @@ func _physics_process(delta: float) -> void:
 		_chase_fraction = fraction
 	else:
 		_chase_fraction = lerpf(_chase_fraction, fraction, 1.0 - exp(-delta / maxf(offset_smooth_s, MIN_DIV)))
+
+
+func _probe_orbit(xf: Transform3D) -> void:
 	_orbit_limit = INF
-	if mode == Mode.ORBIT:
-		var ohit: Dictionary = _cast(xf.origin + Vector3.UP * wall_ray_height_m, _orbit_point(xf, orbit_radius_m))
-		if not ohit.is_empty():
-			var op: Vector3 = ohit["position"]
-			_orbit_limit = maxf(Vector2(op.x - xf.origin.x, op.z - xf.origin.z).length() - wall_margin_m, 0.0)
+	var anchor := xf.origin + Vector3.UP * wall_ray_height_m
+	var lens := _orbit_point(xf, orbit_radius_m)
+	if not is_inf(_finish_mid):
+		# The car rolls after the flag. A rail can enter the shot after the initial side choice.
+		var flat := Vector3(lens.x, anchor.y, lens.z)
+		flat += Vector3.UP.cross(flat - anchor).normalized() * h_offset
+		if not _cast(anchor, flat, TrackGuard.GUARD_LAYER).is_empty() and _cast(anchor, anchor * 2.0 - flat, TrackGuard.GUARD_LAYER | wall_mask | VEHICLE_MASK).is_empty():
+			_finish_mid += PI
+			lens = _orbit_point(xf, orbit_radius_m)
+	var hit := _cast(anchor, lens)
+	if not hit.is_empty():
+		var p: Vector3 = hit["position"]
+		_orbit_limit = maxf(Vector2(p.x - xf.origin.x, p.z - xf.origin.z).length() - wall_margin_m, 0.0)
 
 
 func _process(delta: float) -> void:

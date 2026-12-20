@@ -1,0 +1,8 @@
+[config]
+name="ThermalStateProvider"
+binary="thermal_state.xcframework"
+initialization="register_thermal_state"
+deinitialization="unregister_thermal_state"
+
+[dependencies]
+system=["Foundation.framework"]

@@ -1,49 +1,46 @@
-#import <Godot.hpp>
+#include "ThermalStateProvider.h"
+#include "core/config/engine.h"
+
 #import <Foundation/Foundation.h>
+#include <mach/mach.h>
 
-## iOS cihazın termal durumunu (ProcessInfo.thermalState) GDScript'e sunan Godot 4 iOS eklentisi.
-## tools/ios/thermal_state_plugin.mm olarak shipped; macOS GitHub Actions IPA derlemesinde
-## Xcode projesine eklenip derlenir. Godot 4.7 iOS export plugin API'sine gore guncellenebilir.
+void ThermalStateProvider::_bind_methods() {
+	ClassDB::bind_method(D_METHOD("get_thermal_state"), &ThermalStateProvider::get_thermal_state);
+	ClassDB::bind_method(D_METHOD("get_process_memory_bytes"), &ThermalStateProvider::get_process_memory_bytes);
+}
 
-class ThermalStateProvider : public RefCounted {
-    GDCLASS(ThermalStateProvider, RefCounted);
+int ThermalStateProvider::get_thermal_state() const {
+	switch ([NSProcessInfo processInfo].thermalState) {
+		case NSProcessInfoThermalStateNominal: return 0;
+		case NSProcessInfoThermalStateFair: return 1;
+		case NSProcessInfoThermalStateSerious: return 2;
+		case NSProcessInfoThermalStateCritical: return 3;
+		default: return -1;
+	}
+}
 
-protected:
-    static void _bind_methods() {
-        ClassDB::bind_method(D_METHOD("get_thermal_state"), &ThermalStateProvider::get_thermal_state);
-    }
+int64_t ThermalStateProvider::get_process_memory_bytes() const {
+	task_vm_info_data_t info = {};
+	mach_msg_type_number_t count = TASK_VM_INFO_COUNT;
+	if (task_info(mach_task_self(), TASK_VM_INFO, reinterpret_cast<task_info_t>(&info), &count) != KERN_SUCCESS ||
+			count < TASK_VM_INFO_REV1_COUNT) {
+		return -1;
+	}
+	return static_cast<int64_t>(info.phys_footprint);
+}
 
-public:
-    enum ThermalLevel {
-        THERMAL_UNKNOWN = -1,
-        THERMAL_NOMINAL = 0,
-        THERMAL_FAIR = 1,
-        THERMAL_SERIOUS = 2,
-        THERMAL_CRITICAL = 3,
-    };
+static ThermalStateProvider *provider = nullptr;
 
-    ## Dondurulen deger: -1 UNKNOWN, 0 NOMINAL, 1 FAIR, 2 SERIOUS, 3 CRITICAL.
-    int get_thermal_state() const {
-        if (@available(iOS 11.0, *)) {
-            switch ([ProcessInfo processInfo].thermalState) {
-                case ProcessInfoThermalStateNominal: return THERMAL_NOMINAL;
-                case ProcessInfoThermalStateFair: return THERMAL_FAIR;
-                case ProcessInfoThermalStateSerious: return THERMAL_SERIOUS;
-                case ProcessInfoThermalStateCritical: return THERMAL_CRITICAL;
-                default: return THERMAL_UNKNOWN;
-            }
-        }
-        return THERMAL_UNKNOWN;
-    }
-};
+// Godot generates C++ calls to these hooks from thermal_state.gdip.
+void register_thermal_state() {
+	provider = memnew(ThermalStateProvider);
+	Engine::get_singleton()->add_singleton(Engine::Singleton("ThermalStateProvider", provider));
+}
 
-## Godot iOS export tarafinda eklenti kayit icin cagrilabilir giris noktasi.
-## ThermalStateProvider'i Engine singleton'i olarak kaydeder; GDScript Engine.get_singleton("ThermalStateProvider")
-## ile erisebilir. Eger bu isimle giris noktasi cagrilmazsa, GDScript get_thermal_state() UNKNOWN dondurur
-## ve thermal_guard frame-rate proxy'sini kullanmaya devam eder.
-extern "C" {
-    void GDE_EXPORT ios_thermal_state_register_singleton() {
-        auto *provider = memnew(ThermalStateProvider);
-        Engine::get_singleton()->add_singleton("ThermalStateProvider", provider);
-    }
+void unregister_thermal_state() {
+	if (provider) {
+		Engine::get_singleton()->remove_singleton("ThermalStateProvider");
+		memdelete(provider);
+		provider = nullptr;
+	}
 }

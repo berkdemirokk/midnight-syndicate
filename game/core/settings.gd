@@ -3,6 +3,7 @@ extends Node
 ## Graphics values come from GraphicsPreset (see graphics_preset.gd).
 
 signal changed(section: String)
+signal thermal_load_changed(reduced: bool)
 
 const SECTION_GRAPHICS: String = "graphics"
 const SECTION_AUDIO: String = "audio"
@@ -71,6 +72,14 @@ var perf_card: bool = false
 ## cap and dynamic-resolution choice; the file always gets those, never the session's stepped-down state.
 var thermal_guard: bool = true
 var _thermal_hold: Dictionary = {}
+var thermal_pressure: int = 0
+var thermal_load_reduced: bool:
+	get:
+		return thermal_pressure >= ThermalGuard.THERMAL_FAIR
+var _native_thermal: bool = OS.has_feature("ios") or Engine.has_singleton("ThermalStateProvider")
+var _next_thermal_ms: int = 0
+var _race_active: bool = true
+var _background: bool = false
 
 var _presets: Dictionary = {}
 var _preset_id: String = "medium"
@@ -86,6 +95,7 @@ var _calm_s: float = 0.0  ## clean seconds since the last step
 var _probe_wait: float = PROBE_WAIT_S
 var _probing: bool = false  ## the last step was a try upwards that has not held yet
 var _pressure: float = 0.0  ## smoothed pressure_ms while dynamic resolution runs, 0 = no sample yet
+var _last_dynamic_us: int = 0
 var _volumes: Dictionary = {}
 var _viewport: Viewport = null
 var _loading: bool = false
@@ -104,6 +114,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_race_active = false
+	if _native_thermal:
+		process_mode = Node.PROCESS_MODE_ALWAYS  # pause still renders the world
 	ensure_audio_buses()
 	load_settings()
 	_apply_fps_cap()
@@ -113,13 +126,28 @@ func _ready() -> void:
 	attach_viewport(get_tree().root)
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
+	if _background:
+		return
+	if thermal_guard and _native_thermal:
+		var now: int = Time.get_ticks_msec()
+		if now >= _next_thermal_ms:
+			_next_thermal_ms = now + 1000
+			ThermalGuard.observe_native(ThermalGuard._get_thermal_state(), now)
+	if not _race_active:
+		return  # a 30 FPS menu or results frame is not evidence of GPU pressure
 	if _dynamic_resolution and not hold_dynamic and not _sharp(_showroom) and is_instance_valid(_viewport):
 		var rid: RID = _viewport.get_viewport_rid()
-		RenderingServer.viewport_set_measure_render_time(rid, true)
+		var now_us: int = Time.get_ticks_usec()
+		var previous_us: int = _last_dynamic_us
+		_last_dynamic_us = now_us
+		if previous_us == 0:
+			RenderingServer.viewport_set_measure_render_time(rid, true)
+			return
+		var delta: float = (now_us - previous_us) / 1000000.0  # unaffected by the race's time scale
 		var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(rid)
 		var cpu: float = RenderingServer.viewport_get_measured_render_time_cpu(rid)
-		var p: float = pressure_ms(gpu, cpu, delta * 1000.0, fps_cap)
+		var p: float = pressure_ms(gpu, cpu, delta * 1000.0, get_fps_cap())
 		if gpu <= 0.0:
 			_pressure = 0.0
 			if _viewport.get_camera_3d() != null:  # a 2D menu says nothing about the race: it would undo what the last race settled on
@@ -130,6 +158,7 @@ func _process(delta: float) -> void:
 		dynamic_resolution_tick(_pressure, delta)
 	else:
 		_pressure = 0.0
+		_last_dynamic_us = 0
 
 
 ## Frame time the dynamic-resolution controller reacts to. Under a frame cap the raw frame delta never drops below the cap
@@ -144,9 +173,33 @@ static func pressure_ms(gpu_ms: float, cpu_ms: float, delta_ms: float, cap: int)
 	return maxf(maxf(gpu_ms, cpu_ms) * 1.25, delta_ms if delta_ms > budget * 1.2 else 0.0)
 
 
-## Writes the cap to Engine.max_fps, or 0 where vsync already paces at the cap (engine_max_fps).
+## Keep menu, pause and background pacing separate from the player's race preference.
+func set_race_active(on: bool) -> void:
+	if _race_active == on:
+		return
+	_race_active = on
+	_pressure = 0.0
+	_last_dynamic_us = 0
+	_apply_fps_cap()
+
+
+func race_active() -> bool:
+	return _race_active and not _background
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_RESUMED:
+		_background = what == NOTIFICATION_APPLICATION_PAUSED
+		if _background and _native_thermal:
+			ThermalGuard.observe_native(ThermalGuard.THERMAL_UNKNOWN, Time.get_ticks_msec())
+		_next_thermal_ms = 0
+		_last_dynamic_us = 0
+		_apply_fps_cap()
+
+
 func _apply_fps_cap() -> void:
-	Engine.max_fps = engine_max_fps(fps_cap, OS.has_feature("mobile"),
+	var cap: int = get_fps_cap() if _race_active else 30
+	Engine.max_fps = 15 if _background else engine_max_fps(cap, OS.has_feature("mobile"),
 		DisplayServer.window_get_vsync_mode() != DisplayServer.VSYNC_DISABLED, DisplayServer.screen_get_refresh_rate())
 
 
@@ -158,6 +211,8 @@ func _apply_fps_cap() -> void:
 ## a 60 Hz display link. 63 sets the limiter's grid (15.9 ms) just under that, so it never sleeps, while the Metal driver's
 ## shortest present time (1 / max_fps) still keeps a frame from showing after 8.3 ms. Engine source, not measured. Pure, tested.
 static func engine_max_fps(cap: int, mobile: bool, vsync_on: bool, refresh_hz: float) -> int:
+	if cap <= 30:
+		return cap  # a variable-refresh display can leave 30 Hz at any time
 	if mobile and vsync_on and refresh_hz > 0.0 and absf(refresh_hz - float(cap)) <= 1.5:
 		return 0
 	if mobile and vsync_on and cap == 60 and refresh_hz > 61.5:
@@ -168,7 +223,7 @@ static func engine_max_fps(cap: int, mobile: bool, vsync_on: bool, refresh_hz: f
 ## Performance: 60 FPS cap. Quality: stable 30 FPS cap. Both keep dynamic resolution (when the preset allows it) and
 ## scale its thresholds to the cap (see dynamic_resolution_tick).
 func get_perf_mode() -> String:
-	return "quality" if fps_cap == 30 else "performance"
+	return "quality" if get_fps_cap() == 30 else "performance"
 
 
 func set_perf_mode(id: String) -> bool:
@@ -229,7 +284,7 @@ func get_dynamic_resolution() -> bool:
 
 
 func get_fps_cap() -> int:
-	return fps_cap
+	return 30 if ThermalGuard.apply_now(fps_cap, thermal_pressure) else fps_cap
 
 
 ## Caps the frame rate through Engine.max_fps. Only values in FPS_CAPS are accepted.
@@ -273,6 +328,7 @@ func set_dynamic_resolution(on: bool) -> void:
 ## wants it calls set_showroom(true) after attaching.
 func attach_viewport(vp: Viewport) -> void:
 	_viewport = vp
+	_last_dynamic_us = 0
 	_showroom = false
 	apply_to_viewport(vp)
 
@@ -338,7 +394,7 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 	if _since_step + TIME_EPS < dyn_step_interval_s:
 		return _scale
 	var next: float = _scale
-	var k: float = 60.0 / float(maxi(fps_cap, 1))  ## the thresholds are written for a 60 FPS budget; 30 FPS doubles them
+	var k: float = 60.0 / float(maxi(get_fps_cap(), 1))  ## the thresholds are written for a 60 FPS budget; 30 FPS doubles them
 	if frame_ms > dyn_slow_ms * k:
 		next = _scale - dyn_step
 	elif frame_ms < dyn_fast_ms * k:
@@ -350,7 +406,7 @@ func dynamic_resolution_tick(frame_ms: float, delta_s: float) -> float:
 ## Moves the scale to next inside the preset's range. False when that changes nothing.
 func _step_scale(next: float) -> bool:
 	var p: GraphicsPreset = get_preset()
-	next = clampf(next, p.min_scaling_3d_scale, p.effective_scale())
+	next = clampf(next, p.min_scaling_3d_scale, _scale if thermal_load_reduced else p.effective_scale())
 	if is_equal_approx(next, _scale):
 		return false
 	_scale = next
@@ -366,7 +422,7 @@ func _step_scale(next: float) -> bool:
 func blind_resolution_tick(frame_ms: float, delta_s: float) -> float:
 	if not _dynamic_resolution or frame_ms > LOAD_HITCH_MS:
 		return _scale
-	var budget: float = 1000.0 / float(maxi(fps_cap, 1))
+	var budget: float = 1000.0 / float(maxi(get_fps_cap(), 1))
 	_missed *= exp(-delta_s / MISS_MEMORY_S)
 	if frame_ms > budget * MISS_OVER:
 		_missed += 1.0
@@ -403,7 +459,20 @@ func chosen_fps_cap() -> int:
 
 
 func thermal_active() -> bool:
-	return not _thermal_hold.is_empty()
+	return thermal_load_reduced or not _thermal_hold.is_empty()
+
+
+## A live heat event must not rebuild viewport buffers or emit a full graphics change.
+func set_thermal_pressure(level: int) -> void:
+	if level == thermal_pressure:
+		return
+	var reduced: bool = thermal_load_reduced
+	var old_cap: int = get_fps_cap()
+	thermal_pressure = level
+	if get_fps_cap() != old_cap or hold_dynamic:
+		_apply_fps_cap()
+	if reduced != thermal_load_reduced:
+		thermal_load_changed.emit(thermal_load_reduced)
 
 
 ## True when dynamic resolution cannot give more (off, or at the preset's floor): the thermal step may come next.
@@ -429,6 +498,7 @@ func apply_thermal(id: String, cap: int) -> void:
 ## Ends a thermal hold: back to the player's own tier, cap and dynamic resolution.
 func _drop_thermal_hold() -> void:
 	ThermalGuard.reset_session()
+	set_thermal_pressure(ThermalGuard.THERMAL_NOMINAL)
 	if _thermal_hold.is_empty():
 		return
 	var h: Dictionary = _thermal_hold

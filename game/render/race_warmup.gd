@@ -76,8 +76,8 @@ var _extra: Array[Vector2] = []  ## (route offset, lateral) of the survey extras
 var _survey_ms: float = 0.0
 var _job_state: Array[Vector4i] = []  ## light state of each job
 var _vsync: DisplayServer.VSyncMode = DisplayServer.VSYNC_ENABLED
-var _max_fps: int = 0
-var _saved: bool = false  ## vsync and fps cap are changed and still to be restored
+var _max_fps: int = -1
+var _saved: bool = false
 
 
 ## Route offsets to visit: every step_m along length, thinned evenly to at most max_steps.
@@ -190,10 +190,12 @@ func _ready() -> void:
 	_screen = _card.get_node_or_null(CARD_SCREEN_NAME) as LoadingScreen
 	if diag_keep_vsync:
 		return
-	_vsync = DisplayServer.window_get_vsync_mode()
-	_max_fps = Engine.max_fps
 	_saved = true
 	Settings.hold_dynamic = true
+	if Settings.thermal_load_reduced or not Settings.race_active():
+		return
+	_vsync = DisplayServer.window_get_vsync_mode()
+	_max_fps = Engine.max_fps
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  ## one view per frame: do not wait for the display
 
@@ -213,6 +215,10 @@ static func body_layers_of(car: Node3D) -> int:
 ## under the black card (the card hides them, but a canvas item under an opaque one is still drawn and its pipeline
 ## compiled). The soak counted 2-3 "canvas" compiles at the finish that no frame before it asked for.
 func _add_canvas_ghost() -> void:
+	if not MSTheme._still():
+		# Cache the two largest number runs behind the loading card, before the finish frame.
+		MSTheme.font("slant").get_string_size("123456.", HORIZONTAL_ALIGNMENT_LEFT, -1, MSTheme.font_px(MSTheme.px(ResultsIntro.PLACE_PX)))
+		MSTheme.font("digits").get_string_size("+₺0123456789.,", HORIZONTAL_ALIGNMENT_LEFT, -1, MSTheme.font_px(MSTheme.px(ResultsIntro.CASH_PX)))
 	_canvas_ghost = CanvasLayer.new()
 	_canvas_ghost.layer = CARD_LAYER - 1
 	_canvas_ghost.add_child(CanvasGhost.new())
@@ -409,8 +415,11 @@ func _restore() -> void:
 		return
 	_saved = false
 	Settings.hold_dynamic = false
+	if _max_fps < 0:
+		return
 	DisplayServer.window_set_vsync_mode(_vsync)
-	Engine.max_fps = _max_fps
+	if Engine.max_fps == 0:  # a pause, background or thermal cap during warm-up takes precedence
+		Engine.max_fps = _max_fps
 
 
 ## World omni lamps (street lamps) as Vector4(x, y, z, range). Car, camera and warm-up lamps are left out: they move.

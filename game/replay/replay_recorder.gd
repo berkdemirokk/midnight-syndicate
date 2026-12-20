@@ -40,16 +40,19 @@ func setup(cars: Array[ArcadeCar]) -> void:
 	_data.resize(capacity * car_count * STRIDE)
 	_data.fill(0.0)
 	clear()
+	set_physics_process(false)
 
 
 func start() -> void:
 	clear()
 	recording = true
+	set_physics_process(true)
 	_acc = SAMPLE_PERIOD_S  ## the first physics tick takes the first sample
 
 
 func stop() -> void:
 	recording = false
+	set_physics_process(false)
 
 
 func clear() -> void:
