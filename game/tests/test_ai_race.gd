@@ -429,6 +429,32 @@ func test_sideways_recovery_keeps_the_car_on_the_road() -> void:
 	await cleanup([car, track])
 
 
+func test_wrong_way_braking_does_not_exhaust_the_reverse_manoeuvre() -> void:
+	var track: Track = TestTrack.build()
+	add(track)
+	var car := _make_car(1.0, 0.0)
+	var driver := car.get_node("AIDriver") as AIDriver
+	driver.setup(track)
+	_place(track, car, 100.0)
+	driver._mode = AIDriver.Mode.REVERSE
+	driver._anchor_s = 100.0
+	driver._last_s = 100.0
+	driver._reverse_start = car.global_position
+	# Still braking in forward gear after rolling 30 m the wrong way (Classic Cup).
+	_place(track, car, 70.0)
+	car.rotate_y(PI)
+	car.forward_speed = 12.0
+	driver._tick_reverse(driver.reverse_time)
+	check(driver.reset_count == 0 and driver._mode == AIDriver.Mode.REVERSE, "braking distance is not backing distance")
+	car.forward_speed = 0.0
+	driver._tick_reverse(1.0 / HZ)
+	check(driver.reset_count == 0 and car.input.brake > 0.0, "give reverse gear time to engage at rest")
+	# The extra time is bounded even if the car remains wedged.
+	driver._tick_reverse(driver.reverse_max_s - driver._mode_t)
+	check(driver.reset_count == 1 and driver._mode == AIDriver.Mode.RACE, "still stuck at the deadline: use a safe reset")
+	await cleanup([car, track])
+
+
 func test_recovery_cannot_skip_a_roadblock_across_the_lap_seam() -> void:
 	var track: Track = TestTrack.build()
 	add(track)
@@ -443,6 +469,17 @@ func test_recovery_cannot_skip_a_roadblock_across_the_lap_seam() -> void:
 	var start := car.global_position
 	check(not driver._reset_to_line(), "a clear probe beyond the block is not an escape")
 	check(driver.reset_count == 0 and car.global_position == start, "blocked recovery must stay on the approach")
+	driver.set_racing(true)
+	driver._last_stuck_s = driver._last_s
+	driver._idle_t = driver.stuck_time
+	driver._physics_process(1.0 / HZ)
+	check(driver._mode == AIDriver.Mode.REVERSE and car.input.brake > 0.0, "a refused repeat reset must back out again")
+	check(driver.reset_count == 0 and car.global_position == start, "the retry cannot bypass the barrier")
+	await frames(roundi(HZ))
+	var retreat := _wrap(track.get_progress(start) - track.get_progress(car.global_position), track.length)
+	metric("retreat_before_block_m", retreat)
+	check(driver.reset_count == 0 and retreat > 1.0, "the car must physically back away from the block")
+	_place(track, car, track.length - 6.0)
 	block.progress = track.length - 30.0
 	check(driver._reset_to_line(), "a cleared roadblock behind us does not prevent recovery")
 	block.free()

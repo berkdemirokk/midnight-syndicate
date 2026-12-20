@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://vehicles/noctra_sable/car_lod.gd" id="1_lod"]
 [ext_resource type="PackedScene" path="res://assets/vehicles/noctra_titan/noctra_titan_lod0.glb" id="2_lod0"]
 [ext_resource type="PackedScene" path="res://assets/vehicles/noctra_titan/noctra_titan_lod1.glb" id="3_lod1"]
 [ext_resource type="PackedScene" path="res://assets/vehicles/noctra_titan/noctra_titan_lod2.glb" id="4_lod2"]
 [ext_resource type="PackedScene" path="res://assets/vehicles/noctra_titan/noctra_titan_lod3.glb" id="5_lod3"]
+[ext_resource type="Texture2D" path="res://assets/vehicles/noctra_titan/noctra_titan_lod0_noctra_titan_plate_base.png" id="6_number"]
 
 [node name="NoctraTitan" type="Node3D"]
 script = ExtResource("1_lod")
@@ -16,3 +17,12 @@ script = ExtResource("1_lod")
 [node name="LOD2" parent="." instance=ExtResource("4_lod2")]
 
 [node name="LOD3" parent="." instance=ExtResource("5_lod3")]
+
+[node name="PlatePicture" type="Decal" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.036, -0.999352, 0, 0.999352, 0.036, 0, 0.49945, 2.4492)
+size = Vector3(0.512, 0.02, 0.107)
+texture_albedo = ExtResource("6_number")
+cull_mask = 5
+distance_fade_enabled = true
+distance_fade_begin = 18.0
+distance_fade_length = 4.0

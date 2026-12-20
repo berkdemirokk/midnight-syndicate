@@ -57,6 +57,8 @@ func test_career_cost_ratio_is_in_band() -> void:
 	var earned: int = gs.get_cash() - gs.STARTER_CASH
 	var star_prizes: int = gs.GOALS.reward("stars_35") + gs.GOALS.reward("stars_70")
 	check(gs.is_goal_done("stars_35") and gs.is_goal_done("stars_70"), "both collection prizes earned by playing")
+	for award: String in ["garage_150", "garage_210"]:
+		check(gs.profile["milestones_paid"].count(award) == 1, award + " paid exactly once")
 	gs.open_profile(PATH)
 	check(gs.claim_goals()["cash"] == 0 and gs.get_cash() == earned + gs.STARTER_CASH, "no duplicate payout on reload")
 	var cost := 0.0

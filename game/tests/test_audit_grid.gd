@@ -57,7 +57,7 @@ func test_lineup() -> void:
 	print("AUDIT examples ",JSON.stringify(examples))
 	var old: bool = FREE.open_all
 	FREE.open_all = true
-	check(totals[0] == 59 and totals[2] == 590 and totals[3] == 0, "event coverage and unique grids for ten cars")
+	check(totals[0] == 59 and totals[2] == 708 and totals[3] == 0, "event coverage and unique grids for twelve cars")
 	for count: int in range(1,6):
 		var total := 0
 		var duplicate := 0
@@ -69,6 +69,6 @@ func test_lineup() -> void:
 				total += 1
 				if _unique(ids) < ids.size():
 					duplicate += 1
-		check(total == 70 and duplicate == 0, "free coverage and unique grids for ten cars")
+		check(total == 84 and duplicate == 0, "free coverage and unique grids for twelve cars")
 		print("AUDIT free rivals, duplicate, total ",[count,duplicate,total])
 	FREE.open_all = old

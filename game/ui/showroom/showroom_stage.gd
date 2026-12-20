@@ -286,10 +286,15 @@ func _update_camera(_delta: float) -> void:
 	_pitch_off = pitch - deg_to_rad(base_pitch)
 	var ease_in: float = 1.0 - pow(1.0 - _intro, 3.0)
 	var rest_dist: float = _fit_dist if _fit_dist > 0.0 else (PHONE_DIST_K if MSTheme.phone else 1.0) * BASE_DIST
+	var target := TARGET
+	if _menu_view != null and car_id == "noctra_titan":
+		# Keep the SUV roof below the wallet while preserving the wheel baseline.
+		rest_dist *= 1.19
+		target.y += 0.32
 	var dist: float = rest_dist + DIST_SWING * sin(TAU * _t / (PATH_PERIOD_S * 1.31)) + INTRO_DIST_ADD * (1.0 - ease_in)
 	var dir := Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
-	camera.position = TARGET + dir * dist
-	camera.look_at(TARGET, Vector3.UP)
+	camera.position = target + dir * dist
+	camera.look_at(target, Vector3.UP)
 
 
 ## Dark greys need a lift. White lacquer keeps more diffuse light and clips under that same boost.
@@ -325,6 +330,8 @@ func show_car(id: String) -> void:
 		(node as CarLod).force_lod0 = quality == "full"
 		(node as CarLod).paint_colour = BrandPaint.for_car(id)  # the player's paint, else the maker's
 	_pivot.add_child(car)
+	if car is CarLod:
+		SHOWROOM_SET.align_tyres(_pivot.get_node("ContactShadow"), car as CarLod)
 	CAR_ROOF.apply(car, id)
 	if planar != null and node is CarLod:
 		(node as CarLod).build_mirror_lod()  # the floor mirror draws the LOD1 copy; LOD0 stays on the detail layer
@@ -335,6 +342,10 @@ func show_car(id: String) -> void:
 	var grey: bool = BrandPaint.for_car(id).s < 0.2  # lead 2026-12-08: the default grey read matte
 	if key != null:
 		key.light_energy = key_energy(BrandPaint.for_car(id))
+	if _menu_view != null and id in ["noctra_titan", "kestrel_strike"]:
+		# Wide curved panels already catch the studio strips. Avoid a second blown-out highlight.
+		CarMaterials.set_reflection(car, null)
+		return
 	CarMaterials.set_reflection(car, studio_pano(), GREY_MIRROR if grey else MIRROR_STRENGTH, CarMaterials.REFLECTION_BLUR_MAX, 0.0)  # menu: both tiers, the paint needs the softbox highlights (lead 2026-12-08)
 
 

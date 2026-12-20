@@ -579,9 +579,9 @@ func _build_foreground() -> void:
 	nav.offset_bottom = nav.offset_top + MSTheme.button_h() * 4.0 + 8.0
 	_fg.add_child(nav)
 	nav.add_child(grid)
-	_race_goals = MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.GO)
+	_race_goals = MSTheme.make_label("", "bold", MSTheme.px(18), MSTheme.PEARL)
 	_race_goals.add_theme_constant_override("outline_size", MSTheme.HUD_OUTLINE_PX)
-	_race_goals.add_theme_stylebox_override("normal", MSTheme.box(Color(0.04, 0.05, 0.06, 0.94), Color.TRANSPARENT, 0))
+	_race_goals.add_theme_stylebox_override("normal", MSTheme.edged(MSTheme.tint(MSTheme.GRAPHITE, 0.82), MSTheme.GO, MSTheme.px(4)))
 	_fg.add_child(_race_goals)
 	_race_goals.position = Vector2(nav.offset_left, nav.offset_top + 4.0 * maxf(MSTheme.button_h(), NAV_H_PX) + 4.0)
 	_race_goals.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -776,7 +776,7 @@ func _tile(parent: Container, key: String, icon: String, handler: Callable, h: f
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.autowrap_mode = TextServer.AUTOWRAP_OFF
-	b.icon = ICON.texture(icon, MSTheme.px(30), MSTheme.PEARL)
+	b.icon = ICON.texture(icon, MSTheme.px(30), MSTheme.ACCENT)
 	b.expand_icon = false
 	b.add_theme_constant_override("h_separation", MSTheme.px(20))
 	b.add_theme_font_override("font", MSTheme.font("slant"))
@@ -791,8 +791,13 @@ func _tile(parent: Container, key: String, icon: String, handler: Callable, h: f
 		sb.corner_radius_bottom_left = 0
 		sb.content_margin_left = MSTheme.px(10)
 		if st == "normal":
-			sb.bg_color = Color(0, 0, 0, 0)  # text-only list: no wash, no panel
-			sb.border_color = Color(0, 0, 0, 0)
+			sb.bg_color = Color.TRANSPARENT
+			sb.border_color = Color.TRANSPARENT
+		else:
+			sb.bg_color = MSTheme.tint(MSTheme.GRAPHITE_3, 0.93)
+			sb.border_color = MSTheme.ACCENT
+			sb.set_border_width_all(0)
+			sb.border_width_left = MSTheme.px(4)
 		b.add_theme_stylebox_override(st, sb)
 	var rule := ColorRect.new()
 	rule.color = MSTheme.tint(MSTheme.PEARL, 0.14)

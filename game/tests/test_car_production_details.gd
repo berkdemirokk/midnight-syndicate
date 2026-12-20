@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 const CARS: PackedStringArray = [
 	"noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant",
 	"kestrel_vanta", "bosfor_yildirim", "kestrel_marten", "kestrel_gtr", "noctra_meridian",
+	"noctra_titan", "kestrel_strike",
 ]
 
 

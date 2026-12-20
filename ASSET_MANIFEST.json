@@ -13420,14 +13420,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 67087,
+      "tris": 67864,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2679912,
-      "sha256": "7d644d3ce921a5e54da470cafc578c6b789bad5cdd0c2f2d14a73ceed9029930",
+      "bytes": 2805912,
+      "sha256": "656af9b333f838177a60706dd8d75ce485f46b6529e321613bc46bf3a82aa199",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
+      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Stahl R9). Downloaded 2026-11-28. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (clearance for the four wheels, brake disc UVs and caliper enamel, sill and spoke inlays)."
     },
     {
       "id": "noctra_titan_lod1",
@@ -13437,14 +13437,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 19231,
+      "tris": 19345,
       "texture_sizes": {},
       "material_count": 8,
-      "bytes": 1017224,
-      "sha256": "180e5eb38f091aa60db0cd364986cdcdf87e6ae16ba9ad0fcfb0a76e9bff3426",
+      "bytes": 1036636,
+      "sha256": "68c85408d3ab2f56310b575a683eccbb84d6e2879ea03d35ca53e3f7203ee49d",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
+      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Stahl R9). Downloaded 2026-11-28. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (clearance for the four wheels)."
     },
     {
       "id": "noctra_titan_lod2",
@@ -13454,14 +13454,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 6887,
+      "tris": 6905,
       "texture_sizes": {},
       "material_count": 6,
-      "bytes": 467568,
-      "sha256": "9681aa8024412351c50c1eac62ce28b1b32d0796f36ed15799f721a201a1b508",
+      "bytes": 470748,
+      "sha256": "f391b8b3afb4e6a6556057599789d11ddd76a13ba58de137d8d94813725efe62",
       "test_result": "pass",
       "added": "2026-11-28",
-      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28."
+      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Stahl R9). Downloaded 2026-11-28. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (clearance for the four wheels)."
     },
     {
       "id": "noctra_titan_lod3",
@@ -13471,14 +13471,14 @@
       "source_url": "https://vinish.dev/free-3d-models/",
       "license": "CC-BY-4.0",
       "author": "vinish.dev",
-      "tris": 2288,
+      "tris": 2306,
       "texture_sizes": {},
       "material_count": 3,
-      "bytes": 158616,
-      "sha256": "84d45f61b15eff22a785f6b1e69f19f2d28f916d910c23246ee154e308ca6233",
+      "bytes": 161284,
+      "sha256": "514e170c4998bc82313ebcd9a6471f8ffd79a65e8bdf629f376357f576ed8ac8",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game. Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials."
+      "notes": "\"Super SUV\" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0. Modified: materials merged (part colours and a baked shade kept as vertex colours), LODs, plate, renamed in game (Vexron Stahl R9). Downloaded 2026-11-28. LOD3 made from the LOD2 file (make_lod3.py): about 2k triangles, 3 materials. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (clearance for the four wheels)."
     },
     {
       "id": "police_patrol_lod0",
@@ -14339,8 +14339,8 @@
       "tris": 0,
       "texture_sizes": {},
       "material_count": 0,
-      "bytes": 1602400,
-      "sha256": "5a7f3996da55d9892e599de1ef2224e239f7ff115d1e0691bbcc29842db3fcc9",
+      "bytes": 1608198,
+      "sha256": "d60b2eadfcc58b19407014bcf9471d78d923e22ba3f0b668dcd4618a0d579045",
       "test_result": "pass",
       "added": "2026-11-30",
       "notes": "Garage collection thumbnails rendered from the shipped car models by game/devtools/scenarios/ui_car_thumbs.gd (re-run after a model change)"
@@ -14584,14 +14584,14 @@
       "source_url": "https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c",
       "license": "CC-BY-4.0",
       "author": "jojoclaim",
-      "tris": 69074,
+      "tris": 70104,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 2041192,
-      "sha256": "8b908563debf5de4989f0edc5d7603bb628c269bd5a00f89146e8b01762f4cc4",
+      "bytes": 2123524,
+      "sha256": "6f89f57cf682cafb8a4591e30776247958236a1de43d2bb1b517b13d08dd1d64",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
+      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Aerovane Furore). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (enclosed lower diffuser, brake disc UVs and caliper enamel, bonnet and door seams)."
     },
     {
       "id": "kestrel_strike_lod1",
@@ -14601,14 +14601,14 @@
       "source_url": "https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c",
       "license": "CC-BY-4.0",
       "author": "jojoclaim",
-      "tris": 23657,
+      "tris": 23699,
       "texture_sizes": {},
       "material_count": 12,
-      "bytes": 832888,
-      "sha256": "8af21bc5677152baac4db6389f6903e0e429f7be4c46e29b21d77e1d7d76bbfd",
+      "bytes": 835864,
+      "sha256": "4dd9de4d7fe24cc24064aa162779634654293b3eb2425afbf8e0e320b6d8787b",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
+      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Aerovane Furore). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car. Modified 2026-12-20 with assets_src/vehicles/hero_reshape/production_finish.py (enclosed lower diffuser)."
     },
     {
       "id": "kestrel_strike_lod2",
@@ -14625,7 +14625,7 @@
       "sha256": "6696e018d3c2378abe42e63278f415d638aa188b3255a83f1c4a5a3543c3213e",
       "test_result": "pass",
       "added": "2026-12-07",
-      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
+      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Aerovane Furore). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car."
     },
     {
       "id": "kestrel_strike_lod3",
@@ -14642,7 +14642,7 @@
       "sha256": "e71d2d9451423b6aae27bd60496f39190235b973de4c4f2a59fbdf6473f1f3ca",
       "test_result": "pass",
       "added": "2026-11-30",
-      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Kestrel Strike). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car. LOD3 made from the LOD2 file (make_lod3.py)."
+      "notes": "\"Modern Sport Car 3D Concept - Firestorm Inferno\" by jojoclaim (https://sketchfab.com/3d-models/modern-sport-car-3d-concept-firestorm-inferno-92cf1159a0314ad8880dbc720be6880c), CC BY 4.0. Modified: redesigned into an original car in Blender (assets_src/vehicles/redesign_firestorm/redesign.py): new full-width front light blade, ducktail, rear light bar and claw lamps, side intakes, front intakes and splitter, bonnet vents, slatted engine cover, wheels and brakes, maker badges; the source's wing, lamps, quad exhausts and logo removed; LODs, plate, renamed in game (Aerovane Furore). Downloaded 2026-12-07 with the owner's approval; it replaced Unity Fan's Concept Car 025 on this car. LOD3 made from the LOD2 file (make_lod3.py)."
     },
     {
       "id": "kestrel_strike_plate",

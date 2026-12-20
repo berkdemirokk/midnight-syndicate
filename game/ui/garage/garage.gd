@@ -535,12 +535,12 @@ func _play_select_transition() -> void:
 		return
 	if _select_tw != null and _select_tw.is_valid():
 		_select_tw.kill()
-	car.scale = Vector3(SELECT_SCALE, SELECT_SCALE, SELECT_SCALE)
+	_set_selection_scale(SELECT_SCALE)
 	_turn_angle = 0.0
 	_select_turn = SELECT_TURN
 	_select_tw = create_tween().set_parallel(true)
 	_select_tw.tween_property(self, "_select_turn", 0.0, SELECT_TURN_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_select_tw.tween_property(car, "scale", Vector3.ONE, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_select_tw.tween_method(_set_selection_scale, SELECT_SCALE, 1.0, SELECT_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_select_tw.tween_method(_light_sweep, 0.0, 1.0, SELECT_S)
 	var p: Dictionary = orbit.preset_pose(_view)
 	if p.is_empty():
@@ -558,6 +558,11 @@ func _play_select_transition() -> void:
 		_shift = Vector2(fit.y, fit.z)
 	orbit.set_pose(yaw, pitch, dist, float(p["fov"]))
 	orbit.go_preset(_view)
+
+
+func _set_selection_scale(factor: float) -> void:
+	car.scale = Vector3.ONE * factor
+	_set.contact_shadow.scale = Vector3(factor, 1.0, factor)
 
 
 ## The light sweep of a car change: the key swings in from the side and flashes to twice its energy, the stage pool follows,
@@ -607,6 +612,8 @@ func _spawn_car() -> void:
 	car.paint_colour = BrandPaint.for_car(car_id)  # the player's paint, else the maker's
 	car.rotation.y = CAR_TURN
 	_pivot.add_child(car)
+	if _set != null and _set.contact_shadow != null:
+		ShowroomSet.align_tyres(_set.contact_shadow, car)
 	CAR_ROOF.apply(car, car_id)
 	_build_ao()
 	if Settings.get_preset_id() != "low":  # the floor mirror (full tier) draws the LOD1 copy, not LOD0
@@ -842,6 +849,8 @@ func _build_showroom() -> void:
 	_set.planar = built["planar"]
 	_set.contact_shadow = ShowroomSet.make_contact_shadow(0.004)
 	_pivot.add_child(_set.contact_shadow)
+	if car != null:
+		ShowroomSet.align_tyres(_set.contact_shadow, car)
 	GARAGE_ROOM.build(_set, _set.floor_material, TURNTABLE_R, CAR_Y)
 
 

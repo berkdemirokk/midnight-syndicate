@@ -98,7 +98,7 @@ func test_every_car_spec_is_physical() -> void:
 
 
 func test_showroom_drivetrains_match_their_specs() -> void:
-	var awd := ["kestrel_apex", "kestrel_revenant", "kestrel_gtr", "bosfor_yildirim"]
+	var awd := ["kestrel_apex", "kestrel_revenant", "kestrel_gtr", "bosfor_yildirim", "noctra_titan"]
 	for id: String in CarCatalog.available_ids():
 		var spec := load(CarCatalog.spec_path(id)) as CarSpec
 		var expected := "AWD" if id in awd else ("FWD" if id == "noctra_meridian" else "RWD")

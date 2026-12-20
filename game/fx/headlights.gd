@@ -7,7 +7,7 @@ const POOL_SHADER_PATH: String = "res://shaders/glow_pool.gdshader"
 const POOL_AHEAD_M: float = 3.0  ## pool centre in front of the car origin (-Z)
 const POOL_RADIUS_M: float = 2.6
 const POOL_ROAD_Y_M: float = -0.44  ## same road level as Underglow (the car origin is 0.47 m above the road)
-const POOL_STRENGTH: float = 0.6
+const POOL_STRENGTH: float = 0.4
 const POOL_COLOR: Color = Color(1.0, 0.95, 0.82)
 ## The player's beam on the road at night: the spot alone lit no visible patch ahead of the car (L-N4). One soft quad, the
 ## rivals' shader, long and faint, so it never reads as the white disc of the old beam. [centre ahead m, half width m, length : width, strength, depth pull m]
@@ -110,6 +110,8 @@ func _build_pool(gain: float = 1.0, colour: Color = POOL_COLOR) -> void:
 	_pool.mesh = plane
 	_pool.material_override = mat
 	_pool.position = Vector3(0.0, POOL_ROAD_Y_M, -POOL_AHEAD_M)
+	if lamp_pools:
+		_pool.scale = Vector3(0.75, 1.0, 1.2)  # narrow the rival beam across lanes and stretch it along the road
 	_pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_pool.layers = mesh_layers
 	add_child(_pool)

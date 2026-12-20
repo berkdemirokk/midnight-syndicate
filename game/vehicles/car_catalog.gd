@@ -17,6 +17,8 @@ const DEFAULT_CARS: Array[Dictionary] = [
 	{"id": "noctra_meridian", "class": "gt", "price": 36000, "rep": 1100, "rival": true},
 	{"id": "kestrel_vanta", "class": "super", "price": 56000, "rep": 1700, "rival": true},
 	{"id": "bosfor_yildirim", "class": "hyper", "price": 100000, "rep": 3200, "rival": true},
+	{"id": "noctra_titan", "class": "super", "price": 48000, "rep": 1300, "rival": true},
+	{"id": "kestrel_strike", "class": "super", "price": 56000, "rep": 1700, "rival": true},
 ]
 
 ## Kept for old profiles, purchased setups and restored entitlements. Never offered for sale.
@@ -38,13 +40,10 @@ const LEGACY_CARS: Array[Dictionary] = [
 	{"id": "arden_shaker", "class": "muscle", "price": 16000, "rep": 450, "rival": true},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_sovereign", "class": "sport", "price": 28000, "rep": 850},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	{"id": "noctra_volta", "class": "gt", "price": 32000, "rep": 1000},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
-	{"id": "noctra_titan", "class": "super", "price": 48000, "rep": 1300},  # CC BY 4.0 model, see THIRD_PARTY_LICENSES.md
 	# CC BY 4.0 models from Sketchfab (MMC Works, Fishboe), see THIRD_PARTY_LICENSES.md and the in-game credits
 	{"id": "bosfor_vali", "class": "street", "price": 9000, "rep": 100},
 	{"id": "noctra_regent", "class": "sport", "price": 22000, "rep": 700},
 	{"id": "kestrel_lynx", "class": "sport", "price": 26000, "rep": 800, "rival": true},
-	# Concept cars by Unity Fan (Sketchfab), public domain by the author's statement: assets_src/third_party/sketchfab_unityfan/LICENSE_EVIDENCE.md
-	{"id": "kestrel_strike", "class": "super", "price": 56000, "rep": 1700, "rival": true},
 ]
 const ALL_CARS: Array[Dictionary] = DEFAULT_CARS + LEGACY_CARS
 

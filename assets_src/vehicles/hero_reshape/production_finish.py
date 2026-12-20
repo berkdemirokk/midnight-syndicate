@@ -14,7 +14,8 @@ from hero_defects import ROOT, Glb, add, drop
 
 
 CARS = ("noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant")
-ADDITIONAL = ("kestrel_vanta", "bosfor_yildirim", "kestrel_marten", "kestrel_gtr", "noctra_meridian")
+ADDITIONAL = ("kestrel_vanta", "bosfor_yildirim", "kestrel_marten", "kestrel_gtr", "noctra_meridian",
+              "noctra_titan", "kestrel_strike")
 # Enamel in linear RGB (Kairova crimson, Blackridge scarlet, Ravenholt silver, Aerovane gold).
 ENAMEL = {
     "noctra_sable": (.71, .010, .027),
@@ -27,9 +28,12 @@ ENAMEL = {
     "kestrel_marten": (.033, .342, .710),
     "kestrel_gtr": (.033, .342, .710),
     "noctra_meridian": (.265, .274, .296),
+    "noctra_titan": (.033, .342, .710),
+    "kestrel_strike": (.85, .477, .073),
 }
 STAMP = "machined_brakes_v1"
-LEVELS = {"noctra_sable": 2, "noctra_azure": 2, "noctra_meridian": 2, "bosfor_yildirim": 3}
+LEVELS = {"noctra_sable": 2, "noctra_azure": 2, "noctra_meridian": 2, "bosfor_yildirim": 3,
+          "kestrel_strike": 2, "noctra_titan": 4}
 
 
 def rotor_texture(path):
@@ -195,6 +199,174 @@ def halcyon_grille(g, lod):
     g.put(idx, vc)
 
 
+def shade_detail(g, prim, quads, tones):
+    """Keep the new facets in the existing draw and preserve the baked shading elsewhere."""
+    add(g, prim, quads)
+    idx = prim["attributes"]["COLOR_0"]
+    colours = g.get(idx)
+    colours[-len(quads)*4:, :3] = np.rint(np.repeat(tones, 4)[:, None]*65535)
+    g.put(idx, colours)
+
+
+def stahl_wheel(g, corner):
+    # A graphite inset along each of the five spokes, inside the bright
+    # machined shoulders. Positions follow the three bends of the spoke.
+    prim = g.prim("wheel_" + corner, "M_Rim")
+    side = 1 if corner.endswith("L") else -1
+    quads = []
+    for angle in np.arange(5) * (2*np.pi/5):
+        c, s = np.cos(angle), np.sin(angle)
+        edge = []
+        for x, r, width in ((.101, .136, .002), (.1108, .184, .011),
+                            (.118, .252, .011), (.119, .262, .005)):
+            edge.append([(side*x, r*c - t*s, r*s + t*c) for t in (-width, width)])
+        for near, far in zip(edge, edge[1:]):
+            quads.append([near[0], far[0], far[1], near[1]][::side])
+    shade_detail(g, prim, quads, [.043]*len(quads))
+
+
+def stahl_arch_clearance(g, lod):
+    # A strip of the original undertray ran through all four rims. Recess
+    # only its outboard edge behind the tyre. Split the long triangles at
+    # the front and rear of each opening before moving their shared edge.
+    prim = g.prim("trim" if lod else "underbody", "M_Trim")
+    attrs, faces = g.read(prim)
+    p = attrs["POSITION"]
+    tri = p[faces]
+    low = tri[:, :, 1].max(1) < .37
+    outside = np.abs(tri[:, :, 0]).max(1) > .65
+    cut = low & outside & (np.abs(tri[:, :, 2]).max(1) > 1.07)
+    vertices = np.column_stack([attrs[k] for k in ("POSITION", "NORMAL", "COLOR_0")]).astype(float)
+    parts = []
+    for face in vertices[faces[cut]]:
+        polys = [face]
+        for z in (-1.92, -1.075, 1.075, 1.92):
+            split = []
+            for polygon in polys:
+                if not polygon[:, 2].min() < z < polygon[:, 2].max():
+                    split.append(polygon)
+                    continue
+                sides = [[], []]
+                for a, b in zip(polygon, np.roll(polygon, -1, axis=0)):
+                    if a[2] <= z:
+                        sides[0].append(a)
+                    if a[2] >= z:
+                        sides[1].append(a)
+                    if (a[2]-z)*(b[2]-z) < 0:
+                        point = a + (b-a)*((z-a[2])/(b[2]-a[2]))
+                        for pts in sides:
+                            pts.append(point)
+                split.extend(np.array(pts) for pts in sides)
+            polys = split
+        for polygon in polys:
+            if 1.075 < abs(polygon[:, 2].mean()) < 1.92:
+                polygon[:, 0] = np.clip(polygon[:, 0], -.64, .64)
+            parts.extend(polygon[[0, i-1, i]] for i in range(2, len(polygon)))
+    parts = np.array(parts)
+    u, v = parts[:, 1, :3]-parts[:, 0, :3], parts[:, 2, :3]-parts[:, 0, :3]
+    new = parts[np.linalg.norm(np.cross(u, v), axis=1) > 1.e-8].reshape(-1, 10)
+    new[:, 3:6] /= np.maximum(np.linalg.norm(new[:, 3:6], axis=1, keepdims=True), 1.e-8)
+    for k, cols in (("POSITION", slice(0, 3)), ("NORMAL", slice(3, 6)), ("COLOR_0", slice(6, 10))):
+        attrs[k] = np.vstack([attrs[k], new[:, cols].astype(attrs[k].dtype)])
+    g.write(prim, attrs, np.vstack([faces[~cut], len(p)+np.arange(len(new)).reshape(-1, 3)]))
+
+
+def stahl_step(g):
+    # Recessed sill with a stepped running board. A pale triangular fan on
+    # the original sill picked up the studio strip under both doors.
+    for node in ("underbody", "trim"):
+        prim = g.prim(node, "M_Trim")
+        a, _ = g.read(prim)
+        x, y, z = a["POSITION"].T
+        mask = (np.abs(x) > .85) & (y < .43) & (np.abs(z) < 1.07)
+        colours = a["COLOR_0"]
+        colours[mask, :3] = np.rint(.105*colours[mask, :3])
+        g.put(prim["attributes"]["COLOR_0"], colours)
+    quads, tones = [], []
+    for side in (-1, 1):
+        sections = []
+        for z, x in [(-1.04, .955), (-.965, .995), (-.85, 1.0), (.85, 1.0), (.965, .995), (1.04, .955)]:
+            sections.append([(side*r, y, z) for r, y in
+                             ((.90, .349), (x-.006, .349), (x, .342), (x, .317),
+                              (x-.007, .309), (.89, .309))])
+        for a, b in zip(sections, sections[1:]):
+            for i, value in enumerate((.006, .035, .005, .013, .003)):
+                quads.append([a[i], b[i], b[i+1], a[i+1]][::side])
+                tones.append(value)
+    shade_detail(g, g.prim("trim", "M_Trim"), quads, tones)
+
+
+def furore_seams(g):
+    # Project narrow panel gaps onto the actual bonnet and door skins.
+    # Work in YZ on the door and XZ on the bonnet. Select the outermost hit
+    # so no part of a strip cuts through the cabin or an arch liner.
+    attrs, faces = g.read(g.prim("body", "M_Paint"))
+    tri = attrs["POSITION"][faces].astype(float)
+    quads = []
+
+    def seam(axis, controls):
+        points = []
+        for a, b in zip(controls, controls[1:]):
+            count = int(np.ceil(np.linalg.norm(np.subtract(a, b))/.019))
+            points.extend(np.linspace(a, b, count, endpoint=False))
+        points = np.array(points + [controls[-1]])
+        tangents = np.gradient(points, axis=0)
+        offsets = tangents[:, ::-1] * [-1., 1.]
+        offsets *= .00235 / np.linalg.norm(offsets, axis=1, keepdims=True)
+        coords = [1-axis, 2]
+        source = tri[tri[:, :, axis].max(1) > (.79 if axis == 0 else .49)]
+        base, b, c = source.transpose(1, 0, 2)
+        u, v = b - base, c - base
+        det = u[:, coords[0]] * v[:, 2] - u[:, 2] * v[:, coords[0]]
+        det[np.abs(det) < 1.e-11] = np.nan
+        edges = []
+        for uv in (points-offsets, points+offsets):
+            out = np.empty((len(uv), 3))
+            out[:, coords] = uv
+            for i, p in enumerate(uv):
+                x, z = (p-base[:, coords]).T
+                s = (x*v[:, 2] - z*v[:, coords[0]]) / det
+                t = (z*u[:, coords[0]] - x*u[:, 2]) / det
+                hit = (s >= 0) & (t >= 0) & (s+t <= 1)
+                h = base[:, axis] + s*u[:, axis] + t*v[:, axis]
+                out[i, axis] = h[hit].max() if hit.any() else np.nan
+            ok = np.flatnonzero(out[:, axis] > (.79 if axis == 0 else .49))
+            assert len(ok) >= len(out)*.85
+            out[:, axis] = np.interp(np.arange(len(out)), ok, out[ok, axis]) + .002
+            edges.append(out)
+        l, r = edges
+        for i in range(len(l)-1):
+            q = np.array([l[i], l[i+1], r[i+1], r[i]])[::1-2*axis]
+            quads.extend([q, q[::-1] * (-1., 1., 1.)])
+
+    seam(0, [(.852, .608), (.835, .625), (.754, .678), (.615, .701), (.577, .694),
+             (.466, .603), (.350, .494), (.28, .441), (.269, .426), (.276, .155),
+             (.274, -.11), (.265, -.267), (.294, -.289)])
+    seam(0, [(.60, -.573), (.676, -.614), (.715, -.626), (.795, -.604), (.884, -.563)])
+    seam(1, [(.757, .784), (.784, .969), (.780, 1.178), (.765, 1.38),
+             (.749, 1.574), (.744, 1.681)])
+    shade_detail(g, g.prim("trim", "M_Trim"), quads, [.004]*len(quads))
+
+
+def furore_diffuser(g):
+    # The floor ended 31 cm ahead of the two tailpipes. Close the open view
+    # through the car, between the four existing carbon strakes and the tyres.
+    # The back wall sits 43 mm inside the pipe bores. The lip follows the
+    # rounded bumper and stays above the original underbody at 140 mm.
+    section = [(-.63, -1.865, .167), (-.53, -1.965, .164), (-.40, -2.024, .166),
+               (-.21, -2.024, .166), (.21, -2.024, .166), (.40, -2.024, .166),
+               (.53, -1.965, .164), (.63, -1.865, .167)]
+    quads, tones = [], []
+    for (x, z, y), (u, w, v) in zip(section, section[1:]):
+        quads.extend([
+            [(x, y, -1.826), (x, .366, -1.826), (u, .366, -1.826), (u, v, -1.826)],
+            [(x, y, z), (u, v, w), (u, v, -1.826), (x, y, -1.826)][::-1],
+            [(x, y-.014, z+.008), (x, y, z), (u, v, w), (u, v-.014, w+.008)],
+        ])
+        tones.extend([.003, .008, .025])
+    shade_detail(g, g.prim("trim", "M_Trim"), quads, tones)
+
+
 def fill_plate_holder(g, car):
     # Reuse the plate surface on the empty front mounts. On the nose the
     # lettering reads towards +X and the holder follows the sloping bumper.
@@ -243,6 +415,10 @@ def finish(g, car, lod):
         inset_lining(g)
     elif car == "noctra_meridian":
         halcyon_grille(g, lod)
+    elif car == "kestrel_strike":
+        furore_diffuser(g)
+    elif car == "noctra_titan":
+        stahl_arch_clearance(g, lod)
     elif car == "bosfor_yildirim":
         # Four isolated wing remnants float below the outer endplates.
         def fragments(t, _):
@@ -251,6 +427,10 @@ def finish(g, car, lod):
         removed = drop(g, "trim", "M_Carbon" if lod == 0 else "M_Trim", fragments)
         assert removed == 4
     if lod == 0:
+        if car == "kestrel_strike":
+            furore_seams(g)
+        elif car == "noctra_titan":
+            stahl_step(g)
         if car in ("kestrel_marten", "kestrel_gtr", "noctra_meridian"):
             refine_hood(g)
         if car in ("kestrel_gtr", "noctra_meridian"):
@@ -258,8 +438,10 @@ def finish(g, car, lod):
         for corner in ("FL", "FR", "RL", "RR"):
             finish_brake(g, car, corner)
             if car in ("arden_havoc", "kestrel_apex", "noctra_azure", "kestrel_vanta",
-                       "kestrel_marten", "kestrel_gtr", "noctra_meridian"):
+                       "kestrel_marten", "kestrel_gtr", "noctra_meridian", "noctra_titan", "kestrel_strike"):
                 shade_barrel(g, corner)
+            if car == "noctra_titan":
+                stahl_wheel(g, corner)
     extras[STAMP] = 1
     g.save()
 

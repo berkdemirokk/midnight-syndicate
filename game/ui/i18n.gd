@@ -629,6 +629,8 @@ const DICT: Dictionary = {
 	"milestone.district_all": {"tr": "ŞEHRE HÜKMET", "en": "RULE THE CITY", "es": "DOMINA LA CIUDAD", "ca": "DOMINA LA CIUTAT"},
 	"milestone.cars_5": {"tr": "5 ARABA", "en": "5 CARS", "es": "5 COCHES", "ca": "5 COTXES"},
 	"milestone.level_10": {"tr": "SEVİYE 10", "en": "LEVEL 10", "es": "NIVEL 10", "ca": "NIVELL 10"},
+	"milestone.garage_150": {"tr": "150 YILDIZ", "en": "150 STARS", "es": "150 ESTRELLAS", "ca": "150 ESTRELLES"},
+	"milestone.garage_210": {"tr": "210 YILDIZ", "en": "210 STARS", "es": "210 ESTRELLAS", "ca": "210 ESTRELLES"},
 	"milestone.stars_all": {"tr": "TÜM YILDIZLAR", "en": "EVERY STAR", "es": "TODAS LAS ESTRELLAS", "ca": "TOTES LES ESTRELLES"},
 	# --- district defence and milestone rewards ---
 	"district.status.defend": {"tr": "BÖLGE SALDIRI ALTINDA", "en": "UNDER ATTACK", "es": "BAJO ATAQUE", "ca": "SOTA ATAC"},

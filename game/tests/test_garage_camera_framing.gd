@@ -156,7 +156,7 @@ func test_every_car_stays_in_the_free_rect_on_purchase_screen() -> void:
 
 func _run(screens: Array) -> void:
 	var ids: Array[String] = CarCatalog.garage_ids()
-	check(CarCatalog.available_ids().size() == 10 and CarCatalog.ALL_CARS.size() == 30, "ten shop cars plus 20 legacy cars")
+	check(CarCatalog.available_ids().size() == 12 and CarCatalog.ALL_CARS.size() == 30, "twelve shop cars plus 18 legacy cars")
 	var checks: int = 0
 	for size: Vector2i in SIZES:
 		MSTheme.set_phone(size.x > 2500)
@@ -255,6 +255,13 @@ func test_car_stays_inside_the_iphone_safe_area() -> void:
 		g.show_car(id)
 		await tree.process_frame
 		await tree.process_frame
+		var shadow: Node3D = g.get_node("Pivot/ContactShadow")
+		var hubs: Array[Node3D] = g.car.get_wheel_nodes()
+		check(hubs.size() == 4, id + " wheel hubs")
+		for i in hubs.size():
+			var hub := shadow.to_local(hubs[i].global_position)
+			var patch := shadow.get_child(i + 1) as Node3D
+			check(Vector2(hub.x, hub.z).distance_to(Vector2(patch.position.x, patch.position.z)) < 0.002, "%s tyre %d hub %s patch %s" % [id, i, hub, patch.position])
 		var pts: PackedVector3Array = g.silhouette_points(false)
 		var free: Rect2 = _free(g, Vector2(_canvas(size)))
 		check(free.position.x >= 160.0 and free.end.x <= float(_canvas(size).x) - 160.0 and free.end.y <= float(_canvas(size).y) - 80.0, "%s: the free rect keeps out of the safe-area insets (%s)" % [id, free])

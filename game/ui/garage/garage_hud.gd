@@ -1286,7 +1286,7 @@ func _tab_button(key: String) -> Button:
 ## Texture for Button.icon: the checkered flag from ui_icon.gd, or a line icon rasterised here.
 func _icon_tex(kind: String, px: int) -> Texture2D:
 	if kind == "flag":
-		return ICON.texture("flag", px, MSTheme.PEARL)
+		return ICON.texture("flag", px, MSTheme.ACCENT_INK)
 	return _line_icon_texture(kind, px)
 
 

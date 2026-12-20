@@ -222,8 +222,7 @@ static func next_event(id: int) -> String:
 # --- milestones and completion ---------------------------------------------------------------------------
 
 ## Career milestones, all read from the profile: {"id", "stat", "target", "cash"}. Text key: "milestone.<id>".
-## "cash" is paid once when the milestone is reached (GameState.claim_milestones, "milestones_paid"): 43 000 in all,
-## under 4 % of a three-star career, so the 1.5-2.0 cost band of test_economy holds.
+## One-time garage awards at 150 and 210 stars fund the two extra builds without raising replay income.
 const MILESTONES: Array[Dictionary] = [
 	{"id": "first_win", "stat": "wins", "target": 1, "cash": 1000},
 	{"id": "wins_10", "stat": "wins", "target": 10, "cash": 3000},
@@ -232,6 +231,8 @@ const MILESTONES: Array[Dictionary] = [
 	{"id": "district_all", "stat": "districts", "target": -1, "cash": 10000},  ## target -1 = every district of the catalog
 	{"id": "cars_5", "stat": "cars", "target": 5, "cash": 3000},
 	{"id": "level_10", "stat": "level", "target": 10, "cash": 4000},
+	{"id": "garage_150", "stat": "stars", "target": 150, "cash": 120000},
+	{"id": "garage_210", "stat": "stars", "target": 210, "cash": 180000},
 	{"id": "stars_all", "stat": "stars", "target": 0, "cash": 12000},  ## target 0 = every star of the catalog
 ]
 

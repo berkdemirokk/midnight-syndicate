@@ -77,7 +77,7 @@ const MODEL_PAINT: Dictionary = {
 	"noctra_sable": Color(0.557, 0.059, 0.118),  # Kagero: the candy red of its brief (CarMaterials.DEFAULT_PAINT) and of every picture of the game. Navy until 2026-12-14: the first car a player drives was nearly black in its first race at sunset
 	"bosfor_yildirim": Color(0.035, 0.13, 0.22),  # Aurelion: deep petrol-blue metallic under clearcoat (titanium grey did not separate from the grey plinth); gold Aerovane calipers
 	"kestrel_vanta": Color(0.79, 0.78, 0.74),  # Lumessa: pearl (its design sheet). 0.93 until 2026-12-14: two thirds of its flank clipped to flat white by day and it read as clay
-	"kestrel_strike": Color(0.95, 0.38, 0.06),  # Furore: arancio
+	"kestrel_strike": Color(0.80, 0.31, 0.035),  # Furore: blood orange
 	"kestrel_apex": Color(0.10, 0.42, 0.20),  # Cassira: verde
 	"noctra_regent": Color(0.05, 0.07, 0.15),  # Marlowe: midnight blue
 	"noctra_sovereign": Color(0.32, 0.04, 0.08),  # Ashcombe: claret
@@ -92,7 +92,7 @@ const MODEL_PAINT: Dictionary = {
 	"bosfor_vali": Color(0.52, 0.24, 0.09),  # Kumo: copper
 	"bosfor_serce": Color(0.98, 0.78, 0.10),  # Flux R: Voltrone yellow
 	"bosfor_kivilcim": Color(0.20, 0.54, 0.50),  # Arc E: teal
-	"noctra_titan": Color(0.11, 0.12, 0.13),  # Stahl R9: graphite
+	"noctra_titan": Color(0.065, 0.215, 0.22),  # Stahl R9: deep mineral teal
 	"noctra_volta": Color(0.82, 0.82, 0.81),  # Funke GT-X: white
 	"kestrel_gtr": Color(0.33, 0.105, 0.52),  # Kante GT, metallic amethyst
 	"bosfor_lale": Color(0.24, 0.20, 0.42),  # Vesper Mk I: hyacinth
@@ -113,6 +113,8 @@ const MODEL_RIM: Dictionary = {
 	"kestrel_marten": Color(0.54, 0.55, 0.57),
 	"kestrel_gtr": Color(0.53, 0.55, 0.56),
 	"noctra_meridian": Color(0.58, 0.57, 0.55),
+	"noctra_titan": Color(0.45, 0.47, 0.50),  # Stahl R9: satin graphite with recessed spoke faces
+	"kestrel_strike": Color(0.53, 0.51, 0.48),
 	"kestrel_revenant": Color(0.56, 0.57, 0.59),  # Vantaro: satin alloy turbine wheel. The plain silver made its wide petals near-white mirror patches (see CarMaterials.RIM_SATIN_CARS)
 }
 

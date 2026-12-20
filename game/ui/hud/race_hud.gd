@@ -521,10 +521,12 @@ func _paint(c: Control) -> void:
 		var sb := Rect2(_slip_label.pos.x, _slip_label.pos.y + _slip_label.height() + 2.0, _slip_label.width(), 4.0)
 		tr.rect(sb, Color(0.0, 0.0, 0.0, 0.45 * _slip_label.modulate.a))
 		tr.rect(Rect2(sb.position, Vector2(sb.size.x * _slip_fill, sb.size.y)), MSTheme.tint(MSTheme.ACCENT, _slip_label.modulate.a))
-	# Gear: a smaller figure to the left of the digits, on their baseline, a faint slanted rule between.
+	# Keep the gear legible over bright pavement. Batch its backplate with the tachometer.
 	var rule_x: float = _speed_label.pos.x - 20.0
 	_gear_label.pos = Vector2(rule_x - 14.0 - _gear_label.width(), _speed_label.pos.y + _speed_label.height() - _gear_label.height() - 12.0)
-	_tick(tr, rule_x, _speed_label.pos.y + _speed_label.height() * 0.3, _speed_label.height() * 0.42, MSTheme.tint(MSTheme.TITANIUM, 0.4), 3.0)
+	var gear_box := Rect2(_gear_label.pos, Vector2(_gear_label.width(), _gear_label.height())).grow_individual(15.0, -2.0, 15.0, -2.0)
+	tr.slant(gear_box, 9.0, MSTheme.tint(MSTheme.GRAPHITE, 0.93))
+	tr.slant(Rect2(gear_box.position, Vector2(13.0, gear_box.size.y)), 9.0, _gear_label.color)
 	var limiter: bool = _car != null and shift_lit(_car.rpm_norm) >= SHIFT_LIGHTS
 	_speedo.paint(tr, bar, 0.55 + 0.45 * absf(sin(_pulse_t * TAU * 4.0)) if limiter else 1.0)
 	_nitro.paint(tr, nc)
@@ -589,7 +591,7 @@ func _layout_top_left(tr: HudTris) -> float:
 			var ys := PackedFloat32Array([ry, ry + LB_ROW_H])
 			tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.GRAPHITE, LB_PLATE_A * opacity))
 			if i == _me_row:
-				tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.ACCENT, 0.28 * opacity))
+				tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.ACCENT, 0.14 * opacity))
 	for i: int in LB_ROWS:
 		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - _lb_place[i].height()) * 0.5
 		_lb_place[i].pos = Vector2(TL_X, ty)
@@ -1070,7 +1072,7 @@ func _refresh_speed() -> void:
 		_set_text("speed", _speed_label, str(kmh))
 	# At the redline the speed reads red, like the shift lamps above it.
 	_speed_label.color = MSTheme.RED if _car.rpm_norm >= _speedo.redline_norm else MSTheme.PEARL
-	_gear_label.color = MSTheme.RED if _gear_flash > 0.35 else MSTheme.PEARL  # a shift lights the gear red for a moment
+	_gear_label.color = MSTheme.RED if _gear_flash > 0.35 else MSTheme.ACCENT
 	var gkey: int = _shown_gear() if _car.gear > 0 else (-1 if _car.forward_speed < -REVERSE_MS else 0)
 	if _int_changed("gear", gkey):
 		_set_text("gear", _gear_label, _gear_text())
@@ -1366,11 +1368,11 @@ func _refresh_leaderboard() -> void:
 			while limit > 1 and _lb_name[i].width() > room:
 				limit -= 1
 				_lb_name[i].set_text(_compact_name(source, limit))
-		# The player row is pearl; rivals are titanium; an eliminated row reads in DANGER.
-		var row_col: Color = MSTheme.PEARL if mine else MSTheme.TITANIUM
+		# Only the nearest chaser gets the gap warning when the pack is tight.
+		var row_col: Color = MSTheme.ACCENT if mine else MSTheme.PEARL
 		_lb_place[i].color = row_col
 		_lb_name[i].color = row_col
-		var close_behind: bool = tagged and diff < 0.0 and absf(diff) / v < GAP_BEHIND_WARN_S  # a car this close behind is a threat
+		var close_behind: bool = tagged and start + i == me + 1 and diff < 0.0 and absf(diff) / v < GAP_BEHIND_WARN_S
 		_lb_gap[i].color = MSTheme.DANGER if out or close_behind else row_col
 
 

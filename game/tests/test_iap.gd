@@ -183,7 +183,7 @@ func test_restore_keeps_previous_pack_cars_and_setup() -> void:
 	var pair := _service()
 	var svc: Node = pair[0]
 	var mock: IapBackendMock = pair[1]
-	# Three former pack cars are sold again for career cash.
+	# Four former pack cars are sold again for career cash.
 	var legacy := ["bosfor_vali", "arden_ramjet", "arden_bruiser", "kestrel_marten", "kestrel_gtr", "kestrel_strike", "kestrel_vanta"]
 	for id: String in legacy:
 		GameState.own_car(id)
@@ -195,12 +195,12 @@ func test_restore_keeps_previous_pack_cars_and_setup() -> void:
 	svc.pump()
 	GameState.open_profile(TEMP_SAVE)
 	var garage := CarCatalog.garage_ids()
-	check(garage.size() == 14, "ten current plus four owned cars outside the shop")
+	check(garage.size() == 15, "twelve current plus three owned cars outside the shop")
 	for id: String in legacy:
 		check(garage.count(id) == 1 and GameState.has_car(id), "historical grant remains owned exactly once: " + id)
-		check(CarCatalog.available_ids().has(id) == (id in ["kestrel_marten", "kestrel_gtr", "kestrel_vanta"]), "restored car visibility: " + id)
+		check(CarCatalog.available_ids().has(id) == (id in ["kestrel_marten", "kestrel_gtr", "kestrel_vanta", "kestrel_strike"]), "restored car visibility: " + id)
 	for id: String in CarCatalog.available_ids():
-		check(GameState.has_car(id) == (id not in ["noctra_meridian", "bosfor_yildirim"]), "restore respects pack contents and prior ownership: " + id)
+		check(GameState.has_car(id) == (id not in ["noctra_meridian", "bosfor_yildirim", "noctra_titan"]), "restore respects pack contents and prior ownership: " + id)
 	check(CarCatalog.race_car_id() == "kestrel_vanta" and GameState.get_setup("kestrel_vanta")["paint_color"] == "1e5aa0", "restore preserves selection and paint")
 	svc.free()
 	_restore(old)
@@ -298,7 +298,7 @@ func test_products_are_cosmetic_or_time_savers() -> void:
 			var k: String = str((IapCatalog.PRODUCTS[sku] as Dictionary)[key])
 			check(I18n.has_key(k), "%s has text key %s" % [sku, k])
 	check(IapCatalog.sku_of("com.other.app.starter_pack") == "" and IapCatalog.sku_of(IapCatalog.PREFIX + "gems") == "", "foreign ids are not ours")
-	check(CarCatalog.available_ids().size() == 10, "ten active cars")
+	check(CarCatalog.available_ids().size() == 12, "twelve active cars")
 	# The shop code has no cash, boost or random reward path.
 	var src: String = FileAccess.get_file_as_string("res://store/iap_service.gd")
 	check(not src.contains("add_cash") and not src.contains("randi") and not src.contains("randf"), "no cash grant, no randomness")

@@ -116,5 +116,6 @@ func test_collection_strip_and_tabs() -> void:
 	for page: String in ["paint", "rims", "upgrades"]:
 		check(hud.get_tab_button(page) != null, "tab %s exists" % page)
 	check(hud.get_race_button().theme_type_variation == &"PrimaryButton", "RACE is the one primary button")
+	check(hud.get_race_button().icon != null and hud.get_race_button().text.contains(I18n.t("garage.race")), "the race action has its flag and translated caption")
 	await cleanup([g])
 	_restore(old)

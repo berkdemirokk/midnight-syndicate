@@ -147,11 +147,23 @@ static func make_contact_shadow(lift: float) -> Node3D:
 	return root
 
 
+## The four tyre patches follow the visible model, including asymmetric axle offsets.
+static func align_tyres(shadow: Node3D, model: CarLod) -> void:
+	shadow.scale = Vector3.ONE  # a fast selection can interrupt the previous car's entrance
+	var wheels := model.get_wheel_nodes()
+	if wheels.size() != 4:
+		return
+	for i in 4:
+		var hub := shadow.to_local(wheels[i].global_position)
+		var patch := shadow.get_child(i + 1) as MeshInstance3D
+		patch.position = Vector3(hub.x, patch.position.y, hub.z)
+
+
 static func _shadow_quad(at: Vector2, size: Vector2, strength: float, prio: int) -> MeshInstance3D:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
 	g.colors = PackedColorArray([
-		Color(0, 0, 0, strength), Color(0, 0, 0, strength * 0.55),
+		Color(0, 0, 0, strength), Color(0, 0, 0, strength * (0.84 if prio == 1 else 0.55)),
 		Color(0, 0, 0, strength * 0.14), Color(0, 0, 0, 0.0),
 	])
 	var tex := GradientTexture2D.new()

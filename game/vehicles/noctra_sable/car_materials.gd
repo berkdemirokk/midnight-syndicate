@@ -77,12 +77,13 @@ const RIM_ANISOTROPY: float = 0.75  ## stretched highlight across the brushing
 ## plate: at RIM_ROUGHNESS it mirrored the floor and the lamps as near-white patches (studio, garage, day race). The
 ## Lumessa's thin spokes get the same satin so they catch the room from every side and stand off the disc behind them.
 const RIM_ROUGHNESS_SATIN: float = 0.6
-const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta", "arden_havoc", "noctra_azure", "kestrel_apex"]
+const RIM_SATIN_CARS: PackedStringArray = ["kestrel_revenant", "kestrel_vanta", "arden_havoc", "noctra_azure", "kestrel_apex", "noctra_titan", "kestrel_strike"]
 ## production_finish.py maps the steel sweep into UV0. The caliper samples the white corner.
 const ROTOR_UV: StringName = &"rotor_uv"
 const ROTOR_CARS: PackedStringArray = [
 	"noctra_sable", "arden_havoc", "noctra_azure", "kestrel_apex", "kestrel_revenant",
 	"kestrel_vanta", "bosfor_yildirim", "kestrel_gtr", "kestrel_marten", "noctra_meridian",
+	"noctra_titan", "kestrel_strike",
 ]
 const TIRE_ROUGHNESS: float = 0.88  ## rubber: matte, with sidewall variation from the map
 const TIRE_ALBEDO: Color = Color(0.36, 0.36, 0.37)  ## near-black rubber, clearly darker than the rim (0.55 until 2026-12-14: the tyre and a grey rim shared one tone)
@@ -128,7 +129,7 @@ const TIP_SPECULAR: float = 0.9  ## a dielectric gloss on the dark lip: the part
 const TIP_ROUGHNESS: float = 0.28
 ## Muscle car chrome (Ironclad, R4-CAR-05 and V4-CAR-02): a mirror bumper and sill reflect the sky as one thick white bar and
 ## white tubes. Satin steel keeps the metal and loses the white.
-const CHROME_SATIN_CARS: PackedStringArray = ["arden_bruiser", "arden_havoc", "noctra_meridian", "kestrel_marten"]
+const CHROME_SATIN_CARS: PackedStringArray = ["arden_bruiser", "arden_havoc", "noctra_meridian", "kestrel_marten", "noctra_titan", "kestrel_strike"]
 const CHROME_SATIN_ALBEDO: Color = Color(0.46, 0.47, 0.5)  ## one steel tone for every chrome part of the car (its part colours are dropped: the bumper's was white)
 const CHROME_SATIN_ROUGHNESS: float = 0.38
 const CHROME_SATIN_METALLIC: float = 0.75
@@ -328,7 +329,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				# So do the Aurelion's black wing panels and intake surround: they lie open to the
 				# lights above and read as pale grey patches with the default trim.
 				# And the Lumessa: the bonnet shut line and windscreen seal shone white in the sun.
-				var sill_trim: bool = car_id in ["noctra_sable", "bosfor_yildirim", "kestrel_vanta"] and nm == "M_Trim" and vc
+				var sill_trim: bool = car_id in ["noctra_sable", "bosfor_yildirim", "kestrel_vanta", "noctra_titan", "kestrel_strike"] and nm == "M_Trim" and vc
 				if sill_trim:
 					slot += "#satin"
 				# The Aurelion's headlamp pods sit behind covers that are part of its window glass
@@ -338,7 +339,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var under_glass: bool = car_id == "bosfor_yildirim" and nm == "M_LightFront"
 				if under_glass:
 					slot += "#under_glass"
-				var fine_cells: bool = car_id == "noctra_sable" and nm == "M_LightFront"  # its corner strips are 4 cm wide: one 4 cm cell was a white slab, 1.4 cm cells make an LED row
+				var fine_cells: bool = car_id in ["noctra_sable", "noctra_titan", "kestrel_strike"] and nm == "M_LightFront"  # Narrow LED strips need 1.4 cm cells.
 				if fine_cells:
 					slot += "#fine"
 				var chrome_satin: bool = nm == "M_Chrome" and CHROME_SATIN_CARS.has(car_id)
@@ -351,7 +352,7 @@ static func apply(car: Node, paint: Color = DEFAULT_PAINT, finish: int = DEFAULT
 				var canopy := nm == "M_Glass" and car_id == "kestrel_revenant"
 				if canopy:
 					slot += "#vantaro"
-				var smoked_cover := nm == "M_Lens" and car_id in ["noctra_meridian", "kestrel_marten", "kestrel_gtr"]
+				var smoked_cover := nm == "M_Lens" and car_id in ["noctra_meridian", "kestrel_marten", "kestrel_gtr", "noctra_titan"]
 				if smoked_cover:
 					slot += "#smoke"
 				var rotor := nm == "M_BrakeDisc" and vc and ROTOR_CARS.has(car_id) and (am.surface_get_format(s) & Mesh.ARRAY_FORMAT_TEX_UV) != 0

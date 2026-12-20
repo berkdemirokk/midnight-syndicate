@@ -283,6 +283,7 @@ var _crawl_origin: Vector3 = Vector3.INF
 var _rolling_out: bool = false  ## a reverse recovery just ended and the car still rolls backward: the stuck clock waits for it to stop
 var _anchor_s: float = -1.0  ## track progress at the last forward gain (or at recovery start)
 var _reverse_start: Vector3
+var _reverse_braking_s: float = 0.0  ## time spent slowing down while facing the wrong way
 var _shift: float = 0.0
 var _last_s: float = -1.0
 var _last_stuck_s: float = -1.0e9  ## lap offset of the previous stuck event (repeat detection)
@@ -498,15 +499,16 @@ func _physics_process(delta: float) -> void:
 		# (drift_harbour: 2 stuck, 1 reset per spin in evidence/playthrough/career_bot_cloud_s21.json).
 		_crawl_origin = Vector3.INF
 		_crawl_t = 0.0
-		# Stuck again at the same place: reversing did not help last time, go straight to a reset.
-		if absf(_wrap_signed(s - _last_stuck_s)) < repeat_stuck_m:
-			_last_stuck_s = s
-			_reset_to_line()
+		# A repeat can skip reversing only if there is a safe landing. Behind a
+		# roadblock a failed reset would otherwise leave the car idling in place.
+		var repeated := absf(_wrap_signed(s - _last_stuck_s)) < repeat_stuck_m
+		_last_stuck_s = s
+		if repeated and _reset_to_line():
 			_anchor_s = -1.0
 			return
-		_last_stuck_s = s
 		_mode = Mode.REVERSE
 		_reverse_start = pos
+		_reverse_braking_s = 0.0
 		_mode_t = 0.0
 		_anchor_s = s
 		_tick_reverse(delta)
@@ -895,9 +897,16 @@ func _tick_reverse(delta: float) -> void:
 	var line_s: float = _track.get_progress(_car.global_position, _last_s)
 	# Brake first slows forward motion. Reverse the steering only as the car starts backing out.
 	var direction := 1.0 if _car.forward_speed > REVERSE_MOVING_MS else -1.0
-	inp.steer = direction * clampf(_heading_signed_deg(line_s) / REVERSE_STEER_DEG, -1.0, 1.0)
+	var heading := _heading_signed_deg(line_s)
+	inp.steer = direction * clampf(heading / REVERSE_STEER_DEG, -1.0, 1.0)
 	inp.handbrake = false
 	inp.nitro = false
+	# A wrong-way car can cover the entire backing distance while braking in
+	# forward gear. Measure its manoeuvre from there, keeping the overall deadline.
+	if _car.forward_speed > REVERSE_MOVING_MS and absf(heading) > 90.0:
+		_reverse_braking_s = _mode_t
+		_reverse_start = _car.global_position
+		_anchor_s = line_s
 	if _mode_t < reverse_time:
 		return
 	var s := line_s
@@ -906,9 +915,11 @@ func _tick_reverse(delta: float) -> void:
 	var clear := absf(_wrap_signed(s - _anchor_s)) >= stuck_progress_m
 	if not clear and Vector2(moved.x, moved.z).length() >= stuck_progress_m:
 		clear = _reset_exit_free(s)
-	var free: bool = clear and _heading_error_deg(s) <= reset_yaw_deg
+	var free: bool = clear and absf(heading) <= reset_yaw_deg
 	# Still swinging the nose round while it backs out (moving, steering toward the line): give it until reverse_max_s before the teleport.
-	if not free and _mode_t < reverse_max_s and absf(_car.forward_speed) > REVERSE_MOVING_MS and absf(_wrap_signed(s - _anchor_s)) < REVERSE_GIVE_UP_M:
+	var engaging := _mode_t - _reverse_braking_s < reverse_time
+	var moving := absf(_car.forward_speed) > REVERSE_MOVING_MS
+	if not free and _mode_t < reverse_max_s and (engaging or moving) and absf(_wrap_signed(s - _anchor_s)) < REVERSE_GIVE_UP_M:
 		return
 	if not free:
 		_reset_to_line()  # last resort: teleport back onto the line
@@ -927,13 +938,6 @@ func _heading_signed_deg(s: float) -> float:
 	var fwd: Vector3 = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
 	var t: Vector3 = _track.get_tangent_at(s).normalized()
 	return rad_to_deg(atan2(fwd.x * t.z - fwd.z * t.x, fwd.dot(t)))
-
-
-func _heading_error_deg(s: float) -> float:
-	var b: Basis = _car.global_transform.basis
-	var fwd: Vector3 = Vector3(-b.z.x, 0.0, -b.z.z).normalized()
-	var t: Vector3 = _track.get_tangent_at(s).normalized()
-	return rad_to_deg(acos(clampf(fwd.dot(t), -1.0, 1.0)))
 
 
 func _reset_to_line() -> bool:
