@@ -7,8 +7,7 @@ extends CanvasLayer
 ## for the percentiles; the pass-line counters cover the whole session. Prints one summary line when the race scene
 ## ends and keeps the final card on screen until the next session, so the result can be photographed in the menus.
 ## Shown only when Settings.perf_card is on (off by default) in a device-test or debug build. Never created headless.
-## Thermal state: Godot 4.7.2 has no thermal API (OS.get_thermal_state does not exist; checked 2026-12-07), so the
-## card says "thermal n/a" and shows the fps drift from the first to the last full minute as the heat proxy.
+## iOS supplies a pressure level, not degrees. Keep the peak across races until this card is disposed.
 
 const RING_CAP: int = 36000  ## 10 minutes at 60 Hz
 const REFRESH_FRAMES: int = 60
@@ -62,6 +61,8 @@ var _mem_peak_mb: float = 0.0
 var _vram_mb: float = 0.0
 var _vram_peak_mb: float = 0.0
 var _mem_warnings: int = 0
+var _thermal_now: int = ThermalGuard.THERMAL_UNKNOWN
+var _thermal_peak: int = ThermalGuard.THERMAL_UNKNOWN
 var _race_hooked: RaceManager = null
 var _race_scene: RaceScene = null
 var _gpu_ms: float = 0.0  ## measured GPU time of the main viewport
@@ -135,6 +136,7 @@ func reset() -> void:
 	_mem_peak_mb = 0.0
 	_vram_peak_mb = 0.0
 	_mem_warnings = 0
+	_thermal_now = ThermalGuard.THERMAL_UNKNOWN
 	_race_hooked = null
 	_race_scene = null
 	_mirror_line = "mirror off"
@@ -249,6 +251,8 @@ func _summary(p50: float, p95: float, p99: float) -> Dictionary:
 		"msaa": [0, 2, 4, 8][clampi(int(Settings.get_preset().msaa_3d), 0, 3)],  ## live preset MSAA as a sample count (0 = off)
 		"thermal_step": ThermalGuard.step,  ## thermal step-downs applied this session (0 = none)
 		"thermal_pending": ThermalGuard.pending,
+		"thermal_now": _thermal_now,
+		"thermal_peak": _thermal_peak,
 		"gpu_ms": _gpu_ms,
 		"mirror": _mirror_line,
 		"lightmaps": _lightmaps,
@@ -346,8 +350,17 @@ func _sample_memory() -> void:
 	_vram_peak_mb = maxf(_vram_peak_mb, _vram_mb)
 
 
-## Updates the label.
+func _observe_heat(level: int) -> void:
+	_thermal_now = level
+	_thermal_peak = maxi(_thermal_peak, level)
+
+
+static func _heat_name(level: int) -> String:
+	return ["nominal", "fair", "serious", "critical"][level] if level >= 0 and level <= 3 else "n/a"
+
+
 func _refresh() -> void:
+	_observe_heat(ThermalGuard._get_thermal_state())
 	_sample_memory()
 	_sample_mirror()
 	_label.text = card_text(stats())
@@ -363,8 +376,9 @@ static func card_text(s: Dictionary) -> String:
 			OS.get_name(), OS.get_version(), s.minutes, BuildInfo.tag() if not BuildInfo.tag().is_empty() else "dev build"],
 		"%.1f ms mean  %.1f p50  %.1f p95  %.1f p99  >20ms %.1f%%  max after GO %.0f ms" % [
 			s.mean_ms, s.p50_ms, s.p95_ms, s.p99_ms, 100.0 * float(s.slow_share), s.max_after_go_ms],
-		"last min %.1f fps  first min %.1f fps  min20 %.1f fps  thermal n/a (%s)  step %d%s" % [
-			s.last_minute_fps, s.first_minute_fps, s.minute20_fps, drift, s.thermal_step, "+" if s.thermal_pending else ""],
+		"last %.1f  first %.1f  min20 %.1f fps  thermal %s peak %s (%s)  step %d%s" % [
+			s.last_minute_fps, s.first_minute_fps, s.minute20_fps, _heat_name(s.thermal_now), _heat_name(s.thermal_peak),
+			drift, s.thermal_step, "+" if s.thermal_pending else ""],
 		"mem %.0f MB (peak %.0f)  vram %.0f MB (peak %.0f)  mem warnings %d" % [
 			s.mem_mb, s.mem_peak_mb, s.vram_mb, s.vram_peak_mb, s.mem_warnings],
 		"%d draws (min %d, peak %d)  %dk prims  %s" % [s.draws, s.draw_min, s.draw_peak, int(s.prims) / 1000, verdict(s)],

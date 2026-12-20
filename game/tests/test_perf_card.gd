@@ -178,6 +178,13 @@ func test_card_text_names_preset_percentiles_memory_and_thermal() -> void:
 			"mem warnings 0", "thermal n/a", "step 0", "min20", OS.get_name(), "gpu ", "msaa ", "mirror off", "lightmaps 0", "dev build"]:  # no build_info.txt outside a CI export
 		check(t.contains(part), "card text shows '%s'" % part)
 	check(t.split("\n").size() == 6, "six lines")
+	tree.root.add_child(c)
+	c._observe_heat(ThermalGuard.THERMAL_SERIOUS)
+	c.reset()
+	c._observe_heat(ThermalGuard.THERMAL_FAIR)
+	check(PerfCard.card_text(c.stats()).contains("thermal fair peak serious"), "retain peak between races")
+	c._observe_heat(ThermalGuard.THERMAL_UNKNOWN)
+	check(PerfCard.card_text(c.stats()).contains("thermal n/a peak serious"), "missing reading cannot imply cooling")
 	c.free()
 
 
