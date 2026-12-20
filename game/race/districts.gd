@@ -231,8 +231,8 @@ const MILESTONES: Array[Dictionary] = [
 	{"id": "district_all", "stat": "districts", "target": -1, "cash": 10000},  ## target -1 = every district of the catalog
 	{"id": "cars_5", "stat": "cars", "target": 5, "cash": 3000},
 	{"id": "level_10", "stat": "level", "target": 10, "cash": 4000},
-	{"id": "garage_150", "stat": "stars", "target": 150, "cash": 120000},
-	{"id": "garage_210", "stat": "stars", "target": 210, "cash": 180000},
+	{"id": "garage_150", "stat": "stars", "target": 150, "cash": 4000},
+	{"id": "garage_210", "stat": "stars", "target": 210, "cash": 5000},
 	{"id": "stars_all", "stat": "stars", "target": 0, "cash": 12000},  ## target 0 = every star of the catalog
 ]
 

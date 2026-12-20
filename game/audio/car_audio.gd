@@ -129,9 +129,11 @@ const ENGINE_VOICES := {
 	"kestrel_gtr": Vector2(0.976, 4300),
 	"noctra_meridian": Vector2(1.021, 1150),
 	"kestrel_apex": Vector2(0.967, 1550),
-	"bosfor_yildirim": Vector2(0.988, 2700),
+	"bosfor_yildirim": Vector2(0.990, 2700),
 	"kestrel_revenant": Vector2(1.009, 3650),
 	"kestrel_vanta": Vector2(1.021, 7200),
+	"noctra_titan": Vector2(1.018, 3100),
+	"kestrel_strike": Vector2(0.978, 5450),
 }
 
 @export var is_player: bool = true

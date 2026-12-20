@@ -27,7 +27,9 @@ const GOALS: Array[Dictionary] = [
 	{"id": "stars_10", "kind": "three_stars", "target": 10, "cash": 4000},
 	{"id": "free_5", "kind": "free_races", "target": 5, "cash": 1500},
 	{"id": "stars_35", "kind": "three_stars", "target": 35, "cash": 50000},
+	{"id": "stars_55", "kind": "three_stars", "target": 55, "cash": 110000},
 	{"id": "stars_70", "kind": "three_stars", "target": 70, "cash": 125000},
+	{"id": "stars_73", "kind": "three_stars", "target": 73, "cash": 180000},
 ]
 
 
