@@ -17,7 +17,7 @@ func _models(cfg: RaceConfig, car: String) -> Array[String]:
 			check(cfg.boss_rival_key.is_empty() or id != ids[1], "duplicated leader")
 		colors.append(paint)
 		ids.append(id)
-	check(ids.size() == cfg.opponent_count + 1 and _unique(ids) == mini(5, ids.size()), "avoidable repeats " + str(ids))
+	check(ids.size() == cfg.opponent_count + 1 and _unique(ids) == mini(CarCatalog.available_ids().size(), ids.size()), "avoidable repeats " + str(ids))
 	return ids
 
 func _unique(ids: Array[String]) -> int:
@@ -57,7 +57,7 @@ func test_lineup() -> void:
 	print("AUDIT examples ",JSON.stringify(examples))
 	var old: bool = FREE.open_all
 	FREE.open_all = true
-	check(totals[0] == 59 and totals[2] == 295, "event coverage")
+	check(totals[0] == 59 and totals[2] == 590 and totals[3] == 0, "event coverage and unique grids for ten cars")
 	for count: int in range(1,6):
 		var total := 0
 		var duplicate := 0
@@ -69,6 +69,6 @@ func test_lineup() -> void:
 				total += 1
 				if _unique(ids) < ids.size():
 					duplicate += 1
-		check(total == 35, "free coverage")
+		check(total == 70 and duplicate == 0, "free coverage and unique grids for ten cars")
 		print("AUDIT free rivals, duplicate, total ",[count,duplicate,total])
 	FREE.open_all = old

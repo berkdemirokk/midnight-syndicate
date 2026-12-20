@@ -69,7 +69,7 @@ func test_bars_rank_the_roster_by_real_performance() -> void:
 		check(is_equal_approx((float(shown_v[s]) - r.x) / (r.y - r.x), float(bars["noctra_sable"][s])), "Sable %s number matches its bar" % s)
 	# full is past the best maxed car, so the last upgrade still moves every bar
 	var all5: Dictionary = {"engine": 5, "tires": 5, "nitro": 5, "weight": 5}
-	for id: String in ["bosfor_yildirim", "kestrel_revenant", "noctra_sable"]:
+	for id: String in bars:
 		var top: Dictionary = GarageStats.compute(load(CarCatalog.spec_path(id)) as CarSpec, all5)
 		for s: String in ["speed", "accel", "handling", "nitro"]:
 			check(float(top[s]) < 1.0, "%s maxed %s bar is still below full" % [id, s])

@@ -643,6 +643,8 @@ func _build_stats(box: Container) -> void:
 		lab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		lab.clip_text = true
+		# A changing comparison value can shrink the name after the initial layout.
+		lab.resized.connect(_fit_stat_labels, CONNECT_DEFERRED)
 		head.add_child(lab)
 		var delta := MSTheme.make_label("", "digits", MSTheme.px(MSTheme.TYPE_LABEL), MSTheme.GO)
 		delta.size_flags_vertical = Control.SIZE_SHRINK_END
@@ -1976,7 +1978,7 @@ func _refresh_stats(state: Dictionary) -> void:
 
 
 ## The stat name (MAKS. HIZ, TOP SPEED, MANEIG) shares its row with the value and the "→356" gain: when the row has less room
-## than the word, the word shrinks (to 70 %) instead of being cut off.
+## than the word, the word shrinks instead of being cut off.
 func _fit_stat_labels() -> void:
 	for s: String in STATS:
 		var lab: Label = _stat_labels.get(s) as Label
@@ -1989,7 +1991,8 @@ func _fit_stat_labels() -> void:
 		var px: int = base
 		while px > int(base * 0.55) and font.get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > lab.size.x:
 			px -= 1
-		lab.add_theme_font_size_override("font_size", px)
+		if lab.get_theme_font_size("font_size") != px:
+			lab.add_theme_font_size_override("font_size", px)
 
 
 ## Bar and number glide from the old to the new value (the purchase beat: ~0.5 s, expo ease-out).
