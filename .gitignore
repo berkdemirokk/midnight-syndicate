@@ -84,6 +84,8 @@ evidence/**/*.webm
 assets_src/**/renders_iter/
 assets_src/**/renders/*.png
 game/build_info.txt
+/build/timer/
+/game/windows_timer/
 
 # Screen recordings from the phone, ours and of other games (tools/phone_compare.py): to look at, never to publish
 phone_recordings/

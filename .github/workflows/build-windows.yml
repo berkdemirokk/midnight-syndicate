@@ -102,6 +102,10 @@ jobs:
           if (-not $exe) { throw 'console editor exe not found' }
           "GODOT=$($exe.FullName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
+      - name: Build Windows frame timer
+        shell: pwsh
+        run: ./tools/windows/build_timer.ps1 -Godot $env:GODOT
+
       - name: Import project (headless)
         shell: pwsh
         run: |
@@ -122,6 +126,7 @@ jobs:
           if ($ec -ne 0) { throw "export exit code $ec" }
           if (-not (Test-Path build\win\StreetEmpire.exe)) { throw 'export produced no StreetEmpire.exe' }
           if (Select-String -Path build\export.log -Pattern 'SCRIPT ERROR|Parse Error' -Quiet) { throw 'script errors during export' }
+          if (-not (Test-Path build\win\frame_timer.dll)) { throw 'Windows frame timer missing from export' }
           Get-ChildItem build\win | Format-Table Name, Length
 
       - name: Smoke test the exported exe
@@ -133,6 +138,8 @@ jobs:
             -ArgumentList '--headless','--audio-driver','Dummy','--quit-after','600' `
             -RedirectStandardOutput $log -RedirectStandardError "$log.err" -PassThru -NoNewWindow
           if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'smoke test timed out after 180 s' }
+          if ($p.ExitCode -ne 0) { throw "Windows smoke exit $($p.ExitCode)" }
+          if (-not (Select-String -Path $log -SimpleMatch 'Windows frame timer active' -Quiet)) { throw 'Windows frame timer did not start' }
           Get-Content $log, "$log.err" -ErrorAction SilentlyContinue | Select-Object -Last 20
           if (Select-String -Path $log, "$log.err" -Pattern 'SCRIPT ERROR|Parse Error|^ERROR:' -Quiet) { throw 'Engine error in smoke test output' }
           if ($p.ExitCode -ne 0) { throw "smoke test exit code $($p.ExitCode)" }

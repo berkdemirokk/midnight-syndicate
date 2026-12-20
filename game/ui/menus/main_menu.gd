@@ -168,8 +168,11 @@ func _ready() -> void:
 ## A player who has not finished the first-launch flow goes there once, before the menu is used.
 ## Only the menu that is the running scene does this, so a menu loaded by a test or capture stays put.
 func _maybe_onboard() -> void:
-	if get_tree().current_scene == self and not GameState.is_onboarded():
-		nav.call(ONBOARDING_SCENE, {})
+	while is_inside_tree() and get_tree().current_scene == self and not GameState.is_onboarded():
+		if not Router._busy:
+			nav.call(ONBOARDING_SCENE, {})
+			return
+		await get_tree().process_frame
 
 
 func _unhandled_input(event: InputEvent) -> void:

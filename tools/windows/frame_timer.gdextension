@@ -1,0 +1,6 @@
+[configuration]
+entry_symbol = "frame_timer_init"
+compatibility_minimum = "4.7"
+
+[libraries]
+windows.x86_64 = "res://windows_timer/frame_timer.dll"

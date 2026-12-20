@@ -366,6 +366,11 @@ func test_main_menu_first_launch_redirect_and_records_button() -> void:
 	var prev: Node = tree.current_scene
 	add(menu)
 	tree.current_scene = menu  # the redirect only fires for the running scene
+	var was_busy := Router._busy
+	Router._busy = true
+	await frames(2)
+	check(calls.is_empty(), "onboarding must wait for the current fade")
+	Router._busy = was_busy
 	await frames(3)
 	check(calls == ["res://ui/menus/onboarding.tscn"], "a fresh profile is sent to onboarding once")
 	calls.clear()
