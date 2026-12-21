@@ -492,6 +492,24 @@ func test_roadblock_prefers_a_lane_reachable_before_the_flare() -> void:
 	track.free()
 
 
+func test_roadblock_allows_leading_rival_time_to_brake() -> void:
+	var was := PursuitMode.ENABLED
+	PursuitMode.ENABLED = true
+	var scene := _make_scene(_cfg(true))
+	await frames(2)
+	var pm := _pursuit_of(scene)
+	pm.start()
+	var rival: ArcadeCar = scene.cars[0] if scene.cars[0] != scene.player else scene.cars[1]
+	rival.global_position = scene.track.get_point_at(scene.track.length - 20.0)
+	rival.forward_speed = 45.0
+	pm._player_s = scene.track.length - 142.5
+	check(not pm.try_roadblock(), "all three sites across the lap seam are within 78 m of a fast rival")
+	rival.forward_speed = 5.0
+	check(pm.try_roadblock(), "a slower rival has time to merge at the same sites")
+	await cleanup([scene])
+	PursuitMode.ENABLED = was
+
+
 func test_roadblock_placement_is_safe() -> void:
 	var was: bool = PursuitMode.ENABLED
 	PursuitMode.ENABLED = true

@@ -1843,6 +1843,8 @@ func _on_player_crossed(_total_time: float) -> void:
 
 
 func _on_race_finished(results: Array[Dictionary]) -> void:
+	if race == null or not last_results.is_empty():
+		return  # Replay hides the overlay, but only retry clears the settled standings.
 	if config_used.net_hold_grid:
 		return  ## online: NetRaceGlue shows the server results instead
 	if _pursuit_busted:

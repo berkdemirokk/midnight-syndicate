@@ -389,6 +389,17 @@ func _approach_cost(dist: float) -> float:
 	return turn + 1.0 / dist + maxf(0.0, inset - room) / Roadblock.APPROACH_CLEARANCE_M
 
 
+## A leading rival can be much closer to a new barrier than the player.
+func _rivals_have_room(dist: float) -> bool:
+	for car: ArcadeCar in _cars:
+		if car == player or car.forward_speed <= 0.0:
+			continue
+		var ahead := _wrap(_player_s + dist - _track.get_progress(car.global_position))
+		if ahead > 0.0 and ahead < car.forward_speed * Roadblock.BRAKING_S:
+			return false
+	return true
+
+
 ## Places barriers ahead of the player. Only meaningful at heat 3+ (PursuitState.can_request_roadblock is the gate
 ## in step). Returns false when one is already up or no safe spot exists.
 func try_roadblock() -> bool:
@@ -399,6 +410,8 @@ func try_roadblock() -> bool:
 	var distances := Array(Roadblock.AHEAD_M)
 	distances.sort_custom(func(a: float, b: float) -> bool: return _approach_cost(a) < _approach_cost(b))
 	for dist: float in distances:
+		if not _rivals_have_room(dist):
+			continue
 		var left: bool = int(_player_s / 50.0) % 2 == 1
 		if not _gap_clear(dist, left):
 			left = not left

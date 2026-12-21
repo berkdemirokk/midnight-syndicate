@@ -223,6 +223,7 @@ var _rear_a: float = 0.0  ## attack-from-behind sign opacity, eased
 var _rear_side: float = 1.0  ## -1 left edge, 1 right edge
 var _sec_texts: Array[HudText] = []
 var _me_row: int = -1  ## leaderboard row of the player this frame, -1 when not shown
+var _chaser_row: int = -1
 var _tris: HudTris = HudTris.new()
 var _paint_draws: int = 0  ## draw commands the last _paint emitted (triangle arrays, texture batches, text batches)
 
@@ -592,6 +593,12 @@ func _layout_top_left(tr: HudTris) -> float:
 			tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.GRAPHITE, LB_PLATE_A * opacity))
 			if i == _me_row:
 				tr.shade(xs, ax, ys, flat, MSTheme.tint(MSTheme.ACCENT, 0.14 * opacity))
+			elif i == _chaser_row:
+				# A rising triangle in the gutter keeps the warning distinct without relying on red.
+				var mark := Vector2(TL_X - 11.0, ry + LB_ROW_H * 0.5)
+				tr.convex(PackedVector2Array([
+					mark + Vector2(0, -7), mark + Vector2(7, 5), mark + Vector2(-7, 5),
+				]), MSTheme.tint(MSTheme.DANGER, opacity))
 	for i: int in LB_ROWS:
 		var ty: float = lb_top + float(i) * LB_ROW_H + (LB_ROW_H - _lb_place[i].height()) * 0.5
 		_lb_place[i].pos = Vector2(TL_X, ty)
@@ -1324,6 +1331,7 @@ func _refresh_leaderboard() -> void:
 	var rows: Array = _standings()
 	var n: int = rows.size()
 	_me_row = -1
+	_chaser_row = -1
 	if n <= 1:  # alone on the road: no table
 		for t: HudText in _lb_place + _lb_name + _lb_gap:
 			t.visible = false
@@ -1373,6 +1381,8 @@ func _refresh_leaderboard() -> void:
 		_lb_place[i].color = row_col
 		_lb_name[i].color = row_col
 		var close_behind: bool = tagged and start + i == me + 1 and diff < 0.0 and absf(diff) / v < GAP_BEHIND_WARN_S
+		if close_behind:
+			_chaser_row = i
 		_lb_gap[i].color = MSTheme.DANGER if out or close_behind else row_col
 
 

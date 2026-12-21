@@ -16,6 +16,7 @@ const STAR_PIPS: GDScript = preload("res://ui/theme/star_pips.gd")  ## drawn sta
 var store: Node = null
 var nav: Callable = Router.goto  ## scene change; tests swap in a recorder so the runner scene stays
 
+var _scroll := ScrollContainer.new()
 var _list: VBoxContainer
 var _back_btn: Button  ## the screen header's BACK
 var _tab_records: Button
@@ -47,16 +48,15 @@ func _ready() -> void:
 	_goals_note.visible = false
 	_goals_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_goals_note)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.scroll_deadzone = 20  # a finger drag that starts on a row scrolls the list (UX-02)
-	col.add_child(scroll)
-	ScrollFade.attach(scroll)  # a row cut by the bottom edge reads as "more below"
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.scroll_deadzone = 20  # a finger drag that starts on a row scrolls the list (UX-02)
+	col.add_child(_scroll)
+	ScrollFade.attach(_scroll)  # a row cut by the bottom edge reads as "more below"
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", MSTheme.px(MSTheme.SP_S))
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_list)
+	_scroll.add_child(_list)
 	var head: Dictionary = MSTheme.screen_header(self, I18n.t("records.title"), _on_back)
 	_back_btn = head["back"]
 	populate()  # no grab_focus on BACK: its focus ring drew a boxed outline no other screen's back button has (V4-UI-03)
@@ -89,18 +89,20 @@ func populate() -> void:
 		if int(rec.get("stars", 0)) > best_stars:
 			best_stars = int(rec["stars"])
 			best_i = i
-	for i: int in EventCatalog.count():
-		var id: String = EventCatalog.id_at(i)
-		_list.add_child(_row(i + 1, id, gs.career_record(id), i == best_i))
 	if not any:
 		var empty: Label = MSTheme.make_label(I18n.t("records.empty"), "body", MSTheme.px(MSTheme.TYPE_BODY), MSTheme.TITANIUM)
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(empty)
+	for i: int in EventCatalog.count():
+		var id: String = EventCatalog.id_at(i)
+		_list.add_child(_row(i + 1, id, gs.career_record(id), i == best_i))
 
 
 ## Switches between the records list and the goals list. Showing goals pays the cash of goals completed outside a race
 ## (a car bought, a part maxed) and names the amount in the note line.
 func show_goals(on: bool) -> void:
+	if _goals_mode != on:
+		_scroll.scroll_vertical = 0
 	_goals_mode = on
 	populate()
 

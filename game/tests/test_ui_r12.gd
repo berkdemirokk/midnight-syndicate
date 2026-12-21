@@ -220,7 +220,7 @@ func test_hud_frame_scales_on_phone_and_stays_inside_screen() -> void:
 	check(covered.x <= screen.x + 1.0 and covered.y <= screen.y + 1.0, "scaled HUD frame spills off screen: %s of %s" % [covered, screen])
 	MSTheme.set_phone(false)
 	check(RaceHUD.hud_scale() == 1.0, "desktop HUD scale is not 1")
-	await cleanup([hud])
+	await cleanup([hud, car, race])
 	_end()
 
 

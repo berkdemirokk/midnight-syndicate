@@ -94,6 +94,19 @@ func test_records_screen_empty_profile_has_note() -> void:
 	add(screen)
 	await frames(2)
 	check(screen.row_count() == EventCatalog.count() + 1, "an empty profile adds the no-race note")
+	var first := screen._list.get_child(0) as Label
+	check(first != null and first.text == I18n.t("records.empty"), "the no-race note appears before the events")
+	var scroll := screen._list.get_parent() as ScrollContainer
+	scroll.scroll_vertical = 500
+	check(scroll.scroll_vertical > 0, "records scrolled")
+	screen._tab_goals.pressed.emit()
+	await frames(3)
+	check(scroll.scroll_vertical == 0, "goals open at the first goal")
+	scroll.scroll_vertical = 500
+	check(scroll.scroll_vertical > 0, "goals scrolled")
+	screen._tab_records.pressed.emit()
+	await frames(3)
+	check(scroll.scroll_vertical == 0, "records reopen at the no-race note")
 	await cleanup([screen as Node])
 	gs.free()
 	_wipe(path)
