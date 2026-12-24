@@ -19,7 +19,7 @@ const startRace = async (): Promise<void> => {
   if (mode === 'load') return; mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = TR ? 'Yükleniyor' : 'Loading'; void sound.start();
   // Rivals drive every finished car; the simulation gives them the player's spec so the race stays fair.
   const cars = READY(), mine = FLEET[garage.car], who: Entrant[] = [...RIVAL_PAINT.map((paint, i) => ({ id: cars[(cars.indexOf(mine) + 1 + i) % cars.length].id, paint })), { id: garage.car, paint: garage.paint }];
-  race = new Race(Array(4).fill(mine.spec)); auto = new Rival(race.player, 0.98, 3.2); view ??= new RaceView(race); await view.enter(race, who); acc = 0; resetHud();
+  race = new Race(Array(4).fill(mine.spec), test ? 1 : 1 + Math.floor(Math.random() * 1e6)); auto = new Rival(race.player, 0.98, 3.2); view ??= new RaceView(race); await view.enter(race, who); acc = 0; resetHud();
   if (test) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.player.done && race.clock > race.player.done + 1.5);) race.step(1 / 120, auto.drive(race.track, race.cars, race.player, race.clock));
   view.settle(race); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
 };
