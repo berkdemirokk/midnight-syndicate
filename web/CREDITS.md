@@ -27,3 +27,17 @@ the credit line under "Yapımcılar / Credits" in the garage.
 | tex/row_01_night.jpg | 0206c3869922 |
 | tex/row_02_delit.jpg | c6b3f040918b |
 | tex/row_02_night.jpg | f7c6c3a54482 |
+
+## People (`people/`)
+
+Copied from this repository (`assets_src/third_party/`) and baked by `tools/people_bake.py`.
+
+- "Man in Flannel Shirt", "Man in Hoodie", "Man in Shorts and Cap", "Man with Backpack", "Woman in Denim Jacket", "Woman in Puffer Jacket", "Woman in Summer Dress", "Woman in Tracksuit" by vinish.dev, https://vinish.dev/free-3d-models/, CC BY 4.0, modified: decimated, posed and re-animated, summer clothes repainted as autumn ones, baked shade.
+- Walk, idle, talk and sitting clips: Universal Animation Library (Standard) by Quaternius, https://quaternius.itch.io/universal-animation-library, CC0.
+- The phone, umbrella and lute they carry are the project's own shapes.
+
+| file | sha256 (first 12) |
+|---|---|
+| people/people.bin | 2df46c9bab75 |
+| people/people.json | a99a29a950ca |
+| people/people.webp | ed1af47dafbc |

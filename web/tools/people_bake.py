@@ -222,6 +222,14 @@ def layer_of(mat):
     return LAYER_OF[key], factor
 
 
+TOPS = ("Flannel", "Hoodie", "Tee", "Stripe", "Jacket", "Puffer", "Dress", "Track")
+SKIN = (0.80, 0.70, 0.64)  # the sources are studio-pale; warmer and lower so faces are not masks under the lamps
+
+
+def linear(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
 def rays():
     out = []
     for i in range(24):
@@ -240,10 +248,16 @@ def occlusion(tree, p, n):
     return 1.0 - 0.72 * hit / len(RAYS)
 
 
-def extract(objs, tree, spec):
+def extract(objs, tree, spec, neck_z):
     """Corner-welded vertices: position, normal, uv, linear colour, layer, part flag, two bones and weights."""
     _, _, legs, arms, top = spec
     verts, index, seen = [], [], {}
+    cloth = [0.05, 0.03, 0.03]  # the top's average colour, for skin that shows below the neck of a shirt
+    for o in objs:
+        for m in o.data.materials:
+            if m.name.split("_")[0] in TOPS:
+                layer, factor = layer_of(m)
+                cloth = [float(f) * float(c) for f, c in zip(factor, linear(LAYERS[layer][..., :3]).mean((0, 1)))]
     for o in objs:
         me = o.data
         groups = [g.name for g in o.vertex_groups]
@@ -262,6 +276,7 @@ def extract(objs, tree, spec):
                 if len(w) == 1:
                     w.append((0.0, w[0][1]))
                 n = Vector(me.corner_normals[li].vector)
+                co = v.co - v.normal * 0.014 if top and name.startswith("Skin") and "UpperLeg" in NAMES[w[0][1]] else v.co  # or the thighs poke through the thinned coat
                 t = tuple(uv.data[li].uv) if uv and layer else (0.0, 0.0)
                 if vi not in ao:
                     ao[vi] = occlusion(tree, v.co, v.normal)
@@ -269,16 +284,24 @@ def extract(objs, tree, spec):
                 dom = NAMES[w[0][1]]
                 kind = name.split("_")[0]
                 if kind == "Skin":
+                    covered = (dom in ("Spine", "Chest") or ("UpperArm" in dom and v.co.z > neck_z - 0.2 and abs(v.co.x) < 0.25)) and (v.co.z < neck_z - 0.02 or abs(v.co.x) > 0.062)  # buttoned up: only the neck shows
                     paint = arms if "Arm" in dom else legs if "Leg" in dom else None
+                    paint = paint or (cloth if covered else None)
                     if paint:
-                        col, lay, flag = list(paint), 0, 1 if "Arm" in dom else 2
+                        col, lay, flag = list(paint), 0, 2 if "Leg" in dom else 1
+                    else:
+                        col = [c * t for c, t in zip(col, SKIN)]
                 elif kind in ("Denim", "Jeans", "Jogger", "Cargo"):
                     flag = 2
-                elif kind in ("Flannel", "Hoodie", "Tee", "Stripe", "Jacket", "Puffer", "Dress", "Track"):
+                elif kind == "Face":
+                    col = [c * t for c, t in zip(col, SKIN)]
+                elif kind == "Hair":
+                    col = [c * 0.6 for c in col]
+                elif kind in TOPS:
                     flag = 1
                     if kind == "Dress" and top:
                         col, lay = list(top), 0
-                rec = (*v.co, *n, *t, *[c * ao[vi] for c in col], lay, flag, w[0][1], w[1][1], w[0][0] / max(w[0][0] + w[1][0], 1e-6))
+                rec = (*co, *n, *t, *[c * ao[vi] for c in col], lay, flag, w[0][1], w[1][1], w[0][0] / max(w[0][0] + w[1][0], 1e-6))
                 key = tuple(round(x, 4) for x in rec)
                 j = seen.get(key)
                 if j is None:
@@ -420,7 +443,7 @@ def main():
         bm = __import__("bmesh").new()
         bm.from_mesh(body.data)
         tree = BVHTree.FromBMesh(bm)
-        data = [extract(p, tree, spec) for p in parts]
+        data = [extract(p, tree, spec, neck) for p in parts]
         bm.free()
         # apply the alignment with the figure's own weights
         for li, (verts, index) in enumerate(data):
