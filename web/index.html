@@ -31,6 +31,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(orientation:portrait){.touch #left,.touch #right{width:78px;height:78px}.touch #left{left:14px}.touch #right{left:100px}.touch #brake,.touch #nitro{width:74px;height:74px}.touch #brake{right:14px}.touch #nitro{right:96px}.touch #bar{bottom:122px;left:32%;width:50vw}#dock{flex-direction:column;align-items:stretch}#paints{justify-content:center}}
 @media(max-height:430px) and (orientation:landscape){.touch #map{top:58px;width:56px;height:104px}.touch #gauge{bottom:104px;right:100px;width:104px;height:104px}}
 @media(prefers-reduced-motion:reduce){#count.pop{animation-timing-function:steps(1)}}
+#gear{display:block;font-size:20px;font-weight:800;margin-top:2px;color:#ffd25a}#gear.up{animation:gear .35s ease-out}@keyframes gear{0%{transform:scale(1.6);color:#fff}100%{transform:scale(1)}}
+#rush{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 46%,transparent 42%,#9fd0ff22 64%,#7fb8ff55 100%);transition:opacity .25s}
+#tag{position:absolute;left:0;right:0;top:15%;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}#tag.on{opacity:1}#tag b{display:block;font-size:44px;font-weight:800;font-style:italic;color:#ffd25a;text-shadow:0 2px 10px #000a;font-variant-numeric:tabular-nums}#tag small{font-size:16px;letter-spacing:.2em;color:#fff}#tag.bank b{color:#7dff9a}
+#draft{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);font-size:14px;letter-spacing:.18em;color:#9fd0ff;opacity:0;transition:opacity .3s}#draft.on{opacity:1}.touch #draft{bottom:140px}
+#pos.gain{animation:gain .6s ease-out}@keyframes gain{0%{color:#7dff9a;transform:scale(1.35)}100%{color:#fff;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#gear.up,#pos.gain{animation:none}}
 </style></head>
 <body data-mode="load">
 <div id="view"></div>
@@ -40,7 +46,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div id="top"><div id="pos">4</div><div><small id="lapname">Tur</small><b id="lap">1/2</b></div><b id="time">0:00.00</b></div>
   <button id="mute" aria-label="Ses"><svg viewBox="0 0 24 24" width="26" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
   <canvas id="map" width="140" height="260"></canvas><div id="count"></div><div id="bar"><div id="fill"></div></div>
-  <div id="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#070a1299" stroke="#ffffff33" stroke-width="6" stroke-dasharray="245.04 400"/><circle id="rev" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="245.04 400"/></svg><div><span id="kmh">0</span><small>km/h</small></div></div>
+  <div id="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#070a1299" stroke="#ffffff33" stroke-width="6" stroke-dasharray="245.04 400"/><circle id="rev" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="245.04 400"/></svg><div><span id="kmh">0</span><small>km/h</small><b id="gear">1</b></div></div>
+  <div id="rush"></div><div id="tag"><b id="dpts"></b><small id="dname"></small></div><div id="draft"></div>
   <button class="pad" id="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="pad" id="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   <button class="pad" id="nitro" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg></button><button class="pad" id="brake" aria-label="Fren"><svg viewBox="0 0 24 24"><path d="M6 5h12M6 12h12M6 19h12"/></svg></button>
 </div>
