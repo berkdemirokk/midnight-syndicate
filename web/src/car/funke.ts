@@ -37,7 +37,8 @@ export interface LoftDef {
   g: Guides; plan: number[]; END: number; sweep: (s: number, z: number, y: number) => number;
   cab: G; // 0 where the section is bonnet or deck, 1 where it carries glass
   flare: (s: number, y: number) => number; // extra half-width of the boxed arches
-  door?: G; crease?: number[]; glassF?: number[];
+  door?: G; crease?: number[];
+  lift?: (s: number, z: number) => number; // raises the upper half, for buttresses either side of a low engine deck
 }
 /** Loft from lengthwise guide curves: floor, sill, flank, the shoulder crest, the window base and the roof. */
 export const loft = (d: LoftDef): BodyDef => {
@@ -45,11 +46,11 @@ export const loft = (d: LoftDef): BodyDef => {
   const section = (s: number): [number, number][] => {
     const at = (z: number, y: number): number => s + sweep(s, z, y), W = g.wide(at(0.9, 0.5)), fl = g.floor(s), cz = g.crestZ(s), cy = g.crestY(at(cz, 0.7)), bz = g.baseZ(s), by = g.baseY(at(bz, 0.75)), H = g.roof(at(0, 0.8));
     const up = (f: number): number => fl + (cy - fl) * f, cab = d.cab(s), door = d.door?.(s) ?? 0, F = (y: number): number => d.flare(s, y);
-    const glass = (z: number, f: number, flat: number): [number, number] => [bz * mix(flat, z, cab), mix(by, H, f)];
+    const glass = (z: number, f: number, flat: number): [number, number] => { const x = bz * mix(flat, z, cab); return [x, mix(by, H, f) + (d.lift?.(s, x) ?? 0)]; };
     const valley: [number, number] = [mix(cz, bz, 0.52), mix(by + (cy - by) * 0.34, mix(by, cy, 0.44), cab)];
     const row = (z: number, y: number): [number, number] => [z + F(y), y];
     return [[0, fl], [0.46, fl], [0.76, fl], row(W - 0.075, fl + 0.02), row(W - 0.028 + 0.026 * door, up(0.2)), row(W - 0.02 * door, up(0.45)), row(W, up(0.73)), row(mix(W, cz, 0.35), up(0.92)), [cz + F(cy) * 0.5, cy],
-      valley, [bz, by], glass(0.95, 0.17, 0.84), glass(0.86, 0.45, 0.68), glass(0.74, 0.75, 0.51), glass(0.56, 0.925, 0.34), glass(0.29, 0.99, 0.17), [0, H]];
+      valley, [bz, by], glass(0.95, 0.17, 0.84), glass(0.86, 0.45, 0.68), glass(0.74, 0.75, 0.51), glass(0.56, 0.925, 0.34), glass(0.29, 0.99, 0.17), [0, H + (d.lift?.(s, 0) ?? 0)]];
   };
   const raw = plan.map(section);
   // A B-spline runs inside its control points; push the net out so the surface passes through the drawn sections.
