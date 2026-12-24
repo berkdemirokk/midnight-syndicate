@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, MAX_LEVEL, PARTS, PRICE, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, rivalSpec, settle, spec, starCount, type Save } from '../src/career';
+import { EVENTS, MAX_LEVEL, PARTS, PRICE, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, rivalSpec, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, tuned, newTune, SAVE_KEY, type Save } from '../src/career';
+import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 
 const RIVALS: CarId[] = ['kagero', 'falke', 'lumessa'];
@@ -45,4 +46,32 @@ test('a save survives storage, and a damaged one does no harm', () => {
   for (const bad of [null, '', '{', '[]', 'null', '{"v":9}']) assert.deepEqual(readSave(bad), newSave());
   const odd = readSave('{"v":1,"money":-5,"car":"vantaro","cars":{"funke":{"tune":{"engine":99},"paint":"red"},"__proto__":{},"toString":{}},"stars":{"c1e1":7,"x":3}}');
   assert.equal(odd.money, 0); assert.equal(odd.car, 'funke'); assert.equal(odd.cars.funke!.tune.engine, MAX_LEVEL); assert.equal(odd.cars.funke!.paint, FLEET.funke.paint); assert.deepEqual(odd.stars, { c1e1: 3 });
+});
+
+const store = (init: Record<string, string> = {}) => ({ data: init, getItem: (k: string) => init[k] ?? null, setItem: (k: string, v: string) => { init[k] = v; } });
+test('the starter is the Kagero until the Funke is ready, and old saves keep working', () => {
+  assert.equal(starter(), FLEET.funke.ready ? 'funke' : 'kagero'); assert.ok(FLEET[starter()].ready);
+  const old = newSave('funke'); old.money = 123; const s = readSave(JSON.stringify(old), 'kagero'); assert.equal(s.money, 123); assert.ok(FLEET[s.car].ready); assert.ok(s.cars.funke && s.cars.kagero);
+});
+test('a save this build cannot read is kept aside, never dropped', () => {
+  for (const bad of ['{', '{"v":2,"money":5}']) { const t = store({ [SAVE_KEY]: bad }); loadSave(t); assert.equal(t.data[`${SAVE_KEY}.bad`], bad); loadSave(t); assert.equal(t.data[`${SAVE_KEY}.bad`], bad); }
+  const t = store({ [SAVE_KEY]: JSON.stringify(newSave()), 'se.paint': '#000000' }); loadSave(t); assert.equal(t.data[`${SAVE_KEY}.bad`], undefined);
+  assert.equal(loadSave(store({ 'se.paint': '#1f3560' }), 'kagero').cars.kagero!.paint, '#1f3560');
+});
+test('a locked event says what is missing, and the best place is remembered', () => {
+  const s = newSave(); assert.equal(lockReason(s, EVENTS[0]), null); assert.equal(lockReason(s, EVENTS[1])!.after, EVENTS[0]);
+  settle(s, EVENTS[0], 2, 90, 0); settle(s, EVENTS[0], 4, 99, 0); assert.equal(s.place.c1e1, 2); assert.equal(readSave(JSON.stringify(s)).place.c1e1, 2); assert.equal(lockReason(s, EVENTS[1]), null);
+  const far = lockReason(s, EVENTS[19])!; assert.equal(far.stars, EVENTS[19].stars - 1);
+});
+test('rubbing along a wall is one hit, coming back later is another', () => {
+  const w = wallCounter(); for (let i = 0; i < 60; i++) w.step(1 / 120, i % 3 ? 0.4 : 0); assert.equal(w.hits, 1); for (let i = 0; i < 90; i++) w.step(1 / 120, 0); w.step(1 / 120, 1); assert.equal(w.hits, 2);
+});
+test('every part moves at least one figure the garage shows', () => {
+  const s = newSave('kagero'), base = stats(spec(s)); s.money = 1e9;
+  for (const p of PARTS) { const before = stats(spec(s)); buyPart(s, p); assert.notDeepEqual(stats(spec(s)), before, p); }
+  assert.ok(stats(spec(s)).brake < base.brake && base.brake > 20 && base.brake < 60); assert.equal(stats(tuned(FLEET.kagero.spec, { ...newTune(), engine: 5 })).brake, base.brake);
+});
+test('difficulty rises along the career and falls with a better car', () => {
+  const s = newSave('kagero'); assert.equal(difficulty(s, EVENTS[0]), 0); assert.equal(difficulty(s, EVENTS[19]), 3);
+  s.money = 1e9; buyCar(s, 'furore'); for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) buyPart(s, p); assert.ok(difficulty(s, EVENTS[19]) < 3);
 });
