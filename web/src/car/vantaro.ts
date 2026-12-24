@@ -177,7 +177,7 @@ function extras({ put, plate, tube, proj, w, mid, q }: Kit): void {
   { const W = (z: number, y: number): V3 => at('front', z, y, p => p[0] > 1.3 && p[0] < 2.4 && p[1] > 0.8, [-0.006, 0.007, 0]); put('trim', tube([W(0.02, 0.834), W(0.2, 0.838), W(0.4, 0.846), W(0.54, 0.856)], 0.006), false); }
 
   // Wheel housings: open below, and behind the rear tyre, which stays in view under the tail
-  for (const [s, r, a0, a1, zi] of [[DIM.axleF, ARCH_F + 0.004, -0.62, Math.PI + 0.62, 0.685], [DIM.axleR, ARCH_R + 0.012, 0.22, Math.PI + 0.6, 0.6]] as const) {
+  for (const [s, r, a0, a1, zi] of [[DIM.axleF, ARCH_F + 0.004, -0.62, Math.PI + 0.62, 0.685], [DIM.axleR, ARCH_R + 0.012, -0.2, Math.PI + 0.6, 0.6]] as const) {
     const n = hero ? 28 : 12, P = (i: number, z: number): V3 => { const a = a0 + ((a1 - a0) * i) / n; return [s + r * Math.cos(a), AY + r * Math.sin(a), z]; }, pts: V3[] = [];
     for (let i = 0; i < n; i++) pts.push(P(i, zi), P(i + 1, zi), P(i + 1, 0.95), P(i, zi), P(i + 1, 0.95), P(i, 0.95), P(i, zi), P(i + 1, zi), [s, AY, zi]);
     put('cabin', soup(pts.map(w)));
