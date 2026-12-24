@@ -43,7 +43,7 @@ export class World {
     const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); fronts[c].house(h); shell(body[c], h); }
     const spots: Spot[] = [], wisps: Wisp[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps);
-    this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, false);
+    this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     pairs.forEach((p, i) => {
       if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFar]); }
       this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
