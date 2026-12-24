@@ -90,7 +90,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (!straight && r() < 0.6) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
     if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, (sd * Math.PI) / 2); bin(pick(s).near); }
     // People: more by the shops, a few along the water
-    const n = house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4, kind = Math.floor(r() * 8); 
+    const n = house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
       const walk = r() < 0.62, seed = r(), rot = walk ? 0 : r() * 6.28; spots.push({ s, d, rot, pose: walk ? 'walk' : 'stand', seed }); if (pair) spots.push({ s: walk ? s : s + Math.cos(rot) * 0.1 + 0.55, d: d + (walk ? 0.55 * sd : 0.2), rot: walk ? 0 : rot + 2.6, pose: walk ? 'walk' : 'stand', seed: walk ? seed : r(), look: r() }); }
     if (r() < 0.3 && straight && house) twin(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35, (b, q, f) => { if (f) for (const o of [0, 0.85]) { const u = b.part(0, 0, o); scooter(b, q); u(); } });
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }
