@@ -19,7 +19,7 @@ Keys: arrows or WASD, space for nitro. Hold brake and steer in a bend to drift; 
 - `src/car/`: the car, modelled in code. `kagero.ts` is one car (measurements read from its design sheet), `design.ts` the contract such a file fills, `fleet.ts` the list the game reads, `surface.ts` is
   the B-spline body, `cutter.ts` cuts lamps, glass and intakes out of it, `build.ts` assembles it, `car.ts` holds materials.
 - `src/race/sim.ts`: rules and physics at 120 Hz, no rendering. `src/race/world.ts`: road, street, sea, lamps, mirror.
-- `src/garage.ts`, `src/race/view.ts` (cars, camera, effects), `src/race/hud.ts`, `src/audio.ts`; `src/ctx.ts` is the renderer and quality tiers, `src/main.ts` the glue.
+- `src/garage.ts`, `src/race/view.ts` (cars, camera, effects), `src/race/hud.ts`, `src/audio.ts` with `src/audio/` (every sound but the music is synthesised in code); `src/ctx.ts` is the renderer and quality tiers, `src/main.ts` the glue.
 
 ## Adding a car
 1. Take its original design sheet (Aurelion and Lumessa have one in `assets_src/ai_generated/chatgpt/car_design/` on

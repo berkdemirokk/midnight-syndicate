@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { BANDS, ENGINES, HITS, SR, bandRpm, engineLoop, hitSound, noiseLoop, peak, rms, type Engine } from '../src/audio/synth';
+import { bandsAt, hear, rpmFor } from '../src/audio/model';
+const engines = Object.keys(ENGINES) as Engine[];
+/** Strength of one engine order (cycles per crank turn) in a loop, dB. */
+const order = (e: Engine, band: number, k: number): number => {
+  const { data, rpm } = engineLoop(e, band, true), w = (2 * Math.PI * k * rpm) / 60 / SR; let re = 0, im = 0;
+  for (let i = 0; i < data.length; i++) { re += data[i] * Math.cos(w * i); im += data[i] * Math.sin(w * i); }
+  return 20 * Math.log10(Math.hypot(re, im) / data.length + 1e-9);
+};
+const mean = (v: number[]): number => v.reduce((a, b) => a + b) / v.length;
+/** How far the strongest of the side orders sits from the firing order, averaged over the rev range, dB. */
+const side = (e: Engine, fire: number, others: number[]): number => mean([1, 3, 5, 6, 7, 8, 9].map(b => Math.max(...others.map(k => order(e, b, k))) - order(e, b, fire)));
+/** The jump where a loop wraps is no bigger than the jumps inside it. */
+const seam = (x: Float32Array): number => { let inner = 0; for (let i = 1; i < x.length; i++) inner = Math.max(inner, Math.abs(x[i] - x[i - 1])); return Math.abs(x[0] - x[x.length - 1]) / inner; };
+
+test('firing order: V6 third order, V12 sixth, cross-plane V8 fourth with strong half orders', () => {
+  const v6 = side('v6', 3, [1.5, 4.5]), v12 = side('v12', 6, [3, 9]), v8 = side('v8', 4, [1.5, 2.5]);
+  console.log('side order vs firing order, dB: v6', v6.toFixed(1), 'v12', v12.toFixed(1), 'v8', v8.toFixed(1));
+  assert.ok(v6 < -8, `v6 ${v6}`); assert.ok(v12 < -10, `v12 ${v12}`); assert.ok(v8 > -8 && v8 < 0, `v8 ${v8}`);
+});
+test('engine loops are seamless, level, in range and repitched by a quarter at most', () => {
+  for (const e of engines) for (let b = 0; b < BANDS; b++) for (const on of [true, false]) {
+    const l = engineLoop(e, b, on); assert.ok(seam(l.data) <= 1, `${e} ${b} ${on} seam ${seam(l.data)}`); assert.ok(peak(l.data) < 0.71 && rms(l.data) > 0.08, `${e} ${b} ${on}`);
+    assert.ok(Math.abs(l.rpm / bandRpm(e, b) - 1) < 0.01);
+  }
+  for (const e of engines) for (let r = ENGINES[e].idle; r <= ENGINES[e].red; r += 37) {
+    const [i, a, c] = bandsAt(e, r); assert.ok(Math.abs(a * a + c * c - 1) < 1e-9); for (const [n, g] of [[i, a], [i + 1, c]]) if (g > 0.01) assert.ok(r / bandRpm(e, n) > 0.78 && r / bandRpm(e, n) < 1.28, `${e} ${r} on band ${n}`);
+  }
+});
+test('noise loops are seamless and one-shots start and end in silence', () => {
+  for (const n of ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'water', 'street', 'room'] as const) { const x = noiseLoop(n); assert.ok(seam(x) <= 1, `${n} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, n); }
+  for (const h of HITS) { const x = hitSound(h); assert.ok(x[0] === 0, h); assert.ok(Math.abs(x[x.length - 1]) < 1e-6, h); assert.ok(peak(x) <= 0.86, h); }
+});
+test('revs: idle at rest, clutch on the launch, red line at the top of a gear', () => {
+  assert.equal(rpmFor('v8', 0.12, 0, 0), ENGINES.v8.idle); assert.ok(rpmFor('v8', 0.12, 1, 0) > 3000); assert.equal(rpmFor('v12', 1, 1, 60), ENGINES.v12.red);
+});
+test('a rival is panned to its side and drops in pitch once it has gone by', () => {
+  const me = { x: 0, z: 0, h: 0, speed: 0 }, at = (x: number, z: number) => hear(me, { x, z, h: 0, speed: 50 }); // heading 0 is -Z
+  assert.ok(at(3, 0).pan > 0.3 && at(-3, 0).pan < -0.3);
+  assert.ok(at(1, 30).doppler > 1.1, 'behind and closing'); assert.ok(at(1, -30).doppler < 0.9, 'ahead and leaving'); assert.ok(Math.abs(at(3, 0).doppler - 1) < 0.02);
+});

@@ -5,6 +5,7 @@ the credit line under "Yapımcılar / Credits" in the garage.
 
 - `models/ferry_lod0.glb`: "Double Ended Ferry" by vinish.dev, https://vinish.dev/free-3d-models/, CC BY 4.0, modified.
 - `audio/race_pure_raceway.mp3`: "Pure Raceway" by MintoDog, https://opengameart.org/content/pure-raceway, CC0. Converted to mp3.
+- All engine, tyre, road, wind, impact, countdown and ambience sounds are synthesised at run time by `src/audio/synth.ts`: the project's own work, no recordings.
 - `tex/asphalt_*.jpg`: Asphalt 02 by Rob Tuytel, https://polyhaven.com/a/asphalt_02, CC0. Scaled to 1024.
 - Saira Condensed (npm `@fontsource/saira-condensed`): SIL Open Font License 1.1.
 - three.js: MIT.
@@ -12,16 +13,7 @@ the credit line under "Yapımcılar / Credits" in the garage.
 
 | file | sha256 (first 12) |
 |---|---|
-| audio/city_bed_water.wav | 011adba3001f |
-| audio/countdown_beep.wav | 4cb955a7ca09 |
-| audio/countdown_go.wav | 964d709f2558 |
-| audio/impact_light.wav | 4a29882a83c1 |
-| audio/nitro_loop.wav | c89eae564692 |
 | audio/race_pure_raceway.mp3 | e932c1c65574 |
-| audio/tyre_squeal_loop.wav | f72eaae1979c |
-| audio/v6_b1_on.wav | 6b50462c180d |
-| audio/v6_b3_on.wav | 61bf49471887 |
-| audio/v6_b5_on.wav | 9c0a701f7c56 |
 | cars/kagero_far.bin | 88c20fc5edee |
 | cars/kagero_hero.bin | 1761addbc62f |
 | cars/kagero_race.bin | e0d92ab1e5ac |

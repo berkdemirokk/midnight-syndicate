@@ -1,0 +1,23 @@
+/** The sums behind the mix: pure functions, so tests can check them without a browser. */
+import { BANDS, ENGINES, type Engine } from './synth';
+export const clamp = (v: number, lo = 0, hi = 1): number => Math.max(lo, Math.min(hi, v));
+/** 0 below a, 1 above b. */
+export const ramp = (v: number, a: number, b: number): number => clamp((v - a) / (b - a));
+/** Crank speed for the car's rev needle. Rolling to a stop it idles; on the throttle from rest the clutch holds it up. */
+export const rpmFor = (e: Engine, rev: number, throttle: number, speed: number): number => {
+  const d = ENGINES[e], span = d.red - d.idle, road = d.idle + span * ramp(rev, 0.12, 1);
+  return speed < 14 ? Math.max(road, d.idle + span * 0.42 * throttle * (1 - speed / 14)) : road;
+};
+/** Equal power between the two loops either side of an rpm: [lower band, its gain, upper gain]. */
+export const bandsAt = (e: Engine, rpm: number): [number, number, number] => {
+  const d = ENGINES[e], p = clamp(Math.log(rpm / d.idle) / Math.log(d.red / d.idle)) * (BANDS - 1), i = Math.min(BANDS - 2, Math.floor(p)), t = ramp(p - i, 0.2, 0.8);
+  return [i, Math.cos((t * Math.PI) / 2), Math.sin((t * Math.PI) / 2)];
+};
+
+export interface Body { x: number; z: number; h: number; speed: number; }
+/** How one car sounds from another: metres, pan -1 (left) to 1, Doppler pitch factor. */
+export const hear = (me: Body, o: Body): { dist: number; pan: number; doppler: number } => {
+  const dx = o.x - me.x, dz = o.z - me.z, dist = Math.hypot(dx, dz), l = dist || 1, ux = dx / l, uz = dz / l;
+  const mine = -Math.sin(me.h) * me.speed * ux - Math.cos(me.h) * me.speed * uz, away = -Math.sin(o.h) * o.speed * ux - Math.cos(o.h) * o.speed * uz;
+  return { dist, pan: clamp(((dx * Math.cos(me.h) - dz * Math.sin(me.h)) / (dist + 4)) * 1.2, -1, 1), doppler: clamp((343 + mine) / (343 + away), 0.8, 1.25) };
+};
