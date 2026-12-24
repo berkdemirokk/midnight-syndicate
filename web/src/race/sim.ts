@@ -38,10 +38,10 @@ export class Track {
     const dx = x - this.x[b], dz = z - this.z[b], tx = this.tx[b], tz = this.tz[b];
     out.i = b; out.s = (b * this.step + dx * tx + dz * tz + this.length) % this.length; out.d = -dx * tz + dz * tx; out.tx = tx; out.tz = tz; return out;
   }
-  at(s: number, d: number): { x: number; z: number; h: number } {
+  at(s: number, d: number, out: { x: number; z: number; h: number } = { x: 0, z: 0, h: 0 }): { x: number; z: number; h: number } {
     const f = (((s % this.length) + this.length) % this.length) / this.step, i = Math.floor(f) % this.n, j = (i + 1) % this.n, t = f - Math.floor(f);
     const tx = this.tx[i] + (this.tx[j] - this.tx[i]) * t, tz = this.tz[i] + (this.tz[j] - this.tz[i]) * t;
-    return { x: this.x[i] + (this.x[j] - this.x[i]) * t - tz * d, z: this.z[i] + (this.z[j] - this.z[i]) * t + tx * d, h: Math.atan2(-tx, -tz) };
+    out.x = this.x[i] + (this.x[j] - this.x[i]) * t - tz * d; out.z = this.z[i] + (this.z[j] - this.z[i]) * t + tx * d; out.h = Math.atan2(-tx, -tz); return out;
   }
 }
 
@@ -215,7 +215,16 @@ const speeds = (t: Track, off: Float32Array, corner: number, brake: number): Flo
   return v;
 };
 
+/** Metres along the road from one car to another, the short way round. */
+const gap = (t: Track, c: CarSim, o: CarSim): number => ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2;
+/** Where a car will be across the road in a moment. */
+const across = (t: Track, o: CarSim): number => o.d + (o.vz * t.tx[o.idx % t.n] - o.vx * t.tz[o.idx % t.n]) * 0.35;
+/** Is a third car already where a pass would go? */
+const taken = (t: Track, c: CarSim, all: CarSim[], lane: number, past: CarSim): boolean => { for (const p of all) { if (p === c || p === past) continue; const g = gap(t, c, p); if (g > -7 && g < 20 && Math.abs(across(t, p) - lane) < 2.3) return true; } return false; };
+
 export class Rival {
+  // refilled every step, so three drivers at 120 Hz leave no garbage
+  private readonly out: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; private readonly aim = { x: 0, z: 0, h: 0 };
   private line?: Float32Array; private pace?: Float32Array; private shift = 0; private pass = 0; private passUntil = 0; private slipUntil = 0; private slipKind = 0; private nextSlip = 0; private rnd: number;
   /** skill about 0.85 to 1.05. lane: which side of the line this driver likes. seed 0: never makes mistakes. */
   constructor(readonly car: CarSim, readonly skill: number, private readonly lane: number, private readonly seed = 0) { this.rnd = seed | 0; this.nextSlip = seed ? 6 + this.random() * 20 : 1e9; }
@@ -228,17 +237,16 @@ export class Rival {
     const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
     const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
     let d = this.line[ai] + this.lane * 0.3, hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
-    const gap = (o: CarSim): number => ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2;
-    const across = (o: CarSim): number => o.d + (o.vz * t.tx[o.idx % t.n] - o.vx * t.tz[o.idx % t.n]) * 0.35; // where it will be in a moment
-    const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004, mine = across(c);
-    /** Is a third car already where this pass would go? */
-    const taken = (lane: number, past: CarSim): boolean => { for (const p of all) { if (p === c || p === past) continue; const g = gap(p); if (g > -7 && g < 20 && Math.abs(across(p) - lane) < 2.3) return true; } return false; };
+    const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004, mine = across(t, c);
     for (const o of all) {
-      if (o === c) continue; const g = gap(o), closing = v - o.speed, od = across(o);
+      if (o === c) continue; const g = gap(t, c, o), closing = v - o.speed, od = across(t, o);
       if (g > 4.5 && g < 11 + v * 0.14 + Math.max(0, closing) * 1.8 && Math.abs(od - d) < 2.9 && closing > -2) {
         // Go round on a side that has room and is free; inside of the coming bend if both are.
-        const open = (side: number): boolean => kerb - side * od > 2.4 && !taken(od + side * 3.2, o), prefer = Math.sign(bend) || Math.sign(c.d - od) || 1;
-        if (time > this.passUntil) this.pass = open(prefer) ? prefer : open(-prefer) ? -prefer : 0; this.passUntil = time + 0.8;
+        if (time > this.passUntil) {
+          this.pass = 0;
+          for (let n = 0, side = Math.sign(bend) || Math.sign(c.d - od) || 1; n < 2 && !this.pass; n++, side = -side) if (kerb - side * od > 2.4 && !taken(t, c, all, od + side * 3.2, o)) this.pass = side;
+        }
+        this.passUntil = time + 0.8;
         if (g < 10 + Math.max(0, closing) * 1.5 && (Math.abs(od - mine) < 2.4 || !this.pass)) hold = Math.min(hold, o.speed + (g - 6.4) * 0.9); // not clear yet: stay behind
       }
       const beside = Math.abs(g) <= 10;
@@ -252,7 +260,7 @@ export class Rival {
     if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
     if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
     d = clamp(d, -kerb, kerb); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05);
-    const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb)), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
+    const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb), this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
     const lead = c.progress(t) - player.progress(t), help = clamp(-lead / 3000, -0.015, 0.02); // small and only in the target speed
@@ -263,7 +271,7 @@ export class Rival {
     vmax = Math.max(8, Math.min(vmax, hold));
     // Never full lock: that with the brake is the player's drift button.
     const max = Math.max(0.05, turnLimit(v, c.spec)), free = v * t.k[(c.idx + Math.round(v * 0.1)) % t.n] * ASSIST, raw = (turn - free) / max; // the car already takes a share of the bend
-    return { steer: clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93), throttle: v < vmax ? 1 : 0.2, brake: v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0, nitro: straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40 };
+    const o = this.out; o.steer = clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93); o.throttle = v < vmax ? 1 : 0.2; o.brake = v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0; o.nitro = straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40; return o;
   }
 }
 
