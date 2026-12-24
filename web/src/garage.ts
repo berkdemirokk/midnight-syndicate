@@ -1,7 +1,7 @@
 /** Garage mode: the room, the car on show, car and paint choice, and the garage screen's HTML (#garage). */
 import * as THREE from 'three';
 import { Car, loadCar } from './car/car';
-import { FLEET, type CarId } from './car/fleet';
+import { FLEET, READY, type CarId } from './car/fleet';
 import { $, TR, bloom, cam, r, scene, shadow, touch } from './ctx';
 import { studioEnv } from './studio';
 
@@ -16,7 +16,7 @@ export class Garage {
   constructor() {
     const c = saved('se.car') as CarId | null; if (c && FLEET[c]?.ready) this.car = c; this.paint = saved('se.paint') ?? FLEET[this.car].paint;
     $('#start').textContent = T.race; $('#credits summary').textContent = T.credits; $('#hint').textContent = touch ? T.touch : T.hint;
-    this.build(); this.paints();
+    this.build(); this.paints(); $('#prev').onclick = () => void this.step(-1); $('#next').onclick = () => void this.step(1); addEventListener('keydown', e => { if (document.body.dataset.mode !== 'garage') return; if (e.key === 'ArrowLeft' || e.key === 'a') void this.step(-1); if (e.key === 'ArrowRight' || e.key === 'd') void this.step(1); });
   }
   private build(): void {
     const garage = this.room;
@@ -28,10 +28,16 @@ export class Garage {
   private paints(): void {
     const sw = $('#paints'); for (const [c, n] of PAINTS) { const b = document.createElement('button'); b.style.setProperty('--c', c); b.ariaLabel = n; b.ariaPressed = String(c === this.paint); b.onclick = () => { this.paint = c; this.show.get(this.car)?.paint.color.set(c); for (const o of sw.children) o.ariaPressed = String(o === b); save('se.paint', c); }; sw.append(b); }
   }
+  /** Steps through the ready cars; each car opens in its own paint. */
+  async step(by: number): Promise<void> {
+    const all = READY(), at = all.findIndex(c => c.id === this.car), next = all[(at + by + all.length) % all.length]; if (!next || next.id === this.car) return;
+    this.paint = next.paint; save('se.paint', this.paint); await this.select(next.id);
+  }
   async select(id: CarId): Promise<void> {
-    this.car = id; save('se.car', id); const e = FLEET[id]; $('#garage h1').textContent = `${e.maker} ${e.name}`;
+    this.car = id; save('se.car', id); const e = FLEET[id]; $('#garage h1').textContent = `${e.maker} ${e.name}`; $('#kind').textContent = `${e.grade} · ${TR ? e.kind.tr : e.kind.en}`; $('#pick').classList.toggle('one', READY().length < 2);
     let c = this.show.get(id); if (!c) { c = new Car(await loadCar(id, 'hero'), { id }); c.add(shadow()); c.setWheels(0.3, 0.32); this.show.set(id, c); this.room.add(c); }
     c.paint.color.set(this.paint); for (const [k, o] of this.show) o.visible = k === this.car;
+    for (const o of $('#paints').children) (o as HTMLElement).ariaPressed = String((o as HTMLElement).style.getPropertyValue('--c') === this.paint);
   }
   /** Takes over the shared scene. */
   async enter(): Promise<void> {

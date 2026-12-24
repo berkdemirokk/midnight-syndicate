@@ -42,5 +42,5 @@ const frame = (now: number): void => {
 };
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) sound.play(false); else if (mode === 'race') sound.play(true); });
 document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches || q.has('touch'));
-const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick]) garage.car = pick;
+const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick]) { garage.car = pick; garage.paint = FLEET[pick].paint; }
 await showGarage(); if (q.has('race') || test) await startRace(); requestAnimationFrame(frame);

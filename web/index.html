@@ -37,11 +37,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #draft{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);font-size:14px;letter-spacing:.18em;color:#9fd0ff;opacity:0;transition:opacity .3s}#draft.on{opacity:1}.touch #draft{bottom:140px}
 #pos.gain{animation:gain .6s ease-out}@keyframes gain{0%{color:#7dff9a;transform:scale(1.35)}100%{color:#fff;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#gear.up,#pos.gain{animation:none}}
+#pick{display:flex;align-items:center;gap:14px}#pick small{display:block;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#ffd25a}#pick button{width:44px;height:44px;border-radius:50%;border:2px solid #fff5;background:#0007;display:grid;place-items:center}#pick svg{width:22px;fill:none;stroke:#fff;stroke-width:2.4}
+#pick.one button{visibility:hidden}
 </style></head>
 <body data-mode="load">
 <div id="view"></div>
 <div class="ui" id="loading"><p id="load">Yükleniyor</p></div>
-<div class="ui" id="garage"><header><h1>Kairova Kagero</h1><p id="hint"></p></header><div id="dock"><div id="paints"></div><details id="credits"><summary>Yapımcılar</summary><p>“Double Ended Ferry”, <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Music “Pure Raceway” by MintoDog, CC0. Asphalt 02 by Rob Tuytel, Poly Haven, CC0. Saira Condensed, SIL OFL 1.1. three.js, MIT.</p></details><button class="main" id="start">Yarışa başla</button></div></div>
+<div class="ui" id="garage"><header><div id="pick"><button id="prev" aria-label="Önceki araba"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><div><small id="kind"></small><h1>Kairova Kagero</h1></div><button id="next" aria-label="Sonraki araba"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button></div><p id="hint"></p></header><div id="dock"><div id="paints"></div><details id="credits"><summary>Yapımcılar</summary><p>“Double Ended Ferry”, <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Music “Pure Raceway” by MintoDog, CC0. Asphalt 02 by Rob Tuytel, Poly Haven, CC0. Saira Condensed, SIL OFL 1.1. three.js, MIT.</p></details><button class="main" id="start">Yarışa başla</button></div></div>
 <div class="ui" id="race">
   <div id="top"><div id="pos">4</div><div><small id="lapname">Tur</small><b id="lap">1/2</b></div><b id="time">0:00.00</b></div>
   <button id="mute" aria-label="Ses"><svg viewBox="0 0 24 24" width="26" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
