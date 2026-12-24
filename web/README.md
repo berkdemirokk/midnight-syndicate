@@ -1,7 +1,7 @@
 # STREET EMPIRE, Three.js
 
-A playable slice of the game in the browser: garage with paint choice, then a two-lap wet night race on the Bosphorus
-against three rivals, with drift and nitro. One car so far, the Kairova Kagero. The Godot game in `game/` is untouched.
+A playable slice of the game in the browser: garage with car and paint choice, then a two-lap wet night race on the Bosphorus
+against three rivals, with drift and nitro. Three cars: Kairova Kagero, Aerovane Aurelion and Aerovane Lumessa. The Godot game in `game/` is untouched.
 
 ```
 npm install
@@ -31,6 +31,9 @@ The method (measure, loft, compare at fixed cameras) follows img2threejs v2.5.0,
 its code is included, and its gated spec/generator pipeline was not run.
 
 ## Not verified
-Frame rate on a real GPU, and anything on an iPhone. Screenshots come from a CPU renderer. A race frame is about
-650-890 thousand triangles and 160-310 draw calls, shadowless, with the mirror pass included; that is above the Godot
-game's phone budget and must be measured on a device before the fleet and the other districts are built.
+Frame rate on a real GPU, and anything on an iPhone. Screenshots come from a CPU renderer. Measured on 2026-12-24 at
+960x540 with the mirror pass included: 210-345 thousand triangles and 110-155 draw calls on the street, about 510
+thousand and 310 calls on the coast road with three rivals close (was 600-980 thousand and 140-310 calls). Houses and
+lamps are now drawn in ground cells that the renderer can skip, the mirror draws them over a shorter distance, and rivals
+use the light model past 12 m. The phone target (450 thousand, 250 calls) is met except on that coast view, and none of
+this is a frame rate: it still has to be measured on a device.

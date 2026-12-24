@@ -37,6 +37,26 @@ export class World {
     this.sky(); this.ground(); this.houses(); void this.models();
   }
   private add<T extends THREE.Object3D>(o: T): T { this.group.add(o); return o; }
+  /** Far-away chunks are hidden; the rest are frustum culled by three.js. */
+  private readonly chunks: { o: THREE.Object3D; c: THREE.Vector3; far: number }[] = [];
+  /**
+   * Instances of one mesh split by ground cell, so the renderer can cull what is behind or beside the camera.
+   * One mesh for the whole track has a bounding sphere the size of the track and is never culled.
+   */
+  private chunked(g: THREE.BufferGeometry, m: THREE.Material, mats: THREE.Matrix4[], far: number, cell = 140): THREE.InstancedMesh[] {
+    const cells = new Map<string, THREE.Matrix4[]>(), v = new THREE.Vector3();
+    for (const x of mats) { v.setFromMatrixPosition(x); const k = `${Math.floor(v.x / cell)},${Math.floor(v.z / cell)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(x); }
+    return [...cells.values()].map(l => { const im = new THREE.InstancedMesh(g, m, l.length); l.forEach((x, i) => im.setMatrixAt(i, x)); im.computeBoundingSphere(); this.add(im); this.chunks.push({ o: im, c: im.boundingSphere!.center.clone(), far: far + im.boundingSphere!.radius }); return im; });
+  }
+  /** Like chunked(), for meshes of several shapes that share one material: each cell becomes one merged mesh, one draw. */
+  private baked(m: THREE.Material, parts: { g: THREE.BufferGeometry; x: THREE.Matrix4 }[], far: number, cell = 260): void {
+    const cells = new Map<string, THREE.BufferGeometry[]>(), v = new THREE.Vector3();
+    for (const { g, x } of parts) { v.setFromMatrixPosition(x); const k = `${Math.floor(v.x / cell)},${Math.floor(v.z / cell)}`; (cells.get(k) ?? cells.set(k, []).get(k)!).push(g.clone().applyMatrix4(x)); }
+    for (const list of cells.values()) { const g = mergeGeometries(list); if (!g) continue; g.computeBoundingSphere(); const e = this.add(new THREE.Mesh(g, m)); this.chunks.push({ o: e, c: g.boundingSphere!.center.clone(), far: far + g.boundingSphere!.radius }); }
+  }
+  /** Called once a frame before drawing (main view and mirror). */
+  /** reach: share of each chunk's draw distance; the mirror uses less, since far reflections are a few pixels on the road. */
+  cull(eye: THREE.Vector3, reach = 1): void { for (const k of this.chunks) { const f = k.far * reach; k.o.visible = k.c.distanceToSquared(eye) < f * f; } }
 
   private sky(): void {
     const m = new THREE.ShaderMaterial({
@@ -143,18 +163,30 @@ export class World {
       const p = t.at(s + W / 2, off), back = t.at(s + W / 2, off + side * 9); if (rnd() < 0.06 || !free(back.x, back.z)) { s += W / stretch; continue; }
       q.setFromAxisAngle(up, p.h + (side > 0 ? -Math.PI / 2 : Math.PI / 2)); spots.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(p.x, 0.14, p.z), q, new THREE.Vector3(1, 0.92 + rnd() * 0.3, 1)), k: (k * 3 + Math.floor(rnd() * 2)) % 8 }); s += W / stretch;
     }
-    const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide });
+    const plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, side: THREE.DoubleSide }), fronts: { g: THREE.BufferGeometry; x: THREE.Matrix4 }[] = [], plains: typeof fronts = [];
     for (let r = 0; r < 2; r++) {
       const day = tex(`tex/row_0${r + 1}_delit.jpg`), night = tex(`tex/row_0${r + 1}_night.jpg`), mat = new THREE.MeshStandardMaterial({ map: day, emissiveMap: night, emissive: 0xffffff, emissiveIntensity: 1.9, roughness: 0.82 });
       // Street lamps and shop light wash the lower floors: baked as a height gradient instead of dozens of real lights
       mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float hY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nhY=position.y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float hY;').replace('#include <opaque_fragment>', 'outgoingLight+=diffuseColor.rgb*vec3(1.,.60,.28)*(.34*exp(-abs(hY-4.6)*.30)+.035);\n#include <opaque_fragment>'); };
-      for (let i = 0; i < 4; i++) { const l = spots.filter(o => o.k === r * 4 + i); if (!l.length) continue; for (const [g, m] of [[kinds[i].front, mat], [kinds[i].plain, plain]] as const) { const im = new THREE.InstancedMesh(g, m, l.length); l.forEach((o, j) => im.setMatrixAt(j, o.m)); im.computeBoundingSphere(); this.add(im); } }
+      for (let i = 0; i < 4; i++) for (const o of spots) if (o.k === r * 4 + i) { fronts.push({ g: kinds[i].front, x: o.m }); plains.push({ g: kinds[i].plain, x: o.m }); }
+      this.baked(mat, fronts.splice(0), 900);
     }
+    this.baked(plain, plains, 900);
   }
 
   private async models(): Promise<void> {
     const ld = new GLTFLoader(), get = async (f: string): Promise<THREE.Group> => (await ld.loadAsync(`models/${f}.glb`)).scene, t = this.t;
     const flat = (g: THREE.Group): { g: THREE.BufferGeometry; m: THREE.Material }[] => { g.updateMatrixWorld(true); const o: { g: THREE.BufferGeometry; m: THREE.Material }[] = []; g.traverse(n => { const e = n as THREE.Mesh; if (e.isMesh) o.push({ g: e.geometry.clone().applyMatrix4(e.matrixWorld), m: e.material as THREE.Material }); }); return o; };
+    // One mesh per material role instead of one per glTF node: the mosque alone was dozens of draw calls, twice with the mirror
+    const merged = (parts: { g: THREE.BufferGeometry; m: THREE.Material }[], role: (name: string) => string, make: (role: string) => THREE.Material, at: (o: THREE.Object3D) => void): void => {
+      const by = new Map<string, THREE.BufferGeometry[]>();
+      for (const { g, m } of parts) { const k = role(m.name), n = g.getAttribute('position').count, c = g.index ? g.toNonIndexed() : g.clone();
+        for (const a of Object.keys(c.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(a)) c.deleteAttribute(a);
+        const v = c.getAttribute('position').count; if (!c.getAttribute('normal')) c.computeVertexNormals(); if (!c.getAttribute('uv')) c.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(v * 2), 2));
+        if (!c.getAttribute('color')) c.setAttribute('color', new THREE.BufferAttribute(new Float32Array(v * 3).fill(1), 3)); else if (c.getAttribute('color').itemSize === 4) { const o = c.getAttribute('color'), t = new Float32Array(v * 3); for (let i = 0; i < v; i++) { t[i * 3] = o.getX(i); t[i * 3 + 1] = o.getY(i); t[i * 3 + 2] = o.getZ(i); } c.setAttribute('color', new THREE.BufferAttribute(t, 3)); }
+        void n; (by.get(k) ?? by.set(k, []).get(k)!).push(c); }
+      for (const [k, list] of by) { const g = mergeGeometries(list); if (!g) continue; const e = new THREE.Mesh(g, make(k)); at(e); this.add(e); }
+    };
     const place: THREE.Matrix4[] = [], q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     for (let s = 6; s < t.length; s += 26) for (const sd of [-1, 1]) { const p = t.at(s + (sd > 0 ? 13 : 0), sd * (H + 1.1)); q.setFromAxisAngle(up, p.h); place.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, 0.15, p.z), q, new THREE.Vector3(1, 1.18, 1))); this.lamps.push(new THREE.Vector3(p.x, 5.4, p.z)); }
     // Glow sprites and light pools: two draws for every lamp in the city
@@ -162,12 +194,12 @@ export class World {
     this.lamps.forEach((l, i) => pool.setMatrixAt(i, M.makeTranslation(l.x, 0.19, l.z))); pool.frustumCulled = false; this.add(pool); this.wet.push(pool);
     const pg = new THREE.BufferGeometry().setFromPoints(this.lamps); this.add(new THREE.Points(pg, new THREE.PointsMaterial({ map: this.glow, color: new THREE.Color(LAMP).multiplyScalar(0.9), size: 4.2, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })));
     const [lamp, bridge, mosque, ferry] = await Promise.all(['prop_promenade_lamp', 'landmark_bridge_v2_lod1', 'landmark_mosque_v2_lod1', 'ferry_lod0'].map(get));
-    for (const { g, m } of flat(lamp)) { const im = new THREE.InstancedMesh(g, /Lamp/.test(m.name) ? new THREE.MeshBasicMaterial({ color: 0xffd9a0 }) : m, place.length); place.forEach((o, i) => im.setMatrixAt(i, o)); im.frustumCulled = false; this.add(im); }
+    for (const { g, m } of flat(lamp)) this.chunked(g, /Lamp/.test(m.name) ? new THREE.MeshBasicMaterial({ color: 0xffd9a0 }) : m, place, 230, 180); // past 230 m only the glow sprite is left
     // Bridge: crosses the strait ahead of the coast road, red night lighting
     const lit = (name: string): THREE.Material => /Lamp/.test(name) ? new THREE.MeshBasicMaterial({ color: 0xffe2b8 }) : /Steel/.test(name) ? new THREE.MeshStandardMaterial({ color: 0x5a2626, emissive: 0x6a0c06, emissiveIntensity: 0.32, roughness: 0.55, metalness: 0.4 }) : /Cable/.test(name) ? new THREE.MeshBasicMaterial({ color: 0xa8302a }) : new THREE.MeshStandardMaterial({ color: 0x35302f, emissive: 0x2a0806, roughness: 0.9 });
-    for (const { g, m } of flat(bridge)) { const e = new THREE.Mesh(g, lit(m.name)); e.position.set(-505, 0, -560); e.rotation.y = 0.12; this.add(e); }
+    merged(flat(bridge), n => /Lamp/.test(n) ? 'Lamp' : /Steel/.test(n) ? 'Steel' : /Cable/.test(n) ? 'Cable' : 'Deck', lit, e => { e.position.set(-505, 0, -780); e.rotation.y = 0.12; /* 220 m further south than before: the east tower stood beside the last bend and filled the sky as a red slab */ });
     const warm = (name: string): THREE.Material => /Lamp|Glass/.test(name) ? new THREE.MeshBasicMaterial({ color: 0xffc070 }) : new THREE.MeshStandardMaterial({ color: /Dome/.test(name) ? 0x6f7680 : 0xb9ab92, emissive: /Dome/.test(name) ? 0x141822 : 0x5c3f1e, emissiveIntensity: 0.8, roughness: 0.85 });
-    const mp = t.at(560, -H - 34); for (const { g, m } of flat(mosque)) { const e = new THREE.Mesh(g, warm(m.name)); e.position.set(mp.x, -0.2, mp.z); e.rotation.y = 0.9; this.add(e); }
+    const mp = t.at(560, -H - 34); merged(flat(mosque), n => /Lamp|Glass/.test(n) ? 'Lamp' : /Dome/.test(n) ? 'Dome' : 'Stone', warm, e => { e.position.set(mp.x, -0.2, mp.z); e.rotation.y = 0.9; });
     const pier = new THREE.Mesh(new THREE.BoxGeometry(52, 2.6, 46), new THREE.MeshStandardMaterial({ color: 0x4a4540, roughness: 0.9 })); pier.position.set(mp.x, -1.2, mp.z); pier.rotation.y = 0.9; this.add(pier);
     for (const [x, z, r] of [[-120, 40, 0.4], [-260, -240, 2.2]]) for (const { g, m } of flat(ferry)) { const e = new THREE.Mesh(g, /glass/.test(m.name) ? new THREE.MeshBasicMaterial({ color: 0xffc880 }) : new THREE.MeshStandardMaterial({ color: 0xb8bcc2, emissive: 0x33302a, vertexColors: !!g.getAttribute('color') })); e.position.set(x, -1.7, z); e.rotation.y = r; this.add(e); }
   }

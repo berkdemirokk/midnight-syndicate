@@ -4,7 +4,7 @@ import '@fontsource/saira-condensed/700.css';
 import '@fontsource/saira-condensed/800.css';
 import { Sound } from './audio';
 import { FLEET, READY } from './car/fleet';
-import { $, TR, fit, fx, q, r, test, view as screen } from './ctx';
+import { $, TR, cam, fit, fx, q, r, scene, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read } from './input';
 import { hud, resetHud } from './race/hud';
@@ -43,4 +43,5 @@ const frame = (now: number): void => {
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) sound.play(false); else if (mode === 'race') sound.play(true); });
 document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches || q.has('touch'));
 const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick]) { garage.car = pick; garage.paint = FLEET[pick].paint; }
+if (test) Object.assign(window, { __scene: scene, __cam: cam, __r: r }); // probes in tools/ read these
 await showGarage(); if (q.has('race') || test) await startRace(); requestAnimationFrame(frame);

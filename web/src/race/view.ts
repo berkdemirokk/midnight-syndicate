@@ -33,10 +33,11 @@ export class RaceView {
   }
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void { this.camYaw = race.player.h; }
+  // Rivals switch to the light model at 12 m from the camera: at race speed that is under half a second of screen time.
   frame(R: Race, dt: number): void {
     const me = R.player;
     for (const w of this.views) {
-      const s = w.sim, d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), close = s === me || d < 20; w.near.visible = close; w.far.visible = !close; w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h;
+      const s = w.sim, d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), close = s === me || d < 12; w.near.visible = close; w.far.visible = !close; w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h;
       const v = s.speed, ac = dt > 0 ? (v - w.v) / dt : 0; w.v = v; w.lean += (Math.max(-0.05, Math.min(0.05, -s.yaw * v * 0.0024)) - w.lean) * Math.min(1, dt * 7); w.pitch += (Math.max(-0.022, Math.min(0.018, ac * 0.0016)) - w.pitch) * Math.min(1, dt * 6);
       const c = close ? w.near : w.far; c.body.rotation.set(w.pitch, 0, w.lean); c.setWheels(s.roll, -s.steer * (0.42 - Math.min(0.32, v * 0.005)) - s.drift * s.steer * -0.35); c.setBrake(s.braking);
     }
@@ -52,12 +53,12 @@ export class RaceView {
     cam.position.copy(this.camPos); if (this.jolt > 0) { const j = this.jolt * this.jolt, w = Math.sin(performance.now() * 0.045) * j; cam.position.x += cy * this.joltSide * j * 0.12 + cy * w * 0.03; cam.position.z -= sy * this.joltSide * j * 0.12 + sy * w * 0.03; cam.position.y += w * 0.04; }
     const aim = this.gLat * 0.55; this.look.set(me.x - sy * 7 + cy * aim, 0.95, me.z - cy * 7 - sy * aim); cam.lookAt(this.look); cam.rotateZ(-this.gLat * 0.012);
     this.fov += ((tall ? 64 : 53) + v * 0.12 + (me.boosting ? 6 : 0) + Math.max(0, this.gLong) * 2 - this.fov) * Math.min(1, dt * 4); if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
-    r.getDrawingBufferSize(this.buf); this.fx.frame(dt, this.buf.y / (2 * Math.tan((cam.fov * Math.PI) / 360)), s => s === me || Math.hypot(s.x - me.x, s.z - me.z) < 45, me);
+    this.world.cull(cam.position); r.getDrawingBufferSize(this.buf); this.fx.frame(dt, this.buf.y / (2 * Math.tan((cam.fov * Math.PI) / 360)), s => s === me || Math.hypot(s.x - me.x, s.z - me.z) < 45, me);
     // The two nearest lamps light the player's paint as they pass
     if (this.world.lamps.length) { let a = 0, b = 0, da = 1e9, db = 1e9; this.world.lamps.forEach((l, i) => { const e = (l.x - me.x) ** 2 + (l.z - me.z) ** 2; if (e < da) { db = da; b = a; da = e; a = i; } else if (e < db) { db = e; b = i; } }); this.lampA.position.copy(this.world.lamps[a]); this.lampB.position.copy(this.world.lamps[b]); }
     this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
   }
   drawMirror(): void {
-    const lod = this.views.map(w => [w, w.near.visible] as const); for (const [w] of lod) { w.far.visible = true; w.near.visible = false; const s = w.sim; w.far.setWheels(s.roll, 0); w.far.setBrake(s.braking); } this.mirror.render(r, scene, cam, this.world, []); for (const [w, c] of lod) { w.near.visible = c; w.far.visible = !c; }
+    const lod = this.views.map(w => [w, w.near.visible] as const); for (const [w] of lod) { w.far.visible = true; w.near.visible = false; const s = w.sim; w.far.setWheels(s.roll, 0); w.far.setBrake(s.braking); } this.world.cull(cam.position, 0.4); this.mirror.render(r, scene, cam, this.world, []); this.world.cull(cam.position); for (const [w, c] of lod) { w.near.visible = c; w.far.visible = !c; }
   }
 }
