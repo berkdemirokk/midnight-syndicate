@@ -64,7 +64,11 @@ test('balance with a two-button driver who sees late: throttle loses, ordinary p
   const rs = Object.values(all).flat(); within(rs.flatMap(r => r.gaps).reduce((a, b) => a + b, 0) / (rs.length * 2), 0.5, 4, 'mean rival gap');
   assert.ok(rs.every(r => r.overlap < 0.15 && r.stuck < 1));
   const touches = (l: typeof rs): number => l.reduce((s, r) => s + r.wallHits, 0) / l.length / 2;
+  const touches2 = (l: typeof rs): number => l.reduce((s, r) => s + r.carHits, 0) / l.length / 2;
   within(touches(all.ordinary), 0, 2, 'ordinary wall touches per lap'); within(touches(all.good), 0, 2.5, 'good wall touches per lap');
   assert.ok(rs.reduce((s, r) => s + r.rivalWall, 0) / rs.length / 6 <= 0.3, 'rival wall touches per lap');
+  // the field gives each other room: every felt knock away from the walls, all four cars, per lap (about 11 before the rivals learned to)
+  within(rs.reduce((s, r) => s + r.carHits + r.rivalCar, 0) / rs.length / 2, 0, 3.5, 'car contacts per lap');
+  within(touches2(all.ordinary), 0, 3, 'ordinary car hits per lap');
 });
 test('the same seed gives the same race', () => { assert.deepEqual(race('good', 3), race('good', 3)); });

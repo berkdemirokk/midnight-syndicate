@@ -222,32 +222,36 @@ export class Rival {
   private random(): number { this.rnd = (this.rnd + 0x6d2b79f5) | 0; let t = Math.imul(this.rnd ^ (this.rnd >>> 15), 1 | this.rnd); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   drive(t: Track, all: CarSim[], player: CarSim, time: number): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
-    this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.12, 3.8, 5));
+    this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
     this.pace ??= speeds(t, this.line, c.spec.grip * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * 0.75 * this.skill);
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
     const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
-    let d = this.line[ai] + this.lane * 0.12, hold = 99, chased = 0; // hold: speed cap behind a car
+    let d = this.line[ai] + this.lane * 0.3, hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
     const gap = (o: CarSim): number => ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2;
-    const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004;
+    const across = (o: CarSim): number => o.d + (o.vz * t.tx[o.idx % t.n] - o.vx * t.tz[o.idx % t.n]) * 0.35; // where it will be in a moment
+    const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004, mine = across(c);
+    /** Is a third car already where this pass would go? */
+    const taken = (lane: number, past: CarSim): boolean => { for (const p of all) { if (p === c || p === past) continue; const g = gap(p); if (g > -7 && g < 20 && Math.abs(across(p) - lane) < 2.3) return true; } return false; };
     for (const o of all) {
-      if (o === c) continue; const g = gap(o), closing = v - o.speed, od = o.d + (o.vz * t.tx[o.idx % t.n] - o.vx * t.tz[o.idx % t.n]) * 0.35; // od: where it will be in a moment
-      if (g > 4.5 && g < 9 + v * 0.12 + Math.max(0, closing) * 1.6 && Math.abs(od - d) < 2.9 && closing > -2) {
-        // Go round on the side with room; inside of the coming bend if both have it.
-        const room = (side: number): number => kerb - side * od, prefer = Math.sign(bend) || Math.sign(c.d - od) || 1;
-        if (time > this.passUntil) this.pass = room(prefer) > 2.6 ? prefer : -prefer; this.passUntil = time + 0.8;
-        if (g < 9 + Math.max(0, closing) * 1.3 && Math.abs(od - c.d) < 2.4) hold = Math.min(hold, o.speed + (g - 5.8) * 0.9);
+      if (o === c) continue; const g = gap(o), closing = v - o.speed, od = across(o);
+      if (g > 4.5 && g < 11 + v * 0.14 + Math.max(0, closing) * 1.8 && Math.abs(od - d) < 2.9 && closing > -2) {
+        // Go round on a side that has room and is free; inside of the coming bend if both are.
+        const open = (side: number): boolean => kerb - side * od > 2.4 && !taken(od + side * 3.2, o), prefer = Math.sign(bend) || Math.sign(c.d - od) || 1;
+        if (time > this.passUntil) this.pass = open(prefer) ? prefer : open(-prefer) ? -prefer : 0; this.passUntil = time + 0.8;
+        if (g < 10 + Math.max(0, closing) * 1.5 && (Math.abs(od - mine) < 2.4 || !this.pass)) hold = Math.min(hold, o.speed + (g - 6.4) * 0.9); // not clear yet: stay behind
       }
-      if (Math.abs(g) <= 5.5 || (time < this.passUntil && g > 0 && g < 30)) { // alongside, or going round: leave the other car its width
-        const side = Math.abs(g) <= 5.5 ? Math.sign(c.d - od) || 1 : this.pass;
-        if (side * (d - od) < 2.9) d = od + side * 2.9;
-        if (Math.abs(g) <= 5.5 && Math.abs(d) > kerb && g > 1) hold = Math.min(hold, o.speed - 1); // no room: the car behind gives way
+      const beside = Math.abs(g) <= 10;
+      if (beside || (time < this.passUntil && this.pass && g > 0 && g < 30)) { // alongside, or going round: leave the other car its width
+        const side = beside ? Math.sign(mine - od) || Math.sign(this.lane) : this.pass;
+        if (side * (d - od) < 3.2) d = od + side * 3.2;
+        if (beside) push += side * Math.max(0, 3.1 - side * (mine - od));
+        if (beside && Math.abs(d) > kerb && g > 1) hold = Math.min(hold, o.speed - 1); // no room: the car behind gives way
       }
-      if (g < -8 && g > -18 && o.speed > v + 1) chased = od;
     }
-    if (chased && straight && time > this.passUntil) d += clamp(chased - d, -1.4, 1.4); // one mild move, never in a bend
+    if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
     if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
-    d = clamp(d, -kerb, kerb); this.shift += clamp(d - this.line[ai] - this.shift, -0.03, 0.03);
+    d = clamp(d, -kerb, kerb); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05);
     const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb)), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
@@ -259,7 +263,7 @@ export class Rival {
     vmax = Math.max(8, Math.min(vmax, hold));
     // Never full lock: that with the brake is the player's drift button.
     const max = Math.max(0.05, turnLimit(v, c.spec)), free = v * t.k[(c.idx + Math.round(v * 0.1)) % t.n] * ASSIST, raw = (turn - free) / max; // the car already takes a share of the bend
-    return { steer: clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22, -0.93, 0.93), throttle: v < vmax ? 1 : 0.2, brake: v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0, nitro: straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40 };
+    return { steer: clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93), throttle: v < vmax ? 1 : 0.2, brake: v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0, nitro: straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40 };
   }
 }
 
