@@ -4,6 +4,7 @@ import { BARK, CHEVRON, CONCRETE, CRATE, LEAF, MENU, PLANT, RAIL, STAR } from '.
 import { BEND, H, KERB, LAMP_D, SEA_TO, WALK, hex, mul, seeded, type Bag, type Layout, type Look, type RGB } from './kit';
 import { Fronts, type House } from './houses';
 import type { Spot, Wisp } from './life';
+import type { Parked } from './traffic';
 import { cart, cat, dish, flag, litter, scooter } from './props';
 
 const IRON = hex(0x1d2024), BLACK = hex(0x0e0f12), WARM: RGB = [1, 0.66, 0.34], WOOD = hex(0x7a5232), P2 = Math.PI * 2;
@@ -29,25 +30,6 @@ const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void => {
   tips.push({ p: [lean, y + h + 2.5 + r() * 0.7, lz], s: 0.95 }); const mid: RGB = [lean, y + h + 1.3, lz], k = full ? 3 : 1;
   for (const { p, s } of tips) for (let j = 0; j < k; j++) { const z = s * (full ? 0.62 + r() * 0.42 : 1.15 + r() * 0.3), o = (): number => (full ? (r() - 0.5) * 1.1 : 0), x = p[0] + o(), Y = p[1] + o() * 0.7, q = p[2] + o(), t = (r() - 0.5) * 1.7, c = Math.cos(t) * z, d = Math.sin(t) * z, e = (r() - 0.5) * z * 1.1, w = r() < 0.5 ? -1 : 1, N: RGB = [x - mid[0], (Y - mid[1]) * 0.8 + 0.1, q - mid[2]];
     b.quad([x - c * w, Y - z, q - d * w + e], [x + c * w, Y - z, q + d * w + e], [x + c * w, Y + z, q + d * w - e], [x - c * w, Y + z, q - d * w - e], { c: mul([1, 1, 1], 0.75 + r() * 0.7), cell: LEAF[Math.floor(r() * 2)], leaf: true, sway: full ? 0.05 : 0 }, [0, 0, 1, 1], [N, N, N, N]); }
-};
-
-const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex);
-/** Own shapes, no real model: hatchback, saloon, van. Profile stations run nose to tail: [z, sill, belt, roof, half width, half roof width]. */
-const BODY: [number, number, number, number, number, number][][] = [
-  [[-2.0, 0.36, 0.52, 0.52, 0.66, 0.6], [-1.93, 0.24, 0.74, 0.74, 0.8, 0.74], [-1.2, 0.22, 0.88, 0.9, 0.86, 0.74], [-0.85, 0.22, 0.92, 0.95, 0.87, 0.7], [-0.15, 0.22, 0.94, 1.42, 0.87, 0.6], [0.9, 0.22, 0.97, 1.47, 0.87, 0.6], [1.6, 0.22, 0.99, 1.38, 0.86, 0.58], [1.93, 0.26, 0.96, 0.98, 0.83, 0.66], [2.0, 0.4, 0.7, 0.7, 0.78, 0.7]],
-  [[-2.25, 0.36, 0.52, 0.52, 0.66, 0.6], [-2.18, 0.24, 0.72, 0.72, 0.8, 0.74], [-1.3, 0.2, 0.85, 0.87, 0.88, 0.76], [-0.95, 0.2, 0.89, 0.92, 0.89, 0.72], [-0.2, 0.2, 0.91, 1.38, 0.89, 0.6], [0.75, 0.2, 0.94, 1.4, 0.89, 0.6], [1.45, 0.2, 0.97, 1.02, 0.88, 0.66], [2.15, 0.24, 0.95, 0.96, 0.84, 0.72], [2.25, 0.42, 0.72, 0.72, 0.78, 0.7]],
-  [[-2.2, 0.4, 0.6, 0.6, 0.74, 0.7], [-2.12, 0.28, 0.9, 0.9, 0.88, 0.8], [-1.6, 0.24, 1.05, 1.08, 0.92, 0.82], [-1.0, 0.24, 1.12, 1.82, 0.92, 0.76], [0.4, 0.24, 1.14, 1.92, 0.92, 0.78], [1.9, 0.24, 1.14, 1.9, 0.92, 0.78], [2.15, 0.26, 1.1, 1.8, 0.9, 0.76], [2.2, 0.4, 0.8, 0.8, 0.86, 0.8]]];
-const parked = (b: Bag, r: () => number, full: boolean): void => {
-  const k = Math.floor(r() * 2.7), st = BODY[k], c = PAINT[Math.floor(r() * 8)], glass: Look = { c: hex(0x0a0d12), gloss: 1 }, paint: Look = { c, gloss: 0.85 }, y = KERB, sk = full ? 1 : 2, S = st.filter((_, i) => full || i % sk === 0 || i === st.length - 1);
-  const ring = (q: typeof st[0]): RGB[] => [[q[4] - 0.05, y + q[1], q[0]], [q[4], y + (q[1] + q[2]) * 0.52, q[0]], [q[4] - 0.03, y + q[2], q[0]], [q[5], y + q[3] - 0.04, q[0]], [0, y + q[3] + 0.02, q[0]]], nr: RGB[] = [[0.95, -0.3, 0], [1, 0.1, 0], [0.9, 0.42, 0], [0.55, 0.83, 0], [0, 1, 0]];
-  for (let i = 1; i < S.length; i++) { const A = ring(S[i - 1]), B = ring(S[i]), slope = (B[4][1] - A[4][1]) / (B[4][2] - A[4][2] + 1e-4), cabin = (S[i - 1][3] - S[i - 1][2] > 0.2 || S[i][3] - S[i][2] > 0.2), screen = cabin && Math.abs(slope) > 0.3 && Math.abs(slope) < 4;
-    for (let j = 0; j < 4; j++) for (const s of [1, -1]) { const m = (p: RGB): RGB => [p[0] * s, p[1], p[2]], n = (q: RGB): RGB => { const z = j >= 2 || i === 1 || i === S.length - 1 ? -slope * (j >= 2 ? 1 : 0.4) * q[1] : 0; return [q[0] * s, q[1], z]; }; const g = cabin && (j === 2 || (j === 3 && screen)); b.quad(m(A[j]), m(B[j]), m(B[j + 1]), m(A[j + 1]), g ? glass : paint, [0, 0, 1, 1], [n(nr[j]), n(nr[j]), n(nr[j + 1]), n(nr[j + 1])]); } }
-  for (const [q, z] of [[S[0], -1], [S[S.length - 1], 1]] as const) { const R0 = ring(q); for (let j = 1; j < 5; j++) for (const s of [1, -1]) { const a = R0[j - 1], c = R0[j]; b.quad([0, a[1], a[2]], [a[0] * s, a[1], a[2]], [c[0] * s, c[1], c[2]], [0, c[1], c[2]], paint, [0, 0, 1, 1], [[0, 0, z], [0, 0, z], [0, 0.2, z], [0, 0.2, z]]); } }
-  const e = st.length - 1, zf = st[1][0] - 0.02, zb = st[e - 1][0] + 0.03, yl = y + st[1][2] - 0.12, yb = y + st[e - 1][2] - 0.16; b.box(st[1][4] * 2 - 0.2, 0.2, 0.06, 0, y + 0.42, zf - 0.04, { c: BLACK }, 'k'); b.box(0.5, 0.11, 0.04, 0, y + 0.52, st[e][0] + 0.02, { c: hex(0xe0e0da) }, 'f');
-  for (const s of [1, -1]) { b.box(0.34, 0.13, 0.08, s * (st[1][4] - 0.24), yl, zf - 0.02, { c: hex(0xc8d0d8), gloss: 1 }, 'klrt'); b.box(0.16, 0.3, 0.1, s * (st[e - 1][4] - 0.1), yb, zb, { c: hex(0xa01410), gloss: 0.8 }, 'flrt'); if (full) b.box(0.16, 0.12, 0.1, s * (st[3][4] + 0.09), y + st[3][2] + 0.07, st[3][0] + 0.25, paint); }
-  // Wheels: dark tyre, light rim disc
-  const N = full ? 12 : 6; for (const z of [st[1][0] + 0.72, st[e - 1][0] - 0.68]) for (const s of [1, -1]) { const x = s * (st[3][4] - 0.02), u = b.part(x, y + 0.31, z, 0, -Math.PI / 2 * s); if (full) b.lathe([[0.39, 0.004], [0, 0.004]], N, { c: [0.004, 0.004, 0.005] }); b.lathe([[0.31, -0.2], [0.31, 0], [0.22, 0.015]], N, { c: hex(0x101113) }); b.lathe([[0.2, 0], [0.17, -0.03], [0, -0.01]], N, { c: hex(0x9a9ca0), gloss: 0.6 }); u(); }
-  if (full) b.quad([-0.98, y + 0.012, st[e][0] + 0.12], [0.98, y + 0.012, st[e][0] + 0.12], [0.98, y + 0.012, st[0][0] - 0.12], [-0.98, y + 0.012, st[0][0] - 0.12], { c: [0.012, 0.012, 0.014], glow: 0.35 }); // the ground under it gets no light
 };
 
 const chair = (b: Bag, x: number, z: number, a: number): void => { const u = b.part(x, KERB, z, a), k: Look = { c: WOOD }; b.box(0.42, 0.05, 0.42, 0, 0.46, 0, k, 'lrtf'); b.quad([-0.2, 0.62, 0.2], [0.2, 0.62, 0.2], [0.2, 0.92, 0.25], [-0.2, 0.92, 0.25], k); for (const [p, q] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) b.quad([p - 0.022, 0, q], [p + 0.022, 0, q], [p + 0.022, q > 0 ? 0.92 : 0.46, q], [p - 0.022, q > 0 ? 0.92 : 0.46, q], k); u(); };
@@ -77,14 +59,14 @@ const garland = (b: Bag, far: Bag, lay: Layout, s: number, glow: Glow[], star: b
   if (star) for (const [q, look] of [[b, 3], [far, 3]] as const) { q.at(s, 0); const m = pt(0)[1] - 0.95; q.quad([-1.15, m - 1.15, 0], [1.15, m - 1.15, 0], [1.15, m + 1.15, 0], [-1.15, m + 1.15, 0], { c: [1, 0.86, 0.6], cell: STAR, glow: look * 0.45 }); }
 };
 
-export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[]): void => {
+export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
   const t = lay.t, L = t.length, r = seeded(404), both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
   const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot); f(b, q, full); }); };
   for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; both(s % L, (b, full) => { b.at(s, sd * LAMP_D); lamp(b, full); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, KERB, p.z), kind: 'cone' }); for (const e of [-0.82, 0.82]) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
-    if (straight && house && r() < 0.8) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) twin(S(5.4 + k * 6.4 + r() * 0.7), sd * (H + 1.42), sd > 0 ? 0 : Math.PI, parked); }
+    if (straight && house && r() < 0.8) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) cars.push({ s: S(5.4 + k * 6.4 + r() * 0.7), d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed: Math.floor(r() * 1e6) + 1 }); }
     else if (straight) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); if (r() < 0.75) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); }
     else if (!out || lay.bend(S(13), 10) < BEND) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); bollard(b, f); }); }
     if (!straight && r() < 0.6) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
