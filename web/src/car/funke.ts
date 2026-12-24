@@ -1,8 +1,8 @@
 /**
  * Vexron Funke S: front-engined rear-drive six-cylinder coupe. Original design, drawn in sheets/funke.svg (400 px per metre).
  *
- * Long bonnet, cabin set back, short tail, boxed arches under a hard shoulder line. The nose has two slanted openings joined
- * by a bar, each lamp is two stacked light bars, the rear side window ends in a step. Sizes in metres.
+ * Long bonnet, cabin set back, short tail, boxed arches under a hard shoulder line. The nose has one wide low mouth, two slanted
+ * trapezoids split by a bar, each lamp is two stacked light bars, the rear side window ends in a step. Sizes in metres.
  * The loft and outline helpers are shared with furore.ts.
  */
 import * as THREE from 'three';
@@ -162,26 +162,28 @@ const g: Guides = {
 /** Boxed arches: flat along the top of the wheel, then a quick step back into the flank. */
 const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }, i) => a + (i ? 0.022 : 0.018) * (1 - smooth(0.34, 0.62, Math.abs(s - c))) * (1 - smooth(0.76, 0.9, y)), 0);
 export const body: BodyDef = loft({
-  g, END, sweep, flare, crease: [3, 8],
+  g, END, sweep, flare, crease: [3, 7, 8],
   plan: [0.02, 0.08, 0.17, 0.3, 0.45, 0.62, 0.8, 0.98, 1.16, 1.34, 1.52, 1.68, 1.86, 2.06, 2.28, 2.52, 2.76, 2.98, 3.18, 3.4, 3.58, 3.76, 3.94, 4.12, 4.27, 4.4, END],
   cab: s => smooth(1.4, 1.95, s) * (1 - smooth(3.45, 4.1, s)),
   door: s => smooth(1.4, 1.95, s) * (1 - smooth(2.7, 3.2, s)),
 });
+
+// The shoulder is a narrow hard ledge: the point under the crest is pushed out, along the doors and rear arch.
+for (const st of body.stations.slice(4, -4)) st.pts[7][0] += 0.03 * smooth(0.5, 1.3, st.s) * (1 - smooth(3.8, 4.3, st.s));
 
 // Lamps: a slim housing that rises towards the corner, two light bars stacked in it.
 const HOUSING: P2[] = [[0.49, 0.588], [0.66, 0.594], [0.84, 0.612], [0.875, 0.705], [0.7, 0.698], [0.49, 0.682]];
 const lampBox = polygon(HOUSING, 0.006);
 const BARS: Field[] = [stroke([[0.515, 0.66], [0.68, 0.668], [0.85, 0.682]], 0.017), stroke([[0.54, 0.615], [0.68, 0.622], [0.825, 0.638]], 0.015)];
 const mirrorF = (f: Field): Field => (a, b) => f(Math.abs(a), b);
-// Nose openings: two slanted trapezoids, wider at the top, joined by a bar.
-const opening = polygon([[0.082, 0.645], [0.44, 0.648], [0.355, 0.397], [0.122, 0.397]], 0.012);
-const openings = mirrorF(opening);
-const bar = polygon(across([[0, 0.548], [0.112, 0.548], [0.106, 0.492], [0, 0.492]]));
-const strip = polygon(across([[0, 0.527], [0.1, 0.527], [0.099, 0.513], [0, 0.513]]));
+// Nose: one wide, low mouth well under the lamps. Two slanted trapezoids, split only by a body-colour bar.
+const openings = mirrorF(polygon([[0.04, 0.496], [0.545, 0.49], [0.43, 0.326], [0.06, 0.322]], 0.012));
+const mouth = polygon(across([[0, 0.517], [0.578, 0.508], [0.445, 0.307], [0, 0.302]]), 0.008);
+const bar = polygon(across([[0, 0.496], [0.038, 0.496], [0.058, 0.322], [0, 0.322]]));
 /** Lip spoiler pulled up out of the boot lid: flush along its front and ends, so no seam can gap. */
 const lipUp = (p: V3): V3 => { const t = smooth(4.27, 4.47, p[0]) * (1 - smooth(0.5, 0.7, Math.abs(p[2]))); return [p[0] + 0.025 * t, p[1] + 0.052 * t * t, p[2]]; };
-const nostril = mirrorF(polygon([[0.555, 0.46], [0.815, 0.49], [0.795, 0.2], [0.6, 0.198]], 0.01)); // corner intakes
-const chin = polygon(across([[0, 0.315], [0.4, 0.315], [0.335, 0.192], [0, 0.19]]), 0.006);
+const nostril = mirrorF(polygon([[0.63, 0.44], [0.815, 0.48], [0.795, 0.2], [0.57, 0.198]], 0.01)); // corner intakes
+const chin = polygon(across([[0, 0.258], [0.42, 0.258], [0.375, 0.192], [0, 0.19]]), 0.006);
 // Side glass: the lower rear corner steps in once before it meets the sill.
 const dlo: P2[] = [...curve([[1.735, 0.968], [1.95, 1.104], [2.2, 1.242], [2.5, 1.31], [2.8, 1.318], [3.08, 1.285], [3.26, 1.21], [3.5, 1.095]]), [3.26, 1.08], [3.23, 1.02], ...curve([[3.23, 1.02], [2.9, 0.998], [2.3, 0.978], [1.735, 0.968]]).slice(1, -1)];
 const pillar = (sign: number) => (a: number, b: number): number => sign * (a + (b - 0.98) * 0.22 - 2.85) + 0.02;
@@ -195,11 +197,10 @@ export const regions: Region[] = ([
   { name: 'projector', view: 'front', field: mirrorF(polygon(oval([0.575, 0.637], 0.024, 0.017, 3))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
   { name: 'projector 2', view: 'front', field: mirrorF(polygon(oval([0.775, 0.657], 0.026, 0.018, 3))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
   { name: 'lamp', view: 'front', field: mirrorF(lampBox), where: front(1), material: 'gloss', inset: [0.024, 0, 0], wall: 'gloss', detail: 0.01 },
-  // Nose: the bar first, so the opening around it keeps it standing forward
-  { name: 'nose strip', view: 'front', field: strip, where: front(0.5), material: 'chrome', inset: [0.004, 0, 0], detail: 0.008 },
-  { name: 'nose bar', view: 'front', field: bar, where: front(0.5), material: 'gloss', inset: [0.012, 0, 0], wall: 'trim', detail: 0.008 },
-  { name: 'openings', view: 'front', field: openings, where: front(0.5), material: 'mesh', inset: [0.085, 0, 0], wall: 'trim', detail: 0.012, tile: 1.6 },
-  { name: 'opening frame', view: 'front', field: grow(openings, 0.016), where: front(0.5), material: 'gloss', detail: 0.012 },
+  // Nose: the bar first, so the openings around it keep it standing forward
+  { name: 'nose bar', view: 'front', field: bar, where: front(0.5), material: 'paint', inset: [0.004, 0, 0], wall: 'paint', detail: 0.008 },
+  { name: 'openings', view: 'front', field: openings, where: front(0.5), material: 'mesh', inset: [0.09, 0, 0], wall: 'trim', detail: 0.015, tile: 1.6 },
+  { name: 'mouth frame', view: 'front', field: mouth, where: front(0.5), material: 'gloss', detail: 0.015 },
   { name: 'corner intake', view: 'front', field: nostril, where: front(0.75), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
   { name: 'chin intake', view: 'front', field: chin, where: front(0.6), material: 'mesh', inset: [0.06, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
   { name: 'chin', view: 'front', field: (_, b) => b - 0.165, where: front(0.6), material: 'trim', detail: 0.02 },
@@ -214,7 +215,7 @@ export const regions: Region[] = ([
   { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.9)), material: 'gloss', detail: 0.012 },
   // Flank
   { name: 'wing vent', view: 'side', field: polygon([[1.335, 0.7], [1.39, 0.715], [1.47, 0.46], [1.43, 0.45]], 0.008), where: flank(0.7), material: 'mesh', inset: [0, 0, -0.04], wall: 'gloss', detail: 0.01, tile: 2 },
-  { name: 'sill', view: 'side', field: polygon([[1.28, 0.2], [3.28, 0.2], [3.34, 0.05], [1.24, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
+  { name: 'sill', view: 'side', field: polygon([[1.3, 0.158], [3.0, 0.172], [3.3, 0.215], [3.36, 0.05], [1.24, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
   { name: 'lip spoiler', view: 'top', field: polygon(across([[4.24, 0], [4.24, 0.72], [4.8, 0.72], [4.8, 0]], 'top')), where: box(up(0.98), rear(4.2)), material: 'paint', warp: lipUp, wall: 'paint', detail: 0.02 },
   // Tail: two stacked bars on each side echo the nose
   ...[0.905, 0.852].map((y, i): Region => ({ name: `tail bar ${i}`, view: 'front', field: mirrorF(stroke([[0.4 + i * 0.02, y - 0.004], [0.66, y], [0.84 - i * 0.02, y + 0.011]], 0.016)), where: rear(4), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.007 })),
@@ -236,7 +237,7 @@ function extras(k: Kit): void {
   // Splitter follows the plan shape of the nose
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.87; return [proj.find('front', z, 0.18, p => p[0] < 0.7).p[0] - 0.026, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.915], [0.53, 0.87], [0.53, 0]], 'top', 0.135, 0.028, 0.003));
-  put('trim', plate([[1.3, 0.85], [1.3, 0.9], [2.3, 0.915], [3.2, 0.93], [3.26, 0.85]], 'top', 0.112, 0.014, 0.004)); // sill blade
+  put('gloss', plate([[1.34, 0.85], [1.4, 0.89], [2.3, 0.903], [3.18, 0.925], [3.24, 0.85]], 'top', 0.114, 0.01, 0.003)); // sill blade
   housings(k, ARCH, AY, [0.118, 0.12]);
   mirrorArm(k, [1.9, 1.035, 0.945], [1.82, 0.945, 0.78]);
   wipers(k, [[[1.74, 0.55], [1.69, 0.33], [1.665, 0.06]], [[1.675, -0.02], [1.69, -0.24], [1.73, -0.46]]]);
