@@ -6,8 +6,8 @@ import { $, TR, bloom, cam, r, scene, shadow, touch } from './ctx';
 import { studioEnv } from './studio';
 
 const PAINTS: [string, string][] = [['#8e0f1e', 'Kırmızı'], ['#1f3560', 'Lacivert'], ['#c4c6c8', 'Gümüş'], ['#0c0d0f', 'Siyah'], ['#0f4a45', 'Petrol'], ['#c8780c', 'Amber']];
-const T = TR ? { race: 'Yarışa başla', credits: 'Yapımcılar', hint: 'Yön: ← →   Gaz: ↑   Fren ve drift: ↓   Nitro: boşluk', touch: 'Gaz otomatik. Virajda fren + yön ile drift yap, nitro dolsun.' }
-  : { race: 'Start race', credits: 'Credits', hint: 'Steer: ← →   Throttle: ↑   Brake and drift: ↓   Nitro: space', touch: 'Throttle is automatic. Brake and steer into a bend to drift and fill the nitro.' };
+const T = TR ? { race: 'Yarışa başla', credits: 'Yapımcılar', hint: 'Yön: ← →   Gaz: ↑   Fren: ↓ (virajda drift)   Nitro: boşluk', touch: 'Gaz otomatik. Viraja gir, sonra frene dokun: drift nitroyu doldurur.' }
+  : { race: 'Start race', credits: 'Credits', hint: 'Steer: ← →   Throttle: ↑   Brake: ↓ (drift in a bend)   Nitro: space', touch: 'Throttle is automatic. Turn into a bend, then tap brake: drifting fills the nitro.' };
 const saved = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const save = (k: string, v: string): void => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 

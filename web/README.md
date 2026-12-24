@@ -13,7 +13,7 @@ node tools/play.mjs "town:auto&skip=36:960x540"   # screenshot of the build, aut
 node tools/flow.mjs                               # taps Start, steers with the touch button
 ```
 
-Keys: arrows or WASD, space for nitro. Hold brake and steer in a bend to drift; drifting fills the nitro.
+Keys: arrows or WASD, space for nitro. Steer into a bend, then tap brake to drift; drifting fills the nitro.
 
 ## Layout
 - `src/car/`: the car, modelled in code. `kagero.ts` is one car (measurements read from its design sheet), `design.ts` the contract such a file fills, `fleet.ts` the list the game reads, `surface.ts` is

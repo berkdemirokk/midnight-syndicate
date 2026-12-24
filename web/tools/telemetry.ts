@@ -35,9 +35,9 @@ export function cornering(kmh: number, spec: Spec = KAGERO): { g: number; delay:
 /** Tap brake with the wheel over, hold, then press the other way. */
 export function drift(spec: Spec = KAGERO): { entry: number; angle: number; inner: number; loss: number; exit: number; over: number; maxJerk: number; nitro: number } {
   const t = pad(), c = rolling(45, spec, t), n0 = (c.nitro = 0.2); let entry = 0, angle = 0, inner = 0, k = 0;
-  run(c, t, 2.5, s => ({ ...go, steer: 1, brake: s < 0.35 ? 1 : 0, throttle: s < 0.35 ? 0 : 1 }), s => { const a = Math.abs(slipAngle(c)); if (!entry && a > 0.26) entry = s; if (s > 1.2) { angle += a; k++; } });
+  run(c, t, 2.5, s => ({ ...go, steer: 1, brake: s > 0.3 && s < 0.65 ? 1 : 0, throttle: s > 0.3 && s < 0.65 ? 0 : 1 }), s => { const a = Math.abs(slipAngle(c)); if (!entry && a > 0.26) entry = s - 0.3; if (s > 1.2) { angle += a; k++; } });
   angle /= k; const held = c.speed, nitro = c.nitro - n0, c2 = c; run(c2, t, 0.8, go, () => { inner = Math.abs(slipAngle(c2)); }); // lift off the button
-  run(c, t, 2.5, s => ({ ...go, steer: 1, brake: s < 0.35 ? 1 : 0 }));
+  run(c, t, 2.5, s => ({ ...go, steer: 1, brake: s > 0.3 && s < 0.65 ? 1 : 0 }));
   let exit = 0, over = 0, jerk = 0, prev = c.yaw; const sg = Math.sign(slipAngle(c)) || 1;
   run(c, t, 1.5, s => ({ ...go, steer: s < 0.45 ? -1 : 0 }), s => { const a = slipAngle(c) * sg; if (!exit && a < 0.07) exit = s; over = Math.max(over, -a); jerk = Math.max(jerk, Math.abs(c.yaw - prev) / DT); prev = c.yaw; });
   return { entry, angle: (angle * 180) / Math.PI, inner: (inner * 180) / Math.PI, loss: (45 - held) * 3.6, exit, over: (over * 180) / Math.PI, maxJerk: jerk, nitro };
@@ -49,14 +49,19 @@ export function wall(deg: number, spec: Spec = KAGERO): { loss: number; after: n
   const before = c.speed; run(c, t, 3, go); return { loss: (v0 - v1) * 3.6, after: Math.max(before, c.speed) * 3.6 };
 }
 
+/** Seconds from a near head-on hit until the car is doing 80 again, pointing along the road (99: not within 10 s). */
+export function recovery(deg = 75, spec: Spec = KAGERO): number {
+  const t = pad(true), c = new CarSim(spec), a = (deg * Math.PI) / 180; c.place(t, 0, 0); c.x = ROAD / 2 - 3; c.h = -a; c.vx = 40 * Math.sin(a); c.vz = -40 * Math.cos(a); let at = -1;
+  for (let i = 0; i < 1200; i++) { c.step(DT, t, go); if (at < 0 && c.hit > 0.3) at = i; if (at >= 0 && c.speed > 22.2 && Math.abs(wrap(c.h)) < 0.2) return (i - at) * DT; } return 99;
+}
 /** A person with two buttons: sees 0.2 s late, steers all or nothing, wanders off the ideal line, brakes by eye. */
 export type Kind = 'throttle' | 'ordinary' | 'good';
 const rng = (seed: number) => (): number => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const GOOD = [16, 11, 0.6, 1];
+export const GOOD = [13, 9.2, 0.6, 1, 0.8, 0.6], ORDINARY = [11.5, 8.5, 1.6, 0, 0.6, 0.3];
 export function human(kind: Kind, seed: number): (r: Race) => Input {
   const R = rng(seed * 977 + 13), good = kind === 'good', queue: Input[] = [], p1 = R() * 7, p2 = R() * 7, w1 = 0.011 + R() * 0.006;
-  const [a0, B, wander, drifts] = good ? GOOD : [11.5, 8.5, 1.6, 0], A = a0 + R();
-  let steer = 0, tapLeft = 0, rest = 0, beat = 0;
+  const [a0, B, wander, drifts, ahead, damp] = good ? GOOD : ORDINARY, A = a0 + R();
+  let steer = 0, tapLeft = 0, lock = 0, rest = 0, beat = 0;
   return r => {
     if (kind === 'throttle') return go;
     const t = r.track, c = r.player, v = c.speed, k = (s: number): number => t.k[((Math.floor((s / t.step) % t.n) + t.n) % t.n)];
@@ -64,14 +69,17 @@ export function human(kind: Kind, seed: number): (r: Race) => Input {
     let line = Math.max(-4, Math.min(4, k(c.s + 25 + v * 0.3) * (good ? 260 : 180))) + wander * Math.sin(c.s * w1 + p1) + 0.4 * Math.sin(c.s * 0.037 + p2);
     // drives round a car that is in the way, like anyone would
     for (const o of r.cars) { const g = ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (o !== c && g > -3 && g < 8 + Math.max(0, v - o.speed) * 1.5 && Math.abs(o.d - line) < 3) line = Math.max(-5, Math.min(5, o.d + (o.d > 0 ? -3.2 : 3.2))); }
-    const p = t.at(c.s + 9 + v * 0.6, line), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), dir = v > 4 ? Math.atan2(-c.vx, -c.vz) : c.h;
+    const p = t.at(c.s + 9 + v * ahead, line), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), dir = v > 4 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // How hard the bend ahead wants turning, as a share of full wheel; a thumb feeds that in by tapping four times a second.
     const need = (-2 * Math.max(v, 8) * Math.sin(wrap(want - (dir + wrap(c.h - dir) * 0.3)))) / Math.hypot(p.x - c.x, p.z - c.z), max = turnLimit(v, c.spec), mine = v * k(c.s + v * 0.2) * 0.4;
-    const u = (need - mine) / max - (-c.yaw - need) * 0.3 / max; beat = (beat + DT * 4) % 1;
+    const u = (need - mine) / max - (-c.yaw - need) * damp / max; beat = (beat + DT * 4) % 1;
     steer = Math.abs(u) > 0.12 && beat < Math.abs(u) * 1.2 ? Math.sign(u) : 0;
+    // sliding, the wheel means something else (the bend is followed, the thumb tightens or widens), and a driver knows it
+    if (c.drift > 0.3) { const sd = Math.sign(wrap(dir - c.h)) || 1, x = Math.max(-1, Math.min(1, ((need - v * k(c.s + v * 0.1)) * sd / max - 0.1) / 0.6)); steer = Math.abs(x) > 0.15 && beat < Math.abs(x) ? Math.sign(x) * sd : 0; }
     let brake = 0; for (let d = 0; d < 170; d += 6) { const kk = Math.abs(k(c.s + d)); if (kk > 1e-3 && v * v > A / kk + 2 * B * d) { brake = 1; break; } }
-    rest -= DT; if (drifts && tapLeft <= 0 && rest <= 0 && v > 26 && v < 62 && steer !== 0 && Math.abs(k(c.s + v * 0.35)) > 1 / 130 && Math.sign(k(c.s + v * 0.35)) === steer) { tapLeft = 0.3; rest = 2.5; }
-    if (tapLeft > 0) { tapLeft -= DT; brake = 1; }
+    rest -= DT; if (drifts && tapLeft <= 0 && rest <= 0 && v > 26 && v < 62 && steer !== 0 && Math.abs(k(c.s + v * 0.35)) > 1 / 110 && Math.sign(k(c.s + v * 0.35)) === steer && k(c.s + v * 1.1) * steer > 1 / 220) { tapLeft = 0.45; lock = steer; rest = 6; }
+    // turn first, then stab the brake: that is how a drift is asked for
+    if (tapLeft > 0) { tapLeft -= DT; steer = lock; brake = tapLeft < 0.17 ? 1 : 0; }
     const straight = Math.abs(k(c.s + 30)) < (good ? 0.006 : 0.003) && Math.abs(k(c.s + 110)) < (good ? 0.008 : 0.004);
     const nitro = straight && !brake && (good ? c.nitro > 0.08 : c.nitro > 0.4);
     queue.push({ steer, throttle: brake ? 0 : 1, brake, nitro });
@@ -81,14 +89,16 @@ export function human(kind: Kind, seed: number): (r: Race) => Input {
 
 export interface Result { place: number; time: number; margin: number; gaps: number[]; wallHits: number; carHits: number; rivalWall: number; rivalCar: number; overlap: number; stuck: number; }
 export function race(kind: Kind, seed: number, spec: Spec = KAGERO): Result {
-  const r = new (Race as unknown as new (s: Spec[], seed: number) => Race)([spec, spec, spec, spec], seed), drive = human(kind, seed), prev = [0, 0, 0, 0], cool = [0, 0, 0, 0];
+  const r = new (Race as unknown as new (s: Spec[], seed: number) => Race)([spec, spec, spec, spec], seed), drive = human(kind, seed), prev = [0, 0, 0, 0], cool = [0, 0, 0, 0], rub = [0, 0, 0, 0];
   const out: Result = { place: 0, time: 0, margin: 0, gaps: [], wallHits: 0, carHits: 0, rivalWall: 0, rivalCar: 0, overlap: 0, stuck: 0 };
   while (r.cars.some(c => !c.done) && r.clock < 200) {
     r.step(DT, drive(r));
     r.cars.forEach((c, i) => {
       cool[i] -= DT;
-      if (c.hit > prev[i] + 0.04 && cool[i] <= 0) { const side = Math.abs(c.d) > ROAD / 2 - 1.6; if (i === 3) side ? out.wallHits++ : out.carHits++; else side ? out.rivalWall++ : out.rivalCar++; cool[i] = 0.6; }
-      prev[i] = c.hit; if (r.clock > 6 && !c.done && c.speed < 4) out.stuck += DT;
+      // a wall touch is any rubbing of the barrier; a car hit is a felt knock away from it
+      if (c.scrape > 0 && rub[i] === 0 && cool[i] <= 0) { i === 3 ? out.wallHits++ : out.rivalWall++; cool[i] = 0.6; }
+      else if (c.hit > prev[i] + 0.04 && Math.abs(c.d) < ROAD / 2 - 1.6 && cool[i] <= 0) { i === 3 ? out.carHits++ : out.rivalCar++; cool[i] = 0.6; }
+      prev[i] = c.hit; rub[i] = c.scrape; if (r.clock > 6 && !c.done && c.speed < 4) out.stuck += DT;
       for (let j = i + 1; j < 4; j++) { const b = r.cars[j]; for (const p of [-1.25, 1.25]) for (const q of [-1.25, 1.25]) { const d = Math.hypot(b.x - Math.sin(b.h) * q - c.x + Math.sin(c.h) * p, b.z - Math.cos(b.h) * q - c.z + Math.cos(c.h) * p); out.overlap = Math.max(out.overlap, 1.96 - d); } }
     });
   }
@@ -103,11 +113,13 @@ export function report(seeds: number): Record<string, number | string> {
   f('100-0 m', braking().dist, 1); f('200-0 m', braking(55.56).dist, 1);
   for (const k of [80, 200]) f(`tap ${k} m`, tap(k)); for (const k of [80, 160]) { f(`lane change ${k} s`, laneChange(k)); const c = cornering(k); f(`lat g ${k}`, c.g); f(`yaw 63% ${k} s`, c.delay, 3); }
   f('drift entry s', d.entry); f('drift angle deg', d.angle, 1); f('drift loss km/h (2.5s)', d.loss, 1); f('drift nitro gain', d.nitro); f('angle 0.8s after lift', d.inner, 1); f('countersteer exit s', d.exit); f('exit overshoot deg', d.over, 1); f('exit yaw jerk rad/s2', d.maxJerk, 1);
+  f('head-on to 80 km/h s', recovery(), 2);
   for (const a of [10, 70]) { const w = wall(a); f(`wall ${a}deg loss km/h`, w.loss, 1); f(`wall ${a}deg 3s later km/h`, w.after, 0); }
   for (const kind of ['throttle', 'ordinary', 'good'] as const) {
     const rs = Array.from({ length: seeds }, (_, i) => race(kind, i + 1));
     o[`${kind} places`] = [1, 2, 3, 4].map(p => rs.filter(x => x.place === p).length).join('/'); f(`${kind} time s`, mean(rs.map(x => x.time)), 1); f(`${kind} margin to best rival s`, mean(rs.map(x => x.margin)), 1);
     f(`${kind} wall hits/lap`, mean(rs.map(x => x.wallHits)) / LAPS, 1); f(`${kind} car hits/lap`, mean(rs.map(x => x.carHits)) / LAPS, 1); f(`${kind}: rival wall hits/lap`, mean(rs.map(x => x.rivalWall)) / LAPS / 3); f(`${kind}: rival car hits/lap`, mean(rs.map(x => x.rivalCar)) / LAPS / 3);
+    if (kind !== 'throttle') { o[`${kind} seeds with gaps 0.5-4 s`] = rs.filter(x => x.gaps.every(g => g >= 0.5 && g <= 4)).length; if (kind === 'good') o['good seeds won by 1-5 s'] = rs.filter(x => x.margin >= 1 && x.margin <= 5).length; }
     o[`${kind}: rival gaps s`] = `${Math.min(...rs.flatMap(x => x.gaps)).toFixed(1)}..${Math.max(...rs.flatMap(x => x.gaps)).toFixed(1)} mean ${mean(rs.flatMap(x => x.gaps)).toFixed(1)}`;
     f(`${kind} max overlap m`, Math.max(...rs.map(x => x.overlap))); f(`${kind} stuck s`, mean(rs.map(x => x.stuck)), 1);
   }

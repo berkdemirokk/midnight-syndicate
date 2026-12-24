@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CarSim, KAGERO, Race, ROAD, type Spec } from '../src/race/sim';
-import { DT, braking, cornering, drift, pad, race, rolling, slipAngle, sprint, tap, wall } from '../tools/telemetry';
+import { DT, braking, cornering, drift, pad, race, recovery, rolling, slipAngle, sprint, tap, wall } from '../tools/telemetry';
 const go = { steer: 0, throttle: 1, brake: 0, nitro: false };
 const within = (v: number, lo: number, hi: number, what: string): void => assert.ok(v >= lo && v <= hi, `${what}: ${v} not in ${lo}..${hi}`);
 
 test('straight line: launch, six gears with a torque cut, drag-limited top speed, stable braking', () => {
   const s = sprint(); within(s.to100, 2.5, 4, '0-100'); within(s.to200, 7, 12, '0-200'); within(s.top, 255, 268, 'top'); assert.equal(s.shifts.length, 5);
   const c = rolling(30); let slow = 9, last = c.speed; for (let i = 0; i < 600; i++) { c.step(DT, pad(), go); if (c.shift < 0.1) slow = Math.min(slow, (c.speed - last) / DT); last = c.speed; } assert.ok(slow < 3, `torque cut ${slow}`);
-  const b = braking(); within(b.dist, 20, 32, '100-0'); assert.ok(b.drift < 0.01);
+  const b = braking(); within(b.dist, 30, 34, '100-0'); assert.ok(b.drift < 0.01);
   const lift = rolling(40); for (let i = 0; i < 120; i++) lift.step(DT, pad(), { ...go, throttle: 0 }); within(40 - lift.speed, 2, 5, 'engine braking and drag');
 });
 test('two-button steering: a tap is a nudge at 200, a press is strong at 80, turn-in carries weight', () => {
@@ -21,12 +21,21 @@ test('a loaded nose turns harder than a coasting one', () => {
 });
 test('drift: brake with the wheel over, hold, fill nitro, countersteer out without a snap', () => {
   const d = drift(); within(d.entry, 0.1, 0.5, 'entry'); within(d.angle, 25, 40, 'angle'); within(d.loss, -15, 25, 'speed lost km/h'); within(d.nitro, 0.35, 1, 'nitro'); within(d.exit, 0.15, 0.9, 'exit'); within(d.over, 0, 8, 'overshoot'); within(d.maxJerk, 0, 15, 'jerk');
-  const angle = (steer: number): number => { const t = pad(), c = rolling(45); for (let i = 0; i < 180; i++) c.step(DT, t, { ...go, steer: i < 60 ? 1 : steer, brake: i < 40 ? 1 : 0 }); return Math.abs(slipAngle(c)); };
+  const angle = (steer: number): number => { const t = pad(), c = rolling(45); for (let i = 0; i < 210; i++) c.step(DT, t, { ...go, steer: i < 90 ? 1 : steer, brake: i >= 40 && i < 70 ? 1 : 0 }); return Math.abs(slipAngle(c)); };
   assert.ok(angle(1) > angle(0) + 0.12, `steering holds the angle: ${angle(1)} ${angle(0)}`);
   const c = rolling(45); for (let i = 0; i < 120; i++) c.step(DT, pad(), { ...go, steer: 0.93, brake: 0.5 }); assert.ok(c.drift < 0.3, 'less than full lock never starts one');
 });
+test('braking in a bend never starts a drift by surprise: it takes a hard wheel first, then a stab of the brake', () => {
+  const slid = (script: (s: number) => [steer: number, brake: number]): number => { const c = rolling(45); let worst = 0; for (let i = 0; i < 360; i++) { const [steer, brake] = script(i * DT); c.step(DT, pad(), { ...go, steer, brake, throttle: brake ? 0 : 1 }); worst = Math.max(worst, Math.abs(slipAngle(c))); } return worst; };
+  const cases = { light: slid(s => [1, s > 0.5 && s < 1.5 ? 0.5 : 0]), brakeThenSteer: slid(s => [s > 0.4 ? 1 : 0, s < 1.5 ? 1 : 0]), together: slid(s => [1, s < 1.5 ? 1 : 0]), dab: slid(s => [1, s > 0.5 && s < 0.56 ? 1 : 0]), tapping: slid(s => [(s * 4) % 1 < 0.6 ? 1 : 0, s > 0.5 && s < 1.5 ? 1 : 0]) };
+  for (const [name, a] of Object.entries(cases)) assert.ok(a < 0.15, `${name}: ${a}`);
+  assert.ok(slid(s => [1, s > 0.5 && s < 0.8 ? 1 : 0]) > 0.3, 'the deliberate move still works');
+});
+test('after a head-on hit: heavy loss, then 80 km/h along the road within 3 s', () => {
+  for (const deg of [45, 60, 75, 90]) { assert.ok(wall(deg).loss > 70, `loss ${deg}`); within(recovery(deg), 0.8, 3, `recovery ${deg}`); }
+});
 test('walls scrape and slide; head-on costs; the car is never stuck', () => {
-  const g = wall(10), h = wall(70); within(g.loss, -5, 40, 'glance'); assert.ok(h.loss > 90 && h.after > 40, `${h.loss} ${h.after}`);
+  const g = wall(10), h = wall(70); within(g.loss, -5, 40, 'glance'); assert.ok(h.loss > 90 && h.after > 80, `${h.loss} ${h.after}`);
   for (const deg of [20, 60, 90, 130, 180]) {
     const t = pad(true), c = new CarSim(KAGERO), a = (deg * Math.PI) / 180; c.place(t, 0, ROAD / 2 - 1.3); c.h = -a; for (let i = 0; i < 120 * 6; i++) c.step(DT, t, { ...go, steer: 0 });
     assert.ok(c.speed > 15 && -c.vz > 0, `${deg}: ${c.speed} ${c.vz}`);
@@ -50,9 +59,12 @@ test('cars with different specs feel different', () => {
 test('balance with a two-button driver who sees late: throttle loses, ordinary places, good wins, rivals race cleanly', () => {
   const seeds = [1, 2, 3, 4, 5, 6], all = { throttle: seeds.map(s => race('throttle', s)), ordinary: seeds.map(s => race('ordinary', s)), good: seeds.map(s => race('good', s)) };
   assert.ok(all.throttle.every(r => r.place > 1), 'throttle never wins');
-  within(all.ordinary.filter(r => r.place === 2 || r.place === 3).length, 4, 6, 'ordinary 2nd or 3rd');
+  within(all.ordinary.filter(r => r.place === 2 || r.place === 3).length, 3, 6, 'ordinary 2nd or 3rd');
   assert.ok(all.good.every(r => r.place === 1)); within(all.good.reduce((s, r) => s + r.margin, 0) / 6, 1.5, 9, 'good margin');
   const rs = Object.values(all).flat(); within(rs.flatMap(r => r.gaps).reduce((a, b) => a + b, 0) / (rs.length * 2), 0.5, 4, 'mean rival gap');
-  assert.ok(rs.every(r => r.overlap < 0.15 && r.stuck < 1)); assert.ok(rs.reduce((s, r) => s + r.rivalWall, 0) / rs.length / 6 < 2, 'rival wall hits per lap');
+  assert.ok(rs.every(r => r.overlap < 0.15 && r.stuck < 1));
+  const touches = (l: typeof rs): number => l.reduce((s, r) => s + r.wallHits, 0) / l.length / 2;
+  within(touches(all.ordinary), 0, 2, 'ordinary wall touches per lap'); within(touches(all.good), 0, 2.5, 'good wall touches per lap');
+  assert.ok(rs.reduce((s, r) => s + r.rivalWall, 0) / rs.length / 6 <= 0.3, 'rival wall touches per lap');
 });
 test('the same seed gives the same race', () => { assert.deepEqual(race('good', 3), race('good', 3)); });

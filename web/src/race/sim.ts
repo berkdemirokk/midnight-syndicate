@@ -52,6 +52,7 @@ export const KAGERO: Spec = { engine: 9.6, top: 74, grip: 16.5, mass: 1450, drif
 const GEARS = 6, GEAR_TOP = [0, 0.24, 0.36, 0.49, 0.64, 0.81, 1.12]; // share of top speed where each gear hands over
 const KNEE = 31;          // m/s: below it the tyres limit the pull, above it engine power does
 const ASSIST = 0.5;            // share of the road's own curve the car follows by itself: never enough to take a bend flat out
+const BITE = 0.72;             // share of a spec's brake figure the tyres deliver: 100-0 in about 32 m
 const CIRCLE = 0.98, AXLE = 1.25; // a car is two circles, front and rear: long shape, cheap test
 /** Fastest turn the car will take on at this speed, rad/s. */
 export const turnLimit = (v: number, spec: Spec): number => Math.min(Math.abs(v) * 0.11, (spec.grip * (1 + 0.1 * (v / spec.top) ** 2)) / Math.max(Math.abs(v), 6));
@@ -61,7 +62,7 @@ export class CarSim {
   /** For camera, sound and effects: rear tyre slip 0-1, accelerations in g (latG + = turning right), seconds since a gear change, slipstream 0-1, wall rubbing 0-1, side last touched (-1 left, 1 right). */
   slip = 0; latG = 0; longG = 0; shift = 9; draft = 0; scrape = 0; hitSide = 1;
   idx = -1; s = 0; d = 0; lap = 0; done = 0; private last = -1;
-  private turn = 0; private pedal = 0; private sliding = 0; private off = 0; private counter = 0; private self = 0; /** spin knocked into the car by contact, rad/s */ kick = 0;
+  private turn = 0; private pedal = 0; private sliding = 0; private full = 0; private stab = 0; private off = 0; private counter = 0; private self = 0; private recover = 0; /** spin knocked into the car by contact, rad/s */ kick = 0;
   constructor(readonly spec: Spec) {}
   get speed(): number { return Math.hypot(this.vx, this.vz); }
   get turnRate(): number { return this.turn; } // rad/s, + right
@@ -82,11 +83,14 @@ export class CarSim {
     if (this.boosting) this.nitro = Math.max(0, this.nitro - dt * 0.28);
 
     // Drift: brake with the wheel fully over lets the tail go; countersteer, or letting go of the wheel, catches it.
+    // Deliberate only: the wheel is already hard over, then the brake is stabbed. Braking first and turning after just brakes.
+    this.full = Math.abs(inp.steer) > 0.95 && inp.steer * this.full >= 0 ? this.full + Math.sign(inp.steer) * dt : 0; this.stab = inp.brake > 0.9 ? this.stab + dt : 0;
     let beta = fwd ? wrap(Math.atan2(-this.vx, -this.vz) - this.h) : 0; // nose right of where the car is going: +
-    if (!this.sliding && u > 17 && inp.brake > 0.3 && Math.abs(inp.steer) > 0.95 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
+    if (!this.sliding && u > 17 && this.stab > 0.08 && this.stab < 0.3 && Math.abs(this.full) - this.stab > 0.25 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
     if (this.sliding) {
       this.off = Math.abs(inp.steer) < 0.5 ? this.off + dt : 0; this.counter = inp.steer * this.sliding < -0.5 ? this.counter + dt : 0;
-      if (this.off > 0.4 || this.counter > 0.22 || u < 14 || !fwd) { this.sliding = 0; this.self = this.turn + this.yaw; } // carry the swing over: no snap
+      const open = Math.abs(t.k[(this.idx + Math.round(v * 0.15)) % t.k.length]) < 0.004; // the bend is over: catch it sooner
+      if (this.off > (open ? 0.12 : 0.4) || this.counter > (open ? 0.15 : 0.4) || u < 14 || !fwd) { this.sliding = 0; this.self = this.turn + this.yaw; } // carry the swing over: no snap
     }
 
     // Along the road: tyre-limited off the line, then engine power against air drag; a short torque cut on each change.
@@ -94,10 +98,11 @@ export class CarSim {
     let a = inp.throttle * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1);
     if (this.sliding) a *= Math.max(0.3, 1 - 1.05 * Math.abs(beta));
     a += this.draft * 1.4 * inp.throttle;
+    if (this.recover > 0) { this.recover -= dt; a *= 1.2; } // gathering it up after a big hit
     if (this.boosting) a += 6.5 * clamp((sp.top * 1.14 - v) / (sp.top * 0.18), 0, 1);
     let resist = ((e * KNEE) / sp.top - roll) * aero * (v / sp.top) ** 2 * (1 - 0.55 * this.draft) + roll;
     if (inp.throttle < 0.05) resist += 1.2 + 0.25 * (GEARS - this.gear); // engine braking
-    const stop = this.pedal * (sp.brake ?? 14) * (this.sliding ? 0.45 : 1);
+    const stop = this.pedal * (sp.brake ?? 14) * BITE * (this.sliding ? 0.45 : 1);
     if (this.sliding) resist += 3.5 * Math.sin(beta) ** 2 + 0.3;
 
     let ax = 0; // lateral acceleration, + right
@@ -113,8 +118,9 @@ export class CarSim {
       if (this.sliding) {
         // The wheel sets both the angle and the line: into the slide is deeper and tighter, away from it is shallower and wider.
         const sd = this.sliding, into = this.steer * sd, want = sd * clamp(0.36 + 0.2 * into + 0.08 * this.pedal, 0.14, 0.62) * (sp.drift ?? 1);
-        const rate = (grip / Math.max(v, 14)) * (0.7 + 0.42 * into);
-        this.turn += (sd * rate - this.turn) * Math.min(1, dt * 6); beta += (want - beta) * Math.min(1, dt * 4.2 * (sp.drift ?? 1));
+        // Left alone the slide follows the bend it is in; the wheel tightens or opens that line.
+        const bend = Math.max(0, t.k[(this.idx + Math.round(v * 0.1)) % t.k.length] * sd) * v, max = grip / Math.max(v, 14), rate = clamp(bend + max * (0.1 + (into > 0 ? 0.65 : 0.55) * into), -0.3, max * 1.25);
+        this.turn += (sd * rate - this.turn) * Math.min(1, dt * 9); beta += (want - beta) * Math.min(1, dt * 4.2 * (sp.drift ?? 1));
         dir -= this.turn * dt; this.h = dir - beta; ax = this.turn * v;
         this.nitro = Math.min(1, this.nitro + dt * 0.3 * (Math.abs(beta) / 0.5) * Math.min(1.4, v / 45));
       } else {
@@ -124,7 +130,7 @@ export class CarSim {
         // Two buttons are all or nothing, so the car takes a share of the bend itself; the thumbs choose the line.
         const n = t.k.length, bend = t.k[(this.idx + Math.round(v * 0.1)) % n] * v * ASSIST;
         let cmd = clamp(this.steer * top + bend * (1 - 0.5 * Math.abs(this.steer)), -top, top);
-        if (cmd * beta < 0 && Math.abs(beta) > 0.07) cmd *= Math.max(0, 1 - (Math.abs(beta) - 0.07) / 0.18); // countersteer help: no whip the other way
+        if (cmd * beta < 0) cmd = Math.sign(cmd) * Math.max(0, Math.abs(cmd) - Math.abs(this.self)); // the straightening nose counts towards what the wheel asks: no whip, and no dead wheel
         const tau = (0.07 + 0.07 * Math.min(1, v / sp.top)) * (1 - 0.25 * load);
         this.turn += (cmd - this.turn) * Math.min(1, dt / tau);
         // The nose swings, the tyres pull the line of travel after it, and a big angle straightens itself.
@@ -142,6 +148,7 @@ export class CarSim {
     }
     // Facing the wrong way with the wheel let go: the car brings itself round.
     if (inp.steer === 0 && !this.sliding && v < 25) { const i = this.idx % t.n, back = wrap(Math.atan2(-t.tx[i], -t.tz[i]) - this.h); if (Math.abs(back) > 2) this.h += clamp(back, -dt * 1.8, dt * 1.8); }
+    if (this.recover > 0 && !inp.brake) { const i = this.idx % t.n, err = wrap(Math.atan2(-t.tx[i], -t.tz[i]) - this.h); this.h += clamp(err, -dt * 3.2, dt * 3.2); this.turn = 0; }
     if (this.kick) { this.h += this.kick * dt; this.kick *= Math.exp(-dt * 5); if (Math.abs(this.kick) < 0.01) this.kick = 0; }
     this.yaw = wrap(this.h - h0) / dt;
     this.x += this.vx * dt; this.z += this.vz * dt; this.roll += ((this.vx * -Math.sin(this.h) + this.vz * -Math.cos(this.h)) * dt) / 0.372;
@@ -174,6 +181,9 @@ export class CarSim {
     const dh = wrap(Math.atan2(-n.tx, -n.tz) - this.h);
     if (across * sg > 0.01 || Math.abs(dh) > 1.6) { this.h += clamp(dh, -1, 1) * Math.min(0.3, Math.max(0, out) * 0.016) + clamp(dh, -dt * 1.8, dt * 1.8); this.turn *= 1 - Math.min(0.6, Math.max(0, out) * 0.05); }
     if (out > 8) this.sliding = 0;
+    if (out > 14) { // a real crash: the car rolls on a little and is brought round to the road before the pull comes back
+      this.recover = 2.5; const go = Math.max(along - lost, 7); this.vx = n.tx * go + nx * rest; this.vz = n.tz * go + nz * rest;
+    }
     this.scrape = Math.max(this.scrape, Math.min(1, 0.25 + along / 40)); this.hit = Math.max(this.hit, clamp(out / 12, 0, 1)); this.hitSide = Math.sign(nz * fx - nx * fz) || 1;
   }
   private count(t: Track): void { const j = this.s - this.last; if (j < -t.length / 2) this.lap++; else if (j > t.length / 2) this.lap--; this.last = this.s; }
@@ -211,7 +221,7 @@ export class Rival {
   drive(t: Track, all: CarSim[], player: CarSim, time: number): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
     this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.12, 3.8, 5));
-    this.pace ??= speeds(t, this.line, c.spec.grip * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * 0.62 * this.skill);
+    this.pace ??= speeds(t, this.line, c.spec.grip * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * 0.75 * this.skill);
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
     const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
@@ -251,6 +261,8 @@ export class Rival {
   }
 }
 
+/** Pace of the three rivals, quickest first. */
+export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
 export class Race {
   readonly track = new Track(); readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
@@ -258,7 +270,7 @@ export class Race {
   /** specs: three rivals, then the player. seed: the rivals' form and mistakes on the day. */
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1) {
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]];
-    const skills = [0.89, 0.855, 0.825];
+    const skills = SKILLS;
     slots.forEach(([s, d], i) => {
       const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
       if (i < 3) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1));
