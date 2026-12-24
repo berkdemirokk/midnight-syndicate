@@ -48,6 +48,9 @@ on:
       - "ios-check-*"
       - "ios-release-*"
       - "ios-perf-*"
+    # A change to the web game's iOS shell is built and started in a simulator. This route never uploads.
+    branches: ["claude/lucid-einstein-zyecrc"]
+    paths: ["web/ios/**", ".github/workflows/build-ios.yml"]
 
 permissions:
   contents: read
@@ -60,7 +63,7 @@ jobs:
   # The Three.js game (web/) in a small native shell (web/ios). Same bundle ID, signing key and build counter as the Godot job.
   web:
     name: Web game, archive and upload
-    if: github.event_name == 'workflow_dispatch' && inputs.game == 'web'
+    if: startsWith(github.ref, 'refs/heads/') && (github.event_name == 'push' || inputs.game == 'web')
     runs-on: macos-latest
     timeout-minutes: 45
     env:
@@ -105,7 +108,7 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           diff -r www "$app/www"
           test -f "$app/Assets.car"
-          echo "Verified $(plutil -extract CFBundleShortVersionString raw "$info") ($GITHUB_RUN_NUMBER) $GITHUB_SHA, $(du -sh "$app" | cut -f1), upload=${{ inputs.upload }}"
+          echo "Verified $(plutil -extract CFBundleShortVersionString raw "$info") ($GITHUB_RUN_NUMBER) $GITHUB_SHA, $(du -sh "$app" | cut -f1), upload=${{ inputs.upload || false }}"
       - name: Start the game in an iPhone simulator
         # Proves that the shell loads the game. The simulator draws on the Mac: it says nothing about iPhone speed.
         working-directory: web/ios
@@ -129,7 +132,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Sign and upload to App Store Connect
-        if: inputs.upload
+        if: github.event_name == 'workflow_dispatch' && inputs.upload
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
           KID: ${{ secrets.ASC_KEY_ID }}
@@ -162,7 +165,7 @@ jobs:
         run: rm -rf "$RUNNER_TEMP/asc"
 
   ios:
-    if: github.event_name != 'workflow_dispatch' || inputs.game != 'web'
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.game != 'web')
     name: iOS export, archive and upload
     runs-on: macos-latest
     timeout-minutes: 120
