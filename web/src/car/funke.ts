@@ -182,7 +182,7 @@ const lipUp = (p: V3): V3 => { const t = smooth(4.27, 4.47, p[0]) * (1 - smooth(
 const nostril = mirrorF(polygon([[0.555, 0.46], [0.815, 0.49], [0.795, 0.2], [0.6, 0.198]], 0.01)); // corner intakes
 const chin = polygon(across([[0, 0.315], [0.4, 0.315], [0.335, 0.192], [0, 0.19]]), 0.006);
 // Side glass: the lower rear corner steps in once before it meets the sill.
-const dlo: P2[] = [...curve([[1.735, 0.968], [1.95, 1.104], [2.2, 1.242], [2.5, 1.31], [2.8, 1.318], [3.08, 1.285], [3.25, 1.21], [3.43, 1.105]]), [3.29, 1.09], [3.25, 1.02], ...curve([[3.25, 1.02], [2.9, 0.998], [2.3, 0.978], [1.735, 0.968]]).slice(1, -1)];
+const dlo: P2[] = [...curve([[1.735, 0.968], [1.95, 1.104], [2.2, 1.242], [2.5, 1.31], [2.8, 1.318], [3.08, 1.285], [3.26, 1.21], [3.5, 1.095]]), [3.26, 1.08], [3.23, 1.02], ...curve([[3.23, 1.02], [2.9, 0.998], [2.3, 0.978], [1.735, 0.968]]).slice(1, -1)];
 const pillar = (sign: number) => (a: number, b: number): number => sign * (a + (b - 0.98) * 0.22 - 2.85) + 0.02;
 const windscreen = polygon(smoothLoop(across([[1.64, 0], [1.645, 0.25], [1.68, 0.5], [1.74, 0.63], [1.84, 0.675], [1.95, 0.64], [2.15, 0.595], [2.38, 0.545], [2.44, 0.45], [2.47, 0.25], [2.48, 0]], 'top'), 4));
 const backlight = polygon(smoothLoop(across([[3.22, 0], [3.225, 0.26], [3.245, 0.38], [3.34, 0.43], [3.55, 0.43], [3.76, 0.415], [3.88, 0.39], [3.91, 0.26], [3.92, 0]], 'top'), 4));
@@ -213,7 +213,7 @@ export const regions: Region[] = ([
   { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.9)), material: 'gloss', detail: 0.012 },
   // Flank
   { name: 'wing vent', view: 'side', field: polygon([[1.335, 0.7], [1.39, 0.715], [1.47, 0.46], [1.43, 0.45]], 0.008), where: flank(0.7), material: 'mesh', inset: [0, 0, -0.04], wall: 'gloss', detail: 0.01, tile: 2 },
-  { name: 'sill', view: 'side', field: polygon([[1.28, 0.215], [3.28, 0.215], [3.34, 0.05], [1.24, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
+  { name: 'sill', view: 'side', field: polygon([[1.28, 0.2], [3.28, 0.2], [3.34, 0.05], [1.24, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
   { name: 'lip spoiler', view: 'top', field: polygon(across([[4.24, 0], [4.24, 0.72], [4.8, 0.72], [4.8, 0]], 'top')), where: box(up(0.98), rear(4.2)), material: 'paint', warp: lipUp, wall: 'paint', detail: 0.02 },
   // Tail: two stacked bars on each side echo the nose
   ...[0.905, 0.852].map((y, i): Region => ({ name: `tail bar ${i}`, view: 'front', field: mirrorF(stroke([[0.4 + i * 0.02, y - 0.004], [0.66, y], [0.84 - i * 0.02, y + 0.011]], 0.016)), where: rear(4), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.007 })),
@@ -235,7 +235,7 @@ function extras(k: Kit): void {
   // Splitter follows the plan shape of the nose
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.87; return [proj.find('front', z, 0.18, p => p[0] < 0.7).p[0] - 0.026, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.915], [0.53, 0.87], [0.53, 0]], 'top', 0.135, 0.028, 0.003));
-  put('trim', plate([[1.3, 0.85], [1.3, 0.9], [2.3, 0.92], [3.2, 0.94], [3.26, 0.85]], 'top', 0.114, 0.018, 0.004)); // sill blade
+  put('trim', plate([[1.3, 0.85], [1.3, 0.9], [2.3, 0.915], [3.2, 0.93], [3.26, 0.85]], 'top', 0.112, 0.014, 0.004)); // sill blade
   housings(k, ARCH, AY, [0.118, 0.12]);
   mirrorArm(k, [1.9, 1.035, 0.945], [1.82, 0.945, 0.78]);
   wipers(k, [[[1.74, 0.55], [1.69, 0.33], [1.665, 0.06]], [[1.675, -0.02], [1.69, -0.24], [1.73, -0.46]]]);
