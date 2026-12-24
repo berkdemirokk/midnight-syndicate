@@ -42,7 +42,7 @@ const sweep = (s: number, z: number, y: number): number => {
 };
 export const body: BodyDef = {
   crease: [1, 2, 3, 4, 5, 6, 7, 8], creaseStations: [2, 6, 8, MAIN.length + 1], sweep,
-  stations: [cap(nose, 0.03, 0, CY), cap(nose, 0.03, 0.5, CY), ...MAIN, cap(tail, 4.72, 0.5, 0.68), cap(tail, 4.72, 0, 0.68)],
+  stations: [cap(nose, 0.03, 0, 0.2), cap(nose, 0.03, 0.5, 0.26), ...MAIN, cap(tail, 4.72, 0.5, 0.68), cap(tail, 4.72, 0, 0.68)],
 };
 
 const front = (max: number) => (p: V3): number => p[0] - max;
@@ -57,7 +57,7 @@ const mirF = (h: P2[]): P2[] => [...h, ...h.map(([a, b]): P2 => [-a, b]).reverse
 const chevron = (tip: P2, dx: number, up_: number, down: number, w: number): P2[] => { const k = Math.sign(dx) * w * 1.5; return [tip, [tip[0] + dx, tip[1] + up_], [tip[0] + dx + k, tip[1] + up_], [tip[0] + k, tip[1]], [tip[0] + dx * 0.8 + k, tip[1] - down], [tip[0] + dx * 0.8, tip[1] - down]]; };
 export const OUT = {
   lamp: [[0.49, 0.492], [0.75, 0.523], [0.9, 0.5], [0.94, 0.61], [0.86, 0.68], [0.68, 0.615]] as P2[],
-  chevA: chevron([0.625, 0.548], 0.13, 0.055, 0.016, 0.02), chevB: chevron([0.745, 0.566], 0.13, 0.062, 0.03, 0.02),
+  chevA: chevron([0.625, 0.548], 0.13, 0.055, 0.016, 0.026), chevB: chevron([0.752, 0.566], 0.13, 0.062, 0.03, 0.026),
   intake: [[0.33, 0.21], [0.43, 0.39], [0.62, 0.425], [0.85, 0.415], [0.875, 0.27], [0.8, 0.165], [0.4, 0.165]] as P2[],
   slot: mirF([[0.17, 0.165], [0.225, 0.225], [0.17, 0.3]]),
   screen: mirF([[0.63, 0.836], [0.6, 0.95], [0.535, 1.085], [0.32, 1.108]]),
