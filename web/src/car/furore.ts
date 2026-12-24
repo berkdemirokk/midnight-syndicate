@@ -24,15 +24,15 @@ const sweep = (s: number, z: number, y: number): number => {
 };
 const g: Guides = {
   floor: guide([[0, 0.14], [0.6, 0.108], [2.2, 0.106], [3.7, 0.115], [4.49, 0.22]]),
-  roof: guide([[0.02, 0.45], [0.2, 0.53], [0.6, 0.615], [1.1, 0.7], [1.5, 0.79], [1.8, 0.945], [2.1, 1.09], [2.4, 1.178], [2.62, 1.198], [2.9, 1.165], [3.12, 1.04], [3.35, 0.955], [3.8, 0.938], [4.2, 0.928], [4.49, 0.915]]),
-  crestY: guide([[0.05, 0.47], [0.25, 0.6], [0.6, 0.73], [1.12, 0.815], [1.6, 0.805], [2.2, 0.79], [2.8, 0.845], [3.3, 0.93], [3.77, 0.978], [4.2, 0.95], [4.49, 0.915]]),
+  roof: guide([[0.02, 0.45], [0.2, 0.53], [0.6, 0.615], [1.1, 0.715], [1.5, 0.795], [1.8, 0.945], [2.1, 1.09], [2.4, 1.178], [2.62, 1.198], [2.9, 1.165], [3.12, 1.04], [3.35, 0.955], [3.8, 0.938], [4.2, 0.928], [4.49, 0.915]]),
+  crestY: guide([[0.05, 0.47], [0.25, 0.6], [0.6, 0.73], [1.12, 0.846], [1.6, 0.815], [2.2, 0.79], [2.8, 0.845], [3.3, 0.93], [3.77, 0.978], [4.2, 0.95], [4.49, 0.915]]),
   crestZ: guide([[0, 0.7], [0.5, 0.79], [1.12, 0.835], [2.0, 0.8], [2.8, 0.83], [3.77, 0.855], [4.49, 0.8]]),
   wide: guide([[0, 0.86], [0.5, 0.935], [1.12, 0.955], [1.7, 0.918], [2.4, 0.902], [3.0, 0.928], [3.45, 0.968], [3.77, 0.98], [4.2, 0.965], [4.49, 0.925]]),
   baseZ: guide([[0, 0.44], [0.8, 0.52], [1.5, 0.69], [2.2, 0.72], [2.8, 0.69], [3.3, 0.72], [3.8, 0.69], [4.49, 0.6]]),
-  baseY: guide([[0.02, 0.455], [0.2, 0.535], [0.6, 0.625], [1.1, 0.715], [1.5, 0.805], [2.0, 0.862], [2.6, 0.885], [3.0, 0.915], [3.5, 0.95], [4.0, 0.945], [4.49, 0.91]]),
+  baseY: guide([[0.02, 0.455], [0.2, 0.535], [0.6, 0.66], [1.1, 0.775], [1.5, 0.825], [2.0, 0.862], [2.6, 0.885], [3.0, 0.915], [3.5, 0.95], [4.0, 0.945], [4.49, 0.91]]),
 };
 /** Buttresses: two ridges that run from the roof rails down to the tail, either side of the low engine deck. */
-const lift = (s: number, z: number): number => 0.14 * smooth(2.85, 3.15, s) * (1 - smooth(3.35, 4.3, s)) * Math.exp(-(((z - 0.57) / 0.11) ** 2));
+const lift = (s: number, z: number): number => 0.12 * smooth(2.6, 3.2, s) * (1 - smooth(3.2, 4.35, s)) * Math.exp(-(((z - 0.57) / 0.11) ** 2));
 /** Sensual arches: a soft swell over each wheel, no hard edge. */
 const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }, i) => a + (i ? 0.016 : 0.012) * (1 - smooth(0.1, 0.8, Math.abs(s - c))) * (1 - smooth(0.7, 0.98, y)), 0);
 export const body: BodyDef = loft({
@@ -46,7 +46,7 @@ const mirrorF = (f: Field): Field => (a, b) => f(Math.abs(a), b);
 // Nose: a light blade on each wing, a vertical slot under its outer end, one wide mouth with a keel.
 const blade = mirrorF(stroke([[0.535, 0.522], [0.7, 0.55], [0.855, 0.585]], 0.02));
 const bladeBox = mirrorF(polygon([[0.5, 0.49], [0.7, 0.51], [0.875, 0.55], [0.89, 0.615], [0.7, 0.59], [0.5, 0.548]], 0.004));
-const slot = mirrorF(polygon([[0.7, 0.5], [0.8, 0.52], [0.775, 0.235], [0.7, 0.225]], 0.012));
+const slot = mirrorF(polygon([[0.71, 0.49], [0.795, 0.51], [0.77, 0.245], [0.71, 0.235]], 0.012));
 const mouth = mirrorF(polygon([[0.022, 0.335], [0.56, 0.34], [0.5, 0.175], [0.022, 0.172]], 0.008));
 const windscreen = polygon(smoothLoop(across([[1.47, 0], [1.48, 0.3], [1.54, 0.55], [1.66, 0.665], [1.82, 0.62], [2.05, 0.565], [2.28, 0.53], [2.37, 0.4], [2.4, 0.2], [2.405, 0]], 'top'), 4));
 const bulkGlass = polygon(across([[2.99, 0], [2.99, 0.37], [3.24, 0.355], [3.24, 0]], 'top'), 0.008);
@@ -65,10 +65,9 @@ export const regions: Region[] = ([
   { name: 'blade', view: 'front', field: blade, where: front(1.1), material: 'drl', inset: [0.006, 0, 0], detail: 0.006 },
   { name: 'projectors', view: 'front', field: mirrorF((a, b) => Math.min(circle(0.66, 0.53, 0.014)(a, b + 0.0), circle(0.75, 0.55, 0.014)(a, b))), where: front(1.1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
   { name: 'lamp', view: 'front', field: bladeBox, where: front(1.1), material: 'gloss', inset: [0.028, 0, 0], wall: 'gloss', detail: 0.01 },
-  { name: 'slot', view: 'front', field: slot, where: front(0.95), material: 'mesh', inset: [0.09, 0, 0], wall: 'trim', detail: 0.012, tile: 2 },
+  { name: 'slot', view: 'front', field: slot, where: front(0.95), material: 'mesh', inset: [0.06, 0, 0], wall: 'trim', detail: 0.012, tile: 2 },
   { name: 'mouth', view: 'front', field: mouth, where: front(0.8), material: 'mesh', inset: [0.085, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
   { name: 'chin', view: 'front', field: (_, b) => b - 0.15, where: front(0.75), material: 'trim', detail: 0.02 },
-  { name: 'bonnet vent', view: 'top', field: mirrorF(polygon([[0.56, 0.12], [0.6, 0.11], [0.9, 0.34], [0.86, 0.36]], 0.01)), where: box(up(0.5), front(1.2)), material: 'trim', inset: [0, -0.028, 0], wall: 'gloss', detail: 0.012 },
   { name: 'underbody', view: 'top', field: () => -1, where: p => p[1] - Math.max(0.13, g.floor(p[0]) + 0.014), material: 'trim', detail: 0.12 },
   { name: 'windscreen', view: 'top', field: windscreen, where: box(up(0.7), front(2.7)), material: 'glass', detail: 0.016 },
   { name: 'screen seal', view: 'top', field: grow(windscreen, 0.02), where: box(up(0.7), front(2.7)), material: 'gloss', detail: 0.016 },
@@ -86,6 +85,7 @@ export const regions: Region[] = ([
   // Tail: the hoops, their centres and the full-width recess that holds them
   { name: 'tail hoop', view: 'front', field: mirrorF(hoop), where: rear(4), material: 'tail', inset: [-0.012, 0, 0], wall: 'gloss', detail: 0.008 },
   { name: 'hoop centre', view: 'front', field: mirrorF(circle(HOOP[0], HOOP[1], 0.03)), where: rear(4), material: 'chrome', inset: [-0.022, 0, 0], wall: 'gloss', detail: 0.008 },
+  { name: 'pipe bores', view: 'front', field: mirrorF(circle(0.21, 0.54, 0.063)), where: rear(4), material: 'cabin', inset: [-0.09, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'tail recess', view: 'front', field: polygon(across([[0, 0.665], [0.84, 0.668], [0.875, 0.7], [0.87, 0.855], [0.84, 0.868], [0, 0.865]]), 0.006), where: rear(4), material: 'gloss', inset: [-0.04, 0, 0], wall: 'trim', detail: 0.014 },
   { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.445], [0.46, 0.445], [0.56, 0.4], [0.8, 0.385], [0.86, 0.32], [0.86, 0.05], [0, 0.05]]), 0.004), where: rear(3.9), material: 'trim', inset: [-0.06, 0, 0], wall: 'gloss', detail: 0.016 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
@@ -122,7 +122,8 @@ function extras(k: Kit): void {
   // Keel in the middle of the mouth
   put('gloss', plate([[0.02, 0.175], [0.035, 0.3], [0.15, 0.3], [0.15, 0.175]], 'side', -0.014, 0.028, 0.003), false);
   // Two large pipes high above the diffuser, six fins below
-  for (const s of [1, -1]) pipe(k, proj.find('front', 0.21, 0.54, p => p[0] > 4).p[0] + 0.008, 0.54, 0.21 * s, 0.064);
+  const end = proj.find('front', 0.21, 0.54, p => p[0] > 4).p[0] + 0.008;
+  for (const s of [1, -1]) pipe(k, end, 0.54, 0.21 * s, 0.064);
   for (const z of [0.11, 0.33, 0.55]) put('gloss', plate([[4.05, 0.13], [4.35, 0.14], [4.47, 0.22], [4.53, 0.43], [4.35, 0.42], [4.05, 0.24]], 'side', z - 0.005, 0.01, 0.0015));
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.765, proj.find('front', 0, 0.765, p => p[0] > 4).p[0] - 0.02 - mid); put('plate', pl, false);
 }
