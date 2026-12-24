@@ -182,7 +182,7 @@ function extras(k: Kit): void {
   wing(k, hero);
   // Splitter follows the plan shape of the nose
   const lipAt = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.86; return [proj.find('front', z, 0.17, p => p[0] < 0.7).p[0] - 0.022, z]; });
-  put('trim', plate([...lipAt, [0.5, 0.905], [0.575, 0.912], [0.585, 0.87], [0.585, 0]], 'top', 0.107, 0.01, 0.003));
+  put('trim', plate([...lipAt, [0.5, 0.905], [0.575, 0.912], [0.585, 0.87], [0.585, 0]], 'top', 0.105, 0.028, 0.003)); // thick enough to meet the nose: a thinner blade reads as a loose wire
   put('trim', plate([[1.42, 0.86], [1.42, 0.9], [2.4, 0.915], [2.9, 0.95], [3.02, 0.955], [3.04, 0.86]], 'top', 0.112, 0.012, 0.003)); // side blade
   // Wheel housings: only the part above the floor
   for (const [i, s] of [DIM.axleF, DIM.axleR].entries()) {
@@ -196,21 +196,24 @@ function extras(k: Kit): void {
   // Door mirrors on a thin arm
   const M: V3 = [1.9, 1.005, 0.925];
   put('paint', blob([M[0], M[1] + 0.004, M[2]], [0.09, 0.046, 0.088], 2.7)); put('gloss', blob([M[0] + 0.012, M[1] - 0.005, M[2]], [0.088, 0.044, 0.083], 2.8));
-  put('gloss', tube([[1.8, 0.925, 0.745], [1.83, 0.95, 0.79], [1.87, 0.972, 0.86]], 0.012));
+  put('gloss', tube([[1.8, 0.925, 0.745], [1.83, 0.95, 0.79], [1.87, 0.972, 0.86]], 0.019));
+  // Wipers, parked along the foot of the screen
+  for (const pts of [[[1.515, 0.5], [1.455, 0.3], [1.435, 0.05]], [[1.445, -0.02], [1.46, -0.22], [1.5, -0.44]]] as P2[][]) put('trim', tube(pts.map(([s, z]): V3 => { const h = proj.find('top', s, Math.abs(z), p => p[1] > 0.8 && p[0] < 2.2); return [h.p[0], h.p[1] + 0.008, z]; }), 0.008), false);
   // Flush door handle
   const h = proj.find('side', 2.69, 0.805, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.014, 0.011], 3));
   // One hexagonal exhaust in the middle of the diffuser, fins beside it
-  const frame: V3[] = [], hx = HEX(0.142, 0.062); hx.forEach((p, i) => { const n = hx[(i + 1) % 6]; for (const t of [0.06, 0.5, 0.94]) frame.push([4.535, mix(p[1], n[1], t), mix(p[0], n[0], t)]); });
+  const frame: V3[] = [], hx = HEX(0.142, 0.062); hx.forEach((p, i) => { const n = hx[(i + 1) % 6]; for (const t of [0.06, 0.5, 0.94]) frame.push([4.492, mix(p[1], n[1], t), mix(p[0], n[0], t)]); });
   put('chrome', tube(frame, 0.0085, true), false);
-  const pipe: V3[][] = [4.535, 4.42].map(s => hx.map(([z, y]): V3 => [s, mix(0.275, y, s < 4.5 ? 0.9 : 1), z * (s < 4.5 ? 0.92 : 1)])), g = new THREE.BufferGeometry();
+  const pipe: V3[][] = [4.492, 4.4].map(s => hx.map(([z, y]): V3 => [s, mix(0.275, y, s < 4.45 ? 0.9 : 1), z * (s < 4.45 ? 0.92 : 1)])), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(hx.flatMap((_, i) => { const j = (i + 1) % 6; return [pipe[0][i], pipe[1][i], pipe[0][j], pipe[0][j], pipe[1][i], pipe[1][j]].flatMap(p => k.w(p).toArray()); }), 3)); g.computeVertexNormals(); put('chrome', g, false);
-  put('cabin', plate(HEX(0.135, 0.058), 'front', 4.42, 0.006, 0), false);
-  for (const z of [0.3, 0.46, 0.62]) put('gloss', plate([[4.1, 0.13], [4.3, 0.135], [4.41, 0.18], [4.47, 0.3], [4.3, 0.29], [4.1, 0.2]], 'side', z - 0.004, 0.008, 0.0015));
+  put('cabin', plate(HEX(0.135, 0.058), 'front', 4.4, 0.006, 0), false);
+  for (const z of [0.3, 0.46, 0.62]) put('gloss', plate([[4.1, 0.13], [4.3, 0.135], [4.39, 0.17], [4.44, 0.285], [4.3, 0.29], [4.1, 0.2]], 'side', z - 0.004, 0.008, 0.0015));
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.533, 4.556 - mid); put('plate', pl, false);
 }
 
 function cabin({ put, plate, tube, blob, mid, q }: Kit): void {
   put('cabin', plate([[1.5, 0.6], [1.62, 0.88], [1.98, 0.915], [2.1, 0.72], [2.12, 0.5], [3.05, 0.42], [3.2, 0.84], [3.7, 0.94], [3.7, 0.4], [1.5, 0.4]], 'side', -0.62, 1.24, 0), false);
+  put('cabin', plate([[2.1, 1.19], [2.4, 1.25], [2.7, 1.248], [2.98, 1.19], [2.98, 1.16], [2.7, 1.222], [2.4, 1.224], [2.12, 1.17]], 'side', -0.37, 0.74, 0), false); // headliner: without it the sky shows straight through the glass
   const hero = q === 'hero', N = hero ? 22 : 10;
   for (const z of [0.36, -0.36]) for (const part of ['back', 'base'] as const) {
     const g = new THREE.SphereGeometry(1, N, N), p = g.getAttribute('position');

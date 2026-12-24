@@ -35,7 +35,7 @@ export function wheelParts(R: number, width: number, hero: boolean): WheelParts 
   }
   parts.push(lathe([[0.075, h * 0.1], [0.075, x0 - 0.02], [0.066, x0 + 0.002], [0.04, x0 + 0.004], [0.036, x0 + 0.026], [0.027, x0 + 0.032], [0.022, x0 + 0.02], [0, x0 + 0.02]], 6, true)); // hexagonal hub and centre nut
   parts.push(lathe([[r - 0.03, h * 0.3], [0.07, h * 0.22], [0.07, h * 0.18]].slice(1) as [number, number][], hero ? 24 : 10));
-  const dr = r * 0.82, disc = lathe([[0.07, h * 0.12], [dr, h * 0.12], [dr, h * 0.0], [0.07, h * 0.0]], hero ? 48 : 20);
+  const dr = r * 0.82, disc = lathe([[0.07, h * 0.02], [0.07, h * 0.12], [dr, h * 0.12], [dr, h * 0.0]], hero ? 48 : 20);
   const sh = new THREE.Shape(); sh.absarc(0, 0, dr + 0.012, -0.46, 0.46, false); sh.absarc(0, 0, dr - 0.08, 0.38, -0.38, true);
   const caliper = new THREE.ExtrudeGeometry(sh, { depth: 0.055, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 1, curveSegments: hero ? 10 : 4 }); caliper.rotateY(Math.PI / 2);
   return { tyre, rim: mergeGeometries(parts.map(g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; }))!, disc, caliper };

@@ -1,58 +1,63 @@
-/** Things that move: people with walking legs, gulls, damp air under the lamps, steam. All instanced; only what stands near the camera is sent. */
+/** Things that move: the crowd (see people.ts), gulls, damp air under the lamps, steam. All instanced; only what stands near the camera is sent. */
 import * as THREE from 'three';
 import { tier } from '../../ctx';
-import { seeded, type Layout, type Rnd } from './kit';
-import { HAZE, noise, time } from './shader';
+import { H, SEA_TO, WALK, seeded, type Layout, type Rnd } from './kit';
+import { People, crowd, type Clip, type Crowd, CLIPS } from './people';
+import { HAZE, inMirror, noise, time } from './shader';
 
 export type Pose = 'walk' | 'stand' | 'sit';
 export interface Spot { s: number; d: number; rot: number; pose: Pose; seed: number; look?: number; y?: number; }
 /** Damp-air effects: a cone under a lamp or a wisp of steam. */
 export interface Wisp { p: THREE.Vector3; kind: 'cone' | 'steam'; }
-const CAP = tier === 'phone' ? { fine: 10, plain: 46, fineTo: 17, air: 7, airTo: 60 } : { fine: 26, plain: 90, fineTo: 32, air: 14, airTo: 95 };
+// phone: 8 × 3.5k + 28 × 0.5k + 6 mirrored triangles stays under 45k
+const CAP = tier === 'phone' ? { fine: 8, plain: 28, mirror: 6, fineTo: 16, air: 7, airTo: 60 } : { fine: 20, plain: 60, mirror: 12, fineTo: 26, air: 14, airTo: 95 };
+/** One person. v > 0 walks the pavement for good, dir along or against the lap; otherwise stays and plays its clip. */
+interface Actor { s: number; d: number; rot: number; clip: Clip; fig: number; size: number; seed: number; v: number; dir: number; y: number; tint: readonly number[]; }
+const TINT = [[1, 1, 1], [0.5, 0.5, 0.58], [1.3, 1.12, 0.85], [0.75, 0.42, 0.38], [0.48, 0.66, 0.52], [0.34, 0.34, 0.38], [1.15, 1.15, 1.2], [0.8, 0.7, 0.55]] as const;
+const fract = (x: number): number => x - Math.floor(x);
+/** Walking lanes, metres out from the kerb: between the lamps and trees and the café chairs. One direction each. */
+const LANE = [2.4, 3.05], SPEED = [[1.18, 0.98], [1.3, 1.08]];
 
-/** Limb 0 body, 1/2 legs, 3/4 arms, 5 bag, 6 hat; tone 0 coat, 1 trousers, 2 skin, 3 hair, 4 shoe, 5 scarf or hat, 6 leather. Faces -Z, 1.75 m tall. */
-const figure = (fine: boolean): THREE.InstancedBufferGeometry => {
-  const P: number[] = [], N: number[] = [], T: number[] = [], I: number[] = [];
-  const turned = (rings: readonly (readonly [number, number, number, number])[], seg: number, x: number, limb: number, tone: number | ((j: number) => number)): void => { // rings: y, half width, half depth, z
-    const base = P.length / 3; rings.forEach(([y, w, d, z], j) => { for (let i = 0; i < seg; i++) { const a = (i / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), l = Math.hypot(c * d, s * w) || 1; P.push(x + c * w, y, z + s * d); const up = j === rings.length - 1 ? 0.7 : 0; N.push((c * d) / l, up, (s * w) / l); T.push(limb, typeof tone === 'function' ? tone(j) : tone); if (j) { const k = base + j * seg + i, n = base + j * seg + ((i + 1) % seg); I.push(k - seg, n - seg, n, k - seg, n, k); } } });
-    const top = base + (rings.length - 1) * seg; for (let i = 1; i < seg - 1; i++) I.push(top, top + i, top + i + 1);
+/** Turns the street's pavement spots into people who do not walk through each other, the cafés or the cart. */
+const cast = (lay: Layout, spots: Spot[], wisps: Wisp[]): { actors: Actor[]; carts: Spot[] } => {
+  const out: Actor[] = [], L = lay.t.length, xz = (s: number, d: number) => lay.t.at(s, d), gap = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
+  const add = (s: number, d: number, rot: number, clip: Clip, seed: number, more: Partial<Actor> = {}): Actor => {
+    const h = fract(seed * 91.7 + s * 0.013), a: Actor = { s, d, rot, clip, seed: h, fig: Math.floor(fract(h * 7.31) * 8), size: 0.955 + fract(h * 13.7) * 0.08, v: 0, dir: 1, y: 0, tint: TINT[Math.floor(fract(h * 29.3) * TINT.length)], ...more }; out.push(a); return a;
   };
-  const A = fine ? 10 : 6, B = fine ? 6 : 4;
-  turned(fine ? [[0.8, 0.178, 0.135, 0.005], [0.93, 0.182, 0.13, 0.01], [1.09, 0.158, 0.108, 0], [1.24, 0.178, 0.122, -0.005], [1.36, 0.196, 0.118, 0.005], [1.425, 0.178, 0.09, 0.012], [1.47, 0.105, 0.07, 0.012], [1.5, 0.06, 0.055, 0.008]] : [[0.8, 0.178, 0.135, 0], [1.09, 0.158, 0.108, 0], [1.34, 0.196, 0.118, 0], [1.44, 0.16, 0.08, 0.01], [1.5, 0.06, 0.055, 0.008]], A, 0, 0, 0);
-  if (fine) turned([[1.435, 0.095, 0.085, -0.008], [1.475, 0.092, 0.088, -0.012], [1.515, 0.07, 0.07, -0.005]], 8, 0, 0, 5); // scarf or collar
-  turned(fine ? [[1.47, 0.05, 0.052, 0], [1.525, 0.056, 0.066, -0.016], [1.565, 0.068, 0.084, -0.018], [1.63, 0.075, 0.094, -0.01], [1.7, 0.066, 0.085, 0.002], [1.74, 0.035, 0.045, 0.01]] : [[1.47, 0.05, 0.052, 0], [1.56, 0.068, 0.082, -0.016], [1.66, 0.073, 0.092, -0.006], [1.74, 0.035, 0.045, 0.01]], fine ? 9 : 5, 0, 0, 2);
-  turned([[1.545, 0.07, 0.045, 0.055], [1.63, 0.083, 0.078, 0.034], [1.7, 0.081, 0.088, 0.014], [1.745, 0.06, 0.066, 0.01], [1.765, 0.02, 0.02, 0.01]], fine ? 9 : 5, 0, 0, 3); // hair sits a little behind the face
-  if (fine) turned([[1.675, 0.088, 0.1, 0.004], [1.72, 0.085, 0.096, 0.006], [1.775, 0.05, 0.055, 0.01], [1.79, 0.012, 0.012, 0.01]], 9, 0, 6, 5); // knitted hat, on some heads
-  turned(fine ? [[0.7, 0.05, 0.1, 0.02], [0.74, 0.062, 0.14, 0.02], [0.93, 0.055, 0.13, 0.02], [0.96, 0.02, 0.1, 0.02]] : [[0.72, 0.06, 0.13, 0.02], [0.95, 0.045, 0.12, 0.02]], fine ? 7 : 4, 0.25, 5, 6); // shoulder bag
-  for (const s of [-1, 1]) {
-    turned(fine ? [[0.05, 0.047, 0.055, 0.012], [0.28, 0.056, 0.066, 0.014], [0.46, 0.056, 0.062, 0], [0.66, 0.072, 0.082, 0], [0.87, 0.088, 0.105, 0]] : [[0.05, 0.05, 0.058, 0], [0.46, 0.058, 0.065, 0], [0.87, 0.086, 0.1, 0]], B, s * 0.092, s < 0 ? 1 : 2, 1);
-    turned([[0, 0.048, 0.125, -0.05], [0.045, 0.046, 0.115, -0.045], [0.085, 0.042, 0.06, 0]], B, s * 0.095, s < 0 ? 1 : 2, 4);
-    turned(fine ? [[0.77, 0.018, 0.024, -0.012], [0.82, 0.03, 0.038, -0.008], [0.865, 0.026, 0.028, 0], [0.875, 0.037, 0.04, 0], [1.13, 0.045, 0.05, 0.004], [1.3, 0.052, 0.058, 0.004], [1.4, 0.05, 0.058, 0.006], [1.435, 0.025, 0.035, 0.006]] : [[0.78, 0.026, 0.034, -0.01], [0.87, 0.035, 0.038, 0], [1.13, 0.045, 0.05, 0], [1.42, 0.045, 0.05, 0.005]], B, s * 0.205, s < 0 ? 3 : 4, j => (j < (fine ? 3 : 1) ? 2 : 0));
+  const steam = wisps.filter(w => w.kind === 'steam').map(w => w.p), stand = spots.filter(p => p.pose === 'stand'), carts = stand.filter(p => steam.some(w => gap(w, xz(p.s, p.d)) < 2.2));
+  const sat = spots.filter(p => p.pose === 'sit'), seats = sat.map(p => xz(p.s, p.d));
+  for (const p of sat) add(p.s, p.d, p.rot, fract(p.seed * 17) < 0.45 ? 'sit' : 'sittalk', p.seed, { y: p.y ?? 0 });
+  for (const p of carts) add(p.s, p.d, p.rot, Math.abs(p.d) > H + 3 ? 'idle' : 'talk', p.seed);
+  // Two places on the water with a player and two who stopped to listen
+  const taken: { x: number; z: number }[] = [...seats, ...carts.map(p => xz(p.s, p.d))];
+  for (const s of [292, 655]) { const d = -(H + 4.6); taken.push(xz(s, d), xz(s - 1, d + 0.9), xz(s + 1.1, d + 0.8)); add(s, d, -Math.PI / 2, 'play', 0.21 + s * 0.001, { fig: 0 }); add(s - 1, d + 0.9, 0.7, 'idle', 0.4, { fig: 5 }); add(s + 1.1, d + 0.8, 2.3, 'phone', 0.8, { fig: 1 }); }
+  // Those who stand: by the rail over the water, or out of the way against the shop fronts, two of them facing each other
+  const pairs = new Map<number, Spot[]>(); let last: Spot | undefined;
+  for (const p of stand) { if (carts.includes(p)) continue; if (last && p.look !== undefined && Math.abs(p.s - last.s) < 1.3) pairs.get(last.s)!.push(p); else pairs.set(p.s, [(last = p)]); }
+  for (const [p, mate] of pairs.values()) {
+    const sd = Math.sign(p.d), sea = sd < 0 && p.s < SEA_TO, h = fract(p.seed * 57.3), lean = sea && h < 0.65, d = sd * (H + (lean ? WALK - 0.62 : sea ? 4.5 : 4.75)), at = xz(p.s, d);
+    if (taken.some(q => gap(q, at) < 1.5)) continue; taken.push(at);
+    const street = (sd * Math.PI) / 2, to = lean ? -street : street;
+    if (mate) { taken.push(xz(p.s + 0.8, d)); if (lean) { add(p.s, d, to + 0.12, 'lean', p.seed); add(p.s + 0.72, d, to - 0.2, h < 0.3 ? 'lean' : 'talk', p.seed + 0.37); } else { add(p.s, d, sd * 0.3, 'talk', p.seed); add(p.s + 0.82, d, Math.PI - sd * 0.3, h < 0.5 ? 'idle' : 'talk', p.seed + 0.37); } }
+    else add(p.s, d, to + (h - 0.5) * 0.5, lean ? 'lean' : h < 0.8 ? 'phone' : 'idle', p.seed);
   }
-  const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('part', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); return g;
+  // Walkers: each lane moves at one pace, so nobody runs into the back of anybody; two who share a seed walk together
+  const groups = new Map<number, Spot[]>(); for (const p of spots) if (p.pose === 'walk') { const g = groups.get(p.seed); if (g) g.push(p); else groups.set(p.seed, [p]); }
+  for (const sd of [1, -1]) for (const lane of [0, 1]) {
+    let end = -9; const row = [...groups.values()].filter(g => Math.sign(g[0].d) === sd && Math.floor(g[0].seed * 97) % 2 === lane).sort((a, b) => a[0].s - b[0].s);
+    for (const g of row) {
+      const s = g[0].s; if (s - end < 2.6 || s > L - 2) continue; end = s; const dir = lane ? -1 : 1, v = SPEED[sd > 0 ? 0 : 1][lane], rain = fract(g[0].seed * 41.7) < 0.22, clip: Clip = g.length === 1 && rain ? 'umbrella' : 'walk';
+      const a = add(s, sd * (H + LANE[lane] - (g.length > 1 ? 0.2 : 0)), 0, clip, g[0].seed, { v, dir });
+      if (g.length > 1) add((s - dir * 0.3 + L) % L, sd * (H + LANE[lane] + 0.22), 0, 'walk', g[0].seed + 0.37, { v, dir, fig: (a.fig + 3) % 8 });
+    }
+  }
+  return { actors: out, carts };
 };
-const crowdMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ uniforms: { nz: { value: noise }, uT: time }, side: THREE.DoubleSide,
-  vertexShader: `attribute vec2 part; attribute vec4 iP,iA; attribute vec3 iL,iW; varying vec3 vC,wP,vL,vF; uniform float uT;
-    const vec3 COAT[8]=vec3[8](vec3(.10,.11,.14),vec3(.20,.055,.04),vec3(.26,.19,.10),vec3(.06,.11,.15),vec3(.30,.28,.24),vec3(.09,.035,.06),vec3(.035,.075,.05),vec3(.12,.11,.10));
-    void turn(inout vec3 p,inout vec3 n,float y,float a){ float c=cos(a),s=sin(a); vec2 r=vec2(p.y-y,p.z); p.y=y+r.x*c+r.y*s; p.z=r.y*c+r.x*s; n.yz=vec2(n.y*c+n.z*s,n.z*c+n.y*s); }
-    void main(){ vF=position; vL=vec3(position.x+iA.w*9.,position.y,part.y+part.x*.1); vec3 p=position,n=normal; float limb=part.x,pose=iA.y,sd=iA.w,ph=uT*5.6*iA.x+sd*40.; bool walk=pose<.5,sit=pose>1.5; float side=(limb==1.||limb==3.)?1.:-1.,sw=walk?sin(ph)*side:0.;
-      // Long coats and skirts widen the hem; the hem of a walker swings a little
-      float cut=fract(sd*7.3),v=fract(sd*13.7); if(limb<.5&&part.y<.5&&p.y<.99){ p.xz*=1.+cut*.22; if(!sit&&p.y<.85) p.y-=cut*.34; if(walk) p.z+=sin(ph*2.)*.02*cut; }
-      if((limb>4.5&&limb<5.5&&(fract(sd*17.3)>.45||sit))||(limb>5.5&&fract(sd*23.1)>.3)) p=vec3(0.,1.3,0.);
-      if(limb==1.||limb==2.){ float hip=sit?1.42:sw*.46,kn=sit?-1.42:(walk?-max(0.,sin(ph*1.+(side>0.?0.:3.1416)-1.9))*.8-.06:(limb==2.?-.22:0.)); if(!walk&&!sit&&limb==2.) hip=.16; if(p.y<.46) turn(p,n,.46,kn); turn(p,n,.86,hip); }
-      if(limb>2.5&&limb<4.5){ // walking swing; at rest: hands in pockets, phone, folded arms, or talking with the hands
-        float sx=limb<3.5?-1.:1.,idle=sin(uT*.9+sd*30.)*.04,talk=.5+.5*sin(uT*(1.7+cut)+sx+sd*50.),el=.25,sh=0.,in_=.12; if(walk){ sh=-sw*.40; el=.28+max(0.,-sw)*.35; } else if(sit){ sh=.62; el=1.0+(v>.6?.8*step(0.,sx):0.); in_=.35; }
-        else if(v<.3){ sh=-.12; el=.62; in_=.55; } else if(v<.5){ sh=sx>0.?.42:-.1; el=sx>0.?1.95:.55; in_=.45; } else if(v<.68){ sh=.34+sx*.04; el=1.62; in_=1.15; } else { sh=.18+idle; el=.45+talk*1.1*step(.0,sx+v*2.-1.3); in_=.3; }
-        float y0=p.y; p.x-=sx*.205; p.xz*=1.12; if(y0<1.13){ turn(p,n,1.13,el); float c=cos(in_*sx),s=sin(in_*sx); p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s); n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s); } p.x+=sx*(.192+(1.42-p.y)*.075); turn(p,n,1.41,sh); }
-      if(limb>-.5&&(limb<.5||limb>2.5)){ float tw=walk?sin(ph)*.09:0.; p.x+=p.z*tw; if(!sit) p.z-=max(0.,p.y-.9)*(walk?.05:.0); }
-      if(walk) p.y+=abs(cos(ph))*.03-.015; if(sit) p.y-=.40; if(!walk&&!sit) p.x+=(.02+.02*cut)*sin(sd*77.)*p.y+sin(uT*.6+sd*20.)*.012*p.y;
-      float h=iA.z; p*=h; float c=cos(iP.w),s=sin(iP.w); vec3 w=vec3(iP.x+p.x*c+p.z*s,iP.y+p.y,iP.z-p.x*s+p.z*c); vec3 N=vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c); wP=w; float k=part.y; int q=int(fract(sd*3.7)*8.);
-      vec3 col=k<.5?COAT[q]:(k<1.5?mix(vec3(.018,.02,.03),vec3(.06,.07,.10),fract(sd*5.1)):(k<2.5?mix(vec3(.42,.24,.15),vec3(.55,.34,.23),fract(sd*9.)):(k<3.5?mix(vec3(.022,.017,.014),vec3(.11,.065,.035),step(.55,fract(sd*11.))):(k<4.5?vec3(.014):(k<5.5?mix(vec3(.30,.05,.04),vec3(.42,.36,.26),fract(sd*29.)):vec3(.10,.055,.03))))));
-      if(k<.5&&limb<.5) col*=1.-.45*smoothstep(.035,.0,abs(position.x))*step(position.z,0.);
-      N=normalize(N); vC=col*(iL*(.55+.45*N.y)+vec3(1.,.6,.29)*length(iW)*max(0.,dot(N,normalize(iW+1e-4))*.75+.25)); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
-  fragmentShader: `varying vec3 vC,wP,vL,vF; ${HAZE} void main(){ vec3 c=vC; float t=floor(vL.z+.001); // folds, weave and seams of cloth
-      if(t<1.5){ vec4 f=texture2D(nz,vec2(vL.x*.55,vL.y*.13)),g=texture2D(nz,vL.xy*vec2(.9,.5)+.3); c*=(.55+.9*f.g)*(.82+.36*g.r); c*=1.-.35*smoothstep(.012,.0,abs(vL.y-1.12))*step(t,.5)*.6; } else if(t<2.5&&vF.y>1.5&&vF.z<0.){ float x=abs(vF.x); c*=1.-.72*smoothstep(1.,.45,length(vec2((x-.031)/.019,(vF.y-1.638)/.011)))-.45*smoothstep(.008,.002,abs(vF.y-1.664-x*.05))*step(x,.052)*step(.012,x)-.4*smoothstep(.007,.002,abs(vF.y-1.572))*step(x,.024)-.18*smoothstep(.014,.0,x)*step(vF.y,1.63)*step(1.59,vF.y); c*=1.-.25*smoothstep(.04,.075,x); } else if(t>2.5&&t<3.5) c*=.6+.8*texture2D(nz,vec2(vL.x*2.2,vL.y*.3)).g;
-      gl_FragColor=vec4(haze(c,wP),1.); }` });
+
+/** Soft shadow under the feet. */
+const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4,
+  vertexShader: `attribute vec4 iP; varying vec2 vU; void main(){ vU=position.xz; gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+position*.85+vec3(0.,.006,0.),1.); }`,
+  fragmentShader: `varying vec2 vU; void main(){ float r=length(vU)*2.; gl_FragColor=vec4(0.,0.,0.,.72*pow(max(0.,1.-r),1.3)); }` });
 const airMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ uniforms: { nz: { value: noise }, uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   vertexShader: `attribute vec4 iP,iA; varying vec2 vU; varying vec3 vK; void main(){ vec3 f=cameraPosition-iP.xyz; float d=length(f.xz); vec2 r=vec2(f.z,-f.x)/max(d,.01); vU=vec2(position.x*2.,position.y); vK=vec3(iP.w,iA.z,iA.w*smoothstep(3.,9.,d)*exp(-d*.012)); vec3 w=iP.xyz+vec3(r.x*position.x*iA.x,position.y*iA.y,r.y*position.x*iA.x); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
   fragmentShader: `uniform sampler2D nz; uniform float uT; varying vec2 vU; varying vec3 vK;
@@ -64,28 +69,47 @@ interface Pool { m: THREE.Mesh; g: THREE.InstancedBufferGeometry; a: THREE.Insta
 const pool = (g: THREE.InstancedBufferGeometry, m: THREE.Material, n: number, names: [string, number][]): Pool => { const a = names.map(([k, z]) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * z), z); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); return b; }); g.instanceCount = 0; const o = new THREE.Mesh(g, m); o.frustumCulled = false; return { m: o, g, a }; };
 
 export class Life {
-  readonly objects: THREE.Object3D[]; private readonly fine: Pool; private readonly plain: Pool; private readonly air: Pool; private readonly gulls: THREE.Mesh;
-  private readonly at: { x: number; z: number; h: number }[]; private readonly l = [0, 0, 0]; private readonly fwd = new THREE.Vector3();
-  constructor(private readonly lay: Layout, private readonly spots: Spot[], private readonly wisps: Wisp[], private readonly near: (s: number) => boolean) {
-    const mat = crowdMaterial(), names: [string, number][] = [['iP', 4], ['iA', 4], ['iL', 3], ['iW', 3]]; this.fine = pool(figure(true), mat, CAP.fine, names); this.plain = pool(figure(false), mat, CAP.plain, names); this.at = spots.map(p => lay.t.at(p.s, p.d));
+  readonly objects: THREE.Object3D[]; private readonly fine: Crowd; private readonly plain: Crowd; private readonly mirrored: Crowd; private readonly shade: Pool; private readonly air: Pool; private readonly gulls: THREE.Mesh;
+  private readonly people = new People(noise); private readonly actors: Actor[]; private readonly carts: Spot[]; private readonly l = [0, 0, 0]; private readonly fwd = new THREE.Vector3();
+  constructor(private readonly lay: Layout, spots: Spot[], private readonly wisps: Wisp[], private readonly near: (s: number) => boolean) {
+    ({ actors: this.actors, carts: this.carts } = cast(lay, spots, wisps));
+    const [hi, lo] = this.people.material; this.fine = crowd(hi, CAP.fine); this.plain = crowd(lo, CAP.plain); this.mirrored = crowd(lo, CAP.fine, this.fine);
+    // the nearest few are drawn again, coarser, in the wet road's mirror image and nowhere else
+    this.mirrored.m.userData.mirror = true; this.mirrored.m.onBeforeRender = () => { this.mirrored.g.instanceCount = inMirror.value ? Math.min(CAP.mirror, this.fine.g.instanceCount) : 0; };
+    const floor = new THREE.InstancedBufferGeometry(); floor.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5], 3)); floor.setIndex([0, 1, 2, 0, 2, 3]); this.shade = pool(floor, shadowMaterial(), CAP.fine + CAP.plain, [['iP', 4]]); this.shade.m.renderOrder = 1;
+    void this.people.load(`${import.meta.env.BASE_URL}people/`).then(m => { this.fine.g.setDrawRange(0, m.lods[0].tris * 3); for (const c of [this.plain, this.mirrored]) c.g.setDrawRange(0, m.lods[1].tris * 3); });
     const quad = new THREE.InstancedBufferGeometry(); quad.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3)); quad.setIndex([0, 1, 2, 0, 2, 3]); this.air = pool(quad, airMaterial(), CAP.air, [['iP', 4], ['iA', 4]]); this.air.m.renderOrder = 4;
-    this.gulls = gulls(lay); this.objects = [this.fine.m, this.plain.m, this.air.m, this.gulls];
+    this.gulls = gulls(lay); this.objects = [this.fine.m, this.plain.m, this.mirrored.m, this.shade.m, this.air.m, this.gulls];
+  }
+  /** Where an actor is now: walkers go round the lap, and behind the cart where one stands. */
+  private where(a: Actor, t: number): { s: number; d: number; turn: number } {
+    if (!a.v) return { s: a.s, d: a.d, turn: a.rot };
+    const L = this.lay.t.length, s = (((a.s + a.dir * a.v * t) % L) + L) % L, sd = Math.sign(a.d);
+    const out = (q: number): number => { let d = Math.abs(a.d); for (const c of this.carts) if (Math.sign(c.d) === sd) { const k = Math.min(1, Math.max(0, (5 - Math.abs(q - c.s)) / 2.6)); if (k) d += (H + 4.45 + (d - H - 2.4) * 0.5 - d) * k * k * (3 - 2 * k); } return d; };
+    const d = out(s), slope = (out(s + a.dir * 0.3) - d) / 0.3;
+    return { s, d: sd * d, turn: (a.dir < 0 ? Math.PI : 0) - a.dir * sd * Math.atan(slope) };
   }
   update(cam: THREE.PerspectiveCamera): void {
-    const c = cam.position, f = cam.getWorldDirection(this.fwd), t = time.value, L = this.lay, n = [0, 0], pools = [this.fine, this.plain];
-    for (let i = 0; i < this.spots.length; i++) {
-      const o = this.spots[i], b = this.at[i], dx0 = b.x - c.x, dz0 = b.z - c.z; if (dx0 * f.x + dz0 * f.z < -9 || dx0 * dx0 + dz0 * dz0 > 14400 || !this.near(o.s)) continue;
-      let x = b.x, z = b.z, yaw = b.h + o.rot, s = o.s; const v = 0.95 + o.seed * 0.5;
-      if (o.pose === 'walk') { // there and back along the pavement, turning at each end
-        const span = 11, q = ((t * v + o.seed * 90) % (span * 2)) / span, back = q > 1, e = (back ? 2 - q : q) * span - span / 2; s += e; const p = L.t.at(s, o.d); x = p.x; z = p.z; const turn = Math.min(1, Math.min(q % 1, 1 - (q % 1)) * 24); yaw = p.h + (back ? Math.PI : 0) + (1 - turn) * 1.5 * (q % 1 > 0.5 ? 1 : -1); }
-      const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), k = d < CAP.fineTo && n[0] < CAP.fine ? 0 : 1; if (k && n[1] >= CAP.plain) continue; const [iP, iA, iL, iW] = pools[k].a, j = n[k]++, y = 0.17 + (o.y ?? 0), l = this.l;
-      iP.setXYZW(j, x, y, z, yaw); iA.setXYZW(j, v, o.pose === 'walk' ? 0 : o.pose === 'stand' ? 1 : 2, 0.93 + (((o.look ?? o.seed) * 17) % 1) * 0.13, o.look ?? o.seed);
-      L.light(x, 1.2, z, 0, 1, 0, s, o.d, l); iL.setXYZ(j, l[0] * 1.3 + 0.03, l[1] * 1.35 + 0.03, l[2] * 1.5 + 0.04); const w = (nx: number, nz: number): number => { L.light(x, 1.2, z, nx, 0, nz, s, o.d, l); return l[0]; }, wx = w(1, 0) - w(-1, 0), wz = w(0, 1) - w(0, -1); iW.setXYZ(j, wx, Math.hypot(wx, wz) * 0.6 + 0.02, wz);
+    const c = cam.position, f = cam.getWorldDirection(this.fwd), t = time.value, L = this.lay, meta = this.people.meta, seen: { a: Actor; s: number; d: number; x: number; z: number; yaw: number; far: number }[] = [];
+    if (meta) for (const a of this.actors) {
+      const w = this.where(a, t), p = L.t.at(w.s, w.d), dx = p.x - c.x, dz = p.z - c.z, far = Math.hypot(dx, dz); if (far > 120 || dx * f.x + dz * f.z < -3 || !this.near(w.s)) continue;
+      seen.push({ a, s: w.s, d: w.d, x: p.x, z: p.z, yaw: p.h + w.turn, far });
+    }
+    seen.sort((a, b) => a.far - b.far); const n = [0, 0], pools = [this.fine, this.plain], shade = this.shade.a[0]; let floors = 0;
+    for (const o of seen) {
+      const k = o.far < CAP.fineTo && n[0] < CAP.fine ? 0 : 1; if (k && n[1] >= CAP.plain) break;
+      const { a } = o, [iP, iA, iL, iW, iT] = pools[k].a, j = n[k]++, y = 0.17 + a.y, l = this.l, size = a.size;
+      const phase = a.v ? (t * a.v) / (meta!.stride[a.fig] * size) + a.seed : t / meta!.clips[a.clip][2] + a.seed;
+      iP.setXYZW(j, o.x, y, o.z, o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
+      if (a.clip !== 'sit' && a.clip !== 'sittalk') shade.setXYZW(floors++, o.x, y, o.z, 0);
+      L.light(o.x, 1.2, o.z, 0, 1, 0, o.s, o.d, l); iL.setXYZ(j, l[0] * 1.3 + 0.03, l[1] * 1.35 + 0.03, l[2] * 1.5 + 0.04); const w = (nx: number, nz: number): number => { L.light(o.x, 1.2, o.z, nx, 0, nz, o.s, o.d, l); return l[0]; }, wx = w(1, 0) - w(-1, 0), wz = w(0, 1) - w(0, -1); iW.setXYZ(j, wx, Math.hypot(wx, wz) * 0.6 + 0.02, wz);
     }
     pools.forEach((p, k) => { p.g.instanceCount = n[k]; p.m.visible = n[k] > 0; for (const a of p.a) a.needsUpdate = true; });
+    this.mirrored.m.visible = n[0] > 0; this.shade.g.instanceCount = floors; this.shade.m.visible = floors > 0; shade.needsUpdate = true;
     const near = this.wisps.map(w => ({ w, d: w.p.distanceTo(c), a: (w.p.x - c.x) * f.x + (w.p.z - c.z) * f.z })).filter(q => q.a > -4 && q.d < CAP.airTo).sort((a, b) => a.d - b.d).slice(0, CAP.air), [aP, aA] = this.air.a;
     near.forEach(({ w }, i) => { const cone = w.kind === 'cone'; aP.setXYZW(i, w.p.x, w.p.y, w.p.z, cone ? 0 : 1); aA.setXYZW(i, cone ? 6.4 : 0.9, cone ? 5.1 : 1.9, (w.p.x * 0.37 + w.p.z * 0.71) % 1, cone ? 0.115 : 0.55); }); this.air.g.instanceCount = near.length; this.air.m.visible = near.length > 0; aP.needsUpdate = aA.needsUpdate = true;
     this.gulls.visible = c.x < 60;
+    if (meta) (window as unknown as { __people: number[] }).__people = n; // review tools wait for the bake and count who is drawn
   }
 }
 

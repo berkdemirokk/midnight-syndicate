@@ -28,7 +28,7 @@ export function wheelParts(R: number, width: number, hero: boolean): WheelParts 
   const tyre = lathe([[r, -h * 0.82], [r + 0.012, -h * 0.98], [R - 0.03, -h], [R - 0.01, -h * 0.92], [R, -h * 0.74], ...(hero ? [[R, -h * 0.3], [R - 0.007, -h * 0.27], [R - 0.007, -h * 0.21], [R, -h * 0.18], [R, h * 0.18], [R - 0.007, h * 0.21], [R - 0.007, h * 0.27], [R, h * 0.3]] as [number, number][] : []),
     [R, h * 0.74], [R - 0.003, h * 0.84], [R - 0.01, h * 0.92], [R - 0.03, h], [r + 0.03, h * 1.0], [r + 0.012, h * 0.98], [r + 0.002, h * 0.9]], seg);
   const barrel = lathe([[r + 0.004, h * 0.86], [r + 0.007, h * 0.94], [r + 0.001, h * 0.975], [r - 0.007, h * 0.95], [r - 0.011, h * 0.88], [r - 0.015, h * 0.74], [r - 0.03, h * 0.3], [r - 0.032, -h * 0.8], [r, -h * 0.84]], seg);
-  const N = hero ? 10 : 5, X = hero ? 4 : 2, arms: THREE.BufferGeometry[] = [];
+  const N = hero ? 9 : 5, X = hero ? 3 : 2, arms: THREE.BufferGeometry[] = [];
   for (let k = 0; k < 7; k++) for (const s of [-1, 1]) { const g = arm(r, h, s, N, X); g.rotateX((k / 7) * Math.PI * 2 - Math.PI / 2); arms.push(g); }
   const hub = lathe([[0.066, h * 0.1], [0.064, h * 0.44], [0.058, h * 0.53], [0.046, h * 0.55]], hero ? 36 : 14);
   const nut = lathe([[0.045, h * 0.48], [0.045, h * 0.6], [0.041, h * 0.66], [0.034, h * 0.67], [0.031, h * 0.6], [0.0, h * 0.6]], hero ? 24 : 12);
