@@ -32,7 +32,7 @@ const g: Guides = {
   baseY: guide([[0.02, 0.675], [0.2, 0.758], [0.6, 0.845], [1.1, 0.922], [1.55, 0.985], [2.4, 1.022], [3.2, 1.042], [4.0, 1.07], [4.4, 1.062], [4.89, 1.035]]),
 };
 /** Boxed flares over all four wheels: flat on top, then a quick step back into the flank. */
-const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }) => a + 0.028 * (1 - smooth(0.36, 0.62, Math.abs(s - c))) * (1 - smooth(0.78, 0.9, y)), 0);
+const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }) => a + 0.038 * (1 - smooth(0.36, 0.56, Math.abs(s - c))) * (1 - smooth(0.78, 0.9, y)), 0);
 export const body: BodyDef = loft({
   g, END, sweep, flare, crease: [3, 8],
   plan: [0.02, 0.09, 0.2, 0.34, 0.52, 0.72, 0.94, 1.14, 1.34, 1.55, 1.78, 2.02, 2.28, 2.54, 2.8, 3.06, 3.3, 3.54, 3.78, 4.02, 4.26, 4.46, 4.64, 4.78, END],
@@ -42,12 +42,12 @@ export const body: BodyDef = loft({
 
 const mirrorF = (f: Field): Field => (a, b) => f(Math.abs(a), b);
 // Lamps: a slim wedge housing with four segments that climb towards the corner.
-const lampBox = mirrorF(polygon([[0.5, 0.585], [0.66, 0.595], [0.875, 0.65], [0.885, 0.728], [0.7, 0.71], [0.505, 0.652]], 0.005));
-const STEPS = [0, 1, 2, 3].map(i => mirrorF(polygon([[0.535 + i * 0.083, 0.61 + i * 0.022], [0.602 + i * 0.083, 0.61 + i * 0.022], [0.608 + i * 0.083, 0.636 + i * 0.022], [0.541 + i * 0.083, 0.636 + i * 0.022]], 0.001)));
+const lampBox = mirrorF(polygon([[0.5, 0.592], [0.66, 0.598], [0.875, 0.635], [0.885, 0.736], [0.7, 0.71], [0.505, 0.652]], 0.005));
+const STEPS = [0, 1, 2, 3].map(i => mirrorF(polygon([[0.53 + i * 0.082, 0.617 + i * 0.024], [0.6 + i * 0.082, 0.628 + i * 0.024], [0.622 + i * 0.082, 0.645 + i * 0.024], [0.552 + i * 0.082, 0.634 + i * 0.024]], 0.001)));
 // The eight-sided frame
 const nose = polygon(across([[0, 0.672], [0.33, 0.672], [0.465, 0.575], [0.465, 0.385], [0.33, 0.262], [0, 0.262]]));
 const corner = mirrorF(polygon([[0.585, 0.49], [0.84, 0.535], [0.82, 0.22], [0.64, 0.205]], 0.012));
-const dlo: P2[] = [...curve([[1.74, 1.01], [2.0, 1.178], [2.35, 1.3], [2.7, 1.346], [3.1, 1.338], [3.45, 1.272], [3.75, 1.165], [3.96, 1.088]]), ...curve([[3.96, 1.088], [3.3, 1.06], [2.5, 1.04], [1.74, 1.01]]).slice(1, -1)];
+const dlo: P2[] = [...curve([[1.74, 1.01], [2.0, 1.178], [2.35, 1.278], [2.7, 1.318], [3.1, 1.308], [3.45, 1.25], [3.75, 1.165], [3.96, 1.088]]), ...curve([[3.96, 1.088], [3.3, 1.06], [2.5, 1.04], [1.74, 1.01]]).slice(1, -1)];
 const glassField = polygon(dlo, -0.016);
 // Pillars lean with the fastback: B at 2.66, C at 3.44
 const lean = (a: number, b: number): number => a + (b - 1.05) * 0.16;
@@ -60,26 +60,27 @@ const pipeAt = polygon(oval(PIPE, 0.108, 0.056, 2.2));
 export const regions: Region[] = ([
   ...archRegions(ARCH, AY, [0.19, 0.22]),
   ...STEPS.map((f, i): Region => ({ name: `step ${i}`, view: 'front', field: f, where: front(1), material: 'drl', inset: [0.006, 0, 0], detail: 0.006 })),
-  { name: 'projectors', view: 'front', field: mirrorF((a, b) => Math.min(polygon(oval([0.69, 0.684], 0.024, 0.012, 3))(a, b), polygon(oval([0.775, 0.703], 0.024, 0.012, 3))(a, b))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
+  { name: 'projectors', view: 'front', field: mirrorF((a, b) => Math.min(polygon(oval([0.7, 0.632], 0.022, 0.011, 3))(a, b), polygon(oval([0.782, 0.655], 0.022, 0.011, 3))(a, b))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
   { name: 'lamp', view: 'front', field: lampBox, where: front(1), material: 'gloss', inset: [0.026, 0, 0], wall: 'gloss', detail: 0.01 },
-  { name: 'nose mesh', view: 'front', field: nose, where: front(0.6), material: 'mesh', inset: [0.07, 0, 0], wall: 'gloss', detail: 0.012, tile: 1.4 },
-  { name: 'nose frame', view: 'front', field: grow(nose, 0.02), where: front(0.6), material: 'chrome', inset: [-0.006, 0, 0], wall: 'chrome', detail: 0.012 },
-  { name: 'nose surround', view: 'front', field: grow(nose, 0.042), where: front(0.6), material: 'gloss', detail: 0.014 },
+  { name: 'nose mesh', view: 'front', field: nose, where: front(0.6), material: 'mesh', inset: [0.07, 0, 0], wall: 'gloss', detail: 0.02, tile: 1.4 },
+  { name: 'nose frame', view: 'front', field: grow(nose, 0.02), where: front(0.6), material: 'chrome', inset: [-0.006, 0, 0], wall: 'chrome', detail: 0.018 },
+  { name: 'nose surround', view: 'front', field: grow(nose, 0.042), where: front(0.6), material: 'gloss', detail: 0.022 },
   { name: 'corner intake', view: 'front', field: corner, where: front(0.8), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
   { name: 'chin', view: 'front', field: (_, b) => b - 0.19, where: front(0.7), material: 'trim', detail: 0.02 },
   { name: 'underbody', view: 'top', field: () => -1, where: p => p[1] - Math.max(0.148, g.floor(p[0]) + 0.014), material: 'trim', detail: 0.12 },
-  { name: 'windscreen', view: 'top', field: windscreen, where: box(up(0.9), front(2.7)), material: 'glass', detail: 0.016 },
-  { name: 'screen seal', view: 'top', field: grow(windscreen, 0.02), where: box(up(0.9), front(2.7)), material: 'gloss', detail: 0.016 },
-  { name: 'rear glass', view: 'top', field: backlight, where: box(up(1.02), rear(3.1)), material: 'glass', detail: 0.016 },
-  { name: 'rear seal', view: 'top', field: grow(backlight, 0.022), where: box(up(1.02), rear(3.1)), material: 'gloss', detail: 0.016 },
-  ...panes.map((f, i): Region => ({ name: `pane ${i}`, view: 'side', field: (a, b) => Math.max(glassField(a, b), f(a, b)), where: box(flank(0.4), up(0.95)), material: 'glass', detail: 0.012 })),
-  { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.95)), material: 'gloss', detail: 0.012 },
-  { name: 'blade', view: 'side', field: polygon([[3.3, 0.36], [3.385, 0.355], [3.52, 0.8], [3.45, 0.815]], 0.006), where: flank(0.6), material: 'gloss', inset: [0, 0, 0.018], wall: 'gloss', detail: 0.01 },
+  { name: 'windscreen', view: 'top', field: windscreen, where: box(up(0.9), front(2.7)), material: 'glass', detail: 0.022 },
+  { name: 'screen seal', view: 'top', field: grow(windscreen, 0.02), where: box(up(0.9), front(2.7)), material: 'gloss', detail: 0.022 },
+  { name: 'rear glass', view: 'top', field: backlight, where: box(up(1.02), rear(3.1)), material: 'glass', detail: 0.022 },
+  { name: 'rear seal', view: 'top', field: grow(backlight, 0.022), where: box(up(1.02), rear(3.1)), material: 'gloss', detail: 0.022 },
+  ...panes.map((f, i): Region => ({ name: `pane ${i}`, view: 'side', field: (a, b) => Math.max(glassField(a, b), f(a, b)), where: box(flank(0.4), up(0.95)), material: 'glass', detail: 0.02 })),
+  { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.95)), material: 'gloss', detail: 0.018 },
+  { name: 'blade', view: 'side', field: polygon([[3.2, 0.34], [3.39, 0.345], [3.52, 0.8], [3.46, 0.815]], 0.006), where: flank(0.6), material: 'gloss', inset: [0, 0, 0.018], wall: 'gloss', detail: 0.01 },
   { name: 'sill', view: 'side', field: polygon([[1.38, 0.195], [3.44, 0.215], [3.5, 0.05], [1.34, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
   // Tail: one bar across, stepped blocks at its ends
   { name: 'tail bar', view: 'front', field: polygon(across([[0, 0.89], [0.855, 0.89], [0.86, 0.912], [0, 0.912]])), where: rear(4.3), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.007 },
-  ...[0, 1, 2].map((i): Region => ({ name: `tail step ${i}`, view: 'front', field: mirrorF(polygon([[0.6 + i * 0.09, 0.836 + i * 0.012], [0.665 + i * 0.09, 0.836 + i * 0.012], [0.668 + i * 0.09, 0.868 + i * 0.012], [0.603 + i * 0.09, 0.868 + i * 0.012]], 0.001)), where: rear(4.3), material: 'tail', inset: [-0.008, 0, 0], wall: 'gloss', detail: 0.006 })),
+  ...[0, 1, 2].map((i): Region => ({ name: `tail step ${i}`, view: 'front', field: mirrorF(polygon([[0.6 + i * 0.085, 0.838 + i * 0.016], [0.67 + i * 0.085, 0.85 + i * 0.016], [0.678 + i * 0.085, 0.885], [0.61 + i * 0.085, 0.885]], 0.001)), where: rear(4.3), material: 'tail', inset: [-0.008, 0, 0], wall: 'gloss', detail: 0.006 })),
   { name: 'tail housing', view: 'front', field: polygon(across([[0, 0.874], [0.52, 0.874], [0.6, 0.822], [0.855, 0.846], [0.885, 0.928], [0, 0.928]]), 0.006), where: rear(4.3), material: 'gloss', inset: [-0.018, 0, 0], wall: 'gloss', detail: 0.012 },
+  { name: 'reflector', view: 'front', field: mirrorF(stroke([[0.62, 0.515], [0.84, 0.522]], 0.022)), where: rear(4.3), material: 'tail', inset: [-0.004, 0, 0], wall: 'gloss', detail: 0.008 },
   { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.76], [0.3, 0.76], [0.27, 0.6], [0, 0.6]]), 0.008), where: rear(4.3), material: 'paint', inset: [-0.022, 0, 0], wall: 'paint', detail: 0.016 },
   { name: 'pipe bores', view: 'front', field: mirrorF(pipeAt), where: rear(4.3), material: 'cabin', inset: [-0.1, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'pipe lips', view: 'front', field: mirrorF(grow(pipeAt, 0.018)), where: rear(4.3), material: 'chrome', inset: [0.012, 0, 0], wall: 'chrome', detail: 0.008 },
