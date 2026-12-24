@@ -175,7 +175,10 @@ const mirrorF = (f: Field): Field => (a, b) => f(Math.abs(a), b);
 // Nose openings: two slanted trapezoids, wider at the top, joined by a bar.
 const opening = polygon([[0.082, 0.645], [0.44, 0.648], [0.355, 0.397], [0.122, 0.397]], 0.012);
 const openings = mirrorF(opening);
-const bar = polygon(across([[0, 0.534], [0.108, 0.534], [0.104, 0.505], [0, 0.505]]));
+const bar = polygon(across([[0, 0.548], [0.112, 0.548], [0.106, 0.492], [0, 0.492]]));
+const strip = polygon(across([[0, 0.527], [0.1, 0.527], [0.099, 0.513], [0, 0.513]]));
+/** Lip spoiler pulled up out of the boot lid: flush along its front and ends, so no seam can gap. */
+const lipUp = (p: V3): V3 => { const t = smooth(4.27, 4.47, p[0]) * (1 - smooth(0.5, 0.7, Math.abs(p[2]))); return [p[0] + 0.025 * t, p[1] + 0.052 * t * t, p[2]]; };
 const nostril = mirrorF(polygon([[0.555, 0.46], [0.815, 0.49], [0.795, 0.2], [0.6, 0.198]], 0.01)); // corner intakes
 const chin = polygon(across([[0, 0.315], [0.4, 0.315], [0.335, 0.192], [0, 0.19]]), 0.006);
 // Side glass: the lower rear corner steps in once before it meets the sill.
@@ -192,7 +195,8 @@ export const regions: Region[] = ([
   { name: 'projector 2', view: 'front', field: mirrorF(polygon(oval([0.775, 0.657], 0.026, 0.018, 3))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
   { name: 'lamp', view: 'front', field: mirrorF(lampBox), where: front(1), material: 'gloss', inset: [0.024, 0, 0], wall: 'gloss', detail: 0.01 },
   // Nose: the bar first, so the opening around it keeps it standing forward
-  { name: 'nose bar', view: 'front', field: bar, where: front(0.5), material: 'chrome', inset: [0.012, 0, 0], wall: 'trim', detail: 0.008 },
+  { name: 'nose strip', view: 'front', field: strip, where: front(0.5), material: 'chrome', inset: [0.004, 0, 0], detail: 0.008 },
+  { name: 'nose bar', view: 'front', field: bar, where: front(0.5), material: 'gloss', inset: [0.012, 0, 0], wall: 'trim', detail: 0.008 },
   { name: 'openings', view: 'front', field: openings, where: front(0.5), material: 'mesh', inset: [0.085, 0, 0], wall: 'trim', detail: 0.012, tile: 1.6 },
   { name: 'opening frame', view: 'front', field: grow(openings, 0.016), where: front(0.5), material: 'gloss', detail: 0.012 },
   { name: 'corner intake', view: 'front', field: nostril, where: front(0.75), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
@@ -210,6 +214,7 @@ export const regions: Region[] = ([
   // Flank
   { name: 'wing vent', view: 'side', field: polygon([[1.335, 0.7], [1.39, 0.715], [1.47, 0.46], [1.43, 0.45]], 0.008), where: flank(0.7), material: 'mesh', inset: [0, 0, -0.04], wall: 'gloss', detail: 0.01, tile: 2 },
   { name: 'sill', view: 'side', field: polygon([[1.28, 0.215], [3.28, 0.215], [3.34, 0.05], [1.24, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
+  { name: 'lip spoiler', view: 'top', field: polygon(across([[4.24, 0], [4.24, 0.72], [4.8, 0.72], [4.8, 0]], 'top')), where: box(up(0.98), rear(4.2)), material: 'paint', warp: lipUp, wall: 'paint', detail: 0.02 },
   // Tail: two stacked bars on each side echo the nose
   ...[0.905, 0.852].map((y, i): Region => ({ name: `tail bar ${i}`, view: 'front', field: mirrorF(stroke([[0.4 + i * 0.02, y - 0.004], [0.66, y], [0.84 - i * 0.02, y + 0.011]], 0.016)), where: rear(4), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.007 })),
   { name: 'tail housing', view: 'front', field: mirrorF(polygon([[0.335, 0.818], [0.66, 0.822], [0.845, 0.832], [0.868, 0.938], [0.66, 0.934], [0.345, 0.928]], 0.008)), where: rear(4), material: 'gloss', inset: [-0.016, 0, 0], wall: 'gloss', detail: 0.012 },
@@ -226,14 +231,12 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] =
 ];
 
 function extras(k: Kit): void {
-  const { put, plate, blob, tube, proj, mid, q } = k, hero = q === 'hero';
+  const { put, plate, blob, tube, proj, mid } = k;
   // Splitter follows the plan shape of the nose
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.87; return [proj.find('front', z, 0.18, p => p[0] < 0.7).p[0] - 0.026, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.915], [0.53, 0.87], [0.53, 0]], 'top', 0.135, 0.028, 0.003));
   put('trim', plate([[1.3, 0.85], [1.3, 0.9], [2.3, 0.92], [3.2, 0.94], [3.26, 0.85]], 'top', 0.114, 0.018, 0.004)); // sill blade
   housings(k, ARCH, AY, [0.118, 0.12]);
-  // Lip spoiler on the edge of the boot lid
-  put('paint', plate([[4.3, 1.028], [4.42, 1.052], [4.515, 1.07], [4.52, 1.056], [4.46, 1.02], [4.34, 1.012]], 'side', -0.56, 1.12, hero ? 0.006 : 0), false);
   mirrorArm(k, [1.9, 1.035, 0.945], [1.82, 0.945, 0.78]);
   wipers(k, [[[1.74, 0.55], [1.69, 0.33], [1.665, 0.06]], [[1.675, -0.02], [1.69, -0.24], [1.73, -0.46]]]);
   const h = proj.find('side', 2.92, 0.83, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.015, 0.011], 3));
@@ -246,13 +249,13 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
-  const { put, plate, tube, blob, mid, q } = k, hero = q === 'hero';
+  const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.72, 0.6], [1.86, 0.9], [2.2, 0.93], [2.32, 0.72], [2.34, 0.45], [3.25, 0.42], [3.4, 0.9], [3.95, 0.98], [3.95, 0.4], [1.72, 0.4]], 'side', -0.66, 1.32, 0), false);
   put('cabin', plate([[2.46, 1.255], [2.75, 1.31], [3.0, 1.3], [3.24, 1.23], [3.24, 1.2], [3.0, 1.268], [2.75, 1.28], [2.48, 1.228]], 'side', -0.4, 0.8, 0), false); // headliner
   seats(k, 2.99, 0.37, 'hide', 0.02);
   const sw = new THREE.TorusGeometry(0.175, 0.015, hero ? 10 : 6, hero ? 40 : 20); sw.rotateX(-0.35); sw.translate(-0.37, 0.93, 2.37 - mid); put('trim', sw, false);
   put('cabin', blob([2.34, 0.92, -0.37], [0.03, 0.05, 0.06], 2.4), false);
-  put('gloss', tube([[3.28, 0.6, 0.5], [3.3, 1.0, 0.5], [3.3, 1.14, 0.3], [3.3, 1.16, 0]], 0.02));
+  put('cabin', plate([[3.2, 0.94], [3.22, 0.99], [3.9, 1.0], [3.9, 0.96]], 'side', -0.6, 1.2, 0), false); // parcel shelf
 }
 
 export const design: CarDesign = { id: 'funke', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
