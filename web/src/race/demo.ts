@@ -1,5 +1,5 @@
 /**
- * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|pack|bump|wrong|curve puts the player in that situation and holds it.
+ * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|pack|bump|wrong|finish|curve puts the player in that situation and holds it.
  * Only view.ts calls this, and only in autopilot (?auto) runs; a player's race never reaches it. It is the one place that writes the simulation.
  */
 import { Rival, type Input, type Race } from './sim';
@@ -24,6 +24,7 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void): voi
   else if (name === 'pack') { put(me, 80, 2.5, 46); [[9, -2.6, 45], [17, 2, 44], [28, -1, 43]].forEach(([ds, d, v], i) => put(race.cars[i], 80 + ds, d, v)); run = 0.9; }
   else if (name === 'bump') { put(me, 80, 0.4, 48); put(race.cars[0], 86, -0.6, 36); run = 0.3; }
   else if (name === 'wrong') { put(me, 80, 0, 14); me.h += Math.PI; me.vx *= -1; me.vz *= -1; run = 0.9; script = () => ({ ...N, steer: 0.01 }); } // hands on the wheel, or the car turns itself round
+  else if (name === 'finish') { put(me, T.length - 40, 1, 40); me.lap = race.laps - 1; run = 4.4; } // the last metres, then the turn round the car's nose
   else return;
   const step = race.step.bind(race), DT = 1 / 120;
   race.step = dt => { age += dt; step(dt, script()); };

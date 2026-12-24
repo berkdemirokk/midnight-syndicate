@@ -71,7 +71,7 @@ export class RaceView {
       const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 14 * 14;
       w.root.visible = s === me || dx * this.fwd.x + dz * this.fwd.z > -5; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
     }
-    const b = this.views[this.views.length - 1].fx; this.burner.intensity = b.boost * 2.4 + b.pop * 5; this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 0.5), 0.45, me.z + Math.cos(me.h) * (b.pipes[0].z + 0.5));
+    const b = this.views[this.views.length - 1].fx; this.burner.intensity = b.boost * 2.4 + b.pop * 5; this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
     // The two nearest lamps light the player's paint as they pass
     if (this.world.lamps.length) { const L = this.world.lamps; let a = 0, c = 0, da = 1e9, db = 1e9; for (let i = 0; i < L.length; i++) { const e = (L[i].x - me.x) ** 2 + (L[i].z - me.z) ** 2; if (e < da) { db = da; c = a; da = e; a = i; } else if (e < db) { db = e; c = i; } } this.lampA.position.copy(L[a]); this.lampB.position.copy(L[c]); }
     // Head-on, a full beam on the wet road whites out the frame: hold it low until the camera is round
