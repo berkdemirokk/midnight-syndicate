@@ -23,6 +23,11 @@ name: build-ios (manual, macOS)
 on:
   workflow_dispatch:
     inputs:
+      game:
+        description: "Which game: the Three.js one (web) or the Godot one"
+        type: choice
+        options: [godot, web]
+        default: godot
       upload:
         description: "Upload to App Store Connect / TestFlight"
         type: boolean
@@ -52,7 +57,112 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The Three.js game (web/) in a small native shell (web/ios). Same bundle ID, signing key and build counter as the Godot job.
+  web:
+    name: Web game, archive and upload
+    if: github.event_name == 'workflow_dispatch' && inputs.game == 'web'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      BUNDLE_ID: "com.berkdemirok.midnightsyndicate"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test and build the game
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+          du -sh dist
+      - name: Make the Xcode project
+        working-directory: web/ios
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          cp -R ../dist www
+          cp ../../game/assets/branding/icon_1024.png Assets.xcassets/AppIcon.appiconset/
+          xcodegen
+          xcodebuild -version
+      - name: Archive and verify
+        working-directory: web/ios
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/StreetEmpire.xcarchive"
+          xcodebuild archive -quiet -project StreetEmpire.xcodeproj -scheme StreetEmpire -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$archive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" SE_BUILD_COMMIT="$GITHUB_SHA"
+          app="$archive/Products/Applications/StreetEmpire.app"
+          info="$app/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$info")" = "$BUNDLE_ID"
+          test "$(plutil -extract CFBundleVersion raw "$info")" = "$GITHUB_RUN_NUMBER"
+          test "$(plutil -extract SEBuildCommit raw "$info")" = "$GITHUB_SHA"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          diff -r www "$app/www"
+          test -f "$app/Assets.car"
+          echo "Verified $(plutil -extract CFBundleShortVersionString raw "$info") ($GITHUB_RUN_NUMBER) $GITHUB_SHA, $(du -sh "$app" | cut -f1), upload=${{ inputs.upload }}"
+      - name: Start the game in an iPhone simulator
+        # Proves that the shell loads the game. The simulator draws on the Mac: it says nothing about iPhone speed.
+        working-directory: web/ios
+        run: |
+          set -euo pipefail
+          xcodebuild build -quiet -project StreetEmpire.xcodeproj -scheme StreetEmpire -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/sim" CODE_SIGNING_ALLOWED=NO
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][]|select(.name|startswith("iPhone"))][-1].udid')
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" "$RUNNER_TEMP/sim/Build/Products/Release-iphonesimulator/StreetEmpire.app"
+          xcrun simctl launch "$id" "$BUNDLE_ID"
+          sleep 60
+          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/simulator.png"
+          xcrun simctl spawn "$id" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::The app is not running"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-${{ github.run_number }}
+          path: ${{ runner.temp }}/simulator.png
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Sign and upload to App Store Connect
+        if: inputs.upload
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          for v in TEAM KID ISS P8; do [ -n "${!v}" ] || { echo "::error::Missing repository secret for $v"; exit 1; }; done
+          umask 077
+          mkdir -p "$RUNNER_TEMP/asc"
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/asc/AuthKey_${KID}.p8"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/StreetEmpire.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey_${KID}.p8" \
+            -authenticationKeyID "$KID" -authenticationKeyIssuerID "$ISS"
+      - name: Remove the API key file
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
+
   ios:
+    if: github.event_name != 'workflow_dispatch' || inputs.game != 'web'
     name: iOS export, archive and upload
     runs-on: macos-latest
     timeout-minutes: 120

@@ -1,0 +1,41 @@
+# XcodeGen spec: `xcodegen` in this folder writes StreetEmpire.xcodeproj (never committed).
+# Before that, `npm run build` in web/ and copy web/dist to web/ios/www, and the icon into Assets.xcassets (build-ios.yml does both).
+name: StreetEmpire
+options:
+  deploymentTarget: { iOS: "16.0" }
+targets:
+  StreetEmpire:
+    type: application
+    platform: iOS
+    sources:
+      - App.swift
+      - PrivacyInfo.xcprivacy
+      - Assets.xcassets
+      - { path: www, type: folder, buildPhase: resources }
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Street Empire
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        SEBuildCommit: $(SE_BUILD_COMMIT)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, tr]
+        LSApplicationCategoryType: public.app-category.racing-games
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: { UIColorName: Launch }
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.berkdemirok.midnightsyndicate
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SE_BUILD_COMMIT: local
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
