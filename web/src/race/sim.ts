@@ -32,11 +32,11 @@ export class Track {
     for (let i = 0; i < n; i++) this.v[i] = Math.min(78, Math.sqrt(13.5 / Math.max(Math.abs(this.k[i]), 1e-4)));
     for (let r = 0; r < 2; r++) for (let i = n - 1; i >= 0; i--) this.v[i] = Math.min(this.v[i], Math.sqrt(this.v[(i + 1) % n] ** 2 + 2 * 10 * this.step));
   }
-  near(x: number, z: number, hint: number): Near {
+  near(x: number, z: number, hint: number, out: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }): Near {
     let b = 0, bd = Infinity; const n = this.n, all = hint < 0, r = all ? Math.ceil(n / 2) : 14;
     for (let o = -r; o < r; o++) { const i = ((Math.round(hint < 0 ? 0 : hint) + o) % n + n) % n, d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
     const dx = x - this.x[b], dz = z - this.z[b], tx = this.tx[b], tz = this.tz[b];
-    return { i: b, s: (b * this.step + dx * tx + dz * tz + this.length) % this.length, d: -dx * tz + dz * tx, tx, tz };
+    out.i = b; out.s = (b * this.step + dx * tx + dz * tz + this.length) % this.length; out.d = -dx * tz + dz * tx; out.tx = tx; out.tz = tz; return out;
   }
   at(s: number, d: number): { x: number; z: number; h: number } {
     const f = (((s % this.length) + this.length) % this.length) / this.step, i = Math.floor(f) % this.n, j = (i + 1) % this.n, t = f - Math.floor(f);
@@ -54,6 +54,7 @@ const KNEE = 31;          // m/s: below it the tyres limit the pull, above it en
 const ASSIST = 0.5;            // share of the road's own curve the car follows by itself: never enough to take a bend flat out
 const BITE = 0.72;             // share of a spec's brake figure the tyres deliver: 100-0 in about 32 m
 const CIRCLE = 0.98, AXLE = 1.25; // a car is two circles, front and rear: long shape, cheap test
+const ENDS = [-AXLE, AXLE], SPINE = [-AXLE, 0, AXLE];
 /** Fastest turn the car will take on at this speed, rad/s. */
 export const turnLimit = (v: number, spec: Spec): number => Math.min(Math.abs(v) * 0.11, (spec.grip * (1 + 0.1 * (v / spec.top) ** 2)) / Math.max(Math.abs(v), 6));
 
@@ -70,7 +71,8 @@ export class CarSim {
   place(t: Track, s: number, d: number): void { const p = t.at(s, d); Object.assign(this, { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, yaw: 0, turn: 0, idx: -1, lap: 0 }); this.locate(t); this.last = this.s; }
   /** Metres since the start line of lap one; negative on the grid. */
   progress(t: Track): number { return this.lap * t.length + this.s; }
-  private locate(t: Track): Near { const n = t.near(this.x, this.z, this.idx); this.idx = n.i; this.s = n.s; this.d = n.d; return n; }
+  private readonly found: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
+  private locate(t: Track): Near { const n = t.near(this.x, this.z, this.idx, this.found); this.idx = n.i; this.s = n.s; this.d = n.d; return n; }
 
   step(dt: number, t: Track, inp: Input): void {
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
@@ -170,7 +172,7 @@ export class CarSim {
   walls(t: Track, dt = 0): void {
     const n = this.locate(t), fx = -Math.sin(this.h), fz = -Math.cos(this.h), across = fz * n.tx - fx * n.tz; // metres of d per metre of nose
     let over = -0.08, sg = 0; // within a few centimetres still counts: the nose keeps turning away
-    for (const p of [-AXLE, 0, AXLE]) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
+    for (const p of SPINE) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
     if (!sg) return;
     const nx = -n.tz * sg, nz = n.tx * sg, deep = Math.max(0, over); this.x -= nx * deep; this.z -= nz * deep; this.d -= deep * sg;
     const out = this.vx * nx + this.vz * nz; let ax = this.vx - nx * out, az = this.vz - nz * out; const along = Math.hypot(ax, az);
@@ -274,9 +276,10 @@ export class Race {
       const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
       if (i < 3) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1));
     });
-    this.player = this.cars[3]; this.rank();
+    this.player = this.cars[3]; this.order = [...this.cars]; this.rank();
   }
-  private rank(): void { this.order = [...this.cars].sort((a, b) => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.progress(this.track) - a.progress(this.track))); }
+  private rank(): void { this.order.sort(this.ahead); } // in place: this runs 120 times a second
+  private readonly ahead = (a: CarSim, b: CarSim): number => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.progress(this.track) - a.progress(this.track));
   position(): number { return this.order.indexOf(this.player) + 1; }
   step(dt: number, inp: Input): void {
     this.clock += dt; if (this.phase === 'grid') { if (this.clock < 0) return; this.phase = 'race'; }
@@ -301,7 +304,7 @@ export class Race {
     for (let i = 0; i < this.cars.length; i++) for (let j = i + 1; j < this.cars.length; j++) {
       const a = this.cars[i], b = this.cars[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9) continue;
       const wa = b.mass / (a.mass + b.mass), wb = 1 - wa; // the lighter car gives more ground
-      for (const p of [-AXLE, AXLE]) for (const q of [-AXLE, AXLE]) {
+      for (const p of ENDS) for (const q of ENDS) {
         const dx = b.x - Math.sin(b.h) * q - a.x + Math.sin(a.h) * p, dz = b.z - Math.cos(b.h) * q - a.z + Math.cos(a.h) * p, d = Math.hypot(dx, dz) || 1e-3; if (d >= 2 * CIRCLE) continue;
         const nx = dx / d, nz = dz / d, push = 2 * CIRCLE - d; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb;
         const rel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (rel <= 0) continue;

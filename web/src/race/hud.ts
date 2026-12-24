@@ -11,12 +11,13 @@ $('#again').textContent = T.again; $('#back').textContent = T.garage; $('#lapnam
 const map = $<HTMLCanvasElement>('#map'), mc = map.getContext('2d')!, ARC = 2 * Math.PI * 52 * 0.75;
 const fmt = (t: number): string => { const m = Math.max(0, t), cs = Math.round(m * 100); return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0')}`; };
 /** Write only what changed: the HUD runs every frame. */
-const put = (id: string, s: string): void => { const e = $(id); if (e.textContent !== s) e.textContent = s; };
-const flag = (id: string, c: string, on: boolean): void => { $(id).classList.toggle(c, on); };
+const found = new Map<string, HTMLElement>(), el = <T extends Element = HTMLElement>(id: string): T => { let e = found.get(id); if (!e) found.set(id, (e = $(id))); return e as unknown as T; };
+const put = (id: string, s: string): void => { const e = el(id); if (e.textContent !== s) e.textContent = s; };
+const flag = (id: string, c: string, on: boolean): void => { el(id).classList.toggle(c, on); };
 /** Restart a CSS animation. */
 const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
-const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 4, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0,
+const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 4, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
   drift: 0, grace: 0, time: 0, gain: 0, nitro: 0, total: 0, bank: 0, board: 0 });
 let S = fresh();
 export const resetHud = (): void => { S = fresh(); for (const id of ['#call', '#drift', '#warn', '#draft', '#lapinfo']) $(id).className = ''; $('#table').textContent = ''; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); };
@@ -75,8 +76,11 @@ const results = (race: Race): void => {
 export const hud = (race: Race, sound: Sound, dt: number): void => {
   const c = race.player, rev = c.rev, grid = race.phase === 'grid';
   put('#kmh', String(Math.round(c.speed * 3.6))); put('#pos', String(race.position())); put('#lap', `${Math.min(LAPS, Math.max(1, c.lap + 1))}/${LAPS}`); put('#time', fmt(c.done || race.clock)); put('#gear', grid ? 'N' : String(c.gear)); flag('#gear', 'shift', !grid && c.shift < 0.22);
-  const dial = $<SVGCircleElement>('#rev'); dial.style.strokeDashoffset = String(ARC * (1 - rev)); dial.style.stroke = rev > 0.9 ? '#ff4a3a' : '#fff';
-  $('#fill').style.transform = `scaleX(${c.nitro.toFixed(3)})`; flag('#nitro', 'ready', c.nitro > 0.25); flag('#bar', 'boost', c.boosting); flag('#bar', 'low', c.nitro < 0.12);
+  // the dial and the bar move in steps too small to see, so the page is only touched when they do
+  const turn = Math.round(rev * 200), fill = Math.round(c.nitro * 400);
+  if (turn !== S.turn) { S.turn = turn; const dial = el<SVGCircleElement>('#rev'); dial.style.strokeDashoffset = String(ARC * (1 - turn / 200)); dial.style.stroke = turn > 180 ? '#ff4a3a' : '#fff'; }
+  if (fill !== S.fill) { S.fill = fill; el('#fill').style.transform = `scaleX(${fill / 400})`; }
+  flag('#nitro', 'ready', c.nitro > 0.25); flag('#bar', 'boost', c.boosting); flag('#bar', 'low', c.nitro < 0.12);
   const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); play(e, 'pop'); sound.shot('countdown_beep', 0.7); }
   if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
   if (S.call > 0) S.call -= dt;
