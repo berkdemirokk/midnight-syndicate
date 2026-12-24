@@ -46,6 +46,10 @@ for (const size of sizes) {
   await tap('#start'); await look('12_races_after'); await tap('#r-list .ev'); await wait('window.__race?.clock>1'); const a = await p.evaluate('window.__race');
   await p.evaluate(() => document.querySelector('#left').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); if (!phone) await p.keyboard.down('ArrowUp'), await p.keyboard.down('ArrowLeft');
   await wait(t => window.__race.clock > t, a.clock + 0.8); const z = await p.evaluate('window.__race'); ok(z.kmh > a.kmh && z.d < a.d - 0.1, `steering and throttle: ${a.kmh}/${a.d} -> ${z.kmh}/${z.d}`);
+  // Pause freezes the clock; going on, starting over and leaving all work
+  await p.evaluate(() => document.querySelector('#left').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))); await tap('#pause'); const t0 = await p.evaluate('window.__race.clock'); await look('13_pause'); ok((await p.evaluate('window.__race.clock')) === t0, 'pause stops the race');
+  await tap('#p-go'); await wait(t => window.__race.clock > t + 0.3, t0); await tap('#pause'); await tap('#p-again'); await wait('document.body.dataset.mode === "race" && window.__race.clock < 0'); await wait('window.__race.clock > 0.5');
+  await look('14_race'); await tap('#mute'); ok(await p.evaluate(() => document.querySelector('#mute').classList.contains('off')), 'mute'); await tap('#mute'); await tap('#pause'); await tap('#p-quit'); await wait(() => document.body.dataset.mode === 'garage');
   // Damaged and newer saves start cleanly and are kept aside
   await p.evaluate(() => localStorage.setItem('se.save', '{"v":2,"money":7}')); await open('menu'); ok((await p.textContent('#w-money')) === '₺6.000' && (await p.evaluate(() => localStorage.getItem('se.save.bad'))) === '{"v":2,"money":7}', 'unreadable save is kept aside');
   await c.close(); console.log(size, 'done');

@@ -10,6 +10,6 @@ for (const e of EVENTS) {
   });
   const mid = [...places].sort()[2], open = isOpen(s, e); console.log(e.id, open ? '' : 'LOCKED', 'places', places.join(''), 'car', s.car, rating(spec(s)), 'money', s.money);
   settle(s, e, mid, 90, 3);
-  const next = (Object.keys(PRICE) as CarId[]).filter(c => !s.cars[c] && PRICE[c] * 1.15 < s.money).sort((a, b) => rating(FLEET[b].spec) - rating(FLEET[a].spec))[0]; if (next && rating(FLEET[next].spec) > rating(spec(s)) - 12) buyCar(s, next);
+  const next = (Object.keys(PRICE) as CarId[]).filter(c => !s.cars[c] && PRICE[c] * 1.15 < s.money).sort((a, b) => rating(FLEET[b].spec) - rating(FLEET[a].spec))[0]; if (next && rating(FLEET[next].spec) > rating(spec(s)) - 25) buyCar(s, next);
   for (let i = 0; i < 2; i++) { const p = [...PARTS].sort((a, b) => s.cars[s.car]!.tune[a] - s.cars[s.car]!.tune[b])[0]; if (partPrice(s.car, s.cars[s.car]!.tune[p]) < s.money * 0.4) buyPart(s, p); }
 }

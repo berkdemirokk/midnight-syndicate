@@ -8,7 +8,7 @@ import { rivalSpec, spec, wallCounter, type RaceEvent } from './career';
 import { FLEET, READY } from './car/fleet';
 import { $, fit, fx, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
-import { read } from './input';
+import { read, release } from './input';
 import { hud, resetHud } from './race/hud';
 import { Race, Rival } from './race/sim';
 import { RaceView, type Entrant } from './race/view';
@@ -31,7 +31,12 @@ const startRace = async (e?: RaceEvent): Promise<void> => {
   view.settle(race); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
 };
 const ui = new Screens(garage, sound, e => void startRace(e), () => void showGarage());
-$('#again').onclick = () => void startRace(event); $('#back').onclick = () => void showGarage(); $('#mute').onclick = () => ui.toggleSound();
+// Pausing freezes the race on its last picture. Closing the menu any other way than by a button goes on racing.
+const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || menu.open || race!.phase === 'finish') return; release(); sound.play(false); menu.returnValue = ''; menu.showModal(); };
+$('#pause').onclick = pause; addEventListener('keydown', e => { if (e.code === 'Escape' && !menu.open) { e.preventDefault(); pause(); } });
+for (const [id, to] of [['#p-go', 'go'], ['#p-again', 'again'], ['#p-quit', 'quit']]) $(id).onclick = () => menu.close(to);
+menu.onclose = () => { last = performance.now(); if (menu.returnValue === 'again') void startRace(event); else if (menu.returnValue === 'quit') void showGarage(); else sound.play(true); };
+$('#mute').onclick = () => ui.toggleSound();
 addEventListener('resize', () => requestAnimationFrame(() => { if (mode === 'garage') ui.frameCar(); }));
 
 let last = performance.now(), slow = 0, frames = 0, tick = 0;
@@ -39,21 +44,19 @@ const raceFrame = (dt: number): void => {
   const R = race!, me = R.player; acc = Math.min(acc + dt, 0.1); const inp = test ? auto!.drive(R.track, R.cars, me, R.clock) : read(); if (test && q.has('boost')) inp.nitro = true;
   const hit0 = me.hit; while (acc >= 1 / 120) { step(1 / 120, inp); acc -= 1 / 120; } if (me.hit > hit0 + 0.12) { sound.shot('impact_light', Math.min(1, me.hit + 0.2)); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(20); }
   view!.frame(R, dt); sound.race(R, inp.throttle); hud(R, sound, dt);
-  if (!event) return;
-  // The HUD counts two laps; a career event may have three.
-  const lap = `${Math.min(R.laps, Math.max(1, me.lap + 1))}/${R.laps}`; if ($('#lap').textContent !== lap) $('#lap').textContent = lap;
-  if (!paid && R.phase === 'finish') { paid = true; ui.finish(event, R.result, me.done, walls.hits); }
+  if (event && !paid && R.phase === 'finish') { paid = true; ui.finish(event, R.result, me.done, walls.hits); }
 };
 const frame = (now: number): void => {
   requestAnimationFrame(frame); const music = sound.bus.music; if (music) music.gain.value = settings.music ? 0.42 : 0; // 0.42: its level in audio.ts
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (menu.open) return;
   if (mode === 'race') raceFrame(test ? 1 / 30 : dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
   r.info.reset(); if (mode === 'race') view!.drawMirror(); fx.render(dt);
   Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
   // Hold the frame rate: after a second below 50 fps the picture is drawn at a lower resolution
   if (!test && mode === 'race' && !q.has('scale')) { slow = slow * 0.97 + dt * 0.03; if (++tick > 90 && slow > 0.02 && screen.scale > 0.75) { screen.scale = Math.max(0.75, screen.scale * 0.85); fit(); tick = 0; } }
 };
-document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) sound.play(false); else if (mode === 'race') sound.play(true); });
+document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.play(false); pause(); } else if (mode === 'race' && !menu.open) sound.play(true); });
 document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches || q.has('touch'));
 const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick]) garage.car = pick;
 // ?auto drives by itself and goes straight to a race, unless &menu keeps it in the garage (tools/flow.mjs)

@@ -9,10 +9,10 @@
 html,body{height:100%;overflow:hidden;background:#07080c;color:#fff;font:500 17px/1.4 "Saira Condensed","Arial Narrow",sans-serif;touch-action:none;overscroll-behavior:none}
 #view,#view canvas{position:fixed;inset:0;display:block}
 .ui{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px #000a}
-#race{inset:var(--st) var(--sr) var(--sb) var(--sl)}#done>div,#load{padding:0 calc(16px + var(--sr)) 0 calc(16px + var(--sl))}
+#race{inset:var(--st) var(--sr) var(--sb) var(--sl)}#load{padding:0 calc(16px + var(--sr)) 0 calc(16px + var(--sl))}
 button{pointer-events:auto;font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-[data-mode=garage] #garage,[data-mode=race] #race,[data-mode=done] #done,[data-mode=load] #loading{display:block}
+[data-mode=garage] #garage,[data-mode=race] #race,[data-mode=load] #loading{display:block}
 .main{background:#e11d26;font-weight:800;font-size:23px;padding:13px 34px;border-radius:4px;min-height:52px}.main:hover{background:#f5333b}
 /* Garage */
 #garage{--gold:#e8c07a;--serif:"Didot","Bodoni 72","Hoefler Text","Bitstream Charter","Noto Serif",Georgia,serif;--pad:max(26px,var(--sl));color:#f3ede2;background:linear-gradient(90deg,#050506b3 0,#05050600 22%,#05050600 73%,#050506cc 83%,#050506f0 100%),linear-gradient(0deg,#050506f2 0,#050506b3 13%,#05050600 25%,#05050600 84%,#05050699 100%)}
@@ -39,12 +39,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #g-maker{font-size:14px}#garage h1{font-size:29px}#g-kind{font-size:14px}#g-stats{margin:7px 0 2px;gap:3px}#g-stats div{font-size:14px;line-height:1.2}#g-stats i{height:3px;margin-top:2px}#paints{margin-bottom:4px}#paints button::before{width:23px;height:23px}#garage .main{min-height:46px;padding:7px 20px;font-size:19px}#g-bottom{bottom:max(8px,var(--sb));gap:12px;right:calc(266px + max(28px,var(--sr)))}#g-fleet{display:none}#strip{padding:6px 16px}.card{width:158px;height:72px}.card span{left:15px;bottom:5px;font-size:15px}.card em{right:18px;bottom:4px;font-size:19px}}
 @media(orientation:portrait){#garage{--pad:20px;background:linear-gradient(0deg,#050506f5 0,#050506e6 40%,#05050600 61%,#05050600 82%,#050506b3 100%)}#garage header{top:max(16px,var(--st));right:var(--pad);justify-content:space-between}#g-logo{font-size:29px}#g-place{font-size:14px;border:0}#g-car{top:auto;bottom:calc(166px + max(6px,var(--sb)));left:var(--pad);right:var(--pad);width:auto}#garage h1{font-size:38px}#g-stats{margin:12px 0 8px;gap:7px}#g-stats div{font-size:16px;line-height:1.25}#g-stats i{height:4px;margin-top:3px}#paints{margin-bottom:8px}#g-bottom{left:0;right:0;bottom:max(6px,var(--sb));flex-wrap:wrap;gap:0}#g-fleet{display:none}#strip{flex:1 0 100%;padding:6px 26px}.card{width:178px;height:84px}}
 #loading{background:#07080cc0}#load{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:26px}
-#done{background:linear-gradient(270deg,#05060af2 0,#05060ad0 36%,#05060a00 68%)}#done>div{position:absolute;right:max(24px,4vw);top:50%;transform:translateY(-50%);width:min(400px,48vw);text-align:center;animation:rise .5s ease-out}@keyframes rise{from{opacity:0;margin-top:24px}}
-#done h2{font-size:clamp(36px,6.5vw,62px);font-weight:800;line-height:1}#done.won h2{color:#ffd27a}#table{list-style:none;padding:0;margin:12px 0 6px;font-variant-numeric:tabular-nums}#table li{display:grid;grid-template-columns:26px 1fr 80px 74px;gap:8px;align-items:center;padding:3px 10px;font-size:20px;text-align:left;border-bottom:1px solid #ffffff1f}#table li.me{background:#e11d2659;font-weight:700}#table i{font-style:normal;font-weight:800;color:#d6d8de}#table b{font-weight:600;text-align:right}#table em{font-style:normal;text-align:right;color:#c9ccd3}
-#rtime{font-size:17px;color:#d6d8de;white-space:pre-wrap;margin:0 0 12px}#back{padding:13px 24px;font-size:20px;min-height:52px}
+@keyframes rise{from{opacity:0;margin-top:24px}}
+
+
 #top{position:absolute;left:22px;top:16px;display:flex;gap:22px;align-items:flex-end;isolation:isolate}#top::before{content:"";position:absolute;z-index:-1;inset:-30px -44px -22px -44px;background:radial-gradient(closest-side,#05060ad0 55%,#05060a00)}#pos{font-size:62px;font-weight:800;line-height:.86}#pos::after{content:"/4";font-size:26px;color:#d6d8de}
 #top small{display:block;font-size:15px;color:#d6d8de;line-height:1.1}#top b{font-size:25px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-#map{position:absolute;right:20px;top:62px;width:70px;height:130px}#mute{position:absolute;right:16px;top:12px;width:44px;height:44px}#mute.off{opacity:.4}
+#map{position:absolute;right:20px;top:62px;width:70px;height:130px}#mute{position:absolute;right:16px;top:12px;width:44px;height:44px}#mute.off{opacity:.4}#pause{position:absolute;right:62px;top:12px;width:44px;height:44px}
 #gauge{position:absolute;right:22px;bottom:18px;width:148px;height:148px}#gauge svg{width:100%;height:100%;transform:rotate(135deg)}#gauge div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 #kmh{font-size:54px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}#gauge small{font-size:14px;color:#d6d8de}
 #bar{position:absolute;left:50%;bottom:22px;width:min(34vw,300px);height:13px;transform:translateX(-50%) skewX(-18deg);background:#05070dcc;border:1px solid #ffffff59;border-radius:2px;overflow:hidden}#fill{height:100%;background:linear-gradient(90deg,#1d6fe0,#63bcff 70%,#c8ecff);transform-origin:left}#bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#05070d calc(25% - 2px) 25%)}
@@ -64,9 +64,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .touch #gauge{top:58px;bottom:auto;right:14px;width:100px;height:100px}.touch #kmh{font-size:36px}.touch #gauge small{font-size:12px;line-height:1}.touch #gear{font-size:16px}.touch #map{top:8px;right:124px;width:56px;height:104px}
 @media(orientation:landscape){.touch #bar,.touch #barname{width:min(34vw,300px,100% - 440px)}}@media(max-width:700px) and (orientation:landscape){.touch #call{top:23%}.touch #drift{top:36%}}
 @media(orientation:portrait){.touch #left,.touch #right{width:78px;height:78px}.touch #left{left:14px}.touch #right{left:100px}.touch #brake{width:84px;height:84px;right:12px}.touch #nitro{width:72px;height:72px;right:104px}.touch #bar{bottom:122px;left:32%;width:50vw}.touch #barname{bottom:137px;left:32%;width:50vw}.touch #map{top:170px;right:36px}#call{top:21%}#drift{top:30%}}
-@media(orientation:portrait){#draft{top:17%}#done{background:linear-gradient(0deg,#05060af2 0,#05060ad6 44%,#05060a00 68%)}#done>div{left:16px;right:16px;width:auto;top:auto;bottom:max(20px,env(safe-area-inset-bottom));transform:none}}
-@media(max-height:430px) and (orientation:landscape){#lapinfo{top:80px}#count{font-size:110px}#table li{font-size:18px;padding:1px 10px}#done h2{font-size:40px}#call{top:13%}#drift{top:28%}}
-@media(prefers-reduced-motion:reduce){#count.pop{animation-timing-function:steps(1)}#call.show,#drift.out,#pos.up,#pos.down,#gear.shift{animation-timing-function:steps(1)}#done>div,#warn.show{animation:none}}
+@media(orientation:portrait){#draft{top:17%}}
+@media(max-height:430px) and (orientation:landscape){#lapinfo{top:80px}#count{font-size:110px}#call{top:13%}#drift{top:28%}}
+@media(prefers-reduced-motion:reduce){#count.pop{animation-timing-function:steps(1)}#call.show,#drift.out,#pos.up,#pos.down,#gear.shift{animation-timing-function:steps(1)}#warn.show{animation:none}}
 </style></head>
 <body data-mode="load">
 <div id="view"></div>
@@ -81,10 +81,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <dialog id="d-settings"><h2></h2><div id="set-rows"></div><details id="credits"><summary></summary><p>“Double Ended Ferry”, “Man in Flannel Shirt”, “Man in Hoodie”, “Man in Shorts and Cap”, “Man with Backpack”, “Woman in Denim Jacket”, “Woman in Puffer Jacket”, “Woman in Summer Dress”, “Woman in Tracksuit”, <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Walk and sitting clips by Quaternius, CC0. Music “Pure Raceway” by MintoDog, CC0. Asphalt 02 by Rob Tuytel, Poly Haven, CC0. Saira Condensed, SIL OFL 1.1. three.js, MIT.</p></details><button class="line" id="set-reset"></button><button class="main" id="set-close"></button></dialog>
 <dialog id="d-ask"><p id="ask-text"></p><p id="ask-sub"></p><div><button class="line" id="ask-no"></button><button class="main" id="ask-yes"></button></div></dialog>
 <dialog id="d-how"><h2></h2><p id="how-drive"></p><p id="how-drift"></p><button class="main" id="how-go"></button></dialog>
+<dialog id="d-pause"><h2></h2><button class="main" id="p-go"></button><button class="line" id="p-again"></button><button class="line" id="p-quit"></button></dialog>
 <button id="unlock" hidden><span id="u-text"></span><b id="u-name" lang="en"></b><small id="u-tap"></small></button>
 <div class="ui" id="race">
   <div id="top"><div id="pos">4</div><div><small id="lapname">Tur</small><b id="lap">1/2</b></div><b id="time">0:00.00</b></div>
-  <button id="mute" aria-label="Ses"><svg viewBox="0 0 24 24" width="26" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  <button id="pause"><svg viewBox="0 0 24 24" width="26" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M8 5v14M16 5v14"/></svg></button><button id="mute" aria-label="Ses"><svg viewBox="0 0 24 24" width="26" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
   <div id="lapinfo"><p><small id="lastname">Son tur</small><b id="last">–</b></p><p><small id="bestname">En iyi</small><b id="best">–</b></p></div>
   <canvas id="map" width="140" height="260"></canvas><div id="count"></div><div id="bar"><div id="fill"></div></div><small id="barname">Nitro</small>
   <div id="call" role="status"><b id="calltitle"></b><span id="callsub"></span></div><div id="drift"><small id="dname"></small><p><b id="dscore"></b><i id="dmult"></i></p><em id="dgain"></em></div><div id="draft"></div><div id="warn" role="alert"></div>
@@ -92,6 +93,5 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <button class="pad" id="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="pad" id="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
   <button class="pad" id="nitro" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg></button><button class="pad" id="brake" aria-label="Fren"><svg viewBox="0 0 24 24"><circle cx="11" cy="12" r="8"/><circle cx="11" cy="12" r="2.5"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><small id="brakename">Fren</small></button>
 </div>
-<div class="ui" id="done"><div><h2 id="result"></h2><ol id="table"></ol><p id="rtime"></p><button class="main" id="again">Tekrar yarış</button><button id="back">Garaj</button></div></div>
 <script type="module" src="/src/main.ts"></script>
 </body></html>

@@ -31,8 +31,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 .ev:not([aria-disabled=true]):hover{background:#e8c07a14}.ev[aria-disabled=true]{cursor:default;opacity:.62}.ev.next{background:linear-gradient(90deg,#e8c07a26,#e8c07a08);box-shadow:inset 2px 0 var(--gold)}
 .ev u{text-decoration:none;color:var(--ivory)}
 
-/* After the race: stands over the HUD's own result panel */
-body.career #done{display:none}
+/* After the race */
 body.career[data-mode=done] #s-result{display:block}
 #s-result{background:linear-gradient(270deg,#070605f7 0,#070605e0 40%,#07060500 70%);color:var(--ivory)}
 #s-result>div{position:absolute;right:max(28px,var(--sr));top:max(14px,var(--st));bottom:max(14px,var(--sb));width:min(420px,46vw);display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px;animation:rise .5s ease-out;font-variant-numeric:tabular-nums}
@@ -47,7 +46,7 @@ dialog::backdrop{background:#030303c4}
 dialog h2{font:400 26px/1.2 var(--serif);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}dialog button{touch-action:pan-y}
 #set-rows>div{display:flex;align-items:center;justify-content:space-between;min-height:50px;border-bottom:1px solid #ffffff1a;font-size:19px}#set-rows .seg{display:flex;gap:6px}#set-rows .line{min-width:74px}#set-rows .line[aria-pressed=true]{background:#e8c07a;color:#1c1409;text-shadow:none}
 #credits summary{cursor:pointer;min-height:44px;padding-top:11px;list-style:none;color:var(--mute)}#credits p{font-size:15px;line-height:1.35;text-align:left;margin-bottom:10px;-webkit-user-select:text;user-select:text}#credits a{color:var(--gold)}
-#set-reset{width:100%;margin:6px 0;border-color:#ff8a7a80;color:#ffb3a8}#set-close,#how-go{width:100%}
+#set-reset{width:100%;margin:6px 0;border-color:#ff8a7a80;color:#ffb3a8}#set-close,#how-go,#d-pause button{width:100%}#d-pause .line{margin-top:8px}
 #ask-text{font:400 22px/1.35 var(--serif)}#ask-sub{color:var(--mute);margin:6px 0 14px;font-variant-numeric:tabular-nums}#d-ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #d-how p{font-size:19px;line-height:1.4;margin-bottom:10px}
 #unlock{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:max(12vh,var(--sb));background:linear-gradient(0deg,#050403f0,#05040300 55%);color:var(--ivory);pointer-events:auto;animation:fade .4s ease-out}
