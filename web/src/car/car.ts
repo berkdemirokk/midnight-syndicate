@@ -1,0 +1,93 @@
+import * as THREE from 'three';
+import { WHEELS, DIM, type Mat, type Quality } from './build';
+import { loadModel, type Model } from './model';
+
+const canvasTex = (wd: number, ht: number, draw: (c: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture => {
+  const cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; draw(cv.getContext('2d')!);
+  const t = new THREE.CanvasTexture(cv); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+};
+const hexTex = (): THREE.CanvasTexture => {
+  const t = canvasTex(128, 74, c => {
+    c.fillStyle = '#020202'; c.fillRect(0, 0, 128, 74); c.strokeStyle = '#3c3e42'; c.lineWidth = 5;
+    const cell = (x: number, y: number): void => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; c.lineTo(x + 42.7 * Math.cos(a), y + 42.7 * Math.sin(a) * 1.0); } c.closePath(); c.stroke(); };
+    for (const [x, y] of [[0, 0], [128, 0], [0, 74], [128, 74], [64, 37]]) cell(x, y);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 0.062, 1 / 0.036); return t;
+};
+const discTex = (): THREE.CanvasTexture => canvasTex(512, 64, c => { // lathe UV: x runs around the disc, y across it
+  c.fillStyle = '#8b8e93'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#101113';
+  for (let i = 0; i < 24; i++) for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(i * 21.33 + 4 + k * 5.5, 25 + k * 4.4, 1.7, 1.1, 0, 0, 7); c.fill(); }
+});
+const plateTex = (): THREE.CanvasTexture => canvasTex(512, 112, c => {
+  c.fillStyle = '#f2f3ef'; c.fillRect(0, 0, 512, 112); c.fillStyle = '#1238a0'; c.fillRect(0, 0, 44, 112);
+  c.strokeStyle = '#111'; c.lineWidth = 5; c.strokeRect(3, 3, 506, 106); c.fillStyle = '#fff'; c.font = '700 26px sans-serif'; c.fillText('TR', 5, 98);
+  c.fillStyle = '#0a0a0a'; c.font = '700 88px "Arial Narrow", Arial, sans-serif'; c.textAlign = 'center'; c.fillText('34 KGR 01', 280, 88, 430);
+});
+
+export interface CarOptions { paint: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; quality?: Quality; }
+export const loadCar = (q: Quality): Promise<Model> => loadModel(`cars/kagero_${q}.bin`);
+let fixed: Record<Exclude<Mat, 'paint'>, THREE.Material> & { tyre: THREE.Material; disc: THREE.Material; caliper: THREE.Material } | undefined;
+/** A lamp or headlight point mirrored in clearcoat is thousands of times brighter than the paint and blooms into a ball; hold it to a small glint. */
+const soft = <M extends THREE.Material>(m: M): M => {
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5));
+  #ifdef USE_CLEARCOAT
+  clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9));
+  #endif`); };
+  return m;
+};
+const materials = () => fixed ??= {
+  gloss: soft(new THREE.MeshPhysicalMaterial({ color: 0x07080a, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide })),
+  trim: new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide }),
+  glass: soft(new THREE.MeshPhysicalMaterial({ color: 0x06080a, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.72, specularIntensity: 1, envMapIntensity: 1.3 })),
+  mesh: new THREE.MeshStandardMaterial({ color: 0xffffff, map: hexTex(), roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide }),
+  drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f1ff, emissiveIntensity: 3.2 }),
+  tail: new THREE.MeshBasicMaterial({ color: 0xe00a12, toneMapped: false }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xcfd2d6, roughness: 0.16, metalness: 1 }),
+  lens: soft(new THREE.MeshPhysicalMaterial({ color: 0xdfe8f4, roughness: 0.05, metalness: 0.1, emissive: 0xbcd2ff, emissiveIntensity: 0.5, clearcoat: 1 })),
+  line: new THREE.MeshBasicMaterial({ color: 0x020203 }),
+  cabin: new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.85, side: THREE.DoubleSide }),
+  plate: new THREE.MeshStandardMaterial({ map: plateTex(), roughness: 0.45 }),
+  tyre: new THREE.MeshStandardMaterial({ color: 0x0f1011, roughness: 0.86 }),
+  disc: new THREE.MeshStandardMaterial({ color: 0xffffff, map: discTex(), roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide }),
+  caliper: new THREE.MeshPhysicalMaterial({ color: 0xc10d0f, roughness: 0.3, clearcoat: 0.8 }),
+};
+
+export class Car extends THREE.Group {
+  readonly paint: THREE.MeshPhysicalMaterial;
+  readonly rimMat: THREE.MeshStandardMaterial;
+  readonly tailMat: THREE.MeshBasicMaterial;
+  readonly body = new THREE.Group();
+  private readonly spin: THREE.Object3D[] = [];
+  private readonly steer: THREE.Object3D[] = [];
+  constructor(g: Model, o: CarOptions) {
+    super();
+    const m = materials();
+    this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
+    this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? 0x8b8d92, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
+    soft(this.paint);
+    this.tailMat = (m.tail as THREE.MeshBasicMaterial).clone();
+    for (const [k, gm] of g.body as Map<Mat, THREE.BufferGeometry>) {
+      const mesh = new THREE.Mesh(gm, k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : m[k]);
+      mesh.name = k; mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
+    }
+    this.add(this.body);
+    for (const wd of WHEELS) {
+      const p = wd.front ? g.front : g.rear, hub = new THREE.Group(), roll = new THREE.Group();
+      hub.position.set(wd.x, DIM.wheelR, wd.z);
+      const face = new THREE.Group(); if (wd.x < 0) face.rotation.y = Math.PI;
+      const add = (parent: THREE.Object3D, ge: THREE.BufferGeometry, mt: THREE.Material): THREE.Mesh => { const h = new THREE.Mesh(ge, mt); h.castShadow = true; parent.add(h); return h; };
+      add(roll, p.tyre, m.tyre); add(roll, p.rim, this.rimMat); add(roll, p.disc, m.disc);
+      // Calipers sit behind the front axle and ahead of the rear one; the shape's arc opens towards -Z before turning.
+      const cal = add(face, p.caliper, m.caliper); const toRear = wd.front ? 1 : -1; cal.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
+      face.add(roll); hub.add(face); this.add(hub); this.spin.push(roll); if (wd.front) this.steer.push(hub);
+      roll.userData.dir = wd.x < 0 ? -1 : 1;
+    }
+  }
+  setWheels(rollAngle: number, steerAngle: number): void {
+    for (const r of this.spin) r.rotation.x = -rollAngle * (r.userData.dir as number);
+    for (const s of this.steer) s.rotation.y = steerAngle;
+  }
+  setBrake(on: boolean): void { this.tailMat.color.setHex(on ? 0xff4038 : 0xb8060e); }
+  triangles(): number { let n = 0; this.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3; }); return n; }
+}

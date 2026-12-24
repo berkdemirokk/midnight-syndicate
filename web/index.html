@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Street Empire: Boğaz Gecesi</title>
+<meta name="claude:search" content="Playable 3D street racing game in the browser. Pick a paint colour in the garage, then race three rivals for two laps along a wet night-time Bosphorus waterfront with drift and nitro. Touch and keyboard controls. Arcade racer, car game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:#07080c;color:#fff;font:500 17px/1.4 "Saira Condensed","Arial Narrow",sans-serif;touch-action:none;overscroll-behavior:none}
+#view,#view canvas{position:fixed;inset:0;display:block}
+.ui{position:fixed;inset:0;pointer-events:none;display:none;text-shadow:0 1px 3px #000a}
+button{pointer-events:auto;font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[data-mode=garage] #garage,[data-mode=race] #race,[data-mode=done] #done,[data-mode=load] #loading{display:block}
+.main{background:#e11d26;font-weight:800;font-size:23px;padding:13px 34px;border-radius:4px;min-height:52px}.main:hover{background:#f5333b}
+#garage header{position:absolute;left:28px;top:24px}#garage h1{font-size:clamp(32px,6vw,52px);font-weight:800;line-height:1}#garage p{color:#c9ccd3}
+#dock{position:absolute;left:28px;right:28px;bottom:24px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+#paints{display:flex;gap:8px}#paints button{width:46px;height:46px;border-radius:50%;background:var(--c);border:2px solid #fff5}#paints button[aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 0 3px #0008}
+#credits{pointer-events:auto;position:relative;margin-left:auto}#credits summary{cursor:pointer;list-style:none;padding:12px 8px;color:#d6d8de}#credits summary::-webkit-details-marker{display:none}#credits p{position:absolute;right:0;bottom:100%;width:min(330px,82vw);padding:14px 16px;background:#0b0d13f2;border-radius:4px;color:#e4e6eb;font-size:16px}#credits a{color:#9ccaff}
+#loading,#done{background:#07080cc0}#load,#done>div{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:26px}
+#done h2{font-size:clamp(42px,9vw,76px);font-weight:800;line-height:1}#rtime{font-size:28px;margin:6px 0 24px;font-variant-numeric:tabular-nums}#back{padding:13px 24px;font-size:20px;min-height:52px}
+#top{position:absolute;left:22px;top:16px;display:flex;gap:22px;align-items:flex-end}#pos{font-size:62px;font-weight:800;line-height:.86}#pos::after{content:"/4";font-size:26px;color:#d6d8de}
+#top small{display:block;font-size:15px;color:#d6d8de;line-height:1.1}#top b{font-size:25px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+#map{position:absolute;right:20px;top:62px;width:70px;height:130px}#mute{position:absolute;right:16px;top:12px;width:44px;height:44px}#mute.off{opacity:.4}
+#gauge{position:absolute;right:22px;bottom:18px;width:148px;height:148px}#gauge svg{width:100%;height:100%;transform:rotate(135deg)}#gauge div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#kmh{font-size:54px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}#gauge small{font-size:14px;color:#d6d8de}
+#bar{position:absolute;left:50%;bottom:24px;width:min(34vw,300px);height:10px;transform:translateX(-50%) skewX(-18deg);background:#0009;border-radius:2px;overflow:hidden}#fill{height:100%;background:#48a6ff;transform-origin:left}
+#count{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:clamp(90px,20vh,170px);font-weight:800;line-height:1;opacity:0}#count.pop{animation:pop .95s ease-out}@keyframes pop{0%{opacity:0;transform:scale(1.5)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+.pad{display:none;position:absolute;border-radius:50%;background:#0a0d1470;border:2px solid #ffffff66;place-items:center}.pad.on{background:#ffffff40}.pad svg{width:46%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.touch .pad{display:grid}#left,#right{width:86px;height:86px;bottom:26px}#left{left:22px}#right{left:124px}#brake{width:78px;height:78px;right:22px;bottom:22px}#nitro{width:78px;height:78px;right:112px;bottom:22px}#nitro.ready{border-color:#48a6ff;background:#1a5fae70}
+.touch #gauge{bottom:112px;right:24px;width:116px;height:116px}.touch #kmh{font-size:42px}
+@media(orientation:portrait){.touch #left,.touch #right{width:78px;height:78px}.touch #left{left:14px}.touch #right{left:100px}.touch #brake,.touch #nitro{width:74px;height:74px}.touch #brake{right:14px}.touch #nitro{right:96px}.touch #bar{bottom:122px;left:32%;width:50vw}#dock{flex-direction:column;align-items:stretch}#paints{justify-content:center}}
+@media(max-height:430px) and (orientation:landscape){.touch #map{top:58px;width:56px;height:104px}.touch #gauge{bottom:104px;right:100px;width:104px;height:104px}}
+@media(prefers-reduced-motion:reduce){#count.pop{animation-timing-function:steps(1)}}
+</style></head>
+<body data-mode="load">
+<div id="view"></div>
+<div class="ui" id="loading"><p id="load">Yükleniyor</p></div>
+<div class="ui" id="garage"><header><h1>Kairova Kagero</h1><p id="hint"></p></header><div id="dock"><div id="paints"></div><details id="credits"><summary>Yapımcılar</summary><p>“Double Ended Ferry”, <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Music “Pure Raceway” by MintoDog, CC0. Asphalt 02 by Rob Tuytel, Poly Haven, CC0. Saira Condensed, SIL OFL 1.1. three.js, MIT.</p></details><button class="main" id="start">Yarışa başla</button></div></div>
+<div class="ui" id="race">
+  <div id="top"><div id="pos">4</div><div><small id="lapname">Tur</small><b id="lap">1/2</b></div><b id="time">0:00.00</b></div>
+  <button id="mute" aria-label="Ses"><svg viewBox="0 0 24 24" width="26" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  <canvas id="map" width="140" height="260"></canvas><div id="count"></div><div id="bar"><div id="fill"></div></div>
+  <div id="gauge"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#070a1299" stroke="#ffffff33" stroke-width="6" stroke-dasharray="245.04 400"/><circle id="rev" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="245.04 400"/></svg><div><span id="kmh">0</span><small>km/h</small></div></div>
+  <button class="pad" id="left" aria-label="Sol"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button><button class="pad" id="right" aria-label="Sağ"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+  <button class="pad" id="nitro" aria-label="Nitro"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-7z"/></svg></button><button class="pad" id="brake" aria-label="Fren"><svg viewBox="0 0 24 24"><path d="M6 5h12M6 12h12M6 19h12"/></svg></button>
+</div>
+<div class="ui" id="done"><div><h2 id="result"></h2><p id="rtime"></p><button class="main" id="again">Tekrar yarış</button><button id="back">Garaj</button></div></div>
+<script type="module" src="/src/main.ts"></script>
+</body></html>

@@ -1,5 +1,12 @@
 # Progress
 
+## Session 2026-12-24 (cloud): Three.js slice in web/ (branch claude/lucid-einstein-zyecrc)
+- Owner asked for the game in Three.js with the cars rebuilt from scratch. First slice: Kairova Kagero modelled in code from its design sheet, garage, two-lap wet Bosphorus night race against three rivals, drift, nitro, touch and keyboard. See web/README.md and web/CREDITS.md. game/ was not changed.
+- Latest uploaded iOS version at this date: 1.1.0 (88), commit 8d67612b on codex/se-recovery-20, 861 commits ahead of main.
+- Rivals ran wide into the outer wall in left bends (fixed gain steering); they now use pure pursuit. Solo wall contacts 60 -> 0 at the same skill.
+- Evidence: tsc clean, 6/6 sim tests, browser flow check (Start tap, touch steering) and screenshots from a CPU renderer. No real GPU, iPhone or listening test. Race frame about 650-890k triangles and 160-310 draws, mirror included: over the phone budget until a device says otherwise.
+- Next: owner looks at the car and the race, measure on an iPhone, then the next cars (Aurelion and Lumessa have sheets).
+
 ## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
 - Row 2 (f8f0091f, 34480723): RaceScene.retry() waits for the old world's tree_exited plus one frame before _build_race(), so two worlds never live at once; a double tap is ignored; pause RESTART still works. Unused RaceScene.preloaded_track is released (in _load_track, on retry, on _exit_tree); LoadingScreen drops finished background loads when it leaves before the hand-over. RaceHUD._unbind skips freed emitters.
