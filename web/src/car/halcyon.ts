@@ -32,7 +32,7 @@ const g: Guides = {
   baseY: guide([[0.02, 0.615], [0.2, 0.698], [0.6, 0.772], [1.2, 0.842], [1.8, 0.902], [2.15, 0.937], [2.8, 0.958], [3.4, 0.978], [3.9, 0.965], [4.3, 0.915], [4.67, 0.82]]),
 };
 /** Two power domes along the bonnet. */
-const lift = (s: number, z: number): number => 0.038 * smooth(0.3, 0.9, s) * (1 - smooth(1.7, 2.15, s)) * Math.exp(-(((z - 0.27) / 0.085) ** 2));
+const lift = (s: number, z: number): number => 0.024 * smooth(0.25, 1.1, s) * (1 - smooth(1.5, 2.2, s)) * Math.exp(-(((z - 0.27) / 0.12) ** 2));
 /** Full hips: a long swell over the rear wheel, a lighter one in front. */
 const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }, i) => a + (i ? 0.024 : 0.012) * (1 - smooth(0.15, 0.85, Math.abs(s - c))) * (1 - smooth(0.68, 0.96, y)), 0);
 export const body: BodyDef = loft({
@@ -58,7 +58,7 @@ const dlo: P2[] = [...curve([[2.3, 0.962], [2.55, 1.095], [2.82, 1.19], [3.1, 1.
 const pillar = (sign: number) => (a: number, b: number): number => sign * (a + (b - 1.0) * 0.3 - 3.36) + 0.022;
 const windscreen = polygon(smoothLoop(across([[2.17, 0], [2.18, 0.3], [2.24, 0.53], [2.36, 0.64], [2.5, 0.6], [2.68, 0.555], [2.84, 0.505], [2.89, 0.4], [2.91, 0.2], [2.915, 0]], 'top'), 4));
 const backlight = polygon(smoothLoop(across([[3.34, 0], [3.35, 0.26], [3.4, 0.39], [3.54, 0.43], [3.78, 0.42], [3.97, 0.37], [4.01, 0.2], [4.02, 0]], 'top'), 4));
-const PIPE: P2 = [0.53, 0.305];
+const PIPE: P2 = [0.53, 0.33];
 const pipeAt = polygon(oval(PIPE, 0.105, 0.044, 3.4));
 
 export const regions: Region[] = ([
@@ -101,7 +101,7 @@ function extras(k: Kit): void {
   // Fifteen slats across the grille, set back inside it and bowed a little forward
   for (let i = -7; i <= 7; i++) {
     const z = i * 0.071, a = Math.abs(z), y0 = lipAt(BOT, a) + 0.004, y1 = lipAt(TOP, a) - 0.004;
-    put('chrome', tube([0, 0.5, 1].map((t): V3 => { const y = y0 + (y1 - y0) * t; return [proj.find('front', a, y, p => p[0] < 1).p[0] + 0.056 - 0.016 * Math.sin(Math.PI * t), y, z]; }), 0.004), false);
+    put('chrome', tube([0, 0.2, 0.4, 0.6, 0.8, 1].map((t): V3 => { const y = y0 + (y1 - y0) * t; return [proj.find('front', a, y, p => p[0] < 1).p[0] + 0.056 - 0.016 * Math.sin(Math.PI * t), y, z]; }), 0.004), false);
   }
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.86; return [proj.find('front', z, 0.175, p => p[0] < 0.8).p[0] - 0.022, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.91], [0.53, 0.86], [0.53, 0]], 'top', 0.13, 0.024, 0.003));
