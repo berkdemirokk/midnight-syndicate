@@ -5,7 +5,7 @@ import { preview } from 'vite';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 mkdirSync('shots', { recursive: true });
 const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), port = v.httpServer.address().port;
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
+const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
 await Promise.all(process.argv.slice(2).map(async a => {
   const [name, query, size = '960x540'] = a.split(':'), [width, height] = size.split('x').map(Number), p = await b.newPage({ viewport: { width, height } }), seen = new Set();
   const say = m => { const k = m.slice(0, 60); if (!seen.has(k)) { seen.add(k); bad++; console.log(name, m.slice(0, 700)); } };

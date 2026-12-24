@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const c = await b.newContext({ viewport: { width: 420, height: 200 }, hasTouch: true, isMobile: true }), p = await c.newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); p.on('requestfailed', q => console.log('failed', q.url())); p.on('response', r => { if (r.status() >= 400 && !r.url().includes('favicon')) { bad++; console.log(r.status(), r.url()); } });
 await p.goto(`http://localhost:${v.httpServer.address().port}/?scale=0.5`); await p.waitForFunction('window.__frames>1', null, { timeout: 40000 }); await p.tap('#start');
