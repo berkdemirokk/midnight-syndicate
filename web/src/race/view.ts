@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Car, loadCar } from '../car/car';
 import { FLEET, type CarId } from '../car/fleet';
-import { Q, bloom, cam, q, r, scene, shadow, test, tier } from '../ctx';
+import { Q, bloom, cam, q, r, scene, shadow, test, tier, touch } from '../ctx';
 import { demo } from './demo';
 import { fittings } from './fittings';
 import { Fx, fxCar, type FxCar } from './fx';
@@ -112,7 +112,7 @@ export class RaceView {
     pull(this.punch, 0, 42, 8.5, dt);
     if (me.hit > this.hit + 0.1 && !calm) this.shake = Math.max(this.shake, me.hit); this.hit = me.hit; this.shake *= Math.exp(-dt * 6 * k);
     // A rival between the lens and the car: rise over it
-    const yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : 5.9) - fast * 0.55 + this.lag + this.punch.x * 0.55;
+    const yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) - fast * 0.55 + this.lag + this.punch.x * 0.55;
     let need = 0; for (const c of R.cars) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
     const high = (tall ? 2.75 : 1.96) - fast * (calm ? 0.1 : 0.34) + this.lift * 1.15;
