@@ -10,7 +10,7 @@ const engines = args.filter(a => !a.startsWith('--')), OUT = 'shots/audio'; mkdi
 const git = p => execFileSync('git', ['show', `${old}:web/${p}`], { maxBuffer: 1 << 26 });
 if (old) writeFileSync(`${OUT}/old_audio.ts`, git('src/audio.ts').toString().replaceAll("'./race/sim'", "'../../src/race/sim'"));
 const v = await createServer({ server: { port: 0, hmr: false }, logLevel: 'error' }); await v.listen();
-const base = `http://localhost:${v.httpServer.address().port}/`, b = await chromium.launch();
+const base = `http://localhost:${v.httpServer.address().port}/`, b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
 const wav = (pcm, rate) => { const h = Buffer.alloc(44); h.write('RIFF'); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 4, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40); return Buffer.concat([h, pcm]); };
 
 async function render(engine, only) {
