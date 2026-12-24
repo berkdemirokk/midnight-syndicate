@@ -35,7 +35,7 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
   for (const a of ring) { const v = c([a[0] * 0.86, a[1] * 0.86], 1.4); glow.push({ p: new THREE.Vector3(...v), c: [1.6, 1, 0.5], size: 2.6 }); }
   // Ferries are double-ended: they go out and come back without turning
   const ferries = [[-120, 40, 0.4, 130], [-260, -240, 2.2, 210]].map(([x, z, r, reach]) => { const b = new Bag(lay), way = new THREE.Vector3(Math.sin(r) * reach, 0, Math.cos(r) * reach); bake(b, fg, spin(x, -1.7, z, r), (name, y, n, p) => { // lit saloon windows, not all alike; hull, rubbing strake, white decks that darken towards their roofs, black-topped funnel
-      if (/glass/.test(name)) { const h = Math.abs(Math.sin(Math.floor(p.z / 2.2) * 37.7 + Math.floor(y / 2.6) * 11.3)); return { c: h < 0.22 ? [0.05, 0.07, 0.1] : [1, 0.6, 0.27], glow: h < 0.22 ? 0.3 : 0.55 + h * 0.3 }; }
+      if (/glass/.test(name)) { const h = Math.abs(Math.sin(Math.floor(p.z / 2.2) * 37.7 + Math.floor(y / 2.6) * 11.3)); return { c: h < 0.22 ? [0.05, 0.07, 0.1] : [1, 0.6, 0.27], glow: h < 0.22 ? 0.3 : 0.4 + h * 0.25 }; }
       const c = y < 0.7 ? hex(0x6a1818) : y < 1.9 ? hex(0x14161a) : y > 8.6 ? hex(0x101114) : y > 7.6 ? hex(0x9a2a1c) : hex(0xd8d4c8), deck = ((y - 1.9) / 2.7) % 1;
       return { c, glow: y < 1.9 ? 0.12 : 0.035 + 0.1 * Math.max(0, deck) * Math.max(0, 1 - Math.abs(n.y)) + 0.12 * Math.max(0, -n.y) + 0.025 * Math.max(0, n.y) }; });
     for (let k = -20; k <= 20; k += 8) glow.push({ p: new THREE.Vector3(0, 9.6, k).applyMatrix4(spin(x, -1.7, z, r)), c: [1.4, 1, 0.6], size: 1.6, mv: [way.x, 0, way.z, -FERRY] }); return { b, at: new THREE.Vector3(), way }; });

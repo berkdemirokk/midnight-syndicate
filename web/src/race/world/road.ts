@@ -45,9 +45,14 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       .replace('#include <opaque_fragment>', `
       { vec3 V=cameraPosition-wP; float dist=length(V); V/=dist; float nv=max(V.y,0.),fr=.02+.98*pow(1.-nv,5.); vec2 uv=rUv.xy/rUv.w; outgoingLight=min(outgoingLight-reflectedLight.directSpecular*.85,vec3(1.2)); // the mirror image already carries the lights
         ${kind === 'sea' ? `
-        vec4 A=texture2D(nz,wP.xz*vec2(.019,.031)+uT*vec2(.006,.010)),B=texture2D(nz,wP.xz*vec2(.071,.103)-uT*vec2(.013,.009)); float w=(A.g-.5)+(B.g-.5)*.8+(B.b-.5)*.35; float am=mix(.11,.045,smoothstep(20.,400.,dist));
-        vec3 c=vec3(0.); for(int i=0;i<${TAPS};i++){ float o=(float(i)/${(TAPS - 1).toFixed(1)}-.35); c+=min(textureLod(rTex,uv+vec2(w*am*.25,w*am+o*am*1.1),1.5).rgb,vec3(5.)); } c/=${TAPS.toFixed(1)};
-        outgoingLight=vec3(.004,.008,.014)+c*(.10+.62*pow(1.-nv,4.))*(.62+w*1.7)*rOn;`
+        vec4 A=texture2D(nz,wP.xz*vec2(.019,.031)+uT*vec2(.006,.010)),B=texture2D(nz,wP.xz*vec2(.071,.103)-uT*vec2(.013,.009)),C=texture2D(nz,wP.xz*vec2(.23,.31)+uT*vec2(.028,-.019));
+        // A long swell rolls in under the chop: two crossing trains, bent by noise so no line is straight
+        float swell=sin(dot(wP.xz,vec2(.21,.07))+uT*.9+A.r*5.)*.6+sin(dot(wP.xz,vec2(.06,-.13))+uT*.6+A.b*4.)*.4, calm=smoothstep(60.,500.,dist);
+        float w=(A.g-.5)+(B.g-.5)*.8+(B.b-.5)*.35+(C.g-.5)*.45*(1.-calm)+swell*.22*(1.-calm); float am=mix(.11,.045,smoothstep(20.,400.,dist));
+        vec3 c=vec3(0.); for(int i=0;i<${TAPS};i++){ float o=(float(i)/${(TAPS - 1).toFixed(1)}-.35); c+=min(textureGrad(rTex,uv+vec2(w*am*.25,w*am+o*am*1.5),vec2(.004,0.),vec2(0.,.03)).rgb,vec3(5.)); } c/=${TAPS.toFixed(1)};
+        outgoingLight=vec3(.004,.008,.014)*(1.+swell*.5)+c*(.10+.66*pow(1.-nv,4.))*clamp(.62+w*2.3,0.,2.2)*rOn;
+        // The moon's broken path: only the facets that happen to tip its way shine
+        vec3 nn=normalize(vec3((B.g-.5)*.5+(C.g-.5)*.6+swell*.05,1.,(B.b-.5)*.5+(C.b-.5)*.6)); float gl=max(dot(reflect(-V,nn),vec3(-.565,.328,-.757)),0.); outgoingLight+=vec3(.55,.62,.75)*(pow(gl,220.)*.9+pow(gl,24.)*.025);`
         : `
         vec4 G=texture2D(nz,vK.xy*vec2(1.7,1.1)); vec2 j=(G.bg-.5)+(texture2D(nz,vK.xy*vec2(5.3,3.7)).bg-.5); float nearK=1./(1.+dist*.06);
         vec2 rip=texture2D(nz,vK.xy*.21+uT*vec2(.031,.022)).gb-texture2D(nz,vK.xy*.27-uT*vec2(.025,.034)).gb;

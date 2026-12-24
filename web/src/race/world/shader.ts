@@ -17,8 +17,8 @@ export const HAZE = `
   uniform sampler2D nz;
   vec3 dusk(vec3 v){ float y=max(v.y,0.); return mix(vec3(.018,.026,.062),vec3(.0030,.0052,.0165),pow(y,.42))+vec3(.105,.050,.022)*exp(-y*8.); }
   vec3 skyBase(vec3 v){ return dusk(v)+vec3(.012,.016,.026)*pow(max(dot(v,vec3(-.565,.328,-.757)),0.),5.); }
-  float hazeOf(float d){ return 1.-exp(-pow(d*.00135,1.2)); }
-  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8,hazeOf(d)); }`;
+  float hazeOf(float d){ return 1.-exp(-pow(d*.00175,1.2)); }
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.042,.022,.009)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
 /** Street lamps from track coordinates: x metres right of the centre line, y metres along the lap. */
 export const lampGLSL = (l: Layout): string => `
   const vec3 LAMP=vec3(${LAMP_RGB.map(f).join()});
