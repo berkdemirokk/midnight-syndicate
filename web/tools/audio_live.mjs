@@ -1,8 +1,7 @@
 // The real app with a live AudioContext: tap Start, mute, hide the tab, come back, return to the garage. Run after vite build.
-import { createRequire } from 'node:module';
 import { preview } from 'vite';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+import { launch } from './browser.mjs';
+const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch();
 const p = await (await b.newContext({ viewport: { width: 420, height: 200 }, hasTouch: true, isMobile: true })).newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); p.on('console', m => { if (/audio/i.test(m.text())) { bad++; console.log(m.text()); } });
 // Watch the context and the sources the game makes.

@@ -37,7 +37,7 @@ Order: city and unfinished rounds, remaining cars, career screens, districts and
 
 ## Running it
 In `web/`: `npm ci`, `npm run dev`; `npm test`; `npm run build`; `npx tsx tools/bake.ts <car>`; `node tools/shots.mjs --car=<id> side front`; `node tools/play.mjs "name:race&auto&test&skip=9:960x540"`; `node tools/flow.mjs 844x390`.
-The browser tools load Playwright from the cloud path `/opt/node22/lib/node_modules/` and force a CPU renderer (`--use-angle=swiftshader`). On the PC change both, so frames come from the real GPU and speed can be measured.
+The browser tools go through `tools/browser.mjs`: real graphics card on Windows, CPU renderer elsewhere (`SE_GPU=0` forces it). A lock file lets one tool use the card at a time, across worktrees.
 Design sheets: `assets_src/ai_generated/chatgpt/car_design/*.png` and `docs/art/OWNER_TARGET_GARAGE_2026-12-12.png`, both on `codex/se-recovery-20`.
 
 ## TestFlight, when the game is finished

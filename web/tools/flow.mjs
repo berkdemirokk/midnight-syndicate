@@ -1,8 +1,7 @@
 // Real-input check: tap Start in the garage, wait for GO, steer with a held touch button, confirm the car moves and turns.
-import { createRequire } from 'node:module';
 import { preview } from 'vite';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+import { launch } from './browser.mjs';
+const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch(['--autoplay-policy=no-user-gesture-required']);
 const [width, height] = (process.argv[2] ?? '667x375').split('x').map(Number); // smallest iPhone on iOS 16 by default
 const c = await b.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), p = await c.newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); p.on('requestfailed', q => console.log('failed', q.url())); p.on('response', r => { if (r.status() >= 400 && !r.url().includes('favicon')) { bad++; console.log(r.status(), r.url()); } });
