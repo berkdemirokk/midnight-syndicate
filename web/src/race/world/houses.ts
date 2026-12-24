@@ -1,7 +1,7 @@
 /** Terraced houses: photographic fronts cut into floors, bays pushed out, shop floor set back; every house differs in height, colour and lit rooms. */
 import * as THREE from 'three';
 import { tier } from '../../ctx';
-import { BLADE, BLADE_GLOW, CONCRETE, MENU, SHUTTER, SIDE, SIGN, STRIPE, TILES } from './atlas';
+import { BLADE, BLADE_GLOW, CONCRETE, MENU, PANE, SHUTTER, SIDE, SIGN, STRIPE, TILES } from './atlas';
 import { H, KERB, SEA_TO, WALK, hex, image, canvas, mul, seeded, type Bag, type Layout, type RGB } from './kit';
 import { HAZE, lampGLSL, noise, time } from './shader';
 
@@ -18,7 +18,7 @@ export const plan = (lay: Layout): House[] => {
   for (const side of [1, -1] as const) for (let s = 0, k = side > 0 ? 0 : 3; s < t.length - 4; k++) {
     if (side < 0 && !lay.houses(s, -1)) { s += 4; continue; }
     const off = side * (H + WALK), a = t.at(s, off); let e = s + 3, c = t.at(e, off); while (Math.hypot(c.x - a.x, c.z - a.z) < W && e < s + 16) { e += 0.1; c = t.at(e, off); }
-    const mid = (s + e) / 2, back = t.at(mid, off + side * 9), town = s > SEA_TO, extra = r(), tall = 0.94 + r() * 0.14, seed = r(), kind = (k * 3 + Math.floor(r() * 2)) % 8;
+    const mid = (s + e) / 2, back = t.at(mid, off + side * 9), town = s > SEA_TO, extra = r(), tall = 0.9 + r() * 0.22, seed = r(), kind = (k * 3 + Math.floor(r() * 2)) % 8;
     if (free(back.x, back.z)) out.push({ s: mid, side, kind, floors: town ? (extra < 0.3 ? 2 : extra < 0.75 ? 3 : 4) : extra < 0.55 ? 2 : 3, tall, seed, i: out.length, x: (a.x + c.x) / 2, z: (a.z + c.z) / 2, turn: Math.atan2(-(c.x - a.x), -(c.z - a.z)) - (side * Math.PI) / 2 });
     s = e;
   }
@@ -75,15 +75,17 @@ export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
 const PLASTER = [0xb09a80, 0xbdb39c, 0x9a7a72, 0x8e5a44, 0xa5a08c, 0xb3a48e, 0x8c988e, 0xa89a80].map(hex), STONE = hex(0xa89e8c), IRON = hex(0x23252a);
 /** Everything of a house that is not its photographic front. */
 export const shell = (b: Bag, h: House): void => {
-  const r = seeded(1 + h.i * 131), top = Fronts.height(h), g = KERB + GROUND * h.tall, c = PLASTER[h.kind], wall = { c: mul(c, 1.9), cell: SIDE }; for (let i = 0; i < 3; i++) r();
+  const r = seeded(1 + h.i * 131), top = Fronts.height(h), g = KERB + GROUND * h.tall, c = PLASTER[h.kind], wall = { c: [c[0] * 1.9, c[1] * 1.75, c[2] * 1.7] as RGB, cell: SIDE, glow: 0.17 }; // the street's glow reaches round the corner for (let i = 0; i < 3; i++) r();
   b.stand(h.x, h.z, h.turn, h.s, h.side * (H + WALK)); const w = W / 2;
   for (const [z0, z1, u0, u1] of [[-3, 0, 0.72, 1], [-DEPTH, -3, 0, 0.72]]) { b.quad([-w, g, z0], [-w, g, z1], [-w, top, z1], [-w, top, z0], wall, [u0, 0.1, u1, 1]); b.quad([w, g, z1], [w, g, z0], [w, top, z0], [w, top, z1], wall, [1 - u1, 0.1, 1 - u0, 1]); } b.quad([-w, 0, -DEPTH], [-w, 0, -0.35], [-w, g, -0.35], [-w, g, -DEPTH], wall, [0, 0, 1, 0.3]); b.quad([w, 0, -0.35], [w, 0, -DEPTH], [w, g, -DEPTH], [w, g, -0.35], wall, [0, 0, 1, 0.3]);
-  for (const x of [-1, 1]) for (const z of [-3.4, -7.2]) if (r() < 0.4) { const y = g + 1 + Math.floor(r() * (h.floors - 0.3)) * 4.2 * h.tall, X = x * (w + 0.02); b.quad([X, y, z - 0.42 * x], [X, y, z + 0.42 * x], [X, y + 1.35, z + 0.42 * x], [X, y + 1.35, z - 0.42 * x], { c: [1, 0.62, 0.3], glow: 0.35 + r() * 0.5 }); }
+  // Side windows: lit behind curtains, warm or cool, or dark with the sky in them
+  for (const x of [-1, 1]) for (const z of [-2.2, -5.6, -8.8]) { if (r() < 0.45) continue; const y = g + 1 + Math.floor(r() * (h.floors - 0.3)) * 4.2 * h.tall, X = x * (w + 0.02), t = r(); b.quad([X, y, z - 0.45 * x], [X, y, z + 0.45 * x], [X, y + 1.6, z + 0.45 * x], [X, y + 1.6, z - 0.45 * x], t < 0.5 ? { c: t < 0.36 ? [1, 0.78, 0.55] : [0.6, 0.75, 1], cell: PANE[0], glow: 0.3 + t } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.8 }); }
   b.quad([-w, g, -0.35], [w, g, -0.35], [w, g, 0], [-w, g, 0], { c: STONE }); // soffit over the shop floor
   b.box(W + 0.08, 0.34, 0.5, 0, top - 0.05, 0.2, { c: STONE, cell: CONCRETE }, 'lrtfb'); b.box(W + 0.02, 0.16, 0.22, 0, g + 0.06, 0.08, { c: STONE }, 'tfb');
-  if (r() < 0.62) { const e = top + 0.1, p = 1.7 + r() * 0.9, look = { c: hex(0xffffff), cell: TILES }, x = w + 0.15, z0 = 0.5, z1 = -DEPTH - 0.2; b.quad([-x, e, z0], [x, e, z0], [x * 0.55, e + p, -4.6], [-x * 0.55, e + p, -4.6], look); b.quad([-x, e, z1], [-x, e, z0], [-x * 0.55, e + p, -4.6], [-x * 0.55, e + p, -6], look); b.quad([x, e, z0], [x, e, z1], [x * 0.55, e + p, -6], [x * 0.55, e + p, -4.6], look); }
-  else { b.box(W, 0.9, 0.2, 0, top + 0.45, -0.1, { c: mul(c, 0.8), cell: CONCRETE }, 'lrtf'); b.box(2.6, 2.2, 3, 1.2 - r() * 2.4, top + 1.1, -4.4, { c: mul(c, 0.7), cell: SIDE }, 'lrf'); if (r() < 0.6) b.lathe([[0.45, 0], [0.45, 1.1], [0, 1.3]], 7, { c: hex(0x8a8f96) }, -2, top, -2.5); }
-  b.box(0.6, 1.5, 0.6, 2 - r() * 4, top + 1.4, -3.2, { c: hex(0x7a4a3a) }, 'lrtf');
+  // Every house carries a tiled hip roof with eaves, its chimneys and now and then an aerial: nothing square stands against the sky
+  { const e = top + 0.1, p = 1.5 + r() * 1.3, look = { c: hex(0xffffff), cell: TILES, glow: 0.085 }, x = w + 0.15, z0 = 0.5, z1 = -DEPTH - 0.2, X = x * 0.55; b.quad([-x, e, z0], [x, e, z0], [X, e + p, -4.6], [-X, e + p, -4.6], look); b.quad([-x, e, z1], [-x, e, z0], [-X, e + p, -4.6], [-X, e + p, -6], look); b.quad([x, e, z0], [x, e, z1], [X, e + p, -6], [X, e + p, -4.6], look); b.quad([x, e, z1], [-x, e, z1], [-X, e + p, -6], [X, e + p, -6], look); b.quad([-X, e + p, -4.6], [X, e + p, -4.6], [X, e + p, -6], [-X, e + p, -6], look);
+    for (let k = r() < 0.5 ? 2 : 1, cx = 2.2 - r() * 1.6; k > 0; k--, cx -= 3) { b.box(0.55, 1.3, 0.5, cx, e + p * 0.55 + 0.5, -3, { c: hex(0x8a5646), glow: 0.12 }, 'lrtf'); b.box(0.68, 0.12, 0.62, cx, e + p * 0.55 + 1.2, -3, { c: STONE, glow: 0.12 }, 'lrtf'); }
+    if (r() < 0.45) { const ax = 1.5 - r() * 3, y = e + p, pole = { c: IRON, glow: 0.3 }; b.box(0.04, 1.7, 0.04, ax, y + 0.8, -5, pole, 'f'); for (const q of [1.35, 1.6]) b.box(0.8, 0.035, 0.035, ax, y + q, -5, pole, 'f'); } }
   // Awning with side cheeks and a hanging edge, or a pulled-down shutter on a closed shop
   const closed = r() < 0.12, y1 = KERB + 4.35 * h.tall, y0 = y1 - 0.75, zz = 1.25;
   if (closed) b.box(5.9, 3.3, 0.06, 0, KERB + 1.75, -0.28, { c: [1.15, 1.15, 1.15], cell: SHUTTER }, 'f');
