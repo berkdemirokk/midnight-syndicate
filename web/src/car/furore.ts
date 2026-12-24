@@ -116,15 +116,15 @@ function extras(k: Kit): void {
   put('trim', plate([...lip, [0.66, 0.93], [0.7, 0.9], [0.71, 0.86], [0.71, 0]], 'top', 0.118, 0.028, 0.003));
   put('trim', plate([[1.55, 0.84], [1.55, 0.905], [2.6, 0.915], [3.25, 0.965], [3.32, 0.84]], 'top', 0.106, 0.016, 0.004));
   housings(k, ARCH, AY, [0.108, 0.115]);
-  mirrorArm(k, [1.72, 0.965, 0.945], [1.66, 0.835, 0.79]);
+  mirrorArm(k, [1.72, 0.935, 0.95], [1.66, 0.845, 0.8]);
   wipers(k, [[[1.6, 0.54], [1.53, 0.3], [1.5, 0.04]]]); // one wiper, as a low screen carries
   const h = proj.find('side', 2.86, 0.86, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2]], [0.085, 0.012, 0.01], 3));
   // Keel in the middle of the mouth
-  put('gloss', plate([[0.02, 0.175], [0.035, 0.3], [0.15, 0.3], [0.15, 0.175]], 'side', -0.014, 0.028, 0.003), false);
+  put('gloss', plate([[0.07, 0.175], [0.08, 0.31], [0.17, 0.31], [0.17, 0.175]], 'side', -0.014, 0.028, 0.003), false);
   // Two large pipes high above the diffuser, six fins below
   const end = proj.find('front', 0.21, 0.54, p => p[0] > 4).p[0] + 0.008;
   for (const s of [1, -1]) pipe(k, end, 0.54, 0.21 * s, 0.064);
-  for (const z of [0.11, 0.33, 0.55]) put('gloss', plate([[4.05, 0.13], [4.35, 0.14], [4.47, 0.22], [4.53, 0.43], [4.35, 0.42], [4.05, 0.24]], 'side', z - 0.005, 0.01, 0.0015));
+  for (const z of [0.11, 0.33, 0.55]) put('gloss', plate([[4.05, 0.13], [4.33, 0.14], [4.44, 0.22], [4.49, 0.41], [4.33, 0.41], [4.05, 0.24]], 'side', z - 0.005, 0.01, 0.0015));
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.765, proj.find('front', 0, 0.765, p => p[0] > 4).p[0] - 0.02 - mid); put('plate', pl, false);
 }
 
