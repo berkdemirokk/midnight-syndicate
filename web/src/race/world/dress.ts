@@ -102,7 +102,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   for (let s = SEA_TO + 40, k = 0; s < L - 60; s += 27, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
   // Quay: iron posts, two rails
   const quay = -H - WALK + 0.25; for (let s = 0; s < SEA_TO; s += 5) { const p = pick(s), w = -H - WALK - 0.4, P = (q: number, d: number, y: number): RGB => { const v = t.at(q, d); return [v.x, y, v.z]; }; for (const b of [p.near, p.far]) { b.origin(s, quay);
-    for (const [y0, y1, d0, d1, c, gloss] of [[KERB + 0.04, KERB + 0.04, w, w + 0.45, 0x8c867a, 0.5], [-0.35, KERB + 0.04, w, w, 0x6c685e, 0.55], [-1.75, -0.35, w, w, 0x1c2418, 0.8]] as const) b.quad(P(s + 5, d0, y0), P(s, d0, y0), P(s, d1, y1), P(s + 5, d1, y1), { c: hex(c), cell: CONCRETE, gloss }); } }
+    for (const [y0, y1, d0, d1, c, gloss] of [[KERB + 0.04, KERB + 0.04, w - 0.16, w, 0x8c867a, 0.5], [-0.35, KERB + 0.04, w, w, 0x6c685e, 0.55], [-1.75, -0.35, w, w, 0x1c2418, 0.8]] as const) b.quad(P(s + 5.02, d0, y0), P(s, d0, y0), P(s, d1, y1), P(s + 5.02, d1, y1), { c: hex(c), cell: CONCRETE, gloss }); } }
   // Small boats moored along it, bow to stern
   for (let s = 40, k = 0; s < SEA_TO - 180; s += 58 + (k % 3) * 17, k++) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, -H - WALK - 3.1, -1.45); boat(b, k, full); }
   for (let s = 0; s < SEA_TO; s += 2.5) { const p = pick(s); p.near.at(s, quay); p.near.lathe([[0.06, 0], [0.04, 0.1], [0.035, 0.98], [0.06, 1.03], [0, 1.1]], 5, { c: IRON, gloss: 0.5 }, 0, KERB); if (Math.round(s / 2.5) % 2 === 0) { p.far.at(s, quay); p.far.quad([-0.045, KERB, 0], [0.045, KERB, 0], [0.045, KERB + 1.05, 0], [-0.045, KERB + 1.05, 0], { c: IRON }); }
