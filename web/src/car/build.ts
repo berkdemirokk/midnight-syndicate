@@ -2,15 +2,13 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BodySurface, type V3 } from './surface';
 import { Cutter, Projector } from './cutter';
-import { body, regions, shutLines, DIM, S, F, R } from './kagero';
+import type { CarDesign } from './design';
 import type { P2 } from './field';
-import { wheelParts } from './wheel';
 
-export type Mat = 'paint' | 'gloss' | 'trim' | 'glass' | 'mesh' | 'drl' | 'tail' | 'chrome' | 'line' | 'lens' | 'cabin' | 'plate';
-export type Quality = 'hero' | 'race' | 'far';
+import type { Mat, Quality } from './design';
 export type PartMap = Map<Mat, THREE.BufferGeometry>;
 
-export const MID = (DIM.axleF + DIM.axleR) / 2;
+let MID = 0; // set per design: the middle of the wheelbase sits at the origin
 /** Design space (s, y, z) to world: forward is -Z, up is +Y. */
 const w = (p: V3): THREE.Vector3 => new THREE.Vector3(p[2], p[1], p[0] - MID);
 
@@ -69,7 +67,8 @@ const blob = (c: V3, r: V3, pow = 2.6): THREE.BufferGeometry => {
   g.computeVertexNormals(); return clean(g);
 };
 
-export function buildBody(q: Quality): PartMap {
+export function buildBody(design: CarDesign, q: Quality): PartMap {
+  const { body, regions, shutLines, dim: DIM } = design; MID = (DIM.axleF + DIM.axleR) / 2;
   const bag = new Map<Mat, THREE.BufferGeometry[]>();
   const put = (m: Mat, g: THREE.BufferGeometry, both = true): void => { const l = bag.get(m) ?? []; l.push(g); if (both) l.push(mirror(g)); bag.set(m, l); };
   const surf = new BodySurface(body);
@@ -99,46 +98,14 @@ export function buildBody(q: Quality): PartMap {
     put('line', orient(geom(pos, nrm, uv, idx)));
   }
 
-  // Splitter: follows the plan shape of the nose
-  put('trim', plate([[0.03, 0], [0.045, 0.3], [0.15, 0.5], [0.28, 0.72], [0.42, 0.9], [0.52, 0.965], [0.6, 0.965], [0.6, 0]], 'top', 0.082, 0.02));
-  put('trim', plate([S(208, 578), S(222, 548), S(250, 538), S(250, 594), S(208, 594)], 'side', 0.95, 0.012, 0.002));
-  // Sill blade with the raised fin in front of the rear wheel
-  put('trim', plate([S(575, 576), S(1105, 570), S(1188, 516), S(1337, 514), S(1337, 596), S(575, 596)], 'side', 0.9, 0.07));
-  // Rear corner aprons, diffuser fins, exhaust
-  for (const x of [322, 452]) put('trim', plate([S(1740, 548), S(1822, 480), S(1828, 480), S(1822, 585), S(1740, 592)], 'side', R(x, 0)[0] - 0.005, 0.01, 0.002));
-  const ex = [R(552, 664), R(716, 664), R(692, 728), R(578, 728)];
-  const frame: V3[] = []; ex.forEach((p, i) => { const n = ex[(i + 1) % 4]; for (const t of [0.08, 0.5, 0.92]) frame.push([4.475, p[1] + (n[1] - p[1]) * t, p[0] + (n[0] - p[0]) * t]); });
-  put('chrome', tube(frame, 0.009, true), false);
-  put('gloss', plate(ex, 'front', 4.44, 0.015, 0), false);
+  design.extras({ put, plate, tube, blob, proj, w, mid: MID, q });
 
-  // Rear wing: aerofoil blade, end plates, swan supports
-  const foil: P2[] = [[4.02, 1.185], [4.06, 1.215], [4.16, 1.232], [4.28, 1.25], [4.4, 1.283], [4.4, 1.277], [4.28, 1.232], [4.16, 1.205], [4.06, 1.185]];
-  put('gloss', plate(foil, 'side', -0.8, 1.6, 0.002), false);
-  put('gloss', plate([S(1640, 122), S(1712, 72), S(1846, 46), S(1812, 112), S(1650, 126)], 'side', 0.8, 0.012));
-  put('gloss', plate([S(1688, 112), S(1762, 104), S(1744, 208), S(1650, 192)], 'side', 0.38, 0.014));
-
-  // Door mirrors
-  put('gloss', blob([2.1, 1.02, 0.905], [0.085, 0.052, 0.105], 2.8)); put('paint', blob([2.09, 1.032, 0.905], [0.082, 0.045, 0.1], 2.8));
-  put('gloss', tube([[2.04, 0.94, 0.78], [2.06, 0.965, 0.82], [2.09, 0.99, 0.87]], 0.016));
-
-  // Door handle, bonnet slats, projector lenses
-  const h = proj.find('side', S(1182, 258)[0], S(1182, 258)[1], p => p[2] > 0.7);
-  put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.004], [0.11, 0.017, 0.012], 2.4));
-  for (let i = 0; i < 6; i++) {
-    const s = 0.93 + i * 0.075, y = proj.find('top', s, 0.1, p => p[1] > 0.6).p[1];
-    put('gloss', plate([[s - 0.03, y - 0.036], [s + 0.03, y - 0.004], [s + 0.034, y - 0.008], [s - 0.026, y - 0.04]], 'side', 0, 0.25 + i * 0.013, 0.001));
-  }
-  for (const [x, y] of [[168, 438], [262, 462]]) {
-    const c = F(x, y), l = proj.find('front', c[0], c[1], p => p[0] < 1);
-    put('chrome', blob([l.p[0] + 0.03, c[1], c[0]], [0.03, 0.02, 0.036], 3)); put('lens', blob([l.p[0] + 0.012, c[1], c[0]], [0.022, 0.012, 0.026], 3));
-  }
-  // Number plate
-  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, (R(0, 520)[1]), 4.462 - MID); put('plate', clean(pl), false);
-
+  if (design.cabin) design.cabin({ put, plate, tube, blob, proj, w, mid: MID, q }); else {
   // Cabin: tub, dash, seats, wheel. Seen only through tinted glass.
   put('cabin', plate([[1.75, 0.6], [1.95, 0.9], [2.15, 0.9], [2.25, 0.6], [3.2, 0.6], [3.35, 0.93], [3.9, 0.93], [3.9, 0.5], [1.75, 0.5]], 'side', -0.66, 1.32, 0), false);
   for (const z of [0.36, -0.36]) { put('cabin', blob([2.92, 0.83, z], [0.075, 0.3, 0.22], 3.2), false); put('cabin', blob([2.98, 1.1, z], [0.05, 0.085, 0.12], 3), false); }
   const sw = new THREE.TorusGeometry(0.17, 0.014, 8, 28); sw.rotateX(-0.35); sw.translate(-0.36, 0.93, 2.32 - MID); put('cabin', clean(sw), false);
+  }
   // Wheel housings
   for (const s of [DIM.axleF, DIM.axleR]) {
     const c = new THREE.CylinderGeometry(0.42, 0.42, 0.36, 28, 1, true); c.rotateZ(Math.PI / 2); c.translate(0.76, DIM.wheelR + 0.01, s - MID); put('cabin', clean(c));
@@ -152,8 +119,3 @@ function merge(bag: Map<Mat, THREE.BufferGeometry[]>): PartMap {
   return out;
 }
 
-export const WHEELS = [
-  { x: DIM.trackF, z: DIM.axleF - MID, front: true }, { x: -DIM.trackF, z: DIM.axleF - MID, front: true },
-  { x: DIM.trackR, z: DIM.axleR - MID, front: false }, { x: -DIM.trackR, z: DIM.axleR - MID, front: false },
-];
-export { DIM, wheelParts };

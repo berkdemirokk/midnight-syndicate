@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { WHEELS, DIM, type Mat, type Quality } from './build';
+import type { Mat, Quality } from './design';
+import { FLEET, type CarId } from './fleet';
 import { loadModel, type Model } from './model';
 
 const canvasTex = (wd: number, ht: number, draw: (c: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture => {
@@ -24,8 +25,8 @@ const plateTex = (): THREE.CanvasTexture => canvasTex(512, 112, c => {
   c.fillStyle = '#0a0a0a'; c.font = '700 88px "Arial Narrow", Arial, sans-serif'; c.textAlign = 'center'; c.fillText('34 KGR 01', 280, 88, 430);
 });
 
-export interface CarOptions { paint: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; quality?: Quality; }
-export const loadCar = (q: Quality): Promise<Model> => loadModel(`cars/kagero_${q}.bin`);
+export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; }
+export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`cars/${id}_${q}.bin`);
 let fixed: Record<Exclude<Mat, 'paint'>, THREE.Material> & { tyre: THREE.Material; disc: THREE.Material; caliper: THREE.Material } | undefined;
 /** A lamp or headlight point mirrored in clearcoat is thousands of times brighter than the paint and blooms into a ball; hold it to a small glint. */
 const soft = <M extends THREE.Material>(m: M): M => {
@@ -62,9 +63,11 @@ export class Car extends THREE.Group {
   private readonly steer: THREE.Object3D[] = [];
   constructor(g: Model, o: CarOptions) {
     super();
-    const m = materials();
-    this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
-    this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? 0x8b8d92, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
+    const m = materials(), entry = FLEET[o.id ?? 'kagero'], DIM = entry.dim, mid = (DIM.axleF + DIM.axleR) / 2;
+    const wheels = [true, false].flatMap(front => [1, -1].map(side => ({ x: side * (front ? DIM.trackF : DIM.trackR), z: (front ? DIM.axleF : DIM.axleR) - mid, front })));
+    const cal = (m.caliper as THREE.MeshPhysicalMaterial).clone(); cal.color.set(entry.caliper);
+    this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint ?? entry.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
+    this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
     soft(this.paint);
     this.tailMat = (m.tail as THREE.MeshBasicMaterial).clone();
     for (const [k, gm] of g.body as Map<Mat, THREE.BufferGeometry>) {
@@ -72,14 +75,14 @@ export class Car extends THREE.Group {
       mesh.name = k; mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
     }
     this.add(this.body);
-    for (const wd of WHEELS) {
+    for (const wd of wheels) {
       const p = wd.front ? g.front : g.rear, hub = new THREE.Group(), roll = new THREE.Group();
       hub.position.set(wd.x, DIM.wheelR, wd.z);
       const face = new THREE.Group(); if (wd.x < 0) face.rotation.y = Math.PI;
       const add = (parent: THREE.Object3D, ge: THREE.BufferGeometry, mt: THREE.Material): THREE.Mesh => { const h = new THREE.Mesh(ge, mt); h.castShadow = true; parent.add(h); return h; };
       add(roll, p.tyre, m.tyre); add(roll, p.rim, this.rimMat); add(roll, p.disc, m.disc);
       // Calipers sit behind the front axle and ahead of the rear one; the shape's arc opens towards -Z before turning.
-      const cal = add(face, p.caliper, m.caliper); const toRear = wd.front ? 1 : -1; cal.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
+      const clamp = add(face, p.caliper, cal); const toRear = wd.front ? 1 : -1; clamp.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
       face.add(roll); hub.add(face); this.add(hub); this.spin.push(roll); if (wd.front) this.steer.push(hub);
       roll.userData.dir = wd.x < 0 ? -1 : 1;
     }

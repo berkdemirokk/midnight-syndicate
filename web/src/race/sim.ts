@@ -45,9 +45,10 @@ export class Track {
 export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; } // steer +1 = right
 export interface Spec { engine: number; top: number; grip: number; }
 export const KAGERO: Spec = { engine: 9.6, top: 74, grip: 16.5 };
+const GEARS = 6;
 
 export class CarSim {
-  x = 0; z = 0; h = 0; vx = 0; vz = 0; yaw = 0; steer = 0; roll = 0; drift = 0; nitro = 0.5; boosting = false; hit = 0; braking = false;
+  x = 0; z = 0; h = 0; vx = 0; vz = 0; yaw = 0; steer = 0; roll = 0; drift = 0; nitro = 0.5; boosting = false; gear = 1; rev = 0; throttle = 0; hit = 0; braking = false;
   idx = -1; s = 0; d = 0; lap = 0; done = 0; private last = -1;
   constructor(readonly spec: Spec) {}
   get speed(): number { return Math.hypot(this.vx, this.vz); }
@@ -79,7 +80,13 @@ export class CarSim {
     const ox = fx * v + rx * lat, oz = fz * v + rz * lat;
     const nv = ox * gx + oz * gz, nl = ox * qx + oz * qz;
     this.vx = gx * nv + qx * nl; this.vz = gz * nv + qz * nl; this.x += this.vx * dt; this.z += this.vz * dt; this.roll += (nv * dt) / 0.372;
-    this.hit = Math.max(0, this.hit - dt * 3); this.walls(t); this.count(t);
+    this.box(this.speed, inp.throttle); this.hit = Math.max(0, this.hit - dt * 3); this.walls(t); this.count(t);
+  }
+  /** Shown and heard only: gear 1 to 6 and rev 0 to 1, from speed. */
+  private box(v: number, throttle: number): void {
+    this.throttle = throttle; const cut = [0, 0.2, 0.34, 0.49, 0.65, 0.81, 1.14].map(k => k * this.spec.top);
+    if (this.gear < GEARS && v > cut[this.gear]) this.gear++; else if (this.gear > 1 && v < cut[this.gear - 1] * 0.88) this.gear--;
+    const lo = this.gear === 1 ? 0 : cut[this.gear - 1] * 0.62; this.rev = Math.max(0, Math.min(1, 0.12 + (0.88 * (v - lo)) / (cut[this.gear] - lo)));
   }
   walls(t: Track): void {
     const n = this.locate(t), lim = ROAD / 2 - 1.05, over = Math.abs(n.d) - lim; if (over <= 0) return;
@@ -114,11 +121,12 @@ export type Phase = 'grid' | 'race' | 'finish';
 export class Race {
   readonly track = new Track(); readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
-  constructor() {
+  /** specs: three rivals, then the player. */
+  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO]) {
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]];
     const skills = [0.93, 0.9, 0.87];
     slots.forEach(([s, d], i) => {
-      const c = new CarSim(KAGERO); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
+      const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
       if (i < 3) this.rivals.push(new Rival(c, skills[i], d));
     });
     this.player = this.cars[3]; this.rank();

@@ -1,13 +1,18 @@
-/** Builds the car meshes offline and writes public/cars/*.bin. Run: npx tsx tools/bake.ts */
+/** Builds the car meshes offline and writes public/cars/*.bin. Run: npx tsx tools/bake.ts [car id ...] */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { BufferGeometry } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildBody, wheelParts, DIM, type Quality } from '../src/car/build';
+import { buildBody } from '../src/car/build';
+import type { CarDesign, Quality } from '../src/car/design';
+import { FLEET } from '../src/car/fleet';
 import { SCALE, type PartHead } from '../src/car/model';
 mkdirSync('public/cars', { recursive: true });
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.values(FLEET).filter(c => c.ready).map(c => c.id);
+for (const id of ids) {
+const { design } = (await import(`../src/car/${id}.ts`)) as { design: CarDesign }, DIM = design.dim;
 for (const q of ['hero', 'race', 'far'] as Quality[]) {
-  const parts: [string, BufferGeometry][] = [...buildBody(q)];
-  for (const [n, wd] of [['front', DIM.tyreWF], ['rear', DIM.tyreWR]] as const) for (const [k, g] of Object.entries(wheelParts(DIM.wheelR, wd, q === 'hero'))) parts.push([`${n}.${k}`, g as BufferGeometry]);
+  const parts: [string, BufferGeometry][] = [...buildBody(design, q)];
+  for (const [n, wd] of [['front', DIM.tyreWF], ['rear', DIM.tyreWR]] as const) for (const [k, g] of Object.entries(design.wheel(DIM.wheelR, wd, q === 'hero'))) parts.push([`${n}.${k}`, g as BufferGeometry]);
   const head: PartHead[] = [], chunks: Buffer[] = []; let at = 0, body = 0, wheels = 0; const by: Record<string, number> = {};
   for (const [name, raw] of parts) {
     for (const k of Object.keys(raw.attributes)) if (!['position', 'normal', 'uv'].includes(k)) raw.deleteAttribute(k);
@@ -21,6 +26,7 @@ for (const q of ['hero', 'race', 'far'] as Quality[]) {
     if (name.includes('.')) wheels += (ix.length / 3) * 2; else { body += ix.length / 3; by[name] = ix.length / 3; }
   }
   let h = Buffer.from(JSON.stringify(head)); const len = Buffer.alloc(4); len.writeUInt32LE(h.length); h = Buffer.concat([h, Buffer.alloc((4 - (h.length % 4)) % 4, 32)]);
-  const out = Buffer.concat([len, h, ...chunks]); writeFileSync(`public/cars/kagero_${q}.bin`, out);
-  console.log(q, 'body', body, 'wheels', wheels, 'kB', Math.round(out.length / 1024), JSON.stringify(by));
+  const out = Buffer.concat([len, h, ...chunks]); writeFileSync(`public/cars/${design.id}_${q}.bin`, out);
+  console.log(design.id, q, 'body', body, 'wheels', wheels, 'kB', Math.round(out.length / 1024), JSON.stringify(by));
+}
 }

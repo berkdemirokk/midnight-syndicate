@@ -6,7 +6,7 @@ against three rivals, with drift and nitro. One car so far, the Kairova Kagero. 
 ```
 npm install
 npm run dev      # http://localhost:5173 (lab.html is the car review page)
-npm run bake     # rebuild public/cars/*.bin after changing src/car
+npm run bake -- kagero   # rebuild public/cars/*.bin after changing a car file (no id: every ready car)
 npm run build    # type check and build to dist/
 npm test         # race rules, driving model, rivals
 node tools/play.mjs "town:auto&skip=36:960x540"   # screenshot of the build, autopilot driving
@@ -16,15 +16,15 @@ node tools/flow.mjs                               # taps Start, steers with the 
 Keys: arrows or WASD, space for nitro. Hold brake and steer in a bend to drift; drifting fills the nitro.
 
 ## Layout
-- `src/car/`: the car, modelled in code. `kagero.ts` holds the measurements read from the design sheet, `surface.ts` is
+- `src/car/`: the car, modelled in code. `kagero.ts` is one car (measurements read from its design sheet), `design.ts` the contract such a file fills, `fleet.ts` the list the game reads, `surface.ts` is
   the B-spline body, `cutter.ts` cuts lamps, glass and intakes out of it, `build.ts` assembles it, `car.ts` holds materials.
 - `src/race/sim.ts`: rules and physics at 120 Hz, no rendering. `src/race/world.ts`: road, street, sea, lamps, mirror.
-- `src/main.ts`: modes, input, camera, HUD.
+- `src/garage.ts`, `src/race/view.ts` (cars, camera, effects), `src/race/hud.ts`, `src/audio.ts`; `src/ctx.ts` is the renderer and quality tiers, `src/main.ts` the glue.
 
 ## Adding a car
 1. Take its original design sheet (Aurelion and Lumessa have one in `assets_src/ai_generated/chatgpt/car_design/` on
    `codex/se-recovery-20`). Real makes, logos and badge shapes are not allowed.
-2. Copy `kagero.ts`, measure side, front, rear and top views, and bake.
+2. Write `src/car/<id>.ts` against `design.ts`, fill its `fleet.ts` entry, bake.
 3. Compare in `lab.html` with `tools/shots.mjs` and `tools/compare.py` from the same cameras as the sheet.
 
 The method (measure, loft, compare at fixed cameras) follows img2threejs v2.5.0, commit d4a67955 (Apache-2.0). None of

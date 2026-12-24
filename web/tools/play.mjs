@@ -11,6 +11,6 @@ await Promise.all(process.argv.slice(2).map(async a => {
   const say = m => { const k = m.slice(0, 60); if (!seen.has(k)) { seen.add(k); bad++; console.log(name, m.slice(0, 700)); } };
   p.on('pageerror', e => say('ERR ' + e.message)); p.on('console', m => ['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|AudioContext|ERR_/i.test(m.text()) && say(m.text()));
   await p.goto(`http://localhost:${port}/?scale=1&${query}`); await p.waitForFunction('window.__frames>9', null, { timeout: 70000 }).catch(() => say('no frames'));
-  console.log(name, JSON.stringify(await p.evaluate(() => window.__race))); await p.screenshot({ path: `shots/${name}.png`, timeout: 60000 });
+  console.log(name, JSON.stringify(await p.evaluate(() => ({ ...window.__race, ...window.__info })))); await p.screenshot({ path: `shots/${name}.png`, timeout: 60000 });
 }));
 await b.close(); process.exit(bad ? 1 : 0);

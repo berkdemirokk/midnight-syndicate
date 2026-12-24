@@ -3,8 +3,12 @@
  * Measured from the project's own design sheet (assets_src/ai_generated/chatgpt/car_design/kagero_design_sheet.png);
  * the S/F/R helpers convert pixels of the enlarged side/front/rear crops to metres, so every outline can be traced back.
  */
+import * as THREE from 'three';
+import { FLEET } from './fleet';
+import { wheelParts } from './wheel';
+import type { CarDesign, Kit } from './design';
 import type { BodyDef, Station, V3 } from './surface';
-import { circle, intersect, polygon, smoothLoop, stroke, union, type P2 } from './field';
+import { circle, intersect, polygon, smoothLoop, stroke, type P2 } from './field';
 import type { Region, View } from './cutter';
 
 const SY = 0.002177; // the sheet is drawn 12 % taller than a real coupe of this length; height is corrected to 1.32 m
@@ -12,7 +16,7 @@ export const S = (x: number, y: number): P2 => [(x - 6) * 0.002474, (639 - y) * 
 export const F = (x: number, y: number): P2 => [(654 - x) * 0.00157, (850 - y) * 0.00161];
 export const R = (x: number, y: number): P2 => [(630 - x) * 0.00162, (850 - y) * 0.00164];
 
-export const DIM = { length: 4.52, axleF: 1.012, axleR: 3.733, wheelR: 0.372, trackF: 0.825, trackR: 0.82, tyreWF: 0.265, tyreWR: 0.3 };
+const DIM = FLEET.kagero.dim;
 
 type Z2 = [number, number];
 const st = (s: number, floor: number, side: Z2[], top: Z2[]): Station => ({ s, pts: [[0, floor], [0.5, floor], [0.8, floor + 0.005], ...side, ...top] });
@@ -101,4 +105,43 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] =
   { view: 'side', pts: [S(1620, 316), S(1690, 304), S(1752, 298)], where: p => p[2] > 0.6 },
 ];
 
-export const parts = { union, S, F, R };
+
+function extras({ put, plate, tube, blob, proj, mid }: Kit): void {
+  // Splitter: follows the plan shape of the nose
+  put('trim', plate([[0.03, 0], [0.045, 0.3], [0.15, 0.5], [0.28, 0.72], [0.42, 0.9], [0.52, 0.965], [0.6, 0.965], [0.6, 0]], 'top', 0.082, 0.02));
+  put('trim', plate([S(208, 578), S(222, 548), S(250, 538), S(250, 594), S(208, 594)], 'side', 0.95, 0.012, 0.002));
+  // Sill blade with the raised fin in front of the rear wheel
+  put('trim', plate([S(575, 576), S(1105, 570), S(1188, 516), S(1337, 514), S(1337, 596), S(575, 596)], 'side', 0.9, 0.07));
+  // Rear corner aprons, diffuser fins, exhaust
+  for (const x of [322, 452]) put('trim', plate([S(1740, 548), S(1822, 480), S(1828, 480), S(1822, 585), S(1740, 592)], 'side', R(x, 0)[0] - 0.005, 0.01, 0.002));
+  const ex = [R(552, 664), R(716, 664), R(692, 728), R(578, 728)];
+  const frame: V3[] = []; ex.forEach((p, i) => { const n = ex[(i + 1) % 4]; for (const t of [0.08, 0.5, 0.92]) frame.push([4.475, p[1] + (n[1] - p[1]) * t, p[0] + (n[0] - p[0]) * t]); });
+  put('chrome', tube(frame, 0.009, true), false);
+  put('gloss', plate(ex, 'front', 4.44, 0.015, 0), false);
+
+  // Rear wing: aerofoil blade, end plates, swan supports
+  const foil: P2[] = [[4.02, 1.185], [4.06, 1.215], [4.16, 1.232], [4.28, 1.25], [4.4, 1.283], [4.4, 1.277], [4.28, 1.232], [4.16, 1.205], [4.06, 1.185]];
+  put('gloss', plate(foil, 'side', -0.8, 1.6, 0.002), false);
+  put('gloss', plate([S(1640, 122), S(1712, 72), S(1846, 46), S(1812, 112), S(1650, 126)], 'side', 0.8, 0.012));
+  put('gloss', plate([S(1688, 112), S(1762, 104), S(1744, 208), S(1650, 192)], 'side', 0.38, 0.014));
+
+  // Door mirrors
+  put('gloss', blob([2.1, 1.02, 0.905], [0.085, 0.052, 0.105], 2.8)); put('paint', blob([2.09, 1.032, 0.905], [0.082, 0.045, 0.1], 2.8));
+  put('gloss', tube([[2.04, 0.94, 0.78], [2.06, 0.965, 0.82], [2.09, 0.99, 0.87]], 0.016));
+
+  // Door handle, bonnet slats, projector lenses
+  const h = proj.find('side', S(1182, 258)[0], S(1182, 258)[1], p => p[2] > 0.7);
+  put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.004], [0.11, 0.017, 0.012], 2.4));
+  for (let i = 0; i < 6; i++) {
+    const s = 0.93 + i * 0.075, y = proj.find('top', s, 0.1, p => p[1] > 0.6).p[1];
+    put('gloss', plate([[s - 0.03, y - 0.036], [s + 0.03, y - 0.004], [s + 0.034, y - 0.008], [s - 0.026, y - 0.04]], 'side', 0, 0.25 + i * 0.013, 0.001));
+  }
+  for (const [x, y] of [[168, 438], [262, 462]]) {
+    const c = F(x, y), l = proj.find('front', c[0], c[1], p => p[0] < 1);
+    put('chrome', blob([l.p[0] + 0.03, c[1], c[0]], [0.03, 0.02, 0.036], 3)); put('lens', blob([l.p[0] + 0.012, c[1], c[0]], [0.022, 0.012, 0.026], 3));
+  }
+  // Number plate
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, (R(0, 520)[1]), 4.462 - mid); put('plate', pl, false);
+}
+
+export const design: CarDesign = { id: 'kagero', dim: DIM, body, regions, shutLines, extras, wheel: wheelParts };

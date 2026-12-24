@@ -1,12 +1,14 @@
-/** Model review page: fixed cameras that match the design sheet, used by tools/shots.mjs. ?cam=side|front|rear|fq|rq */
+/** Model review page: fixed cameras that match the design sheet, used by tools/shots.mjs. ?car=<id>&cam=side|front|rear|fq|rq */
 import * as THREE from 'three';
 import { Car, loadCar } from './car/car';
+import type { CarId } from './car/fleet';
 import { studioEnv } from './studio';
 const q = new URLSearchParams(location.search), cam = q.get('cam') ?? 'fq';
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
 r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; document.body.style.margin = '0'; document.body.append(r.domElement);
 const sc = new THREE.Scene(); sc.background = new THREE.Color(q.get('bg') === 'dark' ? 0x14161b : 0xf4f4f4); sc.environment = studioEnv(r, q.get('bg') !== 'dark');
-const t0 = performance.now(), ql = (q.get('q') ?? 'hero') as 'hero', car = new Car(await loadCar(ql), { paint: '#' + (q.get('paint') ?? '1f3560') }); const ms = performance.now() - t0; sc.add(car);
+const id = (q.get('car') ?? 'kagero') as CarId;
+const t0 = performance.now(), ql = (q.get('q') ?? 'hero') as 'hero', car = new Car(await loadCar(id, ql), { id, paint: q.has('paint') ? '#' + q.get('paint') : undefined }); const ms = performance.now() - t0; sc.add(car);
 if (q.get('clay')) car.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && m.name === 'paint') m.material = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); });
 const a = innerWidth / innerHeight, asp = (h: number, x: number, y: number, z: number, ty = 0.66): THREE.Camera => { const c = new THREE.OrthographicCamera((-h * a) / 2, (h * a) / 2, h / 2, -h / 2, 0.1, 60); c.position.set(x, y, z); c.lookAt(0, ty, 0); return c; };
 const persp = (x: number, y: number, z: number, f = 24): THREE.Camera => { const c = new THREE.PerspectiveCamera(f, a, 0.1, 80); c.position.set(x, y, z); c.lookAt(0, 0.58, 0); return c; };
