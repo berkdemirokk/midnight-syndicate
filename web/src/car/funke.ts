@@ -1,0 +1,258 @@
+/**
+ * Vexron Funke S: front-engined rear-drive six-cylinder coupe. Original design, drawn in sheets/funke.svg (400 px per metre).
+ *
+ * Long bonnet, cabin set back, short tail, boxed arches under a hard shoulder line. The nose has two slanted openings joined
+ * by a bar, each lamp is two stacked light bars, the rear side window ends in a step. Sizes in metres.
+ * The loft and outline helpers are shared with furore.ts.
+ */
+import * as THREE from 'three';
+import { FLEET } from './fleet';
+import { wheelParts } from './wheel_funke';
+import type { CarDesign, Kit } from './design';
+import type { BodyDef, Station, V3 } from './surface';
+import { circle, intersect, polygon, smoothLoop, stroke, type Field, type P2 } from './field';
+import type { Region, View } from './cutter';
+
+export const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+/** Natural cubic spline through the knots: curvature changes evenly between them. */
+export const guide = (k: P2[]): ((x: number) => number) => {
+  const n = k.length, h = k.slice(1).map((p, i) => p[0] - k[i][0]), m = new Array<number>(n).fill(0), c = new Array<number>(n).fill(0), d = new Array<number>(n).fill(0);
+  for (let i = 1; i < n - 1; i++) {
+    const r = 6 * ((k[i + 1][1] - k[i][1]) / h[i] - (k[i][1] - k[i - 1][1]) / h[i - 1]), q = 2 * (h[i - 1] + h[i]) - h[i - 1] * c[i - 1];
+    c[i] = h[i] / q; d[i] = (r - h[i - 1] * d[i - 1]) / q;
+  }
+  for (let i = n - 2; i > 0; i--) m[i] = d[i] - c[i] * m[i + 1];
+  return x => {
+    let i = 0; while (i < n - 2 && x > k[i + 1][0]) i++;
+    const t = x - k[i][0], s = (k[i + 1][1] - k[i][1]) / h[i] - (h[i] * (2 * m[i] + m[i + 1])) / 6;
+    if (t < 0) return k[0][1] + s * t; // straight on beyond the first knot
+    return k[i][1] + t * (s + t * (m[i] / 2 + (t * (m[i + 1] - m[i])) / (6 * h[i])));
+  };
+};
+
+export type G = (x: number) => number;
+export interface Guides { floor: G; roof: G; crestY: G; crestZ: G; wide: G; baseZ: G; baseY: G; }
+export interface LoftDef {
+  g: Guides; plan: number[]; END: number; sweep: (s: number, z: number, y: number) => number;
+  cab: G; // 0 where the section is bonnet or deck, 1 where it carries glass
+  flare: (s: number, y: number) => number; // extra half-width of the boxed arches
+  door?: G; crease?: number[]; glassF?: number[];
+}
+/** Loft from lengthwise guide curves: floor, sill, flank, the shoulder crest, the window base and the roof. */
+export const loft = (d: LoftDef): BodyDef => {
+  const { g, plan, END, sweep } = d;
+  const section = (s: number): [number, number][] => {
+    const at = (z: number, y: number): number => s + sweep(s, z, y), W = g.wide(at(0.9, 0.5)), fl = g.floor(s), cz = g.crestZ(s), cy = g.crestY(at(cz, 0.7)), bz = g.baseZ(s), by = g.baseY(at(bz, 0.75)), H = g.roof(at(0, 0.8));
+    const up = (f: number): number => fl + (cy - fl) * f, cab = d.cab(s), door = d.door?.(s) ?? 0, F = (y: number): number => d.flare(s, y);
+    const glass = (z: number, f: number, flat: number): [number, number] => [bz * mix(flat, z, cab), mix(by, H, f)];
+    const valley: [number, number] = [mix(cz, bz, 0.52), mix(by + (cy - by) * 0.34, mix(by, cy, 0.44), cab)];
+    const row = (z: number, y: number): [number, number] => [z + F(y), y];
+    return [[0, fl], [0.46, fl], [0.76, fl], row(W - 0.075, fl + 0.02), row(W - 0.028 + 0.026 * door, up(0.2)), row(W - 0.02 * door, up(0.45)), row(W, up(0.73)), row(mix(W, cz, 0.35), up(0.92)), [cz + F(cy) * 0.5, cy],
+      valley, [bz, by], glass(0.95, 0.17, 0.84), glass(0.86, 0.45, 0.68), glass(0.74, 0.75, 0.51), glass(0.56, 0.925, 0.34), glass(0.29, 0.99, 0.17), [0, H]];
+  };
+  const raw = plan.map(section);
+  // A B-spline runs inside its control points; push the net out so the surface passes through the drawn sections.
+  const net = raw.map(r => r.map(p => [...p] as [number, number]));
+  for (let pass = 0; pass < 3; pass++) {
+    const row = (i: number, j: number, k: number): number => {
+      const A = net[i], n = A.length; if (j < 0) return k ? A[1][1] : -A[1][0]; if (j >= n) return k ? A[n - 2][1] : -A[n - 2][0]; return A[j][k];
+    };
+    const sec = (i: number, j: number, k: number): number => (row(i, j - 1, k) + 4 * row(i, j, k) + row(i, j + 1, k)) / 6;
+    const err = raw.map((r, i) => r.map((p, j) => [0, 1].map(k => (i === 0 || i === raw.length - 1 ? p[k] - sec(i, j, k) : p[k] - (sec(i - 1, j, k) + 4 * sec(i, j, k) + sec(i + 1, j, k)) / 6))));
+    net.forEach((r, i) => r.forEach((p, j) => { p[0] += err[i][j][0] * 0.9; p[1] += err[i][j][1] * 0.9; }));
+    net.forEach(r => { r[0][0] = 0; r[r.length - 1][0] = 0; });
+  }
+  /** End caps: rings that turn from the section outline into an oval, so the closed nose and tail have no folds in their corners. */
+  const ring = (r: [number, number][], s: number, k: number, a: number, b: number, cy: number, keep = 0): Station => ({ s, pts: r.map(([z, y], i) => {
+    const t = i === 0 ? Math.PI : i === r.length - 1 ? 0 : Math.atan2(z / a, (y - cy) / b); return [mix(a * k * Math.sin(t), z, keep), mix(cy + b * k * Math.cos(t), y, keep)];
+  }) });
+  const first = net[0], last = net[net.length - 1];
+  const nose = (i: number): [number, number] => [first[i][0], first[i][1]];
+  const span = (n: [number, number][]) => ({ a: Math.max(...n.map(p => p[0])), lo: n[0][1], hi: n[n.length - 1][1] });
+  const F = span(first.map((_, i) => nose(i))), L = span(last as [number, number][]);
+  const cyF = (F.lo + F.hi) / 2, bF = (F.hi - F.lo) / 2, cyL = (L.lo + L.hi) / 2, bL = (L.hi - L.lo) / 2;
+  return {
+    sweep, crease: d.crease,
+    stations: [...[0, 0.28, 0.56].map(k => ring(first, plan[0], k, F.a * 0.93, bF * 0.92, cyF)), ring(first, plan[0], 0.82, F.a * 0.97, bF * 0.96, cyF, 0.3), ...net.map((pts, i) => ({ s: plan[i], pts })),
+      ring(last, END, 0.93, L.a * 0.96, bL * 0.96, cyL, 0.45), ring(last, END, 0.7, L.a * 0.94, bL * 0.94, cyL), ring(last, END, 0.36, L.a * 0.94, bL * 0.94, cyL), ring(last, END, 0, L.a * 0.94, bL * 0.94, cyL)],
+  };
+};
+
+export const front = (max: number) => (p: V3): number => p[0] - max;
+export const rear = (min: number) => (p: V3): number => min - p[0];
+export const flank = (min: number) => (p: V3): number => min - p[2];
+export const up = (min: number) => (p: V3): number => min - p[1];
+export const box = (...c: ((p: V3) => number)[]) => (p: V3): number => Math.max(...c.map(f => f(p)));
+export const grow = (f: Field, d: number): Field => (a, b) => f(a, b) - d;
+/** Mirrored outline: half given on the z > 0 side, closed across the centre line. */
+export const across = (half: P2[], view: 'front' | 'top' = 'front'): P2[] => [...half, ...half.map(([a, b]): P2 => (view === 'front' ? [-a, b] : [a, -b])).reverse()];
+export const curve = (pts: P2[]): P2[] => new THREE.CatmullRomCurve3(pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'centripetal').getPoints((pts.length - 1) * 5).map((p): P2 => [p.x, p.y]);
+export const oval = (c: P2, a: number, b: number, n = 2): P2[] => Array.from({ length: 48 }, (_, i) => {
+  const t = (i / 48) * Math.PI * 2, x = a * Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** (2 / n), y = b * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** (2 / n);
+  return [c[0] + x, c[1] + y] as P2;
+});
+/** Arches: the cut and its rolled lip, which turns the last 26 mm of panel in towards the tyre. */
+export const archRegions = (arches: { s: number; r: number }[], ay: number, sill: number[]): Region[] => arches.flatMap(({ s, r }, i): Region[] => {
+  const f = circle(s, ay, r);
+  return [
+    { name: `arch ${i}`, view: 'side', field: f, where: flank(0.55), material: null, wall: 'trim', detail: 0.03, warp: p => [p[0], p[1], p[2] - 0.085], wallFrom: p => [p[0], p[1], p[2] - 0.013] },
+    { name: `arch lip ${i}`, view: 'side', field: grow(f, 0.026), where: box(flank(0.55), up(sill[i])), material: 'paint', warp: p => { const t = Math.max(0, 1 - f(p[0], p[1]) / 0.026); return [p[0], p[1], p[2] - 0.013 * t * t]; }, detail: 0.03 },
+  ];
+});
+/** Wheel housings above the floor, and a disc that closes the view through the wheel underneath. */
+export const housings = ({ put, mid, q }: Kit, arches: { s: number; r: number }[], ay: number, floorAt: number[]): void => {
+  const seg = q === 'hero' ? 40 : 20;
+  arches.forEach(({ s, r: ar }, i) => {
+    const r = ar + 0.012, a0 = Math.asin((ay - floorAt[i]) / r), c = new THREE.CylinderGeometry(r, r, 0.32, seg, 1, true, 0, Math.PI + a0 * 2);
+    c.rotateY(-Math.PI / 2 - a0); c.rotateX(-Math.PI / 2); c.rotateY(Math.PI / 2); c.translate(0.73, ay, s - mid); put('cabin', c);
+    const d = new THREE.CircleGeometry(r, seg, -a0, Math.PI + a0 * 2); d.rotateY(Math.PI / 2); d.translate(0.57, ay, s - mid); put('cabin', d);
+    const e = new THREE.CircleGeometry(0.29, seg); e.rotateY(Math.PI / 2); e.translate(0.6, ay, s - mid); put('cabin', e);
+  });
+};
+/** Seat shell as a rounded box squeezed into a bucket: backrest with side bolsters, then the base. */
+export const seats = ({ put, mid, q }: Kit, s: number, z0: number, mat: 'seat' | 'hide', h = 0): void => {
+  const N = q === 'hero' ? 22 : 10;
+  for (const z of [z0, -z0]) for (const part of ['back', 'base'] as const) {
+    const g = new THREE.SphereGeometry(1, N, N), p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), d = p.getZ(i), k = Math.pow(Math.abs(x) ** 3.4 + Math.abs(y) ** 3.4 + Math.abs(d) ** 3.4, -1 / 3.4), a = x * k, b = y * k, c = d * k;
+      if (part === 'back') { const w = 0.235 - 0.115 * smooth(0.3, 0.72, b), bol = 0.05 * smooth(0.5, 0.95, Math.abs(a)) * (1 - smooth(0.2, 0.6, b)); p.setXYZ(i, a * w + z, h + 0.8 + b * 0.35, s - mid + b * 0.1 + c * 0.07 - bol * (c < 0 ? 1 : 0)); }
+      else p.setXYZ(i, a * 0.24 + z, h + 0.5 + b * 0.09 + 0.045 * smooth(0.55, 0.95, Math.abs(a)) * (b > 0 ? 1 : 0), s - 0.31 - mid + c * 0.27);
+    }
+    g.computeVertexNormals(); put(mat, g, false);
+  }
+};
+/** Door mirror: shell, dark glass face and a short stalk off the door. */
+export const mirrorArm = ({ put, blob, tube }: Kit, m: V3, root: V3): void => {
+  put('paint', blob([m[0], m[1] + 0.004, m[2]], [0.082, 0.048, 0.105], 2.7)); put('gloss', blob([m[0] + 0.016, m[1] - 0.004, m[2]], [0.076, 0.045, 0.098], 2.8));
+  put('gloss', tube([root, [(root[0] + m[0]) / 2 - 0.02, (root[1] + m[1]) / 2 - 0.004, (root[2] + m[2]) / 2], [m[0] - 0.02, m[1] - 0.022, m[2] - 0.06]], 0.017));
+};
+/** Wipers parked along the foot of the screen; two polylines in (s, z). */
+export const wipers = ({ put, tube, proj }: Kit, lines: P2[][]): void => {
+  for (const pts of lines) put('trim', tube(pts.map(([s, z]): V3 => { const h = proj.find('top', s, Math.abs(z), p => p[1] > 0.7 && p[0] < 2.6); return [h.p[0], h.p[1] + 0.008, z]; }), 0.008), false);
+};
+/** Round tail pipe: polished lip, a sleeve running back into the diffuser and a dark bore. */
+export const pipe = ({ put, w, mid }: Kit, s: number, y: number, z: number, r: number): void => {
+  const seg = 24, lip = new THREE.TorusGeometry(r, 0.0095, 8, seg); lip.translate(z, y, s - mid); put('chrome', lip, false);
+  const sleeve = new THREE.CylinderGeometry(r, r * 0.95, 0.16, seg, 1, true); sleeve.rotateX(Math.PI / 2); sleeve.translate(z, y, s - 0.08 - mid); put('chrome', sleeve, false);
+  const bore = new THREE.CircleGeometry(r * 0.93, seg); bore.translate(z, y, s - 0.05 - mid); put('cabin', bore, false);
+};
+
+// ---- Funke ----
+const DIM = FLEET.funke.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.384 }, { s: DIM.axleR, r: 0.386 }];
+const END = 4.49;
+const noseLine = guide([[0.1, 0.11], [0.22, 0.042], [0.4, 0.008], [0.58, -0.004], [0.68, 0.024], [0.76, 0.085]]);
+const tailLine = guide([[0.12, -0.14], [0.22, -0.03], [0.35, 0.05], [0.52, 0.082], [0.7, 0.062], [0.85, 0.038], [1.02, 0.01], [1.08, 0.04]]);
+const sweep = (s: number, z: number, y: number): number => {
+  const k = Math.abs(z), nose = 0.36 * (1 - Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, k / 0.95), 3.4)), 1 / 2.4)) * (1 - smooth(0.1, 1.1, s));
+  const tail = -0.17 * Math.pow(k / 0.95, 3.8) * smooth(3.9, END, s);
+  return nose + tail + noseLine(Math.min(y, 0.74)) * (1 - smooth(0.02, 0.45, s)) + tailLine(Math.min(y, 1.06)) * smooth(4.0, END, s);
+};
+const g: Guides = {
+  floor: guide([[0, 0.16], [0.5, 0.118], [2.2, 0.116], [3.8, 0.12], [4.49, 0.21]]),
+  roof: guide([[0.02, 0.66], [0.14, 0.715], [0.4, 0.758], [0.8, 0.815], [1.3, 0.882], [1.62, 0.928], [1.95, 1.085], [2.2, 1.232], [2.48, 1.338], [2.75, 1.375], [3.02, 1.362], [3.32, 1.298], [3.6, 1.188], [3.86, 1.07], [4.05, 1.032], [4.3, 1.036], [4.49, 1.055]]),
+  crestY: guide([[0.05, 0.64], [0.18, 0.715], [0.42, 0.778], [0.86, 0.845], [1.3, 0.87], [1.8, 0.884], [2.4, 0.9], [3.0, 0.928], [3.7, 0.972], [4.1, 0.978], [4.49, 0.968]]),
+  crestZ: guide([[0, 0.72], [0.5, 0.79], [1.0, 0.822], [1.7, 0.815], [2.5, 0.818], [3.2, 0.83], [3.7, 0.838], [4.49, 0.775]]),
+  wide: guide([[0, 0.87], [0.4, 0.918], [0.86, 0.935], [1.4, 0.905], [2.2, 0.892], [2.9, 0.906], [3.4, 0.938], [3.72, 0.945], [4.15, 0.935], [4.49, 0.9]]),
+  baseZ: guide([[0, 0.45], [0.6, 0.5], [1.2, 0.62], [1.65, 0.735], [2.1, 0.752], [2.6, 0.748], [3.2, 0.705], [3.6, 0.645], [3.95, 0.58], [4.49, 0.54]]),
+  baseY: guide([[0.02, 0.655], [0.14, 0.71], [0.4, 0.752], [0.8, 0.808], [1.3, 0.875], [1.65, 0.925], [2.0, 0.945], [2.6, 0.968], [3.2, 0.996], [3.6, 1.018], [3.9, 1.022], [4.2, 1.016], [4.49, 1.0]]),
+};
+/** Boxed arches: flat along the top of the wheel, then a quick step back into the flank. */
+const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }, i) => a + (i ? 0.022 : 0.018) * (1 - smooth(0.34, 0.62, Math.abs(s - c))) * (1 - smooth(0.76, 0.9, y)), 0);
+export const body: BodyDef = loft({
+  g, END, sweep, flare, crease: [3, 8],
+  plan: [0.02, 0.08, 0.17, 0.3, 0.45, 0.62, 0.8, 0.98, 1.16, 1.34, 1.52, 1.68, 1.86, 2.06, 2.28, 2.52, 2.76, 2.98, 3.18, 3.4, 3.58, 3.76, 3.94, 4.12, 4.27, 4.4, END],
+  cab: s => smooth(1.4, 1.95, s) * (1 - smooth(3.45, 4.1, s)),
+  door: s => smooth(1.4, 1.95, s) * (1 - smooth(2.7, 3.2, s)),
+});
+
+// Lamps: a slim housing that rises towards the corner, two light bars stacked in it.
+const HOUSING: P2[] = [[0.49, 0.588], [0.66, 0.594], [0.84, 0.612], [0.875, 0.705], [0.7, 0.698], [0.49, 0.682]];
+const lampBox = polygon(HOUSING, 0.006);
+const BARS: Field[] = [stroke([[0.515, 0.66], [0.68, 0.668], [0.85, 0.682]], 0.017), stroke([[0.54, 0.615], [0.68, 0.622], [0.825, 0.638]], 0.015)];
+const mirrorF = (f: Field): Field => (a, b) => f(Math.abs(a), b);
+// Nose openings: two slanted trapezoids, wider at the top, joined by a bar.
+const opening = polygon([[0.082, 0.645], [0.44, 0.648], [0.355, 0.397], [0.122, 0.397]], 0.012);
+const openings = mirrorF(opening);
+const bar = polygon(across([[0, 0.534], [0.108, 0.534], [0.104, 0.505], [0, 0.505]]));
+const nostril = mirrorF(polygon([[0.555, 0.46], [0.815, 0.49], [0.795, 0.2], [0.6, 0.198]], 0.01)); // corner intakes
+const chin = polygon(across([[0, 0.315], [0.4, 0.315], [0.335, 0.192], [0, 0.19]]), 0.006);
+// Side glass: the lower rear corner steps in once before it meets the sill.
+const dlo: P2[] = [...curve([[1.735, 0.968], [1.95, 1.104], [2.2, 1.242], [2.5, 1.31], [2.8, 1.318], [3.08, 1.285], [3.25, 1.21], [3.43, 1.105]]), [3.29, 1.09], [3.25, 1.02], ...curve([[3.25, 1.02], [2.9, 0.998], [2.3, 0.978], [1.735, 0.968]]).slice(1, -1)];
+const pillar = (sign: number) => (a: number, b: number): number => sign * (a + (b - 0.98) * 0.22 - 2.85) + 0.02;
+const windscreen = polygon(smoothLoop(across([[1.64, 0], [1.645, 0.25], [1.68, 0.5], [1.74, 0.63], [1.84, 0.675], [1.95, 0.64], [2.15, 0.595], [2.38, 0.545], [2.44, 0.45], [2.47, 0.25], [2.48, 0]], 'top'), 4));
+const backlight = polygon(smoothLoop(across([[3.22, 0], [3.225, 0.26], [3.245, 0.38], [3.34, 0.43], [3.55, 0.43], [3.76, 0.415], [3.88, 0.39], [3.91, 0.26], [3.92, 0]], 'top'), 4));
+
+export const regions: Region[] = ([
+  ...archRegions(ARCH, AY, [0.17, 0.2]),
+  // Lamps
+  ...BARS.map((f, i): Region => ({ name: `bar ${i}`, view: 'front', field: mirrorF(f), where: front(1), material: 'drl', inset: [0.006, 0, 0], detail: 0.006 })),
+  { name: 'projector', view: 'front', field: mirrorF(polygon(oval([0.575, 0.637], 0.024, 0.017, 3))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
+  { name: 'projector 2', view: 'front', field: mirrorF(polygon(oval([0.775, 0.657], 0.026, 0.018, 3))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
+  { name: 'lamp', view: 'front', field: mirrorF(lampBox), where: front(1), material: 'gloss', inset: [0.024, 0, 0], wall: 'gloss', detail: 0.01 },
+  // Nose: the bar first, so the opening around it keeps it standing forward
+  { name: 'nose bar', view: 'front', field: bar, where: front(0.5), material: 'chrome', inset: [0.012, 0, 0], wall: 'trim', detail: 0.008 },
+  { name: 'openings', view: 'front', field: openings, where: front(0.5), material: 'mesh', inset: [0.085, 0, 0], wall: 'trim', detail: 0.012, tile: 1.6 },
+  { name: 'opening frame', view: 'front', field: grow(openings, 0.016), where: front(0.5), material: 'gloss', detail: 0.012 },
+  { name: 'corner intake', view: 'front', field: nostril, where: front(0.75), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
+  { name: 'chin intake', view: 'front', field: chin, where: front(0.6), material: 'mesh', inset: [0.06, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
+  { name: 'chin', view: 'front', field: (_, b) => b - 0.165, where: front(0.6), material: 'trim', detail: 0.02 },
+  { name: 'underbody', view: 'top', field: () => -1, where: p => p[1] - Math.max(0.135, g.floor(p[0]) + 0.014), material: 'trim', detail: 0.12 },
+  // Glass
+  { name: 'windscreen', view: 'top', field: windscreen, where: box(up(0.8), front(2.7)), material: 'glass', detail: 0.016 },
+  { name: 'screen seal', view: 'top', field: grow(windscreen, 0.02), where: box(up(0.8), front(2.7)), material: 'gloss', detail: 0.016 },
+  { name: 'rear glass', view: 'top', field: backlight, where: box(up(0.95), rear(2.9)), material: 'glass', detail: 0.016 },
+  { name: 'rear seal', view: 'top', field: grow(backlight, 0.02), where: box(up(0.95), rear(2.9)), material: 'gloss', detail: 0.016 },
+  { name: 'door glass', view: 'side', field: intersect(polygon(dlo, -0.014), pillar(1)), where: box(flank(0.4), up(0.9)), material: 'glass', detail: 0.012 },
+  { name: 'quarter glass', view: 'side', field: intersect(polygon(dlo, -0.014), pillar(-1)), where: box(flank(0.4), up(0.9)), material: 'glass', detail: 0.012 },
+  { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.9)), material: 'gloss', detail: 0.012 },
+  // Flank
+  { name: 'wing vent', view: 'side', field: polygon([[1.335, 0.7], [1.39, 0.715], [1.47, 0.46], [1.43, 0.45]], 0.008), where: flank(0.7), material: 'mesh', inset: [0, 0, -0.04], wall: 'gloss', detail: 0.01, tile: 2 },
+  { name: 'sill', view: 'side', field: polygon([[1.28, 0.215], [3.28, 0.215], [3.34, 0.05], [1.24, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
+  // Tail: two stacked bars on each side echo the nose
+  ...[0.905, 0.852].map((y, i): Region => ({ name: `tail bar ${i}`, view: 'front', field: mirrorF(stroke([[0.4 + i * 0.02, y - 0.004], [0.66, y], [0.84 - i * 0.02, y + 0.011]], 0.016)), where: rear(4), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.007 })),
+  { name: 'tail housing', view: 'front', field: mirrorF(polygon([[0.335, 0.818], [0.66, 0.822], [0.845, 0.832], [0.868, 0.938], [0.66, 0.934], [0.345, 0.928]], 0.008)), where: rear(4), material: 'gloss', inset: [-0.016, 0, 0], wall: 'gloss', detail: 0.012 },
+  { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.745], [0.29, 0.745], [0.262, 0.585], [0, 0.585]]), 0.006), where: rear(4), material: 'paint', inset: [-0.02, 0, 0], wall: 'paint', detail: 0.016 },
+  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.385], [0.3, 0.385], [0.36, 0.405], [0.72, 0.41], [0.82, 0.36], [0.82, 0.05], [0, 0.05]]), 0.004), where: rear(3.9), material: 'trim', inset: [-0.05, 0, 0], wall: 'gloss', detail: 0.016 },
+] as Region[]).map(r => ({ ...r, exact: true }));
+
+const sideOn = (p: V3): boolean => p[2] > 0.6;
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+  { view: 'side', pts: [[1.73, 0.96], [1.68, 0.84], [1.65, 0.6], [1.67, 0.34], [1.71, 0.26], [1.8, 0.232], [2.9, 0.232], [3.0, 0.27], [3.06, 0.37], [3.13, 0.62], [3.16, 0.8], [3.14, 0.92], [3.09, 1.0]], where: sideOn },
+  { view: 'top', pts: [[0.2, 0], [0.205, 0.3], [0.25, 0.47], [0.34, 0.545], [0.6, 0.605], [1.0, 0.66], [1.4, 0.7], [1.6, 0.715]], where: p => p[1] > 0.6 && p[0] < 2 },
+  { view: 'top', pts: [[3.985, 0], [3.985, 0.4], [4.0, 0.51], [4.1, 0.555], [4.3, 0.575], [4.42, 0.575]], where: p => p[1] > 0.85 && p[0] > 3.5 },
+  { view: 'front', pts: [[-0.8, 0.5], [-0.5, 0.49], [0, 0.49], [0.5, 0.49], [0.8, 0.5]], where: p => p[0] > 4 },
+];
+
+function extras(k: Kit): void {
+  const { put, plate, blob, tube, proj, mid, q } = k, hero = q === 'hero';
+  // Splitter follows the plan shape of the nose
+  const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.87; return [proj.find('front', z, 0.18, p => p[0] < 0.7).p[0] - 0.026, z]; });
+  put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.915], [0.53, 0.87], [0.53, 0]], 'top', 0.135, 0.028, 0.003));
+  put('trim', plate([[1.3, 0.85], [1.3, 0.9], [2.3, 0.92], [3.2, 0.94], [3.26, 0.85]], 'top', 0.114, 0.018, 0.004)); // sill blade
+  housings(k, ARCH, AY, [0.118, 0.12]);
+  // Lip spoiler on the edge of the boot lid
+  put('paint', plate([[4.3, 1.028], [4.42, 1.052], [4.515, 1.07], [4.52, 1.056], [4.46, 1.02], [4.34, 1.012]], 'side', -0.56, 1.12, hero ? 0.006 : 0), false);
+  mirrorArm(k, [1.9, 1.035, 0.945], [1.82, 0.945, 0.78]);
+  wipers(k, [[[1.74, 0.55], [1.69, 0.33], [1.665, 0.06]], [[1.675, -0.02], [1.69, -0.24], [1.73, -0.46]]]);
+  const h = proj.find('side', 2.92, 0.83, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.015, 0.011], 3));
+  // Vane across each corner intake
+  put('paint', tube([0.56, 0.65, 0.74, 0.825].map((z, i): V3 => { const y = 0.29 + i * 0.01; return [proj.find('front', z, y, p => p[0] < 0.75).p[0] + 0.012, y, z]; }), 0.0085));
+  // Four round pipes, two each side, and fins between them
+  for (const z of [0.385, 0.525]) for (const s of [1, -1]) pipe(k, proj.find('front', z, 0.3, p => p[0] > 4).p[0] - 0.03, 0.285, z * s, 0.052);
+  for (const z of [0.085, 0.22]) put('gloss', plate([[4.15, 0.16], [4.35, 0.165], [4.45, 0.22], [4.5, 0.36], [4.35, 0.36], [4.15, 0.25]], 'side', z - 0.004, 0.008, 0.0015));
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.668, proj.find('front', 0, 0.668, p => p[0] > 4).p[0] + 0.012 - mid); put('plate', pl, false);
+}
+
+function cabin(k: Kit): void {
+  const { put, plate, tube, blob, mid, q } = k, hero = q === 'hero';
+  put('cabin', plate([[1.72, 0.6], [1.86, 0.9], [2.2, 0.93], [2.32, 0.72], [2.34, 0.45], [3.25, 0.42], [3.4, 0.9], [3.95, 0.98], [3.95, 0.4], [1.72, 0.4]], 'side', -0.66, 1.32, 0), false);
+  put('cabin', plate([[2.46, 1.255], [2.75, 1.31], [3.0, 1.3], [3.24, 1.23], [3.24, 1.2], [3.0, 1.268], [2.75, 1.28], [2.48, 1.228]], 'side', -0.4, 0.8, 0), false); // headliner
+  seats(k, 2.99, 0.37, 'hide', 0.02);
+  const sw = new THREE.TorusGeometry(0.175, 0.015, hero ? 10 : 6, hero ? 40 : 20); sw.rotateX(-0.35); sw.translate(-0.37, 0.93, 2.37 - mid); put('trim', sw, false);
+  put('cabin', blob([2.34, 0.92, -0.37], [0.03, 0.05, 0.06], 2.4), false);
+  put('gloss', tube([[3.28, 0.6, 0.5], [3.3, 1.0, 0.5], [3.3, 1.14, 0.3], [3.3, 1.16, 0]], 0.02));
+}
+
+export const design: CarDesign = { id: 'funke', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
