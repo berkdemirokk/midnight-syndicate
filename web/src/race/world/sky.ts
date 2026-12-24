@@ -5,14 +5,15 @@ import { HAZE, inMirror, noise } from './shader';
 
 export const sky = (): THREE.Mesh => {
   const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { nz: { value: noise }, inMirror },
-    vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; }',
-    fragmentShader: `varying vec3 d; uniform float inMirror; ${HAZE}
+    vertexShader: `varying vec3 d; varying vec4 cp,mp; void main(){ d=position; cp=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); mp=projectionMatrix*vec4(mat3(modelViewMatrix)*vec3(-.565,.328,-.757),1.); gl_Position=cp.xyww; }`,
+    fragmentShader: `varying vec3 d; varying vec4 cp,mp; uniform float inMirror; uniform mat4 projectionMatrix; ${HAZE}
       float cl(vec2 q){ return texture2D(nz,q*.11).r*.62+texture2D(nz,q*.37+.3).r*.26+texture2D(nz,q*1.3).r*.12; }
       void main(){ vec3 v=normalize(d),mo=normalize(vec3(-.565,.328,-.757)); float y=max(v.y,0.); vec3 c=skyBase(v); vec2 q=v.xz/(y+.22),mq=mo.xz/(mo.y+.22);
         vec2 g=v.xz/(1.+y)*230.; vec2 cell=floor(g); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453); float star=step(.9972,h)*smoothstep(.5,.05,length(fract(g)-.5))*fract(h*9173.); 
         float a=cl(q),b=cl(q+normalize(mq-q+1e-4)*.55); float k=smoothstep(.40,.60,a)*smoothstep(.0,.16,y); float near=max(dot(v,mo),0.); // cloud thins towards the moon side: lit edge
         c+=vec3(.55,.6,.7)*star*(1.-k)*smoothstep(.12,.5,y); float edge=clamp((a-b)*5.+.35,0.,1.);
-        float disc=smoothstep(.99977,.99985,near); vec3 mc=vec3(.98,.95,.86)*(.62+.6*texture2D(nz,(v.xy-mo.xy)*9.).r); c=mix(c,mc,disc*(1.-inMirror*.85)); c+=(vec3(.045,.052,.070)*pow(near,140.)+vec3(.018,.022,.032)*pow(near,14.))*(1.-inMirror*.7);
+        // measured on the picture plane, not by angle: by angle the moon stretches into an ellipse near the picture's edge
+        vec2 off=(cp.xy/cp.w-mp.xy/mp.w)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]); float mr=mp.w>0.?dot(off,off):9.; float disc=1.-smoothstep(.0180*.0180,.0208*.0208,mr); vec3 mc=vec3(.98,.95,.86)*(.62+.6*texture2D(nz,(v.xy-mo.xy)*9.).r); c=mix(c,mc,disc*(1.-inMirror*.85)); c+=(vec3(.045,.052,.070)*exp(-mr*140.)+vec3(.018,.022,.032)*exp(-mr*14.))*(1.-inMirror*.7);
         vec3 cc=vec3(.008,.010,.020)+vec3(.120,.136,.185)*edge*(.20+pow(near,4.)*.85)*(1.-inMirror*.45)+vec3(.085,.042,.020)*exp(-y*5.5)*(1.15-edge); c=mix(c,cc,k*.86);
         gl_FragColor=vec4(c,1.); }` });
   const s = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), m); s.frustumCulled = false; s.renderOrder = -10; return s;

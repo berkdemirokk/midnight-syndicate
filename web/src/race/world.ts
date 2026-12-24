@@ -12,6 +12,7 @@ import { FERRY, landmarks } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
 import { dressMaterial, glowMaterial, inMirror, time } from './world/shader';
 import { farShore, sky } from './world/sky';
+import { traffic, type Parked } from './world/traffic';
 
 export { SEA_TO, type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
@@ -42,13 +43,14 @@ export class World {
     const mat = dressMaterial(dressAtlas()), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
     const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); fronts[c].house(h); shell(body[c], h); }
-    const spots: Spot[] = [], wisps: Wisp[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps);
+    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps, cars);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
-    pairs.forEach((p, i) => {
-      if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFar]); }
-      this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
-    });
-    this.ready = landmarks(lay, this.lights).then(l => {
+    this.ready = Promise.all([landmarks(lay, this.lights), traffic()]).then(([l, park]) => {
+      for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
+      pairs.forEach((p, i) => {
+        if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFar]); }
+        this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
+      });
       this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
       for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(0.9).mesh(mat), [160, 1e9], ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, 1e9], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), NEVER, ALWAYS); this.points();
@@ -83,7 +85,7 @@ const stand = (cam: THREE.PerspectiveCamera, w: World): void => { const [s, d, y
 /** Mirror camera below the road plane; writes a small image the wet materials read. */
 export class Mirror {
   readonly target: THREE.WebGLRenderTarget; private readonly cam = new THREE.PerspectiveCamera(); private readonly low = new WeakMap<Car, THREE.Group>();
-  constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); }
+  constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 }); }
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, w: World, hide: THREE.Object3D[]): void {
     if (STAND) stand(cam, w);
     const c = this.cam, d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
