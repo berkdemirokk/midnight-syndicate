@@ -1,5 +1,10 @@
 # Progress
 
+## Session 2026-12-24 (cloud, evening): Three.js work merged, handed to the PC
+- Every specialist's work is merged into `claude/lucid-einstein-zyecrc`; several rounds were stopped halfway. State and next steps: `web/docs/HANDOFF.md`.
+- New: career rules (`web/src/career.ts`), iOS shell (`web/ios`), `web` job in `build-ios.yml`.
+- Evidence: type check clean, 35/35 tests, build, real-input check at two phone sizes. No real GPU, iPhone or human play yet. Nothing uploaded to TestFlight.
+
 ## Session 2026-12-24 (cloud): Three.js slice in web/ (branch claude/lucid-einstein-zyecrc)
 - Owner asked for the game in Three.js with the cars rebuilt from scratch. First slice: Kairova Kagero modelled in code from its design sheet, garage, two-lap wet Bosphorus night race against three rivals, drift, nitro, touch and keyboard. See web/README.md and web/CREDITS.md. game/ was not changed.
 - Latest uploaded iOS version at this date: 1.1.0 (88), commit 8d67612b on codex/se-recovery-20, 861 commits ahead of main.

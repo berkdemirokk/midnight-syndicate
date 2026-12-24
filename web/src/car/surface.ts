@@ -15,6 +15,8 @@ export interface BodyDef {
   sweep: (s: number, z: number, y: number) => number;
   /** Indices of section points / stations that are doubled, which tightens the curve into a crease. */
   crease?: number[]; creaseStations?: number[];
+  /** Same, but tripled: the surface passes through these lines with a true corner, and is flat between two of them. */
+  sharp?: number[]; sharpStations?: number[];
 }
 
 const basis = (t: number): [number, number, number, number] => {
@@ -25,13 +27,15 @@ const basis = (t: number): [number, number, number, number] => {
 export class BodySurface {
   readonly nu: number; readonly nv: number;
   private readonly net: V3[][];
+  private readonly corners: boolean;
   constructor(def: BodyDef) {
     const n = def.stations[0].pts.length;
-    const twice = <T>(a: T[], at?: number[]): T[] => a.flatMap((x, i) => (at?.includes(i) ? [x, x] : [x]));
+    const twice = <T>(a: T[], at?: number[], three?: number[]): T[] => a.flatMap((x, i) => (three?.includes(i) ? [x, x, x] : at?.includes(i) ? [x, x] : [x]));
+    this.corners = !!(def.sharp ?? def.sharpStations);
     this.net = twice(def.stations.map((st, i) => {
       if (st.pts.length !== n) throw new Error(`station ${i} has ${st.pts.length} points, expected ${n}`);
-      return twice(st.pts.map(([z, y]): V3 => [st.s + def.sweep(st.s, z, y), y, z]), def.crease);
-    }), def.creaseStations);
+      return twice(st.pts.map(([z, y]): V3 => [st.s + def.sweep(st.s, z, y), y, z]), def.crease, def.sharp);
+    }), def.creaseStations, def.sharpStations);
     this.nu = this.net.length; this.nv = this.net[0].length;
   }
   private at(i: number, j: number): V3 {
@@ -54,13 +58,20 @@ export class BodySurface {
     }
     return o;
   }
-  normal(u: number, v: number): V3 {
+  normal(u: number, v: number, warp?: (p: V3) => V3, again = true): V3 {
     const e = 1e-3, U = this.nu - 1, V = this.nv - 1;
     const a = this.point(Math.max(u - e, 0), v), b = this.point(Math.min(u + e, U), v);
     const c = this.point(u, Math.max(v - e, 0)), d = this.point(u, Math.min(v + e, V));
+    if (warp) { const w = [a, b, c, d].map(warp); [a, b, c, d].forEach((t, i) => { t[0] = w[i][0]; t[1] = w[i][1]; t[2] = w[i][2]; }); }
     const p = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
     const n: V3 = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
     const l = Math.hypot(n[0], n[1], n[2]);
+    if (this.corners && l > 1e-20) return [n[0] / l, n[1] / l, n[2] / l];
+    if (this.corners && again) { // where two sharp lines cross every slope vanishes: take the mean of the four facets that meet there
+      const m: V3 = [0, 0, 0], h = 0.12;
+      for (const [x, y] of [[-h, -h], [-h, h], [h, -h], [h, h]]) if (u + x >= 0 && u + x <= U && v + y >= 0 && v + y <= V) { const k = this.normal(u + x, v + y, warp, false); m[0] += k[0]; m[1] += k[1]; m[2] += k[2]; }
+      const k = Math.hypot(m[0], m[1], m[2]); if (k > 1e-6) return [m[0] / k, m[1] / k, m[2] / k];
+    }
     if (l < 1e-12) return u < 1 ? [-1, 0, 0] : [1, 0, 0];
     return [n[0] / l, n[1] / l, n[2] / l];
   }

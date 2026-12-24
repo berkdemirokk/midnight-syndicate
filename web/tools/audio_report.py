@@ -57,28 +57,43 @@ def sections(meta):
         out.setdefault(name, []).append((t, e))
     return out
 
+ENGINES = {'v6': 3, 'v8': 4, 'v12': 6, 'f6': 3, 'v8f': 4, 'v12r': 6, 'i6t': 3, 'v8b': 4, 'i5t': 2.5}  # firing order
+
 def layers(folder):
     """Loudness of every group, soloed, and engine orders against the logged rpm."""
-    buses = ['engine', 'rivals', 'tyres', 'air', 'fx', 'ambience', 'music', 'ui']
-    for eng in ('v6', 'v8', 'v12'):
-        files = {b: folder / f'after_{eng}_{b}.wav' for b in buses}
-        if not all(p.exists() for p in files.values()):
-            continue
-        meta = json.loads((folder / f'after_{eng}_engine.json').read_text())
-        data = {b: load(p) for b, p in files.items()}
-        print(f'\n== {eng}: rms dBFS of each group alone (after the limiter)')
-        print('   ' + 'section'.ljust(32) + ''.join(b.rjust(9) for b in buses))
-        for name, spans in sections(meta).items():
-            row = []
-            for b in buses:
-                x, sr = data[b]
-                seg = np.concatenate([x[int(a * sr):int(e * sr)] for a, e in spans])
-                row.append(db(np.sqrt((seg ** 2).mean())))
-            print('   ' + name.ljust(32) + ''.join(f'{v:9.1f}' for v in row))
+    buses = ['engine', 'rivals', 'tyres', 'air', 'fx', 'reflect', 'ambience', 'music', 'ui']
+    for kind in ('after', 'tour'):
+        for eng in ENGINES:
+            files = {b: folder / f'{kind}_{eng}_{b}.wav' for b in buses}
+            if not all(p.exists() for p in files.values()):
+                continue
+            meta = json.loads((folder / f'{kind}_{eng}_engine.json').read_text())
+            data = {b: load(p) for b, p in files.items()}
+            print(f'\n== {kind}_{eng}: rms dBFS of each group alone (after the limiter)')
+            print('   ' + 'section'.ljust(32) + ''.join(b.rjust(9) for b in buses))
+            for name, spans in sections(meta).items():
+                row = []
+                for b in buses:
+                    x, sr = data[b]
+                    seg = np.concatenate([x[int(a * sr):int(e * sr)] for a, e in spans])
+                    row.append(db(np.sqrt((seg ** 2).mean())))
+                print('   ' + name.ljust(32) + ''.join(f'{v:9.1f}' for v in row))
+            if kind != 'tour':
+                continue
+            # The echo against the dry engine, and left against right, on the throttle half of each stop.
+            print('   echo re dry engine (dB) and its left/right balance, throttle half of each stop')
+            for name, spans in sections(meta).items():
+                a = spans[0][0]
+                cut = lambda b: data[b][0][int((a + 1) * data[b][1]):int((a + 4) * data[b][1])]
+                e, r = cut('engine'), cut('reflect')
+                lr = [db(np.sqrt((r[:, i] ** 2).mean())) for i in (0, 1)]
+                lift = lambda b: data[b][0][int((a + 5) * data[b][1]):int((a + 8) * data[b][1])]
+                town, motor = db(np.sqrt((lift('ambience') ** 2).mean())), db(np.sqrt((lift('engine') ** 2).mean()))
+                print(f"   {name:32s} echo {db(np.sqrt((r ** 2).mean())) - db(np.sqrt((e ** 2).mean())):6.1f}   left {lr[0]:6.1f}  right {lr[1]:6.1f}   lifted off: town {town:6.1f}  engine {motor:6.1f}")
     print('\n== engine orders in the engine-only render, full throttle: dB under the strongest (order = cycles per crank turn)')
-    want = (1, 1.5, 2, 2.5, 3, 4, 5, 6, 9, 12)
+    want = (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12)
     print('   engine    t    rpm  firing Hz ' + ''.join(f'{o:>7}' for o in want))
-    for eng in ('v6', 'v8', 'v12'):
+    for eng, fire in ENGINES.items():
         p = folder / f'after_{eng}_engine.wav'
         if not p.exists():
             continue
@@ -90,8 +105,7 @@ def layers(folder):
             t0, rpm = row[0], row[4]
             o = orders(mono, sr, t0, rpm, want, 0.25)
             top = max(o.values())
-            fire = {'v6': 3, 'v8': 4, 'v12': 6}[eng] * rpm / 60
-            print(f'   {eng:5s} {t0:6.1f} {rpm:6d} {fire:9.0f}  ' + ''.join(f'{o[k] - top:7.1f}' for k in want))
+            print(f'   {eng:5s} {t0:6.1f} {rpm:6d} {fire * rpm / 60:9.0f}  ' + ''.join(f'{o[k] - top:7.1f}' for k in want))
 
 def main(folder):
     folder = Path(folder)

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import type { WheelParts } from './wheel';
 export interface Model { body: Map<string, THREE.BufferGeometry>; front: WheelParts; rear: WheelParts; }
-export interface PartHead { name: string; verts: number; idx: number; at: number; }
+export interface PartHead { name: string; verts: number; idx: number; at: number; n16?: 1; }
 export const SCALE = 3; // metres covered by the i16 range on each side
 
 export const parseModel = (buf: ArrayBuffer): Model => {
@@ -12,7 +12,7 @@ export const parseModel = (buf: ArrayBuffer): Model => {
     let o = base + h.at; const g = new THREE.BufferGeometry(), q = new Int16Array(buf, o, h.verts * 4), pos = new Float32Array(h.verts * 3); o += h.verts * 8;
     for (let i = 0; i < h.verts; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = (q[i * 4 + k] / 32767) * SCALE;
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf, o, h.verts * 4), 4, true)); o += h.verts * 4;
+    g.setAttribute('normal', new THREE.BufferAttribute(h.n16 ? new Int16Array(buf, o, h.verts * 4) : new Int8Array(buf, o, h.verts * 4), 4, true)); o += h.verts * (h.n16 ? 8 : 4);
     g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(buf, o, h.verts * 2), 2)); o += h.verts * 8;
     const ix = new Uint32Array(buf, o, h.idx); g.setIndex(new THREE.BufferAttribute(h.verts < 65536 ? new Uint16Array(ix) : ix, 1)); g.computeBoundingSphere(); all.set(h.name, g);
   }

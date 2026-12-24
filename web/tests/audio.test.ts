@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BANDS, ENGINES, HITS, SR, bandRpm, engineLoop, hitSound, noiseLoop, peak, rms, type Engine } from '../src/audio/synth';
 import { bandsAt, hear, rpmFor } from '../src/audio/model';
+import { CARTS, CITY, LOOPED, SEA_TO, citySound, ferryAt, placeAt } from '../src/audio/city';
+import { reflectionDelay, streetImpulse } from '../src/audio/space';
+import { FLEET } from '../src/car/fleet';
 const engines = Object.keys(ENGINES) as Engine[];
 /** Strength of one engine order (cycles per crank turn) in a loop, dB. */
 const order = (e: Engine, band: number, k: number): number => {
@@ -20,6 +23,12 @@ test('firing order: V6 third order, V12 sixth, cross-plane V8 fourth with strong
   console.log('side order vs firing order, dB: v6', v6.toFixed(1), 'v12', v12.toFixed(1), 'v8', v8.toFixed(1));
   assert.ok(v6 < -8, `v6 ${v6}`); assert.ok(v12 < -10, `v12 ${v12}`); assert.ok(v8 > -8 && v8 < 0, `v8 ${v8}`);
 });
+test('the other six: flat six on third, flat-plane V8 with no half orders, raw V12 on sixth, straight six on third, big V8 burbling, five on 2.5', () => {
+  const f6 = side('f6', 3, [1.5, 4.5]), v8f = side('v8f', 4, [1.5, 2.5]), v12r = side('v12r', 6, [3, 9]), i6t = side('i6t', 3, [1.5, 4.5]), v8b = side('v8b', 4, [1.5, 2.5]), i5t = side('i5t', 2.5, [1, 1.5, 3.5]);
+  console.log('side order vs firing order, dB:', { f6, v8f, v12r, i6t, v8b, i5t });
+  assert.ok(f6 < -6, `f6 ${f6}`); assert.ok(v8f < -25, `v8f ${v8f}`); assert.ok(v12r < -8, `v12r ${v12r}`); assert.ok(i6t < -18, `i6t ${i6t}`);
+  assert.ok(v8b > -10 && v8b < 0, `v8b ${v8b}`); assert.ok(i5t > -15 && i5t < -4, `i5t ${i5t}`);
+});
 test('engine loops are seamless, level, in range and repitched by a quarter at most', () => {
   for (const e of engines) for (let b = 0; b < BANDS; b++) for (const on of [true, false]) {
     const l = engineLoop(e, b, on); assert.ok(seam(l.data) <= 1, `${e} ${b} ${on} seam ${seam(l.data)}`); assert.ok(peak(l.data) < 0.71 && rms(l.data) > 0.08, `${e} ${b} ${on}`);
@@ -30,7 +39,7 @@ test('engine loops are seamless, level, in range and repitched by a quarter at m
   }
 });
 test('noise loops are seamless and one-shots start and end in silence', () => {
-  for (const n of ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'water', 'street', 'room'] as const) { const x = noiseLoop(n); assert.ok(seam(x) <= 1, `${n} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, n); }
+  for (const n of ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'turbo', 'water', 'street', 'room'] as const) { const x = noiseLoop(n); assert.ok(seam(x) <= 1, `${n} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, n); }
   for (const h of HITS) { const x = hitSound(h); assert.ok(x[0] === 0, h); assert.ok(Math.abs(x[x.length - 1]) < 1e-6, h); assert.ok(peak(x) <= 0.86, h); }
 });
 test('revs: idle at rest, clutch on the launch, red line at the top of a gear', () => {
@@ -40,4 +49,18 @@ test('a rival is panned to its side and drops in pitch once it has gone by', () 
   const me = { x: 0, z: 0, h: 0, speed: 0 }, at = (x: number, z: number) => hear(me, { x, z, h: 0, speed: 50 }); // heading 0 is -Z
   assert.ok(at(3, 0).pan > 0.3 && at(-3, 0).pan < -0.3);
   assert.ok(at(1, 30).doppler > 1.1, 'behind and closing'); assert.ok(at(1, -30).doppler < 0.9, 'ahead and leaving'); assert.ok(Math.abs(at(3, 0).doppler - 1) < 0.02);
+});
+test('every car has its own engine voice', () => { const used = Object.values(FLEET).map(f => f.engine); assert.equal(new Set(used).size, used.length); for (const e of used) assert.ok(ENGINES[e], e); });
+test('city loops are seamless, its events start and end in silence', () => {
+  for (const k of CITY) { const x = citySound(k); assert.ok(peak(x) <= 0.85 && rms(x) > 0.02, k); if (LOOPED.includes(k)) assert.ok(seam(x) <= 1, `${k} ${seam(x)}`); else assert.ok(x[0] === 0 && Math.abs(x[x.length - 1]) < 1e-6, k); }
+});
+test('the echo follows the place: one wall on the coast, two in the shop street, sooner when near a wall', () => {
+  const coast = placeAt(300, 2274), street = placeAt(1400, 2274);
+  assert.deepEqual([coast.left, coast.right, coast.sea], [0, 1, 1]); assert.deepEqual([street.left, street.right, street.sea], [1, 1, 0]); assert.ok(placeAt(SEA_TO + 10, 2274).left > 0 && placeAt(SEA_TO + 10, 2274).left < 1);
+  assert.ok(reflectionDelay(7) < reflectionDelay(13) && reflectionDelay(13) < reflectionDelay(19));
+  for (const x of streetImpulse(48000)) { assert.ok(Math.abs(x.reduce((e, v) => e + v * v, 0) - 1) < 1e-3); const late = x.subarray(48000).reduce((e, v) => e + v * v, 0); assert.ok(late < 0.01, `tail ${late}`); }
+});
+test('city sources stand where the world draws them', () => {
+  assert.equal(CARTS.length, 8); assert.deepEqual(CARTS[0], [52, -10.4]); assert.deepEqual(ferryAt(0, 0), { x: -120, z: 40 });
+  const far = ferryAt(1, Math.PI / 2 / 0.03); assert.ok(Math.abs(Math.hypot(far.x + 260, far.z + 240) - 210) < 1e-6);
 });

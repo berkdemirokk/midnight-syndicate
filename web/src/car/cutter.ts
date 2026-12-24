@@ -13,7 +13,11 @@ export interface Region {
   where?: (p: V3) => number;
   material: string | null; // null removes the piece (wheel arches)
   inset?: V3; wall?: string;
+  /** Moves each point by a varying amount instead of `inset`: a scoop that starts flush at a crease and deepens. Normals follow. */
+  warp?: (p: V3) => V3; wallFrom?: (p: V3) => V3; // wallFrom: where the side wall starts, when the neighbour is itself warped
   detail?: number; // contour edge length, metres
+  tile?: number; // repeats the material's texture this many times finer
+  exact?: boolean; // solve the contour to a fraction of a millimetre, so walls and edges carry no ripple
 }
 export interface Piece { material: string; pos: number[]; nrm: number[]; uv: number[]; idx: number[]; }
 
@@ -75,7 +79,7 @@ export class Cutter {
       const k = key(a, b), hit = cross.get(k); if (hit !== undefined) return hit;
       const A = this.verts[a], B = this.verts[b]; let lo = 0, hi = 1; const fa = F(a);
       let t = fa / (fa - F(b));
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < (r.exact ? 18 : 5); i++) {
         const ft = f(this.surf.point(A.u + (B.u - A.u) * t, A.v + (B.v - A.v) * t));
         if (ft * fa > 0) lo = t; else hi = t; t = (lo + hi) / 2;
       }
@@ -90,24 +94,37 @@ export class Cutter {
       one.push(a, ab, ca); two.push(ab, b, c, ab, c, ca); rim.push(n === 1 ? [ab, ca] : [ca, ab]);
     }
     this.tris = outside;
-    if (r.material) this.emit(r.material, inside, r.view, r.inset);
-    if (r.inset && r.wall) this.walls(r.wall, rim, r.inset);
+    if (r.material) this.emit(r.material, inside, r.view, r.inset, r.warp, r.tile);
+    if (r.warp && r.wall) this.warpWalls(r.wall, rim, r.warp, r.wallFrom);
+    else if (r.inset && r.wall) this.walls(r.wall, rim, r.inset);
   }
   finish(material: string): void { this.emit(material, this.tris, 'side'); this.tris = []; }
 
   piece(material: string): Piece {
     let p = this.pieces.get(material); if (!p) this.pieces.set(material, (p = { material, pos: [], nrm: [], uv: [], idx: [] })); return p;
   }
-  private emit(material: string, tris: number[], view: View, inset: V3 = [0, 0, 0]): void {
+  private emit(material: string, tris: number[], view: View, inset: V3 = [0, 0, 0], warp?: (p: V3) => V3, tile = 1): void {
     const out = this.piece(material), map = new Map<number, number>();
     for (const i of tris) {
       let k = map.get(i);
       if (k === undefined) {
-        const q = this.verts[i], n = this.surf.normal(q.u, q.v), c = viewCoords(view, q.p);
+        const q = this.verts[i], n = warp ? this.surf.normal(q.u, q.v, warp) : this.surf.normal(q.u, q.v), c = viewCoords(view, q.p);
         k = out.pos.length / 3; map.set(i, k);
-        out.pos.push(q.p[0] + inset[0], q.p[1] + inset[1], q.p[2] + inset[2]); out.nrm.push(...n); out.uv.push(c[0], c[1]);
+        if (warp) { out.pos.push(...warp(q.p)); out.nrm.push(...n); out.uv.push(c[0] * tile, c[1] * tile); out.idx.push(k); continue; }
+        out.pos.push(q.p[0] + inset[0], q.p[1] + inset[1], q.p[2] + inset[2]); out.nrm.push(...n); out.uv.push(c[0] * tile, c[1] * tile);
       }
       out.idx.push(k);
+    }
+  }
+  private warpWalls(material: string, rim: [number, number][], warp: (p: V3) => V3, from: (p: V3) => V3 = p => p): void {
+    const out = this.piece(material), sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    for (const [i, j] of rim) {
+      const p = this.verts[i].p, q = this.verts[j].p, a = from(p), b = from(q), c = warp(p), d = warp(q), e = sub(b, a), f = sub(c, a), g = sub(d, b), h: V3 = [f[0] + g[0], f[1] + g[1], f[2] + g[2]];
+      const n = [e[1] * h[2] - e[2] * h[1], e[2] * h[0] - e[0] * h[2], e[0] * h[1] - e[1] * h[0]], l = Math.hypot(n[0], n[1], n[2]);
+      if (l < 1e-8) continue; // no step here: the region leaves the skin flush
+      const k = out.pos.length / 3;
+      for (const v of [a, c, b, d]) { out.pos.push(...v); out.nrm.push(n[0] / l, n[1] / l, n[2] / l); out.uv.push(v[0], v[1]); }
+      out.idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
     }
   }
   private walls(material: string, rim: [number, number][], d: V3): void {

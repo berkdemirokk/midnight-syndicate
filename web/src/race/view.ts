@@ -2,51 +2,151 @@
 import * as THREE from 'three';
 import { Car, loadCar } from '../car/car';
 import { FLEET, type CarId } from '../car/fleet';
-import { Q, bloom, cam, r, scene, shadow } from '../ctx';
+import { Q, bloom, cam, q, r, scene, shadow, test, tier } from '../ctx';
+import { demo } from './demo';
+import { fittings } from './fittings';
+import { Fx, fxCar, type FxCar } from './fx';
 import type { CarSim, Race } from './sim';
 import { Mirror, World } from './world';
 
 export interface Entrant { id: CarId; paint: string; } // same order as Race.cars, the player last
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; lean: number; pitch: number; v: number };
+type Spring = { x: number; v: number };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number };
+const spring = (): Spring => ({ x: 0, v: 0 });
+/** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
+const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
+const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
+const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
+const smooth = (t: number): number => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
+const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
+/** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
+const LIMIT = 7.8;
 const makeNight = (): THREE.Texture => { const s = new THREE.Scene(); s.background = new THREE.Color(0x070a16); const add = (w: number, h: number, p: [number, number, number], c: number, k: number): void => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
   for (let i = -4; i <= 4; i++) { add(1.5, 1.8, [10, 1.6, i * 3], 0xff9838, 3.2); add(1, 1.3, [10, 5, i * 3 + 1], 0xffa850, 1.1); add(0.5, 0.5, [-7, 5, i * 5], 0xffb060, 9); add(0.5, 0.5, [7, 7, i * 5 + 2], 0xffb060, 9); } add(30, 3, [-16, 1.2, 0], 0x25407a, 0.9); add(20, 9, [0, 14, 0], 0x1a2550, 0.8);
   const f = new THREE.Mesh(new THREE.CircleGeometry(30, 24), new THREE.MeshBasicMaterial({ color: 0x0b0906 })); f.rotation.x = -Math.PI / 2; f.position.y = -1; s.add(f); const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, 0.02).texture; g.dispose(); return t; };
 
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env = makeNight(); private views: View[] = [];
+  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env = makeNight(); private views: View[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
-  private readonly flame = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x6aa8ff, blending: THREE.AdditiveBlending, depthWrite: false }));
-  private readonly camPos = new THREE.Vector3(); private readonly look = new THREE.Vector3(); private camYaw = 0; private fov = 52;
-  constructor(race: Race) { this.world = new World(race.track); this.moon.position.set(-6, 5, -7); this.flame.material.map = this.world.glow; }
+  private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
+  private readonly fx = new Fx(tier === 'phone');
+  private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
+  private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3();
+  private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
+  private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0;
+  private gridAt = 0; private introFor = 0; private orbit = 0;
+  constructor(race: Race) { this.world = new World(race.track); this.moon.position.set(-6, 5, -7); }
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
     const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
     scene.clear(); scene.environment = this.env; scene.environmentIntensity = 1.5; scene.background = null; scene.fog = new THREE.FogExp2(0x0c0b14, 0.0021); r.toneMappingExposure = 1.15; bloom.strength = 0.42;
-    scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target);
-    this.views = race.cars.map((sim, i) => { const { id, paint } = who[i], root = new THREE.Group(), n = new Car(models[i][0], { id, paint }), f = new Car(models[i][1], { id, paint }); root.add(n, f, shadow()); scene.add(root); return { sim, near: n, far: f, root, lean: 0, pitch: 0, v: 0 }; });
-    const d = FLEET[who[who.length - 1].id].dim; this.flame.position.set(0, 0.34, d.length - (d.axleF + d.axleR) / 2 + 0.2); this.views[this.views.length - 1].root.add(this.flame);
+    scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
+    this.views = race.cars.map((sim, i) => {
+      const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }); root.add(near, far, shadow()); scene.add(root);
+      // Lamps and jets sit where this model's own lamps and exhaust tips are
+      const d = FLEET[id].dim, mid = (d.axleF + d.axleR) / 2, fx = fxCar(sim, (d.trackF + d.trackR) / 2, d.axleR - mid, fittings(models[i][0].body, d));
+      // Rear wheels of both models, so a launch can spin them faster than the road passes
+      const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0 };
+    });
+    this.list = this.views.map(w => w.fx);
   }
   /** After a jump in simulation time: no camera swing. */
-  settle(race: Race): void { this.camYaw = race.player.h; }
+  settle(race: Race): void {
+    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0;
+    this.gridAt = race.clock; this.introFor = race.clock < -2.5 && !this.calm ? Math.max(1.7, -race.clock - 3.1) : 0; // a longer countdown gives a longer move
+    for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
+    this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt));
+  }
   frame(R: Race, dt: number): void {
-    const me = R.player;
+    const me = R.player, v = me.speed; this.t += dt; const t = this.t, grid = R.phase === 'grid';
+    cam.getWorldDirection(this.fwd);
+    for (let i = 0; i < this.views.length; i++) this.pose(R, this.views[i], i, dt);
+    this.drive(R, dt);
+    this.fx.update(dt, this.list, cam, this.world.lamps, this.views[this.views.length - 1].fx, this.calm);
+    // Cars behind the lens are not drawn; rivals past 14 m use the light model
+    cam.getWorldDirection(this.fwd);
     for (const w of this.views) {
-      const s = w.sim, d = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), close = s === me || d < 20; w.near.visible = close; w.far.visible = !close; w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h;
-      const v = s.speed, ac = dt > 0 ? (v - w.v) / dt : 0; w.v = v; w.lean += (Math.max(-0.05, Math.min(0.05, -s.yaw * v * 0.0024)) - w.lean) * Math.min(1, dt * 7); w.pitch += (Math.max(-0.022, Math.min(0.018, ac * 0.0016)) - w.pitch) * Math.min(1, dt * 6);
-      const c = close ? w.near : w.far; c.body.rotation.set(w.pitch, 0, w.lean); c.setWheels(s.roll, -s.steer * (0.42 - Math.min(0.32, v * 0.005)) - s.drift * s.steer * -0.35); c.setBrake(s.braking);
+      const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 14 * 14;
+      w.root.visible = s === me || dx * this.fwd.x + dz * this.fwd.z > -5; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
     }
-    this.flame.visible = me.boosting; if (me.boosting) { const k = 0.55 + Math.random() * 0.3; this.flame.scale.set(k, k * 0.75, 1); }
-    // Camera follows the travel direction, so a drift shows the car's flank
-    const v = me.speed, dir = v > 4 ? Math.atan2(-me.vx, -me.vz) : me.h, mix = me.h + Math.atan2(Math.sin(dir - me.h), Math.cos(dir - me.h)) * 0.65; this.camYaw += Math.atan2(Math.sin(mix - this.camYaw), Math.cos(mix - this.camYaw)) * Math.min(1, dt * 6.5);
-    const tall = innerHeight > innerWidth, back = (tall ? 7.6 : 5.7) + (me.boosting ? 0.7 : 0) + v * 0.007, high = tall ? 2.7 : 1.95; this.camPos.set(me.x + Math.sin(this.camYaw) * back, high, me.z + Math.cos(this.camYaw) * back); const n = R.track.near(this.camPos.x, this.camPos.z, me.idx), lim = 11.5; if (Math.abs(n.d) > lim) { const o = Math.abs(n.d) - lim, g = Math.sign(n.d); this.camPos.x += n.tz * g * o; this.camPos.z -= n.tx * g * o; }
-    cam.position.copy(this.camPos); if (me.hit > 0.2) cam.position.y += Math.sin(performance.now() * 0.06) * me.hit * 0.035; this.look.set(me.x - Math.sin(this.camYaw) * 7, 0.95, me.z - Math.cos(this.camYaw) * 7); cam.lookAt(this.look);
-    this.fov += ((tall ? 64 : 53) + v * 0.12 + (me.boosting ? 6 : 0) - this.fov) * Math.min(1, dt * 4); if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    const b = this.views[this.views.length - 1].fx; this.burner.intensity = b.boost * 2.4 + b.pop * 5; this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 0.5), 0.45, me.z + Math.cos(me.h) * (b.pipes[0].z + 0.5));
     // The two nearest lamps light the player's paint as they pass
-    if (this.world.lamps.length) { let a = 0, b = 0, da = 1e9, db = 1e9; this.world.lamps.forEach((l, i) => { const e = (l.x - me.x) ** 2 + (l.z - me.z) ** 2; if (e < da) { db = da; b = a; da = e; a = i; } else if (e < db) { db = e; b = i; } }); this.lampA.position.copy(this.world.lamps[a]); this.lampB.position.copy(this.world.lamps[b]); }
-    this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
+    if (this.world.lamps.length) { const L = this.world.lamps; let a = 0, c = 0, da = 1e9, db = 1e9; for (let i = 0; i < L.length; i++) { const e = (L[i].x - me.x) ** 2 + (L[i].z - me.z) ** 2; if (e < da) { db = da; c = a; da = e; a = i; } else if (e < db) { db = e; c = i; } } this.lampA.position.copy(L[a]); this.lampB.position.copy(L[c]); }
+    // Head-on, a full beam on the wet road whites out the frame: hold it low until the camera is round
+    this.head.intensity = this.introFor && R.clock < this.gridAt + this.introFor * 0.8 ? 1.5 : 11; this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
+    if (test) Object.assign(window, { __cam: { t: +t.toFixed(3), clock: +R.clock.toFixed(3), kmh: Math.round(v * 3.6), fov: +cam.fov.toFixed(2), back: +Math.hypot(cam.position.x - me.x, cam.position.z - me.z).toFixed(2), high: +cam.position.y.toFixed(3), side: +this.side.toFixed(3), boost: me.boosting, drift: +me.drift.toFixed(2), grid, fps30: true } });
+  }
+  /** Body on its springs, wheels, brake lamps. */
+  private pose(R: Race, w: View, i: number, dt: number): void {
+    const s = w.sim, v = s.speed, grid = R.phase === 'grid';
+    w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h;
+    // Waiting on the grid each driver stabs the throttle on his own beat
+    const blip = grid && R.clock > -3.3 ? Math.max(0, Math.sin(R.clock * 7.3 + i * 2.4)) ** 6 : 0; w.fx.blip = blip;
+    const launch = !grid && R.clock < 0.9 ? 1 - R.clock / 0.9 : 0;
+    const roll = pull(w.roll, clamp(s.latG * 0.034, -0.06, 0.06), 80, 9.5, dt), pitch = pull(w.pitch, clamp(s.longG * 0.024, -0.034, 0.024) + launch * 0.02, 90, 9.5, dt);
+    if (s.hit > w.fx.hit + 0.15) { w.bump.v += s.hit * 0.7; w.roll.v += s.hitSide * s.hit * 0.6; }
+    pull(w.bump, 0, 220, 14, dt);
+    // Small suspension movement tied to the road, so it stops when the car stops
+    const along = s.progress(R.track), road = Math.min(1, v / 30) * (Math.sin(along * 2.3 + i) * 0.0045 + Math.sin(along * 5.9) * 0.0028) + blip * Math.sin(R.clock * 95) * 0.0055;
+    const close = w.near.visible, c = close ? w.near : w.far, rz = roll + blip * Math.sin(R.clock * 71) * 0.006, H = 0.45;
+    c.body.rotation.set(pitch, 0, rz); c.body.position.set(Math.sin(rz) * H, road - w.bump.x * 0.05 - Math.max(0, pitch) * 0.55, -Math.sin(pitch) * H);
+    // Front wheels follow the wheel, and point down the line of travel once the tail is out
+    const travel = v > 6 ? wrap(Math.atan2(-s.vx, -s.vz) - s.h) : 0, lock = -s.steer * (0.42 - Math.min(0.32, v * 0.005)), angle = lock + (clamp(travel, -0.55, 0.55) - lock) * s.drift;
+    c.setWheels(s.roll, angle); c.setBrake(s.braking);
+    if (!grid && v < 14 && s.throttle > 0.5) w.spun += (1 - v / 14) * dt * 34; else if (blip > 0.5) w.spun += dt * 3;
+    for (const o of w.wheels[close ? 0 : 1]) o.rotation.x -= w.spun * (o.userData.dir as number);
+  }
+  /** The chase camera, the run along the grid before the start and the turn around the car after the flag. */
+  private drive(R: Race, dt: number): void {
+    const me = R.player, v = me.speed, T = R.track, tall = innerHeight > innerWidth, fast = clamp(v / 80, 0, 1), calm = this.calm, t = this.t, k = dt > 0 ? 1 : 0;
+    // Follow the direction of travel, so a drift shows the car's flank
+    const dir = v > 4 ? Math.atan2(-me.vx, -me.vz) : me.h, mix = me.h + wrap(dir - me.h) * (tall ? 0.42 : 0.68); // a narrow screen follows the nose more, to keep the car in frame
+    this.camYaw += wrap(mix - this.camYaw) * ease(5.5, dt);
+    // Weight: falls behind under power, closes under braking, is thrown to the outside of a bend
+    this.lag += (clamp(me.longG, -1.2, 1.2) * (calm ? 0.2 : 0.62) - this.lag) * ease(3.2, dt);
+    this.side += (clamp(-me.latG * 0.3, -0.5, 0.5) * (calm ? 0.3 : 1) - this.side) * ease(3.5, dt);
+    const bend = T.k[Math.floor((me.s + 8 + v * 0.55) / T.step) % T.n]; this.into += (clamp(bend * (v + 15) * 4.2, -1.8, 1.8) * (tall ? 0.35 : 1) - this.into) * ease(2.6, dt);
+    if (me.boosting && !this.boosted && !calm) { this.punch.v += 9; } this.boosted = me.boosting;
+    pull(this.punch, 0, 42, 8.5, dt);
+    if (me.hit > this.hit + 0.1 && !calm) this.shake = Math.max(this.shake, me.hit); this.hit = me.hit; this.shake *= Math.exp(-dt * 6 * k);
+    // A rival between the lens and the car: rise over it
+    const yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : 5.9) - fast * 0.55 + this.lag + this.punch.x * 0.55;
+    let need = 0; for (const c of R.cars) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
+    this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
+    const high = (tall ? 2.75 : 1.96) - fast * (calm ? 0.1 : 0.34) + this.lift * 1.15;
+    let px = me.x + yx * back + yz * this.side, py = high, pz = me.z + yz * back - yx * this.side;
+    let ax = me.x - yx * 7 + yz * this.into, ay = (tall ? 0.9 : 0.92) - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
+    let fov = (tall ? 62 : 51) + Math.pow(fast, 1.35) * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6.5) : 0) + this.punch.x * 6;
+
+    // Before the start: a low glide from the front of the grid, round the flank of our car, into the chase seat
+    const u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;
+    if (u < 1) {
+      const e = smooth(u), w = smooth((u - 0.55) / 0.45), yaw = this.camYaw - 2.95 * (1 - smooth(e)), far = back + (18 - back) * (1 - e) ** 3;
+      px = me.x + Math.sin(yaw) * far + yz * this.side * w; pz = me.z + Math.cos(yaw) * far - yx * this.side * w; py = 0.55 + (py - 0.55) * e * e;
+      ax = me.x + (ax - me.x) * w; az = me.z + (az - me.z) * w; ay = 0.7 + (ay - 0.7) * w; fov = (tall ? 62 : 40) + (fov - (tall ? 62 : 40)) * e;
+    }
+    // After the flag: swing round to the nose of the car, keeping it clear of the result
+    if (R.phase === 'finish' && me.done && !calm) {
+      const since = R.clock - me.done; this.orbit ||= me.d > 0 ? -1 : 1;
+      const e = smooth(since / 2.8), yaw = this.camYaw + this.orbit * (e * 2.45 + Math.max(0, since - 2.8) * 0.05), far = back + ((tall ? 9.6 : 6.3) - back) * e, w = smooth(since / 1.2);
+      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = py + (1.2 - py) * w;
+      const fx = (me.x - px) / far, fz = (me.z - pz) / far, shift = tall ? 0 : 2.1 * w;
+      ax += (me.x - fz * shift - ax) * w; az += (me.z + fx * shift - az) * w; ay += ((tall ? -1.1 : 0.75) - ay) * w; fov += ((tall ? 58 : 46) - fov) * w;
+    }
+    // Never through a wall or a post
+    const n = T.near(px, pz, me.idx); if (Math.abs(n.d) > LIMIT) { const o = Math.abs(n.d) - LIMIT, g = Math.sign(n.d); px += n.tz * g * o; pz -= n.tx * g * o; }
+    // Road buzz above 200 km/h and a jolt away from whatever was struck
+    if (!calm && u >= 1) {
+      const buzz = clamp((v - 55) / 22, 0, 1) * 0.011 + (me.boosting ? 0.006 : 0), jolt = this.shake * 0.11, x = Math.sin(t * 43) * jolt * -me.hitSide;
+      px += yz * x; pz -= yx * x; py += buzz * (Math.sin(t * 71) + Math.sin(t * 113) * 0.6) + Math.sin(t * 57) * jolt * 0.5; ax += yz * x * 0.5 + buzz * Math.sin(t * 89); az -= yx * x * 0.5;
+    }
+    cam.position.set(px, py, pz); this.aim.set(ax, ay, az); cam.lookAt(this.aim);
+    this.fov = this.fov ? this.fov + (fov - this.fov) * ease(u < 1 ? 30 : 5, dt) : fov; if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    cam.updateMatrixWorld();
   }
   drawMirror(): void {
-    const lod = this.views.map(w => [w, w.near.visible] as const); for (const [w] of lod) { w.far.visible = true; w.near.visible = false; const s = w.sim; w.far.setWheels(s.roll, 0); w.far.setBrake(s.braking); } this.mirror.render(r, scene, cam, this.world, []); for (const [w, c] of lod) { w.near.visible = c; w.far.visible = !c; }
+    const lod = this.views.map(w => [w, w.near.visible] as const); for (const [w] of lod) { w.far.visible = true; w.near.visible = false; const s = w.sim; w.far.setWheels(s.roll, 0); w.far.setBrake(s.braking); } this.mirror.render(r, scene, cam, this.world, this.fx.noMirror); for (const [w, c] of lod) { w.near.visible = c; w.far.visible = !c; }
   }
 }

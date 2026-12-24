@@ -29,8 +29,14 @@ export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim
 export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`cars/${id}_${q}.bin`);
 let fixed: Record<Exclude<Mat, 'paint'>, THREE.Material> & { tyre: THREE.Material; disc: THREE.Material; caliper: THREE.Material } | undefined;
 /** A lamp or headlight point mirrored in clearcoat is thousands of times brighter than the paint and blooms into a ball; hold it to a small glint. */
-const soft = <M extends THREE.Material>(m: M): M => {
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+const soft = <M extends THREE.Material>(m: M, sky = 1): M => { // sky: share of the environment that is mirrored
+  if (sky !== 1) m.customProgramCacheKey = () => `soft${sky}`;
+  m.onBeforeCompile = s => { if (sky !== 1) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+  radiance *= ${sky.toFixed(2)};
+  #ifdef USE_CLEARCOAT
+  clearcoatRadiance *= ${sky.toFixed(2)};
+  #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5));
   #ifdef USE_CLEARCOAT
   clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9));
@@ -48,6 +54,8 @@ const materials = () => fixed ??= {
   lens: soft(new THREE.MeshPhysicalMaterial({ color: 0xdfe8f4, roughness: 0.05, metalness: 0.1, emissive: 0xbcd2ff, emissiveIntensity: 0.5, clearcoat: 1 })),
   line: new THREE.MeshBasicMaterial({ color: 0x020203 }),
   cabin: new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.85, side: THREE.DoubleSide }),
+  hide: new THREE.MeshStandardMaterial({ color: 0x7a4526, roughness: 0.62, side: THREE.DoubleSide }),
+  seat: new THREE.MeshStandardMaterial({ color: 0x6e0c11, roughness: 0.7, side: THREE.DoubleSide }),
   plate: new THREE.MeshStandardMaterial({ map: plateTex(), roughness: 0.45 }),
   tyre: new THREE.MeshStandardMaterial({ color: 0x0f1011, roughness: 0.86 }),
   disc: new THREE.MeshStandardMaterial({ color: 0xffffff, map: discTex(), roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide }),
@@ -70,8 +78,14 @@ export class Car extends THREE.Group {
     this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
     soft(this.paint);
     this.tailMat = (m.tail as THREE.MeshBasicMaterial).clone();
+    // A car with its own roof colour has a dark canopy: tone down the sky in it, or the grazing reflection turns black to pale grey.
+    const canopy = new Map<Mat, THREE.Material>();
+    if (entry.roof) {
+      const roof = soft((m.gloss as THREE.MeshPhysicalMaterial).clone(), 0.22), pane = soft((m.glass as THREE.MeshPhysicalMaterial).clone(), 0.22);
+      roof.color.set(entry.roof); pane.opacity = 0.8; canopy.set('gloss', roof).set('glass', pane);
+    }
     for (const [k, gm] of g.body as Map<Mat, THREE.BufferGeometry>) {
-      const mesh = new THREE.Mesh(gm, k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : m[k]);
+      const mesh = new THREE.Mesh(gm, k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : canopy.get(k) ?? m[k]);
       mesh.name = k; mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
     }
     this.add(this.body);

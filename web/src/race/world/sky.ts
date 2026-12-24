@@ -1,0 +1,34 @@
+/** Night sky with moonlit cloud, layered far hills full of houses. */
+import * as THREE from 'three';
+import { canvas, seeded } from './kit';
+import { HAZE, inMirror, noise } from './shader';
+
+export const sky = (): THREE.Mesh => {
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { nz: { value: noise }, inMirror },
+    vertexShader: 'varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); gl_Position=p.xyww; }',
+    fragmentShader: `varying vec3 d; uniform float inMirror; ${HAZE}
+      float cl(vec2 q){ return texture2D(nz,q*.11).r*.62+texture2D(nz,q*.37+.3).r*.26+texture2D(nz,q*1.3).r*.12; }
+      void main(){ vec3 v=normalize(d),mo=normalize(vec3(-.565,.328,-.757)); float y=max(v.y,0.); vec3 c=skyBase(v); vec2 q=v.xz/(y+.22),mq=mo.xz/(mo.y+.22);
+        vec2 g=v.xz/(1.+y)*230.; vec2 cell=floor(g); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453); float star=step(.9972,h)*smoothstep(.5,.05,length(fract(g)-.5))*fract(h*9173.); 
+        float a=cl(q),b=cl(q+normalize(mq-q+1e-4)*.55); float k=smoothstep(.40,.60,a)*smoothstep(.0,.16,y); float near=max(dot(v,mo),0.); // cloud thins towards the moon side: lit edge
+        c+=vec3(.55,.6,.7)*star*(1.-k)*smoothstep(.12,.5,y); float edge=clamp((a-b)*5.+.35,0.,1.);
+        float disc=smoothstep(.99977,.99985,near); vec3 mc=vec3(.98,.95,.86)*(.62+.6*texture2D(nz,(v.xy-mo.xy)*9.).r); c=mix(c,mc,disc*(1.-inMirror*.85)); c+=(vec3(.045,.052,.070)*pow(near,140.)+vec3(.018,.022,.032)*pow(near,14.))*(1.-inMirror*.7);
+        vec3 cc=vec3(.008,.010,.020)+vec3(.120,.136,.185)*edge*(.20+pow(near,4.)*.85)*(1.-inMirror*.45)+vec3(.085,.042,.020)*exp(-y*5.5)*(1.15-edge); c=mix(c,cc,k*.86);
+        gl_FragColor=vec4(c,1.); }` });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), m); s.frustumCulled = false; s.renderOrder = -10; return s;
+};
+
+/** One ring of hills: silhouettes of stacked houses with lit windows, paler the farther they stand. */
+const hills = (seed: number, high: number, haze: number, lights: number): HTMLCanvasElement => canvas(2048, 256, c => {
+  const r = seeded(seed), T = Math.PI * 2, top = (x: number): number => { const f = x / 2048; return 256 - high * (0.52 + 0.26 * Math.sin(f * T + seed) + 0.15 * Math.sin(f * T * 3 + seed * 2) + 0.07 * Math.sin(f * T * 7 + seed)); };
+  const shade = (k: number): string => `rgb(${Math.round(9 + 26 * haze + k * 9)},${Math.round(11 + 22 * haze + k * 7)},${Math.round(20 + 34 * haze + k * 6)})`;
+  c.fillStyle = shade(0); c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 2048; x += 3) c.lineTo(x, top(x) + (r() < 0.4 ? r() * 3 : 0)); c.lineTo(2048, 256); c.fill();
+  // Trees on the crest, then terraces of house fronts from top to shore
+  for (let i = 0; i < 900; i++) { const x = r() * 2048, y = top(x); c.fillStyle = shade(-0.3); c.beginPath(); c.arc(x, y + 1, 1.5 + r() * 3.5, 0, 7); c.fill(); }
+  for (let j = 0; j < 11; j++) for (let x = r() * 12; x < 2048; ) { const f = (j + 0.6) / 11, t = top(x), y = t + (256 - t) * f + (r() - 0.5) * 5, w = 9 + r() * 15, h = 8 + r() * 11 + f * 6; if (r() < 0.72) { c.fillStyle = shade(0.25 + r() * 1.1 + f * 0.8); c.fillRect(x, y - h, w, h + 3); if (r() < 0.5) { c.fillStyle = shade(-0.2); c.beginPath(); c.moveTo(x - 0.8, y - h); c.lineTo(x + w / 2, y - h - 2.6); c.lineTo(x + w + 0.8, y - h); c.fill(); }
+      for (let q = 0; q < 3; q++) if (r() < lights) { const warm = r(); c.fillStyle = warm < 0.72 ? `rgba(255,${168 + r() * 50},${84 + r() * 60},${0.35 + r() * 0.65})` : warm < 0.9 ? `rgba(255,236,205,${0.3 + r() * 0.6})` : `rgba(170,205,255,${0.3 + r() * 0.5})`; c.fillRect(x + 1 + r() * (w - 4), y - h + 1 + r() * (h - 3), 2.4, 2.8); } } x += w + r() * 5; }
+  const g = c.createLinearGradient(0, 150, 0, 256); g.addColorStop(0, '#0000'); g.addColorStop(1, `rgba(120,66,34,${0.18 + haze * 0.2})`); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, 2048, 256);
+});
+export const farShore = (): THREE.Mesh[] => ([[1900, 5, 250, 150, 0.9, 0.14, 8], [1450, 9, 170, 205, 0.25, 0.26, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
+  const t = new THREE.CanvasTexture(hills(seed, high, hz, li)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rep; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = h / 2 - 4; m.renderOrder = -9 + i; return m;
+});

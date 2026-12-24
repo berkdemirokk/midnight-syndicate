@@ -81,15 +81,16 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
     for (let i = 0; i < pc.pos.length; i += 3) { pos.push(pc.pos[i + 2], pc.pos[i + 1], pc.pos[i] - MID); nrm.push(pc.nrm[i + 2], pc.nrm[i + 1], pc.nrm[i]); }
     put(m as Mat, orient(geom(pos, nrm, pc.uv, pc.idx)));
   }
-  if (q === 'far') return merge(bag);
+  if (q === 'far' && !design.farExtras) return merge(bag);
 
   const proj = new Projector(surf);
+  if (q === 'far') { design.farExtras!({ put, plate, tube, blob, proj, w, mid: MID, q }); return merge(bag); }
   if (q === 'hero') for (const l of shutLines) {
     const pos: number[] = [], nrm: number[] = [], uv: number[] = [], idx: number[] = [];
     const pts: P2[] = [];
     const cv = new THREE.CatmullRomCurve3(l.pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'catmullrom', 0.3), n = Math.ceil(cv.getLength() / 0.025);
     for (let i = 0; i <= n; i++) { const p = cv.getPoint(i / n); pts.push([p.x, p.y]); }
-    const hit = pts.map(([a, b]) => { const h = proj.find(l.view, a, b, l.where); return { p: w(h.p), n: new THREE.Vector3(h.n[2], h.n[1], h.n[0]) }; });
+    const hit = pts.map(([a, b]) => { const h = proj.find(l.view, a, b, l.where); return { p: w(l.warp ? l.warp(h.p) : h.p), n: new THREE.Vector3(h.n[2], h.n[1], h.n[0]) }; });
     hit.forEach((h, i) => {
       const t = hit[Math.min(i + 1, n)].p.clone().sub(hit[Math.max(i - 1, 0)].p).normalize(), side = t.cross(h.n).normalize();
       for (const k of [-1, 1]) { const v = h.p.clone().addScaledVector(side, k * 0.0022).addScaledVector(h.n, 0.0012); pos.push(v.x, v.y, v.z); nrm.push(h.n.x, h.n.y, h.n.z); uv.push(0, 0); }
@@ -107,7 +108,7 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
   const sw = new THREE.TorusGeometry(0.17, 0.014, 8, 28); sw.rotateX(-0.35); sw.translate(-0.36, 0.93, 2.32 - MID); put('cabin', clean(sw), false);
   }
   // Wheel housings
-  for (const s of [DIM.axleF, DIM.axleR]) {
+  if (!design.ownHousings && design.housing !== false) for (const s of [DIM.axleF, DIM.axleR]) {
     const c = new THREE.CylinderGeometry(0.42, 0.42, 0.36, 28, 1, true); c.rotateZ(Math.PI / 2); c.translate(0.76, DIM.wheelR + 0.01, s - MID); put('cabin', clean(c));
     const d = new THREE.CircleGeometry(0.42, 28); d.rotateY(Math.PI / 2); d.translate(0.58, DIM.wheelR + 0.01, s - MID); put('cabin', clean(d));
   }

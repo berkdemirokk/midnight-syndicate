@@ -1,0 +1,89 @@
+/** Wet surfaces: asphalt, pavement, markings, sea. They read the mirror image; sharp in puddles, long and soft on rough asphalt. */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tier } from '../../ctx';
+import { decalMap, paveMap, roadMask } from './atlas';
+import { BEND, H, KERB, SEA_TO, WALK, type Layout } from './kit';
+import { HAZE, lampGLSL, noise, time } from './shader';
+
+export interface Reflect { tex: { value: THREE.Texture | null }; mat: { value: THREE.Matrix4 }; on: { value: number }; }
+type Kind = 'road' | 'pave' | 'mark' | 'sea';
+const TAPS = tier === 'phone' ? 4 : 7;
+
+const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
+  const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 });
+  m.customProgramCacheKey = () => `wet-${kind}`;
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, { rTex: ref.tex, rMat: ref.mat, rOn: ref.on, uT: time, nz: { value: noise }, mk: { value: mask ?? null } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 trk; varying vec3 vK; varying vec3 wP; uniform mat4 rMat; varying vec4 rUv;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=trk; vec4 wp=modelMatrix*vec4(position,1.); wP=wp.xyz; rUv=rMat*wp;');
+    // Lamps come from the track-coordinate formula, so the moving point lights would light the road twice
+    const lights = THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 )', '( 0 > 1 )');
+    const surface = kind === 'road' ? `
+      vec4 M=texture2D(mk,vec2(vK.x/15.+.5,vK.y/${(lay.t.length / Math.round(lay.t.length / 60)).toFixed(4)})); vec4 Z=texture2D(nz,wP.xz*.021),Y=texture2D(nz,wP.xz*.13);
+      float far=smoothstep(30.,140.,length(cameraPosition-wP)); float hgt=M.b-.5+(Z.r-.5)*.95+(Y.g-.5)*.36*(1.-far*.6); pud=smoothstep(-.125,-.172,hgt-(texture2D(map,vMapUv).g-.30)*.22); damp=smoothstep(.13,-.09,hgt);
+      vec3 a2=texture2D(map,vMapUv*.31+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,a2,.45); float paint=smoothstep(.78,.9,M.r); diffuseColor.rgb*=M.r*2.1; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.45,.41)*(.7+.4*Y.b),paint);
+      diffuseColor.rgb*=mix(.88,.42,damp)*mix(1.,.55,pud); rgh=mix(.42+M.g*.5,.34,damp);`
+      : kind === 'pave' ? `
+      vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float hgt=(Z.r-.5)+(Y.g-.5)*.3; pud=smoothstep(-.16,-.20,hgt)*step(.6,abs(vK.x)-${H.toFixed(1)}); damp=smoothstep(.16,-.12,hgt);
+      float e=abs(vK.x)-${H.toFixed(1)}; if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
+      diffuseColor.rgb*=mix(.95,.5,damp); rgh=mix(.75,.42,damp);`
+      : kind === 'mark' ? `rgh=.45; pud=0.; damp=.5; vec4 Y=texture2D(nz,wP.xz*.3); diffuseColor.rgb*=.6*(.7+.4*Y.b); diffuseColor.a*=.86;`
+      : `rgh=.3; pud=1.; damp=1.;`;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vK,wP; varying vec4 rUv; uniform sampler2D rTex,mk; uniform float rOn,uT; float pud,damp,rgh; ${HAZE} ${lampGLSL(lay)}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>\n${surface}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(rgh,.16,pud);')
+      .replace('#include <normal_fragment_maps>', kind === 'road' ? 'vec3 flatN=normal;\n#include <normal_fragment_maps>\nvec3 bumpN=normal; normal=normalize(mix(normal,flatN,max(pud*.96,smoothstep(20.,110.,length(cameraPosition-wP))*.8)));' : '#include <normal_fragment_maps>')
+      .replace('#include <lights_fragment_begin>', lights)
+      .replace('#include <opaque_fragment>', `
+      { vec3 V=cameraPosition-wP; float dist=length(V); V/=dist; float nv=max(V.y,0.),fr=.02+.98*pow(1.-nv,5.); vec2 uv=rUv.xy/rUv.w; outgoingLight=min(outgoingLight-reflectedLight.directSpecular*.85,vec3(1.2)); // the mirror image already carries the lights
+        ${kind === 'sea' ? `
+        vec4 A=texture2D(nz,wP.xz*vec2(.019,.031)+uT*vec2(.006,.010)),B=texture2D(nz,wP.xz*vec2(.071,.103)-uT*vec2(.013,.009)); float w=(A.g-.5)+(B.g-.5)*.8+(B.b-.5)*.35; float am=mix(.11,.045,smoothstep(20.,400.,dist));
+        vec3 c=vec3(0.); for(int i=0;i<${TAPS};i++){ float o=(float(i)/${(TAPS - 1).toFixed(1)}-.35); c+=min(textureLod(rTex,uv+vec2(w*am*.25,w*am+o*am*1.1),1.5).rgb,vec3(5.)); } c/=${TAPS.toFixed(1)};
+        outgoingLight=vec3(.004,.008,.014)+c*(.10+.62*pow(1.-nv,4.))*(.62+w*1.7)*rOn;`
+        : `
+        vec4 G=texture2D(nz,vK.xy*vec2(1.7,1.1)); vec2 j=(G.bg-.5)+(texture2D(nz,vK.xy*vec2(5.3,3.7)).bg-.5); float nearK=1./(1.+dist*.06);
+        vec2 rip=texture2D(nz,vK.xy*.21+uT*vec2(.031,.022)).gb-texture2D(nz,vK.xy*.27-uT*vec2(.025,.034)).gb;
+        vec3 sharp=pud>.01?min(textureLod(rTex,uv+(j*vec2(.0022,.004)+rip*vec2(.004,.013))*nearK,dist*.012).rgb,vec3(6.)):vec3(0.);
+        // Rough wet stone smears a light along the line of sight, not sideways
+        vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureLod(rTex,uv+vec2(j.x*.010*nearK+o*j.y*.006,o*.17+j.y*.05*nearK),${tier === 'phone' ? '3.4' : '3.0'}).rgb,vec3(3.5)); W+=k; } c/=W;
+        float grain=.55+.9*G.b; float rough=(.12+1.05*pow(1.-nv,4.2))*mix(.38,1.,damp)*mix(grain,1.,smoothstep(25.,90.,dist));
+        outgoingLight+=mix(c*rough*${kind === 'pave' ? '.75' : '1.'},sharp*min(.8,fr*1.35+.04),pud)*rOn;
+        outgoingLight+=diffuseColor.rgb*LAMP*lampGround(vK.xy)*2.2;`} outgoingLight=haze(outgoingLight,wP); }
+      #include <opaque_fragment>`);
+  };
+  return m;
+};
+
+/** Strip along the lap. pts: [lateral offset, height, u]; trk carries lateral, distance and how sharp the bend is. */
+export const strip = (lay: Layout, pts: readonly (readonly [number, number, number])[], from: number, to: number, vPer: number, stepLen = 4): THREE.BufferGeometry => {
+  const n = Math.max(1, Math.round((to - from) / stepLen)), P: number[] = [], U: number[] = [], K: number[] = [], N: number[] = [], I: number[] = [], w = (pts.length - 1) * 2;
+  for (let i = 0; i <= n; i++) {
+    const s = from + ((to - from) * i) / n, b = Math.min(1, Math.max(0, (lay.bend(s, 8) - BEND) * 900));
+    for (let q = 0; q < pts.length - 1; q++) { const [A, B] = [pts[q], pts[q + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, o = lay.t.at(s, 0), rx = Math.cos(o.h), rz = -Math.sin(o.h), nl = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L, sg = ny < 0 ? -1 : 1;
+      for (const e of [A, B]) { const p = lay.t.at(s, e[0]); P.push(p.x, e[1], p.z); U.push(e[2], s / vPer); K.push(e[0], s, b); N.push(rx * nl * sg, ny * sg, rz * nl * sg); } }
+    if (i) for (let q = 0; q < w; q += 2) { const k = i * w + q; I.push(k - w, k + 1, k, k - w, k - w + 1, k + 1); }
+  }
+  // Points run left to right or right to left; faces must look up
+  const g = new THREE.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['uv', U, 2], ['trk', K, 3], ['normal', N, 3]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(a, z)); if (pts[0][0] > pts[pts.length - 1][0]) for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.setIndex(I); g.computeBoundingSphere(); return g;
+};
+const load = (u: string, srgb: boolean): THREE.Texture => { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+
+export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
+  const L = lay.t.length, out: THREE.Mesh[] = [], road = wet({ map: load('tex/asphalt_basecolor.jpg', true), normalMap: load('tex/asphalt_normal.jpg', false), normalScale: new THREE.Vector2(0.9, 0.9) }, 'road', lay, ref, roadMask()), pave = wet({ map: paveMap() }, 'pave', lay, ref);
+  const along = L / Math.round(L / 4), pv = L / Math.round(L / 11.4), parts = tier === 'phone' ? 5 : 10;
+  for (let i = 0; i < parts; i++) {
+    const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along), road));
+    out.push(new THREE.Mesh(mergeGeometries([-1, 1].map(sd => strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + WALK + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), a, b, pv)))!, pave));
+  }
+  const mark = wet({ map: decalMap(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'mark', lay, ref), marks: THREE.BufferGeometry[] = [], decal = (s: number, len: number, d0: number, d1: number, u0: number, v0: number, u1: number, v1: number): void => { const g = strip(lay, [[d0, 0.006, u0], [d1, 0.006, u1]], s, s + len, 1, 2), u = g.getAttribute('uv'), k = g.getAttribute('trk'); for (let i = 0; i < u.count; i++) u.setY(i, v0 + ((k.getY(i) - s) / len) * (v1 - v0)); marks.push(g); };
+  decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905]) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }
+  const m = new THREE.Mesh(mergeGeometries(marks)!, mark); m.renderOrder = -1; out.push(m);
+  const sea = new THREE.PlaneGeometry(3000, 3000, 1, 1).rotateX(-Math.PI / 2); sea.setAttribute('trk', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); const s = new THREE.Mesh(sea, wet({ color: 0x03070d }, 'sea', lay, ref)); s.position.set(-1240, -1.7, 0); out.push(s); return out;
+};
+
+/** Dark land behind the pavements, cut along the quay. */
+export const land = (lay: Layout): THREE.BufferGeometry => {
+  const t = lay.t, quay = -H - WALK, sh = new THREE.Shape(), a = t.at(-40, quay); sh.moveTo(a.x, a.z + 700); for (let s = -40; s <= SEA_TO; s += 8) { const p = t.at(s, quay); sh.lineTo(p.x, p.z); } const e = t.at(SEA_TO, quay); sh.lineTo(e.x + 60, e.z - 500); sh.lineTo(900, e.z - 500); sh.lineTo(900, a.z + 700);
+  return new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2).translate(0, -0.06, 0);
+};

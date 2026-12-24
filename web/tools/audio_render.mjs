@@ -1,11 +1,12 @@
 // Renders the real sound graph offline in Chromium over a scripted race, one WAV per engine.
-//   node tools/audio_render.mjs [v6 v8 v12] [--solo] [--old=<git rev>]     -> shots/audio/*.wav + *.json
+//   node tools/audio_render.mjs [v6 f6 v8f ...] [--solo | --only=engine] [--tour] [--old=<git rev>]     -> shots/audio/*.wav + *.json
+//   --tour: the same car at walking-to-town pace in six places round the lap, so the town and the echo can be compared.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
-const args = process.argv.slice(2), solo = args.includes('--solo'), old = args.find(a => a.startsWith('--old='))?.slice(6);
+const args = process.argv.slice(2), solo = args.includes('--solo'), old = args.find(a => a.startsWith('--old='))?.slice(6), tour = args.includes('--tour'), one = args.find(a => a.startsWith('--only='))?.slice(7);
 const engines = args.filter(a => !a.startsWith('--')), OUT = 'shots/audio'; mkdirSync(OUT, { recursive: true });
 const git = p => execFileSync('git', ['show', `${old}:web/${p}`], { maxBuffer: 1 << 26 });
 if (old) writeFileSync(`${OUT}/old_audio.ts`, git('src/audio.ts').toString().replaceAll("'./race/sim'", "'../../src/race/sim'"));
@@ -18,22 +19,35 @@ async function render(engine, only) {
   await p.route('**/blank', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
   if (old) await p.route('**/audio/*.wav', r => r.fulfill({ body: git(`public/audio/${r.request().url().split('/').pop()}`), contentType: 'audio/wav' }));
   await p.goto(base + 'blank');
-  const out = await p.evaluate(async ({ engine, only, old }) => {
+  const out = await p.evaluate(async ({ engine, only, old, tour }) => {
     let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); // same lap, same sound
     const { Race, Rival, ROAD } = await import('/src/race/sim.ts'), { FLEET } = await import('/src/car/fleet.ts');
     const RATE = 48000, SECONDS = 48, c = new OfflineAudioContext(2, RATE * SECONDS, RATE), car = Object.values(FLEET).find(f => f.engine === engine);
     let S, cost = { build: 0, frames: 0, js: 0 };
     if (old) { window.AudioContext = function () { return c; }; const { Sound } = await import('/shots/audio/old_audio.ts'); S = new Sound(); await S.start(); S.play = () => undefined; }
-    else { const { Sound } = await import('/src/audio.ts'); S = new Sound(() => c); const t = performance.now(); await S.start(); const others = Object.values(FLEET).map(f => f.id).filter(id => id !== car.id); S.cars([...others, car.id, car.id]); cost.build = performance.now() - t; }
+    else { const { Sound } = await import('/src/audio.ts'); S = new Sound(() => c); const t = performance.now(); await S.start(); const all = Object.keys(FLEET), k = all.indexOf(car.id); S.cars([1, 2, 3].map(i => all[(k + i) % all.length]).concat(car.id)); cost.build = performance.now() - t; }
     // The music stands in for the streamed element.
     const music = await c.decodeAudioData(await (await fetch('/audio/race_pure_raceway.mp3')).arrayBuffer());
     const ms = c.createBufferSource(), mg = c.createGain(); ms.buffer = music; mg.gain.value = old ? 0.32 : 1; ms.connect(mg).connect(old ? c.destination : S.bus.music); ms.start(3.6);
-    if (only) for (const k of Object.keys(S.bus)) if (k !== only) S.bus[k].gain.value = 0;
+    if (only) for (const k of Object.keys(S.bus)) if (k !== only) {
+      // The echo alone needs its sources playing: they feed the street but not the mix.
+      if (only === 'reflect' && ['engine', 'rivals', 'tyres', 'fx'].includes(k)) { S.bus[k].disconnect(); S.bus[k].connect(S.space.input); } else S.bus[k].gain.value = 0;
+    }
     const R = new Race(Array(4).fill(car.spec)), me = R.player, auto = new Rival(me, 0.99, 3.2), marks = [], log = [];
     let beat = 4, hit0 = 0, was = '';
     const mark = n => { if (n !== was) { was = n; marks.push([+c.currentTime.toFixed(2), n]); } };
+    const STOPS = [[30, 'quay at the start'], [300, 'coast road, plane trees'], [880, 'shop street, cafe'], [1096, 'street musician'], [1305, 'simit cart'], [2090, 'cafe near the line']];
+    let stop = -1;
+    const visit = () => { // hold town speed, then lift off so the city can be heard under the engine
+      const t = c.currentTime, n = Math.min(5, Math.floor(t / 8));
+      if (n !== stop) { stop = n; mark(STOPS[n][1]); const s = STOPS[n][0] - 40; me.place(R.track, s, 0); const h = me.h; me.vx = -Math.sin(h) * 12; me.vz = -Math.cos(h) * 12; R.rivals.forEach((q, i) => q.car.place(R.track, s + 1100 + i * 9, 0)); }
+      const on = t % 8 < 4, a = auto.drive(R.track, [me], me, R.clock), inp = { steer: a.steer, throttle: on && me.speed < 16 ? 0.8 : 0, brake: me.speed > 17 || (!on && me.speed > 3) ? 0.3 : 0, nitro: false };
+      R.phase = 'race'; R.clock += 1 / 60; for (let i = 0; i < 2; i++) me.step(1 / 120, R.track, inp); S.race(R, inp.throttle); cost.frames++;
+      if (cost.frames % 6 === 0) log.push([+t.toFixed(2), +me.rev.toFixed(3), me.gear, +(me.speed * 3.6).toFixed(0), Math.round(S.rpm), S.voices.live, Math.round(me.s)]);
+    };
     const frame = () => {
       const t = c.currentTime, dt = 1 / 60;
+      if (tour) return visit();
       if (t < 1) { mark('garage'); S.garage(); return; }
       // Grid: sit at idle, then blip and hold on the limiter.
       let inp = { steer: 0, throttle: 0, brake: 0, nitro: false };
@@ -64,11 +78,11 @@ async function render(engine, only) {
     for (let i = 0; i < L.length; i++) for (const [k, x] of [L[i], R2[i]].entries()) { top = Math.max(top, Math.abs(x)); if (Math.abs(x) >= 0.999) over++; pcm[i * 2 + k] = Math.max(-32768, Math.min(32767, Math.round(x * 32767))); }
     const bytes = new Uint8Array(pcm.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return { b64: btoa(s), meta: { engine, only, seconds: SECONDS, peak: top, over, cost, marks, log } };
-  }, { engine, only, old });
+  }, { engine, only, old, tour });
   await p.close();
-  const name = `${OUT}/${old ? 'before' : 'after'}_${engine}${only ? '_' + only : ''}`;
+  const name = `${OUT}/${old ? 'before' : tour ? 'tour' : 'after'}_${engine}${only ? '_' + only : ''}`;
   writeFileSync(name + '.wav', wav(Buffer.from(out.b64, 'base64'), 48000)); writeFileSync(name + '.json', JSON.stringify(out.meta));
   console.log(name, 'peak', (20 * Math.log10(out.meta.peak)).toFixed(2), 'dBFS, clipped', out.meta.over, JSON.stringify(out.meta.cost));
 }
-for (const e of engines.length ? engines : ['v6', 'v8', 'v12']) for (const only of solo ? ['engine', 'rivals', 'tyres', 'air', 'fx', 'ambience', 'music', 'ui'] : [undefined]) await render(e, only);
+for (const e of engines.length ? engines : ['v6', 'v8', 'v12']) for (const only of solo ? ['engine', 'rivals', 'tyres', 'air', 'fx', 'reflect', 'ambience', 'music', 'ui'] : [one]) await render(e, only);
 await b.close(); await v.close(); if (old) rmSync(`${OUT}/old_audio.ts`);
