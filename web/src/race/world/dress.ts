@@ -1,6 +1,6 @@
 /** What stands on the pavement and hangs over the street: lamps, trees, parked cars, cafés, people, barriers, garlands. Two versions: near, and far (also used in the mirror). */
 import * as THREE from 'three';
-import { BARK, CHEVRON, CONCRETE, CRATE, LEAF, MENU, PERSON, PLANT, RAIL, STAR } from './atlas';
+import { BARK, CHEVRON, CONCRETE, CRATE, LEAF, MENU, PLANT, RAIL, STAR } from './atlas';
 import { BEND, H, KERB, LAMP_D, SEA_TO, WALK, hex, mul, seeded, type Bag, type Layout, type Look, type RGB } from './kit';
 import { Fronts, type House } from './houses';
 import type { Spot, Wisp } from './life';
@@ -50,7 +50,6 @@ const parked = (b: Bag, r: () => number, full: boolean): void => {
   if (full) b.quad([-0.98, y + 0.012, st[e][0] + 0.12], [0.98, y + 0.012, st[e][0] + 0.12], [0.98, y + 0.012, st[0][0] - 0.12], [-0.98, y + 0.012, st[0][0] - 0.12], { c: [0.012, 0.012, 0.014], glow: 0.35 }); // the ground under it gets no light
 };
 
-const person = (b: Bag, r: () => number, x: number, z: number, i = Math.floor(r() * 8)): void => { const h = 1.66 + r() * 0.22, w = (h * 112) / 220 / 2, t = (r() - 0.5) * 0.7, c = Math.cos(t) * w, s = Math.sin(t) * w, f = r() < 0.5 ? 1 : -1, top = (h * 256) / 220; b.quad([x - c * f, KERB - 0.02, z - s], [x + c * f, KERB - 0.02, z + s], [x + c * f, KERB + top, z + s], [x - c * f, KERB + top, z - s], { c: [1.5, 1.5, 1.5], cell: PERSON[i], soft: true }); };
 const chair = (b: Bag, x: number, z: number, a: number): void => { const u = b.part(x, KERB, z, a), k: Look = { c: WOOD }; b.box(0.42, 0.05, 0.42, 0, 0.46, 0, k, 'lrtf'); b.quad([-0.2, 0.62, 0.2], [0.2, 0.62, 0.2], [0.2, 0.92, 0.25], [-0.2, 0.92, 0.25], k); for (const [p, q] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) b.quad([p - 0.022, 0, q], [p + 0.022, 0, q], [p + 0.022, q > 0 ? 0.92 : 0.46, q], [p - 0.022, q > 0 ? 0.92 : 0.46, q], k); u(); };
 const cafe = (b: Bag, r: () => number, full: boolean, umbrella: boolean): void => {
   const cl = [hex(0xd8ccb4), hex(0x8a2028), hex(0x2a5a48), hex(0xc8b890)][Math.floor(r() * 4)], y = KERB; if (full) { b.lathe([[0.24, 0], [0.03, 0.04], [0.03, 0.72], [0.4, 0.74], [0.4, 0.77], [0, 0.77]], 9, { c: hex(0x9a8468), gloss: 0.3 }, 0, y); for (let i = 0; i < 3; i++) { const a = (i / 3) * P2 + r(); chair(b, Math.sin(a) * 0.78, Math.cos(a) * 0.78, a); } if (r() < 0.65) b.lathe([[0.04, 0.78], [0.05, 0.86], [0, 0.9]], 5, { c: WARM, glow: 5 }, 0, y); }
@@ -91,7 +90,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (!straight && r() < 0.6) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
     if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, (sd * Math.PI) / 2); bin(pick(s).near); }
     // People: more by the shops, a few along the water
-    const n = house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4, kind = Math.floor(r() * 8); { const b = pick(s).far, q = seeded(k * 77 + i * 13 + 5); q(); q(); b.at(s, d); person(b, q, 0, 0, kind); if (pair) person(b, q, 0.62, 0.15, (kind + 3) % 8); }
+    const n = house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4, kind = Math.floor(r() * 8); 
       const walk = r() < 0.62, seed = r(), rot = walk ? 0 : r() * 6.28; spots.push({ s, d, rot, pose: walk ? 'walk' : 'stand', seed }); if (pair) spots.push({ s: walk ? s : s + Math.cos(rot) * 0.1 + 0.55, d: d + (walk ? 0.55 * sd : 0.2), rot: walk ? 0 : rot + 2.6, pose: walk ? 'walk' : 'stand', seed: walk ? seed : r(), look: r() }); }
     if (r() < 0.3 && straight && house) twin(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35, (b, q, f) => { if (f) for (const o of [0, 0.85]) { const u = b.part(0, 0, o); scooter(b, q); u(); } });
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }

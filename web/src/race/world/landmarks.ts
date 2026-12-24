@@ -19,7 +19,7 @@ const spin = (x: number, y: number, z: number, r: number): THREE.Matrix4 => new 
 export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
   const ld = new GLTFLoader(), [bg, mg, fg] = await Promise.all(['landmark_bridge_v2_lod1', 'landmark_mosque_v2_lod1', 'ferry_lod0'].map(async f => (await ld.loadAsync(`models/${f}.glb`)).scene)), t = lay.t;
   // Bridge: grey steel, red floodlights below the towers and at deck level; the light necklace is what one sees first
-  const bridge = new Bag(lay), bm = spin(-505, 0, -560, 0.12), top = new Map<number, number>(); bg.updateMatrixWorld(true);
+  const bridge = new Bag(lay), bm = spin(-700, 0, -790, 0.12) /* lands north of the town: nearer, its deck and a tower stood over the streets */, top = new Map<number, number>(); bg.updateMatrixWorld(true);
   bg.traverse(o => { o.visible = !/Lamp/.test(((o as THREE.Mesh).material as THREE.Material | undefined)?.name ?? ''); });
   bake(bridge, bg, bm, (name, y, n) => { const up = (y > 62 ? Math.exp(-(y - 62) / 30) : Math.exp(-y / 26)) * (0.6 + 0.4 * Math.abs(n.z)) + (y > 146 ? 0.22 : 0), k = /Steel/.test(name) ? (n.y < -0.5 || (y > 58 && y < 72) ? 0.10 : 0.95 * up) : /Cable/.test(name) ? 0.12 : 0.04; return { c: [0.030 + 0.44 * k, 0.036 + 0.10 * k, 0.048 + 0.09 * k], glow: 1 }; });
   bg.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !/Cable/.test((m.material as THREE.Material).name)) return; const P = m.geometry.getAttribute('position'), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); const k = Math.round(v.x / 10); top.set(k, Math.max(top.get(k) ?? 0, v.y)); } });
