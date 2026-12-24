@@ -1,7 +1,7 @@
 /** Every car in the game: what the runtime needs without loading a design file. */
 import type { Spec } from '../race/sim';
 export interface Dim { length: number; axleF: number; axleR: number; wheelR: number; trackF: number; trackR: number; tyreWF: number; tyreWR: number; }
-export type CarId = 'kagero' | 'aurelion' | 'lumessa';
+export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante';
 export interface CarEntry {
   id: CarId; maker: string; name: string; grade: 'S' | 'A' | 'B'; kind: { tr: string; en: string };
   dim: Dim; spec: Spec; paint: string; caliper: string; rim: string; roof?: string; // roof: fixed colour of the 'gloss' roof panel when it is not paint
@@ -14,5 +14,17 @@ export const FLEET: Record<CarId, CarEntry> = {
     spec: { engine: 10.6, top: 80, grip: 17.4, mass: 1380, drift: 0.9, aero: 0.95, brake: 15.5 }, paint: '#3b3d42', caliper: '#c10d0f', rim: '#77797d', engine: 'v8', ready: false },
   lumessa: { id: 'lumessa', maker: 'Aerovane', name: 'Lumessa', grade: 'A', kind: { tr: 'Gran turismo', en: 'Grand tourer' }, dim: { length: 4.45, axleF: 0.92, axleR: 3.75, wheelR: 0.37, trackF: 0.82, trackR: 0.82, tyreWF: 0.255, tyreWR: 0.305 },
     spec: { engine: 9.8, top: 76, grip: 16.8, mass: 1650, drift: 1.12, aero: 0.92, brake: 13.5 }, paint: '#dcd9d0', caliper: '#d79a0c', rim: '#a7a8aa', roof: '#0a0b0d', engine: 'v12', ready: false },
+  falke: { id: 'falke', maker: 'Vexron', name: 'Falke RS', grade: 'A', kind: { tr: 'Arkadan motorlu kupe', en: 'Rear-engined coupe' }, dim: { length: 4.57, axleF: 1.0, axleR: 3.457, wheelR: 0.36, trackF: 0.79, trackR: 0.8, tyreWF: 0.255, tyreWR: 0.315 },
+    spec: { engine: 10.4, top: 82, grip: 17.4, mass: 1450, drift: 1.08, aero: 1, brake: 15.5 }, paint: '#d9dbd6', caliper: '#d79a0c', rim: '#b9bbbd', engine: 'v6', ready: false },
+  furore: { id: 'furore', maker: 'Aerovane', name: 'Furore', grade: 'S', kind: { tr: 'Ortadan motorlu berlinetta', en: 'Mid-engined berlinetta' }, dim: { length: 4.6, axleF: 1.12, axleR: 3.77, wheelR: 0.36, trackF: 0.84, trackR: 0.83, tyreWF: 0.245, tyreWR: 0.305 },
+    spec: { engine: 11, top: 88, grip: 17.8, mass: 1440, drift: 1, aero: 0.96, brake: 15.5 }, paint: '#b3121a', caliper: '#d79a0c', rim: '#6f7276', engine: 'v8', ready: false },
+  vantaro: { id: 'vantaro', maker: 'Aerovane', name: 'Vantaro', grade: 'S', kind: { tr: 'V12 süper spor', en: 'V12 supercar' }, dim: { length: 4.8, axleF: 1.05, axleR: 3.75, wheelR: 0.36, trackF: 0.86, trackR: 0.86, tyreWF: 0.265, tyreWR: 0.355 },
+    spec: { engine: 11.2, top: 90, grip: 17.6, mass: 1580, drift: 0.95, aero: 0.96, brake: 15.5 }, paint: '#c8780c', caliper: '#1b1c1f', rim: '#2a2c30', engine: 'v12', ready: false },
+  funke: { id: 'funke', maker: 'Vexron', name: 'Funke S', grade: 'B', kind: { tr: 'Spor kupe, arkadan itiş', en: 'Rear-drive sports coupe' }, dim: { length: 4.58, axleF: 0.86, axleR: 3.717, wheelR: 0.36, trackF: 0.81, trackR: 0.8, tyreWF: 0.275, tyreWR: 0.285 },
+    spec: { engine: 9.8, top: 78, grip: 16.7, mass: 1650, drift: 1.2, aero: 1, brake: 14.5 }, paint: '#1f3f86', caliper: '#1d4fa8', rim: '#2a2c30', engine: 'v6', ready: false },
+  halcyon: { id: 'halcyon', maker: 'Ravenholt', name: 'Halcyon', grade: 'A', kind: { tr: 'Uzun kaputlu gran turismo', en: 'Long-bonnet grand tourer' }, dim: { length: 4.68, axleF: 0.93, axleR: 3.63, wheelR: 0.365, trackF: 0.84, trackR: 0.83, tyreWF: 0.265, tyreWR: 0.295 },
+    spec: { engine: 10.4, top: 84, grip: 17, mass: 1640, drift: 1.12, aero: 0.97, brake: 14.5 }, paint: '#8f9498', caliper: '#c10d0f', rim: '#3a3c40', engine: 'v8', ready: false },
+  kante: { id: 'kante', maker: 'Vexron', name: 'Kante GT', grade: 'A', kind: { tr: 'Dört çeker fastback', en: 'All-wheel-drive fastback' }, dim: { length: 4.9, axleF: 0.96, axleR: 3.89, wheelR: 0.375, trackF: 0.83, trackR: 0.83, tyreWF: 0.275, tyreWR: 0.285 },
+    spec: { engine: 10.6, top: 80, grip: 17.2, mass: 1950, drift: 0.85, aero: 1, brake: 14.5 }, paint: '#5f666b', caliper: '#c10d0f', rim: '#2a2c30', engine: 'v8', ready: false },
 };
 export const READY = (): CarEntry[] => Object.values(FLEET).filter(c => c.ready);
