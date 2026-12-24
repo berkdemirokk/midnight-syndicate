@@ -1,0 +1,97 @@
+/** Career, money, tuning and the save. No DOM and no rendering, so it runs in tests. Money is whole lira. */
+import { FLEET, type CarId } from './car/fleet';
+import type { Spec } from './race/sim';
+
+type Text = { tr: string; en: string };
+export const PARTS = ['engine', 'tyres', 'brakes', 'aero'] as const;
+export type Part = (typeof PARTS)[number];
+export type Tune = Record<Part, number>;
+export const MAX_LEVEL = 5;
+export const PART_NAME: Record<Part, Text> = {
+  engine: { tr: 'Motor', en: 'Engine' }, tyres: { tr: 'Lastik', en: 'Tyres' }, brakes: { tr: 'Fren', en: 'Brakes' }, aero: { tr: 'Aerodinamik', en: 'Aero' },
+};
+/** Lira. The starter costs nothing. */
+export const PRICE: Record<CarId, number> = { funke: 0, kagero: 60_000, lumessa: 95_000, kante: 130_000, halcyon: 150_000, falke: 185_000, aurelion: 260_000, furore: 340_000, vantaro: 420_000 };
+
+/** Each level is a small, honest gain: a fully tuned car is about one class better, never two. */
+export const tuned = (spec: Spec, t: Tune): Spec => ({
+  ...spec,
+  engine: spec.engine * (1 + 0.022 * t.engine), top: spec.top * (1 + 0.012 * t.engine + 0.006 * t.aero),
+  grip: spec.grip * (1 + 0.016 * t.tyres + 0.005 * t.aero), brake: (spec.brake ?? 14) * (1 + 0.03 * t.brakes + 0.008 * t.tyres),
+  aero: (spec.aero ?? 1) * (1 - 0.01 * t.aero),
+});
+/** One number for the shop and the event list. */
+export const rating = (s: Spec): number => Math.round(18 * s.engine + 1.6 * s.top + 13 * s.grip + 4 * (s.brake ?? 14));
+export const partPrice = (car: CarId, level: number): number => Math.round((2_500 + Math.max(PRICE[car], 40_000) * 0.045) * (level + 1) / 100) * 100;
+
+export interface RaceEvent {
+  id: string; chapter: number; name: Text; laps: number;
+  /** Rivals: how well they drive, quickest first, and how strong their cars are (1 = a stock starter). */
+  skills: [number, number, number]; power: number;
+  purse: [number, number, number, number]; stars: number; // stars: needed to enter
+  clean: number; // most wall hits for the clean star
+}
+export const CHAPTERS: Text[] = [{ tr: 'Sahil Yolu', en: 'Coast Road' }, { tr: 'Çarşı Geceleri', en: 'Market Nights' }, { tr: 'Köprü Altı', en: 'Under the Bridge' }, { tr: 'Boğaz Efsaneleri', en: 'Legends of the Strait' }];
+const NAMES: Text[][] = [
+  [{ tr: 'İlk Işık', en: 'First Light' }, { tr: 'Çay Molası', en: 'Tea Break' }, { tr: 'Vapur Saati', en: 'Ferry Time' }, { tr: 'Rıhtım', en: 'The Quay' }, { tr: 'Sahilin Hızlısı', en: 'Fastest on the Coast' }],
+  [{ tr: 'Kepenkler İnerken', en: 'Shutters Down' }, { tr: 'Islak Taş', en: 'Wet Stone' }, { tr: 'Fener', en: 'The Lantern' }, { tr: 'Dar Geçit', en: 'Narrow Way' }, { tr: 'Çarşının Ustası', en: 'Master of the Market' }],
+  [{ tr: 'Kırmızı Halat', en: 'Red Cable' }, { tr: 'Lodos', en: 'South Wind' }, { tr: 'İki Yaka', en: 'Two Shores' }, { tr: 'Gece Vardiyası', en: 'Night Shift' }, { tr: 'Köprünün Sahibi', en: 'Owner of the Bridge' }],
+  [{ tr: 'Son Vapur', en: 'Last Ferry' }, { tr: 'Yakamoz', en: 'Sea Sparkle' }, { tr: 'Yedi Tepe', en: 'Seven Hills' }, { tr: 'Şafak', en: 'Dawn' }, { tr: 'Boğazın Efsanesi', en: 'Legend of the Strait' }],
+];
+export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
+  const n = c * 5 + i, boss = i === 4, best = 0.885 + n * 0.0038 + (boss ? 0.006 : 0), win = Math.round((9_000 + n * 2_600) * (boss ? 1.8 : 1) / 500) * 500;
+  return { id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0098,
+    purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: Math.max(0, Math.round((n - 1) * 1.6)), clean: 2 } satisfies RaceEvent;
+}));
+/** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
+export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
+  const s = FLEET[car].spec, base = FLEET.funke.spec, mix = (own: number, ref: number): number => (ref * 0.7 + own * 0.3 * (ref / (own || 1)) ** 0.7) * e.power;
+  return { ...s, engine: mix(s.engine, base.engine), top: mix(s.top, base.top), grip: mix(s.grip, base.grip), brake: mix(s.brake ?? 14, base.brake ?? 14) };
+};
+
+export interface Owned { tune: Tune; paint: string; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; }
+export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0 });
+
+const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
+const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
+/** Reads a stored save. Anything damaged falls back to a safe value; what is readable is kept. */
+export const readSave = (text: string | null, starter: CarId = 'funke'): Save => {
+  const s = newSave(starter); if (!text) return s;
+  let raw: Record<string, unknown>; try { raw = table(JSON.parse(text)); } catch { return s; }
+  if (raw.v !== 1) return s;
+  s.money = whole(raw.money, 1e9); s.races = whole(raw.races, 1e9); s.wins = Math.min(s.races, whole(raw.wins, 1e9));
+  for (const [id, o] of Object.entries(table(raw.cars))) {
+    if (!Object.hasOwn(FLEET, id)) continue; const own = table(o), t = table(own.tune), tune = newTune(); for (const p of PARTS) tune[p] = whole(t[p], MAX_LEVEL);
+    s.cars[id as CarId] = { tune, paint: typeof own.paint === 'string' && /^#[0-9a-f]{6}$/i.test(own.paint) ? own.paint : FLEET[id as CarId].paint };
+  }
+  const stars = table(raw.stars), best = table(raw.best);
+  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; }
+  if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car)) s.car = raw.car as CarId;
+  return s;
+};
+
+export const starCount = (s: Save): number => Object.values(s.stars).reduce((a, b) => a + b, 0);
+/** Open when the event before it was finished on the podium and there are enough stars. */
+export const isOpen = (s: Save, e: RaceEvent): boolean => { const i = EVENTS.indexOf(e); return i === 0 || (!!s.stars[EVENTS[i - 1].id] && starCount(s) >= e.stars); };
+export const spec = (s: Save, car: CarId = s.car): Spec => tuned(FLEET[car].spec, s.cars[car]?.tune ?? newTune());
+
+export type Refusal = 'owned' | 'missing' | 'full' | 'money';
+export const buyCar = (s: Save, car: CarId): Refusal | null => {
+  if (s.cars[car]) return 'owned'; if (s.money < PRICE[car]) return 'money';
+  s.money -= PRICE[car]; s.cars[car] = { tune: newTune(), paint: FLEET[car].paint }; s.car = car; return null;
+};
+export const buyPart = (s: Save, part: Part, car: CarId = s.car): Refusal | null => {
+  const o = s.cars[car]; if (!o) return 'missing'; if (o.tune[part] >= MAX_LEVEL) return 'full';
+  const cost = partPrice(car, o.tune[part]); if (s.money < cost) return 'money'; s.money -= cost; o.tune[part]++; return null;
+};
+
+export interface Outcome { money: number; stars: number; newStars: number; record: boolean; }
+/** Podium, win, and a clean win are a star each. A repeat pays a third, so an old race is never the best way to earn. */
+export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number): Outcome => {
+  const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
+  const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, record = !s.best[e.id] || time < s.best[e.id];
+  s.money += money; s.races++; if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) s.best[e.id] = time;
+  return { money, stars, newStars: Math.max(0, stars - had), record };
+};

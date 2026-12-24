@@ -267,10 +267,9 @@ export type Phase = 'grid' | 'race' | 'finish';
 export class Race {
   readonly track = new Track(); readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
-  /** specs: three rivals, then the player. seed: the rivals' form and mistakes on the day. */
-  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1) {
+  /** specs: three rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
+  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS) {
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]];
-    const skills = SKILLS;
     slots.forEach(([s, d], i) => {
       const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
       if (i < 3) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1));
@@ -286,7 +285,7 @@ export class Race {
     this.player.step(dt, this.track, this.phase === 'finish' ? { steer: this.cruise(), throttle: this.player.speed < 22 ? 0.4 : 0, brake: this.player.speed > 24 ? 0.4 : 0, nitro: false } : inp);
     // Cars, then walls, then cars again: a car squeezed against the barrier ends up in neither.
     this.contacts(); for (const c of this.cars) c.walls(this.track); this.contacts();
-    for (const c of this.cars) if (!c.done && c.lap >= LAPS) c.done = this.clock;
+    for (const c of this.cars) if (!c.done && c.lap >= this.laps) c.done = this.clock;
     this.rank(); if (this.player.done && this.phase === 'race') { this.phase = 'finish'; this.result = this.position(); }
   }
   private cruise(): number { const c = this.player, p = this.track.at(c.s + 16, c.d * 0.8), w = Math.atan2(-(p.x - c.x), -(p.z - c.z)); return clamp(-wrap(w - c.h) * 3, -0.9, 0.9); }
