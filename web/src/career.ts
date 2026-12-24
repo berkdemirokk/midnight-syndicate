@@ -50,9 +50,9 @@ export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
 };
 
 export interface Owned { tune: Tune; paint: string; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
-export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0 });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {} });
 
 const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
@@ -66,10 +66,34 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
     if (!Object.hasOwn(FLEET, id)) continue; const own = table(o), t = table(own.tune), tune = newTune(); for (const p of PARTS) tune[p] = whole(t[p], MAX_LEVEL);
     s.cars[id as CarId] = { tune, paint: typeof own.paint === 'string' && /^#[0-9a-f]{6}$/i.test(own.paint) ? own.paint : FLEET[id as CarId].paint };
   }
-  const stars = table(raw.stars), best = table(raw.best);
-  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; }
-  if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car)) s.car = raw.car as CarId;
+  const stars = table(raw.stars), best = table(raw.best), place = table(raw.place);
+  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
+  if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
   return s;
+};
+
+/** Funke S is the starter; while it is not ready a new player gets the Kagero. */
+export const starter = (): CarId => (FLEET.funke.ready ? 'funke' : 'kagero');
+export const SAVE_KEY = 'se.save';
+export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; }
+/** The stored game. Text this build cannot read is copied aside before anything can be written over it. */
+export const loadSave = (store: Store, first = starter()): Save => {
+  const text = store.getItem(SAVE_KEY); let ok = false; try { ok = !text || table(JSON.parse(text)).v === 1; } catch { /* damaged */ }
+  if (!ok && !store.getItem(`${SAVE_KEY}.bad`)) store.setItem(`${SAVE_KEY}.bad`, text!);
+  const s = readSave(text, first), paint = store.getItem('se.paint'); // the paint picked before there was a career
+  if (!text && paint && /^#[0-9a-f]{6}$/i.test(paint)) s.cars[s.car]!.paint = paint;
+  return s;
+};
+/** Why an event is shut: the event to finish on the podium first, and the stars still missing. */
+export const lockReason = (s: Save, e: RaceEvent): { after?: RaceEvent; stars: number } | null => {
+  if (isOpen(s, e)) return null; const before = EVENTS[EVENTS.indexOf(e) - 1];
+  return { after: s.stars[before.id] ? undefined : before, stars: Math.max(0, e.stars - starCount(s)) };
+};
+/** How hard an event is for the car in hand, 0 (easy) to 3: the rivals' car strength against yours, plus how well they drive. */
+export const difficulty = (s: Save, e: RaceEvent): number => { const d = rating(rivalSpec('kagero', e)) - rating(spec(s)) + (e.skills[0] - 0.9) * 900; return d < -15 ? 0 : d < 15 ? 1 : d < 55 ? 2 : 3; };
+/** Counts separate blows against the wall for the clean star: rubbing along it is one. Feed it every physics step. */
+export const wallCounter = (): { hits: number; step(dt: number, scrape: number): void } => {
+  let calm = 1; return { hits: 0, step(dt, scrape) { if (scrape > 0) { if (calm > 0.5) this.hits++; calm = 0; } else calm += dt; } };
 };
 
 export const starCount = (s: Save): number => Object.values(s.stars).reduce((a, b) => a + b, 0);
@@ -92,6 +116,6 @@ export interface Outcome { money: number; stars: number; newStars: number; recor
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, record = !s.best[e.id] || time < s.best[e.id];
-  s.money += money; s.races++; if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) s.best[e.id] = time;
+  s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) s.best[e.id] = time;
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };
