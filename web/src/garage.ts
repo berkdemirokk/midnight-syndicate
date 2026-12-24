@@ -1,47 +1,38 @@
-/** Garage mode: the hall, the car on the turntable, the orbiting camera, and the garage screen's HTML (#garage). */
+/** Garage mode: the hall, the car on the turntable, the orbiting camera and the collection strip. The words and buttons around it are screens/screens.ts. */
 import * as THREE from 'three';
 import { Car, loadCar } from './car/car';
 import { FLEET, READY, type CarId } from './car/fleet';
-import { $, TR, bloom, cam, r, scene, touch } from './ctx';
+import { $, bloom, cam, r, scene } from './ctx';
 import { carCard, coverCard } from './garage/cards';
 import { Hall, StaticCar } from './garage/hall';
-import { stats, type Stats } from './garage/stats';
+import { T } from './screens/text';
 
-const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
-const T = TR ? { race: 'Yarışa başla', credits: 'Yapımcılar', hint: 'Yön ← →, gaz ↑, fren ↓, nitro boşluk. Viraja gir, sonra ↓ tuşuna dokun: drift nitroyu doldurur.', touch: 'Viraja gir, sonra frene dokun: drift nitroyu doldurur.', place: 'İstanbul Garaj', top: 'Maks. hız', sprint: 'Hızlanma 0–100', grip: 'Yol tutuşu', s: 'sn', fleet: 'Koleksiyon', n: (k: number) => `${k} araç`, soon: 'Yakında', paint: 'Renk', grade: 'Sınıf' }
-  : { race: 'Start race', credits: 'Credits', hint: 'Steer ← →, throttle ↑, brake ↓, nitro space. Turn into a bend, then tap ↓: drifting fills the nitro.', touch: 'Turn into a bend, then tap brake: drifting fills the nitro.', place: 'Istanbul Garage', top: 'Top speed', sprint: '0–100 km/h', grip: 'Cornering', s: 's', fleet: 'Collection', n: (k: number) => `${k} ${k === 1 ? 'car' : 'cars'}`, soon: 'Soon', paint: 'Paint', grade: 'Class' };
-const saved = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
-const save = (k: string, v: string): void => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
-const num = (v: number, d = 0): string => v.toLocaleString(TR ? 'tr' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d });
 const HERO = 'race', TILT = -0.62; // HERO: the 210k model took the frame past 350k triangles for no difference at this size. TILT: the car's resting angle, nose to the lower left
 type Shown = { root: THREE.Group; car: Car; proxy: StaticCar; shade: THREE.Texture };
 
 export class Garage {
-  car: CarId = 'kagero'; paint: string; private readonly hall = new Hall(); private readonly show = new Map<CarId, Promise<Shown>>(); private now?: Shown; private ready?: Promise<void>; private want = 0;
+  car: CarId = 'kagero'; paint = FLEET.kagero.paint; private readonly hall = new Hall(); private readonly show = new Map<CarId, Promise<Shown>>(); private now?: Shown; private ready?: Promise<void>; private want = 0;
   /** Camera angle round the car, turntable angle, height, and their speeds after a flick. */
   private yaw = 0; private table = 0; private high = 1.02; private vy = 0; private idle = 0; private drag?: { id: number; x: number; y: number }; private readonly eye = new THREE.Vector3();
-  constructor() {
-    const c = saved('se.car') as CarId | null; if (c && FLEET[c]?.ready) this.car = c; this.paint = saved('se.paint') ?? FLEET[this.car].paint;
-    for (const [k, v] of Object.entries({ '#start': T.race, '#credits summary': T.credits, '#hint': touch ? T.touch : T.hint, '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length) })) $(k).textContent = v;
-    $('#garage').lang = TR ? 'tr' : 'en'; this.paints(); this.cards(); this.orbit(); this.panel(); addEventListener('resize', () => requestAnimationFrame(this.measure));
-  }
+  /** Set by the screens: a card was tapped, and which car is now the one on show. */
+  onpick: (id: CarId) => void = id => void this.select(id);
+  constructor() { this.cards(); this.orbit(); addEventListener('resize', () => requestAnimationFrame(this.measure)); }
 
   // ---------- panel
-  private paints(): void {
-    const sw = $('#paints'); sw.setAttribute('aria-label', T.paint); for (const [c, tr, en] of PAINTS) { const b = document.createElement('button'); b.style.setProperty('--c', c); b.ariaLabel = TR ? tr : en; b.ariaPressed = String(c === this.paint); b.onclick = () => { this.paint = c; this.colour(); for (const o of sw.children) o.ariaPressed = String(o === b); save('se.paint', c); }; sw.append(b); }
-  }
+  setPaint(hex: string): void { this.paint = hex; this.colour(); }
   private colour(): void { this.now?.car.paint.color.set(this.paint); this.now?.proxy.paint.color.set(this.paint); }
   private cards(): void {
-    const s = $('#strip'); for (const e of READY()) { const b = document.createElement('button'); b.className = 'card'; b.dataset.id = e.id; b.innerHTML = `<i></i><span lang="en">${e.name}</span><em aria-label="${T.grade} ${e.grade}">${e.grade}</em>`; b.onclick = () => { void this.select(e.id); b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }; s.append(b); }
+    const s = $('#strip'); for (const e of READY()) { const b = document.createElement('button'); b.className = 'card'; b.dataset.id = e.id; b.innerHTML = `<i></i><u></u><span lang="en">${e.name}</span><em aria-label="${T.grade} ${e.grade}">${e.grade}</em>`; b.onclick = () => this.onpick(e.id); s.append(b); }
     const d = document.createElement('div'); d.className = 'card soon'; d.innerHTML = `<i></i><span>${T.soon}</span>`; s.append(d);
   }
-  /** Text and bars of the chosen car. A bar is the figure against the best in the whole fleet. */
-  private panel(): void {
-    const e = FLEET[this.car], s = stats(e.spec), all = Object.values(FLEET).map(c => stats(c.spec)), best = (f: (x: Stats) => number, lo = false): number => (lo ? Math.min : Math.max)(...all.map(f));
-    $('#g-maker').textContent = e.maker; $('#garage h1').textContent = e.name; $('#g-kind').textContent = TR ? e.kind.tr : e.kind.en;
-    $('#g-stats').innerHTML = ([[T.top, `${num(s.top)} km/h`, s.top / best(x => x.top)], [T.sprint, `${num(s.sprint, 1)} ${T.s}`, best(x => x.sprint, true) / s.sprint], [T.grip, `${num(s.grip, 2)} g`, s.grip / best(x => x.grip)]] as [string, string, number][]).map(([a, b, k]) => `<div><dt>${a}</dt><dd>${b}</dd><i style="--k:${Math.max(0.04, 1 - (1 - k) * 3).toFixed(3)}"></i></div>`).join('');
-    for (const b of $('#strip').querySelectorAll<HTMLElement>('button')) b.ariaPressed = String(b.dataset.id === this.car);
+  /** Marks the chosen card and scrolls it to the middle of the strip (the page itself must not move). */
+  reveal(smooth = true): void {
+    const s = $('#strip'); for (const b of s.querySelectorAll<HTMLElement>('button')) { const on = b.dataset.id === this.car; b.ariaPressed = String(on); if (on) s.scrollTo({ left: b.offsetLeft - s.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' }); }
   }
+  /** Slides the whole picture so the car stays clear of a panel: in pixels, + moves the car left. */
+  shift(x: number): void { this.pan = x; if (!x) { this.at = 0; cam.clearViewOffset(); } }
+  /** The car swings in again, for the moment it becomes yours. */
+  swingIn(): void { this.arrive = 1; }
 
   // ---------- cars
   private get(id: CarId): Promise<Shown> {
@@ -53,8 +44,8 @@ export class Garage {
   private warm(s: Shown): void { const t = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }), w = new THREE.Scene(), c = new THREE.PerspectiveCamera(60, 1, 0.1, 20), was = r.getRenderTarget(); w.environment = this.hall.env; c.position.set(5, 2, 5); c.lookAt(0, 0, 0); s.proxy.visible = true; w.add(s.root); r.setRenderTarget(t); r.render(w, c); r.setRenderTarget(was); s.proxy.visible = false; w.remove(s.root); r.initTexture(s.shade); t.dispose(); }
   /** Puts a car on the turntable. The old one stays until the new one is loaded, and for good if it cannot be. */
   async select(id: CarId): Promise<void> {
-    if (!FLEET[id].ready) id = 'kagero'; const ask = ++this.want, before = this.car, swap = !!this.now && before !== id; this.car = id; save('se.car', id); this.panel();
-    const s = await this.get(id).catch(e => { this.show.delete(id); if (!this.now) throw e; console.warn(e); }); if (ask !== this.want) return; if (!s) { this.car = before; save('se.car', before); this.panel(); return; }
+    if (!FLEET[id].ready) id = 'kagero'; const ask = ++this.want, before = this.car, swap = !!this.now && before !== id; this.car = id; this.reveal();
+    const s = await this.get(id).catch(e => { this.show.delete(id); if (!this.now) throw e; console.warn(e); }); if (ask !== this.want) return; if (!s) { this.car = before; this.reveal(); return; }
     if (this.now !== s) { this.hall.table.clear(); this.hall.table.add(s.root); this.now = s; this.hall.proxy = s.proxy; this.hall.real = s.car; this.hall.show(s.shade); if (swap) this.arrive = 1; } this.colour(); void this.hall.lift(id).catch(e => console.warn(e));
   }
   private async first(): Promise<void> {
@@ -74,9 +65,10 @@ export class Garage {
   private swing(a: number): void { const lim = 0.62, room = Math.max(0, 1 - Math.max(0, (-Math.sign(a) * this.yaw) / lim) ** 2) * 0.55; this.yaw = THREE.MathUtils.clamp(this.yaw - a * room, -lim, lim); this.table += a * (1 - room); }
   /** Takes over the shared scene. */
   async enter(): Promise<void> {
-    scene.clear(); await (this.ready ??= this.first()); scene.clear(); scene.add(this.hall.group); scene.environment = this.hall.env; scene.environmentIntensity = 1.25; scene.fog = null; scene.background = null; r.toneMappingExposure = 1.15; bloom.strength = 0.13; this.hall.attach(); await this.select(this.car); requestAnimationFrame(this.measure);
+    scene.clear(); await (this.ready ??= this.first()); scene.clear(); scene.add(this.hall.group); scene.environment = this.hall.env; scene.environmentIntensity = 1.25; scene.fog = null; scene.background = null; r.toneMappingExposure = 1.15; bloom.strength = 0.13; this.hall.attach(); await this.select(this.car); requestAnimationFrame(() => { this.measure(); this.reveal(false); });
   }
   frame(dt: number): void {
+    if (this.pan || this.at) { this.at += (this.pan - this.at) * Math.min(1, dt * 7); if (Math.abs(this.pan - this.at) < 0.5) this.at = this.pan; cam.setViewOffset(innerWidth, innerHeight, this.at, 0, innerWidth, innerHeight); }
     this.idle += dt; if (!this.drag && Math.abs(this.vy) > 0.01) { this.swing(this.vy * dt); this.vy *= Math.exp(-dt * 3.2); }
     const t = (this.time += dt), yaw = this.yaw + Math.sin(t * 0.13) * 0.055, tall = innerHeight > innerWidth * 1.05, wide = innerWidth / innerHeight, high = this.high + Math.sin(t * 0.17) * 0.03;
     // The visible width stays the car's width on any screen shape; the hall's walls stop the camera
@@ -85,5 +77,7 @@ export class Garage {
     // Upright screens: tilt so that the turntable's front edge always ends just above the car's name, whatever the notch and home bar take
     const edge = tall ? Math.atan((high + 0.07) / (d - 3.2)) - Math.atan((2 * Math.tan((fov * Math.PI) / 360) * (this.name - 22 - innerHeight / 2)) / innerHeight) : 0; cam.lookAt(tall ? -0.12 : -0.06, tall ? high - Math.tan(edge) * d : 0.74 - (high - 1) * 0.22, 0);
   }
-  private time = 0; private arrive = 0; private name = 0; private readonly measure = (): void => { this.name = $('#g-maker').getBoundingClientRect().top; };
+  private time = 0; private arrive = 0; private name = 0; private pan = 0; private at = 0;
+  /** Where the car's name begins, for the upright framing; unchanged while another screen hides it. */
+  readonly measure = (): void => { this.name = $('#g-maker').getBoundingClientRect().top || this.name; };
 }

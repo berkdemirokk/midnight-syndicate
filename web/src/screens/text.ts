@@ -1,0 +1,37 @@
+/** Every word of the garage and career screens, Turkish and English, and how numbers are written. */
+import { TR } from '../ctx';
+
+export const num = (v: number, d = 0): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const lira = (v: number): string => `₺${num(v)}`;
+export const clock = (t: number): string => { const cs = Math.round(t * 100); return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0').replace('.', TR ? ',' : '.')}`; };
+export const ordinal = (n: number): string => (TR ? `${n}.` : `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`);
+
+const tr = {
+  place: 'İstanbul Garaj', race: 'Yarışa çık', tune: 'Modifiye et', back: 'Garaj', fleet: 'Koleksiyon', n: (k: number) => `${k} araç`, soon: 'Yakında', paint: 'Renk', grade: 'Sınıf',
+  top: 'Maks. hız', sprint: 'Hızlanma 0–100', grip: 'Yol tutuşu', brake: 'Fren mesafesi', s: 'sn', power: 'Güç',
+  money: 'Para', stars: 'Yıldız', settings: 'Ayarlar',
+  buy: (p: string) => `Satın al · ${p}`, short: (p: string) => `${p} daha gerek`, ask: (name: string, p: string) => `${name}, ${p}. Satın alınsın mı?`, left: (p: string) => `Kalacak para: ${p}`, yes: 'Satın al', no: 'Vazgeç', joined: 'Garajına katıldı', tap: 'Devam etmek için dokun',
+  upgrade: (p: string) => `Yükselt · ${p}`, maxed: 'En üst seviyede', level: (k: number) => `Seviye ${k}/5`, pick: 'Bir parça seç',
+  races: 'Yarışlar', chapter: 'Bölüm', laps: (k: number) => `${k} tur`, rivals: 'Rakip güç', yours: 'Senin gücün', easy: 'Kolay', even: 'Dengeli', hard: 'Zor', brutal: 'Çok zor', purse: '1. ödülü', best: 'En iyin', go: 'Başla',
+  after: (name: string) => `Önce “${name}” yarışını ilk üçte bitir`, needStars: (k: number) => `${k} yıldız daha gerek`,
+  won: 'Kazandın', finished: (n: number) => `${ordinal(n)} bitirdin`, earned: 'Ödül', starsWon: (k: number) => (k ? `${k} yeni yıldız` : 'Yeni yıldız yok'), record: 'Yeni en iyi süren', time: 'Süren',
+  clean: (k: number) => `3. yıldız: kazan ve duvara en fazla ${k} kez çarp`, newRace: (name: string) => `Yeni yarış açıldı: ${name}`, newCar: (name: string) => `Artık alabilirsin: ${name}`, next: 'Sonraki yarış', retry: 'Tekrar yarış',
+  sound: 'Ses', music: 'Müzik', lang: 'Dil', on: 'Açık', off: 'Kapalı', credits: 'Yapımcılar', reset: 'Kaydı sıfırla', resetAsk: 'Bütün paran, araçların ve yıldızların silinecek. Bu geri alınamaz.', resetYes: 'Evet, sil', close: 'Kapat',
+  howTitle: 'Nasıl sürülür', howKeys: 'Yön ← →, gaz ↑, fren ↓, nitro boşluk tuşu.', howTouch: 'Araç kendi hızlanır. Solda yön, sağda fren ve nitro düğmeleri var.', howDrift: 'Viraja dön, sonra frene kısa dokun: drift nitroyu doldurur.', start: 'Anladım, başla',
+  loading: 'Yükleniyor',
+};
+const en: typeof tr = {
+  place: 'Istanbul Garage', race: 'Race', tune: 'Tune', back: 'Garage', fleet: 'Collection', n: k => `${k} ${k === 1 ? 'car' : 'cars'}`, soon: 'Soon', paint: 'Paint', grade: 'Class',
+  top: 'Top speed', sprint: '0–100 km/h', grip: 'Cornering', brake: 'Braking distance', s: 's', power: 'Power',
+  money: 'Money', stars: 'Stars', settings: 'Settings',
+  buy: p => `Buy · ${p}`, short: p => `${p} short`, ask: (name, p) => `Buy ${name} for ${p}?`, left: p => `Money left: ${p}`, yes: 'Buy', no: 'Cancel', joined: 'Now in your garage', tap: 'Tap to continue',
+  upgrade: p => `Upgrade · ${p}`, maxed: 'Fully upgraded', level: k => `Level ${k}/5`, pick: 'Pick a part',
+  races: 'Races', chapter: 'Chapter', laps: k => `${k} laps`, rivals: 'Rival power', yours: 'Your power', easy: 'Easy', even: 'Even', hard: 'Hard', brutal: 'Very hard', purse: 'Win', best: 'Your best', go: 'Start',
+  after: name => `Finish “${name}” in the top three first`, needStars: k => `${k} more ${k === 1 ? 'star' : 'stars'} needed`,
+  won: 'You won', finished: n => `You finished ${ordinal(n)}`, earned: 'Prize', starsWon: k => (k ? `${k} new ${k === 1 ? 'star' : 'stars'}` : 'No new stars'), record: 'New best time', time: 'Your time',
+  clean: k => `Third star: win and hit the wall no more than ${k} times`, newRace: name => `New race open: ${name}`, newCar: name => `You can now buy: ${name}`, next: 'Next race', retry: 'Race again',
+  sound: 'Sound', music: 'Music', lang: 'Language', on: 'On', off: 'Off', credits: 'Credits', reset: 'Reset save', resetAsk: 'All your money, cars and stars will be deleted. This cannot be undone.', resetYes: 'Yes, delete', close: 'Close',
+  howTitle: 'How to drive', howKeys: 'Steer ← →, throttle ↑, brake ↓, nitro space.', howTouch: 'The car accelerates by itself. Steering on the left, brake and nitro on the right.', howDrift: 'Turn into a bend, then tap brake: drifting fills the nitro.', start: 'Got it, race',
+  loading: 'Loading',
+};
+export const T = TR ? tr : en;
