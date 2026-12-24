@@ -1,19 +1,21 @@
 /**
  * Where a car's lamps glow and its exhaust burns, read from the baked model's own parts so that every car in the fleet
- * brings its own: lamp glows sit on the outer half of the 'tail' and 'lens' (or 'drl') parts, jets in the chrome tips at the back.
+ * brings its own: lamp glows are shaped to the outer half of the 'tail' and 'lens' (or 'drl') parts, jets in the chrome tips at the back.
  */
 import * as THREE from 'three';
 
-/** tail and head: x is the half spacing of the pair. pipes: one point per jet. Car space, -Z forward. */
-export interface Fittings { tail: THREE.Vector3; head: THREE.Vector3; pipes: THREE.Vector3[]; }
+/** tail and head: x is the half spacing of the pair; tailR and headR: half width and half height of one lamp. pipes: one point per jet. Car space, -Z forward. */
+export interface Fittings { tail: THREE.Vector3; head: THREE.Vector3; tailR: THREE.Vector2; headR: THREE.Vector2; pipes: THREE.Vector3[]; }
 type Parts = Map<string, THREE.BufferGeometry>;
+type Lamp = { at: THREE.Vector3; r: THREE.Vector2 };
 
-/** Middle of the outer half of a mirrored lamp part, on its face (dir +1 rear, -1 front). */
-const pair = (g: THREE.BufferGeometry | undefined, dir: 1 | -1): THREE.Vector3 | null => {
-  if (!g) return null; const p = g.getAttribute('position'); let wide = 0, z = -9;
-  for (let i = 0; i < p.count; i++) { wide = Math.max(wide, Math.abs(p.getX(i))); z = Math.max(z, p.getZ(i) * dir); }
-  let x = 0, y = 0, n = 0; for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) > wide * 0.55) { x += Math.abs(p.getX(i)); y += p.getY(i); n++; }
-  return new THREE.Vector3(x / n, y / n, (z + 0.03) * dir);
+/** The outer half of a mirrored lamp part: middle, size and face (dir +1 rear, -1 front). */
+const pair = (g: THREE.BufferGeometry | undefined, dir: 1 | -1): Lamp | null => {
+  if (!g) return null; const p = g.getAttribute('position'); let wide = 0;
+  for (let i = 0; i < p.count; i++) wide = Math.max(wide, Math.abs(p.getX(i)));
+  const box = new THREE.Box3(), v = new THREE.Vector3(); let y = 0, n = 0;
+  for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) > wide * 0.55) { box.expandByPoint(v.set(Math.abs(p.getX(i)), p.getY(i), p.getZ(i) * dir)); y += p.getY(i); n++; }
+  return { at: new THREE.Vector3((box.min.x + box.max.x) / 2, y / n, (box.max.z + 0.02) * dir), r: new THREE.Vector2((box.max.x - box.min.x) / 2, (box.max.y - box.min.y) / 2) };
 };
 
 /** Chrome low down at the back, grouped into tips. A wide single outlet takes two jets side by side. */
@@ -38,5 +40,6 @@ const tips = (g: THREE.BufferGeometry | undefined, rear: number): THREE.Vector3[
 export const fittings = (body: Parts, dim: { length: number; axleF: number; axleR: number }): Fittings => {
   const mid = (dim.axleF + dim.axleR) / 2, rear = dim.length - mid;
   const pipes = tips(body.get('chrome'), rear); if (!pipes.length) pipes.push(new THREE.Vector3(-0.3, 0.3, rear - 0.16), new THREE.Vector3(0.3, 0.3, rear - 0.16)); // a car with no bright tips still needs its jets
-  return { tail: pair(body.get('tail'), 1) ?? new THREE.Vector3(0.65, 0.75, rear - 0.2), head: pair(body.get('lens') ?? body.get('drl'), -1) ?? new THREE.Vector3(0.6, 0.62, 0.3 - mid), pipes };
+  const tail = pair(body.get('tail'), 1) ?? { at: new THREE.Vector3(0.65, 0.75, rear - 0.2), r: new THREE.Vector2(0.15, 0.04) }, head = pair(body.get('lens') ?? body.get('drl'), -1) ?? { at: new THREE.Vector3(0.6, 0.62, 0.3 - mid), r: new THREE.Vector2(0.1, 0.05) };
+  return { tail: tail.at, head: head.at, tailR: tail.r, headR: head.r, pipes };
 };

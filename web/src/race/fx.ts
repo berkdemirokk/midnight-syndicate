@@ -194,6 +194,10 @@ export class Fx {
   readonly noMirror: THREE.Object3D[];
   /** Share of the full particle rate: lower on the phone. */
   private readonly rate: number; private readonly streak = new Float32Array(36 * 4); private t = 0;
+  // car space to world for the car being drawn; bound once, so a frame allocates nothing
+  private ox = 0; private oz = 0; private sh = 0; private ch = 1;
+  private readonly wx = (lx: number, lz: number): number => this.ox + this.ch * lx + this.sh * lz;
+  private readonly wz = (lx: number, lz: number): number => this.oz - this.sh * lx + this.ch * lz;
   private readonly fwd = new THREE.Vector3(); private readonly near = [0, 0, 0, 0]; private readonly nearD = [0, 0, 0, 0];
   constructor(phone: boolean) {
     this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 360 : 560); this.glints = new Glints(360, 200);
@@ -217,8 +221,8 @@ export class Fx {
   }
 
   private car(dt: number, c: FxCar, cam: THREE.PerspectiveCamera, mine: boolean): void {
-    const s = c.sim, v = s.speed, sh = Math.sin(s.h), ch = Math.cos(s.h), P = this.puffs, rnd = Math.random;
-    const wx = (lx: number, lz: number): number => s.x + ch * lx + sh * lz, wz = (lx: number, lz: number): number => s.z - sh * lx + ch * lz; // car space to world
+    const s = c.sim, v = s.speed, sh = Math.sin(s.h), ch = Math.cos(s.h), P = this.puffs, rnd = Math.random, wx = this.wx, wz = this.wz;
+    this.ox = s.x; this.oz = s.z; this.sh = sh; this.ch = ch;
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide, spray and a pressed-out track on the wet road when they roll fast
     const slip = s.slip, smoking = slip > 0.16, wet = v > 16;
@@ -268,12 +272,14 @@ export class Fx {
     if (!c.shown) return;
     // Lamps that read at night, and what they spill on the wet road
     const behind = (cam.position.x - s.x) * sh + (cam.position.z - s.z) * ch > 0, br = s.braking;
-    for (const side of [-1, 1]) {
-      const lamp = behind ? c.tail : c.head, lx = side * lamp.x, x = wx(lx, lamp.z), z = wz(lx, lamp.z), dx = cam.position.x - x, dy = cam.position.y - lamp.y, dz = cam.position.z - z, k = 0.22 / Math.hypot(dx, dy, dz);
-      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, br ? 0.3 : 0.24, br ? 0.95 : 0.5, br ? 0.04 : 0.012, br ? 0.03 : 0.01);
-      else this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, 0.2, 0.3, 0.34, 0.45);
+    // The glow is drawn out along the lamp's own width: a tight bar of light, not a disc over the tail
+    const lamp = behind ? c.tail : c.head, size = behind ? c.tailR : c.headR, core = Math.min(0.075, Math.max(0.045, size.y)) * (behind && br ? 1.35 : 1), half = Math.max(0, size.x - core * 0.5);
+    for (let side = -1; side <= 1; side += 2) {
+      const lx = side * lamp.x, x = wx(lx, lamp.z), z = wz(lx, lamp.z), dx = cam.position.x - x, dy = cam.position.y - lamp.y, dz = cam.position.z - z, k = 0.2 / Math.hypot(dx, dy, dz);
+      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core, br ? 0.8 : 0.3, br ? 0.03 : 0.006, br ? 0.02 : 0.005, ch * half, 0, -sh * half);
+      else this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3, 0.34, 0.45, ch * half, 0, -sh * half);
     }
-    const glow = br ? 0.32 : 0.14; this.pools.put(wx(0, c.tail.z + 1.5), wz(0, c.tail.z + 1.5), s.h, 1.3, br ? 2.6 : 2.2, glow, glow * 0.02, glow * 0.02);
+    const glow = br ? 0.16 : 0.055; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
     if (!mine) this.pools.put(wx(0, c.head.z - 4.5), wz(0, c.head.z - 4.5), s.h, 1.9, 5, 0.05, 0.056, 0.07);
   }
 

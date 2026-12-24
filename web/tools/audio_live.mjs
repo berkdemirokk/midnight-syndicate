@@ -2,7 +2,7 @@
 import { preview } from 'vite';
 import { launch } from './browser.mjs';
 const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch();
-const p = await (await b.newContext({ viewport: { width: 420, height: 200 }, hasTouch: true, isMobile: true })).newPage(); let bad = 0;
+const p = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); p.on('console', m => { if (/audio/i.test(m.text())) { bad++; console.log(m.text()); } });
 // Watch the context and the sources the game makes.
 await p.addInitScript(() => { const A = window.AudioContext; window.__a = { made: 0, live: 0, most: 0 }; window.AudioContext = class extends A { constructor() { super(); window.__ctx = this; window.__a.made++; } createBufferSource() { const s = super.createBufferSource(), a = window.__a, go = s.start.bind(s); s.start = (...x) => { a.most = Math.max(a.most, ++a.live); s.addEventListener('ended', () => a.live--); go(...x); }; return s; } createMediaElementSource(el) { window.__music = el; return super.createMediaElementSource(el); } }; });

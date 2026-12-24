@@ -32,16 +32,16 @@ export class Track {
     for (let i = 0; i < n; i++) this.v[i] = Math.min(78, Math.sqrt(13.5 / Math.max(Math.abs(this.k[i]), 1e-4)));
     for (let r = 0; r < 2; r++) for (let i = n - 1; i >= 0; i--) this.v[i] = Math.min(this.v[i], Math.sqrt(this.v[(i + 1) % n] ** 2 + 2 * 10 * this.step));
   }
-  near(x: number, z: number, hint: number): Near {
+  near(x: number, z: number, hint: number, out: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }): Near {
     let b = 0, bd = Infinity; const n = this.n, all = hint < 0, r = all ? Math.ceil(n / 2) : 14;
     for (let o = -r; o < r; o++) { const i = ((Math.round(hint < 0 ? 0 : hint) + o) % n + n) % n, d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
     const dx = x - this.x[b], dz = z - this.z[b], tx = this.tx[b], tz = this.tz[b];
-    return { i: b, s: (b * this.step + dx * tx + dz * tz + this.length) % this.length, d: -dx * tz + dz * tx, tx, tz };
+    out.i = b; out.s = (b * this.step + dx * tx + dz * tz + this.length) % this.length; out.d = -dx * tz + dz * tx; out.tx = tx; out.tz = tz; return out;
   }
-  at(s: number, d: number): { x: number; z: number; h: number } {
+  at(s: number, d: number, out: { x: number; z: number; h: number } = { x: 0, z: 0, h: 0 }): { x: number; z: number; h: number } {
     const f = (((s % this.length) + this.length) % this.length) / this.step, i = Math.floor(f) % this.n, j = (i + 1) % this.n, t = f - Math.floor(f);
     const tx = this.tx[i] + (this.tx[j] - this.tx[i]) * t, tz = this.tz[i] + (this.tz[j] - this.tz[i]) * t;
-    return { x: this.x[i] + (this.x[j] - this.x[i]) * t - tz * d, z: this.z[i] + (this.z[j] - this.z[i]) * t + tx * d, h: Math.atan2(-tx, -tz) };
+    out.x = this.x[i] + (this.x[j] - this.x[i]) * t - tz * d; out.z = this.z[i] + (this.z[j] - this.z[i]) * t + tx * d; out.h = Math.atan2(-tx, -tz); return out;
   }
 }
 
@@ -54,6 +54,7 @@ const KNEE = 31;          // m/s: below it the tyres limit the pull, above it en
 const ASSIST = 0.5;            // share of the road's own curve the car follows by itself: never enough to take a bend flat out
 const BITE = 0.72;             // share of a spec's brake figure the tyres deliver: 100-0 in about 32 m
 const CIRCLE = 0.98, AXLE = 1.25; // a car is two circles, front and rear: long shape, cheap test
+const ENDS = [-AXLE, AXLE], SPINE = [-AXLE, 0, AXLE];
 /** Fastest turn the car will take on at this speed, rad/s. */
 export const turnLimit = (v: number, spec: Spec): number => Math.min(Math.abs(v) * 0.11, (spec.grip * (1 + 0.1 * (v / spec.top) ** 2)) / Math.max(Math.abs(v), 6));
 
@@ -70,7 +71,8 @@ export class CarSim {
   place(t: Track, s: number, d: number): void { const p = t.at(s, d); Object.assign(this, { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, yaw: 0, turn: 0, idx: -1, lap: 0 }); this.locate(t); this.last = this.s; }
   /** Metres since the start line of lap one; negative on the grid. */
   progress(t: Track): number { return this.lap * t.length + this.s; }
-  private locate(t: Track): Near { const n = t.near(this.x, this.z, this.idx); this.idx = n.i; this.s = n.s; this.d = n.d; return n; }
+  private readonly found: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
+  private locate(t: Track): Near { const n = t.near(this.x, this.z, this.idx, this.found); this.idx = n.i; this.s = n.s; this.d = n.d; return n; }
 
   step(dt: number, t: Track, inp: Input): void {
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
@@ -170,7 +172,7 @@ export class CarSim {
   walls(t: Track, dt = 0): void {
     const n = this.locate(t), fx = -Math.sin(this.h), fz = -Math.cos(this.h), across = fz * n.tx - fx * n.tz; // metres of d per metre of nose
     let over = -0.08, sg = 0; // within a few centimetres still counts: the nose keeps turning away
-    for (const p of [-AXLE, 0, AXLE]) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
+    for (const p of SPINE) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
     if (!sg) return;
     const nx = -n.tz * sg, nz = n.tx * sg, deep = Math.max(0, over); this.x -= nx * deep; this.z -= nz * deep; this.d -= deep * sg;
     const out = this.vx * nx + this.vz * nz; let ax = this.vx - nx * out, az = this.vz - nz * out; const along = Math.hypot(ax, az);
@@ -213,40 +215,52 @@ const speeds = (t: Track, off: Float32Array, corner: number, brake: number): Flo
   return v;
 };
 
+/** Metres along the road from one car to another, the short way round. */
+const gap = (t: Track, c: CarSim, o: CarSim): number => ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2;
+/** Where a car will be across the road in a moment. */
+const across = (t: Track, o: CarSim): number => o.d + (o.vz * t.tx[o.idx % t.n] - o.vx * t.tz[o.idx % t.n]) * 0.35;
+/** Is a third car already where a pass would go? */
+const taken = (t: Track, c: CarSim, all: CarSim[], lane: number, past: CarSim): boolean => { for (const p of all) { if (p === c || p === past) continue; const g = gap(t, c, p); if (g > -7 && g < 20 && Math.abs(across(t, p) - lane) < 2.3) return true; } return false; };
+
 export class Rival {
+  // refilled every step, so three drivers at 120 Hz leave no garbage
+  private readonly out: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; private readonly aim = { x: 0, z: 0, h: 0 };
   private line?: Float32Array; private pace?: Float32Array; private shift = 0; private pass = 0; private passUntil = 0; private slipUntil = 0; private slipKind = 0; private nextSlip = 0; private rnd: number;
   /** skill about 0.85 to 1.05. lane: which side of the line this driver likes. seed 0: never makes mistakes. */
   constructor(readonly car: CarSim, readonly skill: number, private readonly lane: number, private readonly seed = 0) { this.rnd = seed | 0; this.nextSlip = seed ? 6 + this.random() * 20 : 1e9; }
   private random(): number { this.rnd = (this.rnd + 0x6d2b79f5) | 0; let t = Math.imul(this.rnd ^ (this.rnd >>> 15), 1 | this.rnd); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   drive(t: Track, all: CarSim[], player: CarSim, time: number): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
-    this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.12, 3.8, 5));
+    this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
     this.pace ??= speeds(t, this.line, c.spec.grip * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * 0.75 * this.skill);
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
     const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
-    let d = this.line[ai] + this.lane * 0.12, hold = 99, chased = 0; // hold: speed cap behind a car
-    const gap = (o: CarSim): number => ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2;
-    const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004;
+    let d = this.line[ai] + this.lane * 0.3, hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
+    const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004, mine = across(t, c);
     for (const o of all) {
-      if (o === c) continue; const g = gap(o), closing = v - o.speed, od = o.d + (o.vz * t.tx[o.idx % t.n] - o.vx * t.tz[o.idx % t.n]) * 0.35; // od: where it will be in a moment
-      if (g > 4.5 && g < 9 + v * 0.12 + Math.max(0, closing) * 1.6 && Math.abs(od - d) < 2.9 && closing > -2) {
-        // Go round on the side with room; inside of the coming bend if both have it.
-        const room = (side: number): number => kerb - side * od, prefer = Math.sign(bend) || Math.sign(c.d - od) || 1;
-        if (time > this.passUntil) this.pass = room(prefer) > 2.6 ? prefer : -prefer; this.passUntil = time + 0.8;
-        if (g < 9 + Math.max(0, closing) * 1.3 && Math.abs(od - c.d) < 2.4) hold = Math.min(hold, o.speed + (g - 5.8) * 0.9);
+      if (o === c) continue; const g = gap(t, c, o), closing = v - o.speed, od = across(t, o);
+      if (g > 4.5 && g < 11 + v * 0.14 + Math.max(0, closing) * 1.8 && Math.abs(od - d) < 2.9 && closing > -2) {
+        // Go round on a side that has room and is free; inside of the coming bend if both are.
+        if (time > this.passUntil) {
+          this.pass = 0;
+          for (let n = 0, side = Math.sign(bend) || Math.sign(c.d - od) || 1; n < 2 && !this.pass; n++, side = -side) if (kerb - side * od > 2.4 && !taken(t, c, all, od + side * 3.2, o)) this.pass = side;
+        }
+        this.passUntil = time + 0.8;
+        if (g < 10 + Math.max(0, closing) * 1.5 && (Math.abs(od - mine) < 2.4 || !this.pass)) hold = Math.min(hold, o.speed + (g - 6.4) * 0.9); // not clear yet: stay behind
       }
-      if (Math.abs(g) <= 5.5 || (time < this.passUntil && g > 0 && g < 30)) { // alongside, or going round: leave the other car its width
-        const side = Math.abs(g) <= 5.5 ? Math.sign(c.d - od) || 1 : this.pass;
-        if (side * (d - od) < 2.9) d = od + side * 2.9;
-        if (Math.abs(g) <= 5.5 && Math.abs(d) > kerb && g > 1) hold = Math.min(hold, o.speed - 1); // no room: the car behind gives way
+      const beside = Math.abs(g) <= 10;
+      if (beside || (time < this.passUntil && this.pass && g > 0 && g < 30)) { // alongside, or going round: leave the other car its width
+        const side = beside ? Math.sign(mine - od) || Math.sign(this.lane) : this.pass;
+        if (side * (d - od) < 3.2) d = od + side * 3.2;
+        if (beside) push += side * Math.max(0, 3.1 - side * (mine - od));
+        if (beside && Math.abs(d) > kerb && g > 1) hold = Math.min(hold, o.speed - 1); // no room: the car behind gives way
       }
-      if (g < -8 && g > -18 && o.speed > v + 1) chased = od;
     }
-    if (chased && straight && time > this.passUntil) d += clamp(chased - d, -1.4, 1.4); // one mild move, never in a bend
+    if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
     if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
-    d = clamp(d, -kerb, kerb); this.shift += clamp(d - this.line[ai] - this.shift, -0.03, 0.03);
-    const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb)), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
+    d = clamp(d, -kerb, kerb); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05);
+    const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb), this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
     const lead = c.progress(t) - player.progress(t), help = clamp(-lead / 3000, -0.015, 0.02); // small and only in the target speed
@@ -257,7 +271,7 @@ export class Rival {
     vmax = Math.max(8, Math.min(vmax, hold));
     // Never full lock: that with the brake is the player's drift button.
     const max = Math.max(0.05, turnLimit(v, c.spec)), free = v * t.k[(c.idx + Math.round(v * 0.1)) % t.n] * ASSIST, raw = (turn - free) / max; // the car already takes a share of the bend
-    return { steer: clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22, -0.93, 0.93), throttle: v < vmax ? 1 : 0.2, brake: v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0, nitro: straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40 };
+    const o = this.out; o.steer = clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93); o.throttle = v < vmax ? 1 : 0.2; o.brake = v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0; o.nitro = straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40; return o;
   }
 }
 
@@ -274,9 +288,10 @@ export class Race {
       const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
       if (i < 3) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1));
     });
-    this.player = this.cars[3]; this.rank();
+    this.player = this.cars[3]; this.order = [...this.cars]; this.rank();
   }
-  private rank(): void { this.order = [...this.cars].sort((a, b) => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.progress(this.track) - a.progress(this.track))); }
+  private rank(): void { this.order.sort(this.ahead); } // in place: this runs 120 times a second
+  private readonly ahead = (a: CarSim, b: CarSim): number => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.progress(this.track) - a.progress(this.track));
   position(): number { return this.order.indexOf(this.player) + 1; }
   step(dt: number, inp: Input): void {
     this.clock += dt; if (this.phase === 'grid') { if (this.clock < 0) return; this.phase = 'race'; }
@@ -301,7 +316,7 @@ export class Race {
     for (let i = 0; i < this.cars.length; i++) for (let j = i + 1; j < this.cars.length; j++) {
       const a = this.cars[i], b = this.cars[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9) continue;
       const wa = b.mass / (a.mass + b.mass), wb = 1 - wa; // the lighter car gives more ground
-      for (const p of [-AXLE, AXLE]) for (const q of [-AXLE, AXLE]) {
+      for (const p of ENDS) for (const q of ENDS) {
         const dx = b.x - Math.sin(b.h) * q - a.x + Math.sin(a.h) * p, dz = b.z - Math.cos(b.h) * q - a.z + Math.cos(a.h) * p, d = Math.hypot(dx, dz) || 1e-3; if (d >= 2 * CIRCLE) continue;
         const nx = dx / d, nz = dz / d, push = 2 * CIRCLE - d; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb;
         const rel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (rel <= 0) continue;
