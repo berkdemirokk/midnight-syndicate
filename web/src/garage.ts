@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Car, loadCar } from './car/car';
 import { FLEET, READY, type CarId } from './car/fleet';
-import { $, TR, bloom, cam, r, scene, tier, touch } from './ctx';
+import { $, TR, bloom, cam, r, scene, touch } from './ctx';
 import { carCard, coverCard } from './garage/cards';
 import { Hall, StaticCar } from './garage/hall';
 import { stats, type Stats } from './garage/stats';
@@ -13,7 +13,7 @@ const T = TR ? { race: 'Yarışa başla', credits: 'Yapımcılar', hint: 'Yön �
 const saved = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const save = (k: string, v: string): void => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } };
 const num = (v: number, d = 0): string => v.toLocaleString(TR ? 'tr' : 'en', { minimumFractionDigits: d, maximumFractionDigits: d });
-const HERO = tier === 'phone' ? 'race' : 'hero', TILT = -0.62; // TILT: the car's resting angle, nose to the lower left
+const HERO = 'race', TILT = -0.62; // HERO: the 210k model took the frame past 350k triangles for no difference at this size. TILT: the car's resting angle, nose to the lower left
 type Shown = { root: THREE.Group; car: Car; proxy: StaticCar; shade: THREE.Texture };
 
 export class Garage {
