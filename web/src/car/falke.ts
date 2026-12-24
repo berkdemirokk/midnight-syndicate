@@ -213,6 +213,7 @@ function extras(k: Kit): void {
 
 function cabin({ put, plate, tube, blob, mid, q }: Kit): void {
   put('cabin', plate([[1.5, 0.6], [1.62, 0.88], [1.98, 0.915], [2.1, 0.72], [2.12, 0.5], [3.05, 0.42], [3.2, 0.84], [3.7, 0.94], [3.7, 0.4], [1.5, 0.4]], 'side', -0.62, 1.24, 0), false);
+  put('cabin', plate([[2.1, 1.19], [2.4, 1.25], [2.7, 1.248], [2.98, 1.19], [2.98, 1.16], [2.7, 1.222], [2.4, 1.224], [2.12, 1.17]], 'side', -0.37, 0.74, 0), false); // headliner: without it the sky shows straight through the glass
   const hero = q === 'hero', N = hero ? 22 : 10;
   for (const z of [0.36, -0.36]) for (const part of ['back', 'base'] as const) {
     const g = new THREE.SphereGeometry(1, N, N), p = g.getAttribute('position');
