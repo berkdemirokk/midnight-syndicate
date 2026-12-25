@@ -24,6 +24,7 @@ test('knockout: one car out a lap, and the player who is last is stopped there',
   while (slow.phase !== 'finish' && slow.clock < 300) slow.step(DT, idle);
   assert.equal(slow.result, 4); assert.equal(slow.fallen[0], slow.player); assert.equal(slow.player.done, 0); assert.ok(slow.endAt > 0);
   for (const c of r.fallen) assert.ok(!r.live.includes(c));
+  const s = newSave(); assert.equal(settle(s, e, 4, 0, 0).record, false); assert.equal(s.best[e.id], undefined);
 });
 test('duel: one rival, win or lose', () => {
   const e = first('duel'); assert.equal(run(e, 1.04).result, 1); const r = run(e, 0.8); assert.equal(r.cars.length, 2); assert.equal(r.result, 4);

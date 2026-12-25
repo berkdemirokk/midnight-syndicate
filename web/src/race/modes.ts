@@ -86,10 +86,10 @@ export const ghostAt = (g: Ghost, clock: number): { p: number; d: number } => {
 
 /** A rival that also throws the tail out into bends: what the drift targets are measured with. */
 export class Drifter {
-  private readonly rival: Rival; private dir = 0; private since = 0; private rest = 0;
+  private readonly rival: Rival; private last = 0; private dir = 0; private since = 0; private rest = 0;
   constructor(readonly car: CarSim, skill: number) { this.rival = new Rival(car, skill, 0); }
   drive(t: Track, all: CarSim[], player: CarSim, time: number): Input {
-    const c = this.car, o = this.rival.drive(t, all, player, time), k = t.k[(c.idx + Math.round((6 + c.speed * 0.6) / t.step)) % t.n], dt = 1 / 60;
+    const c = this.car, o = this.rival.drive(t, all, player, time), k = t.k[(c.idx + Math.round((6 + c.speed * 0.6) / t.step)) % t.n], dt = Math.max(0, Math.min(0.1, time - this.last)); this.last = time; // the script is timed by the clock, not by how often it is asked
     o.nitro = false; this.rest -= dt;
     if (!this.dir && this.rest <= 0 && Math.abs(k) > 0.004 && c.speed > 19.5 && c.speed < 35) { this.dir = Math.sign(k); this.since = 0; }
     if (!this.dir) { if (c.speed > 35) { o.throttle = 0; o.brake = Math.max(o.brake, 0.4); } return o; }

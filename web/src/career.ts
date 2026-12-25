@@ -161,7 +161,7 @@ export interface Outcome { money: number; stars: number; newStars: number; recor
 /** Podium, win, and a clean win are a star each. A repeat pays a third, so an old race is never the best way to earn. */
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
-  const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : !s.best[e.id] || time < s.best[e.id];
+  const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };
