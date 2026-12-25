@@ -1,6 +1,7 @@
 /** Pictures drawn in code: shop signs, people, foliage, ironwork, walls, plus the road, pavement and decal maps. */
 import * as THREE from 'three';
-import { canvas, seeded, type Cell, type Rnd } from './kit';
+import { hr } from './hour';
+import { canvas, seeded, type Cell, type Rnd, softly } from './kit';
 
 const AW = 2048, AH = 1024;
 const cell = (x: number, y: number, w: number, h: number, pad = 2): Cell => [(x + pad) / AW, 1 - (y + h - pad) / AH, (x + w - pad) / AW, 1 - (y + pad) / AH];
@@ -51,7 +52,7 @@ export const dressAtlas = (): THREE.CanvasTexture => {
     c.fillStyle = '#b01018'; c.fillRect(1024, 192, 256, 128); c.fillStyle = '#efece4'; for (let k = 0; k < 3; k++) { const x = 1040 + k * 84; c.beginPath(); c.moveTo(x, 200); c.lineTo(x + 34, 200); c.lineTo(x + 68, 256); c.lineTo(x + 34, 312); c.lineTo(x, 312); c.lineTo(x + 34, 256); c.fill(); }
     for (const [x, a, b] of [[1280, '#e8dfcc', '#8a1f24'], [1408, '#e6dcc6', '#1f4a3c']] as const) for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? a : b; c.fillRect(x + k * 16, 192, 16, 64); }
     // Roller shutter: curved slats, side rails, bottom bar with a lock, rust, pasted bills; plane bark: flakes of cream, olive and grey
-    for (let k = 0; k < 21; k++) { const y = 896 + k * 5.6, g = c.createLinearGradient(0, y, 0, y + 5.6); g.addColorStop(0, '#4d5054'); g.addColorStop(0.35, '#a3a6a8'); g.addColorStop(1, '#55585c'); c.fillStyle = g; c.fillRect(256, y, 256, 5.7); } c.fillStyle = '#3c3f43'; c.fillRect(256, 1010, 256, 14); c.fillRect(256, 896, 7, 128); c.fillRect(505, 896, 7, 128); c.fillStyle = '#b8a060'; c.fillRect(378, 1012, 12, 8); for (let k = 0; k < 22; k++) { const x = 262 + r() * 240, y = 896 + r() * 70, g = c.createLinearGradient(0, y, 0, y + 60); g.addColorStop(0, '#5a321a60'); g.addColorStop(1, '#5a321a00'); c.fillStyle = g; c.fillRect(x, y, 2 + r() * 7, 60); }
+    for (let k = 0; k < 21; k++) { const y = 896 + k * 5.6, g = c.createLinearGradient(0, y, 0, y + 5.6); g.addColorStop(0, hr.sun ? '#75787c' : '#4d5054'); g.addColorStop(0.35, hr.sun ? '#8f9294' : '#a3a6a8'); g.addColorStop(1, hr.sun ? '#7a7d80' : '#55585c'); /* by sun hard slats read as ink lines */ c.fillStyle = g; c.fillRect(256, y, 256, 5.7); } c.fillStyle = '#3c3f43'; c.fillRect(256, 1010, 256, 14); c.fillRect(256, 896, 7, 128); c.fillRect(505, 896, 7, 128); c.fillStyle = '#b8a060'; c.fillRect(378, 1012, 12, 8); for (let k = 0; k < 22; k++) { const x = 262 + r() * 240, y = 896 + r() * 70, g = c.createLinearGradient(0, y, 0, y + 60); g.addColorStop(0, '#5a321a60'); g.addColorStop(1, '#5a321a00'); c.fillStyle = g; c.fillRect(x, y, 2 + r() * 7, 60); }
     for (const [x, y, w, h, col] of [[282, 930, 26, 36, '#d8d0b8'], [312, 936, 24, 34, '#c8a050'], [452, 926, 28, 38, '#cfd6d4']] as const) { c.fillStyle = col; c.fillRect(x, y, w, h); c.fillStyle = '#3a2a24'; for (let q = 0; q < 4; q++) c.fillRect(x + 4, y + 5 + q * 7, (w - 8) * (0.5 + r() * 0.5), 2.5); }
     // Plane bark: many small flakes, each with a shaded lower lip. The cell is stretched three times along the trunk, so they are drawn wide and flat
     c.save(); c.beginPath(); c.rect(384, 768, 128, 128); c.clip(); c.fillStyle = '#948d78'; c.fillRect(384, 768, 128, 128); for (let k = 0; k < 420; k++) { const x = 384 + r() * 128, y = 768 + r() * 128, s = 2.5 + r() ** 2 * 9, flake = (dy: number, fill: string): void => { c.fillStyle = fill; c.beginPath(); for (let q = 0; q < 8; q++) { const a = (q / 8) * 6.283, z = s * (0.7 + ((q * 37 + k) % 5) * 0.14); c.lineTo(x + Math.cos(a) * z, y + dy + Math.sin(a) * z * 0.34); } c.fill(); }; flake(1.2, '#3f3c3060'); flake(0, ['#b7b096', '#a39d84', '#827e68', '#6f6b58', '#999076', '#c6bfa4'][Math.floor(r() * 6)]); } for (let k = 0; k < 60; k++) { c.fillStyle = '#35322880'; c.fillRect(384 + r() * 128, 768 + r() * 128, 1, 3 + r() * 9); } c.restore();
@@ -95,7 +96,7 @@ export const roadMask = (): THREE.CanvasTexture => {
     [['124', '130'], ['136', '120'], ['118', '136']].forEach(([a, g], i) => { c.fillStyle = `rgb(${a},${g},140)`; c.fillRect(i * (W / 3), 0, W / 3, L); });
     for (let i = 0; i < 900; i++) { const s = 6 + r() * 40, q = r() < 0.5 ? 0 : 255; c.fillStyle = `rgba(${q},${q},${q},${0.035 * r()})`; const x = r() * W, y = r() * L; wrap(y - s, s * 2, o => { c.beginPath(); c.ellipse(x, o + s, s * 0.6, s * 1.6, 0, 0, 7); c.fill(); }); }
     // Wheel tracks: polished, darker, a few millimetres low, so they hold water
-    c.filter = 'blur(7px)'; for (const lane of [-5, 0, 5]) for (const w of [-0.82, 0.82]) { c.fillStyle = 'rgba(84,70,84,.34)'; c.fillRect(mx(lane + w) - 10, -40, 20, L + 80); } c.filter = 'none';
+    softly(c, 9, c => { c.fillStyle = 'rgba(84,70,84,.34)'; for (const lane of [-5, 0, 5]) for (const w of [-0.82, 0.82]) c.fillRect(mx(lane + w) - 10, 0, 20, L); });
     // Racing line: rubber from many passes
     c.globalAlpha = 0.16; c.strokeStyle = 'rgb(48,92,120)'; for (let i = 0; i < 16; i++) { c.lineWidth = 6 + r() * 6; const a = r() * 6, b = r() * 1.6 - 0.8; c.beginPath(); for (let y = -20; y <= L + 20; y += 32) c.lineTo(mx(b + Math.sin((y / L) * Math.PI * 2 + a * 0.3) * 1.7 + (i % 2 ? 0.8 : -0.8)), y); c.stroke(); } c.globalAlpha = 1;
     // Trench repairs with sealed edges

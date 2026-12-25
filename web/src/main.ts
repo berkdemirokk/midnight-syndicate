@@ -23,7 +23,7 @@ let event: RaceEvent | undefined, paid = false, walls = wallCounter();
 const PLACE = (q.get('place') ?? 'coast') as PlaceId, TIME = (q.get('time') ?? 'night') as Time;
 const RIVAL_PAINT = ['#c8780c', '#c4c6c8', '#0f4a45'];
 
-const showGarage = async (): Promise<void> => { race = undefined; mode = 'load'; sound.play(false); await garage.enter(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
+const showGarage = async (): Promise<void> => { if (mode === 'load') return; race = undefined; mode = 'load'; sound.play(false); await garage.enter(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
 const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
 const startRace = async (e?: RaceEvent): Promise<void> => {
   if (mode === 'load') return; mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; void sound.start(); event = e; paid = false; walls = wallCounter(); garage.shift(0); document.body.classList.toggle('career', !!e);
@@ -37,7 +37,7 @@ const startRace = async (e?: RaceEvent): Promise<void> => {
 const ui = new Screens(garage, sound, e => void startRace(e), () => void showGarage());
 // Pausing freezes the race on its last picture. Closing the menu any other way than by a button goes on racing.
 const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || menu.open || race!.phase === 'finish') return; release(); sound.play(false); menu.returnValue = ''; menu.showModal(); };
-$('#pause').onclick = pause; addEventListener('keydown', e => { if (e.code === 'Escape' && !menu.open) { e.preventDefault(); pause(); } });
+$('#pause').onclick = pause; addEventListener('keydown', e => { if (e.code === 'Escape' && mode === 'race' && !document.querySelector('dialog[open]')) { e.preventDefault(); pause(); } });
 for (const [id, to] of [['#p-go', 'go'], ['#p-again', 'again'], ['#p-quit', 'quit']]) $(id).onclick = () => menu.close(to);
 menu.onclose = () => { last = performance.now(); if (menu.returnValue === 'again') void startRace(event); else if (menu.returnValue === 'quit') void showGarage(); else sound.play(true); };
 $('#mute').onclick = () => ui.toggleSound();
@@ -60,6 +60,8 @@ const frame = (now: number): void => {
   // Hold the frame rate: after a second below 50 fps the picture is drawn at a lower resolution
   if (!test && mode === 'race' && !q.has('scale')) { slow = slow * 0.97 + dt * 0.03; if (++tick > 90 && slow > 0.02 && screen.scale > 0.75) { screen.scale = Math.max(0.75, screen.scale * 0.85); fit(); tick = 0; } }
 };
+// A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen
+r.domElement.addEventListener('webglcontextlost', () => { sound.play(false); mode = 'load'; const again = (): void => { const at = Number(sessionStorage.getItem('se.lost') ?? 0); if (Date.now() - at > 20_000) { sessionStorage.setItem('se.lost', String(Date.now())); location.reload(); } }; if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else setTimeout(again, 800); });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.play(false); pause(); } else if (mode === 'race' && !menu.open) sound.play(true); });
 document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches || q.has('touch'));
 const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick]) garage.car = pick;

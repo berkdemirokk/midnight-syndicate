@@ -14,7 +14,7 @@ import { hr, sunAt } from './world/hour';
 
 export interface Entrant { id: CarId; paint: string; } // same order as Race.cars, the player last
 type Spring = { x: number; v: number };
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; coat: THREE.MeshPhysicalMaterial[] };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[] };
 const spring = (): Spring => ({ x: 0, v: 0 });
 /** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
 const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
@@ -25,7 +25,7 @@ const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 /** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
 const LIMIT = 7.8;
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.Texture; private views: View[] = []; private list: FxCar[] = [];
+  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
@@ -45,23 +45,26 @@ export class RaceView {
   }
   /** Frees the city's memory before another place or hour is built. */
   dispose(): void {
-    this.world.group.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); for (const k of [m.material].flat()) { for (const u of [...Object.values(k), ...Object.values((k as THREE.ShaderMaterial).uniforms ?? {}).map(x => x.value)]) if (u instanceof THREE.Texture) u.dispose(); k.dispose(); } });
+    this.leave(); for (const g of [this.world.group, this.fx.group]) g.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); for (const k of [m.material].flat()) { for (const u of [...Object.values(k), ...Object.values((k as THREE.ShaderMaterial).uniforms ?? {}).map(x => x.value)]) if (u instanceof THREE.Texture) u.dispose(); k.dispose(); } if (o instanceof THREE.InstancedMesh) o.dispose(); });
     this.mirror.target.dispose(); this.env.dispose();
   }
+  /** Frees what belongs to one race: mirror stand-ins and shadows. */
+  private leave(): void { this.mirror.clear(); for (const { under } of this.views) { under.geometry.dispose(); (under.material as THREE.Material).dispose(); } this.views = []; }
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
+    await this.world.ready; // the city is whole before the first picture, not a hitch three frames in
     const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
-    scene.clear(); scene.environment = this.env; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
+    scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
-    for (const w of this.views) { w.cast?.mesh.geometry.dispose(); (w.cast?.mesh.material as THREE.Material | undefined)?.dispose(); }
+    this.leave();
     this.views = race.cars.map((sim, i) => {
-      const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }), cast = hr.sun ? sunShadow() : undefined; root.add(near, far, cast?.mesh ?? shadow()); scene.add(root);
+      const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }), cast = hr.sun ? sunShadow() : undefined, under = cast?.mesh ?? shadow(); root.add(near, far, under); scene.add(root);
       const coat = hr.sun ? this.polish([near, far]) : [];
       // Lamps and jets sit where this model's own lamps and exhaust tips are
       const d = FLEET[id].dim, mid = (d.axleF + d.axleR) / 2, fx = fxCar(sim, (d.trackF + d.trackR) / 2, d.axleR - mid, fittings(models[i][0].body, d));
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
-      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, coat };
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat };
     });
     this.list = this.views.map(w => w.fx);
   }
@@ -102,8 +105,8 @@ export class RaceView {
   private polish(cars: Car[]): THREE.MeshPhysicalMaterial[] {
     const coat: THREE.MeshPhysicalMaterial[] = [], own = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
     for (const car of cars) car.traverse(o => { const mesh = o as THREE.Mesh; if (mesh.name !== 'paint' && mesh.name !== 'glass') return; const was = mesh.material as THREE.MeshPhysicalMaterial; let m = own.get(was);
-      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.ior = 2.1; m.opacity = 0.8; } else { m.roughness = 0.28; m.metalness = 0.55; }
-        m.envMap = this.env; m.userData.shine = mesh.name === 'glass' ? 1.8 : 2.4; own.set(was, m); coat.push(m); }
+      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.opacity = 0.8; } else { m.roughness = 0.3; }
+        m.envMap = this.env.texture; m.userData.shine = mesh.name === 'glass' ? 1.0 : 1.1; own.set(was, m); coat.push(m); }
       mesh.material = m; });
     return coat;
   }

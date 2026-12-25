@@ -30,9 +30,9 @@ test('playing through once pays for a car and its tuning, without repeats', () =
   }
   assert.equal(stuck, 0); assert.ok(bought >= 1, `cars bought ${bought}`); assert.ok(rating(spec(s)) > rating(FLEET.kagero.spec)); assert.ok(s.money < PRICE.vantaro);
 });
-test('second places alone still open the first chapter, but not the whole game', () => {
+test('second places alone never lock the career', () => {
   const s = newSave(); let open = 0; for (const e of EVENTS) if (isOpen(s, e)) { open++; settle(s, e, 2, 99, 5); }
-  assert.ok(open >= 3 && open < 15, `open ${open}`);
+  assert.equal(open, EVENTS.length);
 });
 test('repeats pay less and never take stars away', () => {
   const s = newSave(), e = EVENTS[0]; assert.deepEqual(settle(s, e, 1, 80, 0).newStars, 3); const again = settle(s, e, 1, 85, 9);
