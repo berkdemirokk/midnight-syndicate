@@ -39,17 +39,18 @@ const cast = (lay: Layout, spots: Spot[], wisps: Wisp[]): { actors: Actor[]; car
     const sd = Math.sign(p.d), sea = sd < 0 && p.s < lay.sea, h = fract(p.seed * 57.3), lean = sea && h < 0.65, d = sd * (H + (lean ? lay.walk - 0.62 : sea ? 4.5 : 4.75)), at = xz(p.s, d);
     if (taken.some(q => gap(q, at) < 1.5)) continue; taken.push(at);
     const street = (sd * Math.PI) / 2, to = lean ? -street : street;
-    if (mate) { taken.push(xz(p.s + 0.8, d)); if (lean) { add(p.s, d, to + 0.12, 'lean', p.seed); add(p.s + 0.72, d, to - 0.2, h < 0.3 ? 'lean' : 'talk', p.seed + 0.37); } else { add(p.s, d, sd * 0.3, 'talk', p.seed); add(p.s + 0.82, d, Math.PI - sd * 0.3, h < 0.5 ? 'idle' : 'talk', p.seed + 0.37); } }
-    else add(p.s, d, to + (h - 0.5) * 0.5, lean ? 'lean' : h < 0.8 ? 'phone' : 'idle', p.seed);
+    if (mate && hr.rain) { add(p.s, d, to, 'umbrella', p.seed); add(p.s + 0.82, d, to, 'umbrella', p.seed + 0.37); }
+    else if (mate) { taken.push(xz(p.s + 0.8, d)); if (lean) { add(p.s, d, to + 0.12, 'lean', p.seed); add(p.s + 0.72, d, to - 0.2, h < 0.3 ? 'lean' : 'talk', p.seed + 0.37); } else { add(p.s, d, sd * 0.3, 'talk', p.seed); add(p.s + 0.82, d, Math.PI - sd * 0.3, h < 0.5 ? 'idle' : 'talk', p.seed + 0.37); } }
+    else add(p.s, d, to + (h - 0.5) * 0.5, lean ? 'lean' : hr.rain ? 'umbrella' : h < 0.8 ? 'phone' : 'idle', p.seed);
   }
   // Walkers: each lane moves at one pace, so nobody runs into the back of anybody; two who share a seed walk together
   const groups = new Map<number, Spot[]>(); for (const p of spots) if (p.pose === 'walk') { const g = groups.get(p.seed); if (g) g.push(p); else groups.set(p.seed, [p]); }
   for (const sd of [1, -1]) for (const lane of [0, 1]) {
     let end = -9; const row = [...groups.values()].filter(g => Math.sign(g[0].d) === sd && Math.floor(g[0].seed * 97) % 2 === lane).sort((a, b) => a[0].s - b[0].s);
     for (const g of row) {
-      const s = g[0].s; if (s - end < 2.6 || s > L - 2) continue; end = s; const dir = lane ? -1 : 1, v = SPEED[sd > 0 ? 0 : 1][lane], rain = fract(g[0].seed * 41.7) < 0.22, clip: Clip = g.length === 1 && rain ? 'umbrella' : 'walk';
+      const s = g[0].s; if (s - end < 2.6 || s > L - 2) continue; end = s; const dir = lane ? -1 : 1, v = SPEED[sd > 0 ? 0 : 1][lane], brolly = hr.rain || fract(g[0].seed * 41.7) < 0.22, clip: Clip = brolly && (g.length === 1 || hr.rain) ? 'umbrella' : 'walk';
       const a = add(s, sd * (H + LANE[lane] - (g.length > 1 ? 0.2 : 0)), 0, clip, g[0].seed, { v, dir });
-      if (g.length > 1) add((s - dir * 0.3 + L) % L, sd * (H + LANE[lane] + 0.22), 0, 'walk', g[0].seed + 0.37, { v, dir, fig: (a.fig + 3) % 8 });
+      if (g.length > 1) add((s - dir * 0.3 + L) % L, sd * (H + LANE[lane] + 0.22), 0, clip, g[0].seed + 0.37, { v, dir, fig: (a.fig + 3) % 8 });
     }
   }
   return { actors: out, carts };
@@ -82,7 +83,8 @@ export class Life {
     ({ actors: this.actors, carts: this.carts } = cast(lay, spots, wisps));
     const [hi, lo] = this.people.material;
     // People shaders belong to people.ts: give them this hour's air, and the sun's colour where the lamp's was
-    if (hr.sun) for (const m of [hi, lo]) { m.fragmentShader = m.fragmentShader.replace(NIGHT_HAZE, HAZE); m.vertexShader = m.vertexShader.replace(/vec3\(1\.,\.6,\.29\)|vec3\(1\.,\.66,\.36\)/g, vec(hr.col.map(v => v / hr.col[0]) as [number, number, number])); }
+    for (const m of [hi, lo]) m.fragmentShader = m.fragmentShader.replace(NIGHT_HAZE, HAZE); // rain has its own air too
+    if (hr.sun) for (const m of [hi, lo]) { m.vertexShader = m.vertexShader.replace(/vec3\(1\.,\.6,\.29\)|vec3\(1\.,\.66,\.36\)/g, vec(hr.col.map(v => v / hr.col[0]) as [number, number, number])); }
     this.fine = crowd(hi, CAP.fine); this.plain = crowd(lo, CAP.plain); this.mirrored = crowd(lo, CAP.fine, this.fine);
     // the nearest few are drawn again, coarser, in the wet road's mirror image and nowhere else
     this.mirrored.m.userData.mirror = true; this.mirrored.m.onBeforeRender = () => { this.mirrored.g.instanceCount = inMirror.value ? Math.min(CAP.mirror, this.fine.g.instanceCount) : 0; };

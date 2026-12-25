@@ -153,10 +153,10 @@ export const shell = (b: Bag, h: House): void => {
 /** Entrance of a passage: a dark stone arch with a lit arcade running back behind it, each frame brighter and smaller than the one in front. */
 const passage = (b: Bag, h: House, g: number): void => {
   const stone: Look = { c: STONE, cell: CONCRETE };
-  for (const [x, hh, z, glow] of [[2.3, g - 0.55, -0.3, 0.16], [1.75, g - 1.05, -0.28, 0.42], [1.2, g - 1.6, -0.26, 0.8], [0.65, g - 2.2, -0.24, 1.6]] as const) { const look: Look = { c: hex(0xffc47a), glow }, spring = hh - x * 0.55; b.quad([-x, KERB, z], [x, KERB, z], [x, spring, z], [-x, spring, z], look);
+  for (const [x, hh, z, glow] of [[2.3, g - 0.55, -0.3, 0.1], [1.75, g - 1.05, -0.28, 0.22], [1.2, g - 1.6, -0.26, 0.4], [0.65, g - 2.2, -0.24, 0.75]] as const) { const look: Look = { c: hex(0xffc47a), glow }, spring = hh - x * 0.55; b.quad([-x, KERB, z], [x, KERB, z], [x, spring, z], [-x, spring, z], look);
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, c = ((i + 1) / 6) * Math.PI; b.tri([0, spring, z], [Math.cos(a) * x, spring + Math.sin(a) * x * 0.55, z], [Math.cos(c) * x, spring + Math.sin(c) * x * 0.55, z], look); } }
   for (const x of [-2.75, 2.75]) b.box(0.6, g - KERB, 0.5, x, (g + KERB) / 2, -0.15, stone, 'lrf');
-  b.box(6.1, 0.55, 0.35, 0, g - 0.25, -0.1, stone, 'tbf'); for (const x of [-1.2, 0, 1.2]) b.box(0.22, 0.32, 0.22, x, g - 1.25, 0.15, { c: hex(0xffd690), glow: 3.5 }, 'lrfb');
+  b.box(6.1, 0.55, 0.35, 0, g - 0.25, -0.1, stone, 'tbf'); for (const x of [-1.2, 0, 1.2]) b.box(0.22, 0.32, 0.22, x, g - 1.25, 0.15, { c: hex(0xffd690), glow: 2 }, 'lrfb');
   const k = PASAJ[h.i % 2]; b.quad([-2, g + 0.08, 0.18], [2, g + 0.08, 0.18], [2, g + 1.08, 0.18], [-2, g + 1.08, 0.18], { c: [1, 0.92, 0.8], cell: k, glow: 1.1 });
 };
 

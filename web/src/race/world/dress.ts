@@ -6,6 +6,8 @@ import { BEND, H, KERB, LAMP_D, hex, mul, seeded, type Bag, type Layout, type Lo
 import { Fronts, type House } from './houses';
 import type { Spot, Wisp } from './life';
 import type { Parked } from './traffic';
+import { SQUARE } from './quay';
+import { hr } from './hour';
 import { cart, cat, dish, flag, litter } from './props';
 
 const IRON = hex(0x1d2024), BLACK = hex(0x0e0f12), WARM: RGB = [1, 0.66, 0.34], WOOD = hex(0x7a5232), P2 = Math.PI * 2;
@@ -34,12 +36,12 @@ export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void
 };
 
 const chair = (b: Bag, x: number, z: number, a: number): void => { const u = b.part(x, KERB, z, a), k: Look = { c: WOOD }; b.box(0.42, 0.05, 0.42, 0, 0.46, 0, k, 'lrtf'); b.quad([-0.2, 0.62, 0.2], [0.2, 0.62, 0.2], [0.2, 0.92, 0.25], [-0.2, 0.92, 0.25], k); for (const [p, q] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) b.quad([p - 0.022, 0, q], [p + 0.022, 0, q], [p + 0.022, q > 0 ? 0.92 : 0.46, q], [p - 0.022, q > 0 ? 0.92 : 0.46, q], k); u(); };
-const cafe = (b: Bag, r: () => number, full: boolean, umbrella: boolean): void => {
+export const cafe = (b: Bag, r: () => number, full: boolean, umbrella: boolean): void => {
   const cl = [hex(0xd8ccb4), hex(0x8a2028), hex(0x2a5a48), hex(0xc8b890)][Math.floor(r() * 4)], y = KERB; if (full) { b.lathe([[0.24, 0], [0.03, 0.04], [0.03, 0.72], [0.4, 0.74], [0.4, 0.77], [0, 0.77]], 9, { c: hex(0x9a8468), gloss: 0.3 }, 0, y); for (let i = 0; i < 3; i++) { const a = (i / 3) * P2 + r(); chair(b, Math.sin(a) * 0.78, Math.cos(a) * 0.78, a); } if (r() < 0.65) b.lathe([[0.04, 0.78], [0.05, 0.86], [0, 0.9]], 5, { c: WARM, glow: 5 }, 0, y); }
   if (umbrella) { b.lathe([[0.03, 0.7], [0.025, 2.75]], full ? 5 : 3, { c: IRON }, 0, y); b.lathe([[1.42, 2.12], [1.4, 2.32], [0.7, 2.62], [0, 2.8]], full ? 8 : 6, j => ({ c: mul(cl, j === 0 ? 0.9 : 1) }), 0, y); }
 };
 /** Open wooden boat on the water, origin at the waterline amidships. */
-const boat = (b: Bag, k: number, full: boolean): void => {
+export const boat = (b: Bag, k: number, full: boolean): void => {
   const hull: Look = { c: hex([0xd8d0bc, 0x2c5a78, 0x8a2a20, 0x2f5a44][k % 4]), gloss: 0.6 }, H: [number, number, number][] = [[-2.3, 0.05, 0.62], [-1.4, 0.68, 0.48], [0, 0.85, 0.42], [1.4, 0.72, 0.45], [2, 0.5, 0.55]];
   for (let i = 1; i < H.length; i++) for (const e of [-1, 1]) { const [a, f] = [H[i - 1], H[i]], q = (p: [number, number, number], w: number, y: number): RGB => [e * p[1] * w, y, p[0]], side = (u: RGB, v: RGB, x: RGB, y: RGB, l: Look): void => (e < 0 ? b.quad(u, v, x, y, l) : b.quad(v, u, y, x, l)); side(q(a, 0.6, -0.2), q(f, 0.6, -0.2), q(f, 1, f[2]), q(a, 1, a[2]), hull); if (full) { side(q(a, 1, a[2]), q(f, 1, f[2]), q(f, 0.86, f[2] + 0.03), q(a, 0.86, a[2] + 0.03), { c: hex(0x7a5a38) }); side(q(a, 0, 0.12), q(f, 0, 0.12), q(f, 0.86, f[2]), q(a, 0.86, a[2]), { c: hex(0x3a2a1c) }); } }
   b.quad([-0.3, -0.2, 2], [0.3, -0.2, 2], [0.5, 0.55, 2], [-0.5, 0.55, 2], hull); if (full) { for (const z of [-0.6, 0.8]) b.box(1.45, 0.07, 0.28, 0, 0.32, z, { c: hex(0x8a6a44) }, 't'); b.tube([[0.8, 0.3, 0], [1.5, 0.75, -0.4]], 0.015, 3, { c: hex(0x8a8272) }); }
@@ -98,7 +100,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   // Shop fronts: tables under umbrellas, planters, crates, balconies with plants, air conditioners
   for (const h of houses) {
     const q = seeded(h.i * 91 + 17), p = pick(h.s), rot = (-h.side * Math.PI) / 2, on = (b: Bag): Bag => b.stand(h.x, h.z, h.turn, h.s, h.d), wall = h.d, narrow = lay.bend(h.s, 10) > 0.01; q(); q(); const kind = q();
-    if ((kind < st.cafe || h.shato) && !narrow && !h.arcade) for (const x of [-1.9, 1.7]) { const um = q() < 0.6, k = Math.floor(q() * 1e6) + 1; for (const [b, full] of [[p.near, true], [p.far, false]] as const) { on(b); const u = b.part(x, 0, 1.55); cafe(b, seeded(k), full, um); u(); } const g = seeded(k); let e = [g(), g(), 0]; for (let j = 0; j < 3; j++) { e = [0, 0, (j / 3) * P2 + g()]; if (q() < 0.55) spots.push({ s: h.s - h.side * (x + Math.sin(e[2]) * 0.78), d: wall - h.side * (1.55 + Math.cos(e[2]) * 0.78), rot: rot + e[2], pose: 'sit', seed: q() }); } }
+    if ((kind < st.cafe || h.shato) && !narrow && !h.arcade) for (const x of [-1.9, 1.7]) { const um = q() < 0.6 || hr.rain, k = Math.floor(q() * 1e6) + 1; for (const [b, full] of [[p.near, true], [p.far, false]] as const) { on(b); const u = b.part(x, 0, 1.55); cafe(b, seeded(k), full, um); u(); } const g = seeded(k); let e = [g(), g(), 0]; for (let j = 0; j < 3; j++) { e = [0, 0, (j / 3) * P2 + g()]; if (q() < 0.55) spots.push({ s: h.s - h.side * (x + Math.sin(e[2]) * 0.78), d: wall - h.side * (1.55 + Math.cos(e[2]) * 0.78), rot: rot + e[2], pose: 'sit', seed: q() }); } }
     else if (!h.arcade) { on(p.near); if (kind < st.cafe + 0.28) for (const x of [-2.79, 2.79]) planter(p.near, x); else if (!h.block) { for (let i = 0; i < 4; i++) p.near.box(0.55, 0.32, 0.42, -2.3 + (i % 3) * 0.6, KERB + 0.16 + (i > 2 ? 0.32 : 0), 0.25, { c: [1, 1, 1], cell: CRATE }, 'lrtf'); const u = p.near.part(1.7, KERB, 1.5, h.side * 0.9, 0, -0.22); menu(p.near); u(); } }
     if (h.block) continue; // a block carries its own balconies and clean walls
     // Balconies on flat fronts
@@ -117,10 +119,10 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     for (const d of [-0.72, 0.72]) b.quad(P(0, d - 0.06, 0.012), P(0, d + 0.06, 0.012), P(6.02, d + 0.06, 0.012), P(6.02, d - 0.06, 0.012), { c: hex(0xa8a49c), glow: 0.3, gloss: 1 });
     b.quad(P(0, 0, 5.78), P(6.02, 0, 5.78), P(6.02, 0, 5.83), P(0, 0, 5.83), { c: BLACK }); if ((s + 60) % 24 === 0) b.quad(P(0, -H - WALK, 6.6), P(0, H + WALK, 6.6), P(0, H + WALK, 6.64), P(0, -H - WALK, 6.64), { c: BLACK }); } }
   // Quay: iron posts, two rails
-  const quay = -H - WALK + 0.25; for (let s = 0; s < SEA_TO; s += 5) { const p = pick(s), w = -H - WALK - 0.4, P = (q: number, d: number, y: number): RGB => { const v = t.at(q, d); return [v.x, y, v.z]; }; for (const b of [p.near, p.far]) { b.origin(s, quay);
+  const quay = -H - WALK + 0.25; for (let s = 0; s < SEA_TO; s += 5) { if (s + 5 > SQUARE[0] && s < SQUARE[1]) continue; const p = pick(s), w = -H - WALK - 0.4, P = (q: number, d: number, y: number): RGB => { const v = t.at(q, d); return [v.x, y, v.z]; }; for (const b of [p.near, p.far]) { b.origin(s, quay);
     for (const [y0, y1, d0, d1, c, gloss] of [[KERB + 0.04, KERB + 0.04, w - 0.16, w, 0x8c867a, 0.5], [-0.35, KERB + 0.04, w, w, 0x6c685e, 0.55], [-1.75, -0.35, w, w, 0x1c2418, 0.8]] as const) b.quad(P(s + 5.02, d0, y0), P(s, d0, y0), P(s, d1, y1), P(s + 5.02, d1, y1), { c: hex(c), cell: CONCRETE, gloss }); } }
   // Small boats moored along it, bow to stern
-  for (let s = 40, k = 0; s < SEA_TO - 180; s += 58 + (k % 3) * 17, k++) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, -H - WALK - 3.1, -1.45); boat(b, k, full); }
-  for (let s = 0; s < SEA_TO; s += 2.5) { const p = pick(s); p.near.at(s, quay); p.near.lathe([[0.06, 0], [0.04, 0.1], [0.035, 0.98], [0.06, 1.03], [0, 1.1]], 5, { c: IRON, gloss: 0.5 }, 0, KERB); if (Math.round(s / 2.5) % 2 === 0) { p.far.at(s, quay); p.far.quad([-0.045, KERB, 0], [0.045, KERB, 0], [0.045, KERB + 1.05, 0], [-0.045, KERB + 1.05, 0], { c: IRON }); }
+  for (let s = 40, k = 0; s < SEA_TO - 180; s += 58 + (k % 3) * 17, k++) if (s < SQUARE[0] - 4 || s > SQUARE[1] + 4) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, -H - WALK - 3.1, -1.45); boat(b, k, full); }
+  for (let s = 0; s < SEA_TO; s += 2.5) { if (s + 2.5 > SQUARE[0] && s < SQUARE[1]) continue; const p = pick(s); p.near.at(s, quay); p.near.lathe([[0.06, 0], [0.04, 0.1], [0.035, 0.98], [0.06, 1.03], [0, 1.1]], 5, { c: IRON, gloss: 0.5 }, 0, KERB); if (Math.round(s / 2.5) % 2 === 0) { p.far.at(s, quay); p.far.quad([-0.045, KERB, 0], [0.045, KERB, 0], [0.045, KERB + 1.05, 0], [-0.045, KERB + 1.05, 0], { c: IRON }); }
     for (const [b, ys] of [[p.near, [0.35, 0.66, 0.97]], [p.far, [0.95]]] as const) { b.at(s, quay); const e = t.at(s + 2.5, quay), o = t.at(s, quay); b.origin(s, quay); for (const y of ys) { const q = KERB + y, w = y > 0.9 ? 0.04 : 0.022; b.quad([o.x, q - w, o.z], [e.x, q - w, e.z], [e.x, q + w, e.z], [o.x, q + w, o.z], { c: hex(0x34383e), gloss: 0.4 }); } } }
 };

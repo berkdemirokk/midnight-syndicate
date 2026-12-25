@@ -14,11 +14,14 @@ import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/sh
 import { bakeShadow, hr } from './world/hour';
 import type { Time } from './place';
 import { farShore, sky } from './world/sky';
+import { quaySquare, streaks } from './world/quay';
+import { span } from './world/span';
+import { rain as rainfall } from './world/rain';
 import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
-const D = tier === 'phone' ? { near: 25, far: 280, front: 620, mirrorFar: 66, mirrorFront: 380, plain: 130, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
+const D = tier === 'phone' ? { near: 18, far: 200, front: 440, mirrorFar: 34, mirrorFront: 200, plain: 90, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */
 interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; }
 const ALWAYS: [number, number] = [-1e9, 1e9], NEVER: [number, number] = [0, 0];
@@ -53,8 +56,9 @@ export class World {
     // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
     const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });
     const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
-    const inland = lots(lay, this.lights, spots, shade);
+    const inland = lots(lay, this.lights, spots, shade), quay = lay.sea ? quaySquare(lay, this.lights, spots, wisps) : undefined;
     bakeShadow([...shade, ...parked], leaves);
+    if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && !h.block) for (let x = -2.6; x <= 2.6; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = 1.25; drips.push(h.x + c * x + o * out, 3.1, h.z - o * x + c * out); } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain / 2], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain / 2, D.front], [-1e9, D.mirrorFront]); }
@@ -65,8 +69,10 @@ export class World {
         this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
       });
       if (!l) return this.points();
-      this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
-      for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
+      if (quay) { this.put(quay.mesh(mat), [-1e9, 120], NEVER); this.put(quay.thin(0.7).mesh(mat), [120, D.front], [-1e9, D.mirrorFront]); }
+      free(streaks(l.shine), false); free(span(l.spans), true);
+      this.put(l.bridge.mesh(dressMaterial(atlas, 0.35)), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
+      for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], tier === 'phone' ? NEVER : ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, D.plain * 2], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), [D.plain * 2, 1e9], NEVER); this.put(l.mosque.thin(1.7).mesh(mat), NEVER, ALWAYS); this.points();
     });
   }
@@ -78,7 +84,7 @@ export class World {
   /** Level of detail and distance; the frustum test is the renderer's own. */
   /** People, gulls and mist for the picture just about to be drawn. */
   live(cam: THREE.PerspectiveCamera): void { this.life.update(cam); }
-  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = i.o.position.distanceTo(cam) - i.r, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
+  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
 }
 
 /** A car for the mirror: vertices nearer than 9 cm are joined, wheels and body in three draws. Wet asphalt cannot show more. */
@@ -99,20 +105,23 @@ const stand = (cam: THREE.PerspectiveCamera, w: World): void => { const [s, d, y
 /** Mirror camera below the road plane; writes a small image the wet materials read. */
 export class Mirror {
   readonly target: THREE.WebGLRenderTarget; private readonly cam = new THREE.PerspectiveCamera(); private readonly low = new Map<Car, THREE.Group>();
-  constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 }); }
+  // scratch, reused: the mirror is drawn every frame
+  private readonly d = new THREE.Vector3(); private readonly up = new THREE.Vector3(); private readonly cars: Car[] = []; private readonly off: THREE.Object3D[] = [];
+  constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tier === 'phone' ? 4 : 8 }); }
   /** Frees the stand-ins of a race that is over; their materials belong to the cars. */
   clear(): void { for (const g of this.low.values()) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); this.low.clear(); }
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, w: World, hide: THREE.Object3D[]): void {
     if (STAND) stand(cam, w);
-    const c = this.cam, d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+    const c = this.cam, d = this.d.set(0, 0, -1).applyQuaternion(cam.quaternion), up = this.up.set(0, 1, 0).applyQuaternion(cam.quaternion), cars = this.cars, off = this.off;
     c.position.set(cam.position.x, -cam.position.y, cam.position.z); c.up.set(up.x, -up.y, up.z); c.lookAt(c.position.x + d.x, c.position.y - d.y, c.position.z + d.z); c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse); c.updateMatrixWorld();
     w.reflect.mat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     // Cars are swapped for their simple stand-ins, whichever detail level is showing
-    const cars: [Car, THREE.Group][] = []; for (const o of scene.children) for (const k of o.children) if (k instanceof Car && k.visible) { let g = this.low.get(k); if (!g) { k.updateWorldMatrix(true, true); this.low.set(k, (g = lowCar(k))); } cars.push([k, g]); }
-    for (const [k, g] of cars) { k.visible = false; if (g.parent !== k.parent) k.parent!.add(g); g.visible = true; }
-    const was = [...w.wet, ...hide].map(o => [o, o.visible] as const); for (const [o] of was) o.visible = false; w.select(cam.position, true);
+    cars.length = off.length = 0; for (const o of scene.children) for (const k of o.children) if (k instanceof Car && k.visible) { if (!this.low.has(k)) { k.updateWorldMatrix(true, true); this.low.set(k, lowCar(k)); } cars.push(k); }
+    for (const k of cars) { const g = this.low.get(k)!; k.visible = false; if (g.parent !== k.parent) k.parent!.add(g); g.visible = true; }
+    // only what was showing is switched off, so only that is switched back on
+    for (const o of w.wet) if (o.visible) off.push(o); for (const o of hide) if (o.visible) off.push(o); for (const o of off) o.visible = false; w.select(cam.position, true);
     const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; w.reflect.tex.value = null;
     r.setRenderTarget(this.target); r.clear(); r.render(scene, c); r.setRenderTarget(null); r.toneMapping = tm; w.reflect.tex.value = this.target.texture;
-    for (const [o, v] of was) o.visible = v; for (const [k, g] of cars) { k.visible = true; g.visible = false; } w.select(cam.position, false); w.live(cam);
+    for (const o of off) o.visible = true; for (const k of cars) { k.visible = true; this.low.get(k)!.visible = false; } w.select(cam.position, false); w.live(cam);
   }
 }

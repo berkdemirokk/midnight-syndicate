@@ -42,7 +42,7 @@ const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribut
     // lamps from one side, sky from above, little from the wet ground; the lamp term is finished per pixel, where folds can bend it
     vec3 V=normalize(cameraPosition-w),L=normalize(iW+vec3(0.,1e-4,0.)); if(dot(N,V)<0.) N=-N; float lamp=length(iW),hemi=.62+.38*N.y;
     vL=iL*hemi; vK=iW; vN=N; vC=col;
-    vL+=vec3(1.,.66,.36)*lamp*pow(1.-max(0.,dot(N,V)),3.)*max(0.,dot(-V,L)*.6+.4)*1.6;
+    vL+=vec3(1.,.66,.36)*lamp*pow(clamp(1.-dot(N,V),0.,1.),3.)*max(0.,dot(-V,L)*.6+.4)*1.6;
     if(screen){ vL=vec3(1.); vC=vec3(.35,.5,.8); } else if(clip==5&&flag==0&&vY>1.25) vL+=vec3(.22,.34,.62)*max(0.,-n.z*.8+.2-n.y*.3);
     gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
 const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray layers; varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed; ${HAZE}
@@ -61,8 +61,8 @@ const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray l
       // every coat its own dye: duller than it was bought, warmer, cooler or darker
       float h=fract(vSeed*3.1),g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,.62+.3*fract(vSeed*11.)); c*=h<.25?vec3(1.12,1.,.84):h<.5?vec3(.84,.93,1.14):h<.7?vec3(.7,.7,.72):h<.85?vec3(1.04,1.1,.92):vec3(1.18,1.1,1.02);
       if(vY<.95&&fract(vSeed*17.)<.5) c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*(fract(vSeed*23.)<.5?vec3(.7,.75,.9):vec3(1.15,1.,.8)),.7); float knit=step(.7,fract(vSeed*13.))*sin(vR.y*260.)*.08; c*=(.82+.36*texture2D(nz,q*7.).b)*(1.+knit); c*=1.-.38*crease; c*=1.-.3*smoothstep(.35,1.,texture2D(nz,vec2(q.x*4.,q.y*.35)).b)*step(abs(N.z),.25); // cloth grain, shadow in the crease, a seam down the side
-      float d=clamp((dot(N,L)+.25)/1.25,0.,1.); lit=(vL*(.85+.3*a))+warm*(d*d*1.35+.07)+(vL*.6+warm*(.2+.9*max(0.,dot(-V,L))))*pow(1.-max(dot(N,V),0.),2.5); }
-    lit+=vec3(1.,.66,.40)*pow(1.-max(dot(N,V),0.),3.5)*RAIN*(.05+.10*max(dot(N,vec3(0.,1.,0.)),0.))/max(lum,.12); float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
+      float d=clamp((dot(N,L)+.25)/1.25,0.,1.); lit=(vL*(.85+.3*a))+warm*(d*d*1.35+.07)+(vL*.6+warm*(.2+.9*max(0.,dot(-V,L))))*pow(clamp(1.-dot(N,V),0.,1.),2.5); }
+    lit+=vec3(1.,.66,.40)*pow(clamp(1.-dot(N,V),0.,1.),3.5)*RAIN*(.05+.10*max(dot(N,vec3(0.,1.,0.)),0.))/max(lum,.12); float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
 
 /** Fetches the bake and fills the meshes in; until then they draw nothing. */
 export class People {
