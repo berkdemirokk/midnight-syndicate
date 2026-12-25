@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { Fittings } from './fittings';
 import type { CarSim } from './sim';
+import { hr, vec } from './world/hour';
 
 /** One car as the effects see it: the simulation, where its wheels are, and its own lamps and exhaust tips (car space, -Z forward). */
 export interface FxCar extends Fittings {
@@ -46,8 +47,9 @@ class Puffs {
         void main(){ vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
           vec3 toCam=cameraPosition-aPos; float dist=length(toCam), s=min(aSR.x,dist*.22), c=cos(aSR.y), sn=sin(aSR.y);
           vec2 o=position.xy, q=vec2(c*o.x-sn*o.y, sn*o.x+c*o.y)*s; vec3 off=R*q.x+U*q.y, wp=aPos+off;
-          vec3 N=normalize(off+toCam/dist*s*.8); vec3 lit=mix(vec3(.10,.10,.14),vec3(.22,.25,.38),N.y*.5+.5);
-          for(int i=0;i<4;i++){ vec3 L=uL[i]-wp; float d2=dot(L,L); lit+=vec3(1.,.60,.28)*(max(dot(N,L*inversesqrt(d2))*.6+.4,0.)*34./(22.+d2)); }
+          vec3 N=normalize(off+toCam/dist*s*.8);
+          ${hr.sun ? `vec3 lit=mix(${vec(hr.ground)},${vec(hr.sky)},N.y*.5+.5)+${vec(hr.col)}*max(dot(N,${vec(hr.dir)})*.5+.5,0.)*.22;` : `vec3 lit=mix(vec3(.10,.10,.14),vec3(.22,.25,.38),N.y*.5+.5);
+          for(int i=0;i<4;i++){ vec3 L=uL[i]-wp; float d2=dot(L,L); lit+=vec3(1.,.60,.28)*(max(dot(N,L*inversesqrt(d2))*.6+.4,0.)*34./(22.+d2)); }`}
           vLit=lit*aCol.y; vA=aCol.x*smoothstep(1.8,5.5,dist); vY=wp.y; vUv=o*.5+.5; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
       fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec3 vLit; varying float vA,vY;
         void main(){ vec4 t=texture2D(map,vUv); float a=t.a*vA*smoothstep(0.,.4,vY); if(a<.008) discard; gl_FragColor=vec4(vLit*(.55+.7*t.r),a); }`,
@@ -226,13 +228,13 @@ export class Fx {
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide, spray and a pressed-out track on the wet road when they roll fast
     const slip = s.slip, smoking = slip > 0.16, wet = v > 16;
-    c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * this.rate : 0;
+    c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * this.rate * hr.wet : 0;
     // a launch spins the wheels in place: a thinner, tighter cloud than a slide, so the car stays readable
     const launch = v < 14 ? 0.55 : 1;
     for (let w = 0; w < 2; w++) {
       const side = w ? 1 : -1, x = wx(side * c.track, c.rearZ), z = wz(side * c.track, c.rearZ);
       for (let k = 0; k < 2; k++) {
-        const o = w * 4 + k * 2, on = k ? wet && dist < 45 : slip > 0.3 && v > 4, step = k ? 1.6 : 0.55, lx = c.wheel[o], lz = c.wheel[o + 1];
+        const o = w * 4 + k * 2, on = k ? wet && hr.wet > 0.3 && dist < 45 : slip > 0.3 && v > 4, step = k ? 1.6 : 0.55, lx = c.wheel[o], lz = c.wheel[o + 1];
         if (!on) { c.wheel[o] = NaN; continue; }
         const run = Math.hypot(x - lx, z - lz);
         if (run > step && run < 6) this.marks.add(k as 0 | 1, lx, lz, x, z, k ? 0.34 : 0.31, k ? Math.min(1, v / 50) : Math.min(1, slip * 1.4));
@@ -266,8 +268,8 @@ export class Fx {
     if (jet > 0.04 && live) {
       const len = (0.45 + 1.1 * jet + 0.8 * c.pop) * (0.9 + rnd() * 0.2), rad = (c.pipes.length === 1 ? 0.095 : 0.068) * (0.6 + 0.4 * jet + 0.7 * c.pop);
       for (const o of c.pipes) { this.jets.put(wx(o.x, o.z), o.y, wz(o.x, o.z), s.h, rad, len, Math.min(1.25, 0.85 * jet + c.pop)); this.glints.put(wx(o.x, o.z + 0.1), o.y, wz(o.x, o.z + 0.1), 0.15 + 0.35 * c.pop, 0.07 * jet, 0.2 * jet, 0.75 * jet); }
-      const bz = back + 0.5;
-      this.pools.put(wx(0, bz + 1), wz(0, bz + 1), s.h, 1.5, 3, 0.012 * jet, 0.07 * jet, 0.34 * jet);
+      const bz = back + 0.5, spill = 0.15 + 0.85 * hr.lamp;
+      this.pools.put(wx(0, bz + 1), wz(0, bz + 1), s.h, 1.5, 3, 0.012 * jet * spill, 0.07 * jet * spill, 0.34 * jet * spill);
     }
     if (!c.shown) return;
     // Lamps that read at night, and what they spill on the wet road
@@ -276,11 +278,11 @@ export class Fx {
     const lamp = behind ? c.tail : c.head, size = behind ? c.tailR : c.headR, core = Math.min(0.075, Math.max(0.045, size.y)) * (behind && br ? 1.35 : 1), half = Math.max(0, size.x - core * 0.5);
     for (let side = -1; side <= 1; side += 2) {
       const lx = side * lamp.x, x = wx(lx, lamp.z), z = wz(lx, lamp.z), dx = cam.position.x - x, dy = cam.position.y - lamp.y, dz = cam.position.z - z, k = 0.2 / Math.hypot(dx, dy, dz);
-      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core, br ? 0.8 : 0.3, br ? 0.03 : 0.006, br ? 0.02 : 0.005, ch * half, 0, -sh * half);
-      else this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3, 0.34, 0.45, ch * half, 0, -sh * half);
+      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core, br ? 0.8 : 0.3 * (0.3 + 0.7 * hr.lamp), br ? 0.03 : 0.006, br ? 0.02 : 0.005, ch * half, 0, -sh * half);
+      else if (hr.lamp) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3 * hr.lamp, 0.34 * hr.lamp, 0.45 * hr.lamp, ch * half, 0, -sh * half);
     }
-    const glow = br ? 0.16 : 0.055; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
-    if (!mine) this.pools.put(wx(0, c.head.z - 4.5), wz(0, c.head.z - 4.5), s.h, 1.9, 5, 0.05, 0.056, 0.07);
+    const glow = (br ? 0.16 : 0.055) * hr.lamp; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
+    if (!mine) this.pools.put(wx(0, c.head.z - 4.5), wz(0, c.head.z - 4.5), s.h, 1.9, 5, 0.05 * hr.lamp, 0.056 * hr.lamp, 0.07 * hr.lamp);
   }
 
   /** Above 220 km/h a few droplets hang in the air and streak past the edges of the view; never in the middle. */
@@ -293,7 +295,7 @@ export class Fx {
         const d = S[o + 3] ? 26 + Math.random() * 10 : 3 + Math.random() * 30, side = (i & 1 ? 1 : -1) * (2.6 + Math.random() * 5), y = 0.4 + Math.random() * 3.4;
         S[o] = cam.position.x + f.x * d - f.z * side; S[o + 1] = y; S[o + 2] = cam.position.z + f.z * d + f.x * side; S[o + 3] = 1;
       }
-      const a = 0.22 * k * Math.min(1, Math.max(0, (36 - along) / 12));
+      const a = 0.22 * k * hr.wet * Math.min(1, Math.max(0, (36 - along) / 12));
       this.glints.put(S[o], S[o + 1], S[o + 2], 0.011, a * 1.1, a * 0.95, a * 0.85, mx * len, 0, mz * len);
     }
   }
