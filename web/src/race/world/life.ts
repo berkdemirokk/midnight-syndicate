@@ -61,8 +61,8 @@ const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ tr
 const airMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ uniforms: { nz: { value: noise }, uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   vertexShader: `attribute vec4 iP,iA; varying vec2 vU; varying vec3 vK; void main(){ vec3 f=cameraPosition-iP.xyz; float d=length(f.xz); vec2 r=vec2(f.z,-f.x)/max(d,.01); vU=vec2(position.x*2.,position.y); vK=vec3(iP.w,iA.z,iA.w*smoothstep(3.,9.,d)*exp(-d*.012)); vec3 w=iP.xyz+vec3(r.x*position.x*iA.x,position.y*iA.y,r.y*position.x*iA.x); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
   fragmentShader: `uniform sampler2D nz; uniform float uT; varying vec2 vU; varying vec3 vK;
-    void main(){ float a; vec3 c; if(vK.x<.5){ float w=mix(1.,.10,vU.y),x=abs(vU.x)/w; a=pow(max(0.,1.-x*x),1.6)*pow(vU.y,1.7)/(w*3.2+.35)*(.55+.9*texture2D(nz,vec2(vU.x*.12+vK.y,vU.y*.18-uT*.012)).r); c=vec3(1.,.60,.27); }
-      else { vec2 q=vec2(vU.x*.10+vK.y+sin(vU.y*5.-uT*1.4+vK.y*9.)*.02,vU.y*.22-uT*.10); float n=texture2D(nz,q).g*texture2D(nz,q*2.3+.4).r*2.; float w=.25+.75*vU.y; a=n*max(0.,1.-pow(abs(vU.x)/w,2.))*smoothstep(0.,.12,vU.y)*pow(1.-vU.y,1.3); c=vec3(1.,.78,.55); }
+    void main(){ float a; vec3 c; if(vK.x<.5){ float w=mix(1.,.10,vU.y),x=abs(vU.x)/w; a=pow(max(0.,1.-x*x),1.6)*pow(max(vU.y,0.),1.7)/(w*3.2+.35)*(.55+.9*texture2D(nz,vec2(vU.x*.12+vK.y,vU.y*.18-uT*.012)).r); c=vec3(1.,.60,.27); }
+      else { vec2 q=vec2(vU.x*.10+vK.y+sin(vU.y*5.-uT*1.4+vK.y*9.)*.02,vU.y*.22-uT*.10); float n=texture2D(nz,q).g*texture2D(nz,q*2.3+.4).r*2.; float w=.25+.75*vU.y; a=n*max(0.,1.-pow(abs(vU.x)/w,2.))*smoothstep(0.,.12,vU.y)*pow(max(1.-vU.y,0.),1.3); c=vec3(1.,.78,.55); }
       gl_FragColor=vec4(c*a*vK.z,1.); }` });
 
 interface Pool { m: THREE.Mesh; g: THREE.InstancedBufferGeometry; a: THREE.InstancedBufferAttribute[]; }
