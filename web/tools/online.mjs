@@ -12,21 +12,25 @@ for (const leave of [false, true]) {
   const pages = [];
   for (const name of ['Ada', 'Deniz']) { const p = await c.newPage(); p.on('pageerror', e => { bad++; console.log(name, 'ERR', e.message); }); await p.goto(`${url}?scale=0.3&auto&menu&online=local&name=${name}`); await wait(p, 'window.__frames>2'); pages.push(p); }
   for (const p of pages) await p.tap('#m-online');
-  await Promise.all(pages.map(p => wait(p, () => document.querySelector('#o-peers li')?.textContent.includes('·') && !document.querySelector('#o-peers li').textContent.includes('…'))));
-  const host = (await pages[0].isVisible('#o-go')) ? pages[0] : pages[1];
-  if (!leave) await host.screenshot({ path: 'shots/online_lobby.png' });
-  await host.tap('#o-go');
+  await Promise.all(pages.map(p => wait(p, () => document.querySelectorAll('#o-seats li:not(.empty) img[src^="data:"]').length === 2)));
+  await pages[0].tap('#o-go'); await pages[1].waitForTimeout(600);
+  if (!leave) await pages[1].screenshot({ path: 'shots/online_lobby.png' });
+  await pages[1].tap('#o-go');
+  const host = pages[0]; // one of the two leaves mid-race
   await Promise.all(pages.map(p => wait(p, 'document.body.dataset.mode === "race" && window.__race.clock > 6')));
   const at = await Promise.all(pages.map(p => p.evaluate('window.__race')));
   ok(Math.abs(at[0].clock - at[1].clock) < 1.5, `countdown together: clocks ${at.map(r => r.clock.toFixed(2)).join(' / ')}, places ${at.map(r => r.pos).join(' / ')}`);
   if (!leave) for (const [i, p] of pages.entries()) await p.screenshot({ path: `shots/online_race_${i}.png` });
-  const stay = host === pages[0] ? pages[1] : pages[0]; // the host leaves, the harder case
+  const stay = pages[1];
   if (leave) { await host.close({ runBeforeUnload: true }); await wait(stay, () => !document.querySelector('#net-note').hidden && document.querySelector('#net-note').textContent.includes('ayrıldı')); ok(true, `told: ${await stay.textContent('#net-note')}`); await stay.screenshot({ path: 'shots/online_left.png' }); }
   const rest = leave ? [stay] : pages;
   await Promise.all(rest.map(p => wait(p, () => document.body.dataset.mode === 'done')));
   const res = await Promise.all(rest.map(p => p.evaluate(() => [document.querySelector('#f-title').textContent, document.querySelector('#f-money').textContent])));
   ok(res.every(r => r[1] !== '–'), `finished: ${JSON.stringify(res)}`);
-  if (!leave) { ok(res[0][0] !== res[1][0], 'the two have different places'); await rest[0].screenshot({ path: 'shots/online_result.png' }); }
+  if (!leave) { ok(res[0][0] !== res[1][0], 'the two have different places');
+    ok((await rest[0].locator('#f-table li').count()) === 4, 'a table of four'); await rest[0].screenshot({ path: 'shots/online_result.png' });
+      for (const p of rest) await p.tap('#f-retry'); await Promise.all(rest.map(p => wait(p, () => document.querySelectorAll('#o-seats li:not(.empty)').length === 2))); for (const p of rest) await p.tap('#o-go');
+      await Promise.all(rest.map(p => wait(p, 'document.body.dataset.mode === "race" && window.__race.clock < 0'))); ok(true, 'rematch starts'); }
   await c.close();
 }
 await b.close(); v.httpServer.close(); console.log(bad ? 'FAIL' : 'PASS'); process.exit(bad ? 1 : 0);

@@ -14,8 +14,9 @@ import { writeGhost } from '../race/modes';
 import type { Race, Spec } from '../race/sim';
 import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
-import { Menu } from '../menu';
-import { postTime, type Session } from '../net';
+import { Menu, weather } from '../menu';
+import { postTime, ranked, type Session } from '../net';
+import { arrive, show } from './motion';
 
 const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
 /** The styling tab's wider choice. */
@@ -44,16 +45,16 @@ export class Screens {
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs();
     $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
-    $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => this.go(this.raced!.car ? daily(dayKey()) : this.raced!); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);
+    $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : this.go(this.raced!.car ? daily(dayKey()) : this.raced!)); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);
     // Retrying yesterday's daily after midnight races today's
     $('#g-gear').onclick = () => this.settingsDialog(); $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
     $('#unlock').onclick = () => this.closeUnlock();
-    this.menu = new Menu(this);
+    this.menu = new Menu(this, garage); $('#r-chapters').className = 'seg';
     this.applySound(); this.open('menu');
   }
 
-  settingsDialog(): void { this.options(); $<HTMLDialogElement>('#d-settings').showModal(); }
+  settingsDialog(): void { this.options(); show($<HTMLDialogElement>('#d-settings')); }
   private commit(): void { store.setItem(SAVE_KEY, JSON.stringify(this.save)); }
   private owned(): boolean { return !!this.save.cars[this.garage.car]; }
 
@@ -65,12 +66,13 @@ export class Screens {
     this.screen = screen; $('#garage').dataset.screen = screen; this.garage.drama = screen === 'menu' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (screen !== 'home' && !this.owned()) this.pick(this.save.car);
     if (screen === 'menu') { this.wallet(); this.menu.render(); } else if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
+    for (const sel of screen === 'menu' ? ['#s-menu'] : screen === 'races' ? ['#s-races'] : ['#g-car', '#g-bottom']) arrive($(sel));
     this.frameCar(); requestAnimationFrame(() => { this.garage.measure(); this.garage.reveal(false); });
   }
   /** On a wide screen the race list stands on the right, so the car moves left to stay in view. */
-  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'style' ? '#g-car' : this.screen === 'menu' ? '#s-menu' : ''; this.garage.shift(panel && innerWidth > innerHeight ? ($(panel).offsetWidth / 2) * (this.screen === 'menu' ? -1 : 1) : 0); }
+  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'style' ? '#g-car' : ''; this.garage.shift(panel && innerWidth > innerHeight ? $(panel).offsetWidth / 2 : 0); }
   private wallet(): void {
-    const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); // a level for every five stars
+    const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); put('#w-streak', T.streakN(this.save.daily?.streak ?? 0)); // a level for every five stars
   }
 
   private pick(id: CarId): void {
@@ -80,8 +82,8 @@ export class Screens {
 
   // ---------- styling
   private tabs(): void {
-    const t = el('div'); t.id = 'g-tabs'; t.role = 'tablist';
-    for (const [screen, name] of [['tune', T.perf], ['style', T.style]] as const) { const b = el('button', name, 'line'); b.dataset.tab = screen; b.role = 'tab'; b.onclick = () => { if (this.screen !== screen) this.open(screen); }; t.append(b); }
+    const t = el('div', '', 'seg'); t.id = 'g-tabs'; t.role = 'tablist';
+    for (const [screen, name] of [['tune', T.perf], ['style', T.style]] as const) { const b = el('button', name); b.dataset.tab = screen; b.role = 'tab'; b.onclick = () => { if (this.screen !== screen) this.open(screen); }; t.append(b); }
     $('#g-note').before(t);
     const look = el('div'); look.id = 'look'; const cats = el('div'), opts = el('div'); cats.id = 'l-cats'; opts.id = 'l-opts';
     for (const c of CATS) { const b = el('button', T.cats[c]); b.dataset.cat = c; b.onclick = () => this.choose(c); cats.append(b); }
@@ -192,7 +194,7 @@ export class Screens {
   /** A yes-or-no question; closing it any other way is a no. */
   private ask(text: string, sub: string, yes: string): Promise<boolean> {
     const d = $<HTMLDialogElement>('#d-ask'); put('#ask-text', text); put('#ask-sub', sub); put('#ask-yes', yes); d.returnValue = '';
-    $('#ask-yes').onclick = () => d.close('yes'); $('#ask-no').onclick = () => d.close(); d.showModal();
+    $('#ask-yes').onclick = () => d.close('yes'); $('#ask-no').onclick = () => d.close(); show(d);
     return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
   }
 
@@ -206,7 +208,7 @@ export class Screens {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
-      const info = why || `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${T[e.time]} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      const info = why || `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${was}` : ''}`;
       return this.row(e, String(e.chapter * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
@@ -224,12 +226,12 @@ export class Screens {
   }
   private today(): HTMLLIElement {
     const day = dayKey(), e = daily(day), done = dailyDone(this.save, day), streak = this.save.daily?.streak;
-    const info = `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${T[e.time]} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
+    const info = `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
     const li = this.row(e, '★', info, done ? '✓' : lira(e.purse[0]), false, false); li.firstElementChild!.classList.add('today'); return li;
   }
   /** The very first race is preceded by one short word on the controls. */
   async begin(e: RaceEvent, net?: Session): Promise<void> {
-    if (!settings.seen) { const d = $<HTMLDialogElement>('#d-how'); d.returnValue = ''; d.showModal(); $('#how-go').onclick = () => d.close('go'); if (!(await new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'go'), { once: true })))) return; settings.seen = true; keep(); }
+    if (!settings.seen) { const d = $<HTMLDialogElement>('#d-how'); d.returnValue = ''; show(d); $('#how-go').onclick = () => d.close('go'); if (!(await new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'go'), { once: true })))) return; settings.seen = true; keep(); }
     this.go(e, net);
   }
 
@@ -238,7 +240,9 @@ export class Screens {
   finish(e: RaceEvent, race: Race, wallHits: number): void {
     const s = this.save, open = EVENTS.filter(x => isOpen(s, x)), had = s.money, place = race.result, time = race.player.done, score = race.drift.score, today = !!e.car;
     // A quick or online race is for its own sake: nothing is paid and nothing is written
+    $('#f-table').replaceChildren(); put('#f-retry', T.retry);
     if (e.id === 'quick' || e.id === 'online') return this.friendly(e, race);
+    if (ranked(e, true)) postTime(e.place, time);
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e; this.commit();
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
@@ -255,9 +259,21 @@ export class Screens {
     const next = today ? undefined : EVENTS[EVENTS.indexOf(e) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
   }
   private friendly(e: RaceEvent, race: Race): void {
-    const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (online) postTime(e.place, time);
+    const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
     put('#f-title', place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
-    $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = online;
+    $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
+    if (race.mode === 'circuit') this.table(race, online ? this.menu.lobby.racing : undefined);
+  }
+  /** Everyone in order, computer drivers named as such; the others are still finishing, so it is refreshed for a while. */
+  private table(race: Race, net?: Session): void {
+    const paint = (): void => {
+      $('#f-table').replaceChildren(...race.order.map((c, i) => {
+        const mine = c === race.player, li = el('li', '', mine ? 'me' : ''), name = el('span'), bot = !mine && (net ? net.bot(c) : true);
+        name.textContent = mine ? T.you_ : race.names[race.cars.indexOf(c)]; if (bot) name.append(Object.assign(el('small'), { textContent: ` ${T.cpu}` }));
+        const b = el('b'), t = el('em'); b.textContent = String(i + 1); t.textContent = (c as { gone?: boolean }).gone ? T.gone : c.done ? clock(c.done) : T.racing; t.style.fontStyle = 'normal'; li.append(b, name, t); return li;
+      }));
+    };
+    paint(); const timer = setInterval(() => { if (this.raced?.id !== 'online' || document.body.dataset.mode === 'garage' || document.body.dataset.mode === 'load') clearInterval(timer); else paint(); }, 500);
   }
   /** What settled it: time or score against the targets, who was knocked out, how the duel went. */
   private decided(e: RaceEvent, race: Race): string[] {
@@ -274,7 +290,7 @@ export class Screens {
   applySound(): void { this.sound.setMuted(!settings.sound); $('#mute').classList.toggle('off', !settings.sound); }
   toggleSound(): void { settings.sound = !settings.sound; keep(); this.applySound(); }
   private options(): void {
-    const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); for (const [label, on, pick] of choices) { const b = el('button', label, 'line'); b.ariaPressed = String(on); if (label === 'English') b.lang = 'en'; b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
+    const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); seg.role = 'group'; seg.ariaLabel = name; for (const [label, on, pick] of choices) { const b = el('button', label); b.ariaPressed = String(on); if (label === 'English') b.lang = 'en'; b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
     const flip = (name: string, on: boolean, f: () => void): HTMLElement => row(name, [[T.on, on, f], [T.off, !on, f]]);
     const set = <K extends keyof typeof settings>(k: K, v: (typeof settings)[K]): void => { settings[k] = v; keep(); layout(); };
     const pick = <K extends keyof typeof settings>(name: string, k: K, choices: [string, (typeof settings)[K]][]): HTMLElement => row(name, choices.map(([label, v]) => [label, settings[k] === v, () => set(k, v)]));

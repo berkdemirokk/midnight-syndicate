@@ -1,0 +1,113 @@
+/**
+ * Our own waiting room: four seats, votes for place and weather, a countdown once everyone is ready, and a plain offer to
+ * race computer drivers when nobody comes. Matchmaking and the race are net.ts; this only shows them.
+ */
+import type { Look } from '../career';
+import { FLEET, type CarId } from '../car/fleet';
+import { $, TR, q } from '../ctx';
+import type { Garage } from '../garage';
+import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Sky, type Transport } from '../net';
+import { PLACES, type PlaceId } from '../race/place';
+import { show } from './motion';
+import { avatar, sample } from './ranking';
+import type { Screens } from './screens';
+import { T } from './text';
+
+const SEATS = 4, COUNT = 5, OFFER = 30, CPU = ['Poyraz', 'Lodos', 'Karayel'];
+const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+/** Two made-up players for review pictures (?auto&sample); they say who they are as real ones would. */
+const sampleRoom = (): Transport => {
+  let msg: (from: string, d: Uint8Array) => void = () => undefined;
+  return { me: '0', send: () => undefined, close: () => undefined, onMessage: f => { msg = f; }, onPeer: f => { setTimeout(() => {
+    for (const [id, car, paint, ready, place, sky] of [['a', 'kante', '#c8780c', true, 'beyoglu', 'rain'], ['b', 'lumessa', '#1f3560', false, 'coast', 'rain']] as const) { f(id, true, `Örnek Sürücü ${id.toUpperCase()}`); msg(id, packEvent({ t: 'hello', car, paint, ready, place, sky })); }
+  }, 300); } };
+};
+
+export class Lobby {
+  /** The room that is open, and the session of the race that came out of it. */
+  private session?: Session; private live?: Session;
+  private timer = 0; private since = 0; private from = 0; private myName = ''; private myId = ''; private readonly pics = new Map<string, Promise<string>>();
+  private readonly dialog = $<HTMLDialogElement>('#d-online');
+  constructor(private readonly ui: Screens, private readonly garage: Garage, private readonly quick: () => void, rank: () => void) {
+    $('#d-online h2').textContent = T.online; $('#o-close').textContent = `‹ ${T.back}`; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
+    $('#o-close').onclick = () => this.dialog.close(); $('#o-rank').onclick = rank; $('#o-invite').onclick = () => gc({ cmd: 'invite' }); $('#o-fill').onclick = () => this.fill();
+    // However the room is closed, we are out of it; a race that has begun keeps its session
+    this.dialog.addEventListener('close', () => { clearInterval(this.timer); const s = this.session; this.session = undefined; if (s && !s.setup) { s.leave(); if (s === this.live) $('#f-retry').hidden = true; } });
+    listen(e => {
+      if (e.type === 'me') { this.myName = cleanName(e.name); this.myId = playerId(e.me); this.paint(); }
+      else if (e.type === 'avatar' && this.dialog.open) this.paint();
+      else if (e.type === 'activity') $('#o-activity').textContent = Number.isInteger(e.n) && (e.n as number) > 0 && (e.n as number) < 1e7 ? T.activity(e.n as number) : '';
+      // A friend's invitation was accepted: go to the room
+      else if (e.type === 'invited' && !this.dialog.open && document.body.dataset.mode === 'garage') this.open();
+    });
+  }
+  get racing(): Session | undefined { return this.live; }
+  /** Same people again; if they have all gone, a fresh search. */
+  rematch(): void {
+    const s = this.live;
+    if (s?.peers.size) { s.rematch(); this.enter(s); } else { s?.leave(); this.open(); }
+  }
+  open(): void {
+    // ?online=local: two pages of one browser, for testing
+    const tr = sample ? sampleRoom() : nativeReady() ? new NativeTransport() : q.get('online') === 'local' && typeof BroadcastChannel !== 'undefined' ? new BroadcastTransport(q.get('name') ?? T.you_) : undefined;
+    $('#o-activity').textContent = sample ? T.sample : '';
+    if (!tr) { show(this.dialog); return this.none(); }
+    const s = this.ui.save, own = s.cars[s.car]!;
+    this.enter(new Session(tr, { car: s.car, paint: own.paint, look: own.look, place: 'coast', sky: 'night' }));
+  }
+  private none(): void {
+    $('#o-status').textContent = T.offline; $('#o-status').className = ''; $('#o-seats').replaceChildren(); $('#o-rows').replaceChildren(); $('#o-invite').hidden = $('#o-fill').hidden = true;
+    const go = $('#o-go'); go.textContent = T.offlineGo; go.onclick = () => { this.dialog.close(); this.quick(); };
+  }
+  private enter(session: Session): void {
+    this.session = session; this.since = performance.now() / 1000; this.from = 0;
+    session.onchange = () => this.paint();
+    session.onfail = why => { if (why === 'cancel') return this.dialog.close(); session.leave(); this.session = undefined; clearInterval(this.timer); this.none(); };
+    session.onstart = setup => { this.live = session; gc({ cmd: 'finish' }); this.dialog.close(); void this.ui.begin(onlineEvent(setup.place, setup.sky), session); };
+    if (!this.dialog.open) show(this.dialog);
+    $('#o-invite').hidden = !nativeReady(); $('#o-go').onclick = () => session.update({ ready: !session.mine.ready });
+    let beat = 0; clearInterval(this.timer); this.timer = window.setInterval(() => { this.clock(); if (nativeReady() && beat++ % 40 === 8) gc({ cmd: 'activity' }); }, 250);
+    this.paint();
+  }
+  /** The countdown, and the offer after half a minute alone. */
+  private clock(): void {
+    const s = this.session; if (!s) return; const now = performance.now() / 1000, status = $('#o-status');
+    if (s.all) { this.from ||= now; } else this.from = 0;
+    const left = Math.ceil(COUNT - (now - this.from)), alone = !s.peers.size && now - this.since > (sample ? 2 : OFFER);
+    const text = this.from ? T.countdown(Math.max(1, left)) : !s.peers.size ? (alone ? T.nobody : `${T.searching}`) : T.readyHint;
+    if (status.textContent !== text) status.textContent = text; status.className = this.from ? 'count' : ''; $('#o-fill').hidden = !alone;
+    if (this.from && left <= 0 && s.host) { const v = s.tally(); s.start(v.place, v.sky); }
+  }
+  /** Nobody came: an ordinary friendly race against the computer, called exactly that. */
+  private fill(): void {
+    const v = this.session!.tally(); this.dialog.close();
+    void this.ui.begin({ ...onlineEvent(v.place, v.sky), id: 'quick', name: { tr: 'Bilgisayara karşı', en: 'Against the computer' } });
+  }
+  private paint(): void {
+    const s = this.session; if (!s || !this.dialog.open) return;
+    const me = s.mine, people = [{ id: this.myId, name: this.myName || q.get('name') || T.you_, car: me.car as CarId | undefined, paint: me.paint, look: me.look, ready: me.ready, me: true }, ...[...s.peers].map(([id, p]) => ({ id, name: p.name || '?', car: p.car, paint: p.paint!, look: p.look, ready: p.ready, me: false }))];
+    const seats = people.map(p => {
+      const li = make('li', '', `${p.me ? 'me ' : ''}${p.ready ? 'ready' : ''}`), img = make('img'); img.alt = p.car ? FLEET[p.car].name : '';
+      if (p.car) void this.picture(p.car, p.paint, p.look).then(u => { img.src = u; });
+      li.append(avatar(p.name, p.id), make('b', p.name), img, make('small', p.ready ? `✓ ${T.isReady}` : p.car ? `${FLEET[p.car].name} · ${T.connected}` : T.joining, p.ready || !p.car ? '' : 'on'));
+      return li;
+    });
+    while (seats.length < SEATS) { const li = make('li', '', 'empty seek'), k = seats.length - 1; li.append(make('i', '?', 'avatar'), make('b', T.seek), make('small', `${CPU[k]} · ${T.cpuFills}`)); seats.push(li); }
+    $('#o-seats').replaceChildren(...seats);
+    const votes = [me, ...s.peers.values()], seg = <V extends string>(values: V[], mine: V | undefined, name: (v: V) => string, count: (v: V) => number, pick: (v: V) => void): HTMLElement => {
+      const d = make('div', '', 'seg'); d.role = 'group';
+      for (const v of values) { const b = make('button', name(v)); b.ariaPressed = String(v === mine); b.append(make('small', '●'.repeat(count(v)))); b.onclick = () => pick(v); d.append(b); }
+      return d;
+    };
+    $('#o-rows').replaceChildren(
+      seg<PlaceId>(Object.keys(PLACES) as PlaceId[], me.place, v => (TR ? PLACES[v].name.tr : PLACES[v].name.en), v => votes.filter(x => x.place === v).length, place => s.update({ place })),
+      seg<Sky>(SKIES, me.sky, v => T.skies[v], v => votes.filter(x => x.sky === v).length, sky => s.update({ sky })));
+    $('#o-go').textContent = me.ready ? T.unready : T.ready;
+    this.clock();
+  }
+  private picture(car: CarId, paint: string, look?: Look): Promise<string> {
+    const key = `${car}${paint}${JSON.stringify(look ?? {})}`; let p = this.pics.get(key);
+    if (!p) this.pics.set(key, (p = this.garage.portrait(car, paint, look).catch(() => '')));
+    return p;
+  }
+}
