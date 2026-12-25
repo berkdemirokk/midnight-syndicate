@@ -38,7 +38,7 @@ const frag = (kind: 0 | 1): string => `
       m += sign * (.08 + .55 * pane) * smoothstep(-.3, .9, h) * (1. - smoothstep(2.2, 4., h));
       float u = abs(fract((vStWorld.x + vStWorld.z) / 13.) - .5); m += vec3(1., .72, .4) * exp(-u * u * 70.) * smoothstep(.55, .98, R.y) * 1.1; // the lamp passing overhead
       m += vec3(.06, .1, .22) * smoothstep(0., .6, R.y); // night sky, so the deck is not black
-      for (int i = 0; i < 2; i++) { vec3 L = stLamp[i] - vStWorld; float d2 = dot(L, L), a = max(dot(R, L * inversesqrt(d2)), 0.); glint += vec3(1., .68, .34) * (pow(a, 300.) * 3. + pow(a, 24.) * .2) / (1. + d2 * .004); }
+      for (int i = 0; i < 2; i++) { vec3 L = stLamp[i] - vStWorld; float d2 = dot(L, L), a = max(dot(R, L * inversesqrt(d2)), 0.); glint += vec3(1., .68, .34) * (pow(a, 300.) * 1.6 + pow(a, 24.) * .14) / (1. + d2 * .004); }
       F = F * 1.2 + .035 + .05 * stRain;
     } else {
       bool dusk = stHour < 1.5;
@@ -50,10 +50,11 @@ const frag = (kind: 0 | 1): string => `
       m += (dusk ? vec3(1., .55, .2) : vec3(1., .93, .8)) * pow(max(dot(R, stSun), 0.), 600.) * 14.;
       F *= .9;
     }
-    outgoingLight += (m * min(F, .8) + glint * (${kind ? '.35 + .65 * F' : '.3 + F'})) * mix(.35, 1., low);
+    ${kind ? '// What the body mirrors takes on some of its colour, so that a red car stays red under white lamps and blue sky\n    vec3 hue = mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)), .65);' : 'vec3 hue = vec3(1.);'}
+    outgoingLight += min((m * min(F, .8) + glint * (${kind ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind ? '.32' : '.9'})) * mix(.35, 1., low);
     if (stHour < .5) {
       // A thin cool edge from the sky draws the outline against the dark road
-      outgoingLight += vec3(.12, .22, .55) * pow(1. - nv, 3.) * smoothstep(-.15, .6, N.y) * ${kind ? '.5' : '.4'};
+      outgoingLight += vec3(.12, .22, .55) * hue * pow(1. - nv, 3.) * smoothstep(-.15, .6, N.y) * ${kind ? '.5' : '.4'};
       ${kind ? '// Light bounced off the street and the shops keeps the body its own colour: brightest on what faces up, then on what faces the lens\n      outgoingLight += diffuseColor.rgb * (vec3(.2, .18, .19) * up * up + vec3(.13, .1, .08) * (.3 + .7 * nv)) * mix(.5, 1., low);' : ''}
     }
     if (stRain > .5) {

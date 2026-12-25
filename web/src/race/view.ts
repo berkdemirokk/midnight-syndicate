@@ -4,7 +4,7 @@ import { PoliceView } from './police_view';
 import { TrafficView } from './traffic_view';
 import type { Look } from '../career';
 import * as THREE from 'three';
-import { Car, loadCar } from '../car/car';
+import { BARS, Car, loadCar } from '../car/car';
 import { carGlow, type Glow } from '../car/glow';
 import { streetLamps, streetRain, streetTime } from '../car/paint';
 import { FLEET, type CarId } from '../car/fleet';
@@ -80,10 +80,11 @@ export class RaceView {
       const d = FLEET[id].dim, mid = (d.axleF + d.axleR) / 2, at = fittings(models[i][0].body, d), glow = hr.sun ? undefined : carGlow(at.head.z, at.tail.z, at.tail.x, streetTime, this.rain);
       if (glow) root.add(glow.mesh);
       // A short lamp would sit under its own glow sprite as a round blob: hide the sprite inside the body and let the lamp's shape bloom
-      if (at.tailR.x < 0.16) at.tail.z -= 0.35;
+      if (at.tailR.x < 0.16 || BARS.has(id)) at.tail.z -= 0.35;
       const fx = fxCar(sim, (d.trackF + d.trackR) / 2, d.axleR - mid, at);
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
+      far.setFine(false); if (i < who.length - 1) near.setFine(false); // brake discs and calipers are eight draws a car that hardly show on a rival or in the mirror
       return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow };
     });
     this.list = this.views.map(w => w.fx);
@@ -120,8 +121,8 @@ export class RaceView {
     // Cars behind the lens are not drawn; rivals past 11 m use the light model
     cam.getWorldDirection(this.fwd);
     for (const w of this.views) {
-      const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 14 * 14;
-      w.root.visible = s === me || (dx * this.fwd.x + dz * this.fwd.z > -5 && !(this.moment && dx * dx + dz * dz < 4 * 4)) /* no rival across the lens in the finish shot */; w.near.visible = close; w.far.visible = !close; if (close && s !== me) w.near.setFine(dx * dx + dz * dz < 7 * 7); w.fx.shown = w.root.visible;
+      const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 11 * 11;
+      w.root.visible = s === me || (dx * this.fwd.x + dz * this.fwd.z > -5 && !(this.moment && dx * dx + dz * dz < 4 * 4)) /* no rival across the lens in the finish shot */; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
     }
     const b = this.views[this.views.length - 1].fx; this.burner.intensity = (b.boost * 2.4 + b.pop * 5) * (0.3 + 0.7 * hr.lamp);
     if (hr.sun) this.sunlight(me, dt); this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
@@ -207,15 +208,17 @@ export class RaceView {
     let ax = me.x - yx * 7 + yz * this.into, ay = (tall ? 0.9 : 0.92) - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
     let fov = (tall ? 62 : 51) + Math.pow(fast, 1.35) * (calm ? 6 : 13) + (me.boosting ? (calm ? 2 : 5) : 0) + this.punch.x * 5;
 
-    // Before the start: from ahead of the grid, low, back along the cars and their lamps, into the chase seat
+    // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;
     if (this.skip) { this.skip = Math.min(1, this.skip + dt * 4); u += this.skip; }
-    if (u < 1) {
+    if (u < 0.6) {
       const fx = -Math.sin(me.h), fz = -Math.cos(me.h), lead = Math.max(...R.cars.map(c => (c.x - me.x) * fx + (c.z - me.z) * fz));
-      const e = smooth(u), w = smooth((u - 0.4) / 0.6), at = mix_(lead + 6.5, -back, e), out = Math.sin(Math.PI * Math.min(1, e * 1.04)) * 3.4 * (me.d > 0 ? 1 : -1), see = mix_(at - 6, 7, w);
-      const lx = -fz, lz = fx; // to the right of the grid
-      px = me.x + fx * at - lx * out + (px - (me.x + yx * back)) * w; pz = me.z + fz * at - lz * out + (pz - (me.z + yz * back)) * w; py = mix_(0.62, py, smooth((u - 0.55) / 0.45));
-      ax = mix_(me.x + fx * see, ax, w * w); az = mix_(me.z + fz * see, az, w * w); ay = mix_(0.55, ay, w); fov = mix_(tall ? 62 : 44, fov, e);
+      const e = smooth(u / 0.6), at = lead + 11.5 - 2.5 * e, out = (1.8 - 1.2 * e) * (me.d > 0 ? 1 : -1); // drifting to the middle of the road
+      px = me.x + fx * at + fz * out; pz = me.z + fz * at - fx * out; py = 1.45 - 0.55 * e;
+      ax = me.x + fx * (lead - 8); az = me.z + fz * (lead - 8); ay = 0.6; fov = tall ? 62 : 50;
+    } else if (u < 1) {
+      const w = smooth((u - 0.6) / 0.4), far = 2.6 * (1 - w);
+      px += yx * far; pz += yz * far; py = mix_(0.75, py, w); ay = mix_(0.7, ay, w);
     }
     // On the bonnet: bolted to the body, taken over at the end of the start sweep
     const hood = settings.camera === 'bonnet' && R.phase !== 'finish' ? (u < 1 ? smooth((u - 0.7) / 0.3) : 1) : 0;
@@ -253,8 +256,8 @@ export class RaceView {
     cam.updateMatrixWorld();
   }
   drawMirror(): void {
-    for (const w of this.views) { w.close = w.near.visible; if (w.glow) w.glow.mesh.visible = false; w.far.visible = true; w.near.visible = false; w.far.setWheels(w.sim.roll, 0); w.far.setBrake(w.sim.braking); }
+    for (const w of this.views) { w.close = w.near.visible; if (w.glow) w.glow.mesh.visible = false; w.far.visible = true; w.near.visible = false; w.far.setWheels(w.sim.roll, 0); w.far.setBrake(w.sim.braking, 0.3); }
     this.mirror.render(r, scene, cam, this.world, this.fx.noMirror);
-    for (const w of this.views) { w.near.visible = w.close; w.far.visible = !w.close; if (w.glow) w.glow.mesh.visible = true; }
+    for (const w of this.views) { w.near.visible = w.close; w.far.visible = !w.close; w.far.setBrake(w.sim.braking); if (w.glow) w.glow.mesh.visible = true; }
   }
 }

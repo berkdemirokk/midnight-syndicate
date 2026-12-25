@@ -11,7 +11,7 @@ export const carGlow = (front: number, rear: number, track: number, time: { valu
   const quad = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, k: number, spread = 0): void => {
     const b = pos.length / 3; pos.push(x0 - spread, y1, z0, x1 + spread, y1, z0, x1, y0, z1, x0, y0, z1); kind.push(k, k, k, k); idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
   };
-  quad(-2.6, 2.6, rear - 0.7, rear + 6.5, 0.026, 0.026, 0); // red on the road behind
+  quad(-track - 0.25, track + 0.25, rear - 0.3, rear + 2.8, 0.026, 0.026, 0); // red on the road just behind
   quad(-1.6, 1.6, front - 17, front + 0.2, 0.028, 0.028, 1, 3.2); // white on the road ahead
   if (rain) for (const x of [-track, track]) quad(x - 0.12, x + 0.12, front - 9, front, 0.62, 0.62, 2, 1.5); // the beam itself, only drops show it
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx);
@@ -25,10 +25,9 @@ export const carGlow = (front: number, rear: number, track: number, time: { valu
       float n(vec2 q){ vec2 i=floor(q), f=fract(q); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.),f.x), f.y); }
       void main(){ vec3 c;
         if(vK<.5){ float d=p.z-uR, x=abs(p.x)-uX;
-          float a=exp(-x*x*(2.2+3.*uW))*smoothstep(-.7,.1,d)*exp(-max(d,0.)*mix(.85,.42,uW)) + .25*exp(-p.x*p.x*.5-d*d*.4);
-          a*=smoothstep(6.4,2.5,d); // gone before the sheet's end, so no edge shows
-          a*=mix(1., .25+1.5*n(vec2(p.x*11.,d*2.3-uT*9.))*n(vec2(p.x*4.,d*.7)), mix(.45,.85,uW)); // the wet road breaks the pool into streaks
-          c=vec3(1.,.012,.01)*a*(.052+.16*uB)*(1.+.7*uW); }
+          float a=exp(-x*x*22.)*smoothstep(-.3,.1,d)*exp(-max(d,0.)*mix(1.5,.9,uW))*smoothstep(2.8,1.4,d); // one short streak under each lamp
+          a*=(.3+1.4*n(vec2(p.x*38.,d*7.-uT*11.)))*mix(1., .4+1.2*n(vec2(p.x*9.,d*2.-uT*7.)), .7); // broken by the road's grain
+          c=vec3(1.,.012,.01)*a*(.017+.022*uB)*(1.+.4*uW); }
         else { float d=uF-p.z, w=.32+d*.11, x=abs(p.x)-uX-d*.03, a=exp(-x*x/(w*w))*smoothstep(0.,1.6,d)*exp(-d*.17);
           if(vK<1.5) c=vec3(.5,.62,.9)*a*(.11+.05*uW)*smoothstep(17.,11.,d);
           else { float drops=pow(n(vec2(p.x*26.,p.z*3.+uT*31.)),7.); c=vec3(.6,.72,1.)*a*(drops*1.4+.025)*smoothstep(9.,4.,d); } }

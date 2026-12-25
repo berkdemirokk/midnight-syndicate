@@ -71,6 +71,9 @@ const soft = <M extends THREE.Material>(m: M, sky = 1, coat = sky): M => { // sk
   reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5));
   #ifdef USE_CLEARCOAT
   clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9));
+  #ifdef USE_FOG
+  clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(${coat < sky ? 0.22 : 0.9}));
+  #endif
   #endif`); };
   return m;
 };
@@ -100,6 +103,7 @@ const materials = () => fixed ??= street({
   caliper: new THREE.MeshPhysicalMaterial({ color: 0xc10d0f, roughness: 0.3, clearcoat: 0.8 }),
 });
 
+export const BARS = new Set<CarId>(['aurelion', 'falke', 'kante']);
 export class Car extends THREE.Group {
   readonly paint: THREE.MeshPhysicalMaterial;
   readonly rimMat: THREE.MeshStandardMaterial;
@@ -121,7 +125,7 @@ export class Car extends THREE.Group {
     const cal = (m.caliper as THREE.MeshPhysicalMaterial).clone(); cal.color.set(entry.caliper);
     this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint ?? entry.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
     this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
-    soft(this.paint, 1, 0.6); streetPaint(this.paint);
+    soft(this.paint, 1, 0.3); streetPaint(this.paint);
     this.carId = entry.id; this.stripe = livery(this.paint, entry.id); this.rimWas = o.rim ?? entry.rim;
     this.tailMat = lightGuide((m.tail as THREE.MeshBasicMaterial).clone());
     // A car with its own roof colour has a dark canopy: tone down the sky in it, or the grazing reflection turns black to pale grey.
@@ -171,6 +175,7 @@ export class Car extends THREE.Group {
     for (const s of this.steer) s.rotation.y = steerAngle;
   }
   setFine(on: boolean): void { for (const o of this.fine) o.visible = on; }
-  setBrake(on: boolean): void { if (on) this.tailMat.color.setRGB(9, 0.12, 0.06); else this.tailMat.color.setRGB(2.1, 0.007, 0.01); } // over 1: the bloom gives each lamp's own shape a soft glow
+  /** Over 1 the bloom gives each lamp's own shape a soft glow; a bar across the whole tail has far more area and gets less. dim: for the road mirror, which would stretch that glow down the whole lane. */
+  setBrake(on: boolean, dim = 1): void { const k = dim * (BARS.has(this.carId) ? 0.45 : 1); if (on) this.tailMat.color.setRGB(7 * k, 0.09 * k, 0.05 * k); else this.tailMat.color.setRGB(1.9 * k, 0.006 * k, 0.009 * k); }
   triangles(): number { let n = 0; this.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3; }); return n; }
 }
