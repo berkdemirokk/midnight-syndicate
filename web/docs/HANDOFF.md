@@ -9,22 +9,20 @@ Read this, then `web/PLAN.md`, `web/README.md`, `web/docs/FLEET_BRIEF.md`. All w
 - Commit everything. When the whole game is finished, upload it to TestFlight (owner approved, 2026-12-24). Not before it is finished.
 - Replies in short, plain Turkish.
 
-## State after merging every specialist's work
-Checked: type check, 35 tests, build, and a real-input run (garage, start, steer) at 667x375 and 844x390. Two frames looked at: garage and coast road.
-Not checked: real GPU, any iPhone, any human play or listening, the total budget on the phone tier.
+## State on 2026-12-25
+Checked: type check, 41 tests, build, `tools/flow.mjs 852x393` (real taps through garage, race, prize, tuning, buying, settings, pause) on the real GPU. Every merged round was looked at in pictures.
+Not checked: any iPhone, any human play or listening, notch insets on a device.
 
 | Area | State | Next |
 |---|---|---|
-| Garage `src/garage*` | Very close to the owner's picture. Was being finished: notch safe areas, touch strip for nine cars | Look at 1672x941, 844x390, 390x844; career screens (below) |
-| City `src/race/world*` | Timber waterfront houses, plane trees, walkers, cafes, ferries, lit bridge | Was mid-round: people up close, dark gaps between buildings, moon smear, motion check, phone budget |
-| Race feel `view.ts fx.ts hud.ts fittings.ts demo.ts` | New camera, smoke, spray, HUD, results | Was mid-round: exhaust and lamp positions for every car; review |
-| Audio `src/audio*` | Engines for all nine cars, city sound and street echo in `city.ts`, `space.ts` | Stopped mid-round: check wiring, record, listen |
-| Kagero, Aurelion, Lumessa | Selectable (`ready: true`) | Final look at Aurelion and Lumessa from all views |
-| Falke RS, Vantaro | First models baked, `ready: false` | Finish and review, then `ready: true` |
-| Furore, Funke S, Halcyon, Kante GT, Serçe scooter | Not started | See FLEET_BRIEF.md |
-| Driving `sim.ts` | Two rounds measured. Drift: turn in, then tap brake | Cars still touch about 6 times a lap |
-| Career `src/career.ts` | Rules, money, tuning, save, 7 tests, measured curve (`tools/career_curve.ts`) | **No screens yet; main.ts does not use it.** Starter is Funke, which has no model yet |
-| Other districts, day and sunset | Not started | |
+| Garage and career screens `src/garage*`, `src/screens/**` | Done: home, buying, tuning, race list, results, unlock, settings, Turkish and English | Device look |
+| City `src/race/world*` | Bosphorus night: licensed people and parked traffic, tiled roofs, lit windows, moving sea, bridge clear of the town | Phone budget over at one point (462k triangles at 6 s, limit 450k); people up close look flat; plane bark reads as camouflage |
+| Race feel `view.ts fx.ts hud.ts fittings.ts demo.ts`, `sim.ts` | Done: contacts 5.8 to 1.6 a lap for an ordinary scripted driver, pause menu, laps per event | Human play |
+| Audio `src/audio*` | Done by measurement: no clipping or clicks | Nobody has listened yet |
+| Cars | All nine `ready: true` | Weakest: Vantaro mirrors and lower front, Halcyon and Kante tails |
+| Serce scooter `src/car/serce.ts` | Modelled, not yet in the city | web/districts |
+| Career rules `src/career.ts` | Prizes raised so that later cars can be bought (`tools/career_curve.ts`) | Balance by human play |
+| Places and hours `src/race/place.ts` | `coast` at night; `?place=` and `?time=` pick others for review | Taksim/Istiklal and Nisantasi on web/districts, sunset and day on web/daylight |
 | iOS shell `web/ios` | Written; `build-ios.yml` has a `web` job | See below |
 
 Order: city and unfinished rounds, remaining cars, career screens, districts and daylight, independent-game-qa gate, TestFlight.
