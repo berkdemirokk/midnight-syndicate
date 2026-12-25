@@ -1,5 +1,5 @@
 /** GLSL shared by every surface of the city: one sky, one haze, one set of street lamps, so nothing looks lit by another scene. */
-import { WAVE } from './span';
+import { HUE } from './span';
 import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, type Layout } from './kit';
 import { hourOf, hr, shBox, shMap, vec } from './hour';
@@ -67,25 +67,15 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
     gl_FragColor=vec4(haze(c,wP),a); }`;
 
 /** Everything whose light is baked into its vertices. `gloss` adds a night-street reflection for glass and car paint. */
-/** air: share of the night's haze this surface takes (a landmark that must read from far off takes less). */
-/** The bridge (the only thing drawn through the haze): towers washed from their feet in the colour the strings carry there; the girder a steel lattice. */
-const BRIDGE = `{ float y=max(wP.y,0.);
-  if(abs(abs(wP.x+650.)-540.)<26.){ vec3 w=wave(.18+wP.x/900.,uT); float side=.5+.5*abs(normalize(vN).x);
-    vec3 flood=mix(vec3(.72,.01,.42),vec3(.03,.09,.85),smoothstep(8.,130.,y)); c=c*.05+flood*(.16+.7*exp(-y/40.)+.3*exp(-abs(y-84.)/10.)+.4*exp(-abs(y-204.)/20.))*side*(.6+.4*step(.14,fract(y/9.))); } // deep magenta at the foot turning blue, never white
-  else if(y>66.&&y<83.&&abs(vN.y)<.5){ float u=wP.x/10., v=(y-68.)/6.; float d=min(abs(fract(u+v*.5)-.5),abs(fract(u-v*.5)-.5)), chord=step(y,69.4)+step(79.,y);
-    float steel=max(smoothstep(.11,.05,d),chord); c=c*.45+mix(vec3(.006,.008,.024),vec3(.07,.10,.22)+.34*wave(wP.x/330.,uT*2.),steel); }
-  else if(y>60.&&y<84.&&abs(vN.y)>.5){ vec2 q=abs(fract(vec2(wP.x/12.,(wP.z+335.)/19.))-.5), k=fract(vec2((wP.x+wP.z)/12.,(wP.x-wP.z)/12.))-.5; // cross beams and bracing under the deck
-    c=c*.5+(vec3(.03,.04,.10)+.28*wave(wP.x/330.,uT*2.))*max(step(.43,max(q.x,q.y)),.6*step(.45,max(abs(k.x),abs(k.y)))); } }`;
-
+/** air: share of the night's haze this surface takes (the boats out on the strait must read from far off). */
 export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG;
     void main(){ vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${air < 1 ? `uniform float uT; ${WAVE}` : ''} ${HAZE}
+  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE}
     void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC; vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
       float g=${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'}; if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
-      ${air < 1 ? BRIDGE : ''}
       c=min(c,vec3(mix(1.1,16.,smoothstep(8.,30.,distance(cameraPosition,wP))))); /* a lamp head passing the lens at full strength veiled half the picture through the bloom */
       gl_FragColor=vec4(mix(c,haze(c,wP),${air.toFixed(2)}),a); }`,
 });
@@ -95,11 +85,31 @@ export const glowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial
   uniforms: { uP: { value: 540 }, uT: time }, visible: hr.lamp > 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `attribute vec3 color; attribute float size; attribute vec4 mv; attribute vec2 fx; uniform float uP,uT; varying vec3 vC;
     // mv: path and speed (above 0 runs along it again and again, below 0 goes there and back). fx: blink period (below 0: a tired lamp that flickers now and then) and phase
-    vec3 pal(float i){ return i<.5?vec3(.04,.16,1.):(i<1.5?vec3(.85,.02,.72):(i<2.5?vec3(1.,.02,.05):vec3(.78,.84,1.))); }
     void main(){ vec3 o=position; float b=1.; if(mv.w>0.){ float f=fract(uT*mv.w+fx.y); o+=mv.xyz*f; b=smoothstep(0.,.02,f)*smoothstep(1.,.98,f); } else if(mv.w<0.) o+=mv.xyz*sin(-uT*mv.w);
-      if(fx.x>0.&&fx.x<50.) b*=smoothstep(.0,.03,fract(uT/fx.x+fx.y))*smoothstep(.22,.16,fract(uT/fx.x+fx.y)); else if(fx.x<0.) b*=1.-.8*step(.86,sin(uT*.8+fx.y*40.))*step(.5,fract(sin(floor(uT*15.))*437.));
-      // bridge strings (fx.x above 50): blue, violet, red, warm white, each held for a while and then turning into the next
-      vec3 col=color; if(fx.x>50.){ float k=fract(uT*.045+fx.y)*4.,i=floor(k),m=smoothstep(.25,1.,k-i); /* in step with the ribbons (WAVE) */ col*=mix(pal(i),pal(mod(i+1.,4.)),m); }
-      vec4 p=viewMatrix*modelMatrix*vec4(o,1.); b*=${hr.lamp.toFixed(2)}; gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=${hr.rain ? '1.55*' : ''}size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=col*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
+      if(fx.x>0.) b*=smoothstep(.0,.03,fract(uT/fx.x+fx.y))*smoothstep(.22,.16,fract(uT/fx.x+fx.y)); else if(fx.x<0.) b*=1.-.8*step(.86,sin(uT*.8+fx.y*40.))*step(.5,fract(sin(floor(uT*15.))*437.));
+      vec4 p=viewMatrix*modelMatrix*vec4(o,1.); b*=${hr.lamp.toFixed(2)}; gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=${hr.rain ? '1.55*' : ''}size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=color*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
   fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float k=1.-r; gl_FragColor=vec4(vC*(${hr.rain ? 'k*k*.30+k*k*k*.35+smoothstep(.10,.02,r)*.8' : 'k*k*k*.55+smoothstep(.22,.05,r)*.9'}),1.); }`,
 });
+
+/** The bridge's solid steel and concrete. At night it is lit by floods at the foot of each leg and on the cross beams, in the colour of the show, the broad faces brighter than the sides. */
+let bridgeMat: THREE.ShaderMaterial | undefined, bridgeHaze = '';
+export const bridgeMaterial = (): THREE.ShaderMaterial => bridgeMat && bridgeHaze === HAZE + hr.sun ? bridgeMat : ((bridgeHaze = HAZE + hr.sun), (bridgeMat = new THREE.ShaderMaterial({
+  uniforms: { nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide,
+  vertexShader: `attribute vec3 aK; varying vec3 wP,vN,vK; void main(){ vK=aK; vN=normal; vec4 w=modelMatrix*vec4(position,1.); wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `uniform float uT; varying vec3 wP,vN,vK; ${HAZE} ${sunGLSL()} ${HUE}
+    float seam(float v,float p){ float d=abs(fract(v/p+.5)-.5)*p, f=max(fwidth(v),1e-3); return clamp((.2-d)/f+.5,0.,1.)*min(1.,.8/f); }
+    void main(){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float y=wP.y, k=vK.x, u=vK.y, wide=vK.z;
+      vec2 rel=wP.xz-vec2(${f(-128)},${f(-285)}); vec2 along=vec2(${f(-Math.cos((37 * Math.PI) / 180))},${f(-Math.sin((37 * Math.PI) / 180))}); float x=dot(rel,along), ph=x/2600.+.2;
+      float broad=abs(dot(N.xz,along)), edge=k<.5&&wide>0.?clamp((.45-min(u,wide-u))/max(fwidth(u),1e-3)+.5,0.,1.)*min(1.,.6/max(fwidth(u),1e-3)):0.;
+      float plates=k<.5?max(seam(y,8.5),.6*seam(u-wide*.5,30.)):0.;
+      ${hr.sun ? `vec3 A=k<.5?vec3(.42,.43,.45):k<1.5?vec3(.10,.105,.115):vec3(.27,.25,.22); A*=1.-.3*plates; vec3 c=A*(ambient(N)+SUNC*max(dot(N,SUND),0.));
+      gl_FragColor=vec4(haze(c,wP),1.); }` : `vec3 col=hue(ph,uT), c=vec3(.006,.009,.020)*(.7+.6*max(N.y,0.));
+      if(k<.5){ // pools of light: from the foot, and upwards from the floods on each beam
+        float lit=.62*exp(-max(y-3.5,0.)/36.)+.055; for(int i=0;i<3;i++){ float b=i==0?58.:i==1?115.5:161.5, h=y-b; lit+=step(0.,h)*.34*exp(-h/11.)*smoothstep(0.,2.,h); }
+        lit+=.20*exp(-abs(y-53.5)/5.)+.18*exp(-abs(y-112.7)/3.5)+.24*exp(-abs(y-157.7)/5.);
+        float face=N.y<-.5?.7:N.y>.5?.06:.14+.86*broad*broad*broad;
+        c+=(col*.82+vec3(.05,.035,.06)*exp(-max(y-3.5,0.)/20.))*lit*face*(1.-.45*plates)*(.9+.2*texture2D(nz,vec2(u*.05+wP.x*.003,y*.013)).g); c+=col*edge*lit*.35; }
+      else if(k<1.5){ c+=col*(N.y<-.3?.008+.014*smoothstep(.5,0.,abs(fract(x/17.9)-.5)):.055*(1.-max(N.y,0.))); c*=1.-.25*seam(x,21.5); }
+      else c+=(vec3(.085,.062,.048)*exp(-max(y,0.)/9.)+col*.07*exp(-max(y,0.)/22.))*(.5+.5*broad)*(.75+.5*texture2D(nz,vec2(wP.x+wP.z,y)*.02).g);
+      float d=distance(cameraPosition,wP); gl_FragColor=vec4(mix(c,dusk(-V)*.8+vec3(.015,.018,.032),hazeOf(d)*${hr.rain ? '.5' : '.34'}),1.); }`}`,
+})));

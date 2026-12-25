@@ -5,6 +5,7 @@ import { boat, cafe, type Glow } from './dress';
 import type { Spot, Wisp } from './life';
 import { Bag, H, KERB, hex, mul, seeded, type Layout, type Look, type RGB } from './kit';
 import { noise, time } from './shader';
+import { HUE } from './span';
 
 /** Distances along the lap the square covers; the quay's rails and moored boats leave it free. */
 export const SQUARE: readonly [number, number] = [436, 524];
@@ -42,7 +43,7 @@ export const quaySquare = (lay: Layout, glow: Glow[], spots: Spot[], wisps: Wisp
   return b;
 };
 
-/** A light over the water: its place, colour, and for the bridge's strings the phase of the colour wave. */
+/** A light over the water: its place, colour, and for the bridge's lights the place in the colour show (see HUE). */
 export interface Shine { p: THREE.Vector3; c: RGB; show?: number; k?: number; /** on the wet road instead of the sea */ road?: boolean; }
 const SEA = -1.7;
 /**
@@ -52,15 +53,15 @@ const SEA = -1.7;
 export const streaks = (lights: Shine[]): THREE.Mesh => {
   const g = new THREE.InstancedBufferGeometry(), at = (n: string, size: number, f: (l: Shine) => number[]): void => { g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(lights.flatMap(f)), size)); };
   g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = lights.length;
-  at('aL', 3, l => [l.p.x, l.p.y, l.p.z]); at('aC', 3, l => [...l.c]); at('aS', 3, l => [l.show ?? -1, l.k ?? 1, l.road ? 0.025 : SEA + 0.03]);
+  at('aL', 3, l => [l.p.x, l.p.y, l.p.z]); at('aC', 3, l => [...l.c]); at('aS', 3, l => [l.show ?? -10, l.k ?? 1, l.road ? 0.025 : SEA + 0.03]);
   const m = new THREE.ShaderMaterial({
     uniforms: { nz: { value: noise }, uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: `attribute vec3 aL,aC; attribute vec3 aS; uniform float uT; varying vec2 vU; varying vec3 vC; varying vec4 vW;
-      vec3 pal(float i){ return i<.5?vec3(.04,.16,1.):(i<1.5?vec3(.85,.02,.72):(i<2.5?vec3(1.,.02,.05):vec3(.78,.84,1.))); }
+      ${HUE}
       void main(){ float ch=max(cameraPosition.y-aS.z,.5), h=max(aL.y-aS.z,.5); vec2 to=aL.xz-cameraPosition.xz; float far=length(to), d=far*ch/(ch+h); to/=far;
         float a0=ch/d, a=mix(a0*.82, a0+.012+min(.06,h*.0011), position.y), r=ch/max(a,1e-4); vec2 w=cameraPosition.xz+to*r+vec2(-to.y,to.x)*position.x*(.35+r*.0032)*aS.y;
         vU=vec2(position.x, (a-a0)/(.012+min(.06,h*.0011))); vW=vec4(w, a, far);
-        vec3 c=aC; if(aS.x>=0.){ float k=fract(uT*.045+aS.x)*4.,i=floor(k); c*=mix(pal(i),pal(mod(i+1.,4.)),smoothstep(.25,1.,k-i)); }
+        vec3 c=aC; if(aS.x>-9.) c*=hue(aS.x,uT);
         vC=c*exp(-far*.0006); gl_Position=projectionMatrix*viewMatrix*vec4(w.x,aS.z,w.y,1.); }`,
     fragmentShader: `uniform sampler2D nz; uniform float uT; varying vec2 vU; varying vec3 vC; varying vec4 vW;
       void main(){ // ripples cut the image into short slivers that shift sideways and come and go
