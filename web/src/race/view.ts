@@ -33,7 +33,7 @@ const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 /** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
 const LIMIT = 7.8;
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
+  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
@@ -90,7 +90,9 @@ export class RaceView {
     this.list = this.views.map(w => w.fx);
     this.mount(this.views[this.views.length - 1], FLEET[who[who.length - 1].id].dim);
     // Build the race's shaders before its first picture, for the post chain's target: a program compiled mid-race is a stutter
-    r.setRenderTarget(post.readBuffer); const built = r.compileAsync(scene, cam); r.setRenderTarget(null); await built;
+    // Ghost, traffic and police load their models first, or they would arrive after the compile. One that fails leaves the race without it
+    await Promise.allSettled(this.extras.map(e => e.ready));
+    r.setRenderTarget(post.readBuffer); const built =r.compileAsync(scene, cam); r.setRenderTarget(null); await built;
   }
   private mount(w: View, d: { axleF: number; axleR: number }): void {
     // measured with the car unturned at the origin, so the box is in car space

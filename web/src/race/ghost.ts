@@ -8,8 +8,9 @@ import type { Race } from './sim';
 export class GhostCar {
   private car?: Car; private dead = false; private roll = 0; private readonly a = { x: 0, z: 0, h: 0 }; private readonly b = { x: 0, z: 0, h: 0 };
   private readonly skin = new THREE.MeshBasicMaterial({ color: 0x8fd4ff, transparent: true, opacity: 0.34 });
+  readonly ready: Promise<void>;
   constructor(private readonly parent: THREE.Object3D, id: CarId) {
-    void loadCar(id, 'far').then(model => {
+    this.ready = loadCar(id, 'far').then(model => {
       if (this.dead) return; const car = (this.car = new Car(model, { id }));
       car.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.material = this.skin; m.castShadow = m.receiveShadow = false; } });
       car.visible = false; parent.add(car);

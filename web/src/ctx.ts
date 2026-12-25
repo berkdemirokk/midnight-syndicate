@@ -19,7 +19,7 @@ export const Q = QUALITY[tier];
 
 export const r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.info.autoReset = false; $('#view').append(r.domElement);
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.3, 2600);
-const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.msaa });
+const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: Q.msaa, resolveDepthBuffer: false }); // nothing reads the depth back: one blit of two million pixels less a pass
 export const fx = new EffectComposer(r, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.55, 0.9);
 /** The finish, in the pass that tone maps anyway: speed blur, fine sharpening, a light grade. All zero leaves the picture as it was. */
 const output = new OutputPass();
