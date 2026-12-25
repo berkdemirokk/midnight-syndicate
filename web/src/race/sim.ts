@@ -100,11 +100,13 @@ export class CarSim {
     this.boosting = inp.nitro && this.nitro > 0 && u > 5;
     if (this.boosting) this.nitro = Math.max(0, this.nitro - dt * 0.28);
 
-    // Drift: brake with the wheel fully over lets the tail go; countersteer, or letting go of the wheel, catches it.
+    // Drift: brake with the wheel fully over (a stab, or held down) lets the tail go; countersteer, or letting go of the wheel, catches it.
     // Deliberate only: the wheel is already hard over, then the brake is stabbed. Braking first and turning after just brakes.
     this.full = Math.abs(inp.steer) > 0.95 && inp.steer * this.full >= 0 ? this.full + Math.sign(inp.steer) * dt : 0; this.stab = inp.brake > 0.9 ? this.stab + dt : 0;
     let beta = fwd ? wrap(Math.atan2(-this.vx, -this.vz) - this.h) : 0; // nose right of where the car is going: +
     if (!this.sliding && u > 17 && this.stab > 0.08 && this.stab < (this.spec.wet ? 0.45 : 0.3) && Math.abs(this.full) - this.stab > 0.08 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
+    // The easy way in: the wheel was already hard over, and the brake is then held down. Braking before turning never does it, so braking for a bend is left alone.
+    if (!this.sliding && u > 25 && this.stab >= 0.4 && this.stab - dt < 0.4 && Math.abs(this.full) - this.stab > 0.35 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
     if (this.sliding) {
       this.off = Math.abs(inp.steer) < 0.5 ? this.off + dt : 0; this.counter = inp.steer * this.sliding < -0.5 ? this.counter + dt : 0;
       const open = Math.abs(t.k[(this.idx + Math.round(v * 0.15)) % t.k.length]) < 0.004; // the bend is over: catch it sooner
