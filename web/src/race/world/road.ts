@@ -27,7 +27,13 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       float water=(Z.r-.5)*.55+(Y.g-.5)*.34*(1.-far*.6)+(run-.5)*.55*track+track*.07+gut*.2+(M.b-.55)*-.3;
       float stone=texture2D(nz,vK.xy*vec2(2.3,1.9)).b; ${hr.sun ? `pud=smoothstep(.34,.52,water+gut*.12+(stone-.5)*.16*(1.-far)); damp=clamp((Z.a-.6)*1.2+gut*.35+pud,0.,1.);` : `pud=smoothstep(.05,.30,water+(stone-.5)*.16*(1.-far)); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.3+track*.18+gut*.2+pud,0.,1.);`}
       vec3 a2=texture2D(map,vMapUv*.31+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,a2,.45); float paint=smoothstep(.78,.9,M.r); diffuseColor.rgb*=M.r*2.1; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.45,.41)*(.7+.4*Y.b),paint);
-      ${hr.sun ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.108,.103,.102)*(.75+.5*Z.a),.62*(1.-paint));` : ''} diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);`
+      ${hr.sun ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.108,.103,.102)*(.75+.5*Z.a),.62*(1.-paint));` : ''} ${hr.sun ? `// A road with a history: cut and filled patches with their tar edges, sealed cracks, and two dark bands in every lane where tyres run
+      { vec2 g=vec2(vK.x/2.4+.5,vK.y/8.5); vec2 cell=floor(g),f=fract(g); float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+        if(h<.2){ vec2 lo=vec2(.06+h,.1+h*2.),hi=vec2(.94-h*1.5,.55+h*2.); vec2 e=min(f-lo,hi-f)*vec2(2.4,8.5); float in_=min(e.x,e.y)+(Y.g-.5)*.05; diffuseColor.rgb*=mix(1.,h<.1?.74:1.16,smoothstep(-.01,.02,in_)); diffuseColor.rgb*=1.-.55*(1.-smoothstep(.015,.05,abs(in_))); }
+        float seam=0.; for(int i=0;i<3;i++){ float fi=float(i),at=-5.3+fi*4.7+(texture2D(nz,vec2(fi*.37,vK.y*.021)).g-.5)*1.5+(Y.g-.5)*.07; seam=max(seam,(1.-smoothstep(.008+.012*far,.03+.02*far,abs(vK.x-at)))*step(.55,texture2D(nz,vec2(fi*.21+.6,vK.y*.0047)).r)); }
+        float across=abs(mod(vK.y+(Y.g-.5)*.12,27.3)-13.); seam=max(seam,(1.-smoothstep(.01+.03*far,.035+.05*far,across))*step(.45,Z.a));
+        diffuseColor.rgb*=1.-(1.-paint)*(.45*seam+.3*(1.-smoothstep(.012,.04,abs(abs(vK.x)-2.45))));
+        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); }` : ''} diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);`
       : kind === 'pave' ? `
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
@@ -51,9 +57,9 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         float swell=sin(dot(wP.xz,vec2(.21,.07))+uT*.9+A.r*5.)*.6+sin(dot(wP.xz,vec2(.06,-.13))+uT*.6+A.b*4.)*.4, calm=smoothstep(60.,500.,dist);
         float w=(A.g-.5)+(B.g-.5)*.8+(B.b-.5)*.35+(C.g-.5)*.45*(1.-calm)+swell*.22*(1.-calm); float am=mix(.11,.045,smoothstep(20.,400.,dist));
         vec3 c=vec3(0.); for(int i=0;i<${TAPS};i++){ float o=(float(i)/${(TAPS - 1).toFixed(1)}-.35); c+=min(textureGrad(rTex,uv+vec2(w*am*.25,w*am+o*am*1.5),vec2(.004,0.),vec2(0.,.03)).rgb,vec3(5.)); } c/=${TAPS.toFixed(1)};
-        ${hr.sun ? `vec3 nn=normalize(vec3((B.g-.5)*.5+(C.g-.5)*.6*(1.-calm)+swell*.05,1.,(B.b-.5)*.5+(C.b-.5)*.6*(1.-calm))); float fw=.02+${hr.time === 'day' ? '.36' : '.6'}*pow(1.-nv,4.);
-        outgoingLight=${hr.time === 'day' ? 'vec3(.018,.16,.19)' : 'vec3(.012,.075,.085)'}*(SKYA*.8+SUNC*SUND.y*.5)*(1.+swell*.35+w*.5)*(1.-fw)+c*fw*clamp(.8+w*1.6,0.,1.9)*rOn;
-        float gl=max(dot(reflect(-V,nn),SUND),0.); outgoingLight+=SUNC*(pow(gl,260.)*${hr.time === 'sunset' ? '2.2' : '1.6'}+pow(gl,30.)*${hr.time === 'sunset' ? '.16' : '.03'});` : `outgoingLight=vec3(.004,.008,.014)*(1.+swell*.5)+c*(.10+.66*pow(1.-nv,4.))*clamp(.62+w*2.3,0.,2.2)*rOn;
+        ${hr.sun ? `vec3 nn=normalize(vec3((B.g-.5)*.5+(C.g-.5)*.6*(1.-calm)+swell*.05,1.,(B.b-.5)*.5+(C.b-.5)*.6*(1.-calm))); vec3 nf=normalize(nn+vec3((C.b-.5)*.9+(B.r-.5)*.4,0.,(C.r-.5)*.9+(B.a-.5)*.4)*(1.-calm*.8)); float fw=.02+${hr.time === 'day' ? '.34' : '.42'}*pow(1.-nv,4.);
+        outgoingLight=${hr.time === 'day' ? 'vec3(.018,.16,.19)' : 'vec3(.012,.075,.085)'}*(SKYA*.8+SUNC*SUND.y*.5)*(1.+swell*.35+w*.7)*(1.-fw)+min(c,vec3(1.4))*fw*clamp(.75+w*2.8,0.,1.9)*rOn;
+        float gl=max(dot(reflect(-V,nf),SUND),0.); outgoingLight+=SUNC*(pow(gl,${hr.time === 'sunset' ? '420.)*2.6' : '300.)*1.4'}+pow(gl,40.)*.025);` : `outgoingLight=vec3(.004,.008,.014)*(1.+swell*.5)+c*(.10+.66*pow(1.-nv,4.))*clamp(.62+w*2.3,0.,2.2)*rOn;
         // The moon's broken path: only the facets that happen to tip its way shine
         vec3 nn=normalize(vec3((B.g-.5)*.5+(C.g-.5)*.6+swell*.05,1.,(B.b-.5)*.5+(C.b-.5)*.6)); float gl=max(dot(reflect(-V,nn),vec3(-.565,.328,-.757)),0.); outgoingLight+=vec3(.55,.62,.75)*(pow(gl,220.)*.9+pow(gl,24.)*.025);`}`
         : `
@@ -64,9 +70,9 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureGrad(rTex,uv+vec2(j.x*.012*nearK+o*j.y*.004,o*.25+j.y*.055*nearK),vec2(.008,0.),vec2(0.,${tier === 'phone' ? '.075' : '.05'})).rgb,vec3(3.5)); W+=k; } c/=W;
         float grain=.55+.9*G.b; float rough=(.12+1.05*pow(1.-nv,4.2))*mix(.38,1.,damp)*mix(grain,1.,smoothstep(25.,90.,dist));
         ${hr.sun ? `float lit=sunLit(wP); vec3 n=vec3(0.,1.,0.);
-        outgoingLight=diffuseColor.rgb*(ambient(n)+SUNC*SUND.y*lit)*${kind === 'mark' ? '1.35' : '1.'};
+        outgoingLight=diffuseColor.rgb*(ambient(n)+SUNC*SUND.y*lit+LAMP*lampGround(vK.xy)*1.6)*${kind === 'mark' ? '1.35' : '1.'};
         // Dry stone and asphalt only take a sheen against a low sun; the mirror shows in what is still wet
-        outgoingLight+=SUNC*pow(max(dot(reflect(-V,n),SUND),0.),18.)*lit*.07*(1.-pud)+c*rough*.12*damp*rOn; outgoingLight=mix(outgoingLight,outgoingLight*(1.-fr)+sharp*min(.8,fr*1.35+.04),pud*.9*rOn);`
+        float sheen=max(dot(reflect(-V,n),SUND),0.); outgoingLight+=SUNC*(pow(sheen,14.)*.09+pow(sheen,90.)*.16)*(.35+1.3*G.b*G.b)*(1.+${kind === 'road' ? 'exp(-pow(abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),2.)*7.)' : '0.'})*.7*lit*(1.-pud)+c*rough*.12*damp*rOn; outgoingLight=mix(outgoingLight,outgoingLight*(1.-fr)+sharp*min(.8,fr*1.35+.04),pud*.9*rOn);`
         : `outgoingLight+=mix(c*rough*${kind === 'pave' ? '.8' : '1.05'},sharp*min(.8,fr*1.35+.04)*mix(grain,1.,pud),pud*.9)*rOn;
         outgoingLight+=diffuseColor.rgb*LAMP*lampGround(vK.xy)*2.2;`}`} outgoingLight=haze(outgoingLight,wP); }
       #include <opaque_fragment>`);

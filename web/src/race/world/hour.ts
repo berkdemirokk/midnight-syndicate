@@ -11,9 +11,9 @@ const unit = (x: number, y: number, z: number): V => { const l = Math.hypot(x, y
 const HOURS = {
   night: { sun: false, dir: unit(-0.565, 0.328, -0.757), col: [0, 0, 0] as V, sky: [0, 0, 0] as V, ground: [0, 0, 0] as V, lamp: 1, wet: 1, hz: 0.00175, land: 0x0a0a0d, exposure: 1.15, bloom: 0.42, fog: 0x0c0b14 },
   // Low over the far side of the water, ahead and left on the grid: fronts across the street catch it, the sea carries its path
-  sunset: { sun: true, dir: unit(-0.80, 0.20, -0.56), col: [3.3, 1.55, 0.55] as V, sky: [0.50, 0.40, 0.62] as V, ground: [0.36, 0.23, 0.17] as V, lamp: 0.45, wet: 0.45, hz: 0.0012, land: 0x2a1c1c, exposure: 1.1, bloom: 0.28, fog: 0x8a4a3c },
+  sunset: { sun: true, dir: unit(-0.80, 0.20, -0.56), col: [2.9, 1.35, 0.45] as V, sky: [0.30, 0.38, 0.58] as V, ground: [0.36, 0.23, 0.16] as V, lamp: 0.8, wet: 0.45, hz: 0.0009, land: 0x2a1c1c, exposure: 1.1, bloom: 0.28, fog: 0x8a4a3c },
   // High from the water, a little ahead on the grid: shade crosses half the street
-  day: { sun: true, dir: unit(-0.62, 0.66, -0.22), col: [2.5, 2.25, 1.9] as V, sky: [0.46, 0.60, 0.92] as V, ground: [0.34, 0.29, 0.23] as V, lamp: 0, wet: 0.2, hz: 0.0008, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8 },
+  day: { sun: true, dir: unit(-0.60, 0.74, -0.30), col: [2.9, 2.6, 2.15] as V, sky: [0.30, 0.43, 0.74] as V, ground: [0.30, 0.24, 0.18] as V, lamp: 0, wet: 0.2, hz: 0.00115, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8 },
 };
 export type Hour = (typeof HOURS)[Time] & { time: Time };
 export let hr: Hour = { ...HOURS.night, time: 'night' };

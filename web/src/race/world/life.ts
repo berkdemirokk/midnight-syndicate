@@ -113,7 +113,7 @@ export class Life {
       iP.setXYZW(j, o.x, y, o.z, o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
       const sun = hr.sun ? sunAt(o.x, 1.3, o.z) : 0;
       if (a.clip !== 'sit' && a.clip !== 'sittalk') shade.setXYZW(floors++, o.x, y, o.z, sun);
-      if (hr.sun) { const e = hr.col[0] * sun * 0.9, [sx, sy, sz] = hr.dir; iL.setXYZ(j, hr.sky[0] * 0.85 + 0.04, hr.sky[1] * 0.85 + 0.03, hr.sky[2] * 0.85 + 0.03); iW.setXYZ(j, sx * e + 1e-3, sy * e, sz * e); continue; }
+      if (hr.sun) { const e = hr.col[0] * sun * 0.5, [sx, sy, sz] = hr.dir; iL.setXYZ(j, hr.sky[0] * 1.15 + hr.ground[0] * 0.6, hr.sky[1] * 1.15 + hr.ground[1] * 0.6, hr.sky[2] * 1.15 + hr.ground[2] * 0.6); iW.setXYZ(j, sx * e + 1e-3, sy * e, sz * e); continue; }
       L.light(o.x, 1.2, o.z, 0, 1, 0, o.s, o.d, l); iL.setXYZ(j, l[0] * 1.3 + 0.03, l[1] * 1.35 + 0.03, l[2] * 1.5 + 0.04); const w = (nx: number, nz: number): number => { L.light(o.x, 1.2, o.z, nx, 0, nz, o.s, o.d, l); return l[0]; }, wx = w(1, 0) - w(-1, 0), wz = w(0, 1) - w(0, -1); iW.setXYZ(j, wx, Math.hypot(wx, wz) * 0.6 + 0.02, wz);
     }
     pools.forEach((p, k) => { p.g.instanceCount = n[k]; p.m.visible = n[k] > 0; for (const a of p.a) a.needsUpdate = true; });
