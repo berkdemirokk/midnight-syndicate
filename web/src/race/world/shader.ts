@@ -1,4 +1,5 @@
 /** GLSL shared by every surface of the city: one sky, one haze, one set of street lamps, so nothing looks lit by another scene. */
+import { WAVE } from './span';
 import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, type Layout } from './kit';
 import { hourOf, hr, shBox, shMap, vec } from './hour';
@@ -67,15 +68,24 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
 
 /** Everything whose light is baked into its vertices. `gloss` adds a night-street reflection for glass and car paint. */
 /** air: share of the night's haze this surface takes (a landmark that must read from far off takes less). */
+/** The bridge (the only thing drawn through the haze): towers washed from their feet in the colour the strings carry there; the girder a steel lattice. */
+const BRIDGE = `{ float y=max(wP.y,0.);
+  if(abs(abs(wP.x+650.)-540.)<26.){ vec3 w=wave(.18+wP.x/900.,uT); float side=.5+.5*abs(normalize(vN).x);
+    c=c*.18+w*(.012+.55*exp(-y/30.)+.3*exp(-abs(y-84.)/7.)+.45*exp(-abs(y-204.)/16.))*side*(.6+.4*step(.14,fract(y/9.))); }
+  else if(y>66.&&y<83.&&abs(vN.y)<.5){ float u=wP.x/10., v=(y-68.)/6.; float d=min(abs(fract(u+v*.5)-.5),abs(fract(u-v*.5)-.5)), chord=step(y,69.4)+step(79.,y);
+    float steel=max(smoothstep(.11,.05,d),chord); c=c*.45+mix(vec3(.004,.006,.016),vec3(.10,.13,.24)+.06*wave(wP.x/900.,uT),steel); }
+  else if(y>60.&&y<84.&&abs(vN.y)>.5){ vec2 q=abs(fract(vec2(wP.x/12.,(wP.z+335.)/19.))-.5), k=fract(vec2((wP.x+wP.z)/12.,(wP.x-wP.z)/12.))-.5; // cross beams and bracing under the deck
+    c=c*.5+(vec3(.05,.065,.13)+.05*wave(wP.x/900.,uT))*max(step(.43,max(q.x,q.y)),.6*step(.45,max(abs(k.x),abs(k.y)))); } }`;
+
 export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG;
     void main(){ vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE}
+  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${air < 1 ? `uniform float uT; ${WAVE}` : ''} ${HAZE}
     void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC; vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
       float g=${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'}; if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
-      ${air < 1 ? 'c*=.34+.95*exp(-max(wP.y,0.)/36.)+.4*exp(-abs(wP.y-72.)/16.)+.55*smoothstep(140.,190.,wP.y); /* floodlights at the feet, a glow from the deck, lit tower heads */' : ''}
+      ${air < 1 ? BRIDGE : ''}
       gl_FragColor=vec4(mix(c,haze(c,wP),${air.toFixed(2)}),a); }`,
 });
 

@@ -43,7 +43,7 @@ export const quaySquare = (lay: Layout, glow: Glow[], spots: Spot[], wisps: Wisp
 };
 
 /** A light over the water: its place, colour, and for the bridge's strings the phase of the colour wave. */
-export interface Shine { p: THREE.Vector3; c: RGB; show?: number; k?: number; }
+export interface Shine { p: THREE.Vector3; c: RGB; show?: number; k?: number; /** on the wet road instead of the sea */ road?: boolean; }
 const SEA = -1.7;
 /**
  * Where a lamp's image lies on rippled water: at the mirror point between lens and lamp, drawn out towards the viewer. One instanced draw, worked out
@@ -52,16 +52,16 @@ const SEA = -1.7;
 export const streaks = (lights: Shine[]): THREE.Mesh => {
   const g = new THREE.InstancedBufferGeometry(), at = (n: string, size: number, f: (l: Shine) => number[]): void => { g.setAttribute(n, new THREE.InstancedBufferAttribute(new Float32Array(lights.flatMap(f)), size)); };
   g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = lights.length;
-  at('aL', 3, l => [l.p.x, l.p.y, l.p.z]); at('aC', 3, l => [...l.c]); at('aS', 2, l => [l.show ?? -1, l.k ?? 1]);
+  at('aL', 3, l => [l.p.x, l.p.y, l.p.z]); at('aC', 3, l => [...l.c]); at('aS', 3, l => [l.show ?? -1, l.k ?? 1, l.road ? 0.025 : SEA + 0.03]);
   const m = new THREE.ShaderMaterial({
     uniforms: { nz: { value: noise }, uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    vertexShader: `attribute vec3 aL,aC; attribute vec2 aS; uniform float uT; varying vec2 vU; varying vec3 vC; varying vec4 vW;
+    vertexShader: `attribute vec3 aL,aC; attribute vec3 aS; uniform float uT; varying vec2 vU; varying vec3 vC; varying vec4 vW;
       vec3 pal(float i){ return i<.5?vec3(.12,.32,1.):(i<1.5?vec3(.6,.1,1.):(i<2.5?vec3(1.,.07,.12):vec3(1.,.72,.40))); }
-      void main(){ float ch=max(cameraPosition.y-(${SEA.toFixed(1)}),.5), h=max(aL.y-(${SEA.toFixed(1)}),.5); vec2 to=aL.xz-cameraPosition.xz; float far=length(to), d=far*ch/(ch+h); to/=far;
+      void main(){ float ch=max(cameraPosition.y-aS.z,.5), h=max(aL.y-aS.z,.5); vec2 to=aL.xz-cameraPosition.xz; float far=length(to), d=far*ch/(ch+h); to/=far;
         float a0=ch/d, a=mix(a0*.82, a0+.012+min(.06,h*.0011), position.y), r=ch/max(a,1e-4); vec2 w=cameraPosition.xz+to*r+vec2(-to.y,to.x)*position.x*(.35+r*.0032)*aS.y;
         vU=vec2(position.x, (a-a0)/(.012+min(.06,h*.0011))); vW=vec4(w, a, far);
-        vec3 c=aC; if(aS.x>=0.){ float k=fract(uT*.03+aS.x)*4.,i=floor(k); c*=mix(pal(i),pal(mod(i+1.,4.)),smoothstep(.55,1.,k-i)); }
-        vC=c*exp(-far*.0006); gl_Position=projectionMatrix*viewMatrix*vec4(w.x,${(SEA + 0.03).toFixed(2)},w.y,1.); }`,
+        vec3 c=aC; if(aS.x>=0.){ float k=fract(uT*.045+aS.x)*4.,i=floor(k); c*=mix(pal(i),pal(mod(i+1.,4.)),smoothstep(.25,1.,k-i)); }
+        vC=c*exp(-far*.0006); gl_Position=projectionMatrix*viewMatrix*vec4(w.x,aS.z,w.y,1.); }`,
     fragmentShader: `uniform sampler2D nz; uniform float uT; varying vec2 vU; varying vec3 vC; varying vec4 vW;
       void main(){ // ripples cut the image into short slivers that shift sideways and come and go
         float n=texture2D(nz,vec2(vW.z*23.+uT*.05, vW.x*.013-uT*.02)).g, m=texture2D(nz,vec2(vW.x*.09+uT*.03, vW.y*.09-uT*.025)).b;

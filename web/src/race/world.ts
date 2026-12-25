@@ -15,6 +15,7 @@ import { bakeShadow, hr } from './world/hour';
 import type { Time } from './place';
 import { farShore, sky } from './world/sky';
 import { quaySquare, streaks } from './world/quay';
+import { span } from './world/span';
 import { rain as rainfall } from './world/rain';
 import { shadows, traffic, type Parked } from './world/traffic';
 
@@ -69,7 +70,7 @@ export class World {
       });
       if (!l) return this.points();
       if (quay) { this.put(quay.mesh(mat), [-1e9, 120], NEVER); this.put(quay.thin(0.7).mesh(mat), [120, D.front], [-1e9, D.mirrorFront]); }
-      free(streaks(l.shine), false);
+      free(streaks(l.shine), false); free(span(l.spans), true);
       this.put(l.bridge.mesh(dressMaterial(atlas, 0.35)), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
       for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], tier === 'phone' ? NEVER : ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, D.plain * 2], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), [D.plain * 2, 1e9], NEVER); this.put(l.mosque.thin(1.7).mesh(mat), NEVER, ALWAYS); this.points();
