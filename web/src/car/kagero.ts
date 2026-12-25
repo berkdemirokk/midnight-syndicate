@@ -119,11 +119,11 @@ function extras({ put, plate, tube, blob, proj, mid }: Kit): void {
   put('chrome', tube(frame, 0.009, true), false);
   put('gloss', plate(ex, 'front', 4.44, 0.015, 0), false);
 
-  // Rear wing: aerofoil blade, end plates, swan supports
-  const foil: P2[] = [[4.02, 1.185], [4.06, 1.215], [4.16, 1.232], [4.28, 1.25], [4.4, 1.283], [4.4, 1.277], [4.28, 1.232], [4.16, 1.205], [4.06, 1.185]];
-  put('gloss', plate(foil, 'side', -0.8, 1.6, 0.002), false);
-  put('gloss', plate([S(1640, 122), S(1712, 72), S(1846, 46), S(1812, 112), S(1650, 126)], 'side', 0.8, 0.012));
-  put('gloss', plate([S(1688, 112), S(1762, 104), S(1744, 208), S(1650, 192)], 'side', 0.38, 0.014));
+  // Rear wing: aerofoil blade, rounded end plates round its tips, swan supports that rise from inside the deck to inside the blade
+  const foil: P2[] = [[4.04, 1.2], [4.055, 1.222], [4.12, 1.24], [4.22, 1.25], [4.32, 1.263], [4.415, 1.29], [4.412, 1.276], [4.32, 1.235], [4.22, 1.212], [4.12, 1.194], [4.06, 1.19]];
+  put('gloss', plate(foil, 'side', -0.8, 1.6, 0.003), false);
+  put('gloss', plate([[4.015, 1.2], [4.03, 1.232], [4.14, 1.262], [4.41, 1.312], [4.44, 1.303], [4.438, 1.252], [4.39, 1.222], [4.1, 1.17], [4.035, 1.174]], 'side', 0.79, 0.022));
+  put('gloss', plate([[4.09, 0.94], [4.24, 0.93], [4.255, 1.08], [4.31, 1.235], [4.19, 1.225], [4.14, 1.1]], 'side', 0.37, 0.022));
 
   // Door mirrors
   put('gloss', blob([2.1, 1.02, 0.905], [0.085, 0.052, 0.105], 2.8)); put('paint', blob([2.09, 1.032, 0.905], [0.082, 0.045, 0.1], 2.8));

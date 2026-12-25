@@ -1,8 +1,21 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
 import { buyLook, LOOK_MAX, lookCost, newSave, plateText, readSave, RIM_COLORS, spec, STRIPE_COLORS, type LookKey } from '../src/career';
 import { compare } from '../src/garage/compare';
+import { noWing } from '../src/car/look';
+import { parseModel } from '../src/car/model';
+
+test('taking a factory wing off removes the wing and nothing low on the tail', () => {
+  for (const id of ['kagero', 'aurelion', 'falke'] as const) {
+    const f = readFileSync(`public/cars/${id}_race.bin`), m = parseModel(new Uint8Array(f).buffer), g = m.body.get('gloss')!, o = noWing(id, m.body, g);
+    const P = g.getAttribute('position'), tri = (i: ArrayLike<number>) => Array.from({ length: i.length / 3 }, (_, t) => [i[t * 3], i[t * 3 + 1], i[t * 3 + 2]]), kept = new Set(tri(o.index!.array).map(String));
+    const gone = tri(g.index!.array).filter(t => !kept.has(String(t)));
+    assert.ok(gone.length > 100 && gone.length < 1500, `${id}: ${gone.length}`);
+    assert.ok(gone.every(t => t.every(i => P.getY(i) > 0.8 && P.getZ(i) > 1.3)), id);
+  }
+});
 
 test('looks never change how a car drives', () => {
   const s = newSave(); s.money = 1e9; const before = JSON.stringify(spec(s));
