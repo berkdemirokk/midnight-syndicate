@@ -1,6 +1,7 @@
 /** Shared parts of the city: track layout constants, seeded random, baked lamp light, and the mesh builder every static object goes through. */
 import * as THREE from 'three';
 import { ROAD, type Track } from '../sim';
+import { hr } from './hour';
 
 export const H = ROAD / 2, WALK = 5.5, KERB = 0.16;
 /** Sea lies left of the road for this part of the lap (metres). */
@@ -67,10 +68,12 @@ export class Bag {
   point(x: number, y: number, z: number): THREE.Vector3 { return new THREE.Vector3(x, y, z).applyMatrix4(this.m); }
   vert(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, k: Look): number {
     const P = this.v.set(x, y, z).applyMatrix4(this.m), N = this.nv.set(nx, ny, nz).transformDirection(this.m), e = this.l;
-    if (k.glow) e[0] = e[1] = e[2] = k.glow; else if (k.leaf) { this.lay.light(P.x, P.y, P.z, -N.x, -N.y, -N.z, this.s, this.d, e); const [a, f, g] = e; this.lay.light(P.x, P.y, P.z, N.x, N.y, N.z, this.s, this.d, e); e[0] = e[0] * 0.9 + a * 0.55; e[1] = e[1] * 0.95 + f * 0.6; e[2] = e[2] * 0.8 + g * 0.3; } else if (k.soft) { this.lay.light(P.x, P.y, P.z, N.x * 0.5, 0.4 + N.y * 0.5, N.z * 0.5, this.s, this.d, e); } else this.lay.light(P.x, P.y, P.z, N.x, N.y, N.z, this.s, this.d, e);
-    if (!k.glow) for (const x of this.extra) { const dx = x.p.x - P.x, dy = x.p.y - P.y, dz = x.p.z - P.z, q = dx * dx + dy * dy + dz * dz, w = (x.i * Math.max(0, ((dx * N.x + dy * N.y + dz * N.z) / Math.sqrt(q + 0.01)) * 0.8 + 0.2)) / (q + 0.7); for (let j = 0; j < 3; j++) e[j] += w * x.c[j]; }
+    // By day and at sunset the vertex keeps its plain colour (the shader lights it); what still burns is stored 8 brighter
+    const burns = hr.sun && hr.lamp > 0 && (k.glow ?? 0) >= 0.6;
+    if (hr.sun) e[0] = e[1] = e[2] = burns ? Math.min(k.glow!, 3) * hr.lamp : 1; else if (k.glow) e[0] = e[1] = e[2] = k.glow; else if (k.leaf) { this.lay.light(P.x, P.y, P.z, -N.x, -N.y, -N.z, this.s, this.d, e); const [a, f, g] = e; this.lay.light(P.x, P.y, P.z, N.x, N.y, N.z, this.s, this.d, e); e[0] = e[0] * 0.9 + a * 0.55; e[1] = e[1] * 0.95 + f * 0.6; e[2] = e[2] * 0.8 + g * 0.3; } else if (k.soft) { this.lay.light(P.x, P.y, P.z, N.x * 0.5, 0.4 + N.y * 0.5, N.z * 0.5, this.s, this.d, e); } else this.lay.light(P.x, P.y, P.z, N.x, N.y, N.z, this.s, this.d, e);
+    if (!k.glow && !hr.sun) for (const x of this.extra) { const dx = x.p.x - P.x, dy = x.p.y - P.y, dz = x.p.z - P.z, q = dx * dx + dy * dy + dz * dz, w = (x.i * Math.max(0, ((dx * N.x + dy * N.y + dz * N.z) / Math.sqrt(q + 0.01)) * 0.8 + 0.2)) / (q + 0.7); for (let j = 0; j < 3; j++) e[j] += w * x.c[j]; }
     const c = k.cell ?? WHITE, r = k.c[0] * e[0], g = k.c[1] * e[1], b = k.c[2] * e[2], m = Math.max(r, g, b, 1e-5);
-    this.p.push(P.x, P.y, P.z); this.n.push(N.x, N.y, N.z, k.gloss ?? 0); this.c.push(r / m, g / m, b / m, Math.sqrt(Math.min(1, m / 16))); this.t.push(c[0] + (c[2] - c[0]) * u, c[1] + (c[3] - c[1]) * v); this.w.push((k.sway ?? 0) * (k.hang === 'u' ? u : k.hang === 'v' ? 1 - v : 1)); return this.p.length / 3 - 1;
+    this.p.push(P.x, P.y, P.z); this.n.push(N.x, N.y, N.z, k.gloss ?? 0); this.c.push(r / m, g / m, b / m, Math.sqrt(Math.min(1, (burns ? 8 + Math.min(m, 7.9) : hr.sun ? Math.min(m, 7.8) : m) / 16))); this.t.push(c[0] + (c[2] - c[0]) * u, c[1] + (c[3] - c[1]) * v); this.w.push((k.sway ?? 0) * (k.hang === 'u' ? u : k.hang === 'v' ? 1 - v : 1)); return this.p.length / 3 - 1;
   }
   /** Corners anticlockwise from bottom left as seen from outside; normal from the corners unless given. */
   quad(a: RGB, b: RGB, c: RGB, d: RGB, k: Look, uv: readonly [number, number, number, number] = [0, 0, 1, 1], n?: readonly RGB[]): void {

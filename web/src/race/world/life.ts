@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { tier } from '../../ctx';
 import { H, SEA_TO, WALK, seeded, type Layout, type Rnd } from './kit';
 import { People, crowd, type Clip, type Crowd, CLIPS } from './people';
-import { HAZE, inMirror, noise, time } from './shader';
+import { HAZE, NIGHT_HAZE, inMirror, noise, time } from './shader';
+import { hr, sunAt, vec } from './hour';
 
 export type Pose = 'walk' | 'stand' | 'sit';
 export interface Spot { s: number; d: number; rot: number; pose: Pose; seed: number; look?: number; y?: number; }
@@ -55,9 +56,15 @@ const cast = (lay: Layout, spots: Spot[], wisps: Wisp[]): { actors: Actor[]; car
 };
 
 /** Soft shadow under the feet. */
-const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4,
-  vertexShader: `attribute vec4 iP; varying vec2 vU; void main(){ vU=position.xz; gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+position*.85+vec3(0.,.006,0.),1.); }`,
-  fragmentShader: `varying vec2 vU; void main(){ float r=length(vU)*2.; gl_FragColor=vec4(0.,0.,0.,.72*pow(max(0.,1.-r),1.3)); }` });
+const shadowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide,
+  ...(hr.sun ? sunShadow() : {   vertexShader: `attribute vec4 iP; varying vec2 vU; void main(){ vU=position.xz; gl_Position=projectionMatrix*viewMatrix*vec4(iP.xyz+position*.85+vec3(0.,.006,0.),1.); }`,
+  fragmentShader: `varying vec2 vU; void main(){ float r=length(vU)*2.; gl_FragColor=vec4(0.,0.,0.,.72*pow(max(0.,1.-r),1.3)); }` }) });
+/** In the sun a person throws a long shape away from it (iP.w: 1 in the sun, 0 in a house's shade); the dark under the feet stays in both. */
+const sunShadow = (): { vertexShader: string; fragmentShader: string } => {
+  const [x, y, z] = hr.dir, flat = Math.hypot(x, z), len = Math.min(8, (1.65 * flat) / y);
+  return { vertexShader: `attribute vec4 iP; varying vec3 vU; void main(){ vec2 a=vec2(${(-x / flat).toFixed(4)},${(-z / flat).toFixed(4)}),b=vec2(-a.y,a.x); float l=mix(-.45,${(len + 0.3).toFixed(2)},position.x+.5); vec2 p=a*l+b*position.z*.8; vU=vec3(l,position.z*.8,iP.w); gl_Position=projectionMatrix*viewMatrix*vec4(iP.x+p.x,iP.y+.008,iP.z+p.y,1.); }`,
+    fragmentShader: `varying vec3 vU; void main(){ float foot=max(0.,1.-length(vU.xy)*2.4); float t=clamp(vU.x/${len.toFixed(2)},0.,1.); float shade=(1.-smoothstep(.10,.30,length(vec2(vU.x-t*${len.toFixed(2)},vU.y))))*(1.-t*.55)*vU.z; gl_FragColor=vec4(.01,.012,.03,max(foot*.55,shade*.5)); }` };
+};
 const airMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({ uniforms: { nz: { value: noise }, uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   vertexShader: `attribute vec4 iP,iA; varying vec2 vU; varying vec3 vK; void main(){ vec3 f=cameraPosition-iP.xyz; float d=length(f.xz); vec2 r=vec2(f.z,-f.x)/max(d,.01); vU=vec2(position.x*2.,position.y); vK=vec3(iP.w,iA.z,iA.w*smoothstep(3.,9.,d)*exp(-d*.012)); vec3 w=iP.xyz+vec3(r.x*position.x*iA.x,position.y*iA.y,r.y*position.x*iA.x); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
   fragmentShader: `uniform sampler2D nz; uniform float uT; varying vec2 vU; varying vec3 vK;
@@ -73,7 +80,10 @@ export class Life {
   private readonly people = new People(noise); private readonly actors: Actor[]; private readonly carts: Spot[]; private readonly l = [0, 0, 0]; private readonly fwd = new THREE.Vector3();
   constructor(private readonly lay: Layout, spots: Spot[], private readonly wisps: Wisp[], private readonly near: (s: number) => boolean) {
     ({ actors: this.actors, carts: this.carts } = cast(lay, spots, wisps));
-    const [hi, lo] = this.people.material; this.fine = crowd(hi, CAP.fine); this.plain = crowd(lo, CAP.plain); this.mirrored = crowd(lo, CAP.fine, this.fine);
+    const [hi, lo] = this.people.material;
+    // People shaders belong to people.ts: give them this hour's air, and the sun's colour where the lamp's was
+    if (hr.sun) for (const m of [hi, lo]) { m.fragmentShader = m.fragmentShader.replace(NIGHT_HAZE, HAZE); m.vertexShader = m.vertexShader.replace(/vec3\(1\.,\.6,\.29\)|vec3\(1\.,\.66,\.36\)/g, vec(hr.col.map(v => v / hr.col[0]) as [number, number, number])); }
+    this.fine = crowd(hi, CAP.fine); this.plain = crowd(lo, CAP.plain); this.mirrored = crowd(lo, CAP.fine, this.fine);
     // the nearest few are drawn again, coarser, in the wet road's mirror image and nowhere else
     this.mirrored.m.userData.mirror = true; this.mirrored.m.onBeforeRender = () => { this.mirrored.g.instanceCount = inMirror.value ? Math.min(CAP.mirror, this.fine.g.instanceCount) : 0; };
     const floor = new THREE.InstancedBufferGeometry(); floor.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5], 3)); floor.setIndex([0, 1, 2, 0, 2, 3]); this.shade = pool(floor, shadowMaterial(), CAP.fine + CAP.plain, [['iP', 4]]); this.shade.m.renderOrder = 1;
@@ -101,12 +111,14 @@ export class Life {
       const { a } = o, [iP, iA, iL, iW, iT] = pools[k].a, j = n[k]++, y = 0.17 + a.y, l = this.l, size = a.size;
       const phase = a.v ? (t * a.v) / (meta!.stride[a.fig] * size) + a.seed : t / meta!.clips[a.clip][2] + a.seed;
       iP.setXYZW(j, o.x, y, o.z, o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
-      if (a.clip !== 'sit' && a.clip !== 'sittalk') shade.setXYZW(floors++, o.x, y, o.z, 0);
+      const sun = hr.sun ? sunAt(o.x, 1.3, o.z) : 0;
+      if (a.clip !== 'sit' && a.clip !== 'sittalk') shade.setXYZW(floors++, o.x, y, o.z, sun);
+      if (hr.sun) { const e = hr.col[0] * sun * 0.9, [sx, sy, sz] = hr.dir; iL.setXYZ(j, hr.sky[0] * 0.85 + 0.04, hr.sky[1] * 0.85 + 0.03, hr.sky[2] * 0.85 + 0.03); iW.setXYZ(j, sx * e + 1e-3, sy * e, sz * e); continue; }
       L.light(o.x, 1.2, o.z, 0, 1, 0, o.s, o.d, l); iL.setXYZ(j, l[0] * 1.3 + 0.03, l[1] * 1.35 + 0.03, l[2] * 1.5 + 0.04); const w = (nx: number, nz: number): number => { L.light(o.x, 1.2, o.z, nx, 0, nz, o.s, o.d, l); return l[0]; }, wx = w(1, 0) - w(-1, 0), wz = w(0, 1) - w(0, -1); iW.setXYZ(j, wx, Math.hypot(wx, wz) * 0.6 + 0.02, wz);
     }
     pools.forEach((p, k) => { p.g.instanceCount = n[k]; p.m.visible = n[k] > 0; for (const a of p.a) a.needsUpdate = true; });
     this.mirrored.m.visible = n[0] > 0; this.shade.g.instanceCount = floors; this.shade.m.visible = floors > 0; shade.needsUpdate = true;
-    const near = this.wisps.map(w => ({ w, d: w.p.distanceTo(c), a: (w.p.x - c.x) * f.x + (w.p.z - c.z) * f.z })).filter(q => q.a > -4 && q.d < CAP.airTo).sort((a, b) => a.d - b.d).slice(0, CAP.air), [aP, aA] = this.air.a;
+    const near = this.wisps.filter(w => hr.lamp > 0.8 || w.kind === 'steam').map(w => ({ w, d: w.p.distanceTo(c), a: (w.p.x - c.x) * f.x + (w.p.z - c.z) * f.z })).filter(q => q.a > -4 && q.d < CAP.airTo).sort((a, b) => a.d - b.d).slice(0, CAP.air), [aP, aA] = this.air.a;
     near.forEach(({ w }, i) => { const cone = w.kind === 'cone'; aP.setXYZW(i, w.p.x, w.p.y, w.p.z, cone ? 0 : 1); aA.setXYZW(i, cone ? 6.4 : 0.9, cone ? 5.1 : 1.9, (w.p.x * 0.37 + w.p.z * 0.71) % 1, cone ? 0.115 : 0.55); }); this.air.g.instanceCount = near.length; this.air.m.visible = near.length > 0; aP.needsUpdate = aA.needsUpdate = true;
     this.gulls.visible = c.x < 60;
     if (meta) (window as unknown as { __people: number[] }).__people = n; // review tools wait for the bake and count who is drawn

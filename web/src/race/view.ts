@@ -9,10 +9,12 @@ import { Fx, fxCar, type FxCar } from './fx';
 import type { CarSim, Near, Race } from './sim';
 import type { Time } from './place';
 import { Mirror, World } from './world';
+import { raceEnv, sunShadow } from '../env';
+import { hr, sunAt } from './world/hour';
 
 export interface Entrant { id: CarId; paint: string; } // same order as Race.cars, the player last
 type Spring = { x: number; v: number };
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow> };
 const spring = (): Spring => ({ x: 0, v: 0 });
 /** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
 const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
@@ -22,22 +24,25 @@ const smooth = (t: number): number => { const k = clamp(t, 0, 1); return k * k *
 const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 /** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
 const LIMIT = 7.8;
-const makeNight = (): THREE.Texture => { const s = new THREE.Scene(); s.background = new THREE.Color(0x070a16); const add = (w: number, h: number, p: [number, number, number], c: number, k: number): void => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
-  for (let i = -4; i <= 4; i++) { add(1.5, 1.8, [10, 1.6, i * 3], 0xff9838, 3.2); add(1, 1.3, [10, 5, i * 3 + 1], 0xffa850, 1.1); add(0.5, 0.5, [-7, 5, i * 5], 0xffb060, 9); add(0.5, 0.5, [7, 7, i * 5 + 2], 0xffb060, 9); } add(30, 3, [-16, 1.2, 0], 0x25407a, 0.9); add(20, 9, [0, 14, 0], 0x1a2550, 0.8);
-  const f = new THREE.Mesh(new THREE.CircleGeometry(30, 24), new THREE.MeshBasicMaterial({ color: 0x0b0906 })); f.rotation.x = -Math.PI / 2; f.position.y = -1; s.add(f); const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, 0.02).texture; g.dispose(); return t; };
-
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env = makeNight(); private views: View[] = []; private list: FxCar[] = [];
+  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.Texture; private views: View[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
-  private readonly fx = new Fx(tier === 'phone');
+  private readonly fx: Fx;
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
   private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3(); private readonly near: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0;
-  private gridAt = 0; private introFor = 0; private orbit = 0;
-  constructor(race: Race, readonly time: Time) { this.world = new World(race.track); this.moon.position.set(-6, 5, -7); }
+  private gridAt = 0; private introFor = 0; private orbit = 0; private shade = 1;
+  constructor(race: Race, readonly time: Time) {
+    this.world = new World(race.track, time); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
+    if (!hr.sun) return;
+    // By day the moon is the sun and the lamps are out or only just lit. Intensities are pi times the street shaders' own light
+    const top = Math.max(...hr.col); this.moon.position.set(...hr.dir).multiplyScalar(10); this.moon.color.setRGB(...(hr.col.map(v => v / top) as [number, number, number])); this.moon.intensity = top * Math.PI;
+    this.hemi.color.setRGB(...hr.sky); this.hemi.groundColor.setRGB(...hr.ground); this.hemi.intensity = 0.9;
+    this.lampA.intensity = this.lampB.intensity = 24 * hr.lamp * 0.3;
+  }
   /** Frees the city's memory before another place or hour is built. */
   dispose(): void {
     this.world.group.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); for (const k of [m.material].flat()) { for (const u of [...Object.values(k), ...Object.values((k as THREE.ShaderMaterial).uniforms ?? {}).map(x => x.value)]) if (u instanceof THREE.Texture) u.dispose(); k.dispose(); } });
@@ -46,15 +51,16 @@ export class RaceView {
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
     const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
-    scene.clear(); scene.environment = this.env; scene.environmentIntensity = 1.5; scene.background = null; scene.fog = new THREE.FogExp2(0x0c0b14, 0.0021); r.toneMappingExposure = 1.15; bloom.strength = 0.42;
+    scene.clear(); scene.environment = this.env; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
+    for (const w of this.views) { w.cast?.mesh.geometry.dispose(); (w.cast?.mesh.material as THREE.Material | undefined)?.dispose(); }
     this.views = race.cars.map((sim, i) => {
-      const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }); root.add(near, far, shadow()); scene.add(root);
+      const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }), cast = hr.sun ? sunShadow() : undefined; root.add(near, far, cast?.mesh ?? shadow()); scene.add(root);
       // Lamps and jets sit where this model's own lamps and exhaust tips are
       const d = FLEET[id].dim, mid = (d.axleF + d.axleR) / 2, fx = fxCar(sim, (d.trackF + d.trackR) / 2, d.axleR - mid, fittings(models[i][0].body, d));
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
-      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false };
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast };
     });
     this.list = this.views.map(w => w.fx);
   }
@@ -77,12 +83,19 @@ export class RaceView {
       const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 14 * 14;
       w.root.visible = s === me || dx * this.fwd.x + dz * this.fwd.z > -5; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
     }
-    const b = this.views[this.views.length - 1].fx; this.burner.intensity = b.boost * 2.4 + b.pop * 5; this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
+    const b = this.views[this.views.length - 1].fx; this.burner.intensity = (b.boost * 2.4 + b.pop * 5) * (0.3 + 0.7 * hr.lamp);
+    if (hr.sun) this.sunlight(me, dt); this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
     // The two nearest lamps light the player's paint as they pass
     if (this.world.lamps.length) { const L = this.world.lamps; let a = 0, c = 0, da = 1e9, db = 1e9; for (let i = 0; i < L.length; i++) { const e = (L[i].x - me.x) ** 2 + (L[i].z - me.z) ** 2; if (e < da) { db = da; c = a; da = e; a = i; } else if (e < db) { db = e; c = i; } } this.lampA.position.copy(L[a]); this.lampB.position.copy(L[c]); }
     // Head-on, a full beam on the wet road whites out the frame: hold it low until the camera is round
-    this.head.intensity = this.introFor && R.clock < this.gridAt + this.introFor * 0.8 ? 1.5 : 11; this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
+    this.head.intensity = (this.introFor && R.clock < this.gridAt + this.introFor * 0.8 ? 1.5 : 11) * (hr.sun ? hr.lamp * 0.4 : 1); this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
     if (test) Object.assign(window, { __cam: { t: +t.toFixed(3), clock: +R.clock.toFixed(3), kmh: Math.round(v * 3.6), fov: +cam.fov.toFixed(2), back: +Math.hypot(cam.position.x - me.x, cam.position.z - me.z).toFixed(2), high: +cam.position.y.toFixed(3), side: +this.side.toFixed(3), boost: me.boosting, drift: +me.drift.toFixed(2), grid, fps30: true } });
+  }
+  /** Each car throws its shadow away from the sun, or none inside a house's; the sun on the paint follows the player's car into the shade. */
+  private sunlight(me: CarSim, dt: number): void {
+    const [x, y, z] = hr.dir, long = Math.min(4.2, 0.9 / y);
+    for (const w of this.views) { const s = w.sim, c = Math.cos(s.h), n = Math.sin(s.h), ox = -x * long, oz = -z * long; w.cast!.off.set(ox * c - oz * n, ox * n + oz * c); w.cast!.lit.value = sunAt(s.x, 0.5, s.z); }
+    this.shade += (sunAt(me.x, 1.1, me.z) - this.shade) * ease(6, dt); this.moon.intensity = Math.max(...hr.col) * Math.PI * (0.06 + 0.94 * this.shade); scene.environmentIntensity = 0.7 + 0.15 * this.shade;
   }
   /** Body on its springs, wheels, brake lamps. */
   private pose(R: Race, w: View, i: number, dt: number): void {

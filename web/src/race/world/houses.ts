@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { tier } from '../../ctx';
 import { BLADE, BLADE_GLOW, CONCRETE, MENU, PANE, SHUTTER, SIDE, SIGN, STRIPE, TILES } from './atlas';
 import { H, KERB, SEA_TO, WALK, hex, image, canvas, mul, seeded, type Bag, type Layout, type RGB } from './kit';
-import { HAZE, lampGLSL, noise, time } from './shader';
+import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
+import { hr } from './hour';
 
 const W = 7, GROUND = 4.7, V0 = GROUND / 14, DEPTH = 10.8;
 /** Per front: where the lower upper-floor ends (atlas v) and the bays to push out [u0, u1, v0, v1 (lower), v0, v1 (upper)]. */
@@ -47,13 +48,34 @@ export class Fronts {
   }
 }
 
+/** By day and at sunset: the delit photograph under the sun and its shadow, and dark panes that carry the sky (at sunset some rooms and the shops are already lit). */
+const sunFront = (): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
+  vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
+  void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;
+    // Same opening in the wall as at night: panes lie behind it, and at its side the stone reveal shows
+    vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*.0354; vec2 deep=vU-pr*mix(.26,.34,step(vF.w,.5)); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1);
+    float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
+    vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
+    vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
+    vec3 N=normalize(cross(dFdx(wP),dFdy(wP))); if(dot(N,E)<0.) N=-N;
+    float lit=sunLit(wP+N*.7);
+    vec3 c=a*(ambient(N)*(.72+.28*smoothstep(0.,2.5,y))*1.15+SUNC*max(dot(N,SUND),0.)*lit*(1.-rev*.75)*1.1);
+    float glass=smoothstep(.10,.34,n.r)*(1.-rev);
+    // A pane mirrors the sky over the roofs opposite, and their shaded fronts below that
+    vec3 R=reflect(-E,N); float fr=.06+.94*pow(1.-max(dot(N,E),0.),4.);
+    vec3 mir=mix(a*.3+GNDA*.25,skyBase(R),smoothstep(.02,.34,R.y+(z.g-.5)*.3));
+    vec3 pane=a*ambient(N)*.35+mir*(fr*.7+.14)*(.65+.7*r.z)+SUNC*pow(max(dot(R,SUND),0.),30.)*lit*.35;
+    pane+=n*${hr.lamp.toFixed(2)}*mix(1.3,.9*step(.55,r.x),up);
+    c=mix(c,pane,glass); if(v>.965) c*=.6;
+    gl_FragColor=vec4(haze(c,wP),1.); }`;
+
 /** Both photo rows in one picture, so a stretch of street is one draw. */
 const rows = async (names: string[], size: number): Promise<THREE.CanvasTexture> => { const im = await Promise.all(names.map(image)), t = new THREE.CanvasTexture(canvas(size, size, c => { c.imageSmoothingQuality = 'high'; im.forEach((x, i) => c.drawImage(x, 0, (i * size) / 2, size, size / 2)); })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
   const blank = new THREE.DataTexture(new Uint8Array([20, 18, 16, 255]), 1, 1); blank.needsUpdate = true;
-  const m = new THREE.ShaderMaterial({ uniforms: { day: { value: blank }, night: { value: blank }, nz: { value: noise }, uT: time }, side: THREE.DoubleSide,
+  const m = new THREE.ShaderMaterial({ uniforms: { day: { value: blank }, night: { value: blank }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide,
     vertexShader: `attribute vec4 f4; attribute vec2 ax; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; void main(){ vU=uv; vA=ax; vF=f4; vec4 w=modelMatrix*vec4(position,1.); wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `uniform sampler2D day,night; uniform float uT; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${lampGLSL(lay)}
+    fragmentShader: hr.sun ? sunFront() : `uniform sampler2D day,night; uniform float uT; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${lampGLSL(lay)}
       vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
       void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;
         // Panes lie behind the wall: follow the view line into the opening, and where it meets the side of the opening show stone

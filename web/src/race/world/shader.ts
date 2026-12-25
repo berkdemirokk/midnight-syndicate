@@ -1,6 +1,9 @@
 /** GLSL shared by every surface of the city: one sky, one haze, one set of street lamps, so nothing looks lit by another scene. */
 import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, type Layout } from './kit';
+import { hourOf, hr, shBox, shMap, vec } from './hour';
+import type { Time } from '../place';
+export { shBox, shMap };
 
 const f = (n: number): string => n.toFixed(4);
 /** Tileable value noise: R broad, G medium, B fine, A another broad field. One fetch replaces a loop of hashes. */
@@ -13,26 +16,58 @@ export const noise = ((): THREE.DataTexture => {
 })();
 export const time = { value: 0 }, inMirror = { value: 0 };
 
-export const HAZE = `
+export const NIGHT_HAZE = `
   uniform sampler2D nz;
   vec3 dusk(vec3 v){ float y=max(v.y,0.); return mix(vec3(.018,.026,.062),vec3(.0030,.0052,.0165),pow(y,.42))+vec3(.105,.050,.022)*exp(-y*8.); }
   vec3 skyBase(vec3 v){ return dusk(v)+vec3(.012,.016,.026)*pow(max(dot(v,vec3(-.565,.328,-.757)),0.),5.); }
   float hazeOf(float d){ return 1.-exp(-pow(d*.00175,1.2)); }
   vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.042,.022,.009)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
+/** Sky and haze of the hour. A live binding: materials read it when they are built, after setHour(). */
+export let HAZE = NIGHT_HAZE;
+const sunHaze = (): string => {
+  const S = hr.dir, flat = Math.hypot(S[0], S[2]), dusk = hr.time === 'sunset';
+  return `
+  uniform sampler2D nz;
+  const vec3 SUND=${vec(S)},SUNC=${vec(hr.col)},SKYA=${vec(hr.sky)},GNDA=${vec(hr.ground)};
+  vec3 dusk(vec3 v){ float y=max(v.y,0.),to=max(dot(v.xz/(length(v.xz)+1e-4),vec2(${(S[0] / flat).toFixed(4)},${(S[2] / flat).toFixed(4)})),0.);
+    ${dusk ? `vec3 c=mix(mix(vec3(.50,.22,.30),vec3(1.25,.46,.09),to*to),vec3(.42,.24,.36),smoothstep(.02,.20,y)); c=mix(c,vec3(.085,.11,.30),smoothstep(.13,.55,y)); return mix(c,vec3(.035,.055,.17),smoothstep(.5,1.,y));`
+      : `vec3 c=mix(vec3(.56,.68,.82),vec3(.24,.45,.80),smoothstep(0.,.22,y)); c=mix(c,vec3(.065,.19,.56),smoothstep(.18,.85,y)); return c+vec3(.14,.11,.06)*to*to*(1.-y);`} }
+  vec3 skyBase(vec3 v){ float m=max(dot(v,SUND),0.); return dusk(v)+${dusk ? 'vec3(1.,.45,.12)*(pow(m,6.)*.45+pow(m,90.)*.9)' : 'vec3(1.,.9,.7)*(pow(m,8.)*.12+pow(m,200.)*.6)'}; }
+  float hazeOf(float d){ return 1.-exp(-pow(d*${hr.hz.toFixed(5)},1.2)); }
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.92+SUNC*.05*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.93); }`;
+};
+export const setHour = (t: Time): void => { hourOf(t); HAZE = hr.sun ? sunHaze() : NIGHT_HAZE; };
+/** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
+export const sunGLSL = (): string => !hr.sun ? '' : `
+  uniform sampler2D shMap; uniform vec4 shBox;
+  float sunLit(vec3 p){ vec2 h=texture2D(shMap,(p.xz-shBox.xy)*shBox.zw).rg*32.,l=smoothstep(vec2(-.7),vec2(.15),p.y-h); float dapple=smoothstep(.40,.64,texture2D(nz,vec2(p.x+p.y*.6,p.z-p.y*.4)*.11).g); return l.x*mix(.3+.7*dapple,1.,l.y); }
+  vec3 ambient(vec3 n){ return mix(GNDA,SKYA,n.y*.5+.5); }`;
 /** Street lamps from track coordinates: x metres right of the centre line, y metres along the lap. */
 export const lampGLSL = (l: Layout): string => `
-  const vec3 LAMP=vec3(${LAMP_RGB.map(f).join()});
+  const vec3 LAMP=vec3(${LAMP_RGB.map(x => f(x * hr.lamp)).join()});
   float lampRow(float s,float o){ return mod(s-o+${f(l.sp / 2)},${f(l.sp)})-${f(l.sp / 2)}; }
   float lampGround(vec2 q){ float a=lampRow(q.y,6.),b=lampRow(q.y,${f(6 + l.sp / 2)}),h=${f(LAMP_Y)}; vec2 r=vec2(q.x+${f(LAMP_D)},q.x-${f(LAMP_D)});
     vec2 e=vec2(r.x*r.x+a*a,r.y*r.y+b*b)+h*h; vec2 k=h*${f(LAMP_I)}/(e*sqrt(e)); return k.x+k.y; }
   float lampWall(float s,float o,float y,float w){ float a=lampRow(s,o),h=y-${f(LAMP_Y)},e=w*w+a*a+h*h; return w*${f(LAMP_I)}/(e*sqrt(e)); }`;
 
+/** By day and at sunset the vertices hold the plain colour and the sun is worked out here. A colour 8 or more bright is something that burns (lit sign, lamp). */
+const sunVertex = `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE;
+  void main(){ vU=uv; float m=color.a*color.a*16.; vE=step(7.9,m); vC=color.rgb*(m-8.*vE); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
+const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE; ${HAZE} ${sunGLSL()}
+  void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 A=t.rgb*min(vC,vec3(.92)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); A*=mix(.66+.38*gr.g+.30*gr.r,1.,max(smoothstep(120.,300.,distance(cameraPosition,wP)),min(1.,vG*1.5)));
+    vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
+    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); float lit=sunLit(wP+N*.35),ndl=max(dot(N,SUND),0.); ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
+    vec3 c=A*(ambient(N)*(.62+.38*smoothstep(0.,2.2,wP.y))+SUNC*ndl*lit);
+    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); c+=(R.y>0.?skyBase(R):GNDA*.6)*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.5; }
+    c=mix(c,t.rgb*vC,vE);
+    gl_FragColor=vec4(haze(c,wP),a); }`;
+
 /** Everything whose light is baked into its vertices. `gloss` adds a night-street reflection for glass and car paint. */
 export const dressMaterial = (map: THREE.Texture): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map }, nz: { value: noise }, uT: time }, side: THREE.DoubleSide, alphaToCoverage: true,
-  vertexShader: `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG;
+  uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
+  vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG;
     void main(){ vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE}
+  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE}
     void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC; vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
       if(vG>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*vG; }
@@ -41,11 +76,11 @@ export const dressMaterial = (map: THREE.Texture): THREE.ShaderMaterial => new T
 
 /** Lamps, bulbs and distant lights in one draw. Never smaller than two pixels: a far light gets dimmer instead of flickering. */
 export const glowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { nz: { value: noise }, uP: { value: 540 }, uT: time, inMirror }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { nz: { value: noise }, uP: { value: 540 }, uT: time, inMirror }, visible: hr.lamp > 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `attribute vec3 color; attribute float size; attribute vec4 mv; attribute vec2 fx; uniform float uP,uT; varying vec3 vC;
     // mv: path and speed (above 0 runs along it again and again, below 0 goes there and back). fx: blink period (below 0: a tired lamp that flickers now and then) and phase
     void main(){ vec3 o=position; float b=1.; if(mv.w>0.){ float f=fract(uT*mv.w+fx.y); o+=mv.xyz*f; b=smoothstep(0.,.02,f)*smoothstep(1.,.98,f); } else if(mv.w<0.) o+=mv.xyz*sin(-uT*mv.w);
       if(fx.x>0.) b*=smoothstep(.0,.03,fract(uT/fx.x+fx.y))*smoothstep(.22,.16,fract(uT/fx.x+fx.y)); else if(fx.x<0.) b*=1.-.8*step(.86,sin(uT*.8+fx.y*40.))*step(.5,fract(sin(floor(uT*15.))*437.));
-      vec4 p=viewMatrix*modelMatrix*vec4(o,1.); gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=color*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
+      vec4 p=viewMatrix*modelMatrix*vec4(o,1.); b*=${hr.lamp.toFixed(2)}; gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=color*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
   fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float k=1.-r; gl_FragColor=vec4(vC*(k*k*k*.55+smoothstep(.22,.05,r)*.9),1.); }`,
 });
