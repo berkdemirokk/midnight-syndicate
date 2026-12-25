@@ -103,11 +103,14 @@ const chase = (race: Race, c: CarSim): void => {
 const spot = new Vector3();
 /** A rival's name over their car when close. */
 const tags = (race: Race, c: CarSim): void => {
+  let lastX = -1e4, lastY = -1e4;
   const box = el('#tags'), w = innerWidth, h = innerHeight, at = el('#race').getBoundingClientRect();
   for (let i = 0; i < 3; i++) {
     const e = box.children[i] as HTMLElement, o = i < race.rivals.length ? race.rivals[i].car : undefined;
     let show = !!o && !o.out && race.phase === 'race' && Math.hypot(o.x - c.x, o.z - c.z) < 32;
     if (show) { spot.set(o!.x, 1.75, o!.z).project(cam); show = spot.z < 1 && Math.abs(spot.x) < 0.9 && Math.abs(spot.y) < 0.8; }
+    // two names on one spot read as neither
+    if (show) { const x = (spot.x / 2) * w, y = (spot.y / 2) * h; show = Math.abs(x - lastX) > 70 || Math.abs(y - lastY) > 18; if (show) { lastX = x; lastY = y; } }
     const d = show ? 'block' : 'none'; if (e.style.display !== d) e.style.display = d; if (!show) continue;
     const name = race.names[i] ?? ''; if (e.textContent !== name) e.textContent = name;
     e.style.transform = `translate(${Math.round((spot.x / 2 + 0.5) * w - at.left)}px,${Math.round((0.5 - spot.y / 2) * h - at.top)}px) translate(-50%,-100%)`;
