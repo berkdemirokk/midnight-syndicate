@@ -38,18 +38,9 @@ Copied from this repository (`assets_src/third_party/`) and baked by `tools/peop
 
 | file | sha256 (first 12) |
 |---|---|
-| people/people.bin | 2df46c9bab75 |
-| people/people.json | a99a29a950ca |
+| people/people.bin | 9280c7aecbc0 |
+| people/people.json | 11a252dc209c |
 | people/people.webp | ed1af47dafbc |
 
-## Parked cars
-Built from this repository (`game/assets/vehicles/traffic_*`, lod1 and lod2) by `tools/traffic_bake.mjs`, CC BY 4.0, by vinish.dev, https://vinish.dev/free-3d-models/; simplified, and recoloured at run time.
-- `models/traffic_cab.glb`: "Yellow City Cab"
-- `models/traffic_van.glb`: "City Van"
-- `models/traffic_panel_van.glb`: "Panel Van"
-
-| file | sha256 (first 12) |
-|---|---|
-| models/traffic_cab.glb | a8980bdb812c |
-| models/traffic_van.glb | 183046301bcd |
-| models/traffic_panel_van.glb | 582826e201da |
+## Street vehicles
+The taxi, delivery van, minibus and hatchback are our own bodies, built in code (`src/race/world/vehicle.ts`).
