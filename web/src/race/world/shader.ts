@@ -105,11 +105,11 @@ export const bridgeMaterial = (): THREE.ShaderMaterial => bridgeMat && bridgeHaz
       ${hr.sun ? `vec3 A=k<.5?vec3(.42,.43,.45):k<1.5?vec3(.10,.105,.115):vec3(.27,.25,.22); A*=1.-.3*plates; vec3 c=A*(ambient(N)+SUNC*max(dot(N,SUND),0.));
       gl_FragColor=vec4(haze(c,wP),1.); }` : `vec3 col=hue(ph,uT), c=vec3(.006,.009,.020)*(.7+.6*max(N.y,0.));
       if(k<.5){ // pools of light: from the foot, and upwards from the floods on each beam
-        float lit=.95*exp(-max(y-3.5,0.)/42.)+.13; for(int i=0;i<3;i++){ float b=i==0?58.:i==1?115.5:161.5, h=y-b; lit+=step(0.,h)*.42*exp(-h/15.)*smoothstep(0.,2.,h); }
-        lit+=.30*exp(-abs(y-53.5)/5.)+.26*exp(-abs(y-112.7)/3.5)+.34*exp(-abs(y-157.7)/5.);
-        float face=N.y<-.5?.8:N.y>.5?.08:.28+.72*broad*broad;
-        c+=(col*.82+vec3(.05,.035,.06)*exp(-max(y-3.5,0.)/20.))*lit*face*(1.-.45*plates)*(.9+.2*texture2D(nz,vec2(u*.05+wP.x*.003,y*.013)).g); c+=col*edge*lit*.45; }
-      else if(k<1.5){ c+=col*(N.y<-.3?.035+.05*smoothstep(.5,0.,abs(fract(x/17.9)-.5)):.10*(1.-max(N.y,0.))); c*=1.-.25*seam(x,21.5); }
+        float lit=.62*exp(-max(y-3.5,0.)/36.)+.055; for(int i=0;i<3;i++){ float b=i==0?58.:i==1?115.5:161.5, h=y-b; lit+=step(0.,h)*.34*exp(-h/11.)*smoothstep(0.,2.,h); }
+        lit+=.20*exp(-abs(y-53.5)/5.)+.18*exp(-abs(y-112.7)/3.5)+.24*exp(-abs(y-157.7)/5.);
+        float face=N.y<-.5?.7:N.y>.5?.06:.14+.86*broad*broad*broad;
+        c+=(col*.82+vec3(.05,.035,.06)*exp(-max(y-3.5,0.)/20.))*lit*face*(1.-.45*plates)*(.9+.2*texture2D(nz,vec2(u*.05+wP.x*.003,y*.013)).g); c+=col*edge*lit*.35; }
+      else if(k<1.5){ c+=col*(N.y<-.3?.008+.014*smoothstep(.5,0.,abs(fract(x/17.9)-.5)):.055*(1.-max(N.y,0.))); c*=1.-.25*seam(x,21.5); }
       else c+=(vec3(.085,.062,.048)*exp(-max(y,0.)/9.)+col*.07*exp(-max(y,0.)/22.))*(.5+.5*broad)*(.75+.5*texture2D(nz,vec2(wP.x+wP.z,y)*.02).g);
       float d=distance(cameraPosition,wP); gl_FragColor=vec4(mix(c,dusk(-V)*.8+vec3(.015,.018,.032),hazeOf(d)*${hr.rain ? '.5' : '.34'}),1.); }`}`,
 })));
