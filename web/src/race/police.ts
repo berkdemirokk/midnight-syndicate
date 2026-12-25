@@ -5,15 +5,17 @@ import { CarSim, type Spec, type Track } from './sim';
 /** Seconds of one round, and how many of them they spend on your bumper. */
 const PRESS = [18, 12] as const;
 /** Where each car wants to be, metres along from and across from the one it hunts: one on a rear corner, one alongside where you can see it, one to get in front. */
-const ROLES = [[3.5, -4], [5, 4], [12, 0]] as const;
+const ROLES = [[1, -3.7], [4.5, 3.7], [13, 0]] as const;
 /** Centre to centre across the road while alongside: two metres of air between the flanks, so none fills the picture. */
-const CLEAR = 4;
+const CLEAR = 3.7;
+/** How hard they run when behind: engine, grip and the share of the road's safe speed they dare. This is what lets them draw level. */
+const HOT = { engine: 1.22, top: 1.1, grip: 1.12, pace: 1.14 };
 /** When the roadblocks of the harder chases go up, seconds, and how far ahead of you. */
 const BLOCKS = [24, 52], AHEAD = 230;
 /** Hands off this long, seconds, and they have you, as long as they can see you: no driver, no getaway. */
 const LET_GO = 4, SIGHT = 120;
-/** Two cars are easier to shake than three. */
-const PAIR = 0.75;
+/** Two cars are easier to shake than three; three that now draw level press a little less each. */
+const PAIR = 0.75, TRIO = 0.82;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
@@ -25,9 +27,9 @@ export class Police {
   readonly block: CarSim[] = []; gap = 1; blocks = 0; blockAt = 0; private readonly due: number[];
   constructor(track: Track, spec: Spec, count: number) {
     // Much the same car as yours, a touch quicker: nitro and the corners are how you get away
-    const own: Spec = { ...spec, engine: spec.engine * 1.05, top: spec.top * 1.02, mass: 1800 };
+    const own: Spec = { ...spec, engine: spec.engine * HOT.engine, top: spec.top * HOT.top, grip: spec.grip * HOT.grip, mass: 1800 };
     this.due = count >= 3 ? [...BLOCKS] : [];
-    for (let i = 0; i < count; i++) { const c = new CarSim(own); c.place(track, -40 - 16 * i, i % 2 ? 2.8 : -2.8); c.lap = -1; this.cars.push(c); }
+    for (let i = 0; i < count; i++) { const c = new CarSim(own); c.place(track, -24 - 13 * i, i % 2 ? 2.8 : -2.8); c.lap = -1; this.cars.push(c); }
   }
   step(dt: number, t: Track, me: CarSim, traffic: Vehicle[], clock: number): void {
     const L = t.length; let near = 0, nearest = 1e9;
@@ -48,13 +50,13 @@ export class Police {
       for (const o of traffic) { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; if (g > -4 && g < 12 + (v - o.dir * o.v) * 1.2 && Math.abs(o.d - d) < 2.6) d = o.d - Math.sign(o.d) * 2.9; }
       for (const o of this.block) { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; if (g > -4 && g < 60) d = this.gap * 5; }
       const p = t.at(c.s + look, clamp(d, -5.6, 5.6)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
-      const want = Math.min(t.v[Math.floor((c.s + v * 0.3) / t.step) % t.n] * (c.spec.wet ? 1 : 1.04), Math.max(me.speed < 8 ? 0 : 14, me.speed + clamp((gap + along) * 0.7, -12, 13)), me.speed < 8 ? Math.max(0, (gap - 4) * 1.5) : 99);
+      const want = Math.min(t.v[Math.floor((c.s + v * 0.3) / t.step) % t.n] * (c.spec.wet ? 1.05 : HOT.pace), Math.max(me.speed < 8 ? 0 : 14, me.speed + clamp((gap + along) * 0.7, -12, 13)), me.speed < 8 ? Math.max(0, (gap - 4) * 1.5) : 99);
       c.step(dt, t, { steer: clamp(-wrap(Math.atan2(-(p.x - c.x), -(p.z - c.z)) - going) * 3.2, -0.93, 0.93), throttle: v < want ? 1 : 0, brake: v > want + 3 ? Math.min(1, (v - want) / 8) : 0, nitro: false });
       if (c.spin > 0) return;
       const far = Math.hypot(c.x - me.x, c.z - me.z); nearest = Math.min(nearest, far); if (far < 9) near++;
     });
     // Stopped with them on you fills it fast, being boxed in fills it, a clear road empties it; a car nobody is driving fills it near or not
-    const hunt = this.cars.length < 3 ? PAIR : 1, fill = me.speed < 12 && nearest < 24 ? 0.14 : near >= 2 ? 0.015 * near * hunt : near ? 0.01 * hunt : nearest > 14 ? -0.055 : -0.02;
+    const hunt = this.cars.length < 3 ? PAIR : TRIO, fill = me.speed < 12 && nearest < 24 ? 0.14 : near >= 2 ? 0.015 * near * hunt : near ? 0.01 * hunt : nearest > 14 ? -0.055 : -0.02;
     this.meter = clamp(this.meter + dt * (me.untouched > LET_GO && nearest < SIGHT ? Math.max(0.07, fill) : fill), 0, 1);
     this.peak = Math.max(this.peak, this.meter);
   }

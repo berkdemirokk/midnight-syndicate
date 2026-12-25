@@ -46,7 +46,7 @@ export class RaceView {
   moment = 0; private shown = false;
   /** Where the bonnet camera sits, in body space: just above the metal, so nothing of the inside is in view. */
   private readonly hood = new THREE.Vector3(); private readonly box = new THREE.Box3(); private readonly at = new THREE.Vector3();
-  private ids: CarId[] = []; private gridAt = 0; private introFor = 0; private skip = 0; private lean = 0; private push = 0;
+  private chased = false; private ids: CarId[] = []; private gridAt = 0; private introFor = 0; private skip = 0; private lean = 0; private push = 0;
   /** A tap during the run along the grid cuts to the driver's seat; the countdown is the simulation's and goes on. */
   private readonly tap = (): void => { if (this.introFor) this.skip ||= 1e-3; }; private orbit = 0; private shade = 1;
   constructor(race: Race, readonly time: Time, readonly rain = false) {
@@ -108,7 +108,7 @@ export class RaceView {
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void {
     const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
-    this.gridAt = race.clock; this.skip = 0; this.introFor = race.clock < -2.5 && !this.calm ? Math.min(3.2, -race.clock - 0.4) : 0; // over before the lights go out
+    this.gridAt = race.clock; this.skip = 0; this.chased = !!race.police; this.introFor = race.clock < -2.5 && !this.calm ? Math.min(3.2, -race.clock - 0.4) : 0; // over before the lights go out
     for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
     this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt));
   }
@@ -219,6 +219,8 @@ export class RaceView {
       const e = smooth(u / 0.6), at = lead + 11.5 - 2.5 * e, out = (1.8 - 1.2 * e) * (me.d > 0 ? 1 : -1); // drifting to the middle of the road
       px = me.x + fx * at + fz * out; pz = me.z + fz * at - fx * out; py = 1.45 - 0.55 * e;
       ax = me.x + fx * (lead - 8); az = me.z + fz * (lead - 8); ay = 0.6; fov = tall ? 62 : 50;
+      // a chase opens looking back over your own car at the lights coming up behind it
+      if (this.chased) { const k = 8 - 1.5 * e; px = me.x + fx * k + fz * out * 0.5; pz = me.z + fz * k - fx * out * 0.5; py = 2.1; ax = me.x - fx * 24; az = me.z - fz * 24; ay = 0.5; fov = tall ? 56 : 36; }
     } else if (u < 1) {
       const w = smooth((u - 0.6) / 0.4), far = 2.6 * (1 - w);
       px += yx * far; pz += yz * far; py = mix_(0.75, py, w); ay = mix_(0.7, ay, w);
