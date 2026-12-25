@@ -25,7 +25,12 @@ export const tuned = (spec: Spec, t: Tune): Spec => ({
 export const rating = (s: Spec): number => Math.round(18 * s.engine + 1.6 * s.top + 13 * s.grip + 4 * (s.brake ?? 14));
 export const partPrice = (car: CarId, level: number): number => Math.round((2_500 + Math.max(PRICE[car], 40_000) * 0.045) * (level + 1) / 100) * 100;
 
+/** circuit: first over the line. knockout: the last car of each lap is out. duel: one strong rival. time: alone against three target times. drift: points for sliding against three target scores. */
+export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift';
+/** How a car is dressed. Never changes how it drives. Missing: as it left the factory. */
+export interface Look { rim?: number; rimColor?: string; wing?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; }
 export interface RaceEvent {
+  mode: Mode;
   id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time;
   /** Rivals: how well they drive, quickest first, and how strong their cars are (1 = a stock starter). */
   skills: [number, number, number]; power: number;
@@ -50,7 +55,7 @@ const WHEN: Time[][] = [
 ];
 export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
   const n = c * 5 + i, boss = i === 4, best = 0.875 + n * 0.0028 + (boss ? 0.005 : 0), win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
-  return { id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, place: WHERE[c][i], time: WHEN[c][i], skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
+  return { mode: 'circuit', id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, place: WHERE[c][i], time: WHEN[c][i], skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: n, clean: 2 } satisfies RaceEvent;
 }));
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
@@ -59,7 +64,7 @@ export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
   return { ...s, engine: mix(s.engine, base.engine), top: mix(s.top, base.top), grip: mix(s.grip, base.grip), brake: mix(s.brake ?? 14, base.brake ?? 14) };
 };
 
-export interface Owned { tune: Tune; paint: string; }
+export interface Owned { tune: Tune; paint: string; look?: Look; }
 export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
 export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {} });
