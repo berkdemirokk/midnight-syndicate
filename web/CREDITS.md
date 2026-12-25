@@ -43,13 +43,13 @@ Copied from this repository (`assets_src/third_party/`) and baked by `tools/peop
 | people/people.webp | ed1af47dafbc |
 
 ## Parked cars
-Copied from this repository (`game/assets/vehicles/traffic_*`, lod2), CC BY 4.0, by vinish.dev, https://vinish.dev/free-3d-models/; thinned and recoloured at run time.
+Built from this repository (`game/assets/vehicles/traffic_*`, lod1 and lod2) by `tools/traffic_bake.mjs`, CC BY 4.0, by vinish.dev, https://vinish.dev/free-3d-models/; simplified, and recoloured at run time.
 - `models/traffic_cab.glb`: "Yellow City Cab"
 - `models/traffic_van.glb`: "City Van"
 - `models/traffic_panel_van.glb`: "Panel Van"
 
 | file | sha256 (first 12) |
 |---|---|
-| models/traffic_cab.glb | 1a8fc076c077 |
-| models/traffic_van.glb | 346e4e684ce2 |
-| models/traffic_panel_van.glb | 8c1d42b15c53 |
+| models/traffic_cab.glb | a8980bdb812c |
+| models/traffic_van.glb | 183046301bcd |
+| models/traffic_panel_van.glb | 582826e201da |

@@ -56,12 +56,12 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
   const ld = new GLTFLoader(), models: Model[] = await Promise.all(['cab', 'van', 'panel_van'].map(async f => {
     const root = (await ld.loadAsync(`models/traffic_${f}.glb`)).scene, meshes: THREE.Mesh[] = [], wheels: THREE.Vector3[] = []; root.updateMatrixWorld(true);
     root.traverse(o => { const m = o as THREE.Mesh; if (/^wheel_/.test(o.name)) wheels.push(o.position.clone()); if (m.isMesh && !/^(col_|brake_|interior|exhaust|wheel_)/.test(o.name)) meshes.push(m); });
-    return { lod: [meshes.map(m => tidy(m, 1)), meshes.map(m => (hr.sun ? tidy(m, 0.2) : thin(m, FAR)))], wheels };
+    return { lod: [meshes.map(m => tidy(m, 1)), meshes.map(m => (hr.sun && !/Trim/.test((m.material as THREE.Material).name) ? tidy(m, 0.2) : thin(m, FAR)))] /* far off, torn trim does not show */, wheels };
   }));
   const bake = (b: Bag, m: Model, lod: number, paint: RGB): void => {
     for (const part of m.lod[lod]) {
       const look = (c: RGB): Look => /Paint/.test(part.name) ? { c: mul([c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]], hr.sun ? 0.62 : 1), gloss: hr.sun ? 0.55 : 0.85 /* a white van must not burn out in the sun */ } : /Glass/.test(part.name) ? { c: hex(hr.sun ? 0x252b33 : 0x0a0d12), gloss: 1 } : /Tire/.test(part.name) ? { c: mul(c, 0.012) }
-        : /LightRear/.test(part.name) ? { c: hex(0xa01410), gloss: 0.8 } : /Lens/.test(part.name) ? { c: hex(0xc8d0d8), gloss: 1 } : { c: mul(c, /Chrome/.test(part.name) ? 0.7 : 0.45), gloss: 0.3 };
+        : /LightRear/.test(part.name) ? { c: hex(0xa01410), gloss: 0.8 } : /Lens|LightFront/.test(part.name) ? { c: hex(0xc8d0d8), gloss: 1 } : { c: mul(c, /Chrome/.test(part.name) ? 0.7 : 0.45), gloss: 0.3 };
       const base = b.p.length / 3; for (let v = 0; v < part.c.length; v++) b.vert(part.p[v * 3], part.p[v * 3 + 1], part.p[v * 3 + 2], part.n[v * 3], part.n[v * 3 + 1], part.n[v * 3 + 2], 0.5, 0.5, look(part.c[v]));
       for (const i of part.i) b.i.push(base + i);
     }
