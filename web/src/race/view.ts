@@ -102,8 +102,8 @@ export class RaceView {
   private polish(cars: Car[]): THREE.MeshPhysicalMaterial[] {
     const coat: THREE.MeshPhysicalMaterial[] = [], own = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
     for (const car of cars) car.traverse(o => { const mesh = o as THREE.Mesh; if (mesh.name !== 'paint' && mesh.name !== 'glass') return; const was = mesh.material as THREE.MeshPhysicalMaterial; let m = own.get(was);
-      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.ior = 2.1; m.opacity = 0.8; } else { m.roughness = 0.28; m.metalness = 0.55; }
-        m.envMap = this.env; m.userData.shine = mesh.name === 'glass' ? 1.8 : 2.4; own.set(was, m); coat.push(m); }
+      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.opacity = 0.8; } else { m.roughness = 0.3; }
+        m.envMap = this.env; m.userData.shine = mesh.name === 'glass' ? 1.0 : 1.1; own.set(was, m); coat.push(m); }
       mesh.material = m; });
     return coat;
   }

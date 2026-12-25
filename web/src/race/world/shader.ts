@@ -31,7 +31,7 @@ const sunHaze = (): string => {
   const vec3 SUND=${vec(S)},SUNC=${vec(hr.col)},SKYA=${vec(hr.sky)},GNDA=${vec(hr.ground)};
   vec3 dusk(vec3 v){ float y=max(v.y,0.),to=max(dot(v.xz/(length(v.xz)+1e-4),vec2(${(S[0] / flat).toFixed(4)},${(S[2] / flat).toFixed(4)})),0.);
     ${dusk ? `vec3 c=mix(mix(vec3(.50,.22,.30),vec3(1.05,.38,.07),to*to),vec3(.42,.24,.36),smoothstep(.02,.20,y)); c=mix(c,vec3(.065,.09,.26),smoothstep(.10,.42,y)); return mix(c,vec3(.022,.038,.13),smoothstep(.36,.85,y));`
-      : `vec3 c=mix(vec3(.56,.68,.82),vec3(.24,.45,.80),smoothstep(0.,.22,y)); c=mix(c,vec3(.065,.19,.56),smoothstep(.18,.85,y)); return c+vec3(.14,.11,.06)*to*to*(1.-y);`} }
+      : `vec3 c=mix(vec3(.56,.68,.82),vec3(.16,.37,.78),smoothstep(0.,.17,y)); c=mix(c,vec3(.025,.11,.46),smoothstep(.10,.55,y)); return c+vec3(.14,.11,.06)*to*to*(1.-y);`} }
   vec3 skyBase(vec3 v){ float m=max(dot(v,SUND),0.); return dusk(v)+${dusk ? 'vec3(1.,.45,.12)*(pow(m,7.)*.22+pow(m,120.)*.55)' : 'vec3(1.,.9,.7)*(pow(m,8.)*.12+pow(m,200.)*.6)'}; }
   float hazeOf(float d){ return 1.-exp(-pow(d*${hr.hz.toFixed(5)},1.2)); }
   // A photograph's colours, not a paint box's: they are pulled towards grey before the air is laid over them
@@ -57,7 +57,7 @@ const sunVertex = `attribute vec4 color; attribute vec2 gloss; uniform float uT;
 const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE; ${HAZE} ${sunGLSL()}
   void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 A=t.rgb*min(vC,vec3(.74)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); A*=mix(.66+.38*gr.g+.30*gr.r,1.,max(smoothstep(120.,300.,distance(cameraPosition,wP)),min(1.,vG*1.5)));
     vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
-    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); float lit=sunLit(wP+N*.35),ndl=max(dot(N,SUND),0.); ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
+    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
     vec3 c=A*(ambient(N)*(.62+.38*smoothstep(0.,2.2,wP.y))+SUNC*ndl*lit);
     if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); c+=(R.y>0.?skyBase(R):GNDA*.6)*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.15; }
     c=mix(c,t.rgb*vC,vE);
