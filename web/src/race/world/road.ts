@@ -25,22 +25,27 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       // Water stands shallow where the road is worn or falls away: in the wheel tracks and against the gutters; rims are soft and the stones of the asphalt poke through
       float dl=abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),track=exp(-dl*dl*6.),gut=smoothstep(6.0,7.35,abs(vK.x)),run=texture2D(nz,vec2(vK.x*.13,vK.y*.017)).g;
       float water=(Z.r-.5)*.55+(Y.g-.5)*.34*(1.-far*.6)+(run-.5)*.55*track+track*.07+gut*.2+(M.b-.55)*-.3;
-      float stone=texture2D(nz,vK.xy*vec2(2.3,1.9)).b; ${hr.sun ? `pud=smoothstep(.34,.52,water+gut*.12+(stone-.5)*.16*(1.-far)); damp=clamp((Z.a-.6)*1.2+gut*.35+pud,0.,1.);` : `pud=smoothstep(.05,.30,water+(stone-.5)*.16*(1.-far)); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.3+track*.18+gut*.2+pud,0.,1.);`}
-      vec3 a2=texture2D(map,vMapUv*.31+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,a2,.45); float paint=smoothstep(.78,.9,M.r); diffuseColor.rgb*=M.r*2.1; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.45,.41)*(.7+.4*Y.b),paint);
-      ${hr.sun ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.087,.088)*(.75+.5*Z.a),.62*(1.-paint));` : ''} ${hr.sun ? `// A road with a history: cut and filled patches with their tar edges, sealed cracks, and two dark bands in every lane where tyres run
+      float stone=texture2D(nz,vK.xy*vec2(2.3,1.9)).b,grit=texture2D(nz,vK.xy*vec2(1.37,1.13)+.21).b,px=max(fwidth(vK.x),1e-4),py=max(fwidth(vK.y),1e-4); ${hr.sun ? `pud=smoothstep(.34,.52,water+gut*.12+(stone-.5)*.16*(1.-far)); damp=clamp((Z.a-.6)*1.2+gut*.35+pud,0.,1.);` : `pud=smoothstep(.05,.30,water+(stone-.5)*.16*(1.-far)); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.3+track*.18+gut*.2+pud,0.,1.);`}
+      vec3 a2=texture2D(map,vMapUv*.31+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,a2,.45); diffuseColor.rgb*=M.r*2.1*(1.+(grit-.5)*.55+(stone-.5)*.25);
+      // Lane paint as geometry would be: crisp edges at any distance, rubbed thin on the stones' tops and split by fine cracks, never torn
+      float lx=min(abs(abs(vK.x)-2.5),abs(abs(vK.x)-6.93)),dy=mod(vK.y-.6,${(lay.t.length / Math.round(lay.t.length / 60) / 6).toFixed(4)}),on=step(4.7,abs(vK.x));
+      float paint=clamp((.075-lx)/px+.5,0.,1.)*max(on,clamp((2.-abs(dy-2.))/py+.5,0.,1.));
+      if(paint>0.){ float cr=abs(texture2D(nz,vK.xy*vec2(.83,.41)).g-.5),crack=(1.-smoothstep(.006,.016+fwidth(cr),cr))*(1.-far),rub=smoothstep(.55,.85,texture2D(nz,vK.xy*vec2(.37,.09)).r);
+        paint*=1.-.7*crack-rub*(.18+.3*smoothstep(.45,.7,grit)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.52,.51,.46)*(.82+.24*Y.b+(grit-.5)*.35),paint); }
+      ${hr.sun ? `diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.09,.087,.088)*(.75+.5*Z.a)*(1.+(grit-.5)*.6),.62*(1.-paint));` : ''} // A road with a history: cut and filled patches with their tar edges, sealed cracks, and two dark bands in every lane where tyres run
       { vec2 g=vec2(vK.x/2.4+.5,vK.y/8.5); vec2 cell=floor(g),f=fract(g); float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
-        if(h<.2){ vec2 lo=vec2(.06+h,.1+h*2.),hi=vec2(.94-h*1.5,.55+h*2.); vec2 e=min(f-lo,hi-f)*vec2(2.4,8.5); float in_=min(e.x,e.y)+(Y.g-.5)*.05; diffuseColor.rgb*=mix(1.,h<.1?.74:1.16,smoothstep(-.01,.02,in_)); diffuseColor.rgb*=1.-.25*(1.-smoothstep(.008,.025,abs(in_))); }
+        if(h<.2){ vec2 lo=vec2(.06+h,.1+h*2.),hi=vec2(.94-h*1.5,.55+h*2.); vec2 e=min(f-lo,hi-f)*vec2(2.4,8.5); float in_=min(e.x,e.y)+(Y.g-.5)*.09+(stone-.5)*.035; diffuseColor.rgb*=mix(1.,(h<.1?.84:1.11)+(grit-.5)*.3,smoothstep(-.015,.025,in_)*(1.-paint)); diffuseColor.rgb*=1.-.3*(1.-smoothstep(.006,.02+fwidth(in_),abs(in_)))*(1.-paint); }
         float seam=0.; for(int i=0;i<2;i++){ float fi=float(i),at=-5.3+fi*4.7+(texture2D(nz,vec2(fi*.37,vK.y*.021)).g-.5)*1.5+(Y.g-.5)*.07; seam=max(seam,(1.-smoothstep(.004+.008*far,.016+.014*far,abs(vK.x-at)))*step(.62,texture2D(nz,vec2(fi*.21+.6,vK.y*.0047)).r)); }
         float across=abs(mod(vK.y+(Y.g-.5)*.12,27.3)-13.); seam=max(seam,(1.-smoothstep(.005+.02*far,.018+.035*far,across))*step(.7,Z.a));
         diffuseColor.rgb*=1.-(1.-paint)*(.3*seam+.14*(1.-smoothstep(.012,.04,abs(abs(vK.x)-2.45))));
-        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); }` : ''} diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);`
+        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);`
       : kind === 'pave' ? `
-      vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
+      vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
       float joint=smoothstep(.012,.05,dot(texture2D(map,vMapUv,3.).rgb-texture2D(map,vMapUv).rgb,vec3(.333)));
       ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(.06,.30,water),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
-      float e=abs(vK.x)-${H.toFixed(1)}; if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
-      diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp); rgh=mix(.75,.42,damp);`
+      if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
+      diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp)*(1.-.45*smoothstep(${(lay.walk - 1.1).toFixed(2)},${(lay.walk + 0.3).toFixed(2)},e)); /* grime and shade gather at the foot of the walls */ rgh=mix(.75,.42,damp);`
       : kind === 'mark' ? `rgh=.45; pud=0.; damp=.5; vec4 Y=texture2D(nz,wP.xz*.3); diffuseColor.rgb*=.6*(.7+.4*Y.b); diffuseColor.a*=.86;`
       : `rgh=.3; pud=1.; damp=1.;`;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
