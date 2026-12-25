@@ -1,7 +1,7 @@
 /** Keyboard, touch buttons, tilt and game controllers to one Input per frame; the settings rows that belong to them. */
 import { $, TR, touch } from './ctx';
 import { keep, settings } from './screens/settings';
-import { tiltSteer } from './race/tilt';
+import { stirs, tiltSteer } from './race/tilt';
 import { forget } from './race/teach';
 import type { Input } from './race/sim';
 const keys = new Set<string>(), pad = { left: false, right: false, brake: false, nitro: false };
@@ -13,11 +13,12 @@ export const layout = (): void => { document.body.dataset.pads = settings.size; 
 layout();
 
 // ---------- tilt: the arrows stay until motion data really arrives, so a web view that gives none loses nothing
-let tilt = 0, felt = 0, listening = false;
+let tilt = 0, felt = 0, stirred = -1e9, held = [0, 0, 0], listening = false;
 const ios = typeof (globalThis.DeviceMotionEvent as unknown as { requestPermission?: unknown } | undefined)?.requestPermission === 'function';
 const moved = (e: DeviceMotionEvent): void => {
   const g = e.accelerationIncludingGravity; if (g?.x == null || g.y == null || g.z == null) return;
   tilt = tiltSteer(g.x, g.y, g.z, screen.orientation?.angle ?? (window as { orientation?: number }).orientation ?? 0, ios, settings.steer); felt = performance.now();
+  const at = [g.x, g.y, g.z]; if (stirs(held, at)) { held = at; stirred = felt; }
   document.body.classList.toggle('tilt', settings.tilt);
 };
 /** Must be called from a tap: iOS only asks then. False: no permission, or no data. */
@@ -68,7 +69,7 @@ export const read = (): Input => {
     if (cross || stick) steer = cross || stick;
     gas = Math.max(gas, c.buttons[7]?.value ?? 0); brake ||= (c.buttons[6]?.value ?? 0) > 0.5 || down(c, 2) || down(c, 1); nitro ||= down(c, 0) || down(c, 5);
   }
-  now.steer = steer; now.throttle = touch ? (brake ? 0 : 1) : gas; now.brake = +brake; now.nitro = nitro; return now;
+  now.steer = steer; now.throttle = touch ? (brake ? 0 : 1) : gas; now.brake = +brake; now.nitro = nitro; now.hand = gas > 0.05 || (settings.tilt && t - stirred < 500); return now;
 };
 
 // ---------- settings rows. The dialog is rebuilt by screens.ts on every choice, so ours are added after it each time.
