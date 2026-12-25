@@ -26,7 +26,7 @@ for (const size of sizes) {
   };
   await open('auto&menu&skip=600'); await look('01_home');
   ok((await p.textContent('#w-money')) === '₺6.000', 'new save shows its money');
-  await tap('#start'); await look('02_races'); await tap('#r-list .ev'); await look('03_controls'); await tap('#how-go');
+  await tap('#start'); await look('02_races'); await tap('#r-list [data-id=c1e1]'); await look('03_controls'); await tap('#how-go');
   await wait(() => document.body.dataset.mode === 'done'); await look('04_result');
   let s = await save(); ok(s.money > 6000 && s.races === 1 && s.stars.c1e1 >= 1, `prize and stars after the first race: ${JSON.stringify(s)}`); const car = s.car, won = s.money;
   await tap('#f-back'); await wait(() => document.body.dataset.mode === 'garage'); await tap('#g-tune'); await tap('#parts [data-part=engine]'); await look('05_tune');
@@ -43,7 +43,7 @@ for (const size of sizes) {
   await tap('#set-rows >> text=English'); await wait('window.__frames>2'); await p.waitForTimeout(1500); ok((await p.textContent('#start')) === 'Race', 'language switches'); await look('11_english');
   await tap('#g-gear'); await tap('#set-rows >> text=Türkçe'); await wait('window.__frames>2'); await p.waitForTimeout(1000);
   // A race driven by hand: the car must move and turn
-  await tap('#start'); await look('12_races_after'); await tap('#r-list .ev'); await wait('window.__race?.clock>1'); const a = await p.evaluate('window.__race');
+  await tap('#start'); await look('12_races_after'); await tap('#r-list [data-id=c1e1]'); await wait('window.__race?.clock>1'); const a = await p.evaluate('window.__race');
   await p.evaluate(() => document.querySelector('#left').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); if (!phone) await p.keyboard.down('ArrowUp'), await p.keyboard.down('ArrowLeft');
   await wait(t => window.__race.clock > t, a.clock + 0.8); const z = await p.evaluate('window.__race'); ok(z.kmh > a.kmh && z.d < a.d - 0.1, `steering and throttle: ${a.kmh}/${a.d} -> ${z.kmh}/${z.d}`);
   // Pause freezes the clock; going on, starting over and leaving all work

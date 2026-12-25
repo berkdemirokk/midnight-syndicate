@@ -2,11 +2,10 @@
 import { $, TR } from '../ctx';
 import { release } from '../input';
 import type { Sound } from '../audio';
+import { ghostAt, ghostTime } from './modes';
 import type { CarSim, Race } from './sim';
-const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur' }
-  : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
-/** Rival drivers carry the names of Istanbul winds, in grid order. */
-const NAMES = ['Poyraz', 'Lodos', 'Karayel'];
+const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', out: (w: string) => `${w} elendi`, youOut: 'Elendin', lastOne: 'Sondasın: bu turda elenirsin', target: 'Hedef', score: 'Puan', ghost: 'Hayalet', missed: 'Hedef kaçtı', skill: { launch: 'Kusursuz çıkış', perfect: 'Tam zamanında nitro', near: 'Kıl payı', sling: 'Sapan atışı' }, up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur' }
+  : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot' }, up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake;
 const map = $<HTMLCanvasElement>('#map'), mc = map.getContext('2d')!, ARC = 2 * Math.PI * 52 * 0.75;
 const fmt = (t: number): string => { const m = Math.max(0, t), cs = Math.round(m * 100); return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0')}`; };
@@ -17,11 +16,13 @@ const flag = (id: string, c: string, on: boolean): void => { el(id).classList.to
 /** Restart a CSS animation. */
 const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
-const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 4, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
-  drift: 0, grace: 0, time: 0, gain: 0, nitro: 0, bank: 0 });
+const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
+  ends: 0, bank: 0, cues: 0, fallen: 0, mark: '' });
+// score and target numbers, grouped the way the reader writes them
+const num = (v: number): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB');
 let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
-export const resetHud = (): void => { S = fresh(); for (const id of ['#call', '#drift', '#warn', '#draft', '#lapinfo']) $(id).className = ''; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); };
+export const resetHud = (): void => { S = fresh(); for (const id of ['#call', '#drift', '#warn', '#draft', '#lapinfo']) $(id).className = ''; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
 /** One banner at a time; a weightier one is not talked over. */
 const call = (title: string, sub: string, rank: number): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); play(e, 'show'); };
 
@@ -36,25 +37,40 @@ const laps = (race: Race, c: CarSim): void => {
 };
 /** A change of place is announced once it has held for a moment, so side-by-side does not flicker. */
 const places = (race: Race, dt: number): void => {
-  const now = race.position(); if (race.phase !== 'race' || race.clock < 2.5) { S.pos = now; return; }
+  const now = race.position(); if (!S.pos || race.phase !== 'race' || race.clock < 2.5) { S.pos = now; return; }
   if (now === S.pos) { S.held = 0; return; } if ((S.held += dt) < 0.45) return;
-  const up = now < S.pos, other = race.order[up ? now : now - 2], name = other ? NAMES[race.cars.indexOf(other)] ?? '' : '';
+  const up = now < S.pos, other = race.order[up ? now : now - 2], name = other ? race.names[race.cars.indexOf(other)] ?? '' : '';
   S.pos = now; S.held = 0; call(up ? T.up(now) : T.down(now), name ? (up ? T.passed(name) : T.by(name)) : '', 2); play($('#pos'), up ? 'up' : 'down');
 };
-/** Points build while the tail is out and pay out when it comes back cleanly; a knock loses them. */
-const drift = (c: CarSim, dt: number): void => {
-  const e = $('#drift'), sliding = c.drift > 0.15 && c.speed > 12, gained = Math.max(0, c.nitro - S.nitro); S.nitro = c.nitro;
-  if (sliding) { if (!S.drift) { S.time = S.gain = 0; } S.grace = 0.4; S.time += dt; S.drift += dt * c.speed * c.drift * 14 * Math.min(4, 1 + Math.floor(S.time / 1.2)); }
-  if (S.grace > 0) {
-    // the simulation fills nitro while sliding: report exactly what it gave
-    if (!c.boosting) S.gain += gained;
-    if (c.hit > 0.25) { S.drift = S.grace = 0; e.className = 'lost'; play(e, 'out'); put('#dname', T.lost); put('#dmult', ''); put('#dgain', ''); S.bank = 1.1; return; }
-    if (!sliding && (S.grace -= dt) <= 0) {
-      if (S.drift > 60) { e.className = 'banked'; play(e, 'out'); put('#dgain', S.gain >= 0.01 ? `+${Math.round(S.gain * 100)}% ${T.nitro}` : ''); S.bank = 1.5; } else e.className = '';
-      S.drift = S.grace = 0; return;
-    }
-    if (S.drift > 20) { if (!e.classList.contains('live')) { e.className = 'live'; put('#dname', T.drift); put('#dgain', ''); } put('#dscore', String(Math.round(S.drift / 10) * 10)); const m = Math.min(4, 1 + Math.floor(S.time / 1.2)); put('#dmult', m > 1 ? `×${m}` : ''); }
-  } else if (S.bank > 0 && (S.bank -= dt) <= 0) e.className = '';
+/** The score itself is kept by the race (race/modes.ts); this only shows it. */
+const drift = (race: Race, c: CarSim, dt: number): void => {
+  const e = $('#drift'), d = race.drift;
+  if (d.ends !== S.ends) {
+    S.ends = d.ends;
+    if (d.end === 'lost') { e.className = 'lost'; play(e, 'out'); put('#dname', T.lost); put('#dmult', ''); put('#dgain', ''); S.bank = 1.1; }
+    else if (d.end === 'banked') { e.className = 'banked'; play(e, 'out'); put('#dgain', d.gain >= 0.01 ? `+${Math.round(d.gain * 100)}% ${T.nitro}` : ''); S.bank = 1.5; }
+    else e.className = '';
+    return;
+  }
+  if (d.chain > 20 && !c.done) { if (!e.classList.contains('live')) { e.className = 'live'; put('#dname', T.drift); put('#dgain', ''); } put('#dscore', String(Math.round(d.chain / 10) * 10)); put('#dmult', d.mult > 1 ? `×${d.mult}` : ''); }
+  else if (S.bank > 0 && (S.bank -= dt) <= 0) e.className = '';
+};
+/** Skill rewards, cars knocked out, the marked stretch of the nitro bar and the one line saying what there is to beat. */
+const modes = (race: Race, c: CarSim, sound: Sound): void => {
+  if (race.skills.count !== S.cues) { S.cues = race.skills.count; call(T.skill[race.skills.last], '', 1); sound.shot('countdown_beep', 0.45); }
+  if (race.fallen.length !== S.fallen) { S.fallen = race.fallen.length; const o = race.fallen[S.fallen - 1]; if (o === c) call(T.youOut, '', 3); else call(T.out(race.names[race.cars.indexOf(o)] ?? ''), '', 3); sound.shot('countdown_beep', 0.7); }
+  const m = race.skills.mark, mark = m ? `${(m[0] * 100).toFixed(1)}%/${((m[1] - m[0]) * 100).toFixed(1)}%` : '';
+  if (mark !== S.mark) { S.mark = mark; const [left, width] = mark ? mark.split('/') : ['0', '0'], s = el('#mark').style; s.left = left; s.width = width; }
+  let goal = '';
+  if (race.mode === 'time') {
+    const i = race.targets.findIndex(t => (c.done || race.clock) <= t); goal = i < 0 ? T.missed : `${'★'.repeat(3 - i)} ${fmt(race.targets[i])}`;
+    const was = race.ghost && c.progress(race.track) > 20 ? ghostTime(race.ghost, c.progress(race.track)) : undefined;
+    if (was !== undefined) { const d = (c.done || race.clock) - was; goal += `   ${T.ghost} ${d < 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}`; }
+  } else if (race.mode === 'drift') {
+    const score = race.drift.score, next = [...race.targets].reverse().find(t => score < t), got = race.targets.filter(t => score >= t).length;
+    goal = `${T.score} ${num(score)}${next ? `   ${'★'.repeat(got + 1)} ${num(next)}` : '   ★★★'}`;
+  } else if (race.mode === 'knockout' && race.phase === 'race' && race.live.length > 1 && race.position() === race.live.length) goal = T.lastOne;
+  put('#goal', goal);
 };
 let fitted: { t?: Race['track']; x: number; z: number; kx: number; kz: number } = { x: 0, z: 0, kx: 1, kz: 1 };
 const minimap = (race: Race, c: CarSim): void => {
@@ -63,7 +79,8 @@ const minimap = (race: Race, c: CarSim): void => {
   const f = fitted, X = (x: number): number => 70 + (x - f.x) * f.kx, Z = (z: number): number => 130 + (z - f.z) * f.kz;
   mc.clearRect(0, 0, 140, 260); mc.beginPath(); for (let i = 0; i <= t.n; i += 6) mc.lineTo(X(t.x[i % t.n]), Z(t.z[i % t.n])); mc.closePath(); mc.strokeStyle = 'rgba(8,10,16,.7)'; mc.lineWidth = 11; mc.stroke(); mc.strokeStyle = 'rgba(255,255,255,.85)'; mc.lineWidth = 4; mc.stroke();
   mc.fillStyle = '#fff'; mc.fillRect(X(t.x[0]) - 8, Z(t.z[0]) - 2, 16, 4); // start line
-  for (const v of race.cars) if (v !== c) { mc.beginPath(); mc.arc(X(v.x), Z(v.z), 5.5, 0, 7); mc.fillStyle = '#ffc35c'; mc.fill(); }
+  if (race.ghost && race.phase === 'race' && race.clock < race.ghost.t) { const g = ghostAt(race.ghost, race.clock), w = t.at(g.p, g.d); mc.beginPath(); mc.arc(X(w.x), Z(w.z), 5.5, 0, 7); mc.strokeStyle = '#9fd8ff'; mc.lineWidth = 3; mc.stroke(); }
+  for (const v of race.live) if (v !== c) { mc.beginPath(); mc.arc(X(v.x), Z(v.z), 5.5, 0, 7); mc.fillStyle = '#ffc35c'; mc.fill(); }
   // our car is an arrow, so the way we face is plain
   mc.save(); mc.translate(X(c.x), Z(c.z)); mc.rotate(Math.atan2(-Math.sin(c.h) * f.kx, Math.cos(c.h) * f.kz)); mc.beginPath(); mc.moveTo(0, -13); mc.lineTo(9, 9); mc.lineTo(0, 4); mc.lineTo(-9, 9); mc.closePath(); mc.fillStyle = '#ff3b30'; mc.strokeStyle = '#fff'; mc.lineWidth = 2; mc.fill(); mc.stroke(); mc.restore();
 };
@@ -78,12 +95,13 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); play(e, 'pop'); sound.shot('countdown_beep', 0.7); }
   if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
   if (S.call > 0) S.call -= dt;
-  laps(race, c); places(race, dt); drift(c, dt);
+  laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound);
+  const solo = race.cars.length === 1; flag('#race', 'solo', solo); if (!solo) el('#pos').dataset.of = `/${race.live.length}`;
   const draft = race.phase === 'race' && c.draft > 0.3 && c.speed > 25; flag('#draft', 'show', draft);
   // Wrong way: travelling, or pointing, against the road for a moment
   const i = c.idx % race.track.n, tx = race.track.tx[i], tz = race.track.tz[i], against = race.phase === 'race' && (c.vx * tx + c.vz * tz < -5 || (-Math.sin(c.h) * tx - Math.cos(c.h) * tz < -0.5 && c.speed > 3));
   S.wrong = against ? S.wrong + dt : 0; flag('#warn', 'show', S.wrong > 0.8);
-  if (race.phase === 'finish' && document.body.dataset.mode === 'race' && race.clock > c.done + 1.6) {
+  if (race.phase === 'finish' && document.body.dataset.mode === 'race' && race.clock > race.endAt + 1.6) {
     document.body.dataset.mode = 'done'; release();
   }
   if ((S.mapT -= dt) < 0) { S.mapT = 0.06; minimap(race, c); }

@@ -1,5 +1,6 @@
 /** Career, money, tuning and the save. No DOM and no rendering, so it runs in tests. Money is whole lira. */
-import { FLEET, type CarId } from './car/fleet';
+import { FLEET, READY, type CarId } from './car/fleet';
+import { FIELD, soloRun } from './race/modes';
 import type { PlaceId, Time } from './race/place';
 import type { Spec } from './race/sim';
 
@@ -31,6 +32,8 @@ export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift';
 export interface Look { rim?: number; rimColor?: string; wing?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; }
 export interface RaceEvent {
   mode: Mode;
+  /** the car lent for the day; missing: you bring your own */
+  car?: CarId;
   id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time;
   /** Rivals: how well they drive, quickest first, and how strong their cars are (1 = a stock starter). */
   skills: [number, number, number]; power: number;
@@ -53,9 +56,21 @@ const WHEN: Time[][] = [
   ['sunset', 'day', 'sunset', 'night', 'night'], ['night', 'night', 'night', 'sunset', 'night'],
   ['sunset', 'day', 'night', 'night', 'sunset'], ['night', 'night', 'sunset', 'sunset', 'night'],
 ];
+/** The first two are plain circuits to learn on; each chapter mixes at least three kinds and ends in a duel with its boss. */
+const MODES: Mode[][] = [
+  ['circuit', 'circuit', 'time', 'drift', 'duel'], ['knockout', 'circuit', 'drift', 'time', 'duel'],
+  ['time', 'knockout', 'circuit', 'drift', 'duel'], ['drift', 'knockout', 'time', 'circuit', 'duel'],
+];
+export const LAPS_BY_MODE: Record<Mode, number> = { circuit: 2, knockout: 3, duel: 3, time: 2, drift: 2 };
+/** A boss is met alone, without a field to hide in or slipstream off, so drives this much under the chapter's quickest rival. Set with tools/career_curve.ts. */
+const DUEL_EASE = 0.022;
+/** Chapter bosses carry winds too: nobody's name. */
+const BOSSES = ['Samyeli', 'Keşişleme', 'Kıble', 'Boran'];
+export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter]] : ['Poyraz', 'Lodos', 'Karayel']);
 export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
   const n = c * 5 + i, boss = i === 4, best = 0.875 + n * 0.0028 + (boss ? 0.005 : 0), win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
-  return { mode: 'circuit', id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, place: WHERE[c][i], time: WHEN[c][i], skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
+  const mode = MODES[c][i];
+  return { mode, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: LAPS_BY_MODE[mode], place: WHERE[c][i], time: WHEN[c][i], skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: n, clean: 2 } satisfies RaceEvent;
 }));
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
@@ -64,10 +79,23 @@ export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
   return { ...s, engine: mix(s.engine, base.engine), top: mix(s.top, base.top), grip: mix(s.grip, base.grip), brake: mix(s.brake ?? 14, base.brake ?? 14) };
 };
 
+/** Grid for an event: the rivals the mode needs, then the player. A lent car is everyone's car. */
+export const eventSpecs = (e: RaceEvent, mine: Spec, rivals: CarId[]): Spec[] => [...rivals.slice(0, FIELD[e.mode]).map(c => (e.car ? FLEET[e.car].spec : rivalSpec(c, e))), e.car ? FLEET[e.car].spec : mine];
+/** Gold, silver and bronze for a time or drift event, measured by driving its road by script; other modes have none. */
+export const targetsOf = (e: RaceEvent): number[] => {
+  const s = e.car ? FLEET[e.car].spec : rivalSpec('kagero', e);
+  if (e.mode === 'time') return e.skills.map(k => soloRun('time', e.place, e.laps, s, k));
+  if (e.mode !== 'drift') return [];
+  const run = [0.88, 0.9, 0.92].map(k => soloRun('drift', e.place, e.laps, s, k)).sort((a, b) => a - b)[1]; // the middle of three runs: one lucky slide decides nothing
+  return DRIFT_SHARE.map(f => Math.round((run * (f + e.chapter * 0.05)) / 100) * 100);
+};
+/** Share of the scripted drifter's score asked for, gold to bronze, a little more each chapter. */
+const DRIFT_SHARE = [0.65, 0.45, 0.25];
+
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; daily?: { day: string; streak: number }; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
-export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {} });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {} });
 
 const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
@@ -83,6 +111,9 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   }
   const stars = table(raw.stars), best = table(raw.best), place = table(raw.place);
   for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
+  const score = table(raw.score), day = table(raw.daily);
+  for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; }
+  if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
   return s;
 };
@@ -128,9 +159,27 @@ export const buyPart = (s: Save, part: Part, car: CarId = s.car): Refusal | null
 
 export interface Outcome { money: number; stars: number; newStars: number; record: boolean; }
 /** Podium, win, and a clean win are a star each. A repeat pays a third, so an old race is never the best way to earn. */
-export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number): Outcome => {
+export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
-  const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, record = !s.best[e.id] || time < s.best[e.id];
-  s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) s.best[e.id] = time;
+  const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
+  s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
+};
+
+// ---------- the daily race: built from the date alone, so it is the same everywhere and needs no network
+export const dayKey = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const DAILY_PURSE: RaceEvent['purse'] = [12_000, 8_000, 5_000, 0];
+export const daily = (day: string): RaceEvent => {
+  let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
+  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift']), place = pick<PlaceId>(['coast', 'beyoglu', 'nisantasi']), time = pick<Time>(['day', 'sunset', 'night']), car = pick(READY()).id;
+  return { mode, car, id: `daily-${day}`, chapter: pick([0, 1, 2, 3]), name: { tr: 'Günün Yarışı', en: 'Daily Race' }, laps: LAPS_BY_MODE[mode] - (mode === 'duel' ? 1 : 0), place, time, skills: [0.915, 0.895, 0.87], power: 1, purse: DAILY_PURSE, stars: 0, clean: 2 };
+};
+/** Paid already, or the clock has gone back past a paid day: either way nothing more for this date. */
+export const dailyDone = (s: Save, day: string): boolean => !!s.daily && day <= s.daily.day;
+/** The first podium of the day pays in full and counts towards the streak; nothing is taken for a day missed. */
+export const settleDaily = (s: Save, day: string, place: number): { money: number; streak: number } => {
+  if (dailyDone(s, day) || place > 3) return { money: 0, streak: s.daily?.streak ?? 0 };
+  const [y, m, d] = day.split('-').map(Number), streak = s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1, money = DAILY_PURSE[place - 1];
+  s.money += money; s.daily = { day, streak }; return { money, streak };
 };
