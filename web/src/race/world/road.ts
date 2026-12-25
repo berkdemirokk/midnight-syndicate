@@ -76,12 +76,12 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         : `
         vec4 G=texture2D(nz,vK.xy*vec2(1.7,1.1)); vec2 j=(G.bg-.5)+(texture2D(nz,vK.xy*vec2(5.3,3.7)).bg-.5); float nearK=1./(1.+dist*.06);
         vec2 rip=texture2D(nz,vK.xy*.21+uT*vec2(.031,.022)).gb-texture2D(nz,vK.xy*.27-uT*vec2(.025,.034)).gb;
-        vec3 sharp=pud>.01?min(textureLod(rTex,uv+(j*vec2(.0022,.004)+rip*vec2(.004,.013))*nearK,dist*.012+(1.-pud)*2.5).rgb,vec3(6.)):vec3(0.);
+        vec2 push=vec2(0.);
+        ${hr.rain ? `// Drops only bend the reflection in standing water: a soft lens a few centimetres wide, gone in a third of a second, never a light of its own
+        float still=smoothstep(.6,1.,pud)*(1.-smoothstep(6.,12.,dist)); if(still>0.){ for(int i=0;i<2;i++){ vec2 q=vK.xy*(i==0?5.:3.7)+float(i)*.47, cell=floor(q); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453), t=fract(uT*(1.3+h*.6)+h*9.)*2.6; vec2 o=fract(q)-.5-(vec2(fract(h*7.3),fract(h*13.7))-.5)*.5; vec2 u=o/(.07+.08*min(t,1.)); push+=u*exp(-dot(u,u)*1.5)*max(0.,1.-t); } push*=still; }` : ''}
+        vec3 sharp=pud>.01?min(textureLod(rTex,uv+(j*vec2(.0022,.004)+rip*vec2(.004,.013))*nearK+push*.003,dist*.012+(1.-pud)*2.5).rgb,vec3(6.)):vec3(0.);
         // Rough wet stone smears a light into a long narrow streak along the line of sight, not sideways
         vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureGrad(rTex,uv+vec2(j.x*.012*nearK+o*j.y*.004,o*.25+j.y*.055*nearK),vec2(.008,0.),vec2(0.,${tier === 'phone' ? (hr.rain ? '.13' : '.075') : '.05'})).rgb,vec3(3.5)); W+=k; } c/=W;
-        ${hr.rain ? `// Drops pock the standing water: rings that open and die, in two grids so they never line up
-        if(pud>.05&&dist<45.){ vec2 push=vec2(0.); for(int i=0;i<2;i++){ vec2 q=vK.xy*(i==0?2.3:1.55)+float(i)*.47, cell=floor(q); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453), t=fract(uT*(1.3+h*.6)+h*9.); vec2 o=fract(q)-.5-(vec2(fract(h*7.3),fract(h*13.7))-.5)*.5; float r=length(o), w=(r-t*.48)*26.; push+=o/max(r,.02)*sin(w)*exp(-w*w*.12)*(1.-t); }
-          push*=pud*(1.-smoothstep(20.,45.,dist)); sharp=min(textureLod(rTex,uv+(j*vec2(.0022,.004))*nearK+push*.016,dist*.012+(1.-pud)*2.).rgb,vec3(6.))+vec3(.10,.12,.17)*max(0.,push.x+push.y)*nearK*3.; }` : ''}
         float grain=.55+.9*G.b; float rough=(.12+1.05*pow(1.-nv,4.2))*mix(.38,1.,damp)*mix(grain,1.,smoothstep(25.,90.,dist));
         ${hr.sun ? `float lit=sunLit(wP); vec3 n=vec3(0.,1.,0.);
         outgoingLight=diffuseColor.rgb*(ambient(n)+SUNC*SUND.y*lit+LAMP*lampGround(vK.xy)*1.6)*${kind === 'mark' ? '1.35' : '1.'};
