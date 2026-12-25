@@ -56,7 +56,7 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
   const ld = new GLTFLoader(), models: Model[] = await Promise.all(['cab', 'van', 'panel_van'].map(async f => {
     const root = (await ld.loadAsync(`models/traffic_${f}.glb`)).scene, meshes: THREE.Mesh[] = [], wheels: THREE.Vector3[] = []; root.updateMatrixWorld(true);
     root.traverse(o => { const m = o as THREE.Mesh; if (/^wheel_/.test(o.name)) wheels.push(o.position.clone()); if (m.isMesh && !/^(col_|brake_|interior|exhaust|wheel_)/.test(o.name)) meshes.push(m); });
-    return { lod: [meshes.map(m => tidy(m, 0.6)), meshes.map(m => (hr.sun ? tidy(m, 0.2) : thin(m, FAR)))], wheels };
+    return { lod: [meshes.map(m => tidy(m, 0.35)), meshes.map(m => (hr.sun ? tidy(m, 0.2) : thin(m, FAR)))], wheels };
   }));
   const bake = (b: Bag, m: Model, lod: number, paint: RGB): void => {
     for (const part of m.lod[lod]) {
@@ -71,7 +71,7 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
     for (const [b, lod] of [[near, 0], [far, 1]] as const) {
       b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, m, lod, paint); // the models face +Z
       // Wheels are turned here: the models' own cost a third of a car
-      for (const w of m.wheels) { const s = Math.sign(w.x), R = w.y - 0.005, seg = lod ? 6 : 12, u = b.part(w.x + s * 0.11, w.y, w.z, 0, (-Math.PI / 2) * s); b.lathe([[R, -0.2], [R, 0], [R * 0.68, 0.015]], seg, { c: hex(0x101113) }); const rim: Look = { c: hex(0x7c8086), gloss: 0.8 }; b.lathe([[R * 0.64, 0], [R * 0.57, -0.02]], seg, rim); b.lathe([[R * 0.57, -0.02], [0, -0.035]], seg, { c: hex(0x17181b), gloss: 0.5 });
+      for (const w of m.wheels) { const s = Math.sign(w.x), R = w.y - 0.005, seg = lod ? 6 : 10, u = b.part(w.x + s * 0.11, w.y, w.z, 0, (-Math.PI / 2) * s); b.lathe([[R, -0.2], [R, 0], [R * 0.68, 0.015]], lod ? 5 : seg, { c: hex(0x101113) }); const rim: Look = { c: hex(0x7c8086), gloss: 0.8 }; if (!lod) b.lathe([[R * 0.64, 0], [R * 0.57, -0.02]], seg, rim); b.lathe([[R * (lod ? 0.64 : 0.57), lod ? 0 : -0.02], [0, -0.035]], seg, { c: hex(0x17181b), gloss: 0.5 });
         if (!lod) { for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), p = (d: number, o: number): RGB => [x * d + z * o, -0.008, z * d - x * o]; b.quad(p(0.03, -0.028), p(R * 0.6, -0.022), p(R * 0.6, 0.022), p(0.03, 0.028), rim); } b.lathe([[R * 0.16, -0.012], [0, 0.004]], 6, rim); } u(); }
     }
   };

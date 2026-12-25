@@ -116,9 +116,9 @@ const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: (
   // Shade is a function of the corner, so neighbouring pieces meet in one soft stain; lamps and shops warm the foot
   const at = (y: number, z: number): number => { return b.vert(X, y, z, e, 0, 0, 0.5, 0.5, { c: [c[0] * 1.15, c[1], c[2] * 0.82], glow: (0.1 + 0.18 * Math.exp(-y / 6)) * (y > top - 0.1 ? 0.55 : 0.55 + 0.9 * ((Math.abs(Math.sin(y * 3.1 + z * 1.7 + h.seed * 40)) * 9) % 1)) }); };
   const flat = (y0: number, y1: number, z0: number, z1: number, o: number, k: Look): void => { const x = X + e * o; b.quad([x, y0, z0 + (z1 - z0) * (e < 0 ? 0 : 1)], [x, y0, z0 + (z1 - z0) * (e < 0 ? 1 : 0)], [x, y1, z0 + (z1 - z0) * (e < 0 ? 1 : 0)], [x, y1, z0 + (z1 - z0) * (e < 0 ? 0 : 1)], k); };
-  for (let i = 1; i < ys.length; i++) for (const [z0, z1] of [[0, -3.6], [-3.6, -7.2], [-7.2, -DEPTH]]) { const q = [at(ys[i - 1], z0), at(ys[i - 1], z1), at(ys[i], z1), at(ys[i], z0)]; b.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
-  for (let i = 1; i < ys.length - 1; i++) { flat(ys[i] - 0.02, ys[i] + 0.13, 0, -DEPTH, 0.02, { c: STONE, glow: 0.34 }); flat(ys[i] - 0.14, ys[i] - 0.02, 0, -DEPTH, 0.015, { c: mul(c, 0.3), glow: 0.08 }); }
-  if (r() < 0.75) { const y = g + r() * Math.max(1, top - g - 2), z = -1 - r() * 7; for (let i = 0; i < 5; i++) for (let j = 0, a = r() * 0.6; j < 4 - Math.abs(i - 2); j++) flat(y + i * 0.14, y + i * 0.14 + 0.11, z - a - j * 0.34, z - a - j * 0.34 - 0.3, 0.012, { c: hex(0xa8482c), glow: 0.22 + 0.14 * r() }); }
+  for (let i = 1; i < ys.length; i++) for (const [z0, z1] of [[0, -DEPTH]]) { const q = [at(ys[i - 1], z0), at(ys[i - 1], z1), at(ys[i], z1), at(ys[i], z0)]; b.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
+  for (let i = 1; i < ys.length - 1; i++) { flat(ys[i] - 0.02, ys[i] + 0.13, 0, -DEPTH, 0.02, { c: STONE, glow: 0.34 }); }
+  if (r() < 0.75 && e > 0) { const y = g + r() * Math.max(1, top - g - 2), z = -1 - r() * 7; for (let i = 0; i < 4; i++) for (let j = 0, a = r() * 0.6; j < 3 - Math.abs(i - 2) % 2; j++) flat(y + i * 0.14, y + i * 0.14 + 0.11, z - a - j * 0.34, z - a - j * 0.34 - 0.3, 0.012, { c: hex(0xa8482c), glow: 0.22 + 0.14 * r() }); }
   for (let i = 2; i < ys.length; i++) for (const z of [-2.6, -7.6]) { if (r() < 0.65 || ys[i] - ys[i - 1] < 2.6) continue; const y = ys[i - 1] + 0.9, t = r();
     flat(y - 0.1, y + 1.75, z + 0.6, z - 0.6, 0.02, { c: STONE, glow: 0.2 }); flat(y, y + 1.62, z + 0.47, z - 0.47, 0.035, t < 0.45 ? { c: [1, 0.76, 0.5], cell: PANE[0], glow: 0.35 + t } : { c: [1, 1, 1], cell: PANE[1], glow: 0.18, gloss: 0.8 }); flat(y, y + 1.62, z + 0.025, z - 0.025, 0.05, { c: IRON }); b.box(0.14, 0.09, 1.34, X + e * 0.07, y - 0.12, z, { c: STONE, glow: 0.24 }, e < 0 ? 'ltb' : 'rtb'); }
 };
@@ -173,7 +173,7 @@ const pane = (b: Bag, a: [number, number], c: [number, number], u0: number, u1: 
 const dummy = (b: Bag, a: [number, number], c: [number, number], u: number, col: RGB): void => {
   const l = Math.hypot(c[0] - a[0], c[1] - a[1]), dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l, x = a[0] + dx * u * l, z = a[1] + dz * u * l, p = (o: number, y: number): RGB => [x + dx * o - dz * 0.09, KERB + y, z + dz * o + dx * 0.09];
   const cut = (rows: readonly (readonly [number, number])[], k: Look): void => { for (let i = 1; i < rows.length; i++) { const [y0, w0] = rows[i - 1], [y1, w1] = rows[i]; b.quad(p(-w0, y0), p(w0, y0), p(w1, y1), p(-w1, y1), k); } };
-  cut([[1.0, 0.27], [1.45, 0.17], [1.62, 0.15], [1.95, 0.23], [2.06, 0.2], [2.12, 0.05]], { c: col, glow: 0.22 }); cut([[2.12, 0.045], [2.2, 0.05], [2.26, 0.1], [2.38, 0.11], [2.47, 0.06]], { c: hex(0xbfa88c), glow: 0.3 }); cut([[0.5, 0.11], [0.54, 0.02], [1.0, 0.02]], { c: hex(0x6a5030), glow: 0.3 });
+  cut([[1.0, 0.27], [1.45, 0.17], [1.62, 0.15], [1.95, 0.23], [2.06, 0.2], [2.12, 0.05]], { c: col, glow: 0.22 }); cut([[2.12, 0.045], [2.2, 0.05], [2.26, 0.1], [2.38, 0.11], [2.47, 0.06]], { c: hex(0xbfa88c), glow: 0.3 }); cut([[0.5, 0.11], [1.0, 0.02]], { c: hex(0x6a5030), glow: 0.3 });
 };
 
 const CREAM = [0xd9cbb0, 0xb9aa98, 0xe6e0d4, 0xc3a27c, 0xd2c0a8, 0x9ea598, 0xb88e7c, 0xa9adb4].map(hex);
