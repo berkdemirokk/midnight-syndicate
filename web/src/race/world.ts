@@ -84,7 +84,7 @@ export class World {
   /** Level of detail and distance; the frustum test is the renderer's own. */
   /** People, gulls and mist for the picture just about to be drawn. */
   live(cam: THREE.PerspectiveCamera): void { this.life.update(cam); }
-  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = i.o.position.distanceTo(cam) - i.r, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
+  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
 }
 
 /** A car for the mirror: vertices nearer than 9 cm are joined, wheels and body in three draws. Wet asphalt cannot show more. */
@@ -107,7 +107,7 @@ export class Mirror {
   readonly target: THREE.WebGLRenderTarget; private readonly cam = new THREE.PerspectiveCamera(); private readonly low = new Map<Car, THREE.Group>();
   // scratch, reused: the mirror is drawn every frame
   private readonly d = new THREE.Vector3(); private readonly up = new THREE.Vector3(); private readonly cars: Car[] = []; private readonly off: THREE.Object3D[] = [];
-  constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 }); }
+  constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tier === 'phone' ? 4 : 8 }); }
   /** Frees the stand-ins of a race that is over; their materials belong to the cars. */
   clear(): void { for (const g of this.low.values()) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); this.low.clear(); }
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, w: World, hide: THREE.Object3D[]): void {

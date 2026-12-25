@@ -55,7 +55,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       .replace('#include <normal_fragment_maps>', kind === 'road' ? 'vec3 flatN=normal;\n#include <normal_fragment_maps>\nvec3 bumpN=normal; normal=normalize(mix(normal,flatN,max(pud*.96,smoothstep(20.,110.,length(cameraPosition-wP))*.8)));' : '#include <normal_fragment_maps>')
       .replace('#include <lights_fragment_begin>', lights)
       .replace('#include <opaque_fragment>', `
-      { vec3 V=cameraPosition-wP; float dist=length(V); V/=dist; float nv=max(V.y,0.),fr=.02+.98*pow(1.-nv,5.); vec2 uv=rUv.xy/rUv.w; outgoingLight=min(outgoingLight-reflectedLight.directSpecular*.85,vec3(1.2)); // the mirror image already carries the lights
+      { vec3 V=cameraPosition-wP; float dist=length(V); V/=dist; float nv=max(V.y,0.),fr=.02+.98*pow(clamp(1.-nv,0.,1.),5.); vec2 uv=rUv.xy/rUv.w; outgoingLight=min(outgoingLight-reflectedLight.directSpecular*.85,vec3(1.2)); // the mirror image already carries the lights
         ${kind === 'sea' ? `
         vec4 A=texture2D(nz,wP.xz*vec2(.019,.031)+uT*vec2(.006,.010)),B=texture2D(nz,wP.xz*vec2(.071,.103)-uT*vec2(.013,.009)),C=texture2D(nz,wP.xz*vec2(.23,.31)+uT*vec2(.028,-.019));
         // A long swell rolls in under the chop: two crossing trains, bent by noise so no line is straight

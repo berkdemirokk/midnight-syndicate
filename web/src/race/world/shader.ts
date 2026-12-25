@@ -62,7 +62,7 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
     vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
     A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
     vec3 c=A*(ambient(N)*(.62+.38*smoothstep(0.,2.2,wP.y))+SUNC*ndl*lit);
-    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); fr=max(fr,.3*step(.75,vG)); /* a pane shows the sky over the roofs opposite, and their shaded fronts below that */ c+=mix(GNDA*.6,skyBase(R),smoothstep(-.02,.3,R.y+(gr.b-.5)*.35))*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.15; }
+    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.); fr=max(fr,.3*step(.75,vG)); /* a pane shows the sky over the roofs opposite, and their shaded fronts below that */ c+=mix(GNDA*.6,skyBase(R),smoothstep(-.02,.3,R.y+(gr.b-.5)*.35))*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.15; }
     c=mix(c,t.rgb*vC,vE);
     gl_FragColor=vec4(haze(c,wP),a); }`;
 
@@ -83,7 +83,7 @@ export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial
     void main(){ vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${air < 1 ? `uniform float uT; ${WAVE}` : ''} ${HAZE}
     void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC; vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
-      float g=${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'}; if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.);
+      float g=${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'}; if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
       ${air < 1 ? BRIDGE : ''}
       gl_FragColor=vec4(mix(c,haze(c,wP),${air.toFixed(2)}),a); }`,
@@ -91,7 +91,7 @@ export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial
 
 /** Lamps, bulbs and distant lights in one draw. Never smaller than two pixels: a far light gets dimmer instead of flickering. */
 export const glowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { nz: { value: noise }, uP: { value: 540 }, uT: time, inMirror }, visible: hr.lamp > 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uP: { value: 540 }, uT: time }, visible: hr.lamp > 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `attribute vec3 color; attribute float size; attribute vec4 mv; attribute vec2 fx; uniform float uP,uT; varying vec3 vC;
     // mv: path and speed (above 0 runs along it again and again, below 0 goes there and back). fx: blink period (below 0: a tired lamp that flickers now and then) and phase
     vec3 pal(float i){ return i<.5?vec3(.12,.32,1.):(i<1.5?vec3(.6,.1,1.):(i<2.5?vec3(1.,.07,.12):vec3(1.,.72,.40))); }

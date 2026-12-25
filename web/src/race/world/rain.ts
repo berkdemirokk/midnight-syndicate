@@ -27,7 +27,7 @@ export const rain = (lamps: THREE.Vector3[], drips: number[]): THREE.Object3D[] 
     `attribute vec4 aS; uniform float uT; uniform vec3 uV; varying vec2 vU; varying vec3 vC; ${LIT}
     void main(){ vec3 size=vec3(${box.toFixed(1)},${high.toFixed(1)},${box.toFixed(1)}), fall=vec3(.9,-(9.+3.*aS.w),.5);
       vec3 o=mod(aS.xyz*size+fall*uT-cameraPosition+size*.5,size)-size*.5+cameraPosition; o.y=mod(aS.y*size.y+fall.y*uT,size.y);
-      vec3 rel=fall-uV*.8; vec3 d=rel*.026*(.6+.8*aS.w); vec3 to=cameraPosition-o; float far=length(to); vec3 side=normalize(cross(d,to));
+      vec3 rel=fall-uV*.8; vec3 d=rel*.026*(.6+.8*aS.w); vec3 to=cameraPosition-o; float far=length(to); vec3 side=normalize(cross(d,to)+vec3(1e-5));
       vec3 p=o+d*position.y+side*position.x*max(${wide.toFixed(3)},far*.0007);
       vU=vec2(position.x,position.y); vC=lit(o)*${k.toFixed(2)}*smoothstep(1.2,3.5,far)*(1.-smoothstep(${(box * 0.34).toFixed(1)},${(box * 0.5).toFixed(1)},length(to.xz)));
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,

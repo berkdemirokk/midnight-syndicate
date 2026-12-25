@@ -17,7 +17,7 @@ export const span = (spans: Span[]): THREE.Mesh => {
   const m = new THREE.ShaderMaterial({
     uniforms: { uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: `attribute vec3 aA,aB,aC; attribute vec4 aS; attribute float aD; uniform float uT; varying vec3 vC; varying vec2 vU; varying float vD; ${WAVE}
-      void main(){ vec3 p=mix(aA,aB,position.y), to=cameraPosition-p, d=normalize(aB-aA), side=normalize(cross(d,to)); float far=length(to), w=max(aS.y,far*.0036);
+      void main(){ vec3 p=mix(aA,aB,position.y), to=cameraPosition-p, d=normalize(aB-aA), side=normalize(cross(d,to)+vec3(1e-5)); float far=length(to), w=max(aS.y,far*.0036);
         vec3 c=aC; if(aS.x>=0.) c*=wave(aS.x+p.x/900.,uT);
         vC=c*aS.z*exp(-far*.00045)*(1.-aS.w*position.y); vU=vec2(position.x, position.y*length(aB-aA)/max(aD,1e-3)); vD=aD;
         gl_Position=projectionMatrix*viewMatrix*vec4(p+side*position.x*w,1.); }`,

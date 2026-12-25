@@ -83,7 +83,8 @@ export class Life {
     ({ actors: this.actors, carts: this.carts } = cast(lay, spots, wisps));
     const [hi, lo] = this.people.material;
     // People shaders belong to people.ts: give them this hour's air, and the sun's colour where the lamp's was
-    if (hr.sun) for (const m of [hi, lo]) { m.fragmentShader = m.fragmentShader.replace(NIGHT_HAZE, HAZE); m.vertexShader = m.vertexShader.replace(/vec3\(1\.,\.6,\.29\)|vec3\(1\.,\.66,\.36\)/g, vec(hr.col.map(v => v / hr.col[0]) as [number, number, number])); }
+    for (const m of [hi, lo]) m.fragmentShader = m.fragmentShader.replace(NIGHT_HAZE, HAZE); // rain has its own air too
+    if (hr.sun) for (const m of [hi, lo]) { m.vertexShader = m.vertexShader.replace(/vec3\(1\.,\.6,\.29\)|vec3\(1\.,\.66,\.36\)/g, vec(hr.col.map(v => v / hr.col[0]) as [number, number, number])); }
     this.fine = crowd(hi, CAP.fine); this.plain = crowd(lo, CAP.plain); this.mirrored = crowd(lo, CAP.fine, this.fine);
     // the nearest few are drawn again, coarser, in the wet road's mirror image and nowhere else
     this.mirrored.m.userData.mirror = true; this.mirrored.m.onBeforeRender = () => { this.mirrored.g.instanceCount = inMirror.value ? Math.min(CAP.mirror, this.fine.g.instanceCount) : 0; };
