@@ -46,6 +46,7 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
             wanted = 0
             search += 1
             GKMatchmaker.shared().cancel()
+            match?.delegate = nil
             match?.disconnect()
             match = nil
         case "activity":
