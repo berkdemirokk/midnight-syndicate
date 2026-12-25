@@ -1,15 +1,15 @@
 /** Draws the moving traffic in two draws: bodies with their lamps and the turning wheels as one batch, then all halos and shadows.
  *  Both stay out of the road's mirror: the draws are worth more than a passing van's reflection. */
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cam } from '../ctx';
-import { Glows, box, flatten, tinted } from './fleet_view';
+import { Glows, box, tinted } from './fleet_view';
 import { LANE } from './traffic';
+import { vehicle, type Part } from './world/vehicle';
 import type { Race } from './sim';
 
-/** cab, van, panel van */
-const KINDS = ['cab', 'van', 'panel_van'], PAINT = [0xd89c10, 0x9a9da0, 0x4a678f], MOST = 7;
+/** taxi, delivery van, minibus */
+const KINDS = ['taxi', 'van', 'minibus'] as const, PAINT = [0xd89c10, 0x6c7076, 0x8f9aa6], MOST = 7;
 /** Farthest a vehicle is drawn, metres. */
 const SEEN = 130;
 interface Kind { id: number; hubs: THREE.Vector3[]; half: number; wide: number; }
@@ -27,20 +27,18 @@ export class TrafficView {
   readonly ready: Promise<void>;
   constructor(private readonly parent: THREE.Object3D) { cam.layers.enable(1); this.glow.mesh.layers.set(1); parent.add(this.glow.mesh); this.ready = this.load(); } // layer 1: seen by the race camera only
   private async load(): Promise<void> {
-    const loader = new GLTFLoader(), models = await Promise.all(KINDS.map(k => loader.loadAsync(`models/traffic_${k}.glb`))); if (this.dead) return;
-    const parts: { whole: THREE.BufferGeometry; hubs: THREE.Vector3[] }[] = [];
-    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.2, side: THREE.DoubleSide, forceSinglePass: true });
+    await null; if (this.dead) return; // built in code; one tick later, as a loaded model would arrive
+    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.2 });
     // A colour past 1 is a lit lamp, part of the same draw
     skin.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (max(vColor.r, vColor.g) > 1.0) { totalEmissiveRadiance = vColor.rgb; diffuseColor.rgb = vec3(0.0); } else totalEmissiveRadiance += vColor.rgb * 0.1 + 0.006; // the street\'s own light: without it dark paint is a black hole'); };
-    for (const [kind, g] of models.entries()) {
-      const hubs: THREE.Vector3[] = []; g.scene.traverse(o => { if (/^wheel_/.test(o.name)) hubs.push(o.position.clone()); });
-      const material = (m: THREE.Mesh): string => (m.material as THREE.Material).name, skip = /^(col_|brake_|interior|exhaust|wheel_)/;
-      // Modelled triangles as they are: thinning them folded the panels like paper
-      const colour = (m: THREE.Mesh): THREE.Color | undefined => { if (skip.test(m.name)) return undefined; const n = material(m); return /Light|Lens/.test(n) ? (/Rear/.test(n) ? new THREE.Color(1.1, 0.03, 0.02) : new THREE.Color(1.05, 0.96, 0.8)) : new THREE.Color(/Paint/.test(n) ? PAINT[kind] : /Glass/.test(n) ? 0x0c1016 : /Chrome/.test(n) ? 0x70747c : 0x1a1b1e); };
-      parts.push({ whole: flatten(g.scene, colour), hubs });
-    }
+    const lit: Record<string, THREE.Color> = { LightFront: new THREE.Color(1.05, 0.96, 0.8), LightRear: new THREE.Color(1.1, 0.03, 0.02), Sign: new THREE.Color(1.3, 0.85, 0.25) };
+    const geometry = (part: Part, paint: THREE.Color): THREE.BufferGeometry => {
+      const g = new THREE.BufferGeometry(), col = part.c.flatMap(c => (lit[part.name] ?? (part.name === 'Paint' ? new THREE.Color(c[0] * paint.r, c[1] * paint.g, c[2] * paint.b) : new THREE.Color(c[0], c[1], c[2]))).toArray());
+      g.setAttribute('position', new THREE.Float32BufferAttribute(part.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(part.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(part.i); return g.toNonIndexed();
+    };
+    const parts = KINDS.map((k, i) => { const b = vehicle(k, true), paint = new THREE.Color(PAINT[i]); return { whole: mergeGeometries(b.parts.map(p => geometry(p, paint)))!, hubs: b.wheels, half: b.half, wide: b.wide }; });
     const tyre = wheel(), bodies = new THREE.BatchedMesh(MOST * 5, parts.reduce((n, p) => n + p.whole.getAttribute('position').count, tyre.getAttribute('position').count), 0, skin);
-    for (const [kind, { whole, hubs }] of parts.entries()) { whole.computeBoundingBox(); const b = whole.boundingBox!; this.kinds[kind] = { id: bodies.addGeometry(whole), hubs, half: b.max.z, wide: b.max.x }; whole.dispose(); }
+    for (const [kind, { whole, hubs, half, wide }] of parts.entries()) { this.kinds[kind] = { id: bodies.addGeometry(whole), hubs, half, wide }; whole.dispose(); }
     for (let i = 0; i < MOST; i++) bodies.setVisibleAt(bodies.addInstance(this.kinds[0].id), false);
     const spare = bodies.addGeometry(tyre); tyre.dispose(); for (let i = 0; i < MOST * 4; i++) bodies.setVisibleAt(bodies.addInstance(spare), false); // ids after the bodies
     bodies.frustumCulled = false; bodies.layers.set(1); this.parent.add((this.bodies = bodies));
