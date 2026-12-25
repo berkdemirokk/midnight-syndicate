@@ -129,6 +129,13 @@ const shelf = (b: Bag, P: [number, number][], Q: [number, number][], y: number, 
 /** A flat piece on the wall between two points of a plan: u0..u1 along the segment, lifted off the wall by o. */
 const pane = (b: Bag, a: [number, number], c: [number, number], u0: number, u1: number, y0: number, y1: number, k: Look, o = 0.04): void => { const dx = c[0] - a[0], dz = c[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, p = (u: number, y: number): RGB => [a[0] + dx * u + nx * o, y, a[1] + dz * u + nz * o]; b.quad(p(u0, y0), p(u1, y0), p(u1, y1), p(u0, y1), k); };
 
+/** A dress form in the window: shoulders, waist and a falling coat cut as one outline, head above, on a thin stand. */
+const dummy = (b: Bag, a: [number, number], c: [number, number], u: number, col: RGB): void => {
+  const l = Math.hypot(c[0] - a[0], c[1] - a[1]), dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l, x = a[0] + dx * u * l, z = a[1] + dz * u * l, p = (o: number, y: number): RGB => [x + dx * o - dz * 0.09, KERB + y, z + dz * o + dx * 0.09];
+  const cut = (rows: readonly (readonly [number, number])[], k: Look): void => { for (let i = 1; i < rows.length; i++) { const [y0, w0] = rows[i - 1], [y1, w1] = rows[i]; b.quad(p(-w0, y0), p(w0, y0), p(w1, y1), p(-w1, y1), k); } };
+  cut([[1.0, 0.27], [1.45, 0.17], [1.62, 0.15], [1.95, 0.23], [2.06, 0.2], [2.12, 0.05]], { c: col, glow: 0.22 }); cut([[2.12, 0.045], [2.2, 0.05], [2.26, 0.1], [2.38, 0.11], [2.47, 0.06]], { c: hex(0xbfa88c), glow: 0.3 }); cut([[0.5, 0.11], [0.54, 0.02], [1.0, 0.02]], { c: hex(0x6a5030), glow: 0.3 });
+};
+
 const CREAM = [0xd9cbb0, 0xcfc4b2, 0xe0d3c0, 0xc3b49c, 0xd2c0a8, 0xbfc0ba].map(hex);
 /** Cream render over a dark stone ground floor of bright shop windows; ribbon balconies that turn the corners, lit from below. */
 const block = (b: Bag, h: House): void => {
@@ -137,10 +144,12 @@ const block = (b: Bag, h: House): void => {
   // Ground floor: polished dark stone, tall windows with a figure or two standing in the light, gold name above
   ring(b, wall, KERB, g, { c: hex(0x2c2824), gloss: 0.7 });
   const front = [[wall[1], wall[2]], [wall[2], wall[3]], [wall[3], wall[4]], [wall[4], wall[5]], [wall[5], wall[6]], [wall[6], wall[7]], [wall[7], wall[8]]] as const, flat = front[3], name = LUXE[h.i % LUXE.length];
-  const shop: Look = { c: [1, 0.74, 0.46], glow: 0.62 };
-  for (const [a, c] of [front[1], front[5]]) pane(b, a, c, 0.08, 0.92, KERB + 0.5, g - 1.35, shop);
-  for (let k = 0; k < 3; k++) { const u0 = 0.03 + k * 0.325, u1 = u0 + 0.29; pane(b, flat[0], flat[1], u0, u1, KERB + 0.45, g - 1.35, shop); if (k === 1) { pane(b, flat[0], flat[1], u0 + 0.09, u1 - 0.09, KERB + 0.45, KERB + 2.7, { c: [1, 0.5, 0.2], glow: 0.3 }, 0.06); continue; }
-    for (const m of [0.3, 0.68]) { const u = u0 + 0.29 * m, coat: Look = { c: hex([0x2a2a30, 0x7a2430, 0xb89a6a, 0x23344a][Math.floor(r() * 4)]) , glow: 0.14 }; pane(b, flat[0], flat[1], u - 0.022, u + 0.022, KERB + 0.6, KERB + 1.45, { c: hex(0x17130f) }, 0.07); pane(b, flat[0], flat[1], u - 0.036, u + 0.036, KERB + 1.4, KERB + 2.15, coat, 0.08); pane(b, flat[0], flat[1], u - 0.015, u + 0.015, KERB + 2.2, KERB + 2.5, coat, 0.08); } }
+  // a window: warm room, darker towards the floor, a lit cornice, two glazing bars and a brass rail
+  const lite = (a: [number, number], c: [number, number], u0: number, u1: number): void => { const y0 = KERB + 0.45, y1 = g - 1.35, m = y0 + (y1 - y0) * 0.45; pane(b, a, c, u0, u1, y0, m, { c: [1, 0.55, 0.26], glow: 0.2 }); pane(b, a, c, u0, u1, m, y1, { c: [1, 0.64, 0.32], glow: 0.36 }); pane(b, a, c, u0, u1, y1 - 0.14, y1 - 0.04, { c: [1, 0.85, 0.62], glow: 2 }, 0.06);
+    for (const u of [u0, (u0 + u1) / 2, u1]) pane(b, a, c, u - 0.004, u + 0.004, y0, y1, { c: hex(0x14100c) }, 0.1); pane(b, a, c, u0, u1, y0 + 0.5, y0 + 0.56, { c: hex(0x8a6a3a), glow: 0.3 }, 0.11); };
+  for (const [a, c] of [front[1], front[5]]) lite(a, c, 0.08, 0.92);
+  for (let k = 0; k < 3; k++) { const u0 = 0.03 + k * 0.325, u1 = u0 + 0.29; lite(flat[0], flat[1], u0, u1); if (k === 1) { pane(b, flat[0], flat[1], u0 + 0.09, u1 - 0.09, KERB + 0.45, KERB + 2.7, { c: [1, 0.5, 0.2], glow: 0.3 }, 0.06); continue; }
+    for (const m of [0.3, 0.68]) dummy(b, flat[0], flat[1], u0 + 0.29 * m, hex([0x2a2a30, 0x7a2430, 0xb89a6a, 0x23344a, 0xd8d0c0][Math.floor(r() * 5)])); }
   b.quad([-2.6, g - 1.15, 0.08], [2.6, g - 1.15, 0.08], [2.6, g - 0.35, 0.08], [-2.6, g - 0.35, 0.08], { c: [1, 0.92, 0.8], cell: name, glow: 1.15 });
   shelf(b, inner, slab, g, { c: cream }); ring(b, slab, g - 0.2, g, { c: cream, glow: 0.14 }); shelf(b, inner, slab, g - 0.2, { c: cream, glow: 0.2 }, false);
   for (let f = 0; f < floors; f++) {
