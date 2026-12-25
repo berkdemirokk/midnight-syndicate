@@ -54,7 +54,7 @@ export class World {
     const inland = lots(lay, this.lights, spots);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
-      for (const b of inland) this.put(b.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
+      for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]); }
       for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
       pairs.forEach((p, i) => {
         if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.plain], [-1e9, D.mirrorFar]); this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); }
