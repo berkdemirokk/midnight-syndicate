@@ -26,7 +26,7 @@ const frag = (kind: 0 | 1): string => `
   #ifdef USE_FOG
   {
     vec3 N = normalize((vec4(normal, 0.) * viewMatrix).xyz), V = normalize(cameraPosition - vStWorld), R = reflect(-V, N);
-    float low = smoothstep(.12, .78, vStWorld.y), nv = max(dot(N, V), 0.), up = max(N.y, 0.);
+    float low = smoothstep(.12, .78, vStWorld.y), nv = clamp(dot(N, V), 0., 1.), up = max(N.y, 0.);
     ${kind ? 'outgoingLight *= mix(.5, 1., low) * (1. - .22 * stRain); // the lower flanks see road; wet paint is deeper' : ''}
     float flat_ = max(length(R.xz), .2), far = 8. / flat_;
     vec3 q = vStWorld + R * far; float h = q.y, s = q.x * .83 + q.z * .56, F = .06 + .94 * pow(1. - nv, 4.);

@@ -86,7 +86,7 @@ export class Hall {
           vec2 uv=vec2(dot(ax,vec3(wP.x,-wP.z,1.)),dot(ay,vec3(wP.x,-wP.z,1.))); vec3 L=texture2D(tL,uv).rgb; L=L*L*6.;
           float sh=1.; if(top){ vec2 q=loc/vec2(3.2,6.)+.5; if(all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.)))) sh=1.-texture2D(tShade,q).a; }
           if(!top){ float d=max(R-${(TT + 0.125).toFixed(3)},0.); L+=vec3(1.,.44,.13)*(3.4*exp(-d*d*180.)+1.5*exp(-d*9.)+.5*exp(-d*1.7)); } else L+=vec3(1.,.5,.2)*.05*smoothstep(${TT.toFixed(2)}-.5,${TT.toFixed(2)},R);
-          vec3 V=normalize(cameraPosition-wP),col=alb*L*sh; float fr=.045+.955*pow(1.-max(V.y,0.),5.);
+          vec3 V=normalize(cameraPosition-wP),col=alb*L*sh; float fr=.045+.955*pow(1.-clamp(V.y,0.,1.),5.);
           vec2 m=rUv.xy/rUv.w; m+=(vec2(h1(id),h1(id+7.))-.5)*vec2(.010,.012)+(vec2(n1(p*31.),n1(p*31.+9.))-.5)*.006*(1.+rough); float lod=.6+rough*3.6; vec3 rf=vec3(0.); float w=0.;
           for(int i=0;i<5;i++){ float o=float(i)-1.6; float a=exp(-o*o*.35); rf+=min(textureLod(tM,m+vec2(0.,o*(.006+rough*.028)),lod+abs(o)*.3).rgb,vec3(3.))*a; w+=a; }
           col+=rf/w*fr*(1.-.62*rough)*(1.-.6*seam)*mix(1.,sh,.55)*uOn;
