@@ -84,7 +84,7 @@ export class Sound {
 
   /** Entrants in race order, rivals first and the player last: picks each car's engine. Others are let go. */
   cars(ids: CarId[]): void {
-    this.ids = [...ids]; this.seen = undefined; if (!this.ready) return;
+    this.ids = [...ids]; this.seen = undefined; if (!this.ready) return; for (const l of this.riv) l?.set(undefined, 0); // a race with fewer cars leaves no voice running
     const used = new Set(ids.map(id => FLEET[id].engine)); for (const e of this.banks.keys()) if (!used.has(e)) this.banks.delete(e);
     ids.forEach((id, i) => this.bank(FLEET[id].engine, i === ids.length - 1));
   }

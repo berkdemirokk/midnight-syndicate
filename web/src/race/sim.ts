@@ -1,5 +1,7 @@
 /** Race rules, driving model and rivals. No rendering and no DOM, so it runs in tests. Units: metres, seconds, radians. */
 import { PLACES, type PlaceId } from './place';
+import type { Mode } from '../career';
+import { DriftScore, GHOST_DT, Skills, targetPlace, type Ghost } from './modes';
 export const ROAD = 15;
 export const LAPS = 2;
 
@@ -62,6 +64,8 @@ export class CarSim {
   /** For camera, sound and effects: rear tyre slip 0-1, accelerations in g (latG + = turning right), seconds since a gear change, slipstream 0-1, wall rubbing 0-1, side last touched (-1 left, 1 right). */
   slip = 0; latG = 0; longG = 0; shift = 9; draft = 0; scrape = 0; hitSide = 1;
   idx = -1; s = 0; d = 0; lap = 0; done = 0; private last = -1;
+  /** seconds of extra pull earned by a skill; knockout: which car out this was (0 still in); gone: cleared off the road */
+  sling = 0; out = 0; gone = false;
   private turn = 0; private pedal = 0; private sliding = 0; private full = 0; private stab = 0; private off = 0; private counter = 0; private self = 0; private recover = 0; /** spin knocked into the car by contact, rad/s */ kick = 0;
   constructor(readonly spec: Spec) {}
   get speed(): number { return Math.hypot(this.vx, this.vz); }
@@ -99,6 +103,7 @@ export class CarSim {
     let a = inp.throttle * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1);
     if (this.sliding) a *= Math.max(0.3, 1 - 1.05 * Math.abs(beta));
     a += this.draft * 1.4 * inp.throttle;
+    if (this.sling > 0) { this.sling -= dt; a += 4.5 * inp.throttle; }
     if (this.recover > 0) { this.recover -= dt; a *= 1.2; } // gathering it up after a big hit
     if (this.boosting) a += 6.5 * clamp((sp.top * 1.14 - v) / (sp.top * 0.18), 0, 1);
     let resist = ((e * KNEE) / sp.top - roll) * aero * (v / sp.top) ** 2 * (1 - 0.55 * this.draft) + roll;
@@ -277,44 +282,75 @@ export class Rival {
 /** Pace of the three rivals, quickest first. */
 export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
+export interface RaceOptions { mode?: Mode; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; }
 export class Race {
+  readonly mode: Mode; readonly targets: number[]; readonly ghost?: Ghost; readonly names: string[];
+  readonly drift = new DriftScore(); readonly skills = new Skills();
+  /** cars still racing (knockout drops them), the ones dropped in order, when the player's race ended and the run being recorded */
+  live: CarSim[]; readonly fallen: CarSim[] = []; endAt = 0; readonly record: Ghost = { t: 0, p: [], d: [] };
   readonly track: Track; readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
-  /** specs: three rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
-  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast') {
+  /** specs: the rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
+  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
+    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel'];
     this.track = new Track(place);
-    const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]];
-    slots.forEach(([s, d], i) => {
-      const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);
-      if (i < 3) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1));
+    const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]], n = specs.length - 1;
+    specs.forEach((sp, i) => {
+      const [s, d] = slots[i], c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
+      if (i < n) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1));
     });
-    this.player = this.cars[3]; this.order = [...this.cars]; this.rank();
+    this.player = this.cars[n]; this.live = [...this.cars]; this.order = [...this.cars]; this.rank();
   }
   private rank(): void { this.order.sort(this.ahead); } // in place: this runs 120 times a second
-  private readonly ahead = (a: CarSim, b: CarSim): number => (a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.progress(this.track) - a.progress(this.track));
+  private readonly ahead = (a: CarSim, b: CarSim): number => (a.out || b.out ? (a.out && b.out ? b.out - a.out : a.out ? 1 : -1) : a.done && b.done ? a.done - b.done : a.done ? -1 : b.done ? 1 : b.progress(this.track) - a.progress(this.track));
   position(): number { return this.order.indexOf(this.player) + 1; }
   step(dt: number, inp: Input): void {
-    this.clock += dt; if (this.phase === 'grid') { if (this.clock < 0) return; this.phase = 'race'; }
+    this.clock += dt; this.skills.step(this, inp, dt); if (this.phase === 'grid') { if (this.clock < 0) return; this.phase = 'race'; }
     this.slipstream(dt);
-    for (const r of this.rivals) r.car.step(dt, this.track, r.drive(this.track, this.cars, this.player, this.clock));
+    for (const r of this.rivals) if (r.car.out) this.retire(r.car, dt); else r.car.step(dt, this.track, r.drive(this.track, this.live, this.player, this.clock));
     this.player.step(dt, this.track, this.phase === 'finish' ? { steer: this.cruise(), throttle: this.player.speed < 22 ? 0.4 : 0, brake: this.player.speed > 24 ? 0.4 : 0, nitro: false } : inp);
     // Cars, then walls, then cars again: a car squeezed against the barrier ends up in neither.
-    this.contacts(); for (const c of this.cars) c.walls(this.track); this.contacts();
-    for (const c of this.cars) if (!c.done && c.lap >= this.laps) c.done = this.clock;
-    this.rank(); if (this.player.done && this.phase === 'race') { this.phase = 'finish'; this.result = this.position(); }
+    this.contacts(); for (const c of this.live) c.walls(this.track); this.contacts();
+    for (const c of this.live) if (!c.done && c.lap >= this.laps) c.done = this.clock;
+    if (this.phase === 'race') {
+      this.drift.step(this.player, dt);
+      if (this.mode === 'time' && this.clock >= this.record.p.length * GHOST_DT && this.record.p.length < 1200) { this.record.p.push(Math.round(this.player.progress(this.track))); this.record.d.push(Math.round(this.player.d * 10)); }
+    }
+    this.rank(); if (this.mode === 'knockout') this.knock();
+    if (this.phase === 'race' && (this.player.done || this.player.out)) this.end();
+  }
+  /** Each time the leader completes a lap the car in last place is out. */
+  private knock(): void {
+    while (this.fallen.length < this.laps && this.live.length > 1 && !this.player.out && this.order[0].lap > this.fallen.length) {
+      const c = this.order[this.live.length - 1]; if (c.done) break;
+      this.fallen.push(c); c.out = this.fallen.length; if (c !== this.player) this.live = this.live.filter(o => o !== c); this.rank();
+    }
+  }
+  private end(): void {
+    const me = this.player; this.phase = 'finish'; this.endAt = this.clock; this.drift.finish();
+    this.record.t = me.done;
+    this.result = this.mode === 'time' ? targetPlace(me.done, this.targets, false) : this.mode === 'drift' ? targetPlace(this.drift.score, this.targets, true) : this.mode === 'duel' && this.position() > 1 ? 4 : this.position();
+    if ((this.mode === 'time' || this.mode === 'drift') && !this.targets.length) this.result = 1;
+  }
+  /** A car that is out pulls to the kerb, and leaves the road once nobody can see it go. */
+  private retire(c: CarSim, dt: number): void {
+    if (c.gone) return; const t = this.track, g = gap(t, this.player, c);
+    if (g < -14 || Math.abs(g) > 110) { Object.assign(c, { gone: true, x: 1e5, z: 1e5, vx: 0, vz: 0, slip: 0, drift: 0, scrape: 0, braking: false, boosting: false }); return; }
+    const p = t.at(c.s + 14, (Math.sign(c.d) || 1) * 5.6), w = Math.atan2(-(p.x - c.x), -(p.z - c.z));
+    c.step(dt, t, { steer: clamp(-wrap(w - c.h) * 3, -0.9, 0.9), throttle: c.speed < 9 ? 0.3 : 0, brake: c.speed > 12 ? 0.6 : 0, nitro: false });
   }
   private cruise(): number { const c = this.player, p = this.track.at(c.s + 16, c.d * 0.8), w = Math.atan2(-(p.x - c.x), -(p.z - c.z)); return clamp(-wrap(w - c.h) * 3, -0.9, 0.9); }
   /** Tucked in behind a moving car there is less air to push. */
   private slipstream(dt: number): void {
-    for (const c of this.cars) {
+    for (const c of this.live) {
       const fx = -Math.sin(c.h), fz = -Math.cos(c.h); let best = 0;
-      for (const o of this.cars) { const dx = o.x - c.x, dz = o.z - c.z, l = dx * fx + dz * fz, side = Math.abs(dz * fx - dx * fz); if (o !== c && l > 3.5 && l < 30 && side < 2.4 && o.speed > 20) best = Math.max(best, Math.min(1, (30 - l) / 20) * (1 - side / 4)); }
+      for (const o of this.live) { const dx = o.x - c.x, dz = o.z - c.z, l = dx * fx + dz * fz, side = Math.abs(dz * fx - dx * fz); if (o !== c && l > 3.5 && l < 30 && side < 2.4 && o.speed > 20) best = Math.max(best, Math.min(1, (30 - l) / 20) * (1 - side / 4)); }
       c.draft += (best - c.draft) * Math.min(1, dt * 3);
     }
   }
   private contacts(): void {
-    for (let i = 0; i < this.cars.length; i++) for (let j = i + 1; j < this.cars.length; j++) {
-      const a = this.cars[i], b = this.cars[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9) continue;
+    for (let i = 0; i < this.live.length; i++) for (let j = i + 1; j < this.live.length; j++) {
+      const a = this.live[i], b = this.live[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9) continue;
       const wa = b.mass / (a.mass + b.mass), wb = 1 - wa; // the lighter car gives more ground
       for (const p of ENDS) for (const q of ENDS) {
         const dx = b.x - Math.sin(b.h) * q - a.x + Math.sin(a.h) * p, dz = b.z - Math.cos(b.h) * q - a.z + Math.cos(a.h) * p, d = Math.hypot(dx, dz) || 1e-3; if (d >= 2 * CIRCLE) continue;
