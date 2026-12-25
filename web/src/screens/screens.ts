@@ -18,7 +18,9 @@ const MORE: typeof PAINTS = [...PAINTS, ['#e8e6df', 'İnci beyazı', 'Pearl whit
 type Cat = keyof typeof T.cats;
 const CATS = Object.keys(T.cats) as Cat[];
 /** Where the car turns to show each choice; 0 is the resting three-quarter view. */
-const AIM: Partial<Record<Cat, number>> = { rim: -0.65, rimColor: -0.65, wing: 4.4, plate: 3.75, stripe: 0, tint: -0.4 };
+const AIM: Partial<Record<Cat, number>> = { rim: -0.55, rimColor: -0.55, wing: 4.4, plate: 3.75, tint: -0.4 };
+// An upright screen is narrower than the car's side, so it stays at three-quarters there
+const aim = (c: Cat): number => (innerHeight > innerWidth && (c === 'rim' || c === 'rimColor') ? 0 : AIM[c] ?? 0);
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const put = (id: string, text: string): void => { $(id).textContent = text; };
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -49,14 +51,14 @@ export class Screens {
   /** Back to the home screen (or another one). The car on show goes back to the one you drive when you tune or leave. */
   open(screen: 'home' | 'tune' | 'style' | 'races' = 'home'): void {
     // What was only tried on comes off
-    this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? AIM[this.cat] ?? 0 : screen === 'home' && this.screen === 'style' ? 0 : undefined);
+    this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? aim(this.cat) : screen === 'home' && this.screen === 'style' ? 0 : undefined);
     this.screen = screen; $('#garage').dataset.screen = screen;
     if (screen !== 'home' && !this.owned()) this.pick(this.save.car);
     if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
     this.frameCar(); requestAnimationFrame(() => { this.garage.measure(); this.garage.reveal(false); });
   }
   /** On a wide screen the race list stands on the right, so the car moves left to stay in view. */
-  frameCar(): void { this.garage.shift(this.screen === 'races' && innerWidth > innerHeight ? $('#s-races').offsetWidth / 2 : 0); }
+  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'style' ? '#g-car' : ''; this.garage.shift(panel && innerWidth > innerHeight ? $(panel).offsetWidth / 2 : 0); }
 
   private pick(id: CarId): void {
     const own = this.save.cars[id]; if (own) { this.save.car = id; this.commit(); }
@@ -72,7 +74,7 @@ export class Screens {
     for (const c of CATS) { const b = el('button', T.cats[c]); b.dataset.cat = c; b.onclick = () => this.choose(c); cats.append(b); }
     look.append(cats, opts); $('#g-bottom').append(look);
   }
-  private choose(c: Cat): void { this.cat = c; this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(AIM[c] ?? 0); $('#l-opts').scrollLeft = 0; this.panel(); }
+  private choose(c: Cat): void { this.cat = c; this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(aim(c)); $('#l-opts').scrollLeft = 0; this.panel(); }
   /** A tap puts it on at once. Free and owned choices are kept straight away, the others wait for the buy button. */
   private tryOn(key: LookKey, value: number | string | undefined): void {
     const id = this.garage.car, own = this.save.cars[id]!;
