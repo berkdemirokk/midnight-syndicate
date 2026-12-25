@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHAPTERS, EVENTS, daily, dailyDone, dayKey, eventSpecs, measureTargets, newSave, onRoad, readSave, rivalSpec, settle, settleDaily, targetsOf, type RaceEvent } from '../src/career';
+import { CHAPTERS, EVENTS, daily, dailyDone, dayKey, eventSpecs, measureTargets, newSave, onRoad, readSave, rivalSpec, settle, spec, settleDaily, targetsOf, type RaceEvent } from '../src/career';
 import { READY } from '../src/car/fleet';
 import { DriftScore, Drifter, ghostAt, ghostTime, readGhost, soloRun, targetPlace, writeGhost } from '../src/race/modes';
 import { CarSim, KAGERO, Race, Rival, Track, type Input } from '../src/race/sim';
 
+const newSpec = () => spec(newSave());
 const DT = 1 / 60, idle: Input = { steer: 0, throttle: 0, brake: 0, nitro: false };
 const run = (e: RaceEvent, skill = 0.95): Race => {
   const r = new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa']), 3, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
@@ -74,4 +75,12 @@ test('the daily race: same for a date, pays once, never twice by turning the clo
   assert.equal(settleDaily(s, '2026-12-30', 1).money, 0); assert.equal(s.money, money); assert.equal(settleDaily(s, '2027-01-01', 2).streak, 2); assert.equal(settleDaily(s, '2027-01-09', 1).streak, 1);
   assert.deepEqual(readSave(JSON.stringify(s)).daily, s.daily);
   run(daily('2026-12-25'));
+});
+test('a car nobody touches never wins: busted in every chase, off the podium everywhere else', () => {
+  const hands: Input = { ...idle, throttle: 1 }; // the gas is automatic on a phone
+  for (const e of EVENTS) for (const seed of e.mode === 'chase' ? [1, 4, 6] : [1]) {
+    const r = new Race(eventSpecs(e, newSpec(), ['kagero', 'falke', 'lumessa']), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
+    while (r.phase !== 'finish' && r.clock < 400) r.step(DT, hands);
+    assert.equal(r.result || 4, 4, `${e.id} seed ${seed}`);
+  }
 });

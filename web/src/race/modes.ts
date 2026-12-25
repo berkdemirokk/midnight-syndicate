@@ -94,10 +94,11 @@ export const ghostAt = (g: Ghost, clock: number): { p: number; d: number } => {
 /**
  * A first-timer at drifting: drives the road, and at a real bend turns in hard, dabs the brake, holds it a moment and lets the car sort itself out.
  * The drift targets are measured with this, so they are ones a beginner can reach.
+ * Skill is mostly how soon it goes again: the pace alone hardly changes a score.
  */
 export class Drifter {
-  private readonly rival: Rival; private last = 0; private dir = 0; private since = 0; private rest = 0;
-  constructor(readonly car: CarSim, skill: number) { this.rival = new Rival(car, skill, 3.2); }
+  private readonly rival: Rival; private last = 0; private dir = 0; private since = 0; private rest = 0; private readonly wait: number;
+  constructor(readonly car: CarSim, skill: number) { this.rival = new Rival(car, skill, 3.2); this.wait = Math.max(0.3, 1 + Math.max(0, 0.86 - skill) * 10 - Math.max(0, skill - 0.94) * 8); } // one second where the targets are measured
   drive(t: Track, all: CarSim[], player: CarSim, time: number): Input {
     const c = this.car, o = this.rival.drive(t, all, player, time), k = t.k[(c.idx + Math.round((6 + c.speed * 0.6) / t.step)) % t.n], dt = Math.max(0, Math.min(0.1, time - this.last)); this.last = time; // timed by the clock, not by how often it is asked
     this.rest -= dt;
@@ -105,7 +106,7 @@ export class Drifter {
     if (!this.dir) return o;
     this.since += dt; o.nitro = false; o.throttle = 1; o.brake = this.since >= 0.34 && this.since < 0.48 ? 1 : 0;
     o.steer = this.dir * (this.since < 0.48 ? 1 : 0.55);
-    if (this.since >= 0.78) { this.dir = 0; this.rest = 1; }
+    if (this.since >= 0.78) { this.dir = 0; this.rest = this.wait; }
     return o;
   }
 }

@@ -10,6 +10,10 @@ const ROLES = [[3.5, -4], [5, 4], [12, 0]] as const;
 const CLEAR = 4;
 /** When the roadblocks of the harder chases go up, seconds, and how far ahead of you. */
 const BLOCKS = [24, 52], AHEAD = 230;
+/** Hands off this long, seconds, and they have you, as long as they can see you: no driver, no getaway. */
+const LET_GO = 4, SIGHT = 120;
+/** Two cars are easier to shake than three. */
+const PAIR = 0.75;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
@@ -49,8 +53,9 @@ export class Police {
       if (c.spin > 0) return;
       const far = Math.hypot(c.x - me.x, c.z - me.z); nearest = Math.min(nearest, far); if (far < 9) near++;
     });
-    // Stopped with them on you fills it fast, being boxed in fills it, a clear road empties it
-    this.meter = clamp(this.meter + dt * (me.speed < 12 && nearest < 24 ? 0.14 : near >= 2 ? 0.015 * near : near ? 0.01 : nearest > 14 ? -0.055 : -0.02), 0, 1);
+    // Stopped with them on you fills it fast, being boxed in fills it, a clear road empties it; a car nobody is driving fills it near or not
+    const hunt = this.cars.length < 3 ? PAIR : 1, fill = me.speed < 12 && nearest < 24 ? 0.14 : near >= 2 ? 0.015 * near * hunt : near ? 0.01 * hunt : nearest > 14 ? -0.055 : -0.02;
+    this.meter = clamp(this.meter + dt * (me.untouched > LET_GO && nearest < SIGHT ? Math.max(0.07, fill) : fill), 0, 1);
     this.peak = Math.max(this.peak, this.meter);
   }
 }
