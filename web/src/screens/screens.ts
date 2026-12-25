@@ -9,6 +9,7 @@ import { compare } from '../garage/compare';
 import { layout } from '../input';
 import { stats, type Stats } from '../garage/stats';
 import { PLACES } from '../race/place';
+import { CHASE_TIME } from '../race/police';
 import { writeGhost } from '../race/modes';
 import type { Race, Spec } from '../race/sim';
 import { keep, settings, store } from './settings';
@@ -196,7 +197,7 @@ export class Screens {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
-      const info = why || `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${T[e.time]} · ${T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      const info = why || `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${T[e.time]} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${was}` : ''}`;
       return this.row(e, String(e.chapter * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
@@ -208,8 +209,8 @@ export class Screens {
   /** One line on what to do. */
   private rule(e: RaceEvent): string {
     if (e.mode === 'duel') return T.rule.duel(rivalNames(e)[0]);
-    if (e.mode === 'time') return T.rule.time(clock(targetsOf(e)[2]));
-    if (e.mode === 'drift') return T.rule.drift(num(targetsOf(e)[2]));
+    if (e.mode === 'time') return T.rule.time(clock(targetsOf(e, this.save.miss[e.id])[2]));
+    if (e.mode === 'drift') return T.rule.drift(num(targetsOf(e, this.save.miss[e.id])[2]));
     return T.rule[e.mode];
   }
   private today(): HTMLLIElement {
@@ -227,7 +228,7 @@ export class Screens {
   /** Pays out the moment the line is crossed, so nothing is lost if the game is closed on the result screen. */
   finish(e: RaceEvent, race: Race, wallHits: number): void {
     const s = this.save, open = EVENTS.filter(x => isOpen(s, x)), had = s.money, place = race.result, time = race.player.done, score = race.drift.score, today = !!e.car;
-    const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, time, wallHits, score); this.raced = e; this.commit();
+    const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e; this.commit();
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
     const news = [
@@ -236,8 +237,8 @@ export class Screens {
       ...READY().filter(c => !s.cars[c.id] && PRICE[c.id] <= s.money && PRICE[c.id] > had).map(c => T.newCar(c.name)),
       ...(out.record ? [e.mode === 'drift' ? T.newScore(num(score)) : `${T.record}: ${clock(time)}`] : []),
     ].map(t => `<li>${t}</li>`);
-    if (!out.record && time && e.mode !== 'time') news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${T.clean(e.clean)}</li>`);
-    const title = place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : race.cars.length === 1 && place > 3 ? T.missed : T.finished(place);
+    if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${T.clean(e.clean)}</li>`);
+    const title = race.police ? (place > 3 ? T.busted : T.escaped) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : race.cars.length === 1 && place > 3 ? T.missed : T.finished(place);
     put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${stars(out.stars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : EVENTS[EVENTS.indexOf(e) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
@@ -245,6 +246,7 @@ export class Screens {
   /** What settled it: time or score against the targets, who was knocked out, how the duel went. */
   private decided(e: RaceEvent, race: Race): string[] {
     const t = race.targets, me = race.player, list = (show: (v: number) => string): string => t.map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).join(' · ');
+    if (race.police) return [T.peak(Math.round(race.police.peak * 100))];
     if (e.mode === 'time') return [`${T.time}: ${clock(me.done)}`, `${T.target}: ${list(clock)}`];
     if (e.mode === 'drift') return [T.score(num(race.drift.score)), `${T.target}: ${list(num)}`];
     if (e.mode === 'knockout') return race.fallen.map((c, i) => T.fell(i + 1, c === me ? T.you : race.names[race.cars.indexOf(c)]));

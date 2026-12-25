@@ -1,4 +1,7 @@
 /** What a race looks like: cars, chase camera, lights that follow the player, effects. Reads the simulation, never writes it. */
+import { GhostCar } from './ghost';
+import { PoliceView } from './police_view';
+import { TrafficView } from './traffic_view';
 import type { Look } from '../career';
 import * as THREE from 'three';
 import { Car, loadCar } from '../car/car';
@@ -27,7 +30,7 @@ const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 /** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
 const LIMIT = 7.8;
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private list: FxCar[] = [];
+  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
@@ -55,7 +58,7 @@ export class RaceView {
     this.mirror.target.dispose(); this.env.dispose();
   }
   /** Frees what belongs to one race: mirror stand-ins and shadows. */
-  private leave(): void { this.mirror.clear(); for (const { under } of this.views) { under.geometry.dispose(); (under.material as THREE.Material).dispose(); } this.views = []; }
+  private leave(): void { this.mirror.clear(); for (const e of this.extras) e.dispose(); this.extras = []; for (const { under } of this.views) { under.geometry.dispose(); (under.material as THREE.Material).dispose(); } this.views = []; }
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
     await this.world.ready; // the city is whole before the first picture, not a hitch three frames in
@@ -63,6 +66,7 @@ export class RaceView {
     scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
     this.leave();
+    if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene)); if (race.police) this.extras.push(new PoliceView(scene));
     this.views = race.cars.map((sim, i) => {
       const { id, paint, look } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint, look }), far = new Car(models[i][1], { id, paint, look }), cast = hr.sun ? sunShadow() : undefined, under = cast?.mesh ?? shadow(); root.add(near, far, under); scene.add(root);
       const coat = hr.sun ? this.polish([near, far]) : [];
@@ -96,6 +100,7 @@ export class RaceView {
     this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt));
   }
   frame(R: Race, dt: number): void {
+    for (const e of this.extras) e.update(R, dt);
     const me = R.player, v = me.speed; this.t += dt; const t = this.t, grid = R.phase === 'grid';
     cam.getWorldDirection(this.fwd);
     for (let i = 0; i < this.views.length; i++) this.pose(R, this.views[i], i, dt);

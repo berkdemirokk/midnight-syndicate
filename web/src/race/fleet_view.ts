@@ -1,0 +1,29 @@
+/** Many vehicles for few draws: a model is flattened into one geometry carrying its colours, then instanced. Shared by traffic_view and police_view. */
+import * as THREE from 'three';
+// @ts-expect-error three ships this without types
+import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+/** Every mesh of a model as one geometry, each painted by `colour`; undefined leaves a mesh out. */
+export const flatten = (root: THREE.Object3D, colour: (m: THREE.Mesh) => THREE.Color | undefined, extra: THREE.BufferGeometry[] = []): THREE.BufferGeometry => {
+  const parts: THREE.BufferGeometry[] = [...extra]; root.updateMatrixWorld(true);
+  root.traverse(o => {
+    const m = o as THREE.Mesh, c = m.isMesh ? colour(m) : undefined; if (!c) return;
+    let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrixWorld); if (!g.getAttribute('normal')) g.computeVertexNormals();
+    parts.push(tinted(g, c));
+  });
+  return mergeGeometries(parts)!;
+};
+/** Thinned to about this many triangles: a passing vehicle does not earn more of the phone's budget. */
+export const thin = async (g: THREE.BufferGeometry, most: number): Promise<THREE.BufferGeometry> => {
+  await MeshoptSimplifier.ready; const w = mergeVertices(g, 1e-3), pos = w.getAttribute('position').array as Float32Array, ix = new Uint32Array(w.index!.array);
+  const [small] = MeshoptSimplifier.simplify(ix, pos, 3, most * 3, 0.03, []); w.setIndex(new THREE.BufferAttribute(small, 1)); g.dispose(); return w;
+};
+/** Position, normal and one colour, nothing else, so that any two can be merged. */
+export const tinted = (g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry => {
+  const flat = g.index ? g.toNonIndexed() : g, n = flat.getAttribute('position').count, col = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(col, i * 3);
+  const out = new THREE.BufferGeometry(); // copied out as plain floats: the models store theirs in different ways
+  for (const name of ['position', 'normal'] as const) { const src = flat.getAttribute(name), to = new Float32Array(n * 3); for (let i = 0; i < n; i++) to.set([src.getX(i), src.getY(i), src.getZ(i)], i * 3); out.setAttribute(name, new THREE.BufferAttribute(to, 3)); }
+  out.setAttribute('color', new THREE.BufferAttribute(col, 3)); return out;
+};
+export const box = (w: number, h: number, l: number, x: number, y: number, z: number, c: number): THREE.BufferGeometry => tinted(new THREE.BoxGeometry(w, h, l).translate(x, y, z), new THREE.Color(c));
