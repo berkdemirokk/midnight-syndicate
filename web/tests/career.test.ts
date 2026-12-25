@@ -8,7 +8,7 @@ import { Race, Rival } from '../src/race/sim';
 const RIVALS: CarId[] = ['kagero', 'falke', 'lumessa'];
 /** Place of a scripted driver of this skill in an event. */
 const drive = (s: Save, i: number, skill: number, seed: number): number => {
-  const e = EVENTS[i], r = new Race([...RIVALS.map(c => rivalSpec(c, e)), spec(s)], seed, e.skills, e.laps), me = new Rival(r.player, skill, 3.2, seed + 99);
+  const e = EVENTS[i], r = new Race([...RIVALS.map(c => rivalSpec(c, e)), spec(s)], seed, e.skills, e.laps, e.place), me = new Rival(r.player, skill, 3.2, seed + 99);
   while (r.phase !== 'finish' && r.clock < 400) r.step(1 / 60, me.drive(r.track, r.cars, r.player, r.clock));
   return r.result || 4;
 };

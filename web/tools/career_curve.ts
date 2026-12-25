@@ -5,7 +5,7 @@ import { Race, Rival } from '../src/race/sim';
 const skill = Number(process.argv[2] ?? 0.93), s = newSave();
 for (const e of EVENTS) {
   const places = [1, 2, 3, 4, 5, 6].map(seed => {
-    const r = new Race([...(['kagero', 'falke', 'lumessa'] as CarId[]).map(c => rivalSpec(c, e)), spec(s)], seed, e.skills, e.laps), me = new Rival(r.player, skill, 3.2, seed + 99);
+    const r = new Race([...(['kagero', 'falke', 'lumessa'] as CarId[]).map(c => rivalSpec(c, e)), spec(s)], seed, e.skills, e.laps, e.place), me = new Rival(r.player, skill, 3.2, seed + 99);
     while (r.phase !== 'finish' && r.clock < 400) r.step(1 / 60, me.drive(r.track, r.cars, r.player, r.clock)); return r.result || 4;
   });
   const mid = [...places].sort()[2], open = isOpen(s, e); console.log(e.id, open ? '' : 'LOCKED', 'places', places.join(''), 'car', s.car, rating(spec(s)), 'money', s.money);

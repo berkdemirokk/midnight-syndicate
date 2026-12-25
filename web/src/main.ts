@@ -10,6 +10,7 @@ import { $, fit, fx, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
 import { hud, resetHud } from './race/hud';
+import type { PlaceId, Time } from './race/place';
 import { Race, Rival } from './race/sim';
 import { RaceView, type Entrant } from './race/view';
 import { Screens } from './screens/screens';
@@ -18,6 +19,8 @@ import { T } from './screens/text';
 const sound = new Sound(), garage = new Garage(); let mode: 'garage' | 'load' | 'race' = 'garage', race: Race | undefined, view: RaceView | undefined, auto: Rival | undefined, acc = 0;
 // The career event being driven (none for the ?race review shortcut), whether it is paid out, and the wall hits so far.
 let event: RaceEvent | undefined, paid = false, walls = wallCounter();
+// Review runs choose with ?place= and ?time=
+const PLACE = (q.get('place') ?? 'coast') as PlaceId, TIME = (q.get('time') ?? 'night') as Time;
 const RIVAL_PAINT = ['#c8780c', '#c4c6c8', '#0f4a45'];
 
 const showGarage = async (): Promise<void> => { race = undefined; mode = 'load'; sound.play(false); await garage.enter(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
@@ -26,7 +29,8 @@ const startRace = async (e?: RaceEvent): Promise<void> => {
   if (mode === 'load') return; mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; void sound.start(); event = e; paid = false; walls = wallCounter(); garage.shift(0); document.body.classList.toggle('career', !!e);
   // Rivals drive every finished car; the simulation gives them the player's spec so the race stays fair.
   const car = e ? ui.save.car : garage.car, paint = e ? ui.save.cars[car]!.paint : garage.paint, cars = READY(), mine = FLEET[car], who: Entrant[] = [...RIVAL_PAINT.map((paint, i) => ({ id: cars[(cars.indexOf(mine) + 1 + i) % cars.length].id, paint })), { id: car, paint }];
-  sound.cars(who.map(e => e.id)); race = new Race(e ? [...who.slice(0, 3).map(w => rivalSpec(w.id, e)), spec(ui.save)] : Array(4).fill(mine.spec), test ? 1 : 1 + Math.floor(Math.random() * 1e6), e?.skills, e?.laps); auto = new Rival(race.player, 0.98, 3.2); view ??= new RaceView(race); await view.enter(race, who); acc = 0; resetHud();
+  const place = e?.place ?? PLACE, time = e?.time ?? TIME;
+  sound.cars(who.map(e => e.id)); race = new Race(e ? [...who.slice(0, 3).map(w => rivalSpec(w.id, e)), spec(ui.save)] : Array(4).fill(mine.spec), test ? 1 : 1 + Math.floor(Math.random() * 1e6), e?.skills, e?.laps, place); auto = new Rival(race.player, 0.98, 3.2); if (view && (view.time !== time || view.world.track.place !== place)) { view.dispose(); view = undefined; } view ??= new RaceView(race, time); await view.enter(race, who); acc = 0; resetHud();
   if (test) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.player.done && race.clock > race.player.done + 1.5);) step(1 / 120, auto.drive(race.track, race.cars, race.player, race.clock));
   view.settle(race); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
 };

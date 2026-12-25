@@ -1,8 +1,7 @@
 /** Race rules, driving model and rivals. No rendering and no DOM, so it runs in tests. Units: metres, seconds, radians. */
+import { PLACES, type PlaceId } from './place';
 export const ROAD = 15;
 export const LAPS = 2;
-/** Closed loop: coast road (sea on the left), inland turn, shop street back. Forward at heading 0 is -Z. */
-const PTS: [number, number][] = [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]];
 
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
@@ -12,8 +11,8 @@ export interface Near { i: number; s: number; d: number; tx: number; tz: number;
 export class Track {
   readonly n: number; readonly length: number; readonly step: number;
   readonly x: Float32Array; readonly z: Float32Array; readonly tx: Float32Array; readonly tz: Float32Array; readonly k: Float32Array; readonly v: Float32Array;
-  constructor() {
-    const raw: [number, number][] = [], m = PTS.length;
+  constructor(readonly place: PlaceId = 'coast') {
+    const PTS: [number, number][] = PLACES[place].pts as [number, number][], raw: [number, number][] = [], m = PTS.length;
     for (let i = 0; i < m; i++) for (let j = 0; j < 60; j++) {
       const [a, b, c, d] = [PTS[(i + m - 1) % m], PTS[i], PTS[(i + 1) % m], PTS[(i + 2) % m]], t = j / 60;
       const h = (q: 0 | 1): number => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3);
@@ -279,10 +278,11 @@ export class Rival {
 export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
 export class Race {
-  readonly track = new Track(); readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
+  readonly track: Track; readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
   /** specs: three rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
-  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS) {
+  constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast') {
+    this.track = new Track(place);
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]];
     slots.forEach(([s, d], i) => {
       const c = new CarSim(specs[i]); c.place(this.track, s, d); c.lap = -1; this.cars.push(c);

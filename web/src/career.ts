@@ -1,5 +1,6 @@
 /** Career, money, tuning and the save. No DOM and no rendering, so it runs in tests. Money is whole lira. */
 import { FLEET, type CarId } from './car/fleet';
+import type { PlaceId, Time } from './race/place';
 import type { Spec } from './race/sim';
 
 type Text = { tr: string; en: string };
@@ -25,7 +26,7 @@ export const rating = (s: Spec): number => Math.round(18 * s.engine + 1.6 * s.to
 export const partPrice = (car: CarId, level: number): number => Math.round((2_500 + Math.max(PRICE[car], 40_000) * 0.045) * (level + 1) / 100) * 100;
 
 export interface RaceEvent {
-  id: string; chapter: number; name: Text; laps: number;
+  id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time;
   /** Rivals: how well they drive, quickest first, and how strong their cars are (1 = a stock starter). */
   skills: [number, number, number]; power: number;
   purse: [number, number, number, number]; stars: number; // stars: needed to enter
@@ -40,7 +41,7 @@ const NAMES: Text[][] = [
 ];
 export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
   const n = c * 5 + i, boss = i === 4, best = 0.885 + n * 0.0038 + (boss ? 0.006 : 0), win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
-  return { id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0098,
+  return { id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, place: 'coast', time: 'night', skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0098,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: Math.max(0, Math.round((n - 1) * 1.6)), clean: 2 } satisfies RaceEvent;
 }));
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */

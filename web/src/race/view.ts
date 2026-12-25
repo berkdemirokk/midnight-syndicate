@@ -7,6 +7,7 @@ import { demo } from './demo';
 import { fittings } from './fittings';
 import { Fx, fxCar, type FxCar } from './fx';
 import type { CarSim, Near, Race } from './sim';
+import type { Time } from './place';
 import { Mirror, World } from './world';
 
 export interface Entrant { id: CarId; paint: string; } // same order as Race.cars, the player last
@@ -36,7 +37,12 @@ export class RaceView {
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0;
   private gridAt = 0; private introFor = 0; private orbit = 0;
-  constructor(race: Race) { this.world = new World(race.track); this.moon.position.set(-6, 5, -7); }
+  constructor(race: Race, readonly time: Time) { this.world = new World(race.track); this.moon.position.set(-6, 5, -7); }
+  /** Frees the city's memory before another place or hour is built. */
+  dispose(): void {
+    this.world.group.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); for (const k of [m.material].flat()) { for (const u of [...Object.values(k), ...Object.values((k as THREE.ShaderMaterial).uniforms ?? {}).map(x => x.value)]) if (u instanceof THREE.Texture) u.dispose(); k.dispose(); } });
+    this.mirror.target.dispose(); this.env.dispose();
+  }
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
     const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
