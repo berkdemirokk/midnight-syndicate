@@ -32,7 +32,7 @@ const thin = (m: THREE.Mesh, cell: number): Part => { // far off only the outlin
 const tidy = (m: THREE.Mesh, share: number): Part => {
   const name = (m.material as THREE.Material).name, P = m.geometry.getAttribute('position'), N = m.geometry.getAttribute('normal'), C = m.geometry.getAttribute('color'), pos = new Float32Array(P.count * 3), att = new Float32Array(P.count * 3), v = new THREE.Vector3();
   for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(m.matrixWorld).toArray(pos, k * 3); v.fromBufferAttribute(N, k).transformDirection(m.matrixWorld).toArray(att, k * 3); }
-  let ix = new Uint32Array(m.geometry.index!.array); if (/Paint/.test(name)) [ix] = MeshoptSimplifier.simplifyWithAttributes(ix, pos, 3, att, 3, [0.8, 0.8, 0.8], null, Math.floor((ix.length * share) / 3) * 3, 0.04, []) as [Uint32Array<ArrayBuffer>, number];
+  let ix = new Uint32Array(m.geometry.index!.array); if (share < 1 && /Paint/.test(name)) [ix] = MeshoptSimplifier.simplifyWithAttributes(ix, pos, 3, att, 3, [0.8, 0.8, 0.8], null, Math.floor((ix.length * share) / 3) * 3, 0.04, []) as [Uint32Array<ArrayBuffer>, number];
   const out: Part = { name, p: [], n: [], c: [], i: [] }, map = new Map<number, number>();
   for (const k of ix) { let j = map.get(k); if (j === undefined) { map.set(k, (j = out.c.length)); out.p.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]); out.n.push(att[k * 3], att[k * 3 + 1], att[k * 3 + 2]); out.c.push(C ? [C.getX(k), C.getY(k), C.getZ(k)] : [1, 1, 1]); } out.i.push(j); }
   return out;
@@ -56,7 +56,7 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
   const ld = new GLTFLoader(), models: Model[] = await Promise.all(['cab', 'van', 'panel_van'].map(async f => {
     const root = (await ld.loadAsync(`models/traffic_${f}.glb`)).scene, meshes: THREE.Mesh[] = [], wheels: THREE.Vector3[] = []; root.updateMatrixWorld(true);
     root.traverse(o => { const m = o as THREE.Mesh; if (/^wheel_/.test(o.name)) wheels.push(o.position.clone()); if (m.isMesh && !/^(col_|brake_|interior|exhaust|wheel_)/.test(o.name)) meshes.push(m); });
-    return { lod: [meshes.map(m => tidy(m, 0.35)), meshes.map(m => (hr.sun ? tidy(m, 0.2) : thin(m, FAR)))], wheels };
+    return { lod: [meshes.map(m => tidy(m, 1)), meshes.map(m => (hr.sun ? tidy(m, 0.2) : thin(m, FAR)))], wheels };
   }));
   const bake = (b: Bag, m: Model, lod: number, paint: RGB): void => {
     for (const part of m.lod[lod]) {
