@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CONCRETE, STAR, TILES } from './atlas';
 import { tree, type Glow } from './dress';
-import { ring } from './houses';
+import { ROUTE, ring } from './houses';
 import type { Spot } from './life';
 import { Bag, H, KERB, hex, mul, seeded, type Layout, type Look, type RGB } from './kit';
 import { buoy, yali } from './props';
@@ -77,14 +77,34 @@ const consulate = (b: Bag, set: number, r: () => number): void => {
   arch(b, 0, KERB, 0.06, 1.2, 4.4, 0.9);
   for (const x of [-16.5, 16.5]) { const u = b.part(x, 0, set * 0.55); tree(b, r, true, false); u(); } fence(b, 19, set - 0.15, 2.4);
 };
-/** The nostalgic tram, red and cream, standing on its own rails along x, lit from inside. */
+/** The nostalgic tram along x: open wooden window frames onto a warm saloon, clerestory, one lamp and a route board at each end. */
 const tramcar = (b: Bag, glow: Glow[]): void => {
-  const L = 4.7, W = 1.12, R = 0.8, P: [number, number][] = []; for (const [cx, cz, a0] of [[-L + R, W - R, Math.PI], [L - R, W - R, Math.PI / 2], [L - R, -W + R, 0], [-L + R, -W + R, -Math.PI / 2]] as const) for (let i = 0; i <= 3; i++) { const a = a0 - (i / 6) * Math.PI; P.push([cx + Math.cos(a) * R, cz + Math.sin(a) * R]); } P.push(P[0]);
-  const red: Look = { c: RED, glow: 0.3, gloss: 0.8 }, cream: Look = { c: CREAM, glow: 0.28, gloss: 0.6 };
-  ring(b, P, 0.32, 0.6, { c: IRON }); ring(b, P, 0.6, 1.5, red); ring(b, P, 1.5, 1.62, cream); ring(b, P, 1.62, 2.5, { c: [1, 0.74, 0.42], glow: 0.9 }); ring(b, P, 2.5, 2.72, red); ring(b, P, 2.72, 2.84, cream);
-  for (let i = 1; i < P.length; i++) { const [a, c] = [P[i - 1], P[i]], n = Math.max(1, Math.round(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.95)); for (let k = 0; k < n; k++) { const x = a[0] + ((c[0] - a[0]) * k) / n, z = a[1] + ((c[1] - a[1]) * k) / n; b.box(0.09, 0.92, 0.09, x * 1.003, 2.06, z * 1.004, red, 'lrfk'); } b.tri([a[0], 2.84, a[1]], [c[0], 2.84, c[1]], [0, 3.18, 0], cream); }
-  b.box(5.4, 0.26, 1.1, 0, 3.22, 0, red, 'lrtfk'); b.tube([[-1.4, 3.3, 0], [0.5, 4.9, 0], [1.3, 5.72, 0]], 0.035, 4, { c: IRON });
-  for (const x of [-2.8, 2.8]) for (const z of [-0.72, 0.72]) b.box(1.5, 0.42, 0.16, x, 0.24, z, { c: IRON }, 'lrfkt'); for (const e of [-1, 1]) { b.box(0.06, 0.2, 0.3, e * (L + 0.02), 1.05, 0, { c: [1, 0.9, 0.7], glow: 5 }, 'lr'); glow.push({ p: b.point(e * (L + 0.15), 1.05, 0), c: [1.8, 1.4, 0.8], size: 1.4 }); }
+  const L = 4.7, W = 1.12, R = 0.55, P: [number, number][] = []; for (const [cx, cz, a0] of [[-L + R, W - R, Math.PI], [L - R, W - R, Math.PI / 2], [L - R, -W + R, 0], [-L + R, -W + R, -Math.PI / 2]] as const) for (let i = 0; i <= 3; i++) { const a = a0 - (i / 6) * Math.PI; P.push([cx + Math.cos(a) * R, cz + Math.sin(a) * R]); } P.push(P[0]);
+  const red: Look = { c: RED, glow: 0.3, gloss: 0.8 }, cream: Look = { c: CREAM, glow: 0.28, gloss: 0.6 }, wood: Look = { c: hex(0x8a5a30), glow: 0.34, gloss: 0.6 }, gold: Look = { c: hex(0xc9a256), glow: 0.55, gloss: 1 }, iron: Look = { c: IRON, gloss: 0.4 };
+  ring(b, P, 0.36, 0.64, iron); ring(b, P, 0.64, 1.4, red); ring(b, P, 1.4, 1.43, gold); ring(b, P, 1.43, 1.54, cream); ring(b, P, 1.54, 1.62, wood); ring(b, P, 2.2, 2.24, wood); ring(b, P, 2.44, 2.54, wood); ring(b, P, 2.54, 2.78, red); ring(b, P, 2.78, 2.86, cream); ring(b, P, 0.72, 0.75, gold);
+  // Window posts in pairs of wood round a cream pillar, each opening with a rounded head
+  for (let i = 1; i < P.length; i++) { const [a, c] = [P[i - 1], P[i]], l = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(l / 0.92)), dx = (c[0] - a[0]) / l, dz = (c[1] - a[1]) / l, at = (u: number, y: number): RGB => [a[0] + dx * u, y, a[1] + dz * u];
+    for (let k = 0; k < n; k++) { const u0 = (l * k) / n, u1 = (l * (k + 1)) / n, m = at(u0, 2.08), e = Math.min(0.14, (u1 - u0) * 0.4); b.box(0.1, 0.84, 0.1, m[0], m[1], m[2], wood, 'lrfk'); if (l > 0.5) { b.tri(at(u0, 2.2), at(u0 + e, 2.2), at(u0, 2.2 - e), wood); b.tri(at(u1, 2.2), at(u1, 2.2 - e), at(u1 - e, 2.2), wood); } } }
+  // Saloon: the lining faces inward, a lit ceiling, a board floor, slatted seats, brass poles and riders
+  const I = P.map(([x, z]): [number, number] => [x * 0.985, z * 0.95]).reverse(); ring(b, I, 0.64, 1.58, { c: hex(0x6a4020), glow: 0.3 }); ring(b, I, 2.24, 2.7, { c: hex(0xc89a60), glow: 0.42 });
+  b.box(L * 2 - 0.2, 0.04, W * 2 - 0.2, 0, 0.66, 0, { c: hex(0x3a2818), glow: 0.3 }, 't'); b.box(L * 2 - 0.2, 0.04, W * 2 - 0.2, 0, 2.7, 0, { c: hex(0xffd29a), glow: 0.55 }, 'b');
+  for (const x of [-3, -1, 1, 3]) b.box(0.34, 0.07, 0.34, x, 2.64, 0, { c: [1, 0.78, 0.48], glow: 3.2 }, 'blrfk');
+  for (const x of [-3.3, -2.2, -1.1, 1.1, 2.2, 3.3]) for (const z of [-0.68, 0.68]) b.box(0.1, 0.9, 0.62, x, 1.3, z, { c: hex(0x54301a), glow: 0.3 }, 'lrfkt');
+  const brass: Look = { c: hex(0xd8a848), glow: 0.9, gloss: 1 }; for (const x of [-3.75, -0.55, 0.55, 3.75]) for (const z of [-0.3, 0.3]) b.box(0.04, 2.04, 0.04, x, 1.68, z, brass, 'lrfk'); for (const z of [-0.3, 0.3]) b.box(7.5, 0.035, 0.035, 0, 2.32, z, brass, 'fkb');
+  for (const [x, z, y, c] of [[-2.75, 0.4, 0, 0x2a2e38], [0.15, -0.25, 0, 0x4a2228], [2.7, 0.5, 0, 0x33301f], [-1.65, -0.6, -0.4, 0x23344a], [1.65, 0.6, -0.4, 0x5a5048], [-3.9, -0.4, -0.05, 0x1c1c20]] as const) { b.lathe([[0.17, 0.9], [0.2, 1.45], [0.27, 1.95], [0.12, 2.05], [0.05, 2.1]], 6, { c: hex(c), glow: 0.34 }, x, y, z); b.lathe([[0.05, 2.08], [0.12, 2.17], [0.11, 2.28], [0, 2.34]], 6, { c: hex(0x9a7860), glow: 0.34 }, x, y, z); }
+  // Roof, then the clerestory with its row of little lit panes under a second roof
+  const top = P.map(([x, z]): [number, number] => [x * 0.9, z * 0.72]); for (let i = 1; i < P.length; i++) b.quad([P[i - 1][0] * 1.02, 2.86, P[i - 1][1] * 1.05], [P[i][0] * 1.02, 2.86, P[i][1] * 1.05], [top[i][0], 3.06, top[i][1]], [top[i - 1][0], 3.06, top[i - 1][1]], cream); b.box(8.3, 0.02, 1.6, 0, 3.06, 0, cream, 't');
+  b.box(6.4, 0.3, 1.14, 0, 3.2, 0, red, 'lrfk'); for (let x = -2.7; x <= 2.8; x += 0.6) for (const e of [-1, 1]) b.quad([x - 0.22 * e, 3.11, e * 0.575], [x + 0.22 * e, 3.11, e * 0.575], [x + 0.22 * e, 3.3, e * 0.575], [x - 0.22 * e, 3.3, e * 0.575], { c: [1, 0.72, 0.4], glow: 0.55 });
+  b.box(6.7, 0.09, 1.34, 0, 3.39, 0, { c: hex(0x6a1a18), glow: 0.22, gloss: 0.7 }, 'lrfktb');
+  b.tube([[-1.4, 3.45, 0], [0.5, 4.9, 0], [1.3, 5.72, 0]], 0.035, 4, iron);
+  // Ends: route board over the windows, one round lamp on the apron, a bumper bar
+  const board: Look = { c: [1, 0.94, 0.82], cell: ROUTE, glow: 1.1 };
+  for (const e of [-1, 1]) { const X = e * (L + 0.03); b.quad([X, 2.53, e * 0.56], [X, 2.53, -e * 0.56], [X, 2.79, -e * 0.56], [X, 2.79, e * 0.56], board);
+    const u = b.part(e * L, 1.08, 0, 0, (-e * Math.PI) / 2); b.lathe([[0.2, 0], [0.19, 0.09], [0.14, 0.12]], 10, gold); b.lathe([[0.14, 0.11], [0.09, 0.15], [0, 0.17]], 10, { c: [1, 0.9, 0.68], glow: 5 }); u(); glow.push({ p: b.point(e * (L + 0.22), 1.08, 0), c: [1.6, 1.25, 0.75], size: 1.2 });
+    b.box(0.14, 0.14, 1.7, e * (L + 0.08), 0.5, 0, iron, 'lrfktb'); b.box(0.04, 0.1, 0.2, e * (L + 0.02), 0.86, e * 0.55, { c: [1, 0.2, 0.1], glow: 1.4 }, 'lr'); }
+  b.quad([-1.3, 2.56, W + 0.015], [1.3, 2.56, W + 0.015], [1.3, 2.77, W + 0.015], [-1.3, 2.77, W + 0.015], board);
+  // Wheels under the skirt, with hubs, and the frame that carries them
+  for (const x of [-2.7, 2.7]) { b.box(1.7, 0.16, 1.5, x, 0.42, 0, iron, 'lrfk'); for (const d of [-0.55, 0.55]) for (const z of [-1, 1]) { const u = b.part(x + d, 0.34, z * 0.72, 0, 0, (z * Math.PI) / 2); b.lathe([[0.34, 0], [0.34, 0.12], [0.26, 0.13], [0.09, 0.14], [0, 0.18]], 10, j => (j < 2 ? iron : { c: hex(0x6a6660), gloss: 0.9 })); u(); } }
 };
 /** The square: stone paving, a lantern monument of four arches round a flame-topped shaft, the tram at its edge, benches and tall lamps. */
 const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {

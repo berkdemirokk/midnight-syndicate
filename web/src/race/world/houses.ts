@@ -100,11 +100,12 @@ export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
   return m;
 };
 
-/** Gold lettering for the few fronts with a name of their own: a free strip of the dressing atlas. */
-const sign = (col: number, row: number): Cell => [(1026 + col * 256) / 2048, 1 - (320 + row * 64 + 62) / 1024, (1278 + col * 256) / 2048, 1 - (320 + row * 64 + 2) / 1024];
-const NAMES = ['Shato Steak House', 'GÜMÜŞ KEMER PASAJI', 'YILDIZ PASAJI', 'MAISON LÂLE', 'ATELIER NEVA', 'DEFNE & KIZLARI'];
+/** Gold lettering for the few fronts with a name of their own, and the tram's route board: a free strip of the dressing atlas, two by four. */
+const sign = (col: number, row: number): Cell => [(1026 + col * 256) / 2048, 1 - (320 + row * 48 + 46) / 1024, (1278 + col * 256) / 2048, 1 - (320 + row * 48 + 2) / 1024];
+const NAMES = ['Shato Steak House', 'GÜMÜŞ KEMER PASAJI', 'YILDIZ PASAJI', 'MAISON LÂLE', 'ATELIER NEVA', 'DEFNE & KIZLARI', 'TÜNEL · TAKSİM'];
+export const ROUTE = sign(0, 3);
 const SHATO = sign(0, 0), PASAJ = [sign(1, 0), sign(0, 1)], LUXE = [sign(1, 1), sign(0, 2), sign(1, 2)];
-export const signs = (c: CanvasRenderingContext2D): void => { c.textAlign = 'center'; c.textBaseline = 'middle'; NAMES.forEach((n, i) => { const x = 1024 + (i % 2) * 256, y = 320 + Math.floor(i / 2) * 64; c.fillStyle = i ? '#14110d' : '#3a0d10'; c.fillRect(x, y, 256, 64); c.strokeStyle = '#c9a256'; c.lineWidth = 2; c.strokeRect(x + 5, y + 5, 246, 54); c.fillStyle = '#ffdf96'; c.font = `${i ? '600' : 'italic 700'} 28px Georgia,"Times New Roman",serif`; c.fillText(n, x + 128, y + 34, 232); }); };
+export const signs = (c: CanvasRenderingContext2D): void => { c.textAlign = 'center'; c.textBaseline = 'middle'; NAMES.forEach((n, i) => { const x = 1024 + (i % 2) * 256, y = 320 + Math.floor(i / 2) * 48; c.fillStyle = i ? '#14110d' : '#3a0d10'; c.fillRect(x, y, 256, 48); c.strokeStyle = '#c9a256'; c.lineWidth = 2; c.strokeRect(x + 4, y + 4, 248, 40); c.fillStyle = '#ffdf96'; c.font = `${i ? '600' : 'italic 700'} 27px Georgia,"Times New Roman",serif`; c.fillText(n, x + 128, y + 26, 232); }); };
 
 const PLASTER = [0xb09a80, 0xbdb39c, 0x9a7a72, 0x8e5a44, 0xa5a08c, 0xb3a48e, 0x8c988e, 0xa89a80].map(hex), STONE = hex(0xa89e8c), IRON = hex(0x23252a);
 /** Everything of a house that is not its photographic front. */
