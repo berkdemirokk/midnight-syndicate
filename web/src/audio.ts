@@ -22,7 +22,7 @@ export class Sound {
   voices?: Voices;
   private c?: BaseAudioContext; private ready = false; private out?: GainNode; private music?: HTMLAudioElement; private playing = false;
   private banks = new Map<Engine, Bank>(); private noise = {} as Record<Noise, AudioBuffer>; private hits = {} as Record<Hit, AudioBuffer>;
-  private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0;
+  private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: GainNode;
   private duck = {} as Record<'engine' | 'music' | 'ambience', GainNode>; private body: BiquadFilterNode[] = []; private tone?: BiquadFilterNode; private cut?: GainNode; private shape = '';
   private ids: CarId[] = [];
   // What the engine was doing last frame.
@@ -103,8 +103,18 @@ export class Sound {
     this.playing = on; if (this.music) { this.music.muted = this.muted; if (on) void this.music.play().catch(() => undefined); else this.music.pause(); }
     if (!on) { this.quiet(); this.seen = undefined; }
   }
-  private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); }
+  private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); this.siren(0); }
 
+  /** The police siren: two tones wailing, louder the nearer the closest car is. level 0 to 1. */
+  private siren(level: number): void {
+    const c = this.c; if (!c || (!this.sir && !level)) return;
+    if (!this.sir) {
+      const o = c.createOscillator(), wail = c.createOscillator(), depth = c.createGain(), soft = c.createBiquadFilter(), g = c.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 900; wail.type = 'triangle'; wail.frequency.value = 0.55; depth.gain.value = 320; wail.connect(depth).connect(o.frequency);
+      soft.type = 'lowpass'; soft.frequency.value = 2200; g.gain.value = 0; o.connect(soft).connect(g).connect(this.bus.rivals); o.start(); wail.start(); this.sir = g;
+    }
+    this.sir.gain.setTargetAtTime(level * 0.16, c.currentTime, 0.12);
+  }
   shot(n: 'impact_light' | 'countdown_beep' | 'countdown_go', v = 1): void {
     const c = this.c, V = this.voices; if (!c || !V || !this.ready) return;
     if (n === 'impact_light') { // strength picks a tap or a crunch
@@ -173,6 +183,7 @@ export class Sound {
       loop.set(rb.on[n], near * (o.shift < 0.12 && o.gear > 1 ? 0.3 : 0.9), (rpm / rb.rpm[n]) * h.doppler, h.pan);
     });
 
+    this.siren(R.police && R.phase === 'race' ? Math.max(...R.police.cars.map(o => 14 / (14 + Math.hypot(o.x - me.x, o.z - me.z)))) : 0);
     // Tyres: scrub first, then a squeal that climbs with slide and speed. The road is wet, so it stays soft.
     const skid = Math.max(me.slip, me.drift) * ramp(v, 6, 20), set = (n: Noise, g: number, r = 1, pan = 0): void => this.loop[n].set(this.noise[n], g, r, pan);
     set('scrub', ramp(skid, 0.12, 0.45) * 0.45, 0.8 + rs * 0.5);

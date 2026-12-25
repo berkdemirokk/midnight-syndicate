@@ -7,7 +7,7 @@ import { CarSim, KAGERO, Race, Rival, Track, type Input } from '../src/race/sim'
 
 const DT = 1 / 60, idle: Input = { steer: 0, throttle: 0, brake: 0, nitro: false };
 const run = (e: RaceEvent, skill = 0.95): Race => {
-  const r = new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa']), 3, e.skills, e.laps, e.place, { mode: e.mode, targets: targetsOf(e) });
+  const r = new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa']), 3, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
   const me = e.mode === 'drift' ? new Drifter(r.player, skill) : new Rival(r.player, skill, 3.2);
   while (r.phase !== 'finish' && r.clock < 400) r.step(DT, me.drive(r.track, r.live, r.player, r.clock));
   assert.equal(r.phase, 'finish', e.id); assert.ok(r.result >= 1 && r.result <= 4); return r;
@@ -68,7 +68,7 @@ test('the ghost is kept under its own key and checked on the way back', () => {
 });
 test('the daily race: same for a date, pays once, never twice by turning the clock back', () => {
   assert.deepEqual(daily('2026-12-25'), daily('2026-12-25')); assert.equal(dayKey(new Date(2026, 0, 5)), '2026-01-05');
-  const modes = new Set<string>(); for (let d = 1; d <= 28; d++) modes.add(daily(`2027-01-${String(d).padStart(2, '0')}`).mode); assert.equal(modes.size, 5);
+  const modes = new Set<string>(); for (let d = 1; d <= 28; d++) modes.add(daily(`2027-01-${String(d).padStart(2, '0')}`).mode); assert.equal(modes.size, 6);
   const s = newSave(); assert.equal(settleDaily(s, '2026-12-31', 4).money, 0); assert.equal(dailyDone(s, '2026-12-31'), false);
   assert.equal(settleDaily(s, '2026-12-31', 1).streak, 1); const money = s.money; assert.equal(settleDaily(s, '2026-12-31', 1).money, 0);
   assert.equal(settleDaily(s, '2026-12-30', 1).money, 0); assert.equal(s.money, money); assert.equal(settleDaily(s, '2027-01-01', 2).streak, 2); assert.equal(settleDaily(s, '2027-01-09', 1).streak, 1);

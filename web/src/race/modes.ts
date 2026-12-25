@@ -4,7 +4,7 @@ import { CarSim, Race, Rival, type Input, type Spec, type Track } from './sim';
 import type { PlaceId } from './place';
 
 /** Rivals on the road in each mode. */
-export const FIELD: Record<Mode, number> = { circuit: 3, knockout: 3, duel: 1, time: 0, drift: 0 };
+export const FIELD: Record<Mode, number> = { circuit: 3, knockout: 3, duel: 1, time: 0, drift: 0, chase: 0 };
 /** Place 1-3 for beating the gold, silver or bronze target, else 4. Time: lower is better; drift: higher. */
 export const targetPlace = (value: number, targets: readonly number[], higher: boolean): number => { const i = targets.findIndex(t => (higher ? value >= t : value <= t)); return i < 0 ? 4 : i + 1; };
 
@@ -28,15 +28,15 @@ export class DriftScore {
   get score(): number { return Math.round((this.total + (this.chain > 60 ? this.chain : 0)) / 10) * 10; }
 }
 
-export type Skill = 'launch' | 'perfect' | 'near' | 'sling';
+export type Skill = 'launch' | 'perfect' | 'near' | 'sling' | 'wreck';
 /** The player's small rewards. Rivals get none of them. */
 export class Skills {
   /** the newest reward and how many there have been */
   last: Skill = 'launch'; count = 0;
   /** nitro level window for the second press; undefined: none on offer */
   mark?: [number, number];
-  private held = false; private off = 9; private draft = 0; private gaps: number[] = []; private cool: number[] = [];
-  private give(s: Skill): void { this.last = s; this.count++; }
+  private held = false; private off = 9; private draft = 0; private gaps: number[] = []; private cool: number[] = []; private passed: number[] = [];
+  give(s: Skill): void { this.last = s; this.count++; }
   step(race: Race, inp: Input, dt: number): void {
     const me = race.player, pressed = inp.nitro && !this.held; this.held = inp.nitro;
     // Timed start: the press itself has to fall on the signal, holding it from the grid earns nothing
@@ -55,6 +55,12 @@ export class Skills {
       // Near miss: got past at speed with barely a door's width to spare, and no contact
       if (was > 0 && ahead <= 0 && was < 4 && side > 1.9 && side < 3.2 && me.speed > 40 && me.speed - o.speed > 3 && me.hit < 0.1 && this.cool[i] <= 0) { this.cool[i] = 5; me.nitro = Math.min(1, me.nitro + 0.07); this.give('near'); }
       if (ahead > 0 && ahead < 26 && side > 2.2) out = true;
+    });
+    // The same for traffic, oncoming or not
+    const L = race.track.length;
+    race.traffic?.cars.forEach((o, i) => {
+      const ahead = ((o.s - me.s + L * 1.5) % L) - L / 2, was = this.passed[i]; this.passed[i] = ahead;
+      const side = Math.abs(o.d - me.d); if (was > 0 && ahead <= 0 && was < 6 && side > 2.05 && side < 3.3 && me.speed > 32 && me.bumped <= 0 && me.hit < 0.1) { me.nitro = Math.min(1, me.nitro + 0.06); this.give('near'); }
     });
     // Slingshot: a good stretch in a rival's air, then out from behind them
     if (me.draft > 0.45) this.draft += dt; else if (me.draft < 0.3) { if (this.draft > 1.2 && out && me.speed > 35) { me.sling = 1.2; this.give('sling'); } this.draft = 0; }

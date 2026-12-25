@@ -27,12 +27,14 @@ export const tuned = (spec: Spec, t: Tune): Spec => ({
 export const rating = (s: Spec): number => Math.round(18 * s.engine + 1.6 * s.top + 13 * s.grip + 4 * (s.brake ?? 14));
 export const partPrice = (car: CarId, level: number): number => Math.round((2_500 + Math.max(PRICE[car], 40_000) * 0.045) * (level + 1) / 100) * 100;
 
-/** circuit: first over the line. knockout: the last car of each lap is out. duel: one strong rival. time: alone against three target times. drift: points for sliding against three target scores. */
-export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift';
+/** chase: get away from the police before the clock or the meter runs out. circuit: first over the line. knockout: the last car of each lap is out. duel: one strong rival. time: alone against three target times. drift: points for sliding against three target scores. */
+export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift' | 'chase';
 /** How a car is dressed. Never changes how it drives. Missing: as it left the factory. */
 export interface Look { rim?: number; rimColor?: string; wing?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; }
 export interface RaceEvent {
   mode: Mode;
+  /** everyday vehicles on the road, and police cars in a chase */
+  traffic?: boolean; police?: number;
   /** the car lent for the day; missing: you bring your own */
   car?: CarId;
   id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time;
@@ -59,19 +61,19 @@ const WHEN: Time[][] = [
 ];
 /** The first two are plain circuits to learn on; each chapter mixes at least three kinds and ends in a duel with its boss. */
 const MODES: Mode[][] = [
-  ['circuit', 'circuit', 'time', 'drift', 'duel'], ['knockout', 'circuit', 'drift', 'time', 'duel'],
-  ['time', 'knockout', 'circuit', 'drift', 'duel'], ['drift', 'knockout', 'time', 'circuit', 'duel'],
+  ['circuit', 'circuit', 'time', 'drift', 'duel'], ['knockout', 'chase', 'drift', 'time', 'duel'],
+  ['time', 'knockout', 'circuit', 'drift', 'duel'], ['drift', 'knockout', 'time', 'chase', 'duel'],
 ];
-export const LAPS_BY_MODE: Record<Mode, number> = { circuit: 2, knockout: 3, duel: 3, time: 2, drift: 2 };
+export const LAPS_BY_MODE: Record<Mode, number> = { circuit: 2, knockout: 3, duel: 3, time: 2, drift: 2, chase: 99 };
 /** A boss is met alone, without a field to hide in or slipstream off, so drives this much under the chapter's quickest rival. Set with tools/career_curve.ts. */
-const DUEL_EASE = 0.022;
+const DUEL_EASE = 0.032;
 /** Chapter bosses carry winds too: nobody's name. */
 const BOSSES = ['Samyeli', 'Keşişleme', 'Kıble', 'Boran'];
 export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter]] : ['Poyraz', 'Lodos', 'Karayel']);
 export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
   const n = c * 5 + i, boss = i === 4, best = 0.875 + n * 0.0028 + (boss ? 0.005 : 0), win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
   const mode = MODES[c][i];
-  return { mode, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: LAPS_BY_MODE[mode], place: WHERE[c][i], time: WHEN[c][i], skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
+  return { mode, traffic: n > 1 && mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? (c < 2 ? 2 : 3) : undefined, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: LAPS_BY_MODE[mode], place: WHERE[c][i], time: WHEN[c][i], skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: n, clean: 2 } satisfies RaceEvent;
 }));
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
@@ -142,7 +144,7 @@ export const lockReason = (s: Save, e: RaceEvent): { after?: RaceEvent; stars: n
   return { after: s.stars[before.id] ? undefined : before, stars: Math.max(0, e.stars - starCount(s)) };
 };
 /** How hard an event is for the car in hand, 0 (easy) to 3: the rivals' car strength against yours, plus how well they drive. */
-export const difficulty = (s: Save, e: RaceEvent): number => { const d = rating(rivalSpec('kagero', e)) - rating(spec(s)) + (e.skills[0] - 0.9) * 900; return d < -15 ? 0 : d < 15 ? 1 : d < 55 ? 2 : 3; };
+export const difficulty = (s: Save, e: RaceEvent): number => { const d = rating(rivalSpec('kagero', e)) - rating(spec(s)) + (e.skills[0] + (e.mode === 'duel' ? DUEL_EASE : 0) - 0.9) * 900; return d < -15 ? 0 : d < 15 ? 1 : d < 55 ? 2 : 3; };
 /** Counts separate blows against the wall for the clean star: rubbing along it is one. Feed it every physics step. */
 export const wallCounter = (): { hits: number; step(dt: number, scrape: number): void } => {
   let calm = 1; return { hits: 0, step(dt, scrape) { if (scrape > 0) { if (calm > 0.5) this.hits++; calm = 0; } else calm += dt; } };
@@ -179,8 +181,8 @@ const DAILY_PURSE: RaceEvent['purse'] = [12_000, 8_000, 5_000, 0];
 export const daily = (day: string): RaceEvent => {
   let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
-  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift']), place = pick<PlaceId>(['coast', 'beyoglu', 'nisantasi']), time = pick<Time>(['day', 'sunset', 'night']), car = pick(READY()).id;
-  return { mode, car, id: `daily-${day}`, chapter: pick([0, 1, 2, 3]), name: { tr: 'Günün Yarışı', en: 'Daily Race' }, laps: LAPS_BY_MODE[mode] - (mode === 'duel' ? 1 : 0), place, time, skills: [0.915, 0.895, 0.87], power: 1, purse: DAILY_PURSE, stars: 0, clean: 2 };
+  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift', 'chase']), place = pick<PlaceId>(['coast', 'beyoglu', 'nisantasi']), time = pick<Time>(['day', 'sunset', 'night']), car = pick(READY()).id;
+  return { mode, car, traffic: mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? 2 : undefined, id: `daily-${day}`, chapter: pick([0, 1, 2, 3]), name: { tr: 'Günün Yarışı', en: 'Daily Race' }, laps: LAPS_BY_MODE[mode] - (mode === 'duel' ? 1 : 0), place, time, skills: [0.915, 0.895, 0.87], power: 1, purse: DAILY_PURSE, stars: 0, clean: 2 };
 };
 /** Paid already, or the clock has gone back past a paid day: either way nothing more for this date. */
 export const dailyDone = (s: Save, day: string): boolean => !!s.daily && day <= s.daily.day;
