@@ -1,4 +1,4 @@
-// The real app with a live AudioContext: tap Start, mute, hide the tab, come back, return to the garage. Run after vite build.
+// The real app with a live AudioContext: tap Career, mute, hide the tab, come back, return to the garage. Run after vite build.
 import { preview } from 'vite';
 import { launch } from './browser.mjs';
 const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch();
@@ -9,10 +9,12 @@ await p.addInitScript(() => { const A = window.AudioContext; window.__a = { made
 await p.goto(`http://localhost:${v.httpServer.address().port}/?scale=0.5`); await p.waitForFunction('window.__frames>1', null, { timeout: 40000 });
 const look = async when => { const s = await p.evaluate(() => ({ state: window.__ctx?.state ?? 'none', ...window.__a, music: window.__music ? !window.__music.paused : null })); console.log(when.padEnd(14), JSON.stringify(s)); return s; };
 let s = await look('before tap'); if (s.made) bad++;
-await p.tap('#start'); await p.waitForFunction('window.__race?.clock>1.5', null, { timeout: 60000 }); s = await look('racing'); if (s.state !== 'running' || !s.live || !s.music) bad++;
+await p.tap('#m-career'); await p.locator('#how-go').tap(); await p.waitForFunction('window.__race?.clock>1.5', null, { timeout: 60000 }); s = await look('racing'); if (s.state !== 'running' || !s.live || !s.music) bad++;
 await p.tap('#mute'); await p.waitForTimeout(500); await look('muted'); await p.tap('#mute');
 const hide = h => p.evaluate(x => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => x }); document.dispatchEvent(new Event('visibilitychange')); }, h);
 await hide(true); await p.waitForTimeout(600); s = await look('tab hidden'); if (s.state !== 'suspended' || s.music) bad++;
-await hide(false); await p.waitForTimeout(1500); s = await look('tab back'); if (s.state !== 'running' || !s.music) bad++;
+// A hidden race comes back paused.
+await hide(false); await p.tap('#p-go'); await p.waitForTimeout(1500);
+s = await look('tab back'); if (s.state !== 'running' || !s.music) bad++;
 if (s.most > 23) bad++;
 await b.close(); await v.close(); console.log(bad ? 'FAIL' : 'PASS'); process.exit(bad ? 1 : 0);

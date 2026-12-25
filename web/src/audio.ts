@@ -1,9 +1,12 @@
-/** The race's sound: synthesised engines, tyres, air and city, one streamed music track, all through a limiter.
+/** The race's sound: synthesised engines, tyres, air and city, the interface and race moments,
+ *  music (audio/music.ts and one streamed track), all through a limiter.
  *  Nothing plays before a tap (browser rule). race() and garage() are called once per frame. */
 import type { Race } from './race/sim';
 import { ROAD } from './race/sim';
 import { FLEET, type CarId } from './car/fleet';
-import { bandPos, bandsAt, clamp, hear, ramp, rpmFor } from './audio/model';
+import { bandPos, bandsAt, clamp, hear, heatFor, ramp, rpmFor, trackFor } from './audio/model';
+import { CUES, cueSound, type CueName } from './audio/cues';
+import { Music, TUNES, type Track } from './audio/music';
 import { BANDS, ENGINES, HITS, engineLoop, hitSound, noiseLoop, type Engine, type Hit, type Noise } from './audio/synth';
 import { PLACES } from './race/place';
 import { CITY, City, citySound, placeAt } from './audio/city';
@@ -20,11 +23,14 @@ export class Sound {
   /** Level controls per group (tests solo them); nothing else writes their gain. */
   bus = {} as Record<Bus, GainNode>;
   voices?: Voices;
-  private c?: BaseAudioContext; private ready = false; private out?: GainNode; private music?: HTMLAudioElement; private playing = false;
+  private c?: BaseAudioContext; private ready = false; private out?: GainNode; private file?: HTMLAudioElement; private playing = false;
   private banks = new Map<Engine, Bank>(); private noise = {} as Record<Noise, AudioBuffer>; private hits = {} as Record<Hit, AudioBuffer>;
   private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: { gain: GainNode; pan: StereoPannerNode; air: BiquadFilterNode; tone: OscillatorNode };
   private duck = {} as Record<'engine' | 'music' | 'ambience', GainNode>; private body: BiquadFilterNode[] = []; private tone?: BiquadFilterNode; private cut?: GainNode; private shape = '';
   private ids: CarId[] = [];
+  private cues = {} as Record<CueName, AudioBuffer>; private music?: Music; private raceway?: GainNode; private stopAt = 0; private paused = false;
+  // The race's moments already told: finish, last lap, place (and how long a new one has held).
+  private told = { end: false, last: false, place: 0, held: 0 };
   // What the engine was doing last frame.
   private seen?: Race; private rpm = 900; private load = 0; private gear = 1; private throttle = 0; private blip = 0; private barkAt = 0; private popsAt = 0; private pops: { at: number; hit: Hit; gain: number; rate: number; pan: number }[] = []; private boost = false;
   private limit = 0; private t = 0; private lastHit = -1; private hush = 0; private posts: number[] = [];
@@ -34,11 +40,13 @@ export class Sound {
     if (typeof document === 'undefined') return;
     // The first touch opens the sound (so the garage is not silent); later ones bring it back if the phone interrupted it.
     const tap = (): void => { void this.start(); }; for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, tap, { capture: true });
+    // Every button answers, from here, so no screen has to remember to. Touch pads in a race stay silent.
+    addEventListener('click', e => { const b = (e.target as Element).closest?.('button, summary'); if (!b || (b.closest('#race') && b.id !== 'mute' && b.id !== 'pause')) return; const cue = cueFor(b); if (cue) this.ui(cue); }, { capture: true });
     document.addEventListener('visibilitychange', () => { const c = this.c as AudioContext | undefined; if (!c?.suspend) return; if (document.hidden) { this.fade(0); void c.suspend(); } else { void c.resume(); this.fade(this.muted ? 0 : 1); } });
   }
 
   async start(): Promise<void> {
-    if (this.c) { await (this.c as AudioContext).resume?.(); return; }
+    if (this.c) { if (this.playing && this.file?.paused) void this.file.play().catch(() => undefined); await (this.c as AudioContext).resume?.(); return; } // after a phone call or Siri
     let c: BaseAudioContext; try { c = this.make(); } catch (e) { console.warn('audio', e); return; }
     this.c = c; this.voices = new Voices(c);
     if (typeof AudioContext !== 'undefined' && c instanceof AudioContext) { void c.resume(); this.stream(c); } // must happen inside the tap, before any wait
@@ -46,6 +54,7 @@ export class Sound {
     // Made a piece at a time, so the loading screen keeps moving on a phone.
     const breathe = (): Promise<void> => new Promise(r => setTimeout(r));
     for (const h of HITS) this.hits[h] = toBuffer(c, hitSound(h));
+    for (const k of Object.keys(CUES) as CueName[]) this.cues[k] = toBuffer(c, cueSound(k));
     for (const n of NOISES) { this.noise[n] = toBuffer(c, noiseLoop(n)); await breathe(); }
     for (const n of NOISES) if (n !== 'water' && n !== 'street') this.loop[n] = this.voices.loop(n === 'room' || n === 'rain' || n === 'crowd' ? this.bus.ambience : n === 'squeal' || n === 'scrub' || n === 'spray' ? this.bus.tyres : n === 'turbo' ? this.cut! : n === 'scrape' || n === 'nitro' ? this.bus.fx : this.bus.air, n === 'scrape');
     for (let i = 0; i < 2; i++) this.eng.push({ on: this.voices.loop(this.body[0]), off: this.voices.loop(this.body[0]) });
@@ -54,6 +63,8 @@ export class Sound {
     this.city = city;
     for (let i = 0; i < this.ids.length; i++) { await breathe(); this.bank(FLEET[this.ids[i]].engine, i === this.ids.length - 1); }
     this.ready = true;
+    // The written music comes last, a tune at a time: everything else is already sounding, and a race finds it made.
+    for (const t of TUNES) { await breathe(); this.music!.make(t); }
   }
 
   private graph(c: BaseAudioContext): void {
@@ -67,6 +78,7 @@ export class Sound {
     for (const k of ['engine', 'music', 'ambience'] as const) this.duck[k] = gain(1, mix);
     const level: Record<Bus, number> = { engine: 1, rivals: 0.9, tyres: 0.9, air: 1, fx: 0.9, reflect: 0.45, ambience: 1.5, music: 0.42, ui: 1.15 };
     for (const b of BUSES) this.bus[b] = gain(level[b], b === 'engine' || b === 'music' || b === 'ambience' ? this.duck[b] : mix);
+    this.music = new Music(c, this.bus.music);
     // What bounces off the street: engines, tyres and bangs.
     this.space = new Space(c, this.bus.reflect); for (const k of ['engine', 'rivals', 'tyres', 'fx'] as const) this.bus[k].connect(this.space.input);
     // Player engine: three fixed resonances, a throttle-opened lowpass, then the gear and limiter cut.
@@ -77,10 +89,22 @@ export class Sound {
   private stream(c: AudioContext): void {
     if (typeof Audio === 'undefined') return;
     // Through the graph, because iOS ignores an element's own volume. Play once in the tap so later calls are allowed.
-    const m = (this.music = Object.assign(new Audio('audio/race_pure_raceway.mp3'), { loop: true }));
-    void Promise.resolve().then(() => { try { c.createMediaElementSource(m).connect(this.bus.music); } catch (e) { m.volume = 0.3; console.warn('audio', e); } });
+    const m = (this.file = Object.assign(new Audio('audio/race_pure_raceway.mp3'), { loop: true }));
+    void Promise.resolve().then(() => { try { const g = c.createGain(); g.gain.value = 0; c.createMediaElementSource(m).connect(g).connect(this.bus.music); this.raceway = g; } catch (e) { m.volume = 0.3; console.warn('audio', e); } });
     void m.play().then(() => { if (!this.playing) m.pause(); }).catch(() => undefined);
   }
+
+  /** Which tune is on and how hard it pushes; the others fade out. */
+  private score(track: Track | undefined, heat = 0): void {
+    this.music?.set(track === 'raceway' ? undefined : track, heat);
+    const on = track === 'raceway', t = this.c!.currentTime, m = this.file; this.playing = on;
+    this.raceway?.gain.setTargetAtTime(on ? 0.65 + 0.35 * heat : 0, t, on ? 0.4 : 0.3);
+    if (on) { this.stopAt = 0; if (m?.paused) void m.play().catch(() => undefined); }
+    else if (m && !m.paused) { this.stopAt ||= t + 1.2; if (t > this.stopAt) m.pause(); }
+  }
+
+  /** An interface sound or a race moment, by name (audio/cues.ts); delay in seconds. */
+  ui(name: CueName, delay = 0): void { const c = this.c; if (c && this.cues[name]) this.voices!.shot(this.cues[name], this.bus.ui, 1, 1, 0, c.currentTime + delay); }
 
   /** Entrants in race order, rivals first and the player last: picks each car's engine. Others are let go. */
   cars(ids: CarId[]): void {
@@ -98,12 +122,12 @@ export class Sound {
   }
 
   private fade(v: number): void { if (this.c && this.out) this.out.gain.setTargetAtTime(v, this.c.currentTime, 0.02); }
-  setMuted(m: boolean): void { this.muted = m; this.fade(m ? 0 : 1); if (this.music) this.music.muted = m; }
+  setMuted(m: boolean): void { this.muted = m; this.fade(m ? 0 : 1); if (this.file) this.file.muted = m; }
   play(on: boolean): void {
-    this.playing = on; if (this.music) { this.music.muted = this.muted; if (on) void this.music.play().catch(() => undefined); else this.music.pause(); }
-    if (!on) { this.quiet(); this.seen = undefined; }
+    this.paused = !on; if (this.file) this.file.muted = this.muted;
+    if (!on) { this.playing = false; this.file?.pause(); this.quiet(); this.seen = undefined; }
   }
-  private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); this.siren(0); }
+  private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); this.siren(0); this.music?.set(undefined); }
 
   /** The police siren from where the nearest car is: two tones wailing, quieter and duller with distance, bent by how fast it closes. level 0 to 1. */
   private siren(level: number, pan = 0, pitch = 1): void {
@@ -113,7 +137,7 @@ export class Sound {
       o.type = 'sawtooth'; o.frequency.value = 900; wail.type = 'triangle'; wail.frequency.value = 0.55; depth.gain.value = 320; wail.connect(depth).connect(o.frequency);
       air.type = 'lowpass'; gain.gain.value = 0; o.connect(air).connect(gain).connect(side).connect(this.bus.rivals); o.start(); wail.start(); this.sir = { gain, pan: side, air, tone: o };
     }
-    const t = c.currentTime, s = this.sir; s.gain.gain.setTargetAtTime(level * 0.2, t, 0.12); s.pan.pan.setTargetAtTime(pan, t, 0.1); s.air.frequency.setTargetAtTime(900 + 3200 * level, t, 0.15); s.tone.detune.setTargetAtTime(1200 * Math.log2(pitch), t, 0.1);
+    const t = c.currentTime, s = this.sir; s.gain.gain.setTargetAtTime(level * 0.5, t, 0.12); s.pan.pan.setTargetAtTime(pan, t, 0.1); s.air.frequency.setTargetAtTime(900 + 3200 * level, t, 0.15); s.tone.detune.setTargetAtTime(1200 * Math.log2(pitch), t, 0.1);
   }
   /** Something went by close enough to touch: a hard rush of air. */
   near(): void { if (this.ready) { this.voices!.shot(this.hits.whoosh, this.bus.air, 1, 1.15); this.voices!.shot(this.hits.whoosh, this.bus.air, 0.7, 0.55); } }
@@ -126,7 +150,7 @@ export class Sound {
   }
 
   garage(): void {
-    if (!this.c || !this.ready) return; this.t = this.c.currentTime;
+    if (!this.c || !this.ready) return; this.t = this.c.currentTime; this.paused = false; this.score('menu');
     for (const n of NOISES) this.loop[n]?.set(this.noise[n], n === 'room' ? 0.09 : 0);
     for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0);
     for (const d of Object.values(this.duck)) d.gain.setTargetAtTime(1, this.t, 0.1); this.city!.stop(); this.space!.off();
@@ -137,7 +161,7 @@ export class Sound {
     const me = R.player, now = c.currentTime, dt = clamp(now - this.t, 0, 0.1); this.t = now;
     const mine = this.ids[R.cars.length - 1] ?? Object.values(FLEET).find(f => f.spec === me.spec)?.id ?? 'kagero', type = FLEET[mine].engine, d = ENGINES[type], bank = this.bank(type, true);
     if (this.seen !== R) { // a new race: nothing carried over
-      this.seen = R; this.rpm = d.idle; this.load = 0; this.gear = me.gear; this.throttle = 0; this.blip = 0; this.barkAt = 0; this.popsAt = 0; this.pops = []; this.boost = false; this.posts = []; this.spool = 0; this.city!.reset();
+      this.seen = R; this.told = { end: R.phase === 'finish', last: false, place: 0, held: 0 }; this.rpm = d.idle; this.load = 0; this.gear = me.gear; this.throttle = 0; this.blip = 0; this.barkAt = 0; this.popsAt = 0; this.pops = []; this.boost = false; this.posts = []; this.spool = 0; this.city!.reset();
     }
     if (this.shape !== type) { this.shape = type; d.body.forEach(([f, q, g], i) => { this.body[i].frequency.value = f; this.body[i].Q.value = q; this.body[i].gain.value = g; }); }
     const grid = R.phase === 'grid', v = me.speed, rs = clamp(v / 74), thr = grid ? throttle : me.throttle;
@@ -163,10 +187,10 @@ export class Sound {
     }
     while (this.pops.length && this.pops[0].at <= now + 0.025) { const p = this.pops.shift()!; V.shot(this.hits[p.hit], this.bus.fx, p.gain, p.rate, p.pan, p.at); }
     // Turbo: spools a moment after the throttle, and vents through the wastegate when it is shut or the gear changes.
-    if (d.turbo && this.spool > 0.35 && (up || (this.throttle > 0.6 && thr < 0.3))) { V.shot(this.hits.wastegate, this.bus.fx, 0.55 * this.spool, 0.9 + Math.random() * 0.2); this.spool *= 0.4; }
+    if (d.turbo && this.spool > 0.35 && (up || (this.throttle > 0.6 && thr < 0.3))) { V.shot(this.hits.wastegate, this.bus.fx, 0.75 * this.spool, 0.9 + Math.random() * 0.2); this.spool *= 0.4; }
     const boost = d.turbo ? thr * ramp(this.rpm, d.idle + (d.red - d.idle) * 0.12, d.idle + (d.red - d.idle) * 0.6) : 0;
     this.spool += (boost - this.spool) * (1 - Math.exp(-dt / (boost > this.spool ? 0.4 : 0.15)));
-    this.loop.turbo.set(this.noise.turbo, 0.16 * this.spool ** 1.5, 0.55 + 0.75 * this.spool);
+    this.loop.turbo.set(this.noise.turbo, 0.32 * this.spool ** 1.5, 0.55 + 0.75 * this.spool);
     this.throttle = thr;
 
     const [lo, a, b] = bandsAt(type, this.rpm), L = this.load, rise = 0.68 + 0.32 * ramp(this.rpm, d.idle, d.red);
@@ -186,12 +210,12 @@ export class Sound {
     });
 
     const cop = R.police && R.phase === 'race' ? R.police.cars.map(o => hear(me, o)).reduce((a, b) => (b.dist < a.dist ? b : a)) : undefined;
-    this.siren(cop ? 18 / (18 + cop.dist) : 0, cop?.pan, cop?.doppler);
+    this.siren(cop ? 30 / (30 + cop.dist) : 0, cop?.pan, cop?.doppler);
     // Tyres: scrub first, then a squeal that climbs with slide and speed. The road is wet, so it stays soft.
     const skid = Math.max(me.slip, me.drift) * ramp(v, 6, 20), set = (n: Noise, g: number, r = 1, pan = 0): void => this.loop[n].set(this.noise[n], g, r, pan);
     const wet = !!me.spec.wet, dry = wet ? 0.45 : 1; // water under the tyres takes the edge off a squeal and throws a hiss instead
-    set('scrub', ramp(skid, 0.12, 0.45) * 0.45 * dry, 0.8 + rs * 0.5);
-    set('squeal', ramp(skid, 0.3, 0.85) * 0.45 * dry, 0.82 + rs * 0.28 + skid * 0.1);
+    set('scrub', ramp(skid, 0.12, 0.45) * 0.75 * dry, 0.8 + rs * 0.5);
+    set('squeal', ramp(skid, 0.3, 0.85) * 1.1 * dry, 0.82 + rs * 0.28 + skid * 0.1);
     // Air and road: quiet in town, the loudest thing after the engine at full speed.
     set('road', 0.55 * rs ** 1.1, 0.65 + rs * 0.7); set('wind', 0.75 * rs * rs * (1 - me.draft * 0.45), 0.75 + rs * 0.85); set('hiss', 0.22 * rs ** 1.4 + 0.12 * skid, 0.8 + rs * 0.4);
     set('spray', wet ? 0.5 * rs + 0.35 * skid : 0, 0.7 + rs * 0.6); set('rain', wet ? 0.3 + 0.12 * rs : 0, 0.9 + rs * 0.25);
@@ -205,9 +229,29 @@ export class Sound {
     this.city!.update(R.track, me, me.s, R.clock); this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d); set('room', 0);
     this.passing(V, me.s, me.d, v);
 
+    this.moments(R, dt, now);
+    const last = !R.police && R.laps > 1 && me.lap >= R.laps - 1, track = this.paused ? undefined : trackFor(R);
+    this.score(track, track === 'menu' ? 0 : heatFor(v, me.boosting, last, grid));
+
     // Room for what matters: music gives way to the engine, everything to the countdown and a crash.
     const hush = now < this.hush;
     this.duck.music.gain.setTargetAtTime(hush ? 0.3 : 1 - 0.3 * L, now, hush ? 0.03 : 0.3); this.duck.ambience.gain.setTargetAtTime(hush ? 0.4 : 1, now, 0.08); this.duck.engine.gain.setTargetAtTime(hush ? 0.7 : 1, now, 0.05);
+  }
+
+  /** What the race has to say: a place won or lost, the last lap, the line and how it went. */
+  private moments(R: Race, dt: number, now: number): void {
+    const t = this.told, me = R.player;
+    if (R.phase === 'finish') {
+      if (t.end) return; t.end = true; this.hush = now + 2.6;
+      this.ui('finish'); this.ui(R.police ? (R.police.peak >= 1 ? 'busted' : 'escaped') : R.result === 1 || (R.cars.length === 1 && R.result <= 3) ? 'win' : 'loss', 0.55);
+      return;
+    }
+    if (R.phase !== 'race') return;
+    if (!t.last && !R.police && R.laps > 1 && me.lap === R.laps - 1) { t.last = true; this.ui('lastlap'); }
+    if (R.police || R.cars.length < 2) return;
+    const p = R.position(); if (!t.place || R.clock < 2.5) { t.place = p; return; }
+    if (p === t.place) { t.held = 0; return; } if ((t.held += dt) < 0.45) return; // side by side does not chatter
+    this.ui(p < t.place ? 'up' : 'down'); t.place = p; t.held = 0;
   }
 
   /** Lamp posts every 26 m on each side (and shop fronts past the waterfront) rush by. */
@@ -218,3 +262,12 @@ export class Sound {
     });
   }
 }
+
+/** The cue a button answers with; none where the screen plays its own (buying). */
+const cueFor = (b: Element): CueName | undefined => {
+  if (b.getAttribute('aria-disabled') === 'true') return 'no';
+  if (b.id === 'g-buy') return undefined;
+  if (/back|quit|close|ask-no|g-menu|g-undo/.test(b.id)) return 'back';
+  if (b.closest('#strip')) return 'car';
+  return b.closest('.seg, #l-cats, #paints, #parts') ? 'seg' : 'tap';
+};
