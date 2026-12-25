@@ -6,7 +6,7 @@ import type { Track } from './sim';
 import { dressAtlas } from './world/atlas';
 import { dress, type Glow, type Pair } from './world/dress';
 import { Fronts, frontMaterial, plan, shell, signs } from './world/houses';
-import { Bag, Layout, canvas } from './world/kit';
+import { Bag, KERB, Layout, canvas } from './world/kit';
 import { Life, type Spot, type Wisp } from './world/life';
 import { FERRY, landmarks, lots } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
@@ -14,7 +14,7 @@ import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/sh
 import { bakeShadow, hr } from './world/hour';
 import type { Time } from './place';
 import { farShore, sky } from './world/sky';
-import { traffic, type Parked } from './world/traffic';
+import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
@@ -59,6 +59,7 @@ export class World {
     this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]); }
       for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
+      this.group.add(shadows(c => { const p = t.at(c.s, c.d); return new THREE.Matrix4().makeRotationY(p.h + c.rot).setPosition(p.x, KERB + 0.02, p.z); }, cars));
       pairs.forEach((p, i) => {
         if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.plain], [-1e9, D.mirrorFar]); this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); }
         this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
