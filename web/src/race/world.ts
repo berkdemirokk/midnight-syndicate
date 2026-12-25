@@ -14,11 +14,13 @@ import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/sh
 import { bakeShadow, hr } from './world/hour';
 import type { Time } from './place';
 import { farShore, sky } from './world/sky';
+import { quaySquare, streaks } from './world/quay';
+import { rain as rainfall } from './world/rain';
 import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
-const D = tier === 'phone' ? { near: 25, far: 280, front: 620, mirrorFar: 66, mirrorFront: 380, plain: 130, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
+const D = tier === 'phone' ? { near: 18, far: 200, front: 440, mirrorFar: 34, mirrorFront: 200, plain: 90, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */
 interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; }
 const ALWAYS: [number, number] = [-1e9, 1e9], NEVER: [number, number] = [0, 0];
@@ -53,8 +55,9 @@ export class World {
     // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
     const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });
     const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
-    const inland = lots(lay, this.lights, spots, shade);
+    const inland = lots(lay, this.lights, spots, shade), quay = lay.sea ? quaySquare(lay, this.lights, spots, wisps) : undefined;
     bakeShadow([...shade, ...parked], leaves);
+    if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && !h.block) for (let x = -2.6; x <= 2.6; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = 1.25; drips.push(h.x + c * x + o * out, 3.1, h.z - o * x + c * out); } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain / 2], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain / 2, D.front], [-1e9, D.mirrorFront]); }
@@ -65,8 +68,10 @@ export class World {
         this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
       });
       if (!l) return this.points();
-      this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
-      for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
+      if (quay) { this.put(quay.mesh(mat), [-1e9, 120], NEVER); this.put(quay.thin(0.7).mesh(mat), [120, D.front], [-1e9, D.mirrorFront]); }
+      free(streaks(l.shine), false);
+      this.put(l.bridge.mesh(dressMaterial(atlas, 0.35)), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
+      for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], tier === 'phone' ? NEVER : ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, D.plain * 2], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), [D.plain * 2, 1e9], NEVER); this.put(l.mosque.thin(1.7).mesh(mat), NEVER, ALWAYS); this.points();
     });
   }

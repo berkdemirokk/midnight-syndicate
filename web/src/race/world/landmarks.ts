@@ -8,6 +8,7 @@ import { ROUTE, ring } from './houses';
 import type { Spot } from './life';
 import { Bag, H, KERB, hex, mul, seeded, type Layout, type Look, type RGB } from './kit';
 import { buoy, yali } from './props';
+import type { Shine } from './quay';
 
 /** Angular speed of the ferries' crossing, radians per second. */
 export const FERRY = 0.03;
@@ -20,33 +21,51 @@ const bake = (b: Bag, root: THREE.Object3D, at: THREE.Matrix4, tone: Tone): void
 };
 const spin = (x: number, y: number, z: number, r: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(r).setPosition(x, y, z);
 
-export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
+export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; shine: Shine[]; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
   const ld = new GLTFLoader(), [bg, mg, fg] = await Promise.all(['landmark_bridge_v2_lod1', 'landmark_mosque_v2_lod1', 'ferry_lod0'].map(async f => (await ld.loadAsync(`models/${f}.glb`)).scene)), t = lay.t;
-  // Bridge: grey steel, red floodlights below the towers and at deck level; the light necklace is what one sees first
-  const bridge = new Bag(lay), bm = spin(-700, 0, -790, 0.12) /* lands north of the town: nearer, its deck and a tower stood over the streets */, top = new Map<number, number>(); bg.updateMatrixWorld(true);
+  // Bridge: it stands right behind the mosque and runs on over the town to the far bank, so it looms over both the water and the road.
+  // Local x runs across the strait, +540 the near tower; anything past the deck's town end is cut off where it would stand on a street.
+  const bridge = new Bag(lay), bm = spin(-650, 0, -335, 0).multiply(new THREE.Matrix4().makeScale(1, 1.12, 1)), top = new Map<number, number>(); bg.updateMatrixWorld(true);
   bg.traverse(o => { o.visible = !/Lamp/.test(((o as THREE.Mesh).material as THREE.Material | undefined)?.name ?? ''); });
-  bake(bridge, bg, bm, (name, y, n) => { const up = (y > 62 ? Math.exp(-(y - 62) / 30) : Math.exp(-y / 26)) * (0.6 + 0.4 * Math.abs(n.z)) + (y > 146 ? 0.22 : 0), k = /Steel/.test(name) ? (n.y < -0.5 || (y > 58 && y < 72) ? 0.10 : 0.95 * up) : /Cable/.test(name) ? 0.12 : 0.04; return { c: [0.030 + 0.44 * k, 0.036 + 0.10 * k, 0.048 + 0.09 * k], glow: 1 }; });
+  bake(bridge, bg, bm, (name, y, n) => { // towers floodlit from their feet in warm white, a violet wash higher up, the girder a blue line
+    const foot = Math.exp(-y / 45), deck = Math.exp(-Math.abs(y - 66) / 26), crown = y > 140 ? (y - 140) / 40 : 0, face = 0.55 + 0.45 * Math.abs(n.x) + 0.2 * Math.abs(n.z);
+    if (/Steel/.test(name)) { const k = (0.035 + 0.42 * foot + 0.14 * deck + 0.22 * crown) * face, v = Math.min(1, Math.max(0, (y - 70) / 60)); return { c: n.y < -0.5 ? [0.016, 0.032, 0.095] : [k * (1 - 0.45 * v) + 0.015, k * (0.78 - 0.52 * v) + 0.02, k * (0.55 + 0.35 * v) + 0.05], glow: 1 }; }
+    return { c: /Cable/.test(name) ? [0.05, 0.045, 0.11] : [0.04 + 0.10 * foot, 0.045 + 0.075 * foot, 0.07 + 0.05 * foot], glow: 1 }; });
+  // The town end of the model carries a great anchorage block that would stand in a street: cut there, the deck runs on into the hill on two slim piers
+  const cut = -650 + 735, P0 = bridge.p, kept: number[] = []; for (let j = 0; j < bridge.i.length; j += 3) { const t3 = bridge.i.slice(j, j + 3); // and the approach's concrete piers, which would stand in the road
+    const x = t3.map(v => P0[v * 3]), pier = Math.min(...x) > -650 + 575 && Math.min(...t3.map(v => P0[v * 3 + 1])) < 55; if (Math.max(...x) < cut && !pier) kept.push(...t3); } bridge.i.length = 0; for (const v of kept) bridge.i.push(v);
+  bridge.origin(560, -H - 34); bridge.box(360, 3.2, 30, cut + 180, 73.2, -335, { c: [0.012, 0.022, 0.06], glow: 1 }, 'fkbt');
   bg.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || !/Cable/.test((m.material as THREE.Material).name)) return; const P = m.geometry.getAttribute('position'), v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); const k = Math.round(v.x / 10); top.set(k, Math.max(top.get(k) ?? 0, v.y)); } });
-  // Lights along both main cables and the deck; heights between cable vertices are interpolated
+  // Strings of small lamps on the cables and hangers, changing colour together in a slow wave (fx above 50 marks them for the glow shader); heights between cable vertices are interpolated
   const ks = [...top.keys()].sort((a, b) => a - b), hi = (x: number): number => { let a = ks[0]; for (const k of ks) { if (k * 10 >= x) { const f = k === a ? 0 : (x / 10 - a) / (k - a); return top.get(a)! * (1 - f) + top.get(k)! * f; } a = k; } return top.get(a)!; };
-  for (let x = -760; x <= 760; x += 9) for (const z of [-19, 19]) { const y = hi(x); if (y > 66) glow.push({ p: new THREE.Vector3(x, y + 0.6, z).applyMatrix4(bm), c: [3.2, 2.0, 1.15], size: 3.4 }); if (Math.round(x / 9) % 3 === 0) glow.push({ p: new THREE.Vector3(x, 69, z * 0.76).applyMatrix4(bm), c: [2.4, 1.5, 0.7], size: 3.2 }); }
+  const lamp = (x: number, y: number, z: number, i: number, size: number, k: number): void => { if (x < 735) glow.push({ p: new THREE.Vector3(x, y, z).applyMatrix4(bm), c: [k, k, k], size, fx: [100, x / 1900 + i] }); };
+  for (let x = -760; x <= 730; x += 7) for (const z of [-19, 19]) { const y = hi(x); if (y > 68) lamp(x, y + 0.7, z, 0, 3.8, 3.4); }
+  for (let x = -743; x <= 730; x += 21) for (const z of [-17, 17]) for (let y = 74; y < hi(x) - 6; y += 9) lamp(x, y, z, 0.12, 2.2, 1.7);
+  // The girder's own blue-to-red line and the warm road lamps above it
+  for (let x = -760; x <= 1000; x += 9) for (const z of [-16, 16]) { glow.push({ p: new THREE.Vector3(x, 64.5, z).applyMatrix4(bm), c: [2.2, 2.2, 2.2], size: 2.6, fx: [100, 0.5 + x / 3800] }); if (Math.round(x / 9) % 4 === 0) glow.push({ p: new THREE.Vector3(x, 72, z * 0.7).applyMatrix4(bm), c: [2.6, 1.6, 0.75], size: 2.8 }); }
   // Traffic: white lamps one way, red the other
-  const v = new THREE.Vector3(1530, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.12), tr = seeded(31); for (let i = 0; i < 90; i++) { const f = i % 2 === 0; glow.push({ p: new THREE.Vector3(f ? -765 : 765, 65.8, f ? -6 : 6).applyMatrix4(bm), c: f ? [2.6, 2.4, 2] : [2.6, 0.22, 0.12], size: 2, mv: [f ? v.x : -v.x, 0, f ? v.z : -v.z, 0.0125 + tr() * 0.004], fx: [0, tr()] }); }
-  for (const x of [-540, 540]) glow.push({ p: new THREE.Vector3(x, 168, 0).applyMatrix4(bm), c: [3, 0.15, 0.1], size: 5, fx: [2.6, 0] });
+  const v = new THREE.Vector3(1500, 0, 0), tr = seeded(31); for (let i = 0; i < 140; i++) { const f = i % 2 === 0; glow.push({ p: new THREE.Vector3(f ? -765 : 735, 67.6, f ? -7 : 7).applyMatrix4(bm), c: f ? [3, 2.8, 2.4] : [3, 0.2, 0.1], size: 2.2, mv: [f ? v.x : -v.x, 0, 0, 0.0125 + tr() * 0.004], fx: [0, tr()] }); }
+  for (const x of [-540, 540]) { for (const z of [-20, 20]) glow.push({ p: new THREE.Vector3(x, 166, z).applyMatrix4(bm), c: [3, 0.15, 0.1], size: 5, fx: [2.6, 0] }); for (const z of [-30, 30]) glow.push({ p: new THREE.Vector3(x, 6, z).applyMatrix4(bm), c: [2.6, 2, 1.3], size: 14 }); }
   const mp = t.at(560, -H - 34), mosque = new Bag(lay), mm = spin(mp.x, -0.2, mp.z, 0.9), stone = hex(0xcabb9e), dome = hex(0x8a929c);
-  bake(mosque, mg, mm, (name, y, n) => { const up = Math.exp(-y / 15), under = 0.65 - 0.35 * n.y, k = (0.06 + 0.42 * up + (y > 26 ? 0.17 : 0)) * under; if (/Lamp|Glass/.test(name)) return { c: [1, 0.62, 0.28], glow: /Lamp/.test(name) ? 3 : 0.95 }; const c = /Dome/.test(name) ? dome : /Iron/.test(name) ? hex(0x9a7a3a) : stone; return { c: [c[0] * (k + 0.012), c[1] * (k * 0.66 + 0.016), c[2] * (k * 0.34 + 0.034)], glow: 1 }; });
+  bake(mosque, mg, mm, (name, y, n) => { const up = Math.exp(-y / 15), under = 0.65 - 0.35 * n.y, k = (0.08 + 0.55 * up + (y > 26 ? 0.22 : 0)) * under; if (/Lamp|Glass/.test(name)) return { c: [1, 0.62, 0.28], glow: /Lamp/.test(name) ? 3 : 0.95 }; const c = /Dome/.test(name) ? dome : /Iron/.test(name) ? hex(0x9a7a3a) : stone; return { c: [c[0] * (k + 0.012), c[1] * (k * 0.66 + 0.016), c[2] * (k * 0.34 + 0.034)], glow: 1 }; });
   mosque.origin(560, -H - 34); const pier = spin(mp.x, 0, mp.z, 0.9), ring: [number, number][] = [[-26, -23], [26, -23], [26, 23], [-26, 23]], c = (q: [number, number], y: number): RGB => { const v = new THREE.Vector3(q[0], y, q[1]).applyMatrix4(pier); return [v.x, v.y, v.z]; }; for (let i = 0; i < 4; i++) { const a = ring[i], b = ring[(i + 1) % 4]; mosque.quad(c(a, -2.6), c(b, -2.6), c(b, 0.1), c(a, 0.1), { c: hex(0x5a544c), glow: 0.12 }); } mosque.quad(c(ring[3], 0.1), c(ring[2], 0.1), c(ring[1], 0.1), c(ring[0], 0.1), { c: hex(0x6a6256), glow: 0.22 });
   for (const a of ring) { const v = c([a[0] * 0.86, a[1] * 0.86], 1.4); glow.push({ p: new THREE.Vector3(...v), c: [1.6, 1, 0.5], size: 2.6 }); }
   // Ferries are double-ended: they go out and come back without turning
-  const ferries = [[-120, 40, 0.4, 130], [-260, -240, 2.2, 210]].map(([x, z, r, reach]) => { const b = new Bag(lay), way = new THREE.Vector3(Math.sin(r) * reach, 0, Math.cos(r) * reach); bake(b, fg, spin(x, -1.7, z, r), (name, y, n, p) => { // lit saloon windows, not all alike; hull, rubbing strake, white decks that darken towards their roofs, black-topped funnel
-      if (/glass/.test(name)) { const h = Math.abs(Math.sin(Math.floor(p.z / 2.2) * 37.7 + Math.floor(y / 2.6) * 11.3)); return { c: h < 0.22 ? [0.05, 0.07, 0.1] : [1, 0.6, 0.27], glow: h < 0.22 ? 0.3 : 0.4 + h * 0.25 }; }
+  const ferries = [[-120, 40, 0.4, 130], [-105, -120, 0.12, 190], [-260, -240, 2.2, 210]].map(([x, z, r, reach]) => { const b = new Bag(lay), way = new THREE.Vector3(Math.sin(r) * reach, 0, Math.cos(r) * reach); bake(b, fg, spin(x, -1.7, z, r), (name, y, n, p) => { // lit saloon windows, not all alike; hull, rubbing strake, white decks that darken towards their roofs, black-topped funnel
+      if (/glass/.test(name)) { const h = Math.abs(Math.sin(Math.floor(p.z / 2.2) * 37.7 + Math.floor(y / 2.6) * 11.3)); return { c: h < 0.22 ? [0.05, 0.07, 0.1] : [1, 0.6, 0.27], glow: h < 0.22 ? 0.3 : 0.75 + h * 0.5 }; }
       const c = y < 0.7 ? hex(0x6a1818) : y < 1.9 ? hex(0x14161a) : y > 8.6 ? hex(0x101114) : y > 7.6 ? hex(0x9a2a1c) : hex(0xd8d4c8), deck = ((y - 1.9) / 2.7) % 1;
       return { c, glow: y < 1.9 ? 0.12 : 0.035 + 0.1 * Math.max(0, deck) * Math.max(0, 1 - Math.abs(n.y)) + 0.12 * Math.max(0, -n.y) + 0.025 * Math.max(0, n.y) }; });
     for (let k = -20; k <= 20; k += 8) glow.push({ p: new THREE.Vector3(0, 9.6, k).applyMatrix4(spin(x, -1.7, z, r)), c: [1.4, 1, 0.6], size: 1.6, mv: [way.x, 0, way.z, -FERRY] }); return { b, at: new THREE.Vector3(), way }; });
   // Opposite bank: a promenade of lamps at the waterline and house lights climbing the hill; their streaks carry the dark water
-  const r = seeded(63); for (let i = 0; i < 420; i++) { const low = i < 130, a = low ? (i / 130) * Math.PI * 1.25 + 2.55 : r() * Math.PI * 1.25 + 2.55, d = 1380, w = r(); glow.push({ p: new THREE.Vector3(Math.sin(a) * d, low ? 3 + r() * 3 : 6 + r() ** 1.6 * 85, Math.cos(a) * d), c: w < 0.75 ? [2.2, 1.25, 0.55] : w < 0.92 ? [1.9, 1.7, 1.4] : [0.8, 1.3, 2.2], size: low ? 7 + r() * 4 : 2.5 + r() * 3.5 }); }
+  const r = seeded(63); for (let i = 0; i < 1600; i++) { const low = i < 170, a = low ? (i / 170) * Math.PI * 1.25 + 2.55 : r() * Math.PI * 1.25 + 2.55, d = 1380, w = r(); glow.push({ p: new THREE.Vector3(Math.sin(a) * d, low ? 3 + r() * 3 : 6 + r() ** 1.6 * 85, Math.cos(a) * d), c: w < 0.75 ? [2.2, 1.25, 0.55] : w < 0.92 ? [1.9, 1.7, 1.4] : [0.8, 1.3, 2.2], size: low ? 6 + r() * 4 : 2 + r() * 2.8 }); }
   const shore = new Bag(lay), WALK = lay.walk; [622, 645, 667, 690, 714, 738].forEach((s, i) => yali(shore, s, -(H + WALK + 8.5 + (i % 3) * 1.1), i, glow)); buoy(bridge, -62, 120, false, glow); buoy(bridge, -88, -60, true, glow); buoy(bridge, -150, -190, false, glow); // far apart: inside shore they would keep the houses in full detail from everywhere
-  return { bridge, mosque, shore, ferries };
+  const shine: Shine[] = [], pt = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z).applyMatrix4(bm);
+  for (let x = -600, i = 0; x <= 620; x += 28, i++) { shine.push({ p: pt(x, hi(x), -19), c: [0.42, 0.42, 0.42], show: x / 1900 }); if (i % 2) shine.push({ p: pt(x, 66, 16), c: [0.5, 0.3, 0.14], k: 0.8 }); else shine.push({ p: pt(x, 64, 16), c: [0.4, 0.4, 0.4], show: 0.5 + x / 3800 }); }
+  for (const x of [-540, 540]) for (const z of [-20, 20]) { shine.push({ p: pt(x, 14, z), c: [0.6, 0.47, 0.3], k: 1.7 }, { p: pt(x, 80, z), c: [0.3, 0.24, 0.19], k: 1.5 }); }
+  for (let k = -16; k <= 16; k += 8) shine.push({ p: new THREE.Vector3(k * 0.62, 6, -k * 0.78).applyMatrix4(spin(mp.x, 0, mp.z, 0)), c: [0.55, 0.32, 0.12], k: 2 });
+  const far = seeded(64); for (let i = 0; i < 90; i++) { const a = 2.55 + ((i + far()) / 90) * Math.PI * 1.25, w = far(); shine.push({ p: new THREE.Vector3(Math.sin(a) * 1370, 4 + far() * 14, Math.cos(a) * 1370), c: w < 0.7 ? [0.75, 0.42, 0.17] : w < 0.88 ? [0.6, 0.55, 0.45] : [0.25, 0.4, 0.8], k: 1.6 }); }
+  for (const [s, d] of [[440, -1], [462, -1], [484, -1], [506, -1]] as const) { const p = t.at(s, d * (H + WALK + 13)); shine.push({ p: new THREE.Vector3(p.x, 3, p.z), c: [0.5, 0.3, 0.12], k: 1.4 }); }
+  return { bridge, mosque, shore, ferries, shine };
 };
 
 const IRON = hex(0x17191d), STONE = hex(0xb4a890), RED = hex(0xa3141a), CREAM = hex(0xe6dcc0);

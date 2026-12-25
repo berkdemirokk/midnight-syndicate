@@ -1,7 +1,7 @@
 /** Night sky with moonlit cloud, layered far hills full of houses. */
 import * as THREE from 'three';
 import { canvas, seeded, softly } from './kit';
-import { HAZE, inMirror, noise } from './shader';
+import { HAZE, inMirror, noise, time } from './shader';
 import { hr } from './hour';
 
 /** Sunset: cloud lit from below, orange near the sun and violet away from it. Day: a few bright cumulus over hazy blue. */
@@ -19,10 +19,20 @@ const sunSky = (): string => {
       gl_FragColor=vec4(c,1.); }`;
 };
 
+/** A low lid of rain cloud, lit from underneath by the town, drifting; now and then, far off, a flicker of lightning inside it. */
+const rainSky = (): string => `varying vec3 d; uniform float inMirror,uT; ${HAZE}
+  float cl(vec2 q){ return texture2D(nz,q*.11).r*.60+texture2D(nz,q*.37+.3).r*.28+texture2D(nz,q*1.3).r*.12; }
+  void main(){ vec3 v=normalize(d); float y=max(v.y,0.); vec2 q=v.xz/(y+.17)+vec2(uT*.02,uT*.008);
+    float a=cl(q), b=cl(q*2.1+4.7-uT*.012); vec3 c=mix(vec3(.016,.020,.032),vec3(.052,.050,.062),smoothstep(.38,.66,a))+vec3(.030,.026,.030)*smoothstep(.5,.75,b);
+    c+=vec3(.150,.082,.040)*exp(-y*6.5)*(.55+.9*a); // the town's sodium glow on the cloud base
+    float slot=floor(uT/9.), t=fract(uT/9.)*9., h=fract(sin(slot*91.3)*4375.85), bolt=step(.55,h)*(exp(-abs(t-.3)*18.)+.6*exp(-abs(t-.55)*26.));
+    vec2 to=vec2(cos(h*40.),sin(h*40.)); c+=vec3(.55,.62,.85)*bolt*smoothstep(.35,.75,a)*pow(max(dot(normalize(v.xz),to),0.),6.)*exp(-y*2.5)*(1.-inMirror*.4);
+    gl_FragColor=vec4(c,1.); }`;
+
 export const sky = (): THREE.Mesh => {
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { nz: { value: noise }, inMirror },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { nz: { value: noise }, inMirror, uT: time },
     vertexShader: `varying vec3 d; varying vec4 cp,mp; void main(){ d=position; cp=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.); mp=projectionMatrix*vec4(mat3(modelViewMatrix)*vec3(-.565,.328,-.757),1.); gl_Position=cp.xyww; }`,
-    fragmentShader: hr.sun ? sunSky() : `varying vec3 d; varying vec4 cp,mp; uniform float inMirror; uniform mat4 projectionMatrix; ${HAZE}
+    fragmentShader: hr.sun ? sunSky() : hr.rain ? rainSky() : `varying vec3 d; varying vec4 cp,mp; uniform float inMirror; uniform mat4 projectionMatrix; ${HAZE}
       float cl(vec2 q){ return texture2D(nz,q*.11).r*.62+texture2D(nz,q*.37+.3).r*.26+texture2D(nz,q*1.3).r*.12; }
       void main(){ vec3 v=normalize(d),mo=normalize(vec3(-.565,.328,-.757)); float y=max(v.y,0.); vec3 c=skyBase(v); vec2 q=v.xz/(y+.22),mq=mo.xz/(mo.y+.22);
         vec2 g=v.xz/(1.+y)*230.; vec2 cell=floor(g); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453); float star=step(.9972,h)*smoothstep(.5,.05,length(fract(g)-.5))*fract(h*9173.); 

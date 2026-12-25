@@ -13,7 +13,7 @@ const TAPS = tier === 'phone' ? 4 : 7;
 
 const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
   const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 }); if (mask) m.addEventListener('dispose', () => mask.dispose()); // the shader holds it, so nobody else would free it
-  m.customProgramCacheKey = () => `wet-${kind}-${hr.time}`;
+  m.customProgramCacheKey = () => `wet-${kind}-${hr.time}-${hr.rain}`;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { rTex: ref.tex, rMat: ref.mat, rOn: ref.on, uT: time, nz: { value: noise }, mk: { value: mask ?? null }, shMap, shBox });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 trk; varying vec3 vK; varying vec3 wP; uniform mat4 rMat; varying vec4 rUv;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=trk; vec4 wp=modelMatrix*vec4(position,1.); wP=wp.xyz; rUv=rMat*wp;');
@@ -25,7 +25,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       // Water stands shallow where the road is worn or falls away: in the wheel tracks and against the gutters; rims are soft and the stones of the asphalt poke through
       float dl=abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),track=exp(-dl*dl*6.),gut=smoothstep(6.0,7.35,abs(vK.x)),run=texture2D(nz,vec2(vK.x*.13,vK.y*.017)).g;
       float water=(Z.r-.5)*.55+(Y.g-.5)*.34*(1.-far*.6)+(run-.5)*.55*track+track*.07+gut*.2+(M.b-.55)*-.3;
-      float stone=texture2D(nz,vK.xy*vec2(2.3,1.9)).b,grit=texture2D(nz,vK.xy*vec2(1.37,1.13)+.21).b,px=max(fwidth(vK.x),1e-4),py=max(fwidth(vK.y),1e-4); ${hr.sun ? `pud=smoothstep(.34,.52,water+gut*.12+(stone-.5)*.16*(1.-far)); damp=clamp((Z.a-.6)*1.2+gut*.35+pud,0.,1.);` : `pud=smoothstep(.05,.30,water+(stone-.5)*.16*(1.-far)); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.3+track*.18+gut*.2+pud,0.,1.);`}
+      float stone=texture2D(nz,vK.xy*vec2(2.3,1.9)).b,grit=texture2D(nz,vK.xy*vec2(1.37,1.13)+.21).b,px=max(fwidth(vK.x),1e-4),py=max(fwidth(vK.y),1e-4); ${hr.sun ? `pud=smoothstep(.34,.52,water+gut*.12+(stone-.5)*.16*(1.-far)); damp=clamp((Z.a-.6)*1.2+gut*.35+pud,0.,1.);` : `pud=smoothstep(.05,.30,water+(stone-.5)*.16*(1.-far)${hr.rain ? '+.19' : ''}); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.3+track*.18+gut*.2+pud,0.,1.);`}
       vec3 a2=texture2D(map,vMapUv*.31+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,a2,.45); diffuseColor.rgb*=M.r*2.1*(1.+(grit-.5)*.55+(stone-.5)*.25);
       // Lane paint as geometry would be: crisp edges at any distance, rubbed thin on the stones' tops and split by fine cracks, never torn
       float lx=min(abs(abs(vK.x)-2.5),abs(abs(vK.x)-6.93)),dy=mod(vK.y-.6,${(lay.t.length / Math.round(lay.t.length / 60) / 6).toFixed(4)}),on=step(4.7,abs(vK.x));
@@ -43,7 +43,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
       float joint=smoothstep(.012,.05,dot(texture2D(map,vMapUv,3.).rgb-texture2D(map,vMapUv).rgb,vec3(.333)));
-      ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(.06,.30,water),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
+      ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(.06,.30,water${hr.rain ? '+.17' : ''}),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
       if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
       diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp)*(1.-.45*smoothstep(${(lay.walk - 1.1).toFixed(2)},${(lay.walk + 0.3).toFixed(2)},e)); /* grime and shade gather at the foot of the walls */ rgh=mix(.75,.42,damp);`
       : kind === 'mark' ? `rgh=.45; pud=0.; damp=.5; vec4 Y=texture2D(nz,wP.xz*.3); diffuseColor.rgb*=.6*(.7+.4*Y.b); diffuseColor.a*=.86;`
@@ -78,13 +78,16 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         vec2 rip=texture2D(nz,vK.xy*.21+uT*vec2(.031,.022)).gb-texture2D(nz,vK.xy*.27-uT*vec2(.025,.034)).gb;
         vec3 sharp=pud>.01?min(textureLod(rTex,uv+(j*vec2(.0022,.004)+rip*vec2(.004,.013))*nearK,dist*.012+(1.-pud)*2.5).rgb,vec3(6.)):vec3(0.);
         // Rough wet stone smears a light into a long narrow streak along the line of sight, not sideways
-        vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureGrad(rTex,uv+vec2(j.x*.012*nearK+o*j.y*.004,o*.25+j.y*.055*nearK),vec2(.008,0.),vec2(0.,${tier === 'phone' ? '.075' : '.05'})).rgb,vec3(3.5)); W+=k; } c/=W;
+        vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureGrad(rTex,uv+vec2(j.x*.012*nearK+o*j.y*.004,o*.25+j.y*.055*nearK),vec2(.008,0.),vec2(0.,${tier === 'phone' ? (hr.rain ? '.13' : '.075') : '.05'})).rgb,vec3(3.5)); W+=k; } c/=W;
+        ${hr.rain ? `// Drops pock the standing water: rings that open and die, in two grids so they never line up
+        if(pud>.05&&dist<45.){ vec2 push=vec2(0.); for(int i=0;i<2;i++){ vec2 q=vK.xy*(i==0?2.3:1.55)+float(i)*.47, cell=floor(q); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453), t=fract(uT*(1.3+h*.6)+h*9.); vec2 o=fract(q)-.5-(vec2(fract(h*7.3),fract(h*13.7))-.5)*.5; float r=length(o), w=(r-t*.48)*26.; push+=o/max(r,.02)*sin(w)*exp(-w*w*.12)*(1.-t); }
+          push*=pud*(1.-smoothstep(20.,45.,dist)); sharp=min(textureLod(rTex,uv+(j*vec2(.0022,.004))*nearK+push*.016,dist*.012+(1.-pud)*2.).rgb,vec3(6.))+vec3(.10,.12,.17)*max(0.,push.x+push.y)*nearK*3.; }` : ''}
         float grain=.55+.9*G.b; float rough=(.12+1.05*pow(1.-nv,4.2))*mix(.38,1.,damp)*mix(grain,1.,smoothstep(25.,90.,dist));
         ${hr.sun ? `float lit=sunLit(wP); vec3 n=vec3(0.,1.,0.);
         outgoingLight=diffuseColor.rgb*(ambient(n)+SUNC*SUND.y*lit+LAMP*lampGround(vK.xy)*1.6)*${kind === 'mark' ? '1.35' : '1.'};
         // Dry stone and asphalt only take a sheen against a low sun; the mirror shows in what is still wet
         float sheen=max(dot(reflect(-V,n),SUND),0.); outgoingLight+=SUNC*(pow(sheen,14.)*.09+pow(sheen,90.)*.16)*(.35+1.3*G.b*G.b)*(1.+${kind === 'road' ? 'exp(-pow(abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),2.)*7.)' : '0.'})*.7*lit*(1.-pud)+c*rough*.12*damp*rOn; outgoingLight=mix(outgoingLight,outgoingLight*(1.-fr)+sharp*min(.8,fr*1.35+.04),pud*.9*rOn);`
-        : `outgoingLight+=mix(c*rough*${kind === 'pave' ? '.8' : '1.05'},sharp*min(.8,fr*1.35+.04)*mix(grain,1.,pud),pud*.9)*rOn;
+        : `outgoingLight+=mix(c*rough*${kind === 'pave' ? '.8' : '1.05'},sharp*min(.8,fr*1.35+.04)*mix(grain,1.,pud),pud*.9)*rOn*${hr.rain ? '1.45' : '1.'};
         outgoingLight+=diffuseColor.rgb*LAMP*lampGround(vK.xy)*2.2;`}`} outgoingLight=haze(outgoingLight,wP); }
       #include <opaque_fragment>`);
   };
@@ -107,7 +110,7 @@ const load = (u: string, srgb: boolean): THREE.Texture => { const t = new THREE.
 
 export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
   const L = lay.t.length, out: THREE.Mesh[] = [], road = wet({ map: load('tex/asphalt_basecolor.jpg', true), normalMap: load('tex/asphalt_normal.jpg', false), normalScale: new THREE.Vector2(0.9, 0.9) }, 'road', lay, ref, roadMask()), pave = wet({ map: paveMap() }, 'pave', lay, ref);
-  const along = L / Math.round(L / 4), pv = L / Math.round(L / 11.4), parts = tier === 'phone' ? 5 : 10;
+  const along = L / Math.round(L / 4), pv = L / Math.round(L / 11.4), parts = tier === 'phone' ? 3 : 10;
   for (let i = 0; i < parts; i++) {
     const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along), road));
     out.push(new THREE.Mesh(mergeGeometries([-1, 1].map(sd => strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), a, b, pv)))!, pave));

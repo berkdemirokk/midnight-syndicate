@@ -231,7 +231,7 @@ export class Fx {
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide, spray and a pressed-out track on the wet road when they roll fast
     const slip = s.slip, smoking = slip > 0.16, wet = v > 16;
-    c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * this.rate * hr.wet : 0;
+    c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * this.rate * hr.wet * (hr.rain ? 2 : 1) : 0;
     // a launch spins the wheels in place: a thinner, tighter cloud than a slide, so the car stays readable
     const launch = v < 14 ? 0.55 : 1;
     for (let w = 0; w < 2; w++) {

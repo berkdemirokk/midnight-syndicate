@@ -37,7 +37,9 @@ const sunHaze = (): string => {
   // A photograph's colours, not a paint box's: they are pulled towards grey before the air is laid over them
   vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.93'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
 };
-export const setHour = (t: Time, rain = false): void => { hourOf(t, rain); HAZE = hr.sun ? sunHaze() : NIGHT_HAZE; };
+/** Rain thickens the air and greys the glow of the town in it. */
+const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.042,.022,.009)', 'dusk(v/d)*.9+vec3(.052,.036,.030)');
+export const setHour = (t: Time, rain = false): void => { hourOf(t, rain); HAZE = hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `
   uniform sampler2D shMap; uniform vec4 shBox;
@@ -64,15 +66,17 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
     gl_FragColor=vec4(haze(c,wP),a); }`;
 
 /** Everything whose light is baked into its vertices. `gloss` adds a night-street reflection for glass and car paint. */
-export const dressMaterial = (map: THREE.Texture): THREE.ShaderMaterial => new THREE.ShaderMaterial({
+/** air: share of the night's haze this surface takes (a landmark that must read from far off takes less). */
+export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG;
     void main(){ vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE}
     void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC; vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
-      if(vG>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.);
-        float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*vG; }
-      gl_FragColor=vec4(haze(c,wP),a); }`,
+      float g=${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'}; if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.);
+        float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
+      ${air < 1 ? 'c*=.34+.95*exp(-max(wP.y,0.)/36.)+.4*exp(-abs(wP.y-72.)/16.)+.55*smoothstep(140.,190.,wP.y); /* floodlights at the feet, a glow from the deck, lit tower heads */' : ''}
+      gl_FragColor=vec4(mix(c,haze(c,wP),${air.toFixed(2)}),a); }`,
 });
 
 /** Lamps, bulbs and distant lights in one draw. Never smaller than two pixels: a far light gets dimmer instead of flickering. */
@@ -80,8 +84,11 @@ export const glowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial
   uniforms: { nz: { value: noise }, uP: { value: 540 }, uT: time, inMirror }, visible: hr.lamp > 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `attribute vec3 color; attribute float size; attribute vec4 mv; attribute vec2 fx; uniform float uP,uT; varying vec3 vC;
     // mv: path and speed (above 0 runs along it again and again, below 0 goes there and back). fx: blink period (below 0: a tired lamp that flickers now and then) and phase
+    vec3 pal(float i){ return i<.5?vec3(.12,.32,1.):(i<1.5?vec3(.6,.1,1.):(i<2.5?vec3(1.,.07,.12):vec3(1.,.72,.40))); }
     void main(){ vec3 o=position; float b=1.; if(mv.w>0.){ float f=fract(uT*mv.w+fx.y); o+=mv.xyz*f; b=smoothstep(0.,.02,f)*smoothstep(1.,.98,f); } else if(mv.w<0.) o+=mv.xyz*sin(-uT*mv.w);
-      if(fx.x>0.) b*=smoothstep(.0,.03,fract(uT/fx.x+fx.y))*smoothstep(.22,.16,fract(uT/fx.x+fx.y)); else if(fx.x<0.) b*=1.-.8*step(.86,sin(uT*.8+fx.y*40.))*step(.5,fract(sin(floor(uT*15.))*437.));
-      vec4 p=viewMatrix*modelMatrix*vec4(o,1.); b*=${hr.lamp.toFixed(2)}; gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=color*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
-  fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float k=1.-r; gl_FragColor=vec4(vC*(k*k*k*.55+smoothstep(.22,.05,r)*.9),1.); }`,
+      if(fx.x>0.&&fx.x<50.) b*=smoothstep(.0,.03,fract(uT/fx.x+fx.y))*smoothstep(.22,.16,fract(uT/fx.x+fx.y)); else if(fx.x<0.) b*=1.-.8*step(.86,sin(uT*.8+fx.y*40.))*step(.5,fract(sin(floor(uT*15.))*437.));
+      // bridge strings (fx.x above 50): blue, violet, red, warm white, each held for a while and then turning into the next
+      vec3 col=color; if(fx.x>50.){ float k=fract(uT*.03+fx.y)*4.,i=floor(k),m=smoothstep(.55,1.,k-i); col*=mix(pal(i),pal(mod(i+1.,4.)),m); }
+      vec4 p=viewMatrix*modelMatrix*vec4(o,1.); b*=${hr.lamp.toFixed(2)}; gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=${hr.rain ? '1.55*' : ''}size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=col*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
+  fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float k=1.-r; gl_FragColor=vec4(vC*(${hr.rain ? 'k*k*.30+k*k*k*.35+smoothstep(.10,.02,r)*.8' : 'k*k*k*.55+smoothstep(.22,.05,r)*.9'}),1.); }`,
 });

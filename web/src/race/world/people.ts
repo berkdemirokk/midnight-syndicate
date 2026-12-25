@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { HAZE, time } from './shader';
+import { hr } from './hour';
 
 export const CLIPS = ['walk', 'idle', 'talk', 'sit', 'sittalk', 'phone', 'lean', 'umbrella', 'play'] as const;
 export type Clip = (typeof CLIPS)[number];
@@ -60,13 +61,13 @@ const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray l
       float h=fract(vSeed*3.1),g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,.62+.3*fract(vSeed*11.)); c*=h<.25?vec3(1.12,1.,.84):h<.5?vec3(.84,.93,1.14):h<.7?vec3(.7,.7,.72):h<.85?vec3(1.04,1.1,.92):vec3(1.18,1.1,1.02);
       c*=.9+.2*texture2D(nz,q*7.).b; c*=1.-.38*crease; c*=1.-.3*smoothstep(.35,1.,texture2D(nz,vec2(q.x*4.,q.y*.35)).b)*step(abs(N.z),.25); // cloth grain, shadow in the crease, a seam down the side
       float d=max(0.,dot(N,L)); lit=(vL*(.9+.2*a))+warm*(d*.95+.1)+(vL*.6+warm*.25)*pow(1.-max(dot(N,V),0.),2.5); }
-    float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
+    lit+=vec3(1.,.66,.40)*pow(1.-max(dot(N,V),0.),3.5)*RAIN*(.05+.10*max(dot(N,vec3(0.,1.,0.)),0.))/max(lum,.12); float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
 
 /** Fetches the bake and fills the meshes in; until then they draw nothing. */
 export class People {
   readonly material: THREE.ShaderMaterial[] = []; meta?: Meta;
   constructor(noise: THREE.Texture) {
-    for (let i = 0; i < 2; i++) this.material.push(new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertexShader.replace('void main', 'uniform int size_bones; void main'), fragmentShader,
+    for (let i = 0; i < 2; i++) this.material.push(new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertexShader.replace('void main', 'uniform int size_bones; void main'), fragmentShader: fragmentShader.replace('RAIN', hr.rain ? '1.' : '0.'),
       uniforms: { nz: { value: noise }, uT: time, tv: { value: null }, tb: { value: null }, ti: { value: null }, layers: { value: null }, size: { value: new THREE.Vector2() }, size_bones: { value: 0 }, clips: { value: CLIPS.map(() => new THREE.Vector3()) } } }));
   }
   async load(base: string): Promise<Meta> {
