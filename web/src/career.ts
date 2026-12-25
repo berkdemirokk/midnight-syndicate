@@ -96,8 +96,9 @@ export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map
   return { mode, traffic: !isSolo(mode), police: mode === 'chase' ? 3 : undefined, id: `c${c + 1}e${(k % 5) + 1}`, chapter: c, name: NAMES[c][k % 5], laps, place, time: 'night', rain: w === 'r', cap,
     skills: [best - (mode === 'duel' ? DUEL_EASE : 0), best - 0.06, 0.735 + k * 0.001], power: 1.12 + k * 0.004, purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: k, clean: 2 };
 }));
-/** A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
-export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'duel' && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
+/** A chase lost twice sends one police car fewer (and so no roadblocks).
+ *  A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
+export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'chase' && missed >= 2 ? { ...e, police: Math.min(e.police!, missed >= 4 ? 1 : 2) } : e.mode === 'duel' && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
 export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
   const s = FLEET[car].spec, base = FLEET.funke.spec, mix = (own: number, ref: number): number => (ref * 0.7 + own * 0.3 * (ref / (own || 1)) ** 0.7) * e.power;
@@ -205,7 +206,7 @@ export const earned = (e: RaceEvent, place: number, wallHits: number): number =>
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = earned(e, place, wallHits), full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
-  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
+  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel' || e.mode === 'chase') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };

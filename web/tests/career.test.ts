@@ -101,11 +101,14 @@ test('no event of either season stops a slow driver with a sensible tune for mor
   for (const base of EVENTS) {
     let tries = 0, place = 4;
     for (; tries < 8 && place > 3; tries++) {
-      const e = eased(base, s.miss[base.id]), targets = targetsOf(e, s.miss[e.id]), seed = 1 + tries * 6;
-      const r = new Race(eventSpecs(e, e.car ? FLEET[e.car].spec : spec(s), RIVALS), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets });
+      const e = eased(base, s.miss[base.id]), targets = targetsOf(e, s.miss[e.id]);
+      // a chase turns on luck with the police, so it is the middle of three runs
+      const run = (seed: number): { result: number; score: number } => { const r = new Race(eventSpecs(e, e.car ? FLEET[e.car].spec : spec(s), RIVALS), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets });
       const me = e.mode === 'drift' ? new Drifter(r.player, 0.75) : new Rival(r.player, 0.75, 3.2, FIELD[e.mode] ? seed + 99 : 0);
       while (r.phase !== 'finish' && r.clock < 600) r.step(1 / 60, me.drive(r.track, r.live, r.player, r.clock, r.traffic?.cars));
-      place = r.result || 4; settle(s, e, place, 90, 3, r.drift.score);
+      return { result: r.result || 4, score: r.drift.score }; };
+      const runs = (e.mode === 'chase' ? [1, 2, 3] : [1]).map(k => run(k + tries * 6)).sort((a, b) => a.result - b.result), mid = runs[runs.length >> 1];
+      place = mid.result; settle(s, e, place, 90, 3, mid.score);
     }
     if (tries > 5 || place > 3) slow.push(`${base.id} ${base.mode} ${tries}`);
     if (place > 3) s.stars[base.id] = 1; // go on, so one run names every gate
