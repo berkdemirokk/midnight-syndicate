@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Car, loadCar } from '../car/car';
 import { FLEET, type CarId } from '../car/fleet';
-import { Q, bloom, cam, fx as post, q, r, scene, shadow, test, tier, touch } from '../ctx';
+import { Q, bloom, cam, fx as post, look, q, r, scene, shadow, test, tier, touch } from '../ctx';
 import { demo } from './demo';
 import { settings } from '../screens/settings';
 import { fittings } from './fittings';
@@ -100,6 +100,7 @@ export class RaceView {
     for (let i = 0; i < this.views.length; i++) this.pose(R, this.views[i], i, dt);
     this.drive(R, dt);
     this.fx.update(dt, this.list, cam, this.world.lamps, this.views[this.views.length - 1].fx, this.calm);
+    this.finish(me);
     // Cars behind the lens are not drawn; rivals past 14 m use the light model
     cam.getWorldDirection(this.fwd);
     for (const w of this.views) {
@@ -120,6 +121,14 @@ export class RaceView {
     const b = this.box, m = root.matrixWorld, hx = (b.max.x - b.min.x) / 2, hz = (b.max.z - b.min.z) / 2; let lo = 9, hi = -9;
     for (let i = 0; i < 8; i++) { this.at.set(i & 1 ? hx : -hx, i & 2 ? b.max.y : 0.1, i & 4 ? hz : -hz).applyMatrix4(m).project(cam); lo = Math.min(lo, this.at.x); hi = Math.max(hi, this.at.x); }
     return (hi - lo) / 2;
+  }
+  /** Speed blur from 120 km/h, more on nitro, never over the player's car; the grade is stronger by sun, which is flat without it. */
+  private finish(me: CarSim): void {
+    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 33) / 45) * 0.036 + this.views[this.views.length - 1].fx.boost * 0.022; look.uBlur.value = blur;
+    look.uGrade.value = hr.sun ? 0.3 : 0.14; look.uSharp.value = 0.35;
+    if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }
+    const root = this.views[this.views.length - 1].root; this.at.set(root.position.x, 0.6, root.position.z).project(cam);
+    const half = this.wide() * 1.05; look.uKeep.value.set(this.at.x / 2 + 0.5, this.at.y / 2 + 0.5, half / 1.6, half * cam.aspect * 0.42);
   }
   /** Each car throws its shadow away from the sun, or none inside a house's; the sun on the paint follows the player's car into the shade. */
   private sunlight(me: CarSim, dt: number): void {

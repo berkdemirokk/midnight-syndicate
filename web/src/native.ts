@@ -38,6 +38,20 @@ export const warm = (dt: number): number => {
   return heat.level;
 };
 
+/** The safety net of the "auto" picture: shares of the resolution, stepped by frame time against the chosen rate. */
+export const SHARE = [1, 0.9, 0.81, 0.73, 0.66, 0.6];
+/** Down a small step after two seconds too slow; up again after a good spell, which doubles each time a climb did not last. */
+export const governor = (): ((dt: number, fps: number) => number) => {
+  let step = 0, mean = 0, good = 0, since = 0, hold = 8, climbed = false;
+  return (dt, fps) => {
+    if (dt <= 0 || dt > 0.09) return SHARE[step]; // a stall or a hidden tab says nothing about the picture's cost
+    const want = 1 / fps; since += dt; mean = mean ? mean + (dt - mean) * Math.min(1, dt * 2) : dt;
+    if (mean > want * 1.15) { good = 0; if (since >= 2 && step < SHARE.length - 1) { step++; if (climbed) hold = Math.min(240, hold * 2); climbed = false; since = 0; mean = want; } }
+    else if (mean < want * 1.06 && step && (good += dt) >= hold && since >= 2) { step--; climbed = true; since = good = 0; }
+    return SHARE[step];
+  };
+};
+
 /** Even pacing on any screen rate: true when the next picture is due. A long stall starts the beat again instead of catching up. */
 export const pacer = (): ((now: number, fps: number) => boolean) => {
   let due = 0;
