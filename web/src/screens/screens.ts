@@ -37,14 +37,14 @@ const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sp
 export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
 export class Screens {
   readonly save = loadSave(store);
-  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
+  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#s-races h2': T.races, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs();
-    $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
+    $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
     $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : this.go(this.raced!.car ? daily(dayKey()) : this.raced!)); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);
     // Retrying yesterday's daily after midnight races today's
     $('#g-gear').onclick = () => this.settingsDialog(); $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
@@ -61,6 +61,7 @@ export class Screens {
   /** Back to the home screen (or another one). The car on show goes back to the one you drive when you tune or leave. */
   open(screen: View = 'menu'): void {
     if (screen === 'races' && this.screen !== 'races') this.racesFrom = this.screen;
+    if (screen === 'style' && this.screen !== 'style') { const o = this.save.cars[this.garage.car]; this.before = o && { paint: o.paint, look: o.look }; }
     // What was only tried on comes off
     this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? aim(this.cat) : (screen === 'home' || screen === 'menu') && this.screen === 'style' ? 0 : undefined);
     this.screen = screen; $('#garage').dataset.screen = screen; this.garage.drama = screen === 'menu' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -72,7 +73,7 @@ export class Screens {
   /** On a wide screen the panel stands on the right, so the car moves left to stay in view. */
   frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'menu' ? '' : '#g-car'; this.garage.shift(panel && innerWidth > innerHeight ? $(panel).offsetWidth / 2 : 0); }
   private wallet(): void {
-    const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); put('#w-streak', T.streakN(this.save.daily?.streak ?? 0)); $('#w-streak').hidden = !this.save.daily?.streak; // a level for every five stars
+    const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); // a level for every five stars
   }
 
   private pick(id: CarId): void {
@@ -101,8 +102,23 @@ export class Screens {
     const t = this.tried; if (!t || buyLook(this.save, t.key, t.value, this.garage.car)) return;
     this.tried = undefined; this.commit(); this.garage.setLook(this.save.cars[this.garage.car]!.look); this.sound.shot('countdown_go', 0.5); this.panel();
   }
+  /** Back to what the car wore on the way in. What was bought stays bought. */
+  private undo(): void {
+    const own = this.save.cars[this.garage.car], b = this.before; if (!own || !b) return;
+    own.paint = b.paint; own.look = own.look?.had ? { ...b.look, had: own.look.had } : b.look; this.tried = undefined; this.commit();
+    this.garage.setPaint(own.paint); this.garage.setLook(own.look); $('#l-opts').dataset.cat = ''; this.panel();
+  }
+  private worn(look: Look, paint: string): void {
+    const dot = (hex: string): string => `<i style="--c:${hex}"></i>`, p = MORE.find(c => c[0] === paint);
+    const value: Partial<Record<Cat, string>> = { paint: dot(paint) + (p ? (TR ? p[1] : p[2]) : T.factory), finish: T.finishes[look.finish ?? 0], rim: T.rims[look.rim ?? 0], rimColor: look.rimColor ? `${dot(look.rimColor)}${RIM_COLORS.indexOf(look.rimColor) + 1}` : T.factory,
+      wing: T.wings[look.wing ?? 0], stripe: (look.stripe ? dot(look.stripeColor ?? STRIPE_COLORS[0]) : '') + T.stripes[look.stripe ?? 0], tint: T.tints[look.tint ?? 0], plate: look.plate ?? T.factory }; // every one is from our own lists or passed plateText
+    $('#g-look').innerHTML = CATS.filter(c => c !== 'stripeColor').map(c => `<div class="${c === this.cat || (c === 'stripe' && this.cat === 'stripeColor') ? 'on' : ''}"><dt>${T.cats[c]}</dt><dd>${value[c]}</dd></div>`).join('');
+  }
   private looks(): void {
     const own = this.save.cars[this.garage.car]!, look: Look = this.tried ? withLook(own.look, this.tried.key, this.tried.value) : own.look ?? {}, c = this.cat, row = $('#l-opts'), at = row.scrollLeft;
+    this.worn(look, own.paint);
+    const b0 = this.before, plain = (l?: Look): string => JSON.stringify({ ...l, had: undefined }, Object.keys(LOOK_MAX).concat('rimColor', 'stripeColor', 'plate'));
+    $('#g-undo').hidden = !this.tried && (!b0 || (b0.paint === own.paint && plain(b0.look) === plain(own.look)));
     for (const b of $('#l-cats').children as HTMLCollectionOf<HTMLElement>) b.ariaPressed = String(b.dataset.cat === c);
     const chip = (on: boolean, name: string, html: string, pick: () => void, cls = 'opt'): HTMLElement => { const b = el('button', html, cls); b.ariaPressed = String(on); b.ariaLabel = name; b.dataset.opt = name; b.onclick = pick; return b; };
     const swatch = (hex: string, name: string, on: boolean, pick: () => void): HTMLElement => { const b = chip(on, name, '', pick, 'sw'); b.style.setProperty('--c', hex); return b; };
@@ -151,7 +167,7 @@ export class Screens {
     for (const b of $('#strip').querySelectorAll<HTMLElement>('button')) b.querySelector('u')!.textContent = this.save.cars[b.dataset.id as CarId] ? '' : lira(PRICE[b.dataset.id as CarId]);
     const show = (sel: string, on: boolean): void => { $(sel).hidden = !on; };
     const shop = tune || style;
-    show('#g-buy', tune || !own || !!this.tried); show('#start', !shop && !!own); show('#g-tune', !shop && !!own); show('#g-back', shop || !own); show('#g-tabs', shop); $('#paints').hidden = !own || shop; $('#g-stats').hidden = style;
+    show('#g-buy', tune || !own || !!this.tried); show('#start', !shop && !!own); show('#g-tune', !shop && !!own); show('#g-back', shop || !own); if (!style) show('#g-undo', false); show('#g-tabs', shop); $('#paints').hidden = !own || shop; $('#g-stats').hidden = style;
     for (const b of $('#g-tabs').children as HTMLCollectionOf<HTMLElement>) b.ariaSelected = String(b.dataset.tab === this.screen);
     put('#g-back', own ? `‹ ${T.back}` : `‹ ${FLEET[this.save.car].name}`); $('#g-back').onclick = () => (own ? this.open('home') : this.pick(this.save.car));
     const buy = $('#g-buy');

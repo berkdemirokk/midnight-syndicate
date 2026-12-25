@@ -62,22 +62,28 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 #l-opts form{display:flex;gap:6px;align-items:center;flex:1;min-width:0}#l-opts form b{font-size:20px}#l-opts input{width:4.6em;min-width:0;height:46px;padding:0 8px;border:0;border-radius:var(--r);background:#ffffff17;box-shadow:inset 0 0 0 1px #ffffff26;color:var(--ivory);font:700 18px/1 inherit;letter-spacing:.1em;text-transform:uppercase;text-align:center;-webkit-user-select:text;user-select:text}
 #garage:has(~#unlock:not([hidden])) :is(#g-car,#g-bottom){visibility:hidden}
 
+#g-look{display:none;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0;font-size:14px;line-height:1.2}#g-look div{min-width:0;padding:2px 8px;border-radius:9px}#g-look div.on{background:#ffffff1f}#g-look dt{color:var(--mute)}#g-look dd{margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#g-look dd i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #ffffff66}
+[data-screen=style] #g-look{display:grid}[data-screen=style] #g-kind{display:none}
+[data-screen=style] #g-actions{display:grid;grid-template-columns:1fr 1fr}[data-screen=style] #g-buy,[data-screen=style] #g-actions:has(#g-undo[hidden]) #g-back{grid-column:1/3}
+
 /* ---------- main menu: the car has the stage, one gold way forward, the rest in one bar under it */
 [data-screen=menu] :is(#g-car,#g-bottom,#g-menu,#g-place){display:none}[data-screen=races] #g-menu{display:none}
 [data-screen=menu]#garage{background:radial-gradient(120% 90% at 50% 46%,#05050600 40%,#050506a6 100%),linear-gradient(0deg,#050506d9 0,#05050600 30%,#05050600 80%,#05050699 100%)}
-#w-streak{display:none}[data-screen=menu] #w-streak{display:block}
 #s-menu{display:none;position:absolute;left:var(--pad);right:max(22px,var(--sr));bottom:max(12px,var(--sb))}[data-screen=menu] #s-menu{display:block}
-#m-list{display:flex;gap:10px;align-items:stretch}
-#m-career,#m-dock>button{pointer-events:auto;min-width:0;border-radius:18px}
-#m-career{position:relative;flex:0 0 min(340px,36%);padding:10px 34px 10px 18px;text-align:left;background:var(--fill);color:var(--ink);text-shadow:none;box-shadow:inset 0 1px 0 #fff9,0 10px 28px #0008}
+#m-list{display:flex;gap:10px;align-items:flex-end}
+#m-career,#m-races,#m-dock>button{pointer-events:auto;min-width:0;border-radius:18px}
+/* One gold card: the way on, and quietly under it every race */
+#m-card{flex:0 0 min(340px,36%);min-width:0;display:flex;flex-direction:column;border-radius:18px;background:var(--fill);color:var(--ink);text-shadow:none;box-shadow:inset 0 1px 0 #fff9,0 10px 28px #0008}
+#m-career{position:relative;flex:1;padding:10px 34px 8px 18px;text-align:left}
+#m-races{min-height:44px;margin:0;padding:0 18px;text-align:left;font-size:15px;font-weight:700;border-top:1px solid #1e15072e;border-radius:0 0 18px 18px}
 #m-career::after{content:"›";position:absolute;right:14px;top:50%;translate:0 -54%;font-size:34px;font-weight:500}
 #m-career small,#m-career b,#m-career span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #m-career small{font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.75}#m-career b{font-size:26px;font-weight:800;line-height:1.12;letter-spacing:-.005em}#m-career span{font-size:14px;font-weight:700;opacity:.8}
-#m-dock{flex:1;display:flex;min-width:0;padding:4px;border-radius:22px;background:var(--glass);box-shadow:var(--edge)}
+#m-marks{display:flex;gap:2px;height:25px;margin-bottom:3px;align-items:center}#m-marks u{width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px #ffffff8c}#m-marks u.on{background:var(--gold);box-shadow:none}
+#m-dock{flex:1;min-height:78px;display:flex;min-width:0;padding:4px;border-radius:22px;background:var(--glass);box-shadow:var(--edge)}
 #m-dock>button{flex:1;padding:7px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 #m-dock svg{width:25px;height:25px;fill:none;stroke:var(--ivory);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:3px}
 #m-dock b{font-size:15px;font-weight:700;white-space:nowrap}#m-dock span{font-size:14px;color:var(--mute);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#m-races{position:absolute;left:0;bottom:calc(100% + 8px)}
 
 /* ---------- race selection */
 #s-races{display:none;position:absolute;top:0;bottom:0;right:0;width:min(580px,56vw);padding:max(78px,calc(var(--st) + 66px)) max(20px,var(--sr)) max(12px,var(--sb)) 24px;background:linear-gradient(270deg,#08090cfa 0,#08090cf0 84%,#08090c00);pointer-events:auto;flex-direction:column;gap:8px}
@@ -159,7 +165,7 @@ dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:transform .5s var(--spring),
   #g-place{display:none}#g-wallet{gap:6px;font-size:16px}#g-wallet p{padding:4px 10px}
   #g-car{display:flex;flex-direction:column;top:max(8px,var(--st));bottom:max(8px,var(--sb));right:max(10px,var(--sr));width:272px;padding:8px 10px}#g-car>*{flex:none}#g-actions{margin-top:auto}#g-maker{font-size:14px;line-height:1.1}#garage h1{font-size:27px}#g-kind{font-size:14px}
   #g-stats{margin:6px 0 2px;gap:3px}#g-stats div{font-size:14px;line-height:1.2}#g-stats i{height:3px;margin-top:2px}#paints{margin:0 -6px}#paints button::before{width:24px;height:24px}
-  #g-note{font-size:14px;line-height:1.2;margin-bottom:3px}#g-actions{gap:6px}#g-actions .main{min-height:46px;padding:6px 16px;font-size:19px}#g-actions .line{font-size:16px;padding:6px 10px}
+  #g-note{font-size:14px;line-height:1.2;margin-bottom:3px}[data-screen=style] #g-look{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:4px 0;line-height:1.1}#g-look div{padding:1px 4px}#g-tabs{margin-bottom:3px}#g-actions{gap:6px}#g-actions .main{min-height:46px;padding:6px 16px;font-size:19px}#g-actions .line{font-size:16px;padding:6px 10px}
   #g-bottom{bottom:max(6px,var(--sb));gap:8px;right:calc(280px + max(10px,var(--sr)))}#g-fleet{display:none}
   .card{width:150px;height:72px;border-radius:12px}.card span{left:10px;bottom:5px;font-size:15px}.card em{right:10px;bottom:4px;font-size:18px}.card u{font-size:14px;left:10px;top:5px}
   [data-screen=tune] #g-stats{gap:5px;margin:8px 0 6px}#g-tabs{margin-bottom:4px}#look{padding:2px 6px;gap:2px}.opt{font-size:14px}
@@ -172,15 +178,15 @@ dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:transform .5s var(--spring),
   #d-quick h2{display:none}#q-rows{gap:4px}#d-quick>.main,#d-quick>.line{width:49%;margin:6px 0 0}#d-quick>.main{float:right}
   #o-seats li{min-height:140px}#o-seats img{height:52px}.avatar{width:36px;height:36px;font-size:15px}
 }
-@media(max-width:700px) and (orientation:landscape){#m-career{flex-basis:248px;padding-left:12px;padding-right:22px}#m-career span{font-size:14px;letter-spacing:-.01em}#garage:not([data-screen=menu]) #w-level{display:none}#g-menu{padding:8px 10px}#m-career b{font-size:20px}#m-dock b{font-size:14px}#m-dock span{display:none}#garage header{gap:8px}#g-logo{font-size:20px}#garage:is([data-screen=home],[data-screen=tune],[data-screen=style]) #g-logo{display:none}}
+@media(max-width:700px) and (orientation:landscape){#m-card{flex-basis:248px}#m-career{padding-left:12px;padding-right:22px}#m-races{padding:0 12px}#m-career span{font-size:14px;letter-spacing:-.01em}#garage:not([data-screen=menu]) #w-level{display:none}#g-menu{padding:8px 10px}#m-career b{font-size:20px}#m-dock b{font-size:14px}#m-dock button:not(#m-daily) span{display:none}#garage header{gap:8px}#g-logo{font-size:20px}#garage:is([data-screen=home],[data-screen=tune],[data-screen=style]) #g-logo{display:none}}
 @media(orientation:portrait){
   #garage{--pad:16px;background:linear-gradient(0deg,#050506f5 0,#050506e6 40%,#05050600 61%,#05050600 82%,#050506b3 100%)}
-  #garage header{top:max(14px,var(--st));right:var(--pad);flex-wrap:wrap;gap:8px 14px}#g-logo{font-size:29px}#g-place{display:none}#garage:is([data-screen=home],[data-screen=tune],[data-screen=style]) #g-logo{display:none}#g-gear{margin-left:auto}#g-wallet{display:contents}#g-wallet p{order:1;font-size:15px;padding:5px 10px}[data-screen=races] #g-wallet{display:flex;margin-left:auto;font-size:14px}[data-screen=races] #g-wallet p{padding:4px 8px}
+  #garage header{top:max(14px,var(--st));right:var(--pad);gap:6px}#g-logo{font-size:23px}#g-place{display:none}#garage:is([data-screen=home],[data-screen=tune],[data-screen=style]) #g-logo{display:none}#g-wallet{gap:6px;font-size:15px}#g-wallet p{padding:5px 8px}[data-screen=races] #g-wallet{font-size:14px}[data-screen=races] #g-wallet p{padding:4px 8px}
   #g-car{top:auto;bottom:calc(108px + max(6px,var(--sb)));left:10px;right:10px;width:auto;padding:12px 14px}#garage h1{font-size:38px}#g-stats{margin:12px 0 8px;gap:7px}#g-stats i{height:4px}
   #g-actions{display:flex;gap:8px}#g-actions .main{flex:1 1 62%}#g-actions .line{flex:1 1 34%;padding-left:8px;padding-right:8px}
   #g-bottom{left:0;right:0;bottom:max(6px,var(--sb));flex-wrap:wrap;gap:0;padding:0 8px}#g-fleet{display:none}#strip{flex:1 0 100%}.card{width:178px;height:84px}
   #parts,#look{flex:1 0 100%}[data-screen=tune] #g-car{bottom:calc(136px + max(6px,var(--sb)))}[data-screen=style] #g-car{bottom:calc(132px + max(6px,var(--sb)))}
-  #s-menu{left:12px;right:12px;bottom:max(12px,var(--sb))}#m-list{flex-direction:column}#m-career{flex:none;min-height:86px}#m-dock{flex:none;height:76px}#m-dock b{font-size:14px}#m-dock span{display:none}
+  #s-menu{left:12px;right:12px;bottom:max(12px,var(--sb))}#m-list{flex-direction:column;align-items:stretch}#m-card{flex:none}#m-career{min-height:80px}#m-dock{flex:none;height:78px}#m-dock b{font-size:14px}#m-dock button:not(#m-daily) span{display:none}
   #s-races{left:0;width:auto;top:26%;padding:14px 14px max(10px,var(--sb));background:linear-gradient(0deg,#08090c 0,#08090cf5 93%,#08090c00)}#r-chapters button{font-size:14px}
   #s-result{background:linear-gradient(0deg,#08090cf7 0,#08090ce0 62%,#08090c00 84%)}#s-result>div{left:16px;right:16px;width:auto;top:24%}
   #o-seats{grid-template-columns:1fr 1fr;max-height:none;flex:none}#o-rows{grid-template-columns:1fr}#garage:not([data-screen=menu]) #w-level{display:none}#o-actions{flex-wrap:wrap}#o-actions .main{flex-basis:100%;order:-1}

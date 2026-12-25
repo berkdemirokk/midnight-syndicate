@@ -9,6 +9,7 @@ import type { Garage } from '../garage';
 import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Sky, type Transport } from '../net';
 import { PLACES, type PlaceId } from '../race/place';
 import { show } from './motion';
+import { keep, settings } from './settings';
 import { avatar, sample } from './ranking';
 import type { Screens } from './screens';
 import { T } from './text';
@@ -26,7 +27,7 @@ const sampleRoom = (): Transport => {
 export class Lobby {
   /** The room that is open, and the session of the race that came out of it. */
   private session?: Session; private live?: Session;
-  private timer = 0; private since = 0; private from = 0; private myName = ''; private myId = ''; private readonly pics = new Map<string, Promise<string>>();
+  private wanted = false; private timer = 0; private since = 0; private from = 0; private myName = ''; private myId = ''; private readonly pics = new Map<string, Promise<string>>();
   private readonly dialog = $<HTMLDialogElement>('#d-online');
   constructor(private readonly ui: Screens, private readonly garage: Garage, private readonly quick: () => void, rank: () => void) {
     $('#d-online h2').textContent = T.online; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
@@ -38,9 +39,13 @@ export class Lobby {
       else if (e.type === 'avatar' && this.dialog.open) this.paint();
       else if (e.type === 'activity') $('#o-activity').textContent = Number.isInteger(e.n) && (e.n as number) > 0 && (e.n as number) < 1e7 ? T.activity(e.n as number) : '';
       // A friend's invitation was accepted: go to the room
-      else if (e.type === 'invited' && !this.dialog.open && document.body.dataset.mode === 'garage') this.open();
+      else if (e.type === 'invited') { if (this.dialog.open) gc({ cmd: 'find', max: 4 }); else { this.wanted = true; this.invited(); } }
     });
+    // Invitations only reach a signed-in player: sign in without a sheet, and only for someone who has been online before
+    if (settings.online && nativeReady()) gc({ cmd: 'resume' });
   }
+  /** A friend's invitation was accepted: the room opens as soon as the garage is up (the menu asks again each time it is drawn). */
+  invited(): void { if (this.wanted && document.body.dataset.mode === 'garage') { this.wanted = false; this.open(); } }
   get racing(): Session | undefined { return this.live; }
   /** Same people again; if they have all gone, a fresh search. */
   rematch(): void {
@@ -53,6 +58,7 @@ export class Lobby {
     const tr = sample ? sampleRoom() : nativeReady() ? new NativeTransport() : q.get('online') === 'local' && typeof BroadcastChannel !== 'undefined' ? new BroadcastTransport(q.get('name') ?? T.you_) : undefined;
     $('#o-activity').textContent = sample ? T.sample : '';
     if (!tr) { show(this.dialog); return this.none(); }
+    if (nativeReady() && !settings.online) { settings.online = true; keep(); }
     const s = this.ui.save, own = s.cars[s.car]!;
     this.enter(new Session(tr, { car: s.car, paint: own.paint, look: own.look, place: 'coast', sky: 'night' }));
   }

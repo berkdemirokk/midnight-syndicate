@@ -1,6 +1,6 @@
 /** Sound, music, language, picture, camera, buttons, vibration and whether the controls were explained. Imported before ctx.ts, so it must import nothing. */
 export interface Settings {
-  sound: boolean; music: boolean; lang?: 'tr' | 'en'; seen: boolean;
+  sound: boolean; music: boolean; lang?: 'tr' | 'en'; seen: boolean; /** has opened Online in the app: only then is Game Center signed in at launch */ online: boolean;
   picture: 'auto' | 'sharp' | 'saving'; fps: 60 | 30; camera: 'chase' | 'far' | 'bonnet'; size: 'small' | 'normal' | 'large'; swap: boolean; haptics: boolean;
 }
 const KEY = 'se.settings';
@@ -14,7 +14,7 @@ const read = (): Partial<Settings> => { try { return JSON.parse(store.getItem(KE
 const was = read();
 /** A stored value that is not one of the choices falls back to the first. */
 const one = <T>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0]);
-export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: was.lang === 'tr' || was.lang === 'en' ? was.lang : undefined, seen: was.seen === true,
+export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: was.lang === 'tr' || was.lang === 'en' ? was.lang : undefined, seen: was.seen === true, online: was.online === true,
   picture: one(was.picture, ['auto', 'sharp', 'saving'] as const), fps: one(was.fps, [60, 30] as const), camera: one(was.camera, ['chase', 'far', 'bonnet'] as const), size: one(was.size, ['normal', 'small', 'large'] as const), swap: was.swap === true, haptics: was.haptics !== false };
 export const keep = (): void => store.setItem(KEY, JSON.stringify(settings));
 // ctx.ts and the HUD take the language from the browser; a chosen language stands in for it.

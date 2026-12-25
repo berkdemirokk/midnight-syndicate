@@ -9,7 +9,7 @@ import { Lobby } from './screens/lobby';
 import { show } from './screens/motion';
 import { Ranking } from './screens/ranking';
 import type { Screens } from './screens/screens';
-import { T } from './screens/text';
+import { T, lira } from './screens/text';
 
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
@@ -37,10 +37,13 @@ export class Menu {
     click('#q-go', () => { q.close(); void ui.begin(this.quickEvent()); }); click('#q-close', () => q.close());
   }
   render(): void {
-    const s = this.ui.save, next = this.ui.nextEvent(), day = dayKey(), streak = s.daily?.streak;
+    const s = this.ui.save, next = this.ui.nextEvent(), day = dayKey(), today = new Date();
+    // Seven marks for the week of the streak; a missed day empties them
+    const streak = s.daily && s.daily.day >= dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)) ? s.daily.streak : 0, marks = streak ? ((streak - 1) % 7) + 1 : 0;
+    Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
     $('#m-career small').textContent = T.cont; set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`);
-    set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : streak ? T.streakN(streak) : T.noStreak);
-    set('#m-quick', T.quick, T.quickSub); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank, T.rankTitle); set('#m-garage', T.garage, FLEET[s.car].name); $('#m-races').textContent = `${T.allRaces} ›`;
+    set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(daily(day).purse[0]));
+    set('#m-quick', T.quick, T.quickSub); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank, T.rankTitle); set('#m-garage', T.garage, FLEET[s.car].name); $('#m-races').textContent = `${T.allRaces} ›`; this.lobby.invited();
   }
   private quick(): void {
     const p = this.pick, paint = (): void => {
