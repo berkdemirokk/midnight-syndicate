@@ -2,7 +2,6 @@
  *  swells with the pace. Notes wrap round the end of the loop, so there is no seam. Istanbul comes in through the
  *  plucked string, hijaz and nihavend steps and the frame drum; the chase runs in 9/8, counted 2+2+2+3. */
 import { SR, filter, level, noise, random } from './synth';
-import { toBuffer } from './voices';
 
 export type Tune = 'menu' | 'rain' | 'chase';
 export type Track = Tune | 'raceway'; // raceway is the streamed file
@@ -61,12 +60,14 @@ export const tuneLoop = (tune: Tune, layer: number): Float32Array => {
   return level(x, tune === 'menu' ? 0.22 : 0.14); // the menu has nothing else to sit under
 };
 
+export const layers = (t: Tune): number => SHEET[t].layers;
 type Playing = { out: GainNode; drive?: GainNode; src: AudioBufferSourceNode[] };
 /** Plays one tune at a time and cross-fades to the next. At most two voices, four during a fade. */
 export class Music {
-  private made = new Map<Tune, AudioBuffer[]>(); private live = new Map<Tune, Playing>();
+  private made = new Map<Tune, AudioBuffer[]>(); private parts = new Map<Tune, AudioBuffer[]>(); private live = new Map<Tune, Playing>();
   constructor(private readonly c: BaseAudioContext, private readonly to: AudioNode) {}
-  make(t: Tune): void { this.made.set(t, Array.from({ length: SHEET[t].layers }, (_, i) => toBuffer(this.c, tuneLoop(t, i)))); }
+  /** A tune can be played once all its layers have arrived. */
+  add(t: Tune, layer: number, buf: AudioBuffer): void { const b = this.parts.get(t) ?? []; b[layer] = buf; this.parts.set(t, b); if (b.filter(Boolean).length === layers(t)) this.made.set(t, b); }
   /** heat 0 to 1: how much of the drive layer is heard. */
   set(want: Tune | undefined, heat = 0): void {
     const now = this.c.currentTime;
