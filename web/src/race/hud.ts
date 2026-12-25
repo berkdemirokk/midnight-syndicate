@@ -101,10 +101,12 @@ const chase = (race: Race, c: CarSim): void => {
   flag('#behind', 'show', on && behind < 60); if (behind < 60) put('#behind', `▼ ${T.copName} ${Math.max(1, Math.round(behind - 3))} m ▼`);
 };
 const spot = new Vector3();
+/** Where #race sits on the page: asked once, not every frame. */
+let frame: DOMRect | undefined; addEventListener('resize', () => { frame = undefined; });
 /** A rival's name over their car when close. */
 const tags = (race: Race, c: CarSim): void => {
   let lastX = -1e4, lastY = -1e4;
-  const box = el('#tags'), w = innerWidth, h = innerHeight, at = el('#race').getBoundingClientRect();
+  const box = el('#tags'), w = innerWidth, h = innerHeight, at = (frame?.width ? frame : (frame = el('#race').getBoundingClientRect()));
   for (let i = 0; i < 3; i++) {
     const e = box.children[i] as HTMLElement, o = i < race.rivals.length ? race.rivals[i].car : undefined;
     let show = !!o && !o.out && race.phase === 'race' && Math.hypot(o.x - c.x, o.z - c.z) < 32;
@@ -147,8 +149,8 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
   if (S.call > 0) S.call -= dt;
   laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race);
-  const solo = race.cars.length === 1; flag('#race', 'solo', solo); flag('#race', 'chase', !!race.police); if (!solo) el('#pos').dataset.of = `/${race.live.length}`;
-  const draft = race.phase === 'race' && c.draft > 0.3 && c.speed > 25; flag('#draft', 'show', draft);
+  const solo = race.cars.length === 1; flag('#race', 'solo', solo); flag('#race', 'chase', !!race.police); if (!solo) { const of = `/${race.live.length}`, pos = el('#pos'); if (pos.dataset.of !== of) pos.dataset.of = of; }
+  const draft = race.phase === 'race' && c.draft >= 0.5 && c.speed > 25; flag('#draft', 'show', draft);
   // Wrong way: travelling, or pointing, against the road for a moment
   const i = c.idx % race.track.n, tx = race.track.tx[i], tz = race.track.tz[i], against = race.phase === 'race' && (c.vx * tx + c.vz * tz < -5 || (-Math.sin(c.h) * tx - Math.cos(c.h) * tz < -0.5 && c.speed > 3));
   S.wrong = against ? S.wrong + dt : 0; flag('#warn', 'show', S.wrong > 0.8);
