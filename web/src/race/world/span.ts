@@ -51,13 +51,13 @@ export const bridge = (lay: Layout, glow: Glow[], shine: Shine[]): Span => {
   const cuts = [-640, -(BACK + (DECK - 18) / 0.12), -330, -BACK]; for (let x = -BACK + 43; x < SPAN + 520; x += 43) cuts.push(x); cuts.sort((a, b) => a - b);
   for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i]; for (let j = 1; j < P.length; j++) quad([W(a, deckY(a) + P[j - 1][1], P[j - 1][0]), W(b, deckY(b) + P[j - 1][1], P[j - 1][0]), W(b, deckY(b) + P[j][1], P[j][0]), W(a, deckY(a) + P[j][1], P[j][0])], 1, 0, Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); }
   const onRoad = (x: number): boolean => { const q = W(x, 0, 0); return Math.abs(lay.t.near(q.x, q.z, -1).d) < H + lay.walk + 12 && Math.hypot(q.x, q.z) < 700; };
-  for (const x of [-60, -110, -165, -285, -340, -395, -450, -510, -570, -630, SPAN + 60, SPAN + 120, SPAN + 175]) if (!onRoad(x)) for (const z of [-9, 9]) block(x, z, -2, deckY(x) - 3, 1.5, 1.5, 2, 1.1, 1.1);
+  for (const x of [-75, -125, -285, -340, -395, -450, -510, -570, -630, SPAN + 60, SPAN + 120, SPAN + 175]) if (!onRoad(x)) for (const z of [-9, 9]) block(x, z, -2, deckY(x) - 3, 1.1, 1.1, 2, 0.8, 0.8);
   // Anchorages: where the back stays go into the ground
   for (const x of [-BACK - 6, SPAN + BACK + 6]) for (const z of [-CAB, CAB]) block(x, z, -2, 24, 17, 5, 2, 8, 3.5);
   // Main cables: true parabolas, lamps every 9 m, continuous from anchorage to anchorage
   const N = 72, cable: [number, number][] = [[-BACK, 23]]; for (let i = 0; i <= N; i++) cable.push([(SPAN * i) / N, i % N ? cableY((SPAN * i) / N) : TOP + 2]); cable.push([SPAN + BACK, 23]);
   for (const z of [-CAB, CAB]) { let s = 0; for (let i = 1; i < cable.length; i++) { const [x0, y0] = cable[i - 1], [x1, y1] = cable[i], l = Math.hypot(x1 - x0, y1 - y0), a = W(x0, y0, z), b = W(x1, y1, z);
-      lines.push({ a, b, x0, x1, w: 0.7, px: 0.9, k0: 0.16 }, { a, b, x0, x1, w: 0.8, px: 1.35, k0: 1.05, u0: s / 9, u1: (s + l) / 9 }); s += l; }
+      lines.push({ a, b, x0, x1, w: 0.7, px: 0.9, k0: 0.16 }, { a, b, x0, x1, w: 0.7, px: 1.2, k0: 1.05, u0: s / 9, u1: (s + l) / 9 }); s += l; }
     // Hangers: main span only
     for (let i = 0; i < 60; i++) { const x = (SPAN * (i + 0.5)) / 60, y = cableY(x); lines.push({ a: W(x, y, z), b: W(x, DECK, z), x0: x, x1: x, w: 0.22, px: 1.05, k0: 0.28, k1: 0.8 }); }
   }
@@ -70,9 +70,9 @@ export const bridge = (lay: Layout, glow: Glow[], shine: Shine[]): Span => {
   const r = seeded(31), run = SPAN + 2 * BACK; for (let i = 0; i < 90; i++) { const f = i % 2 === 0, from = f ? -BACK : SPAN + BACK, to = f ? run : -run;
     glow.push({ p: W(from, DECK + 1, f ? -8 - (i % 3) * 3 : 8 + (i % 3) * 3), c: f ? [2.6, 2.3, 1.9] : [2.4, 0.09, 0.04], size: 1.6, mv: [UX * to, 0, UZ * to, 0.008 + r() * 0.003], fx: [0, r()] }); }
   // Images on the water: tall columns under the towers, a broken row under deck and cables; and a hint of them on the wet road
-  for (const x of [0, SPAN]) for (const z of [-LEG, LEG]) shine.push({ p: W(x, 30, z), c: [0.75, 0.75, 0.75], show: phase(x), k: 2.6 }, { p: W(x, 120, z), c: [0.6, 0.6, 0.6], show: phase(x), k: 2 });
-  for (let x = 25, i = 0; x < SPAN; x += 27, i++) shine.push(i % 3 ? { p: W(x, DECK, 0), c: [0.32, 0.32, 0.32], show: phase(x), k: 0.9 } : { p: W(x, DECK + 5, 12), c: [0.3, 0.18, 0.08], k: 0.7 });
-  for (let x = 45; x < SPAN; x += 90) shine.push({ p: W(x, cableY(x), -CAB), c: [0.4, 0.4, 0.4], show: phase(x), k: 1.2 });
+  for (const x of [0, SPAN]) for (const z of [-LEG, LEG]) shine.push({ p: W(x, 30, z), c: [1.3, 1.3, 1.3], show: phase(x), k: 3.2 }, { p: W(x, 120, z), c: [1, 1, 1], show: phase(x), k: 2.4 });
+  for (let x = 25, i = 0; x < SPAN; x += 27, i++) shine.push(i % 3 ? { p: W(x, DECK, 0), c: [0.55, 0.55, 0.55], show: phase(x), k: 1.1 } : { p: W(x, DECK + 5, 12), c: [0.3, 0.18, 0.08], k: 0.7 });
+  for (let x = 45; x < SPAN; x += 90) shine.push({ p: W(x, cableY(x), -CAB), c: [0.6, 0.6, 0.6], show: phase(x), k: 1.3 });
   for (let x = -200; x <= 500; x += 70) shine.push({ p: W(x, x < 0 ? DECK : cableY(x), 0), c: [0.13, 0.13, 0.13], show: phase(x), k: 2, road: true });
   const steel = new THREE.BufferGeometry(); steel.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); steel.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); steel.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 3)); steel.computeBoundingSphere();
   return { steel, lines };
