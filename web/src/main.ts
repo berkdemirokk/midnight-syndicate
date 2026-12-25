@@ -73,7 +73,7 @@ const slowMotion = (dt: number, wall: number): number => {
 };
 const raceFrame = (real: number, wall: number): void => {
   const R = race!, me = R.player, was = R.phase, dt = slowMotion(real, wall); acc = Math.min(acc + dt, 0.1); const inp = test ? auto!.drive(R.track, R.live, me, R.clock) : read(); if (test && q.has('boost')) inp.nitro = true;
-  net?.tick(); const waiting = !!net && !net.running; const late = net?.lag(); if (late !== undefined && !Number.isNaN(late)) acc = Math.max(0, Math.min(0.5, late)); if (waiting) { acc = 0; note(T.waiting, 0.2); } else if (performance.now() > noteUntil) $('#net-note').hidden = true;
+  net?.tick(); const waiting = !!net && !net.running; const late = net?.lag(); if (late !== undefined && !Number.isNaN(late)) acc = Math.max(0, Math.min(0.5, late)); if (waiting) { acc = 0; note(T.waiting, 0.2); } else if (noteUntil && performance.now() > noteUntil) { noteUntil = 0; $('#net-note').hidden = true; }
   const hit0 = me.hit; while (acc >= 1 / 120) { step(1 / 120, inp); acc -= 1 / 120; } if (me.hit > hit0 + 0.12) { sound.shot('impact_light', Math.min(1, me.hit + 0.2)); }
   feel(R); if (was === 'race' && R.phase === 'finish' && !view!.calm && !net) { shot = 0.001; armed = skip = false; document.body.classList.add('moment'); }
   view!.frame(R, dt); sound.race(R, inp.throttle); hud(R, sound, dt);
