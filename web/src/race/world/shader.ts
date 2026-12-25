@@ -22,7 +22,7 @@ export const NIGHT_HAZE = `
   vec3 dusk(vec3 v){ float y=max(v.y,0.); return mix(vec3(.018,.026,.062),vec3(.0030,.0052,.0165),pow(y,.42))+vec3(.105,.050,.022)*exp(-y*8.); }
   vec3 skyBase(vec3 v){ return dusk(v)+vec3(.012,.016,.026)*pow(max(dot(v,vec3(-.565,.328,-.757)),0.),5.); }
   float hazeOf(float d){ return 1.-exp(-pow(d*.00175,1.2)); }
-  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.042,.022,.009)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.024,.021,.024)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
 /** Sky and haze of the hour. A live binding: materials read it when they are built, after setHour(). */
 export let HAZE = NIGHT_HAZE;
 const sunHaze = (): string => {
@@ -39,7 +39,7 @@ const sunHaze = (): string => {
   vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.93'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
 };
 /** Rain thickens the air and greys the glow of the town in it. */
-const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.042,.022,.009)', 'dusk(v/d)*.9+vec3(.052,.036,.030)');
+const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.024,.021,.024)', 'dusk(v/d)*.9+vec3(.028,.033,.048)');
 export const setHour = (t: Time, rain = false): void => { hourOf(t, rain); HAZE = hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `

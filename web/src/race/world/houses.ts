@@ -111,24 +111,26 @@ export const signs = (c: CanvasRenderingContext2D): void => { c.textAlign = 'cen
 
 const PLASTER = [0xb09a80, 0xbdb39c, 0x9a7a72, 0x8e5a44, 0xa5a08c, 0xb3a48e, 0x8c988e, 0xa89a80].map(hex), STONE = hex(0xa89e8c), IRON = hex(0x23252a);
 /** A side wall of rendered masonry: plaster in the front's tone, stained unevenly, a line at each floor, brick where the render has fallen, a few framed windows. */
-const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: () => number): void => {
+const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: () => number, open: boolean): void => {
   const e = Math.sign(X), ys = [0, g]; for (let y = g + 4.2 * h.tall; y < top - 1.5; y += 4.2 * h.tall) ys.push(y); ys.push(top);
   // Shade is a function of the corner, so neighbouring pieces meet in one soft stain; lamps and shops warm the foot
   const at = (y: number, z: number): number => { return b.vert(X, y, z, e, 0, 0, 0.5, 0.5, { c: [c[0] * 1.15, c[1], c[2] * 0.82], glow: (0.1 + 0.18 * Math.exp(-y / 6)) * (y > top - 0.1 ? 0.55 : 0.55 + 0.9 * ((Math.abs(Math.sin(y * 3.1 + z * 1.7 + h.seed * 40)) * 9) % 1)) }); };
   const flat = (y0: number, y1: number, z0: number, z1: number, o: number, k: Look): void => { const x = X + e * o; b.quad([x, y0, z0 + (z1 - z0) * (e < 0 ? 0 : 1)], [x, y0, z0 + (z1 - z0) * (e < 0 ? 1 : 0)], [x, y1, z0 + (z1 - z0) * (e < 0 ? 1 : 0)], [x, y1, z0 + (z1 - z0) * (e < 0 ? 0 : 1)], k); };
   for (let i = 1; i < ys.length; i++) for (const [z0, z1] of [[0, -DEPTH]]) { const q = [at(ys[i - 1], z0), at(ys[i - 1], z1), at(ys[i], z1), at(ys[i], z0)]; b.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
   for (let i = 1; i < ys.length - 1; i++) { flat(ys[i] - 0.02, ys[i] + 0.13, 0, -DEPTH, 0.02, { c: STONE, glow: 0.34 }); }
+  if (open) b.box(0.4, 0.4, DEPTH + 0.3, X + e * 0.12, top - 0.1, -DEPTH / 2, { c: STONE, cell: CONCRETE }, e < 0 ? 'ltfkb' : 'rtfkb');
   if (r() < 0.75 && e > 0) { const y = g + r() * Math.max(1, top - g - 2), z = -1 - r() * 7; for (let i = 0; i < 4; i++) for (let j = 0, a = r() * 0.6; j < 3 - Math.abs(i - 2) % 2; j++) flat(y + i * 0.14, y + i * 0.14 + 0.11, z - a - j * 0.34, z - a - j * 0.34 - 0.3, 0.012, { c: hex(0xa8482c), glow: 0.22 + 0.14 * r() }); }
-  for (let i = 2; i < ys.length; i++) for (const z of [-2.6, -7.6]) { if (r() < 0.65 || ys[i] - ys[i - 1] < 2.6) continue; const y = ys[i - 1] + 0.9, t = r();
+  // The end of a terrace stands in full view: there every floor has its row of windows, like a front
+  for (let i = open ? 1 : 2; i < ys.length; i++) for (const z of open ? [-1.8, -4.3, -6.8, -9.3] : [-2.6, -7.6]) { if ((!open && r() < 0.65) || ys[i] - ys[i - 1] < 2.6) continue; const y = ys[i - 1] + 0.9, t = r();
     flat(y - 0.1, y + 1.75, z + 0.6, z - 0.6, 0.02, { c: STONE, glow: 0.2 }); flat(y, y + 1.62, z + 0.47, z - 0.47, 0.035, hr.lamp && t < 0.45 ? { c: [1, 0.76, 0.5], cell: PANE[0], glow: 0.35 + t } : { c: [1, 1, 1], cell: PANE[1], glow: 0.18, gloss: 0.8 }); flat(y, y + 1.62, z + 0.025, z - 0.025, 0.05, { c: IRON }); b.box(0.14, 0.09, 1.34, X + e * 0.07, y - 0.12, z, { c: STONE, glow: 0.24 }, e < 0 ? 'ltb' : 'rtb'); }
 };
 
 /** Everything of a house that is not its photographic front. */
 export const shell = (b: Bag, h: House): void => {
   if (h.block) { block(b, h); return; }
-  const r = seeded(1 + h.i * 131), top = Fronts.height(h), g = KERB + GROUND * h.tall, c = PLASTER[h.kind];
+  const lay = b.lay, r = seeded(1 + h.i * 131), top = Fronts.height(h), g = KERB + GROUND * h.tall, c = PLASTER[h.kind];
   b.stand(h.x, h.z, h.turn, h.s, h.d); const w = h.w / 2, crown = h.seed * 61 % 1;
-  flank(b, h, -w, g, top, c, r); flank(b, h, w, g, top, c, r);
+  const open = h.side < 0 && lay.sea > 0 && !lay.houses(h.s - 12, -1); flank(b, h, -w, g, top, c, r, open); flank(b, h, w, g, top, c, r, open);
   b.quad([-w, g, -0.35], [w, g, -0.35], [w, g, 0], [-w, g, 0], { c: STONE }); // soffit over the shop floor
   b.box(h.w + 0.08, crown < 0.3 ? 0.55 : 0.34, crown < 0.3 ? 0.8 : 0.5, 0, top - 0.05, 0.2, { c: STONE, cell: CONCRETE }, 'lrtfb'); b.box(h.w + 0.02, 0.16, 0.22, 0, g + 0.06, 0.08, { c: STONE }, 'tfb');
   // The roof line changes from house to house: a pediment with a round window, a parapet with urns, a set-back attic, or plain tiles
