@@ -19,6 +19,14 @@ const tr = {
   sound: 'Ses', music: 'Müzik', lang: 'Dil', on: 'Açık', off: 'Kapalı', credits: 'Yapımcılar', reset: 'Kaydı sıfırla', resetAsk: 'Bütün paran, araçların ve yıldızların silinecek. Bu geri alınamaz.', resetYes: 'Evet, sil', close: 'Kapat',
   howTitle: 'Nasıl sürülür', howKeys: 'Yön ← →, gaz ↑, fren ↓, nitro boşluk tuşu.', howTouch: 'Araç kendi hızlanır. Solda yön, sağda fren ve nitro düğmeleri var.', howDrift: 'Viraja dön, sonra frene kısa dokun: drift nitroyu doldurur.', start: 'Anladım, başla',
   loading: 'Yükleniyor', paused: 'Durakladı', padL: 'Sol', padR: 'Sağ', padB: 'Fren', resume: 'Devam et', restart: 'Baştan başla', quit: 'Garaja dön', night: 'gece', sunset: 'gün batımı', day: 'gündüz',
+  perf: 'Performans', style: 'Görünüm', factory: 'Fabrika', owned: 'Senin', preview: 'Ön izleme', pickLook: 'Denemek için dokun', buyLook: (p: string) => `Al · ${p}`,
+  cats: { paint: 'Renk', finish: 'Boya tipi', rim: 'Jant', rimColor: 'Jant rengi', wing: 'Kanat', stripe: 'Şerit', stripeColor: 'Şerit rengi', tint: 'Cam filmi', plate: 'Plaka' },
+  finishes: ['Metalik', 'Parlak', 'Mat'], rims: ['Fabrika', 'Örgü', 'Türbin', 'Geniş kol', 'Çift kol'], wings: ['Fabrika', 'Dudak', 'Alçak kanat', 'Yüksek kanat'], stripes: ['Yok', 'Çift şerit', 'Geniş şerit', 'Yan şerit', 'Sürücü şeridi'], tints: ['Fabrika', 'Siyah', 'Bronz', 'Mavi'],
+  letters: 'Harfler', digits: 'Rakamlar', try: 'Dene', badPlate: '1–3 harf ve 1–4 rakam yaz',
+  vsUp: (car: string, d: number, max: number) => `Bugün ${car} aracından ${d} güç ileride. Tam modifiyede ${max}.`,
+  vsSame: (car: string, max: number) => `Bugün ${car} ile aynı güçte. Tam modifiyede ${max}.`,
+  vsGrows: (car: string, d: number, max: number) => `Bugün ${car} aracından ${d} güç zayıf; tam modifiyede ${max} güç ileride.`,
+  vsWeak: (car: string, d: number) => `Bugün ${car} aracından ${d} güç zayıf; tam modifiyede de geçmez.`,
 };
 const en: typeof tr = {
   place: 'Istanbul Garage', race: 'Race', tune: 'Tune', back: 'Garage', fleet: 'Collection', n: k => `${k} ${k === 1 ? 'car' : 'cars'}`, soon: 'Soon', paint: 'Paint', grade: 'Class',
@@ -33,5 +41,13 @@ const en: typeof tr = {
   sound: 'Sound', music: 'Music', lang: 'Language', on: 'On', off: 'Off', credits: 'Credits', reset: 'Reset save', resetAsk: 'All your money, cars and stars will be deleted. This cannot be undone.', resetYes: 'Yes, delete', close: 'Close',
   howTitle: 'How to drive', howKeys: 'Steer ← →, throttle ↑, brake ↓, nitro space.', howTouch: 'The car accelerates by itself. Steering on the left, brake and nitro on the right.', howDrift: 'Turn into a bend, then tap brake: drifting fills the nitro.', start: 'Got it, race',
   loading: 'Loading', paused: 'Paused', padL: 'Left', padR: 'Right', padB: 'Brake', resume: 'Resume', restart: 'Restart', quit: 'Back to garage', night: 'night', sunset: 'sunset', day: 'day',
+  perf: 'Performance', style: 'Styling', factory: 'Factory', owned: 'Yours', preview: 'Preview', pickLook: 'Tap to try it on', buyLook: p => `Buy · ${p}`,
+  cats: { paint: 'Paint', finish: 'Finish', rim: 'Rims', rimColor: 'Rim colour', wing: 'Wing', stripe: 'Stripes', stripeColor: 'Stripe colour', tint: 'Glass', plate: 'Plate' },
+  finishes: ['Metallic', 'Gloss', 'Matte'], rims: ['Factory', 'Lattice', 'Turbine', 'Five blade', 'Twin spoke'], wings: ['Factory', 'Lip', 'Low wing', 'Tall wing'], stripes: ['None', 'Twin', 'Wide', 'Side', 'Offset'], tints: ['Factory', 'Black', 'Bronze', 'Blue'],
+  letters: 'Letters', digits: 'Digits', try: 'Try', badPlate: 'Type 1–3 letters and 1–4 digits',
+  vsUp: (car, d, max) => `${d} power ahead of your ${car} today. ${max} fully tuned.`,
+  vsSame: (car, max) => `Level with your ${car} today. ${max} fully tuned.`,
+  vsGrows: (car, d, max) => `${d} power behind your ${car} today; ${max} ahead when fully tuned.`,
+  vsWeak: (car, d) => `${d} power behind your ${car} today, and still not past it fully tuned.`,
 };
 export const T = TR ? tr : en;

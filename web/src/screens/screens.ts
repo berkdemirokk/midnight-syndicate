@@ -2,9 +2,10 @@
 import './screens.css';
 import type { Sound } from '../audio';
 import { FLEET, READY, type CarId } from '../car/fleet';
-import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyPart, difficulty, isOpen, loadSave, lockReason, newTune, partPrice, rating, rivalSpec, settle, spec, starCount, tuned, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, difficulty, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, isOpen, loadSave, lockReason, newTune, partPrice, rating, rivalSpec, settle, spec, starCount, tuned, type Part, type RaceEvent } from '../career';
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
+import { compare } from '../garage/compare';
 import { stats, type Stats } from '../garage/stats';
 import { PLACES } from '../race/place';
 import type { Spec } from '../race/sim';
@@ -12,6 +13,12 @@ import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
 
 const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
+/** The styling tab's wider choice. */
+const MORE: typeof PAINTS = [...PAINTS, ['#e8e6df', 'İnci beyazı', 'Pearl white'], ['#5b0a14', 'Bordo', 'Burgundy'], ['#d2141c', 'Yarış kırmızısı', 'Racing red'], ['#1450b8', 'Mavi', 'Blue'], ['#0b7f93', 'Boğaz turkuazı', 'Strait turquoise'], ['#1d5c33', 'Orman yeşili', 'Forest green'], ['#d9a412', 'Güneş sarısı', 'Sun yellow'], ['#d4550c', 'Turuncu', 'Orange'], ['#3c1a58', 'Mor', 'Purple'], ['#53575c', 'Grafit', 'Graphite'], ['#8a7a63', 'Kum', 'Sand'], ['#46505e', 'Sis grisi', 'Fog grey']];
+type Cat = keyof typeof T.cats;
+const CATS = Object.keys(T.cats) as Cat[];
+/** Where the car turns to show each choice; 0 is the resting three-quarter view. */
+const AIM: Partial<Record<Cat, number>> = { rim: -0.65, rimColor: -0.65, wing: 4.4, plate: 3.75, stripe: 0, tint: -0.4 };
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const put = (id: string, text: string): void => { $(id).textContent = text; };
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -21,14 +28,14 @@ const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sp
 
 export class Screens {
   readonly save = loadSave(store);
-  private screen: 'home' | 'tune' | 'races' = 'home'; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
+  private screen: 'home' | 'tune' | 'style' | 'races' = 'home'; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent) => void, toGarage: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
-    garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.onpick = id => this.pick(id);
+    garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#r-back': `‹ ${T.back}`, '#s-races h2': T.races, '#f-back': T.back, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quit, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
-    this.paints();
-    $('#start').onclick = () => this.open('races'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = $('#r-back').onclick = () => this.open('home'); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.buy());
+    this.paints(); this.tabs();
+    $('#start').onclick = () => this.open('races'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = $('#r-back').onclick = () => this.open('home'); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
     $('#f-back').onclick = () => toGarage(); $('#f-retry').onclick = () => this.go(this.raced!); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);
     $('#g-gear').onclick = () => { this.options(); $<HTMLDialogElement>('#d-settings').showModal(); }; $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint']) store.removeItem(k); location.reload(); });
@@ -40,7 +47,9 @@ export class Screens {
   private owned(): boolean { return !!this.save.cars[this.garage.car]; }
 
   /** Back to the home screen (or another one). The car on show goes back to the one you drive when you tune or leave. */
-  open(screen: 'home' | 'tune' | 'races' = 'home'): void {
+  open(screen: 'home' | 'tune' | 'style' | 'races' = 'home'): void {
+    // What was only tried on comes off
+    this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? AIM[this.cat] ?? 0 : screen === 'home' && this.screen === 'style' ? 0 : undefined);
     this.screen = screen; $('#garage').dataset.screen = screen;
     if (screen !== 'home' && !this.owned()) this.pick(this.save.car);
     if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
@@ -51,7 +60,54 @@ export class Screens {
 
   private pick(id: CarId): void {
     const own = this.save.cars[id]; if (own) { this.save.car = id; this.commit(); }
-    this.garage.setPaint(own?.paint ?? FLEET[id].paint); void this.garage.select(id).then(() => this.panel()); this.panel();
+    this.garage.look = own?.look; this.garage.setPaint(own?.paint ?? FLEET[id].paint); void this.garage.select(id).then(() => this.panel()); this.panel();
+  }
+
+  // ---------- styling
+  private tabs(): void {
+    const t = el('div'); t.id = 'g-tabs'; t.role = 'tablist';
+    for (const [screen, name] of [['tune', T.perf], ['style', T.style]] as const) { const b = el('button', name, 'line'); b.dataset.tab = screen; b.role = 'tab'; b.onclick = () => { if (this.screen !== screen) this.open(screen); }; t.append(b); }
+    $('#g-note').before(t);
+    const look = el('div'); look.id = 'look'; const cats = el('div'), opts = el('div'); cats.id = 'l-cats'; opts.id = 'l-opts';
+    for (const c of CATS) { const b = el('button', T.cats[c]); b.dataset.cat = c; b.onclick = () => this.choose(c); cats.append(b); }
+    look.append(cats, opts); $('#g-bottom').append(look);
+  }
+  private choose(c: Cat): void { this.cat = c; this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(AIM[c] ?? 0); $('#l-opts').scrollLeft = 0; this.panel(); }
+  /** A tap puts it on at once. Free and owned choices are kept straight away, the others wait for the buy button. */
+  private tryOn(key: LookKey, value: number | string | undefined): void {
+    const id = this.garage.car, own = this.save.cars[id]!;
+    if (value === undefined || !lookCost(own.look, key, value)) { buyLook(this.save, key, value, id); this.commit(); this.tried = undefined; this.garage.setLook(own.look); }
+    else { this.tried = { key, value }; this.garage.setLook(withLook(own.look, key, value)); }
+    this.panel();
+  }
+  private keepLook(): void {
+    const t = this.tried; if (!t || buyLook(this.save, t.key, t.value, this.garage.car)) return;
+    this.tried = undefined; this.commit(); this.garage.setLook(this.save.cars[this.garage.car]!.look); this.sound.shot('countdown_go', 0.5); this.panel();
+  }
+  private looks(): void {
+    const own = this.save.cars[this.garage.car]!, look: Look = this.tried ? withLook(own.look, this.tried.key, this.tried.value) : own.look ?? {}, c = this.cat, row = $('#l-opts'), at = row.scrollLeft;
+    for (const b of $('#l-cats').children as HTMLCollectionOf<HTMLElement>) b.ariaPressed = String(b.dataset.cat === c);
+    const chip = (on: boolean, name: string, html: string, pick: () => void, cls = 'opt'): HTMLElement => { const b = el('button', html, cls); b.ariaPressed = String(on); b.ariaLabel = name; b.dataset.opt = name; b.onclick = pick; return b; };
+    const swatch = (hex: string, name: string, on: boolean, pick: () => void): HTMLElement => { const b = chip(on, name, '', pick, 'sw'); b.style.setProperty('--c', hex); return b; };
+    const priced = (key: LookKey, value: number | string | undefined, name: string): string => { const cost = lookCost(own.look, key, value); return `${name}<small>${cost ? lira(cost) : value === undefined ? '' : T.owned}</small>`; };
+    let out: HTMLElement[];
+    if (c === 'paint') out = MORE.map(([hex, tr, en]) => swatch(hex, TR ? tr : en, hex === own.paint, () => { own.paint = hex; this.commit(); this.garage.setPaint(hex); this.panel(); }));
+    else if (c === 'rimColor') out = [chip(!look.rimColor, T.factory, T.factory, () => this.tryOn(c, undefined)), ...RIM_COLORS.map((hex, i) => swatch(hex, `${T.cats.rimColor} ${i + 1}`, look.rimColor === hex, () => this.tryOn(c, hex)))];
+    else if (c === 'stripeColor') out = STRIPE_COLORS.map((hex, i) => swatch(hex, `${T.cats.stripeColor} ${i + 1}`, (look.stripeColor ?? STRIPE_COLORS[0]) === hex, () => this.tryOn(c, hex)));
+    else if (c === 'plate') { if (row.dataset.cat === c) return; out = [this.plateForm(look)]; }
+    else {
+      const names = { finish: T.finishes, rim: T.rims, wing: T.wings, stripe: T.stripes, tint: T.tints }[c];
+      out = Array.from({ length: LOOK_MAX[c] + 1 }, (_, i) => chip((look[c] ?? 0) === i, names[i], priced(c, i || undefined, names[i]), () => this.tryOn(c, i || undefined)));
+    }
+    row.dataset.cat = c; row.replaceChildren(...out); row.scrollLeft = at;
+  }
+  private plateForm(look: Look): HTMLElement {
+    const f = el('form', '<b>34</b>'), [, letters = '', digits = ''] = (look.plate ?? '').split(' ');
+    const box = (name: string, value: string, max: number, mode: string, drop: RegExp): HTMLInputElement => { const i = el('input'); i.value = value; i.maxLength = max; i.inputMode = mode; i.ariaLabel = name; i.placeholder = mode === 'numeric' ? '1234' : 'ABC'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.oninput = () => { i.value = i.value.toUpperCase().replace(drop, ''); }; return i; };
+    const a = box(T.letters, letters, 3, 'text', /[^A-Z]/g), b = box(T.digits, digits, 4, 'numeric', /\D/g), go = el('button', T.try, 'line'), fac = el('button', T.factory, 'line'); fac.type = 'button';
+    f.onsubmit = e => { e.preventDefault(); const text = plateText(`34 ${a.value} ${b.value}`); if (text) this.tryOn('plate', text); else put('#g-note', T.badPlate); };
+    fac.onclick = () => { a.value = b.value = ''; this.tryOn('plate', undefined); };
+    f.append(a, b, go, fac); return f;
   }
 
   private paints(): void {
@@ -60,32 +116,46 @@ export class Screens {
   }
 
   // ---------- the car panel (home and tuning)
-  private bars(now: Spec, next?: Spec): void {
-    const a = stats(now), b = next && stats(next), fleet = Object.values(FLEET).map(c => stats(c.spec)), rows = this.screen === 'tune' ? ROWS : ROWS.slice(0, 3);
+  private bars(now: Spec, next?: Spec, mine?: Spec): void {
+    const a = stats(now), b = next && stats(next), y = mine && stats(mine), fleet = Object.values(FLEET).map(c => stats(c.spec)), rows = this.screen === 'tune' ? ROWS : ROWS.slice(0, 3);
     // A bar is the figure against the best stock car; differences are stretched so that they can be seen.
     const width = (v: number, [, f, , , low]: Row): number => { const best = (low ? Math.min : Math.max)(...fleet.map(f)); return Math.min(1, Math.max(0.04, 1 - (1 - (low ? best / v : v / best)) * 3)); };
     $('#g-stats').innerHTML = rows.map(row => { const [name, f, d, unit] = row, digits = b && d === 1 ? 2 : d, was = num(f(a), digits), will = b ? num(f(b), digits) : was;
-      return `<div><dt>${name}</dt><dd>${was}${will !== was ? ` → <b>${will}</b>` : ''} ${unit}</dd><i style="--k:${width(f(a), row).toFixed(3)};--n:${b ? width(f(b), row).toFixed(3) : 0}"></i></div>`; }).join('');
+      // Against the car you drive: what you would gain or give up
+      const d0 = y ? Number((f(a) - f(y)).toFixed(d)) : 0, vs = d0 ? ` <b class="${(d0 < 0) === row[4] ? 'up' : 'down'}">${d0 > 0 ? '+' : '−'}${num(Math.abs(d0), d)}</b>` : '';
+      return `<div><dt>${name}</dt><dd>${was}${will !== was ? ` → <b>${will}</b>` : ''} ${unit}${vs}</dd><i style="--k:${width(f(a), row).toFixed(3)};--n:${b ? width(f(b), row).toFixed(3) : 0}"></i></div>`; }).join('');
   }
   private panel(): void {
     if (this.screen === 'races') return;
-    const id = this.garage.car, e = FLEET[id], own = this.save.cars[id], tune = this.screen === 'tune', now = own ? spec(this.save, id) : e.spec, price = PRICE[id];
+    const id = this.garage.car, e = FLEET[id], own = this.save.cars[id], tune = this.screen === 'tune', style = this.screen === 'style', now = own ? spec(this.save, id) : e.spec, price = PRICE[id];
     put('#w-money', lira(this.save.money)); put('#w-stars', `${starCount(this.save)}/${EVENTS.length * 3}`);
     put('#g-maker', e.maker); put('#garage h1', e.name); put('#g-kind', `${say(e.kind)} · ${T.power} ${rating(now)}`);
     for (const b of $('#paints').children as HTMLCollectionOf<HTMLElement>) b.ariaPressed = String(b.dataset.c === this.garage.paint);
     for (const b of $('#strip').querySelectorAll<HTMLElement>('button')) b.querySelector('u')!.textContent = this.save.cars[b.dataset.id as CarId] ? '' : lira(PRICE[b.dataset.id as CarId]);
     const show = (sel: string, on: boolean): void => { $(sel).hidden = !on; };
-    show('#g-buy', tune || !own); show('#start', !tune && !!own); show('#g-tune', !tune && !!own); show('#g-back', tune || !own); $('#paints').hidden = !own;
+    const shop = tune || style;
+    show('#g-buy', tune || !own || !!this.tried); show('#start', !shop && !!own); show('#g-tune', !shop && !!own); show('#g-back', shop || !own); show('#g-tabs', shop); $('#paints').hidden = !own || shop; $('#g-stats').hidden = style;
+    for (const b of $('#g-tabs').children as HTMLCollectionOf<HTMLElement>) b.ariaSelected = String(b.dataset.tab === this.screen);
     put('#g-back', own ? `‹ ${T.back}` : `‹ ${FLEET[this.save.car].name}`); $('#g-back').onclick = () => (own ? this.open('home') : this.pick(this.save.car));
     const buy = $('#g-buy');
-    if (tune) {
+    if (style) {
+      const t = this.tried, cost = t ? lookCost(own!.look, t.key, t.value) : 0;
+      put('#g-note', !t ? T.pickLook : `${T.preview} · ${T.cats[t.key as Cat]}${cost > this.save.money ? ` · ${T.short(lira(cost - this.save.money))}` : ''}`);
+      buy.textContent = T.buyLook(lira(cost)); buy.ariaDisabled = String(cost > this.save.money); this.looks();
+    } else if (tune) {
       const level = own!.tune[this.part], cost = partPrice(id, level), full = level >= MAX_LEVEL;
       this.bars(now, full ? undefined : tuned(e.spec, { ...own!.tune, [this.part]: level + 1 }));
       put('#g-note', `${say(PART_NAME[this.part])} · ${T.level(level)}${!full && cost > this.save.money ? ` · ${T.short(lira(cost - this.save.money))}` : ''}`);
       buy.textContent = full ? T.maxed : T.upgrade(lira(cost)); buy.ariaDisabled = String(full || cost > this.save.money); this.parts();
     } else {
-      this.bars(now); buy.textContent = T.buy(lira(price)); buy.ariaDisabled = String(!own && price > this.save.money);
-      put('#g-note', !own && price > this.save.money ? T.short(lira(price - this.save.money)) : '');
+      const mine = own ? undefined : spec(this.save); this.bars(now, undefined, mine); buy.textContent = T.buy(lira(price)); buy.ariaDisabled = String(!own && price > this.save.money);
+      let note = '';
+      if (mine) {
+        const v = compare(this.save, id), name = FLEET[this.save.car].name;
+        note = v.today > 0 ? T.vsUp(name, v.today, v.max) : !v.today ? T.vsSame(name, v.max) : v.full > 0 ? T.vsGrows(name, -v.today, v.full) : T.vsWeak(name, -v.today);
+        if (price > this.save.money) note += ` ${T.short(lira(price - this.save.money))}.`;
+      }
+      put('#g-note', note);
     }
   }
   private parts(): void {
