@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { r } from './ctx';
 import { hr } from './race/world/hour';
+import { streetHour, streetSun } from './car/paint';
 
 /** The caller owns the target: disposing only its texture would leave the framebuffer behind. The little scene is spent once it is baked. */
 const bake = (s: THREE.Scene, blur = 0.02): THREE.WebGLRenderTarget => { const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, blur); g.dispose(); s.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); return t; };
@@ -31,7 +32,7 @@ const sunny = (): THREE.WebGLRenderTarget => {
         gl_FragColor=vec4(c,1.); }` })));
   return bake(s, 0);
 };
-export const raceEnv = (): THREE.WebGLRenderTarget => (hr.sun ? sunny() : night());
+export const raceEnv = (): THREE.WebGLRenderTarget => { streetHour.value = hr.time === 'night' ? 0 : hr.time === 'sunset' ? 1 : 2; streetSun.value = [...hr.dir]; return hr.sun ? sunny() : night(); };
 
 /** A car's shadow by sun: the dark under the floor, and the footprint swept away from the sun. One draw, like the night's soft patch it replaces. */
 export const sunShadow = (): { mesh: THREE.Mesh; off: THREE.Vector2; lit: { value: number } } => {

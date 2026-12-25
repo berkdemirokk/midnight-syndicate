@@ -274,7 +274,7 @@ function extras(k: Kit): void {
   put('chrome', tube([[end(0.13, 0.708) - 0.001, 0.705, -0.14], [end(0, 0.708) - 0.001, 0.708, 0], [end(0.13, 0.708) - 0.001, 0.705, 0.14]], 0.006), false); // plate lamp bar
   // Rear window: heater lines and the third brake light
   const onTop = (s: number, z: number, up = 0.0025): V3 => { const h = proj.find('top', s, Math.abs(z), p => p[1] > 0.95 && p[0] > 2.9); return [h.p[0], h.p[1] + up, z]; };
-  for (const s of [3.44, 3.56, 3.68, 3.8]) put('hide', tube([-0.34, -0.17, 0, 0.17, 0.34].map(z => onTop(s, z)), 0.0022), false);
+  for (const s of [3.44, 3.56, 3.68, 3.8]) put('seat', tube([-0.34, -0.17, 0, 0.17, 0.34].map(z => onTop(s, z)), 0.0016), false);
   put('tail', tube([-0.11, 0, 0.11].map(z => onTop(3.2, z, 0.008)), 0.01), false);
 }
 
