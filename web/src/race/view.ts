@@ -105,6 +105,8 @@ export class RaceView {
   lower(rate: number, mirror: number): void {
     this.fx.save(rate); const size = Math.round(Q.mirror * mirror), t = this.mirror.target; if (t.width !== size) t.setSize(size, Math.round(size * 0.56));
   }
+  /** The lens drives in for a moment, with the drama's slow motion. */
+  kick(): void { this.punch.v -= 6; }
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void {
     const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
@@ -187,7 +189,7 @@ export class RaceView {
   }
   /** The chase camera, the run along the grid before the start and the turn around the car after the flag. */
   private drive(R: Race, dt: number): void {
-    const me = R.player, v = me.speed, T = R.track, tall = innerHeight > innerWidth, fast = clamp(v / 80, 0, 1), calm = this.calm, t = this.t, k = dt > 0 ? 1 : 0;
+    const me = R.player, v = me.speed, T = R.track, tall = innerHeight > innerWidth, fast = clamp(v / 80, 0, 1), rush = smooth((v - 22) / 48) /* nothing at 80 km/h, all of it at 250 */, calm = this.calm, t = this.t, k = dt > 0 ? 1 : 0;
     // Follow the direction of travel, so a drift shows the car's flank
     const dir = v > 4 ? Math.atan2(-me.vx, -me.vz) : me.h, mix = me.h + wrap(dir - me.h) * (tall ? 0.42 : 0.68); // a narrow screen follows the nose more, to keep the car in frame
     this.camYaw += wrap(mix - this.camYaw) * ease(5.5, dt);
@@ -203,13 +205,16 @@ export class RaceView {
     this.push += ((me.boosting && !calm ? 0.45 : 0) - this.push) * ease(3, dt);
     // The car covers about a fifth of the picture: longer tails stand the camera further back by the same length
     const d = FLEET[this.ids[this.ids.length - 1]].dim, rear = d.length - (d.axleF + d.axleR) / 2 - 2.3 + (tall ? 0 : 0.75);
-    const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) - fast * 0.55 + this.lag + this.punch.x * 0.55 + this.push + rear;
+    const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), base = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) + rear, tail = d.length - (d.axleF + d.axleR) / 2,
+    // as the lens widens with speed the camera closes in, so the car keeps its share of the picture while the street stretches round it
+    slow = tall ? 62 : 51, lens = Math.pow(Math.tan((slow * Math.PI) / 360) / Math.tan((Math.max(slow, this.fov) * Math.PI) / 360), 1),
+    back = tail + (base - tail) * lens + this.lag * 0.4 + this.punch.x * 0.2 + this.push * 0.3;
     let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
-    const high = (tall ? 2.75 : 1.96) + (far ? 0.4 : 0) - fast * (calm ? 0.1 : 0.34) + this.lift * 1.15;
+    const high = (tall ? 2.75 : 1.96) + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15;
     let px = me.x + yx * back + yz * this.side, py = high, pz = me.z + yz * back - yx * this.side;
     let ax = me.x - yx * 7 + yz * this.into, ay = (tall ? 0.9 : 0.92) - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
-    let fov = (tall ? 62 : 51) + Math.pow(fast, 1.35) * (calm ? 6 : 13) + (me.boosting ? (calm ? 2 : 5) : 0) + this.punch.x * 5;
+    let fov = (tall ? 62 : 51) + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;
@@ -251,7 +256,7 @@ export class RaceView {
     const n = T.near(px, pz, me.idx, this.near); if (Math.abs(n.d) > LIMIT) { const o = Math.abs(n.d) - LIMIT, g = Math.sign(n.d); px += n.tz * g * o; pz -= n.tx * g * o; }
     // Road buzz above 200 km/h and a jolt away from whatever was struck
     if (!calm && u >= 1 && !this.moment) {
-      const buzz = clamp((v - 55) / 22, 0, 1) * 0.011 + (me.boosting ? 0.006 : 0), jolt = this.shake * 0.11, x = Math.sin(t * 43) * jolt * -me.hitSide;
+      const buzz = clamp((v - 36) / 36, 0, 1) * 0.016 + (me.boosting ? 0.007 : 0), jolt = this.shake * 0.11, x = Math.sin(t * 43) * jolt * -me.hitSide;
       px += yz * x; pz -= yx * x; py += buzz * (Math.sin(t * 71) + Math.sin(t * 113) * 0.6) + Math.sin(t * 57) * jolt * 0.5; ax += yz * x * 0.5 + buzz * Math.sin(t * 89); az -= yx * x * 0.5;
     }
     cam.position.set(px, py, pz); this.aim.set(ax, ay, az); cam.lookAt(this.aim);
