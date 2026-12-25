@@ -42,9 +42,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @keyframes rise{from{opacity:0;margin-top:24px}}
 
 
-#top{position:absolute;left:22px;top:16px;display:flex;gap:22px;align-items:flex-end;isolation:isolate}#top::before{content:"";position:absolute;z-index:-1;inset:-30px -44px -22px -44px;background:radial-gradient(closest-side,#05060ad0 55%,#05060a00)}#pos{font-size:62px;font-weight:800;line-height:.86}#pos::after{content:"/4";font-size:26px;color:#d6d8de}
+#top{position:absolute;left:22px;top:16px;display:flex;gap:22px;align-items:flex-end;isolation:isolate}#race{text-shadow:0 1px 2px #000d,0 0 12px #000a}#race::before{content:"";position:absolute;inset:0 0 auto;height:min(34%,170px);background:linear-gradient(#05060a9e,#05060a4d 50%,#05060a00)}#pos{font-size:62px;font-weight:800;line-height:.86}#pos::after{content:"/4";font-size:26px;color:#d6d8de}
 #top small{display:block;font-size:15px;color:#d6d8de;line-height:1.1}#top b{font-size:25px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-#map{position:absolute;right:20px;top:62px;width:70px;height:130px}#mute{position:absolute;right:16px;top:12px;width:44px;height:44px}#mute.off{opacity:.4}#pause{position:absolute;right:62px;top:12px;width:44px;height:44px}
+#map{position:absolute;right:20px;top:62px;width:70px;height:130px}#mute{position:absolute;right:16px;top:12px;width:44px;height:44px;border-radius:50%;background:#070a1280}#mute.off{opacity:.4}#pause{position:absolute;right:62px;top:12px;width:44px;height:44px;border-radius:50%;background:#070a1280}
 #gauge{position:absolute;right:22px;bottom:18px;width:148px;height:148px}#gauge svg{width:100%;height:100%;transform:rotate(135deg)}#gauge div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 #kmh{font-size:54px;font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}#gauge small{font-size:14px;color:#d6d8de}
 #bar{position:absolute;left:50%;bottom:22px;width:min(34vw,300px);height:13px;transform:translateX(-50%) skewX(-18deg);background:#05070dcc;border:1px solid #ffffff59;border-radius:2px;overflow:hidden}#fill{height:100%;background:linear-gradient(90deg,#1d6fe0,#63bcff 70%,#c8ecff);transform-origin:left}#bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 2px),#05070d calc(25% - 2px) 25%)}
