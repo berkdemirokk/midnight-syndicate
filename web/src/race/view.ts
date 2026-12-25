@@ -53,6 +53,7 @@ export class RaceView {
     const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
     scene.clear(); scene.environment = this.env; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
+    for (const w of this.views) { w.cast?.mesh.geometry.dispose(); (w.cast?.mesh.material as THREE.Material | undefined)?.dispose(); }
     this.views = race.cars.map((sim, i) => {
       const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }), cast = hr.sun ? sunShadow() : undefined; root.add(near, far, cast?.mesh ?? shadow()); scene.add(root);
       // Lamps and jets sit where this model's own lamps and exhaust tips are

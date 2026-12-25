@@ -45,10 +45,12 @@ const hills = (seed: number, high: number, haze: number, lights: number): HTMLCa
   c.fillStyle = shade(0); c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 2048; x += 3) c.lineTo(x, top(x) + (r() < 0.4 ? r() * 3 : 0)); c.lineTo(2048, 256); c.fill();
   // Trees on the crest, then terraces of house fronts from top to shore
   for (let i = 0; i < 900; i++) { const x = r() * 2048, y = top(x); c.fillStyle = shade(-0.3); c.beginPath(); c.arc(x, y + 1, 1.5 + r() * 3.5, 0, 7); c.fill(); }
+  if (hr.time === 'day') c.filter = 'blur(0.9px)'; // hard little squares alias into pixels across the water
   for (let j = 0; j < 11; j++) for (let x = r() * 12; x < 2048; ) { const f = (j + 0.6) / 11, t = top(x), y = t + (256 - t) * f + (r() - 0.5) * 5, sc = hr.time === 'day' ? 0.66 : 1, w = (9 + r() * 15) * sc, h = (8 + r() * 11 + f * 6) * sc; if (r() < (hr.time === 'day' ? 0.5 : 0.72)) { c.fillStyle = wallCol(r() + f * 0.7); c.fillRect(x, y - h, w, h + 3); if (hr.time === 'day') { // by day a house is a wall with rows of windows under a tiled roof, among garden trees
         c.fillStyle = shade(0.4); for (let v = y - h + 3; v < y - 2; v += 5) for (let u = x + 2; u < x + w - 2; u += 4) c.fillRect(u, v, 1.6, 2.4); c.fillStyle = `rgb(${[186, 118, 98].map((v, i) => Math.round(v + (P.far[i] - v) * (0.4 + haze))).join()})`; c.fillRect(x - 0.6, y - h - 1.6, w + 1.2, 2.4); c.fillStyle = shade(-0.2); c.beginPath(); c.arc(x + w + r() * 5, y - r() * 4, 2.5 + r() * 4, 0, 7); c.fill(); }
       else if (r() < 0.5) { c.fillStyle = shade(-0.2); c.beginPath(); c.moveTo(x - 0.8, y - h); c.lineTo(x + w / 2, y - h - 2.6); c.lineTo(x + w + 0.8, y - h); c.fill(); }
       for (let q = 0; q < 3; q++) if (r() < lights * (hr.time === 'day' ? 0 : hr.lamp)) { const warm = r(); c.fillStyle = warm < 0.72 ? `rgba(255,${168 + r() * 50},${84 + r() * 60},${0.35 + r() * 0.65})` : warm < 0.9 ? `rgba(255,236,205,${0.3 + r() * 0.6})` : `rgba(170,205,255,${0.3 + r() * 0.5})`; c.fillRect(x + 1 + r() * (w - 4), y - h + 1 + r() * (h - 3), 2.4, 2.8); } } x += w + r() * 5; }
+  c.filter = 'none';
   const g = c.createLinearGradient(0, 150, 0, 256); g.addColorStop(0, '#0000'); g.addColorStop(1, `rgba(${P.foot},${0.18 + haze * 0.2})`); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, 2048, 256);
 });
 export const farShore = (): THREE.Mesh[] => ([[1900, 5, 250, 150, 0.9, 0.14, 8], [1450, 9, 170, 205, 0.25, 0.26, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
