@@ -16,7 +16,7 @@ import { traffic, type Parked } from './world/traffic';
 
 export { SEA_TO, type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
-const D = tier === 'phone' ? { near: 30, far: 330, front: 620, mirrorFar: 80, mirrorFront: 380, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, chunk: 60 };
+const D = tier === 'phone' ? { near: 30, far: 330, front: 620, mirrorFar: 80, mirrorFront: 380, plain: 150, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */
 interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; }
 const ALWAYS: [number, number] = [-1e9, 1e9], NEVER: [number, number] = [0, 0];
@@ -48,10 +48,10 @@ export class World {
     this.ready = Promise.all([landmarks(lay, this.lights), traffic()]).then(([l, park]) => {
       for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
       pairs.forEach((p, i) => {
-        if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFar]); }
+        if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.plain], [-1e9, D.mirrorFar]); this.put(body[i].thin(0.45).mesh(mat), [D.plain, D.front], NEVER); }
         this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
       });
-      this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
+      this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.45).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
       for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(0.9).mesh(mat), [160, 1e9], ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, 1e9], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), NEVER, ALWAYS); this.points();
     });
