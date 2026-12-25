@@ -12,7 +12,7 @@ type Kind = 'road' | 'pave' | 'mark' | 'sea';
 const TAPS = tier === 'phone' ? 4 : 7;
 
 const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 });
+  const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 }); if (mask) m.addEventListener('dispose', () => mask.dispose()); // the shader holds it, so nobody else would free it
   m.customProgramCacheKey = () => `wet-${kind}-${hr.time}`;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { rTex: ref.tex, rMat: ref.mat, rOn: ref.on, uT: time, nz: { value: noise }, mk: { value: mask ?? null }, shMap, shBox });

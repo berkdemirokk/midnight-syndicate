@@ -62,7 +62,7 @@ const frame = (now: number): void => {
 };
 // A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen
 r.domElement.addEventListener('webglcontextlost', () => {
-  sound.play(false); mode = 'load'; const at = Number(sessionStorage.getItem('se.lost') ?? 0), again = (): void => { sessionStorage.setItem('se.lost', String(Date.now())); location.reload(); };
+  sound.play(false); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; const at = Number(sessionStorage.getItem('se.lost') ?? 0), again = (): void => { sessionStorage.setItem('se.lost', String(Date.now())); location.reload(); };
   setTimeout(() => (document.hidden ? document.addEventListener('visibilitychange', again, { once: true }) : again()), Math.max(800, at + 15_000 - Date.now())); // a second loss soon after waits, so it cannot reload in a loop
 });
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.play(false); pause(); } else if (mode === 'race' && !menu.open) sound.play(true); });
