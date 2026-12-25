@@ -87,7 +87,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         outgoingLight=diffuseColor.rgb*(ambient(n)+SUNC*SUND.y*lit+LAMP*lampGround(vK.xy)*1.6)*${kind === 'mark' ? '1.35' : '1.'};
         // Dry stone and asphalt only take a sheen against a low sun; the mirror shows in what is still wet
         float sheen=max(dot(reflect(-V,n),SUND),0.); outgoingLight+=SUNC*(pow(sheen,14.)*.09+pow(sheen,90.)*.16)*(.35+1.3*G.b*G.b)*(1.+${kind === 'road' ? 'exp(-pow(abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),2.)*7.)' : '0.'})*.7*lit*(1.-pud)+c*rough*.12*damp*rOn; outgoingLight=mix(outgoingLight,outgoingLight*(1.-fr)+sharp*min(.8,fr*1.35+.04),pud*.9*rOn);`
-        : `vec3 refl=mix(c*rough*${kind === 'pave' ? '.8' : '1.05'},sharp*min(.8,fr*1.35+.04)*mix(grain,1.,pud),pud*.9)*rOn*${hr.rain ? '1.45' : '1.'};
+        : `vec3 refl=mix(c*rough*${kind === 'pave' ? '.8' : '1.05'},sharp*min(.8,fr*1.35+.04)*mix(grain,1.,pud),pud*.9)*rOn*${hr.rain ? '1.75' : '1.'};
         ${hr.rain ? `// Rain: the faint part of the image falls back so the asphalt stays dark between the streaks, and the streaks stop short of the bloom
         float lum=dot(refl,vec3(.2126,.7152,.0722)); refl*=lum/(lum+.07)/(1.+lum*1.5);` : ''} outgoingLight+=refl;
         outgoingLight+=diffuseColor.rgb*LAMP*lampGround(vK.xy)*${hr.rain ? '1.3' : '2.2'}; /* wet stone soaks up what dry stone throws back */`}`} outgoingLight=haze(outgoingLight,wP); }

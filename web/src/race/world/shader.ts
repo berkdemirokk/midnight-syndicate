@@ -19,10 +19,10 @@ export const time = { value: 0 }, inMirror = { value: 0 };
 
 export const NIGHT_HAZE = `
   uniform sampler2D nz;
-  vec3 dusk(vec3 v){ float y=max(v.y,0.); return mix(vec3(.018,.026,.062),vec3(.0030,.0052,.0165),pow(y,.42))+vec3(.105,.050,.022)*exp(-y*8.); }
+  vec3 dusk(vec3 v){ float y=max(v.y,0.); return mix(vec3(.010,.022,.072),vec3(.0012,.0034,.0180),pow(y,.42))+vec3(.070,.032,.030)*exp(-y*11.); }
   vec3 skyBase(vec3 v){ return dusk(v)+vec3(.012,.016,.026)*pow(max(dot(v,vec3(-.565,.328,-.757)),0.),5.); }
   float hazeOf(float d){ return 1.-exp(-pow(d*.00175,1.2)); }
-  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.024,.021,.024)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.015,.018,.032)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
 /** Sky and haze of the hour. A live binding: materials read it when they are built, after setHour(). */
 export let HAZE = NIGHT_HAZE;
 const sunHaze = (): string => {
@@ -39,7 +39,7 @@ const sunHaze = (): string => {
   vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.93'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
 };
 /** Rain thickens the air and greys the glow of the town in it. */
-const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.024,.021,.024)', 'dusk(v/d)*.9+vec3(.028,.033,.048)');
+const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.015,.018,.032)', 'dusk(v/d)*.9+vec3(.018,.028,.054)');
 export const setHour = (t: Time, rain = false): void => { hourOf(t, rain); HAZE = hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `
@@ -71,11 +71,11 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
 /** The bridge (the only thing drawn through the haze): towers washed from their feet in the colour the strings carry there; the girder a steel lattice. */
 const BRIDGE = `{ float y=max(wP.y,0.);
   if(abs(abs(wP.x+650.)-540.)<26.){ vec3 w=wave(.18+wP.x/900.,uT); float side=.5+.5*abs(normalize(vN).x);
-    c=c*.18+w*(.012+.55*exp(-y/30.)+.3*exp(-abs(y-84.)/7.)+.45*exp(-abs(y-204.)/16.))*side*(.6+.4*step(.14,fract(y/9.))); }
+    c=c*.3+w*(.02+.6*exp(-y/34.)+.35*exp(-abs(y-84.)/9.)+.65*exp(-abs(y-204.)/18.))*side*(.6+.4*step(.14,fract(y/9.))); }
   else if(y>66.&&y<83.&&abs(vN.y)<.5){ float u=wP.x/10., v=(y-68.)/6.; float d=min(abs(fract(u+v*.5)-.5),abs(fract(u-v*.5)-.5)), chord=step(y,69.4)+step(79.,y);
-    float steel=max(smoothstep(.11,.05,d),chord); c=c*.45+mix(vec3(.004,.006,.016),vec3(.10,.13,.24)+.06*wave(wP.x/900.,uT),steel); }
+    float steel=max(smoothstep(.11,.05,d),chord); c=c*.45+mix(vec3(.006,.008,.024),vec3(.07,.10,.22)+.34*wave(wP.x/330.,uT*2.),steel); }
   else if(y>60.&&y<84.&&abs(vN.y)>.5){ vec2 q=abs(fract(vec2(wP.x/12.,(wP.z+335.)/19.))-.5), k=fract(vec2((wP.x+wP.z)/12.,(wP.x-wP.z)/12.))-.5; // cross beams and bracing under the deck
-    c=c*.5+(vec3(.05,.065,.13)+.05*wave(wP.x/900.,uT))*max(step(.43,max(q.x,q.y)),.6*step(.45,max(abs(k.x),abs(k.y)))); } }`;
+    c=c*.5+(vec3(.03,.04,.10)+.28*wave(wP.x/330.,uT*2.))*max(step(.43,max(q.x,q.y)),.6*step(.45,max(abs(k.x),abs(k.y)))); } }`;
 
 export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
@@ -95,11 +95,11 @@ export const glowMaterial = (): THREE.ShaderMaterial => new THREE.ShaderMaterial
   uniforms: { uP: { value: 540 }, uT: time }, visible: hr.lamp > 0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: `attribute vec3 color; attribute float size; attribute vec4 mv; attribute vec2 fx; uniform float uP,uT; varying vec3 vC;
     // mv: path and speed (above 0 runs along it again and again, below 0 goes there and back). fx: blink period (below 0: a tired lamp that flickers now and then) and phase
-    vec3 pal(float i){ return i<.5?vec3(.12,.32,1.):(i<1.5?vec3(.6,.1,1.):(i<2.5?vec3(1.,.07,.12):vec3(1.,.72,.40))); }
+    vec3 pal(float i){ return i<.5?vec3(.04,.16,1.):(i<1.5?vec3(.85,.02,.72):(i<2.5?vec3(1.,.02,.05):vec3(.78,.84,1.))); }
     void main(){ vec3 o=position; float b=1.; if(mv.w>0.){ float f=fract(uT*mv.w+fx.y); o+=mv.xyz*f; b=smoothstep(0.,.02,f)*smoothstep(1.,.98,f); } else if(mv.w<0.) o+=mv.xyz*sin(-uT*mv.w);
       if(fx.x>0.&&fx.x<50.) b*=smoothstep(.0,.03,fract(uT/fx.x+fx.y))*smoothstep(.22,.16,fract(uT/fx.x+fx.y)); else if(fx.x<0.) b*=1.-.8*step(.86,sin(uT*.8+fx.y*40.))*step(.5,fract(sin(floor(uT*15.))*437.));
       // bridge strings (fx.x above 50): blue, violet, red, warm white, each held for a while and then turning into the next
-      vec3 col=color; if(fx.x>50.){ float k=fract(uT*.03+fx.y)*4.,i=floor(k),m=smoothstep(.55,1.,k-i); col*=mix(pal(i),pal(mod(i+1.,4.)),m); }
+      vec3 col=color; if(fx.x>50.){ float k=fract(uT*.045+fx.y)*4.,i=floor(k),m=smoothstep(.25,1.,k-i); /* in step with the ribbons (WAVE) */ col*=mix(pal(i),pal(mod(i+1.,4.)),m); }
       vec4 p=viewMatrix*modelMatrix*vec4(o,1.); b*=${hr.lamp.toFixed(2)}; gl_Position=projectionMatrix*p; float d=max(-p.z,.1),px=${hr.rain ? '1.55*' : ''}size*uP*projectionMatrix[1][1]*.5/d,q=clamp(px,2.2,260.); vC=col*b*min(1.,px*px/(q*q))*exp(-d*.0009)*smoothstep(1.5,9.,d); gl_PointSize=q; }`,
   fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.) discard; float k=1.-r; gl_FragColor=vec4(vC*(${hr.rain ? 'k*k*.30+k*k*k*.35+smoothstep(.10,.02,r)*.8' : 'k*k*k*.55+smoothstep(.22,.05,r)*.9'}),1.); }`,
 });

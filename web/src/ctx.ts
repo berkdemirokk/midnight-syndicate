@@ -48,6 +48,7 @@ void main(){
   if(uGrade>0.){ vec3 g=gl_FragColor.rgb; float l=dot(g,vec3(.2126,.7152,.0722));
     g=mix(g,g*g*(3.-2.*g),uGrade*smoothstep(.04,.3,l)); // the darks are left alone
     g=mix(vec3(dot(g,vec3(.2126,.7152,.0722))),g,1.+uGrade*.3);
+    if(uGrade<.2) g*=mix(vec3(.88,.96,1.16),vec3(1.06,1.,.93),smoothstep(.05,.55,l)); // night (day and dusk grade harder): cool shadows under warm lamps
     gl_FragColor.rgb=g*(1.-.16*smoothstep(.45,1.05,length((vUv-.5)*vec2(1.25,1.15)))); }
 }`;
 output.needsSwap = false; // one target is enough: the second one of the chain is then never allocated
