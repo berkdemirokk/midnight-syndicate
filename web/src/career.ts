@@ -37,7 +37,7 @@ export interface RaceEvent {
   traffic?: boolean; police?: number;
   /** the car lent for the day; missing: you bring your own */
   car?: CarId;
-  id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time;
+  id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time; /** falling rain and a flooded road */ rain?: boolean;
   /** Rivals: how well they drive, quickest first, and how strong their cars are (1 = a stock starter). */
   skills: [number, number, number]; power: number;
   purse: [number, number, number, number]; stars: number; // stars: needed to enter

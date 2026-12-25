@@ -37,7 +37,7 @@ const sunHaze = (): string => {
   // A photograph's colours, not a paint box's: they are pulled towards grey before the air is laid over them
   vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.93'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
 };
-export const setHour = (t: Time): void => { hourOf(t); HAZE = hr.sun ? sunHaze() : NIGHT_HAZE; };
+export const setHour = (t: Time, rain = false): void => { hourOf(t, rain); HAZE = hr.sun ? sunHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `
   uniform sampler2D shMap; uniform vec4 shBox;

@@ -9,6 +9,7 @@ targets:
     platform: iOS
     sources:
       - App.swift
+      - GameCenter.swift
       - PrivacyInfo.xcprivacy
       - Assets.xcassets
       - { path: www, type: folder, buildPhase: resources }
@@ -30,6 +31,10 @@ targets:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationPortrait
+    entitlements:
+      path: StreetEmpire.entitlements
+      properties:
+        com.apple.developer.game-center: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.berkdemirok.midnightsyndicate

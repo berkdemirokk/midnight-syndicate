@@ -36,8 +36,8 @@ export class World {
   /** Resolves when bridge, mosque and ferries are in. */
   readonly ready: Promise<void>;
   private readonly items: Item[] = []; private readonly lights: Glow[] = []; private readonly life: Life; private readonly nearAt: THREE.Mesh[] = [];
-  constructor(readonly track: Track, hour: Time = 'night') {
-    setHour(hour); // before anything is built: shaders and baked vertices read it
+  constructor(readonly track: Track, hour: Time = 'night', rain = false) {
+    setHour(hour, rain); // before anything is built: shaders and baked vertices read it
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
     const free = (o: THREE.Mesh, mirror: boolean): void => { this.group.add(o); if (!mirror) this.wet.push(o); };

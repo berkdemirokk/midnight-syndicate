@@ -44,8 +44,8 @@ export class RaceView {
   /** Where the bonnet camera sits, in body space: just above the metal, so nothing of the inside is in view. */
   private readonly hood = new THREE.Vector3(); private readonly box = new THREE.Box3(); private readonly at = new THREE.Vector3();
   private gridAt = 0; private introFor = 0; private orbit = 0; private shade = 1;
-  constructor(race: Race, readonly time: Time) {
-    this.world = new World(race.track, time); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
+  constructor(race: Race, readonly time: Time, readonly rain = false) {
+    this.world = new World(race.track, time, rain); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
     if (!hr.sun) return;
     // By day the moon is the sun and the lamps are out or only just lit. Intensities are pi times the street shaders' own light
     const top = Math.max(...hr.col); this.moon.position.set(...hr.dir).multiplyScalar(10); this.moon.color.setRGB(...(hr.col.map(v => v / top) as [number, number, number])); this.moon.intensity = top * Math.PI;

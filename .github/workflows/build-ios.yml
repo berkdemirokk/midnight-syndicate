@@ -108,6 +108,9 @@ jobs:
           plutil -lint "$app/PrivacyInfo.xcprivacy"
           diff -r www "$app/www"
           test -f "$app/Assets.car"
+          # The archive is unsigned: a throwaway signature carries the entitlements, which the export keeps when it signs for real
+          codesign --force --sign - --entitlements StreetEmpire.entitlements "$app"
+          codesign -d --entitlements - "$app" 2>/dev/null | grep -q com.apple.developer.game-center
           echo "Verified $(plutil -extract CFBundleShortVersionString raw "$info") ($GITHUB_RUN_NUMBER) $GITHUB_SHA, $(du -sh "$app" | cut -f1), upload=${{ inputs.upload || false }}"
       - name: Start the game in an iPhone simulator
         # Proves that the shell loads the game. The simulator draws on the Mac: it says nothing about iPhone speed.
