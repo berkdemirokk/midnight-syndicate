@@ -60,7 +60,7 @@ const skin = (w: number, len: number, roof: number, flash: { value: THREE.Vector
 export class PoliceView {
   private meshes: THREE.InstancedMesh[] = []; private dead = false; private t = 0; private roof = 1.3; private half = 2.3; private wide = 0.95;
   private readonly flash = { value: new THREE.Vector2() };
-  private readonly glow = new Glows(MOST * 11);
+  private readonly glow = new Glows(MOST * 11 + 2);
   /** made at once, so the race's shaders are built knowing about it */
   private readonly lamp = new THREE.PointLight(0x2050ff, 0, 24, 1.6);
   private readonly m = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly p = new THREE.Vector3(); private readonly one = new THREE.Vector3(1, 1, 1); private readonly up = new THREE.Vector3(0, 1, 0);
@@ -103,10 +103,10 @@ export class PoliceView {
       // the two sides of the bar alternate from car to car
       const R = i % 2 ? b : r, B = i % 2 ? r : b, cr = R * 1.0 + B * 0.02, cg = R * 0.02 + B * 0.1, cb = R * 0.02 + B * 1.0;
       if (!lens) this.glow.shade(c.x, c.z, this.wide * 2.5, this.half * 2.3, c.h + Math.PI);
-      this.glow.put(c.x, 0.06, c.z, 13, 13, cr * 0.26, cg * 0.26, cb * 0.26);
+      this.glow.put(c.x, 0.06, c.z, 17, 17, cr * 0.42, cg * 0.42, cb * 0.42);
       for (const side of [-1, 1]) {
         if (side < 0 && placeAt(c.s, t.length, sea).left < 0.5) continue; // open water has no wall to catch it
-        const w = t.at(c.s, side * WALL, this.spot); this.q.setFromAxisAngle(this.up, w.h + Math.PI / 2); this.glow.put(w.x, 3.2, w.z, 17, 8, cr * 0.28, cg * 0.28, cb * 0.28, this.q);
+        const w = t.at(c.s, side * WALL, this.spot); this.q.setFromAxisAngle(this.up, w.h + Math.PI / 2); this.glow.put(w.x, 3.6, w.z, 21, 10, cr * 0.4, cg * 0.4, cb * 0.4, this.q);
       }
       if (!lens) this.glow.put(c.x, this.roof + 0.2, c.z, 2.6, 1.3, cr * 0.3, cg * 0.3, cb * 0.3, cam.quaternion);
       // its own lamps, seen from the end they face
@@ -114,10 +114,13 @@ export class PoliceView {
         const fx = Math.sin(c.h + Math.PI), fz = Math.cos(c.h + Math.PI), ahead = (c.x - cam.position.x) * fx + (c.z - cam.position.z) * fz < 0, at = ahead ? this.half : -this.half;
         for (const side of [this.wide - 0.3, 0.3 - this.wide]) this.glow.put(c.x + fx * at + fz * side, 0.72, c.z + fz * at - fx * side, ahead ? 0.8 : 0.7, ahead ? 0.55 : 0.45, ahead ? 0.3 : 0.55, ahead ? 0.28 : 0.02, ahead ? 0.22 : 0.01, cam.quaternion);
       }
-      const far = Math.hypot(c.x - me.x, c.z - me.z); if (far < near) { near = far; this.lamp.position.set(c.x, 2.2, c.z); }
+      const far = Math.hypot(c.x - me.x, c.z - me.z); if (far < near) { near = far; this.lamp.position.set(c.x + (me.x - c.x) * 0.45, 2.1, c.z + (me.z - c.z) * 0.45); } // leant towards you, so it catches your paint
     });
     for (const mesh of this.meshes) { mesh.count = all.length; mesh.instanceMatrix.needsUpdate = true; }
-    this.lamp.color.setRGB(r + 0.02, 0.05, b + 0.02); this.lamp.intensity = near < 60 ? 28 : 0; this.glow.done();
+    this.lamp.color.setRGB(r + 0.02, 0.05, b + 0.02); this.lamp.intensity = near < 60 ? 40 : 0;
+    // their colour washing over you and the road you are on, once they are close
+    const wash = Math.max(0, 1 - near / 30) * 0.3; if (wash > 0) { this.glow.put(me.x, 0.07, me.z, 9, 9, r * wash, (r + b) * wash * 0.06, b * wash); this.glow.put(me.x, 0.9, me.z, 3.4, 1.6, r * wash * 0.45, 0, b * wash * 0.45, cam.quaternion); }
+    this.glow.done();
   }
   dispose(): void {
     this.dead = true; this.parent.remove(this.lamp); for (const i of [...this.meshes, this.glow.mesh]) { this.parent.remove(i); i.geometry.dispose(); const mt = i.material as THREE.Material; (mt.userData.text as THREE.Texture | undefined)?.dispose(); mt.dispose(); i.dispose(); }

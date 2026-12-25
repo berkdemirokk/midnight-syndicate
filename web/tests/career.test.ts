@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, settleDaily, award, ACHIEVEMENTS, type Save } from '../src/career';
+import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, eased, settleDaily, award, ACHIEVEMENTS, type Save } from '../src/career';
 import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 
@@ -89,4 +89,8 @@ test('achievements are earned once and kept, and a save without them loads', () 
   assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 15);
   assert.deepEqual(readSave(JSON.stringify(s)).ach, s.ach); assert.deepEqual(readSave('{"v":1,"ach":["win","nope",3]}').ach, ['win']);
   const old = JSON.parse(JSON.stringify(newSave())); delete old.ach; assert.deepEqual(readSave(JSON.stringify(old)), newSave());
+});
+test('a boss eases only after a second loss, and no further than six steps', () => {
+  const e = EVENTS.find(x => x.mode === 'duel')!; assert.equal(eased(e, 1), e); assert.ok(eased(e, 2).skills[0] < e.skills[0]);
+  assert.deepEqual(eased(e, 99), eased(e, 7)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 6 * 0.035) < 1e-9); assert.equal(eased(EVENTS[0], 99), EVENTS[0]);
 });

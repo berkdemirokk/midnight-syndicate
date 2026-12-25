@@ -8,8 +8,8 @@ export class Voices {
   constructor(readonly c: BaseAudioContext) {}
   /** Counted from the audio clock, not from 'ended' events, which can arrive late. */
   get live(): number { const t = this.c.currentTime; this.ends = this.ends.filter(e => e > t); return this.held + this.ends.length; }
-  /** One voice is kept for the music and three more for the player's loops; shots, rivals and the town give way first. */
-  private take(extra: boolean): boolean { const n = this.live; if (n >= MAX - (extra ? 4 : 1)) { this.refused[extra ? 1 : 0]++; return false; } this.most = Math.max(this.most, n + 1); return true; }
+  /** Four voices are kept for the music (two layers, four in a cross-fade) and three more for the player's loops; shots, rivals and the town give way first. */
+  private take(extra: boolean): boolean { const n = this.live; if (n >= MAX - (extra ? 7 : 4)) { this.refused[extra ? 1 : 0]++; return false; } this.most = Math.max(this.most, n + 1); return true; }
   shot(b: AudioBuffer, to: AudioNode, gain: number, rate = 1, pan = 0, when = 0): void {
     if (gain <= 0.001 || !this.take(true)) return;
     const s = this.c.createBufferSource(), g = this.c.createGain(), nodes: AudioNode[] = [s, g], at = Math.max(when, this.c.currentTime); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g);

@@ -9,9 +9,10 @@ import { FLEET, READY } from './car/fleet';
 import { $, Q, fit, fx, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
-import { STEPS, feel, governor, pacer, warm } from './native';
+import { STEPS, feel, governor, haptic, pacer, warm } from './native';
 import { hud, resetHud } from './race/hud';
 import type { PlaceId, Time } from './race/place';
+import { Drama } from './race/drama';
 import { Drifter, FIELD, readGhost } from './race/modes';
 import { Race, Rival } from './race/sim';
 import { RaceView, type Entrant } from './race/view';
@@ -37,7 +38,7 @@ const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   const car = e ? e.car ?? ui.save.car : garage.car, paint = e ? ui.save.cars[car]?.paint ?? FLEET[car].paint : garage.paint, cars = READY(), mine = FLEET[car], who: Entrant[] = [...RIVAL_PAINT.slice(0, e ? FIELD[e.mode] : 3).map((paint, i) => ({ id: cars[(cars.indexOf(mine) + 1 + i) % cars.length].id, paint })), { id: car, paint, look: e ? ui.save.cars[car]?.look : garage.look }];
   const place = e?.place ?? PLACE, time = e?.time ?? TIME, rain = e ? !!e.rain : q.has('rain');
   if (net) who.splice(0, who.length, ...net.grid().map(g => ({ id: g.car, paint: g.paint, look: g.look })));
-  sound.cars(who.map(e => e.id)); race = new Race(net ? Array(4).fill({ ...ONLINE_SPEC, wet: rain }) : e ? eventSpecs(e, spec(ui.save), who.map(w => w.id)) : Array(4).fill({ ...mine.spec, wet: rain }), net ? net.setup!.seed : test ? 1 : 1 + Math.floor(Math.random() * 1e6), e?.skills, e?.laps, place, e ? { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e, ui.save.miss[e.id]), names: net ? net.grid().slice(0, 3).map(g => g.name) : rivalNames(e), ghost: e.mode === 'time' ? readGhost(store, e.id) : undefined } : {}); auto = race.mode === 'drift' ? new Drifter(race.player, 0.9) : new Rival(race.player, 0.98, 3.2); if (view && (view.time !== time || view.rain !== rain || view.world.track.place !== place)) { view.dispose(); view = undefined; } view ??= new RaceView(race, time, rain); await view.enter(race, who); acc = 0; resetHud(); net?.attach(race);
+  sound.cars(who.map(e => e.id)); race = new Race(net ? Array(4).fill({ ...ONLINE_SPEC, wet: rain }) : e ? eventSpecs(e, spec(ui.save), who.map(w => w.id)) : Array(4).fill({ ...mine.spec, wet: rain }), net ? net.setup!.seed : test ? 1 : 1 + Math.floor(Math.random() * 1e6), e?.skills, e?.laps, place, e ? { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e, ui.save.miss[e.id]), names: net ? net.grid().slice(0, 3).map(g => g.name) : rivalNames(e), ghost: e.mode === 'time' ? readGhost(store, e.id) : undefined } : {}); auto = race.mode === 'drift' ? new Drifter(race.player, 0.9) : new Rival(race.player, 0.98, 3.2); if (view && (view.time !== time || view.rain !== rain || view.world.track.place !== place)) { view.dispose(); view = undefined; } view ??= new RaceView(race, time, rain); await view.enter(race, who); acc = 0; drama = new Drama(); resetHud(); net?.attach(race);
   if (test && !net) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.phase === 'finish' && race.clock > race.endAt + 1.5);) step(1 / 120, auto.drive(race.track, race.live, race.player, race.clock));
   view.settle(race); shot = 0; document.body.classList.remove('moment'); applied = -1; quality();
   // one picture behind the loading text uploads what the first frame would otherwise stall on
@@ -64,7 +65,9 @@ const quality = (dt = 0): void => {
   if (level !== applied && view) { applied = level; view.lower(s.rate, s.mirror); }
 };
 // The finish shot: seconds into it, and a tap that began inside it ends it (a thumb still resting on a button from the race does not)
-let shot = 0, armed = false, skip = false; const SHOT = 2.5;
+let shot = 0, armed = false, skip = false, drama = new Drama(); const SHOT = 2.5;
+// Slow motion for the big moments: never online (the others do not wait), never with reduced motion
+const big = (R: Race, wall: number): number => { if (net || view!.calm || shot) return 1; const k = drama.step(R, wall); if (drama.began) { view!.kick(); haptic('hit', 1); } return k; };
 addEventListener('pointerdown', () => { armed = !!shot; }, true); addEventListener('pointerup', () => { skip ||= armed && !!shot; }, true); addEventListener('keydown', () => { skip ||= !!shot; });
 const slowMotion = (dt: number, wall: number): number => {
   if (!shot) return dt; shot += wall; // the shot lasts by the clock on the wall, the race inside it goes slowly
@@ -72,7 +75,7 @@ const slowMotion = (dt: number, wall: number): number => {
   view!.moment = shot; return dt * (0.3 + 0.7 * Math.max(0, (shot - SHOT + 0.5) / 0.5)); // eases back to full speed at the end
 };
 const raceFrame = (real: number, wall: number): void => {
-  const R = race!, me = R.player, was = R.phase, dt = slowMotion(real, wall); acc = Math.min(acc + dt, 0.1); const inp = test ? auto!.drive(R.track, R.live, me, R.clock) : read(); if (test && q.has('boost')) inp.nitro = true;
+  const R = race!, me = R.player, was = R.phase, dt = slowMotion(real, wall) * big(R, wall); acc = Math.min(acc + dt, 0.1); const inp = test ? auto!.drive(R.track, R.live, me, R.clock) : read(); if (test && q.has('boost')) inp.nitro = true;
   net?.tick(); const waiting = !!net && !net.running; const late = net?.lag(); if (late !== undefined && !Number.isNaN(late)) acc = Math.max(0, Math.min(0.5, late)); if (waiting) { acc = 0; note(T.waiting, 0.2); } else if (noteUntil && performance.now() > noteUntil) { noteUntil = 0; $('#net-note').hidden = true; }
   const hit0 = me.hit; while (acc >= 1 / 120) { step(1 / 120, inp); acc -= 1 / 120; } if (me.hit > hit0 + 0.12) { sound.shot('impact_light', Math.min(1, me.hit + 0.2)); }
   feel(R); if (was === 'race' && R.phase === 'finish' && !view!.calm && !net) { shot = 0.001; armed = skip = false; document.body.classList.add('moment'); }

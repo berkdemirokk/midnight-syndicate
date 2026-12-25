@@ -101,7 +101,7 @@ export class Screens {
   }
   private keepLook(): void {
     const t = this.tried; if (!t || buyLook(this.save, t.key, t.value, this.garage.car)) return;
-    this.tried = undefined; this.commit(); this.garage.setLook(this.save.cars[this.garage.car]!.look); this.sound.shot('countdown_go', 0.5); this.panel();
+    this.tried = undefined; this.commit(); this.garage.setLook(this.save.cars[this.garage.car]!.look); this.sound.ui('buy'); this.panel();
   }
   /** Back to what the car wore on the way in. What was bought stays bought. */
   private undo(): void {
@@ -199,12 +199,12 @@ export class Screens {
   }
   private upgrade(): void {
     if (buyPart(this.save, this.part, this.garage.car)) return; // the note already says why
-    this.commit(); this.sound.shot('countdown_go', 0.5); this.panel();
+    this.commit(); this.sound.ui('upgrade'); this.panel();
   }
   private async buy(): Promise<void> {
     const id = this.garage.car, price = PRICE[id]; if (this.save.cars[id] || price > this.save.money) return;
     if (!(await this.ask(T.ask(FLEET[id].name, lira(price)), T.left(lira(this.save.money - price)), T.yes)) || buyCar(this.save, id)) return;
-    this.commit(); this.panel(); this.garage.swingIn(); this.sound.shot('countdown_go', 0.9);
+    this.commit(); this.panel(); this.garage.swingIn(); this.sound.ui('unlock');
     put('#u-name', FLEET[id].name); $('#unlock').hidden = false; this.unlockTimer = window.setTimeout(() => this.closeUnlock(), 4000);
   }
   private closeUnlock(): void { clearTimeout(this.unlockTimer); $('#unlock').hidden = true; }
@@ -268,6 +268,9 @@ export class Screens {
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e;
     const k = race.skills, lapAtLine = !!time && !k.rubbed, got = award(s, { place, mode: e.mode, wallHits, cleanLap: k.cleanLap || lapAtLine, near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score, peak: race.police?.peak ?? 1 });
     this.commit();
+    if (out.record) this.sound.ui('best', 2.4); for (let i = 0; i < out.newStars; i++) this.sound.ui('star', 3.2 + i * 0.35); // after the win or loss has sounded
+    if (got.length) this.sound.ui('achievement', 4.4);
+    if (EVENTS[20] && !open.includes(EVENTS[20]) && isOpen(s, EVENTS[20])) this.sound.ui('unlock', 5.4); // the second season opens
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
     const news = [

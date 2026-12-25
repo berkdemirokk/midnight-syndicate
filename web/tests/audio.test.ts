@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BANDS, ENGINES, HITS, SR, bandRpm, engineLoop, hitSound, noiseLoop, peak, rms, type Engine } from '../src/audio/synth';
-import { bandsAt, hear, rpmFor } from '../src/audio/model';
+import { bandsAt, hear, heatFor, rpmFor, trackFor } from '../src/audio/model';
+import { CUES, cueSound, type CueName } from '../src/audio/cues';
+import { TUNES, tuneLoop } from '../src/audio/music';
+import { Maker } from '../src/audio/maker';
 import { CARTS, CITY, LOOPED, SEA_TO, citySound, ferryAt, placeAt } from '../src/audio/city';
 import { reflectionDelay, streetImpulse } from '../src/audio/space';
 import { FLEET } from '../src/car/fleet';
@@ -64,4 +67,21 @@ test('the echo follows the place: one wall on the coast, two in the shop street,
 test('city sources stand where the world draws them', () => {
   assert.equal(CARTS.length, 8); assert.deepEqual(CARTS[0], [52, -10.4]); assert.deepEqual(ferryAt(0, 0), { x: -120, z: 40 });
   const far = ferryAt(1, Math.PI / 2 / 0.03); assert.ok(Math.abs(Math.hypot(far.x + 260, far.z + 240) - 210) < 1e-6);
+});
+test('music: the road picks its tune, the pace and the last lap push it, loops have no seam', () => {
+  const r = (over: object) => trackFor({ phase: 'race', clock: 10, endAt: 0, player: { spec: {} }, ...over });
+  assert.deepEqual([r({}), r({ player: { spec: { wet: true } } }), r({ police: {} }), r({ phase: 'finish', clock: 9, endAt: 2 })], ['raceway', 'rain', 'chase', 'menu']);
+  assert.ok(heatFor(10, false, false, false) < heatFor(60, false, false, false) && heatFor(60, false, false, false) < heatFor(60, true, false, false) && heatFor(60, false, true, false) === 1);
+  for (const t of TUNES) { const x = tuneLoop(t, 0); assert.ok(seam(x) <= 1, `${t} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, t); }
+});
+test('cues: silent at both ends, interface ones short and quieter than the moments', () => {
+  for (const k of Object.keys(CUES) as CueName[]) { const x = cueSound(k); assert.ok(x[0] === 0 && x[x.length - 1] === 0, k); }
+  for (const k of ['tap', 'back', 'seg', 'car', 'no'] as const) assert.ok(cueSound(k).length < 0.3 * SR && peak(cueSound(k)) < 0.25, k);
+  assert.ok(peak(cueSound('win')) > 0.6 && peak(cueSound('loss')) > 0.5);
+});
+test('without a worker the sounds are still made, engines before the rest and music last', async () => {
+  const maker = new Maker(() => { throw new Error('no worker'); }), got: string[] = [], warn = console.warn; console.warn = () => {};
+  const want = (name: string, rank: number) => maker.want(['cue', 'tap'], rank).then(m => { assert.ok(m.data.length); got.push(name); });
+  await Promise.all([want('first', 1), want('music', 2), want('sfx', 1), want('engine', 0)]); console.warn = warn;
+  assert.deepEqual(got, ['first', 'engine', 'sfx', 'music']); // the first was already in hand
 });

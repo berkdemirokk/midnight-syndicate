@@ -65,7 +65,7 @@ const WHERE: PlaceId[][] = [
   ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
 ];
 /** s: sunset, n: night, r: night in the rain. Nobody races by day. */
-const WHEN = ['nnnrn', 'nsnrr', 'rnrnn', 'rnnsr'];
+const WHEN = ['nnnrn', 'nrnsr', 'rnrnn', 'rnnsr'];
 /** The first two are plain circuits to learn on; each chapter mixes at least three kinds and ends in a duel with its boss. */
 const MODES: Mode[][] = [
   ['circuit', 'circuit', 'time', 'drift', 'duel'], ['knockout', 'chase', 'drift', 'time', 'duel'],
@@ -87,7 +87,7 @@ const DUEL_EASE = 0.032;
 const BOSSES = ['Samyeli', 'Keşişleme', 'Kıble', 'Boran'];
 export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter % 4]] : ['Poyraz', 'Lodos', 'Karayel']);
 export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map((name, i) => {
-  const n = c * 5 + i, boss = i === 4, best = (n < 3 ? 0.86 : n < 5 ? 0.89 : 0.894 + n * 0.0025) + (boss ? 0.005 : 0), tail = 0.715 + n * 0.0012, win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
+  const n = c * 5 + i, boss = i === 4, best = (n < 3 ? 0.86 : n < 5 ? 0.89 : 0.891 + n * 0.0022) + (boss ? 0.005 : 0), tail = 0.715 + n * 0.0012, win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
   const mode = MODES[c][i];
   return { mode, traffic: n > 1 && mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? (c < 2 ? 2 : 3) : undefined, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: n ? LAPS_BY_MODE[mode] : 1, place: WHERE[c][i], time: WHEN[c][i] === 's' ? 'sunset' : 'night', rain: WHEN[c][i] === 'r', skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.05, tail], power: 1 + n * 0.0065,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: n, clean: 2 } satisfies RaceEvent;

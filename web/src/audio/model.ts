@@ -23,3 +23,9 @@ export const hear = (me: Body, o: Body): { dist: number; pan: number; doppler: n
   const mine = -Math.sin(me.h) * me.speed * ux - Math.cos(me.h) * me.speed * uz, away = -Math.sin(o.h) * o.speed * ux - Math.cos(o.h) * o.speed * uz;
   return { dist, pan: clamp(((dx * Math.cos(me.h) - dz * Math.sin(me.h)) / (dist + 4)) * 1.2, -1, 1), doppler: clamp((343 + mine) / (343 + away), 0.8, 1.25) };
 };
+
+/** Which music the road gets: the chase has its own, rain has its own, a dry night the streamed track; back to the menu's once the result has sounded. */
+export const trackFor = (r: { police?: unknown; phase: string; clock: number; endAt: number; player: { spec: { wet?: boolean | number } } }): 'menu' | 'rain' | 'chase' | 'raceway' =>
+  r.phase === 'finish' && r.clock > r.endAt + 4 ? 'menu' : r.police ? 'chase' : r.player.spec.wet ? 'rain' : 'raceway';
+/** How hard the music pushes, 0 to 1: pace, nitro, and the last lap. */
+export const heatFor = (speed: number, boosting: boolean, last: boolean, grid: boolean): number => (grid ? 0.15 : clamp(0.2 + 0.55 * ramp(speed, 8, 65) + (boosting ? 0.25 : 0) + (last ? 0.35 : 0)));
