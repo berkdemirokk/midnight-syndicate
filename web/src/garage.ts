@@ -19,6 +19,8 @@ export class Garage {
   /** Set by the screens: a card was tapped, and which car is now the one on show. */
   onpick: (id: CarId) => void = id => void this.select(id);
   look?: Look; private turnTo?: number;
+  /** The main menu's camera: low, slow, always moving. */
+  drama = false;
   constructor() { if (test) Object.assign(window, { __garage: this }); this.cards(); this.orbit(); addEventListener('resize', () => requestAnimationFrame(this.measure)); }
 
   // ---------- panel
@@ -85,14 +87,15 @@ export class Garage {
     if (this.pan || this.at) { this.at += (this.pan - this.at) * Math.min(1, dt * 7); if (Math.abs(this.pan - this.at) < 0.5) this.at = this.pan; cam.setViewOffset(innerWidth, innerHeight, this.at, 0, innerWidth, innerHeight); }
     this.idle += dt; if (!this.drag && Math.abs(this.vy) > 0.01) { this.swing(this.vy * dt); this.vy *= Math.exp(-dt * 3.2); }
     if (this.turnTo !== undefined) { const off = THREE.MathUtils.euclideanModulo(this.turnTo - this.table + Math.PI, Math.PI * 2) - Math.PI; this.table += off * Math.min(1, dt * 5); }
-    const t = (this.time += dt), yaw = this.yaw + Math.sin(t * 0.13) * 0.055, tall = innerHeight > innerWidth * 1.05, wide = innerWidth / innerHeight, high = this.high + Math.sin(t * 0.17) * 0.03;
+    const t = (this.time += dt), drama = this.drama, yaw = this.yaw + (drama ? Math.sin(t * 0.085) * 0.34 : Math.sin(t * 0.13) * 0.055), tall = innerHeight > innerWidth * 1.05, wide = innerWidth / innerHeight, high = drama ? 0.66 + Math.sin(t * 0.11) * 0.22 : this.high + Math.sin(t * 0.17) * 0.03;
+    if (drama && !this.drag) this.table += dt * 0.07;
     // The visible width stays the car's width on any screen shape; the hall's walls stop the camera
-    const fov = tall ? 44 : 34, want = tall ? 11.4 : Math.max(7.6, 8.35 * Math.min(1.35, 1.72 / wide) ** 0.9), d = Math.min(want, 9.4 / Math.max(0.01, Math.abs(Math.sin(yaw))), 13 / Math.cos(yaw)); this.arrive *= Math.exp(-dt * 3.4); this.hall.turn(this.table - this.arrive * 1.5 + Math.PI + TILT); // a new car swings in and settles
-    this.eye.set(Math.sin(yaw) * d, high, Math.cos(yaw) * d); cam.position.copy(this.eye); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } 
+    const fov = (tall ? 44 : 34) + (drama ? Math.sin(t * 0.07) * 2.5 - 2 : 0), want = tall ? 11.4 : Math.max(7.6, 8.35 * Math.min(1.35, 1.72 / wide) ** 0.9), d = Math.min(want, 9.4 / Math.max(0.01, Math.abs(Math.sin(yaw))), 13 / Math.cos(yaw)); this.arrive *= Math.exp(-dt * 3.4); this.hall.turn(this.table - this.arrive * 1.5 + Math.PI + TILT); // a new car swings in and settles
+    this.eye.set(Math.sin(yaw) * d, high, Math.cos(yaw) * d); cam.position.copy(this.eye); if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); } 
     // Upright screens: tilt so that the turntable's front edge always ends just above the car's name, whatever the notch and home bar take
     const edge = tall ? Math.atan((high + 0.07) / (d - 3.2)) - Math.atan((2 * Math.tan((fov * Math.PI) / 360) * (this.name - 22 - innerHeight / 2)) / innerHeight) : 0; cam.lookAt(tall ? -0.12 : -0.06, tall ? high - Math.tan(edge) * d : 0.74 - (high - 1) * 0.22, 0);
   }
   private time = 0; private arrive = 0; private name = 0; private pan = 0; private at = 0;
   /** Where the car's name begins, for the upright framing; unchanged while another screen hides it. */
-  readonly measure = (): void => { this.name = $('#g-maker').getBoundingClientRect().top || this.name; };
+  readonly measure = (): void => { this.name = $(this.drama ? '#m-list' : '#g-maker').getBoundingClientRect().top || this.name; };
 }
