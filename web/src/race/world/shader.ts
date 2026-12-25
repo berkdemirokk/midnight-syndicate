@@ -99,17 +99,18 @@ export const bridgeMaterial = (): THREE.ShaderMaterial => bridgeMat && bridgeHaz
   fragmentShader: `uniform float uT; varying vec3 wP,vN,vK; ${HAZE} ${sunGLSL()} ${HUE}
     float seam(float v,float p){ float d=abs(fract(v/p+.5)-.5)*p, f=max(fwidth(v),1e-3); return clamp((.2-d)/f+.5,0.,1.)*min(1.,.8/f); }
     void main(){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float y=wP.y, k=vK.x, u=vK.y, wide=vK.z;
-      vec2 rel=wP.xz-vec2(${f(-128)},${f(-285)}); vec2 along=vec2(${f(-Math.cos((37 * Math.PI) / 180))},${f(-Math.sin((37 * Math.PI) / 180))}); float x=dot(rel,along), ph=x/2600.+.2;
+      vec2 rel=wP.xz-vec2(${f(-128)},${f(-285)}); vec2 along=vec2(${f(-Math.cos((37 * Math.PI) / 180))},${f(-Math.sin((37 * Math.PI) / 180))}); float x=dot(rel,along), ph=x/1074.;
       float broad=abs(dot(N.xz,along)), edge=k<.5&&wide>0.?clamp((.45-min(u,wide-u))/max(fwidth(u),1e-3)+.5,0.,1.)*min(1.,.6/max(fwidth(u),1e-3)):0.;
       float plates=k<.5?max(seam(y,8.5),.6*seam(u-wide*.5,30.)):0.;
       ${hr.sun ? `vec3 A=k<.5?vec3(.42,.43,.45):k<1.5?vec3(.10,.105,.115):vec3(.27,.25,.22); A*=1.-.3*plates; vec3 c=A*(ambient(N)+SUNC*max(dot(N,SUND),0.));
       gl_FragColor=vec4(haze(c,wP),1.); }` : `vec3 col=hue(ph,uT), c=vec3(.006,.009,.020)*(.7+.6*max(N.y,0.));
-      if(k<.5){ // pools of light: from the foot, and upwards from the floods on each beam
-        float lit=.62*exp(-max(y-3.5,0.)/36.)+.055; for(int i=0;i<3;i++){ float b=i==0?58.:i==1?115.5:161.5, h=y-b; lit+=step(0.,h)*.34*exp(-h/11.)*smoothstep(0.,2.,h); }
-        lit+=.20*exp(-abs(y-53.5)/5.)+.18*exp(-abs(y-112.7)/3.5)+.24*exp(-abs(y-157.7)/5.);
-        float face=N.y<-.5?.7:N.y>.5?.06:.14+.86*broad*broad*broad;
-        c+=(col*.82+vec3(.05,.035,.06)*exp(-max(y-3.5,0.)/20.))*lit*face*(1.-.45*plates)*(.9+.2*texture2D(nz,vec2(u*.05+wP.x*.003,y*.013)).g); c+=col*edge*lit*.35; }
-      else if(k<1.5){ c+=col*(N.y<-.3?.008+.014*smoothstep(.5,0.,abs(fract(x/17.9)-.5)):.055*(1.-max(N.y,0.))); c*=1.-.25*seam(x,21.5); }
-      else c+=(vec3(.085,.062,.048)*exp(-max(y,0.)/9.)+col*.07*exp(-max(y,0.)/22.))*(.5+.5*broad)*(.75+.5*texture2D(nz,vec2(wP.x+wP.z,y)*.02).g);
+      if(k<.5){ // cones of flood light standing on the foot and on each cross beam: pale at the lamp, spreading and sinking into the deep colour
+        float m=u/max(wide,.1), lit=.11, hot=0.; for(int i=0;i<4;i++){ float b=i==0?3.5:i==1?58.:i==2?115.5:161.5, h=y-b; if(h<0.) continue;
+          float w=.13+h*.016, a=(m-.27)/w, z=(m-.73)/w, cone=min(1.,exp(-a*a)+exp(-z*z)), fade=exp(-h/(i==0?34.:17.)); lit+=(.25+.95*cone)*fade*(i==0?1.:.8); hot+=cone*exp(-h/8.); }
+        lit+=.25*exp(-abs(y-53.5)/5.)+.22*exp(-abs(y-112.7)/3.5)+.3*exp(-abs(y-157.7)/5.);
+        float face=N.y<-.5?.75:N.y>.5?.06:.08+.92*broad*broad*broad;
+        c+=(mix(vec3(.34,.001,.012),vec3(1.,.045,.015),clamp(lit*.8+hot*.4,0.,1.))*(col.r*min(lit,1.1)+.05))*face*(1.-.6*plates)*(.9+.2*texture2D(nz,vec2(u*.05+wP.x*.003,y*.013)).g); c+=col*edge*lit*.35; }
+      else if(k<1.5){ c+=col*(N.y<-.3?.011+.019*smoothstep(.5,0.,abs(fract(x/17.9)-.5)):.075*(1.-max(N.y,0.))); c*=1.-.25*seam(x,21.5); }
+      else c+=(vec3(.085,.062,.048)*exp(-max(y,0.)/9.)+col*(.16*exp(-max(y,0.)/26.)+.035))*(.5+.5*broad)*(.75+.5*texture2D(nz,vec2(wP.x+wP.z,y)*.02).g);
       float d=distance(cameraPosition,wP); gl_FragColor=vec4(mix(c,dusk(-V)*.8+vec3(.015,.018,.032),hazeOf(d)*${hr.rain ? '.5' : '.34'}),1.); }`}`,
 })));
