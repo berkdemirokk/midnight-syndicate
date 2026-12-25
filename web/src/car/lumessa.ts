@@ -178,6 +178,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 
 function extras({ put, plate, tube, blob, proj, mid, q }: Kit): void {
   const hero = q === 'hero';
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.6, proj.find('front', 0, 0.6, p => p[0] > 3.9).p[0] + 0.014 - mid); put('plate', pl, false);
   // Splitter follows the plan shape of the nose
   put('trim', plate([[0.03, 0], [0.042, 0.3], [0.085, 0.55], [0.18, 0.76], [0.3, 0.88], [0.4, 0.93], [0.47, 0.935], [0.5, 0.9], [0.5, 0]], 'top', 0.108, 0.016, 0.004));
   // Wheel housings: only the part above the floor

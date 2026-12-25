@@ -250,6 +250,7 @@ function extras(k: Kit): void {
   const ring = new THREE.TorusGeometry(0.0595, 0.0065, fine ? 10 : 6, seg); ring.translate(ez, ey, 4.712 - k.mid); put('chrome', ring);
   put('gloss', T(0.0655, 4.58, 4.712)); put('trim', T(0.054, 4.5, 4.712));
   const back = new THREE.CircleGeometry(0.056, seg); back.translate(ez, ey, 4.56 - k.mid); put('trim', back);
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, ey - 0.15, 4.72 - k.mid); put('plate', pl, false);
   // Lamp cells
   for (const [x, y, r] of [[52.4, 371.6, 0.011], [54.4, 378.8, 0.019], [54.4, 394.8, 0.02], [54.4, 404, 0.02]]) {
     const c = F(x, y), l = proj.find('front', c[0], c[1], p => p[0] < 1), sq = Array.from({ length: 16 }, (_, i): P2 => { const t = (i / 16) * Math.PI * 2, f = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 0.55); return [f(Math.cos(t)), f(Math.sin(t))]; });
