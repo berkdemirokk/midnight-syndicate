@@ -10,7 +10,9 @@ import { Bag, Layout, SEA_TO, canvas } from './world/kit';
 import { Life, type Spot, type Wisp } from './world/life';
 import { FERRY, landmarks } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
-import { dressMaterial, glowMaterial, inMirror, time } from './world/shader';
+import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/shader';
+import { bakeShadow, hr } from './world/hour';
+import type { Time } from './place';
 import { farShore, sky } from './world/sky';
 import { traffic, type Parked } from './world/traffic';
 
@@ -34,16 +36,20 @@ export class World {
   /** Resolves when bridge, mosque and ferries are in. */
   readonly ready: Promise<void>;
   private readonly items: Item[] = []; private readonly lights: Glow[] = []; private readonly life: Life; private readonly nearAt: THREE.Mesh[] = [];
-  constructor(readonly track: Track) {
+  constructor(readonly track: Track, hour: Time = 'night') {
+    setHour(hour); // before anything is built: shaders and baked vertices read it
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
     const free = (o: THREE.Mesh, mirror: boolean): void => { this.group.add(o); if (!mirror) this.wet.push(o); };
     free(sky(), true); for (const h of farShore()) free(h, true); for (const m of ground(lay, this.reflect)) free(m, false);
-    free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: 0x0a0a0d, side: THREE.DoubleSide })), false);
+    free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
     const mat = dressMaterial(dressAtlas()), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
     const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); fronts[c].house(h); shell(body[c], h); }
     const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps, cars);
+    // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
+    const leaves: number[] = []; for (const { near: b } of pairs) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
+    bakeShadow(houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: 3.5, deep: 10.8, high: Fronts.height(h) + 1.1 })), leaves);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([landmarks(lay, this.lights), traffic()]).then(([l, park]) => {
       for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
