@@ -20,7 +20,7 @@ export const plan = (lay: Layout): House[] => {
   let shato = lay.place.shato;
   for (const side of [1, -1] as const) for (let s = 0, k = side > 0 ? 0 : 3; s < t.length - 4; k++) {
     const lot = lay.lot(s + 3.5, side);
-    if ((side < 0 && s + 3.5 < lay.sea + 8) || (side < 0 && lay.sea && !lay.houses(s, -1)) || (lot && lot.what !== 'square')) { s += 4; continue; }
+    if ((side < 0 && lay.sea && !lay.houses(s, -1)) || (lot && lot.what !== 'square')) { s += 4; continue; }
     const off = side * (H + lay.walk + (lot?.set ?? 0)), extra = r(), tall = (0.9 + r() * 0.22) * mix.tall, seed = r(), kind = mix.kinds[(k * 3 + Math.floor(r() * 2)) % mix.kinds.length];
     const block = seed < mix.block && !lot, width = block ? 13 : W, a = t.at(s, off); let e = s + 3, c = t.at(e, off); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + 9) { e += 0.1; c = t.at(e, off); }
     const mid = (s + e) / 2, back = t.at(mid, off + side * 9);
