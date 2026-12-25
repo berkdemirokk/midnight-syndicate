@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, MAX_LEVEL, PARTS, PRICE, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, type Save } from '../src/career';
+import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, eased, settleDaily, award, ACHIEVEMENTS, type Save } from '../src/career';
 import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 
@@ -21,14 +21,18 @@ test('tuning is what makes the late races winnable', () => {
   const s = newSave(); s.money = 1e9; assert.equal(buyCar(s, 'furore'), null); for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) assert.equal(buyPart(s, p), null);
   assert.ok(wins(s, 19, 0.96) >= 3); assert.equal(buyPart(s, 'engine'), 'full');
 });
-test('playing through once pays for a car and its tuning, without repeats', () => {
-  const s = newSave(); let bought = 0, stuck = 0;
-  for (const e of EVENTS) {
-    if (!isOpen(s, e)) stuck++; settle(s, e, 1, 90, 1);
-    for (const c of ['kagero', 'falke'] as CarId[]) if (!s.cars[c] && buyCar(s, c) === null) bought++;
-    for (const p of PARTS) buyPart(s, p);
-  }
-  assert.equal(stuck, 0); assert.ok(bought >= 1, `cars bought ${bought}`); assert.ok(rating(spec(s)) > rating(FLEET.kagero.spec)); assert.ok(s.money < PRICE.vantaro);
+test('one pass of both seasons pays for three cars, fully tuned, and not for the whole lot', () => {
+  const s = newSave(); let stuck = 0;
+  for (const e of EVENTS) { if (!isOpen(s, e)) stuck++; settle(s, e, 1, 90, 1); }
+  assert.equal(stuck, 0); const full = (c: CarId): void => { for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) assert.equal(buyPart(s, p, c), null, `${c} ${p} ${i}`); };
+  full('funke'); for (const c of ['falke', 'furore'] as CarId[]) { assert.equal(buyCar(s, c), null, c); full(c); }
+  assert.ok(s.money < 1_600_000, `left ${s.money}`);
+});
+test('the night league opens with the finale, counts its own stars, and a class limit holds everyone', () => {
+  const s = newSave(), league = EVENTS.slice(20); assert.equal(league.length, 20); assert.ok(league.every(e => e.time === 'night'));
+  for (const e of EVENTS.slice(0, 19)) settle(s, e, 1, 90, 0); assert.equal(isOpen(s, league[0]), false); settle(s, EVENTS[19], 1, 90, 0); assert.ok(isOpen(s, league[0]));
+  assert.equal(starCount(s, 1), 0); assert.equal(lockReason(s, league[3])!.stars, 3);
+  const e = league.find(x => x.cap)!; for (const car of eventSpecs(e, FLEET.vantaro.spec, RIVALS)) assert.ok(rating(car) <= e.cap! + 1, `${rating(car)}`);
 });
 test('second places alone never lock the career', () => {
   const s = newSave(); let open = 0; for (const e of EVENTS) if (isOpen(s, e)) { open++; settle(s, e, 2, 99, 5); }
@@ -74,4 +78,19 @@ test('every part moves at least one figure the garage shows', () => {
 test('difficulty rises along the career and falls with a better car', () => {
   const s = newSave('kagero'); assert.equal(difficulty(s, EVENTS[0]), 0); assert.equal(difficulty(s, EVENTS[19]), 3);
   s.money = 1e9; buyCar(s, 'furore'); for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) buyPart(s, p); assert.ok(difficulty(s, EVENTS[19]) < 3);
+});
+
+test('the daily streak pays more up to the seventh day', () => {
+  const s = newSave(), pay = [1, 2, 3, 4, 5, 6, 7, 8].map(d => settleDaily(s, `2027-03-0${d}`, 1).money);
+  assert.deepEqual(pay, [12000, 15000, 18000, 21000, 24000, 27000, 30000, 30000]);
+});
+test('achievements are earned once and kept, and a save without them loads', () => {
+  const s = newSave(), feat = { place: 1, mode: 'circuit' as const, wallHits: 0, cleanLap: true, near: 10, wreck: 0, launch: false, score: 0, peak: 1 };
+  assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 15);
+  assert.deepEqual(readSave(JSON.stringify(s)).ach, s.ach); assert.deepEqual(readSave('{"v":1,"ach":["win","nope",3]}').ach, ['win']);
+  const old = JSON.parse(JSON.stringify(newSave())); delete old.ach; assert.deepEqual(readSave(JSON.stringify(old)), newSave());
+});
+test('a boss eases only after a second loss, and no further than six steps', () => {
+  const e = EVENTS.find(x => x.mode === 'duel')!; assert.equal(eased(e, 1), e); assert.ok(eased(e, 2).skills[0] < e.skills[0]);
+  assert.deepEqual(eased(e, 99), eased(e, 7)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 6 * 0.035) < 1e-9); assert.equal(eased(EVENTS[0], 99), EVENTS[0]);
 });

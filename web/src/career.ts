@@ -42,13 +42,22 @@ export interface RaceEvent {
   skills: [number, number, number]; power: number;
   purse: [number, number, number, number]; stars: number; // stars: needed to enter
   clean: number; // most wall hits for the clean star
+  /** class limit: no car in the race, yours included, drives above this power */ cap?: number;
 }
-export const CHAPTERS: Text[] = [{ tr: 'Sahil Yolu', en: 'Coast Road' }, { tr: 'Çarşı Geceleri', en: 'Market Nights' }, { tr: 'Köprü Altı', en: 'Under the Bridge' }, { tr: 'Boğaz Efsaneleri', en: 'Legends of the Strait' }];
+export const CHAPTERS: Text[] = [{ tr: 'Sahil Yolu', en: 'Coast Road' }, { tr: 'Çarşı Geceleri', en: 'Market Nights' }, { tr: 'Köprü Altı', en: 'Under the Bridge' }, { tr: 'Boğaz Efsaneleri', en: 'Legends of the Strait' },
+  { tr: 'Yağmurlu Sahil', en: 'Rain Coast' }, { tr: 'Arka Sokaklar', en: 'Back Streets' }, { tr: 'Tepe Yolları', en: 'Hill Roads' }, { tr: 'Büyük Final', en: 'Grand Final' }];
+/** Two seasons of four chapters on the same roads; the second opens after the first one's finale. */
+export const SEASONS: Text[] = [{ tr: 'Kariyer', en: 'Career' }, { tr: 'Gece Ligi', en: 'Night League' }];
+export const seasonOf = (e: RaceEvent): number => (e.chapter < 4 ? 0 : 1);
 const NAMES: Text[][] = [
   [{ tr: 'İlk Işık', en: 'First Light' }, { tr: 'Çay Molası', en: 'Tea Break' }, { tr: 'Vapur Saati', en: 'Ferry Time' }, { tr: 'Rıhtım', en: 'The Quay' }, { tr: 'Sahilin Hızlısı', en: 'Fastest on the Coast' }],
   [{ tr: 'Kepenkler İnerken', en: 'Shutters Down' }, { tr: 'Islak Taş', en: 'Wet Stone' }, { tr: 'Fener', en: 'The Lantern' }, { tr: 'Dar Geçit', en: 'Narrow Way' }, { tr: 'Çarşının Ustası', en: 'Master of the Market' }],
   [{ tr: 'Kırmızı Halat', en: 'Red Cable' }, { tr: 'Lodos', en: 'South Wind' }, { tr: 'İki Yaka', en: 'Two Shores' }, { tr: 'Gece Vardiyası', en: 'Night Shift' }, { tr: 'Köprünün Sahibi', en: 'Owner of the Bridge' }],
   [{ tr: 'Son Vapur', en: 'Last Ferry' }, { tr: 'Yakamoz', en: 'Sea Sparkle' }, { tr: 'Yedi Tepe', en: 'Seven Hills' }, { tr: 'Şafak', en: 'Dawn' }, { tr: 'Boğazın Efsanesi', en: 'Legend of the Strait' }],
+  [{ tr: 'Fırtına Öncesi', en: 'Before the Storm' }, { tr: 'Boş Rıhtım', en: 'Empty Quay' }, { tr: 'Gümrük Kapısı', en: 'Customs Gate' }, { tr: 'Uzun Gece', en: 'The Long Night' }, { tr: 'Samyeli Rövanşı', en: 'Samyeli Rematch' }],
+  [{ tr: 'Mavi Işıklar', en: 'Blue Lights' }, { tr: 'Tramvay Yolu', en: 'Tram Line' }, { tr: 'Pera Sağanağı', en: 'Pera Downpour' }, { tr: 'Son Tramvay', en: 'Last Tram' }, { tr: 'Keşişleme Rövanşı', en: 'Keşişleme Rematch' }],
+  [{ tr: 'Islak Vitrinler', en: 'Wet Windows' }, { tr: 'Dört Tur', en: 'Four Laps' }, { tr: 'Sirenler', en: 'Sirens' }, { tr: 'Ayaz', en: 'Hard Frost' }, { tr: 'Kıble Rövanşı', en: 'Kıble Rematch' }],
+  [{ tr: 'Büyük Eleme', en: 'The Great Cull' }, { tr: 'Saat Kulesi', en: 'Clock Tower' }, { tr: 'Kırmızı Alarm', en: 'Red Alert' }, { tr: 'Beş Tur', en: 'Five Laps' }, { tr: 'Gecenin Efendisi', en: 'Master of the Night' }],
 ];
 /** Where each chapter's five races are run. */
 const WHERE: PlaceId[][] = [
@@ -56,24 +65,39 @@ const WHERE: PlaceId[][] = [
   ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
 ];
 /** s: sunset, n: night, r: night in the rain. Nobody races by day. */
-const WHEN = ['snnrn', 'nrnsr', 'snrns', 'rnssr'];
+const WHEN = ['nnnrn', 'nrnsr', 'rnrnn', 'rnnsr'];
 /** The first two are plain circuits to learn on; each chapter mixes at least three kinds and ends in a duel with its boss. */
 const MODES: Mode[][] = [
   ['circuit', 'circuit', 'time', 'drift', 'duel'], ['knockout', 'chase', 'drift', 'time', 'duel'],
   ['time', 'knockout', 'circuit', 'drift', 'duel'], ['drift', 'knockout', 'time', 'chase', 'duel'],
 ];
 export const LAPS_BY_MODE: Record<Mode, number> = { circuit: 2, knockout: 3, duel: 3, time: 2, drift: 2, chase: 99 };
+/** Time and drift are one car against three targets: a star for each, and the third also asks for few wall hits. */
+export const isSolo = (m: Mode): boolean => m === 'time' || m === 'drift';
+/** The league's twenty: kind, laps, road, night or rain, and a class limit on some. */
+const LEAGUE: [Mode, number, PlaceId, 'n' | 'r', number?][] = [
+  ['circuit', 3, 'coast', 'r'], ['knockout', 3, 'beyoglu', 'n'], ['time', 3, 'coast', 'r', 600], ['circuit', 4, 'nisantasi', 'n'], ['duel', 4, 'coast', 'r'],
+  ['chase', 99, 'beyoglu', 'r'], ['drift', 3, 'nisantasi', 'n'], ['circuit', 3, 'beyoglu', 'r', 620], ['knockout', 3, 'coast', 'r'], ['duel', 4, 'beyoglu', 'n'],
+  ['time', 3, 'nisantasi', 'r'], ['circuit', 4, 'coast', 'n', 640], ['chase', 99, 'nisantasi', 'n'], ['drift', 3, 'coast', 'r'], ['duel', 4, 'nisantasi', 'r'],
+  ['knockout', 3, 'nisantasi', 'r'], ['time', 3, 'beyoglu', 'n', 660], ['chase', 99, 'coast', 'r'], ['circuit', 5, 'coast', 'r'], ['duel', 5, 'coast', 'r'],
+];
 /** A boss is met alone, without a field to hide in or slipstream off, so drives this much under the chapter's quickest rival. Set with tools/career_curve.ts. */
 const DUEL_EASE = 0.032;
 /** Chapter bosses carry winds too: nobody's name. */
 const BOSSES = ['Samyeli', 'Keşişleme', 'Kıble', 'Boran'];
-export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter]] : ['Poyraz', 'Lodos', 'Karayel']);
-export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
-  const n = c * 5 + i, boss = i === 4, best = 0.875 + n * 0.0028 + (boss ? 0.005 : 0), win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
+export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter % 4]] : ['Poyraz', 'Lodos', 'Karayel']);
+export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map((name, i) => {
+  const n = c * 5 + i, boss = i === 4, best = (n < 3 ? 0.86 : n < 5 ? 0.89 : 0.891 + n * 0.0022) + (boss ? 0.005 : 0), tail = 0.715 + n * 0.0012, win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
   const mode = MODES[c][i];
-  return { mode, traffic: n > 1 && mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? (c < 2 ? 2 : 3) : undefined, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: n ? LAPS_BY_MODE[mode] : 1, place: WHERE[c][i], time: WHEN[c][i] === 's' ? 'sunset' : 'night', rain: WHEN[c][i] === 'r', skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.025, best - 0.05], power: 1 + n * 0.0065,
+  return { mode, traffic: n > 1 && mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? (c < 2 ? 2 : 3) : undefined, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: n ? LAPS_BY_MODE[mode] : 1, place: WHERE[c][i], time: WHEN[c][i] === 's' ? 'sunset' : 'night', rain: WHEN[c][i] === 'r', skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.05, tail], power: 1 + n * 0.0065,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: n, clean: 2 } satisfies RaceEvent;
+})).concat(LEAGUE.map(([mode, laps, place, w, cap], k) => {
+  const c = 4 + Math.floor(k / 5), boss = k % 5 === 4, best = 0.924 + k * 0.001, win = Math.round((50_000 + k * 3_000 + k * k * 190) * (boss ? 1.8 : 1) / 500) * 500;
+  return { mode, traffic: !isSolo(mode), police: mode === 'chase' ? 3 : undefined, id: `c${c + 1}e${(k % 5) + 1}`, chapter: c, name: NAMES[c][k % 5], laps, place, time: 'night', rain: w === 'r', cap,
+    skills: [best - (mode === 'duel' ? DUEL_EASE : 0), best - 0.06, 0.735 + k * 0.001], power: 1.12 + k * 0.004, purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: k, clean: 2 };
 }));
+/** A boss that has beaten you twice eases a little with each further loss, six steps at most: the duel is the one gate with no third place. Only between races, never during one. */
+export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'duel' && missed >= 2 ? { ...e, skills: e.skills.map(k => k - 0.035 * Math.min(6, missed - 1)) as RaceEvent['skills'] } : e);
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
 export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
   const s = FLEET[car].spec, base = FLEET.funke.spec, mix = (own: number, ref: number): number => (ref * 0.7 + own * 0.3 * (ref / (own || 1)) ** 0.7) * e.power;
@@ -83,7 +107,11 @@ export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
 /** Grid for an event: the rivals the mode needs, then the player. A lent car is everyone's car. */
 export const eventSpecs = (e: RaceEvent, mine: Spec, rivals: CarId[]): Spec[] => [...rivals.slice(0, FIELD[e.mode]).map(c => (e.car ? FLEET[e.car].spec : rivalSpec(c, e))), e.car ? FLEET[e.car].spec : mine].map(s => onRoad(s, e));
 /** The car as it is on the event's road: a flooded one is part of how it drives. */
-export const onRoad = (s: Spec, e: RaceEvent): Spec => (e.rain ? { ...s, wet: true } : s);
+export const onRoad = (s: Spec, e: RaceEvent): Spec => {
+  const k = e.cap ? Math.min(1, e.cap / rating(s)) : 1; // rating is linear in the four, so one factor brings a car down to the class
+  const o = k < 1 ? { ...s, engine: s.engine * k, top: s.top * k, grip: s.grip * k, brake: (s.brake ?? 14) * k } : s;
+  return e.rain ? { ...o, wet: true } : o;
+};
 /** The measuring itself, for tools/targets.ts and its test: the game reads the table that was baked from it. */
 export const measureTargets = (e: RaceEvent): number[] => {
   const s = onRoad(e.car ? FLEET[e.car].spec : rivalSpec('kagero', e), e);
@@ -101,9 +129,9 @@ export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
 };
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** achievements earned */ ach: string[]; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
-export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {} });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [] });
 
 const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
@@ -122,6 +150,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   const score = table(raw.score), day = table(raw.daily);
   for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
+  s.ach = ACHIEVEMENTS.map(a => a.id).filter(id => Array.isArray(raw.ach) && raw.ach.includes(id));
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
   return s;
 };
@@ -141,18 +170,19 @@ export const loadSave = (store: Store, first = starter()): Save => {
 /** Why an event is shut: the event to finish on the podium first, and the stars still missing. */
 export const lockReason = (s: Save, e: RaceEvent): { after?: RaceEvent; stars: number } | null => {
   if (isOpen(s, e)) return null; const before = EVENTS[EVENTS.indexOf(e) - 1];
-  return { after: s.stars[before.id] ? undefined : before, stars: Math.max(0, e.stars - starCount(s)) };
+  return { after: s.stars[before.id] ? undefined : before, stars: Math.max(0, e.stars - starCount(s, seasonOf(e))) };
 };
 /** How hard an event is for the car in hand, 0 (easy) to 3: the rivals' car strength against yours, plus how well they drive. */
-export const difficulty = (s: Save, e: RaceEvent): number => { const d = rating(rivalSpec('kagero', e)) - rating(spec(s)) + (e.skills[0] + (e.mode === 'duel' ? DUEL_EASE : 0) - 0.9) * 900; return d < -15 ? 0 : d < 15 ? 1 : d < 55 ? 2 : 3; };
+export const difficulty = (s: Save, e: RaceEvent): number => { const d = rating(rivalSpec('kagero', e)) - rating(onRoad(spec(s), e)) + (e.skills[0] + (e.mode === 'duel' ? DUEL_EASE : 0) - 0.9) * 900; return d < -15 ? 0 : d < 15 ? 1 : d < 55 ? 2 : 3; };
 /** Counts separate blows against the wall for the clean star: rubbing along it is one. Feed it every physics step. */
 export const wallCounter = (): { hits: number; step(dt: number, scrape: number): void } => {
   let calm = 1; return { hits: 0, step(dt, scrape) { if (scrape > 0) { if (calm > 0.5) this.hits++; calm = 0; } else calm += dt; } };
 };
 
-export const starCount = (s: Save): number => Object.values(s.stars).reduce((a, b) => a + b, 0);
+/** All stars, or one season's. */
+export const starCount = (s: Save, season?: number): number => EVENTS.reduce((a, e) => a + (season === undefined || seasonOf(e) === season ? s.stars[e.id] ?? 0 : 0), 0);
 /** Open when the event before it was finished on the podium and there are enough stars. */
-export const isOpen = (s: Save, e: RaceEvent): boolean => { const i = EVENTS.indexOf(e); return i === 0 || (!!s.stars[EVENTS[i - 1].id] && starCount(s) >= e.stars); };
+export const isOpen = (s: Save, e: RaceEvent): boolean => { const i = EVENTS.indexOf(e); return i === 0 || (!!s.stars[EVENTS[i - 1].id] && starCount(s, seasonOf(e)) >= e.stars); };
 export const spec = (s: Save, car: CarId = s.car): Spec => tuned(FLEET[car].spec, s.cars[car]?.tune ?? newTune());
 
 export type Refusal = 'owned' | 'missing' | 'full' | 'money';
@@ -166,11 +196,14 @@ export const buyPart = (s: Save, part: Part, car: CarId = s.car): Refusal | null
 };
 
 export interface Outcome { money: number; stars: number; newStars: number; record: boolean; }
-/** Podium, win, and a clean win are a star each. A repeat pays a third, so an old race is never the best way to earn. */
+/** Solo: the stars are the targets shown (place 1 = gold). Races: podium, win, clean win. */
+export const earned = (e: RaceEvent, place: number, wallHits: number): number =>
+  place > 3 ? 0 : isSolo(e.mode) ? (place > 1 ? 4 - place : wallHits <= e.clean ? 3 : 2) : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2;
+/** A repeat pays a third, so an old race is never the best way to earn. */
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
-  const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
+  const had = s.stars[e.id] ?? 0, stars = earned(e, place, wallHits), full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
-  if (e.mode === 'time' || e.mode === 'drift') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
+  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };
@@ -189,8 +222,37 @@ export const dailyDone = (s: Save, day: string): boolean => !!s.daily && day <= 
 /** The first podium of the day pays in full and counts towards the streak; nothing is taken for a day missed. */
 export const settleDaily = (s: Save, day: string, place: number): { money: number; streak: number } => {
   if (dailyDone(s, day) || place > 3) return { money: 0, streak: s.daily?.streak ?? 0 };
-  const [y, m, d] = day.split('-').map(Number), streak = s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1, money = DAILY_PURSE[place - 1];
+  const streak = nextStreak(s, day), money = dailyPrize(streak, place);
   s.money += money; s.daily = { day, streak }; return { money, streak };
+};
+/** The streak this day would make. */
+export const nextStreak = (s: Save, day: string): number => { const [y, m, d] = day.split('-').map(Number); return s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1; };
+/** Each day in a row pays a quarter of the first day more, up to the seventh. */
+export const dailyPrize = (streak: number, place = 1): number => DAILY_PURSE[place - 1] * (1 + 0.25 * (Math.min(7, streak) - 1));
+
+// ---------- achievements: each is read off a finished career or daily race and the save, and is kept for good
+export interface Feat { place: number; mode: Mode; wallHits: number; cleanLap: boolean; near: number; wreck: number; launch: boolean; score: number; peak: number; }
+const stars3 = (s: Save, c: number): boolean => EVENTS.filter(e => e.chapter === c).every(e => s.stars[e.id] === 3);
+export const ACHIEVEMENTS: { id: string; name: Text; how: Text; has: (s: Save, f: Feat) => boolean }[] = [
+  { id: 'win', name: { tr: 'İlk Zafer', en: 'First Win' }, how: { tr: 'Bir yarış kazan', en: 'Win a race' }, has: (_, f) => f.place === 1 },
+  { id: 'lap', name: { tr: 'Temiz Tur', en: 'Clean Lap' }, how: { tr: 'Bir turu duvara değmeden tamamla', en: 'Drive a lap without touching the wall' }, has: (_, f) => f.cleanLap },
+  { id: 'spotless', name: { tr: 'Çiziksiz', en: 'Not a Scratch' }, how: { tr: 'Duvara hiç değmeden ilk üçe gir', en: 'Finish top three without touching the wall' }, has: (_, f) => f.place <= 3 && !f.wallHits },
+  { id: 'near', name: { tr: 'Kıl Payı', en: 'Hair’s Breadth' }, how: { tr: 'Bir yarışta 10 kez kıl payı geç', en: 'Ten near misses in one race' }, has: (_, f) => f.near >= 10 },
+  { id: 'wreck', name: { tr: 'Yoldan Çıkar', en: 'Takedown' }, how: { tr: 'Bir rakibi savur', en: 'Spin a rival out' }, has: (_, f) => f.wreck > 0 },
+  { id: 'launch', name: { tr: 'Fırlayış', en: 'Launch' }, how: { tr: 'Start işaretinde nitroya bas', en: 'Hit nitro on the start signal' }, has: (_, f) => f.launch },
+  { id: 'drift', name: { tr: 'Yan Yan', en: 'Sideways' }, how: { tr: 'Bir drift yarışında 10.000 puan', en: '10,000 points in one drift race' }, has: (_, f) => f.mode === 'drift' && f.score >= 10_000 },
+  { id: 'ghost', name: { tr: 'Hayalet', en: 'Ghost' }, how: { tr: 'Yakalanma çubuğu yarıyı geçmeden polisten kaç', en: 'Escape a chase with the meter never past half' }, has: (_, f) => f.mode === 'chase' && f.place <= 3 && f.peak <= 0.5 },
+  { id: 'chapter', name: { tr: 'Kusursuz Bölüm', en: 'Perfect Chapter' }, how: { tr: 'Bir bölümün bütün yıldızlarını al', en: 'Take every star of a chapter' }, has: s => [0, 1, 2, 3, 4, 5, 6, 7].some(c => stars3(s, c)) },
+  { id: 'finale', name: { tr: 'Boğazın Efsanesi', en: 'Legend of the Strait' }, how: { tr: 'Kariyer finalini kazan', en: 'Win the career finale' }, has: s => !!s.stars[EVENTS[19].id] },
+  { id: 'league', name: { tr: 'Gecenin Efendisi', en: 'Master of the Night' }, how: { tr: 'Gece Ligi finalini kazan', en: 'Win the Night League finale' }, has: s => !!s.stars[EVENTS[39].id] },
+  { id: 'three', name: { tr: 'Koleksiyoncu', en: 'Collector' }, how: { tr: 'Üç araca sahip ol', en: 'Own three cars' }, has: s => Object.keys(s.cars).length >= 3 },
+  { id: 'maxed', name: { tr: 'Son Vida', en: 'Last Bolt' }, how: { tr: 'Bir aracı tam modifiye et', en: 'Fully tune a car' }, has: s => Object.values(s.cars).some(o => PARTS.every(p => o.tune[p] >= MAX_LEVEL)) },
+  { id: 'week', name: { tr: 'Müdavim', en: 'Regular' }, how: { tr: 'Günün yarışında 7 günlük seri', en: 'A seven day daily streak' }, has: s => (s.daily?.streak ?? 0) >= 7 },
+  { id: 'fifty', name: { tr: 'Yol Arkadaşı', en: 'Road Regular' }, how: { tr: '50 yarış bitir', en: 'Finish 50 races' }, has: s => s.races >= 50 },
+];
+/** Adds what has just been earned to the save and hands it back. */
+export const award = (s: Save, f: Feat): typeof ACHIEVEMENTS => {
+  const got = ACHIEVEMENTS.filter(a => !s.ach.includes(a.id) && a.has(s, f)); s.ach.push(...got.map(a => a.id)); return got;
 };
 
 // ---------- looks: how a car is dressed. spec() and the race never read them.
