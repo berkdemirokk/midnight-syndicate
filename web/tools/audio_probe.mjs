@@ -15,7 +15,7 @@ const out = await p.evaluate(async () => {
   const db = v => +(20 * Math.log10(v + 1e-9)).toFixed(1), rms = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
   const PARTS = ['engine', 'turbo', 'blow-off', 'squeal', 'scrub', 'wind', 'road', 'spray', 'hiss', 'rain', 'siren 8 m', 'siren 40 m', 'near miss', 'music menu', 'music rain', 'music chase', 'all'];
   const render = async part => {
-    const c = new OfflineAudioContext(2, SR * 3, SR), S = new Sound(() => c); await S.start(); S.cars(Array(4).fill(car.id));
+    const c = new OfflineAudioContext(2, SR * 3, SR), S = new Sound(() => c); await S.start(); await S.cars(Array(4).fill(car.id));
     const R = new Race(Array(4).fill({ ...car.spec, wet: true }), 1, undefined, 3, 'coast', { police: 1, mode: 'chase' }), me = R.player, all = part === 'all';
     me.place(R.track, 300, 0); R.rivals.forEach(q => q.car.place(R.track, 1300, 0)); R.phase = 'race'; R.clock = 20;
     const h = me.h; Object.assign(me, { vx: -Math.sin(h) * 55, vz: -Math.cos(h) * 55, rev: 0.75, throttle: 1, slip: 0.9, gear: 4 });

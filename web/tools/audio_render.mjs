@@ -24,7 +24,7 @@ async function render(engine, only) {
     const RATE = 48000, SECONDS = 48, c = new OfflineAudioContext(2, RATE * SECONDS, RATE), car = Object.values(FLEET).find(f => f.engine === engine);
     let S, cost = { build: 0, frames: 0, js: 0 };
     if (old) { window.AudioContext = function () { return c; }; const { Sound } = await import('/shots/audio/old_audio.ts'); S = new Sound(); await S.start(); S.play = () => undefined; }
-    else { const { Sound } = await import('/src/audio.ts'); S = new Sound(() => c); const t = performance.now(); await S.start(); const all = Object.keys(FLEET), k = all.indexOf(car.id); S.cars([1, 2, 3].map(i => all[(k + i) % all.length]).concat(car.id)); cost.build = performance.now() - t; }
+    else { const { Sound } = await import('/src/audio.ts'); S = new Sound(() => c); const t = performance.now(); await S.start(); const all = Object.keys(FLEET), k = all.indexOf(car.id); await S.cars([1, 2, 3].map(i => all[(k + i) % all.length]).concat(car.id)); cost.build = performance.now() - t; }
     // The music stands in for the streamed element.
     const music = await c.decodeAudioData(await (await fetch('/audio/race_pure_raceway.mp3')).arrayBuffer());
     const ms = c.createBufferSource(), mg = c.createGain(); ms.buffer = music; mg.gain.value = old ? 0.32 : 1; ms.connect(mg).connect(old ? c.destination : S.bus.music); ms.start(3.6);

@@ -4,7 +4,7 @@ import { PLACES } from '../race/place';
 import { ROAD, type Track } from '../race/sim';
 import { clamp, hear, ramp, type Body } from './model';
 import { SR, filter, level, noise, peak, random, rms } from './synth';
-import { toBuffer, type Loop, type Voices } from './voices';
+import type { Loop, Voices } from './voices';
 
 export type CitySound = 'cart' | 'cafe' | 'leaves' | 'player' | 'tram' | 'scooter' | 'horn' | 'gull1' | 'gull2' | 'bell';
 export const CITY: CitySound[] = ['cart', 'cafe', 'leaves', 'player', 'tram', 'scooter', 'horn', 'gull1', 'gull2', 'bell'];
@@ -117,7 +117,7 @@ export class City {
     const l = (panned = true): Loop => V.loop(to, panned, true);
     this.loops = { quay: l(), street: l(false), cart: l(), cafe: l(), leaves: l(), player: l(), tram: l(), scooter: l() };
   }
-  add(kind: CitySound, data: Float32Array): void { this.bufs[kind] = toBuffer(this.V.c, data); }
+  add(kind: CitySound, buf: AudioBuffer): void { this.bufs[kind] = buf; }
   /** A new race: the horn and the birds start their round again. */
   reset(): void { const t = this.V.c.currentTime; this.nextGull = t + 1.5; this.nextHorn = t + 7; this.nextBell = t + 2; }
   stop(): void { for (const l of Object.values(this.loops)) l.set(undefined, 0); }
