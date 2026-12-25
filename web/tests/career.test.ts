@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, eased, settleDaily, award, ACHIEVEMENTS, type Save } from '../src/career';
+import { EVENTS, PRICE, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, targetsOf, eased, settleDaily, award, ACHIEVEMENTS, type Save } from '../src/career';
 import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
+import { Drifter, FIELD } from '../src/race/modes';
 
 const RIVALS: CarId[] = ['kagero', 'falke', 'lumessa'];
 /** Place of a scripted driver of this skill in an event. */
@@ -93,4 +94,25 @@ test('achievements are earned once and kept, and a save without them loads', () 
 test('a boss eases after every loss, and no further than four steps', () => {
   const e = EVENTS.find(x => x.mode === 'duel')!; assert.equal(eased(e, 0), e); assert.ok(eased(e, 1).skills[0] < e.skills[0]); assert.ok(eased(e, 2).skills[0] < eased(e, 1).skills[0]);
   assert.deepEqual(eased(e, 99), eased(e, 4)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 4 * 0.06) < 1e-9); assert.equal(eased(EVENTS[0], 99), EVENTS[0]);
+});
+
+test('no event of either season stops a slow driver with a sensible tune for more than five tries', () => {
+  const s = newSave(), slow: string[] = [];
+  for (const base of EVENTS) {
+    let tries = 0, place = 4;
+    for (; tries < 8 && place > 3; tries++) {
+      const e = eased(base, s.miss[base.id]), targets = targetsOf(e, s.miss[e.id]), seed = 1 + tries * 6;
+      const r = new Race(eventSpecs(e, e.car ? FLEET[e.car].spec : spec(s), RIVALS), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets });
+      const me = e.mode === 'drift' ? new Drifter(r.player, 0.75) : new Rival(r.player, 0.75, 3.2, FIELD[e.mode] ? seed + 99 : 0);
+      while (r.phase !== 'finish' && r.clock < 600) r.step(1 / 60, me.drive(r.track, r.live, r.player, r.clock, r.traffic?.cars));
+      place = r.result || 4; settle(s, e, place, 90, 3, r.drift.score);
+    }
+    if (tries > 5 || place > 3) slow.push(`${base.id} ${base.mode} ${tries}`);
+    if (place > 3) s.stars[base.id] = 1; // go on, so one run names every gate
+    // sensible: the best car that can be afforded, then parts on the lowest level
+    const next = (Object.keys(PRICE) as CarId[]).filter(c => !s.cars[c] && PRICE[c] * 1.15 < s.money).sort((a, b) => rating(FLEET[b].spec) - rating(FLEET[a].spec))[0];
+    if (next && rating(FLEET[next].spec) > rating(spec(s)) - 25) buyCar(s, next);
+    for (let i = 0; i < 4; i++) { const p = [...PARTS].sort((a, b) => s.cars[s.car]!.tune[a] - s.cars[s.car]!.tune[b])[0]; if (partPrice(s.car, s.cars[s.car]!.tune[p]) < s.money * 0.4) buyPart(s, p); }
+  }
+  assert.deepEqual(slow, []);
 });
