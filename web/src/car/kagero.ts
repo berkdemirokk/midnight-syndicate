@@ -97,11 +97,11 @@ export const regions: Region[] = [
 ];
 
 /** Shut lines: thin dark ribbons laid on the surface. */
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
   { view: 'side', pts: [S(800, 209), S(757, 216), S(733, 250), S(720, 310), S(722, 380), S(738, 465), S(747, 540), S(765, 547), S(950, 540), S(1135, 526), S(1165, 505), S(1200, 440), S(1240, 330), S(1259, 285), S(1256, 245), S(1236, 190)], where: p => p[2] > 0.7 },
   { view: 'top', pts: [[0.33, 0], [0.335, 0.2], [0.36, 0.4], [0.4, 0.5]], where: p => p[1] > 0.55 && p[0] < 2 },
   { view: 'top', pts: [[0.68, 0.875], [0.9, 0.85], [1.2, 0.83], [1.5, 0.8], [1.7, 0.755]], where: p => p[1] > 0.7 && p[0] < 2 },
-  { view: 'top', pts: [[3.95, 0], [3.95, 0.52], [4.15, 0.6], [4.36, 0.64]], where: p => p[1] > 0.7 && p[0] > 3 },
+  { view: 'top', pts: [[3.95, 0], [3.95, 0.52], [4.15, 0.6], [4.36, 0.64]], where: p => p[1] > 0.7 && p[0] > 3, race: true },
   { view: 'side', pts: [S(1620, 316), S(1690, 304), S(1752, 298)], where: p => p[2] > 0.6 },
 ];
 

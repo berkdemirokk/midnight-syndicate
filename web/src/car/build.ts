@@ -85,18 +85,24 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
 
   const proj = new Projector(surf);
   if (q === 'far') { design.farExtras!({ put, plate, tube, blob, proj, w, mid: MID, q }); return merge(bag); }
-  if (q === 'hero') for (const l of shutLines) {
-    const pos: number[] = [], nrm: number[] = [], uv: number[] = [], idx: number[] = [];
+  // A panel gap: a dark slot between two lips of paint turned towards and away from the sky, so it reads as a groove from 6 m
+  for (const l of shutLines) {
+    if (q === 'race' && !l.race) continue;
+    const half = q === 'race' ? 0.0046 : 0.0024;
     const pts: P2[] = [];
     const cv = new THREE.CatmullRomCurve3(l.pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'catmullrom', 0.3), n = Math.ceil(cv.getLength() / 0.025);
     for (let i = 0; i <= n; i++) { const p = cv.getPoint(i / n); pts.push([p.x, p.y]); }
     const hit = pts.map(([a, b]) => { const h = proj.find(l.view, a, b, l.where); return { p: w(l.warp ? l.warp(h.p) : h.p), n: new THREE.Vector3(h.n[2], h.n[1], h.n[0]) }; });
-    hit.forEach((h, i) => {
-      const t = hit[Math.min(i + 1, n)].p.clone().sub(hit[Math.max(i - 1, 0)].p).normalize(), side = t.cross(h.n).normalize();
-      for (const k of [-1, 1]) { const v = h.p.clone().addScaledVector(side, k * 0.0022).addScaledVector(h.n, 0.0012); pos.push(v.x, v.y, v.z); nrm.push(h.n.x, h.n.y, h.n.z); uv.push(0, 0); }
-      if (i) { const a = i * 2; idx.push(a - 2, a - 1, a, a, a - 1, a + 1); }
-    });
-    put('line', orient(geom(pos, nrm, uv, idx)));
+    const lip = q === 'race' ? 0.008 : 0.005, strips: [Mat, number, number, number][] = [['line', -half, half, 0], ['paint', half, half + lip, -0.7], ['paint', -half - lip, -half, 0.7]];
+    for (const [m, a, b, lean] of strips) {
+      const P: number[] = [], N: number[] = [], U: number[] = [], I: number[] = [];
+      hit.forEach((h, i) => {
+        const t = hit[Math.min(i + 1, n)].p.clone().sub(hit[Math.max(i - 1, 0)].p).normalize(), side = t.cross(h.n).normalize(), tilt = h.n.clone().addScaledVector(side, lean).normalize();
+        for (const k of [a, b]) { const v = h.p.clone().addScaledVector(side, k).addScaledVector(h.n, 0.0016); P.push(v.x, v.y, v.z); N.push(tilt.x, tilt.y, tilt.z); U.push(0, 0); }
+        if (i) { const j = i * 2; I.push(j - 2, j - 1, j, j, j - 1, j + 1); }
+      });
+      put(m, orient(geom(P, N, U, I)));
+    }
   }
 
   design.extras({ put, plate, tube, blob, proj, w, mid: MID, q });

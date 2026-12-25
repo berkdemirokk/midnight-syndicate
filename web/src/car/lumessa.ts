@@ -170,7 +170,7 @@ export const regions: Region[] = [
 
 const doorWarp = (p: V3): V3 => { const q = leaf(p[0], p[1]) < 0 ? inScoop(p) : p; return [q[0], q[1], q[2] + 0.0015]; };
 const side = (p: V3): boolean => p[2] > 0.6;
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; warp?: (p: V3) => V3 }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true; warp?: (p: V3) => V3 }[] = [
   { view: 'side', pts: [S(546, 328), S(533, 332), S(525, 349), S(523, 366), S(526, 392), S(531, 412), S(537, 422), S(548, 425.5), S(575, 423.3), S(620, 417.3), S(655, 410), S(670, 402), S(682, 391), S(690, 374), S(698, 353), S(706, 335), S(708.5, 325), S(705, 317), S(697, 312)], where: side, warp: doorWarp },
   { view: 'side', pts: [S(856, 340.5), S(872, 334.5), S(883, 330.5)], where: side },
   { view: 'top', pts: [[0.31, 0.755], [0.42, 0.7], [0.6, 0.63], [0.85, 0.585], [1.05, 0.578], [1.22, 0.588]], where: p => p[1] > 0.5 && p[0] < 2 },
@@ -178,6 +178,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; warp
 
 function extras({ put, plate, tube, blob, proj, mid, q }: Kit): void {
   const hero = q === 'hero';
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.6, proj.find('front', 0, 0.6, p => p[0] > 3.9).p[0] + 0.014 - mid); put('plate', pl, false);
   // Splitter follows the plan shape of the nose
   put('trim', plate([[0.03, 0], [0.042, 0.3], [0.085, 0.55], [0.18, 0.76], [0.3, 0.88], [0.4, 0.93], [0.47, 0.935], [0.5, 0.9], [0.5, 0]], 'top', 0.108, 0.016, 0.004));
   // Wheel housings: only the part above the floor

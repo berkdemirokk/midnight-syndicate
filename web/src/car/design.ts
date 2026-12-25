@@ -18,7 +18,7 @@ export interface Kit {
 }
 export interface CarDesign {
   id: string; dim: Dim; body: BodyDef; regions: Region[];
-  shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; warp?: (p: V3) => V3 }[]; // warp: follow a warped region
+  shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; warp?: (p: V3) => V3; race?: true }[]; // warp: follow a warped region; race: drawn at race detail too
   extras(k: Kit): void; cabin?(k: Kit): void; // extras and cabin are skipped at 'far'
   ownHousings?: boolean; // the design draws its own wheel housings in extras
   farExtras?(k: Kit): void; // the few parts whose silhouette must survive at 'far', such as a tall wing

@@ -91,11 +91,11 @@ export const regions: Region[] = ([
 ] as Region[]).map(r => ({ ...r, exact: true }));
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
   { view: 'side', pts: [[1.6, 0.845], [1.55, 0.7], [1.53, 0.45], [1.56, 0.27], [1.66, 0.215], [2.7, 0.215], [2.82, 0.26], [2.9, 0.36], [2.95, 0.42]], where: sideOn },
   { view: 'side', pts: [[3.06, 0.75], [3.05, 0.86], [3.0, 0.965]], where: sideOn },
   { view: 'top', pts: [[0.3, 0], [0.31, 0.25], [0.38, 0.42], [0.55, 0.52], [0.9, 0.57], [1.25, 0.63], [1.45, 0.69]], where: p => p[1] > 0.4 && p[0] < 2 },
-  { view: 'front', pts: [[-0.78, 0.58], [-0.4, 0.57], [0, 0.57], [0.4, 0.57], [0.78, 0.58]], where: p => p[0] > 4 },
+  { view: 'front', pts: [[-0.78, 0.58], [-0.4, 0.57], [0, 0.57], [0.4, 0.57], [0.78, 0.58]], where: p => p[0] > 4, race: true },
 ];
 
 /** The V8 seen through the glass: two cam covers with ribs, intake runners and a red plenum. */

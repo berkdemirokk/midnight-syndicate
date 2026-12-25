@@ -146,12 +146,12 @@ export const regions: Region[] = ([
   { name: 'tail lower', view: 'front', field: polygon([R(1100, 392), R(1000, 394), R(976, 419), R(963, 418.5), R(952, 430.5), R(930, 432), R(930, 475), R(1100, 475)], 0.001), where: rear(4.25), material: 'trim', detail: 0.02 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
 
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
   { view: 'side', pts: [S(531, 344), S(527.5, 358), S(527.5, 375), S(531, 395), S(537, 418), S(541, 430)], where: p => p[2] > 0.66 },
   { view: 'side', pts: [S(672, 331), S(684, 337.5), S(690, 346), S(688, 359), S(680, 377), S(671, 393.5)], where: p => p[2] > 0.64 },
   { view: 'top', pts: [[0.34, 0], [0.355, 0.2], [0.42, 0.45], [0.53, 0.69], [0.575, 0.768]], where: p => p[1] > 0.5 && p[0] < 2 },
-  { view: 'top', pts: [[2.93, 0], [2.935, 0.24], [2.98, 0.35], [3.12, 0.37], [3.6, 0.335], [4.02, 0.31]], where: p => p[1] > 0.8 && p[0] > 2 },
-  { view: 'top', pts: [[4.02, 0.31], [4.04, 0.2], [4.04, 0]], where: p => p[1] > 0.7 && p[0] > 3 },
+  { view: 'top', pts: [[2.93, 0], [2.935, 0.24], [2.98, 0.35], [3.12, 0.37], [3.6, 0.335], [4.02, 0.31]], where: p => p[1] > 0.8 && p[0] > 2, race: true },
+  { view: 'top', pts: [[4.02, 0.31], [4.04, 0.2], [4.04, 0]], where: p => p[1] > 0.7 && p[0] > 3, race: true },
 ];
 
 const indexed = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.setIndex([...Array(g.getAttribute('position').count).keys()]);
@@ -250,6 +250,7 @@ function extras(k: Kit): void {
   const ring = new THREE.TorusGeometry(0.0595, 0.0065, fine ? 10 : 6, seg); ring.translate(ez, ey, 4.712 - k.mid); put('chrome', ring);
   put('gloss', T(0.0655, 4.58, 4.712)); put('trim', T(0.054, 4.5, 4.712));
   const back = new THREE.CircleGeometry(0.056, seg); back.translate(ez, ey, 4.56 - k.mid); put('trim', back);
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, ey - 0.15, 4.72 - k.mid); put('plate', pl, false);
   // Lamp cells
   for (const [x, y, r] of [[52.4, 371.6, 0.011], [54.4, 378.8, 0.019], [54.4, 394.8, 0.02], [54.4, 404, 0.02]]) {
     const c = F(x, y), l = proj.find('front', c[0], c[1], p => p[0] < 1), sq = Array.from({ length: 16 }, (_, i): P2 => { const t = (i / 16) * Math.PI * 2, f = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), 0.55); return [f(Math.cos(t)), f(Math.sin(t))]; });
