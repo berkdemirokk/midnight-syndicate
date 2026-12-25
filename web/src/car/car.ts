@@ -81,7 +81,7 @@ const soft = <M extends THREE.Material>(m: M, sky = 1, coat = sky): M => { // sk
 const lightGuide = <M extends THREE.MeshBasicMaterial>(m: M): M => {
   m.onBeforeCompile = s => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTn, vTv;').replace('#include <project_vertex>', '#include <project_vertex>\nvTn = normalMatrix * normal; vTv = -mvPosition.xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTn, vTv;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.22 + .9 * tk) + vec3(0., .05, .02) * tk * diffuseColor.r;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTn, vTv;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r;');
   };
   m.customProgramCacheKey = () => 'guide'; return m;
 };
@@ -91,7 +91,8 @@ const satin = <M extends THREE.Material>(m: M): M => {
   m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
   { float l = dot(outgoingLight, vec3(.2126, .7152, .0722)), up = (vec4(normal, 0.) * viewMatrix).y;
     outgoingLight = mix(vec3(l), outgoingLight, .25) * (.022 / (.022 + l));
-    outgoingLight += vec3(.028, .031, .038) * smoothstep(.2, .55, up) * (1. - smoothstep(.75, .92, up)); }
+    outgoingLight += vec3(.028, .031, .038) * smoothstep(.2, .55, up) * (1. - smoothstep(.75, .92, up));
+    outgoingLight += vec3(.05, .004, .003) * smoothstep(.05, -.5, up); }
   #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'satin'; return m;
 };
@@ -186,6 +187,6 @@ export class Car extends THREE.Group {
   }
   setFine(on: boolean): void { for (const o of this.fine) o.visible = on; }
   /** Over 1 the bloom gives each lamp's own shape a soft glow; a bar across the whole tail has far more area and gets less. dim: for the road mirror, which would stretch that glow down the whole lane. */
-  setBrake(on: boolean, dim = 1): void { const k = dim * (BARS.has(this.carId) ? 0.45 : 1); if (on) this.tailMat.color.setRGB(7 * k, 0.09 * k, 0.05 * k); else this.tailMat.color.setRGB(1.9 * k, 0.006 * k, 0.009 * k); }
+  setBrake(on: boolean, dim = 1): void { const k = dim * (BARS.has(this.carId) ? 0.45 : 1); if (on) this.tailMat.color.setRGB(8.5 * k, 0.11 * k, 0.06 * k); else this.tailMat.color.setRGB(2.8 * k, 0.01 * k, 0.013 * k); }
   triangles(): number { let n = 0; this.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3; }); return n; }
 }

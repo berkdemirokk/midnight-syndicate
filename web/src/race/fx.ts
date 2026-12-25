@@ -151,7 +151,7 @@ class Jets {
   private readonly m = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly s = new THREE.Vector3(); private readonly v = new THREE.Vector3(); private readonly up = new THREE.Vector3(0, 1, 0);
   constructor(n: number) {
     const pos: number[] = [], data: number[] = [], idx: number[] = [], R = 10, profile = [[0, 0.55], [0.07, 0.92], [0.18, 1], [0.34, 0.8], [0.54, 0.55], [0.76, 0.3], [1, 0.02]];
-    for (const [layer, wide, long] of [[0, 1, 1], [1, 0.46, 0.55]]) {
+    for (const [layer, wide, long] of [[0, 1, 1], [1, 0.6, 0.6]]) {
       const base = pos.length / 3;
       profile.forEach(([u, r], j) => { for (let i = 0; i <= R; i++) { const a = (i / R) * Math.PI * 2; pos.push(Math.cos(a) * r * wide, Math.sin(a) * r * wide, u * long); data.push(u, layer); if (i && j) { const d = base + j * (R + 1) + i, c = d - 1, b = d - R - 1, e = b - 1; idx.push(e, b, c, c, b, d); } } });
     }
@@ -164,8 +164,8 @@ class Jets {
           vec4 mv=modelViewMatrix*instanceMatrix*vec4(p,1.); vD=aD; vP=aP; vN=normalize(normalMatrix*mat3(instanceMatrix)*normal); vV=-mv.xyz; gl_Position=projectionMatrix*mv; }`,
       fragmentShader: `varying vec2 vD; varying float vP; varying vec3 vN,vV;
         void main(){ float u=vD.x, f=abs(dot(normalize(vN),normalize(vV)));
-          vec3 c=vD.y>.5 ? mix(vec3(2.6,3.8,5.5),vec3(.15,.7,4.),smoothstep(0.,.7,u)) : mix(vec3(.15,.75,3.2),mix(vec3(.02,.12,2.2),vec3(.5,.04,.75),smoothstep(.55,1.,u)),smoothstep(0.,.35,u));
-          float a=(vD.y>.5?pow(f,1.6):f*.45+.06)*pow(max(0.,1.-u),.7); gl_FragColor=vec4(c*a*vP,1.); }`,
+          vec3 c=vD.y>.5 ? mix(vec3(3.,4.4,6.5),vec3(.18,.85,4.6),smoothstep(0.,.7,u)) : mix(vec3(.15,.75,3.2),mix(vec3(.02,.12,2.2),vec3(.5,.04,.75),smoothstep(.55,1.,u)),smoothstep(0.,.35,u));
+          float a=(vD.y>.5?pow(f,2.4)*(.3+.6*pow(abs(sin(u*11.+.4)),4.)):f*.45+.06)*pow(max(0.,1.-u),.7); /* shock diamonds in the core */ gl_FragColor=vec4(c*a*vP,1.); }`,
     });
     this.mesh = new THREE.InstancedMesh(g, m, n); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.count = 0;
   }
@@ -193,7 +193,7 @@ class Pools {
 
 export class Fx {
   readonly group = new THREE.Group();
-  private readonly puffs: Puffs; private readonly glints: Glints; private readonly marks = new Marks(); private readonly jets = new Jets(16); private readonly pools = new Pools(16);
+  private readonly puffs: Puffs; private readonly glints: Glints; private readonly marks = new Marks(); private readonly jets = new Jets(16); private readonly pools = new Pools(40);
   /** Not drawn into the road mirror: flat on the road or too soft to matter there. */
   readonly noMirror: THREE.Object3D[];
   /** Share of the full particle rate: lower on the phone, and lower again when it runs hot. */
@@ -215,7 +215,7 @@ export class Fx {
   /** calm: reduced motion, so no speed streaks. */
   update(dt: number, cars: FxCar[], cam: THREE.PerspectiveCamera, lamps: THREE.Vector3[], player: FxCar, calm: boolean): void {
     this.t += dt; this.marks.time.value += dt; this.lamps(cam, lamps);
-    for (let i = 0; i < 4; i++) { const c = cars[i], r = this.puffs.tails[i]; if (c) r.set(c.sim.x + Math.sin(c.sim.h) * (c.tail.z + 0.4), c.tail.y, c.sim.z + Math.cos(c.sim.h) * (c.tail.z + 0.4), c.sim.braking ? 1.1 : 0.16 * hr.lamp); else r.w = 0; }
+    for (let i = 0; i < 4; i++) { const c = cars[i], r = this.puffs.tails[i]; if (c) r.set(c.sim.x + Math.sin(c.sim.h) * (c.tail.z + 0.4), c.tail.y, c.sim.z + Math.cos(c.sim.h) * (c.tail.z + 0.4), c.sim.braking ? 2.4 : 0.4 * hr.lamp); else r.w = 0; }
     this.glints.carry.set(player.sim.vx * 0.7, 0, player.sim.vz * 0.7); this.glints.begin(dt); this.jets.begin(dt); this.pools.begin(); cam.getWorldDirection(this.fwd);
     for (const c of cars) this.car(dt, c, cam, c === player);
     if (!calm) this.streaks(dt, player.sim, cam);
@@ -261,7 +261,7 @@ export class Fx {
         this.glints.spark(wx(side, lz), 0.2 + rnd() * 0.45, wz(side, lz), s.vx * (0.72 + rnd() * 0.24) + ch * out, 0.6 + rnd() * 4.5, s.vz * (0.72 + rnd() * 0.24) - sh * out, 0.22 + rnd() * 0.45);
       }
       if (rnd() < dt * 14) P.add(wx(side, 1), 0.3, wz(side, 1), s.vx * 0.3, 0.6, s.vz * 0.3, 0.9, 0.25, 1.1, 0.18, 0.6, 2.5);
-      const gx = wx(side, -0.2), gz = wz(side, -0.2); this.glints.put(gx, 0.4, gz, 0.75 + rnd() * 0.45, 5 * s.scrape, 2.2 * s.scrape, 0.6 * s.scrape); this.pools.put(gx, gz, s.h, 1.6, 2.6, 0.5 * s.scrape, 0.2 * s.scrape, 0.04);
+      const gx = wx(side, -0.2), gz = wz(side, -0.2); this.glints.put(gx, 0.4, gz, 0.4 + rnd() * 0.25, 5 * s.scrape, 2.2 * s.scrape, 0.6 * s.scrape); this.pools.put(gx, gz, s.h, 1.6, 2.6, 0.5 * s.scrape, 0.2 * s.scrape, 0.04);
     }
     // A knock between cars or against a wall throws one burst
     if (s.hit > c.hit + 0.2 && live) for (let i = 4 + s.hit * 14; i > 0; i--) { const side = s.hitSide * c.track, lz = (rnd() - 0.5) * 3; this.glints.spark(wx(side, lz), 0.35 + rnd() * 0.3, wz(side, lz), s.vx * 0.7 + (rnd() - 0.5) * 6, 1 + rnd() * 3, s.vz * 0.7 + (rnd() - 0.5) * 6, 0.2 + rnd() * 0.3); }
@@ -273,7 +273,7 @@ export class Fx {
     const jet = Math.max(c.boost, s.boosting ? 0 : c.pop * 0.7);
     if (jet > 0.04 && live) {
       const len = (0.45 + 1.1 * jet + 0.8 * c.pop) * (0.9 + rnd() * 0.2), rad = (c.pipes.length === 1 ? 0.095 : 0.068) * (0.6 + 0.4 * jet + 0.7 * c.pop);
-      for (const o of c.pipes) { this.jets.put(wx(o.x, o.z), o.y, wz(o.x, o.z), s.h, rad, len, Math.min(1.25, 0.85 * jet + c.pop)); this.glints.put(wx(o.x, o.z + 0.1), o.y, wz(o.x, o.z + 0.1), 0.15 + 0.35 * c.pop, 0.07 * jet, 0.2 * jet, 0.75 * jet); }
+      for (const o of c.pipes) { this.jets.put(wx(o.x, o.z), o.y, wz(o.x, o.z), s.h, rad, len, Math.min(1.25, 0.85 * jet + c.pop)); this.glints.put(wx(o.x, o.z + 0.1), o.y, wz(o.x, o.z + 0.1), 0.11 + 0.3 * c.pop, 0.04 * jet, 0.12 * jet, 0.5 * jet); this.glints.put(wx(o.x, o.z + 0.16), o.y, wz(o.x, o.z + 0.16), rad * 0.4, 1.4 * jet, 2.2 * jet, 3.5 * jet); }
       const bz = back + 0.5, spill = 0.15 + 0.85 * hr.lamp;
       this.pools.put(wx(0, bz + 1), wz(0, bz + 1), s.h, 1.5, 3, 0.012 * jet * spill, 0.07 * jet * spill, 0.34 * jet * spill);
     }
@@ -284,8 +284,18 @@ export class Fx {
     const lamp = behind ? c.tail : c.head, size = behind ? c.tailR : c.headR, core = Math.min(0.075, Math.max(0.045, size.y)) * (behind && br ? 1.35 : 1), half = Math.max(0, size.x - core * 0.5);
     for (let side = -1; side <= 1; side += 2) {
       const lx = side * lamp.x, x = wx(lx, lamp.z), z = wz(lx, lamp.z), dx = cam.position.x - x, dy = cam.position.y - lamp.y, dz = cam.position.z - z, k = 0.2 / Math.hypot(dx, dy, dz);
+      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, 0.24, (br ? 0.2 : 0.075) * hr.lamp, 0.001, 0.001, ch * half * 0.6, 0, -sh * half * 0.6); // red glare in the wet air round the lamp
+      if (!mine && hr.wet > 0.3) { // the road holds the lamp as a long thin streak running towards the lens
+        const flat = Math.hypot(dx, dz), run = Math.min(9, flat * 0.4), I = (behind ? (br ? 0.3 : 0.12) : 0.2) * hr.wet * Math.min(1, Math.max(0, (flat - 6) / 6));
+        if (I > 0.005) this.pools.put(x + (dx / flat) * run * 0.6, z + (dz / flat) * run * 0.6, Math.atan2(dx, dz), 0.16, run, I, behind ? I * 0.02 : I * 1.04, behind ? I * 0.02 : I * 1.2);
+      }
       if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 0.65, br ? 0.55 : 0.2 * (0.3 + 0.7 * hr.lamp), br ? 0.02 : 0.004, br ? 0.014 : 0.003, ch * half * 0.85, 0, -sh * half * 0.85);
       else if (hr.lamp && !(mine && this.hood)) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3 * hr.lamp, 0.34 * hr.lamp, 0.45 * hr.lamp, ch * half, 0, -sh * half);
+    }
+    if (hr.rain && hr.lamp && live) for (let i = 0; i < (mine ? 26 : 10); i++) { // rain shows where the headlamps catch it: short bright ticks in the two cones
+      const u = (i * 0.618) % 1, d = 1.5 + u * 8, lx = (i & 1 ? 1 : -1) * (c.head.x + u * 0.5) + Math.sin(i * 12.9) * (0.1 + u * 0.7), y = 0.1 + ((i * 0.377 - this.t * 2.3) % 1 + 1) % 1 * (0.9 - u * 0.35);
+      const x = wx(lx, c.head.z - d), z = wz(lx, c.head.z - d), near = Math.min(1, Math.max(0, (Math.hypot(x - cam.position.x, z - cam.position.z) - 5) / 4)), I = 0.55 * (1 - u) * near;
+      this.glints.put(x, y, z, 0.012, I * 0.8, I * 0.95, I * 1.3, 0, 0.035, 0);
     }
     const glow = (br ? 0.16 : 0.055) * hr.lamp; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
     if (!mine) this.pools.put(wx(0, c.head.z - 4.5), wz(0, c.head.z - 4.5), s.h, 1.9, 5, 0.05 * hr.lamp, 0.056 * hr.lamp, 0.07 * hr.lamp);
