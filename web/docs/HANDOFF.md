@@ -2,10 +2,12 @@
 
 **Start here.** The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). It passes the type check and 90 tests. The gap list and who closed what: `web/docs/GAPS_2026-12-25.md`, "Wave 4".
 
+**Release state.** Build 111 (`8bb148cfc`) is on TestFlight, and 1.2.0 with that build is Waiting for Review since 19:46, manual release. The three leaderboards are not part of that submission.
+
 ## What is in the game
 - Career of 20 races, then the Night League with 20 more, 120 stars. Stars follow the targets shown on the race card. Bosses and chases ease after losses. A test walks both seasons with an average driver, so no event can block the road unnoticed.
 - Circuit, knock-out, duel, time trial, drift and police chase; daily race with a seven-day streak; ghost; 15 achievements.
-- Three places, mostly night and rain (2 of the first 20 races at sunset); lit Ortakoy bridge.
+- Three places, mostly night and rain (2 of the first 20 races at sunset); Bosphorus bridge at Ortakoy built in code and lit red (the owner's choice).
 - Online racing, invites and world ranking over Game Center.
 - Lessons on the road, tilt steering, controller, sensitivity, three cameras.
 - Sound and music made in code, in a worker (`src/audio/worker`), so the first touch does not freeze.
@@ -23,9 +25,9 @@ Independent release check: flow at two phone sizes, budgets (450k triangles, 250
 People's faces and hands look plastic close up, dark vans are flat, shader objects grow slightly over many races (0 to 12 in 9).
 
 ## Rules that bite
-- Leaderboards `se.best.coast`, `se.best.beyoglu`, `se.best.nisantasi` exist in App Store Connect as drafts. They have not been submitted for review.
+- Leaderboards `se.best.coast`, `se.best.beyoglu`, `se.best.nisantasi` exist in App Store Connect but are not in review. Apple takes a first leaderboard only together with an app version: take 1.2.0 out of review and submit all four together, or add them to the next version. A draft submission holding `se.best.coast` is open.
 - iOS builds: always pass `-f game=web`; the workflow's default is the old Godot game. A push that touches `web/ios` starts a build and cancels one that is running on the same branch. "The job was not acquired by Runner" means that no Mac was free: run it again.
-- Uploads to TestFlight are approved; App Store submission is not.
+- Uploads to TestFlight are approved; the owner also approved the review submission of 1.2.0. Pressing "release" stays with the owner.
 - One GPU page at a time, through `tools/browser.mjs`; this PC has hard-reset under graphics load.
 
 ---

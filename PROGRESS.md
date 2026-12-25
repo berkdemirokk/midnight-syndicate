@@ -1,5 +1,12 @@
 # Progress
 
+## Session 2026-12-25 (owner's PC, night): red bridge, build 111 on TestFlight, 1.2.0 waiting for review (draft PR #35)
+- Bosphorus bridge rebuilt in code (two towers, thin hangers, piers) and lit red on the owner's order (`47f80e02d`, `8bb148cfc`). `landmark_bridge_v2_lod1.glb` is no longer loaded but still ships.
+- Evidence: type check, 90/90 tests, build, play-through and online check on the desktop; the bridge pictures and the simulator menu of build 110 were looked at. Build 111 (same commit) uploaded to TestFlight, run 51812765472.
+- Privacy and support pages published on branch `pages`. App Store: new texts, subtitles and 7 pictures per language; Game Center on; release manual.
+- App Store Connect shows 1.2.0 (111) submitted at 19:46, status Waiting for Review. This session did not press submit. The submission holds the version only: the three leaderboards are not in it, and Apple accepts a first leaderboard only together with an app version. Until they are approved, expect no world ranking in the store version.
+- Not checked: an iPhone, two phones online, sound by ear, tilt, controller; sunset with the red bridge was not reviewed by the lead.
+
 ## Session 2026-12-25 (owner's PC, evening): the Three.js game's gap list closed (branch claude/lucid-einstein-zyecrc, draft PR #35)
 - Career 20 + Night League 20 races, 15 achievements, streak money, chase in quick race; stars follow the shown targets; a test walks both seasons (`a7a6dfd64`, `ffc416bb9`).
 - Police seen from the start, lessons on the road, tilt, controller, camera floors, soft wind (`9cd8cb93d`, `0220f128d`, `d7969ec1c`).
