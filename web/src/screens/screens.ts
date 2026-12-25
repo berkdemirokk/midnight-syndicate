@@ -193,7 +193,7 @@ export class Screens {
   private closeUnlock(): void { clearTimeout(this.unlockTimer); $('#unlock').hidden = true; }
   /** A yes-or-no question; closing it any other way is a no. */
   private ask(text: string, sub: string, yes: string): Promise<boolean> {
-    const d = $<HTMLDialogElement>('#d-ask'); put('#ask-text', text); put('#ask-sub', sub); put('#ask-yes', yes); d.returnValue = '';
+    const d = $<HTMLDialogElement>('#d-ask'); put('#ask-text', text); put('#ask-sub', sub); put('#ask-yes', yes); $('#ask-yes').classList.toggle('erase', yes === T.resetYes); d.returnValue = '';
     $('#ask-yes').onclick = () => d.close('yes'); $('#ask-no').onclick = () => d.close(); show(d);
     return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
   }

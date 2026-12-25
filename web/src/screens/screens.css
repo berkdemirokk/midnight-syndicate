@@ -10,6 +10,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline
 .main,.line,.chip{border-radius:var(--r);min-height:46px;padding:9px 18px;font-weight:700;letter-spacing:.02em;line-height:1.15}
 .main{background:var(--fill);color:var(--ink);text-shadow:none;font-size:21px;box-shadow:inset 0 1px 0 #fff9,0 8px 22px #0007}
 .main[aria-disabled=true]{filter:grayscale(.8) brightness(.6)}
+.main.erase{background:#c8322b;color:#fff}
 .line{background:var(--glass);box-shadow:var(--edge);color:var(--ivory);font-size:17px;white-space:nowrap}
 .chip{min-height:44px;min-width:44px;padding:8px 16px;background:var(--glass);box-shadow:var(--edge);color:var(--ivory);font-size:15px;border-radius:22px;white-space:nowrap}
 /* Segmented control: one track, the chosen piece raised in gold */
