@@ -104,20 +104,23 @@ const stand = (cam: THREE.PerspectiveCamera, w: World): void => { const [s, d, y
 /** Mirror camera below the road plane; writes a small image the wet materials read. */
 export class Mirror {
   readonly target: THREE.WebGLRenderTarget; private readonly cam = new THREE.PerspectiveCamera(); private readonly low = new Map<Car, THREE.Group>();
+  // scratch, reused: the mirror is drawn every frame
+  private readonly d = new THREE.Vector3(); private readonly up = new THREE.Vector3(); private readonly cars: Car[] = []; private readonly off: THREE.Object3D[] = [];
   constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: 8 }); }
   /** Frees the stand-ins of a race that is over; their materials belong to the cars. */
   clear(): void { for (const g of this.low.values()) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); this.low.clear(); }
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, w: World, hide: THREE.Object3D[]): void {
     if (STAND) stand(cam, w);
-    const c = this.cam, d = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+    const c = this.cam, d = this.d.set(0, 0, -1).applyQuaternion(cam.quaternion), up = this.up.set(0, 1, 0).applyQuaternion(cam.quaternion), cars = this.cars, off = this.off;
     c.position.set(cam.position.x, -cam.position.y, cam.position.z); c.up.set(up.x, -up.y, up.z); c.lookAt(c.position.x + d.x, c.position.y - d.y, c.position.z + d.z); c.projectionMatrix.copy(cam.projectionMatrix); c.projectionMatrixInverse.copy(cam.projectionMatrixInverse); c.updateMatrixWorld();
     w.reflect.mat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
     // Cars are swapped for their simple stand-ins, whichever detail level is showing
-    const cars: [Car, THREE.Group][] = []; for (const o of scene.children) for (const k of o.children) if (k instanceof Car && k.visible) { let g = this.low.get(k); if (!g) { k.updateWorldMatrix(true, true); this.low.set(k, (g = lowCar(k))); } cars.push([k, g]); }
-    for (const [k, g] of cars) { k.visible = false; if (g.parent !== k.parent) k.parent!.add(g); g.visible = true; }
-    const was = [...w.wet, ...hide].map(o => [o, o.visible] as const); for (const [o] of was) o.visible = false; w.select(cam.position, true);
+    cars.length = off.length = 0; for (const o of scene.children) for (const k of o.children) if (k instanceof Car && k.visible) { if (!this.low.has(k)) { k.updateWorldMatrix(true, true); this.low.set(k, lowCar(k)); } cars.push(k); }
+    for (const k of cars) { const g = this.low.get(k)!; k.visible = false; if (g.parent !== k.parent) k.parent!.add(g); g.visible = true; }
+    // only what was showing is switched off, so only that is switched back on
+    for (const o of w.wet) if (o.visible) off.push(o); for (const o of hide) if (o.visible) off.push(o); for (const o of off) o.visible = false; w.select(cam.position, true);
     const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; w.reflect.tex.value = null;
     r.setRenderTarget(this.target); r.clear(); r.render(scene, c); r.setRenderTarget(null); r.toneMapping = tm; w.reflect.tex.value = this.target.texture;
-    for (const [o, v] of was) o.visible = v; for (const [k, g] of cars) { k.visible = true; g.visible = false; } w.select(cam.position, false); w.live(cam);
+    for (const o of off) o.visible = true; for (const k of cars) { k.visible = true; this.low.get(k)!.visible = false; } w.select(cam.position, false); w.live(cam);
   }
 }

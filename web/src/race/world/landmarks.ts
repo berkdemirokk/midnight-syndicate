@@ -2,7 +2,7 @@
  *  Light is painted into the vertices: one draw each. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { CONCRETE, STAR, TILES } from './atlas';
+import { PANE, CONCRETE, STAR, TILES } from './atlas';
 import { tree, type Glow } from './dress';
 import { ROUTE, ring } from './houses';
 import type { Spot } from './life';
@@ -164,7 +164,10 @@ const tramcar = (b: Bag, glow: Glow[]): void => {
 };
 /** The square: stone paving, a lantern monument of four arches round a flame-topped shaft, the tram at its edge, benches and tall lamps. */
 const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
-  for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { const x0 = -half + (half * i) / 6, x1 = x0 + half / 6, z0 = (-set * j) / 5, z1 = z0 - set / 5; b.quad([x0, 0.13, z0], [x1, 0.13, z0], [x1, 0.13, z1], [x0, 0.13, z1], { c: mul(hex(0x8d8478), (i + j) % 2 ? 1 : 0.86), cell: CONCRETE, gloss: 0.35, soft: true }); }
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { const x0 = -half + (half * i) / 6, x1 = x0 + half / 6, z0 = (-set * j) / 5, z1 = z0 - set / 5; b.quad([x0, 0.13, z0], [x1, 0.13, z0], [x1, 0.13, z1], [x0, 0.13, z1], { c: mul(hex(0x8d8478), (i + j) % 2 ? 1 : 0.7), cell: CONCRETE, gloss: 0.04, soft: true }); }
+  // The neighbours' end walls look on to the square: shop light below, windows above, some of them lit
+  for (const e of [-1, 1]) { const x = e * (half - 0.08), pane = (z: number, y: number, w: number, h: number, k: Look): void => { b.quad([x, y, z + (e * w) / 2], [x, y, z - (e * w) / 2], [x, y + h, z - (e * w) / 2], [x, y + h, z + (e * w) / 2], k); };
+    for (let z = -2; z > -10; z -= 2.4) { pane(z, 0.6, 1.7, 2.8, { c: [1, 0.7, 0.4], cell: PANE[0], glow: 0.8 }); for (let f = 0; f < 3; f++) pane(z, 5.2 + f * 3.2, 1.1, 1.9, r() < 0.45 ? { c: r() < 0.8 ? [1, 0.78, 0.52] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.25 + r() * 0.5 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }); } }
   const mz = -13, m: Look = { c: STONE, cell: CONCRETE }, lit: Look = { c: STONE, glow: 0.34 }, bronze: Look = { c: hex(0x9a7236), glow: 0.3, gloss: 1 };
   b.lathe([[7.4, 0.14], [7.4, 0.17], [5.4, 0.18]], 24, { c: hex(0x4a4038), gloss: 0.6, soft: true }, 0, 0, mz); b.lathe([[4.6, 0.14], [4.5, 0.42], [3.8, 0.44], [3.7, 0.72], [3, 0.74], [2.9, 1.02], [0, 1.02]], 8, m, 0, 0, mz);
   for (const e of [-1, 1]) for (const f of [-1, 1]) { b.box(0.85, 5.6, 0.85, e * 1.75, 3.8, mz + f * 1.75, lit, 'lrfk'); b.box(1.1, 0.4, 1.1, e * 1.75, 6.75, mz + f * 1.75, m, 'lrfktb'); }

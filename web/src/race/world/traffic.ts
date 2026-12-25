@@ -67,7 +67,7 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
     }
   };
   return (near, far, c) => {
-    const r = seeded(c.seed); r(); r(); const q = r(), kind = q < (c.smart ? 0.82 : 0.4) ? 0 : q < (c.smart ? 0.94 : 0.75) ? 1 : 2, m = models[kind], paint = kind === 0 && (!c.smart || c.seed % 6 === 0) ? TAXI : PAINT[Math.floor(r() * PAINT.length)];
+    const r = seeded(c.seed); r(); r(); const q = r(), kind = q < (c.smart ? 0.82 : 0.4) ? 0 : q < (c.smart ? 0.94 : 0.75) ? 1 : 2, m = models[kind], paint = kind === 0 && (!c.smart || c.seed % 6 === 0) ? TAXI : PAINT[kind ? [0, 2, 3, 4, 6][Math.floor(r() * 5)] : Math.floor(r() * PAINT.length)]; // a van in white reads as a paper model under the lamps
     for (const [b, lod] of [[near, 0], [far, 1]] as const) {
       b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, m, lod, paint); // the models face +Z
       // Wheels are turned here: the models' own cost a third of a car

@@ -15,7 +15,7 @@ export const quaySquare = (lay: Layout, glow: Glow[], spots: Spot[], wisps: Wisp
   const light = (p: RGB, i: number, c: RGB): void => { b.extra.push({ p: new THREE.Vector3(...p), i, c }); };
   for (let s = from + 6; s < to; s += 12) light(P(s, edge - 7, 3.2), 22, [1, 0.62, 0.28]);
   for (let s = from; s < to - 0.1; s += 8) { b.origin(s, edge - 6);
-    for (let j = 0; j < 4; j++) { const a = edge - (13 * j) / 4, c = edge - (13 * (j + 1)) / 4; b.quad(P(s + 8, a, KERB + 0.04), P(s, a, KERB + 0.04), P(s, c, KERB + 0.04), P(s + 8, c, KERB + 0.04), { c: mul(hex(0x9a9082), ((s - from) / 8 + j) % 2 ? 1 : 0.8), cell: CONCRETE, gloss: 0.4, soft: true }, [0, 0, 1, 1], [[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]]); }
+    for (let j = 0; j < 4; j++) { const a = edge - (13 * j) / 4, c = edge - (13 * (j + 1)) / 4; b.quad(P(s + 8, a, KERB + 0.04), P(s, a, KERB + 0.04), P(s, c, KERB + 0.04), P(s + 8, c, KERB + 0.04), { c: mul(hex(0x948a7c), ((s - from) / 8 + j) % 2 ? 1 : 0.8), cell: CONCRETE, gloss: 0.05, soft: true }, [0, 0, 1, 1], [[0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 1, 0]]); }
     for (const y of [0.55, 1.05]) b.quad(P(s, far + 0.1, y - 0.03), P(s + 8, far + 0.1, y - 0.03), P(s + 8, far + 0.1, y + 0.03), P(s, far + 0.1, y + 0.03), { c: hex(0x4a5058), gloss: 0.6 });
     for (let k = 0; k < 8; k += 2) { b.at(s + k, far + 0.1); b.box(0.07, 1.05, 0.07, 0, KERB + 0.52, 0, { c: hex(0x30343a), gloss: 0.5 }, 'lrfk'); } b.origin(s, edge - 6);
     b.quad(P(s, far, -1.8), P(s + 8, far, -1.8), P(s + 8, far, KERB + 0.04), P(s, far, KERB + 0.04), { c: hex(0x4a463e), cell: CONCRETE }); }
