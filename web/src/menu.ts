@@ -13,7 +13,7 @@ import { T, lira } from './screens/text';
 
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
-const PLACE = Object.keys(PLACES) as PlaceId[], MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift'];
+const PLACE = Object.keys(PLACES) as PlaceId[], MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase'];
 /** How an event's weather reads. */
 export const weather = (e: RaceEvent): string => (e.rain ? T.rain : T[e.time]);
 /** One labelled row of choices. */
@@ -47,16 +47,16 @@ export class Menu {
   }
   private quick(): void {
     const p = this.pick, paint = (): void => {
-      $('#q-rows').replaceChildren(
+      $('#q-rows').replaceChildren(...[
         row(T.place_, PLACE, p.place, v => say(PLACES[v].name), v => { p.place = v; paint(); }), row(T.weather, SKIES, p.sky, v => T.skies[v], v => { p.sky = v; paint(); }),
         row(T.modeL, MODE, p.mode, v => T.mode[v], v => { p.mode = v; if (v === 'knockout') p.laps = 3; paint(); }),
-        row(T.lapsL, p.mode === 'knockout' ? [3] : [1, 2, 3, 5], p.laps, String, v => { p.laps = v; paint(); }));
+        p.mode === 'chase' ? '' : row(T.lapsL, p.mode === 'knockout' ? [3] : [1, 2, 3, 5], p.laps, String, v => { p.laps = v; paint(); })]); // a chase is run against the clock, not laps
     };
     paint(); show($<HTMLDialogElement>('#d-quick'));
   }
   /** Rivals as strong as the car in hand, whatever it is. */
   private quickEvent(): RaceEvent {
-    const { place, sky, mode, laps } = this.pick, w = onlineEvent(place, sky), e: RaceEvent = { mode, id: 'quick', chapter: 0, name: { tr: 'Hızlı Yarış', en: 'Quick Race' }, laps: laps || LAPS_BY_MODE[mode], place, time: w.time, rain: w.rain, skills: [0.925, 0.9, 0.875], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 };
+    const { place, sky, mode, laps } = this.pick, w = onlineEvent(place, sky), e: RaceEvent = { mode, traffic: mode === 'chase', police: mode === 'chase' ? 2 : undefined, id: 'quick', chapter: 0, name: { tr: 'Hızlı Yarış', en: 'Quick Race' }, laps: mode === 'chase' ? LAPS_BY_MODE.chase : laps, place, time: w.time, rain: w.rain, skills: [0.925, 0.9, 0.875], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 };
     e.power = rating(spec(this.ui.save)) / rating(rivalSpec('kagero', e)); return e;
   }
 }
