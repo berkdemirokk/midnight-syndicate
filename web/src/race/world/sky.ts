@@ -23,8 +23,8 @@ const sunSky = (): string => {
 const rainSky = (): string => `varying vec3 d; uniform float inMirror,uT; ${HAZE}
   float cl(vec2 q){ return texture2D(nz,q*.11).r*.60+texture2D(nz,q*.37+.3).r*.28+texture2D(nz,q*1.3).r*.12; }
   void main(){ vec3 v=normalize(d); float y=max(v.y,0.); vec2 q=v.xz/(y+.17)+vec2(uT*.02,uT*.008);
-    float a=cl(q), b=cl(q*2.1+4.7-uT*.012); vec3 c=mix(vec3(.016,.020,.032),vec3(.052,.050,.062),smoothstep(.38,.66,a))+vec3(.030,.026,.030)*smoothstep(.5,.75,b);
-    c+=vec3(.150,.082,.040)*exp(-y*6.5)*(.55+.9*a); // the town's sodium glow on the cloud base
+    float a=cl(q), b=cl(q*2.1+4.7-uT*.012); vec3 c=mix(vec3(.006,.012,.034),vec3(.030,.040,.074),smoothstep(.38,.66,a))+vec3(.030,.026,.030)*smoothstep(.5,.75,b);
+    c+=vec3(.095,.050,.040)*exp(-y*8.)*(.55+.9*a); // the town's sodium glow on the cloud base
     float slot=floor(uT/9.), t=fract(uT/9.)*9., h=fract(sin(slot*91.3)*4375.85), bolt=step(.55,h)*(exp(-abs(t-.3)*18.)+.6*exp(-abs(t-.55)*26.));
     vec2 to=vec2(cos(h*40.),sin(h*40.)); c+=vec3(.55,.62,.85)*bolt*smoothstep(.35,.75,a)*pow(max(dot(normalize(v.xz),to),0.),6.)*exp(-y*2.5)*(1.-inMirror*.4);
     gl_FragColor=vec4(c,1.); }`;
@@ -40,7 +40,7 @@ export const sky = (): THREE.Mesh => {
         c+=vec3(.55,.6,.7)*star*(1.-k)*smoothstep(.12,.5,y); float edge=clamp((a-b)*5.+.35,0.,1.);
         // measured on the picture plane, not by angle: by angle the moon stretches into an ellipse near the picture's edge
         vec2 off=(cp.xy/cp.w-mp.xy/mp.w)/vec2(projectionMatrix[0][0],projectionMatrix[1][1]); float mr=mp.w>0.?dot(off,off):9.; float disc=1.-smoothstep(.0180*.0180,.0208*.0208,mr); vec3 mc=vec3(.98,.95,.86)*(.62+.6*texture2D(nz,(v.xy-mo.xy)*9.).r); c=mix(c,mc,disc*(1.-inMirror*.85)); c+=(vec3(.045,.052,.070)*exp(-mr*140.)+vec3(.018,.022,.032)*exp(-mr*14.))*(1.-inMirror*.7);
-        vec3 cc=vec3(.008,.010,.020)+vec3(.120,.136,.185)*edge*(.20+pow(near,4.)*.85)*(1.-inMirror*.45)+vec3(.085,.042,.020)*exp(-y*5.5)*(1.15-edge); c=mix(c,cc,k*.86);
+        vec3 cc=vec3(.008,.010,.020)+vec3(.120,.136,.185)*edge*(.20+pow(near,4.)*.85)*(1.-inMirror*.45)+vec3(.048,.026,.028)*exp(-y*7.)*(1.15-edge); c=mix(c,cc,k*.86);
         gl_FragColor=vec4(c,1.); }` });
   const s = new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), m); s.frustumCulled = false; s.renderOrder = -10; return s;
 };
@@ -68,6 +68,6 @@ const hills = (seed: number, high: number, haze: number, lights: number): HTMLCa
   if (hr.time === 'day') { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(150,180,214,${0.42 + haze * 0.3})`; c.fillRect(0, 0, 2048, 256); c.globalCompositeOperation = 'source-over'; }
   const g = c.createLinearGradient(0, 150, 0, 256); g.addColorStop(0, '#0000'); g.addColorStop(1, `rgba(${P.foot},${0.18 + haze * 0.2})`); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, 2048, 256);
 });
-export const farShore = (): THREE.Mesh[] => ([[1900, 5, 250, 150, 0.9, 0.14, 8], [1450, 9, 170, 205, 0.25, 0.26, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
+export const farShore = (): THREE.Mesh[] => ([[1900, 5, 250, 150, 0.9, 0.24, 8], [1450, 9, 170, 205, 0.25, 0.42, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
   const t = new THREE.CanvasTexture(hills(seed, high, hz, li)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rep; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = h / 2 - 4; m.renderOrder = -9 + i; return m;
 });

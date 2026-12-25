@@ -56,7 +56,7 @@ export const streaks = (lights: Shine[]): THREE.Mesh => {
   const m = new THREE.ShaderMaterial({
     uniforms: { nz: { value: noise }, uT: time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: `attribute vec3 aL,aC; attribute vec3 aS; uniform float uT; varying vec2 vU; varying vec3 vC; varying vec4 vW;
-      vec3 pal(float i){ return i<.5?vec3(.12,.32,1.):(i<1.5?vec3(.6,.1,1.):(i<2.5?vec3(1.,.07,.12):vec3(1.,.72,.40))); }
+      vec3 pal(float i){ return i<.5?vec3(.04,.16,1.):(i<1.5?vec3(.85,.02,.72):(i<2.5?vec3(1.,.02,.05):vec3(.78,.84,1.))); }
       void main(){ float ch=max(cameraPosition.y-aS.z,.5), h=max(aL.y-aS.z,.5); vec2 to=aL.xz-cameraPosition.xz; float far=length(to), d=far*ch/(ch+h); to/=far;
         float a0=ch/d, a=mix(a0*.82, a0+.012+min(.06,h*.0011), position.y), r=ch/max(a,1e-4); vec2 w=cameraPosition.xz+to*r+vec2(-to.y,to.x)*position.x*(.35+r*.0032)*aS.y;
         vU=vec2(position.x, (a-a0)/(.012+min(.06,h*.0011))); vW=vec4(w, a, far);

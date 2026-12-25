@@ -45,12 +45,12 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
   bg.traverse(o => { o.visible = !/Lamp/.test(((o as THREE.Mesh).material as THREE.Material | undefined)?.name ?? ''); });
   bake(bridge, bg, bm, (name, y, n) => { // towers floodlit from their feet in warm white, a violet wash higher up, the girder a blue line
     const foot = Math.exp(-y / 45), deck = Math.exp(-Math.abs(y - 66) / 26), crown = y > 140 ? (y - 140) / 40 : 0, face = 0.55 + 0.45 * Math.abs(n.x) + 0.2 * Math.abs(n.z);
-    if (/Steel/.test(name)) { const k = (0.035 + 0.42 * foot + 0.14 * deck + 0.22 * crown) * face, v = Math.min(1, Math.max(0, (y - 70) / 60)); return { c: n.y < -0.5 ? [0.016, 0.032, 0.095] : [k * (1 - 0.45 * v) + 0.015, k * (0.78 - 0.52 * v) + 0.02, k * (0.55 + 0.35 * v) + 0.05], glow: 1 }; }
+    if (/Steel/.test(name)) { const k = (0.05 + 0.6 * foot + 0.2 * deck + 0.36 * crown) * face, v = Math.min(1, Math.max(0, (y - 70) / 60)); return { c: n.y < -0.5 ? [0.07, 0.035, 0.17] : [k * (1 - 0.45 * v) + 0.015, k * (0.78 - 0.52 * v) + 0.02, k * (0.55 + 0.35 * v) + 0.05], glow: 1 }; }
     return { c: /Cable/.test(name) ? [0.05, 0.045, 0.11] : [0.04 + 0.10 * foot, 0.045 + 0.075 * foot, 0.07 + 0.05 * foot], glow: 1 }; });
   // Tower legs: the model's flat faces are clad in courses of plate, each graded from the lamp colour below to the one above, with dark joints and one lit edge
   bridge.origin(560, -H - 34);
   for (const x0 of [-540, 540]) for (const z0 of [-1, 1]) { const corner = (y: number, ex: number, ez: number): THREE.Vector3 => { const f = y / 170, x = x0 + ex * (4.7 - 1.7 * f + 0.12), z = z0 * ((ez > 0 ? 24.4 - 4.2 * f : 18.9 - 2.7 * f) + ez * 0.12); return new THREE.Vector3(x, y, z).applyMatrix4(bm); };
-    const tone = (y: number, k: number): RGB => { const v = Math.min(1, Math.max(0, (y - 70) / 60)), e = (0.035 + 0.42 * Math.exp(-y / 45) + 0.14 * Math.exp(-Math.abs(y - 66) / 26)) * k; return [e * (1 - 0.45 * v) + 0.015, e * (0.78 - 0.52 * v) + 0.02, e * (0.55 + 0.35 * v) + 0.05]; };
+    const tone = (y: number, k: number): RGB => { const v = Math.min(1, Math.max(0, (y - 70) / 60)), e = (0.05 + 0.55 * Math.exp(-y / 45) + 0.2 * Math.exp(-Math.abs(y - 66) / 26)) * k; return [e * (1 - 0.45 * v) + 0.015, e * (0.78 - 0.52 * v) + 0.02, e * (0.55 + 0.35 * v) + 0.05]; };
     const ring = [[1, 1], [1, -1], [-1, -1], [-1, 1]] as const;
     for (let i = 0; i < 4; i++) { const [a, c] = z0 > 0 ? [ring[(i + 1) % 4], ring[i]] : [ring[i], ring[(i + 1) % 4]], side = i % 2 ? 0.7 : 1.05;
       const plate = (y0: number, y1: number, u0: number, u1: number, k0: number, k1: number): void => { const at = (y: number, u: number): RGB => corner(y, a[0], a[1]).lerp(corner(y, c[0], c[1]), u).toArray(); const q = [at(y0, u0), at(y0, u1), at(y1, u1), at(y1, u0)], id = q.map((v, j) => bridge.vert(...v, (v[0] - corner((y0 + y1) / 2, 0, 0).x), 0, (v[2] - corner((y0 + y1) / 2, 0, 0).z), 0.5, 0.5, { c: tone(v[1], j < 2 ? k0 : k1), glow: 1 })); bridge.i.push(id[0], id[1], id[2], id[0], id[2], id[3]); };
@@ -63,14 +63,20 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
   // The light on the bridge: strings on the cables, a curtain on the hangers, outlines up the portal frames, and two rows along the deck
   const spans: Span[] = [], at = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z).applyMatrix4(bm), line = (a: THREE.Vector3, b: THREE.Vector3, q: Omit<Span, 'a' | 'b'>): void => { spans.push({ a, b, ...q }); };
   const ks = [...top.keys()].sort((a, b) => a - b), hi = (x: number): number => { let a = ks[0]; for (const k of ks) { if (k * 10 >= x) { const f = k === a ? 0 : (x / 10 - a) / (k - a); return top.get(a)! * (1 - f) + top.get(k)! * f; } a = k; } return top.get(a)!; };
-  for (const z of [-19, 19]) for (let x = -760; x < 730; x += 15) { const y = hi(x), y1 = hi(x + 15); if (y > 68 && y1 > 68) line(at(x, y + 0.6, z), at(x + 15, y1 + 0.6, z), { show: 0, w: 2.6, k: 3.6, bead: 5 }); }
-  for (let x = -743; x <= 730; x += 14) for (const z of [-17, 17]) { const y = hi(x) - 1; if (y > 78) line(at(x, 74, z), at(x, y, z), { show: 0.06, w: 0.45, k: 0.95, fade: 0.65 }); }
-  for (const x of [-540, 540]) { for (const z of [-23, 23]) for (const e of [-6, 6]) line(at(x + e, 4, z), at(x + e, 186, z), { show: 0.18, w: 0.9, k: 1.5, fade: 0.45 });
-    for (const y of [40, 122, 186]) { for (const e of [-6, 6]) line(at(x + e, y, -23), at(x + e, y, 23), { show: 0.3, w: 1, k: 2.2 }); bridge.origin(560, -H - 34); const q = at(x, y - 3, 0); bridge.box(9, 6, 40, q.x, q.y, q.z, { c: [0.05, 0.05, 0.07], glow: 1 }, 'lrtbfk'); } }
-  for (const z of [-16.5, 16.5]) { line(at(-760, 63.5, z), at(730, 63.5, z), { show: 0.5, w: 1.1, k: 1.25 }); line(at(-760, 73, z * 0.95), at(730, 73, z * 0.95), { c: [1, 0.55, 0.2], w: 0.9, k: 1.9, bead: 13 }); }
+  for (const z of [-19, 19]) for (let x = -760; x < 730; x += 15) { const y = hi(x), y1 = hi(x + 15); if (y > 68 && y1 > 68) line(at(x, y + 0.6, z), at(x + 15, y1 + 0.6, z), { show: 0, w: 2.6, k: 2.3, bead: 7 }); }
+  // A lamp on every few metres of both main cables, turning colour with the ribbon under it; a soft glow in the damp air round the span
+  const phase = (x: number): number => (((x - 650) / 900) % 1 + 1) % 1; // the model sits 650 m out, and the ribbons take their colour from the world's x
+  for (const z of [-19, 19]) for (let x = -760; x < 730; x += 11) { const y = hi(x); if (y > 68) glow.push({ p: at(x, y + 1.2, z), c: [1.7, 1.7, 1.7], size: 3, fx: [51, phase(x)] }); }
+  for (let x = -720; x <= 60; x += 130) glow.push({ p: at(x, 112 + 40 * Math.abs(x) / 720, 0), c: [0.035, 0.035, 0.035], size: 70, fx: [51, phase(x)] }); // over the water only: never near the lens
+  for (let x = -743; x <= 730; x += 37) for (const z of [-15, 15]) glow.push({ p: at(x, 76, z), c: [3.2, 1.9, 0.8], size: 3.4 });
+  for (let x = -743; x <= 730; x += 14) for (const z of [-17, 17]) { const y = hi(x) - 1; if (y > 78) line(at(x, 74, z), at(x, y, z), { show: 0.06, w: 0.8, k: 1.45, fade: 0.15 }); }
+  for (const x of [-540, 540]) { for (const z of [-23, 23]) for (const e of [-6, 6]) line(at(x + e, 4, z), at(x + e, 186, z), { c: [1, 0.84, 0.58], w: 1.2, k: 1.5, fade: 0.4 });
+    for (const y of [40, 122, 186]) { for (const e of [-6, 6]) line(at(x + e, y, -23), at(x + e, y, 23), { show: 0.3, w: 1.3, k: 2.8 }); bridge.origin(560, -H - 34); const q = at(x, y - 3, 0); bridge.box(9, 6, 40, q.x, q.y, q.z, { c: [0.05, 0.05, 0.07], glow: 1 }, 'lrtbfk'); } }
+  for (const z of [-16.5, 16.5]) { line(at(-760, 63.5, z), at(730, 63.5, z), { show: 0.5, w: 1.2, k: 1.45 }); line(at(-760, 73, z * 0.95), at(730, 73, z * 0.95), { c: [1, 0.55, 0.2], w: 1, k: 2.2, bead: 13 }); }
+  for (const z of [-9, 9]) line(at(-760, 61.5, z), at(730, 61.5, z), { show: 0.4, w: 1.4, k: 0.5 }); // washed underside, seen from below
   // Traffic: white lamps one way, red the other
-  const v = new THREE.Vector3(1500, 0, 0), tr = seeded(31); for (let i = 0; i < 140; i++) { const f = i % 2 === 0; glow.push({ p: new THREE.Vector3(f ? -765 : 735, 68.5, f ? -15 : 15).applyMatrix4(bm), c: f ? [7, 6.4, 5.5] : [7, 0.4, 0.2], size: 4, mv: [f ? v.x : -v.x, 0, 0, 0.0125 + tr() * 0.004], fx: [0, tr()] }); }
-  for (const x of [-540, 540]) { for (const z of [-20, 20]) glow.push({ p: new THREE.Vector3(x, 166, z).applyMatrix4(bm), c: [3, 0.15, 0.1], size: 5, fx: [2.6, 0] }); for (const z of [-30, 30]) glow.push({ p: new THREE.Vector3(x, 6, z).applyMatrix4(bm), c: [2.6, 2, 1.3], size: 14 }); }
+  const v = new THREE.Vector3(1500, 0, 0), tr = seeded(31); for (let i = 0; i < 140; i++) { const f = i % 2 === 0; glow.push({ p: new THREE.Vector3(f ? -765 : 735, 68.5, f ? -15 : 15).applyMatrix4(bm), c: f ? [7, 6.4, 5.5] : [7, 0.4, 0.2], size: 5, mv: [f ? v.x : -v.x, 0, 0, 0.0125 + tr() * 0.004], fx: [0, tr()] }); }
+  for (const x of [-540, 540]) { for (const z of [-20, 20]) glow.push({ p: new THREE.Vector3(x, 166, z).applyMatrix4(bm), c: [3, 0.15, 0.1], size: 9, fx: [2.6, 0] }); for (const z of [-30, 30]) glow.push({ p: new THREE.Vector3(x, 6, z).applyMatrix4(bm), c: [1.3, 1, 0.65], size: 9 }); }
   const mp = t.at(560, -H - 34), mosque = new Bag(lay), mm = spin(mp.x, -0.2, mp.z, 0.9), stone = hex(0xcabb9e), dome = hex(0x8a929c);
   // Night exposure: dim stone, warm from its own footlights and from the street lamps in front, so the wall falls off upwards instead of reading as one flat cream
   const wp = new THREE.Vector3(), lamps = lay.left.filter(l => Math.hypot(l.x - mp.x, l.z - mp.z) < 80);
@@ -92,13 +98,17 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
   const r = seeded(63); for (let i = 0; i < 1600; i++) { const low = i < 170, a = low ? (i / 170) * Math.PI * 1.25 + 2.55 : r() * Math.PI * 1.25 + 2.55, d = 1380, w = r(); glow.push({ p: new THREE.Vector3(Math.sin(a) * d, low ? 3 + r() * 3 : 6 + r() ** 1.6 * 85, Math.cos(a) * d), c: w < 0.75 ? [2.2, 1.25, 0.55] : w < 0.92 ? [1.9, 1.7, 1.4] : [0.8, 1.3, 2.2], size: low ? 6 + r() * 4 : 2 + r() * 2.8 }); }
   const shore = new Bag(lay), WALK = lay.walk; [622, 645, 667, 690, 714, 738].forEach((s, i) => yali(shore, s, -(H + WALK + 8.5 + (i % 3) * 1.1), i, glow)); buoy(bridge, -62, 120, false, glow); buoy(bridge, -88, -60, true, glow); buoy(bridge, -150, -190, false, glow); // far apart: inside shore they would keep the houses in full detail from everywhere
   const shine: Shine[] = [], pt = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z).applyMatrix4(bm);
-  for (let x = -600, i = 0; x <= 620; x += 28, i++) { shine.push({ p: pt(x, hi(x), -19), c: [0.42, 0.42, 0.42], show: x / 1900 }); if (i % 2) shine.push({ p: pt(x, 66, 16), c: [0.5, 0.3, 0.14], k: 0.8 }); else shine.push({ p: pt(x, 64, 16), c: [0.4, 0.4, 0.4], show: 0.5 + x / 3800 }); }
-  for (const x of [-540, 540]) for (const z of [-20, 20]) { shine.push({ p: pt(x, 14, z), c: [0.6, 0.47, 0.3], k: 1.7 }, { p: pt(x, 80, z), c: [0.3, 0.24, 0.19], k: 1.5 }); }
+  for (let x = -600, i = 0; x <= 620; x += 22, i++) { shine.push({ p: pt(x, hi(x), -19), c: [0.65, 0.65, 0.65], k: 1.3, show: x / 1900 }); if (i % 2) shine.push({ p: pt(x, 66, 16), c: [0.5, 0.3, 0.14], k: 0.8 }); else shine.push({ p: pt(x, 64, 16), c: [0.8, 0.8, 0.8], show: 0.5 + x / 3800 }); }
+  for (const x of [-540, 540]) for (const z of [-20, 20]) { shine.push({ p: pt(x, 14, z), c: [1.2, 0.95, 0.6], k: 2.2 }, { p: pt(x, 80, z), c: [0.65, 0.52, 0.4], k: 1.8 }); }
   for (let k = -16; k <= 16; k += 8) shine.push({ p: new THREE.Vector3(k * 0.62, 6, -k * 0.78).applyMatrix4(spin(mp.x, 0, mp.z, 0)), c: [0.55, 0.32, 0.12], k: 2 });
   const far = seeded(64); for (let i = 0; i < 90; i++) { const a = 2.55 + ((i + far()) / 90) * Math.PI * 1.25, w = far(); shine.push({ p: new THREE.Vector3(Math.sin(a) * 1370, 4 + far() * 14, Math.cos(a) * 1370), c: w < 0.7 ? [0.75, 0.42, 0.17] : w < 0.88 ? [0.6, 0.55, 0.45] : [0.25, 0.4, 0.8], k: 1.6 }); }
   for (const [s, d] of [[440, -1], [462, -1], [484, -1], [506, -1]] as const) { const p = t.at(s, d * (H + WALK + 13)); shine.push({ p: new THREE.Vector3(p.x, 3, p.z), c: [0.5, 0.3, 0.12], k: 1.4 }); }
   // The same colours lie on the wet road: the image of a lamp that high falls a few metres ahead of the car
-  for (let x = 60; x <= 720; x += 66) shine.push({ p: pt(x, hi(x), 19), c: [0.3, 0.3, 0.3], show: x / 900, k: 2.6, road: true });
+  for (let x = 60; x <= 720; x += 48) shine.push({ p: pt(x, hi(x), 19), c: [0.5, 0.5, 0.5], show: x / 900, k: 2.6, road: true });
+  // Small boats out on the strait, a lit wheelhouse and a red or green lamp each, their light lying on the water
+  const sail = seeded(71); for (let i = 0; i < 18; i++) { const x = -110 - ((i * 0.618) % 1) * 620, z = 330 - (i / 18) * 900 + sail() * 40, warm: RGB = i % 3 ? [1, 0.62, 0.26] : [0.7, 0.82, 1];
+    bridge.box(3.4, 1.3, 11, x, -1.1, z, { c: [0.03, 0.028, 0.035], glow: 1 }, 'lrtfk'); bridge.box(2.2, 1.1, 3.6, x, 0.1, z, { c: warm, glow: 1.3 }, 'lrfk');
+    glow.push({ p: new THREE.Vector3(x, 1.6, z), c: [warm[0] * 2.6, warm[1] * 2.6, warm[2] * 2.6], size: 2.6 }, { p: new THREE.Vector3(x, 0.4, z + 5.4), c: i % 2 ? [3, 0.1, 0.08] : [0.1, 2.4, 0.6], size: 1.2 }); shine.push({ p: new THREE.Vector3(x, 3, z), c: [warm[0] * 0.6, warm[1] * 0.6, warm[2] * 0.6], k: 1.2 }); }
   return { bridge, mosque, shore, ferries, shine, spans };
 };
 
