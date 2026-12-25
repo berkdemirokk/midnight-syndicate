@@ -13,7 +13,7 @@ export class Drama {
     if (R.skills.count !== this.seen) { this.seen = R.skills.count; why = R.skills.last === 'wreck' || (R.skills.last === 'near' && me.speed > 45); }
     const L = R.track.length, p = R.police;
     if (p && !this.block && p.blocks === 2 && p.block.length) { const to = (p.blockAt - me.s + L) % L; if (to < 14 && me.speed > 20) why = this.block = true; }
-    if (!this.photo && R.rivals.length && !me.done && me.lap === R.laps - 1 && L - me.s < 14 && R.live.some(o => o !== me && Math.abs(o.progress(R.track) - me.progress(R.track)) < 5)) why = this.photo = true;
+    if (!this.photo && R.rivals.length && !me.done && me.lap === R.laps - 1 && L - me.s < 24 && R.live.some(o => o !== me && Math.abs(o.progress(R.track) - me.progress(R.track)) < 5)) why = this.photo = true;
     if (why && this.rest <= 0 && R.phase === 'race') { this.left = LONG; this.rest = REST; this.began = true; }
     if (this.left <= 0) return 1;
     this.left -= wall; return 0.35 + 0.65 * Math.max(0, 1 - this.left / 0.3); // eases back over the last third
