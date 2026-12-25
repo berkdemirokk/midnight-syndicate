@@ -1,6 +1,9 @@
 /** Parked cars: the Godot game's licensed traffic models (cab, van, panel van), thinned at load and baked into the street's own meshes, so they cost no draw of their own. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+// @ts-expect-error three ships this without types
+import { MeshoptSimplifier } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
+import { hr } from './hour';
 import { KERB, hex, mul, seeded, type Bag, type Look, type RGB } from './kit';
 
 /** smart: a well-off street, mostly private saloons and the odd taxi. */
@@ -23,20 +26,36 @@ const thin = (m: THREE.Mesh, cell: number): Part => {
   return out;
 };
 
+/**
+ * By sun the clustered copy looks crumpled: its panels wander and its normals are averaged over corners. The same number of triangles
+ * chosen by edge collapse keeps the panels flat and every corner's own normal. Night keeps the clustered copy.
+ */
+const tidy = (m: THREE.Mesh, cell: number): Part => {
+  const rough = thin(m, cell); if (!/Paint/.test(rough.name)) return rough; // glass and trim are small separate pieces that collapse into shards
+  const P = m.geometry.getAttribute('position'), N = m.geometry.getAttribute('normal'), C = m.geometry.getAttribute('color'), pos = new Float32Array(P.count * 3), att = new Float32Array(P.count * 3), v = new THREE.Vector3();
+  for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(m.matrixWorld).toArray(pos, k * 3); v.fromBufferAttribute(N, k).transformDirection(m.matrixWorld).toArray(att, k * 3); }
+  const [ix] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(m.geometry.index!.array), pos, 3, att, 3, [0.8, 0.8, 0.8], null, rough.i.length, 0.04, []) as [Uint32Array, number];
+  if (ix.length > rough.i.length) return rough;
+  const out: Part = { name: rough.name, p: [], n: [], c: [], i: [] }, map = new Map<number, number>();
+  for (const k of ix) { let j = map.get(k); if (j === undefined) { map.set(k, (j = out.c.length)); out.p.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]); out.n.push(att[k * 3], att[k * 3 + 1], att[k * 3 + 2]); out.c.push(C ? [C.getX(k), C.getY(k), C.getZ(k)] : [1, 1, 1]); } out.i.push(j); }
+  return out;
+};
+
 const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex), TAXI = hex(0xd89c10);
 /** Cell size in metres for near and far copies. */
 const CELLS = [0.24, 0.55] as const;
 interface Model { lod: Part[][]; wheels: THREE.Vector3[]; }
 
 export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => void> => {
+  await MeshoptSimplifier.ready;
   const ld = new GLTFLoader(), models: Model[] = await Promise.all(['cab', 'van', 'panel_van'].map(async f => {
     const root = (await ld.loadAsync(`models/traffic_${f}.glb`)).scene, meshes: THREE.Mesh[] = [], wheels: THREE.Vector3[] = []; root.updateMatrixWorld(true);
     root.traverse(o => { const m = o as THREE.Mesh; if (/^wheel_/.test(o.name)) wheels.push(o.position.clone()); if (m.isMesh && !/^(col_|brake_|interior|exhaust|wheel_)/.test(o.name)) meshes.push(m); });
-    return { lod: CELLS.map(cell => meshes.map(m => thin(m, cell))), wheels };
+    return { lod: CELLS.map(cell => meshes.map(m => (hr.sun ? tidy : thin)(m, cell))), wheels };
   }));
   const bake = (b: Bag, m: Model, lod: number, paint: RGB): void => {
     for (const part of m.lod[lod]) {
-      const look = (c: RGB): Look => /Paint/.test(part.name) ? { c: [c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]], gloss: 0.85 } : /Glass/.test(part.name) ? { c: hex(0x0a0d12), gloss: 1 } : /Tire/.test(part.name) ? { c: mul(c, 0.012) }
+      const look = (c: RGB): Look => /Paint/.test(part.name) ? { c: mul([c[0] * paint[0], c[1] * paint[1], c[2] * paint[2]], hr.sun ? 0.72 : 1), gloss: 0.85 /* a white van must not burn out in the sun */ } : /Glass/.test(part.name) ? { c: hex(0x0a0d12), gloss: 1 } : /Tire/.test(part.name) ? { c: mul(c, 0.012) }
         : /LightRear/.test(part.name) ? { c: hex(0xa01410), gloss: 0.8 } : /Lens/.test(part.name) ? { c: hex(0xc8d0d8), gloss: 1 } : { c: mul(c, /Chrome/.test(part.name) ? 0.7 : 0.45), gloss: 0.3 };
       const base = b.p.length / 3; for (let v = 0; v < part.c.length; v++) b.vert(part.p[v * 3], part.p[v * 3 + 1], part.p[v * 3 + 2], part.n[v * 3], part.n[v * 3 + 1], part.n[v * 3 + 2], 0.5, 0.5, look(part.c[v]));
       for (const i of part.i) b.i.push(base + i);

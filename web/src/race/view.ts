@@ -14,7 +14,7 @@ import { hr, sunAt } from './world/hour';
 
 export interface Entrant { id: CarId; paint: string; } // same order as Race.cars, the player last
 type Spring = { x: number; v: number };
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow> };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; coat: THREE.MeshPhysicalMaterial[] };
 const spring = (): Spring => ({ x: 0, v: 0 });
 /** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
 const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
@@ -56,11 +56,12 @@ export class RaceView {
     for (const w of this.views) { w.cast?.mesh.geometry.dispose(); (w.cast?.mesh.material as THREE.Material | undefined)?.dispose(); }
     this.views = race.cars.map((sim, i) => {
       const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }), cast = hr.sun ? sunShadow() : undefined; root.add(near, far, cast?.mesh ?? shadow()); scene.add(root);
+      const coat = hr.sun ? this.polish([near, far]) : [];
       // Lamps and jets sit where this model's own lamps and exhaust tips are
       const d = FLEET[id].dim, mid = (d.axleF + d.axleR) / 2, fx = fxCar(sim, (d.trackF + d.trackR) / 2, d.axleR - mid, fittings(models[i][0].body, d));
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
-      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast };
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, coat };
     });
     this.list = this.views.map(w => w.fx);
   }
@@ -94,8 +95,17 @@ export class RaceView {
   /** Each car throws its shadow away from the sun, or none inside a house's; the sun on the paint follows the player's car into the shade. */
   private sunlight(me: CarSim, dt: number): void {
     const [x, y, z] = hr.dir, long = Math.min(4.2, 0.9 / y);
-    for (const w of this.views) { const s = w.sim, c = Math.cos(s.h), n = Math.sin(s.h), ox = -x * long, oz = -z * long; w.cast!.off.set(ox * c - oz * n, ox * n + oz * c); w.cast!.lit.value = sunAt(s.x, 0.5, s.z); }
+    for (const w of this.views) { const s = w.sim, c = Math.cos(s.h), n = Math.sin(s.h), ox = -x * long, oz = -z * long; w.cast!.off.set(ox * c - oz * n, ox * n + oz * c); w.cast!.lit.value = sunAt(s.x, 0.5, s.z); const shine = 0.65 + 0.35 * sunAt(s.x, 1.1, s.z); for (const m of w.coat) m.envMapIntensity = shine * (m.userData.shine as number); }
     this.shade += (sunAt(me.x, 1.1, me.z) - this.shade) * ease(6, dt); this.moon.intensity = Math.max(...hr.col) * Math.PI * (0.06 + 0.94 * this.shade); scene.environmentIntensity = 0.7 + 0.15 * this.shade;
+  }
+  /** By sun a body mirrors this hour's sky and street more strongly than the shared night setting; glass gets copies, so the garage keeps its own. */
+  private polish(cars: Car[]): THREE.MeshPhysicalMaterial[] {
+    const coat: THREE.MeshPhysicalMaterial[] = [], own = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
+    for (const car of cars) car.traverse(o => { const mesh = o as THREE.Mesh; if (mesh.name !== 'paint' && mesh.name !== 'glass') return; const was = mesh.material as THREE.MeshPhysicalMaterial; let m = own.get(was);
+      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.ior = 2.1; m.opacity = 0.8; } else { m.roughness = 0.28; m.metalness = 0.55; }
+        m.envMap = this.env; m.userData.shine = mesh.name === 'glass' ? 1.8 : 2.4; own.set(was, m); coat.push(m); }
+      mesh.material = m; });
+    return coat;
   }
   /** Body on its springs, wheels, brake lamps. */
   private pose(R: Race, w: View, i: number, dt: number): void {

@@ -50,8 +50,11 @@ export class World {
     const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
     const leaves: number[] = []; for (const { near: b } of pairs) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
-    bakeShadow(houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: 3.5, deep: 10.8, high: Fronts.height(h) + 1.1 })), leaves);
-    const inland = lots(lay, this.lights, spots);
+    // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
+    const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });
+    const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
+    const inland = lots(lay, this.lights, spots, shade);
+    bakeShadow([...shade, ...parked], leaves);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) this.put(b.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);

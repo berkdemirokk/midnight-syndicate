@@ -7,18 +7,28 @@ const bake = (s: THREE.Scene): THREE.Texture => { const g = new THREE.PMREMGener
 const night = (): THREE.Texture => { const s = new THREE.Scene(); s.background = new THREE.Color(0x070a16); const add = (w: number, h: number, p: [number, number, number], c: number, k: number): void => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
   for (let i = -4; i <= 4; i++) { add(1.5, 1.8, [10, 1.6, i * 3], 0xff9838, 3.2); add(1, 1.3, [10, 5, i * 3 + 1], 0xffa850, 1.1); add(0.5, 0.5, [-7, 5, i * 5], 0xffb060, 9); add(0.5, 0.5, [7, 7, i * 5 + 2], 0xffb060, 9); } add(30, 3, [-16, 1.2, 0], 0x25407a, 0.9); add(20, 9, [0, 14, 0], 0x1a2550, 0.8);
   const f = new THREE.Mesh(new THREE.CircleGeometry(30, 24), new THREE.MeshBasicMaterial({ color: 0x0b0906 })); f.rotation.x = -Math.PI / 2; f.position.y = -1; s.add(f); return bake(s); };
-/** Sky gradient with the sun in it, house fronts as blocks of light and shade to the sides, the road below: the lines that run along a car's flank. */
+/**
+ * What a polished body shows: a bright sky with a small, very bright sun, a sharp horizon with the house row and the far hills cut out against it,
+ * and dark ground below. The hard edges are the point: they run along the flanks and the glass as the lines a real car has.
+ */
 const sunny = (): THREE.Texture => {
-  const set = hr.time === 'sunset', s = new THREE.Scene(), sun = new THREE.Vector3(...hr.dir);
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { S: { value: sun }, hz: { value: new THREE.Color().setRGB(...(set ? [1.1, 0.45, 0.2] : [0.7, 0.82, 1]) as [number, number, number]) }, up: { value: new THREE.Color().setRGB(...(set ? [0.06, 0.09, 0.26] : [0.12, 0.28, 0.7]) as [number, number, number]) }, gd: { value: new THREE.Color().setRGB(...hr.ground) }, sc: { value: new THREE.Color().setRGB(...hr.col) } },
+  const set = hr.time === 'sunset', s = new THREE.Scene();
+  const rgb = (v: number[]): THREE.Color => new THREE.Color().setRGB(v[0], v[1], v[2]);
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 96, 64), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { S: { value: new THREE.Vector3(...hr.dir) }, sc: { value: rgb([...hr.col]) }, hz: { value: rgb(set ? [1.3, 0.72, 0.34] : [1.25, 1.4, 1.6]) }, up: { value: rgb(set ? [0.08, 0.16, 0.38] : [0.16, 0.36, 0.95]) } },
     vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: 'uniform vec3 S,hz,up,gd,sc; varying vec3 d; void main(){ vec3 v=normalize(d); float m=max(dot(v,S),0.); vec3 c=v.y>0.?mix(hz,up,smoothstep(0.,.6,v.y))+sc*(pow(m,12.)*.35+pow(m,900.)*14.):gd*.45; gl_FragColor=vec4(c,1.); }' })));
-  for (const side of [-1, 1]) for (let i = -6; i <= 6; i++) {
-    if (side < 0 && i > -2) continue; // the water side is open
-    const lit = Math.max(0, -side * sun.x), h = 3 + ((i * i * 7 + side + 9) % 4), col = new THREE.Color().setRGB(0.24, 0.19, 0.15); col.multiply(new THREE.Color().setRGB(...hr.sky).add(new THREE.Color().setRGB(...hr.col).multiplyScalar(lit)));
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, h), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); m.position.set(side * 10, h / 2 - 1, i * 3); m.rotation.y = Math.PI / 2; s.add(m);
-  }
-  return bake(s);
+    fragmentShader: `uniform vec3 S,sc,hz,up; varying vec3 d; float h(float n){ return fract(sin(n*127.1)*43758.5453); }
+      void main(){ vec3 v=normalize(d); float m=max(dot(v,S),0.),az=atan(v.z,v.x);
+        vec3 w=mix(vec3(.45,.55,.8),hz,smoothstep(-.3,.8,dot(normalize(v.xz+1e-5),normalize(S.xz)))); // the horizon is warm only on the sun's side
+        vec3 c=mix(${set ? 'w' : 'hz'},up,pow(clamp(v.y,0.,1.),.45));
+        c+=hz*.5*smoothstep(.55,.9,sin(az*5.+v.y*9.)*sin(az*3.-v.y*23.))*smoothstep(.08,.2,v.y)*smoothstep(.7,.3,v.y); // cloud bars
+        c+=sc*(pow(m,40.)*.5+smoothstep(.9990,.9996,m)*30.);
+        float street=smoothstep(-.15,.35,v.x); // houses on the land side, low hills over the water
+        float i=floor(az*14.),roof=mix(.035+.03*h(floor(az*6.))+.012*h(i),.17+.20*h(i),street);
+        if(v.y<roof){ float lit=max(0.,-S.x)*street; vec3 wall=mix(vec3(.11,.09,.13),vec3(.34,.25,.19)*(.45+.5*h(i+7.))+sc*lit*.16,street);
+          wall*=1.-.6*step(.55,fract(v.y*16.))*step(.4,fract(az*56.))*street; c=wall; }
+        if(v.y<0.){ c=mix(vec3(.085,.075,.07)+sc*.012,vec3(.022,.02,.022),smoothstep(0.,-.5,v.y)); c+=vec3(.25)*step(abs(v.x-.28),.012)*step(.4,fract(v.z*7.))*step(-.3,v.y); }
+        gl_FragColor=vec4(c,1.); }` })));
+  const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, 0).texture; g.dispose(); return t;
 };
 export const raceEnv = (): THREE.Texture => (hr.sun ? sunny() : night());
 

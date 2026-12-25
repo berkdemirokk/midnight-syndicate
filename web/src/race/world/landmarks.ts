@@ -105,10 +105,13 @@ const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
   for (const x of [-40, -24, 2, 40]) { const u = b.part(x, 0, -set + 4); tree(b, r, true, false); u(); }
 };
 
-export const lots = (lay: Layout, glow: Glow[], spots: Spot[]): Bag[] => lay.place.lots.map((l, i) => {
+export const lots = (lay: Layout, glow: Glow[], spots: Spot[], shade: { x: number; z: number; turn: number; half: number; deep: number; high: number }[]): Bag[] => lay.place.lots.map((l, i) => {
   const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), back = l.what === 'square' ? d : d + l.side * l.set;
   b.at(s, back, 0, (-l.side * Math.PI) / 2);
   if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r);
   else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
+  // Footprints for the sun: the building, or the monument in the middle of the square
+  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'consulate' ? [0, 14, 10, 12] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
+  shade.push({ x: o.x, z: o.z, turn: Math.atan2(f.x - o.x, f.z - o.z), half, deep, high });
   return b;
 });

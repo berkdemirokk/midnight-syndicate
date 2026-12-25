@@ -65,7 +65,9 @@ const sunFront = (): string => `uniform sampler2D day,night; varying vec2 vU,vA;
     vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
     vec3 N=normalize(cross(dFdx(wP),dFdy(wP))); if(dot(N,E)<0.) N=-N;
     float lit=sunLit(wP+N*.7);
-    vec3 c=a*(ambient(N)*(.72+.28*smoothstep(0.,2.5,y))*1.15+SUNC*max(dot(N,SUND),0.)*lit*(1.-rev*.75)*1.1);
+    // The awning over the shop floor throws its shadow down the window, deeper the higher the sun stands
+    float under=(1.-up)*smoothstep(-.06,.06,y-3.75+min(2.4,1.5*SUND.y/max(dot(N,SUND),.12))+.09*step(.5,fract(vF.x*2.2))); lit*=1.-under;
+    vec3 c=a*(ambient(N)*(.72+.28*smoothstep(0.,2.5,y))*1.15*(1.-.35*(1.-up)*smoothstep(2.2,3.9,y))+SUNC*max(dot(N,SUND),0.)*lit*(1.-rev*.75)*1.1);
     float glass=smoothstep(.10,.34,n.r)*(1.-rev);
     // A pane mirrors the sky over the roofs opposite, and their shaded fronts below that
     vec3 R=reflect(-E,N); float fr=.06+.94*pow(1.-max(dot(N,E),0.),4.);

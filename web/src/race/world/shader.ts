@@ -30,18 +30,19 @@ const sunHaze = (): string => {
   uniform sampler2D nz;
   const vec3 SUND=${vec(S)},SUNC=${vec(hr.col)},SKYA=${vec(hr.sky)},GNDA=${vec(hr.ground)};
   vec3 dusk(vec3 v){ float y=max(v.y,0.),to=max(dot(v.xz/(length(v.xz)+1e-4),vec2(${(S[0] / flat).toFixed(4)},${(S[2] / flat).toFixed(4)})),0.);
-    ${dusk ? `vec3 c=mix(mix(vec3(.50,.22,.30),vec3(1.25,.46,.09),to*to),vec3(.42,.24,.36),smoothstep(.02,.20,y)); c=mix(c,vec3(.085,.11,.30),smoothstep(.13,.55,y)); return mix(c,vec3(.035,.055,.17),smoothstep(.5,1.,y));`
+    ${dusk ? `vec3 c=mix(mix(vec3(.50,.22,.30),vec3(1.05,.38,.07),to*to),vec3(.42,.24,.36),smoothstep(.02,.20,y)); c=mix(c,vec3(.065,.09,.26),smoothstep(.10,.42,y)); return mix(c,vec3(.022,.038,.13),smoothstep(.36,.85,y));`
       : `vec3 c=mix(vec3(.56,.68,.82),vec3(.24,.45,.80),smoothstep(0.,.22,y)); c=mix(c,vec3(.065,.19,.56),smoothstep(.18,.85,y)); return c+vec3(.14,.11,.06)*to*to*(1.-y);`} }
-  vec3 skyBase(vec3 v){ float m=max(dot(v,SUND),0.); return dusk(v)+${dusk ? 'vec3(1.,.45,.12)*(pow(m,6.)*.45+pow(m,90.)*.9)' : 'vec3(1.,.9,.7)*(pow(m,8.)*.12+pow(m,200.)*.6)'}; }
+  vec3 skyBase(vec3 v){ float m=max(dot(v,SUND),0.); return dusk(v)+${dusk ? 'vec3(1.,.45,.12)*(pow(m,7.)*.22+pow(m,120.)*.55)' : 'vec3(1.,.9,.7)*(pow(m,8.)*.12+pow(m,200.)*.6)'}; }
   float hazeOf(float d){ return 1.-exp(-pow(d*${hr.hz.toFixed(5)},1.2)); }
-  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.92+SUNC*.05*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.93); }`;
+  // A photograph's colours, not a paint box's: they are pulled towards grey before the air is laid over them
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.82'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
 };
 export const setHour = (t: Time): void => { hourOf(t); HAZE = hr.sun ? sunHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `
   uniform sampler2D shMap; uniform vec4 shBox;
-  float sunLit(vec3 p){ vec2 h=texture2D(shMap,(p.xz-shBox.xy)*shBox.zw).rg*32.,l=smoothstep(vec2(-.7),vec2(.15),p.y-h); float dapple=smoothstep(.40,.64,texture2D(nz,vec2(p.x+p.y*.6,p.z-p.y*.4)*.11).g); return l.x*mix(.3+.7*dapple,1.,l.y); }
-  vec3 ambient(vec3 n){ return mix(GNDA,SKYA,n.y*.5+.5); }`;
+  float sunLit(vec3 p){ vec2 h=texture2D(shMap,(p.xz-shBox.xy)*shBox.zw).rg*32.,l=smoothstep(vec2(-.35),vec2(.08),p.y-h); float dapple=smoothstep(.40,.64,texture2D(nz,vec2(p.x+p.y*.6,p.z-p.y*.4)*.11).g); return l.x*mix(.3+.7*dapple,1.,l.y); }
+  vec3 ambient(vec3 n){ return mix(GNDA,SKYA,n.y*.5+.5)+GNDA*SUNC*.12*(1.-max(n.y,0.))+SUNC*vec3(.075,.058,.042)*max(-dot(n.xz,SUND.xz),0.); /* a wall turned from the sun faces the sunlit one across the street */ }`;
 /** Street lamps from track coordinates: x metres right of the centre line, y metres along the lap. */
 export const lampGLSL = (l: Layout): string => `
   const vec3 LAMP=vec3(${LAMP_RGB.map(x => f(x * hr.lamp)).join()});
@@ -54,11 +55,11 @@ export const lampGLSL = (l: Layout): string => `
 const sunVertex = `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE;
   void main(){ vU=uv; float m=color.a*color.a*16.; vE=step(7.9,m); vC=color.rgb*(m-8.*vE); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`;
 const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE; ${HAZE} ${sunGLSL()}
-  void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 A=t.rgb*min(vC,vec3(.92)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); A*=mix(.66+.38*gr.g+.30*gr.r,1.,max(smoothstep(120.,300.,distance(cameraPosition,wP)),min(1.,vG*1.5)));
+  void main(){ vec4 t=texture2D(map,vU); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 A=t.rgb*min(vC,vec3(.74)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); A*=mix(.66+.38*gr.g+.30*gr.r,1.,max(smoothstep(120.,300.,distance(cameraPosition,wP)),min(1.,vG*1.5)));
     vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
     A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); float lit=sunLit(wP+N*.35),ndl=max(dot(N,SUND),0.); ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
     vec3 c=A*(ambient(N)*(.62+.38*smoothstep(0.,2.2,wP.y))+SUNC*ndl*lit);
-    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); c+=(R.y>0.?skyBase(R):GNDA*.6)*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.5; }
+    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); c+=(R.y>0.?skyBase(R):GNDA*.6)*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.15; }
     c=mix(c,t.rgb*vC,vE);
     gl_FragColor=vec4(haze(c,wP),a); }`;
 
