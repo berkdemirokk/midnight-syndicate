@@ -10,7 +10,7 @@ import { CITY, City, citySound, placeAt } from './audio/city';
 import { Space } from './audio/space';
 import { Voices, toBuffer, type Loop } from './audio/voices';
 
-const NOISES: Noise[] = ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'turbo', 'water', 'street', 'room'];
+const NOISES: Noise[] = ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'turbo', 'water', 'street', 'room', 'rain', 'spray', 'crowd'];
 const BUSES = ['engine', 'rivals', 'tyres', 'air', 'fx', 'reflect', 'ambience', 'music', 'ui'] as const;
 export type Bus = (typeof BUSES)[number];
 type Bank = { on: AudioBuffer[]; off?: AudioBuffer[]; rpm: number[] }; // off: only the player's engine needs it
@@ -22,7 +22,7 @@ export class Sound {
   voices?: Voices;
   private c?: BaseAudioContext; private ready = false; private out?: GainNode; private music?: HTMLAudioElement; private playing = false;
   private banks = new Map<Engine, Bank>(); private noise = {} as Record<Noise, AudioBuffer>; private hits = {} as Record<Hit, AudioBuffer>;
-  private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: GainNode;
+  private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: { gain: GainNode; pan: StereoPannerNode; air: BiquadFilterNode; tone: OscillatorNode };
   private duck = {} as Record<'engine' | 'music' | 'ambience', GainNode>; private body: BiquadFilterNode[] = []; private tone?: BiquadFilterNode; private cut?: GainNode; private shape = '';
   private ids: CarId[] = [];
   // What the engine was doing last frame.
@@ -47,7 +47,7 @@ export class Sound {
     const breathe = (): Promise<void> => new Promise(r => setTimeout(r));
     for (const h of HITS) this.hits[h] = toBuffer(c, hitSound(h));
     for (const n of NOISES) { this.noise[n] = toBuffer(c, noiseLoop(n)); await breathe(); }
-    for (const n of NOISES) if (n !== 'water' && n !== 'street') this.loop[n] = this.voices.loop(n === 'room' ? this.bus.ambience : n === 'squeal' || n === 'scrub' ? this.bus.tyres : n === 'turbo' ? this.cut! : n === 'scrape' || n === 'nitro' ? this.bus.fx : this.bus.air, n === 'scrape');
+    for (const n of NOISES) if (n !== 'water' && n !== 'street') this.loop[n] = this.voices.loop(n === 'room' || n === 'rain' || n === 'crowd' ? this.bus.ambience : n === 'squeal' || n === 'scrub' || n === 'spray' ? this.bus.tyres : n === 'turbo' ? this.cut! : n === 'scrape' || n === 'nitro' ? this.bus.fx : this.bus.air, n === 'scrape');
     for (let i = 0; i < 2; i++) this.eng.push({ on: this.voices.loop(this.body[0]), off: this.voices.loop(this.body[0]) });
     const city = new City(this.voices, this.bus.ambience, this.noise.water, this.noise.street);
     for (const k of CITY) { city.add(k, citySound(k)); await breathe(); }
@@ -105,16 +105,18 @@ export class Sound {
   }
   private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); this.siren(0); }
 
-  /** The police siren: two tones wailing, louder the nearer the closest car is. level 0 to 1. */
-  private siren(level: number): void {
+  /** The police siren from where the nearest car is: two tones wailing, quieter and duller with distance, bent by how fast it closes. level 0 to 1. */
+  private siren(level: number, pan = 0, pitch = 1): void {
     const c = this.c; if (!c || (!this.sir && !level)) return;
     if (!this.sir) {
-      const o = c.createOscillator(), wail = c.createOscillator(), depth = c.createGain(), soft = c.createBiquadFilter(), g = c.createGain();
+      const o = c.createOscillator(), wail = c.createOscillator(), depth = c.createGain(), air = c.createBiquadFilter(), gain = c.createGain(), side = c.createStereoPanner();
       o.type = 'sawtooth'; o.frequency.value = 900; wail.type = 'triangle'; wail.frequency.value = 0.55; depth.gain.value = 320; wail.connect(depth).connect(o.frequency);
-      soft.type = 'lowpass'; soft.frequency.value = 2200; g.gain.value = 0; o.connect(soft).connect(g).connect(this.bus.rivals); o.start(); wail.start(); this.sir = g;
+      air.type = 'lowpass'; gain.gain.value = 0; o.connect(air).connect(gain).connect(side).connect(this.bus.rivals); o.start(); wail.start(); this.sir = { gain, pan: side, air, tone: o };
     }
-    this.sir.gain.setTargetAtTime(level * 0.16, c.currentTime, 0.12);
+    const t = c.currentTime, s = this.sir; s.gain.gain.setTargetAtTime(level * 0.2, t, 0.12); s.pan.pan.setTargetAtTime(pan, t, 0.1); s.air.frequency.setTargetAtTime(900 + 3200 * level, t, 0.15); s.tone.detune.setTargetAtTime(1200 * Math.log2(pitch), t, 0.1);
   }
+  /** Something went by close enough to touch: a hard rush of air. */
+  near(): void { if (this.ready) { this.voices!.shot(this.hits.whoosh, this.bus.air, 1, 1.15); this.voices!.shot(this.hits.whoosh, this.bus.air, 0.7, 0.55); } }
   shot(n: 'impact_light' | 'countdown_beep' | 'countdown_go', v = 1): void {
     const c = this.c, V = this.voices; if (!c || !V || !this.ready) return;
     if (n === 'impact_light') { // strength picks a tap or a crunch
@@ -183,13 +185,18 @@ export class Sound {
       loop.set(rb.on[n], near * (o.shift < 0.12 && o.gear > 1 ? 0.3 : 0.9), (rpm / rb.rpm[n]) * h.doppler, h.pan);
     });
 
-    this.siren(R.police && R.phase === 'race' ? Math.max(...R.police.cars.map(o => 14 / (14 + Math.hypot(o.x - me.x, o.z - me.z)))) : 0);
+    const cop = R.police && R.phase === 'race' ? R.police.cars.map(o => hear(me, o)).reduce((a, b) => (b.dist < a.dist ? b : a)) : undefined;
+    this.siren(cop ? 18 / (18 + cop.dist) : 0, cop?.pan, cop?.doppler);
     // Tyres: scrub first, then a squeal that climbs with slide and speed. The road is wet, so it stays soft.
     const skid = Math.max(me.slip, me.drift) * ramp(v, 6, 20), set = (n: Noise, g: number, r = 1, pan = 0): void => this.loop[n].set(this.noise[n], g, r, pan);
-    set('scrub', ramp(skid, 0.12, 0.45) * 0.45, 0.8 + rs * 0.5);
-    set('squeal', ramp(skid, 0.3, 0.85) * 0.45, 0.82 + rs * 0.28 + skid * 0.1);
+    const wet = !!me.spec.wet, dry = wet ? 0.45 : 1; // water under the tyres takes the edge off a squeal and throws a hiss instead
+    set('scrub', ramp(skid, 0.12, 0.45) * 0.45 * dry, 0.8 + rs * 0.5);
+    set('squeal', ramp(skid, 0.3, 0.85) * 0.45 * dry, 0.82 + rs * 0.28 + skid * 0.1);
     // Air and road: quiet in town, the loudest thing after the engine at full speed.
     set('road', 0.55 * rs ** 1.1, 0.65 + rs * 0.7); set('wind', 0.75 * rs * rs * (1 - me.draft * 0.45), 0.75 + rs * 0.85); set('hiss', 0.22 * rs ** 1.4 + 0.12 * skid, 0.8 + rs * 0.4);
+    set('spray', wet ? 0.5 * rs + 0.35 * skid : 0, 0.7 + rs * 0.6); set('rain', wet ? 0.3 + 0.12 * rs : 0, 0.9 + rs * 0.25);
+    // The people at the start: loud on the grid, left behind in a few seconds.
+    set('crowd', R.clock < 5 ? 0.4 * clamp((5 - R.clock) / 5) : 0);
     // Wall: the model's scrape already grows with the speed along the barrier.
     set('scrape', ramp(me.scrape, 0.05, 0.9) * 0.75 * ramp(v, 1, 6), 0.75 + rs * 0.5, Math.sign(me.d) * 0.7);
     if (me.boosting !== this.boost) { this.boost = me.boosting; V.shot(this.hits[me.boosting ? 'surge' : 'release'], this.bus.fx, me.boosting ? 0.6 : 0.4); }

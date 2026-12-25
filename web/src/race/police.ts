@@ -5,7 +5,7 @@ import { CarSim, type Spec, type Track } from './sim';
 /** Seconds of one round, and how many of them they spend on your bumper. */
 const PRESS = [18, 12] as const;
 /** Where each car wants to be, metres along from and across from the one it hunts: one on a rear corner, one alongside where you can see it, one to get in front. */
-const ROLES = [[-3.5, -2.5], [1.5, 2.9], [9, 0]] as const;
+const ROLES = [[-2, -3.2], [1.5, 2.9], [9, 0]] as const;
 /** When the roadblocks of the harder chases go up, seconds, and how far ahead of you. */
 const BLOCKS = [24, 52], AHEAD = 230;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -45,7 +45,7 @@ export class Police {
       const far = Math.hypot(c.x - me.x, c.z - me.z); nearest = Math.min(nearest, far); if (far < 9) near++;
     });
     // Stopped with them on you fills it fast, being boxed in fills it, a clear road empties it
-    this.meter = clamp(this.meter + dt * (me.speed < 12 && nearest < 24 ? 0.14 : near >= 2 ? 0.02 * near : near ? 0.012 : nearest > 14 ? -0.055 : -0.02), 0, 1);
+    this.meter = clamp(this.meter + dt * (me.speed < 12 && nearest < 24 ? 0.14 : near >= 2 ? 0.015 * near : near ? 0.01 : nearest > 14 ? -0.055 : -0.02), 0, 1);
     this.peak = Math.max(this.peak, this.meter);
   }
 }

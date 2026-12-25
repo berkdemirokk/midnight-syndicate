@@ -35,7 +35,7 @@ export class Skills {
   last: Skill = 'launch'; count = 0;
   /** nitro level window for the second press; undefined: none on offer */
   mark?: [number, number];
-  private held = false; private off = 9; private draft = 0; private gaps: number[] = []; private cool: number[] = []; private passed: number[] = [];
+  private held = false; private off = 9; private draft = 0; private slung = 0; private gaps: number[] = []; private cool: number[] = []; private passed: number[] = [];
   give(s: Skill): void { this.last = s; this.count++; }
   step(race: Race, inp: Input, dt: number): void {
     const me = race.player, pressed = inp.nitro && !this.held; this.held = inp.nitro;
@@ -54,7 +54,7 @@ export class Skills {
       this.cool[i] = (this.cool[i] ?? 0) - dt;
       // Near miss: got past at speed with barely a door's width to spare, and no contact
       if (was > 0 && ahead <= 0 && was < 4 && side > 1.9 && side < 3.2 && me.speed > 40 && me.speed - o.speed > 3 && me.hit < 0.1 && this.cool[i] <= 0) { this.cool[i] = 5; me.nitro = Math.min(1, me.nitro + 0.07); this.give('near'); }
-      if (ahead > 0 && ahead < 26 && side > 2.2) out = true;
+      if (ahead > 0 && ahead < 22 && side > 2.8 && me.speed - o.speed > 2) out = true;
     });
     // The same for traffic, oncoming or not
     const L = race.track.length;
@@ -62,8 +62,9 @@ export class Skills {
       const ahead = ((o.s - me.s + L * 1.5) % L) - L / 2, was = this.passed[i]; this.passed[i] = ahead;
       const side = Math.abs(o.d - me.d); if (was > 0 && ahead <= 0 && was < 6 && side > 2.05 && side < 3.3 && me.speed > 32 && me.bumped <= 0 && me.hit < 0.1) { me.nitro = Math.min(1, me.nitro + 0.06); this.give('near'); }
     });
-    // Slingshot: a good stretch in a rival's air, then out from behind them
-    if (me.draft > 0.45) this.draft += dt; else if (me.draft < 0.3) { if (this.draft > 1.2 && out && me.speed > 35) { me.sling = 1.2; this.give('sling'); } this.draft = 0; }
+    // Slingshot: a long stretch deep in a rival's air, then clearly out and closing; not again for a while, or it is only noise
+    this.slung -= dt;
+    if (me.draft > 0.5) this.draft += dt; else if (me.draft < 0.25) { if (this.draft > 2.2 && out && me.speed > 40 && this.slung <= 0) { me.sling = 1.2; this.slung = 14; this.give('sling'); } this.draft = 0; }
   }
 }
 

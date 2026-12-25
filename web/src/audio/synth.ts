@@ -104,8 +104,8 @@ export const engineLoop = (engine: Engine, band: number, on: boolean): EngineLoo
   return { data: level(out, on ? 0.2 : 0.11, 0.7), rpm };
 };
 
-export type Noise = 'road' | 'wind' | 'hiss' | 'scrub' | 'squeal' | 'scrape' | 'nitro' | 'turbo' | 'water' | 'street' | 'room';
-const SECONDS: Record<Noise, number> = { road: 2, wind: 3, hiss: 2, scrub: 1.5, squeal: 2, scrape: 1.5, nitro: 1.5, turbo: 1, water: 6, street: 6, room: 3 };
+export type Noise = 'road' | 'wind' | 'hiss' | 'scrub' | 'squeal' | 'scrape' | 'nitro' | 'turbo' | 'water' | 'street' | 'room' | 'rain' | 'spray' | 'crowd';
+const SECONDS: Record<Noise, number> = { road: 2, wind: 3, hiss: 2, scrub: 1.5, squeal: 2, scrape: 1.5, nitro: 1.5, turbo: 1, water: 6, street: 6, room: 3, rain: 3, spray: 2, crowd: 5 };
 export const noiseLoop = (kind: Noise): Float32Array => {
   const n = SECONDS[kind] * SR, rnd = random(kind.length * 131 + kind.charCodeAt(0)), x = noise(n, rnd);
   /** Slow swell with a whole number of turns per loop. */
@@ -126,6 +126,18 @@ export const noiseLoop = (kind: Noise): Float32Array => {
   if (kind === 'water') { filter(x, 'lowpass', 520); scale(); for (let i = 0; i < n; i++) x[i] *= 0.55 + 0.45 * swell(i, 2) * swell(i, 3, 1); const lap = filter(noise(n, rnd), 'bandpass', 1400, 0.9); for (let i = 0; i < n; i++) lap[i] *= Math.max(0, swell(i, 4, 2)) ** 6 + Math.max(0, swell(i, 5)) ** 10; add(lap, 0.5); }
   if (kind === 'street') { filter(x, 'lowpass', 260); scale(); for (let i = 0; i < n; i++) x[i] *= 0.8 + 0.2 * swell(i, 2); const far = filter(noise(n, rnd), 'bandpass', 700, 0.7); for (let i = 0; i < n; i++) far[i] *= Math.max(0, swell(i, 1, 3)) ** 3; add(far, 0.7); add(filter(noise(n, rnd), 'bandpass', 100, 18), 0.35); }
   if (kind === 'room') { filter(x, 'lowpass', 180); scale(); const hum = Math.round((100 * n) / SR); for (let i = 0; i < n; i++) x[i] += 0.5 * Math.sin((2 * Math.PI * hum * i) / n) + 0.15 * Math.sin((4 * Math.PI * hum * i) / n + 1); add(filter(noise(n, rnd), 'bandpass', 2200, 0.5), 0.14); }
+  if (kind === 'rain') { // on the roof and the road: a soft bed and thousands of separate drops
+    filter(x, 'highpass', 900); filter(x, 'lowpass', 6500); scale(); for (let i = 0; i < n; i++) x[i] *= 0.5 * (1 + 0.15 * swell(i, 2));
+    const drops = new Float32Array(n); for (let g = 0; g < 900; g++) { const at = Math.floor(rnd() * n), a = rnd() ** 3 * 9, f = 1800 + rnd() * 3500; for (let i = 0; i < 160; i++) drops[(at + i) % n] += a * Math.exp(-i / 28) * Math.sin((2 * Math.PI * f * i) / SR); }
+    add(drops, 0.8);
+  }
+  if (kind === 'spray') { filter(x, 'bandpass', 2900, 0.55); scale(); for (let i = 0; i < n; i++) x[i] *= 1 + 0.25 * swell(i, 17) * swell(i, 5, 1); add(filter(noise(n, rnd), 'lowpass', 300), 0.3); } // water thrown up by the tyres
+  if (kind === 'crowd') { // many throats at once: bands where voices sit, swelling apart, with a few whistles and claps
+    filter(x, 'bandpass', 520, 0.9); scale(); for (let i = 0; i < n; i++) x[i] *= 0.6 + 0.4 * swell(i, 3) * swell(i, 7, 2);
+    const high = filter(noise(n, rnd), 'bandpass', 1350, 1.6); for (let i = 0; i < n; i++) high[i] *= Math.max(0, swell(i, 4, 1)) ** 2 + 0.3; add(high, 0.7);
+    const claps = new Float32Array(n); for (let g = 0; g < 130; g++) { const at = Math.floor(rnd() * n), a = rnd() * 7; for (let i = 0; i < 200; i++) claps[(at + i) % n] += a * (rnd() - 0.5) * Math.exp(-i / 40); } add(claps, 0.35);
+    for (const [from, f] of [[0.9, 2300], [3.1, 2700]]) for (let i = 0; i < 0.4 * SR; i++) x[Math.floor(from * SR) + i] += 0.6 * Math.sin((Math.PI * i) / (0.4 * SR)) * Math.sin((2 * Math.PI * (f + 500 * Math.sin((Math.PI * i) / (0.4 * SR))) * i) / SR);
+  }
   return level(x, 0.2);
 };
 

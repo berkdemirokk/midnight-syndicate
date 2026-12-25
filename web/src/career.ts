@@ -90,7 +90,7 @@ export const measureTargets = (e: RaceEvent): number[] => {
   if (e.mode === 'time') return e.skills.map(k => soloRun('time', e.place, e.laps, s, k));
   // Drift: several ordinary drivers and cars. Silver is their middle run, bronze sits under the worst of them, gold asks for twice the middle
   const cars = e.car ? [s] : [s, ...READY().map(c => onRoad(c.spec, e))];
-  const all = cars.flatMap(c => [0.86, 0.9, 0.94].map(k => soloRun('drift', e.place, e.laps, c, k))).sort((a, b) => a - b), mid = all[all.length >> 1];
+  const all = cars.flatMap(c => [0.86, 0.88, 0.9, 0.92, 0.94].map(k => soloRun('drift', e.place, e.laps, c, k))).sort((a, b) => a - b), mid = all[all.length >> 1];
   return [mid * 2, mid, all[0] * 0.75].map(v => Math.round(v / 100) * 100);
 };
 /** Gold, silver and bronze of a time or drift event, others have none. After three misses in a row bronze gives a little, twice at most. */

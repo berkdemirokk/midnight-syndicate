@@ -39,7 +39,7 @@ test('engine loops are seamless, level, in range and repitched by a quarter at m
   }
 });
 test('noise loops are seamless and one-shots start and end in silence', () => {
-  for (const n of ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'turbo', 'water', 'street', 'room'] as const) { const x = noiseLoop(n); assert.ok(seam(x) <= 1, `${n} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, n); }
+  for (const n of ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'turbo', 'water', 'street', 'room', 'rain', 'spray', 'crowd'] as const) { const x = noiseLoop(n); assert.ok(seam(x) <= 1, `${n} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, n); }
   for (const h of HITS) { const x = hitSound(h); assert.ok(x[0] === 0, h); assert.ok(Math.abs(x[x.length - 1]) < 1e-6, h); assert.ok(peak(x) <= 0.86, h); }
 });
 test('revs: idle at rest, clutch on the launch, red line at the top of a gear', () => {

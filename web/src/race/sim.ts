@@ -245,7 +245,7 @@ const across = (t: Track, o: CarSim): number => o.d + (o.vz * t.tx[o.idx % t.n] 
 /** Is a third car already where a pass would go? */
 const taken = (t: Track, c: CarSim, all: CarSim[], lane: number, past: CarSim): boolean => { for (const p of all) { if (p === c || p === past) continue; const g = gap(t, c, p); if (g > -7 && g < 20 && Math.abs(across(t, p) - lane) < 2.3) return true; } return false; };
 
-/** How a driver races: the aggressive one leans on you and brakes late, the clean one leaves room, the drifter hangs the tail out in bends. */
+/** How a driver races: the aggressive one leans on you, the clean one leaves room, the drifter hangs the tail out in bends. */
 export type Style = 'aggressive' | 'clean' | 'drifter';
 export const STYLES: readonly Style[] = ['aggressive', 'clean', 'drifter'];
 export class Rival {
@@ -258,7 +258,7 @@ export class Rival {
   drive(t: Track, all: CarSim[], player: CarSim, time: number, traffic: Vehicle[] = []): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
     this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
-    this.pace ??= speeds(t, this.line, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * (this.style === 'aggressive' ? 0.82 : 0.75) * this.skill);
+    this.pace ??= speeds(t, this.line, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
     const dt = clamp(time - this.clock, 0, 0.1); this.clock = time;
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
