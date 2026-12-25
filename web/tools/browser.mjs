@@ -27,4 +27,4 @@ export const launch = async (args = []) => {
   return chromium.launch({ channel: 'chromium', executablePath: installed(), args: [...(gpu ? ['--use-angle=d3d11', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist', '--mute-audio', ...args] });
 };
 /** Runs the jobs a few at a time: all of them on the CPU renderer, two on the graphics card. */
-export const each = async (list, job, width = gpu ? 2 : list.length) => { const todo = [...list.entries()]; await Promise.all(Array.from({ length: Math.min(width, todo.length) }, async () => { for (let n; (n = todo.shift());) await job(n[1], n[0]); })); };
+export const each = async (list, job, width = gpu ? 1 : list.length) => { const todo = [...list.entries()]; await Promise.all(Array.from({ length: Math.min(width, todo.length) }, async () => { for (let n; (n = todo.shift());) await job(n[1], n[0]); })); };
