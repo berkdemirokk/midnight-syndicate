@@ -308,8 +308,8 @@ export class Screens {
   private decided(e: RaceEvent, race: Race): string[] {
     const t = race.targets, me = race.player, list = (show: (v: number) => string): string => t.map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).join(' · ');
     if (race.police) return [T.peak(Math.round(race.police.peak * 100))];
-    if (e.mode === 'time') return [`${T.time}: ${clock(me.done)}`, ...(t.length ? [`${T.target}: ${list(clock)}`] : [])];
-    if (e.mode === 'drift') return [T.score(num(race.drift.score)), ...(t.length ? [`${T.target}: ${list(num)}`] : [])];
+    if (e.mode === 'time') return [...(race.result > 3 ? [`${T.time}: ${clock(me.done)}`] : []), ...(t.length ? [`${T.target}: ${list(clock)}`] : [])];
+    if (e.mode === 'drift') return [...(race.result > 3 ? [T.score(num(race.drift.score))] : []), ...(t.length ? [`${T.target}: ${list(num)}`] : [])];
     if (e.mode === 'knockout') return race.fallen.map((c, i) => T.fell(i + 1, c === me ? T.you : race.names[race.cars.indexOf(c)]));
     if (e.mode === 'duel') { const o = race.cars[0]; return [race.result === 1 ? T.wonDuel(race.names[0]) : T.gapDuel(race.names[0], num(me.done - o.done, 1))]; }
     return [];
