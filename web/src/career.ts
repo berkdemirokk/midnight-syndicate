@@ -96,8 +96,9 @@ export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map
   return { mode, traffic: !isSolo(mode), police: mode === 'chase' ? 3 : undefined, id: `c${c + 1}e${(k % 5) + 1}`, chapter: c, name: NAMES[c][k % 5], laps, place, time: 'night', rain: w === 'r', cap,
     skills: [best - (mode === 'duel' ? DUEL_EASE : 0), best - 0.06, 0.735 + k * 0.001], power: 1.12 + k * 0.004, purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: k, clean: 2 };
 }));
-/** A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
-export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'duel' && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
+/** A chase lost twice sends one police car fewer (and so no roadblocks).
+ *  A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
+export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'chase' && missed >= 2 ? { ...e, police: Math.min(e.police!, missed >= 4 ? 1 : 2) } : e.mode === 'duel' && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */
 export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
   const s = FLEET[car].spec, base = FLEET.funke.spec, mix = (own: number, ref: number): number => (ref * 0.7 + own * 0.3 * (ref / (own || 1)) ** 0.7) * e.power;
@@ -116,10 +117,12 @@ export const onRoad = (s: Spec, e: RaceEvent): Spec => {
 export const measureTargets = (e: RaceEvent): number[] => {
   const s = onRoad(e.car ? FLEET[e.car].spec : rivalSpec('kagero', e), e);
   if (e.mode === 'time') return e.skills.map(k => soloRun('time', e.place, e.laps, s, k));
-  // Drift: several ordinary drivers and cars. Silver is their middle run, bronze sits under the worst of them, gold asks for twice the middle
+  // Drift: silver is the middle run of ordinary drivers and cars and gold twice that. Bronze is the gate, so it sits under a slow drifter (0.75) in the worst car, stock or fully tuned
   const cars = e.car ? [s] : [s, ...READY().map(c => onRoad(c.spec, e))];
   const all = cars.flatMap(c => [0.86, 0.88, 0.9, 0.92, 0.94].map(k => soloRun('drift', e.place, e.laps, c, k))).sort((a, b) => a - b), mid = all[all.length >> 1];
-  return [mid * 2, mid, all[0] * 0.75].map(v => Math.round(v / 100) * 100);
+  const full: Tune = { engine: MAX_LEVEL, tyres: MAX_LEVEL, brakes: MAX_LEVEL, aero: MAX_LEVEL };
+  const slow = (e.car ? [s] : [s, ...READY().flatMap(c => [c.spec, tuned(c.spec, full)].map(x => onRoad(x, e)))]).map(c => soloRun('drift', e.place, e.laps, c, 0.75));
+  return [mid * 2, mid, Math.min(all[0] * 0.75, ...slow.map(v => v * 0.95))].map(v => Math.round(v / 100) * 100);
 };
 /** Gold, silver and bronze of a time or drift event, others have none. After three misses in a row bronze gives a little, twice at most. */
 export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
@@ -203,7 +206,7 @@ export const earned = (e: RaceEvent, place: number, wallHits: number): number =>
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = earned(e, place, wallHits), full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
-  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
+  if (e.mode === 'time' || e.mode === 'drift' || e.mode === 'duel' || e.mode === 'chase') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };
