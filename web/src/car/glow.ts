@@ -1,5 +1,6 @@
 /**
- * The light a car lays around itself: red pooled on the wet road behind it, two headlamp fans ahead and, in rain, the drops lit in those beams.
+ * The light a car lays around itself: red pooled on the wet road behind it, two headlamp fans ahead.
+ * No sheet of lit drops in the beam: seen from the front its noise drew hard white strokes fanning over the road; rain.ts lights the drops.
  * One additive draw per car, in car space (-Z forward), so it follows the car with no per-frame work beyond three numbers.
  */
 import * as THREE from 'three';
@@ -13,7 +14,6 @@ export const carGlow = (front: number, rear: number, track: number, time: { valu
   };
   quad(-track - 0.25, track + 0.25, rear - 0.3, rear + 2.8, 0.026, 0.026, 0); // red on the road just behind
   quad(-1.6, 1.6, front - 17, front + 0.2, 0.028, 0.028, 1, 3.2); // white on the road ahead
-  if (rain) for (const x of [-track, track]) quad(x - 0.12, x + 0.12, front - 9, front, 0.62, 0.62, 2, 1.5); // the beam itself, only drops show it
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx);
   const brake = { value: 0 };
   const m = new THREE.ShaderMaterial({
@@ -29,8 +29,7 @@ export const carGlow = (front: number, rear: number, track: number, time: { valu
           a*=(.3+1.4*n(vec2(p.x*38.,d*7.-uT*11.)))*mix(1., .4+1.2*n(vec2(p.x*9.,d*2.-uT*7.)), .7); // broken by the road's grain
           c=vec3(1.,.012,.01)*a*(.017+.022*uB)*(1.+.4*uW); }
         else { float d=uF-p.z, w=.32+d*.11, x=abs(p.x)-uX-d*.03, a=exp(-x*x/(w*w))*smoothstep(0.,1.6,d)*exp(-d*.17);
-          if(vK<1.5) c=vec3(.5,.62,.9)*a*(.11+.05*uW)*smoothstep(17.,11.,d);
-          else { float drops=pow(n(vec2(p.x*26.,p.z*3.+uT*31.)),7.); c=vec3(.6,.72,1.)*a*(drops*1.4+.025)*smoothstep(9.,4.,d); } }
+          c=vec3(.5,.62,.9)*a*(.11+.05*uW)*smoothstep(17.,11.,d); }
         gl_FragColor=vec4(c,1.); }`,
   });
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 4; mesh.name = 'glow'; return { mesh, brake };
