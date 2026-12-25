@@ -31,17 +31,18 @@ await log('start garage');
 const order = process.env.ORDER?.split(',') ?? ['c1e1', 'c2e1', 'c3e2', 'c1e2', 'c2e4', 'c3e4', 'c1e4', 'c4e3', 'c4e2', 'c1e1', 'c2e1', 'c3e2', 'c1e2', 'c2e4', 'c3e4', 'c1e4'];
 for (let n = 0; n < Math.min(count, order.length); n++) {
   const id = order[n], chapter = Number(id[1]);
-  await p.tap('#start'); await p.tap(`#r-chapters button:nth-child(${chapter})`);
+  await p.tap('#m-garage'); await p.tap('#start'); await p.tap(`#r-chapters button:nth-child(${chapter})`);
   await p.evaluate(() => { window.__t = null; addEventListener('pointerdown', () => { const t0 = performance.now(), f0 = window.__frames, gaps = []; let last = 0, first = 0, hold = 0;
     const tick = () => { const now = performance.now(); if (!first && document.body.dataset.mode === 'race' && window.__frames > f0) { first = now - t0; last = now; } else if (first) { gaps.push(now - last); last = now; hold += gaps.at(-1); }
       if (!first || hold < 10000) requestAnimationFrame(tick); else { const s = [...gaps].sort((a, b) => a - b); window.__t = { firstMs: Math.round(first), maxGapMs: Math.round(s.at(-1)), p99: Math.round(s[Math.floor(s.length * 0.99)]), median: Math.round(s[s.length >> 1]), over50: s.filter(x => x > 50).length, frames: gaps.length, early: gaps.slice(0, 4).map(Math.round) }; } };
     requestAnimationFrame(tick); }, { once: true, capture: true }); });
   await p.tap(`#r-list [data-id=${id}]`);
+  if (await p.isVisible('#how-go')) await p.tap('#how-go');
   await wait(p, 'window.__t'); const t = await p.evaluate('window.__t');
   if (n < 4) await p.screenshot({ path: `shots/qa_leak_${n}_${id}.png` });
   console.log('  ', id, JSON.stringify(t));
   await p.tap('#pause'); await p.tap('#p-quit'); await wait(p, () => document.body.dataset.mode === 'garage'); await p.waitForTimeout(1200);
-  if (process.env.SWITCH && n % 3 === 2) { await p.tap(`#strip [data-id=${['funke', 'lumessa', 'kagero'][(n / 3 | 0) % 3]}]`); await p.waitForTimeout(1500); }
+  if (process.env.SWITCH && n % 3 === 2) { await p.tap('#m-garage'); await p.tap(`#strip [data-id=${['funke', 'lumessa', 'kagero'][(n / 3 | 0) % 3]}]`); await p.waitForTimeout(1500); await p.tap('#g-menu'); }
   await log(`after ${n + 1} ${id}`);
 }
 for (const e of errors.slice(0, 5)) console.log('ERR', e.slice(0, 300));
