@@ -43,7 +43,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
       float joint=smoothstep(.012,.05,dot(texture2D(map,vMapUv,3.).rgb-texture2D(map,vMapUv).rgb,vec3(.333)));
-      ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(.06,.30,water${hr.rain ? '+.17' : ''}),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
+      ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(${hr.rain ? '.06,.30,water+.17' : '.0,.48,water'}),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
       if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
       diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp)*(1.-.45*smoothstep(${(lay.walk - 1.1).toFixed(2)},${(lay.walk + 0.3).toFixed(2)},e)); /* grime and shade gather at the foot of the walls */ rgh=mix(.75,.42,damp);`
       : kind === 'mark' ? `rgh=.45; pud=0.; damp=.5; vec4 Y=texture2D(nz,wP.xz*.3); diffuseColor.rgb*=.6*(.7+.4*Y.b); diffuseColor.a*=.86;`
@@ -81,16 +81,17 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         float still=smoothstep(.6,1.,pud)*(1.-smoothstep(6.,12.,dist)); if(still>0.){ for(int i=0;i<2;i++){ vec2 q=vK.xy*(i==0?5.:3.7)+float(i)*.47, cell=floor(q); float h=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453), t=fract(uT*(1.3+h*.6)+h*9.)*2.6; vec2 o=fract(q)-.5-(vec2(fract(h*7.3),fract(h*13.7))-.5)*.5; vec2 u=o/(.07+.08*min(t,1.)); push+=u*exp(-dot(u,u)*1.5)*max(0.,1.-t); } push*=still; }` : ''}
         vec3 sharp=pud>.01?min(textureLod(rTex,uv+(j*vec2(.0022,.004)+rip*vec2(.004,.013))*nearK+push*.003,dist*.012+(1.-pud)*2.5).rgb,vec3(6.)):vec3(0.);
         // Rough wet stone smears a light into a long narrow streak along the line of sight, not sideways
-        vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureGrad(rTex,uv+vec2(j.x*.012*nearK+o*j.y*.004,o*.25+j.y*.055*nearK),vec2(.008,0.),vec2(0.,${tier === 'phone' ? (hr.rain ? '.13' : '.075') : '.05'})).rgb,vec3(3.5)); W+=k; } c/=W;
-        float grain=.55+.9*G.b; float rough=(.12+1.05*pow(1.-nv,4.2))*mix(.38,1.,damp)*mix(grain,1.,smoothstep(25.,90.,dist));
+        vec3 c=vec3(0.); float W=0.; for(int i=0;i<${TAPS};i++){ float o=float(i)/${(TAPS - 1).toFixed(1)}-.42,k=1.-abs(o)*1.15; c+=k*min(textureGrad(rTex,uv+vec2(j.x*.012*nearK+o*j.y*.004,o*.25+j.y*.055*nearK),vec2(.008,0.),vec2(0.,${tier === 'phone' ? (hr.rain ? '.13' : '.12') : '.05'})).rgb,vec3(3.5)); W+=k; } c/=W;
+        float grain=.75+.5*G.b; float rough=(.12+1.05*pow(1.-nv,4.2))*mix(.38,1.,damp)*mix(grain,1.,smoothstep(25.,90.,dist));
         ${hr.sun ? `float lit=sunLit(wP); vec3 n=vec3(0.,1.,0.);
         outgoingLight=diffuseColor.rgb*(ambient(n)+SUNC*SUND.y*lit+LAMP*lampGround(vK.xy)*1.6)*${kind === 'mark' ? '1.35' : '1.'};
         // Dry stone and asphalt only take a sheen against a low sun; the mirror shows in what is still wet
         float sheen=max(dot(reflect(-V,n),SUND),0.); outgoingLight+=SUNC*(pow(sheen,14.)*.09+pow(sheen,90.)*.16)*(.35+1.3*G.b*G.b)*(1.+${kind === 'road' ? 'exp(-pow(abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),2.)*7.)' : '0.'})*.7*lit*(1.-pud)+c*rough*.12*damp*rOn; outgoingLight=mix(outgoingLight,outgoingLight*(1.-fr)+sharp*min(.8,fr*1.35+.04),pud*.9*rOn);`
         : `vec3 refl=mix(c*rough*${kind === 'pave' ? '.8' : '1.05'},sharp*min(.8,fr*1.35+.04)*mix(grain,1.,pud),pud*.9)*rOn*${hr.rain ? '1.75' : '1.'};
         ${hr.rain ? `// Rain: the faint part of the image falls back so the asphalt stays dark between the streaks, and the streaks stop short of the bloom
-        float lum=dot(refl,vec3(.2126,.7152,.0722)); refl*=lum/(lum+.07)/(1.+lum*1.5);` : ''} outgoingLight+=refl;
-        outgoingLight+=diffuseColor.rgb*LAMP*lampGround(vK.xy)*${hr.rain ? '1.3' : '2.2'}; /* wet stone soaks up what dry stone throws back */`}`} outgoingLight=haze(outgoingLight,wP); }
+        float lum=dot(refl,vec3(.2126,.7152,.0722)); refl*=lum/(lum+.07)/(1.+lum*1.5);` : `// Dry night: only the bright part of the image stays, as streaks
+        float lum=dot(refl,vec3(.2126,.7152,.0722)); refl*=lum/(lum+.04)/(1.+lum)*1.15;`} outgoingLight+=refl;
+        float lg=lampGround(vK.xy); outgoingLight+=diffuseColor.rgb*LAMP*${kind === 'pave' ? 'lg' : 'lg*lg*1.9'}*${hr.rain ? '1.3' : '2.2'}; /* squared on the road: pools under the lamps, dark between */ /* wet stone soaks up what dry stone throws back */`}`} outgoingLight=haze(outgoingLight,wP); }
       #include <opaque_fragment>`);
   };
   return m;

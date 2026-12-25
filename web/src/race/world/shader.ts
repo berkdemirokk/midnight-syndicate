@@ -71,7 +71,7 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
 /** The bridge (the only thing drawn through the haze): towers washed from their feet in the colour the strings carry there; the girder a steel lattice. */
 const BRIDGE = `{ float y=max(wP.y,0.);
   if(abs(abs(wP.x+650.)-540.)<26.){ vec3 w=wave(.18+wP.x/900.,uT); float side=.5+.5*abs(normalize(vN).x);
-    c=c*.3+w*(.02+.6*exp(-y/34.)+.35*exp(-abs(y-84.)/9.)+.65*exp(-abs(y-204.)/18.))*side*(.6+.4*step(.14,fract(y/9.))); }
+    vec3 flood=mix(vec3(.72,.01,.42),vec3(.03,.09,.85),smoothstep(8.,130.,y)); c=c*.05+flood*(.16+.7*exp(-y/40.)+.3*exp(-abs(y-84.)/10.)+.4*exp(-abs(y-204.)/20.))*side*(.6+.4*step(.14,fract(y/9.))); } // deep magenta at the foot turning blue, never white
   else if(y>66.&&y<83.&&abs(vN.y)<.5){ float u=wP.x/10., v=(y-68.)/6.; float d=min(abs(fract(u+v*.5)-.5),abs(fract(u-v*.5)-.5)), chord=step(y,69.4)+step(79.,y);
     float steel=max(smoothstep(.11,.05,d),chord); c=c*.45+mix(vec3(.006,.008,.024),vec3(.07,.10,.22)+.34*wave(wP.x/330.,uT*2.),steel); }
   else if(y>60.&&y<84.&&abs(vN.y)>.5){ vec2 q=abs(fract(vec2(wP.x/12.,(wP.z+335.)/19.))-.5), k=fract(vec2((wP.x+wP.z)/12.,(wP.x-wP.z)/12.))-.5; // cross beams and bracing under the deck
