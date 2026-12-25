@@ -85,9 +85,19 @@ const lightGuide = <M extends THREE.MeshBasicMaterial>(m: M): M => {
   };
   m.customProgramCacheKey = () => 'guide'; return m;
 };
+/** Satin black plastic. A warm street lamp turns a flat dark plate tan like cardboard, so its light is held under a low ceiling and mostly
+ * drained of colour; only the chamfers, turned part way up, keep a thin cool line. */
+const satin = <M extends THREE.Material>(m: M): M => {
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+  { float l = dot(outgoingLight, vec3(.2126, .7152, .0722)), up = (vec4(normal, 0.) * viewMatrix).y;
+    outgoingLight = mix(vec3(l), outgoingLight, .25) * (.022 / (.022 + l));
+    outgoingLight += vec3(.028, .031, .038) * smoothstep(.2, .55, up) * (1. - smoothstep(.75, .92, up)); }
+  #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => 'satin'; return m;
+};
 const materials = () => fixed ??= street({
   gloss: soft(new THREE.MeshPhysicalMaterial({ color: 0x07080a, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide })),
-  trim: new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide }),
+  trim: satin(new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.45, metalness: 0, side: THREE.DoubleSide })),
   glass: soft(new THREE.MeshPhysicalMaterial({ color: 0x06080a, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.72, specularIntensity: 1, envMapIntensity: 1.3 })),
   mesh: new THREE.MeshStandardMaterial({ color: 0xffffff, map: hexTex(), roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide }),
   drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f1ff, emissiveIntensity: 3.2 }),
