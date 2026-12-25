@@ -163,8 +163,8 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
   if (S.call > 0) S.call -= dt;
   laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
-  // wind at the edges of the picture: none in town traffic, plain at 250, more on nitro
-  const rush = race.phase === 'race' ? Math.round(Math.min(1, Math.max(0, (c.speed - 30) / 36) * 0.7 + (c.boosting ? 0.3 : 0)) * 20) / 20 : 0; el('#rush').style.opacity = String(rush);
+  // wind at the edges of the picture: only from about 200 km/h, or on nitro
+  const rush = race.phase === 'race' ? c.boosting ? 1 : Math.round(Math.max(0, Math.min(1, (c.speed - 53) / 14)) * 20) / 20 : 0; el('#rush').style.opacity = String(rush);
   const solo = race.cars.length === 1; flag('#race', 'solo', solo); flag('#race', 'chase', !!race.police); if (!solo) { const of = `/${race.live.length}`, pos = el('#pos'); if (pos.dataset.of !== of) pos.dataset.of = of; }
   const draft = race.phase === 'race' && c.draft >= 0.5 && c.speed > 25; flag('#draft', 'show', draft);
   // Wrong way: travelling, or pointing, against the road for a moment
