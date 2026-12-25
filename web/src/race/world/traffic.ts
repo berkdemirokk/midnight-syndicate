@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { KERB, hex, mul, seeded, type Bag, type Look, type RGB } from './kit';
 
-export interface Parked { s: number; d: number; rot: number; seed: number; }
+/** smart: a well-off street, mostly private saloons and the odd taxi. */
+export interface Parked { s: number; d: number; rot: number; seed: number; smart?: boolean; }
 /** A part of one model after thinning: positions, normals, own shade of each vertex, triangles. */
 interface Part { name: string; p: number[]; n: number[]; c: RGB[]; i: number[]; }
 
@@ -24,7 +25,7 @@ const thin = (m: THREE.Mesh, cell: number): Part => {
 
 const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex), TAXI = hex(0xd89c10);
 /** Cell size in metres for near and far copies. */
-const CELLS = [0.2, 0.42] as const;
+const CELLS = [0.24, 0.55] as const;
 interface Model { lod: Part[][]; wheels: THREE.Vector3[]; }
 
 export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => void> => {
@@ -42,7 +43,7 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
     }
   };
   return (near, far, c) => {
-    const r = seeded(c.seed); r(); r(); const q = r(), kind = q < 0.4 ? 0 : q < 0.75 ? 1 : 2, m = models[kind], paint = kind === 0 ? TAXI : PAINT[Math.floor(r() * PAINT.length)];
+    const r = seeded(c.seed); r(); r(); const q = r(), kind = q < (c.smart ? 0.82 : 0.4) ? 0 : q < (c.smart ? 0.94 : 0.75) ? 1 : 2, m = models[kind], paint = kind === 0 && (!c.smart || c.seed % 6 === 0) ? TAXI : PAINT[Math.floor(r() * PAINT.length)];
     for (const [b, lod] of [[near, 0], [far, 1]] as const) {
       b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, m, lod, paint); // the models face +Z
       // Wheels are turned here: the models' own cost a third of a car

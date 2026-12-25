@@ -1,25 +1,14 @@
-/** Small street life with its own shapes: step-through scooter, cats, tea-and-simit cart, dishes, flags, waterfront houses. */
+/** Small street life with its own shapes: cats, tea-and-simit cart, dishes, flags, waterfront houses. */
 import * as THREE from 'three';
 import { BOARD, CART, CONCRETE, FLAG, LITTER, PANE, SIMIT, STRIPE, TILES } from './atlas';
 import type { Glow } from './dress';
 import { KERB, hex, mul, seeded, type Bag, type Look, type RGB, type Rnd } from './kit';
 
-const CHROME: Look = { c: hex(0xb8bcc2), gloss: 1 }, RUBBER: Look = { c: hex(0x101113) }, DARK: Look = { c: hex(0x1a1512), gloss: 0.3 };
+const CHROME: Look = { c: hex(0xb8bcc2), gloss: 1 };
 /** Ellipsoid. */
 export const blob = (b: Bag, r: RGB, p: RGB, k: Look, seg = 8, rings = 5): void => {
   const id: number[][] = []; for (let j = 0; j <= rings; j++) { const a = -Math.PI / 2 + (j / rings) * Math.PI, y = Math.sin(a), q = Math.cos(a), row: number[] = []; for (let i = 0; i <= seg; i++) { const f = (i / seg) * Math.PI * 2, x = Math.cos(f) * q, z = Math.sin(f) * q, l = Math.hypot(x / r[0], y / r[1], z / r[2]); row.push(b.vert(p[0] + x * r[0], p[1] + y * r[1], p[2] + z * r[2], x / r[0] / l, y / r[1] / l, z / r[2] / l, i / seg, j / rings, k)); } id.push(row); }
   for (let j = 1; j <= rings; j++) for (let i = 1; i <= seg; i++) { const [A, B, C, D] = [id[j - 1][i - 1], id[j - 1][i], id[j][i], id[j][i - 1]]; if (j > 1) b.i.push(A, B, C); if (j < rings) b.i.push(A, C, D); }
-};
-const wheel = (b: Bag, y: number, z: number, r: number): void => { const u = b.part(0, y, z, 0, Math.PI / 2); b.lathe([[r * 0.62, -0.045], [r, -0.03], [r, 0.03], [r * 0.62, 0.045]], 11, RUBBER); b.lathe([[r * 0.62, -0.04], [0.02, -0.06]], 9, CHROME); b.lathe([[r * 0.62, 0.04], [0.02, 0.06]], 9, CHROME); u(); };
-/** Pressed-steel scooter leaning on its stand: curved leg shield, bulging rear cowls, round lamp on the bars. */
-export const scooter = (b: Bag, r: Rnd): void => {
-  const c = [0x9cc4b4, 0xe4dcc4, 0xa8202a, 0x6f98b4, 0xc89a30, 0x4a5a4a].map(hex)[Math.floor(r() * 6)], P: Look = { c, gloss: 0.9 }, u = b.part(0, KERB, 0, 0, 0.11); wheel(b, 0.2, -0.64, 0.2); wheel(b, 0.2, 0.52, 0.2);
-  blob(b, [0.075, 0.13, 0.24], [0, 0.34, -0.63], P); blob(b, [0.17, 0.2, 0.42], [0, 0.52, 0.42], P); for (const s of [-1, 1]) blob(b, [0.12, 0.17, 0.3], [s * 0.15, 0.46, 0.5], P, 7, 4);
-  const S: [number, number, number][] = [[0.27, -0.32, 0.17], [0.42, -0.42, 0.19], [0.66, -0.47, 0.18], [0.9, -0.49, 0.10]]; for (let i = 1; i < S.length; i++) for (const s of [-1, 1]) { const [a, d] = [S[i - 1], S[i]]; b.quad([0, a[0], a[1] - 0.05], [s * a[2], a[0], a[1] + 0.05], [s * d[2], d[0], d[1] + 0.05], [0, d[0], d[1] - 0.05], P, [0, 0, 1, 1], [[0, 0.1, -1], [s * 0.7, 0.1, -0.7], [s * 0.7, 0.2, -0.7], [0, 0.2, -1]]); }
-  b.box(0.32, 0.05, 0.52, 0, 0.26, -0.1, P, 'lrtfk'); blob(b, [0.14, 0.06, 0.34], [0, 0.75, 0.32], DARK, 8, 4); b.tube([[0, 0.25, -0.64], [0, 0.95, -0.47]], 0.035, 5, P);
-  b.tube([[-0.33, 1.0, -0.36], [-0.16, 0.98, -0.46], [0.16, 0.98, -0.46], [0.33, 1.0, -0.36]], 0.018, 4, CHROME); blob(b, [0.08, 0.08, 0.09], [0, 0.97, -0.5], P, 7, 4); blob(b, [0.062, 0.062, 0.02], [0, 0.97, -0.585], { c: hex(0xdfe6ea), gloss: 1 }, 7, 3);
-  for (const s of [-1, 1]) { b.tube([[s * 0.2, 0.99, -0.44], [s * 0.28, 1.17, -0.42]], 0.007, 3, CHROME); blob(b, [0.06, 0.05, 0.012], [s * 0.29, 1.2, -0.42], CHROME, 6, 3); b.box(0.09, 0.03, 0.03, s * 0.35, 1.0, -0.35, RUBBER, 'lrtf'); }
-  b.box(0.1, 0.06, 0.03, 0, 0.6, 0.84, { c: hex(0xb01410), gloss: 1 }, 'lrtf'); b.box(0.16, 0.1, 0.01, 0, 0.46, 0.86, { c: hex(0xe0e0da) }, 'f'); u();
 };
 export const cat = (b: Bag, r: Rnd, x: number, y: number, z: number, a: number): void => {
   const k: Look = { c: hex([0x1c1814, 0xb06a2c, 0x7a766e, 0xd0c8ba][Math.floor(r() * 4)]) }, u = b.part(x, y, z, a); if (r() < 0.55) { blob(b, [0.075, 0.14, 0.1], [0, 0.13, 0.03], k, 7, 5); blob(b, [0.055, 0.052, 0.055], [0, 0.29, -0.05], k, 6, 4); for (const s of [-1, 1]) { b.tri([s * 0.052, 0.31, -0.04], [s * 0.012, 0.33, -0.04], [s * 0.042, 0.375, -0.035], k); b.tube([[s * 0.035, 0.14, -0.05], [s * 0.035, 0, -0.075]], 0.017, 4, k); } }

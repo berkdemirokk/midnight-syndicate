@@ -1,11 +1,12 @@
 /** What stands on the pavement and hangs over the street: lamps, trees, parked cars, cafés, people, barriers, garlands. Two versions: near, and far (also used in the mirror). */
 import * as THREE from 'three';
 import { BARK, CHEVRON, CONCRETE, CRATE, LEAF, MENU, PLANT, RAIL, STAR } from './atlas';
-import { BEND, H, KERB, LAMP_D, SEA_TO, WALK, hex, mul, seeded, type Bag, type Layout, type Look, type RGB } from './kit';
+import { SERCE_PAINTS, serce } from '../../car/serce';
+import { BEND, H, KERB, LAMP_D, hex, mul, seeded, type Bag, type Layout, type Look, type RGB } from './kit';
 import { Fronts, type House } from './houses';
 import type { Spot, Wisp } from './life';
 import type { Parked } from './traffic';
-import { cart, cat, dish, flag, litter, scooter } from './props';
+import { cart, cat, dish, flag, litter } from './props';
 
 const IRON = hex(0x1d2024), BLACK = hex(0x0e0f12), WARM: RGB = [1, 0.66, 0.34], WOOD = hex(0x7a5232), P2 = Math.PI * 2;
 /** mv: path in metres and speed in rounds per second; fx: blink. See glowMaterial. */
@@ -22,7 +23,7 @@ const lamp = (b: Bag, full: boolean): void => {
 };
 
 /** Plane tree: leaning trunk with flaking bark, forked limbs, an uneven crown of leaf sprays that grow from the limbs; lamps shine through the sprays. */
-const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void => {
+export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void => {
   const y = KERB, h = 3 + r() * 0.8, lean = (r() - 0.5) * 0.5, lz = (r() - 0.5) * 0.4, bark: Look = { c: [1, 1, 1], cell: BARK }, tips: { p: RGB; s: number }[] = []; if (pit && full) { b.box(1.3, 0.03, 1.3, 0, y + 0.02, 0, { c: hex(0x4a3f32) }, 't'); litter(b, r, 0.2, y + 0.045, 0.1); }
   b.tube([[0, y - 0.05, 0], [0.02, y + 0.35, 0], [lean * 0.3, y + 1.4, lz * 0.3], [lean * 0.7, y + h * 0.75, lz * 0.8], [lean, y + h, lz]], [0.3, 0.2, 0.17, 0.16, 0.13], full ? 8 : 4, bark);
   const n = 5, turn = r() * 6; for (let i = 0; i < n; i++) { const a = turn + (i / n) * P2 + (r() - 0.5) * 0.7, len = 1.1 + r() * 1.1, up = 1 + r() * 1.5, c = Math.cos(a), d = Math.sin(a), m: RGB = [lean + c * len * 0.45, y + h + up * 0.55, lz + d * len * 0.45], e: RGB = [lean + c * len, y + h + up, lz + d * len];
@@ -59,36 +60,38 @@ const face = (P: (q: number, o: number, y: number) => RGB, s: number, len: numbe
 
 /** Garland across the street: two cables, warm bulbs, a star of lights in the middle. */
 const garland = (b: Bag, far: Bag, lay: Layout, s: number, glow: Glow[], star: boolean): void => {
-  const w = H + WALK - 0.1, sag = 1.5, y = 8.3, n = 18, Y = (d: number): number => y - sag * (1 - (d / w) ** 2), pt = (d: number, z = 0): RGB => [d, Y(d), z];
+  const w = H + lay.walk - 0.1, sag = 1.5, y = 8.3, n = 18, Y = (d: number): number => y - sag * (1 - (d / w) ** 2), pt = (d: number, z = 0): RGB => [d, Y(d), z];
   b.at(s, 0); for (let i = 1; i <= n; i++) { const a = -w + (2 * w * (i - 1)) / n, c = -w + (2 * w * i) / n; b.quad([a, Y(a) - 0.02, 0], [c, Y(c) - 0.02, 0], [c, Y(c) + 0.02, 0], [a, Y(a) + 0.02, 0], { c: BLACK }); }
   for (let i = 1; i < 24; i++) { const d = -w + (2 * w * i) / 24, p = lay.t.at(s, d); if (star && Math.abs(d) < 1.3) continue; glow.push({ p: new THREE.Vector3(p.x, Y(d) - 0.14, p.z), c: [2.2, 1.35, 0.62], size: 0.42 }); }
   if (star) for (const [q, look] of [[b, 3], [far, 3]] as const) { q.at(s, 0); const m = pt(0)[1] - 0.95; q.quad([-1.15, m - 1.15, 0], [1.15, m - 1.15, 0], [1.15, m + 1.15, 0], [-1.15, m + 1.15, 0], { c: [1, 0.86, 0.6], cell: STAR, glow: look * 0.45 }); }
 };
 
 export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
-  const t = lay.t, L = t.length, r = seeded(404), both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
+  const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, SEA_TO = lay.sea, WALK = lay.walk, both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
   const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot); f(b, q, full); }); };
   for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; both(s % L, (b, full) => { b.at(s, sd * LAMP_D); lamp(b, full); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of [-0.82, 0.82]) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
-    if (straight && house && r() < 0.8) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) cars.push({ s: S(5.4 + k * 6.4 + r() * 0.7), d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed: Math.floor(r() * 1e6) + 1 }); }
-    else if (straight) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); if (r() < 0.75) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); }
+    if (straight && house && r() < st.parked) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) cars.push({ s: S(5.4 + k * 6.4 + r() * 0.7), d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed: Math.floor(r() * 1e6) + 1, smart: st.smart });
+      if (st.trees >= 1) for (const o of n < 3 ? [21.5] : [2.6]) twin(S(o), sd * (H + 1.3), 0, (b, q, f) => tree(b, q, f, true)); } // a plane tree between the parked cars
+    else if (straight && st.trees) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); if (r() < st.trees) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); }
     else if (!out || lay.bend(S(13), 10) < BEND) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); bollard(b, f); }); }
-    if (!straight && r() < 0.6) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
+    if (!straight && r() < 0.6 && st.trees) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
     if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, (sd * Math.PI) / 2); bin(pick(s).near); }
     // People: more by the shops, a few along the water
-    const n = house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
+    const n = Math.round((house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3)) * st.people); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
       const walk = r() < 0.62, seed = r(), rot = walk ? 0 : r() * 6.28; spots.push({ s, d, rot, pose: walk ? 'walk' : 'stand', seed }); if (pair) spots.push({ s: walk ? s : s + Math.cos(rot) * 0.1 + 0.55, d: d + (walk ? 0.55 * sd : 0.2), rot: walk ? 0 : rot + 2.6, pose: walk ? 'walk' : 'stand', seed: walk ? seed : r(), look: r() }); }
-    if (r() < 0.3 && straight && house) twin(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35, (b, q, f) => { if (f) for (const o of [0, 0.85]) { const u = b.part(0, 0, o); scooter(b, q); u(); } });
+    if (r() < st.scooter && straight && house) twin(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35, (b, q, f) => { const u = b.part(0, KERB, 0); serce(b, SERCE_PAINTS[Math.floor(q() * SERCE_PAINTS.length)], f); u(); });
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }
-    if (!house && r() < 0.55) { const s = S(12.5), b = pick(s).near; b.at(s, -(H + WALK - 1.2), 0, -Math.PI / 2); for (const y of [0.45, 0.62, 0.8]) b.box(1.8, 0.09, y < 0.5 ? 0.44 : 0.05, 0, KERB + y, y < 0.5 ? 0 : -0.24, { c: WOOD }, 'lrtfk'); for (const x of [-0.75, 0.75]) b.box(0.06, 0.45, 0.42, x, KERB + 0.22, 0, { c: IRON }, 'lrf'); if (r() < 0.7) spots.push({ s: s + 0.4, d: -(H + WALK - 1.12), rot: Math.PI / 2, pose: 'sit', seed: r(), y: 0.02 }); if (r() < 0.6) cat(b, r, 0.55, KERB + 0.5, 0, Math.PI + r()); }
+    if (!house && SEA_TO && r() < 0.55) { const s = S(12.5), b = pick(s).near; b.at(s, -(H + WALK - 1.2), 0, -Math.PI / 2); for (const y of [0.45, 0.62, 0.8]) b.box(1.8, 0.09, y < 0.5 ? 0.44 : 0.05, 0, KERB + y, y < 0.5 ? 0 : -0.24, { c: WOOD }, 'lrtfk'); for (const x of [-0.75, 0.75]) b.box(0.06, 0.45, 0.42, x, KERB + 0.22, 0, { c: IRON }, 'lrf'); if (r() < 0.7) spots.push({ s: s + 0.4, d: -(H + WALK - 1.12), rot: Math.PI / 2, pose: 'sit', seed: r(), y: 0.02 }); if (r() < 0.6) cat(b, r, 0.55, KERB + 0.5, 0, Math.PI + r()); }
   }
   // Shop fronts: tables under umbrellas, planters, crates, balconies with plants, air conditioners
   for (const h of houses) {
-    const q = seeded(h.i * 91 + 17), p = pick(h.s), rot = (-h.side * Math.PI) / 2, on = (b: Bag): Bag => b.stand(h.x, h.z, h.turn, h.s, h.side * (H + WALK)), wall = h.side * (H + WALK), narrow = lay.bend(h.s, 10) > 0.01; q(); q(); const kind = q();
-    if (kind < 0.42 && !narrow) for (const x of [-1.9, 1.7]) { const um = q() < 0.6, k = Math.floor(q() * 1e6) + 1; for (const [b, full] of [[p.near, true], [p.far, false]] as const) { on(b); const u = b.part(x, 0, 1.55); cafe(b, seeded(k), full, um); u(); } const g = seeded(k); let e = [g(), g(), 0]; for (let j = 0; j < 3; j++) { e = [0, 0, (j / 3) * P2 + g()]; if (q() < 0.55) spots.push({ s: h.s - h.side * (x + Math.sin(e[2]) * 0.78), d: wall - h.side * (1.55 + Math.cos(e[2]) * 0.78), rot: rot + e[2], pose: 'sit', seed: q() }); } }
-    else { on(p.near); if (kind < 0.7) for (const x of [-3, 3]) { p.near.box(0.8, 0.42, 0.36, x * 0.93, KERB + 0.21, 0.3, { c: hex(0x6a5a48) }, 'lrtf'); for (const z of [0.18, 0.36]) p.near.quad([x * 0.93 - 0.55, KERB + 0.36, z], [x * 0.93 + 0.55, KERB + 0.36, z], [x * 0.93 + 0.55, KERB + 1.25, z], [x * 0.93 - 0.55, KERB + 1.25, z], { c: [1, 1, 1], cell: PLANT, soft: true }); } else { for (let i = 0; i < 4; i++) p.near.box(0.55, 0.32, 0.42, -2.3 + (i % 3) * 0.6, KERB + 0.16 + (i > 2 ? 0.32 : 0), 0.25, { c: [1, 1, 1], cell: CRATE }, 'lrtf'); const u = p.near.part(1.7, KERB, 1.5, h.side * 0.9, 0, -0.22); p.near.quad([-0.35, 0, 0], [0.35, 0, 0], [0.35, 1.05, 0], [-0.35, 1.05, 0], { c: [1.3, 1.3, 1.3], cell: MENU }); u(); } }
+    const q = seeded(h.i * 91 + 17), p = pick(h.s), rot = (-h.side * Math.PI) / 2, on = (b: Bag): Bag => b.stand(h.x, h.z, h.turn, h.s, h.d), wall = h.d, narrow = lay.bend(h.s, 10) > 0.01; q(); q(); const kind = q();
+    if ((kind < st.cafe || h.shato) && !narrow && !h.arcade) for (const x of [-1.9, 1.7]) { const um = q() < 0.6, k = Math.floor(q() * 1e6) + 1; for (const [b, full] of [[p.near, true], [p.far, false]] as const) { on(b); const u = b.part(x, 0, 1.55); cafe(b, seeded(k), full, um); u(); } const g = seeded(k); let e = [g(), g(), 0]; for (let j = 0; j < 3; j++) { e = [0, 0, (j / 3) * P2 + g()]; if (q() < 0.55) spots.push({ s: h.s - h.side * (x + Math.sin(e[2]) * 0.78), d: wall - h.side * (1.55 + Math.cos(e[2]) * 0.78), rot: rot + e[2], pose: 'sit', seed: q() }); } }
+    else if (!h.arcade) { on(p.near); if (kind < st.cafe + 0.28) for (const x of [-3, 3]) { p.near.box(0.8, 0.42, 0.36, x * 0.93, KERB + 0.21, 0.3, { c: hex(0x6a5a48) }, 'lrtf'); for (const z of [0.18, 0.36]) p.near.quad([x * 0.93 - 0.55, KERB + 0.36, z], [x * 0.93 + 0.55, KERB + 0.36, z], [x * 0.93 + 0.55, KERB + 1.25, z], [x * 0.93 - 0.55, KERB + 1.25, z], { c: [1, 1, 1], cell: PLANT, soft: true }); } else if (!h.block) { for (let i = 0; i < 4; i++) p.near.box(0.55, 0.32, 0.42, -2.3 + (i % 3) * 0.6, KERB + 0.16 + (i > 2 ? 0.32 : 0), 0.25, { c: [1, 1, 1], cell: CRATE }, 'lrtf'); const u = p.near.part(1.7, KERB, 1.5, h.side * 0.9, 0, -0.22); p.near.quad([-0.35, 0, 0], [0.35, 0, 0], [0.35, 1.05, 0], [-0.35, 1.05, 0], { c: [1.3, 1.3, 1.3], cell: MENU }); u(); } }
+    if (h.block) continue; // a block carries its own balconies and clean walls
     // Balconies on flat fronts
     on(p.near); const g = KERB + 4.7 * h.tall; if (h.kind !== 0 && h.kind !== 4) for (let f = 0; f < h.floors; f++) { if (q() < 0.45) continue; const y = g + 0.75 + f * 4.2 * h.tall, w = h.kind === 1 ? 1.3 : 1.15, z = 0.72, bal: Look = { c: [1, 1, 1], cell: RAIL }; if (y + 2 > Fronts.height(h)) continue; for (const b of [p.near, p.far]) { on(b); b.box(w * 2, 0.14, z, 0, y - 0.07, z / 2, { c: hex(0xa89e8c) }, 'lrtfb'); b.quad([-w, y, z], [w, y, z], [w, y + 0.95, z], [-w, y + 0.95, z], bal); for (const x of [-w, w]) b.quad([x, y, 0], [x, y, z], [x, y + 0.95, z], [x, y + 0.95, 0], bal, [0, 0, 0.3, 1]); } if (q() < 0.6) p.near.quad([-w, y + 0.55, z + 0.08], [w, y + 0.55, z + 0.08], [w, y + 1.35, z + 0.08], [-w, y + 1.35, z + 0.08], { c: [1, 1, 1], cell: PLANT, soft: true }); }
     on(p.near); if (q() < 0.3) dish(p.near, q() < 0.5 ? -2.7 : 2.7, g + 2.4 + q() * 4); if (h.i % 11 === 4) for (const b of [p.near, p.far]) { on(b); flag(b, 0, g + 1.1); } on(p.near);
@@ -97,9 +100,13 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     // Service cable sagging along the row to the next house
     if (q() < 0.7) { const y = g + 3.3 + q(), n = 6, a = p.near; for (let i = 1; i <= n; i++) { const x0 = -3.5 + (7 * (i - 1)) / n, x1 = -3.5 + (7 * i) / n, Y = (x: number): number => y - 0.32 * (1 - (x / 3.5) ** 2); a.quad([x0, Y(x0) - 0.018, 0.12], [x1, Y(x1) - 0.018, 0.12], [x1, Y(x1) + 0.018, 0.12], [x0, Y(x0) + 0.018, 0.12], { c: BLACK }); } }
   }
-  for (const [s, sd] of [[52, -1], [205, -1], [398, -1], [612, -1], [905, 1], [1305, -1], [1590, 1], [1925, 1]]) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, sd * (H + 2.9), 0, sd < 0 ? Math.PI / 2 : -Math.PI / 2); const st = cart(b, full); if (full) { wisps.push({ p: b.point(...st), kind: 'steam' }); glow.push({ p: b.point(0, KERB + 1.95, 0), c: [1.6, 1, 0.5], size: 1.3 }); spots.push({ s: s + 0.2, d: sd * (H + 3.75), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }, { s: s + 0.5, d: sd * (H + 1.95), rot: (-sd * Math.PI) / 2, pose: 'stand', seed: 0.77 - s * 0.0002 }); cat(b, r, 1.1, KERB, 0.5, 2); } }
+  for (const [s, sd] of [[52, -1], [205, -1], [398, -1], [612, -1], [905, 1], [1305, -1], [1590, 1], [1925, 1]].filter(([s, sd]) => !lay.lot(s, sd))) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, sd * (H + 2.9), 0, sd < 0 ? Math.PI / 2 : -Math.PI / 2); const st = cart(b, full); if (full) { wisps.push({ p: b.point(...st), kind: 'steam' }); glow.push({ p: b.point(0, KERB + 1.95, 0), c: [1.6, 1, 0.5], size: 1.3 }); spots.push({ s: s + 0.2, d: sd * (H + 3.75), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }, { s: s + 0.5, d: sd * (H + 1.95), rot: (-sd * Math.PI) / 2, pose: 'stand', seed: 0.77 - s * 0.0002 }); cat(b, r, 1.1, KERB, 0.5, 2); } }
   for (let s = 0; s < L - 3; s += 4) { const c = lay.curve(s + 2); if (Math.abs(c) < BEND) continue; both(s, (b, f) => barrier(b, lay, s, Math.min(4, L - s), c > 0 ? -1 : 1, f)); }
-  for (let s = SEA_TO + 40, k = 0; s < L - 60; s += 27, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  if (st.garland) for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  // Tram: grooved rails let into the carriageway and the wire above them, with its span wires from wall to wall
+  const tram = lay.place.tram ?? 0; if (tram) for (let s = -60; s < tram; s += 6) { const q = (s + L) % L, P = (m: number, d: number, y: number): RGB => { const v = t.at(q + m, d); return [v.x, y, v.z]; }; for (const b of [pick(q).near, pick(q).far]) { b.origin(q, 0);
+    for (const d of [-0.72, 0.72]) b.quad(P(0, d - 0.06, 0.012), P(0, d + 0.06, 0.012), P(6.02, d + 0.06, 0.012), P(6.02, d - 0.06, 0.012), { c: hex(0xa8a49c), glow: 0.3, gloss: 1 });
+    b.quad(P(0, 0, 5.78), P(6.02, 0, 5.78), P(6.02, 0, 5.83), P(0, 0, 5.83), { c: BLACK }); if ((s + 60) % 24 === 0) b.quad(P(0, -H - WALK, 6.6), P(0, H + WALK, 6.6), P(0, H + WALK, 6.64), P(0, -H - WALK, 6.64), { c: BLACK }); } }
   // Quay: iron posts, two rails
   const quay = -H - WALK + 0.25; for (let s = 0; s < SEA_TO; s += 5) { const p = pick(s), w = -H - WALK - 0.4, P = (q: number, d: number, y: number): RGB => { const v = t.at(q, d); return [v.x, y, v.z]; }; for (const b of [p.near, p.far]) { b.origin(s, quay);
     for (const [y0, y1, d0, d1, c, gloss] of [[KERB + 0.04, KERB + 0.04, w - 0.16, w, 0x8c867a, 0.5], [-0.35, KERB + 0.04, w, w, 0x6c685e, 0.55], [-1.75, -0.35, w, w, 0x1c2418, 0.8]] as const) b.quad(P(s + 5.02, d0, y0), P(s, d0, y0), P(s, d1, y1), P(s + 5.02, d1, y1), { c: hex(c), cell: CONCRETE, gloss }); } }

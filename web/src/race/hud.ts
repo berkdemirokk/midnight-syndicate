@@ -55,13 +55,16 @@ const drift = (c: CarSim, dt: number): void => {
     if (S.drift > 20) { if (!e.classList.contains('live')) { e.className = 'live'; put('#dname', T.drift); put('#dgain', ''); } put('#dscore', String(Math.round(S.drift / 10) * 10)); const m = Math.min(4, 1 + Math.floor(S.time / 1.2)); put('#dmult', m > 1 ? `×${m}` : ''); }
   } else if (S.bank > 0 && (S.bank -= dt) <= 0) e.className = '';
 };
+let fitted: { t?: Race['track']; x: number; z: number; kx: number; kz: number } = { x: 0, z: 0, kx: 1, kz: 1 };
 const minimap = (race: Race, c: CarSim): void => {
-  const t = race.track, X = (x: number): number => 14 + (x + 16) * 0.46, Z = (z: number): number => 12 + (z + 604) * 0.235;
+  // The loop is stretched to fill the little map, each way on its own but never by more than twice the other
+  const t = race.track; if (t !== fitted.t) { const [x0, x1, z0, z1] = [Math.min(...t.x), Math.max(...t.x), Math.min(...t.z), Math.max(...t.z)], kz = Math.min(232 / (z1 - z0), 224 / (x1 - x0)), kx = Math.min(112 / (x1 - x0), kz * 2); fitted = { t, x: (x0 + x1) / 2, z: (z0 + z1) / 2, kx, kz: Math.min(kz, kx * 2) }; }
+  const f = fitted, X = (x: number): number => 70 + (x - f.x) * f.kx, Z = (z: number): number => 130 + (z - f.z) * f.kz;
   mc.clearRect(0, 0, 140, 260); mc.beginPath(); for (let i = 0; i <= t.n; i += 6) mc.lineTo(X(t.x[i % t.n]), Z(t.z[i % t.n])); mc.closePath(); mc.strokeStyle = 'rgba(8,10,16,.7)'; mc.lineWidth = 11; mc.stroke(); mc.strokeStyle = 'rgba(255,255,255,.85)'; mc.lineWidth = 4; mc.stroke();
   mc.fillStyle = '#fff'; mc.fillRect(X(t.x[0]) - 8, Z(t.z[0]) - 2, 16, 4); // start line
   for (const v of race.cars) if (v !== c) { mc.beginPath(); mc.arc(X(v.x), Z(v.z), 5.5, 0, 7); mc.fillStyle = '#ffc35c'; mc.fill(); }
   // our car is an arrow, so the way we face is plain
-  mc.save(); mc.translate(X(c.x), Z(c.z)); mc.rotate(Math.atan2(-Math.sin(c.h) * 0.46, Math.cos(c.h) * 0.235)); mc.beginPath(); mc.moveTo(0, -13); mc.lineTo(9, 9); mc.lineTo(0, 4); mc.lineTo(-9, 9); mc.closePath(); mc.fillStyle = '#ff3b30'; mc.strokeStyle = '#fff'; mc.lineWidth = 2; mc.fill(); mc.stroke(); mc.restore();
+  mc.save(); mc.translate(X(c.x), Z(c.z)); mc.rotate(Math.atan2(-Math.sin(c.h) * f.kx, Math.cos(c.h) * f.kz)); mc.beginPath(); mc.moveTo(0, -13); mc.lineTo(9, 9); mc.lineTo(0, 4); mc.lineTo(-9, 9); mc.closePath(); mc.fillStyle = '#ff3b30'; mc.strokeStyle = '#fff'; mc.lineWidth = 2; mc.fill(); mc.stroke(); mc.restore();
 };
 export const hud = (race: Race, sound: Sound, dt: number): void => {
   const c = race.player, rev = c.rev, grid = race.phase === 'grid';
