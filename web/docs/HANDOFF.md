@@ -1,4 +1,18 @@
-# Handoff, 2026-12-25
+# Handoff, 2026-12-25 (evening)
+
+**Start here.** The lead branch `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner) builds and passes 67 tests. The plan and who owns what: `web/docs/GAPS_2026-12-25.md`, "Wave 3".
+
+- The owner played build 95 on an iPhone 16: no heat, no stutter, picture and content not yet at the level of other games. His direction since: night and rain first (daylight not needed), Ortakoy with the lit bridge, small details, Apple-style controls, an online waiting room, a world ranking, no needless tests.
+- Merged since build 95: sharper picture (2044x943 on an iPhone 16) with speed blur, haptics, heat steps, settings, three cameras, finish shot; six race modes with skill rewards, daily race and ghost; styling; rebuilt car rears; traffic, knock-outs, police chase; main menu; online racing over Game Center.
+- Not judged yet: traffic and police on screen, the new Swift on a device, online racing between two phones, memory of the sharper picture on a phone.
+- Game Center is switched on for the App ID. The archive gets its entitlement from a throwaway signature in `build-ios.yml`; the export signs for real. Leaderboards to create in App Store Connect: `se.best.coast`, `se.best.beyoglu`, `se.best.nisantasi` (elapsed time to 1/100 s, lower is better).
+- Wave 3 runs on the branches `web/night`, `web/ui`, `web/play`, `web/nightcars`. A branch that is not on GitHub or not merged into the lead branch is unfinished: check `git log claude/lucid-einstein-zyecrc..origin/web/night` and so on.
+- iOS builds: always pass `-f game=web`; the workflow's default is the old Godot game. A push that touches `web/ios` starts a build and cancels one that is running on the same branch.
+- Uploads to TestFlight are approved; App Store submission is not.
+
+---
+
+# Earlier the same day
 
 Read this, then `web/PLAN.md`, `web/README.md`, `web/docs/FLEET_BRIEF.md`. All work is on branch `claude/lucid-einstein-zyecrc`, draft PR #35. `game/` (Godot) is untouched.
 

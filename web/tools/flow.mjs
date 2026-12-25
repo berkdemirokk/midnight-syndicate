@@ -18,6 +18,7 @@ for (const size of sizes) {
   const look = async name => {
     await p.waitForTimeout(700); await p.screenshot({ path: `shots/flow_${size}_${name}.png` });
     const wrong = await p.evaluate(() => [...document.querySelectorAll('button,summary')].filter(e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true })).flatMap(e => {
+      if (document.querySelector('dialog[open]') && !e.closest('dialog')) return [];
       const r = e.getBoundingClientRect(), id = e.id || e.dataset.id || e.dataset.part || e.textContent.trim().slice(0, 20), scrolls = e.closest('#strip,#parts,#r-list,dialog'), out = [];
       if (r.width < 43.5 || r.height < 43.5) out.push(`${id} small ${Math.round(r.width)}x${Math.round(r.height)}`);
       if (!scrolls && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1)) out.push(`${id} off screen`);
@@ -54,6 +55,7 @@ for (const size of sizes) {
   await look('14_race'); await tap('#mute'); ok(await p.evaluate(() => document.querySelector('#mute').classList.contains('off')), 'mute'); await tap('#mute'); await tap('#pause'); await tap('#p-quit'); await wait(() => document.body.dataset.mode === 'garage');
   // Online without Game Center says so and offers a quick race
   await tap('#m-online'); await look('15_offline'); await tap('#o-go'); await look('16_quick'); await tap('#q-go'); await wait('window.__race?.clock>0.5'); await look('17_quick_race'); await tap('#pause'); await tap('#p-quit'); await wait(() => document.body.dataset.mode === 'garage');
+  await tap('#m-rank'); await look('18_rank'); await tap('#k-close');
   // Damaged and newer saves start cleanly and are kept aside
   await p.evaluate(() => localStorage.setItem('se.save', '{"v":2,"money":7}')); await open('menu'); ok((await p.textContent('#w-money')) === '₺6.000' && (await p.evaluate(() => localStorage.getItem('se.save.bad'))) === '{"v":2,"money":7}', 'unreadable save is kept aside');
   await c.close(); console.log(size, 'done');

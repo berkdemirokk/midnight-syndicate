@@ -27,6 +27,7 @@ targets:
         UILaunchScreen: { UIColorName: Launch }
         UIRequiresFullScreen: true
         UIStatusBarHidden: true
+        NSGKFriendListUsageDescription: Shows how your best times compare with your Game Center friends.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationLandscapeLeft

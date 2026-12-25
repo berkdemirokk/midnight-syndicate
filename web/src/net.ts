@@ -4,7 +4,7 @@
  */
 import { FLEET, type CarId } from './car/fleet';
 import { readLook, type Look, type RaceEvent } from './career';
-import { PLACES, type PlaceId, type Time } from './race/place';
+import { PLACES, type PlaceId } from './race/place';
 import type { CarSim, Race, Rival, Spec } from './race/sim';
 
 export interface Transport {
@@ -28,7 +28,7 @@ export class BroadcastTransport implements Transport {
       if (typeof m?.from !== 'string' || m.from === this.me) return;
       if (m.bye) return this.drop(m.from);
       const fresh = !this.seen.has(m.from); if (fresh && this.seen.size >= 3) return; this.seen.set(m.from, Date.now());
-      if (fresh) { this.hi(); this.peer(m.from, true, String(m.name ?? '').slice(0, 24)); }
+      if (fresh) { this.hi(); this.peer(m.from, true, cleanName(m.name)); }
       if (m.data instanceof Uint8Array) this.msg(m.from, m.data);
     };
     // A page that closes without a word is forgotten after a few missed calls
@@ -45,31 +45,58 @@ export class BroadcastTransport implements Transport {
 
 // ---------- the app's side: ios/GameCenter.swift
 type Bridge = { postMessage(m: unknown): void };
-type FromApp = { type?: string; me?: string; id?: string; name?: string; data?: string; why?: string };
+export type FromApp = { type?: unknown; me?: unknown; id?: unknown; name?: unknown; data?: unknown; why?: unknown; n?: unknown; place?: unknown; scope?: unknown; state?: unknown; rows?: unknown };
 const bridge = (): Bridge | undefined => (globalThis as { webkit?: { messageHandlers?: { gc?: Bridge } } }).webkit?.messageHandlers?.gc;
 export const nativeReady = (): boolean => !!bridge();
+export const gc = (m: object): void => bridge()?.postMessage(m);
+const ears = new Set<(e: FromApp) => void>();
+/** Every event of the app, to whoever listens. Nothing in it is trusted: the readers below check each field. */
+export const listen = (f: (e: FromApp) => void): (() => void) => {
+  (globalThis as { __gc?: (e: unknown) => void }).__gc = e => { if (e && typeof e === 'object') for (const l of [...ears]) l(e as FromApp); };
+  ears.add(f); return () => void ears.delete(f);
+};
+/** A name from another player: no control or direction-override characters, and short. It only ever reaches textContent. */
+export const cleanName = (x: unknown): string => (typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, 24) : '');
+export const playerId = (x: unknown): string => (typeof x === 'string' && x.length <= 80 ? x : '');
+/** A small JPEG made by the app, as a data URL; anything else is refused. */
+export const photoUrl = (x: unknown): string | undefined => (typeof x === 'string' && x.length <= 24_000 && /^[A-Za-z0-9+/]+={0,2}$/.test(x) ? `data:image/jpeg;base64,${x}` : undefined);
+
+export type Scope = 'world' | 'friends';
+export interface Row { rank: number; id: string; name: string; cs: number; me: boolean; }
+export interface Board { place: PlaceId; scope: Scope; state: 'ok' | 'signin' | 'offline'; rows: Row[]; }
+const within = (x: unknown, max: number): x is number => Number.isInteger(x) && (x as number) >= 1 && (x as number) <= max;
+/** A leaderboard answer, rebuilt field by field; a row that is not sane is left out. Times are whole hundredths, under an hour. */
+export const readBoard = (e: FromApp): Board | null => {
+  if (e.type !== 'board' || typeof e.place !== 'string' || !Object.hasOwn(PLACES, e.place) || (e.scope !== 'world' && e.scope !== 'friends') || (e.state !== 'ok' && e.state !== 'signin' && e.state !== 'offline')) return null;
+  const rows: Row[] = [];
+  for (const r of Array.isArray(e.rows) ? e.rows.slice(0, 40) : []) if (r && within(r.rank, 1e9) && within(r.cs, 360_000)) rows.push({ rank: r.rank, cs: r.cs, id: playerId(r.id), name: cleanName(r.name) || '?', me: r.me === true });
+  return { place: e.place as PlaceId, scope: e.scope, state: e.state, rows: rows.sort((a, b) => a.rank - b.rank) };
+};
+
 export class NativeTransport implements Transport {
   me = '';
-  private msg: (from: string, data: Uint8Array) => void = () => undefined; private peer: (id: string, joined: boolean, name: string) => void = () => undefined; private fail: (why: string) => void = () => undefined;
-  /** Signs in if needed and opens the system's matchmaking screen. */
+  private msg: (from: string, data: Uint8Array) => void = () => undefined; private peer: (id: string, joined: boolean, name: string) => void = () => undefined; private fail: (why: string) => void = () => undefined; private readonly deaf: () => void;
+  /** Signs in if needed and starts looking; the waiting room is our own. */
   constructor() {
-    (globalThis as { __gc?: (e: FromApp) => void }).__gc = e => {
-      if (e.type === 'me' && e.me) this.me = e.me;
-      else if (e.type === 'join' && e.id) this.peer(e.id, true, String(e.name ?? '').slice(0, 24));
-      else if (e.type === 'left' && e.id) this.peer(e.id, false, '');
-      else if (e.type === 'msg' && e.id && typeof e.data === 'string' && e.data.length < 1200) { try { this.msg(e.id, Uint8Array.from(atob(e.data), c => c.charCodeAt(0))); } catch { /* not base64 */ } }
+    this.deaf = listen(e => {
+      const id = playerId(e.id);
+      if (e.type === 'me') this.me = playerId(e.me);
+      else if (e.type === 'join' && id) this.peer(id, true, cleanName(e.name));
+      else if (e.type === 'left' && id) this.peer(id, false, '');
+      else if (e.type === 'msg' && id && typeof e.data === 'string' && e.data.length < 1200) { try { this.msg(id, Uint8Array.from(atob(e.data), c => c.charCodeAt(0))); } catch { /* not base64 */ } }
       else if (e.type === 'fail') this.fail(String(e.why ?? ''));
-    };
-    bridge()!.postMessage({ cmd: 'find', max: 4 });
+    });
+    gc({ cmd: 'find', max: 4 });
   }
-  send(data: Uint8Array, reliable: boolean): void { bridge()?.postMessage({ cmd: 'send', reliable, data: btoa(String.fromCharCode(...data)) }); }
+  send(data: Uint8Array, reliable: boolean): void { gc({ cmd: 'send', reliable, data: btoa(String.fromCharCode(...data)) }); }
   onMessage(cb: (from: string, data: Uint8Array) => void): void { this.msg = cb; }
   onPeer(cb: (id: string, joined: boolean, name: string) => void): void { this.peer = cb; }
   onFail(cb: (why: string) => void): void { this.fail = cb; }
-  close(): void { bridge()?.postMessage({ cmd: 'leave' }); }
+  close(): void { this.deaf(); gc({ cmd: 'leave' }); }
 }
-/** Best race time of an online race, to the leaderboard of its place. Silent outside the app and without Game Center. */
-export const postTime = (place: PlaceId, seconds: number): void => { if (seconds > 0) bridge()?.postMessage({ cmd: 'score', place, cs: Math.round(seconds * 100) }); };
+/** Which finished races go on a place's leaderboard: the same road over the same two laps, in your own car. */
+export const ranked = (e: RaceEvent, career: boolean): boolean => e.laps === 2 && !e.car && (e.mode === 'time' || (career && e.mode === 'circuit'));
+export const postTime = (place: PlaceId, seconds: number): void => { if (seconds > 0 && seconds < 3600) gc({ cmd: 'score', place, cs: Math.round(seconds * 100) }); };
 
 // ---------- packets
 export interface State { slot: number; t: number; x: number; z: number; h: number; vx: number; vz: number; prog: number; done: number; steer: number; drift: number; brake: boolean; boost: boolean; }
@@ -88,10 +115,13 @@ export const readState = (b: Uint8Array): State | null => {
 };
 
 export type Event =
-  | { t: 'hello'; car: CarId; paint: string; look?: Look }
-  | { t: 'start'; seed: number; place: PlaceId; time: Time; ids: string[] }
+  | { t: 'hello'; car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky }
+  | { t: 'start'; seed: number; place: PlaceId; sky: Sky; ids: string[] }
   | { t: 'loaded' } | { t: 'go' } | { t: 'ping'; n: number } | { t: 'pong'; n: number } | { t: 'bye' };
-const TIMES: Time[] = ['day', 'sunset', 'night'];
+/** The weathers offered to a player; rain falls at night. */
+export type Sky = 'night' | 'sunset' | 'rain';
+export const SKIES: Sky[] = ['night', 'sunset', 'rain'];
+const isPlace = (x: unknown): x is PlaceId => typeof x === 'string' && Object.hasOwn(PLACES, x), isSky = (x: unknown): x is Sky => SKIES.includes(x as Sky);
 export const packEvent = (e: Event): Uint8Array => new TextEncoder().encode(JSON.stringify(e));
 /** Events are short JSON; every field is checked and rebuilt, nothing is passed through. */
 export const readEvent = (b: Uint8Array): Event | null => {
@@ -102,10 +132,10 @@ export const readEvent = (b: Uint8Array): Event | null => {
   if ((m.t === 'ping' || m.t === 'pong') && int(m.n, 1e9)) return { t: m.t, n: m.n };
   if (m.t === 'hello' && typeof m.car === 'string' && Object.hasOwn(FLEET, m.car) && typeof m.paint === 'string' && /^#[0-9a-f]{6}$/i.test(m.paint)) {
     const look = readLook(m.look).look; if (look) { delete look.plate; delete look.had; } // a stranger writes nothing on screen
-    return { t: 'hello', car: m.car as CarId, paint: m.paint, ...(look ? { look } : {}) };
+    return { t: 'hello', car: m.car as CarId, paint: m.paint, ...(look ? { look } : {}), ...(m.ready === true ? { ready: true } : {}), ...(isPlace(m.place) ? { place: m.place } : {}), ...(isSky(m.sky) ? { sky: m.sky } : {}) };
   }
-  if (m.t === 'start' && int(m.seed, 1e9) && typeof m.place === 'string' && Object.hasOwn(PLACES, m.place) && TIMES.includes(m.time as Time) && Array.isArray(m.ids) && m.ids.length >= 1 && m.ids.length <= 4 && m.ids.every(i => typeof i === 'string' && i.length <= 80) && new Set(m.ids).size === m.ids.length)
-    return { t: 'start', seed: m.seed, place: m.place as PlaceId, time: m.time as Time, ids: m.ids as string[] };
+  if (m.t === 'start' && int(m.seed, 1e9) && isPlace(m.place) && isSky(m.sky) && Array.isArray(m.ids) && m.ids.length >= 1 && m.ids.length <= 4 && m.ids.every(i => typeof i === 'string' && i.length <= 80) && new Set(m.ids).size === m.ids.length)
+    return { t: 'start', seed: m.seed, place: m.place, sky: m.sky, ids: m.ids as string[] };
   return null;
 };
 
@@ -133,12 +163,12 @@ export class Buffer {
 }
 
 // ---------- the session
-export interface Peer { name: string; car?: CarId; paint?: string; look?: Look; buf: Buffer; heard: number; loaded: boolean; }
-export interface Me { car: CarId; paint: string; look?: Look; }
-export interface Setup { seed: number; place: PlaceId; time: Time; /** humans, in grid order */ ids: string[]; }
+export interface Peer { name: string; car?: CarId; paint?: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; buf: Buffer; heard: number; loaded: boolean; }
+export interface Me { car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; }
+export interface Setup { seed: number; place: PlaceId; sky: Sky; /** humans, in grid order */ ids: string[]; }
 /** Everyone drives the same figures online: cars and looks differ, speed does not. */
 export const ONLINE_SPEC: Spec = FLEET.kagero.spec;
-export const onlineEvent = (place: PlaceId, time: Time): RaceEvent => ({ mode: 'circuit', id: 'online', chapter: 0, name: { tr: 'Online Yarış', en: 'Online Race' }, laps: 2, place, time, skills: [0.93, 0.91, 0.89], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 });
+export const onlineEvent = (place: PlaceId, sky: Sky): RaceEvent => ({ mode: 'circuit', id: 'online', chapter: 0, name: { tr: 'Online Yarış', en: 'Online Race' }, laps: 2, place, time: sky === 'sunset' ? 'sunset' : 'night', rain: sky === 'rain', skills: [0.93, 0.91, 0.89], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 });
 const GRID = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]], TIMEOUT = 5;
 
 export class Session {
@@ -146,8 +176,8 @@ export class Session {
   onchange: () => void = () => undefined; onstart: (s: Setup) => void = () => undefined; onleft: (name: string) => void = () => undefined; onfail: (why: string) => void = () => undefined;
   // the race in progress
   private race?: Race; private slots: (string | null)[] = []; private cars: CarSim[] = []; private bots: (Rival | undefined)[] = [];
-  private startAt = Infinity; private loadedAt = 0; private sent = 0; private rtt = 0.1; private pinged = 0; private readonly from = new Map<number, Buffer>(); private dead = false;
-  constructor(private readonly tr: Transport, private readonly mine: Me, private readonly now: () => number = () => performance.now() / 1000) {
+  private startAt = Infinity; private resting = false; private loadedAt = 0; private sent = 0; private rtt = 0.1; private pinged = 0; private readonly from = new Map<number, Buffer>(); private dead = false;
+  constructor(private readonly tr: Transport, readonly mine: Me, private readonly now: () => number = () => performance.now() / 1000) {
     tr.onPeer((id, joined, name) => { if (joined) { if (this.setup || this.peers.size >= 3) return; this.peers.set(id, { name, buf: new Buffer(), heard: this.now(), loaded: false }); this.say({ t: 'hello', ...this.mine }); } else this.drop(id); this.onchange(); });
     tr.onMessage((from, data) => this.take(from, data)); tr.onFail?.(why => this.onfail(why));
   }
@@ -157,11 +187,26 @@ export class Session {
   /** Everyone in the lobby has said which car they bring. */
   get ready(): boolean { return this.peers.size > 0 && [...this.peers.values()].every(p => p.car); }
   private say(e: Event): void { this.tr.send(packEvent(e), true); }
-  /** Host only. */
-  start(place: PlaceId, time: Time, seed = 1 + Math.floor(Math.random() * 1e6)): void {
-    if (!this.host || !this.ready || this.setup) return;
-    this.setup = { seed, place, time, ids: [this.me, ...this.peers.keys()].sort() }; this.say({ t: 'start', ...this.setup }); this.onstart(this.setup);
+  /** My ready flag and votes, told to everyone. */
+  update(patch: Partial<Me>): void { Object.assign(this.mine, patch); this.say({ t: 'hello', ...this.mine }); this.onchange(); }
+  /** At least two, and everyone has said they are ready. */
+  get all(): boolean { return this.ready && !!this.mine.ready && [...this.peers.values()].every(p => p.ready); }
+  /** The most voted place and weather; a tie goes to the host's own choice, then to the first. */
+  tally(): { place: PlaceId; sky: Sky } {
+    const votes = [this.mine, ...this.peers.values()], host = [...this.peers].find(([id]) => id < this.me && this.isHost(id))?.[1] ?? this.mine;
+    const top = <V>(list: V[], own: V | undefined, pick: (v: { place?: PlaceId; sky?: Sky }) => V | undefined): V => { const n = (x: V): number => votes.filter(v => pick(v) === x).length + (x === own ? 0.5 : 0); return list.reduce((a, b) => (n(b) > n(a) ? b : a)); };
+    return { place: top(Object.keys(PLACES) as PlaceId[], host.place, v => v.place), sky: top(SKIES, host.sky, v => v.sky) };
   }
+  /** Host only. */
+  start(place: PlaceId, sky: Sky, seed = 1 + Math.floor(Math.random() * 1e6)): void {
+    if (!this.host || !this.ready || this.setup) return;
+    this.setup = { seed, place, sky, ids: [this.me, ...this.peers.keys()].sort() }; this.say({ t: 'start', ...this.setup }); this.begun();
+  }
+  private begun(): void { this.mine.ready = false; for (const p of this.peers.values()) p.ready = false; this.onstart(this.setup!); }
+  /** Back to the waiting room with the same people; the finished race stands still behind it. */
+  rematch(): void { this.resting = true; this.setup = undefined; this.startAt = 0; this.mine.ready = false; this.say({ t: 'hello', ...this.mine }); }
+  /** Whether a car of the race is driven by the computer. */
+  bot(c: CarSim): boolean { return this.slots[this.slotOf.get(c)!] === null; }
   private take(from: string, data: Uint8Array): void {
     const p = this.peers.get(from); if (!p) return; p.heard = this.now();
     const s = readState(data);
@@ -172,8 +217,8 @@ export class Session {
       return;
     }
     const e = readEvent(data); if (!e) return;
-    if (e.t === 'hello') { Object.assign(p, { car: e.car, paint: e.paint, look: e.look }); this.onchange(); }
-    else if (e.t === 'start') { if (this.setup || !this.isHost(from) || !e.ids.includes(this.me) || !e.ids.every(i => i === this.me || this.peers.has(i))) return; this.setup = { seed: e.seed, place: e.place, time: e.time, ids: e.ids }; this.rtt = 9; this.onstart(this.setup); }
+    if (e.t === 'hello') { Object.assign(p, { car: e.car, paint: e.paint, look: e.look, ready: e.ready, place: e.place, sky: e.sky }); this.onchange(); }
+    else if (e.t === 'start') { if (this.setup || !this.isHost(from) || !e.ids.includes(this.me) || !e.ids.every(i => i === this.me || this.peers.has(i))) return; this.setup = { seed: e.seed, place: e.place, sky: e.sky, ids: e.ids }; this.rtt = 9; this.begun(); }
     else if (e.t === 'ping') this.say({ t: 'pong', n: e.n });
     else if (e.t === 'pong') { const d = ((Math.round(this.now() * 1000) % 1e9) - e.n) / 1000; if (d >= 0) this.rtt = Math.min(this.rtt, d); } // the quickest answer: the others were held up by loading
     else if (e.t === 'loaded') p.loaded = true;
@@ -191,7 +236,7 @@ export class Session {
   }
   /** Takes the race over once it is built: common grid places, and only our own cars are simulated here. */
   attach(race: Race): void {
-    const grid = this.grid(), ids = this.setup!.ids; this.race = race; this.cars = [...race.cars]; this.from.clear(); this.startAt = Infinity; this.loadedAt = this.now(); this.sent = 0;
+    const grid = this.grid(), ids = this.setup!.ids; this.race = race; this.cars = [...race.cars]; this.from.clear(); this.resting = false; this.startAt = Infinity; this.loadedAt = this.now(); this.sent = 0;
     this.bots = race.cars.map((_, i) => race.rivals[i]);
     this.slots = [];
     grid.forEach((who, i) => { const g = who.peer ? ids.indexOf(who.peer) : ids.length + ['Poyraz', 'Lodos', 'Karayel'].indexOf(who.name); this.slots[g] = who.peer; const c = race.cars[i], [s, d] = GRID[g]; c.place(race.track, s, d); c.lap = -1; this.slotOf.set(c, g); });
@@ -205,6 +250,7 @@ export class Session {
   lag(): number { return this.running && this.startAt > 0 ? -3.6 + this.now() - this.startAt - this.race!.clock : NaN; }
   /** One physics step: the race moves our cars, the others are placed from what their owners said. */
   step(dt: number, inp: Parameters<Race['step']>[1]): void {
+    if (this.resting) return;
     const R = this.race!, host = this.host, here = this.cars.filter(c => this.local(c) && !c.out);
     R.rivals.splice(0, R.rivals.length, ...this.bots.filter((b): b is Rival => !!b && host && this.slots[this.slotOf.get(b.car)!] === null));
     for (const c of this.cars) if (!this.local(c) && !c.out) this.place(c, dt);
@@ -234,7 +280,7 @@ export class Session {
   }
   /** Once a frame: send our cars, start the countdown, drop the silent. */
   tick(): void {
-    const R = this.race, now = this.now(); if (!R || this.dead) return;
+    const R = this.race, now = this.now(); if (!R || this.dead || this.resting) return;
     if (this.startAt === Infinity) {
       if (!this.host && now - this.pinged > 0.2) { this.pinged = now; this.say({ t: 'ping', n: Math.round(now * 1000) % 1e9 }); }
       const all = [...this.peers.values()].every(p => p.loaded);
@@ -249,7 +295,7 @@ export class Session {
   }
   private drop(id: string): void {
     const p = this.peers.get(id); if (!p) return; this.peers.delete(id);
-    if (this.race) { this.gone(id); this.onleft(p.name); } else if (this.setup) this.setup.ids = this.setup.ids.filter(i => i !== id); else this.onchange();
+    if (this.race && !this.resting) { this.gone(id); this.onleft(p.name); } else if (this.setup) this.setup.ids = this.setup.ids.filter(i => i !== id); else this.onchange();
   }
   /** Their car leaves the road. If they were the host, the next lowest id picks the rivals up where they are. */
   private gone(id: string): void {

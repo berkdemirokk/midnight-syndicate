@@ -65,9 +65,23 @@ export class Garage {
     if (this.now !== s) { this.hall.table.clear(); this.hall.table.add(s.root); this.now = s; this.hall.proxy = s.proxy; this.hall.real = s.car; this.hall.show(s.shade); if (swap) this.arrive = 1; } this.colour(); void this.hall.lift(id).catch(e => console.warn(e));
   }
   private async first(): Promise<void> {
-    await this.hall.load(); this.hall.light(); this.hall.group.add(this.hall.table); await Promise.all([this.select(this.car), this.hall.lift(this.car)]);
+    await this.hall.load(); this.hall.light(); this.hall.group.add(this.hall.table, ...this.lamps); await Promise.all([this.select(this.car), this.hall.lift(this.car)]);
     // Card pictures are taken when a card first scrolls into view, one at a time
     let queue = Promise.resolve(); const seen = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; seen.unobserve(e.target); const c = e.target as HTMLElement, id = c.dataset.id as CarId | undefined; queue = queue.then(async () => { const u = await (id ? carCard(id, this.hall.env) : coverCard(this.hall.env)); c.querySelector('i')!.style.backgroundImage = `url(${u})`; await new Promise(f => setTimeout(f, 40)); }).catch(x => console.warn(x)); } }, { root: $('#strip'), rootMargin: '0px 80px' }); for (const c of $('#strip').children) seen.observe(c);
+  }
+
+  /** The main menu's light on the car: warm from behind one shoulder, blue behind the other, a soft key in front. The baked hall ignores them. */
+  private readonly lamps = ([[0xffa24a, 110, [4.6, 2.6, -3.4]], [0x4f7dff, 90, [-5, 2.2, -2.6]], [0xffe9cc, 22, [-2.5, 4.2, 4]]] as const).map(([colour, power, at]) => { const l = new THREE.SpotLight(colour, 0, 14, 0.6, 0.8, 2); l.position.set(at[0], at[1], at[2]); l.target.position.set(0, 0.4, 0); l.add(l.target); l.target.position.sub(l.position); l.userData.power = power; return l; });
+  private glow = 0;
+  /** A small picture of anyone's car in their paint, on nothing: for the waiting room. */
+  async portrait(id: CarId, paint: string, look?: Look): Promise<string> {
+    await this.ready; const car = new Car(await loadCar(id, 'far'), { id }), W = 320, H = 150; car.setWheels(0, 0.25); car.dress(look); car.paint.color.set(paint);
+    const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(11.5, W / H, 0.1, 40), t = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }), px = new Uint16Array(W * H * 4), was = r.getRenderTarget(), alpha = r.getClearAlpha();
+    s.add(car); s.environment = this.hall.env; s.environmentIntensity = 1.6; c.position.set(-9.5, 2.6, -9); c.lookAt(0, 0.6, 0);
+    r.setRenderTarget(t); r.setClearAlpha(0); r.clear(); r.render(s, c); r.readRenderTargetPixels(t, 0, 0, W, H, px); r.setRenderTarget(was); r.setClearAlpha(alpha); t.dispose();
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!, im = x.createImageData(W, H), h = THREE.DataUtils.fromHalfFloat, tone = (v: number): number => Math.round(255 * Math.min(1, (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14)) ** (1 / 2.2));
+    for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const a = ((H - 1 - y) * W + i) * 4, b = (y * W + i) * 4, k = Math.min(1, h(px[a + 3])); for (let j = 0; j < 3; j++) im.data[b + j] = k ? tone(h(px[a + j]) / k) : 0; im.data[b + 3] = Math.round(k * 255); }
+    x.putImageData(im, 0, 0); return cv.toDataURL('image/png');
   }
 
   // ---------- camera
@@ -87,15 +101,17 @@ export class Garage {
     if (this.pan || this.at) { this.at += (this.pan - this.at) * Math.min(1, dt * 7); if (Math.abs(this.pan - this.at) < 0.5) this.at = this.pan; cam.setViewOffset(innerWidth, innerHeight, this.at, 0, innerWidth, innerHeight); }
     this.idle += dt; if (!this.drag && Math.abs(this.vy) > 0.01) { this.swing(this.vy * dt); this.vy *= Math.exp(-dt * 3.2); }
     if (this.turnTo !== undefined) { const off = THREE.MathUtils.euclideanModulo(this.turnTo - this.table + Math.PI, Math.PI * 2) - Math.PI; this.table += off * Math.min(1, dt * 5); }
-    const t = (this.time += dt), drama = this.drama, yaw = this.yaw + (drama ? Math.sin(t * 0.085) * 0.34 : Math.sin(t * 0.13) * 0.055), tall = innerHeight > innerWidth * 1.05, wide = innerWidth / innerHeight, high = drama ? 0.66 + Math.sin(t * 0.11) * 0.22 : this.high + Math.sin(t * 0.17) * 0.03;
-    if (drama && !this.drag) this.table += dt * 0.07;
+    const t = (this.time += dt), drama = this.drama, yaw = this.yaw + (drama ? Math.sin(t * 0.085) * 0.2 : Math.sin(t * 0.13) * 0.055), tall = innerHeight > innerWidth * 1.05, wide = innerWidth / innerHeight, high = drama ? 0.72 + Math.sin(t * 0.11) * 0.16 : this.high + Math.sin(t * 0.17) * 0.03;
+    // The menu keeps the car's face to the player: after a drag the turntable eases back to a slowly swaying three-quarter
+    if (drama && !this.drag && Math.abs(this.vy) < 0.3) { const off = THREE.MathUtils.euclideanModulo(Math.sin(t * 0.12) * 0.22 - this.table + Math.PI, Math.PI * 2) - Math.PI; this.table += off * Math.min(1, dt * 0.8); }
+    this.glow += ((drama ? 1 : 0) - this.glow) * Math.min(1, dt * 3); for (const l of this.lamps) l.intensity = l.userData.power * this.glow; scene.environmentIntensity = 1.25 - 0.3 * this.glow;
     // The visible width stays the car's width on any screen shape; the hall's walls stop the camera
-    const fov = (tall ? 44 : 34) + (drama ? Math.sin(t * 0.07) * 2.5 - 2 : 0), want = tall ? 11.4 : Math.max(7.6, 8.35 * Math.min(1.35, 1.72 / wide) ** 0.9), d = Math.min(want, 9.4 / Math.max(0.01, Math.abs(Math.sin(yaw))), 13 / Math.cos(yaw)); this.arrive *= Math.exp(-dt * 3.4); this.hall.turn(this.table - this.arrive * 1.5 + Math.PI + TILT); // a new car swings in and settles
+    const fov = (tall ? 44 : 34) + (drama ? Math.sin(t * 0.07) * 2.5 - 2 : 0), want = tall ? (drama ? 12.4 : 11.4) : Math.max(7.6, 8.35 * Math.min(1.35, 1.72 / wide) ** 0.9), d = Math.min(want, 9.4 / Math.max(0.01, Math.abs(Math.sin(yaw))), 13 / Math.cos(yaw)); this.arrive *= Math.exp(-dt * 3.4); this.hall.turn(this.table - this.arrive * 1.5 + Math.PI + TILT); // a new car swings in and settles
     this.eye.set(Math.sin(yaw) * d, high, Math.cos(yaw) * d); cam.position.copy(this.eye); if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); } 
     // Upright screens: tilt so that the turntable's front edge always ends just above the car's name, whatever the notch and home bar take
     const edge = tall ? Math.atan((high + 0.07) / (d - 3.2)) - Math.atan((2 * Math.tan((fov * Math.PI) / 360) * (this.name - 22 - innerHeight / 2)) / innerHeight) : 0; cam.lookAt(tall ? -0.12 : -0.06, tall ? high - Math.tan(edge) * d : 0.74 - (high - 1) * 0.22, 0);
   }
   private time = 0; private arrive = 0; private name = 0; private pan = 0; private at = 0;
   /** Where the car's name begins, for the upright framing; unchanged while another screen hides it. */
-  readonly measure = (): void => { this.name = $(this.drama ? '#m-list' : '#g-maker').getBoundingClientRect().top || this.name; };
+  readonly measure = (): void => { this.name = $(this.drama ? '#s-menu' : '#g-car').offsetTop || this.name; /* offsets ignore the panels' arriving */ };
 }
