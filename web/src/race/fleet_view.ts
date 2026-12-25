@@ -27,3 +27,22 @@ export const tinted = (g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeo
   out.setAttribute('color', new THREE.BufferAttribute(col, 3)); return out;
 };
 export const box = (w: number, h: number, l: number, x: number, y: number, z: number, c: number): THREE.BufferGeometry => tinted(new THREE.BoxGeometry(w, h, l).translate(x, y, z), new THREE.Color(c));
+
+/** Soft additive light: lamp halos, pools on the road, blue and red washed over a house front. All of one owner's are one draw. */
+export class Glows {
+  readonly mesh: THREE.InstancedMesh; private n = 0;
+  private readonly o = new THREE.Object3D(); private readonly c = new THREE.Color();
+  constructor(private readonly most: number) {
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true,
+      vertexShader: `varying vec2 vU; varying vec3 vC; void main(){ vU=uv*2.-1.; vC=instanceColor; gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec2 vU; varying vec3 vC; void main(){ float a=max(0.,1.-dot(vU,vU)); gl_FragColor=vec4(vC*a*a,1.); }` });
+    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, most); this.mesh.setColorAt(0, this.c); this.mesh.count = 0; this.mesh.frustumCulled = false; this.mesh.renderOrder = 2;
+  }
+  /** A patch w by h: flat on the road when face is undefined, else turned as given. */
+  put(x: number, y: number, z: number, w: number, h: number, r: number, g: number, b: number, face?: THREE.Quaternion, yaw = 0): void {
+    if (this.n >= this.most) return; const o = this.o; o.position.set(x, y, z); o.scale.set(w, h, 1);
+    if (face) o.quaternion.copy(face); else o.rotation.set(-Math.PI / 2, 0, yaw, 'YXZ'); o.updateMatrix();
+    this.mesh.setMatrixAt(this.n, o.matrix); this.mesh.setColorAt(this.n++, this.c.setRGB(r, g, b));
+  }
+  done(): void { this.mesh.count = this.n; this.n = 0; this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor!.needsUpdate = true; }
+}

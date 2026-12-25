@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CHAPTERS, EVENTS, daily, dailyDone, dayKey, eventSpecs, measureTargets, newSave, readSave, rivalSpec, settle, settleDaily, targetsOf, type RaceEvent } from '../src/career';
+import { CHAPTERS, EVENTS, daily, dailyDone, dayKey, eventSpecs, measureTargets, newSave, onRoad, readSave, rivalSpec, settle, settleDaily, targetsOf, type RaceEvent } from '../src/career';
 import { READY } from '../src/car/fleet';
 import { DriftScore, Drifter, ghostAt, ghostTime, readGhost, soloRun, targetPlace, writeGhost } from '../src/race/modes';
 import { CarSim, KAGERO, Race, Rival, Track, type Input } from '../src/race/sim';
@@ -47,7 +47,7 @@ test('drift: a scripted drifter scores, a wall loses the chain, the result uses 
 test('targets: baked table matches the measuring, bronze is open to any car, and eases after misses', () => {
   const time = first('time'); measureTargets(time).forEach((v, i) => assert.ok(Math.abs(v - targetsOf(time)[i]) < 0.01, `stale targets: run npx tsx tools/targets.ts (${v} ${targetsOf(time)[i]})`));
   for (const e of EVENTS.filter(x => x.mode === 'drift')) for (const c of READY()) for (const k of [0.88, 0.92]) {
-    const got = soloRun('drift', e.place, e.laps, c.spec, k); assert.ok(got >= targetsOf(e)[2], `${e.id} ${c.id} ${k}: ${got} under ${targetsOf(e)[2]}`); }
+    const got = soloRun('drift', e.place, e.laps, onRoad(c.spec, e), k); assert.ok(got >= targetsOf(e)[2], `${e.id} ${c.id} ${k}: ${got} under ${targetsOf(e)[2]}`); }
   const d = first('drift'), s = newSave(); for (let i = 0; i < 3; i++) settle(s, d, 4, 100, 0, 0); assert.equal(s.miss[d.id], 3);
   assert.ok(targetsOf(d, 3)[2] < targetsOf(d)[2]); assert.ok(targetsOf(time, 9)[2] > targetsOf(time)[2]); assert.equal(targetsOf(d, 99)[2], targetsOf(d, 6)[2]);
   settle(s, d, 3, 100, 0, 1e5); assert.equal(s.miss[d.id], undefined);
