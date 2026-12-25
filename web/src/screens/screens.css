@@ -103,6 +103,8 @@ body.career[data-mode=done] #s-result{display:block}
 #s-result{background:linear-gradient(270deg,#08090cf7 0,#08090ce0 40%,#08090c00 70%);color:var(--ivory)}
 #s-result>div{position:absolute;right:max(24px,var(--sr));top:max(10px,var(--st));bottom:max(10px,var(--sb));width:min(420px,46vw);display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;pointer-events:auto;touch-action:pan-y;text-align:center;gap:6px;animation:rise .5s var(--spring);font-variant-numeric:tabular-nums;scrollbar-width:none}
 #s-result>div>*{flex:none}
+/* a long list scrolls by itself, so the buttons stay on screen */
+#s-result>div>#f-news{flex:0 1 auto;min-height:44px;overflow-y:auto}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 #f-title{font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.01em;line-height:1.05}#s-result.won #f-title{color:var(--gold)}#f-event{color:var(--mute)}
 #f-money{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1}#f-stars{font-size:28px;letter-spacing:.2em;color:var(--gold);line-height:1.1}#f-stars span{display:block;font-size:15px;letter-spacing:.02em;color:var(--mute)}
