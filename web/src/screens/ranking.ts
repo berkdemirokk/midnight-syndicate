@@ -1,6 +1,7 @@
 /** Best times per place through Game Center: the top 25, your own place with its neighbours, everyone or friends. Also the players' faces. */
-import { $, q, test } from '../ctx';
-import { gc, listen, nativeReady, photoUrl, playerId, readBoard, type Board, type Row, type Scope } from '../net';
+import { EVENTS, type Save } from '../career';
+import { $, TR, q, test } from '../ctx';
+import { gc, listen, nativeReady, photoUrl, playerId, ranked, readBoard, type Board, type Row, type Scope } from '../net';
 import { PLACES, type PlaceId } from '../race/place';
 import { show } from './motion';
 import { T, clock } from './text';
@@ -19,8 +20,9 @@ const fake = (place: PlaceId, scope: Scope): Board => ({ place, scope, state: 'o
 
 export class Ranking {
   private place: PlaceId = 'coast'; private scope: Scope = 'world'; private rows: Row[] = []; private note = ''; private timer = 0;
-  constructor() {
-    const d = $<HTMLDialogElement>('#d-rank'); $('#d-rank h2').textContent = T.rankTitle; $('#k-close').textContent = `‹ ${T.back}`; $('#k-close').onclick = () => d.close();
+  /** save and race: without Game Center the screen still shows the times kept on this phone, and a way to set one. */
+  constructor(private readonly save: () => Save, private readonly race: (place: PlaceId) => void) {
+    const d = $<HTMLDialogElement>('#d-rank'); $('#d-rank h2').textContent = T.rankTitle; $('#k-close').onclick = () => d.close();
     d.addEventListener('close', () => clearTimeout(this.timer));
     listen(e => {
       if (e.type === 'avatar' && d.open) return this.paint();
@@ -29,7 +31,8 @@ export class Ranking {
     });
   }
   private take(b: Board): void { clearTimeout(this.timer); this.rows = b.rows; this.note = b.state === 'signin' ? T.rankSignin : b.state === 'offline' ? T.rankOffline : b.rows.length ? '' : T.rankEmpty; this.paint(); }
-  open(place = this.place): void { this.place = place; show($<HTMLDialogElement>('#d-rank')); this.ask(); }
+  open(place = this.place): void {
+    this.place = place; $('#k-close').textContent = `‹ ${$<HTMLDialogElement>('#d-online').open ? T.online : $('#garage').dataset.screen === 'menu' ? T.menu : T.back}`; show($<HTMLDialogElement>('#d-rank')); this.ask(); }
   private ask(): void {
     clearTimeout(this.timer); this.rows = [];
     if (sample) return this.take(fake(this.place, this.scope));
@@ -48,6 +51,13 @@ export class Ranking {
       n.textContent = String(r.rank); name.className = 'n'; name.textContent = r.name; time.textContent = clock(r.cs / 100); li.className = r.me ? 'me' : ''; li.append(n, avatar(r.name, r.id), name, time);
       const gap = r.rank > last + 1 && last ? [Object.assign(document.createElement('li'), { className: 'gap', textContent: '⋯' })] : []; last = r.rank; return [...gap, li];
     }));
+    if (!this.rows.length && this.note && this.note !== T.rankLoading) this.local();
     $('#k-list .me')?.scrollIntoView({ block: 'nearest' });
+  }
+  private local(): void {
+    const best = this.save().best, li = (cls: string, ...kids: (Node | string)[]): HTMLElement => { const l = Object.assign(document.createElement('li'), { className: cls }); l.append(...kids); return l; };
+    const mine = EVENTS.filter(e => e.place === this.place && ranked(e, true) && best[e.id]).sort((a, b) => best[a.id] - best[b.id]);
+    const go = Object.assign(document.createElement('button'), { className: 'main', textContent: T.raceHere, onclick: () => { $<HTMLDialogElement>('#d-rank').close(); $<HTMLDialogElement>('#d-online').close(); this.race(this.place); } });
+    $('#k-list').replaceChildren(li('gap', mine.length ? T.yourTimes : T.noTimes), ...mine.map(e => li('me', Object.assign(document.createElement('span'), { className: 'n', textContent: TR ? e.name.tr : e.name.en }), Object.assign(document.createElement('em'), { textContent: clock(best[e.id]) }))), li('go', go));
   }
 }

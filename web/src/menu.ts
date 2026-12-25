@@ -25,8 +25,9 @@ const row = <V>(label: string, values: readonly V[], now: V, name: (v: V) => str
 
 export class Menu {
   private pick: { place: PlaceId; sky: Sky; mode: Mode; laps: number } = { place: 'coast', sky: 'night', mode: 'circuit', laps: 2 };
-  readonly lobby: Lobby; private readonly ranking = new Ranking();
+  readonly lobby: Lobby; private readonly ranking: Ranking;
   constructor(private readonly ui: Screens, garage: Garage) {
+    this.ranking = new Ranking(() => ui.save, place => { this.pick.place = place; this.quick(); });
     this.lobby = new Lobby(ui, garage, () => this.quick(), () => this.ranking.open());
     const click = (id: string, f: () => void): void => { $(id).onclick = f; };
     click('#m-career', () => void ui.begin(ui.nextEvent())); click('#m-daily', () => void ui.begin(daily(dayKey())));
