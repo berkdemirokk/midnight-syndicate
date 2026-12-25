@@ -4,6 +4,7 @@ import { BANDS, ENGINES, HITS, SR, bandRpm, engineLoop, hitSound, noiseLoop, pea
 import { bandsAt, hear, heatFor, rpmFor, trackFor } from '../src/audio/model';
 import { CUES, cueSound, type CueName } from '../src/audio/cues';
 import { TUNES, tuneLoop } from '../src/audio/music';
+import { Maker } from '../src/audio/maker';
 import { CARTS, CITY, LOOPED, SEA_TO, citySound, ferryAt, placeAt } from '../src/audio/city';
 import { reflectionDelay, streetImpulse } from '../src/audio/space';
 import { FLEET } from '../src/car/fleet';
@@ -77,4 +78,10 @@ test('cues: silent at both ends, interface ones short and quieter than the momen
   for (const k of Object.keys(CUES) as CueName[]) { const x = cueSound(k); assert.ok(x[0] === 0 && x[x.length - 1] === 0, k); }
   for (const k of ['tap', 'back', 'seg', 'car', 'no'] as const) assert.ok(cueSound(k).length < 0.3 * SR && peak(cueSound(k)) < 0.25, k);
   assert.ok(peak(cueSound('win')) > 0.6 && peak(cueSound('loss')) > 0.5);
+});
+test('without a worker the sounds are still made, engines before the rest and music last', async () => {
+  const maker = new Maker(() => { throw new Error('no worker'); }), got: string[] = [], warn = console.warn; console.warn = () => {};
+  const want = (name: string, rank: number) => maker.want(['cue', 'tap'], rank).then(m => { assert.ok(m.data.length); got.push(name); });
+  await Promise.all([want('first', 1), want('music', 2), want('sfx', 1), want('engine', 0)]); console.warn = warn;
+  assert.deepEqual(got, ['first', 'engine', 'sfx', 'music']); // the first was already in hand
 });

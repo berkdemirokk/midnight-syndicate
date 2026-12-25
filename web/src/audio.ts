@@ -5,18 +5,21 @@ import type { Race } from './race/sim';
 import { ROAD } from './race/sim';
 import { FLEET, type CarId } from './car/fleet';
 import { bandPos, bandsAt, clamp, hear, heatFor, ramp, rpmFor, trackFor } from './audio/model';
-import { CUES, cueSound, type CueName } from './audio/cues';
-import { Music, TUNES, type Track } from './audio/music';
-import { BANDS, ENGINES, HITS, engineLoop, hitSound, noiseLoop, type Engine, type Hit, type Noise } from './audio/synth';
+import { CUES, type CueName } from './audio/cues';
+import { Music, TUNES, layers, type Track } from './audio/music';
+import type { Job } from './audio/jobs';
+import { Maker } from './audio/maker';
+import SynthWorker from './audio/worker?worker&inline'; // inline: the app's own app:// scheme need not serve a second script
+import { BANDS, ENGINES, HITS, type Engine, type Hit, type Noise } from './audio/synth';
 import { PLACES } from './race/place';
-import { CITY, City, citySound, placeAt } from './audio/city';
+import { CITY, City, placeAt, type CitySound } from './audio/city';
 import { Space } from './audio/space';
 import { Voices, toBuffer, type Loop } from './audio/voices';
 
 const NOISES: Noise[] = ['road', 'wind', 'hiss', 'scrub', 'squeal', 'scrape', 'nitro', 'turbo', 'water', 'street', 'room', 'rain', 'spray', 'crowd'];
 const BUSES = ['engine', 'rivals', 'tyres', 'air', 'fx', 'reflect', 'ambience', 'music', 'ui'] as const;
 export type Bus = (typeof BUSES)[number];
-type Bank = { on: AudioBuffer[]; off?: AudioBuffer[]; rpm: number[] }; // off: only the player's engine needs it
+type Bank = { on: AudioBuffer[]; off?: AudioBuffer[]; rpm: number[]; made: Promise<unknown> }; // off: only the player's engine needs it
 
 export class Sound {
   muted = false;
@@ -27,7 +30,7 @@ export class Sound {
   private banks = new Map<Engine, Bank>(); private noise = {} as Record<Noise, AudioBuffer>; private hits = {} as Record<Hit, AudioBuffer>;
   private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: { gain: GainNode; pan: StereoPannerNode; air: BiquadFilterNode; tone: OscillatorNode };
   private duck = {} as Record<'engine' | 'music' | 'ambience', GainNode>; private body: BiquadFilterNode[] = []; private tone?: BiquadFilterNode; private cut?: GainNode; private shape = '';
-  private ids: CarId[] = [];
+  private ids: CarId[] = []; private maker?: Maker;
   private cues = {} as Record<CueName, AudioBuffer>; private music?: Music; private raceway?: GainNode; private stopAt = 0; private paused = false;
   // The race's moments already told: finish, last lap, place (and how long a new one has held).
   private told = { end: false, last: false, place: 0, held: 0 };
@@ -51,20 +54,24 @@ export class Sound {
     this.c = c; this.voices = new Voices(c);
     if (typeof AudioContext !== 'undefined' && c instanceof AudioContext) { void c.resume(); this.stream(c); } // must happen inside the tap, before any wait
     this.graph(c);
-    // Made a piece at a time, so the loading screen keeps moving on a phone.
-    const breathe = (): Promise<void> => new Promise(r => setTimeout(r));
-    for (const h of HITS) this.hits[h] = toBuffer(c, hitSound(h));
-    for (const k of Object.keys(CUES) as CueName[]) this.cues[k] = toBuffer(c, cueSound(k));
-    for (const n of NOISES) { this.noise[n] = toBuffer(c, noiseLoop(n)); await breathe(); }
+    // Synthesised off this thread (audio/maker.ts) and copied in one per frame: the engines first, the music last.
+    const maker = (this.maker = new Maker(() => new SynthWorker()));
+    const copy = async (job: Job, rank = 1): Promise<AudioBuffer> => toBuffer(c, (await maker.want(job, rank)).data);
+    const water = {} as Partial<Record<CitySound, AudioBuffer>>;
+    await Promise.all([
+      this.cars(this.ids),
+      ...HITS.map(async h => { this.hits[h] = await copy(['hit', h]); }),
+      ...(Object.keys(CUES) as CueName[]).map(async k => { this.cues[k] = await copy(['cue', k]); }),
+      ...NOISES.map(async n => { this.noise[n] = await copy(['noise', n]); }),
+      ...CITY.map(async k => { water[k] = await copy(['city', k]); }),
+    ]);
     for (const n of NOISES) if (n !== 'water' && n !== 'street') this.loop[n] = this.voices.loop(n === 'room' || n === 'rain' || n === 'crowd' ? this.bus.ambience : n === 'squeal' || n === 'scrub' || n === 'spray' ? this.bus.tyres : n === 'turbo' ? this.cut! : n === 'scrape' || n === 'nitro' ? this.bus.fx : this.bus.air, n === 'scrape');
     for (let i = 0; i < 2; i++) this.eng.push({ on: this.voices.loop(this.body[0]), off: this.voices.loop(this.body[0]) });
     const city = new City(this.voices, this.bus.ambience, this.noise.water, this.noise.street);
-    for (const k of CITY) { city.add(k, citySound(k)); await breathe(); }
+    for (const k of CITY) city.add(k, water[k]!);
     this.city = city;
-    for (let i = 0; i < this.ids.length; i++) { await breathe(); this.bank(FLEET[this.ids[i]].engine, i === this.ids.length - 1); }
     this.ready = true;
-    // The written music comes last, a tune at a time: everything else is already sounding, and a race finds it made.
-    for (const t of TUNES) { await breathe(); this.music!.make(t); }
+    await Promise.all(TUNES.flatMap(t => Array.from({ length: layers(t) }, async (_, i) => this.music!.add(t, i, await copy(['tune', t, i], 2)))));
   }
 
   private graph(c: BaseAudioContext): void {
@@ -107,17 +114,17 @@ export class Sound {
   ui(name: CueName, delay = 0): void { const c = this.c; if (c && this.cues[name]) this.voices!.shot(this.cues[name], this.bus.ui, 1, 1, 0, c.currentTime + delay); }
 
   /** Entrants in race order, rivals first and the player last: picks each car's engine. Others are let go. */
-  cars(ids: CarId[]): void {
-    this.ids = [...ids]; this.seen = undefined; if (!this.ready) return; for (const l of this.riv) l?.set(undefined, 0); // a race with fewer cars leaves no voice running
+  cars(ids: CarId[]): Promise<unknown> {
+    this.ids = [...ids]; this.seen = undefined; if (!this.maker) return Promise.resolve(); for (const l of this.riv) l?.set(undefined, 0); // a race with fewer cars leaves no voice running
     const used = new Set(ids.map(id => FLEET[id].engine)); for (const e of this.banks.keys()) if (!used.has(e)) this.banks.delete(e);
-    ids.forEach((id, i) => this.bank(FLEET[id].engine, i === ids.length - 1));
+    return Promise.all(ids.map((id, i) => this.bank(FLEET[id].engine, i === ids.length - 1).made));
   }
-  /** The loops of one engine, made once; full adds the off-throttle set. */
+  /** The loops of one engine, asked for once and filled as they arrive; full adds the off-throttle set. */
   private bank(e: Engine, full = false): Bank {
-    const c = this.c!, loops = (on: boolean) => Array.from({ length: BANDS }, (_, i) => engineLoop(e, i, on));
     let b = this.banks.get(e);
-    if (!b) { const on = loops(true); this.banks.set(e, (b = { on: on.map(l => toBuffer(c, l.data)), rpm: on.map(l => l.rpm) })); }
-    if (full) b.off ??= loops(false).map(l => toBuffer(c, l.data));
+    const fill = (on: boolean, into: AudioBuffer[]): Promise<unknown> => Promise.all(Array.from({ length: BANDS }, async (_, i) => { const m = await this.maker!.want(['engine', e, i, on], 0); into[i] = toBuffer(this.c!, m.data); if (on) b!.rpm[i] = m.rpm!; }));
+    if (!b) { this.banks.set(e, (b = { on: [], rpm: [], made: Promise.resolve() })); b.made = fill(true, b.on); }
+    if (full && !b.off) { b.off = []; b.made = Promise.all([b.made, fill(false, b.off)]); }
     return b;
   }
 
