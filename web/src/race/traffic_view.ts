@@ -1,15 +1,15 @@
-/** Draws the moving traffic in three draws: bodies with their lamps and the turning wheels as one batch, then all halos and all shadows. */
+/** Draws the moving traffic in two draws: bodies with their lamps and the turning wheels as one batch, then all halos and shadows.
+ *  Both stay out of the road's mirror: the draws are worth more than a passing van's reflection. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cam } from '../ctx';
 import { Glows, box, flatten, tinted } from './fleet_view';
-import { shadows } from './world/traffic';
 import { LANE } from './traffic';
 import type { Race } from './sim';
 
 /** cab, van, panel van */
-const KINDS = ['cab', 'van', 'panel_van'], PAINT = [0xd89c10, 0xb9bbbd, 0x1c2f4c], MOST = 7;
+const KINDS = ['cab', 'van', 'panel_van'], PAINT = [0xd89c10, 0x9a9da0, 0x4a678f], MOST = 7;
 /** Farthest a vehicle is drawn, metres. */
 const SEEN = 130;
 interface Kind { id: number; hubs: THREE.Vector3[]; half: number; wide: number; }
@@ -21,29 +21,29 @@ const wheel = (): THREE.BufferGeometry => {
 };
 
 export class TrafficView {
-  private readonly kinds: Kind[] = []; private bodies?: THREE.BatchedMesh; private shade?: THREE.InstancedMesh; private readonly glow = new Glows(MOST * 7); private dead = false; private t = 0;
+  private readonly kinds: Kind[] = []; private bodies?: THREE.BatchedMesh; private readonly glow = new Glows(MOST * 8); private dead = false; private t = 0;
   private readonly m = new THREE.Matrix4(); private readonly w = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly p = new THREE.Vector3(); private readonly one = new THREE.Vector3(1, 1, 1); private readonly s = new THREE.Vector3(); private readonly up = new THREE.Vector3(0, 1, 0); private readonly axle = new THREE.Vector3(1, 0, 0); private readonly fwd = new THREE.Vector3();
   private readonly turned = new Map<object, number>();
-  constructor(private readonly parent: THREE.Object3D) { parent.add(this.glow.mesh); void this.load(); }
+  readonly ready: Promise<void>;
+  constructor(private readonly parent: THREE.Object3D) { cam.layers.enable(1); this.glow.mesh.layers.set(1); parent.add(this.glow.mesh); this.ready = this.load(); } // layer 1: seen by the race camera only
   private async load(): Promise<void> {
     const loader = new GLTFLoader(), models = await Promise.all(KINDS.map(k => loader.loadAsync(`models/traffic_${k}.glb`))); if (this.dead) return;
     const parts: { whole: THREE.BufferGeometry; hubs: THREE.Vector3[] }[] = [];
-    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.4, side: THREE.DoubleSide, forceSinglePass: true });
+    const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.2, side: THREE.DoubleSide, forceSinglePass: true });
     // A colour past 1 is a lit lamp, part of the same draw
-    skin.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (max(vColor.r, vColor.g) > 1.5) { totalEmissiveRadiance = vColor.rgb; diffuseColor.rgb = vec3(0.0); }'); };
+    skin.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if (max(vColor.r, vColor.g) > 1.0) { totalEmissiveRadiance = vColor.rgb; diffuseColor.rgb = vec3(0.0); } else totalEmissiveRadiance += vColor.rgb * 0.1 + 0.006; // the street\'s own light: without it dark paint is a black hole'); };
     for (const [kind, g] of models.entries()) {
       const hubs: THREE.Vector3[] = []; g.scene.traverse(o => { if (/^wheel_/.test(o.name)) hubs.push(o.position.clone()); });
       const material = (m: THREE.Mesh): string => (m.material as THREE.Material).name, skip = /^(col_|brake_|interior|exhaust|wheel_)/;
       // Modelled triangles as they are: thinning them folded the panels like paper
-      const colour = (m: THREE.Mesh): THREE.Color | undefined => { if (skip.test(m.name)) return undefined; const n = material(m); return /Light|Lens/.test(n) ? (/Rear/.test(n) ? new THREE.Color(3.2, 0.07, 0.03) : new THREE.Color(1.8, 1.6, 1.3)) : new THREE.Color(/Paint/.test(n) ? PAINT[kind] : /Glass/.test(n) ? 0x0c1016 : /Chrome/.test(n) ? 0x70747c : 0x1a1b1e); };
+      const colour = (m: THREE.Mesh): THREE.Color | undefined => { if (skip.test(m.name)) return undefined; const n = material(m); return /Light|Lens/.test(n) ? (/Rear/.test(n) ? new THREE.Color(1.1, 0.03, 0.02) : new THREE.Color(1.05, 0.96, 0.8)) : new THREE.Color(/Paint/.test(n) ? PAINT[kind] : /Glass/.test(n) ? 0x0c1016 : /Chrome/.test(n) ? 0x70747c : 0x1a1b1e); };
       parts.push({ whole: flatten(g.scene, colour), hubs });
     }
     const tyre = wheel(), bodies = new THREE.BatchedMesh(MOST * 5, parts.reduce((n, p) => n + p.whole.getAttribute('position').count, tyre.getAttribute('position').count), 0, skin);
     for (const [kind, { whole, hubs }] of parts.entries()) { whole.computeBoundingBox(); const b = whole.boundingBox!; this.kinds[kind] = { id: bodies.addGeometry(whole), hubs, half: b.max.z, wide: b.max.x }; whole.dispose(); }
     for (let i = 0; i < MOST; i++) bodies.setVisibleAt(bodies.addInstance(this.kinds[0].id), false);
     const spare = bodies.addGeometry(tyre); tyre.dispose(); for (let i = 0; i < MOST * 4; i++) bodies.setVisibleAt(bodies.addInstance(spare), false); // ids after the bodies
-    bodies.frustumCulled = false; this.parent.add((this.bodies = bodies));
-    this.shade = shadows(() => new THREE.Matrix4(), Array.from({ length: MOST }, () => ({ s: 0, d: 0, rot: 0, seed: 0 }))); this.shade.count = 0; this.parent.add(this.shade);
+    bodies.frustumCulled = false; bodies.layers.set(1); this.parent.add((this.bodies = bodies));
   }
   update(race: Race, dt: number): void {
     const all = race.traffic?.cars, bodies = this.bodies; if (!all || !bodies) return;
@@ -55,11 +55,11 @@ export class TrafficView {
       this.m.compose(this.p.set(v.x, 0, v.z), this.q.setFromAxisAngle(this.up, yaw), this.one);
       bodies.setGeometryIdAt(n, k.id); bodies.setMatrixAt(n, this.m); bodies.setVisibleAt(n, true);
       if (dx * dx + dz * dz < 60 * 60) for (const h of k.hubs) { const id = MOST + wheels++; bodies.setMatrixAt(id, this.w.compose(this.p.copy(h), this.q.setFromAxisAngle(this.axle, roll / h.y), this.s.set(0.34, h.y, h.y)).premultiply(this.m)); bodies.setVisibleAt(id, true); }
-      this.m.elements[13] = 0.025; this.shade!.setMatrixAt(n++, this.m);
+      this.glow.shade(v.x, v.z, k.wide * 2.5, k.half * 2.3, yaw); n++;
       // Where a point of the vehicle is: x to its left as modelled, z towards its nose
       const c = Math.cos(yaw), s = Math.sin(yaw), X = (x: number, z: number): number => v.x + c * x + s * z, Z = (x: number, z: number): number => v.z - s * x + c * z;
       const front = k.half - 0.05, rear = -k.half + 0.05, side = k.wide - 0.3, near = dx * s + dz * c < 0; // near: its nose is towards the lens
-      for (const x of [side, -side]) { if (near) this.glow.put(X(x, front + 0.15), 0.72, Z(x, front + 0.15), 0.7, 0.5, 0.22, 0.2, 0.15, cam.quaternion); else this.glow.put(X(x, rear - 0.15), 0.85, Z(x, rear - 0.15), 1.1, 0.7, 0.8, 0.02, 0.01, cam.quaternion); }
+      for (const x of [side, -side]) { if (near) this.glow.put(X(x, front + 0.15), 0.72, Z(x, front + 0.15), 0.4, 0.3, 0.07, 0.065, 0.05, cam.quaternion); else this.glow.put(X(x, rear - 0.15), 0.85, Z(x, rear - 0.15), 0.7, 0.45, 0.4, 0.01, 0.005, cam.quaternion); }
       this.glow.put(X(0, front + 4), 0.05, Z(0, front + 4), 3.6, 9, 0.16, 0.14, 0.1, undefined, yaw); // headlamps on the wet road
       // Indicators: easing back into its lane after a shove, or hazards when it has had to stop
       const off = v.dir * LANE - v.d, stopped = v.v < 2;
@@ -67,12 +67,12 @@ export class TrafficView {
     }
     for (let i = n; i < MOST; i++) bodies.setVisibleAt(i, false);
     for (let i = MOST + wheels; i < MOST * 5; i++) bodies.setVisibleAt(i, false);
-    this.shade!.count = n; this.shade!.instanceMatrix.needsUpdate = true; this.glow.done();
+    this.glow.done();
   }
   dispose(): void {
     this.dead = true;
     if (this.bodies) { this.parent.remove(this.bodies); (this.bodies.material as THREE.Material).dispose(); this.bodies.dispose(); this.bodies = undefined; }
-    for (const i of [this.shade, this.glow.mesh]) if (i) { this.parent.remove(i); i.geometry.dispose(); (i.material as THREE.Material).dispose(); i.dispose(); }
-    this.kinds.length = 0; this.shade = undefined;
+    const g = this.glow.mesh; this.parent.remove(g); g.geometry.dispose(); (g.material as THREE.Material).dispose(); g.dispose();
+    this.kinds.length = 0;
   }
 }

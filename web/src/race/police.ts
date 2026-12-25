@@ -5,7 +5,9 @@ import { CarSim, type Spec, type Track } from './sim';
 /** Seconds of one round, and how many of them they spend on your bumper. */
 const PRESS = [18, 12] as const;
 /** Where each car wants to be, metres along from and across from the one it hunts: one on a rear corner, one alongside where you can see it, one to get in front. */
-const ROLES = [[-2, -3.2], [1.5, 2.9], [9, 0]] as const;
+const ROLES = [[3.5, -4], [5, 4], [12, 0]] as const;
+/** Centre to centre across the road while alongside: two metres of air between the flanks, so none fills the picture. */
+const CLEAR = 4;
 /** When the roadblocks of the harder chases go up, seconds, and how far ahead of you. */
 const BLOCKS = [24, 52], AHEAD = 230;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -36,6 +38,9 @@ export class Police {
       // Left far behind, a car rejoins well back, out of sight
       if (gap > 130) { c.place(t, (me.s - 85 - 12 * i + L) % L, across); const p = t.at(c.s, c.d); c.vx = -Math.sin(p.h) * me.speed; c.vz = -Math.cos(p.h) * me.speed; }
       const look = 9 + v * 0.5, close = Math.abs(gap) < 25; let d = close ? me.d + across : me.d * 0.5;
+      // no room that side of you: take the other; the one that gets in front only moves over once it is past
+      if (close && across && Math.abs(me.d + across) > 5.6) d = me.d - across;
+      if (!across && close && gap > -7) d = me.d > 0 ? me.d - CLEAR : me.d + CLEAR;
       for (const o of traffic) { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; if (g > -4 && g < 12 + (v - o.dir * o.v) * 1.2 && Math.abs(o.d - d) < 2.6) d = o.d - Math.sign(o.d) * 2.9; }
       for (const o of this.block) { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; if (g > -4 && g < 60) d = this.gap * 5; }
       const p = t.at(c.s + look, clamp(d, -5.6, 5.6)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
