@@ -66,7 +66,7 @@ BİLMEN İYİ OLUR
 - Türkçe ve İngilizce
 ```
 
-### What's new (296 / 4000 characters)
+### What's new (303 / 4000 characters)
 
 ```text
 Street Empire baştan yapıldı.
@@ -74,7 +74,7 @@ Street Empire baştan yapıldı.
 - Gece, gün batımı ve yağmur
 - 40 kariyer yarışı, polis kovalamacası, drift ve günün yarışı
 - Game Center ile online yarış, davet ve sıralama
-Önceki sürümdeki ilerlemen ve araçların bu sürüme taşınmaz.
+1.1.0'daki ilerleme, arabalar ve satın alımlar bu sürüme taşınmaz.
 ```
 
 ## English (en-US)
@@ -141,7 +141,7 @@ GOOD TO KNOW
 - Turkish and English
 ```
 
-### What's new (301 / 4000 characters)
+### What's new (292 / 4000 characters)
 
 ```text
 Street Empire has been rebuilt.
@@ -149,7 +149,7 @@ Street Empire has been rebuilt.
 - Night, sunset and rain
 - 40 career races, police chases, drift and a daily race
 - Online racing, invites and ranking with Game Center
-Your progress and cars from the previous version do not carry over.
+Progress, cars and purchases from 1.1.0 do not carry over.
 ```
 
 ## Review notes (1642 / 4000 bytes)
@@ -191,7 +191,7 @@ Email:
 | Messaging and chat, shared location | No |
 | Advertising | No |
 | Profanity, horror, sexual content, nudity, medical, wellness, dating | None |
-| Alcohol, tobacco, drugs | **Owner decides.** One invented street sign reads "Meyhane" (a tavern). Answer Infrequent if it stays; None only if it is renamed |
+| Alcohol, tobacco, drugs | None (the tavern street sign is being renamed; check the build has the new one) |
 | Cartoon or fantasy violence | None |
 | Realistic violence | None: police chase and car bumps, nobody is hurt. If you prefer to be cautious, answer Infrequent |
 | Prolonged or graphic violence, guns or weapons | None |
@@ -212,11 +212,7 @@ What the code sends, all of it through Apple's Game Center and none of it to a s
 
 Everything else is read from inside the app. The save and settings stay on the device. No analytics, advert or crash SDK. `PrivacyInfo.xcprivacy` already says no tracking and no collected data. Apple's form leaves data handled by Apple's own services to Apple; if the owner would rather declare the leaderboard time, the cautious answer is "Gameplay Content, not linked to tracking".
 
-**Before submitting:** the hosted privacy and support pages were written for the old game ("fully offline", graphics presets, no reset). Replace them. Suggested privacy wording:
-
-> EN: Street Empire has no account of its own, no adverts and no analytics, and its developer runs no server. Your progress stays on your device. If you use online racing or the ranking, Apple's Game Center shares your Game Center name, picture, race times and in-race car data with other players, under Apple's privacy policy.
-
-> TR: Street Empire'ın kendi hesabı, reklamı ve analitiği yoktur; geliştiricinin sunucusu yoktur. İlerlemen cihazında kalır. Online yarışı ya da sıralamayı kullanırsan Apple'ın Game Center hizmeti, Game Center adını, resmini, yarış sürelerini ve yarış içi araç bilgini diğer oyuncularla Apple'ın gizlilik politikasına göre paylaşır.
+**Before submitting:** publish the new pages in `web/docs/pages/` to the `pages` branch (owner decides). The hosted `index.html` still says "offline" and needs the same care.
 
 ## Leaderboards
 
@@ -232,7 +228,7 @@ The 15 achievements are inside the game only; do not create Game Center achievem
 
 ## Screenshots
 
-`node tools/store_shots.mjs <tr|en|tr,en> <scene...> [--medium]`, after `npx vite build`. Output: `web/shots/store/<lang>/`. Scenes: start rain chase nitro drift garage online nisantasi. Garage and online are upright (1320x2868), the rest wide (2868x1320). JPEG, no alpha, up to 10 per size.
+`node tools/store_shots.mjs <tr|en|tr,en> <scene...> [--medium]`, after `npx vite build`. Output: `web/shots/store/<lang>/`. Scenes: start rain chase nitro drift garage online nisantasi. The garage is upright (1320x2868), the rest wide (2868x1320). JPEG, no alpha, up to 10 per size.
 
 Apple's screenshot page (read 2026-12-25) lists the 6.3" Dynamic Island size (2622x1206 / 1206x2622) as required and also says the largest set alone is enough when the interface is the same on all sizes. Upload the 6.9" set; if App Store Connect asks for 6.3", run again with `--medium`.
 
@@ -244,4 +240,5 @@ Apple's screenshot page (read 2026-12-25) lists the 6.3" Dynamic Island size (26
 - That the nine car shapes are far enough from real models for Apple (guideline 5.2). Look at them side by side; "RS" and "GT" in two names are also used by real makers.
 - The age rating tier, and whether App Store Connect accepts the large screenshot set alone.
 - Only the start line and waiting room pictures (Turkish) were run; the other six scenes and English have not been.
-- "What's new" assumes 1.0 (build 54) is released first. A first release has no such field.
+- 1.1.0 (build 88, Godot) is live in the store and 1.2.0 replaces it, so "What's new" is used.
+- 1.1.0 sold one-time purchases (cars, paints). 1.2.0 has no store and no restore, so buyers lose what they paid for. Apple can reject this (guideline 3.1.1) and buyers may ask for refunds. Owner decides before submitting.
