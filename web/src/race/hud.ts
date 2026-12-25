@@ -37,6 +37,7 @@ const laps = (race: Race, c: CarSim): void => {
 };
 /** A change of place is announced once it has held for a moment, so side-by-side does not flicker. */
 const places = (race: Race, dt: number): void => {
+  if (!race.rivals.length) return; // alone there is no place to announce
   const now = race.position(); if (!S.pos || race.phase !== 'race' || race.clock < 2.5) { S.pos = now; return; }
   if (now === S.pos) { S.held = 0; return; } if ((S.held += dt) < 0.45) return;
   const up = now < S.pos, other = race.order[up ? now : now - 2], name = other ? race.names[race.cars.indexOf(other)] ?? '' : '';

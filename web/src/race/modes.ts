@@ -84,24 +84,21 @@ export const ghostAt = (g: Ghost, clock: number): { p: number; d: number } => {
   return { p: g.p[i] + (g.p[j] - g.p[i]) * t, d: (g.d[i] + (g.d[j] - g.d[i]) * t) / 10 };
 };
 
-/** A rival that also throws the tail out into bends: what the drift targets are measured with. */
+/**
+ * A first-timer at drifting: drives the road, and at a real bend turns in hard, dabs the brake, holds it a moment and lets the car sort itself out.
+ * The drift targets are measured with this, so they are ones a beginner can reach.
+ */
 export class Drifter {
   private readonly rival: Rival; private last = 0; private dir = 0; private since = 0; private rest = 0;
-  constructor(readonly car: CarSim, skill: number) { this.rival = new Rival(car, skill, 0); }
+  constructor(readonly car: CarSim, skill: number) { this.rival = new Rival(car, skill, 3.2); }
   drive(t: Track, all: CarSim[], player: CarSim, time: number): Input {
-    const c = this.car, o = this.rival.drive(t, all, player, time), k = t.k[(c.idx + Math.round((6 + c.speed * 0.6) / t.step)) % t.n], dt = Math.max(0, Math.min(0.1, time - this.last)); this.last = time; // the script is timed by the clock, not by how often it is asked
-    o.nitro = false; this.rest -= dt;
-    if (!this.dir && this.rest <= 0 && Math.abs(k) > 0.004 && c.speed > 19.5 && c.speed < 35) { this.dir = Math.sign(k); this.since = 0; }
-    if (!this.dir) { if (c.speed > 35) { o.throttle = 0; o.brake = Math.max(o.brake, 0.4); } return o; }
-    this.since += dt; o.throttle = 1; o.brake = 0;
-    if (this.since < 0.34) o.steer = this.dir; // wheel over first,
-    else if (this.since < 0.48) { o.steer = this.dir; o.brake = 1; } // then a stab of brake
-    else {
-      // Then hold the line by place in the road: ease off when tight to the inside, with a nudge now and then so the slide is not let go
-      const want = Math.max(-0.4, Math.min(1, 0.3 - this.dir * c.d * 0.066));
-      o.steer = this.dir * (Math.abs(want) < 0.5 && this.since % 0.33 < 0.06 ? 0.56 : want);
-      if (Math.abs(k) < 0.0025 || (this.since > 1 && c.drift < 0.1)) { this.dir = 0; this.rest = 0.6; }
-    }
+    const c = this.car, o = this.rival.drive(t, all, player, time), k = t.k[(c.idx + Math.round((6 + c.speed * 0.6) / t.step)) % t.n], dt = Math.max(0, Math.min(0.1, time - this.last)); this.last = time; // timed by the clock, not by how often it is asked
+    this.rest -= dt;
+    if (!this.dir && this.rest <= 0 && Math.abs(k) > 0.004 && c.speed > 19.5 && c.speed < 45) { this.dir = Math.sign(k); this.since = 0; }
+    if (!this.dir) return o;
+    this.since += dt; o.nitro = false; o.throttle = 1; o.brake = this.since >= 0.34 && this.since < 0.48 ? 1 : 0;
+    o.steer = this.dir * (this.since < 0.48 ? 1 : 0.55);
+    if (this.since >= 0.78) { this.dir = 0; this.rest = 1; }
     return o;
   }
 }

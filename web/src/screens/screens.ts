@@ -135,8 +135,8 @@ export class Screens {
   /** One line on what to do. */
   private rule(e: RaceEvent): string {
     if (e.mode === 'duel') return T.rule.duel(rivalNames(e)[0]);
-    if (e.mode === 'time') return T.rule.time(clock(targetsOf(e)[2]));
-    if (e.mode === 'drift') return T.rule.drift(num(targetsOf(e)[2]));
+    if (e.mode === 'time') return T.rule.time(clock(targetsOf(e, this.save.miss[e.id])[2]));
+    if (e.mode === 'drift') return T.rule.drift(num(targetsOf(e, this.save.miss[e.id])[2]));
     return T.rule[e.mode];
   }
   private today(): HTMLLIElement {

@@ -1,6 +1,7 @@
 /** Career, money, tuning and the save. No DOM and no rendering, so it runs in tests. Money is whole lira. */
 import { FLEET, READY, type CarId } from './car/fleet';
 import { FIELD, soloRun } from './race/modes';
+import { TARGETS } from './race/targets';
 import type { PlaceId, Time } from './race/place';
 import type { Spec } from './race/sim';
 
@@ -81,21 +82,26 @@ export const rivalSpec = (car: CarId, e: RaceEvent): Spec => {
 
 /** Grid for an event: the rivals the mode needs, then the player. A lent car is everyone's car. */
 export const eventSpecs = (e: RaceEvent, mine: Spec, rivals: CarId[]): Spec[] => [...rivals.slice(0, FIELD[e.mode]).map(c => (e.car ? FLEET[e.car].spec : rivalSpec(c, e))), e.car ? FLEET[e.car].spec : mine];
-/** Gold, silver and bronze for a time or drift event, measured by driving its road by script; other modes have none. */
-export const targetsOf = (e: RaceEvent): number[] => {
+/** The measuring itself, for tools/targets.ts and its test: the game reads the table that was baked from it. */
+export const measureTargets = (e: RaceEvent): number[] => {
   const s = e.car ? FLEET[e.car].spec : rivalSpec('kagero', e);
   if (e.mode === 'time') return e.skills.map(k => soloRun('time', e.place, e.laps, s, k));
-  if (e.mode !== 'drift') return [];
-  const run = [0.88, 0.9, 0.92].map(k => soloRun('drift', e.place, e.laps, s, k)).sort((a, b) => a - b)[1]; // the middle of three runs: one lucky slide decides nothing
-  return DRIFT_SHARE.map(f => Math.round((run * (f + e.chapter * 0.05)) / 100) * 100);
+  // Drift: several ordinary drivers and cars. Silver is their middle run, bronze sits under the worst of them, gold asks for twice the middle
+  const cars = e.car ? [s] : [s, FLEET.funke.spec, FLEET.kagero.spec, FLEET.furore.spec];
+  const all = cars.flatMap(c => [0.86, 0.9, 0.94].map(k => soloRun('drift', e.place, e.laps, c, k))).sort((a, b) => a - b), mid = all[all.length >> 1];
+  return [mid * 2, mid, all[0] * 0.75].map(v => Math.round(v / 100) * 100);
 };
-/** Share of the scripted drifter's score asked for, gold to bronze, a little more each chapter. */
-const DRIFT_SHARE = [0.65, 0.45, 0.25];
+/** Gold, silver and bronze of a time or drift event, others have none. After three misses in a row bronze gives a little, twice at most. */
+export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
+  const row = TARGETS[e.car ? `${e.mode}|${e.place}|${e.car}` : e.id]; if (!row) return [];
+  const ease = Math.min(2, Math.floor(missed / 3));
+  return [row[0], row[1], e.mode === 'drift' ? Math.round((row[2] * (1 - 0.15 * ease)) / 100) * 100 : Math.round(row[2] * (1 + 0.02 * ease) * 100) / 100];
+};
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; daily?: { day: string; streak: number }; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
-export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {} });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {} });
 
 const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
@@ -112,7 +118,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   const stars = table(raw.stars), best = table(raw.best), place = table(raw.place);
   for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
   const score = table(raw.score), day = table(raw.daily);
-  for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; }
+  for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
   return s;
@@ -162,6 +168,7 @@ export interface Outcome { money: number; stars: number; newStars: number; recor
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
   const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
+  if (e.mode === 'time' || e.mode === 'drift') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };
