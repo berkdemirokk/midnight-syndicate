@@ -38,19 +38,21 @@ const inst = (g: THREE.InstancedBufferGeometry, name: string, n: number, size: n
 class Puffs {
   private readonly pos: THREE.InstancedBufferAttribute; private readonly col: THREE.InstancedBufferAttribute; private readonly sr: THREE.InstancedBufferAttribute;
   private readonly g = quad(); readonly mesh: THREE.Mesh; readonly lamps = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  /** Tail lamps that redden what hangs behind them: x y z and strength. */
+  readonly tails = [new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4(), new THREE.Vector4()];
   private readonly p: Float32Array; private next = 0; // x y z vx vy vz age life size0 size1 alpha shade rot drag
   constructor(private readonly n: number) {
     this.p = new Float32Array(n * 14); this.pos = inst(this.g, 'aPos', n, 3); this.col = inst(this.g, 'aCol', n, 2); this.sr = inst(this.g, 'aSR', n, 2);
     const m = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { map: { value: puffTex() }, uL: { value: this.lamps } },
-      vertexShader: `attribute vec3 aPos; attribute vec2 aCol,aSR; uniform vec3 uL[4]; varying vec2 vUv; varying vec3 vLit; varying float vA,vY;
+      transparent: true, depthWrite: false, uniforms: { map: { value: puffTex() }, uL: { value: this.lamps }, uR: { value: this.tails } },
+      vertexShader: `attribute vec3 aPos; attribute vec2 aCol,aSR; uniform vec3 uL[4]; uniform vec4 uR[4]; varying vec2 vUv; varying vec3 vLit; varying float vA,vY;
         void main(){ vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]), U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);
           vec3 toCam=cameraPosition-aPos; float dist=length(toCam), s=min(aSR.x,dist*.22), c=cos(aSR.y), sn=sin(aSR.y);
           vec2 o=position.xy, q=vec2(c*o.x-sn*o.y, sn*o.x+c*o.y)*s; vec3 off=R*q.x+U*q.y, wp=aPos+off;
           vec3 N=normalize(off+toCam/dist*s*.8);
           ${hr.sun ? `vec3 lit=mix(${vec(hr.ground)},${vec(hr.sky)},N.y*.5+.5)+${vec(hr.col)}*max(dot(N,${vec(hr.dir)})*.5+.5,0.)*.22;` : `vec3 lit=mix(vec3(.10,.10,.14),vec3(.22,.25,.38),N.y*.5+.5);
           for(int i=0;i<4;i++){ vec3 L=uL[i]-wp; float d2=dot(L,L); lit+=vec3(1.,.60,.28)*(max(dot(N,L*inversesqrt(d2))*.6+.4,0.)*34./(22.+d2)); }`}
-          vLit=lit*aCol.y; vA=aCol.x*smoothstep(1.8,5.5,dist); vY=wp.y; vUv=o*.5+.5; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
+          vLit=lit*aCol.y; for(int i=0;i<4;i++){ vec3 L=uR[i].xyz-wp; vLit+=vec3(1.,.04,.02)*(uR[i].w/(.6+dot(L,L))); } vA=aCol.x*smoothstep(1.8,5.5,dist); vY=wp.y; vUv=o*.5+.5; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
       fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec3 vLit; varying float vA,vY;
         void main(){ vec4 t=texture2D(map,vUv); float a=t.a*vA*smoothstep(0.,.4,vY); if(a<.008) discard; gl_FragColor=vec4(vLit*(.55+.7*t.r),a); }`,
     });
@@ -204,7 +206,7 @@ export class Fx {
   private readonly wz = (lx: number, lz: number): number => this.oz - this.sh * lx + this.ch * lz;
   private readonly fwd = new THREE.Vector3(); private readonly near = [0, 0, 0, 0]; private readonly nearD = [0, 0, 0, 0];
   constructor(phone: boolean) {
-    this.full = this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 360 : 560); this.glints = new Glints(360, 200);
+    this.full = this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 480 : 720); this.glints = new Glints(360, 200);
     this.noMirror = [this.puffs.mesh, this.glints.mesh, this.marks.mesh, this.pools.mesh]; this.group.add(this.marks.mesh, this.pools.mesh, this.puffs.mesh, this.glints.mesh, this.jets.mesh);
   }
   save(share: number): void { this.rate = this.full * share; }
@@ -213,6 +215,7 @@ export class Fx {
   /** calm: reduced motion, so no speed streaks. */
   update(dt: number, cars: FxCar[], cam: THREE.PerspectiveCamera, lamps: THREE.Vector3[], player: FxCar, calm: boolean): void {
     this.t += dt; this.marks.time.value += dt; this.lamps(cam, lamps);
+    for (let i = 0; i < 4; i++) { const c = cars[i], r = this.puffs.tails[i]; if (c) r.set(c.sim.x + Math.sin(c.sim.h) * (c.tail.z + 0.4), c.tail.y, c.sim.z + Math.cos(c.sim.h) * (c.tail.z + 0.4), c.sim.braking ? 1.1 : 0.16 * hr.lamp); else r.w = 0; }
     this.glints.carry.set(player.sim.vx * 0.7, 0, player.sim.vz * 0.7); this.glints.begin(dt); this.jets.begin(dt); this.pools.begin(); cam.getWorldDirection(this.fwd);
     for (const c of cars) this.car(dt, c, cam, c === player);
     if (!calm) this.streaks(dt, player.sim, cam);
@@ -230,8 +233,8 @@ export class Fx {
     this.ox = s.x; this.oz = s.z; this.sh = sh; this.ch = ch;
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide, spray and a pressed-out track on the wet road when they roll fast
-    const slip = s.slip, smoking = slip > 0.16, wet = v > 16;
-    c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * this.rate * hr.wet * (hr.rain ? 2 : 1) : 0;
+    const slip = s.slip, smoking = slip > 0.16, wet = v > (hr.rain ? 6 : 16);
+    c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * (hr.rain ? Math.min(1, v / 30) * (mine ? 34 : 44) : Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * hr.wet) * this.rate : 0;
     // a launch spins the wheels in place: a thinner, tighter cloud than a slide, so the car stays readable
     const launch = v < 14 ? 0.55 : 1;
     for (let w = 0; w < 2; w++) {
@@ -244,7 +247,7 @@ export class Fx {
         if (!(run <= step)) { c.wheel[o] = x; c.wheel[o + 1] = z; } // also picks up a fresh start
       }
       for (let e = Math.floor(c.em); e > 0; e--) P.add(x + (rnd() - 0.5) * 0.3, 0.22 + rnd() * 0.15, z + (rnd() - 0.5) * 0.3, s.vx * 0.22 + (rnd() - 0.5) * 2.2, 0.35 + rnd() * 1.1, s.vz * 0.22 + (rnd() - 0.5) * 2.2, 1.6 + rnd() * 1.2, 0.42 * launch, (1.7 + rnd() * slip) * launch, (0.3 + 0.48 * slip) * launch, 0.82, 2.2);
-      for (let e = Math.floor(c.spray); e > 0; e--) P.add(x - sh * -0.45 + (rnd() - 0.5) * 0.35, 0.16 + rnd() * 0.22, z - ch * -0.45 + (rnd() - 0.5) * 0.35, s.vx * 0.62 + (rnd() - 0.5) * 3, 0.5 + rnd() * 1.7, s.vz * 0.62 + (rnd() - 0.5) * 3, 0.35 + rnd() * 0.45, 0.18, 0.75 + rnd() * 0.6, (mine ? 0.085 : 0.16) * Math.min(1, (v - 12) / 30), 1.15, 3.2);
+      for (let e = Math.floor(c.spray); e > 0; e--) P.add(x - sh * -0.45 + (rnd() - 0.5) * 0.35, 0.16 + rnd() * 0.22, z - ch * -0.45 + (rnd() - 0.5) * 0.35, s.vx * 0.62 + (rnd() - 0.5) * 3, 0.5 + rnd() * 1.7, s.vz * 0.62 + (rnd() - 0.5) * 3, (hr.rain ? 0.6 : 0.35) + rnd() * 0.45, hr.rain ? 0.3 : 0.18, (hr.rain ? 1.3 : 0.75) + rnd() * 0.6, (hr.rain ? (mine ? 0.09 : 0.17) * Math.min(1, v / 35) : (mine ? 0.085 : 0.16) * Math.min(1, (v - 12) / 30)), hr.rain ? 1.7 : 1.15, hr.rain ? 4.5 : 3.2);
     }
     c.em %= 1; c.spray %= 1;
     // Grid: a stab of throttle coughs a puff from the pipes
@@ -281,7 +284,7 @@ export class Fx {
     const lamp = behind ? c.tail : c.head, size = behind ? c.tailR : c.headR, core = Math.min(0.075, Math.max(0.045, size.y)) * (behind && br ? 1.35 : 1), half = Math.max(0, size.x - core * 0.5);
     for (let side = -1; side <= 1; side += 2) {
       const lx = side * lamp.x, x = wx(lx, lamp.z), z = wz(lx, lamp.z), dx = cam.position.x - x, dy = cam.position.y - lamp.y, dz = cam.position.z - z, k = 0.2 / Math.hypot(dx, dy, dz);
-      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core, br ? 0.8 : 0.3 * (0.3 + 0.7 * hr.lamp), br ? 0.03 : 0.006, br ? 0.02 : 0.005, ch * half, 0, -sh * half);
+      if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 0.65, br ? 0.55 : 0.2 * (0.3 + 0.7 * hr.lamp), br ? 0.02 : 0.004, br ? 0.014 : 0.003, ch * half * 0.85, 0, -sh * half * 0.85);
       else if (hr.lamp && !(mine && this.hood)) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3 * hr.lamp, 0.34 * hr.lamp, 0.45 * hr.lamp, ch * half, 0, -sh * half);
     }
     const glow = (br ? 0.16 : 0.055) * hr.lamp; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
