@@ -21,6 +21,21 @@ const bake = (b: Bag, root: THREE.Object3D, at: THREE.Matrix4, tone: Tone): void
     const ix = g.index; for (let i = 0; i < (ix ? ix.count : P.count); i++) b.i.push(base + (ix ? ix.getX(i) : i)); });
 };
 const spin = (x: number, y: number, z: number, r: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(r).setPosition(x, y, z);
+/** What a plain model lacks close up, cut from its own triangles: dark joints between stone courses, and around every window a deep reveal, a lit frame and glazing bars. */
+const masonry = (b: Bag, root: THREE.Object3D, at: THREE.Matrix4): void => {
+  b.origin(560, -H - 34); const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], n = new THREE.Vector3(), e = new THREE.Vector3(), o = new THREE.Vector3();
+  const strip = (p: THREE.Vector3, q: THREE.Vector3, w: number, shift: number, lift: number, k: Look): void => { e.subVectors(q, p).normalize(); o.crossVectors(n, e); const c = (r: THREE.Vector3, s: number): RGB => [r.x + o.x * (shift + s) + n.x * lift, r.y + o.y * (shift + s) + n.y * lift, r.z + o.z * (shift + s) + n.z * lift]; b.quad(c(p, -w / 2), c(q, -w / 2), c(q, w / 2), c(p, w / 2), k); };
+  const cut = (axis: 'x' | 'y', step: number, f: (p: THREE.Vector3, q: THREE.Vector3) => void): void => { const lo = Math.min(v[0][axis], v[1][axis], v[2][axis]), hi = Math.max(v[0][axis], v[1][axis], v[2][axis]);
+    for (let l = Math.ceil(lo / step) * step; l < hi; l += step) { const P: THREE.Vector3[] = []; for (let i = 0; i < 3; i++) { const a = v[i], c = v[(i + 1) % 3]; if (a[axis] < l !== c[axis] < l) P.push(a.clone().lerp(c, (l - a[axis]) / (c[axis] - a[axis]))); } if (P.length === 2 && P[0].distanceToSquared(P[1]) > 0.04) f(P[0], P[1]); } };
+  root.traverse(m0 => { const m = m0 as THREE.Mesh; if (!m.isMesh) return; const name = (m.material as THREE.Material).name, glass = /Glass/.test(name); if (!glass && !/Stone/.test(name)) return;
+    const P = m.geometry.getAttribute('position'), ix = m.geometry.index, M = at.clone().multiply(m.matrixWorld), rim = new Map<string, [THREE.Vector3, THREE.Vector3, THREE.Vector3] | null>();
+    for (let i = 0; i < (ix ? ix.count : P.count); i += 3) { for (let j = 0; j < 3; j++) v[j].fromBufferAttribute(P, ix ? ix.getX(i + j) : i + j).applyMatrix4(M); n.subVectors(v[1], v[0]).cross(e.subVectors(v[2], v[0])).normalize(); if (Math.abs(n.y) > 0.2) continue;
+      if (!glass) { if (Math.min(v[0].y, v[1].y, v[2].y) < 17) cut('y', 0.8, (p, q) => strip(p, q, 0.05, 0, 0.025, { c: [0.06, 0.042, 0.028], glow: 1 })); continue; }
+      for (let j = 0; j < 3; j++) { const p = v[j], q = v[(j + 1) % 3], r = v[(j + 2) % 3], key = [p, q].map(a => a.toArray().map(c => Math.round(c * 20)).join()).sort().join('|'); rim.set(key, rim.has(key) ? null : [p.clone(), q.clone(), r.clone()]); }
+      cut('y', 1.1, (p, q) => strip(p, q, 0.07, 0, 0.03, { c: [0.03, 0.02, 0.015], glow: 1 })); }
+    for (const s of rim.values()) if (s) { const [p, q, r] = s; n.subVectors(q, p).cross(e.subVectors(r, p)).normalize(); // o points into the pane
+      strip(p, q, 0.16, 0.06, 0.04, { c: [0.018, 0.012, 0.01], glow: 1 }); strip(p, q, 0.22, -0.13, 0.09, { c: [0.19, 0.12, 0.065], glow: 1 }); } });
+};
 
 export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; shine: Shine[]; spans: Span[]; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
   const ld = new GLTFLoader(), [bg, mg, fg] = await Promise.all(['landmark_bridge_v2_lod1', 'landmark_mosque_v2_lod1', 'ferry_lod0'].map(async f => (await ld.loadAsync(`models/${f}.glb`)).scene)), t = lay.t;
@@ -32,6 +47,14 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
     const foot = Math.exp(-y / 45), deck = Math.exp(-Math.abs(y - 66) / 26), crown = y > 140 ? (y - 140) / 40 : 0, face = 0.55 + 0.45 * Math.abs(n.x) + 0.2 * Math.abs(n.z);
     if (/Steel/.test(name)) { const k = (0.035 + 0.42 * foot + 0.14 * deck + 0.22 * crown) * face, v = Math.min(1, Math.max(0, (y - 70) / 60)); return { c: n.y < -0.5 ? [0.016, 0.032, 0.095] : [k * (1 - 0.45 * v) + 0.015, k * (0.78 - 0.52 * v) + 0.02, k * (0.55 + 0.35 * v) + 0.05], glow: 1 }; }
     return { c: /Cable/.test(name) ? [0.05, 0.045, 0.11] : [0.04 + 0.10 * foot, 0.045 + 0.075 * foot, 0.07 + 0.05 * foot], glow: 1 }; });
+  // Tower legs: the model's flat faces are clad in courses of plate, each graded from the lamp colour below to the one above, with dark joints and one lit edge
+  bridge.origin(560, -H - 34);
+  for (const x0 of [-540, 540]) for (const z0 of [-1, 1]) { const corner = (y: number, ex: number, ez: number): THREE.Vector3 => { const f = y / 170, x = x0 + ex * (4.7 - 1.7 * f + 0.12), z = z0 * ((ez > 0 ? 24.4 - 4.2 * f : 18.9 - 2.7 * f) + ez * 0.12); return new THREE.Vector3(x, y, z).applyMatrix4(bm); };
+    const tone = (y: number, k: number): RGB => { const v = Math.min(1, Math.max(0, (y - 70) / 60)), e = (0.035 + 0.42 * Math.exp(-y / 45) + 0.14 * Math.exp(-Math.abs(y - 66) / 26)) * k; return [e * (1 - 0.45 * v) + 0.015, e * (0.78 - 0.52 * v) + 0.02, e * (0.55 + 0.35 * v) + 0.05]; };
+    const ring = [[1, 1], [1, -1], [-1, -1], [-1, 1]] as const;
+    for (let i = 0; i < 4; i++) { const [a, c] = z0 > 0 ? [ring[(i + 1) % 4], ring[i]] : [ring[i], ring[(i + 1) % 4]], side = i % 2 ? 0.7 : 1.05;
+      const plate = (y0: number, y1: number, u0: number, u1: number, k0: number, k1: number): void => { const at = (y: number, u: number): RGB => corner(y, a[0], a[1]).lerp(corner(y, c[0], c[1]), u).toArray(); const q = [at(y0, u0), at(y0, u1), at(y1, u1), at(y1, u0)], id = q.map((v, j) => bridge.vert(...v, (v[0] - corner((y0 + y1) / 2, 0, 0).x), 0, (v[2] - corner((y0 + y1) / 2, 0, 0).z), 0.5, 0.5, { c: tone(v[1], j < 2 ? k0 : k1), glow: 1 })); bridge.i.push(id[0], id[1], id[2], id[0], id[2], id[3]); };
+      for (let y = 2, n = 0; y < 168; y += 9, n++) { const top = Math.min(168, y + 9), w = side * (0.9 + 0.2 * ((n * 7 + i * 3) % 5) / 4); plate(y, top - 0.45, 0.06, 0.485, w * 1.3, w * 0.85); plate(y, top - 0.45, 0.515, 0.94, w * 1.15, w * 0.75); plate(top - 0.45, top, 0, 1, 0.25, 0.25); plate(y, top, 0, 0.06, 2.4, 2.4); plate(y, top, 0.485, 0.515, 0.3, 0.3); plate(y, top, 0.94, 1, 0.45, 0.45); } } }
   // The town end of the model carries a great anchorage block that would stand in a street: cut there, the deck runs on into the hill on two slim piers
   const cut = -650 + 735, P0 = bridge.p, kept: number[] = []; for (let j = 0; j < bridge.i.length; j += 3) { const t3 = bridge.i.slice(j, j + 3); // and the approach's concrete piers, which would stand in the road
     const x = t3.map(v => P0[v * 3]), pier = Math.min(...x) > -650 + 575 && Math.min(...t3.map(v => P0[v * 3 + 1])) < 55; if (Math.max(...x) < cut && !pier) kept.push(...t3); } bridge.i.length = 0; for (const v of kept) bridge.i.push(v);
@@ -49,7 +72,14 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
   const v = new THREE.Vector3(1500, 0, 0), tr = seeded(31); for (let i = 0; i < 140; i++) { const f = i % 2 === 0; glow.push({ p: new THREE.Vector3(f ? -765 : 735, 68.5, f ? -15 : 15).applyMatrix4(bm), c: f ? [7, 6.4, 5.5] : [7, 0.4, 0.2], size: 4, mv: [f ? v.x : -v.x, 0, 0, 0.0125 + tr() * 0.004], fx: [0, tr()] }); }
   for (const x of [-540, 540]) { for (const z of [-20, 20]) glow.push({ p: new THREE.Vector3(x, 166, z).applyMatrix4(bm), c: [3, 0.15, 0.1], size: 5, fx: [2.6, 0] }); for (const z of [-30, 30]) glow.push({ p: new THREE.Vector3(x, 6, z).applyMatrix4(bm), c: [2.6, 2, 1.3], size: 14 }); }
   const mp = t.at(560, -H - 34), mosque = new Bag(lay), mm = spin(mp.x, -0.2, mp.z, 0.9), stone = hex(0xcabb9e), dome = hex(0x8a929c);
-  bake(mosque, mg, mm, (name, y, n) => { const up = Math.exp(-y / 15), under = 0.65 - 0.35 * n.y, k = (0.08 + 0.55 * up + (y > 26 ? 0.22 : 0)) * under; if (/Lamp|Glass/.test(name)) return { c: [1, 0.62, 0.28], glow: /Lamp/.test(name) ? 3 : 0.95 }; const c = /Dome/.test(name) ? dome : /Iron/.test(name) ? hex(0x9a7a3a) : stone; return { c: [c[0] * (k + 0.012), c[1] * (k * 0.66 + 0.016), c[2] * (k * 0.34 + 0.034)], glow: 1 }; });
+  // Night exposure: dim stone, warm from its own footlights and from the street lamps in front, so the wall falls off upwards instead of reading as one flat cream
+  const wp = new THREE.Vector3(), lamps = lay.left.filter(l => Math.hypot(l.x - mp.x, l.z - mp.z) < 80);
+  bake(mosque, mg, mm, (name, y, n, p) => { wp.copy(p).applyMatrix4(mm); let pool = 0; for (const l of lamps) { const d = l.distanceTo(wp), c = ((l.x - wp.x) * n.x + (l.y - wp.y) * n.y + (l.z - wp.z) * n.z) / d; if (c > 0) pool += (c * 45) / (d * d + 30); }
+    if (/Glass/.test(name)) { const h = Math.abs(Math.sin(Math.round(p.x / 2.4) * 12.7 + Math.round(p.z / 2.4) * 31.3 + Math.round(y / 4) * 7.1)); return { c: [1, 0.5 + 0.1 * h, 0.2], glow: h < 0.25 ? 0.08 : 0.3 + 0.3 * h }; }
+    if (/Lamp/.test(name)) return { c: [1, 0.62, 0.28], glow: 3 };
+    const up = Math.exp(-y / 7), under = 0.65 - 0.35 * n.y, k = (0.025 + 0.3 * up + (y > 26 ? 0.14 : 0)) * under, c = /Dome/.test(name) ? dome : /Iron/.test(name) ? hex(0x9a7a3a) : stone;
+    return { c: [c[0] * (k + pool + 0.01), c[1] * (k * 0.66 + pool * 0.6 + 0.013), c[2] * (k * 0.36 + pool * 0.28 + 0.03)], glow: 1 }; });
+  masonry(mosque, mg, mm);
   mosque.origin(560, -H - 34); const pier = spin(mp.x, 0, mp.z, 0.9), ring: [number, number][] = [[-26, -23], [26, -23], [26, 23], [-26, 23]], c = (q: [number, number], y: number): RGB => { const v = new THREE.Vector3(q[0], y, q[1]).applyMatrix4(pier); return [v.x, v.y, v.z]; }; for (let i = 0; i < 4; i++) { const a = ring[i], b = ring[(i + 1) % 4]; mosque.quad(c(a, -2.6), c(b, -2.6), c(b, 0.1), c(a, 0.1), { c: hex(0x5a544c), glow: 0.12 }); } mosque.quad(c(ring[3], 0.1), c(ring[2], 0.1), c(ring[1], 0.1), c(ring[0], 0.1), { c: hex(0x6a6256), glow: 0.22 });
   for (const a of ring) { const v = c([a[0] * 0.86, a[1] * 0.86], 1.4); glow.push({ p: new THREE.Vector3(...v), c: [1.6, 1, 0.5], size: 2.6 }); }
   // Ferries are double-ended: they go out and come back without turning
