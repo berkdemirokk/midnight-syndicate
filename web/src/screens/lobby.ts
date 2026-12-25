@@ -29,7 +29,7 @@ export class Lobby {
   private timer = 0; private since = 0; private from = 0; private myName = ''; private myId = ''; private readonly pics = new Map<string, Promise<string>>();
   private readonly dialog = $<HTMLDialogElement>('#d-online');
   constructor(private readonly ui: Screens, private readonly garage: Garage, private readonly quick: () => void, rank: () => void) {
-    $('#d-online h2').textContent = T.online; $('#o-close').textContent = `‹ ${T.back}`; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
+    $('#d-online h2').textContent = T.online; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
     $('#o-close').onclick = () => this.dialog.close(); $('#o-rank').onclick = rank; $('#o-invite').onclick = () => gc({ cmd: 'invite' }); $('#o-fill').onclick = () => this.fill();
     // However the room is closed, we are out of it; a race that has begun keeps its session
     this.dialog.addEventListener('close', () => { clearInterval(this.timer); const s = this.session; this.session = undefined; if (s && !s.setup) { s.leave(); if (s === this.live) $('#f-retry').hidden = true; } });
@@ -48,6 +48,7 @@ export class Lobby {
     if (s?.peers.size) { s.rematch(); this.enter(s); } else { s?.leave(); this.open(); }
   }
   open(): void {
+    $('#o-close').textContent = `‹ ${$('#garage').dataset.screen === 'menu' ? T.menu : T.back}`;
     // ?online=local: two pages of one browser, for testing
     const tr = sample ? sampleRoom() : nativeReady() ? new NativeTransport() : q.get('online') === 'local' && typeof BroadcastChannel !== 'undefined' ? new BroadcastTransport(q.get('name') ?? T.you_) : undefined;
     $('#o-activity').textContent = sample ? T.sample : '';
@@ -56,7 +57,14 @@ export class Lobby {
     this.enter(new Session(tr, { car: s.car, paint: own.paint, look: own.look, place: 'coast', sky: 'night' }));
   }
   private none(): void {
-    $('#o-status').textContent = T.offline; $('#o-status').className = ''; $('#o-seats').replaceChildren(); $('#o-rows').replaceChildren(); $('#o-invite').hidden = $('#o-fill').hidden = true;
+    $('#o-status').textContent = `${T.offline} ${T.offlineWhy}`; $('#o-status').className = ''; $('#o-rows').replaceChildren();
+    // Never an empty room: your car in its seat, the computer drivers a quick race would give you in the others
+    const s = this.ui.save, own = s.cars[s.car]!, seat = (cls: string, name: string, sub: string, car?: CarId): HTMLElement => {
+      const li = make('li', '', cls); li.append(avatar(name, ''), make('b', name));
+      if (car) { const img = make('img'); img.alt = FLEET[car].name; void this.picture(car, own.paint, own.look).then(u => { img.src = u; }); li.append(img); }
+      li.append(make('small', sub)); return li;
+    };
+    $('#o-seats').replaceChildren(seat('me', T.you_, FLEET[s.car].name, s.car), ...CPU.map(n => seat('empty', n, T.cpu))); $('#o-invite').hidden = $('#o-fill').hidden = true;
     const go = $('#o-go'); go.textContent = T.offlineGo; go.onclick = () => { this.dialog.close(); this.quick(); };
   }
   private enter(session: Session): void {
