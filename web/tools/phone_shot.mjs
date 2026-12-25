@@ -1,0 +1,6 @@
+// Pictures at the true pixels of an iPhone 16 (852x393 at 3x). usage: npx vite build && node tools/phone_shot.mjs "name::race&auto&test&touch&place=coast&time=day&skip=12"
+import { pathToFileURL } from 'node:url'; import { createRequire } from 'node:module';
+const cwd = process.cwd(), { preview } = await import(pathToFileURL(createRequire(cwd + '/x.js').resolve('vite')).href), { launch } = await import(pathToFileURL(cwd + '/tools/browser.mjs').href);
+const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch();
+for (const a of process.argv.slice(2)) { const [name, q] = a.split('::'), c = await b.newContext({ viewport: { width: 852, height: 393 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }), p = await c.newPage(); await p.goto(`http://localhost:${v.httpServer.address().port}/?${q}`); await p.waitForFunction('window.__frames>6', null, { timeout: 60000 }); await p.waitForTimeout(600); await p.screenshot({ path: `shots/${name}.png` }); console.log(name, await p.evaluate(() => { const k = document.querySelector('canvas:not(#map)'); return [k.width, k.height, JSON.stringify(window.__info)].join(' '); })); await c.close(); }
+await b.close(); process.exit(0);
