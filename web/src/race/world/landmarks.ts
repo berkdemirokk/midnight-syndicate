@@ -112,7 +112,7 @@ const consulate = (b: Bag, set: number, r: () => number): void => {
   stone(b, 12.4, 0.5, 2.8, 0, 8.55, 1.1, c, 0.22); stone(b, 12.9, 0.22, 3.1, 0, 8.92, 1.15, c, 0.2); for (let x = -5.9; x <= 6; x += 0.5) stone(b, 0.2, 0.2, 0.2, x, 8.19, 2.5, c, 0.2);
   b.tri([-6.2, 9.03, 2.45], [6.2, 9.03, 2.45], [0, 11.4, 2.45], { c, glow: 0.11 }); for (const e of [-1, 1]) { b.tube([[e * 6.4, 9.06, 2.62], [0, 11.55, 2.62]], 0.17, 4, { c, glow: 0.26 }); b.quad([e * 6.2, 9.1, 2.5], [e * 6.2, 9.1, 0], [0, 11.4, 0], [0, 11.4, 2.5], { c: hex(0x6a5248), cell: TILES, glow: 0.1 }); } b.tube(arc(0, 9.95, 2.52, 0.55, 0, Math.PI * 2, 14), 0.1, 4, { c: hex(0xc9a256), glow: 0.5 });
   half(b, 0, 3.9, 0.05, 1.2, { c: hex(0xffc27a), glow: 0.9 }); b.tube(arc(0, 3.9, 0.2, 1.36), 0.17, 4, { c, glow: 0.24 }); doors(b, 0, floor, 0.08, 1.2, 3.9 - floor); for (const e of [-1, 1]) stone(b, 0.26, 3.9 - floor, 0.34, e * 1.36, (3.9 + floor) / 2, 0.17, c, 0.22);
-  for (const x of [-16.5, 16.5]) { const u = b.part(x, 0, set * 0.55); tree(b, r, true, false); u(); } fence(b, 19, set - 0.15, 2.4);
+  for (const x of [-16.5, 16.5]) { const u = b.part(x, 0, set * 0.55); tree(b, r, false, false); u(); } fence(b, 19, set - 0.15, 2.4);
 };
 /** The nostalgic tram along x: open wooden window frames onto a warm saloon, clerestory, one lamp and a route board at each end. */
 const tramcar = (b: Bag, glow: Glow[]): void => {
