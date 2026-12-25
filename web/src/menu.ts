@@ -1,15 +1,15 @@
 /** The main menu over the garage's hall and the quick race setup; the waiting room and the ranking are screens/. Rules are career.ts and net.ts. */
-import { daily, dayKey, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
-import { FLEET } from './car/fleet';
+import { EVENTS, daily, dayKey, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
 import { $, TR } from './ctx';
 import type { Garage } from './garage';
-import { SKIES, onlineEvent, type Sky } from './net';
+import { SKIES, gc, listen, nativeReady, onlineEvent, ranked, type Sky } from './net';
 import { PLACES, type PlaceId } from './race/place';
 import { Lobby } from './screens/lobby';
 import { show } from './screens/motion';
-import { Ranking } from './screens/ranking';
+import { Ranking, myRank } from './screens/ranking';
+import { settings } from './screens/settings';
 import type { Screens } from './screens/screens';
-import { T, lira } from './screens/text';
+import { T, clock, lira } from './screens/text';
 
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
@@ -27,7 +27,9 @@ export class Menu {
   private pick: { place: PlaceId; sky: Sky; mode: Mode; laps: number } = { place: 'coast', sky: 'night', mode: 'circuit', laps: 2 };
   readonly lobby: Lobby; private readonly ranking: Ranking;
   constructor(private readonly ui: Screens, garage: Garage) {
-    this.ranking = new Ranking(() => ui.save, place => { this.pick.place = place; this.quick(); });
+    this.ranking = new Ranking(() => ui.save, place => { this.pick.place = place; this.quick(); }, () => { const s = ui.save, own = s.cars[s.car]!; return garage.portrait(s.car, own.paint, own.look); });
+    // How many are looking for a race right now, as far as Game Center says
+    listen(e => { if (e.type === 'activity' && Number.isInteger(e.n) && (e.n as number) > 0 && (e.n as number) < 1e7) $('#m-online span').textContent = T.seeking(e.n as number); });
     this.lobby = new Lobby(ui, garage, () => this.quick(), () => this.ranking.open());
     const click = (id: string, f: () => void): void => { $(id).onclick = f; };
     click('#m-career', () => void ui.begin(ui.nextEvent())); click('#m-daily', () => void ui.begin(daily(dayKey())));
@@ -41,9 +43,14 @@ export class Menu {
     // Seven marks for the week of the streak; a missed day empties them
     const streak = s.daily && s.daily.day >= dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)) ? s.daily.streak : 0, marks = streak ? ((streak - 1) % 7) + 1 : 0;
     Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
-    $('#m-career small').textContent = T.cont; set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`);
+    set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`); $('#m-career em').textContent = T.goRace; $('#m-career').style.setProperty('--art', `url("${new URL(`places/${next.place}.webp`, document.baseURI)}")`);
     set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(dailyPrize(nextStreak(s, day))));
-    set('#m-quick', T.quick, T.quickSub); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank, T.rankTitle); set('#m-garage', T.garage, FLEET[s.car].name); $('#m-races').textContent = `${T.allRaces} ›`; this.lobby.invited();
+    set('#m-quick', T.quick); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank); set('#m-garage', T.garage); set('#m-races', T.races);
+    // Only what is known: the place last seen on a board, else the best time kept on this phone
+    const rank = myRank(), times = EVENTS.filter(e => ranked(e, true) && s.best[e.id]).map(e => s.best[e.id]);
+    $('#m-online em').textContent = rank ? T.yourRank(rank.rank, say(PLACES[rank.place].name)) : times.length ? T.yourBest(clock(Math.min(...times))) : T.noTimeYet;
+    if (settings.online && nativeReady()) gc({ cmd: 'activity' });
+    this.lobby.invited();
   }
   private quick(): void {
     const p = this.pick, paint = (): void => {

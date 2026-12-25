@@ -44,3 +44,7 @@ Copied from this repository (`assets_src/third_party/`) and baked by `tools/peop
 
 ## Street vehicles
 The taxi, delivery van, minibus and hatchback are our own bodies, built in code (`src/race/world/vehicle.ts`).
+
+## Menu place pictures (`places/`)
+
+Stills captured from this game itself (night, HUD hidden). No third-party material beyond the assets already credited here.

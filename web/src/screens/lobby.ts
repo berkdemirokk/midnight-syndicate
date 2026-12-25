@@ -10,7 +10,8 @@ import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, lis
 import { PLACES, type PlaceId } from '../race/place';
 import { show } from './motion';
 import { keep, settings } from './settings';
-import { avatar, sample } from './ranking';
+import { avatar, myRank, sample } from './ranking';
+import { rating, spec, starCount } from '../career';
 import type { Screens } from './screens';
 import { T } from './text';
 
@@ -70,11 +71,12 @@ export class Lobby {
     const s = this.ui.save, own = s.cars[s.car]!, seat = (cls: string, name: string, sub: string, car?: CarId): HTMLElement => {
       const li = make('li', '', cls); li.append(avatar(name, ''), make('b', name));
       if (car) { const img = make('img'); img.alt = FLEET[car].name; void this.picture(car, own.paint, own.look).then(u => { img.src = u; }); li.append(img); }
-      li.append(make('small', sub)); return li;
+      li.append(make('small', sub)); if (car) li.append(make('small', this.standing())); return li;
     };
     $('#o-seats').replaceChildren(seat('me', T.you_, FLEET[s.car].name, s.car), ...CPU.map(n => seat('empty', n, T.cpu))); $('#o-invite').hidden = $('#o-fill').hidden = true;
     const go = $('#o-go'); go.textContent = T.offlineGo; go.onclick = () => { this.dialog.close(); this.quick(); };
   }
+  private standing(): string { const rank = myRank(); return `${T.levelShort(1 + Math.floor(starCount(this.ui.save) / 5))}${rank ? ` · #${rank.rank}` : ''}`; }
   private enter(session: Session): void {
     this.session = session; this.since = performance.now() / 1000; this.from = 0;
     session.onchange = () => this.paint();
@@ -90,8 +92,9 @@ export class Lobby {
     const s = this.session; if (!s) return; const now = performance.now() / 1000, status = $('#o-status');
     if (s.all) { this.from ||= now; } else this.from = 0;
     const left = Math.ceil(COUNT - (now - this.from)), alone = !s.peers.size && now - this.since > (sample ? 2 : OFFER);
-    const text = this.from ? T.countdown(Math.max(1, left)) : !s.peers.size ? (alone ? T.nobody : `${T.searching}`) : T.readyHint;
-    if (status.textContent !== text) status.textContent = text; status.className = this.from ? 'count' : ''; $('#o-fill').hidden = !alone;
+    // How long the search has run is said plainly; racing the computer meanwhile is always on offer
+    const waited = Math.max(0, Math.floor(now - this.since)), text = this.from ? T.countdown(Math.max(1, left)) : !s.peers.size ? (alone ? T.nobody : `${T.searching} ${Math.floor(waited / 60)}:${String(waited % 60).padStart(2, '0')}`) : T.readyHint;
+    if (status.textContent !== text) status.textContent = text; status.className = this.from ? 'count' : ''; $('#o-fill').hidden = !!s.peers.size;
     if (this.from && left <= 0 && s.host) { const v = s.tally(); s.start(v.place, v.sky); }
   }
   /** Nobody came: an ordinary friendly race against the computer, called exactly that. */
@@ -105,7 +108,11 @@ export class Lobby {
     const seats = people.map(p => {
       const li = make('li', '', `${p.me ? 'me ' : ''}${p.ready ? 'ready' : ''}`), img = make('img'); img.alt = p.car ? FLEET[p.car].name : '';
       if (p.car) void this.picture(p.car, p.paint, p.look).then(u => { img.src = u; });
-      li.append(avatar(p.name, p.id), make('b', p.name), img, make('small', p.ready ? `✓ ${T.isReady}` : p.car ? `${FLEET[p.car].name} · ${T.connected}` : T.joining, p.ready || !p.car ? '' : 'on'));
+      li.append(avatar(p.name, p.id), make('b', p.name), img);
+      // Car and power for everyone; level and ranking place only for yourself, which is all this phone knows
+      if (p.car) li.append(make('small', `${FLEET[p.car].name} · ${T.power} ${rating(p.me ? spec(this.ui.save, p.car) : FLEET[p.car].spec)}`));
+      if (p.me) li.append(make('small', this.standing()));
+      li.append(make('small', p.ready ? T.isReady : p.car ? T.connected : T.joining, p.ready || !p.car ? '' : 'on'));
       return li;
     });
     while (seats.length < SEATS) { const li = make('li', '', 'empty seek'), k = seats.length - 1; li.append(make('i', '?', 'avatar'), make('b', T.seek), make('small', `${CPU[k]} · ${T.cpuFills}`)); seats.push(li); }
@@ -118,6 +125,8 @@ export class Lobby {
     $('#o-rows').replaceChildren(
       seg<PlaceId>(Object.keys(PLACES) as PlaceId[], me.place, v => (TR ? PLACES[v].name.tr : PLACES[v].name.en), v => votes.filter(x => x.place === v).length, place => s.update({ place })),
       seg<Sky>(SKIES, me.sky, v => T.skies[v], v => votes.filter(x => x.sky === v).length, sky => s.update({ sky })));
+    const places = $('#o-rows').firstElementChild as HTMLElement; places.classList.add('places');
+    Array.from(places.children).forEach((b, i) => (b as HTMLElement).style.setProperty('--art', `url("${new URL(`places/${Object.keys(PLACES)[i]}.webp`, document.baseURI)}")`));
     $('#o-go').textContent = me.ready ? T.unready : T.ready;
     this.clock();
   }
