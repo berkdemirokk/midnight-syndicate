@@ -107,7 +107,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   s.money = whole(raw.money, 1e9); s.races = whole(raw.races, 1e9); s.wins = Math.min(s.races, whole(raw.wins, 1e9));
   for (const [id, o] of Object.entries(table(raw.cars))) {
     if (!Object.hasOwn(FLEET, id)) continue; const own = table(o), t = table(own.tune), tune = newTune(); for (const p of PARTS) tune[p] = whole(t[p], MAX_LEVEL);
-    s.cars[id as CarId] = { tune, paint: typeof own.paint === 'string' && /^#[0-9a-f]{6}$/i.test(own.paint) ? own.paint : FLEET[id as CarId].paint };
+    s.cars[id as CarId] = { tune, paint: typeof own.paint === 'string' && /^#[0-9a-f]{6}$/i.test(own.paint) ? own.paint : FLEET[id as CarId].paint, ...readLook(own.look) };
   }
   const stars = table(raw.stars), best = table(raw.best), place = table(raw.place);
   for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
@@ -182,4 +182,36 @@ export const settleDaily = (s: Save, day: string, place: number): { money: numbe
   if (dailyDone(s, day) || place > 3) return { money: 0, streak: s.daily?.streak ?? 0 };
   const [y, m, d] = day.split('-').map(Number), streak = s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1, money = DAILY_PURSE[place - 1];
   s.money += money; s.daily = { day, streak }; return { money, streak };
+};
+
+// ---------- looks: how a car is dressed. spec() and the race never read them.
+export interface Look { finish?: number; /** bought for this car, as "key:value" */ had?: string[]; }
+export type LookKey = Exclude<keyof Look, 'had'>;
+export const RIM_COLORS = ['#c9ccd1', '#55595f', '#0c0d0f', '#8c6a3f', '#c49a45', '#e8e8e4'];
+export const STRIPE_COLORS = ['#e9e9e4', '#0b0c0e', '#c41420', '#e2b62c', '#1d4fc4', '#17a06a', '#e8660f', '#8f949a'];
+/** How many choices besides the factory one (0). */
+export const LOOK_MAX = { finish: 2, rim: 4, wing: 3, stripe: 4, tint: 3 } as const;
+export const LOOK_PRICE: Record<LookKey, number> = { finish: 3_000, rim: 6_000, rimColor: 2_000, wing: 5_000, stripe: 3_500, stripeColor: 0, tint: 1_500, plate: 1_500 };
+/** An Istanbul plate: 34, one to three letters, one to four digits. Anything else is refused. */
+export const plateText = (x: unknown): string | undefined => (typeof x === 'string' && /^34 [A-Z]{1,3} \d{1,4}$/.test(x) ? x : undefined);
+const lookValue = (key: LookKey, v: unknown): number | string | undefined =>
+  key === 'plate' ? plateText(v) : key === 'rimColor' ? RIM_COLORS.find(c => c === v) : key === 'stripeColor' ? STRIPE_COLORS.find(c => c === v) : typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= LOOK_MAX[key] ? v : undefined;
+/** A stored look, cleaned: whatever is not on the lists is factory again. */
+export const readLook = (x: unknown): { look?: Look } => {
+  const raw = table(x), look: Record<string, unknown> = {};
+  for (const key of Object.keys(LOOK_PRICE) as LookKey[]) { const v = lookValue(key, raw[key]); if (v !== undefined) look[key] = v; }
+  const had = (Array.isArray(raw.had) ? raw.had : []).filter((h): h is string => typeof h === 'string' && /^(finish|rim|rimColor|wing|stripe|tint|plate):[#A-Za-z0-9 ]{1,12}$/.test(h)).slice(0, 80);
+  if (had.length) look.had = had;
+  return Object.keys(look).length ? { look: look as Look } : {};
+};
+/** The look with one thing changed; an undefined or unknown value is the factory one. */
+export const withLook = (look: Look | undefined, key: LookKey, value: number | string | undefined): Look => {
+  const next: Record<string, unknown> = { ...look }, v = lookValue(key, value); if (v === undefined) delete next[key]; else next[key] = v; return next as Look;
+};
+export const lookCost = (look: Look | undefined, key: LookKey, value: number | string | undefined): number =>
+  lookValue(key, value) === undefined || look?.had?.includes(`${key}:${value}`) ? 0 : LOOK_PRICE[key];
+/** Buys (or, if owned or factory, just puts on) one change, and keeps it. */
+export const buyLook = (s: Save, key: LookKey, value: number | string | undefined, car: CarId = s.car): Refusal | null => {
+  const o = s.cars[car]; if (!o) return 'missing'; const cost = lookCost(o.look, key, value); if (s.money < cost) return 'money';
+  s.money -= cost; const next = withLook(o.look, key, value); if (cost) next.had = [...(next.had ?? []), `${key}:${value}`]; o.look = next; return null;
 };

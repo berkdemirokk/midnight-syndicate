@@ -1,4 +1,5 @@
 /** What a race looks like: cars, chase camera, lights that follow the player, effects. Reads the simulation, never writes it. */
+import type { Look } from '../career';
 import * as THREE from 'three';
 import { Car, loadCar } from '../car/car';
 import { FLEET, type CarId } from '../car/fleet';
@@ -12,7 +13,7 @@ import { Mirror, World } from './world';
 import { raceEnv, sunShadow } from '../env';
 import { hr, sunAt } from './world/hour';
 
-export interface Entrant { id: CarId; paint: string; } // same order as Race.cars, the player last
+export interface Entrant { id: CarId; paint: string; look?: Look; } // same order as Race.cars, the player last
 type Spring = { x: number; v: number };
 type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[] };
 const spring = (): Spring => ({ x: 0, v: 0 });
@@ -58,7 +59,7 @@ export class RaceView {
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
     this.leave();
     this.views = race.cars.map((sim, i) => {
-      const { id, paint } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint }), far = new Car(models[i][1], { id, paint }), cast = hr.sun ? sunShadow() : undefined, under = cast?.mesh ?? shadow(); root.add(near, far, under); scene.add(root);
+      const { id, paint, look } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint, look }), far = new Car(models[i][1], { id, paint, look }), cast = hr.sun ? sunShadow() : undefined, under = cast?.mesh ?? shadow(); root.add(near, far, under); scene.add(root);
       const coat = hr.sun ? this.polish([near, far]) : [];
       // Lamps and jets sit where this model's own lamps and exhaust tips are
       const d = FLEET[id].dim, mid = (d.axleF + d.axleR) / 2, fx = fxCar(sim, (d.trackF + d.trackR) / 2, d.axleR - mid, fittings(models[i][0].body, d));
@@ -105,7 +106,7 @@ export class RaceView {
   private polish(cars: Car[]): THREE.MeshPhysicalMaterial[] {
     const coat: THREE.MeshPhysicalMaterial[] = [], own = new Map<THREE.Material, THREE.MeshPhysicalMaterial>();
     for (const car of cars) car.traverse(o => { const mesh = o as THREE.Mesh; if (mesh.name !== 'paint' && mesh.name !== 'glass') return; const was = mesh.material as THREE.MeshPhysicalMaterial; let m = own.get(was);
-      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.opacity = 0.8; } else { m.roughness = 0.3; }
+      if (!m) { m = was; if (mesh.name === 'glass') { m = was.clone(); m.onBeforeCompile = was.onBeforeCompile; m.customProgramCacheKey = was.customProgramCacheKey; m.opacity = 0.8; } else if (!m.userData.matte) { m.roughness = 0.3; }
         m.envMap = this.env.texture; m.userData.shine = mesh.name === 'glass' ? 1.0 : 1.1; own.set(was, m); coat.push(m); }
       mesh.material = m; });
     return coat;

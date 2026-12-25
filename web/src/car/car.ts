@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
+import { livery, noWing, rimFor, wingFor, type Livery } from './look';
 import { loadModel, type Model } from './model';
+import { plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
+import type { WheelParts } from './wheel';
 
 const canvasTex = (wd: number, ht: number, draw: (c: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture => {
   const cv = document.createElement('canvas'); cv.width = wd; cv.height = ht; draw(cv.getContext('2d')!);
@@ -19,16 +22,36 @@ const discTex = (): THREE.CanvasTexture => canvasTex(512, 64, c => { // lathe UV
   c.fillStyle = '#8b8e93'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#101113';
   for (let i = 0; i < 24; i++) for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(i * 21.33 + 4 + k * 5.5, 25 + k * 4.4, 1.7, 1.1, 0, 0, 7); c.fill(); }
 });
-const plateTex = (text: string): THREE.CanvasTexture => canvasTex(512, 112, c => {
+const drawPlate = (c: CanvasRenderingContext2D, text: string): void => {
   c.fillStyle = '#f2f3ef'; c.fillRect(0, 0, 512, 112); c.fillStyle = '#1238a0'; c.fillRect(0, 0, 44, 112);
   c.strokeStyle = '#111'; c.lineWidth = 5; c.strokeRect(3, 3, 506, 106); c.fillStyle = '#fff'; c.font = '700 26px sans-serif'; c.fillText('TR', 5, 98);
   c.fillStyle = '#0a0a0a'; c.font = '700 88px "Arial Narrow", Arial, sans-serif'; c.textAlign = 'center'; c.fillText(text, 280, 88, 430);
-});
+};
+const plateTex = (text: string): THREE.CanvasTexture => canvasTex(512, 112, c => drawPlate(c, text));
 const PLATE: Record<CarId, string> = { kagero: '34 KGR 01', aurelion: '34 AUR 07', lumessa: '34 LMS 12', falke: '34 FLK 66', furore: '34 FRR 08', vantaro: '34 VNT 63', funke: '34 FNK 30', halcyon: '34 HLC 21', kante: '34 KNT 44' };
 const plates = new Map<CarId, THREE.Material>();
 const plate = (id: CarId): THREE.Material => { let m = plates.get(id); if (!m) plates.set(id, m = new THREE.MeshStandardMaterial({ map: plateTex(PLATE[id]), roughness: 0.45 })); return m; };
 
-export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; }
+/** The player's own plate: one picture, redrawn in place when the text changes. */
+let mine: { text: string; m: THREE.MeshStandardMaterial } | undefined;
+const ownPlate = (text: string): THREE.Material => {
+  if (!mine) mine = { text, m: new THREE.MeshStandardMaterial({ map: plateTex(text), roughness: 0.45 }) };
+  else if (mine.text !== text) { const t = mine.m.map!; drawPlate((t.image as HTMLCanvasElement).getContext('2d')!, mine.text = text); t.needsUpdate = true; }
+  return mine.m;
+};
+const TINTS: [color: number, opacity: number][] = [[0x000000, 0.95], [0x3d2206, 0.82], [0x062a52, 0.82]];
+const tinted = new Map<string, THREE.Material>();
+const tint = (of: THREE.Material, k: number, roof: boolean): THREE.Material => {
+  if (!k) return of; const key = `${k}:${roof}`; let m = tinted.get(key);
+  if (!m) { const c = of.clone() as THREE.MeshPhysicalMaterial; c.onBeforeCompile = of.onBeforeCompile; c.customProgramCacheKey = of.customProgramCacheKey; c.color.setHex(TINTS[k - 1][0]); c.opacity = TINTS[k - 1][1]; tinted.set(key, m = c); }
+  return m;
+};
+/** Metallic (factory), solid gloss, matte. */
+const FINISH: [metalness: number, roughness: number, clearcoat: number][] = [[0.45, 0.34, 1], [0.05, 0.2, 1], [0.35, 0.6, 0]];
+/** Changing a shape hands the old one's GPU memory back; it is uploaded again if ever picked again. */
+const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { if (m.geometry !== g) { m.geometry.dispose(); m.geometry = g; } };
+
+export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; look?: Look; }
 export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`cars/${id}_${q}.bin`);
 let fixed: Record<Exclude<Mat, 'paint' | 'plate'>, THREE.Material> & { tyre: THREE.Material; disc: THREE.Material; caliper: THREE.Material } | undefined;
 /** A lamp or headlight point mirrored in clearcoat is thousands of times brighter than the paint and blooms into a ball; hold it to a small glint. */
@@ -70,6 +93,12 @@ export class Car extends THREE.Group {
   readonly tailMat: THREE.MeshBasicMaterial;
   readonly body = new THREE.Group();
   private readonly spin: THREE.Object3D[] = [];
+  private readonly carId: CarId;
+  private readonly stripe: Livery;
+  private readonly rimWas: THREE.ColorRepresentation;
+  private readonly rimMeshes: { mesh: THREE.Mesh; p: WheelParts; front: boolean }[] = [];
+  private readonly panes: { mesh: THREE.Mesh; was: THREE.Material }[] = [];
+  private readonly wing: THREE.Mesh[] = [];
   private readonly steer: THREE.Object3D[] = [];
   constructor(g: Model, o: CarOptions) {
     super();
@@ -79,6 +108,7 @@ export class Car extends THREE.Group {
     this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint ?? entry.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
     this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
     soft(this.paint);
+    this.carId = entry.id; this.stripe = livery(this.paint, entry.id); this.rimWas = o.rim ?? entry.rim;
     this.tailMat = (m.tail as THREE.MeshBasicMaterial).clone();
     // A car with its own roof colour has a dark canopy: tone down the sky in it, or the grazing reflection turns black to pale grey.
     const canopy = new Map<Mat, THREE.Material>();
@@ -96,11 +126,30 @@ export class Car extends THREE.Group {
       hub.position.set(wd.x, DIM.wheelR, wd.z);
       const face = new THREE.Group(); if (wd.x < 0) face.rotation.y = Math.PI;
       const add = (parent: THREE.Object3D, ge: THREE.BufferGeometry, mt: THREE.Material): THREE.Mesh => { const h = new THREE.Mesh(ge, mt); h.castShadow = true; parent.add(h); return h; };
-      add(roll, p.tyre, m.tyre); add(roll, p.rim, this.rimMat); add(roll, p.disc, m.disc);
+      add(roll, p.tyre, m.tyre); this.rimMeshes.push({ mesh: add(roll, p.rim, this.rimMat), p, front: wd.front }); add(roll, p.disc, m.disc);
       // Calipers sit behind the front axle and ahead of the rear one; the shape's arc opens towards -Z before turning.
       const clamp = add(face, p.caliper, cal); const toRear = wd.front ? 1 : -1; clamp.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
       face.add(roll); hub.add(face); this.add(hub); this.spin.push(roll); if (wd.front) this.steer.push(hub);
       roll.userData.dir = wd.x < 0 ? -1 : 1;
+    }
+    this.model = g;
+    for (const mesh of this.body.children as THREE.Mesh[]) if (mesh.name === 'glass' || mesh.name === 'plate') this.panes.push({ mesh, was: mesh.material as THREE.Material });
+    if (o.look) this.dress(o.look);
+  }
+  private readonly model!: Model;
+  /** Puts a look on, or with none takes the car back to how it left the factory. Paint colour is set on `paint` by the caller. */
+  dress(look: Look = {}): void {
+    const [metalness, roughness, clearcoat] = FINISH[look.finish ?? 0] ?? FINISH[0]; Object.assign(this.paint, { metalness, roughness, clearcoat }); this.paint.userData.matte = !clearcoat;
+    this.stripe.uStripe.value = look.stripe ?? 0; this.stripe.uStripeC.value.set(look.stripeColor ?? STRIPE_COLORS[0]);
+    this.rimMat.color.set(look.rimColor && RIM_COLORS.includes(look.rimColor) ? look.rimColor : this.rimWas);
+    for (const w of this.rimMeshes) swap(w.mesh, rimFor(this.carId, look.rim ?? 0, w.front, w.p));
+    const text = plateText(look.plate);
+    for (const { mesh, was } of this.panes) mesh.material = mesh.name === 'plate' ? (text ? ownPlate(text) : was) : tint(was, look.tint ?? 0, !!FLEET[this.carId].roof);
+    const design = look.wing ?? 0, parts = design ? wingFor(this.carId, design, this.model.body) : {};
+    const gloss = this.body.getObjectByName('gloss') as THREE.Mesh | undefined; if (gloss) swap(gloss, design ? noWing(this.carId, this.model.body, this.model.body.get('gloss')!) : this.model.body.get('gloss')!);
+    for (const w of this.wing.splice(0)) { this.body.remove(w); w.geometry.dispose(); }
+    for (const [name, g] of [['paint', parts.paint], ['wing', parts.gloss]] as const) if (g) {
+      const mesh = new THREE.Mesh(g, name === 'paint' ? this.paint : materials().gloss); mesh.name = name; mesh.castShadow = true; this.wing.push(mesh); this.body.add(mesh);
     }
   }
   setWheels(rollAngle: number, steerAngle: number): void {

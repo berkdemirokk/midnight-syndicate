@@ -82,3 +82,17 @@ dialog h2{font:400 26px/1.2 var(--serif);letter-spacing:.12em;text-transform:upp
 dialog .main,dialog .line{padding-left:8px;padding-right:8px}
 @media(max-height:430px) and (orientation:landscape){dialog{padding:10px 18px;max-height:calc(100% - 8px)}dialog h2{font-size:21px;margin-bottom:2px}#set-rows>div{min-height:47px;font-size:17px}#set-reset{margin:2px 0 4px}#set-close{min-height:46px;padding-top:8px;padding-bottom:8px}#d-how p{font-size:17px}}
 @media(orientation:portrait){[data-screen=tune] #g-car{bottom:calc(136px + max(6px,var(--sb)))}}
+
+/* Buying a car: how it compares with yours */
+#g-stats dd b.up{color:#9dffb4}#g-stats dd b.down{color:#ff9d8f}
+/* Tuning tabs and the styling shelf */
+#g-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#g-tabs .line{min-width:0;padding:6px 4px;font-size:15px}#g-tabs [aria-selected=true]{background:#e8c07a;color:#1c1409;text-shadow:none}
+[data-screen=style] :is(#strip,#g-fleet){display:none}
+#look{display:none;flex:1;min-width:0;flex-direction:column;gap:6px;pointer-events:auto;padding:4px 16px}[data-screen=style] #look{display:flex}
+#l-cats,#l-opts{display:flex;gap:4px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;overscroll-behavior-x:contain}#l-opts{min-height:52px;align-items:center}
+#l-cats button{flex:none;min-height:44px;padding:4px 12px;color:var(--mute);border-bottom:2px solid #0000;font:400 15px/1.2 var(--serif)}#l-cats [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.opt{flex:none;min-width:92px;min-height:48px;padding:4px 10px;border:1px solid #ffffff26;border-radius:3px;background:#0b0a09c7;color:var(--ivory);font-size:15px;line-height:1.2;white-space:nowrap}.opt small{display:block;color:var(--gold);font-size:13px;min-height:1.2em}.opt[aria-pressed=true]{border-color:var(--gold);background:#e8c07a2e}
+.sw{flex:none;width:46px;height:46px;display:grid;place-items:center}.sw::before{content:"";width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff8 0,#fff0 46%),var(--c);box-shadow:0 0 0 1px #ffffff4d}.sw[aria-pressed=true]::before{box-shadow:0 0 0 3px #0b0a09,0 0 0 5px var(--gold)}
+#l-opts form{display:flex;gap:6px;align-items:center;flex:1;min-width:0}#l-opts form b{font-size:20px}#l-opts input{width:4.6em;min-width:0;height:44px;padding:0 8px;border:1px solid #ffffff4d;border-radius:3px;background:#0b0a09d9;color:var(--ivory);font:700 18px/1 inherit;letter-spacing:.1em;text-transform:uppercase;text-align:center;-webkit-user-select:text;user-select:text}#l-opts form .line{padding:6px 12px;font-size:15px}
+@media(orientation:portrait){#look{flex:1 0 100%}[data-screen=style] #g-car{bottom:calc(132px + max(6px,var(--sb)))}}
+@media(max-height:560px) and (orientation:landscape){#g-tabs{margin-bottom:4px}#g-tabs .line{font-size:13px}#look{padding:0 0;gap:2px}.opt{font-size:14px}}
