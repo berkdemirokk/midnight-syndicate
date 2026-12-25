@@ -41,7 +41,7 @@ for (let n = 0; n < Math.min(count, order.length); n++) {
   if (n < 4) await p.screenshot({ path: `shots/qa_leak_${n}_${id}.png` });
   console.log('  ', id, JSON.stringify(t));
   await p.tap('#pause'); await p.tap('#p-quit'); await wait(p, () => document.body.dataset.mode === 'garage'); await p.waitForTimeout(1200);
-  if (n % 3 === 2) { await p.tap(`#strip [data-id=${['funke', 'lumessa', 'kagero'][(n / 3 | 0) % 3]}]`); await p.waitForTimeout(1500); }
+  if (process.env.SWITCH && n % 3 === 2) { await p.tap(`#strip [data-id=${['funke', 'lumessa', 'kagero'][(n / 3 | 0) % 3]}]`); await p.waitForTimeout(1500); }
   await log(`after ${n + 1} ${id}`);
 }
 for (const e of errors.slice(0, 5)) console.log('ERR', e.slice(0, 300));

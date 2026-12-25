@@ -23,7 +23,7 @@ for (const size of sizes) {
   await press('#r-list .ev'); await look('how', '#d-how>*'); await press('#how-go'); await wait(p, 'window.__race?.clock>1'); await p.addStyleTag({ content: css });
   const HUD = '#pos, #lap, #time, #lapinfo, #map, #gauge, #bar, #barname, #left, #right, #brake, #nitro, #pause, #mute, #warn, #call, #drift, #draft';
   // show every banner at once, with the longest Turkish words
-  await p.evaluate(() => { const s = document.createElement('style'); s.textContent = '#call,#drift,#draft{opacity:1!important;animation:none!important}#warn{display:block!important;animation:none!important}#lapinfo{display:flex!important}'; document.head.append(s);
+  await p.evaluate(() => { const s = document.createElement('style'); s.textContent = '#call,#drift,#draft{opacity:1!important;animation:none!important}#warn{display:block!important;animation:none!important}#lapinfo{display:flex!important}'; document.head.append(s); document.querySelector('#call').classList.add('show'); document.querySelector('#warn').classList.add('show');
     document.querySelector('#calltitle').textContent = '2. sıraya düştün'; document.querySelector('#callsub').textContent = 'Karayel geçti'; document.querySelector('#dname').textContent = 'Drift bozuldu'; document.querySelector('#dscore').textContent = '12450'; document.querySelector('#dmult').textContent = '×4'; document.querySelector('#dgain').textContent = '+38% Nitro'; });
   await p.waitForTimeout(300);
   // banners are full-width strips: measure their text only

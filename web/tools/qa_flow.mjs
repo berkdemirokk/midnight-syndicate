@@ -11,7 +11,7 @@ const raceFirst = async () => { await p.tap('#start'); await p.tap('#r-list .nex
 if (part === 'edge') {
   await go(p, url, fast);
   // controls card: Escape cancels, shown again, then once only
-  await p.tap('#start'); await p.tap('#r-list .ev'); ok(await p.isVisible('#d-how'), 'controls card on first race'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('how card still open after Escape:', await p.isVisible('#d-how'));
+  await p.tap('#start'); await p.tap('#r-list .ev'); ok(await p.isVisible('#d-how'), 'controls card on first race'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('how card still open after Escape:', await p.isVisible('#d-how')); if (!(await p.isVisible('#d-how'))) await p.tap('#r-list .ev');
   await p.tap('#how-go'); await done();
   let s = await save(p), pz = await prize(); ok(s.money === 6000 + pz && s.races === 1, `first pay-out ${pz}, money ${s.money}`);
   // double tap retry / next: one race each
