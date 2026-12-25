@@ -69,15 +69,21 @@ function tail(id: CarId, body: Model['body']): Tail {
   tails.set(id, t = { z0, end: Math.min(lipZ, end - 0.04), at, max }); return t;
 }
 const cuts = new Map<CarId, Map<THREE.BufferGeometry, THREE.BufferGeometry>>();
-/** The 'gloss' parts without the factory wing: whatever stands clear above the body at the tail. */
+/** The 'gloss' parts without the factory wing: whole solids standing clear above the body at the tail. Judged whole, so no part is left in shards and no panel gets a hole. */
 export const noWing = (id: CarId, body: Model['body'], g: THREE.BufferGeometry): THREE.BufferGeometry => {
   if (!OWN_WING.has(id)) return g; let m = cuts.get(id); if (!m) cuts.set(id, m = new Map()); let out = m.get(g); if (out) return out;
   const t = tail(id, body), P = g.getAttribute('position'), I = g.index!.array, keep: number[] = [];
+  // Vertices in one place are one point (flat shading splits them); triangles sharing points are one solid
+  const up: number[] = [], at = new Map<string, number>(), point = Array.from({ length: P.count }, (_, i) => { const k = `${Math.round(P.getX(i) * 2000)},${Math.round(P.getY(i) * 2000)},${Math.round(P.getZ(i) * 2000)}`; let n = at.get(k); if (n === undefined) { at.set(k, n = up.length); up.push(n); } return n; });
+  const root = (n: number): number => { while (up[n] !== n) n = up[n] = up[up[n]]; return n; };
+  for (let i = 0; i < I.length; i += 3) for (const k of [1, 2]) up[root(point[I[i + k]])] = root(point[I[i]]);
+  const solids = new Map<number, THREE.Box3>(), v = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) { const n = root(point[i]); let b = solids.get(n); if (!b) solids.set(n, b = new THREE.Box3()); b.expandByPoint(v.fromBufferAttribute(P, i)); }
   for (let i = 0; i < I.length; i += 3) {
-    let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(I[i + k]) / 3; y += P.getY(I[i + k]) / 3; z += P.getZ(I[i + k]) / 3; }
-    const under = t.at(x, z); if (!(z > t.z0 + 0.35 && y > (under < 0 ? 0.8 : under + 0.022))) keep.push(I[i], I[i + 1], I[i + 2]);
+    const b = solids.get(root(point[I[i]]))!; b.getCenter(v); const under = t.at(v.x, v.z);
+    if (!(b.min.z > t.z0 + 0.35 && b.min.y > 0.8 && v.y > (under < 0 ? 1 : under + 0.07))) keep.push(I[i], I[i + 1], I[i + 2]);
   }
-  out = new THREE.BufferGeometry(); for (const [k, v] of Object.entries(g.attributes)) out.setAttribute(k, v); out.setIndex(keep); out.boundingSphere = g.boundingSphere; m.set(g, out); return out;
+  out = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(g.attributes)) out.setAttribute(k, a); out.setIndex(keep); out.boundingSphere = g.boundingSphere; m.set(g, out); return out;
 };
 
 // ---------- wings. 1 lip in body colour, 2 low wing, 3 tall wing with end plates.
