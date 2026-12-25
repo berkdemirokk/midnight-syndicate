@@ -194,17 +194,20 @@ export class Fx {
   private readonly puffs: Puffs; private readonly glints: Glints; private readonly marks = new Marks(); private readonly jets = new Jets(16); private readonly pools = new Pools(16);
   /** Not drawn into the road mirror: flat on the road or too soft to matter there. */
   readonly noMirror: THREE.Object3D[];
-  /** Share of the full particle rate: lower on the phone. */
-  private readonly rate: number; private readonly streak = new Float32Array(36 * 4); private t = 0;
+  /** Share of the full particle rate: lower on the phone, and lower again when it runs hot. */
+  rate = 1; private readonly full: number;
+  /** From the bonnet the player's own lamps are behind the lens: their glow would hang over the metal as two blobs. */
+  hood = false; private readonly streak = new Float32Array(36 * 4); private t = 0;
   // car space to world for the car being drawn; bound once, so a frame allocates nothing
   private ox = 0; private oz = 0; private sh = 0; private ch = 1;
   private readonly wx = (lx: number, lz: number): number => this.ox + this.ch * lx + this.sh * lz;
   private readonly wz = (lx: number, lz: number): number => this.oz - this.sh * lx + this.ch * lz;
   private readonly fwd = new THREE.Vector3(); private readonly near = [0, 0, 0, 0]; private readonly nearD = [0, 0, 0, 0];
   constructor(phone: boolean) {
-    this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 360 : 560); this.glints = new Glints(360, 200);
+    this.full = this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 360 : 560); this.glints = new Glints(360, 200);
     this.noMirror = [this.puffs.mesh, this.glints.mesh, this.marks.mesh, this.pools.mesh]; this.group.add(this.marks.mesh, this.pools.mesh, this.puffs.mesh, this.glints.mesh, this.jets.mesh);
   }
+  save(share: number): void { this.rate = this.full * share; }
   reset(): void { this.puffs.clear(); this.glints.clear(); this.marks.clear(); this.streak.fill(0); this.t = 0; }
 
   /** calm: reduced motion, so no speed streaks. */
@@ -279,7 +282,7 @@ export class Fx {
     for (let side = -1; side <= 1; side += 2) {
       const lx = side * lamp.x, x = wx(lx, lamp.z), z = wz(lx, lamp.z), dx = cam.position.x - x, dy = cam.position.y - lamp.y, dz = cam.position.z - z, k = 0.2 / Math.hypot(dx, dy, dz);
       if (behind) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core, br ? 0.8 : 0.3 * (0.3 + 0.7 * hr.lamp), br ? 0.03 : 0.006, br ? 0.02 : 0.005, ch * half, 0, -sh * half);
-      else if (hr.lamp) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3 * hr.lamp, 0.34 * hr.lamp, 0.45 * hr.lamp, ch * half, 0, -sh * half);
+      else if (hr.lamp && !(mine && this.hood)) this.glints.put(x + dx * k, lamp.y + dy * k, z + dz * k, core * 1.5, 0.3 * hr.lamp, 0.34 * hr.lamp, 0.45 * hr.lamp, ch * half, 0, -sh * half);
     }
     const glow = (br ? 0.16 : 0.055) * hr.lamp; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
     if (!mine) this.pools.put(wx(0, c.head.z - 4.5), wz(0, c.head.z - 4.5), s.h, 1.9, 5, 0.05 * hr.lamp, 0.056 * hr.lamp, 0.07 * hr.lamp);

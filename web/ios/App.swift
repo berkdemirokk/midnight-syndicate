@@ -56,8 +56,38 @@ final class BundleFiles: NSObject, WKURLSchemeHandler {
     }
 }
 
-final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+/// Haptics for the page. Only these names do anything; everything else is ignored.
+private final class Haptics {
+    private let light = UIImpactFeedbackGenerator(style: .light)
+    private let medium = UIImpactFeedbackGenerator(style: .medium)
+    private let heavy = UIImpactFeedbackGenerator(style: .heavy)
+    private let notice = UINotificationFeedbackGenerator()
+
+    init() { [light, medium, heavy].forEach { $0.prepare() }; notice.prepare() }
+
+    func play(_ name: String, strength: CGFloat) {
+        let k = min(max(strength, 0), 1)
+        switch name {
+        case "tap": fire(light, 0.4)
+        case "shift": fire(light, 0.7)
+        case "drift": fire(light, 1)
+        case "count": fire(medium, k)
+        case "nitro": fire(medium, 1)
+        case "hit": fire(k > 0.6 ? heavy : medium, 0.4 + 0.6 * k)
+        case "win": notice.notificationOccurred(.success); notice.prepare()
+        default: break
+        }
+    }
+
+    private func fire(_ generator: UIImpactFeedbackGenerator, _ intensity: CGFloat) {
+        generator.impactOccurred(intensity: intensity)
+        generator.prepare()
+    }
+}
+
+final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     private var web: WKWebView!
+    private let haptics = Haptics()
     private let home = URL(string: "app://game/index.html")!
 
     override var prefersStatusBarHidden: Bool { true }
@@ -70,6 +100,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         config.setURLSchemeHandler(BundleFiles(), forURLScheme: "app")
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.userContentController.add(self, name: "se")
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -84,6 +115,23 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
     override func viewDidLoad() {
         super.viewDidLoad()
         web.load(URLRequest(url: home))
+        // Both notifications can arrive on any thread: deliver them on the main one.
+        for name in [ProcessInfo.thermalStateDidChangeNotification, Notification.Name.NSProcessInfoPowerStateDidChange] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.sendHeat() }
+        }
+    }
+
+    /// The page asks with "ready" once it can listen; after that it hears every change.
+    private func sendHeat() {
+        let info = ProcessInfo.processInfo
+        web.evaluateJavaScript("window.seHeat && window.seHeat(\(info.thermalState.rawValue), \(info.isLowPowerModeEnabled))")
+    }
+
+    // The controller lives as long as the app, so the content controller holding it strongly is no leak.
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "se", let body = message.body as? [String: Any], let name = body["n"] as? String else { return }
+        if name == "ready" { return sendHeat() }
+        haptics.play(name, strength: CGFloat((body["k"] as? NSNumber)?.doubleValue ?? 1))
     }
 
     /// iOS can end the web process under memory pressure and leave a blank view: start the game again.

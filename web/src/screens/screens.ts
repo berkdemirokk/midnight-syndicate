@@ -6,6 +6,7 @@ import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar,
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
+import { layout } from '../input';
 import { stats, type Stats } from '../garage/stats';
 import { PLACES } from '../race/place';
 import { writeGhost } from '../race/modes';
@@ -257,7 +258,15 @@ export class Screens {
   private options(): void {
     const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); for (const [label, on, pick] of choices) { const b = el('button', label, 'line'); b.ariaPressed = String(on); if (label === 'English') b.lang = 'en'; b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
     const flip = (name: string, on: boolean, f: () => void): HTMLElement => row(name, [[T.on, on, f], [T.off, !on, f]]);
+    const set = <K extends keyof typeof settings>(k: K, v: (typeof settings)[K]): void => { settings[k] = v; keep(); layout(); };
+    const pick = <K extends keyof typeof settings>(name: string, k: K, choices: [string, (typeof settings)[K]][]): HTMLElement => row(name, choices.map(([label, v]) => [label, settings[k] === v, () => set(k, v)]));
     const lang = (l: 'tr' | 'en') => (): void => { settings.lang = l; keep(); location.reload(); };
-    $('#set-rows').replaceChildren(flip(T.sound, settings.sound, () => this.toggleSound()), flip(T.music, settings.music, () => { settings.music = !settings.music; keep(); }), row(T.lang, [['Türkçe', TR, lang('tr')], ['English', !TR, lang('en')]]));
+    $('#set-rows').replaceChildren(flip(T.sound, settings.sound, () => this.toggleSound()), flip(T.music, settings.music, () => { settings.music = !settings.music; keep(); }), row(T.lang, [['Türkçe', TR, lang('tr')], ['English', !TR, lang('en')]]),
+      flip(T.haptics, settings.haptics, () => set('haptics', !settings.haptics)),
+      pick(T.picture, 'picture', [[T.auto, 'auto'], [T.sharp, 'sharp'], [T.saving, 'saving']]),
+      pick(T.fps, 'fps', [['60', 60], ['30', 30]]),
+      pick(T.camera, 'camera', [[T.chase, 'chase'], [T.far, 'far'], [T.bonnet, 'bonnet']]),
+      pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
+      pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]));
   }
 }
