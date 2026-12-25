@@ -112,7 +112,7 @@ export class Drifter {
 const runs = new Map<string, number>();
 /** One car alone, driven by script: its time, or its drift score. This is where every target comes from. */
 export const soloRun = (mode: 'time' | 'drift', place: PlaceId, laps: number, spec: Spec, skill: number): number => {
-  const key = [mode, place, laps, spec.engine, spec.top, spec.grip, spec.brake, skill].join(); let v = runs.get(key);
+  const key = [mode, place, laps, spec.engine, spec.top, spec.grip, spec.brake, spec.wet, skill].join(); let v = runs.get(key);
   if (v === undefined) {
     const r = new Race([spec], 0, [], laps, place, { mode }), me = mode === 'drift' ? new Drifter(r.player, skill) : new Rival(r.player, skill, 3.2);
     while (!r.player.done && r.clock < 600) r.step(1 / 60, me.drive(r.track, r.cars, r.player, r.clock));
