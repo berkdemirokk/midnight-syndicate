@@ -1,5 +1,6 @@
 /** Istanbul at night, made here and placed on the map: the quay, gulls, a ferry, cafés, a street player, a tram, a
  *  scooter and the plane trees. All original synthesis; no prayer call or other religious sound. */
+import { PLACES } from '../race/place';
 import { ROAD, type Track } from '../race/sim';
 import { clamp, hear, ramp, type Body } from './model';
 import { SR, filter, level, noise, peak, random, rms } from './synth';
@@ -91,6 +92,7 @@ const QUAY = -(ROAD / 2 + 5.5), TABLES = ROAD / 2 + 5.5 - 1.55;
 export const CARTS = [[52, -1], [205, -1], [398, -1], [612, -1], [905, 1], [1305, -1], [1590, 1], [1925, 1]].map(([s, side]) => [s, side * (ROAD / 2 + 2.9)]);
 // Cafe tables stand before two fronts in five: everywhere in the shop street, on the land side along the coast.
 const CAFES = [...[120, 300, 480, 660].map(s => [s, TABLES]), ...Array.from({ length: 23 }, (_, i) => [800 + i * 62, (i % 2 ? -1 : 1) * TABLES])];
+const INLAND_CAFES = Array.from({ length: 34 }, (_, i) => [60 + i * 62, (i % 2 ? -1 : 1) * TABLES]);
 const TREES = [...Array.from({ length: 14 }, (_, i) => [40 + i * 52, -(ROAD / 2 + 1.25)]), ...[1190, 1480, 1750, 2010].map(s => [s, ROAD / 2 + 1.25])];
 const PLAYER = [1096, -12];
 /** The two ferries: where they ply about, their heading and how far they go (race/world/landmarks.ts). */
@@ -101,8 +103,8 @@ export const ferryAt = (i: number, time: number): { x: number; z: number } => {
 
 /** What the listener is standing in. */
 export interface Place { left: number; right: number; sea: number; } // 0..1: a facade on each side, open water
-export const placeAt = (s: number, length: number): Place => {
-  const inland = ramp(s, SEA_TO - 20, SEA_TO + 40) * (1 - ramp(s, length - 70, length - 20));
+export const placeAt = (s: number, length: number, sea = SEA_TO): Place => {
+  const inland = !sea ? 1 : ramp(s, sea - 20, sea + 40) * (1 - ramp(s, length - 70, length - 20));
   return { left: inland, right: 1, sea: 1 - inland };
 };
 
@@ -122,7 +124,7 @@ export class City {
   /** me: the car the camera follows; s: metres round the lap; time: race clock, which moves the tram and the scooter. */
   update(t: Track, me: Body, s: number, time: number): void {
     const now = this.V.c.currentTime; this.clock += clamp(now - this.last, 0, 0.1); this.last = now;
-    const here = placeAt(s, t.length), under = 1 - 0.5 * clamp(me.speed / 74); // speed drowns the town
+    const { sea, tram } = PLACES[t.place], here = placeAt(s, t.length, sea), under = 1 - 0.5 * clamp(me.speed / 74); // speed drowns the town
     /** Gain and pan of a thing at (s, d) that carries `reach` metres. */
     const at = (from: number, d: number, reach: number, speed = 0, h = 0): [number, number, number] => {
       const p = t.at(from, d), e = hear(me, { x: p.x, z: p.z, h, speed }), g = (reach / (reach + e.dist)) ** 1.6 * (1 - ramp(e.dist, reach * 5, reach * 7)) * under;
@@ -134,21 +136,21 @@ export class City {
     const [wg, wp] = at(s, QUAY, 16); put('quay', this.water, 0.55 * wg * here.sea, wp);
     put('street', this.bed, 0.2 * here.left * under);
     const cart = nearest(CARTS), [kg, kp] = at(cart[0], cart[1], 11); put('cart', this.bufs.cart, 0.9 * kg, kp);
-    const cafe = nearest(CAFES), [cg, cp] = at(cafe[0], cafe[1], 14); put('cafe', this.bufs.cafe, 0.8 * cg, cp);
+    const cafe = nearest(sea ? CAFES : INLAND_CAFES), [cg, cp] = at(cafe[0], cafe[1], 14); put('cafe', this.bufs.cafe, 0.8 * cg, cp);
     const tree = nearest(TREES), [lg, lp] = at(tree[0], tree[1], 12); put('leaves', this.bufs.leaves, 0.6 * lg, lp);
-    const [mg, mp] = at(PLAYER[0], PLAYER[1], 18); put('player', this.bufs.player, 0.75 * mg, mp);
+    const [mg, mp] = at(PLAYER[0], PLAYER[1], 18); put('player', this.bufs.player, sea ? 0.75 * mg : 0, mp);
     // A tram runs up and down behind the shop fronts; a scooter potters along the far pavement.
-    const tramS = 900 + Math.abs(((time * 8 + 500) % 1200) - 600), [tg, tp, td] = at(tramS, 40, 34); put('tram', this.bufs.tram, 0.7 * tg, tp, td);
+    const rails = !!(sea || tram), tramS = (tram ? 60 : 900) + Math.abs(((time * 8 + 500) % 1200) - 600), [tg, tp, td] = at(tramS, 40, 34); put('tram', this.bufs.tram, rails ? 0.7 * tg : 0, tp, td);
     // Unseen, a block back from the front, so no sound is missing its picture.
     const scootS = (s + 140 - ((time * 9 + 40) % 320) + t.length) % t.length, q = t.at(scootS, 30), [sg, sp, sd] = at(scootS, 30, 22, 9, q.h + Math.PI);
-    put('scooter', this.bufs.scooter, scootS > SEA_TO ? 0.6 * sg : 0, sp, sd);
-    if (now > this.nextBell) { this.nextBell = now + 9 + Math.random() * 7; const [g, p] = at(tramS, 40, 44); this.V.shot(this.bufs.bell, this.to, 0.3 * g, 1, p); }
+    put('scooter', this.bufs.scooter, scootS > sea ? 0.6 * sg : 0, sp, sd);
+    if (rails && now > this.nextBell) { this.nextBell = now + 9 + Math.random() * 7; const [g, p] = at(tramS, 40, 44); this.V.shot(this.bufs.bell, this.to, 0.3 * g, 1, p); }
     // Gulls circle over the quay between 60 and 684 m; the odd cry carries inland.
-    if (now > this.nextGull) {
+    if (sea && now > this.nextGull) {
       this.nextGull = now + 2.5 + Math.random() * 4; this.side = -this.side; const [g, p] = at(60 + 48 * clamp(Math.round((s - 60) / 48 + this.side * 2), 0, 13), -50, 70);
       this.V.shot(this.bufs[Math.random() < 0.5 ? 'gull1' : 'gull2'], this.to, Math.max(0.5 * g, 0.07 * under), 0.85 + Math.random() * 0.3, p || this.side * 0.6);
     }
     // One of the ferries out on the strait sounds its horn now and then, from where it is.
-    if (now > this.nextHorn) { this.nextHorn = now + 24 + Math.random() * 18; const f = ferryAt(Math.random() < 0.5 ? 0 : 1, this.clock), e = hear(me, { ...f, h: 0, speed: 0 }); this.V.shot(this.bufs.horn, this.to, (0.25 + 0.3 * here.sea) * (300 / (300 + e.dist * 0.5)), 1, e.pan * 0.8); }
+    if (sea && now > this.nextHorn) { this.nextHorn = now + 24 + Math.random() * 18; const f = ferryAt(Math.random() < 0.5 ? 0 : 1, this.clock), e = hear(me, { ...f, h: 0, speed: 0 }); this.V.shot(this.bufs.horn, this.to, (0.25 + 0.3 * here.sea) * (300 / (300 + e.dist * 0.5)), 1, e.pan * 0.8); }
   }
 }

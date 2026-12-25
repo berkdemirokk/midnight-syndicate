@@ -57,6 +57,7 @@ test('city loops are seamless, its events start and end in silence', () => {
 test('the echo follows the place: one wall on the coast, two in the shop street, sooner when near a wall', () => {
   const coast = placeAt(300, 2274), street = placeAt(1400, 2274);
   assert.deepEqual([coast.left, coast.right, coast.sea], [0, 1, 1]); assert.deepEqual([street.left, street.right, street.sea], [1, 1, 0]); assert.ok(placeAt(SEA_TO + 10, 2274).left > 0 && placeAt(SEA_TO + 10, 2274).left < 1);
+  const inland = placeAt(10, 2274, 0); assert.deepEqual([inland.left, inland.sea], [1, 0]);
   assert.ok(reflectionDelay(7) < reflectionDelay(13) && reflectionDelay(13) < reflectionDelay(19));
   for (const x of streetImpulse(48000)) { assert.ok(Math.abs(x.reduce((e, v) => e + v * v, 0) - 1) < 1e-3); const late = x.subarray(48000).reduce((e, v) => e + v * v, 0); assert.ok(late < 0.01, `tail ${late}`); }
 });

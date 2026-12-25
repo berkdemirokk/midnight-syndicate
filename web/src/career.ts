@@ -39,9 +39,14 @@ const NAMES: Text[][] = [
   [{ tr: 'Kırmızı Halat', en: 'Red Cable' }, { tr: 'Lodos', en: 'South Wind' }, { tr: 'İki Yaka', en: 'Two Shores' }, { tr: 'Gece Vardiyası', en: 'Night Shift' }, { tr: 'Köprünün Sahibi', en: 'Owner of the Bridge' }],
   [{ tr: 'Son Vapur', en: 'Last Ferry' }, { tr: 'Yakamoz', en: 'Sea Sparkle' }, { tr: 'Yedi Tepe', en: 'Seven Hills' }, { tr: 'Şafak', en: 'Dawn' }, { tr: 'Boğazın Efsanesi', en: 'Legend of the Strait' }],
 ];
+/** Where each chapter's five races are run. */
+const WHERE: PlaceId[][] = [
+  ['coast', 'coast', 'coast', 'coast', 'coast'], ['beyoglu', 'beyoglu', 'coast', 'beyoglu', 'beyoglu'],
+  ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
+];
 export const EVENTS: RaceEvent[] = NAMES.flatMap((row, c) => row.map((name, i) => {
   const n = c * 5 + i, boss = i === 4, best = 0.885 + n * 0.0038 + (boss ? 0.006 : 0), win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
-  return { id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, place: 'coast', time: 'night', skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0098,
+  return { id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: boss ? 3 : 2, place: WHERE[c][i], time: 'night', skills: [best, best - 0.025, best - 0.05], power: 1 + n * 0.0098,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: Math.max(0, Math.round((n - 1) * 1.6)), clean: 2 } satisfies RaceEvent;
 }));
 /** Rival cars differ in character but are brought to the strength of the event, so the driver decides. */

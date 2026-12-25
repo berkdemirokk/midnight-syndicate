@@ -5,10 +5,10 @@ import { q, tier } from '../ctx';
 import type { Track } from './sim';
 import { dressAtlas } from './world/atlas';
 import { dress, type Glow, type Pair } from './world/dress';
-import { Fronts, frontMaterial, plan, shell } from './world/houses';
-import { Bag, Layout, SEA_TO, canvas } from './world/kit';
+import { Fronts, frontMaterial, plan, shell, signs } from './world/houses';
+import { Bag, Layout, canvas } from './world/kit';
 import { Life, type Spot, type Wisp } from './world/life';
-import { FERRY, landmarks } from './world/landmarks';
+import { FERRY, landmarks, lots } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
 import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/shader';
 import { bakeShadow, hr } from './world/hour';
@@ -16,9 +16,9 @@ import type { Time } from './place';
 import { farShore, sky } from './world/sky';
 import { traffic, type Parked } from './world/traffic';
 
-export { SEA_TO, type Reflect };
+export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
-const D = tier === 'phone' ? { near: 30, far: 330, front: 620, mirrorFar: 80, mirrorFront: 380, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, chunk: 60 };
+const D = tier === 'phone' ? { near: 25, far: 280, front: 620, mirrorFar: 66, mirrorFront: 380, plain: 130, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */
 interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; }
 const ALWAYS: [number, number] = [-1e9, 1e9], NEVER: [number, number] = [0, 0];
@@ -41,27 +41,32 @@ export class World {
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
     const free = (o: THREE.Mesh, mirror: boolean): void => { this.group.add(o); if (!mirror) this.wet.push(o); };
-    free(sky(), true); for (const h of farShore()) free(h, true); for (const m of ground(lay, this.reflect)) free(m, false);
+    free(sky(), true); if (lay.sea) for (const h of farShore()) free(h, true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false);
     free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
-    const mat = dressMaterial(dressAtlas()), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
+    const atlas = dressAtlas(); signs((atlas.image as HTMLCanvasElement).getContext('2d')!);
+    const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
     const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); fronts[c].house(h); shell(body[c], h); }
     const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
     const leaves: number[] = []; for (const { near: b } of pairs) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
-    // Parked cars arrive later, so their shade is laid here from where they will stand
+    // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
     const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });
-    bakeShadow([...houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: 3.5, deep: 10.8, high: Fronts.height(h) + 1.1 })), ...parked], leaves);
+    const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
+    const inland = lots(lay, this.lights, spots, shade);
+    bakeShadow([...shade, ...parked], leaves);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
-    this.ready = Promise.all([landmarks(lay, this.lights), traffic()]).then(([l, park]) => {
+    this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
+      for (const b of inland) this.put(b.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
       for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
       pairs.forEach((p, i) => {
-        if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFar]); }
+        if (used.has(i)) { this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.plain], [-1e9, D.mirrorFar]); this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); }
         this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
       });
-      this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
-      for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(0.9).mesh(mat), [160, 1e9], ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
-      this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, 1e9], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), NEVER, ALWAYS); this.points();
+      if (!l) return this.points();
+      this.put(l.bridge.mesh(mat), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
+      for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
+      this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, D.plain * 2], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), [D.plain * 2, 1e9], NEVER); this.put(l.mosque.thin(1.7).mesh(mat), NEVER, ALWAYS); this.points();
     });
   }
   private put(o: THREE.Mesh, main: [number, number], mirror: [number, number]): Item { this.group.add(o); const i: Item = { o, r: o.geometry.boundingSphere!.radius, main, mirror }; this.items.push(i); return i; }

@@ -5,6 +5,7 @@ import { ROAD } from './race/sim';
 import { FLEET, type CarId } from './car/fleet';
 import { bandPos, bandsAt, clamp, hear, ramp, rpmFor } from './audio/model';
 import { BANDS, ENGINES, HITS, engineLoop, hitSound, noiseLoop, type Engine, type Hit, type Noise } from './audio/synth';
+import { PLACES } from './race/place';
 import { CITY, City, citySound, placeAt } from './audio/city';
 import { Space } from './audio/space';
 import { Voices, toBuffer, type Loop } from './audio/voices';
@@ -183,7 +184,7 @@ export class Sound {
     if (me.boosting !== this.boost) { this.boost = me.boosting; V.shot(this.hits[me.boosting ? 'surge' : 'release'], this.bus.fx, me.boosting ? 0.6 : 0.4); }
     set('nitro', me.boosting ? 0.28 : 0, 0.9 + rs * 0.3);
     // The town: what stands around the car, and what its walls throw back.
-    this.city!.update(R.track, me, me.s, R.clock); this.space!.update(placeAt(me.s, R.track.length), me.d); set('room', 0);
+    this.city!.update(R.track, me, me.s, R.clock); this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d); set('room', 0);
     this.passing(V, me.s, me.d, v);
 
     // Room for what matters: music gives way to the engine, everything to the countdown and a crash.
@@ -194,7 +195,7 @@ export class Sound {
   /** Lamp posts every 26 m on each side (and shop fronts past the waterfront) rush by. */
   private passing(V: Voices, s: number, d: number, v: number): void {
     [[6, 26, -1, 1.25], [19, 26, 1, 1.25], [0, 43, 1, 0.6], [21, 43, -1, 0.6]].forEach(([from, every, side, rate], i) => {
-      const n = Math.floor((s - from) / every), was = this.posts[i]; this.posts[i] = n; if (was === undefined || n === was || v < 28 || (every > 26 && placeAt(s, this.seen!.track.length).left < 0.5)) return;
+      const n = Math.floor((s - from) / every), was = this.posts[i]; this.posts[i] = n; if (was === undefined || n === was || v < 28 || (every > 26 && placeAt(s, this.seen!.track.length, PLACES[this.seen!.track.place].sea).left < 0.5)) return;
       const gap = Math.abs(side * (ROAD / 2 + 1.1) - d); V.shot(this.hits.whoosh, this.bus.air, 0.42 * ramp(v, 28, 80) * clamp(7 / (gap + 3)), rate * (0.7 + v / 130), side * 0.85);
     });
   }
