@@ -25,7 +25,7 @@ const puffTex = (): THREE.CanvasTexture => canvas(128, 128, c => {
   const n = (x: number, y: number): number => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; };
   for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
     const f = n(x / 22, y / 22) * 0.55 + n(x / 10 + 5, y / 10) * 0.3 + n(x / 4.5, y / 4.5 + 9) * 0.15, d = Math.hypot(x - 63.5, y - 63.5) / 63.5;
-    const a = Math.max(0, Math.min(1, (1 - d - (1 - f) * 0.45) * 2.2)), k = (y * 128 + x) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = Math.min(255, f * 300); img.data[k + 3] = a * 255;
+    const a = Math.max(0, Math.min(1, (1 - d - (1 - f) * 0.45) * 1.5)) ** 1.5, k = (y * 128 + x) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = Math.min(255, f * 300); img.data[k + 3] = a * 255;
   }
   c.putImageData(img, 0, 0);
 });
@@ -52,7 +52,7 @@ class Puffs {
           vec3 N=normalize(off+toCam/dist*s*.8);
           ${hr.sun ? `vec3 lit=mix(${vec(hr.ground)},${vec(hr.sky)},N.y*.5+.5)+${vec(hr.col)}*max(dot(N,${vec(hr.dir)})*.5+.5,0.)*.22;` : `vec3 lit=mix(vec3(.10,.10,.14),vec3(.22,.25,.38),N.y*.5+.5);
           for(int i=0;i<4;i++){ vec3 L=uL[i]-wp; float d2=dot(L,L); lit+=vec3(1.,.60,.28)*(max(dot(N,L*inversesqrt(d2))*.6+.4,0.)*34./(22.+d2)); }`}
-          vLit=lit*aCol.y; for(int i=0;i<4;i++){ vec3 L=uR[i].xyz-wp; vLit+=vec3(1.,.04,.02)*(uR[i].w/(.6+dot(L,L))); } vA=aCol.x*smoothstep(1.8,5.5,dist); vY=wp.y; vUv=o*.5+.5; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
+          vLit=lit*aCol.y; for(int i=0;i<4;i++){ vec3 L=uR[i].xyz-wp; vLit+=vec3(1.,.04,.02)*(uR[i].w/(.6+dot(L,L))); } vA=aCol.x*smoothstep(2.5,8.,dist); vY=wp.y; vUv=o*.5+.5; gl_Position=projectionMatrix*viewMatrix*vec4(wp,1.); }`,
       fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying vec3 vLit; varying float vA,vY;
         void main(){ vec4 t=texture2D(map,vUv); float a=t.a*vA*smoothstep(0.,.4,vY); if(a<.008) discard; gl_FragColor=vec4(vLit*(.55+.7*t.r),a); }`,
     });
@@ -233,7 +233,7 @@ export class Fx {
     this.ox = s.x; this.oz = s.z; this.sh = sh; this.ch = ch;
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide, spray and a pressed-out track on the wet road when they roll fast
-    const slip = s.slip, smoking = slip > 0.16, wet = v > (hr.rain ? 6 : 16);
+    const slip = s.slip, smoking = slip > 0.16 && v > 3, wet = v > (hr.rain ? 6 : 16);
     c.em = smoking ? c.em + dt * (16 + 40 * slip) * this.rate : 0; c.spray = wet && live ? c.spray + dt * (hr.rain ? Math.min(1, v / 30) * (mine ? 34 : 44) : Math.min(1, (v - 16) / 40) * (mine ? 16 : 30) * hr.wet) * this.rate : 0;
     // a launch spins the wheels in place: a thinner, tighter cloud than a slide, so the car stays readable
     const launch = v < 14 ? 0.55 : 1;
@@ -246,8 +246,8 @@ export class Fx {
         if (run > step && run < 6) this.marks.add(k as 0 | 1, lx, lz, x, z, k ? 0.34 : 0.31, k ? Math.min(1, v / 50) : Math.min(1, slip * 1.4));
         if (!(run <= step)) { c.wheel[o] = x; c.wheel[o + 1] = z; } // also picks up a fresh start
       }
-      for (let e = Math.floor(c.em); e > 0; e--) P.add(x + (rnd() - 0.5) * 0.3, 0.22 + rnd() * 0.15, z + (rnd() - 0.5) * 0.3, s.vx * 0.22 + (rnd() - 0.5) * 2.2, 0.35 + rnd() * 1.1, s.vz * 0.22 + (rnd() - 0.5) * 2.2, 1.6 + rnd() * 1.2, 0.42 * launch, (1.7 + rnd() * slip) * launch, (0.3 + 0.48 * slip) * launch, 0.82, 2.2);
-      for (let e = Math.floor(c.spray); e > 0; e--) P.add(x - sh * -0.45 + (rnd() - 0.5) * 0.35, 0.16 + rnd() * 0.22, z - ch * -0.45 + (rnd() - 0.5) * 0.35, s.vx * 0.62 + (rnd() - 0.5) * 3, 0.5 + rnd() * 1.7, s.vz * 0.62 + (rnd() - 0.5) * 3, (hr.rain ? 0.6 : 0.35) + rnd() * 0.45, hr.rain ? 0.3 : 0.18, (hr.rain ? 1.3 : 0.75) + rnd() * 0.6, (hr.rain ? (mine ? 0.09 : 0.17) * Math.min(1, v / 35) : (mine ? 0.085 : 0.16) * Math.min(1, (v - 12) / 30)), hr.rain ? 1.7 : 1.15, hr.rain ? 4.5 : 3.2);
+      for (let e = Math.floor(c.em); e > 0; e--) P.add(x + (rnd() - 0.5) * 0.3, 0.22 + rnd() * 0.15, z + (rnd() - 0.5) * 0.3, s.vx * 0.22 + (rnd() - 0.5) * 2.2, 0.35 + rnd() * 1.1, s.vz * 0.22 + (rnd() - 0.5) * 2.2, 1.6 + rnd() * 1.2, 0.42 * launch, (1.7 + rnd() * slip) * launch, (0.22 + 0.3 * slip) * launch, 0.6, 2.2);
+      for (let e = Math.floor(c.spray); e > 0; e--) P.add(x - sh * -0.45 + (rnd() - 0.5) * 0.35, 0.16 + rnd() * 0.22, z - ch * -0.45 + (rnd() - 0.5) * 0.35, s.vx * 0.62 + (rnd() - 0.5) * 3, 0.5 + rnd() * 1.7, s.vz * 0.62 + (rnd() - 0.5) * 3, (hr.rain ? 0.6 : 0.35) + rnd() * 0.45, hr.rain ? 0.3 : 0.18, (hr.rain ? 1.3 : 0.75) + rnd() * 0.6, (hr.rain ? (mine ? 0.07 : 0.12) * Math.min(1, v / 35) : (mine ? 0.085 : 0.16) * Math.min(1, (v - 12) / 30)), hr.rain ? 0.85 : 1.15, hr.rain ? 4.5 : 3.2);
     }
     c.em %= 1; c.spray %= 1;
     // Grid: a stab of throttle coughs a puff from the pipes
