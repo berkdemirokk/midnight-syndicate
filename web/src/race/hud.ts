@@ -93,7 +93,7 @@ const chase = (race: Race, c: CarSim): void => {
   put('#ctime', fmt(Math.max(0, CHASE_TIME - race.clock)).slice(0, -3)); el('#bust').style.setProperty('--k', p.meter.toFixed(3)); flag('#chase', 'hot', p.meter > 0.65);
   if (on && !S.warned) { S.warned = true; call(T.police, '', 3); }
   if (p.blocks !== S.blocks) { S.blocks = p.blocks; call(T.block, p.gap > 0 ? T.right : T.left, 4); }
-  if (race.phase === 'finish' && !S.ended) { S.ended = true; S.call = 0; call(p.meter >= 1 ? T.busted : T.escaped, '', 5); }
+  if (race.phase === 'finish' && !S.ended) { S.ended = true; S.call = 0; call(p.peak >= 1 ? T.busted : T.escaped, '', 5); }
   // the nearest one, and whether it is behind the camera's sight
   const fx = -Math.sin(c.h), fz = -Math.cos(c.h); let near = 1e9, behind = 1e9;
   for (const o of p.cars) { const dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz); near = Math.min(near, d); if (dx * fx + dz * fz < -3) behind = Math.min(behind, d); }
