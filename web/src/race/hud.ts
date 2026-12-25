@@ -5,10 +5,24 @@ import { release } from '../input';
 import type { Sound } from '../audio';
 import { ghostAt, ghostTime } from './modes';
 import { CHASE_TIME } from './police';
+import { Teacher, type Lesson } from './teach';
+import { settings } from '../screens/settings';
 import type { CarSim, Race } from './sim';
 const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', out: (w: string) => `${w} elendi`, youOut: 'Elendin', lastOne: 'Sondasın: bu turda elenirsin', target: 'Hedef', score: 'Puan', ghost: 'Hayalet', missed: 'Hedef kaçtı', skill: { launch: 'Kusursuz çıkış', perfect: 'Tam zamanında nitro', near: 'Kıl payı', sling: 'Rüzgârdan fırladın', wreck: 'Devirdin' }, police: 'Polis peşinde', bust: 'Yakalanma', copName: 'POLİS', busted: 'YAKALANDIN', escaped: 'KAÇTIN!', block: 'Barikat!', right: 'Sağdan geç ▶', left: '◀ Soldan geç', up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur' }
   : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake; $('#bustname').textContent = T.bust;
+const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
+  steer: ['Yön ver: ◀ ▶', 'Steer: ◀ ▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: dönerken freni basılı tut', 'Drift: keep the brake down in the turn', '#brake'],
+  nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk sarı izdeyken yeniden bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
+};
+let teacher: Teacher, told: Lesson | undefined;
+/** One prompt at a time, with the button it means lit up. */
+const teach = (race: Race, dt: number): void => {
+  const l = settings.hints ? teacher.step(race, dt) : undefined; if (l === told) return; told = l;
+  for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach');
+  flag('#hint', 'show', !!l); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? (TR ? 'Telefonu eğerek yön ver' : 'Tilt the phone to steer') : TR ? tr : en);
+  if (pads) for (const e of document.querySelectorAll(pads)) e.classList.add('teach');
+};
 /** What each boss says on the grid, after beating you and after losing to you. */
 const LINES: Record<string, [string, string, string]> = TR ? {
   Samyeli: ['Sahil yolu benim. Farlarımı izle de kaybolma.', 'Hızlıydın ama yetmedi. Sahil hâlâ bende.', 'İyi sürdün. Sahil artık senin.'],
@@ -36,7 +50,7 @@ const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0,
 const num = (v: number): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB');
 let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
-export const resetHud = (): void => { S = fresh(); for (const id of ['#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
+export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
 /** One banner at a time; a weightier one is not talked over. */
 const call = (title: string, sub: string, rank: number): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); play(e, 'show'); };
 
@@ -148,7 +162,9 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); play(e, 'pop'); sound.shot('countdown_beep', 0.7); }
   if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
   if (S.call > 0) S.call -= dt;
-  laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race);
+  laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
+  // wind at the edges of the picture: none in town traffic, plain at 250, more on nitro
+  const rush = race.phase === 'race' ? Math.round(Math.min(1, Math.max(0, (c.speed - 30) / 36) * 0.7 + (c.boosting ? 0.3 : 0)) * 20) / 20 : 0; el('#rush').style.opacity = String(rush);
   const solo = race.cars.length === 1; flag('#race', 'solo', solo); flag('#race', 'chase', !!race.police); if (!solo) { const of = `/${race.live.length}`, pos = el('#pos'); if (pos.dataset.of !== of) pos.dataset.of = of; }
   const draft = race.phase === 'race' && c.draft >= 0.5 && c.speed > 25; flag('#draft', 'show', draft);
   // Wrong way: travelling, or pointing, against the road for a moment

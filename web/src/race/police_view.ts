@@ -119,7 +119,7 @@ export class PoliceView {
     for (const mesh of this.meshes) { mesh.count = all.length; mesh.instanceMatrix.needsUpdate = true; }
     this.lamp.color.setRGB(r + 0.02, 0.05, b + 0.02); this.lamp.intensity = near < 60 ? 40 : 0;
     // their colour washing over you and the road you are on, once they are close
-    const on = Math.max(0, 1 - near / 30) * 0.3; if (on > 0) { this.glow.put(me.x, 0.07, me.z, 9, 9, r * on, (r + b) * on * 0.06, b * on); this.glow.put(me.x, 0.9, me.z, 3.4, 1.6, r * on * 0.45, 0, b * on * 0.45, cam.quaternion); }
+    const wash = Math.max(0, 1 - near / 30) * 0.3; if (wash > 0) { this.glow.put(me.x, 0.07, me.z, 9, 9, r * wash, (r + b) * wash * 0.06, b * wash); this.glow.put(me.x, 0.9, me.z, 3.4, 1.6, r * wash * 0.45, 0, b * wash * 0.45, cam.quaternion); }
     this.glow.done();
   }
   dispose(): void {
