@@ -72,6 +72,8 @@ export class CarSim {
   sling = 0; out = 0; gone = false;
   /** seconds left spinning after a knock from the player, which way, and how long before it can happen again; seconds since traffic cost speed */
   spin = 0; spinDir = 1; spun = 0; bumped = 0;
+  /** seconds since a hand was last on the wheel, brake or nitro: the gas is automatic and the road steers a little, so a car left alone still goes */
+  untouched = 0;
   private turn = 0; private pedal = 0; private sliding = 0; private full = 0; private stab = 0; private off = 0; private counter = 0; private self = 0; private recover = 0; /** spin knocked into the car by contact, rad/s */ kick = 0;
   /** a roadblock ahead: where it stands and which way round, for scripted drivers */
   detour?: { s: number; d: number };
@@ -86,6 +88,7 @@ export class CarSim {
   private locate(t: Track): Near { const n = t.near(this.x, this.z, this.idx, this.found); this.idx = n.i; this.s = n.s; this.d = n.d; return n; }
 
   step(dt: number, t: Track, inp: Input): void {
+    this.untouched = inp.steer || inp.brake || inp.nitro ? 0 : this.untouched + dt;
     this.spun = Math.max(0, this.spun - dt); this.bumped = Math.max(0, this.bumped - dt);
     if (this.spin > 0) return this.spinOut(dt, t);
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
