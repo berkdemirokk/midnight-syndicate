@@ -41,6 +41,6 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
     for (let k = -20; k <= 20; k += 8) glow.push({ p: new THREE.Vector3(0, 9.6, k).applyMatrix4(spin(x, -1.7, z, r)), c: [1.4, 1, 0.6], size: 1.6, mv: [way.x, 0, way.z, -FERRY] }); return { b, at: new THREE.Vector3(), way }; });
   // Opposite bank: a promenade of lamps at the waterline and house lights climbing the hill; their streaks carry the dark water
   const r = seeded(63); for (let i = 0; i < 420; i++) { const low = i < 130, a = low ? (i / 130) * Math.PI * 1.25 + 2.55 : r() * Math.PI * 1.25 + 2.55, d = 1380, w = r(); glow.push({ p: new THREE.Vector3(Math.sin(a) * d, low ? 3 + r() * 3 : 6 + r() ** 1.6 * 85, Math.cos(a) * d), c: w < 0.75 ? [2.2, 1.25, 0.55] : w < 0.92 ? [1.9, 1.7, 1.4] : [0.8, 1.3, 2.2], size: low ? 7 + r() * 4 : 2.5 + r() * 3.5 }); }
-  const shore = new Bag(lay); [622, 645, 667, 690, 714, 738].forEach((s, i) => yali(shore, s, -(H + WALK + 8.5 + (i % 3) * 1.1), i, glow)); buoy(shore, -62, 120, false, glow); buoy(shore, -88, -60, true, glow); buoy(shore, -150, -190, false, glow);
+  const shore = new Bag(lay); [622, 645, 667, 690, 714, 738].forEach((s, i) => yali(shore, s, -(H + WALK + 8.5 + (i % 3) * 1.1), i, glow)); buoy(bridge, -62, 120, false, glow); buoy(bridge, -88, -60, true, glow); buoy(bridge, -150, -190, false, glow); // far apart: inside shore they would keep the houses in full detail from everywhere
   return { bridge, mosque, shore, ferries };
 };

@@ -24,7 +24,7 @@ const thin = (m: THREE.Mesh, cell: number): Part => {
 
 const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex), TAXI = hex(0xd89c10);
 /** Cell size in metres for near and far copies. */
-const CELLS = [0.2, 0.42] as const;
+const CELLS = [0.24, 0.55] as const;
 interface Model { lod: Part[][]; wheels: THREE.Vector3[]; }
 
 export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => void> => {
