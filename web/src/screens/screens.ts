@@ -2,7 +2,7 @@
 import './screens.css';
 import type { Sound } from '../audio';
 import { FLEET, READY, type CarId } from '../car/fleet';
-import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, isOpen, isSolo, loadSave, lockReason, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, isOpen, isSolo, loadSave, lockReason, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
@@ -41,7 +41,7 @@ export class Screens {
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
-    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#s-races h2': T.races, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
+    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs();
     $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
@@ -51,6 +51,7 @@ export class Screens {
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
     $('#unlock').onclick = () => this.closeUnlock();
     this.menu = new Menu(this, garage); $('#r-chapters').className = 'seg';
+    const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; $('#s-races h2').replaceWith(seasons);
     this.applySound(); this.open('menu');
   }
 
@@ -219,13 +220,15 @@ export class Screens {
   private races(): void {
     const s = this.save, next = this.nextEvent();
     $('#r-power').innerHTML = `${T.yours} <b>${rating(spec(s))}</b>`;
-    $('#r-chapters').replaceChildren(...CHAPTERS.map((c, i) => { const b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
+    const season = this.chapter < 4 ? 0 : 1;
+    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/60</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === (next.chapter < 4 ? 0 : 1) ? next.chapter : i * 4; this.races(); }; return b; }));
+    $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
     $('#r-list').replaceChildren(this.today(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
-      const info = why || `${this.rule(e)}<br>${this.goals(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
-      return this.row(e, String(e.chapter * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
+      const info = why || `${this.rule(e)}<br>${this.goals(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      return this.row(e, String((e.chapter % 4) * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
   }

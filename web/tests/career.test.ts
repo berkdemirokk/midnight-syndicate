@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, MAX_LEVEL, PARTS, PRICE, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, type Save } from '../src/career';
+import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, type Save } from '../src/career';
 import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 
@@ -21,14 +21,18 @@ test('tuning is what makes the late races winnable', () => {
   const s = newSave(); s.money = 1e9; assert.equal(buyCar(s, 'furore'), null); for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) assert.equal(buyPart(s, p), null);
   assert.ok(wins(s, 19, 0.96) >= 3); assert.equal(buyPart(s, 'engine'), 'full');
 });
-test('playing through once pays for a car and its tuning, without repeats', () => {
-  const s = newSave(); let bought = 0, stuck = 0;
-  for (const e of EVENTS) {
-    if (!isOpen(s, e)) stuck++; settle(s, e, 1, 90, 1);
-    for (const c of ['kagero', 'falke'] as CarId[]) if (!s.cars[c] && buyCar(s, c) === null) bought++;
-    for (const p of PARTS) buyPart(s, p);
-  }
-  assert.equal(stuck, 0); assert.ok(bought >= 1, `cars bought ${bought}`); assert.ok(rating(spec(s)) > rating(FLEET.kagero.spec)); assert.ok(s.money < PRICE.vantaro);
+test('one pass of both seasons pays for three cars, fully tuned, and not for the whole lot', () => {
+  const s = newSave(); let stuck = 0;
+  for (const e of EVENTS) { if (!isOpen(s, e)) stuck++; settle(s, e, 1, 90, 1); }
+  assert.equal(stuck, 0); const full = (c: CarId): void => { for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) assert.equal(buyPart(s, p, c), null, `${c} ${p} ${i}`); };
+  full('funke'); for (const c of ['falke', 'furore'] as CarId[]) { assert.equal(buyCar(s, c), null, c); full(c); }
+  assert.ok(s.money < 1_600_000, `left ${s.money}`);
+});
+test('the night league opens with the finale, counts its own stars, and a class limit holds everyone', () => {
+  const s = newSave(), league = EVENTS.slice(20); assert.equal(league.length, 20); assert.ok(league.every(e => e.time === 'night'));
+  for (const e of EVENTS.slice(0, 19)) settle(s, e, 1, 90, 0); assert.equal(isOpen(s, league[0]), false); settle(s, EVENTS[19], 1, 90, 0); assert.ok(isOpen(s, league[0]));
+  assert.equal(starCount(s, 1), 0); assert.equal(lockReason(s, league[3])!.stars, 3);
+  const e = league.find(x => x.cap)!; for (const car of eventSpecs(e, FLEET.vantaro.spec, RIVALS)) assert.ok(rating(car) <= e.cap! + 1, `${rating(car)}`);
 });
 test('second places alone never lock the career', () => {
   const s = newSave(); let open = 0; for (const e of EVENTS) if (isOpen(s, e)) { open++; settle(s, e, 2, 99, 5); }
