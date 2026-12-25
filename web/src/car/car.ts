@@ -31,12 +31,14 @@ const drawPlate = (c: CanvasRenderingContext2D, text: string): void => {
 const plateTex = (text: string): THREE.CanvasTexture => canvasTex(512, 112, c => drawPlate(c, text));
 const PLATE: Record<CarId, string> = { kagero: '34 KGR 01', aurelion: '34 AUR 07', lumessa: '34 LMS 12', falke: '34 FLK 66', furore: '34 FRR 08', vantaro: '34 VNT 63', funke: '34 FNK 30', halcyon: '34 HLC 21', kante: '34 KNT 44' };
 const plates = new Map<CarId, THREE.Material>();
-const plate = (id: CarId): THREE.Material => { let m = plates.get(id); if (!m) plates.set(id, m = new THREE.MeshStandardMaterial({ map: plateTex(PLATE[id]), roughness: 0.45 })); return m; };
+/** A plate is lit by its own two little lamps: the picture glows a little. */
+const lit = (map: THREE.Texture): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map, roughness: 0.45, emissive: 0xdfe6ff, emissiveMap: map, emissiveIntensity: 0.45 });
+const plate = (id: CarId): THREE.Material => { let m = plates.get(id); if (!m) plates.set(id, m = lit(plateTex(PLATE[id]))); return m; };
 
 /** The player's own plate: one picture, redrawn in place when the text changes. */
 let mine: { text: string; m: THREE.MeshStandardMaterial } | undefined;
 const ownPlate = (text: string): THREE.Material => {
-  if (!mine) mine = { text, m: new THREE.MeshStandardMaterial({ map: plateTex(text), roughness: 0.45 }) };
+  if (!mine) mine = { text, m: lit(plateTex(text)) };
   else if (mine.text !== text) { const t = mine.m.map!; drawPlate((t.image as HTMLCanvasElement).getContext('2d')!, mine.text = text); t.needsUpdate = true; }
   return mine.m;
 };
@@ -54,14 +56,16 @@ const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { if (m.geometry 
 
 export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; look?: Look; }
 export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`cars/${id}_${q}.bin`);
+/** Glass and black gloss catch the street's lamps and rain as the paint does. */
+const street = <T extends { glass: THREE.Material; gloss: THREE.Material }>(m: T): T => { streetPaint(m.glass, 0); streetPaint(m.gloss, 0); return m; };
 let fixed: Record<Exclude<Mat, 'paint' | 'plate'>, THREE.Material> & { tyre: THREE.Material; disc: THREE.Material; caliper: THREE.Material } | undefined;
 /** A lamp or headlight point mirrored in clearcoat is thousands of times brighter than the paint and blooms into a ball; hold it to a small glint. */
-const soft = <M extends THREE.Material>(m: M, sky = 1): M => { // sky: share of the environment that is mirrored
-  if (sky !== 1) m.customProgramCacheKey = () => `soft${sky}`;
-  m.onBeforeCompile = s => { if (sky !== 1) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+const soft = <M extends THREE.Material>(m: M, sky = 1, coat = sky): M => { // sky: share of the environment that is mirrored; coat: the same for the clear lacquer, which is white and washes colour out
+  if (sky !== 1 || coat !== 1) m.customProgramCacheKey = () => `soft${sky},${coat}`;
+  m.onBeforeCompile = s => { if (sky !== 1 || coat !== 1) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
   radiance *= ${sky.toFixed(2)};
-  #ifdef USE_CLEARCOAT
-  clearcoatRadiance *= ${sky.toFixed(2)};
+  #if defined(USE_CLEARCOAT) && (defined(USE_FOG) || ${sky === coat ? 1 : 0})
+  clearcoatRadiance *= ${coat.toFixed(2)};
   #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5));
@@ -70,13 +74,21 @@ const soft = <M extends THREE.Material>(m: M, sky = 1): M => { // sky: share of 
   #endif`); };
   return m;
 };
-const materials = () => fixed ??= {
+/** A tail lamp as a light guide: a hot line down the middle of each bar, deep red at its edges. */
+const lightGuide = <M extends THREE.MeshBasicMaterial>(m: M): M => {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTn, vTv;').replace('#include <project_vertex>', '#include <project_vertex>\nvTn = normalMatrix * normal; vTv = -mvPosition.xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTn, vTv;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.22 + .9 * tk) + vec3(0., .05, .02) * tk * diffuseColor.r;');
+  };
+  m.customProgramCacheKey = () => 'guide'; return m;
+};
+const materials = () => fixed ??= street({
   gloss: soft(new THREE.MeshPhysicalMaterial({ color: 0x07080a, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide })),
   trim: new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide }),
   glass: soft(new THREE.MeshPhysicalMaterial({ color: 0x06080a, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.72, specularIntensity: 1, envMapIntensity: 1.3 })),
   mesh: new THREE.MeshStandardMaterial({ color: 0xffffff, map: hexTex(), roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide }),
   drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f1ff, emissiveIntensity: 3.2 }),
-  tail: new THREE.MeshBasicMaterial({ color: 0xe00a12, toneMapped: false }),
+  tail: new THREE.MeshBasicMaterial({ color: 0xe00a12 }),
   chrome: new THREE.MeshStandardMaterial({ color: 0xcfd2d6, roughness: 0.16, metalness: 1 }),
   lens: soft(new THREE.MeshPhysicalMaterial({ color: 0xdfe8f4, roughness: 0.05, metalness: 0.1, emissive: 0xbcd2ff, emissiveIntensity: 0.5, clearcoat: 1 })),
   line: new THREE.MeshBasicMaterial({ color: 0x020203 }),
@@ -86,7 +98,7 @@ const materials = () => fixed ??= {
   tyre: new THREE.MeshStandardMaterial({ color: 0x0f1011, roughness: 0.86 }),
   disc: new THREE.MeshStandardMaterial({ color: 0xffffff, map: discTex(), roughness: 0.4, metalness: 0.8, side: THREE.DoubleSide }),
   caliper: new THREE.MeshPhysicalMaterial({ color: 0xc10d0f, roughness: 0.3, clearcoat: 0.8 }),
-};
+});
 
 export class Car extends THREE.Group {
   readonly paint: THREE.MeshPhysicalMaterial;
@@ -101,6 +113,7 @@ export class Car extends THREE.Group {
   private readonly panes: { mesh: THREE.Mesh; was: THREE.Material }[] = [];
   private readonly wing: THREE.Mesh[] = [];
   private readonly steer: THREE.Object3D[] = [];
+  private readonly fine: THREE.Object3D[] = []; // brake discs and calipers: eight draws nobody sees from across the road
   constructor(g: Model, o: CarOptions) {
     super();
     const m = materials(), entry = FLEET[o.id ?? 'kagero'], DIM = entry.dim, mid = (DIM.axleF + DIM.axleR) / 2;
@@ -108,18 +121,18 @@ export class Car extends THREE.Group {
     const cal = (m.caliper as THREE.MeshPhysicalMaterial).clone(); cal.color.set(entry.caliper);
     this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint ?? entry.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
     this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
-    soft(this.paint); streetPaint(this.paint);
+    soft(this.paint, 1, 0.6); streetPaint(this.paint);
     this.carId = entry.id; this.stripe = livery(this.paint, entry.id); this.rimWas = o.rim ?? entry.rim;
-    this.tailMat = (m.tail as THREE.MeshBasicMaterial).clone();
+    this.tailMat = lightGuide((m.tail as THREE.MeshBasicMaterial).clone());
     // A car with its own roof colour has a dark canopy: tone down the sky in it, or the grazing reflection turns black to pale grey.
     const canopy = new Map<Mat, THREE.Material>();
     if (entry.roof) {
-      const roof = soft((m.gloss as THREE.MeshPhysicalMaterial).clone(), 0.22), pane = soft((m.glass as THREE.MeshPhysicalMaterial).clone(), 0.22);
+      const roof = streetPaint(soft((m.gloss as THREE.MeshPhysicalMaterial).clone(), 0.22), 0), pane = streetPaint(soft((m.glass as THREE.MeshPhysicalMaterial).clone(), 0.22), 0);
       roof.color.set(entry.roof); pane.opacity = 0.8; canopy.set('gloss', roof).set('glass', pane);
     }
     for (const [k, gm] of g.body as Map<Mat, THREE.BufferGeometry>) {
       const mesh = new THREE.Mesh(gm, k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : k === 'plate' ? plate(entry.id) : canopy.get(k) ?? m[k]);
-      mesh.name = k; mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
+      mesh.name = k; if (k === 'line') this.fine.push(mesh); mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
     }
     this.add(this.body);
     for (const wd of wheels) {
@@ -127,9 +140,9 @@ export class Car extends THREE.Group {
       hub.position.set(wd.x, DIM.wheelR, wd.z);
       const face = new THREE.Group(); if (wd.x < 0) face.rotation.y = Math.PI;
       const add = (parent: THREE.Object3D, ge: THREE.BufferGeometry, mt: THREE.Material): THREE.Mesh => { const h = new THREE.Mesh(ge, mt); h.castShadow = true; parent.add(h); return h; };
-      add(roll, p.tyre, m.tyre); this.rimMeshes.push({ mesh: add(roll, p.rim, this.rimMat), p, front: wd.front }); add(roll, p.disc, m.disc);
+      add(roll, p.tyre, m.tyre); this.rimMeshes.push({ mesh: add(roll, p.rim, this.rimMat), p, front: wd.front }); this.fine.push(add(roll, p.disc, m.disc));
       // Calipers sit behind the front axle and ahead of the rear one; the shape's arc opens towards -Z before turning.
-      const clamp = add(face, p.caliper, cal); const toRear = wd.front ? 1 : -1; clamp.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
+      const clamp = add(face, p.caliper, cal); this.fine.push(clamp); const toRear = wd.front ? 1 : -1; clamp.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
       face.add(roll); hub.add(face); this.add(hub); this.spin.push(roll); if (wd.front) this.steer.push(hub);
       roll.userData.dir = wd.x < 0 ? -1 : 1;
     }
@@ -157,6 +170,7 @@ export class Car extends THREE.Group {
     for (const r of this.spin) r.rotation.x = -rollAngle * (r.userData.dir as number);
     for (const s of this.steer) s.rotation.y = steerAngle;
   }
-  setBrake(on: boolean): void { this.tailMat.color.setHex(on ? 0xff4038 : 0xb8060e); }
+  setFine(on: boolean): void { for (const o of this.fine) o.visible = on; }
+  setBrake(on: boolean): void { if (on) this.tailMat.color.setRGB(9, 0.12, 0.06); else this.tailMat.color.setRGB(2.1, 0.007, 0.01); } // over 1: the bloom gives each lamp's own shape a soft glow
   triangles(): number { let n = 0; this.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3; }); return n; }
 }
