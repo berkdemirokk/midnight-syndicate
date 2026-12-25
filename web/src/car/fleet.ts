@@ -23,8 +23,8 @@ export const FLEET: Record<CarId, CarEntry> = {
   funke: { id: 'funke', maker: 'Vexron', name: 'Funke S', grade: 'B', kind: { tr: 'Spor kupe, arkadan itiş', en: 'Rear-drive sports coupe' }, dim: { length: 4.58, axleF: 0.86, axleR: 3.717, wheelR: 0.36, trackF: 0.81, trackR: 0.8, tyreWF: 0.275, tyreWR: 0.285 },
     spec: { engine: 9.2, top: 73, grip: 15.9, mass: 1650, drift: 1.2, aero: 1, brake: 13.8 }, paint: '#1f3f86', caliper: '#1d4fa8', rim: '#2a2c30', engine: 'i6t', ready: true },
   halcyon: { id: 'halcyon', maker: 'Ravenholt', name: 'Halcyon', grade: 'A', kind: { tr: 'Uzun kaputlu gran turismo', en: 'Long-bonnet grand tourer' }, dim: { length: 4.68, axleF: 0.93, axleR: 3.63, wheelR: 0.365, trackF: 0.84, trackR: 0.83, tyreWF: 0.265, tyreWR: 0.295 },
-    spec: { engine: 10.4, top: 84, grip: 17, mass: 1640, drift: 1.12, aero: 0.97, brake: 14.5 }, paint: '#8f9498', caliper: '#c10d0f', rim: '#3a3c40', engine: 'v8b', ready: false },
+    spec: { engine: 10.4, top: 84, grip: 17, mass: 1640, drift: 1.12, aero: 0.97, brake: 14.5 }, paint: '#8f9498', caliper: '#c10d0f', rim: '#3a3c40', engine: 'v8b', ready: true },
   kante: { id: 'kante', maker: 'Vexron', name: 'Kante GT', grade: 'A', kind: { tr: 'Dört çeker fastback', en: 'All-wheel-drive fastback' }, dim: { length: 4.9, axleF: 0.96, axleR: 3.89, wheelR: 0.375, trackF: 0.83, trackR: 0.83, tyreWF: 0.275, tyreWR: 0.285 },
-    spec: { engine: 10.6, top: 80, grip: 17.2, mass: 1950, drift: 0.85, aero: 1, brake: 14.5 }, paint: '#5f666b', caliper: '#c10d0f', rim: '#2a2c30', engine: 'i5t', ready: false },
+    spec: { engine: 10.6, top: 80, grip: 17.2, mass: 1950, drift: 0.85, aero: 1, brake: 14.5 }, paint: '#5f666b', caliper: '#c10d0f', rim: '#2a2c30', engine: 'i5t', ready: true },
 };
 export const READY = (): CarEntry[] => Object.values(FLEET).filter(c => c.ready);
