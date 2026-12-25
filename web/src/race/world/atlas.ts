@@ -86,7 +86,7 @@ export const dressAtlas = (): THREE.CanvasTexture => {
 };
 
 const tile = (cv: HTMLCanvasElement, srgb: boolean, an: number): THREE.CanvasTexture => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
-/** 15 m across, about 60 m along. R: albedo (half is bare asphalt, above 0.8 is paint), G: roughness, B: height, low places fill with water. */
+/** 15 m across, about 60 m along (lane paint is drawn by the road shader, sharp at any distance). R: albedo (half is bare asphalt), G: roughness, B: height, low places fill with water. */
 export const roadMask = (): THREE.CanvasTexture => {
   const W = 512, L = 2048, X = W / 15, Y = L / 60, r = seeded(23), mx = (d: number): number => (d + 7.5) * X;
   return tile(canvas(W, L, c => {
@@ -106,9 +106,6 @@ export const roadMask = (): THREE.CanvasTexture => {
     for (let i = 0; i < 26; i++) { let x = r() * W, y = r() * L; const tar = r() < 0.4; c.strokeStyle = tar ? 'rgb(36,46,150)' : 'rgba(40,150,96,.85)'; c.lineWidth = tar ? 4 : 1.4; const flat = r() < 0.4; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 14; k++) { x += (r() - 0.5) * (flat ? 34 : 14); y += (flat ? r() - 0.5 : r()) * 26; c.lineTo(x, y); } c.stroke(); }
     // Oil under the lane centres, dark drips
     for (let i = 0; i < 70; i++) { const x = mx([-5, 0, 5][i % 3]) + (r() - 0.5) * 22, y = r() * L, s = 2 + r() * 8; c.fillStyle = `rgba(58,60,128,${0.12 + r() * 0.3})`; c.beginPath(); c.ellipse(x, y, s, s * 1.7, 0, 0, 7); c.fill(); }
-    // Paint: worn edge lines and lane dashes, six to the tile
-    c.fillStyle = 'rgb(250,110,150)'; for (const d of [-7.0, 6.86]) c.fillRect(mx(d), 0, 0.15 * X, L); for (let k = 0; k < 6; k++) for (const d of [-2.5, 2.5]) c.fillRect(mx(d) - 2.6, k * (L / 6) + 20, 5.2, 4 * Y);
-    c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 1300; i++) { const e = Math.floor(r() * 4), x = mx([-6.93, 6.93, -2.5, 2.5][e]) + (r() - 0.5) * 7, y = r() * L; c.fillStyle = 'rgba(126,130,138,.8)'; c.fillRect(x, y, 1 + r() * 2.4, 1 + r() * 7); }
     // Manholes and gutter grates
     for (const [d, y] of [[-1.4, 250], [4.2, 700], [-4.6, 1180], [1.8, 1700], [-0.6, 1930]]) { const x = mx(d), R = 0.36 * X; c.fillStyle = 'rgb(76,120,96)'; c.beginPath(); c.arc(x, y, R * 1.45, 0, 7); c.fill(); c.fillStyle = 'rgb(92,64,150)'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill(); c.strokeStyle = 'rgb(38,120,90)'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, 7); c.stroke(); for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(x - R * 0.7, y + k * 4); c.lineTo(x + R * 0.7, y + k * 4); c.stroke(); } }
     for (let k = 0; k < 4; k++) for (const d of [-7.42, 7.0]) { const x = mx(d), y = 130 + k * 512 + (d > 0 ? 256 : 0); c.fillStyle = 'rgb(60,90,60)'; c.fillRect(x - 1, y - 2, 0.42 * X + 2, 28); c.fillStyle = 'rgb(14,200,40)'; for (let q = 0; q < 5; q++) c.fillRect(x + 1, y + q * 5, 0.42 * X - 2, 2.4); }
@@ -139,5 +136,6 @@ export const decalMap = (): THREE.CanvasTexture => { const r = seeded(77), t = n
   c.fillStyle = '#d8d4c8'; for (let i = 0; i < 15; i++) c.fillRect(6 + i * 34, 0, 18, 512);
   c.save(); c.translate(768, 128); c.scale(1, 1.15); c.font = '800 118px "Arial Narrow",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('YAVAŞ', 0, 0, 470); c.restore();
   for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#dcd9d0' : '#101114'; c.fillRect(512 + i * 16, 256 + j * 32, 16, 32); }
-  c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 4200; i++) { c.fillStyle = `rgba(0,0,0,${0.25 + r() * 0.6})`; c.fillRect(r() * 1024, r() * 512, 1 + r() * 3, 1 + r() * 9); } for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(r() * 1024, 0, 8 + r() * 22, 512); }
+  c.globalCompositeOperation = 'destination-out'; // Worn paint: fine cracks and a few thinned spots, never holes
+  c.strokeStyle = '#000'; c.lineWidth = 1; for (let i = 0; i < 420; i++) { let x = r() * 1024, y = r() * 512; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) c.lineTo((x += (r() - 0.5) * 16), (y += (r() - 0.5) * 16)); c.stroke(); } for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(r() * 1024, 0, 8 + r() * 22, 512); }
 })); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
