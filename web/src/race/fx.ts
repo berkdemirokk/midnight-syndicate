@@ -194,17 +194,18 @@ export class Fx {
   private readonly puffs: Puffs; private readonly glints: Glints; private readonly marks = new Marks(); private readonly jets = new Jets(16); private readonly pools = new Pools(16);
   /** Not drawn into the road mirror: flat on the road or too soft to matter there. */
   readonly noMirror: THREE.Object3D[];
-  /** Share of the full particle rate: lower on the phone. */
-  private readonly rate: number; private readonly streak = new Float32Array(36 * 4); private t = 0;
+  /** Share of the full particle rate: lower on the phone, and lower again when it runs hot. */
+  rate = 1; private readonly full: number; private readonly streak = new Float32Array(36 * 4); private t = 0;
   // car space to world for the car being drawn; bound once, so a frame allocates nothing
   private ox = 0; private oz = 0; private sh = 0; private ch = 1;
   private readonly wx = (lx: number, lz: number): number => this.ox + this.ch * lx + this.sh * lz;
   private readonly wz = (lx: number, lz: number): number => this.oz - this.sh * lx + this.ch * lz;
   private readonly fwd = new THREE.Vector3(); private readonly near = [0, 0, 0, 0]; private readonly nearD = [0, 0, 0, 0];
   constructor(phone: boolean) {
-    this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 360 : 560); this.glints = new Glints(360, 200);
+    this.full = this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 360 : 560); this.glints = new Glints(360, 200);
     this.noMirror = [this.puffs.mesh, this.glints.mesh, this.marks.mesh, this.pools.mesh]; this.group.add(this.marks.mesh, this.pools.mesh, this.puffs.mesh, this.glints.mesh, this.jets.mesh);
   }
+  save(share: number): void { this.rate = this.full * share; }
   reset(): void { this.puffs.clear(); this.glints.clear(); this.marks.clear(); this.streak.fill(0); this.t = 0; }
 
   /** calm: reduced motion, so no speed streaks. */

@@ -17,7 +17,8 @@ const tr = {
   won: 'Kazandın', finished: (n: number) => `${ordinal(n)} bitirdin`, earned: 'Ödül', starsWon: (k: number) => (k ? `${k} yeni yıldız` : 'Yeni yıldız yok'), record: 'Yeni en iyi süren', time: 'Süren',
   clean: (k: number) => `3. yıldız: kazan ve duvara en fazla ${k} kez çarp`, newRace: (name: string) => `Yeni yarış açıldı: ${name}`, newCar: (name: string) => `Artık alabilirsin: ${name}`, next: 'Sonraki yarış', retry: 'Tekrar yarış',
   sound: 'Ses', music: 'Müzik', lang: 'Dil', on: 'Açık', off: 'Kapalı', credits: 'Yapımcılar', reset: 'Kaydı sıfırla', resetAsk: 'Bütün paran, araçların ve yıldızların silinecek. Bu geri alınamaz.', resetYes: 'Evet, sil', close: 'Kapat',
-  howTitle: 'Nasıl sürülür', howKeys: 'Yön ← →, gaz ↑, fren ↓, nitro boşluk tuşu.', howTouch: 'Araç kendi hızlanır. Solda yön, sağda fren ve nitro düğmeleri var.', howDrift: 'Viraja dön, sonra frene kısa dokun: drift nitroyu doldurur.', start: 'Anladım, başla',
+  haptics: 'Titreşim', picture: 'Görüntü', auto: 'Oto', sharp: 'Keskin', saving: 'Tasarruf', fps: 'Kare hızı', camera: 'Kamera', chase: 'Arkadan', far: 'Uzak', bonnet: 'Kaput', size: 'Düğme boyu', small: 'Küçük', normal: 'Normal', large: 'Büyük', sides: 'Düğme yönü', swapped: 'Ters',
+  howTitle: 'Nasıl sürülür', howKeys: 'Yön ← →, gaz ↑, fren ↓, nitro boşluk tuşu.', howTouch: 'Araç kendi hızlanır. Yön düğmeleri bir yanda, fren ve nitro öbür yanda.', howDrift: 'Viraja dön, sonra frene kısa dokun: drift nitroyu doldurur.', start: 'Anladım, başla',
   loading: 'Yükleniyor', paused: 'Durakladı', padL: 'Sol', padR: 'Sağ', padB: 'Fren', resume: 'Devam et', restart: 'Baştan başla', quit: 'Garaja dön', night: 'gece', sunset: 'gün batımı', day: 'gündüz',
 };
 const en: typeof tr = {
@@ -31,7 +32,8 @@ const en: typeof tr = {
   won: 'You won', finished: n => `You finished ${ordinal(n)}`, earned: 'Prize', starsWon: k => (k ? `${k} new ${k === 1 ? 'star' : 'stars'}` : 'No new stars'), record: 'New best time', time: 'Your time',
   clean: k => `Third star: win and hit the wall no more than ${k} times`, newRace: name => `New race open: ${name}`, newCar: name => `You can now buy: ${name}`, next: 'Next race', retry: 'Race again',
   sound: 'Sound', music: 'Music', lang: 'Language', on: 'On', off: 'Off', credits: 'Credits', reset: 'Reset save', resetAsk: 'All your money, cars and stars will be deleted. This cannot be undone.', resetYes: 'Yes, delete', close: 'Close',
-  howTitle: 'How to drive', howKeys: 'Steer ← →, throttle ↑, brake ↓, nitro space.', howTouch: 'The car accelerates by itself. Steering on the left, brake and nitro on the right.', howDrift: 'Turn into a bend, then tap brake: drifting fills the nitro.', start: 'Got it, race',
+  haptics: 'Vibration', picture: 'Picture', auto: 'Auto', sharp: 'Sharp', saving: 'Saving', fps: 'Frame rate', camera: 'Camera', chase: 'Chase', far: 'Far', bonnet: 'Bonnet', size: 'Button size', small: 'Small', normal: 'Normal', large: 'Large', sides: 'Button sides', swapped: 'Swapped',
+  howTitle: 'How to drive', howKeys: 'Steer ← →, throttle ↑, brake ↓, nitro space.', howTouch: 'The car accelerates by itself. Steering on one side, brake and nitro on the other.', howDrift: 'Turn into a bend, then tap brake: drifting fills the nitro.', start: 'Got it, race',
   loading: 'Loading', paused: 'Paused', padL: 'Left', padR: 'Right', padB: 'Brake', resume: 'Resume', restart: 'Restart', quit: 'Back to garage', night: 'night', sunset: 'sunset', day: 'day',
 };
 export const T = TR ? tr : en;

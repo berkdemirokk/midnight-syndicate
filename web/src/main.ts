@@ -9,6 +9,7 @@ import { FLEET, READY } from './car/fleet';
 import { $, fit, fx, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
+import { STEPS, feel, pacer, warm } from './native';
 import { hud, resetHud } from './race/hud';
 import type { PlaceId, Time } from './race/place';
 import { Race, Rival } from './race/sim';
@@ -32,7 +33,9 @@ const startRace = async (e?: RaceEvent): Promise<void> => {
   const place = e?.place ?? PLACE, time = e?.time ?? TIME;
   sound.cars(who.map(e => e.id)); race = new Race(e ? [...who.slice(0, 3).map(w => rivalSpec(w.id, e)), spec(ui.save)] : Array(4).fill(mine.spec), test ? 1 : 1 + Math.floor(Math.random() * 1e6), e?.skills, e?.laps, place); auto = new Rival(race.player, 0.98, 3.2); if (view && (view.time !== time || view.world.track.place !== place)) { view.dispose(); view = undefined; } view ??= new RaceView(race, time); await view.enter(race, who); acc = 0; resetHud();
   if (test) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.player.done && race.clock > race.player.done + 1.5);) step(1 / 120, auto.drive(race.track, race.cars, race.player, race.clock));
-  view.settle(race); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
+  view.settle(race); shot = 0; document.body.classList.remove('moment'); applied = -1; quality();
+  // one picture behind the loading text uploads what the first frame would otherwise stall on
+  view.frame(race, 0); view.drawMirror(); fx.render(0); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
 };
 const ui = new Screens(garage, sound, e => void startRace(e), () => void showGarage());
 // Pausing freezes the race on its last picture. Closing the menu any other way than by a button goes on racing.
@@ -44,21 +47,40 @@ $('#mute').onclick = () => ui.toggleSound();
 addEventListener('resize', () => requestAnimationFrame(() => { if (mode === 'garage') ui.frameCar(); }));
 
 let last = performance.now(), slow = 0, frames = 0, tick = 0;
-const raceFrame = (dt: number): void => {
-  const R = race!, me = R.player; acc = Math.min(acc + dt, 0.1); const inp = test ? auto!.drive(R.track, R.cars, me, R.clock) : read(); if (test && q.has('boost')) inp.nitro = true;
-  const hit0 = me.hit; while (acc >= 1 / 120) { step(1 / 120, inp); acc -= 1 / 120; } if (me.hit > hit0 + 0.12) { sound.shot('impact_light', Math.min(1, me.hit + 0.2)); if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(20); }
+// The picture answers the setting and the heat: a step of saving, times what the frame rate watch took off
+const due = pacer(), full = screen.scale; let auto1 = 1, applied = -1, fps = 60;
+const quality = (dt = 0): void => {
+  const level = Math.max(warm(dt), settings.picture === 'saving' ? 1 : 0), s = STEPS[level]; fps = Math.min(s.fps, settings.fps);
+  const base = q.has('scale') ? full : settings.picture === 'sharp' ? Math.min(devicePixelRatio, 2) : settings.picture === 'saving' ? Math.min(full, 1.2) : full;
+  const scale = Math.max(Math.min(0.75, base), base * s.scale * (settings.picture === 'auto' ? auto1 : 1));
+  if (Math.abs(scale - screen.scale) > 0.001) { screen.scale = scale; fit(); }
+  if (level !== applied && view) { applied = level; view.lower(s.rate, s.mirror); }
+};
+// The finish shot: seconds into it, and a tap that began inside it ends it (a thumb still resting on a button from the race does not)
+let shot = 0, armed = false, skip = false; const SHOT = 2.5;
+addEventListener('pointerdown', () => { armed = !!shot; }, true); addEventListener('pointerup', () => { skip ||= armed && !!shot; }, true); addEventListener('keydown', () => { skip ||= !!shot; });
+const slowMotion = (dt: number): number => {
+  if (!shot) return dt; shot += dt;
+  if (shot >= SHOT || skip) { shot = view!.moment = 0; document.body.classList.remove('moment'); return dt; }
+  view!.moment = shot; return dt * (0.3 + 0.7 * Math.max(0, (shot - SHOT + 0.5) / 0.5)); // eases back to full speed at the end
+};
+const raceFrame = (real: number): void => {
+  const R = race!, me = R.player, was = R.phase, dt = slowMotion(real); acc = Math.min(acc + dt, 0.1); const inp = test ? auto!.drive(R.track, R.cars, me, R.clock) : read(); if (test && q.has('boost')) inp.nitro = true;
+  const hit0 = me.hit; while (acc >= 1 / 120) { step(1 / 120, inp); acc -= 1 / 120; } if (me.hit > hit0 + 0.12) { sound.shot('impact_light', Math.min(1, me.hit + 0.2)); }
+  feel(R); if (was === 'race' && R.phase === 'finish' && !view!.calm) { shot = 0.001; armed = skip = false; document.body.classList.add('moment'); }
   view!.frame(R, dt); sound.race(R, inp.throttle); hud(R, sound, dt);
   if (event && !paid && R.phase === 'finish') { paid = true; ui.finish(event, R.result, me.done, walls.hits); }
 };
 const frame = (now: number): void => {
   requestAnimationFrame(frame); const music = sound.bus.music; if (music) music.gain.value = settings.music ? 0.42 : 0; // 0.42: its level in audio.ts
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (!due(now, fps) && !test) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; quality(dt);
   if (menu.open) return;
   if (mode === 'race') raceFrame(test ? 1 / 30 : dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
   r.info.reset(); if (mode === 'race') view!.drawMirror(); fx.render(dt);
   Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
-  // Hold the frame rate: after a second below 50 fps the picture is drawn at a lower resolution
-  if (!test && mode === 'race' && !q.has('scale')) { slow = slow * 0.97 + dt * 0.03; if (++tick > 90 && slow > 0.02 && screen.scale > 0.75) { screen.scale = Math.max(0.75, screen.scale * 0.85); fit(); tick = 0; } }
+  // Hold the frame rate: after a second well below the target (50 of 60) the picture is drawn at a lower resolution
+  if (!test && mode === 'race' && !q.has('scale') && settings.picture === 'auto') { slow = slow * 0.97 + dt * 0.03; if (++tick > 90 && slow > 1.2 / fps && screen.scale > 0.75) { auto1 *= 0.85; tick = 0; } }
 };
 // A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen
 r.domElement.addEventListener('webglcontextlost', () => {

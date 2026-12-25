@@ -1,5 +1,8 @@
-/** Sound, music, language and whether the controls were explained. Imported before ctx.ts, so it must import nothing. */
-export interface Settings { sound: boolean; music: boolean; lang?: 'tr' | 'en'; seen: boolean; }
+/** Sound, music, language, picture, camera, buttons, vibration and whether the controls were explained. Imported before ctx.ts, so it must import nothing. */
+export interface Settings {
+  sound: boolean; music: boolean; lang?: 'tr' | 'en'; seen: boolean;
+  picture: 'auto' | 'sharp' | 'saving'; fps: 60 | 30; camera: 'chase' | 'far' | 'bonnet'; size: 'small' | 'normal' | 'large'; swap: boolean; haptics: boolean;
+}
 const KEY = 'se.settings';
 /** localStorage that stays quiet when the browser blocks it. */
 export const store = {
@@ -9,7 +12,10 @@ export const store = {
 };
 const read = (): Partial<Settings> => { try { return JSON.parse(store.getItem(KEY) ?? '{}') ?? {}; } catch { return {}; } };
 const was = read();
-export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: was.lang === 'tr' || was.lang === 'en' ? was.lang : undefined, seen: was.seen === true };
+/** A stored value that is not one of the choices falls back to the first. */
+const one = <T>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0]);
+export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: was.lang === 'tr' || was.lang === 'en' ? was.lang : undefined, seen: was.seen === true,
+  picture: one(was.picture, ['auto', 'sharp', 'saving'] as const), fps: one(was.fps, [60, 30] as const), camera: one(was.camera, ['chase', 'far', 'bonnet'] as const), size: one(was.size, ['normal', 'small', 'large'] as const), swap: was.swap === true, haptics: was.haptics !== false };
 export const keep = (): void => store.setItem(KEY, JSON.stringify(settings));
 // ctx.ts and the HUD take the language from the browser; a chosen language stands in for it.
 if (settings.lang && typeof navigator !== 'undefined') Object.defineProperty(navigator, 'language', { value: settings.lang, configurable: true });

@@ -45,6 +45,7 @@ dialog{margin:auto;width:min(440px,calc(100vw - 32px - var(--sl) - var(--sr)));m
 dialog::backdrop{background:#030303c4}
 dialog h2{font:400 26px/1.2 var(--serif);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}dialog button{touch-action:pan-y}
 #set-rows>div{display:flex;align-items:center;justify-content:space-between;min-height:50px;border-bottom:1px solid #ffffff1a;font-size:19px}#set-rows .seg{display:flex;gap:6px}#set-rows .line{min-width:74px}#set-rows .line[aria-pressed=true]{background:#e8c07a;color:#1c1409;text-shadow:none}
+@media(orientation:landscape) and (min-width:760px){#d-settings{width:min(820px,calc(100vw - 32px - var(--sl) - var(--sr)))}#set-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}}
 #credits summary{cursor:pointer;min-height:44px;padding-top:11px;list-style:none;color:var(--mute)}#credits p{font-size:15px;line-height:1.35;text-align:left;margin-bottom:10px;-webkit-user-select:text;user-select:text}#credits a{color:var(--gold)}
 #set-reset{width:100%;margin:6px 0;border-color:#ff8a7a80;color:#ffb3a8}#set-close,#how-go,#d-pause button{width:100%}#d-pause .line{margin-top:8px}
 #ask-text{font:400 22px/1.35 var(--serif)}#ask-sub{color:var(--mute);margin:6px 0 14px;font-variant-numeric:tabular-nums}#d-ask div{display:grid;grid-template-columns:1fr 1fr;gap:10px}

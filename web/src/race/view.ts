@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { Car, loadCar } from '../car/car';
 import { FLEET, type CarId } from '../car/fleet';
-import { Q, bloom, cam, q, r, scene, shadow, test, tier, touch } from '../ctx';
+import { Q, bloom, cam, fx as post, q, r, scene, shadow, test, tier, touch } from '../ctx';
 import { demo } from './demo';
+import { settings } from '../screens/settings';
 import { fittings } from './fittings';
 import { Fx, fxCar, type FxCar } from './fx';
 import type { CarSim, Near, Race } from './sim';
@@ -30,10 +31,14 @@ export class RaceView {
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
   private readonly fx: Fx;
-  private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
+  readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
   private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3(); private readonly near: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0;
+  /** Seconds into the finish moment, 0 outside it. Driven by the frame loop in real time. */
+  moment = 0; private shown = false;
+  /** Where the bonnet camera sits, in body space: just above the metal, so nothing of the inside is in view. */
+  private readonly hood = new THREE.Vector3(); private readonly box = new THREE.Box3(); private readonly at = new THREE.Vector3();
   private gridAt = 0; private introFor = 0; private orbit = 0; private shade = 1;
   constructor(race: Race, readonly time: Time) {
     this.world = new World(race.track, time); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
@@ -67,10 +72,24 @@ export class RaceView {
       return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat };
     });
     this.list = this.views.map(w => w.fx);
+    this.mount(this.views[this.views.length - 1], FLEET[who[who.length - 1].id].dim);
+    // Build the race's shaders before its first picture, for the post chain's target: a program compiled mid-race is a stutter
+    r.setRenderTarget(post.readBuffer); const built = r.compileAsync(scene, cam); r.setRenderTarget(null); await built;
+  }
+  private mount(w: View, d: { axleF: number; axleR: number }): void {
+    // measured with the car unturned at the origin, so the box is in car space
+    w.root.position.set(0, 0, 0); w.root.rotation.set(0, 0, 0); w.root.updateMatrixWorld(true); this.box.setFromObject(w.near);
+    const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0), front = (d.axleF - d.axleR) / 2, z = front + 0.5;
+    let top = 0.7; for (let s = front - 0.4; s <= z; s += 0.15) { ray.set(new THREE.Vector3(0, 3, s), down); const hit = ray.intersectObject(w.near.body)[0]; if (hit) top = Math.max(top, hit.point.y); }
+    this.hood.set(0, top + 0.36, z);
+  }
+  /** A step of saving from the heat or the settings: fewer particles, a smaller mirror. */
+  lower(rate: number, mirror: number): void {
+    this.fx.save(rate); const size = Math.round(Q.mirror * mirror), t = this.mirror.target; if (t.width !== size) t.setSize(size, Math.round(size * 0.56));
   }
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void {
-    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0;
+    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
     this.gridAt = race.clock; this.introFor = race.clock < -2.5 && !this.calm ? Math.max(1.7, -race.clock - 3.1) : 0; // a longer countdown gives a longer move
     for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
     this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt));
@@ -85,7 +104,7 @@ export class RaceView {
     cam.getWorldDirection(this.fwd);
     for (const w of this.views) {
       const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 14 * 14;
-      w.root.visible = s === me || dx * this.fwd.x + dz * this.fwd.z > -5; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
+      w.root.visible = s === me || (dx * this.fwd.x + dz * this.fwd.z > -5 && !(this.moment && dx * dx + dz * dz < 4 * 4)) /* no rival across the lens in the finish shot */; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
     }
     const b = this.views[this.views.length - 1].fx; this.burner.intensity = (b.boost * 2.4 + b.pop * 5) * (0.3 + 0.7 * hr.lamp);
     if (hr.sun) this.sunlight(me, dt); this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
@@ -93,7 +112,14 @@ export class RaceView {
     if (this.world.lamps.length) { const L = this.world.lamps; let a = 0, c = 0, da = 1e9, db = 1e9; for (let i = 0; i < L.length; i++) { const e = (L[i].x - me.x) ** 2 + (L[i].z - me.z) ** 2; if (e < da) { db = da; c = a; da = e; a = i; } else if (e < db) { db = e; c = i; } } this.lampA.position.copy(L[a]); this.lampB.position.copy(L[c]); }
     // Head-on, a full beam on the wet road whites out the frame: hold it low until the camera is round
     this.head.intensity = (this.introFor && R.clock < this.gridAt + this.introFor * 0.8 ? 1.5 : 11) * (hr.sun ? hr.lamp * 0.4 : 1); this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
-    if (test) Object.assign(window, { __cam: { t: +t.toFixed(3), clock: +R.clock.toFixed(3), kmh: Math.round(v * 3.6), fov: +cam.fov.toFixed(2), back: +Math.hypot(cam.position.x - me.x, cam.position.z - me.z).toFixed(2), high: +cam.position.y.toFixed(3), side: +this.side.toFixed(3), boost: me.boosting, drift: +me.drift.toFixed(2), grid, fps30: true } });
+    if (test) Object.assign(window, { __cam: { t: +t.toFixed(3), clock: +R.clock.toFixed(3), kmh: Math.round(v * 3.6), fov: +cam.fov.toFixed(2), back: +Math.hypot(cam.position.x - me.x, cam.position.z - me.z).toFixed(2), high: +cam.position.y.toFixed(3), side: +this.side.toFixed(3), boost: me.boosting, drift: +me.drift.toFixed(2), grid, wide: +this.wide().toFixed(3), moment: +this.moment.toFixed(2) } });
+  }
+  /** Share of the picture's width the player's car covers, for the camera checks. */
+  private wide(): number {
+    const root = this.views[this.views.length - 1].root; root.updateWorldMatrix(true, false);
+    const b = this.box, m = root.matrixWorld, hx = (b.max.x - b.min.x) / 2, hz = (b.max.z - b.min.z) / 2; let lo = 9, hi = -9;
+    for (let i = 0; i < 8; i++) { this.at.set(i & 1 ? hx : -hx, i & 2 ? b.max.y : 0.1, i & 4 ? hz : -hz).applyMatrix4(m).project(cam); lo = Math.min(lo, this.at.x); hi = Math.max(hi, this.at.x); }
+    return (hi - lo) / 2;
   }
   /** Each car throws its shadow away from the sun, or none inside a house's; the sun on the paint follows the player's car into the shade. */
   private sunlight(me: CarSim, dt: number): void {
@@ -144,10 +170,10 @@ export class RaceView {
     pull(this.punch, 0, 42, 8.5, dt);
     if (me.hit > this.hit + 0.1 && !calm) this.shake = Math.max(this.shake, me.hit); this.hit = me.hit; this.shake *= Math.exp(-dt * 6 * k);
     // A rival between the lens and the car: rise over it
-    const yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) - fast * 0.55 + this.lag + this.punch.x * 0.55;
+    const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) - fast * 0.55 + this.lag + this.punch.x * 0.55;
     let need = 0; for (const c of R.cars) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
-    const high = (tall ? 2.75 : 1.96) - fast * (calm ? 0.1 : 0.34) + this.lift * 1.15;
+    const high = (tall ? 2.75 : 1.96) + (far ? 0.4 : 0) - fast * (calm ? 0.1 : 0.34) + this.lift * 1.15;
     let px = me.x + yx * back + yz * this.side, py = high, pz = me.z + yz * back - yx * this.side;
     let ax = me.x - yx * 7 + yz * this.into, ay = (tall ? 0.9 : 0.92) - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
     let fov = (tall ? 62 : 51) + Math.pow(fast, 1.35) * (calm ? 6 : 13) + (me.boosting ? (calm ? 2 : 5) : 0) + this.punch.x * 5;
@@ -159,18 +185,32 @@ export class RaceView {
       px = me.x + Math.sin(yaw) * far + yz * this.side * w; pz = me.z + Math.cos(yaw) * far - yx * this.side * w; py = 0.55 + (py - 0.55) * e * e;
       ax = me.x + (ax - me.x) * w; az = me.z + (az - me.z) * w; ay = 0.7 + (ay - 0.7) * w; fov = (tall ? 62 : 40) + (fov - (tall ? 62 : 40)) * e;
     }
+    // On the bonnet: bolted to the body, taken over at the end of the start sweep
+    const hood = settings.camera === 'bonnet' && R.phase !== 'finish' ? (u < 1 ? smooth((u - 0.7) / 0.3) : 1) : 0;
+    if (hood) {
+      const body = this.views[this.views.length - 1].near.body, h = this.hood; body.updateWorldMatrix(true, false);
+      const p = this.at.copy(h).applyMatrix4(body.matrixWorld); px += (p.x - px) * hood; py += (p.y - py) * hood; pz += (p.z - pz) * hood;
+      this.at.set(0, h.y - 1.7, h.z - 14).applyMatrix4(body.matrixWorld); ax += (this.at.x - ax) * hood; ay += (this.at.y - ay) * hood; az += (this.at.z - az) * hood;
+      fov += ((tall ? 76 : 60) + Math.pow(fast, 1.35) * (calm ? 6 : 12) + (me.boosting ? 3 : 0) - fov) * hood;
+    }
     // After the flag: swing round to the nose of the car, keeping it clear of the result
     if (R.phase === 'finish' && me.done && !calm) {
-      const since = R.clock - me.done; this.orbit ||= me.d > 0 ? -1 : 1;
+      const since = R.clock - me.done + (this.shown ? 2 : 0); this.orbit ||= me.d > 0 ? -1 : 1; /* after the finish shot, start nearly round */
       const e = smooth(since / 2.8), yaw = this.camYaw + this.orbit * (e * 2.45 + Math.max(0, since - 2.8) * 0.05), far = back + ((tall ? 9.6 : 6.3) - back) * e, w = smooth(since / 1.2);
       px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = py + (1.2 - py) * w;
       const fx = (me.x - px) / far, fz = (me.z - pz) / far, shift = tall ? 0 : 2.1 * w;
       ax += (me.x - fz * shift - ax) * w; az += (me.z + fx * shift - az) * w; ay += ((tall ? -1.1 : 0.75) - ay) * w; fov += ((tall ? 58 : 46) - fov) * w;
     }
+    // The finish shot: low and slow round the car, on the side the road leaves room
+    if (this.moment) {
+      this.shown = true; this.orbit ||= me.d > 0 ? -1 : 1;
+      const k = this.moment / 2.5, yaw = me.h + this.orbit * (0.7 + 1.7 * k), far = 7.2 - 0.9 * k;
+      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = 0.5 + 0.35 * k; ax = me.x; az = me.z; ay = 0.6; fov = tall ? 56 : 38; this.fov = 0;
+    }
     // Never through a wall or a post
     const n = T.near(px, pz, me.idx, this.near); if (Math.abs(n.d) > LIMIT) { const o = Math.abs(n.d) - LIMIT, g = Math.sign(n.d); px += n.tz * g * o; pz -= n.tx * g * o; }
     // Road buzz above 200 km/h and a jolt away from whatever was struck
-    if (!calm && u >= 1) {
+    if (!calm && u >= 1 && !this.moment) {
       const buzz = clamp((v - 55) / 22, 0, 1) * 0.011 + (me.boosting ? 0.006 : 0), jolt = this.shake * 0.11, x = Math.sin(t * 43) * jolt * -me.hitSide;
       px += yz * x; pz -= yx * x; py += buzz * (Math.sin(t * 71) + Math.sin(t * 113) * 0.6) + Math.sin(t * 57) * jolt * 0.5; ax += yz * x * 0.5 + buzz * Math.sin(t * 89); az -= yx * x * 0.5;
     }
