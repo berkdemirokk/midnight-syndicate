@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EVENTS, eventSpecs } from '../src/career';
-import { KAGERO, Race, Rival } from '../src/race/sim';
+import { CarSim, KAGERO, Race, Rival, Track } from '../src/race/sim';
 import { Drama } from '../src/race/drama';
 import { Teacher } from '../src/race/teach';
-import { tiltSteer as tilt } from '../src/race/tilt';
+import { stirs, tiltSteer as tilt } from '../src/race/tilt';
 
 test('the police draw level and get ahead, where they can be seen', () => {
   const e = EVENTS.find(x => x.id === 'c2e2')!, r = new Race(eventSpecs(e, KAGERO, []), 2, [], e.laps, e.place, { mode: 'chase', traffic: e.traffic, police: e.police }), a = new Rival(r.player, 0.75, 3.2);
@@ -34,3 +34,11 @@ test('tilt: level is straight, the right edge down steers right, whichever way t
   assert.equal(tilt(0, -9.8, 0, 0, true, 'normal'), 0);
   assert.ok(tilt(-9, -4, -3, 90, true, 'normal') > 0.3); assert.ok(tilt(9, 4, -3, 270, true, 'normal') > 0.3);
 });
+
+/** Seconds since a hand was on the car after five seconds of this input. */
+const left = (hand?: boolean): number => { const c = new CarSim(KAGERO), t = new Track(); c.place(t, 40, 0); for (let i = 0; i < 600; i++) c.step(1 / 120, t, { steer: 0, throttle: 1, brake: 0, nitro: false, hand }); return c.untouched; };
+test('police: your own throttle counts as a hand on the car', () => assert.equal(left(true), 0));
+test('police: a phone held level counts when it stirs, one lying still does not', () => {
+  assert.ok(stirs([0, -9.8, 0], [0.2, -9.8, 0.1])); assert.ok(!stirs([0, -9.8, 0], [0.04, -9.79, 0.03]));
+});
+test('police: the automatic gas alone is nobody, so an untouched car is still caught', () => assert.ok(left() > 4));

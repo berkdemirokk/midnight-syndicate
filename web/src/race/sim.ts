@@ -48,7 +48,7 @@ export class Track {
   }
 }
 
-export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; } // steer +1 = right
+export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; /** a person is there though nothing is pressed: their own throttle, or a phone held for tilt. Only the police ask; it moves nothing. */ hand?: boolean; } // steer +1 = right
 /** engine: peak m/s². top: m/s. grip: cornering m/s². Optional: mass kg, drift angle and agility (1 = normal), aero drag (1 = normal), brake m/s². */
 export interface Spec { engine: number; top: number; grip: number; mass?: number; drift?: number; aero?: number; brake?: number; /** on a flooded road */ wet?: boolean; }
 export const KAGERO: Spec = { engine: 9.6, top: 74, grip: 16.5, mass: 1450, drift: 1, aero: 1, brake: 14 };
@@ -88,7 +88,7 @@ export class CarSim {
   private locate(t: Track): Near { const n = t.near(this.x, this.z, this.idx, this.found); this.idx = n.i; this.s = n.s; this.d = n.d; return n; }
 
   step(dt: number, t: Track, inp: Input): void {
-    this.untouched = inp.steer || inp.brake || inp.nitro ? 0 : this.untouched + dt;
+    this.untouched = inp.steer || inp.brake || inp.nitro || inp.hand ? 0 : this.untouched + dt;
     this.spun = Math.max(0, this.spun - dt); this.bumped = Math.max(0, this.bumped - dt);
     if (this.spin > 0) return this.spinOut(dt, t);
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
