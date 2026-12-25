@@ -39,7 +39,8 @@ export class Lobby {
       else if (e.type === 'avatar' && this.dialog.open) this.paint();
       else if (e.type === 'activity') $('#o-activity').textContent = Number.isInteger(e.n) && (e.n as number) > 0 && (e.n as number) < 1e7 ? T.activity(e.n as number) : '';
       // A friend's invitation was accepted: go to the room
-      else if (e.type === 'invited') { if (this.dialog.open) gc({ cmd: 'find', max: 4 }); else { this.wanted = true; this.invited(); } }
+      // Already in a room: leave it first (the app keeps the invitation), or its players and its search would come along
+      else if (e.type === 'invited') { if (this.dialog.open) { this.session?.leave(); this.session = undefined; this.open(); } else { this.wanted = true; this.invited(); } }
     });
     // Invitations only reach a signed-in player: sign in without a sheet, and only for someone who has been online before
     if (settings.online && nativeReady()) gc({ cmd: 'resume' });
@@ -53,6 +54,7 @@ export class Lobby {
     if (s?.peers.size) { s.rematch(); this.enter(s); } else { s?.leave(); this.open(); }
   }
   open(): void {
+    this.wanted = false; // whichever way the room opens, the app's next search takes the invitation
     $('#o-close').textContent = `‹ ${$('#garage').dataset.screen === 'menu' ? T.menu : T.back}`;
     // ?online=local: two pages of one browser, for testing
     const tr = sample ? sampleRoom() : nativeReady() ? new NativeTransport() : q.get('online') === 'local' && typeof BroadcastChannel !== 'undefined' ? new BroadcastTransport(q.get('name') ?? T.you_) : undefined;

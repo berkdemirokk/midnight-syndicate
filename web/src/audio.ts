@@ -263,12 +263,15 @@ export class Sound {
 
   /** Lamp posts every 26 m on each side (and shop fronts past the waterfront) rush by. */
   private passing(V: Voices, s: number, d: number, v: number): void {
-    [[6, 26, -1, 1.25], [19, 26, 1, 1.25], [0, 43, 1, 0.6], [21, 43, -1, 0.6]].forEach(([from, every, side, rate], i) => {
+    POSTS.forEach(([from, every, side, rate], i) => {
       const n = Math.floor((s - from) / every), was = this.posts[i]; this.posts[i] = n; if (was === undefined || n === was || v < 28 || (every > 26 && placeAt(s, this.seen!.track.length, PLACES[this.seen!.track.place].sea).left < 0.5)) return;
       const gap = Math.abs(side * (ROAD / 2 + 1.1) - d); V.shot(this.hits.whoosh, this.bus.air, 0.42 * ramp(v, 28, 80) * clamp(7 / (gap + 3)), rate * (0.7 + v / 130), side * 0.85);
     });
   }
 }
+
+/** What rushes past: [offset along the road, spacing, side, pitch]. */
+const POSTS = [[6, 26, -1, 1.25], [19, 26, 1, 1.25], [0, 43, 1, 0.6], [21, 43, -1, 0.6]];
 
 /** The cue a button answers with; none where the screen plays its own (buying). */
 const cueFor = (b: Element): CueName | undefined => {
