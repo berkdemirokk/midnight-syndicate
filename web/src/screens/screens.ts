@@ -120,7 +120,7 @@ export class Screens {
     $('#r-list').replaceChildren(...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
-      const info = why || `${say(PLACES[e.place].name)} · ${T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u> · ${T.rivals} ${rating(rivalSpec('kagero', e))}${best ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${clock(best)}` : ''}`;
+      const info = why || `${say(PLACES[e.place].name)}, ${T[e.time]} · ${T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u> · ${T.rivals} ${rating(rivalSpec('kagero', e))}${best ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${clock(best)}` : ''}`;
       const b = el('button', `<i>${e.chapter * 5 + i + 1}</i><b>${say(e.name)}</b><span>${info}</span><em>${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small></em>`, `ev${e === next ? ' next' : ''}`);
       b.dataset.id = e.id; b.ariaDisabled = String(!!lock); b.onclick = () => { if (!lock) void this.begin(e); }; const li = el('li'); li.append(b); return li;
     }));
