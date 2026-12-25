@@ -1,5 +1,11 @@
 # Progress
 
+## Session 2026-12-25 (owner's PC): Three.js game brought to its release candidate (branch claude/lucid-einstein-zyecrc, draft PR #35)
+- Finished: garage and career screens, race feel, audio, nine cars plus the Serce scooter, three places (coast, Beyoglu, Nisantasi) at night, sunset and by day, pause menu. State per area and next steps: `web/docs/HANDOFF.md`.
+- Independent QA rejected the first candidate (`web/docs/QA_2026-12-25.md`): coast by day reset the graphics driver, and GPU objects leaked every race. Both fixed in a95550917, with the false first lap time and the career lock; a lost graphics context now restarts the game from the save (c5f103869).
+- Evidence: 42/42 tests, type check, build, flow check PASS, nine phone budgets PASS (at most 450k triangles and 250 draws), framebuffers steady at 92 over repeated races (were +36 a race).
+- Not checked: any iPhone, human play, listening. All speed figures come from the desktop.
+
 ## Session 2026-12-24 (cloud, evening): Three.js work merged, handed to the PC
 - Every specialist's work is merged into `claude/lucid-einstein-zyecrc`; several rounds were stopped halfway. State and next steps: `web/docs/HANDOFF.md`.
 - New: career rules (`web/src/career.ts`), iOS shell (`web/ios`), `web` job in `build-ios.yml`.

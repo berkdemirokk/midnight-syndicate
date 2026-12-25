@@ -1,4 +1,4 @@
-# Handoff, 2026-12-24 (cloud session to the owner's PC)
+# Handoff, 2026-12-25
 
 Read this, then `web/PLAN.md`, `web/README.md`, `web/docs/FLEET_BRIEF.md`. All work is on branch `claude/lucid-einstein-zyecrc`, draft PR #35. `game/` (Godot) is untouched.
 
@@ -10,22 +10,24 @@ Read this, then `web/PLAN.md`, `web/README.md`, `web/docs/FLEET_BRIEF.md`. All w
 - Replies in short, plain Turkish.
 
 ## State on 2026-12-25
-Checked: type check, 41 tests, build, `tools/flow.mjs 852x393` (real taps through garage, race, prize, tuning, buying, settings, pause) on the real GPU. Every merged round was looked at in pictures.
+Checked: type check, 42 tests, build, `tools/flow.mjs 852x393` (real taps through garage, race, prize, tuning, buying, settings, pause) on the real GPU, phone budget at all three places by night, sunset and day. Every merged round was looked at in pictures.
 Not checked: any iPhone, any human play or listening, notch insets on a device.
 
-| Area | State | Next |
+| Area | State | Weakest points |
 |---|---|---|
-| Garage and career screens `src/garage*`, `src/screens/**` | Done: home, buying, tuning, race list, results, unlock, settings, Turkish and English | Device look |
-| City `src/race/world*` | Bosphorus night: licensed people and parked traffic, tiled roofs, lit windows, moving sea, bridge clear of the town | Phone budget over at one point (462k triangles at 6 s, limit 450k); people up close look flat; plane bark reads as camouflage |
-| Race feel `view.ts fx.ts hud.ts fittings.ts demo.ts`, `sim.ts` | Done: contacts 5.8 to 1.6 a lap for an ordinary scripted driver, pause menu, laps per event | Human play |
-| Audio `src/audio*` | Done by measurement: no clipping or clicks | Nobody has listened yet |
-| Cars | All nine `ready: true` | Weakest: Vantaro mirrors and lower front, Halcyon and Kante tails |
-| Serce scooter `src/car/serce.ts` | Modelled, not yet in the city | web/districts |
-| Career rules `src/career.ts` | Prizes raised so that later cars can be bought (`tools/career_curve.ts`) | Balance by human play |
-| Places and hours `src/race/place.ts` | `coast` at night; `?place=` and `?time=` pick others for review | Taksim/Istiklal and Nisantasi on web/districts, sunset and day on web/daylight |
-| iOS shell `web/ios` | Written; `build-ios.yml` has a `web` job | See below |
+| Garage and career screens `src/garage*`, `src/screens/**` | Done | Device look |
+| City `src/race/world*`, `src/race/place.ts` | Three places: coast, Beyoglu, Nisantasi. Three hours: night, sunset, day (`world/hour.ts`). `?place=` and `?time=` choose for review | Far shore by day still a little toy-like, sea glints, vans |
+| Race feel `view.ts fx.ts hud.ts`, `sim.ts` | Done | Human play |
+| Audio `src/audio*` | Done by measurement | Nobody has listened yet |
+| Cars | All nine drivable; Serce scooters stand on the pavements | Vantaro mirrors and lower front, Halcyon and Kante tails |
+| Career `src/career.ts` | 20 races. The stars needed equal the race number, so a podium always opens the next race. Rivals eased on 2026-12-25 | Balance by human play |
+| iOS shell `web/ios` | Builds and starts in the simulator | A real iPhone |
 
-Order: city and unfinished rounds, remaining cars, career screens, districts and daylight, independent-game-qa gate, TestFlight.
+QA gate: `web/docs/QA_2026-12-25.md`.
+
+Two traps found on 2026-12-25:
+- Never set `ctx.filter` on a canvas and then draw many shapes: each one becomes a blur pass on the graphics card, which reset the driver (coast by day, black screen). Safari ignores it anyway. Use `softly()` in `world/kit.ts`.
+- What a race creates must be freed in `RaceView.leave()` or `dispose()`. Check with `node tools/qa_leak.mjs`.
 
 ## How the work is organised
 - Lead owns `main.ts`, `ctx.ts`, `car/fleet.ts`, `car/design.ts`, merges and judges pictures. One specialist per area in its own git worktree, disjoint files, acceptance criteria in the task, independent review after.
