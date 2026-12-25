@@ -113,5 +113,5 @@ export class Garage {
   }
   private time = 0; private arrive = 0; private name = 0; private pan = 0; private at = 0;
   /** Where the car's name begins, for the upright framing; unchanged while another screen hides it. */
-  readonly measure = (): void => { this.name = $(this.drama ? '#s-menu' : '#g-car').offsetTop || this.name; /* offsets ignore the panels' arriving */ };
+  readonly measure = (): void => { this.name = $(this.drama ? '#m-feature' : '#g-car').offsetTop || this.name; /* offsets ignore the panels' arriving */ };
 }

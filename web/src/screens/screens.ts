@@ -73,7 +73,8 @@ export class Screens {
     put('#r-back', `‹ ${this.racesFrom === 'menu' ? T.menu : T.back}`); this.frameCar(); requestAnimationFrame(() => { this.garage.measure(); this.garage.reveal(false); });
   }
   /** On a wide screen the panel stands on the right, so the car moves left to stay in view. */
-  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'menu' ? '' : '#g-car'; this.garage.shift(panel && innerWidth > innerHeight ? $(panel).offsetWidth / 2 : 0); }
+  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'menu' ? '#m-feature' : '#g-car'; // the menu's cards stand on the left, so there the car goes right
+    this.garage.shift(panel && innerWidth > innerHeight ? ($(panel).offsetWidth / 2) * (this.screen === 'menu' ? -0.8 : 1) : 0); }
   private wallet(): void {
     const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); // a level for every five stars
   }
