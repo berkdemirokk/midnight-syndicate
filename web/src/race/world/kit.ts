@@ -1,10 +1,9 @@
 /** Shared parts of the city: track layout constants, seeded random, baked lamp light, and the mesh builder every static object goes through. */
 import * as THREE from 'three';
+import { PLACES, type Place } from '../place';
 import { ROAD, type Track } from '../sim';
 
-export const H = ROAD / 2, WALK = 5.5, KERB = 0.16;
-/** Sea lies left of the road for this part of the lap (metres). */
-export const SEA_TO = 760;
+export const H = ROAD / 2, KERB = 0.16;
 /** A bend sharp enough for painted kerbs and barriers (1/m). */
 export const BEND = 0.0062;
 export const LAMP_RGB = [1, 0.58, 0.26] as const, LAMP_I = 15, LAMP_D = H + 1.1, LAMP_Y = 5.4;
@@ -18,14 +17,19 @@ export const mul = (c: RGB, k: number): RGB => [c[0] * k, c[1] * k, c[2] * k];
 /** Lamps stand every SP metres, left and right staggered; SP divides the lap so shaders can find them from the track distance alone. */
 export class Layout {
   readonly sp: number; readonly count: number; readonly left: THREE.Vector3[] = []; readonly right: THREE.Vector3[] = [];
+  /** This place's data; pavement width, and how far the water reaches along the left side (0: inland). */
+  readonly place: Place; readonly walk: number; readonly sea: number;
   constructor(readonly t: Track) {
+    this.place = PLACES[t.place]; this.walk = this.place.walk; this.sea = this.place.sea;
     this.count = Math.round(t.length / 26); this.sp = t.length / this.count;
     for (let i = 0; i < this.count; i++) for (const [l, d, o] of [[this.left, -LAMP_D, 6], [this.right, LAMP_D, 6 + this.sp / 2]] as const) { const p = t.at(o + i * this.sp, d); l.push(new THREE.Vector3(p.x, LAMP_Y, p.z)); }
   }
   curve(s: number): number { const { k, n, step } = this.t; return k[((Math.floor(s / step) % n) + n) % n]; }
   /** Strongest curvature near s, so a straight is really straight for the whole length of an object and the camera behind it. */
   bend(s: number, r = 14): number { let m = 0; for (let o = -r; o <= r; o += 4) m = Math.max(m, Math.abs(this.curve(s + o))); return m; }
-  houses(s: number, side: number): boolean { return side > 0 || (s > SEA_TO + 12 && s < this.t.length - 45); }
+  lot(s: number, side: number) { return this.place.lots.find(l => l.side === side && s > l.s && s < l.s + l.len); }
+  /** Is there a terrace of shops on this side here? */
+  houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45)) && !this.lot(s, side); }
   /** Light arriving at a point: night sky, the six nearest lamps, shop windows on that side. */
   light(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: number, d: number, out: number[]): void {
     const sky = 0.55 + 0.45 * ny; let r = 0.036 * sky + 0.030, g = 0.043 * sky + 0.022, b = 0.080 * sky + 0.022;
@@ -35,7 +39,7 @@ export class Layout {
     const side = d < 0 ? -1 : 1;
     // Wet road throws lamp light back at whatever faces it
     if (y < 4) { const o = this.t.at(s, 0), dx = o.x - x, dz = o.z - z, e = (0.13 * Math.max(0, dx * nx + dz * nz) * Math.exp(-y / 2.5)) / (Math.hypot(dx, dz) + 0.1); r += e; g += e * 0.62; b += e * 0.34; }
-    if (this.houses(s, side)) { const p = this.t.at(s, side * (H + WALK)), dx = p.x - x, dz = p.z - z, l = Math.hypot(dx, dz) + 0.3, e = 0.75 * Math.exp(-l / 3.2) * Math.max(0, Math.min(1, (5.2 - y) / 2)) * Math.max(0, 0.45 + (0.55 * (dx * nx + dz * nz)) / l); r += e; g += e * 0.6; b += e * 0.28; }
+    if (this.houses(s, side)) { const p = this.t.at(s, side * (H + this.walk)), dx = p.x - x, dz = p.z - z, l = Math.hypot(dx, dz) + 0.3, e = 0.75 * Math.exp(-l / 3.2) * Math.max(0, Math.min(1, (5.2 - y) / 2)) * Math.max(0, 0.45 + (0.55 * (dx * nx + dz * nz)) / l); r += e; g += e * 0.6; b += e * 0.28; }
     out[0] = r; out[1] = g; out[2] = b;
   }
 }

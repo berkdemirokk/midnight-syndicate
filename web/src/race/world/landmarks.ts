@@ -1,8 +1,12 @@
-/** Bridge with its necklace of lights, floodlit mosque on its pier, ferries. Light is painted into the vertices: one draw each. */
+/** Bridge with its necklace of lights, floodlit mosque on its pier, ferries; inland the church, consulate and square that break the terraces.
+ *  Light is painted into the vertices: one draw each. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import type { Glow } from './dress';
-import { Bag, H, WALK, hex, seeded, type Layout, type RGB } from './kit';
+import { CONCRETE, STAR, TILES } from './atlas';
+import { tree, type Glow } from './dress';
+import { ring } from './houses';
+import type { Spot } from './life';
+import { Bag, H, KERB, hex, mul, seeded, type Layout, type Look, type RGB } from './kit';
 import { buoy, yali } from './props';
 
 /** Angular speed of the ferries' crossing, radians per second. */
@@ -41,6 +45,70 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
     for (let k = -20; k <= 20; k += 8) glow.push({ p: new THREE.Vector3(0, 9.6, k).applyMatrix4(spin(x, -1.7, z, r)), c: [1.4, 1, 0.6], size: 1.6, mv: [way.x, 0, way.z, -FERRY] }); return { b, at: new THREE.Vector3(), way }; });
   // Opposite bank: a promenade of lamps at the waterline and house lights climbing the hill; their streaks carry the dark water
   const r = seeded(63); for (let i = 0; i < 420; i++) { const low = i < 130, a = low ? (i / 130) * Math.PI * 1.25 + 2.55 : r() * Math.PI * 1.25 + 2.55, d = 1380, w = r(); glow.push({ p: new THREE.Vector3(Math.sin(a) * d, low ? 3 + r() * 3 : 6 + r() ** 1.6 * 85, Math.cos(a) * d), c: w < 0.75 ? [2.2, 1.25, 0.55] : w < 0.92 ? [1.9, 1.7, 1.4] : [0.8, 1.3, 2.2], size: low ? 7 + r() * 4 : 2.5 + r() * 3.5 }); }
-  const shore = new Bag(lay); [622, 645, 667, 690, 714, 738].forEach((s, i) => yali(shore, s, -(H + WALK + 8.5 + (i % 3) * 1.1), i, glow)); buoy(bridge, -62, 120, false, glow); buoy(bridge, -88, -60, true, glow); buoy(bridge, -150, -190, false, glow); // far apart: inside shore they would keep the houses in full detail from everywhere
+  const shore = new Bag(lay), WALK = lay.walk; [622, 645, 667, 690, 714, 738].forEach((s, i) => yali(shore, s, -(H + WALK + 8.5 + (i % 3) * 1.1), i, glow)); buoy(bridge, -62, 120, false, glow); buoy(bridge, -88, -60, true, glow); buoy(bridge, -150, -190, false, glow); // far apart: inside shore they would keep the houses in full detail from everywhere
   return { bridge, mosque, shore, ferries };
 };
+
+const IRON = hex(0x17191d), STONE = hex(0xb4a890), RED = hex(0xa3141a), CREAM = hex(0xe6dcc0);
+/** A wall facing +z, lit from its foot: brighter below, in three bands. */
+// ashlar: courses of blocks, each a touch different, warm where the uplights reach and fading to the night above
+const face = (b: Bag, x0: number, x1: number, y0: number, y1: number, z: number, c: RGB, k = 0.2): void => { const n = Math.ceil((y1 - y0) / 0.9), m = Math.max(1, Math.round((x1 - x0) / 2.4)); for (let i = 0; i < n; i++) { const a = y0 + ((y1 - y0) * i) / n, e = y0 + ((y1 - y0) * (i + 1)) / n, o = i % 2 ? 0.5 : 0; for (let j = 0; j <= m; j++) { const u = Math.max(x0, x0 + ((j - o) * (x1 - x0)) / m), v = Math.min(x1, x0 + ((j + 1 - o) * (x1 - x0)) / m); if (v - u < 0.1) continue; const w = 0.86 + 0.24 * ((Math.abs(Math.sin(i * 12.7 + j * 5.3 + z)) * 43) % 1); b.quad([u, a, z], [v, a, z], [v, e - 0.035, z], [u, e - 0.035, z], { c: [c[0] * w * 1.12, c[1] * w * 0.94, c[2] * w * 0.72], cell: CONCRETE, glow: k * (0.3 + 0.9 * Math.exp(-a / 6)) }); } b.quad([x0, e - 0.035, z - 0.01], [x1, e - 0.035, z - 0.01], [x1, e, z - 0.01], [x0, e, z - 0.01], { c: mul(c, 0.4), glow: k * 0.5 }); } };
+/** A lit window with a rounded head. */
+const arch = (b: Bag, x: number, y: number, z: number, w: number, h: number, glow: number): void => { const k: Look = { c: hex(0xffc27a), glow }; b.quad([x - w, y, z], [x + w, y, z], [x + w, y + h - w, z], [x - w, y + h - w, z], k); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, c = ((i + 1) / 6) * Math.PI; b.tri([x, y + h - w, z], [x + Math.cos(a) * w, y + h - w + Math.sin(a) * w, z], [x + Math.cos(c) * w, y + h - w + Math.sin(c) * w, z], k); } b.box(0.08, h - w * 0.2, 0.06, x, y + (h - w * 0.2) / 2, z + 0.03, { c: IRON }, 'f'); for (let t = y + 1; t < y + h - w; t += 1) b.box(w * 2, 0.06, 0.06, x, t, z + 0.03, { c: IRON }, 'f');
+  // moulded surround standing proud of the wall
+  const m: Look = { c: mul(STONE, 1.25), glow: 0.2 }, top = y + h - w; for (const e of [-1, 1]) b.box(0.18, h - w, 0.16, x + e * (w + 0.09), y + (h - w) / 2, z + 0.05, m, 'lrf'); const A: RGB[] = []; for (let i = 0; i <= 6; i++) A.push([x + Math.cos((i / 6) * Math.PI) * (w + 0.1), top + Math.sin((i / 6) * Math.PI) * (w + 0.1), z + 0.1]); b.tube(A, 0.1, 4, m); b.box(w * 2 + 0.6, 0.16, 0.28, x, y - 0.08, z + 0.08, m, 'lrftb'); };
+const fence = (b: Bag, half: number, z: number, gate: number): void => { const k: Look = { c: IRON, gloss: 0.5 }; for (let x = -half; x <= half; x += 0.42) if (Math.abs(x) > gate) b.box(0.045, 1.9, 0.045, x, KERB + 0.95, z, k, 'fr'); for (const e of [-1, 1]) { b.box(half - gate, 0.07, 0.07, (e * (half + gate)) / 2, KERB + 1.65, z, k, 'ft'); b.box(0.5, 2.3, 0.5, e * gate, KERB + 1.15, z, { c: STONE, cell: CONCRETE }, 'lrft'); b.box(0.22, 0.3, 0.22, e * gate, KERB + 2.45, z, { c: hex(0xffd690), glow: 4 }, 'lrfkt'); } };
+const pyramid = (b: Bag, x: number, z: number, w: number, y: number, h: number, k: Look): void => { const P: RGB = [x, y + h, z], c: RGB[] = [[x - w, y, z + w], [x + w, y, z + w], [x + w, y, z - w], [x - w, y, z - w]]; c.forEach((a, i) => b.tri(a, c[(i + 1) % 4], P, k)); };
+
+/** Stone front with a steep gable, a rose window and two turrets, set back behind railings. */
+const church = (b: Bag, set: number): void => {
+  face(b, -6, 6, 0, 13, 0, STONE, 0.24); for (const x of [-5.7, -2.4, 2.4, 5.7]) { b.box(0.55, 13, 0.3, x, 6.5, 0.15, { c: STONE, cell: CONCRETE }, 'lrf'); b.box(0.8, 0.5, 0.45, x, 0.4, 0.2, { c: STONE, glow: 0.2 }, 'lrft'); b.box(0.75, 0.35, 0.4, x, 12.7, 0.18, { c: STONE, glow: 0.14 }, 'lrftb'); } const roof: Look = { c: hex(0x6a5248), cell: TILES, glow: 0.12 };
+  b.tri([-6, 13, 0], [6, 13, 0], [0, 18.5, 0], { c: STONE, glow: 0.08 }); for (const e of [-1, 1]) { b.tube([[e * 6.2, 13, 0.15], [0, 18.8, 0.15]], 0.18, 4, { c: STONE, glow: 0.2 }); b.quad([e * 6, 13, 0], [e * 6, 13, -12], [0, 18.5, -12], [0, 18.5, 0], roof); face(b, e * 7.3 - 1.3, e * 7.3 + 1.3, 0, 17, 0.4, STONE, 0.3); b.box(2.6, 17, 2.4, e * 7.3, 8.5, -0.8, { c: STONE, glow: 0.05 }, e < 0 ? 'l' : 'r'); for (const y of [13, 17]) b.box(3, 0.35, 2.9, e * 7.3, y, -0.8, { c: STONE, glow: 0.18 }, 'lrftb'); arch(b, e * 7.3, 13.6, 0.43, 0.55, 2.4, 0.5); pyramid(b, e * 7.3, -0.8, 1.45, 17.15, 4.2, roof); b.box(0.07, 0.9, 0.07, e * 7.3, 21.7, -0.8, { c: hex(0xc9a256), glow: 0.5 }, 'lf'); arch(b, e * 3.8, 3.2, 0.03, 0.75, 4.2, 0.55); }
+  b.quad([-1.9, 8.3, 0.04], [1.9, 8.3, 0.04], [1.9, 12.1, 0.04], [-1.9, 12.1, 0.04], { c: [1, 0.72, 0.4], cell: STAR, glow: 1.5 });
+  arch(b, 0, KERB, 0.05, 1.5, 5.4, 0.4); arch(b, 0, KERB, 0.07, 1.05, 4.6, 0.95); for (let i = 0; i < 3; i++) b.box(5.6 - i * 0.9, 0.18, 0.5, 0, KERB + 0.09 + i * 0.18, 1.6 - i * 0.45, { c: STONE, cell: CONCRETE }, 'lrft'); b.box(17.2, 0.5, 0.35, 0, 7.6, 0.1, { c: STONE, glow: 0.2 }, 'tbf');
+  fence(b, 14.5, set - 0.15, 2.2);
+};
+/** A wide neoclassical mission house: six columns under a pediment, two rows of tall windows, railings and lamps. */
+const consulate = (b: Bag, set: number, r: () => number): void => {
+  const c = hex(0xe2d6bc); face(b, -14, 14, 0, 11.6, 0, c, 0.17); for (const y of [0.9, 5.6, 10.6]) b.box(28.2, 0.3, 0.4, 0, y, 0.1, { c, glow: 0.14 }, 'tbf'); for (let x = -13.475; x < 14; x += 2.45) b.box(0.36, 11, 0.18, x, 5.5, 0.09, { c, glow: 0.1 }, 'lrf'); b.box(28, 11.6, 9, 0, 5.8, -4.5, { c, glow: 0.04 }, 'lr'); b.box(28.8, 0.7, 1, 0, 11.8, -0.2, { c, glow: 0.14 }, 'lrftb');
+  for (let i = -5; i <= 5; i++) for (const y of [1.6, 6.8]) if (i) { const x = i * 2.45; arch(b, x, y, 0.03, 0.55, y < 3 ? 3 : 3.4, r() < 0.55 ? 0.75 : 0.07); b.box(1.5, 0.16, 0.3, x, y - 0.1, 0.1, { c, glow: 0.2 }, 'tbf'); }
+  for (let i = 0; i < 6; i++) b.lathe([[0.48, 0], [0.36, 0.4], [0.3, 7.6], [0.46, 8]], 8, { c, glow: 0.3 }, -5.25 + i * 2.1, KERB, 2);
+  b.box(12, 0.9, 2.8, 0, 8.65, 1.1, { c, glow: 0.2 }, 'lrftb'); b.tri([-6.2, 9.1, 2.5], [6.2, 9.1, 2.5], [0, 11.4, 2.5], { c, glow: 0.15 }); for (const e of [-1, 1]) b.quad([e * 6.2, 9.1, 2.5], [e * 6.2, 9.1, 0], [0, 11.4, 0], [0, 11.4, 2.5], { c: hex(0x6a5248), cell: TILES, glow: 0.1 });
+  arch(b, 0, KERB, 0.06, 1.2, 4.4, 0.9);
+  for (const x of [-16.5, 16.5]) { const u = b.part(x, 0, set * 0.55); tree(b, r, true, false); u(); } fence(b, 19, set - 0.15, 2.4);
+};
+/** The nostalgic tram, red and cream, standing on its own rails along x, lit from inside. */
+const tramcar = (b: Bag, glow: Glow[]): void => {
+  const L = 4.7, W = 1.12, R = 0.8, P: [number, number][] = []; for (const [cx, cz, a0] of [[-L + R, W - R, Math.PI], [L - R, W - R, Math.PI / 2], [L - R, -W + R, 0], [-L + R, -W + R, -Math.PI / 2]] as const) for (let i = 0; i <= 3; i++) { const a = a0 - (i / 6) * Math.PI; P.push([cx + Math.cos(a) * R, cz + Math.sin(a) * R]); } P.push(P[0]);
+  const red: Look = { c: RED, glow: 0.3, gloss: 0.8 }, cream: Look = { c: CREAM, glow: 0.28, gloss: 0.6 };
+  ring(b, P, 0.32, 0.6, { c: IRON }); ring(b, P, 0.6, 1.5, red); ring(b, P, 1.5, 1.62, cream); ring(b, P, 1.62, 2.5, { c: [1, 0.74, 0.42], glow: 0.9 }); ring(b, P, 2.5, 2.72, red); ring(b, P, 2.72, 2.84, cream);
+  for (let i = 1; i < P.length; i++) { const [a, c] = [P[i - 1], P[i]], n = Math.max(1, Math.round(Math.hypot(c[0] - a[0], c[1] - a[1]) / 0.95)); for (let k = 0; k < n; k++) { const x = a[0] + ((c[0] - a[0]) * k) / n, z = a[1] + ((c[1] - a[1]) * k) / n; b.box(0.09, 0.92, 0.09, x * 1.003, 2.06, z * 1.004, red, 'lrfk'); } b.tri([a[0], 2.84, a[1]], [c[0], 2.84, c[1]], [0, 3.18, 0], cream); }
+  b.box(5.4, 0.26, 1.1, 0, 3.22, 0, red, 'lrtfk'); b.tube([[-1.4, 3.3, 0], [0.5, 4.9, 0], [1.3, 5.72, 0]], 0.035, 4, { c: IRON });
+  for (const x of [-2.8, 2.8]) for (const z of [-0.72, 0.72]) b.box(1.5, 0.42, 0.16, x, 0.24, z, { c: IRON }, 'lrfkt'); for (const e of [-1, 1]) { b.box(0.06, 0.2, 0.3, e * (L + 0.02), 1.05, 0, { c: [1, 0.9, 0.7], glow: 5 }, 'lr'); glow.push({ p: b.point(e * (L + 0.15), 1.05, 0), c: [1.8, 1.4, 0.8], size: 1.4 }); }
+};
+/** The square: stone paving, a lantern monument of four arches round a flame-topped shaft, the tram at its edge, benches and tall lamps. */
+const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
+  for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { const x0 = -half + (half * i) / 6, x1 = x0 + half / 6, z0 = (-set * j) / 5, z1 = z0 - set / 5; b.quad([x0, 0.13, z0], [x1, 0.13, z0], [x1, 0.13, z1], [x0, 0.13, z1], { c: mul(hex(0x8d8478), (i + j) % 2 ? 1 : 0.86), cell: CONCRETE, gloss: 0.35, soft: true }); }
+  const mz = -13, m: Look = { c: STONE, cell: CONCRETE }, lit: Look = { c: STONE, glow: 0.34 }, bronze: Look = { c: hex(0x9a7236), glow: 0.3, gloss: 1 };
+  b.lathe([[7.4, 0.14], [7.4, 0.17], [5.4, 0.18]], 24, { c: hex(0x4a4038), gloss: 0.6, soft: true }, 0, 0, mz); b.lathe([[4.6, 0.14], [4.5, 0.42], [3.8, 0.44], [3.7, 0.72], [3, 0.74], [2.9, 1.02], [0, 1.02]], 8, m, 0, 0, mz);
+  for (const e of [-1, 1]) for (const f of [-1, 1]) { b.box(0.85, 5.6, 0.85, e * 1.75, 3.8, mz + f * 1.75, lit, 'lrfk'); b.box(1.1, 0.4, 1.1, e * 1.75, 6.75, mz + f * 1.75, m, 'lrfktb'); }
+  for (const [ry, q] of [[0, 1], [0, -1], [Math.PI / 2, 1], [Math.PI / 2, -1]] as const) { const u = b.part(0, 0, mz, ry); b.tube([[-1.6, 6.9, q * 1.75], [-1.1, 7.75, q * 1.75], [0, 8.15, q * 1.75], [1.1, 7.75, q * 1.75], [1.6, 6.9, q * 1.75]], 0.24, 5, lit); u(); }
+  b.box(4.5, 0.45, 4.5, 0, 8.35, mz, { c: STONE, glow: 0.2 }, 'lrfktb'); pyramid(b, 0, mz, 2.1, 8.55, 1.7, { c: hex(0x56706a), glow: 0.2 });
+  b.lathe([[0.75, 1], [0.55, 1.5], [0.3, 6.4], [0.5, 6.7], [0, 6.9]], 8, bronze, 0, 0, mz); b.lathe([[0.1, 10.2], [0.34, 10.8], [0.12, 11.5], [0, 12]], 7, { c: hex(0xffb050), glow: 2.6 }, 0, 0, mz);
+  glow.push({ p: b.point(0, 10.9, mz), c: [2.4, 1.3, 0.5], size: 3.5 }); for (const e of [-1, 1]) for (const f of [-1, 1]) glow.push({ p: b.point(e * 2.9, 1.2, mz + f * 2.9), c: [2, 1.3, 0.6], size: 1.8 });
+  // Tram at the edge of the square, on a short length of track with its wire
+  { const z = -2.3, x = 27; for (const d of [-0.72, 0.72]) b.box(34, 0.03, 0.1, x - 6, 0.16, z + d, { c: hex(0xa8a49c), gloss: 1 }, 't'); b.box(34, 0.03, 0.03, x - 6, 5.8, z, { c: IRON }, 'bf'); const u = b.part(x, 0.14, z); tramcar(b, glow); u(); }
+  // Lamps with three globes, benches, a row of bollards at the kerb
+  for (const x of [-34, -12, 12, 34]) { const z = -19.5; b.lathe([[0.22, 0], [0.09, 0.6], [0.06, 4.4]], 6, { c: IRON, gloss: 0.5 }, x, 0.14, z); for (const [dx, y] of [[-0.55, 4.3], [0, 4.9], [0.55, 4.3]] as const) { b.tube([[x, 4, z], [x + dx, y, z]], 0.025, 3, { c: IRON }); b.lathe([[0, -0.2], [0.2, 0], [0, 0.22]], 6, { c: [1, 0.74, 0.44], glow: 4 }, x + dx, y + 0.3, z); } glow.push({ p: b.point(x, 5, z), c: [1.8, 1.1, 0.5], size: 2.8 }); }
+  for (const x of [-9, 9]) { b.box(2.2, 0.1, 0.5, x, 0.6, -7, { c: hex(0x7a5232) }, 'lrtfk'); b.box(2.2, 0.45, 0.07, x, 0.95, -7.26, { c: hex(0x7a5232) }, 'lrtfk'); for (const d of [-0.9, 0.9]) b.box(0.08, 0.5, 0.45, x + d, 0.36, -7, { c: IRON }, 'lrf'); }
+  for (let x = -half + 2; x < half; x += 3) if (Math.abs(x - 21) > 17) b.lathe([[0.09, 0], [0.055, 0.7], [0.075, 0.82], [0, 0.93]], 5, { c: IRON, gloss: 0.5 }, x, KERB, 0.4);
+  for (const x of [-40, -24, 2, 40]) { const u = b.part(x, 0, -set + 4); tree(b, r, true, false); u(); }
+};
+
+export const lots = (lay: Layout, glow: Glow[], spots: Spot[]): Bag[] => lay.place.lots.map((l, i) => {
+  const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), back = l.what === 'square' ? d : d + l.side * l.set;
+  b.at(s, back, 0, (-l.side * Math.PI) / 2);
+  if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r);
+  else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
+  return b;
+});

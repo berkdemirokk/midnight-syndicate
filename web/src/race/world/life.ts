@@ -1,7 +1,7 @@
 /** Things that move: the crowd (see people.ts), gulls, damp air under the lamps, steam. All instanced; only what stands near the camera is sent. */
 import * as THREE from 'three';
 import { tier } from '../../ctx';
-import { H, SEA_TO, WALK, seeded, type Layout, type Rnd } from './kit';
+import { H, seeded, type Layout, type Rnd } from './kit';
 import { People, crowd, type Clip, type Crowd, CLIPS } from './people';
 import { HAZE, inMirror, noise, time } from './shader';
 
@@ -30,12 +30,12 @@ const cast = (lay: Layout, spots: Spot[], wisps: Wisp[]): { actors: Actor[]; car
   for (const p of carts) add(p.s, p.d, p.rot, Math.abs(p.d) > H + 3 ? 'idle' : 'talk', p.seed);
   // Two places on the water with a player and two who stopped to listen
   const taken: { x: number; z: number }[] = [...seats, ...carts.map(p => xz(p.s, p.d))];
-  for (const s of [292, 655]) { const d = -(H + 4.6); taken.push(xz(s, d), xz(s - 1, d + 0.9), xz(s + 1.1, d + 0.8)); add(s, d, -Math.PI / 2, 'play', 0.21 + s * 0.001, { fig: 0 }); add(s - 1, d + 0.9, 0.7, 'idle', 0.4, { fig: 5 }); add(s + 1.1, d + 0.8, 2.3, 'phone', 0.8, { fig: 1 }); }
+  for (const s of lay.sea ? [292, 655] : []) { const d = -(H + 4.6); taken.push(xz(s, d), xz(s - 1, d + 0.9), xz(s + 1.1, d + 0.8)); add(s, d, -Math.PI / 2, 'play', 0.21 + s * 0.001, { fig: 0 }); add(s - 1, d + 0.9, 0.7, 'idle', 0.4, { fig: 5 }); add(s + 1.1, d + 0.8, 2.3, 'phone', 0.8, { fig: 1 }); }
   // Those who stand: by the rail over the water, or out of the way against the shop fronts, two of them facing each other
   const pairs = new Map<number, Spot[]>(); let last: Spot | undefined;
   for (const p of stand) { if (carts.includes(p)) continue; if (last && p.look !== undefined && Math.abs(p.s - last.s) < 1.3) pairs.get(last.s)!.push(p); else pairs.set(p.s, [(last = p)]); }
   for (const [p, mate] of pairs.values()) {
-    const sd = Math.sign(p.d), sea = sd < 0 && p.s < SEA_TO, h = fract(p.seed * 57.3), lean = sea && h < 0.65, d = sd * (H + (lean ? WALK - 0.62 : sea ? 4.5 : 4.75)), at = xz(p.s, d);
+    const sd = Math.sign(p.d), sea = sd < 0 && p.s < lay.sea, h = fract(p.seed * 57.3), lean = sea && h < 0.65, d = sd * (H + (lean ? lay.walk - 0.62 : sea ? 4.5 : 4.75)), at = xz(p.s, d);
     if (taken.some(q => gap(q, at) < 1.5)) continue; taken.push(at);
     const street = (sd * Math.PI) / 2, to = lean ? -street : street;
     if (mate) { taken.push(xz(p.s + 0.8, d)); if (lean) { add(p.s, d, to + 0.12, 'lean', p.seed); add(p.s + 0.72, d, to - 0.2, h < 0.3 ? 'lean' : 'talk', p.seed + 0.37); } else { add(p.s, d, sd * 0.3, 'talk', p.seed); add(p.s + 0.82, d, Math.PI - sd * 0.3, h < 0.5 ? 'idle' : 'talk', p.seed + 0.37); } }
@@ -108,7 +108,7 @@ export class Life {
     this.mirrored.m.visible = n[0] > 0; this.shade.g.instanceCount = floors; this.shade.m.visible = floors > 0; shade.needsUpdate = true;
     const near = this.wisps.map(w => ({ w, d: w.p.distanceTo(c), a: (w.p.x - c.x) * f.x + (w.p.z - c.z) * f.z })).filter(q => q.a > -4 && q.d < CAP.airTo).sort((a, b) => a.d - b.d).slice(0, CAP.air), [aP, aA] = this.air.a;
     near.forEach(({ w }, i) => { const cone = w.kind === 'cone'; aP.setXYZW(i, w.p.x, w.p.y, w.p.z, cone ? 0 : 1); aA.setXYZW(i, cone ? 6.4 : 0.9, cone ? 5.1 : 1.9, (w.p.x * 0.37 + w.p.z * 0.71) % 1, cone ? 0.115 : 0.55); }); this.air.g.instanceCount = near.length; this.air.m.visible = near.length > 0; aP.needsUpdate = aA.needsUpdate = true;
-    this.gulls.visible = c.x < 60;
+    this.gulls.visible = this.lay.sea > 0 && c.x < 60;
     if (meta) (window as unknown as { __people: number[] }).__people = n; // review tools wait for the bake and count who is drawn
   }
 }
