@@ -20,6 +20,7 @@ const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void 
 const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 4, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
   drift: 0, grace: 0, time: 0, gain: 0, nitro: 0, bank: 0 });
 let S = fresh();
+$('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
 export const resetHud = (): void => { S = fresh(); for (const id of ['#call', '#drift', '#warn', '#draft', '#lapinfo']) $(id).className = ''; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); };
 /** One banner at a time; a weightier one is not talked over. */
 const call = (title: string, sub: string, rank: number): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); play(e, 'show'); };

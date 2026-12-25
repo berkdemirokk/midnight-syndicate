@@ -26,7 +26,7 @@ export class Screens {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#r-back': `‹ ${T.back}`, '#s-races h2': T.races, '#f-back': T.back, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quit, '#u-tap': T.tap })) put(id, text);
-    $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
+    $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints();
     $('#start').onclick = () => this.open('races'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = $('#r-back').onclick = () => this.open('home'); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.buy());
     $('#f-back').onclick = () => toGarage(); $('#f-retry').onclick = () => this.go(this.raced!); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);

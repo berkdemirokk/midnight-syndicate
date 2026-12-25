@@ -61,7 +61,10 @@ const frame = (now: number): void => {
   if (!test && mode === 'race' && !q.has('scale')) { slow = slow * 0.97 + dt * 0.03; if (++tick > 90 && slow > 0.02 && screen.scale > 0.75) { screen.scale = Math.max(0.75, screen.scale * 0.85); fit(); tick = 0; } }
 };
 // A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen
-r.domElement.addEventListener('webglcontextlost', () => { sound.play(false); mode = 'load'; const again = (): void => { const at = Number(sessionStorage.getItem('se.lost') ?? 0); if (Date.now() - at > 20_000) { sessionStorage.setItem('se.lost', String(Date.now())); location.reload(); } }; if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else setTimeout(again, 800); });
+r.domElement.addEventListener('webglcontextlost', () => {
+  sound.play(false); mode = 'load'; const at = Number(sessionStorage.getItem('se.lost') ?? 0), again = (): void => { sessionStorage.setItem('se.lost', String(Date.now())); location.reload(); };
+  setTimeout(() => (document.hidden ? document.addEventListener('visibilitychange', again, { once: true }) : again()), Math.max(800, at + 15_000 - Date.now())); // a second loss soon after waits, so it cannot reload in a loop
+});
 document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) { sound.play(false); pause(); } else if (mode === 'race' && !menu.open) sound.play(true); });
 document.body.classList.toggle('touch', matchMedia('(pointer: coarse)').matches || q.has('touch'));
 const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick]) garage.car = pick;

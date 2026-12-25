@@ -28,7 +28,7 @@ await p.reload(); await wait(p, 'window.__frames>2'); await p.waitForTimeout(250
 const log = async name => console.log(name.padEnd(28), JSON.stringify({ ...(await p.evaluate(() => window.__gl())), ...(await mem()), lost: await p.evaluate(() => window.__lost()) }));
 await log('start garage');
 // sunset, beyoglu night, nisantasi day, coast day, beyoglu sunset, nisantasi night, coast night, nisantasi sunset, beyoglu night; then the first ones again
-const order = ['c1e1', 'c2e1', 'c3e2', 'c1e2', 'c2e4', 'c3e4', 'c1e4', 'c4e3', 'c4e2', 'c1e1', 'c2e1', 'c3e2', 'c1e2', 'c2e4', 'c3e4', 'c1e4'];
+const order = process.env.ORDER?.split(',') ?? ['c1e1', 'c2e1', 'c3e2', 'c1e2', 'c2e4', 'c3e4', 'c1e4', 'c4e3', 'c4e2', 'c1e1', 'c2e1', 'c3e2', 'c1e2', 'c2e4', 'c3e4', 'c1e4'];
 for (let n = 0; n < Math.min(count, order.length); n++) {
   const id = order[n], chapter = Number(id[1]);
   await p.tap('#start'); await p.tap(`#r-chapters button:nth-child(${chapter})`);
