@@ -18,7 +18,8 @@ const sunny = (): THREE.Texture => {
     vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: `uniform vec3 S,sc,hz,up; varying vec3 d; float h(float n){ return fract(sin(n*127.1)*43758.5453); }
       void main(){ vec3 v=normalize(d); float m=max(dot(v,S),0.),az=atan(v.z,v.x);
-        vec3 c=mix(hz,up,pow(clamp(v.y,0.,1.),.45));
+        vec3 w=mix(vec3(.45,.55,.8),hz,smoothstep(-.3,.8,dot(normalize(v.xz+1e-5),normalize(S.xz)))); // the horizon is warm only on the sun's side
+        vec3 c=mix(${set ? 'w' : 'hz'},up,pow(clamp(v.y,0.,1.),.45));
         c+=hz*.5*smoothstep(.55,.9,sin(az*5.+v.y*9.)*sin(az*3.-v.y*23.))*smoothstep(.08,.2,v.y)*smoothstep(.7,.3,v.y); // cloud bars
         c+=sc*(pow(m,40.)*.5+smoothstep(.9990,.9996,m)*30.);
         float street=smoothstep(-.15,.35,v.x); // houses on the land side, low hills over the water

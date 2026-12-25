@@ -42,7 +42,7 @@ export const setHour = (t: Time): void => { hourOf(t); HAZE = hr.sun ? sunHaze()
 export const sunGLSL = (): string => !hr.sun ? '' : `
   uniform sampler2D shMap; uniform vec4 shBox;
   float sunLit(vec3 p){ vec2 h=texture2D(shMap,(p.xz-shBox.xy)*shBox.zw).rg*32.,l=smoothstep(vec2(-.35),vec2(.08),p.y-h); float dapple=smoothstep(.40,.64,texture2D(nz,vec2(p.x+p.y*.6,p.z-p.y*.4)*.11).g); return l.x*mix(.3+.7*dapple,1.,l.y); }
-  vec3 ambient(vec3 n){ return mix(GNDA,SKYA,n.y*.5+.5)+GNDA*SUNC*.12*(1.-max(n.y,0.)); }`;
+  vec3 ambient(vec3 n){ return mix(GNDA,SKYA,n.y*.5+.5)+GNDA*SUNC*.12*(1.-max(n.y,0.))+SUNC*vec3(.075,.058,.042)*max(-dot(n.xz,SUND.xz),0.); /* a wall turned from the sun faces the sunlit one across the street */ }`;
 /** Street lamps from track coordinates: x metres right of the centre line, y metres along the lap. */
 export const lampGLSL = (l: Layout): string => `
   const vec3 LAMP=vec3(${LAMP_RGB.map(x => f(x * hr.lamp)).join()});
