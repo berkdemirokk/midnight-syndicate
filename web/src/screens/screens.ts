@@ -2,7 +2,7 @@
 import './screens.css';
 import type { Sound } from '../audio';
 import { FLEET, READY, type CarId } from '../car/fleet';
-import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, ACHIEVEMENTS, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
@@ -52,6 +52,7 @@ export class Screens {
     $('#unlock').onclick = () => this.closeUnlock();
     this.menu = new Menu(this, garage); $('#r-chapters').className = 'seg';
     const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; $('#s-races h2').replaceWith(seasons);
+    const stars3 = el('p', T.starRule(EVENTS[0].clean)); stars3.id = 'r-rule'; $('#r-list').before(stars3); // the same for every race, so it is said once
     this.applySound(); this.open('menu');
   }
 
@@ -227,7 +228,7 @@ export class Screens {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
-      const info = why || `${this.rule(e)}<br>${this.goals(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      const info = why || `${this.rule(e)}<br>${isSolo(e.mode) ? `${this.goals(e)}<br>` : ''}${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
       return this.row(e, String((e.chapter % 4) * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
@@ -241,10 +242,10 @@ export class Screens {
     if (e.mode === 'duel') return T.rule.duel(rivalNames(e)[0]);
     return T.rule[e.mode];
   }
-  /** What earns the stars: the three targets of a solo run, and the third star's extra condition. */
+  /** The three targets of a solo run. */
   private goals(e: RaceEvent): string {
     const show = e.mode === 'drift' ? num : clock;
-    return isSolo(e.mode) ? `${targetsOf(e, this.save.miss[e.id]).map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).reverse().join(' · ')} · ${T.third(e.clean)}` : T.clean(e.clean);
+    return targetsOf(e, this.save.miss[e.id]).map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).reverse().join(' · ');
   }
   private today(): HTMLLIElement {
     const day = dayKey(), e = daily(day), done = dailyDone(this.save, day), streak = this.save.daily?.streak;
@@ -321,10 +322,6 @@ export class Screens {
   // ---------- settings
   applySound(): void { this.sound.setMuted(!settings.sound); $('#mute').classList.toggle('off', !settings.sound); }
   toggleSound(): void { settings.sound = !settings.sound; keep(); this.applySound(); }
-  private feats(): HTMLElement {
-    const has = this.save.ach;
-    return el('details', `<summary>${T.feats} ${has.length}/${ACHIEVEMENTS.length}</summary><ul>${ACHIEVEMENTS.map(a => `<li class="${has.includes(a.id) ? 'on' : ''}"><b>${has.includes(a.id) ? '★' : '☆'} ${say(a.name)}</b> ${say(a.how)}</li>`).join('')}</ul>`, 'feats');
-  }
   private options(): void {
     const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); seg.role = 'group'; seg.ariaLabel = name; for (const [label, on, pick] of choices) { const b = el('button', label); b.ariaPressed = String(on); if (label === 'English') b.lang = 'en'; b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
     const flip = (name: string, on: boolean, f: () => void): HTMLElement => row(name, [[T.on, on, f], [T.off, !on, f]]);
@@ -337,6 +334,6 @@ export class Screens {
       pick(T.fps, 'fps', [['60', 60], ['30', 30]]),
       pick(T.camera, 'camera', [[T.chase, 'chase'], [T.far, 'far'], [T.bonnet, 'bonnet']]),
       pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
-      pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]), this.feats());
+      pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]));
   }
 }

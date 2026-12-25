@@ -90,7 +90,7 @@ test('achievements are earned once and kept, and a save without them loads', () 
   assert.deepEqual(readSave(JSON.stringify(s)).ach, s.ach); assert.deepEqual(readSave('{"v":1,"ach":["win","nope",3]}').ach, ['win']);
   const old = JSON.parse(JSON.stringify(newSave())); delete old.ach; assert.deepEqual(readSave(JSON.stringify(old)), newSave());
 });
-test('a boss eases only after a second loss, and no further than six steps', () => {
-  const e = EVENTS.find(x => x.mode === 'duel')!; assert.equal(eased(e, 1), e); assert.ok(eased(e, 2).skills[0] < e.skills[0]);
-  assert.deepEqual(eased(e, 99), eased(e, 7)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 6 * 0.035) < 1e-9); assert.equal(eased(EVENTS[0], 99), EVENTS[0]);
+test('a boss eases after every loss, and no further than four steps', () => {
+  const e = EVENTS.find(x => x.mode === 'duel')!; assert.equal(eased(e, 0), e); assert.ok(eased(e, 1).skills[0] < e.skills[0]); assert.ok(eased(e, 2).skills[0] < eased(e, 1).skills[0]);
+  assert.deepEqual(eased(e, 99), eased(e, 4)); assert.ok(Math.abs(e.skills[0] - eased(e, 99).skills[0] - 4 * 0.06) < 1e-9); assert.equal(eased(EVENTS[0], 99), EVENTS[0]);
 });
