@@ -1,7 +1,7 @@
 /** Pictures drawn in code: shop signs, people, foliage, ironwork, walls, plus the road, pavement and decal maps. */
 import * as THREE from 'three';
 import { hr } from './hour';
-import { canvas, seeded, type Cell, type Rnd } from './kit';
+import { canvas, seeded, type Cell, type Rnd, softly } from './kit';
 
 const AW = 2048, AH = 1024;
 const cell = (x: number, y: number, w: number, h: number, pad = 2): Cell => [(x + pad) / AW, 1 - (y + h - pad) / AH, (x + w - pad) / AW, 1 - (y + pad) / AH];
@@ -96,7 +96,7 @@ export const roadMask = (): THREE.CanvasTexture => {
     [['124', '130'], ['136', '120'], ['118', '136']].forEach(([a, g], i) => { c.fillStyle = `rgb(${a},${g},140)`; c.fillRect(i * (W / 3), 0, W / 3, L); });
     for (let i = 0; i < 900; i++) { const s = 6 + r() * 40, q = r() < 0.5 ? 0 : 255; c.fillStyle = `rgba(${q},${q},${q},${0.035 * r()})`; const x = r() * W, y = r() * L; wrap(y - s, s * 2, o => { c.beginPath(); c.ellipse(x, o + s, s * 0.6, s * 1.6, 0, 0, 7); c.fill(); }); }
     // Wheel tracks: polished, darker, a few millimetres low, so they hold water
-    c.filter = 'blur(7px)'; for (const lane of [-5, 0, 5]) for (const w of [-0.82, 0.82]) { c.fillStyle = 'rgba(84,70,84,.34)'; c.fillRect(mx(lane + w) - 10, -40, 20, L + 80); } c.filter = 'none';
+    softly(c, 9, c => { c.fillStyle = 'rgba(84,70,84,.34)'; for (const lane of [-5, 0, 5]) for (const w of [-0.82, 0.82]) c.fillRect(mx(lane + w) - 10, 0, 20, L); });
     // Racing line: rubber from many passes
     c.globalAlpha = 0.16; c.strokeStyle = 'rgb(48,92,120)'; for (let i = 0; i < 16; i++) { c.lineWidth = 6 + r() * 6; const a = r() * 6, b = r() * 1.6 - 0.8; c.beginPath(); for (let y = -20; y <= L + 20; y += 32) c.lineTo(mx(b + Math.sin((y / L) * Math.PI * 2 + a * 0.3) * 1.7 + (i % 2 ? 0.8 : -0.8)), y); c.stroke(); } c.globalAlpha = 1;
     // Trench repairs with sealed edges

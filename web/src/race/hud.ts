@@ -27,7 +27,7 @@ const call = (title: string, sub: string, rank: number): void => { if (S.call > 
 const laps = (race: Race, c: CarSim): void => {
   // A race picked up part way (review runs) has no lap start to measure from
   if (Number.isNaN(S.lap)) { S.lap = c.lap; S.lapStart = race.clock > 1 && c.lap >= 0 ? NaN : 0; return; }
-  if (c.lap <= S.lap) return; S.lap = c.lap;
+  if (c.lap <= S.lap) return; S.lap = c.lap; if (c.lap === 0) return; // over the line from the grid: the first lap runs from the green light
   if (Number.isNaN(S.lapStart)) { S.lapStart = race.clock; if (c.lap >= race.laps) call(T.done, fmt(c.done || race.clock), 3); else if (c.lap === race.laps - 1) call(T.final, '', 3); return; }
   const t = race.clock - S.lapStart, record = !S.best || t < S.best; S.lapStart = race.clock; if (record) S.best = t;
   put('#last', fmt(t)); put('#best', fmt(S.best)); flag('#lapinfo', 'show', true);

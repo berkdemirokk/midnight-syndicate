@@ -3,15 +3,16 @@ import * as THREE from 'three';
 import { r } from './ctx';
 import { hr } from './race/world/hour';
 
-const bake = (s: THREE.Scene): THREE.Texture => { const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, 0.02).texture; g.dispose(); return t; };
-const night = (): THREE.Texture => { const s = new THREE.Scene(); s.background = new THREE.Color(0x070a16); const add = (w: number, h: number, p: [number, number, number], c: number, k: number): void => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
+/** The caller owns the target: disposing only its texture would leave the framebuffer behind. The little scene is spent once it is baked. */
+const bake = (s: THREE.Scene, blur = 0.02): THREE.WebGLRenderTarget => { const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, blur); g.dispose(); s.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); return t; };
+const night = (): THREE.WebGLRenderTarget => { const s = new THREE.Scene(); s.background = new THREE.Color(0x070a16); const add = (w: number, h: number, p: [number, number, number], c: number, k: number): void => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(...p); m.lookAt(0, 0, 0); s.add(m); };
   for (let i = -4; i <= 4; i++) { add(1.5, 1.8, [10, 1.6, i * 3], 0xff9838, 3.2); add(1, 1.3, [10, 5, i * 3 + 1], 0xffa850, 1.1); add(0.5, 0.5, [-7, 5, i * 5], 0xffb060, 9); add(0.5, 0.5, [7, 7, i * 5 + 2], 0xffb060, 9); } add(30, 3, [-16, 1.2, 0], 0x25407a, 0.9); add(20, 9, [0, 14, 0], 0x1a2550, 0.8);
   const f = new THREE.Mesh(new THREE.CircleGeometry(30, 24), new THREE.MeshBasicMaterial({ color: 0x0b0906 })); f.rotation.x = -Math.PI / 2; f.position.y = -1; s.add(f); return bake(s); };
 /**
  * What a polished body shows: a bright sky with a small, very bright sun, a sharp horizon with the house row and the far hills cut out against it,
  * and dark ground below. The hard edges are the point: they run along the flanks and the glass as the lines a real car has.
  */
-const sunny = (): THREE.Texture => {
+const sunny = (): THREE.WebGLRenderTarget => {
   const set = hr.time === 'sunset', s = new THREE.Scene();
   const rgb = (v: number[]): THREE.Color => new THREE.Color().setRGB(v[0], v[1], v[2]);
   s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 96, 64), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { S: { value: new THREE.Vector3(...hr.dir) }, sc: { value: rgb([...hr.col]) }, hz: { value: rgb(set ? [1.9, 1.0, 0.45] : [1.7, 1.9, 2.2]) }, up: { value: rgb(set ? [0.08, 0.16, 0.38] : [0.16, 0.36, 0.95]) } },
@@ -28,9 +29,9 @@ const sunny = (): THREE.Texture => {
           wall*=1.-.6*step(.55,fract(v.y*16.))*step(.4,fract(az*56.))*street; c=wall; }
         if(v.y<0.){ c=mix(vec3(.085,.075,.07)+sc*.012,vec3(.022,.02,.022),smoothstep(0.,-.5,v.y)); c+=vec3(.25)*step(abs(v.x-.28),.012)*step(.4,fract(v.z*7.))*step(-.3,v.y); }
         gl_FragColor=vec4(c,1.); }` })));
-  const g = new THREE.PMREMGenerator(r), t = g.fromScene(s, 0).texture; g.dispose(); return t;
+  return bake(s, 0);
 };
-export const raceEnv = (): THREE.Texture => (hr.sun ? sunny() : night());
+export const raceEnv = (): THREE.WebGLRenderTarget => (hr.sun ? sunny() : night());
 
 /** A car's shadow by sun: the dark under the floor, and the footprint swept away from the sun. One draw, like the night's soft patch it replaces. */
 export const sunShadow = (): { mesh: THREE.Mesh; off: THREE.Vector2; lit: { value: number } } => {

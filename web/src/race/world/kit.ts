@@ -130,4 +130,9 @@ export const WHITE: Cell = [2030 / 2048, 1 - 1010 / 1024, 2032 / 2048, 1 - 1008 
 
 /** Loads an image; the caller decides how it becomes a texture. */
 export const image = async (u: string): Promise<HTMLImageElement> => { const i = new Image(); i.src = u; await i.decode(); return i; };
+/**
+ * Draws on a layer of its own and lays that down softened, by shrinking and enlarging it. Not ctx.filter: Safari ignores it, and with a filter set
+ * the graphics card blurs every single shape on its own, which hung the driver on the far shore's thousands of houses.
+ */
+export const softly = (to: CanvasRenderingContext2D, shrink: number, draw: (c: CanvasRenderingContext2D) => void): void => { const { width: w, height: h } = to.canvas, a = canvas(w, h, draw), s = canvas(Math.ceil(w / shrink), Math.ceil(h / shrink), c => { c.imageSmoothingQuality = 'high'; c.drawImage(a, 0, 0, c.canvas.width, c.canvas.height); }); to.imageSmoothingQuality = 'high'; to.drawImage(s, 0, 0, w, h); };
 export const canvas = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!); return c; };
