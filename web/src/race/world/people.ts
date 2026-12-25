@@ -18,7 +18,7 @@ export const crowd = (material: THREE.Material, n: number, share?: Crowd): Crowd
 };
 
 const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribute vec3 iL,iW,iT; uniform sampler2D tv,tb; uniform usampler2D ti; uniform ivec2 size; uniform vec3 clips[9]; // (three.js cannot fill an array of ivec3 from vectors)
-  varying vec3 vC,vL,wP; varying vec2 vU; varying float vY; flat varying int vLayer;
+  varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed;
   vec4 at(sampler2D t,int i){ return texelFetch(t,ivec2(i&2047,i>>11),0); }
   void main(){ int fig=int(iA.x),clip=int(iA.y),corner=fig*size.x+gl_VertexID,v=(fig*size.y+int(texelFetch(ti,ivec2(corner&2047,corner>>11),0).r))*4;
     vec4 A=at(tv,v),B=at(tv,v+1),C=at(tv,v+2),D=at(tv,v+3); int flag=int(D.w+.5);
@@ -30,16 +30,37 @@ const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribut
         M+=mat4x3(vec3(r0.x,r1.x,r2.x)*ww,vec3(r0.y,r1.y,r2.y)*ww,vec3(r0.z,r1.z,r2.z)*ww,vec3(r0.w,r1.w,r2.w)*ww); } }
     vec3 p=M*vec4(A.xyz,1.),n=normalize(mat3(M)*B.xyz); vY=p.y; p*=iA.w; float s=sin(iP.w),co=cos(iP.w);
     vec3 w=vec3(iP.x+p.x*co+p.z*s,iP.y+p.y,iP.z-p.x*s+p.z*co),N=vec3(n.x*co+n.z*s,n.y,-n.x*s+n.z*co); wP=w; vU=C.xy; vLayer=int(C.w+.5);
-    vec3 col=D.rgb; bool screen=col.r<0.; if(screen) col=vec3(0.); if(flag==1) col*=iT; if(flag==2) col*=mix(vec3(1.),iT,.35);
-    // lamps from one side, sky from above, little from the wet ground; a thin warm edge on wet cloth and hair against the lamp
+    // one person keeps one size, so it seeds what sets them apart
+    vSeed=fract(iA.w*137.31+iA.x*.37); vR=A.xyz;
+    // which part of the body: x head, y bare-skin candidates (head, neck, forearms, hands), z how deep in a crease between two bones (collar, cuff, waist, elbow, knee)
+    int b0=int(A.w+.5),b1=int(B.w+.5); float w0=C.z; bool head=b0==4,bare=head||b0==3||b0==6||b0==7||b0==12||b0==13;
+    bool cuff=(b0==7&&b1==6)||(b0==6&&b1==7)||(b0==13&&b1==12)||(b0==12&&b1==13),collar=(b0==3&&b1==2)||(b0==2&&b1==3)||(b0==4&&b1==3)||(b0==3&&b1==4);
+    vB=vec3(head?1.:0.,bare?1.:0.,4.*w0*(1.-w0)*(cuff||collar?1.6:1.));
+    vec3 col=D.rgb; bool screen=col.r<0.; if(screen) col=vec3(0.); if(flag==1) col*=iT; if(flag==2) col*=mix(vec3(1.),iT,.35); if(screen) vLayer=-1;
+    // lamps from one side, sky from above, little from the wet ground; the lamp term is finished per pixel, where folds can bend it
     vec3 V=normalize(cameraPosition-w),L=normalize(iW+vec3(0.,1e-4,0.)); if(dot(N,V)<0.) N=-N; float lamp=length(iW),hemi=.62+.38*N.y;
-    vL=iL*hemi+vec3(1.,.6,.29)*lamp*(max(0.,dot(N,L))*.9+.12); vC=col;
+    vL=iL*hemi; vK=iW; vN=N; vC=col;
     vL+=vec3(1.,.66,.36)*lamp*pow(1.-max(0.,dot(N,V)),3.)*max(0.,dot(-V,L)*.6+.4)*1.6;
     if(screen){ vL=vec3(1.); vC=vec3(.35,.5,.8); } else if(clip==5&&flag==0&&vY>1.25) vL+=vec3(.22,.34,.62)*max(0.,-n.z*.8+.2-n.y*.3);
     gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
-const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray layers; varying vec3 vC,vL,wP; varying vec2 vU; varying float vY; flat varying int vLayer; ${HAZE}
-  void main(){ vec3 c=vC*texture(layers,vec3(vU,vLayer)).rgb; vec4 f=texture2D(nz,vec2(wP.x+wP.z,wP.y)*.9); c*=.82+.36*f.g; // grain of cloth and skin
-    float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*vL*ground,wP),1.); }`;
+const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray layers; varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed; ${HAZE}
+  void main(){ if(vLayer<0){ gl_FragColor=vec4(haze(vC*vL,wP),1.); return; }
+    vec3 c=vC*texture(layers,vec3(vU,vLayer)).rgb,N=normalize(vN),V=normalize(cameraPosition-wP); float lamp=length(vK); vec3 L=vK/max(lamp,1e-4),warm=vec3(1.,.6,.29)*lamp;
+    float lum=dot(c,vec3(.3,.6,.1)); bool skin=vB.y>.5&&c.r>c.b*1.3&&c.r>c.g*1.06&&lum>.045,hair=vB.x>.5&&!skin;
+    // noise stuck to the body in its rest pose, so nothing swims as they walk
+    vec2 q=vec2(vR.x+vR.z*.7,vR.y)+vSeed*7.; float crease=smoothstep(.25,1.,vB.z); vec3 lit;
+    if(skin){ c*=mix(vec3(1.),vec3(.74,.62,.54),smoothstep(.45,.95,fract(vSeed*7.7))); c*=.9+.2*texture2D(nz,q*2.3).g;
+      // light bleeds a little past the edge of skin and turns red there; a soft shine; shade under brow, nose and chin
+      float d=clamp((dot(N,L)+.45)/1.45,0.,1.); lit=vL+warm*(d*.9+.1)+warm*vec3(.14,.02,0.)*d*(1.-d)*2.; lit*=.72+.28*smoothstep(-.7,.25,N.y);
+      lit+=warm*pow(max(dot(N,normalize(L+V)),0.),18.)*.22/max(c.r,.15); }
+    else if(hair){ float st=texture2D(nz,vec2(q.x*9.,q.y*1.1)).b,band=pow(max(dot(N,normalize(L+V+vec3(0.,.35,0.))),0.),9.); c*=.45+1.1*st; lit=vL*.9+warm*(max(0.,dot(N,L))*.6+.08+band*st*2.2); }
+    else{ // folds: the normal rocks up and down in long soft ridges, more of them where a limb bends
+      float a=texture2D(nz,vec2(q.x*1.3,q.y*5.5)).g,b=texture2D(nz,vec2(q.x*3.+.4,q.y*2.2)).r; N=normalize(N+vec3((b-.5)*.9,(a-.5)*(.9+2.*crease),0.));
+      // every coat its own dye: duller than it was bought, warmer, cooler or darker
+      float h=fract(vSeed*3.1),g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,.62+.3*fract(vSeed*11.)); c*=h<.25?vec3(1.12,1.,.84):h<.5?vec3(.84,.93,1.14):h<.7?vec3(.7,.7,.72):h<.85?vec3(1.04,1.1,.92):vec3(1.18,1.1,1.02);
+      c*=.9+.2*texture2D(nz,q*7.).b; c*=1.-.38*crease; c*=1.-.3*smoothstep(.35,1.,texture2D(nz,vec2(q.x*4.,q.y*.35)).b)*step(abs(N.z),.25); // cloth grain, shadow in the crease, a seam down the side
+      float d=max(0.,dot(N,L)); lit=(vL*(.9+.2*a))+warm*(d*.95+.1)+(vL*.6+warm*.25)*pow(1.-max(dot(N,V),0.),2.5); }
+    float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
 
 /** Fetches the bake and fills the meshes in; until then they draw nothing. */
 export class People {
