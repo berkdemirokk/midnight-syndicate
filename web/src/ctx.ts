@@ -51,6 +51,8 @@ void main(){
     gl_FragColor.rgb=g*(1.-.16*smoothstep(.45,1.05,length((vUv-.5)*vec2(1.25,1.15)))); }
 }`;
 output.needsSwap = false; // one target is enough: the second one of the chain is then never allocated
+// One runaway pixel (an edge overshoot, a lamp's point in a gloss) is spread by the bloom into a milky veil over the whole picture: cap what goes into the glow
+bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace('0.0, 65504.0', '0.0, 16.0');
 fx.addPass(new RenderPass(scene, cam)); fx.addPass(bloom); fx.addPass(output);
 export const view = { scale: q.has('scale') ? Number(q.get('scale')) : Math.min(devicePixelRatio, Q.maxScale) };
 export const fit = (): void => { const w = innerWidth, h = innerHeight; r.setPixelRatio(view.scale); r.setSize(w, h); fx.setPixelRatio(view.scale); fx.setSize(w, h); const glow = Math.min(view.scale, 1.6) * Q.bloom; bloom.setSize(w * glow, h * glow); look.uTexel.value.set(1 / (w * view.scale), 1 / (h * view.scale)); // the glow keeps its size and cost whatever the sharpness

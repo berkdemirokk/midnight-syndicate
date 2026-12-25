@@ -86,6 +86,7 @@ export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial
       float g=${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'}; if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
       ${air < 1 ? BRIDGE : ''}
+      c=min(c,vec3(mix(1.1,16.,smoothstep(8.,30.,distance(cameraPosition,wP))))); /* a lamp head passing the lens at full strength veiled half the picture through the bloom */
       gl_FragColor=vec4(mix(c,haze(c,wP),${air.toFixed(2)}),a); }`,
 });
 

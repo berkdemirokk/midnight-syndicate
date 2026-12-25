@@ -62,7 +62,7 @@ const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray l
       float h=fract(vSeed*3.1),g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,.62+.3*fract(vSeed*11.)); c*=h<.25?vec3(1.12,1.,.84):h<.5?vec3(.84,.93,1.14):h<.7?vec3(.7,.7,.72):h<.85?vec3(1.04,1.1,.92):vec3(1.18,1.1,1.02);
       if(vY<.95&&fract(vSeed*17.)<.5) c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*(fract(vSeed*23.)<.5?vec3(.7,.75,.9):vec3(1.15,1.,.8)),.7); float knit=step(.7,fract(vSeed*13.))*sin(vR.y*260.)*.08; c*=(.82+.36*texture2D(nz,q*7.).b)*(1.+knit); c*=1.-.38*crease; c*=1.-.3*smoothstep(.35,1.,texture2D(nz,vec2(q.x*4.,q.y*.35)).b)*step(abs(N.z),.25); // cloth grain, shadow in the crease, a seam down the side
       float d=clamp((dot(N,L)+.25)/1.25,0.,1.); lit=(vL*(.85+.3*a))+warm*(d*d*1.35+.07)+(vL*.6+warm*(.2+.9*max(0.,dot(-V,L))))*pow(clamp(1.-dot(N,V),0.,1.),2.5); }
-    lit+=vec3(1.,.66,.40)*pow(clamp(1.-dot(N,V),0.,1.),3.5)*RAIN*(.05+.10*max(dot(N,vec3(0.,1.,0.)),0.))/max(lum,.12); float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
+    lit+=vec3(1.,.66,.40)*pow(clamp(1.-dot(N,V),0.,1.),3.5)*RAIN*(.05+.10*max(dot(N,vec3(0.,1.,0.)),0.))/max(lum,.12); float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(clamp(c*lit*ground,0.,4.),wP),1.); } /* capped: at a smoothed edge the varyings overshoot and one pixel came out thousands of times white */`;
 
 /** Fetches the bake and fills the meshes in; until then they draw nothing. */
 export class People {
