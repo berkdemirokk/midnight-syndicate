@@ -41,7 +41,7 @@ export class RaceView {
   readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
   private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3(); private readonly near: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
-  private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0;
+  private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0; private seenSkill = 0;
   /** Seconds into the finish moment, 0 outside it. Driven by the frame loop in real time. */
   moment = 0; private shown = false;
   /** Where the bonnet camera sits, in body space: just above the metal, so nothing of the inside is in view. */
@@ -194,6 +194,7 @@ export class RaceView {
     this.side += (clamp(-me.latG * 0.3, -0.5, 0.5) * (calm ? 0.3 : 1) - this.side) * ease(3.5, dt);
     const bend = T.k[Math.floor((me.s + 8 + v * 0.55) / T.step) % T.n]; this.into += (clamp(bend * (v + 15) * 4.2, -1.8, 1.8) * (tall ? 0.35 : 1) - this.into) * ease(2.6, dt);
     if (me.boosting && !this.boosted && !calm) { this.punch.v += 7; } this.boosted = me.boosting;
+    if (R.skills.count !== this.seenSkill) { this.seenSkill = R.skills.count; if (R.skills.last === 'near' && !calm) this.punch.v += 4; }
     pull(this.punch, 0, 42, 8.5, dt);
     if (me.hit > this.hit + 0.1 && !calm) this.shake = Math.max(this.shake, me.hit); this.hit = me.hit; this.shake *= Math.exp(-dt * 6 * k);
     // A rival between the lens and the car: rise over it
@@ -201,7 +202,7 @@ export class RaceView {
     // The car covers about a fifth of the picture: longer tails stand the camera further back by the same length
     const d = FLEET[this.ids[this.ids.length - 1]].dim, rear = d.length - (d.axleF + d.axleR) / 2 - 2.3 + (tall ? 0 : 0.75);
     const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), back = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) - fast * 0.55 + this.lag + this.punch.x * 0.55 + this.push + rear;
-    let need = 0; for (const c of R.cars) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
+    let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
     const high = (tall ? 2.75 : 1.96) + (far ? 0.4 : 0) - fast * (calm ? 0.1 : 0.34) + this.lift * 1.15;
     let px = me.x + yx * back + yz * this.side, py = high, pz = me.z + yz * back - yx * this.side;
