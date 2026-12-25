@@ -32,6 +32,8 @@ const smooth = (t: number): number => { const k = clamp(t, 0, 1); return k * k *
 const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 /** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
 const LIMIT = 7.8;
+/** Shares of a wide screen the player's car keeps between, from behind. */
+const NARROWEST = 0.175, WIDEST = 0.194;
 export class RaceView {
   readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
@@ -208,7 +210,10 @@ export class RaceView {
     const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), base = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) + rear, tail = d.length - (d.axleF + d.axleR) / 2,
     // as the lens widens with speed the camera closes in, so the car keeps its share of the picture while the street stretches round it
     slow = tall ? 62 : 51, lens = Math.pow(Math.tan((slow * Math.PI) / 360) / Math.tan((Math.max(slow, this.fov) * Math.PI) / 360), 1),
-    back = tail + (base - tail) * lens + this.lag * 0.4 + this.punch.x * 0.2 + this.push * 0.3;
+    wanted = tail + (base - tail) * lens + this.lag * 0.4 + this.punch.x * 0.2 + this.push * 0.3,
+    // the owner's rule: however wide the lens gets, the car is drawn a sixth to a fifth of the picture. The plane that sets its drawn width is just inside the tail
+    span = 1.9 * Math.max(d.trackF + d.tyreWF / 2, d.trackR + d.tyreWR / 2), plane = tail - 0.2, seen = 2 * Math.tan((Math.max(this.fov, slow) * Math.PI) / 360) * cam.aspect,
+    back = tall ? wanted : clamp(wanted, plane + span / (WIDEST * seen), plane + span / (NARROWEST * seen));
     let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
     const high = (tall ? 2.75 : 1.96) + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15;
