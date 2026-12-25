@@ -58,7 +58,9 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         float w=(A.g-.5)+(B.g-.5)*.8+(B.b-.5)*.35+(C.g-.5)*.45*(1.-calm)+swell*.22*(1.-calm); float am=mix(.11,.045,smoothstep(20.,400.,dist));
         vec3 c=vec3(0.); for(int i=0;i<${TAPS};i++){ float o=(float(i)/${(TAPS - 1).toFixed(1)}-.35); c+=min(textureGrad(rTex,uv+vec2(w*am*.25,w*am+o*am*1.5),vec2(.004,0.),vec2(0.,.03)).rgb,vec3(5.)); } c/=${TAPS.toFixed(1)};
         ${hr.sun ? `vec3 nn=normalize(vec3((B.g-.5)*.5+(C.g-.5)*.6*(1.-calm)+swell*.05,1.,(B.b-.5)*.5+(C.b-.5)*.6*(1.-calm))); vec3 nf=normalize(nn+vec3((C.b-.5)*.9+(B.r-.5)*.4,0.,(C.r-.5)*.9+(B.a-.5)*.4)*(1.-calm*.8)); // Waves stay readable to the horizon (their noise is stretched across the view), and the sun lays a path that narrows with distance
-        float rip=(texture2D(nz,wP.xz*vec2(.013,.047)+uT*vec2(.004,.012)).g-.5)+(texture2D(nz,wP.xz*vec2(.041,.127)-uT*vec2(.010,.006)).g-.5)*.8+swell*.06, crest=smoothstep(-.14,.18,rip);
+        float rip=(texture2D(nz,wP.xz*vec2(.013,.047)+uT*vec2(.004,.012)).g-.5)+(texture2D(nz,wP.xz*vec2(.041,.127)-uT*vec2(.010,.006)).g-.5)*.8+swell*.06;
+        // Far out a pixel covers tens of metres and world waves average away: there the streaks are laid by viewing angle, so they stay as fine lines up to the horizon
+        float az=atan(V.z,V.x); rip=mix(rip,((texture2D(nz,vec2(az*2.4+uT*.004,V.y*17.)).g-.5)+(texture2D(nz,vec2(az*6.5-uT*.007,V.y*57.+uT*.02)).g-.5))*1.0,smoothstep(14.,70.,dist)); float crest=smoothstep(-.14,.18,rip);
         float off=acos(clamp(dot(normalize(-V.xz),normalize(SUND.xz)),-1.,1.)), wide=mix(.42,.09,calm), path=exp(-off*off/(wide*wide));
         float fw=.02+${hr.time === 'day' ? '.34' : '.42'}*pow(1.-nv,4.);
         outgoingLight=${hr.time === 'day' ? 'vec3(.018,.16,.19)' : 'vec3(.012,.075,.085)'}*(SKYA*.8+SUNC*SUND.y*.5)*(1.+swell*.35+w*.7)*(1.-fw)+min(c,vec3(1.4))*fw*(.15+1.25*crest)*(.45+.55*path)*rOn;
