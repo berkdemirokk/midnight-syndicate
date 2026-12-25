@@ -56,7 +56,7 @@ const WHERE: PlaceId[][] = [
   ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
 ];
 /** s: sunset, n: night, r: night in the rain. Nobody races by day. */
-const WHEN = ['snnrn', 'nrnsr', 'snrns', 'rnssr'];
+const WHEN = ['nnnrn', 'nsnrr', 'rnrnn', 'rnnsr'];
 /** The first two are plain circuits to learn on; each chapter mixes at least three kinds and ends in a duel with its boss. */
 const MODES: Mode[][] = [
   ['circuit', 'circuit', 'time', 'drift', 'duel'], ['knockout', 'chase', 'drift', 'time', 'duel'],
