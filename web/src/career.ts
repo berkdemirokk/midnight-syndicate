@@ -129,9 +129,9 @@ export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
 };
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** achievements earned */ ach: string[]; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
-export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {} });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [] });
 
 const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
@@ -150,6 +150,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   const score = table(raw.score), day = table(raw.daily);
   for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
+  s.ach = ACHIEVEMENTS.map(a => a.id).filter(id => Array.isArray(raw.ach) && raw.ach.includes(id));
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
   return s;
 };
@@ -221,8 +222,37 @@ export const dailyDone = (s: Save, day: string): boolean => !!s.daily && day <= 
 /** The first podium of the day pays in full and counts towards the streak; nothing is taken for a day missed. */
 export const settleDaily = (s: Save, day: string, place: number): { money: number; streak: number } => {
   if (dailyDone(s, day) || place > 3) return { money: 0, streak: s.daily?.streak ?? 0 };
-  const [y, m, d] = day.split('-').map(Number), streak = s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1, money = DAILY_PURSE[place - 1];
+  const streak = nextStreak(s, day), money = dailyPrize(streak, place);
   s.money += money; s.daily = { day, streak }; return { money, streak };
+};
+/** The streak this day would make. */
+export const nextStreak = (s: Save, day: string): number => { const [y, m, d] = day.split('-').map(Number); return s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1; };
+/** Each day in a row pays a quarter of the first day more, up to the seventh. */
+export const dailyPrize = (streak: number, place = 1): number => DAILY_PURSE[place - 1] * (1 + 0.25 * (Math.min(7, streak) - 1));
+
+// ---------- achievements: each is read off a finished career or daily race and the save, and is kept for good
+export interface Feat { place: number; mode: Mode; wallHits: number; cleanLap: boolean; near: number; wreck: number; launch: boolean; score: number; peak: number; }
+const stars3 = (s: Save, c: number): boolean => EVENTS.filter(e => e.chapter === c).every(e => s.stars[e.id] === 3);
+export const ACHIEVEMENTS: { id: string; name: Text; how: Text; has: (s: Save, f: Feat) => boolean }[] = [
+  { id: 'win', name: { tr: 'İlk Zafer', en: 'First Win' }, how: { tr: 'Bir yarış kazan', en: 'Win a race' }, has: (_, f) => f.place === 1 },
+  { id: 'lap', name: { tr: 'Temiz Tur', en: 'Clean Lap' }, how: { tr: 'Bir turu duvara değmeden tamamla', en: 'Drive a lap without touching the wall' }, has: (_, f) => f.cleanLap },
+  { id: 'spotless', name: { tr: 'Çiziksiz', en: 'Not a Scratch' }, how: { tr: 'Duvara hiç değmeden ilk üçe gir', en: 'Finish top three without touching the wall' }, has: (_, f) => f.place <= 3 && !f.wallHits },
+  { id: 'near', name: { tr: 'Kıl Payı', en: 'Hair’s Breadth' }, how: { tr: 'Bir yarışta 10 kez kıl payı geç', en: 'Ten near misses in one race' }, has: (_, f) => f.near >= 10 },
+  { id: 'wreck', name: { tr: 'Yoldan Çıkar', en: 'Takedown' }, how: { tr: 'Bir rakibi savur', en: 'Spin a rival out' }, has: (_, f) => f.wreck > 0 },
+  { id: 'launch', name: { tr: 'Fırlayış', en: 'Launch' }, how: { tr: 'Start işaretinde nitroya bas', en: 'Hit nitro on the start signal' }, has: (_, f) => f.launch },
+  { id: 'drift', name: { tr: 'Yan Yan', en: 'Sideways' }, how: { tr: 'Bir drift yarışında 10.000 puan', en: '10,000 points in one drift race' }, has: (_, f) => f.mode === 'drift' && f.score >= 10_000 },
+  { id: 'ghost', name: { tr: 'Hayalet', en: 'Ghost' }, how: { tr: 'Yakalanma çubuğu yarıyı geçmeden polisten kaç', en: 'Escape a chase with the meter never past half' }, has: (_, f) => f.mode === 'chase' && f.place <= 3 && f.peak <= 0.5 },
+  { id: 'chapter', name: { tr: 'Kusursuz Bölüm', en: 'Perfect Chapter' }, how: { tr: 'Bir bölümün bütün yıldızlarını al', en: 'Take every star of a chapter' }, has: s => [0, 1, 2, 3, 4, 5, 6, 7].some(c => stars3(s, c)) },
+  { id: 'finale', name: { tr: 'Boğazın Efsanesi', en: 'Legend of the Strait' }, how: { tr: 'Kariyer finalini kazan', en: 'Win the career finale' }, has: s => !!s.stars[EVENTS[19].id] },
+  { id: 'league', name: { tr: 'Gecenin Efendisi', en: 'Master of the Night' }, how: { tr: 'Gece Ligi finalini kazan', en: 'Win the Night League finale' }, has: s => !!s.stars[EVENTS[39].id] },
+  { id: 'three', name: { tr: 'Koleksiyoncu', en: 'Collector' }, how: { tr: 'Üç araca sahip ol', en: 'Own three cars' }, has: s => Object.keys(s.cars).length >= 3 },
+  { id: 'maxed', name: { tr: 'Son Vida', en: 'Last Bolt' }, how: { tr: 'Bir aracı tam modifiye et', en: 'Fully tune a car' }, has: s => Object.values(s.cars).some(o => PARTS.every(p => o.tune[p] >= MAX_LEVEL)) },
+  { id: 'week', name: { tr: 'Müdavim', en: 'Regular' }, how: { tr: 'Günün yarışında 7 günlük seri', en: 'A seven day daily streak' }, has: s => (s.daily?.streak ?? 0) >= 7 },
+  { id: 'fifty', name: { tr: 'Yol Arkadaşı', en: 'Road Regular' }, how: { tr: '50 yarış bitir', en: 'Finish 50 races' }, has: s => s.races >= 50 },
+];
+/** Adds what has just been earned to the save and hands it back. */
+export const award = (s: Save, f: Feat): typeof ACHIEVEMENTS => {
+  const got = ACHIEVEMENTS.filter(a => !s.ach.includes(a.id) && a.has(s, f)); s.ach.push(...got.map(a => a.id)); return got;
 };
 
 // ---------- looks: how a car is dressed. spec() and the race never read them.

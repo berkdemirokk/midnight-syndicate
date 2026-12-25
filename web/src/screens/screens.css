@@ -115,6 +115,7 @@ dialog{margin:auto;width:min(440px,calc(100vw - 32px - var(--sl) - var(--sr)));m
 dialog::backdrop{background:#030305a8}
 dialog h2{font-size:24px;font-weight:700;letter-spacing:-.005em;line-height:1.2;margin-bottom:10px}dialog button{touch-action:pan-y}
 dialog>.main,dialog>.line{width:100%;margin-top:8px}
+#set-rows .feats{grid-column:1/-1;text-align:left;font-size:15px}#set-rows .feats summary{min-height:44px;line-height:44px;font-size:17px;cursor:pointer}#set-rows .feats ul{list-style:none;padding:0;color:var(--mute)}#set-rows .feats li{padding:2px 0}#set-rows .feats li.on{color:var(--ivory)}#set-rows .feats li.on b{color:var(--gold)}
 #set-rows{margin-bottom:6px}#set-rows>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-bottom:1px solid #ffffff14;font-size:17px;text-align:left}#set-rows .seg>button{flex:none;min-width:66px;padding:4px 10px}
 @media(orientation:landscape) and (min-width:760px){#d-settings{width:min(840px,calc(100vw - 32px - var(--sl) - var(--sr)))}#set-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}#d-settings>#set-reset,#d-settings>#set-close{width:calc(50% - 6px);margin:4px 3px 0;vertical-align:middle}}
 #credits summary{cursor:pointer;min-height:44px;padding-top:11px;list-style:none;color:var(--mute)}#credits p{font-size:15px;line-height:1.35;text-align:left;margin-bottom:10px;-webkit-user-select:text;user-select:text}#credits a{color:var(--gold)}

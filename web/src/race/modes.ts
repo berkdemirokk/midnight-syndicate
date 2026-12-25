@@ -33,14 +33,21 @@ export type Skill = 'launch' | 'perfect' | 'near' | 'sling' | 'wreck';
 export class Skills {
   /** the newest reward and how many there have been */
   last: Skill = 'launch'; count = 0;
+  /** how often each was earned, and whether any whole lap went by without touching the wall */
+  readonly tally: Record<Skill, number> = { launch: 0, perfect: 0, near: 0, sling: 0, wreck: 0 }; cleanLap = false;
+  /** the lap in progress has touched the wall */ rubbed = false; private lap = -1;
   /** nitro level window for the second press; undefined: none on offer */
   mark?: [number, number];
   private held = false; private off = 9; private draft = 0; private slung = 0; private gaps: number[] = []; private cool: number[] = []; private passed: number[] = [];
-  give(s: Skill): void { this.last = s; this.count++; }
+  give(s: Skill): void { this.last = s; this.count++; this.tally[s]++; }
   step(race: Race, inp: Input, dt: number): void {
     const me = race.player, pressed = inp.nitro && !this.held; this.held = inp.nitro;
     // Timed start: the press itself has to fall on the signal, holding it from the grid earns nothing
     if (pressed && race.clock > -0.2 && race.clock < 0.3) { me.sling = 1.2; this.give('launch'); }
+    if (race.phase !== 'grid') { // the lap that ends at the finish line is counted on the step after it
+      if (me.lap > this.lap) { if (this.lap >= 0 && !this.rubbed) this.cleanLap = true; this.rubbed = false; this.lap = me.lap; }
+      if (me.scrape > 0) this.rubbed = true;
+    }
     if (race.phase !== 'race') return;
     // Perfect nitro: a first press marks a stretch of the bar; a second press inside it pays some back
     if (pressed) {

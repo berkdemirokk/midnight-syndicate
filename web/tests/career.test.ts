@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, type Save } from '../src/career';
+import { EVENTS, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, settleDaily, award, ACHIEVEMENTS, type Save } from '../src/career';
 import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 
@@ -78,4 +78,15 @@ test('every part moves at least one figure the garage shows', () => {
 test('difficulty rises along the career and falls with a better car', () => {
   const s = newSave('kagero'); assert.equal(difficulty(s, EVENTS[0]), 0); assert.equal(difficulty(s, EVENTS[19]), 3);
   s.money = 1e9; buyCar(s, 'furore'); for (const p of PARTS) for (let i = 0; i < MAX_LEVEL; i++) buyPart(s, p); assert.ok(difficulty(s, EVENTS[19]) < 3);
+});
+
+test('the daily streak pays more up to the seventh day', () => {
+  const s = newSave(), pay = [1, 2, 3, 4, 5, 6, 7, 8].map(d => settleDaily(s, `2027-03-0${d}`, 1).money);
+  assert.deepEqual(pay, [12000, 15000, 18000, 21000, 24000, 27000, 30000, 30000]);
+});
+test('achievements are earned once and kept, and a save without them loads', () => {
+  const s = newSave(), feat = { place: 1, mode: 'circuit' as const, wallHits: 0, cleanLap: true, near: 10, wreck: 0, launch: false, score: 0, peak: 1 };
+  assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 15);
+  assert.deepEqual(readSave(JSON.stringify(s)).ach, s.ach); assert.deepEqual(readSave('{"v":1,"ach":["win","nope",3]}').ach, ['win']);
+  const old = JSON.parse(JSON.stringify(newSave())); delete old.ach; assert.deepEqual(readSave(JSON.stringify(old)), newSave());
 });

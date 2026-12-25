@@ -1,5 +1,5 @@
 /** The main menu over the garage's hall and the quick race setup; the waiting room and the ranking are screens/. Rules are career.ts and net.ts. */
-import { daily, dayKey, dailyDone, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
+import { daily, dayKey, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
 import { FLEET } from './car/fleet';
 import { $, TR } from './ctx';
 import type { Garage } from './garage';
@@ -42,7 +42,7 @@ export class Menu {
     const streak = s.daily && s.daily.day >= dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)) ? s.daily.streak : 0, marks = streak ? ((streak - 1) % 7) + 1 : 0;
     Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
     $('#m-career small').textContent = T.cont; set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`);
-    set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(daily(day).purse[0]));
+    set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(dailyPrize(nextStreak(s, day))));
     set('#m-quick', T.quick, T.quickSub); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank, T.rankTitle); set('#m-garage', T.garage, FLEET[s.car].name); $('#m-races').textContent = `${T.allRaces} ›`; this.lobby.invited();
   }
   private quick(): void {
