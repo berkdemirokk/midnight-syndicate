@@ -100,7 +100,7 @@ export class RaceView {
     for (let i = 0; i < this.views.length; i++) this.pose(R, this.views[i], i, dt);
     this.drive(R, dt);
     this.fx.update(dt, this.list, cam, this.world.lamps, this.views[this.views.length - 1].fx, this.calm);
-    this.finish(me);
+    this.finish(me); this.fx.hood = settings.camera === 'bonnet' && R.phase !== 'finish';
     // Cars behind the lens are not drawn; rivals past 14 m use the light model
     cam.getWorldDirection(this.fwd);
     for (const w of this.views) {
