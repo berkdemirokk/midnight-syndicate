@@ -40,12 +40,12 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         diffuseColor.rgb*=1.-(1.-paint)*(.3*seam+.14*(1.-smoothstep(.012,.04,abs(abs(vK.x)-2.45))));
         diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);`
       : kind === 'pave' ? `
-      vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
+      vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
       float joint=smoothstep(.012,.05,dot(texture2D(map,vMapUv,3.).rgb-texture2D(map,vMapUv).rgb,vec3(.333)));
       ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(.06,.30,water),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
-      float e=abs(vK.x)-${H.toFixed(1)}; if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
-      diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp); rgh=mix(.75,.42,damp);`
+      if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st); diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
+      diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp)*(1.-.45*smoothstep(${(lay.walk - 1.1).toFixed(2)},${(lay.walk + 0.3).toFixed(2)},e)); /* grime and shade gather at the foot of the walls */ rgh=mix(.75,.42,damp);`
       : kind === 'mark' ? `rgh=.45; pud=0.; damp=.5; vec4 Y=texture2D(nz,wP.xz*.3); diffuseColor.rgb*=.6*(.7+.4*Y.b); diffuseColor.a*=.86;`
       : `rgh=.3; pud=1.; damp=1.;`;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>

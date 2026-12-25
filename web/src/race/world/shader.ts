@@ -35,7 +35,7 @@ const sunHaze = (): string => {
   vec3 skyBase(vec3 v){ float m=max(dot(v,SUND),0.); return dusk(v)+${dusk ? 'vec3(1.,.45,.12)*(pow(m,7.)*.22+pow(m,120.)*.55)' : 'vec3(1.,.9,.7)*(pow(m,8.)*.12+pow(m,200.)*.6)'}; }
   float hazeOf(float d){ return 1.-exp(-pow(d*${hr.hz.toFixed(5)},1.2)); }
   // A photograph's colours, not a paint box's: they are pulled towards grey before the air is laid over them
-  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.82'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); v/=d; c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,${dusk ? '.94' : '.93'}); return mix(c,dusk(vec3(v.x,max(v.y,0.)*.4,v.z))*.85+SUNC*.015*pow(max(dot(v,SUND),0.),4.),hazeOf(d)*.85); }`;
 };
 export const setHour = (t: Time): void => { hourOf(t); HAZE = hr.sun ? sunHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
@@ -59,7 +59,7 @@ const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varyi
     vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
     A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
     vec3 c=A*(ambient(N)*(.62+.38*smoothstep(0.,2.2,wP.y))+SUNC*ndl*lit);
-    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); c+=(R.y>0.?skyBase(R):GNDA*.6)*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.15; }
+    if(vG>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-max(dot(N,V),0.),4.); fr=max(fr,.3*step(.75,vG)); /* a pane shows the sky over the roofs opposite, and their shaded fronts below that */ c+=mix(GNDA*.6,skyBase(R),smoothstep(-.02,.3,R.y+(gr.b-.5)*.35))*fr*vG*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*vG*.15; }
     c=mix(c,t.rgb*vC,vE);
     gl_FragColor=vec4(haze(c,wP),a); }`;
 

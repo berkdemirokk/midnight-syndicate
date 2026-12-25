@@ -120,7 +120,7 @@ const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: (
   for (let i = 1; i < ys.length - 1; i++) { flat(ys[i] - 0.02, ys[i] + 0.13, 0, -DEPTH, 0.02, { c: STONE, glow: 0.34 }); }
   if (r() < 0.75 && e > 0) { const y = g + r() * Math.max(1, top - g - 2), z = -1 - r() * 7; for (let i = 0; i < 4; i++) for (let j = 0, a = r() * 0.6; j < 3 - Math.abs(i - 2) % 2; j++) flat(y + i * 0.14, y + i * 0.14 + 0.11, z - a - j * 0.34, z - a - j * 0.34 - 0.3, 0.012, { c: hex(0xa8482c), glow: 0.22 + 0.14 * r() }); }
   for (let i = 2; i < ys.length; i++) for (const z of [-2.6, -7.6]) { if (r() < 0.65 || ys[i] - ys[i - 1] < 2.6) continue; const y = ys[i - 1] + 0.9, t = r();
-    flat(y - 0.1, y + 1.75, z + 0.6, z - 0.6, 0.02, { c: STONE, glow: 0.2 }); flat(y, y + 1.62, z + 0.47, z - 0.47, 0.035, t < 0.45 ? { c: [1, 0.76, 0.5], cell: PANE[0], glow: 0.35 + t } : { c: [1, 1, 1], cell: PANE[1], glow: 0.18, gloss: 0.8 }); flat(y, y + 1.62, z + 0.025, z - 0.025, 0.05, { c: IRON }); b.box(0.14, 0.09, 1.34, X + e * 0.07, y - 0.12, z, { c: STONE, glow: 0.24 }, e < 0 ? 'ltb' : 'rtb'); }
+    flat(y - 0.1, y + 1.75, z + 0.6, z - 0.6, 0.02, { c: STONE, glow: 0.2 }); flat(y, y + 1.62, z + 0.47, z - 0.47, 0.035, hr.lamp && t < 0.45 ? { c: [1, 0.76, 0.5], cell: PANE[0], glow: 0.35 + t } : { c: [1, 1, 1], cell: PANE[1], glow: 0.18, gloss: 0.8 }); flat(y, y + 1.62, z + 0.025, z - 0.025, 0.05, { c: IRON }); b.box(0.14, 0.09, 1.34, X + e * 0.07, y - 0.12, z, { c: STONE, glow: 0.24 }, e < 0 ? 'ltb' : 'rtb'); }
 };
 
 /** Everything of a house that is not its photographic front. */
@@ -196,7 +196,7 @@ const block = (b: Bag, h: House): void => {
     const y = g + f * fl, up = 0.17 * Math.exp(-f * 0.5) + 0.035; // uplight from the pavement, fading with height
     ring(b, wall, y, y + fl * 0.55, { c: cream, glow: up }); ring(b, wall, y + fl * 0.55, y + fl, { c: cream, glow: up * 0.66 });
     for (let j = 0; j < front.length; j++) { const [a, c] = front[j], n = j === 3 ? bays : j === 1 || j === 5 ? 1 : 0;
-      for (let k = 0; k < n; k++) { const u0 = (k + 0.2) / n, u1 = (k + 0.8) / n, lit = r() < 0.5; pane(b, a, c, u0, u1, y + 0.25, y + fl - 0.55, lit ? { c: r() < 0.8 ? [1, 0.8, 0.56] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.22, gloss: 0.9 }); } }
+      for (let k = 0; k < n; k++) { const u0 = (k + 0.2) / n, u1 = (k + 0.8) / n, lit = r() < 0.5 && hr.lamp > 0; pane(b, a, c, u0, u1, y + 0.25, y + fl - 0.55, lit ? { c: r() < 0.8 ? [1, 0.8, 0.56] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.22, gloss: 0.9 }); } }
     if (style === 0) { if (f && f < floors) { shelf(b, inner, slab, y, { c: cream }); ring(b, slab, y - 0.16, y, { c: cream, glow: up }); shelf(b, inner, slab, y - 0.16, { c: cream, glow: up * 1.5 }, false); }
       ring(b, slab, y, y + 0.95, { c: [1, 1, 1], cell: RAIL }, [0, 0, 1, 1]); continue; }
     // otherwise a string course, and balconies on their own: under every other bay, or one long one in the middle floor
