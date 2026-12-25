@@ -1,14 +1,32 @@
-# Handoff, 2026-12-25 (evening)
+# Handoff, 2026-12-25 (night)
 
-**Start here.** The lead branch `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner) builds and passes 67 tests. The plan and who owns what: `web/docs/GAPS_2026-12-25.md`, "Wave 3".
+**Start here.** The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). It passes the type check and 90 tests. The gap list and who closed what: `web/docs/GAPS_2026-12-25.md`, "Wave 4".
 
-- The owner played build 95 on an iPhone 16: no heat, no stutter, picture and content not yet at the level of other games. His direction since: night and rain first (daylight not needed), Ortakoy with the lit bridge, small details, Apple-style controls, an online waiting room, a world ranking, no needless tests.
-- Merged since build 95: sharper picture (2044x943 on an iPhone 16) with speed blur, haptics, heat steps, settings, three cameras, finish shot; six race modes with skill rewards, daily race and ghost; styling; rebuilt car rears; traffic, knock-outs, police chase; main menu; online racing over Game Center.
-- Not judged yet: traffic and police on screen, the new Swift on a device, online racing between two phones, memory of the sharper picture on a phone.
-- Game Center is switched on for the App ID. The archive gets its entitlement from a throwaway signature in `build-ios.yml`; the export signs for real. Leaderboards to create in App Store Connect: `se.best.coast`, `se.best.beyoglu`, `se.best.nisantasi` (elapsed time to 1/100 s, lower is better).
-- Wave 3 runs on the branches `web/night`, `web/ui`, `web/play`, `web/nightcars`. A branch that is not on GitHub or not merged into the lead branch is unfinished: check `git log claude/lucid-einstein-zyecrc..origin/web/night` and so on.
-- iOS builds: always pass `-f game=web`; the workflow's default is the old Godot game. A push that touches `web/ios` starts a build and cancels one that is running on the same branch.
+## What is in the game
+- Career of 20 races, then the Night League with 20 more, 120 stars. Stars follow the targets shown on the race card. Bosses and chases ease after losses. A test walks both seasons with an average driver, so no event can block the road unnoticed.
+- Circuit, knock-out, duel, time trial, drift and police chase; daily race with a seven-day streak; ghost; 15 achievements.
+- Three places, mostly night and rain (2 of the first 20 races at sunset); lit Ortakoy bridge.
+- Online racing, invites and world ranking over Game Center.
+- Lessons on the road, tilt steering, controller, sensitivity, three cameras.
+- Sound and music made in code, in a worker (`src/audio/worker`), so the first touch does not freeze.
+
+## Checked, on a desktop only
+Independent release check: flow at two phone sizes, budgets (450k triangles, 250 draws), online with invites, memory over 9 races, old and broken saves, every race kind to its results, layout in two languages at three sizes, no console errors. Verdict: ready for TestFlight.
+
+## Never checked
+- Any build after 95 on an iPhone: heat, stutter, haptics, touch.
+- Online racing and invites between two phones.
+- Sound and music by ear; tilt; a controller on a phone.
+- Pausing inside a slow-motion moment in the middle of a race.
+
+## Known weak points
+People's faces and hands look plastic close up, dark vans are flat, shader objects grow slightly over many races (0 to 12 in 9).
+
+## Rules that bite
+- Leaderboards `se.best.coast`, `se.best.beyoglu`, `se.best.nisantasi` exist in App Store Connect as drafts. They have not been submitted for review.
+- iOS builds: always pass `-f game=web`; the workflow's default is the old Godot game. A push that touches `web/ios` starts a build and cancels one that is running on the same branch. "The job was not acquired by Runner" means that no Mac was free: run it again.
 - Uploads to TestFlight are approved; App Store submission is not.
+- One GPU page at a time, through `tools/browser.mjs`; this PC has hard-reset under graphics load.
 
 ---
 

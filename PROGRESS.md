@@ -1,5 +1,13 @@
 # Progress
 
+## Session 2026-12-25 (owner's PC, evening): the Three.js game's gap list closed (branch claude/lucid-einstein-zyecrc, draft PR #35)
+- Career 20 + Night League 20 races, 15 achievements, streak money, chase in quick race; stars follow the shown targets; a test walks both seasons (`a7a6dfd64`, `ffc416bb9`).
+- Police seen from the start, lessons on the road, tilt, controller, camera floors, soft wind (`9cd8cb93d`, `0220f128d`, `d7969ec1c`).
+- Lit bridge, rain, own street vehicles; sound and music in a worker (`63cf2d03b`); an accepted invite leaves the old room first (`95a1576c6`).
+- Independent release check passed; its repair keeps the result buttons on screen (`40f0aef46`).
+- Evidence: 90/90 tests, type check, build, flow, budgets, online, leak check, all on the desktop. iOS build 107 (`0230877ec`, no upload) passed and its simulator menu was looked at.
+- Not checked: an iPhone, two phones online, sound by ear, tilt, a controller on a phone. Details: `web/docs/HANDOFF.md`.
+
 ## Session 2026-12-25 (owner's PC): Three.js game brought to its release candidate (branch claude/lucid-einstein-zyecrc, draft PR #35)
 - Finished: garage and career screens, race feel, audio, nine cars plus the Serce scooter, three places (coast, Beyoglu, Nisantasi) at night, sunset and by day, pause menu. State per area and next steps: `web/docs/HANDOFF.md`.
 - Independent QA rejected the first candidate (`web/docs/QA_2026-12-25.md`): coast by day reset the graphics driver, and GPU objects leaked every race. Both fixed in a95550917, with the false first lap time and the career lock; a lost graphics context now restarts the game from the save (c5f103869).
