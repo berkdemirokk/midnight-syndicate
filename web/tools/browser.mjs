@@ -3,7 +3,7 @@
  * Only one tool holds the graphics card at a time, across all worktrees: this PC has shut down under parallel GPU load.
  */
 import { closeSync, existsSync, openSync, readFileSync, readdirSync, unlinkSync, writeSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { constants, homedir, setPriority, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 
@@ -23,6 +23,7 @@ const lock = async () => {
   process.on('exit', () => { try { unlinkSync(LOCK); } catch { /* gone */ } }); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1));
 };
 export const launch = async (args = []) => {
+  setPriority(constants.priority.PRIORITY_LOW); // the browser inherits it: the owner works on this PC meanwhile
   if (gpu) await lock();
   return chromium.launch({ channel: 'chromium', executablePath: installed(), args: [...(gpu ? ['--use-angle=d3d11', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']), '--ignore-gpu-blocklist', '--mute-audio', ...args] });
 };
