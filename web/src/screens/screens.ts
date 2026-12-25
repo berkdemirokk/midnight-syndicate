@@ -2,7 +2,7 @@
 import './screens.css';
 import type { Sound } from '../audio';
 import { FLEET, READY, type CarId } from '../car/fleet';
-import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, isOpen, loadSave, lockReason, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, isOpen, isSolo, loadSave, lockReason, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
@@ -224,7 +224,7 @@ export class Screens {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
-      const info = why || `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      const info = why || `${this.rule(e)}<br>${this.goals(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(rivalSpec('kagero', e))}`}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
       return this.row(e, String(e.chapter * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
@@ -236,9 +236,12 @@ export class Screens {
   /** One line on what to do. */
   private rule(e: RaceEvent): string {
     if (e.mode === 'duel') return T.rule.duel(rivalNames(e)[0]);
-    if (e.mode === 'time') return T.rule.time(clock(targetsOf(e, this.save.miss[e.id])[2]));
-    if (e.mode === 'drift') return T.rule.drift(num(targetsOf(e, this.save.miss[e.id])[2]));
     return T.rule[e.mode];
+  }
+  /** What earns the stars: the three targets of a solo run, and the third star's extra condition. */
+  private goals(e: RaceEvent): string {
+    const show = e.mode === 'drift' ? num : clock;
+    return isSolo(e.mode) ? `${targetsOf(e, this.save.miss[e.id]).map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).reverse().join(' · ')} · ${T.third(e.clean)}` : T.clean(e.clean);
   }
   private today(): HTMLLIElement {
     const day = dayKey(), e = daily(day), done = dailyDone(this.save, day), streak = this.save.daily?.streak;
@@ -268,15 +271,19 @@ export class Screens {
       ...READY().filter(c => !s.cars[c.id] && PRICE[c.id] <= s.money && PRICE[c.id] > had).map(c => T.newCar(c.name)),
       ...(out.record ? [e.mode === 'drift' ? T.newScore(num(score)) : `${T.record}: ${clock(time)}`] : []),
     ].map(t => `<li>${t}</li>`);
-    if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${T.clean(e.clean)}</li>`);
-    const title = race.police ? (place > 3 ? T.busted : T.escaped) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : race.cars.length === 1 && place > 3 ? T.missed : T.finished(place);
+    if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${isSolo(e.mode) ? T.third(e.clean) : T.clean(e.clean)}</li>`);
+    const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : T.finished(place);
     $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${stars(out.stars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : EVENTS[EVENTS.indexOf(e) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
   }
+  /** A run alone has no places: its headline is the points or the time. */
+  private soloTitle(e: RaceEvent, race: Race): string {
+    return race.result > 3 ? T.missed : e.mode === 'drift' ? T.scored(num(race.drift.score)) : T.timed(clock(race.player.done));
+  }
   private friendly(e: RaceEvent, race: Race): void {
     const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
-    put('#f-title', place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
+    put('#f-title', race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
     $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
     if (race.mode === 'circuit') this.table(race, online ? this.menu.lobby.racing : undefined);
   }
@@ -295,8 +302,8 @@ export class Screens {
   private decided(e: RaceEvent, race: Race): string[] {
     const t = race.targets, me = race.player, list = (show: (v: number) => string): string => t.map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).join(' · ');
     if (race.police) return [T.peak(Math.round(race.police.peak * 100))];
-    if (e.mode === 'time') return [`${T.time}: ${clock(me.done)}`, `${T.target}: ${list(clock)}`];
-    if (e.mode === 'drift') return [T.score(num(race.drift.score)), `${T.target}: ${list(num)}`];
+    if (e.mode === 'time') return [`${T.time}: ${clock(me.done)}`, ...(t.length ? [`${T.target}: ${list(clock)}`] : [])];
+    if (e.mode === 'drift') return [T.score(num(race.drift.score)), ...(t.length ? [`${T.target}: ${list(num)}`] : [])];
     if (e.mode === 'knockout') return race.fallen.map((c, i) => T.fell(i + 1, c === me ? T.you : race.names[race.cars.indexOf(c)]));
     if (e.mode === 'duel') { const o = race.cars[0]; return [race.result === 1 ? T.wonDuel(race.names[0]) : T.gapDuel(race.names[0], num(me.done - o.done, 1))]; }
     return [];

@@ -84,3 +84,9 @@ test('a car nobody touches never wins: busted in every chase, off the podium eve
     assert.equal(r.result || 4, 4, `${e.id} seed ${seed}`);
   }
 });
+
+test('solo stars follow the targets shown, and the third one asks for a clean run', () => {
+  const e = first('drift'), place = targetPlace(11_790, [16_400, 8_200, 3_900], true); assert.equal(place, 2);
+  assert.equal(settle(newSave(), e, place, 90, 9, 11_790).stars, 2); assert.equal(settle(newSave(), e, 3, 90, 0, 4_000).stars, 1);
+  assert.equal(settle(newSave(), e, 1, 90, e.clean, 17_000).stars, 3); assert.equal(settle(newSave(), e, 1, 90, e.clean + 1, 17_000).stars, 2);
+});

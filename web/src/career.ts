@@ -166,9 +166,14 @@ export const buyPart = (s: Save, part: Part, car: CarId = s.car): Refusal | null
 };
 
 export interface Outcome { money: number; stars: number; newStars: number; record: boolean; }
-/** Podium, win, and a clean win are a star each. A repeat pays a third, so an old race is never the best way to earn. */
+/** Time and drift are one car against three targets: a star for each, and the third also asks for few wall hits. */
+export const isSolo = (m: Mode): boolean => m === 'time' || m === 'drift';
+/** Solo: the stars are the targets shown (place 1 = gold). Races: podium, win, clean win. */
+export const earned = (e: RaceEvent, place: number, wallHits: number): number =>
+  place > 3 ? 0 : isSolo(e.mode) ? (place > 1 ? 4 - place : wallHits <= e.clean ? 3 : 2) : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2;
+/** A repeat pays a third, so an old race is never the best way to earn. */
 export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallHits: number, score = 0): Outcome => {
-  const had = s.stars[e.id] ?? 0, stars = place > 3 ? 0 : place > 1 ? 1 : wallHits <= e.clean ? 3 : 2, full = e.purse[Math.min(4, Math.max(1, place)) - 1];
+  const had = s.stars[e.id] ?? 0, stars = earned(e, place, wallHits), full = e.purse[Math.min(4, Math.max(1, place)) - 1];
   const money = had >= 2 || (had === 1 && place > 1) ? Math.round(full / 300) * 100 : full, drift = e.mode === 'drift', record = drift ? score > (s.score[e.id] ?? 0) : time > 0 && (!s.best[e.id] || time < s.best[e.id]); // no time when knocked out
   if (e.mode === 'time' || e.mode === 'drift') { if (place > 3) s.miss[e.id] = Math.min(99, (s.miss[e.id] ?? 0) + 1); else delete s.miss[e.id]; }
   s.money += money; s.races++; s.place[e.id] = Math.min(place, s.place[e.id] ?? 4); if (place === 1) s.wins++; if (stars > had) s.stars[e.id] = stars; if (record) { if (drift) s.score[e.id] = score; else s.best[e.id] = time; }
