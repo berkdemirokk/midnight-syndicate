@@ -3,7 +3,8 @@ import UIKit
 import WebKit
 
 /// Game Center for the web game. JavaScript posts {cmd: ...} to the "gc" handler and gets events through window.__gc.
-/// Nothing runs until the player opens Online or the ranking: no sign-in, no network. Without the Game Center capability
+/// Nothing runs until the player opens Online or the ranking: no sign-in, no network. Someone who has been online before
+/// is signed in quietly at launch ("resume"), so that a friend's invitation can arrive. Without the Game Center capability
 /// every call ends in one "fail" or "offline" answer and the game carries on. The waiting room is the page's own.
 final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewControllerDelegate, GKMatchDelegate, GKLocalPlayerListener {
     static let shared = GameCenter()
@@ -15,6 +16,9 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
     private var invite: GKInvite?
     private var asked = false
     private var answered = false
+    /// The sign-in sheet is only ever shown once the player has asked for something that needs it.
+    private var quiet = true
+    private var sheet: UIViewController?
     private var waiting: [(Bool) -> Void] = []
     // These must be created in App Store Connect (format: elapsed time to 1/100 s, lower is better).
     private let boards = ["coast": "se.best.coast", "beyoglu": "se.best.beyoglu", "nisantasi": "se.best.nisantasi"]
@@ -22,6 +26,8 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any], let cmd = body["cmd"] as? String else { return }
         switch cmd {
+        case "resume":
+            signIn(quietly: true) { _ in }
         case "find":
             wanted = min(4, max(2, body["max"] as? Int ?? 4))
             signIn { [weak self] ok in
@@ -76,15 +82,20 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
     }
 
     /// The handler can be set only once; everyone who asks before it answers waits in line.
-    private func signIn(_ done: @escaping (Bool) -> Void) {
+    private func signIn(quietly: Bool = false, _ done: @escaping (Bool) -> Void) {
         if GKLocalPlayer.local.isAuthenticated { return done(true) }
         if answered { return done(false) }
         waiting.append(done)
+        if !quietly { quiet = false }
+        if !quiet, let held = sheet { sheet = nil; top?.present(held, animated: true); return }
         if asked { return }
         asked = true
         GKLocalPlayer.local.authenticateHandler = { [weak self] controller, _ in
             guard let self = self else { return }
-            if let controller = controller { self.top?.present(controller, animated: true); return }
+            if let controller = controller {
+                if self.quiet { self.sheet = controller } else { self.top?.present(controller, animated: true) }
+                return
+            }
             let ok = GKLocalPlayer.local.isAuthenticated
             self.answered = true
             if ok { GKLocalPlayer.local.unregisterAllListeners(); GKLocalPlayer.local.register(self) }
