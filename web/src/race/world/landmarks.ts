@@ -68,15 +68,15 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
   const phase = (x: number): number => (((x - 650) / 900) % 1 + 1) % 1; // the model sits 650 m out, and the ribbons take their colour from the world's x
   for (const z of [-19, 19]) for (let x = -760; x < 730; x += 11) { const y = hi(x); if (y > 68) glow.push({ p: at(x, y + 1.2, z), c: [1.7, 1.7, 1.7], size: 3, fx: [51, phase(x)] }); }
   for (let x = -720; x <= 60; x += 130) glow.push({ p: at(x, 112 + 40 * Math.abs(x) / 720, 0), c: [0.035, 0.035, 0.035], size: 70, fx: [51, phase(x)] }); // over the water only: never near the lens
-  for (let x = -743; x <= 730; x += 37) for (const z of [-15, 15]) glow.push({ p: at(x, 76, z), c: [3.2, 1.9, 0.8], size: 3.4 });
+  for (let x = -743; x <= 730; x += 37) for (const z of [-15, 15]) glow.push({ p: at(x, 76, z), c: [1.7, 0.9, 0.35], size: 3 });
   for (let x = -743; x <= 730; x += 14) for (const z of [-17, 17]) { const y = hi(x) - 1; if (y > 78) line(at(x, 74, z), at(x, y, z), { show: 0.06, w: 0.8, k: 1.45, fade: 0.15 }); }
-  for (const x of [-540, 540]) { for (const z of [-23, 23]) for (const e of [-6, 6]) line(at(x + e, 4, z), at(x + e, 186, z), { c: [1, 0.84, 0.58], w: 1.2, k: 1.5, fade: 0.4 });
-    for (const y of [40, 122, 186]) { for (const e of [-6, 6]) line(at(x + e, y, -23), at(x + e, y, 23), { show: 0.3, w: 1.3, k: 2.8 }); bridge.origin(560, -H - 34); const q = at(x, y - 3, 0); bridge.box(9, 6, 40, q.x, q.y, q.z, { c: [0.05, 0.05, 0.07], glow: 1 }, 'lrtbfk'); } }
-  for (const z of [-16.5, 16.5]) { line(at(-760, 63.5, z), at(730, 63.5, z), { show: 0.5, w: 1.2, k: 1.45 }); line(at(-760, 73, z * 0.95), at(730, 73, z * 0.95), { c: [1, 0.55, 0.2], w: 1, k: 2.2, bead: 13 }); }
+  for (const x of [-540, 540]) { for (const z of [-23, 23]) for (const e of [-6, 6]) line(at(x + e, 4, z), at(x + e, 186, z), { c: [1, 0.3, 0.72], w: 0.8, k: 1.2, fade: 0.35 });
+    for (const y of [40, 122, 186]) { for (const e of [-6, 6]) line(at(x + e, y, -23), at(x + e, y, 23), { show: 0.3, w: 1, k: 1.7 }); bridge.origin(560, -H - 34); const q = at(x, y - 3, 0); bridge.box(9, 6, 40, q.x, q.y, q.z, { c: [0.05, 0.05, 0.07], glow: 1 }, 'lrtbfk'); } }
+  for (const z of [-16.5, 16.5]) { line(at(-760, 63.5, z), at(730, 63.5, z), { show: 0.5, w: 1.2, k: 0.95 }); line(at(-760, 73, z * 0.95), at(730, 73, z * 0.95), { c: [1, 0.55, 0.2], w: 1, k: 1.3, bead: 13 }); }
   for (const z of [-9, 9]) line(at(-760, 61.5, z), at(730, 61.5, z), { show: 0.4, w: 1.4, k: 0.5 }); // washed underside, seen from below
   // Traffic: white lamps one way, red the other
   const v = new THREE.Vector3(1500, 0, 0), tr = seeded(31); for (let i = 0; i < 140; i++) { const f = i % 2 === 0; glow.push({ p: new THREE.Vector3(f ? -765 : 735, 68.5, f ? -15 : 15).applyMatrix4(bm), c: f ? [7, 6.4, 5.5] : [7, 0.4, 0.2], size: 5, mv: [f ? v.x : -v.x, 0, 0, 0.0125 + tr() * 0.004], fx: [0, tr()] }); }
-  for (const x of [-540, 540]) { for (const z of [-20, 20]) glow.push({ p: new THREE.Vector3(x, 166, z).applyMatrix4(bm), c: [3, 0.15, 0.1], size: 9, fx: [2.6, 0] }); for (const z of [-30, 30]) glow.push({ p: new THREE.Vector3(x, 6, z).applyMatrix4(bm), c: [1.3, 1, 0.65], size: 9 }); }
+  for (const x of [-540, 540]) { for (const z of [-20, 20]) glow.push({ p: new THREE.Vector3(x, 190, z).applyMatrix4(bm), c: [9, 0.12, 0.06], size: 15 }); /* steady, clear of the top cross beam: seen from the grid */ for (const z of [-30, 30]) glow.push({ p: new THREE.Vector3(x, 6, z).applyMatrix4(bm), c: [1.3, 0.12, 0.8], size: 9 }); }
   const mp = t.at(560, -H - 34), mosque = new Bag(lay), mm = spin(mp.x, -0.2, mp.z, 0.9), stone = hex(0xcabb9e), dome = hex(0x8a929c);
   // Night exposure: dim stone, warm from its own footlights and from the street lamps in front, so the wall falls off upwards instead of reading as one flat cream
   const wp = new THREE.Vector3(), lamps = lay.left.filter(l => Math.hypot(l.x - mp.x, l.z - mp.z) < 80);
