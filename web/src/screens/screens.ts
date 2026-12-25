@@ -12,6 +12,8 @@ import { writeGhost } from '../race/modes';
 import type { Race, Spec } from '../race/sim';
 import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
+import { Menu } from '../menu';
+import { postTime, type Session } from '../net';
 
 const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
 /** The styling tab's wider choice. */
@@ -29,38 +31,45 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, html = '', cls = ''):
 type Row = [name: string, value: (s: Stats) => number, digits: number, unit: string, lowIsGood: boolean];
 const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];
 
+export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
 export class Screens {
   readonly save = loadSave(store);
-  private screen: 'home' | 'tune' | 'style' | 'races' = 'home'; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
-  constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent) => void, toGarage: () => void) {
+  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
+  constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
-    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#r-back': `‹ ${T.back}`, '#s-races h2': T.races, '#f-back': T.back, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quit, '#u-tap': T.tap })) put(id, text);
+    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#r-back': `‹ ${T.back}`, '#s-races h2': T.races, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs();
-    $('#start').onclick = () => this.open('races'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = $('#r-back').onclick = () => this.open('home'); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
-    $('#f-back').onclick = () => toGarage(); $('#f-retry').onclick = () => this.go(this.raced!.car ? daily(dayKey()) : this.raced!); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);
+    $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
+    $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => this.go(this.raced!.car ? daily(dayKey()) : this.raced!); $('#f-next').onclick = () => this.go(EVENTS[EVENTS.indexOf(this.raced!) + 1]);
     // Retrying yesterday's daily after midnight races today's
-    $('#g-gear').onclick = () => { this.options(); $<HTMLDialogElement>('#d-settings').showModal(); }; $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
+    $('#g-gear').onclick = () => this.settingsDialog(); $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
     $('#unlock').onclick = () => this.closeUnlock();
-    this.applySound(); this.open('home');
+    this.menu = new Menu(this);
+    this.applySound(); this.open('menu');
   }
 
+  settingsDialog(): void { this.options(); $<HTMLDialogElement>('#d-settings').showModal(); }
   private commit(): void { store.setItem(SAVE_KEY, JSON.stringify(this.save)); }
   private owned(): boolean { return !!this.save.cars[this.garage.car]; }
 
   /** Back to the home screen (or another one). The car on show goes back to the one you drive when you tune or leave. */
-  open(screen: 'home' | 'tune' | 'style' | 'races' = 'home'): void {
+  open(screen: View = 'menu'): void {
+    if (screen === 'races' && this.screen !== 'races') this.racesFrom = this.screen;
     // What was only tried on comes off
-    this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? aim(this.cat) : screen === 'home' && this.screen === 'style' ? 0 : undefined);
-    this.screen = screen; $('#garage').dataset.screen = screen;
+    this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? aim(this.cat) : (screen === 'home' || screen === 'menu') && this.screen === 'style' ? 0 : undefined);
+    this.screen = screen; $('#garage').dataset.screen = screen; this.garage.drama = screen === 'menu' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (screen !== 'home' && !this.owned()) this.pick(this.save.car);
-    if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
+    if (screen === 'menu') { this.wallet(); this.menu.render(); } else if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
     this.frameCar(); requestAnimationFrame(() => { this.garage.measure(); this.garage.reveal(false); });
   }
   /** On a wide screen the race list stands on the right, so the car moves left to stay in view. */
-  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'style' ? '#g-car' : ''; this.garage.shift(panel && innerWidth > innerHeight ? $(panel).offsetWidth / 2 : 0); }
+  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'style' ? '#g-car' : this.screen === 'menu' ? '#s-menu' : ''; this.garage.shift(panel && innerWidth > innerHeight ? ($(panel).offsetWidth / 2) * (this.screen === 'menu' ? -1 : 1) : 0); }
+  private wallet(): void {
+    const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); // a level for every five stars
+  }
 
   private pick(id: CarId): void {
     const own = this.save.cars[id]; if (own) { this.save.car = id; this.commit(); }
@@ -130,9 +139,9 @@ export class Screens {
       return `<div><dt>${name}</dt><dd>${was}${will !== was ? ` → <b>${will}</b>` : ''} ${unit}${vs}</dd><i style="--k:${width(f(a), row).toFixed(3)};--n:${b ? width(f(b), row).toFixed(3) : 0}"></i></div>`; }).join('');
   }
   private panel(): void {
-    if (this.screen === 'races') return;
+    if (this.screen === 'races' || this.screen === 'menu') return;
     const id = this.garage.car, e = FLEET[id], own = this.save.cars[id], tune = this.screen === 'tune', style = this.screen === 'style', now = own ? spec(this.save, id) : e.spec, price = PRICE[id];
-    put('#w-money', lira(this.save.money)); put('#w-stars', `${starCount(this.save)}/${EVENTS.length * 3}`);
+    this.wallet();
     put('#g-maker', e.maker); put('#garage h1', e.name); put('#g-kind', `${say(e.kind)} · ${T.power} ${rating(now)}`);
     for (const b of $('#paints').children as HTMLCollectionOf<HTMLElement>) b.ariaPressed = String(b.dataset.c === this.garage.paint);
     for (const b of $('#strip').querySelectorAll<HTMLElement>('button')) b.querySelector('u')!.textContent = this.save.cars[b.dataset.id as CarId] ? '' : lira(PRICE[b.dataset.id as CarId]);
@@ -186,7 +195,7 @@ export class Screens {
   }
 
   // ---------- race selection
-  private nextEvent(): RaceEvent { return EVENTS.find(e => isOpen(this.save, e) && !this.save.stars[e.id]) ?? EVENTS.filter(e => isOpen(this.save, e)).pop()!; }
+  nextEvent(): RaceEvent { return EVENTS.find(e => isOpen(this.save, e) && !this.save.stars[e.id]) ?? EVENTS.filter(e => isOpen(this.save, e)).pop()!; }
   private races(): void {
     const s = this.save, next = this.nextEvent();
     $('#r-power').innerHTML = `${T.yours} <b>${rating(spec(s))}</b>`;
@@ -217,15 +226,17 @@ export class Screens {
     const li = this.row(e, '★', info, done ? '✓' : lira(e.purse[0]), false, false); li.firstElementChild!.classList.add('today'); return li;
   }
   /** The very first race is preceded by one short word on the controls. */
-  private async begin(e: RaceEvent): Promise<void> {
+  async begin(e: RaceEvent, net?: Session): Promise<void> {
     if (!settings.seen) { const d = $<HTMLDialogElement>('#d-how'); d.returnValue = ''; d.showModal(); $('#how-go').onclick = () => d.close('go'); if (!(await new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'go'), { once: true })))) return; settings.seen = true; keep(); }
-    this.go(e);
+    this.go(e, net);
   }
 
   // ---------- results
   /** Pays out the moment the line is crossed, so nothing is lost if the game is closed on the result screen. */
   finish(e: RaceEvent, race: Race, wallHits: number): void {
     const s = this.save, open = EVENTS.filter(x => isOpen(s, x)), had = s.money, place = race.result, time = race.player.done, score = race.drift.score, today = !!e.car;
+    // A quick or online race is for its own sake: nothing is paid and nothing is written
+    if (e.id === 'quick' || e.id === 'online') return this.friendly(e, race);
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, time, wallHits, score); this.raced = e; this.commit();
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
@@ -237,9 +248,14 @@ export class Screens {
     ].map(t => `<li>${t}</li>`);
     if (!out.record && time && e.mode !== 'time') news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${T.clean(e.clean)}</li>`);
     const title = place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : race.cars.length === 1 && place > 3 ? T.missed : T.finished(place);
-    put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
+    $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${stars(out.stars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : EVENTS[EVENTS.indexOf(e) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
+  }
+  private friendly(e: RaceEvent, race: Race): void {
+    const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (online) postTime(e.place, time);
+    put('#f-title', place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
+    $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = online;
   }
   /** What settled it: time or score against the targets, who was knocked out, how the duel went. */
   private decided(e: RaceEvent, race: Race): string[] {
