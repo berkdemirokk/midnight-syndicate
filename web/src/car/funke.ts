@@ -81,6 +81,15 @@ export const loft = (d: LoftDef): BodyDef => {
   };
 };
 
+/**
+ * A bumper standing proud of the tail below `line(|z|)`: its top edge is a hard crease with a shadow under it. The named regions (plate
+ * recess, pipes, diffuser) are cut first and ride on the bumper's face, so their depth is measured from it.
+ */
+export const bumperStep = (regions: Region[], names: string[], line: (z: number) => number, from: number, push = 0.032): Region[] => {
+  const face = (p: V3): V3 => [p[0] + push * (1 - 0.7 * smooth(0.78, 0.92, Math.abs(p[2]))), p[1], p[2]];
+  const riding = regions.filter(r => names.includes(r.name)).map((r): Region => { const [d, y, z] = r.inset ?? [0, 0, 0]; return { ...r, inset: undefined, warp: p => { const q = face(p); return [q[0] + d, q[1] + y, q[2] + z]; }, wallFrom: face }; });
+  return [...regions.filter(r => !names.includes(r.name)), ...riding, { name: 'bumper', view: 'front', field: (a, b) => b - line(Math.abs(a)), where: rear(from), material: 'paint', warp: face, wall: 'paint', detail: 0.032, exact: true }];
+};
 export const front = (max: number) => (p: V3): number => p[0] - max;
 export const rear = (min: number) => (p: V3): number => min - p[0];
 export const flank = (min: number) => (p: V3): number => min - p[2];

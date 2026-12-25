@@ -162,11 +162,11 @@ export const regions: Region[] = ([
 ] as Region[]).map(r => ({ ...r, exact: true }));
 
 const side = (p: V3): boolean => p[2] > 0.6;
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
   { view: 'side', pts: [[1.625, 0.945], [1.592, 0.82], [1.578, 0.6], [1.592, 0.4], [1.615, 0.27], [1.66, 0.218], [1.76, 0.206], [2.55, 0.202], [2.68, 0.215], [2.77, 0.28], [2.83, 0.4], [2.89, 0.56], [2.92, 0.7], [2.905, 0.8], [2.86, 0.9], [2.79, 0.975]], where: side },
   { view: 'top', pts: [[0.215, 0], [0.225, 0.2], [0.26, 0.35], [0.34, 0.43], [0.5, 0.468], [0.85, 0.5], [1.2, 0.545], [1.37, 0.58]], where: p => p[1] > 0.5 && p[0] < 2 },
-  { view: 'top', pts: [[3.9, 0], [3.9, 0.36], [3.925, 0.43], [4.02, 0.462], [4.2, 0.488], [4.32, 0.5], [4.385, 0.5]], where: p => p[1] > 0.7 && p[0] > 3 },
-  { view: 'front', pts: [[0, 0.66], [0.5, 0.66], [0.75, 0.665], [0.86, 0.674]], where: p => p[0] > 4 },
+  { view: 'top', pts: [[3.9, 0], [3.9, 0.36], [3.925, 0.43], [4.02, 0.462], [4.2, 0.488], [4.32, 0.5], [4.385, 0.5]], where: p => p[1] > 0.7 && p[0] > 3, race: true },
+  { view: 'front', pts: [[0, 0.66], [0.5, 0.66], [0.75, 0.665], [0.86, 0.674]], where: p => p[0] > 4, race: true },
 ];
 
 /** The wing: a slim aerofoil on two raked uprights with end plates. */

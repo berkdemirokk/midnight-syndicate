@@ -146,12 +146,12 @@ export const regions: Region[] = ([
   { name: 'tail lower', view: 'front', field: polygon([R(1100, 392), R(1000, 394), R(976, 419), R(963, 418.5), R(952, 430.5), R(930, 432), R(930, 475), R(1100, 475)], 0.001), where: rear(4.25), material: 'trim', detail: 0.02 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
 
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
   { view: 'side', pts: [S(531, 344), S(527.5, 358), S(527.5, 375), S(531, 395), S(537, 418), S(541, 430)], where: p => p[2] > 0.66 },
   { view: 'side', pts: [S(672, 331), S(684, 337.5), S(690, 346), S(688, 359), S(680, 377), S(671, 393.5)], where: p => p[2] > 0.64 },
   { view: 'top', pts: [[0.34, 0], [0.355, 0.2], [0.42, 0.45], [0.53, 0.69], [0.575, 0.768]], where: p => p[1] > 0.5 && p[0] < 2 },
-  { view: 'top', pts: [[2.93, 0], [2.935, 0.24], [2.98, 0.35], [3.12, 0.37], [3.6, 0.335], [4.02, 0.31]], where: p => p[1] > 0.8 && p[0] > 2 },
-  { view: 'top', pts: [[4.02, 0.31], [4.04, 0.2], [4.04, 0]], where: p => p[1] > 0.7 && p[0] > 3 },
+  { view: 'top', pts: [[2.93, 0], [2.935, 0.24], [2.98, 0.35], [3.12, 0.37], [3.6, 0.335], [4.02, 0.31]], where: p => p[1] > 0.8 && p[0] > 2, race: true },
+  { view: 'top', pts: [[4.02, 0.31], [4.04, 0.2], [4.04, 0]], where: p => p[1] > 0.7 && p[0] > 3, race: true },
 ];
 
 const indexed = (g: THREE.BufferGeometry): THREE.BufferGeometry => g.setIndex([...Array(g.getAttribute('position').count).keys()]);

@@ -11,7 +11,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
 
 const DIM = FLEET.kante.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.398 }, { s: DIM.axleR, r: 0.4 }];
 const END = 4.89;
@@ -34,7 +34,7 @@ const g: Guides = {
 /** Boxed flares over all four wheels: flat on top, then a quick step back into the flank. */
 const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }) => a + 0.038 * (1 - smooth(0.36, 0.56, Math.abs(s - c))) * (1 - smooth(0.78, 0.9, y)), 0);
 export const body: BodyDef = loft({
-  g, END, sweep, flare, crease: [3, 8],
+  g, END, sweep, flare, crease: [3, 8], tail: [[0.975, 0.84], [0.87, 0.42], [0.45, 0], [0, 0]],
   plan: [0.02, 0.09, 0.2, 0.34, 0.52, 0.72, 0.94, 1.14, 1.34, 1.55, 1.78, 2.02, 2.28, 2.54, 2.8, 3.06, 3.3, 3.54, 3.78, 4.02, 4.26, 4.46, 4.64, 4.78, END],
   cab: s => smooth(1.35, 1.9, s) * (1 - smooth(3.9, 4.55, s)),
   door: s => smooth(1.6, 2.0, s) * (1 - smooth(2.9, 3.4, s)) * 0.6,
@@ -57,9 +57,10 @@ const backlight = polygon(smoothLoop(across([[3.4, 0], [3.41, 0.28], [3.46, 0.43
 const PIPE: P2 = [0.57, 0.362];
 const pipeAt = polygon(oval(PIPE, 0.108, 0.056, 2.2));
 
-export const regions: Region[] = ([
+const cut: Region[] = ([
+
   ...archRegions(ARCH, AY, [0.19, 0.22]),
-  ...STEPS.map((f, i): Region => ({ name: `step ${i}`, view: 'front', field: f, where: front(1), material: 'drl', inset: [0.006, 0, 0], detail: 0.006 })),
+  ...STEPS.map((f, i): Region => ({ name: `step ${i}`, view: 'front', field: f, where: front(1), material: 'drl', inset: [0.006, 0, 0], detail: 0.01 })),
   { name: 'projectors', view: 'front', field: mirrorF((a, b) => Math.min(polygon(oval([0.7, 0.632], 0.022, 0.011, 3))(a, b), polygon(oval([0.782, 0.655], 0.022, 0.011, 3))(a, b))), where: front(1), material: 'lens', inset: [0.012, 0, 0], detail: 0.006 },
   { name: 'lamp', view: 'front', field: lampBox, where: front(1), material: 'gloss', inset: [0.026, 0, 0], wall: 'gloss', detail: 0.01 },
   { name: 'nose mesh', view: 'front', field: nose, where: front(0.6), material: 'mesh', inset: [0.07, 0, 0], wall: 'gloss', detail: 0.02, tile: 1.4 },
@@ -67,7 +68,7 @@ export const regions: Region[] = ([
   { name: 'nose surround', view: 'front', field: grow(nose, 0.042), where: front(0.6), material: 'gloss', detail: 0.022 },
   { name: 'corner intake', view: 'front', field: corner, where: front(0.8), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
   { name: 'chin', view: 'front', field: (_, b) => b - 0.19, where: front(0.7), material: 'trim', detail: 0.02 },
-  { name: 'underbody', view: 'top', field: () => -1, where: p => p[1] - Math.max(0.148, g.floor(p[0]) + 0.014), material: 'trim', detail: 0.12 },
+  { name: 'underbody', view: 'top', field: () => -1, where: p => p[1] - Math.max(0.148, g.floor(p[0]) + 0.014), material: 'trim', detail: 0.24 },
   { name: 'windscreen', view: 'top', field: windscreen, where: box(up(0.9), front(2.7)), material: 'glass', detail: 0.022 },
   { name: 'screen seal', view: 'top', field: grow(windscreen, 0.02), where: box(up(0.9), front(2.7)), material: 'gloss', detail: 0.022 },
   { name: 'rear glass', view: 'top', field: backlight, where: box(up(1.02), rear(3.1)), material: 'glass', detail: 0.022 },
@@ -77,22 +78,25 @@ export const regions: Region[] = ([
   { name: 'blade', view: 'side', field: polygon([[3.2, 0.34], [3.39, 0.345], [3.52, 0.8], [3.46, 0.815]], 0.006), where: flank(0.6), material: 'gloss', inset: [0, 0, 0.018], wall: 'gloss', detail: 0.01 },
   { name: 'sill', view: 'side', field: polygon([[1.38, 0.195], [3.44, 0.215], [3.5, 0.05], [1.34, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
   // Tail: one bar across, stepped blocks at its ends
-  { name: 'tail bar', view: 'front', field: polygon(across([[0, 0.89], [0.855, 0.89], [0.86, 0.912], [0, 0.912]])), where: rear(4.3), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.007 },
-  ...[0, 1, 2].map((i): Region => ({ name: `tail step ${i}`, view: 'front', field: mirrorF(polygon([[0.6 + i * 0.085, 0.838 + i * 0.016], [0.67 + i * 0.085, 0.85 + i * 0.016], [0.678 + i * 0.085, 0.885], [0.61 + i * 0.085, 0.885]], 0.001)), where: rear(4.3), material: 'tail', inset: [-0.008, 0, 0], wall: 'gloss', detail: 0.006 })),
-  { name: 'tail housing', view: 'front', field: polygon(across([[0, 0.874], [0.52, 0.874], [0.6, 0.822], [0.855, 0.846], [0.885, 0.928], [0, 0.928]]), 0.006), where: rear(4.3), material: 'gloss', inset: [-0.018, 0, 0], wall: 'gloss', detail: 0.012 },
+  { name: 'tail bar', view: 'front', field: polygon(across([[0, 0.89], [0.855, 0.89], [0.86, 0.912], [0, 0.912]])), where: rear(4.3), material: 'tail', inset: [-0.02, 0, 0], wall: 'gloss', detail: 0.007 },
+  ...[0, 1, 2].map((i): Region => ({ name: `tail step ${i}`, view: 'front', field: mirrorF(polygon([[0.6 + i * 0.085, 0.838 + i * 0.016], [0.67 + i * 0.085, 0.85 + i * 0.016], [0.678 + i * 0.085, 0.885], [0.61 + i * 0.085, 0.885]], 0.001)), where: rear(4.3), material: 'tail', inset: [-0.026, 0, 0], wall: 'gloss', detail: 0.01 })),
+  { name: 'tail housing', view: 'front', field: polygon(across([[0, 0.874], [0.52, 0.874], [0.6, 0.822], [0.855, 0.846], [0.885, 0.928], [0, 0.928]]), 0.006), where: rear(4.3), material: 'seat', inset: [-0.055, 0, 0], wall: 'gloss', detail: 0.022 },
+  { name: 'tail bezel', view: 'front', field: grow(polygon(across([[0, 0.874], [0.52, 0.874], [0.6, 0.822], [0.855, 0.846], [0.885, 0.928], [0, 0.928]]), 0.006), 0.016), where: rear(4.3), material: 'gloss', detail: 0.022 },
   { name: 'reflector', view: 'front', field: mirrorF(stroke([[0.62, 0.515], [0.84, 0.522]], 0.022)), where: rear(4.3), material: 'tail', inset: [-0.004, 0, 0], wall: 'gloss', detail: 0.008 },
-  { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.76], [0.3, 0.76], [0.27, 0.6], [0, 0.6]]), 0.008), where: rear(4.3), material: 'paint', inset: [-0.022, 0, 0], wall: 'paint', detail: 0.016 },
+  { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.76], [0.3, 0.76], [0.27, 0.6], [0, 0.6]]), 0.008), where: rear(4.3), material: 'trim', inset: [-0.03, 0, 0], wall: 'paint', detail: 0.016 },
   { name: 'pipe bores', view: 'front', field: mirrorF(pipeAt), where: rear(4.3), material: 'cabin', inset: [-0.1, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'pipe lips', view: 'front', field: mirrorF(grow(pipeAt, 0.018)), where: rear(4.3), material: 'chrome', inset: [0.012, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.45], [0.4, 0.455], [0.76, 0.445], [0.84, 0.37], [0.84, 0.05], [0, 0.05]]), 0.004), where: rear(4), material: 'trim', inset: [-0.04, 0, 0], wall: 'gloss', detail: 0.016 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser', 'reflector'], z => 0.79 + 0.02 * smooth(0.6, 0.85, z), 4.3);
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
-export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean }[] = [
+export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
   { view: 'side', pts: [[1.69, 1.0], [1.62, 0.86], [1.58, 0.55], [1.6, 0.34], [1.68, 0.25], [1.82, 0.235], [2.5, 0.24], [2.62, 0.28], [2.65, 0.5], [2.66, 0.8], [2.66, 1.035]], where: sideOn },
   { view: 'side', pts: [[2.62, 0.25], [3.1, 0.248], [3.22, 0.29], [3.3, 0.45], [3.42, 0.74], [3.47, 0.92], [3.45, 1.055]], where: sideOn },
   { view: 'top', pts: [[0.24, 0], [0.25, 0.32], [0.32, 0.5], [0.52, 0.61], [0.9, 0.66], [1.3, 0.7], [1.55, 0.735]], where: p => p[1] > 0.6 && p[0] < 2 },
-  { view: 'top', pts: [[4.5, 0], [4.5, 0.4], [4.46, 0.52], [4.3, 0.565], [3.9, 0.575], [3.55, 0.565], [3.36, 0.47]], where: p => p[1] > 0.9 && p[0] > 3 },
+  { view: 'top', pts: [[4.5, 0], [4.5, 0.4], [4.46, 0.52], [4.3, 0.565], [3.9, 0.575], [3.55, 0.565], [3.36, 0.47]], where: p => p[1] > 0.9 && p[0] > 3, race: true },
+  { view: 'front', pts: [[0.5, 0.868], [0.495, 0.835], [0.45, 0.805], [0, 0.8]], where: p => p[0] > 4.3, race: true },
   { view: 'front', pts: [[-0.83, 0.52], [-0.5, 0.505], [0, 0.505], [0.5, 0.505], [0.83, 0.52]], where: p => p[0] > 4.4 },
 ];
 
@@ -109,7 +113,7 @@ function extras(k: Kit): void {
   // Two blades across the nose mesh, and fins in the diffuser
   for (const y of [0.385, 0.53]) put('gloss', tube([-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45].map((z): V3 => [proj.find('front', Math.abs(z), y, p => p[0] < 0.8).p[0] + 0.035, y, z]), 0.009), false);
   for (const z of [0.13, 0.36]) put('gloss', plate([[4.52, 0.26], [4.68, 0.275], [4.78, 0.32], [4.82, 0.42], [4.68, 0.42], [4.52, 0.33]], 'side', z - 0.005, 0.01, 0.0015));
-  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.682, proj.find('front', 0, 0.682, p => p[0] > 4.3).p[0] - 0.004 - mid); put('plate', pl, false);
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.682, proj.find('front', 0, 0.682, p => p[0] > 4.3).p[0] + 0.01 - mid); put('plate', pl, false);
 }
 
 function cabin(k: Kit): void {
