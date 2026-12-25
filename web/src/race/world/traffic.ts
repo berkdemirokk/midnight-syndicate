@@ -12,12 +12,11 @@ export interface Parked { s: number; d: number; rot: number; seed: number; smart
 interface Part { name: string; p: number[]; n: number[]; c: RGB[]; i: number[]; }
 
 /** Vertices of one part that share a cell become one. */
-const thin = (m: THREE.Mesh, cell: number): Part => {
+const thin = (m: THREE.Mesh, cell: number): Part => { // far off only the outline counts
   const P = m.geometry.getAttribute('position'), N = m.geometry.getAttribute('normal'), C = m.geometry.getAttribute('color'), ix = m.geometry.index!, id = new Map<string, number>(), map: number[] = [], count: number[] = [], out: Part = { name: (m.material as THREE.Material).name, p: [], n: [], c: [], i: [] }, v = new THREE.Vector3(), n = new THREE.Vector3(), seen = new Set<string>();
   for (let k = 0; k < P.count; k++) {
     v.fromBufferAttribute(P, k).applyMatrix4(m.matrixWorld); n.fromBufferAttribute(N, k).transformDirection(m.matrixWorld);
-    // Faces that look different ways stay apart, or edges would go soft and dark; far off the outline is all that counts
-    const key = `${Math.round(v.x / cell)},${Math.round(v.y / cell)},${Math.round(v.z / cell)},${cell < 0.3 ? `${Math.round(n.x)},${Math.round(n.y)},${Math.round(n.z)}` : ''}`; let j = id.get(key);
+    const key = `${Math.round(v.x / cell)},${Math.round(v.y / cell)},${Math.round(v.z / cell)}`; let j = id.get(key);
     if (j === undefined) { id.set(key, (j = count.length)); count.push(0); out.p.push(0, 0, 0); out.n.push(0, 0, 0); out.c.push(C ? [C.getX(k), C.getY(k), C.getZ(k)] : [1, 1, 1]); }
     map.push(j); count[j]++; [v.x, v.y, v.z].forEach((q, a) => { out.p[j * 3 + a] += q; }); [n.x, n.y, n.z].forEach((q, a) => { out.n[j * 3 + a] += q; });
   }
@@ -27,23 +26,29 @@ const thin = (m: THREE.Mesh, cell: number): Part => {
 };
 
 /**
- * By sun the clustered copy looks crumpled: its panels wander and its normals are averaged over corners. The same number of triangles
- * chosen by edge collapse keeps the panels flat and every corner's own normal. Night keeps the clustered copy.
+ * Clustering wanders the panels and averages normals over corners, so up close the car looks crushed. Up close the paint is thinned by edge
+ * collapse instead (flat panels, every corner its own normal) and the small pieces (glass, trim, lamps) stay as modelled: they collapse into shards.
  */
-const tidy = (m: THREE.Mesh, cell: number): Part => {
-  const rough = thin(m, cell); if (!/Paint/.test(rough.name)) return rough; // glass and trim are small separate pieces that collapse into shards
-  const P = m.geometry.getAttribute('position'), N = m.geometry.getAttribute('normal'), C = m.geometry.getAttribute('color'), pos = new Float32Array(P.count * 3), att = new Float32Array(P.count * 3), v = new THREE.Vector3();
+const tidy = (m: THREE.Mesh, share: number): Part => {
+  const name = (m.material as THREE.Material).name, P = m.geometry.getAttribute('position'), N = m.geometry.getAttribute('normal'), C = m.geometry.getAttribute('color'), pos = new Float32Array(P.count * 3), att = new Float32Array(P.count * 3), v = new THREE.Vector3();
   for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(m.matrixWorld).toArray(pos, k * 3); v.fromBufferAttribute(N, k).transformDirection(m.matrixWorld).toArray(att, k * 3); }
-  const [ix] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(m.geometry.index!.array), pos, 3, att, 3, [0.8, 0.8, 0.8], null, rough.i.length, 0.04, []) as [Uint32Array, number];
-  if (ix.length > rough.i.length) return rough;
-  const out: Part = { name: rough.name, p: [], n: [], c: [], i: [] }, map = new Map<number, number>();
+  let ix = new Uint32Array(m.geometry.index!.array); if (/Paint/.test(name)) [ix] = MeshoptSimplifier.simplifyWithAttributes(ix, pos, 3, att, 3, [0.8, 0.8, 0.8], null, Math.floor((ix.length * share) / 3) * 3, 0.04, []) as [Uint32Array<ArrayBuffer>, number];
+  const out: Part = { name, p: [], n: [], c: [], i: [] }, map = new Map<number, number>();
   for (const k of ix) { let j = map.get(k); if (j === undefined) { map.set(k, (j = out.c.length)); out.p.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]); out.n.push(att[k * 3], att[k * 3 + 1], att[k * 3 + 2]); out.c.push(C ? [C.getX(k), C.getY(k), C.getZ(k)] : [1, 1, 1]); } out.i.push(j); }
   return out;
 };
 
+/** The soft dark under every parked car: one instanced draw, darkest under the sills and fading out past the body. */
+export const shadows = (at: (c: Parked) => THREE.Matrix4, cars: Parked[]): THREE.InstancedMesh => {
+  const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.7, 6).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+    vertexShader: `varying vec2 vU; void main(){ vU=(uv-.5)*vec2(2.7,6.); gl_Position=projectionMatrix*viewMatrix*modelMatrix*instanceMatrix*vec4(position,1.); }`,
+    fragmentShader: `varying vec2 vU; void main(){ float d=length(max(abs(vU)-vec2(.55,1.85),0.)); gl_FragColor=vec4(.004,.004,.006,.78*(1.-smoothstep(0.,.75,d))); }` }), cars.length);
+  cars.forEach((c, i) => m.setMatrixAt(i, at(c))); m.frustumCulled = false; return m;
+};
+
 const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex), TAXI = hex(0xd89c10);
-/** Cell size in metres for near and far copies. */
-const CELLS = [0.24, 0.55] as const;
+/** Cell size in metres of the far copy. */
+const FAR = 0.55;
 interface Model { lod: Part[][]; wheels: THREE.Vector3[]; }
 
 export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => void> => {
@@ -51,7 +56,7 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
   const ld = new GLTFLoader(), models: Model[] = await Promise.all(['cab', 'van', 'panel_van'].map(async f => {
     const root = (await ld.loadAsync(`models/traffic_${f}.glb`)).scene, meshes: THREE.Mesh[] = [], wheels: THREE.Vector3[] = []; root.updateMatrixWorld(true);
     root.traverse(o => { const m = o as THREE.Mesh; if (/^wheel_/.test(o.name)) wheels.push(o.position.clone()); if (m.isMesh && !/^(col_|brake_|interior|exhaust|wheel_)/.test(o.name)) meshes.push(m); });
-    return { lod: CELLS.map(cell => meshes.map(m => (hr.sun ? tidy : thin)(m, cell))), wheels };
+    return { lod: [meshes.map(m => tidy(m, 0.35)), meshes.map(m => (hr.sun ? tidy(m, 0.2) : thin(m, FAR)))], wheels };
   }));
   const bake = (b: Bag, m: Model, lod: number, paint: RGB): void => {
     for (const part of m.lod[lod]) {
@@ -66,9 +71,8 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
     for (const [b, lod] of [[near, 0], [far, 1]] as const) {
       b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, m, lod, paint); // the models face +Z
       // Wheels are turned here: the models' own cost a third of a car
-      for (const w of m.wheels) { const s = Math.sign(w.x), R = w.y - 0.005, seg = lod ? 6 : 12, u = b.part(w.x + s * 0.11, w.y, w.z, 0, (-Math.PI / 2) * s); b.lathe([[R, -0.2], [R, 0], [R * 0.68, 0.015]], seg, { c: hex(0x101113) }); b.lathe([[R * 0.64, 0], [R * 0.54, -0.025], [0, -0.005]], seg, { c: hex(0x9a9ca0), gloss: 0.6 }); u(); }
-      if (lod) continue;
-      const l = kind === 2 ? 2.8 : kind === 1 ? 2.05 : 2.45; b.quad([-1, 0.012, l], [1, 0.012, l], [1, 0.012, -l], [-1, 0.012, -l], { c: [0.012, 0.012, 0.014], glow: 0.35 }); // the ground under it gets no light
+      for (const w of m.wheels) { const s = Math.sign(w.x), R = w.y - 0.005, seg = lod ? 6 : 10, u = b.part(w.x + s * 0.11, w.y, w.z, 0, (-Math.PI / 2) * s); b.lathe([[R, -0.2], [R, 0], [R * 0.68, 0.015]], lod ? 5 : seg, { c: hex(0x101113) }); const rim: Look = { c: hex(0x7c8086), gloss: 0.8 }; if (!lod) b.lathe([[R * 0.64, 0], [R * 0.57, -0.02]], seg, rim); b.lathe([[R * (lod ? 0.64 : 0.57), lod ? 0 : -0.02], [0, -0.035]], seg, { c: hex(0x17181b), gloss: 0.5 });
+        if (!lod) { for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), p = (d: number, o: number): RGB => [x * d + z * o, -0.008, z * d - x * o]; b.quad(p(0.03, -0.028), p(R * 0.6, -0.022), p(R * 0.6, 0.022), p(0.03, 0.028), rim); } b.lathe([[R * 0.16, -0.012], [0, 0.004]], 6, rim); } u(); }
     }
   };
 };

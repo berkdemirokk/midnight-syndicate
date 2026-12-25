@@ -26,7 +26,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi', Place> = {
   coast: { name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
     sea: 760, walk: 5.5, lots: [],
     houses: { kinds: [0, 1, 2, 3, 4, 5, 6, 7], floors: (s, x) => (s > 760 ? (x < 0.3 ? 2 : x < 0.75 ? 3 : 4) : x < 0.55 ? 2 : 3), tall: 1, block: 0, arcade: 0 },
-    street: { parked: 0.8, trees: 0.75, cafe: 0.42, scooter: 0.15, people: 1, garland: 27 } },
+    street: { parked: 0.25, trees: 0.75, cafe: 0.42, scooter: 0.15, people: 1, garland: 27 } },
   /** İstiklal and Taksim: one long tram street between tall old fronts, then tight turns back through the quarter. */
   beyoglu: { name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: [[0, 350], [0, 150], [0, -80], [0, -300], [-4, -390], [30, -450], [100, -450], [130, -390], [125, -300], [170, -230], [240, -220], [265, -150], [230, -80], [150, -60], [110, -5], [125, 70], [200, 90], [238, 155], [214, 232], [150, 250], [112, 300], [135, 375], [102, 436], [40, 436], [5, 400]],
     sea: 0, walk: 5.5, tram: 660,
@@ -37,6 +37,6 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi', Place> = {
   nisantasi: { name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: [[0, 300], [0, 120], [22, -40], [-6, -200], [8, -340], [90, -430], [220, -440], [320, -370], [330, -250], [270, -150], [290, -20], [370, 80], [380, 210], [300, 300], [200, 290], [130, 360], [60, 420], [10, 380]],
     sea: 0, walk: 7.5, shato: 90, lots: [],
     houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.5 ? 4 : 5), tall: 1, block: 0.62, arcade: 0 },
-    street: { parked: 0.45, trees: 1, cafe: 0.5, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
+    street: { parked: 0.15, trees: 1, cafe: 0.4, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
 };
 export type PlaceId = keyof typeof PLACES;
