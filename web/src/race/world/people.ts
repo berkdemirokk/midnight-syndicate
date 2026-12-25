@@ -4,6 +4,7 @@
  */
 import * as THREE from 'three';
 import { HAZE, time } from './shader';
+import { hr } from './hour';
 
 export const CLIPS = ['walk', 'idle', 'talk', 'sit', 'sittalk', 'phone', 'lean', 'umbrella', 'play'] as const;
 export type Clip = (typeof CLIPS)[number];
@@ -17,11 +18,12 @@ export const crowd = (material: THREE.Material, n: number, share?: Crowd): Crowd
   const m = new THREE.Mesh(g, material); m.frustumCulled = false; return { m, g, a };
 };
 
-const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribute vec3 iL,iW,iT; uniform sampler2D tv,tb; uniform usampler2D ti; uniform ivec2 size; uniform vec3 clips[9]; // (three.js cannot fill an array of ivec3 from vectors)
+const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribute vec3 iL,iW,iT; uniform sampler2D tv,tb; uniform usampler2D ti; uniform ivec2 size; uniform float wet; uniform vec3 clips[9]; // (three.js cannot fill an array of ivec3 from vectors)
   varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed;
   vec4 at(sampler2D t,int i){ return texelFetch(t,ivec2(i&2047,i>>11),0); }
   void main(){ int fig=int(iA.x),clip=int(iA.y),corner=fig*size.x+gl_VertexID,v=(fig*size.y+int(texelFetch(ti,ivec2(corner&2047,corner>>11),0).r))*4;
     vec4 A=at(tv,v),B=at(tv,v+1),C=at(tv,v+2),D=at(tv,v+3); int flag=int(D.w+.5);
+    if(wet>.5&&clip==0&&fract(iA.w*91.7)<.65) clip=7;
     // phone, umbrella and lute belong to every figure and fold away when not in use
     if((flag==3&&clip!=5)||(flag==4&&clip!=7)||(flag==5&&clip!=8)){ gl_Position=vec4(0.); return; }
     ivec3 c=ivec3(clips[clip]); float f=fract(iA.z)*float(c.y),k=fract(f); int f0=int(f),row=fig*c.z; mat4x3 M=mat4x3(0.);
@@ -46,28 +48,28 @@ const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribut
 const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray layers; varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed; ${HAZE}
   void main(){ if(vLayer<0){ gl_FragColor=vec4(haze(vC*vL,wP),1.); return; }
     vec3 c=vC*texture(layers,vec3(vU,vLayer)).rgb,N=normalize(vN),V=normalize(cameraPosition-wP); float lamp=length(vK); vec3 L=vK/max(lamp,1e-4),warm=vec3(1.,.6,.29)*lamp;
-    float lum=dot(c,vec3(.3,.6,.1)); bool skin=vB.y>.5&&c.r>c.b*1.3&&c.r>c.g*1.06&&lum>.045,hair=vB.x>.5&&!skin;
+    float lum=dot(c,vec3(.3,.6,.1)); bool skin=vB.y>.5&&c.r>c.b*1.3&&c.r>c.g*1.06&&lum>.02,hair=vB.x>.5&&!skin;
     // noise stuck to the body in its rest pose, so nothing swims as they walk
     vec2 q=vec2(vR.x+vR.z*.7,vR.y)+vSeed*7.; float crease=smoothstep(.25,1.,vB.z); vec3 lit;
-    if(skin){ c*=mix(vec3(1.),vec3(.74,.62,.54),smoothstep(.45,.95,fract(vSeed*7.7))); c*=.9+.2*texture2D(nz,q*2.3).g;
+    if(skin){ c*=mix(vec3(.9,.86,.83),vec3(.66,.56,.49),smoothstep(.45,.95,fract(vSeed*7.7))); c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.74); c*=.88+.24*texture2D(nz,q*2.3).g;
       // light bleeds a little past the edge of skin and turns red there; a soft shine; shade under brow, nose and chin
-      float d=clamp((dot(N,L)+.45)/1.45,0.,1.); lit=vL+warm*(d*.9+.1)+warm*vec3(.14,.02,0.)*d*(1.-d)*2.; lit*=.72+.28*smoothstep(-.7,.25,N.y);
-      lit+=warm*pow(max(dot(N,normalize(L+V)),0.),18.)*.22/max(c.r,.15); }
-    else if(hair){ float st=texture2D(nz,vec2(q.x*9.,q.y*1.1)).b,band=pow(max(dot(N,normalize(L+V+vec3(0.,.35,0.))),0.),9.); c*=.45+1.1*st; lit=vL*.9+warm*(max(0.,dot(N,L))*.6+.08+band*st*2.2); }
+      float d=clamp((dot(N,L)+.45)/1.45,0.,1.); lit=vL+warm*(d*.66+.08)+warm*vec3(.06,.01,0.)*d*(1.-d)*2.; lit*=.72+.28*smoothstep(-.7,.25,N.y);
+      lit+=warm*pow(max(dot(N,normalize(L+V)),0.),9.)*.06/max(c.r,.15); }
+    else if(hair){ float t=fract(vSeed*5.3); c*=t<.4?vec3(.5,.52,.56):t<.7?vec3(1.):t<.86?vec3(1.45,1.,.72):vec3(2.2,2.4,2.7); float st=texture2D(nz,vec2(q.x*9.,q.y*1.1)).b,band=pow(max(dot(N,normalize(L+V+vec3(0.,.35,0.))),0.),9.); c*=.45+1.1*st; lit=vL*.9+warm*(max(0.,dot(N,L))*.6+.08+band*st*2.2); }
     else{ // folds: the normal rocks up and down in long soft ridges, more of them where a limb bends
       float a=texture2D(nz,vec2(q.x*1.3,q.y*5.5)).g,b=texture2D(nz,vec2(q.x*3.+.4,q.y*2.2)).r; N=normalize(N+vec3((b-.5)*.9,(a-.5)*(.9+2.*crease),0.));
       // every coat its own dye: duller than it was bought, warmer, cooler or darker
       float h=fract(vSeed*3.1),g=dot(c,vec3(.3,.6,.1)); c=mix(vec3(g),c,.62+.3*fract(vSeed*11.)); c*=h<.25?vec3(1.12,1.,.84):h<.5?vec3(.84,.93,1.14):h<.7?vec3(.7,.7,.72):h<.85?vec3(1.04,1.1,.92):vec3(1.18,1.1,1.02);
-      c*=.9+.2*texture2D(nz,q*7.).b; c*=1.-.38*crease; c*=1.-.3*smoothstep(.35,1.,texture2D(nz,vec2(q.x*4.,q.y*.35)).b)*step(abs(N.z),.25); // cloth grain, shadow in the crease, a seam down the side
-      float d=max(0.,dot(N,L)); lit=(vL*(.9+.2*a))+warm*(d*.95+.1)+(vL*.6+warm*.25)*pow(1.-max(dot(N,V),0.),2.5); }
-    float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
+      if(vY<.95&&fract(vSeed*17.)<.5) c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*(fract(vSeed*23.)<.5?vec3(.7,.75,.9):vec3(1.15,1.,.8)),.7); float knit=step(.7,fract(vSeed*13.))*sin(vR.y*260.)*.08; c*=(.82+.36*texture2D(nz,q*7.).b)*(1.+knit); c*=1.-.38*crease; c*=1.-.3*smoothstep(.35,1.,texture2D(nz,vec2(q.x*4.,q.y*.35)).b)*step(abs(N.z),.25); // cloth grain, shadow in the crease, a seam down the side
+      float d=clamp((dot(N,L)+.25)/1.25,0.,1.); lit=(vL*(.85+.3*a))+warm*(d*d*1.35+.07)+(vL*.6+warm*(.2+.9*max(0.,dot(-V,L))))*pow(1.-max(dot(N,V),0.),2.5); }
+    lit+=vec3(1.,.66,.40)*pow(1.-max(dot(N,V),0.),3.5)*RAIN*(.05+.10*max(dot(N,vec3(0.,1.,0.)),0.))/max(lum,.12); float ground=.62+.38*smoothstep(0.,.9,vY); gl_FragColor=vec4(haze(c*lit*ground,wP),1.); }`;
 
 /** Fetches the bake and fills the meshes in; until then they draw nothing. */
 export class People {
   readonly material: THREE.ShaderMaterial[] = []; meta?: Meta;
   constructor(noise: THREE.Texture) {
-    for (let i = 0; i < 2; i++) this.material.push(new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertexShader.replace('void main', 'uniform int size_bones; void main'), fragmentShader,
-      uniforms: { nz: { value: noise }, uT: time, tv: { value: null }, tb: { value: null }, ti: { value: null }, layers: { value: null }, size: { value: new THREE.Vector2() }, size_bones: { value: 0 }, clips: { value: CLIPS.map(() => new THREE.Vector3()) } } }));
+    for (let i = 0; i < 2; i++) this.material.push(new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertexShader.replace('void main', 'uniform int size_bones; void main'), fragmentShader: fragmentShader.replace('RAIN', hr.rain ? '1.' : '0.'),
+      uniforms: { nz: { value: noise }, wet: { value: hr.rain ? 1 : 0 }, uT: time, tv: { value: null }, tb: { value: null }, ti: { value: null }, layers: { value: null }, size: { value: new THREE.Vector2() }, size_bones: { value: 0 }, clips: { value: CLIPS.map(() => new THREE.Vector3()) } } }));
   }
   async load(base: string): Promise<Meta> {
     const image = new Image(); image.src = `${base}people.webp`;

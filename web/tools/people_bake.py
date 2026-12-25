@@ -98,6 +98,10 @@ def rz(deg):
     return np.array(Matrix.Rotation(math.radians(deg), 3, "Z"))
 
 
+def ry(deg):
+    return np.array(Matrix.Rotation(math.radians(deg), 3, "Y"))
+
+
 def poses(clips, ref):
     """Composed clips. Figures face -Y, right hand at -X, Z up."""
     rest_dir = {n: ref[c] - ref[n] for n, c in CHILD.items()}
@@ -117,6 +121,39 @@ def poses(clips, ref):
         return (r, p, dur)
 
     upper = [BI[n] for n in ("Spine", "Chest", "Neck", "Head")]
+
+    def lead(r, side):  # how far that thigh points forward, -1..1
+        d = r[BI["UpperLeg_" + side]] @ rest_dir["UpperLeg_" + side]
+        return -d[1] / np.linalg.norm(d)
+
+    def walk(r, p, t):
+        swing = lead(r, "L") - lead(r, "R")  # positive: left foot ahead
+        for side, k in (("R", 1), ("L", -1)):  # an arm goes forward with the opposite leg, and the elbow folds on the way
+            for part, gain in (("UpperArm_", 17), ("LowerArm_", 27), ("Hand_", 27)):
+                i = BI[part + side]
+                r[i] = rx(-k * swing * (gain if k * swing > 0 else 14)) @ r[i]
+        # the pelvis rides over the standing leg and drops on the swinging side; the shoulders answer the other way
+        stance = 1 if lead(r, "L") > lead(r, "R") else -1
+        sway = math.sin(t * math.tau) * 0.022
+        p[0] += sway
+        r[BI["Hips"]] = ry(sway * 190) @ rz(swing * 5) @ r[BI["Hips"]]
+        r[BI["Chest"]] = rz(-swing * 6) @ r[BI["Chest"]]
+
+    def shift(side, amount):  # standing on one leg, the other knee loose
+        def edit(r, p, t):
+            s = side * amount * (1 + 0.22 * math.sin(t * math.tau))
+            p[0] += s
+            for n in ("UpperLeg_L", "LowerLeg_L", "UpperLeg_R", "LowerLeg_R"):
+                r[BI[n]] = ry(math.degrees(math.asin(s / 0.85))) @ r[BI[n]]
+            loose = "R" if side > 0 else "L"  # +x is the figure's left
+            r[BI["UpperLeg_" + loose]] = rx(-7) @ r[BI["UpperLeg_" + loose]]
+            r[BI["LowerLeg_" + loose]] = rx(9) @ r[BI["LowerLeg_" + loose]]
+            r[BI["Foot_" + loose]] = rz(-side * 14) @ r[BI["Foot_" + loose]]
+            r[BI["Hips"]] = ry(side * 6) @ r[BI["Hips"]]
+            r[BI["Spine"]] = ry(-side * 2) @ r[BI["Spine"]]
+            r[BI["Chest"]] = ry(-side * 3) @ r[BI["Chest"]]
+            r[BI["Head"]] = ry(side * 3) @ rz(side * 5 * math.sin(t * math.tau)) @ r[BI["Head"]]
+        return edit
 
     def bend(rot, deg):
         for i in upper:
@@ -142,10 +179,13 @@ def poses(clips, ref):
         arm_to(r, "L", (0.50, -0.22, -0.84), (0.20, -0.86, 0.46))
         r[BI["Head"]] = rx(10) @ rz(8) @ r[BI["Head"]]
 
-    clips["phone"] = compose("idle", 16, phone)
-    clips["lean"] = compose("idle", 16, lean)
+    clips["walk"] = compose("walk", 24, walk)
     clips["umbrella"] = compose("walk", 24, umbrella)
+    clips["lean"] = compose("idle", 16, lean)
     clips["play"] = compose("idle", 32, play)
+    clips["idle"] = compose("idle", 16, shift(1, 0.045))
+    clips["talk"] = compose("talk", 32, shift(-1, 0.038))
+    clips["phone"] = compose("idle", 16, phone)
 
 
 # ---------------------------------------------------------------- the figures
