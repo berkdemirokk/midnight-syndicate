@@ -3,6 +3,7 @@ import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
 import { livery, noWing, rimFor, wingFor, type Livery } from './look';
 import { loadModel, type Model } from './model';
+import { streetPaint } from './paint';
 import { plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
 import type { WheelParts } from './wheel';
 
@@ -107,7 +108,7 @@ export class Car extends THREE.Group {
     const cal = (m.caliper as THREE.MeshPhysicalMaterial).clone(); cal.color.set(entry.caliper);
     this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint ?? entry.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
     this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
-    soft(this.paint);
+    soft(this.paint); streetPaint(this.paint);
     this.carId = entry.id; this.stripe = livery(this.paint, entry.id); this.rimWas = o.rim ?? entry.rim;
     this.tailMat = (m.tail as THREE.MeshBasicMaterial).clone();
     // A car with its own roof colour has a dark canopy: tone down the sky in it, or the grazing reflection turns black to pale grey.
