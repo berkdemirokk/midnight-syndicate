@@ -58,8 +58,8 @@ const ASSIST = 0.5;            // share of the road's own curve the car follows 
 const BITE = 0.72;             // share of a spec's brake figure the tyres deliver: 100-0 in about 32 m
 /** What rain leaves of the tyres: braking and cornering. Longer stops and longer slides, never ice. */
 const WET_BITE = 0.8, WET_GRIP = 0.93;
-const CIRCLE = 0.98, AXLE = 1.25; // a car is two circles, front and rear: long shape, cheap test
-const ENDS = [-AXLE, AXLE], SPINE = [-AXLE, 0, AXLE];
+const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
+const SPINE = [-AXLE, 0, AXLE];
 /** Fastest turn the car will take on at this speed, rad/s. */
 export const turnLimit = (v: number, spec: Spec): number => Math.min(Math.abs(v) * 0.11, (spec.grip * (spec.wet ? WET_GRIP : 1) * (1 + 0.1 * (v / spec.top) ** 2)) / Math.max(Math.abs(v), 6));
 
@@ -409,7 +409,7 @@ export class Race {
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
       const a = all[i], b = all[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9) continue;
       const wa = b.mass / (a.mass + b.mass), wb = 1 - wa; // the lighter car gives more ground
-      for (const p of ENDS) for (const q of ENDS) {
+      for (const p of SPINE) for (const q of SPINE) {
         const dx = b.x - Math.sin(b.h) * q - a.x + Math.sin(a.h) * p, dz = b.z - Math.cos(b.h) * q - a.z + Math.cos(a.h) * p, d = Math.hypot(dx, dz) || 1e-3; if (d >= 2 * CIRCLE) continue;
         const nx = dx / d, nz = dz / d, push = 2 * CIRCLE - d; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb;
         const rel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (rel <= 0) continue;
