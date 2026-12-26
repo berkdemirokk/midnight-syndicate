@@ -1,11 +1,12 @@
 // Renders the real sound graph offline in Chromium over a scripted race, one WAV per engine.
 //   node tools/audio_render.mjs [v6 f6 v8f ...] [--solo | --only=engine] [--tour] [--old=<git rev>]     -> shots/audio/*.wav + *.json
 //   --tour: the same car at walking-to-town pace in six places round the lap, so the town and the echo can be compared.
+//   --place=galata|bagdat|...: the race (or tour) on another road than the coast.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { launch } from './browser.mjs';
-const args = process.argv.slice(2), solo = args.includes('--solo'), old = args.find(a => a.startsWith('--old='))?.slice(6), tour = args.includes('--tour'), one = args.find(a => a.startsWith('--only='))?.slice(7);
+const args = process.argv.slice(2), solo = args.includes('--solo'), old = args.find(a => a.startsWith('--old='))?.slice(6), tour = args.includes('--tour'), one = args.find(a => a.startsWith('--only='))?.slice(7), place = args.find(a => a.startsWith('--place='))?.slice(8);
 const engines = args.filter(a => !a.startsWith('--')), OUT = 'shots/audio'; mkdirSync(OUT, { recursive: true });
 const git = p => execFileSync('git', ['show', `${old}:web/${p}`], { maxBuffer: 1 << 26 });
 if (old) writeFileSync(`${OUT}/old_audio.ts`, git('src/audio.ts').toString().replaceAll("'./race/sim'", "'../../src/race/sim'"));
@@ -18,7 +19,7 @@ async function render(engine, only) {
   await p.route('**/blank', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
   if (old) await p.route('**/audio/*.wav', r => r.fulfill({ body: git(`public/audio/${r.request().url().split('/').pop()}`), contentType: 'audio/wav' }));
   await p.goto(base + 'blank');
-  const out = await p.evaluate(async ({ engine, only, old, tour }) => {
+  const out = await p.evaluate(async ({ engine, only, old, tour, place }) => {
     let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); // same lap, same sound
     const { Race, Rival, ROAD } = await import('/src/race/sim.ts'), { FLEET } = await import('/src/car/fleet.ts');
     const RATE = 48000, SECONDS = 48, c = new OfflineAudioContext(2, RATE * SECONDS, RATE), car = Object.values(FLEET).find(f => f.engine === engine);
@@ -32,11 +33,12 @@ async function render(engine, only) {
       // The echo alone needs its sources playing: they feed the street but not the mix.
       if (only === 'reflect' && ['engine', 'rivals', 'tyres', 'fx'].includes(k)) { S.bus[k].disconnect(); S.bus[k].connect(S.space.input); } else S.bus[k].gain.value = 0;
     }
-    const R = new Race(Array(4).fill(car.spec)), me = R.player, auto = new Rival(me, 0.99, 3.2), marks = [], log = [];
+    const R = new Race(Array(4).fill(car.spec), 1, undefined, undefined, place), me = R.player, auto = new Rival(me, 0.99, 3.2), marks = [], log = [];
     let beat = 4, hit0 = 0, was = '';
     const mark = n => { if (n !== was) { was = n; marks.push([+c.currentTime.toFixed(2), n]); } };
     const STOPS = [[30, 'quay at the start'], [300, 'coast road, plane trees'], [880, 'shop street, cafe'], [1096, 'street musician'], [1305, 'simit cart'], [2090, 'cafe near the line']];
-    let stop = -1;
+    if (place && place !== 'coast') STOPS.splice(0, 6, ...[0.02, 0.2, 0.36, 0.52, 0.7, 0.86].map((f, i) => { const at = place === 'galata' && i === 1 ? 490 : Math.round(f * R.track.length); return [at, `${place} at ${at} m`]; }));
+    let stop = -1, way = 0;
     const visit = () => { // hold town speed, then lift off so the city can be heard under the engine
       const t = c.currentTime, n = Math.min(5, Math.floor(t / 8));
       if (n !== stop) { stop = n; mark(STOPS[n][1]); const s = STOPS[n][0] - 40; me.place(R.track, s, 0); const h = me.h; me.vx = -Math.sin(h) * 12; me.vz = -Math.cos(h) * 12; R.rivals.forEach((q, i) => q.car.place(R.track, s + 1100 + i * 9, 0)); }
@@ -58,7 +60,7 @@ async function render(engine, only) {
         else if (r < 17) { inp = { steer: a.steer, throttle: 0, brake: 0, nitro: false }; mark('lift off (overrun)'); }
         else if (r < 20) { inp = { steer: a.steer, throttle: 0, brake: me.speed > 24 ? 0.7 : 0, nitro: false }; mark('braking, downshifts'); }
         else if (r < 25) { inp = { ...a }; mark('corner exit and rivals close'); }
-        else if (r < 28) { inp = { steer: hold(0) > 0 ? 1 : -1, throttle: 1, brake: 0.45, nitro: false }; mark('drift'); }
+        else if (r < 28) { way ||= hold(0) > 0 ? 1 : -1; inp = { steer: way, throttle: 1, brake: r > 25.3 && r < 25.9 ? 1 : 0, nitro: false }; mark('drift'); } // wheel hard over, then the brake is stabbed
         else if (r < 31) { inp = a; mark('recover'); }
         else if (r < 34) { inp = { steer: hold(ROAD), throttle: 0.8, brake: 0, nitro: false }; mark('wall scrape'); }
         else if (r < 40) { inp = { ...a, nitro: r > 35 && r < 38 }; if (r > 35 && r < 38) me.nitro = Math.max(me.nitro, 0.5); mark(r > 35 && r < 38 ? 'nitro' : 'flat out'); }
@@ -77,9 +79,9 @@ async function render(engine, only) {
     for (let i = 0; i < L.length; i++) for (const [k, x] of [L[i], R2[i]].entries()) { top = Math.max(top, Math.abs(x)); if (Math.abs(x) >= 0.999) over++; pcm[i * 2 + k] = Math.max(-32768, Math.min(32767, Math.round(x * 32767))); }
     const bytes = new Uint8Array(pcm.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return { b64: btoa(s), meta: { engine, only, seconds: SECONDS, peak: top, over, cost, marks, log } };
-  }, { engine, only, old, tour });
+  }, { engine, only, old, tour, place });
   await p.close();
-  const name = `${OUT}/${old ? 'before' : tour ? 'tour' : 'after'}_${engine}${only ? '_' + only : ''}`;
+  const name = `${OUT}/${old ? 'before' : tour ? 'tour' : 'after'}_${place ? place + '_' : ''}${engine}${only ? '_' + only : ''}`;
   writeFileSync(name + '.wav', wav(Buffer.from(out.b64, 'base64'), 48000)); writeFileSync(name + '.json', JSON.stringify(out.meta));
   console.log(name, 'peak', (20 * Math.log10(out.meta.peak)).toFixed(2), 'dBFS, clipped', out.meta.over, JSON.stringify(out.meta.cost));
 }

@@ -12,7 +12,7 @@ import { Maker } from './audio/maker';
 import SynthWorker from './audio/worker?worker&inline'; // inline: the app's own app:// scheme need not serve a second script
 import { BANDS, ENGINES, HITS, type Engine, type Hit, type Noise } from './audio/synth';
 import { PLACES } from './race/place';
-import { CITY, City, placeAt, type CitySound } from './audio/city';
+import { AIR, CITY, City, placeAt, type CitySound } from './audio/city';
 import { Space } from './audio/space';
 import { Voices, toBuffer, type Loop } from './audio/voices';
 
@@ -28,10 +28,10 @@ export class Sound {
   voices?: Voices;
   private c?: BaseAudioContext; private ready = false; private out?: GainNode; private file?: HTMLAudioElement; private playing = false;
   private banks = new Map<Engine, Bank>(); private noise = {} as Record<Noise, AudioBuffer>; private hits = {} as Record<Hit, AudioBuffer>;
-  private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: { gain: GainNode; pan: StereoPannerNode; air: BiquadFilterNode; tone: OscillatorNode };
+  private loop = {} as Record<Noise, Loop>; private eng: { on: Loop; off: Loop }[] = []; private riv: Loop[] = []; private rivBand: number[] = []; private city?: City; private space?: Space; private spool = 0; private sir?: { gain: GainNode; pan: StereoPannerNode; air: BiquadFilterNode; tone: OscillatorNode; stop: (at: number) => void };
   private duck = {} as Record<'engine' | 'music' | 'ambience', GainNode>; private body: BiquadFilterNode[] = []; private tone?: BiquadFilterNode; private cut?: GainNode; private shape = '';
   private ids: CarId[] = []; private maker?: Maker;
-  private cues = {} as Record<CueName, AudioBuffer>; private music?: Music; private raceway?: GainNode; private stopAt = 0; private paused = false;
+  private cues = {} as Record<CueName, AudioBuffer>; private music?: Music; private nap?: ReturnType<typeof setTimeout>; private raceway?: GainNode; private stopAt = 0; private paused = false;
   // The race's moments already told: finish, last lap, place (and how long a new one has held).
   private told = { end: false, last: false, place: 0, held: 0 };
   // What the engine was doing last frame.
@@ -45,15 +45,15 @@ export class Sound {
     const tap = (): void => { void this.start(); }; for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, tap, { capture: true });
     // Every button answers, from here, so no screen has to remember to. Touch pads in a race stay silent.
     addEventListener('click', e => { const b = (e.target as Element).closest?.('button, summary'); if (!b || (b.closest('#race') && b.id !== 'mute' && b.id !== 'pause')) return; const cue = cueFor(b); if (cue) this.ui(cue); }, { capture: true });
-    document.addEventListener('visibilitychange', () => { const c = this.c as AudioContext | undefined; if (!c?.suspend) return; if (document.hidden) { this.fade(0); void c.suspend(); } else { void c.resume(); this.fade(this.muted ? 0 : 1); } });
+    document.addEventListener('visibilitychange', () => { const c = this.c as AudioContext | undefined; if (!c?.suspend) return; if (document.hidden) { this.fade(0); void c.suspend(); } else if (!this.muted) { void c.resume(); this.fade(1); } });
   }
 
   async start(): Promise<void> {
-    if (this.c) { if (this.playing && this.file?.paused) void this.file.play().catch(() => undefined); await (this.c as AudioContext).resume?.(); return; } // after a phone call or Siri
+    if (this.c) { if (this.muted) return; if (this.playing && this.file?.paused) void this.file.play().catch(() => undefined); await (this.c as AudioContext).resume?.(); return; } // after a phone call or Siri
     let c: BaseAudioContext; try { c = this.make(); } catch (e) { console.warn('audio', e); return; }
     this.c = c; this.voices = new Voices(c);
     if (typeof AudioContext !== 'undefined' && c instanceof AudioContext) { void c.resume(); this.stream(c); } // must happen inside the tap, before any wait
-    this.graph(c);
+    this.graph(c); if (this.muted) this.sleep();
     // Synthesised off this thread (audio/maker.ts) and copied in one per frame: the engines first, the music last.
     const maker = (this.maker = new Maker(() => new SynthWorker()));
     const copy = async (job: Job, rank = 1): Promise<AudioBuffer> => toBuffer(c, (await maker.want(job, rank)).data);
@@ -111,7 +111,7 @@ export class Sound {
   }
 
   /** An interface sound or a race moment, by name (audio/cues.ts); delay in seconds. */
-  ui(name: CueName, delay = 0): void { const c = this.c; if (c && this.cues[name]) this.voices!.shot(this.cues[name], this.bus.ui, 1, 1, 0, c.currentTime + delay); }
+  ui(name: CueName, delay = 0): void { const c = this.c; if (c && !this.muted && this.cues[name]) this.voices!.shot(this.cues[name], this.bus.ui, 1, 1, 0, c.currentTime + delay); }
 
   /** Entrants in race order, rivals first and the player last: picks each car's engine. Others are let go. */
   cars(ids: CarId[]): Promise<unknown> {
@@ -129,12 +129,20 @@ export class Sound {
   }
 
   private fade(v: number): void { if (this.c && this.out) this.out.gain.setTargetAtTime(v, this.c.currentTime, 0.02); }
-  setMuted(m: boolean): void { this.muted = m; this.fade(m ? 0 : 1); if (this.file) this.file.muted = m; }
+  setMuted(m: boolean): void {
+    this.muted = m; this.fade(m ? 0 : 1); if (this.file) this.file.muted = m;
+    clearTimeout(this.nap); if (m) this.sleep(); else void (this.c as AudioContext | undefined)?.resume?.();
+  }
+  /** Sound off means no sound work: every voice stopped, then the context and the music file paused (the phone runs cooler). */
+  private sleep(): void {
+    const c = this.c as AudioContext | undefined; if (!c?.close) return; // an offline context (tests) has nothing to put to sleep
+    this.nap = setTimeout(() => { if (this.ready) this.quiet(); this.playing = false; this.file?.pause(); void c.suspend(); }, 120); // after the fade
+  }
   play(on: boolean): void {
     this.paused = !on; if (this.file) this.file.muted = this.muted;
     if (!on) { this.playing = false; this.file?.pause(); this.quiet(); this.seen = undefined; }
   }
-  private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); this.siren(0); this.music?.set(undefined); }
+  private quiet(): void { if (!this.c) return; for (const n of NOISES) this.loop[n]?.set(this.noise[n], 0); for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0); this.city?.stop(); this.space?.off(); this.siren(0); this.unsiren(); this.music?.set(undefined); }
 
   /** The police siren from where the nearest car is: two tones wailing, quieter and duller with distance, bent by how fast it closes. level 0 to 1. */
   private siren(level: number, pan = 0, pitch = 1): void {
@@ -142,14 +150,16 @@ export class Sound {
     if (!this.sir) {
       const o = c.createOscillator(), wail = c.createOscillator(), depth = c.createGain(), air = c.createBiquadFilter(), gain = c.createGain(), side = c.createStereoPanner();
       o.type = 'sawtooth'; o.frequency.value = 900; wail.type = 'triangle'; wail.frequency.value = 0.55; depth.gain.value = 320; wail.connect(depth).connect(o.frequency);
-      air.type = 'lowpass'; gain.gain.value = 0; o.connect(air).connect(gain).connect(side).connect(this.bus.rivals); o.start(); wail.start(); this.sir = { gain, pan: side, air, tone: o };
+      air.type = 'lowpass'; gain.gain.value = 0; o.connect(air).connect(gain).connect(side).connect(this.bus.rivals); o.start(); wail.start(); this.sir = { gain, pan: side, air, tone: o, stop: at => { o.stop(at); wail.stop(at); o.onended = () => side.disconnect(); } };
     }
     const t = c.currentTime, s = this.sir; s.gain.gain.setTargetAtTime(level * 0.5, t, 0.12); s.pan.pan.setTargetAtTime(pan, t, 0.1); s.air.frequency.setTargetAtTime(900 + 3200 * level, t, 0.15); s.tone.detune.setTargetAtTime(1200 * Math.log2(pitch), t, 0.1);
   }
+  /** Its two oscillators would otherwise run for the rest of the session, heard or not. */
+  private unsiren(): void { this.sir?.stop(this.c!.currentTime + 0.5); this.sir = undefined; }
   /** Something went by close enough to touch: a hard rush of air. */
-  near(): void { if (this.ready) { this.voices!.shot(this.hits.whoosh, this.bus.air, 1, 1.15); this.voices!.shot(this.hits.whoosh, this.bus.air, 0.7, 0.55); } }
+  near(): void { if (this.ready && !this.muted) { this.voices!.shot(this.hits.whoosh, this.bus.air, 1, 1.15); this.voices!.shot(this.hits.whoosh, this.bus.air, 0.7, 0.55); } }
   shot(n: 'impact_light' | 'countdown_beep' | 'countdown_go', v = 1): void {
-    const c = this.c, V = this.voices; if (!c || !V || !this.ready) return;
+    const c = this.c, V = this.voices; if (!c || !V || !this.ready || this.muted) return;
     if (n === 'impact_light') { // strength picks a tap or a crunch
       if (c.currentTime - this.lastHit < 0.18) return; this.lastHit = c.currentTime; const big = v > 0.62;
       V.shot(this.hits[big ? 'crash' : 'thud'], this.bus.fx, (big ? 0.55 : 0.4) + v * 0.4, 0.92 + Math.random() * 0.16); this.hush = c.currentTime + 0.25;
@@ -157,14 +167,14 @@ export class Sound {
   }
 
   garage(): void {
-    if (!this.c || !this.ready) return; this.t = this.c.currentTime; this.paused = false; this.score('menu');
+    if (!this.c || !this.ready || this.muted) return; this.t = this.c.currentTime; this.paused = false; this.score('menu');
     for (const n of NOISES) this.loop[n]?.set(this.noise[n], n === 'room' ? 0.09 : 0);
     for (const e of this.eng) { e.on.set(undefined, 0); e.off.set(undefined, 0); } for (const l of this.riv) l?.set(undefined, 0);
     for (const d of Object.values(this.duck)) d.gain.setTargetAtTime(1, this.t, 0.1); this.city!.stop(); this.space!.off();
   }
 
   race(R: Race, throttle: number): void {
-    const c = this.c, V = this.voices; if (!c || !V || !this.ready) return;
+    const c = this.c, V = this.voices; if (!c || !V || !this.ready || this.muted) return;
     const me = R.player, now = c.currentTime, dt = clamp(now - this.t, 0, 0.1); this.t = now;
     const mine = this.ids[R.cars.length - 1] ?? Object.values(FLEET).find(f => f.spec === me.spec)?.id ?? 'kagero', type = FLEET[mine].engine, d = ENGINES[type], bank = this.bank(type, true);
     if (this.seen !== R) { // a new race: nothing carried over
@@ -221,7 +231,8 @@ export class Sound {
     // Tyres: scrub first, then a squeal that climbs with slide and speed. The road is wet, so it stays soft.
     const skid = Math.max(me.slip, me.drift) * ramp(v, 6, 20), set = (n: Noise, g: number, r = 1, pan = 0): void => this.loop[n].set(this.noise[n], g, r, pan);
     const wet = !!me.spec.wet, dry = wet ? 0.45 : 1; // water under the tyres takes the edge off a squeal and throws a hiss instead
-    set('scrub', ramp(skid, 0.12, 0.45) * 0.75 * dry, 0.8 + rs * 0.5);
+    const lean = ramp(Math.abs(me.latG), 1.05, 1.9) * ramp(v, 8, 22); // loaded in a bend, long before the tail lets go
+    set('scrub', Math.max(ramp(skid, 0.12, 0.45) * 0.75, lean * 0.42) * dry, 0.8 + rs * 0.5);
     set('squeal', ramp(skid, 0.3, 0.85) * 1.1 * dry, 0.82 + rs * 0.28 + skid * 0.1);
     // Air and road: quiet in town, the loudest thing after the engine at full speed.
     set('road', 0.55 * rs ** 1.1, 0.65 + rs * 0.7); set('wind', 0.75 * rs * rs * (1 - me.draft * 0.45), 0.75 + rs * 0.85); set('hiss', 0.22 * rs ** 1.4 + 0.12 * skid, 0.8 + rs * 0.4);
@@ -233,7 +244,7 @@ export class Sound {
     if (me.boosting !== this.boost) { this.boost = me.boosting; V.shot(this.hits[me.boosting ? 'surge' : 'release'], this.bus.fx, me.boosting ? 0.6 : 0.4); }
     set('nitro', me.boosting ? 0.28 : 0, 0.9 + rs * 0.3);
     // The town: what stands around the car, and what its walls throw back.
-    this.city!.update(R.track, me, me.s, R.clock); this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d); set('room', 0);
+    this.city!.update(R.track, me, me.s, R.clock); const air = AIR[R.track.place]; this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d, air.wall, air.ring); set('room', 0);
     this.passing(V, me.s, me.d, v);
 
     this.moments(R, dt, now);

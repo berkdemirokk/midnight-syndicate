@@ -32,15 +32,15 @@ export class Space {
     const verb = c.createConvolver(), [l, r] = streetImpulse(c.sampleRate), ir = c.createBuffer(2, l.length, c.sampleRate); ir.getChannelData(0).set(l); ir.getChannelData(1).set(r);
     verb.normalize = false; verb.buffer = ir; this.tail = c.createGain(); this.tail.gain.value = 0; this.input.connect(this.tail).connect(verb).connect(to);
   }
-  /** d: metres right of the centre line, so drifting towards a wall brings its echo in sooner and louder. */
-  update(here: Place, d: number): void {
+  /** d: metres right of the centre line, so drifting towards a wall brings its echo in sooner and louder. half: centre line to the fronts; ring: how long it hangs. */
+  update(here: Place, d: number, half = WALL, ring = 1): void {
     const t = this.c.currentTime;
     this.sides.forEach((w, i) => {
-      const side = i ? 1 : -1, wall = WALL - side * d, there = i ? here.right : here.left;
+      const side = i ? 1 : -1, wall = half - side * d, there = i ? here.right : here.left;
       w.delay.delayTime.setTargetAtTime(reflectionDelay(wall), t, 0.12); w.g.gain.setTargetAtTime(there * Math.min(0.75, 6 / wall) * (1 - 0.35 * here.sea), t, 0.15); // one-sided and open on the coast
       w.lp.frequency.setTargetAtTime(2200 + 40000 / (wall + 4), t, 0.15);
     });
-    this.tail.gain.setTargetAtTime(0.06 * here.right + 0.5 * here.left * here.right, t, 0.2); // one wall barely rings, two do
+    this.tail.gain.setTargetAtTime((0.06 * here.right + 0.5 * here.left * here.right) * ring, t, 0.2); // one wall barely rings, two do
   }
   off(): void { const t = this.c.currentTime; for (const w of this.sides) w.g.gain.setTargetAtTime(0, t, 0.05); this.tail.gain.setTargetAtTime(0, t, 0.05); }
 }
