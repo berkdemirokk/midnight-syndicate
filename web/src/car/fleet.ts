@@ -1,11 +1,11 @@
 /** Every car in the game: what the runtime needs without loading a design file. */
 import type { Spec } from '../race/sim';
 export interface Dim { length: number; axleF: number; axleR: number; wheelR: number; trackF: number; trackR: number; tyreWF: number; tyreWR: number; }
-export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante';
+export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante' | 'meridian';
 export interface CarEntry {
   id: CarId; maker: string; name: string; grade: 'S' | 'A' | 'B'; kind: { tr: string; en: string };
   dim: Dim; spec: Spec; paint: string; caliper: string; rim: string; roof?: string; // roof: fixed colour of the 'gloss' roof panel when it is not paint
-  engine: 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t'; ready: boolean; // ready: baked, reviewed and selectable
+  engine: 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g'; ready: boolean; // ready: baked, reviewed and selectable
 }
 export const FLEET: Record<CarId, CarEntry> = {
   kagero: { id: 'kagero', maker: 'Kairova', name: 'Kagero', grade: 'A', kind: { tr: 'Spor kupe', en: 'Sports coupe' }, dim: { length: 4.52, axleF: 1.012, axleR: 3.733, wheelR: 0.372, trackF: 0.825, trackR: 0.82, tyreWF: 0.265, tyreWR: 0.3 },
@@ -26,5 +26,7 @@ export const FLEET: Record<CarId, CarEntry> = {
     spec: { engine: 10.4, top: 84, grip: 17, mass: 1640, drift: 1.12, aero: 0.97, brake: 14.5 }, paint: '#8f9498', caliper: '#c10d0f', rim: '#3a3c40', engine: 'v8b', ready: true },
   kante: { id: 'kante', maker: 'Vexron', name: 'Kante GT', grade: 'A', kind: { tr: 'Dört çeker fastback', en: 'All-wheel-drive fastback' }, dim: { length: 4.9, axleF: 0.96, axleR: 3.89, wheelR: 0.375, trackF: 0.83, trackR: 0.83, tyreWF: 0.275, tyreWR: 0.285 },
     spec: { engine: 10.6, top: 80, grip: 17.2, mass: 1950, drift: 0.85, aero: 1, brake: 14.5 }, paint: '#5f666b', caliper: '#c10d0f', rim: '#2a2c30', engine: 'i5t', ready: true },
+  meridian: { id: 'meridian', maker: 'Valenhall', name: 'Meridian', grade: 'A', kind: { tr: 'V12 gran turismo', en: 'V12 grand tourer' }, dim: { length: 4.71, axleF: 0.9, axleR: 3.72, wheelR: 0.37, trackF: 0.835, trackR: 0.835, tyreWF: 0.255, tyreWR: 0.305 },
+    spec: { engine: 10.8, top: 87, grip: 17.2, mass: 1700, drift: 1.1, aero: 0.97, brake: 15 }, paint: '#2c4a3e', caliper: '#a8792f', rim: '#7d8085', engine: 'v12g', ready: true },
 };
 export const READY = (): CarEntry[] => Object.values(FLEET).filter(c => c.ready);

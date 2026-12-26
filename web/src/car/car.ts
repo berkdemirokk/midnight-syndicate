@@ -29,7 +29,7 @@ const drawPlate = (c: CanvasRenderingContext2D, text: string): void => {
   c.fillStyle = '#0a0a0a'; c.font = '700 88px "Arial Narrow", Arial, sans-serif'; c.textAlign = 'center'; c.fillText(text, 280, 88, 430);
 };
 const plateTex = (text: string): THREE.CanvasTexture => canvasTex(512, 112, c => drawPlate(c, text));
-const PLATE: Record<CarId, string> = { kagero: '34 KGR 01', aurelion: '34 AUR 07', lumessa: '34 LMS 12', falke: '34 FLK 66', furore: '34 FRR 08', vantaro: '34 VNT 63', funke: '34 FNK 30', halcyon: '34 HLC 21', kante: '34 KNT 44' };
+const PLATE: Record<CarId, string> = { kagero: '34 KGR 01', aurelion: '34 AUR 07', lumessa: '34 LMS 12', falke: '34 FLK 66', furore: '34 FRR 08', vantaro: '34 VNT 63', funke: '34 FNK 30', halcyon: '34 HLC 21', kante: '34 KNT 44', meridian: '34 MRD 12' };
 const plates = new Map<CarId, THREE.Material>();
 /** A plate is lit by its own two little lamps: the picture glows a little. */
 const lit = (map: THREE.Texture): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map, roughness: 0.45, emissive: 0xdfe6ff, emissiveMap: map, emissiveIntensity: 0.45 });
