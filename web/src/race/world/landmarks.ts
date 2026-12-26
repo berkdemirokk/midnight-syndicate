@@ -284,7 +284,7 @@ const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
  *  pale stone bands and round-headed windows, end pavilions under pyramid roofs, and a central tower whose eight-sided lantern drum carries a
  *  green copper dome. A stair climbs the wall to the gate. Floodlit from the terrace, so the brick warms below and darkens towards the dome. */
 const school = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
-  const T = 3.6, brick = hex(0xb8584a), pale = hex(0xe2d6bc), copper: Look = { c: hex(0x4f8a78), glow: 0.3, gloss: 0.5 }, gold: Look = { c: hex(0xd8b050), glow: 1, gloss: 1 }, wz = set - 0.45;
+  const T = 5.2, brick = hex(0xb8584a), pale = hex(0xe2d6bc), copper: Look = { c: hex(0x4f8a78), glow: 0.3, gloss: 0.5 }, gold: Look = { c: hex(0xd8b050), glow: 1, gloss: 1 }, wz = set - 0.45;
   const lit = (y: number): number => 0.5 - 0.3 * Math.min(1, Math.max(0, y - T) / 26);
   /** Brick laid at its own size (a cell is 1.2 by 2.4 m), in bands that darken with height. */
   const bricks = (x0: number, x1: number, y0: number, y1: number, z: number, k = 1): void => { const nx = Math.max(1, Math.round((x1 - x0) / 1.2)), ny = Math.max(1, Math.round((y1 - y0) / 2.4));
@@ -334,7 +334,7 @@ export const lots = (lay: Layout, glow: Glow[], spots: Spot[], shade: { x: numbe
   if (l.what === 'church') church(b, l.set); else if (l.what === 'school') school(b, l.len / 2, l.set, glow, r); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r); else if (l.what === 'mosque') { mosque(b, l.len / 2, l.set, glow, r); for (const x of [-2.4, 2.8]) spots.push({ s: s + l.side * -x, d: d + l.side * 6.5, rot: (l.side * Math.PI) / 2 + x * 0.3, pose: 'stand', seed: r(), y: 0.02 }); }
   else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
   // Footprints for the sun: the building, or the monument in the middle of the square
-  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'school' ? [-6, l.len / 2 - 3, 14, 18] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : l.what === 'mosque' ? [-17.5, 7, 14, 18] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
+  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'school' ? [-6, l.len / 2 - 3, 14, 20] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : l.what === 'mosque' ? [-17.5, 7, 14, 18] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
   shade.push({ x: o.x, z: o.z, turn: Math.atan2(f.x - o.x, f.z - o.z), half, deep, high });
   return b;
 });
