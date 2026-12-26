@@ -14,6 +14,7 @@ import { stats, type Stats } from '../garage/stats';
 import { PLACES } from '../race/place';
 import { CHASE_TIME } from '../race/police';
 import { writeGhost } from '../race/modes';
+import { standings, type Standing } from '../race/standings';
 import type { Race, Spec } from '../race/sim';
 import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
@@ -42,7 +43,7 @@ const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sp
 export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
 export class Screens {
   readonly save = loadSave(store);
-  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0;
+  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
@@ -304,6 +305,7 @@ export class Screens {
     $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${won(out.stars, out.newStars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : EVENTS[EVENTS.findIndex(x => x.id === e.id) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
+    if (race.cars.length > 1) this.table(race);
   }
   /** A run alone has no places: its headline is the points or the time. */
   private soloTitle(e: RaceEvent, race: Race): string {
@@ -319,18 +321,23 @@ export class Screens {
     const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
     put('#f-title', race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
     $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
-    if (race.mode === 'circuit') this.table(race, online ? this.menu.lobby.racing : undefined);
+    if (race.cars.length > 1) this.table(race, online ? this.menu.lobby.racing : undefined);
   }
-  /** Everyone in order, computer drivers named as such; the others are still finishing, so it is refreshed for a while. */
+  /** Everyone in order with the car each drove, the winner's time and the others' gaps; computer drivers online are named as such. The others are still finishing behind the result, so it is refreshed until they are all in. */
   private table(race: Race, net?: Session): void {
-    const paint = (): void => {
-      $('#f-table').replaceChildren(...race.order.map((c, i) => {
-        const mine = c === race.player, li = el('li', '', mine ? 'me' : ''), name = el('span'), bot = !mine && (net ? net.bot(c) : true);
-        name.textContent = mine ? T.you_ : race.names[race.cars.indexOf(c)]; if (bot) name.append(Object.assign(el('small'), { textContent: ` ${T.cpu}` }));
-        const b = el('b'), t = el('em'); b.textContent = String(i + 1); t.textContent = (c as { gone?: boolean }).gone ? T.gone : c.done ? clock(c.done) : T.racing; t.style.fontStyle = 'normal'; li.append(b, name, t); return li;
+    clearInterval(this.tableTimer);
+    const cell = (s: Standing): [text: string, guess: boolean] => (s.car as { gone?: boolean }).gone && net ? [T.gone, false] : s.out ? [T.knocked, false] : s.done ? [s.place === 1 || !s.gap ? clock(s.done) : `+${num(s.gap, 2)}`, false] : s.guess ? [`≈ +${num(s.guess, 1)}`, true] : [T.racing, true];
+    const paint = (): boolean => {
+      const rows = standings(race);
+      $('#f-table').replaceChildren(...rows.map(s => {
+        const li = el('li', '', s.me ? 'me f-order' : 'f-order'), name = el('span'), bot = !s.me && !!net && net.bot(s.car), model = race.models[s.index], [text, guess] = cell(s);
+        name.textContent = s.me ? T.you_ : race.names[s.index]; if (model) name.append(Object.assign(el('small', '', 'f-order-car'), { textContent: ` ${model}` })); if (bot) name.append(Object.assign(el('small'), { textContent: ` · ${T.cpu}` }));
+        const b = el('b'), t = el('em', '', guess ? 'f-order-gap f-order-live' : 'f-order-gap'); b.textContent = String(s.place); t.textContent = text; li.append(b, name, t); return li;
       }));
+      return rows.every(s => s.done || s.out || (s.car as { gone?: boolean }).gone);
     };
-    paint(); const timer = setInterval(() => { if (this.raced?.id !== 'online' || document.body.dataset.mode === 'garage' || document.body.dataset.mode === 'load') clearInterval(timer); else paint(); }, 500);
+    if (paint()) return;
+    this.tableTimer = setInterval(() => { const mode = document.body.dataset.mode; if (mode === 'garage' || mode === 'load' || (mode === 'race' && race.phase !== 'finish') || paint()) clearInterval(this.tableTimer); }, 500);
   }
   /** What settled it: time or score against the targets, who was knocked out, how the duel went. */
   private decided(e: RaceEvent, race: Race): string[] {

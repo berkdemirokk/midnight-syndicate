@@ -326,9 +326,9 @@ export class Rival {
 /** Pace of the three rivals, quickest first. */
 export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
-export interface RaceOptions { mode?: Mode; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; }
+export interface RaceOptions { mode?: Mode; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; /** car names, in car order with the player last, for the result table */ models?: string[]; }
 export class Race {
-  readonly mode: Mode; readonly targets: number[]; readonly ghost?: Ghost; readonly names: string[];
+  readonly mode: Mode; readonly targets: number[]; readonly ghost?: Ghost; readonly names: string[]; readonly models: string[];
   readonly traffic?: Traffic; readonly police?: Police; readonly drift = new DriftScore(); readonly skills = new Skills();
   /** cars still racing (knockout drops them), the ones dropped in order, when the player's race ended and the run being recorded */
   live: CarSim[]; readonly fallen: CarSim[] = []; endAt = 0; readonly record: Ghost = { t: 0, p: [], d: [] };
@@ -336,7 +336,7 @@ export class Race {
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
   /** specs: the rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
-    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel'];
+    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel']; this.models = o.models ?? [];
     this.track = new Track(place);
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {

@@ -115,6 +115,8 @@ body.career[data-mode=done] #s-result{display:block}
 #f-news li{animation:fade .4s .9s ease-out both}#f-news li:nth-child(2){animation-delay:1.05s}#f-news li:nth-child(3){animation-delay:1.2s}#f-news li:nth-child(n+4){animation-delay:1.35s}
 #f-news{list-style:none;padding:0;font-size:16px;line-height:1.35}#f-news li:not(.dim)::before{content:"◆ ";color:var(--gold);font-size:11px}#f-news .dim{color:var(--mute)}
 #f-table{list-style:none;padding:0;text-align:left;font-size:16px}#f-table:empty{display:none}#f-table li{display:flex;gap:10px;padding:2px 12px;border-radius:9px}#f-table li.me{background:#eec77e26}#f-table b{width:1.4em;color:var(--gold)}#f-table span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#f-table small{color:var(--mute);font-size:14px}
+/* finishing order (gameplay pass): car names, the winner's time, the others' gaps; a guess while a car is still coming in */
+#f-table .f-order-gap{font-style:normal;white-space:nowrap}#f-table .f-order-live{color:var(--mute)}#f-table .f-order-car{font-size:13px}
 #f-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}#f-actions .main{grid-column:1/3}
 
 /* ---------- sheets */
