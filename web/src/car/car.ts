@@ -88,11 +88,11 @@ const lightGuide = <M extends THREE.MeshBasicMaterial>(m: M): M => {
 /** Satin black plastic. A warm street lamp turns a flat dark plate tan like cardboard, so its light is held under a low ceiling and mostly
  * drained of colour; only the chamfers, turned part way up, keep a thin cool line. */
 const satin = <M extends THREE.Material>(m: M): M => {
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vBack;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBack = position.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBack;').replace('#include <opaque_fragment>', `
   { float l = dot(outgoingLight, vec3(.2126, .7152, .0722)), up = (vec4(normal, 0.) * viewMatrix).y;
     outgoingLight = mix(vec3(l), outgoingLight, .25) * (.022 / (.022 + l));
     outgoingLight += vec3(.028, .031, .038) * smoothstep(.2, .55, up) * (1. - smoothstep(.75, .92, up));
-    outgoingLight += vec3(.05, .004, .003) * smoothstep(.05, -.5, up); }
+    outgoingLight += vec3(.012, .001, .001) * smoothstep(.05, -.5, up) * smoothstep(1.5, 2.1, vBack); } // the tail lamps' light off the road reaches only the very back
   #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'satin'; return m;
 };
