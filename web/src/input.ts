@@ -88,7 +88,7 @@ if (rows) {
     rows.append(row(S.steer, (['low', 'normal', 'high'] as const).map(v => [S[v], settings.steer === v, () => { settings.steer = v; }])));
     if (touch && 'DeviceMotionEvent' in window) rows.append(row(note || S.tilt, [[S.on, settings.tilt, () => { settings.tilt = true; note = ''; void startTilt().then(ok => { if (!ok) { settings.tilt = false; note = S.noTilt; keep(); draw(); } }); }], [S.off, !settings.tilt, () => { settings.tilt = false; document.body.classList.remove('tilt'); }]]));
     rows.append(row(S.hints, [[S.on, settings.hints, () => { settings.hints = true; }], [S.off, !settings.hints, () => { settings.hints = false; }]]),
-      row(S.how, [[asked ? S.ready : S.again, asked, () => { forget(); settings.hints = true; asked = true; }]]));
+      row(S.how, [[asked ? S.ready : S.again, asked, () => { forget(); settings.hints = true; settings.seen = false; asked = true; }]]));
     watch.observe(rows, { childList: true });
   };
   const watch = new MutationObserver(() => { asked = false; draw(); }); watch.observe(rows, { childList: true });

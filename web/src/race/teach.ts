@@ -2,17 +2,25 @@
 import { store } from '../screens/settings';
 import type { Race } from './sim';
 
-export type Lesson = 'steer' | 'brake' | 'drift' | 'nitro' | 'mark' | 'draft';
-const KEY = 'se.taught';
+export type Lesson = 'pads' | 'launch' | 'steer' | 'brake' | 'drift' | 'nitro' | 'mark' | 'draft';
+const KEY = 'se.taught', MISSED = 'se.taught.launch';
 const load = (): Lesson[] => { try { const a = JSON.parse(store.getItem(KEY) ?? '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
-export const forget = (): void => store.removeItem(KEY);
+export const forget = (): void => { store.removeItem(KEY); store.removeItem(MISSED); };
 
 export class Teacher {
   readonly done = new Set<Lesson>(load());
+  constructor() { if (this.done.has('steer')) this.done.add('pads'); } // someone who has driven before knows the buttons
   now?: Lesson;
   private shown = 0; private rest = 1; private held = 0; private perfects = -1;
   private learn(l: Lesson): void { if (this.done.has(l)) return; this.done.add(l); store.setItem(KEY, JSON.stringify([...this.done])); if (this.now === l) { this.now = undefined; this.rest = 1.5; } }
   step(race: Race, dt: number): Lesson | undefined {
+    // The timed start, on the grid: shown until it has been done once, or missed on three starts
+    if (race.skills.tally.launch) this.learn('launch');
+    // The first grid: which button is which while the lamps come on, then the timed start
+    if (race.phase === 'grid' && this.now === 'pads' && race.clock > -1.3) this.learn('pads');
+    if (race.phase === 'grid') return (this.now = !this.done.has('pads') ? 'pads' : !this.done.has('launch') && race.clock > -3 ? 'launch' : undefined);
+    if (this.now === 'pads') this.learn('pads'); // a race picked up after its start
+    if (this.now === 'launch') { if (race.clock < 0.35) return this.now; const missed = Number(store.getItem(MISSED) ?? 0) + 1; store.setItem(MISSED, String(missed)); if (missed >= 3) this.learn('launch'); this.now = undefined; this.rest = 0.6; }
     if (race.phase !== 'race') return (this.now = undefined);
     const c = race.player, t = race.track, v = c.speed, k = (ahead: number): number => Math.abs(t.k[Math.floor((c.s + ahead) / t.step) % t.n]);
     // what the player has just done, prompted or not
@@ -21,6 +29,7 @@ export class Teacher {
     if (race.skills.count !== this.perfects) { if (this.perfects >= 0 && race.skills.last === 'perfect') this.learn('mark'); this.perfects = race.skills.count; }
     const bend = v > 24 && Math.max(k(v * 1.1), k(v * 1.8)) > 0.008;
     const when: Record<Lesson, boolean> = {
+      pads: false, launch: false,
       steer: race.clock > 0.4, brake: bend, drift: this.done.has('brake') && bend, mark: this.done.has('nitro') && c.boosting,
       nitro: c.nitro > 0.3 && v > 20 && k(20) < 0.004 && k(60) < 0.004,
       draft: v > 25 && race.live.some(o => { const g = o.progress(t) - c.progress(t); return o !== c && g > 8 && g < 30; }),

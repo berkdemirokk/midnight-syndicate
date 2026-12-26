@@ -1,6 +1,6 @@
 /** Race HUD (#race). What comes after the line is in screens/screens.ts. */
 import { Vector3 } from 'three';
-import { $, TR, cam } from '../ctx';
+import { $, TR, cam, touch } from '../ctx';
 import { release } from '../input';
 import type { Sound } from '../audio';
 import { freePay } from '../career';
@@ -13,15 +13,21 @@ const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final:
   : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake; $('#bustname').textContent = T.bust;
 const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
-  steer: ['Yön ver: ◀ ▶', 'Steer: ◀ ▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: dönerken freni basılı tut', 'Drift: keep the brake down in the turn', '#brake'],
+  pads: ['Gaz kendiliğinden', 'Throttle is automatic', '#left,#right,#nitro,#brake'],
+  launch: ['Yeşil yanınca nitroya bas', 'Green light: hit nitro', '#nitro'],
+  steer: ['Yön ver: ◀\u00a0▶', 'Steer: ◀\u00a0▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: yönü basılı tut, frene dokun', 'Drift: hold a steer, then tap brake', '#brake'],
   nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk sarı izdeyken yeniden bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
 };
+// on a keyboard the buttons have no picture on screen: name the key
+const KEY: Partial<Record<Lesson, string>> = TR ? { launch: ' (boşluk)', nitro: ' (boşluk)', brake: ' (↓)', drift: ' (↓)' } : { launch: ' (Space)', nitro: ' (Space)', brake: ' (↓)', drift: ' (↓)' };
+// names over the buttons while the first grid shows them (index.html, .coach)
+for (const [id, tr, en] of [['#left', 'Yön', 'Steer'], ['#nitro', 'Nitro', 'Nitro'], ['#brake', 'Fren · Drift', 'Brake · Drift']]) $(id).dataset.tip = TR ? tr : en;
 let teacher: Teacher, told: Lesson | undefined;
 /** One prompt at a time, with the button it means lit up. */
 const teach = (race: Race, dt: number): void => {
   const l = settings.hints ? teacher.step(race, dt) : undefined; if (l === told) return; told = l;
   for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach');
-  flag('#hint', 'show', !!l); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? (TR ? 'Telefonu eğerek yön ver' : 'Tilt the phone to steer') : TR ? tr : en);
+  flag('#hint', 'show', !!l); flag('#race', 'coach', l === 'pads'); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? (TR ? 'Telefonu eğerek yön ver' : 'Tilt the phone to steer') : !touch && l === 'pads' ? (TR ? 'Gaz ↑ · Fren ↓ · Yön ← → · Nitro boşluk' : 'Throttle ↑ · Brake ↓ · Steer ← → · Nitro Space') : (TR ? tr : en) + (touch ? '' : KEY[l] ?? ''));
   if (pads) for (const e of document.querySelectorAll(pads)) e.classList.add('teach');
 };
 /** What each boss says on the grid, after beating you and after losing to you. */
@@ -46,23 +52,25 @@ const flag = (id: string, c: string, on: boolean): void => { el(id).classList.to
 const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
 const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
-  ends: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '' });
+  ends: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '', lit: '' });
 // score and target numbers, grouped the way the reader writes them
 const num = (v: number): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB');
 let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
-export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
+export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; $('#race').classList.remove('coach'); for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
 /** One banner at a time; a weightier one is not talked over. */
-const call = (title: string, sub: string, rank: number): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); play(e, 'show'); };
+const call = (title: string, sub: string, rank: number, line = false): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); e.classList.toggle('cross', line); play(e, 'show'); };
 
+/** Under FINISH: the place, if there were others, and the time. */
+const crossed = (race: Race, c: CarSim): string => { const t = fmt(c.done || race.clock); if (!race.rivals.length || race.police || race.mode === 'time' || race.mode === 'drift') return t; const n = race.position(); return `${TR ? `${n}. sıra` : `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`} · ${t}`; };
 const laps = (race: Race, c: CarSim): void => {
   // A race picked up part way (review runs) has no lap start to measure from
   if (Number.isNaN(S.lap)) { S.lap = c.lap; S.lapStart = race.clock > 1 && c.lap >= 0 ? NaN : 0; return; }
   if (c.lap <= S.lap) return; S.lap = c.lap; if (c.lap === 0) return; // over the line from the grid: the first lap runs from the green light
-  if (Number.isNaN(S.lapStart)) { S.lapStart = race.clock; if (c.lap >= race.laps) call(T.done, fmt(c.done || race.clock), 3); else if (c.lap === race.laps - 1) call(T.final, '', 3); return; }
+  if (Number.isNaN(S.lapStart)) { S.lapStart = race.clock; if (c.lap >= race.laps) call(T.done, crossed(race, c), 3, true); else if (c.lap === race.laps - 1) call(T.final, '', 3); return; }
   const t = race.clock - S.lapStart, record = !S.best || t < S.best; S.lapStart = race.clock; if (record) S.best = t;
   put('#last', fmt(t)); put('#best', fmt(S.best)); flag('#lapinfo', 'show', true);
-  if (c.lap >= race.laps) call(T.done, fmt(c.done || race.clock), 3); else if (c.lap === race.laps - 1) call(T.final, `${T.last} ${fmt(t)}`, 3); else call(fmt(t), record ? T.bestLap : T.last, 1);
+  if (c.lap >= race.laps) call(T.done, crossed(race, c), 3, true); else if (c.lap === race.laps - 1) call(T.final, `${T.last} ${fmt(t)}`, 3); else call(fmt(t), record ? T.bestLap : T.last, 1);
 };
 /** A change of place is announced once it has held for a moment, so side-by-side does not flicker. */
 const places = (race: Race, dt: number): void => {
@@ -161,8 +169,11 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   if (turn !== S.turn) { S.turn = turn; const dial = el<SVGCircleElement>('#rev'); dial.style.strokeDashoffset = String(ARC * (1 - turn / 200)); dial.style.stroke = turn > 180 ? '#ff4a3a' : '#fff'; }
   if (fill !== S.fill) { S.fill = fill; el('#fill').style.transform = `scaleX(${fill / 400})`; }
   flag('#nitro', 'ready', c.nitro > 0.25); flag('#bar', 'boost', c.boosting); flag('#bar', 'low', c.nitro < 0.12);
-  const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); play(e, 'pop'); sound.shot('countdown_beep', 0.7); }
-  if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
+  const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); e.className = ''; play(e, 'pop'); sound.shot('countdown_beep', 0.7); }
+  if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; e.className = 'go'; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
+  // Three lamps over the grid, lit red one by one and all green on the start; the nitro button lights green for as long as a press launches
+  const lit = race.phase === 'finish' || (!grid && race.clock > 1.2) || race.clock < -3.3 ? 'off' : grid ? `r${Math.max(0, Math.min(3, 4 - cd))}` : 'go'; if (lit !== S.lit) { S.lit = lit; el('#lights').dataset.s = lit; }
+  flag('#nitro', 'now', race.phase === 'race' && race.clock < 0.3); // lit with the green lamps; a press a moment early counts too
   if (S.call > 0) S.call -= dt;
   laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
   // wind at the edges of the picture: only from about 200 km/h, or on nitro
@@ -173,7 +184,7 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   const i = c.idx % race.track.n, tx = race.track.tx[i], tz = race.track.tz[i], against = race.phase === 'race' && (c.vx * tx + c.vz * tz < -5 || (-Math.sin(c.h) * tx - Math.cos(c.h) * tz < -0.5 && c.speed > 3));
   S.wrong = against ? S.wrong + dt : 0; flag('#warn', 'show', S.wrong > 0.8);
   if (race.phase === 'finish' && document.body.dataset.mode === 'race' && race.clock > race.endAt + 1.6) {
-    document.body.dataset.mode = 'done'; release();
+    document.body.dataset.mode = 'done'; release(); dispatchEvent(new Event('se:result'));
   }
   if ((S.mapT -= dt) < 0) { S.mapT = 0.06; minimap(race, c); }
 };

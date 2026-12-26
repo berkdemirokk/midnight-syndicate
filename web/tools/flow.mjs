@@ -26,10 +26,10 @@ for (const size of sizes) {
     for (const w of wrong) fail(`${name}: ${w}`);
   };
   // First launch: from the main menu into the first race in two taps
-  await open(''); await look('00_menu'); await tap('#m-career'); await tap('#how-go'); await wait(() => window.__race?.clock > 0); await tap('#pause'); await tap('#p-quit'); await wait(() => document.body.dataset.mode === 'garage');
+  await open(''); await look('00_menu'); await tap('#m-career'); await wait(() => window.__race?.clock > 0); await tap('#pause'); await tap('#p-quit'); await wait(() => document.body.dataset.mode === 'garage');
   await p.evaluate(() => localStorage.clear()); await open('auto&menu&skip=600'); await look('00_menu2'); await tap('#m-garage'); await look('01_home');
   ok((await p.textContent('#w-money')) === '₺6.000', 'new save shows its money');
-  await tap('#start'); await look('02_races'); await tap('#r-list [data-id=c1e1]'); await look('03_controls'); await tap('#how-go');
+  await tap('#start'); await look('02_races'); await tap('#r-list [data-id=c1e1]'); await look('03_controls');
   await wait(() => document.body.dataset.mode === 'done'); await look('04_result');
   let s = await save(); ok(s.money > 6000 && s.races === 1 && s.stars.c1e1 >= 1, `prize and stars after the first race: ${JSON.stringify(s)}`); const car = s.car, won = s.money;
   await tap('#f-back'); await wait(() => document.body.dataset.mode === 'garage'); await tap('#m-garage'); await tap('#g-tune'); await tap('#parts [data-part=engine]'); await look('05_tune');
