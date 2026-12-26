@@ -55,8 +55,8 @@ export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => 
 
 /** How a joined part is shaded beyond its colour and finish: plain; satin black plastic; front face only (in a two-faced draw); a tail lamp, unlit, front face only;
  * a rim in the car's own rim colour (`rim`); a lamp lens under clear lacquer, its lamp-light highlights held small as car.ts's soft() does;
- * a caliper under clear lacquer, front face only. Lacquer needs a `coat` material, whose value it is. */
-export const KIND = { plain: 0, satin: 1, front: 2, tail: 3, rim: 4, lens: 5, caliper: 6 } as const;
+ * a caliper under clear lacquer, front face only; unlit, its colour as it is (black lines). Lacquer needs a `coat` material, whose value it is. */
+export const KIND = { plain: 0, satin: 1, front: 2, tail: 3, rim: 4, lens: 5, caliper: 6, unlit: 7 } as const;
 /** A part's own material as per-vertex values for `joined`. */
 export const lookOf = (m: THREE.MeshStandardMaterial, kind: number = KIND.plain): NonNullable<Piece['look']> =>
   ({ color: m.color.clone(), rough: m.roughness, metal: m.metalness, map: m.map ? 1 : 0, kind, glow: m.emissive.clone().multiplyScalar(m.emissiveIntensity) });
@@ -93,6 +93,7 @@ export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: s
   #endif`)
       .replace('#include <opaque_fragment>', `
   if (vPbr.w > .5 && vPbr.w < 1.5) { ${SATIN} }
+  if (vPbr.w > 6.5) outgoingLight = diffuseColor.rgb;
   #ifdef TAIL
   if (abs(vPbr.w - 3.) < .5) outgoingLight = diffuseColor.rgb;
   #endif
