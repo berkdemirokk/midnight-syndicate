@@ -43,17 +43,17 @@ const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribut
     vec3 V=normalize(cameraPosition-w),L=normalize(iW+vec3(0.,1e-4,0.)); if(dot(N,V)<0.) N=-N; float lamp=length(iW),hemi=.62+.38*N.y;
     vL=iL*hemi; vK=iW; vN=N; vC=col;
     vL+=vec3(1.,.66,.36)*lamp*pow(clamp(1.-dot(N,V),0.,1.),3.)*max(0.,dot(-V,L)*.6+.4)*1.6;
-    if(screen){ vL=vec3(1.); vC=vec3(.35,.5,.8); } else if(clip==5&&flag==0&&vY>1.25) vL+=vec3(.22,.34,.62)*max(0.,-n.z*.8+.2-n.y*.3);
+    if(screen){ vL=vec3(1.); vC=vec3(.35,.5,.8); } else if(clip==5&&flag==0&&vY>1.25) vL+=vec3(.09,.115,.16)*max(0.,-n.z*.8+.2-n.y*.3);
     gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
 const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray layers; varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed; ${HAZE}
   void main(){ if(vLayer<0){ gl_FragColor=vec4(haze(vC*vL,wP),1.); return; }
     vec3 c=vC*texture(layers,vec3(vU,vLayer)).rgb,N=normalize(vN),V=normalize(cameraPosition-wP); float lamp=length(vK); vec3 L=vK/max(lamp,1e-4),warm=vec3(1.,.6,.29)*lamp;
     float lum=dot(c,vec3(.3,.6,.1)); bool skin=vB.y>.5&&c.r>c.b*1.3&&c.r>c.g*1.06&&lum>.02,hair=vB.x>.5&&!skin;
     // noise stuck to the body in its rest pose, so nothing swims as they walk
-    vec2 q=vec2(vR.x+vR.z*.7,vR.y)+vSeed*7.; float crease=smoothstep(.25,1.,vB.z); vec3 lit;
-    if(skin){ c*=mix(vec3(.9,.86,.83),vec3(.66,.56,.49),smoothstep(.45,.95,fract(vSeed*7.7))); c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.74); c*=.88+.24*texture2D(nz,q*2.3).g;
+    vec2 q=vec2(vR.x+vR.z*.7,vR.y)+vSeed*7.; float crease=smoothstep(.25,1.,vB.z); vec3 lit; if(!skin) c=min(c,vec3(.46,.44,.41)); // white shoes and shirts are cloth, not lamps
+    if(skin){ c*=mix(vec3(.95,.88,.83),vec3(.78,.66,.57),smoothstep(.45,.95,fract(vSeed*7.7))); c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.94); c*=.88+.24*texture2D(nz,q*2.3).g;
       // light bleeds a little past the edge of skin and turns red there; a soft shine; shade under brow, nose and chin
-      float d=clamp((dot(N,L)+.45)/1.45,0.,1.); lit=vL+warm*(d*.66+.08)+warm*vec3(.06,.01,0.)*d*(1.-d)*2.; lit*=.72+.28*smoothstep(-.7,.25,N.y);
+      float d=clamp((dot(N,L)+.45)/1.45,0.,1.); lit=vL+warm*(d*.66+.08)+warm*vec3(.06,.01,0.)*d*(1.-d)*2.; lit*=.72+.28*smoothstep(-.7,.25,N.y); lit+=vec3(.105,.08,.07)*(.6+.4*max(dot(N,V),0.)); // shop windows and wet ground: a face never goes black
       lit+=warm*pow(max(dot(N,normalize(L+V)),0.),9.)*.06/max(c.r,.15); }
     else if(hair){ float t=fract(vSeed*5.3); c*=t<.4?vec3(.5,.52,.56):t<.7?vec3(1.):t<.86?vec3(1.45,1.,.72):vec3(2.2,2.4,2.7); float st=texture2D(nz,vec2(q.x*9.,q.y*1.1)).b,band=pow(max(dot(N,normalize(L+V+vec3(0.,.35,0.))),0.),9.); c*=.45+1.1*st; lit=vL*.9+warm*(max(0.,dot(N,L))*.6+.08+band*st*2.2); }
     else{ // folds: the normal rocks up and down in long soft ridges, more of them where a limb bends
