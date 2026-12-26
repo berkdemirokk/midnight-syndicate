@@ -59,7 +59,7 @@ export const OUT = {
   lamp: [[0.49, 0.492], [0.75, 0.523], [0.9, 0.5], [0.94, 0.61], [0.86, 0.68], [0.68, 0.615]] as P2[],
   chevA: chevron([0.625, 0.548], 0.13, 0.055, 0.016, 0.026), chevB: chevron([0.752, 0.566], 0.13, 0.062, 0.03, 0.026),
   intake: [[0.33, 0.21], [0.43, 0.39], [0.62, 0.425], [0.85, 0.415], [0.875, 0.27], [0.8, 0.165], [0.4, 0.165]] as P2[],
-  slot: mirF([[0.17, 0.165], [0.225, 0.225], [0.17, 0.3]]),
+  slot: mirF([[0.2, 0.165], [0.265, 0.24], [0.2, 0.318]]),
   screen: mirF([[0.63, 0.836], [0.6, 0.95], [0.535, 1.085], [0.32, 1.108]]),
   dlo: [[1.66, 0.882], [2.15, 1.052], [2.62, 1.07], [2.9, 1.02], [3.02, 0.955], [2.9, 0.932], [2.6, 0.91], [2.2, 0.888]] as P2[],
   intakeSide: [[2.93, 0.41], [2.81, 0.6], [2.97, 0.805], [3.23, 0.85], [3.31, 0.71], [3.22, 0.455]] as P2[],
@@ -82,8 +82,9 @@ export const regions: Region[] = [
   { name: 'lamp', view: 'front', field: polygon(OUT.lamp), where: nosey, material: 'gloss', inset: [0.013, -0.013, 0], wall: 'gloss', detail: 0.014 },
   { name: 'corner intake', view: 'front', field: polygon(OUT.intake), where: front(0.6), material: 'mesh', inset: [0.13, 0, 0], wall: 'trim', detail: 0.018, tile: 1.6 },
   { name: 'corner frame', view: 'front', field: polygon(OUT.intake, 0.012), where: front(0.6), material: 'gloss', detail: 0.022 },
-  { name: 'slot', view: 'front', field: polygon(OUT.slot), where: front(0.6), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.018, tile: 1.6 },
-  { name: 'chin', view: 'front', field: (_, b) => b - 0.15, where: front(0.6), material: 'trim', detail: 0.02 },
+  { name: 'slot', view: 'front', field: polygon(OUT.slot), where: front(0.6), material: 'mesh', inset: [0.1, 0, 0], wall: 'trim', detail: 0.018, tile: 1.6 },
+  { name: 'slot frame', view: 'front', field: polygon(OUT.slot, 0.012), where: front(0.6), material: 'gloss', detail: 0.022 },
+  { name: 'chin', view: 'front', field: (_, b) => b - 0.122, where: front(0.6), material: 'trim', detail: 0.02 },
   // Glass
   { name: 'windscreen', view: 'front', field: polygon(OUT.screen), where: box(rear(1.3), front(2.4), up(0.8)), material: 'glass', detail: 0.022 },
   { name: 'windscreen seal', view: 'front', field: polygon(OUT.screen, 0.012), where: box(rear(1.3), front(2.4), up(0.8)), material: 'gloss', detail: 0.022 },
@@ -135,11 +136,13 @@ function extras({ put, plate, tube, proj, w, mid, q }: Kit): void {
 
   // Splitter: an arrow in plan, with an upright blade at each end
   const lip = (z: number): number => 0.095 + 0.31 * z;
-  put('trim', plate([[lip(0) - 0.045, -0.12], [lip(0.12) - 0.05, 0.12], [lip(0.3) - 0.035, 0.3], [lip(0.72) - 0.05, 0.72], [lip(0.9) - 0.03, 0.9], [0.56, 0.955], [0.62, 0.9], [0.62, -0.12]], 'top', 0.083, 0.036, 0.003)); // reaches the nose floor
+  put('trim', plate([[lip(0) - 0.045, -0.12], [lip(0.12) - 0.05, 0.12], [lip(0.3) - 0.035, 0.3], [lip(0.72) - 0.05, 0.72], [lip(0.9) - 0.03, 0.9], [0.56, 0.955], [0.62, 0.9], [0.62, -0.12]], 'top', 0.09, 0.024, 0.003)); // reaches the nose floor
   slab('gloss', [[0.38, 0.1, 0.915], [0.6, 0.1, 0.955], [0.6, 0.19, 0.972], [0.48, 0.16, 0.945]], [0, 0, -0.012], 0.002);
   // Slanted blade across each corner intake
   const F = (z: number, y: number, d: number): V3 => at('front', z, y, nosed, [d, 0, 0]);
   { const o: P2[] = [[0.56, 0.425], [0.62, 0.43], [0.545, 0.29], [0.6, 0.16], [0.545, 0.16], [0.49, 0.29]]; slab('paint', o.map(([z, y]) => F(z, y, 0.012)), [0.09, 0, 0], 0.004); }
+  // ...crossed low down by a level gloss strake
+  { const o: P2[] = [[0.39, 0.252], [0.62, 0.252], [0.85, 0.25], [0.85, 0.232], [0.62, 0.234], [0.4, 0.234]]; slab('gloss', o.map(([z, y]) => F(z, y, 0.03)), [0.07, 0, 0], 0.003); }
   // Saw-tooth sill
   { const teeth: P2[] = [[1.5, 0.08]]; for (let i = 0; i < 7; i++) { const s = 1.52 + i * 0.25; teeth.push([s, 0.118], [s + 0.215, 0.162]); } teeth.push([3.27, 0.118], [3.29, 0.08]);
     const at2 = (z: number): V3[] => teeth.map(([a, b]) => [a, b, z + (b - 0.08) * 0.16]); add('trim', [at2(0.88), at2(0.957), shrink(at2(0.96), 0.002)]); }
@@ -172,9 +175,17 @@ function extras({ put, plate, tube, proj, w, mid, q }: Kit): void {
 
   // A thin light guide across the tail joins the two chevron lamps
   { const L = (z: number): V3 => at('front', z, 0.858, tailed, [0.012, 0, 0]); put('tail', tube([L(0), L(0.3), L(0.6)], 0.007)); }
-  // Mirrors: faceted pods on a blade arm
-  { const c: V3[] = [[1.8, 0.915, 0.88], [1.78, 0.99, 0.9], [1.81, 1.03, 1.0], [1.85, 1.0, 1.105], [1.85, 0.925, 1.09]]; add('paint', [shrink(move(c, [-0.14, 0.004, -0.02]), 0.034), move(c, [-0.02, 0, 0]), move(c, [0.055, 0.004, 0])]); add('gloss', [shrink(move(c, [0.052, 0.004, 0]), 0.006), shrink(move(c, [0.064, 0.004, 0]), 0.006)]); }
-  add('paint', [[[1.66, 0.875, 0.78], [1.86, 0.875, 0.78], [1.86, 0.845, 0.8], [1.68, 0.845, 0.8]], [[1.72, 0.955, 0.93], [1.85, 0.96, 0.93], [1.85, 0.925, 0.945], [1.74, 0.925, 0.945]]]);
+  // Mirrors: a faceted wedge that sharpens forward, body-colour cap over a gloss-black underside, a bright glass in a dark bezel, on a slim blade arm
+  {
+    const Z0 = 0.905, Y0 = 0.972, C: P2 = [Z0 + 0.092, Y0];
+    const cap: P2[] = [[0, 0], [0.018, 0.03], [0.07, 0.046], [0.168, 0.034], [0.188, 0]], under: P2[] = [[0, 0], [0.188, 0], [0.17, -0.036], [0.012, -0.03]];
+    const ring = (o: P2[], s: number, k: number, dy = 0): V3[] => o.map(([z, y]): V3 => [s, C[1] + (Y0 + y - C[1]) * k + dy, C[0] + (Z0 + z - C[0]) * k]);
+    const shell = (o: P2[]): V3[][] => [ring(o, 1.655, 0.22, -0.006), ring(o, 1.7, 0.6, -0.002), ring(o, 1.76, 0.92), ring(o, 1.8, 1), ring(o, 1.808, 0.97)];
+    add('paint', shell(cap)); add('gloss', shell(under));
+    const face: P2[] = [[0, 0], [0.018, 0.03], [0.07, 0.046], [0.168, 0.034], [0.188, 0], [0.17, -0.036], [0.012, -0.03]];
+    add('gloss', [ring(face, 1.806, 0.95), ring(face, 1.812, 0.95)]); add('chrome', [ring(face, 1.812, 0.86), ring(face, 1.817, 0.86)]);
+  }
+  add('gloss', [[[1.7, 0.872, 0.785], [1.8, 0.874, 0.785], [1.8, 0.856, 0.795], [1.712, 0.855, 0.795]], [[1.73, 0.948, 0.935], [1.79, 0.95, 0.935], [1.79, 0.934, 0.945], [1.738, 0.933, 0.945]]]);
   // One wiper, parked
   { const W = (z: number, y: number): V3 => at('front', z, y, p => p[0] > 1.3 && p[0] < 2.4 && p[1] > 0.8, [-0.006, 0.007, 0]); put('trim', tube([W(0.02, 0.834), W(0.2, 0.838), W(0.4, 0.846), W(0.54, 0.856)], 0.006), false); }
 
