@@ -113,8 +113,8 @@ const materials = () => fixed ??= street({
 });
 
 /** Parts drawn together: all plain standard shading on both faces (the black plastic, grille, cabin and leather), and on the front face only
- * (lamps, chrome, the plate and the tail lamps, the last two each car's own, so that draw's material is the car's). */
-const JOIN = { inside: ['trim', 'mesh', 'cabin', 'hide', 'seat'], front: ['drl', 'chrome', 'plate', 'tail'] } as const satisfies Record<string, Mat[]>;
+ * (lamps and their lenses, chrome, the plate and the tail lamps, the last two each car's own, so that draw's material is the car's). */
+const JOIN = { inside: ['trim', 'mesh', 'cabin', 'hide', 'seat'], front: ['drl', 'chrome', 'plate', 'tail', 'lens'] } as const satisfies Record<string, Mat[]>;
 let inside: THREE.MeshStandardMaterial | undefined;
 const insideMat = () => inside ??= joined({ side: THREE.DoubleSide, map: (materials().mesh as THREE.MeshStandardMaterial).map, key: 'join-inside' });
 const TAIL_LOOK = { color: new THREE.Color(1, 1, 1), rough: 1, metal: 0, map: 0, kind: KIND.tail, glow: new THREE.Color(0) };
@@ -177,8 +177,8 @@ export class Car extends THREE.Group {
     }
     for (const k of Object.keys(JOIN) as (keyof typeof JOIN)[]) {
       const list = JOIN[k].filter(n => group.get(n) === k); if (!list.length) continue;
-      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: n === 'tail' ? TAIL_LOOK : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : KIND.plain) }))));
-      let mat = insideMat(); if (k === 'front') { mat = joined({ side: THREE.FrontSide, key: 'join-front', map: list.includes('plate') ? (plate(entry.id) as THREE.MeshStandardMaterial).map : null, tail: list.includes('tail') ? this.tailMat.color : undefined }); this.own.push(mat); this.front = mat; }
+      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: n === 'tail' ? TAIL_LOOK : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : n === 'lens' ? KIND.lens : KIND.plain) }))));
+      let mat = insideMat(); if (k === 'front') { mat = joined({ side: THREE.FrontSide, key: 'join-front', map: list.includes('plate') ? (plate(entry.id) as THREE.MeshStandardMaterial).map : null, tail: list.includes('tail') ? this.tailMat.color : undefined, coat: list.includes('lens') }); this.own.push(mat); this.front = mat; }
       const mesh = new THREE.Mesh(geo, mat); mesh.name = k; mesh.castShadow = true; this.body.add(mesh);
     }
     this.add(this.body);

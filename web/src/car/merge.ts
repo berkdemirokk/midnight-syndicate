@@ -53,8 +53,9 @@ export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => 
   out.setIndex(new THREE.BufferAttribute(I, 1)); out.computeBoundingBox(); out.computeBoundingSphere(); return out;
 };
 
-/** How a joined part is shaded beyond its colour and finish: plain; satin black plastic; front face only (in a two-faced draw); a tail lamp, unlit, front face only. */
-export const KIND = { plain: 0, satin: 1, front: 2, tail: 3 } as const;
+/** How a joined part is shaded beyond its colour and finish: plain; satin black plastic; front face only (in a two-faced draw); a tail lamp, unlit, front face only;
+ * a lamp lens under clear lacquer, its lamp-light highlights held small as car.ts's soft() does (needs a `coat` material). */
+export const KIND = { plain: 0, satin: 1, front: 2, tail: 3, lens: 5 } as const;
 /** A part's own material as per-vertex values for `joined`. */
 export const lookOf = (m: THREE.MeshStandardMaterial, kind: number = KIND.plain): NonNullable<Piece['look']> =>
   ({ color: m.color.clone(), rough: m.roughness, metal: m.metalness, map: m.map ? 1 : 0, kind, glow: m.emissive.clone().multiplyScalar(m.emissiveIntensity) });
@@ -62,8 +63,8 @@ export const lookOf = (m: THREE.MeshStandardMaterial, kind: number = KIND.plain)
 /** Standard shading with colour, roughness, metalness, glow, the grille picture and the kind (KIND) read per vertex.
  * Satin is the black plastic's shading, as car.ts's satin(); a tail lamp is drawn as car.ts's lightGuide() in `tail`, a colour shared with the car.
  * A part with the picture also glows through it (the plate, whose glow map is its picture). cull: front-face-only parts in a two-faced draw. */
-export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: string; tail?: THREE.Color; cull?: boolean }): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, side: o.side, map: o.map ?? null }), tail = { value: o.tail ?? new THREE.Color(0) };
+export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: string; tail?: THREE.Color; cull?: boolean; coat?: boolean }): THREE.MeshStandardMaterial => {
+  const base = { color: 0xffffff, vertexColors: true, side: o.side, map: o.map ?? null }, m = o.coat ? new THREE.MeshPhysicalMaterial({ ...base, clearcoat: 1, clearcoatRoughness: 0 }) : new THREE.MeshStandardMaterial(base), tail = { value: o.tail ?? new THREE.Color(0) };
   m.onBeforeCompile = s => {
     s.uniforms.uTail = tail; const stand = (o.tail ? '#define TAIL\n' : '') + (o.cull ? '#define CULL\n' : ''); // a discard costs a phone GPU its hidden-surface removal: only where front-face-only parts share a two-faced draw
     s.vertexShader = stand + s.vertexShader;
@@ -72,23 +73,28 @@ export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: s
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef TAIL\nvTn = normalMatrix * normal; vTv = -mvPosition.xyz;\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTail; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv;')
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifdef CULL\nif (vPbr.w > 1.5 && !gl_FrontFacing) discard;\n#endif')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifdef CULL\nif (vPbr.w > 1.5 && vPbr.w < 3.5 && !gl_FrontFacing) discard;\n#endif')
       .replace('#include <color_fragment>', `#include <color_fragment>
   #ifdef TAIL
-  if (vPbr.w > 2.5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; }
+  if (abs(vPbr.w - 3.) < .5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; }
   #endif`)
       .replace('#include <map_fragment>', '#ifdef USE_MAP\nvec4 mapTexel = texture2D( map, vMapUv ); diffuseColor *= mix(vec4(1.), mapTexel, step(.5, vPbr.z));\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPbr.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPbr.y;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;\n#ifdef USE_MAP\ntotalEmissiveRadiance *= mix(vec3(1.), mapTexel.rgb, step(.5, vPbr.z)); // the plate glows through its own picture\n#endif')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif (vPbr.w < 4.5) material.clearcoat = 0.;\n#endif')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  #ifdef USE_CLEARCOAT
+  if (vPbr.w > 4.5) { reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5)); clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9)); }
+  #endif`)
       .replace('#include <opaque_fragment>', `
   if (vPbr.w > .5 && vPbr.w < 1.5) { ${SATIN} }
   #ifdef TAIL
-  if (vPbr.w > 2.5) outgoingLight = diffuseColor.rgb;
+  if (abs(vPbr.w - 3.) < .5) outgoingLight = diffuseColor.rgb;
   #endif
   #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => o.key; return m;
+  const key = `${o.key}${o.tail ? '+tail' : ''}${o.cull ? '+cull' : ''}`; m.customProgramCacheKey = () => key; return m; // the defines are not in three's own key
 };
 
 /** Bones are read relative to the car, so only the wheels' own turning reaches the shader, whatever carries the car. */
