@@ -4,6 +4,8 @@
 - Owner's list: heat, more roads, more driving, opening screen, a way to earn, more features. What was built and what is open: table at the top of `web/docs/HANDOFF.md`; shop and the owner's steps: `web/docs/STORE_1.3.0.md`.
 - Cars at night without white hairlines, people's faces, shaded vans; season 3 with 20 races, 17 achievements, 60 events.
 - Evidence: type check, 96/96 tests, build; the scripted career driver reaches the podium in all 60 races; pictures of both roads by night and sunset, opening, loading card, menu, free drive and shop were looked at. Pictures come from a CPU renderer.
+- Phone budget, 8 points of a lap: Galata night at most 363k triangles / 197 draws, Bagdat sunset 398k / 178 (limit 450k / 250). `tools/qa_flow.mjs` pay, shop (game money) and saves pass.
+- iOS build 112 (`cbf7c3208`, run 51916256735, no upload) passed; its simulator menu was looked at. The menu logo uses the iPhone's Didot, the opening logo a different serif.
 - Not checked: an iPhone (heat included), a real or Sandbox purchase, the state of the five products in App Store Connect, two phones online, sound by ear.
 
 ## Session 2026-12-25 (owner's PC, night): red bridge, build 111 on TestFlight, 1.2.0 waiting for review (draft PR #35)

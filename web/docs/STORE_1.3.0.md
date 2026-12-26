@@ -28,4 +28,4 @@ One-time purchases through Apple, no adverts, no random boxes, no paid advantage
 5. Try one purchase and "Restore purchases" with a Sandbox account in TestFlight.
 
 ## Not verified
-The state of the five products in App Store Connect, any real or Sandbox purchase, and an iPhone run.
+Any real or Sandbox purchase, and an iPhone run. Build 112 in the iPhone simulator showed the shop button, which needs a price from Apple for at least one product; how many of the five answered was not looked at.
