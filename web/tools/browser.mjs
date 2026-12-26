@@ -9,7 +9,7 @@ import { chromium } from 'playwright-core';
 
 export const gpu = process.platform === 'win32' && process.env.SE_GPU !== '0';
 // The newest full Chromium that is already installed on Windows, so nothing is downloaded. Undefined: Playwright's own choice.
-const installed = () => { const dir = join(homedir(), 'AppData/Local/ms-playwright'); if (!existsSync(dir)) return undefined; return readdirSync(dir).filter(d => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.slice(9)) - Number(a.slice(9))).map(d => join(dir, d, 'chrome-win64/chrome.exe')).find(f => existsSync(f)); };
+const installed = () => { const cloud = '/opt/pw-browsers/chromium'; if (existsSync(cloud)) return cloud; const dir = join(homedir(), 'AppData/Local/ms-playwright'); if (!existsSync(dir)) return undefined; return readdirSync(dir).filter(d => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.slice(9)) - Number(a.slice(9))).map(d => join(dir, d, 'chrome-win64/chrome.exe')).find(f => existsSync(f)); };
 const LOCK = join(tmpdir(), 'street_empire_gpu.lock'), alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 const lock = async () => {
   for (;;) {

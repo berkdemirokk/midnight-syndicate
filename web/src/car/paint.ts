@@ -25,7 +25,10 @@ const frag = (kind: 0 | 1): string => `
   }` : ''}
   #ifdef USE_FOG
   {
-    vec3 N = normalize((vec4(normal, 0.) * viewMatrix).xyz), V = normalize(cameraPosition - vStWorld), R = reflect(-V, N);
+    vec3 N = normalize((vec4(normal, 0.) * viewMatrix).xyz), turn = fwidth(N);
+    // A chamfer or a thin fin turns away within a pixel: its grazing shine would flicker as a white hairline, so it is taken down there
+    float calm = 1. - smoothstep(.12, .5, length(turn)); outgoingLight = min(outgoingLight, mix(diffuseColor.rgb * .35 + .03, vec3(4.), calm));
+    vec3 V = normalize(cameraPosition - vStWorld), R = reflect(-V, N);
     float low = smoothstep(.12, .78, vStWorld.y), nv = clamp(dot(N, V), 0., 1.), up = max(N.y, 0.);
     ${kind ? 'outgoingLight *= mix(.5, 1., low) * (1. - .22 * stRain); // the lower flanks see road; wet paint is deeper' : ''}
     float flat_ = max(length(R.xz), .2), far = 8. / flat_;
@@ -56,10 +59,10 @@ const frag = (kind: 0 | 1): string => `
       F *= .9;
     }
     ${kind ? '// What the body mirrors takes on some of its colour, so that a red car stays red under white lamps and blue sky\n    vec3 hue = mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)), .65);' : 'vec3 hue = vec3(1.);'}
-    outgoingLight += min((m * min(F, .8) + glint * (${kind ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind ? '.62' : '.9'})) * mix(.35, 1., low);
+    outgoingLight += min((m * min(F, .8) + glint * (${kind ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind ? '.62' : '.9'})) * mix(.35, 1., low) * mix(.25, 1., calm);
     if (stHour < .5) {
       // A thin cool edge from the sky draws the outline against the dark road
-      outgoingLight += vec3(.2, .34, .8) * mix(hue, vec3(1.), .5) * pow(1. - nv, 3.5) * smoothstep(-.45, .4, N.y) * ${kind ? '.65' : '.55'};
+      outgoingLight += vec3(.2, .34, .8) * mix(hue, vec3(1.), .5) * pow(1. - nv, 3.5) * smoothstep(-.45, .4, N.y) * smoothstep(0., .16, nv) * calm * ${kind ? '.65' : '.4'}; // gone where the surface is seen edge on
       ${kind ? '// Light bounced off the street and the shops keeps the body its own colour: brightest on what faces up, then on what faces the lens\n      outgoingLight += diffuseColor.rgb * (vec3(.2, .18, .19) * up * up + vec3(.13, .1, .08) * (.3 + .7 * nv)) * mix(.5, 1., low);' : ''}
     }
     if (stRain > .5) {
