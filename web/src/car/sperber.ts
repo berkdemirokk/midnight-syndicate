@@ -94,7 +94,7 @@ const barLo = mirrorF(stroke([[0.54, 0.771], [0.7, 0.773], [0.81, 0.769]], 0.013
 const bridge = polygon(across([[0, 0.796], [0.44, 0.799], [0.44, 0.785], [0, 0.782]]), 0.002);
 const pipeAt = mirrorF(polygon(ovalT([0.13, 0.26], 0.045, 0.045, 2, 0)));
 // The engine breathes out through a dark band across the tail: the plate stands in it, the outlets at its ends drop lower
-const outlet = mirrorF(polygon(smoothLoop([[0.0, 0.6], [0.5, 0.6], [0.68, 0.592], [0.79, 0.575], [0.815, 0.53], [0.805, 0.38], [0.77, 0.335], [0.7, 0.345], [0.655, 0.4], [0.6, 0.462], [0.45, 0.472], [0.0, 0.472], [-0.05, 0.536]], 5)));
+const outlet = mirrorF(polygon(smoothLoop([[0.0, 0.6], [0.5, 0.6], [0.665, 0.592], [0.75, 0.577], [0.775, 0.535], [0.768, 0.385], [0.738, 0.338], [0.68, 0.347], [0.645, 0.4], [0.6, 0.462], [0.45, 0.472], [0.0, 0.472], [-0.05, 0.536]], 5)));
 
 const cut: Region[] = ([
   ...archRegions(ARCH, AY, [0.16, 0.2]),
@@ -128,10 +128,13 @@ const cut: Region[] = ([
   { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.61], [0.28, 0.61], [0.258, 0.465], [0, 0.465]]), 0.008), where: rear(3.9), material: 'trim', inset: [-0.022, 0, 0], wall: 'trim', detail: 0.02 },
   { name: 'pipe bores', view: 'front', field: pipeAt, where: rear(3.9), material: 'cabin', inset: [-0.1, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'outlet', view: 'front', field: outlet, where: rear(3.85), material: 'mesh', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.015, tile: 2 },
-  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.35], [0.3, 0.352], [0.5, 0.335], [0.64, 0.29], [0.74, 0.22], [0.8, 0.05], [0, 0.05]]), 0.004), where: rear(3.85), material: 'gloss', inset: [-0.045, 0, 0], wall: 'trim', detail: 0.014 },
+  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.35], [0.3, 0.352], [0.5, 0.335], [0.64, 0.29], [0.72, 0.22], [0.76, 0.05], [0, 0.05]]), 0.004), where: rear(3.85), material: 'gloss', inset: [-0.045, 0, 0], wall: 'trim', detail: 0.014 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
 // The bumper's step reads as a dark seam, not a pale sliver at the corner
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'diffuser', 'outlet'], z => (0.66 + 0.05 * smooth(0.4, 0.8, z)) * (1 - smooth(0.82, 0.86, z)), 4.0, 0.03).map(r => (r.name === 'bumper' ? { ...r, wall: 'line' } : r));
+// The band is shallow round the plate and deep at its ends: on the curved tail a deep middle let a side view see straight through it
+const shallow = (r: Region): Region => ({ ...r, warp: p => { const q = r.warp!(p); return [q[0] + 0.03 * (1 - smooth(0.26, 0.5, Math.abs(p[2]))), q[1], q[2]]; } });
+const bumperTop = (z: number): number => (0.66 + 0.05 * smooth(0.4, 0.8, z)) * (1 - smooth(0.82, 0.86, z));
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'diffuser', 'outlet'], bumperTop, 4.0, 0.03).map(r => (r.name === 'bumper' ? { ...r, wall: 'line' as const } : r.name === 'outlet' ? shallow(r) : r));
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
@@ -180,9 +183,9 @@ function extras(k: Kit): void {
   // The bumper face the tail parts ride on: the loft surface pushed out by the bumper step
   const skin = (z: number, y: number): number => pj.find('front', z, y, p => p[0] > 3.9).p[0] + 0.03 * (1 - 0.7 * smooth(0.78, 0.92, z));
   // Four strakes in the diffuser
-  for (const z of [0.24, 0.38, 0.52, 0.64]) { const e = skin(z, 0.27) - 0.045; put('trim', plate([[e - 0.12, 0.3], [e + 0.02, 0.3], [e + 0.03, 0.22], [e - 0.12, 0.19]], 'side', z - 0.005, 0.01, 0.002)); }
+  for (const z of [0.24, 0.38, 0.52, 0.64]) { const e = skin(z, 0.27) - 0.045; put('trim', plate([[e - 0.11, 0.3], [e + 0.015, 0.3], [e + 0.02, 0.235], [e - 0.11, 0.212]], 'side', z - 0.005, 0.01, 0.002)); }
   // Louvres across the outlets' dropped ends
-  for (const y of [0.385, 0.435, 0.485, 0.535]) { const zs = [0.665, 0.7, 0.74, 0.79], f = zs.map(z => skin(z, y) - 0.05); put('gloss', plate([...zs.map((z, i): P2 => [f[i] - 0.03, z]), ...zs.slice().reverse().map((z, i): P2 => [f[zs.length - 1 - i] + 0.035, z])], 'top', y, 0.012, 0.003)); }
+  for (const y of [0.385, 0.435, 0.485, 0.535]) { const zs = [0.655, 0.685, 0.718, 0.752], f = zs.map(z => skin(z, y) - 0.05); put('gloss', plate([...zs.map((z, i): P2 => [f[i] - 0.03, z]), ...zs.slice().reverse().map((z, i): P2 => [f[zs.length - 1 - i] + 0.035, z])], 'top', y, 0.012, 0.003)); }
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.538, pj.find('front', 0, 0.538, p => p[0] > 3.9).p[0] + 0.014 - mid); put('plate', pl, false);
 }
 

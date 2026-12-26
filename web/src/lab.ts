@@ -16,6 +16,9 @@ const cams: Record<string, () => THREE.Camera> = {
   side: () => asp(1.62, -20, 0.66, 0), front: () => asp(1.62, 0, 0.66, -20), rear: () => asp(1.62, 0, 0.66, 20), top: () => asp(2.6, 0, 20, 0.001),
   fq: () => persp(-4.6, 1.35, -7.6, 21), rq: () => persp(-4.6, 1.5, 7.6, 21), low: () => persp(-4, 0.75, -6.4, 32), nose: () => persp(-1.6, 1.0, -5.2, 26), tail: () => persp(1.4, 1.5, 6, 26), wheel: () => { const c = new THREE.PerspectiveCamera(20, a, 0.1, 50); c.position.set(-4, 0.7, -2.6); c.lookAt(-0.9, 0.42, -1.3); return c; },
 };
+const num = (k: string): number[] | undefined => q.get(k)?.split(',').map(Number);
+// Any camera for close checks: lab.html?cam=at&eye=x,y,z&at=x,y,z&fov=20
+cams.at = () => { const e = num('eye') ?? [0, 1, 6], t = num('at') ?? [0, 0.5, 0], c = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 20), a, 0.05, 80); c.position.set(e[0], e[1], e[2]); c.lookAt(t[0], t[1], t[2]); return c; };
 const c = cams[cam]();
 const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(-4, 8, -3); sc.add(sun);
 const g = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: q.get('bg') === 'dark' ? 0x1a1c21 : 0xe8e8e8, roughness: 0.6 })); g.rotation.x = -Math.PI / 2; if (!['side', 'front', 'rear'].includes(cam)) sc.add(g);

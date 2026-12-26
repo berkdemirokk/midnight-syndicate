@@ -97,8 +97,12 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
     for (const [m, a, b, lean] of strips) {
       const P: number[] = [], N: number[] = [], U: number[] = [], I: number[] = [];
       hit.forEach((h, i) => {
-        const t = hit[Math.min(i + 1, n)].p.clone().sub(hit[Math.max(i - 1, 0)].p).normalize(), side = t.cross(h.n).normalize(), tilt = h.n.clone().addScaledVector(side, lean).normalize();
-        for (const k of [a, b]) { const v = h.p.clone().addScaledVector(side, k).addScaledVector(h.n, 0.0016); P.push(v.x, v.y, v.z); N.push(tilt.x, tilt.y, tilt.z); U.push(0, 0); }
+        const t = hit[Math.min(i + 1, n)].p.clone().sub(hit[Math.max(i - 1, 0)].p).normalize();
+        // An end on the centre plane is cut square to it, so the mirrored half meets it flush instead of leaving a notch
+        const seam = (i === 0 || i === n) && Math.abs(h.p.x) < 1e-4 && Math.abs(t.x) > 0.3, hn = seam ? h.n.clone().setX(0).normalize() : h.n;
+        if (seam) t.set(Math.sign(t.x), 0, 0);
+        const side = t.cross(hn).normalize(), tilt = hn.clone().addScaledVector(side, lean).normalize();
+        for (const k of [a, b]) { const v = h.p.clone().addScaledVector(side, k).addScaledVector(hn, 0.0016); P.push(v.x, v.y, v.z); N.push(tilt.x, tilt.y, tilt.z); U.push(0, 0); }
         if (i) { const j = i * 2; I.push(j - 2, j - 1, j, j, j - 1, j + 1); }
       });
       put(m, orient(geom(P, N, U, I)));

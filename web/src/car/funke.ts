@@ -248,7 +248,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
   { view: 'top', pts: [[3.985, 0], [3.985, 0.4], [4.0, 0.51], [4.1, 0.555], [4.3, 0.58], [4.46, 0.58]], where: p => p[1] > 0.85 && p[0] > 3.5, race: true },
   { view: 'front', pts: [[0.312, 0.99], [0.31, 0.82], [0.28, 0.775], [0, 0.772]], where: p => p[0] > 4.2, race: true }, // boot lid across the tail
   { view: 'front', pts: [[0.875, 0.8], [0.8, 0.772], [0.62, 0.755], [0.585, 0.77]], where: p => p[0] > 4.05 && p[2] > 0.4, race: true }, // bumper to wing
-  { view: 'front', pts: [[-0.8, 0.5], [-0.5, 0.49], [0, 0.49], [0.5, 0.49], [0.8, 0.5]], where: p => p[0] > 4 },
+  { view: 'front', pts: [[0, 0.49], [0.5, 0.49], [0.8, 0.5]], where: p => p[0] > 4 }, // one half, mirrored
 ];
 
 function extras(k: Kit): void {

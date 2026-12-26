@@ -127,7 +127,8 @@ function extras(k: Kit): void {
   for (const [y, d, r] of [[0.793, 0.008, 0.01], [0.752, 0.026, 0.0085]]) put('tail', tube([0.35, 0.52, 0.7, 0.845].map((z, i): V3 => { const h = y + i * i * 0.0022; return [skin(z, h) - d, h, z]; }), r));
   put('tail', tube([0.85, 0.862, 0.84].map((z, i): V3 => [skin(z, 0.813 - i * 0.026) - 0.012, 0.813 - i * 0.026, z]), 0.009));
   // Fins standing in the gloss diffuser, and a bright line along its top between the pipes, the lamp strip echoed low down
-  for (const z of [0.09, 0.21, 0.33, 0.74]) { const e = skin(z, 0.3) + 0.032 - 0.045; put('trim', plate([[e - 0.12, 0.37], [e + 0.006, 0.37], [e + 0.012, 0.24], [e - 0.12, 0.215]], 'side', z - 0.005, 0.01, 0.0015)); }
+  // Their feet follow the floor, which climbs towards the corners, so the outer ones do not hang below the bumper
+  for (const [z, lo, hi] of [[0.09, 0.222, 0.248], [0.21, 0.222, 0.248], [0.33, 0.228, 0.255], [0.74, 0.242, 0.274]]) { const e = skin(z, 0.3) + 0.032 - 0.045; put('trim', plate([[e - 0.12, 0.37], [e + 0.006, 0.37], [e + 0.012, hi], [e - 0.12, lo]], 'side', z - 0.005, 0.01, 0.0015)); }
   put('chrome', tube([-0.4, -0.2, 0, 0.2, 0.4].map((z): V3 => [skin(z, 0.398) + 0.03, 0.398, z]), 0.0045), false);
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.572, skin(0, 0.572) + 0.012 - mid); put('plate', pl, false);
 }
