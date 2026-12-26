@@ -63,7 +63,7 @@ export class World {
     const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
     const inland = lots(lay, this.lights, spots, shade), quay = lay.sea ? quaySquare(lay, this.lights, spots, wisps) : undefined;
     bakeShadow([...shade, ...parked], leaves);
-    if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && !h.block) for (let x = -2.6; x <= 2.6; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = 1.25; drips.push(h.x + c * x + o * out, 3.1, h.z - o * x + c * out); } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
+    if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? (lay.place.inlet ? horn(lay, this.lights) : landmarks(lay, this.lights)) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain / 2], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain / 2, D.front], [-1e9, D.mirrorFront]); }

@@ -15,8 +15,8 @@ const TAPS = tier === 'phone' ? 4 : 7;
  *  Far off, where a pixel covers many stones, they average into one worn grey. Between the two distances the asphalt runs on. */
 const setts = (lay: Layout): string => { const [a, b] = lay.place.setts ?? [0, 0]; if (!(b > a)) return ''; return `
       { float cob=smoothstep(${(a - 5).toFixed(1)},${(a + 5).toFixed(1)},vK.y)*(1.-smoothstep(${(b - 5).toFixed(1)},${(b + 5).toFixed(1)},vK.y));
-        if(cob>0.){ vec2 q=vec2(vK.x/.26,vK.y/.21); float row=floor(q.y); q.x+=fract(row*.618)+(texture2D(nz,vec2(row*.13,.5)).g-.5)*.4; vec2 c=floor(q),f=fract(q);
-          float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),h2=fract(h*91.7); vec2 e=min(f,1.-f)*vec2(.26,.21); float fw=max(fwidth(vK.x),fwidth(vK.y));
+        if(cob>0.){ vec2 q=vec2(vK.x/.2,vK.y/.16); float row=floor(q.y); q.x+=fract(row*.618)+(texture2D(nz,vec2(row*.13,.5)).g-.5)*.4; vec2 c=floor(q),f=fract(q);
+          float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),h2=fract(h*91.7); vec2 e=min(f,1.-f)*vec2(.2,.16); float fw=max(fwidth(vK.x),fwidth(vK.y));
           float j=min(e.x,e.y)+(h2-.5)*.012, joint=(1.-smoothstep(.01,.026+fw,j)), crown=smoothstep(.0,.09,j), far2=smoothstep(.035,.11,fw); joint*=1.-far2;
           vec3 sc=mix(vec3(.30,.28,.25),vec3(.36,.31,.26),step(.7,h2))*(.62+.6*h)*(1.+(grit-.5)*.5)*(.86+.18*crown);
           vec3 col=mix(mix(sc,vec3(.04,.035,.03),joint),vec3(.25,.23,.205)*(1.+(grit-.5)*.3),far2);

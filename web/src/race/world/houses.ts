@@ -20,7 +20,9 @@ export interface House { s: number; side: 1 | -1; kind: number; floors: number; 
   /** Distance along the lap of the street door, where a block of flats has one (set when it is built): parked cars leave it free. */
   door?: number;
   /** Height of the eaves, where a house built whole knows it (set when it is built): lines strung across the lane hang below it. */
-  top?: number; }
+  top?: number;
+  /** How far its eaves reach out over the pavement, where a house built whole knows it: the rain drips off their edge. */
+  eave?: number; }
 
 /** Where the houses stand: each starts at the corner of the last and turns with the bend, so a terrace has no gaps to look through. */
 export const plan = (lay: Layout): House[] => {
@@ -366,7 +368,7 @@ const cumba = (b: Bag, h: House): void => {
   // Side walls in plain render or brick, the eaves deep over the bay, and the tiled roof with its gables
   const side: Look = { c: brick ? hex(0x9a6a58) : mul(paint, 0.8), cell: CONCRETE };
   b.quad([w, KERB, 0], [w, KERB, -DEPTH], [w, top, -DEPTH], [w, top, 0], side); b.quad([-w, KERB, -DEPTH], [-w, KERB, 0], [-w, top, 0], [-w, top, -DEPTH], side);
-  const E = bay ? D + 0.35 : 0.55, et = top + 0.16, p = 1.3 + r() * 0.9, zr = -DEPTH * 0.45, tile: Look = { c: hex(0xffffff), cell: TILES }, ew = w + 0.06;
+  const E = bay ? D + 0.35 : 0.55; h.eave = E; const et = top + 0.16, p = 1.3 + r() * 0.9, zr = -DEPTH * 0.45, tile: Look = { c: hex(0xffffff), cell: TILES }, ew = w + 0.06;
   b.box(ew * 2, 0.16, E, 0, top + 0.08, E / 2, { c: mul(trim, 0.95) }, 'tf'); b.quad([-ew, top, E], [ew, top, E], [ew, top, 0], [-ew, top, 0], { c: hex(0x3a2a1e) });
   b.quad([-ew, et, E], [ew, et, E], [ew, et + p, zr], [-ew, et + p, zr], tile); b.quad([ew, et, -DEPTH - 0.2], [-ew, et, -DEPTH - 0.2], [-ew, et + p, zr], [ew, et + p, zr], tile);
   b.tri([w, top, 0], [w, top, -DEPTH], [w, et + p - 0.05, zr], side); b.tri([-w, top, -DEPTH], [-w, top, 0], [-w, et + p - 0.05, zr], side);
