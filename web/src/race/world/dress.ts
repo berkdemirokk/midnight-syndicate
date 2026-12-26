@@ -79,14 +79,16 @@ const garland = (b: Bag, far: Bag, lay: Layout, s: number, glow: Glow[], star: b
 
 export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
   const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, SEA_TO = lay.sea, WALK = lay.walk, both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
-  const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot); f(b, q, full); }); };
+  const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void, size = 1): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot, size); f(b, q, full); }); };
+  /** On the widest pavements the planes are grown trees: their crowns reach over the parked cars and out above the road. */
+  const grown = st.trees >= 1 && WALK >= 8 ? 1.5 : 1;
   for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; both(s % L, (b, full) => { b.at(s, sd * LAMP_D); lamp(b, full); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of [-0.82, 0.82]) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
     if (straight && house && r() < st.parked) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) cars.push({ s: S(5.4 + k * 6.4 + r() * 0.7), d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed: Math.floor(r() * 1e6) + 1, smart: st.smart });
-      if (st.trees >= 1) for (const o of n < 3 ? [21.5] : [2.6]) twin(S(o), sd * (H + 1.3), 0, (b, q, f) => tree(b, q, f, true)); } // a plane tree between the parked cars
-    else if (straight && st.trees) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); if (r() < st.trees) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true)); }
+      if (st.trees >= 1) for (const o of grown > 1 ? (n < 3 ? [2.6, 21.5] : [2.6]) : n < 3 ? [21.5] : [2.6]) twin(S(o), sd * (H + 1.3), 0, (b, q, f) => tree(b, q, f, true), grown); } // a plane tree between the parked cars
+    else if (straight && st.trees) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); if (r() < st.trees) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); }
     else if (!out || lay.bend(S(13), 10) < BEND) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); bollard(b, f); }); }
     if (!straight && r() < 0.6 && st.trees) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
     if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, (sd * Math.PI) / 2); bin(pick(s).near); }
