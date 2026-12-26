@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { EVENTS, PRICE, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, targetsOf, eased, settleDaily, award, ACHIEVEMENTS, type Save, FREE_DAY, freePay, settleFree } from '../src/career';
+import { EVENTS, isSolo, PRICE, MAX_LEVEL, PARTS, buyCar, buyPart, isOpen, newSave, partPrice, rating, readSave, settle, spec, starCount, loadSave, lockReason, starter, wallCounter, difficulty, eventSpecs, tuned, newTune, SAVE_KEY, targetsOf, eased, settleDaily, award, ACHIEVEMENTS, type Save, FREE_DAY, freePay, settleFree } from '../src/career';
 import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 import { Drifter, FIELD } from '../src/race/modes';
@@ -87,7 +87,7 @@ test('the daily streak pays more up to the seventh day', () => {
 });
 test('achievements are earned once and kept, and a save without them loads', () => {
   const s = newSave(), feat = { place: 1, mode: 'circuit' as const, wallHits: 0, cleanLap: true, near: 10, wreck: 0, launch: false, score: 0, peak: 1 };
-  assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 17);
+  assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 18);
   assert.deepEqual(readSave(JSON.stringify(s)).ach, s.ach); assert.deepEqual(readSave('{"v":1,"ach":["win","nope",3]}').ach, ['win']);
   const old = JSON.parse(JSON.stringify(newSave())); delete old.ach; assert.deepEqual(readSave(JSON.stringify(old)), newSave());
 });
@@ -121,8 +121,14 @@ test('no event of either season stops a slow driver with a sensible tune for mor
 });
 
 test('the cup opens with the league finale and is run on the new roads in the sun and the rain', () => {
-  const s = newSave(), cup = EVENTS.slice(40); assert.equal(cup.length, 20); for (const e of EVENTS.slice(0, 40)) { assert.equal(isOpen(s, cup[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, cup[0]));
-  assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 60); assert.ok(cup.every(e => e.name && e.laps));
+  const s = newSave(), cup = EVENTS.slice(40, 60); assert.equal(cup.length, 20); for (const e of EVENTS.slice(0, 40)) { assert.equal(isOpen(s, cup[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, cup[0]));
+  assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 70); assert.ok(cup.every(e => e.name && e.laps));
+});
+test('the quarter cup opens with the cup finale, is run in Yildirim at night and in the rain, and every timed race there has targets', () => {
+  const s = newSave(), quarter = EVENTS.slice(60); assert.equal(quarter.length, 10); for (const e of EVENTS.slice(0, 60)) { assert.equal(isOpen(s, quarter[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, quarter[0]));
+  assert.ok(quarter.filter(e => e.place === 'yildirim').length >= 8); assert.ok(quarter.every(e => e.time === 'night' && e.name && e.laps && e.chapter >= 12));
+  for (const e of quarter.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
+  for (const mode of ['time', 'drift'] as const) assert.equal(targetsOf({ ...EVENTS[0], mode, place: 'yildirim', car: 'funke' }).length, 3, mode);
 });
 test('free driving pays a little, never past the day’s limit, and survives the save', () => {
   const s = newSave(), had = s.money; assert.equal(freePay(0, 0, 0), 0); assert.equal(settleFree(s, '2027-01-01', 15_000), 15_000); assert.equal(settleFree(s, '2027-01-01', 15_000), FREE_DAY - 15_000); assert.equal(settleFree(s, '2027-01-01', 900), 0);

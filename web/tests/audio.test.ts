@@ -88,4 +88,6 @@ test('without a worker the sounds are still made, engines before the rest and mu
 test('each road sounds its own: Galata close and ringing with gulls, a far tram and a crowd at the tower; the avenue wide and dry', () => {
   assert.ok(AIR.galata.wall < AIR.coast.wall && AIR.galata.ring > 1 && AIR.galata.gulls && AIR.galata.bell && AIR.galata.square);
   assert.ok(AIR.bagdat.wall > AIR.coast.wall && AIR.bagdat.ring < 1 && !AIR.bagdat.gulls && !AIR.bagdat.square);
+  // Yildirim: flats close on both sides, plain concrete, no tram and no crowd at night
+  assert.ok(AIR.yildirim.wall < AIR.coast.wall && AIR.yildirim.ring > 1 && AIR.yildirim.gulls && !AIR.yildirim.bell && !AIR.yildirim.square);
 });

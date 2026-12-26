@@ -23,7 +23,7 @@ One-time purchases through Apple, no adverts, no random boxes, no paid advantage
 ## The owner has to do, in App Store Connect
 1. Check that the Paid Apps agreement, tax and bank details are active.
 2. Look at the five in-app purchases: status, names, descriptions (their contents changed, see the table) and price; correct them and submit them with 1.3.0.
-3. Create the leaderboards `se.best.galata` and `se.best.bagdat` (elapsed time to 1/100 s, lower is better) like the other three. Until then their ranking says it cannot be reached.
+3. Create the leaderboards `se.best.galata`, `se.best.bagdat` and `se.best.yildirim` (elapsed time to 1/100 s, lower is better) like the other three. Until then their ranking says it cannot be reached.
 4. The store text of 1.2.0 says "no purchases" in both languages: change that line, and the review note.
 5. Try one purchase and "Restore purchases" with a Sandbox account in TestFlight.
 
