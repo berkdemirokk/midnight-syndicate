@@ -1,6 +1,6 @@
 # Fleet brief
 
-The owner wants cars that feel like Porsche, Ferrari, Lamborghini, BMW, Mercedes and Audi, and a scooter like a Vespa. Each of ours takes the
+The owner wants cars that feel like Porsche, Ferrari, Lamborghini, BMW, Mercedes, Audi and Aston Martin, and a scooter like a Vespa. Each of ours takes the
 *type*: engine position, proportions, stance, and the general cues such a car has. None is a copy: no badge, no make or model name, no
 signature part reproduced shape for shape (grille outline, lamp graphic, wheel). A player should say "that is the 911 kind of car",
 never "that is a 911 with the badge removed".
@@ -13,4 +13,5 @@ never "that is a 911 with the badge removed".
 | `funke` Vexron Funke S | BMW, straight six | Long bonnet, cabin set back, short tail, muscular boxed arches, a kinked rear side window, strong shoulder line, twin openings in the nose, four exhausts, small lip spoiler | Two slanted trapezoid openings joined by a bar, lamps as two stacked horizontal bars |
 | `halcyon` Ravenholt Halcyon | Mercedes, front-mid V8 | Very long bonnet with two power domes, cabin over the rear axle, rounded tail, wide low grille with fine vertical slats, side vents behind the front wheels, slim horizontal tail lamps | Grille as a shallow smile with 15 slats and no emblem, lamp shaped like a folded leaf |
 | `kante` Vexron Kante GT | Audi, four-wheel drive | Broad planted five-door fastback, boxed flares over all four wheels, large single-frame mesh nose, sharp lamps made of small segments, light bar across the tail, big oval exhausts | Eight-sided nose frame, segments as a rising staircase, blade behind the rear door |
+| `meridian` Valenhall Meridian | Aston Martin, front V12 grand tourer | Long low bonnet, cabin set well back, fastback roof sweeping into a short tail with an integral ducktail, full rear haunches, gill behind the front wheel, slim swept-back lamps, wide low grille, chrome strip under the side glass, four round pipes | Mouth wider at its foot than its top crossed by five bright blades (no emblem, not the classic outline); lamp light running along the top edge and hooking down at the outer end; one thin tail line under the ducktail ending in an inward hook each side; ten-spoke wheel, five broad and five slim |
 | `serce` Bosfor Serçe | Vespa, scooter | Pressed-steel step-through body, round headlamp on the handlebar, curved leg shield, bulging rear cowls, bench seat, small wheels, chrome mirrors | Own cowl line and horn cover, no badge. Street life first: parked along the pavement and riding in the slow lane of the menu scene |

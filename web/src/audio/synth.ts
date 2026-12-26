@@ -1,7 +1,7 @@
 /** Every sound but the music is made here, as plain sample arrays: nothing to download or decode, and tests can read them.
  *  Loops are periodic by construction (whole engine cycles, filters run round the loop), so they have no seam. */
 export const SR = 32000;
-export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t';
+export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g';
 
 interface Design {
   idle: number; red: number;
@@ -46,6 +46,9 @@ export const ENGINES: Record<Engine, Design> = {
   // The big cross-plane V8: longer, slower and bassier than the hypercar's.
   v8b: { idle: 620, red: 6600, banks: 'ABABBABA', pipe: [0.0062, 0.0071], level: [1, 0.82], lag: 0.0012, header: 0.001, uneven: 0.26, width: 0.85, drive: 2.5, bright: 2500, rough: 0.2,
     body: [[68, 1.3, 6], [190, 1.3, 5], [850, 2, 1]], pops: [8, 0.4], bark: [0.34, 0.7] },
+  // The grand tourer's V12: two even sixes through long, equal pipes, deeper and rounder than the high-revving one, never raw.
+  v12g: { idle: 760, red: 7200, banks: 'ABABABABABAB', pipe: [0.0026, 0.00268], level: [1, 0.93], lag: 0.0001, header: 0.00014, uneven: 0, width: 0.6, drive: 1.7, bright: 4400, rough: 0.1,
+    body: [[120, 1.3, 4], [460, 1.4, 4], [1650, 2, 3]], pops: [4, 0.24], bark: [0.2, 1.05] },
   // Straight five, firing 1-2-4-5-3: even beats at order 2.5, but each runner is a different length, so half orders throb under it.
   i5t: { idle: 850, red: 7400, banks: 'AAAAA', pipe: [0.0026, 0.0026], level: [1, 1], lag: 0, header: 0.0001, uneven: 0, width: 0.5, drive: 1.9, bright: 4800, rough: 0.13, turbo: true,
     runner: [0.0011, 0.00055, 0.00055, 0.0011, 0], lift: [0.78, 1, 1.1, 0.84, 1.22], body: [[260, 1.2, 5], [620, 1.8, 4], [1900, 2.2, 3]], pops: [5, 0.36], bark: [0.3, 1.2] },

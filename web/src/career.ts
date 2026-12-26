@@ -14,7 +14,7 @@ export const PART_NAME: Record<Part, Text> = {
   engine: { tr: 'Motor', en: 'Engine' }, tyres: { tr: 'Lastik', en: 'Tyres' }, brakes: { tr: 'Fren', en: 'Brakes' }, aero: { tr: 'Aerodinamik', en: 'Aero' },
 };
 /** Lira. The starter costs nothing. */
-export const PRICE: Record<CarId, number> = { funke: 0, kagero: 60_000, lumessa: 95_000, kante: 130_000, halcyon: 150_000, falke: 185_000, aurelion: 260_000, furore: 340_000, vantaro: 420_000 };
+export const PRICE: Record<CarId, number> = { funke: 0, kagero: 60_000, lumessa: 95_000, kante: 130_000, halcyon: 150_000, falke: 185_000, meridian: 220_000, aurelion: 260_000, furore: 340_000, vantaro: 420_000 };
 
 /** Each level is a small, honest gain: a fully tuned car is about one class better, never two. */
 export const tuned = (spec: Spec, t: Tune): Spec => ({
