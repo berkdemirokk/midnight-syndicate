@@ -6,12 +6,12 @@ import '@fontsource/saira-condensed/800.css';
 import { Sound } from './audio';
 import { EVENTS, daily, dayKey, eventSpecs, rivalNames, spec, targetsOf, wallCounter, type RaceEvent } from './career';
 import { FLEET, READY } from './car/fleet';
-import { $, Q, fit, fx, look, q, r, test, view as screen } from './ctx';
+import { $, Q, TR, fit, fx, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
 import { STEPS, feel, governor, haptic, idleFps, pacer, warm } from './native';
 import { hud, resetHud } from './race/hud';
-import type { PlaceId, Time } from './race/place';
+import { PLACES, type PlaceId, type Time } from './race/place';
 import { Drama } from './race/drama';
 import { Drifter, FIELD, readGhost } from './race/modes';
 import { Race, Rival } from './race/sim';
@@ -30,10 +30,16 @@ const offline = (): void => { net?.leave(); net = undefined; note(''); };
 const PLACE = (q.get('place') ?? 'coast') as PlaceId, TIME = (q.get('time') ?? 'night') as Time;
 const RIVAL_PAINT = ['#c8780c', '#c4c6c8', '#0f4a45'];
 
-const showGarage = async (): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
+/** The loading screen of a race: its street, its name and one thing worth knowing. */
+let tip = Math.floor(Math.random() * T.tips.length);
+const card = (e?: RaceEvent): void => {
+  $('#loading').classList.toggle('going', !!e); if (!e) return; const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
+  $('#l-art').style.setProperty('--art', `url("${new URL(`places/${e.place}.webp`, document.baseURI)}")`); $('#l-title').textContent = say(e.name); $('#l-sub').textContent = `${say(PLACES[e.place].name)} · ${T.mode[e.mode]}`; $('#l-tip').textContent = T.tips[tip++ % T.tips.length];
+};
+const showGarage = async (): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
 const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
 const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
-  if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; void sound.start(); event = e; paid = false; walls = wallCounter(); garage.shift(0); document.body.classList.toggle('career', !!e);
+  if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; card(e); void sound.start(); event = e; paid = false; walls = wallCounter(); garage.shift(0); document.body.classList.toggle('career', !!e);
   // Rivals drive every finished car; the simulation gives them the player's spec so the race stays fair.
   const car = e ? e.car ?? ui.save.car : garage.car, paint = e ? ui.save.cars[car]?.paint ?? FLEET[car].paint : garage.paint, cars = READY(), mine = FLEET[car], who: Entrant[] = [...RIVAL_PAINT.slice(0, e ? FIELD[e.mode] : 3).map((paint, i) => ({ id: cars[(cars.indexOf(mine) + 1 + i) % cars.length].id, paint })), { id: car, paint, look: e ? ui.save.cars[car]?.look : garage.look }];
   const place = e?.place ?? PLACE, time = e?.time ?? TIME, rain = e ? !!e.rain : q.has('rain');
@@ -106,3 +112,5 @@ const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick])
 await showGarage(); if (pick && FLEET[pick]) void garage.select(pick); // Review runs: ?event=c1e3 or ?event=daily goes into that event
 const ev = test ? q.get('event') : null;
 if (q.has('race') || (test && !q.has('menu'))) await startRace(ev === 'daily' ? daily(dayKey()) : EVENTS.find(e => e.id === ev)); requestAnimationFrame(frame);
+// The first picture is drawn: the opening screen makes way
+requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#boot'); b.classList.add('gone'); setTimeout(() => b.remove(), 700); }));

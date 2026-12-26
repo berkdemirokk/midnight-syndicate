@@ -2,6 +2,8 @@
 import './screens.css';
 import type { Sound } from '../audio';
 import { FLEET, READY, type CarId } from '../car/fleet';
+import { paintsOf } from '../iap';
+import { Shop, ownedPacks } from './shop';
 import { CHAPTERS, EVENTS, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
@@ -50,7 +52,8 @@ export class Screens {
     $('#g-gear').onclick = () => this.settingsDialog(); $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
     $('#unlock').onclick = () => this.closeUnlock();
-    this.menu = new Menu(this, garage); $('#r-chapters').className = 'seg';
+    this.menu = new Menu(this, garage);
+    new Shop(() => this.save, bought => { this.commit(); if (bought) this.sound.ui('unlock'); if (document.body.dataset.mode === 'garage') { if (this.screen === 'menu') this.wallet(); else this.panel(); } }); $('#r-chapters').className = 'seg';
     const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; $('#s-races h2').replaceWith(seasons);
     const stars3 = el('p', T.starRule(EVENTS[0].clean)); stars3.id = 'r-rule'; $('#r-list').before(stars3); // the same for every race, so it is said once
     this.applySound(); this.open('menu');
@@ -112,7 +115,7 @@ export class Screens {
     this.garage.setPaint(own.paint); this.garage.setLook(own.look); $('#l-opts').dataset.cat = ''; this.panel();
   }
   private worn(look: Look, paint: string): void {
-    const dot = (hex: string): string => `<i style="--c:${hex}"></i>`, p = MORE.find(c => c[0] === paint);
+    const dot = (hex: string): string => `<i style="--c:${hex}"></i>`, p = [...MORE, ...paintsOf(ownedPacks())].find(c => c[0] === paint);
     const value: Partial<Record<Cat, string>> = { paint: dot(paint) + (p ? (TR ? p[1] : p[2]) : T.factory), finish: T.finishes[look.finish ?? 0], rim: T.rims[look.rim ?? 0], rimColor: look.rimColor ? `${dot(look.rimColor)}${RIM_COLORS.indexOf(look.rimColor) + 1}` : T.factory,
       wing: T.wings[look.wing ?? 0], stripe: (look.stripe ? dot(look.stripeColor ?? STRIPE_COLORS[0]) : '') + T.stripes[look.stripe ?? 0], tint: T.tints[look.tint ?? 0], plate: look.plate ?? T.factory }; // every one is from our own lists or passed plateText
     $('#g-look').innerHTML = CATS.filter(c => c !== 'stripeColor').map(c => `<div class="${c === this.cat || (c === 'stripe' && this.cat === 'stripeColor') ? 'on' : ''}"><dt>${T.cats[c]}</dt><dd>${value[c]}</dd></div>`).join('');
@@ -127,7 +130,7 @@ export class Screens {
     const swatch = (hex: string, name: string, on: boolean, pick: () => void): HTMLElement => { const b = chip(on, name, '', pick, 'sw'); b.style.setProperty('--c', hex); return b; };
     const priced = (key: LookKey, value: number | string | undefined, name: string): string => { const cost = lookCost(own.look, key, value); return `${name}<small>${cost ? lira(cost) : value === undefined ? '' : T.owned}</small>`; };
     let out: HTMLElement[];
-    if (c === 'paint') out = MORE.map(([hex, tr, en]) => swatch(hex, TR ? tr : en, hex === own.paint, () => { own.paint = hex; this.commit(); this.garage.setPaint(hex); this.panel(); }));
+    if (c === 'paint') out = [...paintsOf(ownedPacks()), ...MORE].map(([hex, tr, en]) => swatch(hex, TR ? tr : en, hex === own.paint, () => { own.paint = hex; this.commit(); this.garage.setPaint(hex); this.panel(); }));
     else if (c === 'rimColor') out = [chip(!look.rimColor, T.factory, T.factory, () => this.tryOn(c, undefined)), ...RIM_COLORS.map((hex, i) => swatch(hex, `${T.cats.rimColor} ${i + 1}`, look.rimColor === hex, () => this.tryOn(c, hex)))];
     else if (c === 'stripeColor') out = STRIPE_COLORS.map((hex, i) => swatch(hex, `${T.cats.stripeColor} ${i + 1}`, (look.stripeColor ?? STRIPE_COLORS[0]) === hex, () => this.tryOn(c, hex)));
     else if (c === 'plate') { if (row.dataset.cat === c) return; out = [this.plateForm(look)]; }

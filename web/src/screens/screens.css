@@ -224,3 +224,9 @@ dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:transform .5s var(--spring),
 @media(prefers-contrast:more){:root{--glass:#101117;--edge:inset 0 0 0 1px #ffffff80;--mute:#ddd8ce}}
 /* six kinds of race do not fit one narrow row */
 @media(orientation:portrait){#q-rows .seg{flex-wrap:wrap}#q-rows .seg>button{flex:1 0 30%}}
+
+/* ---------- shop */
+#g-shop{padding:8px 16px;border-radius:999px;background:var(--fill);color:var(--ink);font-weight:800;text-shadow:none;min-height:36px;box-shadow:inset 0 1px 0 #fffe}#garage:not([data-screen=menu],[data-screen=home]) #g-shop{display:none}
+#d-shop{width:min(820px,calc(100vw - 24px - var(--sl) - var(--sr)))}#h-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}#h-list li{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:18px;background:#ffffff0d;box-shadow:var(--edge);text-align:left}
+#h-list b{font-size:18px;line-height:1.15}#h-list span{font-size:15px;color:var(--mute);line-height:1.25}#h-list p{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0;flex:1;align-content:flex-start}#h-list i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #ffffff40}#h-list button{font-size:17px;min-height:44px;padding:6px 10px}
+#h-note{min-height:22px;margin-top:6px;color:var(--gold)}#h-foot{font-size:14px;color:var(--mute);line-height:1.3}#h-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}

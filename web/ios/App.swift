@@ -102,8 +102,11 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.add(self, name: "se")
         config.userContentController.add(GameCenter.shared, name: "gc")
+        config.userContentController.add(Store.shared, name: "iap")
         web = WKWebView(frame: .zero, configuration: config)
         GameCenter.shared.web = web
+        Store.shared.web = web
+        Store.shared.start()
         web.navigationDelegate = self
         web.uiDelegate = self
         web.isOpaque = false
