@@ -2,7 +2,7 @@
 // usage: npx vite build && node tools/budget.mjs [phone|desk] [place] [night|sunset|day]
 import { preview } from 'vite';
 import { each, launch } from './browser.mjs';
-const tier = process.argv[2] ?? 'phone', place = process.argv[3] ?? 'coast', time = process.argv[4] ?? 'night', max = { phone: [450e3, 250], desk: [900e3, 350] }[tier], points = [1, 6, 13, 19, 26, 33, 40, 46];
+const tier = process.argv[2] ?? 'phone', place = process.argv[3] ?? 'coast', time = process.argv[4] ?? 'night', max = { phone: [450e3, 250], desk: [900e3, 350] }[tier], points = process.env.POINTS?.split(',').map(Number) ?? [1, 6, 13, 19, 26, 33, 40, 46]; // POINTS=26,46 measures only those seconds
 const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch(); let bad = 0;
 const one = async s => {
   const p = await b.newPage({ viewport: { width: 852, height: 393 } }); // iPhone 16 landscape shape; counts do not depend on resolution, so it is drawn small
