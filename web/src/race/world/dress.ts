@@ -87,7 +87,8 @@ const kerbGuard = (b: Bag, lay: Layout, s: number, len: number, side: number, ou
   for (let o = 0.6; o < len; o += 2) { const p = lay.t.at(s + o, side * (H + 0.18)), steel: Look = { c: hex(0x34383c), gloss: full ? 0.6 : 0 };
     if (full) b.lathe([[0.085, 0], [0.08, 0.06], [0.065, 0.12], [0.06, 0.62], [0.062, 0.64], [0.062, 0.74], [0.07, 0.76], [0.05, 0.86], [0, 0.9]], 6, j => (j === 4 || j === 5 ? { c: hex(0xf0b020), glow: 0.55 } : steel), p.x, top, p.z);
     else b.lathe([[0.075, 0], [0.06, 0.86]], 3, steel, p.x, top, p.z); }
-  if (!outer) return;
+  // No guard rail in the cobbled lanes: bollards alone, as the quarter keeps cars off its doorsteps
+  const [a, z] = lay.place.setts ?? [0, 0]; if (!outer || (s > a && s < z)) return;
   // The guard rail: two tubes on the pavement side of the bollards, each drawn as a top and a front strip
   const rail: Look = { c: hex(0x9aa0a4), gloss: 0.65 }, R = full ? [0.82, 0.46] : [0.82];
   for (const y of R) { const t = full ? 0.024 : 0.035, o = 0.26; sideQuad(P(s + len, o - t, top + y - t), P(s, o - t, top + y - t), P(s, o - t, top + y + t), P(s + len, o - t, top + y + t), rail); if (full) sideQuad(P(s + len, o - t, top + y + t), P(s, o - t, top + y + t), P(s, o + t, top + y + t), P(s + len, o + t, top + y + t), { ...rail, c: mul(rail.c, 1.2) }); }
@@ -119,6 +120,21 @@ const wires = (lay: Layout, pick: (s: number) => Pair, every: number): void => {
       b.lathe([[0.16, 0], [0.13, 4], [0.09, 8.6], [0, 8.65]], full ? 6 : 3, con, 0, KERB); b.box(1.6, 0.12, 0.12, 0, KERB + 8, 0, con, full ? 'lrtfkb' : 'f');
       if (full) { for (const x of [-0.65, 0, 0.65]) b.lathe([[0.05, 0], [0.07, 0.12], [0.03, 0.2], [0, 0.22]], 5, { c: hex(0x5a6a5a) }, x, KERB + 8.06, 0); b.box(0.5, 0.7, 0.3, 0, KERB + 6.6, 0.2, { c: hex(0x6a6c66) }, 'lrtf'); line(b, [0, KERB + 7.9, 0], [0, 6.6, -0.42], 0.15, 3, 0.012); b.origin(q, 0); line(b, P(q, sd * (H + lay.walk - 0.5), KERB + 8.05), P(q + every / 2, sd * w, 7.05), 0.4, 5, 0.014); }
     }
+  }
+};
+
+/** Washing strung across a lane from one house to the one opposite: a sagging line below the lower eaves, shirts, sheets and towels pegged along it,
+ *  stirring in the wind. Only near; far off and in the mirror the line alone. */
+const laundry = (lay: Layout, pick: (s: number) => Pair, houses: House[], every: number): void => {
+  const [a, z] = lay.place.setts ?? [0, lay.t.length], r = seeded(808), w = H + lay.walk - 0.08, cloth = [0xf2efe6, 0x8fb8d8, 0xc0392b, 0xe8c040, 0xe89ab0, 0x23345a, 0x5a9a5a, 0xf4f4f4, 0xd8703a, 0x6a4a8a].map(hex);
+  const top = (s: number, side: number): number => houses.find(h => h.side === side && Math.abs(h.s - s) < h.w / 2 - 0.3)?.top ?? 0;
+  for (let s = a + 30; s < z - 20; s += every * (0.7 + r() * 0.6)) {
+    if (lay.lot(s, 1) || lay.lot(s, -1) || lay.bend(s, 6) > 0.03) continue; const y = Math.min(top(s, -1), top(s, 1)) - 1 - r() * 0.7; if (y < 5.2) continue;
+    const sag = 0.45 + r() * 0.35, Y = (x: number): number => y - sag * (1 - (x / w) ** 2), n = 14, p = pick(s);
+    for (const [b, full] of [[p.near, true], [p.far, false]] as const) { b.at(s, 0); const m = full ? n : 5; for (let i = 0; i < m; i++) { const x0 = -w + (2 * w * i) / m, x1 = -w + (2 * w * (i + 1)) / m, t = full ? 0.012 : 0.03; b.quad([x0, Y(x0) - t, 0], [x1, Y(x1) - t, 0], [x1, Y(x1) + t, 0], [x0, Y(x0) + t, 0], { c: hex(0x2a2a2a) }); } }
+    const b = p.near; b.at(s, 0);
+    for (let x = -w + 0.6; x < w - 0.5; x += 0.45 + r() * 0.5) { if (r() < 0.35) continue; const k = r(), ww = k < 0.2 ? 0.9 + r() * 0.5 : 0.3 + r() * 0.3, hh = k < 0.2 ? 0.8 + r() * 0.4 : 0.35 + r() * 0.35, c = cloth[Math.floor(r() * cloth.length)], y1 = Y(x + ww / 2) - 0.02, look: Look = { c: mul(c, 1.2), glow: 0.12 + 0.08 * r(), sway: 0.08, hang: 'v' };
+      b.quad([x, y1 - hh, (r() - 0.5) * 0.06], [x + ww, y1 - hh, (r() - 0.5) * 0.06], [x + ww, y1, 0], [x, y1, 0], look); if (k > 0.2 && k < 0.5) b.quad([x + ww * 0.1, y1 - hh - 0.22, 0.01], [x + ww * 0.4, y1 - hh - 0.22, 0.01], [x + ww * 0.4, y1 - hh, 0.01], [x + ww * 0.1, y1 - hh, 0.01], look); x += ww; }
   }
 };
 
@@ -169,6 +185,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (!kerbs) both(s, (b, f) => barrier(b, lay, s, len, out, f)); else for (const sd of [out, -out]) if (!lay.lot(s + 2, sd)) both(s, (b, f) => kerbGuard(b, lay, s, len, sd, sd === out, f)); }
   if (st.garland) for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
   if (st.wires) wires(lay, pick, st.wires);
+  if (st.laundry) laundry(lay, pick, houses, st.laundry);
   // Tram: grooved rails let into the carriageway and the wire above them, with its span wires from wall to wall
   const tram = lay.place.tram ?? 0; if (tram) for (let s = -60; s < tram; s += 6) { const q = (s + L) % L, P = (m: number, d: number, y: number): RGB => { const v = t.at(q + m, d); return [v.x, y, v.z]; }; for (const b of [pick(q).near, pick(q).far]) { b.origin(q, 0);
     for (const d of [-0.72, 0.72]) b.quad(P(0, d - 0.06, 0.012), P(0, d + 0.06, 0.012), P(6.02, d + 0.06, 0.012), P(6.02, d - 0.06, 0.012), { c: hex(0xa8a49c), glow: 0.3, gloss: 1 });

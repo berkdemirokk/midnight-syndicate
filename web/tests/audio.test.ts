@@ -91,4 +91,6 @@ test('each road sounds its own: Galata close and ringing with gulls, a far tram 
   assert.ok(AIR.bagdat.wall > AIR.coast.wall && AIR.bagdat.ring < 1 && !AIR.bagdat.gulls && !AIR.bagdat.square);
   // Yildirim: flats close on both sides, plain concrete, no tram and no crowd at night
   assert.ok(AIR.yildirim.wall < AIR.coast.wall && AIR.yildirim.ring > 1 && AIR.yildirim.gulls && !AIR.yildirim.bell && !AIR.yildirim.square);
+  // Balat: the narrowest lanes, old stone and brick that ring most of all, gulls off the Golden Horn and a tram bell streets away
+  assert.ok(AIR.balat.wall < AIR.yildirim.wall && AIR.balat.ring > AIR.yildirim.ring && AIR.balat.gulls && AIR.balat.bell && !AIR.balat.square);
 });

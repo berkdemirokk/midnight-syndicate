@@ -122,13 +122,20 @@ test('no event of either season stops a slow driver with a sensible tune for mor
 
 test('the cup opens with the league finale and is run on the new roads in the sun and the rain', () => {
   const s = newSave(), cup = EVENTS.slice(40, 60); assert.equal(cup.length, 20); for (const e of EVENTS.slice(0, 40)) { assert.equal(isOpen(s, cup[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, cup[0]));
-  assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 70); assert.ok(cup.every(e => e.name && e.laps));
+  assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 75); assert.ok(cup.every(e => e.name && e.laps));
 });
 test('the quarter cup opens with the cup finale, is run in Yildirim at night and in the rain, and every timed race there has targets', () => {
-  const s = newSave(), quarter = EVENTS.slice(60); assert.equal(quarter.length, 10); for (const e of EVENTS.slice(0, 60)) { assert.equal(isOpen(s, quarter[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, quarter[0]));
+  const s = newSave(), quarter = EVENTS.slice(60, 70); assert.equal(quarter.length, 10); for (const e of EVENTS.slice(0, 60)) { assert.equal(isOpen(s, quarter[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, quarter[0]));
   assert.ok(quarter.filter(e => e.place === 'yildirim').length >= 8); assert.ok(quarter.every(e => e.time === 'night' && e.name && e.laps && e.chapter >= 12));
   for (const e of quarter.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
   for (const mode of ['time', 'drift'] as const) assert.equal(targetsOf({ ...EVENTS[0], mode, place: 'yildirim', car: 'funke' }).length, 3, mode);
+});
+test('Balat closes the quarter cup: five races on its cobbles, mostly wet, opened by the Yildirim finale, the last a boss, every timed race with targets', () => {
+  const s = newSave(), balat = EVENTS.slice(70); assert.equal(balat.length, 5); assert.ok(balat.every(e => e.place === 'balat' && e.chapter === 14 && e.time === 'night' && e.name && e.laps));
+  assert.ok(balat.filter(e => e.rain).length >= 3); assert.equal(balat[4].mode, 'duel'); assert.equal(EVENTS.at(-1), balat[4]);
+  for (const e of EVENTS.slice(0, 70)) { assert.equal(isOpen(s, balat[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, balat[0]));
+  for (const e of balat.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
+  for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place: 'balat', car: 'funke' }).length, 3, mode);
 });
 test('free driving pays a little, never past the day’s limit, and survives the save', () => {
   const s = newSave(), had = s.money; assert.equal(freePay(0, 0, 0), 0); assert.equal(settleFree(s, '2027-01-01', 15_000), 15_000); assert.equal(settleFree(s, '2027-01-01', 15_000), FREE_DAY - 15_000); assert.equal(settleFree(s, '2027-01-01', 900), 0);

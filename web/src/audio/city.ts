@@ -113,6 +113,7 @@ export const AIR: Record<PlaceId, Air> = {
   galata: { wall: 9.5, ring: 1.5, talk: 24, gulls: true, bell: true, square: [492, ROAD / 2 + 16] }, // close stone, people round the tower
   bagdat: { wall: 20, ring: 0.3, talk: 14 }, // wide and open under the trees: little comes back
   yildirim: { wall: 10.5, ring: 1.25, talk: 11, gulls: true }, // flats close on both sides, bare concrete that rings a little; gulls on the roofs
+  balat: { wall: 8.5, ring: 1.6, talk: 17, gulls: true, bell: true }, // the narrowest lanes, stone and old brick close on both sides; gulls off the Golden Horn, the shore tram ringing streets away
 };
 
 /** What the listener is standing in. */

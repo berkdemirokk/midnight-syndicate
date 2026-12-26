@@ -47,8 +47,8 @@ export interface RaceEvent {
 export const CHAPTERS: Text[] = [{ tr: 'Sahil Yolu', en: 'Coast Road' }, { tr: 'Çarşı Geceleri', en: 'Market Nights' }, { tr: 'Köprü Altı', en: 'Under the Bridge' }, { tr: 'Boğaz Efsaneleri', en: 'Legends of the Strait' },
   { tr: 'Yağmurlu Sahil', en: 'Rain Coast' }, { tr: 'Arka Sokaklar', en: 'Back Streets' }, { tr: 'Tepe Yolları', en: 'Hill Roads' }, { tr: 'Büyük Final', en: 'Grand Final' },
   { tr: 'Kule Dibi', en: 'Under the Tower' }, { tr: 'Cadde', en: 'The Avenue' }, { tr: 'Dar Zaman', en: 'Tight Hours' }, { tr: 'İki Yakanın Kralı', en: 'King of Both Shores' },
-  { tr: 'Cami Meydanı', en: 'Mosque Square' }, { tr: 'Teller Altında', en: 'Under the Wires' }];
-/** Seasons of up to four chapters; each opens after the finale of the one before. The third brings Galata and Bagdat Avenue, the fourth Yildirim. */
+  { tr: 'Cami Meydanı', en: 'Mosque Square' }, { tr: 'Teller Altında', en: 'Under the Wires' }, { tr: 'Arnavut Kaldırımı', en: 'Cobbled Lanes' }];
+/** Seasons of up to four chapters; each opens after the finale of the one before. The third brings Galata and Bagdat Avenue, the fourth Yildirim and Balat. */
 export const SEASONS: Text[] = [{ tr: 'Kariyer', en: 'Career' }, { tr: 'Gece Ligi', en: 'Night League' }, { tr: 'İki Yaka Kupası', en: 'Two Shores Cup' }, { tr: 'Mahalle Kupası', en: 'Quarter Cup' }];
 export const seasonOf = (e: RaceEvent): number => Math.floor(e.chapter / 4);
 const NAMES: Text[][] = [
@@ -66,6 +66,7 @@ const NAMES: Text[][] = [
   [{ tr: 'Üç Semt', en: 'Three Quarters' }, { tr: 'Kaçış Yolu', en: 'Way Out' }, { tr: 'Usta İşi', en: 'Master Class' }, { tr: 'Son Eleme', en: 'The Last Cull' }, { tr: 'İki Yakanın Kralı', en: 'King of Both Shores' }],
   [{ tr: 'Meydan Turu', en: 'Round the Square' }, { tr: 'Sokak Lambası', en: 'Streetlight' }, { tr: 'Dar Sokaklar', en: 'Narrow Streets' }, { tr: 'Doksan Derece', en: 'Ninety Degrees' }, { tr: 'Samyeli Mahallede', en: 'Samyeli in the Quarter' }],
   [{ tr: 'Bakkal Kapanmadan', en: 'Before the Grocer Shuts' }, { tr: 'Park Yeri Yok', en: 'Nowhere to Park' }, { tr: 'Gece Yarısı', en: 'Midnight' }, { tr: 'Yokuş Aşağı', en: 'Downhill' }, { tr: 'Mahallenin Hası', en: 'Pride of the Quarter' }],
+  [{ tr: 'Cumbalı Sokak', en: 'Bay Window Lane' }, { tr: 'Islak Taş', en: 'Wet Stones' }, { tr: 'Çamaşır İpleri', en: 'Washing Lines' }, { tr: 'Haliç Kıyısı', en: 'Golden Horn Shore' }, { tr: 'Kıble Balat’ta', en: 'Kıble in Balat' }],
 ];
 /** Where each chapter's five races are run. */
 const WHERE: PlaceId[][] = [
@@ -97,10 +98,11 @@ const CUP: Leg[] = [
   ['circuit', 3, 'bagdat', 'r', 640], ['chase', 99, 'galata', 'n'], ['drift', 3, 'bagdat', 'r'], ['circuit', 4, 'galata', 'n', 660], ['duel', 3, 'galata', 'r'],
   ['knockout', 3, 'nisantasi', 's'], ['chase', 99, 'bagdat', 'r'], ['time', 3, 'galata', 'r', 680], ['knockout', 3, 'bagdat', 'r'], ['duel', 4, 'bagdat', 's'],
 ];
-/** The quarter's ten: Yildirim's square corners in the night and the rain, one trip back to Galata. */
+/** The quarter's fifteen: Yildirim's square corners in the night and the rain, one trip back to Galata; then Balat's cobbled lanes, mostly wet. */
 const QUARTER: Leg[] = [
   ['circuit', 2, 'yildirim', 'n'], ['time', 2, 'yildirim', 'r'], ['knockout', 3, 'yildirim', 'n'], ['drift', 2, 'yildirim', 'r'], ['duel', 3, 'yildirim', 'n'],
   ['chase', 99, 'yildirim', 'r'], ['circuit', 3, 'yildirim', 'r', 700], ['time', 3, 'yildirim', 'n'], ['knockout', 3, 'galata', 'r'], ['duel', 4, 'yildirim', 'r'],
+  ['circuit', 2, 'balat', 'n'], ['time', 2, 'balat', 'r'], ['drift', 2, 'balat', 'n'], ['knockout', 3, 'balat', 'r'], ['duel', 3, 'balat', 'r'],
 ];
 /** A boss is met alone, without a field to hide in or slipstream off, so drives this much under the chapter's quickest rival. Set with tools/career_curve.ts. */
 const DUEL_EASE = 0.045;
@@ -279,8 +281,8 @@ export const ACHIEVEMENTS: { id: string; name: Text; how: Text; has: (s: Save, f
   { id: 'finale', name: { tr: 'Boğazın Efsanesi', en: 'Legend of the Strait' }, how: { tr: 'Kariyer finalini kazan', en: 'Win the career finale' }, has: s => !!s.stars[EVENTS[19].id] },
   { id: 'league', name: { tr: 'Gecenin Efendisi', en: 'Master of the Night' }, how: { tr: 'Gece Ligi finalini kazan', en: 'Win the Night League finale' }, has: s => !!s.stars[EVENTS[39].id] },
   { id: 'cup', name: { tr: 'İki Yakanın Kralı', en: 'King of Both Shores' }, how: { tr: 'İki Yaka Kupası finalini kazan', en: 'Win the Two Shores Cup finale' }, has: s => !!s.stars[EVENTS[59].id] },
-  { id: 'quarter', name: { tr: 'Mahallenin Hası', en: 'Pride of the Quarter' }, how: { tr: 'Mahalle Kupası finalini kazan', en: 'Win the Quarter Cup finale' }, has: s => !!s.stars[EVENTS[69].id] },
-  { id: 'city', name: { tr: 'Semt Semt', en: 'Round the City' }, how: { tr: 'Altı semtin hepsinde yıldız al', en: 'Earn a star in all six quarters' }, has: s => Object.keys(PLACES).every(p => EVENTS.some(e => e.place === p && s.stars[e.id])) },
+  { id: 'quarter', name: { tr: 'Mahallenin Hası', en: 'Pride of the Quarter' }, how: { tr: 'Mahalle Kupası finalini kazan', en: 'Win the Quarter Cup finale' }, has: s => !!s.stars[EVENTS[EVENTS.length - 1].id] },
+  { id: 'city', name: { tr: 'Semt Semt', en: 'Round the City' }, how: { tr: 'Yedi semtin hepsinde yıldız al', en: 'Earn a star in all seven quarters' }, has: s => Object.keys(PLACES).every(p => EVENTS.some(e => e.place === p && s.stars[e.id])) },
   { id: 'three', name: { tr: 'Koleksiyoncu', en: 'Collector' }, how: { tr: 'Üç araca sahip ol', en: 'Own three cars' }, has: s => Object.keys(s.cars).length >= 3 },
   { id: 'maxed', name: { tr: 'Son Vida', en: 'Last Bolt' }, how: { tr: 'Bir aracı tam modifiye et', en: 'Fully tune a car' }, has: s => Object.values(s.cars).some(o => PARTS.every(p => o.tune[p] >= MAX_LEVEL)) },
   { id: 'week', name: { tr: 'Müdavim', en: 'Regular' }, how: { tr: 'Günün yarışında 7 günlük seri', en: 'A seven day daily streak' }, has: s => (s.daily?.streak ?? 0) >= 7 },
