@@ -31,6 +31,7 @@ test('the other six: flat six on third, flat-plane V8 with no half orders, raw V
   console.log('side order vs firing order, dB:', { f6, v8f, v12r, i6t, v8b, i5t });
   assert.ok(f6 < -6, `f6 ${f6}`); assert.ok(v8f < -25, `v8f ${v8f}`); assert.ok(v12r < -8, `v12r ${v12r}`); assert.ok(i6t < -18, `i6t ${i6t}`);
   assert.ok(v8b > -10 && v8b < 0, `v8b ${v8b}`); assert.ok(i5t > -15 && i5t < -4, `i5t ${i5t}`);
+  const f6m = side('f6m', 3, [1.5, 4.5]); assert.ok(f6m < -6, `f6m ${f6m}`); // the mid-engined flat six leads on third order too
 });
 test('engine loops are seamless, level, in range and repitched by a quarter at most', () => {
   for (const e of engines) for (let b = 0; b < BANDS; b++) for (const on of [true, false]) {

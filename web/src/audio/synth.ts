@@ -1,7 +1,7 @@
 /** Every sound but the music is made here, as plain sample arrays: nothing to download or decode, and tests can read them.
  *  Loops are periodic by construction (whole engine cycles, filters run round the loop), so they have no seam. */
 export const SR = 32000;
-export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g';
+export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m';
 
 interface Design {
   idle: number; red: number;
@@ -49,6 +49,10 @@ export const ENGINES: Record<Engine, Design> = {
   // The grand tourer's V12: two even sixes through long, equal pipes, deeper and rounder than the high-revving one, never raw.
   v12g: { idle: 760, red: 7200, banks: 'ABABABABABAB', pipe: [0.0026, 0.00268], level: [1, 0.93], lag: 0.0001, header: 0.00014, uneven: 0, width: 0.6, drive: 1.7, bright: 4400, rough: 0.1,
     body: [[120, 1.3, 4], [460, 1.4, 4], [1650, 2, 3]], pops: [4, 0.24], bark: [0.2, 1.05] },
+  // The mid-engined flat six: no turbo, pipes a little longer and less alike than the rear-engined one's, the intake right behind the
+  // seats: a rounder, rasping wail that climbs to a high red line, less metallic ring.
+  f6m: { idle: 1000, red: 9000, banks: 'ABABAB', pipe: [0.0019, 0.002], level: [1, 0.9], lag: 0.00025, header: 0.0005, uneven: 0, width: 0.4, drive: 2.1, bright: 6800, rough: 0.11, feedback: 0.6, ring: 1520,
+    body: [[280, 1.4, 4], [900, 2.6, 5], [3300, 2.4, 6]], pops: [4, 0.28], bark: [0.22, 1.45] },
   // Straight five, firing 1-2-4-5-3: even beats at order 2.5, but each runner is a different length, so half orders throb under it.
   i5t: { idle: 850, red: 7400, banks: 'AAAAA', pipe: [0.0026, 0.0026], level: [1, 1], lag: 0, header: 0.0001, uneven: 0, width: 0.5, drive: 1.9, bright: 4800, rough: 0.13, turbo: true,
     runner: [0.0011, 0.00055, 0.00055, 0.0011, 0], lift: [0.78, 1, 1.1, 0.84, 1.22], body: [[260, 1.2, 5], [620, 1.8, 4], [1900, 2.2, 3]], pops: [5, 0.36], bark: [0.3, 1.2] },
