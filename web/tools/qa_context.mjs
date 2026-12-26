@@ -7,5 +7,5 @@ const shot = async n => { await p.waitForTimeout(3000); await p.screenshot({ pat
 await p.goto(url + '?scale=0.5'); await wait(p, 'window.__frames>2'); await p.waitForTimeout(2000);
 // The game answers a lost context by starting again from the save
 const reborn = async n => { await p.waitForFunction(() => !window.__lose && window.__frames > 5 && document.body.dataset.mode === 'garage'); await shot(n); };
-await lose(); await reborn('garage_back'); await p.tap('#start'); await p.tap('#r-list .ev'); await p.tap('#how-go'); await wait(p, 'window.__race?.clock>0'); await lose(); await reborn('race_back');
+await lose(); await reborn('garage_back'); await p.tap('#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>0'); await lose(); await reborn('race_back');
 await b.close(); v.httpServer.close(); process.exit(0);

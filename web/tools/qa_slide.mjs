@@ -2,7 +2,7 @@
 import { start, open, wait } from './qa_lib.mjs';
 const { v, b, url } = await start(), { c, p } = await open(b); p.setDefaultTimeout(150000);
 await p.goto(url + '?scale=0.1'); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
-await p.tap('#start'); await p.tap('#r-list .ev'); await p.tap('#how-go'); await wait(p, 'window.__race?.clock>0.5');
+await p.tap('#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>0.5');
 const cdp = await c.newCDPSession(p), touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
 const L = await p.locator('#left').boundingBox(), R = await p.locator('#right').boundingBox();
 const on = () => p.evaluate(() => ['left', 'right'].filter(k => document.getElementById(k).classList.contains('on')).join('+') || '-');

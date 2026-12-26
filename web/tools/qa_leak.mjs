@@ -37,7 +37,6 @@ for (let n = 0; n < Math.min(count, order.length); n++) {
       if (!first || hold < 10000) requestAnimationFrame(tick); else { const s = [...gaps].sort((a, b) => a - b); window.__t = { firstMs: Math.round(first), maxGapMs: Math.round(s.at(-1)), p99: Math.round(s[Math.floor(s.length * 0.99)]), median: Math.round(s[s.length >> 1]), over50: s.filter(x => x > 50).length, frames: gaps.length, early: gaps.slice(0, 4).map(Math.round) }; } };
     requestAnimationFrame(tick); }, { once: true, capture: true }); });
   await p.tap(`#r-list [data-id=${id}]`);
-  if (await p.isVisible('#how-go')) await p.tap('#how-go');
   await wait(p, 'window.__t'); const t = await p.evaluate('window.__t');
   if (n < 4) await p.screenshot({ path: `shots/qa_leak_${n}_${id}.png` });
   console.log('  ', id, JSON.stringify(t));

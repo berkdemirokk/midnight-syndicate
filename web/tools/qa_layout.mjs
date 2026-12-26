@@ -20,7 +20,7 @@ for (const size of sizes) {
   const G = '#garage header>*, #g-wallet>*, #g-maker, #garage h1, #g-kind, #g-stats, #paints button, #g-note, #g-actions button, #g-bottom';
   await look('home', G); await p.tap?.call(p, '#start').catch(async () => p.click('#start')); await look('races', '#s-races header>*, #r-chapters button, #r-list, #r-power');
   const press = s => (W >= 1200 ? p.click(s) : p.tap(s));
-  await press('#r-list .ev'); await look('how', '#d-how>*'); await press('#how-go'); await wait(p, 'window.__race?.clock>1'); await p.addStyleTag({ content: css });
+  await press('#r-list .ev'); await look('how', '#l-how>*'); await wait(p, 'window.__race?.clock>1'); await p.addStyleTag({ content: css });
   const HUD = '#pos, #lap, #time, #lapinfo, #map, #gauge, #bar, #barname, #left, #right, #brake, #nitro, #pause, #mute, #warn, #call, #drift, #draft';
   // show every banner at once, with the longest Turkish words
   await p.evaluate(() => { const s = document.createElement('style'); s.textContent = '#call,#drift,#draft{opacity:1!important;animation:none!important}#warn{display:block!important;animation:none!important}#lapinfo{display:flex!important}'; document.head.append(s); document.querySelector('#call').classList.add('show'); document.querySelector('#warn').classList.add('show');

@@ -13,18 +13,21 @@ const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final:
   : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake; $('#bustname').textContent = T.bust;
 const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
+  pads: ['Gaz kendiliğinden', 'Throttle is automatic', '#left,#right,#nitro,#brake'],
   launch: ['Yeşil yanınca nitroya bas', 'Green light: hit nitro', '#nitro'],
   steer: ['Yön ver: ◀\u00a0▶', 'Steer: ◀\u00a0▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: yönü basılı tut, frene dokun', 'Drift: hold a steer, then tap brake', '#brake'],
   nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk sarı izdeyken yeniden bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
 };
 // on a keyboard the buttons have no picture on screen: name the key
 const KEY: Partial<Record<Lesson, string>> = TR ? { launch: ' (boşluk)', nitro: ' (boşluk)', brake: ' (↓)', drift: ' (↓)' } : { launch: ' (Space)', nitro: ' (Space)', brake: ' (↓)', drift: ' (↓)' };
+// names over the buttons while the first grid shows them (index.html, .coach)
+for (const [id, tr, en] of [['#left', 'Yön', 'Steer'], ['#nitro', 'Nitro', 'Nitro'], ['#brake', 'Fren · Drift', 'Brake · Drift']]) $(id).dataset.tip = TR ? tr : en;
 let teacher: Teacher, told: Lesson | undefined;
 /** One prompt at a time, with the button it means lit up. */
 const teach = (race: Race, dt: number): void => {
   const l = settings.hints ? teacher.step(race, dt) : undefined; if (l === told) return; told = l;
   for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach');
-  flag('#hint', 'show', !!l); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? (TR ? 'Telefonu eğerek yön ver' : 'Tilt the phone to steer') : (TR ? tr : en) + (touch ? '' : KEY[l] ?? ''));
+  flag('#hint', 'show', !!l); flag('#race', 'coach', l === 'pads'); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? (TR ? 'Telefonu eğerek yön ver' : 'Tilt the phone to steer') : !touch && l === 'pads' ? (TR ? 'Gaz ↑ · Fren ↓ · Yön ← → · Nitro boşluk' : 'Throttle ↑ · Brake ↓ · Steer ← → · Nitro Space') : (TR ? tr : en) + (touch ? '' : KEY[l] ?? ''));
   if (pads) for (const e of document.querySelectorAll(pads)) e.classList.add('teach');
 };
 /** What each boss says on the grid, after beating you and after losing to you. */
@@ -54,7 +57,7 @@ const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0,
 const num = (v: number): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB');
 let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
-export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
+export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; $('#race').classList.remove('coach'); for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
 /** One banner at a time; a weightier one is not talked over. */
 const call = (title: string, sub: string, rank: number): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); play(e, 'show'); };
 

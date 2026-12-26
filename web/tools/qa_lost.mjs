@@ -5,7 +5,7 @@ const { v, b, url } = await start(), { p, errors } = await open(b); p.setDefault
 const lose = () => p.evaluate(() => { window.__old = true; document.querySelector('#view canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); });
 const reborn = () => p.waitForFunction(() => !window.__old && window.__frames > 5 && document.body.dataset.mode === 'garage');
 const state = async n => { const s = await save(p); console.log(n.padEnd(26), await mode(p), 'money', s?.money, 'races', s?.races, 'stars', JSON.stringify(s?.stars), 'dialogs', await p.evaluate(() => document.querySelectorAll('dialog[open]').length)); };
-const race = async () => { await p.tap('#start'); await p.tap('#r-list .ev'); if (await p.isVisible('#how-go')) await p.tap('#how-go'); };
+const race = async () => { await p.tap('#start'); await p.tap('#r-list .ev'); };
 await p.goto(url + '?auto&menu&skip=600&scale=0.1'); await wait(p, 'window.__frames>2'); await p.waitForTimeout(2000);
 await race(); await wait(p, () => document.body.dataset.mode === 'done'); await state('result');
 let t = Date.now(); await lose(); await reborn(); console.log('  back after ms', Date.now() - t); await state('lost on result');
@@ -15,7 +15,7 @@ t = Date.now(); await lose(); await reborn(); console.log('  second loss, back a
 t = Date.now(); await lose(); await p.waitForTimeout(1500); await p.screenshot({ path: 'shots/qa_lost_guard.png' }); await p.tap('#start'); await p.tap('#r-list .ev'); await p.waitForTimeout(1000); await state('guard: tapped a race'); await reborn(); console.log('  back after ms', Date.now() - t); await state('after guard');
 // while loading
 await p.goto(url + '?scale=0.1'); await wait(p, 'window.__frames>2'); await p.waitForTimeout(16000);
-await p.tap('#start'); await p.tap('#r-list .ev'); await p.evaluate(() => { window.__old = true; const x = document.querySelector('#view canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); document.querySelector('#how-go').click(); x.loseContext(); });
+await p.tap('#start'); await p.tap('#r-list .ev'); await p.evaluate(() => { window.__old = true; const x = document.querySelector('#view canvas').getContext('webgl2').getExtension('WEBGL_lose_context'); x.loseContext(); });
 t = Date.now(); await reborn(); console.log('  back after ms', Date.now() - t); await state('lost while loading');
 // while paused
 await p.waitForTimeout(16000); await race(); await wait(p, 'window.__race?.clock>0.5'); await p.tap('#pause'); await state('paused'); t = Date.now(); await lose(); await reborn(); console.log('  back after ms', Date.now() - t); await state('lost while paused');

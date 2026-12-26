@@ -46,7 +46,7 @@ export class Screens {
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
-    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-steer b': T.howSteer, '#how-pedal b': T.howPedal, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
+    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#lh-text h2': T.howTitle, '#lh-drive': touch ? T.howTouch : T.howKeys, '#lh-drift': T.howDrift, '#lh-steer b': T.howSteer, '#lh-pedal b': T.howPedal, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs(); addEventListener('se:result', () => this.reveal());
     $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
@@ -259,9 +259,9 @@ export class Screens {
     const info = `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
     const li = this.row(e, '★', info, done ? '✓' : lira(dailyPrize(nextStreak(this.save, day))), false, false); li.firstElementChild!.classList.add('today'); return li;
   }
-  /** The very first race is preceded by one short word on the controls. */
+  /** The first race shows the controls on its loading screen, where the buttons will be, instead of stopping for them. */
   async begin(e: RaceEvent, net?: Session): Promise<void> {
-    if (!settings.seen) { const d = $<HTMLDialogElement>('#d-how'); d.returnValue = ''; $('#how-map').hidden = !touch; $('#how-map').classList.toggle('swap', settings.swap); show(d); $('#how-go').onclick = () => d.close('go'); if (!(await new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'go'), { once: true })))) return; settings.seen = true; keep(); }
+    const first = !settings.seen; if (first) { settings.seen = true; keep(); } $('#loading').classList.toggle('how', first);
     this.go(eased(e, this.save.miss[e.id]), net);
   }
 

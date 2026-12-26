@@ -9,7 +9,7 @@ await p.addInitScript(() => { const A = window.AudioContext; window.__a = { made
 await p.goto(`http://localhost:${v.httpServer.address().port}/?scale=0.5`); await p.waitForFunction('window.__frames>1', null, { timeout: 40000 });
 const look = async when => { const s = await p.evaluate(() => ({ state: window.__ctx?.state ?? 'none', ...window.__a, music: window.__music ? !window.__music.paused : null })); console.log(when.padEnd(14), JSON.stringify(s)); return s; };
 let s = await look('before tap'); if (s.made) bad++;
-await p.tap('#m-career'); await p.locator('#how-go').tap(); await p.waitForFunction('window.__race?.clock>1.5 && window.__a.live>3 && window.__music && !window.__music.paused', null, { timeout: 60000 }); s = await look('racing'); if (s.state !== 'running' || !s.live || !s.music) bad++;
+await p.tap('#m-career'); await p.waitForFunction('window.__race?.clock>1.5 && window.__a.live>3 && window.__music && !window.__music.paused', null, { timeout: 60000 }); s = await look('racing'); if (s.state !== 'running' || !s.live || !s.music) bad++;
 // Sound off must also stop the work: context suspended, music file paused, nothing left playing.
 await p.tap('#mute'); await p.waitForTimeout(1500); s = await look('muted'); if (s.state !== 'suspended' || s.music) bad++;
 await p.tap('#mute'); await p.waitForTimeout(1500); s = await look('unmuted'); if (s.state !== 'running' || !s.live || !s.music) bad++;

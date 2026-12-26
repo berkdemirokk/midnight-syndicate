@@ -14,7 +14,7 @@ const audio = () => p.evaluate(() => { const a = window.__audio; return { out: a
 const say = async (...x) => console.log(...x);
 const hide = h => p.evaluate(h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, h);
 await p.goto(url + '?scale=0.15'); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
-await p.tap('#start'); await p.tap('#r-list .ev'); await p.tap('#how-go'); await wait(p, 'window.__race?.clock>3', null); await p.waitForTimeout(500);
+await p.tap('#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>3', null); await p.waitForTimeout(500);
 await say('audio in race', JSON.stringify(await audio()));
 // three fingers: steer, nitro, brake
 let L = await at('#left', 1), Rt = await at('#right', 1), N = await at('#nitro', 2), B = await at('#brake', 3);

@@ -8,14 +8,13 @@ const { c, p, errors } = await open(b); p.setDefaultTimeout(60000);
 const list = async x => x.tap(await x.isVisible('#m-races') ? '#m-races' : '#start'), shop = async x => { if (await x.isVisible('#m-garage')) await x.tap('#m-garage'); };
 const done = () => wait(p, () => document.body.dataset.mode === 'done', null, 400000), garage = () => wait(p, () => document.body.dataset.mode === 'garage', null, 400000);
 const prize = async () => Number((await p.textContent('#f-money')).replace(/\D/g, ''));
-const raceFirst = async () => { await list(p); await p.tap('#r-list .next'); if (await p.isVisible('#d-how')) await p.tap('#how-go'); await done(); };
+const raceFirst = async () => { await list(p); await p.tap('#r-list .next'); await done(); };
 
 const doing = x => part === x || part === 'edge';
 if (doing('pay')) {
   await go(p, url, fast);
-  // controls card: Escape cancels, shown again, then once only
-  await list(p); await p.tap('#r-list .ev:not(.today)'); ok(await p.isVisible('#d-how'), 'controls card on first race'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('how card still open after Escape:', await p.isVisible('#d-how')); if (!(await p.isVisible('#d-how'))) await p.tap('#r-list .ev:not(.today)');
-  await p.tap('#how-go'); await done();
+  // the first race shows the controls on its loading screen, and only the first
+  await list(p); await p.tap('#r-list .ev:not(.today)'); await wait(p, () => document.body.dataset.mode !== 'garage'); ok(await p.evaluate(() => document.querySelector('#loading').classList.contains('how')), 'controls on the first loading screen'); await done();
   let s = await save(p), pz = await prize(); ok(s.money === 6000 + pz && s.races === 1, `first pay-out ${pz}, money ${s.money}`);
   // double tap retry / next: one race each
   await p.evaluate(() => { const b = document.querySelector('#f-retry'); b.click(); b.click(); b.click(); }); await done(); let t = await save(p); ok(t.races === 2 && t.money === s.money + await prize(), `triple retry = one race (races ${t.races}, +${t.money - s.money})`);
@@ -63,7 +62,7 @@ if (part === 'career') {
   for (let n = 0; n < 90; n++) {
     let s = await save(p) ?? { money: 6000, races: 0, stars: {} };
     await list(p); const next = p.locator('#r-list .next'); if (!(await next.count())) { console.log('no next race'); break; }
-    const id = await next.getAttribute('data-id'); await next.tap(); if (await p.isVisible('#d-how')) await p.tap('#how-go'); await done();
+    const id = await next.getAttribute('data-id'); await next.tap(); await done();
     const t = await save(p), pz = await prize(); if (t.money !== s.money + pz || t.races !== s.races + 1) fail(`${id}: money ${s.money}+${pz} != ${t.money}`);
     const stars = Object.values(t.stars).reduce((x, y) => x + y, 0); console.log(n, id, 'place', t.place[id], 'stars', t.stars[id] ?? 0, 'total', stars, 'money', t.money, 'car', t.car);
     lost = t.stars[id] && t.stars[id] >= 1 && s.stars[id] === t.stars[id] ? lost + 1 : 0;

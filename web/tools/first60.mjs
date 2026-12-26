@@ -32,8 +32,7 @@ for (const size of sizes.length ? sizes : ['852x393']) for (const lang of langs.
   if (part === 'all' || part === 'open' || part === 'road') {
     await p.goto(`${url}?scale=${scale}`); await p.waitForTimeout(250); await look('boot', 0);
     await wait('window.__frames>2'); await look('menu', 1500);
-    await p.tap('#m-career'); if (await p.isVisible('#d-how')) { await look('how', 1500); await p.tap('#how-go'); }
-    await look('loading', 150);
+    await p.tap('#m-career'); await look('loading', 150);
     if (part !== 'open') {
       await wait('window.__race?.clock > -2.9'); await look('count3', 0);
       await wait('window.__race?.clock > -0.95'); await look('count1', 0);
@@ -46,9 +45,9 @@ for (const size of sizes.length ? sizes : ['852x393']) for (const lang of langs.
   if (part === 'all' || part === 'end') {
     // The end: the autopilot drives the same first race to just before the line, then the finish moment and the result
     await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.goto(`${url}?scale=${scale}&auto&menu&skip=600`); await wait('window.__frames>2'); await p.waitForTimeout(800);
-    await p.tap('#m-career'); if (await p.isVisible('#d-how')) await p.tap('#how-go'); await wait(() => document.body.dataset.mode === 'done'); const end = (await p.evaluate(() => JSON.parse(localStorage.getItem('se.save')).best.c1e1)) ?? 90;
+    await p.tap('#m-career'); await wait(() => document.body.dataset.mode === 'done'); const end = (await p.evaluate(() => JSON.parse(localStorage.getItem('se.save')).best.c1e1)) ?? 90;
     await p.evaluate(() => localStorage.clear()); await p.goto(`${url}?scale=${scale}&auto&menu&skip=${(end - 1.2).toFixed(2)}`); await wait('window.__frames>2'); await p.waitForTimeout(800);
-    await p.tap('#m-career'); if (await p.isVisible('#d-how')) await p.tap('#how-go');
+    await p.tap('#m-career');
     await wait('window.__race?.phase === "finish"'); await look('line', 0); await p.waitForTimeout(500); await look('moment', 0);
     await wait(() => document.body.dataset.mode === 'done'); await look('result', 100); await look('result_settled', 1600);
     await p.tap('#f-back'); await wait(() => document.body.dataset.mode === 'garage'); await look('menu_after', 1200);
