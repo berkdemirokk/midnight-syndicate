@@ -126,7 +126,9 @@ jobs:
           xcrun simctl launch "$id" "$BUNDLE_ID"
           sleep 60
           xcrun simctl io "$id" screenshot "$RUNNER_TEMP/simulator.png"
-          xcrun simctl spawn "$id" launchctl list | grep -q "$BUNDLE_ID" || { echo "::error::The app is not running"; exit 1; }
+          # The whole list first: grep -q leaves at the first match, and with pipefail the cut-off list would count as a failure
+          running=$(xcrun simctl spawn "$id" launchctl list)
+          grep -q "$BUNDLE_ID" <<<"$running" || { echo "$running" | tail -40; echo "::error::The app is not running"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
