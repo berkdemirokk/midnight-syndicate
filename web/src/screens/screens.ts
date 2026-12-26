@@ -2,7 +2,7 @@
 import './screens.css';
 import type { Sound } from '../audio';
 import { FLEET, READY, type CarId } from '../car/fleet';
-import { CHAPTERS, EVENTS, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, TR, touch } from '../ctx';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
@@ -222,8 +222,8 @@ export class Screens {
   private races(): void {
     const s = this.save, next = this.nextEvent();
     $('#r-power').innerHTML = `${T.yours} <b>${rating(spec(s))}</b>`;
-    const season = this.chapter < 4 ? 0 : 1;
-    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/60</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === (next.chapter < 4 ? 0 : 1) ? next.chapter : i * 4; this.races(); }; return b; }));
+    const season = Math.floor(this.chapter / 4);
+    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/60</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; return b; }));
     $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
     $('#r-list').replaceChildren(this.today(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
@@ -265,6 +265,7 @@ export class Screens {
     const s = this.save, open = EVENTS.filter(x => isOpen(s, x)), had = s.money, place = race.result, time = race.player.done, score = race.drift.score, today = !!e.car;
     // A quick or online race is for its own sake: nothing is paid and nothing is written
     $('#f-table').replaceChildren(); put('#f-retry', T.retry);
+    if (e.mode === 'free') return this.roamed(e, race);
     if (e.id === 'quick' || e.id === 'online') return this.friendly(e, race);
     if (ranked(e, true)) postTime(e.place, time);
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e;
@@ -272,7 +273,7 @@ export class Screens {
     this.commit();
     if (out.record) this.sound.ui('best', 2.4); for (let i = 0; i < out.newStars; i++) this.sound.ui('star', 3.2 + i * 0.35); // after the win or loss has sounded
     if (got.length) this.sound.ui('achievement', 4.4);
-    if (EVENTS[20] && !open.includes(EVENTS[20]) && isOpen(s, EVENTS[20])) this.sound.ui('unlock', 5.4); // the second season opens
+    if ([20, 40].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.sound.ui('unlock', 5.4); // a new season opens
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
     const news = [
@@ -291,6 +292,12 @@ export class Screens {
   /** A run alone has no places: its headline is the points or the time. */
   private soloTitle(e: RaceEvent, race: Race): string {
     return race.result > 3 ? T.missed : e.mode === 'drift' ? T.scored(num(race.drift.score)) : T.timed(clock(race.player.done));
+  }
+  /** Free driving: what the drive earned, paid on the spot. */
+  private roamed(e: RaceEvent, race: Race): void {
+    const d = Math.max(0, race.player.progress(race.track)), near = race.skills.tally.near, score = race.drift.score, want = freePay(score, near, d), got = settleFree(this.save, dayKey(), want); this.raced = e; this.commit();
+    put('#f-title', T.freeRide); $('#s-result').classList.toggle('won', got > 0); put('#f-event', say(PLACES[e.place].name)); put('#f-money', `+${lira(got)}`);
+    $('#f-stars').innerHTML = got < want ? `<span>${T.freeFull}</span>` : ''; $('#f-news').innerHTML = T.freeNews(num(d / 1000, 1), near, num(score)).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false;
   }
   private friendly(e: RaceEvent, race: Race): void {
     const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);

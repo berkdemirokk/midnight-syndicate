@@ -373,11 +373,13 @@ export class Race {
       this.fallen.push(c); c.out = this.fallen.length; if (c !== this.player) this.live = this.live.filter(o => o !== c); this.rank();
     }
   }
+  /** Free driving ends when the player says so. */
+  stop(): void { if (this.phase === 'race') this.end(); }
   private end(): void {
     const me = this.player; this.phase = 'finish'; this.endAt = this.clock; this.drift.finish();
     this.record.t = me.done;
     this.result = this.police ? chasePlace(this.police.peak) : this.mode === 'time' ? targetPlace(me.done, this.targets, false) : this.mode === 'drift' ? targetPlace(this.drift.score, this.targets, true) : this.mode === 'duel' && this.position() > 1 ? 4 : this.position();
-    if ((this.mode === 'time' || this.mode === 'drift') && !this.targets.length) this.result = 1;
+    if (((this.mode === 'time' || this.mode === 'drift') && !this.targets.length) || this.mode === 'free') this.result = 1;
   }
   /** A car that is out pulls to the kerb, and leaves the road once nobody can see it go. */
   private retire(c: CarSim, dt: number): void {

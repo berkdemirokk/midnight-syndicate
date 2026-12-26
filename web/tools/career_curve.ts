@@ -29,5 +29,5 @@ for (const [n, base] of EVENTS.entries()) {
   for (let i = 0; i < 4; i++) { const p = [...PARTS].sort((a, b) => s.cars[s.car]!.tune[a] - s.cars[s.car]!.tune[b])[0]; if (partPrice(s.car, s.cars[s.car]!.tune[p]) < s.money * 0.4) buyPart(s, p); }
 }
 const pc = (a: number[]): string => `${Math.round((100 * a.reduce((x, y) => x + y, 0)) / Math.max(1, a.length))}%`;
-for (let c = 0; c < 8; c++) { const r = rows.filter(x => x.chapter === c); console.log(`chapter ${c + 1}: win ${pc(r.map(x => x.win))} podium ${pc(r.map(x => x.podium))} stuck ${r.filter(x => x.tries > 8).length}`); }
+for (let c = 0; c < 12; c++) { const r = rows.filter(x => x.chapter === c); console.log(`chapter ${c + 1}: win ${pc(r.map(x => x.win))} podium ${pc(r.map(x => x.podium))} stuck ${r.filter(x => x.tries > 8).length}`); }
 console.log(`all: win ${pc(rows.map(x => x.win))} podium ${pc(rows.map(x => x.podium))}`);

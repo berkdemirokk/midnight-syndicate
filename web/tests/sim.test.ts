@@ -35,7 +35,7 @@ test('a quick player who spends the nitro can win', () => {
 
 test('every place: a closed loop of the right length, clear of itself, every bend drivable, and a rival gets round', () => {
   for (const id of Object.keys(PLACES) as PlaceId[]) {
-    const t = new Track(id); assert.ok(t.length > 1800 && t.length < 3000, `${id} length ${t.length}`);
+    const t = new Track(id); assert.ok(t.length > 1800 && t.length < 3200, `${id} length ${t.length}`);
     assert.ok(Math.hypot(t.x[0] - t.x[t.n - 1], t.z[0] - t.z[t.n - 1]) < t.step * 1.5, `${id} open`);
     assert.ok(1 / Math.max(...t.k.map(Math.abs)) > ROAD * 1.6, `${id} bend too tight`);
     // stretches more than 140 m apart along the lap keep room for two rows of houses between them

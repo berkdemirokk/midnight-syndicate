@@ -3,6 +3,7 @@ import { Vector3 } from 'three';
 import { $, TR, cam } from '../ctx';
 import { release } from '../input';
 import type { Sound } from '../audio';
+import { freePay } from '../career';
 import { ghostAt, ghostTime } from './modes';
 import { CHASE_TIME } from './police';
 import { Teacher, type Lesson } from './teach';
@@ -99,6 +100,7 @@ const modes = (race: Race, c: CarSim, sound: Sound): void => {
     const score = race.drift.score, next = [...race.targets].reverse().find(t => score < t), got = race.targets.filter(t => score >= t).length;
     goal = `${T.score} ${num(score)}${next ? `   ${'★'.repeat(got + 1)} ${num(next)}` : '   ★★★'}`;
   } else if (race.mode === 'knockout' && race.phase === 'race' && race.live.length > 1 && race.position() === race.live.length) goal = T.lastOne;
+  else if (race.mode === 'free') { const d = Math.max(0, c.progress(race.track)); goal = `₺${num(freePay(race.drift.score, race.skills.tally.near, d))}   ${(d / 1000).toFixed(1).replace('.', TR ? ',' : '.')} km`; }
   put('#goal', goal);
 };
 /** The chase: clock and meter in the middle, the light of whoever is on you at the edges, roadblocks and how it ended. */
@@ -153,7 +155,7 @@ const minimap = (race: Race, c: CarSim): void => {
 };
 export const hud = (race: Race, sound: Sound, dt: number): void => {
   const c = race.player, rev = c.rev, grid = race.phase === 'grid';
-  put('#kmh', String(Math.round(c.speed * 3.6))); put('#pos', String(race.position())); put('#lap', race.police ? '–' : `${Math.min(race.laps, Math.max(1, c.lap + 1))}/${race.laps}`); put('#time', fmt(c.done || race.clock)); put('#gear', grid ? 'N' : String(c.gear)); flag('#gear', 'shift', !grid && c.shift < 0.22);
+  put('#kmh', String(Math.round(c.speed * 3.6))); put('#pos', String(race.position())); put('#lap', race.police ? '–' : race.mode === 'free' ? String(Math.max(1, c.lap + 1)) : `${Math.min(race.laps, Math.max(1, c.lap + 1))}/${race.laps}`); put('#time', fmt(c.done || race.clock)); put('#gear', grid ? 'N' : String(c.gear)); flag('#gear', 'shift', !grid && c.shift < 0.22);
   // the dial and the bar move in steps too small to see, so the page is only touched when they do
   const turn = Math.round(rev * 200), fill = Math.round(c.nitro * 400);
   if (turn !== S.turn) { S.turn = turn; const dial = el<SVGCircleElement>('#rev'); dial.style.strokeDashoffset = String(ARC * (1 - turn / 200)); dial.style.stroke = turn > 180 ? '#ff4a3a' : '#fff'; }

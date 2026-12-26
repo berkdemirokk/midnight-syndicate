@@ -2,10 +2,11 @@
  *  npx tsx tools/targets.ts */
 import { writeFileSync } from 'node:fs';
 import { FLEET, READY } from '../src/car/fleet';
+import { PLACES, type PlaceId } from '../src/race/place';
 import { EVENTS, daily, measureTargets, type RaceEvent } from '../src/career';
 
 const table: [string, number[]][] = EVENTS.filter(e => e.mode === 'time' || e.mode === 'drift').map(e => [e.id, measureTargets(e)]);
-for (const mode of ['time', 'drift'] as const) for (const place of ['coast', 'beyoglu', 'nisantasi'] as const) for (const c of READY()) {
+for (const mode of ['time', 'drift'] as const) for (const place of Object.keys(PLACES) as PlaceId[]) for (const c of READY()) {
   const e: RaceEvent = { ...daily('2027-01-01'), mode, place, car: c.id, laps: 2 };
   table.push([`${mode}|${place}|${c.id}`, measureTargets(e)], [`${mode}|${place}|${c.id}|wet`, measureTargets({ ...e, rain: true })]);
 }

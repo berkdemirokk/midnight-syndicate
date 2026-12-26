@@ -165,8 +165,8 @@ const tramcar = (b: Bag, glow: Glow[]): void => {
   // Wheels under the skirt, with hubs, and the frame that carries them
   for (const x of [-2.7, 2.7]) { b.box(1.7, 0.16, 1.5, x, 0.42, 0, iron, 'lrfk'); for (const d of [-0.55, 0.55]) for (const z of [-1, 1]) { const u = b.part(x + d, 0.34, z * 0.72, 0, 0, (z * Math.PI) / 2); b.lathe([[0.34, 0], [0.34, 0.12], [0.26, 0.13], [0.09, 0.14], [0, 0.18]], 10, j => (j < 2 ? iron : { c: hex(0x6a6660), gloss: 0.9 })); u(); } }
 };
-/** The square: stone paving, a lantern monument of four arches round a flame-topped shaft, the tram at its edge, benches and tall lamps. */
-const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
+/** Stone paving and the two house fronts that close its ends. */
+const plaza = (b: Bag, half: number, set: number, r: () => number): void => {
   for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { const x0 = -half + (half * i) / 6, x1 = x0 + half / 6, z0 = (-set * j) / 5, z1 = z0 - set / 5; b.quad([x0, 0.13, z0], [x1, 0.13, z0], [x1, 0.13, z1], [x0, 0.13, z1], { c: mul(hex(0x8d8478), (i + j) % 2 ? 1 : 0.7), cell: CONCRETE, gloss: 0.04, soft: true }); }
   // A front closes each end of the square: shops below, rows of windows above. It stands just inside the lot, ahead of the neighbour's blank side wall
   // and across the gap behind it that showed the backs of other streets
@@ -175,6 +175,29 @@ const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
     for (const [y, h] of [[4.3, 0.5], [17.4, 0.45]]) wall(in1, -0.5, -set, y, y + h, { c: STONE, glow: 0.3 });
     for (let z = -1.4; z > -set + 2; z -= 2.7) { wall(in1, z, z - 2, 0.6, 3.5, { c: [1, 0.66, 0.34], cell: PANE[0], glow: 0.55 + r() * 0.5 });
       for (let f = 0; f < 4; f++) { const y = 5.5 + f * 3; wall(in1, z - 0.3, z - 1.7, y - 0.12, y + 2.12, { c: STONE, glow: 0.2 }); wall(x - e * 0.09, z - 0.42, z - 1.58, y, y + 2, r() < 0.4 ? { c: r() < 0.8 ? [1, 0.78, 0.52] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }); } } }
+};
+/** Galata's round tower: tapering stone drum with rows of small windows, an arched gallery, the viewing balcony and a tall lead cone. Floodlit from its foot. */
+const tower = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
+  plaza(b, half, set, r); const mz = -15.5, c = hex(0xcbb594), seg = 28, turn = (k: number, f: () => void): void => { const u = b.part(0, 0, mz, (k * Math.PI * 2) / 14); f(); u(); };
+  // The light falls off with height, as from lamps in the pavement
+  const wall = (h: number): number => 0.4 - 0.2 * Math.min(1, h / 46), drum = (R0: number, y0: number, R1: number, y1: number, n: number): void => { for (let i = 0; i < n; i++) { const f = i / n, g = (i + 1) / n, y = y0 + (y1 - y0) * f; b.lathe([[R0 + (R1 - R0) * f, y], [R0 + (R1 - R0) * g, y0 + (y1 - y0) * g]], seg, { c: mul(c, i % 3 === 1 ? 0.9 : i % 3 ? 1.04 : 0.97), glow: wall(y) }, 0, 0, mz); } };
+  b.lathe([[10.4, 0.14], [10.3, 0.5], [9.5, 0.52], [9.4, 0.9], [8.8, 0.92]], seg, { c, glow: 0.3 }, 0, 0, mz); drum(8.7, 0.9, 8.1, 35, 26);
+  const band = (R: number, y: number, h: number, out: number): void => b.lathe([[R, y], [R + out, y + h * 0.35], [R + out, y + h * 0.75], [R, y + h]], seg, { c: mul(c, 1.12), glow: wall(y) + 0.06 }, 0, 0, mz);
+  for (const [y, out] of [[13.4, 0.22], [24.2, 0.22], [34.6, 0.55]] as const) band(8.7 - (0.6 * y) / 35, y, 0.7, out);
+  for (const y of [7.5, 17.5, 28.5]) for (let k = 0; k < 14; k += 2) turn(k + (y > 17 && y < 18 ? 1 : 0), () => arch(b, 0, y, 8.72 - (0.6 * y) / 35, 0.42, 1.7, r() < 0.6 ? 0.8 : 0.08));
+  // Gallery of tall arches, then the balcony on its brackets
+  drum(7.9, 35.3, 7.8, 43, 6); for (let k = 0; k < 14; k++) turn(k, () => { arch(b, 0, 37, 7.9, 0.98, 3.4, 1.05); stone(b, 0.34, 6.6, 0.4, 1.77, 38.9, 7.7, c, 0.26); });
+  band(7.8, 42.6, 0.8, 1.5); b.lathe([[9.3, 43.4], [9.3, 43.5], [6.4, 43.52]], seg, { c: mul(c, 0.8), glow: 0.24 }, 0, 0, mz); b.lathe([[9.25, 44.5], [9.33, 44.56], [9.25, 44.62]], seg, { c: IRON, glow: 0.2 }, 0, 0, mz);
+  for (let k = 0; k < 14; k++) for (const o of [-1.4, 0, 1.4]) turn(k, () => b.box(0.06, 1.1, 0.06, o, 44, 9.15, { c: IRON, glow: 0.2 }, 'lrf'));
+  drum(6.3, 43.4, 6.2, 49.4, 4); for (let k = 0; k < 14; k++) turn(k, () => arch(b, 0, 45, 6.32, 0.62, 2.2, 1.25)); band(6.2, 49, 0.7, 0.7);
+  b.lathe([[7.1, 49.6], [4.9, 54.2], [2.5, 59.6], [0.35, 64.6], [0.2, 65]], seg, { c: hex(0x5c666c), cell: TILES, glow: 0.2 }, 0, 0, mz); b.lathe([[0.16, 65], [0.42, 65.6], [0.12, 66.3], [0, 68.2]], 7, { c: hex(0xc9a256), glow: 0.9 }, 0, 0, mz);
+  doors(b, 0, KERB + 0.8, mz + 8.8, 1.1, 2.9); glow.push({ p: b.point(0, 46, mz + 7), c: [1.5, 0.9, 0.45], size: 5 }); for (const x of [-8, 8]) glow.push({ p: b.point(x, 0.7, mz + 7.5), c: [2, 1.3, 0.6], size: 2 });
+  for (const x of [-21, 21]) { const u = b.part(x, 0, -12); tree(b, r, true, false); u(); b.box(2.2, 0.1, 0.5, x * 0.72, 0.6, -5, { c: hex(0x7a5232) }, 'lrtfk'); b.box(2.2, 0.45, 0.07, x * 0.72, 0.95, -5.26, { c: hex(0x7a5232) }, 'lrtfk'); for (const d of [-0.9, 0.9]) b.box(0.08, 0.5, 0.45, x * 0.72 + d, 0.36, -5, { c: IRON }, 'lrf'); }
+  for (let x = -half + 2; x < half; x += 3) b.lathe([[0.09, 0], [0.055, 0.7], [0.075, 0.82], [0, 0.93]], 5, { c: IRON, gloss: 0.5 }, x, KERB, 0.4);
+};
+/** The square: a lantern monument of four arches round a flame-topped shaft on the plaza, the tram at its edge, benches and tall lamps. */
+const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
+  plaza(b, half, set, r);
   const mz = -13, m: Look = { c: STONE, cell: CONCRETE }, lit: Look = { c: STONE, glow: 0.34 }, bronze: Look = { c: hex(0x9a7236), glow: 0.3, gloss: 1 };
   b.lathe([[7.4, 0.14], [7.4, 0.17], [5.4, 0.18]], 24, { c: hex(0x4a4038), gloss: 0.6, soft: true }, 0, 0, mz); b.lathe([[4.6, 0.14], [4.5, 0.42], [3.8, 0.44], [3.7, 0.72], [3, 0.74], [2.9, 1.02], [0, 1.02]], 8, m, 0, 0, mz);
   for (const e of [-1, 1]) for (const f of [-1, 1]) { b.box(0.85, 5.6, 0.85, e * 1.75, 3.8, mz + f * 1.75, lit, 'lrfk'); b.box(1.1, 0.4, 1.1, e * 1.75, 6.75, mz + f * 1.75, m, 'lrfktb'); }
@@ -192,12 +215,12 @@ const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
 };
 
 export const lots = (lay: Layout, glow: Glow[], spots: Spot[], shade: { x: number; z: number; turn: number; half: number; deep: number; high: number }[]): Bag[] => lay.place.lots.map((l, i) => {
-  const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), back = l.what === 'square' ? d : d + l.side * l.set;
+  const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), open = l.what === 'square' || l.what === 'tower', back = open ? d : d + l.side * l.set;
   b.at(s, back, 0, (-l.side * Math.PI) / 2);
-  if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r);
+  if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r);
   else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
   // Footprints for the sun: the building, or the monument in the middle of the square
-  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'consulate' ? [0, 14, 10, 12] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
+  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
   shade.push({ x: o.x, z: o.z, turn: Math.atan2(f.x - o.x, f.z - o.z), half, deep, high });
   return b;
 });

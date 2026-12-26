@@ -13,7 +13,7 @@ import { T, clock, lira } from './screens/text';
 
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
-const PLACE = Object.keys(PLACES) as PlaceId[], MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase'];
+const PLACE = Object.keys(PLACES) as PlaceId[], MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase', 'free'];
 /** How an event's weather reads. */
 export const weather = (e: RaceEvent): string => (e.rain ? T.rain : T[e.time]);
 /** One labelled row of choices. */
@@ -33,9 +33,9 @@ export class Menu {
     this.lobby = new Lobby(ui, garage, () => this.quick(), () => this.ranking.open());
     const click = (id: string, f: () => void): void => { $(id).onclick = f; };
     click('#m-career', () => void ui.begin(ui.nextEvent())); click('#m-daily', () => void ui.begin(daily(dayKey())));
-    click('#m-quick', () => this.quick()); click('#m-online', () => this.lobby.open()); click('#m-rank', () => this.ranking.open());
+    click('#m-quick', () => { if (this.pick.mode === 'free') this.pick.mode = 'circuit'; this.quick(); }); click('#m-free', () => { this.pick.mode = 'free'; this.quick(); }); click('#m-online', () => this.lobby.open()); click('#m-rank', () => this.ranking.open());
     click('#m-garage', () => ui.open('home')); click('#m-races', () => ui.open('races'));
-    const q = $<HTMLDialogElement>('#d-quick'); $('#d-quick h2').textContent = T.quick; $('#q-go').textContent = T.go; $('#q-close').textContent = T.close;
+    const q = $<HTMLDialogElement>('#d-quick'); $('#q-go').textContent = T.go; $('#q-close').textContent = T.close;
     click('#q-go', () => { q.close(); void ui.begin(this.quickEvent()); }); click('#q-close', () => q.close());
   }
   render(): void {
@@ -45,7 +45,7 @@ export class Menu {
     Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
     set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`); $('#m-career em').textContent = T.goRace; $('#m-career').style.setProperty('--art', `url("${new URL(`places/${next.place}.webp`, document.baseURI)}")`);
     set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(dailyPrize(nextStreak(s, day))));
-    set('#m-quick', T.quick); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank); set('#m-garage', T.garage); set('#m-races', T.races);
+    set('#m-quick', T.quick); set('#m-free', T.freeRide); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank); set('#m-garage', T.garage); set('#m-races', T.races);
     // Only what is known: the place last seen on a board, else the best time kept on this phone
     const rank = myRank(), times = EVENTS.filter(e => ranked(e, true) && s.best[e.id]).map(e => s.best[e.id]);
     $('#m-online em').textContent = rank ? T.yourRank(rank.rank, say(PLACES[rank.place].name)) : times.length ? T.yourBest(clock(Math.min(...times))) : T.noTimeYet;
@@ -54,16 +54,17 @@ export class Menu {
   }
   private quick(): void {
     const p = this.pick, paint = (): void => {
+      $('#d-quick h2').textContent = p.mode === 'free' ? T.freeRide : T.quick;
       $('#q-rows').replaceChildren(...[
         row(T.place_, PLACE, p.place, v => say(PLACES[v].name), v => { p.place = v; paint(); }), row(T.weather, SKIES, p.sky, v => T.skies[v], v => { p.sky = v; paint(); }),
         row(T.modeL, MODE, p.mode, v => T.mode[v], v => { p.mode = v; if (v === 'knockout') p.laps = 3; paint(); }),
-        p.mode === 'chase' ? '' : row(T.lapsL, p.mode === 'knockout' ? [3] : [1, 2, 3, 5], p.laps, String, v => { p.laps = v; paint(); })]); // a chase is run against the clock, not laps
+        p.mode === 'chase' || p.mode === 'free' ? '' : row(T.lapsL, p.mode === 'knockout' ? [3] : [1, 2, 3, 5], p.laps, String, v => { p.laps = v; paint(); })]); // a chase is run against the clock, not laps
     };
     paint(); show($<HTMLDialogElement>('#d-quick'));
   }
   /** Rivals as strong as the car in hand, whatever it is. */
   private quickEvent(): RaceEvent {
-    const { place, sky, mode, laps } = this.pick, w = onlineEvent(place, sky), e: RaceEvent = { mode, traffic: mode === 'chase', police: mode === 'chase' ? 2 : undefined, id: 'quick', chapter: 0, name: { tr: 'Hızlı Yarış', en: 'Quick Race' }, laps: mode === 'chase' ? LAPS_BY_MODE.chase : laps, place, time: w.time, rain: w.rain, skills: [0.925, 0.9, 0.875], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 };
+    const { place, sky, mode, laps } = this.pick, w = onlineEvent(place, sky), e: RaceEvent = { mode, traffic: mode === 'chase' || mode === 'free', police: mode === 'chase' ? 2 : undefined, id: 'quick', chapter: 0, name: { tr: 'Hızlı Yarış', en: 'Quick Race' }, laps: mode === 'chase' || mode === 'free' ? LAPS_BY_MODE[mode] : laps, place, time: w.time, rain: w.rain, skills: [0.925, 0.9, 0.875], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 };
     e.power = rating(spec(this.ui.save)) / rating(rivalSpec('kagero', e)); return e;
   }
 }
