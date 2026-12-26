@@ -195,6 +195,41 @@ const tower = (b: Bag, half: number, set: number, glow: Glow[], r: () => number)
   for (const x of [-21, 21]) { const u = b.part(x, 0, -12); tree(b, r, true, false); u(); b.box(2.2, 0.1, 0.5, x * 0.72, 0.6, -5, { c: hex(0x7a5232) }, 'lrtfk'); b.box(2.2, 0.45, 0.07, x * 0.72, 0.95, -5.26, { c: hex(0x7a5232) }, 'lrtfk'); for (const d of [-0.9, 0.9]) b.box(0.08, 0.5, 0.45, x * 0.72 + d, 0.36, -5, { c: IRON }, 'lrf'); }
   for (let x = -half + 2; x < half; x += 3) b.lathe([[0.09, 0], [0.055, 0.7], [0.075, 0.82], [0, 0.93]], 5, { c: IRON, gloss: 0.5 }, x, KERB, 0.4);
 };
+/** The quarter's mosque on its square: a stone prayer hall under one lead dome on an eight-sided drum, a porch of three arches with small domes,
+ *  one slender minaret with its balcony ringed in lights, a fountain with a pointed roof, a plane tree, railings along the pavement. Floodlit from below. */
+const mosque = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
+  plaza(b, half, set, r); const mz = -17.5, W = 6.6, c = hex(0xd2c4a6), lead: Look = { c: hex(0x76808a), glow: 0.24, gloss: 0.6 }, gold: Look = { c: hex(0xd8b050), glow: 1.1, gloss: 1 }, Hh = 10.4;
+  const side = (x: number, z: number, ry: number, f: () => void): void => { const u = b.part(x, 0, z, ry); f(); u(); };
+  // Prayer hall: four walls of coursed stone, two rows of round-headed windows on each, a cornice
+  side(0, mz + W, 0, () => face(b, -W, W, 0, Hh, 0, c, 0.3)); for (const e of [-1, 1]) side(e * W, mz, (e * Math.PI) / 2, () => { face(b, -W, W, 0, Hh, 0, c, 0.26); for (const x of [-3.6, 0, 3.6]) { arch(b, x, 1.6, 0.02, 0.55, 2.6, r() < 0.7 ? 0.85 : 0.2); arch(b, x, 6.2, 0.02, 0.45, 2.2, 0.75); } });
+  b.box(W * 2, Hh, 0.2, 0, Hh / 2, mz - W, { c: mul(c, 0.7), glow: 0.08 }, 'k');
+  for (const x of [-3.6, 3.6]) arch(b, x, 6.2, mz + W + 0.02, 0.45, 2.2, 0.8); arch(b, 0, 6.6, mz + W + 0.02, 0.65, 2.8, 0.9);
+  b.box(W * 2 + 0.6, 0.4, W * 2 + 0.6, 0, Hh + 0.2, mz, { c: mul(c, 1.1), glow: 0.22 }, 'lrtfkb'); for (const e of [-1, 1]) for (const f of [-1, 1]) b.lathe([[0.7, 0], [0.55, 0.9], [0, 1.9]], 8, lead, e * (W - 0.5), Hh + 0.4, mz + f * (W - 0.5));
+  // Drum with its small windows, then the dome and the crescent
+  const turn = (k: number, f: () => void): void => { const u = b.part(0, 0, mz, (k * Math.PI * 2) / 8 + Math.PI / 8); f(); u(); };
+  b.lathe([[5.7, Hh + 0.4], [5.7, Hh + 2.2], [5.95, Hh + 2.35], [5.95, Hh + 2.6]], 8, { c, glow: 0.24 }, 0, 0, mz); for (let k = 0; k < 8; k++) turn(k, () => arch(b, 0, Hh + 0.75, 5.32, 0.32, 1.25, 0.9));
+  b.lathe([[5.85, 0], [5.65, 1.5], [5.05, 2.95], [4.1, 4.15], [2.9, 5.05], [1.5, 5.65], [0.2, 5.84], [0, 5.85]].map(([q, y]) => [q, Hh + 2.6 + y] as [number, number]), 20, lead, 0, 0, mz);
+  b.lathe([[0.16, 0], [0.32, 0.25], [0.12, 0.6], [0.28, 0.9], [0.06, 1.4], [0, 1.9]], 8, gold, 0, Hh + 8.4, mz); b.tube(arc(0, Hh + 10.75, mz, 0.42, 0.6, Math.PI * 2 - 0.6, 7).map(([x, y, z]): RGB => [x + 0.1, y, z]), 0.07, 3, gold);
+  // Porch: three arches on four columns under a flat roof with three small domes
+  const pz = mz + W + 2.2, ph = 5.4; b.box(W * 2 + 0.4, 0.5, 4.6, 0, ph + 0.25, pz, { c: mul(c, 1.05), glow: 0.26 }, 'lrtfb'); b.box(W * 2 + 0.6, 0.3, 4.8, 0, KERB + 0.15, pz, { c: mul(c, 0.8), cell: CONCRETE, glow: 0.2 }, 'lrtf');
+  for (const x of [-W, -W / 3, W / 3, W]) { b.lathe([[0.36, 0.3], [0.28, 0.5], [0.25, ph - 1], [0.36, ph - 0.7], [0.36, ph]], 8, { c: mul(c, 1.15), glow: 0.32 }, x, 0, pz + 1.9); }
+  for (let i = 0; i < 3; i++) { const x = -W + (W * 2 * (i + 0.5)) / 3, a = (W * 2) / 6 - 0.36; b.tube(arc(x, ph - 1.75, pz + 2.05, a, 0, Math.PI, 8), 0.2, 4, { c: mul(c, 1.1), glow: 0.3 }); b.lathe([[1.5, 0], [1.4, 0.55], [1, 1.1], [0.4, 1.4], [0, 1.45]], 10, lead, x, ph + 0.5, pz); b.lathe([[0.06, 0], [0.04, 0.5], [0, 0.7]], 4, gold, x, ph + 1.95, pz); }
+  doors(b, 0, KERB + 0.3, mz + W + 0.05, 1.05, 3.1); b.quad([-W, KERB + 0.3, mz + W + 0.03], [W, KERB + 0.3, mz + W + 0.03], [W, ph, mz + W + 0.03], [-W, ph, mz + W + 0.03], { c: hex(0xffd29a), glow: 0.32 });
+  // The minaret: square foot, twelve-sided shaft, the balcony on corbels with a railing and a ring of lights, the lead cone and its finial
+  const mx = W + 1.9, mzz = mz + W - 1, sh: Look = { c: mul(c, 1.05), glow: 0.3 }; b.box(2.5, 4.4, 2.5, mx, 2.2, mzz, { c, cell: CONCRETE, glow: 0.3 }, 'lrtfk');
+  b.lathe([[1.25, 4.4], [1.05, 5.4], [1.0, 23.5], [1.18, 23.9], [1.6, 24.6], [1.75, 24.75]], 12, j => ({ ...sh, glow: 0.34 - j * 0.03 }), mx, 0, mzz); b.lathe([[1.75, 24.75], [0.8, 24.8]], 12, sh, mx, 0, mzz);
+  b.lathe([[1.72, 24.8], [1.72, 25.75], [1.6, 25.8]], 12, { c: mul(c, 1.2), glow: 0.35 }, mx, 0, mzz); b.lathe([[0.85, 24.8], [0.82, 29.2], [1.0, 29.4], [1.05, 29.55]], 12, sh, mx, 0, mzz);
+  b.lathe([[1.08, 29.5], [0.6, 32.2], [0.16, 34.8], [0.02, 35.2]], 12, lead, mx, 0, mzz); b.lathe([[0.07, 35.1], [0.14, 35.4], [0.05, 35.8], [0, 36.5]], 6, gold, mx, 0, mzz);
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; glow.push({ p: b.point(mx + Math.cos(a) * 1.85, 25.95, mzz + Math.sin(a) * 1.85), c: [2, 1.6, 1.05], size: 0.7 }); }
+  glow.push({ p: b.point(mx, 36.2, mzz), c: [2.2, 1.7, 0.8], size: 1.4 }, { p: b.point(0, Hh + 10.4, mz), c: [2.2, 1.7, 0.8], size: 1.6 }); for (const x of [-W - 1, W + 1]) glow.push({ p: b.point(x, 0.6, mz + W + 4.6), c: [2, 1.3, 0.6], size: 2 });
+  // Fountain with a pointed roof on eight posts, a plane tree, benches, two lamps, railings along the pavement
+  const fx = -W - 9, fz = mz + 7; b.lathe([[1.7, 0.1], [1.7, 0.85], [1.5, 0.9], [1.3, 0.9], [1.3, 0.75]], 8, { c, glow: 0.3 }, fx, 0, fz); b.lathe([[0.5, 0.75], [0.45, 1.6], [0.6, 1.7], [0, 1.9]], 8, { c: mul(c, 1.1), glow: 0.35 }, fx, 0, fz);
+  for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2 + Math.PI / 8; b.box(0.16, 2.6, 0.16, fx + Math.cos(a) * 2.1, KERB + 1.3, fz + Math.sin(a) * 2.1, { c: hex(0x6a5038), glow: 0.25 }, 'lrfk'); }
+  b.lathe([[2.6, 2.75], [2.6, 2.95], [1.6, 3.6], [0.2, 4.6], [0, 4.7]], 8, lead, fx, 0, fz); b.lathe([[0.05, 4.6], [0, 5.1]], 4, gold, fx, 0, fz);
+  { const u = b.part(-W - 16, 0, mz - 4); tree(b, r, true, false); u(); } for (const x of [W + 8, W + 12]) { b.box(2.2, 0.1, 0.5, x, 0.6, mz + 9, { c: hex(0x7a5232) }, 'lrtfk'); b.box(2.2, 0.45, 0.07, x, 0.95, mz + 8.74, { c: hex(0x7a5232) }, 'lrtfk'); for (const d of [-0.9, 0.9]) b.box(0.08, 0.5, 0.45, x + d, 0.36, mz + 9, { c: IRON }, 'lrf'); }
+  for (const x of [-W - 3, W + 5.5]) { const z = mz + W + 6; b.lathe([[0.18, 0], [0.08, 0.6], [0.06, 3.8]], 6, { c: IRON, gloss: 0.5 }, x, 0.14, z); b.lathe([[0, -0.25], [0.24, 0], [0, 0.26]], 6, { c: [1, 0.74, 0.44], glow: 4 }, x, 4.15, z); glow.push({ p: b.point(x, 4.15, z), c: [1.8, 1.1, 0.5], size: 2.4 }); }
+  fence(b, half - 4.5, -0.6, 2.6);
+};
 /** The square: a lantern monument of four arches round a flame-topped shaft on the plaza, the tram at its edge, benches and tall lamps. */
 const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
   plaza(b, half, set, r);
@@ -215,12 +250,12 @@ const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
 };
 
 export const lots = (lay: Layout, glow: Glow[], spots: Spot[], shade: { x: number; z: number; turn: number; half: number; deep: number; high: number }[]): Bag[] => lay.place.lots.map((l, i) => {
-  const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), open = l.what === 'square' || l.what === 'tower', back = open ? d : d + l.side * l.set;
+  const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), open = l.what === 'square' || l.what === 'tower' || l.what === 'mosque', back = open ? d : d + l.side * l.set;
   b.at(s, back, 0, (-l.side * Math.PI) / 2);
-  if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r);
+  if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r); else if (l.what === 'mosque') { mosque(b, l.len / 2, l.set, glow, r); for (const x of [-2.4, 2.8]) spots.push({ s: s + l.side * -x, d: d + l.side * 6.5, rot: (l.side * Math.PI) / 2 + x * 0.3, pose: 'stand', seed: r(), y: 0.02 }); }
   else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
   // Footprints for the sun: the building, or the monument in the middle of the square
-  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
+  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : l.what === 'mosque' ? [-17.5, 7, 14, 18] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
   shade.push({ x: o.x, z: o.z, turn: Math.atan2(f.x - o.x, f.z - o.z), half, deep, high });
   return b;
 });

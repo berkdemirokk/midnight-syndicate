@@ -1,7 +1,7 @@
 /** Where and when a race is run. Data only (no rendering), so the simulation and the career read it too. */
 export type Time = 'night' | 'sunset' | 'day';
 /** A stretch of one side where a landmark stands instead of the terrace: from s for len metres, set back that far behind the pavement. */
-export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower'; s: number; len: number; side: 1 | -1; set: number; }
+export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque'; s: number; len: number; side: 1 | -1; set: number; }
 export interface Place {
   name: { tr: string; en: string };
   /** Centre line of the closed loop, metres. Forward at heading 0 is -Z; start line at the first point; 1800 to 3200 m round. */
@@ -11,17 +11,34 @@ export interface Place {
   /** Pavement width, metres. */
   walk: number;
   /** floors(s, x): floors of the house standing at s, x in [0, 1). kinds: which photographic fronts. tall: storey height.
-   *  block: share of rounded apartment blocks. arcade: every n-th front opens into a passage. */
-  houses: { kinds: number[]; floors: (s: number, x: number) => number; tall: number; block: number; arcade: number };
-  /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). */
-  street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean };
+   *  block: share of rounded apartment blocks. arcade: every n-th front opens into a passage. plain: the blocks are later, square-cornered
+   *  concrete flats in paint, with balconies, a grocer or a door below and a tiled roof, not the early-modern kind over smart shops. */
+  houses: { kinds: number[]; floors: (s: number, x: number) => number; tall: number; block: number; arcade: number; plain?: boolean };
+  /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
+   *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). */
+  street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean; wires?: number };
   lots: Lot[];
   /** Nostalgic tram: rails and overhead wire from the start line to here. */
   tram?: number;
   /** The one restaurant with the owner's sign: the first front on the right past this distance. */
   shato?: number;
 }
-export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat', Place> = {
+/** A lap through a grid of blocks: corners of the street plan, each rounded to radius r (or its own third number), sampled every few metres. */
+const blocks = (corners: ([number, number] | [number, number, number])[], r0: number, step = 8): [number, number][] => {
+  const m = corners.length, path: [number, number][] = [];
+  for (let i = 0; i < m; i++) {
+    const [a, b, c] = [corners[(i + m - 1) % m], corners[i], corners[(i + 1) % m]], ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1], lu = Math.hypot(ux, uz);
+    const r = b[2] ?? r0, turn = Math.atan2(ux * vz - uz * vx, ux * vx + uz * vz), t = r * Math.tan(Math.abs(turn) / 2);
+    if (Math.abs(turn) < 0.004) { path.push([b[0], b[1]]); continue; }
+    const p0: [number, number] = [b[0] - (ux / lu) * t, b[1] - (uz / lu) * t], side = Math.sign(turn), nx = (-uz / lu) * side, nz = (ux / lu) * side, o = [p0[0] + nx * r, p0[1] + nz * r], a0 = Math.atan2(p0[1] - o[1], p0[0] - o[0]), n = Math.max(2, Math.ceil((Math.abs(turn) * r) / 4));
+    for (let k = 0; k <= n; k++) { const q = a0 + (turn * k) / n; path.push([o[0] + Math.cos(q) * r, o[1] + Math.sin(q) * r]); }
+  }
+  // the same spacing all round, so the spline through them neither bulges on the straights nor flattens the corners
+  const out: [number, number][] = [], L = path.map((p, i) => Math.hypot(path[(i + 1) % path.length][0] - p[0], path[(i + 1) % path.length][1] - p[1])), total = L.reduce((x, y) => x + y, 0), n = Math.round(total / step);
+  for (let k = 0, i = 0, acc = 0; k < n; k++) { const s = (k * total) / n; while (acc + L[i] < s) acc += L[i++]; const f = (s - acc) / L[i], p = path[i], q = path[(i + 1) % path.length]; out.push([Math.round((p[0] + (q[0] - p[0]) * f) * 100) / 100, Math.round((p[1] + (q[1] - p[1]) * f) * 100) / 100]); }
+  return out;
+};
+export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim', Place> = {
   /** Coast road (sea on the left), inland turn, shop street back. */
   coast: { name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
     sea: 760, walk: 5.5, lots: [],
@@ -48,5 +65,12 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     sea: 0, walk: 8, lots: [],
     houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.8 ? 4 : 5), tall: 0.98, block: 0.85, arcade: 0 },
     street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 1.3, garland: 0, smart: true } },
+  /** Yıldırım Mahallesi: one long avenue past the mosque square, then right angle after right angle round the blocks of flats, cars on both kerbs, wires overhead.
+   *  The corners are rounded wide (55 m): with tighter ones a car left alone, bounced round by the barriers, ran as fast as a careful driver. */
+  yildirim: { name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },
+    pts: blocks([[0, 280], [7, 130, 500], [-5, -30, 500], [4, -180, 500], [0, -300], [130, -300], [130, -185], [260, -185], [260, -300], [385, -300], [385, -40], [270, -40], [270, 100], [140, 100], [140, 215], [270, 215], [270, 340], [0, 340]], 55),
+    sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
+    houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.3 ? 4 : x < 0.75 ? 5 : 6), tall: 0.96, block: 0.86, arcade: 0, plain: true },
+    street: { parked: 0.6, trees: 0.08, cafe: 0.12, scooter: 0.42, people: 1, garland: 0, wires: 22 } },
 };
 export type PlaceId = keyof typeof PLACES;

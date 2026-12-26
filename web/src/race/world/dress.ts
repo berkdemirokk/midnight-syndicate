@@ -24,6 +24,12 @@ const lamp = (b: Bag, full: boolean): void => {
   for (const s of [-1, 1]) { b.tube([[0, y + 3.35, 0], [s * 0.3, y + 3.28, 0], [s * 0.58, y + 3.42, 0], [s * 0.76, y + 3.7, 0], [s * 0.82, y + 3.95, 0]], 0.028, 5, k); b.tube([[0, y + 3.75, 0], [s * 0.2, y + 3.72, 0], [s * 0.36, y + 3.56, 0], [s * 0.3, y + 3.42, 0]], 0.016, 4, k); b.lathe([[0.05, 3.93], [0.12, 3.97], [0.18, 4.12], [0.16, 4.25], [0.07, 4.34], [0, 4.36]], 8, { ...g, glow: 3.4 }, s * 0.82, y); }
 };
 
+/** The plain street light of a residential quarter: a grey steel pole, one arm out over the road, a flat sodium head lit from below. sd: the side it stands on. */
+const streetLight = (b: Bag, full: boolean, sd: number): void => {
+  const k: Look = { c: hex(0x5e6266), gloss: full ? 0.4 : 0 }, y = KERB, o = -sd; // +x is the right of the road, so the arm reaches to -sd
+  b.lathe([[0.13, 0], [0.1, 0.5], [0.06, 6.1], [0, 6.15]], full ? 6 : 3, k, 0, y); b.tube([[0, y + 5.85, 0], [o * 0.45, y + 6.22, 0], [o * 1.15, y + 6.3, 0]], 0.045, full ? 4 : 3, k);
+  b.box(0.78, 0.15, 0.34, o * 1.42, y + 6.26, 0, k, full ? 'lrtfk' : 'tf'); b.box(0.62, 0.04, 0.26, o * 1.42, y + 6.17, 0, { c: WARM, glow: 5 }, 'b');
+};
 /** Plane tree: leaning trunk with flaking bark, forked limbs, an uneven crown of leaf sprays that grow from the limbs; lamps shine through the sprays. */
 export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void => {
   const y = KERB, h = 3 + r() * 0.8, lean = (r() - 0.5) * 0.5, lz = (r() - 0.5) * 0.4, bark: Look = { c: [1, 1, 1], cell: BARK }, tips: { p: RGB; s: number }[] = []; if (pit && full) { b.box(1.3, 0.03, 1.3, 0, y + 0.02, 0, { c: hex(0x4a3f32) }, 't'); litter(b, r, 0.2, y + 0.045, 0.1); }
@@ -77,12 +83,34 @@ const garland = (b: Bag, far: Bag, lay: Layout, s: number, glow: Glow[], star: b
   if (star) for (const [q, look] of [[b, 3], [far, 3]] as const) { q.at(s, 0); const m = pt(0)[1] - 0.95; q.quad([-1.15, m - 1.15, 0], [1.15, m - 1.15, 0], [1.15, m + 1.15, 0], [-1.15, m + 1.15, 0], { c: [1, 0.86, 0.6], cell: STAR, glow: look * 0.45 }); }
 };
 
+/** Overhead wires of a residential quarter: a cable slung across from wall to wall every few houses, two lines along the fronts on each side,
+ *  and now and then a concrete pole on the pavement with its cross-arm, from which a drop runs to the nearest wall. */
+const wires = (lay: Layout, pick: (s: number) => Pair, every: number): void => {
+  const t = lay.t, L = t.length, w = H + lay.walk - 0.12, cable: Look = { c: BLACK }, P = (q: number, d: number, y: number): RGB => { const v = t.at(q, d); return [v.x, y, v.z]; };
+  /** A sagging line from a to b, n pieces, as a thin ribbon facing the road; th: thickness. */
+  const line = (b: Bag, a: RGB, c: RGB, sag: number, n: number, th: number): void => { for (let i = 0; i < n; i++) { const f = i / n, g = (i + 1) / n, p = (u: number): RGB => [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u - sag * 4 * u * (1 - u), a[2] + (c[2] - a[2]) * u], A = p(f), B = p(g); b.quad([A[0], A[1] - th, A[2]], [B[0], B[1] - th, B[2]], [B[0], B[1] + th, B[2]], [A[0], A[1] + th, A[2]], cable); } };
+  for (let s = 14, k = 0; s < L - every; s += every, k++) {
+    const e = s + every, lotL = !!lay.lot(s, -1) || !!lay.lot(e, -1), lotR = !!lay.lot(s, 1) || !!lay.lot(e, 1), y = 6.9 + ((k * 0.37) % 1) * 0.8;
+    for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) {
+      b.origin(s, 0); if (!lotL && !lotR) line(b, P(s, -w, y), P(s + (k % 3 === 0 ? 6 : 0), w, y + 0.3), 0.8, full ? 10 : 4, full ? 0.024 : 0.04);
+      for (const sd of [-1, 1]) { if (sd < 0 ? lotL : lotR) continue; for (const [h, sag] of full ? [[6.3, 0.35], [7.05, 0.5]] : [[6.6, 0.4]]) { const n = full ? 6 : 3; for (let i = 0; i < n; i++) line(b, P(s + (every * i) / n, sd * w, h), P(s + (every * (i + 1)) / n, sd * w, h), sag / n, 1, full ? 0.02 : 0.035); } }
+    }
+    // A pole every third span, on alternate sides, with a drop to the wall
+    if (k % 3 !== 1) continue; const sd = k % 2 ? 1 : -1; if (sd < 0 ? lotL : lotR) continue; const q = s + every / 2;
+    for (const [b, full] of [[pick(q).near, true], [pick(q).far, false]] as const) { b.at(q, sd * (H + lay.walk - 0.5)); const con: Look = { c: hex(0x9a9890), gloss: 0.1 };
+      b.lathe([[0.16, 0], [0.13, 4], [0.09, 8.6], [0, 8.65]], full ? 6 : 3, con, 0, KERB); b.box(1.6, 0.12, 0.12, 0, KERB + 8, 0, con, full ? 'lrtfkb' : 'f');
+      if (full) { for (const x of [-0.65, 0, 0.65]) b.lathe([[0.05, 0], [0.07, 0.12], [0.03, 0.2], [0, 0.22]], 5, { c: hex(0x5a6a5a) }, x, KERB + 8.06, 0); b.box(0.5, 0.7, 0.3, 0, KERB + 6.6, 0.2, { c: hex(0x6a6c66) }, 'lrtf'); line(b, [0, KERB + 7.9, 0], [0, 6.6, -0.42], 0.15, 3, 0.012); b.origin(q, 0); line(b, P(q, sd * (H + lay.walk - 0.5), KERB + 8.05), P(q + every / 2, sd * w, 7.05), 0.4, 5, 0.014); }
+    }
+  }
+};
+
 export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
   const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, SEA_TO = lay.sea, WALK = lay.walk, both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
   const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void, size = 1): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot, size); f(b, q, full); }); };
   /** On the widest pavements the planes are grown trees: their crowns reach over the parked cars and out above the road. */
   const grown = st.trees >= 1 && WALK >= 8 ? 1.5 : 1;
-  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; both(s % L, (b, full) => { b.at(s, sd * LAMP_D); lamp(b, full); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of [-0.82, 0.82]) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
+  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (st.wires) { both(s % L, (b, full) => { b.at(s, sd * LAMP_D); streetLight(b, full, sd); }); const p = t.at(s, sd * (LAMP_D - 1.42)); glow.push({ p: new THREE.Vector3(p.x, KERB + 6.08, p.z), c: [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
+    both(s % L, (b, full) => { b.at(s, sd * LAMP_D); lamp(b, full); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of [-0.82, 0.82]) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
@@ -90,7 +118,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
       if (st.trees >= 1) for (const o of grown > 1 ? (n < 3 ? [2.6, 21.5] : [2.6]) : n < 3 ? [21.5] : [2.6]) twin(S(o), sd * (H + 1.3), 0, (b, q, f) => tree(b, q, f, true), grown); } // a plane tree between the parked cars
     else if (straight && st.trees) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); if (r() < st.trees) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); }
     else if (!out || lay.bend(S(13), 10) < BEND) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); bollard(b, f); }); }
-    if (!straight && r() < 0.6 && st.trees) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
+    if (!straight && r() < (st.trees < 0.1 ? st.trees * 2 : 0.6) && st.trees) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
     if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, (sd * Math.PI) / 2); bin(pick(s).near); }
     // People: more by the shops, a few along the water
     const n = Math.round((house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3)) * st.people); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
@@ -116,6 +144,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   for (const [s, sd] of [[52, -1], [205, -1], [398, -1], [612, -1], [905, 1], [1305, -1], [1590, 1], [1925, 1]].filter(([s, sd]) => !lay.lot(s, sd))) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, sd * (H + 2.9), 0, sd < 0 ? Math.PI / 2 : -Math.PI / 2); const st = cart(b, full); if (full) { wisps.push({ p: b.point(...st), kind: 'steam' }); glow.push({ p: b.point(0, KERB + 1.95, 0), c: [1.6, 1, 0.5], size: 1.3 }); spots.push({ s: s + 0.2, d: sd * (H + 3.75), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }, { s: s + 0.5, d: sd * (H + 1.95), rot: (-sd * Math.PI) / 2, pose: 'stand', seed: 0.77 - s * 0.0002 }); cat(b, r, 1.1, KERB, 0.5, 2); } }
   for (let s = 0; s < L - 3; s += 4) { const c = lay.curve(s + 2); if (Math.abs(c) < BEND) continue; both(s, (b, f) => barrier(b, lay, s, Math.min(4, L - s), c > 0 ? -1 : 1, f)); }
   if (st.garland) for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  if (st.wires) wires(lay, pick, st.wires);
   // Tram: grooved rails let into the carriageway and the wire above them, with its span wires from wall to wall
   const tram = lay.place.tram ?? 0; if (tram) for (let s = -60; s < tram; s += 6) { const q = (s + L) % L, P = (m: number, d: number, y: number): RGB => { const v = t.at(q + m, d); return [v.x, y, v.z]; }; for (const b of [pick(q).near, pick(q).far]) { b.origin(q, 0);
     for (const d of [-0.72, 0.72]) b.quad(P(0, d - 0.06, 0.012), P(0, d + 0.06, 0.012), P(6.02, d + 0.06, 0.012), P(6.02, d - 0.06, 0.012), { c: hex(0xa8a49c), glow: 0.3, gloss: 1 });

@@ -57,7 +57,7 @@ def sections(meta):
         out.setdefault(name, []).append((t, e))
     return out
 
-ENGINES = {'v6': 3, 'v8': 4, 'v12': 6, 'f6': 3, 'v8f': 4, 'v12r': 6, 'i6t': 3, 'v8b': 4, 'i5t': 2.5}  # firing order
+ENGINES = {'v6': 3, 'v8': 4, 'v12': 6, 'f6': 3, 'v8f': 4, 'v12r': 6, 'i6t': 3, 'v8b': 4, 'i5t': 2.5, 'v12g': 6}  # firing order
 
 def layers(folder):
     """Loudness of every group, soloed, and engine orders against the logged rpm."""

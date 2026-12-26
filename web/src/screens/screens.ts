@@ -226,7 +226,7 @@ export class Screens {
     const s = this.save, next = this.nextEvent();
     $('#r-power').innerHTML = `${T.yours} <b>${rating(spec(s))}</b>`;
     const season = Math.floor(this.chapter / 4);
-    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/60</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; return b; }));
+    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/${3 * EVENTS.filter(e => seasonOf(e) === i).length}</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; return b; }));
     $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
     $('#r-list').replaceChildren(this.today(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
@@ -276,7 +276,7 @@ export class Screens {
     this.commit();
     if (out.record) this.sound.ui('best', 2.4); for (let i = 0; i < out.newStars; i++) this.sound.ui('star', 3.2 + i * 0.35); // after the win or loss has sounded
     if (got.length) this.sound.ui('achievement', 4.4);
-    if ([20, 40].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.sound.ui('unlock', 5.4); // a new season opens
+    if ([20, 40, 60].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.sound.ui('unlock', 5.4); // a new season opens
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
     const news = [
