@@ -8,7 +8,7 @@ import { dress, type Glow, type Pair } from './world/dress';
 import { Fronts, frontMaterial, plan, shell, signs } from './world/houses';
 import { Bag, KERB, Layout, canvas } from './world/kit';
 import { Life, type Spot, type Wisp } from './world/life';
-import { FERRY, landmarks, lots } from './world/landmarks';
+import { FERRY, horn, landmarks, lots } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
 import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/shader';
 import { bakeShadow, hr } from './world/hour';
@@ -47,7 +47,7 @@ export class World {
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
     const free = (o: THREE.Mesh, mirror: boolean): void => { this.group.add(o); if (!mirror) this.wet.push(o); };
-    free(sky(), true); if (lay.sea) for (const h of farShore()) free(h, true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false);
+    free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false);
     free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
     const atlas = dressAtlas(); signs((atlas.image as HTMLCanvasElement).getContext('2d')!);
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
@@ -65,7 +65,7 @@ export class World {
     bakeShadow([...shade, ...parked], leaves);
     if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && !h.block) for (let x = -2.6; x <= 2.6; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = 1.25; drips.push(h.x + c * x + o * out, 3.1, h.z - o * x + c * out); } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
-    this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
+    this.ready = Promise.all([lay.sea ? (lay.place.inlet ? horn(lay, this.lights) : landmarks(lay, this.lights)) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain / 2], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain / 2, D.front], [-1e9, D.mirrorFront]); }
       // Where many cars line the kerbs (a quarter's block streets, folded close together) the farther ones are boxes: the same chunk, two distances
       const boxes = dense ? pairs.map(p => p.far.clone()) : undefined;
@@ -79,7 +79,7 @@ export class World {
       });
       if (!l) return this.points();
       if (quay) { this.put(quay.mesh(mat), [-1e9, 120], NEVER); this.put(quay.thin(0.7).mesh(mat), [120, D.front], [-1e9, D.mirrorFront]); }
-      free(streaks(l.shine), false); free(span(l.spans), true);
+      free(streaks(l.shine), false); if (l.spans) free(span(l.spans), true);
       this.put(l.bridge.mesh(dressMaterial(atlas, 0.35)), ALWAYS, ALWAYS); this.put(l.shore.mesh(mat), [-1e9, D.plain], NEVER); this.put(l.shore.thin(0.8).mesh(mat), [D.plain, D.front], [-1e9, D.mirrorFront]);
       for (const f of l.ferries) for (const i of [this.put(f.b.mesh(mat), [-1e9, 160], NEVER), this.put(f.b.thin(1.4).mesh(mat), [160, 1e9], tier === 'phone' ? NEVER : ALWAYS)]) { i.at = i.o.position.clone(); i.way = f.way; }
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, D.plain * 2], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), [D.plain * 2, 1e9], NEVER); this.put(l.mosque.thin(1.7).mesh(mat), NEVER, ALWAYS); this.points();

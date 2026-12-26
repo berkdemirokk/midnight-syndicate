@@ -11,9 +11,20 @@ export interface Reflect { tex: { value: THREE.Texture | null }; mat: { value: T
 type Kind = 'road' | 'pave' | 'mark' | 'sea';
 const TAPS = tier === 'phone' ? 4 : 7;
 
+/** The quarter's lanes are laid in stone setts: rows of small rough stones, each its own shade, dark open joints that hold the rain; no lane paint.
+ *  Far off, where a pixel covers many stones, they average into one worn grey. Between the two distances the asphalt runs on. */
+const setts = (lay: Layout): string => { const [a, b] = lay.place.setts ?? [0, 0]; if (!(b > a)) return ''; return `
+      { float cob=smoothstep(${(a - 5).toFixed(1)},${(a + 5).toFixed(1)},vK.y)*(1.-smoothstep(${(b - 5).toFixed(1)},${(b + 5).toFixed(1)},vK.y));
+        if(cob>0.){ vec2 q=vec2(vK.x/.26,vK.y/.21); float row=floor(q.y); q.x+=fract(row*.618)+(texture2D(nz,vec2(row*.13,.5)).g-.5)*.4; vec2 c=floor(q),f=fract(q);
+          float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),h2=fract(h*91.7); vec2 e=min(f,1.-f)*vec2(.26,.21); float fw=max(fwidth(vK.x),fwidth(vK.y));
+          float j=min(e.x,e.y)+(h2-.5)*.012, joint=(1.-smoothstep(.01,.026+fw,j)), crown=smoothstep(.0,.09,j), far2=smoothstep(.035,.11,fw); joint*=1.-far2;
+          vec3 sc=mix(vec3(.30,.28,.25),vec3(.36,.31,.26),step(.7,h2))*(.62+.6*h)*(1.+(grit-.5)*.5)*(.86+.18*crown);
+          vec3 col=mix(mix(sc,vec3(.04,.035,.03),joint),vec3(.25,.23,.205)*(1.+(grit-.5)*.3),far2);
+          diffuseColor.rgb=mix(diffuseColor.rgb,col*${hr.sun ? '1.05' : '.85'},cob); pud=mix(pud,max(pud*.55,joint*${hr.rain ? '.95' : '.7'}),cob); damp=mix(damp,max(damp,.55+joint*.45),cob); rgh=mix(rgh,mix(.62,.3,damp),cob); } }`; };
+
 const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
   const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 }); if (mask) m.addEventListener('dispose', () => mask.dispose()); // the shader holds it, so nobody else would free it
-  m.customProgramCacheKey = () => `wet-${kind}-${hr.time}-${hr.rain}-${lay.walk}-${lay.place.street.edge ?? ''}`;
+  m.customProgramCacheKey = () => `wet-${kind}-${hr.time}-${hr.rain}-${lay.walk}-${lay.place.street.edge ?? ''}-${lay.place.setts ?? ''}`;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { rTex: ref.tex, rMat: ref.mat, rOn: ref.on, uT: time, nz: { value: noise }, mk: { value: mask ?? null }, shMap, shBox });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec3 trk; varying vec3 vK; varying vec3 wP; uniform mat4 rMat; varying vec4 rUv;`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvK=trk; vec4 wp=modelMatrix*vec4(position,1.); wP=wp.xyz; rUv=rMat*wp;');
@@ -38,7 +49,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         float seam=0.; for(int i=0;i<2;i++){ float fi=float(i),at=-5.3+fi*4.7+(texture2D(nz,vec2(fi*.37,vK.y*.021)).g-.5)*1.5+(Y.g-.5)*.07; seam=max(seam,(1.-smoothstep(.004+.008*far,.016+.014*far,abs(vK.x-at)))*step(.62,texture2D(nz,vec2(fi*.21+.6,vK.y*.0047)).r)); }
         float across=abs(mod(vK.y+(Y.g-.5)*.12,27.3)-13.); seam=max(seam,(1.-smoothstep(.005+.02*far,.018+.035*far,across))*step(.7,Z.a));
         diffuseColor.rgb*=1.-(1.-paint)*(.3*seam+.14*(1.-smoothstep(.012,.04,abs(abs(vK.x)-2.45))));
-        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);`
+        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);${setts(lay)}`
       : kind === 'pave' ? `
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
@@ -119,7 +130,7 @@ export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
     out.push(new THREE.Mesh(mergeGeometries([-1, 1].map(sd => strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), a, b, pv)))!, pave));
   }
   const mark = wet({ map: decalMap(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'mark', lay, ref), marks: THREE.BufferGeometry[] = [], decal = (s: number, len: number, d0: number, d1: number, u0: number, v0: number, u1: number, v1: number): void => { const g = strip(lay, [[d0, 0.006, u0], [d1, 0.006, u1]], s, s + len, 1, 2), u = g.getAttribute('uv'), k = g.getAttribute('trk'); for (let i = 0; i < u.count; i++) u.setY(i, v0 + ((k.getY(i) - s) / len) * (v1 - v0)); marks.push(g); };
-  decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905]) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }
+  decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905].filter(s => !lay.place.setts || s < lay.place.setts[0] - 40 || s > lay.place.setts[1] + 6)) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }
   const m = new THREE.Mesh(mergeGeometries(marks)!, mark); m.renderOrder = -1; out.push(m);
   if (!lay.sea) return out;
   const sea = new THREE.PlaneGeometry(3000, 3000, 1, 1).rotateX(-Math.PI / 2); sea.setAttribute('trk', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); const s = new THREE.Mesh(sea, wet({ color: 0x03070d }, 'sea', lay, ref)); s.position.set(-1240, -1.7, 0); out.push(s); return out;

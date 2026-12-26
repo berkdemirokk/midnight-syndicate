@@ -19,6 +19,8 @@ export const CHEVRON = cell(1024, 192, 256, 128), STRIPE = [cell(1280, 192, 128,
 const ROOMS = [[1536, 0, 512, 208], [1536, 208, 512, 208], [0, 512, 448, 256]] as const;
 export const ROOM = ROOMS.map(([x, y, w, h]) => cell(x, y, w, h)), FIGURE = Array.from({ length: 4 }, (_, i) => cell(448 + i * 112, 512, 112, 256));
 export const LEAF = [cell(896, 512, 256, 256), cell(1152, 512, 256, 256)];
+/** Old brick in courses; a louvred shutter leaf (grey, painted by the vertex colour). */
+export const BRICK = cell(1920, 512, 128, 256), LOUVRE = cell(1984, 768, 64, 192, 1);
 export const RAIL = cell(1408, 512, 512, 128), CONCRETE = cell(1408, 640, 512, 128), TILES = cell(0, 768, 256, 256), CRATE = cell(256, 768, 128, 128), STAR = cell(512, 768, 256, 256), PLANT = cell(768, 768, 256, 128), FLAG = cell(1024, 768, 192, 128), LITTER = cell(1024, 896, 256, 128), SIMIT = cell(1280, 768, 128, 128), CART = cell(1280, 896, 256, 64), BOARD = cell(1536, 768, 256, 256), PANE = [cell(1792, 768, 96, 192, 1), cell(1888, 768, 96, 192, 1)];
 
 const speckle = (c: CanvasRenderingContext2D, r: Rnd, x: number, y: number, w: number, h: number, n: number, a: number, max = 26): void => { c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); for (let i = 0; i < n; i++) { const q = r() < 0.6 ? 0 : 255, s = 2 + r() * max; c.fillStyle = `rgba(${q},${q},${q},${a * r()})`; c.beginPath(); c.ellipse(x + r() * w, y + r() * h, s, s * (0.4 + r()), r() * 3, 0, 7); c.fill(); } c.restore(); };
@@ -96,6 +98,12 @@ export const dressAtlas = (): THREE.CanvasTexture => {
     for (let i = 0; i < 46; i++) { const x = 1036 + r() * 232, y = 906 + r() * 108, s = 6 + r() * 7, v = 0.6 + r() * 0.4; c.fillStyle = `rgb(${150 * v},${(84 + r() * 40) * v},${36 * v})`; c.beginPath(); const o = r() * 6; for (let k = 0; k < 10; k++) { const a = o + (k / 10) * 6.283, l = s * (k % 2 ? 0.5 : 1); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); } c.fill(); } c.fillStyle = '#c9c6bd'; c.fillRect(1100, 950, 13, 7); c.beginPath(); c.arc(1200, 930, 6, 0, 7); c.fill();
     c.fillStyle = '#5a2c10'; c.fillRect(1280, 768, 128, 128); for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { c.strokeStyle = r() < 0.5 ? '#d08a3a' : '#b8702a'; c.lineWidth = 6; c.beginPath(); c.ellipse(1292 + x * 21, 782 + y * 25, 9, 8, 0, 0, 7); c.stroke(); }
     c.fillStyle = '#a5161c'; c.fillRect(1280, 896, 256, 64); c.strokeStyle = '#f0c860'; c.lineWidth = 3; c.strokeRect(1285, 901, 246, 54); c.fillStyle = '#ffe9b0'; c.font = 'italic 700 34px Georgia,serif'; c.fillText('Taze Simit · Çay', 1408, 929, 230);
+    // Old brick, laid in courses with pale lime joints, each brick a shade apart and a few burnt dark; a louvred wooden shutter leaf, grey so it takes any paint
+    c.fillStyle = '#d8cfc0'; c.fillRect(1920, 512, 128, 256); for (let y = 0; y < 32; y++) for (let x = -1; x < 6; x++) { const v = 0.62 + r() * 0.38, burnt = r() < 0.08 ? 0.55 : 1, bx = 1920 + x * 24 + (y % 2) * 12; c.fillStyle = `rgb(${Math.round(168 * v * burnt)},${Math.round(70 * v * burnt)},${Math.round(48 * v * burnt)})`; c.fillRect(Math.max(1920, bx + 1), 512 + y * 8 + 1, Math.min(22, 2047 - bx), 6); }
+    speckle(c, r, 1920, 512, 128, 256, 260, 0.1, 18);
+    c.fillStyle = '#9a968e'; c.fillRect(1984, 768, 64, 192); c.fillStyle = '#5c5a56'; c.fillRect(1986, 770, 60, 188); c.fillStyle = '#a6a29a'; c.fillRect(1990, 774, 52, 180);
+    for (let y = 0; y < 30; y++) { const g = c.createLinearGradient(0, 776 + y * 6, 0, 782 + y * 6); g.addColorStop(0, '#d2cec6'); g.addColorStop(0.55, '#a29e96'); g.addColorStop(1, '#4e4c48'); c.fillStyle = g; c.fillRect(1991, 776 + y * 6, 50, 6); }
+    c.fillStyle = '#6a6862'; c.fillRect(1990, 862, 52, 5);
     c.fillStyle = '#fff'; c.fillRect(2020, 1000, 24, 20);
   });
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;

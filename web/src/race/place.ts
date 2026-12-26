@@ -1,7 +1,7 @@
 /** Where and when a race is run. Data only (no rendering), so the simulation and the career read it too. */
 export type Time = 'night' | 'sunset' | 'day';
 /** A stretch of one side where a landmark stands instead of the terrace: from s for len metres, set back that far behind the pavement. */
-export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque'; s: number; len: number; side: 1 | -1; set: number; }
+export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school'; s: number; len: number; side: 1 | -1; set: number; }
 export interface Place {
   name: { tr: string; en: string };
   /** Centre line of the closed loop, metres. Forward at heading 0 is -Z; start line at the first point; 1800 to 3200 m round. */
@@ -13,17 +13,24 @@ export interface Place {
   /** floors(s, x): floors of the house standing at s, x in [0, 1). kinds: which photographic fronts. tall: storey height.
    *  block: share of rounded apartment blocks. arcade: every n-th front opens into a passage. plain: the blocks are later, square-cornered
    *  concrete flats in paint, with balconies, a grocer or a door below and a tiled roof, not the early-modern kind over smart shops. */
-  houses: { kinds: number[]; floors: (s: number, x: number) => number; tall: number; block: number; arcade: number; plain?: boolean };
+  houses: { kinds: number[]; floors: (s: number, x: number) => number; tall: number; block: number; arcade: number; plain?: boolean;
+    /** Old timber-and-brick row houses, built whole: narrow, two to four storeys, a bay window (cumba) on corbels over the lane, strong paint, shutters.
+     *  climb(s, side): metres the house stands above the pavement on its stepped stone footing, so the flat lap reads as lanes up a hill. */
+    cumba?: { climb: (s: number, side: number) => number } };
   /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
    *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). edge: what lines the bends,
    *  'barrier' (the default) the circuit's concrete barriers with chevrons, 'kerb' a residential street's high kerbs, steel bollards and a
    *  low guard rail on the outside, with cars and scooters parked along the bends too. Only the look: the simulation's walls are the same. */
-  street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean; wires?: number; edge?: 'barrier' | 'kerb' };
+  street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean; wires?: number; edge?: 'barrier' | 'kerb';
+    /** Metres between washing lines strung across the lane from window to window, below the lower of the two eaves (0: none). */
+    laundry?: number };
   lots: Lot[];
   /** Nostalgic tram: rails and overhead wire from the start line to here. */
   tram?: number;
   /** The one restaurant with the owner's sign: the first front on the right past this distance. */
   shato?: number;
+  /** Lanes paved with stone setts between these distances along the lap (the rest is asphalt), and the water is a narrow inlet whose far bank is this close, metres. */
+  setts?: [number, number]; inlet?: number;
 }
 /** A lap through a grid of blocks: corners of the street plan, each rounded to radius r (or its own third number), sampled every few metres. */
 const blocks = (corners: ([number, number] | [number, number, number])[], r0: number, step = 8): [number, number][] => {
@@ -40,7 +47,7 @@ const blocks = (corners: ([number, number] | [number, number, number])[], r0: nu
   for (let k = 0, i = 0, acc = 0; k < n; k++) { const s = (k * total) / n; while (acc + L[i] < s) acc += L[i++]; const f = (s - acc) / L[i], p = path[i], q = path[(i + 1) % path.length]; out.push([Math.round((p[0] + (q[0] - p[0]) * f) * 100) / 100, Math.round((p[1] + (q[1] - p[1]) * f) * 100) / 100]); }
   return out;
 };
-export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim', Place> = {
+export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat', Place> = {
   /** Coast road (sea on the left), inland turn, shop street back. */
   coast: { name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
     sea: 760, walk: 5.5, lots: [],
@@ -74,5 +81,14 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
     houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.12 ? 3 : x < 0.38 ? 4 : x < 0.78 ? 5 : 6), tall: 0.96, block: 0.8, arcade: 0, plain: true },
     street: { parked: 0.55, trees: 0.08, cafe: 0.12, scooter: 0.32, people: 1, garland: 0, wires: 22, edge: 'kerb' } },
+  /** Balat: the Golden Horn shore road, water on the left, then up into the quarter's narrow cobbled lanes, bend after bend between rows of bay-windowed
+   *  houses in strong paint, past the red-brick school on its terrace. */
+  balat: { name: { tr: 'Balat', en: 'Balat' },
+    pts: [[0, 300], [0, 120], [3, -60], [-2, -230], [25, -325], [95, -348], [145, -302], [158, -228], [212, -190], [283, -214], [345, -178], [348, -102], [292, -62], [246, -5], [268, 62], [318, 104], [310, 172], [240, 194], [192, 236], [198, 300], [152, 360], [90, 397], [30, 382], [5, 345]],
+    sea: 560, walk: 4, setts: [585, 1975], inlet: 640, lots: [{ what: 'school', s: 318, len: 72, side: 1, set: 18 }],
+    // The footings rise and fall along each lane, one side uphill of the other, and which side changes from lane to lane
+    houses: { kinds: [0, 4], floors: (_s, x) => (x < 0.3 ? 2 : x < 0.8 ? 3 : 4), tall: 0.95, block: 0, arcade: 0,
+      cumba: { climb: (s, side) => { if (s < 600 || s > 1950) return 0; const k = Math.min(1, (s - 600) / 80, (1950 - s) / 80), up = Math.sin(s / 140 + 0.6) * side > 0 ? 1 : 0.25; return k * up * Math.max(0, 1 + 0.55 * Math.sin(s / 37) + 0.25 * Math.sin(s / 13 + side * 2)); } } },
+    street: { parked: 0.12, trees: 0.06, cafe: 0.3, scooter: 0.3, people: 1.1, garland: 0, edge: 'kerb', laundry: 27 } },
 };
 export type PlaceId = keyof typeof PLACES;

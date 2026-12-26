@@ -68,6 +68,7 @@ const hills = (seed: number, high: number, haze: number, lights: number): HTMLCa
   if (hr.time === 'day') { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(150,180,214,${0.42 + haze * 0.3})`; c.fillRect(0, 0, 2048, 256); c.globalCompositeOperation = 'source-over'; }
   const g = c.createLinearGradient(0, 150, 0, 256); g.addColorStop(0, '#0000'); g.addColorStop(1, `rgba(${P.foot},${0.18 + haze * 0.2})`); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, 0, 2048, 256);
 });
-export const farShore = (): THREE.Mesh[] => ([[1900, 5, 250, 150, 0.9, 0.24, 8], [1450, 9, 170, 205, 0.25, 0.42, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
-  const t = new THREE.CanvasTexture(hills(seed, high, hz, li)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rep; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = h / 2 - 4; m.renderOrder = -9 + i; return m;
+/** k: nearer by this much (a narrow inlet), at the same angle above the water. */
+export const farShore = (k = 1): THREE.Mesh[] => ([[1900 * k, 5, 250 * k, 150, 0.9, 0.24, 8], [1450 * k, 9, 170 * k, 205, 0.25, 0.42, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
+  const t = new THREE.CanvasTexture(hills(seed, high, hz, li)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rep; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = h / 2 - 4 * k; m.renderOrder = -9 + i; return m;
 });

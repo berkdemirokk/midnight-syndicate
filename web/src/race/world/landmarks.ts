@@ -2,7 +2,7 @@
  *  Light is painted into the vertices: one draw each. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { PANE, CONCRETE, STAR, TILES } from './atlas';
+import { BRICK, PANE, CONCRETE, STAR, TILES } from './atlas';
 import { tree, type Glow } from './dress';
 import { ROUTE, ring } from './houses';
 import type { Spot } from './life';
@@ -37,7 +37,7 @@ const masonry = (b: Bag, root: THREE.Object3D, at: THREE.Matrix4): void => {
       strip(p, q, 0.16, 0.06, 0.04, { c: [0.018, 0.012, 0.01], glow: 1 }); strip(p, q, 0.22, -0.13, 0.09, { c: [0.19, 0.12, 0.065], glow: 1 }); } });
 };
 
-export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; shine: Shine[]; spans: Span; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
+export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; shine: Shine[]; spans?: Span; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
   const ld = new GLTFLoader(), [mg, fg] = await Promise.all(['landmark_mosque_v2_lod1', 'ferry_lod0'].map(async f => (await ld.loadAsync(`models/${f}.glb`)).scene)), t = lay.t;
   // boats and buoys out on the strait take less haze than the street, so they stay readable
   const bridge = new Bag(lay), shine: Shine[] = [], spans = span(lay, glow, shine);
@@ -69,6 +69,34 @@ export const landmarks = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Ba
     bridge.box(3.4, 1.3, 11, x, -1.1, z, { c: [0.03, 0.028, 0.035], glow: 1 }, 'lrtfk'); bridge.box(2.2, 1.1, 3.6, x, 0.1, z, { c: warm, glow: 1.3 }, 'lrfk');
     glow.push({ p: new THREE.Vector3(x, 1.6, z), c: [warm[0] * 2.6, warm[1] * 2.6, warm[2] * 2.6], size: 2.6 }, { p: new THREE.Vector3(x, 0.4, z + 5.4), c: i % 2 ? [3, 0.1, 0.08] : [0.1, 2.4, 0.6], size: 1.2 }); shine.push({ p: new THREE.Vector3(x, 3, z), c: [warm[0] * 0.6, warm[1] * 0.6, warm[2] * 0.6], k: 1.2 }); }
   return { bridge, mosque, shore, ferries, shine, spans };
+};
+
+/** The Golden Horn off Balat: a narrow inlet, so the far bank is close. Its waterline promenade and house lights climbing the hill, a small mosque floodlit
+ *  over it, a ferry or two working along the inlet, moored boats and buoys; no bridge. Same parts as landmarks(), so the world draws it the same way. */
+export const horn = async (lay: Layout, glow: Glow[]): Promise<{ bridge: Bag; mosque: Bag; shore: Bag; shine: Shine[]; spans?: Span; ferries: { b: Bag; at: THREE.Vector3; way: THREE.Vector3 }[] }> => {
+  const fg = (await new GLTFLoader().loadAsync('models/ferry_lod0.glb')).scene, D = lay.place.inlet ?? 640, A0 = 3.35, A1 = 6.05, shine: Shine[] = [], r = seeded(65);
+  const at = (a: number, d: number, y: number): THREE.Vector3 => new THREE.Vector3(Math.sin(a) * d, y, Math.cos(a) * d);
+  // Far bank: a low quay wall at the waterline, then the lights of the houses up the hill behind it
+  const shore = new Bag(lay); shore.origin(0, -40); for (let i = 0; i < 48; i++) { const a = A0 + ((A1 - A0) * i) / 48, c = A0 + ((A1 - A0) * (i + 1)) / 48, p = at(a, D, 0), q = at(c, D, 0), k: Look = { c: hex(0x2a2622), glow: 0.5 };
+    shore.quad([p.x, -1.8, p.z], [q.x, -1.8, q.z], [q.x, 1.3, q.z], [p.x, 1.3, p.z], k); shore.quad([p.x, 1.3, p.z], [q.x, 1.3, q.z], [q.x * 1.02, 1.4, q.z * 1.02], [p.x * 1.02, 1.4, p.z * 1.02], { c: hex(0x4a4238), glow: 0.6 }); }
+  for (let i = 0; i < 900; i++) { const low = i < 140, a = low ? A0 + ((A1 - A0) * i) / 140 : A0 + r() * (A1 - A0), h = r() ** 1.7, d = D + 6 + (low ? 0 : h * 260 + r() * 30), w = r();
+    glow.push({ p: at(a, d, low ? 2.6 + r() * 1.6 : 5 + h * 62 + r() * 4), c: low ? [2.3, 1.3, 0.55] : w < 0.72 ? [2.1, 1.2, 0.5] : w < 0.9 ? [1.8, 1.6, 1.3] : [0.8, 1.2, 2.1], size: low ? 3.2 + r() * 1.5 : 1.6 + r() * 1.8 });
+    if (low && i % 3 === 0) shine.push({ p: at(a, D - 4, 3), c: [0.7, 0.4, 0.16], k: 1.5 }); }
+  // A small mosque on the far hill, floodlit: a dome on its drum and two slender minarets with their balconies lit
+  const mosque = new Bag(lay), ma = 4.55, mc = at(ma, D + 95, 24), stone: Look = { c: hex(0xd2c4a6), glow: 0.32 }, lead: Look = { c: hex(0x76808a), glow: 0.26 }; mosque.origin(0, -40);
+  mosque.box(26, 12, 22, mc.x, mc.y + 6, mc.z, stone, 'lrfk'); mosque.lathe([[9.5, 0], [9.5, 3], [10, 3.3]], 12, stone, mc.x, mc.y + 12, mc.z); mosque.lathe([[10, 0], [9.2, 3], [6.8, 6.2], [3.6, 8.2], [0, 9]], 12, lead, mc.x, mc.y + 15.3, mc.z); mosque.lathe([[0.3, 0], [0, 3]], 4, { c: hex(0xd8b050), glow: 1 }, mc.x, mc.y + 24.3, mc.z);
+  for (const e of [-1, 1]) { const x = mc.x + e * 16 * Math.cos(ma), z = mc.z - e * 16 * Math.sin(ma); mosque.lathe([[1.2, 0], [1, 30], [1.5, 30.5], [1.5, 31.4], [0.9, 31.6], [0.85, 35], [0, 41]], 8, j => (j > 5 ? lead : stone), x, mc.y, z); glow.push({ p: new THREE.Vector3(x, mc.y + 31, z), c: [2.2, 1.8, 1.1], size: 2.4 }); }
+  glow.push({ p: new THREE.Vector3(mc.x, mc.y + 2, mc.z), c: [1.8, 1.2, 0.6], size: 9 });
+  // Boats moving along the inlet: one ferry each way, and small craft with a lit wheelhouse
+  const ferries = [[-150, -60, 0.06, 170], [-330, 120, 3.2, 210]].map(([x, z, rot, reach]) => { const b = new Bag(lay), way = new THREE.Vector3(Math.sin(rot) * reach, 0, Math.cos(rot) * reach);
+    bake(b, fg, spin(x, -1.7, z, rot), (name, y, n, p) => { if (/glass/.test(name)) { const h = Math.abs(Math.sin(Math.floor(p.z / 2.2) * 37.7 + Math.floor(y / 2.6) * 11.3)); return { c: h < 0.22 ? [0.05, 0.07, 0.1] : [1, 0.6, 0.27], glow: h < 0.22 ? 0.3 : 0.75 + h * 0.5 }; }
+      const c = y < 0.7 ? hex(0x6a1818) : y < 1.9 ? hex(0x14161a) : y > 8.6 ? hex(0x101114) : y > 7.6 ? hex(0x9a2a1c) : hex(0xd8d4c8), deck = ((y - 1.9) / 2.7) % 1; return { c, glow: y < 1.9 ? 0.12 : 0.035 + 0.1 * Math.max(0, deck) * Math.max(0, 1 - Math.abs(n.y)) + 0.12 * Math.max(0, -n.y) + 0.025 * Math.max(0, n.y) }; });
+    for (let k = -20; k <= 20; k += 8) glow.push({ p: new THREE.Vector3(0, 9.6, k).applyMatrix4(spin(x, -1.7, z, rot)), c: [1.4, 1, 0.6], size: 1.6, mv: [way.x, 0, way.z, -FERRY] }); return { b, at: new THREE.Vector3(), way }; });
+  const bridge = new Bag(lay); buoy(bridge, -70, 90, false, glow); buoy(bridge, -95, -150, true, glow);
+  for (let i = 0; i < 10; i++) { const x = -70 - ((i * 0.618) % 1) * (D - 160), z = 320 - (i / 10) * 820 + r() * 40, warm: RGB = i % 3 ? [1, 0.62, 0.26] : [0.7, 0.82, 1];
+    bridge.box(3.2, 1.2, 9.5, x, -1.1, z, { c: [0.03, 0.028, 0.035], glow: 1 }, 'lrtfk'); bridge.box(2, 1, 3.2, x, 0.05, z, { c: warm, glow: 1.3 }, 'lrfk');
+    glow.push({ p: new THREE.Vector3(x, 1.5, z), c: [warm[0] * 2.4, warm[1] * 2.4, warm[2] * 2.4], size: 2.4 }, { p: new THREE.Vector3(x, 0.4, z + 4.6), c: i % 2 ? [3, 0.1, 0.08] : [0.1, 2.4, 0.6], size: 1.1 }); shine.push({ p: new THREE.Vector3(x, 3, z), c: [warm[0] * 0.6, warm[1] * 0.6, warm[2] * 0.6], k: 1.2 }); }
+  return { bridge, mosque, shore, ferries, shine };
 };
 
 const IRON = hex(0x17191d), STONE = hex(0xb4a890), RED = hex(0xa3141a), CREAM = hex(0xe6dcc0);
@@ -252,13 +280,61 @@ const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
   for (const x of [-40, -24, 2, 40]) { const u = b.part(x, 0, -set + 4); tree(b, r, true, false); u(); }
 };
 
+/** The red-brick school on Balat's hill: it stands on a terrace behind a high wall of coursed stone, a long front of three storeys in brick with
+ *  pale stone bands and round-headed windows, end pavilions under pyramid roofs, and a central tower whose eight-sided lantern drum carries a
+ *  green copper dome. A stair climbs the wall to the gate. Floodlit from the terrace, so the brick warms below and darkens towards the dome. */
+const school = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
+  const T = 3.6, brick = hex(0xb8584a), pale = hex(0xe2d6bc), copper: Look = { c: hex(0x4f8a78), glow: 0.3, gloss: 0.5 }, gold: Look = { c: hex(0xd8b050), glow: 1, gloss: 1 }, wz = set - 0.45;
+  const lit = (y: number): number => 0.5 - 0.3 * Math.min(1, Math.max(0, y - T) / 26);
+  /** Brick laid at its own size (a cell is 1.2 by 2.4 m), in bands that darken with height. */
+  const bricks = (x0: number, x1: number, y0: number, y1: number, z: number, k = 1): void => { const nx = Math.max(1, Math.round((x1 - x0) / 1.2)), ny = Math.max(1, Math.round((y1 - y0) / 2.4));
+    for (let j = 0; j < ny; j++) { const e = y0 + ((y1 - y0) * j) / ny, f = y0 + ((y1 - y0) * (j + 1)) / ny, look: Look = { c: brick, cell: BRICK, glow: lit((e + f) / 2) * k };
+      for (let i = 0; i < nx; i++) { const a = x0 + ((x1 - x0) * i) / nx, c = x0 + ((x1 - x0) * (i + 1)) / nx; b.quad([a, e, z], [c, e, z], [c, f, z], [a, f, z], look); } } };
+  // The wall: coursed stone either side of the stair, its coping and a railing; lanterns on the piers at the head of the stair
+  for (const [a, c] of [[-half, -3.4], [3.4, half]] as const) face(b, a, c, 0, T, wz, hex(0x8e8574), 0.26); stone(b, half * 2, 0.24, 0.62, 0, T + 0.12, wz - 0.1, hex(0xb4a890), 0.3);
+  for (let x = -half + 0.3; x < half; x += 0.36) if (Math.abs(x) > 3.3) b.box(0.035, 1.05, 0.035, x, T + 0.76, wz - 0.12, { c: IRON }, 'lrf'); for (const e of [-1, 1]) b.box(half - 3.3, 0.05, 0.05, e * (half + 3.3) / 2, T + 1.25, wz - 0.12, { c: IRON }, 'ft');
+  const n = Math.round(T / 0.18), rise = T / n; for (let i = 0; i < n; i++) stone(b, 6.4, rise, 0.32, 0, rise * (i + 0.5), wz - i * 0.32, hex(0xb4a890), 0.24 + (i / n) * 0.12);
+  for (const e of [-1, 1]) { pier(b, 0.7, 0, T + 1.6, 0.7, e * 3.5, wz, hex(0x9a907e), 0.28); b.box(0.3, 0.42, 0.3, e * 3.5, T + 1.85, wz, { c: hex(0xffd690), glow: 4 }, 'lrfkt'); glow.push({ p: b.point(e * 3.5, T + 1.85, wz), c: [2, 1.3, 0.6], size: 2 }); b.box(0.4, 0.3, n * 0.32, e * 3.35, T / 2, wz - n * 0.16, { c: hex(0x9a907e), cell: CONCRETE, glow: 0.2 }, e < 0 ? 'lt' : 'rt'); }
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) { const x0 = -half + (half * i) / 4, z0 = wz - 0.6 - ((wz - 0.6) * j) / 3, z1 = wz - 0.6 - ((wz - 0.6) * (j + 1)) / 3; b.quad([x0, T, z0], [x0 + half / 4, T, z0], [x0 + half / 4, T, z1], [x0, T, z1], { c: mul(hex(0x8d8478), (i + j) % 2 ? 1 : 0.8), cell: CONCRETE, soft: true }); }
+  // The long front: brick between stone bands, three rows of round-headed windows, a cornice, and a tiled hipped roof behind
+  const W = half - 6, Hh = 13.2, top = T + Hh, rows = [T + 1, T + 5.4, T + 9.6];
+  bricks(-W, -6.2, T, top, 0); bricks(6.2, W, T, top, 0); for (const e of [-1, 1]) b.quad(e > 0 ? [W, T, 0] : [-W, T, -14], e > 0 ? [W, T, -14] : [-W, T, 0], e > 0 ? [W, top, -14] : [-W, top, 0], e > 0 ? [W, top, 0] : [-W, top, -14], { c: brick, cell: CONCRETE, glow: 0.18 });
+  for (const y of [T + 0.2, T + 4.6, T + 8.85, top - 0.3]) stone(b, W * 2 + 0.2, y > top - 1 ? 0.5 : 0.28, y > top - 1 ? 0.7 : 0.36, 0, y, 0.16, pale, lit(y) * 0.9);
+  for (let x = -W + 1.8; x < W - 1; x += 2.6) if (Math.abs(x) > 7.4) for (const [k, y] of rows.entries()) arch(b, x, y, 0.02, 0.5, k === 2 ? 2.4 : 2.9, r() < 0.55 ? 0.85 : 0.1);
+  { const roof: Look = { c: hex(0x8a5a48), cell: TILES, glow: 0.12 }; b.quad([-W - 0.3, top + 0.2, 0.6], [W + 0.3, top + 0.2, 0.6], [W - 5, top + 4.5, -7], [-W + 5, top + 4.5, -7], roof); for (const e of [-1, 1]) b.tri(e > 0 ? [W + 0.3, top + 0.2, 0.6] : [-W - 0.3, top + 0.2, -14.6], e > 0 ? [W + 0.3, top + 0.2, -14.6] : [-W - 0.3, top + 0.2, 0.6], [e * (W - 5), top + 4.5, -7], roof); }
+  // End pavilions: a storey higher, stone quoins, a pyramid roof with a finial
+  for (const e of [-1, 1]) { const x = e * (W + 2.6), ht = top + 3.2; bricks(x - 2.9, x + 2.9, T, ht, 1); for (const s0 of [-1, 1]) b.quad(s0 * e > 0 ? [x + s0 * 2.9, T, 1] : [x + s0 * 2.9, T, -12], s0 * e > 0 ? [x + s0 * 2.9, T, -12] : [x + s0 * 2.9, T, 1], s0 * e > 0 ? [x + s0 * 2.9, ht, -12] : [x + s0 * 2.9, ht, 1], s0 * e > 0 ? [x + s0 * 2.9, ht, 1] : [x + s0 * 2.9, ht, -12], { c: brick, cell: CONCRETE, glow: 0.2 });
+    for (let y = T; y < ht - 0.4; y += 0.9) for (const s0 of [-1, 1]) stone(b, (y / 0.9) % 2 < 1 ? 0.8 : 0.55, 0.42, 0.14, x + s0 * 2.6, y + 0.21, 1.07, pale, lit(y));
+    for (const [k, y] of [...rows, T + 13.4].entries()) arch(b, x, y, 1.02, k === 3 ? 0.5 : 0.7, k === 3 ? 1.6 : 2.9, r() < 0.6 ? 0.9 : 0.12); stone(b, 6.2, 0.45, 0.6, x, ht, 1.1, pale, 0.3);
+    pyramid(b, x, -5.5, 3.6, ht + 0.2, 5, { c: hex(0x8a5a48), cell: TILES, glow: 0.14 }); b.lathe([[0.12, 0], [0.2, 0.3], [0.05, 0.6], [0, 1.4]], 5, gold, x, ht + 5.1, -5.5); }
+  // Central tower: a pavilion with the arched gate, rising above the roof; on it the eight-sided lantern drum, the copper dome and its lantern
+  const tw = 6, th = T + 20.5; bricks(-tw, tw, T, th, 1.6, 1.1); for (const e of [-1, 1]) b.quad(e > 0 ? [tw, T, 1.6] : [-tw, T, -10], e > 0 ? [tw, T, -10] : [-tw, T, 1.6], e > 0 ? [tw, th, -10] : [-tw, th, 1.6], e > 0 ? [tw, th, 1.6] : [-tw, th, -10], { c: brick, cell: CONCRETE, glow: 0.22 });
+  for (let y = T; y < th - 0.4; y += 0.9) for (const e of [-1, 1]) stone(b, (y / 0.9) % 2 < 1 ? 0.9 : 0.6, 0.42, 0.16, e * (tw - 0.35), y + 0.21, 1.68, pale, lit(y));
+  half_(b, 0, T + 3.2, 1.63, 1.6, { c: hex(0xffc27a), glow: 0.95 }); b.quad([-1.6, T, 1.63], [1.6, T, 1.63], [1.6, T + 3.2, 1.63], [-1.6, T + 3.2, 1.63], { c: hex(0xffc27a), glow: 0.95 }); doors(b, 0, T, 1.66, 1.3, 3.1); b.tube(arc(0, T + 3.2, 1.75, 1.85, 0, Math.PI, 9), 0.2, 4, { c: pale, glow: 0.4 });
+  for (const y of [T + 6, T + 10.4]) { arch(b, -2.6, y, 1.62, 0.55, 3, 0.85); arch(b, 2.6, y, 1.62, 0.55, 3, 0.85); } arch(b, 0, T + 14, 1.62, 1.1, 3.2, 0.95);
+  for (const y of [T + 4.8, T + 9.2, T + 13.6, th - 0.2]) stone(b, tw * 2 + 0.5, 0.36, 0.5, 0, y, 1.75, pale, lit(y)); for (let x = -tw; x <= tw + 0.01; x += 0.6) stone(b, 0.24, 0.3, 0.3, x, th - 0.55, 1.7, pale, lit(th) * 0.8);
+  // the clock under the drum: a white face with dark hands, lit from inside
+  { const u = b.part(0, th - 1.6, 1.68, 0, 0, Math.PI / 2); b.lathe([[1.02, -0.02], [1.02, 0.06], [0.9, 0.08]], 16, { c: pale, glow: 0.45 }); b.lathe([[0.9, 0.06], [0, 0.07]], 16, { c: hex(0xf4ecd8), glow: 1.5 }); u();
+    b.box(0.07, 0.62, 0.03, 0.12, th - 1.36, 1.77, { c: hex(0x14110d) }, 'f'); b.box(0.48, 0.07, 0.03, -0.2, th - 1.6, 1.78, { c: hex(0x14110d) }, 'f'); }
+  const mz = -4.2, turn = (k: number, f: () => void): void => { const u = b.part(0, 0, mz, (k * Math.PI) / 4 + Math.PI / 8); f(); u(); };
+  b.lathe([[5.4, th], [5.4, th + 0.6], [4.6, th + 0.65]], 8, { c: pale, glow: 0.3 }, 0, 0, mz); b.lathe([[4.4, th + 0.6], [4.4, th + 5.2]], 8, { c: brick, glow: 0.22 }, 0, 0, mz);
+  for (let k = 0; k < 8; k++) turn(k, () => { arch(b, 0, th + 1.5, 4.08, 0.62, 2.9, 1.1); stone(b, 0.5, 4.6, 0.5, 1.8, th + 2.9, 4.05, pale, 0.3); });
+  b.lathe([[4.9, th + 5.2], [4.9, th + 5.7], [4.5, th + 5.8]], 8, { c: pale, glow: 0.28 }, 0, 0, mz);
+  b.lathe([[4.5, 0], [4.35, 1.3], [3.8, 2.7], [2.8, 3.9], [1.5, 4.7], [0.7, 4.95]].map(([q, y]) => [q, th + 5.8 + y] as [number, number]), 16, copper, 0, 0, mz);
+  b.lathe([[0.75, th + 10.7], [0.75, th + 12.2], [0.95, th + 12.35], [0, th + 13.3]], 8, j => (j < 2 ? { c: [1, 0.78, 0.48], glow: 2.2 } : copper), 0, 0, mz); b.lathe([[0.1, th + 13.2], [0.22, th + 13.6], [0.06, th + 14], [0, th + 15.2]], 6, gold, 0, 0, mz);
+  glow.push({ p: b.point(0, th + 11.4, mz), c: [2, 1.4, 0.7], size: 2.6 }, { p: b.point(0, th + 3, mz + 4.6), c: [1.6, 1, 0.5], size: 4 }); for (const x of [-W + 4, -9, 9, W - 4]) glow.push({ p: b.point(x, T + 0.5, 1.4), c: [2, 1.3, 0.6], size: 2.2 });
+  // Cypresses on the terrace and a plane tree at the corner
+  for (const x of [-W - 7.5, W + 7.5, -8.5, 8.5]) b.lathe([[0.35, 0], [1.05, 1.4], [1.2, 3.5], [0.9, 6.5], [0.45, 8.6], [0, 9.6]], 7, { c: hex(0x1e3a22), glow: 0.1 }, x, T, Math.abs(x) < 9 ? wz - 2.5 : -3);
+};
+const half_ = half;
+
 export const lots = (lay: Layout, glow: Glow[], spots: Spot[], shade: { x: number; z: number; turn: number; half: number; deep: number; high: number }[]): Bag[] => lay.place.lots.map((l, i) => {
   const b = new Bag(lay), r = seeded(300 + i), s = l.s + l.len / 2, d = l.side * (H + lay.walk), open = l.what === 'square' || l.what === 'tower' || l.what === 'mosque', back = open ? d : d + l.side * l.set;
   b.at(s, back, 0, (-l.side * Math.PI) / 2);
-  if (l.what === 'church') church(b, l.set); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r); else if (l.what === 'mosque') { mosque(b, l.len / 2, l.set, glow, r); for (const x of [-2.4, 2.8]) spots.push({ s: s + l.side * -x, d: d + l.side * 6.5, rot: (l.side * Math.PI) / 2 + x * 0.3, pose: 'stand', seed: r(), y: 0.02 }); }
+  if (l.what === 'church') church(b, l.set); else if (l.what === 'school') school(b, l.len / 2, l.set, glow, r); else if (l.what === 'consulate') consulate(b, l.set, r); else if (l.what === 'tower') tower(b, l.len / 2, l.set, glow, r); else if (l.what === 'mosque') { mosque(b, l.len / 2, l.set, glow, r); for (const x of [-2.4, 2.8]) spots.push({ s: s + l.side * -x, d: d + l.side * 6.5, rot: (l.side * Math.PI) / 2 + x * 0.3, pose: 'stand', seed: r(), y: 0.02 }); }
   else { square(b, l.len / 2, l.set, glow, r); for (const x of [-9.4, 9]) spots.push({ s: s + l.side * -x, d: d + l.side * 7, rot: (l.side * Math.PI) / 2, pose: 'sit', seed: r(), y: 0.02 }); }
   // Footprints for the sun: the building, or the monument in the middle of the square
-  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : l.what === 'mosque' ? [-17.5, 7, 14, 18] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
+  const [z, half, deep, high] = l.what === 'church' ? [0, 6, 12, 16] : l.what === 'school' ? [-6, l.len / 2 - 3, 14, 18] : l.what === 'consulate' ? [0, 14, 10, 12] : l.what === 'tower' ? [-7, 8.5, 17, 50] : l.what === 'mosque' ? [-17.5, 7, 14, 18] : [-10.7, 2.3, 4.6, 9], o = b.point(0, 0, z), f = b.point(0, 0, z + 1);
   shade.push({ x: o.x, z: o.z, turn: Math.atan2(f.x - o.x, f.z - o.z), half, deep, high });
   return b;
 });
