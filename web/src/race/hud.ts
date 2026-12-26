@@ -13,7 +13,8 @@ const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final:
   : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake; $('#bustname').textContent = T.bust;
 const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
-  steer: ['Yön ver: ◀ ▶', 'Steer: ◀ ▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: dönerken freni basılı tut', 'Drift: keep the brake down in the turn', '#brake'],
+  launch: ['Işıklar yeşile dönünce ⚡ nitroya bas', 'Hit ⚡ nitro as the lights turn green', '#nitro'],
+  steer: ['Yön ver: ◀\u00a0▶', 'Steer: ◀\u00a0▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: yönü basılı tut, frene dokun', 'Drift: hold a steer, then tap brake', '#brake'],
   nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk sarı izdeyken yeniden bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
 };
 let teacher: Teacher, told: Lesson | undefined;
@@ -46,7 +47,7 @@ const flag = (id: string, c: string, on: boolean): void => { el(id).classList.to
 const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
 const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
-  ends: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '' });
+  ends: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '', lit: '' });
 // score and target numbers, grouped the way the reader writes them
 const num = (v: number): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB');
 let S = fresh();
@@ -161,8 +162,11 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   if (turn !== S.turn) { S.turn = turn; const dial = el<SVGCircleElement>('#rev'); dial.style.strokeDashoffset = String(ARC * (1 - turn / 200)); dial.style.stroke = turn > 180 ? '#ff4a3a' : '#fff'; }
   if (fill !== S.fill) { S.fill = fill; el('#fill').style.transform = `scaleX(${fill / 400})`; }
   flag('#nitro', 'ready', c.nitro > 0.25); flag('#bar', 'boost', c.boosting); flag('#bar', 'low', c.nitro < 0.12);
-  const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); play(e, 'pop'); sound.shot('countdown_beep', 0.7); }
-  if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
+  const cd = Math.ceil(-race.clock); if (grid && cd < S.beat && cd <= 3 && cd >= 1) { S.beat = cd; const e = $('#count'); e.textContent = String(cd); e.className = ''; play(e, 'pop'); sound.shot('countdown_beep', 0.7); haptic('tap', 0.4); }
+  if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; e.className = 'go'; play(e, 'pop'); sound.shot('countdown_go', 0.8); haptic('hit', 0.7); } }
+  // Three lamps over the grid, lit red one by one and all green on the start; the nitro button lights green for as long as a press launches
+  const lit = race.phase === 'finish' || (!grid && race.clock > 1.2) || race.clock < -3.3 ? 'off' : grid ? `r${Math.max(0, Math.min(3, 4 - cd))}` : 'go'; if (lit !== S.lit) { S.lit = lit; el('#lights').dataset.s = lit; }
+  flag('#nitro', 'now', race.clock > -0.2 && race.clock < 0.3 && race.phase !== 'finish');
   if (S.call > 0) S.call -= dt;
   laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
   // wind at the edges of the picture: only from about 200 km/h, or on nitro
