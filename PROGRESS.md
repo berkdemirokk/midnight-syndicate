@@ -1,5 +1,11 @@
 # Progress
 
+## Session 2026-12-26 (cloud): version 1.3.0, new roads, free drive, shop, less heat (branch claude/lucid-einstein-zyecrc, draft PR #35)
+- Owner's list: heat, more roads, more driving, opening screen, a way to earn, more features. What was built and what is open: table at the top of `web/docs/HANDOFF.md`; shop and the owner's steps: `web/docs/STORE_1.3.0.md`.
+- Cars at night without white hairlines, people's faces, shaded vans; season 3 with 20 races, 17 achievements, 60 events.
+- Evidence: type check, 96/96 tests, build; the scripted career driver reaches the podium in all 60 races; pictures of both roads by night and sunset, opening, loading card, menu, free drive and shop were looked at. Pictures come from a CPU renderer.
+- Not checked: an iPhone (heat included), a real or Sandbox purchase, the state of the five products in App Store Connect, two phones online, sound by ear.
+
 ## Session 2026-12-25 (owner's PC, night): red bridge, build 111 on TestFlight, 1.2.0 waiting for review (draft PR #35)
 - Bosphorus bridge rebuilt in code (two towers, thin hangers, piers) and lit red on the owner's order (`47f80e02d`, `8bb148cfc`). `landmark_bridge_v2_lod1.glb` is no longer loaded but still ships.
 - Evidence: type check, 90/90 tests, build, play-through and online check on the desktop; the bridge pictures and the simulator menu of build 110 were looked at. Build 111 (same commit) uploaded to TestFlight, run 51812765472.

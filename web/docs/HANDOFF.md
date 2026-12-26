@@ -1,6 +1,19 @@
-# Handoff, 2026-12-25 (night)
+# Handoff, 2026-12-26
 
-**Start here.** The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). It passes the type check and 90 tests. The gap list and who closed what: `web/docs/GAPS_2026-12-25.md`, "Wave 4".
+**Start here.** The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). The owner asked on 2026-12-26 for: more roads, more driving, less heat, a better opening screen, a way to earn money, more features. All six are built; version is now **1.3.0**, and no build of it is on TestFlight yet.
+
+| Asked for | Built | Still open |
+|---|---|---|
+| Heat | Phone picture 2.0 instead of 2.4 pixels a point (30% fewer pixels in a race), menu and garage 30 pictures a second when untouched (65% fewer), mirror every second picture, the first heat warning cuts a third of the pixels, steps come back after 75 s | **Must be felt on an iPhone**: 15 minutes of racing |
+| Roads | Galata (tower built in code, `landmarks.ts` `tower`) and Bagdat Avenue: five places | Own leaderboards in App Store Connect |
+| Driving | Two Shores Cup: season 3, 20 races on the new roads (events 41 to 60); free drive (`mode: 'free'`), pays up to 20.000 a day | Balance by human play |
+| Opening | Launch logo, opening picture, loading card with street and tip | |
+| Money | Shop with five one-time purchases: `docs/STORE_1.3.0.md` | Owner's steps in App Store Connect, a Sandbox purchase |
+| Looks | No white hairlines on cars at night, warm faces beside a phone screen, shaded vans | Hands and faces close up |
+
+# Before that, 2026-12-25 (night)
+
+The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). It passes the type check and 90 tests. The gap list and who closed what: `web/docs/GAPS_2026-12-25.md`, "Wave 4".
 
 **Release state.** Build 111 (`8bb148cfc`) is on TestFlight, and 1.2.0 with that build is Waiting for Review since 19:46, manual release. The three leaderboards are not part of that submission.
 
