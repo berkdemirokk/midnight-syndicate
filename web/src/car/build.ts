@@ -115,8 +115,10 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
   }
   // Wheel housings
   if (!design.ownHousings && design.housing !== false) for (const s of [DIM.axleF, DIM.axleR]) {
-    const c = new THREE.CylinderGeometry(0.42, 0.42, 0.36, 28, 1, true); c.rotateZ(Math.PI / 2); c.translate(0.76, DIM.wheelR + 0.01, s - MID); put('cabin', clean(c));
-    const d = new THREE.CircleGeometry(0.42, 28); d.rotateY(Math.PI / 2); d.translate(0.58, DIM.wheelR + 0.01, s - MID); put('cabin', clean(d));
+    // Housing radius follows the tyre; points that would sink under the road are lifted to a flat floor, so no dark wedge shows below the arch
+    const HR = Math.max(0.42, DIM.wheelR + 0.05), floor = (g: THREE.BufferGeometry): THREE.BufferGeometry => { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) p.setY(i, Math.max(0.03, p.getY(i))); g.computeVertexNormals(); return g; };
+    const c = new THREE.CylinderGeometry(HR, HR, 0.36, 28, 1, true); c.rotateZ(Math.PI / 2); c.translate(0.76, DIM.wheelR + 0.01, s - MID); put('cabin', clean(floor(c)));
+    const d = new THREE.CircleGeometry(HR, 28); d.rotateY(Math.PI / 2); d.translate(0.58, DIM.wheelR + 0.01, s - MID); put('cabin', clean(floor(d)));
   }
   return merge(bag);
 }
