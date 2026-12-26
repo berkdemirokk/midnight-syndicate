@@ -26,12 +26,16 @@ export const feel = (R: Race): void => {
   if (R.phase === 'finish' && phase !== 'finish' && R.result === 1) haptic('win'); phase = R.phase;
 };
 
-/** Steps of saving, from cool to very hot: share of the resolution, of the particles and of the mirror, and frames a second. */
-export const STEPS = [{ scale: 1, rate: 1, mirror: 1, fps: 60 }, { scale: 0.9, rate: 0.8, mirror: 0.75, fps: 60 }, { scale: 0.75, rate: 0.55, mirror: 0.5, fps: 30 }, { scale: 0.65, rate: 0.4, mirror: 0.4, fps: 30 }];
+/** Steps of saving, from cool to very hot: share of the resolution, of the particles and of the mirror, how many pictures share one mirror, and frames a second.
+ *  The first warning already takes a third of the pixels away: a phone that is let go to "serious" is dimmed by iOS and takes minutes to come back. */
+export const STEPS = [{ scale: 1, rate: 1, mirror: 1, every: 2, fps: 60 }, { scale: 0.8, rate: 0.7, mirror: 0.6, every: 3, fps: 60 }, { scale: 0.7, rate: 0.5, mirror: 0.5, every: 2, fps: 30 }, { scale: 0.6, rate: 0.35, mirror: 0.4, every: 3, fps: 30 }];
+/** The menu and the garage hardly move by themselves: full rate only while they are touched and for this long after, seconds. */
+export const LIVELY = 2.5;
+export const idleFps = (since: number, fps: number): number => (since < LIVELY ? fps : Math.min(fps, 30));
 /** iOS thermalState 0 to 3 and Low Power Mode to a step. */
 export const heatLevel = (thermal: number, low: boolean): number => Math.max(low ? 2 : 0, thermal >= 1 && thermal <= 3 ? Math.floor(thermal) : 0);
 /** How long it has to stay cooler before one step is given back, seconds: the picture must not flicker between two. */
-export const COOL = 30;
+export const COOL = 75;
 export const heat = { level: 0, want: 0, cool: 0 };
 export const warm = (dt: number): number => {
   if (heat.want >= heat.level) { heat.level = heat.want; heat.cool = 0; } else if ((heat.cool += dt) >= COOL) { heat.level--; heat.cool = 0; }

@@ -14,7 +14,7 @@ export const touch = matchMedia('(pointer: coarse)').matches || q.has('touch');
 export type Tier = 'phone' | 'desk';
 export const tier: Tier = (q.get('tier') as Tier | null) ?? (touch ? 'phone' : 'desk');
 /** maxScale, sharp, saving: pixels drawn per point for the three picture settings. An iPhone 16 has three. */
-export const QUALITY = { phone: { mirror: 768, msaa: 4, maxScale: 2.4, sharp: 3, saving: 1.6, bloom: 0.5, heroCar: 'race' }, desk: { mirror: 768, msaa: 4, maxScale: 1.5, sharp: 2, saving: 1.2, bloom: 1, heroCar: 'race' } } as const;
+export const QUALITY = { phone: { mirror: 640, msaa: 4, maxScale: 2, sharp: 2.6, saving: 1.5, bloom: 0.5, heroCar: 'race' }, desk: { mirror: 768, msaa: 4, maxScale: 1.5, sharp: 2, saving: 1.2, bloom: 1, heroCar: 'race' } } as const;
 export const Q = QUALITY[tier];
 
 export const r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.info.autoReset = false; $('#view').append(r.domElement);

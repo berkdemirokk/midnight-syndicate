@@ -9,7 +9,7 @@ import { FLEET, READY } from './car/fleet';
 import { $, Q, fit, fx, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
-import { STEPS, feel, governor, haptic, pacer, warm } from './native';
+import { STEPS, feel, governor, haptic, idleFps, pacer, warm } from './native';
 import { hud, resetHud } from './race/hud';
 import type { PlaceId, Time } from './race/place';
 import { Drama } from './race/drama';
@@ -56,9 +56,10 @@ addEventListener('resize', () => requestAnimationFrame(() => { if (mode === 'gar
 
 let last = performance.now(), frames = 0;
 // Pixels drawn answer the setting, the heat and, on "auto", the frame time. Render targets are rebuilt at most every two seconds.
-const due = pacer(), govern = governor(); let share = 1, applied = -1, fps = 60, built = -1e9;
+const due = pacer(), govern = governor(); let share = 1, applied = -1, fps = 60, built = -1e9, every = 1, touched = 0;
+for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'resize']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
 const quality = (dt = 0): void => {
-  const level = warm(dt), s = STEPS[level]; fps = Math.min(s.fps, settings.fps);
+  const level = warm(dt), s = STEPS[level]; fps = Math.min(s.fps, settings.fps); every = test ? 1 : s.every; if (mode === 'garage') fps = idleFps((performance.now() - touched) / 1000, fps);
   const want = q.has('scale') ? Number(q.get('scale')) : Math.min(devicePixelRatio, settings.picture === 'sharp' ? Q.sharp : settings.picture === 'saving' ? Q.saving : Q.maxScale);
   const scale = q.has('scale') ? want : Math.max(Math.min(1.25, want), want * s.scale * (settings.picture === 'auto' ? share : 1)), now = performance.now();
   if (Math.abs(scale - screen.scale) > 0.001 && (!dt || now - built > 2000)) { screen.scale = scale; built = now; fit(); }
@@ -88,7 +89,7 @@ const frame = (now: number): void => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; quality(dt);
   if (menu.open && !net) return; // an online race does not wait for a menu
   if (mode === 'race') raceFrame(test && !net ? 1 / 30 : dt, dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
-  r.info.reset(); if (mode === 'race') view!.drawMirror(); fx.render(dt);
+  r.info.reset(); if (mode === 'race' && frames % every === 0) view!.drawMirror(); fx.render(dt);
   Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
   if (!test && mode === 'race' && settings.picture === 'auto') share = govern(dt, fps);
 };
