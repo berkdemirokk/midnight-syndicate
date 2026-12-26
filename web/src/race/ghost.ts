@@ -11,7 +11,7 @@ export class GhostCar {
   readonly ready: Promise<void>;
   constructor(private readonly parent: THREE.Object3D, id: CarId) {
     this.ready = loadCar(id, 'far').then(model => {
-      if (this.dead) return; const car = (this.car = new Car(model, { id }));
+      if (this.dead) return; const car = (this.car = new Car(model, { id, join: false }));
       car.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.material = this.skin; m.castShadow = m.receiveShadow = false; } });
       car.visible = false; parent.add(car);
     });

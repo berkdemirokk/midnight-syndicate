@@ -98,12 +98,12 @@ export class World {
 
 /** A car for the mirror: vertices nearer than 9 cm are joined, wheels and body in three draws. Wet asphalt cannot show more. */
 const lowCar = (car: Car): THREE.Group => {
-  const by = new Map<THREE.Material, { id: Map<string, number>; p: number[]; i: number[]; seen: Set<string> }>(), out = new THREE.Group(), v = new THREE.Vector3(), inv = car.matrixWorld.clone().invert(), M = new THREE.Matrix4(); let dark: THREE.Material | undefined;
-  car.traverse(o => { if (o.name === 'trim') dark = (o as THREE.Mesh).material as THREE.Material; });
-  car.traverse(o => { const m = o as THREE.Mesh; if (!m.isMesh || m.name === 'mesh') return; const own = m.name === 'paint' || m.name === 'tail' || m.name === 'drl' ? (m.material as THREE.Material) : dark ?? (m.material as THREE.Material); let g = by.get(own); if (!g) by.set(own, (g = { id: new Map(), p: [], i: [], seen: new Set() }));
+  const by = new Map<THREE.Material, { id: Map<string, number>; p: number[]; i: number[]; seen: Set<string> }>(), out = new THREE.Group(), v = new THREE.Vector3(), all = car.pieces(), inv = car.matrixWorld.clone().invert(), M = new THREE.Matrix4(); let dark: THREE.Material | undefined;
+  for (const o of all) if (o.name === 'trim') dark = o.material as THREE.Material;
+  for (const m of all) { if (m.name === 'mesh') continue; const own = m.name === 'paint' || m.name === 'tail' || m.name === 'drl' ? (m.material as THREE.Material) : dark ?? (m.material as THREE.Material); let g = by.get(own); if (!g) by.set(own, (g = { id: new Map(), p: [], i: [], seen: new Set() }));
     const P = m.geometry.getAttribute('position'), ix = m.geometry.index!, C = m.name === 'tail' || m.name === 'drl' ? 0.05 : 0.09, map: number[] = []; M.multiplyMatrices(inv, m.matrixWorld);
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const k = `${Math.round(v.x / C)},${Math.round(v.y / C)},${Math.round(v.z / C)}`; let j = g.id.get(k); if (j === undefined) { g.id.set(k, (j = g.p.length / 3)); g.p.push(v.x, v.y, v.z); } map.push(j); }
-    for (let i = 0; i < ix.count; i += 3) { const [a, b, c] = [map[ix.getX(i)], map[ix.getX(i + 1)], map[ix.getX(i + 2)]]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y).join(); if (!g.seen.has(k)) { g.seen.add(k); g.i.push(a, b, c); } } });
+    for (let i = 0; i < ix.count; i += 3) { const [a, b, c] = [map[ix.getX(i)], map[ix.getX(i + 1)], map[ix.getX(i + 2)]]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y).join(); if (!g.seen.has(k)) { g.seen.add(k); g.i.push(a, b, c); } } }
   for (const [m, g] of by) { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); e.setIndex(g.i); e.computeVertexNormals(); e.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((g.p.length / 3) * 2), 2)); out.add(new THREE.Mesh(e, m)); } return out;
 };
 

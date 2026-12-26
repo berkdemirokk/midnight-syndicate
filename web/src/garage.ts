@@ -52,10 +52,10 @@ export class Garage {
 
   // ---------- cars
   private get(id: CarId): Promise<Shown> {
-    let p = this.show.get(id); if (!p) this.show.set(id, (p = Promise.all([loadCar(id, HERO), loadCar(id, 'far')]).then(([m, f]) => { const root = new THREE.Group(), car = new Car(m, { id }), low = new Car(f, { id }); car.setWheels(0.3, 0.3); low.setWheels(0.3, 0.3); const proxy = new StaticCar(low, FLEET[id].paint), stripe = livery(proxy.paint, id); proxy.visible = false; root.add(car, proxy); const s = { root, car, low, proxy, stripe, worn: '{}', shade: this.hall.shadowFor(id) }; this.warm(s); return s; }))); this.show.delete(id); this.show.set(id, p); this.trim(); return p;
+    let p = this.show.get(id); if (!p) this.show.set(id, (p = Promise.all([loadCar(id, HERO), loadCar(id, 'far')]).then(([m, f]) => { const root = new THREE.Group(), car = new Car(m, { id }), low = new Car(f, { id, join: false }); car.setWheels(0.3, 0.3); low.setWheels(0.3, 0.3); const proxy = new StaticCar(low, FLEET[id].paint), stripe = livery(proxy.paint, id); proxy.visible = false; root.add(car, proxy); const s = { root, car, low, proxy, stripe, worn: '{}', shade: this.hall.shadowFor(id) }; this.warm(s); return s; }))); this.show.delete(id); this.show.set(id, p); this.trim(); return p;
   }
   /** Nine cars at full detail would fill a phone: the last three looked at stay on the GPU, the rest wait as plain data. */
-  private trim(): void { for (const [id, p] of [...this.show].slice(0, -3)) { if (id === this.car) continue; this.show.delete(id); void p.then(s => { if (s === this.now) return; s.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); s.shade.dispose(); }).catch(() => undefined); } }
+  private trim(): void { for (const [id, p] of [...this.show].slice(0, -3)) { if (id === this.car) continue; this.show.delete(id); void p.then(s => { if (s === this.now) return; s.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); s.car.dispose(); s.shade.dispose(); }).catch(() => undefined); } }
   /** Uploads a freshly loaded car while the old one is still on show, so the swap itself costs no frame. */
   private warm(s: Shown): void { const t = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }), w = new THREE.Scene(), c = new THREE.PerspectiveCamera(60, 1, 0.1, 20), was = r.getRenderTarget(); w.environment = this.hall.env; c.position.set(5, 2, 5); c.lookAt(0, 0, 0); s.proxy.visible = true; w.add(s.root); r.setRenderTarget(t); r.render(w, c); r.setRenderTarget(was); s.proxy.visible = false; w.remove(s.root); r.initTexture(s.shade); t.dispose(); }
   /** Puts a car on the turntable. The old one stays until the new one is loaded, and for good if it cannot be. */
@@ -78,7 +78,7 @@ export class Garage {
     await this.ready; const car = new Car(await loadCar(id, 'far'), { id }), W = 320, H = 150; car.setWheels(0, 0.25); car.dress(look); car.paint.color.set(paint);
     const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(11.5, W / H, 0.1, 40), t = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }), px = new Uint16Array(W * H * 4), was = r.getRenderTarget(), alpha = r.getClearAlpha();
     s.add(car); s.environment = this.hall.env; s.environmentIntensity = 1.6; c.position.set(-9.5, 2.6, -9); c.lookAt(0, 0.6, 0);
-    r.setRenderTarget(t); r.setClearAlpha(0); r.clear(); r.render(s, c); r.readRenderTargetPixels(t, 0, 0, W, H, px); r.setRenderTarget(was); r.setClearAlpha(alpha); t.dispose();
+    r.setRenderTarget(t); r.setClearAlpha(0); r.clear(); r.render(s, c); r.readRenderTargetPixels(t, 0, 0, W, H, px); r.setRenderTarget(was); r.setClearAlpha(alpha); t.dispose(); car.dispose();
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!, im = x.createImageData(W, H), h = THREE.DataUtils.fromHalfFloat, tone = (v: number): number => Math.round(255 * Math.min(1, (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14)) ** (1 / 2.2));
     for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const a = ((H - 1 - y) * W + i) * 4, b = (y * W + i) * 4, k = Math.min(1, h(px[a + 3])); for (let j = 0; j < 3; j++) im.data[b + j] = k ? tone(h(px[a + j]) / k) : 0; im.data[b + 3] = Math.round(k * 255); }
     x.putImageData(im, 0, 0); return cv.toDataURL('image/png');

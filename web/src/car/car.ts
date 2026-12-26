@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
 import { livery, noWing, rimFor, wingFor, type Livery } from './look';
+import { CarSkeleton, join, joined, lookOf, SATIN, type Piece } from './merge';
 import { loadModel, type Model } from './model';
 import { streetPaint } from './paint';
 import { plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
@@ -89,10 +90,7 @@ const lightGuide = <M extends THREE.MeshBasicMaterial>(m: M): M => {
  * drained of colour; only the chamfers, turned part way up, keep a thin cool line. */
 const satin = <M extends THREE.Material>(m: M): M => {
   m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vBack;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBack = position.z;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBack;').replace('#include <opaque_fragment>', `
-  { float l = dot(outgoingLight, vec3(.2126, .7152, .0722)), up = (vec4(normal, 0.) * viewMatrix).y;
-    outgoingLight = mix(vec3(l), outgoingLight, .25) * (.022 / (.022 + l));
-    outgoingLight += vec3(.028, .031, .038) * smoothstep(.2, .55, up) * (1. - smoothstep(.75, .92, up));
-    outgoingLight += vec3(.012, .001, .001) * smoothstep(.05, -.5, up) * smoothstep(1.5, 2.1, vBack); } // the tail lamps' light off the road reaches only the very back
+  { ${SATIN} }
   #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'satin'; return m;
 };
@@ -114,7 +112,22 @@ const materials = () => fixed ??= street({
   caliper: new THREE.MeshPhysicalMaterial({ color: 0xc10d0f, roughness: 0.3, clearcoat: 0.8 }),
 });
 
+/** Parts drawn together: all plain standard shading on both faces (the black plastic, grille, cabin and leather), and on the front face only (lamps and chrome). */
+const JOIN = { inside: ['trim', 'mesh', 'cabin', 'hide', 'seat'], front: ['drl', 'chrome'] } as const satisfies Record<string, Mat[]>;
+let joinMats: Record<keyof typeof JOIN, THREE.MeshStandardMaterial> | undefined;
+const joinMat = () => joinMats ??= { inside: joined({ side: THREE.DoubleSide, map: (materials().mesh as THREE.MeshStandardMaterial).map, key: 'join-inside' }), front: joined({ side: THREE.FrontSide, key: 'join-front' }) };
+/** Joined geometry, made once per model and kept with it, like the model's own parts. */
+const joins = new WeakMap<Model, Map<string, THREE.BufferGeometry>>();
+const joinOnce = (model: Model, key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry => {
+  let m = joins.get(model); if (!m) joins.set(model, m = new Map()); let g = m.get(key); if (!g) m.set(key, g = make()); return g;
+};
+/** Calipers in each car's own colour, shared by every car of that kind. */
+const calipers = new Map<CarId, THREE.MeshPhysicalMaterial>();
+
 export const BARS = new Set<CarId>(['aurelion', 'falke', 'kante']);
+/** join: false keeps one mesh per part and per wheel, for code that bakes a car into something else rather than drawing it. */
+export interface CarBuild { join?: boolean }
+type Wheel = { p: WheelParts; front: boolean; roll: THREE.Object3D; clamp: THREE.Object3D };
 export class Car extends THREE.Group {
   readonly paint: THREE.MeshPhysicalMaterial;
   readonly rimMat: THREE.MeshStandardMaterial;
@@ -129,42 +142,80 @@ export class Car extends THREE.Group {
   private readonly wing: THREE.Mesh[] = [];
   private readonly steer: THREE.Object3D[] = [];
   private readonly fine: THREE.Object3D[] = []; // brake discs and calipers: eight draws nobody sees from across the road
-  constructor(g: Model, o: CarOptions) {
+  private readonly wheelList: Wheel[] = [];
+  /** Every part as its own mesh, before joining: what the mirror's stand-in and other bakes are made from. */
+  private readonly parts: { name: string; g: THREE.BufferGeometry; m: THREE.Material; on: THREE.Object3D; wheel?: Wheel; rim?: true }[] = [];
+  private readonly own: THREE.Material[] = [];
+  private skeleton?: THREE.Skeleton;
+  private rimJoined?: THREE.SkinnedMesh; private rimDesign = 0;
+  constructor(g: Model, o: CarOptions & CarBuild) {
     super();
-    const m = materials(), entry = FLEET[o.id ?? 'kagero'], DIM = entry.dim, mid = (DIM.axleF + DIM.axleR) / 2;
+    const m = materials(), entry = FLEET[o.id ?? 'kagero'], DIM = entry.dim, mid = (DIM.axleF + DIM.axleR) / 2, together = o.join !== false;
     const wheels = [true, false].flatMap(front => [1, -1].map(side => ({ x: side * (front ? DIM.trackF : DIM.trackR), z: (front ? DIM.axleF : DIM.axleR) - mid, front })));
-    const cal = (m.caliper as THREE.MeshPhysicalMaterial).clone(); cal.color.set(entry.caliper);
+    let cal = calipers.get(entry.id); if (!cal) { calipers.set(entry.id, cal = (m.caliper as THREE.MeshPhysicalMaterial).clone()); cal.color.set(entry.caliper); }
     this.paint = new THREE.MeshPhysicalMaterial({ color: o.paint ?? entry.paint, metalness: 0.45, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.035, side: THREE.DoubleSide });
     this.rimMat = new THREE.MeshStandardMaterial({ color: o.rim ?? entry.rim, metalness: 0.95, roughness: 0.27, side: THREE.DoubleSide });
     soft(this.paint, 1, 0.3); streetPaint(this.paint);
     this.carId = entry.id; this.stripe = livery(this.paint, entry.id); this.rimWas = o.rim ?? entry.rim;
     this.tailMat = lightGuide((m.tail as THREE.MeshBasicMaterial).clone());
+    this.own.push(this.paint, this.rimMat, this.tailMat);
     // A car with its own roof colour has a dark canopy: tone down the sky in it, or the grazing reflection turns black to pale grey.
     const canopy = new Map<Mat, THREE.Material>();
     if (entry.roof) {
       const roof = streetPaint(soft((m.gloss as THREE.MeshPhysicalMaterial).clone(), 0.22), 0), pane = streetPaint(soft((m.glass as THREE.MeshPhysicalMaterial).clone(), 0.22), 0);
-      roof.color.set(entry.roof); pane.opacity = 0.8; canopy.set('gloss', roof).set('glass', pane);
+      roof.color.set(entry.roof); pane.opacity = 0.8; canopy.set('gloss', roof).set('glass', pane); this.own.push(roof, pane);
     }
-    for (const [k, gm] of g.body as Map<Mat, THREE.BufferGeometry>) {
-      const mesh = new THREE.Mesh(gm, k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : k === 'plate' ? plate(entry.id) : canopy.get(k) ?? m[k]);
+    const body = g.body as Map<Mat, THREE.BufferGeometry>, group = new Map<Mat, keyof typeof JOIN>();
+    if (together) for (const [k, list] of Object.entries(JOIN) as [keyof typeof JOIN, readonly Mat[]][]) { const here = list.filter(n => body.has(n)); if (here.length > 1) for (const n of here) group.set(n, k); }
+    for (const [k, gm] of body) {
+      const mat = k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : k === 'plate' ? plate(entry.id) : canopy.get(k) ?? m[k]; this.parts.push({ name: k, g: gm, m: mat, on: this.body });
+      if (group.has(k)) continue;
+      const mesh = new THREE.Mesh(gm, mat);
       mesh.name = k; if (k === 'line') this.fine.push(mesh); mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
+    }
+    for (const k of Object.keys(JOIN) as (keyof typeof JOIN)[]) {
+      const list = JOIN[k].filter(n => group.get(n) === k); if (!list.length) continue;
+      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: lookOf(m[n] as THREE.MeshStandardMaterial, n === 'trim') }))));
+      const mesh = new THREE.Mesh(geo, joinMat()[k]); mesh.name = k; mesh.castShadow = true; this.body.add(mesh);
     }
     this.add(this.body);
     for (const wd of wheels) {
-      const p = wd.front ? g.front : g.rear, hub = new THREE.Group(), roll = new THREE.Group();
+      const p = wd.front ? g.front : g.rear, hub = new THREE.Group(), roll = together ? new THREE.Bone() : new THREE.Group();
       hub.position.set(wd.x, DIM.wheelR, wd.z);
       const face = new THREE.Group(); if (wd.x < 0) face.rotation.y = Math.PI;
-      const add = (parent: THREE.Object3D, ge: THREE.BufferGeometry, mt: THREE.Material): THREE.Mesh => { const h = new THREE.Mesh(ge, mt); h.castShadow = true; parent.add(h); return h; };
-      add(roll, p.tyre, m.tyre); this.rimMeshes.push({ mesh: add(roll, p.rim, this.rimMat), p, front: wd.front }); this.fine.push(add(roll, p.disc, m.disc));
       // Calipers sit behind the front axle and ahead of the rear one; the shape's arc opens towards -Z before turning.
-      const clamp = add(face, p.caliper, cal); this.fine.push(clamp); const toRear = wd.front ? 1 : -1; clamp.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0;
+      const toRear = wd.front ? 1 : -1, clamp = together ? new THREE.Bone() : new THREE.Mesh(p.caliper, cal); clamp.rotation.x = (wd.x < 0 ? -toRear : toRear) > 0 ? Math.PI : 0; face.add(clamp);
+      const w: Wheel = { p, front: wd.front, roll, clamp }; this.wheelList.push(w);
+      this.parts.push({ name: 'caliper', g: p.caliper, m: cal, on: clamp, wheel: w }, { name: 'tyre', g: p.tyre, m: m.tyre, on: roll, wheel: w }, { name: 'rim', g: p.rim, m: this.rimMat, on: roll, wheel: w, rim: true }, { name: 'disc', g: p.disc, m: m.disc, on: roll, wheel: w });
+      if (!together) {
+        const add = (parent: THREE.Object3D, ge: THREE.BufferGeometry, mt: THREE.Material): THREE.Mesh => { const h = new THREE.Mesh(ge, mt); h.castShadow = true; parent.add(h); return h; };
+        add(roll, p.tyre, m.tyre); this.rimMeshes.push({ mesh: add(roll, p.rim, this.rimMat), p, front: wd.front }); this.fine.push(add(roll, p.disc, m.disc));
+        (clamp as THREE.Mesh).castShadow = true; this.fine.push(clamp);
+      }
       face.add(roll); hub.add(face); this.add(hub); this.spin.push(roll); if (wd.front) this.steer.push(hub);
       roll.userData.dir = wd.x < 0 ? -1 : 1;
+    }
+    if (together) {
+      // The four wheels as one skinned mesh per part: a bone for each wheel's roll, and one for each caliper
+      this.updateMatrixWorld(true);
+      const W = this.wheelList, bones = [...W.map(w => w.roll), ...W.map(w => w.clamp)] as THREE.Bone[], rest = bones.map(b => b.matrixWorld.clone());
+      this.skeleton = new CarSkeleton(bones, rest, this);
+      const wheelGeo = (key: string, part: (w: Wheel) => THREE.BufferGeometry, onClamp = false): THREE.BufferGeometry =>
+        joinOnce(g, `${entry.id}:wheel:${key}`, () => join(W.map((w, i): Piece => ({ g: part(w), at: rest[onClamp ? i + 4 : i], bone: onClamp ? i + 4 : i })), true));
+      const skinned = (geo: THREE.BufferGeometry, mat: THREE.Material): THREE.SkinnedMesh => {
+        const s = new THREE.SkinnedMesh(geo, mat); s.bindMode = THREE.DetachedBindMode; s.bind(this.skeleton!, new THREE.Matrix4()); s.castShadow = true; this.fit(s); this.add(s); return s;
+      };
+      skinned(wheelGeo('tyre', w => w.p.tyre), m.tyre); this.rimJoined = skinned(wheelGeo('rim:0', w => w.p.rim), this.rimMat);
+      this.fine.push(skinned(wheelGeo('disc', w => w.p.disc), m.disc), skinned(wheelGeo('caliper', w => w.p.caliper, true), cal));
+      this.rimGeo = (design: number) => design ? wheelGeo(`rim:${design}`, w => rimFor(this.carId, design, w.front, w.p)) : wheelGeo('rim:0', w => w.p.rim);
     }
     this.model = g;
     for (const mesh of this.body.children as THREE.Mesh[]) if (mesh.name === 'glass' || mesh.name === 'plate') this.panes.push({ mesh, was: mesh.material as THREE.Material });
     if (o.look) this.dress(o.look);
   }
+  private rimGeo?: (design: number) => THREE.BufferGeometry;
+  /** Culled by the wheels' resting shape, a little larger for the front wheels' steering. */
+  private fit(s: THREE.SkinnedMesh): void { s.boundingBox = s.geometry.boundingBox!.clone(); s.boundingSphere = s.geometry.boundingSphere!.clone(); s.boundingSphere.radius += 0.15; }
   private readonly model!: Model;
   /** Puts a look on, or with none takes the car back to how it left the factory. Paint colour is set on `paint` by the caller. */
   dress(look: Look = {}): void {
@@ -172,6 +223,7 @@ export class Car extends THREE.Group {
     this.stripe.uStripe.value = look.stripe ?? 0; this.stripe.uStripeC.value.set(look.stripeColor ?? STRIPE_COLORS[0]);
     this.rimMat.color.set(look.rimColor && RIM_COLORS.includes(look.rimColor) ? look.rimColor : this.rimWas);
     for (const w of this.rimMeshes) swap(w.mesh, rimFor(this.carId, look.rim ?? 0, w.front, w.p));
+    this.rimDesign = look.rim ?? 0; if (this.rimJoined && this.rimGeo) { swap(this.rimJoined, this.rimGeo(this.rimDesign)); this.fit(this.rimJoined); }
     const text = plateText(look.plate);
     for (const { mesh, was } of this.panes) mesh.material = mesh.name === 'plate' ? (text ? ownPlate(text) : was) : tint(was, look.tint ?? 0, !!FLEET[this.carId].roof);
     const design = look.wing ?? 0, parts = design ? wingFor(this.carId, design, this.model.body) : {};
@@ -189,4 +241,19 @@ export class Car extends THREE.Group {
   /** Over 1 the bloom gives each lamp's own shape a soft glow; a bar across the whole tail has far more area and gets less. dim: for the road mirror, which would stretch that glow down the whole lane. */
   setBrake(on: boolean, dim = 1): void { const k = dim * (BARS.has(this.carId) ? 0.45 : 1); if (on) this.tailMat.color.setRGB(8.5 * k, 0.11 * k, 0.06 * k); else this.tailMat.color.setRGB(2.8 * k, 0.01 * k, 0.013 * k); }
   triangles(): number { let n = 0; this.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) n += (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3; }); return n; }
+  /** Every part as a plain mesh where it is now, as if nothing were joined; not drawn. Panes, plate, wing and rims as currently dressed. */
+  pieces(): THREE.Mesh[] {
+    this.updateWorldMatrix(true, true); const out: THREE.Mesh[] = [], wings = (): void => { for (const w of this.wing) { const m = new THREE.Mesh(w.geometry, w.material); m.name = w.name; m.matrixWorld.copy(w.matrixWorld); out.push(m); } };
+    // in the order a walk through the unjoined car meets them: body, wing, then each wheel's caliper, tyre, rim and disc
+    for (const p of this.parts) {
+      if (p.wheel && p === this.parts.find(q => q.wheel)) wings();
+      const mesh = p.wheel ? undefined : (this.body.children as THREE.Mesh[]).find(c => c.name === p.name && c.isMesh && !this.wing.includes(c));
+      const geo = p.rim ? rimFor(this.carId, this.rimDesign, p.wheel!.front, p.wheel!.p) : mesh?.geometry ?? p.g, mat = (mesh?.material as THREE.Material | undefined) ?? p.m;
+      const m = new THREE.Mesh(geo, mat); m.name = p.wheel ? '' : p.name; m.matrixWorld.copy(p.on.matrixWorld); m.matrixAutoUpdate = false; out.push(m);
+    }
+    if (!this.parts.some(q => q.wheel)) wings();
+    return out;
+  }
+  /** GPU memory of this car alone: its own materials and its wheels' bones. Shapes stay with the model. */
+  dispose(): void { this.skeleton?.dispose(); for (const m of this.own) m.dispose(); }
 }

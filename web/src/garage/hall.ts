@@ -101,7 +101,7 @@ export class Hall {
   async lift(show: CarId): Promise<void> {
     const ready = READY().map(c => c.id), rest = ready.filter(c => c !== show), pick = [rest[0] ?? show, rest[1] ?? rest[0] ?? show]; const key = pick.join(); if (this.wanted === key) return; this.wanted = key; const cars = await Promise.all(pick.map(id => loadCar(id, 'far'))).catch(e => { this.wanted = ''; throw e; }); if (this.wanted !== key) return;
     if (this.lifted) { this.group.remove(this.lifted); this.lifted.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); }
-    const g = new THREE.Group(); pick.forEach((id, i) => { const c = new StaticCar(new Car(cars[i], { id }), rest.includes(id) && pick[0] !== pick[1] ? FLEET[id].paint : ['#1d2026', '#8e0f1e'][i]); c.position.set(LIFT.x, LIFT.floors[i], LIFT.z); c.rotation.y = i ? 2.15 : -2.0; g.add(c); }); this.group.add(g); this.lifted = g;
+    const g = new THREE.Group(); pick.forEach((id, i) => { const c = new StaticCar(new Car(cars[i], { id, join: false }), rest.includes(id) && pick[0] !== pick[1] ? FLEET[id].paint : ['#1d2026', '#8e0f1e'][i]); c.position.set(LIFT.x, LIFT.floors[i], LIFT.z); c.rotation.y = i ? 2.15 : -2.0; g.add(c); }); this.group.add(g); this.lifted = g;
   }
   private lifted?: THREE.Group; private wanted = '';
   /** Contact shadow drawn from the car's own measures: the body's soft pool and four tight tyre patches. */

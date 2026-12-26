@@ -65,8 +65,8 @@ export class RaceView {
     removeEventListener('pointerdown', this.tap); removeEventListener('keydown', this.tap); this.leave(); for (const g of [this.world.group, this.fx.group]) g.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry) return; m.geometry.dispose(); for (const k of [m.material].flat()) { for (const u of [...Object.values(k), ...Object.values((k as THREE.ShaderMaterial).uniforms ?? {}).map(x => x.value)]) if (u instanceof THREE.Texture) u.dispose(); k.dispose(); } if (o instanceof THREE.InstancedMesh) o.dispose(); });
     this.mirror.target.dispose(); this.env.dispose();
   }
-  /** Frees what belongs to one race: mirror stand-ins and shadows. */
-  private leave(): void { this.mirror.clear(); for (const e of this.extras) e.dispose(); this.extras = []; for (const { under, glow } of this.views) for (const m of glow ? [under, glow.mesh] : [under]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } this.views = []; }
+  /** Frees what belongs to one race: mirror stand-ins, shadows and the cars' own materials and wheel bones. */
+  private leave(): void { this.mirror.clear(); for (const e of this.extras) e.dispose(); this.extras = []; for (const { under, glow, near, far } of this.views) { for (const m of glow ? [under, glow.mesh] : [under]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } near.dispose(); far.dispose(); } this.views = []; }
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
     await this.world.ready; // the city is whole before the first picture, not a hitch three frames in

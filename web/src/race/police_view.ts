@@ -69,7 +69,7 @@ export class PoliceView {
   constructor(private readonly parent: THREE.Object3D) { parent.add(this.lamp, this.glow.mesh); this.ready = this.load(); }
   private async load(): Promise<void> {
     const model = await loadCar(BASE, 'far'); if (this.dead) return;
-    const car = new Car(model, { id: BASE });
+    const car = new Car(model, { id: BASE, join: false });
     // Sized from the model itself; its nose is towards -Z
     const size = new THREE.Box3().setFromObject(car.body), w = (this.wide = size.max.x), len = size.max.z - size.min.z, roof = (this.roof = size.max.y), nose = -(this.half = size.max.z);
     const extra: THREE.BufferGeometry[] = [];

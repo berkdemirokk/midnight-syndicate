@@ -1,0 +1,88 @@
+/** Fewer draws for the same picture: parts that share a way of shading are joined into one geometry at load time.
+ * Each joined part keeps its own colour, roughness, metalness, glow, grille picture and satin finish as per-vertex values, read by a material made for that.
+ * The four wheels of a car become one skinned mesh per part, each wheel its own bone, so they still roll and steer one by one. */
+import * as THREE from 'three';
+
+export interface Piece {
+  g: THREE.BufferGeometry;
+  /** Where the part sits in the joined geometry's space; none: already there. */
+  at?: THREE.Matrix4;
+  bone?: number;
+  /** Per-vertex shading, taken from the part's own material. */
+  look?: { color: THREE.Color; rough: number; metal: number; map: number; satin: number; glow: THREE.Color };
+}
+
+/** Satin black plastic's shading of outgoingLight (see satin() in car.ts); needs vBack, the object-space z. */
+export const SATIN = `float l = dot(outgoingLight, vec3(.2126, .7152, .0722)), up = (vec4(normal, 0.) * viewMatrix).y;
+    outgoingLight = mix(vec3(l), outgoingLight, .25) * (.022 / (.022 + l));
+    outgoingLight += vec3(.028, .031, .038) * smoothstep(.2, .55, up) * (1. - smoothstep(.75, .92, up));
+    outgoingLight += vec3(.012, .001, .001) * smoothstep(.05, -.5, up) * smoothstep(1.5, 2.1, vBack); // the tail lamps' light off the road reaches only the very back
+`;
+
+const sameType = (list: THREE.BufferAttribute[]): boolean => list.every(a => a.array.constructor === list[0].array.constructor && a.itemSize === list[0].itemSize && a.normalized === list[0].normalized);
+const n3 = new THREE.Matrix3(), v = new THREE.Vector3();
+
+/** One geometry out of many; with bones, also the skinning attributes. Plain copies wherever no transform is needed, so the values are the same bits. */
+export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => {
+  const out = new THREE.BufferGeometry(), counts = pieces.map(p => p.g.getAttribute('position').count), total = counts.reduce((a, b) => a + b, 0);
+  const pos = new Float32Array(total * 3), uv = new Float32Array(total * 2), normals = pieces.map(p => p.g.getAttribute('normal') as THREE.BufferAttribute), moved = pieces.some(p => p.at);
+  const raw = !moved && sameType(normals), N = raw ? new (normals[0].array.constructor as Float32ArrayConstructor)(total * normals[0].itemSize) : new Float32Array(total * 3), ns = raw ? normals[0].itemSize : 3;
+  let o = 0, idx = 0;
+  for (const p of pieces) idx += p.g.index ? p.g.index.count : p.g.getAttribute('position').count;
+  const I = total < 65536 ? new Uint16Array(idx) : new Uint32Array(idx); idx = 0;
+  const look = pieces.some(p => p.look), col = look ? new Float32Array(total * 3) : undefined, pbr = look ? new Float32Array(total * 4) : undefined, glow = look ? new Float32Array(total * 3) : undefined;
+  const skin = skinned ? new Uint8Array(total * 4) : undefined, weight = skinned ? new Uint8Array(total * 4) : undefined;
+  pieces.forEach((p, k) => {
+    const P = p.g.getAttribute('position'), Nn = normals[k], U = p.g.getAttribute('uv'), n = counts[k]; if (p.at) n3.getNormalMatrix(p.at);
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(P, i); if (p.at) v.applyMatrix4(p.at); v.toArray(pos, (o + i) * 3);
+      if (!raw) { v.fromBufferAttribute(Nn, i); if (p.at) v.applyMatrix3(n3).normalize(); v.toArray(N, (o + i) * 3); }
+      if (U) { uv[(o + i) * 2] = U.getX(i); uv[(o + i) * 2 + 1] = U.getY(i); }
+      if (p.look) { p.look.color.toArray(col!, (o + i) * 3); pbr!.set([p.look.rough, p.look.metal, p.look.map, p.look.satin], (o + i) * 4); p.look.glow.toArray(glow!, (o + i) * 3); }
+      if (skin) { skin[(o + i) * 4] = p.bone ?? 0; weight![(o + i) * 4] = 255; }
+    }
+    if (raw) N.set(Nn.array.subarray(0, n * ns), o * ns);
+    if (p.g.index) { const src = p.g.index.array; for (let i = 0; i < src.length; i++) I[idx + i] = src[i] + o; idx += src.length; } else { for (let i = 0; i < n; i++) I[idx + i] = o + i; idx += n; }
+    o += n;
+  });
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(N, ns, raw ? normals[0].normalized : false));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  if (look) { out.setAttribute('color', new THREE.BufferAttribute(col!, 3)); out.setAttribute('pbr', new THREE.BufferAttribute(pbr!, 4)); out.setAttribute('glow', new THREE.BufferAttribute(glow!, 3)); }
+  if (skin) { out.setAttribute('skinIndex', new THREE.BufferAttribute(skin, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(weight!, 4, true)); }
+  out.setIndex(new THREE.BufferAttribute(I, 1)); out.computeBoundingBox(); out.computeBoundingSphere(); return out;
+};
+
+/** A part's own material as per-vertex values for `joined`. */
+export const lookOf = (m: THREE.MeshStandardMaterial, satin: boolean): NonNullable<Piece['look']> =>
+  ({ color: m.color.clone(), rough: m.roughness, metal: m.metalness, map: m.map ? 1 : 0, satin: satin ? 1 : 0, glow: m.emissive.clone().multiplyScalar(m.emissiveIntensity) });
+
+/** Standard shading with colour, roughness, metalness, glow, the grille picture and the satin finish read per vertex.
+ * satin: the black plastic's shading, as car.ts's satin(), applied where the vertex says so. */
+export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: string }): THREE.MeshStandardMaterial => {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, side: o.side, map: o.map ?? null });
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying vec4 vPbr; varying vec3 vGlow; varying float vBack;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPbr; varying vec3 vGlow; varying float vBack;')
+      .replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= mix(vec4(1.), texture2D( map, vMapUv ), step(.5, vPbr.z));\n#endif')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPbr.x;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPbr.y;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;')
+      .replace('#include <opaque_fragment>', `
+  if (vPbr.w > .5) { ${SATIN} }
+  #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => o.key; return m;
+};
+
+/** Bones are read relative to the car, so only the wheels' own turning reaches the shader, whatever carries the car. */
+export class CarSkeleton extends THREE.Skeleton {
+  constructor(bones: THREE.Bone[], rest: THREE.Matrix4[], private readonly car: THREE.Object3D) { super(bones, rest.map(m => m.clone().invert())); }
+  private readonly inv = new THREE.Matrix4(); private readonly rel = new THREE.Matrix4();
+  override update(): void {
+    this.inv.copy(this.car.matrixWorld).invert();
+    for (let i = 0; i < this.bones.length; i++) { this.rel.multiplyMatrices(this.inv, this.bones[i].matrixWorld).multiply(this.boneInverses[i]); this.rel.toArray(this.boneMatrices!, i * 16); }
+    if (this.boneTexture) this.boneTexture.needsUpdate = true;
+  }
+}
