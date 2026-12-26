@@ -87,7 +87,8 @@ const kerbGuard = (b: Bag, lay: Layout, s: number, len: number, side: number, ou
   for (let o = 0.6; o < len; o += 2) { const p = lay.t.at(s + o, side * (H + 0.18)), steel: Look = { c: hex(0x34383c), gloss: full ? 0.6 : 0 };
     if (full) b.lathe([[0.085, 0], [0.08, 0.06], [0.065, 0.12], [0.06, 0.62], [0.062, 0.64], [0.062, 0.74], [0.07, 0.76], [0.05, 0.86], [0, 0.9]], 6, j => (j === 4 || j === 5 ? { c: hex(0xf0b020), glow: 0.55 } : steel), p.x, top, p.z);
     else b.lathe([[0.075, 0], [0.06, 0.86]], 3, steel, p.x, top, p.z); }
-  if (!outer) return;
+  // No guard rail in the cobbled lanes: bollards alone, as the quarter keeps cars off its doorsteps
+  const [a, z] = lay.place.setts ?? [0, 0]; if (!outer || (s > a && s < z)) return;
   // The guard rail: two tubes on the pavement side of the bollards, each drawn as a top and a front strip
   const rail: Look = { c: hex(0x9aa0a4), gloss: 0.65 }, R = full ? [0.82, 0.46] : [0.82];
   for (const y of R) { const t = full ? 0.024 : 0.035, o = 0.26; sideQuad(P(s + len, o - t, top + y - t), P(s, o - t, top + y - t), P(s, o - t, top + y + t), P(s + len, o - t, top + y + t), rail); if (full) sideQuad(P(s + len, o - t, top + y + t), P(s, o - t, top + y + t), P(s, o + t, top + y + t), P(s + len, o + t, top + y + t), { ...rail, c: mul(rail.c, 1.2) }); }
