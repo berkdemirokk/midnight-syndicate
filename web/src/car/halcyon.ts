@@ -61,6 +61,8 @@ const backlight = polygon(smoothLoop(across([[3.34, 0], [3.35, 0.26], [3.4, 0.39
 const PIPE: P2 = [0.53, 0.33];
 const LAMP: P2[] = [[0.32, 0.73], [0.62, 0.732], [0.875, 0.748], [0.885, 0.822], [0.62, 0.814], [0.32, 0.8]];
 const pipeAt = polygon(oval(PIPE, 0.105, 0.044, 3.4));
+// Air leaves the rear wheel houses through a slanted outlet at each corner of the bumper, following the round of the haunch
+const vent = mirrorF(polygon(smoothLoop([[0.69, 0.585], [0.78, 0.615], [0.845, 0.6], [0.86, 0.5], [0.845, 0.43], [0.78, 0.415], [0.7, 0.43], [0.675, 0.5]], 5)));
 
 const cut: Region[] = ([
 
@@ -88,9 +90,11 @@ const cut: Region[] = ([
   { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.65], [0.29, 0.65], [0.262, 0.49], [0, 0.49]]), 0.008), where: rear(4), material: 'trim', inset: [-0.03, 0, 0], wall: 'paint', detail: 0.016 },
   { name: 'pipe bores', view: 'front', field: mirrorF(pipeAt), where: rear(4), material: 'cabin', inset: [-0.1, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'pipe lips', view: 'front', field: mirrorF(grow(pipeAt, 0.017)), where: rear(4), material: 'chrome', inset: [0.012, 0, 0], wall: 'chrome', detail: 0.008 },
-  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.39], [0.36, 0.395], [0.74, 0.385], [0.82, 0.33], [0.82, 0.05], [0, 0.05]]), 0.004), where: rear(3.9), material: 'trim', inset: [-0.045, 0, 0], wall: 'gloss', detail: 0.016 },
+  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.39], [0.36, 0.395], [0.74, 0.385], [0.82, 0.33], [0.82, 0.05], [0, 0.05]]), 0.004), where: rear(3.9), material: 'gloss', inset: [-0.045, 0, 0], wall: 'trim', detail: 0.016 },
+  { name: 'rear vent', view: 'front', field: vent, where: rear(4), material: 'mesh', inset: [-0.045, 0, 0], wall: 'gloss', detail: 0.014, tile: 2 },
+  { name: 'vent lip', view: 'front', field: grow(vent, 0.01), where: rear(4), material: 'gloss', detail: 0.02 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser'], z => 0.705 + 0.02 * smooth(0.55, 0.85, z), 4);
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser', 'rear vent', 'vent lip'], z => 0.705 + 0.02 * smooth(0.55, 0.85, z), 4);
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
@@ -98,7 +102,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
   { view: 'top', pts: [[0.3, 0], [0.31, 0.28], [0.37, 0.46], [0.55, 0.555], [1.0, 0.615], [1.6, 0.665], [2.1, 0.695]], where: p => p[1] > 0.5 && p[0] < 2.5 },
   { view: 'top', pts: [[4.13, 0], [4.135, 0.36], [4.16, 0.48], [4.28, 0.53], [4.46, 0.53]], where: p => p[1] > 0.8 && p[0] > 3.6, race: true },
   { view: 'front', pts: [[0.31, 0.805], [0.305, 0.76], [0.27, 0.715], [0, 0.712]], where: p => p[0] > 4.1, race: true },
-  { view: 'front', pts: [[-0.82, 0.45], [-0.5, 0.435], [0, 0.435], [0.5, 0.435], [0.82, 0.45]], where: p => p[0] > 4.1 },
+  { view: 'front', pts: [[0, 0.435], [0.5, 0.435], [0.82, 0.45]], where: p => p[0] > 4.1 }, // one half, mirrored
 ];
 
 function extras(k: Kit): void {
@@ -106,7 +110,7 @@ function extras(k: Kit): void {
   // Fifteen slats across the grille, set back inside it and bowed a little forward
   for (let i = -7; i <= 7; i++) {
     const z = i * 0.071, a = Math.abs(z), y0 = lipAt(BOT, a) + 0.004, y1 = lipAt(TOP, a) - 0.004;
-    put('chrome', tube([0, 0.2, 0.4, 0.6, 0.8, 1].map((t): V3 => { const y = y0 + (y1 - y0) * t; return [proj.find('front', a, y, p => p[0] < 1).p[0] + 0.056 - 0.016 * Math.sin(Math.PI * t), y, z]; }), 0.004), false);
+    put('chrome', tube([0, 0.25, 0.5, 0.75, 1].map((t): V3 => { const y = y0 + (y1 - y0) * t; return [proj.find('front', a, y, p => p[0] < 1).p[0] + 0.056 - 0.016 * Math.sin(Math.PI * t), y, z]; }), 0.004), false);
   }
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.86; return [proj.find('front', z, 0.175, p => p[0] < 0.8).p[0] - 0.022, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.91], [0.53, 0.86], [0.53, 0]], 'top', 0.13, 0.024, 0.003));
@@ -122,7 +126,9 @@ function extras(k: Kit): void {
   put('chrome', tube([-0.3, -0.15, 0, 0.15, 0.3].map((z): V3 => [skin(z, 0.766) + 0.014, 0.766, z]), 0.006), false);
   for (const [y, d, r] of [[0.793, 0.008, 0.01], [0.752, 0.026, 0.0085]]) put('tail', tube([0.35, 0.52, 0.7, 0.845].map((z, i): V3 => { const h = y + i * i * 0.0022; return [skin(z, h) - d, h, z]; }), r));
   put('tail', tube([0.85, 0.862, 0.84].map((z, i): V3 => [skin(z, 0.813 - i * 0.026) - 0.012, 0.813 - i * 0.026, z]), 0.009));
-  for (const z of [0.1, 0.3]) put('gloss', plate([[4.3, 0.21], [4.45, 0.225], [4.54, 0.27], [4.57, 0.35], [4.45, 0.35], [4.3, 0.27]], 'side', z - 0.005, 0.01, 0.0015));
+  // Fins standing in the gloss diffuser, and a bright line along its top between the pipes, the lamp strip echoed low down
+  for (const z of [0.09, 0.21, 0.33, 0.74]) { const e = skin(z, 0.3) + 0.032 - 0.045; put('trim', plate([[e - 0.12, 0.37], [e + 0.006, 0.37], [e + 0.012, 0.24], [e - 0.12, 0.215]], 'side', z - 0.005, 0.01, 0.0015)); }
+  put('chrome', tube([-0.4, -0.2, 0, 0.2, 0.4].map((z): V3 => [skin(z, 0.398) + 0.03, 0.398, z]), 0.0045), false);
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.572, skin(0, 0.572) + 0.012 - mid); put('plate', pl, false);
 }
 
