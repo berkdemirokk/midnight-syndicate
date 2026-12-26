@@ -173,7 +173,7 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   if (!grid && S.beat > 0) { S.beat = 0; if (race.clock < 2) { const e = $('#count'); e.textContent = T.go; e.className = 'go'; play(e, 'pop'); sound.shot('countdown_go', 0.8); } }
   // Three lamps over the grid, lit red one by one and all green on the start; the nitro button lights green for as long as a press launches
   const lit = race.phase === 'finish' || (!grid && race.clock > 1.2) || race.clock < -3.3 ? 'off' : grid ? `r${Math.max(0, Math.min(3, 4 - cd))}` : 'go'; if (lit !== S.lit) { S.lit = lit; el('#lights').dataset.s = lit; }
-  flag('#nitro', 'now', race.clock > -0.2 && race.clock < 0.3 && race.phase !== 'finish');
+  flag('#nitro', 'now', race.phase === 'race' && race.clock < 0.3); // lit with the green lamps; a press a moment early counts too
   if (S.call > 0) S.call -= dt;
   laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
   // wind at the edges of the picture: only from about 200 km/h, or on nitro
