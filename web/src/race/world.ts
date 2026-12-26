@@ -109,7 +109,7 @@ const lowCar = (car: Car): THREE.Group => {
   const rest: { g: THREE.BufferGeometry; m: THREE.Material }[] = [];
   for (const [m, g] of by) { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); e.setIndex(g.i); e.computeVertexNormals(); e.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((g.p.length / 3) * 2), 2)); if (m === car.paint) out.add(new THREE.Mesh(e, m)); else rest.push({ g: e, m }); }
   const looks = rest.map(({ m }) => m === car.tailMat ? { color: new THREE.Color(1, 1, 1), rough: 1, metal: 0, map: 0, kind: KIND.tail, glow: new THREE.Color(0) } : m instanceof THREE.MeshStandardMaterial && (m === dark || m.side !== THREE.FrontSide) ? lookOf(m, m === dark ? KIND.satin : KIND.plain) : m instanceof THREE.MeshStandardMaterial ? lookOf(m, KIND.front) : undefined);
-  if (looks.every(l => l)) { const g = join(rest.map(({ g }, i) => ({ g, look: looks[i] }))), m = joined({ side: THREE.DoubleSide, key: 'join-stand', tail: car.tailMat.color }); m.userData.own = true; out.add(new THREE.Mesh(g, m)); for (const { g } of rest) g.dispose(); }
+  if (looks.every(l => l)) { const g = join(rest.map(({ g }, i) => ({ g, look: looks[i] }))), m = joined({ side: THREE.DoubleSide, key: 'join-stand', tail: car.tailMat.color, cull: true }); m.userData.own = true; out.add(new THREE.Mesh(g, m)); for (const { g } of rest) g.dispose(); }
   else for (const { g, m } of rest) out.add(new THREE.Mesh(g, m));
   return out;
 };

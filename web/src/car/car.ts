@@ -112,10 +112,12 @@ const materials = () => fixed ??= street({
   caliper: new THREE.MeshPhysicalMaterial({ color: 0xc10d0f, roughness: 0.3, clearcoat: 0.8 }),
 });
 
-/** Parts drawn together: all plain standard shading on both faces (the black plastic, grille, cabin and leather), and on the front face only (lamps and chrome). */
-const JOIN = { inside: ['trim', 'mesh', 'cabin', 'hide', 'seat'], front: ['drl', 'chrome'] } as const satisfies Record<string, Mat[]>;
-let joinMats: Record<keyof typeof JOIN, THREE.MeshStandardMaterial> | undefined;
-const joinMat = () => joinMats ??= { inside: joined({ side: THREE.DoubleSide, map: (materials().mesh as THREE.MeshStandardMaterial).map, key: 'join-inside' }), front: joined({ side: THREE.FrontSide, key: 'join-front' }) };
+/** Parts drawn together: all plain standard shading on both faces (the black plastic, grille, cabin and leather), and on the front face only
+ * (lamps, chrome, the plate and the tail lamps, the last two each car's own, so that draw's material is the car's). */
+const JOIN = { inside: ['trim', 'mesh', 'cabin', 'hide', 'seat'], front: ['drl', 'chrome', 'plate', 'tail'] } as const satisfies Record<string, Mat[]>;
+let inside: THREE.MeshStandardMaterial | undefined;
+const insideMat = () => inside ??= joined({ side: THREE.DoubleSide, map: (materials().mesh as THREE.MeshStandardMaterial).map, key: 'join-inside' });
+const TAIL_LOOK = { color: new THREE.Color(1, 1, 1), rough: 1, metal: 0, map: 0, kind: KIND.tail, glow: new THREE.Color(0) };
 /** Joined geometry, made once per model and kept with it, like the model's own parts. */
 const joins = new WeakMap<Model, Map<string, THREE.BufferGeometry>>();
 const joinOnce = (model: Model, key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry => {
@@ -175,8 +177,9 @@ export class Car extends THREE.Group {
     }
     for (const k of Object.keys(JOIN) as (keyof typeof JOIN)[]) {
       const list = JOIN[k].filter(n => group.get(n) === k); if (!list.length) continue;
-      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: lookOf(m[n] as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : KIND.plain) }))));
-      const mesh = new THREE.Mesh(geo, joinMat()[k]); mesh.name = k; mesh.castShadow = true; this.body.add(mesh);
+      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: n === 'tail' ? TAIL_LOOK : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : KIND.plain) }))));
+      let mat = insideMat(); if (k === 'front') { mat = joined({ side: THREE.FrontSide, key: 'join-front', map: list.includes('plate') ? (plate(entry.id) as THREE.MeshStandardMaterial).map : null, tail: list.includes('tail') ? this.tailMat.color : undefined }); this.own.push(mat); this.front = mat; }
+      const mesh = new THREE.Mesh(geo, mat); mesh.name = k; mesh.castShadow = true; this.body.add(mesh);
     }
     this.add(this.body);
     for (const wd of wheels) {
@@ -214,6 +217,8 @@ export class Car extends THREE.Group {
     if (o.look) this.dress(o.look);
   }
   private rimGeo?: (design: number) => THREE.BufferGeometry;
+  /** The joined lamps, chrome, plate and tail lamps: its picture is the plate's. */
+  private front?: THREE.MeshStandardMaterial;
   /** Culled by the wheels' resting shape, a little larger for the front wheels' steering. */
   private fit(s: THREE.SkinnedMesh): void { s.boundingBox = s.geometry.boundingBox!.clone(); s.boundingSphere = s.geometry.boundingSphere!.clone(); s.boundingSphere.radius += 0.15; }
   private readonly model!: Model;
@@ -226,6 +231,7 @@ export class Car extends THREE.Group {
     this.rimDesign = look.rim ?? 0; if (this.rimJoined && this.rimGeo) { swap(this.rimJoined, this.rimGeo(this.rimDesign)); this.fit(this.rimJoined); }
     const text = plateText(look.plate);
     for (const { mesh, was } of this.panes) mesh.material = mesh.name === 'plate' ? (text ? ownPlate(text) : was) : tint(was, look.tint ?? 0, !!FLEET[this.carId].roof);
+    if (this.front?.map) this.front.map = ((text ? ownPlate(text) : plate(this.carId)) as THREE.MeshStandardMaterial).map;
     const design = look.wing ?? 0, parts = design ? wingFor(this.carId, design, this.model.body) : {};
     const gloss = this.body.getObjectByName('gloss') as THREE.Mesh | undefined; if (gloss) swap(gloss, design ? noWing(this.carId, this.model.body, this.model.body.get('gloss')!) : this.model.body.get('gloss')!);
     for (const w of this.wing.splice(0)) { this.body.remove(w); w.geometry.dispose(); }
