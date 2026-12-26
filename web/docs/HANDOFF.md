@@ -4,6 +4,18 @@
 
 **Round 3 merged (2026-12-26 evening)** after an independent review: Balat, a seventh road (chapter 15, c15e1 to c15e5, leaderboard `se.best.balat`); polish of the Meridian, Sperber, Halcyon, Kante and Vantaro bodies; the first minute (start lamps, launch lesson, no blocking controls card, button names on the first grid, finish banner, result screen). Review follow-ups not yet done: Balat's far bank by day reads as mountains; Sperber rear bumper slivers side-on; Halcyon outer diffuser fins hang low; the portrait ranking empty card wraps one word per line; career results show no finishing order; full-width front shut lines (negative z) leave a centre tick on Funke, Furore and Meridian (give them as one half). Next: sound and performance.
 
+**Round 4 (2026-12-26 night):** cars drawn in 7 draws each instead of 23 to 31 (`src/car/merge.ts`; a race frame 175 → 131 draws at coast 12 s); review follow-ups fixed (centre tick of front shut lines on Funke, Furore, Meridian; Sperber tail side-on; Halcyon fins; portrait ranking card; Balat's far bank by day). Sound measured for all 11 voices: no clipping, no clicks (not listened to).
+
+## What "finished" means for 1.3.0 (the owner: finish everything, then TestFlight; leftovers get fixed after TestFlight)
+Content is complete: 7 roads (coast, beyoglu, nisantasi, galata, bagdat, yildirim, balat), 11 cars, 75 career events, daily race, free drive, online, store.
+Claude's list, in order, each through an independent review before it lands:
+1. Review round 4 (performance, follow-ups).
+2. Interface pass on iPhone sizes with safe areas: main menu, garage, store, race HUD, results, settings, pause (design critique, accessibility and copy checks on real screenshots).
+3. Gameplay pass: handling feel, rival AI, difficulty curve, race flow; career results show the finishing order.
+4. Sweep: every road at night, rain and day within the phone budget; every car at the five lab cameras (vehicle-audit).
+5. Release check: type check, tests, build, the first-minute flow at 852x393 and 390x844 in TR and EN with no console errors; handoff and build steps current. Then tell the owner the build is ready.
+The owner's list: start the TestFlight build (below), test on an iPhone (heat over 15 minutes, stutter, touch, haptics, sound by ear, online with two phones), create leaderboards `se.best.yildirim` and `se.best.balat` and the 1.3.0 purchases in App Store Connect, merge the draft PRs, submit and release.
+
 **TestFlight from the cloud is not possible**: the cloud session's GitHub access cannot start workflows (HTTP 403 on the dispatch). The owner starts it: GitHub > Actions > build-ios > Run workflow, branch `se/yildirim`, game `web`, upload ticked; or `gh workflow run build-ios.yml --ref se/yildirim -f game=web -f upload=true`. Version 1.3.0, build number = the run number. Leaderboard `se.best.yildirim` still has to be created in App Store Connect.
 
 Screenshot tools in the cloud: `CHROME=/tmp/chromium` (npm `@sparticuz/chromium`, CPU renderer). qa_leak and budget.mjs with 8 pages time out there.
