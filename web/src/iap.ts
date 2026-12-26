@@ -20,6 +20,8 @@ export const grant = (s: Save, owned: readonly Sku[]): boolean => {
   for (const p of PACKS) if (owned.includes(p.sku)) for (const id of p.cars) if (!s.cars[id]) { s.cars[id] = { tune: newTune(), paint: FLEET[id].paint }; fresh = true; }
   return fresh;
 };
+/** Everything in a pack is already there, won by racing: it must not be sold. Paints cannot be won. */
+export const nothingNew = (s: Save, p: Pack): boolean => !p.paints.length && p.cars.every(c => !!s.cars[c]);
 export const paintsOf = (owned: readonly Sku[]): Paint[] => PACKS.filter(p => owned.includes(p.sku)).flatMap(p => p.paints);
 
 /** What the app says. Every field is checked; a price is only ever shown as text and always comes from the App Store. */

@@ -52,8 +52,8 @@ const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
 };
 const ui = new Screens(garage, sound, (e, online) => void startRace(e, online), () => void showGarage());
 // Pausing freezes the race on its last picture. Closing the menu any other way than by a button goes on racing.
-const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || menu.open || race!.phase === 'finish') return; release(); sound.play(false); menu.returnValue = ''; menu.showModal(); };
-$('#pause').onclick = () => { pause(); $('#p-again').hidden = !!net; $('#p-quit').textContent = race?.mode === 'free' && race.phase === 'race' ? T.freeEnd : T.quitMenu; }; // others are still driving: no starting over
+const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || menu.open || race!.phase === 'finish') return; release(); sound.play(false); $('#p-again').hidden = !!net; /* others are still driving: no starting over */ $('#p-quit').textContent = race!.mode === 'free' && race!.phase === 'race' ? T.freeEnd : T.quitMenu; menu.returnValue = ''; menu.showModal(); };
+$('#pause').onclick = () => pause();
 addEventListener('keydown', e => { if (e.code === 'Escape' && mode === 'race' && !document.querySelector('dialog[open]')) { e.preventDefault(); pause(); } });
 for (const [id, to] of [['#p-go', 'go'], ['#p-again', 'again'], ['#p-quit', 'quit']]) $(id).onclick = () => menu.close(to);
 menu.onclose = () => { last = performance.now(); if (menu.returnValue === 'again') void startRace(net ? undefined : event); else if (menu.returnValue === 'quit') { if (race?.mode === 'free' && race.phase === 'race') { race.stop(); sound.play(true); } else void showGarage(); } else sound.play(true); };

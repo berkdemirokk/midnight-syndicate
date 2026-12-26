@@ -2,7 +2,7 @@
 import type { Save } from '../career';
 import { FLEET } from '../car/fleet';
 import { $, TR, q, test } from '../ctx';
-import { PACKS, grant, iap, isSku, onWord, shopReady, type Sku } from '../iap';
+import { PACKS, grant, iap, nothingNew, isSku, onWord, shopReady, type Sku } from '../iap';
 import { show } from './motion';
 import { store } from './settings';
 import { T } from './text';
@@ -17,20 +17,22 @@ export class Shop {
     $('#g-shop').textContent = $('#d-shop h2').textContent = T.shop; $('#h-close').textContent = T.close; $('#h-restore').textContent = T.restore; $('#h-foot').textContent = T.shopFoot;
     $('#g-shop').hidden = true;
     onWord(w => {
-      if (w.type === 'products') { this.prices = w.prices; $('#g-shop').hidden = !Object.keys(w.prices).length && !ownedPacks().length; }
+      if (w.type === 'products') { if (Object.keys(w.prices).length) this.prices = w.prices; /* a failed second ask takes nothing away */ $('#g-shop').hidden = !Object.keys(this.prices).length && !ownedPacks().length; }
       else if (w.type === 'owned') { store.setItem(KEY, JSON.stringify(w.skus)); grant(this.save(), w.skus); this.changed(); }
       else if (w.type === 'done') { this.waiting = false; this.note = T.bought; this.changed(w.sku); }
       else { this.waiting = false; this.note = w.why === 'cancelled' ? '' : T.shopEnd[w.why]; }
       this.paint();
     });
+    // Opened without a network: ask again when the player comes back to the game
+    if (shopReady()) document.addEventListener('visibilitychange', () => { if (!document.hidden && !Object.keys(this.prices).length) iap('load'); });
     if (shopReady()) iap('load'); else if (test && q.has('shop')) { this.prices = { starter_pack: 'ÖRNEK', premium_car_collection: 'ÖRNEK', legendary_collection: 'ÖRNEK', exclusive_paint_pack: 'ÖRNEK', vip_collection: 'ÖRNEK' }; $('#g-shop').hidden = false; } // for looking at the layout; no real price is made up
   }
   private open(): void { this.note = ''; this.paint(); show($<HTMLDialogElement>('#d-shop')); }
   private paint(): void {
     const mine = ownedPacks();
     $('#h-list').replaceChildren(...PACKS.filter(p => this.prices[p.sku] || mine.includes(p.sku)).map(p => {
-      const li = document.createElement('li'), name = document.createElement('b'), what = document.createElement('span'), dots = document.createElement('p'), b = document.createElement('button'), own = mine.includes(p.sku);
-      name.textContent = TR ? p.name.tr : p.name.en; what.textContent = [...p.cars.map(c => FLEET[c].name), ...(p.paints.length ? [T.nPaints(p.paints.length)] : [])].join(' + ');
+      const li = document.createElement('li'), name = document.createElement('b'), what = document.createElement('span'), dots = document.createElement('p'), b = document.createElement('button'), s = this.save(), own = mine.includes(p.sku) || nothingNew(s, p);
+      name.textContent = TR ? p.name.tr : p.name.en; what.textContent = [...p.cars.map(c => `${s.cars[c] ? '✓ ' : ''}${FLEET[c].name}`), ...(p.paints.length ? [T.nPaints(p.paints.length)] : [])].join(' + ');
       for (const [hex, tr, en] of p.paints) { const i = document.createElement('i'); i.style.setProperty('--c', hex); i.title = TR ? tr : en; dots.append(i); }
       b.className = own ? 'line' : 'main'; b.textContent = own ? `✓ ${T.owned}` : this.prices[p.sku]!; b.disabled = own || this.waiting; b.ariaLabel = `${name.textContent}, ${b.textContent}`; b.onclick = () => { this.waiting = true; this.note = ''; iap('buy', p.sku); this.paint(); };
       li.append(name, what, dots, b); return li;
