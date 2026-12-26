@@ -1,3 +1,19 @@
+# Handoff, 2026-12-26 (evening, cloud session)
+
+**Start here.** Work after #35 is stacked in draft PRs: #37 (`se/contact-wheelwell`: three contact circles per car, wheel housings above the road) and #38 (`se/yildirim`, on top of #37). #38 holds Yildirim Quarter (sixth road, Quarter Cup c13e1 to c14e5), the Valenhall Meridian (Aston-style V12 GT), the Vexron Sperber (Porsche-style mid-engined coupe) and Yildirim's street fixes. 99 tests pass, build clean. Never merge to main without the owner.
+
+**Stopped by the account's weekly limit** (resets 2026-12-27 21:00 UTC) in the middle of round 3. Unfinished, unreviewed work is pushed on its own branches, each starting from `se/yildirim` 85c899ab:
+| Branch | What | State |
+|---|---|---|
+| `se/wt-balat` | Balat, a seventh road (place, houses, landmark, street, sky, audio town) | WIP: not wired into career/targets, not budget-checked |
+| `se/wt-carpolish` | Meridian rear, diffuser, vents, crease (2cb09e11, done); Sperber polish (WIP) | Meridian part ready for review; Sperber unfinished |
+| `se/wt-first60` | First minute: HUD, lessons, screens, `tools/first60.mjs` | WIP |
+Next: finish each, pass an independent review (the repo's independent-game-qa role), merge into `se/yildirim`, re-run `npx tsx tools/targets.ts` after any car or road change. Then sound and performance.
+
+**TestFlight from the cloud is not possible**: the cloud session's GitHub access cannot start workflows (HTTP 403 on the dispatch). The owner starts it: GitHub > Actions > build-ios > Run workflow, branch `se/yildirim`, game `web`, upload ticked; or `gh workflow run build-ios.yml --ref se/yildirim -f game=web -f upload=true`. Version 1.3.0, build number = the run number. Leaderboard `se.best.yildirim` still has to be created in App Store Connect.
+
+Screenshot tools in the cloud: `CHROME=/tmp/chromium` (npm `@sparticuz/chromium`, CPU renderer). qa_leak and budget.mjs with 8 pages time out there.
+
 # Handoff, 2026-12-26
 
 **Start here.** The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). The owner asked on 2026-12-26 for: more roads, more driving, less heat, a better opening screen, a way to earn money, more features. All six are built; version is now **1.3.0**, and no build of it is on TestFlight yet.
