@@ -30,6 +30,12 @@ test('each prompt goes once it is done, and drama is spaced out', () => {
   r.skills.give('wreck'); assert.ok(d.step(r, 1 / 60) < 0.5); for (let i = 0; i < 120; i++) d.step(r, 1 / 60); r.skills.give('wreck'); assert.equal(d.step(r, 1 / 60), 1);
 });
 
+test('the first grid names the buttons, then asks for the timed start; both once', () => {
+  const r = new Race(), t = new Teacher(); t.done.clear(); const at = (clock: number): string | undefined => { r.clock = clock; return t.step(r, 1 / 60); };
+  assert.equal(r.phase, 'grid'); assert.equal(at(-3.5), 'pads'); assert.equal(at(-2), 'pads'); assert.equal(at(-1.2), 'launch'); assert.ok(t.done.has('pads'));
+  r.skills.tally.launch = 1; assert.equal(at(-0.5), undefined); assert.ok(t.done.has('launch'));
+});
+
 test('tilt: level is straight, the right edge down steers right, whichever way the phone is turned', () => {
   assert.equal(tilt(0, -9.8, 0, 0, true, 'normal'), 0);
   assert.ok(tilt(-9, -4, -3, 90, true, 'normal') > 0.3); assert.ok(tilt(9, 4, -3, 270, true, 'normal') > 0.3);

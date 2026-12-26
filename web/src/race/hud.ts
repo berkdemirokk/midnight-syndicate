@@ -59,7 +59,7 @@ let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
 export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; $('#race').classList.remove('coach'); for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
 /** One banner at a time; a weightier one is not talked over. */
-const call = (title: string, sub: string, rank: number): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); play(e, 'show'); };
+const call = (title: string, sub: string, rank: number, line = false): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); e.classList.toggle('line', line); play(e, 'show'); };
 
 /** Under FINISH: the place, if there were others, and the time. */
 const crossed = (race: Race, c: CarSim): string => { const t = fmt(c.done || race.clock); if (!race.rivals.length || race.police || race.mode === 'time' || race.mode === 'drift') return t; const n = race.position(); return `${TR ? `${n}. sıra` : `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`} · ${t}`; };
@@ -67,10 +67,10 @@ const laps = (race: Race, c: CarSim): void => {
   // A race picked up part way (review runs) has no lap start to measure from
   if (Number.isNaN(S.lap)) { S.lap = c.lap; S.lapStart = race.clock > 1 && c.lap >= 0 ? NaN : 0; return; }
   if (c.lap <= S.lap) return; S.lap = c.lap; if (c.lap === 0) return; // over the line from the grid: the first lap runs from the green light
-  if (Number.isNaN(S.lapStart)) { S.lapStart = race.clock; if (c.lap >= race.laps) call(T.done, crossed(race, c), 3); else if (c.lap === race.laps - 1) call(T.final, '', 3); return; }
+  if (Number.isNaN(S.lapStart)) { S.lapStart = race.clock; if (c.lap >= race.laps) call(T.done, crossed(race, c), 3, true); else if (c.lap === race.laps - 1) call(T.final, '', 3); return; }
   const t = race.clock - S.lapStart, record = !S.best || t < S.best; S.lapStart = race.clock; if (record) S.best = t;
   put('#last', fmt(t)); put('#best', fmt(S.best)); flag('#lapinfo', 'show', true);
-  if (c.lap >= race.laps) call(T.done, crossed(race, c), 3); else if (c.lap === race.laps - 1) call(T.final, `${T.last} ${fmt(t)}`, 3); else call(fmt(t), record ? T.bestLap : T.last, 1);
+  if (c.lap >= race.laps) call(T.done, crossed(race, c), 3, true); else if (c.lap === race.laps - 1) call(T.final, `${T.last} ${fmt(t)}`, 3); else call(fmt(t), record ? T.bestLap : T.last, 1);
 };
 /** A change of place is announced once it has held for a moment, so side-by-side does not flicker. */
 const places = (race: Race, dt: number): void => {

@@ -34,7 +34,7 @@ const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const put = (id: string, text: string): void => { $(id).textContent = text; };
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
 /** The stars of a result: those held before stand lit, the new ones land in their empty places one by one. */
-const won = (n: number, fresh: number): string => Array.from({ length: 3 }, (_, i) => (i < n - fresh ? '★' : i < n ? `<span class="s">☆<i style="--i:${i - n + fresh}">★</i></span>` : '☆')).join('');
+const won = (n: number, fresh: number): string => Array.from({ length: 3 }, (_, i) => (i < n - fresh ? '★' : i < n ? `<b class="s">☆<i style="--i:${i - n + fresh}">★</i></b>` : '☆')).join('');
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, html = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.innerHTML = html; e.className = cls; return e; };
 type Row = [name: string, value: (s: Stats) => number, digits: number, unit: string, lowIsGood: boolean];
 const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];

@@ -9,6 +9,7 @@ export const forget = (): void => { store.removeItem(KEY); store.removeItem(MISS
 
 export class Teacher {
   readonly done = new Set<Lesson>(load());
+  constructor() { if (this.done.has('steer')) this.done.add('pads'); } // someone who has driven before knows the buttons
   now?: Lesson;
   private shown = 0; private rest = 1; private held = 0; private perfects = -1;
   private learn(l: Lesson): void { if (this.done.has(l)) return; this.done.add(l); store.setItem(KEY, JSON.stringify([...this.done])); if (this.now === l) { this.now = undefined; this.rest = 1.5; } }
