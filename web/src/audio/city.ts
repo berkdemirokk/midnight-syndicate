@@ -1,13 +1,13 @@
 /** Istanbul at night, made here and placed on the map: the quay, gulls, a ferry, cafés, a street player, a tram, a
  *  scooter and the plane trees. All original synthesis; no prayer call or other religious sound. */
-import { PLACES } from '../race/place';
+import { PLACES, type PlaceId } from '../race/place';
 import { ROAD, type Track } from '../race/sim';
 import { clamp, hear, ramp, type Body } from './model';
 import { SR, filter, level, noise, peak, random, rms } from './synth';
 import type { Loop, Voices } from './voices';
 
-export type CitySound = 'cart' | 'cafe' | 'leaves' | 'player' | 'tram' | 'scooter' | 'horn' | 'gull1' | 'gull2' | 'bell';
-export const CITY: CitySound[] = ['cart', 'cafe', 'leaves', 'player', 'tram', 'scooter', 'horn', 'gull1', 'gull2', 'bell'];
+export type CitySound = 'cart' | 'cafe' | 'leaves' | 'player' | 'tram' | 'scooter' | 'horn' | 'gull1' | 'gull2' | 'bell' | 'farbell';
+export const CITY: CitySound[] = ['cart', 'cafe', 'leaves', 'player', 'tram', 'scooter', 'horn', 'gull1', 'gull2', 'bell', 'farbell'];
 export const LOOPED: CitySound[] = ['cart', 'cafe', 'leaves', 'player', 'tram', 'scooter'];
 export const citySound = (kind: CitySound): Float32Array => {
   const rnd = random(kind.length * 613 + kind.charCodeAt(0) * 7 + kind.charCodeAt(kind.length - 1));
@@ -74,8 +74,11 @@ export const citySound = (kind: CitySound): Float32Array => {
   if (kind === 'horn') { // two low reeds far across the water, answered faintly by the other shore
     const s = 2.2, env = (t: number): number => (t < 0 || t > s ? 0 : Math.min(1, t / 0.18) * Math.min(1, (s - t) / 0.35)), reed = (t: number): number => { let v = 0; for (let h = 1; h <= 9; h++) v += (sine(116 * h, t) + sine(146 * h, t)) / h ** 1.3; return v; };
     x = one(3.6, t => reed(t) * env(t) + 0.22 * reed(t - 0.9) * env(t - 0.9)); filter(x, 'lowpass', 850, 0.7, false);
-  } else if (kind === 'bell') x = one(1.4, t => [0, 0.32].reduce((v, at) => v + (t < at ? 0 : Math.exp(-(t - at) / 0.28) * Math.min(1, (t - at) * 700) * (sine(1180, t) + 0.6 * sine(2710, t) + 0.3 * sine(3900, t))), 0));
-  else { // a gull: falling, rasping cries
+  } else if (kind === 'bell' || kind === 'farbell') {
+    const ding = (t: number): number => [0, 0.32].reduce((v, at) => v + (t < at ? 0 : Math.exp(-(t - at) / 0.28) * Math.min(1, (t - at) * 700) * (sine(1180, t) + 0.6 * sine(2710, t) + 0.3 * sine(3900, t))), 0);
+    if (kind === 'bell') x = one(1.4, ding); // far off, streets away: duller, and thrown back twice by the houses in between
+    else { x = one(2.4, t => ding(t) + 0.45 * ding(t - 0.21) + 0.25 * ding(t - 0.47)); filter(x, 'lowpass', 1900, 0.7, false); }
+  } else { // a gull: falling, rasping cries
     const calls = kind === 'gull1' ? [[0, 0.34, 1], [0.45, 0.22, 0.8], [0.72, 0.2, 0.7], [0.97, 0.18, 0.55]] : [[0, 0.6, 1], [0.8, 0.42, 0.6]];
     x = new Float32Array(Math.round(1.5 * SR)); const base = kind === 'gull1' ? 1150 : 940;
     for (const [at, s, a] of calls) { let ph = 0; put(x, at, s, t => { ph += (2 * Math.PI * base * (1 + 0.35 * Math.sin(Math.PI * Math.min(1, (t / s) * 1.6)) - 0.25 * (t / s))) / SR; return a * Math.sin((Math.PI * t) / s) ** 0.6 * (Math.sin(ph) + 0.7 * Math.sin(2 * ph) + 0.35 * Math.sin(3 * ph)) * (1 + 0.35 * sine(72, t)); }); }
@@ -101,6 +104,16 @@ export const ferryAt = (i: number, time: number): { x: number; z: number } => {
   return { x: x + Math.sin(r) * k, z: z + Math.cos(r) * k };
 };
 
+/** What tells one road from another. wall: centre line to the fronts, ring: how long the echo hangs (audio/space.ts),
+ *  talk: how far café voices carry, gulls: heard on the roofs inland, bell: a tram some streets away, square: a crowd at [s, d]. */
+export interface Air { wall: number; ring: number; talk: number; gulls?: boolean; bell?: boolean; square?: [number, number]; }
+const TOWN: Air = { wall: 13, ring: 1, talk: 14 };
+export const AIR: Record<PlaceId, Air> = {
+  coast: TOWN, beyoglu: TOWN, nisantasi: TOWN,
+  galata: { wall: 9.5, ring: 1.5, talk: 24, gulls: true, bell: true, square: [492, ROAD / 2 + 16] }, // close stone, people round the tower
+  bagdat: { wall: 20, ring: 0.3, talk: 14 }, // wide and open under the trees: little comes back
+};
+
 /** What the listener is standing in. */
 export interface Place { left: number; right: number; sea: number; } // 0..1: a facade on each side, open water
 export const placeAt = (s: number, length: number, sea = SEA_TO): Place => {
@@ -124,7 +137,7 @@ export class City {
   /** me: the car the camera follows; s: metres round the lap; time: race clock, which moves the tram and the scooter. */
   update(t: Track, me: Body, s: number, time: number): void {
     const now = this.V.c.currentTime; this.clock += clamp(now - this.last, 0, 0.1); this.last = now;
-    const { sea, tram } = PLACES[t.place], here = placeAt(s, t.length, sea), under = 1 - 0.5 * clamp(me.speed / 74); // speed drowns the town
+    const { sea, tram, street } = PLACES[t.place], air = AIR[t.place], here = placeAt(s, t.length, sea), under = 1 - 0.5 * clamp(me.speed / 74); // speed drowns the town
     /** Gain and pan of a thing at (s, d) that carries `reach` metres. */
     const at = (from: number, d: number, reach: number, speed = 0, h = 0): [number, number, number] => {
       const p = t.at(from, d), e = hear(me, { x: p.x, z: p.z, h, speed }), g = (reach / (reach + e.dist)) ** 1.6 * (1 - ramp(e.dist, reach * 5, reach * 7)) * under;
@@ -133,11 +146,14 @@ export class City {
     const put = (name: keyof City['loops'], buf: AudioBuffer, gain: number, pan = 0, rate = 1): void => this.loops[name].set(buf, gain > 0.012 ? gain : 0, rate, pan); // what cannot be heard takes no voice
     const nearest = (list: number[][]): number[] => list.reduce((a, b) => (Math.abs(b[0] - s) < Math.abs(a[0] - s) ? b : a));
     // Water slaps the quay just across the pavement, on whichever side the sea is now.
-    const [wg, wp] = at(s, QUAY, 16); put('quay', this.water, 0.55 * wg * here.sea, wp);
+    const [wg, wp] = at(s, QUAY, 16); if (!air.square) put('quay', this.water, 0.55 * wg * here.sea, wp);
+    if (air.square) { const [g, p] = at(air.square[0], air.square[1], 30); this.loops.quay.set(this.bufs.cafe, g > 0.012 ? g : 0, 1.07, p); } // the water's voice is free inland
     put('street', this.bed, 0.2 * here.left * under);
     const cart = nearest(CARTS), [kg, kp] = at(cart[0], cart[1], 11); put('cart', this.bufs.cart, 0.9 * kg, kp);
-    const cafe = nearest(sea ? CAFES : INLAND_CAFES), [cg, cp] = at(cafe[0], cafe[1], 14); put('cafe', this.bufs.cafe, 0.8 * cg, cp);
-    const tree = nearest(TREES), [lg, lp] = at(tree[0], tree[1], 12); put('leaves', this.bufs.leaves, 0.6 * lg, lp);
+    const cafe = nearest(sea ? CAFES : INLAND_CAFES), [cg, cp] = at(cafe[0], cafe[1], air.talk); put('cafe', this.bufs.cafe, 0.8 * cg, cp);
+    // Plane trees: a whole avenue of them (a crown every 26 m, side by side about), the coast road's few, or none.
+    const lined = street.trees >= 1, crown = Math.round(s / 26), tree = lined ? [crown * 26, (crown % 2 ? 1 : -1) * (ROAD / 2 + 1.25)] : nearest(TREES), [lg, lp] = at(tree[0], tree[1], lined ? 22 : 12);
+    put('leaves', this.bufs.leaves, street.trees < 0.5 ? 0 : (lined ? 0.95 : 0.6) * lg, lp);
     const [mg, mp] = at(PLAYER[0], PLAYER[1], 18); put('player', this.bufs.player, sea ? 0.75 * mg : 0, mp);
     // A tram runs up and down behind the shop fronts; a scooter potters along the far pavement.
     const rails = !!(sea || tram), tramS = (tram ? 60 : 900) + Math.abs(((time * 8 + 500) % 1200) - 600), [tg, tp, td] = at(tramS, 40, 34); put('tram', this.bufs.tram, rails ? 0.7 * tg : 0, tp, td);
@@ -150,6 +166,10 @@ export class City {
       this.nextGull = now + 2.5 + Math.random() * 4; this.side = -this.side; const [g, p] = at(60 + 48 * clamp(Math.round((s - 60) / 48 + this.side * 2), 0, 13), -50, 70);
       this.V.shot(this.bufs[Math.random() < 0.5 ? 'gull1' : 'gull2'], this.to, Math.max(0.5 * g, 0.07 * under), 0.85 + Math.random() * 0.3, p || this.side * 0.6);
     }
+    if (air.gulls && now > this.nextGull) { // they roost on the old roofs: no sea in sight, the cries come from above
+      this.nextGull = now + 3 + Math.random() * 5; this.side = -this.side; this.V.shot(this.bufs[Math.random() < 0.6 ? 'gull2' : 'gull1'], this.to, 0.24 * under, 0.8 + Math.random() * 0.3, this.side * (0.3 + Math.random() * 0.5));
+    }
+    if (air.bell && now > this.nextBell) { this.nextBell = now + 10 + Math.random() * 8; this.V.shot(this.bufs.farbell, this.to, 0.3 * under, 0.93, -0.45); }
     // One of the ferries out on the strait sounds its horn now and then, from where it is.
     if (sea && now > this.nextHorn) { this.nextHorn = now + 24 + Math.random() * 18; const f = ferryAt(Math.random() < 0.5 ? 0 : 1, this.clock), e = hear(me, { ...f, h: 0, speed: 0 }); this.V.shot(this.bufs.horn, this.to, (0.25 + 0.3 * here.sea) * (300 / (300 + e.dist * 0.5)), 1, e.pan * 0.8); }
   }

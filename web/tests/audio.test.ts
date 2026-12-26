@@ -5,7 +5,7 @@ import { bandsAt, hear, heatFor, rpmFor, trackFor } from '../src/audio/model';
 import { CUES, cueSound, type CueName } from '../src/audio/cues';
 import { TUNES, tuneLoop } from '../src/audio/music';
 import { Maker } from '../src/audio/maker';
-import { CARTS, CITY, LOOPED, SEA_TO, citySound, ferryAt, placeAt } from '../src/audio/city';
+import { AIR, CARTS, CITY, LOOPED, SEA_TO, citySound, ferryAt, placeAt } from '../src/audio/city';
 import { reflectionDelay, streetImpulse } from '../src/audio/space';
 import { FLEET } from '../src/car/fleet';
 const engines = Object.keys(ENGINES) as Engine[];
@@ -84,4 +84,8 @@ test('without a worker the sounds are still made, engines before the rest and mu
   const want = (name: string, rank: number) => maker.want(['cue', 'tap'], rank).then(m => { assert.ok(m.data.length); got.push(name); });
   await Promise.all([want('first', 1), want('music', 2), want('sfx', 1), want('engine', 0)]); console.warn = warn;
   assert.deepEqual(got, ['first', 'engine', 'sfx', 'music']); // the first was already in hand
+});
+test('each road sounds its own: Galata close and ringing with gulls, a far tram and a crowd at the tower; the avenue wide and dry', () => {
+  assert.ok(AIR.galata.wall < AIR.coast.wall && AIR.galata.ring > 1 && AIR.galata.gulls && AIR.galata.bell && AIR.galata.square);
+  assert.ok(AIR.bagdat.wall > AIR.coast.wall && AIR.bagdat.ring < 1 && !AIR.bagdat.gulls && !AIR.bagdat.square);
 });
