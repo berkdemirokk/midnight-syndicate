@@ -160,7 +160,7 @@ dialog.full header{display:flex;align-items:center;gap:12px;text-align:left}dial
 #o-rows .places>button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:52px;background:linear-gradient(0deg,#07080ce6,#07080c59),var(--art) center 60%/cover}
 #o-rows .places>[aria-pressed=true]{background:linear-gradient(0deg,#07080cbf,#07080c00),var(--art) center 60%/cover;box-shadow:inset 0 0 0 2px var(--ivory)}
 #o-actions{display:flex;gap:10px}#o-actions button{flex:1}#o-actions .main{flex:2}
-#k-scope{margin-left:auto;width:340px}#k-places{flex:none}
+#k-scope{margin-left:auto;width:340px}#k-places{flex:none}@media (max-width:520px){#k-places>button{padding-inline:2px;font-size:14px}}
 #r-rule{font-size:14px;line-height:1.25;color:var(--gold);text-align:left}
 #k-list.feats li{opacity:.55}#k-list.feats li.got{opacity:1;background:#eec77e24;box-shadow:inset 0 0 0 1px #eec77e80}#k-list.feats b{width:1.4em;font-size:22px}#k-list.feats span.n{white-space:normal;line-height:1.25}#k-list.feats strong,#k-list.feats small{display:block}#k-list.feats small{font-size:14px;color:var(--mute)}#k-list.feats em{color:var(--gold);font-size:20px}
 #k-state{color:var(--mute);line-height:1.3;margin:0 auto;max-width:44em;font-size:15px}
