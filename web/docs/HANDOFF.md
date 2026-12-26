@@ -2,13 +2,7 @@
 
 **Start here.** Work after #35 is stacked in draft PRs: #37 (`se/contact-wheelwell`: three contact circles per car, wheel housings above the road) and #38 (`se/yildirim`, on top of #37). #38 holds Yildirim Quarter (sixth road, Quarter Cup c13e1 to c14e5), the Valenhall Meridian (Aston-style V12 GT), the Vexron Sperber (Porsche-style mid-engined coupe) and Yildirim's street fixes. 99 tests pass, build clean. Never merge to main without the owner.
 
-**Stopped by the account's weekly limit** (resets 2026-12-27 21:00 UTC) in the middle of round 3. Unfinished, unreviewed work is pushed on its own branches, each starting from `se/yildirim` 85c899ab:
-| Branch | What | State |
-|---|---|---|
-| `se/wt-balat` | Balat, a seventh road (place, houses, landmark, street, sky, audio town) | WIP: not wired into career/targets, not budget-checked |
-| `se/wt-carpolish` | Meridian rear, diffuser, vents, crease (2cb09e11, done); Sperber polish (WIP) | Meridian part ready for review; Sperber unfinished |
-| `se/wt-first60` | First minute: HUD, lessons, screens, `tools/first60.mjs` | WIP |
-Next: finish each, pass an independent review (the repo's independent-game-qa role), merge into `se/yildirim`, re-run `npx tsx tools/targets.ts` after any car or road change. Then sound and performance.
+**Round 3 merged (2026-12-26 evening)** after an independent review: Balat, a seventh road (chapter 15, c15e1 to c15e5, leaderboard `se.best.balat`); polish of the Meridian, Sperber, Halcyon, Kante and Vantaro bodies; the first minute (start lamps, launch lesson, no blocking controls card, button names on the first grid, finish banner, result screen). Review follow-ups not yet done: Balat's far bank by day reads as mountains; Sperber rear bumper slivers side-on; Halcyon outer diffuser fins hang low; the portrait ranking empty card wraps one word per line; career results show no finishing order; full-width front shut lines (negative z) leave a centre tick on Funke, Furore and Meridian (give them as one half). Next: sound and performance.
 
 **TestFlight from the cloud is not possible**: the cloud session's GitHub access cannot start workflows (HTTP 403 on the dispatch). The owner starts it: GitHub > Actions > build-ios > Run workflow, branch `se/yildirim`, game `web`, upload ticked; or `gh workflow run build-ios.yml --ref se/yildirim -f game=web -f upload=true`. Version 1.3.0, build number = the run number. Leaderboard `se.best.yildirim` still has to be created in App Store Connect.
 
