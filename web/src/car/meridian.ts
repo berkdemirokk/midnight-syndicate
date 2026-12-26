@@ -38,12 +38,13 @@ const g: Guides = {
 const lift = (s: number, z: number): number => 0.018 * smooth(0.3, 1.0, s) * (1 - smooth(1.5, 2.0, s)) * Math.exp(-((z / 0.26) ** 2));
 /** Haunches: a long, full swell over the rear wheel, a lighter one in front. */
 const flare = (s: number, y: number): number => ARCH.reduce((a, { s: c }, i) => a + (i ? 0.04 : 0.013) * (1 - smooth(i ? 0.12 : 0.15, i ? 1.0 : 0.8, Math.abs(s - c))) * (1 - smooth(0.66, 0.98, y)), 0);
-export const body: BodyDef = loft({
-  g, END, sweep, flare, lift, crease: [3, 6], tail: [[0.98, 0.86], [0.88, 0.4], [0.45, 0], [0, 0]],
+// The waist line is a true crease, sharp enough to hold a highlight down the whole flank
+export const body: BodyDef = { sharp: [6], ...loft({
+  g, END, sweep, flare, lift, crease: [3], tail: [[0.98, 0.86], [0.88, 0.4], [0.45, 0], [0, 0]],
   plan: [0.02, 0.09, 0.2, 0.34, 0.52, 0.72, 0.94, 1.16, 1.38, 1.6, 1.82, 2.02, 2.22, 2.42, 2.62, 2.84, 3.06, 3.26, 3.46, 3.66, 3.86, 4.06, 4.24, 4.42, 4.58, END],
   cab: s => smooth(1.85, 2.35, s) * (1 - smooth(3.75, 4.3, s)),
   door: s => smooth(1.95, 2.35, s) * (1 - smooth(2.95, 3.35, s)) * 0.8,
-});
+}) };
 
 const mirrorF = (f: Field): Field => (a, b) => f(Math.abs(a), b);
 // Lamp: a slim blade swept up and back; its light runs along the top and hooks down at the outer end.
@@ -66,11 +67,22 @@ const dlo: P2[] = [...curve([[2.12, 0.942], [2.36, 1.078], [2.62, 1.178], [2.9, 
 const pillar = (sign: number) => (a: number, b: number): number => sign * (a + (b - 1.0) * 0.35 - 3.32) + 0.022;
 const windscreen = polygon(smoothLoop(across([[1.98, 0], [1.99, 0.3], [2.04, 0.52], [2.15, 0.64], [2.3, 0.615], [2.5, 0.572], [2.67, 0.52], [2.72, 0.4], [2.74, 0.2], [2.745, 0]], 'top'), 4));
 const backlight = polygon(smoothLoop(across([[3.3, 0], [3.31, 0.28], [3.36, 0.42], [3.5, 0.46], [3.78, 0.45], [4.02, 0.39], [4.1, 0.24], [4.12, 0]], 'top'), 4));
+// Bonnet vents: a long louvred slot each side of the spine, widening towards the screen
+const VA: P2 = [1.07, 0.395], VB: P2 = [1.53, 0.495], VW = (t: number): number => 0.024 + 0.016 * t;
+const vdir: P2 = [(VB[0] - VA[0]) / Math.hypot(VB[0] - VA[0], VB[1] - VA[1]), (VB[1] - VA[1]) / Math.hypot(VB[0] - VA[0], VB[1] - VA[1])], vn: P2 = [-vdir[1], vdir[0]];
+const vat = (t: number, k: number): P2 => [VA[0] + (VB[0] - VA[0]) * t + vn[0] * k, VA[1] + (VB[1] - VA[1]) * t + vn[1] * k];
+const vent = polygon([...[0, 0.25, 0.5, 0.75, 1].map(t => vat(t, VW(t))), ...[1, 0.75, 0.5, 0.25, 0].map(t => vat(t, -VW(t)))], 0.008);
 const gill = polygon([[1.37, 0.434], [1.8, 0.492], [1.83, 0.522], [1.4, 0.486]], 0.012);
 // Tail: one thin line under the lid, dropping into an inward hook at each end
 const TAIL: P2[] = [[0, 0.892], [0.3, 0.893], [0.6, 0.898], [0.79, 0.9], [0.83, 0.88], [0.828, 0.842], [0.805, 0.826]];
-const tailBand = mirrorF(stroke(TAIL, 0.0135));
-const pipeAt = mirrorF((a, b) => Math.min(polygon(oval([0.46, 0.35], 0.042, 0.042))(a, b), polygon(oval([0.58, 0.35], 0.042, 0.042))(a, b)));
+const tailBand = mirrorF(stroke(TAIL, 0.024));
+const pipeAt = mirrorF((a, b) => Math.min(polygon(oval([0.475, 0.335], 0.04, 0.04))(a, b), polygon(oval([0.58, 0.335], 0.04, 0.04))(a, b)));
+// Plate in the middle of the tail face, between the lid band and the bumper
+const PLATE: P2[] = [[0, 0.668], [0.262, 0.668], [0.258, 0.553], [0, 0.553]];
+// The band under the lid that carries the lamp line is set back a little, so its foot is a step that catches the sky
+const lidLine = (z: number): number => 0.772 + 0.036 * smooth(0.5, 0.86, z);
+const LID = -0.012, lid = (p: V3): V3 => [p[0] + LID * (1 - smooth(0.8, 0.9, Math.abs(p[2]))) * (1 - smooth(0.9, 0.934, p[1])), p[1], p[2]];
+
 
 const cut: Region[] = ([
   ...archRegions(ARCH, AY, [0.17, 0.2]),
@@ -80,7 +92,8 @@ const cut: Region[] = ([
   { name: 'mouth', view: 'front', field: mouth, where: front(0.8), material: 'mesh', inset: [0.08, 0, 0], wall: 'trim', detail: 0.012, tile: 1.6 },
   { name: 'mouth surround', view: 'front', field: grow(mouth, 0.016), where: front(0.8), material: 'chrome', detail: 0.012 },
   { name: 'corner intake', view: 'front', field: corner, where: front(0.85), material: 'mesh', inset: [0.07, 0, 0], wall: 'trim', detail: 0.014, tile: 2 },
-  { name: 'bonnet vent', view: 'top', field: polygon([[1.08, 0.37], [1.52, 0.47], [1.54, 0.52], [1.1, 0.425]], 0.012), where: box(up(0.7), front(1.8)), material: 'mesh', inset: [0, -0.028, 0], wall: 'gloss', detail: 0.016, tile: 2 },
+  { name: 'bonnet vent', view: 'top', field: vent, where: box(up(0.7), front(1.8)), material: 'mesh', inset: [0, -0.03, 0], wall: 'gloss', detail: 0.012, tile: 2 },
+  { name: 'vent lip', view: 'top', field: grow(vent, 0.007), where: box(up(0.7), front(1.8)), material: 'gloss', detail: 0.012 },
   { name: 'chin', view: 'front', field: (_, b) => b - 0.172, where: front(0.7), material: 'trim', detail: 0.02 },
   { name: 'underbody', view: 'top', field: () => -1, where: p => p[1] - Math.max(0.132, g.floor(p[0]) + 0.014), material: 'trim', detail: 0.12 },
   { name: 'windscreen', view: 'top', field: windscreen, where: box(up(0.85), front(2.9)), material: 'glass', detail: 0.016 },
@@ -89,16 +102,19 @@ const cut: Region[] = ([
   { name: 'rear seal', view: 'top', field: grow(backlight, 0.022), where: box(up(0.92), rear(3.1)), material: 'gloss', detail: 0.016 },
   { name: 'door glass', view: 'side', field: (a, b) => Math.max(polygon(dlo, -0.014)(a, b), pillar(1)(a, b)), where: box(flank(0.4), up(0.9)), material: 'glass', detail: 0.012 },
   { name: 'quarter glass', view: 'side', field: (a, b) => Math.max(polygon(dlo, -0.014)(a, b), pillar(-1)(a, b)), where: box(flank(0.4), up(0.9)), material: 'glass', detail: 0.012 },
-  { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.9)), material: 'gloss', detail: 0.012 },
+  { name: 'window frame', view: 'side', field: polygon(dlo, 0.004), where: box(flank(0.4), up(0.9)), material: 'gloss', detail: 0.016 },
   { name: 'gill', view: 'side', field: gill, where: flank(0.7), material: 'mesh', inset: [0, 0, -0.04], wall: 'gloss', detail: 0.011, tile: 2 },
   { name: 'sill', view: 'side', field: polygon([[1.33, 0.152], [3.12, 0.158], [3.3, 0.21], [3.34, 0.05], [1.29, 0.05]], 0.002), where: flank(0.6), material: 'trim', detail: 0.02 },
-  { name: 'tail band', view: 'front', field: tailBand, where: rear(4.2), material: 'gloss', inset: [-0.016, 0, 0], wall: 'gloss', detail: 0.01 },
-  { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.615], [0.28, 0.615], [0.258, 0.47], [0, 0.47]]), 0.008), where: rear(4), material: 'trim', inset: [-0.03, 0, 0], wall: 'paint', detail: 0.016 },
+  { name: 'tail band', view: 'front', field: tailBand, where: rear(4.2), material: 'gloss', inset: [-0.016, 0, 0], wall: 'gloss', detail: 0.016 },
+  { name: 'plate recess', view: 'front', field: polygon(across(PLATE), 0.01), where: rear(4.3), material: 'trim', inset: [-0.026, 0, 0], wall: 'paint', detail: 0.024 },
   { name: 'pipe bores', view: 'front', field: pipeAt, where: rear(4), material: 'cabin', inset: [-0.1, 0, 0], wall: 'chrome', detail: 0.01 },
   { name: 'pipe lips', view: 'front', field: grow(pipeAt, 0.012), where: rear(4), material: 'chrome', inset: [0.01, 0, 0], wall: 'chrome', detail: 0.01 },
-  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.405], [0.36, 0.41], [0.66, 0.405], [0.74, 0.34], [0.74, 0.05], [0, 0.05]]), 0.004), where: rear(3.9), material: 'trim', inset: [-0.045, 0, 0], wall: 'gloss', detail: 0.016 },
+  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.39], [0.4, 0.392], [0.6, 0.392], [0.66, 0.38], [0.69, 0.32], [0.69, 0.05], [0, 0.05]]), 0.012), where: rear(3.9), material: 'gloss', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.014 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser'], z => 0.645 + 0.085 * smooth(0.42, 0.88, z), 4, 0.022);
+const stepped = bumperStep(cut, ['pipe bores', 'pipe lips', 'diffuser'], z => 0.5 + 0.13 * smooth(0.42, 0.86, z), 4, 0.03);
+const band = stepped.find(r => r.name === 'tail band')!;
+export const regions: Region[] = [...stepped.filter(r => r !== band), { ...band, inset: undefined, warp: p => { const q = lid(p); return [q[0] - 0.016, q[1], q[2]]; }, wallFrom: lid },
+  { name: 'tail lid', view: 'front', field: (a, b) => lidLine(Math.abs(a)) - b, where: box(rear(4.3), p => p[1] - 0.94, p => Math.abs(p[2]) - 0.91), material: 'paint', warp: lid, wall: 'paint', detail: 0.026, exact: true }];
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
@@ -119,6 +135,11 @@ function extras(k: Kit): void {
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.86; return [proj.find('front', z, 0.175, p => p[0] < 0.8).p[0] - 0.024, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.91], [0.53, 0.86], [0.53, 0]], 'top', 0.13, 0.024, 0.003));
   put('gloss', plate([[1.36, 0.85], [1.42, 0.888], [2.3, 0.892], [3.1, 0.918], [3.18, 0.85]], 'top', 0.108, 0.012, 0.003));
+  // Louvres across each bonnet vent, in the body colour, standing just under the skin
+  for (let i = 0; i < 8; i++) {
+    const t = 0.08 + (i / 7) * 0.84, ends = [-1, 1].map(k => vat(t, k * (VW(t) - 0.004)));
+    put('paint', tube(ends.map(([a, b]): V3 => [a, proj.find('top', a, b, p => p[1] > 0.7 && p[0] < 1.8).p[1] - 0.009, b]), 0.0055));
+  }
   // Two blades along the gill
   for (const o of [0, 1]) put('chrome', tube([0, 0.5, 1].map((t): V3 => { const s = 1.4 + 0.4 * t, y = 0.452 + 0.054 * t + o * 0.022, h = proj.find('side', s, y, p => p[2] > 0.6); return [s, y, h.p[2] - 0.01]; }), 0.004));
   // A bright strip under the side glass
@@ -129,10 +150,17 @@ function extras(k: Kit): void {
   const h = proj.find('side', 3.0, 0.85, p => p[2] > 0.7); put('chrome', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.085, 0.01, 0.009], 3));
   // The tail line: a light guide standing in its dark band, following the band's hook at each end
   const skin = (z: number, y: number): number => proj.find('front', Math.abs(z), y, p => p[0] > 4.2).p[0];
-  const along = TAIL, pts: V3[] = [...along.slice(1).reverse().map(([z, y]): V3 => [skin(z, y) - 0.009, y, -z]), ...along.map(([z, y]): V3 => [skin(z, y) - 0.009, y, z])];
+  const along = TAIL, lit = (z: number, y: number): number => lid([skin(z, y), y, z])[0] - 0.009, pts: V3[] = [...along.slice(1).reverse().map(([z, y]): V3 => [lit(z, y), y, -z]), ...along.map(([z, y]): V3 => [lit(z, y), y, z])];
   put('tail', tube(pts, 0.0062), false);
-  for (const z of [0.12, 0.3]) put('gloss', plate([[4.3, 0.21], [4.45, 0.225], [4.54, 0.27], [4.57, 0.35], [4.45, 0.35], [4.3, 0.27]], 'side', z - 0.005, 0.01, 0.0015));
-  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.542, skin(0, 0.542) + 0.032 - 0.03 + 0.012 - mid); put('plate', pl, false);
+  // Diffuser strakes: thin fins standing in the recess, their trailing edges just inside the bumper face
+  const back = (z: number, y: number): number => skin(z, y) + 0.03 - 0.01;
+  for (const z of [0, 0.12, 0.24, 0.355]) {
+    const fin: P2[] = [[back(z, 0.25) - 0.06, 0.245], [back(z, 0.25), 0.25], [back(z, 0.37), 0.37], [back(z, 0.37) - 0.06, 0.37]];
+    put('trim', plate(fin, 'side', z - 0.004, 0.008, 0.0015), z > 0);
+  }
+  // The plate leans with the tail face, sitting a few millimetres proud of its recess floor
+  const py = 0.61, lean = Math.atan2(skin(0, py + 0.04) - skin(0, py - 0.04), 0.08), pl = new THREE.PlaneGeometry(0.46, 0.1);
+  pl.rotateX(lean); pl.translate(0, py, skin(0, py) - 0.026 + 0.008 - mid); put('plate', pl, false);
 }
 
 function cabin(k: Kit): void {
