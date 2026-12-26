@@ -76,13 +76,12 @@ const deepen = (p: V3): V3 => [p[0], p[1], p[2] - 0.1 * smooth(2.35, 2.92, p[0])
 const SLATS = [0.1, 0.165, 0.23, 0.295, 0.36];
 const slat = (z: number): P2[] => across([[3.62, z - 0.018], [3.62, z + 0.018], [4.02, z + 0.068], [4.02, z + 0.032]].map(([s, w]): P2 => [s, w]), 'top');
 const slatF = union(...SLATS.map(z => polygon(slat(z).slice(0, 4), 0.004)), ...SLATS.map(z => polygon(slat(z).slice(4), 0.004)));
-const coverF = polygon(across([[3.57, 0.06], [3.57, 0.41], [4.07, 0.46], [4.07, 0.06]], 'top'), 0.012);
 // Spoiler: the deck's back edge drawn up into a lip
 const lipUp = (p: V3): V3 => { const t = smooth(4.1, 4.34, p[0]) * (1 - smooth(0.6, 0.8, Math.abs(p[2]))); return [p[0] + 0.018 * t, p[1] + 0.03 * t * t, p[2]]; };
 // Tail: a dark recess each side holding two stacked bars, the upper one longer and running round the corner
-const recess = mirrorF(polygon(smoothLoop([[0.4, 0.835], [0.7, 0.842], [0.89, 0.83], [0.9, 0.79], [0.86, 0.745], [0.6, 0.738], [0.42, 0.76]], 5), 0.004));
-const barHi = mirrorF(stroke([[0.44, 0.809], [0.66, 0.816], [0.84, 0.813], [0.9, 0.806]], 0.016));
-const barLo = mirrorF(stroke([[0.54, 0.771], [0.7, 0.773], [0.84, 0.769]], 0.013));
+const recess = mirrorF(polygon(smoothLoop([[0.4, 0.835], [0.7, 0.842], [0.84, 0.834], [0.852, 0.795], [0.825, 0.748], [0.6, 0.738], [0.42, 0.76]], 5), 0.004));
+const barHi = mirrorF(stroke([[0.44, 0.809], [0.66, 0.816], [0.79, 0.814], [0.836, 0.809]], 0.016));
+const barLo = mirrorF(stroke([[0.54, 0.771], [0.7, 0.773], [0.81, 0.769]], 0.013));
 const bridge = polygon(across([[0, 0.796], [0.44, 0.799], [0.44, 0.785], [0, 0.782]]), 0.002);
 const pipeAt = mirrorF(polygon(ovalT([0.13, 0.26], 0.045, 0.045, 2, 0)));
 const outlet = mirrorF(polygon(smoothLoop([[0.66, 0.55], [0.78, 0.57], [0.815, 0.52], [0.8, 0.36], [0.75, 0.31], [0.68, 0.34], [0.65, 0.45]], 5)));
@@ -102,7 +101,6 @@ const cut: Region[] = ([
   { name: 'rear glass', view: 'top', field: backlight, where: box(up(0.9), rear(2.7)), material: 'glass', detail: 0.02 },
   { name: 'rear seal', view: 'top', field: grow(backlight, 0.02), where: box(up(0.9), rear(2.7)), material: 'gloss', detail: 0.02 },
   { name: 'slats', view: 'top', field: slatF, where: box(up(0.85), rear(3.5)), material: 'trim', inset: [0, -0.028, 0], wall: 'gloss', detail: 0.014 },
-  { name: 'cover', view: 'top', field: coverF, where: box(up(0.85), rear(3.5)), material: 'paint', inset: [0, -0.008, 0], wall: 'gloss', detail: 0.016 },
   { name: 'lip spoiler', view: 'top', field: polygon(across([[4.1, 0], [4.1, 0.86], [4.6, 0.86], [4.6, 0]], 'top')), where: box(up(0.85), rear(4.05)), material: 'paint', warp: lipUp, wall: 'paint', detail: 0.02 },
   { name: 'door glass', view: 'side', field: (a, b) => Math.max(polygon(dlo, -0.014)(a, b), pillar(1)(a, b)), where: box(flank(0.4), up(0.8)), material: 'glass', detail: 0.016 },
   { name: 'quarter glass', view: 'side', field: (a, b) => Math.max(polygon(dlo, -0.014)(a, b), pillar(-1)(a, b)), where: box(flank(0.4), up(0.8)), material: 'glass', detail: 0.016 },
@@ -113,13 +111,13 @@ const cut: Region[] = ([
   { name: 'tail bar hi', view: 'front', field: barHi, where: rear(3.9), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.009 },
   { name: 'tail bar lo', view: 'front', field: barLo, where: rear(3.9), material: 'tail', inset: [-0.006, 0, 0], wall: 'gloss', detail: 0.009 },
   { name: 'tail bridge', view: 'front', field: bridge, where: rear(4.0), material: 'gloss', inset: [-0.014, 0, 0], wall: 'trim', detail: 0.012 },
-  { name: 'tail recess', view: 'front', field: recess, where: rear(3.9), material: 'gloss', inset: [-0.022, 0, 0], wall: 'trim', detail: 0.01 },
+  { name: 'tail recess', view: 'front', field: recess, where: rear(3.9), material: 'gloss', inset: [-0.018, 0, 0], wall: 'trim', detail: 0.01 },
   { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.61], [0.28, 0.61], [0.258, 0.465], [0, 0.465]]), 0.008), where: rear(3.9), material: 'trim', inset: [-0.026, 0, 0], wall: 'paint', detail: 0.016 },
   { name: 'pipe bores', view: 'front', field: pipeAt, where: rear(3.9), material: 'cabin', inset: [-0.1, 0, 0], wall: 'chrome', detail: 0.008 },
   { name: 'outlet', view: 'front', field: outlet, where: rear(3.85), material: 'mesh', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.01, tile: 2 },
   { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.31], [0.3, 0.315], [0.5, 0.3], [0.66, 0.255], [0.74, 0.2], [0.8, 0.05], [0, 0.05]]), 0.004), where: rear(3.85), material: 'trim', inset: [-0.045, 0, 0], wall: 'gloss', detail: 0.014 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'diffuser', 'outlet'], z => 0.66 + 0.05 * smooth(0.4, 0.8, z), 4.12, 0.03);
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'diffuser', 'outlet'], z => (0.66 + 0.05 * smooth(0.4, 0.8, z)) * (1 - smooth(0.82, 0.86, z)), 4.0, 0.03);
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
@@ -150,7 +148,7 @@ function extras(k: Kit): void {
   wipers(k, [[[1.64, 0.46], [1.57, 0.28], [1.535, 0.06]], [[1.545, -0.02], [1.565, -0.22], [1.61, -0.42]]]);
   const h = pj.find('side', 2.5, 0.8, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.085, 0.012, 0.01], 3));
   // A spine down the engine cover between the two banks of slats
-  put('gloss', plate([[3.6, 0.0], [3.6, 0.03], [4.04, 0.03], [4.04, 0]].map(([s, z]): P2 => [s, z]).concat([[4.04, -0.03], [3.6, -0.03]]), 'top', pj.find('top', 3.8, 0, p => p[1] > 0.85).p[1] - 0.004, 0.012, 0.002), false);
+  put('paint', plate([[3.6, 0.0], [3.6, 0.03], [4.04, 0.03], [4.04, 0]].map(([s, z]): P2 => [s, z]).concat([[4.04, -0.03], [3.6, -0.03]]), 'top', pj.find('top', 3.8, 0, p => p[1] > 0.85).p[1] - 0.011, 0.012, 0.002), false);
   // Twin round pipes low in the middle, fins in the diffuser
   const end = pj.find('front', 0.13, 0.26, p => p[0] > 3.9).p[0] + 0.012;
   for (const s of [1, -1]) pipe(k, end, 0.26, 0.13 * s, 0.045);
