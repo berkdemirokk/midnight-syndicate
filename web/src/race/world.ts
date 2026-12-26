@@ -1,6 +1,7 @@
 /** Bosphorus night: assembles the city from src/race/world/, decides each frame what is drawn, and renders the mirror image. */
 import * as THREE from 'three';
 import { Car } from '../car/car';
+import { join, joined, KIND, lookOf } from '../car/merge';
 import { q, tier } from '../ctx';
 import type { Track } from './sim';
 import { dressAtlas } from './world/atlas';
@@ -104,7 +105,13 @@ const lowCar = (car: Car): THREE.Group => {
     const P = m.geometry.getAttribute('position'), ix = m.geometry.index!, C = m.name === 'tail' || m.name === 'drl' ? 0.05 : 0.09, map: number[] = []; M.multiplyMatrices(inv, m.matrixWorld);
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const k = `${Math.round(v.x / C)},${Math.round(v.y / C)},${Math.round(v.z / C)}`; let j = g.id.get(k); if (j === undefined) { g.id.set(k, (j = g.p.length / 3)); g.p.push(v.x, v.y, v.z); } map.push(j); }
     for (let i = 0; i < ix.count; i += 3) { const [a, b, c] = [map[ix.getX(i)], map[ix.getX(i + 1)], map[ix.getX(i + 2)]]; if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y).join(); if (!g.seen.has(k)) { g.seen.add(k); g.i.push(a, b, c); } } }
-  for (const [m, g] of by) { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); e.setIndex(g.i); e.computeVertexNormals(); e.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((g.p.length / 3) * 2), 2)); out.add(new THREE.Mesh(e, m)); } return out;
+  // The paint keeps the car's own material; lamps and black plastic are one draw that shades each as its own material would
+  const rest: { g: THREE.BufferGeometry; m: THREE.Material }[] = [];
+  for (const [m, g] of by) { const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(g.p, 3)); e.setIndex(g.i); e.computeVertexNormals(); e.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((g.p.length / 3) * 2), 2)); if (m === car.paint) out.add(new THREE.Mesh(e, m)); else rest.push({ g: e, m }); }
+  const looks = rest.map(({ m }) => m === car.tailMat ? { color: new THREE.Color(1, 1, 1), rough: 1, metal: 0, map: 0, kind: KIND.tail, glow: new THREE.Color(0) } : m instanceof THREE.MeshStandardMaterial && (m === dark || m.side !== THREE.FrontSide) ? lookOf(m, m === dark ? KIND.satin : KIND.plain) : m instanceof THREE.MeshStandardMaterial ? lookOf(m, KIND.front) : undefined);
+  if (looks.every(l => l)) { const g = join(rest.map(({ g }, i) => ({ g, look: looks[i] }))), m = joined({ side: THREE.DoubleSide, key: 'join-stand', tail: car.tailMat.color }); m.userData.own = true; out.add(new THREE.Mesh(g, m)); for (const { g } of rest) g.dispose(); }
+  else for (const { g, m } of rest) out.add(new THREE.Mesh(g, m));
+  return out;
 };
 
 /** Review only: ?stand=distance,offset,turn,pitch,height puts the camera on the pavement (degrees, metres) instead of behind the car. */
@@ -117,8 +124,8 @@ export class Mirror {
   // scratch, reused: the mirror is drawn every frame
   private readonly d = new THREE.Vector3(); private readonly up = new THREE.Vector3(); private readonly cars: Car[] = []; private readonly off: THREE.Object3D[] = [];
   constructor(size: number) { this.target = new THREE.WebGLRenderTarget(size, Math.round(size * 0.56), { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: tier === 'phone' ? 4 : 8 }); }
-  /** Frees the stand-ins of a race that is over; their materials belong to the cars. */
-  clear(): void { for (const g of this.low.values()) for (const m of g.children) (m as THREE.Mesh).geometry.dispose(); this.low.clear(); }
+  /** Frees the stand-ins of a race that is over; their materials belong to the cars, but for the joined one made here. */
+  clear(): void { for (const g of this.low.values()) for (const m of g.children as THREE.Mesh[]) { m.geometry.dispose(); const mt = m.material as THREE.Material; if (mt.userData.own) mt.dispose(); } this.low.clear(); }
   render(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.PerspectiveCamera, w: World, hide: THREE.Object3D[]): void {
     if (STAND) stand(cam, w);
     const c = this.cam, d = this.d.set(0, 0, -1).applyQuaternion(cam.quaternion), up = this.up.set(0, 1, 0).applyQuaternion(cam.quaternion), cars = this.cars, off = this.off;

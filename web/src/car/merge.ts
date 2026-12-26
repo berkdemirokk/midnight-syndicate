@@ -9,7 +9,7 @@ export interface Piece {
   at?: THREE.Matrix4;
   bone?: number;
   /** Per-vertex shading, taken from the part's own material. */
-  look?: { color: THREE.Color; rough: number; metal: number; map: number; satin: number; glow: THREE.Color };
+  look?: { color: THREE.Color; rough: number; metal: number; map: number; kind: number; glow: THREE.Color };
 }
 
 /** Satin black plastic's shading of outgoingLight (see satin() in car.ts); needs vBack, the object-space z. */
@@ -38,7 +38,7 @@ export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => 
       v.fromBufferAttribute(P, i); if (p.at) v.applyMatrix4(p.at); v.toArray(pos, (o + i) * 3);
       if (!raw) { v.fromBufferAttribute(Nn, i); if (p.at) v.applyMatrix3(n3).normalize(); v.toArray(N, (o + i) * 3); }
       if (U) { uv[(o + i) * 2] = U.getX(i); uv[(o + i) * 2 + 1] = U.getY(i); }
-      if (p.look) { p.look.color.toArray(col!, (o + i) * 3); pbr!.set([p.look.rough, p.look.metal, p.look.map, p.look.satin], (o + i) * 4); p.look.glow.toArray(glow!, (o + i) * 3); }
+      if (p.look) { p.look.color.toArray(col!, (o + i) * 3); pbr!.set([p.look.rough, p.look.metal, p.look.map, p.look.kind], (o + i) * 4); p.look.glow.toArray(glow!, (o + i) * 3); }
       if (skin) { skin[(o + i) * 4] = p.bone ?? 0; weight![(o + i) * 4] = 255; }
     }
     if (raw) N.set(Nn.array.subarray(0, n * ns), o * ns);
@@ -53,24 +53,38 @@ export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => 
   out.setIndex(new THREE.BufferAttribute(I, 1)); out.computeBoundingBox(); out.computeBoundingSphere(); return out;
 };
 
+/** How a joined part is shaded beyond its colour and finish: plain; satin black plastic; front face only (in a two-faced draw); a tail lamp, unlit, front face only. */
+export const KIND = { plain: 0, satin: 1, front: 2, tail: 3 } as const;
 /** A part's own material as per-vertex values for `joined`. */
-export const lookOf = (m: THREE.MeshStandardMaterial, satin: boolean): NonNullable<Piece['look']> =>
-  ({ color: m.color.clone(), rough: m.roughness, metal: m.metalness, map: m.map ? 1 : 0, satin: satin ? 1 : 0, glow: m.emissive.clone().multiplyScalar(m.emissiveIntensity) });
+export const lookOf = (m: THREE.MeshStandardMaterial, kind: number = KIND.plain): NonNullable<Piece['look']> =>
+  ({ color: m.color.clone(), rough: m.roughness, metal: m.metalness, map: m.map ? 1 : 0, kind, glow: m.emissive.clone().multiplyScalar(m.emissiveIntensity) });
 
-/** Standard shading with colour, roughness, metalness, glow, the grille picture and the satin finish read per vertex.
- * satin: the black plastic's shading, as car.ts's satin(), applied where the vertex says so. */
-export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: string }): THREE.MeshStandardMaterial => {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, side: o.side, map: o.map ?? null });
+/** Standard shading with colour, roughness, metalness, glow, the grille picture and the kind (KIND) read per vertex.
+ * Satin is the black plastic's shading, as car.ts's satin(); a tail lamp is drawn as car.ts's lightGuide() in `tail`, a colour shared with the car. */
+export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: string; tail?: THREE.Color }): THREE.MeshStandardMaterial => {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, side: o.side, map: o.map ?? null }), tail = { value: o.tail ?? new THREE.Color(0) };
   m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying vec4 vPbr; varying vec3 vGlow; varying float vBack;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vPbr; varying vec3 vGlow; varying float vBack;')
+    s.uniforms.uTail = tail; const stand = o.tail ? '#define STAND\n' : ''; // only the stand-ins need a discard, which costs a phone GPU its hidden-surface removal
+    s.vertexShader = stand + s.vertexShader;
+    s.fragmentShader = stand + s.fragmentShader;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef STAND\nvTn = normalMatrix * normal; vTv = -mvPosition.xyz;\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTail; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifdef STAND\nif (vPbr.w > 1.5 && !gl_FrontFacing) discard;\n#endif')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  #ifdef STAND
+  if (vPbr.w > 2.5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; }
+  #endif`)
       .replace('#include <map_fragment>', '#ifdef USE_MAP\ndiffuseColor *= mix(vec4(1.), texture2D( map, vMapUv ), step(.5, vPbr.z));\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPbr.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPbr.y;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;')
       .replace('#include <opaque_fragment>', `
-  if (vPbr.w > .5) { ${SATIN} }
+  if (vPbr.w > .5 && vPbr.w < 1.5) { ${SATIN} }
+  #ifdef STAND
+  if (vPbr.w > 2.5) outgoingLight = diffuseColor.rgb;
+  #endif
   #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => o.key; return m;

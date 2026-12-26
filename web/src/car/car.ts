@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
 import { livery, noWing, rimFor, wingFor, type Livery } from './look';
-import { CarSkeleton, join, joined, lookOf, SATIN, type Piece } from './merge';
+import { CarSkeleton, join, joined, KIND, lookOf, SATIN, type Piece } from './merge';
 import { loadModel, type Model } from './model';
 import { streetPaint } from './paint';
 import { plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
@@ -175,7 +175,7 @@ export class Car extends THREE.Group {
     }
     for (const k of Object.keys(JOIN) as (keyof typeof JOIN)[]) {
       const list = JOIN[k].filter(n => group.get(n) === k); if (!list.length) continue;
-      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: lookOf(m[n] as THREE.MeshStandardMaterial, n === 'trim') }))));
+      const geo = joinOnce(g, `${entry.id}:${k}`, () => join(list.map(n => ({ g: body.get(n)!, look: lookOf(m[n] as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : KIND.plain) }))));
       const mesh = new THREE.Mesh(geo, joinMat()[k]); mesh.name = k; mesh.castShadow = true; this.body.add(mesh);
     }
     this.add(this.body);
