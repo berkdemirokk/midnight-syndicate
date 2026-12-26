@@ -21,7 +21,7 @@ const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
 // on a keyboard the buttons have no picture on screen: name the key
 const KEY: Partial<Record<Lesson, string>> = TR ? { launch: ' (boşluk)', nitro: ' (boşluk)', brake: ' (↓)', drift: ' (↓)' } : { launch: ' (Space)', nitro: ' (Space)', brake: ' (↓)', drift: ' (↓)' };
 // names over the buttons while the first grid shows them (index.html, .coach)
-for (const [id, tr, en] of [['#left', 'Yön', 'Steer'], ['#nitro', 'Nitro', 'Nitro'], ['#brake', 'Fren · Drift', 'Brake · Drift']]) $(id).dataset.tip = TR ? tr : en;
+for (const [id, tr, en] of [['#left', 'Yön', 'Steer'], ['#nitro', 'Nitro', 'Nitro'], ['#brake', 'Fren', 'Brake']]) $(id).dataset.tip = TR ? tr : en;
 let teacher: Teacher, told: Lesson | undefined;
 /** One prompt at a time, with the button it means lit up. */
 const teach = (race: Race, dt: number): void => {

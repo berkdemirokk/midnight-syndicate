@@ -43,7 +43,7 @@ export class Menu {
     // Seven marks for the week of the streak; a missed day empties them
     const streak = s.daily && s.daily.day >= dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)) ? s.daily.streak : 0, marks = streak ? ((streak - 1) % 7) + 1 : 0;
     Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
-    set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`); $('#m-career em').textContent = T.goRace; $('#m-career').classList.toggle('first', !s.races); // before the first race the way in breathes $('#m-career').style.setProperty('--art', `url("${new URL(`places/${next.place}.webp`, document.baseURI)}")`);
+    set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`); $('#m-career em').textContent = T.goRace; $('#m-career').classList.toggle('first', !s.races); /* before the first race the way in breathes */ $('#m-career').style.setProperty('--art', `url("${new URL(`places/${next.place}.webp`, document.baseURI)}")`);
     set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(dailyPrize(nextStreak(s, day))));
     set('#m-quick', T.quick); set('#m-free', T.freeRide); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank); set('#m-garage', T.garage); set('#m-races', T.races);
     // Only what is known: the place last seen on a board, else the best time kept on this phone
