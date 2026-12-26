@@ -1,0 +1,350 @@
+/** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
+import './screens.css';
+import type { Sound } from '../audio';
+import { FLEET, READY, type CarId } from '../car/fleet';
+import { paintsOf } from '../iap';
+import { Shop, ownedPacks } from './shop';
+import { CHAPTERS, EVENTS, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { $, TR, touch } from '../ctx';
+import type { Garage } from '../garage';
+import { compare } from '../garage/compare';
+import { layout } from '../input';
+import { stats, type Stats } from '../garage/stats';
+import { PLACES } from '../race/place';
+import { CHASE_TIME } from '../race/police';
+import { writeGhost } from '../race/modes';
+import type { Race, Spec } from '../race/sim';
+import { keep, settings, store } from './settings';
+import { T, clock, lira, num, ordinal } from './text';
+import { Menu, weather } from '../menu';
+import { postTime, ranked, type Session } from '../net';
+import { arrive, show } from './motion';
+
+const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
+/** The styling tab's wider choice. */
+const MORE: typeof PAINTS = [...PAINTS, ['#e8e6df', 'İnci beyazı', 'Pearl white'], ['#5b0a14', 'Bordo', 'Burgundy'], ['#d2141c', 'Yarış kırmızısı', 'Racing red'], ['#1450b8', 'Mavi', 'Blue'], ['#0b7f93', 'Boğaz turkuazı', 'Strait turquoise'], ['#1d5c33', 'Orman yeşili', 'Forest green'], ['#d9a412', 'Güneş sarısı', 'Sun yellow'], ['#d4550c', 'Turuncu', 'Orange'], ['#3c1a58', 'Mor', 'Purple'], ['#53575c', 'Grafit', 'Graphite'], ['#8a7a63', 'Kum', 'Sand'], ['#46505e', 'Sis grisi', 'Fog grey']];
+type Cat = keyof typeof T.cats;
+const CATS = Object.keys(T.cats) as Cat[];
+/** Where the car turns to show each choice; 0 is the resting three-quarter view. */
+const AIM: Partial<Record<Cat, number>> = { rim: -0.55, rimColor: -0.55, wing: 4.4, plate: 3.75, tint: -0.4 };
+// An upright screen is narrower than the car's side, so it stays at three-quarters there
+const aim = (c: Cat): number => (innerHeight > innerWidth && (c === 'rim' || c === 'rimColor') ? 0 : AIM[c] ?? 0);
+const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
+const put = (id: string, text: string): void => { $(id).textContent = text; };
+const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, html = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.innerHTML = html; e.className = cls; return e; };
+type Row = [name: string, value: (s: Stats) => number, digits: number, unit: string, lowIsGood: boolean];
+const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];
+
+export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
+export class Screens {
+  readonly save = loadSave(store);
+  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
+  constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
+    document.documentElement.lang = TR ? 'tr' : 'en';
+    garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
+    for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
+    $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
+    this.paints(); this.tabs();
+    $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
+    $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : void this.begin(this.raced!.car ? daily(dayKey()) : EVENTS.find(x => x.id === this.raced!.id) ?? this.raced!)); $('#f-next').onclick = () => void this.begin(EVENTS[EVENTS.findIndex(x => x.id === this.raced!.id) + 1]);
+    // Retrying yesterday's daily after midnight races today's
+    $('#g-gear').onclick = () => this.settingsDialog(); $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
+    $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
+    $('#unlock').onclick = () => this.closeUnlock();
+    this.menu = new Menu(this, garage);
+    new Shop(() => this.save, bought => { this.commit(); if (bought) this.sound.ui('unlock'); if (document.body.dataset.mode === 'garage') { if (this.screen === 'menu') this.wallet(); else this.panel(); } }); $('#r-chapters').className = 'seg';
+    const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; $('#s-races h2').replaceWith(seasons);
+    const stars3 = el('p', T.starRule(EVENTS[0].clean)); stars3.id = 'r-rule'; $('#r-list').before(stars3); // the same for every race, so it is said once
+    this.applySound(); this.open('menu');
+  }
+
+  settingsDialog(): void { this.options(); show($<HTMLDialogElement>('#d-settings')); }
+  private commit(): void { store.setItem(SAVE_KEY, JSON.stringify(this.save)); }
+  private owned(): boolean { return !!this.save.cars[this.garage.car]; }
+
+  /** Back to the home screen (or another one). The car on show goes back to the one you drive when you tune or leave. */
+  open(screen: View = 'menu'): void {
+    if (screen === 'races' && this.screen !== 'races') this.racesFrom = this.screen;
+    if (screen === 'style' && this.screen !== 'style') { const o = this.save.cars[this.garage.car]; this.before = o && { paint: o.paint, look: o.look }; }
+    // What was only tried on comes off
+    this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(screen === 'style' ? aim(this.cat) : (screen === 'home' || screen === 'menu') && this.screen === 'style' ? 0 : undefined);
+    this.screen = screen; $('#garage').dataset.screen = screen; this.garage.drama = screen === 'menu' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (screen !== 'home' && !this.owned()) this.pick(this.save.car);
+    if (screen === 'menu') { this.wallet(); this.menu.render(); } else if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
+    for (const sel of screen === 'menu' ? ['#s-menu'] : screen === 'races' ? ['#s-races'] : ['#g-car', '#g-bottom']) arrive($(sel));
+    put('#r-back', `‹ ${this.racesFrom === 'menu' ? T.menu : T.back}`); this.frameCar(); requestAnimationFrame(() => { this.garage.measure(); this.garage.reveal(false); });
+  }
+  /** On a wide screen the panel stands on the right, so the car moves left to stay in view. */
+  frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'menu' ? '#m-feature' : '#g-car'; // the menu's cards stand on the left, so there the car goes right
+    this.garage.shift(panel && innerWidth > innerHeight ? ($(panel).offsetWidth / 2) * (this.screen === 'menu' ? -0.8 : 1) : 0); }
+  private wallet(): void {
+    const n = starCount(this.save); put('#w-money', lira(this.save.money)); put('#w-stars', `${n}/${EVENTS.length * 3}`); put('#w-level', T.levelShort(1 + Math.floor(n / 5))); // a level for every five stars
+  }
+
+  private pick(id: CarId): void {
+    const own = this.save.cars[id]; if (own) { this.save.car = id; this.commit(); }
+    this.garage.look = own?.look; this.garage.setPaint(own?.paint ?? FLEET[id].paint); void this.garage.select(id).then(() => this.panel()); this.panel();
+  }
+
+  // ---------- styling
+  private tabs(): void {
+    const t = el('div', '', 'seg'); t.id = 'g-tabs'; t.role = 'tablist';
+    for (const [screen, name] of [['tune', T.perf], ['style', T.style]] as const) { const b = el('button', name); b.dataset.tab = screen; b.role = 'tab'; b.onclick = () => { if (this.screen !== screen) this.open(screen); }; t.append(b); }
+    $('#g-note').before(t);
+    const look = el('div'); look.id = 'look'; const cats = el('div'), opts = el('div'); cats.id = 'l-cats'; opts.id = 'l-opts';
+    for (const c of CATS) { const b = el('button', T.cats[c]); b.dataset.cat = c; b.onclick = () => this.choose(c); cats.append(b); }
+    look.append(cats, opts); $('#g-bottom').append(look);
+  }
+  private choose(c: Cat): void { this.cat = c; this.tried = undefined; this.garage.setLook(this.save.cars[this.garage.car]?.look); this.garage.aim(aim(c)); $('#l-opts').scrollLeft = 0; this.panel(); }
+  /** A tap puts it on at once. Free and owned choices are kept straight away, the others wait for the buy button. */
+  private tryOn(key: LookKey, value: number | string | undefined): void {
+    const id = this.garage.car, own = this.save.cars[id]!;
+    if (value === undefined || !lookCost(own.look, key, value)) { buyLook(this.save, key, value, id); this.commit(); this.tried = undefined; this.garage.setLook(own.look); }
+    else { this.tried = { key, value }; this.garage.setLook(withLook(own.look, key, value)); }
+    this.panel();
+  }
+  private keepLook(): void {
+    const t = this.tried; if (!t || buyLook(this.save, t.key, t.value, this.garage.car)) return;
+    this.tried = undefined; this.commit(); this.garage.setLook(this.save.cars[this.garage.car]!.look); this.sound.ui('buy'); this.panel();
+  }
+  /** Back to what the car wore on the way in. What was bought stays bought. */
+  private undo(): void {
+    const own = this.save.cars[this.garage.car], b = this.before; if (!own || !b) return;
+    own.paint = b.paint; own.look = own.look?.had ? { ...b.look, had: own.look.had } : b.look; this.tried = undefined; this.commit();
+    this.garage.setPaint(own.paint); this.garage.setLook(own.look); $('#l-opts').dataset.cat = ''; this.panel();
+  }
+  private worn(look: Look, paint: string): void {
+    const dot = (hex: string): string => `<i style="--c:${hex}"></i>`, p = [...MORE, ...paintsOf(ownedPacks())].find(c => c[0] === paint);
+    const value: Partial<Record<Cat, string>> = { paint: dot(paint) + (p ? (TR ? p[1] : p[2]) : T.factory), finish: T.finishes[look.finish ?? 0], rim: T.rims[look.rim ?? 0], rimColor: look.rimColor ? `${dot(look.rimColor)}${RIM_COLORS.indexOf(look.rimColor) + 1}` : T.factory,
+      wing: T.wings[look.wing ?? 0], stripe: (look.stripe ? dot(look.stripeColor ?? STRIPE_COLORS[0]) : '') + T.stripes[look.stripe ?? 0], tint: T.tints[look.tint ?? 0], plate: look.plate ?? T.factory }; // every one is from our own lists or passed plateText
+    $('#g-look').innerHTML = CATS.filter(c => c !== 'stripeColor').map(c => `<div class="${c === this.cat || (c === 'stripe' && this.cat === 'stripeColor') ? 'on' : ''}"><dt>${T.cats[c]}</dt><dd>${value[c]}</dd></div>`).join('');
+  }
+  private looks(): void {
+    const own = this.save.cars[this.garage.car]!, look: Look = this.tried ? withLook(own.look, this.tried.key, this.tried.value) : own.look ?? {}, c = this.cat, row = $('#l-opts'), at = row.scrollLeft;
+    this.worn(look, own.paint);
+    const b0 = this.before, plain = (l?: Look): string => JSON.stringify({ ...l, had: undefined }, Object.keys(LOOK_MAX).concat('rimColor', 'stripeColor', 'plate'));
+    $('#g-undo').hidden = !this.tried && (!b0 || (b0.paint === own.paint && plain(b0.look) === plain(own.look)));
+    for (const b of $('#l-cats').children as HTMLCollectionOf<HTMLElement>) b.ariaPressed = String(b.dataset.cat === c);
+    const chip = (on: boolean, name: string, html: string, pick: () => void, cls = 'opt'): HTMLElement => { const b = el('button', html, cls); b.ariaPressed = String(on); b.ariaLabel = name; b.dataset.opt = name; b.onclick = pick; return b; };
+    const swatch = (hex: string, name: string, on: boolean, pick: () => void): HTMLElement => { const b = chip(on, name, '', pick, 'sw'); b.style.setProperty('--c', hex); return b; };
+    const priced = (key: LookKey, value: number | string | undefined, name: string): string => { const cost = lookCost(own.look, key, value); return `${name}<small>${cost ? lira(cost) : value === undefined ? '' : T.owned}</small>`; };
+    let out: HTMLElement[];
+    if (c === 'paint') out = [...paintsOf(ownedPacks()), ...MORE].map(([hex, tr, en]) => swatch(hex, TR ? tr : en, hex === own.paint, () => { own.paint = hex; this.commit(); this.garage.setPaint(hex); this.panel(); }));
+    else if (c === 'rimColor') out = [chip(!look.rimColor, T.factory, T.factory, () => this.tryOn(c, undefined)), ...RIM_COLORS.map((hex, i) => swatch(hex, `${T.cats.rimColor} ${i + 1}`, look.rimColor === hex, () => this.tryOn(c, hex)))];
+    else if (c === 'stripeColor') out = STRIPE_COLORS.map((hex, i) => swatch(hex, `${T.cats.stripeColor} ${i + 1}`, (look.stripeColor ?? STRIPE_COLORS[0]) === hex, () => this.tryOn(c, hex)));
+    else if (c === 'plate') { if (row.dataset.cat === c) return; out = [this.plateForm(look)]; }
+    else {
+      const names = { finish: T.finishes, rim: T.rims, wing: T.wings, stripe: T.stripes, tint: T.tints }[c];
+      out = Array.from({ length: LOOK_MAX[c] + 1 }, (_, i) => chip((look[c] ?? 0) === i, names[i], priced(c, i || undefined, names[i]), () => this.tryOn(c, i || undefined)));
+    }
+    row.dataset.cat = c; row.replaceChildren(...out); row.scrollLeft = at;
+  }
+  private plateForm(look: Look): HTMLElement {
+    const f = el('form', '<b>34</b>'), [, letters = '', digits = ''] = (look.plate ?? '').split(' ');
+    const box = (name: string, value: string, max: number, mode: string, drop: RegExp): HTMLInputElement => { const i = el('input'); i.value = value; i.maxLength = max; i.inputMode = mode; i.ariaLabel = name; i.placeholder = mode === 'numeric' ? '1234' : 'ABC'; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'characters'); i.oninput = () => { i.value = i.value.toUpperCase().replace(drop, ''); }; return i; };
+    const a = box(T.letters, letters, 3, 'text', /[^A-Z]/g), b = box(T.digits, digits, 4, 'numeric', /\D/g), go = el('button', T.try, 'line'), fac = el('button', T.factory, 'line'); fac.type = 'button';
+    f.onsubmit = e => { e.preventDefault(); const text = plateText(`34 ${a.value} ${b.value}`); if (text) this.tryOn('plate', text); else put('#g-note', T.badPlate); };
+    fac.onclick = () => { a.value = b.value = ''; this.tryOn('plate', undefined); };
+    f.append(a, b, go, fac); return f;
+  }
+
+  private paints(): void {
+    const sw = $('#paints'); sw.setAttribute('aria-label', T.paint);
+    for (const [c, tr, en] of PAINTS) { const b = el('button'); b.style.setProperty('--c', c); b.dataset.c = c; b.ariaLabel = TR ? tr : en; b.onclick = () => { const own = this.save.cars[this.garage.car]; this.garage.setPaint(c); if (own) { own.paint = c; this.commit(); } this.panel(); }; sw.append(b); }
+  }
+
+  // ---------- the car panel (home and tuning)
+  private bars(now: Spec, next?: Spec, mine?: Spec): void {
+    const a = stats(now), b = next && stats(next), y = mine && stats(mine), fleet = Object.values(FLEET).map(c => stats(c.spec)), rows = this.screen === 'tune' ? ROWS : ROWS.slice(0, 3);
+    // A bar is the figure against the best stock car; differences are stretched so that they can be seen.
+    const width = (v: number, [, f, , , low]: Row): number => { const best = (low ? Math.min : Math.max)(...fleet.map(f)); return Math.min(1, Math.max(0.04, 1 - (1 - (low ? best / v : v / best)) * 3)); };
+    $('#g-stats').innerHTML = rows.map(row => { const [name, f, d, unit] = row, digits = b && d === 1 ? 2 : d, was = num(f(a), digits), will = b ? num(f(b), digits) : was;
+      // Against the car you drive: what you would gain or give up
+      const d0 = y ? Number((f(a) - f(y)).toFixed(d)) : 0, vs = d0 ? ` <b class="${(d0 < 0) === row[4] ? 'up' : 'down'}">${d0 > 0 ? '+' : '−'}${num(Math.abs(d0), d)}</b>` : '';
+      return `<div><dt>${name}</dt><dd>${was}${will !== was ? ` → <b>${will}</b>` : ''} ${unit}${vs}</dd><i style="--k:${width(f(a), row).toFixed(3)};--n:${b ? width(f(b), row).toFixed(3) : 0}"></i></div>`; }).join('');
+  }
+  private panel(): void {
+    if (this.screen === 'races' || this.screen === 'menu') return;
+    const id = this.garage.car, e = FLEET[id], own = this.save.cars[id], tune = this.screen === 'tune', style = this.screen === 'style', now = own ? spec(this.save, id) : e.spec, price = PRICE[id];
+    this.wallet();
+    put('#g-maker', e.maker); put('#garage h1', e.name); put('#g-kind', `${say(e.kind)} · ${T.power} ${rating(now)}`);
+    for (const b of $('#paints').children as HTMLCollectionOf<HTMLElement>) b.ariaPressed = String(b.dataset.c === this.garage.paint);
+    for (const b of $('#strip').querySelectorAll<HTMLElement>('button')) b.querySelector('u')!.textContent = this.save.cars[b.dataset.id as CarId] ? '' : lira(PRICE[b.dataset.id as CarId]);
+    const show = (sel: string, on: boolean): void => { $(sel).hidden = !on; };
+    const shop = tune || style;
+    show('#g-buy', tune || !own || !!this.tried); show('#start', !shop && !!own); show('#g-tune', !shop && !!own); show('#g-back', shop || !own); if (!style) show('#g-undo', false); show('#g-tabs', shop); $('#paints').hidden = !own || shop; $('#g-stats').hidden = style;
+    for (const b of $('#g-tabs').children as HTMLCollectionOf<HTMLElement>) b.ariaSelected = String(b.dataset.tab === this.screen);
+    put('#g-back', own ? `‹ ${T.back}` : `‹ ${FLEET[this.save.car].name}`); $('#g-back').onclick = () => (own ? this.open('home') : this.pick(this.save.car));
+    const buy = $('#g-buy');
+    if (style) {
+      const t = this.tried, cost = t ? lookCost(own!.look, t.key, t.value) : 0;
+      put('#g-note', !t ? T.pickLook : `${T.preview} · ${T.cats[t.key as Cat]}${cost > this.save.money ? ` · ${T.short(lira(cost - this.save.money))}` : ''}`);
+      buy.textContent = T.buyLook(lira(cost)); buy.ariaDisabled = String(cost > this.save.money); this.looks();
+    } else if (tune) {
+      const level = own!.tune[this.part], cost = partPrice(id, level), full = level >= MAX_LEVEL;
+      this.bars(now, full ? undefined : tuned(e.spec, { ...own!.tune, [this.part]: level + 1 }));
+      put('#g-note', `${say(PART_NAME[this.part])} · ${T.level(level)}${!full && cost > this.save.money ? ` · ${T.short(lira(cost - this.save.money))}` : ''}`);
+      buy.textContent = full ? T.maxed : T.upgrade(lira(cost)); buy.ariaDisabled = String(full || cost > this.save.money); this.parts();
+    } else {
+      const mine = own ? undefined : spec(this.save); this.bars(now, undefined, mine); buy.textContent = T.buy(lira(price)); buy.ariaDisabled = String(!own && price > this.save.money);
+      let note = '';
+      if (mine) {
+        const v = compare(this.save, id), name = FLEET[this.save.car].name;
+        note = v.today > 0 ? T.vsUp(name, v.today, v.max) : !v.today ? T.vsSame(name, v.max) : v.full > 0 ? T.vsGrows(name, -v.today, v.full) : T.vsWeak(name, -v.today);
+        if (price > this.save.money) note += ` ${T.short(lira(price - this.save.money))}.`;
+      }
+      put('#g-note', note);
+    }
+  }
+  private parts(): void {
+    const id = this.garage.car, tune = this.save.cars[id]?.tune ?? newTune(), row = $('#parts'), at = row.scrollLeft;
+    row.replaceChildren(...PARTS.map(p => { const b = el('button', `<span>${say(PART_NAME[p])}</span><small><s>${Array.from({ length: MAX_LEVEL }, (_, i) => `<i class="${i < tune[p] ? 'on' : ''}"></i>`).join('')}</s>${tune[p] < MAX_LEVEL ? lira(partPrice(id, tune[p])) : 'MAX'}</small>`, 'card'); b.dataset.part = p; b.ariaPressed = String(p === this.part); b.onclick = () => { this.part = p; this.panel(); }; return b; }));
+    row.scrollLeft = at;
+  }
+  private upgrade(): void {
+    if (buyPart(this.save, this.part, this.garage.car)) return; // the note already says why
+    this.commit(); this.sound.ui('upgrade'); this.panel();
+  }
+  private async buy(): Promise<void> {
+    const id = this.garage.car, price = PRICE[id]; if (this.save.cars[id] || price > this.save.money) return;
+    if (!(await this.ask(T.ask(FLEET[id].name, lira(price)), T.left(lira(this.save.money - price)), T.yes)) || buyCar(this.save, id)) return;
+    this.commit(); this.panel(); this.garage.swingIn(); this.sound.ui('unlock');
+    put('#u-name', FLEET[id].name); $('#unlock').hidden = false; this.unlockTimer = window.setTimeout(() => this.closeUnlock(), 4000);
+  }
+  private closeUnlock(): void { clearTimeout(this.unlockTimer); $('#unlock').hidden = true; }
+  /** A yes-or-no question; closing it any other way is a no. */
+  private ask(text: string, sub: string, yes: string): Promise<boolean> {
+    const d = $<HTMLDialogElement>('#d-ask'); put('#ask-text', text); put('#ask-sub', sub); put('#ask-yes', yes); $('#ask-yes').classList.toggle('erase', yes === T.resetYes); d.returnValue = '';
+    $('#ask-yes').onclick = () => d.close('yes'); $('#ask-no').onclick = () => d.close(); show(d);
+    return new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'yes'), { once: true }));
+  }
+
+  // ---------- race selection
+  nextEvent(): RaceEvent { return EVENTS.find(e => isOpen(this.save, e) && !this.save.stars[e.id]) ?? EVENTS.filter(e => isOpen(this.save, e)).pop()!; }
+  private races(): void {
+    const s = this.save, next = this.nextEvent();
+    $('#r-power').innerHTML = `${T.yours} <b>${rating(spec(s))}</b>`;
+    const season = Math.floor(this.chapter / 4);
+    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/60</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; return b; }));
+    $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
+    $('#r-list').replaceChildren(this.today(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
+      const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
+      const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
+      const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
+      const info = why || `${this.rule(e)}<br>${isSolo(e.mode) ? `${this.goals(e)}<br>` : ''}${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      return this.row(e, String((e.chapter % 4) * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
+    }));
+    $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
+  }
+  private row(e: RaceEvent, tag: string, info: string, side: string, locked: boolean, next: boolean): HTMLLIElement {
+    const b = el('button', `<i>${tag}</i><b>${say(e.name)} <q>${T.mode[e.mode]}</q></b><span>${info}</span><em>${side}</em>`, `ev${next ? ' next' : ''}`);
+    b.dataset.id = e.id; b.ariaDisabled = String(locked); b.onclick = () => { if (!locked) void this.begin(e); }; const li = el('li'); li.append(b); return li;
+  }
+  /** One line on what to do. */
+  private rule(e: RaceEvent): string {
+    if (e.mode === 'duel') return T.rule.duel(rivalNames(e)[0]);
+    return T.rule[e.mode];
+  }
+  /** The three targets of a solo run. */
+  private goals(e: RaceEvent): string {
+    const show = e.mode === 'drift' ? num : clock;
+    return targetsOf(e, this.save.miss[e.id]).map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).reverse().join(' · ');
+  }
+  private today(): HTMLLIElement {
+    const day = dayKey(), e = daily(day), done = dailyDone(this.save, day), streak = this.save.daily?.streak;
+    const info = `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
+    const li = this.row(e, '★', info, done ? '✓' : lira(dailyPrize(nextStreak(this.save, day))), false, false); li.firstElementChild!.classList.add('today'); return li;
+  }
+  /** The very first race is preceded by one short word on the controls. */
+  async begin(e: RaceEvent, net?: Session): Promise<void> {
+    if (!settings.seen) { const d = $<HTMLDialogElement>('#d-how'); d.returnValue = ''; show(d); $('#how-go').onclick = () => d.close('go'); if (!(await new Promise(done => d.addEventListener('close', () => done(d.returnValue === 'go'), { once: true })))) return; settings.seen = true; keep(); }
+    this.go(eased(e, this.save.miss[e.id]), net);
+  }
+
+  // ---------- results
+  /** Pays out the moment the line is crossed, so nothing is lost if the game is closed on the result screen. */
+  finish(e: RaceEvent, race: Race, wallHits: number): void {
+    const s = this.save, open = EVENTS.filter(x => isOpen(s, x)), had = s.money, place = race.result, time = race.player.done, score = race.drift.score, today = !!e.car;
+    // A quick or online race is for its own sake: nothing is paid and nothing is written
+    $('#f-table').replaceChildren(); put('#f-retry', T.retry);
+    if (e.mode === 'free') return this.roamed(e, race);
+    if (e.id === 'quick' || e.id === 'online') return this.friendly(e, race);
+    if (ranked(e, true)) postTime(e.place, time);
+    const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e;
+    const k = race.skills, lapAtLine = !!time && !k.rubbed, got = award(s, { place, mode: e.mode, wallHits, cleanLap: k.cleanLap || lapAtLine, near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score, peak: race.police?.peak ?? 1 });
+    this.commit();
+    if (out.record) this.sound.ui('best', 2.4); for (let i = 0; i < out.newStars; i++) this.sound.ui('star', 3.2 + i * 0.35); // after the win or loss has sounded
+    if (got.length) this.sound.ui('achievement', 4.4);
+    if ([20, 40].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.sound.ui('unlock', 5.4); // a new season opens
+    // Your best time trial run becomes the ghost to beat
+    if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
+    const news = [
+      ...got.map(a => T.feat(say(a.name))),
+      ...this.decided(e, race),
+      ...EVENTS.filter(x => isOpen(s, x) && !open.includes(x)).map(x => T.newRace(say(x.name))),
+      ...READY().filter(c => !s.cars[c.id] && PRICE[c.id] <= s.money && PRICE[c.id] > had).map(c => T.newCar(c.name)),
+      ...(out.record ? [e.mode === 'drift' ? T.newScore(num(score)) : `${T.record}: ${clock(time)}`] : []),
+    ].map(t => `<li>${t}</li>`);
+    if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${isSolo(e.mode) ? T.third(e.clean) : T.clean(e.clean)}</li>`);
+    const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : T.finished(place);
+    $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
+    $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${stars(out.stars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
+    const next = today ? undefined : EVENTS[EVENTS.findIndex(x => x.id === e.id) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
+  }
+  /** A run alone has no places: its headline is the points or the time. */
+  private soloTitle(e: RaceEvent, race: Race): string {
+    return race.result > 3 ? T.missed : e.mode === 'drift' ? T.scored(num(race.drift.score)) : T.timed(clock(race.player.done));
+  }
+  /** Free driving: what the drive earned, paid on the spot. */
+  private roamed(e: RaceEvent, race: Race): void {
+    const d = Math.max(0, race.player.progress(race.track)), near = race.skills.tally.near, score = race.drift.score, want = freePay(score, near, d), got = settleFree(this.save, dayKey(), want); this.raced = e; this.commit();
+    put('#f-title', T.freeRide); $('#s-result').classList.toggle('won', got > 0); put('#f-event', say(PLACES[e.place].name)); put('#f-money', `+${lira(got)}`);
+    $('#f-stars').innerHTML = got < want ? `<span>${T.freeFull}</span>` : ''; $('#f-news').innerHTML = T.freeNews(num(d / 1000, 1), near, num(score)).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false;
+  }
+  private friendly(e: RaceEvent, race: Race): void {
+    const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
+    put('#f-title', race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
+    $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
+    if (race.mode === 'circuit') this.table(race, online ? this.menu.lobby.racing : undefined);
+  }
+  /** Everyone in order, computer drivers named as such; the others are still finishing, so it is refreshed for a while. */
+  private table(race: Race, net?: Session): void {
+    const paint = (): void => {
+      $('#f-table').replaceChildren(...race.order.map((c, i) => {
+        const mine = c === race.player, li = el('li', '', mine ? 'me' : ''), name = el('span'), bot = !mine && (net ? net.bot(c) : true);
+        name.textContent = mine ? T.you_ : race.names[race.cars.indexOf(c)]; if (bot) name.append(Object.assign(el('small'), { textContent: ` ${T.cpu}` }));
+        const b = el('b'), t = el('em'); b.textContent = String(i + 1); t.textContent = (c as { gone?: boolean }).gone ? T.gone : c.done ? clock(c.done) : T.racing; t.style.fontStyle = 'normal'; li.append(b, name, t); return li;
+      }));
+    };
+    paint(); const timer = setInterval(() => { if (this.raced?.id !== 'online' || document.body.dataset.mode === 'garage' || document.body.dataset.mode === 'load') clearInterval(timer); else paint(); }, 500);
+  }
+  /** What settled it: time or score against the targets, who was knocked out, how the duel went. */
+  private decided(e: RaceEvent, race: Race): string[] {
+    const t = race.targets, me = race.player, list = (show: (v: number) => string): string => t.map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).join(' · ');
+    if (race.police) return [T.peak(Math.round(race.police.peak * 100))];
+    if (e.mode === 'time') return [...(race.result > 3 ? [`${T.time}: ${clock(me.done)}`] : []), ...(t.length ? [`${T.target}: ${list(clock)}`] : [])];
+    if (e.mode === 'drift') return [...(race.result > 3 ? [T.score(num(race.drift.score))] : []), ...(t.length ? [`${T.target}: ${list(num)}`] : [])];
+    if (e.mode === 'knockout') return race.fallen.map((c, i) => T.fell(i + 1, c === me ? T.you : race.names[race.cars.indexOf(c)]));
+    if (e.mode === 'duel') { const o = race.cars[0]; return [race.result === 1 ? T.wonDuel(race.names[0]) : T.gapDuel(race.names[0], num(me.done - o.done, 1))]; }
+    return [];
+  }
+
+  // ---------- settings
+  applySound(): void { this.sound.setMuted(!settings.sound); $('#mute').classList.toggle('off', !settings.sound); }
+  toggleSound(): void { settings.sound = !settings.sound; keep(); this.applySound(); }
+  private options(): void {
+    const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); seg.role = 'group'; seg.ariaLabel = name; for (const [label, on, pick] of choices) { const b = el('button', label); b.ariaPressed = String(on); if (label === 'English') b.lang = 'en'; b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
+    const flip = (name: string, on: boolean, f: () => void): HTMLElement => row(name, [[T.on, on, f], [T.off, !on, f]]);
+    const set = <K extends keyof typeof settings>(k: K, v: (typeof settings)[K]): void => { settings[k] = v; keep(); layout(); };
+    const pick = <K extends keyof typeof settings>(name: string, k: K, choices: [string, (typeof settings)[K]][]): HTMLElement => row(name, choices.map(([label, v]) => [label, settings[k] === v, () => set(k, v)]));
+    const lang = (l: 'tr' | 'en') => (): void => { settings.lang = l; keep(); location.reload(); };
+    $('#set-rows').replaceChildren(flip(T.sound, settings.sound, () => this.toggleSound()), flip(T.music, settings.music, () => { settings.music = !settings.music; keep(); }), row(T.lang, [['Türkçe', TR, lang('tr')], ['English', !TR, lang('en')]]),
+      flip(T.haptics, settings.haptics, () => set('haptics', !settings.haptics)),
+      pick(T.picture, 'picture', [[T.auto, 'auto'], [T.sharp, 'sharp'], [T.saving, 'saving']]),
+      pick(T.fps, 'fps', [['60', 60], ['30', 30]]),
+      pick(T.camera, 'camera', [[T.chase, 'chase'], [T.far, 'far'], [T.bonnet, 'bonnet']]),
+      pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
+      pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]));
+  }
+}

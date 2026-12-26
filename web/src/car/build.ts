@@ -1,0 +1,128 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { BodySurface, type V3 } from './surface';
+import { Cutter, Projector } from './cutter';
+import type { CarDesign } from './design';
+import type { P2 } from './field';
+
+import type { Mat, Quality } from './design';
+export type PartMap = Map<Mat, THREE.BufferGeometry>;
+
+let MID = 0; // set per design: the middle of the wheelbase sits at the origin
+/** Design space (s, y, z) to world: forward is -Z, up is +Y. */
+const w = (p: V3): THREE.Vector3 => new THREE.Vector3(p[2], p[1], p[0] - MID);
+
+const geom = (pos: number[], nrm: number[], uv: number[], idx: number[]): THREE.BufferGeometry => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+};
+/** Winding follows the stored normals, so front faces are right after mapping and mirroring. */
+const orient = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+  const p = g.getAttribute('position'), n = g.getAttribute('normal'), ix = g.getIndex()!;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), m = new THREE.Vector3();
+  for (let t = 0; t < ix.count; t += 3) {
+    const i = ix.getX(t), j = ix.getX(t + 1), k = ix.getX(t + 2);
+    a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, j).sub(a); c.fromBufferAttribute(p, k).sub(a); b.cross(c);
+    m.fromBufferAttribute(n, i).add(c.fromBufferAttribute(n, j)).add(c.fromBufferAttribute(n, k));
+    if (b.dot(m) < 0) { ix.setX(t + 1, k); ix.setX(t + 2, j); }
+  }
+  return g;
+};
+const mirror = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+  const o = g.clone(), p = o.getAttribute('position'), n = o.getAttribute('normal');
+  for (let i = 0; i < p.count; i++) { p.setX(i, -p.getX(i)); n.setX(i, -n.getX(i)); }
+  return orient(o);
+};
+const clean = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+  const i = g.index ? g : (() => { const n = g.getAttribute('position').count; g.setIndex([...Array(n).keys()]); return g; })();
+  for (const k of Object.keys(i.attributes)) if (!['position', 'normal', 'uv'].includes(k)) i.deleteAttribute(k);
+  return i;
+};
+/** Outline drawn in a view plane, given thickness along the third axis, with a small bevel that catches light. */
+const plate = (pts: P2[], view: 'side' | 'front' | 'top', at: number, thick: number, bevel = 0.004): THREE.BufferGeometry => {
+  const sh = new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b)));
+  const g = clean(new THREE.ExtrudeGeometry(sh, { depth: thick, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 8 }));
+  const p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const a = p.getX(i), b = p.getY(i), c = p.getZ(i) + at;
+    const q = view === 'side' ? w([a, b, c]) : view === 'front' ? w([c, b, a]) : w([a, c, b]);
+    p.setXYZ(i, q.x, q.y, q.z);
+  }
+  const flat = clean(g.toNonIndexed()); flat.computeVertexNormals();
+  // The axis swap mirrors the shape; turn faces outwards by checking against the centroid of each extruded solid.
+  flat.computeBoundingBox(); let vol = 0; const P = flat.getAttribute('position'), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (let i = 0; i < P.count; i += 3) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); vol += A.dot(B.cross(C)); }
+  if (vol < 0) { const ix = flat.getIndex()!; for (let i = 0; i < ix.count; i += 3) { const j = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, j); } flat.computeVertexNormals(); }
+  return flat;
+};
+const tube = (pts: V3[], r: number, closed = false): THREE.BufferGeometry =>
+  clean(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(w), closed, 'catmullrom', 0.05), pts.length * 6, r, 8, closed));
+const blob = (c: V3, r: V3, pow = 2.6): THREE.BufferGeometry => {
+  const g = new THREE.SphereGeometry(1, 24, 16), p = g.getAttribute('position');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = Math.pow(Math.abs(x) ** pow + Math.abs(y) ** pow + Math.abs(z) ** pow, -1 / pow);
+    p.setXYZ(i, x * k * r[2] + c[2], y * k * r[1] + c[1], z * k * r[0] + c[0] - MID);
+  }
+  g.computeVertexNormals(); return clean(g);
+};
+
+export function buildBody(design: CarDesign, q: Quality): PartMap {
+  const { body, regions, shutLines, dim: DIM } = design; MID = (DIM.axleF + DIM.axleR) / 2;
+  const bag = new Map<Mat, THREE.BufferGeometry[]>();
+  const put = (m: Mat, g: THREE.BufferGeometry, both = true): void => { const l = bag.get(m) ?? []; l.push(g); if (both) l.push(mirror(g)); bag.set(m, l); };
+  const surf = new BodySurface(body);
+  const [du, dv, ds] = q === 'hero' ? [5, 4, 1.35] : q === 'race' ? [2.4, 2.2, 3] : [1.2, 1.1, 8];
+  const cut = new Cutter(surf, du, dv, ds);
+  for (const r of regions) cut.cut(r);
+  cut.finish('paint');
+  for (const [m, pc] of cut.pieces) {
+    const pos: number[] = [], nrm: number[] = [];
+    for (let i = 0; i < pc.pos.length; i += 3) { pos.push(pc.pos[i + 2], pc.pos[i + 1], pc.pos[i] - MID); nrm.push(pc.nrm[i + 2], pc.nrm[i + 1], pc.nrm[i]); }
+    put(m as Mat, orient(geom(pos, nrm, pc.uv, pc.idx)));
+  }
+  if (q === 'far' && !design.farExtras) return merge(bag);
+
+  const proj = new Projector(surf);
+  if (q === 'far') { design.farExtras!({ put, plate, tube, blob, proj, w, mid: MID, q }); return merge(bag); }
+  // A panel gap: a dark slot between two lips of paint turned towards and away from the sky, so it reads as a groove from 6 m
+  for (const l of shutLines) {
+    if (q === 'race' && !l.race) continue;
+    const half = q === 'race' ? 0.0046 : 0.0024;
+    const pts: P2[] = [];
+    const cv = new THREE.CatmullRomCurve3(l.pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'catmullrom', 0.3), n = Math.ceil(cv.getLength() / 0.025);
+    for (let i = 0; i <= n; i++) { const p = cv.getPoint(i / n); pts.push([p.x, p.y]); }
+    const hit = pts.map(([a, b]) => { const h = proj.find(l.view, a, b, l.where); return { p: w(l.warp ? l.warp(h.p) : h.p), n: new THREE.Vector3(h.n[2], h.n[1], h.n[0]) }; });
+    const lip = q === 'race' ? 0.008 : 0.005, strips: [Mat, number, number, number][] = [['line', -half, half, 0], ['paint', half, half + lip, -0.7], ['paint', -half - lip, -half, 0.7]];
+    for (const [m, a, b, lean] of strips) {
+      const P: number[] = [], N: number[] = [], U: number[] = [], I: number[] = [];
+      hit.forEach((h, i) => {
+        const t = hit[Math.min(i + 1, n)].p.clone().sub(hit[Math.max(i - 1, 0)].p).normalize(), side = t.cross(h.n).normalize(), tilt = h.n.clone().addScaledVector(side, lean).normalize();
+        for (const k of [a, b]) { const v = h.p.clone().addScaledVector(side, k).addScaledVector(h.n, 0.0016); P.push(v.x, v.y, v.z); N.push(tilt.x, tilt.y, tilt.z); U.push(0, 0); }
+        if (i) { const j = i * 2; I.push(j - 2, j - 1, j, j, j - 1, j + 1); }
+      });
+      put(m, orient(geom(P, N, U, I)));
+    }
+  }
+
+  design.extras({ put, plate, tube, blob, proj, w, mid: MID, q });
+
+  if (design.cabin) design.cabin({ put, plate, tube, blob, proj, w, mid: MID, q }); else {
+  // Cabin: tub, dash, seats, wheel. Seen only through tinted glass.
+  put('cabin', plate([[1.75, 0.6], [1.95, 0.9], [2.15, 0.9], [2.25, 0.6], [3.2, 0.6], [3.35, 0.93], [3.9, 0.93], [3.9, 0.5], [1.75, 0.5]], 'side', -0.66, 1.32, 0), false);
+  for (const z of [0.36, -0.36]) { put('cabin', blob([2.92, 0.83, z], [0.075, 0.3, 0.22], 3.2), false); put('cabin', blob([2.98, 1.1, z], [0.05, 0.085, 0.12], 3), false); }
+  const sw = new THREE.TorusGeometry(0.17, 0.014, 8, 28); sw.rotateX(-0.35); sw.translate(-0.36, 0.93, 2.32 - MID); put('cabin', clean(sw), false);
+  }
+  // Wheel housings
+  if (!design.ownHousings && design.housing !== false) for (const s of [DIM.axleF, DIM.axleR]) {
+    const c = new THREE.CylinderGeometry(0.42, 0.42, 0.36, 28, 1, true); c.rotateZ(Math.PI / 2); c.translate(0.76, DIM.wheelR + 0.01, s - MID); put('cabin', clean(c));
+    const d = new THREE.CircleGeometry(0.42, 28); d.rotateY(Math.PI / 2); d.translate(0.58, DIM.wheelR + 0.01, s - MID); put('cabin', clean(d));
+  }
+  return merge(bag);
+}
+function merge(bag: Map<Mat, THREE.BufferGeometry[]>): PartMap {
+  const out: PartMap = new Map();
+  for (const [m, l] of bag) out.set(m, mergeGeometries(l.map(g => { const c = clean(g); if (!c.getAttribute('uv')) c.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(c.getAttribute('position').count * 2), 2)); return c; }))!);
+  return out;
+}
+

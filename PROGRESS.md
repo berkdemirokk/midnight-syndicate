@@ -1,5 +1,46 @@
 # Progress
 
+## Session 2026-12-26 (cloud): version 1.3.0, new roads, free drive, shop, less heat (branch claude/lucid-einstein-zyecrc, draft PR #35)
+- Owner's list: heat, more roads, more driving, opening screen, a way to earn, more features. What was built and what is open: table at the top of `web/docs/HANDOFF.md`; shop and the owner's steps: `web/docs/STORE_1.3.0.md`.
+- Cars at night without white hairlines, people's faces, shaded vans; season 3 with 20 races, 17 achievements, 60 events.
+- Evidence: type check, 96/96 tests, build; the scripted career driver reaches the podium in all 60 races; pictures of both roads by night and sunset, opening, loading card, menu, free drive and shop were looked at. Pictures come from a CPU renderer.
+- Phone budget, 8 points of a lap: Galata night at most 363k triangles / 197 draws, Bagdat sunset 398k / 178 (limit 450k / 250). `tools/qa_flow.mjs` pay, shop (game money) and saves pass.
+- iOS build 112 (`cbf7c320b`, run 51916256735, no upload) passed; its simulator menu was looked at. The menu logo uses the iPhone's Didot, the opening logo a different serif.
+- Not checked: an iPhone (heat included), a real or Sandbox purchase, the state of the five products in App Store Connect, two phones online, sound by ear.
+
+## Session 2026-12-25 (owner's PC, night): red bridge, build 111 on TestFlight, 1.2.0 waiting for review (draft PR #35)
+- Bosphorus bridge rebuilt in code (two towers, thin hangers, piers) and lit red on the owner's order (`47f80e02d`, `8bb148cfc`). `landmark_bridge_v2_lod1.glb` is no longer loaded but still ships.
+- Evidence: type check, 90/90 tests, build, play-through and online check on the desktop; the bridge pictures and the simulator menu of build 110 were looked at. Build 111 (same commit) uploaded to TestFlight, run 51812765472.
+- Privacy and support pages published on branch `pages`. App Store: new texts, subtitles and 7 pictures per language; Game Center on; release manual.
+- App Store Connect shows 1.2.0 (111) submitted at 19:46, status Waiting for Review. This session did not press submit. The submission holds the version only: the three leaderboards are not in it, and Apple accepts a first leaderboard only together with an app version. Until they are approved, expect no world ranking in the store version.
+- Not checked: an iPhone, two phones online, sound by ear, tilt, controller; sunset with the red bridge was not reviewed by the lead.
+
+## Session 2026-12-25 (owner's PC, evening): the Three.js game's gap list closed (branch claude/lucid-einstein-zyecrc, draft PR #35)
+- Career 20 + Night League 20 races, 15 achievements, streak money, chase in quick race; stars follow the shown targets; a test walks both seasons (`a7a6dfd64`, `ffc416bb9`).
+- Police seen from the start, lessons on the road, tilt, controller, camera floors, soft wind (`9cd8cb93d`, `0220f128d`, `d7969ec1c`).
+- Lit bridge, rain, own street vehicles; sound and music in a worker (`63cf2d03b`); an accepted invite leaves the old room first (`95a1576c6`).
+- Independent release check passed; its repair keeps the result buttons on screen (`40f0aef46`).
+- Evidence: 90/90 tests, type check, build, flow, budgets, online, leak check, all on the desktop. iOS build 107 (`0230877ec`, no upload) passed and its simulator menu was looked at.
+- Not checked: an iPhone, two phones online, sound by ear, tilt, a controller on a phone. Details: `web/docs/HANDOFF.md`.
+
+## Session 2026-12-25 (owner's PC): Three.js game brought to its release candidate (branch claude/lucid-einstein-zyecrc, draft PR #35)
+- Finished: garage and career screens, race feel, audio, nine cars plus the Serce scooter, three places (coast, Beyoglu, Nisantasi) at night, sunset and by day, pause menu. State per area and next steps: `web/docs/HANDOFF.md`.
+- Independent QA rejected the first candidate (`web/docs/QA_2026-12-25.md`): coast by day reset the graphics driver, and GPU objects leaked every race. Both fixed in a95550917, with the false first lap time and the career lock; a lost graphics context now restarts the game from the save (c5f103869).
+- Evidence: 42/42 tests, type check, build, flow check PASS, nine phone budgets PASS (at most 450k triangles and 250 draws), framebuffers steady at 92 over repeated races (were +36 a race).
+- Not checked: any iPhone, human play, listening. All speed figures come from the desktop.
+
+## Session 2026-12-24 (cloud, evening): Three.js work merged, handed to the PC
+- Every specialist's work is merged into `claude/lucid-einstein-zyecrc`; several rounds were stopped halfway. State and next steps: `web/docs/HANDOFF.md`.
+- New: career rules (`web/src/career.ts`), iOS shell (`web/ios`), `web` job in `build-ios.yml`.
+- Evidence: type check clean, 35/35 tests, build, real-input check at two phone sizes. No real GPU, iPhone or human play yet. Nothing uploaded to TestFlight.
+
+## Session 2026-12-24 (cloud): Three.js slice in web/ (branch claude/lucid-einstein-zyecrc)
+- Owner asked for the game in Three.js with the cars rebuilt from scratch. First slice: Kairova Kagero modelled in code from its design sheet, garage, two-lap wet Bosphorus night race against three rivals, drift, nitro, touch and keyboard. See web/README.md and web/CREDITS.md. game/ was not changed.
+- Latest uploaded iOS version at this date: 1.1.0 (88), commit 8d67612b on codex/se-recovery-20, 861 commits ahead of main.
+- Rivals ran wide into the outer wall in left bends (fixed gain steering); they now use pure pursuit. Solo wall contacts 60 -> 0 at the same skill.
+- Evidence: tsc clean, 6/6 sim tests, browser flow check (Start tap, touch steering) and screenshots from a CPU renderer. No real GPU, iPhone or listening test. Race frame about 650-890k triangles and 160-310 draws, mirror included: over the phone budget until a device says otherwise.
+- Next: owner looks at the car and the race, measure on an iPhone, then the next cars (Aurelion and Lumessa have sheets).
+
 ## Session 2026-12-09 (cloud): gap audit code fixes, rows 2, 3, 10-17 (branch cloud/gap-fixes; PR berkdemirokk/midnight-syndicate#26 merged by the owner at 7148fa01; the row 11/12 follow-ups, evidence and this section came after and go in a new draft PR)
 - Base integration/merge-all-2026-12-08 82cf24ca. One commit per row of docs/release/GAP_AUDIT_2026-12-09.md, each with a test group in the new game/tests/test_gap_fixes.gd. Code reading and headless runs only: no iPhone or GPU numbers.
 - Row 2 (f8f0091f, 34480723): RaceScene.retry() waits for the old world's tree_exited plus one frame before _build_race(), so two worlds never live at once; a double tap is ignored; pause RESTART still works. Unused RaceScene.preloaded_track is released (in _load_track, on retry, on _exit_tree); LoadingScreen drops finished background loads when it leaves before the hand-over. RaceHUD._unbind skips freed emitters.

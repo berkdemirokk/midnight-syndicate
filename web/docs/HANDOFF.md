@@ -1,0 +1,96 @@
+# Handoff, 2026-12-26
+
+**Start here.** The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). The owner asked on 2026-12-26 for: more roads, more driving, less heat, a better opening screen, a way to earn money, more features. All six are built; version is now **1.3.0**, and no build of it is on TestFlight yet.
+
+| Asked for | Built | Still open |
+|---|---|---|
+| Heat | Phone picture 2.0 instead of 2.4 pixels a point (30% fewer pixels in a race), menu and garage 30 pictures a second when untouched (65% fewer), mirror every second picture, the first heat warning cuts a third of the pixels, steps come back after 75 s | **Must be felt on an iPhone**: 15 minutes of racing |
+| Roads | Galata (tower built in code, `landmarks.ts` `tower`) and Bagdat Avenue: five places | Own leaderboards in App Store Connect |
+| Driving | Two Shores Cup: season 3, 20 races on the new roads (events 41 to 60); free drive (`mode: 'free'`), pays up to 20.000 a day | Balance by human play |
+| Opening | Launch logo, opening picture, loading card with street and tip | |
+| Money | Shop with five one-time purchases: `docs/STORE_1.3.0.md` | Owner's steps in App Store Connect, a Sandbox purchase |
+| Looks | No white hairlines on cars at night, warm faces beside a phone screen, shaded vans | Hands and faces close up |
+
+# Before that, 2026-12-25 (night)
+
+The lead branch is `claude/lucid-einstein-zyecrc` (draft PR #35, never merge it without the owner). It passes the type check and 90 tests. The gap list and who closed what: `web/docs/GAPS_2026-12-25.md`, "Wave 4".
+
+**Release state.** Build 111 (`8bb148cfc`) is on TestFlight, and 1.2.0 with that build is Waiting for Review since 19:46, manual release. The three leaderboards are not part of that submission.
+
+## What is in the game
+- Career of 20 races, then the Night League with 20 more, 120 stars. Stars follow the targets shown on the race card. Bosses and chases ease after losses. A test walks both seasons with an average driver, so no event can block the road unnoticed.
+- Circuit, knock-out, duel, time trial, drift and police chase; daily race with a seven-day streak; ghost; 15 achievements.
+- Three places, mostly night and rain (2 of the first 20 races at sunset); Bosphorus bridge at Ortakoy built in code and lit red (the owner's choice).
+- Online racing, invites and world ranking over Game Center.
+- Lessons on the road, tilt steering, controller, sensitivity, three cameras.
+- Sound and music made in code, in a worker (`src/audio/worker`), so the first touch does not freeze.
+
+## Checked, on a desktop only
+Independent release check: flow at two phone sizes, budgets (450k triangles, 250 draws), online with invites, memory over 9 races, old and broken saves, every race kind to its results, layout in two languages at three sizes, no console errors. Verdict: ready for TestFlight.
+
+## Never checked
+- Any build after 95 on an iPhone: heat, stutter, haptics, touch.
+- Online racing and invites between two phones.
+- Sound and music by ear; tilt; a controller on a phone.
+- Pausing inside a slow-motion moment in the middle of a race.
+
+## Known weak points
+People's faces and hands look plastic close up, dark vans are flat, shader objects grow slightly over many races (0 to 12 in 9).
+
+## Rules that bite
+- Leaderboards `se.best.coast`, `se.best.beyoglu`, `se.best.nisantasi` exist in App Store Connect but are not in review. Apple takes a first leaderboard only together with an app version: take 1.2.0 out of review and submit all four together, or add them to the next version. A draft submission holding `se.best.coast` is open.
+- iOS builds: always pass `-f game=web`; the workflow's default is the old Godot game. A push that touches `web/ios` starts a build and cancels one that is running on the same branch. "The job was not acquired by Runner" means that no Mac was free: run it again.
+- Uploads to TestFlight are approved; the owner also approved the review submission of 1.2.0. Pressing "release" stays with the owner.
+- One GPU page at a time, through `tools/browser.mjs`; this PC has hard-reset under graphics load.
+
+---
+
+# Earlier the same day
+
+Read this, then `web/PLAN.md`, `web/README.md`, `web/docs/FLEET_BRIEF.md`. All work is on branch `claude/lucid-einstein-zyecrc`, draft PR #35. `game/` (Godot) is untouched.
+
+## What the owner asked for
+- The game in Three.js, cars rebuilt from scratch, run like a studio with the right skills and subagents, without stopping.
+- Cars in the style of Porsche, Ferrari, Lamborghini, BMW, Mercedes, Audi and a Vespa-type scooter. Style only: no real names, logos or signature parts copied one to one (project rule).
+- The city and everything in it realistic, as if you were there. **This is the top priority.**
+- Commit everything. When the whole game is finished, upload it to TestFlight (owner approved, 2026-12-24). Not before it is finished.
+- Replies in short, plain Turkish.
+
+## State on 2026-12-25
+Checked: type check, 42 tests, build, `tools/flow.mjs 852x393` (real taps through garage, race, prize, tuning, buying, settings, pause) on the real GPU, phone budget at all three places by night, sunset and day. Every merged round was looked at in pictures.
+Not checked: any iPhone, any human play or listening, notch insets on a device.
+
+| Area | State | Weakest points |
+|---|---|---|
+| Garage and career screens `src/garage*`, `src/screens/**` | Done | Device look |
+| City `src/race/world*`, `src/race/place.ts` | Three places: coast, Beyoglu, Nisantasi. Three hours: night, sunset, day (`world/hour.ts`). `?place=` and `?time=` choose for review | Far shore by day still a little toy-like, sea glints, vans |
+| Race feel `view.ts fx.ts hud.ts`, `sim.ts` | Done | Human play |
+| Audio `src/audio*` | Done by measurement | Nobody has listened yet |
+| Cars | All nine drivable; Serce scooters stand on the pavements | Vantaro mirrors and lower front, Halcyon and Kante tails |
+| Career `src/career.ts` | 20 races. The stars needed equal the race number, so a podium always opens the next race. Rivals eased on 2026-12-25 | Balance by human play |
+| iOS shell `web/ios` | Builds and starts in the simulator | A real iPhone |
+
+QA gate: `web/docs/QA_2026-12-25.md`.
+
+Two traps found on 2026-12-25:
+- Never set `ctx.filter` on a canvas and then draw many shapes: each one becomes a blur pass on the graphics card, which reset the driver (coast by day, black screen). Safari ignores it anyway. Use `softly()` in `world/kit.ts`.
+- What a race creates must be freed in `RaceView.leave()` or `dispose()`. Check with `node tools/qa_leak.mjs`.
+
+## How the work is organised
+- Lead owns `main.ts`, `ctx.ts`, `car/fleet.ts`, `car/design.ts`, merges and judges pictures. One specialist per area in its own git worktree, disjoint files, acceptance criteria in the task, independent review after.
+- Budgets, phone tier: race frame at most 450k triangles and 250 draws including the mirror; car hero 210k, race 90k, far 32k triangles; garage 350k and 150 draws.
+- Too many specialists at once hit the account's 5-hour limit and all stop together. Three or four at a time is safer; resume the stopped ones.
+- Look at every render before calling it done. Desktop speed is never reported as iPhone speed.
+
+## Running it
+In `web/`: `npm ci`, `npm run dev`; `npm test`; `npm run build`; `npx tsx tools/bake.ts <car>`; `node tools/shots.mjs --car=<id> side front`; `node tools/play.mjs "name:race&auto&test&skip=9:960x540"`; `node tools/flow.mjs 844x390`.
+The browser tools go through `tools/browser.mjs`: real graphics card on Windows, CPU renderer elsewhere (`SE_GPU=0` forces it). A lock file lets one tool use the card at a time, across worktrees.
+Design sheets: `assets_src/ai_generated/chatgpt/car_design/*.png` and `docs/art/OWNER_TARGET_GARAGE_2026-12-12.png`, both on `codex/se-recovery-20`.
+
+## TestFlight, when the game is finished
+Same bundle ID, signing key and build counter as the Godot game (last upload 88), version 1.2.0 in `web/ios/project.yml`:
+`gh workflow run build-ios.yml --ref claude/lucid-einstein-zyecrc -f game=web -f upload=false`, look at the simulator screenshot artifact, then the same with `upload=true`.
+Pushing a change under `web/ios` also builds, and never uploads. Testers who update get this in place of the Godot game; its saves, cars and purchases do not carry over.
+
+## Private playable page
+https://claude.ai/artifact/5kdGW2gmjT52C1jRLFLX7V still holds the first version. Update it after the QA gate.

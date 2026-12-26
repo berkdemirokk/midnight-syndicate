@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3080 1800" width="3080" height="1800">
+<!-- Ravenholt Halcyon: original design. 400 px per metre; inside each view the numbers are metres (s back from the nose, y up, z out). -->
+<rect width="3080" height="1800" fill="#f6f6f4"/>
+<g font-family="sans-serif" font-size="34" fill="#222">
+<text x="60" y="60">RAVENHOLT HALCYON  length 4.68  width 1.96  height 1.29  wheelbase 2.70  overhangs 0.93 / 1.05  wheels r 0.365, tyres 265 front, 295 rear</text>
+<text x="60" y="100">Kind: front-mid V8 grand tourer: bonnet 2.15 m, cabin over the rear axle, rounded tail. Own cues: smile grille with 15 slats, folded-leaf lamps, two bonnet domes.</text></g>
+<!-- SIDE -->
+<g transform="translate(80,800) scale(400,-400)" fill="none" stroke="#222" stroke-width="0.005">
+<line x1="-0.1" y1="0" x2="4.8" y2="0" stroke="#999"/>
+<path fill="#8f9498" d="M0.06,0.20 C0.00,0.30 0.00,0.55 0.10,0.66 C0.3,0.74 0.6,0.79 1.2,0.85 L2.15,0.945 C2.45,1.12 2.75,1.255 3.05,1.29 C3.35,1.28 3.65,1.17 3.95,1.02 C4.2,0.95 4.5,0.93 4.62,0.82 C4.70,0.65 4.70,0.45 4.60,0.34 L4.40,0.24 L3.9,0.13 L0.6,0.11 L0.2,0.14 Z"/>
+<path d="M0.3,0.72 C0.9,0.86 1.5,0.86 2.3,0.87 C3.0,0.89 3.4,0.96 3.7,0.95 C4.1,0.93 4.4,0.88 4.6,0.80"/>
+<path fill="#0c1016" d="M2.30,0.955 C2.55,1.09 2.8,1.19 3.1,1.225 C3.4,1.20 3.6,1.11 3.74,1.025 C3.4,0.985 2.8,0.97 2.30,0.955 Z"/>
+<path fill="#222" d="M1.36,0.50 L1.74,0.52 L1.70,0.66 L1.38,0.64 Z"/><path stroke="#ddd" stroke-width="0.012" d="M1.38,0.545 L1.72,0.563 M1.39,0.60 L1.71,0.617"/>
+<g fill="#111"><circle cx="0.93" cy="0.365" r="0.385"/><circle cx="3.63" cy="0.365" r="0.385"/></g><g fill="#999"><circle cx="0.93" cy="0.365" r="0.29"/><circle cx="3.63" cy="0.365" r="0.29"/></g>
+<path fill="#0c0c0e" d="M1.36,0.12 L3.20,0.12 L3.18,0.17 L1.38,0.17 Z"/>
+</g>
+<!-- FRONT -->
+<g transform="translate(520,1600) scale(400,-400)" fill="none" stroke="#222" stroke-width="0.005">
+<line x1="-1.1" y1="0" x2="1.1" y2="0" stroke="#999"/>
+<g fill="#111"><rect x="-0.975" y="0" width="0.265" height="0.60"/><rect x="0.71" y="0" width="0.265" height="0.60"/></g>
+<path fill="#8f9498" d="M-0.88,0.16 C-0.96,0.4 -0.96,0.62 -0.90,0.72 C-0.82,0.82 -0.7,0.85 -0.6,0.82 C-0.4,0.86 -0.2,0.87 0,0.86 C0.2,0.87 0.4,0.86 0.6,0.82 C0.7,0.85 0.82,0.82 0.90,0.72 C0.96,0.62 0.96,0.4 0.88,0.16 L0.6,0.11 L-0.6,0.11 Z"/>
+<path fill="#0c1016" d="M-0.70,0.93 L-0.50,1.24 C-0.2,1.29 0.2,1.29 0.50,1.24 L0.70,0.93 Z"/>
+<path id="leaf" fill="#111" d="M0.44,0.60 C0.55,0.66 0.70,0.70 0.84,0.70 C0.77,0.63 0.62,0.585 0.44,0.60 Z M-0.44,0.60 C-0.55,0.66 -0.70,0.70 -0.84,0.70 C-0.77,0.63 -0.62,0.585 -0.44,0.60 Z"/>
+<path stroke="#e8f1ff" stroke-width="0.012" d="M0.45,0.602 L0.62,0.645 L0.82,0.695 M-0.45,0.602 L-0.62,0.645 L-0.82,0.695"/>
+<path fill="#050505" d="M-0.56,0.535 C-0.3,0.48 0.3,0.48 0.56,0.535 L0.50,0.41 L0.32,0.30 L-0.32,0.30 L-0.50,0.41 Z"/>
+<g stroke="#ccc" stroke-width="0.012"><path d="M-0.476,0.31 v0.18 M-0.408,0.31 v0.18 M-0.34,0.3 v0.18 M-0.272,0.3 v0.18 M-0.204,0.29 v0.18 M-0.136,0.29 v0.18 M-0.068,0.29 v0.18 M0,0.29 v0.18 M0.068,0.29 v0.18 M0.136,0.29 v0.18 M0.204,0.29 v0.18 M0.272,0.3 v0.18 M0.34,0.3 v0.18 M0.408,0.31 v0.18 M0.476,0.31 v0.18"/></g>
+</g>
+<!-- REAR -->
+<g transform="translate(1560,1600) scale(400,-400)" fill="none" stroke="#222" stroke-width="0.005">
+<line x1="-1.1" y1="0" x2="1.1" y2="0" stroke="#999"/>
+<g fill="#111"><rect x="-0.98" y="0" width="0.295" height="0.60"/><rect x="0.685" y="0" width="0.295" height="0.60"/></g>
+<path fill="#8f9498" d="M-0.88,0.24 C-0.98,0.5 -0.98,0.75 -0.86,0.88 C-0.7,0.93 -0.6,0.93 -0.55,0.95 C-0.45,1.22 -0.3,1.29 0,1.29 C0.3,1.29 0.45,1.22 0.55,0.95 C0.6,0.93 0.7,0.93 0.86,0.88 C0.98,0.75 0.98,0.5 0.88,0.24 L0.55,0.18 L-0.55,0.18 Z"/>
+<g fill="#c11"><path d="M0.36,0.745 L0.84,0.75 L0.85,0.785 L0.36,0.772 Z M-0.36,0.745 L-0.84,0.75 L-0.85,0.785 L-0.36,0.772 Z"/></g>
+<g stroke="#ddd" stroke-width="0.016" fill="#050505"><rect x="0.42" y="0.255" width="0.22" height="0.095" rx="0.04"/><rect x="-0.64" y="0.255" width="0.22" height="0.095" rx="0.04"/></g>
+</g>
+</svg>
