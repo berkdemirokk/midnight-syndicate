@@ -104,6 +104,8 @@ export class Bag {
     V.forEach((q, j) => { const r = typeof rad === 'number' ? rad : rad[j], dir = V[Math.min(j + 1, V.length - 1)].clone().sub(V[Math.max(j - 1, 0)]).normalize(); up.set(0, 1, 0); if (Math.abs(dir.y) > 0.9) up.set(1, 0, 0); const a = dir.clone().cross(up).normalize(), b = a.clone().cross(dir);
       for (let i = 0; i <= seg; i++) { const f = (i / seg) * Math.PI * 2, c = Math.cos(f), s = Math.sin(f), n: RGB = [a.x * c + b.x * s, a.y * c + b.y * s, a.z * c + b.z * s], id = this.vert(q.x + n[0] * r, q.y + n[1] * r, q.z + n[2] * r, ...n, i / seg, j / (V.length - 1), k); if (!i && !j) base = id; if (i && j) { const o = base + j * (seg + 1) + i; this.i.push(o - seg - 2, o - seg - 1, o, o - seg - 2, o, o - 1); } } });
   }
+  /** An exact copy, to be added to on its own. */
+  clone(): Bag { const o = new Bag(this.lay); for (const k of ['p', 'n', 'c', 't', 'w', 'i'] as const) { const a = this[k], b = o[k]; for (let j = 0; j < a.length; j++) b.push(a[j]); } return o; }
   /** Vertices closer than `cell` become one: a cheap distant or mirrored copy. */
   thin(cell: number): Bag {
     const o = new Bag(this.lay), id = new Map<string, number>(), map: number[] = [], sum: number[] = [];

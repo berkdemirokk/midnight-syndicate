@@ -166,15 +166,18 @@ const tramcar = (b: Bag, glow: Glow[]): void => {
   for (const x of [-2.7, 2.7]) { b.box(1.7, 0.16, 1.5, x, 0.42, 0, iron, 'lrfk'); for (const d of [-0.55, 0.55]) for (const z of [-1, 1]) { const u = b.part(x + d, 0.34, z * 0.72, 0, 0, (z * Math.PI) / 2); b.lathe([[0.34, 0], [0.34, 0.12], [0.26, 0.13], [0.09, 0.14], [0, 0.18]], 10, j => (j < 2 ? iron : { c: hex(0x6a6660), gloss: 0.9 })); u(); } }
 };
 /** Stone paving and the two house fronts that close its ends. */
-const plaza = (b: Bag, half: number, set: number, r: () => number): void => {
+const plaza = (b: Bag, half: number, set: number, r: () => number, backs = false): void => {
   for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { const x0 = -half + (half * i) / 6, x1 = x0 + half / 6, z0 = (-set * j) / 5, z1 = z0 - set / 5; b.quad([x0, 0.13, z0], [x1, 0.13, z0], [x1, 0.13, z1], [x0, 0.13, z1], { c: mul(hex(0x8d8478), (i + j) % 2 ? 1 : 0.7), cell: CONCRETE, gloss: 0.04, soft: true }); }
   // A front closes each end of the square: shops below, rows of windows above. It stands just inside the lot, ahead of the neighbour's blank side wall
   // and across the gap behind it that showed the backs of other streets
   for (const e of [-1, 1]) { const x = e * (half - 3.7), in1 = x - e * 0.05, wall = (at: number, z0: number, z1: number, y0: number, y1: number, k: Look, uv?: readonly [number, number, number, number]): void => { b.quad([at, y0, e > 0 ? z1 : z0], [at, y0, e > 0 ? z0 : z1], [at, y1, e > 0 ? z0 : z1], [at, y1, e > 0 ? z1 : z0], k, uv); };
     wall(x, -0.5, -set, 0, 17.6, { c: hex(e > 0 ? 0x8a6a58 : 0x8c826c), cell: CONCRETE, glow: 0.13 });
+    if (backs) { wall(x + e * 0.02, -0.5, -set, 0, 17.6, { c: hex(e > 0 ? 0xc8957a : 0xd0c2a4), cell: CONCRETE, glow: 0.24 }); wall(x + e * 0.03, -0.5, -set, 17.2, 17.6, { c: STONE, glow: 0.3 }); } // painted render on the side the street sees
     for (const [y, h] of [[4.3, 0.5], [17.4, 0.45]]) wall(in1, -0.5, -set, y, y + h, { c: STONE, glow: 0.3 });
     for (let z = -1.4; z > -set + 2; z -= 2.7) { wall(in1, z, z - 2, 0.6, 3.5, { c: [1, 0.66, 0.34], cell: PANE[0], glow: 0.55 + r() * 0.5 });
-      for (let f = 0; f < 4; f++) { const y = 5.5 + f * 3; wall(in1, z - 0.3, z - 1.7, y - 0.12, y + 2.12, { c: STONE, glow: 0.2 }); wall(x - e * 0.09, z - 0.42, z - 1.58, y, y + 2, r() < 0.4 ? { c: r() < 0.8 ? [1, 0.78, 0.52] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }); } } }
+      for (let f = 0; f < 4; f++) { const y = 5.5 + f * 3; wall(in1, z - 0.3, z - 1.7, y - 0.12, y + 2.12, { c: STONE, glow: 0.2 }); wall(x - e * 0.09, z - 0.42, z - 1.58, y, y + 2, r() < 0.4 ? { c: r() < 0.8 ? [1, 0.78, 0.52] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }); }
+        // Where the street sees the other face of this front past the neighbour's corner, it is a side of flats with its own windows
+        if (backs) for (let f = 0; f < 5; f++) { if (r() < 0.3) continue; const y = 1.3 + f * 3.25; wall(x + e * 0.05, z - 0.55, z - 1.45, y - 0.1, y + 1.9, { c: STONE, glow: 0.2 }); wall(x + e * 0.09, z - 0.65, z - 1.35, y, y + 1.78, r() < 0.45 ? { c: [1, 0.78, 0.52], cell: PANE[0], glow: 0.3 + r() * 0.5 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }); } } }
 };
 /** Galata's round tower: tapering stone drum with rows of small windows, an arched gallery, the viewing balcony and a tall lead cone. Floodlit from its foot. */
 const tower = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
@@ -198,7 +201,7 @@ const tower = (b: Bag, half: number, set: number, glow: Glow[], r: () => number)
 /** The quarter's mosque on its square: a stone prayer hall under one lead dome on an eight-sided drum, a porch of three arches with small domes,
  *  one slender minaret with its balcony ringed in lights, a fountain with a pointed roof, a plane tree, railings along the pavement. Floodlit from below. */
 const mosque = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {
-  plaza(b, half, set, r); const mz = -17.5, W = 6.6, c = hex(0xd2c4a6), lead: Look = { c: hex(0x76808a), glow: 0.24, gloss: 0.6 }, gold: Look = { c: hex(0xd8b050), glow: 1.1, gloss: 1 }, Hh = 10.4;
+  plaza(b, half, set, r, true); const mz = -17.5, W = 6.6, c = hex(0xd2c4a6), lead: Look = { c: hex(0x76808a), glow: 0.24, gloss: 0.6 }, gold: Look = { c: hex(0xd8b050), glow: 1.1, gloss: 1 }, Hh = 10.4;
   const side = (x: number, z: number, ry: number, f: () => void): void => { const u = b.part(x, 0, z, ry); f(); u(); };
   // Prayer hall: four walls of coursed stone, two rows of round-headed windows on each, a cornice
   side(0, mz + W, 0, () => face(b, -W, W, 0, Hh, 0, c, 0.3)); for (const e of [-1, 1]) side(e * W, mz, (e * Math.PI) / 2, () => { face(b, -W, W, 0, Hh, 0, c, 0.26); for (const x of [-3.6, 0, 3.6]) { arch(b, x, 1.6, 0.02, 0.55, 2.6, r() < 0.7 ? 0.85 : 0.2); arch(b, x, 6.2, 0.02, 0.45, 2.2, 0.75); } });

@@ -16,7 +16,9 @@ const KIND: { cut: number; bays: [number, number][]; bv: [number, number, number
 /** The window part of each photographed shop floor: u0, u1, and v at the foot of the awning. */
 const SHOPFRONT = [[0.105, 0.9, 0.257], [0.07, 0.935, 0.248], [0.085, 0.915, 0.243], [0.1, 0.905, 0.257], [0.125, 0.94, 0.25], [0.08, 0.925, 0.25], [0.11, 0.9, 0.243], [0.08, 0.915, 0.25]] as const;
 /** d: metres right of the centre line of the wall's foot; w: width; block: a rounded apartment block; arcade: a passage entrance; shato: the owner's restaurant. */
-export interface House { s: number; side: 1 | -1; kind: number; floors: number; tall: number; seed: number; i: number; x: number; z: number; turn: number; d: number; w: number; block: boolean; arcade: boolean; shato: boolean; }
+export interface House { s: number; side: 1 | -1; kind: number; floors: number; tall: number; seed: number; i: number; x: number; z: number; turn: number; d: number; w: number; block: boolean; arcade: boolean; shato: boolean;
+  /** Distance along the lap of the street door, where a block of flats has one (set when it is built): parked cars leave it free. */
+  door?: number; }
 
 /** Where the houses stand: each starts at the corner of the last and turns with the bend, so a terrace has no gaps to look through. */
 export const plan = (lay: Layout): House[] => {
@@ -29,7 +31,7 @@ export const plan = (lay: Layout): House[] => {
     const mine = side > 0 && shato !== undefined && s >= shato && !lot, block = seed < mix.block && !lot && !mine, width = block ? 11 + r() * 4.5 : 6.5 + r() * 1.9, a = t.at(s, off); let e = s + 3, c = t.at(e, off); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + 9) { e += 0.1; c = t.at(e, off); }
     const mid = (s + e) / 2, back = t.at(mid, off + side * 9);
     if (free(back.x, back.z)) { if (mine) shato = undefined;
-      out.push({ s: mid, side, kind, floors: mix.floors(s, extra), tall, seed, i: out.length, x: (a.x + c.x) / 2, z: (a.z + c.z) / 2, turn: Math.atan2(-(c.x - a.x), -(c.z - a.z)) - (side * Math.PI) / 2, d: off, w: width, block, arcade: !mine && mix.arcade > 0 && out.length % mix.arcade === 4, shato: mine }); }
+      out.push({ s: mid, side, kind, floors: mix.plain && !block ? (extra < 0.55 ? 2 : 3) /* an older house among the flats: ground floor and two or three above */ : mix.floors(s, extra), tall, seed, i: out.length, x: (a.x + c.x) / 2, z: (a.z + c.z) / 2, turn: Math.atan2(-(c.x - a.x), -(c.z - a.z)) - (side * Math.PI) / 2, d: off, w: width, block, arcade: !mine && mix.arcade > 0 && out.length % mix.arcade === 4, shato: mine }); }
     s = e;
   }
   return out;
@@ -190,13 +192,27 @@ const pane = (b: Bag, a: [number, number], c: [number, number], u0: number, u1: 
 
 const CREAM = [0xd9cbb0, 0xb9aa98, 0xe6e0d4, 0xc3a27c, 0xd2c0a8, 0x9ea598, 0xb88e7c, 0xa9adb4].map(hex);
 /** Paint of the later flats: pale yellow, salmon, sage, a washed blue, beige, off-white, ochre, a dusty pink. */
-const PAINT = [0xd8c48e, 0xc8957a, 0xaebb98, 0x9eadb8, 0xd0c2a4, 0xdcd5c6, 0xc49c62, 0xc0a0a0].map(hex);
+const PAINT = [0xd8c48e, 0xc8957a, 0xaebb98, 0x9eadb8, 0xd0c2a4, 0xdcd5c6, 0xc49c62, 0xc0a0a0, 0xe6e1d3, 0x9cb8a4, 0xd9a888, 0xb3aea6, 0xe0bf6a, 0x8ea6bc].map(hex);
+/** Second colours of the flats: white trim, a grey or a darker band of the same paint; the ground floor in grey stone cladding or the paint darkened. */
+const TRIM = hex(0xe9e5dc), CLAD = hex(0x7a756c);
+/** A balcony glazed in by its owner: a painted panel to the rail, aluminium frames, glass to the slab above and a roof of its own, lit or dark behind. */
+const glazed = (b: Bag, x: number, half: number, y: number, fl: number, paint: RGB, up: number, lit: boolean, r: () => number): void => {
+  const z = 0.6, y1 = y + 0.9, y2 = y + fl - 0.2, frame: Look = { c: hex(0xb9bcbe), glow: up + 0.05, gloss: 0.5 }, panel: Look = { c: paint, glow: up * 1.4 }, glass: Look = lit ? { c: r() < 0.75 ? [1, 0.8, 0.56] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.25 + r() * 0.45 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.95 };
+  b.quad([x - half, y, z], [x + half, y, z], [x + half, y1, z], [x - half, y1, z], panel); b.quad([x - half, y1, z], [x + half, y1, z], [x + half, y2, z], [x - half, y2, z], glass);
+  for (const e of [-1, 1]) { const X = x + e * half, q = (a: RGB, c: RGB, d: RGB, f: RGB, k: Look): void => (e > 0 ? b.quad(a, c, d, f, k) : b.quad(c, a, f, d, k)); q([X, y, z], [X, y, 0], [X, y1, 0], [X, y1, z], panel); q([X, y1, z], [X, y1, 0], [X, y2, 0], [X, y2, z], glass); }
+  b.box(half * 2 + 0.06, 0.12, z + 0.04, x, y2 + 0.06, z / 2, { ...panel, glow: up }, 'lrtfb'); b.box(half * 2, 0.05, 0.05, x, y1, z + 0.01, frame, 'tf');
+  for (let k = 1; k < 3; k++) b.box(0.05, y2 - y1, 0.04, x - half + (2 * half * k) / 3, (y1 + y2) / 2, z + 0.02, frame, 'f');
+};
 /** Cream render over a dark stone ground floor of bright shop windows; ribbon balconies that turn the corners, lit from below. */
 const block = (b: Bag, h: House, photo: Fronts): void => {
-  const plain = !!b.lay.place.houses.plain, r = seeded(17 + h.i * 71), w = h.w / 2 - 0.05, R = plain ? 0 * r() : 0.9 + r() * 1.8, pick = Math.floor(r() * 3), style = plain ? 1 + (pick % 2) : pick, wall = round(w, DEPTH, R), slab = round(w + 0.04, 0.4, R + 0.2).map(([x, z]): [number, number] => [x, z + 0.55]), inner = round(w, 0.4, R), cream = (plain ? PAINT : CREAM)[(h.i * 3 + Math.floor(r() * 3)) % CREAM.length], g = KERB + 4.6, fl = (3.0 + r() * 0.55) * h.tall, floors = h.floors + Math.floor(r() * 2.3) - 1, bays = Math.max(3, Math.round((h.w - 2 * R) / (1.9 + r() * 0.8)));
+  // A quarter's flats differ from one another by a second hand of dice, so the rest of each block stays as it was: a rounded corner where the
+  // street bends round it, open ribbon balconies, balconies here and there, or stacked glazed ones; paint, trim, windows and shutters
+  const plain = !!b.lay.place.houses.plain, v = seeded(5 + h.i * 37), corner = plain && b.lay.curve(h.s) * h.side > 0.012 && v() < 0.55;
+  const r = seeded(17 + h.i * 71), w = h.w / 2 - 0.05, R = plain ? (corner ? 2.2 + r() * 1.3 : 0 * r()) : 0.9 + r() * 1.8, pick = Math.floor(r() * 3), style = plain ? (corner ? 0 : [0, 1, 2, 3, 3][Math.floor(v() * 5)]) : pick, wall = round(w, DEPTH, R), slab = round(w + 0.04, 0.4, R + 0.2).map(([x, z]): [number, number] => [x, z + 0.55]), inner = round(w, 0.4, R), cream = (plain ? PAINT : CREAM)[(h.i * 3 + Math.floor(r() * 3)) % (plain ? PAINT : CREAM).length], g = KERB + 4.6, fl = (3.0 + r() * 0.55) * h.tall, floors = Math.max(plain ? 3 : 1, h.floors + Math.floor(r() * 2.3) - 1), bays = Math.max(3, Math.round((h.w - 2 * R) / (1.9 + r() * 0.8)));
+  const trim = plain && v() < 0.5 ? (v() < 0.6 ? TRIM : mul(cream, 0.78)) : cream, wf = plain ? 0.52 + v() * 0.22 : 0.6, wtop = plain ? 0.38 + v() * 0.3 : 0.55, blinds = plain ? v() * 0.45 : 0, clad = plain && v() < 0.35;
   b.stand(h.x, h.z, h.turn, h.s, h.d);
   // Ground floor: polished dark stone cut open for one or two shops, each with its own window, name and trade
-  const front = [[wall[1], wall[2]], [wall[2], wall[3]], [wall[3], wall[4]], [wall[4], wall[5]], [wall[5], wall[6]], [wall[6], wall[7]], [wall[7], wall[8]]] as const, stone: Look = plain ? { c: mul(cream, 0.62), cell: CONCRETE, glow: 0.2 } : { c: hex(0x2c2824), gloss: 0.7 }, F = w - R, units = F > 4.1 ? 2 : 1, U = (2 * F) / units, y1 = KERB + 3.45;
+  const front = [[wall[1], wall[2]], [wall[2], wall[3]], [wall[3], wall[4]], [wall[4], wall[5]], [wall[5], wall[6]], [wall[6], wall[7]], [wall[7], wall[8]]] as const, stone: Look = plain ? { c: clad ? CLAD : mul(cream, 0.62), cell: CONCRETE, glow: 0.2 } : { c: hex(0x2c2824), gloss: 0.7 }, F = w - R, units = F > 4.1 ? 2 : 1, U = (2 * F) / units, y1 = KERB + 3.45;
   ring(b, wall.slice(0, 5), KERB, g, stone); ring(b, wall.slice(5), KERB, g, stone); b.quad([-F, y1, 0], [F, y1, 0], [F, g, 0], [-F, g, 0], stone);
   if (plain) local(b, h, photo, F, y1, g, stone, r);
   else for (let k = 0; k < units; k++) { const n = h.i * 2 + k, t = TRADES[n % TRADES.length], x0 = -F + k * U + 0.22, x1 = x0 + U - 0.44, sw = Math.min(U * 0.72, 4), name = t.names[(n >> 3) % t.names.length], sh = (sw * 44) / 252 * (name[2] - name[0] > 0.2 ? 0.72 : 1), m = (x0 + x1) / 2;
@@ -208,24 +224,32 @@ const block = (b: Bag, h: House, photo: Fronts): void => {
     for (const x of [x0 + 0.03, m, x1 - 0.03]) b.quad([x - 0.03, y0, 0.01], [x + 0.03, y0, 0.01], [x + 0.03, y1, 0.01], [x - 0.03, y1, 0.01], { c: hex(0x14100c) });
     if (t.room !== 2) for (const [j, u] of [0.17, 0.33, 0.7, 0.86].entries()) { if (j === 1 && r() < 0.4) continue; const x = x0 + (x1 - x0) * u, z = -0.45 - r() * 0.25; b.quad([x - 0.43, y0, z], [x + 0.43, y0, z], [x + 0.43, y0 + 1.97, z], [x - 0.43, y0 + 1.97, z], { c: [1, 1, 1], cell: FIGURE[Math.floor(r() * 4)], glow: 0.8 }); } }
   if (!plain) for (const [a, c] of [front[1], front[5]]) { const q = ROOM[0], e = (q[2] - q[0]) * 0.14; pane(b, a, c, 0.1, 0.9, KERB + 0.35, y1, { c: [1, 1, 1], cell: [q[0] + e * 0.8, q[1], q[0] + e * 2, q[3]], glow: 0.7 }); }
-  shelf(b, inner, slab, g, { c: cream }); ring(b, slab, g - 0.2, g, { c: cream, glow: 0.14 }); shelf(b, inner, slab, g - 0.2, { c: cream, glow: 0.2 }, false);
+  shelf(b, inner, slab, g, { c: trim }); ring(b, slab, g - 0.2, g, { c: trim, glow: 0.14 }); shelf(b, inner, slab, g - 0.2, { c: trim, glow: 0.2 }, false);
+  // Which end walls stand open to a square: those get a front's rows of windows; the others a small window or two from the third floor up
+  const open = [-1, 1].map(e => plain && !!b.lay.lot(h.s, h.side) !== !!b.lay.lot(h.s - h.side * e * (w + 1.5), h.side)), ends: [[number, number], [number, number]][] = [[wall[0], wall[1]], [wall[8], wall[9]]];
   for (let f = 0; f < floors; f++) {
     const y = g + f * fl, up = 0.17 * Math.exp(-f * 0.5) + 0.035; // uplight from the pavement, fading with height
     // Stained render, warm near the lamps and cooling towards the roof
     const warm = Math.exp(-f * 0.55), tone: RGB = [cream[0] * (1.9 + 0.45 * warm), cream[1] * 1.9, cream[2] * (1.95 - 0.5 * warm)]; ring(b, wall, y, y + fl * 0.55, { c: tone, cell: CONCRETE, glow: up }); ring(b, wall, y + fl * 0.55, y + fl, { c: tone, cell: CONCRETE, glow: up * 0.72 });
     for (let j = 0; j < front.length; j++) { const [a, c] = front[j], n = j === 3 ? bays : j === 1 || j === 5 ? 1 : 0;
-      for (let k = 0; k < n; k++) { const u0 = (k + 0.2) / n, u1 = (k + 0.8) / n, lit = r() < 0.5 && hr.lamp > 0, e = 0.13 / (Math.hypot(c[0] - a[0], c[1] - a[1]) || 1); pane(b, a, c, u0 - e, u1 + e, y + 0.13, y + fl - 0.4, { c: mul(cream, 1.12), glow: up * 1.7 }, 0.03); pane(b, a, c, u0, u1, y + 0.25, y + fl - 0.55, lit ? { c: r() < 0.8 ? [1, 0.8, 0.56] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.22, gloss: 0.9 }, 0.05); } }
-    if (style === 0) { if (f && f < floors) { shelf(b, inner, slab, y, { c: cream }); ring(b, slab, y - 0.16, y, { c: cream, glow: up }); shelf(b, inner, slab, y - 0.16, { c: cream, glow: up * 1.5 }, false); }
+      for (let k = 0; k < n; k++) { const u0 = (k + (1 - wf) / 2) / n, u1 = (k + (1 + wf) / 2) / n, lit = r() < 0.5 && hr.lamp > 0, e = 0.13 / (Math.hypot(c[0] - a[0], c[1] - a[1]) || 1), top = y + fl - wtop; pane(b, a, c, u0 - e, u1 + e, y + 0.13, top + 0.15, { c: mul(trim, 1.12), glow: up * 1.7 }, 0.03); pane(b, a, c, u0, u1, y + 0.25, top, lit ? { c: r() < 0.8 ? [1, 0.8, 0.56] : [0.7, 0.8, 1], cell: PANE[0], glow: 0.3 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.22, gloss: 0.9 }, 0.05);
+        if (v() < blinds) pane(b, a, c, u0, u1, top - (top - y - 0.25) * (0.25 + v() * 0.6), top, { c: mul(trim, 0.8), cell: SHUTTER, glow: up * 1.2 + 0.04 }, 0.055); } } // a roller blind let down part way
+    if (plain) for (const [j, [a, c]] of ends.entries()) { if (!open[j] && (f < 2 || v() < 0.45)) continue; for (const u of open[j] ? [0.18, 0.5, 0.82] : [0.3 + v() * 0.4]) { const lit = r() < 0.45 && hr.lamp > 0, hw = open[j] ? 0.07 : 0.04; pane(b, a, c, u - hw - 0.012, u + hw + 0.012, y + 0.6, y + fl - 0.45, { c: mul(trim, 1.1), glow: up * 1.5 }, 0.03); pane(b, a, c, u - hw, u + hw, y + 0.72, y + fl - 0.55, lit ? { c: [1, 0.8, 0.56], cell: PANE[0], glow: 0.3 + r() * 0.5 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }, 0.05); } }
+    if (style === 0) { if (f && f < floors) { shelf(b, inner, slab, y, { c: trim }); ring(b, slab, y - 0.16, y, { c: trim, glow: up }); shelf(b, inner, slab, y - 0.16, { c: trim, glow: up * 1.5 }, false); }
       ring(b, slab, y, y + 0.95, { c: [1, 1, 1], cell: RAIL }, [0, 0, 1, 1]); continue; }
     // otherwise a string course, and balconies on their own: under every other bay, or one long one in the middle floor
-    ring(b, round(w + 0.06, 0.4, R + 0.06).map(([x, z]): [number, number] => [x, z + 0.04]), y - 0.1, y + 0.05, { c: cream, glow: up * 1.3 });
+    ring(b, round(w + 0.06, 0.4, R + 0.06).map(([x, z]): [number, number] => [x, z + 0.04]), y - 0.1, y + 0.05, { c: trim, glow: up * 1.3 });
     const span = w - R, step = (2 * span) / bays, rail: Look = { c: [1, 1, 1], cell: RAIL };
-    for (const [x, half] of style === 1 ? Array.from({ length: bays }, (_, k) => k).filter(k => (k + f) % 2 === 0).map(k => [-span + step * (k + 0.5), step * 0.42]) : f % 2 === 0 ? [[0, span * 0.8]] : [[-span * 0.62, step * 0.4], [span * 0.62, step * 0.4]]) {
-      b.box(half * 2, 0.14, 0.62, x, y - 0.07, 0.31, { c: cream, glow: up * 1.4 }, 'lrtfb'); b.quad([x - half, y, 0.6], [x + half, y, 0.6], [x + half, y + 0.95, 0.6], [x - half, y + 0.95, 0.6], rail); for (const e of [-1, 1]) b.quad([x + e * half, y, 0], [x + e * half, y, 0.6], [x + e * half, y + 0.95, 0.6], [x + e * half, y + 0.95, 0], rail, [0, 0, 0.3, 1]); }
+    const cols = bays > 4 ? [1, bays - 2] : [0, bays - 1], spots: number[][] = style === 3 ? cols.map(k => [-span + step * (k + 0.5), step * 0.47]) : style === 1 ? Array.from({ length: bays }, (_, k) => k).filter(k => (k + f) % 2 === 0).map(k => [-span + step * (k + 0.5), step * 0.42]) : f % 2 === 0 ? [[0, span * 0.8]] : [[-span * 0.62, step * 0.4], [span * 0.62, step * 0.4]];
+    for (const [x, half] of spots) {
+      b.box(half * 2, 0.14, 0.62, x, y - 0.07, 0.31, { c: trim, glow: up * 1.4 }, 'lrtfb');
+      // Owners glaze their balconies in, one by one: a stack of them on some blocks, the odd one on the rest
+      if (plain && (style === 3 ? v() < 0.82 : v() < 0.22)) { glazed(b, x, half, y, fl, mul(trim, 1.05), up, r() < 0.5 && hr.lamp > 0, r); continue; }
+      b.quad([x - half, y, 0.6], [x + half, y, 0.6], [x + half, y + 0.95, 0.6], [x - half, y + 0.95, 0.6], rail); for (const e of [-1, 1]) b.quad([x + e * half, y, 0], [x + e * half, y, 0.6], [x + e * half, y + 0.95, 0.6], [x + e * half, y + 0.95, 0], rail, [0, 0, 0.3, 1]); }
   }
   // Fins between the bays on one kind of front
   if (style === 2 && !plain) for (let k = 0; k <= bays; k++) b.box(0.22, floors * fl, 0.22, -(w - R) + (2 * (w - R) * k) / bays, g + (floors * fl) / 2, 0.09, { c: cream, glow: 0.09 }, 'lrf');
-  const top = g + floors * fl; if (plain) { flat(b, h, w, top, floors, fl, g, cream, r); return; } shelf(b, inner, slab, top, { c: cream }); ring(b, slab, top - 0.3, top + 0.12, { c: cream, glow: 0.07 }); shelf(b, inner, slab, top - 0.3, { c: cream, glow: 0.1 }, false);
+  const top = g + floors * fl; if (plain) { flat(b, h, w, top, floors, fl, g, trim, r); return; } shelf(b, inner, slab, top, { c: cream }); ring(b, slab, top - 0.3, top + 0.12, { c: cream, glow: 0.07 }); shelf(b, inner, slab, top - 0.3, { c: cream, glow: 0.1 }, false);
   // Parapet; most carry a set-back top floor with its lights on, the rest a pergola of thin posts; then the flat roof
   ring(b, round(w - 0.1, DEPTH, R - 0.1), top, top + 0.7, { c: cream, glow: 0.05 });
   if (r() < 0.35) { for (let x = -w + 1.2; x <= w - 1.1; x += 1.3) { b.box(0.09, 2.1, 0.09, x, top + 1.05, -1.2, { c: IRON }, 'lrf'); b.box(0.09, 0.09, 2.6, x, top + 2.14, -2.3, { c: IRON }, 'lrb'); } b.box(h.w - 2.2, 0.1, 0.1, 0, top + 2.1, -1.2, { c: IRON }, 'fb'); for (const x of [-w + 2, w - 2]) b.box(1.2, 0.7, 0.4, x, top + 0.9, -0.8, { c: hex(0x2c4a2a), glow: 0.1 }, 'lrtf'); }
@@ -235,15 +259,24 @@ const block = (b: Bag, h: House, photo: Fronts): void => {
 
 /** Ground floor of a block of flats: a corner shop under a painted board and a roller shutter box, then the door to the stairs with its lamp and bells. */
 const local = (b: Bag, h: House, photo: Fronts, F: number, y1: number, g: number, wall: Look, r: () => number): void => {
-  const t = LOCAL[h.i % LOCAL.length], name = t.names[(h.i >> 2) % t.names.length], wide = 2 * F > 7.5, x0 = -F + 0.25, x1 = wide ? F - 2.4 : F - 0.25, m = (x0 + x1) / 2;
-  photo.shop(h, t.photo, x0, x1, KERB, y1); b.box(x1 - x0 + 0.2, 0.34, 0.3, m, y1 + 0.17, 0.15, { c: hex(0x8a8c8e), glow: 0.3 }, 'lrtfb');
-  const cw = (name[2] - name[0]) * 2048, ch = (name[3] - name[1]) * 1024, sw = Math.min(x1 - x0 - 0.3, 4.2), sh = Math.min(0.95, (sw * ch) / cw), sy = y1 + 0.34 + 0.12 + sh / 2;
-  b.quad([m - sw / 2, sy - sh / 2, 0.1], [m + sw / 2, sy - sh / 2, 0.1], [m + sw / 2, sy + sh / 2, 0.1], [m - sw / 2, sy + sh / 2, 0.1], { c: [1, 0.95, 0.88], cell: name, glow: 1.2 });
-  // Crates of fruit and a stand of bottles under the board when the grocer is open
-  if (t.photo === 2 || t.photo === 6) for (let i = 0; i < 3; i++) { b.box(0.62, 0.3, 0.45, x0 + 0.5 + i * 0.68, KERB + 0.55, 0.45, { c: [1, 1, 1], cell: CRATE, glow: 0.55 }, 'lrtf'); b.box(0.66, 0.5, 0.4, x0 + 0.5 + i * 0.68, KERB + 0.25, 0.45, { c: hex(0x3a3630), glow: 0.3 }, 'lrf'); }
+  // Most blocks have one shop and the door to the stairs; some wide ones a row of two shops side by side, each under its own awning
+  const wide = 2 * F > 7.5, row = wide && 2 * F > 9 && (h.i * 7) % 5 < 2, v = seeded(9 + h.i * 29);
+  const one = (n: number, x0: number, x1: number): void => {
+    const t = LOCAL[n % LOCAL.length], name = t.names[(n >> 2) % t.names.length], m = (x0 + x1) / 2;
+    photo.shop(h, t.photo, x0, x1, KERB, y1); b.box(x1 - x0 + 0.2, 0.34, 0.3, m, y1 + 0.17, 0.15, { c: hex(0x8a8c8e), glow: 0.3 }, 'lrtfb');
+    const cw = (name[2] - name[0]) * 2048, ch = (name[3] - name[1]) * 1024, sw = Math.min(x1 - x0 - 0.3, 4.2), sh = Math.min(0.95, (sw * ch) / cw), sy = y1 + 0.34 + 0.12 + sh / 2;
+    b.quad([m - sw / 2, sy - sh / 2, 0.1], [m + sw / 2, sy - sh / 2, 0.1], [m + sw / 2, sy + sh / 2, 0.1], [m - sw / 2, sy + sh / 2, 0.1], { c: [1, 0.95, 0.88], cell: name, glow: 1.2 });
+    // A folding awning out over the pavement: striped or plain canvas, a hanging edge, lit from the window below
+    if (row || v() < 0.45) { const a0 = x0 + 0.05, a1 = x1 - 0.05, ya = y1 - 0.02, yb = y1 - 0.62, zz = 1.15, k = v(), cloth: Look = k < 0.5 ? { c: [1, 1, 1], cell: STRIPE[Math.floor(k * 4) % 2], glow: 0.45 } : { c: [hex(0x8a2028), hex(0x2a5a48), hex(0x2c4c72), hex(0xb07a22)][Math.floor(k * 8) % 4], glow: 0.45 };
+      b.quad([a0, yb, zz], [a1, yb, zz], [a1, ya, 0.05], [a0, ya, 0.05], cloth); b.quad([a0, yb - 0.24, zz], [a1, yb - 0.24, zz], [a1, yb, zz], [a0, yb, zz], { ...cloth, sway: 0.06, hang: 'v' }, [0, 0, 1, 1]); b.quad([a1, yb, zz - 0.02], [a0, yb, zz - 0.02], [a0, ya, 0.03], [a1, ya, 0.03], { c: mul(cloth.cell ? [0.9, 0.7, 0.5] : cloth.c, 0.8), glow: 0.6 }); }
+    // Crates of fruit and a stand of bottles under the board when the grocer is open
+    if (t.photo === 2 || t.photo === 6) for (let i = 0; i < 3 && x0 + 0.5 + i * 0.68 < x1 - 0.3; i++) { b.box(0.62, 0.3, 0.45, x0 + 0.5 + i * 0.68, KERB + 0.55, 0.45, { c: [1, 1, 1], cell: CRATE, glow: 0.55 }, 'lrtf'); b.box(0.66, 0.5, 0.4, x0 + 0.5 + i * 0.68, KERB + 0.25, 0.45, { c: hex(0x3a3630), glow: 0.3 }, 'lrf'); }
+  };
+  if (row) { one(h.i, -F + 0.25, -0.15); one(h.i + 3, 0.15, F - 0.25); b.box(0.3, y1 - KERB, 0.06, 0, (y1 + KERB) / 2, 0.02, wall, 'f'); return; }
+  one(h.i, -F + 0.25, wide ? F - 2.4 : F - 0.25);
   if (!wide) return;
   // The door: glazed, lit hall behind it, a slab over it and a lamp
-  const d0 = F - 2.05, d1 = F - 0.55, dy = KERB + 2.35; b.quad([d0, KERB, -0.25], [d1, KERB, -0.25], [d1, dy, -0.25], [d0, dy, -0.25], { c: [1, 0.86, 0.62], cell: PANE[0], glow: hr.lamp ? 0.75 : 0.3 });
+  const d0 = F - 2.05, d1 = F - 0.55, dy = KERB + 2.35; h.door = h.s - h.side * ((d0 + d1) / 2); b.quad([d0, KERB, -0.25], [d1, KERB, -0.25], [d1, dy, -0.25], [d0, dy, -0.25], { c: [1, 0.86, 0.62], cell: PANE[0], glow: hr.lamp ? 0.75 : 0.3 });
   for (const x of [d0, d1]) b.box(0.08, dy - KERB, 0.3, x, (dy + KERB) / 2, -0.12, { c: hex(0x2a2826) }, 'lrf'); b.box(0.08, 0.08, 0.3, (d0 + d1) / 2, (dy + KERB) / 2, -0.2, { c: hex(0x2a2826) }, 'f');
   b.box(d1 - d0 + 0.8, 0.12, 0.85, (d0 + d1) / 2, dy + 0.4, 0.42, { ...wall, glow: 0.35 }, 'lrtfb'); b.box(0.22, 0.14, 0.12, (d0 + d1) / 2, dy + 0.22, 0.06, { c: [1, 0.85, 0.6], glow: 3 }, 'lrfb');
   b.quad([d1 + 0.12, KERB + 1.2, 0.03], [d1 + 0.36, KERB + 1.2, 0.03], [d1 + 0.36, KERB + 1.62, 0.03], [d1 + 0.12, KERB + 1.62, 0.03], { c: hex(0xb8b0a0), glow: 0.4 });

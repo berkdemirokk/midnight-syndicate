@@ -15,8 +15,10 @@ export interface Place {
    *  concrete flats in paint, with balconies, a grocer or a door below and a tiled roof, not the early-modern kind over smart shops. */
   houses: { kinds: number[]; floors: (s: number, x: number) => number; tall: number; block: number; arcade: number; plain?: boolean };
   /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
-   *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). */
-  street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean; wires?: number };
+   *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). edge: what lines the bends,
+   *  'barrier' (the default) the circuit's concrete barriers with chevrons, 'kerb' a residential street's high kerbs, steel bollards and a
+   *  low guard rail on the outside, with cars and scooters parked along the bends too. Only the look: the simulation's walls are the same. */
+  street: { parked: number; trees: number; cafe: number; scooter: number; people: number; garland: number; smart?: boolean; wires?: number; edge?: 'barrier' | 'kerb' };
   lots: Lot[];
   /** Nostalgic tram: rails and overhead wire from the start line to here. */
   tram?: number;
@@ -70,7 +72,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   yildirim: { name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },
     pts: blocks([[0, 280], [7, 130, 500], [-5, -30, 500], [4, -180, 500], [0, -300], [130, -300], [130, -185], [260, -185], [260, -300], [385, -300], [385, -40], [270, -40], [270, 100], [140, 100], [140, 215], [270, 215], [270, 340], [0, 340]], 55),
     sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
-    houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.3 ? 4 : x < 0.75 ? 5 : 6), tall: 0.96, block: 0.86, arcade: 0, plain: true },
-    street: { parked: 0.6, trees: 0.08, cafe: 0.12, scooter: 0.42, people: 1, garland: 0, wires: 22 } },
+    houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.12 ? 3 : x < 0.38 ? 4 : x < 0.78 ? 5 : 6), tall: 0.96, block: 0.8, arcade: 0, plain: true },
+    street: { parked: 0.55, trees: 0.08, cafe: 0.12, scooter: 0.32, people: 1, garland: 0, wires: 22, edge: 'kerb' } },
 };
 export type PlaceId = keyof typeof PLACES;

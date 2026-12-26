@@ -15,7 +15,7 @@ export const shadows = (at: (c: Parked) => THREE.Matrix4, cars: Parked[]): THREE
 };
 
 const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex), TAXI = hex(0xd89c10);
-export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => void> => {
+export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked, farther?: Bag) => void> => {
   const models = (['taxi', 'van', 'minibus', 'hatch'] as const).map(k => [vehicle(k, true), vehicle(k, false)] as [Body, Body]);
   /** tall: a van's side is one big plate; sky above and road below shade it from shoulder to sill, or it reads as cut from card. */
   const bake = (b: Bag, m: Body, paint: RGB, tall: boolean): void => {
@@ -26,9 +26,22 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked) => voi
       for (const i of part.i) b.i.push(base + i);
     }
   };
-  return (near, far, c) => {
+  /** The same car seen from far off: two boxes, the upper one glazed and drawn in, wheels as dark plates, a pair of lamps each end. Some 40 triangles. */
+  const box = (b: Bag, m: Body, paint: RGB): void => {
+    let x1 = 0, y1 = 0, z0 = 1e9, z1 = -1e9, belt = 1e9; for (const part of m.parts) for (let v = 0; v < part.p.length / 3; v++) { const x = part.p[v * 3], y = part.p[v * 3 + 1], z = part.p[v * 3 + 2]; x1 = Math.max(x1, x); y1 = Math.max(y1, y); z0 = Math.min(z0, z); z1 = Math.max(z1, z); if (part.name === 'Glass') belt = Math.min(belt, y); }
+    belt = Math.min(belt, y1 * 0.75); const body: Look = { c: mul(paint, hr.sun ? 0.62 : 1), gloss: hr.sun ? 0.55 : 0.85 }, glass: Look = { c: hex(0x0c1014), gloss: 1 }, w = x1 - 0.02, L = z1 - z0, zc = (z0 + z1) / 2, tall = y1 > 1.8;
+    b.box(w * 2, belt - 0.26, L, 0, (belt + 0.26) / 2, zc, body, 'lrtfk');
+    const g0 = tall ? z0 + 0.1 : z0 + L * 0.2, g1 = tall ? z1 - L * 0.13 : z1 - L * 0.3, wi = w - 0.1, q = (a: RGB, c: RGB, d: RGB, e: RGB, k: Look): void => b.quad(a, c, d, e, k);
+    q([-w, belt, g0], [w, belt, g0], [wi, y1, g0 + 0.15], [-wi, y1, g0 + 0.15], tall ? body : glass); q([w, belt, g1], [-w, belt, g1], [-wi, y1, g1 - (tall ? 0.15 : 0.45)], [wi, y1, g1 - (tall ? 0.15 : 0.45)], glass);
+    for (const e of [-1, 1]) q(e > 0 ? [w, belt, g1] : [-w, belt, g0], e > 0 ? [w, belt, g0] : [-w, belt, g1], e > 0 ? [wi, y1, g0 + 0.15] : [-wi, y1, g1 - (tall ? 0.15 : 0.45)], e > 0 ? [wi, y1, g1 - (tall ? 0.15 : 0.45)] : [-wi, y1, g0 + 0.15], tall ? body : glass);
+    q([-wi, y1, g0 + 0.15], [wi, y1, g0 + 0.15], [wi, y1, g1 - (tall ? 0.15 : 0.45)], [-wi, y1, g1 - (tall ? 0.15 : 0.45)], body);
+    for (const h of m.wheels) { const e = Math.sign(h.x), x = e * (w + 0.01), r = h.y; q(e > 0 ? [x, 0.02, h.z + r] : [x, 0.02, h.z - r], e > 0 ? [x, 0.02, h.z - r] : [x, 0.02, h.z + r], e > 0 ? [x, r * 2, h.z - r] : [x, r * 2, h.z + r], e > 0 ? [x, r * 2, h.z + r] : [x, r * 2, h.z - r], { c: hex(0x101113) }); }
+    for (const e of [-1, 1]) { const xa = e * (w - 0.08), xb = e * (w - 0.4), z = z0 - 0.01; q([xa, belt - 0.22, z], [xb, belt - 0.22, z], [xb, belt - 0.07, z], [xa, belt - 0.07, z], { c: hex(0xa01410), gloss: 0.8 }); }
+  };
+  return (near, far, c, farther) => {
     const r = seeded(c.seed); r(); r(); const q = r(), kind = q < (c.smart ? 0.82 : 0.4) ? 0 : q < (c.smart ? 0.94 : 0.75) ? 1 : 2, m = models[kind], paint = kind === 0 && (!c.smart || c.seed % 6 === 0) ? TAXI : PAINT[kind ? [0, 5, 3, 4, 6][Math.floor(r() * 5)] : Math.floor(r() * PAINT.length)]; // a van in white reads as a paper model under the lamps
     const body = kind === 1 && c.seed % 2 ? models[3] : m; // every other van is a small hatchback
+    if (farther) { farther.at(c.s, c.d, KERB, c.rot + Math.PI); box(farther, body[1], paint); }
     for (const [b, lod] of [[near, 0], [far, 1]] as const) {
       b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, body[lod], paint, kind > 0 && body !== models[3]); // the models face +Z
       // Wheels are turned here

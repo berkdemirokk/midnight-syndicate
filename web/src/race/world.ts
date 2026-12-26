@@ -21,11 +21,14 @@ import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
-const D = tier === 'phone' ? { near: 18, far: 200, front: 440, mirrorFar: 34, mirrorFront: 200, plain: 90, chunk: 76 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60 };
+const D = tier === 'phone' ? { near: 18, far: 200, front: 440, mirrorFar: 34, mirrorFront: 200, plain: 90, chunk: 76, boxes: 60 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60, boxes: 150 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */
-interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; }
+interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; /** measured from this sphere instead of its own */ by?: THREE.Sphere; }
 const ALWAYS: [number, number] = [-1e9, 1e9], NEVER: [number, number] = [0, 0];
 
+/** The tightest-centred sphere round several meshes together, as one mesh's own would be: centre of their box, out to the farthest vertex. */
+const sphere = (ms: THREE.Mesh[]): THREE.Sphere => { const box = new THREE.Box3(), v = new THREE.Vector3(); for (const m of ms) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox!.clone().translate(m.position)); } const c = box.getCenter(new THREE.Vector3()); let r = 0;
+  for (const m of ms) { const P = m.geometry.getAttribute('position'); for (let i = 0; i < P.count; i++) r = Math.max(r, v.fromBufferAttribute(P, i).add(m.position).distanceToSquared(c)); } return new THREE.Sphere(c, Math.sqrt(r)); };
 const glowTex = (): THREE.Texture => new THREE.CanvasTexture(canvas(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }));
 
 export class World {
@@ -48,25 +51,31 @@ export class World {
     free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
     const atlas = dressAtlas(); signs((atlas.image as HTMLCanvasElement).getContext('2d')!);
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
-    const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
+    // A dense quarter (close blocks, kerbs lined with cars) keeps its near detail in half chunks, so less of it is drawn behind and beside the camera
+    const dense = lay.place.street.edge === 'kerb', cut = dense ? 2 : 1, atN = (s: number): number => Math.min(n * cut - 1, Math.floor((((s % t.length) + t.length) % t.length) / (D.chunk / cut)));
+    const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c]); }
-    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => pairs[at(s)], houses, this.lights, spots, wisps, cars);
+    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
-    const leaves: number[] = []; for (const { near: b } of pairs) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
+    const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
     // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
     const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });
     const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
     const inland = lots(lay, this.lights, spots, shade), quay = lay.sea ? quaySquare(lay, this.lights, spots, wisps) : undefined;
     bakeShadow([...shade, ...parked], leaves);
     if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && !h.block) for (let x = -2.6; x <= 2.6; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = 1.25; drips.push(h.x + c * x + o * out, 3.1, h.z - o * x + c * out); } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
-    this.life = new Life(lay, spots, wisps, s => this.nearAt[at(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
+    this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? landmarks(lay, this.lights) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain / 2], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain / 2, D.front], [-1e9, D.mirrorFront]); }
-      for (const c of cars) park(pairs[at(c.s)].near, pairs[at(c.s)].far, c);
+      // Where many cars line the kerbs (a quarter's block streets, folded close together) the farther ones are boxes: the same chunk, two distances
+      const boxes = dense ? pairs.map(p => p.far.clone()) : undefined;
+      for (const c of cars) park(halves[atN(c.s)].near, pairs[at(c.s)].far, c, boxes?.[at(c.s)]);
       this.group.add(shadows(c => { const p = t.at(c.s, c.d); return new THREE.Matrix4().makeRotationY(p.h + c.rot).setPosition(p.x, KERB + 0.02, p.z); }, cars));
       pairs.forEach((p, i) => {
-        if (used.has(i)) { if (fronts[i].tris) this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); this.put(body[i].mesh(mat), [-1e9, D.plain], [-1e9, D.mirrorFar]); this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); }
-        this.nearAt[i] = this.put(p.near.mesh(mat), [-1e9, D.near], NEVER).o; if (p.far.tris) this.put(p.far.mesh(mat), [D.near, D.far], [-1e9, D.mirrorFar]);
+        if (used.has(i)) { if (fronts[i].tris) this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); const fine = dense ? D.plain * 0.75 : D.plain; this.put(body[i].mesh(mat), [-1e9, fine], dense ? NEVER : [-1e9, D.mirrorFar]); if (dense) { this.put(body[i].thin(0.6).mesh(mat), [fine, D.plain * 2.4], [-1e9, D.mirrorFar]); this.put(body[i].thin(1.8).mesh(mat), [D.plain * 2.4, D.front], NEVER); } else this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); } // the quarter's flats are many and close: a third, coarser copy far off, and the mirror takes the coarser one
+        // the halves switch together, as one chunk would; the renderer then leaves out the half that is behind or beside the camera
+        const hs = Array.from({ length: cut }, (_, j) => halves[i * cut + j].near.mesh(mat)), by = cut > 1 ? sphere(hs) : undefined;
+        hs.forEach((m, j) => { const k = i * cut + j; if (by && !halves[k].near.tris) return; const it = this.put(m, [-1e9, D.near], NEVER); it.by = by; this.nearAt[k] = it.o; }); if (p.far.tris) { this.put(p.far.mesh(mat), [D.near, boxes ? D.boxes : D.far], boxes ? NEVER : [-1e9, D.mirrorFar]); if (boxes) this.put(boxes[i].mesh(mat), [D.boxes, D.far], [-1e9, D.mirrorFar]); } // the wet road's blurred mirror takes the coarser copies
       });
       if (!l) return this.points();
       if (quay) { this.put(quay.mesh(mat), [-1e9, 120], NEVER); this.put(quay.thin(0.7).mesh(mat), [120, D.front], [-1e9, D.mirrorFront]); }
@@ -84,7 +93,7 @@ export class World {
   /** Level of detail and distance; the frustum test is the renderer's own. */
   /** People, gulls and mist for the picture just about to be drawn. */
   live(cam: THREE.PerspectiveCamera): void { this.life.update(cam); }
-  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
+  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.by ? i.by.center.distanceTo(cam) - i.by.radius : i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
 }
 
 /** A car for the mirror: vertices nearer than 9 cm are joined, wheels and body in three draws. Wet asphalt cannot show more. */
