@@ -1,6 +1,7 @@
 /** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
 import './screens.css';
 import type { Sound } from '../audio';
+import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
@@ -32,6 +33,8 @@ const aim = (c: Cat): number => (innerHeight > innerWidth && (c === 'rim' || c =
 const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const put = (id: string, text: string): void => { $(id).textContent = text; };
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
+/** The stars of a result: those held before stand lit, the new ones land in their empty places one by one. */
+const won = (n: number, fresh: number): string => Array.from({ length: 3 }, (_, i) => (i < n - fresh ? '★' : i < n ? `<span class="s">☆<i style="--i:${i - n + fresh}">★</i></span>` : '☆')).join('');
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, html = '', cls = ''): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); e.innerHTML = html; e.className = cls; return e; };
 type Row = [name: string, value: (s: Stats) => number, digits: number, unit: string, lowIsGood: boolean];
 const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];
@@ -39,13 +42,13 @@ const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sp
 export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
 export class Screens {
   readonly save = loadSave(store);
-  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0;
+  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#d-how h2': T.howTitle, '#how-drive': touch ? T.howTouch : T.howKeys, '#how-drift': T.howDrift, '#how-steer b': T.howSteer, '#how-pedal b': T.howPedal, '#how-go': T.start, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.paused; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
-    this.paints(); this.tabs();
+    this.paints(); this.tabs(); addEventListener('se:result', () => this.reveal());
     $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
     $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : void this.begin(this.raced!.car ? daily(dayKey()) : EVENTS.find(x => x.id === this.raced!.id) ?? this.raced!)); $('#f-next').onclick = () => void this.begin(EVENTS[EVENTS.findIndex(x => x.id === this.raced!.id) + 1]);
     // Retrying yesterday's daily after midnight races today's
@@ -263,20 +266,30 @@ export class Screens {
   }
 
   // ---------- results
+  /** The result has just come up: its sounds on their beats and the prize counted up from nothing. */
+  private reveal(): void {
+    for (const [name, at] of this.cues) this.sound.ui(name, at); this.cues = [];
+    const to = this.prize, e = $('#f-money'); if (!to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t0 = performance.now(), tick = (now: number): void => { const k = Math.min(1, (now - t0 - 250) / 750); if (document.body.dataset.mode !== 'done') return void (e.textContent = `+${lira(to)}`);
+      e.textContent = `+${lira(k <= 0 ? 0 : Math.round((to * (1 - (1 - k) ** 3)) / 10) * 10)}`; if (k < 1) requestAnimationFrame(tick); else e.textContent = `+${lira(to)}`; };
+    requestAnimationFrame(tick);
+  }
   /** Pays out the moment the line is crossed, so nothing is lost if the game is closed on the result screen. */
   finish(e: RaceEvent, race: Race, wallHits: number): void {
     const s = this.save, open = EVENTS.filter(x => isOpen(s, x)), had = s.money, place = race.result, time = race.player.done, score = race.drift.score, today = !!e.car;
     // A quick or online race is for its own sake: nothing is paid and nothing is written
-    $('#f-table').replaceChildren(); put('#f-retry', T.retry);
+    $('#f-table').replaceChildren(); put('#f-retry', T.retry); this.cues = []; this.prize = 0;
     if (e.mode === 'free') return this.roamed(e, race);
     if (e.id === 'quick' || e.id === 'online') return this.friendly(e, race);
     if (ranked(e, true)) postTime(e.place, time);
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e;
     const k = race.skills, lapAtLine = !!time && !k.rubbed, got = award(s, { place, mode: e.mode, wallHits, cleanLap: k.cleanLap || lapAtLine, near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score, peak: race.police?.peak ?? 1 });
     this.commit();
-    if (out.record) this.sound.ui('best', 2.4); for (let i = 0; i < out.newStars; i++) this.sound.ui('star', 3.2 + i * 0.35); // after the win or loss has sounded
-    if (got.length) this.sound.ui('achievement', 4.4);
-    if ([20, 40, 60].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.sound.ui('unlock', 5.4); // a new season opens
+    // Timed from the moment the result shows, the same beats as its stars and lines (screens.css, #f-stars .s i)
+    for (let i = 0; i < out.newStars; i++) this.cues.push(['star', 0.62 + i * 0.3]); if (out.record) this.cues.push(['best', 0.75 + out.newStars * 0.3]);
+    if (got.length) this.cues.push(['achievement', 1.3 + out.newStars * 0.3]);
+    if ([20, 40, 60].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.cues.push(['unlock', 2.2]); // a new season opens
+    this.prize = out.money;
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
     const news = [
@@ -289,7 +302,7 @@ export class Screens {
     if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${isSolo(e.mode) ? T.third(e.clean) : T.clean(e.clean)}</li>`);
     const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : T.finished(place);
     $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
-    $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${stars(out.stars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
+    $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${won(out.stars, out.newStars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : EVENTS[EVENTS.findIndex(x => x.id === e.id) + 1]; $('#f-next').hidden = !next || !isOpen(s, next);
   }
   /** A run alone has no places: its headline is the points or the time. */

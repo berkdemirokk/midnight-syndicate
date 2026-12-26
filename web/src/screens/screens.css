@@ -110,6 +110,8 @@ body.career[data-mode=done] #s-result{display:block}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 #f-title{font-size:clamp(30px,5vw,52px);font-weight:800;letter-spacing:-.01em;line-height:1.05}#s-result.won #f-title{color:var(--gold)}#f-event{color:var(--mute)}
 #f-money{font-size:clamp(36px,6vw,56px);font-weight:800;line-height:1}#f-stars{font-size:28px;letter-spacing:.2em;color:var(--gold);line-height:1.1}#f-stars span{display:block;font-size:15px;letter-spacing:.02em;color:var(--mute)}
+#f-stars .s{position:relative;display:inline-block}#f-stars .s i{position:absolute;left:0;top:0;font-style:normal;animation:land .5s calc(.6s + var(--i) * .3s) var(--spring) both}@keyframes land{0%{opacity:0;transform:scale(2.6) rotate(-30deg);color:#fff}45%{opacity:1}}
+#f-news li{animation:fade .4s .9s ease-out both}#f-news li:nth-child(2){animation-delay:1.05s}#f-news li:nth-child(3){animation-delay:1.2s}#f-news li:nth-child(n+4){animation-delay:1.35s}
 #f-news{list-style:none;padding:0;font-size:16px;line-height:1.35}#f-news li:not(.dim)::before{content:"◆ ";color:var(--gold);font-size:11px}#f-news .dim{color:var(--mute)}
 #f-table{list-style:none;padding:0;text-align:left;font-size:16px}#f-table:empty{display:none}#f-table li{display:flex;gap:10px;padding:2px 12px;border-radius:9px}#f-table li.me{background:#eec77e26}#f-table b{width:1.4em;color:var(--gold)}#f-table span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#f-table small{color:var(--mute);font-size:14px}
 #f-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}#f-actions .main{grid-column:1/3}
@@ -220,7 +222,7 @@ dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:transform .5s var(--spring),
 }
 /* Too narrow for four parts in a row */
 @media(max-width:760px),(orientation:portrait){#parts{grid-template-columns:repeat(2,minmax(0,1fr))}#parts .card{height:50px}#parts .card span{top:5px}#parts .card small{bottom:4px}}
-@media(prefers-reduced-motion:reduce){#unlock,#unlock::before,#unlock b,#s-result>div,#o-seats li.empty.seek,#o-seats li.seek .avatar{animation:none}#unlock::before{opacity:0}button{transition:opacity .2s,filter .2s}button:active:not(.pad){transform:none}dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:opacity .25s}.from{transform:none!important}}
+@media(prefers-reduced-motion:reduce){#f-stars .s i,#f-news li,#unlock,#unlock::before,#unlock b,#s-result>div,#o-seats li.empty.seek,#o-seats li.seek .avatar{animation:none}#unlock::before{opacity:0}button{transition:opacity .2s,filter .2s}button:active:not(.pad){transform:none}dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:opacity .25s}.from{transform:none!important}}
 @media(prefers-contrast:more){:root{--glass:#101117;--edge:inset 0 0 0 1px #ffffff80;--mute:#ddd8ce}}
 /* six kinds of race do not fit one narrow row */
 @media(orientation:portrait){#q-rows .seg{flex-wrap:wrap}#q-rows .seg>button{flex:1 0 30%}}
