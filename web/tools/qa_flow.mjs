@@ -14,7 +14,7 @@ const doing = x => part === x || part === 'edge';
 if (doing('pay')) {
   await go(p, url, fast);
   // controls card: Escape cancels, shown again, then once only
-  await list(p); await p.tap('#r-list .ev'); ok(await p.isVisible('#d-how'), 'controls card on first race'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('how card still open after Escape:', await p.isVisible('#d-how')); if (!(await p.isVisible('#d-how'))) await p.tap('#r-list .ev');
+  await list(p); await p.tap('#r-list .ev:not(.today)'); ok(await p.isVisible('#d-how'), 'controls card on first race'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); console.log('how card still open after Escape:', await p.isVisible('#d-how')); if (!(await p.isVisible('#d-how'))) await p.tap('#r-list .ev:not(.today)');
   await p.tap('#how-go'); await done();
   let s = await save(p), pz = await prize(); ok(s.money === 6000 + pz && s.races === 1, `first pay-out ${pz}, money ${s.money}`);
   // double tap retry / next: one race each
@@ -32,15 +32,15 @@ if (doing('pay')) {
 if (doing('shop')) {
   const q = await c.newPage(); q.on('pageerror', e => errors.push(e.message)); await go(q, url, fast);
   // upgrade: hammer the button with exactly enough for one level
-  await shop(q); await q.tap('#g-tune'); await q.evaluate(() => { const s = JSON.parse(localStorage.getItem('se.save')); s.money = 4300; localStorage.setItem('se.save', JSON.stringify(s)); }); await go(q, url, fast); await shop(q); await q.tap('#g-tune');
+  await shop(q); await q.tap('#g-tune'); await q.evaluate(() => { const s = JSON.parse(localStorage.getItem('se.save')) ?? { v: 1 }; s.money = 4300; localStorage.setItem('se.save', JSON.stringify(s)); }); await go(q, url, fast); await shop(q); await q.tap('#g-tune');
   const before = await save(q); await q.evaluate(() => { const b = document.querySelector('#g-buy'); for (let i = 0; i < 10; i++) b.click(); }); let a = await save(q); ok(a.money >= 0 && a.money <= before.money, `10 fast upgrade taps: money ${before.money}->${a.money}, engine ${a.cars[a.car].tune.engine}`);
   // buying: double taps on buy and on yes
-  await q.evaluate(() => { const s = JSON.parse(localStorage.getItem('se.save')); s.money = 100000; localStorage.setItem('se.save', JSON.stringify(s)); }); await go(q, url, fast);
+  await q.evaluate(() => { const s = JSON.parse(localStorage.getItem('se.save')) ?? { v: 1 }; s.money = 100000; localStorage.setItem('se.save', JSON.stringify(s)); }); await go(q, url, fast);
   await shop(q); await q.tap('#strip [data-id=lumessa]'); await q.evaluate(() => { const b = document.querySelector('#g-buy'); b.click(); try { b.click(); } catch {} }); await q.evaluate(() => { const y = document.querySelector('#ask-yes'); y.click(); y.click(); }); await q.waitForTimeout(500);
   a = await save(q); ok(a.money === 5000 && a.cars.lumessa, `double buy: money ${a.money}`);
   await go(q, url, fast); ok((await save(q)).money === 5000, 'buy kept after reload');
   // locked race does nothing
-  await list(q); await q.tap('#r-chapters button:nth-child(4)'); await q.tap('#r-list .ev', { force: true }); await q.waitForTimeout(1500); ok(await mode(q) === 'garage', 'locked race stays shut');
+  await list(q); await q.tap('#r-chapters button:nth-child(4)'); await q.tap('#r-list .ev:not(.today)', { force: true }); await q.waitForTimeout(1500); ok(await mode(q) === 'garage', 'locked race stays shut');
   await q.close();
 }
 if (doing('saves')) {
