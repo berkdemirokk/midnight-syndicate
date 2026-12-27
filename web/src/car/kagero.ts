@@ -93,7 +93,8 @@ export const regions: Region[] = [
   { name: 'tail light', view: 'front', field: stroke([R(414, 333), R(166, 333), R(151, 406), R(208, 420)], 0.024), where: rear(4), material: 'tail', inset: [-0.004, 0, 0], wall: 'gloss', detail: 0.008 },
   { name: 'tail bar', view: 'front', field: polygon([R(700, 320), R(162, 316), R(140, 334), R(116, 404), R(124, 428), R(206, 434), R(242, 384), R(700, 382)], 0.003), where: rear(4), material: 'gloss', inset: [-0.022, 0, 0], wall: 'gloss', detail: 0.014 },
   { name: 'plate recess', view: 'front', field: polygon([R(700, 472), R(428, 472), R(398, 566), R(700, 566)], 0.004), where: rear(4), material: 'paint', inset: [-0.014, 0, 0], wall: 'paint', detail: 0.02 },
-  { name: 'diffuser', view: 'front', field: polygon([R(700, 588), R(236, 588), R(204, 612), R(158, 744), R(60, 762), R(60, 900), R(700, 900)], 0.004), where: rear(4), material: 'trim', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.02 },
+  // Its outer edge stops 15 cm short of the old one, at the corner's turn, so the dark cut stays on the tail and does not wrap onto the flank
+  { name: 'diffuser', view: 'front', field: polygon([R(700, 588), R(236, 588), R(204, 612), R(168, 738), R(150, 758), R(150, 900), R(700, 900)], 0.004), where: rear(4), material: 'trim', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.02 },
 ];
 
 /** Shut lines: thin dark ribbons laid on the surface. */
