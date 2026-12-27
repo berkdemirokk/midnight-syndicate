@@ -1,3 +1,30 @@
+# Handoff, 2026-12-28 (night, cloud session)
+
+**Start here.** Everything is on `se/yildirim` (draft PR #38, on top of #37 on top of #35). Nothing is merged to main; 1.2.0 in Apple review was not touched; no build was started.
+
+**Done 2026-12-27 / night to 2026-12-28** (each round through an independent review):
+- Round 5: UI pass (settings, race list, store, results, pause, HUD, garage; design tokens in `screens.css`; `?insets=t,r,b,l` with the test flag) and gameplay pass (career results show the finishing order, `src/race/standings.ts`; drifter and clean rivals stay off the walls).
+- Sweep of 7 roads and 11 cars (`shots/m10-sweep/numbers.md` in the project folder). Rival LOD is now budget-aware (`src/race/view.ts` `models()`): Galata rain at 6 s 483k → 425k triangles, Beyoglu 435k → 381k; 0.4 s hold against flicker, a fresh count after camera cuts.
+- Cars: white sliver at the rear arch gone on Funke, Halcyon, Kante, Meridian (`clearOf()` in `funke.ts`); Sperber tail and bumper step, Kagero splitter/skirt/diffuser, Falke diffuser cleaned. All within budget (hero ≤210k: halcyon 209.4k, kante 208.8k, falke 208.8k are closest).
+- Garage joins cars and rims ahead of time while idle (`car.ts` `prepare()`, `garage.ts` `ahead()`); no shared geometry is disposed any more.
+- Drifter rivals slide visibly again (about 0.58 s a lap) with few wall touches.
+- Opening: "Licina Games" at the bottom of the opening and plain loading screen; the first picture no longer waits for the two cars on the lift (CPU renderer: 8.0 s → 7.1 s).
+- Heat: **Battery saver** switch in Settings (30 fps, saving pixel size, heat step 2, no glow); the result screen draws at 30 fps; no glow at the hottest heat step. Already there before: iOS thermal state and Low Power Mode steps (`native.ts` STEPS, `ios/App.swift`), garage at 30 fps when idle, pixel ratio capped at 2 on phones, frame-time governor on "auto".
+- Shop: two looks-only packs, `rainy_night_pack` (6 paints) and `supporter_pack` (3 paints); the shop says Cash and upgrades are never sold.
+- QA tools fixed for the home menu and the counting prize (`qa_flow`, `qa_layout`, `qa_input`).
+
+**Owner's App Store Connect steps for 1.3.0** (prefix `com.berkdemirok.midnightsyndicate.`; a product not created there simply does not show in the game):
+- Non-consumable `rainy_night_pack`, "Yağmurlu gece / Rainy night", suggested 4.99 USD tier.
+- Non-consumable `supporter_pack`, "Destekçi paketi / Supporter pack", suggested 3.99 USD tier.
+- The five 1.1.0 products stay as they are (`starter_pack`, `premium_car_collection`, `legendary_collection`, `exclusive_paint_pack`, `vip_collection`).
+- Game Center leaderboards `se.best.yildirim` and `se.best.balat`.
+
+**Choices left to the owner (not built):** rewarded ads (needs an ad SDK and account, the tracking prompt, and changes the privacy label; the economy plan allows at most 3 a day), the monthly Night Card season pass (a bigger system), changing which packs sell cars (the 1.1.0 packs do; the plan says cars are not sold).
+
+**Known leftovers:** Yildirim corners are 55 m (tighter needs a sim change); Vantaro mirror reads like a periscope side-on; rival name tags can overlap the prompt; a rim design's first spoke build is one ~15 ms step; real heat, stutter and touch feel only show on the owner's phone.
+
+**Build:** `.github/workflows/build-ios.yml`, run it manually with game=web and upload=true (the default is godot). It uploads to TestFlight only, never to review. The cloud session's token gets 403 on dispatch, so the owner starts it (or signs in to GitHub in the cloud browser when asked).
+
 # Handoff, 2026-12-26 (evening, cloud session)
 
 **Start here.** Work after #35 is stacked in draft PRs: #37 (`se/contact-wheelwell`: three contact circles per car, wheel housings above the road) and #38 (`se/yildirim`, on top of #37). #38 holds Yildirim Quarter (sixth road, Quarter Cup c13e1 to c14e5), the Valenhall Meridian (Aston-style V12 GT), the Vexron Sperber (Porsche-style mid-engined coupe) and Yildirim's street fixes. 99 tests pass, build clean. Never merge to main without the owner.
