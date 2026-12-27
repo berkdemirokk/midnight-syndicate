@@ -6,7 +6,7 @@ import '@fontsource/saira-condensed/800.css';
 import { Sound } from './audio';
 import { EVENTS, daily, dayKey, eventSpecs, rivalNames, spec, targetsOf, wallCounter, type RaceEvent } from './career';
 import { FLEET, READY } from './car/fleet';
-import { $, Q, TR, fit, fx, look, q, r, test, view as screen } from './ctx';
+import { $, Q, TR, bloom, fit, fx, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
 import { STEPS, feel, governor, haptic, idleFps, pacer, warm } from './native';
@@ -65,8 +65,13 @@ let last = performance.now(), frames = 0;
 const due = pacer(), govern = governor(); let share = 1, applied = -1, fps = 60, built = -1e9, every = 1, touched = 0;
 for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'resize']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
 const quality = (dt = 0): void => {
-  const level = warm(dt), s = STEPS[level]; fps = Math.min(s.fps, settings.fps); every = test ? 1 : s.every; if (mode === 'garage') fps = idleFps((performance.now() - touched) / 1000, fps);
-  const want = q.has('scale') ? Number(q.get('scale')) : Math.min(devicePixelRatio, settings.picture === 'sharp' ? Q.sharp : settings.picture === 'saving' ? Q.saving : Q.maxScale);
+  // Battery saver holds the third step of saving (30 a second, fewer pixels, a lighter mirror) and the picture's saving size; the heat can still take more
+  const saver = settings.battery, level = Math.max(warm(dt), saver ? 2 : 0), s = STEPS[level]; fps = Math.min(s.fps, saver ? 30 : settings.fps); every = test ? 1 : s.every; if (mode === 'garage') fps = idleFps((performance.now() - touched) / 1000, fps);
+  // The result screen covers the race that drives on behind it: half the pictures are enough there
+  if (mode === 'race' && paid && race?.phase === 'finish' && !shot) fps = Math.min(fps, 30);
+  // The glow is the dearest pass after the scene itself: off in battery saver and at the hottest step
+  bloom.enabled = !saver && level < 3;
+  const want = q.has('scale') ? Number(q.get('scale')) : Math.min(devicePixelRatio, saver || settings.picture === 'saving' ? Q.saving : settings.picture === 'sharp' ? Q.sharp : Q.maxScale);
   const scale = q.has('scale') ? want : Math.max(Math.min(1.25, want), want * s.scale * (settings.picture === 'auto' ? share : 1)), now = performance.now();
   if (Math.abs(scale - screen.scale) > 0.001 && (!dt || now - built > 2000)) { screen.scale = scale; built = now; fit(); }
   if (level !== applied && view) { applied = level; view.lower(s.rate, s.mirror); }
@@ -97,7 +102,7 @@ const frame = (now: number): void => {
   if (mode === 'race') raceFrame(test && !net ? 1 / 30 : dt, dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
   r.info.reset(); if (mode === 'race' && frames % every === 0) view!.drawMirror(); fx.render(dt);
   Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
-  if (!test && mode === 'race' && settings.picture === 'auto') share = govern(dt, fps);
+  if (!test && mode === 'race' && settings.picture === 'auto' && !settings.battery) share = govern(dt, fps);
 };
 // A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen
 r.domElement.addEventListener('webglcontextlost', () => {

@@ -366,8 +366,9 @@ export class Screens {
     const lang = (l: 'tr' | 'en') => (): void => { settings.lang = l; keep(); location.reload(); };
     $('#set-rows').replaceChildren(flip(T.sound, settings.sound, () => this.toggleSound()), flip(T.music, settings.music, () => { settings.music = !settings.music; keep(); }), row(T.lang, [['Türkçe', TR, lang('tr')], ['English', !TR, lang('en')]]),
       flip(T.haptics, settings.haptics, () => set('haptics', !settings.haptics)),
-      pick(T.picture, 'picture', [[T.auto, 'auto'], [T.sharp, 'sharp'], [T.saving, 'saving']]),
-      pick(T.fps, 'fps', [['60', 60], ['30', 30]]),
+      // Battery saver stands in for the picture and the frame rate, so those two step aside while it is on
+      flip(T.battery, settings.battery, () => { set('battery', !settings.battery); this.options(); }),
+      ...(settings.battery ? [] : [pick(T.picture, 'picture', [[T.auto, 'auto'], [T.sharp, 'sharp'], [T.saving, 'saving']]), pick(T.fps, 'fps', [['60', 60], ['30', 30]])]),
       pick(T.camera, 'camera', [[T.chase, 'chase'], [T.far, 'far'], [T.bonnet, 'bonnet']]),
       pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
       pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]));
