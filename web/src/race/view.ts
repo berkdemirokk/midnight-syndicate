@@ -283,7 +283,7 @@ export class RaceView {
     for (const w of this.views) {
       const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z; w.gap = dx * dx + dz * dz;
       w.root.visible = s === me || (dx * this.fwd.x + dz * this.fwd.z > -5 && !(this.moment && w.gap < 4 * 4)) /* no rival across the lens in the finish shot */; w.fx.shown = w.root.visible;
-      if (s !== me && w.root.visible && w.gap < (w.near.visible ? 13 * 13 : 11 * 11)) order.push(w); else { if (s !== me && w.near.visible) w.held = 0; w.near.visible = s === me; w.far.visible = s !== me; }
+      if (s !== me && w.root.visible && w.gap < (w.near.visible ? 13 * 13 : 11 * 11)) order.push(w); else { if (s !== me && w.near.visible) w.held = 0; else w.held += dt; /* time away counts: a rival back after a while takes the race model at once */ w.near.visible = s === me; w.far.visible = s !== me; }
     }
     // A rival only counts once any of it can be on screen, and then whole, so it never changes model in the middle of the picture as it comes into view
     order.sort((a, b) => a.gap - b.gap); let used = this.rest;

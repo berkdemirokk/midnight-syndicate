@@ -54,7 +54,7 @@ export class Ranking {
     const seg = <V extends string>(sel: string, list: [V, string][], now: V, pick: (v: V) => void): void => $(sel).replaceChildren(...list.map(([v, name]) => { const b = document.createElement('button'); b.textContent = name; b.ariaPressed = String(v === now); b.onclick = () => { pick(v); this.ask(); }; return b; }));
     seg<Scope | 'feats'>('#k-scope', [['world', T.world], ['friends', T.friends], ['feats', T.feats]], this.feats ? 'feats' : this.scope, v => { this.feats = v === 'feats'; if (v !== 'feats') this.scope = v; });
     $('#d-rank h2').textContent = this.feats ? T.feats : T.rankTitle; $('#k-places').hidden = this.feats; $('#k-list').classList.toggle('feats', this.feats); $('#d-rank').classList.toggle('feats', this.feats);
-    if (this.feats) return this.earned();
+    if (this.feats) { this.scrolled = undefined; return this.earned(); } // the hidden places row forgets its scroll: show the chosen place again on the way back
     const was = $('#k-places').scrollLeft; seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, document.documentElement.lang === 'tr' ? PLACES[p].name.tr : PLACES[p].name.en]), this.place, v => { this.place = v; }); if (this.scrolled !== this.place) { this.scrolled = this.place; $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else $('#k-places').scrollLeft = was;
     $('#k-state').textContent = `${sample ? `${T.sample} · ` : ''}${this.note || T.rankRule}`;
     let last = 0;
