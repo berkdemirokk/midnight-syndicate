@@ -107,13 +107,13 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 
 
 function extras({ put, plate, tube, blob, proj, mid }: Kit): void {
-  // Splitter: follows the plan shape of the nose
-  put('trim', plate([[0.03, 0], [0.045, 0.3], [0.15, 0.5], [0.28, 0.72], [0.42, 0.9], [0.52, 0.965], [0.6, 0.965], [0.6, 0]], 'top', 0.082, 0.02));
-  put('trim', plate([S(208, 578), S(222, 548), S(250, 538), S(250, 594), S(208, 594)], 'side', 0.95, 0.012, 0.002));
-  // Sill blade with the raised fin in front of the rear wheel
-  put('trim', plate([S(575, 576), S(1105, 570), S(1188, 516), S(1337, 514), S(1337, 596), S(575, 596)], 'side', 0.9, 0.07));
-  // Rear corner aprons, diffuser fins, exhaust
-  for (const x of [322, 452]) put('trim', plate([S(1740, 548), S(1822, 480), S(1828, 480), S(1822, 585), S(1740, 592)], 'side', R(x, 0)[0] - 0.005, 0.01, 0.002));
+  // Splitter: follows the plan shape of the nose, a thin blade tucked under the bumper 10 cm off the road
+  put('trim', plate([[0.035, 0], [0.05, 0.3], [0.155, 0.5], [0.285, 0.72], [0.425, 0.89], [0.52, 0.945], [0.6, 0.945], [0.6, 0]], 'top', 0.1, 0.014, 0.003));
+  put('trim', plate([S(212, 580), S(224, 552), S(250, 542), S(250, 585), S(214, 585)], 'side', 0.935, 0.012, 0.002));
+  // Side skirt: a slim blade under the sill, level with the floor, rising into the fin in front of the rear wheel
+  put('trim', plate([S(580, 574), S(1105, 568), S(1188, 516), S(1330, 514), S(1337, 524), S(1337, 586), S(1300, 588), S(600, 588), S(580, 582)], 'side', 0.905, 0.045, 0.003));
+  // Diffuser fins: they stand under the tail, their feet level with the floor
+  for (const x of [322, 452]) put('trim', plate([S(1745, 566), S(1812, 498), S(1818, 498), S(1814, 576), S(1745, 578)], 'side', R(x, 0)[0] - 0.005, 0.01, 0.002));
   const ex = [R(552, 664), R(716, 664), R(692, 728), R(578, 728)];
   const frame: V3[] = []; ex.forEach((p, i) => { const n = ex[(i + 1) % 4]; for (const t of [0.08, 0.5, 0.92]) frame.push([4.475, p[1] + (n[1] - p[1]) * t, p[0] + (n[0] - p[0]) * t]); });
   put('chrome', tube(frame, 0.009, true), false);
