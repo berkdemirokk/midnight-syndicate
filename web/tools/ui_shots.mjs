@@ -1,6 +1,6 @@
 // Interface pictures at iPhone point sizes, with notch and home-bar insets faked, against a running dev server.
 // usage (cwd web/): npx vite --port 5182 & node tools/ui_shots.mjs <outdir> <WxH> <tr|en> <screen> [screen ...]
-// screens: menu garage store settings hud pause result races. SE_URL picks another server. A desktop browser, not an iPhone: sizes and insets only.
+// screens: menu garage store settings hud pause result races online rank. SE_URL picks another server. A desktop browser, not an iPhone: sizes and insets only.
 import { launch } from './browser.mjs';
 const [out, size, lang, ...screens] = process.argv.slice(2), [W, H] = size.split('x').map(Number), url = process.env.SE_URL ?? 'http://localhost:5182/';
 const inset = H > W ? [59, 0, 34, 0] : [0, 59, 21, 59]; // top right bottom left, iPhone 16 class with Dynamic Island
@@ -19,6 +19,8 @@ for (const s of screens) {
   else if (s === 'garage') { await go('menu'); await tap('#m-garage'); await shot('garage'); }
   else if (s === 'races') { await go('menu'); await tap('#m-races'); await shot('races'); }
   else if (s === 'store') { await go('menu&shop'); await tap('#g-shop'); await p.waitForTimeout(600); await shot('store'); }
+  else if (s === 'online') { await go('menu&sample'); await p.evaluate(() => document.querySelector('#m-online').click()); await p.waitForTimeout(2500); await shot('online'); }
+  else if (s === 'rank') { await go('menu&sample'); await p.evaluate(() => document.querySelector('#m-rank').click()); await p.waitForTimeout(2500); await shot('rank'); }
   else if (s === 'settings') { await go('menu'); await tap('#g-gear'); await shot('settings'); }
   else if (s === 'hud' || s === 'pause') {
     await go('event=c1e3&skip=22'); await wait('window.__race?.clock>23'); await p.waitForTimeout(400);
