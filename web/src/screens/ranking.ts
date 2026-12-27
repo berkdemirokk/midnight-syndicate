@@ -55,7 +55,7 @@ export class Ranking {
     seg<Scope | 'feats'>('#k-scope', [['world', T.world], ['friends', T.friends], ['feats', T.feats]], this.feats ? 'feats' : this.scope, v => { this.feats = v === 'feats'; if (v !== 'feats') this.scope = v; });
     $('#d-rank h2').textContent = this.feats ? T.feats : T.rankTitle; $('#k-places').hidden = this.feats; $('#k-list').classList.toggle('feats', this.feats); $('#d-rank').classList.toggle('feats', this.feats);
     if (this.feats) return this.earned();
-    seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, document.documentElement.lang === 'tr' ? PLACES[p].name.tr : PLACES[p].name.en]), this.place, v => { this.place = v; });
+    seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, document.documentElement.lang === 'tr' ? PLACES[p].name.tr : PLACES[p].name.en]), this.place, v => { this.place = v; }); $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     $('#k-state').textContent = `${sample ? `${T.sample} · ` : ''}${this.note || T.rankRule}`;
     let last = 0;
     this.podium(); this.own();

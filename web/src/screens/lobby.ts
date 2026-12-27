@@ -119,13 +119,15 @@ export class Lobby {
     $('#o-seats').replaceChildren(...seats);
     const votes = [me, ...s.peers.values()], seg = <V extends string>(values: V[], mine: V | undefined, name: (v: V) => string, count: (v: V) => number, pick: (v: V) => void): HTMLElement => {
       const d = make('div', '', 'seg'); d.role = 'group';
-      for (const v of values) { const b = make('button', name(v)); b.ariaPressed = String(v === mine); b.append(make('small', '●'.repeat(count(v)))); b.onclick = () => pick(v); d.append(b); }
+      for (const v of values) { const b = make('button', name(v)), n = count(v); b.ariaPressed = String(v === mine); b.ariaLabel = n ? `${name(v)}, ${T.votes(n)}` : name(v); b.append(make('small', '●'.repeat(n))); b.onclick = () => pick(v); d.append(b); }
       return d;
     };
+    // The places row scrolls sideways: a new paint keeps where the thumb left it
+    const was = $('#o-rows').firstElementChild?.scrollLeft;
     $('#o-rows').replaceChildren(
       seg<PlaceId>(Object.keys(PLACES) as PlaceId[], me.place, v => (TR ? PLACES[v].name.tr : PLACES[v].name.en), v => votes.filter(x => x.place === v).length, place => s.update({ place })),
       seg<Sky>(SKIES, me.sky, v => T.skies[v], v => votes.filter(x => x.sky === v).length, sky => s.update({ sky })));
-    const places = $('#o-rows').firstElementChild as HTMLElement; places.classList.add('places');
+    const places = $('#o-rows').firstElementChild as HTMLElement; places.classList.add('places'); if (was !== undefined) places.scrollLeft = was; else places.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     Array.from(places.children).forEach((b, i) => (b as HTMLElement).style.setProperty('--art', `url("${new URL(`places/${Object.keys(PLACES)[i]}.webp`, document.baseURI)}")`));
     $('#o-go').textContent = me.ready ? T.unready : T.ready;
     this.clock();
