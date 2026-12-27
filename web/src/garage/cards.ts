@@ -1,6 +1,6 @@
 /** Pictures on the collection strip, rendered once from the real models in the hall's own light. */
 import * as THREE from 'three';
-import { Car, loadCar } from '../car/car';
+import { Car, loadCar, prepare } from '../car/car';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { r } from '../ctx';
 const W = 440, H = 190;
@@ -11,7 +11,7 @@ const shoot = (o: THREE.Object3D, env: THREE.Texture, eye: [number, number, numb
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d')!, im = x.createImageData(W, H), h = THREE.DataUtils.fromHalfFloat; for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) { const a = ((H - 1 - y) * W + i) * 4, b = (y * W + i) * 4; for (let k = 0; k < 3; k++) im.data[b + k] = film(h(px[a + k])); im.data[b + 3] = 255; } x.putImageData(im, 0, 0); return cv.toDataURL('image/webp', 0.88);
 };
 /** Close on the left headlight, as a photographer would frame a new car. */
-export const carCard = async (id: CarId, env: THREE.Texture): Promise<string> => { const c = new Car(await loadCar(id, 'far'), { id }), L = FLEET[id].dim.length / 2; c.setWheels(0, 0.25); const u = shoot(c, env, [-2.9, 0.8, -L - 2.3], [-0.52, 0.5, -L + 0.62], 15.5, 1.5); c.dispose(); return u; };
+export const carCard = async (id: CarId, env: THREE.Texture): Promise<string> => { const model = await loadCar(id, 'far'); await prepare(model, id); const c = new Car(model, { id }), L = FLEET[id].dim.length / 2; c.setWheels(0, 0.25); const u = shoot(c, env, [-2.9, 0.8, -L - 2.3], [-0.52, 0.5, -L + 0.62], 15.5, 1.5); c.dispose(); return u; };
 /** The next car stays under its cover: cloth let down over a finished car's outline, so nothing about it is given away. */
 export const coverCard = async (env: THREE.Texture): Promise<string> => {
   const far = new Car(await loadCar(READY()[0].id, 'far'), { join: false }), nx = 60, nz = 120, X = 1.5, Z = 3, h = new Float32Array((nx + 1) * (nz + 1)), v = new THREE.Vector3(); far.updateMatrixWorld(true);

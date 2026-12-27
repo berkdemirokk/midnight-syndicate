@@ -1,7 +1,7 @@
 /** Garage mode: the hall, the car on the turntable, the orbiting camera and the collection strip. The words and buttons around it are screens/screens.ts. */
 import * as THREE from 'three';
-import type { Look } from './career';
-import { Car, loadCar } from './car/car';
+import { LOOK_MAX, type Look } from './career';
+import { Car, loadCar, prepare } from './car/car';
 import { livery, type Livery } from './car/look';
 import { FLEET, READY, type CarId } from './car/fleet';
 import { $, bloom, cam, r, scene, test } from './ctx';
@@ -29,7 +29,7 @@ export class Garage {
   setLook(look: Look | undefined): void { this.look = look; this.colour(); }
   /** Turns the car so that the part being chosen faces the camera; a drag takes over. */
   aim(angle: number | undefined): void { this.turnTo = angle; this.vy = 0; }
-  private colour(): void { const s = this.now; if (!s) return; this.dress(s); s.car.paint.color.set(this.paint); s.proxy.paint.color.set(this.paint); }
+  private colour(): void { const s = this.now; if (!s) return; this.ahead(this.car); this.dress(s); s.car.paint.color.set(this.paint); s.proxy.paint.color.set(this.paint); }
   /** The mirror image is a second, flat copy of the car: its shapes are rebuilt when the look changes, its materials stay. */
   private dress(s: Shown): void {
     s.car.dress(this.look); const worn = JSON.stringify(this.look ?? {}); if (worn === s.worn) return; s.worn = worn;
@@ -52,10 +52,20 @@ export class Garage {
 
   // ---------- cars
   private get(id: CarId): Promise<Shown> {
-    let p = this.show.get(id); if (!p) this.show.set(id, (p = Promise.all([loadCar(id, HERO), loadCar(id, 'far')]).then(([m, f]) => { const root = new THREE.Group(), car = new Car(m, { id }), low = new Car(f, { id, join: false }); car.setWheels(0.3, 0.3); low.setWheels(0.3, 0.3); const proxy = new StaticCar(low, FLEET[id].paint), stripe = livery(proxy.paint, id); proxy.visible = false; root.add(car, proxy); const s = { root, car, low, proxy, stripe, worn: '{}', shade: this.hall.shadowFor(id) }; this.warm(s); return s; }))); this.show.delete(id); this.show.set(id, p); this.trim(); return p;
+    let p = this.show.get(id); if (!p) this.show.set(id, (p = Promise.all([loadCar(id, HERO), loadCar(id, 'far')]).then(async ([m, f]) => { await prepare(m, id, { rims: [0, this.look?.rim ?? 0], soon: true }); const root = new THREE.Group(), car = new Car(m, { id }), low = new Car(f, { id, join: false }); car.setWheels(0.3, 0.3); low.setWheels(0.3, 0.3); const proxy = new StaticCar(low, FLEET[id].paint), stripe = livery(proxy.paint, id); proxy.visible = false; root.add(car, proxy); const s = { root, car, low, proxy, stripe, worn: '{}', shade: this.hall.shadowFor(id) }; this.warm(s); return s; }))); this.show.delete(id); this.show.set(id, p); this.trim(); return p;
   }
   /** Nine cars at full detail would fill a phone: the last three looked at stay on the GPU, the rest wait as plain data. */
-  private trim(): void { for (const [id, p] of [...this.show].slice(0, -3)) { if (id === this.car) continue; this.show.delete(id); void p.then(s => { if (s === this.now) return; s.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); s.car.dispose(); s.shade.dispose(); }).catch(() => undefined); } }
+  private trim(): void { for (const [id, p] of [...this.show].slice(0, -3)) { if (id === this.car) continue; this.show.delete(id); void p.then(s => { if (s === this.now) return; s.root.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); for (const m of s.proxy.children as THREE.Mesh[]) (m.material as THREE.Material).dispose(); s.car.dispose(); s.low.dispose(); s.shade.dispose(); }).catch(() => undefined); } }
+  /** Joins ahead, while the page is idle, what comes next: the race's two models of the car on show in its rims (the far one also without its fine parts),
+   * the other rim designs on it, and the cars either side of it in the strip, so neither a tap nor the start of a race pays for joining. */
+  private ahead(id: CarId): void {
+    const rim = this.look?.rim ?? 0; if (this.aheadOf === `${id}:${rim}`) return; this.aheadOf = `${id}:${rim}`; const ready = READY().map(e => e.id), at = ready.indexOf(id), all = Array.from({ length: LOOK_MAX.rim + 1 }, (_, k) => k);
+    void loadCar(id, 'far').then(f => prepare(f, id, { rims: [0, rim], lite: true }))
+      .then(() => loadCar(id, HERO)).then(m => prepare(m, id, { rims: [rim, ...all.filter(k => k !== rim)] }))
+      .then(() => Promise.all([ready[at + 1], ready[at - 1]].filter(n => n && n !== id).map(n => loadCar(n!, HERO).then(m => prepare(m, n!)))))
+      .catch(e => console.warn(e));
+  }
+  private aheadOf?: string;
   /** Uploads a freshly loaded car while the old one is still on show, so the swap itself costs no frame. */
   private warm(s: Shown): void { const t = new THREE.WebGLRenderTarget(8, 8, { type: THREE.HalfFloatType }), w = new THREE.Scene(), c = new THREE.PerspectiveCamera(60, 1, 0.1, 20), was = r.getRenderTarget(); w.environment = this.hall.env; c.position.set(5, 2, 5); c.lookAt(0, 0, 0); s.proxy.visible = true; w.add(s.root); r.setRenderTarget(t); r.render(w, c); r.setRenderTarget(was); s.proxy.visible = false; w.remove(s.root); r.initTexture(s.shade); t.dispose(); }
   /** Puts a car on the turntable. The old one stays until the new one is loaded, and for good if it cannot be. */
