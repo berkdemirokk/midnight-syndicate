@@ -14,7 +14,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, union, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, curve, flank, front, grow, guide, loft, mirrorArm, pipe, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, clearOf, curve, flank, front, grow, guide, loft, mirrorArm, pipe, rear, seats, smooth, up, wipers, type Guides } from './funke';
 
 const DIM = FLEET.sperber.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.37 }, { s: DIM.axleR, r: 0.374 }];
 const END = 4.32;
@@ -134,7 +134,17 @@ const cut: Region[] = ([
 // The band is shallow round the plate and deep at its ends: on the curved tail a deep middle let a side view see straight through it
 const shallow = (r: Region): Region => ({ ...r, warp: p => { const q = r.warp!(p); return [q[0] + 0.042 * (1 - smooth(0.26, 0.5, Math.abs(p[2]))), q[1], q[2]]; } });
 const bumperTop = (z: number): number => (0.66 + 0.05 * smooth(0.4, 0.8, z)) * (1 - smooth(0.82, 0.86, z));
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'diffuser', 'outlet'], bumperTop, 4.0, 0.03).map(r => (r.name === 'bumper' ? { ...r, wall: 'line' as const } : r.name === 'outlet' ? shallow(r) : r));
+/**
+ * The bumper stands 3 cm proud of the tail, like funke's bumperStep, but the step dies away round the corner and at its front edge:
+ * a step that reached the flank showed in profile as a ledge, and its front edge behind the arch as a dark vertical stroke.
+ */
+const stepClear = clearOf(4.0, ARCH, AY);
+const stepFace = (p: V3): V3 => [p[0] + 0.03 * (1 - smooth(0.56, 0.78, Math.abs(p[2]))) * stepClear(p), p[1], p[2]];
+const bumperStep = (regions: Region[], names: string[], line: (z: number) => number, from: number): Region[] => {
+  const riding = regions.filter(r => names.includes(r.name)).map((r): Region => { const [d, y, z] = r.inset ?? [0, 0, 0]; return { ...r, inset: undefined, warp: p => { const q = stepFace(p); return [q[0] + d, q[1] + y, q[2] + z]; }, wallFrom: stepFace }; });
+  return [...regions.filter(r => !names.includes(r.name)), ...riding, { name: 'bumper', view: 'front', field: (a, b) => b - line(Math.abs(a)), where: rear(from), material: 'paint', warp: stepFace, wall: 'paint', detail: 0.032, exact: true }];
+};
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'diffuser', 'outlet'], bumperTop, 4.0).map(r => (r.name === 'bumper' ? { ...r, wall: 'line' as const } : r.name === 'outlet' ? shallow(r) : r));
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
@@ -143,7 +153,8 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
   { view: 'top', pts: [[3.52, 0], [3.52, 0.44], [3.56, 0.5], [3.7, 0.53], [4.0, 0.56], [4.18, 0.57]], where: p => p[1] > 0.85 && p[0] > 3.3, race: true },
   // The nose panel: a seam from under each lamp down to the centre, so the face between the lamps is framed (one half, mirrored)
   { view: 'front', pts: [[0, 0.402], [0.3, 0.408], [0.48, 0.452], [0.6, 0.515]], where: p => p[0] < 0.45 && p[1] > 0.3 },
-  { view: 'front', pts: [[0, 0.69], [0.5, 0.69], [0.86, 0.7]], where: p => p[0] > 3.9 },
+  // The tail seam stops where it meets the bumper's top edge, before the step dies away round the corner and would leave it alone there
+  { view: 'front', pts: [[0, 0.69], [0.5, 0.69], [0.63, 0.69]], where: p => p[0] > 3.9 },
 ];
 
 function extras(k: Kit): void {
