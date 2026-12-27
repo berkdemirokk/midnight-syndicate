@@ -175,17 +175,21 @@ function extras({ put, plate, tube, proj, w, mid, q }: Kit): void {
 
   // A thin light guide across the tail joins the two chevron lamps
   { const L = (z: number): V3 => at('front', z, 0.858, tailed, [0.012, 0, 0]); put('tail', tube([L(0), L(0.3), L(0.6)], 0.007)); }
-  // Mirrors: a faceted wedge that sharpens forward, body-colour cap over a gloss-black underside, a bright glass in a dark bezel, on a slim blade arm
+  // Mirrors: a faceted teardrop housing, body-colour cap over a gloss-black underside, the glass in a dark bezel facing back,
+  // held out from the front corner of the door top by a short swept blade so the housing sits low, just below the side glass's top
   {
-    const Z0 = 0.905, Y0 = 0.972, C: P2 = [Z0 + 0.092, Y0];
-    const cap: P2[] = [[0, 0], [0.018, 0.03], [0.07, 0.046], [0.168, 0.034], [0.188, 0]], under: P2[] = [[0, 0], [0.188, 0], [0.17, -0.036], [0.012, -0.03]];
-    const ring = (o: P2[], s: number, k: number, dy = 0): V3[] => o.map(([z, y]): V3 => [s, C[1] + (Y0 + y - C[1]) * k + dy, C[0] + (Z0 + z - C[0]) * k]);
-    const shell = (o: P2[]): V3[][] => [ring(o, 1.655, 0.22, -0.006), ring(o, 1.7, 0.6, -0.002), ring(o, 1.76, 0.92), ring(o, 1.8, 1), ring(o, 1.808, 0.97)];
+    const Z0 = 0.84, Y0 = 0.942, W = 0.205, C: P2 = [Z0 + 0.07, Y0 - 0.006];
+    const face: P2[] = [[0, -0.032], [0.004, 0.026], [0.038, 0.049], [0.105, 0.056], [0.17, 0.045], [0.2, 0.016], [W, -0.006], [0.198, -0.027], [0.168, -0.047], [0.092, -0.054], [0.026, -0.046]];
+    const cap = face.slice(0, 7), under: P2[] = [face[0], ...face.slice(6)].reverse();
+    // Each ring is the outline scaled about C; ahead of the full section the outer end trails back, so in plan the nose leans towards the door
+    const ring = (o: P2[], s: number, k: number, dy = 0): V3[] => o.map(([z, y]): V3 => [s + 0.032 * (1 - k) * (z / W), C[1] + (Y0 + y - C[1]) * k + dy, C[0] + (Z0 + z - C[0]) * k]);
+    const shell = (o: P2[]): V3[][] => [ring(o, 1.655, 0.24, -0.008), ring(o, 1.672, 0.56, -0.004), ring(o, 1.7, 0.8, -0.001), ring(o, 1.735, 0.95), ring(o, 1.768, 1), ring(o, 1.79, 1), ring(o, 1.796, 0.965)];
     add('paint', shell(cap)); add('gloss', shell(under));
-    const face: P2[] = [[0, 0], [0.018, 0.03], [0.07, 0.046], [0.168, 0.034], [0.188, 0], [0.17, -0.036], [0.012, -0.03]];
-    add('gloss', [ring(face, 1.806, 0.95), ring(face, 1.812, 0.95)]); add('chrome', [ring(face, 1.812, 0.86), ring(face, 1.817, 0.86)]);
+    add('gloss', [ring(face, 1.794, 0.945), ring(face, 1.8, 0.945)]); add('chrome', [ring(face, 1.8, 0.86), ring(face, 1.804, 0.86)]);
+    // Arm: a thin aerofoil blade from the door top (foot set a few millimetres in) out and up into the housing's underside, sweeping forward as it rises
+    const foil = (z: number, sc: number, yc: number, ch: number, t: number): V3[] => ([[-0.5, 0], [-0.3, 0.5], [0.15, 0.4], [0.5, 0.05], [0.5, -0.05], [0.15, -0.35], [-0.3, -0.45]] as P2[]).map(([u, v]): V3 => [sc + u * ch, yc + v * t + u * ch * 0.18, z]);
+    add('gloss', [foil(0.768, 1.798, 0.846, 0.078, 0.024), foil(0.79, 1.787, 0.86, 0.068, 0.019), foil(0.83, 1.768, 0.882, 0.056, 0.015), foil(0.876, 1.75, 0.904, 0.048, 0.013)]);
   }
-  add('gloss', [[[1.7, 0.872, 0.785], [1.8, 0.874, 0.785], [1.8, 0.856, 0.795], [1.712, 0.855, 0.795]], [[1.73, 0.948, 0.935], [1.79, 0.95, 0.935], [1.79, 0.934, 0.945], [1.738, 0.933, 0.945]]]);
   // One wiper, parked
   { const W = (z: number, y: number): V3 => at('front', z, y, p => p[0] > 1.3 && p[0] < 2.4 && p[1] > 0.8, [-0.006, 0.007, 0]); put('trim', tube([W(0.02, 0.834), W(0.2, 0.838), W(0.4, 0.846), W(0.54, 0.856)], 0.006), false); }
 
