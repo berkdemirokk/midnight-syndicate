@@ -316,8 +316,16 @@ export class Rival {
     // The drifter turns in hard and dabs the brake at a real bend: a short slide, seen from behind
     if (this.style === 'drifter') {
       this.calm -= dt; const k = t.k[(c.idx + Math.round((6 + v * 0.6) / t.step)) % t.n];
-      if (!this.flick && this.calm <= 0 && Math.abs(k) > 0.01 && v > 19.5 && v < 30 && over === 0 && k * c.d < 0 && Math.abs(c.d) < 3 && !push) { this.flick = Math.sign(k); }
-      if (this.flick) { this.since += dt; o.nitro = false; o.throttle = 1; o.steer = this.flick * (this.since < 0.46 ? 1 : 0.5); o.brake = this.since >= 0.32 && this.since < 0.44 ? 1 : 0; if (this.since > 0.6 || Math.abs(c.d) > 4) { this.flick = 0; this.since = 0; this.calm = 5; } }
+      // Not out of a bend the other way (a chicane), not while braking for this one, and not where the bend ahead asks more than the tyres hold
+      let tight = 0; for (let m = 6; m < 14 + v * 1.4; m += 4) tight = Math.max(tight, Math.abs(t.k[Math.floor((c.s + m) / t.step) % t.n]));
+      const fits = t.k[c.idx] * k > -1e-5 && v < vmax + 1 && v * v * tight < c.spec.grip * (c.spec.wet ? WET_GRIP : 1);
+      if (!this.flick && this.calm <= 0 && Math.abs(k) > 0.01 && fits && v > 19.5 && v < 30 && over === 0 && k * c.d < 0 && Math.abs(c.d) < 3 && !push) { this.flick = Math.sign(k); }
+      // Caught early when the half-second look ahead nears the kerb: carried on, the slide ends in the barrier (Yildirim, Balat)
+      if (this.flick && Math.abs(drifting) > kerb - 2) { this.flick = 0; this.since = 0; this.calm = 5; }
+      if (this.flick) {
+        this.since += dt; o.nitro = false; o.throttle = 1; o.steer = this.flick * (this.since < 0.46 ? 1 : 0.5); o.brake = this.since >= 0.32 && this.since < 0.44 ? 1 : 0;
+        if (this.since > 0.6 || Math.abs(c.d) > 4) { this.flick = 0; this.since = 0; this.calm = 5; }
+      }
     }
     return o;
   }
