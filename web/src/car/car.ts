@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
 import { livery, noWing, rimFor, wingFor, type Livery } from './look';
-import { CarSkeleton, join, joined, KIND, lookOf, SATIN, type Piece } from './merge';
+import { CarSkeleton, joined, joinSteps, KIND, lookOf, SATIN, type Piece } from './merge';
 import { loadModel, type Model } from './model';
 import { streetPaint } from './paint';
 import { plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
@@ -52,8 +52,8 @@ const tint = (of: THREE.Material, k: number, roof: boolean): THREE.Material => {
 };
 /** Metallic (factory), solid gloss, matte. */
 const FINISH: [metalness: number, roughness: number, clearcoat: number][] = [[0.45, 0.34, 1], [0.05, 0.2, 1], [0.35, 0.6, 0]];
-/** Changing a shape hands the old one's GPU memory back; it is uploaded again if ever picked again. */
-const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { if (m.geometry !== g) { m.geometry.dispose(); m.geometry = g; } };
+/** Every shape a car wears is shared (the model's own, or made once per model and design and kept), so changing one disposes nothing: another car of the same kind may be drawing it. */
+const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { m.geometry = g; };
 
 export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; look?: Look; }
 export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`cars/${id}_${q}.bin`);
@@ -122,8 +122,52 @@ const TAIL_LOOK = { color: new THREE.Color(1, 1, 1), rough: 1, metal: 0, map: 0,
 const unlit = (m: THREE.MeshBasicMaterial): NonNullable<Piece['look']> => ({ color: m.color.clone(), rough: 1, metal: 0, map: 0, kind: KIND.unlit, glow: new THREE.Color(0) });
 /** Joined geometry, made once per model and kept with it, like the model's own parts. */
 const joins = new WeakMap<Model, Map<string, THREE.BufferGeometry>>();
-const joinOnce = (model: Model, key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry => {
-  let m = joins.get(model); if (!m) joins.set(model, m = new Map()); let g = m.get(key); if (!g) m.set(key, g = make()); return g;
+/** Joins started ahead of time (see prepare) and not finished yet. */
+const pending = new WeakMap<Model, Map<string, Generator<void, THREE.BufferGeometry, void>>>();
+/** While prepare() walks a stand-in car through its looks: the joins it would need, collected instead of made. */
+let wanted: Map<string, { model: Model; key: string; steps: () => Generator<void, THREE.BufferGeometry, void> }> | undefined;
+const HOLD = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)); HOLD.computeBoundingBox(); HOLD.computeBoundingSphere();
+function* steps(pieces: () => Piece[], skinned: boolean): Generator<void, THREE.BufferGeometry, void> { const list = pieces(); yield; return yield* joinSteps(list, skinned); } // a new rim design is drawn in its own step
+const finish = (it: Generator<void, THREE.BufferGeometry, void>): THREE.BufferGeometry => { for (;;) { const r = it.next(); if (r.done) return r.value; } };
+const joinOnce = (model: Model, key: string, pieces: () => Piece[], skinned = false): THREE.BufferGeometry => {
+  let m = joins.get(model); if (!m) joins.set(model, m = new Map()); let g = m.get(key); if (g) return g;
+  if (wanted) { if (!wanted.has(key)) wanted.set(key, { model, key, steps: () => steps(pieces, skinned) }); return HOLD; }
+  const half = pending.get(model)?.get(key); m.set(key, g = finish(half ?? steps(pieces, skinned))); pending.get(model)?.delete(key); return g; // needed now: what prepare() began is finished here
+};
+
+// ---------- joining ahead of time, in small steps while the page is idle
+type Job = { model: Model; key: string; it: Generator<void, THREE.BufferGeometry, void>; soon: boolean; done: () => void };
+const jobs: Job[] = []; let pumping = false;
+const idle = (soon: boolean, f: (left: () => number) => void): void => {
+  // Safari and WKWebView have no requestIdleCallback: a timer, a few milliseconds of work at a time
+  if (!soon && typeof requestIdleCallback === 'function') requestIdleCallback(d => { const end = performance.now() + Math.min(d.timeRemaining(), 8); f(() => (d.didTimeout ? 0 : end - performance.now())); }, { timeout: 400 });
+  else { setTimeout(() => { const end = performance.now() + (soon ? 6 : 4); f(() => end - performance.now()); }, soon ? 0 : 20); }
+};
+const pump = (): void => {
+  if (pumping || !jobs.length) return; pumping = true;
+  idle(jobs.some(j => j.soon), left => {
+    pumping = false;
+    do {
+      const k = Math.max(0, jobs.findIndex(j => j.soon)), j = jobs[k], m = joins.get(j.model)!;
+      if (m.has(j.key)) { jobs.splice(k, 1); j.done(); continue; } // already made, by a car that could not wait
+      const r = j.it.next(); if (!r.done) continue;
+      m.set(j.key, r.value); pending.get(j.model)?.delete(j.key); jobs.splice(k, 1); j.done();
+    } while (jobs.length && left() > 1);
+    pump();
+  });
+};
+/** Joins ahead of time what a car of this model will need for these rim designs, with or without its fine parts, a few milliseconds at a time,
+ * so building it or changing its rims later costs no frame. soon: the car is wanted next, so its steps go first and do not wait for idle time. */
+export const prepare = (model: Model, id: CarId, o: { rims?: number[]; lite?: boolean; soon?: boolean } = {}): Promise<void> => {
+  const rims = o.rims?.length ? o.rims : [0], found = (wanted = new Map());
+  try { const c = new Car(model, { id, look: { rim: rims[0] } }); for (const fine of o.lite ? [true, false] : [true]) { c.setFine(fine); for (const rim of rims) c.dress({ rim }); } c.dispose(); } finally { wanted = undefined; }
+  const waits: Promise<void>[] = [];
+  for (const w of found.values()) {
+    let p = pending.get(w.model); if (!p) pending.set(w.model, p = new Map()); if (joins.get(w.model)?.has(w.key)) continue;
+    const old = jobs.find(j => j.model === w.model && j.key === w.key); if (old) { old.soon ||= !!o.soon; waits.push(new Promise(f => { const was = old.done; old.done = () => { was(); f(); }; })); continue; }
+    const it = w.steps(); p.set(w.key, it); waits.push(new Promise(f => jobs.push({ model: w.model, key: w.key, it, soon: !!o.soon, done: f })));
+  }
+  pump(); return Promise.all(waits).then(() => undefined);
 };
 /** Calipers in each car's own colour, shared by every car of that kind. */
 const calipers = new Map<CarId, THREE.MeshPhysicalMaterial>();
@@ -179,8 +223,8 @@ export class Car extends THREE.Group {
     }
     for (const k of Object.keys(JOIN) as (keyof typeof JOIN)[]) {
       const list = JOIN[k].filter(n => group.get(n) === k); if (!list.length) continue;
-      const make = (fine: boolean): THREE.BufferGeometry => joinOnce(g, `${entry.id}:${k}${fine ? '' : ':lite'}`, () => join(list.filter(n => fine || n !== 'line').map(n => ({ g: body.get(n)!,
-        look: n === 'tail' ? TAIL_LOOK : n === 'line' ? unlit(m.line as THREE.MeshBasicMaterial) : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : n === 'lens' ? KIND.lens : KIND.plain) }))));
+      const make = (fine: boolean): THREE.BufferGeometry => joinOnce(g, `${entry.id}:${k}${fine ? '' : ':lite'}`, () => list.filter(n => fine || n !== 'line').map(n => ({ g: body.get(n)!,
+        look: n === 'tail' ? TAIL_LOOK : n === 'line' ? unlit(m.line as THREE.MeshBasicMaterial) : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : n === 'lens' ? KIND.lens : KIND.plain) })));
       const geo = make(true);
       let mat = insideMat(); if (k === 'front') { mat = joined({ side: THREE.FrontSide, key: 'join-front', map: list.includes('plate') ? (plate(entry.id) as THREE.MeshStandardMaterial).map : null, tail: list.includes('tail') ? this.tailMat.color : undefined, coat: list.includes('lens') ? (m.lens as THREE.MeshPhysicalMaterial).clearcoat : undefined }); this.own.push(mat); this.front = mat; }
       const mesh = new THREE.Mesh(geo, mat); mesh.name = k; mesh.castShadow = true; this.body.add(mesh); if (list.includes('line')) this.lined = { mesh, make };
@@ -212,10 +256,11 @@ export class Car extends THREE.Group {
       const tyre = lookOf(m.tyre as THREE.MeshStandardMaterial, KIND.front), rim = lookOf(this.rimMat, KIND.rim), disc = lookOf(m.disc as THREE.MeshStandardMaterial), caliper = lookOf(cal, KIND.caliper);
       this.wheelGeo = (design: number, fine: boolean, front: boolean): THREE.BufferGeometry => joinOnce(g, `${entry.id}:wheels:${design}:${fine}:${front}`, () => {
         const on = (part: (w: Wheel) => THREE.BufferGeometry, look: NonNullable<Piece['look']>, clamp = false): Piece[] => W.flatMap((w, i) => w.front === front ? [{ g: part(w), at: rest[clamp ? i + 4 : i], bone: clamp ? i + 4 : i, look }] : []);
-        return join([...on(w => w.p.tyre, tyre), ...on(w => rimFor(this.carId, design, w.front, w.p), rim), ...(fine ? [...on(w => w.p.disc, disc), ...on(w => w.p.caliper, caliper, true)] : [])], true);
-      });
+        return [...on(w => w.p.tyre, tyre), ...on(w => rimFor(this.carId, design, w.front, w.p), rim), ...(fine ? [...on(w => w.p.disc, disc), ...on(w => w.p.caliper, caliper, true)] : [])];
+      }, true);
       const mat = joined({ side: THREE.DoubleSide, map: (m.disc as THREE.MeshStandardMaterial).map, key: 'join-wheel', rim: this.rimMat.color, cull: true, coat: cal.clearcoat }); this.own.push(mat);
-      for (const front of [true, false]) { const s = new THREE.SkinnedMesh(this.wheelGeo(0, true, front), mat); s.bindMode = THREE.DetachedBindMode; s.bind(this.skeleton, new THREE.Matrix4()); s.castShadow = true; this.fit(s); this.add(s); this.wheelMeshes.push({ mesh: s, front }); }
+      this.rimDesign = o.look?.rim ?? 0; // straight to the look's own rims: no join of the factory ones on the way
+      for (const front of [true, false]) { const s = new THREE.SkinnedMesh(this.wheelGeo(this.rimDesign, true, front), mat); s.bindMode = THREE.DetachedBindMode; s.bind(this.skeleton, new THREE.Matrix4()); s.castShadow = true; this.fit(s); this.add(s); this.wheelMeshes.push({ mesh: s, front }); }
     }
     this.model = g;
     for (const mesh of this.body.children as THREE.Mesh[]) if (mesh.name === 'glass' || mesh.name === 'plate') this.panes.push({ mesh, was: mesh.material as THREE.Material });
@@ -241,7 +286,7 @@ export class Car extends THREE.Group {
     if (this.front?.map) this.front.map = ((text ? ownPlate(text) : plate(this.carId)) as THREE.MeshStandardMaterial).map;
     const design = look.wing ?? 0, parts = design ? wingFor(this.carId, design, this.model.body) : {};
     const gloss = this.body.getObjectByName('gloss') as THREE.Mesh | undefined; if (gloss) swap(gloss, design ? noWing(this.carId, this.model.body, this.model.body.get('gloss')!) : this.model.body.get('gloss')!);
-    for (const w of this.wing.splice(0)) { this.body.remove(w); w.geometry.dispose(); }
+    for (const w of this.wing.splice(0)) this.body.remove(w); // the wing's shapes are kept per car kind and design (wingFor), and shared
     for (const [name, g] of [['paint', parts.paint], ['wing', parts.gloss]] as const) if (g) {
       const mesh = new THREE.Mesh(g, name === 'paint' ? this.paint : materials().gloss); mesh.name = name; mesh.castShadow = true; this.wing.push(mesh); this.body.add(mesh);
     }

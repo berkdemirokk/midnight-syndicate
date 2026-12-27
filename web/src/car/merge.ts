@@ -20,11 +20,15 @@ export const SATIN = `float l = dot(outgoingLight, vec3(.2126, .7152, .0722)), u
 `;
 
 const sameType = (list: THREE.BufferAttribute[]): boolean => list.every(a => a.array.constructor === list[0].array.constructor && a.itemSize === list[0].itemSize && a.normalized === list[0].normalized);
-const n3 = new THREE.Matrix3(), v = new THREE.Vector3();
+const v = new THREE.Vector3(); // scratch within one vertex only: steps of two joins may interleave
 
 /** One geometry out of many; with bones, also the skinning attributes. Plain copies wherever no transform is needed, so the values are the same bits. */
-export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => {
-  const out = new THREE.BufferGeometry(), counts = pieces.map(p => p.g.getAttribute('position').count), total = counts.reduce((a, b) => a + b, 0);
+export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => { const it = joinSteps(pieces, skinned); for (;;) { const r = it.next(); if (r.done) return r.value; } };
+/** CHUNK vertices between pauses: well under a millisecond each on a phone. */
+const CHUNK = 4096;
+/** `join` in small steps: it pauses every CHUNK vertices, so the work can be spread over idle time. The same values as `join`. */
+export function* joinSteps(pieces: Piece[], skinned = false): Generator<void, THREE.BufferGeometry, void> {
+  const n3 = new THREE.Matrix3(), out = new THREE.BufferGeometry(), counts = pieces.map(p => p.g.getAttribute('position').count), total = counts.reduce((a, b) => a + b, 0);
   const pos = new Float32Array(total * 3), uv = new Float32Array(total * 2), normals = pieces.map(p => p.g.getAttribute('normal') as THREE.BufferAttribute), moved = pieces.some(p => p.at);
   const raw = !moved && sameType(normals), N = raw ? new (normals[0].array.constructor as Float32ArrayConstructor)(total * normals[0].itemSize) : new Float32Array(total * 3), ns = raw ? normals[0].itemSize : 3;
   let o = 0, idx = 0;
@@ -32,7 +36,8 @@ export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => 
   const I = total < 65536 ? new Uint16Array(idx) : new Uint32Array(idx); idx = 0;
   const look = pieces.some(p => p.look), col = look ? new Float32Array(total * 3) : undefined, pbr = look ? new Float32Array(total * 4) : undefined, glow = look ? new Float32Array(total * 3) : undefined;
   const skin = skinned ? new Uint8Array(total * 4) : undefined, weight = skinned ? new Uint8Array(total * 4) : undefined;
-  pieces.forEach((p, k) => {
+  for (let k = 0; k < pieces.length; k++) {
+    const p = pieces[k];
     const P = p.g.getAttribute('position'), Nn = normals[k], U = p.g.getAttribute('uv'), n = counts[k]; if (p.at) n3.getNormalMatrix(p.at);
     for (let i = 0; i < n; i++) {
       v.fromBufferAttribute(P, i); if (p.at) v.applyMatrix4(p.at); v.toArray(pos, (o + i) * 3);
@@ -40,18 +45,20 @@ export const join = (pieces: Piece[], skinned = false): THREE.BufferGeometry => 
       if (U) { uv[(o + i) * 2] = U.getX(i); uv[(o + i) * 2 + 1] = U.getY(i); }
       if (p.look) { p.look.color.toArray(col!, (o + i) * 3); pbr!.set([p.look.rough, p.look.metal, p.look.map, p.look.kind], (o + i) * 4); p.look.glow.toArray(glow!, (o + i) * 3); }
       if (skin) { skin[(o + i) * 4] = p.bone ?? 0; weight![(o + i) * 4] = 255; }
+      if (i % CHUNK === CHUNK - 1) yield;
     }
     if (raw) N.set(Nn.array.subarray(0, n * ns), o * ns);
     if (p.g.index) { const src = p.g.index.array; for (let i = 0; i < src.length; i++) I[idx + i] = src[i] + o; idx += src.length; } else { for (let i = 0; i < n; i++) I[idx + i] = o + i; idx += n; }
-    o += n;
-  });
+    o += n; yield;
+  }
+  yield;
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(N, ns, raw ? normals[0].normalized : false));
   out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   if (look) { out.setAttribute('color', new THREE.BufferAttribute(col!, 3)); out.setAttribute('pbr', new THREE.BufferAttribute(pbr!, 4)); out.setAttribute('glow', new THREE.BufferAttribute(glow!, 3)); }
   if (skin) { out.setAttribute('skinIndex', new THREE.BufferAttribute(skin, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(weight!, 4, true)); }
   out.setIndex(new THREE.BufferAttribute(I, 1)); out.computeBoundingBox(); out.computeBoundingSphere(); return out;
-};
+}
 
 /** How a joined part is shaded beyond its colour and finish: plain; satin black plastic; front face only (in a two-faced draw); a tail lamp, unlit, front face only;
  * a rim in the car's own rim colour (`rim`); a lamp lens under clear lacquer, its lamp-light highlights held small as car.ts's soft() does;
