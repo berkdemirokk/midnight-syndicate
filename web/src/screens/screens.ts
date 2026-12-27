@@ -48,6 +48,9 @@ export class Screens {
   private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
     document.documentElement.lang = TR ? 'tr' : 'en';
+    // A news list too long for short landscape fades out at its foot while more waits below, instead of cutting a line through
+    const news = $('#f-news'), more = (): void => { news.classList.toggle('more', news.scrollTop + news.clientHeight < news.scrollHeight - 2); };
+    news.addEventListener('scroll', more, { passive: true }); new ResizeObserver(more).observe(news); new MutationObserver(more).observe(news, { childList: true });
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#lh-text h2': T.howTitle, '#lh-drive': touch ? T.howTouch : T.howKeys, '#lh-drift': T.howDrift, '#lh-steer b': T.howSteer, '#lh-pedal b': T.howPedal, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.pause; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
@@ -328,7 +331,7 @@ export class Screens {
   /** Everyone in order with the car each drove, the winner's time and the others' gaps; computer drivers online are named as such. The others are still finishing behind the result, so it is refreshed until they are all in. */
   private table(race: Race, net?: Session): void {
     clearInterval(this.tableTimer);
-    const cell = (s: Standing): [text: string, guess: boolean] => (s.car as { gone?: boolean }).gone && net ? [T.gone, false] : s.out ? [T.knocked, false] : s.done ? [s.place === 1 || !s.gap ? clock(s.done) : `+${num(s.gap, 2)}`, false] : s.guess ? [`≈ +${num(s.guess, 1)}`, true] : [T.racing, true];
+    const cell = (s: Standing): [text: string, guess: boolean] => (s.car as { gone?: boolean }).gone && net ? [T.gone, false] : s.out ? [T.knocked, false] : s.done ? [s.place === 1 ? clock(s.done) : `+${num(s.gap, 2)}`, false] /* a dead heat reads +0.00 */ : s.guess ? [`≈ +${num(s.guess, 1)}`, true] : [T.racing, true];
     const paint = (): boolean => {
       const rows = standings(race);
       $('#f-table').replaceChildren(...rows.map(s => {
