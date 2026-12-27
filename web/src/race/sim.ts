@@ -304,7 +304,7 @@ export class Rival {
     const way = c.detour; if (way) { const g = ((way.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > -6 && g < 40 + v * 2) { d = way.d; if (g < 20 + v && Math.abs(way.d - mine) > 1.5) hold = Math.min(hold, 22); this.shift += clamp(d - this.line[ai] - this.shift, -0.1, 0.1); } }
     if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
     if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
-    d = clamp(d, -kerb, kerb); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05);
+    d = clamp(d, edge - kerb, kerb - edge); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05); // giving room or going round keeps the same half metre off the kerb
     const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb), this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
@@ -341,7 +341,7 @@ export class Rival {
           if (Math.abs(into) < 0.5) { this.band += dt; if (this.band > 0.18) { into = into < 0 ? -0.5 : 0.5; this.band = 0; } } else this.band = 0;
           o.steer = sd * into; if (pos < aim - 1.5) o.throttle = 0.5; // off the gas a little: a tighter arc
           const open = Math.abs(ahead(t, c, v * 0.4)) < 0.004, lost = s > 0.45 && angle < 0.1, edge = pos > kerb + 0.5 || c.d * sd > kerb - 1;
-          if (s > 0.55 || open || lost || edge) { this.catch = 0.45; }
+          if (s > (c.spec.wet ? 0.38 : 0.55) || open || lost || edge) { this.catch = 0.45; } // in the wet the tail comes round more easily: held as long, it slid for two seconds a lap
         }
       }
     }
