@@ -256,6 +256,13 @@ dialog:not(.full){max-height:calc(100% - 2 * max(10px, var(--st), var(--sb)))}
 #s-result>div>#f-table{flex:0 1 auto;min-height:56px;overflow-y:auto;scrollbar-width:none;margin-top:4px}
 #f-table li{min-height:28px;align-items:center;font-variant-numeric:tabular-nums}#f-table li:nth-child(odd):not(.me){background:#ffffff0a}
 #f-actions{padding-top:4px}
+/* Low landscape: the finishing order is what a race with rivals is about, so all its rows stay in view and the news gives way (it scrolls).
+   After the rules above on purpose, so these win over them. */
+@media(max-height:560px) and (orientation:landscape){
+  #s-result>div>#f-table{flex-shrink:0;margin-top:2px}#f-table li{min-height:24px}
+  #f-title{font-size:32px}#f-stars span{display:inline;margin-left:.6em;vertical-align:.15em}
+  #s-result>div>#f-news{min-height:38px}#f-news:not(:empty){margin-top:2px;padding-top:4px}
+}
 /* Pause: a short sheet over a quiet picture */
 #d-pause{width:min(360px,calc(100vw - 32px - var(--sl) - var(--sr)))}#d-pause h2{font-size:22px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 body:has(#d-pause[open]) :is(#hint,.pad,#bar,#barname,#draft,#say,#tags,#call,#drift){visibility:hidden}
