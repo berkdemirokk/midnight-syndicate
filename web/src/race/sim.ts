@@ -268,7 +268,9 @@ export class Rival {
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
     const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
-    let d = this.line[ai] + this.lane * 0.3, hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
+    // In a field the side a driver likes stays half a metre inside the kerb: the wide-line rival otherwise ran its exits along the barrier (Beyoglu, Balat).
+    // Alone (the scripted runs that set the time and drift targets) the line is left as it was.
+    const edge = all.length > 1 ? 0.5 : 0; let d = clamp(this.line[ai] + this.lane * 0.3, edge - kerb, kerb - edge), hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
     const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004, mine = across(t, c);
     for (const o of all) {
       if (o === c) continue; const g = gap(t, c, o), closing = v - o.speed, od = across(t, o);
