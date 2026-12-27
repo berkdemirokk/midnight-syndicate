@@ -75,7 +75,7 @@ export class Garage {
     if (this.now !== s) { this.hall.table.clear(); this.hall.table.add(s.root); this.now = s; this.hall.proxy = s.proxy; this.hall.real = s.car; this.hall.show(s.shade); if (swap) this.arrive = 1; } this.colour(); void this.hall.lift(id).catch(e => console.warn(e));
   }
   private async first(): Promise<void> {
-    await this.hall.load(); this.hall.light(); this.hall.group.add(this.hall.table, ...this.lamps); await Promise.all([this.select(this.car), this.hall.lift(this.car)]);
+    await this.hall.load(); this.hall.light(); this.hall.group.add(this.hall.table, ...this.lamps); await this.select(this.car); // select() fills the lift behind the car by itself: the first picture does not wait for those two cars
     // Card pictures are taken when a card first scrolls into view, one at a time
     let queue = Promise.resolve(); const seen = new IntersectionObserver(es => { for (const e of es) { if (!e.isIntersecting) continue; seen.unobserve(e.target); const c = e.target as HTMLElement, id = c.dataset.id as CarId | undefined; queue = queue.then(async () => { const u = await (id ? carCard(id, this.hall.env) : coverCard(this.hall.env)); c.querySelector('i')!.style.backgroundImage = `url(${u})`; await new Promise(f => setTimeout(f, 40)); }).catch(x => console.warn(x)); } }, { root: $('#strip'), rootMargin: '0px 80px' }); for (const c of $('#strip').children) seen.observe(c);
   }
