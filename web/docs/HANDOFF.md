@@ -12,6 +12,9 @@
 - Heat: **Battery saver** switch in Settings (30 fps, saving pixel size, heat step 2, no glow); the result screen draws at 30 fps; no glow at the hottest heat step. Already there before: iOS thermal state and Low Power Mode steps (`native.ts` STEPS, `ios/App.swift`), garage at 30 fps when idle, pixel ratio capped at 2 on phones, frame-time governor on "auto".
 - Shop: two looks-only packs, `rainy_night_pack` (6 paints) and `supporter_pack` (3 paints); the shop says Cash and upgrades are never sold.
 - QA tools fixed for the home menu and the counting prize (`qa_flow`, `qa_layout`, `qa_input`).
+- Layout: race-list buttons 44 pt in short landscape; the tuning panel fits above the home bar at 852x393; a new car's name fits a portrait phone; garage buttons 44 pt.
+- Vantaro: a low teardrop door mirror on a short blade instead of the periscope.
+- **Final check on a40b2ac2 (CPU renderer, not an iPhone):** tsc clean; 104/104 tests; build OK; first60 PASS at 852x393 and 390x844 in TR and EN with no console errors; qa_results all ok (852x393 TR, 390x844 EN); qa_flow pay PASS; qa_input runs through; qa_layout clean at both sizes except known false alarms (settings sheet rows that scroll, HUD banner font boxes, checked on a screenshot); phone budget PASS at Balat and Galata rain (6 s). Build candidate: `se/yildirim` at a40b2ac2.
 
 **Owner's App Store Connect steps for 1.3.0** (prefix `com.berkdemirok.midnightsyndicate.`; a product not created there simply does not show in the game):
 - Non-consumable `rainy_night_pack`, "Yağmurlu gece / Rainy night", suggested 4.99 USD tier.
