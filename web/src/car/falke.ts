@@ -158,7 +158,7 @@ export const regions: Region[] = ([
   ...LID.map(([s, w], i): Region => ({ name: `louvre ${i}`, view: 'top', field: polygon(slot(s, w, 0.058), 0.003), where: box(up(0.7), rear(3.8)), material: 'trim', inset: [-0.01, -0.035, 0], wall: 'gloss', detail: 0.014 })),
   { name: 'plate recess', view: 'front', field: polygon(across([[0, 0.605], [0.285, 0.605], [0.262, 0.455], [0, 0.455]]), 0.004), where: rear(4), material: 'paint', inset: [-0.018, 0, 0], wall: 'paint', detail: 0.016 },
   { name: 'rear outlet', view: 'front', field: rearOut, where: rear(3.95), material: 'mesh', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.012, tile: 2 },
-  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.385], [0.24, 0.385], [0.3, 0.35], [0.62, 0.325], [0.74, 0.29], [0.8, 0.225], [1.0, 0.205], [1.0, 0.05], [0, 0.05]]), 0.004), where: rear(3.95), material: 'trim', inset: [-0.035, 0, 0], wall: 'gloss', detail: 0.018 },
+  { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.385], [0.24, 0.385], [0.3, 0.35], [0.62, 0.325], [0.74, 0.29], [0.79, 0.23], [0.81, 0.16], [0.81, 0.05], [0, 0.05]]), 0.004), where: rear(3.95), material: 'trim', inset: [-0.035, 0, 0], wall: 'gloss', detail: 0.018 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
 
 const side = (p: V3): boolean => p[2] > 0.6;
@@ -202,12 +202,19 @@ function extras(k: Kit): void {
   // Flush door handle
   const h = proj.find('side', 2.69, 0.805, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.014, 0.011], 3));
   // One hexagonal exhaust in the middle of the diffuser, fins beside it
-  const frame: V3[] = [], hx = HEX(0.142, 0.062); hx.forEach((p, i) => { const n = hx[(i + 1) % 6]; for (const t of [0.06, 0.5, 0.94]) frame.push([4.492, mix(p[1], n[1], t), mix(p[0], n[0], t)]); });
+  // Its rim leans with the diffuser face, 1 cm proud of it, so its lower edge does not stand out below the tail as a sliver
+  const tip = (y: number): number => Math.min(4.492, proj.find('front', 0, y, p => p[0] > 4).p[0] - 0.035 + 0.01);
+  const frame: V3[] = [], hx = HEX(0.142, 0.062); hx.forEach((p, i) => { const n = hx[(i + 1) % 6]; for (const t of [0.06, 0.5, 0.94]) { const y = mix(p[1], n[1], t); frame.push([tip(y), y, mix(p[0], n[0], t)]); } });
   put('chrome', tube(frame, 0.0085, true), false);
-  const pipe: V3[][] = [4.492, 4.4].map(s => hx.map(([z, y]): V3 => [s, mix(0.275, y, s < 4.45 ? 0.9 : 1), z * (s < 4.45 ? 0.92 : 1)])), g = new THREE.BufferGeometry();
+  const pipe: V3[][] = [0, -0.092].map(d => hx.map(([z, y]): V3 => [tip(y) + d, mix(0.275, y, d < 0 ? 0.9 : 1), z * (d < 0 ? 0.92 : 1)])), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(hx.flatMap((_, i) => { const j = (i + 1) % 6; return [pipe[0][i], pipe[1][i], pipe[0][j], pipe[0][j], pipe[1][i], pipe[1][j]].flatMap(p => k.w(p).toArray()); }), 3)); g.computeVertexNormals(); put('chrome', g, false);
-  put('cabin', plate(HEX(0.135, 0.058), 'front', 4.4, 0.006, 0), false);
-  for (const z of [0.3, 0.46, 0.62]) put('gloss', plate([[4.1, 0.13], [4.3, 0.135], [4.39, 0.17], [4.44, 0.285], [4.3, 0.29], [4.1, 0.2]], 'side', z - 0.004, 0.008, 0.0015));
+  put('cabin', plate(HEX(0.135, 0.058), 'front', Math.min(...hx.map(([, y]) => tip(y))) - 0.07, 0.006, 0), false);
+  // Fins: each stands 1.5 cm proud of the sloping diffuser face and no lower, so nothing hangs under the tail in profile
+  const face = (z: number, y: number): number => proj.find('front', z, y, p => p[0] > 4).p[0] - 0.035;
+  for (const z of [0.3, 0.46, 0.62]) {
+    const edge = [0.3, 0.27, 0.24, 0.215, 0.195].map((y): P2 => [face(z, y) + 0.015, y]), lo = edge[edge.length - 1];
+    put('gloss', plate([[edge[0][0] - 0.14, 0.3], ...edge, [lo[0] - 0.14, lo[1]]], 'side', z - 0.004, 0.008, 0.0015));
+  }
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.533, 4.556 - mid); put('plate', pl, false);
 }
 
