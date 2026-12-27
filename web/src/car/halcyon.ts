@@ -11,7 +11,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
 
 const DIM = FLEET.halcyon.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.388 }, { s: DIM.axleR, r: 0.394 }];
 const END = 4.67;
@@ -94,7 +94,7 @@ const cut: Region[] = ([
   { name: 'rear vent', view: 'front', field: vent, where: rear(4), material: 'mesh', inset: [-0.045, 0, 0], wall: 'gloss', detail: 0.014, tile: 2 },
   { name: 'vent lip', view: 'front', field: grow(vent, 0.01), where: rear(4), material: 'gloss', detail: 0.02 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser', 'rear vent', 'vent lip'], z => 0.705 + 0.02 * smooth(0.55, 0.85, z), 4);
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser', 'rear vent', 'vent lip'], z => 0.705 + 0.02 * smooth(0.55, 0.85, z), 4, 0.032, clearOf(4, ARCH, AY));
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [

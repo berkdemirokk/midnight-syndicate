@@ -85,11 +85,17 @@ export const loft = (d: LoftDef): BodyDef => {
  * A bumper standing proud of the tail below `line(|z|)`: its top edge is a hard crease with a shadow under it. The named regions (plate
  * recess, pipes, diffuser) are cut first and ride on the bumper's face, so their depth is measured from it.
  */
-export const bumperStep = (regions: Region[], names: string[], line: (z: number) => number, from: number, push = 0.032): Region[] => {
-  const face = (p: V3): V3 => [p[0] + push * (1 - 0.7 * smooth(0.78, 0.92, Math.abs(p[2]))), p[1], p[2]];
+export const bumperStep = (regions: Region[], names: string[], line: (z: number) => number, from: number, push = 0.032, clear: (p: V3) => number = () => 1): Region[] => {
+  const face = (p: V3): V3 => [p[0] + push * (1 - 0.7 * smooth(0.78, 0.92, Math.abs(p[2]))) * clear(p), p[1], p[2]];
   const riding = regions.filter(r => names.includes(r.name)).map((r): Region => { const [d, y, z] = r.inset ?? [0, 0, 0]; return { ...r, inset: undefined, warp: p => { const q = face(p); return [q[0] + d, q[1] + y, q[2] + z]; }, wallFrom: face }; });
   return [...regions.filter(r => !names.includes(r.name)), ...riding, { name: 'bumper', view: 'front', field: (a, b) => b - line(Math.abs(a)), where: rear(from), material: 'paint', warp: face, wall: 'paint', detail: 0.032, exact: true }];
 };
+/**
+ * Where a backward step must fade to nothing: on the flank the bumper's step only slides the skin along itself, but at the bumper's front
+ * edge and around the rear arch lip that slide opens a sideways-facing sliver and a crack, which read as a white stroke behind the arch.
+ */
+export const clearOf = (from: number, arches: { s: number; r: number }[], ay: number) => (p: V3): number =>
+  smooth(from, from + 0.05, p[0]) * arches.reduce((k, { s, r }) => k * smooth(r + 0.026, r + 0.08, Math.hypot(p[0] - s, p[1] - ay)), 1);
 export const front = (max: number) => (p: V3): number => p[0] - max;
 export const rear = (min: number) => (p: V3): number => min - p[0];
 export const flank = (min: number) => (p: V3): number => min - p[2];
@@ -193,8 +199,9 @@ const openings = mirrorF(polygon([[0.04, 0.496], [0.545, 0.49], [0.43, 0.326], [
 const mouth = polygon(across([[0, 0.517], [0.578, 0.508], [0.445, 0.307], [0, 0.302]]), 0.008);
 const bar = polygon(across([[0, 0.496], [0.038, 0.496], [0.058, 0.322], [0, 0.322]]));
 const LAMP: P2[] = [[0.335, 0.822], [0.7, 0.826], [0.835, 0.84], [0.845, 0.93], [0.66, 0.944], [0.35, 0.93]];
-function bumper(p: V3): V3 { return [p[0] + 0.034 * (1 - smooth(0.78, 0.92, Math.abs(p[2]))) + 0.01, p[1], p[2]]; }
-const sunk = (d: number) => (p: V3): V3 => { const q = bumper(p); return [q[0] - d, q[1], q[2]]; };
+const clear = clearOf(4.05, ARCH, AY);
+function bumper(p: V3): V3 { return [p[0] + (0.034 * (1 - smooth(0.78, 0.92, Math.abs(p[2]))) + 0.01) * clear(p), p[1], p[2]]; }
+const sunk = (d: number) => (p: V3): V3 => { const q = bumper(p); return [q[0] - d * clear(p), q[1], q[2]]; };
 /** Lip spoiler pulled up out of the boot lid: flush along its front and ends, so no seam can gap. */
 const lipUp = (p: V3): V3 => { const t = smooth(4.27, 4.47, p[0]) * (1 - smooth(0.5, 0.7, Math.abs(p[2]))); return [p[0] + 0.025 * t, p[1] + 0.052 * t * t, p[2]]; };
 const nostril = mirrorF(polygon([[0.63, 0.44], [0.815, 0.48], [0.795, 0.2], [0.57, 0.198]], 0.01)); // corner intakes

@@ -11,7 +11,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
 
 const DIM = FLEET.kante.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.398 }, { s: DIM.axleR, r: 0.4 }];
 const END = 4.89;
@@ -89,7 +89,7 @@ const cut: Region[] = ([
   { name: 'diffuser mesh', view: 'front', field: polygon(across([[0, 0.425], [0.36, 0.425], [0.39, 0.4], [0.39, 0.2], [0, 0.2]]), 0.01), where: rear(4), material: 'mesh', inset: [-0.07, 0, 0], wall: 'gloss', detail: 0.03, tile: 1.4 },
   { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.45], [0.4, 0.455], [0.76, 0.445], [0.84, 0.37], [0.84, 0.05], [0, 0.05]]), 0.004), where: rear(4), material: 'gloss', inset: [-0.04, 0, 0], wall: 'trim', detail: 0.03 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
-export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser mesh', 'diffuser', 'reflector'], z => 0.79 + 0.02 * smooth(0.6, 0.85, z), 4.3);
+export const regions = bumperStep(cut, ['plate recess', 'pipe bores', 'pipe lips', 'diffuser mesh', 'diffuser', 'reflector'], z => 0.79 + 0.02 * smooth(0.6, 0.85, z), 4.3, 0.032, clearOf(4.3, ARCH, AY));
 
 const sideOn = (p: V3): boolean => p[2] > 0.6;
 export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race?: true }[] = [
