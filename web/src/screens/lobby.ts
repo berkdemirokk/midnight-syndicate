@@ -78,6 +78,7 @@ export class Lobby {
   }
   private standing(): string { const rank = myRank(); return `${T.levelShort(1 + Math.floor(starCount(this.ui.save) / 5))}${rank ? ` · #${rank.rank}` : ''}`; }
   private enter(session: Session): void {
+    $('#o-rows').replaceChildren(); // a new room shows its chosen place, not where the last room's row was scrolled
     this.session = session; this.since = performance.now() / 1000; this.from = 0;
     session.onchange = () => this.paint();
     session.onfail = why => { if (why === 'cancel') return this.dialog.close(); session.leave(); this.session = undefined; clearInterval(this.timer); this.none(); };

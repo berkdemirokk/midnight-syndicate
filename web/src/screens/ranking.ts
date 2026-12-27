@@ -25,7 +25,7 @@ const seen = (): Partial<Record<PlaceId, number>> => { try { return JSON.parse(s
 export const myRank = (): { place: PlaceId; rank: number } | undefined => Object.keys(PLACES).map(p => ({ place: p as PlaceId, rank: seen()[p as PlaceId]! })).filter(x => Number.isInteger(x.rank) && x.rank > 0).sort((a, b) => a.rank - b.rank)[0];
 
 export class Ranking {
-  private place: PlaceId = 'coast'; private scope: Scope = 'world'; private rows: Row[] = []; private note = ''; private timer = 0; /** the third choice: what has been earned, kept in the save */ private feats = false;
+  private place: PlaceId = 'coast'; private scope: Scope = 'world'; private rows: Row[] = []; private note = ''; private timer = 0; /** the third choice: what has been earned, kept in the save */ private feats = false; /** the place the row was last scrolled to: a repaint for new rows keeps the thumb's scroll */ private scrolled?: PlaceId;
   /** save and race: without Game Center the screen still shows the times kept on this phone, and a way to set one. */
   constructor(private readonly save: () => Save, private readonly race: (place: PlaceId) => void, private readonly portrait: () => Promise<string>) {
     const d = $<HTMLDialogElement>('#d-rank'); $('#d-rank h2').textContent = T.rankTitle; $('#k-close').onclick = () => d.close();
@@ -55,7 +55,7 @@ export class Ranking {
     seg<Scope | 'feats'>('#k-scope', [['world', T.world], ['friends', T.friends], ['feats', T.feats]], this.feats ? 'feats' : this.scope, v => { this.feats = v === 'feats'; if (v !== 'feats') this.scope = v; });
     $('#d-rank h2').textContent = this.feats ? T.feats : T.rankTitle; $('#k-places').hidden = this.feats; $('#k-list').classList.toggle('feats', this.feats); $('#d-rank').classList.toggle('feats', this.feats);
     if (this.feats) return this.earned();
-    seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, document.documentElement.lang === 'tr' ? PLACES[p].name.tr : PLACES[p].name.en]), this.place, v => { this.place = v; }); $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const was = $('#k-places').scrollLeft; seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, document.documentElement.lang === 'tr' ? PLACES[p].name.tr : PLACES[p].name.en]), this.place, v => { this.place = v; }); if (this.scrolled !== this.place) { this.scrolled = this.place; $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else $('#k-places').scrollLeft = was;
     $('#k-state').textContent = `${sample ? `${T.sample} · ` : ''}${this.note || T.rankRule}`;
     let last = 0;
     this.podium(); this.own();
