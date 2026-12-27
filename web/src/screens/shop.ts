@@ -25,7 +25,7 @@ export class Shop {
     });
     // Opened without a network: ask again when the player comes back to the game
     if (shopReady()) document.addEventListener('visibilitychange', () => { if (!document.hidden && !Object.keys(this.prices).length) iap('load'); });
-    if (shopReady()) iap('load'); else if (test && q.has('shop')) { this.prices = { starter_pack: 'ÖRNEK', premium_car_collection: 'ÖRNEK', legendary_collection: 'ÖRNEK', exclusive_paint_pack: 'ÖRNEK', vip_collection: 'ÖRNEK' }; $('#g-shop').hidden = false; } // for looking at the layout; no real price is made up
+    if (shopReady()) iap('load'); else if (test && q.has('shop')) { this.prices = { starter_pack: 'ÖRNEK', premium_car_collection: 'ÖRNEK', legendary_collection: 'ÖRNEK', exclusive_paint_pack: 'ÖRNEK', vip_collection: 'ÖRNEK', rainy_night_pack: 'ÖRNEK', supporter_pack: 'ÖRNEK' }; $('#g-shop').hidden = false; } // for looking at the layout; no real price is made up
   }
   private open(): void { this.note = ''; this.paint(); show($<HTMLDialogElement>('#d-shop')); }
   private paint(): void {

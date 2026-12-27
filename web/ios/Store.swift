@@ -3,14 +3,15 @@ import UIKit
 import WebKit
 
 /// One-time purchases for the web game (StoreKit 2, no server). JavaScript posts {cmd: load | buy | restore} to the "iap" handler and
-/// gets events through window.__iap. The products are the five that version 1.1.0 sold, so earlier buyers get theirs back at launch.
+/// gets events through window.__iap. The first five products are the ones version 1.1.0 sold, so earlier buyers get theirs back at launch;
+/// rainy_night_pack and supporter_pack (1.3.0) are paints only.
 /// A product App Store Connect does not offer is simply not listed. Nothing is granted without a transaction verified by the system.
 @MainActor
 final class Store: NSObject, WKScriptMessageHandler {
     static let shared = Store()
     weak var web: WKWebView?
     private let prefix = "com.berkdemirok.midnightsyndicate."
-    private let skus = ["starter_pack", "premium_car_collection", "legendary_collection", "exclusive_paint_pack", "vip_collection"]
+    private let skus = ["starter_pack", "premium_car_collection", "legendary_collection", "exclusive_paint_pack", "vip_collection", "rainy_night_pack", "supporter_pack"]
     private var products: [String: Product] = [:]
     private var updates: Task<Void, Never>?
     private var busy = false

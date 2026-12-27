@@ -1,9 +1,10 @@
-/** The shop's rules: five one-time purchases, the same products as version 1.1.0 sold, so what was bought then comes back by itself.
+/** The shop's rules: one-time purchases. The first five are the products version 1.1.0 sold, so what was bought then comes back by itself;
+ *  the two after them (1.3.0) are looks only, as the economy plan has it: real money never buys Cash, power or progress.
  *  Cars in a pack can all be earned by racing too; paints are looks only. The app's side is ios/Store.swift. No DOM: runs in tests. */
 import { FLEET, type CarId } from './car/fleet';
 import { newTune, type Save } from './career';
 
-export type Sku = 'starter_pack' | 'premium_car_collection' | 'legendary_collection' | 'exclusive_paint_pack' | 'vip_collection';
+export type Sku = 'starter_pack' | 'premium_car_collection' | 'legendary_collection' | 'exclusive_paint_pack' | 'vip_collection' | 'rainy_night_pack' | 'supporter_pack';
 export type Paint = [hex: string, tr: string, en: string];
 export interface Pack { sku: Sku; name: { tr: string; en: string }; cars: CarId[]; paints: Paint[]; }
 export const PACKS: Pack[] = [
@@ -12,6 +13,9 @@ export const PACKS: Pack[] = [
   { sku: 'legendary_collection', name: { tr: 'Efsane', en: 'The legend' }, cars: ['vantaro'], paints: [['#ff2400', 'Alev kırmızısı', 'Flame red'], ['#e3d2a6', 'Şampanya', 'Champagne'], ['#6e7276', 'Titanyum', 'Titanium']] },
   { sku: 'exclusive_paint_pack', name: { tr: 'Özel renkler', en: 'Exclusive paints' }, cars: [], paints: [['#f2f0e6', 'Fildişi', 'Ivory'], ['#14b8a6', 'Nane', 'Mint'], ['#d6336c', 'Fuşya', 'Fuchsia'], ['#e8a317', 'Safran', 'Saffron'], ['#5b6cff', 'Elektrik mavisi', 'Electric blue'], ['#2e2a3b', 'Gece moru', 'Midnight plum'], ['#9fe870', 'Fıstık yeşili', 'Pistachio'], ['#b87333', 'Bakır', 'Copper']] },
   { sku: 'vip_collection', name: { tr: 'VIP renkler', en: 'VIP paints' }, cars: [], paints: [['#d4af37', 'Altın', 'Gold'], ['#c0c7d1', 'Platin', 'Platinum'], ['#7a0019', 'Yakut', 'Ruby'], ['#0b3d2e', 'Zümrüt', 'Emerald']] },
+  // 1.3.0, looks only: a themed set from the rain at night, and a thank-you for players who want to back the game
+  { sku: 'rainy_night_pack', name: { tr: 'Yağmurlu gece', en: 'Rainy night' }, cars: [], paints: [['#16324a', 'Islak asfalt mavisi', 'Wet asphalt blue'], ['#7fd4ff', 'Neon buz', 'Neon ice'], ['#ff5fa2', 'Tabela pembesi', 'Sign pink'], ['#2b2f36', 'Yağmur grisi', 'Rain grey'], ['#ffb347', 'Sokak lambası', 'Street lamp'], ['#0e5e5a', 'Gece yeşili', 'Night green']] },
+  { sku: 'supporter_pack', name: { tr: 'Destekçi paketi', en: 'Supporter pack' }, cars: [], paints: [['#8e6bff', 'Destekçi moru', 'Supporter violet'], ['#f5e6c8', 'Krem altın', 'Cream gold'], ['#101018', 'Gece siyahı', 'Night black']] },
 ];
 export const isSku = (x: unknown): x is Sku => PACKS.some(p => p.sku === x);
 /** Puts what was paid for into the garage. Safe to repeat at every start; never takes anything away. True when something was new. */
