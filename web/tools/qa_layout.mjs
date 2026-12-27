@@ -29,6 +29,7 @@ for (const size of sizes) {
   // banners are full-width strips: measure their text only
   await look('hud', '#pos, #lap, #time, #lapinfo p, #map, #gauge, #bar, #barname, #left, #right, #brake, #nitro, #pause, #mute, #warn, #calltitle, #callsub, #dname, #dscore, #dgain');
   await press('#pause'); await look('pause', '#d-pause>*'); await press('#p-quit'); await wait(p, () => document.body.dataset.mode === 'garage'); await p.addStyleTag({ content: css });
+  if (await p.isVisible('#m-garage')) { await press('#m-garage'); await p.waitForTimeout(400); } // quitting lands on the home menu now; tuning lives in the garage
   await press('#g-tune'); await look('tune', G + ', #parts .card'); await press('#g-back');
   await press('#g-gear'); await look('settings', '#d-settings button, #d-settings summary'); await press('#set-reset'); await look('ask', '#d-ask button'); await press('#ask-no'); await press('#set-close').catch(() => {});
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('se.save') ?? '{"v":1,"car":"funke","cars":{"funke":{}}}'); s.money = 500000; localStorage.setItem('se.save', JSON.stringify(s)); }); await p.reload(); await p.addStyleTag({ content: css }); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
