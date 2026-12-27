@@ -203,6 +203,8 @@ dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:transform .5s var(--spring),
   #s-races{width:min(540px,66vw);padding-top:max(8px,var(--st));gap:6px}#s-races h2{font-size:21px}[data-screen=races] #g-wallet{display:none}#r-power{display:flex;gap:8px;align-items:baseline}#r-power b{font-size:19px}
   #r-chapters button{font-size:14px;padding:2px}.ev{min-height:48px;padding:2px 8px}.ev>b{font-size:16px}.ev>span{font-size:14px}.ev>em{font-size:16px}.ev>em small{font-size:14px}.ev>i{font-size:19px}
   #s-result>div{gap:3px}#f-stars{font-size:22px}#f-money{font-size:34px}#f-news{font-size:14px}#f-stars span{font-size:14px}#f-table{font-size:14px}#f-table li{padding:0 10px}
+  /* the finishing order takes a row of room: the three ways on share one line, so nothing is scrolled under */
+  #f-actions{display:flex;gap:6px}#f-actions>*{flex:1 1 0;min-width:0}#f-actions .main{flex-grow:1.6}
   #m-feature{bottom:max(8px,var(--sb));top:max(74px,23%)}#m-dock{bottom:max(8px,var(--sb))}[data-screen=menu] #g-logo{font-size:clamp(34px,5vw,44px)}#m-live>button{min-height:80px;padding:7px 11px}
   dialog{padding:8px 16px;max-height:calc(100% - 8px)}dialog h2{font-size:20px;margin-bottom:2px}#set-rows>div{min-height:49px;font-size:16px}#set-rows .seg{padding:2px}#d-settings>#set-reset,#d-settings>#set-close{min-height:44px;padding-top:6px;padding-bottom:6px}#set-reset{margin:2px 0 4px}
   #d-quick h2{display:none}#q-rows{gap:4px}#d-quick>.main,#d-quick>.line{width:49%;margin:6px 0 0}#d-quick>.main{float:right}
