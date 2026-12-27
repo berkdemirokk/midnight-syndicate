@@ -73,8 +73,8 @@ export const read = (): Input => {
 };
 
 // ---------- settings rows. The dialog is rebuilt by screens.ts on every choice, so ours are added after it each time.
-const S = TR ? { steer: 'Direksiyon hassasiyeti', low: 'Az', normal: 'Orta', high: 'Çok', tilt: 'Eğerek sürüş', on: 'Açık', off: 'Kapalı', noTilt: 'Bu cihazda eğme verisi alınamıyor', hints: 'Yol üstü ipuçları', how: 'Nasıl oynanır', again: 'İpuçlarını yeniden göster', ready: 'Sonraki yarışta' }
-  : { steer: 'Steering sensitivity', low: 'Low', normal: 'Medium', high: 'High', tilt: 'Tilt to steer', on: 'On', off: 'Off', noTilt: 'No motion data on this device', hints: 'Tips on the road', how: 'How to play', again: 'Show the tips again', ready: 'Next race' };
+const S = TR ? { steer: 'Direksiyon hassasiyeti', low: 'Az', normal: 'Orta', high: 'Çok', tilt: 'Eğerek sürüş', on: 'Açık', off: 'Kapalı', noTilt: 'Bu cihazda eğme verisi alınamıyor', hints: 'Yarışta ipuçları', how: 'Nasıl oynanır', again: 'İpuçlarını yeniden göster', ready: 'Sonraki yarışta' }
+  : { steer: 'Steering sensitivity', low: 'Low', normal: 'Medium', high: 'High', tilt: 'Tilt to steer', on: 'On', off: 'Off', noTilt: 'No motion data on this device', hints: 'In-race tips', how: 'How to play', again: 'Show the tips again', ready: 'Next race' };
 let note = '', asked = false;
 const rows = document.getElementById('set-rows');
 if (rows) {
