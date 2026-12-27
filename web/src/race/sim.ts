@@ -256,7 +256,7 @@ export const STYLES: readonly Style[] = ['aggressive', 'clean', 'drifter'];
 export class Rival {
   // refilled every step, so three drivers at 120 Hz leave no garbage
   private readonly out: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; private readonly aim = { x: 0, z: 0, h: 0 };
-  private line?: Float32Array; private pace?: Float32Array; private shift = 0; private pass = 0; private passUntil = 0; private slipUntil = 0; private slipKind = 0; private nextSlip = 0; private rnd: number; private flick = 0; private since = 0; private calm = 0; private clock = 0;
+  private line?: Float32Array; private pace?: Float32Array; private shift = 0; private pass = 0; private passUntil = 0; private slipUntil = 0; private slipKind = 0; private nextSlip = 0; private rnd: number; private flick = 0; private since = 0; private band = 0; private catch = 0; private skip = false; private settle = 0; private side = 0; private calm = 0; private clock = 0;
   /** skill about 0.85 to 1.05. lane: which side of the line this driver likes. seed 0: never makes mistakes. */
   constructor(readonly car: CarSim, readonly skill: number, private readonly lane: number, private readonly seed = 0, readonly style: Style = 'clean') { this.rnd = seed | 0; this.nextSlip = seed ? 6 + this.random() * 20 : 1e9; }
   private random(): number { this.rnd = (this.rnd + 0x6d2b79f5) | 0; let t = Math.imul(this.rnd ^ (this.rnd >>> 15), 1 | this.rnd); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -315,18 +315,32 @@ export class Rival {
     // Never full lock: that with the brake is the player's drift button.
     const max = Math.max(0.05, turnLimit(v, c.spec)), free = v * t.k[(c.idx + Math.round(v * 0.1)) % t.n] * ASSIST, raw = (turn - free) / max; // the car already takes a share of the bend
     const o = this.out; o.steer = clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93); o.throttle = v < vmax ? 1 : 0.2; o.brake = v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0; o.nitro = straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40;
-    // The drifter turns in hard and dabs the brake at a real bend: a short slide, seen from behind
+    // The drifter sets up wide, flicks in and dabs the brake at a bend with room on the way out, then holds the slide on its line: tail out, seen from behind
     if (this.style === 'drifter') {
-      this.calm -= dt; const k = t.k[(c.idx + Math.round((6 + v * 0.6) / t.step)) % t.n];
-      // Not out of a bend the other way (a chicane), not while braking for this one, and not where the bend ahead asks more than the tyres hold
-      let tight = 0; for (let m = 6; m < 14 + v * 1.4; m += 4) tight = Math.max(tight, Math.abs(t.k[Math.floor((c.s + m) / t.step) % t.n]));
-      const fits = t.k[c.idx] * k > -1e-5 && v < vmax + 1 && v * v * tight < c.spec.grip * (c.spec.wet ? WET_GRIP : 1);
-      if (!this.flick && this.calm <= 0 && Math.abs(k) > 0.01 && fits && v > 19.5 && v < 30 && over === 0 && k * c.d < 0 && Math.abs(c.d) < 3 && !push) { this.flick = Math.sign(k); }
-      // Caught early when the half-second look ahead nears the kerb: carried on, the slide ends in the barrier (Yildirim, Balat)
-      if (this.flick && Math.abs(drifting) > kerb - 2) { this.flick = 0; this.since = 0; this.calm = 5; }
+      this.calm -= dt; const ahead = (m: number): number => t.k[Math.floor((c.s + m) / t.step) % t.n];
+      if (!this.flick && this.calm <= 0 && v > 17 && v < 33 && over === 0 && !push && Math.abs(c.d) < 3.5 && Math.abs(drifting) < kerb - 2 && v < vmax + 1) {
+        // One way all through the slide and a little after (no chicane), and not already on the inside
+        const k = ahead(8 + v * 0.5), sk = Math.sign(k); let fits = Math.abs(k) > 0.007 && c.d * sk < 1 && ahead(3) * sk > 0.0045; // already in the bend: a flick on the straight before it slides straight across the road
+        for (let m = 4; fits && m < 10 + v * 1.6; m += 4) if (ahead(m) * sk < (m > 8 && m < 8 + v * 0.8 ? 0.004 : -0.002)) fits = false; // and long enough to hold a slide in
+        if (fits && this.skip) { this.skip = false; this.calm = 4; } // every other bend that suits it, not each one
+        else if (fits) { this.flick = sk; this.since = this.band = this.catch = 0; this.skip = true; }
+      }
+      // Out of the slide the car still carries some of it towards the inside: the apex is taken a metre and a half off the kerb, not on it
+      if (this.settle > 0 && !this.flick) { this.settle -= dt; const lean = drifting * this.side - (kerb - 1.5); if (lean > 0) { o.steer = clamp(o.steer - this.side * lean * 0.45, -0.93, 0.93); o.nitro = false; } }
       if (this.flick) {
-        this.since += dt; o.nitro = false; o.throttle = 1; o.steer = this.flick * (this.since < 0.46 ? 1 : 0.5); o.brake = this.since >= 0.32 && this.since < 0.44 ? 1 : 0;
-        if (this.since > 0.6 || Math.abs(c.d) > 4) { this.flick = 0; this.since = 0; this.calm = 5; }
+        this.since += dt; const sd = this.flick, s = this.since, pos = drifting * sd, angle = wrap(Math.atan2(-c.vx, -c.vz) - c.h) * sd;
+        o.nitro = false; o.throttle = 1; o.brake = 0;
+        if (s < 0.24) { o.steer = sd; o.brake = s >= 0.12 ? 1 : 0; } // full lock, then a stab of the brake: the tail goes
+        else if (this.catch > 0) { // caught with opposite lock as long as the tail is out, not let go of
+          this.catch -= dt; o.steer = -sd * clamp(angle * 2.2, 0.55, 1); if (angle < 0.1 || this.catch <= 0) { this.flick = 0; this.since = 0; this.calm = 12; this.settle = 2; this.side = sd; }
+        } else {
+          // Held on its line: more wheel into the slide tightens it, a touch of opposite lock opens it. Never long in between, or the car gathers it up by itself.
+          const aim = clamp((this.line[ai] + this.shift) * sd, 1.5 - kerb, kerb - 2.5); let into = clamp(0.15 + 0.45 * (aim - pos), -0.5, 1);
+          if (Math.abs(into) < 0.5) { this.band += dt; if (this.band > 0.18) { into = into < 0 ? -0.5 : 0.5; this.band = 0; } } else this.band = 0;
+          o.steer = sd * into; if (pos < aim - 1.5) o.throttle = 0.5; // off the gas a little: a tighter arc
+          const open = Math.abs(ahead(v * 0.4)) < 0.004, lost = s > 0.45 && angle < 0.1, edge = pos > kerb + 0.5 || c.d * sd > kerb - 1;
+          if (s > 0.55 || open || lost || edge) { this.catch = 0.45; }
+        }
       }
     }
     return o;
