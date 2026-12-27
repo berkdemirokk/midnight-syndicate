@@ -7,7 +7,7 @@ import { standings } from '../src/race/standings';
 
 const skill = Number(process.argv[2] ?? 0.93), seeds = Number(process.argv[3] ?? 4), DT = 1 / 60;
 const med = (a: number[]): number => [...a].sort((x, y) => x - y)[a.length >> 1];
-let worst = { wall: 0, stuck: 0, id: '' };
+let worst = { wall: 0, stuck: 0, id: '' }; const sum = { races: 0, slide: 0, drifter: 0, worstDrifter: 0, all: 0 };
 for (const e of EVENTS) {
   if (!FIELD[e.mode] || e.car) continue;
   const byStyle: Record<string, number> = {}, slides: number[] = []; const margins: number[] = [], walls: number[] = [], stuck: number[] = [], places: number[] = [], spread: number[] = [];
@@ -29,8 +29,11 @@ for (const e of EVENTS) {
     const done = r.cars.filter(c => c.done).map(c => c.done).sort((a, b) => a - b);
     margins.push(margin); places.push(r.result); walls.push(Math.max(...touches) / r.laps); r.rivals.forEach((q, i) => { byStyle[q.style] = Math.max(byStyle[q.style] ?? 0, touches[i] / r.laps); }); stuck.push(Math.max(...still)); if (done.length > 1) spread.push(done[done.length - 1] - done[0]); slides.push(slide / r.laps);
   }
+  if (byStyle.drifter !== undefined) { sum.races++; sum.slide += slides.reduce((a, b) => a + b, 0) / slides.length; sum.drifter += byStyle.drifter; sum.worstDrifter = Math.max(sum.worstDrifter, byStyle.drifter); }
+  sum.all += walls.reduce((a, b) => a + b, 0) / walls.length;
   const w = Math.max(...walls), st = Math.max(...stuck); if (w > worst.wall) worst = { ...worst, wall: w, id: e.id }; worst.stuck = Math.max(worst.stuck, st);
   console.log(e.id.padEnd(6), e.mode.padEnd(8), e.place.padEnd(9), e.rain ? 'wet' : 'dry', 'places', places.join(''), 'margin s', e.mode === 'knockout' ? '-' : med(margins).toFixed(1).padStart(5),
     'field spread s', spread.length ? med(spread).toFixed(1).padStart(5) : '    -', 'worst rival wall touches/lap', w.toFixed(1), 'longest stop s', st.toFixed(1), 'drifter slide s/lap', med(slides).toFixed(1), Object.entries(byStyle).map(([k, v]) => k[0] + v.toFixed(1)).join(' '));
 }
 console.log('most wall touches/lap by one rival', worst.wall.toFixed(1), 'at', worst.id, '· longest stop s', worst.stuck.toFixed(1));
+console.log('drifter races', sum.races, '· mean slide s/lap', (sum.slide / sum.races).toFixed(2), '· drifter wall touches/lap summed', sum.drifter.toFixed(1), 'worst', sum.worstDrifter.toFixed(1), '· worst-rival touches/lap summed over races', sum.all.toFixed(1));
