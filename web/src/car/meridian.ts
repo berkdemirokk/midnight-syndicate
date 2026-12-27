@@ -13,7 +13,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
 
 const DIM = FLEET.meridian.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.392 }, { s: DIM.axleR, r: 0.4 }];
 const END = 4.71;
@@ -111,7 +111,7 @@ const cut: Region[] = ([
   { name: 'pipe lips', view: 'front', field: grow(pipeAt, 0.012), where: rear(4), material: 'chrome', inset: [0.01, 0, 0], wall: 'chrome', detail: 0.01 },
   { name: 'diffuser', view: 'front', field: polygon(across([[0, 0.39], [0.4, 0.392], [0.6, 0.392], [0.66, 0.38], [0.69, 0.32], [0.69, 0.05], [0, 0.05]]), 0.012), where: rear(3.9), material: 'gloss', inset: [-0.05, 0, 0], wall: 'trim', detail: 0.014 },
 ] as Region[]).map(r => ({ ...r, exact: true }));
-const stepped = bumperStep(cut, ['pipe bores', 'pipe lips', 'diffuser'], z => 0.5 + 0.13 * smooth(0.42, 0.86, z), 4, 0.03);
+const stepped = bumperStep(cut, ['pipe bores', 'pipe lips', 'diffuser'], z => 0.5 + 0.13 * smooth(0.42, 0.86, z), 4, 0.03, clearOf(4, ARCH, AY));
 const band = stepped.find(r => r.name === 'tail band')!;
 export const regions: Region[] = [...stepped.filter(r => r !== band), { ...band, inset: undefined, warp: p => { const q = lid(p); return [q[0] - 0.016, q[1], q[2]]; }, wallFrom: lid },
   { name: 'tail lid', view: 'front', field: (a, b) => lidLine(Math.abs(a)) - b, where: box(rear(4.3), p => p[1] - 0.94, p => Math.abs(p[2]) - 0.91), material: 'paint', warp: lid, wall: 'paint', detail: 0.026, exact: true }];
