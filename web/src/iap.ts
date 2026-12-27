@@ -1,5 +1,5 @@
 /** The shop's rules: one-time purchases. The first five are the products version 1.1.0 sold, so what was bought then comes back by itself;
- *  the two after them (1.3.0) are looks only, as the economy plan has it: real money never buys Cash, power or progress.
+ *  the two after them (1.3.0) are looks only, as the economy plan has it: real money never buys Cash or upgrades (a pack's car comes untuned, and can be bought with race money too).
  *  Cars in a pack can all be earned by racing too; paints are looks only. The app's side is ios/Store.swift. No DOM: runs in tests. */
 import { FLEET, type CarId } from './car/fleet';
 import { newTune, type Save } from './career';
