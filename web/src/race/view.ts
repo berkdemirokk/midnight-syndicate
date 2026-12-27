@@ -21,7 +21,7 @@ import { hr, sunAt } from './world/hour';
 
 export interface Entrant { id: CarId; paint: string; look?: Look; } // same order as Race.cars, the player last
 type Spring = { x: number; v: number };
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[]; glow?: Glow };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[]; glow?: Glow; cost: number; reach: number; gap: number };
 const spring = (): Spring => ({ x: 0, v: 0 });
 /** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
 const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
@@ -30,6 +30,10 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const mix_ = (a: number, b: number, t: number): number => a + (b - a) * t;
 const smooth = (t: number): number => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const ease = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
+/** Triangles a model draws: what is shown of it, and with a frustum only the meshes the renderer would not cull. The model's own visibility is not asked. */
+const drawn = (o: THREE.Object3D, f?: THREE.Frustum): number => { let n = 0; for (const c of o.children) { if (!c.visible) continue; const m = c as THREE.Mesh; if (m.isMesh && (!f || !m.frustumCulled || f.intersectsObject(m))) n += (m.geometry.index?.count ?? m.geometry.getAttribute('position').count) / 3; n += drawn(c, f); } return n; };
+/** Triangles a whole frame may hold, mirror and post passes included, and the shares of it under which a rival may take its race model or keep it. */
+const BUDGET = tier === 'phone' ? 450e3 : 900e3, TAKE = 0.95, KEEP = 0.975;
 /** Camera stays this far inside the lamp posts and barriers, metres from the centre line. */
 const LIMIT = 7.8;
 /** Shares of a wide screen the player's car keeps between, from behind: [least, most]. The far camera is the player's own choice, so it has its own. */
@@ -51,6 +55,8 @@ export class RaceView {
   private chased = false; private ids: CarId[] = []; private gridAt = 0; private introFor = 0; private skip = 0; private lean = 0; private push = 0;
   /** A tap during the run along the grid cuts to the driver's seat; the countdown is the simulation's and goes on. */
   private readonly tap = (): void => { if (this.introFor) this.skip ||= 1e-3; }; private orbit = 0; private shade = 1;
+  /** Triangles of the last frames besides the rivals' race models, the most of the last four as the mirror is drawn only every two or three; what those race models added; frames to wait after a jump before counting. */
+  private rest = NaN; private readonly seen: number[] = []; private spent = 0; private blind = 2; private readonly frustum = new THREE.Frustum(); private readonly pv = new THREE.Matrix4(); private readonly ball = new THREE.Sphere(); private readonly order: View[] = [];
   constructor(race: Race, readonly time: Time, readonly rain = false) {
     addEventListener('pointerdown', this.tap); addEventListener('keydown', this.tap);
     this.world = new World(race.track, time, rain); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
@@ -66,7 +72,7 @@ export class RaceView {
     this.mirror.target.dispose(); this.env.dispose();
   }
   /** Frees what belongs to one race: mirror stand-ins, shadows and the cars' own materials and wheel bones. */
-  private leave(): void { this.mirror.clear(); for (const e of this.extras) e.dispose(); this.extras = []; for (const { under, glow, near, far } of this.views) { for (const m of glow ? [under, glow.mesh] : [under]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } near.dispose(); far.dispose(); } this.views = []; }
+  private leave(): void { this.blind = 2; this.seen.length = 0; this.mirror.clear(); for (const e of this.extras) e.dispose(); this.extras = []; for (const { under, glow, near, far } of this.views) { for (const m of glow ? [under, glow.mesh] : [under]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } near.dispose(); far.dispose(); } this.views = []; }
   /** Takes over the shared scene for a new race. */
   async enter(race: Race, who: Entrant[]): Promise<void> {
     await this.world.ready; // the city is whole before the first picture, not a hitch three frames in
@@ -87,7 +93,7 @@ export class RaceView {
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
       far.setFine(false); if (i < who.length - 1) near.setFine(false); // brake discs and calipers are eight draws a car that hardly show on a rival or in the mirror
-      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow };
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow, cost: drawn(near) - drawn(far), reach: Math.hypot(d.length, 2.1, 1.4) / 2 + 0.4, gap: 0 };
     });
     this.list = this.views.map(w => w.fx);
     this.mount(this.views[this.views.length - 1], FLEET[who[who.length - 1].id].dim);
@@ -112,7 +118,7 @@ export class RaceView {
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void {
     const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
-    this.gridAt = race.clock; this.skip = 0; this.chased = !!race.police; this.introFor = race.clock < -2.5 && !this.calm ? Math.min(3.2, -race.clock - 0.4) : 0; // over before the lights go out
+    this.blind = 2; this.seen.length = 0; this.gridAt = race.clock; this.skip = 0; this.chased = !!race.police; this.introFor = race.clock < -2.5 && !this.calm ? Math.min(3.2, -race.clock - 0.4) : 0; // over before the lights go out
     for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
     this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt));
   }
@@ -124,12 +130,8 @@ export class RaceView {
     this.drive(R, dt);
     this.fx.update(dt, this.list, cam, this.world.lamps, this.views[this.views.length - 1].fx, this.calm);
     this.finish(me); this.fx.hood = settings.camera === 'bonnet' && R.phase !== 'finish';
-    // Cars behind the lens are not drawn; rivals past 11 m use the light model
-    cam.getWorldDirection(this.fwd);
-    for (const w of this.views) {
-      const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z, close = s === me || dx * dx + dz * dz < 11 * 11;
-      w.root.visible = s === me || (dx * this.fwd.x + dz * this.fwd.z > -5 && !(this.moment && dx * dx + dz * dz < 4 * 4)) /* no rival across the lens in the finish shot */; w.near.visible = close; w.far.visible = !close; w.fx.shown = w.root.visible;
-    }
+    // Cars behind the lens are not drawn; rivals near it use the race model while the frame stays inside its triangles
+    cam.getWorldDirection(this.fwd); this.models(me);
     const b = this.views[this.views.length - 1].fx; this.burner.intensity = (b.boost * 2.4 + b.pop * 5) * (0.3 + 0.7 * hr.lamp);
     if (hr.sun) this.sunlight(me, dt); this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
     // The two nearest lamps light the player's paint as they pass
@@ -269,6 +271,27 @@ export class RaceView {
     this.lean += ((calm || u < 1 || this.moment || me.done ? 0 : clamp(me.latG * 0.014, -0.024, 0.024)) - this.lean) * ease(3, dt); cam.rotateZ(this.lean);
     this.fov = this.fov ? this.fov + (fov - this.fov) * ease(u < 1 || this.skip ? 30 : 5, dt) : fov; if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld();
+  }
+  /** Which model each car draws. Rivals within 11 m (13 m to keep it) take the race model, the nearest first, while the frame stays under its budget: the one that waits is the farther one. */
+  private models(me: CarSim): void {
+    // Last frame's count, less what the rivals' race models added. The first frames after a jump draw rivals light: before them the count is another picture's, or the loading's
+    if (this.blind) this.blind--; else { this.seen.push(r.info.render.triangles - this.spent); if (this.seen.length > 4) this.seen.shift(); }
+    this.rest = this.seen.length ? Math.max(...this.seen) : NaN;
+    const f = this.frustum.setFromProjectionMatrix(this.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)), order = this.order; order.length = 0;
+    for (const w of this.views) {
+      const s = w.sim, dx = s.x - cam.position.x, dz = s.z - cam.position.z; w.gap = dx * dx + dz * dz;
+      w.root.visible = s === me || (dx * this.fwd.x + dz * this.fwd.z > -5 && !(this.moment && w.gap < 4 * 4)) /* no rival across the lens in the finish shot */; w.fx.shown = w.root.visible;
+      if (s !== me && w.root.visible && w.gap < (w.near.visible ? 13 * 13 : 11 * 11)) order.push(w); else { w.near.visible = s === me; w.far.visible = s !== me; }
+    }
+    // A rival only counts once any of it can be on screen, and then whole, so it never changes model in the middle of the picture as it comes into view
+    order.sort((a, b) => a.gap - b.gap); let used = this.rest;
+    for (const w of order) {
+      const cost = f.intersectsSphere(this.ball.set(this.ball.center.set(w.sim.x, 0.6, w.sim.z), w.reach)) ? w.cost : 0, ok = used + cost <= BUDGET * (w.near.visible ? KEEP : TAKE);
+      if (ok) used += cost; w.near.visible = ok; w.far.visible = !ok;
+    }
+    // What they add this frame, mesh by mesh as the renderer will cull them, to take off next frame's count
+    this.spent = 0; for (const w of order) if (w.near.visible) { w.root.updateMatrixWorld(true); this.spent += drawn(w.near, f) - drawn(w.far, f); }
+    if (test) Object.assign(window, { __lod: { rest: Math.round(this.rest), spent: Math.round(this.spent), race: order.filter(w => w.near.visible).length, near: order.length } });
   }
   drawMirror(): void {
     for (const w of this.views) { w.close = w.near.visible; if (w.glow) w.glow.mesh.visible = false; w.far.visible = true; w.near.visible = false; w.far.setWheels(w.sim.roll, 0); w.far.setBrake(w.sim.braking, 0.3); }
