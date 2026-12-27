@@ -253,6 +253,8 @@ const taken = (t: Track, c: CarSim, all: CarSim[], lane: number, past: CarSim): 
 /** How a driver races: the aggressive one leans on you, the clean one leaves room, the drifter hangs the tail out in bends. */
 export type Style = 'aggressive' | 'clean' | 'drifter';
 export const STYLES: readonly Style[] = ['aggressive', 'clean', 'drifter'];
+/** Curvature m metres ahead of a car: a plain function, so the drifter allocates nothing at 120 Hz. */
+const ahead = (t: Track, c: CarSim, m: number): number => t.k[Math.floor((c.s + m) / t.step) % t.n];
 export class Rival {
   // refilled every step, so three drivers at 120 Hz leave no garbage
   private readonly out: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; private readonly aim = { x: 0, z: 0, h: 0 };
@@ -317,11 +319,11 @@ export class Rival {
     const o = this.out; o.steer = clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93); o.throttle = v < vmax ? 1 : 0.2; o.brake = v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0; o.nitro = straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40;
     // The drifter sets up wide, flicks in and dabs the brake at a bend with room on the way out, then holds the slide on its line: tail out, seen from behind
     if (this.style === 'drifter') {
-      this.calm -= dt; const ahead = (m: number): number => t.k[Math.floor((c.s + m) / t.step) % t.n];
+      this.calm -= dt;
       if (!this.flick && this.calm <= 0 && v > 17 && v < 33 && over === 0 && !push && Math.abs(c.d) < 3.5 && Math.abs(drifting) < kerb - 2 && v < vmax + 1) {
         // One way all through the slide and a little after (no chicane), and not already on the inside
-        const k = ahead(8 + v * 0.5), sk = Math.sign(k); let fits = Math.abs(k) > 0.007 && c.d * sk < 1 && ahead(3) * sk > 0.0045; // already in the bend: a flick on the straight before it slides straight across the road
-        for (let m = 4; fits && m < 10 + v * 1.6; m += 4) if (ahead(m) * sk < (m > 8 && m < 8 + v * 0.8 ? 0.004 : -0.002)) fits = false; // and long enough to hold a slide in
+        const k = ahead(t, c, 8 + v * 0.5), sk = Math.sign(k); let fits = Math.abs(k) > 0.007 && c.d * sk < 1 && ahead(t, c, 3) * sk > 0.0045; // already in the bend: a flick on the straight before it slides straight across the road
+        for (let m = 4; fits && m < 10 + v * 1.6; m += 4) if (ahead(t, c, m) * sk < (m > 8 && m < 8 + v * 0.8 ? 0.004 : -0.002)) fits = false; // and long enough to hold a slide in
         if (fits && this.skip) { this.skip = false; this.calm = 4; } // every other bend that suits it, not each one
         else if (fits) { this.flick = sk; this.since = this.band = this.catch = 0; this.skip = true; }
       }
@@ -338,7 +340,7 @@ export class Rival {
           const aim = clamp((this.line[ai] + this.shift) * sd, 1.5 - kerb, kerb - 2.5); let into = clamp(0.15 + 0.45 * (aim - pos), -0.5, 1);
           if (Math.abs(into) < 0.5) { this.band += dt; if (this.band > 0.18) { into = into < 0 ? -0.5 : 0.5; this.band = 0; } } else this.band = 0;
           o.steer = sd * into; if (pos < aim - 1.5) o.throttle = 0.5; // off the gas a little: a tighter arc
-          const open = Math.abs(ahead(v * 0.4)) < 0.004, lost = s > 0.45 && angle < 0.1, edge = pos > kerb + 0.5 || c.d * sd > kerb - 1;
+          const open = Math.abs(ahead(t, c, v * 0.4)) < 0.004, lost = s > 0.45 && angle < 0.1, edge = pos > kerb + 0.5 || c.d * sd > kerb - 1;
           if (s > 0.55 || open || lost || edge) { this.catch = 0.45; }
         }
       }
