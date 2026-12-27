@@ -1,5 +1,5 @@
 // Triangles and draw calls of a whole race frame (mirror and post passes included) at 8 points of the lap. Fails when a point is over budget.
-// usage: npx vite build && node tools/budget.mjs [phone|desk] [place] [night|sunset|day]   (RAIN=1 measures it wet; SHOT=dir saves a picture of each point, SCALE=1 draws it sharp)
+// usage: npx vite build && node tools/budget.mjs [phone|desk] [place] [night|sunset|day]   (RAIN=1 measures it wet; SHOT=dir saves a picture of each point once the garage has faded, SCALE=1 draws it sharp)
 import { preview } from 'vite';
 import { each, launch } from './browser.mjs';
 const tier = process.argv[2] ?? 'phone', place = process.argv[3] ?? 'coast', time = process.argv[4] ?? 'night', max = { phone: [450e3, 250], desk: [900e3, 350] }[tier], points = process.env.POINTS?.split(',').map(Number) ?? [1, 6, 13, 19, 26, 33, 40, 46]; // POINTS=26,46 measures only those seconds
@@ -8,7 +8,7 @@ const one = async s => {
   const p = await b.newPage({ viewport: { width: 852, height: 393 } }); // iPhone 16 landscape shape; counts do not depend on resolution, so it is drawn small
   await p.goto(`http://localhost:${v.httpServer.address().port}/?scale=${process.env.SCALE ?? 0.12}&tier=${tier}&place=${place}&time=${time}${process.env.RAIN ? '&rain' : ''}${process.env.CAR ? '&car=' + process.env.CAR : ''}${process.env.EVENT ? '&event=' + process.env.EVENT : ''}&auto&skip=${s}`); await p.waitForFunction('window.__frames>1 && window.__race', null, { timeout: 95000 });
   const i = await p.evaluate(() => ({ ...window.__info, ...window.__race })), over = i.tris > max[0] || i.calls > max[1]; if (over) bad++;
-  if (process.env.SHOT) await p.screenshot({ path: `${process.env.SHOT}/${place}_${time}${process.env.RAIN ? '_rain' : ''}_${s}s.png` });
+  if (process.env.SHOT) await p.waitForTimeout(5000), await p.screenshot({ path: `${process.env.SHOT}/${place}_${time}${process.env.RAIN ? '_rain' : ''}_${s}s.png` });
   console.log(`${String(s).padStart(3)} s  ${String(Math.round(i.tris / 1000)).padStart(4)}k triangles  ${String(i.calls).padStart(4)} draws  ${i.textures} textures  place ${i.pos}${over ? '  OVER' : ''}`); await p.close();
 };
 await each(points, one);
