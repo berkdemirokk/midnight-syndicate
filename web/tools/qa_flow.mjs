@@ -7,7 +7,8 @@ const { c, p, errors } = await open(b); p.setDefaultTimeout(60000);
 // The race list opens from the menu or from the garage; the garage opens from the menu
 const list = async x => x.tap(await x.isVisible('#m-races') ? '#m-races' : '#start'), shop = async x => { if (await x.isVisible('#m-garage')) await x.tap('#m-garage'); };
 const done = () => wait(p, () => document.body.dataset.mode === 'done', null, 400000), garage = () => wait(p, () => document.body.dataset.mode === 'garage', null, 400000);
-const prize = async () => Number((await p.textContent('#f-money')).replace(/\D/g, ''));
+// The prize counts up from zero on screen: read it once it has stood still
+const prize = async () => { const read = async () => Number((await p.textContent('#f-money')).replace(/\D/g, '')); let was = -1, now = await read(); for (let i = 0; i < 60 && (now !== was || !now); i++) { was = now; await p.waitForTimeout(700); now = await read(); } return now; }; // a slow renderer can hold it at 0 for seconds
 const raceFirst = async () => { await list(p); await p.tap('#r-list .next'); await done(); };
 
 const doing = x => part === x || part === 'edge';
@@ -17,9 +18,9 @@ if (doing('pay')) {
   await list(p); await p.tap('#r-list .ev:not(.today)'); await wait(p, () => document.body.dataset.mode !== 'garage'); ok(await p.evaluate(() => document.querySelector('#loading').classList.contains('how')), 'controls on the first loading screen'); await done();
   let s = await save(p), pz = await prize(); ok(s.money === 6000 + pz && s.races === 1, `first pay-out ${pz}, money ${s.money}`);
   // double tap retry / next: one race each
-  await p.evaluate(() => { const b = document.querySelector('#f-retry'); b.click(); b.click(); b.click(); }); await done(); let t = await save(p); ok(t.races === 2 && t.money === s.money + await prize(), `triple retry = one race (races ${t.races}, +${t.money - s.money})`);
+  await p.evaluate(() => { const b = document.querySelector('#f-retry'); b.click(); b.click(); b.click(); }); await wait(p, () => document.body.dataset.mode !== 'done'); await done(); let t = await save(p); ok(t.races === 2 && t.money === s.money + await prize(), `triple retry = one race (races ${t.races}, +${t.money - s.money})`);
   s = t; await p.evaluate(() => { const b = document.querySelector('#f-next'); b.click(); b.click(); document.querySelector('#f-back').click(); }); await p.waitForTimeout(4000); t = await save(p); console.log('next,next,back ->', await mode(p), 'races', t.races, 'money +', t.money - s.money);
-  if (await mode(p) === 'done') await p.tap('#f-back'); await garage();
+  if (await mode(p) !== 'garage') { await done(); await p.tap('#f-back'); } await garage(); // the second Next may have started a race: let it finish
   // reload on the result screen
   await raceFirst(); s = await save(p); await go(p, url, fast); t = await save(p); ok(t.money === s.money && t.races === s.races, 'reload on result: nothing gained or lost');
   // reload in the middle of a race

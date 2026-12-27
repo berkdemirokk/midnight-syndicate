@@ -14,7 +14,7 @@ const audio = () => p.evaluate(() => { const a = window.__audio; return { out: a
 const say = async (...x) => console.log(...x);
 const hide = h => p.evaluate(h => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, h);
 await p.goto(url + '?scale=0.15'); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
-await p.tap('#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>3', null); await p.waitForTimeout(500);
+await p.tap(await p.isVisible('#m-races') ? '#m-races' : '#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>3', null); await p.waitForTimeout(500);
 await say('audio in race', JSON.stringify(await audio()));
 // three fingers: steer, nitro, brake
 let L = await at('#left', 1), Rt = await at('#right', 1), N = await at('#nitro', 2), B = await at('#brake', 3);
@@ -41,7 +41,7 @@ await p.tap('#pause'); await p.tap('#p-again'); await wait(p, () => document.bod
 await wait(p, 'window.__race.clock>0.5'); await touches('touchStart', [B]); await p.waitForTimeout(6000); await say('brake held 6 s from start: kmh', (await R()).kmh.toFixed(0), 'd', (await R()).d.toFixed(1), 'warn', await p.isVisible('#warn')); await p.screenshot({ path: 'shots/qa_reverse.png' }); await touches('touchEnd', []);
 await p.tap('#pause'); await p.tap('#p-quit'); await wait(p, () => document.body.dataset.mode === 'garage'); await p.waitForTimeout(800); await say('quit ok', await mode(p), JSON.stringify(await audio()));
 // music off, then language
-await p.tap('#g-gear'); await p.tap('#set-rows > div:nth-child(2) button:nth-child(2)'); await p.waitForTimeout(300); await p.tap('#set-close'); await p.tap('#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>1'); await say('music off in race', JSON.stringify(await audio())); await p.tap('#pause'); await p.tap('#p-quit'); await wait(p, () => document.body.dataset.mode === 'garage');
+await p.tap('#g-gear'); await p.tap('#set-rows > div:nth-child(2) button:nth-child(2)'); await p.waitForTimeout(300); await p.tap('#set-close'); await p.tap(await p.isVisible('#m-races') ? '#m-races' : '#start'); await p.tap('#r-list .ev'); await wait(p, 'window.__race?.clock>1'); await say('music off in race', JSON.stringify(await audio())); await p.tap('#pause'); await p.tap('#p-quit'); await wait(p, () => document.body.dataset.mode === 'garage');
 await p.tap('#g-gear'); await p.tap('#set-rows >> text=English'); await p.waitForTimeout(3000); await wait(p, 'window.__frames>2'); await say('english: start=', await p.textContent('#start'), 'pads aria', await p.evaluate(() => ['left', 'right', 'nitro', 'brake', 'mute', 'pause'].map(i => document.getElementById(i).ariaLabel).join(',')), 'html lang', await p.evaluate(() => document.documentElement.lang));
 for (const e of errors) console.log('ERR', e.slice(0, 200));
 await b.close(); v.httpServer.close(); process.exit(0);

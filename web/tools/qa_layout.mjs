@@ -18,7 +18,7 @@ for (const size of sizes) {
       return out; }, [root, inset]); console.log(size, name, out.length ? '\n   ' + out.join('\n   ') : 'clean'); await shot(name); };
   await p.goto(url + '?scale=' + (process.env.SHOTS ? 1 : 0.2)); await p.addStyleTag({ content: css }); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
   const G = '#garage header>*, #g-wallet>*, #g-maker, #garage h1, #g-kind, #g-stats, #paints button, #g-note, #g-actions button, #g-bottom';
-  await look('home', G); await p.tap?.call(p, '#start').catch(async () => p.click('#start')); await look('races', '#s-races header>*, #r-chapters button, #r-list, #r-power');
+  await look('home', G); await p.tap(await p.isVisible('#m-races') ? '#m-races' : '#start'); await look('races', '#s-races header>*, #r-chapters button, #r-list, #r-power');
   const press = s => (W >= 1200 ? p.click(s) : p.tap(s));
   await press('#r-list .ev'); await look('how', '#l-how>*'); await wait(p, 'window.__race?.clock>1'); await p.addStyleTag({ content: css });
   const HUD = '#pos, #lap, #time, #lapinfo, #map, #gauge, #bar, #barname, #left, #right, #brake, #nitro, #pause, #mute, #warn, #call, #drift, #draft';
@@ -34,7 +34,7 @@ for (const size of sizes) {
   await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('se.save') ?? '{"v":1,"car":"funke","cars":{"funke":{}}}'); s.money = 500000; localStorage.setItem('se.save', JSON.stringify(s)); }); await p.reload(); await p.addStyleTag({ content: css }); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
   await press('#strip [data-id=vantaro]'); await p.waitForTimeout(1200); await look('for_sale', G); await press('#g-buy'); await press('#ask-yes'); await p.waitForTimeout(500); await look('unlock', '#unlock>*'); await press('#unlock');
   await p.goto(url + '?auto&menu&skip=600&scale=' + (process.env.SHOTS ? 1 : 0.2)); await p.addStyleTag({ content: css }); await wait(p, 'window.__frames>2'); await p.waitForTimeout(1500);
-  await press('#start'); await press('#r-list .ev'); await wait(p, () => document.body.dataset.mode === 'done', null); await look('result', '#s-result>div>*, #f-actions button');
+  await press(await p.isVisible('#m-races') ? '#m-races' : '#start'); await press('#r-list .ev'); await wait(p, () => document.body.dataset.mode === 'done', null); await look('result', '#s-result>div>*, #f-actions button');
   for (const e of errors.slice(0, 2)) console.log('ERR', e.slice(0, 200));
   await c.close();
 }
