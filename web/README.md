@@ -1,7 +1,7 @@
 # STREET EMPIRE, Three.js
 
 A playable slice of the game in the browser: garage with paint choice, then a two-lap wet night race on the Bosphorus
-against three rivals, with drift and nitro. One car so far, the Kairova Kagero. The Godot game in `game/` is untouched.
+against three rivals, with drift and nitro. One car so far, the Kairova Kagero.
 
 ```
 npm install

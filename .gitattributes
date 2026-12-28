@@ -1,6 +1,3 @@
-# Shipped and generated assets are hashed byte-for-byte in ASSET_MANIFEST.json: never convert
-# their line endings, or the hashes differ between Windows and Linux checkouts.
-game/assets/** -text
-assets_src/**/out/** -text
-ASSET_MANIFEST.json -text
-assets_src/third_party/audio_cc0/** -text
+* text=auto
+*.bin binary
+*.glb binary

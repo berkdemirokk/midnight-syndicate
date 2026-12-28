@@ -1,7 +1,7 @@
 """Bakes the crowd for web/public/people: eight vinish.dev figures (CC BY 4.0) on the Quaternius UAL clips (CC0).
 
-  git show HEAD:assets_src/third_party/vinish_env/<name>.glb > <src>/<name>.glb      (the eight man-* / woman-* files)
-  git show HEAD:assets_src/third_party/quaternius_ual/UAL1_Standard.glb > <src>/ual.glb
+  git show 79c944e7a:assets_src/third_party/vinish_env/<name>.glb > <src>/<name>.glb      (the eight man-* / woman-* files)
+  git show 79c944e7a:assets_src/third_party/quaternius_ual/UAL1_Standard.glb > <src>/ual.glb
   blender --background --factory-startup --python web/tools/people_bake.py -- <src> web/public/people
 
 Nothing is skinned at run time through three.js: the game fetches corners, vertices and bone matrices from data textures,

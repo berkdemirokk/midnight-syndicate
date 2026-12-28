@@ -1,22 +1,10 @@
-# Godot
-game/.godot/
-game/*.translation
-game/export/
-*.import.bak
-# Blender
-*.blend1
-*.blend2
-# Python
-__pycache__/
-*.pyc
-.venv/
-# Logs and scratch
+node_modules/
+dist/
 *.log
-evidence/tmp/
-assets_src/**/attempt_*/out/*.blend
-# OS
 Thumbs.db
 .DS_Store
+__pycache__/
+*.pyc
 # Secrets and signing: never commit
 *.p12
 *.mobileprovision
@@ -24,62 +12,5 @@ Thumbs.db
 *.p8
 *.keystore
 .env
-export_credentials.cfg
-# Third-party CC0 downloads are reproducible via tools/fetch_cc0.py (pinned ids); only the
-# processed copies under game/assets are committed.
-assets_src/textures/cc0/
-assets_src/**/out/*.blend
-assets_src/**/*.blend1
-# Rejected car attempts (judge panel round 1) stay local
-assets_src/vehicles/noctra_sable/attempt_*/
-evidence/tmp/
-
 # Agent worktrees (local only)
 .claude/worktrees/
-
-# AI concept image supplied by the owner: reference only, never shipped or published
-MIDNIGHT_RESCUE/reference/
-asset_inbox/
-assets_src/third_party/polyhaven_models/
-# Raw CC0 audio downloads (archives, extracted packs, source wav/mp3): reproducible from source.json; only game/assets/audio/cc0 is committed
-assets_src/third_party/audio_cc0/**/*.zip
-assets_src/third_party/audio_cc0/**/extracted/
-assets_src/third_party/audio_cc0/**/*.wav
-assets_src/third_party/audio_cc0/**/*.mp3
-assets_src/third_party/audio_cc0/**/*.ogg
-assets_src/third_party/vinish_cars/incoming2/
-assets_src/third_party/vinish_cars/incoming3/
-assets_src/third_party/**/*-normalised.glb
-assets_src/third_party/**/*-split.glb
-evidence/audio/mix/
-assets_src/third_party/vinish_cars/gallatin/
-assets_src/third_party/vinish_cars/ardore/
-assets_src/third_party/vinish_cars/lodos/
-assets_src/third_party/vinish_cars/retopo/
-
-# StoreKit plugin: built in CI only (.github/workflows/build-ios.yml)
-game/ios/plugins/
-
-# Capture frames live in GitHub release assets (evidence/screens/FRAMES_INDEX.json), not in git. JSON/MD stay tracked.
-evidence/screens/**/*.png
-evidence/screens/**/*.jpg
-evidence/screens/**/*.jpeg
-evidence/screens/**/*.webp
-evidence/screens/**/*.exr
-evidence/screens/**/*.mp4
-evidence/screens/**/*.gif
-
-# Yildirim look pass: full-size PNGs stay local
-evidence/district_yildirim/**/*.png
-assets_src/world/tracks/istanbul_yildirim/blocks_out/*.glb
-assets_src/world/tracks/istanbul_yildirim/blocks_out/textures/
-assets_src/world/tracks/istanbul_yildirim/blocks_renders/
-
-# Repo size (2026-12-10: 12.6 GB, mostly old evidence/render copies): new evidence images, videos and
-# Blender render iterations stay out of git. CI uploads frames as artifacts. Already-tracked files stay.
-evidence/**/*.png
-evidence/**/*.jpg
-evidence/**/*.mp4
-evidence/**/*.webm
-assets_src/**/renders_iter/
-assets_src/**/renders/*.png
