@@ -25,14 +25,15 @@ import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
 import { Menu, weather } from '../menu';
 import { postTime, postWeekly, ranked, type Session } from '../net';
-import { arrive, show } from './motion';
+import { arrive, edge, show } from './motion';
 
+/** Roads that are a city of their own; the others are quarters of Istanbul. */
+const CITIES = ['tokyo', 'napoli', 'como', 'roma', 'osaka', 'kyoto', 'izmir', 'ankara'];
 type Cat = keyof typeof T.cats;
 const CATS = Object.keys(T.cats) as Cat[];
 /** Where the car turns to show each choice; 0 is the resting three-quarter view. */
 const AIM: Partial<Record<Cat, number>> = { rim: -0.55, rimColor: -0.55, wing: 4.4, plate: 3.75, tint: -0.4 };
-// An upright screen is narrower than the car's side, so it stays at three-quarters there
-const aim = (c: Cat): number => (innerHeight > innerWidth && (c === 'rim' || c === 'rimColor') ? 0 : AIM[c] ?? 0);
+const aim = (c: Cat): number => AIM[c] ?? 0;
 const put = (id: string, text: string): void => { $(id).textContent = text; };
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
 /** The stars of a result: those held before stand lit, the new ones land in their empty places one by one. */
@@ -51,9 +52,7 @@ export class Screens {
   readonly save = loadSave(store);
   private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
-    // A news list too long for short landscape fades out at its foot while more waits below, instead of cutting a line through
-    const news = $('#f-news'), more = (): void => { news.classList.toggle('more', news.scrollTop + news.clientHeight < news.scrollHeight - 2); };
-    news.addEventListener('scroll', more, { passive: true }); new ResizeObserver(more).observe(news); new MutationObserver(more).observe(news, { childList: true });
+    edge($('#f-news')); edge($('#r-list')); edge($('#h-list'), 'x'); edge($('#set-scroll'));
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#lh-text h2': T.howTitle, '#lh-drive': touch ? T.howTouch : T.howKeys, '#lh-drift': T.howDrift, '#lh-steer b': T.howSteer, '#lh-pedal b': T.howPedal, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.pause; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
@@ -66,8 +65,10 @@ export class Screens {
     $('#unlock').onclick = () => this.closeUnlock();
     this.menu = new Menu(this, garage);
     new Shop(() => this.save, bought => { this.commit(); if (bought) { this.sound.ui('unlock'); mark('buy'); } if (document.body.dataset.mode === 'garage') { if (this.screen === 'menu') this.wallet(); else this.panel(); } }); $('#r-chapters').className = 'seg';
-    const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; $('#s-races h2').replaceWith(seasons);
-    const stars3 = el('p', T.starRule(EVENTS[0].clean)); stars3.id = 'r-rule'; $('#r-list').before(stars3); // the same for every race, so it is said once
+    const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; seasons.ariaLabel = T.season;
+    SEASONS.forEach((n, i) => { const b = el('button', `<span>${say(n)}</span><small></small>`); b.onclick = () => { const next = this.nextEvent(); this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; seasons.append(b); });
+    edge(seasons, 'x'); $('#r-chapters').before(seasons);
+    const stars3 = el('p', T.starRule(EVENTS[0].clean)); stars3.id = 'r-rule'; $('#s-races h2').replaceWith(stars3); // the same for every race, so it is said once
     this.applySound(); this.open('menu');
   }
 
@@ -85,7 +86,7 @@ export class Screens {
     if (screen !== 'home' && !this.owned()) this.pick(this.save.car);
     if (screen === 'menu') { this.wallet(); this.menu.render(); } else if (screen === 'races') { this.chapter = this.nextEvent().chapter; this.races(); } else this.panel();
     for (const sel of screen === 'menu' ? ['#s-menu'] : screen === 'races' ? ['#s-races'] : ['#g-car', '#g-bottom']) arrive($(sel));
-    put('#r-back', `‹ ${this.racesFrom === 'menu' ? T.menu : T.back}`); this.frameCar(); requestAnimationFrame(() => { this.garage.measure(); this.garage.reveal(false); });
+    put('#r-back', `‹ ${this.racesFrom === 'menu' ? T.menu : T.back}`); this.frameCar(); requestAnimationFrame(() => { this.garage.reveal(false); });
   }
   /** On a wide screen the panel stands on the right, so the car moves left to stay in view. */
   frameCar(): void { const panel = this.screen === 'races' ? '#s-races' : this.screen === 'menu' ? '#m-feature' : '#g-car'; // the menu's cards stand on the left, so there the car goes right
@@ -238,19 +239,26 @@ export class Screens {
     const s = this.save, next = this.nextEvent();
     $('#r-power').innerHTML = `${T.yours} <b>${rating(spec(s))}</b>`;
     const season = Math.floor(this.chapter / 4);
-    $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/${3 * EVENTS.filter(e => seasonOf(e) === i).length}</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; return b; }));
-    $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
+    const bar = $('#r-season');
+    Array.from(bar.children as HTMLCollectionOf<HTMLElement>).forEach((b, i) => {
+      b.ariaPressed = String(i === season); b.lastElementChild!.textContent = `★ ${starCount(s, i)}/${3 * EVENTS.filter(e => seasonOf(e) === i).length}`;
+      if (i === season) bar.scrollLeft = b.offsetLeft - bar.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2; // the season in hand stays in view
+    });
+    // A chapter named after a city says, quietly, which country it is in
+    $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, road = EVENTS.find(e => e.chapter === i)!.place, b = el('button', `${say(c)}${CITIES.includes(road) ? `<small>${T.countries[PLACES[road].country]}</small>` : ''}`); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
     $('#r-list').replaceChildren(this.today(), this.week(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
-      const info = why || `${this.rule(e)}<br>${isSolo(e.mode) ? `${this.goals(e)}<br>` : ''}${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}`;
+      // second line: where, how long, how hard; solo targets under it
+      const info = why || `${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}${isSolo(e.mode) ? `<br>${this.goals(e)}` : ''}`;
       return this.row(e, String((e.chapter % 4) * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
   }
   private row(e: RaceEvent, tag: string, info: string, side: string, locked: boolean, next: boolean): HTMLLIElement {
-    const b = el('button', `<i>${tag}</i><b>${say(e.name)} <q>${T.mode[e.mode]}</q></b><span>${info}</span><em>${side}</em>`, `ev${next ? ' next' : ''}`);
+    // What the kind of race asks is told on the next row and on the one in focus (screens.css, .why); the row in turn carries the start button's look
+    const b = el('button', `<i>${tag}</i><div><b>${say(e.name)} <q>${T.mode[e.mode]}</q></b>${locked ? '' : `<span class="why">${this.rule(e)}</span>`}<span>${info}</span></div><em>${side}${next ? `<s>${T.go}</s>` : ''}</em>`, `ev${next ? ' next' : ''}`);
     b.dataset.id = e.id; b.ariaDisabled = String(locked); b.onclick = () => { if (!locked) void this.begin(e); }; const li = el('li'); li.append(b); return li;
   }
   /** One line on what to do. */
@@ -265,7 +273,7 @@ export class Screens {
   }
   private today(): HTMLLIElement {
     const day = dayKey(), e = daily(day), done = dailyDone(this.save, day), streak = this.save.daily?.streak;
-    const info = `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
+    const info = `${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
     const li = this.row(e, '★', info, done ? '✓' : lira(dailyPrize(nextStreak(this.save, day))), false, false); li.firstElementChild!.classList.add('today'); return li;
   }
   /** This week's trial: the road, the lent car, how long it has left and what the next tier pays. */
@@ -273,8 +281,8 @@ export class Screens {
     const wk = weekKey(), e = weekly(wk), s = this.save; seeWeek(s, wk);
     const w = s.weekly?.week === wk ? s.weekly : undefined, tier = w?.tier ?? 0, left = Math.max(0, weekEnds().getTime() - Date.now()), d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5), row = weeksInRow(s, wk);
     const next = tier < 3 ? Math.round(((WEEKLY_PRIZE[tier + 1] - WEEKLY_PRIZE[tier]) * weeklyBonus(weekStreak(s, wk))) / 10) * 10 : 0;
-    const info = `${T.weekRule}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${T.weekLeft(d, h)}${w?.best ? ` · ${T.weekBest(clock(w.best))}` : ''}${row ? ` · ${T.weekRow(row)}` : ''}<br>${this.goals(e)}`;
-    const li = this.row(e, '◆', info, tier >= 3 ? '✓' : lira(next), false, false); li.firstElementChild!.classList.add('today', 'week'); return li;
+    const info = `${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${T.weekLeft(d, h)}${w?.best ? ` · ${T.weekBest(clock(w.best))}` : ''}${row ? ` · ${T.weekRow(row)}` : ''}<br>${this.goals(e)}`;
+    const li = this.row(e, '◆', info, tier >= 3 ? '✓' : lira(next), false, false); li.querySelector('.why')!.textContent = T.weekRule; li.firstElementChild!.classList.add('today', 'week'); return li;
   }
   /** The first race shows the controls on its loading screen, where the buttons will be, instead of stopping for them. */
   async begin(e: RaceEvent, net?: Session): Promise<void> {

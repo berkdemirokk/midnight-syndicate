@@ -87,7 +87,7 @@ test('the daily streak pays more up to the seventh day', () => {
 });
 test('achievements are earned once and kept, and a save without them loads', () => {
   const s = newSave(), feat = { place: 1, mode: 'circuit' as const, wallHits: 0, cleanLap: true, near: 10, wreck: 0, launch: false, score: 0, peak: 1 };
-  assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 19);
+  assert.deepEqual(award(s, feat).map(a => a.id), ['win', 'lap', 'spotless', 'near']); assert.equal(award(s, feat).length, 0); assert.equal(ACHIEVEMENTS.length, 20);
   assert.deepEqual(readSave(JSON.stringify(s)).ach, s.ach); assert.deepEqual(readSave('{"v":1,"ach":["win","nope",3]}').ach, ['win']);
   const old = JSON.parse(JSON.stringify(newSave())); delete old.ach; assert.deepEqual(readSave(JSON.stringify(old)), newSave());
 });
@@ -122,7 +122,7 @@ test('no event of either season stops a slow driver with a sensible tune for mor
 
 test('the cup opens with the league finale and is run on the new roads in the sun and the rain', () => {
   const s = newSave(), cup = EVENTS.slice(40, 60); assert.equal(cup.length, 20); for (const e of EVENTS.slice(0, 40)) { assert.equal(isOpen(s, cup[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, cup[0]));
-  assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 90); assert.ok(cup.every(e => e.name && e.laps));
+  assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 115); assert.ok(cup.every(e => e.name && e.laps));
 });
 test('the quarter cup opens with the cup finale, is run in Yildirim at night and in the rain, and every timed race there has targets', () => {
   const s = newSave(), quarter = EVENTS.slice(60, 70); assert.equal(quarter.length, 10); for (const e of EVENTS.slice(0, 60)) { assert.equal(isOpen(s, quarter[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, quarter[0]));
@@ -145,10 +145,22 @@ test('Tokyo closes the cup on its neon: five races at night, mostly wet, opened 
   for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place: 'tokyo', car: 'funke' }).length, 3, mode);
 });
 test('the world tour: Naples and Como, five races each, never by day, opened in order, each closed by a boss; timed races have targets', () => {
-  const s = newSave(), tour = EVENTS.slice(80); assert.equal(tour.length, 10); tour.forEach((e, i) => { assert.equal(e.place, i < 5 ? 'napoli' : 'como'); assert.equal(e.chapter, i < 5 ? 16 : 17); assert.notEqual(e.time, 'day'); assert.ok(e.name && e.laps); if (isSolo(e.mode)) assert.equal(targetsOf(e).length, 3, e.id); });
+  const s = newSave(), tour = EVENTS.slice(80, 90); assert.equal(tour.length, 10); tour.forEach((e, i) => { assert.equal(e.place, i < 5 ? 'napoli' : 'como'); assert.equal(e.chapter, i < 5 ? 16 : 17); assert.notEqual(e.time, 'day'); assert.ok(e.name && e.laps); if (isSolo(e.mode)) assert.equal(targetsOf(e).length, 3, e.id); });
   for (const i of [4, 9]) assert.equal(tour[i].mode, 'duel');
   for (const e of EVENTS.slice(0, 80)) { assert.equal(isOpen(s, tour[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, tour[0])); assert.equal(isOpen(s, tour[5]), false);
   for (const place of ['napoli', 'como'] as const) for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place, car: 'funke' }).length, 3, `${place} ${mode}`);
+});
+test('Rome, Osaka, Kyoto, Izmir and Ankara: five races each in order, chapters 18 to 22, never by day, each block ends in a duel, solo races have three targets, each block opens after the finale before it, the first is closed until EVENTS[89] is done', () => {
+  const blocks = ['roma', 'osaka', 'kyoto', 'izmir', 'ankara'] as const, road = EVENTS.slice(90); assert.equal(road.length, 25); assert.equal(new Set(EVENTS.map(e => e.id)).size, EVENTS.length);
+  road.forEach((e, i) => {
+    const b = Math.floor(i / 5); assert.equal(e.place, blocks[b], e.id); assert.equal(e.chapter, 18 + b, e.id); assert.notEqual(e.time, 'day'); assert.ok(e.name && e.laps);
+    if (i % 5 === 4) assert.equal(e.mode, 'duel', e.id); if (isSolo(e.mode)) assert.equal(targetsOf(e).length, 3, e.id);
+  });
+  assert.equal(isOpen(newSave(), road[0]), false);
+  for (let b = 0; b < 5; b++) {
+    const s = newSave(), start = 90 + 5 * b; for (const e of EVENTS.slice(0, start - 1)) settle(s, e, 1, 90, 0);
+    assert.equal(isOpen(s, EVENTS[start]), false, `block ${b}`); settle(s, EVENTS[start - 1], 1, 90, 0); assert.ok(isOpen(s, EVENTS[start]), `block ${b}`);
+  }
 });
 test('free driving pays a little, never past the day’s limit, and survives the save', () => {
   const s = newSave(), had = s.money; assert.equal(freePay(0, 0, 0), 0); assert.equal(settleFree(s, '2027-01-01', 15_000), 15_000); assert.equal(settleFree(s, '2027-01-01', 15_000), FREE_DAY - 15_000); assert.equal(settleFree(s, '2027-01-01', 900), 0);

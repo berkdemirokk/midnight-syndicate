@@ -8,6 +8,7 @@ import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { tenants } from './tokyo';
 import { palazzo } from './italy';
+import { CITIES } from './cities';
 
 const GROUND = 4.7, V0 = GROUND / 14, DEPTH = 10.8;
 /** Per front: where the lower upper-floor ends (atlas v) and the bays to push out [u0, u1, v0, v1 (lower), v0, v1 (upper)]. */
@@ -33,7 +34,7 @@ export const plan = (lay: Layout): House[] => {
     const lot = lay.lot(s + 3.5, side);
     if ((side < 0 && lay.sea && !lay.houses(s, -1)) || (lot && lot.what !== 'square' && lot.what !== 'tower' && lot.what !== 'mosque')) { s += 4; continue; }
     const off = side * (H + lay.walk + (lot?.set ?? 0)), extra = r(), tall = (0.9 + r() * 0.22) * mix.tall, seed = r(), near = out.slice(-2).map(o => o.kind); let kind = mix.kinds[(k * 3 + Math.floor(r() * 2)) % mix.kinds.length]; for (let n = 1; n < 6 && near.includes(kind); n++) kind = mix.kinds[(k * 3 + n) % mix.kinds.length];
-    const mine = side > 0 && shato !== undefined && s >= shato && !lot, block = (seed < mix.block && !lot && !mine) || !!mix.cumba, width = mix.cumba ? 4.4 + r() * 2.6 : mix.tokyo ? 5.6 + r() * 5 : block ? 11 + r() * 4.5 : 6.5 + r() * 1.9, a = t.at(s, off); let e = s + 3, c = t.at(e, off); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + 9) { e += 0.1; c = t.at(e, off); }
+    const mine = side > 0 && shato !== undefined && s >= shato && !lot, block = (seed < mix.block && !lot && !mine) || !!mix.cumba, width = mix.cumba ? 4.4 + r() * 2.6 : mix.tokyo ? 5.6 + r() * 5 : mix.front ? mix.front[0] + r() * mix.front[1] : block ? 11 + r() * 4.5 : 6.5 + r() * 1.9, a = t.at(s, off); let e = s + 3, c = t.at(e, off); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + 9) { e += 0.1; c = t.at(e, off); }
     const mid = (s + e) / 2, back = t.at(mid, off + side * 9);
     if (free(back.x, back.z)) { if (mine) shato = undefined;
       out.push({ s: mid, side, kind, floors: mix.plain && !block ? (extra < 0.55 ? 2 : 3) /* an older house among the flats: ground floor and two or three above */ : mix.floors(s, extra), tall, seed, i: out.length, x: (a.x + c.x) / 2, z: (a.z + c.z) / 2, turn: Math.atan2(-(c.x - a.x), -(c.z - a.z)) - (side * Math.PI) / 2, d: off, w: width, block, arcade: !mine && mix.arcade > 0 && out.length % mix.arcade === 4, shato: mine }); }
@@ -152,6 +153,7 @@ const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: (
 
 /** Everything of a house that is not its photographic front. neon: lit signs that are drawn whole at every distance, where the place has them. */
 export const shell = (b: Bag, h: House, f: Fronts, neon: Bag): void => {
+  const city = CITIES[b.lay.t.place]; if (city) { city.house(b, neon, h); b.extra.length = 0; return; }
   if (b.lay.place.houses.tokyo) { tenants(b, neon, h); return; }
   if (b.lay.place.houses.italy) { palazzo(b, h); return; }
   if (b.lay.place.houses.cumba) { cumba(b, h); return; }

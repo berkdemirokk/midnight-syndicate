@@ -119,6 +119,11 @@ export const AIR: Record<PlaceId, Air> = {
   tokyo: { wall: 10, ring: 1.35, talk: 22, square: [359, ROAD / 2 + 12] }, // narrow glass and tile: hard walls ring, a big crowd at the crossing; no gulls, no bell
   napoli: { wall: 9.5, ring: 1.55, talk: 23, gulls: true, bell: true }, // tall stone close on both sides, voices from balcony to balcony, gulls off the bay
   como: { wall: 11, ring: 1.15, talk: 13, gulls: true, bell: true }, // a quieter lake town, softer render, the open water on one side
+  roma: { wall: 11.5, ring: 1.45, talk: 22, bell: true }, // high stone palaces, scooters and restaurant tables, church bells over the roofs
+  osaka: { wall: 10, ring: 1.25, talk: 26 }, // the loudest crowd of all along the canal, hard fronts opposite open water
+  kyoto: { wall: 8.5, ring: 0.7, talk: 9 }, // low timber houses swallow the echo; few voices
+  izmir: { wall: 14, ring: 0.95, talk: 19, gulls: true }, // the wide quay, tables on the grass, gulls off the gulf
+  ankara: { wall: 15, ring: 1.1, talk: 13 }, // a broad inland boulevard, stone offices set well back
 };
 
 /** What the listener is standing in. */

@@ -7,25 +7,26 @@ import { SKIES, gc, listen, nativeReady, onlineEvent, ranked, type Sky } from '.
 import { PLACES, type PlaceId } from './race/place';
 import { Lobby } from './screens/lobby';
 import { show } from './screens/motion';
+import { placePicker } from './screens/places';
 import { Ranking, myRank } from './screens/ranking';
 import { settings } from './screens/settings';
 import type { Screens } from './screens/screens';
 import { T, clock, lira } from './screens/text';
 
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
-const PLACE = Object.keys(PLACES) as PlaceId[], MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase', 'free'];
+const MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase', 'free'];
 /** How an event's weather reads. */
 export const weather = (e: RaceEvent): string => (e.rain ? T.rain : T[e.time]);
-/** One labelled row of choices. */
-const row = <V>(label: string, values: readonly V[], now: V, name: (v: V) => string, pick: (v: V) => void): HTMLElement => {
-  const d = document.createElement('div'), l = document.createElement('span'), seg = document.createElement('div'); l.textContent = label; seg.className = 'seg'; seg.role = 'group'; seg.ariaLabel = label; d.append(l, seg);
-  for (const v of values) { const b = document.createElement('button'); b.textContent = name(v); b.ariaPressed = String(v === now); b.onclick = () => pick(v); seg.append(b); }
-  return d;
+/** One labelled row of choices. Built once: a new choice only moves the pressed mark, so focus stays where it was. */
+const row = <V>(label: string, values: readonly V[], name: (v: V) => string, pick: (v: V) => void) => {
+  const el = document.createElement('div'), l = document.createElement('span'), seg = document.createElement('div'); el.className = 'qr'; l.textContent = label; seg.className = 'seg'; seg.role = 'group'; seg.ariaLabel = label; el.append(l, seg);
+  const all = values.map(v => { const b = document.createElement('button'); b.textContent = name(v); b.onclick = () => pick(v); seg.append(b); return [v, b] as const; });
+  return { el, paint: (now: V, only?: V): void => { for (const [v, b] of all) { b.ariaPressed = String(v === now); b.hidden = only !== undefined && v !== only; } } };
 };
 
 export class Menu {
   private pick: { place: PlaceId; sky: Sky; mode: Mode; laps: number } = { place: 'coast', sky: 'night', mode: 'circuit', laps: 2 };
-  readonly lobby: Lobby; private readonly ranking: Ranking;
+  readonly lobby: Lobby; private readonly ranking: Ranking; private roads!: ReturnType<typeof placePicker>; private readonly paintQuick: () => void;
   constructor(private readonly ui: Screens, garage: Garage) {
     this.ranking = new Ranking(() => ui.save, place => { this.pick.place = place; this.quick(); }, () => { const s = ui.save, own = s.cars[s.car]!; return garage.portrait(s.car, own.paint, own.look); });
     // How many are looking for a race right now, as far as Game Center says
@@ -35,6 +36,7 @@ export class Menu {
     click('#m-career', () => void ui.begin(ui.nextEvent())); click('#m-daily', () => void ui.begin(daily(dayKey()))); click('#m-week', () => void ui.begin(weekly(weekKey())));
     click('#m-quick', () => { if (this.pick.mode === 'free') this.pick.mode = 'circuit'; this.quick(); }); click('#m-free', () => { this.pick.mode = 'free'; this.quick(); }); click('#m-online', () => this.lobby.open()); click('#m-rank', () => this.ranking.open());
     click('#m-garage', () => ui.open('home')); click('#m-races', () => ui.open('races'));
+    this.paintQuick = this.quickSheet();
     const q = $<HTMLDialogElement>('#d-quick'); $('#q-go').textContent = T.go; $('#q-close').textContent = T.close;
     click('#q-go', () => { q.close(); void ui.begin(this.quickEvent()); }); click('#q-close', () => q.close());
   }
@@ -54,15 +56,18 @@ export class Menu {
     if (settings.online && nativeReady()) gc({ cmd: 'activity' });
     this.lobby.invited();
   }
-  private quick(): void {
+  private quick(): void { this.roads.show(this.pick.place); this.paintQuick(); show($<HTMLDialogElement>('#d-quick')); }
+  /** The quick race sheet: a sensible race is already chosen, so one button starts it. */
+  private quickSheet(): () => void {
     const p = this.pick, paint = (): void => {
       $('#d-quick h2').textContent = p.mode === 'free' ? T.freeRide : T.quick;
-      $('#q-rows').replaceChildren(...[
-        row(T.place_, PLACE, p.place, v => say(PLACES[v].name), v => { p.place = v; paint(); }), row(T.weather, SKIES, p.sky, v => T.skies[v], v => { p.sky = v; paint(); }),
-        row(T.modeL, MODE, p.mode, v => T.mode[v], v => { p.mode = v; if (v === 'knockout') p.laps = 3; paint(); }),
-        p.mode === 'chase' || p.mode === 'free' ? '' : row(T.lapsL, p.mode === 'knockout' ? [3] : [1, 2, 3, 5], p.laps, String, v => { p.laps = v; paint(); })]); // a chase is run against the clock, not laps
+      this.roads.paint(p.place); sky.paint(p.sky); mode.paint(p.mode); laps.paint(p.laps, p.mode === 'knockout' ? 3 : undefined); laps.el.hidden = p.mode === 'chase' || p.mode === 'free'; // a chase is run against the clock, not laps
     };
-    paint(); show($<HTMLDialogElement>('#d-quick'));
+    this.roads = placePicker(v => { p.place = v; paint(); });
+    const sky = row(T.weather, SKIES, v => T.skies[v], v => { p.sky = v; paint(); }), mode = row(T.modeL, MODE, v => T.mode[v], v => { p.mode = v; if (v === 'knockout') p.laps = 3; paint(); }), laps = row(T.lapsL, [1, 2, 3, 5], String, v => { p.laps = v; paint(); });
+    const where = document.createElement('div'), label = document.createElement('span'), two = document.createElement('div'); where.className = 'qr'; label.textContent = T.place_; where.append(label, this.roads.tabs); two.className = 'two'; two.append(sky.el, laps.el);
+    $('#q-rows').append(where, this.roads.tiles, two, mode.el);
+    return paint;
   }
   /** Rivals as strong as the car in hand, whatever it is. */
   private quickEvent(): RaceEvent {

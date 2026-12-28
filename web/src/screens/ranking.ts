@@ -5,6 +5,7 @@ import { say } from '../lang';
 import { gc, listen, nativeReady, photoUrl, playerId, ranked, readBoard, type Board, type Row, type Scope } from '../net';
 import { PLACES, type PlaceId } from '../race/place';
 import { show } from './motion';
+import { placePicker } from './places';
 import { store } from './settings';
 import { T, clock } from './text';
 
@@ -26,11 +27,12 @@ const seen = (): Partial<Record<PlaceId, number>> => { try { return JSON.parse(s
 export const myRank = (): { place: PlaceId; rank: number } | undefined => Object.keys(PLACES).map(p => ({ place: p as PlaceId, rank: seen()[p as PlaceId]! })).filter(x => Number.isInteger(x.rank) && x.rank > 0).sort((a, b) => a.rank - b.rank)[0];
 
 export class Ranking {
-  private place: PlaceId = 'coast'; private scope: Scope = 'world'; private rows: Row[] = []; private note = ''; private timer = 0; /** the third choice: what has been earned, kept in the save */ private feats = false; /** the place the row was last scrolled to: a repaint for new rows keeps the thumb's scroll */ private scrolled?: PlaceId;
+  private place: PlaceId = 'coast'; private scope: Scope = 'world'; private rows: Row[] = []; private note = ''; private timer = 0; /** the third choice: what has been earned, kept in the save */ private feats = false; private readonly roads = placePicker(p => { this.place = p; this.ask(); });
   /** save and race: without Game Center the screen still shows the times kept on this phone, and a way to set one. */
   constructor(private readonly save: () => Save, private readonly race: (place: PlaceId) => void, private readonly portrait: () => Promise<string>) {
     const d = $<HTMLDialogElement>('#d-rank'); $('#d-rank h2').textContent = T.rankTitle; $('#k-close').onclick = () => d.close();
     d.addEventListener('close', () => clearTimeout(this.timer));
+    $('#k-places').replaceChildren(this.roads.tabs, $('#k-state'), this.roads.tiles);
     listen(e => {
       if (this.feats) return;
       if (e.type === 'avatar' && d.open) return this.paint();
@@ -42,7 +44,7 @@ export class Ranking {
     const me = b.rows.find(r => r.me); if (me && b.scope === 'world' && !sample) store.setItem(KEY, JSON.stringify({ ...seen(), [b.place]: me.rank }));
     clearTimeout(this.timer); this.rows = b.rows; this.note = b.state === 'signin' ? T.rankSignin : b.state === 'offline' ? T.rankOffline : b.rows.length ? '' : T.rankEmpty; this.paint(); }
   open(place = this.place): void {
-    this.place = place; $('#k-close').textContent = `‹ ${$<HTMLDialogElement>('#d-online').open ? T.online : $('#garage').dataset.screen === 'menu' ? T.menu : T.back}`; show($<HTMLDialogElement>('#d-rank')); this.ask(); }
+    this.place = place; this.roads.show(place); $('#k-close').textContent = `‹ ${$<HTMLDialogElement>('#d-online').open ? T.online : $('#garage').dataset.screen === 'menu' ? T.menu : T.back}`; show($<HTMLDialogElement>('#d-rank')); this.ask(); }
   private ask(): void {
     clearTimeout(this.timer); this.rows = [];
     if (this.feats) return this.paint();
@@ -54,9 +56,9 @@ export class Ranking {
   private paint(): void {
     const seg = <V extends string>(sel: string, list: [V, string][], now: V, pick: (v: V) => void): void => $(sel).replaceChildren(...list.map(([v, name]) => { const b = document.createElement('button'); b.textContent = name; b.ariaPressed = String(v === now); b.onclick = () => { pick(v); this.ask(); }; return b; }));
     seg<Scope | 'feats'>('#k-scope', [['world', T.world], ['friends', T.friends], ['feats', T.feats]], this.feats ? 'feats' : this.scope, v => { this.feats = v === 'feats'; if (v !== 'feats') this.scope = v; });
-    $('#d-rank h2').textContent = this.feats ? T.feats : T.rankTitle; $('#k-places').hidden = this.feats; $('#k-list').classList.toggle('feats', this.feats); $('#d-rank').classList.toggle('feats', this.feats);
-    if (this.feats) { this.scrolled = undefined; return this.earned(); } // the hidden places row forgets its scroll: show the chosen place again on the way back
-    const was = $('#k-places').scrollLeft; seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, say(PLACES[p].name)]), this.place, v => { this.place = v; }); if (this.scrolled !== this.place) { this.scrolled = this.place; $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else $('#k-places').scrollLeft = was;
+    $('#d-rank h2').textContent = this.feats ? T.feats : T.rankTitle; this.roads.tabs.hidden = this.roads.tiles.hidden = this.feats; $('#k-list').classList.toggle('feats', this.feats); $('#d-rank').classList.toggle('feats', this.feats);
+    if (this.feats) return this.earned();
+    this.roads.paint(this.place);
     $('#k-state').textContent = `${sample ? `${T.sample} · ` : ''}${this.note || T.rankRule}`;
     let last = 0;
     this.podium(); this.own();

@@ -2,7 +2,7 @@
 import { FLEET, READY, type CarId } from './car/fleet';
 import { FIELD, soloRun } from './race/modes';
 import { TARGETS } from './race/targets';
-import { PLACES, type PlaceId, type Time } from './race/place';
+import type { PlaceId, Time } from './race/place';
 import type { Spec } from './race/sim';
 
 type Text = { tr: string; en: string };
@@ -48,9 +48,10 @@ export const CHAPTERS: Text[] = [{ tr: 'Sahil Yolu', en: 'Coast Road' }, { tr: '
   { tr: 'Yağmurlu Sahil', en: 'Rain Coast' }, { tr: 'Arka Sokaklar', en: 'Back Streets' }, { tr: 'Tepe Yolları', en: 'Hill Roads' }, { tr: 'Büyük Final', en: 'Grand Final' },
   { tr: 'Kule Dibi', en: 'Under the Tower' }, { tr: 'Cadde', en: 'The Avenue' }, { tr: 'Dar Zaman', en: 'Tight Hours' }, { tr: 'İki Yakanın Kralı', en: 'King of Both Shores' },
   { tr: 'Cami Meydanı', en: 'Mosque Square' }, { tr: 'Teller Altında', en: 'Under the Wires' }, { tr: 'Arnavut Kaldırımı', en: 'Cobbled Lanes' }, { tr: 'Tokyo', en: 'Tokyo' },
-  { tr: 'Napoli', en: 'Naples' }, { tr: 'Como Gölü', en: 'Lake Como' }];
-/** Seasons of up to four chapters; each opens after the finale of the one before. The third brings Galata and Bagdat Avenue, the fourth Yildirim, Balat and Tokyo, the fifth leaves for Italy. */
-export const SEASONS: Text[] = [{ tr: 'Kariyer', en: 'Career' }, { tr: 'Gece Ligi', en: 'Night League' }, { tr: 'İki Yaka Kupası', en: 'Two Shores Cup' }, { tr: 'Mahalle Kupası', en: 'Quarter Cup' }, { tr: 'Dünya Turu', en: 'World Tour' }];
+  { tr: 'Napoli', en: 'Naples' }, { tr: 'Como Gölü', en: 'Lake Como' }, { tr: 'Roma', en: 'Rome' }, { tr: 'Osaka', en: 'Osaka' },
+  { tr: 'Kyoto', en: 'Kyoto' }, { tr: 'İzmir', en: 'Izmir' }, { tr: 'Ankara', en: 'Ankara' }];
+/** Seasons of up to four chapters; each opens after the finale of the one before. The third brings Galata and Bagdat Avenue, the fourth Yildirim, Balat and Tokyo, the fifth tours Italy and Japan, the sixth ends at home by way of Kyoto. */
+export const SEASONS: Text[] = [{ tr: 'Kariyer', en: 'Career' }, { tr: 'Gece Ligi', en: 'Night League' }, { tr: 'İki Yaka Kupası', en: 'Two Shores Cup' }, { tr: 'Mahalle Kupası', en: 'Quarter Cup' }, { tr: 'Dünya Turu', en: 'World Tour' }, { tr: 'Eve Dönüş', en: 'The Road Home' }];
 export const seasonOf = (e: RaceEvent): number => Math.floor(e.chapter / 4);
 const NAMES: Text[][] = [
   [{ tr: 'İlk Işık', en: 'First Light' }, { tr: 'Çay Molası', en: 'Tea Break' }, { tr: 'Vapur Saati', en: 'Ferry Time' }, { tr: 'Rıhtım', en: 'The Quay' }, { tr: 'Sahilin Hızlısı', en: 'Fastest on the Coast' }],
@@ -71,6 +72,11 @@ const NAMES: Text[][] = [
   [{ tr: 'Neon Gecesi', en: 'Neon Night' }, { tr: 'Islak Neon', en: 'Wet Neon' }, { tr: 'Yan Sokaklar', en: 'Side Streets' }, { tr: 'Büyük Kavşak', en: 'The Big Crossing' }, { tr: 'Boran Tokyo’da', en: 'Boran in Tokyo' }],
   [{ tr: 'Körfez Işıkları', en: 'Lights of the Bay' }, { tr: 'Yanardağ Gölgesi', en: 'Volcano Shadow' }, { tr: 'Dar Merdivenler', en: 'Narrow Stairs' }, { tr: 'Kale Önü', en: 'Before the Castle' }, { tr: 'Samyeli Napoli’de', en: 'Samyeli in Naples' }],
   [{ tr: 'Göl Kıyısı', en: 'Lakeside' }, { tr: 'Dağ Yağmuru', en: 'Mountain Rain' }, { tr: 'Katedral Meydanı', en: 'Cathedral Square' }, { tr: 'Son Füniküler', en: 'Last Funicular' }, { tr: 'Keşişleme Como’da', en: 'Keşişleme at Como' }],
+  [{ tr: 'Arena Işıkları', en: 'Arena Lights' }, { tr: 'Çeşme Başı', en: 'By the Fountain' }, { tr: 'Taş Kaldırım', en: 'Old Paving' }, { tr: 'Son Espresso', en: 'Last Espresso' }, { tr: 'Kıble Roma’da', en: 'Kıble in Rome' }],
+  [{ tr: 'Kanal Boyu', en: 'Along the Canal' }, { tr: 'Dev Tabelalar', en: 'Giant Signs' }, { tr: 'Gece Mutfağı', en: 'Night Kitchen' }, { tr: 'Son Metro', en: 'Last Train' }, { tr: 'Boran Osaka’da', en: 'Boran in Osaka' }],
+  [{ tr: 'Kâğıt Fenerler', en: 'Paper Lanterns' }, { tr: 'Kırmızı Kapılar', en: 'Red Gates' }, { tr: 'Sessiz Yağmur', en: 'Quiet Rain' }, { tr: 'Beş Katlı Kule', en: 'Five Storey Tower' }, { tr: 'Samyeli Kyoto’da', en: 'Samyeli in Kyoto' }],
+  [{ tr: 'Kordon', en: 'The Long Quay' }, { tr: 'İmbat', en: 'Sea Breeze' }, { tr: 'Çarşı Arası', en: 'Through the Bazaar' }, { tr: 'Saat Beşte', en: 'Five on the Clock' }, { tr: 'Keşişleme İzmir’de', en: 'Keşişleme in Izmir' }],
+  [{ tr: 'Bozkır Ayazı', en: 'Frost off the Plain' }, { tr: 'Bulvar', en: 'The Boulevard' }, { tr: 'Kale Yolu', en: 'Citadel Road' }, { tr: 'Gece Mesaisi', en: 'Late Shift' }, { tr: 'Son Düello', en: 'The Last Duel' }],
 ];
 /** Where each chapter's five races are run. */
 const WHERE: PlaceId[][] = [
@@ -113,6 +119,14 @@ const QUARTER: Leg[] = [
 const WORLD: Leg[] = [
   ['circuit', 2, 'napoli', 's'], ['drift', 2, 'napoli', 'n'], ['time', 2, 'napoli', 'r'], ['knockout', 3, 'napoli', 'n'], ['duel', 3, 'napoli', 'r'],
   ['circuit', 2, 'como', 's'], ['time', 2, 'como', 'r'], ['chase', 99, 'como', 'n'], ['knockout', 3, 'como', 'r'], ['duel', 3, 'como', 'n'],
+  ['circuit', 2, 'roma', 's'], ['time', 2, 'roma', 'n'], ['drift', 2, 'roma', 'r'], ['knockout', 3, 'roma', 'n'], ['duel', 3, 'roma', 'n'],
+  ['circuit', 2, 'osaka', 'n'], ['chase', 99, 'osaka', 'r'], ['drift', 2, 'osaka', 'n'], ['time', 2, 'osaka', 'r'], ['duel', 3, 'osaka', 'n'],
+];
+/** The way home (from Rome on, `far` below, no faster car is left to buy, so the rivals level off): Kyoto, Izmir, and the last duel in the capital. */
+const HOME: Leg[] = [
+  ['circuit', 2, 'kyoto', 's'], ['drift', 2, 'kyoto', 'n'], ['time', 2, 'kyoto', 'r'], ['knockout', 3, 'kyoto', 'n'], ['duel', 3, 'kyoto', 'r'],
+  ['circuit', 2, 'izmir', 's'], ['time', 2, 'izmir', 'n'], ['knockout', 3, 'izmir', 'r'], ['chase', 99, 'izmir', 'n'], ['duel', 3, 'izmir', 's'],
+  ['circuit', 3, 'ankara', 'n'], ['time', 2, 'ankara', 's'], ['drift', 2, 'ankara', 'r'], ['knockout', 3, 'ankara', 'r'], ['duel', 4, 'ankara', 'n'],
 ];
 /** A boss is met alone, without a field to hide in or slipstream off, so drives this much under the chapter's quickest rival. Set with tools/career_curve.ts. */
 const DUEL_EASE = 0.045;
@@ -124,10 +138,10 @@ export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map
   const mode = MODES[c][i];
   return { mode, traffic: n > 1 && mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? (c < 2 ? 2 : 3) : undefined, id: `c${c + 1}e${i + 1}`, chapter: c, name, laps: n ? LAPS_BY_MODE[mode] : 1, place: WHERE[c][i], time: WHEN[c][i] === 's' ? 'sunset' : 'night', rain: WHEN[c][i] === 'r', skills: mode === 'duel' ? [best - DUEL_EASE, best - 0.04, best - 0.06] : [best, best - 0.05, tail], power: 1 + n * 0.0065,
     purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: n, clean: 2 } satisfies RaceEvent;
-})).concat([LEAGUE, CUP, QUARTER, WORLD].flatMap((legs, up) => legs.map(([mode, laps, place, w, cap], k): RaceEvent => {
-  const c = 4 + up * 4 + Math.floor(k / 5), boss = k % 5 === 4, best = 0.924 + up * 0.008 + k * 0.001, win = Math.round((50_000 + k * 3_000 + k * k * 190) * (boss ? 1.8 : 1) / 500) * 500;
+})).concat([LEAGUE, CUP, QUARTER, WORLD, HOME].flatMap((legs, up) => legs.map(([mode, laps, place, w, cap], k): RaceEvent => {
+  const c = 4 + up * 4 + Math.floor(k / 5), boss = k % 5 === 4, far = up * 20 + k - 70, best = far < 0 ? 0.924 + up * 0.008 + k * 0.001 : 0.946 + far * 0.0004, win = Math.round((50_000 + k * 3_000 + k * k * 190) * (boss ? 1.8 : 1) / 500) * 500;
   return { mode, traffic: !isSolo(mode), police: mode === 'chase' ? 3 : undefined, id: `c${c + 1}e${(k % 5) + 1}`, chapter: c, name: NAMES[c][k % 5], laps, place, time: w === 's' ? 'sunset' : 'night', rain: w === 'r', cap,
-    skills: [best - (mode === 'duel' ? DUEL_EASE : 0), best - 0.06, 0.735 + k * 0.001], power: 1.12 + up * 0.03 + k * 0.004, purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: k, clean: 2 };
+    skills: [best - (mode === 'duel' ? DUEL_EASE : 0), best - 0.06, 0.735 + k * 0.001], power: far < 0 ? 1.12 + up * 0.03 + k * 0.004 : 1.215 + far * 0.001, purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: k, clean: 2 };
 })));
 /** A chase lost twice sends one police car fewer (and so no roadblocks).
  *  A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
@@ -249,7 +263,7 @@ export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallH
 /** The seven Istanbul quarters. Tokyo is kept off the daily and weekly roads, so those stay as they were. */
 /** Cars lent for the day and the week: fixed, so a phone with a newer version draws the same race as one without the newer cars. */
 const LENT: CarId[] = ['kagero', 'aurelion', 'lumessa', 'falke', 'furore', 'vantaro', 'funke', 'halcyon', 'kante', 'meridian', 'sperber'];
-const ISTANBUL = (Object.keys(PLACES) as PlaceId[]).filter(p => !['tokyo', 'napoli', 'como'].includes(p));
+const ISTANBUL: PlaceId[] = ['coast', 'beyoglu', 'nisantasi', 'galata', 'bagdat', 'yildirim', 'balat'];
 // ---------- the daily race: built from the date alone, so it is the same everywhere and needs no network
 export const dayKey = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const DAILY_PURSE: RaceEvent['purse'] = [12_000, 8_000, 5_000, 0];
@@ -347,6 +361,7 @@ export const ACHIEVEMENTS: { id: string; name: Text; how: Text; has: (s: Save, f
   { id: 'week', name: { tr: 'Müdavim', en: 'Regular' }, how: { tr: 'Günün yarışında 7 günlük seri', en: 'A seven day daily streak' }, has: s => (s.daily?.streak ?? 0) >= 7 },
   { id: 'fifty', name: { tr: 'Yol Arkadaşı', en: 'Road Regular' }, how: { tr: '50 yarış bitir', en: 'Finish 50 races' }, has: s => s.races >= 50 },
   { id: 'tokyo', name: { tr: 'Neon Işıkları', en: 'Neon Lights' }, how: { tr: 'Tokyo finalini kazan', en: 'Win the Tokyo finale' }, has: s => !!s.stars[EVENTS[79].id] },
+  { id: 'home', name: { tr: 'Üç Ülke', en: 'Three Countries' }, how: { tr: 'Ankara’daki son düelloyu kazan', en: 'Win the last duel in Ankara' }, has: s => !!s.stars[EVENTS[114].id] },
 ];
 /** Adds what has just been earned to the save and hands it back. */
 export const award = (s: Save, f: Feat): typeof ACHIEVEMENTS => {

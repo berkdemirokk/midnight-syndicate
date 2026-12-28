@@ -1,8 +1,13 @@
 /** Where and when a race is run. Data only (no rendering), so the simulation and the career read it too. */
 export type Time = 'night' | 'sunset' | 'day';
 /** A stretch of one side where a landmark stands instead of the terrace: from s for len metres, set back that far behind the pavement. */
-export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail' | 'basilica' | 'duomo'; s: number; len: number; side: 1 | -1; set: number; }
+export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail' | 'basilica' | 'duomo' | 'own'; s: number; len: number; side: 1 | -1; set: number;
+  /** 'own' is built by the city's file (world/cities.ts). Its footprint for the sun's shade: z of the middle, half width, depth, height. */
+  foot?: [number, number, number, number]; }
+/** Every country has at least three cities; Istanbul's quarters count as one. */
+export type Country = 'tr' | 'jp' | 'it';
 export interface Place {
+  country: Country;
   name: { tr: string; en: string };
   /** Centre line of the closed loop, metres. Forward at heading 0 is -Z; start line at the first point; 1800 to 3200 m round. */
   pts: [number, number][];
@@ -20,7 +25,9 @@ export interface Place {
     /** A Tokyo side street: narrow buildings of many tenants, a lit sign for every floor (world/tokyo.ts). */
     tokyo?: boolean;
     /** Rendered Italian town houses over arched shops, and that town's own far shore (world/italy.ts). */
-    italy?: 'napoli' | 'como' };
+    italy?: 'napoli' | 'como';
+    /** Frontage of a house built by the city's file: least width, and how much more it may be. */
+    front?: [number, number] };
   /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
    *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). edge: what lines the bends,
    *  'barrier' (the default) the circuit's concrete barriers with chevrons, 'kerb' a residential street's high kerbs, steel bollards and a
@@ -51,43 +58,43 @@ const blocks = (corners: ([number, number] | [number, number, number])[], r0: nu
   for (let k = 0, i = 0, acc = 0; k < n; k++) { const s = (k * total) / n; while (acc + L[i] < s) acc += L[i++]; const f = (s - acc) / L[i], p = path[i], q = path[(i + 1) % path.length]; out.push([Math.round((p[0] + (q[0] - p[0]) * f) * 100) / 100, Math.round((p[1] + (q[1] - p[1]) * f) * 100) / 100]); }
   return out;
 };
-export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo' | 'napoli' | 'como', Place> = {
+export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo' | 'napoli' | 'como' | 'roma' | 'osaka' | 'kyoto' | 'izmir' | 'ankara', Place> = {
   /** Coast road (sea on the left), inland turn, shop street back. */
-  coast: { name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
+  coast: { country: 'tr', name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
     sea: 760, walk: 5.5, lots: [],
     houses: { kinds: [0, 1, 2, 3, 4, 5, 6, 7], floors: (s, x) => (s > 760 ? (x < 0.3 ? 2 : x < 0.75 ? 3 : 4) : x < 0.55 ? 2 : 3), tall: 1, block: 0, arcade: 0 },
     street: { parked: 0.15, trees: 0.75, cafe: 0.34, scooter: 0.15, people: 1, garland: 27 } },
   /** İstiklal and Taksim: one long tram street between tall old fronts, then tight turns back through the quarter. */
-  beyoglu: { name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: [[0, 350], [0, 150], [0, -80], [0, -300], [-4, -390], [30, -450], [100, -450], [130, -390], [125, -300], [170, -230], [240, -220], [265, -150], [230, -80], [150, -60], [110, -5], [125, 70], [200, 90], [238, 155], [214, 232], [150, 250], [112, 300], [135, 375], [102, 436], [40, 436], [5, 400]],
+  beyoglu: { country: 'tr', name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: [[0, 350], [0, 150], [0, -80], [0, -300], [-4, -390], [30, -450], [100, -450], [130, -390], [125, -300], [170, -230], [240, -220], [265, -150], [230, -80], [150, -60], [110, -5], [125, 70], [200, 90], [238, 155], [214, 232], [150, 250], [112, 300], [135, 375], [102, 436], [40, 436], [5, 400]],
     sea: 0, walk: 5.5, tram: 660,
     lots: [{ what: 'square', s: 55, len: 96, side: 1, set: 26 }, { what: 'church', s: 392, len: 30, side: -1, set: 9 }, { what: 'consulate', s: 560, len: 40, side: 1, set: 10 }],
     houses: { kinds: [1, 3, 5, 7, 4, 1, 6, 5, 0, 3, 2], floors: (_s, x) => (x < 0.25 ? 3 : x < 0.75 ? 4 : 5), tall: 1.08, block: 0, arcade: 9 },
     street: { parked: 0.05, trees: 0, cafe: 0.14, scooter: 0.1, people: 1.7, garland: 15 } },
   /** Nişantaşı: a flowing boulevard, wide pavements, plane trees, rounded apartment blocks over bright shop windows. */
-  nisantasi: { name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: [[0, 300], [0, 120], [22, -40], [-6, -200], [8, -340], [90, -430], [220, -440], [320, -370], [330, -250], [270, -150], [290, -20], [370, 80], [380, 210], [300, 300], [200, 290], [130, 360], [60, 420], [10, 380]],
+  nisantasi: { country: 'tr', name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: [[0, 300], [0, 120], [22, -40], [-6, -200], [8, -340], [90, -430], [220, -440], [320, -370], [330, -250], [270, -150], [290, -20], [370, 80], [380, 210], [300, 300], [200, 290], [130, 360], [60, 420], [10, 380]],
     sea: 0, walk: 7.5, shato: 90, lots: [],
     houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.5 ? 4 : 5), tall: 1, block: 0.62, arcade: 0 },
     street: { parked: 0.15, trees: 1, cafe: 0.4, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
   /** Galata: the old tower over its little square, then one bend after another through close, tall streets. */
-  galata: { name: { tr: 'Galata', en: 'Galata' }, pts: [[0, 320], [0, 160], [4, 0], [-8, -140], [-50, -240], [-36, -350], [50, -400], [130, -350], [140, -240], [100, -140], [140, -50], [240, -60], [320, -130], [410, -90], [420, 20], [350, 90], [240, 70], [150, 100], [130, 200], [200, 270], [230, 370], [150, 440], [50, 430], [5, 385]],
+  galata: { country: 'tr', name: { tr: 'Galata', en: 'Galata' }, pts: [[0, 320], [0, 160], [4, 0], [-8, -140], [-50, -240], [-36, -350], [50, -400], [130, -350], [140, -240], [100, -140], [140, -50], [240, -60], [320, -130], [410, -90], [420, 20], [350, 90], [240, 70], [150, 100], [130, 200], [200, 270], [230, 370], [150, 440], [50, 430], [5, 385]],
     sea: 0, walk: 5, lots: [{ what: 'tower', s: 462, len: 60, side: 1, set: 33 }],
     houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.35 ? 3 : x < 0.8 ? 4 : 5), tall: 1.02, block: 0, arcade: 13 },
     street: { parked: 0.08, trees: 0.12, cafe: 0.46, scooter: 0.3, people: 1.5, garland: 19 } },
   /** Bağdat Caddesi: the longest and quickest road, wide pavements under plane trees, apartment blocks over the shops. */
-  bagdat: { name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: [[0, 480], [0, 240], [14, 0], [-10, -240], [4, -470], [60, -600], [180, -630], [270, -540], [255, -400], [190, -270], [170, -120], [230, 20], [330, 130], [350, 280], [280, 400], [190, 480], [150, 600], [80, 650], [15, 590]],
+  bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: [[0, 480], [0, 240], [14, 0], [-10, -240], [4, -470], [60, -600], [180, -630], [270, -540], [255, -400], [190, -270], [170, -120], [230, 20], [330, 130], [350, 280], [280, 400], [190, 480], [150, 600], [80, 650], [15, 590]],
     sea: 0, walk: 8, lots: [],
     houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.8 ? 4 : 5), tall: 0.98, block: 0.85, arcade: 0 },
     street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 1.3, garland: 0, smart: true } },
   /** Yıldırım Mahallesi: one long avenue past the mosque square, then right angle after right angle round the blocks of flats, cars on both kerbs, wires overhead.
    *  The corners are rounded wide (55 m): with tighter ones a car left alone, bounced round by the barriers, ran as fast as a careful driver. */
-  yildirim: { name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },
+  yildirim: { country: 'tr', name: { tr: 'Yıldırım Mahallesi', en: 'Yildirim Quarter' },
     pts: blocks([[0, 280], [7, 130, 500], [-5, -30, 500], [4, -180, 500], [0, -300], [130, -300], [130, -185], [260, -185], [260, -300], [385, -300], [385, -40], [270, -40], [270, 100], [140, 100], [140, 215], [270, 215], [270, 340], [0, 340]], 55),
     sea: 0, walk: 5, lots: [{ what: 'mosque', s: 300, len: 62, side: 1, set: 30 }],
     houses: { kinds: [2, 6, 3, 5, 1], floors: (_s, x) => (x < 0.12 ? 3 : x < 0.38 ? 4 : x < 0.78 ? 5 : 6), tall: 0.96, block: 0.8, arcade: 0, plain: true },
     street: { parked: 0.55, trees: 0.08, cafe: 0.12, scooter: 0.32, people: 1, garland: 0, wires: 22, edge: 'kerb' } },
   /** Balat: the Golden Horn shore road, water on the left, then up into the quarter's narrow cobbled lanes, bend after bend between rows of bay-windowed
    *  houses in strong paint, past the red-brick school on its terrace. */
-  balat: { name: { tr: 'Balat', en: 'Balat' },
+  balat: { country: 'tr', name: { tr: 'Balat', en: 'Balat' },
     pts: [[0, 300], [0, 120], [3, -60], [-2, -230], [25, -325], [95, -348], [145, -302], [158, -228], [212, -190], [283, -214], [345, -178], [348, -102], [292, -62], [246, -5], [268, 62], [318, 104], [310, 172], [240, 194], [192, 236], [198, 300], [152, 360], [90, 397], [30, 382], [5, 345]],
     sea: 560, walk: 4, setts: [585, 1975], inlet: 640, lots: [{ what: 'school', s: 318, len: 72, side: 1, set: 18 }],
     // The footings rise and fall along each lane, one side uphill of the other, and which side changes from lane to lane
@@ -95,20 +102,49 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
       cumba: { climb: (s, side) => { if (s < 600 || s > 1950) return 0; const k = Math.min(1, (s - 600) / 80, (1950 - s) / 80), up = Math.sin(s / 140 + 0.6) * side > 0 ? 1 : 0.25; return k * up * Math.max(0, 1 + 0.55 * Math.sin(s / 37) + 0.25 * Math.sin(s / 13 + side * 2)); } } },
     street: { parked: 0.12, trees: 0.06, cafe: 0.3, scooter: 0.3, people: 1.1, garland: 0, edge: 'kerb', laundry: 27 } },
   /** Tokyo: a neon avenue past a crossing under giant screens, then block after block of narrow buildings with a sign for every floor. */
-  tokyo: { name: { tr: 'Tokyo', en: 'Tokyo' },
+  tokyo: { country: 'jp', name: { tr: 'Tokyo', en: 'Tokyo' },
     pts: blocks([[0, 320], [0, 40], [-34, -130], [-34, -330], [110, -400], [240, -330], [240, -180], [120, -90], [120, 40], [250, 90], [370, 10], [450, 130], [400, 270], [260, 250], [150, 300], [120, 420], [20, 420]], 52),
     sea: 0, walk: 4.5, lots: [{ what: 'screens', s: 330, len: 58, side: 1, set: 24 }, { what: 'rail', s: 552, len: 13, side: 1, set: 0 }, { what: 'rail', s: 552, len: 13, side: -1, set: 0 }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.2 ? 4 : x < 0.55 ? 6 : x < 0.85 ? 7 : 9), tall: 1, block: 1, arcade: 0, tokyo: true },
     street: { parked: 0.1, trees: 0, cafe: 0, scooter: 0.18, people: 1.7, garland: 0, wires: 26 } },
   /** Naples: along the bay with the volcano across the water, past the castle, then up between tall houses hung with washing. */
-  napoli: { name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [0, 110], [-10, -90], [0, -290], [14, -440], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
+  napoli: { country: 'it', name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [0, 110], [-10, -90], [0, -290], [14, -440], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
     sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
     houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
     street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 34 } },
   /** Como: the lake shore under dark mountains, a round hall on the water, then the old town and its cathedral square. */
-  como: { name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [-6, 140], [16, -60], [-10, -260], [24, -420], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
+  como: { country: 'it', name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [-6, 140], [16, -60], [-10, -260], [24, -420], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
     sea: 720, walk: 5.5, lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.55 ? 2 : x < 0.9 ? 3 : 4), tall: 1, block: 1, arcade: 0, italy: 'como' },
     street: { parked: 0.12, trees: 0.8, cafe: 0.45, scooter: 0.3, people: 1.1, garland: 24 } },
+  /** Rome: past the great arena, then round the old centre between ochre palaces to a fountain square. */
+  roma: { country: 'it', name: { tr: 'Roma', en: 'Rome' },
+    pts: blocks([[0, 340], [0, 60], [-26, -140], [-6, -340], [120, -440], [270, -400], [300, -260], [180, -160], [170, -20], [300, 40], [430, -10], [480, 130], [390, 250], [250, 220], [150, 300], [120, 430], [20, 430]], 52),
+    sea: 0, walk: 6, lots: [{ what: 'own', s: 300, len: 84, side: 1, set: 14, foot: [-24, 34, 48, 26] }, { what: 'own', s: 1460, len: 50, side: 1, set: 17, foot: [-4, 18, 10, 18] }],
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.35 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, front: [11, 4.5] },
+    street: { parked: 0.16, trees: 0.45, cafe: 0.5, scooter: 0.55, people: 1.5, garland: 0 } },
+  /** Osaka: a canal lined with giant lit signs on the left, then the food streets behind it. */
+  osaka: { country: 'jp', name: { tr: 'Osaka', en: 'Osaka' },
+    pts: [[0, 310], [0, 100], [0, -120], [-4, -330], [22, -440], [110, -490], [205, -445], [220, -345], [150, -260], [160, -155], [250, -110], [350, -165], [440, -95], [430, 35], [320, 85], [205, 60], [135, 130], [165, 235], [265, 290], [255, 390], [140, 435], [45, 420], [5, 370]],
+    sea: 640, walk: 4.5, inlet: 640, lots: [{ what: 'own', s: 1660, len: 56, side: 1, set: 30, foot: [-8, 16, 24, 40] }],
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.7 ? 5 : x < 0.92 ? 6 : 8), tall: 1, block: 1, arcade: 0, front: [6, 5] },
+    street: { parked: 0.06, trees: 0, cafe: 0, scooter: 0.35, people: 1.8, garland: 0, wires: 30 } },
+  /** Kyoto: dark timber town houses and paper lanterns, stone lanes, a five-storey pagoda and a row of red gates. */
+  kyoto: { country: 'jp', name: { tr: 'Kyoto', en: 'Kyoto' },
+    pts: [[0, 330], [0, 150], [12, -30], [-6, -200], [12, -340], [90, -425], [190, -400], [215, -300], [165, -200], [200, -100], [300, -80], [390, -140], [470, -70], [455, 50], [350, 95], [290, 180], [330, 290], [265, 385], [150, 400], [75, 430], [14, 400]],
+    sea: 0, walk: 4, setts: [420, 1500], lots: [{ what: 'own', s: 330, len: 60, side: 1, set: 30, foot: [-10, 7, 14, 38] }, { what: 'own', s: 1580, len: 44, side: 1, set: 18, foot: [-6, 8, 12, 10] }],
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.85 ? 2 : 3), tall: 1, block: 1, arcade: 0, front: [6, 3.5] },
+    street: { parked: 0.05, trees: 0.35, cafe: 0, scooter: 0.12, people: 1.1, garland: 0, edge: 'kerb' } },
+  /** Izmir: the long quay with its palms and grass, the clock tower square, then the lanes of the old bazaar. */
+  izmir: { country: 'tr', name: { tr: 'İzmir', en: 'Izmir' }, pts: [[0, 420], [0, 180], [8, -60], [-6, -300], [10, -500], [80, -590], [190, -580], [240, -480], [200, -370], [210, -250], [300, -180], [310, -60], [225, 20], [200, 140], [280, 230], [290, 350], [210, 440], [110, 500], [30, 490]],
+    sea: 850, walk: 7, lots: [{ what: 'own', s: 1400, len: 60, side: 1, set: 30, foot: [15, 4, 8, 25] }],
+    houses: { kinds: [1], floors: (s, x) => (s < 850 ? (x < 0.4 ? 6 : x < 0.8 ? 7 : 8) : x < 0.5 ? 2 : x < 0.85 ? 3 : 4), tall: 1, block: 1, arcade: 0, front: [10, 5] },
+    street: { parked: 0.12, trees: 0, cafe: 0.5, scooter: 0.25, people: 1.4, garland: 24 } },
+  /** Ankara: a broad boulevard of stone-faced offices and poplars, the old citadel floodlit on its hill, then the wooden houses below it. */
+  ankara: { country: 'tr', name: { tr: 'Ankara', en: 'Ankara' },
+    pts: blocks([[0, 380], [0, 100], [6, -150], [0, -380], [140, -470], [290, -430], [310, -280], [195, -190], [200, -50], [330, 0], [470, -40], [530, 90], [450, 220], [300, 200], [180, 280], [190, 420], [90, 490], [10, 460]], 58),
+    sea: 0, walk: 7, lots: [{ what: 'own', s: 380, len: 70, side: 1, set: 34, foot: [-4, 30, 22, 22] }, { what: 'own', s: 1540, len: 50, side: 1, set: 24, foot: [-3, 4, 4, 12] }],
+    houses: { kinds: [1], floors: (s, x) => (s < 1000 ? (x < 0.4 ? 5 : x < 0.8 ? 6 : 8) : x < 0.6 ? 2 : 3), tall: 1, block: 1, arcade: 0, front: [10, 6] },
+    street: { parked: 0.22, trees: 0.9, cafe: 0.25, scooter: 0.08, people: 1.2, garland: 0 } },
 };
 export type PlaceId = keyof typeof PLACES;

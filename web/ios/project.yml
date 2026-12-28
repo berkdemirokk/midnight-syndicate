@@ -32,7 +32,6 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationPortrait
     entitlements:
       path: StreetEmpire.entitlements
       properties:

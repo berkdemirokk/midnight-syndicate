@@ -6,6 +6,7 @@ import { decalMap, paveMap, roadMask } from './atlas';
 import { BEND, H, KERB, type Layout } from './kit';
 import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
+import { CITIES } from './cities';
 
 export interface Reflect { tex: { value: THREE.Texture | null }; mat: { value: THREE.Matrix4 }; on: { value: number }; }
 type Kind = 'road' | 'pave' | 'mark' | 'sea';
@@ -131,7 +132,7 @@ export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
     const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along), road));
     out.push(new THREE.Mesh(mergeGeometries([-1, 1].map(sd => strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), a, b, pv)))!, pave));
   }
-  const mark = wet({ map: decalMap(lay.place.houses.tokyo ? '徐行' : lay.place.houses.italy ? 'PIANO' : undefined), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'mark', lay, ref), marks: THREE.BufferGeometry[] = [], decal = (s: number, len: number, d0: number, d1: number, u0: number, v0: number, u1: number, v1: number): void => { const g = strip(lay, [[d0, 0.006, u0], [d1, 0.006, u1]], s, s + len, 1, 2), u = g.getAttribute('uv'), k = g.getAttribute('trk'); for (let i = 0; i < u.count; i++) u.setY(i, v0 + ((k.getY(i) - s) / len) * (v1 - v0)); marks.push(g); };
+  const mark = wet({ map: decalMap(CITIES[lay.t.place]?.slow ?? (lay.place.houses.tokyo ? '徐行' : lay.place.houses.italy ? 'PIANO' : undefined)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'mark', lay, ref), marks: THREE.BufferGeometry[] = [], decal = (s: number, len: number, d0: number, d1: number, u0: number, v0: number, u1: number, v1: number): void => { const g = strip(lay, [[d0, 0.006, u0], [d1, 0.006, u1]], s, s + len, 1, 2), u = g.getAttribute('uv'), k = g.getAttribute('trk'); for (let i = 0; i < u.count; i++) u.setY(i, v0 + ((k.getY(i) - s) / len) * (v1 - v0)); marks.push(g); };
   decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905].filter(s => !lay.place.setts || s < lay.place.setts[0] - 40 || s > lay.place.setts[1] + 6)) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }
   const m = new THREE.Mesh(mergeGeometries(marks)!, mark); m.renderOrder = -1; out.push(m);
   if (!lay.sea) return out;

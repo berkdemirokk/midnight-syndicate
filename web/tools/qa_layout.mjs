@@ -9,7 +9,7 @@ for (const size of sizes) {
   const look = async (name, root) => { await p.waitForTimeout(600); const out = await p.evaluate(([root, inset]) => {
       const vis = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }), name = e => e.id || e.dataset.id || e.dataset.part || e.tagName.toLowerCase() + ':' + e.textContent.trim().slice(0, 14);
       const all = [...document.querySelectorAll(root)].filter(vis), out = [], box = [];
-      for (const e of all) { let r = e.getBoundingClientRect(); if (e.matches('#calltitle,#callsub,#dname,#dscore,#dgain,#warn')) { const g = document.createRange(); g.selectNodeContents(e); r = g.getBoundingClientRect(); } if (!r.width) continue; const scroll = e.closest('#strip,#parts,#r-list,dialog[id=d-settings] p'); if (scroll) continue; box.push([e, r]);
+      for (const e of all) { let r = e.getBoundingClientRect(); if (e.matches('#calltitle,#callsub,#dname,#dscore,#dgain,#warn')) { const g = document.createRange(); g.selectNodeContents(e); r = g.getBoundingClientRect(); } if (!r.width) continue; const scroll = e.closest('#strip,#parts,#r-list,#set-scroll,dialog[id=d-settings] p'); if (scroll) continue; box.push([e, r]);
         if (e.matches('button,summary') && (r.width < 43.5 || r.height < 43.5)) out.push(`${name(e)} small ${Math.round(r.width)}x${Math.round(r.height)}`);
         if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`${name(e)} OFF SCREEN ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
         else if (r.left < inset[3] - 1 || r.top < inset[0] - 1 || r.right > innerWidth - inset[1] + 1 || r.bottom > innerHeight - inset[2] + 1) out.push(`${name(e)} in notch/home inset ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);

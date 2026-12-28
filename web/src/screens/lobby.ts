@@ -5,11 +5,10 @@
 import type { Look } from '../career';
 import { FLEET, type CarId } from '../car/fleet';
 import { $, q } from '../ctx';
-import { say } from '../lang';
 import type { Garage } from '../garage';
-import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Sky, type Transport } from '../net';
-import { PLACES, type PlaceId } from '../race/place';
+import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Transport } from '../net';
 import { show } from './motion';
+import { placePicker } from './places';
 import { keep, settings } from './settings';
 import { avatar, myRank, sample } from './ranking';
 import { rating, spec, starCount } from '../career';
@@ -31,8 +30,10 @@ export class Lobby {
   private session?: Session; private live?: Session;
   private wanted = false; private timer = 0; private since = 0; private from = 0; private myName = ''; private myId = ''; private readonly pics = new Map<string, Promise<string>>();
   private readonly dialog = $<HTMLDialogElement>('#d-online');
+  private readonly roads = placePicker(place => this.session?.update({ place }));
+  private readonly sky = make('div', '', 'seg'); private readonly skies = SKIES.map(v => { const b = make('button', T.skies[v]); b.append(make('small')); b.onclick = () => this.session?.update({ sky: v }); this.sky.append(b); return { v, b }; });
   constructor(private readonly ui: Screens, private readonly garage: Garage, private readonly quick: () => void, rank: () => void) {
-    $('#d-online h2').textContent = T.online; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
+    this.sky.role = 'group'; this.sky.ariaLabel = T.weather; $('#d-online h2').textContent = T.online; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
     $('#o-close').onclick = () => this.dialog.close(); $('#o-rank').onclick = rank; $('#o-invite').onclick = () => gc({ cmd: 'invite' }); $('#o-fill').onclick = () => this.fill();
     // However the room is closed, we are out of it; a race that has begun keeps its session
     this.dialog.addEventListener('close', () => { clearInterval(this.timer); const s = this.session; this.session = undefined; if (s && !s.setup) { s.leave(); if (s === this.live) $('#f-retry').hidden = true; } });
@@ -79,7 +80,7 @@ export class Lobby {
   }
   private standing(): string { const rank = myRank(); return `${T.levelShort(1 + Math.floor(starCount(this.ui.save) / 5))}${rank ? ` · #${rank.rank}` : ''}`; }
   private enter(session: Session): void {
-    $('#o-rows').replaceChildren(); // a new room shows its chosen place, not where the last room's row was scrolled
+    $('#o-rows').replaceChildren(); this.roads.show(session.mine.place ?? 'coast');
     this.session = session; this.since = performance.now() / 1000; this.from = 0;
     session.onchange = () => this.paint();
     session.onfail = why => { if (why === 'cancel') return this.dialog.close(); session.leave(); this.session = undefined; clearInterval(this.timer); this.none(); };
@@ -113,24 +114,16 @@ export class Lobby {
       li.append(avatar(p.name, p.id), make('b', p.name), img);
       // Car and power for everyone; level and ranking place only for yourself, which is all this phone knows
       if (p.car) li.append(make('small', `${FLEET[p.car].name} · ${T.power} ${rating(p.me ? spec(this.ui.save, p.car) : FLEET[p.car].spec)}`));
-      if (p.me) li.append(make('small', this.standing()));
-      li.append(make('small', p.ready ? T.isReady : p.car ? T.connected : T.joining, p.ready || !p.car ? '' : 'on'));
+      li.append(make('small', `${p.me ? `${this.standing()} · ` : ''}${p.ready ? T.isReady : p.car ? T.connected : T.joining}`, p.ready || !p.car ? '' : 'on'));
       return li;
     });
     while (seats.length < SEATS) { const li = make('li', '', 'empty seek'), k = seats.length - 1; li.append(make('i', '?', 'avatar'), make('b', T.seek), make('small', `${CPU[k]} · ${T.cpuFills}`)); seats.push(li); }
     $('#o-seats').replaceChildren(...seats);
-    const votes = [me, ...s.peers.values()], seg = <V extends string>(values: V[], mine: V | undefined, name: (v: V) => string, count: (v: V) => number, pick: (v: V) => void): HTMLElement => {
-      const d = make('div', '', 'seg'); d.role = 'group';
-      for (const v of values) { const b = make('button', name(v)), n = count(v); b.ariaPressed = String(v === mine); b.ariaLabel = n ? `${name(v)}, ${T.votes(n)}` : name(v); b.append(make('small', '●'.repeat(n))); b.onclick = () => pick(v); d.append(b); }
-      return d;
-    };
-    // The places row scrolls sideways: a new paint keeps where the thumb left it
-    const was = $('#o-rows').firstElementChild?.scrollLeft;
-    $('#o-rows').replaceChildren(
-      seg<PlaceId>(Object.keys(PLACES) as PlaceId[], me.place, v => say(PLACES[v].name), v => votes.filter(x => x.place === v).length, place => s.update({ place })),
-      seg<Sky>(SKIES, me.sky, v => T.skies[v], v => votes.filter(x => x.sky === v).length, sky => s.update({ sky })));
-    const places = $('#o-rows').firstElementChild as HTMLElement; places.classList.add('places'); if (was !== undefined) places.scrollLeft = was; else places.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    Array.from(places.children).forEach((b, i) => (b as HTMLElement).style.setProperty('--art', `url("${new URL(`places/${Object.keys(PLACES)[i]}.webp`, document.baseURI)}")`));
+    const votes = [me, ...s.peers.values()], rows = $('#o-rows');
+    for (const { v, b } of this.skies) { const n = votes.filter(x => x.sky === v).length; b.ariaPressed = String(v === me.sky); b.ariaLabel = n ? `${T.skies[v]}, ${T.votes(n)}` : T.skies[v]; b.lastElementChild!.textContent = '●'.repeat(n); }
+    this.roads.paint(me.place ?? 'coast', v => votes.filter(x => x.place === v).length);
+    // attached once per room: moving them again would drop the thumb's focus
+    if (rows.firstElementChild !== this.roads.tabs) rows.replaceChildren(this.roads.tabs, this.sky, this.roads.tiles);
     $('#o-go').textContent = me.ready ? T.unready : T.ready;
     this.clock();
   }

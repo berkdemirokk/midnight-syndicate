@@ -194,14 +194,14 @@ export class RaceView {
   }
   /** The chase camera, the run along the grid before the start and the turn around the car after the flag. */
   private drive(R: Race, dt: number): void {
-    const me = R.player, v = me.speed, T = R.track, tall = innerHeight > innerWidth, fast = clamp(v / 80, 0, 1), rush = smooth((v - 22) / 48) /* nothing at 80 km/h, all of it at 250 */, calm = this.calm, t = this.t, k = dt > 0 ? 1 : 0;
+    const me = R.player, v = me.speed, T = R.track, fast = clamp(v / 80, 0, 1), rush = smooth((v - 22) / 48) /* nothing at 80 km/h, all of it at 250 */, calm = this.calm, t = this.t, k = dt > 0 ? 1 : 0;
     // Follow the direction of travel, so a drift shows the car's flank
-    const dir = v > 4 ? Math.atan2(-me.vx, -me.vz) : me.h, mix = me.h + wrap(dir - me.h) * (tall ? 0.42 : 0.68); // a narrow screen follows the nose more, to keep the car in frame
+    const dir = v > 4 ? Math.atan2(-me.vx, -me.vz) : me.h, mix = me.h + wrap(dir - me.h) * 0.68;
     this.camYaw += wrap(mix - this.camYaw) * ease(5.5, dt);
     // Weight: falls behind under power, closes under braking, is thrown to the outside of a bend
     this.lag += (clamp(me.longG, -1.2, 1.2) * (calm ? 0.2 : 0.62) - this.lag) * ease(3.2, dt);
     this.side += (clamp(-me.latG * 0.3, -0.5, 0.5) * (calm ? 0.3 : 1) - this.side) * ease(3.5, dt);
-    const bend = T.k[Math.floor((me.s + 8 + v * 0.55) / T.step) % T.n]; this.into += (clamp(bend * (v + 15) * 4.2, -1.8, 1.8) * (tall ? 0.35 : 1) - this.into) * ease(2.6, dt);
+    const bend = T.k[Math.floor((me.s + 8 + v * 0.55) / T.step) % T.n]; this.into += (clamp(bend * (v + 15) * 4.2, -1.8, 1.8) - this.into) * ease(2.6, dt);
     if (me.boosting && !this.boosted && !calm) { this.punch.v += 7; } this.boosted = me.boosting;
     if (R.skills.count !== this.seenSkill) { this.seenSkill = R.skills.count; if (R.skills.last === 'near' && !calm) this.punch.v += 4; }
     pull(this.punch, 0, 42, 8.5, dt);
@@ -209,20 +209,20 @@ export class RaceView {
     // A rival between the lens and the car: rise over it
     this.push += ((me.boosting && !calm ? 0.45 : 0) - this.push) * ease(3, dt);
     // The car covers about a fifth of the picture: longer tails stand the camera further back by the same length
-    const d = FLEET[this.ids[this.ids.length - 1]].dim, rear = d.length - (d.axleF + d.axleR) / 2 - 2.3 + (tall ? 0 : 0.75);
-    const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), base = (tall ? 7.5 : touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) + rear, tail = d.length - (d.axleF + d.axleR) / 2,
+    const d = FLEET[this.ids[this.ids.length - 1]].dim, rear = d.length - (d.axleF + d.axleR) / 2 - 2.3 + 0.75;
+    const far = settings.camera === 'far', yx = Math.sin(this.camYaw), yz = Math.cos(this.camYaw), base = (touch ? clamp(13.6 / cam.aspect, 5.9, 7.2) : 5.9) * (far ? 1.2 : 1) + rear, tail = d.length - (d.axleF + d.axleR) / 2,
     // as the lens widens with speed the camera closes in, so the car keeps its share of the picture while the street stretches round it
-    slow = tall ? 62 : 51, lens = Math.pow(Math.tan((slow * Math.PI) / 360) / Math.tan((Math.max(slow, this.fov) * Math.PI) / 360), 1),
+    slow = 51, lens = Math.pow(Math.tan((slow * Math.PI) / 360) / Math.tan((Math.max(slow, this.fov) * Math.PI) / 360), 1),
     wanted = tail + (base - tail) * lens + this.lag * 0.4 + this.punch.x * 0.2 + this.push * 0.3,
     // the owner's rule: however wide the lens gets, the car is drawn a sixth to a fifth of the picture. The plane that sets its drawn width is just inside the tail
     span = 1.9 * Math.max(d.trackF + d.tyreWF / 2, d.trackR + d.tyreWR / 2), plane = tail - 0.2, seen = 2 * Math.tan((Math.max(this.fov, slow) * Math.PI) / 360) * cam.aspect,
-    [least, most] = SHARE[far ? 'far' : 'chase'], back = tall ? wanted : clamp(wanted, plane + span / (most * seen), plane + span / (least * seen));
+    [least, most] = SHARE[far ? 'far' : 'chase'], back = clamp(wanted, plane + span / (most * seen), plane + span / (least * seen));
     let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
-    const high = (tall ? 2.75 : 1.96) + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15;
+    const high = 1.96 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15;
     let px = me.x + yx * back + yz * this.side, py = high, pz = me.z + yz * back - yx * this.side;
-    let ax = me.x - yx * 7 + yz * this.into, ay = (tall ? 0.9 : 0.92) - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
-    let fov = (tall ? 62 : 51) + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + this.punch.x * 5;
+    let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
+    let fov = 51 + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;
@@ -231,9 +231,9 @@ export class RaceView {
       const fx = -Math.sin(me.h), fz = -Math.cos(me.h), lead = Math.max(...R.cars.map(c => (c.x - me.x) * fx + (c.z - me.z) * fz));
       const e = smooth(u / 0.6), at = lead + 11.5 - 2.5 * e, out = (1.8 - 1.2 * e) * (me.d > 0 ? 1 : -1); // drifting to the middle of the road
       px = me.x + fx * at + fz * out; pz = me.z + fz * at - fx * out; py = 1.45 - 0.55 * e;
-      ax = me.x + fx * (lead - 8); az = me.z + fz * (lead - 8); ay = 0.6; fov = tall ? 62 : 50;
+      ax = me.x + fx * (lead - 8); az = me.z + fz * (lead - 8); ay = 0.6; fov = 50;
       // a chase opens looking back over your own car at the lights coming up behind it
-      if (this.chased) { const k = 8 - 1.5 * e; px = me.x + fx * k + fz * out * 0.5; pz = me.z + fz * k - fx * out * 0.5; py = 2.1; ax = me.x - fx * 24; az = me.z - fz * 24; ay = 0.5; fov = tall ? 56 : 36; }
+      if (this.chased) { const k = 8 - 1.5 * e; px = me.x + fx * k + fz * out * 0.5; pz = me.z + fz * k - fx * out * 0.5; py = 2.1; ax = me.x - fx * 24; az = me.z - fz * 24; ay = 0.5; fov = 36; }
     } else if (u < 1) {
       const w = smooth((u - 0.6) / 0.4), far = 2.6 * (1 - w);
       px += yx * far; pz += yz * far; py = mix_(0.75, py, w); ay = mix_(0.7, ay, w);
@@ -244,21 +244,21 @@ export class RaceView {
       const body = this.views[this.views.length - 1].near.body, h = this.hood; body.updateWorldMatrix(true, false);
       const p = this.at.copy(h).applyMatrix4(body.matrixWorld); px += (p.x - px) * hood; py += (p.y - py) * hood; pz += (p.z - pz) * hood;
       this.at.set(0, h.y - 1.7, h.z - 14).applyMatrix4(body.matrixWorld); ax += (this.at.x - ax) * hood; ay += (this.at.y - ay) * hood; az += (this.at.z - az) * hood;
-      fov += ((tall ? 76 : 60) + Math.pow(fast, 1.35) * (calm ? 6 : 12) + (me.boosting ? 3 : 0) - fov) * hood;
+      fov += (60 + Math.pow(fast, 1.35) * (calm ? 6 : 12) + (me.boosting ? 3 : 0) - fov) * hood;
     }
     // After the flag: swing round to the nose of the car, keeping it clear of the result
     if (R.phase === 'finish' && me.done && !calm) {
       const since = R.clock - me.done + (this.shown ? 2 : 0); this.orbit ||= me.d > 0 ? -1 : 1; /* after the finish shot, start nearly round */
-      const e = smooth(since / 2.8), yaw = this.camYaw + this.orbit * (e * 2.45 + Math.max(0, since - 2.8) * 0.05), far = back + ((tall ? 9.6 : 6.3) - back) * e, w = smooth(since / 1.2);
+      const e = smooth(since / 2.8), yaw = this.camYaw + this.orbit * (e * 2.45 + Math.max(0, since - 2.8) * 0.05), far = back + (6.3 - back) * e, w = smooth(since / 1.2);
       px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = py + (1.2 - py) * w;
-      const fx = (me.x - px) / far, fz = (me.z - pz) / far, shift = tall ? 0 : 2.1 * w;
-      ax += (me.x - fz * shift - ax) * w; az += (me.z + fx * shift - az) * w; ay += ((tall ? -1.1 : 0.75) - ay) * w; fov += ((tall ? 58 : 46) - fov) * w;
+      const fx = (me.x - px) / far, fz = (me.z - pz) / far, shift = 2.1 * w;
+      ax += (me.x - fz * shift - ax) * w; az += (me.z + fx * shift - az) * w; ay += (0.75 - ay) * w; fov += (46 - fov) * w;
     }
     // The finish shot: low and slow round the car, on the side the road leaves room
     if (this.moment) {
       this.shown = true; this.orbit ||= me.d > 0 ? -1 : 1;
       const k = this.moment / 2.5, yaw = me.h + this.orbit * (0.7 + 1.7 * k), far = 7.2 - 0.9 * k;
-      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = 0.5 + 0.35 * k; ax = me.x; az = me.z; ay = 0.6; fov = tall ? 56 : 38; this.fov = 0;
+      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = 0.5 + 0.35 * k; ax = me.x; az = me.z; ay = 0.6; fov = 38; this.fov = 0;
     }
     // Never through a wall or a post
     const n = T.near(px, pz, me.idx, this.near); if (Math.abs(n.d) > LIMIT) { const o = Math.abs(n.d) - LIMIT, g = Math.sign(n.d); px += n.tz * g * o; pz -= n.tx * g * o; }
