@@ -4,7 +4,7 @@ import type { Mode } from '../career';
 import { CHASE_TIME, Police, chasePlace } from './police';
 import { Traffic, type Vehicle } from './traffic';
 import { DriftScore, GHOST_DT, Skills, targetPlace, type Ghost } from './modes';
-import { rampSpots, type Ramp } from './ramps';
+import { launch, rampSpots, type Ramp, type RampKind } from './ramps';
 import { between, bypassesOf, island, outer, through, type Bypass } from './bypass';
 import { Smash } from './smash';
 export const ROAD = 15;
@@ -58,7 +58,7 @@ export class Track {
   }
 }
 
-export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; /** a person is there though nothing is pressed: their own throttle, or a phone held for tilt. Only the police ask; it moves nothing. */ hand?: boolean; } // steer +1 = right
+export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; /** the two player gestures (modes.ts Taps): nitro pressed twice, brake tapped twice */ burst?: boolean; turn?: boolean; /** a person is there though nothing is pressed: their own throttle, or a phone held for tilt. Only the police ask; it moves nothing. */ hand?: boolean; } // steer +1 = right
 /** engine: peak m/s². top: m/s. grip: cornering m/s². Optional: mass kg, drift angle and agility (1 = normal), aero drag (1 = normal), brake m/s². */
 export interface Spec { engine: number; top: number; grip: number; mass?: number; drift?: number; aero?: number; brake?: number; /** on a flooded road */ wet?: boolean; }
 export const KAGERO: Spec = { engine: 9.6, top: 74, grip: 16.5, mass: 1450, drift: 1, aero: 1, brake: 14 };
@@ -72,6 +72,10 @@ const WET_BITE = 0.8, WET_GRIP = 0.93;
 const GRAVITY = 9.81, TRIM = 0.15, AIR_DRAG = 0.8;
 const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
 const EDGE: [number, number, number] = [0, 0, 0];
+/** Seconds a full bar lasts when let go all at once, and its pull, m/s². */
+const BURST = 2.2, BURST_PULL = 11.5;
+/** The full turn on the ground: seconds it takes, the nitro it costs and the wait before another. */
+export const TURN = { time: 0.9, cost: 0.15, wait: 6 };
 const SPINE = [-AXLE, 0, AXLE];
 /** Fastest turn the car will take on at this speed, rad/s. */
 export const turnLimit = (v: number, spec: Spec): number => Math.min(Math.abs(v) * 0.11, (spec.grip * (spec.wet ? WET_GRIP : 1) * (1 + 0.1 * (v / spec.top) ** 2)) / Math.max(Math.abs(v), 6));
@@ -94,15 +98,17 @@ export class CarSim {
   private turn = 0; private pedal = 0; private sliding = 0; private full = 0; private stab = 0; private off = 0; private counter = 0; private self = 0; private recover = 0; /** spin knocked into the car by contact, rad/s */ kick = 0;
   /** metres of the wheels above the road, climb rate, seconds in the air so far, the ramp whose deck it is on (-1: none) */
   y = 0; vy = 0; air = 0; deck = -1;
-  /** jumps landed, how long the last one lasted and how long the one in progress will */
-  landings = 0; lastAir = 0; hang = 0;
+  /** jumps landed, how long the last one lasted and how long the one in progress will, and off what kind of ramp */
+  landings = 0; lastAir = 0; hang = 0; jumped: RampKind = 'low';
+  /** nitro bursts let go and seconds left of the one running; full turns begun, seconds left of the one running and the angle it has come round (the view adds it to h) */
+  bursts = 0; burst = 0; turns = 0; turning = 0; whirl = 0; private brim = 0; private turnWay = 1; private turnWait = 0; private readonly hold: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
   /** a roadblock ahead: where it stands and which way round, for scripted drivers */
   detour?: { s: number; d: number };
   constructor(readonly spec: Spec) {}
   get speed(): number { return Math.hypot(this.vx, this.vz); }
   get turnRate(): number { return this.turn; } // rad/s, + right
   get mass(): number { return this.spec.mass ?? 1450; }
-  place(t: Track, s: number, d: number): void { const p = t.at(s, d); Object.assign(this, { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, yaw: 0, turn: 0, idx: -1, lap: 0, y: 0, vy: 0, air: 0, deck: -1 }); this.locate(t); this.last = this.s; }
+  place(t: Track, s: number, d: number): void { const p = t.at(s, d); Object.assign(this, { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, yaw: 0, turn: 0, idx: -1, lap: 0, y: 0, vy: 0, air: 0, deck: -1, burst: 0, turning: 0, whirl: 0 }); this.locate(t); this.last = this.s; }
   /** Metres since the start line of lap one; negative on the grid. */
   progress(t: Track): number { return this.lap * t.length + this.s; }
   private readonly found: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
@@ -111,16 +117,24 @@ export class CarSim {
   step(dt: number, t: Track, inp: Input): void {
     this.untouched = inp.steer || inp.brake || inp.nitro || inp.hand ? 0 : this.untouched + dt;
     this.spun = Math.max(0, this.spun - dt); this.bumped = Math.max(0, this.bumped - dt);
+    this.brim = this.nitro >= 0.995 ? 0.45 : this.brim - dt; // the second tap comes a moment after the first has begun to drain the bar
+    this.turnWait = Math.max(0, this.turnWait - dt); if (this.burst > 0) this.burst = Math.max(0, this.burst - dt);
     if (this.y > 0 && this.deck < 0) return this.fly(dt, t, inp);
-    if (this.spin > 0) { this.spinOut(dt, t); return this.ramp(dt, t); }
+    if (this.spin > 0) { this.turning = this.whirl = this.burst = 0; this.spinOut(dt, t); return this.ramp(dt, t); }
+    if (inp.burst && this.brim > 0 && this.burst <= 0 && this.speed > 15) { this.burst = BURST; this.nitro = this.brim = 0; this.bursts++; }
+    if (inp.turn && this.turning <= 0 && this.canTurn(t, inp)) { this.turning = TURN.time; this.turnWait = TURN.wait; this.turnWay = Math.sign(inp.steer) || 1; this.nitro -= TURN.cost; this.turns++; }
+    if (this.turning > 0) { // the car goes on as it was going while the body comes round
+      this.turning = Math.max(0, this.turning - dt); const p = 1 - this.turning / TURN.time; this.whirl = this.turning ? this.turnWay * Math.PI * 2 * p * p * (3 - 2 * p) : 0;
+      this.hold.throttle = inp.throttle; inp = this.hold; const k = Math.exp(-dt * 0.1); this.vx *= k; this.vz *= k;
+    }
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
     let v = Math.hypot(u, w); const fwd = u > 6 && u > v * 0.3;
     // Pedals and wheel take a moment: the pads press in, the wheel winds on slower than it comes back.
     this.braking = inp.brake > 0.1; this.pedal += clamp(inp.brake - this.pedal, -dt * 12, dt * 9);
     const back = Math.abs(inp.steer) < Math.abs(this.steer) || inp.steer * this.steer < 0;
     this.steer += clamp(inp.steer - this.steer, -dt * (back ? 9 : 8), dt * (back ? 9 : 8));
-    this.boosting = inp.nitro && this.nitro > 0 && u > 5;
-    if (this.boosting) this.nitro = Math.max(0, this.nitro - dt * 0.28);
+    this.boosting = ((inp.nitro && this.nitro > 0) || this.burst > 0) && u > 5;
+    if (this.boosting && this.burst <= 0) this.nitro = Math.max(0, this.nitro - dt * 0.28);
 
     // Drift: brake with the wheel fully over (a stab, or held down) lets the tail go; countersteer, or letting go of the wheel, catches it.
     // Deliberate only: the wheel is already hard over, then the brake is stabbed. Braking first and turning after just brakes.
@@ -153,7 +167,7 @@ export class CarSim {
     a += this.draft * 1.4 * inp.throttle;
     if (this.sling > 0) { this.sling -= dt; a += 4.5 * inp.throttle; }
     if (this.recover > 0) { this.recover -= dt; a *= 1.2; } // gathering it up after a big hit
-    if (this.boosting) a += 6.5 * clamp((sp.top * 1.14 - v) / (sp.top * 0.18), 0, 1);
+    if (this.boosting) a += (this.burst > 0 ? BURST_PULL : 6.5) * clamp((sp.top * (this.burst > 0 ? 1.22 : 1.14) - v) / (sp.top * 0.18), 0, 1);
     let resist = ((e * KNEE) / sp.top - roll) * aero * (v / sp.top) ** 2 * (1 - 0.55 * this.draft) + roll;
     if (inp.throttle < 0.05) resist += 1.2 + 0.25 * (GEARS - this.gear); // engine braking
     const stop = this.pedal * (sp.brake ?? 14) * BITE * (sp.wet ? WET_BITE : 1) * (this.sliding ? 0.45 : 1);
@@ -211,17 +225,27 @@ export class CarSim {
     const k = Math.min(1, dt * 9), angle = fwd ? Math.abs(beta) : 0;
     this.latG += (ax / 9.81 - this.latG) * k; this.longG += ((v - Math.hypot(u, w)) / dt / 9.81 - this.longG) * k;
     this.drift = clamp((angle - 0.07) / 0.3, 0, 1);
-    this.slip += (clamp(Math.max((angle - 0.05) / 0.45, spin * 0.8, this.pedal > 0.8 && v > 10 ? 0.25 : 0), 0, 1) - this.slip) * k;
+    this.slip += (clamp(Math.max((angle - 0.05) / 0.45, spin * 0.8, this.turning > 0 ? 1 : 0, this.pedal > 0.8 && v > 10 ? 0.25 : 0), 0, 1) - this.slip) * k;
     this.nitro = Math.min(1, this.nitro + (this.boosting ? 0 : dt * 0.022));
     this.box(dt, v, inp.throttle, spin); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t); this.ramp(dt, t);
+  }
+  /** Deliberate and safe only: at speed, on a straight, the wheel near the middle and not sliding, with the nitro to pay for it. */
+  private canTurn(t: Track, inp: Input): boolean {
+    if (this.turnWait > 0 || this.nitro < TURN.cost || this.speed < 28 || this.y > 0 || this.sliding || this.drift > 0.1 || Math.abs(inp.steer) > 0.5) return false;
+    for (let m = 0; m < this.speed * 1.2; m += 4) if (Math.abs(t.k[Math.floor((this.s + m) / t.step) % t.n]) > 0.005) return false; // a bend ahead: that brake is for the bend
+    return true;
   }
   /** Off a ramp: a ballistic arc. The tyres have nothing to push on; the wheel only trims the nose a little. */
   private fly(dt: number, t: Track, inp: Input): void {
     this.air += dt; this.vy -= GRAVITY * dt; this.y += this.vy * dt;
     const v = this.speed, k = v > 1 ? Math.max(0, v - AIR_DRAG * dt) / v : 1; this.vx *= k; this.vz *= k; // never gaining on a car that stayed down with its foot in
+    if (this.jumped !== 'low' && v > 1) { // a long flight is brought gently along the road, so a slightly crooked run up does not end in a wall
+      const i = this.idx % t.n, to = Math.atan2(-t.tx[i], -t.tz[i]) + clamp(this.d * 0.008, -0.05, 0.05), a = clamp(wrap(to - Math.atan2(-this.vx, -this.vz)), -dt * 0.3, dt * 0.3), c = Math.cos(a), n = Math.sin(a), vx = this.vx;
+      this.vx = vx * c + this.vz * n; this.vz = this.vz * c - vx * n; this.h += a;
+    }
     this.steer += clamp(inp.steer - this.steer, -dt * 8, dt * 8); this.h -= this.steer * TRIM * dt;
     this.x += this.vx * dt; this.z += this.vz * dt; this.roll += (v * dt) / 0.372;
-    this.turn = this.self = this.kick = this.yaw = this.sliding = this.driftTime = this.driftLevel = this.charge = this.pedal = this.drift = this.slip = this.latG = this.longG = 0; this.boosting = false; this.braking = inp.brake > 0.1;
+    this.turn = this.self = this.kick = this.yaw = this.sliding = this.driftTime = this.driftLevel = this.charge = this.pedal = this.drift = this.slip = this.latG = this.longG = this.turning = this.whirl = 0; this.boosting = this.burst > 0; this.braking = inp.brake > 0.1;
     this.nitro = Math.min(1, this.nitro + dt * 0.022);
     this.box(dt, v, inp.throttle, 0); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t);
     if (this.y > 0) return;
@@ -235,17 +259,16 @@ export class CarSim {
     const tx = t.tx[this.idx % t.n], tz = t.tz[this.idx % t.n], along = this.vx * tx + this.vz * tz, L = t.length;
     if (this.deck >= 0) {
       const r = t.ramps[this.deck], u = ((this.s - r.s + L * 1.5) % L) - L / 2;
-      if (Math.abs(this.d - r.d) > r.half + 0.3) { this.deck = -1; this.vy = 0; this.air = dt; return; } // off the side: it drops
+      if (Math.abs(this.d - r.d) > r.half + 0.3) { this.deck = -1; this.vy = 0; this.air = dt; this.hang = 0; this.jumped = 'low'; return; } // off the side: it drops
       if (u < 0) { this.deck = -1; this.y = 0; return; } // rolled back off the foot
       if (u < r.len) { this.y = Math.max(0.001, (r.high * u) / r.len); return; }
-      const v = this.speed; this.deck = -1; this.y = r.high; this.air = dt;
-      this.vy = (1.8 + v * 0.042 + (this.boosting ? 0.6 : 0)) * Math.min(1, v / 25); this.hang = (this.vy + Math.sqrt(this.vy ** 2 + 2 * GRAVITY * r.high)) / GRAVITY;
+      const up = launch(r.kind, r.high, this.speed, this.boosting); this.deck = -1; this.y = r.high; this.air = dt; this.vy = up.vy; this.hang = up.hang;
       return;
     }
     for (let i = 0; i < t.ramps.length; i++) {
       const r = t.ramps[i], u = ((this.s - r.s + L * 1.5) % L) - L / 2; if (u < -0.3 || u > r.len) continue;
       const dd = this.d - r.d, wide = r.half + 0.8 - Math.abs(dd); if (wide <= 0) continue;
-      if (along > 0 && u - along * dt < 0.5 && Math.abs(dd) < r.half + 0.25) { this.deck = i; this.y = Math.max(0.001, (r.high * u) / r.len); return; }
+      if (along > 0 && u - along * dt < 0.5 && Math.abs(dd) < r.half + 0.25) { this.deck = i; this.jumped = r.kind; this.y = Math.max(0.001, (r.high * u) / r.len); return; }
       const side = Math.sign(dd) || 1, move = Math.min(wide, 14 * dt) * side; this.x -= tz * move; this.z += tx * move; this.d += move;
       const across = this.vz * tx - this.vx * tz; if (across * side < 0) { this.vx += tz * across; this.vz -= tx * across; }
     }
@@ -353,6 +376,29 @@ export class Rival {
       this.plan(t); this.via = b;
     }
   }
+  private open = 0;
+  /** Traffic keeps its lane, so each vehicle soon to be met closes a strip of road. Leaves in `open` the free spot nearest to where
+   *  the driver wanted to be and is, and answers the seconds to the first vehicle that made it move (9: the way wanted is clear). */
+  private around(t: Track, all: CarSim[], traffic: Vehicle[], want: number, mine: number): number {
+    const c = this.car, v = c.speed, L = t.length, CLEAR = 2.9, SOON = 2.6;
+    const till = (o: Vehicle): number => { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; return g < -5.5 || g > 170 ? 9 : Math.max(0, g - 5) / Math.max(5, v - o.dir * o.v); };
+    let first = 9; for (const o of traffic) if (Math.abs(o.d - want) < CLEAR || Math.abs(o.d - mine) < 2.2) { const s = till(o); if (s < SOON) first = Math.min(first, s); }
+    if (first >= 9) return 9;
+    let best = Infinity;
+    for (let i = -1; i < traffic.length * 2; i++) {
+      let x = want; if (i >= 0) { const o = traffic[i >> 1]; if (till(o) >= SOON) continue; x = o.d + (i & 1 ? CLEAR : -CLEAR); }
+      if (Math.abs(x) > 6.2) continue;
+      let cost = Math.abs(x - want) * 0.5 + Math.abs(x - mine);
+      for (const o of traffic) {
+        const s = till(o); if (s >= SOON) continue;
+        if (Math.abs(o.d - x) < CLEAR - 0.05) cost += 40 / (s + 0.3);
+        else if (s < 0.9 && (o.d - mine) * (o.d - x) < 0) cost += 60; // getting there would mean crossing its nose
+      }
+      for (const o of all) if (o !== c && Math.abs(gap(t, c, o)) < 7 && Math.abs(across(t, o) - x) < 2.2) cost += 9;
+      if (cost < best) { best = cost; this.open = x; }
+    }
+    return first;
+  }
   /** The line and the speeds with every bypass taken, worked out once. */
   private plan(t: Track): void {
     if (this.lineB) return; const c = this.car, n = (this.lineB = this.line!.slice()); for (let i = 0; i < t.n; i++) { const w = t.way(i * t.step); if (w) n[i] = through(w, i * t.step, n[i]); }
@@ -393,11 +439,10 @@ export class Rival {
         if (beside && Math.abs(d) > kerb && g > 1) hold = Math.min(hold, o.speed - 1); // no room: the car behind gives way
       }
     }
-    // Traffic keeps its lane, so the way round is always towards the middle
-    for (const o of traffic) {
-      const g = ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2, reach = 22 + Math.max(0, v - o.dir * o.v) * 1.8; if (g < -5 || g > reach) continue;
-      if (Math.abs(o.d - d) < 3.4) d = o.d - Math.sign(o.d) * 3.6;
-      if (g < 6 + v * 0.3 && Math.abs(o.d - mine) < 2.4) push += Math.sign(mine - o.d) * (2.6 - Math.abs(o.d - mine));
+    const dodge = traffic.length ? this.around(t, all, traffic, d, mine) : 9;
+    if (dodge < 9) { // seconds to the nearest vehicle in the way: the closer, the harder the wheel goes, and a shove towards it is dropped
+      const to = this.open; if (push * (to - d) < 0) push = 0; d = to; if (dodge < 2) { const soon = c.d + (mine - c.d) * 1.6; /* where the sideways speed is taking it: without this it swings past the gap */ push += clamp((to - soon) * 0.9, -2.2, 2.2) * Math.min(1, 35 / Math.max(v, 1)); }
+      for (const o of traffic) { const g = ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > 4 && g < 8 + v * 0.8 && Math.abs(o.d - mine) < 2.15) hold = Math.min(hold, o.dir > 0 ? Math.max(12, Math.sqrt(o.v ** 2 + 12 * Math.max(0, g - 7))) : Math.max(18, 14 + g * 0.45)); } // not clear of it yet: brake while moving over
     }
     // A roadblock: line up with the open side in good time
     const way = c.detour; if (way) { const g = ((way.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > -6 && g < 40 + v * 2) { d = way.d; if (g < 20 + v && Math.abs(way.d - mine) > 1.5) hold = Math.min(hold, 22); this.shift += clamp(d - lines[ai] - this.shift, -0.1, 0.1); } }
@@ -412,9 +457,11 @@ export class Rival {
     }
     if (within) { d = lines[ai]; push = 0; jump = true; } // one car wide: no going round in there
     if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
-    if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
-    if (!within) d = clamp(d, edge - kerb, kerb - edge); this.shift += clamp(d - lines[ai] - this.shift, -0.05, 0.05); // giving room or going round keeps the same half metre off the kerb
-    const p = t.at(c.s + look, this.via ? lines[ai] + this.shift : clamp(lines[ai] + this.shift, -kerb, kerb), this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
+    if (slip === -1 && dodge >= 9) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
+    if (!within) d = clamp(d, edge - kerb, kerb - edge); const slew = dodge < 9 ? 0.25 : 0.05; this.shift += clamp(d - lines[ai] - this.shift, -slew, slew); // giving room or going round keeps the same half metre off the kerb
+    const aimD = this.via ? lines[ai] + this.shift : clamp(lines[ai] + this.shift, -kerb, kerb);
+    const room = this.via && edge ? outer(this.via, c.s + look + 16) - 2.4 : 99; // in a field: ahead of the lane's mouth closing
+    const p = t.at(c.s + (dodge < 2 ? look * 0.85 : look), this.via && aimD * this.via.side > room ? room * this.via.side : aimD, this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
     const lead = c.progress(t) - player.progress(t), help = clamp(-lead / 3000, -0.015, 0.02); // small and only in the target speed
@@ -496,6 +543,7 @@ export class Race {
     this.police?.step(dt, this.track, this.player, this.traffic?.cars ?? [], this.clock);
     if (this.traffic) { const all = this.police ? [...this.live, ...this.police.cars] : this.live; this.traffic.step(dt, this.police ? [...all, ...this.police.block] : all); for (const c of all) this.traffic.contact(dt, c); }
     this.contacts(); for (const c of this.live) c.walls(this.track); this.contacts();
+    this.ring(); this.whirled();
     this.smash?.step(dt, this.track, this.cars, this.player);
     for (const c of this.live) if (!c.done && c.lap >= this.laps) c.done = this.clock;
     if (this.phase === 'race') {
@@ -542,10 +590,30 @@ export class Race {
   /** The last car the player took down, for the camera. */
   downed?: CarSim;
   private wreck(o: CarSim, nx: number, nz: number, rel: number): void {
-    const me = this.player; if (o.spin > 0 || o.spun > 0 || this.phase !== 'race' || this.clock < 6) return;
+    const me = this.player; if (o.spin > 0 || o.spun > 0 || this.phase !== 'race' || this.clock < 6 || me.untouched > 2) return; // a car left alone takes nobody out
     const side = nx * Math.cos(o.h) - nz * Math.sin(o.h), mine = (me.vx * Math.cos(o.h) - me.vz * Math.sin(o.h)) * Math.sign(side); // how much of the sideways blow is the player's own
     if (this.police?.block.includes(o) || !((Math.abs(side) > 0.7 && rel > 3.8 && mine > rel * 0.55) || (me.boosting && rel > 4.8))) return;
     o.spin = 2; o.spun = 10; o.spinDir = Math.sign(side) || 1; me.nitro = Math.min(1, me.nitro + 0.15); this.downed = o; this.skills.give('wreck');
+  }
+  private readonly blown: number[] = [];
+  /** A burst lets go: whoever is beside or just behind is eased aside, never wrecked and never stopped. */
+  private ring(): void {
+    for (const c of this.live) {
+      const i = this.cars.indexOf(c); if (c.bursts === (this.blown[i] ?? 0)) continue; this.blown[i] = c.bursts;
+      const fx = -Math.sin(c.h), fz = -Math.cos(c.h);
+      for (const o of this.police ? [...this.live, ...this.police.cars] : this.live) {
+        const dx = o.x - c.x, dz = o.z - c.z, along = dx * fx + dz * fz, side = dx * -fz + dz * fx; if (o === c || Math.abs(o.y - c.y) > 0.9 || along > 3 || along < -9 || Math.abs(side) > 5.5) continue;
+        const push = (Math.sign(side) || 1) * 3.5 * (1 - Math.hypot(along, side) / 12); o.vx += -fz * push; o.vz += fx * push;
+      }
+    }
+  }
+  /** A car in a full turn knocks out any rival it touches. */
+  private whirled(): void {
+    const me = this.player; if (me.turning <= 0 || this.phase !== 'race' || this.clock < 6) return;
+    for (const o of this.live) {
+      if (o === me || o.spin > 0 || o.spun > 0 || Math.abs(o.y - me.y) > 0.9 || (o.x - me.x) ** 2 + (o.z - me.z) ** 2 > 3.8 ** 2) continue;
+      o.spin = 2; o.spun = 10; o.spinDir = Math.sign(me.whirl) || 1; this.downed = o; this.skills.give('wreck');
+    }
   }
   private contacts(): void {
     const all = this.police ? [...this.live, ...this.police.cars, ...this.police.block] : this.live;

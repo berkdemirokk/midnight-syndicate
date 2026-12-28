@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ROLLS } from '../src/race/ramps';
+import { Taps } from '../src/race/modes';
 import { CarSim, KAGERO, LAPS, Race, ROAD, Rival, Track, type Input } from '../src/race/sim';
 import { PLACES, type PlaceId } from '../src/race/place';
 const DT = 1 / 120, go: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
@@ -51,7 +53,7 @@ const places = Object.keys(PLACES) as PlaceId[], road = (a: number, b: number, L
 const jumpRace = (place: PlaceId = 'coast'): Race => new Race(undefined, 1, undefined, LAPS, place);
 /** The player alone at speed v, `back` metres before the first ramp, `over` metres right of its middle. */
 const atRamp = (v: number, over = 0, back = 12): { r: Race; c: CarSim; ramp: Track['ramps'][number] } => {
-  const r = new Race([KAGERO], 1, [], LAPS, 'coast'), ramp = r.track.ramps[0], c = r.player; c.place(r.track, ramp.s - back, ramp.d + over);
+  const r = new Race([KAGERO], 1, [], LAPS, 'coast'), ramp = r.track.ramps.find(x => x.kind === 'low')!, c = r.player; r.track.ramps.splice(0, r.track.ramps.length, ramp); c.place(r.track, ramp.s - back, ramp.d + over);
   const i = c.idx % r.track.n; c.vx = r.track.tx[i] * v; c.vz = r.track.tz[i] * v; return { r, c, ramp };
 };
 const fly = (v: number, nitro = false, steer = 0): { air: number; high: number; before: number; after: number; turned: number } => {
@@ -127,6 +129,51 @@ test('jumps on every road: rivals use or miss the ramps and all finish, none stu
     jumps += r.rivals.reduce((a, q) => a + q.car.landings, 0);
   }
   assert.ok(jumps > 15, `rivals jumped only ${jumps} times`);
+});
+
+// ---------- the long jumps and the two new moves
+const flat = { steer: 0, throttle: 1, brake: 0, nitro: false };
+test('long jumps: every ramp on every road at 25, 45 and top speed lands on the road, long enough and under the sets', () => {
+  let big = 0, twist = 0;
+  for (const id of places) for (const [k, ramp] of jumpRace(id).track.ramps.entries()) for (const v of [25, 45, KAGERO.top]) for (const nitro of v === KAGERO.top ? [false, true] : [false]) {
+    const r = new Race([KAGERO], 1, [], 1, id), c = r.player; r.track.ramps.splice(0, r.track.ramps.length, ramp); c.place(r.track, ramp.s - 6, ramp.d);
+    const i = c.idx % r.track.n; c.vx = r.track.tx[i] * v; c.vz = r.track.tz[i] * v; c.nitro = 1; let high = 0, flew = false;
+    for (let n = 0; n < 120 * 5 && !(flew && !c.air); n++) { c.step(DT, r.track, { ...flat, nitro }); high = Math.max(high, c.y); if (c.air) flew = true; assert.ok(Math.abs(c.d) < 7, `${id} ramp ${k} ${ramp.kind} at ${v}: ${c.d} m out at ${c.s - ramp.s}`); }
+    assert.ok(flew && !c.air && c.landings === 1, `${id} ${ramp.kind} at ${v}: no landing`);
+    if (ramp.kind === 'low') continue;
+    if (v === 45) ramp.kind === 'big' ? big++ : twist++;
+    assert.ok(high < 4.9, `${id}: ${high} m up`); if (v > 30) assert.ok(c.lastAir > 1.3 && c.lastAir < 2.05, `${id} at ${v}: ${c.lastAir} s`); if (v > 25) assert.ok(c.lastAir > ROLLS, `${id}: no time to roll`);
+    assert.ok(!r.track.way(ramp.s + ramp.len + v * c.lastAir), `${id}: lands in a side lane mouth`);
+  }
+  assert.ok(big >= 4 && twist >= 4, `${big} big, ${twist} twisted`);
+});
+test('burst: only a full bar, only on the second tap; faster, shorter, and it eases a rival aside without wrecking it', () => {
+  const r = jumpRace(), me = r.player, o = r.cars[0]; r.phase = 'race'; r.clock = 10; me.place(r.track, 80, 1.5); o.place(r.track, 79, -1.6); r.track.ramps.length = 0;
+  const v = (c: CarSim, s: number): void => { const i = c.idx % r.track.n; c.vx = r.track.tx[i] * s; c.vz = r.track.tz[i] * s; }; v(me, 50); v(o, 49);
+  me.nitro = 0.8; r.step(DT, { ...flat, nitro: true, burst: true }); assert.equal(me.bursts, 0, 'not from a part bar');
+  me.nitro = 1; r.step(DT, { ...flat, nitro: true }); for (let i = 0; i < 24; i++) r.step(DT, flat); const d = o.d; r.step(DT, { ...flat, nitro: true, burst: true });
+  assert.equal(me.bursts, 1); assert.equal(me.nitro < 0.05, true); assert.ok(me.boosting); assert.equal(r.skills.tally.burst, 0); r.step(DT, flat); assert.equal(r.skills.tally.burst, 1);
+  let t = 0; while (me.burst > 0) { r.step(DT, flat); t += DT; } assert.ok(t > 1.5 && t < 2.5, `${t} s`); assert.equal(o.spin, 0); assert.ok(o.d < d - 0.3, `pushed ${d} to ${o.d}`);
+});
+test('full turn: at speed on a straight, costs nitro, keeps most of the speed, comes back straight, wrecks what it touches; never into a bend or a drift', () => {
+  const make = (s: number, v: number): Race => { const r = jumpRace(), me = r.player; r.phase = 'race'; r.clock = 10; r.track.ramps.length = 0; r.cars.forEach((c, i) => c.place(r.track, 900 + i * 40, 0)); me.place(r.track, s, 1.6); const i = me.idx % r.track.n; me.vx = r.track.tx[i] * v; me.vz = r.track.tz[i] * v; me.nitro = 0.5; return r; };
+  const r = make(80, 44), me = r.player, o = r.cars[0]; o.place(r.track, 82, -1); r.step(DT, { ...flat, brake: 1, turn: true }); assert.equal(me.turns, 1); assert.ok(me.nitro < 0.4, `cost: ${me.nitro}`); let most = 0;
+  let t = 0; while (me.turning > 0) { r.step(DT, flat); most = Math.max(most, Math.abs(me.whirl)); t += DT; }
+  assert.ok(t > 0.8 && t < 1 && most > 6 && me.whirl === 0, `${t} ${most}`); assert.ok(me.speed > 40, `${me.speed}`); assert.ok(o.spin > 0 || o.spun > 0); assert.equal(me.spin, 0);
+  r.step(DT, { ...flat, turn: true }); assert.equal(me.turns, 1, 'cooldown');
+  const slow = make(80, 20); slow.step(DT, { ...flat, turn: true }); assert.equal(slow.player.turns, 0, 'too slow');
+  const wheel = make(80, 44); wheel.step(DT, { ...flat, steer: 1, turn: true }); assert.equal(wheel.player.turns, 0, 'wheel over');
+  let bends = 0; const T = jumpRace().track;
+  for (let s = 200; s < T.length - 200; s += 25) { if (Math.abs(T.k[Math.floor((s + 25) / T.step) % T.n]) < 0.01) continue; const b = make(s, 40); b.step(DT, { ...flat, brake: 1, turn: true }); assert.equal(b.player.turns, 0, `before a bend at ${s}`); bends++; }
+  assert.ok(bends > 3);
+});
+test('the gestures: a second quick nitro press, a short brake tap twice; braking for a bend is neither', () => {
+  const run = (presses: [from: number, to: number][], what: 'burst' | 'turn'): boolean => { const k = new Taps(); let got = false; for (let t = 1000; t < 4000; t += 16) { const on = presses.some(([a, b]) => t >= 1000 + a && t < 1000 + b); k.read(t, what === 'burst' && on, what === 'turn' && on); got ||= k[what]; } return got; };
+  assert.ok(run([[0, 100], [200, 800]], 'burst')); assert.ok(!run([[0, 1500]], 'burst')); assert.ok(!run([[0, 700], [800, 1200]], 'burst'), 'the perfect-nitro press');
+  assert.ok(run([[0, 100], [220, 320]], 'turn')); assert.ok(!run([[0, 900]], 'turn')); assert.ok(!run([[0, 600], [700, 1300]], 'turn'), 'two dabs for a bend'); assert.ok(!run([[0, 100], [800, 900]], 'turn'));
+});
+test('a whole scripted race: no burst and no full turn that nobody asked for', () => {
+  for (const id of places) { const r = jumpRace(id), auto = new Rival(r.player, 0.97, 3.2); while (r.phase !== 'finish' && r.clock < 300) r.step(DT, auto.drive(r.track, r.live, r.player, r.clock)); assert.ok(r.cars.every(c => !c.turns && !c.bursts), id); }
 });
 
 // ---------- things to smash

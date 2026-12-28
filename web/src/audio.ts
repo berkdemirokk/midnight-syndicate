@@ -36,7 +36,7 @@ export class Sound {
   private told = { end: false, last: false, place: 0, held: 0 };
   // What the engine was doing last frame.
   private seen?: Race; private rpm = 900; private load = 0; private gear = 1; private throttle = 0; private blip = 0; private barkAt = 0; private popsAt = 0; private pops: { at: number; hit: Hit; gain: number; rate: number; pan: number }[] = []; private boost = false;
-  private limit = 0; private wob = 0; private crackle = 0; private side: number[] = []; private smashed: number[] = []; private t = 0; private lastHit = -1; private hush = 0; private posts: number[] = [];
+  private bursts = 0; private turns = 0; private limit = 0; private wob = 0; private crackle = 0; private side: number[] = []; private smashed: number[] = []; private t = 0; private lastHit = -1; private hush = 0; private posts: number[] = [];
 
   /** make: tests pass an OfflineAudioContext. */
   constructor(private readonly make: () => BaseAudioContext = () => new AudioContext()) {
@@ -182,7 +182,7 @@ export class Sound {
     const me = R.player, now = c.currentTime, dt = clamp(now - this.t, 0, 0.1); this.t = now;
     const mine = this.ids[R.cars.length - 1] ?? Object.values(FLEET).find(f => f.spec === me.spec)?.id ?? 'kagero', type = FLEET[mine].engine, d = ENGINES[type], bank = this.bank(type, true);
     if (this.seen !== R) { // a new race: nothing carried over
-      this.seen = R; this.told = { end: R.phase === 'finish', last: false, place: 0, held: 0 }; this.rpm = d.idle; this.load = 0; this.gear = me.gear; this.throttle = 0; this.blip = 0; this.barkAt = 0; this.popsAt = 0; this.pops = []; this.boost = false; this.posts = []; this.spool = 0; this.wob = 0; this.crackle = 0; this.side = []; this.city!.reset();
+      this.seen = R; this.told = { end: R.phase === 'finish', last: false, place: 0, held: 0 }; this.rpm = d.idle; this.load = 0; this.gear = me.gear; this.throttle = 0; this.blip = 0; this.barkAt = 0; this.popsAt = 0; this.pops = []; this.boost = false; this.bursts = me.bursts; this.turns = me.turns; this.posts = []; this.spool = 0; this.wob = 0; this.crackle = 0; this.side = []; this.city!.reset();
     }
     if (this.shape !== type) { this.shape = type; d.body.forEach(([f, q, g], i) => { this.body[i].frequency.value = f; this.body[i].Q.value = q; this.body[i].gain.value = g; }); }
     const grid = R.phase === 'grid', v = me.speed, rs = clamp(v / 74), thr = grid ? throttle : me.throttle;
@@ -257,7 +257,10 @@ export class Sound {
     // Wall: the model's scrape already grows with the speed along the barrier.
     set('scrape', ramp(me.scrape, 0.05, 0.9) * 0.75 * ramp(v, 1, 6), 0.75 + rs * 0.5, Math.sign(me.d) * 0.7);
     if (me.boosting !== this.boost) { this.boost = me.boosting; V.shot(this.hits[me.boosting ? 'surge' : 'release'], this.bus.fx, me.boosting ? 0.6 : 0.4); }
-    set('nitro', me.boosting ? 0.42 : 0, 0.9 + rs * 0.3);
+    set('nitro', me.burst > 0 ? 0.75 : me.boosting ? 0.42 : 0, 0.9 + rs * 0.3 + (me.burst > 0 ? 0.35 : 0));
+    // Letting the whole bar go: a deep boom under a hard rush. A full turn: the air going round the car (the tyres sing by themselves)
+    if (me.bursts !== this.bursts) { this.bursts = me.bursts; V.shot(this.hits.thud, this.bus.fx, 0.9, 0.55); V.shot(this.hits.surge, this.bus.fx, 0.95, 0.7); V.shot(this.hits.whoosh, this.bus.air, 1, 0.45); }
+    if (me.turns !== this.turns) { this.turns = me.turns; V.shot(this.hits.whoosh, this.bus.air, 0.9, 0.7); }
     // The town: what stands around the car, and what its walls throw back.
     this.city!.update(R.track, me, me.s, R.clock); const air = AIR[R.track.place]; this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d, air.wall, air.ring); set('room', 0);
     this.passing(V, me.s, me.d, v);

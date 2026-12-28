@@ -1,7 +1,8 @@
 /** What a race looks like: cars, chase camera, lights that follow the player, effects. Reads the simulation, never writes it. */
 import { GhostCar } from './ghost';
 import { PoliceView } from './police_view';
-import { RampView } from './ramp_view';
+import { BANK, RampView } from './ramp_view';
+import { ROLLS, launch, type RampKind } from './ramps';
 import { between } from './bypass';
 import { SmashView } from './smash_view';
 import { TrafficView } from './traffic_view';
@@ -28,7 +29,7 @@ export interface Entrant { id: CarId; paint: string; look?: Look; } // same orde
 /** Colour of the pieces by kind: cone, barrier, crate, board. */
 const SMASHED = [0xe8641c, 0xd02010, 0x8a5a24, 0xf0a010];
 type Spring = { x: number; v: number };
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[]; glow?: Glow; cost: number; reach: number; gap: number; held: number; /** nose up, and the height a frame ago */ nose: number; was: number; landed: number; /** so far off that the mirror's stand-in will do */ tiny: boolean; damage: Damage; /** the frame before, to tell a blow and where it came from */ knock: { hit: number; vx: number; vz: number; spin: number; landed: number; rubbed: number; fume: number }; halfW: number; nz: number; tz: number };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[]; glow?: Glow; cost: number; reach: number; gap: number; held: number; /** nose up, and the height a frame ago */ nose: number; was: number; landed: number; /** so far off that the mirror's stand-in will do */ tiny: boolean; damage: Damage; /** the frame before, to tell a blow and where it came from */ knock: { hit: number; vx: number; vz: number; spin: number; landed: number; rubbed: number; fume: number }; halfW: number; nz: number; tz: number; /** the ramp it is on or flew off: its kind, which way it rolls and how high it rises; t, hang: seconds into the flight and its length (0: not flying) */ jump: { kind: RampKind; side: number; high: number; t: number; hang: number } };
 const spring = (): Spring => ({ x: 0, v: 0 });
 /** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
 const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
@@ -60,7 +61,8 @@ export class RaceView {
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private readonly dice = seeded(23); private shake = 0; private boosted = false; private hit = 0; private seenSkill = 0; private seenDrift = 0;
   /** how far the camera has followed the car off the road */
-  private hop = 0;
+  private hop = 0; /** 0 to 1: how far into the lower, wider look of a long jump */
+  private flying = 0; private seenBurst = 0;
   /** Seconds into the finish moment, 0 outside it. Driven by the frame loop in real time. */
   moment = 0; private shown = false;
   /** Where the bonnet camera sits, in body space: just above the metal, so nothing of the inside is in view. */
@@ -107,7 +109,7 @@ export class RaceView {
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
       far.setFine(false); if (i < who.length - 1) near.setFine(false); // brake discs and calipers are eight draws a car that hardly show on a rival or in the mirror
-      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow, nose: 0, was: 0, landed: 0, tiny: false, cost: drawn(near) - drawn(far), reach: Math.hypot(d.length, 2.1, 1.4) / 2 + 0.4, gap: 0, held: 1, damage, knock: { hit: 0, vx: 0, vz: 0, spin: 0, landed: 0, rubbed: 0, fume: 0 }, halfW: Math.max(d.trackF, d.trackR) + 0.1, nz: -mid, tz: d.length - mid };
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow, nose: 0, was: 0, landed: 0, tiny: false, cost: drawn(near) - drawn(far), reach: Math.hypot(d.length, 2.1, 1.4) / 2 + 0.4, gap: 0, held: 1, damage, knock: { hit: 0, vx: 0, vz: 0, spin: 0, landed: 0, rubbed: 0, fume: 0 }, jump: { kind: 'low' as RampKind, side: 1, high: 0, t: 0, hang: 0 }, halfW: Math.max(d.trackF, d.trackR) + 0.1, nz: -mid, tz: d.length - mid };
     });
     this.list = this.views.map(w => w.fx);
     this.mount(this.views[this.views.length - 1], FLEET[who[who.length - 1].id].dim);
@@ -135,9 +137,9 @@ export class RaceView {
   kick(down?: CarSim): void { this.punch.v -= 6; if (down) { this.struck = down; this.strike = STRIKE; } }
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void {
-    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.seenDrift = me.driftBoosts; this.hit = 0; this.hop = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
+    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.seenDrift = me.driftBoosts; this.hit = 0; this.hop = 0; this.flying = 0; this.seenBurst = me.bursts; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
     this.blind = 2; this.seen.length = 0; this.gridAt = race.clock; this.skip = 0; this.chased = !!race.police; this.introFor = race.clock < -2.5 && !this.calm ? Math.min(3.2, -race.clock - 0.4) : 0; // over before the lights go out
-    for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; w.nose = w.was = 0; w.landed = w.sim.landings; w.damage.reset(); Object.assign(w.knock, { hit: 0, vx: w.sim.vx, vz: w.sim.vz, spin: 0, landed: w.sim.landings, rubbed: 0, fume: 0 }); Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
+    for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; w.nose = w.was = 0; w.jump.kind = 'low'; w.jump.hang = 0; w.landed = w.sim.landings; w.damage.reset(); Object.assign(w.knock, { hit: 0, vx: w.sim.vx, vz: w.sim.vz, spin: 0, landed: w.sim.landings, rubbed: 0, fume: 0 }); Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
     this.broke.fill(0); this.strike = 0; this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt), sim => this.views.find(w => w.sim === sim)!.damage);
   }
   frame(R: Race, dt: number): void {
@@ -193,14 +195,17 @@ export class RaceView {
   /** Body on its springs, wheels, brake lamps. */
   private pose(R: Race, w: View, i: number, dt: number): void {
     const s = w.sim, v = s.speed, grid = R.phase === 'grid';
-    w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h;
+    w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h + s.whirl; // a full turn is the body coming round over its own path
     this.ride(R, w, dt); this.wear(w, dt);
     // Waiting on the grid each driver stabs the throttle on his own beat
     const blip = grid && R.clock > -3.3 ? Math.max(0, Math.sin(R.clock * 7.3 + i * 2.4)) ** 6 : 0; w.fx.blip = blip;
     const launch = !grid && R.clock < 0.9 ? 1 - R.clock / 0.9 : 0;
     const roll = pull(w.roll, clamp(s.latG * 0.05, -0.062, 0.062), 70, 8, dt), pitch = pull(w.pitch, clamp(s.longG * 0.038, -0.034, 0.026) + launch * 0.022, 75, 8, dt);
     if (s.hit > w.fx.hit + 0.15) { w.bump.v += s.hit * 0.9; w.roll.v += s.hitSide * s.hit * 0.8; }
-    if (s.landings !== w.landed) { if (s.landings > w.landed) this.fx.land(s.x, s.z, Math.min(1, s.lastAir * 1.2)); w.landed = s.landings; }
+    if (s.landings !== w.landed) { // off a long ramp: deeper on the springs and more thrown up
+      if (s.landings > w.landed) { const long = s.lastAir > 1.25; this.fx.land(s.x, s.z, long ? 1.7 : Math.min(1, s.lastAir * 1.2)); if (long) { w.bump.v += 2.2; w.pitch.v -= 0.35; if (i === this.views.length - 1 && !this.calm) this.shake = 1; } }
+      w.landed = s.landings;
+    }
     pull(w.bump, 0, 220, 14, dt);
     // Small suspension movement tied to the road, so it stops when the car stops
     const along = s.progress(R.track), road = Math.min(1, v / 30) * (Math.sin(along * 2.3 + i) * 0.0045 + Math.sin(along * 5.9) * 0.0028) + blip * Math.sin(R.clock * 95) * 0.0055;
@@ -240,15 +245,28 @@ export class RaceView {
   }
   /** Only the car leaves the road: its shadow and lamp glow are the root's other children and stay down. On a ramp it rides its two axles up the deck. */
   private ride(R: Race, w: View, dt: number): void {
-    const s = w.sim, T = R.track; let y = s.y, nose = w.nose, on = false;
+    const s = w.sim, T = R.track, j = w.jump; let y = s.y, nose = w.nose, on = false, roll = 0;
     for (const r of T.ramps) {
       const u = ((s.s - r.s + T.length * 1.5) % T.length) - T.length / 2; if (u < -1.4 || u > r.len || Math.abs(s.d - r.d) > r.half + 0.3) continue;
       const rise = (at: number): number => (r.high * clamp(at, 0, r.len)) / r.len; if (s.y > rise(u) + 0.1) continue;
       const front = rise(u + 1.35), back = rise(u - 1.35); y = Math.max(y, (front + back) / 2); nose = Math.atan2(front - back, 2.7); on = true;
+      j.kind = r.kind; j.side = Math.sign(r.d) || 1; j.high = r.high; j.hang = 0;
+      if (r.kind === 'twist') roll = -j.side * BANK * clamp(u / r.len, 0, 1);
     }
+    // Off a long ramp the body's attitude runs with the flight: nose up and then gently down, and on a twisted one once right round.
+    // A rival over the air (online) sends only its height, so the length of its flight is worked out here the same way.
+    if (!on && j.kind !== 'low' && s.y > 0.05) {
+      if (!j.hang) { j.t = 0; j.hang = s.hang && s.air ? s.hang : launch(j.kind, j.high, s.speed, s.boosting).hang; }
+      j.t = s.air || j.t + dt;
+      const p = clamp(j.t / j.hang, 0, 1), turn = smooth(p);
+      if (j.kind === 'twist') roll = -j.side * (j.hang > ROLLS ? BANK + (Math.PI * 2 - BANK) * turn : BANK * (1 - turn));
+      nose = mix_(0.13, -0.12, turn); on = true;
+    } else if (!on) j.kind = 'low';
     if (!on) { const climb = dt > 0 ? (s.y - w.was) / dt : 0, to = s.y > 0.05 ? clamp(Math.atan2(climb, Math.max(12, s.speed)) * 1.2, -0.11, 0.15) : 0; nose += (to - nose) * ease(s.y > 0.05 ? 7 : 16, dt); }
     w.was = s.y; w.nose = nose;
-    for (const c of [w.near, w.far]) { c.position.y = y; c.rotation.x = nose; }
+    const H = 0.62; // the roll is about the car's own middle, not the road under it
+    for (const c of [w.near, w.far]) { c.position.set(Math.sin(roll) * H, y + (1 - Math.cos(roll)) * H, 0); c.rotation.x = nose; c.rotation.z = roll; }
+    w.fx.rolled = Math.abs(Math.sin(roll / 2)) > 0.25;
   }
   /** The chase camera, the run along the grid before the start and the turn around the car after the flag. */
   private drive(R: Race, dt: number): void {
@@ -263,6 +281,8 @@ export class RaceView {
     if (me.boosting && !this.boosted && !calm) { this.punch.v += 7; } this.boosted = me.boosting;
     if (R.skills.count !== this.seenSkill) { this.seenSkill = R.skills.count; if (R.skills.last === 'near' && !calm) this.punch.v += 4; }
     if (me.driftBoosts !== this.seenDrift) { this.seenDrift = me.driftBoosts; if (!calm) this.punch.v += 1.5 + 1.5 * me.boostLevel; }
+    if (me.bursts !== this.seenBurst) { this.seenBurst = me.bursts; if (!calm) { this.punch.v += 9; this.shake = Math.max(this.shake, 0.5); } }
+    this.flying += ((me.air > 0 && me.jumped !== 'low' && me.hang > 1.2 && !calm ? 1 : 0) - this.flying) * ease(4, dt);
     pull(this.punch, 0, 42, 8.5, dt);
     if (me.hit > this.hit + 0.1 && !calm) this.shake = Math.max(this.shake, me.hit); this.hit = me.hit; this.shake *= Math.exp(-dt * 6 * k);
     // A rival between the lens and the car: rise over it
@@ -278,12 +298,12 @@ export class RaceView {
     [least, most] = SHARE[far ? 'far' : 'chase'], back = clamp(wanted, plane + span / (most * seen), plane + span / (least * seen));
     let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
-    const high = 1.96 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15;
+    const high = 1.96 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15 - this.flying * 0.45;
     // In the air the camera sinks below the car's flight and looks up after it
     this.hop += (me.y - this.hop) * ease(7, dt);
-    let px = me.x + yx * back + yz * this.side, py = high + this.hop * 0.4, pz = me.z + yz * back - yx * this.side;
-    let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1 + this.hop * 0.8, az = me.z - yz * 7 - yx * this.into;
-    let fov = 51 + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + this.punch.x * 5 ;
+    let px = me.x + yx * back + yz * this.side, py = high + this.hop * (0.4 + this.flying * 0.18), pz = me.z + yz * back - yx * this.side;
+    let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1 + this.hop * (0.8 + this.flying * 0.2), az = me.z - yz * 7 - yx * this.into;
+    let fov = 51 + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;

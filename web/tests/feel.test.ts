@@ -33,7 +33,7 @@ test('each prompt goes once it is done, and drama is spaced out', () => {
 test('a long jump gets one slow moment, a short one none', () => {
   const r = new Race(), d = new Drama(), c = r.player; r.phase = 'race';
   Object.assign(c, { air: 0.4, hang: 0.9 }); assert.equal(d.step(r, 1 / 60), 1);
-  c.hang = 1.4; assert.ok(d.step(r, 1 / 60) < 0.5 && d.began); for (let i = 0; i < 600; i++) d.step(r, 1 / 60); assert.ok(!d.began && d.step(r, 1 / 60) === 1);
+  c.hang = 1.4; assert.equal(d.step(r, 1 / 60), 1, 'a low ramp is not a long jump'); c.jumped = 'big'; assert.ok(d.step(r, 1 / 60) < 0.5 && d.began); for (let i = 0; i < 600; i++) d.step(r, 1 / 60); assert.ok(!d.began && d.step(r, 1 / 60) === 1);
 });
 test('the first grid names the buttons, then asks for the timed start; both once', () => {
   const r = new Race(), t = new Teacher(); t.done.clear(); const at = (clock: number): string | undefined => { r.clock = clock; return t.step(r, 1 / 60); };

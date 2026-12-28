@@ -117,7 +117,7 @@ export const readState = (b: Uint8Array): State | null => {
 };
 
 /** The language the phones speak: raise it whenever a message changes. A friend invite passes the player group by, so everyone says it. */
-export const TALK = 3;
+export const TALK = 4;
 export type Event =
   | { t: 'hello'; v?: number; car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky }
   | { t: 'start'; seed: number; place: PlaceId; sky: Sky; ids: string[] }

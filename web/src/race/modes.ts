@@ -3,6 +3,7 @@ import type { Mode } from '../career';
 import { island } from './bypass';
 import { CarSim, Race, Rival, type Input, type Spec, type Track } from './sim';
 import type { PlaceId } from './place';
+import { ROLLS } from './ramps';
 
 /** Rivals on the road in each mode. */
 export const FIELD: Record<Mode, number> = { circuit: 5, knockout: 3, duel: 1, time: 0, drift: 0, chase: 0, free: 0 };
@@ -29,18 +30,18 @@ export class DriftScore {
   get score(): number { return Math.round((this.total + (this.chain > 60 ? this.chain : 0)) / 10) * 10; }
 }
 
-export type Skill = 'launch' | 'perfect' | 'near' | 'sling' | 'wreck' | 'air' | 'lane';
+export type Skill = 'launch' | 'perfect' | 'near' | 'sling' | 'wreck' | 'air' | 'lane' | 'bigair' | 'roll' | 'burst' | 'turn';
 /** The player's small rewards. Rivals get none of them. */
 export class Skills {
   /** the newest reward and how many there have been */
   last: Skill = 'launch'; count = 0;
   /** how often each was earned, and whether any whole lap went by without touching the wall */
   private lane = 0;
-  readonly tally: Record<Skill, number> = { launch: 0, perfect: 0, near: 0, sling: 0, wreck: 0, air: 0, lane: 0 }; cleanLap = false;
+  readonly tally: Record<Skill, number> = { launch: 0, perfect: 0, near: 0, sling: 0, wreck: 0, air: 0, lane: 0, bigair: 0, roll: 0, burst: 0, turn: 0 }; cleanLap = false;
   /** the lap in progress has touched the wall */ rubbed = false; private lap = -1;
   /** nitro level window for the second press; undefined: none on offer */
   mark?: [number, number];
-  private held = false; private off = 9; private draft = 0; private slung = 0; private gaps: number[] = []; private jumps = 0; private cool: number[] = []; private passed: number[] = [];
+  private held = false; private off = 9; private draft = 0; private slung = 0; private gaps: number[] = []; private jumps = 0; private bursts = 0; private turns = 0; private cool: number[] = []; private passed: number[] = [];
   give(s: Skill): void { this.last = s; this.count++; this.tally[s]++; }
   step(race: Race, inp: Input, dt: number): void {
     const me = race.player, pressed = inp.nitro && !this.held; this.held = inp.nitro;
@@ -52,7 +53,16 @@ export class Skills {
     }
     if (race.phase !== 'race') return;
     // Air time: paid on the landing
-    if (me.landings !== this.jumps) { this.jumps = me.landings; if (me.lastAir > 0.5) { me.nitro = Math.min(1, me.nitro + 0.04 + 0.03 * me.lastAir); this.give('air'); } }
+    if (me.landings !== this.jumps) {
+      this.jumps = me.landings;
+      if (me.lastAir > 0.5) {
+        const kind = me.jumped === 'big' && me.lastAir > 1.2 ? 'bigair' : me.jumped === 'twist' && me.lastAir > ROLLS ? 'roll' : 'air';
+        me.nitro = Math.min(1, me.nitro + (kind === 'roll' ? 0.18 : kind === 'bigair' ? 0.12 : 0.04) + 0.03 * me.lastAir); this.give(kind);
+      }
+    }
+    // the burst and the full turn are announced as the car begins them
+    if (me.bursts !== this.bursts) { this.bursts = me.bursts; this.give('burst'); }
+    if (me.turns !== this.turns) { this.turns = me.turns; this.give('turn'); }
     // The side lane, driven to its end
     const w = race.track.way(me.s); if (w && island(w, me.s) > 0 && me.d * w.side > w.near) this.lane = w.b; else if (this.lane && !w) { if (me.s > this.lane) { me.nitro = Math.min(1, me.nitro + 0.08); this.give('lane'); } this.lane = 0; }
     // Perfect nitro: a first press marks a stretch of the bar; a second press inside it pays some back
@@ -135,3 +145,18 @@ export const soloRun = (mode: 'time' | 'drift', place: PlaceId, laps: number, sp
   }
   return v;
 };
+
+/**
+ * The two quick-press gestures, from the buttons as they are each frame (t: ms). burst: nitro pressed again within 0.4 s of the last press.
+ * turn: the brake tapped, let go, and tapped again, both short: never how a bend is braked for. Each answer holds a moment, so a physics step sees it.
+ */
+export class Taps {
+  private nitro = false; private brake = false; private at = -1e9; private down = -1e9; private up = -1e9; private held = 1e9; private burstTill = 0; private turnTill = 0;
+  burst = false; turn = false;
+  read(t: number, nitro: boolean, brake: boolean): void {
+    if (nitro && !this.nitro) { if (t - this.at < 400) this.burstTill = t + 90; this.at = t; }
+    if (brake && !this.brake) { if (t - this.up < 280 && this.held < 220) { this.turnTill = t + 90; this.held = 1e9; } this.down = t; }
+    if (!brake && this.brake) { this.up = t; this.held = t - this.down; }
+    this.nitro = nitro; this.brake = brake; this.burst = t < this.burstTill; this.turn = t < this.turnTill;
+  }
+}

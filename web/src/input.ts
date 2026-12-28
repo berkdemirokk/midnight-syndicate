@@ -4,6 +4,7 @@ import { table } from './lang';
 import { keep, settings } from './screens/settings';
 import { stirs, tiltSteer } from './race/tilt';
 import { forget } from './race/teach';
+import { Taps } from './race/modes';
 import type { Input } from './race/sim';
 const keys = new Set<string>(), pad = { left: false, right: false, brake: false, nitro: false };
 addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); keys.add(e.code); }); addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => { keys.clear(); release(); });
@@ -59,6 +60,7 @@ const has = (a: string, b: string): boolean => keys.has(a) || keys.has(b);
 const RATE = { low: 3.5, normal: 7, high: 1000 };
 const now: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; // one object, refilled every frame
 let wound = 0, then = 0;
+const taps = new Taps();
 export const read = (): Input => {
   const l = pad.left || has('ArrowLeft', 'KeyA'), g = pad.right || has('ArrowRight', 'KeyD'), c = gp();
   const t = performance.now(), dt = Math.min(0.1, (t - then) / 1000); then = t;
@@ -70,7 +72,7 @@ export const read = (): Input => {
     if (cross || stick) steer = cross || stick;
     gas = Math.max(gas, c.buttons[7]?.value ?? 0); brake ||= (c.buttons[6]?.value ?? 0) > 0.5 || down(c, 2) || down(c, 1); nitro ||= down(c, 0) || down(c, 5);
   }
-  now.steer = steer; now.throttle = touch ? (brake ? 0 : 1) : gas; now.brake = +brake; now.nitro = nitro; now.hand = gas > 0.05 || (settings.tilt && t - stirred < 500); return now;
+  now.steer = steer; now.throttle = touch ? (brake ? 0 : 1) : gas; now.brake = +brake; now.nitro = nitro; taps.read(t, nitro, !!brake); now.burst = taps.burst; now.turn = taps.turn; now.hand = gas > 0.05 || (settings.tilt && t - stirred < 500); return now;
 };
 
 // ---------- settings rows. The dialog is rebuilt by screens.ts on every choice, so ours are added after it each time.

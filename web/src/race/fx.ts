@@ -16,11 +16,13 @@ import { seeded } from './world/kit';
 export interface FxCar extends Fittings {
   sim: CarSim; track: number; rearZ: number;
   shown: boolean; blip: number; // blip: 0-1 throttle stab while waiting on the grid
+  /** rolled over in the air: the flat lamp glows would hang where the lamps are not */
+  rolled: boolean; bursts: number;
   // effect memory
   em: number; spray: number; boost: number; pop: number; was: boolean; gear: number; hit: number; rub: number; landed: number; wheel: Float32Array;
 }
 export const fxCar = (sim: CarSim, track: number, rearZ: number, at: Fittings): FxCar =>
-  ({ sim, track, rearZ, ...at, shown: true, blip: 0, em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: 1, hit: 0, rub: 0, landed: 0, wheel: new Float32Array(8).fill(NaN) });
+  ({ sim, track, rearZ, ...at, shown: true, blip: 0, rolled: false, bursts: 0, em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: 1, hit: 0, rub: 0, landed: 0, wheel: new Float32Array(8).fill(NaN) });
 
 const canvas = (w: number, h: number, draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTexture => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')!); return new THREE.CanvasTexture(c); };
 const dotTex = (): THREE.CanvasTexture => canvas(64, 64, c => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.25, '#ffffffb0'); g.addColorStop(0.6, '#ffffff30'); g.addColorStop(1, '#ffffff00'); c.fillStyle = g; c.fillRect(0, 0, 64, 64); });
@@ -146,6 +148,29 @@ class Jets {
   end(): void { this.mesh.count = this.k; this.mesh.visible = this.k > 0; this.mesh.instanceMatrix.needsUpdate = this.power.needsUpdate = true; }
 }
 
+/** The pressure ring of a nitro burst: one hard-edged wave running out over the road from the car, a fainter one behind it. */
+class Ring {
+  readonly mesh: THREE.Mesh; private age = 1; private vx = 0; private vz = 0; private readonly u = { uA: { value: 1 } };
+  constructor() {
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: this.u,
+      vertexShader: 'varying vec2 vP; void main(){ vP=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `uniform float uA; varying vec2 vP;
+        void main(){ float r=length(vP), a=atan(vP.y,vP.x+1e-5), torn=.75+.25*sin(a*23.+uA*31.)*sin(a*9.-uA*17.);
+          float lead=smoothstep(.72,.93,r)*(1.-smoothstep(.95,1.,r)), wake=smoothstep(.45,.58,r)*(1.-smoothstep(.58,.72,r))*.35;
+          float k=(lead*torn+wake)*(1.-uA)*.9; gl_FragColor=vec4(mix(vec3(3.2,3.8,5.),vec3(.2,.7,2.6),uA)*k,1.); }`,
+    });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false;
+  }
+  clear(): void { this.age = 1; this.mesh.visible = false; }
+  go(x: number, y: number, z: number, vx: number, vz: number): void { this.age = 0; this.vx = vx; this.vz = vz; this.mesh.position.set(x, y + 0.45, z); }
+  update(dt: number): void {
+    if (this.age >= 1) { this.mesh.visible = false; return; }
+    this.mesh.visible = true; this.u.uA.value = this.age; const s = 1.6 + 5.6 * (1 - (1 - this.age) ** 2); this.mesh.scale.set(s, 1, s);
+    this.mesh.position.x += this.vx * dt; this.mesh.position.z += this.vz * dt; this.age += dt / 0.6;
+  }
+}
+
 /** Light the cars throw on the wet road: tail red, headlamp white, nitro blue. */
 class Pools {
   readonly mesh: THREE.InstancedMesh; private k = 0;
@@ -167,7 +192,7 @@ export class Fx {
   private readonly spray: Spray; private readonly chips = new Chips(96); private r = seeded(7); private calm = false; private cars: FxCar[] = [];
   private readonly burst = new Float32Array(3 * 8); private nextB = 0; // landing splashes: x z heading vx vz age strength y
   readonly group = new THREE.Group();
-  private readonly puffs: Puffs; private readonly glints: Glints; private readonly marks = new Marks(); private readonly jets = new Jets(16); private readonly pools = new Pools(64);
+  private readonly puffs: Puffs; private readonly glints: Glints; private readonly marks = new Marks(); private readonly jets = new Jets(16); private readonly pools = new Pools(64); private readonly ring = new Ring();
   /** Not drawn into the road mirror: flat on the road or too soft to matter there. */
   readonly noMirror: THREE.Object3D[];
   /** Share of the full particle rate: lower on the phone, and lower again when it runs hot. */
@@ -181,10 +206,10 @@ export class Fx {
   private readonly fwd = new THREE.Vector3(); private readonly near = [0, 0, 0, 0]; private readonly nearD = [0, 0, 0, 0];
   constructor(phone: boolean) {
     this.full = this.rate = phone ? 0.75 : 1; this.puffs = new Puffs(phone ? 420 : 640); this.glints = new Glints(600, 320); this.spray = new Spray(this.puffs.lamps, this.puffs.tails); Fx.last = this;
-    this.noMirror = [this.puffs.mesh, this.spray.mesh, this.chips.mesh, this.glints.mesh, this.marks.mesh, this.pools.mesh]; this.group.add(this.marks.mesh, this.pools.mesh, this.chips.mesh, this.puffs.mesh, this.spray.mesh, this.glints.mesh, this.jets.mesh);
+    this.noMirror = [this.puffs.mesh, this.spray.mesh, this.chips.mesh, this.glints.mesh, this.marks.mesh, this.pools.mesh, this.ring.mesh]; this.group.add(this.ring.mesh, this.marks.mesh, this.pools.mesh, this.chips.mesh, this.puffs.mesh, this.spray.mesh, this.glints.mesh, this.jets.mesh);
   }
   save(share: number): void { this.rate = this.full * share; }
-  reset(): void { this.puffs.clear(); this.glints.clear(); this.marks.clear(); this.spray.clear(); this.chips.clear(); this.burst.fill(0); this.streak.fill(0); this.t = 0; this.r = seeded(7); }
+  reset(): void { this.puffs.clear(); this.glints.clear(); this.marks.clear(); this.ring.clear(); this.spray.clear(); this.chips.clear(); this.burst.fill(0); this.streak.fill(0); this.t = 0; this.r = seeded(7); }
   /** Screens' worth of smoke drawn over itself this frame. */
   cover(cam: THREE.PerspectiveCamera): number { return this.puffs.cover(cam); }
 
@@ -198,7 +223,7 @@ export class Fx {
     for (const c of cars) this.car(dt, c, cam, c === player);
     this.splash(dt);
     if (!calm) this.streaks(dt, player.sim, cam);
-    this.glints.end(); this.jets.end(); this.pools.end(); this.spray.end(); this.chips.update(dt); this.puffs.update(dt);
+    this.glints.end(); this.jets.end(); this.pools.end(); this.spray.end(); this.chips.update(dt); this.puffs.update(dt); this.ring.update(dt);
   }
   private tail(i: number, c: FxCar): void { const s = c.sim; this.puffs.tails[i].set(s.x + Math.sin(s.h) * (c.tail.z + 0.4), c.tail.y + s.y, s.z + Math.cos(s.h) * (c.tail.z + 0.4), s.braking ? 2.4 : 0.55 * hr.lamp); }
   private nearest(x: number, z: number): CarSim | undefined { let best: CarSim | undefined, d = 1e9; for (const c of this.cars) { const e = (c.sim.x - x) ** 2 + (c.sim.z - z) ** 2; if (e < d) { d = e; best = c.sim; } } return best; }
@@ -216,6 +241,12 @@ export class Fx {
       this.puffs.add(px, 0.18 + rnd() * 0.2, pz, vx * 0.8 + ch * out, 0.3 + rnd() * 1.3, vz * 0.8 - sh * out, 0.7 + rnd() * 0.7, 0.3, 1.1 + rnd() * 0.9 * k, wet ? 0.2 : 0.5 * k, wet ? 0.9 : 1.15, 2.4);
     }
     if (!wet) for (let i = Math.round(10 * k); i > 0; i--) this.chips.add(x + (rnd() - 0.5) * 2, 0.1, z + (rnd() - 0.5) * 2, vx * 0.7 + (rnd() - 0.5) * 6, 1 + rnd() * 3, vz * 0.7 + (rnd() - 0.5) * 6, 0.025 + rnd() * 0.035, 0x5a5048, 0.9);
+  }
+  /** The whole bar let go at once: the ring, a fan of needles thrown out of its edge and the air full of what was on the road. */
+  private blast(s: CarSim): void {
+    this.ring.go(s.x, s.y, s.z, s.vx * 0.85, s.vz * 0.85); const rnd = this.r;
+    for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2, c = Math.cos(a), n = Math.sin(a), out = 11 + rnd() * 9; this.glints.spark(s.x + c * 1.6, s.y + 0.25 + rnd() * 0.5, s.z + n * 1.6, s.vx * 0.8 + c * out, rnd() * 2.5, s.vz * 0.8 + n * out, 0.18 + rnd() * 0.22, hr.rain ? 1 : 0); }
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; this.puffs.add(s.x + Math.cos(a) * 2, s.y + 0.25, s.z + Math.sin(a) * 2, s.vx * 0.6 + Math.cos(a) * 7, 0.4 + rnd(), s.vz * 0.6 + Math.sin(a) * 7, 0.5 + rnd() * 0.3, 0.3, 1.3, hr.rain ? 0.2 : 0.3, 0.9, 3); }
   }
   /** A cone or a crate bursts at x, z in its own colour. */
   smashed(x: number, z: number, colour: number): void {
@@ -243,7 +274,7 @@ export class Fx {
   }
 
   private car(dt: number, c: FxCar, cam: THREE.PerspectiveCamera, mine: boolean): void {
-    const s = c.sim, v = s.speed, sh = Math.sin(s.h), ch = Math.cos(s.h), P = this.puffs, rnd = this.r, wx = this.wx, wz = this.wz, y0 = s.y, down = y0 < 0.06; // y0: off a ramp the lamps and jets fly with the car, the wheels throw nothing
+    const s = c.sim, v = s.speed, sh = Math.sin(s.h + s.whirl), ch = Math.cos(s.h + s.whirl), P = this.puffs, rnd = this.r, wx = this.wx, wz = this.wz, y0 = s.y, down = y0 < 0.06; // y0: off a ramp the lamps and jets fly with the car, the wheels throw nothing
     this.ox = s.x; this.oz = s.z; this.sh = sh; this.ch = ch;
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide; on the wet road a rooster tail, loose drops and a thin mist, and a pressed-out track
@@ -269,6 +300,7 @@ export class Fx {
       if (rnd() < dt * 7 * water) P.add(x + sh * 1.1, 0.3, z + ch * 1.1, s.vx * 0.66 + (rnd() - 0.5) * 2, 0.3 + rnd() * 0.8, s.vz * 0.66 + (rnd() - 0.5) * 2, 0.5 + rnd() * 0.4, 0.3, 1.3, (mine ? 0.09 : 0.15) * water, 0.9, 3.5);
     }
     c.em %= 1; c.spray %= 1;
+    if (s.bursts !== c.bursts) { if (s.bursts > c.bursts && live) this.blast(s); c.bursts = s.bursts; }
     // Grid: a stab of throttle coughs a puff from the pipes
     const pipe = c.pipes[0], back = c.pipes[0].z; // tips sit in one plane: the first speaks for where they end
     if (c.blip > 0.6 && rnd() < dt * 26) { const o = c.pipes[Math.floor(rnd() * c.pipes.length)]; P.add(wx(o.x, back + 0.1), o.y, wz(o.x, back + 0.1), sh * 2 + (rnd() - 0.5), 0.25, ch * 2 + (rnd() - 0.5), 1.1, 0.12, 0.8, 0.22, 0.8, 2.5); }
@@ -301,7 +333,7 @@ export class Fx {
     c.boost += ((s.boosting ? 1 : 0) - c.boost) * Math.min(1, dt * (s.boosting ? 18 : 9)); c.pop = Math.max(0, c.pop - dt * 3.2);
     const jet = Math.max(c.boost, s.boosting ? 0 : c.pop * 0.7);
     if (jet > 0.04 && live) {
-      const len = (0.6 + 1.35 * jet + 0.8 * c.pop) * (0.9 + rnd() * 0.2), rad = (c.pipes.length === 1 ? 0.12 : 0.084) * (0.6 + 0.4 * jet + 0.7 * c.pop), burst = this.calm || !s.boosting ? 0 : Math.max(0, c.pop - 0.45) * 1.8;
+      const all = s.burst > 0 ? 1 : 0, len = (0.6 + 1.35 * jet + 0.8 * c.pop + 0.8 * all) * (0.9 + rnd() * 0.2), rad = (c.pipes.length === 1 ? 0.12 : 0.084) * (0.6 + 0.4 * jet + 0.7 * c.pop + 0.2 * all), burst = this.calm || !s.boosting ? 0 : Math.max(0, c.pop - 0.45) * 1.8;
       for (const o of c.pipes) {
         const x = wx(o.x, o.z), z = wz(o.x, o.z), y = y0 + o.y;
         this.jets.put(x, y, z, s.h, rad, len, Math.min(1.25, 0.85 * jet + c.pop)); this.glints.put(wx(o.x, o.z + 0.1), y, wz(o.x, o.z + 0.1), 0.07 + 0.2 * c.pop, 0.04 * jet, 0.12 * jet, 0.5 * jet, ch * 0.16, 0, -sh * 0.16);
@@ -315,7 +347,7 @@ export class Fx {
       this.pools.put(wx(0, bz + 1), wz(0, bz + 1), s.h, 1.5, 3, 0.012 * jet * spill * flick, 0.07 * jet * spill * flick, 0.34 * jet * spill * flick);
       this.pools.put(wx(0, bz + 0.3), wz(0, bz + 0.3), s.h, 0.45, 1.1, 0.025 * jet * spill, 0.08 * jet * spill, 0.25 * jet * spill); // the hot patch right under the pipes
     }
-    if (!c.shown) return;
+    if (!c.shown || c.rolled) return;
     // Lamps that read at night, and what they spill on the wet road
     const behind = (cam.position.x - s.x) * sh + (cam.position.z - s.z) * ch > 0, br = s.braking;
     // The glow is drawn out along the lamp's own width: a tight bar of light, not a disc over the tail
