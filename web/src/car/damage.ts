@@ -16,7 +16,7 @@ export class Damage {
   /** A: x y z radius. B: dent depth (m), scraped 0-1, broken 0-1, unused. L: bonnet, boot lid, front and rear bumper corner (signed by side).
    * X: front axle z, rear axle z, wheel radius, rear window z. E: nose z, tail z, bonnet height, boot lid height. */
   readonly uniforms = { uDmgA: { value: Array.from({ length: SPOTS }, () => new THREE.Vector4(0, 0, 0, 1)) }, uDmgB: { value: Array.from({ length: SPOTS }, () => new THREE.Vector4()) }, uDmgN: { value: 0 },
-    uDmgL: { value: new THREE.Vector4() }, uDmgC: { value: 0 }, uDmgX: { value: new THREE.Vector4(-1.4, 1.4, 0.36, 1) }, uDmgE: { value: new THREE.Vector4(-2.3, 2.3, 0.75, 0.95) } };
+    uDmgL: { value: new THREE.Vector4() }, uDmgC: { value: 0 }, uDmgK: { value: 0 }, uDmgX: { value: new THREE.Vector4(-1.4, 1.4, 0.36, 1) }, uDmgE: { value: new THREE.Vector4(-2.3, 2.3, 0.75, 0.95) } };
   /** Where this car's wheels, ends and rear window are. Kept over reset(). */
   fit(frontZ: number, rearZ: number, wheelR: number, noseZ: number, tailZ: number, glassZ: number, bonnetY: number, deckY: number): void { this.uniforms.uDmgX.value.set(frontZ, rearZ, wheelR, glassZ); this.uniforms.uDmgE.value.set(noseZ, tailZ, bonnetY, deckY); }
   get count(): number { return this.uniforms.uDmgN.value; }
@@ -24,7 +24,7 @@ export class Damage {
   /** A blow of strength 0-1 at a point of the body: a touch only scratches, from a quarter up it dents, a very hard one breaks. */
   knock(x: number, y: number, z: number, strength: number): void {
     const s = clamp(strength, 0, 1); if (s < 0.05) return;
-    const i = this.spot(x, y, z), b = this.uniforms.uDmgB.value[i], deep = clamp((s - 0.22) * 0.18, 0, DEEP);
+    const i = this.spot(x, y, z), b = this.uniforms.uDmgB.value[i], deep = s > 0.22 ? Math.min(DEEP, 0.045 + (s - 0.22) * 0.122) : 0;
     b.x = Math.min(DEEP, Math.max(b.x, deep) + Math.min(b.x, deep) * 0.25); b.y = Math.min(1, b.y + (0.45 + 0.45 * s) * (1 - b.y * 0.5)); b.z = Math.max(b.z, clamp((s - 0.65) / 0.3, 0, 1));
     this.uniforms.uDmgA.value[i].w = Math.max(this.uniforms.uDmgA.value[i].w, 0.42 + 0.36 * s);
     const hard = clamp((s - 0.65) / 0.3, 0, 1), L = this.uniforms.uDmgL.value;
@@ -32,7 +32,7 @@ export class Damage {
       const hang = (Math.sign(x) || 1) * hard;
       if (z < 0) { L.x = Math.max(L.x, hard); if (Math.abs(hang) > Math.abs(L.z)) L.z = hang; } else { L.y = Math.max(L.y, hard); if (Math.abs(hang) > Math.abs(L.w)) L.w = hang; }
     }
-    if (s > 0.9 || (z > 1.2 && s > 0.7)) this.uniforms.uDmgC.value = 1;
+    if ((s > 0.9 || (z > 1.2 && s > 0.7)) && !this.uniforms.uDmgC.value) { this.uniforms.uDmgC.value = 1; this.uniforms.uDmgK.value = clamp(x * 0.35, -0.24, 0.24); }
   }
   /** Sliding along something: scraped paint that builds up, no dent. amount: seconds times how hard. */
   rub(x: number, y: number, z: number, amount: number): void {
@@ -73,13 +73,13 @@ vec3 dmgPush(vec3 p){
   float plate = (1. - smoothstep(.24, .36, abs(p.x))) * (1. - smoothstep(.15, .3, min(p.z - uDmgE.x, uDmgE.y - p.z))) * (1. - smoothstep(.62, .72, p.y));
   return push * (1. - .92 * plate) * (1. - smoothstep(.86, 1.04, p.y)); // the glass and the cabin stay
 }
-// A lid sprung open: x how far it stands at p (m), y how much p is on the gap round it. Bonnet hinged at the screen, boot lid at its front.
+// A lid sprung open: x how far it stands at p (m), y where p is across the gap round it (0 the body's side or no gap, 1 the lid). Bonnet hinged at the screen, boot lid at its front.
 vec2 dmgLid(vec3 p){
   float f = p.z - uDmgE.x, t = uDmgE.y - p.z, side = 1. - smoothstep(.56, .66, abs(p.x));
   float mf = side * smoothstep(.2, .3, f) * (1. - step(1.25, f)) * smoothstep(uDmgE.z - .09, uDmgE.z - .04, p.y) * (1. - smoothstep(1.08, 1.16, p.y));
   float mr = side * smoothstep(.08, .18, t) * (1. - step(.8, t)) * smoothstep(uDmgE.w - .09, uDmgE.w - .04, p.y) * (1. - smoothstep(1.08, 1.16, p.y));
   float lf = uDmgL.x * .12 * clamp((1.25 - f) / .95, 0., 1.), lr = uDmgL.y * .11 * clamp((.8 - t) / .65, 0., 1.);
-  return vec2(lf * mf + lr * mr, max(step(.02, lf) * step(.15, mf) * step(mf, .85), step(.02, lr) * step(.15, mr) * step(mr, .85)));
+  return vec2(lf * mf + lr * mr, step(.02, lf) * mf + step(.02, lr) * mr);
 }
 // A bumper corner torn off its mounts: x drop (m), y how far out it swings (signed), z the dark slit left above it
 vec3 dmgHang(vec3 p){
@@ -131,7 +131,10 @@ const FRAG = `
       scr = max(scr, B.y * (1. - smoothstep(.3, 1., length(d * vec3(1., 2.4, .6)) / A.w))); // long along the car, narrow up and down
     }
     dent = length(dmgPush(p));
-    vec3 hang = dmgHang(p); float gap = max(dmgLid(p).y, min(hang.z, 1.));
+    vec3 hang = dmgHang(p); // Round a sprung lid: a soft shadow on the body, the dark of the gap, then the lid's own edge with a thin lit lip
+    float e = dmgLid(p).y, lip = smoothstep(.66, .72, e) * (1. - smoothstep(.84, .9, e));
+    float gap = max(smoothstep(.08, .4, e) * (1. - smoothstep(.5, .68, e)), min(hang.z, 1.));
+    float shade = smoothstep(0., .2, e) * (1. - smoothstep(.2, .45, e));
     // Derivatives are taken here, where every pixel of the car runs: inside the branch below their edges would sparkle
     float seam = 1. - smoothstep(.3, .9, fwidth(p.y * 14.)), h = 0.;
     // On a lid or a roof height barely changes, so the marks run across it by x instead
@@ -156,12 +159,15 @@ const FRAG = `
       // Lit by the very depth the vertices moved by: creases stay sharp between them too
       h = -dent - bare * .0008;
       // The hollow sits in its own shade, and the paint has split along the sharpest folds
-      float deep_ = smoothstep(.02, .12, dent);
+      float deep_ = smoothstep(.006, .075, dent);
+      // Scuffed where it was struck: rubbed matt and grey in blotches, so even a middling blow reads from behind
+      float scuff = smoothstep(.008, .03, dent) * smoothstep(.42, .7, dmgNoise(vec2(p.z * 11. + p.x * 7., p.y * 17.)));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.24, .235, .23), scuff * .75); dmgBare = max(dmgBare, scuff);
       diffuseColor.rgb *= 1. - .4 * deep_ * (.55 + .45 * dmgNoise(p.zy * 6.));
       float split = deep_ * step(.62, dmgNoise(vec2(p.z * 7. + p.y * 3., p.y * 38.)));
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .29, .27), split * .8); dmgBare = max(dmgBare, split);
     }
-    diffuseColor.rgb *= 1. - .96 * gap; totalEmissiveRadiance *= 1. - gap; dmgDull = max(dmgDull, gap); dmgBare = max(dmgBare, gap);
+    diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .45 * shade), diffuseColor.rgb * 1.5 + .06, lip) * (1. - .93 * gap); totalEmissiveRadiance *= 1. - gap; dmgDull = max(dmgDull, gap); dmgBare = max(dmgBare, gap);
     vec2 dh = clamp(vec2(dFdx(h), dFdy(h)), -.035, .035); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
     if (dh != vec2(0.)) {
       vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
@@ -187,20 +193,25 @@ export const dented = <M extends THREE.Material>(mat: M, damage: Damage): M => {
   mat.customProgramCacheKey = () => `${key}|dmg`; return mat;
 };
 
-/** Stars the rear window after a very hard blow: a knot of white spokes and broken rings. Call last on the glass material. */
+/** Stars the rear window after a very hard blow: hairlines from the side that was hit, in a milky patch. Call last on the glass material. */
 export const cracked = <M extends THREE.Material>(mat: M, damage: Damage): M => {
   const was = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (s, r) => {
-    was.call(mat, s, r); Object.assign(s.uniforms, { uDmgC: damage.uniforms.uDmgC, uDmgX: damage.uniforms.uDmgX });
+    was.call(mat, s, r); Object.assign(s.uniforms, { uDmgC: damage.uniforms.uDmgC, uDmgK: damage.uniforms.uDmgK, uDmgX: damage.uniforms.uDmgX });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCr;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCr = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDmgC; uniform vec4 uDmgX; varying vec3 vCr;').replace('#include <opaque_fragment>', `
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDmgC, uDmgK; uniform vec4 uDmgX; varying vec3 vCr;').replace('#include <opaque_fragment>', `
   if (uDmgC > 0. && vCr.z > .25) {
-    vec2 q = vec2(vCr.x - .14, (vCr.z - uDmgX.w) * 1.15); float r = length(q), w = max(fwidth(r), .003);
-    float k = atan(q.y, q.x) * 1.75 + .35 * sin(r * 23.), n = fract(sin(floor(k) * 91.7) * 437.5);
-    float spoke = (1. - smoothstep(w * .7, w * 1.6, abs(fract(k) - .5) * r / 1.75)) * step(r, .3 + .5 * n);
-    float ring = (1. - smoothstep(w * .7, w * 1.6, abs(fract(r * 11. + n * .8) - .5) / 11.)) * step(.35, n) * (1. - smoothstep(.2, .34, r));
-    float c = uDmgC * max(max(spoke, ring * .8), (1. - smoothstep(.025, .09, r)) * .75);
-    outgoingLight = mix(outgoingLight, outgoingLight + vec3(.26, .29, .33), c); diffuseColor.a = mix(diffuseColor.a, 1., c);
+    vec2 q = vec2(vCr.x - uDmgK, (vCr.z - uDmgX.w) * 1.15); float r = length(q), w = max(fwidth(r), .002), turn = atan(q.y, q.x) / 6.2832 + .5;
+    // Straight hairlines, each at its own angle and length, and a dense short star where the blow landed
+    float u = turn * 13., i = floor(u), n = fract(sin(i * 91.7) * 437.5);
+    float ray = clamp(1. - abs(fract(u) - .2 - .6 * n) * r * .483 / w, 0., 1.) * (1. - smoothstep(.12, .2 + .35 * n, r));
+    float v = turn * 37., j = floor(v), m = fract(sin(j * 57.3) * 913.1);
+    float star = clamp(1. - abs(fract(v) - .2 - .6 * m) * r * .17 / w, 0., 1.) * (1. - smoothstep(.03, .04 + .08 * m, r));
+    star = max(star, clamp(1. - abs(r - .045 - .02 * m) / w, 0., 1.) * step(.4, m));
+    float haze = (1. - smoothstep(.02, .24, r)) * (.6 + .4 * m), c = uDmgC * max(ray * .6, star * .8);
+    outgoingLight *= 1. + uDmgC * (n - .5) * .5 * (1. - smoothstep(.15, .4, r)); // each shard mirrors the street a little differently
+    outgoingLight = mix(outgoingLight, outgoingLight + vec3(.085, .095, .105), uDmgC * haze);
+    outgoingLight = mix(outgoingLight, outgoingLight * .6 + vec3(.2, .22, .24), c); diffuseColor.a = mix(diffuseColor.a, 1., max(c * .8, uDmgC * haze * .4));
   }
   #include <opaque_fragment>`);
   };

@@ -7,6 +7,7 @@ test('a touch scratches, a hard blow dents, a very hard one breaks', () => {
   const d = new Damage();
   d.knock(1, 0.5, 0, 0.01); assert.equal(d.count, 0);
   d.knock(1, 0.5, 0, 0.2); assert.equal(B(d).x, 0); assert.ok(B(d).y > 0.3); assert.equal(B(d).z, 0);
+  const m = new Damage(); m.knock(1, 0.5, 0, 0.35); assert.ok(B(m).x > 0.035, 'a middling blow already dents');
   d.knock(-1, 0.5, 2, 0.6); assert.ok(B(d, 1).x > 0.02); assert.equal(B(d, 1).z, 0);
   d.knock(0, 0.5, -2, 1); assert.ok(B(d, 2).z > 0.9); assert.ok(d.hurt() > 0.09);
 });

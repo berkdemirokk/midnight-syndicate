@@ -198,7 +198,7 @@ export class RaceView {
     // Waiting on the grid each driver stabs the throttle on his own beat
     const blip = grid && R.clock > -3.3 ? Math.max(0, Math.sin(R.clock * 7.3 + i * 2.4)) ** 6 : 0; w.fx.blip = blip;
     const launch = !grid && R.clock < 0.9 ? 1 - R.clock / 0.9 : 0;
-    const roll = pull(w.roll, clamp(s.latG * 0.05, -0.078, 0.078), 70, 8, dt), pitch = pull(w.pitch, clamp(s.longG * 0.038, -0.045, 0.032) + launch * 0.022, 75, 8, dt);
+    const roll = pull(w.roll, clamp(s.latG * 0.05, -0.062, 0.062), 70, 8, dt), pitch = pull(w.pitch, clamp(s.longG * 0.038, -0.034, 0.026) + launch * 0.022, 75, 8, dt);
     if (s.hit > w.fx.hit + 0.15) { w.bump.v += s.hit * 0.9; w.roll.v += s.hitSide * s.hit * 0.8; }
     if (s.landings !== w.landed) { if (s.landings > w.landed) this.fx.land(s.x, s.z, Math.min(1, s.lastAir * 1.2)); w.landed = s.landings; }
     pull(w.bump, 0, 220, 14, dt);
