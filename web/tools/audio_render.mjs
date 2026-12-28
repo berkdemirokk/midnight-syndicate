@@ -1,4 +1,5 @@
 // Renders the real sound graph offline in Chromium over a scripted race, one WAV per engine.
+//   --before: the copy of the earlier sources in shots/audio/before_src.
 //   node tools/audio_render.mjs [v6 f6 v8f ...] [--solo | --only=engine] [--tour] [--old=<git rev>]     -> shots/audio/*.wav + *.json
 //   --tour: the same car at walking-to-town pace in six places round the lap, so the town and the echo can be compared.
 //   --place=galata|bagdat|...: the race (or tour) on another road than the coast.
@@ -6,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { launch } from './browser.mjs';
-const args = process.argv.slice(2), solo = args.includes('--solo'), old = args.find(a => a.startsWith('--old='))?.slice(6), tour = args.includes('--tour'), one = args.find(a => a.startsWith('--only='))?.slice(7), place = args.find(a => a.startsWith('--place='))?.slice(8);
+const args = process.argv.slice(2), solo = args.includes('--solo'), old = args.find(a => a.startsWith('--old='))?.slice(6), prev = args.includes('--before'), tour = args.includes('--tour'), one = args.find(a => a.startsWith('--only='))?.slice(7), place = args.find(a => a.startsWith('--place='))?.slice(8);
 const engines = args.filter(a => !a.startsWith('--')), OUT = 'shots/audio'; mkdirSync(OUT, { recursive: true });
 const git = p => execFileSync('git', ['show', `${old}:web/${p}`], { maxBuffer: 1 << 26 });
 if (old) writeFileSync(`${OUT}/old_audio.ts`, git('src/audio.ts').toString().replaceAll("'./race/sim'", "'../../src/race/sim'"));
@@ -19,13 +20,13 @@ async function render(engine, only) {
   await p.route('**/blank', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
   if (old) await p.route('**/audio/*.wav', r => r.fulfill({ body: git(`public/audio/${r.request().url().split('/').pop()}`), contentType: 'audio/wav' }));
   await p.goto(base + 'blank');
-  const out = await p.evaluate(async ({ engine, only, old, tour, place }) => {
+  const out = await p.evaluate(async ({ engine, only, old, tour, place, prev }) => {
     let seed = 7; Math.random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647); // same lap, same sound
     const { Race, Rival, ROAD } = await import('/src/race/sim.ts'), { FLEET } = await import('/src/car/fleet.ts');
     const RATE = 48000, SECONDS = 48, c = new OfflineAudioContext(2, RATE * SECONDS, RATE), car = Object.values(FLEET).find(f => f.engine === engine);
     let S, cost = { build: 0, frames: 0, js: 0 };
     if (old) { window.AudioContext = function () { return c; }; const { Sound } = await import('/shots/audio/old_audio.ts'); S = new Sound(); await S.start(); S.play = () => undefined; }
-    else { const { Sound } = await import('/src/audio.ts'); S = new Sound(() => c); const t = performance.now(); await S.start(); const all = Object.keys(FLEET), k = all.indexOf(car.id); await S.cars([1, 2, 3].map(i => all[(k + i) % all.length]).concat(car.id)); cost.build = performance.now() - t; }
+    else { const { Sound } = await import(prev ? '/shots/audio/before_src/audio.ts' : '/src/audio.ts'); S = new Sound(() => c); const t = performance.now(); await S.start(); const all = Object.keys(FLEET), k = all.indexOf(car.id); await S.cars([1, 2, 3].map(i => all[(k + i) % all.length]).concat(car.id)); cost.build = performance.now() - t; }
     // The music stands in for the streamed element.
     const music = await c.decodeAudioData(await (await fetch('/audio/race_pure_raceway.mp3')).arrayBuffer());
     const ms = c.createBufferSource(), mg = c.createGain(); ms.buffer = music; mg.gain.value = old ? 0.32 : 1; ms.connect(mg).connect(old ? c.destination : S.bus.music); ms.start(3.6);
@@ -79,9 +80,9 @@ async function render(engine, only) {
     for (let i = 0; i < L.length; i++) for (const [k, x] of [L[i], R2[i]].entries()) { top = Math.max(top, Math.abs(x)); if (Math.abs(x) >= 0.999) over++; pcm[i * 2 + k] = Math.max(-32768, Math.min(32767, Math.round(x * 32767))); }
     const bytes = new Uint8Array(pcm.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode(...bytes.subarray(i, i + 32768));
     return { b64: btoa(s), meta: { engine, only, seconds: SECONDS, peak: top, over, cost, marks, log } };
-  }, { engine, only, old, tour, place });
+  }, { engine, only, old, tour, place, prev });
   await p.close();
-  const name = `${OUT}/${old ? 'before' : tour ? 'tour' : 'after'}_${place ? place + '_' : ''}${engine}${only ? '_' + only : ''}`;
+  const name = `${OUT}/${old || prev ? 'before' : tour ? 'tour' : 'after'}_${place ? place + '_' : ''}${engine}${only ? '_' + only : ''}`;
   writeFileSync(name + '.wav', wav(Buffer.from(out.b64, 'base64'), 48000)); writeFileSync(name + '.json', JSON.stringify(out.meta));
   console.log(name, 'peak', (20 * Math.log10(out.meta.peak)).toFixed(2), 'dBFS, clipped', out.meta.over, JSON.stringify(out.meta.cost));
 }

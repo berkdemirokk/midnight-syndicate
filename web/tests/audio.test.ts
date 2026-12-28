@@ -5,7 +5,7 @@ import { bandsAt, hear, heatFor, rpmFor, trackFor } from '../src/audio/model';
 import { CUES, cueSound, type CueName } from '../src/audio/cues';
 import { TUNES, tuneLoop } from '../src/audio/music';
 import { Maker } from '../src/audio/maker';
-import { AIR, CARTS, CITY, LOOPED, SEA_TO, citySound, ferryAt, placeAt } from '../src/audio/city';
+import { AIR, CARTS, CITY, LOOPED, SEA_TO, STREETS, citySound, ferryAt, placeAt } from '../src/audio/city';
 import { reflectionDelay, streetImpulse } from '../src/audio/space';
 import { FLEET } from '../src/car/fleet';
 const engines = Object.keys(ENGINES) as Engine[];
@@ -98,4 +98,9 @@ test('each road sounds its own: Galata close and ringing with gulls, a far tram 
   assert.ok(AIR.nisantasi.wall > AIR.coast.wall && AIR.nisantasi.ring < 1);
   assert.ok(AIR.tokyo.wall < AIR.coast.wall && AIR.tokyo.ring > 1 && AIR.tokyo.talk > AIR.coast.talk && !AIR.tokyo.gulls && !AIR.tokyo.bell && AIR.tokyo.square);
   const airs = Object.values(AIR).map(a => JSON.stringify(a)); assert.equal(new Set(airs).size, airs.length);
+});
+test('the three countries share almost nothing on their streets', () => {
+  const own = (c: keyof typeof STREETS) => { const { calls, ...slots } = STREETS[c]; return new Set([...Object.values(slots), ...calls]); };
+  for (const [a, b] of [['tr', 'it'], ['tr', 'jp'], ['it', 'jp']] as const) assert.ok([...own(a)].filter(k => own(b).has(k)).length <= 2, `${a} ${b}`);
+  for (const c of ['tr', 'it', 'jp'] as const) for (const k of own(c)) assert.ok(CITY.includes(k), k);
 });

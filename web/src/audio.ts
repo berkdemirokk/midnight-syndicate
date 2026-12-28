@@ -12,7 +12,7 @@ import { Maker } from './audio/maker';
 import SynthWorker from './audio/worker?worker&inline'; // inline: the app's own app:// scheme need not serve a second script
 import { BANDS, ENGINES, HITS, type Engine, type Hit, type Noise } from './audio/synth';
 import { PLACES } from './race/place';
-import { AIR, CITY, City, placeAt, type CitySound } from './audio/city';
+import { AIR, CITY, City, placeAt } from './audio/city';
 import { Space } from './audio/space';
 import { Voices, toBuffer, type Loop } from './audio/voices';
 
@@ -36,7 +36,7 @@ export class Sound {
   private told = { end: false, last: false, place: 0, held: 0 };
   // What the engine was doing last frame.
   private seen?: Race; private rpm = 900; private load = 0; private gear = 1; private throttle = 0; private blip = 0; private barkAt = 0; private popsAt = 0; private pops: { at: number; hit: Hit; gain: number; rate: number; pan: number }[] = []; private boost = false;
-  private limit = 0; private t = 0; private lastHit = -1; private hush = 0; private posts: number[] = [];
+  private limit = 0; private wob = 0; private crackle = 0; private side: number[] = []; private smashed: number[] = []; private t = 0; private lastHit = -1; private hush = 0; private posts: number[] = [];
 
   /** make: tests pass an OfflineAudioContext. */
   constructor(private readonly make: () => BaseAudioContext = () => new AudioContext()) {
@@ -57,21 +57,20 @@ export class Sound {
     // Synthesised off this thread (audio/maker.ts) and copied in one per frame: the engines first, the music last.
     const maker = (this.maker = new Maker(() => new SynthWorker()));
     const copy = async (job: Job, rank = 1): Promise<AudioBuffer> => toBuffer(c, (await maker.want(job, rank)).data);
-    const water = {} as Partial<Record<CitySound, AudioBuffer>>;
     await Promise.all([
       this.cars(this.ids),
       ...HITS.map(async h => { this.hits[h] = await copy(['hit', h]); }),
       ...(Object.keys(CUES) as CueName[]).map(async k => { this.cues[k] = await copy(['cue', k]); }),
       ...NOISES.map(async n => { this.noise[n] = await copy(['noise', n]); }),
-      ...CITY.map(async k => { water[k] = await copy(['city', k]); }),
     ]);
     for (const n of NOISES) if (n !== 'water' && n !== 'street') this.loop[n] = this.voices.loop(n === 'room' || n === 'rain' || n === 'crowd' ? this.bus.ambience : n === 'squeal' || n === 'scrub' || n === 'spray' ? this.bus.tyres : n === 'turbo' ? this.cut! : n === 'scrape' || n === 'nitro' ? this.bus.fx : this.bus.air, n === 'scrape');
     for (let i = 0; i < 2; i++) this.eng.push({ on: this.voices.loop(this.body[0]), off: this.voices.loop(this.body[0]) });
     const city = new City(this.voices, this.bus.ambience, this.noise.water, this.noise.street);
-    for (const k of CITY) city.add(k, water[k]!);
     this.city = city;
+    // The street's own sounds take the longest, so nothing waits for them: each joins as it arrives, after the menu's music.
+    const streets = Promise.all(CITY.map(async k => { city.add(k, await copy(['city', k], 3)); }));
     this.ready = true;
-    await Promise.all(TUNES.flatMap(t => Array.from({ length: layers(t) }, async (_, i) => this.music!.add(t, i, await copy(['tune', t, i], 2)))));
+    await Promise.all([streets, ...TUNES.flatMap(t => Array.from({ length: layers(t) }, async (_, i) => this.music!.add(t, i, await copy(['tune', t, i], 2))))]);
   }
 
   private graph(c: BaseAudioContext): void {
@@ -158,9 +157,14 @@ export class Sound {
   private unsiren(): void { this.sir?.stop(this.c!.currentTime + 0.5); this.sir = undefined; }
   /** Something went by close enough to touch: a hard rush of air. */
   near(): void { if (this.ready && !this.muted) { this.voices!.shot(this.hits.whoosh, this.bus.air, 1, 1.15); this.voices!.shot(this.hits.whoosh, this.bus.air, 0.7, 0.55); } }
-  shot(n: 'impact_light' | 'countdown_beep' | 'countdown_go', v = 1): void {
+  /** 'land': a car coming down, v its strength 0 to 1. 'smash': something plastic or wooden knocked away, three at most at once. */
+  shot(n: 'impact_light' | 'countdown_beep' | 'countdown_go' | 'land' | 'smash', v = 1): void {
     const c = this.c, V = this.voices; if (!c || !V || !this.ready || this.muted) return;
-    if (n === 'impact_light') { // strength picks a tap or a crunch
+    if (n === 'land') V.shot(this.hits.land, this.bus.fx, 0.25 + 0.7 * clamp(v), 1.15 - 0.3 * clamp(v));
+    else if (n === 'smash') {
+      this.smashed = this.smashed.filter(e => e > c.currentTime); if (this.smashed.length >= 3) return; this.smashed.push(c.currentTime + 0.45);
+      V.shot(this.hits[(['smash1', 'smash2', 'smash3'] as const)[Math.floor(Math.random() * 3)]], this.bus.fx, 0.35 + 0.45 * clamp(v), 0.8 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5);
+    } else if (n === 'impact_light') { // strength picks a tap or a crunch
       if (c.currentTime - this.lastHit < 0.18) return; this.lastHit = c.currentTime; const big = v > 0.62;
       V.shot(this.hits[big ? 'crash' : 'thud'], this.bus.fx, (big ? 0.55 : 0.4) + v * 0.4, 0.92 + Math.random() * 0.16); this.hush = c.currentTime + 0.25;
     } else { V.shot(this.hits[n === 'countdown_go' ? 'go' : 'beep'], this.bus.ui, v); this.hush = c.currentTime + (n === 'countdown_go' ? 0.6 : 0.3); }
@@ -178,7 +182,7 @@ export class Sound {
     const me = R.player, now = c.currentTime, dt = clamp(now - this.t, 0, 0.1); this.t = now;
     const mine = this.ids[R.cars.length - 1] ?? Object.values(FLEET).find(f => f.spec === me.spec)?.id ?? 'kagero', type = FLEET[mine].engine, d = ENGINES[type], bank = this.bank(type, true);
     if (this.seen !== R) { // a new race: nothing carried over
-      this.seen = R; this.told = { end: R.phase === 'finish', last: false, place: 0, held: 0 }; this.rpm = d.idle; this.load = 0; this.gear = me.gear; this.throttle = 0; this.blip = 0; this.barkAt = 0; this.popsAt = 0; this.pops = []; this.boost = false; this.posts = []; this.spool = 0; this.city!.reset();
+      this.seen = R; this.told = { end: R.phase === 'finish', last: false, place: 0, held: 0 }; this.rpm = d.idle; this.load = 0; this.gear = me.gear; this.throttle = 0; this.blip = 0; this.barkAt = 0; this.popsAt = 0; this.pops = []; this.boost = false; this.posts = []; this.spool = 0; this.wob = 0; this.crackle = 0; this.side = []; this.city!.reset();
     }
     if (this.shape !== type) { this.shape = type; d.body.forEach(([f, q, g], i) => { this.body[i].frequency.value = f; this.body[i].Q.value = q; this.body[i].gain.value = g; }); }
     const grid = R.phase === 'grid', v = me.speed, rs = clamp(v / 74), thr = grid ? throttle : me.throttle;
@@ -186,9 +190,9 @@ export class Sound {
     // Gearbox: an upshift cuts the fire and barks as it catches; a downshift blips to meet the revs.
     const up = !grid && me.gear > this.gear, down = !grid && me.gear < this.gear;
     this.gear = me.gear;
-    if (up) { this.cut!.gain.setTargetAtTime(0.12, now, 0.006); this.cut!.gain.setTargetAtTime(1, now + Math.max(0.03, 0.12 - me.shift), 0.012); this.barkAt = now + Math.max(0.03, 0.12 - me.shift); } // the model pulls again 0.13 s after the change
+    if (up) { const back = now + Math.max(0.05, 0.12 - me.shift), g = this.cut!.gain; g.setTargetAtTime(0.03, now, 0.006); g.setTargetAtTime(1.35, back, 0.006); g.setTargetAtTime(1, back + 0.05, 0.07); this.barkAt = back; } // fire out, a hole, then the torque comes back with a shove (the model pulls again after 0.13 s)
     if (down) { this.blip = now + 0.16; V.shot(this.hits.pop1, this.bus.fx, d.pops[1] * 0.6, 0.9 + Math.random() * 0.3); }
-    if (this.barkAt && now >= this.barkAt) { this.barkAt = 0; V.shot(this.hits.bark, this.bus.fx, d.bark[0], d.bark[1]); }
+    if (this.barkAt && now >= this.barkAt) { this.barkAt = 0; V.shot(this.hits.bark, this.bus.fx, d.bark[0] * 1.3, d.bark[1]); V.shot(this.hits.thud, this.bus.fx, 0.18, 1.3); }
 
     // Revs: in the gate the needle is free; on the road it follows the gearbox, quickly but never in one step.
     const want = grid ? d.idle + (d.red - d.idle) * throttle : rpmFor(type, me.rev, thr, v) + (now < this.blip ? (d.red - d.idle) * 0.13 : 0);
@@ -196,12 +200,16 @@ export class Sound {
     this.rpm += (want - this.rpm) * (1 - Math.exp(-dt / tau));
     this.load += ((now < this.blip ? 1 : thr) - this.load) * (1 - Math.exp(-dt / 0.045));
     // Limiter: against the red line the fire drops out about thirteen times a second.
-    if (this.rpm > d.red * 0.975 && thr > 0.6) { if (this.limit < now) this.limit = now; while (this.limit < now + 0.1) { this.cut!.gain.setTargetAtTime(0.3, this.limit, 0.004); this.cut!.gain.setTargetAtTime(1, this.limit + 0.035, 0.005); this.limit += 0.075; } }
+    if (this.rpm > d.red * 0.975 && thr > 0.6) { if (this.limit < now) this.limit = now; while (this.limit < now + 0.1) { this.cut!.gain.setTargetAtTime(0.08, this.limit, 0.004); this.cut!.gain.setTargetAtTime(1, this.limit + 0.035, 0.005); this.limit += 0.075; } }
     // Lifting off high in the range lights unburnt fuel in the pipe.
     if (!grid && this.throttle > 0.6 && thr < 0.3 && this.rpm > d.idle + (d.red - d.idle) * 0.5 && now > this.popsAt) {
       this.popsAt = now + 1.2; const [count, loud] = d.pops;
       this.pops = []; for (let i = 0, at = now + 0.06; i < count; i++, at += 0.045 + Math.random() * 0.11) this.pops.push({ at, hit: (['pop1', 'pop2', 'pop3'] as const)[Math.floor(Math.random() * 3)], gain: loud * (1 - (i / count) * 0.5), rate: 0.8 + Math.random() * 0.45, pan: (Math.random() - 0.5) * 0.3 });
     }
+    // ...and it goes on crackling, thinner and thinner, while the revs come down with the throttle shut.
+    if (this.pops.length) this.crackle = now + 1.6;
+    if (thr > 0.35) this.crackle = 0;
+    if (now < this.crackle && this.rpm > d.idle + (d.red - d.idle) * 0.3 && Math.random() < dt * d.pops[0] * 1.6 * ((this.crackle - now) / 1.6)) V.shot(this.hits[(['pop1', 'pop2', 'pop3'] as const)[Math.floor(Math.random() * 3)]], this.bus.fx, d.pops[1] * (0.25 + 0.45 * Math.random()), 0.7 + Math.random() * 0.8, (Math.random() - 0.5) * 0.3);
     while (this.pops.length && this.pops[0].at <= now + 0.025) { const p = this.pops.shift()!; V.shot(this.hits[p.hit], this.bus.fx, p.gain, p.rate, p.pan, p.at); }
     // Turbo: spools a moment after the throttle, and vents through the wastegate when it is shut or the gear changes.
     if (d.turbo && this.spool > 0.35 && (up || (this.throttle > 0.6 && thr < 0.3))) { V.shot(this.hits.wastegate, this.bus.fx, 0.75 * this.spool, 0.9 + Math.random() * 0.2); this.spool *= 0.4; }
@@ -211,8 +219,11 @@ export class Sound {
     this.throttle = thr;
 
     const [lo, a, b] = bandsAt(type, this.rpm), L = this.load, rise = 0.68 + 0.32 * ramp(this.rpm, d.idle, d.red);
+    // The crank never turns evenly: a small quick wander, widest at idle, and the bounce off the limiter.
+    this.wob = this.wob * Math.exp(-dt / 0.06) + (Math.random() - 0.5) * Math.sqrt(dt) * 3;
+    const unsteady = 1 + this.wob * 0.008 * (1.6 - ramp(this.rpm, d.idle, d.red)) + (now < this.limit ? 0.018 * Math.sin(now * 84) : 0);
     for (const [i, k] of [[lo, a], [lo + 1, b]]) { // even and odd bands keep their own voice, so a band change never cuts one off
-      const e = this.eng[i & 1], rate = this.rpm / bank.rpm[i]; e.on.set(bank.on[i], k * Math.sqrt(L) * rise, rate); e.off.set(bank.off![i], k * Math.sqrt(1 - L) * rise * 0.9, rate);
+      const e = this.eng[i & 1], rate = (this.rpm / bank.rpm[i]) * unsteady; e.on.set(bank.on[i], k * Math.sqrt(L) * rise, rate); e.off.set(bank.off![i], k * Math.sqrt(1 - L) * rise * 0.78, rate);
     }
     this.tone!.frequency.setTargetAtTime(1500 + 9000 * L * L + 2500 * ramp(this.rpm, d.idle, d.red), now, 0.03);
 
@@ -224,6 +235,10 @@ export class Sound {
       const n = this.rivBand[i];
       const near = h.dist < 90 ? (8 / (8 + Math.max(0, h.dist - 3))) * (1 - ramp(h.dist, 60, 90)) * (0.55 + 0.45 * o.throttle) : 0;
       loop.set(rb.on[n], near * (o.shift < 0.12 && o.gear > 1 ? 0.3 : 0.9), (rpm / rb.rpm[n]) * h.doppler, h.pan);
+      // Going by, or being gone by, close: the other car's wall of air.
+      const ahead = Math.sign(-Math.sin(me.h) * (o.x - me.x) - Math.cos(me.h) * (o.z - me.z)), rush = Math.abs(o.speed - me.speed);
+      if (this.side[i] && ahead && ahead !== this.side[i] && h.dist < 9 && rush > 3) V.shot(this.hits.whoosh, this.bus.air, clamp(0.3 + rush / 30) * (1 - h.dist / 14), 0.55 + rush / 60, h.pan);
+      this.side[i] = ahead;
     });
 
     const cop = R.police && R.phase === 'race' ? R.police.cars.map(o => hear(me, o)).reduce((a, b) => (b.dist < a.dist ? b : a)) : undefined;
@@ -233,7 +248,7 @@ export class Sound {
     const wet = !!me.spec.wet, dry = wet ? 0.45 : 1; // water under the tyres takes the edge off a squeal and throws a hiss instead
     const lean = ramp(Math.abs(me.latG), 1.05, 1.9) * ramp(v, 8, 22); // loaded in a bend, long before the tail lets go
     set('scrub', Math.max(ramp(skid, 0.12, 0.45) * 0.75, lean * 0.42) * dry, 0.8 + rs * 0.5);
-    set('squeal', ramp(skid, 0.3, 0.85) * 1.1 * dry, 0.82 + rs * 0.28 + skid * 0.1);
+    set('squeal', ramp(skid, 0.3, 0.85) * 1.1 * dry, (0.82 + rs * 0.28 + skid * 0.1 + this.wob * 0.05) * (wet ? 0.86 : 1)); // wet rubber sings lower and weaker
     // Air and road: quiet in town, the loudest thing after the engine at full speed.
     set('road', 0.55 * rs ** 1.1, 0.65 + rs * 0.7); set('wind', 0.75 * rs * rs * (1 - me.draft * 0.45), 0.75 + rs * 0.85); set('hiss', 0.22 * rs ** 1.4 + 0.12 * skid, 0.8 + rs * 0.4);
     set('spray', wet ? 0.5 * rs + 0.35 * skid : 0, 0.7 + rs * 0.6); set('rain', wet ? 0.3 + 0.12 * rs : 0, 0.9 + rs * 0.25);
@@ -242,7 +257,7 @@ export class Sound {
     // Wall: the model's scrape already grows with the speed along the barrier.
     set('scrape', ramp(me.scrape, 0.05, 0.9) * 0.75 * ramp(v, 1, 6), 0.75 + rs * 0.5, Math.sign(me.d) * 0.7);
     if (me.boosting !== this.boost) { this.boost = me.boosting; V.shot(this.hits[me.boosting ? 'surge' : 'release'], this.bus.fx, me.boosting ? 0.6 : 0.4); }
-    set('nitro', me.boosting ? 0.28 : 0, 0.9 + rs * 0.3);
+    set('nitro', me.boosting ? 0.42 : 0, 0.9 + rs * 0.3);
     // The town: what stands around the car, and what its walls throw back.
     this.city!.update(R.track, me, me.s, R.clock); const air = AIR[R.track.place]; this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d, air.wall, air.ring); set('room', 0);
     this.passing(V, me.s, me.d, v);

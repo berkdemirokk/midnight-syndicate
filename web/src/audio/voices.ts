@@ -11,7 +11,7 @@ export class Voices {
   /** Four voices are kept for the music (two layers, four in a cross-fade) and three more for the player's loops; shots, rivals and the town give way first. */
   private take(extra: boolean): boolean { const n = this.live; if (n >= MAX - (extra ? 7 : 4)) { this.refused[extra ? 1 : 0]++; return false; } this.most = Math.max(this.most, n + 1); return true; }
   shot(b: AudioBuffer, to: AudioNode, gain: number, rate = 1, pan = 0, when = 0): void {
-    if (gain <= 0.001 || !this.take(true)) return;
+    if (!b || gain <= 0.001 || !this.take(true)) return; // a sound still being made is simply not heard yet
     const s = this.c.createBufferSource(), g = this.c.createGain(), nodes: AudioNode[] = [s, g], at = Math.max(when, this.c.currentTime); s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g);
     if (pan) { const p = this.c.createStereoPanner(); p.pan.value = pan; g.connect(p); nodes.push(p); }
     nodes[nodes.length - 1].connect(to); s.onended = () => nodes.forEach(n => n.disconnect()); s.start(at); this.ends.push(at + b.duration / rate);

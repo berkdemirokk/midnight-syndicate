@@ -136,4 +136,4 @@ def main(folder):
         spectrogram(mono, sr, p.with_suffix('.png'), f"{p.stem}: 30 Hz - 4 kHz, log", [m for m in marks if m[1] != 'impact'])
     layers(folder)
 
-main(sys.argv[1] if len(sys.argv) > 1 else 'shots/audio')
+if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else 'shots/audio')

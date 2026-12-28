@@ -1,7 +1,7 @@
 // The real app with a live AudioContext: tap Career, mute, hide the tab, come back, return to the garage. Run after vite build.
 import { preview } from 'vite';
 import { launch } from './browser.mjs';
-const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch();
+const v = await preview({ preview: { port: 0 }, build: { outDir: process.env.DIST ?? 'dist' }, logLevel: 'error' }), b = await launch();
 const p = await (await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage(); let bad = 0;
 p.on('pageerror', e => { bad++; console.log('ERR', e.message); }); p.on('console', m => { if (/audio/i.test(m.text())) { bad++; console.log(m.text()); } });
 // Watch the context and the sources the game makes.
