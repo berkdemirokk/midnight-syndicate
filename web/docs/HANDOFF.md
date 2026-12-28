@@ -7,7 +7,11 @@
 - `docs/privacy-1.3.0-draft.md`: text for the owner to add to the privacy page (purchases are back in 1.3.0; the measurement paragraph only once it is switched on) and the App Store privacy answers for that day.
 - Checked: tsc clean, 111/111 tests (7 new in `tests/measure.test.ts`), build OK, first60 PASS at 852x393 TR, Settings pictures at 852x393 TR and 390x844 EN/TR; a page load logs `open` and `start` and makes no request outside the game.
 
-**Needs the owner:** pick the service (suggested: PostHog EU, 1 million events a month free, no card needed to start) and create the project; the project token; confirm the privacy and support pages are still live (the cloud browser cannot reach github.io); update and publish the privacy page; the App Store privacy answers. **Next step for a session:** with a token, set the three constants, add the two data types to `ios/PrivacyInfo.xcprivacy`, test one send on a phone, then merge into the line after 1.3.0.
+**Switching it on (the owner, with Claude Code; the token is never sent to a cloud session):** in `web/src/measure.ts` set
+`export const COLLECT = 'https://eu.i.posthog.com/batch/';`, `export const FORMAT: 'plain' | 'posthog' = 'posthog';` and `export const KEY = 'phc_...';` (the project token from PostHog > Project settings). Then `cd web && npx tsc --noEmit && npm test`.
+To check one send: build and open the game (a TestFlight build, or `npx vite` in a desktop browser), start and leave one race, then send the game to the background or close the tab. Within a minute PostHog > Activity shows `se_open`, `se_start` and `se_quit` events with `races`, `chapter` and `day` properties. In the browser's network tab the request goes to `eu.i.posthog.com/batch/` with status 200. If nothing arrives, check that Settings shows "Share anonymous data" switched on.
+
+**Needs the owner:** pick the service (suggested: PostHog EU, 1 million events a month free, no card needed to start), create the project and enter the token as above; confirm the privacy and support pages are still live (the cloud browser cannot reach github.io); update and publish the privacy page; the App Store privacy answers. **Next step for a session:** once the owner has entered the token, add the two data types to `ios/PrivacyInfo.xcprivacy`, test one send on a phone, then merge into the line after 1.3.0.
 
 # Handoff, 2026-12-28 (night, cloud session)
 
