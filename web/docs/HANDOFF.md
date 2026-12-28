@@ -1,15 +1,15 @@
 # Handoff, 2026-12-28 (night, cloud session)
 
 **Status for the next session (keep this block current).**
-- Last code commit that passed the full final check: `661e8548` (rival name tags step aside from prompts), checked 2026-12-28 02:51 UTC: tsc clean, 104/104 tests, build OK, first60 PASS at 852x393 TR and 390x844 EN, qa_results all ok (852x393 TR), qa_flow pay PASS, budget PASS for Yildirim day, Balat night, Beyoglu night at 6 s and 26 s. Fallback: `65bd8984` (same checks).
-- Commits after the candidate change only `web/docs/`; they do not change the build.
-- Half done: nothing. Next step: the owner's TestFlight upload through Claude Code (message below), then the App Store Connect items.
+- Last code commit that passed the full final check: `2f8f771f` (2026-12-28 11:30 UTC). It adds Privacy policy and Support links at the bottom of Settings (`e0d77274`, no measurement code) on top of `661e8548`, which went to TestFlight as 1.3.0 (115). Checked: tsc clean, 105/105 tests, build OK, first60 PASS at 852x393 TR and 390x844 EN, qa_results all ok (852x393 TR), qa_flow pay PASS, budget PASS for Yildirim day, Balat night, Beyoglu night at 6 s and 26 s; Settings pictures in `shots/m18-privacy/` (project folder). Fallback: `661e8548`.
+- Commits after the candidate change only `web/docs/`; they do not change the build. They hold the 1.3.0 privacy page section (`docs/pages/privacy.html`, not published: the live page is on the `pages` branch) and the 1.3.0 App Store text (`docs/STORE_1.3.0.md`, top section).
+- Half done: nothing. Next step: the owner's next TestFlight build through Claude Code (message below); publishing the privacy page and the store text are the owner's.
 
 **Message for Claude Code on the owner's computer (TestFlight only):**
 
 ```
 Street Empire 1.3.0'ı TestFlight'a yükle. Repo: berkdemirokk/midnight-syndicate, dal: se/yildirim.
-1) `git fetch origin se/yildirim` ve `git log --oneline origin/se/yildirim -8` ile kontrol et: derlenecek kod commit'i 661e8548 (veya web/docs/HANDOFF.md'nin en üstünde "Last code commit that passed the full final check" olarak yazan commit). Ondan sonraki commit'ler yalnızca web/docs/ altını değiştirmeli; başka dosya değiştiren bir commit varsa dur ve bana sor.
+1) `git fetch origin se/yildirim` ve `git log --oneline origin/se/yildirim -8` ile kontrol et: derlenecek kod commit'i 2f8f771f (veya web/docs/HANDOFF.md'nin en üstünde "Last code commit that passed the full final check" olarak yazan commit). Ondan sonraki commit'ler yalnızca web/docs/ altını değiştirmeli; başka dosya değiştiren bir commit varsa dur ve bana sor.
 2) Workflow'u çalıştır: `gh workflow run build-ios.yml --repo berkdemirokk/midnight-syndicate --ref se/yildirim -f game=web -f upload=true -f perf_card=false -f with_iap=false`
    (game=web şart; varsayılan godot. with_iap ve perf_card yalnızca Godot işini etkiler.)
 3) `gh run list --workflow build-ios.yml --repo berkdemirokk/midnight-syndicate -L 1` ile run'ı bul, `gh run watch <id>` ile izle. "Web game, archive and upload" işi yeşil bitmeli; "Verified 1.3.0 (...)" satırını ve sonucu bana söyle.
