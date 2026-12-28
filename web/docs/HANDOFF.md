@@ -1,7 +1,7 @@
 # Handoff, 2026-12-28 (night, cloud session)
 
 **Status for the next session (keep this block current).**
-- Last code commit that passed the full final check: `2f8f771f` (2026-12-28 11:30 UTC). It adds Privacy policy and Support links at the bottom of Settings (`e0d77274`, no measurement code) on top of `661e8548`, which went to TestFlight as 1.3.0 (115). Checked: tsc clean, 105/105 tests, build OK, first60 PASS at 852x393 TR and 390x844 EN, qa_results all ok (852x393 TR), qa_flow pay PASS, budget PASS for Yildirim day, Balat night, Beyoglu night at 6 s and 26 s; Settings pictures in `shots/m18-privacy/` (project folder). Fallback: `661e8548`.
+- Last code commit that passed the full final check: `2f8f771f` (2026-12-28 11:10 UTC). It adds Privacy policy and Support links at the bottom of Settings (`e0d77274`, no measurement code) on top of `661e8548`, which went to TestFlight as 1.3.0 (115). Checked: tsc clean, 105/105 tests, build OK, first60 PASS at 852x393 TR and 390x844 EN, qa_results all ok (852x393 TR), qa_flow pay PASS, budget PASS for Yildirim day, Balat night, Beyoglu night at 6 s and 26 s; Settings pictures in `shots/m18-privacy/` (project folder). Fallback: `661e8548`.
 - Commits after the candidate change only `web/docs/`; they do not change the build. They hold the 1.3.0 privacy page section (`docs/pages/privacy.html`, not published: the live page is on the `pages` branch) and the 1.3.0 App Store text (`docs/STORE_1.3.0.md`, top section).
 - Half done: nothing. Next step: the owner's next TestFlight build through Claude Code (message below); publishing the privacy page and the store text are the owner's.
 
