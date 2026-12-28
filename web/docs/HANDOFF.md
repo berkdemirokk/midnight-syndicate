@@ -1,5 +1,23 @@
 # Handoff, 2026-12-28 (night, cloud session)
 
+**Status for the next session (keep this block current).**
+- Last code commit that passed the full final check: `65bd8984`. `661e8548` (rival name tags step aside from prompts) is being checked; first60 passed at 852x393 TR and 390x844 EN. If it passes the rest, it becomes the candidate.
+- Commits after the candidate change only `web/docs/`; they do not change the build.
+- Half done: nothing. Next step: the owner's TestFlight upload through Claude Code (message below), then the App Store Connect items.
+
+**Message for Claude Code on the owner's computer (TestFlight only):**
+
+```
+Street Empire 1.3.0'ı TestFlight'a yükle. Repo: berkdemirokk/midnight-syndicate, dal: se/yildirim.
+1) `git fetch origin se/yildirim` ve `git log --oneline origin/se/yildirim -8` ile kontrol et: derlenecek kod commit'i 65bd8984 (veya web/docs/HANDOFF.md'nin en üstünde "Last code commit that passed the full final check" olarak yazan commit). Ondan sonraki commit'ler yalnızca web/docs/ altını değiştirmeli; başka dosya değiştiren bir commit varsa dur ve bana sor.
+2) Workflow'u çalıştır: `gh workflow run build-ios.yml --repo berkdemirokk/midnight-syndicate --ref se/yildirim -f game=web -f upload=true -f perf_card=false -f with_iap=false`
+   (game=web şart; varsayılan godot. with_iap ve perf_card yalnızca Godot işini etkiler.)
+3) `gh run list --workflow build-ios.yml --repo berkdemirokk/midnight-syndicate -L 1` ile run'ı bul, `gh run watch <id>` ile izle. "Web game, archive and upload" işi yeşil bitmeli; "Verified 1.3.0 (...)" satırını ve sonucu bana söyle.
+Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, main'e birleştirme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
+```
+
+**Only the owner, in App Store Connect:** non-consumables `rainy_night_pack` and `supporter_pack`; Game Center leaderboards `se.best.yildirim` and `se.best.balat`. The upload works without them: a product that the App Store does not return simply does not show in the shop, and a score sent to a missing leaderboard is ignored (`ios/GameCenter.swift` drops the error). Testers then see no paint packs and no online board for Yildirim and Balat until they exist.
+
 **Start here.** Everything is on `se/yildirim` (draft PR #38, on top of #37 on top of #35). Nothing is merged to main; 1.2.0 in Apple review was not touched; no build was started.
 
 **Done 2026-12-27 / night to 2026-12-28** (each round through an independent review):
