@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COLLECT, _measure, canSend, flush, mark, plain, progressFrom, share, sharing } from '../src/measure';
+import { COLLECT, _measure, body, canSend, flush, mark, plain, progressFrom, share, sharing } from '../src/measure';
 import { LINKS, shown } from '../src/links';
 
 test('nothing leaves the phone while no collector is set', () => {
@@ -46,4 +46,16 @@ test('errors keep message and line, never the page address, and stop after five 
 test('privacy and support links: plain https or hidden', () => {
   assert.ok(shown(LINKS.privacy) && shown(LINKS.support));
   assert.equal(shown(''), false); assert.equal(shown('http://x.org/p'), false); assert.equal(shown('javascript:alert(1)'), false);
+});
+
+test('PostHog format: anonymous events, one random id per start, no person profile; needs a project token', () => {
+  _measure.reset(); progressFrom(() => ({ races: 3, chapter: 1 }));
+  _measure.to('https://eu.i.posthog.com/batch/', 'posthog', ''); assert.equal(canSend(), false);
+  _measure.to('https://eu.i.posthog.com/batch/', 'posthog', 'phc_test123'); assert.equal(canSend(), true);
+  mark('finish', { e: 'c1e1', pos: 2 }); mark('quit', { e: 'c1e2', s: 40 });
+  const b = JSON.parse(body(_measure.lines(), 'posthog', 'phc_test123'));
+  assert.equal(b.api_key, 'phc_test123'); assert.equal(b.batch.length, 2);
+  assert.equal(b.batch[0].event, 'se_finish'); assert.equal(b.batch[0].properties.$process_person_profile, false);
+  assert.equal(b.batch[0].properties.races, 3); assert.equal(b.batch[0].distinct_id, b.batch[1].distinct_id);
+  assert.ok(!Number.isNaN(Date.parse(b.batch[0].timestamp)));
 });

@@ -9,20 +9,24 @@
  *  Imports nothing from the game, so main.ts can start it before anything else can fail. */
 import { store } from './screens/settings';
 
-/** The collector's address. Empty: the log stays on the phone. The owner sets it once a service is chosen (HANDOFF.md). */
+/** The collector's address. Empty: the log stays on the phone. The owner sets it once a service is chosen (HANDOFF.md).
+ *  For PostHog (the suggested service): 'https://eu.i.posthog.com/batch/' with FORMAT 'posthog' and KEY the project token (phc_..., public by design). */
 export const COLLECT = '';
+export const FORMAT: 'plain' | 'posthog' = 'plain';
+export const KEY = '';
 /** Same format a collector receives; kept on the phone either way, newest last. */
 export interface Line { t: number; k: string; d?: Record<string, string | number | boolean>; p: Progress }
 export interface Progress { races: number; chapter: number; day: number }
 
-const KEY = 'se.measure', CAP = 200, ERRORS_PER_START = 5;
+const STORE = 'se.measure', CAP = 200, ERRORS_PER_START = 5;
 interface Kept { first: number; lines: Line[]; sent: number; off?: boolean }
 const read = (): Kept => {
-  try { const k = JSON.parse(store.getItem(KEY) ?? 'null'); if (k && typeof k.first === 'number' && Array.isArray(k.lines)) return { first: k.first, lines: k.lines.slice(-CAP), sent: Math.min(k.sent | 0, k.lines.length), off: k.off === true }; } catch { /* damaged: start again */ }
+  try { const k = JSON.parse(store.getItem(STORE) ?? 'null'); if (k && typeof k.first === 'number' && Array.isArray(k.lines)) return { first: k.first, lines: k.lines.slice(-CAP), sent: Math.min(k.sent | 0, k.lines.length), off: k.off === true }; } catch { /* damaged: start again */ }
   return { first: Date.now(), lines: [], sent: 0 };
 };
+let fmt: 'plain' | 'posthog' = FORMAT, key = KEY;
 let kept = read(), progress: () => Omit<Progress, 'day'> = () => ({ races: 0, chapter: 0 }), errors = 0, url = COLLECT;
-const save = (): void => store.setItem(KEY, JSON.stringify(kept));
+const save = (): void => store.setItem(STORE, JSON.stringify(kept));
 
 /** Cuts a value to something short and plain: no page address, no long text. */
 export const plain = (v: unknown, max = 120): string => String(v ?? '').replace(/(?:https?|app|file|capacitor):\/\/[^\s)]*\//g, '').replace(/\s+/g, ' ').slice(0, max);
@@ -42,13 +46,19 @@ export const mark = (k: string, d?: Line['d']): void => {
 /** The player's switch in Settings; shown only when there is somewhere to send to. */
 export const sharing = (): boolean => !kept.off;
 export const share = (on: boolean): void => { kept.off = !on; if (!on) kept.sent = kept.lines.length; /* what was held back stays unsent */ save(); };
-export const canSend = (): boolean => /^https:\/\/[^/\s]+\//.test(url);
+export const canSend = (): boolean => /^https:\/\/[^/\s]+\//.test(url) && (fmt !== 'posthog' || /^phc_\w+$/.test(key));
 
-/** Sends what is new, once, when the game goes to the background. Returns how many lines went (0 when nothing may leave). */
-export const flush = (send: (u: string, body: string) => boolean = (u, b) => (typeof navigator !== 'undefined' && navigator.sendBeacon ? navigator.sendBeacon(u, new Blob([b], { type: 'application/json' })) : false)): number => {
+/** A random id for this start only, never stored: PostHog needs one per event; it does not follow the player from start to start. */
+const visit = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+/** What goes over the wire for the chosen format. */
+export const body = (lines: Line[], format: 'plain' | 'posthog' = FORMAT, key = KEY): string => format === 'posthog'
+  ? JSON.stringify({ api_key: key, batch: lines.map(l => ({ event: `se_${l.k}`, distinct_id: visit, timestamp: new Date(l.t * 1000).toISOString(), properties: { ...l.d, ...l.p, $process_person_profile: false } })) })
+  : JSON.stringify({ app: 'street-empire', v: 1, lines });
+/** Sends what is new, once, when the game goes to the background (as text/plain, which needs no CORS preflight from app://). Returns how many lines went (0 when nothing may leave). */
+export const flush = (send: (u: string, body: string) => boolean = (u, b) => (typeof navigator !== 'undefined' && navigator.sendBeacon ? navigator.sendBeacon(u, new Blob([b], { type: 'text/plain' })) : false)): number => {
   if (!canSend() || kept.off) return 0;
   const fresh = kept.lines.slice(kept.sent); if (!fresh.length) return 0;
-  let ok = false; try { ok = send(url, JSON.stringify({ app: 'street-empire', v: 1, lines: fresh })); } catch { ok = false; }
+  let ok = false; try { ok = send(url, body(fresh, fmt, key)); } catch { ok = false; }
   if (ok) { kept.sent = kept.lines.length; save(); return fresh.length; }
   return 0;
 };
@@ -67,4 +77,4 @@ export const startMeasure = (): void => {
 };
 
 /** For tests and the QA tools only. */
-export const _measure = { lines: (): Line[] => kept.lines, sent: (): number => kept.sent, reset: (): void => { kept = { first: Date.now(), lines: [], sent: 0 }; errors = 0; url = COLLECT; save(); }, to: (u: string): void => { url = u; }, caught };
+export const _measure = { lines: (): Line[] => kept.lines, sent: (): number => kept.sent, reset: (): void => { kept = { first: Date.now(), lines: [], sent: 0 }; errors = 0; url = COLLECT; fmt = FORMAT; key = KEY; save(); }, to: (u: string, f: 'plain' | 'posthog' = 'plain', k = ''): void => { url = u; fmt = f; key = k; }, caught };
