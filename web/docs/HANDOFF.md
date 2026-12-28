@@ -3,9 +3,10 @@
 - **Side lane:** `src/race/bypass.ts` holds one lane a road (table `AT`, found with `tools/bypass_find.ts`). Walls in `CarSim.walls()`, rivals in `Rival.choose()`, the world in `world/lane.ts`; `Layout.lane/wall/driven` in `world/kit.ts` keeps things off it. Skill `lane`. Seen with `?fxdemo=lane&at=<seconds>`.
 - **Drift:** `CarSim.step()`; `driftLevel` 0 to 3, `driftBoosts`, `boostLevel`. Measured with `tools/telemetry.ts --drift`.
 - **Damage:** `src/car/damage.ts`, up to six marks a car, new at every start. Seen with `?fxdemo=damage`.
-- **Run `npx tsx tools/targets.ts` after any change to the driving or a road:** it was run after this stage.
+- **Run `npx tsx tools/targets.ts` after any change to the driving or a road:** it was run after this stage. The drift targets come from one scripted driver and swing a lot from run to run of the rules (up to 175 percent for one car in the rain), so look at them if an event feels unfair.
 - `TALK` is 3: online rooms do not mix with games that do not know the lanes.
 - **Balance:** the scripted career wins 42 percent (the version before 38 percent with the same buying rule); the 60 percent quoted before came from another choice of car by the script.
+- **Load, desktop, phone settings, night rain:** at most 427k triangles (izmir) over nine cities; the limit is 450k.
 - **Not done:** no iPhone run, so no heat, speed or feel on a phone.
 
 # Plays, sounds and looks better (branch se/picture, 2026-12-28 evening)
