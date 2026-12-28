@@ -129,7 +129,7 @@ const laundry = (lay: Layout, pick: (s: number) => Pair, houses: House[], every:
   const [a, z] = lay.place.setts ?? [0, lay.t.length], r = seeded(808), w = H + lay.walk - 0.08, cloth = [0xf2efe6, 0x8fb8d8, 0xc0392b, 0xe8c040, 0xe89ab0, 0x23345a, 0x5a9a5a, 0xf4f4f4, 0xd8703a, 0x6a4a8a].map(hex);
   const top = (s: number, side: number): number => houses.find(h => h.side === side && Math.abs(h.s - s) < h.w / 2 - 0.3)?.top ?? 0;
   for (let s = a + 30; s < z - 20; s += every * (0.7 + r() * 0.6)) {
-    if (lay.lot(s, 1) || lay.lot(s, -1) || lay.bend(s, 6) > 0.03) continue; const y = Math.min(top(s, -1), top(s, 1)) - 1 - r() * 0.7; if (y < 5.2) continue;
+    if (lay.lot(s, 1) || lay.lot(s, -1) || lay.bend(s, 6) > 0.03) continue; const eaves = Math.min(top(s, -1), top(s, 1)) - 1, y = (lay.place.houses.italy ? Math.min(eaves, 8.6) : eaves) - r() * 0.7; if (y < 5.2) continue;
     const sag = 0.45 + r() * 0.35, Y = (x: number): number => y - sag * (1 - (x / w) ** 2), n = 14, p = pick(s);
     for (const [b, full] of [[p.near, true], [p.far, false]] as const) { b.at(s, 0); const m = full ? n : 5; for (let i = 0; i < m; i++) { const x0 = -w + (2 * w * i) / m, x1 = -w + (2 * w * (i + 1)) / m, t = full ? 0.012 : 0.03; b.quad([x0, Y(x0) - t, 0], [x1, Y(x1) - t, 0], [x1, Y(x1) + t, 0], [x0, Y(x0) + t, 0], { c: hex(0x2a2a2a) }); } }
     const b = p.near; b.at(s, 0);

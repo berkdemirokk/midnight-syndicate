@@ -8,7 +8,10 @@ import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
 import { CHAPTERS, EVENTS, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
-import { $, TR, q, test, touch } from '../ctx';
+import { $, q, test, touch } from '../ctx';
+import { LANG, say } from '../lang';
+import { LANGS, type Lang } from '../lang/pick';
+import { MORE, PAINTS } from './paints';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
 import { layout } from '../input';
@@ -24,16 +27,12 @@ import { Menu, weather } from '../menu';
 import { postTime, postWeekly, ranked, type Session } from '../net';
 import { arrive, show } from './motion';
 
-const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
-/** The styling tab's wider choice. */
-const MORE: typeof PAINTS = [...PAINTS, ['#e8e6df', 'İnci beyazı', 'Pearl white'], ['#5b0a14', 'Bordo', 'Burgundy'], ['#d2141c', 'Yarış kırmızısı', 'Racing red'], ['#1450b8', 'Mavi', 'Blue'], ['#0b7f93', 'Boğaz turkuazı', 'Strait turquoise'], ['#1d5c33', 'Orman yeşili', 'Forest green'], ['#d9a412', 'Güneş sarısı', 'Sun yellow'], ['#d4550c', 'Turuncu', 'Orange'], ['#3c1a58', 'Mor', 'Purple'], ['#53575c', 'Grafit', 'Graphite'], ['#8a7a63', 'Kum', 'Sand'], ['#46505e', 'Sis grisi', 'Fog grey']];
 type Cat = keyof typeof T.cats;
 const CATS = Object.keys(T.cats) as Cat[];
 /** Where the car turns to show each choice; 0 is the resting three-quarter view. */
 const AIM: Partial<Record<Cat, number>> = { rim: -0.55, rimColor: -0.55, wing: 4.4, plate: 3.75, tint: -0.4 };
 // An upright screen is narrower than the car's side, so it stays at three-quarters there
 const aim = (c: Cat): number => (innerHeight > innerWidth && (c === 'rim' || c === 'rimColor') ? 0 : AIM[c] ?? 0);
-const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const put = (id: string, text: string): void => { $(id).textContent = text; };
 const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(3 - n);
 /** The stars of a result: those held before stand lit, the new ones land in their empty places one by one. */
@@ -52,7 +51,6 @@ export class Screens {
   readonly save = loadSave(store);
   private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: () => void) {
-    document.documentElement.lang = TR ? 'tr' : 'en';
     // A news list too long for short landscape fades out at its foot while more waits below, instead of cutting a line through
     const news = $('#f-news'), more = (): void => { news.classList.toggle('more', news.scrollTop + news.clientHeight < news.scrollHeight - 2); };
     news.addEventListener('scroll', more, { passive: true }); new ResizeObserver(more).observe(news); new MutationObserver(more).observe(news, { childList: true });
@@ -130,7 +128,7 @@ export class Screens {
   }
   private worn(look: Look, paint: string): void {
     const dot = (hex: string): string => `<i style="--c:${hex}"></i>`, p = [...MORE, ...paintsOf(ownedPacks())].find(c => c[0] === paint);
-    const value: Partial<Record<Cat, string>> = { paint: dot(paint) + (p ? (TR ? p[1] : p[2]) : T.factory), finish: T.finishes[look.finish ?? 0], rim: T.rims[look.rim ?? 0], rimColor: look.rimColor ? `${dot(look.rimColor)}${RIM_COLORS.indexOf(look.rimColor) + 1}` : T.factory,
+    const value: Partial<Record<Cat, string>> = { paint: dot(paint) + (p ? say({ tr: p[1], en: p[2] }) : T.factory), finish: T.finishes[look.finish ?? 0], rim: T.rims[look.rim ?? 0], rimColor: look.rimColor ? `${dot(look.rimColor)}${RIM_COLORS.indexOf(look.rimColor) + 1}` : T.factory,
       wing: T.wings[look.wing ?? 0], stripe: (look.stripe ? dot(look.stripeColor ?? STRIPE_COLORS[0]) : '') + T.stripes[look.stripe ?? 0], tint: T.tints[look.tint ?? 0], plate: look.plate ?? T.factory }; // every one is from our own lists or passed plateText
     $('#g-look').innerHTML = CATS.filter(c => c !== 'stripeColor').map(c => `<div class="${c === this.cat || (c === 'stripe' && this.cat === 'stripeColor') ? 'on' : ''}"><dt>${T.cats[c]}</dt><dd>${value[c]}</dd></div>`).join('');
   }
@@ -144,7 +142,7 @@ export class Screens {
     const swatch = (hex: string, name: string, on: boolean, pick: () => void): HTMLElement => { const b = chip(on, name, '', pick, 'sw'); b.style.setProperty('--c', hex); return b; };
     const priced = (key: LookKey, value: number | string | undefined, name: string): string => { const cost = lookCost(own.look, key, value); return `${name}<small>${cost ? lira(cost) : value === undefined ? '' : T.owned}</small>`; };
     let out: HTMLElement[];
-    if (c === 'paint') out = [...paintsOf(ownedPacks()), ...MORE].map(([hex, tr, en]) => swatch(hex, TR ? tr : en, hex === own.paint, () => { own.paint = hex; this.commit(); this.garage.setPaint(hex); this.panel(); }));
+    if (c === 'paint') out = [...paintsOf(ownedPacks()), ...MORE].map(([hex, tr, en]) => swatch(hex, say({ tr, en }), hex === own.paint, () => { own.paint = hex; this.commit(); this.garage.setPaint(hex); this.panel(); }));
     else if (c === 'rimColor') out = [chip(!look.rimColor, T.factory, T.factory, () => this.tryOn(c, undefined)), ...RIM_COLORS.map((hex, i) => swatch(hex, `${T.cats.rimColor} ${i + 1}`, look.rimColor === hex, () => this.tryOn(c, hex)))];
     else if (c === 'stripeColor') out = STRIPE_COLORS.map((hex, i) => swatch(hex, `${T.cats.stripeColor} ${i + 1}`, (look.stripeColor ?? STRIPE_COLORS[0]) === hex, () => this.tryOn(c, hex)));
     else if (c === 'plate') { if (row.dataset.cat === c) return; out = [this.plateForm(look)]; }
@@ -165,7 +163,7 @@ export class Screens {
 
   private paints(): void {
     const sw = $('#paints'); sw.setAttribute('aria-label', T.paint);
-    for (const [c, tr, en] of PAINTS) { const b = el('button'); b.style.setProperty('--c', c); b.dataset.c = c; b.ariaLabel = TR ? tr : en; b.onclick = () => { const own = this.save.cars[this.garage.car]; this.garage.setPaint(c); if (own) { own.paint = c; this.commit(); } this.panel(); }; sw.append(b); }
+    for (const [c, tr, en] of PAINTS) { const b = el('button'); b.style.setProperty('--c', c); b.dataset.c = c; b.ariaLabel = say({ tr, en }); b.onclick = () => { const own = this.save.cars[this.garage.car]; this.garage.setPaint(c); if (own) { own.paint = c; this.commit(); } this.panel(); }; sw.append(b); }
   }
 
   // ---------- the car panel (home and tuning)
@@ -386,12 +384,13 @@ export class Screens {
   applySound(): void { this.sound.setMuted(!settings.sound); $('#mute').classList.toggle('off', !settings.sound); }
   toggleSound(): void { settings.sound = !settings.sound; keep(); this.applySound(); }
   private options(): void {
-    const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); seg.role = 'group'; seg.ariaLabel = name; for (const [label, on, pick] of choices) { const b = el('button', label); b.ariaPressed = String(on); if (label === 'English') b.lang = 'en'; b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
+    const row = (name: string, choices: [label: string, on: boolean, pick: () => void][]): HTMLElement => { const d = el('div', `<span>${name}</span>`), seg = el('span', '', 'seg'); seg.role = 'group'; seg.ariaLabel = name; for (const [label, on, pick] of choices) { const b = el('button', label); b.ariaPressed = String(on); b.onclick = () => { if (!on) { pick(); this.options(); } }; seg.append(b); } d.append(seg); return d; };
     const flip = (name: string, on: boolean, f: () => void): HTMLElement => row(name, [[T.on, on, f], [T.off, !on, f]]);
     const set = <K extends keyof typeof settings>(k: K, v: (typeof settings)[K]): void => { settings[k] = v; keep(); layout(); };
     const pick = <K extends keyof typeof settings>(name: string, k: K, choices: [string, (typeof settings)[K]][]): HTMLElement => row(name, choices.map(([label, v]) => [label, settings[k] === v, () => set(k, v)]));
-    const lang = (l: 'tr' | 'en') => (): void => { settings.lang = l; keep(); location.reload(); };
-    $('#set-rows').replaceChildren(flip(T.sound, settings.sound, () => this.toggleSound()), flip(T.music, settings.music, () => { settings.music = !settings.music; keep(); }), row(T.lang, [['Türkçe', TR, lang('tr')], ['English', !TR, lang('en')]]),
+    // Each language under its own name, all six in sight (screens.css, .langs)
+    const langs = row(T.lang, (Object.keys(LANGS) as Lang[]).map(l => [LANGS[l], l === LANG, (): void => { settings.lang = l; keep(); location.reload(); }])); langs.className = 'langs'; Array.from(langs.lastElementChild!.children).forEach((b, i) => { (b as HTMLElement).lang = Object.keys(LANGS)[i]; });
+    $('#set-rows').replaceChildren(flip(T.sound, settings.sound, () => this.toggleSound()), flip(T.music, settings.music, () => { settings.music = !settings.music; keep(); }), langs,
       flip(T.haptics, settings.haptics, () => set('haptics', !settings.haptics)),
       // Battery saver stands in for the picture and the frame rate, so those two step aside while it is on
       flip(T.battery, settings.battery, () => { set('battery', !settings.battery); this.options(); }),

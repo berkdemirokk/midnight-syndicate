@@ -1,13 +1,13 @@
 /** Terraced houses: photographic fronts cut into floors, bays pushed out, shop floor set back; every house differs in height, colour and lit rooms.
  *  Some places mix in rounded early-modern apartment blocks, built whole here. */
 import * as THREE from 'three';
-import { tier } from '../../ctx';
 import { BLADE, BLADE_GLOW, BOARD, BRICK, CONCRETE, CRATE, FIGURE, LOUVRE, MENU, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
 import { H, KERB, hex, image, canvas, mul, seeded, type Bag, type Cell, type Layout, type Look, type RGB } from './kit';
 import { cat, dish } from './props';
 import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { tenants } from './tokyo';
+import { palazzo } from './italy';
 
 const GROUND = 4.7, V0 = GROUND / 14, DEPTH = 10.8;
 /** Per front: where the lower upper-floor ends (atlas v) and the bays to push out [u0, u1, v0, v1 (lower), v0, v1 (upper)]. */
@@ -115,7 +115,7 @@ export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
         float win=smoothstep(.10,.34,n.r)*up*(1.-rev),on=step(.44,r.x); vec3 rc=r.y<.62?vec3(1.,.55,.22):(r.y<.88?vec3(1.,.78,.52):vec3(.42,.62,1.)); float cur=.55+.75*texture2D(nz,vec2(vU.x*21.,vU.y*3.+r.z)).b; float g=smoothstep(.0,1.,fract(v*3.));
         vec3 room=rc*(.16+1.05*r.z*r.z)*cur*(.7+.5*g)*n.r*1.7; vec3 e=mix(n*(up>.5?.25:1.55),mix(vec3(.010,.014,.026),room,on),win); if(v>.965) e*=0.; if(r.y>.88) e*=1.+win*on*(.5*texture2D(nz,vec2(uT*.31+r.z*9.,r.x)).b+.3*sin(uT*7.+r.z*50.)-.25); e*=1.-rev; a=mix(a,vec3(.34,.30,.25)*tint,rev*.8); L*=1.-rev*.35; e+=rev*n*.10;
         vec3 c=a*L*mix(1.,.35,win)+e; gl_FragColor=vec4(haze(c,wP),1.); }` });
-  void Promise.all([rows(['tex/row_01_delit.jpg', 'tex/row_02_delit.jpg'], 2048), rows(['tex/row_01_night.jpg', 'tex/row_02_night.jpg'], tier === 'phone' ? 1024 : 2048)]).then(([d, n]) => { m.uniforms.day.value = d; m.uniforms.night.value = n; });
+  void Promise.all([rows(['tex/row_01_delit.jpg', 'tex/row_02_delit.jpg'], 2048), rows(['tex/row_01_night.jpg', 'tex/row_02_night.jpg'], 2048)]).then(([d, n]) => { m.uniforms.day.value = d; m.uniforms.night.value = n; });
   return m;
 };
 
@@ -153,6 +153,7 @@ const flank = (b: Bag, h: House, X: number, g: number, top: number, c: RGB, r: (
 /** Everything of a house that is not its photographic front. neon: lit signs that are drawn whole at every distance, where the place has them. */
 export const shell = (b: Bag, h: House, f: Fronts, neon: Bag): void => {
   if (b.lay.place.houses.tokyo) { tenants(b, neon, h); return; }
+  if (b.lay.place.houses.italy) { palazzo(b, h); return; }
   if (b.lay.place.houses.cumba) { cumba(b, h); return; }
   if (h.block) { block(b, h, f); return; }
   const lay = b.lay, r = seeded(1 + h.i * 131), top = Fronts.height(h), g = KERB + GROUND * h.tall, c = PLASTER[h.kind];

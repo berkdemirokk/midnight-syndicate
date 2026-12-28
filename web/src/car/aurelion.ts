@@ -11,6 +11,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, Station, V3 } from './surface';
 import { circle, intersect, polygon, smoothLoop, stroke, union, type P2 } from './field';
 import type { Region, View } from './cutter';
+import { dressed, type Detail } from './detail';
 
 const SX = 0.0081, SY = 0.00675, GROUND = 458;
 export const S = (x: number, y: number): P2 => [(x - 332) * SX, (GROUND - y) * SY];
@@ -258,11 +259,6 @@ function extras(k: Kit): void {
     const dsy = -l.n[1] / l.n[0], dsz = -l.n[2] / l.n[0], face = (g: number, o: number): V3[] => sq.map(([a, b]) => [l.p[0] + o + dsz * a * r * g + dsy * b * r * g, c[1] + b * r * g, c[0] + a * r * g]);
     put('gloss', skin(k, [face(1.25, 0.05), face(1.25, 0.016), face(1.02, 0.014)], 30)); put('drl', skin(k, [face(1, 0.03), face(1, 0.013), face(0.8, 0.008)], 60));
   }
-  // Mirrors: a pod that thins outwards on a blade stalk from the door corner
-  const pod: [z: number, s: number, y: number, a: number, b: number][] = [[0.835, 1.79, 0.868, 0.085, 0.036], [0.845, 1.785, 0.869, 0.1, 0.045], [0.885, 1.778, 0.872, 0.108, 0.046], [0.935, 1.775, 0.876, 0.102, 0.039], [0.985, 1.785, 0.88, 0.085, 0.027], [1.02, 1.8, 0.882, 0.058, 0.014], [1.032, 1.81, 0.882, 0.03, 0.006]];
-  const M = fine ? 22 : 10;
-  put('paint', skin(k, pod.map(([z, s, y, a, b]) => Array.from({ length: M }, (_, i): V3 => { const t = (i / M) * Math.PI * 2, c = Math.cos(t), d = Math.sin(t); return [s + a * c * (c > 0 ? 0.75 : 1.1), y + b * Math.sign(d) * Math.pow(Math.abs(d), 0.85), z]; })), 50));
-  put('gloss', skin(k, ([[1.73, 0.7, 0.8, 0.06], [1.745, 0.765, 0.82, 0.036], [1.765, 0.81, 0.84, 0.03], [1.78, 0.838, 0.865, 0.034], [1.785, 0.85, 0.885, 0.045]] as const).map(([s, y, z, a]) => Array.from({ length: 10 }, (_, i): V3 => { const t = (i / 10) * Math.PI * 2; return [s + a * Math.cos(t), y + 0.01 * Math.sin(t), z - 0.006 * Math.sin(t)]; })), 60));
   // Wheel housings: the tunnel starts exactly on the inner edge of the cut arch, so nothing shows between them
   for (const a of ARCH) {
     const n = fine ? 40 : 20, pos: number[] = [], idx: number[] = [];
@@ -290,7 +286,12 @@ function cabin(k: Kit): void {
   const sw = new THREE.TorusGeometry(0.165, 0.014, 8, 28); sw.rotateX(-0.4); sw.translate(-0.29, 0.79, 2.04 - k.mid); put('cabin', sw, false);
 }
 
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'wedge', foot: S(549, 356) }, wipers: 1, fuel: [3.95, 0.82, 0.062], repeater: [1.55, 0.72],
+  towEye: [0.42, 0.34],
+};
 export const design: CarDesign = {
-  id: 'aurelion', dim: DIM, body, regions, shutLines, extras, cabin, wheel: wheelParts, housing: false, fineNormals: true,
+  id: 'aurelion', dim: DIM, body, regions, shutLines, extras, cabin, wheel: dressed(wheelParts), detail: KIT, housing: false, fineNormals: true,
   farExtras: k => { splitter(k); wing(k, false); panels(k); lamps(k); },
 };

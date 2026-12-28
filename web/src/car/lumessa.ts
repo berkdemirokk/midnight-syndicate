@@ -12,6 +12,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, Station, V3 } from './surface';
 import { circle, intersect, polygon, smoothLoop, union, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
+import { dressed, type Detail } from './detail';
 
 export const S = (x: number, y: number): P2 => [(x - 336) * 0.00786, (459 - y) * 0.00687];
 export const F = (x: number, y: number): P2 => [(168 - x) * 0.0068, (458.5 - y) * 0.00683];
@@ -188,10 +189,6 @@ function extras({ put, plate, tube, blob, proj, mid, q }: Kit): void {
     const d = new THREE.CircleGeometry(ARCH + 0.012, seg, -a0, Math.PI + a0 * 2); d.rotateY(Math.PI / 2); d.translate(0.58, AY, s - mid); put('cabin', d);
     const e = new THREE.CircleGeometry(0.3, seg); e.rotateY(Math.PI / 2); e.translate(0.61, AY, s - mid); put('cabin', e); // closes the view through the wheel under the floor
   }
-  // Mirrors: small painted pods on a stalk
-  const M: V3 = [1.86, 1.012, 0.855];
-  put('paint', blob(M, [0.115, 0.05, 0.088], 2.25)); put('gloss', blob([M[0] + 0.03, M[1], M[2]], [0.09, 0.043, 0.08], 2.4));
-  put('paint', tube([[1.8, 0.895, 0.765], [1.82, 0.935, 0.785], [1.84, 0.985, 0.82]], 0.014));
   // Exhausts, diffuser fins
   for (const [z, y] of pipeAt) {
     const ring = (r: number, t: number, x: number): THREE.BufferGeometry => { const g = new THREE.TorusGeometry(r, t, hero ? 12 : 6, hero ? 40 : 18); g.translate(z, y, x - mid); return g; };
@@ -222,4 +219,9 @@ function cabin({ put, plate, blob, mid, q }: Kit): void {
   put('cabin', blob([2.18, 0.92, -0.35], [0.03, 0.05, 0.06], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'lumessa', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'cup' }, handles: [S(696, 345)], wipers: 2, fuel: [3.7, 0.935, 0.058], repeater: [1.4, 0.7],
+  reflector: [0.6, 0.78, 0.45],
+};
+export const design: CarDesign = { id: 'lumessa', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, wheel: dressed(wheelParts), detail: KIT };

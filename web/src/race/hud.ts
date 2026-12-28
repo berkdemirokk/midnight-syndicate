@@ -1,6 +1,7 @@
 /** Race HUD (#race). What comes after the line is in screens/screens.ts. */
 import { Vector3 } from 'three';
-import { $, TR, cam, touch } from '../ctx';
+import { $, cam, touch } from '../ctx';
+import { LANG, LOCALE, say, table } from '../lang';
 import { release } from '../input';
 import type { Sound } from '../audio';
 import { freePay } from '../career';
@@ -9,8 +10,10 @@ import { CHASE_TIME } from './police';
 import { Teacher, type Lesson } from './teach';
 import { settings } from '../screens/settings';
 import type { CarSim, Race } from './sim';
-const T = TR ? { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', out: (w: string) => `${w} elendi`, youOut: 'Elendin', lastOne: 'Sondasın: bu turda elenirsin', target: 'Hedef', score: 'Puan', ghost: 'Hayalet', missed: 'Hedef kaçtı', skill: { launch: 'Kusursuz çıkış', perfect: 'Tam zamanında nitro', near: 'Kıl payı', sling: 'Rüzgârdan fırladın', wreck: 'Devirdin' }, police: 'Polis peşinde', bust: 'Yakalanma', copName: 'POLİS', busted: 'YAKALANDIN', escaped: 'KAÇTIN!', block: 'Barikat!', right: 'Sağdan geç ▶', left: '◀ Soldan geç', up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur' }
-  : { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap' };
+const tr = { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', out: (w: string) => `${w} elendi`, youOut: 'Elendin', lastOne: 'Sondasın: bu turda elenirsin', target: 'Hedef', score: 'Puan', ghost: 'Hayalet', missed: 'Hedef kaçtı', skill: { launch: 'Kusursuz çıkış', perfect: 'Tam zamanında nitro', near: 'Kıl payı', sling: 'Rüzgârdan fırladın', wreck: 'Devirdin' }, police: 'Polis peşinde', bust: 'Yakalanma', copName: 'POLİS', busted: 'YAKALANDIN', escaped: 'KAÇTIN!', block: 'Barikat!', right: 'Sağdan geç ▶', left: '◀ Soldan geç', up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur', place: (n: number) => `${n}. sıra` };
+export type HudText = typeof tr;
+const en: HudText = { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap', place: (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}` };
+const T = table('hud', tr, en);
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake; $('#bustname').textContent = T.bust;
 const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
   pads: ['Gaz kendiliğinden', 'Throttle is automatic', '#left,#right,#nitro,#brake'],
@@ -19,29 +22,30 @@ const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
   nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk sarı izdeyken yeniden bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
 };
 // on a keyboard the buttons have no picture on screen: name the key
-const KEY: Partial<Record<Lesson, string>> = TR ? { launch: ' (boşluk)', nitro: ' (boşluk)', brake: ' (↓)', drift: ' (↓)' } : { launch: ' (Space)', nitro: ' (Space)', brake: ' (↓)', drift: ' (↓)' };
+const SPACE = ` (${say({ tr: 'boşluk', en: 'Space' })})`, KEY: Partial<Record<Lesson, string>> = { launch: SPACE, nitro: SPACE, brake: ' (↓)', drift: ' (↓)' };
 // names over the buttons while the first grid shows them (index.html, .coach)
-for (const [id, tr, en] of [['#left', 'Yön', 'Steer'], ['#nitro', 'Nitro', 'Nitro'], ['#brake', 'Fren', 'Brake']]) $(id).dataset.tip = TR ? tr : en;
+for (const [id, tr, en] of [['#left', 'Yön', 'Steer'], ['#nitro', 'Nitro', 'Nitro'], ['#brake', 'Fren', 'Brake']]) $(id).dataset.tip = say({ tr, en });
 let teacher: Teacher, told: Lesson | undefined;
 /** One prompt at a time, with the button it means lit up. */
 const teach = (race: Race, dt: number): void => {
   const l = settings.hints ? teacher.step(race, dt) : undefined; if (l === told) return; told = l;
   for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach');
-  flag('#hint', 'show', !!l); flag('#race', 'coach', l === 'pads'); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? (TR ? 'Telefonu eğerek yön ver' : 'Tilt the phone to steer') : !touch && l === 'pads' ? (TR ? 'Gaz ↑ · Fren ↓ · Yön ← → · Nitro boşluk' : 'Throttle ↑ · Brake ↓ · Steer ← → · Nitro Space') : (TR ? tr : en) + (touch ? '' : KEY[l] ?? ''));
+  flag('#hint', 'show', !!l); flag('#race', 'coach', l === 'pads'); if (!l) return; const [tr, en, pads] = TIPS[l]; put('#hint', l === 'steer' && document.body.classList.contains('tilt') ? say({ tr: 'Telefonu eğerek yön ver', en: 'Tilt the phone to steer' }) : !touch && l === 'pads' ? say({ tr: 'Gaz ↑ · Fren ↓ · Yön ← → · Nitro boşluk', en: 'Throttle ↑ · Brake ↓ · Steer ← → · Nitro Space' }) : say({ tr, en }) + (touch ? '' : KEY[l] ?? ''));
   if (pads) for (const e of document.querySelectorAll(pads)) e.classList.add('teach');
 };
 /** What each boss says on the grid, after beating you and after losing to you. */
-const LINES: Record<string, [string, string, string]> = TR ? {
+export type Lines = Record<string, [string, string, string]>;
+const LINES = table('lines', {
   Samyeli: ['Sahil yolu benim. Farlarımı izle de kaybolma.', 'Hızlıydın ama yetmedi. Sahil hâlâ bende.', 'İyi sürdün. Sahil artık senin.'],
   Keşişleme: ['Islak taş affetmez. Ayağını tart.', 'Dar sokak acele sevmez.', 'Bu sokakları benden iyi okudun.'],
   Kıble: ['Köprünün altından ilk ben geçerim.', 'Yaklaştın. Köprü yine benim.', 'Tamam, köprü senin. İyi bak ona.'],
   Boran: ['Buraya kadar geldin. Şimdi fırtınayla tanış.', 'Güzel denemeydi. Efsane kolay devrilmez.', 'Boğaz yeni efsanesini buldu.'],
-} : {
+}, {
   Samyeli: ['The coast road is mine. Follow my tail lights.', 'Quick, but not quick enough. The coast stays mine.', 'Well driven. The coast is yours now.'],
   Keşişleme: ['Wet stone forgives nothing. Watch your foot.', 'Narrow streets hate a hurry.', 'You read these streets better than I do.'],
   Kıble: ['Nobody gets under the bridge before me.', 'Close. The bridge is still mine.', 'Fine, the bridge is yours. Look after it.'],
   Boran: ['So you made it here. Meet the storm.', 'Nice try. A legend does not fall that easily.', 'The strait has a new legend.'],
-};
+});
 const map = $<HTMLCanvasElement>('#map'), mc = map.getContext('2d')!, ARC = 2 * Math.PI * 52 * 0.75;
 const fmt = (t: number): string => { const m = Math.max(0, t), cs = Math.round(m * 100); return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0')}`; };
 /** Write only what changed: the HUD runs every frame. */
@@ -54,7 +58,7 @@ const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void 
 const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
   ends: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '', lit: '' });
 // score and target numbers, grouped the way the reader writes them
-const num = (v: number): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB');
+const num = (v: number): string => v.toLocaleString(LOCALE);
 let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
 export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; $('#race').classList.remove('coach'); for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
@@ -62,7 +66,7 @@ export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told
 const call = (title: string, sub: string, rank: number, line = false): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); e.classList.toggle('cross', line); play(e, 'show'); };
 
 /** Under FINISH: the place, if there were others, and the time. */
-const crossed = (race: Race, c: CarSim): string => { const t = fmt(c.done || race.clock); if (!race.rivals.length || race.police || race.mode === 'time' || race.mode === 'drift') return t; const n = race.position(); return `${TR ? `${n}. sıra` : `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`} · ${t}`; };
+const crossed = (race: Race, c: CarSim): string => { const t = fmt(c.done || race.clock); if (!race.rivals.length || race.police || race.mode === 'time' || race.mode === 'drift') return t; const n = race.position(); return `${T.place(n)} · ${t}`; };
 const laps = (race: Race, c: CarSim): void => {
   // A race picked up part way (review runs) has no lap start to measure from
   if (Number.isNaN(S.lap)) { S.lap = c.lap; S.lapStart = race.clock > 1 && c.lap >= 0 ? NaN : 0; return; }
@@ -108,7 +112,7 @@ const modes = (race: Race, c: CarSim, sound: Sound): void => {
     const score = race.drift.score, next = [...race.targets].reverse().find(t => score < t), got = race.targets.filter(t => score >= t).length;
     goal = `${T.score} ${num(score)}${next ? `   ${'★'.repeat(got + 1)} ${num(next)}` : '   ★★★'}`;
   } else if (race.mode === 'knockout' && race.phase === 'race' && race.live.length > 1 && race.position() === race.live.length) goal = T.lastOne;
-  else if (race.mode === 'free') { const d = Math.max(0, c.progress(race.track)); goal = `₺${num(freePay(race.drift.score, race.skills.tally.near, d))}   ${(d / 1000).toFixed(1).replace('.', TR ? ',' : '.')} km`; }
+  else if (race.mode === 'free') { const d = Math.max(0, c.progress(race.track)); goal = `₺${num(freePay(race.drift.score, race.skills.tally.near, d))}   ${(d / 1000).toFixed(1).replace('.', LANG === 'en' ? '.' : ',')} km`; }
   put('#goal', goal);
 };
 /** The chase: clock and meter in the middle, the light of whoever is on you at the edges, roadblocks and how it ended. */

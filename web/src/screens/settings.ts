@@ -1,6 +1,7 @@
-/** Sound, music, language, picture, camera, buttons, vibration and whether the controls were explained. Imported before ctx.ts, so it must import nothing. */
+/** Sound, music, language, picture, camera, buttons, vibration and whether the controls were explained. Imported before ctx.ts, so it must import nothing that touches them. */
+import { isLang, type Lang } from '../lang/pick';
 export interface Settings {
-  sound: boolean; music: boolean; lang?: 'tr' | 'en'; seen: boolean; /** has opened Online in the app: only then is Game Center signed in at launch */ online: boolean;
+  sound: boolean; music: boolean; lang?: Lang; seen: boolean; /** has opened Online in the app: only then is Game Center signed in at launch */ online: boolean;
   picture: 'auto' | 'sharp' | 'saving'; fps: 60 | 30; camera: 'chase' | 'far' | 'bonnet'; size: 'small' | 'normal' | 'large'; swap: boolean; haptics: boolean;
   /** battery saver: 30 frames a second, fewer pixels, no glow, whatever the picture and frame-rate settings say */ battery: boolean;
   /** steering sensitivity, tilt steering and the prompts on the road */ steer: 'normal' | 'low' | 'high'; tilt: boolean; hints: boolean;
@@ -16,9 +17,7 @@ const read = (): Partial<Settings> => { try { return JSON.parse(store.getItem(KE
 const was = read();
 /** A stored value that is not one of the choices falls back to the first. */
 const one = <T>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0]);
-export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: was.lang === 'tr' || was.lang === 'en' ? was.lang : undefined, seen: was.seen === true, online: was.online === true,
+export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: isLang(was.lang) ? was.lang : undefined, seen: was.seen === true, online: was.online === true,
   picture: one(was.picture, ['auto', 'sharp', 'saving'] as const), fps: one(was.fps, [60, 30] as const), camera: one(was.camera, ['chase', 'far', 'bonnet'] as const), size: one(was.size, ['normal', 'small', 'large'] as const), swap: was.swap === true, haptics: was.haptics !== false, battery: was.battery === true,
   steer: one(was.steer, ['normal', 'low', 'high'] as const), tilt: was.tilt === true, hints: was.hints !== false };
 export const keep = (): void => store.setItem(KEY, JSON.stringify(settings));
-// ctx.ts and the HUD take the language from the browser; a chosen language stands in for it.
-if (settings.lang && typeof navigator !== 'undefined') Object.defineProperty(navigator, 'language', { value: settings.lang, configurable: true });

@@ -1,6 +1,7 @@
 /** Best times per place through Game Center: the top 25, your own place with its neighbours, everyone or friends. Also the players' faces. */
 import { ACHIEVEMENTS, EVENTS, type Save } from '../career';
-import { $, TR, q, test } from '../ctx';
+import { $, q, test } from '../ctx';
+import { say } from '../lang';
 import { gc, listen, nativeReady, photoUrl, playerId, ranked, readBoard, type Board, type Row, type Scope } from '../net';
 import { PLACES, type PlaceId } from '../race/place';
 import { show } from './motion';
@@ -55,7 +56,7 @@ export class Ranking {
     seg<Scope | 'feats'>('#k-scope', [['world', T.world], ['friends', T.friends], ['feats', T.feats]], this.feats ? 'feats' : this.scope, v => { this.feats = v === 'feats'; if (v !== 'feats') this.scope = v; });
     $('#d-rank h2').textContent = this.feats ? T.feats : T.rankTitle; $('#k-places').hidden = this.feats; $('#k-list').classList.toggle('feats', this.feats); $('#d-rank').classList.toggle('feats', this.feats);
     if (this.feats) { this.scrolled = undefined; return this.earned(); } // the hidden places row forgets its scroll: show the chosen place again on the way back
-    const was = $('#k-places').scrollLeft; seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, document.documentElement.lang === 'tr' ? PLACES[p].name.tr : PLACES[p].name.en]), this.place, v => { this.place = v; }); if (this.scrolled !== this.place) { this.scrolled = this.place; $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else $('#k-places').scrollLeft = was;
+    const was = $('#k-places').scrollLeft; seg('#k-places', (Object.keys(PLACES) as PlaceId[]).map(p => [p, say(PLACES[p].name)]), this.place, v => { this.place = v; }); if (this.scrolled !== this.place) { this.scrolled = this.place; $('#k-places [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else $('#k-places').scrollLeft = was;
     $('#k-state').textContent = `${sample ? `${T.sample} · ` : ''}${this.note || T.rankRule}`;
     let last = 0;
     this.podium(); this.own();
@@ -73,7 +74,7 @@ export class Ranking {
     $('#k-state').textContent = `${has.length}/${ACHIEVEMENTS.length}`;
     $('#k-list').replaceChildren(...ACHIEVEMENTS.map(a => {
       const li = document.createElement('li'), mark = document.createElement('b'), text = document.createElement('span'), name = document.createElement('strong'), how = document.createElement('small'), got = has.includes(a.id);
-      li.className = got ? 'got' : ''; mark.textContent = got ? '★' : '☆'; name.textContent = TR ? a.name.tr : a.name.en; how.textContent = TR ? a.how.tr : a.how.en; text.className = 'n'; text.append(name, how); li.append(mark, text);
+      li.className = got ? 'got' : ''; mark.textContent = got ? '★' : '☆'; name.textContent = say(a.name); how.textContent = say(a.how); text.className = 'n'; text.append(name, how); li.append(mark, text);
       if (got) li.append(Object.assign(document.createElement('em'), { textContent: '✓' }));
       return li;
     }));
@@ -101,6 +102,6 @@ export class Ranking {
   private local(): void {
     const best = this.save().best, li = (cls: string, ...kids: (Node | string)[]): HTMLElement => { const l = Object.assign(document.createElement('li'), { className: cls }); l.append(...kids); return l; };
     const mine = EVENTS.filter(e => e.place === this.place && ranked(e, true) && best[e.id]).sort((a, b) => best[a.id] - best[b.id]);
-    $('#k-list').replaceChildren(li('gap', mine.length ? T.yourTimes : T.noTimes), ...mine.map(e => li('me', Object.assign(document.createElement('span'), { className: 'n', textContent: TR ? e.name.tr : e.name.en }), Object.assign(document.createElement('em'), { textContent: clock(best[e.id]) }))));
+    $('#k-list').replaceChildren(li('gap', mine.length ? T.yourTimes : T.noTimes), ...mine.map(e => li('me', Object.assign(document.createElement('span'), { className: 'n', textContent: say(e.name) }), Object.assign(document.createElement('em'), { textContent: clock(best[e.id]) }))));
   }
 }

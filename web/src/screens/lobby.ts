@@ -4,7 +4,8 @@
  */
 import type { Look } from '../career';
 import { FLEET, type CarId } from '../car/fleet';
-import { $, TR, q } from '../ctx';
+import { $, q } from '../ctx';
+import { say } from '../lang';
 import type { Garage } from '../garage';
 import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Sky, type Transport } from '../net';
 import { PLACES, type PlaceId } from '../race/place';
@@ -126,7 +127,7 @@ export class Lobby {
     // The places row scrolls sideways: a new paint keeps where the thumb left it
     const was = $('#o-rows').firstElementChild?.scrollLeft;
     $('#o-rows').replaceChildren(
-      seg<PlaceId>(Object.keys(PLACES) as PlaceId[], me.place, v => (TR ? PLACES[v].name.tr : PLACES[v].name.en), v => votes.filter(x => x.place === v).length, place => s.update({ place })),
+      seg<PlaceId>(Object.keys(PLACES) as PlaceId[], me.place, v => say(PLACES[v].name), v => votes.filter(x => x.place === v).length, place => s.update({ place })),
       seg<Sky>(SKIES, me.sky, v => T.skies[v], v => votes.filter(x => x.sky === v).length, sky => s.update({ sky })));
     const places = $('#o-rows').firstElementChild as HTMLElement; places.classList.add('places'); if (was !== undefined) places.scrollLeft = was; else places.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     Array.from(places.children).forEach((b, i) => (b as HTMLElement).style.setProperty('--art', `url("${new URL(`places/${Object.keys(PLACES)[i]}.webp`, document.baseURI)}")`));

@@ -10,6 +10,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, Station, V3 } from './surface';
 import { circle, intersect, polygon, smoothLoop, stroke, type P2 } from './field';
 import type { Region, View } from './cutter';
+import { dressed, type Detail } from './detail';
 
 const SY = 0.002177; // the sheet is drawn 12 % taller than a real coupe of this length; height is corrected to 1.32 m
 export const S = (x: number, y: number): P2 => [(x - 6) * 0.002474, (639 - y) * SY];
@@ -126,13 +127,7 @@ function extras({ put, plate, tube, blob, proj, mid }: Kit): void {
   put('gloss', plate([[4.015, 1.2], [4.03, 1.232], [4.14, 1.262], [4.41, 1.312], [4.44, 1.303], [4.438, 1.252], [4.39, 1.222], [4.1, 1.17], [4.035, 1.174]], 'side', 0.79, 0.022));
   put('gloss', plate([[4.09, 0.94], [4.24, 0.93], [4.255, 1.08], [4.31, 1.235], [4.19, 1.225], [4.14, 1.1]], 'side', 0.37, 0.022));
 
-  // Door mirrors
-  put('gloss', blob([2.1, 1.02, 0.905], [0.085, 0.052, 0.105], 2.8)); put('paint', blob([2.09, 1.032, 0.905], [0.082, 0.045, 0.1], 2.8));
-  put('gloss', tube([[2.04, 0.94, 0.78], [2.06, 0.965, 0.82], [2.09, 0.99, 0.87]], 0.016));
-
-  // Door handle, bonnet slats, projector lenses
-  const h = proj.find('side', S(1182, 258)[0], S(1182, 258)[1], p => p[2] > 0.7);
-  put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.004], [0.11, 0.017, 0.012], 2.4));
+  // Bonnet slats, projector lenses
   for (let i = 0; i < 6; i++) {
     const s = 0.93 + i * 0.075, y = proj.find('top', s, 0.1, p => p[1] > 0.6).p[1];
     put('gloss', plate([[s - 0.03, y - 0.036], [s + 0.03, y - 0.004], [s + 0.034, y - 0.008], [s - 0.026, y - 0.04]], 'side', 0, 0.25 + i * 0.013, 0.001));
@@ -145,4 +140,9 @@ function extras({ put, plate, tube, blob, proj, mid }: Kit): void {
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, (R(0, 520)[1]), 4.462 - mid); put('plate', pl, false);
 }
 
-export const design: CarDesign = { id: 'kagero', dim: DIM, body, regions, shutLines, extras, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'wedge' }, handles: [S(1182, 258)], wipers: 2, fuel: [3.75, 0.86, 0.066], repeater: [1.45, 0.72],
+  towEye: [0.36, 0.5], reflector: [0.55, 0.74, 0.52],
+};
+export const design: CarDesign = { id: 'kagero', dim: DIM, body, regions, shutLines, extras, wheel: dressed(wheelParts), detail: KIT };

@@ -1,5 +1,6 @@
 /** Keyboard, touch buttons, tilt and game controllers to one Input per frame; the settings rows that belong to them. */
-import { $, TR, touch } from './ctx';
+import { $, touch } from './ctx';
+import { table } from './lang';
 import { keep, settings } from './screens/settings';
 import { stirs, tiltSteer } from './race/tilt';
 import { forget } from './race/teach';
@@ -73,8 +74,9 @@ export const read = (): Input => {
 };
 
 // ---------- settings rows. The dialog is rebuilt by screens.ts on every choice, so ours are added after it each time.
-const S = TR ? { steer: 'Direksiyon hassasiyeti', low: 'Az', normal: 'Orta', high: 'Çok', tilt: 'Eğerek sürüş', on: 'Açık', off: 'Kapalı', noTilt: 'Bu cihazda eğme verisi alınamıyor', hints: 'Yarışta ipuçları', how: 'Nasıl oynanır', again: 'İpuçlarını yeniden göster', ready: 'Sonraki yarışta' }
-  : { steer: 'Steering sensitivity', low: 'Low', normal: 'Medium', high: 'High', tilt: 'Tilt to steer', on: 'On', off: 'Off', noTilt: 'No motion data on this device', hints: 'In-race tips', how: 'How to play', again: 'Show the tips again', ready: 'Next race' };
+const tr = { steer: 'Direksiyon hassasiyeti', low: 'Az', normal: 'Orta', high: 'Çok', tilt: 'Eğerek sürüş', on: 'Açık', off: 'Kapalı', noTilt: 'Bu cihazda eğme verisi alınamıyor', hints: 'Yarışta ipuçları', how: 'Nasıl oynanır', again: 'İpuçlarını yeniden göster', ready: 'Sonraki yarışta' };
+export type PadText = typeof tr;
+const S = table('pads', tr, { steer: 'Steering sensitivity', low: 'Low', normal: 'Medium', high: 'High', tilt: 'Tilt to steer', on: 'On', off: 'Off', noTilt: 'No motion data on this device', hints: 'In-race tips', how: 'How to play', again: 'Show the tips again', ready: 'Next race' });
 let note = '', asked = false;
 const rows = document.getElementById('set-rows');
 if (rows) {

@@ -1,5 +1,5 @@
 /** Mode switch and frame loop. Lead-owned glue; the work is in garage.ts, race/view.ts, race/hud.ts, audio.ts and race/sim.ts. */
-import { settings, store } from './screens/settings'; // first: a chosen language must be in place before ctx.ts reads it
+import { settings, store } from './screens/settings';
 import { mark, progressFrom, startMeasure } from './measure';
 startMeasure(); // as soon as main.ts runs, so a later error is kept
 import '@fontsource/saira-condensed/500.css';
@@ -8,7 +8,7 @@ import '@fontsource/saira-condensed/800.css';
 import { Sound } from './audio';
 import { EVENTS, daily, dayKey, weekKey, weekly, eventSpecs, rivalNames, spec, targetsOf, wallCounter, type RaceEvent } from './career';
 import { FLEET, READY } from './car/fleet';
-import { $, Q, TR, bloom, fit, fx, look, q, r, test, view as screen } from './ctx';
+import { $, Q, bloom, fit, fx, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
 import { STEPS, feel, governor, haptic, idleFps, pacer, warm } from './native';
@@ -21,6 +21,7 @@ import { RaceView, type Entrant } from './race/view';
 import { Screens } from './screens/screens';
 import { ONLINE_SPEC, type Session } from './net';
 import { T } from './screens/text';
+import { say } from './lang';
 
 const sound = new Sound(), garage = new Garage(); let mode: 'garage' | 'load' | 'race' = 'garage', race: Race | undefined, view: RaceView | undefined, auto: Rival | Drifter | undefined, acc = 0;
 // The career event being driven (none for the ?race review shortcut), whether it is paid out, and the wall hits so far.
@@ -35,10 +36,10 @@ const RIVAL_PAINT = ['#c8780c', '#c4c6c8', '#0f4a45'];
 /** The loading screen of a race: its street, its name and one thing worth knowing. */
 let tip = Math.floor(Math.random() * T.tips.length);
 const card = (e?: RaceEvent): void => {
-  $('#loading').classList.toggle('going', !!e); if (!e) return; const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
+  $('#loading').classList.toggle('going', !!e); if (!e) return;
   $('#l-art').style.setProperty('--art', `url("${new URL(`places/${e.place}.webp`, document.baseURI)}")`); $('#l-title').textContent = say(e.name); $('#l-sub').textContent = `${say(PLACES[e.place].name)} · ${T.mode[e.mode]}`; $('#l-tip').textContent = T.tips[tip++ % T.tips.length];
 };
-const showGarage = async (): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
+const showGarage = async (): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
 const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
 const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; card(e); void sound.start(); event = e; paid = false; walls = wallCounter(); mark('start', { e: e?.id ?? (online ? 'online' : 'quick') }); garage.shift(0); document.body.classList.toggle('career', !!e);

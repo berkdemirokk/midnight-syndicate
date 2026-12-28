@@ -2,7 +2,8 @@
 import type { Save } from '../career';
 import { mark } from '../measure';
 import { FLEET } from '../car/fleet';
-import { $, TR, q, test } from '../ctx';
+import { $, q, test } from '../ctx';
+import { say } from '../lang';
 import { PACKS, grant, iap, nothingNew, isSku, onWord, shopReady, type Sku } from '../iap';
 import { show } from './motion';
 import { store } from './settings';
@@ -33,8 +34,8 @@ export class Shop {
     const mine = ownedPacks();
     $('#h-list').replaceChildren(...PACKS.filter(p => this.prices[p.sku] || mine.includes(p.sku)).map(p => {
       const li = document.createElement('li'), name = document.createElement('b'), what = document.createElement('span'), dots = document.createElement('p'), b = document.createElement('button'), s = this.save(), own = mine.includes(p.sku) || nothingNew(s, p);
-      name.textContent = TR ? p.name.tr : p.name.en; what.textContent = [...p.cars.map(c => `${s.cars[c] ? '✓ ' : ''}${FLEET[c].name}`), ...(p.paints.length ? [T.nPaints(p.paints.length)] : [])].join(' + ');
-      for (const [hex, tr, en] of p.paints) { const i = document.createElement('i'); i.style.setProperty('--c', hex); i.title = TR ? tr : en; dots.append(i); }
+      name.textContent = say(p.name); what.textContent = [...p.cars.map(c => `${s.cars[c] ? '✓ ' : ''}${FLEET[c].name}`), ...(p.paints.length ? [T.nPaints(p.paints.length)] : [])].join(' + ');
+      for (const [hex, tr, en] of p.paints) { const i = document.createElement('i'); i.style.setProperty('--c', hex); i.title = say({ tr, en }); dots.append(i); }
       b.className = own ? 'line' : 'main'; b.textContent = own ? `✓ ${T.owned}` : this.prices[p.sku]!; b.disabled = own || this.waiting; b.ariaLabel = `${name.textContent}, ${b.textContent}`; b.onclick = () => { this.waiting = true; this.note = ''; iap('buy', p.sku); this.paint(); };
       li.append(name, what, dots, b); return li;
     }));

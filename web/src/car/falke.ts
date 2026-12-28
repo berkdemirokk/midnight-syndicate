@@ -12,6 +12,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, Station, V3 } from './surface';
 import { circle, intersect, polygon, smoothLoop, stroke, union, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.falke.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.382 }, { s: DIM.axleR, r: 0.384 }];
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -178,7 +179,7 @@ function wing({ plate, put }: Kit, hero: boolean): void {
 }
 
 function extras(k: Kit): void {
-  const { put, plate, tube, blob, proj, mid, q } = k, hero = q === 'hero';
+  const { put, plate, tube, proj, mid, q } = k, hero = q === 'hero';
   wing(k, hero);
   // Splitter follows the plan shape of the nose
   const lipAt = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.86; return [proj.find('front', z, 0.17, p => p[0] < 0.7).p[0] - 0.022, z]; });
@@ -193,14 +194,6 @@ function extras(k: Kit): void {
   }
   // Vanes across the corner intakes
   put('paint', tube([0.525, 0.6, 0.68, 0.75, 0.82].map((z, i): V3 => { const y = 0.292 + i * 0.006; return [proj.find('front', z, y, p => p[0] < 0.75).p[0] + 0.02, y, z]; }), 0.0085));
-  // Door mirrors on a thin arm
-  const M: V3 = [1.9, 1.005, 0.925];
-  put('paint', blob([M[0], M[1] + 0.004, M[2]], [0.09, 0.046, 0.088], 2.7)); put('gloss', blob([M[0] + 0.012, M[1] - 0.005, M[2]], [0.088, 0.044, 0.083], 2.8));
-  put('gloss', tube([[1.8, 0.925, 0.745], [1.83, 0.95, 0.79], [1.87, 0.972, 0.86]], 0.019));
-  // Wipers, parked along the foot of the screen
-  for (const pts of [[[1.515, 0.5], [1.455, 0.3], [1.435, 0.05]], [[1.445, -0.02], [1.46, -0.22], [1.5, -0.44]]] as P2[][]) put('trim', tube(pts.map(([s, z]): V3 => { const h = proj.find('top', s, Math.abs(z), p => p[1] > 0.8 && p[0] < 2.2); return [h.p[0], h.p[1] + 0.008, z]; }), 0.008), false);
-  // Flush door handle
-  const h = proj.find('side', 2.69, 0.805, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.014, 0.011], 3));
   // One hexagonal exhaust in the middle of the diffuser, fins beside it
   // Its rim leans with the diffuser face, 1 cm proud of it, so its lower edge does not stand out below the tail as a sliver
   const tip = (y: number): number => Math.min(4.492, proj.find('front', 0, y, p => p[0] > 4).p[0] - 0.035 + 0.01);
@@ -237,4 +230,9 @@ function cabin({ put, plate, tube, blob, mid, q }: Kit): void {
   put('gloss', tube([[3.08, 0.55, 0.56], [3.06, 0.9, 0.555], [3.02, 1.1, 0.49], [3.0, 1.185, 0.36], [3.0, 1.215, 0]], 0.017)); put('gloss', tube([[3.02, 1.12, 0.46], [3.35, 0.98, 0.44], [3.6, 0.85, 0.42]], 0.015));
 }
 
-export const design: CarDesign = { id: 'falke', dim: DIM, body, regions, shutLines, extras, cabin, farExtras: k => wing(k, false), ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'cup' }, handles: [[2.69, 0.805]], wipers: 2, fuel: [3.62, 0.84, 0.068], repeater: [1.42, 0.74],
+  towEye: [0.42, 0.5], reflector: [0.56, 0.74, 0.5],
+};
+export const design: CarDesign = { id: 'falke', dim: DIM, body, regions, shutLines, extras, cabin, farExtras: k => wing(k, false), ownHousings: true, fineNormals: true, wheel: dressed(wheelParts, true), detail: KIT };

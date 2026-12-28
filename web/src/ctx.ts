@@ -1,5 +1,7 @@
 /** Shared by all modes: renderer, camera, post chain, quality tier, language. Lead-owned; other modules only read it. */
 import * as THREE from 'three';
+import { LANG, TR } from './lang';
+import { settings } from './screens/settings';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
@@ -7,15 +9,19 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 export const q = new URLSearchParams(location.search), test = q.has('auto');
 export const $ = <T extends Element = HTMLElement>(s: string): T => document.querySelector<T>(s)!;
-export const TR = navigator.language.startsWith('tr') || !navigator.language.startsWith('en');
+export { LANG, TR };
+export type { Lang } from './lang/pick';
+document.documentElement.lang = LANG; // CSS upper-casing and VoiceOver follow it
 export const touch = matchMedia('(pointer: coarse)').matches || q.has('touch');
 
 /** phone: target 60 fps on an iPhone 16. ?tier=phone|desk forces one. */
 export type Tier = 'phone' | 'desk';
 export const tier: Tier = (q.get('tier') as Tier | null) ?? (touch ? 'phone' : 'desk');
 /** maxScale, sharp, saving: pixels drawn per point for the three picture settings. An iPhone 16 has three. */
-export const QUALITY = { phone: { mirror: 640, msaa: 4, maxScale: 2, sharp: 2.6, saving: 1.5, bloom: 0.5, heroCar: 'race' }, desk: { mirror: 768, msaa: 4, maxScale: 1.5, sharp: 2, saving: 1.2, bloom: 1, heroCar: 'race' } } as const;
+export const QUALITY = { phone: { mirror: 896, msaa: 4, maxScale: 2.4, sharp: 3, saving: 1.5, bloom: 0.65, heroCar: 'race' }, desk: { mirror: 768, msaa: 4, maxScale: 1.5, sharp: 2, saving: 1.2, bloom: 1, heroCar: 'race' } } as const;
 export const Q = QUALITY[tier];
+/** The player asked for the high picture: every pixel of the screen, the large mirror and the full glow. */
+export const high = (): boolean => settings.picture === 'sharp' && !settings.battery;
 
 export const r = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.info.autoReset = false; $('#view').append(r.domElement);
 export const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, 0.3, 2600);
@@ -23,9 +29,9 @@ const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, sa
 export const fx = new EffectComposer(r, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.55, 0.9);
 /** The finish, in the pass that tone maps anyway: speed blur, fine sharpening, a light grade. All zero leaves the picture as it was. */
 const output = new OutputPass();
-export const look = { uBlur: { value: 0 }, uGrade: { value: 0 }, uSharp: { value: 0 }, uTexel: { value: new THREE.Vector2() }, uKeep: { value: new THREE.Vector4(0.5, 0.35, 0.2, 0.2) } }; // uKeep: the player's car on screen, centre and half sizes
+export const look = { uBlur: { value: 0 }, uGrade: { value: 0 }, uSharp: { value: 0 }, uSoft: { value: 0 }, uTexel: { value: new THREE.Vector2() }, uKeep: { value: new THREE.Vector4(0.5, 0.35, 0.2, 0.2) } }; // uKeep: the player's car on screen, centre and half sizes
 Object.assign(output.uniforms, look);
-output.material.fragmentShader = `precision highp float; uniform sampler2D tDiffuse; uniform float uBlur,uGrade,uSharp; uniform vec2 uTexel; uniform vec4 uKeep; varying vec2 vUv;
+output.material.fragmentShader = `precision highp float; uniform sampler2D tDiffuse; uniform float uBlur,uGrade,uSharp,uSoft; uniform vec2 uTexel; uniform vec4 uKeep; varying vec2 vUv;
 #include <tonemapping_pars_fragment>
 #include <colorspace_pars_fragment>
 float outside(vec2 p){ return smoothstep(.85,1.5,length((p-uKeep.xy)/uKeep.zw)); }
@@ -39,7 +45,7 @@ void main(){
     c=clamp(c+(c-(a+b+d+e)*.25)*uSharp, min(c,min(min(a,b),min(d,e))), max(c,max(max(a,b),max(d,e))));
   }
   #ifdef ACES_FILMIC_TONE_MAPPING
-  c=ACESFilmicToneMapping(c);
+  c=mix(ACESFilmicToneMapping(c),AgXToneMapping(c*1.7),uSoft); // the film curve alone burns lamps out and turns brick and leaves poster-hard; the softer one keeps colour in the lights and shapes in the dark
   #endif
   gl_FragColor=vec4(c,1.);
   #ifdef SRGB_TRANSFER
@@ -56,7 +62,7 @@ output.needsSwap = false; // one target is enough: the second one of the chain i
 bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace('0.0, 65504.0', '0.0, 16.0');
 fx.addPass(new RenderPass(scene, cam)); fx.addPass(bloom); fx.addPass(output);
 export const view = { scale: q.has('scale') ? Number(q.get('scale')) : Math.min(devicePixelRatio, Q.maxScale) };
-export const fit = (): void => { const w = innerWidth, h = innerHeight; r.setPixelRatio(view.scale); r.setSize(w, h); fx.setPixelRatio(view.scale); fx.setSize(w, h); const glow = Math.min(view.scale, 1.6) * Q.bloom; bloom.setSize(w * glow, h * glow); look.uTexel.value.set(1 / (w * view.scale), 1 / (h * view.scale)); // the glow keeps its size and cost whatever the sharpness
+export const fit = (): void => { const w = innerWidth, h = innerHeight; r.setPixelRatio(view.scale); r.setSize(w, h); fx.setPixelRatio(view.scale); fx.setSize(w, h); const glow = Math.min(view.scale, 1.6) * (high() ? 1 : Q.bloom); bloom.setSize(w * glow, h * glow); look.uTexel.value.set(1 / (w * view.scale), 1 / (h * view.scale)); // the glow keeps its size and cost whatever the sharpness
    cam.aspect = w / h; cam.updateProjectionMatrix(); };
 addEventListener('resize', fit); fit();
 

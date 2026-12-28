@@ -11,7 +11,8 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, oval, rear, seats, smooth, up, type Guides } from './funke';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.halcyon.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.388 }, { s: DIM.axleR, r: 0.394 }];
 const END = 4.67;
@@ -106,7 +107,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 ];
 
 function extras(k: Kit): void {
-  const { put, plate, blob, tube, proj, mid } = k;
+  const { put, plate, tube, proj, mid } = k;
   // Fifteen slats across the grille, set back inside it and bowed a little forward
   for (let i = -7; i <= 7; i++) {
     const z = i * 0.071, a = Math.abs(z), y0 = lipAt(BOT, a) + 0.004, y1 = lipAt(TOP, a) - 0.004;
@@ -118,9 +119,6 @@ function extras(k: Kit): void {
   // Two strakes in each wing vent
   for (const o of [-0.022, 0.028]) put('chrome', tube([0, 0.5, 1].map((t): V3 => { const s = 1.485 + 0.13 * t + o, y = 0.47 + 0.2 * t, h = proj.find('side', s, y, p => p[2] > 0.6); return [s, y, h.p[2] - 0.012]; }), 0.0055));
   housings(k, ARCH, AY, [0.11, 0.115]);
-  mirrorArm(k, [2.42, 1.035, 0.955], [2.34, 0.95, 0.77]);
-  wipers(k, [[[2.29, 0.56], [2.23, 0.33], [2.2, 0.06]], [[2.21, -0.02], [2.23, -0.24], [2.27, -0.46]]]);
-  const h = proj.find('side', 3.12, 0.85, p => p[2] > 0.7); put('chrome', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.085, 0.011, 0.009], 3));
   // A bright strip joins the tail lamps, and fins stand in the diffuser
   const skin = (z: number, y: number): number => proj.find('front', Math.abs(z), y, p => p[0] > 4).p[0];
   put('chrome', tube([-0.3, -0.15, 0, 0.15, 0.3].map((z): V3 => [skin(z, 0.766) + 0.014, 0.766, z]), 0.006), false);
@@ -142,4 +140,9 @@ function cabin(k: Kit): void {
   put('cabin', blob([2.73, 0.9, -0.36], [0.03, 0.05, 0.06], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'halcyon', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'wing' }, handles: [[3.12, 0.85]], wipers: 2, fuel: [3.66, 0.87, 0.066], aerial: 3.42, repeater: [1.34, 0.74],
+  towEye: [0.34, 0.575], reflector: [0.6, 0.76, 0.64], pods: [[0.625, 0.617, 0.03, 0.019], [0.735, 0.643, 0.032, 0.021]],
+};
+export const design: CarDesign = { id: 'halcyon', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: dressed(wheelParts), detail: KIT };

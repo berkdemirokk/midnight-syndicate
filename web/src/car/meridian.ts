@@ -13,7 +13,8 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, oval, rear, seats, smooth, up, type Guides } from './funke';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.meridian.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.392 }, { s: DIM.axleR, r: 0.4 }];
 const END = 4.71;
@@ -125,7 +126,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 ];
 
 function extras(k: Kit): void {
-  const { put, plate, blob, tube, proj, mid } = k;
+  const { put, plate, tube, proj, mid } = k;
   // Five bright blades across the mouth, set back in it, the middle one heaviest
   const face = (z: number, y: number): number => proj.find('front', Math.abs(z), y, p => p[0] < 1).p[0];
   [0.285, 0.33, 0.375, 0.42, 0.465].forEach((y, i) => {
@@ -145,9 +146,6 @@ function extras(k: Kit): void {
   // A bright strip under the side glass
   put('chrome', tube([2.16, 2.5, 2.9, 3.3, 3.62, 3.86].map((s): V3 => { const y = 0.944 + (s - 2.16) * 0.012 - 0.016, h = proj.find('side', s, y, p => p[2] > 0.5 && p[1] > 0.85); return [s, y, h.p[2] + 0.002]; }), 0.0045));
   housings(k, ARCH, AY, [0.11, 0.115]);
-  mirrorArm(k, [2.32, 1.03, 0.955], [2.24, 0.948, 0.775]);
-  wipers(k, [[[2.1, 0.56], [2.04, 0.33], [2.01, 0.06]], [[2.02, -0.02], [2.04, -0.24], [2.08, -0.46]]]);
-  const h = proj.find('side', 3.0, 0.85, p => p[2] > 0.7); put('chrome', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.085, 0.01, 0.009], 3));
   // The tail line: a light guide standing in its dark band, following the band's hook at each end
   const skin = (z: number, y: number): number => proj.find('front', Math.abs(z), y, p => p[0] > 4.2).p[0];
   const along = TAIL, lit = (z: number, y: number): number => lid([skin(z, y), y, z])[0] - 0.009, pts: V3[] = [...along.slice(1).reverse().map(([z, y]): V3 => [lit(z, y), y, -z]), ...along.map(([z, y]): V3 => [lit(z, y), y, z])];
@@ -172,4 +170,9 @@ function cabin(k: Kit): void {
   put('cabin', blob([2.55, 0.9, -0.36], [0.03, 0.05, 0.06], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'meridian', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'cup' }, handles: [[3.0, 0.85]], wipers: 2, fuel: [3.72, 0.86, 0.066], aerial: 3.45, repeater: [1.32, 0.74],
+  towEye: [0.45, 0.54], reflector: [0.66, 0.8, 0.5], pods: [[0.6, 0.628, 0.025, 0.014], [0.7, 0.648, 0.027, 0.015]],
+};
+export const design: CarDesign = { id: 'meridian', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: dressed(wheelParts), detail: KIT };

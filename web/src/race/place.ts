@@ -1,7 +1,7 @@
 /** Where and when a race is run. Data only (no rendering), so the simulation and the career read it too. */
 export type Time = 'night' | 'sunset' | 'day';
 /** A stretch of one side where a landmark stands instead of the terrace: from s for len metres, set back that far behind the pavement. */
-export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail'; s: number; len: number; side: 1 | -1; set: number; }
+export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail' | 'basilica' | 'duomo'; s: number; len: number; side: 1 | -1; set: number; }
 export interface Place {
   name: { tr: string; en: string };
   /** Centre line of the closed loop, metres. Forward at heading 0 is -Z; start line at the first point; 1800 to 3200 m round. */
@@ -18,7 +18,9 @@ export interface Place {
      *  climb(s, side): metres the house stands above the pavement on its stepped stone footing, so the flat lap reads as lanes up a hill. */
     cumba?: { climb: (s: number, side: number) => number };
     /** A Tokyo side street: narrow buildings of many tenants, a lit sign for every floor (world/tokyo.ts). */
-    tokyo?: boolean };
+    tokyo?: boolean;
+    /** Rendered Italian town houses over arched shops, and that town's own far shore (world/italy.ts). */
+    italy?: 'napoli' | 'como' };
   /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
    *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). edge: what lines the bends,
    *  'barrier' (the default) the circuit's concrete barriers with chevrons, 'kerb' a residential street's high kerbs, steel bollards and a
@@ -49,7 +51,7 @@ const blocks = (corners: ([number, number] | [number, number, number])[], r0: nu
   for (let k = 0, i = 0, acc = 0; k < n; k++) { const s = (k * total) / n; while (acc + L[i] < s) acc += L[i++]; const f = (s - acc) / L[i], p = path[i], q = path[(i + 1) % path.length]; out.push([Math.round((p[0] + (q[0] - p[0]) * f) * 100) / 100, Math.round((p[1] + (q[1] - p[1]) * f) * 100) / 100]); }
   return out;
 };
-export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo', Place> = {
+export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo' | 'napoli' | 'como', Place> = {
   /** Coast road (sea on the left), inland turn, shop street back. */
   coast: { name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
     sea: 760, walk: 5.5, lots: [],
@@ -98,5 +100,15 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     sea: 0, walk: 4.5, lots: [{ what: 'screens', s: 330, len: 58, side: 1, set: 24 }, { what: 'rail', s: 552, len: 13, side: 1, set: 0 }, { what: 'rail', s: 552, len: 13, side: -1, set: 0 }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.2 ? 4 : x < 0.55 ? 6 : x < 0.85 ? 7 : 9), tall: 1, block: 1, arcade: 0, tokyo: true },
     street: { parked: 0.1, trees: 0, cafe: 0, scooter: 0.18, people: 1.7, garland: 0, wires: 26 } },
+  /** Naples: along the bay with the volcano across the water, past the castle, then up between tall houses hung with washing. */
+  napoli: { name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [0, 110], [-10, -90], [0, -290], [14, -440], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
+    sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
+    houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
+    street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 34 } },
+  /** Como: the lake shore under dark mountains, a round hall on the water, then the old town and its cathedral square. */
+  como: { name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [-6, 140], [16, -60], [-10, -260], [24, -420], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
+    sea: 720, walk: 5.5, lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.55 ? 2 : x < 0.9 ? 3 : 4), tall: 1, block: 1, arcade: 0, italy: 'como' },
+    street: { parked: 0.12, trees: 0.8, cafe: 0.45, scooter: 0.3, people: 1.1, garland: 24 } },
 };
 export type PlaceId = keyof typeof PLACES;

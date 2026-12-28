@@ -14,7 +14,8 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, union, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, clearOf, curve, flank, front, grow, guide, loft, mirrorArm, pipe, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, clearOf, curve, flank, front, grow, guide, loft, pipe, rear, seats, smooth, up, type Guides } from './funke';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.sperber.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.37 }, { s: DIM.axleR, r: 0.374 }];
 const END = 4.32;
@@ -158,7 +159,7 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 ];
 
 function extras(k: Kit): void {
-  const { put, plate, blob, tube, proj: pj, mid } = k;
+  const { put, plate, tube, proj: pj, mid } = k;
   // Splitter following the plan of the nose
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.86; return [pj.find('front', z, 0.165, p => p[0] < 0.7).p[0] - 0.024, z]; });
   put('trim', plate([...lip, [0.5, 0.9], [0.56, 0.9], [0.57, 0.86], [0.57, 0]], 'top', 0.118, 0.026, 0.003));
@@ -182,9 +183,6 @@ function extras(k: Kit): void {
     const d = new THREE.CircleGeometry(r, seg, -a0, Math.PI + a0 * 2); d.rotateY(Math.PI / 2); d.translate(0.632, AY, s - mid); put('cabin', d);
     const e = new THREE.CircleGeometry(0.29, seg); e.rotateY(Math.PI / 2); e.translate(0.6, AY, s - mid); put('cabin', e);
   });
-  mirrorArm(k, [F(1.8), 0.985, 0.93], [F(1.72), 0.89, 0.775]);
-  wipers(k, [fw([[1.64, 0.46], [1.57, 0.28], [1.535, 0.06]]), fw([[1.545, -0.02], [1.565, -0.22], [1.61, -0.42]])]);
-  const h = pj.find('side', F(2.5), 0.8, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.085, 0.012, 0.01], 3));
   // A spine down the engine cover between the two banks of slats
   const deck = [3.6, 3.7, 3.8, 3.9, 4.0, 4.04].map((s): P2 => [s, pj.find('top', s, 0, p => p[1] > 0.85).p[1]]);
   put('paint', plate([...deck.map(([s, y]): P2 => [s, y - 0.002]), ...deck.slice().reverse().map(([s, y]): P2 => [s, y - 0.016])], 'side', -0.03, 0.06, 0.002), false);
@@ -213,4 +211,9 @@ function cabin(k: Kit): void {
   put('cabin', blob([F(2.08), 0.84, -0.35], [0.03, 0.05, 0.06], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'sperber', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'cup' }, handles: [[F(2.5), 0.8]], wipers: 2, fuel: [1.4, 0.7, 0.062], repeater: [1.3, 0.62],
+
+};
+export const design: CarDesign = { id: 'sperber', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: dressed(wheelParts), detail: KIT };

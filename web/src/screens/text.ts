@@ -1,12 +1,13 @@
-/** Every word of the garage and career screens, Turkish and English, and how numbers are written. */
-import { TR } from '../ctx';
+/** Every word of the garage and career screens, Turkish and English (the others: src/lang), and how numbers are written. */
+import { LANG, LOCALE, table } from '../lang';
 
-export const num = (v: number, d = 0): string => v.toLocaleString(TR ? 'tr-TR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+export const num = (v: number, d = 0): string => v.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 export const lira = (v: number): string => `₺${num(v)}`;
-export const clock = (t: number): string => { const cs = Math.round(t * 100); return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0').replace('.', TR ? ',' : '.')}`; };
-export const ordinal = (n: number): string => (TR ? `${n}.` : `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`);
+export const clock = (t: number): string => { const cs = Math.round(t * 100); return `${Math.floor(cs / 6000)}:${((cs % 6000) / 100).toFixed(2).padStart(5, '0').replace('.', LANG === 'en' ? '.' : ',')}`; };
+export const ordinal = (n: number): string => T.ordinal(n);
 
 const tr = {
+  ordinal: (n: number) => `${n}.`,
   place: 'İstanbul Garajı', race: 'Yarışa çık', tune: 'Modifiye et', back: 'Garaj', fleet: 'Koleksiyon', n: (k: number) => `${k} araç`, soon: 'Yakında', paint: 'Renk', grade: 'Sınıf',
   top: 'Maks. hız', sprint: 'Hızlanma 0–100', grip: 'Yol tutuşu', brake: 'Fren mesafesi', s: 'sn', power: 'Güç',
   weekly: 'Haftanın Turu', weekRule: 'Haftanın yolunda iki tur: bronz, gümüş, altın süreler', weekLeft: (d: number, h: number) => d ? `${d} gün ${h} sa kaldı` : `${h} sa kaldı`, weekDone: 'Bu haftanın altını alındı', weekNext: (t: string) => `Sıradaki: ${t}`, weekRow: (k: number) => `${k} hafta üst üste`, weekStale: 'Telefonun saati geri alınmış: bu hafta ödül yok', weekBest: (t: string) => `Haftanın en iyisi: ${t}`, tiers: ['', 'Bronz', 'Gümüş', 'Altın'] as string[], weekTier: (t: string) => `${t} süre`,
@@ -27,7 +28,7 @@ const tr = {
   feats: 'Başarımlar', feat: (n: string) => `Başarım kazandın: ${n}`,
   starRule: (k: number) => `3. yıldız: kazan (ya da altın hedefi geç) ve duvara en fazla ${k} kez çarp`,
   sound: 'Ses', music: 'Müzik', lang: 'Dil', on: 'Açık', off: 'Kapalı', credits: 'Yapımcılar', reset: 'Kaydı sıfırla', resetAsk: 'Bütün paran, araçların ve yıldızların silinecek. Bu geri alınamaz.', resetYes: 'Evet, sil', close: 'Kapat',
-  haptics: 'Titreşim', battery: 'Pil tasarrufu', privacy: 'Gizlilik politikası', support: 'Destek', share: 'Anonim veri paylaş', picture: 'Görüntü', auto: 'Oto', sharp: 'Keskin', saving: 'Tasarruf', fps: 'Kare hızı', camera: 'Kamera', chase: 'Arkadan', far: 'Uzak', bonnet: 'Kaput', size: 'Düğme boyu', small: 'Küçük', normal: 'Normal', large: 'Büyük', sides: 'Düğme yönü', swapped: 'Ters',
+  haptics: 'Titreşim', battery: 'Pil tasarrufu', privacy: 'Gizlilik politikası', support: 'Destek', share: 'Anonim veri paylaş', picture: 'Görüntü', auto: 'Oto', sharp: 'Yüksek', saving: 'Tasarruf', fps: 'Kare hızı', camera: 'Kamera', chase: 'Arkadan', far: 'Uzak', bonnet: 'Kaput', size: 'Düğme boyu', small: 'Küçük', normal: 'Normal', large: 'Büyük', sides: 'Düğme yönü', swapped: 'Ters',
   howTitle: 'Kontroller', howSteer: 'Yön', howPedal: 'Nitro · Fren', howKeys: 'Gaz ↑, fren ↓, yön ← →, nitro boşluk. Işıklar yeşile döndüğü an nitroya bas: fırlarsın.', howTouch: 'Gaz kendiliğinden. Işıklar yeşile döndüğü an nitroya bas: fırlarsın.', howDrift: 'Drift: yönü basılı tut, frene dokun. Drift nitroyu doldurur.',
   loading: 'Yükleniyor', paused: 'Durakladı', pause: 'Duraklat', padL: 'Sol', padR: 'Sağ', padB: 'Fren', resume: 'Devam et', restart: 'Baştan başla', quit: 'Garaja dön', night: 'gece', sunset: 'gün batımı', day: 'gündüz', rain: 'yağmur', weather: 'Hava', skies: { night: 'Gece', sunset: 'Gün batımı', rain: 'Yağmur' },
   cont: 'Kariyer · devam et', rank: 'Sıralama', rankTitle: 'En iyi süreler', world: 'Dünya', friends: 'Arkadaşlar', dailyDoneShort: 'Alındı',
@@ -46,7 +47,9 @@ const tr = {
   vsGrows: (car: string, d: number, max: number) => `Bugün ${car} aracından ${d} güç zayıf; tam modifiyede ${max} güç ileride.`,
   vsWeak: (car: string, d: number) => `Bugün ${car} aracından ${d} güç zayıf; tam modifiyede de geçmez.`,
 };
-const en: typeof tr = {
+export type UI = typeof tr;
+export const en: UI = {
+  ordinal: n => `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`,
   place: 'Istanbul Garage', race: 'Race', tune: 'Tune', back: 'Garage', fleet: 'Collection', n: k => `${k} ${k === 1 ? 'car' : 'cars'}`, soon: 'Soon', paint: 'Paint', grade: 'Class',
   top: 'Top speed', sprint: '0–100 km/h', grip: 'Cornering', brake: 'Braking distance', s: 's', power: 'Power',
   weekly: 'Weekly Trial', weekRule: 'Two laps of the week’s road: bronze, silver and gold times', weekLeft: (d: number, h: number) => d ? `${d}d ${h}h left` : `${h}h left`, weekDone: 'This week’s gold collected', weekNext: (t: string) => `Next: ${t}`, weekRow: (k: number) => `${k} ${k === 1 ? 'week' : 'weeks'} in a row`, weekStale: 'The phone’s clock was set back: no prize this week', weekBest: (t: string) => `Best this week: ${t}`, tiers: ['', 'Bronze', 'Silver', 'Gold'], weekTier: (t: string) => `${t} time`,
@@ -67,7 +70,7 @@ const en: typeof tr = {
   feats: 'Achievements', feat: n => `Achievement: ${n}`,
   starRule: k => `Third star: win (or beat the gold target) with at most ${k} wall hits`,
   sound: 'Sound', music: 'Music', lang: 'Language', on: 'On', off: 'Off', credits: 'Credits', reset: 'Reset save', resetAsk: 'All your money, cars and stars will be deleted. This cannot be undone.', resetYes: 'Yes, delete', close: 'Close',
-  haptics: 'Vibration', battery: 'Battery saver', privacy: 'Privacy policy', support: 'Support', share: 'Share anonymous data', picture: 'Picture', auto: 'Auto', sharp: 'Sharp', saving: 'Saving', fps: 'Frame rate', camera: 'Camera', chase: 'Chase', far: 'Far', bonnet: 'Bonnet', size: 'Button size', small: 'Small', normal: 'Normal', large: 'Large', sides: 'Button sides', swapped: 'Swapped',
+  haptics: 'Vibration', battery: 'Battery saver', privacy: 'Privacy policy', support: 'Support', share: 'Share anonymous data', picture: 'Picture', auto: 'Auto', sharp: 'High', saving: 'Saving', fps: 'Frame rate', camera: 'Camera', chase: 'Chase', far: 'Far', bonnet: 'Bonnet', size: 'Button size', small: 'Small', normal: 'Normal', large: 'Large', sides: 'Button sides', swapped: 'Swapped',
   howTitle: 'Controls', howSteer: 'Steer', howPedal: 'Nitro · Brake', howKeys: 'Throttle ↑, brake ↓, steer ← →, nitro Space. Hit nitro the moment the lights turn green to launch.', howTouch: 'Throttle is automatic. Hit nitro the moment the lights turn green to launch.', howDrift: 'Drift: hold a steer, then tap brake. Drifting fills the nitro.',
   loading: 'Loading', paused: 'Paused', pause: 'Pause', padL: 'Left', padR: 'Right', padB: 'Brake', resume: 'Resume', restart: 'Restart', quit: 'Back to garage', night: 'night', sunset: 'sunset', day: 'day', rain: 'rain', weather: 'Weather', skies: { night: 'Night', sunset: 'Sunset', rain: 'Rain' },
   cont: 'Career · continue', rank: 'Ranking', rankTitle: 'Best times', world: 'World', friends: 'Friends', dailyDoneShort: 'Done',
@@ -86,4 +89,4 @@ const en: typeof tr = {
   vsGrows: (car, d, max) => `${d} power behind your ${car} today; ${max} ahead when fully tuned.`,
   vsWeak: (car, d) => `${d} power behind your ${car} today, and still not past it fully tuned.`,
 };
-export const T = TR ? tr : en;
+export const T = table('ui', tr, en);

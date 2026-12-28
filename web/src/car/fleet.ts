@@ -1,11 +1,11 @@
 /** Every car in the game: what the runtime needs without loading a design file. */
 import type { Spec } from '../race/sim';
 export interface Dim { length: number; axleF: number; axleR: number; wheelR: number; trackF: number; trackR: number; tyreWF: number; tyreWR: number; }
-export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante' | 'meridian' | 'sperber';
+export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante' | 'meridian' | 'sperber' | 'corsaro';
 export interface CarEntry {
   id: CarId; maker: string; name: string; grade: 'S' | 'A' | 'B'; kind: { tr: string; en: string };
   dim: Dim; spec: Spec; paint: string; caliper: string; rim: string; roof?: string; // roof: fixed colour of the 'gloss' roof panel when it is not paint
-  engine: 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m'; ready: boolean; // ready: baked, reviewed and selectable
+  engine: 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c'; ready: boolean; // ready: baked, reviewed and selectable
 }
 export const FLEET: Record<CarId, CarEntry> = {
   kagero: { id: 'kagero', maker: 'Kairova', name: 'Kagero', grade: 'A', kind: { tr: 'Spor kupe', en: 'Sports coupe' }, dim: { length: 4.52, axleF: 1.012, axleR: 3.733, wheelR: 0.372, trackF: 0.825, trackR: 0.82, tyreWF: 0.265, tyreWR: 0.3 },
@@ -30,5 +30,7 @@ export const FLEET: Record<CarId, CarEntry> = {
     spec: { engine: 10.8, top: 87, grip: 17.2, mass: 1700, drift: 1.1, aero: 0.97, brake: 15 }, paint: '#2c4a3e', caliper: '#a8792f', rim: '#7d8085', engine: 'v12g', ready: true },
   sperber: { id: 'sperber', maker: 'Vexron', name: 'Sperber', grade: 'A', kind: { tr: 'Ortadan motorlu spor kupe', en: 'Mid-engined sports coupe' }, dim: { length: 4.38, axleF: 0.94, axleR: 3.415, wheelR: 0.345, trackF: 0.765, trackR: 0.77, tyreWF: 0.245, tyreWR: 0.295 },
     spec: { engine: 10.1, top: 80, grip: 17.8, mass: 1390, drift: 1, aero: 0.98, brake: 15.5 }, paint: '#d3a21a', caliper: '#1b1c1f', rim: '#a3a6aa', engine: 'f6m', ready: true },
+  corsaro: { id: 'corsaro', maker: 'Valenhall', name: 'Corsaro 62', grade: 'A', kind: { tr: '60’lar yarış GT’si', en: 'Sixties racing GT' }, dim: { length: 4.35, axleF: 1.0, axleR: 3.42, wheelR: 0.345, trackF: 0.715, trackR: 0.72, tyreWF: 0.19, tyreWR: 0.215 },
+    spec: { engine: 10.2, top: 81, grip: 16.6, mass: 1150, drift: 1.18, aero: 0.95, brake: 13.6 }, paint: '#c20a0c', roof: '#e9e3d0', caliper: '#3a3c40', rim: '#b9bbbd', engine: 'v12c', ready: false },
 };
 export const READY = (): CarEntry[] => Object.values(FLEET).filter(c => c.ready);

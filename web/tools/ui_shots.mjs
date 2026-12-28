@@ -1,11 +1,11 @@
 // Interface pictures at iPhone point sizes, with notch and home-bar insets faked, against a running dev server.
-// usage (cwd web/): npx vite --port 5182 & node tools/ui_shots.mjs <outdir> <WxH> <tr|en> <screen> [screen ...]
+// usage (cwd web/): npx vite --port 5182 & node tools/ui_shots.mjs <outdir> <WxH> <tr|en|it|de|fr|es> <screen> [screen ...]
 // screens: menu garage store settings hud pause result races online rank weekhud weekresult. SE_URL picks another server. A desktop browser, not an iPhone: sizes and insets only.
 import { launch } from './browser.mjs';
 const [out, size, lang, ...screens] = process.argv.slice(2), [W, H] = size.split('x').map(Number), url = process.env.SE_URL ?? 'http://localhost:5182/';
 const inset = H > W ? [59, 0, 34, 0] : [0, 59, 21, 59]; // top right bottom left, iPhone 16 class with Dynamic Island
 const b = await launch(), errors = [];
-const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: lang === 'en' ? 'en-US' : 'tr-TR' });
+const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: { en: 'en-US', it: 'it-IT', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' }[lang] ?? 'tr-TR' });
 // the same insets the ?insets= flag sets, also for builds without it
 await c.addInitScript(i => { addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `:root{--st:${i[0]}px!important;--sr:${i[1]}px!important;--sb:${i[2]}px!important;--sl:${i[3]}px!important}`; document.head.append(s); }); }, inset);
 const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));

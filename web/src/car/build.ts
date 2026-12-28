@@ -4,6 +4,8 @@ import { BodySurface, type V3 } from './surface';
 import { Cutter, Projector } from './cutter';
 import type { CarDesign } from './design';
 import type { P2 } from './field';
+import { detail } from './detail';
+import { cockpit, opening } from './open';
 
 import type { Mat, Quality } from './design';
 export type PartMap = Map<Mat, THREE.BufferGeometry>;
@@ -74,6 +76,7 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
   const surf = new BodySurface(body);
   const [du, dv, ds] = q === 'hero' ? [5, 4, 1.35] : q === 'race' ? [2.4, 2.2, 3] : [1.2, 1.1, 8];
   const cut = new Cutter(surf, du, dv, ds);
+  if (design.open) cut.cut(opening(design.open)); // first, so no region claims what is taken out
   for (const r of regions) cut.cut(r);
   cut.finish('paint');
   for (const [m, pc] of cut.pieces) {
@@ -81,19 +84,20 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
     for (let i = 0; i < pc.pos.length; i += 3) { pos.push(pc.pos[i + 2], pc.pos[i + 1], pc.pos[i] - MID); nrm.push(pc.nrm[i + 2], pc.nrm[i + 1], pc.nrm[i]); }
     put(m as Mat, orient(geom(pos, nrm, pc.uv, pc.idx)));
   }
-  if (q === 'far' && !design.farExtras) return merge(bag);
+  if (design.open) cockpit({ put, plate, tube, blob, proj: undefined as never, w, mid: MID, q }, design.open, surf);
+  if (q === 'far' && !design.farExtras) { if (design.detail) detail({ put, plate, tube, blob, proj: undefined as never, w, mid: MID, q }, design.detail, bag); return merge(bag); }
 
   const proj = new Projector(surf);
-  if (q === 'far') { design.farExtras!({ put, plate, tube, blob, proj, w, mid: MID, q }); return merge(bag); }
+  if (q === 'far') { const k = { put, plate, tube, blob, proj, w, mid: MID, q }; design.farExtras!(k); if (design.detail) detail(k, design.detail, bag); return merge(bag); }
   // A panel gap: a dark slot between two lips of paint turned towards and away from the sky, so it reads as a groove from 6 m
   for (const l of shutLines) {
-    if (q === 'race' && !l.race) continue;
-    const half = q === 'race' ? 0.0046 : 0.0024;
+    const half = q === 'race' ? 0.0046 : 0.0036;
     const pts: P2[] = [];
-    const cv = new THREE.CatmullRomCurve3(l.pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'catmullrom', 0.3), n = Math.ceil(cv.getLength() / 0.025);
+    const cv = new THREE.CatmullRomCurve3(l.pts.map(([a, b]) => new THREE.Vector3(a, b, 0)), false, 'catmullrom', 0.3), n = Math.ceil(cv.getLength() / (q === 'race' ? 0.06 : 0.025));
     for (let i = 0; i <= n; i++) { const p = cv.getPoint(i / n); pts.push([p.x, p.y]); }
     const hit = pts.map(([a, b]) => { const h = proj.find(l.view, a, b, l.where); return { p: w(l.warp ? l.warp(h.p) : h.p), n: new THREE.Vector3(h.n[2], h.n[1], h.n[0]) }; });
-    const lip = q === 'race' ? 0.008 : 0.005, strips: [Mat, number, number, number][] = [['line', -half, half, 0], ['paint', half, half + lip, -0.7], ['paint', -half - lip, -half, 0.7]];
+    // at race detail only the lines seen from behind and beside keep their lips
+    const lip = q === 'race' ? 0.008 : 0.006, strips: [Mat, number, number, number][] = [['line', -half, half, 0], ...(q === 'race' && !l.race ? [] : [['paint', half, half + lip, -0.75], ['paint', -half - lip, -half, 0.75]] as [Mat, number, number, number][])];
     for (const [m, a, b, lean] of strips) {
       const P: number[] = [], N: number[] = [], U: number[] = [], I: number[] = [];
       hit.forEach((h, i) => {
@@ -110,8 +114,9 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
   }
 
   design.extras({ put, plate, tube, blob, proj, w, mid: MID, q });
+  if (design.detail) detail({ put, plate, tube, blob, proj, w, mid: MID, q }, design.detail, bag); // before the cabin: placed on what is seen from outside
 
-  if (design.cabin) design.cabin({ put, plate, tube, blob, proj, w, mid: MID, q }); else {
+  if (design.cabin) design.cabin({ put, plate, tube, blob, proj, w, mid: MID, q }); else if (!design.open) {
   // Cabin: tub, dash, seats, wheel. Seen only through tinted glass.
   put('cabin', plate([[1.75, 0.6], [1.95, 0.9], [2.15, 0.9], [2.25, 0.6], [3.2, 0.6], [3.35, 0.93], [3.9, 0.93], [3.9, 0.5], [1.75, 0.5]], 'side', -0.66, 1.32, 0), false);
   for (const z of [0.36, -0.36]) { put('cabin', blob([2.92, 0.83, z], [0.075, 0.3, 0.22], 3.2), false); put('cabin', blob([2.98, 1.1, z], [0.05, 0.085, 0.12], 3), false); }

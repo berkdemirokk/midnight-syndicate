@@ -8,7 +8,7 @@ import { BARS, Car, loadCar } from '../car/car';
 import { carGlow, type Glow } from '../car/glow';
 import { streetLamps, streetRain, streetTime } from '../car/paint';
 import { FLEET, type CarId } from '../car/fleet';
-import { Q, bloom, cam, fx as post, look, q, r, scene, shadow, test, tier, touch } from '../ctx';
+import { Q, bloom, cam, fx as post, high, look, q, r, scene, shadow, test, tier, touch } from '../ctx';
 import { demo } from './demo';
 import { settings } from '../screens/settings';
 import { fittings } from './fittings';
@@ -39,7 +39,7 @@ const LIMIT = 7.8;
 /** Shares of a wide screen the player's car keeps between, from behind: [least, most]. The far camera is the player's own choice, so it has its own. */
 const SHARE = { chase: [0.175, 0.194], far: [0.138, 0.15] } as const;
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
+  readonly world: World; private readonly mirror = new Mirror(high() ? Q.mirror * 1.3 : Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
@@ -151,8 +151,8 @@ export class RaceView {
   }
   /** Speed blur from 120 km/h, more on nitro, never over the player's car; the grade is stronger by sun, which is flat without it. */
   private finish(me: CarSim): void {
-    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 33) / 45) * 0.036 + this.views[this.views.length - 1].fx.boost * 0.022; look.uBlur.value = blur;
-    look.uGrade.value = hr.sun ? 0.3 : 0.14; look.uSharp.value = 0.35;
+    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 40) / 45) * 0.014 + this.views[this.views.length - 1].fx.boost * 0.014; look.uBlur.value = blur;
+    look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35;
     if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }
     const root = this.views[this.views.length - 1].root; this.at.set(root.position.x, 0.6, root.position.z).project(cam);
     const half = this.wide() * 1.05; look.uKeep.value.set(this.at.x / 2 + 0.5, this.at.y / 2 + 0.5, half / 1.6, half * cam.aspect * 0.42);

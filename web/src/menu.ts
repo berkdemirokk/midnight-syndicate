@@ -1,6 +1,7 @@
 /** The main menu over the garage's hall and the quick race setup; the waiting room and the ranking are screens/. Rules are career.ts and net.ts. */
 import { EVENTS, WEEKLY_PRIZE, daily, dayKey, weekKey, weekly, weeklyBonus, weekStreak, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
-import { $, TR } from './ctx';
+import { $ } from './ctx';
+import { say } from './lang';
 import type { Garage } from './garage';
 import { SKIES, gc, listen, nativeReady, onlineEvent, ranked, type Sky } from './net';
 import { PLACES, type PlaceId } from './race/place';
@@ -11,7 +12,6 @@ import { settings } from './screens/settings';
 import type { Screens } from './screens/screens';
 import { T, clock, lira } from './screens/text';
 
-const say = (t: { tr: string; en: string }): string => (TR ? t.tr : t.en);
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
 const PLACE = Object.keys(PLACES) as PlaceId[], MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase', 'free'];
 /** How an event's weather reads. */

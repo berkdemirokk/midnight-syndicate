@@ -11,7 +11,8 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, mirrorArm, oval, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, bumperStep, clearOf, curve, flank, front, grow, guide, housings, loft, oval, rear, seats, smooth, up, type Guides } from './funke';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.kante.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.398 }, { s: DIM.axleR, r: 0.4 }];
 const END = 4.89;
@@ -101,15 +102,12 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 ];
 
 function extras(k: Kit): void {
-  const { put, plate, blob, tube, proj, mid } = k;
+  const { put, plate, tube, proj, mid } = k;
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.89; return [proj.find('front', z, 0.195, p => p[0] < 0.7).p[0] - 0.022, z]; });
   put('trim', plate([...lip, [0.48, 0.935], [0.54, 0.93], [0.55, 0.88], [0.55, 0]], 'top', 0.147, 0.026, 0.003));
   put('gloss', plate([[1.44, 0.85], [1.5, 0.895], [2.4, 0.9], [3.36, 0.925], [3.42, 0.85]], 'top', 0.14, 0.014, 0.004)); // sill blade
   put('chrome', tube([0, 0.33, 0.66, 1].map((t): V3 => { const s = 3.345 + 0.14 * t, y = 0.37 + 0.43 * t; return [s, y, proj.find('side', s, y, p => p[2] > 0.6).p[2] + 0.021]; }), 0.005)); // bright edge on the blade
   housings(k, ARCH, AY, [0.128, 0.14]);
-  mirrorArm(k, [1.86, 1.09, 0.975], [1.77, 1.0, 0.8]);
-  wipers(k, [[[1.7, 0.58], [1.65, 0.34], [1.625, 0.06]], [[1.635, -0.02], [1.65, -0.25], [1.7, -0.48]]]);
-  for (const s of [2.5, 3.24]) { const h = proj.find('side', s, 0.9, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.014, 0.011], 3)); }
   // Two blades across the nose mesh, and fins in the diffuser
   for (const y of [0.385, 0.53]) put('gloss', tube([-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45].map((z): V3 => [proj.find('front', Math.abs(z), y, p => p[0] < 0.8).p[0] + 0.035, y, z]), 0.009), false);
   const skin = (z: number, y: number): number => proj.find('front', z, y, p => p[0] > 4.3).p[0] + 0.032 * (1 - 0.7 * smooth(0.78, 0.92, z)) - 0.04;
@@ -129,4 +127,9 @@ function cabin(k: Kit): void {
   put('cabin', blob([2.17, 0.97, -0.38], [0.03, 0.05, 0.06], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'kante', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'wedge' }, handles: [[2.5, 0.9], [3.24, 0.9]], wipers: 2, fuel: [3.92, 0.9, 0.066], aerial: 3.5, repeater: [1.4, 0.76],
+  towEye: [0.45, 0.54], pods: [[0.7, 0.632, 0.026, 0.015], [0.782, 0.655, 0.026, 0.015]],
+};
+export const design: CarDesign = { id: 'kante', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: dressed(wheelParts), detail: KIT };

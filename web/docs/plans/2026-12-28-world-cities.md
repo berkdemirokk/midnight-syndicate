@@ -27,3 +27,10 @@ Skills: threejs-aaa-graphics-builder for forms, materials and light; code review
 
 ## Done means
 Type check, all tests, budget in the rain, pictures at iPhone size looked at, menu picture in, handoff updated, commit pushed to `se/picture`.
+
+## Changed the same day, on the owner's word
+
+- Order of cities: Naples, then Como, then New York, Paris, Dubai.
+- Languages: Italian, German, French, Spanish beside Turkish and English (`src/lang/`).
+- Cars: a shared detail kit for all; three new cars of our own in the spirit of a sixties racing GT (`corsaro`), a fifties open racer and a modern open hybrid. No real make, badge or signature part.
+- Interface, after the languages land. What makes it look childish now: every control is a glossy pill, gold gradients with inner shines, everything round and raised at the same weight, boxes inside boxes, stars and dots as decoration, three type styles on one screen. Direction: flat near-black surfaces, 4 px corners, hairlines instead of raised glass, one flat accent used once a screen, large condensed numerals, lists set as tables with aligned columns, more of the car and less panel. No change to what the buttons do.

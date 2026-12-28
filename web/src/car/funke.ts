@@ -12,6 +12,7 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, Station, V3 } from './surface';
 import { circle, intersect, polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
+import { dressed, type Detail } from './detail';
 
 export const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -140,15 +141,6 @@ export const seats = ({ put, mid, q }: Kit, s: number, z0: number, mat: 'seat' |
     g.computeVertexNormals(); put(mat, g, false);
   }
 };
-/** Door mirror: shell, dark glass face and a short stalk off the door. */
-export const mirrorArm = ({ put, blob, tube }: Kit, m: V3, root: V3): void => {
-  put('paint', blob([m[0], m[1] + 0.004, m[2]], [0.082, 0.048, 0.105], 2.7)); put('gloss', blob([m[0] + 0.016, m[1] - 0.004, m[2]], [0.076, 0.045, 0.098], 2.8));
-  put('gloss', tube([root, [(root[0] + m[0]) / 2 - 0.02, (root[1] + m[1]) / 2 - 0.004, (root[2] + m[2]) / 2], [m[0] - 0.02, m[1] - 0.022, m[2] - 0.06]], 0.017));
-};
-/** Wipers parked along the foot of the screen; two polylines in (s, z). */
-export const wipers = ({ put, tube, proj }: Kit, lines: P2[][]): void => {
-  for (const pts of lines) put('trim', tube(pts.map(([s, z]): V3 => { const h = proj.find('top', s, Math.abs(z), p => p[1] > 0.7 && p[0] < 2.6); return [h.p[0], h.p[1] + 0.008, z]; }), 0.008), false);
-};
 /** Round tail pipe: polished lip, a sleeve running back into the diffuser and a dark bore. */
 export const pipe = ({ put, w, mid }: Kit, s: number, y: number, z: number, r: number): void => {
   const seg = 24;
@@ -259,15 +251,12 @@ export const shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; race
 ];
 
 function extras(k: Kit): void {
-  const { put, plate, blob, tube, proj, mid } = k;
+  const { put, plate, tube, proj, mid } = k;
   // Splitter follows the plan shape of the nose
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.87; return [proj.find('front', z, 0.18, p => p[0] < 0.7).p[0] - 0.026, z]; });
   put('trim', plate([...lip, [0.45, 0.92], [0.52, 0.915], [0.53, 0.87], [0.53, 0]], 'top', 0.135, 0.028, 0.003));
   put('gloss', plate([[1.34, 0.85], [1.4, 0.89], [2.3, 0.903], [3.18, 0.925], [3.24, 0.85]], 'top', 0.114, 0.01, 0.003)); // sill blade
   housings(k, ARCH, AY, [0.118, 0.12]);
-  mirrorArm(k, [1.9, 1.035, 0.945], [1.82, 0.945, 0.78]);
-  wipers(k, [[[1.74, 0.55], [1.69, 0.33], [1.665, 0.06]], [[1.675, -0.02], [1.69, -0.24], [1.73, -0.46]]]);
-  const h = proj.find('side', 2.92, 0.83, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2] + 0.001], [0.095, 0.015, 0.011], 3));
   // Vane across each corner intake
   put('paint', tube([0.56, 0.65, 0.74, 0.825].map((z, i): V3 => { const y = 0.29 + i * 0.01; return [proj.find('front', z, y, p => p[0] < 0.75).p[0] + 0.012, y, z]; }), 0.0085));
   // Four pipes in two oval surrounds, and a finned diffuser hanging below the valance
@@ -304,4 +293,11 @@ function cabin(k: Kit): void {
   put('cabin', plate([[3.2, 0.94], [3.22, 0.99], [3.9, 1.0], [3.9, 0.96]], 'side', -0.6, 1.2, 0), false); // parcel shelf
 }
 
-export const design: CarDesign = { id: 'funke', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'wing' }, handles: [[2.92, 0.83]], fuel: [3.74, 0.86, 0.068], aerial: 2.98, repeater: [1.27, 0.74],
+  wipers: 2,
+  towEye: [0.36, 0.566], reflector: [0.62, 0.8, 0.515],
+  pods: [[0.575, 0.637, 0.027, 0.0165], [0.775, 0.657, 0.029, 0.0175]],
+};
+export const design: CarDesign = { id: 'funke', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: dressed(wheelParts), detail: KIT };

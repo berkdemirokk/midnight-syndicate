@@ -9,6 +9,7 @@ import type { CarDesign, Kit, Mat } from './design';
 import type { BodyDef, Station, V3 } from './surface';
 import { circle, intersect, polygon, type P2 } from './field';
 import type { Region, View } from './cutter';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.vantaro.dim, AY = DIM.wheelR + 0.005, ARCH_F = 0.398, ARCH_R = 0.405;
 const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -190,8 +191,6 @@ function extras({ put, plate, tube, proj, w, mid, q }: Kit): void {
     const foil = (z: number, sc: number, yc: number, ch: number, t: number): V3[] => ([[-0.5, 0], [-0.3, 0.5], [0.15, 0.4], [0.5, 0.05], [0.5, -0.05], [0.15, -0.35], [-0.3, -0.45]] as P2[]).map(([u, v]): V3 => [sc + u * ch, yc + v * t + u * ch * 0.18, z]);
     add('gloss', [foil(0.768, 1.798, 0.846, 0.078, 0.024), foil(0.79, 1.787, 0.86, 0.068, 0.019), foil(0.83, 1.768, 0.882, 0.056, 0.015), foil(0.876, 1.75, 0.904, 0.048, 0.013)]);
   }
-  // One wiper, parked
-  { const W = (z: number, y: number): V3 => at('front', z, y, p => p[0] > 1.3 && p[0] < 2.4 && p[1] > 0.8, [-0.006, 0.007, 0]); put('trim', tube([W(0.02, 0.834), W(0.2, 0.838), W(0.4, 0.846), W(0.54, 0.856)], 0.006), false); }
 
   // Wheel housings: open below, and behind the rear tyre, which stays in view under the tail
   for (const [s, r, a0, a1, zi] of [[DIM.axleF, ARCH_F + 0.004, -0.62, Math.PI + 0.62, 0.685], [DIM.axleR, ARCH_R + 0.012, -0.2, Math.PI + 0.6, 0.6]] as const) {
@@ -214,5 +213,9 @@ function cabin({ put, plate, w, mid, q }: Kit): void {
   add('cabin', [[[1.94, 0.86, -0.28], [1.94, 0.93, -0.3], [1.94, 0.93, -0.42], [1.94, 0.86, -0.44]], [[2.0, 0.85, -0.28], [2.0, 0.92, -0.3], [2.0, 0.92, -0.42], [2.0, 0.85, -0.44]]]);
 }
 
-export const design: CarDesign = { id: 'vantaro', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  wipers: 1, fuel: [3.82, 0.82, 0.062], repeater: [1.55, 0.66],
+};
+export const design: CarDesign = { id: 'vantaro', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, wheel: dressed(wheelParts), detail: KIT };
 

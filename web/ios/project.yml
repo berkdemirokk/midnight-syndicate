@@ -22,7 +22,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         SEBuildCommit: $(SE_BUILD_COMMIT)
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, tr]
+        CFBundleLocalizations: [en, tr, it, de, fr, es]
         LSApplicationCategoryType: public.app-category.racing-games
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: { UIColorName: Launch, UIImageName: LaunchLogo }

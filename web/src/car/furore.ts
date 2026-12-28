@@ -11,7 +11,8 @@ import type { CarDesign, Kit } from './design';
 import type { BodyDef, V3 } from './surface';
 import { circle, polygon, smoothLoop, stroke, type Field, type P2 } from './field';
 import type { Region, View } from './cutter';
-import { across, archRegions, box, curve, flank, front, grow, guide, housings, loft, mirrorArm, pipe, rear, seats, smooth, up, wipers, type Guides } from './funke';
+import { across, archRegions, box, curve, flank, front, grow, guide, housings, loft, pipe, rear, seats, smooth, up, type Guides } from './funke';
+import { dressed, type Detail } from './detail';
 
 const DIM = FLEET.furore.dim, AY = DIM.wheelR + 0.008, ARCH = [{ s: DIM.axleF, r: 0.385 }, { s: DIM.axleR, r: 0.392 }];
 const END = 4.49;
@@ -110,15 +111,12 @@ function engine({ put, plate, blob, tube, mid, q }: Kit): void {
 }
 
 function extras(k: Kit): void {
-  const { put, plate, blob, proj, mid } = k;
+  const { put, plate, proj, mid } = k;
   engine(k);
   const lip = Array.from({ length: 13 }, (_, i): P2 => { const z = (i / 12) * 0.88; return [proj.find('front', z, 0.165, p => p[0] < 0.8).p[0] - 0.028, z]; });
   put('trim', plate([...lip, [0.66, 0.93], [0.7, 0.9], [0.71, 0.86], [0.71, 0]], 'top', 0.118, 0.028, 0.003));
   put('trim', plate([[1.55, 0.84], [1.55, 0.905], [2.6, 0.915], [3.25, 0.965], [3.32, 0.84]], 'top', 0.106, 0.016, 0.004));
   housings(k, ARCH, AY, [0.108, 0.115]);
-  mirrorArm(k, [1.72, 0.935, 0.95], [1.66, 0.845, 0.8]);
-  wipers(k, [[[1.6, 0.54], [1.53, 0.3], [1.5, 0.04]]]); // one wiper, as a low screen carries
-  const h = proj.find('side', 2.86, 0.86, p => p[2] > 0.7); put('paint', blob([h.p[0], h.p[1], h.p[2]], [0.085, 0.012, 0.01], 3));
   // Keel in the middle of the mouth
   put('gloss', plate([[0.07, 0.175], [0.08, 0.31], [0.17, 0.31], [0.17, 0.175]], 'side', -0.014, 0.028, 0.003), false);
   // Two large pipes high above the diffuser, six fins below
@@ -137,4 +135,9 @@ function cabin(k: Kit): void {
   put('cabin', blob([2.07, 0.81, -0.36], [0.03, 0.05, 0.06], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'furore', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: wheelParts };
+/** Mirrors, handles, wipers and the other small parts: see detail.ts. */
+const KIT: Detail = {
+  mirror: { shape: 'wedge' }, handles: [[2.86, 0.86]], wipers: 1, fuel: [3.72, 0.87, 0.064], repeater: [1.55, 0.7],
+  towEye: [0.42, 0.42], reflector: [0.6, 0.78, 0.43], pods: [[0.66, 0.53, 0.019, 0.017], [0.75, 0.55, 0.019, 0.017]],
+};
+export const design: CarDesign = { id: 'furore', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, fineNormals: true, wheel: dressed(wheelParts), detail: KIT };

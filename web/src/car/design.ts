@@ -5,6 +5,8 @@ import type { Projector, Region, View } from './cutter';
 import type { P2 } from './field';
 import type { Dim } from './fleet';
 import type { WheelParts } from './wheel';
+import type { Detail } from './detail';
+import type { Open } from './open';
 
 export type Mat = 'paint' | 'gloss' | 'trim' | 'glass' | 'mesh' | 'drl' | 'tail' | 'chrome' | 'line' | 'lens' | 'cabin' | 'plate' | 'hide' | 'seat'; // hide: tan leather, seat: dark red cloth
 export type Quality = 'hero' | 'race' | 'far';
@@ -18,6 +20,8 @@ export interface Kit {
 }
 export interface CarDesign {
   id: string; dim: Dim; body: BodyDef; regions: Region[];
+  open?: Open; // an open car: the cockpit is cut out and furnished (open.ts)
+  detail?: Detail; // the shared kit's parts and where they sit (detail.ts)
   shutLines: { view: View; pts: P2[]; where: (p: V3) => boolean; warp?: (p: V3) => V3; race?: true }[]; // warp: follow a warped region; race: drawn at race detail too
   extras(k: Kit): void; cabin?(k: Kit): void; // extras and cabin are skipped at 'far'
   ownHousings?: boolean; // the design draws its own wheel housings in extras
