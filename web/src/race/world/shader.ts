@@ -2,7 +2,7 @@
 import { HUE } from './span';
 import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, WHITE, type Cell, type Layout } from './kit';
-import { CONCRETE, PANE, ROOM } from './atlas';
+import { BRICK, CONCRETE, PANE, ROOM } from './atlas';
 import { hourOf, hr, shBox, shMap, vec } from './hour';
 import type { Time } from '../place';
 export { shBox, shMap };
@@ -70,10 +70,12 @@ const surfaceGLSL = (): string => `
     f*=1.+low*(.22*groove(q.y-.035,.44)-.28*max(groove(q.y,.44),groove(q.x+row*.47,.94))+(fract(sin(row*17.3+floor((q.x+row*.47)/.94)*41.7)*437.5)-.5)*.09);
     float foot=1.-smoothstep(.25,1.3,q.y+(a.g-.5)*.9); f*=1.-${hr.rain ? '.42' : '.24'}*foot;
     return mix(vec3(1.),f*k,w*(1.-.72*pale)); } // white paint shows every stain at full strength, so it gets few
+  // Old brick keeps its size on any wall: the picture is 1.2 by 2.4 metres, repeated, however large the face it is put on
+  vec4 face(vec3 N){ vec4 c=${box(BRICK)}; if(inCell(c)<.5||abs(N.y)>.5) return texture2D(map,vU); vec2 k=vec2(1.2,2.4), q=vec2(dot(wP.xz,normalize(vec2(-N.z,N.x))),wP.y)/k; return textureGrad(map,c.xy+(.03+.94*fract(q))*(c.zw-c.xy),dFdx(q)*(c.zw-c.xy),dFdy(q)*(c.zw-c.xy)); }
   // Shop glass: the drawn room stands a metre behind it, so it slides as the car goes by; past its edge is the side of the room
   vec4 behind(vec3 N,out float room,out float edge){ vec4 c=${box(ROOM[0])}; room=inCell(c); if(room<.5){ c=${box(ROOM[1])}; room=inCell(c); } if(room<.5){ c=${box(ROOM[2])}; room=inCell(c); }
     vec3 d1=dFdx(wP),d2=dFdy(wP); vec2 t1=dFdx(vU),t2=dFdy(vU); vec3 p1=cross(N,d1),p2=cross(d2,N); float det=dot(d1,p2); edge=0.;
-    if(room<.5||abs(det)<1e-10) return texture2D(map,vU);
+    if(room<.5||abs(det)<1e-10) return face(N);
     vec3 E=normalize(wP-cameraPosition), off=(E/max(abs(dot(E,N)),.3)+N*sign(-dot(E,N)))*1.1*smoothstep(.2,.65,abs(dot(E,N)));
     vec2 u=(c.xy+c.zw)*.5+(vU-(c.xy+c.zw)*.5)*.86+vec2(dot(p2*t1.x+p1*t2.x,off),dot(p2*t1.y+p1*t2.y,off))/det;
     vec2 over=max(max(c.xy-u,u-c.zw),0.)/(c.zw-c.xy); edge=smoothstep(0.,.09,max(over.x,over.y));
@@ -88,8 +90,8 @@ const sunVertex = `attribute vec4 color; attribute vec2 gloss; uniform float uT;
 const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE; ${HAZE} ${sunGLSL()} ${surfaceGLSL()}
   void main(){ vec3 Nf=normalize(vN); float room,edge; vec4 t=behind(Nf,room,edge); t.rgb*=1.-.55*edge; float shade=blind(Nf); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 A=t.rgb*min(vC,vec3(.74)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); float pale=smoothstep(.34,.62,dot(vC,vec3(.3333))); A*=mix(.66+.38*gr.g+.30*gr.r,1.,max(max(smoothstep(120.,300.,distance(cameraPosition,wP)),min(1.,vG*1.5)),pale*.75));
     vec3 V=normalize(cameraPosition-wP),N=normalize(vN); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
-    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); A*=wall(Nf,pale)*(1.-.28*room*(1.-vE)); A=mix(A,vec3(.42,.38,.30),shade); float gl=max(vG*(1.-shade),room*.62); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
-    vec3 c=A*(ambient(N)*(.62+.38*smoothstep(0.,2.2,wP.y))+SUNC*ndl*lit);
+    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); A*=wall(Nf,pale)*(1.-.28*room*(1.-vE))*(1.-.42*room*smoothstep(2.1,3.5,wP.y)); /* the head of a shop window lies in the shade of what hangs over it */ A*=mix(vec3(1.),vec3(.87,.82,.75),pale*(1.-leaf)*(1.-.5*abs(Nf.y))); /* white walls bleach flat under this sun */ A=mix(A,vec3(.42,.38,.30),shade); float gl=max(vG*(1.-shade),room*.62); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
+    vec3 c=A*(ambient(N)*(.5+.5*smoothstep(0.,3.2,wP.y))+SUNC*ndl*lit*(.82+.18*smoothstep(.1,1.1,wP.y)));
     if(gl>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.); fr=max(fr,.3*step(.75,gl)); /* a pane shows the sky over the roofs opposite, and their shaded fronts below that */ c+=mix(GNDA*.6,skyBase(R),smoothstep(-.02,.3,R.y+(gr.b-.5)*.35*(1.-.85*step(.75,gl))))*fr*gl*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*gl*.15;
       c+=SKYA*room*.22*smoothstep(.62,.95,texture2D(nz,vec2(wP.x+wP.z+wP.y*.8,wP.y*.1)*.06).g); /* the glass itself: bright patches that lie on it, not in the room */ }
     c=mix(c,t.rgb*vC,vE);
@@ -101,8 +103,8 @@ export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial
   uniforms: { map: { value: map }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide, alphaToCoverage: true,
   vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec2 gloss; uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG;
     void main(){ vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE} ${surfaceGLSL()}
-    void main(){ vec3 Nf=normalize(vN); float room,edge; vec4 t=behind(Nf,room,edge); t.rgb*=1.-.6*edge; float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC*wall(Nf,0.); c=mix(c,vec3(.075,.062,.045)*(.5+dot(vC,vec3(1.))),blind(Nf)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
+  fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map,shMap; uniform vec4 shBox; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG; ${HAZE} ${surfaceGLSL()}
+    void main(){ vec3 Nf=normalize(vN); float room,edge; vec4 t=behind(Nf,room,edge); t.rgb*=1.-.6*edge; float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC*wall(Nf,0.); c=mix(c,vec3(.075,.062,.045)*(.5+dot(vC,vec3(1.))),blind(Nf)); float pool=texture2D(shMap,(wP.xz-shBox.xy)*shBox.zw).r, hy=(wP.y-4.6)*(wP.y>4.6?.34:.2); c+=t.rgb*min(vC,vec3(.5))*pool*exp(-hy*hy)*${f((hr.rain ? 2.4 : 2.0))}*vec3(1.,.72,.45)*(1.-step(1.,max(vC.r,vC.g))); c+=t.rgb*vec3(.11,.058,.022)*pool*exp(-hy*hy)*(1.-step(1.,max(vC.r,vC.g))); // the pool each street lamp throws up the wall beside it vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
       float g=max(${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'},room*.55); if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
       c=min(c,vec3(mix(1.1,16.,smoothstep(8.,30.,distance(cameraPosition,wP))))); /* a lamp head passing the lens at full strength veiled half the picture through the bloom */

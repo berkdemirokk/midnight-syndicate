@@ -22,6 +22,7 @@ import { beacon, tokyoSigns } from './world/tokyo';
 import { CITIES } from './world/cities';
 import { rain as rainfall } from './world/rain';
 import { sideLane } from './world/lane';
+import { setPieces } from './world/sets';
 import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
@@ -62,12 +63,13 @@ export class World {
     for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c], lit[c]); }
     const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars); sideLane(lay, s => halves[atN(s)], this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
-    const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
     // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
     const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });
     const shade = houses.map(h => ({ x: h.x, z: h.z, turn: h.turn, half: h.w / 2, deep: 10.8, high: h.block ? 4.6 + h.floors * 3.25 * h.tall + 1.6 : Fronts.height(h) + 1.1 }));
     const inland = lots(lay, this.lights, spots, shade), quay = lay.sea ? quaySquare(lay, this.lights, spots, wisps) : undefined;
-    bakeShadow([...shade, ...parked], leaves);
+    const over = setPieces(lay, s => halves[atN(s)], s => lit[at(s)], this.lights);
+    const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
+    bakeShadow([...shade, ...parked, ...over], leaves, this.lamps);
     if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     this.ready = Promise.all([lay.sea ? city?.shore ? city.shore(lay, this.lights) : italy ? italianShore(lay, this.lights) : (lay.place.inlet ? horn(lay, this.lights) : landmarks(lay, this.lights)) : undefined, traffic()]).then(([l, park]) => {

@@ -73,10 +73,10 @@ const block = (b: Bag, h: House): void => {
     if (hasStair(stair)) { const x = -w + (stair + 0.5) * V; b.box(V, fl, Z + 0.12, x, y + fl / 2, (Z + 0.12) / 2, { c: mul(accent, 1.1) }, 'lrf'); F(x - 0.3, x + 0.3, y + 0.5, y + 2.5, Z + 0.14, pane(f % 3 ? 0.6 : 0.2)); }
     // the slab, the rail (tinted glass, or iron bars) and its cap
     const seg: [number, number][] = stair < 0 ? [[-w + 0.04, w - 0.04]] : [[-w + 0.04, -w + stair * V], [-w + (stair + 1) * V, w - 0.04]], z = style === 2 && f % 2 ? Z - 0.25 : Z;
-    for (const [x0, x1] of seg) { if (x1 - x0 < 0.4) continue; const m = (x0 + x1) / 2, W = x1 - x0; b.box(W, 0.16, z, m, y, z / 2, trim, 'lrtfb');
+    for (const [x0, x1] of seg) { if (x1 - x0 < 0.4) continue; const m = (x0 + x1) / 2, W = x1 - x0; b.box(W, 0.16, z, m, y, z / 2, trim, 'lrfb'); // no top: a balcony floor above head height is never seen
       if (style === 1 && f % 3 === 2) { b.quad([x0, y + 0.08, z], [x1, y + 0.08, z], [x1, y + 1.06, z], [x0, y + 1.06, z], { c: [1, 1, 1], cell: RAIL }, [0, 0, Math.max(0.3, W / 8), 1]); }
       else { F(x0, x1, y + 0.2, y + 0.92, z - 0.03, glassRail); for (let x = x0; x <= x1 + 0.01; x += W / Math.ceil(W / 2.4)) F(x - 0.025, x + 0.025, y + 0.06, y + 1.03, z - 0.01, metal); }
-      b.box(W, 0.07, 0.11, m, y + 1.05, z - 0.04, metal, 'tfb'); }
+      b.box(W, 0.07, 0.11, m, y + 1.05, z - 0.04, metal, 'fb'); }
     if (flatGlow) { const x = -w + (Math.floor(r() * n) + 0.5) * V; b.box(0.3, 0.14, 0.1, x, y + 2.68, 0.08, { c: WARM, glow: 3 }, 'fb'); }
     for (let k = 1; k < n; k++) if (k % 2 === 0 && k !== stair && k !== stair + 1) b.box(0.1, fl - 0.16, z - 0.1, -w + k * V, y + fl / 2, (z - 0.1) / 2, trim, 'lrf');
     for (let k = 0; k < n; k++) { if (k === stair) continue; const x = -w + (k + 0.5) * V, q = r();
@@ -89,7 +89,7 @@ const block = (b: Bag, h: House): void => {
   b.box(h.w, 0.2, Z + 0.1, 0, top, (Z + 0.1) / 2, trim, 'tfb'); b.quad([-w, top + 0.05, 0], [w, top + 0.05, 0], [w, top + 0.05, -D], [-w, top + 0.05, -D], { c: hex(0x585048) }); b.box(h.w, 0.9, 0.16, 0, top + 0.55, -0.1, { ...wall }, 'tf');
   for (const x of [-w + 0.08, w - 0.08]) b.box(0.16, 0.9, D, x, top + 0.55, -D / 2, wall, 'lrt');
   if (r() < 0.5) { const pw = h.w * (0.5 + r() * 0.3), px = (r() - 0.5) * (h.w - pw), y = top + 0.05; b.box(pw, 2.7, 5, px, y + 1.35, -4.6, wall, 'lrf'); b.box(pw + 0.6, 0.14, 5.9, px, y + 2.75, -4.3, trim, 'lrtfb'); for (let x = px - pw / 2 + 1; x < px + pw / 2 - 0.7; x += 1.9) F(x - 0.65, x + 0.65, y + 0.1, y + 2.2, -2.08, pane(r())); }
-  for (let i = 0, x = -w + 1.4; i < 3 && x < w - 1; i++, x += 2.6 + r() * 2) { const y = top + 1; b.quad([x - 0.7, y, -7.6], [x + 0.7, y, -7.6], [x + 0.7, y + 0.95, -8.6], [x - 0.7, y + 0.95, -8.6], { c: hex(0x24384e), gloss: 0.9 }); b.box(1.4, 0.45, 0.45, x, y + 1.2, -9, { c: hex(0xe4e4e0) }, 'lrtf'); }
+  for (let i = 0, x = -w + 1.4; h.floors < 7 && i < 3 && x < w - 1; i++, x += 2.6 + r() * 2) { const y = top + 1; b.quad([x - 0.7, y, -7.6], [x + 0.7, y, -7.6], [x + 0.7, y + 0.95, -8.6], [x - 0.7, y + 0.95, -8.6], { c: hex(0x24384e), gloss: 0.9 }); b.box(1.4, 0.45, 0.45, x, y + 1.2, -9, { c: hex(0xe4e4e0) }, 'lrtf'); }
   b.extra.length = 0;
 };
 /** Is there a stair bay? */
@@ -147,8 +147,8 @@ const bazaar = (b: Bag, h: House): void => {
 
 /** A date palm: ringed trunk lit from its foot, folded fronds that bend over. */
 const palm = (b: Bag, r: Rnd, x: number, z: number, high: number, glow?: Glow[]): void => {
-  const on = hr.lamp > 0, rings: [number, number][] = [[0.25, 0], [0.16, 0.35]]; for (let i = 1; i <= 8; i++) { const y = 0.35 + ((high - 0.35) * i) / 8; rings.push([0.125, y - 0.07], [0.17, y]); }
-  b.lathe(rings, 6, j => ({ c: hex(j % 2 ? 0x6a4e34 : 0x94744e), glow: on ? 0.7 * Math.exp(-j / 5) + 0.12 : undefined }), x, KERB, z);
+  const on = hr.lamp > 0, rings: [number, number][] = [[0.25, 0], [0.16, 0.35]]; for (let i = 1; i <= 5; i++) { const y = 0.35 + ((high - 0.35) * i) / 5; rings.push([0.125, y - 0.07], [0.17, y]); }
+  b.lathe(rings, 6, j => ({ c: hex(j % 2 ? 0x6a4e34 : 0x94744e), glow: on ? 0.7 * Math.exp(-j / 3) + 0.12 : undefined }), x, KERB, z);
   const top = KERB + high; b.lathe([[0.16, -0.15], [0.32, 0.2], [0.2, 0.6], [0, 0.75]], 6, { c: hex(0xa86a30), glow: on ? 0.4 : undefined }, x, top, z);
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + r() * 0.4, c = Math.cos(a), s = Math.sin(a), up = [1.8, 1, 0.3][i % 3], len = 3 + r() * 0.8, k: Look = { c: hex(i % 3 ? 0x4a7a34 : 0x6a8a3a), leaf: true, sway: 0.05, glow: on ? 0.2 + 0.16 * (i % 2 ? 0 : 1) : undefined };
     const P = (t: number, side: number): RGB => { const d = len * t, y = top + 0.5 + up * Math.sin(t * 2.6) - t * t * 2.1, q = 0.62 * Math.sin(Math.PI * Math.min(0.92, t * 0.85 + 0.12)); return [x + c * d - s * q * side, y - Math.abs(side) * 0.22, z + s * d + c * q * side]; };

@@ -13,7 +13,7 @@ const HOURS = {
   // Low over the far side of the water, ahead and left on the grid: fronts across the street catch it, the sea carries its path
   sunset: { sun: true, dir: unit(-0.80, 0.20, -0.56), col: [2.9, 1.35, 0.45] as V, sky: [0.30, 0.38, 0.58] as V, ground: [0.36, 0.23, 0.16] as V, lamp: 0.8, wet: 0.45, hz: 0.0009, land: 0x2a1c1c, exposure: 1.1, bloom: 0.28, fog: 0x8a4a3c },
   // High from the water, a little ahead on the grid: shade crosses half the street
-  day: { sun: true, dir: unit(-0.45, 0.86, -0.24), col: [3.3, 2.75, 2.05] as V, sky: [0.30, 0.44, 0.80] as V, ground: [0.30, 0.24, 0.18] as V, lamp: 0, wet: 0.2, hz: 0.00115, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8 },
+  day: { sun: true, dir: unit(-0.56, 0.72, -0.26), col: [3.5, 2.7, 1.75] as V, sky: [0.22, 0.38, 0.84] as V, ground: [0.30, 0.24, 0.18] as V, lamp: 0, wet: 0.2, hz: 0.0015, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8 },
 };
 export type Hour = (typeof HOURS)[Time] & { time: Time; rain: boolean };
 export let hr: Hour = { ...HOURS.night, time: 'night', rain: false };
@@ -30,8 +30,8 @@ shMap.value.needsUpdate = true;
 let grid = { x: 0, z: 0, w: 0, h: 0, d: new Uint8Array(0) };
 /** House footprint: front centre, turn, half width, depth behind the front, height. */
 export interface Block { x: number; z: number; turn: number; half: number; deep: number; high: number; }
-export const bakeShadow = (blocks: Block[], leaves: number[]): void => { // leaves: x, y, z triples
-  if (!hr.sun) return;
+export const bakeShadow = (blocks: Block[], leaves: number[], lamps: readonly THREE.Vector3[] = []): void => { // leaves: x, y, z triples
+  if (!hr.sun) return pools(lamps);
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const b of blocks) { x0 = Math.min(x0, b.x - 70); x1 = Math.max(x1, b.x + 70); z0 = Math.min(z0, b.z - 70); z1 = Math.max(z1, b.z + 70); }
   const w = Math.ceil((x1 - x0) / CELL), h = Math.ceil((z1 - z0) / CELL), solid = new Float32Array(w * h), leaf = new Float32Array(w * h);
   for (const b of blocks) { const c = Math.cos(b.turn), s = Math.sin(b.turn), R = Math.hypot(b.half, b.deep) + 1;
@@ -44,8 +44,19 @@ export const bakeShadow = (blocks: Block[], leaves: number[]): void => { // leav
     d[(j * w + i) * 2 + c] = Math.min(255, Math.round((top / TOP) * 255));
   }
   grid = { x: x0, z: z0, w, h, d };
-  shMap.value.dispose(); const t = new THREE.DataTexture(d, w, h, THREE.RGFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; shMap.value = t; shBox.value.set(x0, z0, 1 / (w * CELL), 1 / (h * CELL));
+  put(x0, z0, w, h, d, CELL);
 };
+/** At night the same map holds the pools under the street lamps (R: 0 to 1), so walls can be lit where a lamp stands by them. */
+const POOL = 1.5, REACH = 9;
+const pools = (lamps: readonly THREE.Vector3[]): void => {
+  if (!lamps.length) return;
+  let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const p of lamps) { x0 = Math.min(x0, p.x - REACH); x1 = Math.max(x1, p.x + REACH); z0 = Math.min(z0, p.z - REACH); z1 = Math.max(z1, p.z + REACH); }
+  const w = Math.ceil((x1 - x0) / POOL), h = Math.ceil((z1 - z0) / POOL), d = new Uint8Array(w * h * 2);
+  for (const p of lamps) for (let j = Math.floor((p.z - REACH - z0) / POOL); j < (p.z + REACH - z0) / POOL; j++) for (let i = Math.floor((p.x - REACH - x0) / POOL); i < (p.x + REACH - x0) / POOL; i++) {
+    if (i < 0 || j < 0 || i >= w || j >= h) continue; const q = (x0 + (i + 0.5) * POOL - p.x) ** 2 + (z0 + (j + 0.5) * POOL - p.z) ** 2, v = Math.round(255 * Math.max(0, 1 - q / (REACH * REACH)) ** 2), o = (j * w + i) * 2; if (v > d[o]) d[o] = v; }
+  put(x0, z0, w, h, d, POOL);
+};
+const put = (x: number, z: number, w: number, h: number, d: Uint8Array, cell: number): void => { shMap.value.dispose(); const t = new THREE.DataTexture(d, w, h, THREE.RGFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; shMap.value = t; shBox.value.set(x, z, 1 / (w * cell), 1 / (h * cell)); };
 /** The same lookup for things lit from the CPU (people, cars): 1 in the sun, 0 in the shade of a house, part way under leaves. */
 export const sunAt = (x: number, y: number, z: number): number => {
   const i = Math.floor((x - grid.x) / CELL), j = Math.floor((z - grid.z) / CELL); if (i < 0 || j < 0 || i >= grid.w || j >= grid.h) return 1;
