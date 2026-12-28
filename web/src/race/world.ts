@@ -4,7 +4,7 @@ import { Car } from '../car/car';
 import { join, joined, KIND, lookOf } from '../car/merge';
 import { q, tier } from '../ctx';
 import type { Track } from './sim';
-import { dressAtlas } from './world/atlas';
+import { district, dressAtlas } from './world/atlas';
 import { dress, type Glow, type Pair } from './world/dress';
 import { Fronts, frontMaterial, plan, shell, signs } from './world/houses';
 import { Bag, KERB, Layout, canvas } from './world/kit';
@@ -13,6 +13,7 @@ import { FERRY, horn, landmarks, lots } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
 import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/shader';
 import { bakeShadow, hr } from './world/hour';
+import { PLACES } from './place';
 import type { Time } from './place';
 import { farShore, sky } from './world/sky';
 import { quaySquare, streaks } from './world/quay';
@@ -56,6 +57,7 @@ export class World {
     free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false);
     free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
     const atlas = dressAtlas(); const pen = (atlas.image as HTMLCanvasElement).getContext('2d')!, neon = lay.place.houses.tokyo, italy = lay.place.houses.italy, city = CITIES[t.place]; if (neon) tokyoSigns(pen); else { signs(pen); if (italy) italianSigns(pen); city?.signs?.(pen); }
+    const home = PLACES[t.place]; district(pen, home.name.tr.toLocaleUpperCase(home.country === 'tr' ? 'tr' : 'it'));
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
     // A dense quarter (close blocks, kerbs lined with cars) keeps its near detail in half chunks, so less of it is drawn behind and beside the camera
     const dense = lay.place.street.edge === 'kerb', cut = dense ? 2 : 1, atN = (s: number): number => Math.min(n * cut - 1, Math.floor((((s % t.length) + t.length) % t.length) / (D.chunk / cut)));

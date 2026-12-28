@@ -38,6 +38,7 @@ const lantern = (b: Bag, x: number, y: number, z: number, i: number, k = 1): voi
 
 /** A tiled eave across the front: its slope from (z0, y1) out to (z1, y0), a dark board underneath, the round tile ends along the edge. */
 const eave = (b: Bag, x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, wood: Look, ends = true): void => {
+  if (z1 > z0 && z0 > -0.5) b.veil(x0, x1, y0 - 0.08, z0 + 0.07, 0.6);
   const tiles = Math.max(1, Math.round((x1 - x0) / 2.6)), U = (x1 - x0) / tiles; for (let i = 0; i < tiles; i++) { const a = x0 + i * U, c = a + U; b.quad([a, y0 + 0.1, z1], [c, y0 + 0.1, z1], [c, y1 + 0.1, z0], [a, y1 + 0.1, z0], TILE, [0, 0, 1, 0.6]); }
   b.quad([x0, y1 - 0.03, z0], [x1, y1 - 0.03, z0], [x1, y0 - 0.03, z1], [x0, y0 - 0.03, z1], { ...wood, c: mul(wood.c, 0.7) });
   front(b)(x0, x1, y0 - 0.06, y0 + 0.1, z1, RIDGE);

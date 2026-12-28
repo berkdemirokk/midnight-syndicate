@@ -58,6 +58,7 @@ const block = (b: Bag, h: House): void => {
   F(dx - doorW / 2, dx + doorW / 2, KERB, yb, -0.12, { c: mul(accent, 0.7) }); F(dx - 0.62, dx + 0.62, KERB + 0.06, KERB + 2.5, -0.1, { c: WARM, glow: on ? 0.75 : 0.25 }); for (const x of [-0.62, -0.02, 0.58]) F(dx + x, dx + x + 0.05, KERB, KERB + 2.55, -0.08, { c: IRON }); b.box(doorW + 0.3, 0.12, 0.7, dx, KERB + 2.85, 0.2, trim, 'tfblr'); if (on) b.box(0.5, 0.08, 0.2, dx, KERB + 2.74, 0.3, { c: WARM, glow: 3 }, 'fb');
   // fascia with the board, then an awning or a flat canopy with downlights
   const j = (h.i * 5 + 3) % 16, sw = Math.min(c - a - 0.4, 5.2), mx = (a + c) / 2; b.box(c - a, 0.66, 0.1, mx, ys + 0.44, 0.05, { c: IRON }, 'lrtb'); F(a, c, ys + 0.11, ys + 0.77, 0.1, { c: IRON }); F(mx - sw / 2, mx + sw / 2, ys + 0.12, ys + 0.12 + sw / 8, 0.11, { c: [1, 0.94, 0.84], cell: SIGN[j], glow: on ? 1.1 : 0.5 });
+  b.veil(a, c, ys, 0.13, 1.1);
   if (r() < 0.65) { const cloth: Look = r() < 0.5 ? { c: [1, 1, 1], cell: STRIPE[h.i % 2], glow: on ? 0.4 : 0.2 } : { c: accent, glow: on ? 0.5 : 0.25 }, z = 1.35, y = ys + 0.05; b.quad([a, y - 0.62, z], [c, y - 0.62, z], [c, y, 0.05], [a, y, 0.05], cloth); b.quad([a, y - 0.86, z], [c, y - 0.86, z], [c, y - 0.62, z], [a, y - 0.62, z], { ...cloth, sway: 0.05, hang: 'v' }); }
   else { b.box(c - a, 0.14, 1.2, mx, ys + 0.02, 0.6, { c: mul(accent, 0.8) }, 'lrtf'); b.quad([a, ys - 0.05, 0], [c, ys - 0.05, 0], [c, ys - 0.05, 1.2], [a, ys - 0.05, 1.2], { c: hex(0x8a7458), glow: on ? 0.45 : 0.3 }); if (on) for (let x = a + 0.9; x < c - 0.5; x += 1.9) b.box(0.22, 0.05, 0.22, x, ys - 0.08, 0.75, { c: WARM, glow: 3.5 }, 'b'); }
   for (const x of [a + 0.3, c - 0.3]) { b.lathe([[0.2, 0], [0.3, 0.55], [0.24, 0.58]], 5, { c: hex(0xa8603a) }, x, KERB, 0.3); b.quad([x - 0.45, KERB + 0.5, 0.32], [x + 0.45, KERB + 0.5, 0.32], [x + 0.45, KERB + 1.2, 0.32], [x - 0.45, KERB + 1.2, 0.32], { c: [1, 1, 1], cell: PLANT, soft: true }); }
@@ -74,6 +75,7 @@ const block = (b: Bag, h: House): void => {
     // the slab, the rail (tinted glass, or iron bars) and its cap
     const seg: [number, number][] = stair < 0 ? [[-w + 0.04, w - 0.04]] : [[-w + 0.04, -w + stair * V], [-w + (stair + 1) * V, w - 0.04]], z = style === 2 && f % 2 ? Z - 0.25 : Z;
     for (const [x0, x1] of seg) { if (x1 - x0 < 0.4) continue; const m = (x0 + x1) / 2, W = x1 - x0; b.box(W, 0.16, z, m, y, z / 2, trim, 'lrfb'); // no top: a balcony floor above head height is never seen
+      b.veil(x0, x1, y - 0.08, 0.068, 0.8);
       if (style === 1 && f % 3 === 2) { b.quad([x0, y + 0.08, z], [x1, y + 0.08, z], [x1, y + 1.06, z], [x0, y + 1.06, z], { c: [1, 1, 1], cell: RAIL }, [0, 0, Math.max(0.3, W / 8), 1]); }
       else { F(x0, x1, y + 0.2, y + 0.92, z - 0.03, glassRail); for (let x = x0; x <= x1 + 0.01; x += W / Math.ceil(W / 2.4)) F(x - 0.025, x + 0.025, y + 0.06, y + 1.03, z - 0.01, metal); }
       b.box(W, 0.07, 0.11, m, y + 1.05, z - 0.04, metal, 'fb'); }
@@ -86,7 +88,7 @@ const block = (b: Bag, h: House): void => {
   sides(b, w, [KERB, ...Array.from({ length: up + 1 }, (_, f) => yb + f * fl)], paint, r, pane);
   for (let f = 2; f < up; f += 2) b.box(0.3, 0.55, 0.85, w + 0.16, yb + f * fl + 0.6, -5.2, { c: hex(0xd8d8d4) }, 'rtfk');
   // Roof: cornice slab, a set-back top storey on some, solar panels with their tanks
-  b.box(h.w, 0.2, Z + 0.1, 0, top, (Z + 0.1) / 2, trim, 'tfb'); b.quad([-w, top + 0.05, 0], [w, top + 0.05, 0], [w, top + 0.05, -D], [-w, top + 0.05, -D], { c: hex(0x585048) }); b.box(h.w, 0.9, 0.16, 0, top + 0.55, -0.1, { ...wall }, 'tf');
+  b.box(h.w, 0.2, Z + 0.1, 0, top, (Z + 0.1) / 2, trim, 'tfb'); b.veil(-w, w, top - 0.1, 0.068, 0.5); b.quad([-w, top + 0.05, 0], [w, top + 0.05, 0], [w, top + 0.05, -D], [-w, top + 0.05, -D], { c: hex(0x585048) }); b.box(h.w, 0.9, 0.16, 0, top + 0.55, -0.1, { ...wall }, 'tf');
   for (const x of [-w + 0.08, w - 0.08]) b.box(0.16, 0.9, D, x, top + 0.55, -D / 2, wall, 'lrt');
   if (r() < 0.5) { const pw = h.w * (0.5 + r() * 0.3), px = (r() - 0.5) * (h.w - pw), y = top + 0.05; b.box(pw, 2.7, 5, px, y + 1.35, -4.6, wall, 'lrf'); b.box(pw + 0.6, 0.14, 5.9, px, y + 2.75, -4.3, trim, 'lrtfb'); for (let x = px - pw / 2 + 1; x < px + pw / 2 - 0.7; x += 1.9) F(x - 0.65, x + 0.65, y + 0.1, y + 2.2, -2.08, pane(r())); }
   for (let i = 0, x = -w + 1.4; h.floors < 7 && i < 3 && x < w - 1; i++, x += 2.6 + r() * 2) { const y = top + 1; b.quad([x - 0.7, y, -7.6], [x + 0.7, y, -7.6], [x + 0.7, y + 0.95, -8.6], [x - 0.7, y + 0.95, -8.6], { c: hex(0x24384e), gloss: 0.9 }); b.box(1.4, 0.45, 0.45, x, y + 1.2, -9, { c: hex(0xe4e4e0) }, 'lrtf'); }

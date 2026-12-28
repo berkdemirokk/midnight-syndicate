@@ -66,6 +66,9 @@ const leaves = (c: CanvasRenderingContext2D, x: number, y: number, r: Rnd): void
     const v = 0.38 + f * 0.5 + r() * 0.22, dry = r() < 0.12; c.fillStyle = dry ? `rgb(${160 * v},${120 * v},${64 * v})` : `rgb(${(112 + r() * 30) * v},${130 * v},${72 * v})`; c.save(); c.translate(px, py); c.rotate(r() * 6.3); c.scale(1, 0.55 + r() * 0.45); c.beginPath(); for (let k = 0; k < 10; k++) { const q = (k / 10) * 6.283, z = s * (k % 2 ? 0.52 : 1); c.lineTo(Math.cos(q) * z, Math.sin(q) * z); } c.fill(); c.strokeStyle = '#0003'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-s * 0.8, 0); c.lineTo(s * 0.8, 0); c.stroke(); c.restore(); }
 };
 
+/** One wide board with the district's own name, for the gates and bridges over its road (a free strip under the shop rooms). */
+export const DISTRICT = cell(1536, 416, 512, 64);
+export const district = (c: CanvasRenderingContext2D, name: string): void => { c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#14263a'; c.fillRect(1536, 416, 512, 64); c.strokeStyle = '#f0e6cc90'; c.lineWidth = 2; c.strokeRect(1543, 423, 498, 50); c.fillStyle = '#f4ead2'; c.font = '700 52px "Avenir Next Condensed","Saira Condensed","Arial Narrow",sans-serif'; c.letterSpacing = '6px'; c.fillText(name, 1792, 451, 470); c.restore(); };
 export const dressAtlas = (): THREE.CanvasTexture => {
   const r = seeded(91), cv = canvas(AW, AH, c => {
     c.textAlign = 'center'; c.textBaseline = 'middle';

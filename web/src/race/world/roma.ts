@@ -79,7 +79,7 @@ const house = (b: Bag, _neon: Bag, h: House): void => {
     if (r() < 0.18) { const k: Look = { c: hex(0x8c9094), cell: SHUTTER }; filled(b, x, rad, ys - 0.7, ys, 0.15, k, 4); F(x - rad, x + rad, ys - 0.76, ys - 0.7, 0.16, BLACK); }
     if (sy + sw / 8 < yb - 0.1) { b.box(sw + 0.1, sw / 8 + 0.1, 0.08, x, sy + sw / 16, Z + 0.04, BLACK, 'tb'); F(x - sw / 2, x + sw / 2, sy, sy + sw / 8, Z + 0.09, { c: [1, 0.94, 0.84], cell: SIGN[j], glow: on ? 0.95 : 0.5 }); }
     if ((awn + i * 0.37) % 1 < 0.45) { const ya = ys + 0.45, cloth: Look = { c: [1, 1, 1], cell: STRIPE[(h.i + i) % 2], glow: on ? 0.4 : 0.2 }, a = x - rad - 0.2, c = x + rad + 0.2; b.quad([a, ya - 0.65, 1.55], [c, ya - 0.65, 1.55], [c, ya + 0.1, Z + 0.05], [a, ya + 0.1, Z + 0.05], cloth); b.quad([a, ya - 0.9, 1.55], [c, ya - 0.9, 1.55], [c, ya - 0.65, 1.55], [a, ya - 0.65, 1.55], { ...cloth, sway: 0.05, hang: 'v' });
-      b.tri([c, ya - 0.65, 1.55], [c, ya + 0.1, Z], [c, ya - 0.65, Z], cloth); b.tri([a, ya + 0.1, Z], [a, ya - 0.65, 1.55], [a, ya - 0.65, Z], cloth); }
+      b.veil(a, c, ya - 0.4, Z + 0.07, 1.05); b.tri([c, ya - 0.65, 1.55], [c, ya + 0.1, Z], [c, ya - 0.65, Z], cloth); b.tri([a, ya + 0.1, Z], [a, ya - 0.65, 1.55], [a, ya - 0.65, Z], cloth); }
     else if (on && i === (gate + 2) % bays) lantern(b, x + U / 2 - 0.02, KERB + 2.5, Z + 0.3);
     if (i === (gate + 1) % bays) { b.box(0.7, 1, 0.08, x - rad + 0.2, KERB + 0.62, Z + 0.45, BLACK, 'lrtk'); F(x - rad - 0.1, x - rad + 0.5, KERB + 0.18, KERB + 1.06, Z + 0.5, { c: [1, 1, 1], cell: BOARD, glow: on ? 0.55 : 0.3 }); }
   }
@@ -87,7 +87,7 @@ const house = (b: Bag, _neon: Bag, h: House): void => {
   // Upper floors in render that has worn in patches
   for (let f = 0; f < up; f++) F(-w, w, yb + f * fl, yb + (f + 1) * fl, 0, { c: mul(paint, 0.92 + r() * 0.16) });
   for (let q = 0; q < 2; q++) { const x = -w + 0.6 + r() * (h.w - 3), y = yb + r() * fl * (up - 1); F(x, x + 0.7 + r() * 1.4, y, y + 0.5 + r() * 1.5, 0.006, { c: mul(paint, 0.8), cell: CONCRETE }); }
-  b.box(h.w, 0.34, Z + 0.2, 0, yb, (Z + 0.2) / 2, trim, 'tfb'); b.box(h.w, 0.14, 0.2, 0, yb + fl, 0.1, trim, 'fb');
+  b.box(h.w, 0.34, Z + 0.2, 0, yb, (Z + 0.2) / 2, trim, 'tfb'); b.veil(-w, w, yb - 0.17, Z + 0.02, 0.5); b.box(h.w, 0.14, 0.2, 0, yb + fl, 0.1, trim, 'fb');
   // Corner stones, long and short in turn
   for (const e of [-1, 1]) for (let y = yb + 0.5, k = 0; y < top - 0.9; y += 0.85, k++) { const q = k % 2 ? 0.4 : 0.68; b.box(q, 0.52, 0.1, e * (w - q / 2), y, 0.05, { c: mul(TRAV, 0.9) }, 'f'); }
   const n = Math.max(3, Math.round(h.w / 3.45)), V = (h.w - 0.9) / n, alt = h.i % 2;
@@ -116,7 +116,7 @@ const house = (b: Bag, _neon: Bag, h: House): void => {
     P(-2.9, -D + 0.5, ay - 0.15, ay + 1.35, { c: mul(TRAV, 0.8), glow: on ? 0.22 : undefined }, 0.02); P(-3.1, -D + 0.7, ay, ay + 1.2, { c: [0.82, 0.76, 0.66], cell: SIGN[ad], glow: on ? 0.24 : undefined }, 0.028); P(e > 0 ? -7.6 : -3.1, e > 0 ? -D + 0.6 : -5, ay - 0.3, ay + 0.55, { c: mul(paint, 0.98), cell: CONCRETE, glow: on ? 0.12 : undefined }, 0.036);
     if (creeper === e > 0) for (let k = 0; k < 9; k++) { const t = r(), q = 0.45 + r() * 0.5, z = -0.6 - r() * (1 - t) * 4 - 0.5; P(z + q, z - q, KERB + 0.2 + t * (g + fl), KERB + 0.2 + t * (g + fl) + q * 2, { c: mul(hex(0x3a6a2a), 0.7 + r() * 0.6), cell: LEAF[k % 2], leaf: true }, 0.05 + r() * 0.08); }
   }
-  b.box(h.w, 0.55, 0.14, 0, top - 0.55, 0.07, trim, 'fb'); b.box(h.w + 0.04, 0.16, 0.42, 0, top - 0.2, 0.21, trim, 'fb'); b.box(h.w + 0.06, 0.26, 0.78, 0, top + 0.02, 0.39, trim, 'lrfb');
+  b.veil(-w, w, top - 0.82, 0.055, 0.8); b.box(h.w, 0.55, 0.14, 0, top - 0.55, 0.07, trim, 'fb'); b.box(h.w + 0.04, 0.16, 0.42, 0, top - 0.2, 0.21, trim, 'fb'); b.box(h.w + 0.06, 0.26, 0.78, 0, top + 0.02, 0.39, trim, 'lrfb');
   for (let x = -w + 0.3; x < w; x += 0.95) b.box(0.22, 0.3, 0.44, x, top - 0.26, 0.42, { c: mul(TRAV, 0.85) }, 'fb');
   if (r() < 0.55) { // a low tiled roof behind the eave
     const p = 1.1 + r() * 0.5, zr = -D * 0.48, y = top + 0.15, t: Look = { c: [1, 0.9, 0.82], cell: TILES }; b.quad([-w, y, 0.78], [w, y, 0.78], [w, y + p, zr], [-w, y + p, zr], t); 
