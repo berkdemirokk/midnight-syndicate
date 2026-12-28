@@ -1,6 +1,6 @@
 /** Garage mode: the hall, the car on the turntable, the orbiting camera and the collection strip. The words and buttons around it are screens/screens.ts. */
 import * as THREE from 'three';
-import { LOOK_MAX, type Look } from './career';
+import { LOOK_MAX, PRICE, type Look } from './career';
 import { Car, loadCar, prepare } from './car/car';
 import { livery, type Livery } from './car/look';
 import { FLEET, READY, type CarId } from './car/fleet';
@@ -12,6 +12,8 @@ import { T } from './screens/text';
 const HERO = 'race', TILT = -0.62; // HERO: the 210k model took the frame past 350k triangles for no difference at this size. TILT: the car's resting angle, nose to the lower left
 type Shown = { root: THREE.Group; car: Car; low: Car; proxy: StaticCar; stripe: Livery; worn: string; shade: THREE.Texture };
 
+/** The strip runs from the cheapest car up, so the next one within reach stands beside the first. */
+const LINE = (): ReturnType<typeof READY> => READY().sort((a, b) => PRICE[a.id] - PRICE[b.id]);
 export class Garage {
   car: CarId = 'kagero'; paint = FLEET.kagero.paint; private readonly hall = new Hall(); private readonly show = new Map<CarId, Promise<Shown>>(); private now?: Shown; private ready?: Promise<void>; private want = 0;
   /** Camera angle round the car, turntable angle, height, and their speeds after a flick. */
@@ -38,7 +40,7 @@ export class Garage {
     s.stripe.uStripe.value = this.look?.stripe ?? 0; s.stripe.uStripeC.value.set(this.look?.stripeColor ?? '#e9e9e4');
   }
   private cards(): void {
-    const s = $('#strip'); for (const e of READY()) { const b = document.createElement('button'); b.className = 'card'; b.dataset.id = e.id; b.innerHTML = `<i></i><u></u><span lang="en">${e.name}</span><em aria-label="${T.grade} ${e.grade}">${e.grade}</em>`; b.onclick = () => this.onpick(e.id); s.append(b); }
+    const s = $('#strip'); for (const e of LINE()) { const b = document.createElement('button'); b.className = 'card'; b.dataset.id = e.id; b.innerHTML = `<i></i><u></u><span lang="en">${e.name}</span><em aria-label="${T.grade} ${e.grade}">${e.grade}</em>`; b.onclick = () => this.onpick(e.id); s.append(b); }
     const d = document.createElement('div'); d.className = 'card soon'; d.innerHTML = `<i></i><span>${T.soon}</span>`; s.append(d);
   }
   /** Marks the chosen card and scrolls it to the middle of the strip (the page itself must not move). */
@@ -59,7 +61,7 @@ export class Garage {
   /** Joins ahead, while the page is idle, what comes next: the race's two models of the car on show in its rims (the far one also without its fine parts),
    * the other rim designs on it, and the cars either side of it in the strip, so neither a tap nor the start of a race pays for joining. */
   private ahead(id: CarId): void {
-    const rim = this.look?.rim ?? 0; if (this.aheadOf === `${id}:${rim}`) return; this.aheadOf = `${id}:${rim}`; const ready = READY().map(e => e.id), at = ready.indexOf(id), all = Array.from({ length: LOOK_MAX.rim + 1 }, (_, k) => k);
+    const rim = this.look?.rim ?? 0; if (this.aheadOf === `${id}:${rim}`) return; this.aheadOf = `${id}:${rim}`; const ready = LINE().map(e => e.id), at = ready.indexOf(id), all = Array.from({ length: LOOK_MAX.rim + 1 }, (_, k) => k);
     void loadCar(id, 'far').then(f => prepare(f, id, { rims: [0, rim], lite: true }))
       .then(() => loadCar(id, HERO)).then(m => prepare(m, id, { rims: [rim, ...all.filter(k => k !== rim)] }))
       .then(() => Promise.all([ready[at + 1], ready[at - 1]].filter(n => n && n !== id).map(n => loadCar(n!, HERO).then(m => prepare(m, n!)))))

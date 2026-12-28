@@ -47,8 +47,8 @@ export class Menu {
     Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
     set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`); $('#m-career em').textContent = T.goRace; $('#m-career').classList.toggle('first', !s.races); /* before the first race the way in breathes */ $('#m-career').style.setProperty('--art', `url("${new URL(`places/${next.place}.webp`, document.baseURI)}")`);
     const wk = weekKey(), tier = s.weekly?.week === wk ? s.weekly.tier : 0; // what the next tier of this week's trial pays, or done
-    set('#m-week', T.weekly, tier >= 3 ? `✓ ${T.dailyDoneShort}` : lira(Math.round(((WEEKLY_PRIZE[tier + 1] - WEEKLY_PRIZE[tier]) * weeklyBonus(weekStreak(s, wk))) / 10) * 10));
-    set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(dailyPrize(nextStreak(s, day))));
+    set('#m-week', T.weekly, tier >= 3 ? `✓ ${T.dailyDoneShort}` : !s.races ? '' : lira(Math.round(((WEEKLY_PRIZE[tier + 1] - WEEKLY_PRIZE[tier]) * weeklyBonus(weekStreak(s, wk))) / 10) * 10));
+    set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : s.races ? lira(dailyPrize(nextStreak(s, day))) : ''); // before the first race nothing outbids it
     set('#m-quick', T.quick); set('#m-free', T.freeRide); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank); set('#m-garage', T.garage); set('#m-races', T.races);
     // Only what is known: the place last seen on a board, else the best time kept on this phone
     const rank = myRank(), times = EVENTS.filter(e => ranked(e, true) && s.best[e.id]).map(e => s.best[e.id]);

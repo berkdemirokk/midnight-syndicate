@@ -20,7 +20,7 @@ export const ui: UI = {
   after: name => `Erst in „${name}“ unter die ersten drei`, needStars: k => `Noch ${k} ${k === 1 ? 'Stern' : 'Sterne'} nötig`,
   won: 'Gewonnen', finished: n => `Du bist ${n}. geworden`, earned: 'Preis', starsWon: k => (k ? `${k} ${k === 1 ? 'neuer Stern' : 'neue Sterne'}` : 'Keine neuen Sterne'), record: 'Neue Bestzeit', time: 'Deine Zeit',
   clean: k => `3. Stern: gewinn und triff die Wand höchstens ${k}-mal`, newRace: name => `Neues Rennen offen: ${name}`, newCar: name => `Jetzt kaufbar: ${name}`, next: 'Nächstes Rennen', retry: 'Nochmal',
-  third: k => `★★★: höchstens ${k} Wandtreffer`, scored: p => `${p} Punkte`, timed: t => `Deine Zeit ${t}`,
+  behind: (gap, hits) => `${gap} s hinter dem Sieger${hits ? `, ${hits} Wandtreffer` : ''}`, topThree: 'Ein Platz unter den ersten drei öffnet das nächste Rennen', upgradeNow: 'Auto verbessern', third: k => `★★★: höchstens ${k} Wandtreffer`, scored: p => `${p} Punkte`, timed: t => `Deine Zeit ${t}`,
   capped: k => `Power-Limit ${k}`,
   feats: 'Erfolge', feat: n => `Erfolg: ${n}`,
   starRule: k => `3. Stern: gewinn (oder schlag das Goldziel) mit höchstens ${k} Wandtreffern`,
@@ -46,7 +46,7 @@ export const ui: UI = {
   vsWeak: (car, d) => `Heute ${d} Power hinter deinem ${car}, auch voll getunt nicht vorbei.`,
 };
 
-export const hud: HudText = { lap: 'Runde', go: 'LOS!', last: 'Letzte', best: 'Beste', final: 'LETZTE RUNDE', done: 'ZIEL', wrong: 'FALSCHE RICHTUNG', brake: 'Bremse', draft: 'Windschatten', drift: 'Drift', lost: 'Drift verpatzt', nitro: 'Nitro', out: w => `${w} ist raus`, youOut: 'Du bist raus', lastOne: 'Letzter: diese Runde fliegst du', target: 'Ziel', score: 'Punkte', ghost: 'Geist', missed: 'Ziele verfehlt', skill: { launch: 'Perfekter Start', perfect: 'Perfektes Nitro', near: 'Haarscharf', sling: 'Katapultstart', wreck: 'Abgeräumt' }, police: 'Polizei im Nacken', bust: 'Fang', copName: 'POLIZEI', busted: 'ERWISCHT', escaped: 'ENTKOMMEN!', block: 'Straßensperre!', right: 'Rechts vorbei ▶', left: '◀ Links vorbei', up: n => `Rauf auf Platz ${n}`, down: n => `Runter auf Platz ${n}`, passed: w => `${w} liegt hinten`, by: w => `${w} ist vorbei`, bestLap: 'Beste Runde', place: n => `Platz ${n}` };
+export const hud: HudText = { lap: 'Runde', go: 'LOS!', last: 'Letzte', best: 'Beste', final: 'LETZTE RUNDE', done: 'ZIEL', wrong: 'FALSCHE RICHTUNG', brake: 'Bremse', draft: 'Windschatten', drift: 'Drift', lost: 'Drift verpatzt', nitro: 'Nitro', out: w => `${w} ist raus`, youOut: 'Du bist raus', lastOne: 'Letzter: diese Runde fliegst du', target: 'Ziel', score: 'Punkte', ghost: 'Geist', missed: 'Ziele verfehlt', skill: { launch: 'Perfekter Start', perfect: 'Perfektes Nitro', near: 'Haarscharf', sling: 'Katapultstart', wreck: 'Abgeräumt', air: 'Sprung' }, police: 'Polizei im Nacken', bust: 'Fang', copName: 'POLIZEI', busted: 'ERWISCHT', escaped: 'ENTKOMMEN!', block: 'Straßensperre!', right: 'Rechts vorbei ▶', left: '◀ Links vorbei', up: n => `Rauf auf Platz ${n}`, down: n => `Runter auf Platz ${n}`, passed: w => `${w} liegt hinten`, by: w => `${w} ist vorbei`, bestLap: 'Beste Runde', place: n => `Platz ${n}` };
 
 export const lines: Lines = {
   Samyeli: ['Die Küstenstraße gehört mir. Folg meinen Rücklichtern.', 'Schnell, aber nicht schnell genug. Die Küste bleibt meins.', 'Gut gefahren. Die Küste ist jetzt deine.'],
@@ -58,7 +58,7 @@ export const lines: Lines = {
 export const pads: PadText = { steer: 'Lenkempfindlichkeit', low: 'Niedrig', normal: 'Mittel', high: 'Hoch', tilt: 'Neigen zum Lenken', on: 'An', off: 'Aus', noTilt: 'Keine Bewegungsdaten auf diesem Gerät', hints: 'Tipps im Rennen', how: 'So wird gespielt', again: 'Tipps nochmal zeigen', ready: 'Im nächsten Rennen' };
 
 export const words: Record<string, string> = {
-  'Throttle is automatic': 'Gas geht von selbst', 'Green light: hit nitro': 'Grün: Nitro drücken', 'Steer: ◀\u00a0▶': 'Lenken: ◀\u00a0▶', 'Bend ahead: brake': 'Kurve: bremsen', 'Drift: hold a steer, then tap brake': 'Drift: Lenkung halten, Bremse antippen', 'Straight road: hold nitro': 'Gerade: Nitro halten', 'Let go, press again while the bar is in gold': 'Loslassen, im Goldbereich wieder drücken', 'Tuck in behind a rival': 'Häng dich in den Windschatten',
+  'Off the wall: steer away': 'Weg von der Wand: Gegenlenken', 'Throttle is automatic': 'Gas geht von selbst', 'Green light: hit nitro': 'Grün: Nitro drücken', 'Steer: ◀\u00a0▶': 'Lenken: ◀\u00a0▶', 'Bend ahead: brake': 'Kurve: bremsen', 'Drift: hold a steer, then tap brake': 'Drift: Lenkung halten, Bremse antippen', 'Straight road: hold nitro': 'Gerade: Nitro halten', 'Let go, press again while the bar is in gold': 'Loslassen, im Goldbereich wieder drücken', 'Tuck in behind a rival': 'Häng dich in den Windschatten',
   Space: 'Leertaste', Steer: 'Lenken', Nitro: 'Nitro', Brake: 'Bremse', 'Tilt the phone to steer': 'Zum Lenken das Handy neigen', 'Throttle ↑ · Brake ↓ · Steer ← → · Nitro Space': 'Gas ↑ · Bremse ↓ · Lenken ← → · Nitro Leertaste',
   'Daily Race': 'Tagesrennen', 'Weekly Trial': 'Wochenfahrt', 'Quick Race': 'Schnellrennen', 'Online Race': 'Online-Rennen', 'Against the computer': 'Gegen den Computer',
   'Bosphorus Shore': 'Bosporusufer', Beyoglu: 'Beyoğlu', Nisantasi: 'Nişantaşı', Galata: 'Galata', 'Bagdat Avenue': 'Bagdat-Allee', 'Yildirim Quarter': 'Viertel Yıldırım', Balat: 'Balat', Tokyo: 'Tokio',

@@ -39,7 +39,7 @@ const card = (e?: RaceEvent): void => {
   $('#loading').classList.toggle('going', !!e); if (!e) return;
   $('#l-art').style.setProperty('--art', `url("${new URL(`places/${e.place}.webp`, document.baseURI)}")`); $('#l-title').textContent = say(e.name); $('#l-sub').textContent = `${say(PLACES[e.place].name)} · ${T.mode[e.mode]}`; $('#l-tip').textContent = T.tips[tip++ % T.tips.length];
 };
-const showGarage = async (): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(); };
+const showGarage = async (to?: 'tune'): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(to); };
 const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
 const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; card(e); void sound.start(); event = e; paid = false; walls = wallCounter(); mark('start', { e: e?.id ?? (online ? 'online' : 'quick') }); garage.shift(0); document.body.classList.toggle('career', !!e);
@@ -51,9 +51,9 @@ const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (test && !net) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.phase === 'finish' && race.clock > race.endAt + 1.5);) step(1 / 120, auto.drive(race.track, race.live, race.player, race.clock));
   view.settle(race); shot = 0; document.body.classList.remove('moment'); applied = -1; quality();
   // one picture behind the loading text uploads what the first frame would otherwise stall on
-  view.frame(race, 0); view.drawMirror(); fx.render(0); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
+  view.frame(race, 0); view.drawMirror(); fx.render(0); if (!test) await ui.read(); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
 };
-const ui = new Screens(garage, sound, (e, online) => void startRace(e, online), () => void showGarage());
+const ui = new Screens(garage, sound, (e, online) => void startRace(e, online), to => void showGarage(to));
 progressFrom(() => ({ races: ui.save.races, chapter: EVENTS.reduce((m, e) => (ui.save.stars[e.id] ? Math.max(m, e.chapter) : m), 0) }));
 // Pausing freezes the race on its last picture. Closing the menu any other way than by a button goes on racing.
 const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || menu.open || race!.phase === 'finish') return; release(); sound.play(false); $('#p-again').hidden = !!net; /* others are still driving: no starting over */ $('#p-quit').textContent = race!.mode === 'free' && race!.phase === 'race' ? T.freeEnd : T.quitMenu; menu.returnValue = ''; menu.showModal(); };
