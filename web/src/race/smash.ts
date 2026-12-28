@@ -15,7 +15,7 @@ export class Smash {
   constructor(t: Track) {
     const list: number[][] = [], L = t.length, put = (kind: number, s: number, d: number, up = 0): void => { const p = t.at(s, d); list.push([kind, p.x, up, p.z, p.h]); };
     for (const r of t.ramps) {
-      for (const e of [-1, 1]) { for (const back of [10, 6]) put(CONE, r.s - back, r.d + e * (r.half + 0.55)); put(BOARD, r.s - 13, e * 5.9); }
+      for (const e of [-1, 1]) { for (const back of [10, 6]) put(CONE, r.s - back, r.d + e * (r.half + 0.3)); put(BOARD, r.s - 13, e * 5.9); }
     }
     for (let s = 150, k = 0; s < L - 90; s += 95, k++) {
       if (Math.abs(t.k[Math.floor(s / t.step) % t.n]) > 0.005 || t.ramps.some(r => Math.abs(r.s - s) < 45)) continue;

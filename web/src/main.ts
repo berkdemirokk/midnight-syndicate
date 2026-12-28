@@ -51,7 +51,7 @@ const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (test && !net) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.phase === 'finish' && race.clock > race.endAt + 1.5);) step(1 / 120, auto.drive(race.track, race.live, race.player, race.clock));
   view.settle(race); shot = 0; document.body.classList.remove('moment'); applied = -1; quality();
   // one picture behind the loading text uploads what the first frame would otherwise stall on
-  view.frame(race, 0); view.drawMirror(); fx.render(0); if (!test) await ui.read(); last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
+  view.frame(race, 0); view.drawMirror(); fx.render(0); if (!test && !net) await ui.read(); /* online the others are already waiting */ last = performance.now(); mode = 'race'; document.body.dataset.mode = 'race'; sound.play(true);
 };
 const ui = new Screens(garage, sound, (e, online) => void startRace(e, online), to => void showGarage(to));
 progressFrom(() => ({ races: ui.save.races, chapter: EVENTS.reduce((m, e) => (ui.save.stars[e.id] ? Math.max(m, e.chapter) : m), 0) }));
@@ -87,7 +87,7 @@ const quality = (dt = 0): void => {
 // The finish shot: seconds into it, and a tap that began inside it ends it (a thumb still resting on a button from the race does not)
 let shot = 0, armed = false, skip = false, drama = new Drama(); const SHOT = 2.5;
 // Slow motion for the big moments: never online (the others do not wait), never with reduced motion
-const big = (R: Race, wall: number): number => { if (net || view!.calm || shot) return 1; const k = drama.step(R, wall); if (drama.began) { view!.kick(R.skills.last === 'wreck' ? R.downed : undefined); haptic('hit', 1); } return k; };
+const big = (R: Race, wall: number): number => { if (net || view!.calm || shot) return 1; const k = drama.step(R, wall); if (drama.began) { view!.kick(drama.wreck ? R.downed : undefined); haptic('hit', 1); } return k; };
 addEventListener('pointerdown', () => { armed = !!shot; }, true); addEventListener('pointerup', () => { skip ||= armed && !!shot; }, true); addEventListener('keydown', () => { skip ||= !!shot; });
 const slowMotion = (dt: number, wall: number): number => {
   if (!shot) return dt; shot += wall; // the shot lasts by the clock on the wall, the race inside it goes slowly

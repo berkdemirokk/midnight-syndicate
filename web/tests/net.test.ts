@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AHEAD, Buffer, DELAY, ONLINE_SPEC, cleanName, onlineEvent, packEvent, photoUrl, ranked, readBoard, packState, readEvent, readState, Session, type State, type Transport } from '../src/net';
+import { AHEAD, Buffer, DELAY, ONLINE_SPEC, cleanName, onlineEvent, packEvent, photoUrl, ranked, readBoard, packState, readEvent, readState, Session, TALK, type State, type Transport } from '../src/net';
 import { Race, Rival } from '../src/race/sim';
 
 const st = (t: number, x = t * 10): State => ({ slot: 1, t, x, y: 0, z: 0, h: 0, vx: 10, vz: 0, prog: x, done: 0, steer: 0.5, drift: 0.2, brake: true, boost: false });
@@ -28,7 +28,7 @@ const table = (ids: string[]) => {
     return new Session(tr, { car: 'kagero', paint: '#8e0f1e' }, () => clock);
   };
   const all = ids.map(make); for (const [id, e] of ends) for (const o of ids) if (o !== id) e.peer(o, true, o);
-  for (const s of all) (s as unknown as { say(e: unknown): void }).say({ t: 'hello', car: 'kagero', paint: '#8e0f1e' });
+  for (const s of all) (s as unknown as { say(e: unknown): void }).say({ t: 'hello', v: TALK, car: 'kagero', paint: '#8e0f1e' });
   return { all, cut: (id: string) => ends.delete(id), pass: (dt: number) => { clock += dt; } };
 };
 test('two phones race, the host leaves, and the other takes the rivals over and finishes', () => {
@@ -67,4 +67,8 @@ test('the app and other players are not trusted', () => {
 test('which races reach the leaderboard: two laps of the same road in your own car', () => {
   const e = onlineEvent('coast', 'night'); assert.ok(ranked(e, true) && !ranked(e, false));
   assert.ok(ranked({ ...e, mode: 'time' }, false)); assert.ok(!ranked({ ...e, laps: 3 }, true) && !ranked({ ...e, mode: 'time', car: 'kagero' }, true) && !ranked({ ...e, mode: 'duel' }, true));
+});
+test('a phone with an older game is not kept in the room', () => {
+  const t = table(['a', 'b']), old = t.all[1] as unknown as { say(e: unknown): void }; assert.equal(t.all[0].peers.size, 1);
+  old.say({ t: 'hello', car: 'kagero', paint: '#8e0f1e' }); assert.equal(t.all[0].peers.size, 0);
 });

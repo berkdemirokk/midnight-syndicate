@@ -7,10 +7,12 @@ export class Drama {
   private left = 0; private rest = 0; private seen = 0; private block = false; private photo = false; private flown = -1;
   /** true on the frame a moment begins */
   began = false;
+  /** and whether it is a car the player has just taken down */
+  wreck = false;
   /** How fast the race should run this frame, 1 = as usual. wall: real seconds. */
   step(R: Race, wall: number): number {
-    const me = R.player; let why = false; this.began = false; this.rest -= wall;
-    if (R.skills.count !== this.seen) { this.seen = R.skills.count; why = R.skills.last === 'wreck' || (R.skills.last === 'near' && me.speed > 45); }
+    const me = R.player; let why = false; this.began = this.wreck = false; this.rest -= wall;
+    if (R.skills.count !== this.seen) { this.seen = R.skills.count; this.wreck = R.skills.last === 'wreck'; why = this.wreck || (R.skills.last === 'near' && me.speed > 45); }
     if (me.air > 0.3 && me.hang > 1.25 && this.flown !== me.landings) { this.flown = me.landings; why = true; } // a long jump
     const L = R.track.length, p = R.police;
     if (p && !this.block && p.blocks === 2 && p.block.length) { const to = (p.blockAt - me.s + L) % L; if (to < 14 && me.speed > 20) why = this.block = true; }

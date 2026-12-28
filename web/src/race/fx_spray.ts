@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { hr } from './world/hour';
 import { seeded } from './world/kit';
 
-const N = 20; // 6 cars x 2 wheels and 8 for landings
+const N = 24; // 6 cars x 2 wheels and 12 for landings
 export class Spray {
   readonly mesh: THREE.Mesh; private readonly g = new THREE.InstancedBufferGeometry(); private k = 0;
   private readonly at: THREE.InstancedBufferAttribute; private readonly how: THREE.InstancedBufferAttribute; private readonly time = { value: 0 };

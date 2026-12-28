@@ -234,7 +234,7 @@ dialog,#s-races,#g-car,#g-bottom,#s-menu{transition:transform .5s var(--spring),
   #q-rows{gap:4px}#d-quick>.main{margin-top:6px}
   #o-seats .avatar{width:26px;height:26px;font-size:13px}#o-seats li:not(.empty) .avatar{position:absolute;left:6px;top:6px}#o-seats li.empty .avatar{width:40px;height:40px}#d-online #o-status.count{font-size:26px}#o-rows .seg>button{min-height:44px}#k-state{font-size:14px}#k-me{min-height:52px;padding-top:3px;padding-bottom:3px}#k-me>b{font-size:22px}#k-podium b{font-size:22px}#k-podium .avatar{width:30px;height:30px}
 }
-@media(max-width:700px) and (orientation:landscape){#garage:not([data-screen=menu]) #w-level{display:none}#g-menu{padding:8px 10px}#m-feature{width:266px}#m-dock>button{width:76px}#m-dock b{font-size:14px}#garage header{gap:8px}#g-logo{font-size:20px}#garage:is([data-screen=home],[data-screen=tune],[data-screen=style]) #g-logo{display:none}}
+@media(max-width:700px) and (orientation:landscape){#f-actions .main{font-size:15px;padding-inline:4px;flex-grow:2.2}#garage:not([data-screen=menu]) #w-level{display:none}#g-menu{padding:8px 10px}#m-feature{width:266px}#m-dock>button{width:76px}#m-dock b{font-size:14px}#garage header{gap:8px}#g-logo{font-size:20px}#garage:is([data-screen=home],[data-screen=tune],[data-screen=style]) #g-logo{display:none}}
 
 /* Too narrow for four parts in a row */
 @media(max-width:760px){#parts{grid-template-columns:repeat(2,minmax(0,1fr))}#parts .card{height:50px}#parts .card span{top:5px}#parts .card small{bottom:4px}}
@@ -267,6 +267,8 @@ dialog:not(.full){max-height:calc(100% - 2 * max(10px, var(--st), var(--sb)))}
 @media(max-height:560px) and (orientation:landscape){
   #s-result>div>#f-table{flex-shrink:0;margin-top:2px}#f-table li{min-height:24px}
   #f-title{font-size:32px}#f-stars span{display:inline;margin-left:.6em;vertical-align:.15em}
+  /* six rows leave no line for the prize alone: it stands beside the headline */
+  #s-result>div:has(#f-table:not(:empty))>#f-money{position:absolute;right:16px;top:12px;font-size:28px}
   #s-result>div{padding:8px 16px}#s-result>div>#f-news{min-height:46px}#f-news:not(:empty){margin-top:2px;padding-top:4px}
 }
 /* Pause: a short sheet over a quiet picture */

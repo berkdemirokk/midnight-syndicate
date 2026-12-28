@@ -6,7 +6,7 @@ import type { Look } from '../career';
 import { FLEET, type CarId } from '../car/fleet';
 import { $, q } from '../ctx';
 import type { Garage } from '../garage';
-import { BroadcastTransport, NativeTransport, SKIES, Session, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Transport } from '../net';
+import { BroadcastTransport, NativeTransport, SKIES, Session, TALK, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Transport } from '../net';
 import { show } from './motion';
 import { placePicker } from './places';
 import { keep, settings } from './settings';
@@ -21,7 +21,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''
 const sampleRoom = (): Transport => {
   let msg: (from: string, d: Uint8Array) => void = () => undefined;
   return { me: '0', send: () => undefined, close: () => undefined, onMessage: f => { msg = f; }, onPeer: f => { setTimeout(() => {
-    for (const [id, car, paint, ready, place, sky] of [['a', 'kante', '#c8780c', true, 'beyoglu', 'rain'], ['b', 'lumessa', '#1f3560', false, 'coast', 'rain']] as const) { f(id, true, `Örnek Sürücü ${id.toUpperCase()}`); msg(id, packEvent({ t: 'hello', car, paint, ready, place, sky })); }
+    for (const [id, car, paint, ready, place, sky] of [['a', 'kante', '#c8780c', true, 'beyoglu', 'rain'], ['b', 'lumessa', '#1f3560', false, 'coast', 'rain']] as const) { f(id, true, `Örnek Sürücü ${id.toUpperCase()}`); msg(id, packEvent({ t: 'hello', v: TALK, car, paint, ready, place, sky })); }
   }, 300); } };
 };
 

@@ -1,6 +1,6 @@
 /** Things that move: the crowd (see people.ts), gulls, damp air under the lamps, steam. All instanced; only what stands near the camera is sent. */
 import * as THREE from 'three';
-import { tier } from '../../ctx';
+import { q, tier } from '../../ctx';
 import { H, seeded, type Layout, type Rnd } from './kit';
 import { People, crowd, type Clip, type Crowd, CLIPS } from './people';
 import { HAZE, NIGHT_HAZE, inMirror, noise, time } from './shader';
@@ -15,6 +15,7 @@ const CAP = tier === 'phone' ? { fine: 8, plain: 28, mirror: 6, fineTo: 16, air:
 /** One person. v > 0 walks the pavement for good, dir along or against the lap; otherwise stays and plays its clip. */
 interface Actor { s: number; d: number; rot: number; clip: Clip; fig: number; size: number; seed: number; v: number; dir: number; y: number; tint: readonly number[]; /** watches the race: turns to the cars and cheers, or films them */ fan?: boolean; }
 const TINT = [[1, 1, 1], [0.5, 0.5, 0.58], [1.3, 1.12, 0.85], [0.75, 0.42, 0.38], [0.48, 0.66, 0.52], [0.34, 0.34, 0.38], [1.15, 1.15, 1.2], [0.8, 0.7, 0.55]] as const;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
 const fract = (x: number): number => x - Math.floor(x);
 /** Walking lanes, metres out from the kerb: between the lamps and trees and the café chairs. One direction each. */
 const LANE = [2.4, 3.05], SPEED = [[1.18, 0.98], [1.3, 1.08]];
@@ -114,7 +115,7 @@ export class Life {
       const k = o.far < CAP.fineTo && n[0] < CAP.fine ? 0 : 1; if (k && n[1] >= CAP.plain) break;
       const { a } = o, [iP, iA, iL, iW, iT] = pools[k].a, j = n[k]++, y = 0.17 + a.y, l = this.l, size = a.size;
       const phase = a.v ? (t * a.v) / (meta!.stride[a.fig] * size) + a.seed : t / meta!.clips[a.clip][2] + a.seed;
-      iP.setXYZW(j, o.x, y, o.z, a.fan ? Math.atan2(c.x + f.x * 7 - o.x, c.z + f.z * 7 - o.z) : o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip) + (a.fan && a.clip === 'idle' ? 16 : 0), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
+      iP.setXYZW(j, o.x, y, o.z, a.fan ? Math.atan2(c.x + f.x * 7 - o.x, c.z + f.z * 7 - o.z) : o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip) + (a.fan && !calm && a.clip === 'idle' ? 16 : 0), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
       const sun = hr.sun ? sunAt(o.x, 1.3, o.z) : 0;
       if (a.clip !== 'sit' && a.clip !== 'sittalk') shade.setXYZW(floors++, o.x, y, o.z, sun);
       if (hr.sun) { const e = hr.col[0] * sun * 0.5, [sx, sy, sz] = hr.dir; iL.setXYZ(j, hr.sky[0] * 1.15 + hr.ground[0] * 0.6, hr.sky[1] * 1.15 + hr.ground[1] * 0.6, hr.sky[2] * 1.15 + hr.ground[2] * 0.6); iW.setXYZ(j, sx * e + 1e-3, sy * e, sz * e); continue; }
