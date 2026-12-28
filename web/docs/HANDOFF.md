@@ -5,7 +5,13 @@
 - Lamp pools on the ground are stronger (rain 1.3 to 2.0, dry 2.2 to 3.4) to make up for the light that went.
 - Tail lamps on wet road: two bent streaks with soft edges instead of a hard-edged red sheet (`glow.ts`, `fx.ts`).
 - Rear glass: the pale lamp blob is a third as bright (`paint.ts`).
-- Checked on a desktop graphics card (RTX 5060 Ti), not an iPhone: tsc clean, 118/118 tests, first60 open and road parts PASS at 852x393 TR, budget PASS for Yildirim and Beyoglu rain at 6 s and 26 s, pictures of all roads but Bagdat and Galata after the change. Judge the brightness of the dry night road on a phone.
+- Second round, same day:
+  - Passage entrances (Beyoglu, Galata) are real vaulted arcades with lit shops, ribs and lanterns running back through the house, not flat yellow arches (`houses.ts`, `passage`; the ground-floor wall leaves the opening free).
+  - Rivals keep their number plate at a distance: `view.ts` gives the far body the race body's plate, no re-bake needed.
+  - Passers-by have faces again: the shader took eyes and brows for hair, and the small mips washed them out (`people.ts`; the skin layers are listed by number, so check them after a new people bake).
+  - Rear glass lamp blob dimmed further; the seven day marks fit their tile in the menu.
+  - Checked: tsc, 118/118 tests, first60 end part PASS, budget PASS for Galata rain (16, 30 s) and Beyoglu rain (5, 12 s). Bagdat and Galata pictures looked at too.
+- Checked on a desktop graphics card (RTX 5060 Ti), not an iPhone: tsc clean, 118/118 tests, first60 open and road parts PASS at 852x393 TR, budget PASS for Yildirim and Beyoglu rain at 6 s and 26 s. Judge the brightness of the dry night road on a phone.
 
 # Branch se/weekly (2026-12-28 morning): the Weekly Trial
 

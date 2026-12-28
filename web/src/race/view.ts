@@ -77,6 +77,7 @@ export class RaceView {
   async enter(race: Race, who: Entrant[]): Promise<void> {
     await this.world.ready; // the city is whole before the first picture, not a hitch three frames in
     this.ids = who.map(e => e.id); const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
+    for (const [near, far] of models) { const p = near.body.get('plate'); if (p) far.body.set('plate', p); } // the far bodies are baked without a plate: a rival a few lengths ahead showed an empty black recess
     streetRain.value = this.rain ? 1 : 0; scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
     this.leave();

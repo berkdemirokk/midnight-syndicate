@@ -56,7 +56,8 @@ export class Fronts {
     // Local x to the right seen from the street, z out of the wall
     const q = (c: readonly [number, number, number, number, number][], floor: number): void => { const n = this.p.length / 3; const m = floor > 0 && flip ? -1 : 1; for (const [x, yy, z, u, v] of c) { this.p.push(o.x + x * cx + z * sx, yy, o.z - x * sx + z * cx); this.t.push(U(u, floor > 0), V(v)); this.f.push(h.s - h.side * x, yy, h.seed, floor); this.a.push(cx * m, -sx * m); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     const wall = (u0: number, u1: number, v0: number, v1: number, y0: number, y1: number, z0: number, z1: number, floor: number, x0 = (u0 - 0.5) * h.w, x1 = (u1 - 0.5) * h.w): void => q([[x0, y0, z0, u0, v0], [x1, y0, z1, u1, v0], [x1, y1, z1, u1, v1], [x0, y1, z0, u0, v1]], floor);
-    wall(0, 1, 0, V0, y, y + fl, -0.35, -0.35, 0); let at = y + fl;
+    const gap = PASS / h.w; for (const [a0, a1] of h.arcade ? [[0, 0.5 - gap], [0.5 + gap, 1]] : [[0, 1]]) wall(a0, a1, 0, V0, y, y + fl, -0.35, -0.35, 0); // a passage leaves the ground floor open
+    let at = y + fl;
     for (let f = 0; f < h.floors; f++) {
       const last = f === h.floors - 1, v0 = last ? K.cut : V0, v1 = last ? 1 : K.cut, ht = (v1 - v0) * 14 * h.tall; wall(0, 1, v0, v1, at, at + ht, 0, 0, f + 1);
       for (const [a0, a1] of K.bays) { const b0 = K.bv[last ? 2 : 0], b1 = K.bv[last ? 3 : 1], y0 = at + (b0 - v0) * 14 * h.tall, y1 = at + (b1 - v0) * 14 * h.tall, e = (a1 - a0) * 0.2, z = 0.75; wall(a0 + e, a1 - e, b0, b1, y0, y1, z, z, f + 1); wall(a0, a0 + e, b0, b1, y0, y1, 0, z, f + 1); wall(a1 - e, a1, b0, b1, y0, y1, z, 0, f + 1); }
@@ -176,13 +177,26 @@ export const shell = (b: Bag, h: House, f: Fronts): void => {
   if (r() < 0.25) b.box(1.1, 0.7, 0.05, 0, KERB + 1.6, -0.28, { c: [1, 1, 1], cell: MENU }, 'f');
 };
 
-/** Entrance of a passage: a dark stone arch with a lit arcade running back behind it, each frame brighter and smaller than the one in front. */
+/** Half width of a passage's opening. */
+const PASS = 2.45;
+/** A passage: a stone arch open to a vaulted arcade that really runs back through the house, lit shops on both sides, a rib and a lantern at every bay. */
 const passage = (b: Bag, h: House, g: number): void => {
-  const stone: Look = { c: STONE, cell: CONCRETE };
-  for (const [x, hh, z, glow] of [[2.3, g - 0.55, -0.3, 0.1], [1.75, g - 1.05, -0.28, 0.22], [1.2, g - 1.6, -0.26, 0.4], [0.65, g - 2.2, -0.24, 0.75]] as const) { const look: Look = { c: hex(0xffc47a), glow }, spring = hh - x * 0.55; b.quad([-x, KERB, z], [x, KERB, z], [x, spring, z], [-x, spring, z], look);
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, c = ((i + 1) / 6) * Math.PI; b.tri([0, spring, z], [Math.cos(a) * x, spring + Math.sin(a) * x * 0.55, z], [Math.cos(c) * x, spring + Math.sin(c) * x * 0.55, z], look); } }
-  for (const x of [-2.75, 2.75]) b.box(0.6, g - KERB, 0.5, x, (g + KERB) / 2, -0.15, stone, 'lrf');
-  b.box(6.1, 0.55, 0.35, 0, g - 0.25, -0.1, stone, 'tbf'); for (const x of [-1.2, 0, 1.2]) b.box(0.22, 0.32, 0.22, x, g - 1.25, 0.15, { c: hex(0xffd690), glow: 2 }, 'lrfb');
+  const stone: Look = { c: STONE }, X = PASS, spring = g - 1.9, N = 8, top = g - 0.5, Z = [-0.3, -2.6, -4.9, -7.2, -9.5];
+  const arc = (i: number, x = X, rise = 1.3): [number, number] => { const a = (i / N) * Math.PI; return [-Math.cos(a) * x, spring + Math.sin(a) * rise]; };
+  for (let i = 0; i < N; i++) { const [x0, y0] = arc(i), [x1, y1] = arc(i + 1); b.quad([x0, y0, Z[0]], [x1, y1, Z[0]], [x1, top, Z[0]], [x0, top, Z[0]], stone); }
+  b.quad([-X, KERB, Z[0]], [X, KERB, Z[0]], [X, KERB + 0.12, Z[0]], [-X, KERB + 0.12, Z[0]], stone); // a step up from the pavement
+  for (let j = 0; j < 4; j++) { const z0 = Z[j], z1 = Z[j + 1], m = (z0 + z1) / 2, k = 0.2 + j * 0.07, wall: Look = { c: hex(0xb98a58), glow: k }, a = 0.85, y0 = KERB + 0.5, y1 = KERB + 2.35;
+    b.quad([-X, KERB + 0.12, z0], [X, KERB + 0.12, z0], [X, KERB + 0.12, z1], [-X, KERB + 0.12, z1], { c: hex(0xa08a70), glow: k * 0.9 });
+    for (const e of [-1, 1]) { const side = (y: number, t: number, w: number, o: number, l: Look): void => { const x = e * (X - o), n = m - e * w, f = m + e * w; b.quad([x, y, n], [x, y, f], [x, t, f], [x, t, n], l); }; // left wall faces right, right wall faces left
+      side(KERB, spring, (z0 - z1) / 2, 0, wall); side(y0 - 0.08, y1 + 0.4, a + 0.08, 0.02, { c: hex(0x2c1a10), glow: 0.5 }); side(y0, y1, a, 0.04, { c: [1, 1, 1], cell: ROOM[(h.i + j + (e > 0 ? 1 : 0)) % 3], glow: 0.75 }); }
+    for (let i = 0; i < N; i++) { const [p, q] = arc(i), [u, v] = arc(i + 1); b.quad([p, q, z0], [u, v, z0], [u, v, z1], [p, q, z1], { c: hex(0xd8b483), glow: k * (0.8 + 0.5 * Math.sin(((i + 0.5) / N) * Math.PI)) }); }
+    if (j) { const rib: Look = { c: STONE, glow: k * 0.8 }; for (const e of [-1, 1]) b.box(0.2, spring - KERB, 0.24, e * (X - 0.1), (spring + KERB) / 2, z0, rib, 'lrf'); for (let i = 0; i < N; i++) { const [p, q] = arc(i), [u, v] = arc(i + 1), [r, s] = arc(i, X - 0.2, 1.1), [t, w] = arc(i + 1, X - 0.2, 1.1); b.quad([r, s, z0 + 0.1], [t, w, z0 + 0.1], [u, v, z0 + 0.1], [p, q, z0 + 0.1], rib); } }
+    b.box(0.03, 0.7, 0.03, 0, spring + 0.9, m, { c: IRON }, 'lrf'); b.box(0.26, 0.36, 0.26, 0, spring + 0.4, m, { c: hex(0xffd690), glow: 1.7 }, 'lrfb'); }
+  // The far end: a glazed wall with the next street's light behind it
+  b.quad([-X, KERB, Z[4]], [X, KERB, Z[4]], [X, g, Z[4]], [-X, g, Z[4]], { c: hex(0x6a4a2e), glow: 0.5 });
+  for (const x of [-1.45, 0, 1.45]) b.quad([x - 0.6, KERB + 0.1, Z[4] + 0.03], [x + 0.6, KERB + 0.1, Z[4] + 0.03], [x + 0.6, spring + 0.4, Z[4] + 0.03], [x - 0.6, spring + 0.4, Z[4] + 0.03], { c: [1, 0.8, 0.55], cell: PANE[0], glow: 0.7 });
+  for (const x of [-2.75, 2.75]) { b.box(0.6, g - KERB, 0.5, x, (g + KERB) / 2, -0.15, stone, 'lrf'); b.box(0.72, 0.55, 0.62, x, KERB + 0.27, -0.12, stone, 'lrtf'); b.box(0.72, 0.16, 0.62, x, spring, -0.12, stone, 'lrtbf'); }
+  b.box(6.1, 0.55, 0.35, 0, g - 0.25, -0.1, stone, 'tbf');
   const k = PASAJ[h.i % 2]; b.quad([-2, g + 0.08, 0.18], [2, g + 0.08, 0.18], [2, g + 1.08, 0.18], [-2, g + 1.08, 0.18], { c: [1, 0.92, 0.8], cell: k, glow: 1.1 });
 };
 

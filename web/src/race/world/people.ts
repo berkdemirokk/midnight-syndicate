@@ -47,8 +47,10 @@ const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribut
     gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`;
 const fragmentShader = `precision highp sampler2DArray; uniform sampler2DArray layers; varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed; ${HAZE}
   void main(){ if(vLayer<0){ gl_FragColor=vec4(haze(vC*vL,wP),1.); return; }
-    vec3 c=vC*texture(layers,vec3(vU,vLayer)).rgb,N=normalize(vN),V=normalize(cameraPosition-wP); float lamp=length(vK); vec3 L=vK/max(lamp,1e-4),warm=vec3(1.,.6,.29)*lamp;
-    float lum=dot(c,vec3(.3,.6,.1)); bool skin=vB.y>.5&&c.r>c.b*1.3&&c.r>c.g*1.06&&lum>.02,hair=vB.x>.5&&!skin;
+    bool face=vB.x>.5&&(vLayer==4||vLayer==8||vLayer==9||vLayer==12||vLayer==13||vLayer==15||vLayer>=18); // the bake's skin layers, with eyes, brows and mouth painted on
+    vec3 tx=texture(layers,vec3(vU,vLayer)).rgb; if(face){ vec3 base=textureLod(layers,vec3(vU,vLayer),6.).rgb; tx=max(base+(texture(layers,vec3(vU,vLayer),-.8).rgb-base)*1.7,vec3(.01)); } // from the road the features shrink to a few pixels: held against the smaller mips
+    vec3 c=vC*tx,N=normalize(vN),V=normalize(cameraPosition-wP); float lamp=length(vK); vec3 L=vK/max(lamp,1e-4),warm=vec3(1.,.6,.29)*lamp;
+    float lum=dot(c,vec3(.3,.6,.1)); bool skin=face||(vB.y>.5&&c.r>c.b*1.3&&c.r>c.g*1.06&&lum>.02),hair=vB.x>.5&&!skin;
     // noise stuck to the body in its rest pose, so nothing swims as they walk
     vec2 q=vec2(vR.x+vR.z*.7,vR.y)+vSeed*7.; float crease=smoothstep(.25,1.,vB.z); vec3 lit; if(!skin) c=min(c,vec3(.46,.44,.41)); // white shoes and shirts are cloth, not lamps
     if(skin){ c*=mix(vec3(.95,.88,.83),vec3(.78,.66,.57),smoothstep(.45,.95,fract(vSeed*7.7))); c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.94); c*=.88+.24*texture2D(nz,q*2.3).g;
