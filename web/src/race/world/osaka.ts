@@ -2,7 +2,7 @@
  *  blowfish lantern, an octopus, a bowl of noodles); a canal with a wall of lit billboards on its far bank, footbridges and yellow tour boats; an old
  *  steel lookout tower on legs. Every word is an ordinary word for a dish or a trade, every picture our own. */
 import * as THREE from 'three';
-import { CART, CONCRETE, MENU, PANE, SHUTTER } from './atlas';
+import { CART, CONCRETE, LEAF, MENU, PANE, SHUTTER } from './atlas';
 import type { City, Shore } from './cities';
 import type { Glow } from './dress';
 import type { House } from './houses';
@@ -174,7 +174,11 @@ const lot: City['lot'] = (b, l, _n, glow) => {
   deck(31.5, 4.4, 2.4, [1, 0.62, 0.3]); b.lathe([[1.6, 34.9], [1.2, 37], [1.7, 37.4], [1.3, 38.6], [0, 39.4]], 8, { c: [1, 0.3, 0.2], glow: on ? 1.3 : 0.5 }, 0, 0, Z); b.tube([[0, 39, Z], [0, 46, Z]], [0.18, 0.06], 5, iron);
   if (on) { glow.push({ p: b.point(0, 46, Z), c: [3, 0.3, 0.2], size: 2.4, fx: [2, 0] }, { p: b.point(0, 19, Z + 6.5), c: [0.16, 0.12, 0.07], size: 9 }, { p: b.point(0, 33, Z + 4.8), c: [0.14, 0.09, 0.05], size: 7 }); for (const [sx, sz] of C) glow.push({ p: b.point(sx * 10, 1.4, Z + sz * 10 + 1.4), c: [1.6, 1.2, 0.7], size: 3 }); }
   for (const x of [-half + 3, -half * 0.45, half * 0.45, half - 3]) { b.lathe([[0.16, 0], [0.08, 0.5], [0.06, 3.6]], 6, DARK, x, KERB, l.set - 3); lantern(b, x, KERB + 4.3, l.set - 3, RED, 1.3); if (on) glow.push({ p: b.point(x, KERB + 3.9, l.set - 3), c: [1.8, 0.6, 0.3], size: 2.2 }); }
-  for (const x of [-half + 4.5, half - 4.5]) { const u = b.part(x, KERB, 6, x > 0 ? -0.5 : 0.5); b.box(3, 0.9, 1.4, 0, 0.55, 0, { c: hex(0x8a2028) }, 'lrtf'); b.box(3, 1.2, 0.08, 0, 1.75, -0.65, { c: [1, 0.66, 0.34], glow: on ? 0.8 : 0.3 }, 'f'); for (const e of [-1.45, 1.45]) b.box(0.08, 2.6, 0.08, e, 1.3, 0.6, DARK, 'lrf'); b.box(3.4, 0.14, 1.9, 0, 2.65, 0, { c: hex(0xb8281c) }, 'lrtfb'); front(b)(-1.4, 1.4, 2.72, 3.42, 0.95, { c: [1, 1, 1], cell: CART, glow: on ? 1.1 : 0.5 }); u(); }
+  // Strings of paper lanterns from the posts up to the tower's legs, and clipped beds between them
+  for (const [x, sx] of [[-half + 3, -1], [-half * 0.45, -1], [half * 0.45, 1], [half - 3, 1]]) { const A: RGB = [x, KERB + 4.5, l.set - 3], C = P(sx, 1, 9.5), n = 9, at = (t: number): RGB => [A[0] + (C[0] - A[0]) * t, A[1] + (C[1] - A[1]) * t - 1.6 * Math.sin(Math.PI * t), A[2] + (C[2] - A[2]) * t];
+    b.tube(Array.from({ length: 7 }, (_, i) => at(i / 6)), 0.02, 3, DARK); for (let i = 1; i < n; i++) { const p = at(i / n), warm = i % 3 ? [1, 0.36, 0.2] as RGB : [1, 0.82, 0.55] as RGB; b.lathe([[0.07, -0.42], [0.17, -0.32], [0.17, -0.1], [0.07, 0]], 5, { c: warm, glow: on ? 1.7 : 0.4 }, ...p); if (on) glow.push({ p: b.point(p[0], p[1] - 0.2, p[2]), c: mul(warm, 1.1), size: 1.1 }); } }
+  for (const [x, z, w] of [[-half * 0.72, 17, 7], [half * 0.72, 17, 7], [-half * 0.3, 21, 5], [half * 0.3, 21, 5]]) { b.box(w, 0.5, 2, x, KERB + 0.25, z, { c: hex(0x6a645a), cell: CONCRETE }, 'lrtf'); b.box(w - 0.4, 0.55, 1.5, x, KERB + 0.75, z, { c: hex(0x2c4a2a), cell: LEAF[0], glow: on ? 0.12 : undefined }, 'lrtf'); for (const e of [-1, 1]) b.box(w * 0.4, 0.08, 0.5, x + e * w * 0.24, KERB + 0.5, z + 1.3, { c: hex(0x9a6a3c), glow: on ? 0.15 : undefined }, 'lrtf'); }
+  for (const [x, z, turn] of [[-half + 4.5, 6, 0.5], [half - 4.5, 6, -0.5], [-half + 5, 12.5, 0.9], [half - 5, 12.5, -0.9], [-half + 8, -1, 0.3], [half - 8, -1, -0.3]]) { const u = b.part(x, KERB, z, turn); b.box(3, 0.9, 1.4, 0, 0.55, 0, { c: hex(0x8a2028) }, 'lrtf'); b.box(3, 1.2, 0.08, 0, 1.75, -0.65, { c: [1, 0.66, 0.34], glow: on ? 0.8 : 0.3 }, 'f'); for (const e of [-1.45, 1.45]) b.box(0.08, 2.6, 0.08, e, 1.3, 0.6, DARK, 'lrf'); b.box(3.4, 0.14, 1.9, 0, 2.65, 0, { c: hex(0xb8281c) }, 'lrtfb'); front(b)(-1.4, 1.4, 2.72, 3.42, 0.95, { c: [1, 1, 1], cell: CART, glow: on ? 1.1 : 0.5 }); u(); }
 };
 
 /** The canal: near quay face, a far bank 38 m off packed with tall buildings under lit pictures, two footbridges, tour boats, a skyline behind. */

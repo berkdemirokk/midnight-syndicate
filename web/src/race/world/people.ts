@@ -9,8 +9,10 @@ import { hr } from './hour';
 export const CLIPS = ['walk', 'idle', 'talk', 'sit', 'sittalk', 'phone', 'lean', 'umbrella', 'play'] as const;
 export type Clip = (typeof CLIPS)[number];
 interface Meta { bones: number; frames: number; clips: Record<Clip, [number, number, number]>; stride: number[]; figures: string[]; lods: { verts: number; tris: number }[]; layers: number; bytes: number[]; }
-/** Instanced attributes: iP place and heading, iA figure, clip, cycle position and size, iL light, iW where it comes from, iT clothing tint. */
+/** Instanced attributes: iP place and heading, iA figure, clip (16 more: cheering), cycle position and size, iL light, iW where it comes from, iT clothing tint. */
 export interface Crowd { m: THREE.Mesh; g: THREE.InstancedBufferGeometry; a: THREE.InstancedBufferAttribute[]; }
+/** Each figure's shoulder joint in its rest pose, metres out and up, read off the bake: the cheering arms turn about it. */
+const SHOULDER = [[0.185, 1.37], [0.188, 1.39], [0.176, 1.37], [0.175, 1.342], [0.168, 1.301], [0.17, 1.24], [0.158, 1.277], [0.166, 1.324]].map(p => new THREE.Vector2(...p));
 const ATTR: [string, number][] = [['iP', 4], ['iA', 4], ['iL', 3], ['iW', 3], ['iT', 3]];
 export const crowd = (material: THREE.Material, n: number, share?: Crowd): Crowd => {
   const g = new THREE.InstancedBufferGeometry(), a = share?.a ?? ATTR.map(([, z]) => new THREE.InstancedBufferAttribute(new Float32Array(n * z), z).setUsage(THREE.DynamicDrawUsage));
@@ -18,10 +20,10 @@ export const crowd = (material: THREE.Material, n: number, share?: Crowd): Crowd
   const m = new THREE.Mesh(g, material); m.frustumCulled = false; return { m, g, a };
 };
 
-const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribute vec3 iL,iW,iT; uniform sampler2D tv,tb; uniform usampler2D ti; uniform ivec2 size; uniform float wet; uniform vec3 clips[9]; // (three.js cannot fill an array of ivec3 from vectors)
+const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribute vec3 iL,iW,iT; uniform sampler2D tv,tb; uniform usampler2D ti; uniform ivec2 size; uniform float wet,nt; uniform vec2 shoulder[8]; uniform vec3 clips[9]; // (three.js cannot fill an array of ivec3 from vectors)
   varying vec3 vC,vL,vK,vN,wP,vR; varying vec2 vU; varying vec3 vB; varying float vY; flat varying int vLayer; flat varying float vSeed;
   vec4 at(sampler2D t,int i){ return texelFetch(t,ivec2(i&2047,i>>11),0); }
-  void main(){ int fig=int(iA.x),clip=int(iA.y),corner=fig*size.x+gl_VertexID,v=(fig*size.y+int(texelFetch(ti,ivec2(corner&2047,corner>>11),0).r))*4;
+  void main(){ int fig=int(iA.x),clip=int(iA.y); float cheer=clip>15?1.:0.; if(clip>15) clip-=16; int corner=fig*size.x+gl_VertexID,v=(fig*size.y+int(texelFetch(ti,ivec2(corner&2047,corner>>11),0).r))*4;
     vec4 A=at(tv,v),B=at(tv,v+1),C=at(tv,v+2),D=at(tv,v+3); int flag=int(D.w+.5);
     if(wet>.5&&clip==0&&fract(iA.w*91.7)<.65) clip=7;
     // phone, umbrella and lute belong to every figure and fold away when not in use
@@ -30,7 +32,14 @@ const vertexShader = `precision highp usampler2D; attribute vec4 iP,iA; attribut
     for(int j=0;j<2;j++){ int bone=int((j==0?A.w:B.w)+.5); float w=j==0?C.z:1.-C.z; if(w<=0.) continue;
       for(int q=0;q<2;q++){ int t=(row+c.x+(f0+q)%c.y)*size_bones+bone*3; float ww=w*(q==0?1.-k:k); vec4 r0=at(tb,t),r1=at(tb,t+1),r2=at(tb,t+2);
         M+=mat4x3(vec3(r0.x,r1.x,r2.x)*ww,vec3(r0.y,r1.y,r2.y)*ww,vec3(r0.z,r1.z,r2.z)*ww,vec3(r0.w,r1.w,r2.w)*ww); } }
-    vec3 p=M*vec4(A.xyz,1.),n=normalize(mat3(M)*B.xyz); vY=p.y; p*=iA.w; float s=sin(iP.w),co=cos(iP.w);
+    vec3 p=M*vec4(A.xyz,1.),n=normalize(mat3(M)*B.xyz); 
+    if(cheer>.5){ // both arms thrown up and pumped, a hop on the beat: bones 5-7 and 11-13 are the arms, turned about the shoulder
+      int j0=int(A.w+.5),j1=int(B.w+.5); float arm=0.,sd=0.; if((j0>=5&&j0<=7)||(j0>=11&&j0<=13)){ arm+=C.z; sd=j0<8?-1.:1.; } if((j1>=5&&j1<=7)||(j1>=11&&j1<=13)){ arm+=1.-C.z; sd=j1<8?-1.:1.; }
+      float beat=nt*(5.2+1.6*fract(iA.w*61.))+iA.w*400.,hop=max(0.,sin(beat));
+      if(arm>0.){ int t=(row+c.x+f0%c.y)*size_bones+(sd<0.?15:33); vec4 S=vec4(shoulder[fig].x*sd,shoulder[fig].y,.024,1.); vec3 q0=vec3(dot(at(tb,t),S),dot(at(tb,t+1),S),dot(at(tb,t+2),S));
+        float a=sd*arm*(2.35+.3*sin(beat*2.+sd)),ca=cos(a),sa=sin(a); mat2 R=mat2(ca,sa,-sa,ca); p.xy=q0.xy+R*(p.xy-q0.xy); n.xy=R*n.xy; }
+      p.y+=hop*.07; }
+    vY=p.y; p*=iA.w; float s=sin(iP.w),co=cos(iP.w);
     vec3 w=vec3(iP.x+p.x*co+p.z*s,iP.y+p.y,iP.z-p.x*s+p.z*co),N=vec3(n.x*co+n.z*s,n.y,-n.x*s+n.z*co); wP=w; vU=C.xy; vLayer=int(C.w+.5);
     // one person keeps one size, so it seeds what sets them apart
     vSeed=fract(iA.w*137.31+iA.x*.37); vR=A.xyz;
@@ -71,7 +80,7 @@ export class People {
   readonly material: THREE.ShaderMaterial[] = []; meta?: Meta;
   constructor(noise: THREE.Texture) {
     for (let i = 0; i < 2; i++) this.material.push(new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: vertexShader.replace('void main', 'uniform int size_bones; void main'), fragmentShader: fragmentShader.replace('RAIN', hr.rain ? '1.' : '0.'),
-      uniforms: { nz: { value: noise }, wet: { value: hr.rain ? 1 : 0 }, uT: time, tv: { value: null }, tb: { value: null }, ti: { value: null }, layers: { value: null }, size: { value: new THREE.Vector2() }, size_bones: { value: 0 }, clips: { value: CLIPS.map(() => new THREE.Vector3()) } } }));
+      uniforms: { nz: { value: noise }, wet: { value: hr.rain ? 1 : 0 }, nt: time, shoulder: { value: SHOULDER }, uT: time, tv: { value: null }, tb: { value: null }, ti: { value: null }, layers: { value: null }, size: { value: new THREE.Vector2() }, size_bones: { value: 0 }, clips: { value: CLIPS.map(() => new THREE.Vector3()) } } }));
   }
   async load(base: string): Promise<Meta> {
     const image = new Image(); image.src = `${base}people.webp`;

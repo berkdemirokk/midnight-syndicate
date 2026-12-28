@@ -13,7 +13,7 @@ export interface Wisp { p: THREE.Vector3; kind: 'cone' | 'steam'; }
 // phone: 8 × 3.5k + 28 × 0.5k + 6 mirrored triangles stays under 45k
 const CAP = tier === 'phone' ? { fine: 8, plain: 28, mirror: 6, fineTo: 16, air: 7, airTo: 60 } : { fine: 20, plain: 60, mirror: 12, fineTo: 26, air: 14, airTo: 95 };
 /** One person. v > 0 walks the pavement for good, dir along or against the lap; otherwise stays and plays its clip. */
-interface Actor { s: number; d: number; rot: number; clip: Clip; fig: number; size: number; seed: number; v: number; dir: number; y: number; tint: readonly number[]; }
+interface Actor { s: number; d: number; rot: number; clip: Clip; fig: number; size: number; seed: number; v: number; dir: number; y: number; tint: readonly number[]; /** watches the race: turns to the cars and cheers, or films them */ fan?: boolean; }
 const TINT = [[1, 1, 1], [0.5, 0.5, 0.58], [1.3, 1.12, 0.85], [0.75, 0.42, 0.38], [0.48, 0.66, 0.52], [0.34, 0.34, 0.38], [1.15, 1.15, 1.2], [0.8, 0.7, 0.55]] as const;
 const fract = (x: number): number => x - Math.floor(x);
 /** Walking lanes, metres out from the kerb: between the lamps and trees and the café chairs. One direction each. */
@@ -43,6 +43,8 @@ const cast = (lay: Layout, spots: Spot[], wisps: Wisp[]): { actors: Actor[]; car
     else if (mate) { taken.push(xz(p.s + 0.8, d)); if (lean) { add(p.s, d, to + 0.12, 'lean', p.seed); add(p.s + 0.72, d, to - 0.2, h < 0.3 ? 'lean' : 'talk', p.seed + 0.37); } else { add(p.s, d, sd * 0.3, 'talk', p.seed); add(p.s + 0.82, d, Math.PI - sd * 0.3, h < 0.5 ? 'idle' : 'talk', p.seed + 0.37); } }
     else add(p.s, d, to + (h - 0.5) * 0.5, lean ? 'lean' : hr.rain ? 'umbrella' : h < 0.8 ? 'phone' : 'idle', p.seed);
   }
+  // The race draws a crowd: both kerbs at the start line, thinner on the way in, in twos and threes with gaps between
+  for (const sd of lay.sea ? [1] : [1, -1]) for (let s = -34, i = 0; s < 46; i++) { const h = fract(Math.sin(i * 12.9 + sd * 4.1) * 43758.5); s += h < 0.3 ? 3.4 : 0.85 + h * 0.5; const q = (s + L) % L, d = sd * (H + 1.15 + fract(h * 9.7) * 0.5), at = xz(q, d); if (taken.some(p => gap(p, at) < 0.8)) continue; taken.push(at); add(q, d, (sd * Math.PI) / 2, h > 0.78 ? 'phone' : 'idle', h, { fan: true }); }
   // Walkers: each lane moves at one pace, so nobody runs into the back of anybody; two who share a seed walk together
   const groups = new Map<number, Spot[]>(); for (const p of spots) if (p.pose === 'walk') { const g = groups.get(p.seed); if (g) g.push(p); else groups.set(p.seed, [p]); }
   for (const sd of [1, -1]) for (const lane of [0, 1]) {
@@ -112,7 +114,7 @@ export class Life {
       const k = o.far < CAP.fineTo && n[0] < CAP.fine ? 0 : 1; if (k && n[1] >= CAP.plain) break;
       const { a } = o, [iP, iA, iL, iW, iT] = pools[k].a, j = n[k]++, y = 0.17 + a.y, l = this.l, size = a.size;
       const phase = a.v ? (t * a.v) / (meta!.stride[a.fig] * size) + a.seed : t / meta!.clips[a.clip][2] + a.seed;
-      iP.setXYZW(j, o.x, y, o.z, o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
+      iP.setXYZW(j, o.x, y, o.z, a.fan ? Math.atan2(c.x + f.x * 7 - o.x, c.z + f.z * 7 - o.z) : o.yaw); iA.setXYZW(j, a.fig, CLIPS.indexOf(a.clip) + (a.fan && a.clip === 'idle' ? 16 : 0), fract(phase), size); iT.setXYZ(j, a.tint[0], a.tint[1], a.tint[2]);
       const sun = hr.sun ? sunAt(o.x, 1.3, o.z) : 0;
       if (a.clip !== 'sit' && a.clip !== 'sittalk') shade.setXYZW(floors++, o.x, y, o.z, sun);
       if (hr.sun) { const e = hr.col[0] * sun * 0.5, [sx, sy, sz] = hr.dir; iL.setXYZ(j, hr.sky[0] * 1.15 + hr.ground[0] * 0.6, hr.sky[1] * 1.15 + hr.ground[1] * 0.6, hr.sky[2] * 1.15 + hr.ground[2] * 0.6); iW.setXYZ(j, sx * e + 1e-3, sy * e, sz * e); continue; }
