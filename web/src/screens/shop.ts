@@ -1,5 +1,6 @@
 /** The shop dialog. It only exists inside the app, and lists only what the App Store answers with, at the price it names. */
 import type { Save } from '../career';
+import { mark } from '../measure';
 import { FLEET } from '../car/fleet';
 import { $, TR, q, test } from '../ctx';
 import { PACKS, grant, iap, nothingNew, isSku, onWord, shopReady, type Sku } from '../iap';
@@ -27,7 +28,7 @@ export class Shop {
     if (shopReady()) document.addEventListener('visibilitychange', () => { if (!document.hidden && !Object.keys(this.prices).length) iap('load'); });
     if (shopReady()) iap('load'); else if (test && q.has('shop')) { this.prices = { starter_pack: 'ÖRNEK', premium_car_collection: 'ÖRNEK', legendary_collection: 'ÖRNEK', exclusive_paint_pack: 'ÖRNEK', vip_collection: 'ÖRNEK', rainy_night_pack: 'ÖRNEK', supporter_pack: 'ÖRNEK' }; $('#g-shop').hidden = false; } // for looking at the layout; no real price is made up
   }
-  private open(): void { this.note = ''; this.paint(); show($<HTMLDialogElement>('#d-shop')); }
+  private open(): void { mark('shop'); this.note = ''; this.paint(); show($<HTMLDialogElement>('#d-shop')); }
   private paint(): void {
     const mine = ownedPacks();
     $('#h-list').replaceChildren(...PACKS.filter(p => this.prices[p.sku] || mine.includes(p.sku)).map(p => {
