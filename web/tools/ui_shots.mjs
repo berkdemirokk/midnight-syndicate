@@ -21,7 +21,7 @@ for (const s of screens) {
   else if (s === 'store') { await go('menu&shop'); await tap('#g-shop'); await p.waitForTimeout(600); await shot('store'); }
   else if (s === 'online') { await go('menu&sample'); await p.evaluate(() => document.querySelector('#m-online').click()); await p.waitForTimeout(2500); await shot('online'); }
   else if (s === 'rank') { await go('menu&sample'); await p.evaluate(() => document.querySelector('#m-rank').click()); await p.waitForTimeout(2500); await shot('rank'); }
-  else if (s === 'settings') { await go('menu'); await tap('#g-gear'); await shot('settings'); }
+  else if (s === 'settings') { await go('menu'); await tap('#g-gear'); if (process.env.SCROLL) await p.evaluate(() => { const d = document.querySelector('#d-settings'); d.scrollTop = 1e4; document.querySelector('#set-rows').scrollTop = 1e4; }); await shot('settings'); }
   else if (s === 'hud' || s === 'pause') {
     await go('event=c1e3&skip=22'); await wait('window.__race?.clock>23'); await p.waitForTimeout(400);
     if (s === 'pause') { await tap('#pause'); } await shot(s); await thaw();
