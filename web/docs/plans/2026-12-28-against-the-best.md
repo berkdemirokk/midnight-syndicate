@@ -33,3 +33,12 @@ Not possible without money, licences or a server of ours: real car makes, hundre
 | 6 | Smoke, spray, nitro cells, lens drops, cheering start line | Closer, cars and streets still simpler |
 | 7 | Engines reworked, streets of Italy and Japan have their own sounds; still nobody has listened side by side | Unknown |
 | 8 | Heaviest frame measured 427k triangles in night rain (izmir, osaka, roma, kyoto); no memory growth over four races. Desktop only | Unknown on a phone |
+
+## After the second stage (2026-12-28, night)
+
+| # | Now | Judgement |
+|---|---|---|
+| 1 | One side lane on every road, 200 to 260 m, marked with a gate; rivals take it too; clean it is worth 0.2 s or more on average and pays nitro. One lane a lap, not a branching road | Closer, still behind |
+| 2 | Cars scratch, dent, lose lamps and hang their bumper; new at every start | Closer |
+| 5 | Quicker into the slide, tapping holds it, the other button flicks it over, three levels that pay a pull on the way out | Closer; nobody has felt it on a phone yet |
+| 6 | Cars: lamp cells, diffuser, rims, road film. Streets: plaster relief, wet wall feet, windows with depth, small things on the walls | Closer, still simpler |
