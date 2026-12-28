@@ -20,3 +20,16 @@ Evidence: published reviews for the others, our own code and pictures for us. No
 Sources: nintendolife.com/reviews/switch-eshop/asphalt_9_legends, thexboxhub.com/asphalt-legends-unite-review, gametyrant.com (Asphalt 9 review), playbound.club/games/asphalt-legends, justuseapp.com and gametrending.com (CarX Street); search extracts, not full readings. Nothing usable was found on Need for Speed Mobile or Racing Master.
 
 Not possible without money, licences or a server of ours: real car makes, hundreds of cars, an open world with many players.
+
+## After the stage (2026-12-28, evening)
+
+| # | Now | Judgement |
+|---|---|---|
+| 1 | Ramps in the races, air time fills nitro and counts as a skill; no alternative routes | Closer, still behind |
+| 2 | Cones, crates and barriers fly away with sound and pieces; cars show no damage | Closer, still behind |
+| 3 | Six cars in circuit races, three rivals or fewer in the other modes, four online | Closer |
+| 4 | Slow motion, and the camera turns to the car that was taken down | Level in kind |
+| 5 | Not touched in this stage | Behind |
+| 6 | Smoke, spray, nitro cells, lens drops, cheering start line | Closer, cars and streets still simpler |
+| 7 | Engines reworked, streets of Italy and Japan have their own sounds; still nobody has listened side by side | Unknown |
+| 8 | Heaviest frame measured 427k triangles in night rain (izmir, osaka, roma, kyoto); no memory growth over four races. Desktop only | Unknown on a phone |

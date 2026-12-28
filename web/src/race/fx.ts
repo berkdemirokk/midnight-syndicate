@@ -132,7 +132,7 @@ class Jets {
       fragmentShader: `uniform float uT; varying vec2 vD; varying float vP; varying vec3 vN,vV;
         void main(){ float u=vD.x, f=abs(dot(normalize(vN),normalize(vV))), left=max(0.,1.-u); vec3 c; float a;
           if(vD.y>1.5){ c=mix(vec3(.1,.45,2.4),vec3(.55,.06,1.1),u); a=f*f*.2*left*smoothstep(0.,.22,u)*(.6+.4*sin(u*31.-uT*55.)); }
-          else if(vD.y>.5){ float d=max(0.,1.-abs(fract(u*3.3+(1.-f)*.55-uT*.6)-.5)*3.4); /* slanted across the jet, so each cell is a diamond and not a dot */ c=mix(mix(vec3(.3,1.,3.8),vec3(2.4,3.2,5.2),max(d*.7,1.-smoothstep(.12,.4,u))),vec3(1.4,.3,1.8),smoothstep(.55,1.,u)); a=f*f*(.45+.28*d)*pow(left,.55)*(1.+1.2*(1.-smoothstep(.1,.45,u))); }
+          else if(vD.y>.5){ float d=max(0.,1.-abs(fract(u*3.3+(1.-f)*.55-uT*.6)-.5)*3.4); /* slanted across the jet, so each cell is a diamond and not a dot */ c=mix(mix(vec3(.3,1.,3.8),vec3(2.4,3.2,5.2),max(d,1.-smoothstep(.1,.3,u))),vec3(1.4,.3,1.8),smoothstep(.55,1.,u)); a=f*f*(.3+.75*d)*pow(left,.55)*(1.+1.2*(1.-smoothstep(.1,.45,u))); }
           else { c=mix(vec3(.15,.75,3.2),mix(vec3(.02,.12,2.2),vec3(.5,.04,.75),smoothstep(.55,1.,u)),smoothstep(0.,.35,u)); a=(f*.26+.02)*pow(left,.7); }
           gl_FragColor=vec4(c*a*vP*smoothstep(0.,.14,u),1.); }`, // faded in from the pipe: an open mouth seen from behind is a ring
     });

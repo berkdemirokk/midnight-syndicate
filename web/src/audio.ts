@@ -110,7 +110,7 @@ export class Sound {
   }
 
   /** An interface sound or a race moment, by name (audio/cues.ts); delay in seconds. */
-  ui(name: CueName, delay = 0): void { const c = this.c; if (c && !this.muted && this.cues[name]) this.voices!.shot(this.cues[name], this.bus.ui, 1, 1, 0, c.currentTime + delay); }
+  ui(name: CueName, delay = 0): void { const c = this.c; if (c && !this.muted && this.cues[name]) this.voices!.shot(this.cues[name], this.bus.ui, 1, 1, 0, c.currentTime + delay, true); }
 
   /** Entrants in race order, rivals first and the player last: picks each car's engine. Others are let go. */
   cars(ids: CarId[]): Promise<unknown> {
@@ -160,14 +160,14 @@ export class Sound {
   /** 'land': a car coming down, v its strength 0 to 1. 'smash': something plastic or wooden knocked away, three at most at once. */
   shot(n: 'impact_light' | 'countdown_beep' | 'countdown_go' | 'land' | 'smash', v = 1): void {
     const c = this.c, V = this.voices; if (!c || !V || !this.ready || this.muted) return;
-    if (n === 'land') V.shot(this.hits.land, this.bus.fx, 0.25 + 0.7 * clamp(v), 1.15 - 0.3 * clamp(v));
+    if (n === 'land') V.shot(this.hits.land, this.bus.fx, 0.25 + 0.7 * clamp(v), 1.15 - 0.3 * clamp(v), 0, 0, true);
     else if (n === 'smash') {
       this.smashed = this.smashed.filter(e => e > c.currentTime); if (this.smashed.length >= 3) return; this.smashed.push(c.currentTime + 0.45);
-      V.shot(this.hits[(['smash1', 'smash2', 'smash3'] as const)[Math.floor(Math.random() * 3)]], this.bus.fx, 0.35 + 0.45 * clamp(v), 0.8 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5);
+      V.shot(this.hits[(['smash1', 'smash2', 'smash3'] as const)[Math.floor(Math.random() * 3)]], this.bus.fx, 0.35 + 0.45 * clamp(v), 0.8 + Math.random() * 0.45, (Math.random() - 0.5) * 0.5, 0, true);
     } else if (n === 'impact_light') { // strength picks a tap or a crunch
       if (c.currentTime - this.lastHit < 0.18) return; this.lastHit = c.currentTime; const big = v > 0.62;
-      V.shot(this.hits[big ? 'crash' : 'thud'], this.bus.fx, (big ? 0.55 : 0.4) + v * 0.4, 0.92 + Math.random() * 0.16); this.hush = c.currentTime + 0.25;
-    } else { V.shot(this.hits[n === 'countdown_go' ? 'go' : 'beep'], this.bus.ui, v); this.hush = c.currentTime + (n === 'countdown_go' ? 0.6 : 0.3); }
+      V.shot(this.hits[big ? 'crash' : 'thud'], this.bus.fx, (big ? 0.55 : 0.4) + v * 0.4, 0.92 + Math.random() * 0.16, 0, 0, true); this.hush = c.currentTime + 0.25;
+    } else { V.shot(this.hits[n === 'countdown_go' ? 'go' : 'beep'], this.bus.ui, v, 1, 0, 0, true); this.hush = c.currentTime + (n === 'countdown_go' ? 0.6 : 0.3); }
   }
 
   garage(): void {

@@ -1,3 +1,12 @@
+# Plays, sounds and looks better (branch se/picture, 2026-12-28 evening)
+
+**Not in the TestFlight build.** Plan and comparison: `docs/plans/2026-12-28-next.md`, `docs/plans/2026-12-28-against-the-best.md`.
+- **Race:** ramps (`ramps.ts`), things to smash (`smash.ts`), six cars in circuit races (`FIELD` in `modes.ts`), a look at the car that was taken down (`View.kick`). Far rivals and the mirror use one light model (`Mirror.stand`), which keeps six cars inside 450k triangles.
+- **Online:** still four cars. The state packet is 38 bytes (height added), so the player group is 151 and `hello` carries `TALK`; an older game is dropped from the room. Raise both whenever a message changes.
+- **Sound:** at most 24 voices. What the player just did, and the countdown, pass `own` to `Voices.shot`, or the town and five rivals crowd it out. The new sounds cost about 15 MB of memory.
+- **Career balance:** test driver wins 60 percent, podium 100 percent (`tools/career_curve.ts`).
+- **Not done:** no iPhone run, no drift feel pass, smashed things are worked out on each phone by itself online.
+
 # World tour, picture, languages, cars, interface (branch se/picture, 2026-12-28)
 
 **Not in the TestFlight build.** Plans: `docs/plans/2026-12-28-picture.md`, `docs/plans/2026-12-28-world-cities.md`.
@@ -6,7 +15,7 @@
 - **Languages:** Italian, German, French, Spanish (`src/lang`). Unknown phone languages start in English. No native speaker has read them.
 - **Cars:** shared detail kit on all cars (`src/car/detail.ts`), open cockpits with a driver (`src/car/open.ts`), three new cars: Corsaro 62, Vesper 55, Solara. Daily and weekly lent cars come from the fixed list `LENT` in `src/career.ts`: never add to it without a plan for older versions.
 - **Interface:** `src/screens/screens.css` header states the rules: flat, hairlines, 3-point corners, ivory main action, amber only for won, owned or live.
-- **Owner, with the next build:** Game Center leaderboards `se.best.napoli` and `se.best.como` (and `se.best.tokyo`, `roma`, `osaka`, `kyoto`, `izmir`, `ankara`, all with the `se.best.` prefix). The app already sends to them; online play now uses player group 150, so it never meets older builds that lack the new roads and cars.
+- **Owner, with the next build:** Game Center leaderboards `se.best.napoli` and `se.best.como` (and `se.best.tokyo`, `roma`, `osaka`, `kyoto`, `izmir`, `ankara`, all with the `se.best.` prefix). The app already sends to them; online play now uses player group 151, so it never meets older builds that lack the new roads and cars.
 - Checked on a desktop graphics card, not an iPhone: tsc clean, 129/129 tests, budget PASS in night rain for Naples, Como, Tokyo and Beyoglu; screens looked at in Turkish and German, wide and upright.
 
 # Tokyo, the first road outside Istanbul (branch se/picture, 2026-12-28)

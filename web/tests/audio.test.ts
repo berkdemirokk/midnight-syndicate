@@ -8,6 +8,7 @@ import { Maker } from '../src/audio/maker';
 import { AIR, CARTS, CITY, LOOPED, SEA_TO, STREETS, citySound, ferryAt, placeAt } from '../src/audio/city';
 import { reflectionDelay, streetImpulse } from '../src/audio/space';
 import { FLEET } from '../src/car/fleet';
+import { MAX, Voices } from '../src/audio/voices';
 const engines = Object.keys(ENGINES) as Engine[];
 /** Strength of one engine order (cycles per crank turn) in a loop, dB. */
 const order = (e: Engine, band: number, k: number): number => {
@@ -103,4 +104,11 @@ test('the three countries share almost nothing on their streets', () => {
   const own = (c: keyof typeof STREETS) => { const { calls, ...slots } = STREETS[c]; return new Set([...Object.values(slots), ...calls]); };
   for (const [a, b] of [['tr', 'it'], ['tr', 'jp'], ['it', 'jp']] as const) assert.ok([...own(a)].filter(k => own(b).has(k)).length <= 2, `${a} ${b}`);
   for (const c of ['tr', 'it', 'jp'] as const) for (const k of own(c)) assert.ok(CITY.includes(k), k);
+});
+
+test('the town cannot crowd out a knock the player just made', () => {
+  let begun = 0; const node = () => ({ gain: { value: 0 }, playbackRate: { value: 1 }, connect: () => undefined, disconnect: () => undefined, start: () => { begun++; } });
+  const v = new Voices({ currentTime: 0, createBufferSource: node, createGain: node } as unknown as BaseAudioContext), b = { duration: 5 } as AudioBuffer, to = {} as AudioNode;
+  for (let i = 0; i < MAX * 2; i++) v.shot(b, to, 1); const town = begun; assert.ok(town < MAX);
+  v.shot(b, to, 1); assert.equal(begun, town); v.shot(b, to, 1, 1, 0, 0, true); assert.equal(begun, town + 1);
 });
