@@ -1,0 +1,22 @@
+# Against the best: what they have and we do not
+
+Owner, 2026-12-28: "start, but compared with other games we are still weak; we have to be as good as they are."
+This comes first in `2026-12-28-next.md`: its steps stay, in the order of the gaps below.
+
+Evidence: published reviews for the others, our own code and pictures for us. Nobody here has played them side by side, so "level" and "behind" are judgements.
+
+| # | What reviews credit the others with | Us today | Judgement | Answer |
+|---|---|---|---|---|
+| 1 | Ramps, jumps, alternative routes (Asphalt) | Every road is flat; a car never leaves the ground | **Far behind** | Ramps to jump, air time that pays |
+| 2 | Scenery and cars that break (Asphalt) | Nothing on the road breaks | **Far behind** | Things to smash: cones, crates, barriers |
+| 3 | A crowded road | Four cars | **Behind** | Six cars in circuit races, if the phone budget allows it |
+| 4 | Takedown in slow motion (Asphalt) | Slow motion and spin exist, no camera on the car that is hit | Behind | The camera shows the wreck |
+| 5 | Drift feel, tuning depth (CarX Street) | Drift exists, tuning is parts only | Behind | Feel pass after 1 to 4 |
+| 6 | Picture of cars and city (all) | Cars and streets are simpler | Behind | Effects, live streets, then cars again |
+| 7 | Engine sound | Synthesised engines | Unknown: nobody has listened side by side | Sound pass |
+| 8 | Heat and stutter are complaints about CarX Street | Build 95 had neither on the owner's iPhone; the picture has become heavier since | Must stay ahead | Budget and memory checks |
+| 9 | Forced purchases and rubber-band rivals are complaints | No energy, adverts, gacha; help to rivals at most 2 percent of target speed | Ahead | Keep |
+
+Sources: nintendolife.com/reviews/switch-eshop/asphalt_9_legends, thexboxhub.com/asphalt-legends-unite-review, gametyrant.com (Asphalt 9 review), playbound.club/games/asphalt-legends, justuseapp.com and gametrending.com (CarX Street); search extracts, not full readings. Nothing usable was found on Need for Speed Mobile or Racing Master.
+
+Not possible without money, licences or a server of ours: real car makes, hundreds of cars, an open world with many players.
