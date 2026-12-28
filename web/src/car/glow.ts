@@ -13,7 +13,7 @@ export const carGlow = (front: number, rear: number, track: number, time: { valu
     const b = pos.length / 3; pos.push(x0 - spread, y1, z0, x1 + spread, y1, z0, x1, y0, z1, x0, y0, z1); kind.push(k, k, k, k); idx.push(b, b + 2, b + 1, b, b + 3, b + 2);
   };
   quad(-track - 0.45, track + 0.45, front - 0.55, rear + 0.45, 0.031, 0.031, 2); // contact shadow, first so that the red lies over it
-  quad(-track - 0.3, track + 0.3, rear - 0.3, rear + 4.6, 0.033, 0.033, 0); // red on the road just behind
+  quad(-track - 1.1, track + 1.1, rear - 0.3, rear + 4.6, 0.033, 0.033, 0); // red on the road just behind
   quad(-1.6, 1.6, front - 17, front + 0.2, 0.028, 0.028, 1, 3.2); // white on the road ahead
   for (const s of [-1, 1]) { const b = pos.length / 3, x = s * track; // one beam from each lamp, falling to the road
     pos.push(x - 0.08, 0.66, front, x + 0.08, 0.66, front, x + s * 0.6 + 0.85, 0.12, front - 11, x + s * 0.6 - 0.85, 0.12, front - 11); kind.push(3, 3, 3, 3); idx.push(b, b + 2, b + 1, b, b + 3, b + 2); }
@@ -34,9 +34,10 @@ export const carGlow = (front: number, rear: number, track: number, time: { valu
           o=.82*(1.-smoothstep(-.12,.4,x))*(1.-smoothstep(.82,1.18,abs(z)));
           o=max(o,.93*exp(-x*x*14.)*(exp(-pow((p.z-uR+.55)*2.4,2.))+exp(-pow((p.z-uF-.75)*2.4,2.)))); } // where the tyres meet the road
         else if(vK<.5){ float d=p.z-uR, x=abs(p.x)-uX;
-          float a=exp(-x*x*16.)*smoothstep(-.3,.1,d)*exp(-max(d,0.)*mix(1.2,.55,uW))*smoothstep(4.6,2.2,d); // one streak under each lamp
+          float wob=(n(vec2(p.x*2.,d*2.6-uT*9.))-.5)*.16*uW*smoothstep(.2,2.,d), sx=x+wob;
+          float a=exp(-sx*sx*mix(16.,30.,uW))*smoothstep(-.3,.1,d)*exp(-max(d,0.)*mix(1.2,.6,uW))*smoothstep(4.6,1.6,d); // one streak under each lamp, bent by the water
           a*=(.35+1.3*n(vec2(p.x*38.,d*7.-uT*11.)))*mix(1., .4+1.2*n(vec2(p.x*9.,d*2.-uT*7.)), .7); // broken by the road's grain
-          a+=.12*exp(-x*x*1.5)*exp(-max(d,0.)*1.1)*smoothstep(-.3,.4,d); // and the glow around it
+          a+=.12*exp(-x*x*3.)*smoothstep(1.1,.55,x)*exp(-max(d,0.)*1.1)*smoothstep(-.3,.4,d); // and the glow around it, gone before the sheet ends
           c=vec3(1.,.012,.008)*a*(.024+.035*uB)*(1.+.9*uW); }
         else { float d=uF-p.z, w=.3+d*.1, x=abs(p.x)-uX-d*.03, a=exp(-x*x/(w*w))*smoothstep(0.,1.6,d)*exp(-d*.14);
           float cut=1.-smoothstep(12.5,13.6,d-abs(p.x)*.35); // a sharp far edge, higher towards the kerb, as a dipped beam throws

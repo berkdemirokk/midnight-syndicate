@@ -1,3 +1,12 @@
+# Branch se/picture (2026-12-28 morning): the wet street at night
+
+**Not in the TestFlight build.** Starts at se/weekly (5dec55a95).
+- The orange wash over road and pavement in some bends is gone. Cause: three.js ignores a material's `envMapIntensity` for `scene.environment`, so the cars' baked shop windows also lit the street. `road.ts` now drops `lights_fragment_maps`; the street shows its own mirror image and lamps. The line across the Balat setts came from the same light.
+- Lamp pools on the ground are stronger (rain 1.3 to 2.0, dry 2.2 to 3.4) to make up for the light that went.
+- Tail lamps on wet road: two bent streaks with soft edges instead of a hard-edged red sheet (`glow.ts`, `fx.ts`).
+- Rear glass: the pale lamp blob is a third as bright (`paint.ts`).
+- Checked on a desktop graphics card (RTX 5060 Ti), not an iPhone: tsc clean, 118/118 tests, first60 open and road parts PASS at 852x393 TR, budget PASS for Yildirim and Beyoglu rain at 6 s and 26 s, pictures of all roads but Bagdat and Galata after the change. Judge the brightness of the dry night road on a phone.
+
 # Branch se/weekly (2026-12-28 morning): the Weekly Trial
 
 **Not in the TestFlight build.** Starts at se/measure (4faed0b6), so it carries the measurement and the privacy links too.

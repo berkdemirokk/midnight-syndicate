@@ -297,7 +297,7 @@ export class Fx {
       const x = wx(lx, c.head.z - d), z = wz(lx, c.head.z - d), near = Math.min(1, Math.max(0, (Math.hypot(x - cam.position.x, z - cam.position.z) - 5) / 4)), I = 0.55 * (1 - u) * near;
       this.glints.put(x, y, z, 0.012, I * 0.8, I * 0.95, I * 1.3, 0, 0.035, 0);
     }
-    const glow = (br ? 0.16 : 0.055) * hr.lamp; this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
+    const glow = (br ? 0.16 : 0.055) * hr.lamp * (hr.rain ? 0.4 : 1); /* on standing water the lamps' own streaks carry the red; a full pool there read as a carpet */ this.pools.put(wx(0, c.tail.z + 1.1), wz(0, c.tail.z + 1.1), s.h, 1.05, br ? 1.7 : 1.4, glow, glow * 0.02, glow * 0.02);
     if (!mine) this.pools.put(wx(0, c.head.z - 4.5), wz(0, c.head.z - 4.5), s.h, 1.9, 5, 0.05 * hr.lamp, 0.056 * hr.lamp, 0.07 * hr.lamp);
   }
 

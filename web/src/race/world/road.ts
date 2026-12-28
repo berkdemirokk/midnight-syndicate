@@ -65,6 +65,8 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(rgh,.16,pud);')
       .replace('#include <normal_fragment_maps>', kind === 'road' ? 'vec3 flatN=normal;\n#include <normal_fragment_maps>\nvec3 bumpN=normal; normal=normalize(mix(normal,flatN,max(pud*.96,smoothstep(20.,110.,length(cameraPosition-wP))*.8)));' : '#include <normal_fragment_maps>')
       .replace('#include <lights_fragment_begin>', lights)
+      // envMapIntensity does not reach scene.environment: the cars' baked shop windows lay over the street as an orange wash in some bends
+      .replace('#include <lights_fragment_maps>', '')
       .replace('#include <opaque_fragment>', `
       { vec3 V=cameraPosition-wP; float dist=length(V); V/=dist; float nv=max(V.y,0.),fr=.02+.98*pow(clamp(1.-nv,0.,1.),5.); vec2 uv=rUv.xy/rUv.w; outgoingLight=min(outgoingLight-reflectedLight.directSpecular*.85,vec3(1.2)); // the mirror image already carries the lights
         ${kind === 'sea' ? `
@@ -102,7 +104,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         ${hr.rain ? `// Rain: the faint part of the image falls back so the asphalt stays dark between the streaks, and the streaks stop short of the bloom
         float lum=dot(refl,vec3(.2126,.7152,.0722)); refl*=lum/(lum+.07)/(1.+lum*1.5);` : `// Dry night: only the bright part of the image stays, as streaks
         float lum=dot(refl,vec3(.2126,.7152,.0722)); refl*=lum/(lum+.04)/(1.+lum)*1.15;`} outgoingLight+=refl;
-        float lg=lampGround(vK.xy); outgoingLight+=diffuseColor.rgb*LAMP*${kind === 'pave' ? 'lg' : 'lg*lg*1.9'}*${hr.rain ? '1.3' : '2.2'}; /* squared on the road: pools under the lamps, dark between */ /* wet stone soaks up what dry stone throws back */`}`} outgoingLight=haze(outgoingLight,wP); }
+        float lg=lampGround(vK.xy); outgoingLight+=diffuseColor.rgb*LAMP*${kind === 'pave' ? 'lg' : 'lg*lg*1.9'}*${hr.rain ? '2.' : '3.4'}; /* squared on the road: pools under the lamps, dark between */ /* wet stone soaks up what dry stone throws back */`}`} outgoingLight=haze(outgoingLight,wP); }
       #include <opaque_fragment>`);
   };
   return m;

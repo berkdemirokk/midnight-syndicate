@@ -43,7 +43,7 @@ const frag = (kind: 0 | 1): string => `
       m += (id < .5 ? sign.bgr : vec3(1., .25, .1)) * 1.5 * smoothstep(2.3, 2.38, h) * (1. - smoothstep(2.62, 2.7, h)) * step(.12, bay) * step(bay, .8); // the sign board over the window
       // Lamps overhead, strung along the street: they run over the deck lid, the roof and the rear glass
       vec2 over = vStWorld.xz + R.xz * min((5.5 - vStWorld.y) / max(R.y, .16), 30.), cellL = (fract(over / vec2(8.3, 10.7)) - .5) * vec2(8.3, 10.7);
-      m += vec3(1., .74, .42) * (smoothstep(.75, .2, length(cellL * vec2(1., .28))) * 3.2 + smoothstep(.12, .04, abs(cellL.x - 2.2)) * .35) * smoothstep(.1, .3, R.y);
+      m += vec3(1., .74, .42) * (smoothstep(.75, .2, length(cellL * vec2(1., .28))) * ${kind ? '3.2' : '1.1'} + smoothstep(.12, .04, abs(cellL.x - 2.2)) * .35) * smoothstep(.1, .3, R.y);
       float u = abs(fract((vStWorld.x + vStWorld.z) / 13.) - .5); m += vec3(1., .72, .4) * exp(-u * u * 70.) * smoothstep(.55, .98, R.y) * 1.1; // the lamp passing overhead
       m += vec3(.06, .1, .22) * smoothstep(0., .6, R.y); // night sky, so the deck is not black
       for (int i = 0; i < 2; i++) { vec3 L = stLamp[i] - vStWorld; float d2 = dot(L, L), a = max(dot(R, L * inversesqrt(d2)), 0.); glint += vec3(1., .68, .34) * (pow(a, 900.) * 3. + pow(a, 200.) * 1. + pow(a, 24.) * .14) / (1. + d2 * .004); }
