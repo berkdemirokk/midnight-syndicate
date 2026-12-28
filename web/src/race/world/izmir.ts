@@ -148,13 +148,14 @@ const bazaar = (b: Bag, h: House): void => {
 };
 
 /** A date palm: ringed trunk lit from its foot, folded fronds that bend over. */
-const palm = (b: Bag, r: Rnd, x: number, z: number, high: number, glow?: Glow[]): void => {
-  const on = hr.lamp > 0, rings: [number, number][] = [[0.25, 0], [0.16, 0.35]]; for (let i = 1; i <= 5; i++) { const y = 0.35 + ((high - 0.35) * i) / 5; rings.push([0.125, y - 0.07], [0.17, y]); }
-  b.lathe(rings, 6, j => ({ c: hex(j % 2 ? 0x6a4e34 : 0x94744e), glow: on ? 0.7 * Math.exp(-j / 3) + 0.12 : undefined }), x, KERB, z);
-  const top = KERB + high; b.lathe([[0.16, -0.15], [0.32, 0.2], [0.2, 0.6], [0, 0.75]], 6, { c: hex(0xa86a30), glow: on ? 0.4 : undefined }, x, top, z);
-  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2 + r() * 0.4, c = Math.cos(a), s = Math.sin(a), up = [1.8, 1, 0.3][i % 3], len = 3 + r() * 0.8, k: Look = { c: hex(i % 3 ? 0x4a7a34 : 0x6a8a3a), leaf: true, sway: 0.05, glow: on ? 0.2 + 0.16 * (i % 2 ? 0 : 1) : undefined };
+export const palm = (b: Bag, r: Rnd, x: number, z: number, high: number, glow?: Glow[], lod: 0 | 1 | 2 = 0): void => {
+  // lod: 0 the quay's, 1 the lighter street palm, 2 its far and mirror copy
+  const on = hr.lamp > 0, joints = [5, 3, 1][lod], fronds = [18, 12, 6][lod], leaves = [6, 4, 2][lod], rings: [number, number][] = [[0.25, 0], [0.16, 0.35]]; for (let i = 1; i <= joints; i++) { const y = 0.35 + ((high - 0.35) * i) / joints; rings.push([0.125, y - 0.07], [0.17, y]); }
+  b.lathe(rings, [6, 5, 3][lod], j => ({ c: hex(j % 2 ? 0x6a4e34 : 0x94744e), glow: on ? 0.7 * Math.exp(-j / 3) + 0.12 : undefined }), x, KERB, z);
+  const top = KERB + high; b.lathe([[0.16, -0.15], [0.32, 0.2], [0.2, 0.6], [0, 0.75]], [6, 5, 3][lod], { c: hex(0xa86a30), glow: on ? 0.4 : undefined }, x, top, z);
+  for (let i = 0; i < fronds; i++) { const a = (i / fronds) * Math.PI * 2 + r() * 0.4, c = Math.cos(a), s = Math.sin(a), up = [1.8, 1, 0.3][i % 3], len = 3 + r() * 0.8, k: Look = { c: hex(i % 3 ? 0x4a7a34 : 0x6a8a3a), leaf: true, sway: 0.05, glow: on ? 0.2 + 0.16 * (i % 2 ? 0 : 1) : undefined };
     const P = (t: number, side: number): RGB => { const d = len * t, y = top + 0.5 + up * Math.sin(t * 2.6) - t * t * 2.1, q = 0.62 * Math.sin(Math.PI * Math.min(0.92, t * 0.85 + 0.12)); return [x + c * d - s * q * side, y - Math.abs(side) * 0.22, z + s * d + c * q * side]; };
-    b.tube([P(0, 0), P(0.5, 0), P(1, 0)], [0.04, 0.025, 0.008], 3, k); for (let j = 0; j < 6; j++) for (const e of [-1, 1]) b.tri(P(j / 6, 0), P((j + 0.55) / 6, 0), P((j + 1.5) / 6, e * 1.2), k); } // leaflets, raked forward
+    if (lod < 2) b.tube([P(0, 0), P(0.5, 0), P(1, 0)], [0.04, 0.025, 0.008], 3, k); for (let j = 0; j < leaves; j++) for (const e of [-1, 1]) b.tri(P(j / leaves, 0), P((j + 0.55) / leaves, 0), P((j + 1.5) / leaves, e * (lod < 2 ? 1.2 : 1.6)), k); } // leaflets, raked forward
   if (on && glow) glow.push({ p: b.point(x + 0.3, KERB + 0.15, z + 0.3), c: [1.6, 1.05, 0.45], size: 1.3 });
 };
 
@@ -245,7 +246,7 @@ const bay = (lay: Layout, glow: Glow[]): Shore => {
   // Along the quay: grass with a stone edge, palms lit from below
   const edge = -(H + lay.walk), sea = lay.sea, P = (s: number, d: number, y: number): RGB => { const p = lay.t.at(s, d); return [p.x, y, p.z]; };
   for (let s = 16; s < sea - 20; s += 6) { if (s + 6 > SQUARE[0] && s < SQUARE[1]) continue; const e = s + ((s / 6) % 7 < 1 ? 3 : 6); shore.origin(s, edge + 1);
-    shore.quad(P(s, edge + 2.1, KERB + 0.035), P(e, edge + 2.1, KERB + 0.035), P(e, edge + 0.5, KERB + 0.035), P(s, edge + 0.5, KERB + 0.035), { c: hex((s / 6) % 2 < 1 ? 0x3e6a2c : 0x366028), soft: true }); shore.quad(P(e, edge + 2.1, KERB), P(s, edge + 2.1, KERB), P(s, edge + 2.1, KERB + 0.1), P(e, edge + 2.1, KERB + 0.1), { c: hex(0xc0b498) }); }
+    shore.quad(P(s, edge + 2.1, KERB + 0.035), P(e, edge + 2.1, KERB + 0.035), P(e, edge + 0.5, KERB + 0.035), P(s, edge + 0.5, KERB + 0.035), { c: hex((s / 6) % 2 < 1 ? 0x364a2e : 0x30432a), soft: true }); shore.quad(P(e, edge + 2.1, KERB), P(s, edge + 2.1, KERB), P(s, edge + 2.1, KERB + 0.1), P(e, edge + 2.1, KERB + 0.1), { c: hex(0xc0b498) }); }
   for (let s = 24; s < sea - 30; s += 17 + r() * 4) { shore.at(s, edge + 1.25, 0, r() * 6); palm(shore, r, 0, 0, 5.6 + r() * 2.2, glow); }
   const s = 640; mosque.at(s, edge - 28, 0, Math.PI / 2); pier(mosque, 28, glow, shine);
   return { bridge, mosque, shore, shine, far, ferries };

@@ -205,6 +205,12 @@ const skyline = (b: Bag, glow: Glow[]): void => {
   for (const [x, z, R, high, lamps] of [[-40, -820, 260, 55, 420], [-640, -120, 250, 46, 260], [900, 40, 300, 50, 300], [260, 920, 280, 40, 220]] as const) {
     b.lathe([[R, -2], [R * 0.78, high * 0.42], [R * 0.5, high * 0.75], [R * 0.22, high * 0.95], [0, high]], 28, j => ({ c: hex(hill[j % 2]), glow: 1 }), x, 0, z);
     if (on) for (let i = 0; i < lamps; i++) { const a = r() * 6.283, v = r() ** 0.8, q = R * (1 - v * 0.85), y = high * Math.min(1, v * 1.25) + 3, w = r(); glow.push({ p: new THREE.Vector3(x + Math.cos(a) * q, y, z + Math.sin(a) * q), c: w < 0.75 ? [2.1, 1.2, 0.5] : w < 0.92 ? [1.8, 1.65, 1.35] : [0.8, 1.2, 2.1], size: 2 + r() * 2.2 }); } }
+  // A slab of offices past the end of the first straight: twelve floors in a tight grid of windows
+  { const X = 26, Z = -545, W = 17, T = 48, f = (x0: number, x1: number, y0: number, y1: number, k: Look, o: number): void => b.quad([x0, y0, Z + o], [x1, y0, Z + o], [x1, y1, Z + o], [x0, y1, Z + o], k), k = (c: number, g: number): Look => ({ c: hex(c), glow: on ? g : 0.9 });
+    b.box(W * 2, T, 14, X, T / 2, Z - 7, k(hr.time === 'night' ? 0x565660 : 0xc4bcae, 0.5), 'lrtf');
+    for (let i = 0; i < 12; i++) { const y = 4 + i * 3.6; f(X - W + 1, X + W - 1, y, y + 2.1, k(0x1c2634, 0.6), 0.05);
+      for (let j = 0; j < 4; j++) if (on && r() < 0.45) { const x0 = X - W + 1 + j * 8 + r() * 3; f(x0, x0 + 2 + r() * 4, y + 0.2, y + 1.9, k(0xffd9a0, 1.2), 0.1); } }
+    for (let x = X - W + 4; x < X + W - 2; x += 4) f(x, x + 0.5, 4, T - 1, k(hr.time === 'night' ? 0x565660 : 0xc4bcae, 0.5), 0.15); }
   const x = -40, z = -820, y = 52, white: Look = { c: hex(0xe0e4ec), glow: on ? 1.7 : 0.9 };
   b.lathe([[7, 0], [4, 14], [3, 50], [3.4, 68]], 12, white, x, y, z);
   b.lathe([[3.4, 66], [13, 74], [15, 77]], 20, { c: hex(0x9aa8c0), glow: on ? 1.4 : 0.8 }, x, y, z); b.lathe([[15, 77], [14.6, 82]], 20, { c: [1, 0.8, 0.5], glow: on ? 3.4 : 0.6 }, x, y, z); b.lathe([[15.4, 82], [11, 85], [5, 87], [2.2, 92]], 20, { c: hex(0x7a8aa8), glow: on ? 1.2 : 0.8 }, x, y, z);

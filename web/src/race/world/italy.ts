@@ -35,12 +35,12 @@ const GREEN = [0x2c5a40, 0x24483a, 0x3a5a34, 0x4a3a2c].map(hex), PALE = hex(0xd6
 export const palazzo = (b: Bag, h: House): void => {
   const town = b.lay.place.houses.italy!, r = seeded(41 + h.i * 83); r(); const w = h.w / 2, g = 4.5 * h.tall, fl = (3.35 + r() * 0.35) * h.tall, up = h.floors, yb = KERB + g, top = yb + up * fl, D = 10.8, on = hr.lamp > 0, paint = RENDER[town][(h.i * 3 + Math.floor(r() * 3)) % 8], leaf = GREEN[Math.floor(r() * 4)];
   h.top = top; b.stand(h.x, h.z, h.turn, h.s, h.d);
-  const F = (x0: number, x1: number, y0: number, y1: number, z: number, k: Look): void => b.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], k), wall: Look = { c: mul(paint, town === 'como' ? 0.9 : 0.98) }, stone: Look = { c: mul(PALE, 0.74), cell: CONCRETE, gloss: 0.03 }, trim: Look = { c: PALE };
+  const F = (x0: number, x1: number, y0: number, y1: number, z: number, k: Look): void => b.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], k), wall: Look = { c: mul(paint, town === 'como' ? 0.9 : 0.98) }, stone: Look = { c: town === 'napoli' ? hex(0x5c5d63) /* piperno, the grey lava stone of Naples' ground floors */ : mul(PALE, 0.74), cell: CONCRETE, gloss: 0.03 }, trim: Look = { c: PALE };
   /** Round-headed opening: a fan over a square part. */
   const round = (x: number, y0: number, y1: number, ow: number, z: number, k: Look): void => { const s = y1 - ow; F(x - ow, x + ow, y0, s, z, k); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 6, c = ((i + 1) * Math.PI) / 6; b.tri([x, s, z], [x + Math.cos(a) * ow, s + Math.sin(a) * ow, z], [x + Math.cos(c) * ow, s + Math.sin(c) * ow, z], k.cell && k.glow ? { c: mul(k.c, 0.13), glow: k.glow * (i % 2 ? 1 : 0.7) } : { ...k, cell: undefined }); } };
   // Openings of the street floor first: their light lies on the wall drawn after them
   const bays = Math.max(2, Math.round(h.w / 3.6)), U = h.w / bays, gate = Math.floor(r() * bays), open: boolean[] = []; for (let i = 0; i < bays; i++) { open.push(i !== gate && !(on && r() < 0.14)); if (open[i]) b.extra.push({ p: b.point(-w + (i + 0.5) * U, KERB + 1.7, 1.2), i: 4.5, c: [1, 0.7, 0.38] }); }
-  F(-w, w, KERB, yb, 0, stone); for (let y = KERB + 0.5; y < yb - 0.3; y += 0.62) F(-w, w, y, y + 0.045, 0.012, { c: mul(PALE, 0.42) }); // joints of the rusticated stone
+  F(-w, w, KERB, yb, 0, stone); for (let y = KERB + 0.5; y < yb - 0.3; y += 0.62) F(-w, w, y, y + 0.045, 0.012, { c: mul(stone.c, 0.57) }); // joints of the rusticated stone
   F(-w, w, KERB, KERB + 0.5, 0.05, { c: hex(0x4a4642), cell: CONCRETE });
   for (let i = 0; i < bays; i++) { const x = -w + (i + 0.5) * U, ow = Math.min(1.3, U / 2 - 0.38), y1 = KERB + 3.55 * h.tall;
     round(x, KERB, y1 + 0.2, ow + 0.2, 0.03, trim);

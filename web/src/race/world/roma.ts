@@ -1,6 +1,6 @@
 /** Rome: palazzi in ochre, terracotta, rose and travertine over rusticated arches; a ruined oval arena lit from inside, a baroque fountain under a
  *  columned palace front, and ribbed domes and umbrella pines on the skyline. Our own free versions of the types; shop signs are plain trade words. */
-import { BOARD, BRICK, CONCRETE, FIGURE, LEAF, LOUVRE, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
+import { BARK, BOARD, BRICK, CONCRETE, FIGURE, LEAF, LOUVRE, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
 import type { City } from './cities';
 import type { Glow } from './dress';
 import type { House } from './houses';
@@ -141,6 +141,20 @@ const pine = (b: Bag, x: number, z: number, high: number, r: Rnd, glow = 0.07): 
   b.tube([[x, KERB, z], [x + lean * 0.3, high * 0.4, z], [x + lean, high * 0.8, z]], [high * 0.028, high * 0.022, high * 0.016], 5, { c: hex(0x6a4a34), glow: hr.lamp > 0 ? glow * 2 : 0.3 });
   b.lathe([[0.2, high * 0.76], [R * 0.82, high * 0.79], [R, high * 0.85], [R * 0.7, high * 0.95], [0, high]], 7, j => (j < 2 ? { ...g, c: mul(g.c, 0.6) } : g), x + lean, 0, z);
   for (let k = 0; k < 5; k++) { const a = -1.3 + k * 0.65 + r() * 0.2, q = R * (0.35 + r() * 0.2); flat(b, x + lean + Math.sin(a) * R * 0.85 - q, x + lean + Math.sin(a) * R * 0.85 + q, high * 0.82 - q * 0.45 + r(), high * 0.82 + q * 0.6 + r(), z + Math.cos(a) * R * 0.9, { ...g, c: mul(g.c, 1.25), cell: LEAF[k % 2] }); }
+};
+/** The stone pine at the kerb, seen from close under: a tall red-brown trunk forking into limbs and a broad flat crown of leaf sprays, lit from below by the street lamps like the planes elsewhere. */
+export const streetPine = (b: Bag, r: Rnd, full: boolean): void => {
+  const high = 10.5 + r() * 2.5, R = 3.6 + r() * 1.1, lean = (r() - 0.5) * 1.4, bark: Look = { c: [1.5, 1.05, 0.8], cell: BARK };
+  b.tube([[0, KERB, 0], [lean * 0.3, high * 0.42, 0], [lean * 0.8, high * 0.7, 0], [lean, high * 0.86, 0]], [0.3, 0.22, 0.17, 0.1], full ? 7 : 4, bark);
+  if (full) for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + r(); b.tube([[lean * 0.8, high * 0.7, 0], [lean + Math.sin(a) * R * 0.65, high * 0.86, Math.cos(a) * R * 0.65]], [0.11, 0.04], 4, bark); }
+  const n = full ? 34 : 11, size = full ? 1.25 : 2.2;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4, q = Math.sqrt((i + 0.5) / n) * R * 0.92, x = lean + Math.sin(a) * q, z = Math.cos(a) * q, y = high * 0.9 - (q / R) ** 2 * 0.9 + (r() - 0.5) * 0.5, s = size * (0.8 + r() * 0.45), t = r() * 3.14, c = Math.cos(t) * s, d = Math.sin(t) * s, up = s * 0.34;
+    const look: Look = { c: mul([0.7, 0.95, 0.66], 0.75 + r() * 0.6), cell: LEAF[i % 2], leaf: true, sway: full ? 0.04 : 0 }, N: RGB = [(x - lean) / R, 0.8, z / R];
+    // one card lies nearly flat (the underside the driver sees), every other one stands too (the edge against the sky)
+    b.quad([x - c, y, z - d], [x + d, y, z - c], [x + c, y, z + d], [x - d, y, z + c], look, [0, 0, 1, 1], [N, N, N, N]);
+    if (i % 2) b.quad([x - c, y - up, z - d], [x + c, y - up, z + d], [x + c, y + up * 2, z + d], [x - c, y + up * 2, z - d], look, [0, 0, 1, 1], [N, N, N, N]);
+  }
 };
 const paving = (b: Bag, x0: number, x1: number, z0: number, z1: number, c: RGB): void => { const n = Math.ceil((x1 - x0) / 5), m = Math.ceil((z1 - z0) / 4); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = x0 + (i * (x1 - x0)) / n, X = x0 + ((i + 1) * (x1 - x0)) / n, z = z0 + (j * (z1 - z0)) / m, Z = z0 + ((j + 1) * (z1 - z0)) / m; b.quad([x, KERB, Z], [X, KERB, Z], [X, KERB, z], [x, KERB, z], { c: mul(c, (i + j) % 2 ? 1 : 0.82), cell: CONCRETE, soft: true, gloss: 0.35 }); } };
 const post = (b: Bag, x: number, z: number, glow: Glow[]): void => { b.lathe([[0.2, 0], [0.08, 0.5], [0.06, 2.8]], 6, { c: IRON, gloss: 0.5 }, x, KERB, z); b.lathe([[0, 0], [0.2, 0.1], [0.25, 0.48], [0, 0.7]], 6, { c: [1, 0.74, 0.4], glow: hr.lamp > 0 ? 3.6 : 0.4 }, x, KERB + 2.8, z); if (hr.lamp > 0) glow.push({ p: b.point(x, KERB + 3.2, z), c: [1.8, 1.1, 0.48], size: 2 }); };

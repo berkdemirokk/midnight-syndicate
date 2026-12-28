@@ -143,7 +143,7 @@ export const roadMask = (): THREE.CanvasTexture => {
 const speckleBox = (c: CanvasRenderingContext2D, r: Rnd, x: number, y: number, w: number, h: number): void => { for (let i = 0; i < 90; i++) { const q = r() < 0.5 ? 30 : 220; c.fillStyle = `rgba(${q},${q},${q},.07)`; const s = 2 + r() * 9; c.beginPath(); c.ellipse(x + r() * w, y + r() * h, s, s, 0, 0, 7); c.fill(); } };
 
 /** Pavement: 5.8 m from the road edge to the wall, about 11.4 m along. Granite kerb, setts, a yellow tactile line, slabs, a drain slot. Alpha is not used. */
-export const paveMap = (): THREE.CanvasTexture => {
+export const paveMap = (tactile = true): THREE.CanvasTexture => {
   const W = 512, L = 1024, X = W / 5.8, r = seeded(51);
   return tile(canvas(W, L, c => {
     c.fillStyle = '#4b4844'; c.fillRect(0, 0, W, L);
@@ -151,7 +151,7 @@ export const paveMap = (): THREE.CanvasTexture => {
     for (let k = 0; k < 11; k++) { const y = (k * L) / 11, v = 118 + r() * 34; c.fillStyle = `rgb(${v},${v * 0.985},${v * 0.95})`; c.fillRect(0, y + 1.5, 0.45 * X, L / 11 - 3); c.fillStyle = '#0003'; c.fillRect(0, y + 1.5, 0.13 * X, L / 11 - 3); for (let q = 0; q < 5; q++) { c.fillStyle = '#2c2a2890'; c.beginPath(); c.arc(0.15 * X + r() * 3, y + r() * 90, 1 + r() * 4, 0, 7); c.fill(); } }
     const sett = (x0: number, x1: number, sx: number, sy: number, base: number, warm: number): void => { const n = Math.round(L / sy), h = L / n; for (let j = 0; j < n; j++) for (let x = x0 - (j % 2 ? sx / 2 : 0); x < x1; x += sx) { const v = base + (r() - 0.5) * 34, a = Math.max(x, x0), b = Math.min(x + sx, x1); if (b - a < 2) continue; c.fillStyle = `rgb(${v},${v * (0.985 - warm * 0.03)},${v * (0.96 - warm * 0.1)})`; c.fillRect(a + 0.9, j * h + 0.9, b - a - 1.8, h - 1.8); c.fillStyle = '#ffffff12'; c.fillRect(a + 1, j * h + 1, b - a - 2, 1.5); } };
     sett(0.47 * X, 1.5 * X, 11, 11, 84, 0.3); sett(1.5 * X, 4.7 * X, 35, 35.3, 122, 1); sett(4.7 * X, W, 11, 11, 78, 0.2);
-    c.fillStyle = '#9a7420'; c.fillRect(2.6 * X, 0, 35, L); for (let y = 0; y < L; y += 8.8) for (let k = 0; k < 4; k++) { c.fillStyle = '#c0953a'; c.beginPath(); c.arc(2.6 * X + 5 + k * 8.4, y + 4.4, 2.5, 0, 7); c.fill(); }
+    if (tactile) c.fillStyle = '#9a7420', c.fillRect(2.6 * X, 0, 35, L); if (tactile) for (let y = 0; y < L; y += 8.8) for (let k = 0; k < 4; k++) { c.fillStyle = '#c0953a'; c.beginPath(); c.arc(2.6 * X + 5 + k * 8.4, y + 4.4, 2.5, 0, 7); c.fill(); }
     c.fillStyle = '#1a1a1a'; c.fillRect(4.55 * X, 0, 9, L); c.fillStyle = '#6c6a66'; for (let y = 0; y < L; y += 6) c.fillRect(4.55 * X + 1, y, 7, 2.6);
     for (let i = 0; i < 260; i++) { const s = 8 + r() * 44, q = r() < 0.72 ? 0 : 255; c.fillStyle = `rgba(${q},${q},${q},${0.09 * r()})`; c.beginPath(); c.ellipse(40 + r() * W, r() * L, s, s * 0.8, 0, 0, 7); c.fill(); }
     for (let i = 0; i < 80; i++) { c.fillStyle = '#1b1a18a0'; c.beginPath(); c.arc(60 + r() * (W - 60), r() * L, 1.5 + r() * 1.6, 0, 7); c.fill(); }

@@ -263,6 +263,21 @@ const mosque = (b: Bag, half: number, set: number, glow: Glow[], r: () => number
   { const u = b.part(-W - 16, 0, mz - 4); tree(b, r, true, false); u(); } for (const x of [W + 8, W + 12]) { b.box(2.2, 0.1, 0.5, x, 0.6, mz + 9, { c: hex(0x7a5232) }, 'lrtfk'); b.box(2.2, 0.45, 0.07, x, 0.95, mz + 8.74, { c: hex(0x7a5232) }, 'lrtfk'); for (const d of [-0.9, 0.9]) b.box(0.08, 0.5, 0.45, x + d, 0.36, mz + 9, { c: IRON }, 'lrf'); }
   for (const x of [-W - 3, W + 5.5]) { const z = mz + W + 6; b.lathe([[0.18, 0], [0.08, 0.6], [0.06, 3.8]], 6, { c: IRON, gloss: 0.5 }, x, 0.14, z); b.lathe([[0, -0.25], [0.24, 0], [0, 0.26]], 6, { c: [1, 0.74, 0.44], glow: 4 }, x, 4.15, z); glow.push({ p: b.point(x, 4.15, z), c: [1.8, 1.1, 0.5], size: 2.4 }); }
   fence(b, half - 4.5, -0.6, 2.6);
+  if (b.lay.t.place === 'yildirim') tomb(b, -W - 17, mz + 10); // by the pavement at the far end: the house before the lot hides the near end from the road
+};
+/** Yıldırım's neighbour in Bursa is the Green Tomb: eight sides of turquoise tile under a lead dome, an arched window to a side, a door to the street. */
+const tomb = (b: Bag, x: number, z: number): void => {
+  const R = 4.4, A = R * Math.cos(Math.PI / 8), tile = hex(0x1f8a96), band: Look = { c: hex(0xd8ccb0), glow: 0.3 }, u = b.part(x, 0, z);
+  const side = (k: number, f: () => void): void => { const v = b.part(0, 0, 0, (k * Math.PI) / 4); f(); v(); };
+  const eight = b.part(0, 0, 0, Math.PI / 8); // a flat face to the street
+  b.lathe([[R + 0.5, 0], [R + 0.5, 0.5], [R, 0.5]], 8, band); b.lathe([[R, 0.5], [R, 7.2]], 8, { c: tile, glow: 0.34, gloss: 0.5 });
+  b.lathe([[R, 7.2], [R + 0.32, 7.35], [R + 0.32, 7.75], [R - 0.2, 7.8]], 8, band); b.lathe([[R - 0.7, 7.8], [R - 0.7, 9], [R - 0.45, 9.1]], 8, { c: mul(tile, 0.85), glow: 0.3 });
+  b.lathe([[3.95, 9.1], [3.8, 10.3], [3.2, 11.4], [2.2, 12.2], [1, 12.65], [0, 12.75]], 16, { c: hex(0x76808a), glow: 0.24, gloss: 0.6 });
+  eight();
+  b.lathe([[0.12, 12.7], [0.24, 12.9], [0.08, 13.2], [0, 13.9]], 6, { c: hex(0xd8b050), glow: 1.1, gloss: 1 });
+  for (let k = 0; k < 8; k++) side(k, () => { face(b, -1.35, 1.35, 0.9, 6.7, A + 0.03, mul(tile, 0.55), 0.3); face(b, -R * 0.37, R * 0.37, 6.85, 7.15, A + 0.04, hex(0x2a4a8a), 0.4);
+    if (k) arch(b, 0, 2.4, A + 0.06, 0.6, 2.6, k % 2 ? 0.75 : 0.2); else doors(b, 0, 0.5, A + 0.08, 0.85, 3.2); });
+  u();
 };
 /** The square: a lantern monument of four arches round a flame-topped shaft on the plaza, the tram at its edge, benches and tall lamps. */
 const square = (b: Bag, half: number, set: number, glow: Glow[], r: () => number): void => {

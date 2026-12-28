@@ -1,3 +1,4 @@
+import { PIECE } from '../src/race/smash';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROLLS } from '../src/race/ramps';
@@ -181,7 +182,7 @@ const standing = (r: Race): number => r.smash!.state.filter(s => !s).length;
 test('smashables: the same on every phone, off the racing line, none in a time trial or drift event', () => {
   for (const id of places) {
     const a = jumpRace(id).smash!, b = jumpRace(id).smash!; assert.ok(a.n >= 20 && a.n <= 120, `${id}: ${a.n}`); assert.deepEqual([a.kind, a.x, a.z, a.h], [b.kind, b.x, b.z, b.h]);
-    const r = jumpRace(id); for (let i = 0; i < a.n; i++) { const q = r.track.near(a.x[i], a.z[i], -1); assert.ok(Math.abs(q.d) < ROAD / 2 - 0.4 && q.s > 60, `${id}: thing ${i} at ${q.s} ${q.d}`); if (Math.abs(q.d) < 4.5) assert.ok(r.track.ramps.some(p => Math.abs(road(q.s, p.s, r.track.length)) < 16), `${id}: ${q.d} in the middle of the road`); }
+    const r = jumpRace(id); for (let i = 0; i < a.n; i++) { const q = r.track.near(a.x[i], a.z[i], -1); assert.ok((a.kind[i] === PIECE ? Math.abs(q.d) > ROAD / 2 && Math.abs(q.d) < ROAD / 2 + 3 : Math.abs(q.d) < ROAD / 2 - 0.4) && q.s > 60, `${id}: thing ${i} at ${q.s} ${q.d}`); if (Math.abs(q.d) < 4.5) assert.ok(r.track.ramps.some(p => Math.abs(road(q.s, p.s, r.track.length)) < 16), `${id}: ${q.d} in the middle of the road`); }
   }
   for (const mode of ['time', 'drift'] as const) assert.equal(new Race([KAGERO], 1, [], 1, 'coast', { mode }).smash, undefined, mode);
 });
@@ -194,6 +195,10 @@ test('smashables: a hit sends them flying, costs almost no speed, is counted, an
   const free = new Race([KAGERO], 1, [], 1, 'coast'); free.smash!.state.fill(2); free.phase = 'race'; free.clock = 10; free.player.place(free.track, q.s - 8, q.d); free.player.vx = free.track.tx[i] * 40; free.player.vz = free.track.tz[i] * 40; for (let k = 0; k < 120 * 3; k++) free.step(DT, go);
   assert.ok(c.speed > free.player.speed * 0.97, `${c.speed} against ${free.player.speed}`);
   assert.equal(standing(new Race([KAGERO], 1, [], 1, 'coast')), s.n); assert.ok(new Race([KAGERO], 1, [], 1, 'coast').smash!.knocks === 0);
+});
+test('smashables: what stands on the pavement breaks when a car scrapes the wall beside it, and not otherwise', () => {
+  const r = new Race([KAGERO], 1, [], 1, 'coast'), s = r.smash!, th = s.things[0], c = r.player, side = Math.sign(th.d), go40 = (d: number): void => { c.place(r.track, th.s, d * side); const i = c.idx % r.track.n; c.vx = r.track.tx[i] * 30; c.vz = r.track.tz[i] * 30; s.step(DT, r.track, r.cars, c); };
+  go40(4.5); assert.equal(s.state[th.first], 0); go40(6.45); for (let j = th.first; j < th.first + th.n; j++) assert.equal(s.state[j], 1); assert.equal(s.knocks, 1);
 });
 test('smashables: a car in the air passes over them, and a rival knocks them without counting for the player', () => {
   const r = new Race(undefined, 1, undefined, 1, 'coast'), s = r.smash!, q = r.track.near(s.x[0], s.z[0], -1), me = r.player;

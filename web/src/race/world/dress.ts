@@ -9,6 +9,8 @@ import type { Parked } from './traffic';
 import { SQUARE } from './quay';
 import { hr } from './hour';
 import { smallThings } from './detail';
+import { streetPine } from './roma';
+import { palm } from './izmir';
 import { bicycle, bins, cart, cat, dish, flag, litter, pot, postbox, vending } from './props';
 
 const IRON = hex(0x1d2024), BLACK = hex(0x0e0f12), WARM: RGB = [1, 0.66, 0.34], WOOD = hex(0x7a5232), P2 = Math.PI * 2;
@@ -36,7 +38,7 @@ const lantern = (b: Bag, full: boolean, sd: number, jp: boolean): void => {
 
 /** The plain street light of a residential quarter: a grey steel pole, one arm out over the road, a flat sodium head lit from below. sd: the side it stands on. */
 const streetLight = (b: Bag, full: boolean, sd: number, jp: boolean): void => {
-  const k: Look = { c: hex(jp ? 0x8a9296 : 0x5e6266), gloss: full ? 0.4 : 0 }, y = KERB, o = -sd, thin = jp ? 0.65 : 1; // +x is the right of the road, so the arm reaches to -sd
+  const tall = !jp && ['bagdat', 'ankara', 'izmir'].includes(b.lay.t.place), k: Look = { c: hex(jp ? 0x8a9296 : tall ? 0x9a9ea2 : 0x5e6266), gloss: full ? 0.4 : 0, glow: tall && hr.lamp > 0 ? 0.42 : undefined }, y = KERB, o = -sd, thin = jp ? 0.65 : 1; // +x is the right of the road, so the arm reaches to -sd; the tall grey masts stay readable at night
   b.lathe([[0.13 * thin, 0], [0.1 * thin, 0.5], [0.06 * thin, 6.1], [0, 6.15]], full ? 6 : 3, k, 0, y); b.tube([[0, y + 5.85, 0], [o * 0.45, y + 6.22, 0], [o * 1.15, y + 6.3, 0]], 0.045, full ? 4 : 3, k);
   b.box(0.78, 0.15, 0.34, o * 1.42, y + 6.26, 0, k, full ? 'lrtfk' : 'tf'); b.box(0.62, 0.04, 0.26, o * 1.42, y + 6.17, 0, { c: jp ? [1, 0.88, 0.7] : WARM, glow: 5 }, 'b');
 };
@@ -48,7 +50,7 @@ export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void
     if (full) b.tube([[lean * 0.8, y + h - 0.55, lz * 0.8], [lean + c * len * 0.16, y + h + up * 0.16, lz + d * len * 0.16], m, e], [0.13, 0.095, 0.06, 0.022], 6, bark); tips.push({ p: e, s: 1 }, { p: [m[0] + d * 0.4, m[1] + 0.75, m[2] - c * 0.4], s: 0.85 }); }
   tips.push({ p: [lean, y + h + 2.5 + r() * 0.7, lz], s: 0.95 }); const mid: RGB = [lean, y + h + 1.3, lz], k = full ? 5 : 1;
   for (const { p, s } of tips) for (let j = 0; j < k; j++) { const rim = j === 4, z = s * (full ? (rim ? 0.32 + r() * 0.16 : 0.5 + r() * 0.42) : 1.15 + r() * 0.3), o = (): number => (full ? (r() - 0.5) * (rim ? 2.5 : 1.35) : 0), x = p[0] + o(), Y = p[1] + o() * 0.7, q = p[2] + o(), t = (r() - 0.5) * 1.7, c = Math.cos(t) * z, d = Math.sin(t) * z, e = (r() - 0.5) * z * 1.1, w = r() < 0.5 ? -1 : 1, N: RGB = [x - mid[0], (Y - mid[1]) * 0.8 + 0.1, q - mid[2]];
-    b.quad([x - c * w, Y - z, q - d * w + e], [x + c * w, Y - z, q + d * w + e], [x + c * w, Y + z, q + d * w - e], [x - c * w, Y + z, q - d * w - e], { c: mul([1, 1, 1], (0.6 + r() * 0.6) * (1 + 0.3 * Math.max(-0.5, Math.min(1, Y - mid[1])))), cell: LEAF[Math.floor(r() * 2)], leaf: true, sway: full ? 0.075 : 0 }, [0, 0, 1, 1], [N, N, N, N]); }
+    b.quad([x - c * w, Y - z, q - d * w + e], [x + c * w, Y - z, q + d * w + e], [x + c * w, Y + z, q + d * w - e], [x - c * w, Y + z, q - d * w - e], { c: mul([1, 1, 1], (0.6 + r() * 0.6) * (1 + 0.3 * Math.max(-0.5, Math.min(1, Y - mid[1])))), cell: LEAF[b.lay.t.place === 'kyoto' ? (r(), 1) /* all cherry: the city paints its blossom into that frame */ : Math.floor(r() * 2)], leaf: true, sway: full ? 0.075 : 0 }, [0, 0, 1, 1], [N, N, N, N]); }
 };
 
 const chair = (b: Bag, x: number, z: number, a: number): void => { const it = b.lay.place.country === 'it', u = b.part(x, KERB, z, a), k: Look = it ? { c: hex(0x1c3a30), gloss: 0.7 } : { c: WOOD };
@@ -157,29 +159,33 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, land = lay.place.country, jp = land === 'jp', it = land === 'it', SEA_TO = lay.sea, WALK = lay.walk, kerbs = st.edge === 'kerb', both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
   const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void, size = 1): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot, size); f(b, q, full); }); };
   /** On the widest pavements the planes are grown trees: their crowns reach over the parked cars and out above the road. */
-  const grown = st.trees >= 1 && WALK >= 8 ? 1.5 : 1, doors = houses.flatMap(h => (h.door === undefined ? [] : [h.door]));
+  const grown = st.trees >= 1 && WALK >= 8 ? 1.5 : 1, place = lay.t.place, tall = place === 'bagdat' || place === 'ankara' || place === 'izmir' ? 1.3 : 0, doors = houses.flatMap(h => (h.door === undefined ? [] : [h.door]));
+  /** The street tree of the place: stone pines in Rome, date palms along the water of İzmir and Naples (pines inland there), the grown plane elsewhere. */
+  const plant = (s: number, d: number, size = 1, pit = true): void => twin(s, d, 0, (b, q, f) => { if (place === 'izmir' || (place === 'napoli' && s < SEA_TO)) palm(b, q, 0, 0, 8.4 + q() * 1.4, f ? glow : undefined, f ? 1 : 2); else if (place === 'roma' || place === 'napoli') streetPine(b, q, f); else tree(b, q, f, pit); }, size);
   /** A two-wheeler at the kerb: our own scooter, or in Japan mostly a bicycle. Abroad the scooter is the lighter cut: the fine one outweighs a parked car. */
   const wheels = (s: number, d: number, rot: number): void => twin(s, d, rot, (b, q, f) => { const u = b.part(0, KERB, 0), c = Math.floor(q() * SERCE_PAINTS.length); if (jp && c % 3) { u(); bicycle(b, c, f); return; } serce(b, SERCE_PAINTS[c], f && land === 'tr'); u(); });
   /** A car at the kerb; in Italy now and then a scooter has the space instead. */
   const park = (s: number, sd: number): void => { const seed = Math.floor(r() * 1e6) + 1; if (it && seed % 5 === 0) for (const o of [-0.7, 0.7]) wheels(s + o, sd * (H + 1.05), (sd * Math.PI) / 2 + 0.3); else cars.push({ s, d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed, smart: st.smart }); };
-  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (st.wires) { both(s % L, (b, full) => { b.at(s, sd * LAMP_D); streetLight(b, full, sd, jp); }); const p = t.at(s, sd * (LAMP_D - 1.42)); glow.push({ p: new THREE.Vector3(p.x, KERB + 6.08, p.z), c: jp ? [1.7, 1.4, 1] : [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
+  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (st.wires || tall) { const k = tall || 1; both(s % L, (b, full) => { b.at(s, sd * LAMP_D, 0, 0, k); streetLight(b, full, sd, jp); }); const p = t.at(s, sd * (LAMP_D - 1.42 * k)); glow.push({ p: new THREE.Vector3(p.x, (KERB + 6.08) * k, p.z), c: jp ? [1.7, 1.4, 1] : [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
     both(s % L, (b, full) => { b.at(s, sd * LAMP_D); if (land === 'tr') lamp(b, full); else lantern(b, full, sd, jp); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of land === 'tr' ? [-0.82, 0.82] : []) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
+    // Rome and Naples keep their avenue trees close; İzmir's palms stand on the city side of the quay road only
+    const trees = place === 'roma' || place === 'napoli' ? Math.max(st.trees, 0.7) : place === 'izmir' && sd > 0 && S(13) < SEA_TO ? 0.45 : st.trees;
     // In a residential quarter the kerbs of the block streets are lined too, behind the bollards; gaps where the bend begins and ends and at the doors
     if (kerbs && !straight && house) { const parked = r() < Math.min(0.85, st.parked + 0.15); let n = 0;
       if (parked) for (let k = 0; k < 4; k++) { const q = S(4.5 + k * 5.6 + r() * 0.4); /* bumper to bumper, as a quarter parks */ if ((Math.abs(lay.curve(q - 4)) < BEND) !== (Math.abs(lay.curve(q + 4)) < BEND) || doors.some(x => Math.abs(x - q) < 3.2) || r() < 0.1) continue; park(q, sd); n++; }
       if (r() < st.scooter && !doors.some(x => Math.abs(x - S(1.6)) < 1.5)) wheels(S(1.6), sd * (H + 1.05), (sd * Math.PI) / 2 + 0.35);
-      if (!n && st.trees && r() < st.trees * 2) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true)); }
+      if (!n && st.trees && r() < st.trees * 2) plant(S(13), sd * (H + 1.9)); }
     else if (straight && house && r() < st.parked) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) park(S(5.4 + k * 6.4 + r() * 0.7), sd);
-      if (st.trees >= 1) for (const o of grown > 1 ? (n < 3 ? [2.6, 21.5] : [2.6]) : n < 3 ? [21.5] : [2.6]) twin(S(o), sd * (H + 1.3), 0, (b, q, f) => tree(b, q, f, true), grown); } // a plane tree between the parked cars
-    else if (straight && st.trees) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); if (r() < st.trees) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); }
+      if (st.trees >= 1 || (trees !== st.trees && r() < trees)) for (const o of grown > 1 ? (n < 3 ? [2.6, 21.5] : [2.6]) : n < 3 ? [21.5] : [2.6]) plant(S(o), sd * (H + 1.3), grown); } // a tree between the parked cars
+    else if (straight && trees) { plant(S(9), sd * (H + 1.25), grown); if (r() < trees) plant(S(18), sd * (H + 1.25), grown); }
     else if (!kerbs && (!out || lay.bend(S(13), 10) < BEND)) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); if (jp) fence(b, f, Math.round(S(o) / 2.4) % 11 < 2); else bollard(b, f); }); }
-    if (!straight && !kerbs && r() < (st.trees < 0.1 ? st.trees * 2 : 0.6) && st.trees) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
+    if (!straight && !kerbs && r() < (trees < 0.1 ? trees * 2 : 0.6) && trees) plant(S(13), sd * (H + 1.9));
     if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, ((jp ? -sd : sd) * Math.PI) / 2); (jp ? bins : bin)(pick(s).near); }
     // People: more by the shops, a few along the water
-    const n = Math.round((house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3)) * st.people); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
+    const n = Math.round((house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3)) * st.people * (place === 'ankara' ? 0.82 : 1) /* over the triangle budget at the start line otherwise */); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
       const walk = r() < 0.62, seed = r(), rot = walk ? 0 : r() * 6.28; spots.push({ s, d, rot, pose: walk ? 'walk' : 'stand', seed }); if (pair) spots.push({ s: walk ? s : s + Math.cos(rot) * 0.1 + 0.55, d: d + (walk ? 0.55 * sd : 0.2), rot: walk ? 0 : rot + 2.6, pose: walk ? 'walk' : 'stand', seed: walk ? seed : r(), look: r() }); }
     if (r() < st.scooter && straight && house) wheels(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35);
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }
@@ -206,8 +212,8 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   for (let s = 0; s < L - 3; s += 4) { const c = lay.curve(s + 2); if (Math.abs(c) < BEND) continue; const out = c > 0 ? -1 : 1, len = Math.min(4, L - s);
     if (!kerbs) { if (!lay.lane(s + 2, out)) both(s, (b, f) => barrier(b, lay, s, len, out, f)); } else for (const sd of [out, -out]) if (!lay.lot(s + 2, sd) && !lay.lane(s + 2, sd)) both(s, (b, f) => kerbGuard(b, lay, s, len, sd, sd === out, f)); }
   // The road's ironwork, near only: a cover in the lane here and there, a drain grate against each kerb
-  const iron = seeded(5150); for (let s = 17, k = 0; s < L - 8; s += 31, k++) { const b = pick(s).near, x = (iron() - 0.5) * (H * 1.4), R = 0.42; b.at(s, 0);
-    const P = (i: number, q: number, y: number): RGB => [x + Math.cos((i / 8) * P2) * q, y, Math.sin((i / 8) * P2) * q]; for (const [q, y, c] of [[R, 0.011, k % 3 ? 0x3c3d40 : 0x443e38], [R * 0.84, 0.013, 0x1b1c1f]] as const) for (let i = 0; i < 8; i += 2) b.quad([x, y, 0], P(i + 2, q, y), P(i + 1, q, y), P(i, q, y), { c: hex(c) }); // no gloss: that is a window pane's mirror, and turned the lids into bright plates
+  const iron = seeded(5150); for (let s = 17, k = 0; s < L - 8; s += 31, k++) { const b = pick(s).near, x = (iron() - 0.5) * (H * 1.4), R = 0.34; b.at(s, 0);
+    const P = (i: number, q: number, y: number): RGB => [x + Math.cos((i / 12) * P2) * q, y, Math.sin((i / 12) * P2) * q]; for (const [q, y, c] of [[R, 0.011, k % 3 ? 0x55565a : 0x5a524a], [R * 0.86, 0.013, 0x36373b]] as const) for (let i = 0; i < 12; i += 2) b.quad([x, y, 0], P(i + 2, q, y), P(i + 1, q, y), P(i, q, y), { c: hex(q < R && i % 4 ? 0x2c2d31 : c) }); // no gloss: that is a window pane's mirror, and turned the lids into bright plates
     for (const sd of [-1, 1]) { const d = sd * (H - 0.3); b.at(s + 13 + sd * 4, 0); for (const [w, len, y, c] of [[0.24, 0.42, 0.011, 0x4a4c50], [0.17, 0.34, 0.013, 0x15171a]] as const) b.quad([d - w, y, len], [d + w, y, len], [d + w, y, -len], [d - w, y, -len], { c: hex(c) }); } }
   // Strings of lights with the star belong to Istanbul
   if (st.garland && land === 'tr' && lay.t.place !== 'izmir') for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) if (!lay.t.way(s)) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);

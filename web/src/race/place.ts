@@ -42,6 +42,8 @@ export interface Place {
   shato?: number;
   /** Lanes paved with stone setts between these distances along the lap (the rest is asphalt), and the water is a narrow inlet whose far bank is this close, metres. */
   setts?: [number, number]; inlet?: number;
+  /** How the carriageway looks where the real street is laid in stone: look only, no other effect. */
+  paving?: { from: number; to: number; stone: 'granite' | 'sampietrini' | 'pale' | 'basalt' };
 }
 /** A lap through a grid of blocks: corners of the street plan, each rounded to radius r (or its own third number), sampled every few metres. */
 const blocks = (corners: ([number, number] | [number, number, number])[], r0: number, step = 8): [number, number][] => {
@@ -68,6 +70,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   beyoglu: { country: 'tr', name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: [[0, 350], [0, 150], [0, -80], [0, -300], [-4, -390], [30, -450], [100, -450], [130, -390], [125, -300], [170, -230], [240, -220], [265, -150], [230, -80], [150, -60], [110, -5], [125, 70], [200, 90], [238, 155], [214, 232], [150, 250], [112, 300], [135, 375], [102, 436], [40, 436], [5, 400]],
     sea: 0, walk: 5.5, tram: 660,
     lots: [{ what: 'square', s: 55, len: 96, side: 1, set: 26 }, { what: 'church', s: 392, len: 30, side: -1, set: 9 }, { what: 'consulate', s: 560, len: 40, side: 1, set: 10 }],
+    paving: { from: 0, to: 660, stone: 'granite' },
     houses: { kinds: [1, 3, 5, 7, 4, 1, 6, 5, 0, 3, 2], floors: (_s, x) => (x < 0.25 ? 3 : x < 0.75 ? 4 : 5), tall: 1.08, block: 0, arcade: 9 },
     street: { parked: 0.05, trees: 0, cafe: 0.14, scooter: 0.1, people: 1.7, garland: 15 } },
   /** Nişantaşı: a flowing boulevard, wide pavements, plane trees, rounded apartment blocks over bright shop windows. */
@@ -110,6 +113,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   /** Naples: along the bay with the volcano across the water, past the castle, then up between tall houses hung with washing. */
   napoli: { country: 'it', name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [0, 110], [-10, -90], [0, -290], [14, -440], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
     sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
+    paving: { from: 740, to: 1e5, stone: 'basalt' },
     houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
     street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 34 } },
   /** Como: the lake shore under dark mountains, a round hall on the water, then the old town and its cathedral square. */
@@ -121,6 +125,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   roma: { country: 'it', name: { tr: 'Roma', en: 'Rome' },
     pts: blocks([[0, 340], [0, 60], [-26, -140], [-6, -340], [120, -440], [270, -400], [300, -260], [180, -160], [170, -20], [300, 40], [430, -10], [480, 130], [390, 250], [250, 220], [150, 300], [120, 430], [20, 430]], 52),
     sea: 0, walk: 6, lots: [{ what: 'own', s: 300, len: 84, side: 1, set: 14, foot: [-24, 34, 48, 26] }, { what: 'own', s: 1460, len: 50, side: 1, set: 17, foot: [-4, 18, 10, 18] }],
+    paving: { from: -200, to: 1e5, stone: 'sampietrini' },
     houses: { kinds: [1], floors: (_s, x) => (x < 0.35 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, front: [11, 4.5] },
     street: { parked: 0.16, trees: 0.45, cafe: 0.5, scooter: 0.55, people: 1.5, garland: 0 } },
   /** Osaka: a canal lined with giant lit signs on the left, then the food streets behind it. */
@@ -133,6 +138,7 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   kyoto: { country: 'jp', name: { tr: 'Kyoto', en: 'Kyoto' },
     pts: [[0, 330], [0, 150], [12, -30], [-6, -200], [12, -340], [90, -425], [190, -400], [215, -300], [165, -200], [200, -100], [300, -80], [390, -140], [470, -70], [455, 50], [350, 95], [290, 180], [330, 290], [265, 385], [150, 400], [75, 430], [14, 400]],
     sea: 0, walk: 4, setts: [420, 1500], lots: [{ what: 'own', s: 330, len: 60, side: 1, set: 30, foot: [-10, 7, 14, 38] }, { what: 'own', s: 1580, len: 44, side: 1, set: 18, foot: [-6, 8, 12, 10] }],
+    paving: { from: -200, to: 1e5, stone: 'pale' },
     houses: { kinds: [1], floors: (_s, x) => (x < 0.85 ? 2 : 3), tall: 1, block: 1, arcade: 0, front: [6, 3.5] },
     street: { parked: 0.05, trees: 0.35, cafe: 0, scooter: 0.12, people: 1.1, garland: 0, edge: 'kerb' } },
   /** Izmir: the long quay with its palms and grass, the clock tower square, then the lanes of the old bazaar. */

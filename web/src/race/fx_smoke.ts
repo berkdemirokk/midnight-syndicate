@@ -1,4 +1,5 @@
 /** Smoke, dust and mist: wisps from a drawn atlas, lit by the four nearest street lamps and the tail lamps, that curl, thin into holes and fade into the road. One draw. */
+import { seen } from './world/hills';
 import * as THREE from 'three';
 import { seeded } from './world/kit';
 import { hr, vec } from './world/hour';
@@ -82,7 +83,7 @@ export class Puffs {
   cover(cam: THREE.PerspectiveCamera): number {
     const A = this.pos.array as Float32Array, S = this.sr.array as Float32Array, t = Math.tan((cam.fov * Math.PI) / 360); let sum = 0;
     const v = new THREE.Vector3();
-    for (let i = 0; i < this.g.instanceCount; i++) { v.set(A[i * 3], A[i * 3 + 1], A[i * 3 + 2]); const dist = v.distanceTo(cam.position); v.project(cam); if (v.z > 1 || Math.abs(v.x) > 1.3 || Math.abs(v.y) > 1.3) continue; const h = Math.min(S[i * 3], dist * 0.17) / (dist * t); sum += (h * h * 0.72) / cam.aspect; }
+    for (let i = 0; i < this.g.instanceCount; i++) { seen(v.set(A[i * 3], A[i * 3 + 1], A[i * 3 + 2]), cam); const dist = v.distanceTo(cam.position); v.project(cam); if (v.z > 1 || Math.abs(v.x) > 1.3 || Math.abs(v.y) > 1.3) continue; const h = Math.min(S[i * 3], dist * 0.17) / (dist * t); sum += (h * h * 0.72) / cam.aspect; }
     return sum;
   }
 }

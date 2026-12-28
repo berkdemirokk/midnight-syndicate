@@ -23,7 +23,15 @@ const signs = (c: CanvasRenderingContext2D): void => {
   ['御茶', '京菓子', '清水焼', '団子', '旅籠', '扇'].forEach((t, i) => { const x = 1024 + i * 64, n = [...t], h = Math.min(54, 168 / n.length); wood(x, 0, 64, 192, i + 3, true); c.font = `800 ${h * 0.86}px ${FONT}`; n.forEach((l, k) => c.fillText(l, x + 32, 97 + (k - (n.length - 1) / 2) * h)); });
   for (const [x, a, b, ink, t] of [[1408, '#9a8458', '#fff0c8', '#1a0e08', '茶屋'], [1472, '#5a0a06', '#f04a28', '#14100e', '甘味']] as const) { const g = c.createLinearGradient(x, 0, x + 64, 0); g.addColorStop(0, a); g.addColorStop(0.5, b); g.addColorStop(1, a); c.fillStyle = g; c.fillRect(x, 0, 64, 192); c.fillStyle = '#00000028'; for (let y = 18; y < 176; y += 10) c.fillRect(x, y, 64, 2); c.fillStyle = '#100c0a'; c.fillRect(x, 0, 64, 16); c.fillRect(x, 176, 64, 16); c.fillStyle = ink; c.font = `800 42px ${FONT}`; [...t].forEach((l, k) => c.fillText(l, x + 32, 68 + k * 56)); }
   c.fillStyle = '#e8dcc0'; c.fillRect(1408, 256, 128, 64); c.fillStyle = '#1a0e08'; c.font = `800 15px ${FONT}`; c.fillText('お品書き', 1472, 270); c.font = `600 12px ${FONT}`; c.fillText('抹茶と和菓子', 1472, 291, 112); c.fillText('みたらし団子', 1472, 308, 112);
+  blossom(c, 1152, 512, seeded(79));
   c.restore();
+};
+/** A spray of cherry blossom over the second leaf frame (1152, 512): dark twigs under clusters of pale five-petalled flowers. */
+const blossom = (c: CanvasRenderingContext2D, x: number, y: number, r: Rnd): void => {
+  c.clearRect(x, y, 256, 256); c.strokeStyle = '#4a3028'; for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283 + r(); c.lineWidth = 2.5; c.beginPath(); c.moveTo(x + 128, y + 150); c.quadraticCurveTo(x + 128 + Math.cos(a) * 30, y + 128 + Math.sin(a) * 30, x + 128 + Math.cos(a) * 84, y + 128 + Math.sin(a) * 78); c.stroke(); }
+  for (let i = 0; i < 300; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 104, px = x + 128 + Math.cos(a) * d, py = y + 128 + Math.sin(a) * d * 0.92, s = 5 + r() * 4, v = 0.62 + (i / 300) * 0.3 + r() * 0.08;
+    c.fillStyle = `rgb(${255 * v},${(178 + r() * 40) * v},${(212 + r() * 30) * v})`; for (let k = 0; k < 5; k++) { const q = (k / 5) * 6.283 + i; c.beginPath(); c.arc(px + Math.cos(q) * s * 0.55, py + Math.sin(q) * s * 0.55, s * 0.5, 0, 6.3); c.fill(); }
+    c.fillStyle = `rgb(${190 * v},${90 * v},${110 * v})`; c.beginPath(); c.arc(px, py, s * 0.2, 0, 6.3); c.fill(); }
 };
 
 const TIMBER = [0x5a3a26, 0x3e2a1e, 0x6a4430, 0x34261c, 0x503826].map(hex), PLASTER = [0xd8cdb4, 0xc8b48a, 0xb89878, 0xe2dccc, 0x9a8a70].map(hex), INK = hex(0x150f0b), BAMBOO = hex(0xb89a58), WEATHERED = hex(0x7c7058), STONE = hex(0x8a867c);
@@ -58,7 +66,7 @@ const garden = (b: Bag, h: House, r: Rnd, wood: Look): void => {
   for (let i = 0; i < 3; i++) F(-w + (i * h.w) / 3, -w + ((i + 1) * h.w) / 3, KERB, KERB + 4.2, -5.2, { c: mul(wood.c, 1.2), cell: BOARD }, [0, 0, 1, 1]); if (on) F(-w * 0.5, w * 0.2, KERB + 2.5, KERB + 3.6, -5.18, { c: [1, 0.72, 0.4], glow: 0.55 }); eave(b, -w, w, KERB + 4.1, KERB + 5.4, -8, -4.4, wood, false);
   for (const e of [-1, 1]) b.quad([e * w, KERB, e > 0 ? 0 : -5.2], [e * w, KERB, e > 0 ? -5.2 : 0], [e * w, top, e > 0 ? -5.2 : 0], [e * w, top, e > 0 ? 0 : -5.2], plaster);
   // The tree
-  const tx = gx > 0 ? -w * 0.5 : w * 0.5, maple = r() < 0.45, bark: Look = { c: [1, 1, 1], cell: BARK }, crown: Look = { c: maple ? [1.9, 0.36, 0.16] : [0.5, 0.85, 0.55], cell: LEAF[h.i % 2], leaf: true, sway: 0.04, glow: on ? (maple ? 0.34 : 0.2) : undefined };
+  const tx = gx > 0 ? -w * 0.5 : w * 0.5, maple = r() < 0.45, bark: Look = { c: [1, 1, 1], cell: BARK }, crown: Look = { c: maple ? [1.9, 0.36, 0.16] : [0.5, 0.85, 0.55], cell: LEAF[0], leaf: true, sway: 0.04, glow: on ? (maple ? 0.34 : 0.2) : undefined };
   b.tube([[tx, KERB, -2], [tx + 0.3, 1.9, -1.8], [tx - 0.2, 3.2, -1.4], [tx + 0.1, 4, -1.3]], [0.2, 0.15, 0.1, 0.05], 5, bark);
   for (const [dx, y, z, s] of maple ? [[0, 3.9, -1.3, 1.7], [-0.8, 3.3, -1.8, 1.3], [0.9, 3.5, -0.9, 1.3]] : [[0.2, 4.2, -1.3, 1.2], [-0.9, 3.2, -1.2, 1.1], [0.9, 2.7, -1.9, 1]]) { b.quad([tx + dx - s, y - s * 0.6, z], [tx + dx + s, y - s * 0.6, z], [tx + dx + s, y + s * 0.6, z], [tx + dx - s, y + s * 0.6, z], crown); b.quad([tx + dx - s, y, z + s * 0.8], [tx + dx + s, y, z + s * 0.8], [tx + dx + s, y + 0.2, z - s * 0.8], [tx + dx - s, y + 0.2, z - s * 0.8], crown); b.quad([tx + dx, y - s * 0.55, z + s], [tx + dx, y - s * 0.55, z - s], [tx + dx, y + s * 0.55, z - s], [tx + dx, y + s * 0.55, z + s], crown); }
 };
@@ -131,7 +139,7 @@ const cedar = (b: Bag, x: number, z: number, ht: number, y = KERB, kind = Math.a
   // 0: a tall narrow cryptomeria, 1: broad layered boughs to the ground, 2: a bare bole under a high crown
   const [from, tiers, reach, droop] = [[0.2, 12, 0.21, 0.55], [0.12, 9, 0.3, 0.35], [0.38, 8, 0.25, 0.3]][kind], R = ht * reach, q = seeded(Math.abs(Math.round(x * 31 + z * 57)) + 5), u = b.part(x, y, z, q() * 6);
   b.lathe([[ht * 0.028 + 0.1, 0], [ht * 0.02 + 0.04, ht * 0.35], [0.05, ht * 0.95]], 6, { c: [0.45, 0.36, 0.32], cell: BARK });
-  const leaf = (k: number): Look => ({ c: mul(kind === 2 ? [0.34, 0.6, 0.5] : [0.24, 0.52, 0.58], k), cell: LEAF[kind === 1 ? 0 : 1], soft: true, leaf: true, sway: 0.035 });
+  const leaf = (k: number): Look => ({ c: mul(kind === 2 ? [0.34, 0.6, 0.5] : [0.24, 0.52, 0.58], k), cell: LEAF[0], soft: true, leaf: true, sway: 0.035 });
   for (let i = 0; i < tiers; i++) { const f = i / tiers, yy = ht * (from + (0.93 - from) * f), len = R * (1 - f * 0.75) * (0.85 + q() * 0.3), n = i > tiers - 3 ? 3 : 5;
     for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2 + i * 1.3 + q() * 0.5, c = Math.cos(a), s = Math.sin(a), W = len * 0.85, Y = yy + q() * ht * 0.025, E = Y - len * droop, M = Y + len * 0.12 - len * droop * 0.45, k = leaf(0.7 + q() * 0.6 + f * 0.3);
       // two halves that fold down at the tip, so a bough hangs instead of sticking out flat
@@ -143,7 +151,7 @@ const cedar = (b: Bag, x: number, z: number, ht: number, y = KERB, kind = Math.a
 /** A clump of bamboo: three leaning culms under feathery heads. */
 const bamboo = (b: Bag, x: number, z: number, r: Rnd): void => {
   for (let i = 0; i < 3; i++) { const X = x + (r() - 0.5) * 1.1, Z = z + (r() - 0.5) * 0.9, ht = 5.5 + r() * 3, lean = (r() - 0.5) * 1.2; b.tube([[X, KERB, Z], [X + lean, KERB + ht, Z]], [0.075, 0.035], 3, { c: hex(i ? 0x6a8a3a : 0x8a9a48) });
-    for (let k = 0; k < 3; k++) { const f = 0.45 + k * 0.25, y = KERB + ht * f, cx = X + lean * f, s = 0.75 + r() * 0.5, t = (r() - 0.5) * 1.4; b.quad([cx - s, y - s * 0.7, Z - t * s * 0.5], [cx + s, y - s * 0.7, Z + t * s * 0.5], [cx + s, y + s * 0.8, Z + t * s * 0.5], [cx - s, y + s * 0.8, Z - t * s * 0.5], { c: mul([0.45, 0.8, 0.42], 0.6 + r() * 0.7), cell: LEAF[1], soft: true, leaf: true, sway: 0.07 }); } }
+    for (let k = 0; k < 3; k++) { const f = 0.45 + k * 0.25, y = KERB + ht * f, cx = X + lean * f, s = 0.75 + r() * 0.5, t = (r() - 0.5) * 1.4; b.quad([cx - s, y - s * 0.7, Z - t * s * 0.5], [cx + s, y - s * 0.7, Z + t * s * 0.5], [cx + s, y + s * 0.8, Z + t * s * 0.5], [cx - s, y + s * 0.8, Z - t * s * 0.5], { c: mul([0.45, 0.8, 0.42], 0.6 + r() * 0.7), cell: LEAF[0], soft: true, leaf: true, sway: 0.07 }); } }
 };
 /** A plastered garden wall under its tiled cap, along x. */
 const court = (b: Bag, x0: number, x1: number, z: number): void => {
@@ -228,7 +236,7 @@ const lot: City['lot'] = (b, l, n, glow) => {
     for (const x of [-9, 9]) for (const z of [-2, 9, 20]) toro(b, x, KERB, z, glow, 1.15);
     for (const [x, z, h] of [[-19, -18, 13], [-24, -6, 10], [-15, -23, 11], [18, -20, 14], [24, -9, 11], [-22, 14, 8], [23, 12, 9]]) cedar(b, x, z, h);
     // Maples turned red either side of the court
-    for (const [x, z] of [[-17, 3], [16, 0], [18, 20], [-18, 24]]) { b.tube([[x, KERB, z], [x + 0.4, 1.8, z], [x - 0.2, 3.1, z + 0.2]], [0.3, 0.2, 0.08], 6, { c: [1, 1, 1], cell: BARK }); for (const [dx, y, dz, s] of [[0, 3.8, 0, 2.6], [-1.5, 3, 0.6, 1.9], [1.5, 3.1, -0.5, 2]]) for (let k = 0; k < 3; k++) { const a = (k * Math.PI) / 3, c = Math.cos(a) * s, q = Math.sin(a) * s; b.quad([x + dx - c, y - s * 0.55, z + dz - q], [x + dx + c, y - s * 0.55, z + dz + q], [x + dx + c, y + s * 0.55, z + dz + q], [x + dx - c, y + s * 0.55, z + dz - q], { c: [1.9, 0.34, 0.14], cell: LEAF[k % 2], leaf: true, sway: 0.04, glow: on ? 0.42 : undefined }); } }
+    for (const [x, z] of [[-17, 3], [16, 0], [18, 20], [-18, 24]]) { b.tube([[x, KERB, z], [x + 0.4, 1.8, z], [x - 0.2, 3.1, z + 0.2]], [0.3, 0.2, 0.08], 6, { c: [1, 1, 1], cell: BARK }); for (const [dx, y, dz, s] of [[0, 3.8, 0, 2.6], [-1.5, 3, 0.6, 1.9], [1.5, 3.1, -0.5, 2]]) for (let k = 0; k < 3; k++) { const a = (k * Math.PI) / 3, c = Math.cos(a) * s, q = Math.sin(a) * s; b.quad([x + dx - c, y - s * 0.55, z + dz - q], [x + dx + c, y - s * 0.55, z + dz + q], [x + dx + c, y + s * 0.55, z + dz + q], [x + dx - c, y + s * 0.55, z + dz - q], { c: [1.9, 0.34, 0.14], cell: LEAF[0], leaf: true, sway: 0.04, glow: on ? 0.42 : undefined }); } }
     b.extra = [];
     // A low wall with a tiled cap closes the street side, open in the middle
     for (const e of [-1, 1]) { const x = e * (half / 2 + 2.4), w = half - 4.8; b.box(w, 1, 0.3, x, KERB + 0.5, l.set - 0.4, { c: PLASTER[0] }, 'lrfk'); b.box(w + 0.1, 0.16, 0.5, x, KERB + 1.08, l.set - 0.4, RIDGE, 'lrtfk'); for (const q of [e * 4.8, e * (half - 0.3)]) { b.box(0.45, 1.5, 0.45, q, KERB + 0.75, l.set - 0.4, { c: TIMBER[1], cell: BOARD }, 'lrtfk'); } toro(b, e * 4, KERB, l.set - 1.4, glow); } }

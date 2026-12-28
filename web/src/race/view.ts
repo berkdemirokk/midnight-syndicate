@@ -1,4 +1,5 @@
 /** What a race looks like: cars, chase camera, lights that follow the player, effects. Reads the simulation, never writes it. */
+import { seen } from './world/hills';
 import { GhostCar } from './ghost';
 import { PoliceView } from './police_view';
 import { BANK, RampView } from './ramp_view';
@@ -166,7 +167,7 @@ export class RaceView {
   private wide(): number {
     const root = this.views[this.views.length - 1].root; root.updateWorldMatrix(true, false);
     const b = this.box, m = root.matrixWorld, hx = (b.max.x - b.min.x) / 2, hz = (b.max.z - b.min.z) / 2; let lo = 9, hi = -9;
-    for (let i = 0; i < 8; i++) { this.at.set(i & 1 ? hx : -hx, i & 2 ? b.max.y : 0.1, i & 4 ? hz : -hz).applyMatrix4(m).project(cam); lo = Math.min(lo, this.at.x); hi = Math.max(hi, this.at.x); }
+    for (let i = 0; i < 8; i++) { seen(this.at.set(i & 1 ? hx : -hx, i & 2 ? b.max.y : 0.1, i & 4 ? hz : -hz).applyMatrix4(m), cam).project(cam); lo = Math.min(lo, this.at.x); hi = Math.max(hi, this.at.x); }
     return (hi - lo) / 2;
   }
   /** Speed blur from 120 km/h, more on nitro, never over the player's car; the grade is stronger by sun, which is flat without it. */
@@ -174,7 +175,7 @@ export class RaceView {
     const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 40) / 45) * 0.014 + this.views[this.views.length - 1].fx.boost * 0.014; look.uBlur.value = blur;
     look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35;
     if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }
-    const root = this.views[this.views.length - 1].root; this.at.set(root.position.x, 0.6, root.position.z).project(cam);
+    const root = this.views[this.views.length - 1].root; seen(this.at.set(root.position.x, 0.6, root.position.z), cam).project(cam);
     const half = this.wide() * 1.05; look.uKeep.value.set(this.at.x / 2 + 0.5, this.at.y / 2 + 0.5, half / 1.6, half * cam.aspect * 0.42);
   }
   /** Each car throws its shadow away from the sun, or none inside a house's; the sun on the paint follows the player's car into the shade. */

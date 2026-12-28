@@ -1,3 +1,4 @@
+import type { PlaceId } from './place';
 /** Bosphorus night: assembles the city from src/race/world/, decides each frame what is drawn, and renders the mirror image. */
 import * as THREE from 'three';
 import { Car } from '../car/car';
@@ -15,7 +16,7 @@ import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/sh
 import { bakeShadow, hr } from './world/hour';
 import { PLACES } from './place';
 import type { Time } from './place';
-import { farShore, sky } from './world/sky';
+import { farShore, mountain, sky } from './world/sky';
 import { quaySquare, streaks } from './world/quay';
 import { span } from './world/span';
 import { italianShore, italianSigns } from './world/italy';
@@ -24,11 +25,17 @@ import { CITIES } from './world/cities';
 import { rain as rainfall } from './world/rain';
 import { sideLane } from './world/lane';
 import { setPieces } from './world/sets';
+import { Field, culled, drape, hills, slopes } from './world/hills';
+import { moments } from './world/moments';
 import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
 const D = tier === 'phone' ? { near: 18, far: 200, front: 440, mirrorFar: 34, mirrorFront: 200, plain: 90, chunk: 76, boxes: 60 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60, boxes: 150 };
+/** Phone: where a place's own fronts are heavy, the whole copy of its houses gives way to the thinned one sooner than D.plain. */
+const FINE: Partial<Record<PlaceId, number>> = { tokyo: 46, nisantasi: 80, ankara: 66 };
+/** And where the thinned one itself stops being drawn: far off in the night haze. */
+const FAR: Partial<Record<PlaceId, number>> = { tokyo: 290, ankara: 360 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */
 interface Item { o: THREE.Mesh; r: number; main: [number, number]; mirror: [number, number]; at?: THREE.Vector3; way?: THREE.Vector3; /** measured from this sphere instead of its own */ by?: THREE.Sphere; }
 const ALWAYS: [number, number] = [-1e9, 1e9], NEVER: [number, number] = [0, 0];
@@ -49,13 +56,16 @@ export class World {
   /** Resolves when bridge, mosque and ferries are in. */
   readonly ready: Promise<void>;
   private readonly items: Item[] = []; private readonly lights: Glow[] = []; private readonly life: Life; private readonly nearAt: THREE.Mesh[] = [];
+  /** The hills of this place (world/hills.ts) and the culling spheres that have to ride them. */
+  readonly field: Field; private readonly raised: ((camH: number) => void)[] = [];
   constructor(readonly track: Track, hour: Time = 'night', rain = false) {
     setHour(hour, rain); // before anything is built: shaders and baked vertices read it
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
-    const free = (o: THREE.Mesh, mirror: boolean): void => { this.group.add(o); if (!mirror) this.wet.push(o); };
-    free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false);
-    free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
+    this.field = new Field(t); if (!q.has('flat')) hills(this.group, this.field, () => inMirror.value > 0); // ?flat: review only, the picture without them
+    const free = (o: THREE.Mesh, mirror: boolean, tol = 0.08, min = 6): void => { this.lift(o, tol, min); this.group.add(o); if (!mirror) this.wet.push(o); };
+    free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); if (t.place === 'yildirim') free(mountain(), true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false, 0.004, 3); // road and paint lie within 6 mm of each other
+    const earth = new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide }); const flatLand = new THREE.Mesh(land(lay), earth); if (!lay.sea && !q.has('flat')) flatLand.position.y = this.field.low; /* under the deepest hollow */ free(flatLand, false); for (const m of q.has('flat') ? [] : slopes(this.field, earth)) free(m, false, 1e9);
     const atlas = dressAtlas(); const pen = (atlas.image as HTMLCanvasElement).getContext('2d')!, neon = lay.place.houses.tokyo, italy = lay.place.houses.italy, city = CITIES[t.place]; if (neon) tokyoSigns(pen); else { signs(pen); if (italy) italianSigns(pen); city?.signs?.(pen); }
     const home = PLACES[t.place]; district(pen, home.name.tr.toLocaleUpperCase(home.country === 'tr' ? 'tr' : 'it'));
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
@@ -74,6 +84,7 @@ export class World {
     bakeShadow([...shade, ...parked, ...over], leaves, this.lamps);
     if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
+    for (const o of [...moments(lay).children]) free(o as THREE.Mesh, false); // waves, pigeons, a train: src/race/world/moments.ts
     this.ready = Promise.all([lay.sea ? city?.shore ? city.shore(lay, this.lights) : italy ? italianShore(lay, this.lights) : (lay.place.inlet ? horn(lay, this.lights) : landmarks(lay, this.lights)) : undefined, traffic()]).then(([l, park]) => {
       for (const b of inland) { this.put(b.mesh(mat), [-1e9, D.plain / 2], NEVER); this.put(b.thin(0.55).mesh(mat), [D.plain / 2, D.front], [-1e9, D.mirrorFront]); }
       // Where many cars line the kerbs (a quarter's block streets, folded close together) the farther ones are boxes: the same chunk, two distances
@@ -81,11 +92,11 @@ export class World {
       for (const c of cars) park(halves[atN(c.s)].near, pairs[at(c.s)].far, c, boxes?.[at(c.s)]);
       this.group.add(shadows(c => { const p = t.at(c.s, c.d); return new THREE.Matrix4().makeRotationY(p.h + c.rot).setPosition(p.x, KERB + 0.02, p.z); }, cars));
       // Lit signs are never thinned out: their letters have to read far down the street and in the wet road
-      for (const n of lit) if (n.tris) this.put(n.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
+      for (const n of lit) if (n.tris) this.put(n.mesh(mat), [-1e9, tier === 'phone' && neon ? 340 : D.front], [-1e9, tier === 'phone' && neon ? 140 : D.mirrorFront]);
       if (city?.far) { const far = new Bag(lay); city.far(far, this.lights); this.put(far.mesh(mat), ALWAYS, ALWAYS); }
       if (neon) { const far = new Bag(lay); beacon(far, 10, -640, this.lights); this.put(far.mesh(mat), ALWAYS, ALWAYS); }
       pairs.forEach((p, i) => {
-        if (used.has(i)) { if (fronts[i].tris) this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); const fine = dense ? D.plain * 0.75 : D.plain; this.put(body[i].mesh(mat), [-1e9, fine], dense ? NEVER : [-1e9, D.mirrorFar]); if (dense) { this.put(body[i].thin(0.6).mesh(mat), [fine, D.plain * 2.4], [-1e9, D.mirrorFar]); this.put(body[i].thin(1.8).mesh(mat), [D.plain * 2.4, D.front], NEVER); } else this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); } // the quarter's flats are many and close: a third, coarser copy far off, and the mirror takes the coarser one
+        if (used.has(i)) { if (fronts[i].tris) this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); const fine = dense ? D.plain * 0.75 : (tier === 'phone' && FINE[t.place]) || D.plain; this.put(body[i].mesh(mat), [-1e9, fine], dense ? NEVER : [-1e9, D.mirrorFar]); if (dense) { this.put(body[i].thin(0.6).mesh(mat), [fine, D.plain * 2.4], [-1e9, D.mirrorFar]); this.put(body[i].thin(1.8).mesh(mat), [D.plain * 2.4, D.front], NEVER); } else this.put(body[i].thin(tier === 'phone' && neon ? 1.1 : 0.6).mesh(mat), [fine, (tier === 'phone' && FAR[t.place]) || D.front], NEVER); } // the quarter's flats are many and close: a third, coarser copy far off, and the mirror takes the coarser one
         // the halves switch together, as one chunk would; the renderer then leaves out the half that is behind or beside the camera
         const hs = Array.from({ length: cut }, (_, j) => halves[i * cut + j].near.mesh(mat)), by = cut > 1 ? sphere(hs) : undefined;
         hs.forEach((m, j) => { const k = i * cut + j; if (by && !halves[k].near.tris) return; const it = this.put(m, [-1e9, D.near], NEVER); it.by = by; this.nearAt[k] = it.o; }); if (p.far.tris) { this.put(p.far.mesh(mat), [D.near, boxes ? D.boxes : D.far], boxes ? NEVER : [-1e9, D.mirrorFar]); if (boxes) this.put(boxes[i].mesh(mat), [D.boxes, D.far], [-1e9, D.mirrorFar]); } // the wet road's blurred mirror takes the coarser copies
@@ -98,7 +109,9 @@ export class World {
       this.put(l.mosque.mesh(mat), [-1e9, 130], NEVER); this.put(l.mosque.thin(0.55).mesh(mat), [130, D.plain * 2], NEVER); this.put(l.mosque.thin(1.1).mesh(mat), [D.plain * 2, 1e9], NEVER); this.put(l.mosque.thin(1.7).mesh(mat), NEVER, ALWAYS); this.points();
     });
   }
-  private put(o: THREE.Mesh, main: [number, number], mirror: [number, number]): Item { this.group.add(o); const i: Item = { o, r: o.geometry.boundingSphere!.radius, main, mirror }; this.items.push(i); return i; }
+  private put(o: THREE.Mesh, main: [number, number], mirror: [number, number]): Item { const r = o.geometry.boundingSphere!.radius; if (main[0] > 0) this.lift(o, 0.35, 16); else this.lift(o, 0.1, 6); /* a copy seen only from far off may stand a little off the land */ this.group.add(o); const i: Item = { o, r, main, mirror }; this.items.push(i); return i; }
+  /** Bends a still mesh to the land under it: long edges are split, and its culling sphere is moved as the shader moves it. */
+  private lift(o: THREE.Mesh, tol: number, min: number): void { if (!q.has('flat')) drape(o.geometry, o.position, this.field, tol, min); const f = culled(o, this.field); if (f) this.raised.push(f); }
   private points(): void {
     const g = new THREE.BufferGeometry().setFromPoints(this.lights.map(l => l.p)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.lights.flatMap(l => [...l.c]), 3)); g.setAttribute('mv', new THREE.Float32BufferAttribute(this.lights.flatMap(l => [...(l.mv ?? [0, 0, 0, 0])]), 4)); g.setAttribute('fx', new THREE.Float32BufferAttribute(this.lights.flatMap(l => [...(l.fx ?? [0, 0])]), 2)); g.setAttribute('size', new THREE.Float32BufferAttribute(this.lights.map(l => l.size), 1));
     const p = new THREE.Points(g, glowMaterial()); p.frustumCulled = false; p.renderOrder = 3; p.onBeforeRender = (r, _s, _c, _g, m) => { const t = r.getRenderTarget(); (m as THREE.ShaderMaterial).uniforms.uP.value = t ? t.height : r.domElement.height; (m as THREE.ShaderMaterial).uniformsNeedUpdate = true; }; this.group.add(p);
@@ -106,7 +119,7 @@ export class World {
   /** Level of detail and distance; the frustum test is the renderer's own. */
   /** People, gulls and mist for the picture just about to be drawn. */
   live(cam: THREE.PerspectiveCamera): void { this.life.update(cam); }
-  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.by ? i.by.center.distanceTo(cam) - i.by.radius : i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
+  select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; const camH = mirror ? -1e9 : this.field.at(cam.x, cam.z); for (const f of this.raised) f(camH); for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.by ? i.by.center.distanceTo(cam) - i.by.radius : i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
 }
 
 /** A car for the mirror: vertices nearer than 9 cm are joined, wheels and body in three draws. Wet asphalt cannot show more. */
@@ -130,6 +143,10 @@ const lowCar = (car: Car): THREE.Group => {
 const STAND = q.get('stand')?.split(',').map(Number);
 const stand = (cam: THREE.PerspectiveCamera, w: World): void => { const [s, d, yaw = 0, pitch = 0, y = 1.6] = STAND!, p = w.track.at(s, d); cam.position.set(p.x, y + (Math.abs(d) > 7.5 ? 0.16 : 0), p.z); cam.rotation.set((pitch * Math.PI) / 180, p.h - (yaw * Math.PI) / 180, 0, 'YXZ'); cam.up.set(0, 1, 0); if (cam.fov !== 55) { cam.fov = 55; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); };
 
+/** Review only: ?beside=metres looks at the player's car from its right. */
+const BESIDE = Number(q.get('beside') ?? 0);
+const beside = (cam: THREE.PerspectiveCamera, car: THREE.Object3D): void => { const h = car.rotation.y; cam.position.set(car.position.x + Math.cos(h) * BESIDE, 0.9, car.position.z - Math.sin(h) * BESIDE); cam.lookAt(car.position.x, 0.7, car.position.z); cam.updateMatrixWorld(); };
+
 /** Mirror camera below the road plane; writes a small image the wet materials read. */
 export class Mirror {
   readonly target: THREE.WebGLRenderTarget; private readonly cam = new THREE.PerspectiveCamera(); private readonly low = new Map<Car, THREE.Group>();
@@ -151,6 +168,7 @@ export class Mirror {
     // Cars are swapped for their simple stand-ins, whichever detail level is showing
     cars.length = off.length = 0; for (const o of scene.children) for (const k of o.children) if (k instanceof Car && k.visible) cars.push(k);
     for (const k of cars) { const g = this.stand(k); k.visible = false; g.visible = true; }
+    if (BESIDE && cars.length) beside(cam, cars[cars.length - 1].parent!);
     // only what was showing is switched off, so only that is switched back on
     for (const o of w.wet) if (o.visible) off.push(o); for (const o of hide) if (o.visible) off.push(o); for (const o of off) o.visible = false; w.select(cam.position, true);
     const tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping; w.reflect.tex.value = null;

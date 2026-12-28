@@ -81,3 +81,18 @@ export const farShore = (k = 1): THREE.Mesh[] => (k < 1
   : [[1900 * k, 5, 250 * k, 150, 0.9, 0.24, 8], [1450 * k, 9, 170 * k, 205, 0.25, 0.42, 6]] as const).map(([R, seed, h, high, hz, li, rep], i) => {
   const t = new THREE.CanvasTexture(hills(seed, high, hz, li, k < 1)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rep; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, h, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = h / 2 - 4 * k; m.renderOrder = -9 + i; return m;
 });
+
+/** Uludag behind Yildirim: one broad ridge with snow along its summits, on the side the road climbs towards. */
+export const mountain = (): THREE.Mesh => {
+  const col = { night: ['#141a2a', '#5d6a8c'], sunset: ['#4a3652', '#e8a9a0'], day: ['#4a6482', '#e4ecf4'] }[hr.time], R = 1750, H = 780;
+  const t = new THREE.CanvasTexture(canvas(1024, 256, c => {
+    const r = seeded(1943), top = (x: number): number => 256 - 230 * Math.sin((Math.PI * x) / 1024) ** 0.6 * (0.8 + 0.12 * Math.sin(x / 90) + 0.07 * Math.sin(x / 37 + 2) + 0.02 * Math.sin(x / 11));
+    const ridge = (): void => { c.beginPath(); c.moveTo(0, 256); for (let x = 0; x <= 1024; x += 4) c.lineTo(x, top(x)); c.lineTo(1024, 256); c.fill(); };
+    c.fillStyle = col[0]; ridge(); c.globalCompositeOperation = 'source-atop'; c.fillStyle = col[1];
+    // Snow above one ragged height, with short gullies running on down
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(1024, 0); for (let x = 1024; x >= 0; x -= 8) c.lineTo(x, 74 + 16 * Math.sin(x / 61) + 9 * Math.sin(x / 23 + 1) + r() * 14); c.fill();
+    c.globalAlpha = 0.55; for (let x = 0; x < 1024; x += 14 + r() * 30) { const y = 70 + r() * 40; c.beginPath(); c.moveTo(x - 9, y); c.lineTo(x + 9, y); c.lineTo(x + (r() - 0.5) * 30, y + 18 + r() * 26); c.fill(); }
+  }));
+  t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 24, 1, true, Math.PI / 2 - 1.1, 2.2), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = H / 2 - 30; m.renderOrder = -9; return m;
+};

@@ -1,4 +1,5 @@
 /** Race HUD (#race). What comes after the line is in screens/screens.ts. */
+import { seen } from './world/hills';
 import { Vector3 } from 'three';
 import { $, cam, touch } from '../ctx';
 import { LANG, LOCALE, say, table } from '../lang';
@@ -144,7 +145,7 @@ const tags = (race: Race, c: CarSim): void => {
   for (let i = 0; i < box.children.length; i++) {
     const e = box.children[i] as HTMLElement, o = i < race.rivals.length ? race.rivals[i].car : undefined;
     let show = !!o && !o.out && race.phase === 'race' && Math.hypot(o.x - c.x, o.z - c.z) < 32;
-    if (show) { spot.set(o!.x, 1.75 + o!.y, o!.z).project(cam); show = spot.z < 1 && Math.abs(spot.x) < 0.9 && Math.abs(spot.y) < 0.8; }
+    if (show) { seen(spot.set(o!.x, 1.75 + o!.y, o!.z), cam).project(cam); show = spot.z < 1 && Math.abs(spot.x) < 0.9 && Math.abs(spot.y) < 0.8; }
     // two names on one spot read as neither
     if (show) { const x = (spot.x / 2) * w, y = (spot.y / 2) * h; show = Math.abs(x - lastX) > 70 || Math.abs(y - lastY) > 18; if (show) { lastX = x; lastY = y; } }
     // a name never covers a prompt (a banner, a tip, a warning or the boss's line): it steps aside until the prompt is gone

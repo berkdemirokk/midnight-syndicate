@@ -133,6 +133,7 @@ export const ROUTE = sign(0, 3);
 const SHATO = sign(0, 0), PASAJ = [sign(1, 0), sign(0, 1)], LUXE = [sign(1, 1), sign(0, 2), sign(1, 2)];
 /** Shops of an apartment block, in the order they follow each other along the street. room: a drawn room with figures in the window; photo: a photographed front. */
 /** The quarter's shops under the flats: grocers first, then the baker, the simit seller, the chemist and the tea house. */
+const AWNING = [0xd8542a, 0x2c5440, 0xe4d8bc, 0x2a3c68, 0x8a2430].map(hex);
 const LOCAL: { photo: number; names: Cell[] }[] = [{ photo: 2, names: [corner(0)] }, { photo: 6, names: [corner(1)] }, { photo: 1, names: [corner(0), SIGN[8]] }, { photo: 3, names: [SIGN[14]] }, { photo: 5, names: [SIGN[15], corner(0)] }, { photo: 0, names: [SIGN[6]] }];
 const TRADES: { room?: number; photo?: number; names: Cell[] }[] = [{ room: 0, names: LUXE }, { photo: 2, names: [sign(0, 6), SIGN[2]] }, { room: 1, names: [sign(1, 3), SIGN[13]] }, { photo: 6, names: [sign(1, 5), SIGN[1]] }, { room: 0, names: [sign(0, 5), SIGN[10]] }, { photo: 1, names: [SIGN[4], SIGN[11]] }, { room: 2, names: [sign(0, 4), SIGN[3]] }, { photo: 3, names: [SIGN[12]] }];
 export const signs = (c: CanvasRenderingContext2D): void => { plates(c, 'tr'); c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -246,6 +247,10 @@ const block = (b: Bag, h: House, photo: Fronts): void => {
   ring(b, wall.slice(0, 5), KERB, g, stone); ring(b, wall.slice(5), KERB, g, stone); b.quad([-F, y1, 0], [F, y1, 0], [F, g, 0], [-F, g, 0], stone);
   if (plain) local(b, h, photo, F, y1, g, stone, r);
   else for (let k = 0; k < units; k++) { const n = h.i * 2 + k, t = TRADES[n % TRADES.length], x0 = -F + k * U + 0.22, x1 = x0 + U - 0.44, sw = Math.min(U * 0.72, 4), name = t.names[(n >> 3) % t.names.length], sh = (sw * 44) / 252 * (name[2] - name[0] > 0.2 ? 0.72 : 1), m = (x0 + x1) / 2;
+    // Nişantaşı's fronts: domed canvas awnings, one colour to a building
+    if (b.lay.t.place === 'nisantasi') { const k: Look = { c: AWNING[(h.i * 3) % AWNING.length], glow: 0.42 }, dome: [number, number][] = [[y1 + 0.12, 0.03], [y1 + 0.02, 0.55], [y1 - 0.24, 0.88], [y1 - 0.6, 1]];
+      for (let j = 1; j < dome.length; j++) { const [ya, za] = dome[j - 1], [yb, zb] = dome[j]; b.quad([x0, yb, zb], [x1, yb, zb], [x1, ya, za], [x0, ya, za], { ...k, c: mul(k.c, 1.1 - j * 0.12) }); b.tri([x1, y1 - 0.6, 0.03], [x1, yb, zb], [x1, ya, za], { ...k, c: mul(k.c, 0.7) }); b.tri([x0, y1 - 0.6, 0.03], [x0, ya, za], [x0, yb, zb], { ...k, c: mul(k.c, 0.7) }); }
+      b.quad([x0, y1 - 0.78, 1], [x1, y1 - 0.78, 1], [x1, y1 - 0.6, 1], [x0, y1 - 0.6, 1], { ...k, sway: 0.04, hang: 'v' }); }
     for (const [a, c] of [[x0 - 0.22, x0], [x1, x1 + 0.22]]) b.quad([a, KERB, 0], [c, KERB, 0], [c, y1, 0], [a, y1, 0], stone); b.quad([m - sw / 2, g - 0.72 - sh / 2, 0.08], [m + sw / 2, g - 0.72 - sh / 2, 0.08], [m + sw / 2, g - 0.72 + sh / 2, 0.08], [m - sw / 2, g - 0.72 + sh / 2, 0.08], { c: [1, 0.92, 0.8], cell: name, glow: 1.1 });
     if (t.photo !== undefined) { photo.shop(h, t.photo, x0, x1, KERB, y1); continue; }
     // The room lies a metre behind the glass, so it slides past its frame as you drive by
@@ -325,6 +330,8 @@ const flat = (b: Bag, h: House, w: number, top: number, floors: number, fl: numb
 /** Balat's paint: oxblood, ochre, teal, rose, yellow, a strong blue, olive green, burnt orange, lilac, cream. Old brick and weathered boards stand among them. */
 const STRONG = [0xa8322a, 0xcc9233, 0x2f7f7a, 0xd98c93, 0xe2bd45, 0x3f6f9e, 0x6f9a52, 0xd36d3b, 0x9c80ae, 0xe3d6b8, 0xb84a3a, 0x3a8a8c].map(hex);
 const FRAME = [0xf0ebe0, 0xe8dcc0, 0x2a2622, 0xf4f0e8].map(hex), LEAF = [0x2c4a32, 0x5a3a22, 0x1f5a5c, 0x2a4060, 0x7a2420, 0x6a6a66, 0x3c5a2a].map(hex);
+/** Balat's doors: painted as strongly as its walls. */
+const DOOR = [0xc8362a, 0xe8b020, 0x1f8f88, 0x2c62a8, 0xb82c50, 0x3c8a3a].map(hex);
 /** Who keeps which trade on the ground floor: a café, the antique dealer, a bakery, a tea house, a corner shop; signs from the atlas. */
 const BALAT_SHOP: { sign: Cell; room?: number; blade?: number }[] = [{ sign: SIGN[1], blade: 1 }, { sign: SIGN[12], room: 2 }, { sign: SIGN[8] }, { sign: SIGN[6], blade: 4 }, { sign: SIGN[14] }, { sign: SIGN[12], room: 0 }, { sign: SIGN[1], room: 1 }];
 
@@ -367,7 +374,7 @@ const cumba = (b: Bag, h: House): void => {
     if (t.blade !== undefined && r() < 0.6) { const x = w - 0.15, y = yb + 0.25, look: Look = { c: [1, 1, 1], cell: BLADE[t.blade], glow: BLADE_GLOW[t.blade] * (closed ? 0.2 : 1) }; b.quad([x + 0.05, y, 0.95], [x + 0.05, y, 0.2], [x + 0.05, y + 1.6, 0.2], [x + 0.05, y + 1.6, 0.95], look); b.quad([x - 0.05, y, 0.2], [x - 0.05, y, 0.95], [x - 0.05, y + 1.6, 0.95], [x - 0.05, y + 1.6, 0.2], look); }
     if (!closed && r() < 0.6) { const a0 = -w + 0.2, a1 = w - 0.2, ya = wy + 0.05, yz = ya - 0.55, cloth: Look = r() < 0.5 ? { c: [1, 1, 1], cell: STRIPE[h.i % 2], glow: 0.4 } : { c: [hex(0x8a2028), hex(0x2a5a48), hex(0xb07a22), hex(0x2c4c72)][h.i % 4], glow: 0.4 };
       b.quad([a0, yz, 1.05], [a1, yz, 1.05], [a1, ya, 0.05], [a0, ya, 0.05], cloth); b.quad([a0, yz - 0.22, 1.05], [a1, yz - 0.22, 1.05], [a1, yz, 1.05], [a0, yz, 1.05], { ...cloth, sway: 0.05, hang: 'v' }); b.veil(a0, a1, yz + 0.1, 0.055, 1); } }
-  else { const dw = 0.55, dh = Math.min(2.3, g - 0.5), lamp = r() < 0.55 && hr.lamp > 0, dc = mul(leaf, 1.2);
+  else { const dw = 0.55, dh = Math.min(2.3, g - 0.5), lamp = r() < 0.55 && hr.lamp > 0, dc = DOOR[(h.i * 3 + Math.floor(h.seed * 7)) % DOOR.length];
     F(doorX - dw - 0.12, doorX + dw + 0.12, y0, y0 + dh + 0.14, 0.01, trimK); F(doorX - dw, doorX + dw, y0, y0 + dh, 0.03, { c: dc }); F(doorX - 0.025, doorX + 0.025, y0, y0 + dh, 0.04, dark);
     for (const e of [-1, 1]) for (const [a, c] of [[0.12, 0.45], [0.55, 0.92]]) F(doorX + e * dw * 0.15 - (e < 0 ? dw * 0.7 : 0), doorX + e * dw * 0.15 + (e > 0 ? dw * 0.7 : 0), y0 + dh * a, y0 + dh * c, 0.045, { c: mul(dc, 0.75) });
     F(doorX - dw, doorX + dw, y0 + dh - 0.42, y0 + dh - 0.05, 0.05, lamp ? { c: [1, 0.8, 0.5], cell: PANE[0], glow: 0.8 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2 });
