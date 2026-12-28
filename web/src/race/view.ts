@@ -39,7 +39,7 @@ const LIMIT = 7.8;
 /** Shares of a wide screen the player's car keeps between, from behind: [least, most]. The far camera is the player's own choice, so it has its own. */
 const SHARE = { chase: [0.175, 0.194], far: [0.138, 0.15] } as const;
 export class RaceView {
-  readonly world: World; private readonly mirror = new Mirror(high() ? Q.mirror * 1.3 : Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
+  readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
   private readonly hemi = new THREE.HemisphereLight(0x32406a, 0x2a1a10, 1.1); private readonly moon = new THREE.DirectionalLight(0x7d92cc, 0.35);
   private readonly burner = new THREE.PointLight(0x4d86ff, 0, 11, 1.6); // nitro on the road and the bumper
@@ -112,7 +112,7 @@ export class RaceView {
   }
   /** A step of saving from the heat or the settings: fewer particles, a smaller mirror. */
   lower(rate: number, mirror: number): void {
-    this.fx.save(rate); const size = Math.round(Q.mirror * mirror), t = this.mirror.target; if (t.width !== size) t.setSize(size, Math.round(size * 0.56));
+    this.fx.save(rate); const size = Math.round(Q.mirror * (high() ? 1.3 : 1) * mirror), t = this.mirror.target; if (t.width !== size) t.setSize(size, Math.round(size * 0.56));
   }
   /** The lens drives in for a moment, with the drama's slow motion. */
   kick(): void { this.punch.v -= 6; }

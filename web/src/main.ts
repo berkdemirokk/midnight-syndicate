@@ -8,7 +8,7 @@ import '@fontsource/saira-condensed/800.css';
 import { Sound } from './audio';
 import { EVENTS, daily, dayKey, weekKey, weekly, eventSpecs, rivalNames, spec, targetsOf, wallCounter, type RaceEvent } from './career';
 import { FLEET, READY } from './car/fleet';
-import { $, Q, bloom, fit, fx, look, q, r, test, view as screen } from './ctx';
+import { $, Q, bloom, fit, fx, high, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
 import { read, release } from './input';
 import { STEPS, feel, governor, haptic, idleFps, pacer, warm } from './native';
@@ -66,7 +66,7 @@ addEventListener('resize', () => requestAnimationFrame(() => { if (mode === 'gar
 
 let last = performance.now(), frames = 0;
 // Pixels drawn answer the setting, the heat and, on "auto", the frame time. Render targets are rebuilt at most every two seconds.
-const due = pacer(), govern = governor(); let share = 1, applied = -1, fps = 60, built = -1e9, every = 1, touched = 0;
+const due = pacer(), govern = governor(); let share = 1, applied = -1, fine = high(), fps = 60, built = -1e9, every = 1, touched = 0;
 for (const k of ['pointerdown', 'pointermove', 'pointerup', 'keydown', 'resize']) addEventListener(k, () => { touched = performance.now(); }, { capture: true, passive: true });
 const quality = (dt = 0): void => {
   // Battery saver holds the third step of saving (30 a second, fewer pixels, a lighter mirror) and the picture's saving size; the heat can still take more
@@ -78,6 +78,7 @@ const quality = (dt = 0): void => {
   const want = q.has('scale') ? Number(q.get('scale')) : Math.min(devicePixelRatio, saver || settings.picture === 'saving' ? Q.saving : settings.picture === 'sharp' ? Q.sharp : Q.maxScale);
   const scale = q.has('scale') ? want : Math.max(Math.min(1.25, want), want * s.scale * (settings.picture === 'auto' ? share : 1)), now = performance.now();
   if (Math.abs(scale - screen.scale) > 0.001 && (!dt || now - built > 2000)) { screen.scale = scale; built = now; fit(); }
+  if (fine !== high()) { fine = high(); applied = -1; fit(); } // the glow and the mirror follow the setting at once
   if (level !== applied && view) { applied = level; view.lower(s.rate, s.mirror); }
 };
 // The finish shot: seconds into it, and a tap that began inside it ends it (a thumb still resting on a button from the race does not)
