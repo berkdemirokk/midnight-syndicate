@@ -20,7 +20,7 @@ const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
   launch: ['Yeşil yanınca nitroya bas', 'Green light: hit nitro', '#nitro'],
   steer: ['Yön ver: ◀\u00a0▶', 'Steer: ◀\u00a0▶', '#left,#right'], brake: ['Viraj geliyor: frene bas', 'Bend ahead: brake', '#brake'], drift: ['Drift: yönü basılı tut, frene dokun', 'Drift: hold a steer, then tap brake', '#brake'],
   wall: ['Duvardan ayrıl: yönü çevir', 'Off the wall: steer away', '#left,#right'],
-  nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk sarı izdeyken yeniden bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
+  nitro: ['Düz yol: nitroyu basılı tut', 'Straight road: hold nitro', '#nitro'], mark: ['Bırak; çubuk altın bölgedeyken bas', 'Let go, press again while the bar is in gold', '#nitro'], draft: ['Rakibin arkasına gir, rüzgârı o kessin', 'Tuck in behind a rival', ''],
 };
 // on a keyboard the buttons have no picture on screen: name the key
 const SPACE = ` (${say({ tr: 'boşluk', en: 'Space' })})`, KEY: Partial<Record<Lesson, string>> = { launch: SPACE, nitro: SPACE, brake: ' (↓)', drift: ' (↓)' };
