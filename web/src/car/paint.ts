@@ -48,6 +48,8 @@ const frag = (kind: 0 | 1 | 2): string => `
     float calm = 1. - smoothstep(.12, .5, length(turn)); outgoingLight = min(outgoingLight, mix(diffuseColor.rgb * .35 + .03, vec3(4.), calm));
     vec3 V = normalize(cameraPosition - vStWorld), R = reflect(-V, N);
     float low = smoothstep(.12, .78, vStWorld.y), nv = clamp(dot(N, V), 0., 1.), up = max(N.y, 0.);
+    // the film of water is never level: it breaks the reflections up, where a pixel is fine enough to show it
+    if (stRain > .5) { vec3 w = vStLocal * 31.; R = normalize(R + .009 * vec3(sin(w.y + w.z * 1.7), sin(w.z + w.x * 1.3), sin(w.x + w.y * 1.9)) * (1. - smoothstep(.3, .9, length(fwidth(w))))); }
     ${kind === 1 ? 'outgoingLight *= mix(.5, 1., low) * (1. - .22 * stRain); // the lower flanks see road; wet paint is deeper' : ''}
     float flat_ = max(length(R.xz), .2), far = 8. / flat_;
     vec3 q = vStWorld + R * far; float h = q.y, s = q.x * .83 + q.z * .56, F = .06 + .94 * pow(1. - nv, 4.);
@@ -71,9 +73,10 @@ ${kind === 1 ? `      // Lamp heads along the pavement, small and very bright: o
       // Wet road under the flank: dark, with the shops and lamps standing in it as long broken smears
       road = smoothstep(.02, -.22, R.y);
       vec2 wet = vStWorld.xz + R.xz * min(vStWorld.y / max(-R.y, .06), 14.);
-      float smear = smoothstep(.55, .95, .5 + .5 * sin(wet.x * 2.3 + sin(wet.y * .7) * 2.) * sin(wet.y * 1.9 + wet.x * .4)), ripple = .75 + .25 * sin(wet.x * 23. + wet.y * 17.);
-      m = mix(m, (vec3(.04, .06, .12) + mix(vec3(1., .55, .2), vec3(1., .14, .22), step(.6, fract(wet.x * .09 + wet.y * .13))) * smear * ripple * 1.9) * (.55 + .45 * stRain), road * .85);
-` : ''}      F = F * 1.35 + .1 + .06 * stRain;
+      float smear = smoothstep(.45, 1.15, .5 + .5 * sin(wet.x * 2.3 + sin(wet.y * .7) * 2.) * sin(wet.y * 1.9 + wet.x * .4)), ripple = .9 + .1 * sin(wet.x * 9. + wet.y * 7.);
+      m = mix(m, (vec3(.04, .06, .12) + mix(vec3(1., .55, .2), vec3(1., .14, .22), step(.6, fract(wet.x * .09 + wet.y * .13))) * smear * ripple * 1.15) * (.55 + .45 * stRain), road * .85);
+` : ''}      m *= 1. - .92 * smoothstep(.45, .85, -N.y); // the floor sees only road: without this a flying car showed the pink smears as ovals
+      F = F * 1.35 + .1 + .06 * stRain;
     } else {
       bool dusk = stHour < 1.5;
       float roof = 5. + 3.5 * fract(sin(floor(s / 9.) * 51.3) * 917.3), sky = smoothstep(roof - .15, roof + .15, h);
@@ -105,14 +108,15 @@ ${kind === 1 ? `    // The two soft strip lights every car advert hangs: one alo
       vec2 cell = uv * 38., id = floor(cell); float r0 = stH(id), near = 1. - smoothstep(.3, .75, fwidth(cell.x));
       vec2 f = (fract(cell) - .5 - (vec2(stH(id + 7.), stH(id + 13.)) - .5) * .45) / (.08 + .22 * r0 * r0);
       float bead = step(.52, stH(id + 3.)) * smoothstep(1., .65, length(f)) * near;
-      vec3 sheen = vec3(.14, .18, .3) + glint + m * .35;
-      outgoingLight = outgoingLight * (1. - .35 * bead * smoothstep(-.6, .8, f.y)) + sheen * bead * (smoothstep(.75, 0., length(f - vec2(0., -.45))) * (.4 + 1.4 * stH(id + 17.)) + .09);
-      // Water running: down the sides, back over the top
-      float side = step(n.y, .6), across = side > .5 ? (n.x > n.z ? p.z : p.x) : p.x, along = side > .5 ? p.y : -p.z;
-      float col = across * 24., k = stH(vec2(floor(col), 5.)), wob = sin(along * 23. + k * 40.) * .16;
-      float run = fract(along * (.7 + .5 * k) + stTime * (.35 + .9 * stH(vec2(floor(col), 9.))) + k * 7.);
-      float line = smoothstep(.16, .03, abs(fract(col) - .5 + wob)) * step(.55, k) * smoothstep(0., .08, run) * smoothstep(.55, .1, run);
-      outgoingLight += sheen * line * .45 * (1. - smoothstep(.3, .8, fwidth(col)));
+      // capped: a lamp or a sign in a drop is a small warm point, never a white stroke
+      vec3 sheen = min(vec3(.14, .18, .3) + glint + m * .25, vec3(.55)); float wet = ${kind === 2 ? '1.' : 'mix(.3, 1., smoothstep(.15, .8, vStN.y))'}; // thickest on roof, lid and glass
+      outgoingLight = outgoingLight * (1. - .3 * wet * bead * smoothstep(-.6, .8, f.y)) + sheen * wet * bead * (smoothstep(.75, 0., length(f - vec2(0., -.45))) * (.4 + 1.1 * stH(id + 17.)) + .06);
+      // A few thin runs, drawn back by the wind (towards +z): along the top, and level along the flanks
+      vec2 ru = n.y > .6 ? vec2(p.x, p.z) : n.x > n.z ? vec2(p.y, p.z) : vec2(p.x, -p.y);
+      float col = ru.x * 16., k = stH(vec2(floor(col), 5.)), wob = sin(ru.y * 19. + k * 40.) * .2;
+      float run = fract(-ru.y * (.9 + .5 * k) + stTime * (.5 + .9 * stH(vec2(floor(col), 9.))) + k * 7.);
+      float line = smoothstep(.1, .02, abs(fract(col) - .5 + wob)) * step(.8, k) * smoothstep(0., .1, run) * smoothstep(.4, .1, run);
+      outgoingLight += sheen * line * wet * .3 * (1. - smoothstep(.15, .45, fwidth(col))); // gone at race distance: there it is only wet gloss
     }
   }
   #endif

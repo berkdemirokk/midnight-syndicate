@@ -33,7 +33,7 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void, dama
   else if (name === 'smash') { put(me, 80, 0, 30); run = 0.5; after = () => Fx.last!.smashed(me.x - Math.sin(me.h) * 2.4 + Math.cos(me.h) * 1.3, me.z - Math.cos(me.h) * 2.4 - Math.sin(me.h) * 1.3, 0xe8641c); }
   // a rival beside the player spins out; the slow motion and the lens follow as in a race
   else if (name === 'down') { put(me, 80, 1.6, 50); put(race.cars[0], 82.5, -1.2, 47); run = 0.2; after = () => { race.downed = race.cars[0]; race.cars[0].spin = 2; race.cars[0].spinDir = 1; race.skills.give('wreck'); }; }
-  else if (name === 'pack') { put(me, 80, 2.5, 46); [[9, -2.6, 45], [17, 2, 44], [28, -1, 43]].forEach(([ds, d, v], i) => put(race.cars[i], 80 + ds, d, v)); run = 0.9; }
+  else if (name === 'pack') { const at = +(q.get('kmh') ?? 166) / 3.6; put(me, 80, 2.5, at); [[9, -2.6, -1], [17, 2, -2], [28, -1, -3]].forEach(([ds, d, v], i) => put(race.cars[i], 80 + ds, d, at + v)); run = 0.9; script = () => ({ ...N, throttle: 0.2 }); }
   // the long ramps (their road must have one: coast and izmir for jump, galata and izmir for roll), the burst and the full turn
   else if (name === 'jump' || name === 'roll') { const r = T.ramps.find(o => o.kind === (name === 'jump' ? 'big' : 'twist')) ?? T.ramps[0]; put(me, r.s - 30, r.d, 62); run = +(q.get('at') ?? 1.5); }
   else if (name === 'burst') { put(me, 80, 1.5, 50); put(race.cars[0], 79, -1.6, 49); me.nitro = 1; let go = true; script = () => { const burst = go; go = false; return { ...N, burst }; }; run = +(q.get('at') ?? 0.15); }

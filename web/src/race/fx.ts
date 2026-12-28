@@ -136,7 +136,7 @@ class Jets {
           if(vD.y>1.5){ c=mix(vec3(.1,.45,2.4),vec3(.55,.06,1.1),u); a=f*f*.2*left*smoothstep(0.,.22,u)*(.6+.4*sin(u*31.-uT*55.)); }
           else if(vD.y>.5){ float d=max(0.,1.-abs(fract(u*3.3+(1.-f)*.55-uT*.6)-.5)*3.4); /* slanted across the jet, so each cell is a diamond and not a dot */ c=mix(mix(vec3(.3,1.,3.8),vec3(2.4,3.2,5.2),max(d,1.-smoothstep(.1,.3,u))),vec3(1.4,.3,1.8),smoothstep(.55,1.,u)); a=f*f*(.3+.75*d)*pow(left,.55)*(1.+1.2*(1.-smoothstep(.1,.45,u))); }
           else { c=mix(vec3(.15,.75,3.2),mix(vec3(.02,.12,2.2),vec3(.5,.04,.75),smoothstep(.55,1.,u)),smoothstep(0.,.35,u)); a=(f*.26+.02)*pow(left,.7); }
-          gl_FragColor=vec4(c*a*vP*smoothstep(0.,.14,u),1.); }`, // faded in from the pipe: an open mouth seen from behind is a ring
+          vec3 o=c*a*vP*smoothstep(0.,.14,u); gl_FragColor=vec4(o*min(1.,.45/max(o.b,1e-4)),1.); }`, // capped by its blue, so it keeps its colour where it piles up; faded in from the pipe: an open mouth seen from behind is a ring
     });
     this.mesh = new THREE.InstancedMesh(g, m, n); this.mesh.frustumCulled = false; this.mesh.renderOrder = 8; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.count = 0;
   }
@@ -158,7 +158,7 @@ class Ring {
       fragmentShader: `uniform float uA; varying vec2 vP;
         void main(){ float r=length(vP), a=atan(vP.y,vP.x+1e-5), torn=.75+.25*sin(a*23.+uA*31.)*sin(a*9.-uA*17.);
           float lead=smoothstep(.72,.93,r)*(1.-smoothstep(.95,1.,r)), wake=smoothstep(.45,.58,r)*(1.-smoothstep(.58,.72,r))*.35;
-          float k=(lead*torn+wake)*(1.-uA)*.9; gl_FragColor=vec4(mix(vec3(3.2,3.8,5.),vec3(.2,.7,2.6),uA)*k,1.); }`,
+          float k=(lead*torn+wake)*(1.-uA)*.9; gl_FragColor=vec4(mix(vec3(1.3,2.2,4.2),vec3(.2,.7,2.6),uA)*k,1.); }`,
     });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.visible = false;
   }
@@ -238,7 +238,7 @@ export class Fx {
     }
     for (let i = Math.round((wet ? 14 : 30) * k); i > 0; i--) { // two low fans out of the sides and a little behind, not a ring
       const side = i & 1 ? 1 : -1, out = side * (1.5 + rnd() * 4), lz = -0.8 + rnd() * 2.6, px = x + ch * side * 1.05 + sh * lz, pz = z - sh * side * 1.05 + ch * lz;
-      this.puffs.add(px, 0.18 + rnd() * 0.2, pz, vx * 0.8 + ch * out, 0.3 + rnd() * 1.3, vz * 0.8 - sh * out, 0.7 + rnd() * 0.7, 0.3, 1.1 + rnd() * 0.9 * k, wet ? 0.2 : 0.5 * k, wet ? 0.9 : 1.15, 2.4);
+      this.puffs.add(px, 0.18 + rnd() * 0.2, pz, vx * 0.8 + ch * out, 0.3 + rnd() * 1.3, vz * 0.8 - sh * out, 0.7 + rnd() * 0.7, 0.3, 1.1 + rnd() * 0.9 * k, wet ? 0.3 : 0.6 * k, wet ? 0.9 : 1.15, 2.4);
     }
     if (!wet) for (let i = Math.round(10 * k); i > 0; i--) this.chips.add(x + (rnd() - 0.5) * 2, 0.1, z + (rnd() - 0.5) * 2, vx * 0.7 + (rnd() - 0.5) * 6, 1 + rnd() * 3, vz * 0.7 + (rnd() - 0.5) * 6, 0.025 + rnd() * 0.035, 0x5a5048, 0.9);
   }
@@ -261,8 +261,8 @@ export class Fx {
     for (let i = 0; i < 3; i++) {
       const o = i * 8, k = b[o + 6]; if (!k) continue; const age = (b[o + 5] += dt), u = age / 0.55; if (u >= 1) { b[o + 6] = 0; continue; }
       b[o] += b[o + 3] * dt; b[o + 1] += b[o + 4] * dt; const drag = Math.exp(-1.6 * dt); b[o + 3] *= drag; b[o + 4] *= drag;
-      const h = b[o + 2], sh = Math.sin(h), ch = Math.cos(h), fade = (1 - u) * (1 - u), rise = Math.min(1, u * 5 + 0.3);
-      for (let side = -1; side <= 1; side += 2) for (let e = -1; e <= 1; e += 2) this.spray.put(b[o] + ch * side * 0.85 + sh * e * 0.9, 0, b[o + 1] - sh * side * 0.85 + ch * e * 0.9, h + side * (1.57 - 0.4 * e), 0.5 + u * 2.2, (0.35 + 0.75 * k) * rise * (1 - u * 0.5), 2.4 * k * fade, side * e);
+      const h = b[o + 2], sh = Math.sin(h), ch = Math.cos(h), rise = Math.min(1, u * 5 + 0.3);
+      for (let side = -1; side <= 1; side += 2) for (let e = -1; e <= 1; e += 2) this.spray.put(b[o] + ch * side * 0.85 + sh * e * 0.9, 0, b[o + 1] - sh * side * 0.85 + ch * e * 0.9, h + side * (1.57 - 0.4 * e), 0.5 + u * 2.2, (0.35 + 0.75 * k) * rise * (1 - u * 0.5), 1.9 * k * (1 - u), side * e);
     }
   }
 
@@ -278,8 +278,8 @@ export class Fx {
     this.ox = s.x; this.oz = s.z; this.sh = sh; this.ch = ch;
     const dist = Math.hypot(s.x - cam.position.x, s.z - cam.position.z), ahead = (s.x - cam.position.x) * this.fwd.x + (s.z - cam.position.z) * this.fwd.z, live = mine || (dist < 80 && ahead > -12);
     // Rear tyres: smoke when they slide; on the wet road a rooster tail, loose drops and a thin mist, and a pressed-out track
-    const slip = s.slip, smoking = slip > 0.16 && v > 3 && down, wet = v > (hr.rain ? 6 : 16) && down;
-    const water = !wet || !live ? 0 : hr.rain ? Math.min(1, (v - 6) / 32) : Math.min(1, (v - 16) / 50) * 0.45 * hr.wet;
+    const slip = s.slip, smoking = slip > 0.16 && v > 3 && down, wet = v > (hr.rain ? 6 : 16) && down, stir = 1 + 0.6 * Math.min(1, slip * 2) + 0.35 * Math.abs(s.steer); // the wheel turning or sliding throws more
+    const water = !wet || !live ? 0 : hr.rain ? Math.min(1, ((v - 6) / 40) ** 1.5) : Math.min(1, (v - 16) / 50) * 0.45 * hr.wet; // little under 60 km/h, all of it near 170
     c.em = smoking ? c.em + dt * (30 + 56 * slip) * this.rate : 0; c.spray = water ? c.spray + dt * water * (mine ? 30 : 18) * this.rate : 0;
     // a launch spins the wheels in place: a thinner, tighter cloud than a slide, so the car stays readable
     const launch = v < 14 ? 0.55 : 1, travel = v > 5 ? Math.atan2(-s.vx, -s.vz) : s.h, long = Math.min(3.2, 1.1 + v * 0.035);
@@ -295,7 +295,7 @@ export class Fx {
       const bx = x + sh * 0.3, bz = z + ch * 0.3; // just behind the contact patch
       for (let e = Math.floor(c.em); e > 0; e--) P.add(bx + (rnd() - 0.5) * 0.35, 0.14 + rnd() * 0.2, bz + (rnd() - 0.5) * 0.35, s.vx * 0.24 + ch * side * rnd() * 1.6 + (rnd() - 0.5) * 1.4, 0.2 + rnd() * 1.1, s.vz * 0.24 - sh * side * rnd() * 1.6 + (rnd() - 0.5) * 1.4, 1.5 + rnd() * 1.3, 0.3 * launch, (1.45 + rnd() * (0.5 + slip)) * launch, (0.2 + 0.22 * slip) * launch, hr.rain ? 1 : 0.8, 2.2);
       if (!water) continue;
-      this.spray.put(x + sh * 0.18, y0, z + ch * 0.18, travel, long, 0.24 + 0.6 * water, (mine ? 1.25 : 1.5) * Math.min(1, water * 1.3) * (1 - 0.5 * Math.min(1, slip * 2)), side); // thinner in a slide, so the smoke shows
+      this.spray.put(x + sh * 0.3, y0, z + ch * 0.3, travel, long * (0.6 + 0.7 * water), 0.18 + 0.38 * water, (mine ? 0.85 : 1) * Math.min(1, water * 1.5) * stir, side);
       for (let e = Math.floor(c.spray); e > 0; e--) this.glints.spark(x + sh * 0.3, 0.12, z + ch * 0.3, s.vx * (0.74 + rnd() * 0.14) + ch * side * rnd() * 2.6, 1 + rnd() * 2.6, s.vz * (0.74 + rnd() * 0.14) - sh * side * rnd() * 2.6, 0.18 + rnd() * 0.3, 1);
       if (rnd() < dt * 7 * water) P.add(x + sh * 1.1, 0.3, z + ch * 1.1, s.vx * 0.66 + (rnd() - 0.5) * 2, 0.3 + rnd() * 0.8, s.vz * 0.66 + (rnd() - 0.5) * 2, 0.5 + rnd() * 0.4, 0.3, 1.3, (mine ? 0.09 : 0.15) * water, 0.9, 3.5);
     }
