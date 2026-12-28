@@ -1,6 +1,6 @@
 // Interface pictures at iPhone point sizes, with notch and home-bar insets faked, against a running dev server.
 // usage (cwd web/): npx vite --port 5182 & node tools/ui_shots.mjs <outdir> <WxH> <tr|en> <screen> [screen ...]
-// screens: menu garage store settings hud pause result races online rank. SE_URL picks another server. A desktop browser, not an iPhone: sizes and insets only.
+// screens: menu garage store settings hud pause result races online rank weekhud weekresult. SE_URL picks another server. A desktop browser, not an iPhone: sizes and insets only.
 import { launch } from './browser.mjs';
 const [out, size, lang, ...screens] = process.argv.slice(2), [W, H] = size.split('x').map(Number), url = process.env.SE_URL ?? 'http://localhost:5182/';
 const inset = H > W ? [59, 0, 34, 0] : [0, 59, 21, 59]; // top right bottom left, iPhone 16 class with Dynamic Island
@@ -25,6 +25,8 @@ for (const s of screens) {
   else if (s === 'hud' || s === 'pause') {
     await go('event=c1e3&skip=22'); await wait('window.__race?.clock>23'); await p.waitForTimeout(400);
     if (s === 'pause') { await tap('#pause'); } await shot(s); await thaw();
+  } else if (s === 'weekhud') { await go('event=weekly&skip=22'); await wait('window.__race?.clock>23'); await p.waitForTimeout(400); await shot('weekhud'); await thaw();
+  } else if (s === 'weekresult') { await go('event=weekly&skip=999'); await wait(() => document.body.dataset.mode === 'done'); await p.waitForTimeout(2600); await shot('weekresult');
   } else if (s === 'result') { await go('event=c1e1&skip=999'); await wait(() => document.body.dataset.mode === 'done'); await p.waitForTimeout(2600); await shot('result'); }
 }
 for (const e of errors.slice(0, 4)) console.log('ERR', e.slice(0, 200));

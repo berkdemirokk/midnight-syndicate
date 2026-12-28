@@ -1,5 +1,5 @@
 /** The main menu over the garage's hall and the quick race setup; the waiting room and the ranking are screens/. Rules are career.ts and net.ts. */
-import { EVENTS, daily, dayKey, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
+import { EVENTS, WEEKLY_PRIZE, daily, dayKey, weekKey, weekly, weeklyBonus, weekStreak, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
 import { $, TR } from './ctx';
 import type { Garage } from './garage';
 import { SKIES, gc, listen, nativeReady, onlineEvent, ranked, type Sky } from './net';
@@ -32,7 +32,7 @@ export class Menu {
     listen(e => { if (e.type === 'activity' && Number.isInteger(e.n) && (e.n as number) > 0 && (e.n as number) < 1e7) $('#m-online span').textContent = T.seeking(e.n as number); });
     this.lobby = new Lobby(ui, garage, () => this.quick(), () => this.ranking.open());
     const click = (id: string, f: () => void): void => { $(id).onclick = f; };
-    click('#m-career', () => void ui.begin(ui.nextEvent())); click('#m-daily', () => void ui.begin(daily(dayKey())));
+    click('#m-career', () => void ui.begin(ui.nextEvent())); click('#m-daily', () => void ui.begin(daily(dayKey()))); click('#m-week', () => void ui.begin(weekly(weekKey())));
     click('#m-quick', () => { if (this.pick.mode === 'free') this.pick.mode = 'circuit'; this.quick(); }); click('#m-free', () => { this.pick.mode = 'free'; this.quick(); }); click('#m-online', () => this.lobby.open()); click('#m-rank', () => this.ranking.open());
     click('#m-garage', () => ui.open('home')); click('#m-races', () => ui.open('races'));
     const q = $<HTMLDialogElement>('#d-quick'); $('#q-go').textContent = T.go; $('#q-close').textContent = T.close;
@@ -44,6 +44,8 @@ export class Menu {
     const streak = s.daily && s.daily.day >= dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1)) ? s.daily.streak : 0, marks = streak ? ((streak - 1) % 7) + 1 : 0;
     Array.from($('#m-marks').children).forEach((m, i) => m.classList.toggle('on', i < marks)); $('#m-marks').ariaLabel = T.streak(streak);
     set('#m-career', say(next.name), `${say(PLACES[next.place].name)} · ${weather(next)} · ${T.mode[next.mode]}`); $('#m-career em').textContent = T.goRace; $('#m-career').classList.toggle('first', !s.races); /* before the first race the way in breathes */ $('#m-career').style.setProperty('--art', `url("${new URL(`places/${next.place}.webp`, document.baseURI)}")`);
+    const wk = weekKey(), tier = s.weekly?.week === wk ? s.weekly.tier : 0; // what the next tier of this week's trial pays, or done
+    set('#m-week', T.weekly, tier >= 3 ? `✓ ${T.dailyDoneShort}` : lira(Math.round(((WEEKLY_PRIZE[tier + 1] - WEEKLY_PRIZE[tier]) * weeklyBonus(weekStreak(s, wk))) / 10) * 10));
     set('#m-daily', T.daily, dailyDone(s, day) ? `✓ ${T.dailyDoneShort}` : lira(dailyPrize(nextStreak(s, day))));
     set('#m-quick', T.quick); set('#m-free', T.freeRide); set('#m-online', T.online, T.onlineSub); set('#m-rank', T.rank); set('#m-garage', T.garage); set('#m-races', T.races);
     // Only what is known: the place last seen on a board, else the best time kept on this phone
