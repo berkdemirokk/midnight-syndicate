@@ -155,7 +155,7 @@ export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
 };
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** achievements earned */ ach: string[]; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** achievements earned */ ach: string[]; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
 export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [] });
 
@@ -176,6 +176,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   const score = table(raw.score), day = table(raw.daily);
   for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
+  const wk = table(raw.weekly); if (typeof wk.week === 'string' && WEEK_RE.test(wk.week)) s.weekly = { week: wk.week, tier: whole(wk.tier, 3), best: typeof wk.best === 'number' && Number.isFinite(wk.best) && wk.best > 0 ? wk.best : 0, before: whole(wk.before, 1e4), seen: typeof wk.seen === 'string' && WEEK_RE.test(wk.seen) && wk.seen >= wk.week ? wk.seen : wk.week };
   const roam = table(raw.free); if (typeof roam.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(roam.day)) s.free = { day: roam.day, paid: whole(roam.paid, FREE_DAY) };
   s.ach = ACHIEVEMENTS.map(a => a.id).filter(id => Array.isArray(raw.ach) && raw.ach.includes(id));
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
@@ -256,6 +257,50 @@ export const settleDaily = (s: Save, day: string, place: number): { money: numbe
 export const nextStreak = (s: Save, day: string): number => { const [y, m, d] = day.split('-').map(Number); return s.daily?.day === dayKey(new Date(y, m - 1, d - 1)) ? s.daily.streak + 1 : 1; };
 /** Each day in a row pays a quarter of the first day more, up to the seventh. */
 export const dailyPrize = (streak: number, place = 1): number => DAILY_PURSE[place - 1] * (1 + 0.25 * (Math.min(7, streak) - 1));
+
+// ---------- the weekly time trial: one road, one lent car and three prize times for the whole week, the same for everyone.
+// The week runs Monday 00:00 to Monday 00:00 UTC, so a world board on Game Center (a recurring leaderboard that resets then)
+// matches it; in Istanbul that is Monday 03:00. Built from the week alone, so it needs no network.
+/** before: weeks in a row with a prize up to the week before this one */
+export interface Weekly { week: string; tier: number; best: number; before: number; seen: string }
+const WEEK_RE = /^\d{4}-W\d\d$/;
+/** ISO week of the UTC date, e.g. 2026-W53. */
+export const weekKey = (d = new Date()): string => {
+  const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd);
+  const y = t.getUTCFullYear(), w = Math.ceil(((t.getTime() - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return `${y}-W${String(w).padStart(2, '0')}`;
+};
+/** When this week's trial ends: the next Monday 00:00 UTC. */
+export const weekEnds = (d = new Date()): Date => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); t.setUTCDate(t.getUTCDate() + (8 - (t.getUTCDay() || 7))); return t; };
+/** The week before, as a key (for the run of weeks in a row). */
+export const weekBefore = (week: string): string => { const [y, w] = week.split('-W').map(Number), jan4 = new Date(Date.UTC(y, 0, 4)), mon = new Date(jan4.getTime() - ((jan4.getUTCDay() || 7) - 1) * 864e5 + (w - 1) * 7 * 864e5); return weekKey(new Date(mon.getTime() - 3 * 864e5)); };
+/** Prize for reaching each tier, bronze to gold; a better tier later in the week pays only the difference. */
+export const WEEKLY_PRIZE = [0, 10_000, 20_000, 35_000] as const;
+export const isWeekly = (e: RaceEvent): boolean => e.id.startsWith('week-');
+export const weekly = (week: string): RaceEvent => {
+  let h = 2166136261; for (const ch of `weekly:${week}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
+  const place = pick(Object.keys(PLACES) as PlaceId[]), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(READY()).id, rain = pick([false, false, true]) && time === 'night';
+  return { mode: 'time', car, traffic: false, id: `week-${week}`, chapter: 0, name: { tr: 'Haftanın Turu', en: 'Weekly Trial' }, laps: LAPS_BY_MODE.time, place, time, rain, skills: [0.915, 0.895, 0.87], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 3 };
+};
+/** Weeks in a row with a prize so far (shown on the menu): this week's counts once it has a prize. */
+export const weeksInRow = (s: Save, week: string): number => { const w = s.weekly; if (!w) return 0; if (w.week === week) return w.before + (w.tier > 0 ? 1 : 0); return w.tier > 0 && w.week === weekBefore(week) ? w.before + 1 : 0; };
+/** The run a prize this week would make. */
+export const weekStreak = (s: Save, week: string): number => { const w = s.weekly; if (w?.week === week) return w.before + 1; return w && w.tier > 0 && w.week === weekBefore(week) ? w.before + 2 : 1; };
+/** A tenth more for each week in a row, up to the fourth. */
+export const weeklyBonus = (streak: number): number => 1 + 0.1 * (Math.min(4, streak) - 1);
+/** What a run pays: a new tier pays its prize less what this week already paid, once.
+ *  The race keeps the week it started in, so a run across Monday midnight still counts for that week. A week earlier than the
+ *  latest one seen (the phone's clock set back) pays nothing and changes nothing; skipped weeks only end the run of weeks. */
+export const settleWeekly = (s: Save, week: string, tier: number, time: number): { money: number; tier: number; best: boolean; streak: number; stale: boolean } => {
+  const w = s.weekly;
+  if (w && week < w.seen) return { money: 0, tier: 0, best: false, streak: weeksInRow(s, w.seen), stale: true };
+  const same = w?.week === week, had = same ? w!.tier : 0, got = tier >= 1 && tier <= 3 ? tier : 0, before = same ? w!.before : w && w.tier > 0 && w.week === weekBefore(week) ? w.before + 1 : 0;
+  const money = got > had ? Math.round(((WEEKLY_PRIZE[got] - WEEKLY_PRIZE[had]) * weeklyBonus(before + 1)) / 10) * 10 : 0, best0 = same ? w!.best : 0, best = time > 0 && (!best0 || time < best0);
+  s.money += money; s.weekly = { week, tier: Math.max(had, got), best: best ? time : best0, before, seen: w && w.seen > week ? w.seen : week };
+  return { money, tier: s.weekly.tier, best, streak: weeksInRow(s, week), stale: false };
+};
+/** Remembers the latest week the game has shown, so a clock set back later cannot pay that week again. */
+export const seeWeek = (s: Save, week: string): void => { if (s.weekly && week > s.weekly.seen) s.weekly.seen = week; };
 
 // ---------- free driving: no race to win, but good driving still earns a little, up to a limit for the day
 export const FREE_DAY = 20_000;
