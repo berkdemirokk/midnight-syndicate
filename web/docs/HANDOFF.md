@@ -1,3 +1,14 @@
+# World tour, picture, languages, cars, interface (branch se/picture, 2026-12-28)
+
+**Not in the TestFlight build.** Plans: `docs/plans/2026-12-28-picture.md`, `docs/plans/2026-12-28-world-cities.md`.
+- **Roads** `napoli` (bay, castle, volcano, basilica, laundry) and `como` (lake, mountains, cathedral, round hall): `src/race/world/italy.ts`. Season "World Tour": ten races added at the end, so old event ids do not move.
+- **Picture:** tone curve mixed with a softer one (`uSoft`), speed blur cut to about a third, 2.4 pixels a point instead of 2.0, mirror 896 instead of 640, night fronts at 2048. The setting "Sharp" is now "High": 3 pixels a point, larger mirror, full glow. Frame-time governor, heat steps and battery saver are unchanged. Pixel cost is up about 44 percent on Automatic: **watch heat and smoothness on the phone first**; to turn it back, set `maxScale` and `mirror` in `src/ctx.ts`.
+- **Languages:** Italian, German, French, Spanish (`src/lang`). Unknown phone languages start in English. No native speaker has read them.
+- **Cars:** shared detail kit on all cars (`src/car/detail.ts`), open cockpits with a driver (`src/car/open.ts`), three new cars: Corsaro 62, Vesper 55, Solara. Daily and weekly lent cars come from the fixed list `LENT` in `src/career.ts`: never add to it without a plan for older versions.
+- **Interface:** `src/screens/screens.css` header states the rules: flat, hairlines, 3-point corners, ivory main action, amber only for won, owned or live.
+- **Owner, with the next build:** Game Center leaderboards `se.best.napoli` and `se.best.como` (and `se.best.tokyo`), plus their lines in `boards` in `ios/GameCenter.swift`.
+- Checked on a desktop graphics card, not an iPhone: tsc clean, 129/129 tests, budget PASS in night rain for Naples, Como, Tokyo and Beyoglu; screens looked at in Turkish and German, wide and upright.
+
 # Tokyo, the first road outside Istanbul (branch se/picture, 2026-12-28)
 
 **Not in the TestFlight build.** Plan for the world cities: `docs/plans/2026-12-28-world-cities.md` (next: New York, Paris, Dubai).
