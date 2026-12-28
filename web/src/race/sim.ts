@@ -4,6 +4,8 @@ import type { Mode } from '../career';
 import { CHASE_TIME, Police, chasePlace } from './police';
 import { Traffic, type Vehicle } from './traffic';
 import { DriftScore, GHOST_DT, Skills, targetPlace, type Ghost } from './modes';
+import { rampSpots, type Ramp } from './ramps';
+import { Smash } from './smash';
 export const ROAD = 15;
 export const LAPS = 2;
 
@@ -14,6 +16,8 @@ export interface Near { i: number; s: number; d: number; tx: number; tz: number;
 
 export class Track {
   readonly n: number; readonly length: number; readonly step: number;
+  /** jumps on this road; a race that has none leaves it empty */
+  readonly ramps: Ramp[] = [];
   readonly x: Float32Array; readonly z: Float32Array; readonly tx: Float32Array; readonly tz: Float32Array; readonly k: Float32Array; readonly v: Float32Array;
   constructor(readonly place: PlaceId = 'coast') {
     const PTS: [number, number][] = PLACES[place].pts as [number, number][], raw: [number, number][] = [], m = PTS.length;
@@ -58,6 +62,8 @@ const ASSIST = 0.5;            // share of the road's own curve the car follows 
 const BITE = 0.72;             // share of a spec's brake figure the tyres deliver: 100-0 in about 32 m
 /** What rain leaves of the tyres: braking and cornering. Longer stops and longer slides, never ice. */
 const WET_BITE = 0.8, WET_GRIP = 0.93;
+/** m/s², the rad/s of nose the wheel can trim in the air, and the speed the air takes, m/s² */
+const GRAVITY = 9.81, TRIM = 0.15, AIR_DRAG = 0.8;
 const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
 const SPINE = [-AXLE, 0, AXLE];
 /** Fastest turn the car will take on at this speed, rad/s. */
@@ -75,13 +81,17 @@ export class CarSim {
   /** seconds since a hand was last on the wheel, brake or nitro: the gas is automatic and the road steers a little, so a car left alone still goes */
   untouched = 0;
   private turn = 0; private pedal = 0; private sliding = 0; private full = 0; private stab = 0; private off = 0; private counter = 0; private self = 0; private recover = 0; /** spin knocked into the car by contact, rad/s */ kick = 0;
+  /** metres of the wheels above the road, climb rate, seconds in the air so far, the ramp whose deck it is on (-1: none) */
+  y = 0; vy = 0; air = 0; deck = -1;
+  /** jumps landed, how long the last one lasted and how long the one in progress will */
+  landings = 0; lastAir = 0; hang = 0;
   /** a roadblock ahead: where it stands and which way round, for scripted drivers */
   detour?: { s: number; d: number };
   constructor(readonly spec: Spec) {}
   get speed(): number { return Math.hypot(this.vx, this.vz); }
   get turnRate(): number { return this.turn; } // rad/s, + right
   get mass(): number { return this.spec.mass ?? 1450; }
-  place(t: Track, s: number, d: number): void { const p = t.at(s, d); Object.assign(this, { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, yaw: 0, turn: 0, idx: -1, lap: 0 }); this.locate(t); this.last = this.s; }
+  place(t: Track, s: number, d: number): void { const p = t.at(s, d); Object.assign(this, { x: p.x, z: p.z, h: p.h, vx: 0, vz: 0, yaw: 0, turn: 0, idx: -1, lap: 0, y: 0, vy: 0, air: 0, deck: -1 }); this.locate(t); this.last = this.s; }
   /** Metres since the start line of lap one; negative on the grid. */
   progress(t: Track): number { return this.lap * t.length + this.s; }
   private readonly found: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
@@ -90,7 +100,8 @@ export class CarSim {
   step(dt: number, t: Track, inp: Input): void {
     this.untouched = inp.steer || inp.brake || inp.nitro || inp.hand ? 0 : this.untouched + dt;
     this.spun = Math.max(0, this.spun - dt); this.bumped = Math.max(0, this.bumped - dt);
-    if (this.spin > 0) return this.spinOut(dt, t);
+    if (this.y > 0 && this.deck < 0) return this.fly(dt, t, inp);
+    if (this.spin > 0) { this.spinOut(dt, t); return this.ramp(dt, t); }
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
     let v = Math.hypot(u, w); const fwd = u > 6 && u > v * 0.3;
     // Pedals and wheel take a moment: the pads press in, the wheel winds on slower than it comes back.
@@ -181,7 +192,42 @@ export class CarSim {
     this.drift = clamp((angle - 0.07) / 0.3, 0, 1);
     this.slip += (clamp(Math.max((angle - 0.05) / 0.45, spin * 0.8, this.pedal > 0.8 && v > 10 ? 0.25 : 0), 0, 1) - this.slip) * k;
     this.nitro = Math.min(1, this.nitro + (this.boosting ? 0 : dt * 0.022));
-    this.box(dt, v, inp.throttle, spin); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t);
+    this.box(dt, v, inp.throttle, spin); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t); this.ramp(dt, t);
+  }
+  /** Off a ramp: a ballistic arc. The tyres have nothing to push on; the wheel only trims the nose a little. */
+  private fly(dt: number, t: Track, inp: Input): void {
+    this.air += dt; this.vy -= GRAVITY * dt; this.y += this.vy * dt;
+    const v = this.speed, k = v > 1 ? Math.max(0, v - AIR_DRAG * dt) / v : 1; this.vx *= k; this.vz *= k; // never gaining on a car that stayed down with its foot in
+    this.steer += clamp(inp.steer - this.steer, -dt * 8, dt * 8); this.h -= this.steer * TRIM * dt;
+    this.x += this.vx * dt; this.z += this.vz * dt; this.roll += (v * dt) / 0.372;
+    this.turn = this.self = this.kick = this.yaw = this.sliding = this.pedal = this.drift = this.slip = this.latG = this.longG = 0; this.boosting = false; this.braking = inp.brake > 0.1;
+    this.nitro = Math.min(1, this.nitro + dt * 0.022);
+    this.box(dt, v, inp.throttle, 0); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t);
+    if (this.y > 0) return;
+    // Down on the springs; only a crooked landing costs speed
+    const off = Math.abs(wrap(Math.atan2(-this.vx, -this.vz) - this.h)), over = Math.max(0, off - 0.1), keep = 1 - Math.min(0.1, over * 0.35); this.vx *= keep; this.vz *= keep;
+    this.y = this.vy = 0; this.lastAir = this.air; this.air = 0; this.landings++; this.hit = Math.max(this.hit, Math.min(0.5, 0.22 + over));
+  }
+  /** Climbing a deck from its foot, leaving the lip, or meeting its side or back, which deflect and never trap. */
+  private ramp(dt: number, t: Track): void {
+    if (!t.ramps?.length) return;
+    const tx = t.tx[this.idx % t.n], tz = t.tz[this.idx % t.n], along = this.vx * tx + this.vz * tz, L = t.length;
+    if (this.deck >= 0) {
+      const r = t.ramps[this.deck], u = ((this.s - r.s + L * 1.5) % L) - L / 2;
+      if (Math.abs(this.d - r.d) > r.half + 0.3) { this.deck = -1; this.vy = 0; this.air = dt; return; } // off the side: it drops
+      if (u < 0) { this.deck = -1; this.y = 0; return; } // rolled back off the foot
+      if (u < r.len) { this.y = Math.max(0.001, (r.high * u) / r.len); return; }
+      const v = this.speed; this.deck = -1; this.y = r.high; this.air = dt;
+      this.vy = (1.8 + v * 0.042 + (this.boosting ? 0.6 : 0)) * Math.min(1, v / 25); this.hang = (this.vy + Math.sqrt(this.vy ** 2 + 2 * GRAVITY * r.high)) / GRAVITY;
+      return;
+    }
+    for (let i = 0; i < t.ramps.length; i++) {
+      const r = t.ramps[i], u = ((this.s - r.s + L * 1.5) % L) - L / 2; if (u < -0.3 || u > r.len) continue;
+      const dd = this.d - r.d, wide = r.half + 0.8 - Math.abs(dd); if (wide <= 0) continue;
+      if (along > 0 && u - along * dt < 0.5 && Math.abs(dd) < r.half + 0.25) { this.deck = i; this.y = Math.max(0.001, (r.high * u) / r.len); return; }
+      const side = Math.sign(dd) || 1, move = Math.min(wide, 14 * dt) * side; this.x -= tz * move; this.z += tx * move; this.d += move;
+      const across = this.vz * tx - this.vx * tz; if (across * side < 0) { this.vx += tz * across; this.vz -= tx * across; }
+    }
   }
   /** Knocked round: one turn while the speed bleeds off, then pointed down the road again. */
   private spinOut(dt: number, t: Track): void {
@@ -264,6 +310,7 @@ export class Rival {
   private random(): number { this.rnd = (this.rnd + 0x6d2b79f5) | 0; let t = Math.imul(this.rnd ^ (this.rnd >>> 15), 1 | this.rnd); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   drive(t: Track, all: CarSim[], player: CarSim, time: number, traffic: Vehicle[] = []): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
+    if (c.air) { const o = this.out; o.steer = 0; o.throttle = 1; o.brake = 0; o.nitro = false; return o; } // hands off until it is down
     this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
     this.pace ??= speeds(t, this.line, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
     const dt = clamp(time - this.clock, 0, 0.1); this.clock = time;
@@ -302,6 +349,15 @@ export class Rival {
     }
     // A roadblock: line up with the open side in good time
     const way = c.detour; if (way) { const g = ((way.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > -6 && g < 40 + v * 2) { d = way.d; if (g < 20 + v && Math.abs(way.d - mine) > 1.5) hold = Math.min(hold, 22); this.shift += clamp(d - this.line[ai] - this.shift, -0.1, 0.1); } }
+    // A ramp ahead: take it square down the middle, or give it a clear berth; never clip its edge. With someone alongside, go round.
+    let jump = false;
+    for (const r of t.ramps ?? []) {
+      const g = ((r.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g < -r.len || g > 30 + v * 1.3) continue;
+      jump = true; const off = d - r.d; if (Math.abs(off) >= r.half + 1.8) continue;
+      let beside = false; for (const o of all) if (o !== c && Math.abs(gap(t, c, o)) < 9 && Math.abs(across(t, o) - r.d) < r.half + 1) beside = true;
+      d = !beside && Math.abs(off) < r.half + 1.8 ? r.d : r.d + (Math.sign(beside ? mine - r.d : off) || 1) * (r.half + 1.5);
+      push = beside ? push : 0;
+    }
     if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
     if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
     d = clamp(d, edge - kerb, kerb - edge); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05); // giving room or going round keeps the same half metre off the kerb
@@ -320,7 +376,7 @@ export class Rival {
     // The drifter sets up wide, flicks in and dabs the brake at a bend with room on the way out, then holds the slide on its line: tail out, seen from behind
     if (this.style === 'drifter') {
       this.calm -= dt;
-      if (!this.flick && this.calm <= 0 && v > 17 && v < 33 && over === 0 && !push && Math.abs(c.d) < 3.5 && Math.abs(drifting) < kerb - 2 && v < vmax + 1) {
+      if (!this.flick && !jump && this.calm <= 0 && v > 17 && v < 33 && over === 0 && !push && Math.abs(c.d) < 3.5 && Math.abs(drifting) < kerb - 2 && v < vmax + 1) {
         // One way all through the slide and a little after (no chicane), and not already on the inside
         const k = ahead(t, c, 8 + v * 0.5), sk = Math.sign(k); let fits = Math.abs(k) > 0.007 && c.d * sk < 1 && ahead(t, c, 3) * sk > 0.0045; // already in the bend: a flick on the straight before it slides straight across the road
         for (let m = 4; fits && m < 10 + v * 1.6; m += 4) if (ahead(t, c, m) * sk < (m > 8 && m < 8 + v * 0.8 ? 0.004 : -0.002)) fits = false; // and long enough to hold a slide in
@@ -355,7 +411,7 @@ export type Phase = 'grid' | 'race' | 'finish';
 export interface RaceOptions { mode?: Mode; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; /** car names, in car order with the player last, for the result table */ models?: string[]; }
 export class Race {
   readonly mode: Mode; readonly targets: number[]; readonly ghost?: Ghost; readonly names: string[]; readonly models: string[];
-  readonly traffic?: Traffic; readonly police?: Police; readonly drift = new DriftScore(); readonly skills = new Skills();
+  readonly traffic?: Traffic; readonly police?: Police; /** cones and crates; none where a target is measured */ readonly smash?: Smash; readonly drift = new DriftScore(); readonly skills = new Skills();
   /** cars still racing (knockout drops them), the ones dropped in order, when the player's race ended and the run being recorded */
   live: CarSim[]; readonly fallen: CarSim[] = []; endAt = 0; readonly record: Ghost = { t: 0, p: [], d: [] };
   readonly track: Track; readonly cars: CarSim[] = []; readonly rivals: Rival[] = []; readonly player: CarSim;
@@ -364,11 +420,13 @@ export class Race {
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
     this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel']; this.models = o.models ?? [];
     this.track = new Track(place);
+    if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {
       const [s, d] = slots[i], c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
       if (i < n) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1, o.styles?.[i] ?? STYLES[i % STYLES.length]));
     });
+    if (this.mode !== 'time' && this.mode !== 'drift') this.smash = new Smash(this.track);
     if (o.traffic) this.traffic = new Traffic(this.track, seed);
     this.player = this.cars[n]; if (this.mode === 'chase') this.police = new Police(this.track, specs[n], o.police ?? 2); this.live = [...this.cars]; this.order = [...this.cars]; this.rank();
   }
@@ -384,6 +442,7 @@ export class Race {
     this.police?.step(dt, this.track, this.player, this.traffic?.cars ?? [], this.clock);
     if (this.traffic) { const all = this.police ? [...this.live, ...this.police.cars] : this.live; this.traffic.step(dt, this.police ? [...all, ...this.police.block] : all); for (const c of all) this.traffic.contact(dt, c); }
     this.contacts(); for (const c of this.live) c.walls(this.track); this.contacts();
+    this.smash?.step(dt, this.track, this.cars, this.player);
     for (const c of this.live) if (!c.done && c.lap >= this.laps) c.done = this.clock;
     if (this.phase === 'race') {
       this.drift.step(this.player, dt);
@@ -419,7 +478,7 @@ export class Race {
   private slipstream(dt: number): void {
     for (const c of this.live) {
       const fx = -Math.sin(c.h), fz = -Math.cos(c.h); let best = 0;
-      for (const o of this.live) { const dx = o.x - c.x, dz = o.z - c.z, l = dx * fx + dz * fz, side = Math.abs(dz * fx - dx * fz); if (o !== c && l > 3.5 && l < 30 && side < 2.4 && o.speed > 20) best = Math.max(best, Math.min(1, (30 - l) / 20) * (1 - side / 4)); }
+      for (const o of this.live) { if (Math.abs(o.y - c.y) > 0.9) continue; const dx = o.x - c.x, dz = o.z - c.z, l = dx * fx + dz * fz, side = Math.abs(dz * fx - dx * fz); if (o !== c && l > 3.5 && l < 30 && side < 2.4 && o.speed > 20) best = Math.max(best, Math.min(1, (30 - l) / 20) * (1 - side / 4)); }
       c.draft += (best - c.draft) * Math.min(1, dt * 3);
     }
   }
@@ -433,11 +492,11 @@ export class Race {
   private contacts(): void {
     const all = this.police ? [...this.live, ...this.police.cars, ...this.police.block] : this.live;
     for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
-      const a = all[i], b = all[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9) continue;
+      const a = all[i], b = all[j]; if (Math.abs(a.x - b.x) + Math.abs(a.z - b.z) > 9 || Math.abs(a.y - b.y) > 0.9) continue; // one goes over the other
       const wa = b.mass / (a.mass + b.mass), wb = 1 - wa; // the lighter car gives more ground
       for (const p of SPINE) for (const q of SPINE) {
         const dx = b.x - Math.sin(b.h) * q - a.x + Math.sin(a.h) * p, dz = b.z - Math.cos(b.h) * q - a.z + Math.cos(a.h) * p, d = Math.hypot(dx, dz) || 1e-3; if (d >= 2 * CIRCLE) continue;
-        const nx = dx / d, nz = dz / d, push = 2 * CIRCLE - d; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb;
+        const nx = dx / d, nz = dz / d, push = a.air || b.air ? Math.min(0.1, 2 * CIRCLE - d) : 2 * CIRCLE - d; a.x -= nx * push * wa; a.z -= nz * push * wa; b.x += nx * push * wb; b.z += nz * push * wb; // one coming down on another is eased aside, no snap
         const rel = (a.vx - b.vx) * nx + (a.vz - b.vz) * nz; if (rel <= 0) continue;
         if (a === this.player) this.wreck(b, nx, nz, rel); else if (b === this.player) this.wreck(a, -nx, -nz, rel);
         const k = rel * 1.2; a.vx -= nx * k * wa; a.vz -= nz * k * wa; b.vx += nx * k * wb; b.vz += nz * k * wb;

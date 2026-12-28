@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import { AHEAD, Buffer, DELAY, ONLINE_SPEC, cleanName, onlineEvent, packEvent, photoUrl, ranked, readBoard, packState, readEvent, readState, Session, type State, type Transport } from '../src/net';
 import { Race, Rival } from '../src/race/sim';
 
-const st = (t: number, x = t * 10): State => ({ slot: 1, t, x, z: 0, h: 0, vx: 10, vz: 0, prog: x, done: 0, steer: 0.5, drift: 0.2, brake: true, boost: false });
+const st = (t: number, x = t * 10): State => ({ slot: 1, t, x, y: 0, z: 0, h: 0, vx: 10, vz: 0, prog: x, done: 0, steer: 0.5, drift: 0.2, brake: true, boost: false });
 test('packets: round trip, and anything odd is refused', () => {
   const b = packState(st(3)), back = readState(b)!; assert.equal(back.x, 30); assert.ok(back.brake && !back.boost && Math.abs(back.steer - 0.5) < 0.01);
   for (const bad of [b.slice(1), new Uint8Array(37), Uint8Array.from(b, (v, i) => (i === 1 ? 9 : v)), packState({ ...st(1), x: 1e9 }), packState({ ...st(1), vx: NaN })]) assert.equal(readState(bad), null);
+  assert.ok(Math.abs(readState(packState({ ...st(3), y: 2.3 }))!.y - 2.3) < 0.02, 'how high the car is');
   const hello = readEvent(packEvent({ t: 'hello', car: 'kante', paint: '#112233', look: { rim: 2, plate: '34 AB 1', had: ['rim:2'] } }))!; assert.deepEqual(hello, { t: 'hello', car: 'kante', paint: '#112233', look: { rim: 2 } });
   for (const bad of ['{', '{"t":"hello","car":"<img>","paint":"#112233"}', '{"t":"hello","car":"kante","paint":"red"}', '{"t":"start","seed":1,"place":"moon","sky":"night","ids":["a"]}', '{"t":"start","seed":1,"place":"coast","sky":"night","ids":["a","a"]}', '{"t":"start","seed":1,"place":"coast","sky":"day","ids":["a"]}', 'x', `{"t":"go","pad":"${'x'.repeat(700)}"}`]) assert.equal(readEvent(new TextEncoder().encode(bad)), null, bad);
 });
@@ -39,6 +40,13 @@ test('two phones race, the host leaves, and the other takes the rivals over and 
   const [A, B] = side, seenA = B.race.cars[0]; assert.ok(Math.hypot(seenA.x - A.race.player.x, seenA.z - A.race.player.z) < 25, 'b sees a where a is'); assert.ok(B.race.player.progress(B.race.track) > 500);
   t.cut('a'); run([B], 8); assert.equal(seenA.out, 1, 'silent host is dropped'); assert.ok(b.host); assert.equal(B.race.rivals.length, 2);
   run([B], 200); assert.equal(B.race.phase, 'finish'); assert.ok(B.race.result >= 1 && B.race.result <= 3);
+});
+test('a jump is seen on the other phone', () => {
+  const t = table(['a', 'b']), [a, b] = t.all; a.start('coast', 'night', 7);
+  const e = onlineEvent('coast', 'night'), side = t.all.map(s => { const race = new Race(Array(4).fill(ONLINE_SPEC), 7, e.skills, e.laps, 'coast'); s.attach(race); return { s, race, me: new Rival(race.player, 0.98, 3.2) }; });
+  const mine = side[0].race.player, seen = side[1].race.cars[0]; let own = 0, other = 0;
+  for (let i = 0; i < 60 * 80; i++) { t.pass(1 / 60); for (const x of side) { x.s.tick(); if (x.s.running) x.s.step(1 / 60, x.me.drive(x.race.track, x.race.live, x.race.player, x.race.clock)); } own = Math.max(own, mine.y); other = Math.max(other, seen.y); }
+  assert.ok(b && own > 1.4 && Math.abs(own - other) < 0.4, `${own} seen as ${other}`);
 });
 test('ready and votes: all must be ready, the most voted wins, the host breaks a tie, and no daylight', () => {
   const t = table(['a', 'b']), [a, b] = t.all;

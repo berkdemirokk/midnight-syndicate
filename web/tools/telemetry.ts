@@ -89,7 +89,7 @@ export function human(kind: Kind, seed: number): (r: Race) => Input {
 
 export interface Result { place: number; time: number; margin: number; gaps: number[]; wallHits: number; carHits: number; rivalWall: number; rivalCar: number; overlap: number; stuck: number; }
 export function race(kind: Kind, seed: number, spec: Spec = KAGERO): Result {
-  const r = new (Race as unknown as new (s: Spec[], seed: number) => Race)([spec, spec, spec, spec], seed), drive = human(kind, seed), prev = [0, 0, 0, 0], cool = [0, 0, 0, 0], rub = [0, 0, 0, 0];
+  const r = new (Race as unknown as new (s: Spec[], seed: number) => Race)([spec, spec, spec, spec], seed), drive = human(kind, seed), prev = [0, 0, 0, 0], cool = [0, 0, 0, 0], rub = [0, 0, 0, 0], landed = [0, 0, 0, 0];
   const out: Result = { place: 0, time: 0, margin: 0, gaps: [], wallHits: 0, carHits: 0, rivalWall: 0, rivalCar: 0, overlap: 0, stuck: 0 };
   while (r.cars.some(c => !c.done) && r.clock < 200) {
     r.step(DT, drive(r));
@@ -97,9 +97,9 @@ export function race(kind: Kind, seed: number, spec: Spec = KAGERO): Result {
       cool[i] -= DT;
       // a wall touch is any rubbing of the barrier; a car hit is a felt knock away from it
       if (c.scrape > 0 && rub[i] === 0 && cool[i] <= 0) { i === 3 ? out.wallHits++ : out.rivalWall++; cool[i] = 0.6; }
-      else if (c.hit > prev[i] + 0.04 && Math.abs(c.d) < ROAD / 2 - 1.6 && cool[i] <= 0) { i === 3 ? out.carHits++ : out.rivalCar++; cool[i] = 0.6; }
-      prev[i] = c.hit; rub[i] = c.scrape; if (r.clock > 6 && !c.done && c.speed < 4) out.stuck += DT;
-      for (let j = i + 1; j < 4; j++) { const b = r.cars[j]; for (const p of [-1.25, 1.25]) for (const q of [-1.25, 1.25]) { const d = Math.hypot(b.x - Math.sin(b.h) * q - c.x + Math.sin(c.h) * p, b.z - Math.cos(b.h) * q - c.z + Math.cos(c.h) * p); out.overlap = Math.max(out.overlap, 1.96 - d); } }
+      else if (c.landings === landed[i] && c.hit > prev[i] + 0.04 && Math.abs(c.d) < ROAD / 2 - 1.6 && cool[i] <= 0) { i === 3 ? out.carHits++ : out.rivalCar++; cool[i] = 0.6; }
+      prev[i] = c.hit; rub[i] = c.scrape; landed[i] = c.landings; // the thump of a landing is no knock if (r.clock > 6 && !c.done && c.speed < 4) out.stuck += DT;
+      for (let j = i + 1; j < 4; j++) { const b = r.cars[j]; for (const p of [-1.25, 1.25]) for (const q of [-1.25, 1.25]) { const d = b.air || c.air ? 9 : Math.hypot(b.x - Math.sin(b.h) * q - c.x + Math.sin(c.h) * p, b.z - Math.cos(b.h) * q - c.z + Math.cos(c.h) * p); out.overlap = Math.max(out.overlap, 1.96 - d); } }
     });
   }
   const me = r.player.done || 200, riv = r.rivals.map(q => q.car.done || 200).sort((a, b) => a - b);

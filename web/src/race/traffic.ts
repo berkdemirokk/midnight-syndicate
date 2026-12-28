@@ -33,6 +33,7 @@ export class Traffic {
   /** A car against a vehicle: it is eased out to the side and pays in speed, once; it is never stopped dead. */
   contact(dt: number, me: CarSim): void {
     const t = this.track, L = t.length;
+    if (me.y > 0.9) return; // over their roofs
     for (const c of this.cars) {
       const along = ((c.s - me.s + L * 1.5) % L) - L / 2, side = me.d - c.d; if (Math.abs(along) > (c.kind ? 4.9 : 4.6) || Math.abs(side) > 2.05) continue;
       const sg = Math.sign(side) || -c.dir, i = me.idx % t.n, tx = t.tx[i], tz = t.tz[i], move = Math.min(2.06 - Math.abs(side), 18 * dt) * sg;

@@ -1,6 +1,8 @@
 /** What a race looks like: cars, chase camera, lights that follow the player, effects. Reads the simulation, never writes it. */
 import { GhostCar } from './ghost';
 import { PoliceView } from './police_view';
+import { RampView } from './ramp_view';
+import { SmashView } from './smash_view';
 import { TrafficView } from './traffic_view';
 import type { Look } from '../career';
 import * as THREE from 'three';
@@ -21,7 +23,7 @@ import { hr, sunAt } from './world/hour';
 
 export interface Entrant { id: CarId; paint: string; look?: Look; } // same order as Race.cars, the player last
 type Spring = { x: number; v: number };
-type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[]; glow?: Glow; cost: number; reach: number; gap: number; held: number };
+type View = { sim: CarSim; near: Car; far: Car; root: THREE.Group; wheels: THREE.Object3D[][]; fx: FxCar; roll: Spring; pitch: Spring; bump: Spring; spun: number; close: boolean; cast?: ReturnType<typeof sunShadow>; under: THREE.Mesh; coat: THREE.MeshPhysicalMaterial[]; glow?: Glow; cost: number; reach: number; gap: number; held: number; /** nose up, and the height a frame ago */ nose: number; was: number };
 const spring = (): Spring => ({ x: 0, v: 0 });
 /** Damped spring towards a target, stepped finely enough to stay stable on a slow frame. */
 const pull = (s: Spring, to: number, k: number, c: number, dt: number): number => { for (let t = dt; t > 0; t -= 1 / 90) { const h = Math.min(t, 1 / 90); s.v += ((to - s.x) * k - s.v * c) * h; s.x += s.v * h; } return s.x; };
@@ -48,6 +50,8 @@ export class RaceView {
   private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3(); private readonly near: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 };
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private shake = 0; private boosted = false; private hit = 0; private seenSkill = 0;
+  /** how far the camera has followed the car off the road */
+  private hop = 0;
   /** Seconds into the finish moment, 0 outside it. Driven by the frame loop in real time. */
   moment = 0; private shown = false;
   /** Where the bonnet camera sits, in body space: just above the metal, so nothing of the inside is in view. */
@@ -81,7 +85,7 @@ export class RaceView {
     streetRain.value = this.rain ? 1 : 0; scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
     this.leave();
-    if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene, PLACES[race.track.place].country)); if (race.police) this.extras.push(new PoliceView(scene));
+    if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene, PLACES[race.track.place].country)); if (race.police) this.extras.push(new PoliceView(scene)); if (race.track.ramps.length) this.extras.push(new RampView(scene, race.track)); if (race.smash) this.extras.push(new SmashView(scene, race.smash));
     this.views = race.cars.map((sim, i) => {
       const { id, paint, look } = who[i], root = new THREE.Group(), near = new Car(models[i][0], { id, paint, look }), far = new Car(models[i][1], { id, paint, look }), cast = hr.sun ? sunShadow() : undefined, under = cast?.mesh ?? shadow(); root.add(near, far, under); scene.add(root);
       const coat = hr.sun ? this.polish([near, far]) : [];
@@ -94,7 +98,7 @@ export class RaceView {
       // Rear wheels of both models, so a launch can spin them faster than the road passes
       const wheels = [near, far].map(c => { const o: THREE.Object3D[] = []; c.traverse(n => { if (n.userData.dir !== undefined && n.parent!.parent!.position.z > 0) o.push(n); }); return o; });
       far.setFine(false); if (i < who.length - 1) near.setFine(false); // brake discs and calipers are eight draws a car that hardly show on a rival or in the mirror
-      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow, cost: drawn(near) - drawn(far), reach: Math.hypot(d.length, 2.1, 1.4) / 2 + 0.4, gap: 0, held: 1 };
+      return { sim, near, far, root, wheels, fx, roll: spring(), pitch: spring(), bump: spring(), spun: 0, close: false, cast, under, coat, glow, nose: 0, was: 0, cost: drawn(near) - drawn(far), reach: Math.hypot(d.length, 2.1, 1.4) / 2 + 0.4, gap: 0, held: 1 };
     });
     this.list = this.views.map(w => w.fx);
     this.mount(this.views[this.views.length - 1], FLEET[who[who.length - 1].id].dim);
@@ -118,9 +122,9 @@ export class RaceView {
   kick(): void { this.punch.v -= 6; }
   /** After a jump in simulation time: no camera swing. */
   settle(race: Race): void {
-    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
+    const me = race.player; this.camYaw = me.h; this.lag = this.side = this.into = this.lift = this.shake = this.punch.x = this.punch.v = 0; this.boosted = false; this.hit = 0; this.hop = 0; this.fov = 0; this.orbit = 0; this.moment = 0; this.shown = false;
     this.blind = 2; this.seen.length = 0; this.gridAt = race.clock; this.skip = 0; this.chased = !!race.police; this.introFor = race.clock < -2.5 && !this.calm ? Math.min(3.2, -race.clock - 0.4) : 0; // over before the lights go out
-    for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
+    for (const w of this.views) { w.roll.x = w.roll.v = w.pitch.x = w.pitch.v = w.bump.x = w.bump.v = 0; w.nose = w.was = 0; Object.assign(w.fx, { em: 0, spray: 0, boost: 0, pop: 0, was: false, gear: w.sim.gear, hit: 0, rub: 0 }); w.fx.wheel.fill(NaN); }
     this.fx.reset(); if (test && q.has('fxdemo')) demo(q.get('fxdemo')!, race, dt => this.frame(race, dt));
   }
   frame(R: Race, dt: number): void {
@@ -134,12 +138,12 @@ export class RaceView {
     // Cars behind the lens are not drawn; rivals near it use the race model while the frame stays inside its triangles
     cam.getWorldDirection(this.fwd); this.models(me, dt);
     const b = this.views[this.views.length - 1].fx; this.burner.intensity = (b.boost * 2.4 + b.pop * 5) * (0.3 + 0.7 * hr.lamp);
-    if (hr.sun) this.sunlight(me, dt); this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
+    if (hr.sun) this.sunlight(me, dt); this.burner.position.set(me.x + Math.sin(me.h) * (b.pipes[0].z + 1.1), 0.3 + me.y, me.z + Math.cos(me.h) * (b.pipes[0].z + 1.1));
     // The two nearest lamps light the player's paint as they pass
     if (this.world.lamps.length) { const L = this.world.lamps; let a = 0, c = 0, da = 1e9, db = 1e9; for (let i = 0; i < L.length; i++) { const e = (L[i].x - me.x) ** 2 + (L[i].z - me.z) ** 2; if (e < da) { db = da; c = a; da = e; a = i; } else if (e < db) { db = e; c = i; } } this.lampA.position.copy(L[a]); this.lampB.position.copy(L[c]); streetLamps.value[0].copy(L[a]); streetLamps.value[1].copy(L[c]); }
     streetTime.value += dt;
     // Head-on, a full beam on the wet road whites out the frame: hold it low until the camera is round
-    this.head.intensity = (this.introFor && R.clock < this.gridAt + this.introFor * 0.8 ? 1.5 : 11) * (hr.sun ? hr.lamp * 0.4 : 1); this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
+    this.head.intensity = (this.introFor && R.clock < this.gridAt + this.introFor * 0.8 ? 1.5 : 11) * (hr.sun ? hr.lamp * 0.4 : 1); this.head.position.set(me.x - Math.sin(me.h) * 2.7, 0.75 + me.y, me.z - Math.cos(me.h) * 2.7); this.head.target.position.set(me.x - Math.sin(me.h) * 26, -0.4, me.z - Math.cos(me.h) * 26); this.world.time.value += dt;
     if (test) Object.assign(window, { __cam: { t: +t.toFixed(3), clock: +R.clock.toFixed(3), kmh: Math.round(v * 3.6), fov: +cam.fov.toFixed(2), back: +Math.hypot(cam.position.x - me.x, cam.position.z - me.z).toFixed(2), high: +cam.position.y.toFixed(3), side: +this.side.toFixed(3), boost: me.boosting, drift: +me.drift.toFixed(2), grid, wide: +this.wide().toFixed(3), moment: +this.moment.toFixed(2) } });
   }
   /** Share of the picture's width the player's car covers, for the camera checks. */
@@ -176,6 +180,7 @@ export class RaceView {
   private pose(R: Race, w: View, i: number, dt: number): void {
     const s = w.sim, v = s.speed, grid = R.phase === 'grid';
     w.root.position.set(s.x, 0, s.z); w.root.rotation.y = s.h;
+    this.ride(R, w, dt);
     // Waiting on the grid each driver stabs the throttle on his own beat
     const blip = grid && R.clock > -3.3 ? Math.max(0, Math.sin(R.clock * 7.3 + i * 2.4)) ** 6 : 0; w.fx.blip = blip;
     const launch = !grid && R.clock < 0.9 ? 1 - R.clock / 0.9 : 0;
@@ -191,6 +196,18 @@ export class RaceView {
     c.setWheels(s.roll, angle); c.setBrake(s.braking); if (w.glow) w.glow.brake.value += ((s.braking ? 1 : 0) - w.glow.brake.value) * ease(18, dt);
     if (!grid && v < 14 && s.throttle > 0.5) w.spun += (1 - v / 14) * dt * 34; else if (blip > 0.5) w.spun += dt * 3;
     for (const o of w.wheels[close ? 0 : 1]) o.rotation.x -= w.spun * (o.userData.dir as number);
+  }
+  /** Only the car leaves the road: its shadow and lamp glow are the root's other children and stay down. On a ramp it rides its two axles up the deck. */
+  private ride(R: Race, w: View, dt: number): void {
+    const s = w.sim, T = R.track; let y = s.y, nose = w.nose, on = false;
+    for (const r of T.ramps) {
+      const u = ((s.s - r.s + T.length * 1.5) % T.length) - T.length / 2; if (u < -1.4 || u > r.len || Math.abs(s.d - r.d) > r.half + 0.3) continue;
+      const rise = (at: number): number => (r.high * clamp(at, 0, r.len)) / r.len; if (s.y > rise(u) + 0.1) continue;
+      const front = rise(u + 1.35), back = rise(u - 1.35); y = Math.max(y, (front + back) / 2); nose = Math.atan2(front - back, 2.7); on = true;
+    }
+    if (!on) { const climb = dt > 0 ? (s.y - w.was) / dt : 0, to = s.y > 0.05 ? clamp(Math.atan2(climb, Math.max(12, s.speed)) * 1.2, -0.11, 0.15) : 0; nose += (to - nose) * ease(s.y > 0.05 ? 7 : 16, dt); }
+    w.was = s.y; w.nose = nose;
+    for (const c of [w.near, w.far]) { c.position.y = y; c.rotation.x = nose; }
   }
   /** The chase camera, the run along the grid before the start and the turn around the car after the flag. */
   private drive(R: Race, dt: number): void {
@@ -220,8 +237,10 @@ export class RaceView {
     let need = 0; for (const list of [R.cars, R.police?.cars]) if (list) for (const c of list) { if (c === me) continue; const dx = c.x - me.x, dz = c.z - me.z, a = dx * yx + dz * yz, s = Math.abs(dx * yz - dz * yx); if (a > 1.5 && a < back + 2.6 && s < 2.5) need = Math.max(need, Math.min(1, (2.5 - s) / 0.9)); }
     this.lift += (need - this.lift) * ease(need > this.lift ? 9 : 2.5, dt);
     const high = 1.96 + (far ? 0.4 : 0) - rush * (calm ? 0.12 : 0.42) + this.lift * 1.15;
-    let px = me.x + yx * back + yz * this.side, py = high, pz = me.z + yz * back - yx * this.side;
-    let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1, az = me.z - yz * 7 - yx * this.into;
+    // In the air the camera sinks below the car's flight and looks up after it
+    this.hop += (me.y - this.hop) * ease(7, dt);
+    let px = me.x + yx * back + yz * this.side, py = high + this.hop * 0.4, pz = me.z + yz * back - yx * this.side;
+    let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1 + this.hop * 0.8, az = me.z - yz * 7 - yx * this.into;
     let fov = 51 + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
@@ -289,7 +308,7 @@ export class RaceView {
     // A rival only counts once any of it can be on screen, and then whole, so it never changes model in the middle of the picture as it comes into view
     order.sort((a, b) => a.gap - b.gap); let used = this.rest;
     for (const w of order) {
-      const cost = f.intersectsSphere(this.ball.set(this.ball.center.set(w.sim.x, 0.6, w.sim.z), w.reach)) ? w.cost : 0, near = w.near.visible;
+      const cost = f.intersectsSphere(this.ball.set(this.ball.center.set(w.sim.x, 0.6 + w.sim.y, w.sim.z), w.reach)) ? w.cost : 0, near = w.near.visible;
       // A model is kept at least HOLD seconds, so a frame that hovers at the line does not flicker it; the hard budget still wins
       let ok = used + cost <= BUDGET * (near ? KEEP : TAKE); if (ok !== near && w.held < HOLD && (near ? used + cost <= BUDGET : true)) ok = near;
       if (ok) used += cost; if (ok !== near) w.held = 0; w.held += dt; if (Number.isNaN(used)) w.held = HOLD; /* frames drawn blind are no choice: the next one may take the race model at once */ w.near.visible = ok; w.far.visible = !ok;

@@ -101,19 +101,19 @@ export const postTime = (place: PlaceId, seconds: number): void => { if (seconds
 export const postWeekly = (seconds: number): void => { if (seconds > 0 && seconds < 3600) gc({ cmd: 'score', place: 'weekly', cs: Math.round(seconds * 100) }); };
 
 // ---------- packets
-export interface State { slot: number; t: number; x: number; z: number; h: number; vx: number; vz: number; prog: number; done: number; steer: number; drift: number; brake: boolean; boost: boolean; }
-const MAGIC = 1, SIZE = 37;
+export interface State { slot: number; t: number; x: number; z: number; h: number; vx: number; vz: number; prog: number; done: number; steer: number; drift: number; brake: boolean; boost: boolean; /** metres of the wheels above the road */ y: number; }
+const MAGIC = 1, SIZE = 38;
 export const packState = (s: State): Uint8Array => {
   const b = new Uint8Array(SIZE), v = new DataView(b.buffer); b[0] = MAGIC; b[1] = s.slot;
   [s.t, s.x, s.z, s.h, s.vx, s.vz, s.prog, s.done].forEach((f, i) => v.setFloat32(2 + i * 4, f));
-  v.setInt8(34, Math.round(Math.max(-1, Math.min(1, s.steer)) * 127)); b[35] = Math.round(Math.max(0, Math.min(1, s.drift)) * 255); b[36] = (s.brake ? 1 : 0) | (s.boost ? 2 : 0); return b;
+  v.setInt8(34, Math.round(Math.max(-1, Math.min(1, s.steer)) * 127)); b[35] = Math.round(Math.max(0, Math.min(1, s.drift)) * 255); b[36] = (s.brake ? 1 : 0) | (s.boost ? 2 : 0); b[37] = Math.round(Math.max(0, Math.min(5, s.y)) * 50); return b;
 };
 /** Null for anything that is not exactly a sane state packet. */
 export const readState = (b: Uint8Array): State | null => {
   if (b.length !== SIZE || b[0] !== MAGIC || b[1] > 3 || b[36] > 3) return null;
   const v = new DataView(b.buffer, b.byteOffset, SIZE), f = Array.from({ length: 8 }, (_, i) => v.getFloat32(2 + i * 4)), [t, x, z, h, vx, vz, prog, done] = f, steer = v.getInt8(34) / 127;
   if (!f.every(Number.isFinite) || t < -10 || t > 3600 || Math.abs(x) > 5000 || Math.abs(z) > 5000 || Math.abs(h) > 1e4 || Math.abs(vx) > 150 || Math.abs(vz) > 150 || Math.abs(prog) > 1e5 || done < 0 || done > 3600 || steer < -1) return null;
-  return { slot: b[1], t, x, z, h, vx, vz, prog, done, steer, drift: b[35] / 255, brake: !!(b[36] & 1), boost: !!(b[36] & 2) };
+  return { slot: b[1], t, x, z, h, vx, vz, prog, done, steer, drift: b[35] / 255, brake: !!(b[36] & 1), boost: !!(b[36] & 2), y: b[37] / 50 };
 };
 
 export type Event =
@@ -160,7 +160,7 @@ export class Buffer {
     const a = q[i], b = q[i + 1];
     if (!b) { const d = Math.min(AHEAD, t - a.t); return { ...a, x: a.x + a.vx * d, z: a.z + a.vz * d, prog: a.prog + Math.hypot(a.vx, a.vz) * d }; }
     const k = (t - a.t) / (b.t - a.t), mix = (u: number, v: number): number => u + (v - u) * k;
-    return { ...a, t, x: mix(a.x, b.x), z: mix(a.z, b.z), h: turn(a.h, b.h, k), vx: mix(a.vx, b.vx), vz: mix(a.vz, b.vz), prog: mix(a.prog, b.prog), steer: mix(a.steer, b.steer), drift: mix(a.drift, b.drift), done: b.done };
+    return { ...a, t, x: mix(a.x, b.x), z: mix(a.z, b.z), h: turn(a.h, b.h, k), y: mix(a.y, b.y), vx: mix(a.vx, b.vx), vz: mix(a.vz, b.vz), prog: mix(a.prog, b.prog), steer: mix(a.steer, b.steer), drift: mix(a.drift, b.drift), done: b.done };
   }
 }
 
@@ -261,7 +261,7 @@ export class Session {
   }
   private place(c: CarSim, dt: number): void {
     const s = this.from.get(this.slotOf.get(c)!)?.at(this.now()); if (!s) return; const R = this.race!, T = R.track, v = Math.hypot(s.vx, s.vz), was = c.speed, rate = Math.atan2(Math.sin(s.h - c.h), Math.cos(s.h - c.h)) / dt;
-    c.x = s.x; c.z = s.z; c.h = s.h; c.vx = s.vx; c.vz = s.vz; c.steer = s.steer; c.drift = c.slip = s.drift; c.braking = s.brake; c.boosting = s.boost;
+    c.x = s.x; c.z = s.z; c.y = s.y; c.h = s.h; c.vx = s.vx; c.vz = s.vz; c.steer = s.steer; c.drift = c.slip = s.drift; c.braking = s.brake; c.boosting = s.boost;
     const n = T.near(s.x, s.z, c.idx); c.idx = n.i; c.s = n.s; c.d = n.d; c.lap = Math.round((s.prog - n.s) / T.length);
     c.roll += (v * dt) / 0.372; c.longG += ((v - was) / dt / 9.81 - c.longG) * Math.min(1, dt * 4); c.latG += ((-rate * v) / 9.81 - c.latG) * Math.min(1, dt * 4); c.rev = Math.min(1, 0.2 + v / c.spec.top); c.throttle = 1;
   }
@@ -271,7 +271,7 @@ export class Session {
     for (const me of R.live) {
       if (!this.local(me)) continue;
       for (const o of R.live) {
-        if (o === me || this.local(o) || Math.abs(me.x - o.x) + Math.abs(me.z - o.z) > 9 || me.progress(R.track) > o.progress(R.track)) continue;
+        if (o === me || this.local(o) || Math.abs(me.x - o.x) + Math.abs(me.z - o.z) > 9 || Math.abs(me.y - o.y) > 0.9 || me.progress(R.track) > o.progress(R.track)) continue;
         for (const p of [1.3, -1.3]) for (const k of [1.3, -1.3]) {
           const dx = me.x - Math.sin(me.h) * p - o.x + Math.sin(o.h) * k, dz = me.z - Math.cos(me.h) * p - o.z + Math.cos(o.h) * k, d = Math.hypot(dx, dz) || 1e-3; if (d >= 1.9) continue;
           const push = (1.9 - d) * Math.min(1, dt * 6); me.x += (dx / d) * push; me.z += (dz / d) * push;
@@ -293,7 +293,7 @@ export class Session {
     }
     for (const [id, p] of this.peers) if (now - p.heard > TIMEOUT) this.drop(id);
     if (now - this.sent < RATE) return; this.sent = now;
-    for (const c of this.cars) if (this.local(c)) this.tr.send(packState({ slot: this.slotOf.get(c)!, t: R.clock, x: c.x, z: c.z, h: c.h, vx: c.vx, vz: c.vz, prog: c.progress(R.track), done: c.done ?? 0, steer: c.steer, drift: c.drift, brake: c.braking, boost: c.boosting }), false);
+    for (const c of this.cars) if (this.local(c)) this.tr.send(packState({ slot: this.slotOf.get(c)!, t: R.clock, x: c.x, z: c.z, h: c.h, vx: c.vx, vz: c.vz, prog: c.progress(R.track), done: c.done ?? 0, steer: c.steer, drift: c.drift, brake: c.braking, boost: c.boosting, y: c.y }), false);
   }
   private drop(id: string): void {
     const p = this.peers.get(id); if (!p) return; this.peers.delete(id);
