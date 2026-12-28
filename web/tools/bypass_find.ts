@@ -1,6 +1,6 @@
-/** Finds the best place for the narrow lane (src/race/bypass.ts) on a road: drives every bend with room for one both ways and prints the seconds won.
+/** Finds more places for narrow lanes (src/race/bypass.ts) on a road: drives every bend with room for one both ways and prints the seconds won.
  *  usage: npx tsx tools/bypass_find.ts coast tokyo */
-import { LANE_W, type Bypass } from '../src/race/bypass';
+import { LANE_W, bypassesOf, type Bypass } from '../src/race/bypass';
 import { PLACES, type PlaceId } from '../src/race/place';
 import { rampSpots } from '../src/race/ramps';
 import { CarSim, KAGERO, Rival, Track } from '../src/race/sim';
@@ -28,7 +28,7 @@ function bypassSpots(t: Track, ramps: readonly { s: number }[] = [], every = fal
   for (let a = 170; a < L - 150 - LEAST; a += every ? 12 : 8) for (const len of [200, 230, 260]) {
     let turn = 0; for (let s = a; s < a + len; s += t.step) turn += k(s) * t.step;
     const side = turn > 0 ? 1 : -1, saves = Math.abs(turn) * ((near + far) / 2); if (Math.abs(turn) < 0.35 || !fits(a, a + len, side)) continue;
-    all.push({ a, b: a + len, side, near, far, saves: saves - len * 0.03 });
+    all.push({ a, b: a + len, side, near, far, kind: 0, saves: saves - len * 0.03 });
   }
   if (every) return all;
   all.sort((x, y) => y.saves - x.saves);
@@ -39,5 +39,5 @@ for (const p of process.argv.slice(2) as PlaceId[]) { const t = new Track(p), al
   const run = (keen: number, skill: number, a: number, b: number): [number, number] => { const c = new CarSim(KAGERO), r = new Rival(c, skill, 0); r.keen = keen; c.place(t, a - 200, 0); c.lap = 0; let time = 0, t0 = 0, hits = 0, h = 0; c.vx = -Math.sin(c.h) * 30; c.vz = -Math.cos(c.h) * 30;
     while (time < 60) { c.step(1 / 60, t, r.drive(t, [c], c, time)); time += 1 / 60; if (!t0 && c.s > a - 60 && c.s < a) t0 = time; if (c.hit > h + 0.15) hits++; h = c.hit; if (t0 && c.s > b + 60) break; } return [time - t0, hits]; };
   for (const c of all) { t.bypass.length = 0; t.bypass.push(c); const m = run(0, 0.95, c.a, c.b), x = run(1, 0.95, c.a, c.b), y = run(1, 1, c.a, c.b); if (x[1] || y[1]) continue; good.push({ a: c.a, b: c.b, side: c.side, g: m[0] - x[0] }); }
-  good.sort((x, y) => y.g - x.g); const pick: typeof good = []; for (const g of good) if (pick.length < 2 && pick.every(o => g.a > o.b + 200 || g.b < o.a - 200)) pick.push(g);
-  console.log(p, all.length, good.length, JSON.stringify(pick.map(g => [g.a, g.b, g.side, +g.g.toFixed(2)]))); }
+  good.sort((x, y) => y.g - x.g); const pick: typeof good = bypassesOf(p).map(w => ({ a: w.a, b: w.b, side: w.side, g: NaN })); /* the ones already cut stay */ for (const g of good) if (pick.length < 4 && g.g > -0.15 && pick.every(o => g.a > o.b + 90 || g.b < o.a - 90)) pick.push(g);
+  console.log(p, Math.round(t.length), all.length, good.length, JSON.stringify(pick.map(g => [g.a, g.b, g.side, +g.g.toFixed(2)]))); }

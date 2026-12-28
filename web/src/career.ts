@@ -166,10 +166,11 @@ export const measureTargets = (e: RaceEvent): number[] => {
   if (e.mode === 'time') return e.skills.map(k => soloRun('time', e.place, e.laps, s, k));
   // Drift: silver is the middle run of ordinary drivers and cars and gold twice that. Bronze is the gate, so it sits under a slow drifter (0.75) in the worst car, stock or fully tuned
   const cars = e.car ? [s] : [s, ...READY().map(c => onRoad(c.spec, e))];
-  const all = cars.flatMap(c => [0.86, 0.88, 0.9, 0.92, 0.94].map(k => soloRun('drift', e.place, e.laps, c, k))).sort((a, b) => a - b), mid = all[all.length >> 1];
+  const tries = e.car ? Array.from({ length: 13 }, (_, i) => 0.86 + i / 150) : [0.86, 0.88, 0.9, 0.92, 0.94]; // one car alone: a slide more or less swings a run, so more of them
+  const all = cars.flatMap(c => tries.map(k => soloRun('drift', e.place, e.laps, c, k))).sort((a, b) => a - b), mid = all[all.length >> 1];
   const full: Tune = { engine: MAX_LEVEL, tyres: MAX_LEVEL, brakes: MAX_LEVEL, aero: MAX_LEVEL };
   const slow = (e.car ? [s] : [s, ...READY().flatMap(c => [c.spec, tuned(c.spec, full)].map(x => onRoad(x, e)))]).map(c => soloRun('drift', e.place, e.laps, c, 0.75));
-  return [mid * 2, mid, Math.min(all[0] * 0.75, ...slow.map(v => v * 0.95))].map(v => Math.round(v / 100) * 100);
+  return [mid * 2, mid, Math.min(all[e.car ? 1 : 0] * 0.75, ...slow.map(v => v * 0.95))].map(v => Math.round(v / 100) * 100);
 };
 /** Gold, silver and bronze of a time or drift event, others have none. After three misses in a row bronze gives a little, twice at most. */
 export const targetsOf = (e: RaceEvent, missed = 0): number[] => {

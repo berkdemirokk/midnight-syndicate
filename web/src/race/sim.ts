@@ -5,7 +5,7 @@ import { CHASE_TIME, Police, chasePlace } from './police';
 import { Traffic, type Vehicle } from './traffic';
 import { DriftScore, GHOST_DT, Skills, targetPlace, type Ghost } from './modes';
 import { rampSpots, type Ramp } from './ramps';
-import { between, bypassOf, island, outer, through, type Bypass } from './bypass';
+import { between, bypassesOf, island, outer, through, type Bypass } from './bypass';
 import { Smash } from './smash';
 export const ROAD = 15;
 export const LAPS = 2;
@@ -25,7 +25,7 @@ export class Track {
   way(s: number): Bypass | undefined { for (const b of this.bypass) if (s > b.a && s < b.b) return b; return undefined; }
   readonly x: Float32Array; readonly z: Float32Array; readonly tx: Float32Array; readonly tz: Float32Array; readonly k: Float32Array; readonly v: Float32Array;
   constructor(readonly place: PlaceId = 'coast') {
-    this.bypass.push(bypassOf(place));
+    this.bypass.push(...bypassesOf(place));
     const PTS: [number, number][] = PLACES[place].pts as [number, number][], raw: [number, number][] = [], m = PTS.length;
     for (let i = 0; i < m; i++) for (let j = 0; j < 60; j++) {
       const [a, b, c, d] = [PTS[(i + m - 1) % m], PTS[i], PTS[(i + 1) % m], PTS[(i + 2) % m]], t = j / 60;
@@ -337,10 +337,16 @@ export class Rival {
   constructor(readonly car: CarSim, readonly skill: number, private readonly lane: number, private readonly seed = 0, readonly style: Style = 'clean') { this.rnd = seed | 0; this.nextSlip = seed ? 6 + this.random() * 20 : 1e9; }
   private random(): number { this.rnd = (this.rnd + 0x6d2b79f5) | 0; let t = Math.imul(this.rnd ^ (this.rnd >>> 15), 1 | this.rnd); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   /** Some way before the kerb opens a driver makes up its mind: the bold one goes for the short way more often. */
-  private choose(t: Track): void {
+  /** Is somebody where a car would cross to get into the lane? */
+  private blocked(t: Track, w: Bypass, all: CarSim[], traffic: Vehicle[]): boolean {
+    const c = this.car, e = c.d * w.side; for (const o of all) { if (o === c || o.d * w.side < e - 0.5) continue; const g = gap(t, c, o); if (g > -11 && g < 9 + Math.max(0, c.speed - o.speed) * 1.5) return true; }
+    for (const o of traffic) { if (o.d * w.side < 1) continue; const g = ((o.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > -8 && g < 14 + Math.max(0, c.speed - o.dir * o.v) * 2.2) return true; }
+    return false;
+  }
+  private choose(t: Track, all: CarSim[], traffic: Vehicle[]): void {
     const c = this.car; if (this.via && ((c.s - this.via.b + t.length * 1.5) % t.length) - t.length / 2 > 0) this.via = undefined;
     const w = t.way(c.s); if (w && island(w, c.s) > 0) { this.via = c.d * w.side > (ROAD / 2 + w.near) / 2 ? w : undefined; if (this.via) this.plan(t); } // beside the island the side the car is on decides, chosen or shoved
-    else if (this.via) { const u = c.s - this.via.a; if (u > 44 && u < 60 && c.d * this.via.side < 7.5) this.via = undefined; } // held out by others: too late, stay on the road
+    else if (this.via) { const u = c.s - this.via.a; if ((u > 44 && u < 60 && c.d * this.via.side < 7.5) || (u > -25 && u < 12 && this.seed && this.keen < 1 && this.blocked(t, this.via, all, traffic))) this.via = undefined; } // held out by others: too late, stay on the road
     for (const b of t.bypass) {
       const g = b.a - c.s; if (g < 0 || g > 60) { if (this.seen === b && g < -60) this.seen = undefined; continue; } if (this.seen === b) continue;
       this.seen = b; if (!(this.keen < 0 ? !!this.seed && this.random() < (this.style === 'aggressive' ? 0.55 : 0.3) : this.keen)) continue;
@@ -358,7 +364,7 @@ export class Rival {
     this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
     this.pace ??= speeds(t, this.line, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
     const dt = clamp(time - this.clock, 0, 0.1); this.clock = time;
-    if (t.bypass.length) this.choose(t);
+    if (t.bypass.length) this.choose(t, all, traffic);
     const lines = this.via ? this.lineB! : this.line, paces = this.via ? this.paceB! : this.pace, within = this.via && c.s > this.via.a + 6 && c.s < this.via.b - 6;
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
     const slip = this.seed && !within && time < this.slipUntil ? this.slipKind : 0;

@@ -21,7 +21,8 @@ const setts = (lay: Layout): string => { const [a, b] = lay.place.setts ?? [0, 0
           float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),h2=fract(h*91.7); vec2 e=min(f,1.-f)*vec2(.2,.16); float fw=max(fwidth(vK.x),fwidth(vK.y));
           float j=min(e.x,e.y)+(h2-.5)*.012, joint=(1.-smoothstep(.01,.026+fw,j)), crown=smoothstep(.0,.09,j), far2=smoothstep(.035,.11,fw); joint*=1.-far2;
           vec3 sc=mix(vec3(.30,.28,.25),vec3(.36,.31,.26),step(.7,h2))*(.62+.6*h)*(1.+(grit-.5)*.5)*(.86+.18*crown);
-          vec3 col=mix(mix(sc,vec3(.04,.035,.03),joint),vec3(.25,.23,.205)*(1.+(grit-.5)*.3),far2);
+          // far off the stones gather into courses and patches instead of one pale sheet
+          float course=texture2D(nz,vec2(vK.x*.02,vK.y*.21)).g; vec3 col=mix(mix(sc,vec3(.04,.035,.03),joint),vec3(.19,.172,.15)*(1.+(grit-.5)*.7+(course-.5)*1.1),far2);
           diffuseColor.rgb=mix(diffuseColor.rgb,col*${hr.sun ? 'mix(.6,.5,side)' : '.85'},cob); pud=mix(pud,max(pud*.55,joint*${hr.rain ? '.95' : hr.sun ? 'mix(.3,.7,side)' : '.7'}),cob); damp=mix(damp,max(damp,${hr.sun ? '.55*side' : '.55'}+joint*.45),cob); rgh=mix(rgh,mix(.62,.3,damp),cob); } }`; };
 
 const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
@@ -51,13 +52,14 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
         float seam=0.; for(int i=0;i<2;i++){ float fi=float(i),at=-5.3+fi*4.7+(texture2D(nz,vec2(fi*.37,vK.y*.021)).g-.5)*1.5+(Y.g-.5)*.07; seam=max(seam,(1.-smoothstep(.004+.008*far,.016+.014*far,abs(vK.x-at)))*step(.62,texture2D(nz,vec2(fi*.21+.6,vK.y*.0047)).r)); }
         float across=abs(mod(vK.y+(Y.g-.5)*.12,27.3)-13.); seam=max(seam,(1.-smoothstep(.005+.02*far,.018+.035*far,across))*step(.7,Z.a));
         diffuseColor.rgb*=1.-(1.-paint)*(.3*seam+.14*(1.-smoothstep(.012,.04,abs(abs(vK.x)-2.45))));
-        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);${setts(lay)}`
+        diffuseColor.rgb*=1.-.3*exp(-dl*dl*9.)*(.55+.9*Y.r)*(1.-paint*.6); // black rubber where cars brake into a bend
+        float skid=vK.z*exp(-dl*dl*38.)*smoothstep(.42,.6,run+(Y.g-.5)*.25); diffuseColor.rgb*=1.-.55*skid*(1.-paint*.5)*step(abs(vK.x),7.5); } diffuseColor.rgb*=mix(${hr.sun ? '1.' : '.8'},.45,damp)*mix(1.,.62,pud); rgh=mix(.42+M.g*.5,.34,damp);${setts(lay)}`
       : kind === 'pave' ? `
       vec4 Z=texture2D(nz,wP.xz*.027+.4),Y=texture2D(nz,wP.xz*.17); float e=abs(vK.x)-${H.toFixed(1)},water=(Z.r-.5)*.7+(Y.g-.5)*.36,off=step(.6,abs(vK.x)-${H.toFixed(1)});
       // Joints are what is darker than its surroundings in the drawing; water sits in them long after the faces have drained
       float joint=smoothstep(.012,.05,dot(texture2D(map,vMapUv,3.).rgb-texture2D(map,vMapUv).rgb,vec3(.333)));
       ${hr.sun ? `pud=off*smoothstep(.34,.55,water); damp=clamp((Z.a-.62)*1.1+joint*.25+pud,0.,1.);` : `pud=off*max(smoothstep(${hr.rain ? '.06,.30,water+.17' : '.0,.48,water'}),joint*smoothstep(-.2,.12,water)*.85); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.4+pud,0.,1.);`}
-      if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=${lay.place.street.edge === 'kerb' ? 'mix(vec3(.012,.012,.013),vec3(.58,.36,.02),st)' : 'mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st)'}; /* a quarter paints its kerbs black and yellow */ diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); }
+      if(e<.45){ float st=smoothstep(.48,.52,abs(fract(vK.y/3.)-.5)*2.); vec3 pt=${lay.place.street.edge === 'kerb' ? 'mix(vec3(.012,.012,.013),vec3(.58,.36,.02),st)' : 'mix(vec3(.40,.018,.020),vec3(.56,.54,.49),st)'}; /* a quarter paints its kerbs black and yellow */ diffuseColor.rgb=mix(diffuseColor.rgb,pt*(.55+.6*Y.b),vK.z*smoothstep(.22,.42,Y.r+.12)); float kj=abs(fract(vK.y)-.5), kw=max(fwidth(vK.y),.002); diffuseColor.rgb*=(1.-.5*clamp((.014-(.5-kj))/kw+.5,0.,1.)*min(1.,.04/kw))*(1.-.3*smoothstep(.09,.0,e)); /* joints between the stones, dirt against the gutter */ }
       diffuseColor.rgb*=mix(${hr.sun ? '1.1' : '.95'},.5,damp)*(1.-.45*smoothstep(${(lay.walk - 1.1).toFixed(2)},${(lay.walk + 0.3).toFixed(2)},e)); /* grime and shade gather at the foot of the walls */ rgh=mix(.75,.42,damp);`
       : kind === 'mark' ? `rgh=.45; pud=0.; damp=.5; vec4 Y=texture2D(nz,wP.xz*.3); diffuseColor.rgb*=.6*(.7+.4*Y.b); diffuseColor.a*=.86;`
       : `rgh=.3; pud=1.; damp=1.;`;
@@ -128,14 +130,16 @@ export const strip = (lay: Layout, shape: Across | ((s: number) => Across), from
 };
 const load = (u: string, srgb: boolean): THREE.Texture => { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 
+/** For the road, trk.z marks the metres before a bend, where the cars brake: 0 to 1. */
+const braking = (lay: Layout, g: THREE.BufferGeometry): THREE.BufferGeometry => { const k = g.getAttribute('trk'); for (let i = 0; i < k.count; i++) { const s = k.getY(i), ahead = Math.max(lay.bend(s + 22, 14), lay.bend(s + 48, 10)); k.setZ(i, Math.min(1, Math.max(0, (ahead - BEND) * 200))); } return g; };
 export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
   const L = lay.t.length, out: THREE.Mesh[] = [], road = wet({ map: load('tex/asphalt_basecolor.jpg', true), normalMap: load('tex/asphalt_normal.jpg', false), normalScale: new THREE.Vector2(0.9, 0.9) }, 'road', lay, ref, roadMask()), pave = wet({ map: paveMap() }, 'pave', lay, ref);
   const along = L / Math.round(L / 4), pv = L / Math.round(L / 11.4), parts = tier === 'phone' ? 3 : 10;
   for (let i = 0; i < parts; i++) {
-    const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along), road));
-    const w = lay.t.bypass.find(w => w.b > a && w.a < b), walks: THREE.BufferGeometry[] = [];
-    for (const sd of [-1, 1]) for (const [p, q] of w?.side === sd ? [[a, Math.max(a, w.a)], [Math.min(b, w.b), b]] : [[a, b]]) if (q > p) walks.push(strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), p, q, pv));
-    if (w && w.a >= a) { // the side lane goes with the stretch it begins in: its road, the pavement behind it and the island between
+    const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(braking(lay, strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along)), road));
+    const lanes = lay.t.bypass.filter(w => w.b > a && w.a < b), walks: THREE.BufferGeometry[] = [];
+    for (const sd of [-1, 1]) { const cuts = [a, ...lanes.filter(w => w.side === sd).sort((x, y) => x.a - y.a).flatMap(w => [Math.max(a, w.a), Math.min(b, w.b)]), b]; for (let c = 0; c < cuts.length; c += 2) if (cuts[c + 1] > cuts[c]) walks.push(strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), cuts[c], cuts[c + 1], pv)); }
+    for (const w of lanes) if (w.a >= a) { // the side lane goes with the stretch it begins in: its road, the pavement behind it and the island between
       const sd = w.side, mid = (H + w.near) / 2, flip = (p: Across): Across => p.map(([d, y, u]) => [d * sd, y, u] as const), first = w.a + 57, last = w.b - 57;
       const old = out.pop()!; out.push(new THREE.Mesh(mergeGeometries([old.geometry, strip(lay, s => { const o = outer(w, s); return [[H * sd, 0, (H * sd) / 4], [o * sd, 0, (o * sd) / 4]]; }, w.a, w.b, along)])!, road));
       walks.push(strip(lay, s => { const o = outer(w, s), e = wallAt(w, s) + 0.4; return flip([[o, 0, 0], [o, 0.13, 0.02], [o + 0.03, KERB, 0.03], [e, KERB + 0.04, (e - o) / 5.8]]); }, w.a, w.b, pv, 3));

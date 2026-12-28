@@ -37,7 +37,7 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void, dama
   else if (name === 'bump') { put(me, 80, 0.4, 48); put(race.cars[0], 86, -0.6, 36); run = 0.3; }
   else if (name === 'wrong') { put(me, 80, 0, 14); me.h += Math.PI; me.vx *= -1; me.vz *= -1; run = 0.9; script = () => ({ ...N, steer: 0.01 }); } // hands on the wheel, or the car turns itself round
   // the side lane: coming up to it, in its mouth and inside, one rival ahead
-  else if (name === 'lane') { const b = T.bypass[0], auto = new Rival(me, 0.95, 0); auto.keen = 1; put(me, b.a - 90, 0, 34); put(race.cars[0], b.a - 60, 0, 34); race.rivals[0].keen = 1; script = () => auto.drive(T, [me], me, race.clock); run = +(q.get('at') ?? 3); }
+  else if (name === 'lane') { const b = T.bypass[+(q.get('lane') ?? 0)] ?? T.bypass[0], auto = new Rival(me, 0.95, 0); auto.keen = 1; put(me, b.a - 90, 0, 34); put(race.cars[0], b.a - 60, 0, 34); race.rivals[0].keen = 1; script = () => auto.drive(T, [me], me, race.clock); run = +(q.get('at') ?? 3); }
   else if (name === 'finish') { put(me, T.length - 40, 1, 40); me.lap = race.laps - 1; run = 4.4; } // the last metres, then the turn round the car's nose
   // damage: nothing moves; ?dmg=light|heavy marks the player and a rival turned towards the lens (?dmg=none leaves both clean), ?side= turns the player's car
   else if (name === 'damage') {

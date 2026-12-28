@@ -6,7 +6,7 @@ import { PLACES, type PlaceId } from './place';
 
 
 /** a to b: metres along the lap from where the kerb opens to where it closes. side: +1 right. near, far: the lane's two edges, metres from the centre line. */
-export interface Bypass { a: number; b: number; side: 1 | -1; near: number; far: number }
+export interface Bypass { a: number; b: number; side: 1 | -1; near: number; far: number; /** 0 strings of bulbs, 1 a roof or a row of arches, 2 cloth sails */ kind: number }
 /** Lane width; metres over which the road widens at either end; how far in the island begins and over how many metres it grows. */
 export const LANE_W = 7.2, OPEN = 70, ISLE = 56, NOSE = 24;
 const HALF = 7.5;
@@ -29,9 +29,22 @@ export const wallAt = (b: Bypass, s: number): number => outer(b, s) + b.near - H
 export const between = (b: Bypass, s: number, e: number, out: [number, number, number]): [number, number, number] => {
   const half = island(b, s), mid = (HALF + b.near) / 2, lane = half > 0 && e > mid; out[0] = lane ? mid + half : -HALF; out[1] = half > 0 && !lane ? mid - half : outer(b, s); out[2] = lane ? 1 : 0; return out;
 };
-/** One on every road, as [a, b, side]. Found by driving each bend that has room behind its houses both ways (tools/bypass_find.ts): taken cleanly it is worth half a second or so. */
-const AT: Record<PlaceId, [number, number, 1 | -1]> = {
-  coast: [1262, 1522, -1], beyoglu: [1610, 1870, 1], nisantasi: [1598, 1858, 1], galata: [1034, 1264, -1], bagdat: [2582, 2782, 1], yildirim: [1538, 1768, -1], balat: [938, 1198, 1],
-  tokyo: [1550, 1810, 1], osaka: [1118, 1348, -1], kyoto: [842, 1072, 1], napoli: [1802, 2032, -1], como: [1394, 1654, 1], roma: [1610, 1870, 1], izmir: [1322, 1582, -1], ankara: [1682, 1942, 1],
+/** One to four a road, as [a, b, side]; the order decides what is built over each (world/lane.ts). Found by driving each bend that has room behind its houses both ways (tools/bypass_find.ts): taken cleanly one is worth up to a second. */
+const AT: Record<PlaceId, [number, number, 1 | -1][]> = {
+  coast: [[1262, 1522, -1], [1886, 2116, 1]],
+  beyoglu: [[1610, 1870, 1], [986, 1186, -1], [674, 874, 1]],
+  nisantasi: [[1598, 1858, 1], [1202, 1462, -1]],
+  galata: [[1034, 1264, -1], [1886, 2116, -1], [1358, 1588, 1]],
+  bagdat: [[2582, 2782, 1]],
+  yildirim: [[1538, 1768, -1], [698, 928, -1], [1106, 1366, 1]],
+  balat: [[938, 1198, 1], [1514, 1714, -1], [578, 838, 1]],
+  tokyo: [[1550, 1810, 1], [1982, 2212, -1], [1178, 1438, -1], [758, 1018, 1]],
+  osaka: [[1118, 1348, -1], [2054, 2284, -1]],
+  kyoto: [[842, 1072, 1], [1730, 1960, -1], [1166, 1396, -1]],
+  napoli: [[1802, 2032, -1], [1238, 1468, -1]],
+  como: [[1394, 1654, 1], [1862, 2092, 1], [938, 1168, 1]],
+  roma: [[1610, 1870, 1], [2042, 2272, -1], [1226, 1486, -1], [638, 898, 1]],
+  izmir: [[1322, 1582, -1], [1802, 2062, -1]],
+  ankara: [[1682, 1942, 1], [2138, 2368, -1], [1310, 1570, -1], [710, 970, 1]],
 };
-export const bypassOf = (place: PlaceId): Bypass => { const [a, b, side] = AT[place], near = HALF + PLACES[place].walk; return { a, b, side, near, far: near + LANE_W }; };
+export const bypassesOf = (place: PlaceId): Bypass[] => AT[place].map(([a, b, side], i) => { const near = HALF + PLACES[place].walk; return { a, b, side, near, far: near + LANE_W, kind: i % 3 }; });
