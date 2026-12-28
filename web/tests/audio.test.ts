@@ -96,5 +96,6 @@ test('each road sounds its own: Galata close and ringing with gulls, a far tram 
   // Beyoglu: tall old fronts and a crowd that carries; Nisantasi: shop fronts behind trees, softer; no two roads share one air
   assert.ok(AIR.beyoglu.wall < AIR.coast.wall && AIR.beyoglu.ring > 1 && AIR.beyoglu.talk > AIR.coast.talk && !AIR.beyoglu.bell);
   assert.ok(AIR.nisantasi.wall > AIR.coast.wall && AIR.nisantasi.ring < 1);
+  assert.ok(AIR.tokyo.wall < AIR.coast.wall && AIR.tokyo.ring > 1 && AIR.tokyo.talk > AIR.coast.talk && !AIR.tokyo.gulls && !AIR.tokyo.bell && AIR.tokyo.square);
   const airs = Object.values(AIR).map(a => JSON.stringify(a)); assert.equal(new Set(airs).size, airs.length);
 });

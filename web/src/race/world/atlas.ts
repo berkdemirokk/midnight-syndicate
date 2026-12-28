@@ -156,9 +156,9 @@ export const paveMap = (): THREE.CanvasTexture => {
   }), true, 8);
 };
 /** Painted markings that appear once: zebra crossing (left half), YAVAŞ and the start grid (right half). */
-export const decalMap = (): THREE.CanvasTexture => { const r = seeded(77), t = new THREE.CanvasTexture(canvas(1024, 512, c => {
+export const decalMap = (slow = 'YAVAŞ'): THREE.CanvasTexture => { const r = seeded(77), t = new THREE.CanvasTexture(canvas(1024, 512, c => {
   c.fillStyle = '#d8d4c8'; for (let i = 0; i < 15; i++) c.fillRect(6 + i * 34, 0, 18, 512);
-  c.save(); c.translate(768, 128); c.scale(1, 1.15); c.font = '800 118px "Arial Narrow",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('YAVAŞ', 0, 0, 470); c.restore();
+  c.save(); c.translate(768, 128); c.scale(1, 1.15); c.font = '800 118px "Arial Narrow",Arial,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(slow, 0, 0, 470); c.restore();
   for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { c.fillStyle = (i + j) % 2 ? '#dcd9d0' : '#101114'; c.fillRect(512 + i * 16, 256 + j * 32, 16, 32); }
   c.globalCompositeOperation = 'destination-out'; // Worn paint: fine cracks and a few thinned spots, never holes
   c.strokeStyle = '#000'; c.lineWidth = 1; for (let i = 0; i < 420; i++) { let x = r() * 1024, y = r() * 512; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 4; k++) c.lineTo((x += (r() - 0.5) * 16), (y += (r() - 0.5) * 16)); c.stroke(); } for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(r() * 1024, 0, 8 + r() * 22, 512); }

@@ -17,6 +17,7 @@ import type { Time } from './place';
 import { farShore, sky } from './world/sky';
 import { quaySquare, streaks } from './world/quay';
 import { span } from './world/span';
+import { beacon, tokyoSigns } from './world/tokyo';
 import { rain as rainfall } from './world/rain';
 import { shadows, traffic, type Parked } from './world/traffic';
 
@@ -50,12 +51,12 @@ export class World {
     const free = (o: THREE.Mesh, mirror: boolean): void => { this.group.add(o); if (!mirror) this.wet.push(o); };
     free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false);
     free(new THREE.Mesh(land(lay), new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide })), false);
-    const atlas = dressAtlas(); signs((atlas.image as HTMLCanvasElement).getContext('2d')!);
+    const atlas = dressAtlas(); const pen = (atlas.image as HTMLCanvasElement).getContext('2d')!, neon = lay.place.houses.tokyo; if (neon) tokyoSigns(pen); else signs(pen);
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
     // A dense quarter (close blocks, kerbs lined with cars) keeps its near detail in half chunks, so less of it is drawn behind and beside the camera
     const dense = lay.place.street.edge === 'kerb', cut = dense ? 2 : 1, atN = (s: number): number => Math.min(n * cut - 1, Math.floor((((s % t.length) + t.length) % t.length) / (D.chunk / cut)));
-    const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
-    for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c]); }
+    const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), lit = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
+    for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c], lit[c]); }
     const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
     const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
@@ -72,6 +73,9 @@ export class World {
       const boxes = dense ? pairs.map(p => p.far.clone()) : undefined;
       for (const c of cars) park(halves[atN(c.s)].near, pairs[at(c.s)].far, c, boxes?.[at(c.s)]);
       this.group.add(shadows(c => { const p = t.at(c.s, c.d); return new THREE.Matrix4().makeRotationY(p.h + c.rot).setPosition(p.x, KERB + 0.02, p.z); }, cars));
+      // Lit signs are never thinned out: their letters have to read far down the street and in the wet road
+      for (const n of lit) if (n.tris) this.put(n.mesh(mat), [-1e9, D.front], [-1e9, D.mirrorFront]);
+      if (neon) { const far = new Bag(lay); beacon(far, 10, -640, this.lights); this.put(far.mesh(mat), ALWAYS, ALWAYS); }
       pairs.forEach((p, i) => {
         if (used.has(i)) { if (fronts[i].tris) this.put(fronts[i].mesh(front), [-1e9, D.front], [-1e9, D.mirrorFront]); const fine = dense ? D.plain * 0.75 : D.plain; this.put(body[i].mesh(mat), [-1e9, fine], dense ? NEVER : [-1e9, D.mirrorFar]); if (dense) { this.put(body[i].thin(0.6).mesh(mat), [fine, D.plain * 2.4], [-1e9, D.mirrorFar]); this.put(body[i].thin(1.8).mesh(mat), [D.plain * 2.4, D.front], NEVER); } else this.put(body[i].thin(0.6).mesh(mat), [D.plain, D.front], NEVER); } // the quarter's flats are many and close: a third, coarser copy far off, and the mirror takes the coarser one
         // the halves switch together, as one chunk would; the renderer then leaves out the half that is behind or beside the camera

@@ -1,7 +1,7 @@
 /** Where and when a race is run. Data only (no rendering), so the simulation and the career read it too. */
 export type Time = 'night' | 'sunset' | 'day';
 /** A stretch of one side where a landmark stands instead of the terrace: from s for len metres, set back that far behind the pavement. */
-export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school'; s: number; len: number; side: 1 | -1; set: number; }
+export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail'; s: number; len: number; side: 1 | -1; set: number; }
 export interface Place {
   name: { tr: string; en: string };
   /** Centre line of the closed loop, metres. Forward at heading 0 is -Z; start line at the first point; 1800 to 3200 m round. */
@@ -16,7 +16,9 @@ export interface Place {
   houses: { kinds: number[]; floors: (s: number, x: number) => number; tall: number; block: number; arcade: number; plain?: boolean;
     /** Old timber-and-brick row houses, built whole: narrow, two to four storeys, a bay window (cumba) on corbels over the lane, strong paint, shutters.
      *  climb(s, side): metres the house stands above the pavement on its stepped stone footing, so the flat lap reads as lanes up a hill. */
-    cumba?: { climb: (s: number, side: number) => number } };
+    cumba?: { climb: (s: number, side: number) => number };
+    /** A Tokyo side street: narrow buildings of many tenants, a lit sign for every floor (world/tokyo.ts). */
+    tokyo?: boolean };
   /** Shares of pavement slots and shop fronts; garland: metres between strings of lights (0: none). wires: metres between the
    *  cables slung across the street from wall to wall, with concrete poles on the pavement (0: none). edge: what lines the bends,
    *  'barrier' (the default) the circuit's concrete barriers with chevrons, 'kerb' a residential street's high kerbs, steel bollards and a
@@ -47,7 +49,7 @@ const blocks = (corners: ([number, number] | [number, number, number])[], r0: nu
   for (let k = 0, i = 0, acc = 0; k < n; k++) { const s = (k * total) / n; while (acc + L[i] < s) acc += L[i++]; const f = (s - acc) / L[i], p = path[i], q = path[(i + 1) % path.length]; out.push([Math.round((p[0] + (q[0] - p[0]) * f) * 100) / 100, Math.round((p[1] + (q[1] - p[1]) * f) * 100) / 100]); }
   return out;
 };
-export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat', Place> = {
+export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo', Place> = {
   /** Coast road (sea on the left), inland turn, shop street back. */
   coast: { name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
     sea: 760, walk: 5.5, lots: [],
@@ -90,5 +92,11 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     houses: { kinds: [0, 4], floors: (_s, x) => (x < 0.3 ? 2 : x < 0.8 ? 3 : 4), tall: 0.95, block: 0, arcade: 0,
       cumba: { climb: (s, side) => { if (s < 600 || s > 1950) return 0; const k = Math.min(1, (s - 600) / 80, (1950 - s) / 80), up = Math.sin(s / 140 + 0.6) * side > 0 ? 1 : 0.25; return k * up * Math.max(0, 1 + 0.55 * Math.sin(s / 37) + 0.25 * Math.sin(s / 13 + side * 2)); } } },
     street: { parked: 0.12, trees: 0.06, cafe: 0.3, scooter: 0.3, people: 1.1, garland: 0, edge: 'kerb', laundry: 27 } },
+  /** Tokyo: a neon avenue past a crossing under giant screens, then block after block of narrow buildings with a sign for every floor. */
+  tokyo: { name: { tr: 'Tokyo', en: 'Tokyo' },
+    pts: blocks([[0, 320], [0, 40], [-34, -130], [-34, -330], [110, -400], [240, -330], [240, -180], [120, -90], [120, 40], [250, 90], [370, 10], [450, 130], [400, 270], [260, 250], [150, 300], [120, 420], [20, 420]], 52),
+    sea: 0, walk: 4.5, lots: [{ what: 'screens', s: 330, len: 58, side: 1, set: 24 }, { what: 'rail', s: 552, len: 13, side: 1, set: 0 }, { what: 'rail', s: 552, len: 13, side: -1, set: 0 }],
+    houses: { kinds: [1], floors: (_s, x) => (x < 0.2 ? 4 : x < 0.55 ? 6 : x < 0.85 ? 7 : 9), tall: 1, block: 1, arcade: 0, tokyo: true },
+    street: { parked: 0.1, trees: 0, cafe: 0, scooter: 0.18, people: 1.7, garland: 0, wires: 26 } },
 };
 export type PlaceId = keyof typeof PLACES;

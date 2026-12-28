@@ -1,3 +1,11 @@
+# Tokyo, the first road outside Istanbul (branch se/picture, 2026-12-28)
+
+**Not in the TestFlight build.** Plan for the world cities: `docs/plans/2026-12-28-world-cities.md` (next: New York, Paris, Dubai).
+- Road `tokyo` (2.4 km): narrow buildings with a lit sign for every floor, a crossing under three giant screens, a railway bridge with a train over the road, a red and white lattice tower on the horizon. All in `src/race/world/tokyo.ts`; signs are ordinary Japanese trade words, no brands. Lit signs sit in their own bags that are never thinned out, so they read far off and in the wet road.
+- Career chapter 16, c16e1 to c16e5, added at the end: old event ids, rewards and saves are unchanged. The daily and weekly races still use the seven Istanbul roads only, so their dates do not shift. New achievement `tokyo`.
+- **Owner, with the next build:** a Game Center leaderboard `se.best.tokyo`, plus one line in `boards` in `ios/GameCenter.swift`. Until then Tokyo times stay on the phone.
+- Checked on a desktop graphics card (RTX 5060 Ti), not an iPhone: tsc clean, 119/119 tests, budget PASS in the rain (Tokyo 6, 16, 26 s; Galata 16 s), pictures at iPhone 16 size by day, sunset, night and rain. The Japanese lettering uses the phone's own font and was only seen with the Windows one.
+
 # Branch se/picture (2026-12-28 morning): the wet street at night
 
 **Not in the TestFlight build.** Starts at se/weekly (5dec55a95).

@@ -174,7 +174,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (h.block) continue; // a block carries its own balconies and clean walls
     // Balconies on flat fronts
     on(p.near); const g = KERB + 4.7 * h.tall; if (h.kind !== 0 && h.kind !== 4) for (let f = 0; f < h.floors; f++) { if (q() < 0.45) continue; const y = g + 0.75 + f * 4.2 * h.tall, w = h.kind === 1 ? 1.3 : 1.15, z = 0.72, bal: Look = { c: [1, 1, 1], cell: RAIL }; if (y + 2 > Fronts.height(h)) continue; for (const b of [p.near, p.far]) { on(b); b.box(w * 2, 0.14, z, 0, y - 0.07, z / 2, { c: hex(0xa89e8c) }, 'lrtfb'); b.quad([-w, y, z], [w, y, z], [w, y + 0.95, z], [-w, y + 0.95, z], bal); for (const x of [-w, w]) b.quad([x, y, 0], [x, y, z], [x, y + 0.95, z], [x, y + 0.95, 0], bal, [0, 0, 0.3, 1]); } if (q() < 0.6) p.near.quad([-w, y + 0.55, z + 0.08], [w, y + 0.55, z + 0.08], [w, y + 1.35, z + 0.08], [-w, y + 1.35, z + 0.08], { c: [1, 1, 1], cell: PLANT, soft: true }); }
-    on(p.near); if (q() < 0.3) dish(p.near, q() < 0.5 ? -2.7 : 2.7, g + 2.4 + q() * 4); if (h.i % 11 === 4) for (const b of [p.near, p.far]) { on(b); flag(b, 0, g + 1.1); } on(p.near);
+    on(p.near); if (q() < 0.3) dish(p.near, q() < 0.5 ? -2.7 : 2.7, g + 2.4 + q() * 4); if (h.i % 11 === 4 && !lay.place.houses.tokyo) for (const b of [p.near, p.far]) { on(b); flag(b, 0, g + 1.1); } on(p.near);
     if (q() < 0.16) cat(p.near, q, 2.2, KERB, 0.9, q() * 6);
     if (q() < 0.35) p.near.box(0.8, 0.55, 0.32, 2.75, g + 2 + q() * 3, 0.18, { c: hex(0xb0b0aa) }, 'lrtfb');
     // Service cable sagging along the row to the next house
