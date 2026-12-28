@@ -61,6 +61,9 @@ $('#pause').onclick = () => pause();
 addEventListener('keydown', e => { if (e.code === 'Escape' && mode === 'race' && !document.querySelector('dialog[open]')) { e.preventDefault(); pause(); } });
 for (const [id, to] of [['#p-go', 'go'], ['#p-again', 'again'], ['#p-quit', 'quit']]) $(id).onclick = () => menu.close(to);
 menu.onclose = () => { last = performance.now(); if (menu.returnValue === 'again') void startRace(net ? undefined : event); else if (menu.returnValue === 'quit') { mark('quit', { e: event?.id ?? (net ? 'online' : 'quick'), s: Math.round(race?.clock ?? 0) }); if (race?.mode === 'free' && race.phase === 'race') { race.stop(); sound.play(true); } else void showGarage(); } else sound.play(true); };
+// Held upright in a browser: the race waits and the notice covers every screen (a popover shown last lies above an open dialog)
+const upright = matchMedia('(orientation:portrait) and (pointer:coarse)'), turn = (): void => { const n = $('#turn'); if (!upright.matches) { if (n.matches(':popover-open')) n.hidePopover(); return; } pause(); n.lastElementChild!.textContent = T.turnIt; if (!n.matches(':popover-open')) n.showPopover(); };
+upright.addEventListener('change', turn); turn();
 $('#mute').onclick = () => ui.toggleSound();
 addEventListener('resize', () => requestAnimationFrame(() => { if (mode === 'garage') ui.frameCar(); }));
 

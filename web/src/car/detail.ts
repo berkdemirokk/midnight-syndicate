@@ -175,16 +175,16 @@ export function detail(k: Kit, d: Detail, bag: Map<Mat, THREE.BufferGeometry[]>)
     const from = -Math.PI * 0.09, to = Math.PI * 1.09, arc = (a: number, b: number, n: number): V3[][] => ts.map(t => Array.from({ length: n + 1 }, (_, i) => at(t, a + ((b - a) * i) / n)));
     skin('paint', arc(from, to, Math.round(M * 0.6)), true, true); skin('gloss', arc(to, from + Math.PI * 2, Math.round(M * 0.4)), true, true);
     if (!far) fan('gloss', loop(ts[0]), at(ts[0], 0, 0), [-1, 0, 0]);
-    if (far) fan('chrome', loop(1), [c[0] + S.D / 2, c[1], c[2]], [1, 0, 0]);
+    if (far) fan('gloss', loop(1), [c[0] + S.D / 2, c[1], c[2]], [1, 0, 0]);
     else { // rim, step in, mirror face
       skin('gloss', [loop(1), loop(1, 0.87), loop(1, 0.85, -0.009)]);
-      fan('chrome', loop(1, 0.85, -0.009), [c[0] + S.D / 2 - 0.009, c[1], c[2]], [1, 0, 0]);
+      fan('gloss', loop(1, 0.85, -0.009), [c[0] + S.D / 2 - 0.009, c[1], c[2]], [1, 0, 0]);
     }
     // the arm: an aerofoil blade from a pad on the body up into the inner lower corner of the housing
     const sec = (o: V3, chord: number, thick: number): V3[] => ([[-0.5, 0], [-0.3, 0.5], [0.15, 0.42], [0.5, 0.06], [0.5, -0.06], [0.15, -0.42], [-0.3, -0.5]] as P2[]).map(([u, v]): V3 => [o[0] + u * chord, o[1] + v * thick + u * chord * 0.14, o[2]]);
     const tip: V3 = [c[0] + 0.005, c[1] - S.H * 0.55, c[2] - S.W * 0.62], sunk = add(root.p, root.n, -0.012), pad = add(root.p, root.n, 0.012), mix = (t: number): V3 => add(pad, sub(tip, pad), t);
     skin(far ? 'paint' : 'gloss', far ? [sec(sunk, 0.11, 0.03), sec(tip, 0.06, 0.02)] : [sec(sunk, 0.145, 0.046), sec(pad, 0.12, 0.036), sec(mix(0.45), 0.092, 0.032), sec(tip, 0.08, 0.03)]);
-    if (hero) rod('lens', [-0.012, 0.022, 0.056, 0.082, 0.098].map((z): V3 => { // the indicator: a thin strip across the nose of the housing
+    if (!far) rod('lens', [-0.012, 0.022, 0.056, 0.082, 0.098].map((z): V3 => { // the indicator: a thin strip across the nose of the housing
       const y = 0.004, grow = Math.min(0.995, (Math.abs(z / S.W) ** S.p + Math.abs(y / S.H) ** S.p) ** (1 / S.p)), t = 0.7 * (1 - Math.sqrt(1 - Math.max(0, (grow - 0.04) / 0.96) ** 2));
       return [c[0] + S.D * (t - 0.5) + S.sweep * (z / S.W) - 0.0015, c[1] + y + S.rise * (z / S.W), c[2] + z];
     }), 0.0045, true);
@@ -215,11 +215,10 @@ export function detail(k: Kit, d: Detail, bag: Map<Mat, THREE.BufferGeometry[]>)
     for (const [i, line] of lines.entries()) {
       const hits = walk('top', line, 0.09), lift = (h: Hit, l: number): V3 => add(h.p, h.n, l);
       rod('trim', hits.map(h => lift(h, 0.009)), 0.0065, false);
-      if (!hero) continue;
       const half = hits.slice(0, Math.ceil(hits.length * 0.62));
       rod('gloss', half.map((h, j) => lift(h, 0.026 - (0.012 * j) / half.length)), 0.0055, false);
       dome('gloss', lift(hits[0], 0), 0.018, 0.028, hits[0].n, false);
-      if (i) continue;
+      if (i || !hero) continue;
       // the cowl panel the wipers live on, and a washer nozzle either side ahead of it
       const zs = [-0.52, -0.35, -0.18, 0, 0.18, 0.35, 0.52];
       band('trim', walk('top', zs.map((z): P2 => [screen(z) - 0.018, z]), 0.07), -0.022, 0.022, 0.0025, false);
@@ -231,7 +230,7 @@ export function detail(k: Kit, d: Detail, bag: Map<Mat, THREE.BufferGeometry[]>)
     const ring = round([z, y], rz, ry, hero ? 24 : 12);
     const hits = walk('front', ring, 1, true).slice(0, -1); if (hits.length < 4) continue;
     rod('chrome', hits.map(h => add(h.p, h.n, 0.0045)), 0.0048, true, true);
-    if (hero) { const h = need('front', z, y); dome('lens', add(h.p, h.n, -0.002), Math.min(rz, ry) * 0.62, 0.011, h.n, true); }
+    { const h = need('front', z, y); dome('lens', add(h.p, h.n, -0.002), Math.min(rz, ry) * 0.62, 0.011, h.n, true); }
   }
   // tail lamp depth: a polished blade running just under whatever is lit, found on the car itself, so each light signature is kept
   const step = hero ? 0.025 : 0.06; let run: V3[] = [];
@@ -245,6 +244,21 @@ export function detail(k: Kit, d: Detail, bag: Map<Mat, THREE.BufferGeometry[]>)
     run.push(p);
   }
   end();
+  // ---------- front number plate (both ends carry one here): on the flattest band of the nose, on a black holder
+  if (bag.has('plate')) {
+    const W = 0.42, H = 0.092; let best: { y: number; s: number; deep: number } | undefined;
+    for (let y = 0.23; y <= 0.52; y += 0.01) {
+      const hits = Array.from({ length: 15 }, (_, i) => Array.from({ length: 19 }, (_, j) => find('front', (i / 14 - 0.5) * W, y + (j / 18 - 0.5) * H))).flat(), at = hits.map(h => h?.p[0]); // close enough together that no grille bar slips between
+      if (hits.some(h => !h || h.m === 'drl' || h.m === 'lens')) continue; // never over a light
+      const s = Math.min(...(at as number[])), deep = Math.max(...(at as number[])) - s;
+      if (!best || deep < best.deep) best = { y, s, deep };
+    }
+    if (best) {
+      const { y, s } = best, a = W / 2 + 0.006, b = H / 2 + 0.006;
+      put('trim', k.plate([[-a, y - b], [a, y - b], [a, y + b], [-a, y + b]], 'front', s - 0.006, Math.min(0.06, best.deep + 0.012), 0), false);
+      const g = new THREE.PlaneGeometry(W, H); g.rotateY(Math.PI); g.translate(0, y, s - 0.0085 - k.mid); put('plate', g, false);
+    }
+  }
   if (!hero) return;
 
   // ---------- small things, close up only

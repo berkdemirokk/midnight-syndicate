@@ -62,8 +62,8 @@ export function* joinSteps(pieces: Piece[], skinned = false): Generator<void, TH
 
 /** How a joined part is shaded beyond its colour and finish: plain; satin black plastic; front face only (in a two-faced draw); a tail lamp, unlit, front face only;
  * a rim in the car's own rim colour (`rim`); a lamp lens under clear lacquer, its lamp-light highlights held small as car.ts's soft() does;
- * a caliper under clear lacquer, front face only; unlit, its colour as it is (black lines). Lacquer needs a `coat` material, whose value it is. */
-export const KIND = { plain: 0, satin: 1, front: 2, tail: 3, rim: 4, lens: 5, caliper: 6, unlit: 7 } as const;
+ * a daytime light: separate emitters in a row, hottest seen head on; a caliper under clear lacquer, front face only; unlit, its colour as it is (black lines). Lacquer needs a `coat` material, whose value it is. */
+export const KIND = { plain: 0, satin: 1, front: 2, tail: 3, rim: 4, lens: 5, caliper: 6, unlit: 7, led: 8 } as const;
 /** A part's own material as per-vertex values for `joined`. */
 export const lookOf = (m: THREE.MeshStandardMaterial, kind: number = KIND.plain): NonNullable<Piece['look']> =>
   ({ color: m.color.clone(), rough: m.roughness, metal: m.metalness, map: m.map ? 1 : 0, kind, glow: m.emissive.clone().multiplyScalar(m.emissiveIntensity) });
@@ -77,30 +77,37 @@ export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: s
     s.uniforms.uTail = tail; s.uniforms.uRim = rim; const stand = (o.tail ? '#define TAIL\n' : '') + (o.rim ? '#define RIM\n' : '') + (o.cull ? '#define CULL\n' : ''); // a discard costs a phone GPU its hidden-surface removal: only where front-face-only parts share a two-faced draw
     s.vertexShader = stand + s.vertexShader;
     s.fragmentShader = stand + s.fragmentShader;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv, vObj; varying vec2 vTuv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z; vObj = position; vTuv = uv;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef TAIL\nvTn = normalMatrix * normal; vTv = -mvPosition.xyz;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uTail, uRim; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uTail, uRim; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv, vObj; varying vec2 vTuv;
+  // Emitters 2.6 cm apart along a lamp, whichever way it runs; gone before they would shimmer
+  float ledRow(float p){ float c = fract(p), w = fwidth(p); return mix(1., smoothstep(.06, .2, c) * (1. - smoothstep(.8, .94, c)), 1. - smoothstep(.2, .45, w)); }`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifdef CULL\nif ((abs(vPbr.w - 2.5) < 1. || abs(vPbr.w - 6.) < .5) && !gl_FrontFacing) discard;\n#endif')
       .replace('#include <color_fragment>', `#include <color_fragment>
   #ifdef RIM
   if (abs(vPbr.w - 4.) < .5) diffuseColor.rgb = uRim;
+  if (abs(vPbr.w - 2.) < .5) {
+    float side = smoothstep(.1, .14, abs(vTuv.y - .5) - .25), a = vTuv.x * 84. + abs(vTuv.y - .5) * 22., r = vTuv.y * 70.;
+    float sipe = (1. - step(.16, fract(a))) * (1. - smoothstep(.2, .5, fwidth(a))), rib = step(.5, fract(r)) * (1. - smoothstep(.2, .5, fwidth(r)));
+    diffuseColor.rgb *= mix(1. - .7 * sipe, .8 + .9 * rib, side);
+  }
   #endif
   #ifdef TAIL
-  if (abs(vPbr.w - 3.) < .5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; }
+  if (abs(vPbr.w - 3.) < .5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; diffuseColor.rgb *= .7 + .3 * ledRow(vObj.x * 38.); }
   #endif`)
       .replace('#include <map_fragment>', '#ifdef USE_MAP\nvec4 mapTexel = texture2D( map, vMapUv ); diffuseColor *= mix(vec4(1.), mapTexel, step(.5, vPbr.z));\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPbr.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPbr.y;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;\n#ifdef USE_MAP\ntotalEmissiveRadiance *= mix(vec3(1.), mapTexel.rgb, step(.5, vPbr.z)); // the plate glows through its own picture\n#endif')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif (vPbr.w < 4.5) material.clearcoat = 0.;\n#endif')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;\n#ifdef USE_MAP\ntotalEmissiveRadiance *= mix(vec3(1.), mapTexel.rgb, step(.5, vPbr.z)); // the plate glows through its own picture\n#endif\nif (abs(vPbr.w - 8.) < .5) totalEmissiveRadiance *= .3 + .85 * ledRow((vObj.x + vObj.y) * 38.);\nif (abs(vPbr.w - 5.) < .5) { float nv = abs(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance *= .15 + 2.2 * pow(nv, 12.); diffuseColor.rgb *= .2 + .8 * nv * nv; } // a projector: dark round its edge, a hot eye')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif (vPbr.w < 4.5 || vPbr.w > 7.5) material.clearcoat = 0.;\n#endif')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   #ifdef USE_CLEARCOAT
   if (abs(vPbr.w - 5.) < .5) { reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5)); clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9)); }
   #endif`)
       .replace('#include <opaque_fragment>', `
   if (vPbr.w > .5 && vPbr.w < 1.5) { ${SATIN} }
-  if (vPbr.w > 6.5) outgoingLight = diffuseColor.rgb;
+  if (abs(vPbr.w - 7.) < .5) outgoingLight = diffuseColor.rgb;
   #ifdef TAIL
   if (abs(vPbr.w - 3.) < .5) outgoingLight = diffuseColor.rgb;
   #endif

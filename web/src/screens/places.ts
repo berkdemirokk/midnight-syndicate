@@ -11,6 +11,7 @@ export const placePicker = (pick: (p: PlaceId) => void) => {
   const tabs = div('seg ctabs', 'tablist', T.countryL), tiles = div('tiles', 'group', T.place_);
   let chosen: PlaceId = 'coast', open: Country = 'tr', votes: (p: PlaceId) => number = () => 0;
   const countries = COUNTRIES.map(c => { const b = document.createElement('button'), dot = document.createElement('small'); b.role = 'tab'; b.dataset.country = c; b.append(T.countries[c], dot); b.onclick = () => { open = c; draw(); }; tabs.append(b); return { c, b, dot }; });
+  tabs.onkeydown = e => { const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!by) return; e.preventDefault(); const t = countries[(countries.findIndex(x => x.c === open) + by + countries.length) % countries.length]; open = t.c; draw(); t.b.focus(); };
   const roads = IDS.map(id => {
     const b = document.createElement('button'), name = document.createElement('span'), dots = document.createElement('small'); name.textContent = say(PLACES[id].name); b.dataset.place = id; b.append(name, dots); b.onclick = () => pick(id);
     b.style.setProperty('--art', `url("${new URL(`places/${id}.webp`, document.baseURI)}")`); tiles.append(b); return { id, b, dots };

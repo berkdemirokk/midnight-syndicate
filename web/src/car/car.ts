@@ -14,14 +14,16 @@ const canvasTex = (wd: number, ht: number, draw: (c: CanvasRenderingContext2D) =
 };
 const hexTex = (): THREE.CanvasTexture => {
   const t = canvasTex(128, 74, c => {
-    c.fillStyle = '#020202'; c.fillRect(0, 0, 128, 74); c.strokeStyle = '#3c3e42'; c.lineWidth = 5;
+    c.fillStyle = '#010101'; c.fillRect(0, 0, 128, 74);
     const cell = (x: number, y: number): void => { c.beginPath(); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; c.lineTo(x + 42.7 * Math.cos(a), y + 42.7 * Math.sin(a) * 1.0); } c.closePath(); c.stroke(); };
-    for (const [x, y] of [[0, 0], [128, 0], [0, 74], [128, 74], [64, 37]]) cell(x, y);
+    for (const [dy, width, colour] of [[6, 7, '#101113'], [0, 6, '#33363a'], [-1.5, 2, '#7d828a']] as const) { c.strokeStyle = colour; c.lineWidth = width; for (const [x, y] of [[0, 0], [128, 0], [0, 74], [128, 74], [64, 37]]) cell(x, y + dy); }
   });
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / 0.062, 1 / 0.036); return t;
 };
 const discTex = (): THREE.CanvasTexture => canvasTex(512, 64, c => { // lathe UV: x runs around the disc, y across it
-  c.fillStyle = '#8b8e93'; c.fillRect(0, 0, 512, 64); c.fillStyle = '#101113';
+  c.fillStyle = '#8b8e93'; c.fillRect(0, 0, 512, 64);
+  for (let y = 0; y < 64; y += 3) { c.fillStyle = y % 2 ? '#989ba1' : '#7f8287'; c.fillRect(0, y, 512, 1); }
+  c.fillStyle = '#101113';
   for (let i = 0; i < 24; i++) for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(i * 21.33 + 4 + k * 5.5, 25 + k * 4.4, 1.7, 1.1, 0, 0, 7); c.fill(); }
 });
 const drawPlate = (c: CanvasRenderingContext2D, text: string): void => {
@@ -30,7 +32,7 @@ const drawPlate = (c: CanvasRenderingContext2D, text: string): void => {
   c.fillStyle = '#0a0a0a'; c.font = '700 88px "Arial Narrow", Arial, sans-serif'; c.textAlign = 'center'; c.fillText(text, 280, 88, 430);
 };
 const plateTex = (text: string): THREE.CanvasTexture => canvasTex(512, 112, c => drawPlate(c, text));
-const PLATE: Record<CarId, string> = { kagero: '34 KGR 01', aurelion: '34 AUR 07', lumessa: '34 LMS 12', falke: '34 FLK 66', furore: '34 FRR 08', vantaro: '34 VNT 63', funke: '34 FNK 30', halcyon: '34 HLC 21', kante: '34 KNT 44', meridian: '34 MRD 12', sperber: '34 SPB 18', corsaro: '34 CRS 62', vesper: '34 VSP 55', solara: '34 SLR 24' };
+const PLATE: Record<CarId, string> = { kagero: '34 ALI 17', aurelion: '34 AUR 07', lumessa: '34 LMS 12', falke: '34 FLK 66', furore: '34 FRR 08', vantaro: '34 VNT 63', funke: '34 FNK 30', halcyon: '34 HLC 21', kante: '34 KNT 44', meridian: '34 MRD 12', sperber: '34 SPB 18', corsaro: '34 CRS 62', vesper: '34 VSP 55', solara: '34 SLR 24' };
 const plates = new Map<CarId, THREE.Material>();
 /** A plate is lit by its own two little lamps: the picture glows a little. */
 const lit = (map: THREE.Texture): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map, roughness: 0.45, emissive: 0xdfe6ff, emissiveMap: map, emissiveIntensity: 0.45 });
@@ -61,17 +63,17 @@ export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`car
 const street = <T extends { glass: THREE.Material; gloss: THREE.Material }>(m: T): T => { streetPaint(m.glass, 0); streetPaint(m.gloss, 0); return m; };
 let fixed: Record<Exclude<Mat, 'paint' | 'plate'>, THREE.Material> & { tyre: THREE.Material; disc: THREE.Material; caliper: THREE.Material } | undefined;
 /** A lamp or headlight point mirrored in clearcoat is thousands of times brighter than the paint and blooms into a ball; hold it to a small glint. */
-const soft = <M extends THREE.Material>(m: M, sky = 1, coat = sky): M => { // sky: share of the environment that is mirrored; coat: the same for the clear lacquer, which is white and washes colour out
-  if (sky !== 1 || coat !== 1) m.customProgramCacheKey = () => `soft${sky},${coat}`;
+const soft = <M extends THREE.Material>(m: M, sky = 1, coat = sky, cap = 0.5): M => { // cap: ceiling of a lamp's own highlight // sky: share of the environment that is mirrored; coat: the same for the clear lacquer, which is white and washes colour out
+  if (sky !== 1 || coat !== 1) m.customProgramCacheKey = () => `soft${sky},${coat},${cap}`;
   m.onBeforeCompile = s => { if (sky !== 1 || coat !== 1) s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
   radiance *= ${sky.toFixed(2)};
   #if defined(USE_CLEARCOAT) && (defined(USE_FOG) || ${sky === coat ? 1 : 0})
   clearcoatRadiance *= ${coat.toFixed(2)};
   #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5));
+  reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(${cap.toFixed(2)}));
   #ifdef USE_CLEARCOAT
-  clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9));
+  clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(${(cap * 1.8).toFixed(2)}));
   #ifdef USE_FOG
   clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(${coat < sky ? 0.22 : 0.9}));
   #endif
@@ -95,7 +97,7 @@ const satin = <M extends THREE.Material>(m: M): M => {
   m.customProgramCacheKey = () => 'satin'; return m;
 };
 const materials = () => fixed ??= street({
-  gloss: soft(new THREE.MeshPhysicalMaterial({ color: 0x07080a, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide })),
+  gloss: soft(new THREE.MeshPhysicalMaterial({ color: 0x07080a, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide }), 0.4, 0.4, 0.06), // a flat black wing under the hall's warm lamps turned brown
   trim: satin(new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.45, metalness: 0, side: THREE.DoubleSide })),
   glass: soft(new THREE.MeshPhysicalMaterial({ color: 0x06080a, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.72, specularIntensity: 1, envMapIntensity: 1.3 })),
   mesh: new THREE.MeshStandardMaterial({ color: 0xffffff, map: hexTex(), roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide }),
@@ -224,7 +226,7 @@ export class Car extends THREE.Group {
     for (const k of Object.keys(JOIN) as (keyof typeof JOIN)[]) {
       const list = JOIN[k].filter(n => group.get(n) === k); if (!list.length) continue;
       const make = (fine: boolean): THREE.BufferGeometry => joinOnce(g, `${entry.id}:${k}${fine ? '' : ':lite'}`, () => list.filter(n => fine || n !== 'line').map(n => ({ g: body.get(n)!,
-        look: n === 'tail' ? TAIL_LOOK : n === 'line' ? unlit(m.line as THREE.MeshBasicMaterial) : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : n === 'lens' ? KIND.lens : KIND.plain) })));
+        look: n === 'tail' ? TAIL_LOOK : n === 'line' ? unlit(m.line as THREE.MeshBasicMaterial) : lookOf((n === 'plate' ? plate(entry.id) : m[n]) as THREE.MeshStandardMaterial, n === 'trim' ? KIND.satin : n === 'lens' ? KIND.lens : n === 'drl' ? KIND.led : KIND.plain) })));
       const geo = make(true);
       let mat = insideMat(); if (k === 'front') { mat = joined({ side: THREE.FrontSide, key: 'join-front', map: list.includes('plate') ? (plate(entry.id) as THREE.MeshStandardMaterial).map : null, tail: list.includes('tail') ? this.tailMat.color : undefined, coat: list.includes('lens') ? (m.lens as THREE.MeshPhysicalMaterial).clearcoat : undefined }); this.own.push(mat); this.front = mat; }
       const mesh = new THREE.Mesh(geo, mat); mesh.name = k; mesh.castShadow = true; this.body.add(mesh); if (list.includes('line')) this.lined = { mesh, make };

@@ -22,7 +22,7 @@ const BILL_C: RGB[] = [[1, 0.3, 0.12], [0.1, 0.5, 1], [1, 0.75, 0.15], [1, 0.12,
 
 const SHOPS: [string, string, string][] = [['たこ焼き', '#b8140f', '#fff2c8'], ['串かつ', '#f2b01a', '#5a0c06'], ['お好み焼き', '#5a1c0c', '#ffd070'], ['ラーメン', '#101010', '#ff4a2a'], ['手打ちうどん', '#f4eedc', '#14285a'], ['寿司', '#0e2e56', '#ffffff'], ['焼肉', '#14100e', '#ffb020'], ['居酒屋', '#8a1010', '#ffe6b0'],
   ['ふぐ料理', '#f4f4ee', '#c01818'], ['かに料理', '#d0240e', '#ffffff'], ['餃子', '#ffd21e', '#b8100c'], ['どて焼き', '#3a1e10', '#ffc868'], ['たい焼き', '#1c5a34', '#fff0c0'], ['立ち呑み', '#101828', '#8fe0ff'], ['くすり', '#ffffff', '#0a8a3c'], ['喫茶', '#4a2a18', '#ffe0b8']];
-const VERT: [string, string, string][] = [['串かつ', '#e8b416', '#6a0c06'], ['てっちり', '#f4f2ea', '#b81414'], ['たこ焼', '#c4160e', '#ffffff'], ['うどん', '#12306a', '#ffffff'], ['かに道', '#d83a0c', '#fff4d0'], ['酒処', '#14100e', '#ffcf6a']];
+const VERT: [string, string, string][] = [['串かつ', '#e8b416', '#6a0c06'], ['てっちり', '#f4f2ea', '#b81414'], ['たこ焼', '#c4160e', '#ffffff'], ['うどん', '#12306a', '#ffffff'], ['かに', '#d83a0c', '#fff4d0'], ['酒処', '#14100e', '#ffcf6a']];
 
 const signs = (c: CanvasRenderingContext2D): void => {
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; const r = seeded(77), box = (col: string, x: number, y: number, w: number, h: number): void => { c.fillStyle = col; c.fillRect(x, y, w, h); }, dot = (col: string, x: number, y: number, rx: number, ry = rx): void => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); }, word = (t: string, col: string, x: number, y: number, px: number, max?: number): void => { c.fillStyle = col; c.font = `900 ${px}px ${FONT}`; c.fillText(t, x, y, max); };

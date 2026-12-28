@@ -21,7 +21,11 @@ const frag = (kind: 0 | 1): string => `
   ${kind ? `{
     vec3 c = floor(vStLocal * 170.); stFlake = fract(sin(dot(c, vec3(12.99, 78.23, 37.72))) * 43758.55);
     float near = 1. - smoothstep(.3, .9, length(fwidth(vStLocal * 170.))); // grain only where a flake covers a pixel or more
-    outgoingLight *= 1. + (stFlake - .5) * .3 * near;
+    outgoingLight *= 1. + (stFlake - .5) * .22 * near;
+    // Lacquer over metallic: the base falls off towards the edges, and single flakes flash where the eye looks straight in
+    float nv0 = abs(dot(normal, normalize(vViewPosition)));
+    outgoingLight *= mix(.8, 1.06, smoothstep(.05, .85, nv0));
+    outgoingLight += diffuseColor.rgb * .7 * pow(stFlake, 40.) * nv0 * nv0 * near * min(dot(outgoingLight, vec3(.33)) * 4., 1.);
   }` : ''}
   #ifdef USE_FOG
   {

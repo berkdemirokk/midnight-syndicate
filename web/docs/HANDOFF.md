@@ -6,7 +6,7 @@
 - **Languages:** Italian, German, French, Spanish (`src/lang`). Unknown phone languages start in English. No native speaker has read them.
 - **Cars:** shared detail kit on all cars (`src/car/detail.ts`), open cockpits with a driver (`src/car/open.ts`), three new cars: Corsaro 62, Vesper 55, Solara. Daily and weekly lent cars come from the fixed list `LENT` in `src/career.ts`: never add to it without a plan for older versions.
 - **Interface:** `src/screens/screens.css` header states the rules: flat, hairlines, 3-point corners, ivory main action, amber only for won, owned or live.
-- **Owner, with the next build:** Game Center leaderboards `se.best.napoli` and `se.best.como` (and `se.best.tokyo`). The app already sends to them; online play now uses player group 140, so it never meets older builds that lack the new roads and cars.
+- **Owner, with the next build:** Game Center leaderboards `se.best.napoli` and `se.best.como` (and `se.best.tokyo`, `roma`, `osaka`, `kyoto`, `izmir`, `ankara`, all with the `se.best.` prefix). The app already sends to them; online play now uses player group 150, so it never meets older builds that lack the new roads and cars.
 - Checked on a desktop graphics card, not an iPhone: tsc clean, 129/129 tests, budget PASS in night rain for Naples, Como, Tokyo and Beyoglu; screens looked at in Turkish and German, wide and upright.
 
 # Tokyo, the first road outside Istanbul (branch se/picture, 2026-12-28)

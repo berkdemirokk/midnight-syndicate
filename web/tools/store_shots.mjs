@@ -6,14 +6,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { preview } from 'vite';
 import { launch } from './browser.mjs';
 
-// until: evaluated in the page every frame; when true the race is frozen. tall: held upright.
+// until: evaluated in the page every frame; when true the race is frozen.
 const SCENES = {
   start: { n: 1, q: 'race&car=kagero&place=coast&time=night&skip=-2.4', until: 'window.__race.clock >= -1.6', tr: 'Köprünün altında start', en: 'Start by the bridge' },
   rain: { n: 2, q: 'race&car=falke&place=beyoglu&time=night&rain&skip=9', until: 'window.__race.clock >= 10.5', tr: 'Yağmurda Beyoğlu', en: 'Beyoglu in the rain' },
   chase: { n: 3, q: 'event=c2e2&skip=14', until: 'window.__race.clock >= 16', tr: 'Polisten kaç', en: 'Shake the police' },
   nitro: { n: 4, q: 'race&car=vantaro&place=coast&time=night&boost&skip=4', until: 'window.__cam.boost && window.__race.clock >= 4.8', tr: 'Nitroyu ateşle', en: 'Hit the nitro' },
   drift: { n: 5, q: 'event=c1e4&skip=6', until: 'window.__race.clock >= 7 && window.__cam.drift > 0.5', tr: 'Drift yap, puan topla', en: 'Drift for points' },
-  garage: { n: 6, q: 'menu', tall: true, tr: 'Aracını modifiye et', en: 'Tune your ride' },
+  garage: { n: 6, q: 'menu', tr: 'Aracını modifiye et', en: 'Tune your ride' },
   online: { n: 7, q: 'menu', tr: 'Game Center\'da yarış', en: 'Race on Game Center' },
   nisantasi: { n: 8, q: 'race&car=halcyon&place=nisantasi&time=night&skip=10', until: 'window.__race.clock >= 11.5', tr: 'Nişantaşı\'nda gece', en: 'Nisantasi after dark' },
 };
@@ -28,7 +28,7 @@ const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await 
 let failed = false;
 try {
   for (const l of lang) for (const name of names) {
-    const s = SCENES[name], width = s.tall ? SHORT : LONG, height = s.tall ? LONG : SHORT, dir = `shots/store/${l}${medium ? '/63' : ''}`, file = `${dir}/${s.n}_${name}.jpg`;
+    const s = SCENES[name], width = LONG, height = SHORT, dir = `shots/store/${l}${medium ? '/63' : ''}`, file = `${dir}/${s.n}_${name}.jpg`;
     const c = await b.newContext({ viewport: { width, height }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: l === 'tr' ? 'tr-TR' : 'en-GB' }), p = await c.newPage(), errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await c.addInitScript(({ online }) => {
@@ -47,7 +47,7 @@ try {
       const d = document.createElement('div'); d.popover = 'manual'; d.textContent = text;
       d.style.cssText = `position:fixed;inset:0 0 auto 0;width:100%;height:${h}px;margin:0;padding:18px 16px 0;border:0;overflow:hidden;box-sizing:border-box;text-align:center;white-space:nowrap;pointer-events:none;background:linear-gradient(#05060af2,#05060ac0 45%,#05060a00);color:#fff;font:800 ${size}px/1.15 'Saira Condensed',sans-serif;text-shadow:0 2px 14px #000c`;
       document.body.append(d); d.showPopover(); // top layer, so it stays above an open dialog
-    }, { text: s[l], h: FADE, size: s.tall ? 44 : name === 'online' ? 52 : 62 });
+    }, { text: s[l], h: FADE, size: name === 'online' ? 52 : 62 });
     const jpg = await p.screenshot({ type: 'jpeg', quality: 92, timeout: 90000 });
     // A black frame means the graphics driver is in trouble: stop at once
     const lum = await p.evaluate(async ({ data, fade }) => {
