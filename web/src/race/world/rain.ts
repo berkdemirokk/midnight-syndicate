@@ -1,11 +1,11 @@
-/** Rain: streaks in three depths, specks on the road, drips from the shop awnings. Everything moves on the graphics card from the camera and the clock;
+/** Rain: streaks in three depths, specks on the road, drips from the shop awnings, a few drops on the lens. Everything moves on the graphics card from the camera and the clock;
  *  a frame only copies the lamps nearest the lens into uniforms. */
 import * as THREE from 'three';
-import { tier } from '../../ctx';
+import { q, tier } from '../../ctx';
 import { seeded } from './kit';
 import { noise, time } from './shader';
 
-const phone = tier === 'phone';
+const phone = tier === 'phone', calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
 const quad = (n: number, seed: number): THREE.InstancedBufferGeometry => {
   const g = new THREE.InstancedBufferGeometry(), r = seeded(seed); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   g.setAttribute('aS', new THREE.InstancedBufferAttribute(Float32Array.from({ length: n * 4 }, r), 4)); g.instanceCount = n; return g;
@@ -53,6 +53,28 @@ export const rain = (lamps: THREE.Vector3[], drips: number[]): THREE.Object3D[] 
       dist.fill(1e12); idx.fill(-1); for (let i = 0; i < lamps.length; i++) { const e = (lamps[i].x - cam.position.x) ** 2 + (lamps[i].z - cam.position.z) ** 2; let j = 5; if (e >= dist[5]) continue; while (j && e < dist[j - 1]) { dist[j] = dist[j - 1]; idx[j] = idx[j - 1]; j--; } dist[j] = e; idx[j] = i; }
       for (let i = 0; i < 6; i++) if (idx[i] >= 0) near[i].copy(lamps[idx[i]]); } };
   const out: THREE.Object3D[] = [...layers, splash];
+  // Drops on the lens: a handful of short-lived beads placed in the picture itself, never over its middle, that slide down at rest and run outwards with speed
+  if (!calm) {
+    const lens = add(quad(phone ? 16 : 24, 33), { uT: time, uV: { value: vel } },
+      `attribute vec4 aS; uniform float uT; uniform vec3 uV; varying vec2 vU; varying float vA,vS;
+      void main(){ float t=uT*(.16+.22*aS.z)+aS.w, k=fract(t), n=floor(t); vec2 h=fract(vec2(sin(n*12.9898+aS.x*78.233),sin(n*39.346+aS.y*11.135))*43758.5453);
+        float aspect=projectionMatrix[1][1]/projectionMatrix[0][0], fast=smoothstep(8.,60.,length(uV.xz));
+        vec2 at=vec2(h.x*2.-1.,h.y*2.-1.); at.x=sign(at.x)*(.28+.72*abs(at.x)); if(at.y<-.2) at.x=sign(at.x)*max(abs(at.x),.62); // the car and the road ahead stay clear
+        vec2 flow=mix(vec2(0.,-1.),normalize(vec2(at.x*aspect,at.y+.1)+1e-4),fast);
+        float run=k*k*(.05+.34*fast)*(.5+aS.z), size=.007+.012*aS.y*aS.y, tail=1.6+run/size*.55*(.4+fast);
+        vec2 p=at+flow*vec2(1./aspect,1.)*run, sideways=vec2(-flow.y,flow.x);
+        vec2 o=sideways*position.x*size*(.62+.22*sin(aS.x*40.))+flow*(position.y*(1.+tail)-tail)*size;
+        vU=vec2(position.x,(position.y*(1.+tail)-tail)); vS=aS.x*6.28; vA=smoothstep(0.,.04,k)*(1.-smoothstep(.55,1.,k));
+        gl_Position=vec4(p+o*vec2(1./aspect,1.),0.,1.); }`,
+      `varying vec2 vU; varying float vA,vS; void main(){
+        float y=vU.y, x=vU.x+sin(y*1.7+vS)*.12;
+        // head: a lopsided bead, dark in the middle with its rim and one point catching light; behind it the thin wet trail it left
+        float r=length(vec2(x*(1.+.25*sin(vS)*y),y>0.?y*1.1:y*.8))+sin(atan(y,x)*3.+vS)*.07;
+        float head=smoothstep(1.,.82,r)*(.16+.84*smoothstep(.35,.9,r)*smoothstep(-.6,.5,-y+x*.3)), glint=smoothstep(.34,.06,length(vec2(x+.3,y-.35)));
+        float trail=y<0.?smoothstep(.34,0.,abs(x+sin(y*.9+vS)*.18))*smoothstep(-7.,-.5,y)*(.5+.5*sin(y*3.1+vS*2.)):0.;
+        float a=(head*.17+glint*.36+trail*.1)*vA; if(a<.004) discard; gl_FragColor=vec4(vec3(.42,.47,.6)*a,1.); }`);
+    lens.material = Object.assign(lens.material as THREE.ShaderMaterial, { depthTest: false }); lens.renderOrder = 20; out.push(lens);
+  }
   if (drips.length) {
     const r = seeded(17), n = drips.length / 3, g = quad(n, 18); g.setAttribute('aP', new THREE.InstancedBufferAttribute(Float32Array.from(drips, v => v + (r() - 0.5) * 0.02), 3));
     out.push(add(g, uniforms, `attribute vec4 aS; attribute vec3 aP; uniform float uT; varying vec2 vU; varying vec3 vC; ${LIT}

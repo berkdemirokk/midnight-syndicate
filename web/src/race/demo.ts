@@ -1,8 +1,10 @@
 /**
- * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|pack|bump|wrong|finish|curve puts the player in that situation and holds it.
+ * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|pack|bump|wrong|finish|curve puts the player in that situation and holds it.
  * Only view.ts calls this, and only in autopilot (?auto) runs; a player's race never reaches it. It is the one place that writes the simulation.
  */
-import { Rival, type Input, type Race } from './sim';
+import { cam } from '../ctx';
+import { Fx } from './fx';
+import { Rival, ROAD, type Input, type Race } from './sim';
 
 export const demo = (name: string, race: Race, frame: (dt: number) => void): void => {
   const T = race.track, me = race.player, N: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
@@ -16,11 +18,18 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void): voi
   // Rivals out of the way unless the scene wants them
   race.cars.forEach((c, i) => { if (c !== me) put(c, 900 + i * 12, 0, 20); }); race.phase = 'race'; race.clock = 20;
   let age = 0, script: () => Input = () => N, run = 1.2;
+  const w = window as unknown as { __fxCover?: () => unknown };
+  w.__fxCover = () => ({ smokeScreens: +Fx.last!.cover(cam).toFixed(2) });
+  let after: (() => void) | undefined;
   if (name === 'drift') {
     let at = 0; while (at < T.n - 1 && !(at * T.step > 320 && Math.abs(T.k[at]) > 0.012)) at++; const sg = Math.sign(T.k[at]);
     put(me, at * T.step - 48, -sg * 3, 37); script = () => ({ steer: sg * (age < 0.62 ? 1 : 0.7), throttle: 1, brake: age > 0.36 && age < 0.55 ? 1 : 0, nitro: false }); run = 1.5; // turn in, then stab the brake
   } else if (name === 'nitro') { put(me, 40, 2, 56); me.nitro = 1; script = () => ({ ...N, nitro: true }); run = 0.8; }
-  else if (name === 'scrape') { put(me, 60, 5.2, 42); script = () => ({ ...N, steer: 0.3 }); run = 0.7; }
+  else if (name === 'scrape') { put(me, 60, ROAD / 2 - 1.1, 42); script = () => ({ ...N, steer: 0.25 }); run = 0.45; }
+  else if (name === 'crash') { put(me, 60, ROAD / 2 - 3, 45); me.h -= 0.45; me.vx = -Math.sin(me.h) * 45; me.vz = -Math.cos(me.h) * 45; run = 0.14; }
+  // land and smash call the effects as the race would; the picture is taken a few frames later
+  else if (name === 'land') { put(me, 80, 0, 42); run = 0.5; after = () => Fx.last!.land(me.x, me.z, 1); }
+  else if (name === 'smash') { put(me, 80, 0, 30); run = 0.5; after = () => Fx.last!.smashed(me.x - Math.sin(me.h) * 2.4 + Math.cos(me.h) * 1.3, me.z - Math.cos(me.h) * 2.4 - Math.sin(me.h) * 1.3, 0xe8641c); }
   else if (name === 'pack') { put(me, 80, 2.5, 46); [[9, -2.6, 45], [17, 2, 44], [28, -1, 43]].forEach(([ds, d, v], i) => put(race.cars[i], 80 + ds, d, v)); run = 0.9; }
   else if (name === 'bump') { put(me, 80, 0.4, 48); put(race.cars[0], 86, -0.6, 36); run = 0.3; }
   else if (name === 'wrong') { put(me, 80, 0, 14); me.h += Math.PI; me.vx *= -1; me.vz *= -1; run = 0.9; script = () => ({ ...N, steer: 0.01 }); } // hands on the wheel, or the car turns itself round
@@ -29,4 +38,5 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void): voi
   const step = race.step.bind(race), DT = 1 / 120;
   race.step = dt => { age += dt; step(dt, script()); };
   for (let i = 1; i <= run * 120; i++) { race.step(DT, N); if (i % 4 === 0) frame(4 * DT); }
+  after?.();
 };
