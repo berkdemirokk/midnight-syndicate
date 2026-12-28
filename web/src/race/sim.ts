@@ -232,7 +232,7 @@ export class CarSim {
   /** Deliberate and safe only: at speed, on a straight, the wheel near the middle and not sliding, with the nitro to pay for it. */
   private canTurn(t: Track, inp: Input): boolean {
     if (this.turnWait > 0 || this.nitro < TURN.cost || this.speed < 28 || this.y > 0 || this.sliding || this.drift > 0.1 || Math.abs(inp.steer) > 0.5) return false;
-    for (let m = 0; m < this.speed * 1.2; m += 4) if (Math.abs(t.k[Math.floor((this.s + m) / t.step) % t.n]) > 0.005) return false; // a bend ahead: that brake is for the bend
+    for (let m = 0; m < this.speed * 2.2; m += 4) if (Math.abs(t.k[Math.floor((this.s + m) / t.step) % t.n]) > 0.005) return false; // a bend ahead: that brake is for the bend
     return true;
   }
   /** Off a ramp: a ballistic arc. The tyres have nothing to push on; the wheel only trims the nose a little. */
@@ -245,7 +245,7 @@ export class CarSim {
     }
     this.steer += clamp(inp.steer - this.steer, -dt * 8, dt * 8); this.h -= this.steer * TRIM * dt;
     this.x += this.vx * dt; this.z += this.vz * dt; this.roll += (v * dt) / 0.372;
-    this.turn = this.self = this.kick = this.yaw = this.sliding = this.driftTime = this.driftLevel = this.charge = this.pedal = this.drift = this.slip = this.latG = this.longG = this.turning = this.whirl = 0; this.boosting = this.burst > 0; this.braking = inp.brake > 0.1;
+    this.turn = this.self = this.kick = this.yaw = this.sliding = this.driftTime = this.driftLevel = this.charge = this.pedal = this.drift = this.slip = this.latG = this.longG = 0; if (this.turning > 0) this.comeRound(dt); /* a turn begun before the lip is finished in the air */ this.boosting = this.burst > 0; this.braking = inp.brake > 0.1;
     this.nitro = Math.min(1, this.nitro + dt * 0.022);
     this.box(dt, v, inp.throttle, 0); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t);
     if (this.y > 0) return;

@@ -33,7 +33,7 @@ export { type Reflect };
 /** Distances in metres from the camera to the nearest edge of a stretch of street. */
 const D = tier === 'phone' ? { near: 18, far: 200, front: 440, mirrorFar: 34, mirrorFront: 200, plain: 90, chunk: 76, boxes: 60 } : { near: 85, far: 520, front: 900, mirrorFar: 180, mirrorFront: 620, plain: 260, chunk: 60, boxes: 150 };
 /** Phone: where a place's own fronts are heavy, the whole copy of its houses gives way to the thinned one sooner than D.plain. */
-const FINE: Partial<Record<PlaceId, number>> = { tokyo: 46, nisantasi: 80, ankara: 66 };
+const FINE: Partial<Record<PlaceId, number>> = { tokyo: 46, nisantasi: 80, ankara: 66, roma: 74 };
 /** And where the thinned one itself stops being drawn: far off in the night haze. */
 const FAR: Partial<Record<PlaceId, number>> = { tokyo: 290, ankara: 360 };
 /** One mesh and where it is drawn: [from, to) metres in the picture and in the mirror; to = 0 means never. */

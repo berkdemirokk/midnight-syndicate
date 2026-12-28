@@ -168,6 +168,11 @@ test('full turn: at speed on a straight, costs nitro, keeps most of the speed, c
   for (let s = 200; s < T.length - 200; s += 25) { if (Math.abs(T.k[Math.floor((s + 25) / T.step) % T.n]) < 0.01) continue; const b = make(s, 40); b.step(DT, { ...flat, brake: 1, turn: true }); assert.equal(b.player.turns, 0, `before a bend at ${s}`); bends++; }
   assert.ok(bends > 3);
 });
+test('a full turn begun before a ramp comes round in the air without a jerk', () => {
+  const { r, c } = atRamp(50, 0, 22); c.nitro = 0.6; c.step(DT, r.track, { ...flat, turn: true }); assert.equal(c.turns, 1); let was = c.whirl, flew = false;
+  for (let i = 0; i < 240; i++) { c.step(DT, r.track, flat); flew ||= c.y > 0.3 && c.turning > 0; const d = c.whirl - was; assert.ok(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.2, `${was} to ${c.whirl}`); was = c.whirl; }
+  assert.ok(flew && c.turning === 0 && c.whirl === 0);
+});
 test('the gestures: a second quick nitro press, a short brake tap twice; braking for a bend is neither', () => {
   const run = (presses: [from: number, to: number][], what: 'burst' | 'turn'): boolean => { const k = new Taps(); let got = false; for (let t = 1000; t < 4000; t += 16) { const on = presses.some(([a, b]) => t >= 1000 + a && t < 1000 + b); k.read(t, what === 'burst' && on, what === 'turn' && on); got ||= k[what]; } return got; };
   assert.ok(run([[0, 100], [200, 800]], 'burst')); assert.ok(!run([[0, 1500]], 'burst')); assert.ok(!run([[0, 700], [800, 1200]], 'burst'), 'the perfect-nitro press');

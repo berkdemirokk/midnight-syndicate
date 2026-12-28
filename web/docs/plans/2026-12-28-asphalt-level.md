@@ -24,3 +24,16 @@ Order: wave 1 rules and cars, wave 2 land and moments (after the streets pass is
 Limits stay: 450k triangles and 250 draws a frame on the phone tier, six languages, old saves valid.
 
 Sources: store.playstation.com/en-us/concept/10008740 (8 players, 250 cars, 185 tracks, co-op), apps.apple.com/us/story/id1441913825 (3 or 4 shortcuts, 90 s laps), pocketgamer.com/asphalt-9-legends/review, pushsquare.com/reviews/ps5/asphalt-legends-unite, m-s-y.com review; search extracts, not full readings.
+
+## State (2026-12-28, late)
+
+| # | Now |
+|---|---|
+| 1, 2, 3 | Done |
+| 4 | Done for the eye, up to 13 or 14 percent where the real street is steep; houses do not step |
+| 5 | Not done: with six cars the heaviest frame is about 444k of 450k triangles |
+| 6 | Done: waves, trams, boats, trains, helicopter, birds, petals, fireworks; carts, tables, scooters and machines break |
+| 7 | Not done |
+| 8, 9 | Done |
+| 10 | Was there already: the Weekly Trial |
+| 11, 12, 13 | Open, as above |

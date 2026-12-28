@@ -149,7 +149,7 @@ export const seen = (p: THREE.Vector3, cam: THREE.Camera): THREE.Vector3 => {
   const meets = THREE.Frustum.prototype.intersectsObject, ball = new THREE.Sphere();
   THREE.Frustum.prototype.intersectsObject = function (this: THREE.Frustum, o: THREE.Object3D): boolean {
     const g = (o as THREE.Mesh).geometry; if (!live || !on.value.x || o.userData.hlStill || !g || (o as THREE.InstancedMesh).isInstancedMesh) return meets.call(this, o as THREE.Mesh);
-    if (!g.boundingSphere) g.computeBoundingSphere(); ball.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld); ball.center.y += live.at(ball.center.x, ball.center.z) - on.value.y;
+    const own = (o as THREE.SkinnedMesh).boundingSphere; if (!own && !g.boundingSphere) g.computeBoundingSphere(); ball.copy(own ?? g.boundingSphere!).applyMatrix4(o.matrixWorld); ball.center.y += live.at(ball.center.x, ball.center.z) - on.value.y;
     return this.intersectsSphere(ball);
   };
 }

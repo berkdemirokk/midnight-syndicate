@@ -1,10 +1,21 @@
+# Only Three.js, hills, real places, moments, wet cars (branch se/picture, 2026-12-28 late)
+
+- **The Godot game is gone** from the repository (last at 79c944e7a). `ci.yml` checks types, build and tests of `web/`; `build-ios.yml` builds only the web game, only when started by hand, and uploads only with `upload=true`.
+- **Hills:** `src/race/world/hills.ts`, for the eye only. Rules, targets, ghosts and online play stay flat; the last line of every vertex shader raises the vertex. Anything placed on the screen by hand goes through `seen()`. Review with `?flat`. Houses lean with the street (up to 13 percent) instead of stepping: every facade part would need its house's number.
+- **Real places:** `docs/plans/2026-12-28-real-places.md` holds the research per road and the ranked list; all 20 items are in, some details are by eye.
+- **Moments and kerbside things:** `world/moments.ts`, `smash.ts`, `smash_view.ts`. Review: `?moment=<seconds>`, `?fireworks`, `?bare`.
+- **Tricks:** `Taps` in `modes.ts`; burst (nitro twice on a full bar), full turn (brake twice at speed on a straight), three kinds of ramp in `ramps.ts`.
+- **Online:** `TALK` 4, player group 152, state flags carry the full turn and the burst. A guest's burst or turn does not push the computer cars; the host's does.
+- **Load, desktop, phone settings, night rain, all 15 roads:** under 450k triangles and 250 draws, heaviest about 444k. That leaves no room for eight cars in a race.
+- **Not done:** no iPhone run. Vertex texture reads, spray fill rate, heat and speed are unknown there. Times now may include a burst, so new world times can beat old ones by a little.
+
 # Side lanes, drift, damage, detail (branch se/picture, 2026-12-28 night)
 
 - **Side lane:** `src/race/bypass.ts` holds one lane a road (table `AT`, found with `tools/bypass_find.ts`). Walls in `CarSim.walls()`, rivals in `Rival.choose()`, the world in `world/lane.ts`; `Layout.lane/wall/driven` in `world/kit.ts` keeps things off it. Skill `lane`. Seen with `?fxdemo=lane&at=<seconds>`.
 - **Drift:** `CarSim.step()`; `driftLevel` 0 to 3, `driftBoosts`, `boostLevel`. Measured with `tools/telemetry.ts --drift`.
 - **Damage:** `src/car/damage.ts`, up to six marks a car, new at every start. Seen with `?fxdemo=damage`.
 - **Run `npx tsx tools/targets.ts` after any change to the driving or a road:** it was run after this stage. The drift targets come from one scripted driver and swing a lot from run to run of the rules (up to 175 percent for one car in the rain), so look at them if an event feels unfair.
-- `TALK` is 3: online rooms do not mix with games that do not know the lanes.
+- `TALK` was 3 here: online rooms do not mix with games that do not know the lanes.
 - **Balance:** the scripted career wins 42 percent (the version before 38 percent with the same buying rule); the 60 percent quoted before came from another choice of car by the script.
 - **Load, desktop, phone settings, night rain:** at most 427k triangles (izmir) over nine cities; the limit is 450k.
 - **Not done:** no iPhone run, so no heat, speed or feel on a phone.

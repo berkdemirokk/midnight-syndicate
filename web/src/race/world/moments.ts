@@ -128,6 +128,8 @@ const heli = (): THREE.BufferGeometry => mergeGeometries([
   ...[-0.9, 0.9].map(x => box(0.14, 0.14, 2.8, x, -1.45, 0, 0x16181c)), box(0.3, 0.3, 0.3, 0, -1.2, -1.2, 0xffffff, 6), box(0.25, 0.25, 0.25, 0, 0.3, 5.9, 0xff2010, 6),
 ])!;
 
+/** Reduced motion: no flashes and no sweeping beam. */
+const calm = asked.has('reduced') || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 /** A soft round spot, for spray, sparks and (drawn long) the searchlight. */
 const spot = (): THREE.Texture => { const n = 32, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const r = Math.hypot((i % n) / (n - 1) - 0.5, Math.floor(i / n) / (n - 1) - 0.5) * 2, v = Math.round(255 * Math.max(0, 1 - r) ** 1.5); d.set([v, v, v, 255], i * 4); } const t = new THREE.DataTexture(d, n, n); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; };
 
@@ -207,11 +209,11 @@ export const moments = (lay: Layout): THREE.Group => {
       if (ahead > 170 || ahead < -45) { e.t0 = -1; if (e.what === 'train') deck!.visible = cars!.visible = false; continue; }
       const lead = e.what === 'train' ? 110 : e.what === 'heli' || e.what === 'boat' || e.what === 'tram' ? 150 : e.what === 'wave' ? 55 : 45; if (e.t0 < 0 && ahead < lead) e.t0 = now;
       const age = e.t0 < 0 ? 0 : held ?? now - e.t0;
-      if (e.what === 'wave') { if (e.t0 >= 0) sea(e, age); } else if (e.what === 'birds') birds(e, age); else if (e.what === 'petals') petals(e, now); else if (e.what === 'heli') { if (e.t0 >= 0) lamp(age, e); }
+      if (e.what === 'wave') { if (e.t0 >= 0) sea(e, age); } else if (e.what === 'birds') birds(e, age); else if (e.what === 'petals') petals(e, now); else if (e.what === 'heli') { if (e.t0 >= 0 && !calm) lamp(age, e); }
       else if (e.what === 'boat') pass(ship!, e.s + 30 - age * 3.5, -(H + lay.walk + 9), -1.6); else if (e.what === 'tram') { rails!.visible = true; pass(car!, Math.max(e.s - 14, e.s + 46 - age * 8), -(H + lay.walk + 1.7), 0.22); }
       else { deck!.visible = true; cars!.visible = e.t0 >= 0; const x = -50 + age * 21; t.at(e.s, 0, at); cars!.position.set(at.x + Math.cos(at.h) * x, 7.0, at.z - Math.sin(at.h) * x); if (x > 55) cars!.visible = false; }
     }
-    const line = ((L - near.s) % L + L * 1.5) % L - L / 2; if ((cue.final || review) && line < 320 && line > -110) fireworks(now);
+    const line = ((L - near.s) % L + L * 1.5) % L - L / 2; if ((cue.final || review) && !calm && line < 320 && line > -110) fireworks(now);
     for (const m of [flakes, puffs, sparks]) { m.visible = m.count > 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; } }
   };
   // draws nothing: it is here to be told about the camera just before each picture
