@@ -6,6 +6,7 @@ import { FLEET, type CarId } from './car/fleet';
 import { readLook, type Look, type RaceEvent } from './career';
 import { PLACES, type PlaceId } from './race/place';
 import type { CarSim, Race, Rival, Spec } from './race/sim';
+import { TURN } from './race/sim';
 
 export interface Transport {
   readonly me: string;
@@ -101,19 +102,19 @@ export const postTime = (place: PlaceId, seconds: number): void => { if (seconds
 export const postWeekly = (seconds: number): void => { if (seconds > 0 && seconds < 3600) gc({ cmd: 'score', place: 'weekly', cs: Math.round(seconds * 100) }); };
 
 // ---------- packets
-export interface State { slot: number; t: number; x: number; z: number; h: number; vx: number; vz: number; prog: number; done: number; steer: number; drift: number; brake: boolean; boost: boolean; /** metres of the wheels above the road */ y: number; }
+export interface State { slot: number; t: number; x: number; z: number; h: number; vx: number; vz: number; prog: number; done: number; steer: number; drift: number; brake: boolean; boost: boolean; /** metres of the wheels above the road */ y: number; /** a full turn under way: 1 one way round, -1 the other; a nitro burst running */ turn?: number; burst?: boolean; }
 const MAGIC = 1, SIZE = 38;
 export const packState = (s: State): Uint8Array => {
   const b = new Uint8Array(SIZE), v = new DataView(b.buffer); b[0] = MAGIC; b[1] = s.slot;
   [s.t, s.x, s.z, s.h, s.vx, s.vz, s.prog, s.done].forEach((f, i) => v.setFloat32(2 + i * 4, f));
-  v.setInt8(34, Math.round(Math.max(-1, Math.min(1, s.steer)) * 127)); b[35] = Math.round(Math.max(0, Math.min(1, s.drift)) * 255); b[36] = (s.brake ? 1 : 0) | (s.boost ? 2 : 0); b[37] = Math.round(Math.max(0, Math.min(5, s.y)) * 50); return b;
+  v.setInt8(34, Math.round(Math.max(-1, Math.min(1, s.steer)) * 127)); b[35] = Math.round(Math.max(0, Math.min(1, s.drift)) * 255); b[36] = (s.brake ? 1 : 0) | (s.boost ? 2 : 0) | (s.turn ? (s.turn > 0 ? 4 : 12) : 0) | (s.burst ? 16 : 0); b[37] = Math.round(Math.max(0, Math.min(5, s.y)) * 50); return b;
 };
 /** Null for anything that is not exactly a sane state packet. */
 export const readState = (b: Uint8Array): State | null => {
-  if (b.length !== SIZE || b[0] !== MAGIC || b[1] > 3 || b[36] > 3) return null;
+  if (b.length !== SIZE || b[0] !== MAGIC || b[1] > 3 || b[36] > 31) return null;
   const v = new DataView(b.buffer, b.byteOffset, SIZE), f = Array.from({ length: 8 }, (_, i) => v.getFloat32(2 + i * 4)), [t, x, z, h, vx, vz, prog, done] = f, steer = v.getInt8(34) / 127;
   if (!f.every(Number.isFinite) || t < -10 || t > 3600 || Math.abs(x) > 5000 || Math.abs(z) > 5000 || Math.abs(h) > 1e4 || Math.abs(vx) > 150 || Math.abs(vz) > 150 || Math.abs(prog) > 1e5 || done < 0 || done > 3600 || steer < -1) return null;
-  return { slot: b[1], t, x, z, h, vx, vz, prog, done, steer, drift: b[35] / 255, brake: !!(b[36] & 1), boost: !!(b[36] & 2), y: b[37] / 50 };
+  return { slot: b[1], t, x, z, h, vx, vz, prog, done, steer, drift: b[35] / 255, brake: !!(b[36] & 1), boost: !!(b[36] & 2), turn: b[36] & 4 ? (b[36] & 8 ? -1 : 1) : 0, burst: !!(b[36] & 16), y: b[37] / 50 };
 };
 
 /** The language the phones speak: raise it whenever a message changes. A friend invite passes the player group by, so everyone says it. */
@@ -240,7 +241,7 @@ export class Session {
   }
   /** Takes the race over once it is built: common grid places, and only our own cars are simulated here. */
   attach(race: Race): void {
-    const grid = this.grid(), ids = this.setup!.ids; this.race = race; this.cars = [...race.cars]; this.from.clear(); this.resting = false; this.startAt = Infinity; this.loadedAt = this.now(); this.sent = 0;
+    const grid = this.grid(), ids = this.setup!.ids; this.race = race; this.cars = [...race.cars]; this.from.clear(); this.round.clear(); this.resting = false; this.startAt = Infinity; this.loadedAt = this.now(); this.sent = 0;
     this.bots = race.cars.map((_, i) => race.rivals[i]);
     this.slots = [];
     grid.forEach((who, i) => { const g = who.peer ? ids.indexOf(who.peer) : ids.length + ['Poyraz', 'Lodos', 'Karayel'].indexOf(who.name); this.slots[g] = who.peer; const c = race.cars[i], [s, d] = GRID[g]; c.place(race.track, s, d); c.lap = -1; this.slotOf.set(c, g); });
@@ -248,6 +249,8 @@ export class Session {
     this.say({ t: 'loaded' });
   }
   private readonly slotOf = new Map<CarSim, number>();
+  /** Other players' cars whose full turn has been shown already. */
+  private readonly round = new Set<CarSim>();
   /** Simulated on this phone: the player, and as host the rivals. */
   private local(c: CarSim): boolean { return c === this.race!.player || (this.slots[this.slotOf.get(c)!] === null && this.host); }
   /** How far the race clock is behind the shared start: both phones count the same seconds, however fast they draw. */
@@ -264,6 +267,9 @@ export class Session {
   private place(c: CarSim, dt: number): void {
     const s = this.from.get(this.slotOf.get(c)!)?.at(this.now()); if (!s) return; const R = this.race!, T = R.track, v = Math.hypot(s.vx, s.vz), was = c.speed, rate = Math.atan2(Math.sin(s.h - c.h), Math.cos(s.h - c.h)) / dt;
     c.x = s.x; c.z = s.z; c.y = s.y; c.h = s.h; c.vx = s.vx; c.vz = s.vz; c.steer = s.steer; c.drift = c.slip = s.drift; c.braking = s.brake; c.boosting = s.boost;
+    if (!s.turn) this.round.delete(c); else if (!this.round.has(c)) { this.round.add(c); c.turning = TURN.time; c.turnWay = s.turn; c.turns++; }
+    if (c.turning > 0) c.comeRound(dt);
+    if (s.burst && c.burst <= 0) c.bursts++; c.burst = s.burst ? 1 : 0;
     const n = T.near(s.x, s.z, c.idx); c.idx = n.i; c.s = n.s; c.d = n.d; c.lap = Math.round((s.prog - n.s) / T.length);
     c.roll += (v * dt) / 0.372; c.longG += ((v - was) / dt / 9.81 - c.longG) * Math.min(1, dt * 4); c.latG += ((-rate * v) / 9.81 - c.latG) * Math.min(1, dt * 4); c.rev = Math.min(1, 0.2 + v / c.spec.top); c.throttle = 1;
   }
@@ -295,7 +301,7 @@ export class Session {
     }
     for (const [id, p] of this.peers) if (now - p.heard > TIMEOUT) this.drop(id);
     if (now - this.sent < RATE) return; this.sent = now;
-    for (const c of this.cars) if (this.local(c)) this.tr.send(packState({ slot: this.slotOf.get(c)!, t: R.clock, x: c.x, z: c.z, h: c.h, vx: c.vx, vz: c.vz, prog: c.progress(R.track), done: c.done ?? 0, steer: c.steer, drift: c.drift, brake: c.braking, boost: c.boosting, y: c.y }), false);
+    for (const c of this.cars) if (this.local(c)) this.tr.send(packState({ slot: this.slotOf.get(c)!, t: R.clock, x: c.x, z: c.z, h: c.h, vx: c.vx, vz: c.vz, prog: c.progress(R.track), done: c.done ?? 0, steer: c.steer, drift: c.drift, brake: c.braking, boost: c.boosting, y: c.y, turn: c.turning > 0 ? c.turnWay : 0, burst: c.burst > 0 }), false);
   }
   private drop(id: string): void {
     const p = this.peers.get(id); if (!p) return; this.peers.delete(id);

@@ -8,6 +8,7 @@ test('packets: round trip, and anything odd is refused', () => {
   const b = packState(st(3)), back = readState(b)!; assert.equal(back.x, 30); assert.ok(back.brake && !back.boost && Math.abs(back.steer - 0.5) < 0.01);
   for (const bad of [b.slice(1), new Uint8Array(37), Uint8Array.from(b, (v, i) => (i === 1 ? 9 : v)), packState({ ...st(1), x: 1e9 }), packState({ ...st(1), vx: NaN })]) assert.equal(readState(bad), null);
   assert.ok(Math.abs(readState(packState({ ...st(3), y: 2.3 }))!.y - 2.3) < 0.02, 'how high the car is');
+  for (const [turn, burst] of [[1, false], [-1, true], [0, true]] as const) { const r = readState(packState({ ...st(3), turn, burst }))!; assert.ok(r.turn === turn && r.burst === burst && r.brake && !r.boost, 'the full turn and the burst'); }
   const hello = readEvent(packEvent({ t: 'hello', car: 'kante', paint: '#112233', look: { rim: 2, plate: '34 AB 1', had: ['rim:2'] } }))!; assert.deepEqual(hello, { t: 'hello', car: 'kante', paint: '#112233', look: { rim: 2 } });
   for (const bad of ['{', '{"t":"hello","car":"<img>","paint":"#112233"}', '{"t":"hello","car":"kante","paint":"red"}', '{"t":"start","seed":1,"place":"moon","sky":"night","ids":["a"]}', '{"t":"start","seed":1,"place":"coast","sky":"night","ids":["a","a"]}', '{"t":"start","seed":1,"place":"coast","sky":"day","ids":["a"]}', 'x', `{"t":"go","pad":"${'x'.repeat(700)}"}`]) assert.equal(readEvent(new TextEncoder().encode(bad)), null, bad);
 });

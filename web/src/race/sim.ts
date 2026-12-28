@@ -101,7 +101,7 @@ export class CarSim {
   /** jumps landed, how long the last one lasted and how long the one in progress will, and off what kind of ramp */
   landings = 0; lastAir = 0; hang = 0; jumped: RampKind = 'low';
   /** nitro bursts let go and seconds left of the one running; full turns begun, seconds left of the one running and the angle it has come round (the view adds it to h) */
-  bursts = 0; burst = 0; turns = 0; turning = 0; whirl = 0; private brim = 0; private turnWay = 1; private turnWait = 0; private readonly hold: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
+  bursts = 0; burst = 0; turns = 0; turning = 0; whirl = 0; private brim = 0; turnWay = 1; private turnWait = 0; private readonly hold: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
   /** a roadblock ahead: where it stands and which way round, for scripted drivers */
   detour?: { s: number; d: number };
   constructor(readonly spec: Spec) {}
@@ -124,7 +124,7 @@ export class CarSim {
     if (inp.burst && this.brim > 0 && this.burst <= 0 && this.speed > 15) { this.burst = BURST; this.nitro = this.brim = 0; this.bursts++; }
     if (inp.turn && this.turning <= 0 && this.canTurn(t, inp)) { this.turning = TURN.time; this.turnWait = TURN.wait; this.turnWay = Math.sign(inp.steer) || 1; this.nitro -= TURN.cost; this.turns++; }
     if (this.turning > 0) { // the car goes on as it was going while the body comes round
-      this.turning = Math.max(0, this.turning - dt); const p = 1 - this.turning / TURN.time; this.whirl = this.turning ? this.turnWay * Math.PI * 2 * p * p * (3 - 2 * p) : 0;
+      this.comeRound(dt);
       this.hold.throttle = inp.throttle; inp = this.hold; const k = Math.exp(-dt * 0.1); this.vx *= k; this.vz *= k;
     }
     const sp = this.spec, fx = -Math.sin(this.h), fz = -Math.cos(this.h), u = this.vx * fx + this.vz * fz, w = this.vz * fx - this.vx * fz, h0 = this.h; // w: sideways, + right
@@ -274,6 +274,8 @@ export class CarSim {
     }
   }
   /** Knocked round: one turn while the speed bleeds off, then pointed down the road again. */
+  /** The body on its way round in a full turn; also for another player's car, which is placed and not simulated. */
+  comeRound(dt: number): void { this.turning = Math.max(0, this.turning - dt); const p = 1 - this.turning / TURN.time; this.whirl = this.turning ? this.turnWay * Math.PI * 2 * p * p * (3 - 2 * p) : 0; }
   private spinOut(dt: number, t: Track): void {
     this.spin -= dt; this.h += this.spinDir * dt * Math.PI; const k = Math.exp(-dt * 0.6); this.vx *= k; this.vz *= k;
     this.x += this.vx * dt; this.z += this.vz * dt; this.slip = 1; this.boosting = false; this.sliding = this.driftTime = this.driftLevel = 0;
