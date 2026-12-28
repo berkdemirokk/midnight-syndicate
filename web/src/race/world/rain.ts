@@ -34,7 +34,7 @@ export const rain = (lamps: THREE.Vector3[], drips: number[]): THREE.Object3D[] 
       for(int i=0;i<6;i++){ vec3 L=uL[i]-cameraPosition; float l=length(L), back=pow(max(dot(eye,L/l),0.),40.)*step(far,l+3.), near=dot(uL[i]-o,uL[i]-o); c+=vec3(1.,.68,.38)*(back*2.2*smoothstep(60.,8.,l)+6./(5.+near)); }
       vU=vec2(position.x,position.y); vC=c*${k.toFixed(2)}*smoothstep(1.5,4.,far)*(1.-smoothstep(${(box * 0.34).toFixed(1)},${(box * 0.5).toFixed(1)},length(to.xz)));
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-    `varying vec2 vU; varying vec3 vC; void main(){ float e=sin(vU.y*3.1416); gl_FragColor=vec4(vC*(1.-vU.x*vU.x)*e*e,1.); }`));
+    `varying vec2 vU; varying vec3 vC; void main(){ float e=sin(vU.y*3.1416); gl_FragColor=vec4(vC*max(0.,1.-vU.x*vU.x)*e*e /* past the edge a thin streak would take light away: black specks */,1.); }`));
   // Splashes: a tiny speck that lives a few hundredths of a second, brighter where water stands (the road's own noise). Ripples are the road shader's
   const splash = add(quad(phone ? 420 : 700, 90), { ...uniforms, nz: { value: noise } },
     `attribute vec4 aS; uniform float uT; uniform vec3 uV; uniform sampler2D nz; varying vec2 vU; varying vec3 vC; ${LIT}
@@ -81,7 +81,7 @@ export const rain = (lamps: THREE.Vector3[], drips: number[]): THREE.Object3D[] 
       void main(){ vec3 to=cameraPosition-aP; float far=length(to); if(far>40.){ gl_Position=vec4(2.,2.,2.,1.); vC=vec3(0.); vU=vec2(0.); return; }
         float T=sqrt(2.*aP.y/9.8), c=mod(uT*(.9+.5*aS.x)+aS.y*3.,T+.35+aS.z), t=min(c,T); vec3 p=aP; p.y-=4.9*t*t; float len=.015+t*.13; vec2 s=normalize(vec2(to.z,-to.x));
         p+=vec3(s.x,0.,s.y)*position.x*.008; p.y+=position.y*len; vU=vec2(position.x,position.y); vC=(c<T?1.:0.)*(vec3(1.,.66,.36)*.55+lit(p)*.5)*(1.-smoothstep(25.,40.,far)); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-      `varying vec2 vU; varying vec3 vC; void main(){ gl_FragColor=vec4(vC*(1.-vU.x*vU.x),1.); }`));
+      `varying vec2 vU; varying vec3 vC; void main(){ gl_FragColor=vec4(vC*max(0.,1.-vU.x*vU.x),1.); }`));
   }
   return out;
 };

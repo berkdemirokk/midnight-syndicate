@@ -138,7 +138,7 @@ const tags = (race: Race, c: CarSim): void => {
   let lastX = -1e4, lastY = -1e4;
   const box = el('#tags'), w = innerWidth, h = innerHeight, at = (frame?.width ? frame : (frame = el('#race').getBoundingClientRect()));
   let over: DOMRect[] | undefined; // the prompts on screen this frame, read only when a name is about to be drawn
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < box.children.length; i++) {
     const e = box.children[i] as HTMLElement, o = i < race.rivals.length ? race.rivals[i].car : undefined;
     let show = !!o && !o.out && race.phase === 'race' && Math.hypot(o.x - c.x, o.z - c.z) < 32;
     if (show) { spot.set(o!.x, 1.75 + o!.y, o!.z).project(cam); show = spot.z < 1 && Math.abs(spot.x) < 0.9 && Math.abs(spot.y) < 0.8; }

@@ -1,5 +1,5 @@
 /**
- * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|pack|bump|wrong|finish|curve puts the player in that situation and holds it.
+ * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|down|pack|bump|wrong|finish|curve puts the player in that situation and holds it.
  * Only view.ts calls this, and only in autopilot (?auto) runs; a player's race never reaches it. It is the one place that writes the simulation.
  */
 import { cam } from '../ctx';
@@ -30,6 +30,8 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void): voi
   // land and smash call the effects as the race would; the picture is taken a few frames later
   else if (name === 'land') { put(me, 80, 0, 42); run = 0.5; after = () => Fx.last!.land(me.x, me.z, 1); }
   else if (name === 'smash') { put(me, 80, 0, 30); run = 0.5; after = () => Fx.last!.smashed(me.x - Math.sin(me.h) * 2.4 + Math.cos(me.h) * 1.3, me.z - Math.cos(me.h) * 2.4 - Math.sin(me.h) * 1.3, 0xe8641c); }
+  // a rival beside the player spins out; the slow motion and the lens follow as in a race
+  else if (name === 'down') { put(me, 80, 1.6, 50); put(race.cars[0], 82.5, -1.2, 47); run = 0.2; after = () => { race.downed = race.cars[0]; race.cars[0].spin = 2; race.cars[0].spinDir = 1; race.skills.give('wreck'); }; }
   else if (name === 'pack') { put(me, 80, 2.5, 46); [[9, -2.6, 45], [17, 2, 44], [28, -1, 43]].forEach(([ds, d, v], i) => put(race.cars[i], 80 + ds, d, v)); run = 0.9; }
   else if (name === 'bump') { put(me, 80, 0.4, 48); put(race.cars[0], 86, -0.6, 36); run = 0.3; }
   else if (name === 'wrong') { put(me, 80, 0, 14); me.h += Math.PI; me.vx *= -1; me.vz *= -1; run = 0.9; script = () => ({ ...N, steer: 0.01 }); } // hands on the wheel, or the car turns itself round

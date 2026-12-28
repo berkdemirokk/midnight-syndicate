@@ -6,7 +6,7 @@ import { stats } from '../src/garage/stats';
 import { Race, Rival } from '../src/race/sim';
 import { Drifter, FIELD } from '../src/race/modes';
 
-const RIVALS: CarId[] = ['kagero', 'falke', 'lumessa'];
+const RIVALS: CarId[] = ['kagero', 'falke', 'lumessa', 'halcyon', 'kante'];
 /** Place of a scripted driver of this skill in an event. */
 const drive = (s: Save, i: number, skill: number, seed: number): number => {
   const e = EVENTS[i], r = new Race(eventSpecs(e, spec(s), RIVALS), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police }), me = new Rival(r.player, skill, 3.2, seed + 99);

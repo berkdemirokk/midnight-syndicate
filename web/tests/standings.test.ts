@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { EVENTS, eventSpecs, rivalSpec, type RaceEvent } from '../src/career';
 import { KAGERO, Race, Rival } from '../src/race/sim';
+import { FIELD } from '../src/race/modes';
 import { standings } from '../src/race/standings';
 
 const DT = 1 / 60, first = (mode: string): RaceEvent => EVENTS.find(e => e.mode === mode)!;
-const race = (e: RaceEvent, seed = 3): Race => new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa']), seed, e.skills, e.laps, e.place, { mode: e.mode, models: ['Kagero', 'Falke RS', 'Lumessa', 'Funke S'] });
+const race = (e: RaceEvent, seed = 3): Race => new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa', 'halcyon', 'kante']), seed, e.skills, e.laps, e.place, { mode: e.mode, models: [...['Kagero', 'Falke RS', 'Lumessa', 'Halcyon', 'Kante GT'].slice(0, FIELD[e.mode]), 'Funke S'] });
 
 test('finishing order: places 1 to N, finishers by time with gaps to the winner, the rest guessed until they are in', () => {
   const e = first('circuit'), r = race(e), me = new Rival(r.player, 0.97, 3.2);
   while (r.phase !== 'finish' && r.clock < 400) r.step(DT, me.drive(r.track, r.live, r.player, r.clock));
   const at = standings(r);
-  assert.deepEqual(at.map(s => s.place), [1, 2, 3, 4]); assert.equal(at.filter(s => s.me).length, 1); assert.equal(at.find(s => s.me)!.place, r.result);
-  assert.equal(new Set(at.map(s => s.index)).size, 4); assert.equal(r.models[at.find(s => s.me)!.index], 'Funke S');
+  assert.deepEqual(at.map(s => s.place), [1, 2, 3, 4, 5, 6]); assert.equal(at.filter(s => s.me).length, 1); assert.equal(at.find(s => s.me)!.place, r.result);
+  assert.equal(new Set(at.map(s => s.index)).size, 6); assert.equal(r.models[at.find(s => s.me)!.index], 'Funke S');
   // the moment the player is in, everyone ahead has a time and everyone behind a guess
   for (const s of at) if (s.place < r.result) assert.ok(s.done > 0); else if (s.place > r.result) { assert.equal(s.done, 0); assert.ok(s.guess > 0 && s.guess < 60, `guess ${s.guess}`); }
   // the race goes on behind the result: once all are in, the guesses were near and the gaps climb

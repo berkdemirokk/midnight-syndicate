@@ -8,7 +8,7 @@ import { CarSim, KAGERO, Race, Rival, Track, type Input } from '../src/race/sim'
 const newSpec = () => spec(newSave());
 const DT = 1 / 60, idle: Input = { steer: 0, throttle: 0, brake: 0, nitro: false };
 const run = (e: RaceEvent, skill = 0.95): Race => {
-  const r = new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa']), 3, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
+  const r = new Race(eventSpecs(e, rivalSpec('kagero', e), ['kagero', 'falke', 'lumessa', 'halcyon', 'kante']), 3, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
   const me = e.mode === 'drift' ? new Drifter(r.player, skill) : new Rival(r.player, skill, 3.2);
   while (r.phase !== 'finish' && r.clock < 400) r.step(DT, me.drive(r.track, r.live, r.player, r.clock));
   assert.equal(r.phase, 'finish', e.id); assert.ok(r.result >= 1 && r.result <= 4); return r;
@@ -19,10 +19,10 @@ test('the modes are spread over the career', () => {
   assert.deepEqual(EVENTS.slice(0, 2).map(e => e.mode), ['circuit', 'circuit']);
   CHAPTERS.forEach((_, c) => { const m = EVENTS.filter(e => e.chapter === c).map(e => e.mode); assert.ok(new Set(m).size >= 3); assert.equal(m[4], 'duel'); });
 });
-test('circuit: four cars, first over the line', () => { const r = run(first('circuit')); assert.equal(r.cars.length, 4); assert.equal(r.result, r.position()); });
+test('circuit: six cars, first over the line', () => { const r = run(first('circuit')); assert.equal(r.cars.length, 6); assert.equal(r.result, r.position()); });
 test('knockout: one car out a lap, and the player who is last is stopped there', () => {
   const e = first('knockout'), r = run(e, 1.04); assert.equal(r.result, 1); assert.equal(r.fallen.length, 3); assert.equal(new Set(r.fallen).size, 3);
-  const slow = new Race(eventSpecs(e, KAGERO, ['kagero', 'falke', 'lumessa']), 1, e.skills, e.laps, e.place, { mode: 'knockout' });
+  const slow = new Race(eventSpecs(e, KAGERO, ['kagero', 'falke', 'lumessa', 'halcyon', 'kante']), 1, e.skills, e.laps, e.place, { mode: 'knockout' });
   while (slow.phase !== 'finish' && slow.clock < 300) slow.step(DT, idle);
   assert.equal(slow.result, 4); assert.equal(slow.fallen[0], slow.player); assert.equal(slow.player.done, 0); assert.ok(slow.endAt > 0);
   for (const c of r.fallen) assert.ok(!r.live.includes(c));
@@ -79,9 +79,9 @@ test('the daily race: same for a date, pays once, never twice by turning the clo
 test('a car nobody touches never wins: busted in every chase, off the podium everywhere else', () => {
   const hands: Input = { ...idle, throttle: 1 }; // the gas is automatic on a phone
   for (const e of EVENTS) for (const seed of e.mode === 'chase' ? [1, 4, 6] : [1]) {
-    const r = new Race(eventSpecs(e, newSpec(), ['kagero', 'falke', 'lumessa']), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
+    const r = new Race(eventSpecs(e, newSpec(), ['kagero', 'falke', 'lumessa', 'halcyon', 'kante']), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets: targetsOf(e) });
     while (r.phase !== 'finish' && r.clock < 400) r.step(DT, hands);
-    assert.equal(r.result || 4, 4, `${e.id} seed ${seed}`);
+    assert.ok((r.result || 4) >= 4, `${e.id} seed ${seed}`);
   }
 });
 

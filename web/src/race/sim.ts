@@ -418,13 +418,13 @@ export class Race {
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
   /** specs: the rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
-    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel']; this.models = o.models ?? [];
+    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat']; this.models = o.models ?? [];
     this.track = new Track(place);
     if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
-    const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]], n = specs.length - 1;
+    const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {
       const [s, d] = slots[i], c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
-      if (i < n) this.rivals.push(new Rival(c, skills[i] + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1, o.styles?.[i] ?? STYLES[i % STYLES.length]));
+      if (i < n) this.rivals.push(new Rival(c, (skills[i] ?? skills[2] - 0.025 * (i - 2)) /* a fourth and fifth rival follow a little slower than the third */ + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1, o.styles?.[i] ?? STYLES[i % STYLES.length]));
     });
     if (this.mode !== 'time' && this.mode !== 'drift') this.smash = new Smash(this.track);
     if (o.traffic) this.traffic = new Traffic(this.track, seed);
@@ -483,11 +483,13 @@ export class Race {
     }
   }
   /** A hard blow into the side, or a ram on nitro, spins the other car out. Only ever the player's doing. nx, nz: from the player to it. */
+  /** The last car the player took down, for the camera. */
+  downed?: CarSim;
   private wreck(o: CarSim, nx: number, nz: number, rel: number): void {
     const me = this.player; if (o.spin > 0 || o.spun > 0 || this.phase !== 'race' || this.clock < 6) return;
     const side = nx * Math.cos(o.h) - nz * Math.sin(o.h), mine = (me.vx * Math.cos(o.h) - me.vz * Math.sin(o.h)) * Math.sign(side); // how much of the sideways blow is the player's own
     if (this.police?.block.includes(o) || !((Math.abs(side) > 0.7 && rel > 3.8 && mine > rel * 0.55) || (me.boosting && rel > 4.8))) return;
-    o.spin = 2; o.spun = 10; o.spinDir = Math.sign(side) || 1; me.nitro = Math.min(1, me.nitro + 0.15); this.skills.give('wreck');
+    o.spin = 2; o.spun = 10; o.spinDir = Math.sign(side) || 1; me.nitro = Math.min(1, me.nitro + 0.15); this.downed = o; this.skills.give('wreck');
   }
   private contacts(): void {
     const all = this.police ? [...this.live, ...this.police.cars, ...this.police.block] : this.live;
