@@ -1,6 +1,6 @@
 /** Rome: palazzi in ochre, terracotta, rose and travertine over rusticated arches; a ruined oval arena lit from inside, a baroque fountain under a
  *  columned palace front, and ribbed domes and umbrella pines on the skyline. Our own free versions of the types; shop signs are plain trade words. */
-import { BOARD, BRICK, CONCRETE, LEAF, LOUVRE, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
+import { BOARD, BRICK, CONCRETE, FIGURE, LEAF, LOUVRE, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
 import type { City } from './cities';
 import type { Glow } from './dress';
 import type { House } from './houses';
@@ -34,6 +34,29 @@ const pediment = (b: Bag, x: number, y: number, pts: [number, number][], k: Look
 };
 const lantern = (b: Bag, x: number, y: number, z: number): void => { b.box(0.06, 0.06, z, x, y + 0.56, z / 2, { c: IRON }, 'lrtb'); b.lathe([[0, 0], [0.16, 0.34], [0, 0.56]], 5, { c: [1, 0.74, 0.4], glow: hr.lamp > 0 ? 2.6 : 0.3 }, x, y, z); };
 
+/** What each of SHOPS shows through its arch: t tables, f a bakery counter, e bottles, g gelato; 0 to 2 the shared shop rooms (clothes, shoes and bags, books). */
+const INSIDE = 'ttgfe221g1f201ff';
+const inside = (b: Bag, x: number, rad: number, ys: number, kind: string, r: Rnd): void => {
+  const on = hr.lamp > 0, y = KERB + 0.05, lit = (c: number, k = 1): Look => ({ c: hex(c), glow: (on ? 1 : 0.5) * k }), q = (x0: number, x1: number, y0: number, y1: number, z: number, k: Look): void => flat(b, x + x0, x + x1, y0, y1, z, k);
+  if (kind <= '2') { filled(b, x, rad, y, ys, 0.02, { c: [1, 0.84, 0.6], cell: ROOM[+kind], glow: on ? 1.05 : 0.5 }, 4); for (const e of [-0.38, 0.38]) q(rad * e - 0.035, rad * e + 0.035, KERB, ys, 0.05, { c: hex(0x24160c) }); q(-rad, rad, KERB, KERB + 0.45, 0.06, { c: hex(0x24160c) }); return; }
+  filled(b, x, rad, y, ys, 0.02, lit(kind === 'g' ? 0x9cc8bc : kind === 't' ? 0xa8542c : kind === 'e' ? 0x6a2a1c : 0xc88a48, 0.55), 4);
+  const man = (dx: number, tall: number): void => q(dx - tall * 0.22, dx + tall * 0.22, y, y + tall, 0.06, { c: [1, 1, 1], cell: FIGURE[Math.floor(r() * 4)], soft: true, glow: on ? 0.5 : 0.3 });
+  if (kind === 't') { // diners behind two laid tables, pictures and a lamp
+    for (const e of [-0.72, 0.28]) q(rad * e, rad * e + rad * 0.44, ys - 0.7, ys - 0.2, 0.04, lit(0xe0c088, 0.45)); q(-0.14, 0.14, ys + 0.1, ys + 0.34, 0.05, lit(0xffe0a0, 1.7));
+    man(-rad * 0.62, 1.5); man(rad * 0.58, 1.42);
+    for (const e of [-0.45, 0.45]) { const c = rad * e; q(c - 0.38, c + 0.38, y + 0.46, y + 0.8, 0.1, lit(0xf2eadc, 0.7)); q(c - 0.38, c + 0.38, y + 0.38, y + 0.47, 0.11, lit(0xb0281c, 0.6)); q(c - 0.04, c + 0.04, y + 0.8, y + 1.12, 0.12, lit(0x2a6a3a, 0.5)); q(c + 0.12, c + 0.2, y + 0.8, y + 0.94, 0.12, lit(0xffd8a0, 1.2)); q(c - 0.035, c + 0.035, y, y + 0.4, 0.1, BLACK); } return; }
+  if (kind === 'g') { // the server, the cold counter and its heaped tubs, a cone on the wall
+    man(-rad * 0.35, 1.75); q(rad * 0.35, rad * 0.6, ys - 0.45, ys - 0.2, 0.05, lit(0xf0a0b0, 1.2)); b.tri([x + rad * 0.475, ys - 0.85, 0.05], [x + rad * 0.6, ys - 0.45, 0.05], [x + rad * 0.35, ys - 0.45, 0.05], lit(0xd8a050, 0.8));
+    q(-rad, rad, y, y + 0.78, 0.1, lit(0xe8e0d4, 0.5)); q(-rad, rad, y + 0.3, y + 0.46, 0.11, lit(0x2a9a88, 0.7)); q(-rad, rad, y + 0.78, y + 0.86, 0.13, lit(0xd8f0f0, 0.9));
+    for (let k = 0, w = (rad * 2 - 0.1) / 6; k < 6; k++) { const a = x - rad + 0.05 + k * w; b.tri([a + 0.02, y + 0.86, 0.12], [a + w - 0.02, y + 0.86, 0.12], [a + w / 2, y + 1.14, 0.12], lit([0xf08aa0, 0x9ac060, 0xf4e4bc, 0x7a4a2c, 0xf0c040, 0xc86a9a][k], 0.85)); } return; }
+  man(rad * 0.45, 1.8);
+  const wine = kind === 'e';
+  for (let k = 0; k < 3; k++) { const sy = y + 1.05 + k * 0.45; q(-rad + 0.05, rad * 0.2, sy - 0.05, sy, 0.07, lit(0x4a2c14, 0.4));
+    for (let i = 0, w = (rad * 1.2 - 0.1) / (wine ? 6 : 4); i < (wine ? 6 : 4); i++) { const a = -rad + 0.1 + i * w; q(a, a + w * (wine ? 0.45 : 0.82), sy, sy + (wine ? 0.3 : 0.14 + r() * 0.08), 0.08, lit(wine ? [0x2a6a34, 0x8a1c24, 0xc8a040][(i + k) % 3] : [0xd8943c, 0xc07828, 0xe8b860][(i + k) % 3], 0.75)); } }
+  q(-rad, rad, y, y + 0.82, 0.1, lit(0x7a4a24, 0.35)); q(-rad, rad, y + 0.82, y + 0.92, 0.12, lit(0xe8dcc0, 0.65));
+  for (let k = 0; k < 3; k++) q(-rad * 0.8 + k * rad * 0.55, -rad * 0.8 + k * rad * 0.55 + rad * 0.34, y + 0.3, y + 0.55, 0.11, lit(wine ? 0x8a5a30 : 0xd89a48, 0.55));
+};
+
 const house = (b: Bag, _neon: Bag, h: House): void => {
   const r = seeded(977 + h.i * 131); r(); r(); const on = hr.lamp > 0, w = h.w / 2, D = 10.8, g = 5 * h.tall, fl = (3.45 + r() * 0.3) * h.tall, up = h.floors, yb = KERB + g, top = yb + up * fl;
   const paint = PAINT[(h.i * 3 + Math.floor(r() * 2)) % 8], leaf = SHUT[Math.floor(r() * 4)], stone = mul(TRAV, 0.8 + r() * 0.2);
@@ -51,9 +74,10 @@ const house = (b: Bag, _neon: Bag, h: House): void => {
       for (const e of [-1, 1]) for (const [a, c] of [[0.25, 1.05], [1.25, 2.4]]) b.box(rad * 0.6, (c - a) * h.tall, 0.05, x + e * rad * 0.5, KERB + ((a + c) / 2) * h.tall, 0.07, { c: mul(WOOD, 1.3) }, 'lrtf');
       for (const e of [-1, 1]) lantern(b, x + e * (rad + 0.3), KERB + 2.15, Z + 0.3); continue; }
     if (!open[i]) { filled(b, x, rad, KERB, ys, 0.04, { c: [0.85, 0.85, 0.85], cell: SHUTTER }, 4); continue; }
-    filled(b, x, rad, KERB + 0.05, ys, 0.02, { c: [1, 0.84, 0.6], cell: ROOM[(h.i + i) % 3], glow: on ? 1.05 : 0.5 }, 4);
-    const dark: Look = { c: hex(0x24160c) }; for (const e of [-0.38, 0.38]) F(x + rad * e - 0.035, x + rad * e + 0.035, KERB, ys, 0.05, dark); F(x - rad, x + rad, KERB, KERB + 0.45, 0.06, dark);
-    const j = (h.i * 5 + i * 3) % 16, sw = Math.min(U - 0.35, 3.2), sy = ys + rad + 0.6; if (sy + sw / 8 < yb - 0.1) { b.box(sw + 0.1, sw / 8 + 0.1, 0.08, x, sy + sw / 16, Z + 0.04, BLACK, 'tb'); F(x - sw / 2, x + sw / 2, sy, sy + sw / 8, Z + 0.09, { c: [1, 0.94, 0.84], cell: SIGN[j], glow: on ? 0.95 : 0.5 }); }
+    const j = (h.i * 5 + i * 3) % 16, sw = Math.min(U - 0.35, 3.2), sy = ys + rad + 0.6; inside(b, x, rad, ys, INSIDE[j], r);
+    // some have their shutter half down
+    if (r() < 0.18) { const k: Look = { c: hex(0x8c9094), cell: SHUTTER }; filled(b, x, rad, ys - 0.7, ys, 0.15, k, 4); F(x - rad, x + rad, ys - 0.76, ys - 0.7, 0.16, BLACK); }
+    if (sy + sw / 8 < yb - 0.1) { b.box(sw + 0.1, sw / 8 + 0.1, 0.08, x, sy + sw / 16, Z + 0.04, BLACK, 'tb'); F(x - sw / 2, x + sw / 2, sy, sy + sw / 8, Z + 0.09, { c: [1, 0.94, 0.84], cell: SIGN[j], glow: on ? 0.95 : 0.5 }); }
     if ((awn + i * 0.37) % 1 < 0.45) { const ya = ys + 0.45, cloth: Look = { c: [1, 1, 1], cell: STRIPE[(h.i + i) % 2], glow: on ? 0.4 : 0.2 }, a = x - rad - 0.2, c = x + rad + 0.2; b.quad([a, ya - 0.65, 1.55], [c, ya - 0.65, 1.55], [c, ya + 0.1, Z + 0.05], [a, ya + 0.1, Z + 0.05], cloth); b.quad([a, ya - 0.9, 1.55], [c, ya - 0.9, 1.55], [c, ya - 0.65, 1.55], [a, ya - 0.65, 1.55], { ...cloth, sway: 0.05, hang: 'v' });
       b.tri([c, ya - 0.65, 1.55], [c, ya + 0.1, Z], [c, ya - 0.65, Z], cloth); b.tri([a, ya + 0.1, Z], [a, ya - 0.65, 1.55], [a, ya - 0.65, Z], cloth); }
     else if (on && i === (gate + 2) % bays) lantern(b, x + U / 2 - 0.02, KERB + 2.5, Z + 0.3);
@@ -79,24 +103,32 @@ const house = (b: Bag, _neon: Bag, h: House): void => {
       if (q < 0.16 && !lamp) { F(x - hw, x, y, y + wh, 0.07, lv); F(x, x + hw, y, y + wh, 0.07, lv); }
       else for (const e of [-1, 1]) { const x0 = x + e * (hw + 0.14), x1 = x0 + e * hw * (q < 0.55 ? 0.6 : 0.95), z1 = q < 0.55 ? 0.46 : 0.18, a: RGB = e < 0 ? [x1, y, z1] : [x0, y, 0.08], c: RGB = e < 0 ? [x0, y, 0.08] : [x1, y, z1]; b.quad(a, c, [c[0], y + wh, c[2]], [a[0], y + wh, a[2]], lv); }
       if (!nobile && r() < 0.12) { b.box(hw * 2 + 0.1, 0.2, 0.22, x, y + 0.08, 0.2, { c: hex(0x8a4a2a) }, 'lrtf'); F(x - hw - 0.1, x + hw + 0.1, y + 0.14, y + 0.62, 0.32, { c: [1, 1, 1], cell: PLANT, soft: true }); } } }
-  // Side walls with their blind windows, then the great cornice on brackets
-  const side: Look = { c: mul(paint, 0.95), cell: CONCRETE };
-  for (let f = 0; f <= up; f++) { const y0 = f ? yb + (f - 1) * fl : KERB, y1 = f ? y0 + fl : yb, k: Look = f ? { ...side, c: mul(side.c, 0.94 + ((f * 5) % 3) * 0.05) } : rust; b.quad([w, y0, 0], [w, y0, -D], [w, y1, -D], [w, y1, 0], k); b.quad([-w, y0, -D], [-w, y0, 0], [-w, y1, 0], [-w, y1, -D], k);
-    if (f) for (const z of [f % 2 ? -3.4 : -6.6]) for (const e of [-1, 1]) { const X = e * (w + 0.03), a = y0 + 0.85, c = a + 1.6; b.quad([X, a, z + 0.5 * e], [X, a, z - 0.5 * e], [X, c, z - 0.5 * e], [X, c, z + 0.5 * e], on && r() < 0.24 ? { c: [1, 0.76, 0.46], cell: PANE[0], glow: 0.55 } : { c: mul(leaf, 1.5), cell: LOUVRE }); } }
+  // The ends of the terrace: render stained floor by floor over a damp foot, a stair window column, an old advert painted out in part, sometimes ivy; then the great cornice on brackets
+  const side: Look = { c: mul(paint, 0.95), cell: CONCRETE }, ad = Math.floor(r() * 16), creeper = r() < 0.5;
+  for (const e of [-1, 1]) {
+    /** A panel on the end wall e: z0 nearest the street, z1 behind it. */
+    const P = (z0: number, z1: number, y0: number, y1: number, k: Look, out = 0): void => { const X = e * (w + out), a = e > 0 ? z0 : z1, c = e > 0 ? z1 : z0; b.quad([X, y0, a], [X, y0, c], [X, y1, c], [X, y1, a], k); };
+    for (let f = 0; f <= up; f++) { const y0 = f ? yb + (f - 1) * fl : KERB, y1 = f ? y0 + fl : yb; P(0, -D, y0, y1, f ? { c: mul(paint, 0.82 + ((f * 7 + h.i) % 4) * 0.08), glow: on ? Math.max(0.05, 0.2 - f * 0.03) : undefined } : { ...rust, glow: on ? 0.16 : undefined });
+      if (f) { P(-0.1, -D, y0 - 0.05, y0 + 0.06, { c: mul(TRAV, 0.7), glow: on ? 0.1 : undefined }, 0.012); const lamp = on && (f * 3 + h.i) % 5 < 2; P(-1.3, -2.1, y0 + 1.1, y0 + 2.4, lamp ? { c: [1, 0.78, 0.5], cell: PANE[0], glow: 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.15, gloss: 0.8 }, 0.02); P(-1.2, -2.2, y0 + 1, y0 + 1.1, trim, 0.03); } }
+    for (let k = 0; k < 3; k++) { const z = -2.4 - ((h.i * 3 + k * 5 + (e > 0 ? 2 : 0)) % 7), y = KERB + 0.4 + ((k * 2.9 + h.i) % (top - 3)); P(z, z - 1.2 - (k % 2), y, y + 1.3 + k * 0.5, { c: mul(paint, 0.72), cell: CONCRETE, glow: on ? 0.08 : undefined }, 0.008); }
+    P(0, -D, KERB, KERB + 0.7, { c: mul(paint, 0.55), cell: CONCRETE }, 0.016);
+    const ay = yb + fl * (up - 1) + 0.5; // the advert: faded lettering high up, half of it rendered over
+    P(-2.9, -D + 0.5, ay - 0.15, ay + 1.35, { c: mul(TRAV, 0.8), glow: on ? 0.22 : undefined }, 0.02); P(-3.1, -D + 0.7, ay, ay + 1.2, { c: [0.82, 0.76, 0.66], cell: SIGN[ad], glow: on ? 0.24 : undefined }, 0.028); P(e > 0 ? -7.6 : -3.1, e > 0 ? -D + 0.6 : -5, ay - 0.3, ay + 0.55, { c: mul(paint, 0.98), cell: CONCRETE, glow: on ? 0.12 : undefined }, 0.036);
+    if (creeper === e > 0) for (let k = 0; k < 9; k++) { const t = r(), q = 0.45 + r() * 0.5, z = -0.6 - r() * (1 - t) * 4 - 0.5; P(z + q, z - q, KERB + 0.2 + t * (g + fl), KERB + 0.2 + t * (g + fl) + q * 2, { c: mul(hex(0x3a6a2a), 0.7 + r() * 0.6), cell: LEAF[k % 2], leaf: true }, 0.05 + r() * 0.08); }
+  }
   b.box(h.w, 0.55, 0.14, 0, top - 0.55, 0.07, trim, 'fb'); b.box(h.w + 0.04, 0.16, 0.42, 0, top - 0.2, 0.21, trim, 'fb'); b.box(h.w + 0.06, 0.26, 0.78, 0, top + 0.02, 0.39, trim, 'lrfb');
   for (let x = -w + 0.3; x < w; x += 0.95) b.box(0.22, 0.3, 0.44, x, top - 0.26, 0.42, { c: mul(TRAV, 0.85) }, 'fb');
   if (r() < 0.55) { // a low tiled roof behind the eave
-    const p = 1.1 + r() * 0.5, zr = -D * 0.48, y = top + 0.15, t: Look = { c: [1, 0.9, 0.82], cell: TILES }; b.quad([-w, y, 0.78], [w, y, 0.78], [w, y + p, zr], [-w, y + p, zr], t); b.quad([w, y, -D], [-w, y, -D], [-w, y + p, zr], [w, y + p, zr], t);
-    b.tri([w, top, 0], [w, top, -D], [w, y + p - 0.04, zr], side); b.tri([-w, top, -D], [-w, top, 0], [-w, y + p - 0.04, zr], side); b.box(0.6, 1.2, 0.5, (r() - 0.5) * w, y + p * 0.6 + 0.5, zr + 1.6, side, 'lrtfk'); }
+    const p = 1.1 + r() * 0.5, zr = -D * 0.48, y = top + 0.15, t: Look = { c: [1, 0.9, 0.82], cell: TILES }; b.quad([-w, y, 0.78], [w, y, 0.78], [w, y + p, zr], [-w, y + p, zr], t); 
+    b.tri([w, top, 0], [w, top, -D], [w, y + p - 0.04, zr], side); b.tri([-w, top, -D], [-w, top, 0], [-w, y + p - 0.04, zr], side); b.box(0.6, 1.2, 0.5, (r() - 0.5) * w, y + p * 0.6 + 0.5, zr + 1.6, side, 'lrf'); }
   else { // a roof terrace: balustrade, pots, sometimes a pergola under vines
-    b.quad([-w, top + 0.14, 0], [w, top + 0.14, 0], [w, top + 0.14, -D], [-w, top + 0.14, -D], { c: hex(0x8a5a40), cell: CONCRETE });
-    for (let x = -w + 0.25; x < w; x += 0.65) b.box(0.2, 0.7, 0.14, x, top + 0.5, 0.05, trim, 'f'); b.box(h.w, 0.14, 0.26, 0, top + 0.92, 0.05, trim, 'tfbk');
-    for (const e of [-1, 1]) b.box(0.2, 0.9, D, e * (w - 0.1), top + 0.55, -D / 2, side, 'lrt');
-    for (let k = 0; k < 3; k++) { const x = -w + 1 + r() * (h.w - 2); b.box(0.5, 0.5, 0.5, x, top + 0.4, -0.6, { c: hex(0x9a4a2c) }, 'lrtf'); F(x - 0.55, x + 0.55, top + 0.6, top + 1.4 + r() * 0.5, -0.55, { c: [1, 1, 1], cell: PLANT, soft: true }); }
-    if (r() < 0.65) { const x = (r() - 0.5) * (h.w - 6), k: Look = { c: WOOD, glow: on ? 0.3 : undefined }; for (const e of [-2.4, 2.4]) for (const z of [-1.4, -4]) b.box(0.14, 2.4, 0.14, x + e, top + 1.3, z, k, 'lrfk');
-      for (let z = -1.4; z >= -4; z -= 0.65) b.box(5.2, 0.1, 0.12, x, top + 2.55, z, k, 'fb'); F(x - 2.6, x + 2.6, top + 2.35, top + 3, -1.35, { c: [0.9, 1, 0.8], cell: PLANT, soft: true });
+    for (let x = -w + 0.25; x < w; x += 0.65) b.box(0.2, 0.7, 0.14, x, top + 0.5, 0.05, trim, 'f'); b.box(h.w, 0.14, 0.26, 0, top + 0.92, 0.05, trim, 'fb');
+    for (const e of [-1, 1]) b.box(0.2, 0.9, D, e * (w - 0.1), top + 0.55, -D / 2, side, 'lr');
+    for (let k = 0; k < 3; k++) { const x = -w + 1 + r() * (h.w - 2); F(x - 0.55, x + 0.55, top + 0.6, top + 1.4 + r() * 0.5, -0.55, { c: [1, 1, 1], cell: PLANT, soft: true }); }
+    if (r() < 0.65) { const x = (r() - 0.5) * (h.w - 6), k: Look = { c: WOOD, glow: on ? 0.3 : undefined }; for (const e of [-2.4, 2.4]) b.box(0.14, 2.4, 0.14, x + e, top + 1.3, -1.4, k, 'lrf');
+      for (let z = -1.4; z >= -3; z -= 0.8) b.box(5.2, 0.1, 0.12, x, top + 2.55, z, k, 'fb'); F(x - 2.6, x + 2.6, top + 2.35, top + 3, -1.35, { c: [0.9, 1, 0.8], cell: PLANT, soft: true });
       if (on) for (let q = -2; q <= 2; q++) b.box(0.09, 0.12, 0.09, x + q, top + 2.32, -1.3, { c: [1, 0.78, 0.45], glow: 3 }, 'f'); }
-    else b.box(3.4, 2.5, 3, (r() - 0.5) * w, top + 1.35, -6, side, 'lrtf'); }
+    else b.box(3.4, 2.5, 3, (r() - 0.5) * w, top + 1.35, -6, side, 'lrf'); }
   // Ivy climbing one corner; a street shrine; both only now and then
   if (r() < 0.22) { const e = r() < 0.5 ? -1 : 1, H = g + fl * (1 + r() * (up - 1.5)); for (let k = 0; k < 16; k++) { const t = r(), s = 0.8 + r() * 0.8, x = e * (w - 0.3 - r() * (1 - t) * 2.6), y = KERB + 0.4 + t * H, z = (y < yb ? Z : 0) + 0.03 + r() * 0.1; flat(b, x - s / 2, x + s / 2, y - s / 2, y + s / 2, z, { c: mul(hex(0x3a6a2a), 0.7 + r() * 0.6), cell: LEAF[k % 2], leaf: true }); } }
   if (h.i % 5 === 2) { const x = -w + 0.45 + V, y = yb + 0.5; if (up > 1) { b.box(0.9, 1.2, 0.16, x, y + fl - 0.2, 0.1, trim, 'lrtfb'); filled(b, x, 0.3, y + fl - 0.65, y + fl - 0.1, 0.19, { c: [1, 0.72, 0.36], glow: on ? 1.3 : 0.3 }); b.box(0.18, 0.5, 0.06, x, y + fl - 0.4, 0.22, { c: hex(0x2a4a7a), glow: on ? 0.8 : 0.4 }, 'lrtf'); pediment(b, x, y + fl + 0.4, [[-0.55, 0], [0, 0.34], [0.55, 0]], trim, trim); } }
@@ -121,7 +153,7 @@ const arena = (b: Bag, l: { set: number }, glow: Glow[], r: Rnd): void => {
   paving(b, -42, 42, -48, l.set, hex(0x948878));
   // levels standing per bay, t = 0 facing the street: whole at the near end, a broken stretch in the middle and far front
   const levels = (i: number): number => { const t = (((i + 0.5) / N) * 6.2832 + 3.1416) % 6.2832 - 3.1416; return t > 0.1 || t < -1.7 ? 4 : t > -0.1 ? 3 : t < -1.5 ? 3 : 2; };
-  const rubble = (x: number, y: number, len: number, n: number): void => { for (let k = 0; k < n; k++) { const q = 0.5 + r() * 1.1, u = b.part(x + (r() - 0.5) * len, y + r() * 0.5, -T / 2 + (r() - 0.5), r() * 6, r() - 0.5); b.box(q, q * (0.5 + r()), q * 0.8, 0, 0, 0, { c: hex(0x9a6a48), cell: BRICK, glow: on ? 0.16 + r() * 0.2 : 0.3 }, 'lrtfk'); u(); } };
+  const rubble = (x: number, y: number, len: number, n: number): void => { for (let k = 0; k < n; k++) { const q = 0.5 + r() * 1.1, u = b.part(x + (r() - 0.5) * len, y + r() * 0.5, -T / 2 + (r() - 0.5), r() * 6, r() - 0.5); b.box(q, q * (0.5 + r()), q * 0.8, 0, 0, 0, { c: hex(0x9a6a48), cell: BRICK, glow: on ? 0.16 + r() * 0.2 : 0.3 }, 'lrtf'); u(); } };
   for (let i = 0; i < N; i++) { const t0 = (i / N) * 6.2832, t1 = ((i + 1) / N) * 6.2832, p = at(t0), q = at(t1), len = Math.hypot(q[0] - p[0], q[1] - p[1]), turn = Math.atan2(-(q[1] - p[1]), q[0] - p[0]), W = len / 2 + 0.03, front = Math.cos((t0 + t1) / 2) > -0.15, n = levels(i);
     const u = b.part((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2, turn);
     if (front) { let y = KERB;
@@ -129,15 +161,14 @@ const arena = (b: Bag, l: { set: number }, glow: Glow[], r: Rnd): void => {
         if (f < 3) { const rad = W - 0.82, ys = y + hi - rad - 1.45;
           pierced(b, -W, W, y, y + hi - 0.6, 0, rad, ys, 0, -T, stone(g), warm(0.42 - f * 0.07), 5);
           // the vaulted walk behind, glowing from its floor lamps
-          filled(b, 0, rad + 0.3, y, ys, -T - 1.3, warm(0.3 - f * 0.05), 4); flat(b, -rad * 0.55, rad * 0.55, y, y + (ys - y) * 0.45, -T - 1.25, warm(0.75 - f * 0.12));
+          filled(b, 0, rad + 0.3, y, ys, -T - 1.3, warm(0.3 - f * 0.05), 3); flat(b, -rad * 0.55, rad * 0.55, y, y + (ys - y) * 0.45, -T - 1.25, warm(0.75 - f * 0.12));
           b.lathe([[0.34, 0], [0.26, 0.3], [0.23, hi - 1.4], [0.36, hi - 1.05], [0.36, hi - 0.9]], 4, stone(g * 1.35), -W + 0.05, y, 0.1);
           b.box(rad * 0.3, 0.16, 0.14, -rad - 0.1, ys, 0.06, stone(g * 1.3), 'lrtfb'); b.box(rad * 0.3, 0.16, 0.14, rad + 0.1, ys, 0.06, stone(g * 1.3), 'lrtfb'); }
         else { flat(b, -W, W, y, y + hi - 0.6, 0, stone(g)); flat(b, -0.6, 0.6, y + 1.6, y + 3, 0.02, i % 2 ? warm(0.8) : BLACK); b.box(0.5, hi - 0.6, 0.18, -W + 0.05, y + (hi - 0.6) / 2, 0.09, stone(g * 1.3), 'lrf'); }
-        y += hi; b.box(len + 0.3, 0.6, 0.5, 0, y - 0.3, 0.02, stone(g * 1.25, 0xe4d0a8), 'tfb'); }
+        y += hi; b.box(len + 0.3, 0.6, 0.5, 0, y - 0.3, 0.02, stone(g * 1.25, 0xe4d0a8), 'fb'); }
       // the back of the wall shows where it stands above its neighbour
       if (n > 2) flat(b, W, -W, KERB, y, -T, { c: hex(0x8a5c3c), cell: BRICK, glow: on ? 0.14 : 0.3 }, [0, 0, 1, 1]);
-      b.quad([-W, y, 0], [W, y, 0], [W, y, -T], [-W, y, -T], stone(0.3));
-      if (n < 4) rubble(0, y + 0.1, len, 3);
+      if (n < 4) rubble(0, y + 0.1, len, 2);
       // the sloped brick spur that holds up each broken end
       for (const [e, j] of [[-1, (i + N - 1) % N], [1, (i + 1) % N]]) { const m = levels(j); if (n === 4 && m < n) { const lo = KERB + H.slice(0, m).reduce((s, v) => s + v, 0), k: Look = { c: hex(0xb07a50), cell: BRICK, glow: on ? 0.34 : 0.3 }, X = e * W, E = e * (W + 4.4);
           if (e > 0) { b.quad([X, lo, 0.05], [E, lo, 0.05], [X, y, 0.05], [X, y, 0.05], k); b.quad([E, lo, 0.05], [E, lo, -T], [X, y, -T], [X, y, 0.05], k); }
@@ -149,7 +180,7 @@ const arena = (b: Bag, l: { set: number }, glow: Glow[], r: Rnd): void => {
   // The inner ring: the brick core of the seating, stepped and ragged
   for (let i = 0; i < 20; i++) { const t0 = (i / 20) * 6.2832, t1 = ((i + 1) / 20) * 6.2832, p = at(t0, A - 8, B - 7), q = at(t1, A - 8, B - 7), len = Math.hypot(q[0] - p[0], q[1] - p[1]), turn = Math.atan2(-(q[1] - p[1]), q[0] - p[0]), front = Math.cos((t0 + t1) / 2) > 0, hi = front ? 5 + r() * 3 : 8 + r() * 5;
     const u = b.part((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2, front ? turn : turn + Math.PI), k: Look = { c: mul(hex(0xa87850), 0.8 + r() * 0.3), cell: BRICK, glow: on ? 0.3 : 0.3 };
-    flat(b, -len / 2 - 0.1, len / 2 + 0.1, KERB, hi, 0, k); filled(b, 0, len * 0.24, KERB, 2.6, 0.04, warm(0.8), 4); if (hi > 8) filled(b, 0, len * 0.2, 5, 6.8, 0.04, warm(0.35), 4); b.box(len + 0.2, 0.4, 0.9, 0, hi + 0.2, -0.3, stone(0.28), 'tfbk'); u(); }
+    flat(b, -len / 2 - 0.1, len / 2 + 0.1, KERB, hi, 0, k); filled(b, 0, len * 0.24, KERB, 2.6, 0.04, warm(0.8), 4); if (hi > 8) filled(b, 0, len * 0.2, 5, 6.8, 0.04, warm(0.35), 4); b.box(len + 0.2, 0.4, 0.9, 0, hi + 0.2, -0.3, stone(0.28), 'fb'); u(); }
   b.quad([-22, KERB + 0.05, cz + 12], [22, KERB + 0.05, cz + 12], [22, KERB + 0.05, cz - 12], [-22, KERB + 0.05, cz - 12], { c: hex(0x9a7a50), cell: CONCRETE, glow: on ? 0.22 : 0.4 });
   // Pines at the ends, a chain between stone posts, low lamps and the floodlight wash
   for (const [x, z, s] of [[-39, -8, 13], [-37, 9, 10], [39.5, -14, 15], [37, 7, 11]]) pine(b, x, z, s, r, 0.14);

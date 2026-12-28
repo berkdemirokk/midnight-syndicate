@@ -8,7 +8,7 @@ import type { Spot, Wisp } from './life';
 import type { Parked } from './traffic';
 import { SQUARE } from './quay';
 import { hr } from './hour';
-import { cart, cat, dish, flag, litter } from './props';
+import { bicycle, bins, cart, cat, dish, flag, litter, pot, postbox, vending } from './props';
 
 const IRON = hex(0x1d2024), BLACK = hex(0x0e0f12), WARM: RGB = [1, 0.66, 0.34], WOOD = hex(0x7a5232), P2 = Math.PI * 2;
 /** mv: path in metres and speed in rounds per second; fx: blink. See glowMaterial. */
@@ -24,11 +24,20 @@ const lamp = (b: Bag, full: boolean): void => {
   for (const s of [-1, 1]) { b.tube([[0, y + 3.35, 0], [s * 0.3, y + 3.28, 0], [s * 0.58, y + 3.42, 0], [s * 0.76, y + 3.7, 0], [s * 0.82, y + 3.95, 0]], 0.028, 5, k); b.tube([[0, y + 3.75, 0], [s * 0.2, y + 3.72, 0], [s * 0.36, y + 3.56, 0], [s * 0.3, y + 3.42, 0]], 0.016, 4, k); b.lathe([[0.05, 3.93], [0.12, 3.97], [0.18, 4.12], [0.16, 4.25], [0.07, 4.34], [0, 4.36]], 8, { ...g, glow: 3.4 }, s * 0.82, y); }
 };
 
+/** Italy: a slim post with a crook over one hanging lantern. Kyoto: a paper lantern on a timber post. Both carry their light where Istanbul's does. */
+const lantern = (b: Bag, full: boolean, sd: number, jp: boolean): void => {
+  const y = KERB, g: Look = { c: jp ? [1, 0.82, 0.56] : WARM, glow: jp ? 2.6 : 4.5 };
+  if (jp) { const wood: Look = { c: hex(0x3a281a) }, cap: Look = { c: hex(0x1c1a18) }; b.box(0.13, 4.8, 0.13, 0, y + 2.4, 0, wood, full ? 'lrfk' : 'lf'); b.box(0.42, 0.52, 0.42, 0, y + 5.1, 0, g, 'lrfk'); b.lathe([[0.42, 5.36], [0, 5.66]], 4, cap, 0, y); if (full) { b.box(0.5, 0.07, 0.5, 0, y + 4.82, 0, wood, 'lrfk'); for (const x of [-0.21, 0.21]) for (const z of [-0.21, 0.21]) b.box(0.04, 0.52, 0.04, x, y + 5.1, z, cap, x * sd < 0 ? 'lf' : 'rf'); } return; }
+  const k: Look = { c: hex(0x20262a), gloss: full ? 0.5 : 0 }, o = sd * 0.55;
+  b.lathe(full ? [[0.2, 0], [0.09, 0.5], [0.055, 5.7]] : [[0.12, 0], [0.05, 5.7]], full ? 6 : 3, k, o, y); b.lathe([[0.1, 4.82], [0.24, 5.36]], full ? 6 : 4, g, 0, y); b.lathe([[0.3, 5.36], [0.08, 5.56], [0, 5.62]], full ? 6 : 4, k, 0, y);
+  if (full) b.tube([[o, y + 5.6, 0], [o * 0.8, y + 6.05, 0], [o * 0.25, y + 6.1, 0], [0, y + 5.62, 0]], 0.03, 4, k); else b.quad([o, y + 5.65, 0], [0, y + 5.6, 0], [0, y + 5.72, 0], [o, y + 5.77, 0], k);
+};
+
 /** The plain street light of a residential quarter: a grey steel pole, one arm out over the road, a flat sodium head lit from below. sd: the side it stands on. */
-const streetLight = (b: Bag, full: boolean, sd: number): void => {
-  const k: Look = { c: hex(0x5e6266), gloss: full ? 0.4 : 0 }, y = KERB, o = -sd; // +x is the right of the road, so the arm reaches to -sd
-  b.lathe([[0.13, 0], [0.1, 0.5], [0.06, 6.1], [0, 6.15]], full ? 6 : 3, k, 0, y); b.tube([[0, y + 5.85, 0], [o * 0.45, y + 6.22, 0], [o * 1.15, y + 6.3, 0]], 0.045, full ? 4 : 3, k);
-  b.box(0.78, 0.15, 0.34, o * 1.42, y + 6.26, 0, k, full ? 'lrtfk' : 'tf'); b.box(0.62, 0.04, 0.26, o * 1.42, y + 6.17, 0, { c: WARM, glow: 5 }, 'b');
+const streetLight = (b: Bag, full: boolean, sd: number, jp: boolean): void => {
+  const k: Look = { c: hex(jp ? 0x8a9296 : 0x5e6266), gloss: full ? 0.4 : 0 }, y = KERB, o = -sd, thin = jp ? 0.65 : 1; // +x is the right of the road, so the arm reaches to -sd
+  b.lathe([[0.13 * thin, 0], [0.1 * thin, 0.5], [0.06 * thin, 6.1], [0, 6.15]], full ? 6 : 3, k, 0, y); b.tube([[0, y + 5.85, 0], [o * 0.45, y + 6.22, 0], [o * 1.15, y + 6.3, 0]], 0.045, full ? 4 : 3, k);
+  b.box(0.78, 0.15, 0.34, o * 1.42, y + 6.26, 0, k, full ? 'lrtfk' : 'tf'); b.box(0.62, 0.04, 0.26, o * 1.42, y + 6.17, 0, { c: jp ? [1, 0.88, 0.7] : WARM, glow: 5 }, 'b');
 };
 /** Plane tree: leaning trunk with flaking bark, forked limbs, an uneven crown of leaf sprays that grow from the limbs; lamps shine through the sprays. */
 export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void => {
@@ -41,7 +50,8 @@ export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void
     b.quad([x - c * w, Y - z, q - d * w + e], [x + c * w, Y - z, q + d * w + e], [x + c * w, Y + z, q + d * w - e], [x - c * w, Y + z, q - d * w - e], { c: mul([1, 1, 1], 0.75 + r() * 0.7), cell: LEAF[Math.floor(r() * 2)], leaf: true, sway: full ? 0.075 : 0 }, [0, 0, 1, 1], [N, N, N, N]); }
 };
 
-const chair = (b: Bag, x: number, z: number, a: number): void => { const u = b.part(x, KERB, z, a), k: Look = { c: WOOD }; b.box(0.42, 0.05, 0.42, 0, 0.46, 0, k, 'lrtf'); b.quad([-0.2, 0.62, 0.2], [0.2, 0.62, 0.2], [0.2, 0.92, 0.25], [-0.2, 0.92, 0.25], k); for (const [p, q] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) b.quad([p - 0.022, 0, q], [p + 0.022, 0, q], [p + 0.022, q > 0 ? 0.92 : 0.46, q], [p - 0.022, q > 0 ? 0.92 : 0.46, q], k); u(); };
+const chair = (b: Bag, x: number, z: number, a: number): void => { const it = b.lay.place.country === 'it', u = b.part(x, KERB, z, a), k: Look = it ? { c: hex(0x1c3a30), gloss: 0.7 } : { c: WOOD };
+  if (it) { b.box(0.4, 0.04, 0.4, 0, 0.46, 0, k, 'lrtf'); for (const p of [-0.18, 0.18]) b.quad([p - 0.015, 0.46, 0.19], [p + 0.015, 0.46, 0.19], [p * 0.8 + 0.015, 0.9, 0.24], [p * 0.8 - 0.015, 0.9, 0.24], k); b.quad([-0.16, 0.84, 0.235], [0.16, 0.84, 0.235], [0.1, 0.93, 0.245], [-0.1, 0.93, 0.245], k); for (const [p, q] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) b.quad([p - 0.015, 0, q], [p + 0.015, 0, q], [p * 0.85 + 0.015, 0.46, q * 0.85], [p * 0.85 - 0.015, 0.46, q * 0.85], k); u(); return; } b.box(0.42, 0.05, 0.42, 0, 0.46, 0, k, 'lrtf'); b.quad([-0.2, 0.62, 0.2], [0.2, 0.62, 0.2], [0.2, 0.92, 0.25], [-0.2, 0.92, 0.25], k); for (const [p, q] of [[-0.19, -0.19], [0.19, -0.19], [-0.19, 0.19], [0.19, 0.19]]) b.quad([p - 0.022, 0, q], [p + 0.022, 0, q], [p + 0.022, q > 0 ? 0.92 : 0.46, q], [p - 0.022, q > 0 ? 0.92 : 0.46, q], k); u(); };
 export const cafe = (b: Bag, r: () => number, full: boolean, umbrella: boolean): void => {
   const cl = [hex(0xd8ccb4), hex(0x8a2028), hex(0x2a5a48), hex(0xc8b890)][Math.floor(r() * 4)], y = KERB; if (full) { b.lathe([[0.24, 0], [0.03, 0.04], [0.03, 0.72], [0.4, 0.74], [0.4, 0.77], [0, 0.77]], 9, { c: hex(0x9a8468), gloss: 0.3 }, 0, y); for (let i = 0; i < 3; i++) { const a = (i / 3) * P2 + r(); chair(b, Math.sin(a) * 0.78, Math.cos(a) * 0.78, a); } if (r() < 0.65) b.lathe([[0.04, 0.78], [0.05, 0.86], [0, 0.9]], 5, { c: WARM, glow: 5 }, 0, y); }
   if (umbrella) { b.lathe([[0.03, 0.7], [0.025, 2.75]], full ? 5 : 3, { c: IRON }, 0, y); b.lathe([[1.42, 2.12], [1.4, 2.32], [0.7, 2.62], [0, 2.8]], full ? 8 : 6, j => ({ c: mul(cl, j === 0 ? 0.9 : 1) }), 0, y); }
@@ -55,6 +65,10 @@ export const boat = (b: Bag, k: number, full: boolean): void => {
 // Street furniture up close: chamfered edges catch the lamps, and each ring has its own wear (grime at the foot, paint rubbed bright where hands and knees pass)
 const bollard = (b: Bag, full: boolean): void => { if (!full) { b.lathe([[0.08, 0], [0.06, 0.9]], 3, { c: IRON, gloss: 0.5 }, 0, KERB); return; }
   const wear = [0x14130f, 0x22262a, 0x1d2024, 0x1d2024, 0x4a4c4e, 0x1d2024, 0x5a5448, 0x8a7a5a].map(hex); b.lathe([[0.11, 0], [0.09, 0.06], [0.06, 0.12], [0.054, 0.68], [0.08, 0.72], [0.05, 0.77], [0.072, 0.86], [0, 0.93]], 7, j => ({ c: wear[j], gloss: j === 4 || j > 5 ? 0.9 : 0.45 }), 0, KERB); };
+/** Japan's pavement edge: a low white rail, and now and then two cones with a bar between them; runs 2.4 m up the road. */
+const fence = (b: Bag, full: boolean, work: boolean): void => { const y = KERB, white: Look = { c: hex(0xc8ccc8), gloss: 0.5 };
+  if (work) { for (const z of [-0.3, -1.9]) b.lathe(full ? [[0.2, 0], [0.135, 0.29], [0.133, 0.3], [0.09, 0.48], [0.088, 0.49], [0.03, 0.72]] : [[0.2, 0], [0.03, 0.72]], full ? 8 : 4, j => ({ c: hex(full && (j === 2 || j === 3) ? 0xc8c8c0 : 0xb83a0c), glow: 0.12 }), 0, y, z); b.box(0.05, 0.07, 1.6, 0, y + 0.66, -1.1, { c: hex(0xe0b020), glow: 0.2 }, 'lrt'); return; }
+  b.box(0.05, 0.09, 2.4, 0, y + 0.7, -1.2, white, 'lrt'); if (!full) return; b.box(0.04, 0.05, 2.4, 0, y + 0.4, -1.2, white, 'lrt'); b.box(0.07, 0.74, 0.07, 0, y + 0.37, 0, white, 'lrf'); };
 const bin = (b: Bag): void => { const wear = [0x0c100d, 0x1a2a20, 0x24483a, 0x2a5040, 0x1c382c, 0x6a7a68, 0x24483a, 0x2c5242, 0x0e0f12].map(hex); b.lathe([[0.2, 0.02], [0.22, 0.09], [0.245, 0.13], [0.262, 0.82], [0.29, 0.85], [0.285, 0.9], [0.25, 0.92], [0.22, 1.01], [0, 1.04]], 9, j => ({ c: wear[j], gloss: j === 5 ? 0.9 : 0.4 }), 0, KERB);
   for (let i = -2; i <= 2; i++) { const u = b.part(0, KERB, 0, i * 0.36); b.quad([-0.022, 0.2, 0.262], [0.022, 0.2, 0.262], [0.022, 0.74, 0.276], [-0.022, 0.74, 0.276], { c: hex(0x14261e) }); u(); } b.box(0.24, 0.07, 0.04, 0, KERB + 0.96, 0.23, { c: BLACK }, 'ft'); };
 /** A planter of boards with a capping rail, dark soil and two crossed cards of leaves. */
@@ -78,19 +92,19 @@ const face = (P: (q: number, o: number, y: number) => RGB, s: number, len: numbe
 /** The edge of a bend in a residential quarter, in place of the circuit's barrier: a raised kerb of stones painted black and yellow, steel bollards
  *  at its back and, on the outside of the bend, a low pedestrian guard rail of two galvanised tubes from bollard to bollard. Seen only: the walls are the simulation's. */
 const kerbGuard = (b: Bag, lay: Layout, s: number, len: number, side: number, outer: boolean, full: boolean): void => {
-  const P = (q: number, o: number, y: number): RGB => { const p = lay.t.at(q, side * (H + o)); return [p.x, y, p.z]; }, k0 = -0.02, k1 = 0.3, top = 0.29; b.origin(s, side * H);
+  const jp = lay.place.country === 'jp', P = (q: number, o: number, y: number): RGB => { const p = lay.t.at(q, side * (H + o)); return [p.x, y, p.z]; }, k0 = -0.02, k1 = 0.3, top = 0.29; b.origin(s, side * H);
   // Kerb stones: the face toward the road and the top; up close each metre is its own stone, painted in turn
   const n = full ? 4 : 1, sideQuad = (a: RGB, c: RGB, d: RGB, e: RGB, k: Look): void => (side > 0 ? b.quad(a, c, d, e, k) : b.quad(c, a, e, d, k));
-  for (let i = 0; i < n; i++) { const q0 = s + (len * i) / n, q1 = s + (len * (i + 1)) / n - (full ? 0.03 : 0), paint: Look = full ? (Math.floor(q0) % 2 ? { c: hex(0xc89a1c), gloss: 0.3 } : { c: hex(0x1c1c1e), gloss: 0.3 }) : { c: hex(0x6e6448) };
+  for (let i = 0; i < n; i++) { const q0 = s + (len * i) / n, q1 = s + (len * (i + 1)) / n - (full ? 0.03 : 0), paint: Look = jp ? { c: hex(full && Math.floor(q0) % 2 ? 0x8c8c86 : 0x7c7c78) } : full ? (Math.floor(q0) % 2 ? { c: hex(0xc89a1c), gloss: 0.3 } : { c: hex(0x1c1c1e), gloss: 0.3 }) : { c: hex(0x6e6448) };
     sideQuad(P(q1, k0, 0), P(q0, k0, 0), P(q0, k0, top), P(q1, k0, top), paint); sideQuad(P(q1, k0, top), P(q0, k0, top), P(q0, k1, top), P(q1, k1, top), { ...paint, c: mul(paint.c, 1.1) }); if (full) sideQuad(P(q1, k1, top), P(q0, k1, top), P(q0, k1, KERB), P(q1, k1, KERB), { c: hex(0x8a877e) }); }
   // Bollards every two metres: dark steel, a band of yellow reflector under the cap
   for (let o = 0.6; o < len; o += 2) { const p = lay.t.at(s + o, side * (H + 0.18)), steel: Look = { c: hex(0x34383c), gloss: full ? 0.6 : 0 };
-    if (full) b.lathe([[0.085, 0], [0.08, 0.06], [0.065, 0.12], [0.06, 0.62], [0.062, 0.64], [0.062, 0.74], [0.07, 0.76], [0.05, 0.86], [0, 0.9]], 6, j => (j === 4 || j === 5 ? { c: hex(0xf0b020), glow: 0.55 } : steel), p.x, top, p.z);
+    if (full) b.lathe([[0.085, 0], [0.08, 0.06], [0.065, 0.12], [0.06, 0.62], [0.062, 0.64], [0.062, 0.74], [0.07, 0.76], [0.05, 0.86], [0, 0.9]], 6, j => (j === 4 || j === 5 ? { c: hex(jp ? 0xe8ece8 : 0xf0b020), glow: 0.55 } : steel), p.x, top, p.z);
     else b.lathe([[0.075, 0], [0.06, 0.86]], 3, steel, p.x, top, p.z); }
   // No guard rail in the cobbled lanes: bollards alone, as the quarter keeps cars off its doorsteps
   const [a, z] = lay.place.setts ?? [0, 0]; if (!outer || (s > a && s < z)) return;
   // The guard rail: two tubes on the pavement side of the bollards, each drawn as a top and a front strip
-  const rail: Look = { c: hex(0x9aa0a4), gloss: 0.65 }, R = full ? [0.82, 0.46] : [0.82];
+  const rail: Look = { c: hex(jp ? 0xd0d4d0 : 0x9aa0a4), gloss: 0.65 }, R = full ? [0.82, 0.46] : [0.82];
   for (const y of R) { const t = full ? 0.024 : 0.035, o = 0.26; sideQuad(P(s + len, o - t, top + y - t), P(s, o - t, top + y - t), P(s, o - t, top + y + t), P(s + len, o - t, top + y + t), rail); if (full) sideQuad(P(s + len, o - t, top + y + t), P(s, o - t, top + y + t), P(s, o + t, top + y + t), P(s + len, o + t, top + y + t), { ...rail, c: mul(rail.c, 1.2) }); }
 };
 
@@ -139,30 +153,34 @@ const laundry = (lay: Layout, pick: (s: number) => Pair, houses: House[], every:
 };
 
 export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
-  const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, SEA_TO = lay.sea, WALK = lay.walk, kerbs = st.edge === 'kerb', both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
+  const t = lay.t, L = t.length, r = seeded(404), st = lay.place.street, land = lay.place.country, jp = land === 'jp', it = land === 'it', SEA_TO = lay.sea, WALK = lay.walk, kerbs = st.edge === 'kerb', both = (s: number, f: (b: Bag, full: boolean) => void): void => { const p = pick(s); f(p.near, true); f(p.far, false); };
   const twin = (s: number, d: number, rot: number, f: (b: Bag, r: () => number, full: boolean) => void, size = 1): void => { const k = Math.floor(r() * 1e6) + 1; both(s, (b, full) => { const q = seeded(k); q(); q(); b.at(s, d, 0, rot, size); f(b, q, full); }); };
   /** On the widest pavements the planes are grown trees: their crowns reach over the parked cars and out above the road. */
   const grown = st.trees >= 1 && WALK >= 8 ? 1.5 : 1, doors = houses.flatMap(h => (h.door === undefined ? [] : [h.door]));
-  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (st.wires) { both(s % L, (b, full) => { b.at(s, sd * LAMP_D); streetLight(b, full, sd); }); const p = t.at(s, sd * (LAMP_D - 1.42)); glow.push({ p: new THREE.Vector3(p.x, KERB + 6.08, p.z), c: [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
-    both(s % L, (b, full) => { b.at(s, sd * LAMP_D); lamp(b, full); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of [-0.82, 0.82]) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
+  /** A two-wheeler at the kerb: our own scooter, or in Japan mostly a bicycle. Abroad the scooter is the lighter cut: the fine one outweighs a parked car. */
+  const wheels = (s: number, d: number, rot: number): void => twin(s, d, rot, (b, q, f) => { const u = b.part(0, KERB, 0), c = Math.floor(q() * SERCE_PAINTS.length); if (jp && c % 3) { u(); bicycle(b, c, f); return; } serce(b, SERCE_PAINTS[c], f && land === 'tr'); u(); });
+  /** A car at the kerb; in Italy now and then a scooter has the space instead. */
+  const park = (s: number, sd: number): void => { const seed = Math.floor(r() * 1e6) + 1; if (it && seed % 5 === 0) for (const o of [-0.7, 0.7]) wheels(s + o, sd * (H + 1.05), (sd * Math.PI) / 2 + 0.3); else cars.push({ s, d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed, smart: st.smart }); };
+  for (let i = 0; i < lay.count; i++) for (const [o, sd] of [[6, -1], [6 + lay.sp / 2, 1]] as const) { const s = o + i * lay.sp; if (st.wires) { both(s % L, (b, full) => { b.at(s, sd * LAMP_D); streetLight(b, full, sd, jp); }); const p = t.at(s, sd * (LAMP_D - 1.42)); glow.push({ p: new THREE.Vector3(p.x, KERB + 6.08, p.z), c: jp ? [1.7, 1.4, 1] : [2, 1.08, 0.42], size: 3.2, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 23 === 9 ? [-1, (i * 0.37) % 1] : undefined }); const f = t.at(s, sd * LAMP_D); wisps.push({ p: new THREE.Vector3(f.x, -0.12, f.z), kind: 'cone' }); continue; }
+    both(s % L, (b, full) => { b.at(s, sd * LAMP_D); if (land === 'tr') lamp(b, full); else lantern(b, full, sd, jp); }); const y = KERB, p = t.at(s, sd * LAMP_D); glow.push({ p: new THREE.Vector3(p.x, y + 5.12, p.z), c: [1.9, 1.1, 0.5], size: 3.0, fx: (i * 2 + (sd > 0 ? 1 : 0)) % 19 === 7 ? [-1, (i * 0.37) % 1] : undefined }); wisps.push({ p: new THREE.Vector3(p.x, -0.12, p.z), kind: 'cone' }); /* foot under the ground: its very edge draws black dashes */ for (const e of land === 'tr' ? [-0.82, 0.82] : []) { const g = t.at(s, sd * LAMP_D + e); glow.push({ p: new THREE.Vector3(g.x, y + 4.12, g.z), c: [1.2, 0.72, 0.34], size: 1.1 }); } }
   // Pavement slots between two lamps, chosen by how straight the road is: parked cars never stand where the chase camera swings out
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
     // In a residential quarter the kerbs of the block streets are lined too, behind the bollards; gaps where the bend begins and ends and at the doors
     if (kerbs && !straight && house) { const parked = r() < Math.min(0.85, st.parked + 0.15); let n = 0;
-      if (parked) for (let k = 0; k < 4; k++) { const q = S(4.5 + k * 5.6 + r() * 0.4); /* bumper to bumper, as a quarter parks */ if ((Math.abs(lay.curve(q - 4)) < BEND) !== (Math.abs(lay.curve(q + 4)) < BEND) || doors.some(x => Math.abs(x - q) < 3.2) || r() < 0.1) continue; cars.push({ s: q, d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed: Math.floor(r() * 1e6) + 1, smart: st.smart }); n++; }
-      if (r() < st.scooter && !doors.some(x => Math.abs(x - S(1.6)) < 1.5)) twin(S(1.6), sd * (H + 1.05), (sd * Math.PI) / 2 + 0.35, (b, q, f) => { const u = b.part(0, KERB, 0); serce(b, SERCE_PAINTS[Math.floor(q() * SERCE_PAINTS.length)], f); u(); });
+      if (parked) for (let k = 0; k < 4; k++) { const q = S(4.5 + k * 5.6 + r() * 0.4); /* bumper to bumper, as a quarter parks */ if ((Math.abs(lay.curve(q - 4)) < BEND) !== (Math.abs(lay.curve(q + 4)) < BEND) || doors.some(x => Math.abs(x - q) < 3.2) || r() < 0.1) continue; park(q, sd); n++; }
+      if (r() < st.scooter && !doors.some(x => Math.abs(x - S(1.6)) < 1.5)) wheels(S(1.6), sd * (H + 1.05), (sd * Math.PI) / 2 + 0.35);
       if (!n && st.trees && r() < st.trees * 2) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true)); }
-    else if (straight && house && r() < st.parked) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) cars.push({ s: S(5.4 + k * 6.4 + r() * 0.7), d: sd * (H + 1.42), rot: sd > 0 ? 0 : Math.PI, seed: Math.floor(r() * 1e6) + 1, smart: st.smart });
+    else if (straight && house && r() < st.parked) { const n = r() < 0.35 ? 2 : 3; for (let k = 0; k < n; k++) park(S(5.4 + k * 6.4 + r() * 0.7), sd);
       if (st.trees >= 1) for (const o of grown > 1 ? (n < 3 ? [2.6, 21.5] : [2.6]) : n < 3 ? [21.5] : [2.6]) twin(S(o), sd * (H + 1.3), 0, (b, q, f) => tree(b, q, f, true), grown); } // a plane tree between the parked cars
     else if (straight && st.trees) { twin(S(9), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); if (r() < st.trees) twin(S(18), sd * (H + 1.25), 0, (b, q, f) => tree(b, q, f, true), grown); }
-    else if (!kerbs && (!out || lay.bend(S(13), 10) < BEND)) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); bollard(b, f); }); }
+    else if (!kerbs && (!out || lay.bend(S(13), 10) < BEND)) { for (let o = 2.4; o < lay.sp - 1.5; o += 2.4) if (lay.bend(S(o), 4) < BEND || lay.curve(S(o)) * sd > 0) both(S(o), (b, f) => { b.at(S(o), sd * (H + 0.75)); if (jp) fence(b, f, Math.round(S(o) / 2.4) % 11 < 2); else bollard(b, f); }); }
     if (!straight && !kerbs && r() < (st.trees < 0.1 ? st.trees * 2 : 0.6) && st.trees) twin(S(13), sd * (H + 1.9), 0, (b, q, f) => tree(b, q, f, true));
-    if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, (sd * Math.PI) / 2); bin(pick(s).near); }
+    if (r() < 0.5) { const s = S(2.2); pick(s).near.at(s, sd * (H + 1.05), 0, ((jp ? -sd : sd) * Math.PI) / 2); (jp ? bins : bin)(pick(s).near); }
     // People: more by the shops, a few along the water
     const n = Math.round((house ? 3 + Math.floor(r() * 5) : 1 + Math.floor(r() * 3)) * st.people); for (let k = 0; k < n; k++) { const s = S(1 + r() * 24), d = sd * (H + (house ? 2.9 + r() * 1.4 : 2.4 + r() * 2.4)), pair = r() < 0.4; r(); 
       const walk = r() < 0.62, seed = r(), rot = walk ? 0 : r() * 6.28; spots.push({ s, d, rot, pose: walk ? 'walk' : 'stand', seed }); if (pair) spots.push({ s: walk ? s : s + Math.cos(rot) * 0.1 + 0.55, d: d + (walk ? 0.55 * sd : 0.2), rot: walk ? 0 : rot + 2.6, pose: walk ? 'walk' : 'stand', seed: walk ? seed : r(), look: r() }); }
-    if (r() < st.scooter && straight && house) twin(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35, (b, q, f) => { const u = b.part(0, KERB, 0); serce(b, SERCE_PAINTS[Math.floor(q() * SERCE_PAINTS.length)], f); u(); });
+    if (r() < st.scooter && straight && house) wheels(S(1.6), sd * (H + 0.95), (sd * Math.PI) / 2 + 0.35);
     for (let k = 0; k < 4; k++) { const s = S(r() * 26), b = pick(s).near; b.at(s, 0); litter(b, r, sd * (k % 2 ? H - 0.16 - r() * 0.5 : H + 0.5 + r() * 1.6), k % 2 ? 0.012 : KERB + 0.012, 0); }
     if (!house && SEA_TO && r() < 0.55) { const s = S(12.5), b = pick(s).near; b.at(s, -(H + WALK - 1.2), 0, -Math.PI / 2); for (const y of [0.45, 0.62, 0.8]) b.box(1.8, 0.09, y < 0.5 ? 0.44 : 0.05, 0, KERB + y, y < 0.5 ? 0 : -0.24, { c: WOOD }, 'lrtfk'); for (const x of [-0.75, 0.75]) b.box(0.06, 0.45, 0.42, x, KERB + 0.22, 0, { c: IRON }, 'lrf'); if (r() < 0.7) spots.push({ s: s + 0.4, d: -(H + WALK - 1.12), rot: Math.PI / 2, pose: 'sit', seed: r(), y: 0.02 }); if (r() < 0.6) cat(b, r, 0.55, KERB + 0.5, 0, Math.PI + r()); }
   }
@@ -170,7 +188,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   for (const h of houses) {
     const q = seeded(h.i * 91 + 17), p = pick(h.s), rot = (-h.side * Math.PI) / 2, on = (b: Bag): Bag => b.stand(h.x, h.z, h.turn, h.s, h.d), wall = h.d, narrow = lay.bend(h.s, 10) > 0.01; q(); q(); const kind = q();
     if ((kind < st.cafe || h.shato) && !narrow && !h.arcade) for (const x of [-1.9, 1.7]) { const um = q() < 0.6 || hr.rain, k = Math.floor(q() * 1e6) + 1; for (const [b, full] of [[p.near, true], [p.far, false]] as const) { on(b); const u = b.part(x, 0, 1.55); cafe(b, seeded(k), full, um); u(); } const g = seeded(k); let e = [g(), g(), 0]; for (let j = 0; j < 3; j++) { e = [0, 0, (j / 3) * P2 + g()]; if (q() < 0.55) spots.push({ s: h.s - h.side * (x + Math.sin(e[2]) * 0.78), d: wall - h.side * (1.55 + Math.cos(e[2]) * 0.78), rot: rot + e[2], pose: 'sit', seed: q() }); } }
-    else if (!h.arcade) { on(p.near); if (kind < st.cafe + 0.28) for (const x of [-2.79, 2.79]) planter(p.near, x); else if (!h.block) { for (let i = 0; i < 4; i++) p.near.box(0.55, 0.32, 0.42, -2.3 + (i % 3) * 0.6, KERB + 0.16 + (i > 2 ? 0.32 : 0), 0.25, { c: [1, 1, 1], cell: CRATE }, 'lrtf'); const u = p.near.part(1.7, KERB, 1.5, h.side * 0.9, 0, -0.22); menu(p.near); u(); } }
+    else if (!h.arcade) { on(p.near); if (kind < st.cafe + 0.28) { if (it) for (const x of [-2.79, 2.79]) pot(p.near, x, 0.62); else if (jp && h.i % 2) vending(p.near, 2.6, 0.42, h.i >> 1); else for (const x of [-2.79, 2.79]) planter(p.near, x); } else if (!h.block) { for (let i = 0; i < 4; i++) p.near.box(0.55, 0.32, 0.42, -2.3 + (i % 3) * 0.6, KERB + 0.16 + (i > 2 ? 0.32 : 0), 0.25, { c: [1, 1, 1], cell: CRATE }, 'lrtf'); const u = p.near.part(1.7, KERB, 1.5, h.side * 0.9, 0, -0.22); menu(p.near); u(); } }
     if (h.block) continue; // a block carries its own balconies and clean walls
     // Balconies on flat fronts
     on(p.near); const g = KERB + 4.7 * h.tall; if (h.kind !== 0 && h.kind !== 4) for (let f = 0; f < h.floors; f++) { if (q() < 0.45) continue; const y = g + 0.75 + f * 4.2 * h.tall, w = h.kind === 1 ? 1.3 : 1.15, z = 0.72, bal: Look = { c: [1, 1, 1], cell: RAIL }; if (y + 2 > Fronts.height(h)) continue; for (const b of [p.near, p.far]) { on(b); b.box(w * 2, 0.14, z, 0, y - 0.07, z / 2, { c: hex(0xa89e8c) }, 'lrtfb'); b.quad([-w, y, z], [w, y, z], [w, y + 0.95, z], [-w, y + 0.95, z], bal); for (const x of [-w, w]) b.quad([x, y, 0], [x, y, z], [x, y + 0.95, z], [x, y + 0.95, 0], bal, [0, 0, 0.3, 1]); } if (q() < 0.6) p.near.quad([-w, y + 0.55, z + 0.08], [w, y + 0.55, z + 0.08], [w, y + 1.35, z + 0.08], [-w, y + 1.35, z + 0.08], { c: [1, 1, 1], cell: PLANT, soft: true }); }
@@ -180,10 +198,18 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     // Service cable sagging along the row to the next house
     if (q() < 0.7) { const y = g + 3.3 + q(), n = 6, a = p.near; for (let i = 1; i <= n; i++) { const x0 = -3.5 + (7 * (i - 1)) / n, x1 = -3.5 + (7 * i) / n, Y = (x: number): number => y - 0.32 * (1 - (x / 3.5) ** 2); a.quad([x0, Y(x0) - 0.018, 0.12], [x1, Y(x1) - 0.018, 0.12], [x1, Y(x1) + 0.018, 0.12], [x0, Y(x0) + 0.018, 0.12], { c: BLACK }); } }
   }
-  for (const [s, sd] of [[52, -1], [205, -1], [398, -1], [612, -1], [905, 1], [1305, -1], [1590, 1], [1925, 1]].filter(([s, sd]) => !lay.lot(s, sd))) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, sd * (H + 2.9), 0, sd < 0 ? Math.PI / 2 : -Math.PI / 2); const st = cart(b, full); if (full) { wisps.push({ p: b.point(...st), kind: 'steam' }); glow.push({ p: b.point(0, KERB + 1.95, 0), c: [1.6, 1, 0.5], size: 1.3 }); spots.push({ s: s + 0.2, d: sd * (H + 3.75), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }, { s: s + 0.5, d: sd * (H + 1.95), rot: (-sd * Math.PI) / 2, pose: 'stand', seed: 0.77 - s * 0.0002 }); cat(b, r, 1.1, KERB, 0.5, 2); } }
+  for (const [s, sd] of [[52, -1], [205, -1], [398, -1], [612, -1], [905, 1], [1305, -1], [1590, 1], [1925, 1]].filter(([s, sd]) => !lay.lot(s, sd))) for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) { b.at(s, sd * (H + 2.9), 0, sd < 0 ? Math.PI / 2 : -Math.PI / 2);
+    // Where Istanbul has its simit cart: two drinks machines in Japan, a pillar box between pots in Italy
+    if (land !== 'tr') { if (jp) for (const x of [-0.5, 0.5]) vending(b, x, -0.6, Math.round(s) + (x > 0 ? 1 : 0)); else { postbox(b); if (full) for (const x of [-0.9, 0.9]) pot(b, x, 0); } if (full) spots.push({ s: s + 1.4, d: sd * (H + 2.6), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }); continue; }
+    const st = cart(b, full); if (full) { wisps.push({ p: b.point(...st), kind: 'steam' }); glow.push({ p: b.point(0, KERB + 1.95, 0), c: [1.6, 1, 0.5], size: 1.3 }); spots.push({ s: s + 0.2, d: sd * (H + 3.75), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }, { s: s + 0.5, d: sd * (H + 1.95), rot: (-sd * Math.PI) / 2, pose: 'stand', seed: 0.77 - s * 0.0002 }); cat(b, r, 1.1, KERB, 0.5, 2); } }
   for (let s = 0; s < L - 3; s += 4) { const c = lay.curve(s + 2); if (Math.abs(c) < BEND) continue; const out = c > 0 ? -1 : 1, len = Math.min(4, L - s);
     if (!kerbs) both(s, (b, f) => barrier(b, lay, s, len, out, f)); else for (const sd of [out, -out]) if (!lay.lot(s + 2, sd)) both(s, (b, f) => kerbGuard(b, lay, s, len, sd, sd === out, f)); }
-  if (st.garland) for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  // The road's ironwork, near only: a cover in the lane here and there, a drain grate against each kerb
+  const iron = seeded(5150); for (let s = 17, k = 0; s < L - 8; s += 31, k++) { const b = pick(s).near, x = (iron() - 0.5) * (H * 1.4), R = 0.42; b.at(s, 0);
+    const P = (i: number, q: number, y: number): RGB => [x + Math.cos((i / 8) * P2) * q, y, Math.sin((i / 8) * P2) * q]; for (const [q, y, c] of [[R, 0.011, k % 3 ? 0x3c3d40 : 0x443e38], [R * 0.84, 0.013, 0x1b1c1f]] as const) for (let i = 0; i < 8; i += 2) b.quad([x, y, 0], P(i + 2, q, y), P(i + 1, q, y), P(i, q, y), { c: hex(c) }); // no gloss: that is a window pane's mirror, and turned the lids into bright plates
+    for (const sd of [-1, 1]) { const d = sd * (H - 0.3); b.at(s + 13 + sd * 4, 0); for (const [w, len, y, c] of [[0.24, 0.42, 0.011, 0x4a4c50], [0.17, 0.34, 0.013, 0x15171a]] as const) b.quad([d - w, y, len], [d + w, y, len], [d + w, y, -len], [d - w, y, -len], { c: hex(c) }); } }
+  // Strings of lights with the star belong to Istanbul
+  if (st.garland && land === 'tr' && lay.t.place !== 'izmir') for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
   if (st.wires) wires(lay, pick, st.wires);
   if (st.laundry) laundry(lay, pick, houses, st.laundry);
   // Tram: grooved rails let into the carriageway and the wire above them, with its span wires from wall to wall

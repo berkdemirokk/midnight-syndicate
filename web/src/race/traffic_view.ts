@@ -5,11 +5,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { cam } from '../ctx';
 import { Glows, box, tinted } from './fleet_view';
 import { LANE } from './traffic';
-import { vehicle, type Part } from './world/vehicle';
+import { vehicle, type Kind as Vehicle, type Part } from './world/vehicle';
+import type { Country } from './place';
 import type { Race } from './sim';
 
-/** taxi, delivery van, minibus */
-const KINDS = ['taxi', 'van', 'minibus'] as const, PAINT = [0xd89c10, 0x6c7076, 0x8f9aa6], MOST = 7;
+/** What each `kind` of traffic.ts looks like in a country. The two bigger ones stay as long as a van: the crash box there is fixed. */
+const FLEETS: Record<Country, [Vehicle, number][]> = { tr: [['taxi', 0xd89c10], ['van', 0x6c7076], ['minibus', 0x8f9aa6]], jp: [['taxi', 0x0d3a26], ['van', 0x9aa0a6], ['van', 0x20304a]], it: [['taxi', 0xb8bab6], ['van', 0x6c7076], ['van', 0x5a1f1c]] }, MOST = 7;
 /** Farthest a vehicle is drawn, metres. */
 const SEEN = 130;
 interface Kind { id: number; hubs: THREE.Vector3[]; half: number; wide: number; }
@@ -25,7 +26,7 @@ export class TrafficView {
   private readonly m = new THREE.Matrix4(); private readonly w = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly p = new THREE.Vector3(); private readonly one = new THREE.Vector3(1, 1, 1); private readonly s = new THREE.Vector3(); private readonly up = new THREE.Vector3(0, 1, 0); private readonly axle = new THREE.Vector3(1, 0, 0); private readonly fwd = new THREE.Vector3();
   private readonly turned = new Map<object, number>();
   readonly ready: Promise<void>;
-  constructor(private readonly parent: THREE.Object3D) { cam.layers.enable(1); this.glow.mesh.layers.set(1); parent.add(this.glow.mesh); this.ready = this.load(); } // layer 1: seen by the race camera only
+  constructor(private readonly parent: THREE.Object3D, private readonly land: Country) { cam.layers.enable(1); this.glow.mesh.layers.set(1); parent.add(this.glow.mesh); this.ready = this.load(); } // layer 1: seen by the race camera only
   private async load(): Promise<void> {
     await null; if (this.dead) return; // built in code; one tick later, as a loaded model would arrive
     const skin = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, metalness: 0.2 });
@@ -36,7 +37,7 @@ export class TrafficView {
       const g = new THREE.BufferGeometry(), col = part.c.flatMap(c => (lit[part.name] ?? (part.name === 'Paint' ? new THREE.Color(c[0] * paint.r, c[1] * paint.g, c[2] * paint.b) : new THREE.Color(c[0], c[1], c[2]))).toArray());
       g.setAttribute('position', new THREE.Float32BufferAttribute(part.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(part.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(part.i); return g.toNonIndexed();
     };
-    const parts = KINDS.map((k, i) => { const b = vehicle(k, true), paint = new THREE.Color(PAINT[i]); return { whole: mergeGeometries(b.parts.map(p => geometry(p, paint)))!, hubs: b.wheels, half: b.half, wide: b.wide }; });
+    const parts = FLEETS[this.land].map(([k, colour]) => { const b = vehicle(k, true, this.land), paint = new THREE.Color(colour); return { whole: mergeGeometries(b.parts.map(p => geometry(p, paint)))!, hubs: b.wheels, half: b.half, wide: b.wide }; });
     const tyre = wheel(), bodies = new THREE.BatchedMesh(MOST * 5, parts.reduce((n, p) => n + p.whole.getAttribute('position').count, tyre.getAttribute('position').count), 0, skin);
     for (const [kind, { whole, hubs, half, wide }] of parts.entries()) { this.kinds[kind] = { id: bodies.addGeometry(whole), hubs, half, wide }; whole.dispose(); }
     for (let i = 0; i < MOST; i++) bodies.setVisibleAt(bodies.addInstance(this.kinds[0].id), false);

@@ -8,7 +8,8 @@ export type V = [number, number, number];
 /** c: shade of the paint for "Paint", otherwise the part's own colour. */
 export interface Part { name: string; p: number[]; n: number[]; c: V[]; i: number[]; }
 export interface Body { parts: Part[]; wheels: THREE.Vector3[]; half: number; wide: number; }
-export type Kind = 'taxi' | 'van' | 'minibus' | 'hatch';
+/** mini: a small rounded city car; kei: a small box on wheels. */
+export type Kind = 'taxi' | 'van' | 'minibus' | 'hatch' | 'mini' | 'kei';
 
 /** top: the silhouette as [z, height], tail to nose. screen: windscreen from cowl to roof. side: windows as [rear, front] along z. */
 interface Spec { w: number; r: number; axle: number; sill: number; belt: number; tumble: number; top: [number, number][]; screen: [number, number]; back?: [number, number]; side: [number, number][]; doors: number[]; }
@@ -17,6 +18,8 @@ const SPEC: Record<Kind, Spec> = {
   hatch: { w: 0.86, r: 0.31, axle: 1.24, sill: 0.26, belt: 0.93, tumble: 0.3, top: [[-1.93, 0.96], [-1.72, 1.38], [-1.3, 1.5], [-0.2, 1.54], [0.3, 1.48], [1.06, 1.02], [1.55, 0.92], [1.82, 0.82], [1.94, 0.68]], screen: [1.02, 0.36], back: [-1.9, -1.64], side: [[-1.42, -0.42], [-0.36, 0.8]], doors: [-0.39, 0.86] },
   van: { w: 0.94, r: 0.33, axle: 1.5, sill: 0.3, belt: 1.12, tumble: 0.14, top: [[-2.35, 1.8], [-2.22, 1.93], [-0.5, 1.96], [0.75, 1.93], [1.02, 1.84], [1.68, 1.22], [2.1, 1.05], [2.34, 0.82]], screen: [1.66, 1.04], side: [[0.3, 1.34]], doors: [-1.05, 0.22, 1.42] },
   minibus: { w: 1.02, r: 0.36, axle: 1.72, sill: 0.33, belt: 1.22, tumble: 0.13, top: [[-2.7, 2.14], [-2.52, 2.36], [-0.5, 2.4], [1.5, 2.36], [1.92, 2.2], [2.5, 1.32], [2.72, 1.04]], screen: [2.47, 1.95], back: [-2.7, -2.66], side: [[-2.42, -1.55], [-1.47, -0.6], [-0.52, 0.35], [0.43, 1.3], [1.38, 1.96]], doors: [0.39, 1.34, 2.0] },
+  mini: { w: 0.8, r: 0.28, axle: 0.98, sill: 0.25, belt: 0.92, tumble: 0.27, top: [[-1.47, 0.95], [-1.36, 1.3], [-1.0, 1.5], [-0.2, 1.56], [0.35, 1.47], [0.95, 1.02], [1.3, 0.92], [1.48, 0.8], [1.56, 0.66]], screen: [0.9, 0.36], back: [-1.45, -1.12], side: [[-1.08, -0.42], [-0.36, 0.68]], doors: [-0.39, 0.74] },
+  kei: { w: 0.76, r: 0.27, axle: 1.1, sill: 0.27, belt: 1.02, tumble: 0.09, top: [[-1.65, 1.68], [-1.55, 1.8], [-0.4, 1.83], [0.55, 1.79], [0.78, 1.69], [1.3, 1.08], [1.55, 0.96], [1.68, 0.74]], screen: [1.27, 0.8], side: [[-1.38, -0.45], [-0.37, 0.5], [0.58, 0.98]], doors: [-0.41, 0.54] },
 };
 
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -36,7 +39,7 @@ const finish = (name: string, tris: { q: V[]; c: V }[]): Part => {
 };
 
 /** fine: the near copy with all its pieces; otherwise the shell, flat windows and lamps only. */
-export const vehicle = (kind: Kind, fine: boolean): Body => {
+export const vehicle = (kind: Kind, fine: boolean, land: 'tr' | 'jp' | 'it' = 'tr'): Body => {
   const S = SPEC[kind], { w: W, r: R, axle, sill, belt } = S, z0 = S.top[0][0], z1 = S.top[S.top.length - 1][0], arch = R + 0.075;
   const bins = new Map<string, { q: V[]; c: V }[]>();
   /** A triangle that faces `out`, whatever order its corners came in. */
@@ -49,7 +52,7 @@ export const vehicle = (kind: Kind, fine: boolean): Body => {
   const height = (z: number): number => { const t = S.top; if (z <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (z <= t[i][0]) return lerp(t[i - 1][1], t[i][1], (z - t[i - 1][0]) / (t[i][0] - t[i - 1][0])); return t[t.length - 1][1]; };
   const bottom = (z: number): number => { let y = sill; for (const a of [-axle, axle]) { const d = Math.abs(z - a); if (d < arch) y = Math.max(y, R + Math.sqrt(arch * arch - d * d)); } return Math.max(y, sill + 0.09 * smooth(0.3, 0, Math.min(z - z0, z1 - z))); };
   // plan view: corners rounded at both ends
-  const width = (z: number): number => { const k = (d: number, r: number): number => (d < r ? r * 0.55 * (1 - Math.sqrt(1 - (1 - Math.max(0, d) / r) ** 2)) : 0); return W - k(z - z0, 0.24) - k(z1 - z, kind === 'taxi' || kind === 'hatch' ? 0.6 : 0.4); };
+  const width = (z: number): number => { const k = (d: number, r: number): number => (d < r ? r * 0.55 * (1 - Math.sqrt(1 - (1 - Math.max(0, d) / r) ** 2)) : 0); return W - k(z - z0, 0.24) - k(z1 - z, kind === 'taxi' || kind === 'hatch' || kind === 'mini' ? 0.6 : 0.4); };
   /** Right half of the cross section at z, from under the car up to the middle of the roof. */
   const section = (z: number): [number, number][] => {
     const w = width(z), top = height(z), yb = bottom(z), bl = Math.max(yb + 0.06, Math.min(belt, top - 0.11)), rise = Math.max(0, top - bl - 0.11), wr = w - 0.05 - S.tumble * Math.min(1, rise / 0.55), mid = lerp(yb, bl, 0.55);
@@ -139,10 +142,12 @@ export const vehicle = (kind: Kind, fine: boolean): Body => {
     if (fine) face('Trim', rx, ry, 0.17, tall ? 0.56 : 0.2, -1, 0.004, black);
     face('LightRear', rx, ry + (tall ? 0.07 : 0), 0.13, tall ? 0.36 : 0.15, -1, 0.012, [1, 1, 1]); if (tall && fine) face('Chrome', rx, ry - 0.18, 0.13, 0.11, -1, 0.012, chrome);
   }
-  // Plates: white, blue at one end, and the dark marks of letters that spell nothing
-  for (const [d, y] of [[1, sill + 0.2], [-1, kind === 'taxi' || kind === 'hatch' ? 0.76 : sill + 0.42]] as const) {
-    const lift = d > 0 || y < 0.6 ? 0.072 : 0.008; face('Plate', 0, y, 0.5, 0.115, d, lift, [0.5, 0.5, 0.5]); if (!fine) continue;
-    face('Trim', -0.23 * d, y, 0.04, 0.115, d, lift + 0.003, [0.01, 0.03, 0.2]); for (let k = 0; k < 7; k++) face('Trim', d * (-0.15 + k * 0.055 + (k > 1 ? 0.015 : 0) + (k > 3 ? 0.015 : 0)), y, 0.03, 0.07, d, lift + 0.003, black);
+  // Plates, by shape and colour only, their dark marks spelling nothing: Europe's long white one with blue ends; Japan's short deep one, yellow on the small boxes, green on cabs
+  const jp = land === 'jp', ground: V = jp && kind === 'kei' ? [0.55, 0.38, 0.02] : jp && kind === 'taxi' ? [0.02, 0.2, 0.08] : [0.5, 0.5, 0.5], mark: V = jp && kind === 'taxi' ? [0.5, 0.5, 0.5] : black, blue: V = [0.01, 0.03, 0.2];
+  for (const [d, y] of [[1, sill + 0.2], [-1, kind === 'taxi' || kind === 'hatch' || kind === 'mini' ? 0.76 : sill + 0.42]] as const) {
+    const lift = d > 0 || y < 0.6 ? 0.072 : 0.008; face('Plate', 0, y, jp ? 0.33 : 0.5, jp ? 0.165 : 0.115, d, lift, ground); if (!fine) continue;
+    if (jp) { for (let k = 0; k < 4; k++) face('Trim', d * (-0.09 + k * 0.06), y - 0.02, 0.035, 0.075, d, lift + 0.003, mark); face('Trim', 0, y + 0.052, 0.14, 0.022, d, lift + 0.003, mark); continue; }
+    for (const e of land === 'it' ? [-1, 1] : [-1]) face('Trim', e * 0.23 * d, y, 0.04, 0.115, d, lift + 0.003, blue); for (let k = 0; k < 7; k++) face('Trim', d * (-0.15 + k * (land === 'it' ? 0.047 : 0.055) + (k > 1 ? 0.015 : 0) + (k > 3 ? 0.015 : 0)), y, land === 'it' ? 0.028 : 0.03, 0.07, d, lift + 0.003, black);
   }
   // Grille between the lamps
   face('Trim', 0, lampY - 0.01, side * 2 - 0.4, 0.14, 1, 0.004, black);
@@ -177,6 +182,7 @@ export const vehicle = (kind: Kind, fine: boolean): Body => {
     face('Trim', 0, (sill + height(z0)) / 2 + 0.12, 0.012, height(z0) - sill - 0.55, -1, 0.004, black); block('Chrome', [0.07, 1.05, z0 - 0.035], 0.09, 0.03, 0.025, trim);
     if (kind === 'van') for (const s of [1, -1]) face('Glass', s * 0.36, 1.55, 0.56, 0.36, -1, 0.005, [0.008, 0.012, 0.022]);
   }
+  if (kind === 'kei') face('Glass', 0, 1.36, 1.1, 0.48, -1, 0.006, [0.01, 0.015, 0.028]);
   if (kind === 'minibus') face('Glass', 0, 1.7, 1.5, 0.62, -1, 0.008, [0.01, 0.015, 0.028]);
   const wheels = [-axle, axle].flatMap(z => [1, -1].map(s => new THREE.Vector3(s * (W - 0.12), R, z)));
   return { parts: [...bins].map(([name, t]) => finish(name, t)), wheels, half: z1, wide: W };

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { hr } from './hour';
 import { KERB, hex, mul, seeded, type Bag, type Look, type RGB } from './kit';
-import { vehicle, type Body } from './vehicle';
+import { vehicle, type Body, type Kind } from './vehicle';
 
 /** smart: a well-off street, mostly private saloons and the odd taxi. */
 export interface Parked { s: number; d: number; rot: number; seed: number; smart?: boolean; }
@@ -14,9 +14,11 @@ export const shadows = (at: (c: Parked) => THREE.Matrix4, cars: Parked[]): THREE
   cars.forEach((c, i) => m.setMatrixAt(i, at(c))); m.frustumCulled = false; return m;
 };
 
+/** Abroad: Italy's white cabs and little round city cars; Japan's black or dark green cabs and small box cars. */
+const MINI = [0xc8b890, 0x8a1c1a, 0x2c4a6a, 0xc4c6c0, 0x5a7a6a, 0x16181c].map(hex), KEI = [0xc4c8c8, 0x8a929a, 0x1c2f4c, 0x8a8778, 0x9a6a70, 0x3a5a5a].map(hex), CAB = { it: [hex(0xc4c6c2), hex(0xc4c6c2)], jp: [hex(0x0b0c0f), hex(0x0c2a1e)] };
 const PAINT = [0x7a7d82, 0xb9bbbd, 0x16181c, 0x5a1418, 0x1c2f4c, 0x8a8778, 0x24382e, 0xc9c4b6].map(hex), TAXI = hex(0xd89c10);
 export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked, farther?: Bag) => void> => {
-  const models = (['taxi', 'van', 'minibus', 'hatch'] as const).map(k => [vehicle(k, true), vehicle(k, false)] as [Body, Body]);
+  const made = new Map<string, [Body, Body]>(), model = (k: Kind, land: 'tr' | 'jp' | 'it'): [Body, Body] => { let m = made.get(k + land); if (!m) made.set(k + land, (m = [vehicle(k, true, land), vehicle(k, false, land)])); return m; };
   /** tall: a van's side is one big plate; sky above and road below shade it from shoulder to sill, or it reads as cut from card. */
   const bake = (b: Bag, m: Body, paint: RGB, tall: boolean): void => {
     for (const part of m.parts) {
@@ -39,11 +41,14 @@ export const traffic = async (): Promise<(near: Bag, far: Bag, c: Parked, farthe
     for (const e of [-1, 1]) { const xa = e * (w - 0.08), xb = e * (w - 0.4), z = z0 - 0.01; q([xa, belt - 0.22, z], [xb, belt - 0.22, z], [xb, belt - 0.07, z], [xa, belt - 0.07, z], { c: hex(0xa01410), gloss: 0.8 }); }
   };
   return (near, far, c, farther) => {
-    const r = seeded(c.seed); r(); r(); const q = r(), kind = q < (c.smart ? 0.82 : 0.4) ? 0 : q < (c.smart ? 0.94 : 0.75) ? 1 : 2, m = models[kind], paint = kind === 0 && (!c.smart || c.seed % 6 === 0) ? TAXI : PAINT[kind ? [0, 5, 3, 4, 6][Math.floor(r() * 5)] : Math.floor(r() * PAINT.length)]; // a van in white reads as a paper model under the lamps
-    const body = kind === 1 && c.seed % 2 ? models[3] : m; // every other van is a small hatchback
+    const r = seeded(c.seed); r(); r(); const q = r(), land = near.lay.place.country; let name: Kind, paint: RGB;
+    if (land === 'tr') { const kind = q < (c.smart ? 0.82 : 0.4) ? 0 : q < (c.smart ? 0.94 : 0.75) ? 1 : 2; paint = kind === 0 && (!c.smart || c.seed % 6 === 0) ? TAXI : PAINT[kind ? [0, 5, 3, 4, 6][Math.floor(r() * 5)] : Math.floor(r() * PAINT.length)]; // a van in white reads as a paper model under the lamps
+      name = kind === 1 && c.seed % 2 ? 'hatch' : (['taxi', 'van', 'minibus'] as const)[kind]; } // every other van is a small hatchback
+    else { const it = land === 'it'; name = q < (it ? 0.1 : 0.18) ? 'taxi' : q < (it ? 0.62 : 0.68) ? (it ? 'mini' : 'kei') : q < 0.85 ? 'hatch' : 'van'; const list = name === 'mini' ? MINI : name === 'kei' ? KEI : PAINT; paint = name === 'taxi' ? CAB[land][c.seed % 2] : list[Math.floor(r() * list.length)]; }
+    const body = model(name, land), tall = name === 'van' || name === 'minibus' || name === 'kei';
     if (farther) { farther.at(c.s, c.d, KERB, c.rot + Math.PI); box(farther, body[1], paint); }
     for (const [b, lod] of [[near, 0], [far, 1]] as const) {
-      b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, body[lod], paint, kind > 0 && body !== models[3]); // the models face +Z
+      b.at(c.s, c.d, KERB, c.rot + Math.PI); bake(b, body[lod], paint, tall); // the models face +Z
       // Wheels are turned here
       for (const w of body[lod].wheels) { const s = Math.sign(w.x), R = w.y - 0.005, seg = lod ? 6 : 10, u = b.part(w.x + s * 0.11, w.y, w.z, 0, (-Math.PI / 2) * s); b.lathe([[R, -0.2], [R, 0], [R * 0.68, 0.015]], lod ? 5 : seg, { c: hex(0x101113) }); const rim: Look = { c: hex(0x7c8086), gloss: 0.8 }; if (!lod) b.lathe([[R * 0.64, 0], [R * 0.57, -0.02]], seg, rim); b.lathe([[R * (lod ? 0.64 : 0.57), lod ? 0 : -0.02], [0, -0.035]], seg, { c: hex(0x17181b), gloss: 0.5 });
         if (!lod) { for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2, x = Math.cos(a), z = Math.sin(a), p = (d: number, o: number): RGB => [x * d + z * o, -0.008, z * d - x * o]; b.quad(p(0.03, -0.028), p(R * 0.6, -0.022), p(R * 0.6, 0.022), p(0.03, 0.028), rim); } b.lathe([[R * 0.16, -0.012], [0, 0.004]], 6, rim); } u(); }

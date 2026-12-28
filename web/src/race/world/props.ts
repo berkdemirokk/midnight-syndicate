@@ -1,7 +1,7 @@
 /** Small street life with its own shapes: cats, tea-and-simit cart, dishes, flags, waterfront houses. */
 import * as THREE from 'three';
 import { hr } from './hour';
-import { BOARD, CART, CONCRETE, FLAG, LITTER, PANE, SIMIT, STRIPE, TILES } from './atlas';
+import { BOARD, CART, CONCRETE, FLAG, LITTER, PANE, PLANT, SIMIT, STRIPE, TILES } from './atlas';
 import type { Glow } from './dress';
 import { KERB, hex, mul, seeded, type Bag, type Look, type RGB, type Rnd } from './kit';
 
@@ -23,6 +23,25 @@ export const cart = (b: Bag, full: boolean): RGB => {
   for (const [x, z] of [[-0.74, -0.33], [0.74, -0.33], [-0.74, 0.33], [0.74, 0.33]]) b.box(0.03, 1.15, 0.03, x, y + 1.5, z, brass, 'lrfk'); b.quad([-0.9, y + 2.05, 0.55], [0.9, y + 2.05, 0.55], [0.9, y + 2.3, 0], [-0.9, y + 2.3, 0], { c: [1, 1, 1], cell: STRIPE[0] }); b.quad([0.9, y + 2.05, -0.55], [-0.9, y + 2.05, -0.55], [-0.9, y + 2.3, 0], [0.9, y + 2.3, 0], { c: [1, 1, 1], cell: STRIPE[0] });
   for (const s of [1, -1]) b.quad([-0.9 * s, y + 1.9, 0.56 * s], [0.9 * s, y + 1.9, 0.56 * s], [0.9 * s, y + 2.05, 0.55 * s], [-0.9 * s, y + 2.05, 0.55 * s], { c: [1, 1, 1], cell: STRIPE[0], sway: 0.05, hang: 'v' });
   if (full) { for (const s of [1, -1]) { const u = b.part(-0.35, y + 0.32, s * 0.38, 0, 0, Math.PI / 2); b.lathe([[0.32, -0.02], [0.32, 0.02], [0.26, 0.02], [0.26, -0.02]], 14, brass); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 4, c = Math.cos(a) * 0.28, d = Math.sin(a) * 0.28; b.tube([[-c, 0, -d], [c, 0, d]], 0.012, 3, brass); } u(); } b.lathe([[0.13, 0.97], [0.15, 1.02], [0.15, 1.28], [0.1, 1.36], [0.06, 1.4], [0.09, 1.44], [0.08, 1.54], [0.02, 1.57]], 9, brass, 0.5, y); b.lathe([[0.02, 1.9], [0.06, 1.94], [0, 2.02]], 6, { c: [1, 0.7, 0.36], glow: 5 }, 0, y); b.box(0.05, 0.47, 0.05, 0.62, y + 0.23, 0, red, 'lrfk'); } return [0.5, y + 1.55, 0];
+};
+/** Japan: a drinks machine with its lit window of cans; front to +z. */
+export const vending = (b: Bag, x: number, z: number, k: number): void => { const y = KERB, on = hr.lamp > 0; b.box(0.95, 1.83, 0.6, x, y + 0.915, z, { c: hex([0xd8dcdc, 0xb01c20, 0x1c4a9a][k % 3]), gloss: 0.5 }, 'lrtf');
+  const F = (x0: number, x1: number, y0: number, y1: number, o: number, l: Look): void => b.quad([x + x0, y + y0, z + o], [x + x1, y + y0, z + o], [x + x1, y + y1, z + o], [x + x0, y + y1, z + o], l);
+  F(-0.4, 0.4, 0.82, 1.7, 0.305, { c: [0.9, 0.95, 1], glow: on ? 0.95 : 0.4 }); for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) F(-0.36 + i * 0.152, -0.27 + i * 0.152, 0.98 + j * 0.38, 1.22 + j * 0.38, 0.31, { c: hex([0xc0281c, 0x1c6a3a, 0xe0a020, 0x20408a, 0x6a3a1c][(i + j * 2 + k) % 5]), glow: on ? 0.5 : 0.2 });
+  F(-0.3, 0.3, 0.2, 0.42, 0.305, { c: hex(0x101214) }); };
+/** Japan: the pair of sorted bins, blue and white. */
+export const bins = (b: Bag): void => { for (const [x, c] of [[-0.24, 0x2a5aa8], [0.24, 0xd4d8d8]] as const) { b.box(0.42, 0.86, 0.4, x, KERB + 0.43, 0, { c: hex(c), gloss: 0.4 }, 'lrtf'); b.box(0.16, 0.08, 0.02, x, KERB + 0.68, 0.2, { c: hex(0x0c0e10) }, 'f'); } };
+/** Italy: a small red pillar box. */
+export const postbox = (b: Bag): void => { const red: Look = { c: hex(0xa8181a), gloss: 0.6 }; b.lathe([[0.17, 0], [0.17, 1.02], [0.22, 1.07], [0.2, 1.2], [0, 1.32]], 7, red, 0, KERB); b.box(0.2, 0.035, 0.03, 0, KERB + 0.86, 0.17, { c: hex(0x0c0a0a) }, 'f'); b.box(0.16, 0.12, 0.02, 0, KERB + 0.66, 0.175, { c: hex(0xd8d0b8) }, 'f'); };
+/** Italy: a terracotta pot with a shrub. */
+export const pot = (b: Bag, x: number, z: number): void => { b.lathe([[0.17, 0], [0.27, 0.42], [0.31, 0.48]], 6, { c: hex(0xb05a34) }, x, KERB, z); for (const [dx, dz] of [[0.34, 0.1], [-0.1, 0.34]]) b.quad([x - dx, KERB + 0.4, z - dz], [x + dx, KERB + 0.4, z + dz], [x + dx, KERB + 1.15, z + dz], [x - dx, KERB + 1.15, z - dz], { c: [1, 1, 1], cell: PLANT, soft: true }); };
+/** Japan: the everyday bicycle with its basket; length along z. */
+export const bicycle = (b: Bag, c: number, full: boolean): void => {
+  const k: Look = { c: hex([0x9aa0a6, 0x1c1e22, 0x6a2a24, 0x2a4a6a][c % 4]), gloss: 0.6 }, tyre: Look = { c: hex(0x0c0c0e) }, y = KERB;
+  if (!full) { for (const z of [-0.52, 0.52]) b.quad([0, y, z + 0.3], [0, y, z - 0.3], [0, y + 0.62, z - 0.3], [0, y + 0.62, z + 0.3], { c: hex(0x1a1b1e) }); b.quad([0, y + 0.55, 0.5], [0, y + 0.55, -0.45], [0, y + 0.66, -0.45], [0, y + 0.66, 0.5], k); return; }
+  for (const z of [-0.54, 0.54]) b.tube(Array.from({ length: 10 }, (_, i): RGB => [0, y + 0.31 + Math.sin((i / 9) * Math.PI * 2) * 0.29, z + Math.cos((i / 9) * Math.PI * 2) * 0.29]), 0.024, 3, tyre);
+  b.tube([[0, y + 0.31, -0.54], [0, y + 0.92, -0.38], [0, y + 1.02, -0.36]], 0.02, 3, k); b.tube([[0, y + 0.78, -0.42], [0, y + 0.34, 0.06], [0, y + 0.31, 0.54], [0, y + 0.74, 0.3], [0, y + 0.34, 0.06]], 0.022, 3, k); b.tube([[-0.22, y + 1.02, -0.3], [0, y + 1.02, -0.38], [0.22, y + 1.02, -0.3]], 0.016, 3, tyre);
+  b.box(0.1, 0.05, 0.24, 0, y + 0.82, 0.29, tyre, 'lrtfk'); b.box(0.32, 0.2, 0.24, 0, y + 0.82, -0.6, { c: hex(0x5a5e62) }, 'lrfk');
 };
 /** On a wall, in the house's frame. */
 export const dish = (b: Bag, x: number, y: number): void => { const k: Look = { c: hex(0xb4b6b4) }, u = b.part(x, y, 0.42, 0.5, 0, 1.15); b.lathe([[0.02, 0], [0.22, 0.03], [0.36, 0.1]], 10, k); b.tube([[0, 0, 0], [0, 0.32, 0.05]], 0.012, 3, k); u(); b.tube([[x, y, 0.4], [x, y - 0.12, 0]], 0.02, 4, k); };
