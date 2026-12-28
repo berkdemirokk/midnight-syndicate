@@ -7,7 +7,7 @@ import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
-import { CHAPTERS, EVENTS, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, TR, q, test, touch } from '../ctx';
 import type { Garage } from '../garage';
 import { compare } from '../garage/compare';
@@ -21,7 +21,7 @@ import type { Race, Spec } from '../race/sim';
 import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
 import { Menu, weather } from '../menu';
-import { postTime, ranked, type Session } from '../net';
+import { postTime, postWeekly, ranked, type Session } from '../net';
 import { arrive, show } from './motion';
 
 const PAINTS: [hex: string, tr: string, en: string][] = [['#8e0f1e', 'Kırmızı', 'Red'], ['#1f3560', 'Lacivert', 'Navy'], ['#c4c6c8', 'Gümüş', 'Silver'], ['#0c0d0f', 'Siyah', 'Black'], ['#0f4a45', 'Petrol', 'Petrol green'], ['#c8780c', 'Amber', 'Amber']];
@@ -61,8 +61,8 @@ export class Screens {
     $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.pause; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs(); addEventListener('se:result', () => this.reveal());
     $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
-    $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : void this.begin(this.raced!.car ? daily(dayKey()) : EVENTS.find(x => x.id === this.raced!.id) ?? this.raced!)); $('#f-next').onclick = () => void this.begin(EVENTS[EVENTS.findIndex(x => x.id === this.raced!.id) + 1]);
-    // Retrying yesterday's daily after midnight races today's
+    $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : void this.begin(isWeekly(this.raced!) ? weekly(weekKey()) : this.raced!.car ? daily(dayKey()) : EVENTS.find(x => x.id === this.raced!.id) ?? this.raced!)); $('#f-next').onclick = () => void this.begin(EVENTS[EVENTS.findIndex(x => x.id === this.raced!.id) + 1]);
+    // Retrying yesterday's daily after midnight races today's; last week's trial after Monday 00:00 UTC races this week's
     $('#g-gear').onclick = () => this.settingsDialog(); $('#set-close').onclick = () => $<HTMLDialogElement>('#d-settings').close();
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
     $('#unlock').onclick = () => this.closeUnlock();
@@ -242,7 +242,7 @@ export class Screens {
     const season = Math.floor(this.chapter / 4);
     $('#r-season').replaceChildren(...SEASONS.map((n, i) => { const b = el('button', `${say(n)} <small>★ ${starCount(s, i)}/${3 * EVENTS.filter(e => seasonOf(e) === i).length}</small>`); b.ariaPressed = String(i === season); b.onclick = () => { this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; return b; }));
     $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, b = el('button', say(c)); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
-    $('#r-list').replaceChildren(this.today(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
+    $('#r-list').replaceChildren(this.today(), this.week(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
@@ -270,6 +270,14 @@ export class Screens {
     const info = `${this.rule(e)}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${done ? T.taken : T.clear}${streak ? ` · ${T.streak(streak)}` : ''}`;
     const li = this.row(e, '★', info, done ? '✓' : lira(dailyPrize(nextStreak(this.save, day))), false, false); li.firstElementChild!.classList.add('today'); return li;
   }
+  /** This week's trial: the road, the lent car, how long it has left and what the next tier pays. */
+  private week(): HTMLLIElement {
+    const wk = weekKey(), e = weekly(wk), s = this.save; seeWeek(s, wk);
+    const w = s.weekly?.week === wk ? s.weekly : undefined, tier = w?.tier ?? 0, left = Math.max(0, weekEnds().getTime() - Date.now()), d = Math.floor(left / 864e5), h = Math.floor((left % 864e5) / 36e5), row = weeksInRow(s, wk);
+    const next = tier < 3 ? Math.round(((WEEKLY_PRIZE[tier + 1] - WEEKLY_PRIZE[tier]) * weeklyBonus(weekStreak(s, wk))) / 10) * 10 : 0;
+    const info = `${T.weekRule}<br>${say(PLACES[e.place].name)}, ${weather(e)} · ${T.lent(FLEET[e.car!].name)} · ${T.weekLeft(d, h)}${w?.best ? ` · ${T.weekBest(clock(w.best))}` : ''}${row ? ` · ${T.weekRow(row)}` : ''}<br>${this.goals(e)}`;
+    const li = this.row(e, '◆', info, tier >= 3 ? '✓' : lira(next), false, false); li.firstElementChild!.classList.add('today', 'week'); return li;
+  }
   /** The first race shows the controls on its loading screen, where the buttons will be, instead of stopping for them. */
   async begin(e: RaceEvent, net?: Session): Promise<void> {
     const first = !settings.seen; if (first) { settings.seen = true; keep(); } $('#loading').classList.toggle('how', first);
@@ -293,6 +301,7 @@ export class Screens {
     $('#f-table').replaceChildren(); put('#f-retry', T.retry); this.cues = []; this.prize = 0;
     if (e.mode === 'free') return this.roamed(e, race);
     if (e.id === 'quick' || e.id === 'online') return this.friendly(e, race);
+    if (isWeekly(e)) return this.weekResult(e, race, wallHits);
     if (ranked(e, true)) postTime(e.place, time);
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e;
     const k = race.skills, lapAtLine = !!time && !k.rubbed, got = award(s, { place, mode: e.mode, wallHits, cleanLap: k.cleanLap || lapAtLine, near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score, peak: race.police?.peak ?? 1 });
@@ -321,6 +330,18 @@ export class Screens {
   /** A run alone has no places: its headline is the points or the time. */
   private soloTitle(e: RaceEvent, race: Race): string {
     return race.result > 3 ? T.missed : e.mode === 'drift' ? T.scored(num(race.drift.score)) : T.timed(clock(race.player.done));
+  }
+  /** The weekly trial: a new tier pays the difference, the best time this week goes to the weekly board and becomes the ghost. */
+  private weekResult(e: RaceEvent, race: Race, wallHits: number): void {
+    const s = this.save, week = e.id.slice(5), was = s.weekly?.week, time = race.player.done, tier = race.result <= 3 ? 4 - race.result : 0, out = settleWeekly(s, week, tier, time); this.raced = e;
+    const k = race.skills, got = out.stale ? [] : award(s, { place: race.result, mode: e.mode, wallHits, cleanLap: k.cleanLap || (!!time && !k.rubbed), near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score: 0, peak: 1 });
+    this.commit(); mark('week', { e: e.id, tier, stale: out.stale });
+    if (out.best && !out.stale) { if (was && was !== week) store.removeItem(`se.ghost.week-${was}`); writeGhost(store, e.id, race.record); postWeekly(time); }
+    if (out.money) this.cues.push(['star', 0.62]); if (out.best) this.cues.push(['best', 0.9]); if (got.length) this.cues.push(['achievement', 1.3]);
+    this.prize = out.money;
+    const news = [...got.map(a => T.feat(say(a.name))), ...(out.best ? [`${T.record}: ${clock(time)}`] : time ? [`${T.time}: ${clock(time)}`] : []), ...(out.tier && !out.stale ? [T.weekTier(T.tiers[out.tier])] : []), ...(out.stale ? [T.weekStale] : out.tier >= 3 ? [T.weekDone] : [T.weekNext(this.goals(e))])].map(t => `<li>${t}</li>`);
+    $('#f-retry').hidden = false; put('#f-title', this.soloTitle(e, race)); $('#s-result').classList.toggle('won', tier === 3); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
+    $('#f-stars').innerHTML = `<span>${out.streak ? T.weekRow(out.streak) : ''}</span>`; $('#f-news').innerHTML = news.join(''); $('#f-next').hidden = true;
   }
   /** Free driving: what the drive earned, paid on the spot. */
   private roamed(e: RaceEvent, race: Race): void {

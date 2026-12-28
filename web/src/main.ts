@@ -6,7 +6,7 @@ import '@fontsource/saira-condensed/500.css';
 import '@fontsource/saira-condensed/700.css';
 import '@fontsource/saira-condensed/800.css';
 import { Sound } from './audio';
-import { EVENTS, daily, dayKey, eventSpecs, rivalNames, spec, targetsOf, wallCounter, type RaceEvent } from './career';
+import { EVENTS, daily, dayKey, weekKey, weekly, eventSpecs, rivalNames, spec, targetsOf, wallCounter, type RaceEvent } from './career';
 import { FLEET, READY } from './car/fleet';
 import { $, Q, TR, bloom, fit, fx, look, q, r, test, view as screen } from './ctx';
 import { Garage } from './garage';
@@ -119,6 +119,6 @@ const pick = q.get('car') as keyof typeof FLEET | null; if (pick && FLEET[pick])
 // ?auto drives by itself and goes straight to a race, unless &menu keeps it in the garage (tools/flow.mjs)
 await showGarage(); if (pick && FLEET[pick]) void garage.select(pick); // Review runs: ?event=c1e3 or ?event=daily goes into that event
 const ev = test ? q.get('event') : null;
-if (q.has('race') || (test && !q.has('menu'))) await startRace(ev === 'daily' ? daily(dayKey()) : EVENTS.find(e => e.id === ev)); requestAnimationFrame(frame);
+if (q.has('race') || (test && !q.has('menu'))) await startRace(ev === 'daily' ? daily(dayKey()) : ev === 'weekly' ? weekly(weekKey()) : EVENTS.find(e => e.id === ev)); requestAnimationFrame(frame);
 // The first picture is drawn: the opening screen makes way
 requestAnimationFrame(() => requestAnimationFrame(() => { const b = $('#boot'); b.classList.add('gone'); setTimeout(() => b.remove(), 700); }));

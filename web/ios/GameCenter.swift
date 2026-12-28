@@ -23,7 +23,9 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
     // These must be created in App Store Connect (format: elapsed time to 1/100 s, lower is better).
     private let boards = ["coast": "se.best.coast", "beyoglu": "se.best.beyoglu", "nisantasi": "se.best.nisantasi",
                           "galata": "se.best.galata", "bagdat": "se.best.bagdat", "yildirim": "se.best.yildirim",
-                          "balat": "se.best.balat"]
+                          "balat": "se.best.balat",
+                          // the weekly trial: a recurring leaderboard that starts on a Monday 00:00 UTC and resets every 7 days
+                          "weekly": "se.weekly"]
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any], let cmd = body["cmd"] as? String else { return }
