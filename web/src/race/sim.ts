@@ -474,6 +474,7 @@ export class Race {
     this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat']; this.models = o.models ?? [];
     this.track = new Track(place);
     if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
+    if (this.mode === 'chase') this.track.bypass.length = 1; // one way out is a trick, four are an escape
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {
       const [s, d] = slots[i], c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);

@@ -1,4 +1,5 @@
 /** The chase: police cars that close in and box you, and the meter that says how near you are to being caught. No DOM. */
+import { island, through, type Bypass } from './bypass';
 import type { Vehicle } from './traffic';
 import { CarSim, type Spec, type Track } from './sim';
 
@@ -19,6 +20,9 @@ const PAIR = 0.75, TRIO = 0.82;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
+/** Behind the island of w, not on the road beside it. */
+const inside = (w: Bypass, c: CarSim): boolean => island(w, c.s) > 0 && c.d * w.side > (7.5 + w.near) / 2;
+
 export class Police {
   readonly cars: CarSim[] = [];
   /** 0 clear, 1 caught; and the fullest it has been */
@@ -35,7 +39,8 @@ export class Police {
     const L = t.length; let near = 0, nearest = 1e9;
     if (this.block.length && (((me.s - this.blockAt + L * 1.5) % L) - L / 2) > 60) { this.block.length = 0; me.detour = undefined; }
     if (!this.block.length && clock >= (this.due[0] ?? 1e9)) {
-      this.due.shift(); this.blockAt = (me.s + AHEAD) % L; this.gap = this.blocks++ % 2 ? -1 : 1; me.detour = { s: this.blockAt, d: this.gap * 4.9 };
+      this.due.shift(); this.blockAt = (me.s + AHEAD) % L; const by = t.way(this.blockAt); if (by) this.blockAt = by.b + 40; // never beside a side lane, which would lead round it
+      this.gap = this.blocks++ % 2 ? -1 : 1; me.detour = { s: this.blockAt, d: this.gap * 4.9 };
       for (const d of [-5.2, -0.6]) { const c = new CarSim({ ...this.cars[0].spec, mass: 14000 }); c.place(t, this.blockAt, this.gap * d); c.h += Math.PI / 2; this.block.push(c); }
     }
     this.cars.forEach((c, i) => {
@@ -49,7 +54,9 @@ export class Police {
       if (!across && close && gap > -7) d = me.d > 0 ? me.d - CLEAR : me.d + CLEAR;
       for (const o of traffic) { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; if (g > -4 && g < 12 + (v - o.dir * o.v) * 1.2 && Math.abs(o.d - d) < 2.6) d = o.d - Math.sign(o.d) * 2.9; }
       for (const o of this.block) { const g = ((o.s - c.s + L * 1.5) % L) - L / 2; if (g > -4 && g < 60) d = this.gap * 5; }
-      const p = t.at(c.s + look, clamp(d, -5.6, 5.6)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
+      // Into the side lane after you while the island is still ahead; beside it, the side a car is on decides
+      const w = t.way(c.s + look) ?? t.way(c.s), lane = w && (island(w, c.s) > 0 ? inside(w, c) : gap > 0 && t.way(me.s) === w && inside(w, me));
+      const p = t.at(c.s + look, lane ? through(w, c.s + look, clamp(d, -5.6, 5.6)) : clamp(d, -5.6, 5.6)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
       const want = Math.min(t.v[Math.floor((c.s + v * 0.3) / t.step) % t.n] * (c.spec.wet ? 1.05 : HOT.pace), Math.max(me.speed < 8 ? 0 : 14, me.speed + clamp((gap + along) * 0.7, -12, 13)), me.speed < 8 ? Math.max(0, (gap - 4) * 1.5) : 99);
       c.step(dt, t, { steer: clamp(-wrap(Math.atan2(-(p.x - c.x), -(p.z - c.z)) - going) * 3.2, -0.93, 0.93), throttle: v < want ? 1 : 0, brake: v > want + 3 ? Math.min(1, (v - want) / 8) : 0, nitro: false });
       if (c.spin > 0) return;

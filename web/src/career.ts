@@ -163,7 +163,7 @@ export const onRoad = (s: Spec, e: RaceEvent): Spec => {
 /** The measuring itself, for tools/targets.ts and its test: the game reads the table that was baked from it. */
 export const measureTargets = (e: RaceEvent): number[] => {
   const s = onRoad(e.car ? FLEET[e.car].spec : rivalSpec('kagero', e), e);
-  if (e.mode === 'time') return e.skills.map(k => soloRun('time', e.place, e.laps, s, k));
+  if (e.mode === 'time') return e.skills.map((k, i) => soloRun('time', e.place, e.laps, s, k, !i)); // gold is driven through the side lanes, the others without
   // Drift: silver is the middle run of ordinary drivers and cars and gold twice that. Bronze is the gate, so it sits under a slow drifter (0.75) in the worst car, stock or fully tuned
   const cars = e.car ? [s] : [s, ...READY().map(c => onRoad(c.spec, e))];
   const tries = e.car ? Array.from({ length: 13 }, (_, i) => 0.86 + i / 150) : [0.86, 0.88, 0.9, 0.92, 0.94]; // one car alone: a slide more or less swings a run, so more of them

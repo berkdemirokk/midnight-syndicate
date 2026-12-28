@@ -62,9 +62,10 @@ const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { m.geometry = g;
 
 /** z of the middle of the rear window: the glass behind the roof that looks up and back. */
 const rearGlass = (g: Model): number => {
-  const G = g.body.get('glass'); if (!G) return 1; const P = G.getAttribute('position'), N = G.getAttribute('normal'); let z = 0, n = 0;
+  const G = g.body.get('glass'); if (!G) return 1; const P = G.getAttribute('position'), N = G.getAttribute('normal'); let z = 0, n = 0, last = 0;
+  for (let i = 0; i < P.count; i++) last = Math.max(last, P.getZ(i));
   for (let i = 0; i < P.count; i++) if (P.getZ(i) > 0.3 && N.getZ(i) > 0.25 && N.getY(i) > 0.3) { z += P.getZ(i); n++; }
-  return n ? z / n : 1;
+  return n ? z / n : last || 1; // no window that looks back: the end of the glass there is
 };
 /** Height of the paint on the centre line at z: where the bonnet or the boot lid lies. */
 const lidHeight = (g: Model, z: number): number => {
