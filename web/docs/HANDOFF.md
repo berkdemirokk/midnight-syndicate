@@ -18,7 +18,8 @@
 
 - Sound: Beyoglu and Nisantasi have their own street acoustics (`src/audio/city.ts`; a test checks no two roads share one). Tour renders peak about -2 dBFS on all four city roads with no clipping; the full mix peaks at -1.8 dBFS.
 - Gameplay: a rival making room or going round now keeps the same half metre off the kerb (worst single rival 2.7 → 1.3 wall touches a lap; Beyoglu c4e2 2.7 → 1.0, Balat c15e1 2.0 → 1.0); the drifter holds a wet slide 0.38 s instead of 0.55 s. Race targets unchanged; career curve 67% wins, podium 97-100%, nobody stuck.
-- Roads: on the CPU renderer only, two asphalt glitches were seen and not explained: Beyoglu at about 26.6 s can draw the road in the land colour, and a one-off white patch on the Balat setts that the standard budget tool does not reproduce. Balat setts read very pale by day. Nothing was changed; look on a phone first.
+- Roads: on the CPU renderer only, two asphalt glitches were seen and not explained: Beyoglu at about 26.6 s can draw the road in the land colour, and a one-off white patch on the Balat setts that the standard budget tool does not reproduce. Balat setts read very pale by day. Nothing was changed: on 2026-12-28 the standard budget tool at Beyoglu night 26 s and Balat day 26 s drew both roads correctly, so both came from the temporary probe, not the game. Look on a phone first.
+- Rival name tags step aside while a banner, tip, warning, draft note or the boss's line is on screen (`src/race/hud.ts` `tags()`).
 - **Final check on 65bd8984 (CPU renderer, not an iPhone):** tsc clean; 104/104 tests; build OK; first60 PASS at 852x393 TR and 390x844 EN; qa_results all ok (852x393 TR); qa_flow pay PASS; budget PASS for Yildirim day, Balat night and Beyoglu night at 6 s and 26 s. Build candidate: 65bd8984.
 
 **Owner's App Store Connect steps for 1.3.0** (prefix `com.berkdemirok.midnightsyndicate.`; a product not created there simply does not show in the game):
@@ -29,7 +30,7 @@
 
 **Choices left to the owner (not built):** rewarded ads (needs an ad SDK and account, the tracking prompt, and changes the privacy label; the economy plan allows at most 3 a day), the monthly Night Card season pass (a bigger system), changing which packs sell cars (the 1.1.0 packs do; the plan says cars are not sold).
 
-**Known leftovers:** Yildirim corners are 55 m (tighter needs a sim change); Vantaro mirror reads like a periscope side-on; rival name tags can overlap the prompt; a rim design's first spoke build is one ~15 ms step; real heat, stutter and touch feel only show on the owner's phone.
+**Known leftovers:** Yildirim corners are 55 m (tighter needs a sim change); a rim design's first spoke build is one ~15 ms step; real heat, stutter and touch feel only show on the owner's phone.
 
 **Build:** `.github/workflows/build-ios.yml`, run it manually with game=web and upload=true (the default is godot). It uploads to TestFlight only, never to review. The cloud session's token gets 403 on dispatch, so the owner starts it (or signs in to GitHub in the cloud browser when asked).
 

@@ -127,16 +127,24 @@ const chase = (race: Race, c: CarSim): void => {
 const spot = new Vector3();
 /** Where #race sits on the page: asked once, not every frame. */
 let frame: DOMRect | undefined; addEventListener('resize', () => { frame = undefined; });
+const PROMPTS = ['#call', '#hint', '#say', '#warn', '#draft', '#behind'];
 /** A rival's name over their car when close. */
 const tags = (race: Race, c: CarSim): void => {
   let lastX = -1e4, lastY = -1e4;
   const box = el('#tags'), w = innerWidth, h = innerHeight, at = (frame?.width ? frame : (frame = el('#race').getBoundingClientRect()));
+  let over: DOMRect[] | undefined; // the prompts on screen this frame, read only when a name is about to be drawn
   for (let i = 0; i < 3; i++) {
     const e = box.children[i] as HTMLElement, o = i < race.rivals.length ? race.rivals[i].car : undefined;
     let show = !!o && !o.out && race.phase === 'race' && Math.hypot(o.x - c.x, o.z - c.z) < 32;
     if (show) { spot.set(o!.x, 1.75, o!.z).project(cam); show = spot.z < 1 && Math.abs(spot.x) < 0.9 && Math.abs(spot.y) < 0.8; }
     // two names on one spot read as neither
     if (show) { const x = (spot.x / 2) * w, y = (spot.y / 2) * h; show = Math.abs(x - lastX) > 70 || Math.abs(y - lastY) > 18; if (show) { lastX = x; lastY = y; } }
+    // a name never covers a prompt (a banner, a tip, a warning or the boss's line): it steps aside until the prompt is gone
+    if (show) {
+      over ??= PROMPTS.map(q => el(q)).filter(p => p.classList.contains('show')).map(p => p.getBoundingClientRect());
+      const x = (spot.x / 2 + 0.5) * w, y = (0.5 - spot.y / 2) * h, half = 8 + (race.names[i]?.length ?? 6) * 4.5;
+      show = !over.some(r => x + half > r.left && x - half < r.right && y > r.top && y - 22 < r.bottom);
+    }
     const d = show ? 'block' : 'none'; if (e.style.display !== d) e.style.display = d; if (!show) continue;
     const name = race.names[i] ?? ''; if (e.textContent !== name) e.textContent = name;
     e.style.transform = `translate(${Math.round((spot.x / 2 + 0.5) * w - at.left)}px,${Math.round((0.5 - spot.y / 2) * h - at.top)}px) translate(-50%,-100%)`;
