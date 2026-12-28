@@ -2,7 +2,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { between, into, island, LANE_W, outer, wallAt } from '../src/race/bypass';
 import { PLACES, type PlaceId } from '../src/race/place';
 import { rampSpots } from '../src/race/ramps';
-import { CarSim, KAGERO, Rival, Track } from '../src/race/sim';
+import { CarSim, KAGERO, Race, Rival, Track } from '../src/race/sim';
 const ids = Object.keys(PLACES) as PlaceId[], DT = 1 / 60;
 
 test('every road has a side lane clear of the start, the finish, the water, the lots and the ramps', () => {
@@ -38,5 +38,21 @@ test('no way of driving into the lane, its nose or its walls leaves a car outsid
     for (let i = 0; i < 60 * 4; i++) { c.step(DT, t, { steer: steer * w.side, throttle: 1, brake: 0, nitro: false }); c.walls(t); const b = t.way(c.s); if (b) between(b, c.s, c.d * b.side, e); const q = b ? c.d * b.side : Math.abs(c.d); assert.ok(Number.isFinite(c.x) && (b ? q < e[1] + 0.4 && q > e[0] - 0.4 : q < 7.9), `${id} from ${from}/${d}: ${c.d.toFixed(1)} at ${c.s.toFixed(0)}`); }
     // whoever hits the nose can drive on
     const r = new Rival(c, 0.9, 0), s0 = c.progress(t); for (let i = 0; i < 60 * 6; i++) c.step(DT, t, r.drive(t, [c], c, i * DT)); assert.ok(c.progress(t) - s0 > 40, `${id} from ${from}/${d}: stuck`);
+  }
+});
+test('the tip of the island moves a car aside bit by bit, never in one jump', () => {
+  for (const id of ids) for (const d of [11, 11.4, 11.8, 12.2]) {
+    const t = new Track(id), w = t.bypass[0], c = new CarSim(KAGERO); c.place(t, w.a + 40, d * w.side); c.vx = -Math.sin(c.h) * 50; c.vz = -Math.cos(c.h) * 50; let was = c.d, most = 0;
+    for (let i = 0; i < 60; i++) { c.step(1 / 120, t, { steer: 0, throttle: 1, brake: 0, nitro: false }); most = Math.max(most, Math.abs(c.d - was)); was = c.d; }
+    assert.ok(most < 0.6, `${id} from ${d}: ${most.toFixed(2)} m in a step`);
+  }
+});
+test('a rival shoved into the lane drives it, and a race that ends in the lane is seen out in it', () => {
+  for (const id of ids) {
+    const t = new Track(id), w = t.bypass[0], mid = (w.side * (w.near + w.far)) / 2, set = (c: CarSim): void => { c.place(t, w.a + 95, mid); c.lap = 0; c.vx = -Math.sin(c.h) * 30; c.vz = -Math.cos(c.h) * 30; };
+    const c = new CarSim(KAGERO), r = new Rival(c, 0.93, 0, 5); r.keen = 0; set(c); let rub = 0, T = 0; while (c.s < w.b && T < 15) { c.step(DT, t, r.drive(t, [c], c, T)); T += DT; if (c.scrape > 0.3) rub += DT; }
+    assert.ok(c.s >= w.b && rub < 1, `${id}: rubbed ${rub.toFixed(1)} s`);
+    const race = new Race([KAGERO], 1, [], 2, id, { mode: 'free' }), me = race.player; race.phase = 'race'; race.clock = 20; set(me); race.stop(); let grind = 0; for (let i = 0; i < 60 * 5 && me.s < w.b - 60; i++) { race.step(DT, { steer: 0, throttle: 0, brake: 0, nitro: false }); if (me.scrape > 0.3) grind += DT; }
+    assert.ok(grind < 0.6, `${id}: ground along the wall for ${grind.toFixed(1)} s after the end`);
   }
 });

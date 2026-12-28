@@ -115,16 +115,16 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
 type Across = readonly (readonly [number, number, number])[];
 /** Strip along the lap. pts: [lateral offset, height, u], or how they lie at each distance; trk carries lateral, distance and how sharp the bend is. */
 export const strip = (lay: Layout, shape: Across | ((s: number) => Across), from: number, to: number, vPer: number, stepLen = 4): THREE.BufferGeometry => {
-  let pts = typeof shape === 'function' ? shape(from) : shape;
+  let pts = typeof shape === 'function' ? shape(from) : shape, left = false;
   const n = Math.max(1, Math.round((to - from) / stepLen)), P: number[] = [], U: number[] = [], K: number[] = [], N: number[] = [], I: number[] = [], w = (pts.length - 1) * 2;
   for (let i = 0; i <= n; i++) {
-    const s = from + ((to - from) * i) / n; if (typeof shape === 'function') pts = shape(s); const b = Math.min(1, Math.max(0, (lay.bend(s, 8) - BEND) * 900));
+    const s = from + ((to - from) * i) / n; if (typeof shape === 'function') pts = shape(s); left ||= pts[0][0] > pts[pts.length - 1][0] + 0.01; /* a shape may close to nothing at its ends */ const b = Math.min(1, Math.max(0, (lay.bend(s, 8) - BEND) * 900));
     for (let q = 0; q < pts.length - 1; q++) { const [A, B] = [pts[q], pts[q + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, o = lay.t.at(s, 0), rx = Math.cos(o.h), rz = -Math.sin(o.h), nl = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L, sg = ny < 0 ? -1 : 1;
       for (const e of [A, B]) { const p = lay.t.at(s, e[0]); P.push(p.x, e[1], p.z); U.push(e[2], s / vPer); K.push(e[0], s, b); N.push(rx * nl * sg, ny * sg, rz * nl * sg); } }
     if (i) for (let q = 0; q < w; q += 2) { const k = i * w + q; I.push(k - w, k + 1, k, k - w, k - w + 1, k + 1); }
   }
   // Points run left to right or right to left; faces must look up
-  const g = new THREE.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['uv', U, 2], ['trk', K, 3], ['normal', N, 3]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(a, z)); if (pts[0][0] > pts[pts.length - 1][0]) for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.setIndex(I); g.computeBoundingSphere(); return g;
+  const g = new THREE.BufferGeometry(); for (const [k, a, z] of [['position', P, 3], ['uv', U, 2], ['trk', K, 3], ['normal', N, 3]] as const) g.setAttribute(k, new THREE.Float32BufferAttribute(a, z)); if (left) for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.setIndex(I); g.computeBoundingSphere(); return g;
 };
 const load = (u: string, srgb: boolean): THREE.Texture => { const t = new THREE.TextureLoader().load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 

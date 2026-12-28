@@ -269,8 +269,8 @@ export class CarSim {
     const way = t.bypass.length ? t.way(n.s) : undefined;
     let over = -0.08, sg = 0, lean = 0; // within a few centimetres still counts: the nose keeps turning away
     if (way) { // the road, the island and the lane behind it: the car is held between the two edges it is between
-      const sd = way.side, [lo, hi, lane] = between(way, n.s, n.d * sd, EDGE), split = island(way, n.s) > 0;
-      for (const p of SPINE) { const e = (n.d + p * across) * sd, m = p ? 0.9 : 1.05, a = e - hi + m, b = lo + m - e; if (a > over) { over = a; sg = sd; } if (b > over) { over = b; sg = -sd; } }
+      const sd = way.side, [lo, hi, lane] = between(way, n.s, n.d * sd, EDGE), isle = island(way, n.s), split = isle > 0, nose = Math.min(1, isle / 1.05); // at its tip the island pushes a car aside bit by bit
+      for (const p of SPINE) { const e = (n.d + p * across) * sd, m = p ? 0.9 : 1.05, a = e - hi + (split && !lane ? m * nose : m), b = lo + (lane ? m * nose : m) - e; if (a > over) { over = a; sg = sd; } if (b > over) { over = b; sg = -sd; } }
       if (sg === sd) lean = split && !lane ? island(way, n.s) - island(way, n.s + 1) : outer(way, n.s + 1) - outer(way, n.s); else if (sg && lane) lean = island(way, n.s + 1) - island(way, n.s);
       lean *= sd; // how far that edge moves to the right for each metre of road
     } else for (const p of SPINE) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
@@ -339,14 +339,18 @@ export class Rival {
   /** Some way before the kerb opens a driver makes up its mind: the bold one goes for the short way more often. */
   private choose(t: Track): void {
     const c = this.car; if (this.via && ((c.s - this.via.b + t.length * 1.5) % t.length) - t.length / 2 > 0) this.via = undefined;
-    if (this.via) { const u = c.s - this.via.a; if (u > 34 && u < 60 && c.d * this.via.side < 7.5 + (u - 34) * 0.15) this.via = undefined; } // held out by others: too late, stay on the road
+    const w = t.way(c.s); if (w && island(w, c.s) > 0) { this.via = c.d * w.side > (ROAD / 2 + w.near) / 2 ? w : undefined; if (this.via) this.plan(t); } // beside the island the side the car is on decides, chosen or shoved
+    else if (this.via) { const u = c.s - this.via.a; if (u > 44 && u < 60 && c.d * this.via.side < 7.5) this.via = undefined; } // held out by others: too late, stay on the road
     for (const b of t.bypass) {
       const g = b.a - c.s; if (g < 0 || g > 60) { if (this.seen === b && g < -60) this.seen = undefined; continue; } if (this.seen === b) continue;
       this.seen = b; if (!(this.keen < 0 ? !!this.seed && this.random() < (this.style === 'aggressive' ? 0.55 : 0.3) : this.keen)) continue;
-      if (!this.lineB) { const n = (this.lineB = this.line!.slice()); for (let i = 0; i < t.n; i++) { const w = t.way(i * t.step); if (w) n[i] = through(w, i * t.step, n[i]); }
-        this.paceB = speeds(t, n, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill); }
-      this.via = b;
+      this.plan(t); this.via = b;
     }
+  }
+  /** The line and the speeds with every bypass taken, worked out once. */
+  private plan(t: Track): void {
+    if (this.lineB) return; const c = this.car, n = (this.lineB = this.line!.slice()); for (let i = 0; i < t.n; i++) { const w = t.way(i * t.step); if (w) n[i] = through(w, i * t.step, n[i]); }
+    this.paceB = speeds(t, n, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
   }
   drive(t: Track, all: CarSim[], player: CarSim, time: number, traffic: Vehicle[] = []): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
@@ -513,10 +517,12 @@ export class Race {
   private retire(c: CarSim, dt: number): void {
     if (c.gone) return; const t = this.track, g = gap(t, this.player, c);
     if (g < -14 || Math.abs(g) > 110) { Object.assign(c, { gone: true, x: 1e5, z: 1e5, vx: 0, vz: 0, slip: 0, drift: 0, scrape: 0, braking: false, boosting: false }); return; }
-    const p = t.at(c.s + 14, (Math.sign(c.d) || 1) * 5.6), w = Math.atan2(-(p.x - c.x), -(p.z - c.z));
+    const p = t.at(c.s + 14, this.inLane(c) ?? (Math.sign(c.d) || 1) * 5.6), w = Math.atan2(-(p.x - c.x), -(p.z - c.z));
     c.step(dt, t, { steer: clamp(-wrap(w - c.h) * 3, -0.9, 0.9), throttle: c.speed < 9 ? 0.3 : 0, brake: c.speed > 12 ? 0.6 : 0, nitro: false });
   }
-  private cruise(): number { const c = this.player, p = this.track.at(c.s + 16, c.d * 0.8), w = Math.atan2(-(p.x - c.x), -(p.z - c.z)); return clamp(-wrap(w - c.h) * 3, -0.9, 0.9); }
+  /** The middle of the side lane for a car inside it, undefined on the road. */
+  private inLane(c: CarSim): number | undefined { const w = this.track.way(c.s); return w && island(w, c.s) > 0 && c.d * w.side > (ROAD / 2 + w.near) / 2 ? (w.side * (w.near + w.far)) / 2 : undefined; }
+  private cruise(): number { const c = this.player, p = this.track.at(c.s + 16, this.inLane(c) ?? c.d * 0.8), w = Math.atan2(-(p.x - c.x), -(p.z - c.z)); return clamp(-wrap(w - c.h) * 3, -0.9, 0.9); }
   /** Tucked in behind a moving car there is less air to push. */
   private slipstream(dt: number): void {
     for (const c of this.live) {

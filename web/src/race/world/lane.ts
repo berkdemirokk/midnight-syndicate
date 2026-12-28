@@ -39,7 +39,7 @@ const one = (lay: Layout, w: Bypass, pick: (s: number) => Pair, glow: Glow[]): v
   // The gate: two posts and a beam across the lane, seen from the straight before the bend
   const g = w.a + 80, inn = w.near - 0.35, out = outer(w, g) + 0.5, half = (out - inn) / 2, m = (out + inn) / 2;
   both(g, (b, full) => { b.at(g, sd * out); const back = b.part(-sd * half, 0, 0); /* it stands on the pavement and reaches over the lane */ for (const e of [-1, 1]) b.box(0.26, 5.9, 0.26, e * half, KERB + 2.95, 0, STEEL, 'lrfk'); b.box(half * 2 + 0.3, 1.5, 0.22, 0, 5.35, 0, BOARD, 'lrbtfk'); for (const x of full ? [-2.2, 0, 2.2] : [-2.2, 0, 2.2]) heads(b, x, 4.98, 1.25, 1, 0.125); for (const y of [4.62, 6.08]) b.box(half * 2 + 0.3, 0.05, 0.03, 0, y, 0.13, AMBER, 'f'); back(); });
-  { const p = t.at(g, sd * m); glow.push({ p: new THREE.Vector3(p.x, 5.35, p.z), c: [0.9, 0.42, 0.06], size: 5 }); }
+  { const p = t.at(g, sd * m); glow.push({ p: new THREE.Vector3(p.x, 5.35, p.z), c: [0.45, 0.19, 0.02], size: 3.2 }); }
   // Bulbs from the parapet across to the houses
   for (let s = from + 14; s < to - 8; s += 13) { const x0 = c + island(w, s) - 0.28, x1 = outer(w, s) + 1.7, sag = 0.55, h = (f: number): number => 5 - sag * 4 * f * (1 - f), k = 8;
     both(s, (b, full) => { b.at(s, sd * x0); b.box(0.09, 4.9, 0.09, 0, KERB + 2.45, 0, STEEL, 'lrfk'); b.at(s, 0); const q = full ? k : 3; for (let i = 0; i < q; i++) { const f = i / q, e = (i + 1) / q, [a, z] = sd > 0 ? [f, e] : [e, f], X = (v: number): number => sd * (x0 + (x1 - x0) * v); b.quad([X(a), h(a) - 0.015, 0], [X(z), h(z) - 0.015, 0], [X(z), h(z) + 0.015, 0], [X(a), h(a) + 0.015, 0], WIRE); } });

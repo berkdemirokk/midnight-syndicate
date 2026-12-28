@@ -77,36 +77,53 @@ export const joined = (o: { side: THREE.Side; map?: THREE.Texture | null; key: s
     s.uniforms.uTail = tail; s.uniforms.uRim = rim; const stand = (o.tail ? '#define TAIL\n' : '') + (o.rim ? '#define RIM\n' : '') + (o.cull ? '#define CULL\n' : ''); // a discard costs a phone GPU its hidden-surface removal: only where front-face-only parts share a two-faced draw
     s.vertexShader = stand + s.vertexShader;
     s.fragmentShader = stand + s.fragmentShader;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv, vObj; varying vec2 vTuv;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vBack = position.z; vObj = position; vTuv = uv;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pbr; attribute vec3 glow; varying float vAxle; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv, vObj; varying vec2 vTuv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPbr = pbr; vGlow = glow; vAxle = abs(normal.x); vBack = position.z; vObj = position; vTuv = uv;')
       .replace('#include <project_vertex>', '#include <project_vertex>\n#ifdef TAIL\nvTn = normalMatrix * normal; vTv = -mvPosition.xyz;\n#endif');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uTail, uRim; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv, vObj; varying vec2 vTuv;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uTail, uRim; varying float vAxle; varying vec4 vPbr; varying vec3 vGlow; varying float vBack; varying vec3 vTn, vTv, vObj; varying vec2 vTuv;
   // Emitters 2.6 cm apart along a lamp, whichever way it runs; gone before they would shimmer
-  float ledRow(float p){ float c = fract(p), w = fwidth(p); return mix(1., smoothstep(.06, .2, c) * (1. - smoothstep(.8, .94, c)), 1. - smoothstep(.2, .45, w)); }`)
+  float ledRow(float p){ float c = fract(p), w = fwidth(p); return mix(1., smoothstep(.06, .2, c) * (1. - smoothstep(.8, .94, c)), 1. - smoothstep(.2, .45, w)); }
+  // Inside a lamp: a grid of little reflector cups 2 cm across, each with its own bulb eye; flat again before it would shimmer
+  float lampCells(vec3 o){ vec2 c = vec2(o.x + o.z * .5, o.y) * 46., f = fract(c) - .5; float near = 1. - smoothstep(.35, .8, max(fwidth(c.x), fwidth(c.y)));
+    return mix(1., .3 + .6 * smoothstep(.5, .3, max(abs(f.x), abs(f.y))) + 1.1 * exp(-dot(f, f) * 18.), near); }`)
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n#ifdef CULL\nif ((abs(vPbr.w - 2.5) < 1. || abs(vPbr.w - 6.) < .5) && !gl_FrontFacing) discard;\n#endif')
       .replace('#include <color_fragment>', `#include <color_fragment>
   #ifdef RIM
-  if (abs(vPbr.w - 4.) < .5) diffuseColor.rgb = uRim;
+  // The rim's face is cut bright, its spoke flanks and barrel sit in shade: the design reads from a car away, in the player's own colour
+  if (abs(vPbr.w - 4.) < .5) diffuseColor.rgb = uRim * mix(.38, 1.18, smoothstep(.6, .92, vAxle));
   if (abs(vPbr.w - 2.) < .5) {
     float side = smoothstep(.1, .14, abs(vTuv.y - .5) - .25), a = vTuv.x * 84. + abs(vTuv.y - .5) * 22., r = vTuv.y * 70.;
     float sipe = (1. - step(.16, fract(a))) * (1. - smoothstep(.2, .5, fwidth(a))), rib = step(.5, fract(r)) * (1. - smoothstep(.2, .5, fwidth(r)));
     diffuseColor.rgb *= mix(1. - .7 * sipe, .8 + .9 * rib, side);
+    // Outer wall (end of the lathe profile): a raised bead, then two arcs of made-up lettering, blocks and gaps, never a real glyph
+    float v = vTuv.y, t = vTuv.x * 120., band = (v - .898) / .05, fade = 1. - smoothstep(.25, .6, fwidth(t));
+    float arc = step(fract(vTuv.x * 2. + .1), .34), cut = fract(sin(floor(t) * 91.7 + floor(band * 3.) * 13.1) * 437.5);
+    float ink = arc * step(0., band) * step(band, 1.) * step(.14, fract(t)) * step(fract(t), .84) * step(.3, cut) * fade;
+    float bead = 1. - smoothstep(.004, .004 + max(fwidth(v), 1e-4), abs(v - .875));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.17, .172, .175), max(ink, bead * .5));
   }
   #endif
   #ifdef TAIL
-  if (abs(vPbr.w - 3.) < .5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; diffuseColor.rgb *= .7 + .3 * ledRow(vObj.x * 38.); }
+  if (abs(vPbr.w - 3.) < .5) { diffuseColor.rgb = uTail; float tk = pow(abs(dot(normalize(vTn), normalize(vTv))), 8.); diffuseColor.rgb = diffuseColor.rgb * (.3 + 1.25 * tk) + vec3(0., .1, .045) * tk * tk * diffuseColor.r; diffuseColor.rgb *= lampCells(vObj) * (.85 + .15 * ledRow(vObj.x * 38.)); }
   #endif`)
       .replace('#include <map_fragment>', '#ifdef USE_MAP\nvec4 mapTexel = texture2D( map, vMapUv ); diffuseColor *= mix(vec4(1.), mapTexel, step(.5, vPbr.z));\n#endif')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vPbr.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vPbr.y;')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;\n#ifdef USE_MAP\ntotalEmissiveRadiance *= mix(vec3(1.), mapTexel.rgb, step(.5, vPbr.z)); // the plate glows through its own picture\n#endif\nif (abs(vPbr.w - 8.) < .5) totalEmissiveRadiance *= .3 + .85 * ledRow((vObj.x + vObj.y) * 38.);\nif (abs(vPbr.w - 5.) < .5) { float nv = abs(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance *= .15 + 2.2 * pow(nv, 12.); diffuseColor.rgb *= .2 + .8 * nv * nv; } // a projector: dark round its edge, a hot eye')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance = vGlow;\n#ifdef USE_MAP\ntotalEmissiveRadiance *= mix(vec3(1.), mapTexel.rgb, step(.5, vPbr.z)); // the plate glows through its own picture\n#endif\nif (abs(vPbr.w - 8.) < .5) totalEmissiveRadiance *= .3 + .85 * ledRow((vObj.x + vObj.y) * 38.);\nif (abs(vPbr.w - 5.) < .5) { float nv = abs(dot(normal, normalize(vViewPosition))); float cup = lampCells(vObj); totalEmissiveRadiance *= (.15 + 2.2 * pow(nv, 12.)) * cup; diffuseColor.rgb *= (.2 + .8 * nv * nv) * mix(1., cup, .7); } // a projector: dark round its edge, a hot eye')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nif (vPbr.w < 4.5 || vPbr.w > 7.5) material.clearcoat = 0.;\n#endif')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   #ifdef USE_CLEARCOAT
   if (abs(vPbr.w - 5.) < .5) { reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.5)); clearcoatSpecularDirect = min(clearcoatSpecularDirect, vec3(0.9)); }
   #endif`)
       .replace('#include <opaque_fragment>', `
-  if (vPbr.w > .5 && vPbr.w < 1.5) { ${SATIN} }
+  { vec2 c = vec2(vObj.x + vObj.z, vObj.y + vObj.z * .6) * 55.; float near = 1. - smoothstep(.3, .75, max(fwidth(c.x), fwidth(c.y)));
+    float x = vObj.x * 6.2 + .5, f = fract(x), w = max(fwidth(x), 1e-4), under = smoothstep(1.5, 1.7, vBack) * (1. - smoothstep(.4, .52, vObj.y));
+    if (vPbr.w > .5 && vPbr.w < 1.5) { ${SATIN}
+      outgoingLight *= 1. + (mod(floor(c.x) + floor(c.y), 2.) - .5) * .7 * near; // carbon weave
+      // Diffuser strakes: a lit edge and the shadow beside it
+      outgoingLight *= 1. - .75 * under * smoothstep(.5 - w, .5 + w, f) * (1. - smoothstep(.82 - w, .82 + w, f));
+      outgoingLight += vec3(.045, .048, .058) * under * (1. - smoothstep(.05, .05 + w, abs(f - .45))) * (1. - smoothstep(.2, .5, w));
+    } }
   if (abs(vPbr.w - 7.) < .5) outgoingLight = diffuseColor.rgb;
   #ifdef TAIL
   if (abs(vPbr.w - 3.) < .5) outgoingLight = diffuseColor.rgb;

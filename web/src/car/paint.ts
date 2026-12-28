@@ -15,10 +15,24 @@ uniform float stHour, stRain, stTime; uniform vec3 stSun, stLamp[2];
 float stH(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
 `;
 
-/** kind: 0 glass or black gloss (reflections and water only), 1 paint. */
-const frag = (kind: 0 | 1): string => `
+/** Heater lines across the rear glass. */
+const HEATER = `{ float h = (vStLocal.y - vStLocal.z * .5) * 26., w = max(fwidth(h), 1e-4);
+    float on = smoothstep(.1, .25, vStN.z) * smoothstep(.3, .5, vStLocal.z) * (1. - smoothstep(.35, .8, w));
+    outgoingLight = mix(outgoingLight, outgoingLight * .42 + vec3(.05, .022, .008), on * (1. - smoothstep(.13, .13 + w, abs(fract(h) - .5))));
+  }`;
+/** Road film thrown up over the sills and the tail: mottled, with dried specks. The paint higher up keeps its own colour. */
+const GRIME = `{ vec2 gp = vec2(vStLocal.x + vStLocal.z, vStLocal.y), q = gp * vec2(7., 15.), i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);
+    float n = mix(mix(stH(i), stH(i + vec2(1., 0.)), f.x), mix(stH(i + vec2(0., 1.)), stH(i + 1.), f.x), f.y);
+    float low = smoothstep(.5, .16, vStLocal.y) + .7 * smoothstep(1.5, 2.2, vStLocal.z) * smoothstep(.72, .3, vStLocal.y);
+    vec2 s = gp * 75.; float speck = step(.9, stH(floor(s))) * smoothstep(.5, .25, length(fract(s) - .5)) * (1. - smoothstep(.4, .9, fwidth(s.x)));
+    float dirt = min(low * (.2 + 1.1 * n * n + speck * .55), 1.) * (.5 + .3 * stRain);
+    outgoingLight = mix(outgoingLight, outgoingLight * .35 + vec3(.05, .041, .03) * (stHour < .5 ? 1. : 3.), dirt);
+  }`;
+
+/** kind: 0 black gloss (reflections and water only), 1 paint, 2 glass. */
+const frag = (kind: 0 | 1 | 2): string => `
   float stFlake = 0.;
-  ${kind ? `{
+  ${kind === 1 ? `{
     vec3 c = floor(vStLocal * 170.); stFlake = fract(sin(dot(c, vec3(12.99, 78.23, 37.72))) * 43758.55);
     float near = 1. - smoothstep(.3, .9, length(fwidth(vStLocal * 170.))); // grain only where a flake covers a pixel or more
     outgoingLight *= 1. + (stFlake - .5) * .22 * near;
@@ -34,7 +48,7 @@ const frag = (kind: 0 | 1): string => `
     float calm = 1. - smoothstep(.12, .5, length(turn)); outgoingLight = min(outgoingLight, mix(diffuseColor.rgb * .35 + .03, vec3(4.), calm));
     vec3 V = normalize(cameraPosition - vStWorld), R = reflect(-V, N);
     float low = smoothstep(.12, .78, vStWorld.y), nv = clamp(dot(N, V), 0., 1.), up = max(N.y, 0.);
-    ${kind ? 'outgoingLight *= mix(.5, 1., low) * (1. - .22 * stRain); // the lower flanks see road; wet paint is deeper' : ''}
+    ${kind === 1 ? 'outgoingLight *= mix(.5, 1., low) * (1. - .22 * stRain); // the lower flanks see road; wet paint is deeper' : ''}
     float flat_ = max(length(R.xz), .2), far = 8. / flat_;
     vec3 q = vStWorld + R * far; float h = q.y, s = q.x * .83 + q.z * .56, F = .06 + .94 * pow(1. - nv, 4.);
     vec3 m = vec3(0.), glint = vec3(0.);
@@ -47,7 +61,7 @@ const frag = (kind: 0 | 1): string => `
       m += (id < .5 ? sign.bgr : vec3(1., .25, .1)) * 1.5 * smoothstep(2.3, 2.38, h) * (1. - smoothstep(2.62, 2.7, h)) * step(.12, bay) * step(bay, .8); // the sign board over the window
       // Lamps overhead, strung along the street: they run over the deck lid, the roof and the rear glass
       vec2 over = vStWorld.xz + R.xz * min((5.5 - vStWorld.y) / max(R.y, .16), 30.), cellL = (fract(over / vec2(8.3, 10.7)) - .5) * vec2(8.3, 10.7);
-      m += vec3(1., .74, .42) * (smoothstep(.75, .2, length(cellL * vec2(1., .28))) * ${kind ? '3.2' : '0.4'} + smoothstep(.12, .04, abs(cellL.x - 2.2)) * .35) * smoothstep(.1, .3, R.y);
+      m += vec3(1., .74, .42) * (smoothstep(.75, .2, length(cellL * vec2(1., .28))) * ${kind === 1 ? '3.2' : '0.4'} + smoothstep(.12, .04, abs(cellL.x - 2.2)) * .35) * smoothstep(.1, .3, R.y);
       float u = abs(fract((vStWorld.x + vStWorld.z) / 13.) - .5); m += vec3(1., .72, .4) * exp(-u * u * 70.) * smoothstep(.55, .98, R.y) * 1.1; // the lamp passing overhead
       m += vec3(.06, .1, .22) * smoothstep(0., .6, R.y); // night sky, so the deck is not black
       for (int i = 0; i < 2; i++) { vec3 L = stLamp[i] - vStWorld; float d2 = dot(L, L), a = max(dot(R, L * inversesqrt(d2)), 0.); glint += vec3(1., .68, .34) * (pow(a, 900.) * 3. + pow(a, 200.) * 1. + pow(a, 24.) * .14) / (1. + d2 * .004); }
@@ -62,13 +76,14 @@ const frag = (kind: 0 | 1): string => `
       m += (dusk ? vec3(1., .55, .2) : vec3(1., .93, .8)) * pow(max(dot(R, stSun), 0.), 600.) * 14.;
       F *= .9;
     }
-    ${kind ? '// What the body mirrors takes on some of its colour, so that a red car stays red under white lamps and blue sky\n    vec3 hue = mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)), .65);' : 'vec3 hue = vec3(1.);'}
-    outgoingLight += min((m * min(F, .8) + glint * (${kind ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind ? '.62' : '.9'})) * mix(.35, 1., low) * mix(.25, 1., calm);
+    ${kind === 1 ? '// What the body mirrors takes on some of its colour, so that a red car stays red under white lamps and blue sky\n    vec3 hue = mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)), .65);' : 'vec3 hue = vec3(1.);'}
+    outgoingLight += min((m * min(F, .8) + glint * (${kind === 1 ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind === 1 ? '.62' : '.9'})) * mix(.35, 1., low) * mix(.25, 1., calm);
     if (stHour < .5) {
       // A thin cool edge from the sky draws the outline against the dark road
-      outgoingLight += vec3(.2, .34, .8) * mix(hue, vec3(1.), .5) * pow(1. - nv, 3.5) * smoothstep(-.45, .4, N.y) * smoothstep(0., .16, nv) * calm * ${kind ? '.65' : '.4'}; // gone where the surface is seen edge on
-      ${kind ? '// Light bounced off the street and the shops keeps the body its own colour: brightest on what faces up, then on what faces the lens\n      outgoingLight += diffuseColor.rgb * (vec3(.2, .18, .19) * up * up + vec3(.13, .1, .08) * (.3 + .7 * nv)) * mix(.5, 1., low);' : ''}
+      outgoingLight += vec3(.2, .34, .8) * mix(hue, vec3(1.), .5) * pow(1. - nv, 3.5) * smoothstep(-.45, .4, N.y) * smoothstep(0., .16, nv) * calm * ${kind === 1 ? '.65' : '.4'}; // gone where the surface is seen edge on
+      ${kind === 1 ? '// Light bounced off the street and the shops keeps the body its own colour: brightest on what faces up, then on what faces the lens\n      outgoingLight += diffuseColor.rgb * (vec3(.2, .18, .19) * up * up + vec3(.13, .1, .08) * (.3 + .7 * nv)) * mix(.5, 1., low);' : ''}
     }
+    ${kind === 1 ? GRIME : kind === 2 ? HEATER : ''}
     if (stRain > .5) {
       vec3 n = abs(vStN), p = vStLocal; vec2 uv = n.y > .6 ? p.xz : n.x > n.z ? p.zy : p.xy;
       uv += .012 * vec2(sin(uv.y * 41.), sin(uv.x * 37.)); // no rows
@@ -89,7 +104,7 @@ const frag = (kind: 0 | 1): string => `
 `;
 
 /** Adds the street to a car's paint (or, with kind 0, to glass and black gloss). Keeps what the material's shader already does. */
-export const streetPaint = <M extends THREE.Material>(mat: M, kind: 0 | 1 = 1): M => {
+export const streetPaint = <M extends THREE.Material>(mat: M, kind: 0 | 1 | 2 = 1): M => {
   const was = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (s, r) => {
     was.call(mat, s, r); Object.assign(s.uniforms, { stHour: streetHour, stSun: streetSun, stRain: streetRain, stTime: streetTime, stLamp: streetLamps });

@@ -1,5 +1,6 @@
 /** The five kinds of race, the drift score, skill rewards, the ghost and the scripted drivers that set targets. No DOM: runs in tests. */
 import type { Mode } from '../career';
+import { island } from './bypass';
 import { CarSim, Race, Rival, type Input, type Spec, type Track } from './sim';
 import type { PlaceId } from './place';
 
@@ -53,7 +54,7 @@ export class Skills {
     // Air time: paid on the landing
     if (me.landings !== this.jumps) { this.jumps = me.landings; if (me.lastAir > 0.5) { me.nitro = Math.min(1, me.nitro + 0.04 + 0.03 * me.lastAir); this.give('air'); } }
     // The side lane, driven to its end
-    const w = race.track.way(me.s); if (w && me.d * w.side > w.near) this.lane = w.b; else if (this.lane && !w) { if (me.s > this.lane) { me.nitro = Math.min(1, me.nitro + 0.08); this.give('lane'); } this.lane = 0; }
+    const w = race.track.way(me.s); if (w && island(w, me.s) > 0 && me.d * w.side > w.near) this.lane = w.b; else if (this.lane && !w) { if (me.s > this.lane) { me.nitro = Math.min(1, me.nitro + 0.08); this.give('lane'); } this.lane = 0; }
     // Perfect nitro: a first press marks a stretch of the bar; a second press inside it pays some back
     if (pressed) {
       if (this.off < 0.6) { if (this.mark && me.nitro >= this.mark[0] && me.nitro <= this.mark[1]) { me.nitro = Math.min(1, me.nitro + 0.1); this.give('perfect'); } this.mark = undefined; }
