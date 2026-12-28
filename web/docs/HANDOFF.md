@@ -1,3 +1,14 @@
+# Branch se/measure (2026-12-28 morning): measurement and privacy links
+
+**Not in the TestFlight build.** This branch starts at f542c317 (se/yildirim) and adds, on top of the 1.3.0 candidate:
+- `src/measure.ts`: a log on the phone of where players stop (open, race start, finish, quit with the race clock, shop, unlock) and of errors (message and file:line, no page address, at most five a start). Each line carries races run, best chapter and days since the first start; no player or device id. Capped at 200 lines.
+- Nothing leaves the phone: `COLLECT` and `KEY` are empty. Setting them sends new lines once, as text/plain with sendBeacon, when the game goes to the background, and shows a "Share anonymous data" switch in Settings. Lines logged while it is off are never sent later. A PostHog format is ready: `COLLECT = 'https://eu.i.posthog.com/batch/'`, `FORMAT = 'posthog'`, `KEY = 'phc_...'` (anonymous events with `$process_person_profile: false`, one random id per start, never stored).
+- `src/links.ts`: Privacy policy and Support links at the bottom of Settings, opening in Safari; an empty or non-https address hides its link.
+- `docs/privacy-1.3.0-draft.md`: text for the owner to add to the privacy page (purchases are back in 1.3.0; the measurement paragraph only once it is switched on) and the App Store privacy answers for that day.
+- Checked: tsc clean, 111/111 tests (7 new in `tests/measure.test.ts`), build OK, first60 PASS at 852x393 TR, Settings pictures at 852x393 TR and 390x844 EN/TR; a page load logs `open` and `start` and makes no request outside the game.
+
+**Needs the owner:** pick the service (suggested: PostHog EU, 1 million events a month free, no card needed to start) and create the project; the project token; confirm the privacy and support pages are still live (the cloud browser cannot reach github.io); update and publish the privacy page; the App Store privacy answers. **Next step for a session:** with a token, set the three constants, add the two data types to `ios/PrivacyInfo.xcprivacy`, test one send on a phone, then merge into the line after 1.3.0.
+
 # Handoff, 2026-12-28 (night, cloud session)
 
 **Status for the next session (keep this block current).**
