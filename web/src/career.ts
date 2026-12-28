@@ -14,7 +14,7 @@ export const PART_NAME: Record<Part, Text> = {
   engine: { tr: 'Motor', en: 'Engine' }, tyres: { tr: 'Lastik', en: 'Tyres' }, brakes: { tr: 'Fren', en: 'Brakes' }, aero: { tr: 'Aerodinamik', en: 'Aero' },
 };
 /** Lira. The starter costs nothing. */
-export const PRICE: Record<CarId, number> = { funke: 0, kagero: 60_000, lumessa: 95_000, kante: 130_000, halcyon: 150_000, sperber: 165_000, falke: 185_000, meridian: 220_000, aurelion: 260_000, corsaro: 300_000, furore: 340_000, vantaro: 420_000 };
+export const PRICE: Record<CarId, number> = { funke: 0, kagero: 60_000, lumessa: 95_000, kante: 130_000, halcyon: 150_000, sperber: 165_000, falke: 185_000, meridian: 220_000, aurelion: 260_000, corsaro: 300_000, vesper: 240_000, solara: 460_000, furore: 340_000, vantaro: 420_000 };
 
 /** Each level is a small, honest gain: a fully tuned car is about one class better, never two. */
 export const tuned = (spec: Spec, t: Tune): Spec => ({
@@ -247,6 +247,8 @@ export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallH
 };
 
 /** The seven Istanbul quarters. Tokyo is kept off the daily and weekly roads, so those stay as they were. */
+/** Cars lent for the day and the week: fixed, so a phone with a newer version draws the same race as one without the newer cars. */
+const LENT: CarId[] = ['kagero', 'aurelion', 'lumessa', 'falke', 'furore', 'vantaro', 'funke', 'halcyon', 'kante', 'meridian', 'sperber'];
 const ISTANBUL = (Object.keys(PLACES) as PlaceId[]).filter(p => !['tokyo', 'napoli', 'como'].includes(p));
 // ---------- the daily race: built from the date alone, so it is the same everywhere and needs no network
 export const dayKey = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -254,7 +256,7 @@ const DAILY_PURSE: RaceEvent['purse'] = [12_000, 8_000, 5_000, 0];
 export const daily = (day: string): RaceEvent => {
   let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
-  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift', 'chase']), place = pick(ISTANBUL), time = pick<Time>(['sunset', 'night', 'night']), car = pick(READY()).id, rain = pick([false, false, true]) && time === 'night';
+  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift', 'chase']), place = pick(ISTANBUL), time = pick<Time>(['sunset', 'night', 'night']), car = pick(LENT), rain = pick([false, false, true]) && time === 'night';
   return { mode, car, traffic: mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? 2 : undefined, id: `daily-${day}`, chapter: pick([0, 1, 2, 3]), name: { tr: 'Günün Yarışı', en: 'Daily Race' }, laps: LAPS_BY_MODE[mode] - (mode === 'duel' ? 1 : 0), place, time, rain, skills: [0.915, 0.895, 0.87], power: 1, purse: DAILY_PURSE, stars: 0, clean: 2 };
 };
 /** Paid already, or the clock has gone back past a paid day: either way nothing more for this date. */
@@ -291,7 +293,7 @@ export const isWeekly = (e: RaceEvent): boolean => e.id.startsWith('week-');
 export const weekly = (week: string): RaceEvent => {
   let h = 2166136261; for (const ch of `weekly:${week}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
-  const place = pick(ISTANBUL), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(READY()).id, rain = pick([false, false, true]) && time === 'night';
+  const place = pick(ISTANBUL), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(LENT), rain = pick([false, false, true]) && time === 'night';
   return { mode: 'time', car, traffic: false, id: `week-${week}`, chapter: 0, name: { tr: 'Haftanın Turu', en: 'Weekly Trial' }, laps: LAPS_BY_MODE.time, place, time, rain, skills: [0.915, 0.895, 0.87], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 3 };
 };
 /** Weeks in a row with a prize so far (shown on the menu): this week's counts once it has a prize. */

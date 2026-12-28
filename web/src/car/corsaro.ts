@@ -26,7 +26,7 @@ const sweep = (s: number, z: number, y: number): number => {
 const g: Guides = {
   floor: guide([[0, 0.225], [0.3, 0.175], [0.65, 0.15], [1.6, 0.148], [2.8, 0.148], [3.75, 0.152], [4.05, 0.2], [4.35, 0.285]]),
   roof: guide([[0.02, 0.43], [0.14, 0.494], [0.36, 0.57], [0.7, 0.65], [1.1, 0.723], [1.5, 0.79], [1.9, 0.855], [2.12, 0.985], [2.35, 1.135], [2.55, 1.213], [2.8, 1.242], [3.08, 1.218], [3.38, 1.14], [3.66, 1.035], [3.9, 0.955], [4.1, 0.915], [4.35, 0.918]]),
-  crestY: guide([[0.05, 0.43], [0.25, 0.57], [0.55, 0.705], [1.0, 0.8], [1.4, 0.782], [1.9, 0.768], [2.4, 0.772], [2.9, 0.822], [3.42, 0.905], [3.9, 0.885], [4.35, 0.85]]),
+  crestY: guide([[0.05, 0.43], [0.25, 0.57], [0.55, 0.722], [1.0, 0.822], [1.4, 0.782], [1.9, 0.768], [2.4, 0.772], [2.9, 0.822], [3.42, 0.905], [3.9, 0.885], [4.35, 0.85]]),
   crestZ: guide([[0, 0.55], [0.4, 0.645], [0.92, 0.71], [1.6, 0.69], [2.4, 0.69], [2.9, 0.705], [3.42, 0.73], [4.35, 0.63]]),
   wide: guide([[0, 0.69], [0.4, 0.775], [0.92, 0.828], [1.55, 0.792], [2.3, 0.778], [2.9, 0.8], [3.42, 0.845], [3.9, 0.822], [4.35, 0.735]]),
   baseZ: guide([[0, 0.33], [0.5, 0.42], [1.0, 0.45], [1.5, 0.5], [1.95, 0.62], [2.5, 0.63], [3.0, 0.59], [3.5, 0.52], [4.35, 0.48]]),
@@ -154,7 +154,7 @@ function extras(k: Kit): void {
   put('chrome', tube(Array.from({ length: hero ? 20 : 8 }, (_, i): V3 => { const t = (i / (hero ? 20 : 8)) * Math.PI * 2; return [aux + 0.02, 0.305 + 0.032 * Math.sin(t), 0.31 + 0.032 * Math.cos(t)]; }), 0.005, true));
   put('lens', ball(k, [aux + 0.028, 0.305, 0.31], 0.016, 0.027));
   // A rolled bead round each arch
-  for (const a of ARCH) put('paint', tube(Array.from({ length: hero ? 25 : 13 }, (_, i): V3 => { const t = -0.22 + (i / (hero ? 24 : 12)) * (Math.PI + 0.44), x = a.s - (a.r + 0.006) * Math.cos(t), y = AY + (a.r + 0.006) * Math.sin(t); return [x, y, proj.find('side', x, y, p => p[2] > 0.55).p[2] - 0.006]; }), 0.0085));
+  for (const a of ARCH) put('paint', tube(Array.from({ length: hero ? 25 : 13 }, (_, i): V3 => { const t = -0.22 + (i / (hero ? 24 : 12)) * (Math.PI + 0.44), x = a.s - (a.r + 0.006) * Math.cos(t), y = AY + (a.r + 0.006) * Math.sin(t); return [x, y, proj.find('side', x, y, p => p[2] > 0.7).p[2] - 0.006]; }), 0.0085));
   // Gill blades
   for (const [i, s] of [1.49, 1.522, 1.554].entries()) put('chrome', tube([0, 0.5, 1].map((t): V3 => { const x = s + 0.045 * t, y = 0.668 - 0.24 * t - 0.004 * i; return [x, y, proj.find('side', 1.42, y, p => p[2] > 0.6).p[2] - 0.014]; }), 0.0042));
   // Leather straps over the nose, each with its buckle
@@ -181,11 +181,15 @@ function extras(k: Kit): void {
   const out = proj.find('front', 0.408, 0.325, p => p[0] > 3.9).p[0] - 0.018;
   for (const z of [0.362, 0.454]) for (const s of [1, -1]) pipe(k, out + 0.035, 0.325, z * s, 0.036);
   put('chrome', plate([[out - 0.07, 0.355], [out - 0.04, 0.355], [out - 0.04, 0.385], [out - 0.07, 0.385]], 'side', 0.335, 0.146, 0.002));
-  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.631, tail(0, 0.631) - 0.022 + 0.006 - mid); put('plate', pl, false);
+  const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.631, tail(0, 0.631) - 0.006 - mid); put('plate', pl, false);
 }
 
 function cabin(k: Kit): void {
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.98, 0.55], [2.08, 0.82], [2.32, 0.84], [2.42, 0.62], [2.44, 0.4], [3.3, 0.4], [3.45, 0.86], [3.95, 0.86], [3.95, 0.36], [1.98, 0.36]], 'side', -0.56, 1.12, 0), false);
   seats(k, 3.14, 0.3, 'hide', -0.13);
-  const sw = new THREE.TorusGeometry(0.17, 0.011, hero ? 8 : 5, hero ? 40 : 20); sw.rotateX(-0.
+  const sw = new THREE.TorusGeometry(0.17, 0.011, hero ? 8 : 5, hero ? 40 : 20); sw.rotateX(-0.35); sw.translate(-0.31, 0.83, 2.47 - mid); put('hide', sw, false);
+  put('cabin', blob([2.44, 0.82, -0.31], [0.03, 0.045, 0.05], 2.4), false);
+}
+
+export const design: CarDesign = { id: 'corsaro', dim: DIM, body, regions, shutLines, extras, cabin, detail: {}, ownHousings: true, fineNormals: true, wheel: wheelParts };

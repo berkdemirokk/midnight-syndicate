@@ -1,7 +1,7 @@
 /** Every sound but the music is made here, as plain sample arrays: nothing to download or decode, and tests can read them.
  *  Loops are periodic by construction (whole engine cycles, filters run round the loop), so they have no seam. */
 export const SR = 32000;
-export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c';
+export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c' | 'f4a' | 'v8h';
 
 interface Design {
   idle: number; red: number;
@@ -56,6 +56,12 @@ export const ENGINES: Record<Engine, Design> = {
   // seats: a rounder, rasping wail that climbs to a high red line, less metallic ring.
   f6m: { idle: 1000, red: 9000, banks: 'ABABAB', pipe: [0.0019, 0.002], level: [1, 0.9], lag: 0.00025, header: 0.0005, uneven: 0, width: 0.4, drive: 2.1, bright: 6800, rough: 0.11, feedback: 0.6, ring: 1520,
     body: [[280, 1.4, 4], [900, 2.6, 5], [3300, 2.4, 6]], pops: [4, 0.28], bark: [0.22, 1.45] },
+  // Air-cooled flat four of the fifties: two banks firing in pairs through short unequal pipes, dry, raspy and busy, fins ringing.
+  f4a: { idle: 950, red: 7200, banks: 'AABB', pipe: [0.0036, 0.0042], level: [1, 0.84], lag: 0.0007, header: 0.0009, uneven: 0.14, width: 0.42, drive: 2.5, bright: 4300, rough: 0.27,
+    body: [[150, 1.3, 4], [560, 1.9, 6], [1900, 2.6, 4]], pops: [8, 0.33], bark: [0.27, 0.92] },
+  // Flat-plane V8 with turbos and an electric motor beside it: even firing like the racing one, but lower, fuller and smoothed by the turbines.
+  v8h: { idle: 900, red: 8500, banks: 'ABABABAB', pipe: [0.0025, 0.00256], level: [1, 0.9], lag: 0.0001, header: 0.00012, uneven: 0, width: 0.55, drive: 1.9, bright: 5600, rough: 0.1, turbo: true,
+    body: [[190, 1.2, 4], [800, 1.6, 5], [2400, 2, 3]], pops: [5, 0.3], bark: [0.3, 1.25] },
   // Straight five, firing 1-2-4-5-3: even beats at order 2.5, but each runner is a different length, so half orders throb under it.
   i5t: { idle: 850, red: 7400, banks: 'AAAAA', pipe: [0.0026, 0.0026], level: [1, 1], lag: 0, header: 0.0001, uneven: 0, width: 0.5, drive: 1.9, bright: 4800, rough: 0.13, turbo: true,
     runner: [0.0011, 0.00055, 0.00055, 0.0011, 0], lift: [0.78, 1, 1.1, 0.84, 1.22], body: [[260, 1.2, 5], [620, 1.8, 4], [1900, 2.2, 3]], pops: [5, 0.36], bark: [0.3, 1.2] },
