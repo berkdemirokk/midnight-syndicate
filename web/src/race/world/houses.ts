@@ -74,14 +74,14 @@ export class Fronts {
 }
 
 /** The photograph's own light and dark, read a few centimetres higher, stands in for relief: every sill, joint and moulding gets an edge. Dirt has run down, and rain darkens the foot. */
-const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).rgb*mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12),vec3(.333)); a=max(a*(1.+clamp(bump*2.2,-.35,.35)*(1.-smoothstep(30.,70.,ed))),0.);
+const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).rgb*mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12),vec3(.333)); a=max(a*(1.+clamp(bump*2.2,-.35,.35)*(1.-smoothstep(30.,70.,ed))*smoothstep(3.,12.,ed)),0.);
   a*=1.-.26*smoothstep(.55,.82,texture2D(nz,vec2(vF.x*.055+vF.z,y*.006)).g); a*=1.-${hr.rain ? '.45' : '.12'}*(1.-smoothstep(.4,1.7,y+(z2.g-.5)*1.4));`;
 /** By day and at sunset: the delit photograph under the sun and its shadow, and dark panes that carry the sky (at sunset some rooms and the shops are already lit). */
 const sunFront = (): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
   vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
   void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;
     // Same opening in the wall as at night: panes lie behind it, and at its side the stone reveal shows
-    vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*.0354; vec2 deep=vU-pr*mix(.26,.34,step(vF.w,.5)); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1);
+    vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*.0354; vec2 deep=vU-pr*mix(smoothstep(.2,.65,abs(dot(E.xz,vec2(-vA.y,vA.x))))*smoothstep(3.,10.,ed),1.,step(.5,vF.w))*mix(.26,.34,step(vF.w,.5)); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1);
     float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
     vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
     vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()} a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
@@ -109,7 +109,7 @@ export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
       vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
       void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;
         // Panes lie behind the wall: follow the view line into the opening, and where it meets the side of the opening show stone
-        vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*vec2(.0354,.0354); float ground=step(vF.w,.5); vec2 deep=vU-pr*mix(.26,.34,ground); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1); float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
+        vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*vec2(.0354,.0354); float ground=step(vF.w,.5); vec2 deep=vU-pr*mix(smoothstep(.2,.65,abs(dot(E.xz,vec2(-vA.y,vA.x))))*smoothstep(3.,10.,ed),1.,step(.5,vF.w))*mix(.26,.34,ground); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1); float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
         // House colour: each front is repainted within the range of old Istanbul plaster
         vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
         vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()}

@@ -74,10 +74,10 @@ const surfaceGLSL = (): string => `
   vec4 behind(vec3 N,out float room,out float edge){ vec4 c=${box(ROOM[0])}; room=inCell(c); if(room<.5){ c=${box(ROOM[1])}; room=inCell(c); } if(room<.5){ c=${box(ROOM[2])}; room=inCell(c); }
     vec3 d1=dFdx(wP),d2=dFdy(wP); vec2 t1=dFdx(vU),t2=dFdy(vU); vec3 p1=cross(N,d1),p2=cross(d2,N); float det=dot(d1,p2); edge=0.;
     if(room<.5||abs(det)<1e-10) return texture2D(map,vU);
-    vec3 E=normalize(wP-cameraPosition), off=(E/max(abs(dot(E,N)),.3)+N*sign(-dot(E,N)))*1.1;
+    vec3 E=normalize(wP-cameraPosition), off=(E/max(abs(dot(E,N)),.3)+N*sign(-dot(E,N)))*1.1*smoothstep(.2,.65,abs(dot(E,N)));
     vec2 u=(c.xy+c.zw)*.5+(vU-(c.xy+c.zw)*.5)*.86+vec2(dot(p2*t1.x+p1*t2.x,off),dot(p2*t1.y+p1*t2.y,off))/det;
     vec2 over=max(max(c.xy-u,u-c.zw),0.)/(c.zw-c.xy); edge=smoothstep(0.,.09,max(over.x,over.y));
-    return textureGrad(map,clamp(u,c.xy,c.zw),t1,t2); }
+    return textureGrad(map,c.zw-abs(mod(u-c.xy,2.*(c.zw-c.xy))-(c.zw-c.xy)),t1,t2); }
   // Some of the dark windows have a blind drawn part of the way, each floor and bay its own
   float blind(vec3 N){ vec4 c=${box(PANE[1])}; if(inCell(c)<.5) return 0.; vec2 t=(vU-c.xy)/(c.zw-c.xy); float h=fract(sin(dot(floor(vec2(dot(wP.xz,normalize(vec2(-N.z,N.x)+1e-5))/1.9,wP.y/3.1)),vec2(12.99,78.23)))*43758.5);
     return step(1.-max(h-.45,0.)*1.7,t.y)*(.78+.22*step(.35,fract(wP.y*9.))); }`;
