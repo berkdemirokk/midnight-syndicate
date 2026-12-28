@@ -1,3 +1,17 @@
+# Branch se/weekly (2026-12-28 morning): the Weekly Trial
+
+**Not in the TestFlight build.** Starts at se/measure (4faed0b6), so it carries the measurement and the privacy links too.
+
+**How it works.** Every week, Monday 00:00 to Monday 00:00 UTC (Istanbul: Monday 03:00), one two-lap time trial: a road, time of day, weather and lent car picked from the week alone (`weekly()` in `src/career.ts`), the same on every phone, no server. Its bronze, silver and gold times come from the existing targets table. Bronze pays 10,000, silver 20,000, gold 35,000; a better tier later in the week pays only the difference, so the most a week pays is 35,000 (with the bonus up to 45,500). Each week in a row with a prize adds a tenth, up to the fourth week; a skipped week starts the run again and costs nothing else. Tries are unlimited; the best run of the week becomes the ghost and goes to the Game Center board `se.weekly`.
+
+**Edge cases, as built and tested (`tests/weekly.test.ts`):** a race keeps the week it started in, so a run across Monday midnight pays that week; the phone's clock set back to an earlier week pays nothing (the latest week the game has shown is saved, and the races list and menu move it on); set forward, a future week pays once and the real week later pays nothing more (offline the phone cannot know the real date); no connection: everything but the board works; a missing board: Game Center drops the score and nothing else changes.
+
+**Where it shows.** A Weekly Trial tile on the home menu between the daily race and Online (what the next tier pays, or a tick once gold is in); a row under the daily race in the races list (road, weather, car, time left, best this week, weeks in a row, the three times); its own result screen (tier, money, record, weeks in a row, or the clock note). Measurement: a `week` line per run with the tier and whether it was stale.
+
+**Checked (desktop CPU renderer, not an iPhone):** tsc clean; 118/118 tests (7 new); build OK; first60 PASS at 852x393 TR and 390x844 EN; qa_results all ok (852x393 TR); qa_flow pay PASS (the first run failed the triple-retry line while reading the counting prize, with the same money figures; it passed on the rerun); qa_layout: home and races clean at both sizes, the rest are the known settings-scroll and HUD-font notes; budget PASS for this week's road (Balat, rainy night) with ?event=weekly. Pictures: `shots/m17-weekly/` in the project folder (menu, races, weekly HUD and result in TR and EN, landscape and portrait).
+
+**Needs the owner in App Store Connect:** a Recurring leaderboard `se.weekly`: score format elapsed time to 1/100 s, lower is better, start Monday 00:00 UTC, duration 7 days. Without it the trial still works; only the world board stays empty. The ranking screen has no weekly tab yet (next step if wanted); Game Center's own sheet shows it once the board exists.
+
 # Branch se/measure (2026-12-28 morning): measurement and privacy links
 
 **Not in the TestFlight build.** This branch starts at f542c317 (se/yildirim) and adds, on top of the 1.3.0 candidate:
