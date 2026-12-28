@@ -1,5 +1,6 @@
 /** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
 import './screens.css';
+import { LINKS, shown } from '../links';
 import type { Sound } from '../audio';
 import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
@@ -43,6 +44,9 @@ if (test && q.has('insets')) { const [t = 0, r = 0, b = 0, l = 0] = q.get('inset
 const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];
 
 export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
+/** The privacy policy and support pages, as plain links; one whose address is not set is left out. */
+const links = (): HTMLElement[] => { const out = ([[T.privacy, LINKS.privacy], [T.support, LINKS.support]] as const).filter(([, u]) => shown(u)).map(([name, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name; return a; }); if (!out.length) return []; const d = document.createElement('div'); d.className = 'set-links'; d.append(...out); return [d]; };
+
 export class Screens {
   readonly save = loadSave(store);
   private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
@@ -371,6 +375,7 @@ export class Screens {
       ...(settings.battery ? [] : [pick(T.picture, 'picture', [[T.auto, 'auto'], [T.sharp, 'sharp'], [T.saving, 'saving']]), pick(T.fps, 'fps', [['60', 60], ['30', 30]])]),
       pick(T.camera, 'camera', [[T.chase, 'chase'], [T.far, 'far'], [T.bonnet, 'bonnet']]),
       pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
-      pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]));
+      pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]),
+      ...links());
   }
 }
