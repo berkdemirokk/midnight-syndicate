@@ -23,7 +23,10 @@ export const NIGHT_HAZE = `
   vec3 dusk(vec3 v){ float y=max(v.y,0.); return mix(vec3(.010,.022,.072),vec3(.0012,.0034,.0180),pow(y,.42))+vec3(.070,.032,.030)*exp(-y*11.); }
   vec3 skyBase(vec3 v){ return dusk(v)+vec3(.012,.016,.026)*pow(max(dot(v,vec3(-.565,.328,-.757)),0.),5.); }
   float hazeOf(float d){ return 1.-exp(-pow(d*.00175,1.2)); }
-  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); return mix(c,dusk(v/d)*.8+vec3(.015,.018,.032)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
+  // The player's dipped beams on what stands ahead: walls, kerbside things, signs. From the camera, which rides behind the car, so no uniform; the road has its own pool.
+  float beams(vec3 v,float y){ vec2 f=-vec2(viewMatrix[0][2],viewMatrix[2][2]); f/=length(f)+1e-4; float a=dot(v.xz,f)-6.,s=(v.x*f.y-v.z*f.x)/(1.6+max(a,0.)*.34);
+    return smoothstep(1.,8.,a)*exp(-s*s)/(1.+a*a*.0011)*smoothstep(.12,.5,y)*mix(1.,.16,smoothstep(1.2,3.2,y)); }
+  vec3 haze(vec3 c,vec3 wp){ vec3 v=wp-cameraPosition; float d=length(v); c+=min(c,vec3(.35))*vec3(2.7,2.75,2.9)*beams(v,wp.y); return mix(c,dusk(v/d)*.8+vec3(.015,.018,.032)*exp(-max(wp.y,0.)/16.),hazeOf(d)); }`;
 /** Sky and haze of the hour. A live binding: materials read it when they are built, after setHour(). */
 export let HAZE = NIGHT_HAZE;
 const sunHaze = (): string => {
