@@ -1,5 +1,6 @@
 /** Things that move: the crowd (see people.ts), gulls, damp air under the lamps, steam. All instanced; only what stands near the camera is sent. */
 import * as THREE from 'three';
+import { outer, wallAt } from '../bypass';
 import { q, tier } from '../../ctx';
 import { H, seeded, type Layout, type Rnd } from './kit';
 import { People, crowd, type Clip, type Crowd, CLIPS } from './people';
@@ -100,7 +101,7 @@ export class Life {
   private where(a: Actor, t: number): { s: number; d: number; turn: number } {
     if (!a.v) return { s: a.s, d: a.d, turn: a.rot };
     const L = this.lay.t.length, s = (((a.s + a.dir * a.v * t) % L) + L) % L, sd = Math.sign(a.d);
-    const out = (q: number): number => { let d = Math.abs(a.d); for (const c of this.carts) if (Math.sign(c.d) === sd) { const k = Math.min(1, Math.max(0, (5 - Math.abs(q - c.s)) / 2.6)); if (k) d += (H + 4.45 + (d - H - 2.4) * 0.5 - d) * k * k * (3 - 2 * k); } return d; };
+    const out = (q: number): number => { let d = Math.abs(a.d); const w = this.lay.lane(q, sd); if (w) { const o = outer(w, q); d = o + ((d - H) * (wallAt(w, q) - o)) / this.lay.walk; } /* behind the side lane they keep to the houses */ for (const c of this.carts) if (Math.sign(c.d) === sd) { const k = Math.min(1, Math.max(0, (5 - Math.abs(q - c.s)) / 2.6)); if (k) d += (H + 4.45 + (d - H - 2.4) * 0.5 - d) * k * k * (3 - 2 * k); } return d; };
     const d = out(s), slope = (out(s + a.dir * 0.3) - d) / 0.3;
     return { s, d: sd * d, turn: (a.dir < 0 ? Math.PI : 0) - a.dir * sd * Math.atan(slope) };
   }

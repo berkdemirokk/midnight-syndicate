@@ -2,7 +2,7 @@
 import { CarSim, type Input, type Spec, type Track } from '../race/sim';
 export interface Stats { top: number; sprint: number; grip: number; brake: number; } // km/h, seconds to 100 km/h, sideways g the tyres hold, metres from 100 km/h to rest
 /** Endless road without walls; answers only what CarSim asks a track. */
-const plain = { length: 1e9, step: 1e9, n: 1, k: new Float32Array(1), v: new Float32Array([99]), x: new Float32Array(1), z: new Float32Array(1), tx: new Float32Array(1), tz: new Float32Array([-1]), near: () => ({ i: 0, s: 0, d: 0, tx: 0, tz: -1 }), at: () => ({ x: 0, z: 0, h: 0 }) } as unknown as Track;
+const plain = { bypass: [], length: 1e9, step: 1e9, n: 1, k: new Float32Array(1), v: new Float32Array([99]), x: new Float32Array(1), z: new Float32Array(1), tx: new Float32Array(1), tz: new Float32Array([-1]), near: () => ({ i: 0, s: 0, d: 0, tx: 0, tz: -1 }), at: () => ({ x: 0, z: 0, h: 0 }) } as unknown as Track;
 const DT = 1 / 120, seen = new Map<string, Stats>();
 export const stats = (spec: Spec): Stats => {
   const key = JSON.stringify(spec); let s = seen.get(key); if (s) return s; const go: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };

@@ -10,9 +10,9 @@ import { CHASE_TIME } from './police';
 import { Teacher, type Lesson } from './teach';
 import { settings } from '../screens/settings';
 import type { CarSim, Race } from './sim';
-const tr = { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', out: (w: string) => `${w} elendi`, youOut: 'Elendin', lastOne: 'Sondasın: bu turda elenirsin', target: 'Hedef', score: 'Puan', ghost: 'Hayalet', missed: 'Hedef kaçtı', skill: { launch: 'Kusursuz çıkış', perfect: 'Tam zamanında nitro', near: 'Kıl payı', sling: 'Rüzgârdan fırladın', wreck: 'Devirdin', air: 'Havalandın' }, police: 'Polis peşinde', bust: 'Yakalanma', copName: 'POLİS', busted: 'YAKALANDIN', escaped: 'KAÇTIN!', block: 'Barikat!', right: 'Sağdan geç ▶', left: '◀ Soldan geç', up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur', place: (n: number) => `${n}. sıra` };
+const tr = { lap: 'Tur', go: 'BAS!', last: 'Son tur', best: 'En iyi', final: 'SON TUR', done: 'FİNİŞ', wrong: 'TERS YÖN', brake: 'Fren', draft: 'Rüzgâr koridoru', drift: 'Drift', lost: 'Drift bozuldu', nitro: 'Nitro', out: (w: string) => `${w} elendi`, youOut: 'Elendin', lastOne: 'Sondasın: bu turda elenirsin', target: 'Hedef', score: 'Puan', ghost: 'Hayalet', missed: 'Hedef kaçtı', skill: { launch: 'Kusursuz çıkış', perfect: 'Tam zamanında nitro', near: 'Kıl payı', sling: 'Rüzgârdan fırladın', wreck: 'Devirdin', air: 'Havalandın', lane: 'Kestirme' }, police: 'Polis peşinde', bust: 'Yakalanma', copName: 'POLİS', busted: 'YAKALANDIN', escaped: 'KAÇTIN!', block: 'Barikat!', right: 'Sağdan geç ▶', left: '◀ Soldan geç', up: (n: number) => `${n}. sıraya çıktın`, down: (n: number) => `${n}. sıraya düştün`, passed: (w: string) => `${w} geride`, by: (w: string) => `${w} geçti`, bestLap: 'En iyi tur', place: (n: number) => `${n}. sıra` };
 export type HudText = typeof tr;
-const en: HudText = { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out', air: 'Air time' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap', place: (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}` };
+const en: HudText = { lap: 'Lap', go: 'GO!', last: 'Last lap', best: 'Best', final: 'FINAL LAP', done: 'FINISH', wrong: 'WRONG WAY', brake: 'Brake', draft: 'Slipstream', drift: 'Drift', lost: 'Drift lost', nitro: 'Nitro', out: (w: string) => `${w} is out`, youOut: 'You are out', lastOne: 'Last: you go out this lap', target: 'Target', score: 'Score', ghost: 'Ghost', missed: 'Targets missed', skill: { launch: 'Perfect start', perfect: 'Perfect nitro', near: 'Near miss', sling: 'Slingshot', wreck: 'Taken out', air: 'Air time', lane: 'Shortcut' }, police: 'Police on your tail', bust: 'Bust', copName: 'POLICE', busted: 'BUSTED', escaped: 'ESCAPED!', block: 'Roadblock!', right: 'Go right ▶', left: '◀ Go left', up: (n: number) => `Up to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, down: (n: number) => `Down to ${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}`, passed: (w: string) => `${w} behind you`, by: (w: string) => `${w} came past`, bestLap: 'Best lap', place: (n: number) => `${n}${['th', 'st', 'nd', 'rd'][n] ?? 'th'}` };
 const T = table('hud', tr, en);
 $('#lapname').textContent = T.lap; $('#lastname').textContent = T.last; $('#bestname').textContent = T.best; $('#warn').textContent = T.wrong; $('#draft').textContent = T.draft; $('#barname').textContent = T.nitro; $('#brakename').textContent = T.brake; $('#bustname').textContent = T.bust;
 const TIPS: Record<Lesson, [tr: string, en: string, pads: string]> = {
@@ -57,7 +57,7 @@ const flag = (id: string, c: string, on: boolean): void => { el(id).classList.to
 const play = (e: HTMLElement, c: string): void => { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
 
 const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0, call: 0, rank: 0, mapT: 0, wrong: 0, turn: -1, fill: -1,
-  ends: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '', lit: '' });
+  ends: 0, level: 0, boosts: 0, bank: 0, cues: 0, fallen: 0, mark: '', warned: false, blocks: 0, ended: false, said: '', lit: '' });
 // score and target numbers, grouped the way the reader writes them
 const num = (v: number): string => v.toLocaleString(LOCALE);
 let S = fresh();
@@ -86,8 +86,10 @@ const places = (race: Race, dt: number): void => {
   S.pos = now; S.held = 0; call(up ? T.up(now) : T.down(now), name ? (up ? T.passed(name) : T.by(name)) : '', 2); play($('#pos'), up ? 'up' : 'down');
 };
 /** The score itself is kept by the race (race/modes.ts); this only shows it. */
-const drift = (race: Race, c: CarSim, dt: number): void => {
-  const e = $('#drift'), d = race.drift;
+const drift = (race: Race, c: CarSim, dt: number, sound: Sound): void => {
+  const e = $('#drift'), d = race.drift, level = d.chain > 20 ? c.driftLevel : 0;
+  if (level !== S.level) { if (level > S.level) sound.shot('countdown_beep', 0.16 + 0.08 * level); S.level = level; e.dataset.level = String(level); }
+  if (c.driftBoosts !== S.boosts) { S.boosts = c.driftBoosts; sound.near(); }
   if (d.ends !== S.ends) {
     S.ends = d.ends;
     if (d.end === 'lost') { e.className = 'lost'; play(e, 'out'); put('#dname', T.lost); put('#dmult', ''); put('#dgain', ''); S.bank = 1.1; }
@@ -166,6 +168,7 @@ const minimap = (race: Race, c: CarSim): void => {
   const t = race.track; if (t !== fitted.t) { const [x0, x1, z0, z1] = [Math.min(...t.x), Math.max(...t.x), Math.min(...t.z), Math.max(...t.z)], kz = Math.min(232 / (z1 - z0), 224 / (x1 - x0)), kx = Math.min(112 / (x1 - x0), kz * 2); fitted = { t, x: (x0 + x1) / 2, z: (z0 + z1) / 2, kx, kz: Math.min(kz, kx * 2) }; }
   const f = fitted, X = (x: number): number => 70 + (x - f.x) * f.kx, Z = (z: number): number => 130 + (z - f.z) * f.kz;
   mc.clearRect(0, 0, 140, 260); mc.beginPath(); for (let i = 0; i <= t.n; i += 6) mc.lineTo(X(t.x[i % t.n]), Z(t.z[i % t.n])); mc.closePath(); mc.strokeStyle = 'rgba(8,10,16,.7)'; mc.lineWidth = 11; mc.stroke(); mc.strokeStyle = 'rgba(255,255,255,.85)'; mc.lineWidth = 4; mc.stroke();
+  for (const b of t.bypass) { mc.beginPath(); for (let i = 0; i <= 10; i++) { const p = t.at(b.a + ((b.b - b.a) * i) / 10, b.side * Math.sin((Math.PI * i) / 10) * 34); mc.lineTo(X(p.x), Z(p.z)); } mc.strokeStyle = '#ffc35c'; mc.lineWidth = 3; mc.stroke(); } // the side lane, drawn wider apart than it is
   mc.fillStyle = '#fff'; mc.fillRect(X(t.x[0]) - 8, Z(t.z[0]) - 2, 16, 4); // start line
   if (race.ghost && race.phase === 'race' && race.clock < race.ghost.t) { const g = ghostAt(race.ghost, race.clock), w = t.at(g.p, g.d); mc.beginPath(); mc.arc(X(w.x), Z(w.z), 5.5, 0, 7); mc.strokeStyle = '#9fd8ff'; mc.lineWidth = 3; mc.stroke(); }
   for (const v of race.traffic?.cars ?? []) { mc.fillStyle = '#aab2bd'; mc.fillRect(X(v.x) - 2.5, Z(v.z) - 2.5, 5, 5); }
@@ -188,7 +191,7 @@ export const hud = (race: Race, sound: Sound, dt: number): void => {
   const lit = race.phase === 'finish' || (!grid && race.clock > 1.2) || race.clock < -3.3 ? 'off' : grid ? `r${Math.max(0, Math.min(3, 4 - cd))}` : 'go'; if (lit !== S.lit) { S.lit = lit; el('#lights').dataset.s = lit; }
   flag('#nitro', 'now', race.phase === 'race' && race.clock < 0.3); // lit with the green lamps; a press a moment early counts too
   if (S.call > 0) S.call -= dt;
-  laps(race, c); places(race, dt); drift(race, c, dt); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
+  laps(race, c); places(race, dt); drift(race, c, dt, sound); modes(race, c, sound); chase(race, c); tags(race, c); boss(race); teach(race, dt);
   // wind at the edges of the picture: only from about 200 km/h, or on nitro
   const rush = race.phase === 'race' ? c.boosting ? 1 : Math.round(Math.max(0, Math.min(1, (c.speed - 53) / 14)) * 20) / 20 : 0; el('#rush').style.opacity = String(rush);
   const solo = race.cars.length === 1; flag('#race', 'solo', solo); flag('#race', 'chase', !!race.police); if (!solo) { const of = `/${race.live.length}`, pos = el('#pos'); if (pos.dataset.of !== of) pos.dataset.of = of; }

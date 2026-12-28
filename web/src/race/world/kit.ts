@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { PLACES, type Place } from '../place';
 import { ROAD, type Track } from '../sim';
+import { island, outer, wallAt, type Bypass } from '../bypass';
 import { hr } from './hour';
 
 export const H = ROAD / 2, KERB = 0.16;
@@ -25,6 +26,12 @@ export class Layout {
     this.count = Math.round(t.length / 26); this.sp = t.length / this.count;
     for (let i = 0; i < this.count; i++) for (const [l, d, o] of [[this.left, -LAMP_D, 6], [this.right, LAMP_D, 6 + this.sp / 2]] as const) { const p = t.at(o + i * this.sp, d); l.push(new THREE.Vector3(p.x, LAMP_Y, p.z)); }
   }
+  /** The side lane at s on this side, if there is one (src/race/bypass.ts). */
+  lane(s: number, side: number): Bypass | undefined { const w = this.t.way(((s % this.t.length) + this.t.length) % this.t.length); return w && w.side === side ? w : undefined; }
+  /** Metres from the centre line to the foot of the houses. */
+  wall(s: number, side: number): number { const w = this.lane(s, side); return w ? wallAt(w, s) : H + this.walk; }
+  /** Would something standing here be in the way of a car in the side lane or its mouths? */
+  driven(s: number, d: number): boolean { const e = Math.abs(d), w = e > H - 0.01 ? this.lane(s, Math.sign(d)) : undefined; if (!w || e > outer(w, s) + 0.25) return false; return Math.abs(e - (H + w.near) / 2) > island(w, s) - 0.3; }
   curve(s: number): number { const { k, n, step } = this.t; return k[((Math.floor(s / step) % n) + n) % n]; }
   /** Strongest curvature near s, so a straight is really straight for the whole length of an object and the camera behind it. */
   bend(s: number, r = 14): number { let m = 0; for (let o = -r; o <= r; o += 4) m = Math.max(m, Math.abs(this.curve(s + o))); return m; }
@@ -40,7 +47,7 @@ export class Layout {
     const side = d < 0 ? -1 : 1;
     // Wet road throws lamp light back at whatever faces it
     if (y < 4) { const o = this.t.at(s, 0), dx = o.x - x, dz = o.z - z, e = (0.13 * Math.max(0, dx * nx + dz * nz) * Math.exp(-y / 2.5)) / (Math.hypot(dx, dz) + 0.1); r += e; g += e * 0.62; b += e * 0.34; }
-    if (this.houses(s, side)) { const p = this.t.at(s, side * (H + this.walk)), dx = p.x - x, dz = p.z - z, l = Math.hypot(dx, dz) + 0.3, e = 0.75 * Math.exp(-l / 3.2) * Math.max(0, Math.min(1, (5.2 - y) / 2)) * Math.max(0, 0.45 + (0.55 * (dx * nx + dz * nz)) / l); r += e; g += e * 0.6; b += e * 0.28; }
+    if (this.houses(s, side)) { const p = this.t.at(s, side * this.wall(s, side)), dx = p.x - x, dz = p.z - z, l = Math.hypot(dx, dz) + 0.3, e = 0.75 * Math.exp(-l / 3.2) * Math.max(0, Math.min(1, (5.2 - y) / 2)) * Math.max(0, 0.45 + (0.55 * (dx * nx + dz * nz)) / l); r += e; g += e * 0.6; b += e * 0.28; }
     out[0] = r; out[1] = g; out[2] = b;
   }
 }
@@ -60,7 +67,7 @@ export class Bag {
   get tris(): number { return this.i.length / 3; }
   /** Following shapes are in metres around this spot: -Z along the road, +X to the right of it. */
   at(s: number, d: number, y = 0, rot = 0, scale = 1): this {
-    const p = this.lay.t.at(s, d); this.s = s; this.d = d; this.m.makeRotationY(p.h + rot); if (scale !== 1) this.m.scale(this.v.set(scale, scale, scale)); this.m.setPosition(p.x, y, p.z); return this;
+    const p = this.lay.t.at(s, d); this.s = s; this.d = d; if (this.lay.driven(s, d)) { this.m.makeScale(0, 0, 0).setPosition(p.x, y, p.z); return this; } /* shrunk to a point it is dropped when packed */ this.m.makeRotationY(p.h + rot); if (scale !== 1) this.m.scale(this.v.set(scale, scale, scale)); this.m.setPosition(p.x, y, p.z); return this;
   }
   /** Like at(), for something that stands off the track's own direction. */
   stand(x: number, z: number, turn: number, s: number, d: number): this { this.s = s; this.d = d; this.m.makeRotationY(turn).setPosition(x, 0, z); return this; }

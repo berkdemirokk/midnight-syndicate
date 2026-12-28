@@ -3,6 +3,7 @@
  *  round. Sign words are ordinary words for trades. */
 import { BARK, BOARD, LEAF, MENU, ROOM, TILES } from './atlas';
 import type { City } from './cities';
+import { plates } from './detail';
 import type { House } from './houses';
 import { KERB, hex, mul, seeded, type Bag, type Cell, type Look, type RGB, type Rnd } from './kit';
 import { hr } from './hour';
@@ -15,6 +16,7 @@ const LANTERN = [cell(1408, 0, 64, 192), cell(1472, 0, 64, 192)];
 const SHOPS = ['お茶', '和菓子', '陶器', '抹茶処', '京扇子', '甘味処', '漬物', '湯豆腐', '和紙', '香', '染物', '蕎麦', '茶道具', '履物', '酒蔵', '宿'];
 /** Small wooden boards with brushed ink, two lanterns. No neon here. */
 const signs = (c: CanvasRenderingContext2D): void => {
+  plates(c, 'jp');
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; const r = seeded(78);
   const wood = (x: number, y: number, w: number, h: number, i: number, upright = false): void => { c.fillStyle = ['#c8a26a', '#8a5a30', '#3a2414', '#d8bc88'][i % 4]; c.fillRect(x, y, w, h); for (let k = 0; k < 30; k++) { c.fillStyle = r() < 0.5 ? '#00000022' : '#fff2'; if (upright) c.fillRect(x + r() * w, y, 1 + r() * 2, h); else c.fillRect(x, y + r() * h, w, 1 + r() * 2); } c.strokeStyle = '#1c1008'; c.lineWidth = 6; c.strokeRect(x + 3, y + 3, w - 6, h - 6); c.fillStyle = i % 4 === 2 ? '#f0e0bc' : '#140c06'; };
   SHOPS.forEach((t, i) => { const x = (i % 2) * 512, y = (i >> 1) * 64; wood(x, y, 512, 64, i); c.font = `800 44px ${FONT}`; c.fillText([...t].join(' '), x + 256, y + 34, 420); });
@@ -24,7 +26,7 @@ const signs = (c: CanvasRenderingContext2D): void => {
   c.restore();
 };
 
-const TIMBER = [0x5a3a26, 0x3e2a1e, 0x6a4430, 0x34261c, 0x503826].map(hex), PLASTER = [0xd8cdb4, 0xc8b48a, 0xb89878, 0xe2dccc, 0x9a8a70].map(hex), INK = hex(0x150f0b), BAMBOO = hex(0xb89a58), STONE = hex(0x8a867c);
+const TIMBER = [0x5a3a26, 0x3e2a1e, 0x6a4430, 0x34261c, 0x503826].map(hex), PLASTER = [0xd8cdb4, 0xc8b48a, 0xb89878, 0xe2dccc, 0x9a8a70].map(hex), INK = hex(0x150f0b), BAMBOO = hex(0xb89a58), WEATHERED = hex(0x7c7058), STONE = hex(0x8a867c);
 const NOREN = [0x1c2a50, 0x7a1c18, 0x2a4434, 0xd8ccae, 0x6a4a28].map(hex);
 /** The town's tiles are grey: the atlas's red ones with the red taken out. */
 const TILE: Look = { c: [0.14, 0.55, 1.1], cell: TILES, gloss: 0.15 }, RIDGE: Look = { c: hex(0x2c3034), gloss: 0.25 };
@@ -88,8 +90,8 @@ const house = (b: Bag, n: Bag, h: House): void => {
       const step = kind ? 0.17 : 0.24, sw = kind ? 0.055 : 0.07; for (let x = a + step / 2; x < c; x += step) F(x - sw / 2, x + sw / 2, KERB + 0.55, y1, 0.02, { c: mul(tone, 0.75) });
       for (const y of [KERB + 0.55, KERB + 1.55, y1 - 0.06]) F(a, c, y, y + 0.07, 0.035, { c: mul(tone, 0.85) });
       // inuyarai: split bamboo curving down to the lane
-      const P = [[0.05, 0.82], [0.28, 0.62], [0.44, 0.3], [0.5, 0.02]]; for (let i = 0; i < 3; i++) b.quad([a, KERB + P[i + 1][1], P[i + 1][0]], [c, KERB + P[i + 1][1], P[i + 1][0]], [c, KERB + P[i][1], P[i][0]], [a, KERB + P[i][1], P[i][0]], { c: mul(BAMBOO, 0.55 + i * 0.1), cell: BOARD }, [0, 0, 1, 0.2]);
-      for (let x = a + 0.1; x < c; x += 0.34) for (let i = 0; i < 3; i++) b.quad([x - 0.035, KERB + P[i + 1][1] + 0.02, P[i + 1][0] + 0.012], [x + 0.035, KERB + P[i + 1][1] + 0.02, P[i + 1][0] + 0.012], [x + 0.035, KERB + P[i][1] + 0.02, P[i][0] + 0.012], [x - 0.035, KERB + P[i][1] + 0.02, P[i][0] + 0.012], { c: BAMBOO }); }
+      const P = [[0.05, 0.82], [0.28, 0.62], [0.44, 0.3], [0.5, 0.02]]; for (let i = 0; i < 3; i++) b.quad([a, KERB + P[i + 1][1], P[i + 1][0]], [c, KERB + P[i + 1][1], P[i + 1][0]], [c, KERB + P[i][1], P[i][0]], [a, KERB + P[i][1], P[i][0]], { c: mul(WEATHERED, 0.6 + i * 0.1), cell: BOARD }, [0, 0, 1, 0.2]);
+      for (let x = a + 0.1; x < c; x += 0.34) for (let i = 0; i < 3; i++) b.quad([x - 0.035, KERB + P[i + 1][1] + 0.02, P[i + 1][0] + 0.012], [x + 0.035, KERB + P[i + 1][1] + 0.02, P[i + 1][0] + 0.012], [x + 0.035, KERB + P[i][1] + 0.02, P[i][0] + 0.012], [x - 0.035, KERB + P[i][1] + 0.02, P[i][0] + 0.012], { c: mul(WEATHERED, 1.25) }); }
     if (lamp) b.extra.push({ p: b.point((a + c) / 2, KERB + 1.5, 0.8), i: 2.2, c: [1, 0.62, 0.3] });
   }
   // The lower eave, and what sits on it: a small board now and then

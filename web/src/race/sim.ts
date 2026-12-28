@@ -5,6 +5,7 @@ import { CHASE_TIME, Police, chasePlace } from './police';
 import { Traffic, type Vehicle } from './traffic';
 import { DriftScore, GHOST_DT, Skills, targetPlace, type Ghost } from './modes';
 import { rampSpots, type Ramp } from './ramps';
+import { between, bypassOf, island, outer, through, type Bypass } from './bypass';
 import { Smash } from './smash';
 export const ROAD = 15;
 export const LAPS = 2;
@@ -18,8 +19,13 @@ export class Track {
   readonly n: number; readonly length: number; readonly step: number;
   /** jumps on this road; a race that has none leaves it empty */
   readonly ramps: Ramp[] = [];
+  /** the narrow lanes behind the pavement */
+  readonly bypass: Bypass[] = [];
+  /** The one whose kerb is open at s. */
+  way(s: number): Bypass | undefined { for (const b of this.bypass) if (s > b.a && s < b.b) return b; return undefined; }
   readonly x: Float32Array; readonly z: Float32Array; readonly tx: Float32Array; readonly tz: Float32Array; readonly k: Float32Array; readonly v: Float32Array;
   constructor(readonly place: PlaceId = 'coast') {
+    this.bypass.push(bypassOf(place));
     const PTS: [number, number][] = PLACES[place].pts as [number, number][], raw: [number, number][] = [], m = PTS.length;
     for (let i = 0; i < m; i++) for (let j = 0; j < 60; j++) {
       const [a, b, c, d] = [PTS[(i + m - 1) % m], PTS[i], PTS[(i + 1) % m], PTS[(i + 2) % m]], t = j / 60;
@@ -65,10 +71,13 @@ const WET_BITE = 0.8, WET_GRIP = 0.93;
 /** m/s², the rad/s of nose the wheel can trim in the air, and the speed the air takes, m/s² */
 const GRAVITY = 9.81, TRIM = 0.15, AIR_DRAG = 0.8;
 const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
+const EDGE: [number, number, number] = [0, 0, 0];
 const SPINE = [-AXLE, 0, AXLE];
 /** Fastest turn the car will take on at this speed, rad/s. */
 export const turnLimit = (v: number, spec: Spec): number => Math.min(Math.abs(v) * 0.11, (spec.grip * (spec.wet ? WET_GRIP : 1) * (1 + 0.1 * (v / spec.top) ** 2)) / Math.max(Math.abs(v), 6));
 
+/** Seconds of full-angle slide that earn each level of exit pull, and how long that pull lasts. */
+const LEVELS = [0.7, 1.6, 2.8], PULL = [0.3, 0.55, 0.85];
 export class CarSim {
   x = 0; z = 0; h = 0; vx = 0; vz = 0; yaw = 0; steer = 0; roll = 0; drift = 0; nitro = 0.5; boosting = false; gear = 1; rev = 0; throttle = 0; hit = 0; braking = false;
   /** For camera, sound and effects: rear tyre slip 0-1, accelerations in g (latG + = turning right), seconds since a gear change, slipstream 0-1, wall rubbing 0-1, side last touched (-1 left, 1 right). */
@@ -76,6 +85,8 @@ export class CarSim {
   idx = -1; s = 0; d = 0; lap = 0; done = 0; private last = -1;
   /** seconds of extra pull earned by a skill; knockout: which car out this was (0 still in); gone: cleared off the road */
   sling = 0; out = 0; gone = false;
+  /** For camera, sound and effects: seconds the slide in progress has run (linked bends count as one), the pull it has earned so far (0-3), pulls paid since the start (watch it change) and the level of the last one */
+  driftTime = 0; driftLevel = 0; driftBoosts = 0; boostLevel = 0; private charge = 0;
   /** seconds left spinning after a knock from the player, which way, and how long before it can happen again; seconds since traffic cost speed */
   spin = 0; spinDir = 1; spun = 0; bumped = 0;
   /** seconds since a hand was last on the wheel, brake or nitro: the gas is automatic and the road steers a little, so a car left alone still goes */
@@ -115,16 +126,25 @@ export class CarSim {
     // Deliberate only: the wheel is already hard over, then the brake is stabbed. Braking first and turning after just brakes.
     this.full = Math.abs(inp.steer) > 0.95 && inp.steer * this.full >= 0 ? this.full + Math.sign(inp.steer) * dt : 0; this.stab = inp.brake > 0.9 ? this.stab + dt : 0;
     let beta = fwd ? wrap(Math.atan2(-this.vx, -this.vz) - this.h) : 0; // nose right of where the car is going: +
-    if (!this.sliding && u > 17 && this.stab > 0.08 && this.stab < (this.spec.wet ? 0.45 : 0.3) && Math.abs(this.full) - this.stab > 0.08 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
+    if (!this.sliding && u > 17 && this.stab > 0.08 && this.stab < (this.spec.wet ? 0.45 : 0.3) && Math.abs(this.full) - this.stab > 0.04 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
     // The easy way in: the wheel was already hard over, and the brake is then held down. Braking before turning never does it, so braking for a bend is left alone.
     if (!this.sliding && u > 25 && this.stab >= 0.4 && this.stab - dt < 0.4 && Math.abs(this.full) - this.stab > 0.35 && Math.abs(this.steer) > 0.75) { this.sliding = Math.sign(this.steer); this.off = this.counter = 0; }
     if (this.sliding) {
       this.off = Math.abs(inp.steer) < 0.5 ? this.off + dt : 0; this.counter = inp.steer * this.sliding < -0.5 ? this.counter + dt : 0;
-      const open = Math.abs(t.k[(this.idx + Math.round(v * 0.15)) % t.k.length]) < 0.004; // the bend is over: catch it sooner
+      const k = t.k[(this.idx + Math.round(v * 0.15)) % t.k.length], open = Math.abs(k) < 0.004; // the bend is over: catch it sooner
       const long = this.spec.wet ? 1.45 : 1; // water lets the slide run on
-      if (this.off > (open ? 0.1 : 0.28) * long || this.counter > (open ? 0.15 : 0.4) * long || u < 14 || !fwd) { this.sliding = 0; this.self = this.turn + this.yaw; } // carry the swing over: no snap
+      // The other button into a bend the other way flicks the tail across: one long slide, not two short ones.
+      if (this.counter > 0.12 && t.k[(this.idx + Math.round(v * 0.25)) % t.k.length] * this.sliding < -0.006) { this.sliding = -this.sliding; this.off = this.counter = 0; }
+      // A thumb shaping the line taps, so letting go has to last to mean it.
+      if (this.off > (open ? 0.28 : 0.45) * long || this.counter > (open ? 0.18 : 0.4) * long || u < 14 || !fwd) {
+        if (u >= 14 && fwd && this.driftLevel) { this.boostLevel = this.driftLevel; this.driftBoosts++; this.sling = Math.max(this.sling, PULL[this.driftLevel - 1]); } // a short pull out of a well held one
+        this.sliding = 0; this.self = this.turn + this.yaw; // carry the swing over: no snap
+      } else {
+        this.driftTime += dt; if (this.hit > 0.25) this.charge = 0; else this.charge += dt * Math.min(1, Math.abs(beta) / 0.4);
+        this.driftLevel = this.charge >= LEVELS[2] ? 3 : this.charge >= LEVELS[1] ? 2 : this.charge >= LEVELS[0] ? 1 : 0;
+      }
     }
-
+    if (!this.sliding) this.driftTime = this.driftLevel = this.charge = 0;
     // Along the road: tyre-limited off the line, then engine power against air drag; a short torque cut on each change.
     const e = sp.engine, aero = sp.aero ?? 1, roll = 0.35, spin = v < 14 && inp.throttle > 0.5 ? 1 - v / 14 : 0;
     let a = inp.throttle * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1);
@@ -137,7 +157,7 @@ export class CarSim {
     let resist = ((e * KNEE) / sp.top - roll) * aero * (v / sp.top) ** 2 * (1 - 0.55 * this.draft) + roll;
     if (inp.throttle < 0.05) resist += 1.2 + 0.25 * (GEARS - this.gear); // engine braking
     const stop = this.pedal * (sp.brake ?? 14) * BITE * (sp.wet ? WET_BITE : 1) * (this.sliding ? 0.45 : 1);
-    if (this.sliding) resist += 3.5 * Math.sin(beta) ** 2 + 0.3;
+    if (this.sliding) resist += 7 * Math.sin(beta) ** 2 + 1.2;
 
     let ax = 0; // lateral acceleration, + right
     if (!fwd) { // parking speeds and reverse: the car goes where it points
@@ -153,8 +173,9 @@ export class CarSim {
         // The wheel sets both the angle and the line: into the slide is deeper and tighter, away from it is shallower and wider.
         const sd = this.sliding, into = this.steer * sd, want = sd * clamp(0.36 + 0.2 * into + 0.08 * this.pedal, 0.14, 0.62) * (sp.drift ?? 1) * (sp.wet ? 1.12 : 1);
         // Left alone the slide follows the bend it is in; the wheel tightens or opens that line.
-        const bend = Math.max(0, t.k[(this.idx + Math.round(v * 0.1)) % t.k.length] * sd) * v, max = grip / Math.max(v, 14), rate = clamp(bend + max * (0.1 + (into > 0 ? 0.65 : 0.55) * into), -0.3, max * 1.25);
-        this.turn += (sd * rate - this.turn) * Math.min(1, dt * 9); beta += (want - beta) * Math.min(1, dt * (sp.wet ? 3.4 : 4.2) * (sp.drift ?? 1));
+        const bend = Math.max(0, t.k[(this.idx + Math.round(v * 0.1)) % t.k.length] * sd) * v, max = grip / Math.max(v, 14), rate = clamp(bend + max * (0.1 + (into > 0 ? 0.65 : 0.55) * into), -0.3, max * 1.05);
+        const nx = this.idx % t.n, out = this.d + (this.vz * t.tx[nx] - this.vx * t.tz[nx]) * 0.4, ease = t.bypass.length && t.way(this.s) ? 0 : Math.sign(out) * clamp((Math.abs(out) - 3.5) * 0.05, 0, 0.3); // carried towards a wall, the line eases back in
+        this.turn += (sd * rate - ease - this.turn) * Math.min(1, dt * 9); beta += (want - beta) * Math.min(1, dt * (sp.wet ? 4.6 : 5.6) * (sp.drift ?? 1));
         dir -= this.turn * dt; this.h = dir - beta; ax = this.turn * v;
         this.nitro = Math.min(1, this.nitro + dt * 0.3 * (Math.abs(beta) / 0.5) * Math.min(1.4, v / 45));
       } else {
@@ -200,7 +221,7 @@ export class CarSim {
     const v = this.speed, k = v > 1 ? Math.max(0, v - AIR_DRAG * dt) / v : 1; this.vx *= k; this.vz *= k; // never gaining on a car that stayed down with its foot in
     this.steer += clamp(inp.steer - this.steer, -dt * 8, dt * 8); this.h -= this.steer * TRIM * dt;
     this.x += this.vx * dt; this.z += this.vz * dt; this.roll += (v * dt) / 0.372;
-    this.turn = this.self = this.kick = this.yaw = this.sliding = this.pedal = this.drift = this.slip = this.latG = this.longG = 0; this.boosting = false; this.braking = inp.brake > 0.1;
+    this.turn = this.self = this.kick = this.yaw = this.sliding = this.driftTime = this.driftLevel = this.charge = this.pedal = this.drift = this.slip = this.latG = this.longG = 0; this.boosting = false; this.braking = inp.brake > 0.1;
     this.nitro = Math.min(1, this.nitro + dt * 0.022);
     this.box(dt, v, inp.throttle, 0); this.hit = Math.max(0, this.hit - dt * 3); this.scrape = Math.max(0, this.scrape - dt * 6); this.walls(t, dt); this.count(t);
     if (this.y > 0) return;
@@ -232,7 +253,7 @@ export class CarSim {
   /** Knocked round: one turn while the speed bleeds off, then pointed down the road again. */
   private spinOut(dt: number, t: Track): void {
     this.spin -= dt; this.h += this.spinDir * dt * Math.PI; const k = Math.exp(-dt * 0.6); this.vx *= k; this.vz *= k;
-    this.x += this.vx * dt; this.z += this.vz * dt; this.slip = 1; this.boosting = false; this.sliding = 0;
+    this.x += this.vx * dt; this.z += this.vz * dt; this.slip = 1; this.boosting = false; this.sliding = this.driftTime = this.driftLevel = 0;
     this.box(dt, this.speed, 0, 0); this.hit = Math.max(0, this.hit - dt * 3); this.walls(t, dt); this.count(t);
     if (this.spin <= 0) { const i = this.idx % t.n; this.h = Math.atan2(-t.tx[i], -t.tz[i]); this.turn = this.self = this.kick = 0; const v = Math.max(8, this.speed); this.vx = t.tx[i] * v; this.vz = t.tz[i] * v; }
   }
@@ -245,20 +266,27 @@ export class CarSim {
   /** Both ends of the car against the barriers: it slides along them and pays for the angle it arrived at. */
   walls(t: Track, dt = 0): void {
     const n = this.locate(t), fx = -Math.sin(this.h), fz = -Math.cos(this.h), across = fz * n.tx - fx * n.tz; // metres of d per metre of nose
-    let over = -0.08, sg = 0; // within a few centimetres still counts: the nose keeps turning away
-    for (const p of SPINE) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
+    const way = t.bypass.length ? t.way(n.s) : undefined;
+    let over = -0.08, sg = 0, lean = 0; // within a few centimetres still counts: the nose keeps turning away
+    if (way) { // the road, the island and the lane behind it: the car is held between the two edges it is between
+      const sd = way.side, [lo, hi, lane] = between(way, n.s, n.d * sd, EDGE), split = island(way, n.s) > 0;
+      for (const p of SPINE) { const e = (n.d + p * across) * sd, m = p ? 0.9 : 1.05, a = e - hi + m, b = lo + m - e; if (a > over) { over = a; sg = sd; } if (b > over) { over = b; sg = -sd; } }
+      if (sg === sd) lean = split && !lane ? island(way, n.s) - island(way, n.s + 1) : outer(way, n.s + 1) - outer(way, n.s); else if (sg && lane) lean = island(way, n.s + 1) - island(way, n.s);
+      lean *= sd; // how far that edge moves to the right for each metre of road
+    } else for (const p of SPINE) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
     if (!sg) return;
-    const nx = -n.tz * sg, nz = n.tx * sg, deep = Math.max(0, over); this.x -= nx * deep; this.z -= nz * deep; this.d -= deep * sg;
+    const unit = 1 / Math.hypot(1, lean), wx = (n.tx - n.tz * lean) * unit, wz = (n.tz + n.tx * lean) * unit; // the way the barrier runs
+    const nx = -wz * sg, nz = wx * sg, deep = Math.max(0, over); this.x -= nx * deep; this.z -= nz * deep; this.d -= deep * sg;
     const out = this.vx * nx + this.vz * nz; let ax = this.vx - nx * out, az = this.vz - nz * out; const along = Math.hypot(ax, az);
     // Friction: a share of the blow plus a steady rub; a square hit costs much more than a glance.
     const blow = out > 1.5 ? out : 0, lost = Math.min(along * 0.82, Math.max(0, blow - 3) * 0.6 + Math.max(0, blow - 10) * 0.3 + (this.scrape < 0.1 && blow ? along * Math.min(0.1, along * 0.0025) : 0) + (1.5 + Math.min(14, along * 0.4)) * dt), keep = along > 0.01 ? (along - lost) / along : 0; ax *= keep; az *= keep;
     const rest = out > 0 ? -out * 0.12 : out; this.vx = ax + nx * rest; this.vz = az + nz * rest;
     // The barrier turns the nose along the road, so a car can never stay pinned to it.
-    const dh = wrap(Math.atan2(-n.tx, -n.tz) - this.h);
-    if (across * sg > 0.01 || Math.abs(dh) > 1.6) { this.h += clamp(dh, -1, 1) * Math.min(0.3, Math.max(0, out) * 0.016) + clamp(dh, -dt * 1.8, dt * 1.8); this.turn *= 1 - Math.min(0.6, Math.max(0, out) * 0.05); }
+    const dh = wrap(Math.atan2(-wx, -wz) - this.h);
+    if (fx * nx + fz * nz > 0.01 || Math.abs(dh) > 1.6) { this.h += clamp(dh, -1, 1) * Math.min(0.3, Math.max(0, out) * 0.016) + clamp(dh, -dt * 1.8, dt * 1.8); this.turn *= 1 - Math.min(0.6, Math.max(0, out) * 0.05); }
     if (out > 8) this.sliding = 0;
     if (out > 14) { // a real crash: the car rolls on a little and is brought round to the road before the pull comes back
-      this.recover = 2.5; const go = Math.max(along - lost, 7); this.vx = n.tx * go + nx * rest; this.vz = n.tz * go + nz * rest;
+      this.recover = 2.5; const go = Math.max(along - lost, 7); this.vx = wx * go + nx * rest; this.vz = wz * go + nz * rest;
     }
     this.scrape = Math.max(this.scrape, Math.min(1, 0.25 + along / 40)); this.hit = Math.max(this.hit, clamp(out / 12, 0, 1)); this.hitSide = Math.sign(nz * fx - nx * fz) || 1;
   }
@@ -304,22 +332,36 @@ const ahead = (t: Track, c: CarSim, m: number): number => t.k[Math.floor((c.s + 
 export class Rival {
   // refilled every step, so three drivers at 120 Hz leave no garbage
   private readonly out: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; private readonly aim = { x: 0, z: 0, h: 0 };
-  private line?: Float32Array; private pace?: Float32Array; private shift = 0; private pass = 0; private passUntil = 0; private slipUntil = 0; private slipKind = 0; private nextSlip = 0; private rnd: number; private flick = 0; private since = 0; private band = 0; private catch = 0; private skip = false; private settle = 0; private side = 0; private calm = 0; private clock = 0;
+  private line?: Float32Array; private pace?: Float32Array; /** the same with every bypass taken */ private lineB?: Float32Array; private paceB?: Float32Array; /** the bypass decided on, or passed by */ private via?: Bypass; private seen?: Bypass; /** 1: takes every bypass, 0: none; otherwise by temper */ keen = -1; private shift = 0; private pass = 0; private passUntil = 0; private slipUntil = 0; private slipKind = 0; private nextSlip = 0; private rnd: number; private flick = 0; private since = 0; private band = 0; private catch = 0; private skip = false; private settle = 0; private side = 0; private calm = 0; private clock = 0;
   /** skill about 0.85 to 1.05. lane: which side of the line this driver likes. seed 0: never makes mistakes. */
   constructor(readonly car: CarSim, readonly skill: number, private readonly lane: number, private readonly seed = 0, readonly style: Style = 'clean') { this.rnd = seed | 0; this.nextSlip = seed ? 6 + this.random() * 20 : 1e9; }
   private random(): number { this.rnd = (this.rnd + 0x6d2b79f5) | 0; let t = Math.imul(this.rnd ^ (this.rnd >>> 15), 1 | this.rnd); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  /** Some way before the kerb opens a driver makes up its mind: the bold one goes for the short way more often. */
+  private choose(t: Track): void {
+    const c = this.car; if (this.via && ((c.s - this.via.b + t.length * 1.5) % t.length) - t.length / 2 > 0) this.via = undefined;
+    if (this.via) { const u = c.s - this.via.a; if (u > 34 && u < 60 && c.d * this.via.side < 7.5 + (u - 34) * 0.15) this.via = undefined; } // held out by others: too late, stay on the road
+    for (const b of t.bypass) {
+      const g = b.a - c.s; if (g < 0 || g > 60) { if (this.seen === b && g < -60) this.seen = undefined; continue; } if (this.seen === b) continue;
+      this.seen = b; if (!(this.keen < 0 ? !!this.seed && this.random() < (this.style === 'aggressive' ? 0.55 : 0.3) : this.keen)) continue;
+      if (!this.lineB) { const n = (this.lineB = this.line!.slice()); for (let i = 0; i < t.n; i++) { const w = t.way(i * t.step); if (w) n[i] = through(w, i * t.step, n[i]); }
+        this.paceB = speeds(t, n, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill); }
+      this.via = b;
+    }
+  }
   drive(t: Track, all: CarSim[], player: CarSim, time: number, traffic: Vehicle[] = []): Input {
     const c = this.car, v = c.speed, kerb = ROAD / 2 - 2;
     if (c.air) { const o = this.out; o.steer = 0; o.throttle = 1; o.brake = 0; o.nitro = false; return o; } // hands off until it is down
     this.line ??= racingLine(t, clamp(4.4 + this.lane * 0.3, 3.8, 5));
     this.pace ??= speeds(t, this.line, c.spec.grip * (c.spec.wet ? WET_GRIP : 1) * 0.74 * this.skill ** 2, (c.spec.brake ?? 14) * BITE * (c.spec.wet ? WET_BITE : 1) * 0.77 * this.skill);
     const dt = clamp(time - this.clock, 0, 0.1); this.clock = time;
+    if (t.bypass.length) this.choose(t);
+    const lines = this.via ? this.lineB! : this.line, paces = this.via ? this.paceB! : this.pace, within = this.via && c.s > this.via.a + 6 && c.s < this.via.b - 6;
     if (time > this.nextSlip) { this.slipKind = this.random() < 0.5 ? 1 : -1; this.slipUntil = time + 1.1; this.nextSlip = time + 14 + this.random() * 22; }
-    const slip = this.seed && time < this.slipUntil ? this.slipKind : 0;
+    const slip = this.seed && !within && time < this.slipUntil ? this.slipKind : 0;
     const look = 9 + v * 0.55, ai = Math.floor((c.s + look) / t.step) % t.n;
     // In a field the side a driver likes stays half a metre inside the kerb: the wide-line rival otherwise ran its exits along the barrier (Beyoglu, Balat).
     // Alone (the scripted runs that set the time and drift targets) the line is left as it was.
-    const edge = all.length > 1 ? 0.5 : 0; let d = clamp(this.line[ai] + this.lane * 0.3, edge - kerb, kerb - edge), hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
+    const edge = all.length > 1 ? 0.5 : 0; let d = clamp(lines[ai] + this.lane * 0.3, edge - kerb, kerb - edge), hold = 99, push = 0; // hold: speed cap behind a car; push: wheel away from one alongside
     const bend = t.k[Math.floor((c.s + 30 + v) / t.step) % t.n], straight = Math.abs(bend) < 0.004 && Math.abs(t.k[c.idx]) < 0.004, mine = across(t, c);
     for (const o of all) {
       if (o === c) continue; const g = gap(t, c, o), closing = v - o.speed, od = across(t, o);
@@ -348,7 +390,7 @@ export class Rival {
       if (g < 6 + v * 0.3 && Math.abs(o.d - mine) < 2.4) push += Math.sign(mine - o.d) * (2.6 - Math.abs(o.d - mine));
     }
     // A roadblock: line up with the open side in good time
-    const way = c.detour; if (way) { const g = ((way.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > -6 && g < 40 + v * 2) { d = way.d; if (g < 20 + v && Math.abs(way.d - mine) > 1.5) hold = Math.min(hold, 22); this.shift += clamp(d - this.line[ai] - this.shift, -0.1, 0.1); } }
+    const way = c.detour; if (way) { const g = ((way.s - c.s + t.length * 1.5) % t.length) - t.length / 2; if (g > -6 && g < 40 + v * 2) { d = way.d; if (g < 20 + v && Math.abs(way.d - mine) > 1.5) hold = Math.min(hold, 22); this.shift += clamp(d - lines[ai] - this.shift, -0.1, 0.1); } }
     // A ramp ahead: take it square down the middle, or give it a clear berth; never clip its edge. With someone alongside, go round.
     let jump = false;
     for (const r of t.ramps ?? []) {
@@ -358,16 +400,17 @@ export class Rival {
       d = !beside && Math.abs(off) < r.half + 1.8 ? r.d : r.d + (Math.sign(beside ? mine - r.d : off) || 1) * (r.half + 1.5);
       push = beside ? push : 0;
     }
+    if (within) { d = lines[ai]; push = 0; jump = true; } // one car wide: no going round in there
     if (push * c.d > 0 && Math.abs(c.d) > kerb - 0.8) push = 0; // never shove itself into the barrier
     if (slip === -1) d += bend > 0 ? -1.6 : 1.6; // runs a touch wide
-    d = clamp(d, edge - kerb, kerb - edge); this.shift += clamp(d - this.line[ai] - this.shift, -0.05, 0.05); // giving room or going round keeps the same half metre off the kerb
-    const p = t.at(c.s + look, clamp(this.line[ai] + this.shift, -kerb, kerb), this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
+    if (!within) d = clamp(d, edge - kerb, kerb - edge); this.shift += clamp(d - lines[ai] - this.shift, -0.05, 0.05); // giving room or going round keeps the same half metre off the kerb
+    const p = t.at(c.s + look, this.via ? lines[ai] + this.shift : clamp(lines[ai] + this.shift, -kerb, kerb), this.aim), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), going = v > 5 ? Math.atan2(-c.vx, -c.vz) : c.h;
     // Aim at a point ahead, lean on the bend already there, and damp the swing so the wheel does not hunt.
     const turn = (-2 * Math.max(v, 8) * Math.sin(wrap(want - going))) / Math.hypot(p.x - c.x, p.z - c.z) * 1.25 - 0.25 * (c.turnRate - v * t.k[(c.idx + 4) % t.n]);
     const lead = c.progress(t) - player.progress(t), help = clamp(-lead / 3000, -0.015, 0.02); // small and only in the target speed
     // Looking half a second on: if that ends up at the barrier, turn away from it and ease off.
-    const nt = c.idx % t.n, drifting = c.d + (-c.vx * t.tz[nt] + c.vz * t.tx[nt]) * 0.55, over = Math.max(0, Math.abs(drifting) - kerb);
-    let vmax = this.pace[Math.floor((c.s + v * 0.14) / t.step) % t.n] * (1 + help) * (slip === 1 ? 1.09 : 1);
+    const nt = c.idx % t.n, drifting = c.d + (-c.vx * t.tz[nt] + c.vz * t.tx[nt]) * 0.55, over = within ? 0 : Math.max(0, Math.abs(drifting) - kerb);
+    let vmax = paces[Math.floor((c.s + v * 0.14) / t.step) % t.n] * (1 + help) * (slip === 1 ? 1.09 : 1);
     if (over > 0) vmax *= 1 - Math.min(0.12, over * 0.05);
     vmax = Math.max(8, Math.min(vmax, hold));
     // Never full lock: that with the brake is the player's drift button.
@@ -393,7 +436,7 @@ export class Rival {
           this.catch -= dt; o.steer = -sd * clamp(angle * 2.2, 0.55, 1); if (angle < 0.1 || this.catch <= 0) { this.flick = 0; this.since = 0; this.calm = 12; this.settle = 2; this.side = sd; }
         } else {
           // Held on its line: more wheel into the slide tightens it, a touch of opposite lock opens it. Never long in between, or the car gathers it up by itself.
-          const aim = clamp((this.line[ai] + this.shift) * sd, 1.5 - kerb, kerb - 2.5); let into = clamp(0.15 + 0.45 * (aim - pos), -0.5, 1);
+          const aim = clamp((lines[ai] + this.shift) * sd, 1.5 - kerb, kerb - 2.5); let into = clamp(0.15 + 0.45 * (aim - pos), -0.5, 1);
           if (Math.abs(into) < 0.5) { this.band += dt; if (this.band > 0.18) { into = into < 0 ? -0.5 : 0.5; this.band = 0; } } else this.band = 0;
           o.steer = sd * into; if (pos < aim - 1.5) o.throttle = 0.5; // off the gas a little: a tighter arc
           const open = Math.abs(ahead(t, c, v * 0.4)) < 0.004, lost = s > 0.45 && angle < 0.1, edge = pos > kerb + 0.5 || c.d * sd > kerb - 1;

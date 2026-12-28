@@ -1,12 +1,13 @@
 /**
- * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|down|pack|bump|wrong|finish|curve puts the player in that situation and holds it.
+ * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|down|pack|bump|wrong|finish|curve|damage|lane (?at=seconds) puts the player in that situation and holds it.
  * Only view.ts calls this, and only in autopilot (?auto) runs; a player's race never reaches it. It is the one place that writes the simulation.
  */
-import { cam } from '../ctx';
+import type { Damage } from '../car/damage';
+import { cam, q } from '../ctx';
 import { Fx } from './fx';
 import { Rival, ROAD, type Input, type Race } from './sim';
 
-export const demo = (name: string, race: Race, frame: (dt: number) => void): void => {
+export const demo = (name: string, race: Race, frame: (dt: number) => void, damage: (c: Race['player']) => Damage): void => {
   const T = race.track, me = race.player, N: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
   const put = (c: typeof me, s: number, d: number, v: number): void => { c.place(T, s, d); c.lap = 0; c.vx = -Math.sin(c.h) * v; c.vz = -Math.cos(c.h) * v; };
   // curve: the autopilot's first 45 s from the grid, camera values collected on window.__curve (30 per second, nothing drawn)
@@ -35,7 +36,21 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void): voi
   else if (name === 'pack') { put(me, 80, 2.5, 46); [[9, -2.6, 45], [17, 2, 44], [28, -1, 43]].forEach(([ds, d, v], i) => put(race.cars[i], 80 + ds, d, v)); run = 0.9; }
   else if (name === 'bump') { put(me, 80, 0.4, 48); put(race.cars[0], 86, -0.6, 36); run = 0.3; }
   else if (name === 'wrong') { put(me, 80, 0, 14); me.h += Math.PI; me.vx *= -1; me.vz *= -1; run = 0.9; script = () => ({ ...N, steer: 0.01 }); } // hands on the wheel, or the car turns itself round
+  // the side lane: coming up to it, in its mouth and inside, one rival ahead
+  else if (name === 'lane') { const b = T.bypass[0], auto = new Rival(me, 0.95, 0); auto.keen = 1; put(me, b.a - 90, 0, 34); put(race.cars[0], b.a - 60, 0, 34); race.rivals[0].keen = 1; script = () => auto.drive(T, [me], me, race.clock); run = +(q.get('at') ?? 3); }
   else if (name === 'finish') { put(me, T.length - 40, 1, 40); me.lap = race.laps - 1; run = 4.4; } // the last metres, then the turn round the car's nose
+  // damage: nothing moves; ?dmg=light|heavy marks the player and a rival turned towards the lens (?dmg=none leaves both clean), ?side= turns the player's car
+  else if (name === 'damage') {
+    const level = q.get('dmg') ?? 'heavy', turn = +(q.get('side') ?? 0.9), rival = race.cars[0];
+    put(me, 80, 1.8, 20); me.h += turn; put(rival, 86.5, -2.2, 0); rival.h += +(q.get('rh') ?? 2.5);
+    race.step = () => {}; for (let i = 0; i < 45; i++) frame(1 / 30);
+    for (const [c, sg] of [[me, turn > 0 ? -1 : 1], [rival, -1]] as const) { // the flank the lens sees
+      const d = damage(c);
+      if (level === 'light') { d.rub(sg * 0.95, 0.52, 0.7, 0.5); d.knock(sg * 0.85, 0.55, -1.6, 0.25); }
+      if (level === 'heavy') { for (const z of [-0.9, 0.7]) d.rub(sg * 0.95, 0.52, z, 2); d.knock(sg * 0.6, 0.5, -2.1, 1); d.knock(sg * 0.7, 0.6, 2.1, 0.95); d.knock(sg * 0.95, 0.55, 0, 0.7); d.knock(-sg * 0.6, 0.55, 2.1, 0.6); }
+    }
+    for (let i = 0; i < 30; i++) frame(1 / 30); return;
+  }
   else return;
   const step = race.step.bind(race), DT = 1 / 120;
   race.step = dt => { age += dt; step(dt, script()); };

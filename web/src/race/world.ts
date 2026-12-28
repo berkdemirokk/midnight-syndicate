@@ -21,6 +21,7 @@ import { italianShore, italianSigns } from './world/italy';
 import { beacon, tokyoSigns } from './world/tokyo';
 import { CITIES } from './world/cities';
 import { rain as rainfall } from './world/rain';
+import { sideLane } from './world/lane';
 import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
@@ -59,7 +60,7 @@ export class World {
     const dense = lay.place.street.edge === 'kerb', cut = dense ? 2 : 1, atN = (s: number): number => Math.min(n * cut - 1, Math.floor((((s % t.length) + t.length) % t.length) / (D.chunk / cut)));
     const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), lit = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c], lit[c]); }
-    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars);
+    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars); sideLane(lay, s => halves[atN(s)], this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
     const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
     // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings

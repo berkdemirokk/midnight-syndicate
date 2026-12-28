@@ -7,6 +7,7 @@ import { BEND, H, KERB, type Layout } from './kit';
 import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { CITIES } from './cities';
+import { island, outer, wallAt } from '../bypass';
 
 export interface Reflect { tex: { value: THREE.Texture | null }; mat: { value: THREE.Matrix4 }; on: { value: number }; }
 type Kind = 'road' | 'pave' | 'mark' | 'sea';
@@ -14,14 +15,14 @@ const TAPS = tier === 'phone' ? 4 : 7;
 
 /** The quarter's lanes are laid in stone setts: rows of small rough stones, each its own shade, dark open joints that hold the rain; no lane paint.
  *  Far off, where a pixel covers many stones, they average into one worn grey. Between the two distances the asphalt runs on. */
-const setts = (lay: Layout): string => { const [a, b] = lay.place.setts ?? [0, 0]; if (!(b > a)) return ''; return `
-      { float cob=smoothstep(${(a - 5).toFixed(1)},${(a + 5).toFixed(1)},vK.y)*(1.-smoothstep(${(b - 5).toFixed(1)},${(b + 5).toFixed(1)},vK.y));
+const setts = (lay: Layout): string => { const [a, b] = lay.place.setts ?? [0, 0], quarter = b > a ? `smoothstep(${(a - 5).toFixed(1)},${(a + 5).toFixed(1)},vK.y)*(1.-smoothstep(${(b - 5).toFixed(1)},${(b + 5).toFixed(1)},vK.y))` : '0.'; return ` // the quarter's lanes, and everywhere the side lane beyond the kerb line
+      { float side=smoothstep(7.5,8.1,abs(vK.x)),cob=max(${quarter},side);
         if(cob>0.){ vec2 q=vec2(vK.x/.2,vK.y/.16); float row=floor(q.y); q.x+=fract(row*.618)+(texture2D(nz,vec2(row*.13,.5)).g-.5)*.4; vec2 c=floor(q),f=fract(q);
           float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),h2=fract(h*91.7); vec2 e=min(f,1.-f)*vec2(.2,.16); float fw=max(fwidth(vK.x),fwidth(vK.y));
           float j=min(e.x,e.y)+(h2-.5)*.012, joint=(1.-smoothstep(.01,.026+fw,j)), crown=smoothstep(.0,.09,j), far2=smoothstep(.035,.11,fw); joint*=1.-far2;
           vec3 sc=mix(vec3(.30,.28,.25),vec3(.36,.31,.26),step(.7,h2))*(.62+.6*h)*(1.+(grit-.5)*.5)*(.86+.18*crown);
           vec3 col=mix(mix(sc,vec3(.04,.035,.03),joint),vec3(.25,.23,.205)*(1.+(grit-.5)*.3),far2);
-          diffuseColor.rgb=mix(diffuseColor.rgb,col*${hr.sun ? '1.05' : '.85'},cob); pud=mix(pud,max(pud*.55,joint*${hr.rain ? '.95' : '.7'}),cob); damp=mix(damp,max(damp,.55+joint*.45),cob); rgh=mix(rgh,mix(.62,.3,damp),cob); } }`; };
+          diffuseColor.rgb=mix(diffuseColor.rgb,col*${hr.sun ? 'mix(.6,.5,side)' : '.85'},cob); pud=mix(pud,max(pud*.55,joint*${hr.rain ? '.95' : hr.sun ? 'mix(.3,.7,side)' : '.7'}),cob); damp=mix(damp,max(damp,${hr.sun ? '.55*side' : '.55'}+joint*.45),cob); rgh=mix(rgh,mix(.62,.3,damp),cob); } }`; };
 
 const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
   const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 }); if (mask) m.addEventListener('dispose', () => mask.dispose()); // the shader holds it, so nobody else would free it
@@ -35,7 +36,7 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
       vec4 M=texture2D(mk,vec2(vK.x/15.+.5,vK.y/${(lay.t.length / Math.round(lay.t.length / 60)).toFixed(4)})); vec4 Z=texture2D(nz,wP.xz*.021),Y=texture2D(nz,wP.xz*.13);
       float far=smoothstep(30.,140.,length(cameraPosition-wP));
       // Water stands shallow where the road is worn or falls away: in the wheel tracks and against the gutters; rims are soft and the stones of the asphalt poke through
-      float dl=abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),track=exp(-dl*dl*6.),gut=smoothstep(6.0,7.35,abs(vK.x)),run=texture2D(nz,vec2(vK.x*.13,vK.y*.017)).g;
+      float dl=abs(abs(mod(vK.x+2.5,5.)-2.5)-.82),track=exp(-dl*dl*6.),gut=smoothstep(6.0,7.35,abs(vK.x))*(1.-1.35*smoothstep(7.5,8.6,abs(vK.x))),run=texture2D(nz,vec2(vK.x*.13,vK.y*.017)).g;
       float water=(Z.r-.5)*.55+(Y.g-.5)*.34*(1.-far*.6)+(run-.5)*.55*track+track*.07+gut*.2+(M.b-.55)*-.3;
       float stone=texture2D(nz,vK.xy*vec2(2.3,1.9)).b,grit=texture2D(nz,vK.xy*vec2(1.37,1.13)+.21).b,px=max(fwidth(vK.x),1e-4),py=max(fwidth(vK.y),1e-4); ${hr.sun ? `pud=smoothstep(.34,.52,water+gut*.12+(stone-.5)*.16*(1.-far)); damp=clamp((Z.a-.6)*1.2+gut*.35+pud,0.,1.);` : `pud=smoothstep(.05,.30,water+(stone-.5)*.16*(1.-far)${hr.rain ? '+.19' : ''}); damp=clamp(.55+(Z.a-.5)*.7+(Y.r-.5)*.3+track*.18+gut*.2+pud,0.,1.);`}
       vec3 a2=texture2D(map,vMapUv*.31+.37).rgb; diffuseColor.rgb=mix(diffuseColor.rgb,a2,.45); diffuseColor.rgb*=M.r*2.1*(1.+(grit-.5)*.55+(stone-.5)*.25);
@@ -111,11 +112,13 @@ const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, r
   return m;
 };
 
-/** Strip along the lap. pts: [lateral offset, height, u]; trk carries lateral, distance and how sharp the bend is. */
-export const strip = (lay: Layout, pts: readonly (readonly [number, number, number])[], from: number, to: number, vPer: number, stepLen = 4): THREE.BufferGeometry => {
+type Across = readonly (readonly [number, number, number])[];
+/** Strip along the lap. pts: [lateral offset, height, u], or how they lie at each distance; trk carries lateral, distance and how sharp the bend is. */
+export const strip = (lay: Layout, shape: Across | ((s: number) => Across), from: number, to: number, vPer: number, stepLen = 4): THREE.BufferGeometry => {
+  let pts = typeof shape === 'function' ? shape(from) : shape;
   const n = Math.max(1, Math.round((to - from) / stepLen)), P: number[] = [], U: number[] = [], K: number[] = [], N: number[] = [], I: number[] = [], w = (pts.length - 1) * 2;
   for (let i = 0; i <= n; i++) {
-    const s = from + ((to - from) * i) / n, b = Math.min(1, Math.max(0, (lay.bend(s, 8) - BEND) * 900));
+    const s = from + ((to - from) * i) / n; if (typeof shape === 'function') pts = shape(s); const b = Math.min(1, Math.max(0, (lay.bend(s, 8) - BEND) * 900));
     for (let q = 0; q < pts.length - 1; q++) { const [A, B] = [pts[q], pts[q + 1]], L = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, o = lay.t.at(s, 0), rx = Math.cos(o.h), rz = -Math.sin(o.h), nl = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L, sg = ny < 0 ? -1 : 1;
       for (const e of [A, B]) { const p = lay.t.at(s, e[0]); P.push(p.x, e[1], p.z); U.push(e[2], s / vPer); K.push(e[0], s, b); N.push(rx * nl * sg, ny * sg, rz * nl * sg); } }
     if (i) for (let q = 0; q < w; q += 2) { const k = i * w + q; I.push(k - w, k + 1, k, k - w, k - w + 1, k + 1); }
@@ -130,7 +133,15 @@ export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
   const along = L / Math.round(L / 4), pv = L / Math.round(L / 11.4), parts = tier === 'phone' ? 3 : 10;
   for (let i = 0; i < parts; i++) {
     const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along), road));
-    out.push(new THREE.Mesh(mergeGeometries([-1, 1].map(sd => strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), a, b, pv)))!, pave));
+    const w = lay.t.bypass.find(w => w.b > a && w.a < b), walks: THREE.BufferGeometry[] = [];
+    for (const sd of [-1, 1]) for (const [p, q] of w?.side === sd ? [[a, Math.max(a, w.a)], [Math.min(b, w.b), b]] : [[a, b]]) if (q > p) walks.push(strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), p, q, pv));
+    if (w && w.a >= a) { // the side lane goes with the stretch it begins in: its road, the pavement behind it and the island between
+      const sd = w.side, mid = (H + w.near) / 2, flip = (p: Across): Across => p.map(([d, y, u]) => [d * sd, y, u] as const), first = w.a + 57, last = w.b - 57;
+      const old = out.pop()!; out.push(new THREE.Mesh(mergeGeometries([old.geometry, strip(lay, s => { const o = outer(w, s); return [[H * sd, 0, (H * sd) / 4], [o * sd, 0, (o * sd) / 4]]; }, w.a, w.b, along)])!, road));
+      walks.push(strip(lay, s => { const o = outer(w, s), e = wallAt(w, s) + 0.4; return flip([[o, 0, 0], [o, 0.13, 0.02], [o + 0.03, KERB, 0.03], [e, KERB + 0.04, (e - o) / 5.8]]); }, w.a, w.b, pv, 3));
+      walks.push(strip(lay, s => { const h = island(w, s), l = mid - h, r = mid + h, e = Math.min(0.03, h / 2); return flip([[l, 0, 0], [l, 0.13, 0.02], [l + e, KERB, 0.03], [r - e, KERB, (r - l) / 5.8], [r, 0.13, (r - l) / 5.8], [r, 0, (r - l) / 5.8 + 0.02]]); }, first, last, pv, 2));
+    }
+    out.push(new THREE.Mesh(mergeGeometries(walks)!, pave));
   }
   const mark = wet({ map: decalMap(CITIES[lay.t.place]?.slow ?? (lay.place.houses.tokyo ? '徐行' : lay.place.houses.italy ? 'PIANO' : undefined)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }, 'mark', lay, ref), marks: THREE.BufferGeometry[] = [], decal = (s: number, len: number, d0: number, d1: number, u0: number, v0: number, u1: number, v1: number): void => { const g = strip(lay, [[d0, 0.006, u0], [d1, 0.006, u1]], s, s + len, 1, 2), u = g.getAttribute('uv'), k = g.getAttribute('trk'); for (let i = 0; i < u.count; i++) u.setY(i, v0 + ((k.getY(i) - s) / len) * (v1 - v0)); marks.push(g); };
   decal(-1, 3, -H, H, 0.5, 0.25, 1, 0.5); for (const s of [148, 420, 700, 1195, 1410, 1660, 1905].filter(s => !lay.place.setts || s < lay.place.setts[0] - 40 || s > lay.place.setts[1] + 6)) { decal(s, 3.6, -H + 0.2, H - 0.2, 0, 0, 0.5, 1); decal(s - 34, 6, 2.9, 6.6, 0.5, 0.5, 1, 1); }

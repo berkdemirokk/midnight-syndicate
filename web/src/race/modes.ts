@@ -28,13 +28,14 @@ export class DriftScore {
   get score(): number { return Math.round((this.total + (this.chain > 60 ? this.chain : 0)) / 10) * 10; }
 }
 
-export type Skill = 'launch' | 'perfect' | 'near' | 'sling' | 'wreck' | 'air';
+export type Skill = 'launch' | 'perfect' | 'near' | 'sling' | 'wreck' | 'air' | 'lane';
 /** The player's small rewards. Rivals get none of them. */
 export class Skills {
   /** the newest reward and how many there have been */
   last: Skill = 'launch'; count = 0;
   /** how often each was earned, and whether any whole lap went by without touching the wall */
-  readonly tally: Record<Skill, number> = { launch: 0, perfect: 0, near: 0, sling: 0, wreck: 0, air: 0 }; cleanLap = false;
+  private lane = 0;
+  readonly tally: Record<Skill, number> = { launch: 0, perfect: 0, near: 0, sling: 0, wreck: 0, air: 0, lane: 0 }; cleanLap = false;
   /** the lap in progress has touched the wall */ rubbed = false; private lap = -1;
   /** nitro level window for the second press; undefined: none on offer */
   mark?: [number, number];
@@ -51,6 +52,8 @@ export class Skills {
     if (race.phase !== 'race') return;
     // Air time: paid on the landing
     if (me.landings !== this.jumps) { this.jumps = me.landings; if (me.lastAir > 0.5) { me.nitro = Math.min(1, me.nitro + 0.04 + 0.03 * me.lastAir); this.give('air'); } }
+    // The side lane, driven to its end
+    const w = race.track.way(me.s); if (w && me.d * w.side > w.near) this.lane = w.b; else if (this.lane && !w) { if (me.s > this.lane) { me.nitro = Math.min(1, me.nitro + 0.08); this.give('lane'); } this.lane = 0; }
     // Perfect nitro: a first press marks a stretch of the bar; a second press inside it pays some back
     if (pressed) {
       if (this.off < 0.6) { if (this.mark && me.nitro >= this.mark[0] && me.nitro <= this.mark[1]) { me.nitro = Math.min(1, me.nitro + 0.1); this.give('perfect'); } this.mark = undefined; }

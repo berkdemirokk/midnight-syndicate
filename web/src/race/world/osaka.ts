@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { CART, CONCRETE, LEAF, MENU, PANE, SHUTTER } from './atlas';
 import type { City, Shore } from './cities';
+import { plates } from './detail';
 import type { Glow } from './dress';
 import type { House } from './houses';
 import { H, KERB, hex, mul, seeded, Bag, type Cell, type Layout, type Look, type RGB } from './kit';
@@ -25,6 +26,7 @@ const SHOPS: [string, string, string][] = [['たこ焼き', '#b8140f', '#fff2c8'
 const VERT: [string, string, string][] = [['串かつ', '#e8b416', '#6a0c06'], ['てっちり', '#f4f2ea', '#b81414'], ['たこ焼', '#c4160e', '#ffffff'], ['うどん', '#12306a', '#ffffff'], ['かに', '#d83a0c', '#fff4d0'], ['酒処', '#14100e', '#ffcf6a']];
 
 const signs = (c: CanvasRenderingContext2D): void => {
+  plates(c, 'jp');
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; const r = seeded(77), box = (col: string, x: number, y: number, w: number, h: number): void => { c.fillStyle = col; c.fillRect(x, y, w, h); }, dot = (col: string, x: number, y: number, rx: number, ry = rx): void => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); }, word = (t: string, col: string, x: number, y: number, px: number, max?: number): void => { c.fillStyle = col; c.font = `900 ${px}px ${FONT}`; c.fillText(t, x, y, max); };
   SHOPS.forEach(([t, bg, fg], i) => { const x = (i % 2) * 512, y = (i >> 1) * 64; box(bg, x, y, 512, 64); box(fg, x, y + 3, 512, 3); box(fg, x, y + 58, 512, 3); word(t, fg, x + 256, y + 33, 46, 420); for (const e of [42, 470]) { dot(fg, x + e, y + 32, 18); dot(bg, x + e, y + 32, 14); dot(fg, x + e, y + 32, 8); } });
   VERT.forEach(([t, bg, fg], i) => { const x = 1024 + i * 64, n = [...t], h = Math.min(58, 172 / n.length); box(bg, x, 0, 64, 192); c.strokeStyle = fg; c.lineWidth = 3; c.strokeRect(x + 5, 5, 54, 182); n.forEach((l, k) => word(l, fg, x + 32, 97 + (k - (n.length - 1) / 2) * h, h * 0.86)); });
@@ -98,7 +100,9 @@ const house = (b: Bag, n: Bag, h: House): void => {
   const F = front(b), N = front(n), wall = (k = 1): Look => ({ c: mul(paint, k) });
   /** A window set back in the wall: sill, head, jambs, frame bar, lit or dark. */
   const win = (x0: number, x1: number, y0: number, y1: number, deep = 0.16): void => { const z = -deep, lit = on && r() < 0.42, t: Look = { c: mul(TRIM, 0.8) }, q = r();
-    F(x0, x1, y0, y1, z, lit ? { c: q < 0.6 ? [1, 0.84, 0.58] : q < 0.9 ? [0.88, 0.95, 1] : [0.6, 1, 0.8], cell: PANE[0], glow: 0.45 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.18, gloss: 0.9 });
+    const panes = Math.round((x1 - x0) / 1.2);
+    if (panes > 2) { const W = (x1 - x0) / panes; for (let i = 0; i < panes; i++) { const x = x0 + i * W, on1 = lit && r() < 0.8; F(x, x + W, y0, y1, z, on1 ? { c: q < 0.6 ? [1, 0.84, 0.58] : [0.88, 0.95, 1], cell: PANE[0], glow: 0.4 + r() * 0.5 } : { c: mul(hex(0x1c283a), 0.7 + r() * 0.6), glow: 0.3, gloss: 0.95 }); if (r() < 0.4) F(x + 0.04, x + W - 0.04, y1 - (y1 - y0) * (0.2 + r() * 0.5), y1, z + 0.012, { c: mul(BLIND[h.i % 4], on1 ? 1 : 0.6), cell: SHUTTER, glow: on1 ? 0.3 : 0.16 }); if (i) F(x - 0.035, x + 0.035, y0, y1, z + 0.02, DARK); } }
+    else F(x0, x1, y0, y1, z, lit ? { c: q < 0.6 ? [1, 0.84, 0.58] : q < 0.9 ? [0.88, 0.95, 1] : [0.6, 1, 0.8], cell: PANE[0], glow: 0.45 + r() * 0.55 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.18, gloss: 0.9 });
     b.quad([x0, y0, z], [x0, y0, 0], [x0, y1, 0], [x0, y1, z], t); b.quad([x1, y0, 0], [x1, y0, z], [x1, y1, z], [x1, y1, 0], t); b.quad([x0, y1, z], [x0, y1, 0], [x1, y1, 0], [x1, y1, z], t); b.quad([x0, y0, 0], [x0, y0, z], [x1, y0, z], [x1, y0, 0], t);
     F((x0 + x1) / 2 - 0.03, (x0 + x1) / 2 + 0.03, y0, y1, z + 0.02, DARK);
     if (flats && r() < 0.45) { const c = BLIND[Math.floor(r() * 4)], low = y1 - (y1 - y0) * (0.25 + r() * 0.55); F(x0, x1, low, y1, z + 0.04, { c, glow: lit ? 0.5 : undefined }); } };

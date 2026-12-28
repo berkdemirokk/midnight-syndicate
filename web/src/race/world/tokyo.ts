@@ -2,7 +2,8 @@
  *  lattice tower above the roofs. Every sign is an ordinary word for a trade (noodles, chemist, karaoke), nobody's name. */
 import type { Glow } from './dress';
 import type { House } from './houses';
-import { CONCRETE, PANE, ROOM } from './atlas';
+import { CONCRETE, PANE, ROOM, SHUTTER } from './atlas';
+import { aerial, plates } from './detail';
 import { H, KERB, canvas, hex, mul, seeded, type Bag, type Cell, type Look, type RGB } from './kit';
 import { hr } from './hour';
 
@@ -37,6 +38,7 @@ const rooms = (c: CanvasRenderingContext2D): void => {
 
 /** Draws the city's signs over the Turkish ones in the dressing atlas. */
 export const tokyoSigns = (c: CanvasRenderingContext2D): void => {
+  plates(c, 'jp');
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   TALL.forEach(([t, bg, fg], i) => { const x = i * 64, n = [...t], h = Math.min(56, 236 / n.length); c.fillStyle = bg; c.fillRect(x, 0, 64, 256); c.strokeStyle = fg; c.lineWidth = 2; c.strokeRect(x + 4, 4, 56, 248); c.fillStyle = fg; c.font = `800 ${h * 0.86}px ${FONT}`; n.forEach((l, k) => { const y = 129 + (k - (n.length - 1) / 2) * h; if (l === 'ー') { c.save(); c.translate(x + 32, y); c.rotate(Math.PI / 2); c.fillText(l, 0, 0); c.restore(); } else c.fillText(l, x + 32, y); }); });
   WIDE.forEach(([t, bg, fg], i) => { const x = (i % 4) * 256, y = 256 + (i >> 2) * 64; c.fillStyle = bg; c.fillRect(x, y, 256, 64); c.fillStyle = fg; c.fillRect(x, y + 56, 256, 4); c.font = `800 42px ${FONT}`; c.fillText(t, x + 128, y + 31, 236); });
@@ -78,8 +80,12 @@ export const tenants = (b: Bag, n: Bag, h: House): void => {
       const k = Math.max(2, Math.round((c - a) / 1.6)); for (let i = 0; i < k; i++) { const m = a + ((i + 0.5) * (c - a)) / k, s = on && r() < 0.55; F(b, m - 0.58, m + 0.58, wy0 - 0.07, wy1 + 0.07, 0.02, { c: DARK, glow: 0.12 }); F(b, m - 0.5, m + 0.5, wy0, wy1, 0.035, s ? { c: r() < 0.5 ? [0.95, 0.98, 1] : [1, 0.82, 0.58], cell: PANE[0], glow: 0.45 + r() * 0.6 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.2, gloss: 0.9 }); if (r() < 0.25) b.box(0.72, 0.5, 0.3, m, y + 0.32, 0.17, { c: hex(0xc4c6c4), glow: 0.16 }, 'lrtf'); } }
     else { // a band of glass across the floor: the tenant's room behind it, blinds, or dark
       F(b, a - 0.06, c + 0.06, wy0 - 0.06, wy1 + 0.06, 0.02, { c: DARK, glow: 0.1 }); const room = ROOM[Math.floor(r() * 3)], tint: RGB = open < 0.3 ? [1, 0.98, 1] : open < 0.6 ? [1, 0.84, 0.6] : [0.6 + tube[0] * 0.6, 0.5 + tube[1] * 0.6, 0.6 + tube[2] * 0.6];
-      F(on && open < 0.75 ? n : b, a, c, wy0, wy1, 0.035, on && open < 0.75 ? { c: tint, cell: [room[0], room[1] + (room[3] - room[1]) * 0.3, room[2], room[3]], glow: 0.35 + r() * 0.45 } : { c: hex(0x1a2230), glow: 0.35, gloss: 0.95 });
-      const k = Math.max(2, Math.round((c - a) / 1.5)); for (let i = 1; i < k; i++) { const x = a + (i * (c - a)) / k; F(b, x - 0.035, x + 0.035, wy0, wy1, 0.05, { c: DARK, glow: 0.12 }); } }
+      const bright = on && open < 0.75, glow = 0.35 + (bright ? r() : 0) * 0.45, k = Math.max(2, Math.round((c - a) / 1.5)), W = (c - a) / k, v = seeded(7 + h.i * 53 + f * 11), du = (room[2] - room[0]) / k;
+      for (let i = 0; i < k; i++) { const x = a + i * W, on1 = bright && v() < 0.85, q = on1 ? n : b;
+        F(q, x, x + W, wy0, wy1, 0.035, on1 ? { c: tint, cell: [room[0] + i * du, room[1] + (room[3] - room[1]) * 0.3, room[0] + (i + 1) * du, room[3]], glow: glow * (0.75 + v() * 0.5) } : { c: mul(hex(0x1a2638), 0.7 + v() * 0.6), glow: 0.35, gloss: 0.95 });
+        if (v() < 0.45) F(q, x + 0.05, x + W - 0.05, wy1 - (wy1 - wy0) * (0.2 + v() * 0.55), wy1, 0.042, { c: on1 ? mul(tint, 0.9) : mul([0.75, 0.72, 0.64], 0.5 + v() * 0.5), cell: SHUTTER, glow: on1 ? glow * 0.6 : 0.16 });
+        if (i) F(b, x - 0.035, x + 0.035, wy0, wy1, 0.05, { c: STEEL, glow: 0.12 }); }
+      F(b, a, c, wy1 - 0.38, wy1 - 0.33, 0.052, { c: STEEL, glow: 0.12 }); }
     b.box(x1 - x0, 0.14, 0.16, (x0 + x1) / 2, y, 0.07, { ...W, glow: W.glow! * 1.3 }, 'tfb'); }
   // The stair: a landing and a flight for each floor in a steel frame, cold tube light over every landing
   if (stair) { const s0 = e > 0 ? -w : w - 2, s1 = s0 + 2, steel: Look = { c: STEEL, glow: 0.2 }; F(b, s0, s1, g, top, -2.2, { c: hex(0x9aa4a0), glow: 0.22 }); for (const x of [s0 + 0.05, s1 - 0.05]) b.box(0.1, top - KERB, 0.1, x, (top + KERB) / 2, -0.05, steel, 'lrf');
@@ -90,6 +96,7 @@ export const tenants = (b: Bag, n: Bag, h: House): void => {
   const crown = r(); if (crown < 0.3) { b.lathe([[0.95, 0.9], [1, 2.6], [0, 2.95]], 7, { c: hex(0x8a9098), glow: 0.08 }, w * 0.3, top, -3.2); for (const q of [-0.6, 0.6]) b.box(0.1, 1.2, 0.1, w * 0.3 + q, top + 0.5, -2.7, { c: DARK }, 'lrf'); }
   else if (crown < 0.6) { const bw = w * 1.7, bh = bw * 0.52, s = SCREEN[(h.i + 1) % 4]; b.box(bw + 0.3, bh + 0.3, 0.3, 0, top + 1.1 + bh / 2, -0.7, { c: DARK, glow: 0.2 }, 'lrtf'); for (const x of [-bw * 0.4, 0, bw * 0.4]) b.box(0.12, 1.3, 0.12, x, top + 0.6, -0.7, { c: STEEL, glow: 0.15 }, 'lrf'); F(n, -bw / 2, bw / 2, top + 1.1, top + 1.1 + bh, -0.53, { c: [1, 1, 1], cell: s, glow: on ? 0.95 : 0.6 }); }
   else b.box(2.6, 2.2, 2.4, -w * 0.3, top + 1.1, -3, { ...flank, glow: 0.1 }, 'lrtf');
+  { const v = seeded(3 + h.i * 19); for (let i = 0; i < 3; i++) if (v() < 0.55) aerial(b, (v() - 0.5) * 1.8 * w, top + 0.6, -0.3 - v() * 2, v); }
   // A tube of light round the roof line or down the edge of the front
   if (on && r() < 0.4) { const k: Look = { c: tube, glow: 3.2 }; n.box(x1 - x0, 0.07, 0.07, (x0 + x1) / 2, top + 0.45, 0.1, k, 'fb'); if (r() < 0.6) n.box(0.07, top - g, 0.07, e > 0 ? x0 + 0.1 : x1 - 0.1, (top + g) / 2, 0.1, k, 'lrf'); }
   // The column of signs, one to a floor or one tall one, standing out from the wall so it faces the traffic

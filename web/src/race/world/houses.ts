@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { BLADE, BLADE_GLOW, BOARD, BRICK, CONCRETE, CRATE, FIGURE, LOUVRE, MENU, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
 import { H, KERB, hex, image, canvas, mul, seeded, type Bag, type Cell, type Layout, type Look, type RGB } from './kit';
 import { cat, dish } from './props';
+import { plates } from './detail';
 import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { tenants } from './tokyo';
@@ -33,11 +34,11 @@ export const plan = (lay: Layout): House[] => {
   for (const side of [1, -1] as const) for (let s = 0, k = side > 0 ? 0 : 3; s < t.length - 4; k++) {
     const lot = lay.lot(s + 3.5, side);
     if ((side < 0 && lay.sea && !lay.houses(s, -1)) || (lot && lot.what !== 'square' && lot.what !== 'tower' && lot.what !== 'mosque')) { s += 4; continue; }
-    const off = side * (H + lay.walk + (lot?.set ?? 0)), extra = r(), tall = (0.9 + r() * 0.22) * mix.tall, seed = r(), near = out.slice(-2).map(o => o.kind); let kind = mix.kinds[(k * 3 + Math.floor(r() * 2)) % mix.kinds.length]; for (let n = 1; n < 6 && near.includes(kind); n++) kind = mix.kinds[(k * 3 + n) % mix.kinds.length];
-    const mine = side > 0 && shato !== undefined && s >= shato && !lot, block = (seed < mix.block && !lot && !mine) || !!mix.cumba, width = mix.cumba ? 4.4 + r() * 2.6 : mix.tokyo ? 5.6 + r() * 5 : mix.front ? mix.front[0] + r() * mix.front[1] : block ? 11 + r() * 4.5 : 6.5 + r() * 1.9, a = t.at(s, off); let e = s + 3, c = t.at(e, off); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + 9) { e += 0.1; c = t.at(e, off); }
-    const mid = (s + e) / 2, back = t.at(mid, off + side * 9);
+    const foot = (q: number): number => side * (lay.wall(q, side) + (lot?.set ?? 0)), off = foot(s), room = lay.lane(s, side) ? 40 : 9, extra = r(), tall = (0.9 + r() * 0.22) * mix.tall, seed = r(), near = out.slice(-2).map(o => o.kind); let kind = mix.kinds[(k * 3 + Math.floor(r() * 2)) % mix.kinds.length]; for (let n = 1; n < 6 && near.includes(kind); n++) kind = mix.kinds[(k * 3 + n) % mix.kinds.length];
+    const mine = side > 0 && shato !== undefined && s >= shato && !lot, block = (seed < mix.block && !lot && !mine) || !!mix.cumba, width = mix.cumba ? 4.4 + r() * 2.6 : mix.tokyo ? 5.6 + r() * 5 : mix.front ? mix.front[0] + r() * mix.front[1] : block ? 11 + r() * 4.5 : 6.5 + r() * 1.9, a = t.at(s, off); let e = s + 3, c = t.at(e, foot(e)); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + room) { e += 0.1; c = t.at(e, foot(e)); }
+    const mid = (s + e) / 2, back = t.at(mid, foot(mid) + side * 9);
     if (free(back.x, back.z)) { if (mine) shato = undefined;
-      out.push({ s: mid, side, kind, floors: mix.plain && !block ? (extra < 0.55 ? 2 : 3) /* an older house among the flats: ground floor and two or three above */ : mix.floors(s, extra), tall, seed, i: out.length, x: (a.x + c.x) / 2, z: (a.z + c.z) / 2, turn: Math.atan2(-(c.x - a.x), -(c.z - a.z)) - (side * Math.PI) / 2, d: off, w: width, block, arcade: !mine && mix.arcade > 0 && out.length % mix.arcade === 4, shato: mine }); }
+      out.push({ s: mid, side, kind, floors: mix.plain && !block ? (extra < 0.55 ? 2 : 3) /* an older house among the flats: ground floor and two or three above */ : mix.floors(s, extra), tall, seed, i: out.length, x: (a.x + c.x) / 2, z: (a.z + c.z) / 2, turn: Math.atan2(-(c.x - a.x), -(c.z - a.z)) - (side * Math.PI) / 2, d: foot(mid), w: width, block, arcade: !mine && mix.arcade > 0 && out.length % mix.arcade === 4, shato: mine }); }
     s = e;
   }
   return out;
@@ -72,6 +73,9 @@ export class Fronts {
   }
 }
 
+/** The photograph's own light and dark, read a few centimetres higher, stands in for relief: every sill, joint and moulding gets an edge. Dirt has run down, and rain darkens the foot. */
+const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).rgb*mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12),vec3(.333)); a=max(a*(1.+clamp(bump*2.2,-.35,.35)*(1.-smoothstep(30.,70.,ed))),0.);
+  a*=1.-.26*smoothstep(.55,.82,texture2D(nz,vec2(vF.x*.055+vF.z,y*.006)).g); a*=1.-${hr.rain ? '.45' : '.12'}*(1.-smoothstep(.4,1.7,y+(z2.g-.5)*1.4));`;
 /** By day and at sunset: the delit photograph under the sun and its shadow, and dark panes that carry the sky (at sunset some rooms and the shops are already lit). */
 const sunFront = (): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}
   vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
@@ -80,7 +84,7 @@ const sunFront = (): string => `uniform sampler2D day,night; varying vec2 vU,vA;
     vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*.0354; vec2 deep=vU-pr*mix(.26,.34,step(vF.w,.5)); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1);
     float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
     vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
-    vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
+    vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()} a=mix(a,vec3(.34,.30,.25)*tint,rev*.8);
     vec3 N=normalize(cross(dFdx(wP),dFdy(wP))); if(dot(N,E)<0.) N=-N;
     float lit=sunLit(wP+N*.7);
     // The awning over the shop floor throws its shadow down the window, deeper the higher the sun stands
@@ -108,7 +112,7 @@ export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
         vec3 E=cameraPosition-wP; float ed=length(E); E/=ed; vec2 pr=clamp(vec2(dot(E.xz,vA),E.y)/max(abs(dot(E.xz,vec2(-vA.y,vA.x))),.18),-2.2,2.2)*vec2(.0354,.0354); float ground=step(vF.w,.5); vec2 deep=vU-pr*mix(.26,.34,ground); float m0=smoothstep(.10,.30,n.r); vec3 n1=texture2D(night,deep).rgb; float m1=smoothstep(.10,.30,n1.r),rev=m0*(1.-m1)*(1.-smoothstep(45.,90.,ed)); n=mix(n,n1,m0*m1); float lu=fract(vU.x*4.)*3.,v=fract(vU.y*2.),y=vF.y,fl=floor(vF.w+.5),up=step(.5,fl); vec3 r=h3(vec3(floor(vF.z*977.),floor(lu),fl)),hs=h3(vec3(floor(vF.z*977.),3.,8.));
         // House colour: each front is repainted within the range of old Istanbul plaster
         vec3 tint=mix(vec3(1.),mix(mix(vec3(1.12,.98,.80),vec3(.82,.95,.98),hs.x),vec3(1.08,.80,.70),step(.7,hs.y)),.65)*(.78+.4*hs.z);
-        vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y);
+        vec4 z=texture2D(nz,vec2(vF.x*.045+vF.z,y*.013)),z2=texture2D(nz,vec2(vF.x*.021,y*.05+vF.z)); a*=mix(vec3(1.),tint,up)*(.70+.6*z.g*z2.r+.12); a*=1.-.35*smoothstep(1.4,.1,y); ${relief()}
         // Lamps, shop light thrown up from the pavement, and uplights on some cornices
         float rh=vF.x,own=lampWall(rh,6.,y,4.4)+lampWall(rh,${(6 + lay.sp / 2).toFixed(4)},y,4.4); own*=.5; vec3 L=vec3(.040,.050,.098)*(.7+.03*y)+LAMP*(own*.62+.030)+vec3(1.,.62,.30)*.12*exp(-max(y-1.,0.)*.38);
         float upl=step(.62,vF.z)*up; float lobe=.35+.65*pow(.5+.5*cos(lu*6.2832),2.); L+=vec3(1.,.70,.40)*upl*lobe*.85*exp(-(y-5.)*.24);
@@ -131,7 +135,7 @@ const SHATO = sign(0, 0), PASAJ = [sign(1, 0), sign(0, 1)], LUXE = [sign(1, 1), 
 /** The quarter's shops under the flats: grocers first, then the baker, the simit seller, the chemist and the tea house. */
 const LOCAL: { photo: number; names: Cell[] }[] = [{ photo: 2, names: [corner(0)] }, { photo: 6, names: [corner(1)] }, { photo: 1, names: [corner(0), SIGN[8]] }, { photo: 3, names: [SIGN[14]] }, { photo: 5, names: [SIGN[15], corner(0)] }, { photo: 0, names: [SIGN[6]] }];
 const TRADES: { room?: number; photo?: number; names: Cell[] }[] = [{ room: 0, names: LUXE }, { photo: 2, names: [sign(0, 6), SIGN[2]] }, { room: 1, names: [sign(1, 3), SIGN[13]] }, { photo: 6, names: [sign(1, 5), SIGN[1]] }, { room: 0, names: [sign(0, 5), SIGN[10]] }, { photo: 1, names: [SIGN[4], SIGN[11]] }, { room: 2, names: [sign(0, 4), SIGN[3]] }, { photo: 3, names: [SIGN[12]] }];
-export const signs = (c: CanvasRenderingContext2D): void => { c.textAlign = 'center'; c.textBaseline = 'middle';
+export const signs = (c: CanvasRenderingContext2D): void => { plates(c, 'tr'); c.textAlign = 'center'; c.textBaseline = 'middle';
   CORNER.forEach(([n, bg, fg], i) => { const y = 256 + i * 32; c.fillStyle = bg; c.fillRect(1280, y, 128, 32); c.fillStyle = fg; c.fillRect(1283, y + 3, 122, 2); c.fillRect(1283, y + 27, 122, 2); c.font = '800 21px "Arial Narrow","Helvetica Neue",Arial,sans-serif'; c.fillText(n, 1344, y + 17, 116); });
   NAMES.forEach((n, i) => { const [x, y] = spot(i); c.fillStyle = i ? '#14110d' : '#3a0d10'; c.fillRect(x, y, 256, 48); if (i < 7) { c.strokeStyle = '#c9a256'; c.lineWidth = 2; c.strokeRect(x + 4, y + 4, 248, 40); } c.fillStyle = i < 7 ? '#ffdf96' : '#fff4e2'; c.font = `${i ? '600' : 'italic 700'} 27px Georgia,"Times New Roman",serif`; c.fillText(n, x + 128, y + 26, 232); }); };
 
@@ -328,7 +332,7 @@ const cumba = (b: Bag, h: House): void => {
   const lay = b.lay, r = seeded(23 + h.i * 89), w = h.w / 2, climb = Math.round((lay.place.houses.cumba!.climb(h.s, h.side) + (r() - 0.5) * 0.25) * 6) / 6, y0 = KERB + Math.max(0, climb);
   const kindDie = r(), brick = kindDie < 0.14, board = !brick && kindDie < 0.27, paint = STRONG[(h.i * 5 + Math.floor(r() * 3)) % STRONG.length], trim = FRAME[Math.floor(r() * (brick ? 2 : 4)) % FRAME.length], leaf = LEAF[(h.i + Math.floor(r() * 3)) % LEAF.length];
   const g = (climb > 0.5 ? 3.0 : 3.5) * h.tall, fl = (2.75 + r() * 0.35) * h.tall, up = Math.max(1, h.floors - 1), yb = y0 + g, top = yb + up * fl; h.top = top;
-  const wallLook: Look = brick ? { c: [1.05, 1, 0.95], cell: BRICK } : board ? { c: mul(paint, 1.1), cell: BOARD } : { c: mul(paint, 1.25), cell: CONCRETE };
+  const wallLook: Look = brick ? { c: [1.05, 1, 0.95], cell: BRICK } : board ? { c: mul(paint, 1.1), cell: BOARD } : { c: mul(paint, 0.92) }; // the concrete picture, stretched over a floor, striped the paint
   const stone: Look = { c: hex(0x9a907e), cell: CONCRETE }, dark: Look = { c: hex(0x14110e) }, trimK: Look = { c: trim }, wood: Look = { c: hex(0x4a3020) };
   b.stand(h.x, h.z, h.turn, h.s, h.d);
   const F = (x0: number, x1: number, y1: number, y2: number, z: number, k: Look): void => { if (k.cell !== BRICK) { b.quad([x0, y1, z], [x1, y1, z], [x1, y2, z], [x0, y2, z], k); return; }
@@ -385,7 +389,7 @@ const cumba = (b: Bag, h: House): void => {
   const spans: [number, number][] = bay ? [[-w, cx - cw], [cx + cw, w]] : [[-w, w]];
   for (const [a, c] of spans) { const n = Math.floor((c - a) / 1.45); if (n < 1) continue; for (let f = 0; f < up; f++) for (let k = 0; k < n; k++) win(a + ((k + 0.5) * (c - a)) / n, yb + f * fl + 0.75, 0.72, Math.min(1.45, fl - 1.05), 0, (c - a) / n > 1.7); }
   // Side walls in plain render or brick, the eaves deep over the bay, and the tiled roof with its gables
-  const side: Look = { c: brick ? hex(0x9a6a58) : mul(paint, 0.8), cell: CONCRETE };
+  const side: Look = { c: brick ? hex(0x9a6a58) : mul(paint, 0.62), cell: brick ? CONCRETE : undefined };
   b.quad([w, KERB, 0], [w, KERB, -DEPTH], [w, top, -DEPTH], [w, top, 0], side); b.quad([-w, KERB, -DEPTH], [-w, KERB, 0], [-w, top, 0], [-w, top, -DEPTH], side);
   const E = bay ? D + 0.35 : 0.55; h.eave = E; const et = top + 0.16, p = 1.3 + r() * 0.9, zr = -DEPTH * 0.45, tile: Look = { c: hex(0xffffff), cell: TILES }, ew = w + 0.06;
   b.box(ew * 2, 0.16, E, 0, top + 0.08, E / 2, { c: mul(trim, 0.95) }, 'tf'); b.quad([-ew, top, E], [ew, top, E], [ew, top, 0], [-ew, top, 0], { c: hex(0x3a2a1e) });

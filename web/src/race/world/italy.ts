@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { BLADE, BLADE_GLOW, CONCRETE, LOUVRE, PANE, PLANT, RAIL, ROOM, SHUTTER, SIGN, STRIPE, TILES } from './atlas';
 import type { Glow } from './dress';
 import type { House } from './houses';
+import { plates } from './detail';
 import { H, KERB, hex, mul, seeded, Bag, type Layout, type Look, type RGB } from './kit';
 import type { Shine } from './quay';
 import { hr } from './hour';
@@ -15,6 +16,7 @@ const BLADES: [string, string, string][] = [['HOTEL', '#101624', '#ff5a48'], ['C
 
 /** Draws Italian words over the Turkish ones in the dressing atlas, in the same frames. */
 export const italianSigns = (c: CanvasRenderingContext2D): void => {
+  plates(c, 'it');
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   SHOPS.forEach(([n, bg, fg, caps], i) => { const x = (i % 2) * 512, y = (i >> 1) * 64; c.fillStyle = bg; c.fillRect(x, y, 512, 64); c.strokeStyle = fg + '70'; c.lineWidth = 2; c.strokeRect(x + 7, y + 7, 498, 50); c.fillStyle = fg; c.font = caps ? '700 36px "Avenir Next Condensed","Saira Condensed","Arial Narrow",sans-serif' : 'italic 700 38px Georgia,serif'; c.fillText(n, x + 256, y + 34, 470); });
   BLADES.forEach(([n, bg, fg], i) => { const x = 1024 + i * 64, l = [...n], h = Math.min(40, 168 / l.length); c.fillStyle = bg; c.fillRect(x, 0, 64, 192); c.strokeStyle = fg; c.lineWidth = 3; c.strokeRect(x + 5, 5, 54, 182); c.fillStyle = fg; c.font = `800 ${h * 0.92}px "Arial Narrow",Arial,sans-serif`; l.forEach((q, k) => c.fillText(q, x + 32, 97 + (k - (l.length - 1) / 2) * h)); });
@@ -33,16 +35,16 @@ const GREEN = [0x2c5a40, 0x24483a, 0x3a5a34, 0x4a3a2c].map(hex), PALE = hex(0xd6
 export const palazzo = (b: Bag, h: House): void => {
   const town = b.lay.place.houses.italy!, r = seeded(41 + h.i * 83); r(); const w = h.w / 2, g = 4.5 * h.tall, fl = (3.35 + r() * 0.35) * h.tall, up = h.floors, yb = KERB + g, top = yb + up * fl, D = 10.8, on = hr.lamp > 0, paint = RENDER[town][(h.i * 3 + Math.floor(r() * 3)) % 8], leaf = GREEN[Math.floor(r() * 4)];
   h.top = top; b.stand(h.x, h.z, h.turn, h.s, h.d);
-  const F = (x0: number, x1: number, y0: number, y1: number, z: number, k: Look): void => b.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], k), wall: Look = { c: mul(paint, 1.1) }, stone: Look = { c: mul(PALE, 0.8), cell: CONCRETE }, trim: Look = { c: PALE };
+  const F = (x0: number, x1: number, y0: number, y1: number, z: number, k: Look): void => b.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], k), wall: Look = { c: mul(paint, town === 'como' ? 0.9 : 0.98) }, stone: Look = { c: mul(PALE, 0.74), cell: CONCRETE, gloss: 0.03 }, trim: Look = { c: PALE };
   /** Round-headed opening: a fan over a square part. */
-  const round = (x: number, y0: number, y1: number, ow: number, z: number, k: Look): void => { const s = y1 - ow; F(x - ow, x + ow, y0, s, z, k); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 6, c = ((i + 1) * Math.PI) / 6; b.tri([x, s, z], [x + Math.cos(a) * ow, s + Math.sin(a) * ow, z], [x + Math.cos(c) * ow, s + Math.sin(c) * ow, z], { ...k, cell: undefined }); } };
+  const round = (x: number, y0: number, y1: number, ow: number, z: number, k: Look): void => { const s = y1 - ow; F(x - ow, x + ow, y0, s, z, k); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 6, c = ((i + 1) * Math.PI) / 6; b.tri([x, s, z], [x + Math.cos(a) * ow, s + Math.sin(a) * ow, z], [x + Math.cos(c) * ow, s + Math.sin(c) * ow, z], k.cell && k.glow ? { c: mul(k.c, 0.13), glow: k.glow * (i % 2 ? 1 : 0.7) } : { ...k, cell: undefined }); } };
   // Openings of the street floor first: their light lies on the wall drawn after them
   const bays = Math.max(2, Math.round(h.w / 3.6)), U = h.w / bays, gate = Math.floor(r() * bays), open: boolean[] = []; for (let i = 0; i < bays; i++) { open.push(i !== gate && !(on && r() < 0.14)); if (open[i]) b.extra.push({ p: b.point(-w + (i + 0.5) * U, KERB + 1.7, 1.2), i: 4.5, c: [1, 0.7, 0.38] }); }
   F(-w, w, KERB, yb, 0, stone); for (let y = KERB + 0.5; y < yb - 0.3; y += 0.62) F(-w, w, y, y + 0.045, 0.012, { c: mul(PALE, 0.42) }); // joints of the rusticated stone
   F(-w, w, KERB, KERB + 0.5, 0.05, { c: hex(0x4a4642), cell: CONCRETE });
   for (let i = 0; i < bays; i++) { const x = -w + (i + 0.5) * U, ow = Math.min(1.3, U / 2 - 0.38), y1 = KERB + 3.55 * h.tall;
     round(x, KERB, y1 + 0.2, ow + 0.2, 0.03, trim);
-    if (i === gate) { h.door = h.s - h.side * x; round(x, KERB, y1, ow, 0.05, { c: mul(leaf, 0.9) }); F(x - 0.03, x + 0.03, KERB, y1 - 0.2, 0.06, DARK); for (const e of [-1, 1]) for (const [a, c] of [[0.35, 1.1], [1.3, 2.05]]) F(x + e * ow * 0.5 - ow * 0.32, x + e * ow * 0.5 + ow * 0.32, KERB + a, KERB + c, 0.06, { c: mul(leaf, 0.6) }); if (on) b.lathe([[0, 0], [0.13, 0.1], [0.16, 0.42], [0, 0.55]], 5, { c: [1, 0.76, 0.44], glow: 3 }, x + ow + 0.4, KERB + 2.7, 0.3); continue; }
+    if (i === gate) { h.door = h.s - h.side * x; round(x, KERB, y1, ow, 0.05, { c: mul(leaf, 0.9) }); F(x - 0.03, x + 0.03, KERB, y1 - 0.2, 0.06, DARK); for (const e of [-0.66, -0.33, 0.33, 0.66]) F(x + e * ow - 0.012, x + e * ow + 0.012, KERB, y1 - ow, 0.055, { c: mul(leaf, 0.35) }); for (const e of [-1, 1]) for (const [a, c] of [[0.35, 1.1], [1.3, 2.05]]) F(x + e * ow * 0.5 - ow * 0.32, x + e * ow * 0.5 + ow * 0.32, KERB + a, KERB + c, 0.06, { c: mul(leaf, 0.6) }); if (on) b.lathe([[0, 0], [0.13, 0.1], [0.16, 0.42], [0, 0.55]], 5, { c: [1, 0.76, 0.44], glow: 3 }, x + ow + 0.4, KERB + 2.7, 0.3); continue; }
     if (!open[i]) { round(x, KERB, y1, ow, 0.045, { c: [1, 1, 1], cell: SHUTTER }); continue; }
     const j = (h.i * 5 + i * 3) % 16; round(x, KERB + 0.05, y1, ow, 0.045, { c: [1, 0.86, 0.64], cell: ROOM[(h.i + i) % 3], glow: on ? 1.05 : 0.5 }); for (const e of [-0.36, 0.36]) F(x + ow * e - 0.03, x + ow * e + 0.03, KERB, y1 - ow * 0.4, 0.06, { c: hex(0x2a1c12) }); F(x - ow, x + ow, y1 - ow - 0.04, y1 - ow + 0.04, 0.06, { c: hex(0x2a1c12) });
     const sw = Math.min(U - 0.3, 3.3); b.box(sw + 0.08, 0.5, 0.1, x, y1 + 0.5, 0.06, DARK, 'lrtb'); F(x - sw / 2, x + sw / 2, y1 + 0.27, y1 + 0.27 + sw / 8 + 0.05, 0.12, { c: [1, 0.94, 0.84], cell: SIGN[j], glow: on ? 1 : 0.5 });
@@ -57,6 +59,7 @@ export const palazzo = (b: Bag, h: House): void => {
       F(x - hw, x + hw, wy, wy + wh, 0.035, lamp ? { c: r() < 0.85 ? [1, 0.78, 0.5] : [0.75, 0.84, 1], cell: PANE[0], glow: 0.4 + r() * 0.6 } : { c: [1, 1, 1], cell: PANE[1], glow: 0.16, gloss: 0.9 }); b.box(hw * 2 + 0.5, 0.12, 0.24, x, wy + wh + 0.22, 0.12, trim, 'tfb');
       if (f === 0 && town === 'como' && k % 2 === 0) b.tri([x - hw - 0.3, wy + wh + 0.28, 0.2], [x + hw + 0.3, wy + wh + 0.28, 0.2], [x, wy + wh + 0.68, 0.2], trim);
       const lv: Look = { c: mul(leaf, 1.7), cell: LOUVRE }; if (shut < 0.24 && !lamp) { F(x - hw, x, wy, wy + wh, 0.055, lv); F(x, x + hw, wy, wy + wh, 0.055, lv); } else for (const e of [-1, 1]) { const a = x + e * (hw + 0.16), c = a + e * hw; F(Math.min(a, c), Math.max(a, c), wy, wy + wh, 0.05, lv); }
+      if (!tallDoor && (k * 7 + f * 3 + h.i) % 5 === 0) { b.box(hw * 2 + 0.1, 0.18, 0.22, x, wy - 0.1, 0.13, { c: hex(0x9a5236), glow: 0.14 }, 'lrtf'); b.quad([x - hw - 0.08, wy - 0.06, 0.25], [x + hw + 0.08, wy - 0.06, 0.25], [x + hw + 0.08, wy + 0.42, 0.25], [x - hw - 0.08, wy + 0.42, 0.25], { c: [1, 1, 1], cell: PLANT, soft: true }); }
       if (tallDoor && !(f === 0 && long)) { rail(b, x - hw - 0.45, x + hw + 0.45, wy, 0.8); if (r() < 0.45) b.quad([x - hw - 0.4, wy + 0.4, 0.88], [x + hw + 0.4, wy + 0.4, 0.88], [x + hw + 0.4, wy + 1.2, 0.88], [x - hw - 0.4, wy + 1.2, 0.88], { c: [1, 1, 1], cell: PLANT, soft: true }); }
       else if (!tallDoor && town === 'napoli' && r() < 0.28) for (let q = 0, X = x - 0.8; q < 4; q++, X += 0.42) { const l = 0.5 + r() * 0.5; b.quad([X, wy - 0.3 - l, 0.5], [X + 0.36, wy - 0.3 - l, 0.5], [X + 0.36, wy - 0.3, 0.5], [X, wy - 0.3, 0.5], { c: [hex(0xf2efe6), hex(0x8fb8d8), hex(0xb83a30), hex(0xe2c050)][Math.floor(r() * 4)], sway: 0.06, hang: 'v', soft: true }); } } }
   // Side walls, the cornice on its brackets, and the roof: tiles with an eave in Como, a parapet with a tank or an aerial in Naples

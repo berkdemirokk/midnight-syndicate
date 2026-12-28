@@ -8,6 +8,7 @@ import type { Spot, Wisp } from './life';
 import type { Parked } from './traffic';
 import { SQUARE } from './quay';
 import { hr } from './hour';
+import { smallThings } from './detail';
 import { bicycle, bins, cart, cat, dish, flag, litter, pot, postbox, vending } from './props';
 
 const IRON = hex(0x1d2024), BLACK = hex(0x0e0f12), WARM: RGB = [1, 0.66, 0.34], WOOD = hex(0x7a5232), P2 = Math.PI * 2;
@@ -45,9 +46,9 @@ export const tree = (b: Bag, r: () => number, full: boolean, pit: boolean): void
   b.tube([[0, y - 0.05, 0], [0.02, y + 0.35, 0], [lean * 0.3, y + 1.4, lz * 0.3], [lean * 0.7, y + h * 0.75, lz * 0.8], [lean, y + h, lz]], [0.3, 0.2, 0.17, 0.16, 0.13], full ? 8 : 4, bark);
   const n = 5, turn = r() * 6; for (let i = 0; i < n; i++) { const a = turn + (i / n) * P2 + (r() - 0.5) * 0.7, len = 1.1 + r() * 1.1, up = 1 + r() * 1.5, c = Math.cos(a), d = Math.sin(a), m: RGB = [lean + c * len * 0.45, y + h + up * 0.55, lz + d * len * 0.45], e: RGB = [lean + c * len, y + h + up, lz + d * len];
     if (full) b.tube([[lean * 0.8, y + h - 0.55, lz * 0.8], [lean + c * len * 0.16, y + h + up * 0.16, lz + d * len * 0.16], m, e], [0.13, 0.095, 0.06, 0.022], 6, bark); tips.push({ p: e, s: 1 }, { p: [m[0] + d * 0.4, m[1] + 0.75, m[2] - c * 0.4], s: 0.85 }); }
-  tips.push({ p: [lean, y + h + 2.5 + r() * 0.7, lz], s: 0.95 }); const mid: RGB = [lean, y + h + 1.3, lz], k = full ? 4 : 1;
-  for (const { p, s } of tips) for (let j = 0; j < k; j++) { const z = s * (full ? 0.5 + r() * 0.42 : 1.15 + r() * 0.3), o = (): number => (full ? (r() - 0.5) * 1.35 : 0), x = p[0] + o(), Y = p[1] + o() * 0.7, q = p[2] + o(), t = (r() - 0.5) * 1.7, c = Math.cos(t) * z, d = Math.sin(t) * z, e = (r() - 0.5) * z * 1.1, w = r() < 0.5 ? -1 : 1, N: RGB = [x - mid[0], (Y - mid[1]) * 0.8 + 0.1, q - mid[2]];
-    b.quad([x - c * w, Y - z, q - d * w + e], [x + c * w, Y - z, q + d * w + e], [x + c * w, Y + z, q + d * w - e], [x - c * w, Y + z, q - d * w - e], { c: mul([1, 1, 1], 0.75 + r() * 0.7), cell: LEAF[Math.floor(r() * 2)], leaf: true, sway: full ? 0.075 : 0 }, [0, 0, 1, 1], [N, N, N, N]); }
+  tips.push({ p: [lean, y + h + 2.5 + r() * 0.7, lz], s: 0.95 }); const mid: RGB = [lean, y + h + 1.3, lz], k = full ? 5 : 1;
+  for (const { p, s } of tips) for (let j = 0; j < k; j++) { const rim = j === 4, z = s * (full ? (rim ? 0.32 + r() * 0.16 : 0.5 + r() * 0.42) : 1.15 + r() * 0.3), o = (): number => (full ? (r() - 0.5) * (rim ? 2.5 : 1.35) : 0), x = p[0] + o(), Y = p[1] + o() * 0.7, q = p[2] + o(), t = (r() - 0.5) * 1.7, c = Math.cos(t) * z, d = Math.sin(t) * z, e = (r() - 0.5) * z * 1.1, w = r() < 0.5 ? -1 : 1, N: RGB = [x - mid[0], (Y - mid[1]) * 0.8 + 0.1, q - mid[2]];
+    b.quad([x - c * w, Y - z, q - d * w + e], [x + c * w, Y - z, q + d * w + e], [x + c * w, Y + z, q + d * w - e], [x - c * w, Y + z, q - d * w - e], { c: mul([1, 1, 1], (0.6 + r() * 0.6) * (1 + 0.3 * Math.max(-0.5, Math.min(1, Y - mid[1])))), cell: LEAF[Math.floor(r() * 2)], leaf: true, sway: full ? 0.075 : 0 }, [0, 0, 1, 1], [N, N, N, N]); }
 };
 
 const chair = (b: Bag, x: number, z: number, a: number): void => { const it = b.lay.place.country === 'it', u = b.part(x, KERB, z, a), k: Look = it ? { c: hex(0x1c3a30), gloss: 0.7 } : { c: WOOD };
@@ -123,7 +124,7 @@ const wires = (lay: Layout, pick: (s: number) => Pair, every: number): void => {
   /** A sagging line from a to b, n pieces, as a thin ribbon facing the road; th: thickness. */
   const line = (b: Bag, a: RGB, c: RGB, sag: number, n: number, th: number): void => { for (let i = 0; i < n; i++) { const f = i / n, g = (i + 1) / n, p = (u: number): RGB => [a[0] + (c[0] - a[0]) * u, a[1] + (c[1] - a[1]) * u - sag * 4 * u * (1 - u), a[2] + (c[2] - a[2]) * u], A = p(f), B = p(g); b.quad([A[0], A[1] - th, A[2]], [B[0], B[1] - th, B[2]], [B[0], B[1] + th, B[2]], [A[0], A[1] + th, A[2]], cable); } };
   for (let s = 14, k = 0; s < L - every; s += every, k++) {
-    const e = s + every, lotL = !!lay.lot(s, -1) || !!lay.lot(e, -1), lotR = !!lay.lot(s, 1) || !!lay.lot(e, 1), y = 6.9 + ((k * 0.37) % 1) * 0.8;
+    const e = s + every, shut = (sd: number): boolean => !!lay.lot(s, sd) || !!lay.lot(e, sd) || !!lay.lane(s, sd) || !!lay.lane(e, sd), lotL = shut(-1), lotR = shut(1), y = 6.9 + ((k * 0.37) % 1) * 0.8;
     for (const [b, full] of [[pick(s).near, true], [pick(s).far, false]] as const) {
       b.origin(s, 0); if (!lotL && !lotR) line(b, P(s, -w, y), P(s + (k % 3 === 0 ? 6 : 0), w, y + 0.3), 0.8, full ? 10 : 4, full ? 0.024 : 0.04);
       for (const sd of [-1, 1]) { if (sd < 0 ? lotL : lotR) continue; for (const [h, sag] of full ? [[6.3, 0.35], [7.05, 0.5]] : [[6.6, 0.4]]) { const n = full ? 6 : 3; for (let i = 0; i < n; i++) line(b, P(s + (every * i) / n, sd * w, h), P(s + (every * (i + 1)) / n, sd * w, h), sag / n, 1, full ? 0.02 : 0.035); } }
@@ -143,7 +144,7 @@ const laundry = (lay: Layout, pick: (s: number) => Pair, houses: House[], every:
   const [a, z] = lay.place.setts ?? [0, lay.t.length], r = seeded(808), w = H + lay.walk - 0.08, cloth = [0xf2efe6, 0x8fb8d8, 0xc0392b, 0xe8c040, 0xe89ab0, 0x23345a, 0x5a9a5a, 0xf4f4f4, 0xd8703a, 0x6a4a8a].map(hex);
   const top = (s: number, side: number): number => houses.find(h => h.side === side && Math.abs(h.s - s) < h.w / 2 - 0.3)?.top ?? 0;
   for (let s = a + 30; s < z - 20; s += every * (0.7 + r() * 0.6)) {
-    if (lay.lot(s, 1) || lay.lot(s, -1) || lay.bend(s, 6) > 0.03) continue; const eaves = Math.min(top(s, -1), top(s, 1)) - 1, y = (lay.place.houses.italy ? Math.min(eaves, 8.6) : eaves) - r() * 0.7; if (y < 5.2) continue;
+    if (lay.lot(s, 1) || lay.lot(s, -1) || lay.t.way(s) || lay.bend(s, 6) > 0.03) continue; const eaves = Math.min(top(s, -1), top(s, 1)) - 1, y = (lay.place.houses.italy ? Math.min(eaves, 8.6) : eaves) - r() * 0.7; if (y < 5.2) continue;
     const sag = 0.45 + r() * 0.35, Y = (x: number): number => y - sag * (1 - (x / w) ** 2), n = 14, p = pick(s);
     for (const [b, full] of [[p.near, true], [p.far, false]] as const) { b.at(s, 0); const m = full ? n : 5; for (let i = 0; i < m; i++) { const x0 = -w + (2 * w * i) / m, x1 = -w + (2 * w * (i + 1)) / m, t = full ? 0.012 : 0.03; b.quad([x0, Y(x0) - t, 0], [x1, Y(x1) - t, 0], [x1, Y(x1) + t, 0], [x0, Y(x0) + t, 0], { c: hex(0x2a2a2a) }); } }
     const b = p.near; b.at(s, 0);
@@ -186,7 +187,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   }
   // Shop fronts: tables under umbrellas, planters, crates, balconies with plants, air conditioners
   for (const h of houses) {
-    const q = seeded(h.i * 91 + 17), p = pick(h.s), rot = (-h.side * Math.PI) / 2, on = (b: Bag): Bag => b.stand(h.x, h.z, h.turn, h.s, h.d), wall = h.d, narrow = lay.bend(h.s, 10) > 0.01; q(); q(); const kind = q();
+    const q = seeded(h.i * 91 + 17), p = pick(h.s), rot = (-h.side * Math.PI) / 2, on = (b: Bag): Bag => b.stand(h.x, h.z, h.turn, h.s, h.d), wall = h.d, narrow = lay.bend(h.s, 10) > 0.01 || !!lay.lane(h.s, h.side); q(); q(); const kind = q();
     if ((kind < st.cafe || h.shato) && !narrow && !h.arcade) for (const x of [-1.9, 1.7]) { const um = q() < 0.6 || hr.rain, k = Math.floor(q() * 1e6) + 1; for (const [b, full] of [[p.near, true], [p.far, false]] as const) { on(b); const u = b.part(x, 0, 1.55); cafe(b, seeded(k), full, um); u(); } const g = seeded(k); let e = [g(), g(), 0]; for (let j = 0; j < 3; j++) { e = [0, 0, (j / 3) * P2 + g()]; if (q() < 0.55) spots.push({ s: h.s - h.side * (x + Math.sin(e[2]) * 0.78), d: wall - h.side * (1.55 + Math.cos(e[2]) * 0.78), rot: rot + e[2], pose: 'sit', seed: q() }); } }
     else if (!h.arcade) { on(p.near); if (kind < st.cafe + 0.28) { if (it) for (const x of [-2.79, 2.79]) pot(p.near, x, 0.62); else if (jp && h.i % 2) vending(p.near, 2.6, 0.42, h.i >> 1); else for (const x of [-2.79, 2.79]) planter(p.near, x); } else if (!h.block) { for (let i = 0; i < 4; i++) p.near.box(0.55, 0.32, 0.42, -2.3 + (i % 3) * 0.6, KERB + 0.16 + (i > 2 ? 0.32 : 0), 0.25, { c: [1, 1, 1], cell: CRATE }, 'lrtf'); const u = p.near.part(1.7, KERB, 1.5, h.side * 0.9, 0, -0.22); menu(p.near); u(); } }
     if (h.block) continue; // a block carries its own balconies and clean walls
@@ -203,13 +204,14 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     if (land !== 'tr') { if (jp) for (const x of [-0.5, 0.5]) vending(b, x, -0.6, Math.round(s) + (x > 0 ? 1 : 0)); else { postbox(b); if (full) for (const x of [-0.9, 0.9]) pot(b, x, 0); } if (full) spots.push({ s: s + 1.4, d: sd * (H + 2.6), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }); continue; }
     const st = cart(b, full); if (full) { wisps.push({ p: b.point(...st), kind: 'steam' }); glow.push({ p: b.point(0, KERB + 1.95, 0), c: [1.6, 1, 0.5], size: 1.3 }); spots.push({ s: s + 0.2, d: sd * (H + 3.75), rot: (sd * Math.PI) / 2, pose: 'stand', seed: 0.31 + s * 0.0001 }, { s: s + 0.5, d: sd * (H + 1.95), rot: (-sd * Math.PI) / 2, pose: 'stand', seed: 0.77 - s * 0.0002 }); cat(b, r, 1.1, KERB, 0.5, 2); } }
   for (let s = 0; s < L - 3; s += 4) { const c = lay.curve(s + 2); if (Math.abs(c) < BEND) continue; const out = c > 0 ? -1 : 1, len = Math.min(4, L - s);
-    if (!kerbs) both(s, (b, f) => barrier(b, lay, s, len, out, f)); else for (const sd of [out, -out]) if (!lay.lot(s + 2, sd)) both(s, (b, f) => kerbGuard(b, lay, s, len, sd, sd === out, f)); }
+    if (!kerbs) { if (!lay.lane(s + 2, out)) both(s, (b, f) => barrier(b, lay, s, len, out, f)); } else for (const sd of [out, -out]) if (!lay.lot(s + 2, sd) && !lay.lane(s + 2, sd)) both(s, (b, f) => kerbGuard(b, lay, s, len, sd, sd === out, f)); }
   // The road's ironwork, near only: a cover in the lane here and there, a drain grate against each kerb
   const iron = seeded(5150); for (let s = 17, k = 0; s < L - 8; s += 31, k++) { const b = pick(s).near, x = (iron() - 0.5) * (H * 1.4), R = 0.42; b.at(s, 0);
     const P = (i: number, q: number, y: number): RGB => [x + Math.cos((i / 8) * P2) * q, y, Math.sin((i / 8) * P2) * q]; for (const [q, y, c] of [[R, 0.011, k % 3 ? 0x3c3d40 : 0x443e38], [R * 0.84, 0.013, 0x1b1c1f]] as const) for (let i = 0; i < 8; i += 2) b.quad([x, y, 0], P(i + 2, q, y), P(i + 1, q, y), P(i, q, y), { c: hex(c) }); // no gloss: that is a window pane's mirror, and turned the lids into bright plates
     for (const sd of [-1, 1]) { const d = sd * (H - 0.3); b.at(s + 13 + sd * 4, 0); for (const [w, len, y, c] of [[0.24, 0.42, 0.011, 0x4a4c50], [0.17, 0.34, 0.013, 0x15171a]] as const) b.quad([d - w, y, len], [d + w, y, len], [d + w, y, -len], [d - w, y, -len], { c: hex(c) }); } }
   // Strings of lights with the star belong to Istanbul
-  if (st.garland && land === 'tr' && lay.t.place !== 'izmir') for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  if (st.garland && land === 'tr' && lay.t.place !== 'izmir') for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) if (!lay.t.way(s)) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  smallThings(lay, pick, houses);
   if (st.wires) wires(lay, pick, st.wires);
   if (st.laundry) laundry(lay, pick, houses, st.laundry);
   // Tram: grooved rails let into the carriageway and the wire above them, with its span wires from wall to wall

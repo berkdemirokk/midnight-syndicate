@@ -1,12 +1,13 @@
 /** Scripted driving measurements, no rendering: `npx tsx tools/telemetry.ts [--json=out.json] [--seeds=20]`. Also the home of the human-like test driver. */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { CarSim, KAGERO, LAPS, Race, ROAD, Track, turnLimit, type Input, type Spec } from '../src/race/sim';
+import { CarSim, KAGERO, LAPS, Race, ROAD, Rival, Track, turnLimit, type Input, type Spec } from '../src/race/sim';
+import type { PlaceId } from '../src/race/place';
 export const DT = 1 / 120;
 const go: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** Endless straight along -Z: an open pad, or with walls at the road's edges. */
-export const pad = (walls = false): Track => ({ length: 1e9, n: 1, step: 2, k: new Float32Array(1), v: Float32Array.of(78), x: new Float32Array(1), z: new Float32Array(1), tx: new Float32Array(1), tz: Float32Array.of(-1),
+export const pad = (walls = false): Track => ({ length: 1e9, n: 1, step: 2, bypass: [], k: new Float32Array(1), v: Float32Array.of(78), x: new Float32Array(1), z: new Float32Array(1), tx: new Float32Array(1), tz: Float32Array.of(-1),
   near: (x: number, z: number) => ({ i: 0, s: -z, d: walls ? x : 0, tx: 0, tz: -1 }), at: (s: number, d: number) => ({ x: d, z: -s, h: 0 }) }) as unknown as Track;
 
 /** A car already rolling at v, on a pad. */
@@ -106,6 +107,62 @@ export function race(kind: Kind, seed: number, spec: Spec = KAGERO): Result {
   out.time = me; out.place = 1 + riv.filter(x => x < me).length; out.margin = riv[0] - me; out.gaps = [riv[1] - riv[0], riv[2] - riv[1]]; return out;
 }
 
+/** Which ways of asking for a slide get one: the wheel goes over `lead` seconds before the brake, which is held `hold` seconds. Share that start. */
+export function entries(spec: Spec = KAGERO): { share: number; quickest: number } {
+  let n = 0, ok = 0, quickest = 9;
+  for (const kmh of [65, 90, 130, 180]) for (const lead of [0.05, 0.1, 0.15, 0.25, 0.4, 0.8]) for (const hold of [0.1, 0.2, 0.35, 0.6]) {
+    const t = pad(), c = rolling(kmh / 3.6, spec, t); let at = 0;
+    run(c, t, lead + hold + 0.6, s => ({ ...go, steer: 1, brake: s >= lead && s < lead + hold ? 1 : 0 }), s => { if (!at && Math.abs(slipAngle(c)) > 0.26) at = s - lead; });
+    n++; if (at) { ok++; quickest = Math.min(quickest, at); }
+  }
+  return { share: ok / n, quickest };
+}
+/** A held slide on the pad: seconds from the stab to nine tenths of the angle, then what each second of it costs and pays, wheel into the slide and wheel centred. */
+export function held(spec: Spec = KAGERO): { full: number; angle: number; lossPerS: number; nitroPerS: number; kmhAfter8: number; exitLift: number; exitCounter: number } {
+  const t = pad(), c = rolling(45, spec, t), angles: number[] = []; c.nitro = 0;
+  run(c, t, 2.3, s => ({ ...go, steer: 1, brake: s > 0.3 && s < 0.45 ? 1 : 0 }), () => { angles.push(Math.abs(slipAngle(c))); });
+  const angle = angles[angles.length - 1], full = (angles.findIndex(a => a >= angle * 0.9) + 1) * DT - 0.3, v0 = c.speed, n0 = c.nitro;
+  run(c, t, 2, { ...go, steer: 1 }); const lossPerS = ((v0 - c.speed) * 3.6) / 2, nitroPerS = (c.nitro - n0) / 2;
+  run(c, t, 4, { ...go, steer: 1 }); const kmhAfter8 = c.speed * 3.6;
+  const out = (steer: number): number => { const d = new CarSim(spec); Object.assign(d, c); let at = 0; run(d, t, 2, s => ({ ...go, steer: s < 0.4 ? steer : 0 }), s => { if (!at && Math.abs(slipAngle(d)) < 0.07) at = s; }); return at; };
+  return { full, angle: (angle * 180) / Math.PI, lossPerS, nitroPerS, kmhAfter8, exitLift: out(0), exitCounter: out(-1) };
+}
+/** One car alone on a real road with a two-button driver who asks for a slide at every real bend and holds it as long as the road keeps bending. */
+export function slides(place: PlaceId, grip = false, spec: Spec = KAGERO, laps = 2): { time: number; count: number; longest: number; mean: number; chained: number; wall: number; score: number; nitro: number } {
+  const r = new Race([spec], 0, [], laps, place, { mode: 'drift' }), c = r.player, t = r.track, line = new Rival(c, grip ? 0.98 : 0.9, 3.2); // grip: the clean line to beat
+  const k = (s: number): number => t.k[((Math.floor((s / t.step) % t.n) + t.n) % t.n)];
+  let beat = 0, ask = 0, sd = 0, on = 0, len = 0, rubbing = false, wall = 0, dir = 0, since = 0, count = 0, longest = 0, sum = 0, chained = 0, swaps = 0, nitro = 0, was = c.nitro;
+  while (!c.done && r.clock < 500) {
+    let inp: Input = line.drive(t, r.cars, c, r.clock); const v = c.speed;
+    if (!grip && r.phase === 'race') {
+      const p = t.at(c.s + 9 + v * 0.6, Math.max(-4, Math.min(4, k(c.s + 25 + v * 0.3) * 260))), want = Math.atan2(-(p.x - c.x), -(p.z - c.z)), way = v > 4 ? Math.atan2(-c.vx, -c.vz) : c.h;
+      const need = (-2 * Math.max(v, 8) * Math.sin(wrap(want - (way + wrap(c.h - way) * 0.3)))) / Math.hypot(p.x - c.x, p.z - c.z), max = turnLimit(v, c.spec);
+      beat = (beat + DT * 4) % 1;
+      since = c.drift > 0.3 ? since + DT : 0;
+      if (c.drift > 0.3) {
+        const s = Math.sign(wrap(way - c.h)) || 1, x = Math.max(-1, Math.min(1, ((need - v * k(c.s + v * 0.1)) * s / max - 0.1) / 0.6)), next = k(c.s + v * 0.45);
+        // the road turns the other way: flick across; the road goes on bending: keep the thumb on; straight: let go
+        const steer = next * s < -0.007 ? -s : Math.abs(x) > 0.15 && beat < Math.abs(x) ? Math.sign(x) * s : Math.abs(next) > 0.004 && x > -0.5 ? (beat < 0.6 ? s : 0) : 0;
+        inp = { steer: since < 0.5 && steer * s < 0 ? 0 : steer, throttle: 1, brake: inp.brake > 0.5 ? 1 : 0, nitro: false }; // nobody catches a slide he has only just asked for
+      } else if (ask > 0) { ask -= DT; inp = { steer: dir, throttle: 1, brake: ask < 0.12 ? 1 : 0, nitro: false }; }
+      else if (v > 20 && v < 60 && Math.abs(k(c.s + v * 0.35)) > 1 / 140 && Math.abs(c.d) < 5) { dir = Math.sign(k(c.s + v * 0.35)); ask = 0.34; }
+    }
+    r.step(DT, inp);
+    const s = c.drift > 0.15 ? Math.sign(wrap(Math.atan2(-c.vx, -c.vz) - c.h)) : 0;
+    if (s) { if (!on) { len = 0; swaps = 0; count++; } else if (s !== sd) swaps++; sd = s; on = 0.4; len += DT; } else if (on > 0 && (on -= DT) <= 0) { on = 0; longest = Math.max(longest, len); sum += len; if (swaps) chained++; }
+    if (c.scrape > 0 && !rubbing) wall++; rubbing = c.scrape > 0;
+    if (!c.boosting) nitro += Math.max(0, c.nitro - was); was = c.nitro;
+  }
+  return { time: c.done || 500, count, longest: Math.max(longest, len * +(on > 0)), mean: count ? sum / count : 0, chained, wall, score: r.drift.score, nitro };
+}
+export const BENDS: PlaceId[] = ['coast', 'beyoglu', 'tokyo', 'como', 'roma'];
+/** `npx tsx tools/telemetry.ts --drift` */
+export function driftReport(): void {
+  const e = entries(), h = held(), f = (v: number, p = 2): string => v.toFixed(p);
+  console.log(`entry: ${f(e.share * 100, 0)}% of ways start, quickest ${f(e.quickest)} s; full angle ${f(h.full)} s, ${f(h.angle, 1)} deg; held: ${f(h.lossPerS, 1)} km/h lost per s, nitro ${f(h.nitroPerS)} per s, ${f(h.kmhAfter8, 0)} km/h after 8 s; exit lift ${f(h.exitLift)} s, counter ${f(h.exitCounter)} s`);
+  for (const p of BENDS) { const s = slides(p), g = slides(p, true); console.log(`${p}: slides ${s.count}, mean ${f(s.mean)} s, longest ${f(s.longest)} s, chained ${s.chained}, wall ${s.wall}, score ${s.score}, nitro ${f(s.nitro)} | time ${f(s.time, 1)} vs grip ${f(g.time, 1)} (grip nitro ${f(g.nitro)}, wall ${g.wall})`); }
+}
+
 const mean = (a: number[]): number => a.reduce((s, x) => s + x, 0) / a.length;
 export function report(seeds: number): Record<string, number | string> {
   const s = sprint(), d = drift(), o: Record<string, number | string> = {}, f = (k: string, v: number, p = 2): void => { o[k] = +v.toFixed(p); };
@@ -126,7 +183,8 @@ export function report(seeds: number): Record<string, number | string> {
   return o;
 }
 
-if (process.argv[1]?.endsWith('telemetry.ts')) {
+if (process.argv[1]?.endsWith('telemetry.ts') && process.argv.includes('--drift')) driftReport();
+else if (process.argv[1]?.endsWith('telemetry.ts')) {
   const arg = (k: string): string | undefined => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1];
   const now = report(Number(arg('seeds') ?? 20)), base = arg('base'), was = base ? (JSON.parse(readFileSync(base, 'utf8')) as Record<string, number | string>) : undefined;
   for (const [k, v] of Object.entries(now)) console.log(`| ${k.padEnd(34)} |${was ? ` ${String(was[k] ?? '-').padStart(18)} |` : ''} ${String(v).padStart(18)} |`);
