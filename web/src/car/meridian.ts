@@ -6,6 +6,7 @@
  * than at its top, crossed by five bright blades; a slim swept lamp whose light runs along its top and hooks down at the
  * outer end; one thin tail line under the ducktail that drops into an inward hook at each end. No emblem. Sizes in metres.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_meridian';
@@ -162,6 +163,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.58, 0.91, -0.36);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.95, 0.6], [2.08, 0.9], [2.44, 0.93], [2.56, 0.72], [2.58, 0.42], [3.45, 0.4], [3.6, 0.9], [4.1, 0.93], [4.1, 0.4], [1.95, 0.4]], 'side', -0.64, 1.28, 0), false);
   put('cabin', plate([[2.76, 1.17], [2.95, 1.21], [3.15, 1.205], [3.32, 1.17], [3.32, 1.14], [3.15, 1.175], [2.95, 1.18], [2.78, 1.143]], 'side', -0.38, 0.76, 0), false); // headliner

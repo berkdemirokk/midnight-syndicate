@@ -7,6 +7,7 @@
  * slats that fan out lengthwise in two banks either side of a spine; twin stacked tail bars in a dark recess each side whose
  * upper bar runs round the corner; two vanes standing in each side intake. No emblem. Sizes in metres.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_sperber';
@@ -203,6 +204,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, F(2.12), 0.85, -0.35);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate(fw([[1.62, 0.56], [1.72, 0.83], [1.96, 0.87], [2.06, 0.66], [2.08, 0.38], [2.92, 0.36], [3.02, 0.96], [3.1, 0.96], [3.1, 0.34], [1.62, 0.34]]), 'side', -0.6, 1.2, 0), false);
   put('cabin', plate(fw([[2.2, 1.2], [2.45, 1.235], [2.72, 1.218], [2.95, 1.16], [2.95, 1.13], [2.72, 1.19], [2.45, 1.208], [2.22, 1.172]]), 'side', -0.37, 0.74, 0), false); // headliner

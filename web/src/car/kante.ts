@@ -4,6 +4,7 @@
  * Broad and planted, boxed flares over all four wheels. An eight-sided nose frame full of mesh, lamps made of four
  * segments rising like a staircase, a blade behind the rear door, one light bar across the tail. Sizes in metres.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_kante';
@@ -118,6 +119,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.2, 0.98, -0.38);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.6, 0.62], [1.72, 0.94], [2.06, 0.98], [2.18, 0.76], [2.2, 0.44], [3.6, 0.42], [3.75, 0.98], [4.4, 1.0], [4.4, 0.42], [1.6, 0.42]], 'side', -0.66, 1.32, 0), false);
   put('cabin', plate([[2.4, 1.29], [2.7, 1.34], [3.1, 1.33], [3.34, 1.29], [3.34, 1.26], [3.1, 1.3], [2.7, 1.31], [2.42, 1.262]], 'side', -0.42, 0.84, 0), false); // headliner

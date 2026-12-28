@@ -23,6 +23,24 @@ export interface Open {
   screen?: { foot: P2[]; height: number; lean: number; frame?: Mat };
 }
 
+/** The driver of a closed car, placed by its steering wheel (s, y, z): helmet in the car's colour, shoulders under a harness, arms out to
+ * two gloved hands on the rim, a seat back behind. Drawn in bright enough stuff to be made out through the glass. */
+export function driver({ put, w, q }: Kit, s: number, y: number, z: number): void {
+  const hero = q === 'hero';
+  const ball = (m: Mat, c: V3, rs: number, ry: number, rz: number, seg = hero ? 18 : 9): void => { const g = new THREE.SphereGeometry(1, seg, Math.ceil(seg * 0.7)); g.scale(rz, ry, rs); const at = w(c); g.translate(at.x, at.y, at.z); put(m, g, false); };
+  const rod = (m: Mat, path: V3[], r: number): void => put(m, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.map(w)), hero ? 12 : 4, r, hero ? 8 : 5, false), false);
+  const head: V3 = [s + 0.52, y + 0.19, z];
+  ball('paint', head, 0.12, 0.11, 0.108);
+  { const v = new THREE.SphereGeometry(1, hero ? 24 : 10, hero ? 5 : 2, Math.PI * 1.5 - 1.15, 2.3, 1.22, 0.55), at = w(head); v.scale(0.11, 0.113, 0.123); v.translate(at.x, at.y, at.z); put('gloss', v, false); }
+  ball('cabin', [s + 0.55, y - 0.04, z], 0.1, 0.1, 0.23); ball('cabin', [s + 0.58, y - 0.18, z], 0.1, 0.2, 0.16);
+  for (const d of [-1, 1]) {
+    rod('seat', [[s + 0.45, y - 0.12, z + d * 0.07], [s + 0.5, y + 0.055, z + d * 0.1], [s + 0.62, y + 0.01, z + d * 0.09]], 0.017); // harness over the shoulder
+    rod('cabin', [[s + 0.52, y - 0.02, z + d * 0.2], [s + 0.3, y - 0.1, z + d * 0.23], [s + 0.04, y + 0.06, z + d * 0.16]], 0.042);
+    ball('hide', [s + 0.015, y + 0.07, z + d * 0.155], 0.045, 0.04, 0.035, hero ? 10 : 6);
+  }
+  ball('seat', [s + 0.71, y - 0.03, z], 0.055, 0.23, 0.19); // the seat's back and head rest, behind the shoulders
+}
+
 /** The hole itself. It takes only what lies well above the floor, so sills and belly stay. */
 export const opening = (o: Open): Region => ({ name: 'cockpit', view: 'top', field: polygon(across(curve(o.rim), 'top')), where: p => o.floor + 0.14 - p[1], material: null, detail: 0.014, exact: true });
 

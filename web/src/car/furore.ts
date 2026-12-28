@@ -4,6 +4,7 @@
  * Low nose between tall front wings, cabin forward, a scoop in the door feeding an intake, the engine under glass between
  * two buttresses, one hoop lamp each side in a dark recess. The lamps are a slim blade over a vertical slot. Sizes in metres.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_furore';
@@ -127,6 +128,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.1, 0.82, -0.36);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.55, 0.55], [1.66, 0.8], [1.98, 0.82], [2.08, 0.62], [2.1, 0.36], [2.98, 0.34], [3.14, 0.9], [3.2, 0.9], [3.2, 0.32], [1.55, 0.32]], 'side', -0.64, 1.28, 0), false);
   put('cabin', plate([[2.42, 1.11], [2.62, 1.135], [2.86, 1.105], [2.86, 1.075], [2.62, 1.105], [2.44, 1.082]], 'side', -0.38, 0.76, 0), false);

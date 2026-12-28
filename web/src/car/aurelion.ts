@@ -3,6 +3,7 @@
  * Measured from the project's own design sheet (five views). The sheet's side view is squeezed lengthways: its round rims are 0.83 as wide
  * as they are tall, so length and height have their own scale and the wheels come out round. S/F/R convert sheet pixels to metres.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { FLEET } from './fleet';
@@ -272,6 +273,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.04, 0.79, -0.29);
   const { put, plate, blob } = k;
   put('cabin', plate([[1.22, 0.45], [1.24, 0.74], [1.62, 0.78], [1.86, 0.79], [1.95, 0.74], [1.98, 0.5], [2.75, 0.42], [2.82, 0.86], [2.92, 0.9], [2.92, 0.3], [1.22, 0.3]], 'side', -0.56, 1.12, 0), false);
   put('cabin', plate([[1.95, 0.42], [1.95, 0.66], [2.4, 0.6], [2.8, 0.62], [2.8, 0.42]], 'side', -0.075, 0.15, 0.01), false);

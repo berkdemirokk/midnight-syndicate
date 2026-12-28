@@ -4,6 +4,7 @@
  * Very long bonnet with two domes, the cabin over the rear axle, a rounded tail. A wide grille shaped like a shallow
  * smile with fifteen slats, lamps like a folded leaf, two strakes behind each front wheel. No emblem. Sizes in metres.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_halcyon';
@@ -132,6 +133,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.76, 0.91, -0.36);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[2.14, 0.6], [2.28, 0.9], [2.62, 0.93], [2.74, 0.72], [2.76, 0.42], [3.55, 0.4], [3.68, 0.92], [4.06, 0.93], [4.06, 0.4], [2.14, 0.4]], 'side', -0.64, 1.28, 0), false);
   put('cabin', plate([[2.88, 1.175], [3.05, 1.21], [3.22, 1.205], [3.36, 1.17], [3.36, 1.14], [3.22, 1.175], [3.05, 1.18], [2.9, 1.148]], 'side', -0.38, 0.76, 0), false); // headliner

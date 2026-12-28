@@ -5,6 +5,7 @@
  * The body is lofted from lengthwise guide curves: a low bonnet between raised wings, one roofline from the screen to the tail,
  * and hips that stand out wider than the doors and the front wings.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_falke';
@@ -211,7 +212,9 @@ function extras(k: Kit): void {
   const pl = new THREE.PlaneGeometry(0.46, 0.1); pl.translate(0, 0.533, 4.556 - mid); put('plate', pl, false);
 }
 
-function cabin({ put, plate, tube, blob, mid, q }: Kit): void {
+function cabin(kit: Kit): void {
+  const { put, plate, tube, blob, mid, q } = kit;
+  driver(kit, 2.18, 0.92, -0.36);
   put('cabin', plate([[1.5, 0.6], [1.62, 0.88], [1.98, 0.915], [2.1, 0.72], [2.12, 0.5], [3.05, 0.42], [3.2, 0.84], [3.7, 0.94], [3.7, 0.4], [1.5, 0.4]], 'side', -0.62, 1.24, 0), false);
   put('cabin', plate([[2.1, 1.19], [2.4, 1.25], [2.7, 1.248], [2.98, 1.19], [2.98, 1.16], [2.7, 1.222], [2.4, 1.224], [2.12, 1.17]], 'side', -0.37, 0.74, 0), false); // headliner: without it the sky shows straight through the glass
   const hero = q === 'hero', N = hero ? 16 : 10; // 16 keeps the hero car inside its 210k triangles

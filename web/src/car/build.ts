@@ -5,7 +5,7 @@ import { Cutter, Projector } from './cutter';
 import type { CarDesign } from './design';
 import type { P2 } from './field';
 import { detail } from './detail';
-import { cockpit, opening } from './open';
+import { cockpit, driver, opening } from './open';
 
 import type { Mat, Quality } from './design';
 export type PartMap = Map<Mat, THREE.BufferGeometry>;
@@ -69,6 +69,28 @@ const blob = (c: V3, r: V3, pow = 2.6): THREE.BufferGeometry => {
   g.computeVertexNormals(); return clean(g);
 };
 
+/** Blades across every grille and intake that faces forward, back or sideways: cut from the recessed mesh itself, so they fill exactly
+ * its opening. Each has a face and a top that catches the light, standing off the mesh, which is what gives the duct its depth. */
+const slats = (pc: { pos: number[]; nrm: number[]; idx: number[] }, STEP: number, put: (m: Mat, g: THREE.BufferGeometry) => void): void => {
+  const OUT = 0.024, TALL = 0.009, pos: number[] = [], nrm: number[] = [], idx: number[] = [];
+  const quad = (c: V3[], n: V3): void => { const i = pos.length / 3; for (const [s, y, z] of c) { pos.push(z, y, s - MID); nrm.push(n[2], n[1], n[0]); } idx.push(i, i + 1, i + 2, i + 2, i + 1, i + 3); };
+  for (let t = 0; t < pc.idx.length; t += 3) {
+    const at = (k: number, A: number[]): V3 => { const i = pc.idx[t + k] * 3; return [A[i], A[i + 1], A[i + 2]]; };
+    const P = [at(0, pc.pos), at(1, pc.pos), at(2, pc.pos)], n = at(0, pc.nrm);
+    if (Math.abs(n[1]) > 0.55) continue; // a vent in the bonnet's top has its own slats
+    const lo = Math.min(P[0][1], P[1][1], P[2][1]), hi = Math.max(P[0][1], P[1][1], P[2][1]);
+    for (let y = Math.ceil(lo / STEP) * STEP; y <= hi; y += STEP) {
+      const cross: V3[] = [];
+      for (let k = 0; k < 3; k++) { const a = P[k], b = P[(k + 1) % 3]; if ((a[1] < y) !== (b[1] < y)) { const u = (y - a[1]) / (b[1] - a[1]); cross.push([a[0] + (b[0] - a[0]) * u, y, a[2] + (b[2] - a[2]) * u]); } }
+      if (cross.length !== 2) continue;
+      const front = cross.map(([s, h, z]): V3 => [s + n[0] * OUT, h, z + n[2] * OUT]);
+      quad([[front[0][0], y - TALL, front[0][2]], [front[1][0], y - TALL, front[1][2]], front[0], front[1]], n);
+      quad([front[0], front[1], cross[0], cross[1]], [n[0] * 0.3, 0.95, n[2] * 0.3]);
+    }
+  }
+  if (idx.length) put('gloss', orient(geom(pos, nrm, new Array((pos.length / 3) * 2).fill(0), idx)));
+};
+
 export function buildBody(design: CarDesign, q: Quality): PartMap {
   const { body, regions, shutLines, dim: DIM } = design; MID = (DIM.axleF + DIM.axleR) / 2;
   const bag = new Map<Mat, THREE.BufferGeometry[]>();
@@ -83,6 +105,7 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
     const pos: number[] = [], nrm: number[] = [];
     for (let i = 0; i < pc.pos.length; i += 3) { pos.push(pc.pos[i + 2], pc.pos[i + 1], pc.pos[i] - MID); nrm.push(pc.nrm[i + 2], pc.nrm[i + 1], pc.nrm[i]); }
     put(m as Mat, orient(geom(pos, nrm, pc.uv, pc.idx)));
+    if (m === 'mesh' && q !== 'far') slats(pc, q === 'hero' ? 0.055 : 0.08, put);
   }
   if (design.open) cockpit({ put, plate, tube, blob, proj: undefined as never, w, mid: MID, q }, design.open, surf);
   if (q === 'far' && !design.farExtras) { if (design.detail) detail({ put, plate, tube, blob, proj: undefined as never, w, mid: MID, q }, design.detail, bag); return merge(bag); }
@@ -121,9 +144,7 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
   put('cabin', plate([[1.75, 0.6], [1.95, 0.9], [2.15, 0.9], [2.25, 0.6], [3.2, 0.6], [3.35, 0.93], [3.9, 0.93], [3.9, 0.5], [1.75, 0.5]], 'side', -0.66, 1.32, 0), false);
   for (const z of [0.36, -0.36]) { put('cabin', blob([2.92, 0.83, z], [0.075, 0.3, 0.22], 3.2), false); put('cabin', blob([2.98, 1.1, z], [0.05, 0.085, 0.12], 3), false); }
   const sw = new THREE.TorusGeometry(0.17, 0.014, 8, 28); sw.rotateX(-0.35); sw.translate(-0.36, 0.93, 2.32 - MID); put('cabin', clean(sw), false);
-  // The driver: shoulders and a helmet in the car's colour, low-poly since only the outline shows through the glass
-  const man = (m: Mat, s: number, y: number, rs: number, ry: number, rz: number): void => { const g = new THREE.SphereGeometry(1, 10, 7); g.scale(rz, ry, rs); g.translate(-0.36, y, s - MID); put(m, clean(g), false); };
-  man('cabin', 2.78, 0.93, 0.11, 0.17, 0.23); man('paint', 2.72, 1.11, 0.12, 0.11, 0.105);
+  driver({ put, plate, tube, blob, proj, w, mid: MID, q }, 2.32, 0.93, -0.36);
   }
   // Wheel housings
   if (!design.ownHousings && design.housing !== false) for (const s of [DIM.axleF, DIM.axleR]) {

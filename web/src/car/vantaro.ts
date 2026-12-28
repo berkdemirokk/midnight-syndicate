@@ -2,6 +2,7 @@
  * Aerovane Vantaro: mid-engined V12 wedge. Original design, drawn first as sheets/vantaro.svg from the numbers in this file.
  * The body is a net of flat facets: every long line below is a true corner, and what lies between two lines is a taut, nearly flat panel.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_vantaro';
@@ -200,7 +201,9 @@ function extras({ put, plate, tube, proj, w, mid, q }: Kit): void {
   }
 }
 
-function cabin({ put, plate, w, mid, q }: Kit): void {
+function cabin(kit: Kit): void {
+  const { put, plate, w, mid, q } = kit;
+  driver(kit, 2.1, 0.81, -0.36);
   const add = (m: Mat, r: V3[][], both = false): void => put(m, loft(w, r), both);
   put('cabin', plate([[1.4, 0.5], [1.46, 0.79], [1.8, 0.86], [1.98, 0.84], [2.05, 0.6], [2.1, 0.35], [2.75, 0.32], [2.95, 0.85], [3.0, 0.95], [3.02, 0.3], [1.4, 0.3]], 'side', -0.68, 1.36, 0), false);
   add('hide', [[[2.0, 0.6, 0.1], [2.0, 0.6, -0.1], [2.8, 0.55, -0.1], [2.8, 0.55, 0.1]], [[2.0, 0.4, 0.14], [2.0, 0.4, -0.14], [2.8, 0.35, -0.14], [2.8, 0.35, 0.14]]]);
@@ -215,6 +218,7 @@ function cabin({ put, plate, w, mid, q }: Kit): void {
 
 /** Mirrors, handles, wipers and the other small parts: see detail.ts. */
 const KIT: Detail = {
+  crease: [[1.55, 0.56], [2.2, 0.58], [2.7, 0.64]], skirt: [1.55, 3.2, 0.25],
   wipers: 1, fuel: [3.82, 0.82, 0.062], repeater: [1.55, 0.66],
 };
 export const design: CarDesign = { id: 'vantaro', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, wheel: dressed(wheelParts), detail: KIT };

@@ -124,7 +124,8 @@ export const streetPaint = <M extends THREE.Material>(mat: M, kind: 0 | 1 | 2 = 
   mat.onBeforeCompile = (s, r) => {
     was.call(mat, s, r); Object.assign(s.uniforms, { stHour: streetHour, stSun: streetSun, stRain: streetRain, stTime: streetTime, stLamp: streetLamps });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStWorld, vStLocal, vStN;').replace('#include <project_vertex>', '#include <project_vertex>\nvStLocal = transformed; vStN = objectNormal; vStWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <opaque_fragment>', frag(kind) + '#include <opaque_fragment>')
+    // Glass is clear where the eye looks straight through it and a mirror only at a slant, so the driver shows
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <opaque_fragment>', frag(kind) + (kind === 2 ? 'diffuseColor.a *= mix(.68, 1.25, pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.));\n' : '') + '#include <opaque_fragment>')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef USE_FOG\nroughnessFactor *= 1. - .4 * stRain;\n#endif');
   };
   mat.customProgramCacheKey = () => `${key}|street${kind}`;

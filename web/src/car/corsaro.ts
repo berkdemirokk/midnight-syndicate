@@ -5,6 +5,7 @@
  * Its own marks: a wide shallow rounded-rectangle mouth with one bar, two long teardrop outlets on the bonnet, one upright gill with
  * three blades behind the front wheel, round lamps sunk deep in chrome rings turned outward, one lamp and one amber a side at the tail.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_corsaro';
@@ -185,6 +186,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.47, 0.83, -0.31);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.98, 0.55], [2.08, 0.82], [2.32, 0.84], [2.42, 0.62], [2.44, 0.4], [3.3, 0.4], [3.45, 0.86], [3.95, 0.86], [3.95, 0.36], [1.98, 0.36]], 'side', -0.56, 1.12, 0), false);
   seats(k, 3.14, 0.3, 'hide', -0.13);
@@ -192,4 +194,4 @@ function cabin(k: Kit): void {
   put('cabin', blob([2.44, 0.82, -0.31], [0.03, 0.045, 0.05], 2.4), false);
 }
 
-export const design: CarDesign = { id: 'corsaro', dim: DIM, body, regions, shutLines, extras, cabin, detail: {}, ownHousings: true, fineNormals: true, wheel: wheelParts };
+export const design: CarDesign = { id: 'corsaro', dim: DIM, body, regions, shutLines, extras, cabin, detail: { number: [2.49, 0.555] }, ownHousings: true, fineNormals: true, wheel: wheelParts };

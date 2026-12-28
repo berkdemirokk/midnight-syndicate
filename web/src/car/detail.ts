@@ -22,6 +22,9 @@ export interface Detail {
   reflector?: [z0: number, z1: number, y: number]; // on the tail
   /** Projector barrels set into the head lamps: centre and half sizes in the front view. */
   pods?: [z: number, y: number, rz: number, ry: number][];
+  crease?: P2[]; // a pressed character line along the flank (s, y): one lip catches the sky, the other falls in shade
+  skirt?: [s0: number, s1: number, y: number]; // black blade along the sill between the arches
+  number?: [s: number, y: number]; // racing number on the door: an 8, which reads the same on both sides
 }
 
 export type View = 'side' | 'front' | 'rear' | 'top';
@@ -192,6 +195,9 @@ export function detail(k: Kit, d: Detail, bag: Map<Mat, THREE.BufferGeometry[]>)
   if (d.mirror) mirror(d.mirror);
   if (far) return;
 
+  if (d.crease) { const h = walk('side', d.crease, 0.06); band('paint', h, 0, 0.014, 0.0025, true, 0.9); band('paint', h, -0.014, 0, 0.0025, true, -0.9); }
+  if (d.skirt) { const [a, b, y] = d.skirt, h = walk('side', [[a, y], [b, y]], 0.08); band('gloss', h, -0.034, 0.034, 0.006, true); band('chrome', h, 0.034, 0.041, 0.007, true, 0.8); }
+  if (d.number) { const [s, y] = d.number; for (const [dy, r] of [[0.055, 0.045], [-0.05, 0.055]]) band('trim', walk('side', round([s, y + dy], r, r, 20), 0.03, true), -0.013, 0.013, 0.004, true); }
   // ---------- flush door handles: a dark pocket with a painted bar in it
   for (const [s, y] of d.handles ?? []) { slab('gloss', 'side', [s, y], 0.098, 0.026, 0.0022, true, 3); slab('paint', 'side', [s - 0.008, y + 0.003], 0.076, 0.0125, 0.008, true, 4); }
   if (d.fuel) { // on the left side only, as a car has it

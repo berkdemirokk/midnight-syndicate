@@ -5,6 +5,7 @@
  *
  * The body is lofted from lengthwise guide curves with few knots, not from hand-written sections, so highlights run without ripples.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_lumessa';
@@ -202,7 +203,9 @@ function extras({ put, plate, tube, blob, proj, mid, q }: Kit): void {
   for (const z of [0, 0.255]) put('gloss', plate([[4.0, 0.128], [4.2, 0.13], [4.3, 0.165], [4.36, 0.29], [4.2, 0.27], [4.0, 0.2]], 'side', z - 0.004, 0.008, 0.002), z > 0);
 }
 
-function cabin({ put, plate, blob, mid, q }: Kit): void {
+function cabin(kit: Kit): void {
+  const { put, plate, blob, mid, q } = kit;
+  driver(kit, 2.2, 0.93, -0.35);
   put('cabin', plate([[1.45, 0.62], [1.62, 0.86], [1.98, 0.9], [2.1, 0.72], [2.12, 0.5], [3.1, 0.45], [3.28, 0.86], [3.75, 0.93], [3.75, 0.4], [1.45, 0.4]], 'side', -0.62, 1.24, 0), false);
   // Seats: one-piece shells, the back pinched at the shoulders and running up into the headrest, raised bolsters at the sides
   const N = q === 'hero' ? 22 : 10;

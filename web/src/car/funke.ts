@@ -5,6 +5,7 @@
  * trapezoids split by a bar, each lamp is two stacked light bars, the rear side window ends in a step. Sizes in metres.
  * The loft and outline helpers are shared with furore.ts.
  */
+import { driver } from './open';
 import * as THREE from 'three';
 import { FLEET } from './fleet';
 import { wheelParts } from './wheel_funke';
@@ -284,6 +285,7 @@ function extras(k: Kit): void {
 }
 
 function cabin(k: Kit): void {
+  driver(k, 2.37, 0.93, -0.37);
   const { put, plate, blob, mid, q } = k, hero = q === 'hero';
   put('cabin', plate([[1.72, 0.6], [1.86, 0.9], [2.2, 0.93], [2.32, 0.72], [2.34, 0.45], [3.25, 0.42], [3.4, 0.9], [3.95, 0.98], [3.95, 0.4], [1.72, 0.4]], 'side', -0.66, 1.32, 0), false);
   put('cabin', plate([[2.46, 1.255], [2.75, 1.31], [3.0, 1.3], [3.24, 1.23], [3.24, 1.2], [3.0, 1.268], [2.75, 1.28], [2.48, 1.228]], 'side', -0.4, 0.8, 0), false); // headliner
@@ -296,7 +298,7 @@ function cabin(k: Kit): void {
 /** Mirrors, handles, wipers and the other small parts: see detail.ts. */
 const KIT: Detail = {
   mirror: { shape: 'wing' }, handles: [[2.92, 0.83]], fuel: [3.74, 0.86, 0.068], aerial: 2.98, repeater: [1.27, 0.74],
-  wipers: 2,
+  wipers: 2, crease: [[1.4, 0.6], [2.2, 0.585], [3.2, 0.66]], skirt: [1.36, 3.2, 0.245],
   towEye: [0.36, 0.566], reflector: [0.62, 0.8, 0.515],
   pods: [[0.575, 0.637, 0.027, 0.0165], [0.775, 0.657, 0.029, 0.0175]],
 };
