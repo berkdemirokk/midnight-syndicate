@@ -51,7 +51,7 @@ const frag = (kind: 0 | 1 | 2): string => `
     ${kind === 1 ? 'outgoingLight *= mix(.5, 1., low) * (1. - .22 * stRain); // the lower flanks see road; wet paint is deeper' : ''}
     float flat_ = max(length(R.xz), .2), far = 8. / flat_;
     vec3 q = vStWorld + R * far; float h = q.y, s = q.x * .83 + q.z * .56, F = .06 + .94 * pow(1. - nv, 4.);
-    vec3 m = vec3(0.), glint = vec3(0.);
+    vec3 m = vec3(0.), glint = vec3(0.); float road = 0.;
     if (stHour < .5) {
       // Shop fronts: soft, long shapes, mostly warm, now and then a coloured sign
       float bay = fract(s / 4.6), pane = smoothstep(0., .25, bay) * (1. - smoothstep(.55, .85, bay)), id = stH(vec2(floor(s / 4.6), 3.));
@@ -65,7 +65,15 @@ const frag = (kind: 0 | 1 | 2): string => `
       float u = abs(fract((vStWorld.x + vStWorld.z) / 13.) - .5); m += vec3(1., .72, .4) * exp(-u * u * 70.) * smoothstep(.55, .98, R.y) * 1.1; // the lamp passing overhead
       m += vec3(.06, .1, .22) * smoothstep(0., .6, R.y); // night sky, so the deck is not black
       for (int i = 0; i < 2; i++) { vec3 L = stLamp[i] - vStWorld; float d2 = dot(L, L), a = max(dot(R, L * inversesqrt(d2)), 0.); glint += vec3(1., .68, .34) * (pow(a, 900.) * 3. + pow(a, 200.) * 1. + pow(a, 24.) * .14) / (1. + d2 * .004); }
-      F = F * 1.35 + .1 + .06 * stRain;
+${kind === 1 ? `      // Lamp heads along the pavement, small and very bright: on a curved panel each becomes a streak that slides as the car goes
+      float post = (fract(s / 7.7) - .5) * 7.7;
+      m += vec3(1., .8, .52) * 2.6 * exp(-post * post * 9. - (h - 3.7) * (h - 3.7) * 5.);
+      // Wet road under the flank: dark, with the shops and lamps standing in it as long broken smears
+      road = smoothstep(.02, -.22, R.y);
+      vec2 wet = vStWorld.xz + R.xz * min(vStWorld.y / max(-R.y, .06), 14.);
+      float smear = smoothstep(.55, .95, .5 + .5 * sin(wet.x * 2.3 + sin(wet.y * .7) * 2.) * sin(wet.y * 1.9 + wet.x * .4)), ripple = .75 + .25 * sin(wet.x * 23. + wet.y * 17.);
+      m = mix(m, (vec3(.04, .06, .12) + mix(vec3(1., .55, .2), vec3(1., .14, .22), step(.6, fract(wet.x * .09 + wet.y * .13))) * smear * ripple * 1.9) * (.55 + .45 * stRain), road * .85);
+` : ''}      F = F * 1.35 + .1 + .06 * stRain;
     } else {
       bool dusk = stHour < 1.5;
       float roof = 5. + 3.5 * fract(sin(floor(s / 9.) * 51.3) * 917.3), sky = smoothstep(roof - .15, roof + .15, h);
@@ -77,7 +85,14 @@ const frag = (kind: 0 | 1 | 2): string => `
       F *= .9;
     }
     ${kind === 1 ? '// What the body mirrors takes on some of its colour, so that a red car stays red under white lamps and blue sky\n    vec3 hue = mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)), .65);' : 'vec3 hue = vec3(1.);'}
-    outgoingLight += min((m * min(F, .8) + glint * (${kind === 1 ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind === 1 ? '.62' : '.9'})) * mix(.35, 1., low) * mix(.25, 1., calm);
+${kind === 1 ? `    // The two soft strip lights every car advert hangs: one along the shoulder, one over the upper panels. They follow the form, so
+    // the body lines can be read on dark paint. Narrow only where the surface turns slowly enough to draw them without shimmer
+    float wide = max(fwidth(R.y), .001), l1 = (R.y - .16) / (.035 + wide), l2 = (R.y - .52) / (.06 + wide);
+    vec3 strip = stHour < .5 ? vec3(.55, .68, 1.05) : vec3(.42, .46, .54);
+    outgoingLight += strip * (exp(-l1 * l1) * .65 + exp(-l2 * l2) * .35) * (.35 + .65 * pow(1. - nv, 1.5)) * calm * mix(vec3(1.), diffuseColor.rgb * 2.5, .25) * (stHour < .5 ? 1. + .3 * stRain : .7);
+    // Flakes right under a lamp catch it one by one
+    outgoingLight += min(glint, vec3(1.)) * pow(stFlake, 14.) * .9 * (1. - smoothstep(.3, .9, length(fwidth(vStLocal * 170.))));
+` : ''}    outgoingLight += min((m * min(F, .8) + glint * (${kind === 1 ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind === 1 ? '.85' : '.9'})) * mix(mix(.35, 1., low), 1., road * .7) * mix(.25, 1., calm);
     if (stHour < .5) {
       // A thin cool edge from the sky draws the outline against the dark road
       outgoingLight += vec3(.2, .34, .8) * mix(hue, vec3(1.), .5) * pow(1. - nv, 3.5) * smoothstep(-.45, .4, N.y) * smoothstep(0., .16, nv) * calm * ${kind === 1 ? '.65' : '.4'}; // gone where the surface is seen edge on

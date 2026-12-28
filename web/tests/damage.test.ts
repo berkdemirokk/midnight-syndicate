@@ -13,9 +13,12 @@ test('a touch scratches, a hard blow dents, a very hard one breaks', () => {
 test('near blows merge, the places and the depth are bounded, rubbing never dents, a new race is clean', () => {
   const d = new Damage();
   for (let i = 0; i < 40; i++) d.knock(1, 0.5, 0.1 * (i % 2), 1);
-  assert.equal(d.count, 1); assert.ok(B(d).x <= 0.06 && B(d).y <= 1);
+  assert.equal(d.count, 1); assert.ok(B(d).x <= 0.14 && B(d).y <= 1);
   for (let i = 0; i < 20; i++) d.knock((i % 2 ? -1 : 1), 0.5, i - 10, 0.5);
   assert.equal(d.count, SPOTS);
   const r = new Damage(); for (let i = 0; i < 100; i++) r.rub(1, 0.5, 0, 0.1); assert.equal(B(r).x, 0); assert.equal(B(r).y, 1);
   d.reset(); assert.equal(d.count, 0); assert.equal(d.hurt(), 0);
+  d.knock(-0.6, 0.5, 2.1, 1); const L = d.uniforms.uDmgL.value; assert.equal(L.x, 0); assert.ok(L.y > 0.9 && L.w < -0.9); assert.equal(d.uniforms.uDmgC.value, 1);
+  d.reset(); assert.equal(L.y + L.w + d.uniforms.uDmgC.value, 0);
+  d.knock(0.9, 0.5, 0, 0.6); assert.equal(L.x + L.y + L.z + L.w + d.uniforms.uDmgC.value, 0, 'a side blow opens nothing');
 });

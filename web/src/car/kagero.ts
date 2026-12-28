@@ -119,7 +119,12 @@ function extras({ put, plate, tube, blob, proj, mid }: Kit): void {
   const ex = [R(552, 664), R(716, 664), R(692, 728), R(578, 728)];
   const frame: V3[] = []; ex.forEach((p, i) => { const n = ex[(i + 1) % 4]; for (const t of [0.08, 0.5, 0.92]) frame.push([4.475, p[1] + (n[1] - p[1]) * t, p[0] + (n[0] - p[0]) * t]); });
   put('chrome', tube(frame, 0.009, true), false);
-  put('gloss', plate(ex, 'front', 4.44, 0.015, 0), false);
+  // The pipe's hollow: walls running in from the lip to a black end 6 cm down, so it reads as an opening and not a badge
+  const mid_ = ex.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), deep = ex.map(([z, y]): P2 => [mid_[0] + (z - mid_[0]) * 0.7, mid_[1] + (y - mid_[1]) * 0.6]);
+  const wall = new THREE.BufferGeometry(), at = (p: P2, s: number): number[] => [p[0], p[1], s - mid];
+  wall.setAttribute('position', new THREE.Float32BufferAttribute(ex.flatMap((p, i) => { const j = (i + 1) % 4; return [at(p, 4.475), at(deep[j], 4.447), at(ex[j], 4.475), at(p, 4.475), at(deep[i], 4.447), at(deep[j], 4.447)].flat(); }), 3)); wall.computeVertexNormals();
+  put('cabin', wall, false);
+  put('line', plate(deep, 'front', 4.441, 0.006, 0), false);
 
   // Rear wing: aerofoil blade, rounded end plates round its tips, swan supports that rise from inside the deck to inside the blade
   const foil: P2[] = [[4.04, 1.2], [4.055, 1.222], [4.12, 1.24], [4.22, 1.25], [4.32, 1.263], [4.415, 1.29], [4.412, 1.276], [4.32, 1.235], [4.22, 1.212], [4.12, 1.194], [4.06, 1.19]];

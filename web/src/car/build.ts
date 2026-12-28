@@ -121,6 +121,9 @@ export function buildBody(design: CarDesign, q: Quality): PartMap {
   put('cabin', plate([[1.75, 0.6], [1.95, 0.9], [2.15, 0.9], [2.25, 0.6], [3.2, 0.6], [3.35, 0.93], [3.9, 0.93], [3.9, 0.5], [1.75, 0.5]], 'side', -0.66, 1.32, 0), false);
   for (const z of [0.36, -0.36]) { put('cabin', blob([2.92, 0.83, z], [0.075, 0.3, 0.22], 3.2), false); put('cabin', blob([2.98, 1.1, z], [0.05, 0.085, 0.12], 3), false); }
   const sw = new THREE.TorusGeometry(0.17, 0.014, 8, 28); sw.rotateX(-0.35); sw.translate(-0.36, 0.93, 2.32 - MID); put('cabin', clean(sw), false);
+  // The driver: shoulders and a helmet in the car's colour, low-poly since only the outline shows through the glass
+  const man = (m: Mat, s: number, y: number, rs: number, ry: number, rz: number): void => { const g = new THREE.SphereGeometry(1, 10, 7); g.scale(rz, ry, rs); g.translate(-0.36, y, s - MID); put(m, clean(g), false); };
+  man('cabin', 2.78, 0.93, 0.11, 0.17, 0.23); man('paint', 2.72, 1.11, 0.12, 0.11, 0.105);
   }
   // Wheel housings
   if (!design.ownHousings && design.housing !== false) for (const s of [DIM.axleF, DIM.axleR]) {

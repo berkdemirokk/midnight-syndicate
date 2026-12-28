@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Damage, dented } from './damage';
+import { cracked, Damage, dented } from './damage';
 import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
 import { livery, noWing, rimFor, wingFor, type Livery } from './look';
@@ -49,10 +49,10 @@ const ownPlate = (text: string): THREE.Material => {
   return mine.m;
 };
 const TINTS: [color: number, opacity: number][] = [[0x000000, 0.95], [0x3d2206, 0.82], [0x062a52, 0.82]];
-const tinted = new Map<string, THREE.Material>();
-const tint = (of: THREE.Material, k: number, roof: boolean): THREE.Material => {
-  if (!k) return of; const key = `${k}:${roof}`; let m = tinted.get(key);
-  if (!m) { const c = of.clone() as THREE.MeshPhysicalMaterial; c.onBeforeCompile = of.onBeforeCompile; c.customProgramCacheKey = of.customProgramCacheKey; c.color.setHex(TINTS[k - 1][0]); c.opacity = TINTS[k - 1][1]; tinted.set(key, m = c); }
+/** Per car: a tinted pane carries that car's cracks. */
+const tint = (tinted: Map<string, THREE.Material>, own: THREE.Material[], of: THREE.Material, k: number): THREE.Material => {
+  if (!k) return of; const key = `${k}:${of.uuid}`; let m = tinted.get(key);
+  if (!m) { const c = of.clone() as THREE.MeshPhysicalMaterial; c.onBeforeCompile = of.onBeforeCompile; c.customProgramCacheKey = of.customProgramCacheKey; c.color.setHex(TINTS[k - 1][0]); c.opacity = TINTS[k - 1][1]; tinted.set(key, m = c); own.push(c); }
   return m;
 };
 /** Metallic (factory), solid gloss, matte. */
@@ -60,6 +60,18 @@ const FINISH: [metalness: number, roughness: number, clearcoat: number][] = [[0.
 /** Every shape a car wears is shared (the model's own, or made once per model and design and kept), so changing one disposes nothing: another car of the same kind may be drawing it. */
 const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { m.geometry = g; };
 
+/** z of the middle of the rear window: the glass behind the roof that looks up and back. */
+const rearGlass = (g: Model): number => {
+  const G = g.body.get('glass'); if (!G) return 1; const P = G.getAttribute('position'), N = G.getAttribute('normal'); let z = 0, n = 0;
+  for (let i = 0; i < P.count; i++) if (P.getZ(i) > 0.3 && N.getZ(i) > 0.25 && N.getY(i) > 0.3) { z += P.getZ(i); n++; }
+  return n ? z / n : 1;
+};
+/** Height of the paint on the centre line at z: where the bonnet or the boot lid lies. */
+const lidHeight = (g: Model, z: number): number => {
+  const P = g.body.get('paint')!.getAttribute('position'); let y = 0;
+  for (let i = 0; i < P.count; i++) if (Math.abs(P.getX(i)) < 0.45 && Math.abs(P.getZ(i) - z) < 0.12) y = Math.max(y, P.getY(i));
+  return y || 0.8;
+};
 export interface CarOptions { id?: CarId; paint?: THREE.ColorRepresentation; rim?: THREE.ColorRepresentation; look?: Look; /** shared by the two models of one car in a race; none: its own, and nothing ever marks it */ damage?: Damage; }
 export const loadCar = (id: CarId, q: Quality): Promise<Model> => loadModel(`cars/${id}_${q}.bin`);
 /** Glass and black gloss catch the street's lamps and rain as the paint does. */
@@ -102,7 +114,7 @@ const satin = <M extends THREE.Material>(m: M): M => {
 const materials = () => fixed ??= street({
   gloss: soft(new THREE.MeshPhysicalMaterial({ color: 0x07080a, roughness: 0.22, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, side: THREE.DoubleSide }), 0.4, 0.4, 0.06), // a flat black wing under the hall's warm lamps turned brown
   trim: satin(new THREE.MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.45, metalness: 0, side: THREE.DoubleSide })),
-  glass: soft(new THREE.MeshPhysicalMaterial({ color: 0x06080a, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.72, specularIntensity: 1, envMapIntensity: 1.3 })),
+  glass: soft(new THREE.MeshPhysicalMaterial({ color: 0x06080a, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.66, specularIntensity: 1, envMapIntensity: 1.3 })),
   mesh: new THREE.MeshStandardMaterial({ color: 0xffffff, map: hexTex(), roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide }),
   drl: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe8f1ff, emissiveIntensity: 3.2 }),
   tail: new THREE.MeshBasicMaterial({ color: 0xe00a12 }),
@@ -199,6 +211,7 @@ export class Car extends THREE.Group {
   /** Every part as its own mesh, before joining: what the mirror's stand-in and other bakes are made from. */
   private readonly parts: { name: string; g: THREE.BufferGeometry; m: THREE.Material; on: THREE.Object3D; wheel?: Wheel; rim?: true }[] = [];
   private readonly own: THREE.Material[] = [];
+  private readonly tinted = new Map<string, THREE.Material>();
   readonly damage: Damage;
   /** This car's black gloss: its own copy, to carry its damage. */
   private readonly gloss: THREE.Material;
@@ -221,12 +234,14 @@ export class Car extends THREE.Group {
     const canopy = new Map<Mat, THREE.Material>();
     if (entry.roof) {
       const roof = streetPaint(soft((m.gloss as THREE.MeshPhysicalMaterial).clone(), 0.22), 0), pane = streetPaint(soft((m.glass as THREE.MeshPhysicalMaterial).clone(), 0.22), 2);
-      roof.color.set(entry.roof); dented(roof, damage); pane.opacity = 0.8; canopy.set('gloss', roof).set('glass', pane); this.own.push(roof, pane);
+      roof.color.set(entry.roof); dented(roof, damage); cracked(pane, damage); pane.opacity = 0.8; canopy.set('gloss', roof).set('glass', pane); this.own.push(roof, pane);
     }
+    const glass = m.glass.clone(); glass.onBeforeCompile = m.glass.onBeforeCompile; glass.customProgramCacheKey = m.glass.customProgramCacheKey; cracked(glass, damage); this.own.push(glass);
+    damage.fit(DIM.axleF - mid, DIM.axleR - mid, DIM.wheelR, -mid, DIM.length - mid, rearGlass(g), lidHeight(g, -mid + 0.65), lidHeight(g, DIM.length - mid - 0.4));
     const body = g.body as Map<Mat, THREE.BufferGeometry>, group = new Map<Mat, keyof typeof JOIN>();
     if (together) for (const [k, list] of Object.entries(JOIN) as [keyof typeof JOIN, readonly Mat[]][]) { const here = list.filter(n => body.has(n)); if (here.length > 1) for (const n of here) group.set(n, k); }
     for (const [k, gm] of body) {
-      const mat = k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : k === 'plate' ? plate(entry.id) : canopy.get(k) ?? (k === 'gloss' ? this.gloss : m[k]); this.parts.push({ name: k, g: gm, m: mat, on: this.body });
+      const mat = k === 'paint' ? this.paint : k === 'tail' ? this.tailMat : k === 'plate' ? plate(entry.id) : canopy.get(k) ?? (k === 'gloss' ? this.gloss : k === 'glass' ? glass : m[k]); this.parts.push({ name: k, g: gm, m: mat, on: this.body });
       if (group.has(k)) continue;
       const mesh = new THREE.Mesh(gm, mat);
       mesh.name = k; if (k === 'line') this.fine.push(mesh); mesh.castShadow = k !== 'glass' && k !== 'line'; mesh.receiveShadow = k === 'paint'; if (k === 'glass') mesh.renderOrder = 2; this.body.add(mesh);
@@ -292,7 +307,7 @@ export class Car extends THREE.Group {
     for (const w of this.rimMeshes) swap(w.mesh, rimFor(this.carId, look.rim ?? 0, w.front, w.p));
     this.rimDesign = look.rim ?? 0; if (this.wheelGeo) for (const w of this.wheelMeshes) { swap(w.mesh, this.wheelGeo(this.rimDesign, this.fineOn, w.front)); this.fit(w.mesh); }
     const text = plateText(look.plate);
-    for (const { mesh, was } of this.panes) mesh.material = mesh.name === 'plate' ? (text ? ownPlate(text) : was) : tint(was, look.tint ?? 0, !!FLEET[this.carId].roof);
+    for (const { mesh, was } of this.panes) mesh.material = mesh.name === 'plate' ? (text ? ownPlate(text) : was) : tint(this.tinted, this.own, was, look.tint ?? 0);
     if (this.front?.map) this.front.map = ((text ? ownPlate(text) : plate(this.carId)) as THREE.MeshStandardMaterial).map;
     const design = look.wing ?? 0, parts = design ? wingFor(this.carId, design, this.model.body) : {};
     const gloss = this.body.getObjectByName('gloss') as THREE.Mesh | undefined; if (gloss) swap(gloss, design ? noWing(this.carId, this.model.body, this.model.body.get('gloss')!) : this.model.body.get('gloss')!);
