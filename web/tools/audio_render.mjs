@@ -38,7 +38,7 @@ async function render(engine, only) {
     let beat = 4, hit0 = 0, was = '';
     const mark = n => { if (n !== was) { was = n; marks.push([+c.currentTime.toFixed(2), n]); } };
     const STOPS = [[30, 'quay at the start'], [300, 'coast road, plane trees'], [880, 'shop street, cafe'], [1096, 'street musician'], [1305, 'simit cart'], [2090, 'cafe near the line']];
-    if (place && place !== 'coast') STOPS.splice(0, 6, ...[0.02, 0.2, 0.36, 0.52, 0.7, 0.86].map((f, i) => { const at = place === 'galata' && i === 1 ? 490 : Math.round(f * R.track.length); return [at, `${place} at ${at} m`]; }));
+    if (place && place !== 'coast') STOPS.splice(0, 6, ...[0.02, 0.2, 0.36, 0.52, 0.7, 0.86].map((f, i) => { const at = place === 'galata' && i === 1 ? 490 : Math.round(f * R.track.length); return [at, `${place} at ${at} m`]; })); if (place) { const { TUNNEL } = await import('/src/race/place.ts'), [a, z] = TUNNEL[place]; STOPS[4] = [(a + z) / 2 + 10, `${place} tunnel`]; }
     let stop = -1, way = 0;
     const visit = () => { // hold town speed, then lift off so the city can be heard under the engine
       const t = c.currentTime, n = Math.min(5, Math.floor(t / 8));

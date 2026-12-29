@@ -18,17 +18,17 @@ const TAPS = tier === 'phone' ? 4 : 7;
 /** Size across and along, metres; two tones; the tone it averages to far off. Unnamed: the old quarter's brown setts. */
 const STONE = {
   old: [0.2, 0.16, '.30,.28,.25', '.36,.31,.26', '.19,.172,.15'], granite: [0.3, 0.2, '.20,.195,.18', '.25,.235,.21', '.135,.13,.12'], sampietrini: [0.13, 0.13, '.085,.08,.085', '.115,.10,.095', '.062,.058,.06'],
-  pale: [0.62, 0.42, '.32,.29,.24', '.37,.33,.26', '.23,.21,.17'], basalt: [0.5, 0.34, '.085,.09,.105', '.11,.115,.13', '.066,.07,.08'],
+  pale: [0.62, 0.42, '.32,.29,.24', '.37,.33,.26', '.27,.245,.2', '.13,.115,.095'], basalt: [0.5, 0.34, '.085,.09,.105', '.11,.115,.13', '.066,.07,.08'],
 } as const;
-const setts = (lay: Layout): string => { const [a, b] = lay.place.paving ? [lay.place.paving.from, lay.place.paving.to] : lay.place.setts ?? [0, 0], [sw, sl, one, two, away] = STONE[lay.place.paving?.stone ?? 'old'], quarter = b > a ? `smoothstep(${(a - 5).toFixed(1)},${(a + 5).toFixed(1)},vK.y)*(1.-smoothstep(${(b - 5).toFixed(1)},${(b + 5).toFixed(1)},vK.y))` : '0.'; return ` // the quarter's lanes, and everywhere the side lane beyond the kerb line
+const setts = (lay: Layout): string => { const [a, b] = lay.place.paving ? [lay.place.paving.from, lay.place.paving.to] : lay.place.setts ?? [0, 0], [sw, sl, one, two, away, gap = '.04,.035,.03'] = STONE[lay.place.paving?.stone ?? 'old'], quarter = b > a ? `smoothstep(${(a - 5).toFixed(1)},${(a + 5).toFixed(1)},vK.y)*(1.-smoothstep(${(b - 5).toFixed(1)},${(b + 5).toFixed(1)},vK.y))` : '0.'; return ` // the quarter's lanes, and everywhere the side lane beyond the kerb line
       { float side=smoothstep(7.5,8.1,abs(vK.x)),cob=max(${quarter},side);
         if(cob>0.){ vec2 q=vec2(vK.x/${sw},vK.y/${sl}); float row=floor(q.y); q.x+=fract(row*.618)+(texture2D(nz,vec2(row*.13,.5)).g-.5)*.4; vec2 c=floor(q),f=fract(q);
           float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),h2=fract(h*91.7); vec2 e=min(f,1.-f)*vec2(${sw},${sl}); float fw=max(fwidth(vK.x),fwidth(vK.y));
-          float j=min(e.x,e.y)+(h2-.5)*.012, joint=(1.-smoothstep(.01,.026+fw,j)), crown=smoothstep(.0,.09,j), far2=smoothstep(.035,.11,fw); joint*=1.-far2;
+          float j=min(e.x,e.y)+(h2-.5)*.012, joint=(1.-smoothstep(.01,.026+fw,j)), crown=smoothstep(.0,.09,j), far2=smoothstep(${(sl * 0.2).toFixed(3)},${(sl * 0.68).toFixed(3)},fw); joint*=1.-far2;
           vec3 sc=mix(vec3(${one}),vec3(${two}),step(.7,h2))*(.62+.6*h)*(1.+(grit-.5)*.5)*(.86+.18*crown);
-          // far off the stones gather into courses and patches instead of one pale sheet
-          float course=texture2D(nz,vec2(vK.x*.02,vK.y*.21)).g; vec3 col=mix(mix(sc,vec3(.04,.035,.03),joint),vec3(${away})*(1.+(grit-.5)*.7+(course-.5)*1.1),far2);
-          diffuseColor.rgb=mix(diffuseColor.rgb,col*${hr.sun ? 'mix(.6,.5,side)' : '.85'},cob); pud=mix(pud,max(pud*.55,joint*${hr.rain ? '.95' : hr.sun ? 'mix(.3,.7,side)' : '.7'}),cob); damp=mix(damp,max(damp,${hr.sun ? '.55*side' : '.55'}+joint*.45),cob); rgh=mix(rgh,mix(.62,.3,damp),cob); } }`; };
+          // far off, wide soft patches of wear: courses drawn across the road read as smeared planks by day
+          float course=texture2D(nz,vec2(vK.x*.05,vK.y*.023)).g; vec3 col=mix(mix(sc,vec3(${gap}),joint),vec3(${away})*(1.+(grit-.5)*.5+(course-.5)*.55),far2);
+          diffuseColor.rgb=mix(diffuseColor.rgb,col*${hr.sun ? 'mix(.6,.5,side)' : '.85'},cob); pud=mix(pud,max(pud*.55,joint*${hr.rain ? '.95' : hr.sun ? '.3' : '.7'}),cob); damp=mix(damp,max(damp,${hr.sun ? '.15*side' : '.55'}+joint*.45),cob); rgh=mix(rgh,mix(.62,.3,damp),cob); } }`; };
 
 const wet = (p: THREE.MeshStandardMaterialParameters, kind: Kind, lay: Layout, ref: Reflect, mask?: THREE.Texture): THREE.MeshStandardMaterial => {
   const m = new THREE.MeshStandardMaterial({ ...p, fog: false, envMapIntensity: 0 }); if (mask) m.addEventListener('dispose', () => mask.dispose()); // the shader holds it, so nobody else would free it

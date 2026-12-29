@@ -97,7 +97,7 @@ export class RaceView {
     streetRain.value = this.rain ? 1 : 0; scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
     this.leave();
-    if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene, PLACES[race.track.place].country)); if (race.police) this.extras.push(new PoliceView(scene)); if (race.track.ramps.length) this.extras.push(new RampView(scene, race.track)); if (race.smash) this.extras.push(new SmashView(scene, race.smash));
+    if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene, PLACES[race.track.place].country)); if (race.police) this.extras.push(new PoliceView(scene)); if (race.track.ramps.length) this.extras.push(new RampView(scene, race.track, () => this.calm)); if (race.smash) this.extras.push(new SmashView(scene, race.smash));
     this.views = race.cars.map((sim, i) => {
       const { id, paint, look } = who[i], root = new THREE.Group(), damage = new Damage(), near = new Car(models[i][0], { id, paint, look, damage }), far = new Car(models[i][1], { id, paint, look, damage }), cast = hr.sun ? sunShadow() : undefined, under = cast?.mesh ?? shadow(); root.add(near, far, under); scene.add(root);
       const coat = hr.sun ? this.polish([near, far]) : [];

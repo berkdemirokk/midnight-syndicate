@@ -54,13 +54,13 @@ function model(dim: number, { half: H, len: L, high: Y, kind }: Ramp, side: numb
 
 export class RampView {
   private readonly mesh: THREE.Mesh; private readonly skin: THREE.MeshBasicMaterial; private readonly t = { value: 0 };
-  constructor(private readonly parent: THREE.Object3D, track: Track) {
+  constructor(private readonly parent: THREE.Object3D, track: Track, private readonly calm: () => boolean) {
     this.skin = new THREE.MeshBasicMaterial({ vertexColors: true });
     // the arrows light one after the other
     this.skin.onBeforeCompile = s => { s.uniforms.uT = this.t; s.vertexShader = 'attribute float blink;\nuniform float uT;\n' + s.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n  if (blink > 0.0) vColor.rgb *= fract(uT * 1.5 - blink * 0.22) < 0.6 ? 1.0 : 0.12;'); };
     const m = new THREE.Matrix4(), all = track.ramps.map(r => { const at = track.at(r.s, r.d); return model(hr.sun ? 1.9 : 0.8, r, Math.sign(r.d) || 1).applyMatrix4(m.makeRotationY(at.h).setPosition(at.x, 0.01, at.z)); });
     this.mesh = new THREE.Mesh(mergeGeometries(all)!, this.skin); for (const g of all) g.dispose(); parent.add(this.mesh);
   }
-  update(_: unknown, dt: number): void { this.t.value = (this.t.value + dt) % 2; }
+  update(race: { phase: string }, dt: number): void { this.t.value = (this.t.value + dt) % 2; this.mesh.visible = race.phase !== 'finish' || this.calm(); /* after the flag the camera circles the car, which goes round the ramp: nothing stands in the shot */ }
   dispose(): void { this.parent.remove(this.mesh); this.mesh.geometry.dispose(); this.skin.dispose(); }
 }

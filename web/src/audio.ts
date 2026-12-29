@@ -262,7 +262,7 @@ export class Sound {
     if (me.bursts !== this.bursts) { this.bursts = me.bursts; V.shot(this.hits.thud, this.bus.fx, 0.9, 0.55); V.shot(this.hits.surge, this.bus.fx, 0.95, 0.7); V.shot(this.hits.whoosh, this.bus.air, 1, 0.45); }
     if (me.turns !== this.turns) { this.turns = me.turns; V.shot(this.hits.whoosh, this.bus.air, 0.9, 0.7); }
     // The town: what stands around the car, and what its walls throw back.
-    this.city!.update(R.track, me, me.s, R.clock); const air = AIR[R.track.place], tube = tunnelAt(R.track.place, me.s); this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d, air.wall + (10 - air.wall) * tube, air.ring + (2 - air.ring) * tube); set('room', 0); // between the tunnel's walls everything rings
+    this.city!.update(R.track, me, me.s, R.clock); const air = AIR[R.track.place], tube = tunnelAt(R.track.place, me.s); this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d, air.wall + (10 - air.wall) * tube, air.ring + (1 - air.ring) * tube, tube); set('room', 0); // between the tunnel's walls everything rings
     this.passing(V, me.s, me.d, v);
 
     this.moments(R, dt, now);

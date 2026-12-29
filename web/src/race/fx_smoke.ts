@@ -49,13 +49,13 @@ export class Puffs {
           for(int i=0;i<4;i++){ vec3 L=uL[i]-wp; float d2=dot(L,L); vec3 l=L*inversesqrt(d2), warm=vec3(1.,.62,.3); lit+=warm*(max(dot(N,l)*.65+.35,0.)*30./(20.+d2));
             float f=max(dot(-eye,l),0.); back+=warm*(f*f*f*f*60./(30.+d2)); }`}
           for(int i=0;i<4;i++){ vec3 L=uR[i].xyz-wp; lit+=vec3(1.,.05,.025)*(uR[i].w/(.5+dot(L,L))); }
-          vLit=lit*aCol.y; vBack=back*aCol.y; vA=aCol.x*smoothstep(2.2,6.5,dist); vAge=aCol.z; vY=wp.y; vUv=o*.5+.5; vT=vec2(mod(aSR.z,2.),floor(aSR.z*.5))*.5;
+          vLit=lit*aCol.y; vBack=back*aCol.y*${hr.sun ? ".3" : "1."}; vA=aCol.x*smoothstep(2.2,6.5,dist); vAge=aCol.z; vY=wp.y; vUv=o*.5+.5; vT=vec2(mod(aSR.z,2.),floor(aSR.z*.5))*.5;
           vec4 mv=viewMatrix*vec4(wp,1.); gl_Position=projectionMatrix*mv;
           vec4 near=projectionMatrix*vec4(mv.xy,mv.z+min(s*.5,.45),1.); gl_Position.z=near.z/near.w*gl_Position.w; }`, // depth tested a little nearer the lens, so a wisp is not sliced where it meets the body
       fragmentShader: `uniform sampler2D map; varying vec2 vUv,vT; varying vec3 vLit,vBack; varying float vA,vY,vAge;
         void main(){ vec2 uv=vUv; vec4 w=texture2D(map,vT+uv*.5); uv+=(vec2(w.r,w.a)-.5)*.22*vAge; // it drags itself into curls as it ages
           vec4 t=texture2D(map,vT+clamp(uv,.01,.99)*.5);
-          float hole=vAge*.45, a=smoothstep(hole,hole+.85,t.a)*vA*smoothstep(0.,.55,vY); if(a<.006) discard;
+          float hole=vAge*.3, a=smoothstep(hole,hole+.95,t.a)*vA*(1.-.45*vAge)*smoothstep(0.,.55,vY); if(a<.006) discard;
           gl_FragColor=vec4(vLit*(.5+.85*t.r)+vBack*(1.-t.a*.8),a); }`,
     });
     this.mesh = new THREE.Mesh(this.g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.g.instanceCount = 0;

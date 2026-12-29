@@ -1,3 +1,12 @@
+# Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
+
+- **Paving by day:** stones stay drawn further out (by their size, `road.ts` setts), soft wear beyond; the side lane is dry when the road is dry.
+- **Tunnel echo:** the first version was no louder than the street when measured. Now the echo alone is about 6-7 dB over it (`space.ts` tube; `node tools/audio_render.mjs v8 --tour --place=roma --only=reflect`, fifth stop).
+- **Bad pixels:** street pieces with a zero normal wrote NaN, a black and white speck. Guarded in `world/shader.ts`; `tools/qa_nan.mjs` finds such pixels and their mesh. All 15 roads clean.
+- **Finish shot:** the ramps are not drawn after the flag (the car goes round them), except with reduced motion.
+- **Smoke:** thins out evenly; tail lamps tint it little by day.
+- **Checked:** two-player online race on the tunnel build PASS; day load of all 15 roads at most 405k triangles, 153 draws (desktop count, phone settings). Not run on an iPhone.
+
 # A tunnel on every lap, day paint, shade (branch se/picture, 2026-12-29 later)
 
 - Plan and what the pictures lacked: `docs/plans/2026-12-29-asphalt-look.md`.
