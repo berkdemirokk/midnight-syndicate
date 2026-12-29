@@ -1,4 +1,4 @@
-# App Store listing, version 1.3.0 (draft, 2026-12-29, checked against main 99318bf5)
+# App Store listing for 1.3.1 (draft, 2026-12-29, checked against main 99318bf5, the code of release/ios-1.3.1)
 
 What this build has, read from the code: 15 roads (seven in Istanbul, Izmir, Ankara, Tokyo, Osaka, Kyoto, Naples, Rome and Como), 14 cars, 115 career races over six seasons, 20 achievements, daily race, Weekly Trial, quick race, free drive, online through Game Center, six languages (Turkish, English, Italian, German, French, Spanish), optional one-time purchases. A measurement log exists but sends nothing (`COLLECT` is empty in `src/measure.ts`). Replace the whole 1.2.0 text: its "no purchases" lines are wrong now. Check the character counts in App Store Connect. Only Turkish and English are drafted here.
 

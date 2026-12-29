@@ -1,3 +1,9 @@
+# Versions (2026-12-29)
+
+- **1.3.1** is the branch `release/ios-1.3.1` (b5c2b145, from the owner's account): the game code of main at `99318bf5` with `MARKETING_VERSION` 1.3.1, "for App Review". Whether it was uploaded or sent for review is not known here. The App Store text and the privacy section in `docs/STORE_1.3.0.md` and `docs/pages/privacy.html` describe exactly that code, so they are the texts for 1.3.1.
+- **Everything merged into main after `99318bf5`** (the gap-list work: speed unit, rating ask, crash note, and what follows) belongs to the version after 1.3.1 and is not in those texts. main's `web/ios/project.yml` still says 1.3.0; the owner picks the next version number.
+- A TestFlight build from main reports main's version in its "Verified" line, today 1.3.0 unless the owner bumps it; App Store Connect refuses a build whose version is lower than one already sent for review.
+
 # Merge state and TestFlight from main (2026-12-29, cloud session)
 
 - **Everything is on main.** No open pull requests. `se/yildirim`, `se/measure`, `se/weekly`, `se/contact-wheelwell` are deleted; their work is in main (Weekly Trial, measurement with nothing sent, privacy and support links). Three old branches stay unmerged on purpose: `chatgpt/premium-production` (1 commit, a WIP backup from 2026-12-08, 1047 behind), `codex/se-recovery-20` and `codex/street-finish-15` (754 and 861 own commits on a line that split from main on 2026-12-10, 439 behind): older, competing versions of the game.
@@ -11,7 +17,7 @@
 Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndicate, dal: main.
 1) `git fetch origin main` ve `git log --oneline origin/main -5` ile main'in son commit'ini gör. web/docs/HANDOFF.md'nin en üstünde "Last checked on main" satırındaki commit'ten sonra gelen commit'ler varsa, önce web klasöründe `npm ci && npx tsc --noEmit && npm test && npm run build` çalıştır; biri başarısızsa dur ve bana sor.
 2) `gh workflow run build-ios.yml --repo berkdemirokk/midnight-syndicate --ref main -f upload=true`
-3) `gh run list --workflow build-ios.yml --repo berkdemirokk/midnight-syndicate -L 1` ile run'ı bul, `gh run watch <id>` ile izle. "Web game, archive and upload" işi yeşil bitmeli; "Verified 1.3.0 (...)" satırını ve sonucu bana söyle.
+3) `gh run list --workflow build-ios.yml --repo berkdemirokk/midnight-syndicate -L 1` ile run'ı bul, `gh run watch <id>` ile izle. "Web game, archive and upload" işi yeşil bitmeli; "Verified <sürüm> (...)" satırını ve sonucu bana söyle. Sürüm web/ios/project.yml'deki MARKETING_VERSION'dır; 1.3.1 incelemeye gittiyse main'de daha yüksek bir sürüm gerekir, o zaman dur ve bana sor.
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
