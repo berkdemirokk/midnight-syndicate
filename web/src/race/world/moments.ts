@@ -28,7 +28,7 @@ const PLAN: Record<PlaceId, [What, number][]> = {
   // Galata: pigeons under the tower, leaves in the steep lanes
   galata: [['birds', 380], ['petals', 1500]],
   // Bagdat Avenue: long rows of plane trees, so leaves
-  bagdat: [['petals', 900], ['heli', 1700]],
+  bagdat: [['petals', 900], ['heli', 1770]],
   // Yildirim quarter: pigeons over the flats
   yildirim: [['birds', 250], ['heli', 1300]],
   // Balat: pigeons of the old lanes (the Golden Horn lies flat: no surf)

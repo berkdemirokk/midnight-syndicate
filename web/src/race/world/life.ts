@@ -108,7 +108,7 @@ export class Life {
   update(cam: THREE.PerspectiveCamera): void {
     const c = cam.position, f = cam.getWorldDirection(this.fwd), t = time.value, L = this.lay, meta = this.people.meta, seen: { a: Actor; s: number; d: number; x: number; z: number; yaw: number; far: number }[] = [];
     if (meta) for (const a of this.actors) {
-      const w = this.where(a, t), p = L.t.at(w.s, w.d), dx = p.x - c.x, dz = p.z - c.z, far = Math.hypot(dx, dz); if (far > 120 || dx * f.x + dz * f.z < -3 || !this.near(w.s)) continue;
+      const w = this.where(a, t), p = L.t.at(w.s, w.d), dx = p.x - c.x, dz = p.z - c.z, far = Math.hypot(dx, dz); if (far > 120 || L.tunnel(w.s) /* nobody walks through the tunnel */ || dx * f.x + dz * f.z < -3 || !this.near(w.s)) continue;
       seen.push({ a, s: w.s, d: w.d, x: p.x, z: p.z, yaw: p.h + w.turn, far });
     }
     seen.sort((a, b) => a.far - b.far); const n = [0, 0], pools = [this.fine, this.plain], shade = this.shade.a[0]; let floors = 0;

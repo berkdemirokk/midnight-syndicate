@@ -173,7 +173,7 @@ export class RaceView {
   }
   /** Speed blur from 120 km/h, more on nitro, never over the player's car; the grade is stronger by sun, which is flat without it. */
   private finish(me: CarSim): void {
-    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 40) / 45) * 0.014 + this.views[this.views.length - 1].fx.boost * 0.014; look.uBlur.value = blur;
+    const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 33) / 42) * 0.019 + this.views[this.views.length - 1].fx.boost * 0.014; look.uBlur.value = blur;
     look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35; look.uGrain.value = this.calm || settings.battery ? 0 : 0.01 + (this.t * 7.3) % 1;
     look.uLens.value = settings.battery ? 0 : this.moment ? 0.02 : me.done ? 0.014 * smooth((this.t - this.doneAt) / 2.5) : 0; if (!me.done) this.doneAt = this.t;
     if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }

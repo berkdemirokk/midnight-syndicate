@@ -1,3 +1,12 @@
+# A tunnel on every lap, day paint, shade (branch se/picture, 2026-12-29 later)
+
+- Plan and what the pictures lacked: `docs/plans/2026-12-29-asphalt-look.md`.
+- **Tunnel:** `TUNNEL` in `src/race/place.ts` (from, to), built by `world/tunnel.ts` in two draws, a style for each city. Look only, the walls the cars are held by did not change. `Layout.lot()` answers with a lot of kind `tunnel` there and `driven()` is true on its footway, so the street builds nothing in it. Rain, headlamp ticks and walkers stop at the portals; the echo is louder (`audio.ts`). Review: `?auto&race&fxdemo=tunnel&from=<metres before>&at=<seconds>`, the picture stands still.
+- **Paint:** by day panels that look down go dark and the mirror is stronger; inside the tunnel (`streetTube`) a car mirrors lamps at every hour.
+- **Day light:** more and greyer sky light in the shade (`hour.ts`). **Speed:** edge blur from 120 km/h instead of 145.
+- **Load, desktop count, phone settings, night rain:** at most 415k triangles and 159 draws at the seconds measured.
+- **Not done:** no iPhone run; the echo has not been listened to.
+
 # Eight cars, level houses, long lens (branch se/picture, 2026-12-29)
 
 - **Houses step up a slope:** while `Bag.home` is set, everything above the foot of a house is held at one height (`gloss.w`, or the third part of `ax` for fronts; read as `hlLev`). What stands on the pavement must be built with `stand(..., false)`. Level edges are not split, which freed about 30k to 80k triangles a frame.

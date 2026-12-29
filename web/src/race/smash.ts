@@ -3,7 +3,7 @@
  *  in Japan, a red parasol over its bench in Kyoto, parked scooters in Italy, Rome's iron fountain, café tables, bins, stands. A car's centre stops
  *  a metre short of the kerb, so those break when a car scrapes the wall beside them. Placed from the road alone; no DOM. */
 import { outer } from './bypass';
-import { PLACES, type PlaceId } from './place';
+import { PLACES, TUNNEL, type PlaceId } from './place';
 import { type CarSim, type Near, type Track } from './sim';
 
 export const CONE = 0, BARRIER = 1, CRATE = 2, BOARD = 3, POST = 4, RAIL = 5, PIECE = 6;
@@ -60,7 +60,7 @@ export class Smash {
     const sp = L / Math.round(L / 26), place = PLACES[t.place], turn = KERBSIDE[t.place];
     for (let i = 3, k = 0, last = -999; (i + 1) * sp < L && list.length <= 112; i++) {
       const side = k % 2 ? -1 : 1, s = 6 + (side > 0 ? sp / 2 : 0) + i * sp + 23.9 - sp;
-      if (s < 70 || s - last < 300 || [-10, 0, 10].some(o => Math.abs(t.k[Math.floor((s + o) / t.step) % t.n]) > 0.0045) || [-6, 0, 6].some(o => t.way(s + o)?.side === side) || t.ramps.some(r => Math.abs(r.s - s) < 45) || place.lots.some(l => l.side === side && s > l.s - 3 && s < l.s + l.len + 3)) continue;
+      if (s < 70 || s - last < 300 || (s > TUNNEL[t.place][0] - 3 && s < TUNNEL[t.place][1] + 3) || [-10, 0, 10].some(o => Math.abs(t.k[Math.floor((s + o) / t.step) % t.n]) > 0.0045) || [-6, 0, 6].some(o => t.way(s + o)?.side === side) || t.ramps.some(r => Math.abs(r.s - s) < 45) || place.lots.some(l => l.side === side && s > l.s - 3 && s < l.s + l.len + 3)) continue;
       const what = turn[k++ % turn.length], [back, faces, pieces] = THING[what], d = side * (H + back), rot = faces ? (-side * Math.PI) / 2 : 0, c = Math.cos(rot), q = Math.sin(rot);
       last = s; g++; this.things.push({ what, s, d, rot, first: list.length, n: pieces.length });
       for (const [x, y, z] of pieces) put(PIECE, s - (-x * q + z * c), d + x * c + z * q, KERB + y, g);

@@ -10,3 +10,5 @@ Owner, 2026-12-29: "bring it to the level of Asphalt". Judged on our own race pi
 | 4 | Shaded streets by day are dark and blue | More sky light in the shade | Road and fronts keep their colour in the shade |
 
 Limits: 450k triangles and 250 draws a frame on the phone tier, reduced motion respected, no change to driving rules or old records.
+
+State, 2026-12-29: 1, 2 and 4 done. 3: the camera already widened and sank with speed; the edge blur now starts earlier, nothing else changed.
