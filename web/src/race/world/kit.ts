@@ -1,6 +1,6 @@
 /** Shared parts of the city: track layout constants, seeded random, baked lamp light, and the mesh builder every static object goes through. */
 import * as THREE from 'three';
-import { PLACES, type Place } from '../place';
+import { PLACES, TUNNEL, type Lot, type Place } from '../place';
 import { ROAD, type Track } from '../sim';
 import { island, outer, wallAt, type Bypass } from '../bypass';
 import { hr } from './hour';
@@ -33,11 +33,12 @@ export class Layout {
   /** Metres from the centre line to the foot of the houses. */
   wall(s: number, side: number): number { const w = this.lane(s, side); return w ? wallAt(w, s) : H + this.walk; }
   /** Would something standing here be in the way of a car in the side lane or its mouths? */
-  driven(s: number, d: number): boolean { const e = Math.abs(d), w = e > H - 0.01 ? this.lane(s, Math.sign(d)) : undefined; if (!w || e > outer(w, s) + 0.25) return false; return Math.abs(e - (H + w.near) / 2) > island(w, s) - 0.3; }
+  driven(s: number, d: number): boolean { if (Math.abs(d) > H - 0.01 && this.tunnel(s)) return true; /* nothing of the street stands on a tunnel's footway either */ const e = Math.abs(d), w = e > H - 0.01 ? this.lane(s, Math.sign(d)) : undefined; if (!w || e > outer(w, s) + 0.25) return false; return Math.abs(e - (H + w.near) / 2) > island(w, s) - 0.3; }
   curve(s: number): number { const { k, n, step } = this.t; return k[((Math.floor(s / step) % n) + n) % n]; }
   /** Strongest curvature near s, so a straight is really straight for the whole length of an object and the camera behind it. */
   bend(s: number, r = 14): number { let m = 0; for (let o = -r; o <= r; o += 4) m = Math.max(m, Math.abs(this.curve(s + o))); return m; }
-  lot(s: number, side: number) { return this.place.lots.find(l => l.side === side && s > l.s && s < l.s + l.len); }
+  tunnel(s: number): boolean { const [a, b] = TUNNEL[this.t.place]; return s > a && s < b; }
+  lot(s: number, side: number): Lot | undefined { const [a, b] = TUNNEL[this.t.place]; return this.tunnel(s) ? { what: 'tunnel', s: a, len: b - a, side: side > 0 ? 1 : -1, set: 0 } : this.place.lots.find(l => l.side === side && s > l.s && s < l.s + l.len); }
   /** Is there a terrace of shops on this side here? */
   houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45)) && !this.lot(s, side); }
   /** Light arriving at a point: night sky, the six nearest lamps, shop windows on that side. */

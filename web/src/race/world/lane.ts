@@ -15,6 +15,9 @@ const heads = (b: Bag, x: number, y: number, w: number, n: number, z: number): v
 
 export const sideLane = (lay: Layout, pick: (s: number) => Pair, glow: Glow[], spots: Spot[], wisps: Wisp[], cars: Parked[]): void => {
   const t = lay.t, keep = <T>(list: T[], ok: (o: T) => boolean): void => { const left = list.filter(ok); if (left.length < list.length) { list.length = 0; for (const o of left) list.push(o); } };
+  // Nor what the street put on the footway of the tunnel
+  const inside = (p: { x: number; z: number }): boolean => { const n = t.near(p.x, p.z, -1); return lay.tunnel(n.s) && Math.abs(n.d) < H + lay.walk + 2; };
+  keep(glow, g => !inside(g.p)); keep(wisps, g => !inside(g.p)); keep(spots, p => !lay.tunnel(p.s)); keep(cars, c => !lay.tunnel(c.s) && !lay.tunnel(c.s + 5));
   for (const w of t.bypass) {
     // Whatever the street put here before the lane was cut
     const mid = t.at((w.a + w.b) / 2, 0), reach = (w.b - w.a) / 2 + 30, clear = (p: { x: number; z: number }): boolean => { if (Math.hypot(p.x - mid.x, p.z - mid.z) > reach) return true; const n = t.near(p.x, p.z, -1); return !lay.driven(n.s, n.d); };

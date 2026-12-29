@@ -1,10 +1,11 @@
 /**
- * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|down|pack|bump|wrong|finish|curve|damage|lane|jump|roll|burst|turn (?at=seconds) puts the player in that situation and holds it.
+ * DEV ONLY, for reviewing effects: ?auto&fxdemo=drift|nitro|scrape|crash|land|smash|down|pack|bump|wrong|finish|curve|damage|lane|jump|roll|burst|turn|tunnel (?at=seconds) puts the player in that situation and holds it.
  * Only view.ts calls this, and only in autopilot (?auto) runs; a player's race never reaches it. It is the one place that writes the simulation.
  */
 import type { Damage } from '../car/damage';
 import { cam, q } from '../ctx';
 import { Fx } from './fx';
+import { TUNNEL } from './place';
 import { Rival, ROAD, type Input, type Race } from './sim';
 
 export const demo = (name: string, race: Race, frame: (dt: number) => void, damage: (c: Race['player']) => Damage): void => {
@@ -42,6 +43,8 @@ export const demo = (name: string, race: Race, frame: (dt: number) => void, dama
   else if (name === 'wrong') { put(me, 80, 0, 14); me.h += Math.PI; me.vx *= -1; me.vz *= -1; run = 0.9; script = () => ({ ...N, steer: 0.01 }); } // hands on the wheel, or the car turns itself round
   // the side lane: coming up to it, in its mouth and inside, one rival ahead
   else if (name === 'lane') { const b = T.bypass[+(q.get('lane') ?? 0)] ?? T.bypass[0], auto = new Rival(me, 0.95, 0); auto.keen = 1; put(me, b.a - 90, 0, 34); put(race.cars[0], b.a - 60, 0, 34); race.rivals[0].keen = 1; script = () => auto.drive(T, [me], me, race.clock); run = +(q.get('at') ?? 3); }
+  // ?from= metres before the mouth
+  else if (name === 'tunnel') { const a = TUNNEL[T.place][0] - +(q.get('from') ?? 45), auto = new Rival(me, 0.95, 0); put(me, a, 1.5, 48); put(race.cars[0], a + 16, -2.2, 48); put(race.cars[1], a + 34, 2, 49); script = () => auto.drive(T, race.cars, me, race.clock); run = +(q.get('at') ?? 1); after = () => { race.step = () => {}; }; }
   else if (name === 'finish') { put(me, T.length - 40, 1, 40); me.lap = race.laps - 1; run = 4.4; } // the last metres, then the turn round the car's nose
   // damage: nothing moves; ?dmg=light|heavy marks the player and a rival turned towards the lens (?dmg=none leaves both clean), ?side= turns the player's car
   else if (name === 'damage') {

@@ -4,6 +4,7 @@
  * Overdraw is held down by small pools, a cap on puff size against camera distance and a fade close to the lens. Seeded, so a replayed race draws the same.
  */
 import * as THREE from 'three';
+import { streetTube } from '../car/paint';
 import type { Fittings } from './fittings';
 import type { CarSim } from './sim';
 import { Chips } from './fx_chips';
@@ -362,7 +363,7 @@ export class Fx {
       if (behind) this.glints.put(x + dx * k, y0 + lamp.y + dy * k, z + dz * k, core * 0.65, br ? 0.55 : 0.2 * (0.3 + 0.7 * hr.lamp), br ? 0.02 : 0.004, br ? 0.014 : 0.003, ch * half * 0.85, 0, -sh * half * 0.85);
       else if (hr.lamp && !(mine && this.hood)) this.glints.put(x + dx * k, y0 + lamp.y + dy * k, z + dz * k, core * 1.5, 0.3 * hr.lamp, 0.34 * hr.lamp, 0.45 * hr.lamp, ch * half, 0, -sh * half);
     }
-    if (hr.rain && hr.lamp && live) for (let i = 0; i < (mine ? 26 : 10); i++) { // rain shows where the headlamps catch it: short bright ticks in the two cones
+    if (hr.rain && hr.lamp && live && Math.hypot(s.x - streetTube.value.x, s.z - streetTube.value.y) > streetTube.value.z) for (let i = 0; i < (mine ? 26 : 10); i++) { // rain shows where the headlamps catch it: short bright ticks in the two cones
       const u = (i * 0.618) % 1, d = 1.5 + u * 8, lx = (i & 1 ? 1 : -1) * (c.head.x + u * 0.5) + Math.sin(i * 12.9) * (0.1 + u * 0.7), y = 0.1 + ((i * 0.377 - this.t * 2.3) % 1 + 1) % 1 * (0.9 - u * 0.35);
       const x = wx(lx, c.head.z - d), z = wz(lx, c.head.z - d), near = Math.min(1, Math.max(0, (Math.hypot(x - cam.position.x, z - cam.position.z) - 5) / 4)), I = 0.55 * (1 - u) * near;
       this.glints.put(x, y, z, 0.012, I * 0.8, I * 0.95, I * 1.3, 0, 0.035, 0);

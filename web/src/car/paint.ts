@@ -8,10 +8,11 @@ import * as THREE from 'three';
 /** 0 night, 1 sunset, 2 day; sun direction in the world. Set once per race by env.ts. */
 export const streetHour = { value: 0 }, streetSun = { value: [0, 1, 0] as [number, number, number] };
 /** Set by view.ts: rain 0 or 1, seconds for the running water, and the two street lamps nearest the player. */
-export const streetRain = { value: 0 }, streetTime = { value: 0 }, streetLamps = { value: [new THREE.Vector3(0, -99, 0), new THREE.Vector3(0, -99, 0)] };
+export const streetRain = { value: 0 }, streetTime = { value: 0 }, /** The lap's tunnel: x, z of its middle and its half length. In it a car mirrors lamps, whatever the hour. */
+streetTube = { value: new THREE.Vector3(0, 0, -1) }, streetLamps = { value: [new THREE.Vector3(0, -99, 0), new THREE.Vector3(0, -99, 0)] };
 
 const HEAD = `varying vec3 vStWorld, vStLocal, vStN;
-uniform float stHour, stRain, stTime; uniform vec3 stSun, stLamp[2];
+uniform float stHour, stRain, stTime; uniform vec3 stSun, stTube, stLamp[2];
 float stH(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
 `;
 
@@ -54,7 +55,8 @@ const frag = (kind: 0 | 1 | 2): string => `
     float flat_ = max(length(R.xz), .2), far = 8. / flat_;
     vec3 q = vStWorld + R * far; float h = q.y, s = q.x * .83 + q.z * .56, F = .06 + .94 * pow(1. - nv, 4.);
     vec3 m = vec3(0.), glint = vec3(0.); float road = 0.;
-    if (stHour < .5) {
+    bool nite = stHour < .5 || distance(vStWorld.xz, stTube.xy) < stTube.z;
+    if (nite) {
       // Shop fronts: soft, long shapes, mostly warm, now and then a coloured sign
       float bay = fract(s / 4.6), pane = smoothstep(0., .25, bay) * (1. - smoothstep(.55, .85, bay)), id = stH(vec2(floor(s / 4.6), 3.));
       vec3 sign = id < .16 ? vec3(.1, .75, .8) : id < .3 ? vec3(1., .12, .35) : id < .4 ? vec3(.35, .3, 1.) : mix(vec3(1., .55, .18), vec3(1., .78, .5), pane);
@@ -85,18 +87,21 @@ ${kind === 1 ? `      // Lamp heads along the pavement, small and very bright: o
       vec3 sk = mix(dusk ? vec3(1.5, .7, .35) : vec3(1.1, 1.25, 1.45), dusk ? vec3(.1, .14, .34) : vec3(.12, .28, .75), smoothstep(.02, .5, R.y));
       m = mix(wall, sk, sky); m = mix(m, vec3(.05, .045, .04), smoothstep(.02, -.08, R.y)); // road under the horizon
       m += (dusk ? vec3(1., .55, .2) : vec3(1., .93, .8)) * pow(max(dot(R, stSun), 0.), 600.) * 14.;
-      F *= .9;
-    }
+${kind === 1 ? `      // A lacquered body by day is drawn by what it mirrors: panels that look down go dark, those that look up take the sky, and the mirror
+      // is never quite gone where the eye looks straight in
+      outgoingLight *= mix(.5, 1.08, smoothstep(-.35, .6, N.y));
+      F = F * 1.3 + .1;
+` : '      F *= .9;\n'}    }
     ${kind === 1 ? '// What the body mirrors takes on some of its colour, so that a red car stays red under white lamps and blue sky\n    vec3 hue = mix(vec3(1.), diffuseColor.rgb / max(max(diffuseColor.r, diffuseColor.g), max(diffuseColor.b, .02)), .65);' : 'vec3 hue = vec3(1.);'}
 ${kind === 1 ? `    // The two soft strip lights every car advert hangs: one along the shoulder, one over the upper panels. They follow the form, so
     // the body lines can be read on dark paint. Narrow only where the surface turns slowly enough to draw them without shimmer
     float wide = max(fwidth(R.y), .001), l1 = (R.y - .16) / (.035 + wide), l2 = (R.y - .52) / (.06 + wide);
-    vec3 strip = stHour < .5 ? vec3(.55, .68, 1.05) : vec3(.42, .46, .54);
-    outgoingLight += strip * (exp(-l1 * l1) * .65 + exp(-l2 * l2) * .35) * (.35 + .65 * pow(1. - nv, 1.5)) * calm * mix(vec3(1.), diffuseColor.rgb * 2.5, .25) * (stHour < .5 ? 1. + .3 * stRain : .7);
+    vec3 strip = nite ? vec3(.55, .68, 1.05) : vec3(.42, .46, .54);
+    outgoingLight += strip * (exp(-l1 * l1) * .65 + exp(-l2 * l2) * .35) * (.35 + .65 * pow(1. - nv, 1.5)) * calm * mix(vec3(1.), diffuseColor.rgb * 2.5, .25) * (nite ? 1. + .3 * stRain : .7);
     // Flakes right under a lamp catch it one by one
     outgoingLight += min(glint, vec3(1.)) * pow(stFlake, 14.) * .9 * (1. - smoothstep(.3, .9, length(fwidth(vStLocal * 170.))));
 ` : ''}    outgoingLight += min((m * min(F, .8) + glint * (${kind === 1 ? '.25 + .5 * F' : '.3 + F'})) * hue, vec3(${kind === 1 ? '.85' : '.9'})) * mix(mix(.35, 1., low), 1., road * .7) * mix(.25, 1., calm);
-    if (stHour < .5) {
+    if (nite) {
       // A thin cool edge from the sky draws the outline against the dark road
       outgoingLight += vec3(.2, .34, .8) * mix(hue, vec3(1.), .5) * pow(1. - nv, 3.5) * smoothstep(-.45, .4, N.y) * smoothstep(0., .16, nv) * calm * ${kind === 1 ? '.65' : '.4'}; // gone where the surface is seen edge on
       ${kind === 1 ? '// Light bounced off the street and the shops keeps the body its own colour: brightest on what faces up, then on what faces the lens\n      outgoingLight += diffuseColor.rgb * (vec3(.2, .18, .19) * up * up + vec3(.13, .1, .08) * (.3 + .7 * nv)) * mix(.5, 1., low);' : ''}
@@ -126,7 +131,7 @@ ${kind === 1 ? `    // The two soft strip lights every car advert hangs: one alo
 export const streetPaint = <M extends THREE.Material>(mat: M, kind: 0 | 1 | 2 = 1): M => {
   const was = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (s, r) => {
-    was.call(mat, s, r); Object.assign(s.uniforms, { stHour: streetHour, stSun: streetSun, stRain: streetRain, stTime: streetTime, stLamp: streetLamps });
+    was.call(mat, s, r); Object.assign(s.uniforms, { stHour: streetHour, stSun: streetSun, stRain: streetRain, stTime: streetTime, stTube: streetTube, stLamp: streetLamps });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStWorld, vStLocal, vStN;').replace('#include <project_vertex>', '#include <project_vertex>\nvStLocal = transformed; vStN = objectNormal; vStWorld = (modelMatrix * vec4(transformed, 1.)).xyz;');
     // Glass is clear where the eye looks straight through it and a mirror only at a slant, so the driver shows
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <opaque_fragment>', frag(kind) + (kind === 2 ? 'diffuseColor.a *= mix(.68, 1.25, pow(1. - abs(dot(normal, normalize(vViewPosition))), 2.));\n' : '') + '#include <opaque_fragment>')

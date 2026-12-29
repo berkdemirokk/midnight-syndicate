@@ -216,7 +216,7 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
     const P = (i: number, q: number, y: number): RGB => [x + Math.cos((i / 12) * P2) * q, y, Math.sin((i / 12) * P2) * q]; for (const [q, y, c] of [[R, 0.011, k % 3 ? 0x55565a : 0x5a524a], [R * 0.86, 0.013, 0x36373b]] as const) for (let i = 0; i < 12; i += 2) b.quad([x, y, 0], P(i + 2, q, y), P(i + 1, q, y), P(i, q, y), { c: hex(q < R && i % 4 ? 0x2c2d31 : c) }); // no gloss: that is a window pane's mirror, and turned the lids into bright plates
     for (const sd of [-1, 1]) { const d = sd * (H - 0.3); b.at(s + 13 + sd * 4, 0); for (const [w, len, y, c] of [[0.24, 0.42, 0.011, 0x4a4c50], [0.17, 0.34, 0.013, 0x15171a]] as const) b.quad([d - w, y, len], [d + w, y, len], [d + w, y, -len], [d - w, y, -len], { c: hex(c) }); } }
   // Strings of lights with the star belong to Istanbul
-  if (st.garland && land === 'tr' && lay.t.place !== 'izmir') for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) if (!lay.t.way(s)) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
+  if (st.garland && land === 'tr' && lay.t.place !== 'izmir') for (let s = SEA_TO + 40, k = 0; s < L - 60; s += st.garland, k++) if (!lay.t.way(s) && !lay.tunnel(s)) garland(pick(s).near, pick(s).far, lay, s, glow, k % 2 === 0);
   smallThings(lay, pick, houses);
   if (st.wires) wires(lay, pick, st.wires);
   if (st.laundry) laundry(lay, pick, houses, st.laundry);

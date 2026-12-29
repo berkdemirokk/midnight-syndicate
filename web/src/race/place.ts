@@ -1,7 +1,7 @@
 /** Where and when a race is run. Data only (no rendering), so the simulation and the career read it too. */
 export type Time = 'night' | 'sunset' | 'day';
 /** A stretch of one side where a landmark stands instead of the terrace: from s for len metres, set back that far behind the pavement. */
-export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail' | 'basilica' | 'duomo' | 'own'; s: number; len: number; side: 1 | -1; set: number;
+export interface Lot { what: 'church' | 'consulate' | 'square' | 'tower' | 'mosque' | 'school' | 'screens' | 'rail' | 'basilica' | 'duomo' | 'own' | 'tunnel'; s: number; len: number; side: 1 | -1; set: number;
   /** 'own' is built by the city's file (world/cities.ts). Its footprint for the sun's shade: z of the middle, half width, depth, height. */
   foot?: [number, number, number, number]; }
 /** Every country has at least three cities; Istanbul's quarters count as one. */
@@ -154,3 +154,10 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0.22, trees: 0.9, cafe: 0.25, scooter: 0.08, people: 1.2, garland: 0 } },
 };
 export type PlaceId = keyof typeof PLACES;
+/** The road tunnel of each lap, from and to along it (world/tunnel.ts). Look only. Clear of the water, the landmarks, the ramps and the side lanes. */
+export const TUNNEL: Record<PlaceId, [number, number]> = {
+  coast: [1640, 1780], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [1718, 1858], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [1228, 1368], tokyo: [1840, 1950],
+  napoli: [1020, 1160], como: [1692, 1832], roma: [1052, 1192], osaka: [2478, 2618], kyoto: [2166, 2306], izmir: [2300, 2440], ankara: [1140, 1280],
+};
+/** How deep in the tunnel this distance along the lap is: 0 outside, 1 from 14 m behind a portal. */
+export const tunnelAt = (place: PlaceId, s: number): number => { const [a, b] = TUNNEL[place]; return Math.max(0, Math.min(1, (s - a) / 14, (b - s) / 14)); };

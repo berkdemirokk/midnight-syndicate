@@ -20,7 +20,7 @@ import { demo } from './demo';
 import { settings } from '../screens/settings';
 import { fittings } from './fittings';
 import { Fx, fxCar, type FxCar } from './fx';
-import type { CarSim, Near, Race } from './sim'; import { PLACES } from './place';
+import type { CarSim, Near, Race } from './sim'; import { PLACES, tunnelAt } from './place';
 import type { Time } from './place';
 import { Mirror, World } from './world';
 import { raceEnv, sunShadow } from '../env';
@@ -184,7 +184,7 @@ export class RaceView {
   private sunlight(me: CarSim, dt: number): void {
     const [x, y, z] = hr.dir, long = Math.min(4.2, 0.9 / y);
     for (const w of this.views) { const s = w.sim, c = Math.cos(s.h), n = Math.sin(s.h), ox = -x * long, oz = -z * long; w.cast!.off.set(ox * c - oz * n, ox * n + oz * c); w.cast!.lit.value = sunAt(s.x, 0.5, s.z); const shine = 0.65 + 0.35 * sunAt(s.x, 1.1, s.z); for (const m of w.coat) m.envMapIntensity = shine * (m.userData.shine as number); }
-    this.shade += (sunAt(me.x, 1.1, me.z) - this.shade) * ease(6, dt); this.moon.intensity = Math.max(...hr.col) * Math.PI * (0.06 + 0.94 * this.shade); scene.environmentIntensity = 0.7 + 0.15 * this.shade;
+    this.shade += (sunAt(me.x, 1.1, me.z) - this.shade) * ease(6, dt); this.moon.intensity = Math.max(...hr.col) * Math.PI * (0.06 + 0.94 * this.shade); scene.environmentIntensity = (0.7 + 0.15 * this.shade) * (hr.sun ? 1 - 0.55 * this.world.inside(me.x, me.z) : 1);
   }
   /** By sun a body mirrors this hour's sky and street more strongly than the shared night setting; glass gets copies, so the garage keeps its own. */
   private polish(cars: Car[]): THREE.MeshPhysicalMaterial[] {
@@ -306,7 +306,7 @@ export class RaceView {
     this.hop += (me.y - this.hop) * ease(7, dt);
     let px = me.x + yx * back + yz * this.side, py = high + this.hop * (0.4 + this.flying * 0.18), pz = me.z + yz * back - yx * this.side;
     let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1 + this.hop * (0.8 + this.flying * 0.2), az = me.z - yz * 7 - yx * this.into;
-    let fov = 51 + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
+    let fov = 51 + (calm ? 0 : 5 * tunnelAt(T.place, me.s) * fast) /* a tunnel stretches past the lens */ + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;

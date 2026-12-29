@@ -27,6 +27,8 @@ import { sideLane } from './world/lane';
 import { setPieces } from './world/sets';
 import { Field, culled, drape, hills, slopes } from './world/hills';
 import { moments } from './world/moments';
+import { tube, tunnel, tunnelShade } from './world/tunnel';
+import { streetTube } from '../car/paint';
 import { shadows, traffic, type Parked } from './world/traffic';
 
 export { type Reflect };
@@ -55,6 +57,7 @@ export class World {
   readonly time = time;
   /** Resolves when bridge, mosque and ferries are in. */
   readonly ready: Promise<void>;
+  private readonly drops: THREE.Object3D[] = [];
   private readonly items: Item[] = []; private readonly lights: Glow[] = []; private readonly life: Life; private readonly nearAt: THREE.Mesh[] = [];
   /** The hills of this place (world/hills.ts) and the culling spheres that have to ride them. */
   readonly field: Field; private readonly raised: ((camH: number) => void)[] = [];
@@ -81,8 +84,9 @@ export class World {
     const inland = lots(lay, this.lights, spots, shade), quay = lay.sea ? quaySquare(lay, this.lights, spots, wisps) : undefined;
     const over = setPieces(lay, s => halves[atN(s)], s => lit[at(s)], this.lights);
     const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
-    bakeShadow([...shade, ...parked, ...over], leaves, this.lamps);
-    if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) free(o as THREE.Mesh, false); }
+    bakeShadow([...shade, ...parked, ...over, ...tunnelShade(lay)], leaves, this.lamps);
+    if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) { free(o as THREE.Mesh, false); this.drops.push(o); } }
+    streetTube.value.copy(tube(lay)); for (const m of tunnel(lay)) free(m, m.renderOrder === 0);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     for (const o of [...moments(lay).children]) free(o as THREE.Mesh, false); // waves, pigeons, a train: src/race/world/moments.ts
     this.ready = Promise.all([lay.sea ? city?.shore ? city.shore(lay, this.lights) : italy ? italianShore(lay, this.lights) : (lay.place.inlet ? horn(lay, this.lights) : landmarks(lay, this.lights)) : undefined, traffic()]).then(([l, park]) => {
@@ -118,7 +122,9 @@ export class World {
   }
   /** Level of detail and distance; the frustum test is the renderer's own. */
   /** People, gulls and mist for the picture just about to be drawn. */
-  live(cam: THREE.PerspectiveCamera): void { this.life.update(cam); }
+  live(cam: THREE.PerspectiveCamera): void { this.life.update(cam); const dry = this.inside(cam.position.x, cam.position.z) > 0.12; for (const o of this.drops) o.visible = !dry; }
+  /** How deep in the tunnel a point is: 0 outside, 1 from about 12 m behind a portal. */
+  inside(x: number, z: number): number { const m = streetTube.value; return Math.max(0, Math.min(1, (m.z - Math.hypot(x - m.x, z - m.y)) / 12)); }
   select(cam: THREE.Vector3, mirror: boolean): void { inMirror.value = mirror ? 1 : 0; const camH = mirror ? -1e9 : this.field.at(cam.x, cam.z); for (const f of this.raised) f(camH); for (const i of this.items) { if (i.way) i.o.position.copy(i.at!).addScaledVector(i.way, Math.sin(time.value * FERRY)); const d = (i.by ? i.by.center.distanceTo(cam) - i.by.radius : i.o.position.distanceTo(cam) - i.r) * (hr.rain ? 1.25 : 1) /* rain haze hides the far detail sooner, and pays for the rain */, [a, b] = mirror ? i.mirror : i.main; i.o.visible = d >= a && d < b; } }
 }
 
