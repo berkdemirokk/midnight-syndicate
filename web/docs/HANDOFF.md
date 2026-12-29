@@ -24,6 +24,7 @@ Checked for 7 and 8 together: tsc, 197 tests, build, first60 TR/EN, qa_results, 
 12. **Online drift** is on branch **se/online-drift**, not in main: it changes the online messages (TALK 4 to 5) and the Game Center player group (152 to 153) together, so only a test on two phones can show it works.
 - **Online check in the cloud (2026-12-29):** `tools/online.mjs` (scale 0.3) times out on this cloud machine on both 99318bf5 and today's main, waiting for two CPU-drawn pages to finish a race. With scale 0.08 and long waits both builds race together, finish and start the rematch; the "X left" note shows for 3 s and the tool's poll missed it twice on main (once caught on 99318bf5). `tools/online_leave.mjs` records every note: on main "Ada ayrıldı" shows 17 s after the other page closes. So online play did not break; the misses are the slow machine. The real check is two iPhones.
 - **iPad, prepared but switched off:** the screens were checked at 1180x820 (iPad landscape, `shots/m25-ipad/`): menu, garage, race list, race, result and settings fit; the result's photo button now sits beside Retry and Menu on wide screens. `ios/project.yml` carries the iPad orientations, but `TARGETED_DEVICE_FAMILY` stays `"1"` (iPhone only). To turn iPad on: set it to `"1,2"`, test on an iPad, and add iPad screenshots in App Store Connect, which Apple then requires. The owner's decision.
+- **Pearl paint** (`dc7b9c11`): Garage > Finish > Pearl, in-game cash like the other finishes; three's thin-film iridescence on the one car that wears it, so the colour shifts with the angle. Only the idea came from the owner's reference picture. Pictures: `shots/m26-pearl/`. Check on the phone how it reads in the garage light.
 
 # Merge state and TestFlight from main (2026-12-29, cloud session)
 
@@ -42,7 +43,7 @@ Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndi
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
-- **Last checked on main:** `e90da374` (code: gap-list items 1 to 10, manual gears, iPad layout prepared; after it only a test of 1.3.1 saves and `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 201 tests (202 with the save test), build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok, qa_flow pay PASS, budget PASS Balat night. Each earlier item was checked the same way when it went in (list above).
+- **Last checked on main:** `dc7b9c11` (code: gap-list items 1 to 10, manual gears, iPad layout prepared, pearl paint; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 202/202 tests, build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok, qa_flow pay PASS, budget PASS Nisantasi night. Each earlier item was checked the same way when it went in (list above).
 
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
