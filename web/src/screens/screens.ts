@@ -1,5 +1,6 @@
 /** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
 import './screens.css';
+import { TASKS, countTasks, tasksFor, today as todayTasks, type TaskId } from '../tasks';
 import { sendSave } from '../cloud';
 import { maybeAsk } from '../review';
 import { distance, kmh, speedUnit } from '../units';
@@ -249,7 +250,7 @@ export class Screens {
     });
     // A chapter named after a city says, quietly, which country it is in
     $('#r-chapters').replaceChildren(...CHAPTERS.slice(season * 4, season * 4 + 4).map((c, at) => { const i = season * 4 + at, road = EVENTS.find(e => e.chapter === i)!.place, b = el('button', `${say(c)}${CITIES.includes(road) ? `<small>${T.countries[PLACES[road].country]}</small>` : ''}`); b.role = 'tab'; b.ariaSelected = String(i === this.chapter); b.onclick = () => { this.chapter = i; this.races(); }; return b; }));
-    $('#r-list').replaceChildren(this.today(), this.week(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
+    $('#r-list').replaceChildren(this.today(), this.week(), this.tasks(), ...EVENTS.filter(e => e.chapter === this.chapter).map((e, i) => {
       const lock = lockReason(s, e), best = s.best[e.id], score = s.score[e.id], place = s.place[e.id];
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
@@ -273,6 +274,15 @@ export class Screens {
   private goals(e: RaceEvent): string {
     const show = e.mode === 'drift' ? num : clock;
     return targetsOf(e, this.save.miss[e.id]).map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).reverse().join(' · ');
+  }
+  /** A finished task on the result screen. */
+  private jobDone(j: { id: TaskId; pay: number }): string { return `${T.taskDone(T.task[j.id](TASKS[j.id].need))} · +${lira(j.pay)}`; }
+  /** Today's three tasks under the day's and week's races: not a race, so not a button. */
+  private tasks(): HTMLLIElement {
+    const day = dayKey(), t = todayTasks(this.save, day), ids = tasksFor(day), left = ids.reduce((a, id, i) => a + (t.paid[i] ? 0 : TASKS[id].pay), 0);
+    const line = ids.map((id, i) => `<span class="job${t.paid[i] ? ' done' : ''}">${T.task[id](TASKS[id].need)} · ${t.paid[i] ? '✓' : `${t.got[i]}/${TASKS[id].need}`}</span>`).join('');
+    const box = el('div', `<i>☰</i><div><b>${T.tasks}</b><span class="why">${T.taskRule}</span>${line}</div><em>${left ? lira(left) : '✓'}</em>`, 'ev tasks'); box.setAttribute('role', 'group');
+    const li = el('li'); li.append(box); return li;
   }
   private today(): HTMLLIElement {
     const day = dayKey(), e = daily(day), done = dailyDone(this.save, day), streak = this.save.daily?.streak;
@@ -319,13 +329,13 @@ export class Screens {
     if (isWeekly(e)) return this.weekResult(e, race, wallHits);
     if (ranked(e, true)) postTime(e.place, time);
     const out = today ? { money: settleDaily(s, e.id.slice(6), place).money, stars: 0, newStars: 0, record: false } : settle(s, e, place, race.police ? 0 : time, wallHits, score); this.raced = e;
-    const k = race.skills, lapAtLine = !!time && !k.rubbed, got = award(s, { place, mode: e.mode, wallHits, cleanLap: k.cleanLap || lapAtLine, near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score, peak: race.police?.peak ?? 1 });
+    const k = race.skills, lapAtLine = !!time && !k.rubbed, feat = { place, mode: e.mode, wallHits, cleanLap: k.cleanLap || lapAtLine, near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score, peak: race.police?.peak ?? 1 }, got = award(s, feat), jobs = countTasks(s, dayKey(), feat, e.time);
     this.commit();
     // Timed from the moment the result shows, the same beats as its stars and lines (screens.css, #f-stars .s i)
     for (let i = 0; i < out.newStars; i++) this.cues.push(['star', 0.62 + i * 0.3]); if (out.record) this.cues.push(['best', 0.75 + out.newStars * 0.3]);
     if (got.length) this.cues.push(['achievement', 1.3 + out.newStars * 0.3]);
     if ([20, 40, 60].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.cues.push(['unlock', 2.2]); // a new season opens
-    this.prize = out.money;
+    this.prize = out.money + jobs.reduce((a, j) => a + j.pay, 0); if (jobs.length) this.cues.push(['achievement', 1.6 + out.newStars * 0.3]);
     // Your best time trial run becomes the ghost to beat
     if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
     const follow = EVENTS[EVENTS.findIndex(x => x.id === e.id) + 1];
@@ -336,11 +346,12 @@ export class Screens {
       ...(!today && place > 3 && follow && !isOpen(s, follow) && !race.police && !isSolo(e.mode) ? [T.topThree] : []),
       ...this.decided(e, race),
       ...got.map(a => T.feat(say(a.name))),
+      ...jobs.map(j => this.jobDone(j)),
       ...(out.record ? [e.mode === 'drift' ? T.newScore(num(score)) : `${T.record}: ${clock(time)}`] : []),
     ].map(t => `<li>${t}</li>`);
     if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && place <= 3 && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${isSolo(e.mode) ? T.third(e.clean) : T.clean(e.clean)}</li>`);
     const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : T.finished(place);
-    $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
+    $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(this.prize)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${won(out.stars, out.newStars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : follow, tune = s.cars[s.car]!.tune; $('#f-next').hidden = !next || !isOpen(s, next);
     this.short = !today && place > 3 && $('#f-next').hidden && PARTS.some(p => tune[p] < MAX_LEVEL && partPrice(s.car, tune[p]) <= s.money); if (this.short) $('#f-next').hidden = false; put('#f-next', this.short ? T.upgradeNow : T.next);
@@ -354,13 +365,13 @@ export class Screens {
   /** The weekly trial: a new tier pays the difference, the best time this week goes to the weekly board and becomes the ghost. */
   private weekResult(e: RaceEvent, race: Race, wallHits: number): void {
     const s = this.save, week = e.id.slice(5), was = s.weekly?.week, time = race.player.done, tier = race.result <= 3 ? 4 - race.result : 0, out = settleWeekly(s, week, tier, time); this.raced = e;
-    const k = race.skills, got = out.stale ? [] : award(s, { place: race.result, mode: e.mode, wallHits, cleanLap: k.cleanLap || (!!time && !k.rubbed), near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score: 0, peak: 1 });
+    const k = race.skills, feat = { place: race.result, mode: e.mode, wallHits, cleanLap: k.cleanLap || (!!time && !k.rubbed), near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score: 0, peak: 1 }, got = out.stale ? [] : award(s, feat), jobs = out.stale ? [] : countTasks(s, dayKey(), feat, e.time);
     this.commit(); mark('week', { e: e.id, tier, stale: out.stale });
     if (out.best && !out.stale) { if (was && was !== week) store.removeItem(`se.ghost.week-${was}`); writeGhost(store, e.id, race.record); postWeekly(time, week >= POOL_WEEK ? 'weekly2' : 'weekly'); }
     if (out.money) this.cues.push(['star', 0.62]); if (out.best) this.cues.push(['best', 0.9]); if (got.length) this.cues.push(['achievement', 1.3]);
-    this.prize = out.money;
-    const news = [...got.map(a => T.feat(say(a.name))), ...(out.best ? [`${T.record}: ${clock(time)}`] : time ? [`${T.time}: ${clock(time)}`] : []), ...(out.tier && !out.stale ? [T.weekTier(T.tiers[out.tier])] : []), ...(out.stale ? [T.weekStale] : out.tier >= 3 ? [T.weekDone] : [T.weekNext(this.goals(e))])].map(t => `<li>${t}</li>`);
-    $('#f-retry').hidden = false; put('#f-title', this.soloTitle(e, race)); $('#s-result').classList.toggle('won', tier === 3); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
+    this.prize = out.money + jobs.reduce((a, j) => a + j.pay, 0); if (jobs.length) this.cues.push(['achievement', 1.6]);
+    const news = [...got.map(a => T.feat(say(a.name))), ...jobs.map(j => this.jobDone(j)), ...(out.best ? [`${T.record}: ${clock(time)}`] : time ? [`${T.time}: ${clock(time)}`] : []), ...(out.tier && !out.stale ? [T.weekTier(T.tiers[out.tier])] : []), ...(out.stale ? [T.weekStale] : out.tier >= 3 ? [T.weekDone] : [T.weekNext(this.goals(e))])].map(t => `<li>${t}</li>`);
+    $('#f-retry').hidden = false; put('#f-title', this.soloTitle(e, race)); $('#s-result').classList.toggle('won', tier === 3); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(this.prize)}`);
     $('#f-stars').innerHTML = `<span>${out.streak ? T.weekRow(out.streak) : ''}</span>`; $('#f-news').innerHTML = news.join(''); $('#f-next').hidden = true; if (tier === 3 && out.money) setTimeout(() => maybeAsk(true, s.races), 2600);
   }
   /** Free driving: what the drive earned, paid on the spot. */

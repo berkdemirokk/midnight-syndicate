@@ -112,6 +112,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #ffffffb3;outline-o
 .ev>em{text-align:right;font-style:normal;font-size:19px;font-weight:700;line-height:1.1}.ev>em small{display:block;font-size:15px;color:var(--gold);letter-spacing:.1em}
 .ev>em s{display:block;margin-top:5px;padding:6px 14px;border-radius:var(--r);background:var(--fill);color:var(--ink);text-decoration:none;text-align:center;font-size:17px}
 .ev[aria-disabled=true]{cursor:default;color:var(--mute)}.ev[aria-disabled=true] :is(i,q,u,em small){color:var(--mute)}.ev[aria-disabled=true]:active{transform:none;filter:none}.ev.next{background:#ffffff17;box-shadow:inset 3px 0 0 var(--ivory)}.ev.next>i{color:#fff}
+/* today's tasks: three short lines, a tick when paid */
+.ev.tasks{cursor:default}.ev.tasks:active{transform:none;filter:none}.ev.tasks>i{color:var(--gold)}.ev.tasks .why{position:static;width:auto;height:auto;overflow:visible;clip-path:none;display:block;font-size:13px}.ev.tasks .job{display:block}.ev.tasks .job.done{color:var(--gold)}
 .ev u{text-decoration:none;color:var(--ivory)}.ev q{quotes:none;font-size:14px;font-weight:600;color:var(--mute);margin-left:8px}.ev.today>i{color:var(--gold)}
 
 /* ---------- after the race */

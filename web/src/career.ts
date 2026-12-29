@@ -1,4 +1,5 @@
 /** Career, money, tuning and the save. No DOM and no rendering, so it runs in tests. Money is whole lira. */
+import { readTasks, type Tasks } from './tasks';
 import { FLEET, READY, type CarId } from './car/fleet';
 import { FIELD, soloRun } from './race/modes';
 import { TARGETS } from './race/targets';
@@ -180,7 +181,7 @@ export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
 };
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** achievements earned */ ach: string[]; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** achievements earned */ ach: string[]; /** today's three tasks (src/tasks.ts) */ tasks?: Tasks; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
 export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [] });
 
@@ -204,6 +205,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   const wk = table(raw.weekly); if (typeof wk.week === 'string' && WEEK_RE.test(wk.week)) s.weekly = { week: wk.week, tier: whole(wk.tier, 3), best: typeof wk.best === 'number' && Number.isFinite(wk.best) && wk.best > 0 ? wk.best : 0, before: whole(wk.before, 1e4), seen: typeof wk.seen === 'string' && WEEK_RE.test(wk.seen) && wk.seen >= wk.week ? wk.seen : wk.week };
   const roam = table(raw.free); if (typeof roam.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(roam.day)) s.free = { day: roam.day, paid: whole(roam.paid, FREE_DAY) };
   s.ach = ACHIEVEMENTS.map(a => a.id).filter(id => Array.isArray(raw.ach) && raw.ach.includes(id));
+  const tasks = readTasks(raw.tasks); if (tasks) s.tasks = tasks;
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
   return s;
 };
