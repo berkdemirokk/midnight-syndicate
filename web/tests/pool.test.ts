@@ -21,3 +21,13 @@ test('from the pool date the races draw from every road and every finished car',
   assert.equal(roads.size, Object.keys(PLACES).length);
   assert.equal(cars.size, 14);
 });
+
+test('winter weeks of the new pool bring snowy night trials; never before the pool, never in summer', async () => {
+  const { weekMonth } = await import('../src/career');
+  assert.equal(weekMonth('2027-W01'), 1); assert.equal(weekMonth('2026-W53'), 12); assert.equal(weekMonth('2027-W09'), 3); assert.equal(weekMonth('2027-W27'), 7);
+  let snowy = 0;
+  for (let w = 2; w <= 52; w++) { const id = `2027-W${String(w).padStart(2, '0')}`, e = weekly(id); if (e.snow) { snowy++; assert.equal(e.time, 'night'); assert.ok(!e.rain); assert.ok([12, 1, 2].includes(weekMonth(id))); assert.equal(e.name.en, 'Winter Trial'); } }
+  for (let w = 2; w <= 52; w++) { const e = weekly(`2028-W${String(w).padStart(2, '0')}`); if (e.snow) snowy++; }
+  assert.ok(snowy >= 2, `snowy weeks ${snowy}`);
+  assert.ok(!weekly('2026-W53').snow && !weekly('2027-W01').snow);
+});

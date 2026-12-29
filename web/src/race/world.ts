@@ -23,6 +23,7 @@ import { italianShore, italianSigns } from './world/italy';
 import { beacon, tokyoSigns } from './world/tokyo';
 import { CITIES } from './world/cities';
 import { rain as rainfall } from './world/rain';
+import { snow as snowfall } from './world/snow';
 import { sideLane } from './world/lane';
 import { setPieces } from './world/sets';
 import { Field, culled, drape, hills, slopes } from './world/hills';
@@ -61,8 +62,8 @@ export class World {
   private readonly items: Item[] = []; private readonly lights: Glow[] = []; private readonly life: Life; private readonly nearAt: THREE.Mesh[] = [];
   /** The hills of this place (world/hills.ts) and the culling spheres that have to ride them. */
   readonly field: Field; private readonly raised: ((camH: number) => void)[] = [];
-  constructor(readonly track: Track, hour: Time = 'night', rain = false) {
-    setHour(hour, rain); // before anything is built: shaders and baked vertices read it
+  constructor(readonly track: Track, hour: Time = 'night', rain = false, snowing = false) {
+    setHour(hour, rain, snowing); // before anything is built: shaders and baked vertices read it
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
     this.field = new Field(t); if (!q.has('flat')) lay.rise = (x, z) => this.field.at(x, z), hills(this.group, this.field, () => inMirror.value > 0); // ?flat: review only, the picture without them
@@ -86,6 +87,7 @@ export class World {
     const leaves: number[] = []; for (const { near: b } of halves) for (let v = 0; v < b.p.length / 3; v++) { const u = b.t[v * 2], w = b.t[v * 2 + 1]; if (u > 0.4375 && u < 0.6875 && w > 0.25 && w < 0.5) leaves.push(b.p[v * 3], b.p[v * 3 + 1], b.p[v * 3 + 2]); }
     bakeShadow([...shade, ...parked, ...over, ...tunnelShade(lay)], leaves, this.lamps);
     if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) { free(o as THREE.Mesh, false); this.drops.push(o); } }
+    if (hr.snow) for (const o of snowfall(this.lamps)) { free(o as THREE.Mesh, false); this.drops.push(o); }
     streetTube.value.copy(tube(lay)); for (const m of tunnel(lay)) free(m, m.renderOrder === 0);
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     for (const o of [...moments(lay).children]) free(o as THREE.Mesh, false); // waves, pigeons, a train: src/race/world/moments.ts

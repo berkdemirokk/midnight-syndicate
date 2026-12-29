@@ -38,7 +38,7 @@ export interface RaceEvent {
   traffic?: boolean; police?: number;
   /** the car lent for the day; missing: you bring your own */
   car?: CarId;
-  id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time; /** falling rain and a flooded road */ rain?: boolean;
+  id: string; chapter: number; name: Text; laps: number; place: PlaceId; time: Time; /** falling rain and a flooded road */ rain?: boolean; /** falling snow at night, a slushy road: driven and timed as wet */ snow?: boolean;
   /** Rivals: how well they drive, quickest first, and how strong their cars are (1 = a stock starter). */
   skills: [number, number, number]; power: number;
   purse: [number, number, number, number]; stars: number; // stars: needed to enter
@@ -159,7 +159,7 @@ export const eventSpecs = (e: RaceEvent, mine: Spec, rivals: CarId[]): Spec[] =>
 export const onRoad = (s: Spec, e: RaceEvent): Spec => {
   const k = e.cap ? Math.min(1, e.cap / rating(s)) : 1; // rating is linear in the four, so one factor brings a car down to the class
   const o = k < 1 ? { ...s, engine: s.engine * k, top: s.top * k, grip: s.grip * k, brake: (s.brake ?? 14) * k } : s;
-  return e.rain ? { ...o, wet: true } : o;
+  return e.rain || e.snow ? { ...o, wet: true } : o;
 };
 /** The measuring itself, for tools/targets.ts and its test: the game reads the table that was baked from it. */
 export const measureTargets = (e: RaceEvent): number[] => {
@@ -175,7 +175,7 @@ export const measureTargets = (e: RaceEvent): number[] => {
 };
 /** Gold, silver and bronze of a time or drift event, others have none. After three misses in a row bronze gives a little, twice at most. */
 export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
-  const row = TARGETS[e.car ? `${e.mode}|${e.place}|${e.car}${e.rain ? '|wet' : ''}` : e.id]; if (!row) return [];
+  const row = TARGETS[e.car ? `${e.mode}|${e.place}|${e.car}${e.rain || e.snow ? '|wet' : ''}` : e.id]; if (!row) return [];
   const ease = Math.min(2, Math.floor(missed / 3));
   return [row[0], row[1], e.mode === 'drift' ? Math.round((row[2] * (1 - 0.15 * ease)) / 100) * 100 : Math.round(row[2] * (1 + 0.02 * ease) * 100) / 100];
 };
@@ -315,11 +315,19 @@ export const weekBefore = (week: string): string => { const [y, w] = week.split(
 /** Prize for reaching each tier, bronze to gold; a better tier later in the week pays only the difference. */
 export const WEEKLY_PRIZE = [0, 10_000, 20_000, 35_000] as const;
 export const isWeekly = (e: RaceEvent): boolean => e.id.startsWith('week-');
+const WINTER = [12, 1, 2];
+/** The month (1-12) of the Monday that starts an ISO week such as 2027-W03. */
+export const weekMonth = (week: string): number => {
+  const [y, w] = week.split('-W').map(Number), jan4 = new Date(Date.UTC(y, 0, 4)), monday = jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 864e5 + (w - 1) * 7 * 864e5;
+  return new Date(monday).getUTCMonth() + 1;
+};
 export const weekly = (week: string): RaceEvent => {
   let h = 2166136261; for (const ch of `weekly:${week}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
-  const { roads, cars } = pool(week >= POOL_WEEK), place = pick(roads), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(cars), rain = pick([false, false, true]) && time === 'night';
-  return { mode: 'time', car, traffic: false, id: `week-${week}`, chapter: 0, name: { tr: 'Haftanın Turu', en: 'Weekly Trial' }, laps: LAPS_BY_MODE.time, place, time, rain, skills: [0.915, 0.895, 0.87], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 3 };
+  const fresh = week >= POOL_WEEK, { roads, cars } = pool(fresh), place = pick(roads), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(cars), wet = pick([false, false, true]) && time === 'night';
+  // Winter weeks (December to February, from the new pool on): a night trial is a snowy one every other week or so
+  const winter = fresh && time === 'night' && WINTER.includes(weekMonth(week)) && pick([true, true, false]), rain = wet && !winter;
+  return { mode: 'time', car, traffic: false, id: `week-${week}`, chapter: 0, name: winter ? { tr: 'Kış Turu', en: 'Winter Trial' } : { tr: 'Haftanın Turu', en: 'Weekly Trial' }, laps: LAPS_BY_MODE.time, place, time, rain, ...(winter ? { snow: true } : {}), skills: [0.915, 0.895, 0.87], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 3 };
 };
 /** Weeks in a row with a prize so far (shown on the menu): this week's counts once it has a prize. */
 export const weeksInRow = (s: Save, week: string): number => { const w = s.weekly; if (!w) return 0; if (w.week === week) return w.before + (w.tier > 0 ? 1 : 0); return w.tier > 0 && w.week === weekBefore(week) ? w.before + 1 : 0; };

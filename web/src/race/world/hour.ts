@@ -15,9 +15,10 @@ const HOURS = {
   // High from the water, a little ahead on the grid: shade crosses half the street
   day: { sun: true, dir: unit(-0.56, 0.72, -0.26), col: [3.5, 2.7, 1.75] as V, sky: [0.36, 0.47, 0.76] as V, ground: [0.40, 0.34, 0.27] as V, lamp: 0, wet: 0.2, hz: 0.0015, land: 0x6a665c, exposure: 0.95, bloom: 0.06, fog: 0x93acc8 },
 };
-export type Hour = (typeof HOURS)[Time] & { time: Time; rain: boolean };
-export let hr: Hour = { ...HOURS.night, time: 'night', rain: false };
-export const hourOf = (time: Time, rain = false): Hour => (hr = { ...HOURS[time], time, rain });
+export type Hour = (typeof HOURS)[Time] & { time: Time; rain: boolean; snow: boolean };
+export let hr: Hour = { ...HOURS.night, time: 'night', rain: false, snow: false };
+/** Snow falls only at night here: a colder, paler haze, slush that shines a little less than rain, and the lamps all lit. */
+export const hourOf = (time: Time, rain = false, snow = false): Hour => (hr = snow ? { ...HOURS.night, wet: 0.6, hz: 0.0026, fog: 0x171a22, time: 'night', rain: false, snow: true } : { ...HOURS[time], time, rain, snow: false });
 export const vec = (v: V): string => `vec3(${v.map(n => n.toFixed(4)).join()})`;
 
 /**

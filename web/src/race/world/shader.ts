@@ -44,7 +44,9 @@ const sunHaze = (): string => {
 };
 /** Rain thickens the air and greys the glow of the town in it. */
 const rainHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0031').replace('dusk(v/d)*.8+vec3(.015,.018,.032)', 'dusk(v/d)*.9+vec3(.018,.028,.054)');
-export const setHour = (t: Time, rain = false): void => { hourOf(t, rain); HAZE = hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
+/** Snow: thick pale air, the town's glow scattered white. */
+const snowHaze = (): string => NIGHT_HAZE.replace('d*.00175', 'd*.0026').replace('dusk(v/d)*.8+vec3(.015,.018,.032)', 'dusk(v/d)*.95+vec3(.05,.056,.072)');
+export const setHour = (t: Time, rain = false, snow = false): void => { hourOf(t, rain, snow); HAZE = hr.snow ? snowHaze() : hr.sun ? sunHaze() : rain ? rainHaze() : NIGHT_HAZE; };
 /** Sunlight for the shaders that can carry the shadow map (uniforms shMap, shBox): needs HAZE before it. Empty at night. */
 export const sunGLSL = (): string => !hr.sun ? '' : `
   uniform sampler2D shMap; uniform vec4 shBox;
@@ -59,6 +61,8 @@ export const lampGLSL = (l: Layout): string => `
   float lampWall(float s,float o,float y,float w){ float a=lampRow(s,o),h=y-${f(LAMP_Y)},e=w*w+a*a+h*h; return w*${f(LAMP_I)}/(e*sqrt(e)); }`;
 
 /** Detail drawn onto the dressing itself, no triangle or texel added: relief, courses, wear and wet on plain walls, a room behind shop glass, blinds in dark panes. */
+/** Snow lying on whatever faces up (sills, kerbs, roofs, awnings, the tops of things), thinner in patches; glass and gloss stay clear. */
+const SNOW_DUST = `{ float up=smoothstep(.55,.88,Nf.y)*(1.-step(.02,vG))*(1.-room), patch=smoothstep(.32,.62,texture2D(nz,wP.xz*.19).g*.7+texture2D(nz,wP.xz*.031).r*.5); c=mix(c,vec3(.80,.84,.93)*max(vC,vec3(.05,.055,.07)),up*patch*.92); }`;
 const box = (c: Cell): string => `vec4(${c.map(x => x.toFixed(5)).join()})`;
 const surfaceGLSL = (): string => `
   float inCell(vec4 c){ vec2 s=step(c.xy-.0002,vU)*step(vU,c.zw+.0002); return s.x*s.y; }
@@ -109,7 +113,7 @@ export const dressMaterial = (map: THREE.Texture, air = 1): THREE.ShaderMaterial
   vertexShader: hr.sun ? sunVertex : `attribute vec4 color; attribute vec4 gloss; ${LEVEL} uniform float uT; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vO;
     void main(){ hlLev=levelOf(gloss.w); vU=uv; vC=color.rgb*(color.a*color.a*16.); vN=normal; vG=gloss.x; vO=gloss.z; vec4 w=modelMatrix*vec4(position,1.); if(gloss.y>0.){ float f=w.x*.7+w.z*.9; w.xyz+=gloss.y*.5*vec3(sin(uT*1.9+f)+.5*sin(uT*4.3+f*2.7),.35*sin(uT*2.7+f*1.6),cos(uT*1.6+f)+.5*sin(uT*5.1+f*2.1)); } wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: hr.sun ? sunFragment() : `uniform sampler2D map,shMap; uniform vec4 shBox; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vO; ${HAZE} ${surfaceGLSL()}
-    void main(){ if(vO>0.){ gl_FragColor=vec4(haze(vec3(.004,.004,.007),wP),vO*.8); return; } vec3 Nf=normalize(vN+1e-3); float room,edge; vec4 t=behind(Nf,room,edge); t.rgb*=1.-.6*edge; float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC*wall(Nf,0.); c=mix(c,vec3(.075,.062,.045)*(.5+dot(vC,vec3(1.))),blind(Nf)); float pool=texture2D(shMap,(wP.xz-shBox.xy)*shBox.zw).r, hy=(wP.y-4.6)*(wP.y>4.6?.34:.2); c+=t.rgb*min(vC,vec3(.5))*pool*exp(-hy*hy)*${f((hr.rain ? 2.4 : 2.0))}*vec3(1.,.72,.45)*(1.-step(1.,max(vC.r,vC.g))); c+=t.rgb*vec3(.11,.058,.022)*pool*exp(-hy*hy)*(1.-step(1.,max(vC.r,vC.g))); /* the pool each street lamp throws up the wall beside it */ vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
+    void main(){ if(vO>0.){ gl_FragColor=vec4(haze(vec3(.004,.004,.007),wP),vO*.8); return; } vec3 Nf=normalize(vN+1e-3); float room,edge; vec4 t=behind(Nf,room,edge); t.rgb*=1.-.6*edge; float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 c=t.rgb*vC*wall(Nf,0.); ${hr.snow ? SNOW_DUST : ''} c=mix(c,vec3(.075,.062,.045)*(.5+dot(vC,vec3(1.))),blind(Nf)); float pool=texture2D(shMap,(wP.xz-shBox.xy)*shBox.zw).r, hy=(wP.y-4.6)*(wP.y>4.6?.34:.2); c+=t.rgb*min(vC,vec3(.5))*pool*exp(-hy*hy)*${f((hr.rain ? 2.4 : 2.0))}*vec3(1.,.72,.45)*(1.-step(1.,max(vC.r,vC.g))); c+=t.rgb*vec3(.11,.058,.022)*pool*exp(-hy*hy)*(1.-step(1.,max(vC.r,vC.g))); /* the pool each street lamp throws up the wall beside it */ vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); c*=mix(.62+.42*gr.g+.36*gr.r,1.,smoothstep(120.,300.,distance(cameraPosition,wP))); // stain and age on every plain surface; far off it only streaks the steel
       float g=max(${hr.rain ? 'max(vG,.16*step(.012,dot(c,vec3(.33))))' : 'vG'},room*.55); if(g>.01){ vec3 V=normalize(cameraPosition-wP),N=normalize(vN+1e-3); N*=sign(dot(N,V)); vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.);
         float st=texture2D(nz,vec2(atan(R.z,R.x)*.9,.3+wP.x*.004)).g; vec3 e=skyBase(R)*1.4+vec3(1.,.56,.24)*1.5*smoothstep(-.02,.1,R.y)*smoothstep(.62,.18,R.y)*smoothstep(.42,.78,st); c+=e*fr*g; }
       c=min(c,vec3(mix(1.1,16.,smoothstep(8.,30.,distance(cameraPosition,wP))))); /* a lamp head passing the lens at full strength veiled half the picture through the bloom */

@@ -16,7 +16,7 @@ import { T, clock, lira } from './screens/text';
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
 const MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase', 'free'];
 /** How an event's weather reads. */
-export const weather = (e: RaceEvent): string => (e.rain ? T.rain : T[e.time]);
+export const weather = (e: RaceEvent): string => (e.snow ? T.snow : e.rain ? T.rain : T[e.time]);
 /** One labelled row of choices. Built once: a new choice only moves the pressed mark, so focus stays where it was. */
 const row = <V>(label: string, values: readonly V[], name: (v: V) => string, pick: (v: V) => void) => {
   const el = document.createElement('div'), l = document.createElement('span'), seg = document.createElement('div'); el.className = 'qr'; l.textContent = label; seg.className = 'seg'; seg.role = 'group'; seg.ariaLabel = label; el.append(l, seg);

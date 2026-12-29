@@ -73,9 +73,9 @@ export class RaceView {
   private readonly tap = (): void => { if (this.introFor) this.skip ||= 1e-3; }; private orbit = 0; private shade = 1;
   /** Triangles of the last frames besides the rivals' race models, the most of the last four as the mirror is drawn only every two or three; what those race models added; frames to wait after a jump before counting. */
   private rest = NaN; private readonly seen: number[] = []; private spent = 0; private blind = 2; private readonly was = new THREE.Vector3(0, -1e6, 0); private readonly frustum = new THREE.Frustum(); private readonly pv = new THREE.Matrix4(); private readonly ball = new THREE.Sphere(); private readonly order: View[] = [];
-  constructor(race: Race, readonly time: Time, readonly rain = false) {
+  constructor(race: Race, readonly time: Time, readonly rain = false, readonly snow = false) {
     addEventListener('pointerdown', this.tap); addEventListener('keydown', this.tap);
-    this.world = new World(race.track, time, rain); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
+    this.world = new World(race.track, time, rain, snow); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
     if (!hr.sun) return;
     // By day the moon is the sun and the lamps are out or only just lit. Intensities are pi times the street shaders' own light
     const top = Math.max(...hr.col); this.moon.position.set(...hr.dir).multiplyScalar(10); this.moon.color.setRGB(...(hr.col.map(v => v / top) as [number, number, number])); this.moon.intensity = top * Math.PI;
@@ -94,7 +94,7 @@ export class RaceView {
     await this.world.ready; // the city is whole before the first picture, not a hitch three frames in
     this.ids = who.map(e => e.id); const models = await Promise.all(who.map(async e => [await loadCar(e.id, 'race'), await loadCar(e.id, 'far')] as const));
     for (const [near, far] of models) { const p = near.body.get('plate'); if (p) far.body.set('plate', p); } // the far bodies are baked without a plate: a rival a few lengths ahead showed an empty black recess
-    streetRain.value = this.rain ? 1 : 0; scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
+    streetRain.value = this.rain ? 1 : this.snow ? 0.4 : 0; scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
     this.leave();
     if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene, PLACES[race.track.place].country)); if (race.police) this.extras.push(new PoliceView(scene)); if (race.track.ramps.length) this.extras.push(new RampView(scene, race.track, () => this.calm)); if (race.smash) this.extras.push(new SmashView(scene, race.smash));
