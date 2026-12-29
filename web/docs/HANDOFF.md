@@ -20,6 +20,8 @@ Checked for 4 and 5 together: tsc, 196 tests, build, first60 TR/EN, qa_results, 
 Checked for 7 and 8 together: tsc, 197 tests, build, first60 TR/EN, qa_results, qa_flow pay (passed on the retry), budget Coast night.
 9. **Steering help, text size, colours** (`58ba9d32`): Settings rows Steering help (Strong: the car follows 72% of the bend, normal 50%, and eases back from the edge of the road with the thumbs off; player only, never online), Text size (Large), Colours (Colour-blind friendly: blue and orange for green and red). Targets unchanged: every other car and every target run keeps the plain help (tests/help.test.ts), so tools/targets.ts needed no new run. Pictures: `shots/m23-access/`. Checked: tsc, 199 tests, build, first60 TR/EN, qa_results, qa_flow pay (the first run failed one line, the retry and a third run passed: the known flaky lines), budget Tokyo night.
 10. **Snow and the Winter Trial** (`960e87ea`): snowy nights (`RaceEvent.snow`, `?snow`): falling flakes (two draws), a pale cold haze, snow on everything facing up and on the pavements, banks along the kerbs and slush on the road; driven and timed as wet. From week 2027-W02, a night trial in a December to February week is snowy two times in three ("Winter Trial"); earlier weeks unchanged. `tools/budget.mjs` takes `SNOW=1`. Pictures: `shots/m24-snow/`. Check on the phone: heat in snow, and whether the flakes read well.
+11. **Manual gears** (`c3b260f6`, from the gap list's open part): Settings > Gears Automatic/Manual; manual shows + and − over the nitro (E/Q, PageUp/PageDown, gamepad Y); no pull past the top of a gear, weak pull below its range; player only, never online or in target runs. Picture: `shots/m23-access/hud_manual_852x393_tr.png`. Check on the phone whether the buttons sit well under the thumb.
+12. **Online drift** is on branch **se/online-drift**, not in main: it changes the online messages (TALK 4 to 5) and the Game Center player group (152 to 153) together, so only a test on two phones can show it works.
 
 # Merge state and TestFlight from main (2026-12-29, cloud session)
 
@@ -38,7 +40,7 @@ Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndi
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
-- **Last checked on main:** `960e87ea` (code: gap-list items 1 to 10; checked at `ef61a4cd`, the same code before a docs-only rebase; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 200/200 tests, build OK, first60 PASS at 852x393 in TR and EN (the game is landscape only), qa_results all ok, qa_flow pay PASS, budget PASS Izmir night, and Beyoglu night in snow (356k triangles, 139 draws). Each earlier item was checked the same way when it went in (list above).
+- **Last checked on main:** `c3b260f6` (code: gap-list items 1 to 10 and manual gears; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 201/201 tests, build OK, first60 PASS at 852x393 in TR and EN (the game is landscape only), qa_results all ok, qa_flow pay PASS, budget PASS Ankara night (and Beyoglu night in snow at `ef61a4cd`: 356k triangles, 139 draws). Each earlier item was checked the same way when it went in (list above).
 
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
