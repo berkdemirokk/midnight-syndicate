@@ -138,6 +138,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         guard message.name == "se", let body = message.body as? [String: Any], let name = body["n"] as? String else { return }
         if name == "ready" { return sendHeat() }
         if name == "review" { return askReview() }
+        if name == "share", let d = body["d"] as? String { return share(d) }
         haptics.play(name, strength: CGFloat((body["k"] as? NSNumber)?.doubleValue ?? 1))
     }
 
@@ -148,6 +149,15 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
               let scene = view.window?.windowScene else { return }
         UserDefaults.standard.set(version, forKey: "seReviewVersion")
         SKStoreReviewController.requestReview(in: scene)
+    }
+
+    /// A photo from the game (src/photo.ts, a JPEG as base64) in the share sheet: save to Photos, Messages, social apps.
+    private func share(_ base64: String) {
+        guard presentedViewController == nil, let data = Data(base64Encoded: base64), let image = UIImage(data: data) else { return }
+        let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        present(sheet, animated: true)
     }
 
     /// iOS can end the web process under memory pressure and leave a blank view: start the game again.

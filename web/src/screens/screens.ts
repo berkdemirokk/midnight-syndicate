@@ -1,6 +1,7 @@
 /** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
 import './screens.css';
 import { TASKS, countTasks, tasksFor, today as todayTasks, type TaskId } from '../tasks';
+import { sharePhoto } from '../photo';
 import { sendSave } from '../cloud';
 import { maybeAsk } from '../review';
 import { distance, kmh, speedUnit } from '../units';
@@ -59,7 +60,9 @@ export class Screens {
     edge($('#f-news')); edge($('#r-list')); edge($('#h-list'), 'x'); edge($('#set-scroll'));
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#lh-text h2': T.howTitle, '#lh-drive': touch ? T.howTouch : T.howKeys, '#lh-drift': T.howDrift, '#lh-steer b': T.howSteer, '#lh-pedal b': T.howPedal, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
-    $('#g-gear').ariaLabel = T.settings; $('#pause').ariaLabel = T.pause; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
+    $('#g-gear').ariaLabel = T.settings; $('#g-photo').ariaLabel = T.photo; $('#f-photo').ariaLabel = T.photo;
+    // A photo of the car as it stands (the buttons are not in it), and of the race behind the result
+    $('#g-photo').onclick = () => void this.photo($('#g-photo'), FLEET[this.save.car].name); $('#f-photo').onclick = () => void this.photo($('#f-photo'), this.raced ? `${say(this.raced.name)} · ${say(PLACES[this.raced.place].name)}` : ''); $('#pause').ariaLabel = T.pause; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs(); addEventListener('se:result', () => this.reveal());
     $('#start').onclick = () => this.open('races'); $('#g-menu').onclick = () => this.open('menu'); $('#g-tune').onclick = () => this.open('tune'); $('#g-back').onclick = () => this.open('home'); put('#g-undo', T.undo); $('#g-undo').onclick = () => this.undo(); $('#r-back').onclick = () => this.open(this.racesFrom); $('#g-buy').onclick = () => void (this.screen === 'tune' ? this.upgrade() : this.screen === 'style' ? this.keepLook() : this.buy());
     $('#f-back').onclick = () => toMenu(); $('#f-retry').onclick = () => (this.raced!.id === 'online' ? this.menu.lobby.rematch() : void this.begin(isWeekly(this.raced!) ? weekly(weekKey()) : this.raced!.car ? daily(dayKey()) : EVENTS.find(x => x.id === this.raced!.id) ?? this.raced!)); $('#f-next').onclick = () => (this.short ? toMenu('tune') : void this.begin(EVENTS[EVENTS.findIndex(x => x.id === this.raced!.id) + 1]));
@@ -274,6 +277,9 @@ export class Screens {
   private goals(e: RaceEvent): string {
     const show = e.mode === 'drift' ? num : clock;
     return targetsOf(e, this.save.miss[e.id]).map((v, i) => `${'★'.repeat(3 - i)} ${show(v)}`).reverse().join(' · ');
+  }
+  private async photo(b: HTMLElement, line: string): Promise<void> {
+    if (b.ariaBusy === 'true') return; b.ariaBusy = 'true'; this.sound.ui('tap'); try { await sharePhoto(line); } finally { b.ariaBusy = 'false'; }
   }
   /** A finished task on the result screen. */
   private jobDone(j: { id: TaskId; pay: number }): string { return `${T.taskDone(T.task[j.id](TASKS[j.id].need))} · +${lira(j.pay)}`; }

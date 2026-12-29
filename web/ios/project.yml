@@ -29,6 +29,7 @@ targets:
         UIRequiresFullScreen: true
         UIStatusBarHidden: true
         NSGKFriendListUsageDescription: Shows how your best times compare with your Game Center friends.
+        NSPhotoLibraryAddUsageDescription: Saves the photos you take of your cars to your library.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationLandscapeLeft

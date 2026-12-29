@@ -30,7 +30,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #ffffffb3;outline-o
 #g-wallet{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 #g-wallet p{padding:2px 12px;border-right:1px solid var(--line);white-space:nowrap}
 #g-wallet p:last-of-type{border-right:0}#w-stars::before{content:"★ ";color:var(--gold)}
-#g-gear{flex:none;width:44px;height:44px;display:grid;place-items:center}#g-gear svg{width:23px;fill:none;stroke:var(--ivory);stroke-width:1.6;stroke-linejoin:round}
+#g-photo{flex:none;width:44px;height:44px;display:grid;place-items:center}#garage:not([data-screen=home],[data-screen=style],[data-screen=menu]) #g-photo{display:none}#f-actions>#f-photo{flex:0 0 52px;width:52px;min-width:52px;padding:0;display:grid;place-items:center;grid-column:auto}
+#g-gear{flex:none;width:44px;height:44px;display:grid;place-items:center}#f-photo svg,#g-photo svg,#g-gear svg{width:23px;fill:none;stroke:var(--ivory);stroke-width:1.6;stroke-linejoin:round}
 #g-car{position:absolute;right:max(24px,var(--sr));top:clamp(80px,12%,150px);width:clamp(290px,25vw,390px);padding:16px 18px;border-radius:var(--r-l);background:var(--glass);box-shadow:var(--edge)}
 #g-maker{font-size:16px;line-height:1;color:var(--mute)}
 #garage h1{font-size:clamp(34px,3.4vw,56px);font-weight:800;line-height:1;text-transform:uppercase;white-space:nowrap}

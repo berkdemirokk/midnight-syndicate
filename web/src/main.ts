@@ -2,6 +2,7 @@
 import { settings, store } from './screens/settings';
 import { alive, mark, progressFrom, startMeasure } from './measure';
 import { startCloud } from './cloud';
+import { afterDraw } from './photo';
 startMeasure(); // as soon as main.ts runs, so a later error is kept
 let cloudNewer = false; // a save in iCloud further on than the phone's: start again on it, but never in the middle of a race
 startCloud(() => { if (document.body.dataset.mode === 'race') cloudNewer = true; else location.reload(); });
@@ -111,7 +112,7 @@ const frame = (now: number): void => {
   const dt = Math.min(0.1, (now - last) / 1000); last = now; quality(dt);
   if (menu.open && !net) return; // an online race does not wait for a menu
   if (mode === 'race') raceFrame(test && !net ? 1 / 30 : dt, dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
-  r.info.reset(); if (mode === 'race' && frames % every === 0) view!.drawMirror(); fx.render(dt);
+  r.info.reset(); if (mode === 'race' && frames % every === 0) view!.drawMirror(); fx.render(dt); afterDraw(r.domElement);
   Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
   if (!test && mode === 'race' && settings.picture === 'auto' && !settings.battery) share = govern(dt, fps);
 };
