@@ -440,6 +440,9 @@ export class Screens {
       pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
       pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]),
       pick(T.units, 'units', [['km/h', 'km'], ['mph', 'mi']]),
+      pick(T.help, 'help', [[T.normal, 'normal'], [T.strong, 'strong']]),
+      pick(T.textSize, 'text', [[T.normal, 'normal'], [T.large, 'large']]),
+      pick(T.colorMode, 'colors', [[T.normal, 'normal'], [T.clearColors, 'clear']]),
       // the anonymous data switch shows only once there is somewhere to send to; until then nothing leaves the phone
       ...(canSend() ? [flip(T.share, sharing(), () => { share(!sharing()); this.options(); })] : []),
       ...links());

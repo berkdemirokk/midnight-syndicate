@@ -86,6 +86,8 @@ export class CarSim {
   x = 0; z = 0; h = 0; vx = 0; vz = 0; yaw = 0; steer = 0; roll = 0; drift = 0; nitro = 0.5; boosting = false; gear = 1; rev = 0; throttle = 0; hit = 0; braking = false;
   /** For camera, sound and effects: rear tyre slip 0-1, accelerations in g (latG + = turning right), seconds since a gear change, slipstream 0-1, wall rubbing 0-1, side last touched (-1 left, 1 right). */
   slip = 0; latG = 0; longG = 0; shift = 9; draft = 0; scrape = 0; hitSide = 1;
+  /** Steering help: the share of the bend the car follows by itself, and how hard it keeps off the walls when the thumbs leave it alone (strong help, the player's choice; 0 for every other car and every target run). */
+  assist = ASSIST; guard = 0;
   idx = -1; s = 0; d = 0; lap = 0; done = 0; private last = -1;
   /** seconds of extra pull earned by a skill; knockout: which car out this was (0 still in); gone: cleared off the road */
   sling = 0; out = 0; gone = false;
@@ -197,8 +199,10 @@ export class CarSim {
         const load = clamp(-this.longG, 0, 1.2);
         const top = Math.min(limit * (1 + 0.14 * load), Math.abs(v) * 0.11);
         // Two buttons are all or nothing, so the car takes a share of the bend itself; the thumbs choose the line.
-        const n = t.k.length, bend = t.k[(this.idx + Math.round(v * 0.1)) % n] * v * ASSIST;
-        let cmd = clamp(this.steer * top + bend * (1 - 0.5 * Math.abs(this.steer)), -top, top);
+        const n = t.k.length, bend = t.k[(this.idx + Math.round(v * 0.1)) % n] * v * this.assist;
+        // Strong help eases the car back from the edge of the road while the thumbs are off (never in a side lane, where the edge is not a wall)
+        const edge = this.guard && Math.abs(this.steer) < 0.3 && !t.way(this.s) ? clamp((Math.abs(this.d) - (ROAD / 2 - 3.4)) / 2.4, 0, 1) * -Math.sign(this.d) * this.guard * 0.45 * top : 0;
+        let cmd = clamp(this.steer * top + bend * (1 - 0.5 * Math.abs(this.steer)) + edge, -top, top);
         if (cmd * beta < 0) cmd = Math.sign(cmd) * Math.max(0, Math.abs(cmd) - Math.abs(this.self)); // the straightening nose counts towards what the wheel asks: no whip, and no dead wheel
         const tau = (0.07 + 0.07 * Math.min(1, v / sp.top)) * (1 - 0.25 * load);
         this.turn += (cmd - this.turn) * Math.min(1, dt / tau);

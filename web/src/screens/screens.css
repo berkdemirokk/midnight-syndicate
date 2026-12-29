@@ -295,3 +295,14 @@ body:has(#d-pause[open]) :is(#hint,.pad,#bar,#barname,#draft,#say,#tags,#call,#d
 /* Six languages: a row of their own across both columns */
 #set-rows>div.langs{grid-column:1/-1}#set-rows>div.langs>.seg{display:grid;grid-template-columns:repeat(6,auto);flex:1 1 auto;justify-content:stretch}#set-rows .langs>.seg>button{min-width:0;min-height:44px;padding:4px 6px}
 
+
+/* ---------- Settings > Text size: larger in the lists, results, stats and settings (after the phone sizes above, so it wins) */
+body.big .ev span,body.big .tasks span{font-size:16px}body.big .ev b,body.big .tasks b{font-size:20px}body.big .ev q{font-size:16px}
+body.big #f-news{font-size:17px}body.big #f-table{font-size:16px}body.big #f-stars span{font-size:16px}
+body.big #g-stats div{font-size:16px}body.big #g-kind,body.big #g-note{font-size:16px}body.big .opt{font-size:16px}
+body.big #set-rows>div{font-size:19px}body.big #hint{font-size:20px}body.big #l-tip{font-size:19px}
+/* ---------- Settings > Colours: blue and orange in place of green and red, which many people cannot tell apart */
+body.cb #g-stats dd b{color:#7cc3ff}body.cb #g-stats dd b.down{color:#ffb347}
+body.cb #g-stats i{background:linear-gradient(90deg,var(--ivory),var(--ivory)) 0/calc(var(--k)*100%) 100% no-repeat,linear-gradient(90deg,#7cc3ff,#7cc3ff) 0/calc(var(--n,0)*100%) 100% no-repeat,#ffffff26}
+body.cb #o-seats li.ready::after{background:#7cc3ff;color:#06182a}body.cb #o-seats small.on::before{color:#7cc3ff}body.cb #o-seats li.ready small:last-child{color:#7cc3ff}body.cb #o-seats li.ready{background:#101a26}
+body.cb #set-reset{color:#ffb347}body.cb .main.erase{background:#c4661a}

@@ -11,7 +11,7 @@ addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'Ar
 export const release = (): void => { for (const k of Object.keys(pad) as (keyof typeof pad)[]) pad[k] = false; };
 for (const k of Object.keys(pad) as (keyof typeof pad)[]) { const b = $(`#${k}`), set = (v: boolean) => (e: Event): void => { e.preventDefault(); pad[k] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { b.releasePointerCapture(e.pointerId); set(true)(e); }); b.addEventListener('pointerenter', e => { if (e.buttons) set(true)(e); }); /* a finger may slide from one button to the next */ for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, set(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
 /** Button size and which thumb steers, as chosen in the settings. */
-export const layout = (): void => { document.body.dataset.pads = settings.size; document.body.classList.toggle('swap', settings.swap); };
+export const layout = (): void => { document.body.dataset.pads = settings.size; document.body.classList.toggle('swap', settings.swap); document.body.classList.toggle('big', settings.text === 'large'); document.body.classList.toggle('cb', settings.colors === 'clear'); };
 layout();
 
 // ---------- tilt: the arrows stay until motion data really arrives, so a web view that gives none loses nothing
