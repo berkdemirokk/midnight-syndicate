@@ -104,7 +104,9 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         config.userContentController.add(self, name: "se")
         config.userContentController.add(GameCenter.shared, name: "gc")
         config.userContentController.add(Store.shared, name: "iap")
+        config.userContentController.add(CloudSave.shared, name: "cloud")
         web = WKWebView(frame: .zero, configuration: config)
+        CloudSave.shared.start(web)
         GameCenter.shared.web = web
         Store.shared.web = web
         Store.shared.start()
