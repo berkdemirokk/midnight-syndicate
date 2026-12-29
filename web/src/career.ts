@@ -400,7 +400,7 @@ export type LookKey = Exclude<keyof Look, 'had'>;
 export const RIM_COLORS = ['#c9ccd1', '#55595f', '#0c0d0f', '#8c6a3f', '#c49a45', '#e8e8e4'];
 export const STRIPE_COLORS = ['#e9e9e4', '#0b0c0e', '#c41420', '#e2b62c', '#1d4fc4', '#17a06a', '#e8660f', '#8f949a'];
 /** How many choices besides the factory one (0). */
-export const LOOK_MAX = { finish: 2, rim: 4, wing: 3, stripe: 7, tint: 3, neon: 5 } as const;
+export const LOOK_MAX = { finish: 3, rim: 4, wing: 3, stripe: 7, tint: 3, neon: 5 } as const;
 /** The light under the car (neon 1 to 5). */
 export const NEON_COLORS = ['#2f7bff', '#e0249a', '#18d17a', '#ff8a1a', '#e9e9e4'] as const;
 export const LOOK_PRICE: Record<LookKey, number> = { finish: 3_000, rim: 6_000, rimColor: 2_000, wing: 5_000, stripe: 3_500, stripeColor: 0, tint: 1_500, plate: 1_500, neon: 4_000 };

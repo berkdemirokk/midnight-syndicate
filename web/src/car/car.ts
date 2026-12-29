@@ -56,7 +56,8 @@ const tint = (tinted: Map<string, THREE.Material>, own: THREE.Material[], of: TH
   return m;
 };
 /** Metallic (factory), solid gloss, matte. */
-const FINISH: [metalness: number, roughness: number, clearcoat: number][] = [[0.45, 0.34, 1], [0.05, 0.2, 1], [0.35, 0.6, 0]];
+/** Metallic, gloss, matte, pearl. Pearl: a thin film over the paint that shifts its colour with the angle you see it from (three's iridescence, on the one car that wears it). */
+const FINISH: [metalness: number, roughness: number, clearcoat: number][] = [[0.45, 0.34, 1], [0.05, 0.2, 1], [0.35, 0.6, 0], [0.55, 0.28, 1]];
 /** Every shape a car wears is shared (the model's own, or made once per model and design and kept), so changing one disposes nothing: another car of the same kind may be drawing it. */
 const swap = (m: THREE.Mesh, g: THREE.BufferGeometry): void => { m.geometry = g; };
 
@@ -324,6 +325,7 @@ export class Car extends THREE.Group {
   /** Puts a look on, or with none takes the car back to how it left the factory. Paint colour is set on `paint` by the caller. */
   dress(look: Look = {}): void {
     const [metalness, roughness, clearcoat] = FINISH[look.finish ?? 0] ?? FINISH[0]; Object.assign(this.paint, { metalness, roughness, clearcoat }); this.paint.userData.matte = !clearcoat;
+    const pearl = look.finish === 3; if (pearl !== this.paint.iridescence > 0) { this.paint.iridescence = pearl ? 1 : 0; this.paint.iridescenceIOR = 1.6; this.paint.iridescenceThicknessRange = [260, 520]; this.paint.needsUpdate = true; }
     this.stripe.uStripe.value = look.stripe ?? 0; this.stripe.uStripeC.value.set(look.stripeColor ?? STRIPE_COLORS[0]);
     this.setNeon(look.neon ?? 0);
     this.rimMat.color.set(look.rimColor && RIM_COLORS.includes(look.rimColor) ? look.rimColor : this.rimWas);
