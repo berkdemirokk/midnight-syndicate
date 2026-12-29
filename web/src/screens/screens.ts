@@ -1,5 +1,6 @@
 /** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
 import './screens.css';
+import { sendSave } from '../cloud';
 import { maybeAsk } from '../review';
 import { distance, kmh, speedUnit } from '../units';
 import { canSend, mark, share, sharing } from '../measure';
@@ -75,7 +76,7 @@ export class Screens {
   }
 
   settingsDialog(): void { this.options(); show($<HTMLDialogElement>('#d-settings')); }
-  private commit(): void { store.setItem(SAVE_KEY, JSON.stringify(this.save)); }
+  private commit(): void { const t = JSON.stringify(this.save); store.setItem(SAVE_KEY, t); sendSave(t); }
   private owned(): boolean { return !!this.save.cars[this.garage.car]; }
 
   /** Back to the home screen (or another one). The car on show goes back to the one you drive when you tune or leave. */

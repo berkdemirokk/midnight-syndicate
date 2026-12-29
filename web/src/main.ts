@@ -1,7 +1,10 @@
 /** Mode switch and frame loop. Lead-owned glue; the work is in garage.ts, race/view.ts, race/hud.ts, audio.ts and race/sim.ts. */
 import { settings, store } from './screens/settings';
 import { alive, mark, progressFrom, startMeasure } from './measure';
+import { startCloud } from './cloud';
 startMeasure(); // as soon as main.ts runs, so a later error is kept
+let cloudNewer = false; // a save in iCloud further on than the phone's: start again on it, but never in the middle of a race
+startCloud(() => { if (document.body.dataset.mode === 'race') cloudNewer = true; else location.reload(); });
 import '@fontsource/saira-condensed/500.css';
 import '@fontsource/saira-condensed/700.css';
 import '@fontsource/saira-condensed/800.css';
@@ -39,7 +42,7 @@ const card = (e?: RaceEvent): void => {
   $('#loading').classList.toggle('going', !!e); if (!e) return;
   $('#l-art').style.setProperty('--art', `url("${new URL(`places/${e.place}.webp`, document.baseURI)}")`); $('#l-title').textContent = say(e.name); $('#l-sub').textContent = `${say(PLACES[e.place].name)} · ${T.mode[e.mode]}`; $('#l-tip').textContent = T.tips[tip++ % T.tips.length];
 };
-const showGarage = async (to?: 'tune'): Promise<void> => { if (mode === 'load') return; alive('garage'); offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = look.uLens.value = look.uGrain.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(to); };
+const showGarage = async (to?: 'tune'): Promise<void> => { if (cloudNewer) return location.reload(); if (mode === 'load') return; alive('garage'); offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = look.uLens.value = look.uGrain.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(to); };
 const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
 const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; card(e); void sound.start(); event = e; paid = false; walls = wallCounter(); mark('start', { e: e?.id ?? (online ? 'online' : 'quick') }); alive('race'); garage.shift(0); document.body.classList.toggle('career', !!e);
