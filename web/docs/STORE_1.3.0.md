@@ -1,4 +1,126 @@
-# Version 1.3.0: what is new, and how it earns
+# App Store listing, version 1.3.0 (draft, 2026-12-29, checked against main 99318bf5)
+
+What this build has, read from the code: 15 roads (seven in Istanbul, Izmir, Ankara, Tokyo, Osaka, Kyoto, Naples, Rome and Como), 14 cars, 115 career races over six seasons, 20 achievements, daily race, Weekly Trial, quick race, free drive, online through Game Center, six languages (Turkish, English, Italian, German, French, Spanish), optional one-time purchases. A measurement log exists but sends nothing (`COLLECT` is empty in `src/measure.ts`). Replace the whole 1.2.0 text: its "no purchases" lines are wrong now. Check the character counts in App Store Connect. Only Turkish and English are drafted here.
+
+## Turkish (tr)
+
+### Promotional text (under 170)
+```text
+İstanbul'dan Tokyo'ya 15 yol, 14 araba ve 115 yarışlık kariyer. Gece, yağmur, polis kovalamacası, haftanın turu ve online yarış.
+```
+
+### Description
+```text
+Street Empire, gerçek şehirlerden ilham alan yollarda geçen bir arcade sokak yarışı. Çoğunlukla gece, sık sık yağmurda.
+
+YOLLAR
+On beş yol: İstanbul'da yedi semt (Boğaz Sahili, Beyoğlu, Nişantaşı, Galata, Bağdat Caddesi, Yıldırım Mahallesi, Balat), İzmir ve Ankara, sonra Tokyo, Osaka, Kyoto, Napoli, Roma ve Como. Yarışlar gece, gün batımında, gündüz ve yağmurda yapılır.
+
+KARİYER
+Altı sezonda 115 yarış. Tur yarışı, eleme, patronla düello, zamana karşı, drift ve polis kovalamacası.
+
+HER GÜN, HER HAFTA
+Yedi günlük serisi olan günün yarışı ve her pazartesi yenilenen haftanın turu: bronz, gümüş ve altın süreler, haftalık sıralama. Ayrıca hızlı yarış, süresiz serbest sürüş ve 20 başarım.
+
+SÜRÜŞ
+Araç kendi hızlanır. Sen yön verir, fren yapar ve nitroyu ateşlersin. Virajda frene kısa dokunursan drift başlar, drift de nitroyu doldurur.
+
+GARAJ
+Bu oyun için tasarlanmış on dört araç. Motor, lastik, fren ve aerodinamiği yükselt. Rengi, boya tipini, jantı, kanadı, şeridi, cam filmini ve plakayı değiştir.
+
+ONLINE
+Game Center üzerinden 2 ile 4 kişi yarış ya da arkadaşını davet et. Online yarışta herkesin hız değerleri aynıdır. Her yoldaki en iyi süreler dünya ve arkadaş sıralamasına yazılır.
+
+BİLMEN İYİ OLUR
+- Kariyer, günlük ve haftalık yarışlar, hızlı yarış ve serbest sürüş internetsiz çalışır
+- Reklam yok. İsteğe bağlı tek seferlik paketler araba ve boya açar; paketlerdeki her araba yarışarak da kazanılır. Oyun parası ve yükseltmeler satılmaz
+- Telefon ısınırsa Ayarlar'da Pil tasarrufu var
+- Hesap açman gerekmez. Game Center yalnızca online yarış ve sıralama için kullanılır
+- Türkçe, İngilizce, İtalyanca, Almanca, Fransızca ve İspanyolca
+```
+
+### What's new
+```text
+- On iki yeni yol: Galata, Bağdat Caddesi, Yıldırım, Balat, İzmir, Ankara, Tokyo, Osaka, Kyoto, Napoli, Roma ve Como
+- Dört yeni sezon, toplam 115 yarış
+- Yeni arabalar, kaporta hasarı ve garajda daha fazla seçenek
+- Haftanın turu: her pazartesi yeni yol, haftalık sıralama
+- Serbest sürüş
+- Mağaza: isteğe bağlı araba ve boya paketleri, satın alımları geri yükleme
+- Ayarlar'da Pil tasarrufu, gizlilik ve destek bağlantıları
+- Altı dil
+```
+
+## English (en-US)
+
+### Promotional text (under 170)
+```text
+15 roads from Istanbul to Tokyo, 14 cars and a 115 race career. Night, rain, police chases, a weekly trial and online racing.
+```
+
+### Description
+```text
+Street Empire is an arcade street racing game on roads inspired by real cities, mostly at night, often in the rain.
+
+THE ROADS
+Fifteen roads: seven quarters of Istanbul (Bosphorus Shore, Beyoglu, Nisantasi, Galata, Bagdat Avenue, Yildirim Quarter, Balat), Izmir and Ankara, then Tokyo, Osaka, Kyoto, Naples, Rome and Como. Races run at night, at sunset, by day and in the rain.
+
+THE CAREER
+115 races over six seasons. Circuit, knockout, duels with bosses, time trial, drift and police chases.
+
+EVERY DAY, EVERY WEEK
+A daily race with a seven day streak, and a weekly trial that changes every Monday: bronze, silver and gold times and a weekly ranking. Also a quick race, free drive with no clock and 20 achievements.
+
+DRIVING
+The car accelerates by itself. You steer, brake and fire the nitro. Tap the brake into a bend to drift, and drifting fills the nitro.
+
+THE GARAGE
+Fourteen cars designed for this game. Upgrade engine, tyres, brakes and aero. Change paint, finish, rims, wing, stripes, glass tint and number plate.
+
+ONLINE
+Race 2 to 4 players through Game Center, or invite a friend. Everyone drives with the same speed figures online. Best times on each road go to the world and friends ranking.
+
+GOOD TO KNOW
+- Career, daily and weekly races, quick race and free drive work without internet
+- No adverts. Optional one-time packs unlock cars and paints; every car in a pack can also be won by racing. Game money and upgrades are never sold
+- If the phone gets warm, Settings has a Battery saver
+- No account to create. Game Center is used only for online racing and ranking
+- Turkish, English, Italian, German, French and Spanish
+```
+
+### What's new
+```text
+- Twelve new roads: Galata, Bagdat Avenue, Yildirim, Balat, Izmir, Ankara, Tokyo, Osaka, Kyoto, Naples, Rome and Como
+- Four new seasons, 115 races in all
+- New cars, body damage and more choice in the garage
+- Weekly trial: a new road every Monday and a weekly ranking
+- Free drive
+- Shop: optional car and paint packs, and restore purchases
+- Battery saver, privacy and support links in Settings
+- Six languages
+```
+
+## Review notes: change for 1.3.0
+
+Replace the last line of the 1.2.0 notes ("No purchases, no adverts, no tracking.") with:
+```text
+The police chase is arcade style: no people are hurt and there are no weapons. Optional one-time in-app purchases (cars and paint colours) through StoreKit; "Restore purchases" is in the shop. Every car in a pack can also be won by racing. No adverts, no tracking, no data collected.
+```
+Add to "HOW TO REACH EVERY MODE": "Weekly trial: main menu, Weekly Trial" and "Shop: main menu, Garage, then the shop button".
+
+## App privacy answers for 1.3.0
+
+Same as 1.2.0: **Data Not Collected, Tracking: No.** Purchases go through Apple; the game keeps the list of owned packs on the device. The measurement log stays on the device because `COLLECT` is empty; once it is switched on, see `docs/privacy-1.3.0-draft.md`.
+
+## Owner, in App Store Connect, before a submission
+
+- Non-consumables `rainy_night_pack` and `supporter_pack`, and the five older packs checked.
+- Leaderboards `se.best.<road>` for every road in `ios/GameCenter.swift` (15) and the recurring weekly board `se.weekly` (start Monday 00:00 UTC, 7 days).
+- Publish `docs/pages/privacy.html` (now with a 1.3.0 section) to the `pages` branch.
+
+---
+
+# Notes from earlier in 1.3.0: how it earns
 
 ## New for the player (text for "What's New")
 **TR:** İki yeni semt: ışıklı kulesiyle Galata ve uzun, hızlı Bağdat Caddesi. 20 yarışlık İki Yaka Kupası. Serbest sürüş: süre ve rakip yok, kaydıkça kazan. Yeni açılış ekranı. Telefon daha az yorulur.

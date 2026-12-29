@@ -1,3 +1,22 @@
+# Merge state and TestFlight from main (2026-12-29, cloud session)
+
+- **Everything is on main.** No open pull requests. `se/yildirim`, `se/measure`, `se/weekly`, `se/contact-wheelwell` are deleted; their work is in main (Weekly Trial, measurement with nothing sent, privacy and support links). Three old branches stay unmerged on purpose: `chatgpt/premium-production` (1 commit, a WIP backup from 2026-12-08, 1047 behind), `codex/se-recovery-20` and `codex/street-finish-15` (754 and 861 own commits on a line that split from main on 2026-12-10, 439 behind): older, competing versions of the game.
+- **1.3.0 texts:** the App Store listing for what main holds is at the top of `docs/STORE_1.3.0.md` (TR and EN); `docs/pages/privacy.html` has a 1.3.0 section in both languages. Both are drafts: publishing the page (the `pages` branch) and the store text are the owner's.
+- **A push to main** runs only `ci.yml` (install, build, tests). `build-ios.yml` runs only when started by hand, and uploads only with `upload=true`.
+- The old paste message further down (se/yildirim, game=web) is void.
+
+**Message for Claude Code on the owner's computer (TestFlight only):**
+
+```
+Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndicate, dal: main.
+1) `git fetch origin main` ve `git log --oneline origin/main -5` ile main'in son commit'ini gör. web/docs/HANDOFF.md'nin en üstünde "Last checked on main" satırındaki commit'ten sonra gelen commit'ler varsa, önce web klasöründe `npm ci && npx tsc --noEmit && npm test && npm run build` çalıştır; biri başarısızsa dur ve bana sor.
+2) `gh workflow run build-ios.yml --repo berkdemirokk/midnight-syndicate --ref main -f upload=true`
+3) `gh run list --workflow build-ios.yml --repo berkdemirokk/midnight-syndicate -L 1` ile run'ı bul, `gh run watch <id>` ile izle. "Web game, archive and upload" işi yeşil bitmeli; "Verified 1.3.0 (...)" satırını ve sonucu bana söyle.
+Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
+```
+
+- **Last checked on main:** (filled in after the cloud session's next full check)
+
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
 - **Paving by day:** stones stay drawn further out (by their size, `road.ts` setts), soft wear beyond; the side lane is dry when the road is dry.
@@ -130,7 +149,7 @@ To check one send: build and open the game (a TestFlight build, or `npx vite` in
 **Message for Claude Code on the owner's computer (TestFlight only):**
 
 ```
-Street Empire 1.3.0'ı TestFlight'a yükle. Repo: berkdemirokk/midnight-syndicate, dal: se/yildirim.
+[GEÇERSİZ, 2026-12-29: se/yildirim silindi ve build-ios artık game girdisi almıyor; güncel mesaj dosyanın en üstünde.] Street Empire 1.3.0'ı TestFlight'a yükle. Repo: berkdemirokk/midnight-syndicate, dal: se/yildirim.
 1) `git fetch origin se/yildirim` ve `git log --oneline origin/se/yildirim -8` ile kontrol et: derlenecek kod commit'i 661e8548 (veya web/docs/HANDOFF.md'nin en üstünde "Last code commit that passed the full final check" olarak yazan commit). Ondan sonraki commit'ler yalnızca web/docs/ altını değiştirmeli; başka dosya değiştiren bir commit varsa dur ve bana sor.
 2) Workflow'u çalıştır: `gh workflow run build-ios.yml --repo berkdemirokk/midnight-syndicate --ref se/yildirim -f game=web -f upload=true -f perf_card=false -f with_iap=false`
    (game=web şart; varsayılan godot. with_iap ve perf_card yalnızca Godot işini etkiler.)
