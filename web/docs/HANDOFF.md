@@ -4,6 +4,11 @@
 - **Everything merged into main after `99318bf5`** (the gap-list work: speed unit, rating ask, crash note, and what follows) belongs to the version after 1.3.1 and is not in those texts. main's `web/ios/project.yml` still says 1.3.0; the owner picks the next version number.
 - A TestFlight build from main reports main's version in its "Verified" line, today 1.3.0 unless the owner bumps it; App Store Connect refuses a build whose version is lower than one already sent for review.
 
+# Gap-list work on main, after 1.3.1 (2026-12-29, cloud session)
+
+Order and background: the Claude Doc "Street Empire eksik listesi". Each item is merged on its own once the full check passes on top of the latest main.
+1. **Speed unit, rating ask, crash note** (`523bdd8d`): Settings > Speed unit (km/h or mph, first guessed from en-US/en-GB); `src/review.ts` asks the shell for the rating box after an earned win (8 races, 120 days apart), `ios/App.swift` once a version (SKStoreReviewController, proven only by a Mac build); `src/measure.ts` notes a run that ended without going to the background (`crash` line, kept on the phone). Checked: tsc, 189 tests, build, first60 TR/EN 852x393, qa_results, qa_flow pay, budget Yildirim day and Tokyo night. Pictures: `shots/m19-gaps1/`.
+
 # Merge state and TestFlight from main (2026-12-29, cloud session)
 
 - **Everything is on main.** No open pull requests. `se/yildirim`, `se/measure`, `se/weekly`, `se/contact-wheelwell` are deleted; their work is in main (Weekly Trial, measurement with nothing sent, privacy and support links). Three old branches stay unmerged on purpose: `chatgpt/premium-production` (1 commit, a WIP backup from 2026-12-08, 1047 behind), `codex/se-recovery-20` and `codex/street-finish-15` (754 and 861 own commits on a line that split from main on 2026-12-10, 439 behind): older, competing versions of the game.
