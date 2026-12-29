@@ -147,7 +147,7 @@ export const streetPine = (b: Bag, r: Rnd, full: boolean): void => {
   const high = 10.5 + r() * 2.5, R = 3.6 + r() * 1.1, lean = (r() - 0.5) * 1.4, bark: Look = { c: [1.5, 1.05, 0.8], cell: BARK };
   b.tube([[0, KERB, 0], [lean * 0.3, high * 0.42, 0], [lean * 0.8, high * 0.7, 0], [lean, high * 0.86, 0]], [0.3, 0.22, 0.17, 0.1], full ? 7 : 4, bark);
   if (full) for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + r(); b.tube([[lean * 0.8, high * 0.7, 0], [lean + Math.sin(a) * R * 0.65, high * 0.86, Math.cos(a) * R * 0.65]], [0.11, 0.04], 4, bark); }
-  const n = full ? 34 : 11, size = full ? 1.25 : 2.2;
+  const n = full ? 34 : 11, size = full ? 1.6 : 2.7;
   for (let i = 0; i < n; i++) {
     const a = i * 2.4, q = Math.sqrt((i + 0.5) / n) * R * 0.92, x = lean + Math.sin(a) * q, z = Math.cos(a) * q, y = high * 0.9 - (q / R) ** 2 * 0.9 + (r() - 0.5) * 0.5, s = size * (0.8 + r() * 0.45), t = r() * 3.14, c = Math.cos(t) * s, d = Math.sin(t) * s, up = s * 0.34;
     const look: Look = { c: mul([0.7, 0.95, 0.66], 0.75 + r() * 0.6), cell: LEAF[i % 2], leaf: true, sway: full ? 0.04 : 0 }, N: RGB = [(x - lean) / R, 0.8, z / R];

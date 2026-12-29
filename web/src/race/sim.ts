@@ -73,7 +73,7 @@ const GRAVITY = 9.81, TRIM = 0.15, AIR_DRAG = 0.8;
 const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
 const EDGE: [number, number, number] = [0, 0, 0];
 /** Seconds a full bar lasts when let go all at once, and its pull, m/s². */
-const BURST = 2.2, BURST_PULL = 11.5;
+const BURST = 2.2, BURST_PULL = 9.8; // worth what holding the bar down is worth, so times before and after it compare (tests/sim.test.ts)
 /** The full turn on the ground: seconds it takes, the nitro it costs and the wait before another. */
 export const TURN = { time: 0.9, cost: 0.15, wait: 6 };
 const SPINE = [-AXLE, 0, AXLE];
@@ -508,6 +508,9 @@ export class Rival {
 }
 
 /** Pace of the three rivals, quickest first. */
+const NONE: CarSim[] = [];
+/** The rivals' names, winds all of them. */
+export const WINDS = ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat', 'Yıldız', 'Samyeli'];
 export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
 export interface RaceOptions { mode?: Mode; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; /** car names, in car order with the player last, for the result table */ models?: string[]; }
@@ -520,14 +523,14 @@ export class Race {
   phase: Phase = 'grid'; clock = -3.6; order: CarSim[] = []; result = 0;
   /** specs: the rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
-    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat']; this.models = o.models ?? [];
+    this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? WINDS; this.models = o.models ?? [];
     this.track = new Track(place);
     if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
     if (this.mode === 'chase') this.track.bypass.length = 1; // one way out is a trick, four are an escape
-    const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2]], n = specs.length - 1;
+    const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2], [-52, -3.2], [-59, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {
-      const [s, d] = slots[i], c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
-      if (i < n) this.rivals.push(new Rival(c, (skills[i] ?? skills[2] - 0.025 * (i - 2)) /* a fourth and fifth rival follow a little slower than the third */ + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1, o.styles?.[i] ?? STYLES[i % STYLES.length]));
+      const [s, d] = slots[i === n ? Math.min(n, 5) : i < 5 ? i : i + 1] /* the player starts sixth at the furthest: in a full field two line up behind */, c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
+      if (i < n) this.rivals.push(new Rival(c, (skills[i] ?? skills[2] - 0.025 * Math.min(2, i - 2)) /* from the fourth on they follow a little slower than the third */ + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1, o.styles?.[i] ?? STYLES[i % STYLES.length]));
     });
     if (this.mode !== 'time' && this.mode !== 'drift') this.smash = new Smash(this.track);
     if (o.traffic) this.traffic = new Traffic(this.track, seed);
@@ -602,20 +605,30 @@ export class Race {
   private ring(): void {
     for (const c of this.live) {
       const i = this.cars.indexOf(c); if (c.bursts === (this.blown[i] ?? 0)) continue; this.blown[i] = c.bursts;
-      const fx = -Math.sin(c.h), fz = -Math.cos(c.h);
-      for (const o of this.police ? [...this.live, ...this.police.cars] : this.live) {
-        const dx = o.x - c.x, dz = o.z - c.z, along = dx * fx + dz * fz, side = dx * -fz + dz * fx; if (o === c || Math.abs(o.y - c.y) > 0.9 || along > 3 || along < -9 || Math.abs(side) > 5.5) continue;
-        const push = (Math.sign(side) || 1) * 3.5 * (1 - Math.hypot(along, side) / 12); o.vx += -fz * push; o.vz += fx * push;
-      }
+      this.blow(c, this.police ? [...this.live, ...this.police.cars] : this.live);
+    }
+  }
+  /** One car's burst eases these aside. Online the host lets another player's burst push the computer's cars this way. */
+  blow(c: CarSim, onto: CarSim[]): void {
+    const fx = -Math.sin(c.h), fz = -Math.cos(c.h);
+    for (const o of onto) {
+      const dx = o.x - c.x, dz = o.z - c.z, along = dx * fx + dz * fz, side = dx * -fz + dz * fx; if (o === c || Math.abs(o.y - c.y) > 0.9 || along > 3 || along < -9 || Math.abs(side) > 5.5) continue;
+      const push = (Math.sign(side) || 1) * 3.5 * (1 - Math.hypot(along, side) / 12); o.vx += -fz * push; o.vz += fx * push;
     }
   }
   /** A car in a full turn knocks out any rival it touches. */
   private whirled(): void {
-    const me = this.player; if (me.turning <= 0 || this.phase !== 'race' || this.clock < 6) return;
-    for (const o of this.live) {
+    for (const o of this.whirl(this.player, this.live)) { this.downed = o; this.skills.give('wreck'); }
+  }
+  /** A car in a full turn spins these round where it touches them, and which it caught. */
+  whirl(me: CarSim, onto: CarSim[]): CarSim[] {
+    if (me.turning <= 0 || this.phase !== 'race' || this.clock < 6) return NONE;
+    const caught: CarSim[] = [];
+    for (const o of onto) {
       if (o === me || o.spin > 0 || o.spun > 0 || Math.abs(o.y - me.y) > 0.9 || (o.x - me.x) ** 2 + (o.z - me.z) ** 2 > 3.8 ** 2) continue;
-      o.spin = 2; o.spun = 10; o.spinDir = Math.sign(me.whirl) || 1; this.downed = o; this.skills.give('wreck');
+      o.spin = 2; o.spun = 10; o.spinDir = Math.sign(me.whirl) || 1; caught.push(o);
     }
+    return caught;
   }
   private contacts(): void {
     const all = this.police ? [...this.live, ...this.police.cars, ...this.police.block] : this.live;

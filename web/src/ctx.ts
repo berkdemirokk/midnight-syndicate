@@ -29,16 +29,20 @@ const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, sa
 export const fx = new EffectComposer(r, target), bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.42, 0.55, 0.9);
 /** The finish, in the pass that tone maps anyway: speed blur, fine sharpening, a light grade. All zero leaves the picture as it was. */
 const output = new OutputPass();
-export const look = { uBlur: { value: 0 }, uGrade: { value: 0 }, uSharp: { value: 0 }, uSoft: { value: 0 }, uTexel: { value: new THREE.Vector2() }, uKeep: { value: new THREE.Vector4(0.5, 0.35, 0.2, 0.2) } }; // uKeep: the player's car on screen, centre and half sizes
+export const look = { uBlur: { value: 0 }, uGrade: { value: 0 }, uSharp: { value: 0 }, uSoft: { value: 0 }, uLens: { value: 0 }, uGrain: { value: 0 }, uTexel: { value: new THREE.Vector2() }, uKeep: { value: new THREE.Vector4(0.5, 0.35, 0.2, 0.2) } }; // uKeep: the player's car on screen, centre and half sizes
 Object.assign(output.uniforms, look);
-output.material.fragmentShader = `precision highp float; uniform sampler2D tDiffuse; uniform float uBlur,uGrade,uSharp,uSoft; uniform vec2 uTexel; uniform vec4 uKeep; varying vec2 vUv;
+output.material.fragmentShader = `precision highp float; uniform sampler2D tDiffuse; uniform float uBlur,uGrade,uSharp,uSoft,uLens,uGrain; uniform vec2 uTexel; uniform vec4 uKeep; varying vec2 vUv;
 #include <tonemapping_pars_fragment>
 #include <colorspace_pars_fragment>
 float outside(vec2 p){ return smoothstep(.85,1.5,length((p-uKeep.xy)/uKeep.zw)); }
 void main(){
   vec3 c=texture2D(tDiffuse,vUv).rgb;
   vec2 away=vUv-vec2(.5,.55); float w=uBlur*smoothstep(.12,.62,length(away*vec2(1.,.8)))*(uBlur>0.?outside(vUv):0.);
-  if(w>.0008){ vec3 sum=c; float n=1., j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.0058)))); // jittered, so six taps do not show as six copies
+  // A long lens wide open, for the start and the finish: the car and the road under its wheels stay sharp, the street behind melts into round discs
+  float o=uLens>0.?uLens*outside(vUv)*smoothstep(.03,.3,abs(vUv.y-uKeep.y+uKeep.w*.6)):0.;
+  if(o>.0008){ vec3 sum=c; float n=1., j=6.283*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.0058)))); float asp=uTexel.y/uTexel.x;
+    for(int i=0;i<20;i++){ float a=float(i)*2.39996+j, q=sqrt((float(i)+.5)/20.)*o; vec2 p=vUv+vec2(cos(a)/asp,sin(a))*q; vec3 t=min(texture2D(tDiffuse,p).rgb,vec3(6.)); float k=mix(.02,1.,outside(p))*(1.+min(dot(t,vec3(.33)),3.)); sum+=t*k; n+=k; } c=sum/n; }
+  else if(w>.0008){ vec3 sum=c; float n=1., j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.0058)))); // jittered, so six taps do not show as six copies
     for(int i=1;i<7;i++){ vec2 p=vUv-away*w*((float(i)-j)/6.); float k=outside(p); sum+=texture2D(tDiffuse,p).rgb*k; n+=k; } c=sum/n; }
   else if(uSharp>0.){ // held between the neighbours, so an edge gets crisper without a halo
     vec3 a=texture2D(tDiffuse,vUv+vec2(uTexel.x,0.)).rgb, b=texture2D(tDiffuse,vUv-vec2(uTexel.x,0.)).rgb, d=texture2D(tDiffuse,vUv+vec2(0.,uTexel.y)).rgb, e=texture2D(tDiffuse,vUv-vec2(0.,uTexel.y)).rgb;
@@ -55,7 +59,9 @@ void main(){
     g=mix(g,g*g*(3.-2.*g),uGrade*smoothstep(.04,.3,l)); // the darks are left alone
     g=mix(vec3(dot(g,vec3(.2126,.7152,.0722))),g,1.+uGrade*.3);
     if(uGrade<.2) g*=mix(vec3(.88,.96,1.16),vec3(1.06,1.,.93),smoothstep(.05,.55,l)); // night (day and dusk grade harder): cool shadows under warm lamps
-    gl_FragColor.rgb=g*(1.-.16*smoothstep(.45,1.05,length((vUv-.5)*vec2(1.25,1.15)))); }
+    g*=1.-.16*smoothstep(.45,1.05,length((vUv-.5)*vec2(1.25,1.15)));
+    // film grain, finest in the darks, new every frame
+    gl_FragColor.rgb=g+(fract(52.98*fract(dot(gl_FragCoord.xy+uGrain*61.,vec2(.0671,.0058))))-.5)*.022*(1.-l)*step(.0001,uGrain); }
 }`;
 output.needsSwap = false; // one target is enough: the second one of the chain is then never allocated
 // One runaway pixel (an edge overshoot, a lamp's point in a gloss) is spread by the bloom into a milky veil over the whole picture: cap what goes into the glow

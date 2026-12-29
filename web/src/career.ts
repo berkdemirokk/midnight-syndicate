@@ -3,7 +3,7 @@ import { FLEET, READY, type CarId } from './car/fleet';
 import { FIELD, soloRun } from './race/modes';
 import { TARGETS } from './race/targets';
 import type { PlaceId, Time } from './race/place';
-import type { Spec } from './race/sim';
+import { WINDS, type Spec } from './race/sim';
 
 type Text = { tr: string; en: string };
 export const PARTS = ['engine', 'tyres', 'brakes', 'aero'] as const;
@@ -132,7 +132,7 @@ const HOME: Leg[] = [
 const DUEL_EASE = 0.045;
 /** Chapter bosses carry winds too: nobody's name. */
 const BOSSES = ['Samyeli', 'Keşişleme', 'Kıble', 'Boran'];
-export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter % 4]] : ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat']);
+export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter % 4]] : WINDS);
 export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map((name, i): RaceEvent => {
   const n = c * 5 + i, boss = i === 4, best = (n < 3 ? 0.86 : n < 5 ? 0.89 : 0.891 + n * 0.0022) + (boss ? 0.005 : 0), tail = 0.715 + n * 0.0012, win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
   const mode = MODES[c][i];

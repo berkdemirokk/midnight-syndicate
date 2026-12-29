@@ -260,7 +260,8 @@ export class Session {
     if (this.resting) return;
     const R = this.race!, host = this.host, here = this.cars.filter(c => this.local(c) && !c.out);
     R.rivals.splice(0, R.rivals.length, ...this.bots.filter((b): b is Rival => !!b && host && this.slots[this.slotOf.get(b.car)!] === null));
-    for (const c of this.cars) if (!this.local(c) && !c.out) this.place(c, dt);
+    const mine = here.filter(c => c !== R.player); // the computer's cars, which the host drives: another player's burst and full turn reach them here
+    for (const c of this.cars) if (!this.local(c) && !c.out) { const was = c.bursts; this.place(c, dt); if (c.bursts !== was) R.blow(c, mine); if (c.turning > 0) R.whirl(c, mine); }
     R.live = here; R.step(dt, inp); R.live = this.cars.filter(c => !c.out);
     this.soft(dt);
   }

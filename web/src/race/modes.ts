@@ -6,7 +6,7 @@ import type { PlaceId } from './place';
 import { ROLLS } from './ramps';
 
 /** Rivals on the road in each mode. */
-export const FIELD: Record<Mode, number> = { circuit: 5, knockout: 3, duel: 1, time: 0, drift: 0, chase: 0, free: 0 };
+export const FIELD: Record<Mode, number> = { circuit: 7, knockout: 3, duel: 1, time: 0, drift: 0, chase: 0, free: 0 };
 /** Place 1-3 for beating the gold, silver or bronze target, else 4. Time: lower is better; drift: higher. */
 export const targetPlace = (value: number, targets: readonly number[], higher: boolean): number => { const i = targets.findIndex(t => (higher ? value >= t : value <= t)); return i < 0 ? 4 : i + 1; };
 

@@ -210,3 +210,20 @@ test('smashables: a car in the air passes over them, and a rival knocks them wit
   me.place(r.track, q.s, q.d); Object.assign(me, { y: 1.8, air: 0.2, vz: -1 }); s.step(DT, r.track, r.cars, me); assert.equal(s.state[0], 0);
   me.place(r.track, q.s + 300, 0); const o = r.cars[0]; o.place(r.track, q.s, q.d); o.vx = r.track.tx[o.idx % r.track.n] * 30; o.vz = r.track.tz[o.idx % r.track.n] * 30; s.step(DT, r.track, r.cars, me); assert.equal(s.state[0], 1); assert.equal(s.knocks, 0);
 });
+
+test('a burst is worth what holding the bar down is worth, so times set either way compare', () => {
+  const lap = (place: PlaceId, burst: boolean): number => {
+    const r = new Race([KAGERO], 1, [], 2, place, { mode: 'time' }), auto = new Rival(r.player, 0.95, 0), c = r.player; let on = false;
+    while (r.phase !== 'finish' && r.clock < 400) {
+      const i = { ...auto.drive(r.track, [c], c, r.clock) }; if (c.nitro >= 0.995 && Math.abs(c.steer) < 0.25) on = true; if (c.nitro <= 0.001) on = false;
+      i.nitro = on && !burst; i.burst = on && burst; r.step(1 / 60, i);
+    }
+    return c.done;
+  };
+  const gap = (['coast', 'tokyo', 'galata'] as const).map(p => lap(p, true) - lap(p, false)).reduce((a, b) => a + b) / 3; assert.ok(Math.abs(gap) < 0.3, `${gap.toFixed(2)} s over two laps`);
+});
+test('the host lets another player\'s burst and full turn reach the computer\'s cars', () => {
+  const r = new Race([KAGERO, KAGERO, KAGERO]), [bot, guest] = r.cars; r.phase = 'race'; r.clock = 20; for (const [c, d] of [[bot, -1], [guest, 1.5]] as const) { c.place(r.track, 60, d); c.vx = -Math.sin(c.h) * 40; c.vz = -Math.cos(c.h) * 40; }
+  const was = [bot.vx, bot.vz]; r.blow(guest, [bot]); assert.ok(Math.hypot(bot.vx - was[0], bot.vz - was[1]) > 1);
+  assert.equal(r.whirl(guest, [bot]).length, 0); guest.turning = 0.5; assert.deepEqual(r.whirl(guest, [bot]), [bot]); assert.ok(bot.spin > 0);
+});

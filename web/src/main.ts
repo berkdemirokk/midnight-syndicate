@@ -31,7 +31,7 @@ let noteUntil = 0; const note = (text: string, seconds = 3): void => { $('#net-n
 const offline = (): void => { net?.leave(); net = undefined; note(''); };
 // Review runs choose with ?place= and ?time=
 const PLACE = (q.get('place') ?? 'coast') as PlaceId, TIME = (q.get('time') ?? 'night') as Time;
-const RIVAL_PAINT = ['#c8780c', '#c4c6c8', '#0f4a45', '#8e1626', '#d9d4c4'];
+const RIVAL_PAINT = ['#c8780c', '#c4c6c8', '#0f4a45', '#8e1626', '#d9d4c4', '#2c4a8a', '#4a4e54'];
 
 /** The loading screen of a race: its street, its name and one thing worth knowing. */
 let tip = Math.floor(Math.random() * T.tips.length);
@@ -39,7 +39,7 @@ const card = (e?: RaceEvent): void => {
   $('#loading').classList.toggle('going', !!e); if (!e) return;
   $('#l-art').style.setProperty('--art', `url("${new URL(`places/${e.place}.webp`, document.baseURI)}")`); $('#l-title').textContent = say(e.name); $('#l-sub').textContent = `${say(PLACES[e.place].name)} · ${T.mode[e.mode]}`; $('#l-tip').textContent = T.tips[tip++ % T.tips.length];
 };
-const showGarage = async (to?: 'tune'): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(to); };
+const showGarage = async (to?: 'tune'): Promise<void> => { if (mode === 'load') return; offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = look.uLens.value = look.uGrain.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(to); };
 const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
 const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; card(e); void sound.start(); event = e; paid = false; walls = wallCounter(); mark('start', { e: e?.id ?? (online ? 'online' : 'quick') }); garage.shift(0); document.body.classList.toggle('career', !!e);

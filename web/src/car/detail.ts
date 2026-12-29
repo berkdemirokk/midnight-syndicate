@@ -193,11 +193,12 @@ export function detail(k: Kit, d: Detail, bag: Map<Mat, THREE.BufferGeometry[]>)
     }), 0.0045, true);
   };
   if (d.mirror) mirror(d.mirror);
+  // the painted number: also on the far model, or it would vanish a few lengths ahead
+  if (d.number) { const [s, y] = d.number; for (const [dy, r] of [[0.055, 0.045], [-0.05, 0.055]]) band('trim', walk('side', round([s, y + dy], r, r, far ? 9 : 20), far ? 0.09 : 0.03, true), -0.013, 0.013, 0.004, true); }
   if (far) return;
 
   if (d.crease) { const h = walk('side', d.crease, 0.06); band('paint', h, 0, 0.014, 0.0025, true, 0.9); band('paint', h, -0.014, 0, 0.0025, true, -0.9); }
   if (d.skirt) { const [a, b, y] = d.skirt, h = walk('side', [[a, y], [b, y]], 0.08); band('gloss', h, -0.034, 0.034, 0.006, true); band('chrome', h, 0.034, 0.041, 0.007, true, 0.8); }
-  if (d.number) { const [s, y] = d.number; for (const [dy, r] of [[0.055, 0.045], [-0.05, 0.055]]) band('trim', walk('side', round([s, y + dy], r, r, 20), 0.03, true), -0.013, 0.013, 0.004, true); }
   // ---------- flush door handles: a dark pocket with a painted bar in it
   for (const [s, y] of d.handles ?? []) { slab('gloss', 'side', [s, y], 0.098, 0.026, 0.0022, true, 3); slab('paint', 'side', [s - 0.008, y + 0.003], 0.076, 0.0125, 0.008, true, 4); }
   if (d.fuel) { // on the left side only, as a car has it

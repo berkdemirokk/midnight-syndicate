@@ -106,7 +106,7 @@ const boat = (): THREE.BufferGeometry => {
 /** A low-floor city tram, three sections: sloping rounded noses with windscreens, doors, window posts, bogie skirts and roof units; 2.4 m wide,
  *  along z, its rail heads at y = 0. */
 const tram = (): THREE.BufferGeometry => {
-  const white = 0xdfe2e0, teal = 0x14808a, glass = 0x18222c, dark = 0x202428, lit = hr.sun ? 0 : 0.5, pane = hr.sun ? glass : 0xffe6b8;
+  const white = 0xdfe2e0, teal = 0x14808a, glass = hr.sun ? 0x5c7280 : 0x18222c, /* by day a pane shows the sky */ dark = 0x202428, lit = hr.sun ? 0 : 0.5, pane = hr.sun ? glass : 0xffe6b8;
   const nose = [[-15.2, 0.6, 0.6, 1.75], [-14.9, 0.95, 0.4, 2.35], [-14, 1.13, 0.32, 3.05], [-12.6, 1.2, 0.3, 3.35]];
   const parts = loft([...nose, ...nose.map(([z, w, lo, hi]) => [-z, w, lo, hi]).reverse()], [[0.9, 0], [1, 0.08], [1, 0.22], [1, 0.34], [1, 0.76], [0.97, 0.86], [0.86, 0.95], [0.6, 1]],
     (i, j) => { const end = i < 3 || i > 3; return j === 0 ? dark : j === 2 ? teal : end && (j === 4 || (j === 3 && i !== 0 && i !== 6)) ? glass : j >= 6 ? 0x8a9094 : white; });

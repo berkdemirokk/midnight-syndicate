@@ -27,7 +27,7 @@ export const cart = (b: Bag, full: boolean): RGB => {
 /** Japan: a drinks machine with its lit window of cans; front to +z. */
 export const vending = (b: Bag, x: number, z: number, k: number): void => { const y = KERB, on = hr.lamp > 0; b.box(0.95, 1.83, 0.6, x, y + 0.915, z, { c: hex([0xd8dcdc, 0xb01c20, 0x1c4a9a][k % 3]), gloss: 0.5 }, 'lrtf');
   const F = (x0: number, x1: number, y0: number, y1: number, o: number, l: Look): void => b.quad([x + x0, y + y0, z + o], [x + x1, y + y0, z + o], [x + x1, y + y1, z + o], [x + x0, y + y1, z + o], l);
-  F(-0.4, 0.4, 0.82, 1.7, 0.305, { c: [0.9, 0.95, 1], glow: on ? 0.95 : 0.4 }); for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) F(-0.36 + i * 0.152, -0.27 + i * 0.152, 0.98 + j * 0.38, 1.22 + j * 0.38, 0.31, { c: hex([0xc0281c, 0x1c6a3a, 0xe0a020, 0x20408a, 0x6a3a1c][(i + j * 2 + k) % 5]), glow: on ? 0.5 : 0.2 });
+  F(-0.4, 0.4, 0.82, 1.7, 0.305, { c: [0.9, 0.95, 1], glow: on ? 0.42 : 0.4 }); for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) F(-0.36 + i * 0.152, -0.27 + i * 0.152, 0.98 + j * 0.38, 1.22 + j * 0.38, 0.31, { c: hex([0xc0281c, 0x1c6a3a, 0xe0a020, 0x20408a, 0x6a3a1c][(i + j * 2 + k) % 5]), glow: on ? 0.42 : 0.2 });
   F(-0.3, 0.3, 0.2, 0.42, 0.305, { c: hex(0x101214) }); };
 /** Japan: the pair of sorted bins, blue and white. */
 export const bins = (b: Bag): void => { for (const [x, c] of [[-0.24, 0x2a5aa8], [0.24, 0xd4d8d8]] as const) { b.box(0.42, 0.86, 0.4, x, KERB + 0.43, 0, { c: hex(c), gloss: 0.4 }, 'lrtf'); b.box(0.16, 0.08, 0.02, x, KERB + 0.68, 0.2, { c: hex(0x0c0e10) }, 'f'); } };

@@ -59,7 +59,7 @@ export class RaceView {
   private readonly fx: Fx;
   readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches || q.has('reduced');
   private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3(); private readonly near: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }; private readonly edge: [number, number, number] = [0, 0, 0];
-  private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private into = 0; private lift = 0; private t = 0;
+  private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private doneAt = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private readonly dice = seeded(23); private shake = 0; private boosted = false; private hit = 0; private seenSkill = 0; private seenDrift = 0;
   /** how far the camera has followed the car off the road */
   private hop = 0; /** 0 to 1: how far into the lower, wider look of a long jump */
@@ -173,7 +173,8 @@ export class RaceView {
   /** Speed blur from 120 km/h, more on nitro, never over the player's car; the grade is stronger by sun, which is flat without it. */
   private finish(me: CarSim): void {
     const blur = this.calm || this.moment || me.done ? 0 : smooth((me.speed - 40) / 45) * 0.014 + this.views[this.views.length - 1].fx.boost * 0.014; look.uBlur.value = blur;
-    look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35;
+    look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35; look.uGrain.value = this.calm || settings.battery ? 0 : 0.01 + (this.t * 7.3) % 1;
+    look.uLens.value = settings.battery ? 0 : this.moment ? 0.02 : me.done ? 0.014 * smooth((this.t - this.doneAt) / 2.5) : 0; if (!me.done) this.doneAt = this.t;
     if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }
     const root = this.views[this.views.length - 1].root; seen(this.at.set(root.position.x, 0.6, root.position.z), cam).project(cam);
     const half = this.wide() * 1.05; look.uKeep.value.set(this.at.x / 2 + 0.5, this.at.y / 2 + 0.5, half / 1.6, half * cam.aspect * 0.42);
