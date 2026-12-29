@@ -12,7 +12,7 @@ for (const e of EVENTS) {
   if (!FIELD[e.mode] || e.car) continue;
   const byStyle: Record<string, number> = {}, slides: number[] = []; const margins: number[] = [], walls: number[] = [], stuck: number[] = [], places: number[] = [], spread: number[] = [];
   for (let seed = 1; seed <= seeds; seed++) {
-    const r = new Race(eventSpecs(e, rivalSpec('funke', e), ['kagero', 'falke', 'lumessa', 'halcyon', 'kante']), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, names: rivalNames(e) });
+    const r = new Race(eventSpecs(e, rivalSpec('funke', e), ['kagero', 'falke', 'lumessa', 'halcyon', 'kante', 'meridian', 'sperber']), seed, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, names: rivalNames(e) });
     const me = new Rival(r.player, skill, 3.2, seed + 99), rub = r.rivals.map(() => 0), touches = r.rivals.map(() => 0), still = r.rivals.map(() => 0);
     let margin = NaN, slide = 0;
     while ((r.phase !== 'finish' || r.live.some(c => !c.done && !c.out)) && r.clock < 600) {

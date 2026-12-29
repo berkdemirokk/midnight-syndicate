@@ -118,7 +118,7 @@ export const tenants = (b: Bag, n: Bag, h: House): void => {
       for (let q = 0; q < 4; q++) b.quad([m - 0.95 + q * 0.48, y1 - 0.62, 0.3], [m - 0.51 + q * 0.48, y1 - 0.62, 0.3], [m - 0.51 + q * 0.48, y1, 0.22], [m - 0.95 + q * 0.48, y1, 0.22], { c: hex([0x1c2c5a, 0x8a1a1c, 0x2a4a3a][h.i % 3]), glow: 0.5, sway: 0.05, hang: 'v' });
       for (const x of [a + 0.3, c - 0.3]) n.lathe([[0.1, 0], [0.24, 0.14], [0.26, 0.42], [0.1, 0.62]], 6, { c: [1, 1, 1], cell: LANTERN, glow: 1.5 * say }, x, y1 - 0.72, 0.55); }
     if (on && !shut) b.extra.push({ p: b.point(m, KERB + 1.5, 1.2), i: 3, c: warm ? [1, 0.7, 0.42] : [0.85, 0.95, 1] }); }
-  if (r() < 0.3) { const x = -e * (w - 0.6), v = VEND[h.i % 2]; b.box(1, 1.83, 0.68, x, KERB + 0.92, 0.4, { c: h.i % 2 ? hex(0xd8dcdf) : hex(0xa01a20), gloss: 0.3 }, 'lrt'); F(n, x - 0.5, x + 0.5, KERB, KERB + 1.83, 0.745, { c: [1, 1, 1], cell: v, glow: on ? 1.05 : 0.6 }); }
+  if (r() < 0.3) { b.home = n.home = undefined; /* it stands on the pavement, not on the level house */ const x = -e * (w - 0.6), v = VEND[h.i % 2]; b.box(1, 1.83, 0.68, x, KERB + 0.92, 0.4, { c: h.i % 2 ? hex(0xd8dcdf) : hex(0xa01a20), gloss: 0.3 }, 'lrt'); F(n, x - 0.5, x + 0.5, KERB, KERB + 1.83, 0.745, { c: [1, 1, 1], cell: v, glow: on ? 0.55 : 0.6 }); }
   b.extra.length = 0;
 };
 

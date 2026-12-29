@@ -118,6 +118,7 @@ export class RaceView {
     // Ghost, traffic and police load their models first, or they would arrive after the compile. One that fails leaves the race without it
     await Promise.allSettled(this.extras.map(e => e.ready));
     r.setRenderTarget(post.readBuffer); const built =r.compileAsync(scene, cam); r.setRenderTarget(null); await built;
+    for (const p of (r.info.programs ?? []) as unknown as { getUniforms(): unknown }[]) p.getUniforms(); // its first use frees the program's two shader objects; one that is never drawn would keep them for good
   }
   /** Smashed things already shown bursting. */
   private broke = new Uint8Array(0);

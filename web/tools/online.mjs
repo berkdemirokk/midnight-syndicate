@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { preview } from 'vite';
 import { launch } from './browser.mjs';
 mkdirSync('shots', { recursive: true });
-const v = await preview({ preview: { port: 0 }, logLevel: 'error' }), b = await launch(['--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']), url = `http://localhost:${v.httpServer.address().port}/`;
+const v = await preview({ ...(process.env.DIST ? { build: { outDir: process.env.DIST } } : {}), preview: { port: 0 }, logLevel: 'error' }), b = await launch(['--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding']), url = `http://localhost:${v.httpServer.address().port}/`;
 let bad = 0; const ok = (x, m) => { if (!x) bad++; console.log(x ? 'ok  ' : 'FAIL', m); };
 for (const leave of [false, true]) {
   const c = await b.newContext({ viewport: { width: 852, height: 393 }, locale: 'tr-TR', hasTouch: true, isMobile: true }), wait = (p, f) => p.waitForFunction(f, null, { timeout: 280000 });

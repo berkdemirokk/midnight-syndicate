@@ -11,7 +11,7 @@ for (const [n, base] of EVENTS.entries()) {
     const e = eased(base, s.miss[base.id]), lent = e.car ? FLEET[e.car].spec : spec(s), targets = targetsOf(e, s.miss[e.id]), scores: number[] = [];
     // Each mode is driven the way it asks: drift events by the script that throws the tail out. A solo event has no luck in it, so seeds are skills around yours
     const got = [1, 2, 3, 4, 5, 6].map(seed => {
-      const r = new Race(eventSpecs(e, lent, ['kagero', 'falke', 'lumessa', 'halcyon', 'kante']), seed + tries * 6, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets }), k = skill + (FIELD[e.mode] ? 0 : (seed - 3.5) * 0.006);
+      const r = new Race(eventSpecs(e, lent, ['kagero', 'falke', 'lumessa', 'halcyon', 'kante', 'meridian', 'sperber']), seed + tries * 6, e.skills, e.laps, e.place, { mode: e.mode, traffic: e.traffic, police: e.police, targets }), k = skill + (FIELD[e.mode] ? 0 : (seed - 3.5) * 0.006);
       const me = e.mode === 'drift' ? new Drifter(r.player, k) : new Rival(r.player, k, 3.2, FIELD[e.mode] ? seed + 99 + tries * 6 : 0);
       while (r.phase !== 'finish' && r.clock < 600) {
         const inp = me.drive(r.track, r.live, r.player, r.clock, r.traffic?.cars);

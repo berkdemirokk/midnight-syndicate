@@ -9,7 +9,7 @@ const rows = () => p.$$eval('#f-table li', l => l.map(li => li.textContent.trim(
 await go(p, url, 'auto&menu&skip=600');
 await p.tap(await p.isVisible('#m-races') ? '#m-races' : '#start'); await p.tap('#r-list .next'); await done();
 const first = await rows(); console.log('title', await p.textContent('#f-title'), '| event', await p.textContent('#f-event')); console.log(first.join('\n'));
-ok(first.length === 4 && first.every((r, i) => r.startsWith(String(i + 1))), 'four rows, places 1 to 4');
+ok(first.length === 8 && first.every((r, i) => r.startsWith(String(i + 1))), 'eight rows, places 1 to 8');
 ok(first.some(r => /Sen|You/.test(r)), 'the player is in the table');
 ok(await p.isVisible('#f-next') && await p.isVisible('#f-retry') && await p.isVisible('#f-back'), 'next, retry and back are offered');
 const k0 = await p.evaluate(() => window.__race?.clock); await p.waitForTimeout(15000); const later = await rows(); console.log('race clock behind the result', k0?.toFixed(1), '->', (await p.evaluate(() => window.__race?.clock))?.toFixed(1)); console.log(later.join('\n'));

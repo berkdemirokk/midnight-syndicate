@@ -30,10 +30,10 @@ Sources: store.playstation.com/en-us/concept/10008740 (8 players, 250 cars, 185 
 | # | Now |
 |---|---|
 | 1, 2, 3 | Done |
-| 4 | Done for the eye, up to 13 or 14 percent where the real street is steep; houses do not step |
-| 5 | Not done: with six cars the heaviest frame is about 444k of 450k triangles |
+| 4 | Done for the eye, up to 13 or 14 percent where the real street is steep; since 2026-12-29 houses stand level and step |
+| 5 | Done 2026-12-29: eight cars, heaviest measured frame 414k of 450k triangles (desktop count) |
 | 6 | Done: waves, trams, boats, trains, helicopter, birds, petals, fireworks; carts, tables, scooters and machines break |
-| 7 | Done for walls, barriers, signs and people ahead of the player at night; the paint of cars ahead is not lit by it |
+| 7 | Done for walls, barriers, signs and people ahead of the player at night, and since 2026-12-29 the paint of cars ahead |
 | 8, 9 | Done |
 | 10 | Was there already: the Weekly Trial |
 | 11, 12, 13 | Open, as above |

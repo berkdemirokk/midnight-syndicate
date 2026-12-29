@@ -265,11 +265,12 @@ dialog:not(.full){max-height:calc(100% - 2 * max(10px, var(--st), var(--sb)))}
 /* Low landscape: the finishing order is what a race with rivals is about, so all its rows stay in view and the news gives way (it scrolls).
    After the rules above on purpose, so these win over them. */
 @media(max-height:560px) and (orientation:landscape){
-  #s-result>div>#f-table{flex-shrink:0;margin-top:2px}#f-table li{min-height:24px}
+  #s-result>div>#f-table{flex-shrink:0;margin-top:2px}#f-table li{min-height:19px;line-height:18px;padding-block:0}
   #f-title{font-size:32px}#f-stars span{display:inline;margin-left:.6em;vertical-align:.15em}
-  /* six rows leave no line for the prize alone: it stands beside the headline */
+  @media(max-width:740px){#f-actions>*,#f-actions .main{font-size:14px;padding-inline:4px;flex-grow:1}#s-result>div>#f-news{min-height:22px}}
+  /* eight rows leave no line for the prize alone: it stands beside the headline */
   #s-result>div:has(#f-table:not(:empty))>#f-money{position:absolute;right:16px;top:12px;font-size:28px}
-  #s-result>div{padding:8px 16px}#s-result>div>#f-news{min-height:46px}#f-news:not(:empty){margin-top:2px;padding-top:4px}
+  #s-result>div{padding:8px 16px}#s-result>div>#f-news{min-height:34px}#f-news:not(:empty){margin-top:2px;padding-top:4px}
 }
 /* Pause: a short sheet over a quiet picture */
 #d-pause{width:min(360px,calc(100vw - 32px - var(--sl) - var(--sr)))}#d-pause h2{font-size:26px}

@@ -1,3 +1,13 @@
+# Eight cars, level houses, long lens (branch se/picture, 2026-12-29)
+
+- **Houses step up a slope:** while `Bag.home` is set, everything above the foot of a house is held at one height (`gloss.w`, or the third part of `ax` for fronts; read as `hlLev`). What stands on the pavement must be built with `stand(..., false)`. Level edges are not split, which freed about 30k to 80k triangles a frame.
+- **Eight cars in a circuit** (`FIELD`, `WINDS`): the player starts sixth, two line up behind. All 15 roads, phone settings, night rain, desktop count: at most 414k triangles and 160 draws at the seconds measured.
+- **Night:** the player's beams light the paint of cars ahead (`damage.ts`). **Damage:** dents are shaded per pixel, scuffs keep the paint's colour.
+- **Finish shot:** long lens (`uLens`), film grain (`uGrain`); both off in battery saving, grain off with reduced motion. The car goes round a ramp past the flag.
+- **Burst:** `BURST_PULL` 9.8 makes it worth what holding the bar down is worth (0.02 s over two laps, twelve runs), so records compare. Builds before this had a slightly stronger one.
+- **Online:** the host lets a guest's burst and full turn reach the computer's cars. The messages did not change.
+- **Open:** no iPhone run. Loading a road with hills computes them behind the loading screen (about 0.1 s of it in Node).
+
 # Only Three.js, hills, real places, moments, wet cars (branch se/picture, 2026-12-28 late)
 
 - **The Godot game is gone** from the repository (last at 79c944e7a). `ci.yml` checks types, build and tests of `web/`; `build-ios.yml` builds only the web game, only when started by hand, and uploads only with `upload=true`.
@@ -5,9 +15,9 @@
 - **Real places:** `docs/plans/2026-12-28-real-places.md` holds the research per road and the ranked list; all 20 items are in, some details are by eye.
 - **Moments and kerbside things:** `world/moments.ts`, `smash.ts`, `smash_view.ts`. Review: `?moment=<seconds>`, `?fireworks`, `?bare`.
 - **Tricks:** `Taps` in `modes.ts`; burst (nitro twice on a full bar), full turn (brake twice at speed on a straight), three kinds of ramp in `ramps.ts`.
-- **Online:** `TALK` 4, player group 152, state flags carry the full turn and the burst. A guest's burst or turn does not push the computer cars; the host's does.
-- **Load, desktop, phone settings, night rain, all 15 roads:** under 450k triangles and 250 draws, heaviest about 444k. That leaves no room for eight cars in a race.
-- **Not done:** no iPhone run. Vertex texture reads, spray fill rate, heat and speed are unknown there. Times now may include a burst, so new world times can beat old ones by a little.
+- **Online:** `TALK` 4, player group 152, state flags carry the full turn and the burst.
+- **Load, desktop, phone settings, night rain, all 15 roads:** under 450k triangles and 250 draws, heaviest about 444k.
+- **Not done:** no iPhone run. Vertex texture reads, spray fill rate, heat and speed are unknown there.
 
 # Side lanes, drift, damage, detail (branch se/picture, 2026-12-28 night)
 
