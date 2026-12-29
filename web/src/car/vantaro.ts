@@ -218,7 +218,7 @@ function cabin(kit: Kit): void {
 
 /** Mirrors, handles, wipers and the other small parts: see detail.ts. */
 const KIT: Detail = {
-  crease: [[1.55, 0.56], [2.2, 0.58], [2.7, 0.64]], skirt: [1.55, 3.2, 0.25],
+  skirt: [1.55, 3.2, 0.215], handles: [[2.62, 0.74]],
   wipers: 1, fuel: [3.82, 0.82, 0.062], repeater: [1.55, 0.66],
 };
 export const design: CarDesign = { id: 'vantaro', dim: DIM, body, regions, shutLines, extras, cabin, ownHousings: true, wheel: dressed(wheelParts), detail: KIT };

@@ -176,7 +176,7 @@ export class RaceView {
     look.uGrade.value = hr.sun ? 0.3 : 0.19; look.uSoft.value = hr.time === 'day' ? 0.14 : 0.26; look.uSharp.value = 0.35; look.uGrain.value = this.calm || settings.battery ? 0 : 0.01 + (this.t * 7.3) % 1;
     look.uLens.value = settings.battery ? 0 : this.moment ? 0.02 : me.done ? 0.014 * smooth((this.t - this.doneAt) / 2.5) : 0; if (!me.done) this.doneAt = this.t;
     if (settings.camera === 'bonnet') { look.uKeep.value.set(0.5, 0, 0.8, 0.3); return; }
-    const root = this.views[this.views.length - 1].root; seen(this.at.set(root.position.x, 0.6, root.position.z), cam).project(cam);
+    const root = this.views[this.views.length - 1].root; seen(this.at.set(root.position.x, 0.6 + me.y, root.position.z), cam).project(cam);
     const half = this.wide() * 1.05; look.uKeep.value.set(this.at.x / 2 + 0.5, this.at.y / 2 + 0.5, half / 1.6, half * cam.aspect * 0.42);
   }
   /** Each car throws its shadow away from the sun, or none inside a house's; the sun on the paint follows the player's car into the shade. */
@@ -338,15 +338,15 @@ export class RaceView {
     if (R.phase === 'finish' && me.done && !calm) {
       const since = R.clock - me.done + (this.shown ? 2 : 0); this.orbit ||= me.d > 0 ? -1 : 1; /* after the finish shot, start nearly round */
       const e = smooth(since / 2.8), yaw = this.camYaw + this.orbit * (e * 2.45 + Math.max(0, since - 2.8) * 0.05), far = back + (6.3 - back) * e, w = smooth(since / 1.2);
-      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = py + (1.2 - py) * w;
+      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = py + (1.2 + me.y * 0.6 - py) * w;
       const fx = (me.x - px) / far, fz = (me.z - pz) / far, shift = 2.1 * w;
-      ax += (me.x - fz * shift - ax) * w; az += (me.z + fx * shift - az) * w; ay += (0.75 - ay) * w; fov += (46 - fov) * w;
+      ax += (me.x - fz * shift - ax) * w; az += (me.z + fx * shift - az) * w; ay += (0.75 + me.y - ay) * w; fov += (46 - fov) * w;
     }
     // The finish shot: low and slow round the car, on the side the road leaves room
     if (this.moment) {
       this.shown = true; this.orbit ||= me.d > 0 ? -1 : 1;
       const k = this.moment / 2.5, yaw = me.h + this.orbit * (0.7 + 1.7 * k), far = 7.2 - 0.9 * k;
-      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = 0.5 + 0.35 * k; ax = me.x; az = me.z; ay = 0.6; fov = 38; this.fov = 0;
+      px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = 0.5 + 0.35 * k + me.y * 0.6; ax = me.x; az = me.z; ay = 0.6 + me.y; fov = 38; this.fov = 0;
     }
     // Never through a wall or a post
     const n = T.near(px, pz, me.idx, this.near), way = T.way(n.s); if (way) { const [lo, hi] = between(way, n.s, me.d * way.side, this.edge), e = n.d * way.side, o = e > hi + 0.3 ? e - hi - 0.3 : e < lo - 0.3 ? e - lo + 0.3 : 0; px += n.tz * o * way.side; pz -= n.tx * o * way.side; } else if (Math.abs(n.d) > LIMIT) { const o = Math.abs(n.d) - LIMIT, g = Math.sign(n.d); px += n.tz * g * o; pz -= n.tx * g * o; }

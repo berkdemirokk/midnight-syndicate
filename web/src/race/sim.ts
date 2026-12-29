@@ -582,7 +582,7 @@ export class Race {
   }
   /** The middle of the side lane for a car inside it, undefined on the road. */
   private inLane(c: CarSim): number | undefined { const w = this.track.way(c.s); return w && island(w, c.s) > 0 && c.d * w.side > (ROAD / 2 + w.near) / 2 ? (w.side * (w.near + w.far)) / 2 : undefined; }
-  private cruise(): number { const c = this.player, p = this.track.at(c.s + 16, this.inLane(c) ?? c.d * 0.8), w = Math.atan2(-(p.x - c.x), -(p.z - c.z)); return clamp(-wrap(w - c.h) * 3, -0.9, 0.9); }
+  private cruise(): number { const c = this.player, L = this.track.length, ramp = this.track.ramps.find(r => (r.s + r.len - c.s + L) % L < 95), /* past the flag nobody means to jump: round the ramp, on the side the car is on */ p = this.track.at(c.s + 16, this.inLane(c) ?? (ramp ? ramp.d + (c.d < ramp.d ? -4.1 : 4.1) : c.d * 0.8)), w = Math.atan2(-(p.x - c.x), -(p.z - c.z)); return clamp(-wrap(w - c.h) * 3, -0.9, 0.9); }
   /** Tucked in behind a moving car there is less air to push. */
   private slipstream(dt: number): void {
     for (const c of this.live) {

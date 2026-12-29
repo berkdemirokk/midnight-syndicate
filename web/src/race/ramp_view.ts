@@ -40,7 +40,7 @@ function model(dim: number, { half: H, len: L, high: Y, kind }: Ramp, side: numb
     for (let k = 0; k < 9; k++) box(0.34, 0.15, 0.05, e * (H + 0.46), 0.26 + k * 0.15, 0.12, k % 2 ? BLACK : PAINT, k % 2 === 0);
     box(0.08, 0.24, 0.08, e * (H + 0.46), 0.1, 0.12, STEEL);
     // a site arrow board over it: three arrowheads running upwards, the part that is seen from far off
-    const x = e * (H + 0.8); box(1.5, 2.1, 0.06, x, 2.75, 0.08, BLACK, true);
+    const x = e * (H + 0.8); box(1.5, 2.1, 0.06, x, 2.75, 0.08, BLACK, true); box(1.44, 2.04, 0.02, x, 2.75, 0.04, [0.34, 0.35, 0.37]); for (const y of [2.1, 3.4]) box(1.44, 0.08, 0.05, x, y, 0.02, STEEL); // its back: bare sheet on two rails
     for (let k = 0; k < 3; k++) for (const w of [-1, 1]) add(new THREE.BoxGeometry(0.76, 0.22, 0.05).rotateZ(-w * 0.62).translate(x + w * 0.29, 2.11 + k * 0.62, 0.13), LAMP, true, 1 + k);
   }
   for (let k = 0; k < 10; k++) box((H * 2) / 10, 0.2, 0.06, -H + (H / 5) * (k + 0.5), Y - 0.2, -L, k % 2 ? [0.75, 0.04, 0.02] : [0.8, 0.8, 0.75], true); // the back, seen from behind
