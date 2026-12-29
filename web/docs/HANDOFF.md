@@ -15,7 +15,7 @@ Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndi
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
-- **Last checked on main:** (filled in after the cloud session's next full check)
+- **Last checked on main:** `99318bf5` (code; the commits after it on 2026-12-29 change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 186/186 tests, build OK, first60 PASS at 852x393 in TR and EN (the game is landscape only now, so the portrait run stops at the turn-the-phone notice, as designed), qa_results all ok, qa_flow pay PASS, budget PASS for Yildirim day, Tokyo night and Izmir night at 6 s and 26 s.
 
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
