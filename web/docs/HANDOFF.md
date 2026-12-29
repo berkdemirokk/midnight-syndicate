@@ -42,7 +42,7 @@ Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndi
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
-- **Last checked on main:** `c3b260f6` (code: gap-list items 1 to 10 and manual gears; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 201/201 tests, build OK, first60 PASS at 852x393 in TR and EN (the game is landscape only), qa_results all ok, qa_flow pay PASS, budget PASS Ankara night (and Beyoglu night in snow at `ef61a4cd`: 356k triangles, 139 draws). Each earlier item was checked the same way when it went in (list above).
+- **Last checked on main:** `e90da374` (code: gap-list items 1 to 10, manual gears, iPad layout prepared; after it only a test of 1.3.1 saves and `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 201 tests (202 with the save test), build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok, qa_flow pay PASS, budget PASS Balat night. Each earlier item was checked the same way when it went in (list above).
 
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
