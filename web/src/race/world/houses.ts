@@ -47,17 +47,20 @@ export const plan = (lay: Layout): House[] => {
 /** Front quads for the facade shader. f4: distance along the lap, height, house seed, floor. */
 export class Fronts {
   private readonly p: number[] = []; private readonly t: number[] = []; private readonly f: number[] = []; private readonly a: number[] = []; private readonly i: number[] = [];
+  constructor(private readonly lay: Layout) {}
   get tris(): number { return this.i.length / 3; }
+  /** Metres this corner is held above or below the land under it, so the house stands level; 0 at its foot, which follows the street. */
+  private hold(h: House, x: number, y: number, z: number): number { const f = this.lay.rise; return f && y > KERB + 0.02 ? f(h.x, h.z) - f(x, z) || 1e-4 : 0; }
   /** One photographed shop front without its wall and awning, for the ground floor of a block: x0..x1 along the wall, y0..y1 up it. */
   shop(h: House, kind: number, x0: number, x1: number, y0: number, y1: number): void {
     const [u0, u1, v1] = SHOPFRONT[kind], cx = Math.cos(h.turn), sx = Math.sin(h.turn), n = this.p.length / 3, U = (u: number): number => ((kind % 4) + 0.004 + u * 0.992) / 4, V = (v: number): number => (kind < 4 ? 0.5 : 0) + 0.002 + v * 0.496;
-    for (const [x, y, u, v] of [[x0, y0, u0, 0.012], [x1, y0, u1, 0.012], [x1, y1, u1, v1], [x0, y1, u0, v1]]) { this.p.push(h.x + x * cx, y, h.z - x * sx); this.t.push(U(u), V(v)); this.f.push(h.s - h.side * x, y, h.seed, 0); this.a.push(cx, -sx); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3);
+    for (const [x, y, u, v] of [[x0, y0, u0, 0.012], [x1, y0, u1, 0.012], [x1, y1, u1, v1], [x0, y1, u0, v1]]) { this.p.push(h.x + x * cx, y, h.z - x * sx); this.t.push(U(u), V(v)); this.f.push(h.s - h.side * x, y, h.seed, 0); this.a.push(cx, -sx, this.hold(h, h.x + x * cx, y, h.z - x * sx)); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3);
   }
   house(h: House): void {
     const o = h, a = h.turn, cx = Math.cos(a), sx = Math.sin(a), K = KIND[h.kind], col = h.kind % 4, row = h.kind < 4 ? 0.5 : 0, y = KERB, fl = (GROUND * h.tall);
     const flip = h.seed * 977 % 1 < 0.5, U = (u: number, up: boolean): number => (col + 0.004 + (up && flip ? 1 - u : u) * 0.992) / 4, V = (v: number): number => row + 0.002 + v * 0.496;
     // Local x to the right seen from the street, z out of the wall
-    const q = (c: readonly [number, number, number, number, number][], floor: number): void => { const n = this.p.length / 3; const m = floor > 0 && flip ? -1 : 1; for (const [x, yy, z, u, v] of c) { this.p.push(o.x + x * cx + z * sx, yy, o.z - x * sx + z * cx); this.t.push(U(u, floor > 0), V(v)); this.f.push(h.s - h.side * x, yy, h.seed, floor); this.a.push(cx * m, -sx * m); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    const q = (c: readonly [number, number, number, number, number][], floor: number): void => { const n = this.p.length / 3; const m = floor > 0 && flip ? -1 : 1; for (const [x, yy, z, u, v] of c) { this.p.push(o.x + x * cx + z * sx, yy, o.z - x * sx + z * cx); this.t.push(U(u, floor > 0), V(v)); this.f.push(h.s - h.side * x, yy, h.seed, floor); this.a.push(cx * m, -sx * m, this.hold(h, o.x + x * cx + z * sx, yy, o.z - x * sx + z * cx)); } this.i.push(n, n + 1, n + 2, n, n + 2, n + 3); };
     const wall = (u0: number, u1: number, v0: number, v1: number, y0: number, y1: number, z0: number, z1: number, floor: number, x0 = (u0 - 0.5) * h.w, x1 = (u1 - 0.5) * h.w): void => q([[x0, y0, z0, u0, v0], [x1, y0, z1, u1, v0], [x1, y1, z1, u1, v1], [x0, y1, z0, u0, v1]], floor);
     const gap = PASS / h.w; for (const [a0, a1] of h.arcade ? [[0, 0.5 - gap], [0.5 + gap, 1]] : [[0, 1]]) wall(a0, a1, 0, V0, y, y + fl, -0.35, -0.35, 0); // a passage leaves the ground floor open
     let at = y + fl;
@@ -69,7 +72,7 @@ export class Fronts {
   }
   static height(h: House): number { const K = KIND[h.kind]; return KERB + h.tall * 14 * (V0 + (h.floors - 1) * (K.cut - V0) + 1 - K.cut); }
   mesh(mat: THREE.Material): THREE.Mesh {
-    const g = new THREE.BufferGeometry(), b = new THREE.Box3().setFromArray(this.p).getCenter(new THREE.Vector3()), p = this.p.map((v, i) => v - b.getComponent(i % 3)); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2)); g.setAttribute('f4', new THREE.Float32BufferAttribute(this.f, 4)); g.setAttribute('ax', new THREE.Float32BufferAttribute(this.a, 2)); g.setIndex(this.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.position.copy(b); return m;
+    const g = new THREE.BufferGeometry(), b = new THREE.Box3().setFromArray(this.p).getCenter(new THREE.Vector3()), p = this.p.map((v, i) => v - b.getComponent(i % 3)); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.t, 2)); g.setAttribute('f4', new THREE.Float32BufferAttribute(this.f, 4)); g.setAttribute('ax', new THREE.Float32BufferAttribute(this.a, 3)); g.setIndex(this.i); g.computeBoundingSphere(); const m = new THREE.Mesh(g, mat); m.position.copy(b); return m;
   }
 }
 
@@ -104,7 +107,7 @@ const rows = async (names: string[], size: number): Promise<THREE.CanvasTexture>
 export const frontMaterial = (lay: Layout): THREE.ShaderMaterial => {
   const blank = new THREE.DataTexture(new Uint8Array([20, 18, 16, 255]), 1, 1); blank.needsUpdate = true;
   const m = new THREE.ShaderMaterial({ uniforms: { day: { value: blank }, night: { value: blank }, nz: { value: noise }, uT: time, shMap, shBox }, side: THREE.DoubleSide,
-    vertexShader: `attribute vec4 f4; attribute vec2 ax; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; void main(){ vU=uv; vA=ax; vF=f4; vec4 w=modelMatrix*vec4(position,1.); wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+    vertexShader: `attribute vec4 f4; attribute vec3 ax; float hlLev=0.; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; void main(){ hlLev=ax.z; vU=uv; vA=ax.xy; vF=f4; vec4 w=modelMatrix*vec4(position,1.); wP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: hr.sun ? sunFront() : `uniform sampler2D day,night; uniform float uT; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${lampGLSL(lay)}
       vec3 h3(vec3 p){ return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453); }
       void main(){ vec3 a=texture2D(day,vU).rgb,n=texture2D(night,vU).rgb;

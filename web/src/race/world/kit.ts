@@ -21,6 +21,8 @@ export class Layout {
   readonly sp: number; readonly count: number; readonly left: THREE.Vector3[] = []; readonly right: THREE.Vector3[] = [];
   /** This place's data; pavement width, and how far the water reaches along the left side (0: inland). */
   readonly place: Place; readonly walk: number; readonly sea: number;
+  /** Rise of the land at a point (world/hills.ts); not set: flat. */
+  rise?: (x: number, z: number) => number;
   constructor(readonly t: Track) {
     this.place = PLACES[t.place]; this.walk = this.place.walk; this.sea = this.place.sea;
     this.count = Math.round(t.length / 26); this.sp = t.length / this.count;
@@ -60,6 +62,10 @@ export interface Look { c: RGB; cell?: Cell; glow?: number; gloss?: number; soft
 /** Indexed triangles with baked light. Colour is stored as RGB scaled to its maximum plus a square-root exponent in A: high range in four bytes. */
 export class Bag {
   readonly p: number[] = []; readonly n: number[] = []; readonly c: number[] = []; readonly t: number[] = []; readonly w: number[] = []; readonly i: number[] = []; readonly a: number[] = [];
+  /** Metres each vertex is raised or lowered so that a house stands level on a slope; NaN: it follows the ground. */
+  readonly o: number[] = [];
+  /** Rise of the land under the house being built: all of it but its foot is held at this one height, so a terrace climbs in steps. Not set: follows the ground. */
+  home?: number;
   private readonly m = new THREE.Matrix4(); private readonly v = new THREE.Vector3(); private readonly nv = new THREE.Vector3(); private readonly l = [0, 0, 0]; private s = 0; private d = 0;
   /** Small lights of the object being built: world position, strength, colour. */
   extra: { p: THREE.Vector3; i: number; c: RGB }[] = [];
@@ -67,12 +73,12 @@ export class Bag {
   get tris(): number { return this.i.length / 3; }
   /** Following shapes are in metres around this spot: -Z along the road, +X to the right of it. */
   at(s: number, d: number, y = 0, rot = 0, scale = 1): this {
-    const p = this.lay.t.at(s, d); this.s = s; this.d = d; if (this.lay.driven(s, d)) { this.m.makeScale(0, 0, 0).setPosition(p.x, y, p.z); return this; } /* shrunk to a point it is dropped when packed */ this.m.makeRotationY(p.h + rot); if (scale !== 1) this.m.scale(this.v.set(scale, scale, scale)); this.m.setPosition(p.x, y, p.z); return this;
+    this.home = undefined; const p = this.lay.t.at(s, d); this.s = s; this.d = d; if (this.lay.driven(s, d)) { this.m.makeScale(0, 0, 0).setPosition(p.x, y, p.z); return this; } /* shrunk to a point it is dropped when packed */ this.m.makeRotationY(p.h + rot); if (scale !== 1) this.m.scale(this.v.set(scale, scale, scale)); this.m.setPosition(p.x, y, p.z); return this;
   }
   /** Like at(), for something that stands off the track's own direction. */
-  stand(x: number, z: number, turn: number, s: number, d: number): this { this.s = s; this.d = d; this.m.makeRotationY(turn).setPosition(x, 0, z); return this; }
+  stand(x: number, z: number, turn: number, s: number, d: number, level = true): this { this.s = s; this.d = d; this.home = level ? this.lay.rise?.(x, z) : undefined; this.m.makeRotationY(turn).setPosition(x, 0, z); return this; }
   /** Following shapes are in world coordinates; s and d only tell the light where they are. */
-  origin(s: number, d: number): this { this.s = s; this.d = d; this.m.identity(); return this; }
+  origin(s: number, d: number): this { this.s = s; this.d = d; this.home = undefined; this.m.identity(); return this; }
   /** Same spot, moved and turned: for parts of one object. */
   part(x: number, y: number, z: number, ry = 0, rz = 0, rx = 0): () => void { const o = this.m.clone(); this.m.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(x, y, z)); return () => { this.m.copy(o); }; }
   /** World position of a point of the current object. */
@@ -84,7 +90,7 @@ export class Bag {
     if (hr.sun) e[0] = e[1] = e[2] = burns ? Math.min(k.glow!, 3) * hr.lamp : 1; else if (k.glow) e[0] = e[1] = e[2] = k.glow; else if (k.leaf) { this.lay.light(P.x, P.y, P.z, -N.x, -N.y, -N.z, this.s, this.d, e); const [a, f, g] = e; this.lay.light(P.x, P.y, P.z, N.x, N.y, N.z, this.s, this.d, e); e[0] = e[0] * 0.9 + a * 0.55; e[1] = e[1] * 0.95 + f * 0.6; e[2] = e[2] * 0.8 + g * 0.3; } else if (k.soft) { this.lay.light(P.x, P.y, P.z, N.x * 0.5, 0.4 + N.y * 0.5, N.z * 0.5, this.s, this.d, e); } else this.lay.light(P.x, P.y, P.z, N.x, N.y, N.z, this.s, this.d, e);
     if (!k.glow && !hr.sun) for (const x of this.extra) { const dx = x.p.x - P.x, dy = x.p.y - P.y, dz = x.p.z - P.z, q = dx * dx + dy * dy + dz * dz, w = (x.i * Math.max(0, ((dx * N.x + dy * N.y + dz * N.z) / Math.sqrt(q + 0.01)) * 0.8 + 0.2)) / (q + 0.7); for (let j = 0; j < 3; j++) e[j] += w * x.c[j]; }
     const c = k.cell ?? WHITE, r = k.c[0] * e[0], g = k.c[1] * e[1], b = k.c[2] * e[2], m = Math.max(r, g, b, 1e-5);
-    this.a.push(0); this.p.push(P.x, P.y, P.z); this.n.push(N.x, N.y, N.z, k.gloss ?? 0); this.c.push(r / m, g / m, b / m, Math.sqrt(Math.min(1, (burns ? 8 + Math.min(m, 7.9) : hr.sun ? Math.min(m, 7.8) : m) / 16))); this.t.push(c[0] + (c[2] - c[0]) * u, c[1] + (c[3] - c[1]) * v); this.w.push((k.sway ?? 0) * (k.hang === 'u' ? u : k.hang === 'v' ? 1 - v : 1)); return this.p.length / 3 - 1;
+    this.o.push(this.home === undefined || P.y <= KERB + 0.02 ? NaN : this.home - this.lay.rise!(P.x, P.z)); this.a.push(0); this.p.push(P.x, P.y, P.z); this.n.push(N.x, N.y, N.z, k.gloss ?? 0); this.c.push(r / m, g / m, b / m, Math.sqrt(Math.min(1, (burns ? 8 + Math.min(m, 7.9) : hr.sun ? Math.min(m, 7.8) : m) / 16))); this.t.push(c[0] + (c[2] - c[0]) * u, c[1] + (c[3] - c[1]) * v); this.w.push((k.sway ?? 0) * (k.hang === 'u' ? u : k.hang === 'v' ? 1 - v : 1)); return this.p.length / 3 - 1;
   }
   /** Corners anticlockwise from bottom left as seen from outside; normal from the corners unless given. */
   quad(a: RGB, b: RGB, c: RGB, d: RGB, k: Look, uv: readonly [number, number, number, number] = [0, 0, 1, 1], n?: readonly RGB[]): void {
@@ -114,28 +120,30 @@ export class Bag {
       for (let i = 0; i <= seg; i++) { const f = (i / seg) * Math.PI * 2, c = Math.cos(f), s = Math.sin(f), n: RGB = [a.x * c + b.x * s, a.y * c + b.y * s, a.z * c + b.z * s], id = this.vert(q.x + n[0] * r, q.y + n[1] * r, q.z + n[2] * r, ...n, i / seg, j / (V.length - 1), k); if (!i && !j) base = id; if (i && j) { const o = base + j * (seg + 1) + i; this.i.push(o - seg - 2, o - seg - 1, o, o - seg - 2, o, o - 1); } } });
   }
   /** An exact copy, to be added to on its own. */
-  clone(): Bag { const o = new Bag(this.lay); for (const k of ['p', 'n', 'c', 't', 'w', 'i', 'a'] as const) { const a = this[k], b = o[k]; for (let j = 0; j < a.length; j++) b.push(a[j]); } return o; }
+  clone(): Bag { const o = new Bag(this.lay); for (const k of ['p', 'n', 'c', 't', 'w', 'i', 'a', 'o'] as const) { const a = this[k], b = o[k]; for (let j = 0; j < a.length; j++) b.push(a[j]); } return o; }
   /** Vertices closer than `cell` become one: a cheap distant or mirrored copy. */
   thin(cell: number): Bag {
-    const o = new Bag(this.lay), id = new Map<string, number>(), map: number[] = [], sum: number[] = [];
+    const o = new Bag(this.lay), id = new Map<string, number>(), map: number[] = [], sum: number[] = [], level: number[] = [];
     for (let v = 0; v < this.p.length / 3; v++) {
       const [x, y, z] = [this.p[v * 3], this.p[v * 3 + 1], this.p[v * 3 + 2]], key = this.a[v] ? 'veil' : `${Math.round(x / cell)},${Math.round(y / cell)},${Math.round(z / cell)}`; let j = id.get(key);
-      if (j === undefined) { id.set(key, (j = o.p.length / 3)); o.p.push(0, 0, 0); o.n.push(0, 0, 0, 0); o.c.push(...this.c.slice(v * 4, v * 4 + 4)); o.t.push(this.t[v * 2], this.t[v * 2 + 1]); o.w.push(0); o.a.push(0); sum.push(0); }
-      map.push(j); sum[j]++; [x, y, z].forEach((q, k) => { o.p[j * 3 + k] += q; o.n[j * 4 + k] += this.n[v * 4 + k]; }); if (this.c[v * 4 + 3] > o.c[j * 4 + 3]) for (let k = 0; k < 4; k++) o.c[j * 4 + k] = this.c[v * 4 + k];
+      if (j === undefined) { id.set(key, (j = o.p.length / 3)); o.p.push(0, 0, 0); o.n.push(0, 0, 0, 0); o.c.push(...this.c.slice(v * 4, v * 4 + 4)); o.t.push(this.t[v * 2], this.t[v * 2 + 1]); o.w.push(0); o.a.push(0); o.o.push(0); sum.push(0); level.push(0); }
+      map.push(j); sum[j]++; if (!Number.isNaN(this.o[v])) { o.o[j] += this.o[v]; level[j]++; } [x, y, z].forEach((q, k) => { o.p[j * 3 + k] += q; o.n[j * 4 + k] += this.n[v * 4 + k]; }); if (this.c[v * 4 + 3] > o.c[j * 4 + 3]) for (let k = 0; k < 4; k++) o.c[j * 4 + k] = this.c[v * 4 + k];
     }
-    sum.forEach((q, j) => { for (let k = 0; k < 3; k++) o.p[j * 3 + k] /= q; }); const seen = new Set<string>();
+    sum.forEach((q, j) => { o.o[j] = level[j] ? o.o[j] / level[j] : NaN; for (let k = 0; k < 3; k++) o.p[j * 3 + k] /= q; }); const seen = new Set<string>();
     for (let k = 0; k < this.i.length; k += 3) { const a = map[this.i[k]], b = map[this.i[k + 1]], c = map[this.i[k + 2]]; if (a === b || b === c || a === c || [a, b, c].includes(id.get('veil')!)) continue; const key = [a, b, c].sort((x, y) => x - y).join(); if (seen.has(key)) continue; seen.add(key); o.i.push(a, b, c); }
     return o;
   }
   mesh(mat: THREE.Material): THREE.Mesh {
     const N = this.p.length / 3, box = new THREE.Box3().setFromArray(this.p), o = box.getCenter(new THREE.Vector3()), g = new THREE.BufferGeometry(), pos = new Float32Array(N * 3), nrm = new Int8Array(N * 4), gls = new Uint8Array(N * 4), col = new Uint8Array(N * 4), uv = new Uint16Array(N * 2), idx: number[] = [];
-    for (let v = 0; v < N; v++) { pos[v * 3] = this.p[v * 3] - o.x; pos[v * 3 + 1] = this.p[v * 3 + 1] - o.y; pos[v * 3 + 2] = this.p[v * 3 + 2] - o.z; const L = Math.hypot(this.n[v * 4], this.n[v * 4 + 1], this.n[v * 4 + 2]) || 1; for (let k = 0; k < 3; k++) nrm[v * 4 + k] = Math.round((this.n[v * 4 + k] / L) * 127); gls[v * 4] = Math.round(this.n[v * 4 + 3] * 255); gls[v * 4 + 1] = Math.round(Math.min(1, this.w[v] * 2) * 255); gls[v * 4 + 2] = Math.round(this.a[v] * 255); for (let k = 0; k < 4; k++) col[v * 4 + k] = Math.round(this.c[v * 4 + k] * 255); uv[v * 2] = Math.round(this.t[v * 2] * 65535); uv[v * 2 + 1] = Math.round(this.t[v * 2 + 1] * 65535); }
+    for (let v = 0; v < N; v++) { pos[v * 3] = this.p[v * 3] - o.x; pos[v * 3 + 1] = this.p[v * 3 + 1] - o.y; pos[v * 3 + 2] = this.p[v * 3 + 2] - o.z; const L = Math.hypot(this.n[v * 4], this.n[v * 4 + 1], this.n[v * 4 + 2]) || 1; for (let k = 0; k < 3; k++) nrm[v * 4 + k] = Math.round((this.n[v * 4 + k] / L) * 127); gls[v * 4] = Math.round(this.n[v * 4 + 3] * 255); gls[v * 4 + 1] = Math.round(Math.min(1, this.w[v] * 2) * 255); gls[v * 4 + 2] = Math.round(this.a[v] * 255); gls[v * 4 + 3] = levelByte(this.o[v]); for (let k = 0; k < 4; k++) col[v * 4 + k] = Math.round(this.c[v * 4 + k] * 255); uv[v * 2] = Math.round(this.t[v * 2] * 65535); uv[v * 2 + 1] = Math.round(this.t[v * 2 + 1] * 65535); }
     const same = (a: number, b: number): boolean => this.p[a * 3] === this.p[b * 3] && this.p[a * 3 + 1] === this.p[b * 3 + 1] && this.p[a * 3 + 2] === this.p[b * 3 + 2];
     for (let k = 0; k < this.i.length; k += 3) { const [a, b, c] = [this.i[k], this.i[k + 1], this.i[k + 2]]; if (!same(a, b) && !same(b, c) && !same(a, c)) idx.push(a, b, c); }
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(nrm, 4), 3, 0, true)); g.setAttribute('gloss', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(gls, 4), 3, 0, true)); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setIndex(new THREE.BufferAttribute(N < 65536 ? new Uint16Array(idx) : new Uint32Array(idx), 1)); g.computeBoundingSphere();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(nrm, 4), 3, 0, true)); g.setAttribute('gloss', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(gls, 4), 4, 0, true)); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2, true)); g.setIndex(new THREE.BufferAttribute(N < 65536 ? new Uint16Array(idx) : new Uint32Array(idx), 1)); g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.position.copy(o); return m;
   }
 }
+/** A house's own rise or fall against the land under it, 1/64 m a step; 0: not held level. */
+const levelByte = (o: number): number => (Number.isNaN(o) ? 0 : Math.max(1, Math.min(255, Math.round(o * 64) + 128)));
 /** The atlas keeps a white square here for plain colours. */
 export const WHITE: Cell = [2030 / 2048, 1 - 1010 / 1024, 2032 / 2048, 1 - 1008 / 1024];
 

@@ -6,6 +6,7 @@
  * bumper and stars the rear window. An undamaged car skips it all.
  */
 import * as THREE from 'three';
+import { streetHour } from './paint';
 
 export const SPOTS = 6;
 const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
@@ -104,7 +105,7 @@ const VERT = `
   }
 `;
 
-const HEAD = UNI + `float dmgBare = 0., dmgDull = 0., dmgOut = 0.;
+const HEAD = UNI + `uniform float dmgHour; float dmgBare = 0., dmgDull = 0., dmgOut = 0.;
 float dmgHash(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
 float dmgNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(dmgHash(i), dmgHash(i + vec2(1., 0.)), f.x), mix(dmgHash(i + vec2(0., 1.)), dmgHash(i + 1.), f.x), f.y); }
 // One layer of scratches: rows n to the metre, each cut into strokes of its own length, slant and width that taper to nothing at both ends.
@@ -139,6 +140,7 @@ const FRAG = `
     float seam = 1. - smoothstep(.3, .9, fwidth(p.y * 14.)), h = 0.;
     // On a lid or a roof height barely changes, so the marks run across it by x instead
     bool lid = abs(normalize(cross(dFdx(p), dFdy(p))).y) > .75;
+    vec3 px = dFdx(p), py = dFdy(p); vec2 dh = vec2(0.);
     float wx = fwidth(p.x - .05 * p.z), wy = fwidth(p.y - .05 * (p.z + p.x)), sw = lid ? wx : wy;
     if (scr + dent + br > 0.) {
       // Strokes along the car in three sizes, bowed a little; where the rub was hardest they are many, wide and down to the metal
@@ -157,18 +159,20 @@ const FRAG = `
       diffuseColor.rgb *= 1. - .8 * crack; totalEmissiveRadiance *= 1. - .92 * dmgOut;
       dmgBare = max(bare, crack); dmgDull = max(dmgBare * .85, min(dent * 9., .5)); // a creased panel mirrors the street badly
       // Lit by the very depth the vertices moved by: creases stay sharp between them too
-      h = -dent - bare * .0008;
+      h = -bare * .0008;
+      // Depth a pixel over, worked out anew at every pixel: taking the difference between neighbours gives blocks of two by two
+      if (dent > 0.) dh = -vec2(length(dmgPush(p + px)) - dent, length(dmgPush(p + py)) - dent);
       // The hollow sits in its own shade, and the paint has split along the sharpest folds
       float deep_ = smoothstep(.006, .075, dent);
       // Scuffed where it was struck: rubbed matt and grey in blotches, so even a middling blow reads from behind
-      float scuff = smoothstep(.008, .03, dent) * smoothstep(.42, .7, dmgNoise(vec2(p.z * 11. + p.x * 7., p.y * 17.)));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.24, .235, .23), scuff * .75); dmgBare = max(dmgBare, scuff);
+      float scuff = smoothstep(.008, .03, dent) * smoothstep(.35, .85, dmgNoise(vec2(p.z * 11. + p.x * 7., p.y * 17.)) * .65 + dmgNoise(vec2(p.y * 41. - p.z * 9., p.z * 37. + p.x * 29.)) * .35);
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .55 + .035, scuff * .7); dmgBare = max(dmgBare, scuff * .6); // the paint's own colour, dulled: grey blotches read as camouflage
       diffuseColor.rgb *= 1. - .4 * deep_ * (.55 + .45 * dmgNoise(p.zy * 6.));
-      float split = deep_ * step(.62, dmgNoise(vec2(p.z * 7. + p.y * 3., p.y * 38.)));
+      float vein = abs(dmgNoise(vec2(p.z * 8. + p.y * 5., p.y * 13. - p.x * 6.)) - .5), split = deep_ * (1. - smoothstep(.012, .045, vein)) * smoothstep(.4, .6, dmgNoise(p.zy * 4.7 + 3.1)) * seam; // thin splits that start and stop
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.3, .29, .27), split * .8); dmgBare = max(dmgBare, split);
     }
     diffuseColor.rgb = mix(diffuseColor.rgb * (1. - .45 * shade), diffuseColor.rgb * 1.5 + .06, lip) * (1. - .93 * gap); totalEmissiveRadiance *= 1. - gap; dmgDull = max(dmgDull, gap); dmgBare = max(dmgBare, gap);
-    vec2 dh = clamp(vec2(dFdx(h), dFdy(h)), -.035, .035); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+    dh = clamp(dh + vec2(dFdx(h), dFdy(h)), -.035, .035); vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
     if (dh != vec2(0.)) {
       vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
       float det = dot(sx, r1) * faceDirection;
@@ -184,11 +188,16 @@ const FRAG = `
 export const dented = <M extends THREE.Material>(mat: M, damage: Damage): M => {
   const was = mat.onBeforeCompile, key = mat.customProgramCacheKey();
   mat.onBeforeCompile = (s, r) => {
-    was.call(mat, s, r); Object.assign(s.uniforms, damage.uniforms);
+    was.call(mat, s, r); Object.assign(s.uniforms, damage.uniforms, { dmgHour: streetHour });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + UNI).replace('#include <begin_vertex>', '#include <begin_vertex>' + VERT);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD)
       .replace('#include <lights_physical_fragment>', FRAG + '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1. - dmgBare;\n#endif')
-      .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, min(outgoingLight, diffuseColor.rgb * .5 + .03), dmgDull); // scraped paint mirrors nothing\n#ifdef TAIL\nif (abs(vPbr.w - 3.) < .5) outgoingLight *= 1. - .99 * dmgOut; // a broken tail lamp is dark: it is unlit, so the glow has no other switch\n#endif\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', `#ifdef USE_FOG
+    if (dmgHour < .5) { // night, on the road: the player's dipped beams on the cars ahead, from the eye as in the city's beams() (race/world/shader.ts)
+      float ahead = vViewPosition.z - 6., aside = -vViewPosition.x / (1.6 + max(ahead, 0.) * .34);
+      outgoingLight += min(diffuseColor.rgb + .02, vec3(.55)) * vec3(.62, .64, .68) * smoothstep(1., 8., ahead) * exp(-aside * aside) / (1. + ahead * ahead * .0011) * max(dot(normal, normalize(vViewPosition)), 0.) * mix(1., .2, smoothstep(.7, 1.25, vDm.y)); }
+#endif
+` + 'outgoingLight = mix(outgoingLight, min(outgoingLight, diffuseColor.rgb * .5 + .03), dmgDull); // scraped paint mirrors nothing\n#ifdef TAIL\nif (abs(vPbr.w - 3.) < .5) outgoingLight *= 1. - .99 * dmgOut; // a broken tail lamp is dark: it is unlit, so the glow has no other switch\n#endif\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => `${key}|dmg`; return mat;
 };

@@ -62,7 +62,7 @@ export class World {
     setHour(hour, rain); // before anything is built: shaders and baked vertices read it
     const t = track;
     const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
-    this.field = new Field(t); if (!q.has('flat')) hills(this.group, this.field, () => inMirror.value > 0); // ?flat: review only, the picture without them
+    this.field = new Field(t); if (!q.has('flat')) lay.rise = (x, z) => this.field.at(x, z), hills(this.group, this.field, () => inMirror.value > 0); // ?flat: review only, the picture without them
     const free = (o: THREE.Mesh, mirror: boolean, tol = 0.08, min = 6): void => { this.lift(o, tol, min); this.group.add(o); if (!mirror) this.wet.push(o); };
     free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); if (t.place === 'yildirim') free(mountain(), true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false, 0.004, 3); // road and paint lie within 6 mm of each other
     const earth = new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide }); const flatLand = new THREE.Mesh(land(lay), earth); if (!lay.sea && !q.has('flat')) flatLand.position.y = this.field.low; /* under the deepest hollow */ free(flatLand, false); for (const m of q.has('flat') ? [] : slopes(this.field, earth)) free(m, false, 1e9);
@@ -71,7 +71,7 @@ export class World {
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
     // A dense quarter (close blocks, kerbs lined with cars) keeps its near detail in half chunks, so less of it is drawn behind and beside the camera
     const dense = lay.place.street.edge === 'kerb', cut = dense ? 2 : 1, atN = (s: number): number => Math.min(n * cut - 1, Math.floor((((s % t.length) + t.length) % t.length) / (D.chunk / cut)));
-    const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), lit = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts()), used = new Set<number>();
+    const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), lit = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts(lay)), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c], lit[c]); }
     const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars); sideLane(lay, s => halves[atN(s)], this.lights, spots, wisps, cars);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built

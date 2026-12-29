@@ -120,7 +120,7 @@ const lifting = (own: Compile): Compile => {
   let f = wrapped.get(own); if (f) return f;
   f = function (this: THREE.Material, s, r) {
     own.call(this, s, r); if ((this as THREE.RawShaderMaterial).isRawShaderMaterial || s.vertexShader.includes('hlMain')) return;
-    Object.assign(s.uniforms, { hlMap: map, hlBox: box, hlOn: on }); s.vertexShader = s.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void hlMain()') + LIFT;
+    Object.assign(s.uniforms, { hlMap: map, hlBox: box, hlOn: on }); s.vertexShader = s.vertexShader.replace(/void\s+main\s*\(\s*(void)?\s*\)/, 'void hlMain()') + (s.vertexShader.includes('hlLev') ? LIFT.replace('-hlOn.y', '-hlOn.y+hlLev') : LIFT);
   };
   f.toString = () => own.toString(); // three tells programs apart by this text
   wrapped.set(own, f); wrapped.set(f, f); return f;
@@ -180,7 +180,10 @@ export const drape = (g: THREE.BufferGeometry, at: THREE.Vector3, field: Field, 
   const P = g.getAttribute('position'), index = g.index; if (!index || (g as THREE.InstancedBufferGeometry).isInstancedBufferGeometry) return;
   const x: number[] = [], z: number[] = [], y: number[] = [], made: [number, number][] = [], mids = new Map<string, number>(), deep: number[] = [], n = P.count;
   for (let i = 0; i < n; i++) { x.push(P.getX(i) + at.x); y.push(P.getY(i) + at.y); z.push(P.getZ(i) + at.z); }
+  // What a house holds level (kit.ts Bag.home) keeps its long edges straight whatever the land does
+  const gl = g.getAttribute('gloss'), ax = g.getAttribute('ax'), level = gl?.itemSize === 4 ? (i: number): boolean => i < n && gl.getW(i) > 0 : ax?.itemSize === 3 ? (i: number): boolean => i < n && ax.getZ(i) !== 0 : (): boolean => false;
   const mid = (a: number, b: number): number => {
+    if (level(a) || level(b)) return -1;
     const dx = x[b] - x[a], dz = z[b] - z[a], l = Math.hypot(dx, dz); if (!(l >= min && l <= 600) || Math.max(deep[a] ?? 0, deep[b] ?? 0) >= 6) return -1; // judged by the two ends alone, so it ends and neighbours agree // the sea and the far shore are level
     const key = a < b ? `${a},${b}` : `${b},${a}`; let m = mids.get(key); if (m !== undefined) return m;
     const ha = field.at(x[a], z[a]), hb = field.at(x[b], z[b]); let off = 0; for (const t of [0.25, 0.5, 0.75]) off = Math.max(off, Math.abs(field.at(x[a] + dx * t, z[a] + dz * t) - (ha + (hb - ha) * t)));
