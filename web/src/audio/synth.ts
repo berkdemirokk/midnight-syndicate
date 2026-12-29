@@ -1,7 +1,7 @@
 /** Every sound but the music is made here, as plain sample arrays: nothing to download or decode, and tests can read them.
  *  Loops are periodic by construction (whole engine cycles, filters run round the loop), so they have no seam. */
 export const SR = 32000;
-export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c' | 'f4a' | 'v8h';
+export type Engine = 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c' | 'f4a' | 'v8h' | 'i4c';
 
 interface Design {
   idle: number; red: number;
@@ -63,6 +63,10 @@ export const ENGINES: Record<Engine, Design> = {
   // Flat-plane V8 with turbos and an electric motor beside it: even firing like the racing one, but lower, fuller and smoothed by the turbines.
   v8h: { idle: 900, red: 8500, banks: 'ABABABAB', pipe: [0.0025, 0.00256], level: [1, 0.9], lag: 0.0001, header: 0.00012, uneven: 0, width: 0.55, drive: 1.9, bright: 5600, rough: 0.1, turbo: true,
     body: [[190, 1.2, 4], [800, 1.6, 5], [2400, 2, 3]], intake: [760, 0.6], pops: [5, 0.3], bark: [0.3, 1.25] },
+  // The family saloon's carburetted straight four: one pipe, even pulses on second order, a cheap cast manifold that blurs them a little,
+  // the airbox gulping under the bonnet and a thin panel drone in the cabin. Low red line, no drama: busy and honest.
+  i4c: { idle: 850, red: 6200, banks: 'AAAA', pipe: [0.0033, 0.0033], level: [1, 1], lag: 0, header: 0.0004, uneven: 0, width: 0.52, drive: 1.7, bright: 3500, rough: 0.2,
+    body: [[130, 1.3, 4], [410, 1.7, 5], [1450, 2.2, 2]], intake: [460, 1.4], pops: [2, 0.2], bark: [0.18, 0.9] },
   // Straight five, firing 1-2-4-5-3: even beats at order 2.5, but each runner is a different length, so half orders throb under it.
   i5t: { idle: 850, red: 7400, banks: 'AAAAA', pipe: [0.0026, 0.0026], level: [1, 1], lag: 0, header: 0.0001, uneven: 0, width: 0.5, drive: 1.9, bright: 4800, rough: 0.13, turbo: true,
     runner: [0.0011, 0.00055, 0.00055, 0.0011, 0], lift: [0.78, 1, 1.1, 0.84, 1.22], body: [[260, 1.2, 5], [620, 1.8, 4], [1900, 2.2, 3]], intake: [880, 0.6], pops: [5, 0.36], bark: [0.3, 1.2] },

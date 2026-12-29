@@ -1,11 +1,11 @@
 /** Every car in the game: what the runtime needs without loading a design file. */
 import type { Spec } from '../race/sim';
 export interface Dim { length: number; axleF: number; axleR: number; wheelR: number; trackF: number; trackR: number; tyreWF: number; tyreWR: number; }
-export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante' | 'meridian' | 'sperber' | 'corsaro' | 'vesper' | 'solara';
+export type CarId = 'kagero' | 'aurelion' | 'lumessa' | 'falke' | 'furore' | 'vantaro' | 'funke' | 'halcyon' | 'kante' | 'meridian' | 'sperber' | 'corsaro' | 'vesper' | 'solara' | 'yakamoz';
 export interface CarEntry {
   id: CarId; maker: string; name: string; grade: 'S' | 'A' | 'B'; kind: { tr: string; en: string };
   dim: Dim; spec: Spec; paint: string; caliper: string; rim: string; roof?: string; // roof: fixed colour of the 'gloss' roof panel when it is not paint
-  engine: 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c' | 'f4a' | 'v8h'; ready: boolean; // ready: baked, reviewed and selectable
+  engine: 'v6' | 'v8' | 'v12' | 'f6' | 'v8f' | 'v12r' | 'i6t' | 'v8b' | 'i5t' | 'v12g' | 'f6m' | 'v12c' | 'f4a' | 'v8h' | 'i4c'; ready: boolean; // ready: baked, reviewed and selectable
 }
 export const FLEET: Record<CarId, CarEntry> = {
   kagero: { id: 'kagero', maker: 'Kairova', name: 'Kagero', grade: 'A', kind: { tr: 'Spor kupe', en: 'Sports coupe' }, dim: { length: 4.52, axleF: 1.012, axleR: 3.733, wheelR: 0.372, trackF: 0.825, trackR: 0.82, tyreWF: 0.265, tyreWR: 0.3 },
@@ -36,5 +36,7 @@ export const FLEET: Record<CarId, CarEntry> = {
     spec: { engine: 9.6, top: 75, grip: 15.9, mass: 850, drift: 1.25, aero: 0.92, brake: 13 }, paint: '#b4bac0', caliper: '#3a3c40', rim: '#aeb1b5', engine: 'f4a', ready: true },
   solara: { id: 'solara', maker: 'Ravenholt', name: 'Solara', grade: 'S', kind: { tr: 'Üstü açık hibrit hiper spor', en: 'Open hybrid hypercar' }, dim: { length: 4.7, axleF: 1.04, axleR: 3.74, wheelR: 0.36, trackF: 0.845, trackR: 0.83, tyreWF: 0.27, tyreWR: 0.345 },
     spec: { engine: 11.1, top: 89, grip: 17.9, mass: 1500, drift: 0.97, aero: 0.95, brake: 15.8 }, paint: '#c3101c', caliper: '#e0a512', rim: '#24262a', engine: 'v8h', ready: true },
+  yakamoz: { id: 'yakamoz', maker: 'Bosfor', name: 'Yakamoz', grade: 'B', kind: { tr: 'Doksanlar aile sedanı', en: 'Nineties family saloon' }, dim: { length: 4.25, axleF: 0.84, axleR: 3.29, wheelR: 0.3, trackF: 0.74, trackR: 0.735, tyreWF: 0.175, tyreWR: 0.175 },
+    spec: { engine: 8.4, top: 62, grip: 15, mass: 1050, drift: 1.3, aero: 1.05, brake: 12.5 }, paint: '#c9b98f', caliper: '#3a3c40', rim: '#aeb1b5', engine: 'i4c', ready: true },
 };
 export const READY = (): CarEntry[] => Object.values(FLEET).filter(c => c.ready);
