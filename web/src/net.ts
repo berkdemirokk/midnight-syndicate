@@ -118,14 +118,19 @@ export const readState = (b: Uint8Array): State | null => {
 };
 
 /** The language the phones speak: raise it whenever a message changes. A friend invite passes the player group by, so everyone says it. */
-export const TALK = 4;
+export const TALK = 5; // 5: a race or a drift, and each phone's drift score
 export type Event =
-  | { t: 'hello'; v?: number; car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky }
-  | { t: 'start'; seed: number; place: PlaceId; sky: Sky; ids: string[] }
+  | { t: 'hello'; v?: number; car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; kind?: Kind }
+  | { t: 'start'; seed: number; place: PlaceId; sky: Sky; ids: string[]; kind?: Kind }
+  | { t: 'score'; s: number }
   | { t: 'loaded' } | { t: 'go' } | { t: 'ping'; n: number } | { t: 'pong'; n: number } | { t: 'bye' };
 /** The weathers offered to a player; rain falls at night. */
 export type Sky = 'night' | 'sunset' | 'rain';
 export const SKIES: Sky[] = ['night', 'sunset', 'rain'];
+/** What the room races: a race to the line, or a drift where the best score wins. */
+export type Kind = 'race' | 'drift';
+export const KINDS: Kind[] = ['race', 'drift'];
+const isKind = (x: unknown): x is Kind => KINDS.includes(x as Kind);
 const isPlace = (x: unknown): x is PlaceId => typeof x === 'string' && Object.hasOwn(PLACES, x), isSky = (x: unknown): x is Sky => SKIES.includes(x as Sky);
 export const packEvent = (e: Event): Uint8Array => new TextEncoder().encode(JSON.stringify(e));
 /** Events are short JSON; every field is checked and rebuilt, nothing is passed through. */
@@ -137,10 +142,11 @@ export const readEvent = (b: Uint8Array): Event | null => {
   if ((m.t === 'ping' || m.t === 'pong') && int(m.n, 1e9)) return { t: m.t, n: m.n };
   if (m.t === 'hello' && typeof m.car === 'string' && Object.hasOwn(FLEET, m.car) && typeof m.paint === 'string' && /^#[0-9a-f]{6}$/i.test(m.paint)) {
     const look = readLook(m.look).look; if (look) { delete look.plate; delete look.had; } // a stranger writes nothing on screen
-    return { t: 'hello', ...(int(m.v, 1e6) ? { v: m.v } : {}), car: m.car as CarId, paint: m.paint, ...(look ? { look } : {}), ...(m.ready === true ? { ready: true } : {}), ...(isPlace(m.place) ? { place: m.place } : {}), ...(isSky(m.sky) ? { sky: m.sky } : {}) };
+    return { t: 'hello', ...(int(m.v, 1e6) ? { v: m.v } : {}), car: m.car as CarId, paint: m.paint, ...(look ? { look } : {}), ...(m.ready === true ? { ready: true } : {}), ...(isPlace(m.place) ? { place: m.place } : {}), ...(isSky(m.sky) ? { sky: m.sky } : {}), ...(isKind(m.kind) ? { kind: m.kind } : {}) };
   }
   if (m.t === 'start' && int(m.seed, 1e9) && isPlace(m.place) && isSky(m.sky) && Array.isArray(m.ids) && m.ids.length >= 1 && m.ids.length <= 4 && m.ids.every(i => typeof i === 'string' && i.length <= 80) && new Set(m.ids).size === m.ids.length)
-    return { t: 'start', seed: m.seed, place: m.place, sky: m.sky, ids: m.ids as string[] };
+    return { t: 'start', seed: m.seed, place: m.place, sky: m.sky, ids: m.ids as string[], ...(isKind(m.kind) ? { kind: m.kind } : {}) };
+  if (m.t === 'score' && int(m.s, 1e7)) return { t: 'score', s: m.s };
   return null;
 };
 
@@ -168,12 +174,12 @@ export class Buffer {
 }
 
 // ---------- the session
-export interface Peer { name: string; car?: CarId; paint?: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; buf: Buffer; heard: number; loaded: boolean; }
-export interface Me { car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; }
-export interface Setup { seed: number; place: PlaceId; sky: Sky; /** humans, in grid order */ ids: string[]; }
+export interface Peer { name: string; car?: CarId; paint?: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; kind?: Kind; /** drift: its score once it has finished */ score?: number; buf: Buffer; heard: number; loaded: boolean; }
+export interface Me { car: CarId; paint: string; look?: Look; ready?: boolean; place?: PlaceId; sky?: Sky; kind?: Kind; }
+export interface Setup { seed: number; place: PlaceId; sky: Sky; /** humans, in grid order */ ids: string[]; kind?: Kind; }
 /** Everyone drives the same figures online: cars and looks differ, speed does not. */
 export const ONLINE_SPEC: Spec = FLEET.kagero.spec;
-export const onlineEvent = (place: PlaceId, sky: Sky): RaceEvent => ({ mode: 'circuit', id: 'online', chapter: 0, name: { tr: 'Online Yarış', en: 'Online Race' }, laps: 2, place, time: sky === 'sunset' ? 'sunset' : 'night', rain: sky === 'rain', skills: [0.93, 0.91, 0.89], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 });
+export const onlineEvent = (place: PlaceId, sky: Sky, kind: Kind = 'race'): RaceEvent => ({ mode: kind === 'drift' ? 'drift' : 'circuit', id: 'online', chapter: 0, name: { tr: 'Online Yarış', en: 'Online Race' }, laps: 2, place, time: sky === 'sunset' ? 'sunset' : 'night', rain: sky === 'rain', skills: [0.93, 0.91, 0.89], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 });
 const GRID = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2]], TIMEOUT = 5;
 
 export class Session {
@@ -197,19 +203,22 @@ export class Session {
   /** At least two, and everyone has said they are ready. */
   get all(): boolean { return this.ready && !!this.mine.ready && [...this.peers.values()].every(p => p.ready); }
   /** The most voted place and weather; a tie goes to the host's own choice, then to the first. */
-  tally(): { place: PlaceId; sky: Sky } {
+  tally(): { place: PlaceId; sky: Sky; kind: Kind } {
     const votes = [this.mine, ...this.peers.values()], host = [...this.peers].find(([id]) => id < this.me && this.isHost(id))?.[1] ?? this.mine;
-    const top = <V>(list: V[], own: V | undefined, pick: (v: { place?: PlaceId; sky?: Sky }) => V | undefined): V => { const n = (x: V): number => votes.filter(v => pick(v) === x).length + (x === own ? 0.5 : 0); return list.reduce((a, b) => (n(b) > n(a) ? b : a)); };
-    return { place: top(Object.keys(PLACES) as PlaceId[], host.place, v => v.place), sky: top(SKIES, host.sky, v => v.sky) };
+    const top = <V>(list: V[], own: V | undefined, pick: (v: { place?: PlaceId; sky?: Sky; kind?: Kind }) => V | undefined): V => { const n = (x: V): number => votes.filter(v => pick(v) === x).length + (x === own ? 0.5 : 0); return list.reduce((a, b) => (n(b) > n(a) ? b : a)); };
+    return { place: top(Object.keys(PLACES) as PlaceId[], host.place, v => v.place), sky: top(SKIES, host.sky, v => v.sky), kind: top(KINDS, host.kind, v => v.kind) };
   }
   /** Host only. */
-  start(place: PlaceId, sky: Sky, seed = 1 + Math.floor(Math.random() * 1e6)): void {
+  start(place: PlaceId, sky: Sky, kind: Kind = 'race', seed = 1 + Math.floor(Math.random() * 1e6)): void {
     if (!this.host || !this.ready || this.setup) return;
-    this.setup = { seed, place, sky, ids: [this.me, ...this.peers.keys()].sort() }; this.say({ t: 'start', ...this.setup }); this.begun();
+    this.setup = { seed, place, sky, kind, ids: [this.me, ...this.peers.keys()].sort() }; this.say({ t: 'start', ...this.setup }); this.begun();
   }
   private begun(): void { this.mine.ready = false; for (const p of this.peers.values()) p.ready = false; this.onstart(this.setup!); }
   /** Back to the waiting room with the same people; the finished race stands still behind it. */
-  rematch(): void { this.resting = true; this.setup = undefined; this.startAt = 0; this.mine.ready = false; this.say({ t: 'hello', v: TALK, ...this.mine }); }
+  /** Drift: my score at the line, told to the others (twice, a second apart, in case one is lost). */
+  tellScore(score: number): void { const s = Math.max(0, Math.min(1e7, Math.round(score))); this.say({ t: 'score', s }); setTimeout(() => this.say({ t: 'score', s }), 1000); }
+  onscore: () => void = () => {};
+  rematch(): void { for (const p of this.peers.values()) p.score = undefined; this.resting = true; this.setup = undefined; this.startAt = 0; this.mine.ready = false; this.say({ t: 'hello', v: TALK, ...this.mine }); }
   /** Whether a car of the race is driven by the computer. */
   bot(c: CarSim): boolean { return this.slots[this.slotOf.get(c)!] === null; }
   private take(from: string, data: Uint8Array): void {
@@ -222,8 +231,9 @@ export class Session {
       return;
     }
     const e = readEvent(data); if (!e) return;
-    if (e.t === 'hello') { if (e.v !== TALK) return this.drop(from); /* an older game: its cars would stand still here */ Object.assign(p, { car: e.car, paint: e.paint, look: e.look, ready: e.ready, place: e.place, sky: e.sky }); this.onchange(); }
-    else if (e.t === 'start') { if (this.setup || !this.isHost(from) || !e.ids.includes(this.me) || !e.ids.every(i => i === this.me || this.peers.has(i))) return; this.setup = { seed: e.seed, place: e.place, sky: e.sky, ids: e.ids }; this.rtt = 9; this.begun(); }
+    if (e.t === 'hello') { if (e.v !== TALK) return this.drop(from); /* an older game: its cars would stand still here */ Object.assign(p, { car: e.car, paint: e.paint, look: e.look, ready: e.ready, place: e.place, sky: e.sky, kind: e.kind }); this.onchange(); }
+    else if (e.t === 'start') { if (this.setup || !this.isHost(from) || !e.ids.includes(this.me) || !e.ids.every(i => i === this.me || this.peers.has(i))) return; this.setup = { seed: e.seed, place: e.place, sky: e.sky, kind: e.kind ?? 'race', ids: e.ids }; this.rtt = 9; this.begun(); }
+    else if (e.t === 'score') { p.score = e.s; this.onscore(); }
     else if (e.t === 'ping') this.say({ t: 'pong', n: e.n });
     else if (e.t === 'pong') { const d = ((Math.round(this.now() * 1000) % 1e9) - e.n) / 1000; if (d >= 0) this.rtt = Math.min(this.rtt, d); } // the quickest answer: the others were held up by loading
     else if (e.t === 'loaded') p.loaded = true;

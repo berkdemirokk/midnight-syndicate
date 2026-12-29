@@ -6,7 +6,7 @@ import type { Look } from '../career';
 import { FLEET, type CarId } from '../car/fleet';
 import { $, q } from '../ctx';
 import type { Garage } from '../garage';
-import { BroadcastTransport, NativeTransport, SKIES, Session, TALK, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Transport } from '../net';
+import { BroadcastTransport, KINDS, NativeTransport, SKIES, Session, TALK, cleanName, gc, listen, nativeReady, onlineEvent, packEvent, playerId, type Transport } from '../net';
 import { show } from './motion';
 import { placePicker } from './places';
 import { keep, settings } from './settings';
@@ -31,9 +31,10 @@ export class Lobby {
   private wanted = false; private timer = 0; private since = 0; private from = 0; private myName = ''; private myId = ''; private readonly pics = new Map<string, Promise<string>>();
   private readonly dialog = $<HTMLDialogElement>('#d-online');
   private readonly roads = placePicker(place => this.session?.update({ place }));
+  private readonly kind = make('div', '', 'seg'); private readonly kinds = KINDS.map(v => { const b = make('button', T.kinds[v]); b.append(make('small')); b.onclick = () => this.session?.update({ kind: v }); this.kind.append(b); return { v, b }; });
   private readonly sky = make('div', '', 'seg'); private readonly skies = SKIES.map(v => { const b = make('button', T.skies[v]); b.append(make('small')); b.onclick = () => this.session?.update({ sky: v }); this.sky.append(b); return { v, b }; });
   constructor(private readonly ui: Screens, private readonly garage: Garage, private readonly quick: () => void, rank: () => void) {
-    this.sky.role = 'group'; this.sky.ariaLabel = T.weather; $('#d-online h2').textContent = T.online; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
+    this.sky.role = 'group'; this.sky.ariaLabel = T.weather; this.kind.role = 'group'; this.kind.ariaLabel = T.kindLabel; $('#d-online h2').textContent = T.online; $('#o-rank').textContent = T.rank; $('#o-invite').textContent = T.invite; $('#o-fill').textContent = T.fill;
     $('#o-close').onclick = () => this.dialog.close(); $('#o-rank').onclick = rank; $('#o-invite').onclick = () => gc({ cmd: 'invite' }); $('#o-fill').onclick = () => this.fill();
     // However the room is closed, we are out of it; a race that has begun keeps its session
     this.dialog.addEventListener('close', () => { clearInterval(this.timer); const s = this.session; this.session = undefined; if (s && !s.setup) { s.leave(); if (s === this.live) $('#f-retry').hidden = true; } });
@@ -84,7 +85,7 @@ export class Lobby {
     this.session = session; this.since = performance.now() / 1000; this.from = 0;
     session.onchange = () => this.paint();
     session.onfail = why => { if (why === 'cancel') return this.dialog.close(); session.leave(); this.session = undefined; clearInterval(this.timer); this.none(); };
-    session.onstart = setup => { this.live = session; gc({ cmd: 'finish' }); this.dialog.close(); void this.ui.begin(onlineEvent(setup.place, setup.sky), session); };
+    session.onstart = setup => { this.live = session; gc({ cmd: 'finish' }); this.dialog.close(); void this.ui.begin(onlineEvent(setup.place, setup.sky, setup.kind), session); };
     if (!this.dialog.open) show(this.dialog);
     $('#o-invite').hidden = !nativeReady(); $('#o-go').onclick = () => session.update({ ready: !session.mine.ready });
     let beat = 0; clearInterval(this.timer); this.timer = window.setInterval(() => { this.clock(); if (nativeReady() && beat++ % 40 === 8) gc({ cmd: 'activity' }); }, 250);
@@ -98,12 +99,12 @@ export class Lobby {
     // How long the search has run is said plainly; racing the computer meanwhile is always on offer
     const waited = Math.max(0, Math.floor(now - this.since)), text = this.from ? T.countdown(Math.max(1, left)) : !s.peers.size ? (alone ? T.nobody : `${T.searching} ${Math.floor(waited / 60)}:${String(waited % 60).padStart(2, '0')}`) : T.readyHint;
     if (status.textContent !== text) status.textContent = text; status.className = this.from ? 'count' : ''; $('#o-fill').hidden = !!s.peers.size;
-    if (this.from && left <= 0 && s.host) { const v = s.tally(); s.start(v.place, v.sky); }
+    if (this.from && left <= 0 && s.host) { const v = s.tally(); s.start(v.place, v.sky, v.kind); }
   }
   /** Nobody came: an ordinary friendly race against the computer, called exactly that. */
   private fill(): void {
     const v = this.session!.tally(); this.dialog.close();
-    void this.ui.begin({ ...onlineEvent(v.place, v.sky), id: 'quick', name: { tr: 'Bilgisayara karşı', en: 'Against the computer' } });
+    void this.ui.begin({ ...onlineEvent(v.place, v.sky, v.kind), id: 'quick', name: { tr: 'Bilgisayara karşı', en: 'Against the computer' } });
   }
   private paint(): void {
     const s = this.session; if (!s || !this.dialog.open) return;
@@ -120,10 +121,11 @@ export class Lobby {
     while (seats.length < SEATS) { const li = make('li', '', 'empty seek'), k = seats.length - 1; li.append(make('i', '?', 'avatar'), make('b', T.seek), make('small', `${CPU[k]} · ${T.cpuFills}`)); seats.push(li); }
     $('#o-seats').replaceChildren(...seats);
     const votes = [me, ...s.peers.values()], rows = $('#o-rows');
+    for (const { v, b } of this.kinds) { const n = votes.filter(x => (x.kind ?? 'race') === v).length; b.ariaPressed = String(v === (me.kind ?? 'race')); b.ariaLabel = n ? `${T.kinds[v]}, ${T.votes(n)}` : T.kinds[v]; b.lastElementChild!.textContent = '●'.repeat(n); }
     for (const { v, b } of this.skies) { const n = votes.filter(x => x.sky === v).length; b.ariaPressed = String(v === me.sky); b.ariaLabel = n ? `${T.skies[v]}, ${T.votes(n)}` : T.skies[v]; b.lastElementChild!.textContent = '●'.repeat(n); }
     this.roads.paint(me.place ?? 'coast', v => votes.filter(x => x.place === v).length);
     // attached once per room: moving them again would drop the thumb's focus
-    if (rows.firstElementChild !== this.roads.tabs) rows.replaceChildren(this.roads.tabs, this.sky, this.roads.tiles);
+    if (rows.firstElementChild !== this.roads.tabs) rows.replaceChildren(this.roads.tabs, this.kind, this.sky, this.roads.tiles);
     $('#o-go').textContent = me.ready ? T.unready : T.ready;
     this.clock();
   }

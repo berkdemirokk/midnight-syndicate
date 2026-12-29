@@ -34,7 +34,7 @@ const table = (ids: string[]) => {
 };
 test('two phones race, the host leaves, and the other takes the rivals over and finishes', () => {
   const t = table(['a', 'b']), [a, b] = t.all; assert.ok(a.host && !b.host && a.ready);
-  a.start('coast', 'rain', 7); assert.deepEqual(b.setup?.ids, ['a', 'b']);
+  a.start('coast', 'rain', 'race', 7); assert.deepEqual(b.setup?.ids, ['a', 'b']);
   const e = onlineEvent('coast', 'rain'), side = t.all.map(s => { const race = new Race(Array(4).fill(ONLINE_SPEC), 7, e.skills, e.laps, 'coast'); s.attach(race); return { s, race, me: new Rival(race.player, 0.98, 3.2) }; });
   const run = (sides: typeof side, seconds: number): void => { for (let i = 0; i < seconds * 60; i++) { t.pass(1 / 60); for (const x of sides) { x.s.tick(); if (x.s.running) x.s.step(1 / 60, x.me.drive(x.race.track, x.race.live, x.race.player, x.race.clock)); } } };
   run(side, 20);
@@ -43,7 +43,7 @@ test('two phones race, the host leaves, and the other takes the rivals over and 
   run([B], 200); assert.equal(B.race.phase, 'finish'); assert.ok(B.race.result >= 1 && B.race.result <= 3);
 });
 test('a jump is seen on the other phone', () => {
-  const t = table(['a', 'b']), [a, b] = t.all; a.start('coast', 'night', 7);
+  const t = table(['a', 'b']), [a, b] = t.all; a.start('coast', 'night', 'race', 7);
   const e = onlineEvent('coast', 'night'), side = t.all.map(s => { const race = new Race(Array(4).fill(ONLINE_SPEC), 7, e.skills, e.laps, 'coast'); s.attach(race); return { s, race, me: new Rival(race.player, 0.98, 3.2) }; });
   const mine = side[0].race.player, seen = side[1].race.cars[0]; let own = 0, other = 0;
   for (let i = 0; i < 60 * 80; i++) { t.pass(1 / 60); for (const x of side) { x.s.tick(); if (x.s.running) x.s.step(1 / 60, x.me.drive(x.race.track, x.race.live, x.race.player, x.race.clock)); } own = Math.max(own, mine.y); other = Math.max(other, seen.y); }
@@ -53,8 +53,8 @@ test('ready and votes: all must be ready, the most voted wins, the host breaks a
   const t = table(['a', 'b']), [a, b] = t.all;
   a.update({ ready: true, place: 'coast', sky: 'sunset' }); assert.ok(!a.all && !b.all);
   b.update({ ready: true, place: 'beyoglu', sky: 'sunset' }); assert.ok(a.all && b.all);
-  assert.deepEqual(a.tally(), { place: 'coast', sky: 'sunset' }); assert.deepEqual(b.tally(), a.tally(), 'both phones count the same');
-  a.start('coast', 'sunset', 3); assert.ok(!a.mine.ready && !b.mine.ready, 'a rematch needs everyone again');
+  assert.deepEqual(a.tally(), { place: 'coast', sky: 'sunset', kind: 'race' }); assert.deepEqual(b.tally(), a.tally(), 'both phones count the same');
+  a.start('coast', 'sunset', 'race', 3); assert.ok(!a.mine.ready && !b.mine.ready, 'a rematch needs everyone again');
   b.rematch(); a.rematch(); assert.ok(!a.setup && !b.setup); a.update({ ready: true }); b.update({ ready: true }); assert.ok(a.all);
   assert.equal(onlineEvent('coast', 'rain').time, 'night');
 });

@@ -389,10 +389,19 @@ export class Screens {
   private friendly(e: RaceEvent, race: Race): void {
     const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
     put('#f-title', race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
-    const humans = online ? this.menu.lobby.racing?.setup?.ids.length ?? 0 : 0, paid = online ? settleOnline(this.save, dayKey(), place, humans) : undefined; if (paid?.money) { this.commit(); this.prize = paid.money; this.cues.push(['star', 0.62]); }
+    const humans = online ? this.menu.lobby.racing?.setup?.ids.length ?? 0 : 0, paid = online ? settleOnline(this.save, dayKey(), e.mode === 'drift' ? 3 : place, humans) : undefined; // a drift's place is known only once every score is in: it pays the third prize if (paid?.money) { this.commit(); this.prize = paid.money; this.cues.push(['star', 0.62]); }
     put('#f-money', paid?.money ? `+${lira(paid.money)}` : $('#f-money').textContent ?? '');
     $('#f-stars').innerHTML = `<span>${paid?.money ? T.onlinePaid(paid.left) : humans > 1 && paid && !paid.left ? T.onlineDone : T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
-    if (race.cars.length > 1) this.table(race, online ? this.menu.lobby.racing : undefined);
+    const net = online ? this.menu.lobby.racing : undefined;
+    if (net && e.mode === 'drift') { this.scores(race, net); net.onscore = () => { if (document.body.dataset.mode === 'done') this.scores(race, net); }; }
+    else if (race.cars.length > 1) this.table(race, net);
+  }
+  /** Online drift: everyone by score, the others' as their phones report them; those still driving show a dash. The place follows as scores come in. */
+  private scores(race: Race, net: Session): void {
+    const me = { name: T.you_, score: race.drift.score, me: true }, rows = [me, ...[...net.peers.values()].map(p => ({ name: p.name || '?', score: p.score, me: false }))].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+    const place = rows.findIndex(r => r.me) + 1; race.result = place;
+    put('#f-title', place === 1 && rows.every(r => r.me || r.score !== undefined) ? T.won : T.finished(place)); $('#s-result').classList.toggle('won', place === 1);
+    $('#f-table').replaceChildren(...rows.map((r, i) => { const li = el('li', `<b>${i + 1}</b><span>${r.name}</span><em>${r.score === undefined ? '–' : num(r.score)}</em>`); li.classList.toggle('me', r.me); return li; }));
   }
   /** Everyone in order with the car each drove, the winner's time and the others' gaps; computer drivers online are named as such. The others are still finishing behind the result, so it is refreshed until they are all in. */
   private table(race: Race, net?: Session): void {

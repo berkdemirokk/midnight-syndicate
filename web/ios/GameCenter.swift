@@ -120,7 +120,7 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
         request.minPlayers = 2
         request.maxPlayers = max(2, wanted)
         // Only the same rules meet: raise this whenever roads or messages change. 1.2.0 has no group and knows three roads.
-        request.playerGroup = 152
+        request.playerGroup = 153 // 153: TALK 5 (online drift); 152 was TALK 4
         return request
     }
 

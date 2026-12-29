@@ -104,7 +104,7 @@ const raceFrame = (real: number, wall: number): void => {
   const hit0 = me.hit, land0 = me.landings, knock0 = R.smash?.knocks ?? 0; while (acc >= 1 / 120) { step(1 / 120, inp); acc -= 1 / 120; } if (me.landings > land0) { sound.shot('land', Math.min(1, me.lastAir * 1.1)); haptic('hit', Math.min(1, me.lastAir)); } else if (R.smash && R.smash.knocks > knock0) { sound.shot('smash', R.smash.power); haptic('hit', 0.35); } else if (me.hit > hit0 + 0.12) { sound.shot('impact_light', Math.min(1, me.hit + 0.2)); }
   feel(R); if (was === 'race' && R.phase === 'finish' && !view!.calm && !net) { shot = 0.001; armed = skip = false; document.body.classList.add('moment'); }
   view!.frame(R, dt); sound.race(R, inp.throttle); hud(R, sound, dt);
-  if (event && !paid && R.phase === 'finish' && (!net || R.clock > R.endAt + 1)) { paid = true; if (net) R.result = R.position(); /* a second for the others' finishes to arrive */ ui.finish(event, R, walls.hits); }
+  if (event && !paid && R.phase === 'finish' && (!net || R.clock > R.endAt + 1)) { paid = true; if (net && R.mode === 'drift') { net.tellScore(R.drift.score); R.result = 1 + [...net.peers.values()].filter(p => (p.score ?? -1) > R.drift.score).length; } else if (net) R.result = R.position(); /* a second for the others' finishes to arrive */ ui.finish(event, R, walls.hits); }
 };
 const frame = (now: number): void => {
   requestAnimationFrame(frame); const music = sound.bus.music; if (music) music.gain.value = settings.music ? 0.42 : 0; // 0.42: its level in audio.ts
