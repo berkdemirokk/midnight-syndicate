@@ -12,7 +12,7 @@ import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
-import { CHAPTERS, EVENTS, POOL_WEEK, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, POOL_WEEK, settleOnline, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, q, test, touch } from '../ctx';
 import { LANG, say } from '../lang';
 import { LANGS, type Lang } from '../lang/pick';
@@ -389,7 +389,9 @@ export class Screens {
   private friendly(e: RaceEvent, race: Race): void {
     const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
     put('#f-title', race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : T.finished(place)); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', time ? clock(time) : '–');
-    $('#f-stars').innerHTML = `<span>${T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
+    const humans = online ? this.menu.lobby.racing?.setup?.ids.length ?? 0 : 0, paid = online ? settleOnline(this.save, dayKey(), place, humans) : undefined; if (paid?.money) { this.commit(); this.prize = paid.money; this.cues.push(['star', 0.62]); }
+    put('#f-money', paid?.money ? `+${lira(paid.money)}` : $('#f-money').textContent ?? '');
+    $('#f-stars').innerHTML = `<span>${paid?.money ? T.onlinePaid(paid.left) : humans > 1 && paid && !paid.left ? T.onlineDone : T.friendly}</span>`; $('#f-news').innerHTML = this.decided(e, race).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false; if (online) put('#f-retry', T.rematch);
     if (race.cars.length > 1) this.table(race, online ? this.menu.lobby.racing : undefined);
   }
   /** Everyone in order with the car each drove, the winner's time and the others' gaps; computer drivers online are named as such. The others are still finishing behind the result, so it is refreshed until they are all in. */

@@ -181,7 +181,7 @@ export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
 };
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** achievements earned */ ach: string[]; /** today's three tasks (src/tasks.ts) */ tasks?: Tasks; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** online races paid today */ online?: { day: string; paid: number }; /** achievements earned */ ach: string[]; /** today's three tasks (src/tasks.ts) */ tasks?: Tasks; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
 export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [] });
 
@@ -204,6 +204,7 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
   const wk = table(raw.weekly); if (typeof wk.week === 'string' && WEEK_RE.test(wk.week)) s.weekly = { week: wk.week, tier: whole(wk.tier, 3), best: typeof wk.best === 'number' && Number.isFinite(wk.best) && wk.best > 0 ? wk.best : 0, before: whole(wk.before, 1e4), seen: typeof wk.seen === 'string' && WEEK_RE.test(wk.seen) && wk.seen >= wk.week ? wk.seen : wk.week };
   const roam = table(raw.free); if (typeof roam.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(roam.day)) s.free = { day: roam.day, paid: whole(roam.paid, FREE_DAY) };
+  const net = table(raw.online); if (typeof net.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(net.day)) s.online = { day: net.day, paid: whole(net.paid, ONLINE_DAY) };
   s.ach = ACHIEVEMENTS.map(a => a.id).filter(id => Array.isArray(raw.ach) && raw.ach.includes(id));
   const tasks = readTasks(raw.tasks); if (tasks) s.tasks = tasks;
   if (typeof raw.car === 'string' && Object.hasOwn(s.cars, raw.car) && FLEET[raw.car as CarId].ready) s.car = raw.car as CarId;
@@ -342,6 +343,13 @@ export const seeWeek = (s: Save, week: string): void => { if (s.weekly && week >
 
 // ---------- free driving: no race to win, but good driving still earns a little, up to a limit for the day
 export const FREE_DAY = 20_000;
+/** Online against other people: a small prize by place, paid for the first few races of a day, so racing friends is worth a little but never the way to earn. */
+export const ONLINE_PURSE = [3_000, 2_000, 1_200, 600] as const, ONLINE_DAY = 5;
+export const settleOnline = (s: Save, day: string, place: number, humans: number): { money: number; left: number } => {
+  const had = s.online?.day === day ? s.online.paid : 0;
+  if (humans < 2 || place < 1 || had >= ONLINE_DAY) return { money: 0, left: Math.max(0, ONLINE_DAY - had) };
+  const money = ONLINE_PURSE[Math.min(4, place) - 1]; s.money += money; s.online = { day, paid: had + 1 }; return { money, left: ONLINE_DAY - had - 1 };
+};
 /** Lira for a drive: sliding, close passes and kilometres. Less than a race pays for the same minutes. */
 export const freePay = (score: number, near: number, metres: number): number => Math.max(0, Math.floor((score * 0.12 + near * 60 + (metres / 1000) * 120) / 10) * 10);
 export const settleFree = (s: Save, day: string, pay: number): number => {
