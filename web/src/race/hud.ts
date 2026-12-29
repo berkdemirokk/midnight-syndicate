@@ -1,5 +1,6 @@
 /** Race HUD (#race). What comes after the line is in screens/screens.ts. */
 import { seen } from './world/hills';
+import { speed, speedUnit } from '../units';
 import { Vector3 } from 'three';
 import { $, cam, touch } from '../ctx';
 import { LANG, LOCALE, say, table } from '../lang';
@@ -64,7 +65,7 @@ const fresh = () => ({ beat: 4, lap: NaN, lapStart: 0, best: 0, pos: 0, held: 0,
 const num = (v: number): string => v.toLocaleString(LOCALE);
 let S = fresh();
 $('#call').addEventListener('animationend', e => (e.currentTarget as HTMLElement).classList.remove('show')); // the drift score moves back up
-export const resetHud = (): void => { S = fresh(); teacher = new Teacher(); told = undefined; $('#race').classList.remove('coach'); for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
+export const resetHud = (): void => { const u = document.querySelector('#gauge small'); if (u) u.textContent = speedUnit(); S = fresh(); teacher = new Teacher(); told = undefined; $('#race').classList.remove('coach'); for (const e of document.querySelectorAll('.pad.teach')) e.classList.remove('teach'); $('#rush').style.opacity = '0'; for (const id of ['#hint', '#call', '#drift', '#warn', '#draft', '#lapinfo', '#say', '#behind', '#chase']) $(id).className = ''; $('#edge').style.opacity = '0'; for (const e of $('#tags').children) (e as HTMLElement).style.display = 'none'; put('#last', '–'); put('#best', '–'); put('#kmh', '0'); put('#goal', ''); $('#mark').style.width = '0'; };
 /** One banner at a time; a weightier one is not talked over. */
 const call = (title: string, sub: string, rank: number, line = false): void => { if (S.call > 0 && rank < S.rank) return; S.call = 1.9; S.rank = rank; put('#calltitle', title); put('#callsub', sub); const e = $('#call'); e.classList.toggle('big', rank > 1); e.classList.toggle('small', rank < 1); e.classList.toggle('cross', line); play(e, 'show'); };
 
@@ -181,7 +182,7 @@ const minimap = (race: Race, c: CarSim): void => {
 };
 export const hud = (race: Race, sound: Sound, dt: number): void => {
   const c = race.player, rev = c.rev, grid = race.phase === 'grid';
-  put('#kmh', String(Math.round(c.speed * 3.6))); put('#pos', String(race.position())); put('#lap', race.police ? '–' : race.mode === 'free' ? String(Math.max(1, c.lap + 1)) : `${Math.min(race.laps, Math.max(1, c.lap + 1))}/${race.laps}`); put('#time', fmt(c.done || race.clock)); put('#gear', grid ? 'N' : String(c.gear)); flag('#gear', 'shift', !grid && c.shift < 0.22);
+  put('#kmh', String(speed(c.speed))); put('#pos', String(race.position())); put('#lap', race.police ? '–' : race.mode === 'free' ? String(Math.max(1, c.lap + 1)) : `${Math.min(race.laps, Math.max(1, c.lap + 1))}/${race.laps}`); put('#time', fmt(c.done || race.clock)); put('#gear', grid ? 'N' : String(c.gear)); flag('#gear', 'shift', !grid && c.shift < 0.22);
   // the dial and the bar move in steps too small to see, so the page is only touched when they do
   const turn = Math.round(rev * 200), fill = Math.round(c.nitro * 400);
   if (turn !== S.turn) { S.turn = turn; const dial = el<SVGCircleElement>('#rev'); dial.style.strokeDashoffset = String(ARC * (1 - turn / 200)); dial.style.stroke = turn > 180 ? '#ff4a3a' : '#fff'; }

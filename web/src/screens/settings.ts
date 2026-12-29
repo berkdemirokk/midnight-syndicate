@@ -5,6 +5,7 @@ export interface Settings {
   picture: 'auto' | 'sharp' | 'saving'; fps: 60 | 30; camera: 'chase' | 'far' | 'bonnet'; size: 'small' | 'normal' | 'large'; swap: boolean; haptics: boolean;
   /** battery saver: 30 frames a second, fewer pixels, no glow, whatever the picture and frame-rate settings say */ battery: boolean;
   /** steering sensitivity, tilt steering and the prompts on the road */ steer: 'normal' | 'low' | 'high'; tilt: boolean; hints: boolean;
+  /** km/h and km, or mph and miles; first guessed from the phone's language */ units: 'km' | 'mi';
 }
 const KEY = 'se.settings';
 /** localStorage that stays quiet when the browser blocks it. */
@@ -19,5 +20,5 @@ const was = read();
 const one = <T>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0]);
 export const settings: Settings = { sound: was.sound !== false, music: was.music !== false, lang: isLang(was.lang) ? was.lang : undefined, seen: was.seen === true, online: was.online === true,
   picture: one(was.picture, ['auto', 'sharp', 'saving'] as const), fps: one(was.fps, [60, 30] as const), camera: one(was.camera, ['chase', 'far', 'bonnet'] as const), size: one(was.size, ['normal', 'small', 'large'] as const), swap: was.swap === true, haptics: was.haptics !== false, battery: was.battery === true,
-  steer: one(was.steer, ['normal', 'low', 'high'] as const), tilt: was.tilt === true, hints: was.hints !== false };
+  steer: one(was.steer, ['normal', 'low', 'high'] as const), tilt: was.tilt === true, hints: was.hints !== false, units: was.units === 'km' || was.units === 'mi' ? was.units : /^en-(US|GB)$/i.test(globalThis.navigator?.language ?? '') ? 'mi' : 'km' };
 export const keep = (): void => store.setItem(KEY, JSON.stringify(settings));

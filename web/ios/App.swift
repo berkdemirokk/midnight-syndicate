@@ -1,4 +1,5 @@
 import AVFoundation
+import StoreKit
 import UIKit
 import WebKit
 
@@ -136,7 +137,17 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.name == "se", let body = message.body as? [String: Any], let name = body["n"] as? String else { return }
         if name == "ready" { return sendHeat() }
+        if name == "review" { return askReview() }
         haptics.play(name, strength: CGFloat((body["k"] as? NSNumber)?.doubleValue ?? 1))
+    }
+
+    /// The game asks after a win it judged a good moment (src/review.ts); here: once a version, and iOS decides whether a box shows.
+    private func askReview() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        guard UserDefaults.standard.string(forKey: "seReviewVersion") != version,
+              let scene = view.window?.windowScene else { return }
+        UserDefaults.standard.set(version, forKey: "seReviewVersion")
+        SKStoreReviewController.requestReview(in: scene)
     }
 
     /// iOS can end the web process under memory pressure and leave a blank view: start the game again.

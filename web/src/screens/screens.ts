@@ -1,5 +1,7 @@
 /** Everything around the car: home panel, buying, tuning, race selection, results, settings. Rules live in career.ts. */
 import './screens.css';
+import { maybeAsk } from '../review';
+import { distance, kmh, speedUnit } from '../units';
 import { canSend, mark, share, sharing } from '../measure';
 import { LINKS, shown } from '../links';
 import type { Sound } from '../audio';
@@ -42,7 +44,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, html = '', cls = ''):
 type Row = [name: string, value: (s: Stats) => number, digits: number, unit: string, lowIsGood: boolean];
 // Review runs fake the notch and home-bar insets: ?auto&insets=top,right,bottom,left in points (index.html reads them as --st --sr --sb --sl)
 if (test && q.has('insets')) { const [t = 0, r = 0, b = 0, l = 0] = q.get('insets')!.split(',').map(Number); for (const [k, v] of [['--st', t], ['--sr', r], ['--sb', b], ['--sl', l]] as const) document.documentElement.style.setProperty(k, `${v}px`); }
-const ROWS: Row[] = [[T.top, s => s.top, 0, 'km/h', false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];
+const ROWS: Row[] = [[T.top, s => kmh(s.top), 0, speedUnit(), false], [T.sprint, s => s.sprint, 1, T.s, true], [T.grip, s => s.grip, 2, 'g', false], [T.brake, s => s.brake, 0, 'm', true]];
 
 export type View = 'menu' | 'home' | 'tune' | 'style' | 'races';
 /** The privacy policy and support pages, as plain links; one whose address is not set is left out. */
@@ -342,6 +344,7 @@ export class Screens {
     const next = today ? undefined : follow, tune = s.cars[s.car]!.tune; $('#f-next').hidden = !next || !isOpen(s, next);
     this.short = !today && place > 3 && $('#f-next').hidden && PARTS.some(p => tune[p] < MAX_LEVEL && partPrice(s.car, tune[p]) <= s.money); if (this.short) $('#f-next').hidden = false; put('#f-next', this.short ? T.upgradeNow : T.next);
     if (race.cars.length > 1) this.table(race);
+    if (place === 1 && !race.police) setTimeout(() => maybeAsk(true, s.races), 2600); // a win the player earned: maybe the moment to ask for a rating
   }
   /** A run alone has no places: its headline is the points or the time. */
   private soloTitle(e: RaceEvent, race: Race): string {
@@ -357,13 +360,13 @@ export class Screens {
     this.prize = out.money;
     const news = [...got.map(a => T.feat(say(a.name))), ...(out.best ? [`${T.record}: ${clock(time)}`] : time ? [`${T.time}: ${clock(time)}`] : []), ...(out.tier && !out.stale ? [T.weekTier(T.tiers[out.tier])] : []), ...(out.stale ? [T.weekStale] : out.tier >= 3 ? [T.weekDone] : [T.weekNext(this.goals(e))])].map(t => `<li>${t}</li>`);
     $('#f-retry').hidden = false; put('#f-title', this.soloTitle(e, race)); $('#s-result').classList.toggle('won', tier === 3); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(out.money)}`);
-    $('#f-stars').innerHTML = `<span>${out.streak ? T.weekRow(out.streak) : ''}</span>`; $('#f-news').innerHTML = news.join(''); $('#f-next').hidden = true;
+    $('#f-stars').innerHTML = `<span>${out.streak ? T.weekRow(out.streak) : ''}</span>`; $('#f-news').innerHTML = news.join(''); $('#f-next').hidden = true; if (tier === 3 && out.money) setTimeout(() => maybeAsk(true, s.races), 2600);
   }
   /** Free driving: what the drive earned, paid on the spot. */
   private roamed(e: RaceEvent, race: Race): void {
     const d = Math.max(0, race.player.progress(race.track)), near = race.skills.tally.near, score = race.drift.score, want = freePay(score, near, d), got = settleFree(this.save, dayKey(), want); this.raced = e; this.commit();
     put('#f-title', T.freeRide); $('#s-result').classList.toggle('won', got > 0); put('#f-event', say(PLACES[e.place].name)); put('#f-money', `+${lira(got)}`);
-    $('#f-stars').innerHTML = got < want ? `<span>${T.freeFull}</span>` : ''; $('#f-news').innerHTML = T.freeNews(num(d / 1000, 1), near, num(score)).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false;
+    $('#f-stars').innerHTML = got < want ? `<span>${T.freeFull}</span>` : ''; $('#f-news').innerHTML = T.freeNews(distance(d, num), near, num(score)).map(t => `<li>${t}</li>`).join(''); $('#f-next').hidden = true; $('#f-retry').hidden = false;
   }
   private friendly(e: RaceEvent, race: Race): void {
     const place = race.result, time = race.player.done, online = e.id === 'online'; this.raced = e; if (ranked(e, false)) postTime(e.place, time);
@@ -416,6 +419,7 @@ export class Screens {
       pick(T.camera, 'camera', [[T.chase, 'chase'], [T.far, 'far'], [T.bonnet, 'bonnet']]),
       pick(T.size, 'size', [[T.small, 'small'], [T.normal, 'normal'], [T.large, 'large']]),
       pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]),
+      pick(T.units, 'units', [['km/h', 'km'], ['mph', 'mi']]),
       // the anonymous data switch shows only once there is somewhere to send to; until then nothing leaves the phone
       ...(canSend() ? [flip(T.share, sharing(), () => { share(!sharing()); this.options(); })] : []),
       ...links());

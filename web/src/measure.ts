@@ -67,8 +67,17 @@ export const flush = (send: (u: string, body: string) => boolean = (u, b) => (ty
 const caught = (msg: unknown, where?: string): void => { if (++errors > ERRORS_PER_START) return; mark('error', { m: plain(msg), ...(where ? { at: plain(where, 60) } : {}) }); };
 
 /** Starts the log: the opening line, error capture, and a send when the game is hidden. */
+/** Did the last run end without the game going to the background first? iOS ending the web view (memory) or a freeze that
+ *  was swiped away both leave the mark set; going to the background clears it. Returns what was running then, or undefined. */
+const ALIVE = 'se.alive';
+export const lastEnd = (was: string | null): string | undefined => (was && was !== '0' ? was.slice(0, 16) : undefined);
+export const alive = (where: string | false): void => store.setItem(ALIVE, where === false ? '0' : where.slice(0, 16) || '1');
+
 export const startMeasure = (): void => {
   if (typeof window === 'undefined') return;
+  const crashed = lastEnd(store.getItem(ALIVE)); if (crashed) mark('crash', { was: crashed }); alive('start');
+  document.addEventListener('visibilitychange', () => alive(document.visibilityState === 'hidden' ? false : document.body?.dataset.mode ?? '1'));
+  addEventListener('pagehide', () => alive(false));
   addEventListener('error', e => caught(e.message || (e.error as Error | undefined)?.message, e.filename ? `${e.filename}:${e.lineno}` : undefined));
   addEventListener('unhandledrejection', e => { const r = e.reason as { message?: unknown; stack?: unknown } | undefined; caught(r?.message ?? r, typeof r?.stack === 'string' ? r.stack.split('\n')[1] : undefined); });
   addEventListener('pagehide', () => flush());
