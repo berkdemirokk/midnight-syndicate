@@ -287,7 +287,7 @@ export class Screens {
   private tasks(): HTMLLIElement {
     const day = dayKey(), t = todayTasks(this.save, day), ids = tasksFor(day), left = ids.reduce((a, id, i) => a + (t.paid[i] ? 0 : TASKS[id].pay), 0);
     const line = ids.map((id, i) => `<span class="job${t.paid[i] ? ' done' : ''}">${T.task[id](TASKS[id].need)} · ${t.paid[i] ? '✓' : `${t.got[i]}/${TASKS[id].need}`}</span>`).join('');
-    const box = el('div', `<i>☰</i><div><b>${T.tasks}</b><span class="why">${T.taskRule}</span>${line}</div><em>${left ? lira(left) : '✓'}</em>`, 'ev tasks'); box.setAttribute('role', 'group');
+    const box = el('div', `<i>☰</i><div><b>${T.tasks}</b><span class="why">${T.taskRule}</span>${line}</div><em>${left ? lira(left) : '✓'}</em>`, 'tasks'); // not .ev: it is no race to start box.setAttribute('role', 'group');
     const li = el('li'); li.append(box); return li;
   }
   private today(): HTMLLIElement {
