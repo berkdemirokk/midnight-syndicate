@@ -261,17 +261,24 @@ export const settle = (s: Save, e: RaceEvent, place: number, time: number, wallH
   return { money, stars, newStars: Math.max(0, stars - had), record };
 };
 
-/** The seven Istanbul quarters. Tokyo is kept off the daily and weekly roads, so those stay as they were. */
-/** Cars lent for the day and the week: fixed, so a phone with a newer version draws the same race as one without the newer cars. */
+/** The seven Istanbul quarters (also the "Round the City" achievement). Until the pool date below, the daily and weekly races draw from these and the first eleven cars. */
+/** Cars lent for the day and the week before the pool date: fixed, so a phone with an older version draws the same race. */
 const LENT: CarId[] = ['kagero', 'aurelion', 'lumessa', 'falke', 'furore', 'vantaro', 'funke', 'halcyon', 'kante', 'meridian', 'sperber'];
 const ISTANBUL: PlaceId[] = ['coast', 'beyoglu', 'nisantasi', 'galata', 'bagdat', 'yildirim', 'balat'];
+/** From this day (a Monday, ISO week 2027-W02) the daily and weekly races draw from every road and every finished car of this list.
+ *  Fixed lists, never read off the fleet: a later version with more cars must still draw the same race as this one. A phone on 1.3.1
+ *  keeps the old pool after the date, so its weekly time goes to the old board and this one's to se.weekly2. */
+export const POOL_DAY = '2027-01-11', POOL_WEEK = '2027-W02';
+const ROADS_ALL: PlaceId[] = [...ISTANBUL, 'izmir', 'ankara', 'tokyo', 'osaka', 'kyoto', 'napoli', 'roma', 'como'];
+const LENT_ALL: CarId[] = [...LENT, 'corsaro', 'vesper', 'solara'];
+const pool = (fresh: boolean): { roads: PlaceId[]; cars: CarId[] } => (fresh ? { roads: ROADS_ALL, cars: LENT_ALL } : { roads: ISTANBUL, cars: LENT });
 // ---------- the daily race: built from the date alone, so it is the same everywhere and needs no network
 export const dayKey = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const DAILY_PURSE: RaceEvent['purse'] = [12_000, 8_000, 5_000, 0];
 export const daily = (day: string): RaceEvent => {
   let h = 2166136261; for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
-  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift', 'chase']), place = pick(ISTANBUL), time = pick<Time>(['sunset', 'night', 'night']), car = pick(LENT), rain = pick([false, false, true]) && time === 'night';
+  const mode = pick<Mode>(['circuit', 'knockout', 'duel', 'time', 'drift', 'chase']), { roads, cars } = pool(day >= POOL_DAY), place = pick(roads), time = pick<Time>(['sunset', 'night', 'night']), car = pick(cars), rain = pick([false, false, true]) && time === 'night';
   return { mode, car, traffic: mode !== 'time' && mode !== 'drift', police: mode === 'chase' ? 2 : undefined, id: `daily-${day}`, chapter: pick([0, 1, 2, 3]), name: { tr: 'Günün Yarışı', en: 'Daily Race' }, laps: LAPS_BY_MODE[mode] - (mode === 'duel' ? 1 : 0), place, time, rain, skills: [0.915, 0.895, 0.87], power: 1, purse: DAILY_PURSE, stars: 0, clean: 2 };
 };
 /** Paid already, or the clock has gone back past a paid day: either way nothing more for this date. */
@@ -308,7 +315,7 @@ export const isWeekly = (e: RaceEvent): boolean => e.id.startsWith('week-');
 export const weekly = (week: string): RaceEvent => {
   let h = 2166136261; for (const ch of `weekly:${week}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   const pick = <V>(a: readonly V[]): V => { h = Math.imul(h ^ (h >>> 15), 2246822519) ^ (h >>> 13); return a[(h >>> 0) % a.length]; };
-  const place = pick(ISTANBUL), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(LENT), rain = pick([false, false, true]) && time === 'night';
+  const { roads, cars } = pool(week >= POOL_WEEK), place = pick(roads), time = pick<Time>(['sunset', 'night', 'night', 'day']), car = pick(cars), rain = pick([false, false, true]) && time === 'night';
   return { mode: 'time', car, traffic: false, id: `week-${week}`, chapter: 0, name: { tr: 'Haftanın Turu', en: 'Weekly Trial' }, laps: LAPS_BY_MODE.time, place, time, rain, skills: [0.915, 0.895, 0.87], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 3 };
 };
 /** Weeks in a row with a prize so far (shown on the menu): this week's counts once it has a prize. */

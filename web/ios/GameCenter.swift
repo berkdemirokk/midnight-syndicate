@@ -26,7 +26,9 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
                           "balat": "se.best.balat", "tokyo": "se.best.tokyo", "napoli": "se.best.napoli", "como": "se.best.como", "roma": "se.best.roma", "osaka": "se.best.osaka",
         "kyoto": "se.best.kyoto", "izmir": "se.best.izmir", "ankara": "se.best.ankara",
                           // the weekly trial: a recurring leaderboard that starts on a Monday 00:00 UTC and resets every 7 days
-                          "weekly": "se.weekly"]
+                          "weekly": "se.weekly",
+                          // from week 2027-W02 the trial draws from every road and car, so its times go to a board of their own
+                          "weekly2": "se.weekly2"]
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any], let cmd = body["cmd"] as? String else { return }

@@ -10,7 +10,7 @@ import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
-import { CHAPTERS, EVENTS, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, POOL_WEEK, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, q, test, touch } from '../ctx';
 import { LANG, say } from '../lang';
 import { LANGS, type Lang } from '../lang/pick';
@@ -356,7 +356,7 @@ export class Screens {
     const s = this.save, week = e.id.slice(5), was = s.weekly?.week, time = race.player.done, tier = race.result <= 3 ? 4 - race.result : 0, out = settleWeekly(s, week, tier, time); this.raced = e;
     const k = race.skills, got = out.stale ? [] : award(s, { place: race.result, mode: e.mode, wallHits, cleanLap: k.cleanLap || (!!time && !k.rubbed), near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score: 0, peak: 1 });
     this.commit(); mark('week', { e: e.id, tier, stale: out.stale });
-    if (out.best && !out.stale) { if (was && was !== week) store.removeItem(`se.ghost.week-${was}`); writeGhost(store, e.id, race.record); postWeekly(time); }
+    if (out.best && !out.stale) { if (was && was !== week) store.removeItem(`se.ghost.week-${was}`); writeGhost(store, e.id, race.record); postWeekly(time, week >= POOL_WEEK ? 'weekly2' : 'weekly'); }
     if (out.money) this.cues.push(['star', 0.62]); if (out.best) this.cues.push(['best', 0.9]); if (got.length) this.cues.push(['achievement', 1.3]);
     this.prize = out.money;
     const news = [...got.map(a => T.feat(say(a.name))), ...(out.best ? [`${T.record}: ${clock(time)}`] : time ? [`${T.time}: ${clock(time)}`] : []), ...(out.tier && !out.stale ? [T.weekTier(T.tiers[out.tier])] : []), ...(out.stale ? [T.weekStale] : out.tier >= 3 ? [T.weekDone] : [T.weekNext(this.goals(e))])].map(t => `<li>${t}</li>`);

@@ -99,7 +99,7 @@ export class NativeTransport implements Transport {
 export const ranked = (e: RaceEvent, career: boolean): boolean => e.laps === 2 && !e.car && (e.mode === 'time' || (career && e.mode === 'circuit'));
 export const postTime = (place: PlaceId, seconds: number): void => { if (seconds > 0 && seconds < 3600) gc({ cmd: 'score', place, cs: Math.round(seconds * 100) }); };
 /** The weekly trial's time goes to its own board, se.weekly: a recurring leaderboard that the owner sets to reset every Monday 00:00 UTC. Until it exists Game Center drops the score. */
-export const postWeekly = (seconds: number): void => { if (seconds > 0 && seconds < 3600) gc({ cmd: 'score', place: 'weekly', cs: Math.round(seconds * 100) }); };
+export const postWeekly = (seconds: number, board: 'weekly' | 'weekly2' = 'weekly'): void => { if (seconds > 0 && seconds < 3600) gc({ cmd: 'score', place: board, cs: Math.round(seconds * 100) }); };
 
 // ---------- packets
 export interface State { slot: number; t: number; x: number; z: number; h: number; vx: number; vz: number; prog: number; done: number; steer: number; drift: number; brake: boolean; boost: boolean; /** metres of the wheels above the road */ y: number; /** a full turn under way: 1 one way round, -1 the other; a nitro burst running */ turn?: number; burst?: boolean; }
