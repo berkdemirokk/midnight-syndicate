@@ -33,6 +33,10 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeRight
           - UIInterfaceOrientationLandscapeLeft
+        # Read only once the app also runs on iPad (TARGETED_DEVICE_FAMILY "1,2"); until then it changes nothing
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationLandscapeLeft
     entitlements:
       path: StreetEmpire.entitlements
       properties:
