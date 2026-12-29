@@ -123,18 +123,22 @@ export const wingFor = (id: CarId, design: number, body: Model['body']): Wing =>
 };
 
 // ---------- stripes: painted by the paint shader from the point's place on the car, so they follow every curve.
-export interface Livery { uStripe: { value: number }; uStripeC: { value: THREE.Color }; uSide: { value: THREE.Vector2 } }
+export interface Livery { uStripe: { value: number }; uStripeC: { value: THREE.Color }; uSide: { value: THREE.Vector2 }; uDoor: { value: THREE.Vector2 } }
 /** Adds the stripe to a paint material, after whatever it already patches. Returns the values to change. */
 export const livery = (m: THREE.Material, id: CarId): Livery => {
-  const d = FLEET[id].dim, u: Livery = { uStripe: { value: 0 }, uStripeC: { value: new THREE.Color(0xffffff) }, uSide: { value: new THREE.Vector2(d.wheelR * 1.22, d.trackR * 0.86) } }, was = m.onBeforeCompile.bind(m);
+  const d = FLEET[id].dim, u: Livery = { uStripe: { value: 0 }, uStripeC: { value: new THREE.Color(0xffffff) }, uSide: { value: new THREE.Vector2(d.wheelR * 1.22, d.trackR * 0.86) }, uDoor: { value: new THREE.Vector2(-0.12, d.wheelR * 1.75) } } /* the car is drawn about the middle of its wheelbase, nose towards -z */, was = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (s, r) => {
     was(s, r); Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCar;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCar=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vCar; uniform float uStripe; uniform vec3 uStripeC; uniform vec2 uSide;
+varying vec3 vCar; uniform float uStripe; uniform vec3 uStripeC; uniform vec2 uSide; uniform vec2 uDoor;
 float band(float v,float a,float b){ float w=max(fwidth(v),1e-4); return smoothstep(a-w,a+w,v)-smoothstep(b-w,b+w,v); }`).replace('#include <color_fragment>', `#include <color_fragment>
 { float ax=abs(vCar.x),k=0.;
-  if(uStripe>3.5) k=band(vCar.x,-.5,-.3)+band(vCar.x,-.26,-.22);
+  // stickers 5 to 7: a race roundel with a one on each door, three arrows along the sill, a chequered band over the car
+  if(uStripe>6.5) { vec2 c=floor(vCar.xz/.07); k=band(vCar.x,-.21,.21)*step(.5,mod(c.x+c.y,2.))*smoothstep(uSide.x+.26,uSide.x+.34,vCar.y); }
+  else if(uStripe>5.5) { float f=fract((vCar.z+abs(vCar.y-uSide.x-.04)*.9)/.2); k=step(uSide.y,ax)*band(f,.0,.32)*band(vCar.z,uDoor.x-.55,uDoor.x+.35)*band(vCar.y,uSide.x-.08,uSide.x+.16); }
+  else if(uStripe>4.5) { vec2 q=vec2(vCar.z-uDoor.x,vCar.y-uDoor.y); float r=length(q); k=step(uSide.y,ax)*(band(r,.15,.2)+band(q.x,-.022,.022)*band(q.y,-.095,.095)+band(sign(vCar.x)*q.x-q.y*.45,.02,.06)*band(q.y,.04,.095)); }
+  else if(uStripe>3.5) k=band(vCar.x,-.5,-.3)+band(vCar.x,-.26,-.22);
   else if(uStripe>2.5) k=step(uSide.y,ax)*(band(vCar.y,uSide.x-.05,uSide.x+.025)+band(vCar.y,uSide.x+.045,uSide.x+.062));
   else if(uStripe>1.5) k=band(ax,-1.,.17)+band(ax,.2,.235);
   else if(uStripe>.5) k=band(ax,.055,.215);

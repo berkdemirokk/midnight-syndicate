@@ -12,7 +12,7 @@ import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
-import { CHAPTERS, EVENTS, POOL_WEEK, settleOnline, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, NEON_COLORS, POOL_WEEK, settleOnline, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, q, test, touch } from '../ctx';
 import { LANG, say } from '../lang';
 import { LANGS, type Lang } from '../lang/pick';
@@ -137,7 +137,7 @@ export class Screens {
   private worn(look: Look, paint: string): void {
     const dot = (hex: string): string => `<i style="--c:${hex}"></i>`, p = [...MORE, ...paintsOf(ownedPacks())].find(c => c[0] === paint);
     const value: Partial<Record<Cat, string>> = { paint: dot(paint) + (p ? say({ tr: p[1], en: p[2] }) : T.factory), finish: T.finishes[look.finish ?? 0], rim: T.rims[look.rim ?? 0], rimColor: look.rimColor ? `${dot(look.rimColor)}${RIM_COLORS.indexOf(look.rimColor) + 1}` : T.factory,
-      wing: T.wings[look.wing ?? 0], stripe: (look.stripe ? dot(look.stripeColor ?? STRIPE_COLORS[0]) : '') + T.stripes[look.stripe ?? 0], tint: T.tints[look.tint ?? 0], plate: look.plate ?? T.factory }; // every one is from our own lists or passed plateText
+      wing: T.wings[look.wing ?? 0], stripe: (look.stripe ? dot(look.stripeColor ?? STRIPE_COLORS[0]) : '') + T.stripes[look.stripe ?? 0], tint: T.tints[look.tint ?? 0], neon: (look.neon ? dot(NEON_COLORS[look.neon - 1]) : '') + T.neons[look.neon ?? 0], plate: look.plate ?? T.factory }; // every one is from our own lists or passed plateText
     $('#g-look').innerHTML = CATS.filter(c => c !== 'stripeColor').map(c => `<div class="${c === this.cat || (c === 'stripe' && this.cat === 'stripeColor') ? 'on' : ''}"><dt>${T.cats[c]}</dt><dd>${value[c]}</dd></div>`).join('');
   }
   private looks(): void {
@@ -155,7 +155,7 @@ export class Screens {
     else if (c === 'stripeColor') out = STRIPE_COLORS.map((hex, i) => swatch(hex, `${T.cats.stripeColor} ${i + 1}`, (look.stripeColor ?? STRIPE_COLORS[0]) === hex, () => this.tryOn(c, hex)));
     else if (c === 'plate') { if (row.dataset.cat === c) return; out = [this.plateForm(look)]; }
     else {
-      const names = { finish: T.finishes, rim: T.rims, wing: T.wings, stripe: T.stripes, tint: T.tints }[c];
+      const names = { finish: T.finishes, rim: T.rims, wing: T.wings, stripe: T.stripes, tint: T.tints, neon: T.neons }[c];
       out = Array.from({ length: LOOK_MAX[c] + 1 }, (_, i) => chip((look[c] ?? 0) === i, names[i], priced(c, i || undefined, names[i]), () => this.tryOn(c, i || undefined)));
     }
     row.dataset.cat = c; row.replaceChildren(...out); row.scrollLeft = at;

@@ -6,7 +6,7 @@ import { livery, noWing, rimFor, wingFor, type Livery } from './look';
 import { CarSkeleton, joined, joinSteps, KIND, lookOf, SATIN, type Piece } from './merge';
 import { loadModel, type Model } from './model';
 import { streetPaint } from './paint';
-import { plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
+import { NEON_COLORS, plateText, RIM_COLORS, STRIPE_COLORS, type Look } from '../career';
 import type { WheelParts } from './wheel';
 
 const canvasTex = (wd: number, ht: number, draw: (c: CanvasRenderingContext2D) => void, srgb = true): THREE.CanvasTexture => {
@@ -194,6 +194,16 @@ export const BARS = new Set<CarId>(['aurelion', 'falke', 'kante']);
 /** join: false keeps one mesh per part and per wheel, for code that bakes a car into something else rather than drawing it. */
 export interface CarBuild { join?: boolean }
 type Wheel = { p: WheelParts; front: boolean; roll: THREE.Object3D; clamp: THREE.Object3D };
+/** A soft rounded rectangle of light, brightest just inside the car's outline: shared by every car with a neon. */
+let glow: THREE.CanvasTexture | undefined;
+const neonGlow = (): THREE.CanvasTexture => {
+  if (glow) return glow; const W = 64, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d')!, px = g.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = Math.abs(x / (W - 1) - 0.5) * 2, v = Math.abs(y / (H - 1) - 0.5) * 2, r = Math.hypot(Math.max(0, u - 0.55) / 0.45, Math.max(0, v - 0.72) / 0.28), a = Math.max(0, 1 - r) ** 1.6 * (0.55 + 0.45 * Math.min(1, Math.max(u, v) / 0.8));
+    const i = (y * W + x) * 4; px.data[i] = px.data[i + 1] = px.data[i + 2] = 255; px.data[i + 3] = Math.round(255 * a * 0.85);
+  }
+  g.putImageData(px, 0, 0); glow = new THREE.CanvasTexture(c); glow.colorSpace = THREE.SRGBColorSpace; return glow;
+};
 export class Car extends THREE.Group {
   readonly paint: THREE.MeshPhysicalMaterial;
   readonly rimMat: THREE.MeshStandardMaterial;
@@ -300,10 +310,22 @@ export class Car extends THREE.Group {
   /** Culled by the wheels' resting shape, a little larger for the front wheels' steering. */
   private fit(s: THREE.SkinnedMesh): void { s.boundingBox = s.geometry.boundingBox!.clone(); s.boundingSphere = s.geometry.boundingSphere!.clone(); s.boundingSphere.radius += 0.15; }
   private readonly model!: Model;
+  /** The light under the car: one flat glow on the road, a single draw, made only once a neon is chosen. */
+  private neon?: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  private setNeon(n: number): void {
+    if (!n) { if (this.neon) this.neon.visible = false; return; }
+    if (!this.neon) {
+      const d = FLEET[this.carId].dim, mid = (d.axleF + d.axleR) / 2, g = new THREE.PlaneGeometry(Math.max(d.trackF, d.trackR) * 2 + 0.9, d.length + 0.7); g.rotateX(-Math.PI / 2);
+      this.neon = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: neonGlow(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      this.neon.position.set(0, 0.025, d.length / 2 - mid); this.neon.renderOrder = 1; this.neon.name = 'neon'; this.own.push(this.neon.material); this.add(this.neon);
+    }
+    this.neon.visible = true; this.neon.material.color.set(NEON_COLORS[n - 1] ?? NEON_COLORS[0]).multiplyScalar(1.6);
+  }
   /** Puts a look on, or with none takes the car back to how it left the factory. Paint colour is set on `paint` by the caller. */
   dress(look: Look = {}): void {
     const [metalness, roughness, clearcoat] = FINISH[look.finish ?? 0] ?? FINISH[0]; Object.assign(this.paint, { metalness, roughness, clearcoat }); this.paint.userData.matte = !clearcoat;
     this.stripe.uStripe.value = look.stripe ?? 0; this.stripe.uStripeC.value.set(look.stripeColor ?? STRIPE_COLORS[0]);
+    this.setNeon(look.neon ?? 0);
     this.rimMat.color.set(look.rimColor && RIM_COLORS.includes(look.rimColor) ? look.rimColor : this.rimWas);
     for (const w of this.rimMeshes) swap(w.mesh, rimFor(this.carId, look.rim ?? 0, w.front, w.p));
     this.rimDesign = look.rim ?? 0; if (this.wheelGeo) for (const w of this.wheelMeshes) { swap(w.mesh, this.wheelGeo(this.rimDesign, this.fineOn, w.front)); this.fit(w.mesh); }
