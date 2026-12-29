@@ -58,7 +58,7 @@ export class Track {
   }
 }
 
-export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; /** the two player gestures (modes.ts Taps): nitro pressed twice, brake tapped twice */ burst?: boolean; turn?: boolean; /** a person is there though nothing is pressed: their own throttle, or a phone held for tilt. Only the police ask; it moves nothing. */ hand?: boolean; } // steer +1 = right
+export interface Input { steer: number; throttle: number; brake: number; nitro: boolean; /** manual gearbox: a gear up or down asked for this frame */ gearUp?: boolean; gearDown?: boolean; /** the two player gestures (modes.ts Taps): nitro pressed twice, brake tapped twice */ burst?: boolean; turn?: boolean; /** a person is there though nothing is pressed: their own throttle, or a phone held for tilt. Only the police ask; it moves nothing. */ hand?: boolean; } // steer +1 = right
 /** engine: peak m/s². top: m/s. grip: cornering m/s². Optional: mass kg, drift angle and agility (1 = normal), aero drag (1 = normal), brake m/s². */
 export interface Spec { engine: number; top: number; grip: number; mass?: number; drift?: number; aero?: number; brake?: number; /** on a flooded road */ wet?: boolean; }
 export const KAGERO: Spec = { engine: 9.6, top: 74, grip: 16.5, mass: 1450, drift: 1, aero: 1, brake: 14 };
@@ -88,6 +88,8 @@ export class CarSim {
   slip = 0; latG = 0; longG = 0; shift = 9; draft = 0; scrape = 0; hitSide = 1;
   /** Steering help: the share of the bend the car follows by itself, and how hard it keeps off the walls when the thumbs leave it alone (strong help, the player's choice; 0 for every other car and every target run). */
   assist = ASSIST; guard = 0;
+  /** Manual gearbox (the player's choice): gears change only when asked; the engine runs out of pull at the top of a gear and pulls weakly when it is too high. */
+  manual = false; private ask = 0;
   idx = -1; s = 0; d = 0; lap = 0; done = 0; private last = -1;
   /** seconds of extra pull earned by a skill; knockout: which car out this was (0 still in); gone: cleared off the road */
   sling = 0; out = 0; gone = false;
@@ -163,7 +165,8 @@ export class CarSim {
     if (!this.sliding) this.driftTime = this.driftLevel = this.charge = 0;
     // Along the road: tyre-limited off the line, then engine power against air drag; a short torque cut on each change.
     const e = sp.engine, aero = sp.aero ?? 1, roll = 0.35, spin = v < 14 && inp.throttle > 0.5 ? 1 - v / 14 : 0;
-    let a = inp.throttle * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1);
+    if (this.manual) { if (inp.gearUp) this.ask = 1; else if (inp.gearDown) this.ask = -1; }
+    let a = inp.throttle * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1) * (this.manual ? this.pull(v) : 1);
     if (this.sliding) a *= Math.max(0.3, 1 - 1.05 * Math.abs(beta));
     else if (sp.wet && v < 45) a *= 1 - 0.13 * Math.abs(this.steer); // rear tyres spin a little out of a corner
     a += this.draft * 1.4 * inp.throttle;
@@ -286,10 +289,13 @@ export class CarSim {
     this.box(dt, this.speed, 0, 0); this.hit = Math.max(0, this.hit - dt * 3); this.walls(t, dt); this.count(t);
     if (this.spin <= 0) { const i = this.idx % t.n; this.h = Math.atan2(-t.tx[i], -t.tz[i]); this.turn = this.self = this.kick = 0; const v = Math.max(8, this.speed); this.vx = t.tx[i] * v; this.vz = t.tz[i] * v; }
   }
+  /** Manual gearbox: the share of the pull left in this gear at this speed: none past the top of the gear (the limiter), less below its range. */
+  private pull(v: number): number { const cut = (g: number): number => GEAR_TOP[g] * this.spec.top, lo = this.gear === 1 ? 0 : cut(this.gear - 1) * 0.62; return v > cut(this.gear) * 1.03 ? 0 : v < lo ? 0.45 + 0.55 * (v / Math.max(lo, 1)) : 1; }
   /** Gear 1 to 6 and rev 0 to 1 from speed; a change also cuts the pull for a moment. */
   private box(dt: number, v: number, throttle: number, spin: number): void {
     this.throttle = throttle; this.shift += dt; const cut = (g: number): number => GEAR_TOP[g] * this.spec.top;
-    if (this.gear < GEARS && v > cut(this.gear) && this.shift > 0.25) { this.gear++; this.shift = 0; } else if (this.gear > 1 && v < cut(this.gear - 1) * 0.86 && this.shift > 0.25) { this.gear--; this.shift = 0; }
+    if (this.manual) { if (this.ask && this.shift > 0.12) { const g = Math.min(GEARS, Math.max(1, this.gear + this.ask)); if (g !== this.gear) { this.gear = g; this.shift = 0; } } this.ask = 0; }
+    else if (this.gear < GEARS && v > cut(this.gear) && this.shift > 0.25) { this.gear++; this.shift = 0; } else if (this.gear > 1 && v < cut(this.gear - 1) * 0.86 && this.shift > 0.25) { this.gear--; this.shift = 0; }
     const lo = this.gear === 1 ? 0 : cut(this.gear - 1) * 0.62; this.rev = clamp(0.12 + (0.88 * (v - lo)) / (cut(this.gear) - lo) + spin * throttle * 0.45, 0, 1);
   }
   /** Both ends of the car against the barriers: it slides along them and pays for the angle it arrived at. */

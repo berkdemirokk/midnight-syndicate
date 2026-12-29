@@ -60,7 +60,7 @@ export class Screens {
     edge($('#f-news')); edge($('#r-list')); edge($('#h-list'), 'x'); edge($('#set-scroll'));
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
     for (const [id, text] of Object.entries({ '#g-place': T.place, '#g-fleet b': T.fleet, '#g-fleet span': T.n(READY().length), '#start': T.race, '#g-tune': T.tune, '#g-back': `‹ ${T.back}`, '#f-back': T.menu, '#g-menu': `‹ ${T.menu}`, '#f-retry': T.retry, '#f-next': T.next, '#d-settings h2': T.settings, '#credits summary': T.credits, '#set-reset': T.reset, '#set-close': T.close, '#ask-no': T.no, '#lh-text h2': T.howTitle, '#lh-drive': touch ? T.howTouch : T.howKeys, '#lh-drift': T.howDrift, '#lh-steer b': T.howSteer, '#lh-pedal b': T.howPedal, '#u-text': T.joined, '#d-pause h2': T.paused, '#p-go': T.resume, '#p-again': T.restart, '#p-quit': T.quitMenu, '#u-tap': T.tap })) put(id, text);
-    $('#g-gear').ariaLabel = T.settings; $('#g-photo').ariaLabel = T.photo; $('#f-photo').ariaLabel = T.photo;
+    $('#g-gear').ariaLabel = T.settings; $('#gup').ariaLabel = T.gearUp; $('#gdn').ariaLabel = T.gearDown; $('#g-photo').ariaLabel = T.photo; $('#f-photo').ariaLabel = T.photo;
     // A photo of the car as it stands (the buttons are not in it), and of the race behind the result
     $('#g-photo').onclick = () => void this.photo($('#g-photo'), FLEET[this.save.car].name); $('#f-photo').onclick = () => void this.photo($('#f-photo'), this.raced ? `${say(this.raced.name)} · ${say(PLACES[this.raced.place].name)}` : ''); $('#pause').ariaLabel = T.pause; $('#mute').ariaLabel = T.sound; for (const [id, name] of [['#left', T.padL], ['#right', T.padR], ['#brake', T.padB]]) $(id).ariaLabel = name; $('#w-money').title = T.money; $('#w-stars').title = T.stars;
     this.paints(); this.tabs(); addEventListener('se:result', () => this.reveal());
@@ -441,6 +441,7 @@ export class Screens {
       pick(T.sides, 'swap', [[T.normal, false], [T.swapped, true]]),
       pick(T.units, 'units', [['km/h', 'km'], ['mph', 'mi']]),
       pick(T.help, 'help', [[T.normal, 'normal'], [T.strong, 'strong']]),
+      pick(T.gears, 'gears', [[T.auto, 'auto'], [T.manualGears, 'manual']]),
       pick(T.textSize, 'text', [[T.normal, 'normal'], [T.large, 'large']]),
       pick(T.colorMode, 'colors', [[T.normal, 'normal'], [T.clearColors, 'clear']]),
       // the anonymous data switch shows only once there is somewhere to send to; until then nothing leaves the phone

@@ -11,7 +11,7 @@ addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'Ar
 export const release = (): void => { for (const k of Object.keys(pad) as (keyof typeof pad)[]) pad[k] = false; };
 for (const k of Object.keys(pad) as (keyof typeof pad)[]) { const b = $(`#${k}`), set = (v: boolean) => (e: Event): void => { e.preventDefault(); pad[k] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', e => { b.releasePointerCapture(e.pointerId); set(true)(e); }); b.addEventListener('pointerenter', e => { if (e.buttons) set(true)(e); }); /* a finger may slide from one button to the next */ for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, set(false)); b.addEventListener('contextmenu', e => e.preventDefault()); }
 /** Button size and which thumb steers, as chosen in the settings. */
-export const layout = (): void => { document.body.dataset.pads = settings.size; document.body.classList.toggle('swap', settings.swap); document.body.classList.toggle('big', settings.text === 'large'); document.body.classList.toggle('cb', settings.colors === 'clear'); };
+export const layout = (): void => { document.body.classList.toggle('manual', settings.gears === 'manual'); document.body.dataset.pads = settings.size; document.body.classList.toggle('swap', settings.swap); document.body.classList.toggle('big', settings.text === 'large'); document.body.classList.toggle('cb', settings.colors === 'clear'); };
 layout();
 
 // ---------- tilt: the arrows stay until motion data really arrives, so a web view that gives none loses nothing
@@ -59,6 +59,9 @@ const has = (a: string, b: string): boolean => keys.has(a) || keys.has(b);
 /** How fast a held arrow winds the wheel on, per second, at each sensitivity. */
 const RATE = { low: 3.5, normal: 7, high: 1000 };
 const now: Input = { steer: 0, throttle: 0, brake: 0, nitro: false }; // one object, refilled every frame
+/** Manual gearbox: a tap on the gear buttons, E or Q, or the gamepad's Y and X asks for one change; the read after it clears it. */
+let gearAsk = 0, upWas = false, downWas = false;
+for (const [id, k] of [['#gup', 1], ['#gdn', -1]] as const) { const b = document.querySelector<HTMLElement>(id); b?.addEventListener('pointerdown', e => { e.preventDefault(); gearAsk = k; b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 120); }); }
 let wound = 0, then = 0;
 const taps = new Taps();
 export const read = (): Input => {
@@ -72,6 +75,8 @@ export const read = (): Input => {
     if (cross || stick) steer = cross || stick;
     gas = Math.max(gas, c.buttons[7]?.value ?? 0); brake ||= (c.buttons[6]?.value ?? 0) > 0.5 || down(c, 2) || down(c, 1); nitro ||= down(c, 0) || down(c, 5);
   }
+  const up = has('KeyE', 'PageUp') || (!!c && down(c, 3)), dn = has('KeyQ', 'PageDown') || (!!c && down(c, 2) && false);
+  if (up && !upWas) gearAsk = 1; if (dn && !downWas) gearAsk = -1; upWas = up; downWas = dn; now.gearUp = gearAsk > 0; now.gearDown = gearAsk < 0; gearAsk = 0;
   now.steer = steer; now.throttle = touch ? (brake ? 0 : 1) : gas; now.brake = +brake; now.nitro = nitro; taps.read(t, nitro, !!brake); now.burst = taps.burst; now.turn = taps.turn; now.hand = gas > 0.05 || (settings.tilt && t - stirred < 500); return now;
 };
 

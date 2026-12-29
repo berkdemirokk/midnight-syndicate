@@ -306,3 +306,7 @@ body.cb #g-stats dd b{color:#7cc3ff}body.cb #g-stats dd b.down{color:#ffb347}
 body.cb #g-stats i{background:linear-gradient(90deg,var(--ivory),var(--ivory)) 0/calc(var(--k)*100%) 100% no-repeat,linear-gradient(90deg,#7cc3ff,#7cc3ff) 0/calc(var(--n,0)*100%) 100% no-repeat,#ffffff26}
 body.cb #o-seats li.ready::after{background:#7cc3ff;color:#06182a}body.cb #o-seats small.on::before{color:#7cc3ff}body.cb #o-seats li.ready small:last-child{color:#7cc3ff}body.cb #o-seats li.ready{background:#101a26}
 body.cb #set-reset{color:#ffb347}body.cb .main.erase{background:#c4661a}
+/* ---------- Settings > Gears: Manual puts two small buttons over the nitro, + above − */
+.touch .pad.gear{display:none}body.manual.touch .pad.gear{display:grid}
+.pad.gear{width:58px;height:42px;border-radius:var(--r);font-size:26px;font-weight:700;color:var(--ivory);right:calc(40px + 94px*var(--k,1))}
+#gup{bottom:calc(84px + 78px*var(--k,1))}#gdn{bottom:calc(34px + 78px*var(--k,1))}.swap .pad.gear{right:auto;left:calc(40px + 94px*var(--k,1))}
