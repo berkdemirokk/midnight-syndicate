@@ -4,6 +4,19 @@
 - **Everything merged into main after `99318bf5`** (the gap-list work: speed unit, rating ask, crash note, and what follows) belongs to the version after 1.3.1 and is not in those texts. main's `web/ios/project.yml` still says 1.3.0; the owner picks the next version number.
 - A TestFlight build from main reports main's version in its "Verified" line, today 1.3.0 unless the owner bumps it; App Store Connect refuses a build whose version is lower than one already sent for review.
 
+# Store art, look fixes, music, reverse races (branch se/store, 2026-12-30, cloud session)
+
+The owner wants the gaps closed before the next upload, so 1.4.0 has not been uploaded yet and this branch goes into main as part of it. Checked on the cloud CPU renderer only, never on an iPhone.
+
+- **Snow was missing half the town.** The dressing shader (signs, arcades, shutters, barriers, parked detail) did not compile in snow: a local called `patch` is a reserved word in GLSL ES 3.0. Every snowy race since snow came in drew sky through Yildiz Pasaji and lost every sign. Fixed in `world/shader.ts` (`SNOW_DUST`). `tests/glsl_words.test.ts` now fails on any such name in shader text, and `tools/qa_shaders.mjs` loads every road at every hour and weather and prints any shader that fails: all 15 roads clean in rainy night, sunset, day and snow (60 of 60).
+- **Store pictures** (`tools/store_shots.mjs`): the chase waits for the roadblock across the street (`__race.block`, metres to it), the chase clock and the garage header are hidden under the headline (`css` per scene), the snow picture waits for clear road (`__race.gap`, metres to the nearest car). Run them with `WAIT=2500000` on the cloud CPU renderer; a 3x frame takes seconds.
+- **Look, no added draws or triangles:** by day Balat's shops show a drawn room behind glass, not a night-lit pane (`houses.ts`); painted walls and painted boards get grain and soft mottling (`wall()` in `shader.ts`); by day a shop sits darker than the street with more reflection; Lake Como's ridges get woods, bare rock up high and snow on the far crest (`italy.ts` `ridge`, vertex colour only).
+- **People:** looked at closely, left as they are (eight scanned figures, nine activities, shadows by day).
+- **Music:** two new tunes made in code (`audio/music.ts`): `neon` for Japan's dry nights, `sun` for day and sunset races. `trackFor` picks chase, then rain, then sun, then neon, then the streamed track. About 10 MB more audio memory. Nobody has listened yet.
+- **Reverse races:** `new Track(place, true)` is the same road taken the other way (s counted back from the line, d to the other side) with its side lanes moved along; `Track.base` is the forward road the town is laid out on and `Track.fwd(s)` converts. World, street sounds, tunnel and quay lookups, police lamp walls and smash spots use the forward road. No jumps in a reverse race; barrier arrows are mirrored (`Layout.reverse`). Six longer circuit races are reversed (`REVERSE` in `career.ts`: c5e4, c6e3, c8e4, c11e1, c14e2, c23e1); none is a ranked two-lap race, so leaderboards are untouched. `tests/reverse.test.ts` checks the geometry on all 15 roads and drives each road both ways. A best time a player set on one of these six before 1.4.0 was set the forward way.
+- **In-car view:** the bonnet camera already exists (Settings, camera). A cockpit view would need modelled interiors for every car: left out.
+- **Not done, with the reason:** body parts (bumpers, skirts, spoilers) need new shapes fitted to each of the cars and checked one by one; a shareable replay needs recording every car, a replay camera and a video bridge on iOS. Both are bigger than one round.
+
 # Gap-list work on main, after 1.3.1 (2026-12-29, cloud session)
 
 Order and background: the Claude Doc "Street Empire eksik listesi". Each item is merged on its own once the full check passes on top of the latest main.

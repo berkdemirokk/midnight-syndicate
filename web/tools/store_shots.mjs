@@ -23,7 +23,7 @@ const SCENES = {
   police: { n: 12, q: 'event=c6e1&skip=29', until: 'window.__race.block > 12 && window.__race.block < 26' /* the roadblock across the street ahead */, css: '#chase{visibility:hidden}' /* the chase clock and meter sat under the headline */, tr: 'Polisten kaç', en: 'Outrun the police' },
   neon: { n: 13, q: 'menu', save: { car: 'funke', look: { neon: 2, stripe: 5, finish: 3 }, paint: '#1f4fd8' }, css: '#garage header{visibility:hidden}', tr: 'Arabana sen karar ver', en: 'Make the car yours' },
   tokyo: { n: 14, q: 'race&car=lumessa&place=tokyo&time=night&skip=12', until: 'window.__race.clock >= 13.5', tr: 'Tokyo neonları', en: 'Tokyo neon nights' },
-  snow: { n: 15, q: 'race&car=kagero&place=beyoglu&time=night&snow&skip=20', until: 'window.__race.clock >= 23', tr: 'Karda yarış', en: 'Race in the snow' },
+  snow: { n: 15, q: 'race&car=kagero&place=beyoglu&time=night&snow&skip=20', until: 'window.__race.clock >= 21 && window.__race.gap > 9' /* no car cut off at the edge of the picture */, tr: 'Karda yarış', en: 'Race in the snow' },
   day: { n: 16, q: 'race&car=vantaro&place=como&time=day&skip=10', until: 'window.__race.clock >= 11.5', tr: 'Güneşte Como Gölü', en: 'Lake Como in the sun' },
   weekly: { n: 17, q: 'event=weekly&skip=12', until: 'window.__race.clock >= 13.5', tr: 'Her hafta yeni yarış', en: 'A new race every week' },
 };
