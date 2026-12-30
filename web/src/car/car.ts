@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { cracked, Damage, dented } from './damage';
 import type { Mat, Quality } from './design';
 import { FLEET, type CarId } from './fleet';
-import { livery, noWing, rimFor, wingFor, type Livery } from './look';
+import { kitFor, livery, noWing, rimFor, wingFor, type Livery } from './look';
 import { CarSkeleton, joined, joinSteps, KIND, lookOf, SATIN, type Piece } from './merge';
 import { loadModel, type Model } from './model';
 import { streetPaint } from './paint';
@@ -338,6 +338,11 @@ export class Car extends THREE.Group {
     const gloss = this.body.getObjectByName('gloss') as THREE.Mesh | undefined; if (gloss) swap(gloss, design ? noWing(this.carId, this.model.body, this.model.body.get('gloss')!) : this.model.body.get('gloss')!);
     for (const w of this.wing.splice(0)) this.body.remove(w); // the wing's shapes are kept per car kind and design (wingFor), and shared
     for (const [name, g] of [['paint', parts.paint], ['wing', parts.gloss]] as const) if (g) {
+      const mesh = new THREE.Mesh(g, name === 'paint' ? this.paint : this.gloss); mesh.name = name; mesh.castShadow = true; this.wing.push(mesh); this.body.add(mesh);
+    }
+    // the body kit rides with the wing: kept per car kind and design, shared, and taken off the same way
+    const kit = look.kit ? kitFor(this.carId, look.kit, this.model.body) : {};
+    for (const [name, g] of [['paint', kit.paint], ['wing', kit.gloss]] as const) if (g) {
       const mesh = new THREE.Mesh(g, name === 'paint' ? this.paint : this.gloss); mesh.name = name; mesh.castShadow = true; this.wing.push(mesh); this.body.add(mesh);
     }
   }

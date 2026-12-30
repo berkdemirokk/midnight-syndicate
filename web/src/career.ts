@@ -33,7 +33,7 @@ export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift' | 'chase' 
 /** Roads whose start straight runs on for the whole drag strip (no bend tighter than 350 m in radius from the grid to the end). */
 export const DRAG_ROADS: readonly PlaceId[] = ['coast', 'beyoglu', 'galata', 'bagdat', 'balat', 'osaka', 'kyoto', 'izmir'];
 /** How a car is dressed. Never changes how it drives. Missing: as it left the factory. */
-export interface Look { rim?: number; rimColor?: string; wing?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; /** light under the car: one of NEON_COLORS */ neon?: number; }
+export interface Look { rim?: number; rimColor?: string; wing?: number; /** body kit: 1 lip, 2 lip and skirts, 3 the full kit */ kit?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; /** light under the car: one of NEON_COLORS */ neon?: number; }
 export interface RaceEvent {
   mode: Mode;
   /** everyday vehicles on the road, and police cars in a chase */
@@ -409,7 +409,7 @@ export type LookKey = Exclude<keyof Look, 'had'>;
 export const RIM_COLORS = ['#c9ccd1', '#55595f', '#0c0d0f', '#8c6a3f', '#c49a45', '#e8e8e4'];
 export const STRIPE_COLORS = ['#e9e9e4', '#0b0c0e', '#c41420', '#e2b62c', '#1d4fc4', '#17a06a', '#e8660f', '#8f949a'];
 /** How many choices besides the factory one (0). */
-export const LOOK_MAX = { finish: 3, rim: 4, wing: 3, stripe: 7, tint: 3, neon: 6 } as const;
+export const LOOK_MAX = { finish: 3, rim: 4, wing: 3, kit: 3, stripe: 7, tint: 3, neon: 6 } as const;
 /** The light under the car (neon 1 to 5). */
 export const NEON_COLORS = ['#2f7bff', '#e0249a', '#18d17a', '#ff8a1a', '#e9e9e4', '#19d3d0'] as const;
 /** The Bosphorus night pack (iap.ts THEME): owned, every neon, the stickers and pearl cost nothing on every car, and the sixth neon colour is its own. Set by the shop from what the App Store says is owned. */
@@ -417,7 +417,7 @@ export const theme = { owned: false };
 const THEMED = (key: LookKey, value: number | string | undefined): boolean => (key === 'neon' && typeof value === 'number') || (key === 'stripe' && typeof value === 'number' && value >= 5) || (key === 'finish' && value === 3);
 /** The pack's own neon colour: not for sale on its own. */
 export const packOnly = (key: LookKey, value: number | string | undefined): boolean => key === 'neon' && value === 6 && !theme.owned;
-export const LOOK_PRICE: Record<LookKey, number> = { finish: 3_000, rim: 6_000, rimColor: 2_000, wing: 5_000, stripe: 3_500, stripeColor: 0, tint: 1_500, plate: 1_500, neon: 4_000 };
+export const LOOK_PRICE: Record<LookKey, number> = { finish: 3_000, rim: 6_000, rimColor: 2_000, wing: 5_000, kit: 7_000, stripe: 3_500, stripeColor: 0, tint: 1_500, plate: 1_500, neon: 4_000 };
 /** An Istanbul plate: 34, one to three letters, one to four digits. Anything else is refused. */
 export const plateText = (x: unknown): string | undefined => (typeof x === 'string' && /^34 [A-Z]{1,3} \d{1,4}$/.test(x) ? x : undefined);
 const lookValue = (key: LookKey, v: unknown): number | string | undefined =>
@@ -426,7 +426,7 @@ const lookValue = (key: LookKey, v: unknown): number | string | undefined =>
 export const readLook = (x: unknown): { look?: Look } => {
   const raw = table(x), look: Record<string, unknown> = {};
   for (const key of Object.keys(LOOK_PRICE) as LookKey[]) { const v = lookValue(key, raw[key]); if (v !== undefined) look[key] = v; }
-  const had = (Array.isArray(raw.had) ? raw.had : []).filter((h): h is string => typeof h === 'string' && /^(finish|rim|rimColor|wing|stripe|tint|plate|neon):[#A-Za-z0-9 ]{1,12}$/.test(h)).slice(0, 80);
+  const had = (Array.isArray(raw.had) ? raw.had : []).filter((h): h is string => typeof h === 'string' && /^(finish|rim|rimColor|wing|kit|stripe|tint|plate|neon):[#A-Za-z0-9 ]{1,12}$/.test(h)).slice(0, 80);
   if (had.length) look.had = had;
   return Object.keys(look).length ? { look: look as Look } : {};
 };

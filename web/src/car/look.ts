@@ -122,6 +122,84 @@ export const wingFor = (id: CarId, design: number, body: Model['body']): Wing =>
   wings.set(key, w); return w;
 };
 
+// ---------- body kit: 1 a black front lip, 2 the lip and side skirts in body colour, 3 the full kit in black: a wider splitter, skirts and a rear diffuser.
+// Each piece is laid along the car's own lower edge, measured from its body: the nose's foot, the sills between the arches, the tail's underside.
+const KC = 0.02;
+/** A depth map of the body seen along one axis: for each (u, v) cell the nearest surface w, from triangles whose points pass `use`. */
+function depthMap(body: Model['body'], uv: (p: THREE.Vector3) => [number, number, number], u0: number, u1: number, v0: number, v1: number, keep: (a: number, b: number) => boolean): { at(u: number, v: number): number; nu: number; nv: number; u0: number; v0: number } {
+  const nu = Math.ceil((u1 - u0) / KC), nv = Math.ceil((v1 - v0) / KC), map = new Float32Array(nu * nv).fill(NaN), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (const [name, g] of body) {
+    if (name === 'glass' || name === 'lens' || name === 'drl' || name === 'tail' || name === 'plate') continue; const P = g.getAttribute('position'), I = g.index!.array;
+    for (let i = 0; i < I.length; i += 3) {
+      a.fromBufferAttribute(P, I[i]); b.fromBufferAttribute(P, I[i + 1]); c.fromBufferAttribute(P, I[i + 2]);
+      const [au, av, aw] = uv(a), [bu, bv, bw] = uv(b), [cu, cv, cw] = uv(c), d = (bv - cv) * (au - cu) + (cu - bu) * (av - cv); if (Math.abs(d) < 1e-10) continue;
+      for (let k = Math.max(0, Math.floor((Math.min(av, bv, cv) - v0) / KC)); k <= Math.min(nv - 1, Math.floor((Math.max(av, bv, cv) - v0) / KC)); k++) for (let j = Math.max(0, Math.floor((Math.min(au, bu, cu) - u0) / KC)); j <= Math.min(nu - 1, Math.floor((Math.max(au, bu, cu) - u0) / KC)); j++) {
+        const x = u0 + (j + 0.5) * KC, y = v0 + (k + 0.5) * KC, l1 = ((bv - cv) * (x - cu) + (cu - bu) * (y - cv)) / d, l2 = ((cv - av) * (x - cu) + (au - cu) * (y - cv)) / d;
+        if (l1 < -0.02 || l2 < -0.02 || l1 + l2 > 1.02) continue; const w = l1 * aw + l2 * bw + (1 - l1 - l2) * cw, m = map[k * nu + j]; if (Number.isNaN(m) || keep(w, m)) map[k * nu + j] = w;
+      }
+    }
+  }
+  return { at: (u, v) => map[Math.min(nv - 1, Math.max(0, Math.floor((v - v0) / KC))) * nu + Math.min(nu - 1, Math.max(0, Math.floor((u - u0) / KC)))], nu, nv, u0, v0 };
+}
+/** A closed tube through cross-sections, one ring of the same point count per station. */
+const tube = (rings: [number, number, number][][]): THREE.BufferGeometry => {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [], m = rings[0].length;
+  for (const r of rings) for (const [x, y, z] of r) { pos.push(x, y, z); uv.push(0, 0); }
+  for (let i = 0; i + 1 < rings.length; i++) for (let j = 0; j < m; j++) { const a = i * m + j, b = i * m + ((j + 1) % m); idx.push(a, a + m, b, b, a + m, b + m); }
+  for (const [ring, flip] of [[0, false], [rings.length - 1, true]] as const) for (let j = 1; j + 1 < m; j++) { const o = ring * m; idx.push(...(flip ? [o, o + j, o + j + 1] : [o, o + j + 1, o + j])); } // end caps
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const flat = g.toNonIndexed(); flat.computeVertexNormals(); g.dispose(); return indexed(flat);
+};
+export interface Kit { paint?: THREE.BufferGeometry; gloss?: THREE.BufferGeometry }
+const kits = new Map<string, Kit>();
+/** Lowest a kit piece may hang: clear of the road even over a kerb. */
+const FLOOR = 0.075;
+export const kitFor = (id: CarId, design: number, body: Model['body']): Kit => {
+  const key = `${id}:${design}`; let k = kits.get(key); if (k) return k;
+  const paint = body.get('paint')!; paint.computeBoundingBox(); const bb = paint.boundingBox!, dim = FLEET[id].dim, half = Math.max(-bb.min.x, bb.max.x), mid = (dim.axleF + dim.axleR) / 2;
+  const front = -mid + dim.axleF, rear = -mid + dim.axleR; // the axles in the car's own frame (nose towards -z)
+  // Seen from ahead: for each x and height, the frontmost surface; from behind, the rearmost; from the side, the outermost
+  const nose = depthMap(body, p => [p.x, p.y, p.z], -half, half, 0, 0.8, (w, m) => w < m), back = depthMap(body, p => [p.x, p.y, p.z], -half, half, 0, 0.8, (w, m) => w > m);
+  const side = depthMap(body, p => [p.z, p.y, Math.abs(p.x)], front, rear, 0, 0.8, (w, m) => w > m);
+  /** The lowest height at u where the surface reaches far enough (ok): the foot of the bumper, not the floor pan behind it. */
+  const low = (map: typeof nose, u: number, ok: (w: number) => boolean = () => true): number => { for (let v = 0; v < map.nv; v++) { const w = map.at(u, map.v0 + (v + 0.5) * KC); if (!Number.isNaN(w) && ok(w)) return map.v0 + v * KC; } return NaN; };
+  const atNose = (w: number): boolean => w < bb.min.z + 0.3, atTail = (w: number): boolean => w > bb.max.z - 0.3;
+  const parts: { paint: THREE.BufferGeometry[]; gloss: THREE.BufferGeometry[] } = { paint: [], gloss: [] };
+  // The lip: a black blade under the nose that follows its plan, standing a little proud of it (a body-colour lip under a black chin read as a broken bumper)
+  { const w = half * 0.88, N = 28, st: { x: number; y: number; z: number; e: number }[] = [];
+    for (let i = 0; i <= N; i++) {
+      const x = w * ((i / N) * 2 - 1), y0 = low(nose, x, atNose); if (Number.isNaN(y0)) continue;
+      let z = nose.at(x, y0 + 0.03); if (Number.isNaN(z) || !atNose(z)) z = nose.at(x, y0 + 0.01); if (Number.isNaN(z)) continue; st.push({ x, y: Math.max(FLOOR, y0 - 0.004), z, e: 1 - Math.abs(x / w) ** 4 });
+    }
+    // smoothed across, so one odd cell of the measure does not put a step in the blade
+    const sm = st.map((p, i) => { const n = st.slice(Math.max(0, i - 2), i + 3); return { ...p, y: Math.min(...n.map(q => q.y)), z: n.reduce((a, q) => a + q.z, 0) / n.length }; });
+    const out = design === 3 ? 0.085 : 0.05, t = design === 3 ? 0.02 : 0.024;
+    const rings = sm.map(({ x, y, z, e }): [number, number, number][] => { const o = out * (0.35 + 0.65 * e); return [[x, y + 0.012, z + 0.2], [x, y + 0.012, z + 0.01], [x, y - t * 0.3, z - o], [x, y - t, z - o + 0.012], [x, y - t, z + 0.2]]; });
+    if (rings.length > 4) parts.gloss.push(tube(rings)); }
+  // The skirts: a wedge along each sill between the arches, flush at the top and a few centimetres proud at the foot
+  if (design >= 2) for (const s of [-1, 1]) {
+    const a = front + dim.wheelR * 1.12, b = rear - dim.wheelR * 1.12, N = Math.max(6, Math.round((b - a) / 0.08)), rings: [number, number, number][][] = [];
+    for (let i = 0; i <= N; i++) {
+      const z = a + ((b - a) * i) / N, y0 = low(side, z); if (Number.isNaN(y0)) continue;
+      let x = side.at(z, y0 + 0.035); if (Number.isNaN(x)) x = side.at(z, y0 + 0.01); if (Number.isNaN(x)) continue; const y = Math.max(FLOOR, y0 - 0.006), out = 0.04 * Math.min(1, i / 2, (N - i) / 2) + 0.008, h = 0.085;
+      rings.push([[s * (x - 0.01), y + h, z], [s * (x + out), y + 0.012, z], [s * (x + out - 0.006), y - 0.012, z], [s * (x - 0.14), y - 0.012, z]].map(([px, py, pz]) => [px, py, pz] as [number, number, number]));
+    }
+    if (rings.length > 4) (design === 3 ? parts.gloss : parts.paint).push(tube(s < 0 ? rings : rings.reverse()));
+  }
+  // The diffuser: a ramp under the tail and four strakes across it
+  if (design === 3) {
+    const w = half * 0.62, ys: number[] = [], zs: number[] = []; for (let x = -w; x <= w; x += KC) { const y = low(back, x, atTail), z = back.at(x, y + 0.01); if (!Number.isNaN(y) && !Number.isNaN(z) && atTail(z)) { ys.push(y); zs.push(z); } }
+    if (ys.length) {
+      const y = Math.max(FLOOR, Math.min(...ys) - 0.004), z = Math.min(...zs), N = 12, rings: [number, number, number][][] = [];
+      for (let i = 0; i <= N; i++) { const x = w * ((i / N) * 2 - 1); rings.push([[x, y + 0.01, z - 0.34], [x, y + 0.075, z + 0.015], [x, y + 0.055, z + 0.015], [x, y - 0.008, z - 0.34]]); }
+      parts.gloss.push(tube(rings));
+      for (const x of [-w * 0.72, -w * 0.25, w * 0.25, w * 0.72]) parts.gloss.push(slab([[z - 0.3, y], [z + 0.012, y + 0.055], [z + 0.012, y - 0.03], [z - 0.3, y - 0.012]], x, 0.012));
+    }
+  }
+  const join = (g: THREE.BufferGeometry[]): THREE.BufferGeometry | undefined => { if (!g.length) return undefined; const m = mergeGeometries(g.map(x => x.index ? x : indexed(x)))!; for (const x of g) x.dispose(); return m; };
+  kits.set(key, k = { paint: join(parts.paint), gloss: join(parts.gloss) }); return k;
+};
+
 // ---------- stripes: painted by the paint shader from the point's place on the car, so they follow every curve.
 export interface Livery { uStripe: { value: number }; uStripeC: { value: THREE.Color }; uSide: { value: THREE.Vector2 }; uDoor: { value: THREE.Vector2 } }
 /** Adds the stripe to a paint material, after whatever it already patches. Returns the values to change. */

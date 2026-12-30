@@ -9,6 +9,7 @@ r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; document
 const sc = new THREE.Scene(); sc.background = none ? null : new THREE.Color(q.get('bg') === 'dark' ? 0x14161b : 0xf4f4f4); sc.environment = studioEnv(r, q.get('bg') !== 'dark' && !none);
 const id = (q.get('car') ?? 'kagero') as CarId;
 const t0 = performance.now(), ql = (q.get('q') ?? 'hero') as 'hero', car = new Car(await loadCar(id, ql), { id, paint: q.has('paint') ? '#' + q.get('paint') : undefined }); const ms = performance.now() - t0; sc.add(car);
+(window as unknown as { __car: Car }).__car = car; if (q.has("look")) car.dress(JSON.parse(q.get("look")!)); // ?look={"kit":3}: a look to review
 if (q.get('clay')) car.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && m.name === 'paint') m.material = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); });
 const a = innerWidth / innerHeight, asp = (h: number, x: number, y: number, z: number, ty = 0.66): THREE.Camera => { const c = new THREE.OrthographicCamera((-h * a) / 2, (h * a) / 2, h / 2, -h / 2, 0.1, 60); c.position.set(x, y, z); c.lookAt(0, ty, 0); return c; };
 const persp = (x: number, y: number, z: number, f = 24): THREE.Camera => { const c = new THREE.PerspectiveCamera(f, a, 0.1, 80); c.position.set(x, y, z); c.lookAt(0, 0.58, 0); return c; };
