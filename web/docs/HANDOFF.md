@@ -47,7 +47,7 @@ Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndi
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
-- **Last checked on main:** `14aeb706` (code: gap-list items 1 to 10, manual gears, iPad layout prepared, pearl paint, pigeon and garage-header fixes, 18 career races by day; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 203/203 tests, build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok (on its second run: the first had 1 failed line, as before under load), qa_flow pay PASS, budget PASS Kyoto by day. Each earlier item was checked the same way when it went in (list above).
+- **Last checked on main:** `c09b1513` = version 1.4.0 (code: everything above up to the drag race; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 205/205 tests, build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok, qa_flow pay PASS on its retry, budget PASS Izmir night. Each earlier item was checked the same way when it went in (list above).
 
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
