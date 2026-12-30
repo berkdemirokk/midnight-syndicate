@@ -4,9 +4,9 @@ import { Car, loadCar } from './car/car';
 import type { CarId } from './car/fleet';
 import { studioEnv } from './studio';
 const q = new URLSearchParams(location.search), cam = q.get('cam') ?? 'fq';
-const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight);
+const none = q.get('bg') === 'none', r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: none }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); // bg=none: a cut-out car on a clear page, for the app icons
 r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; document.body.style.margin = '0'; document.body.append(r.domElement);
-const sc = new THREE.Scene(); sc.background = new THREE.Color(q.get('bg') === 'dark' ? 0x14161b : 0xf4f4f4); sc.environment = studioEnv(r, q.get('bg') !== 'dark');
+const sc = new THREE.Scene(); sc.background = none ? null : new THREE.Color(q.get('bg') === 'dark' ? 0x14161b : 0xf4f4f4); sc.environment = studioEnv(r, q.get('bg') !== 'dark' && !none);
 const id = (q.get('car') ?? 'kagero') as CarId;
 const t0 = performance.now(), ql = (q.get('q') ?? 'hero') as 'hero', car = new Car(await loadCar(id, ql), { id, paint: q.has('paint') ? '#' + q.get('paint') : undefined }); const ms = performance.now() - t0; sc.add(car);
 if (q.get('clay')) car.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && m.name === 'paint') m.material = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide }); });
@@ -21,5 +21,5 @@ const num = (k: string): number[] | undefined => q.get(k)?.split(',').map(Number
 cams.at = () => { const e = num('eye') ?? [0, 1, 6], t = num('at') ?? [0, 0.5, 0], c = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 20), a, 0.05, 80); c.position.set(e[0], e[1], e[2]); c.lookAt(t[0], t[1], t[2]); return c; };
 const c = cams[cam]();
 const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(-4, 8, -3); sc.add(sun);
-const g = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: q.get('bg') === 'dark' ? 0x1a1c21 : 0xe8e8e8, roughness: 0.6 })); g.rotation.x = -Math.PI / 2; if (!['side', 'front', 'rear'].includes(cam)) sc.add(g);
+const g = new THREE.Mesh(new THREE.CircleGeometry(30, 48), new THREE.MeshStandardMaterial({ color: q.get('bg') === 'dark' ? 0x1a1c21 : 0xe8e8e8, roughness: 0.6 })); g.rotation.x = -Math.PI / 2; if (!['side', 'front', 'rear'].includes(cam) && !none) sc.add(g);
 r.render(sc, c); (window as unknown as { __ready: unknown }).__ready = { ms, tris: car.triangles(), calls: r.info.render.calls };
