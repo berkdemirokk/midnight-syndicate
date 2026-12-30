@@ -26,6 +26,7 @@ Checked for 7 and 8 together: tsc, 197 tests, build, first60 TR/EN, qa_results, 
 - **iPad, prepared but switched off:** the screens were checked at 1180x820 (iPad landscape, `shots/m25-ipad/`): menu, garage, race list, race, result and settings fit; the result's photo button now sits beside Retry and Menu on wide screens. `ios/project.yml` carries the iPad orientations, but `TARGETED_DEVICE_FAMILY` stays `"1"` (iPhone only). To turn iPad on: set it to `"1,2"`, test on an iPad, and add iPad screenshots in App Store Connect, which Apple then requires. The owner's decision.
 - **Pearl paint** (`dc7b9c11`): Garage > Finish > Pearl, in-game cash like the other finishes; three's thin-film iridescence on the one car that wears it, so the colour shifts with the angle. Only the idea came from the owner's reference picture. Pictures: `shots/m26-pearl/`. Check on the phone how it reads in the garage light.
 - **Sweep, Dec 30 (merged to main from `se/pigeons`; full check passed at `3ae5eb46`):** the blue-grey 'pavement shards' were the pigeons going up through the camera (also in 1.3.1); they now fly away over the pavement, darker at night, and shrink near the lens (`shots/m27-pigeons/`). The garage header logo ran over the Menu chip in every language since the photo button came in; fixed (`shots/m28-bigtext/`). New test: manual gears with strong steering help. The Yakamoz roof is in the model end to end (it only reads thin against the white lab floor). qa_flow pay passes alone (4 of 4) but can fail once inside the full-check sequence; the failing line is not captured yet.
+- **Career by day** (`14aeb706`): 18 races, about one a chapter, run in daylight where the name fits (never wet, never Tokyo or Osaka). Phone budget PASS by day at Beyoglu, Naples, Como, Rome, Galata and Kyoto. Pictures: `shots/m29-day/`.
 
 # Merge state and TestFlight from main (2026-12-29, cloud session)
 
@@ -44,7 +45,7 @@ Street Empire'ı main'den TestFlight'a yükle. Repo: berkdemirokk/midnight-syndi
 Sınırlar: yalnızca TestFlight'a yükleme. App Store'a incelemeye gönderme yok, force-push yok, dal silme yok, secret'lara dokunma yok. Hata olursa düzeltmeye çalışmadan önce bana göster.
 ```
 
-- **Last checked on main:** `3ae5eb46` (code: gap-list items 1 to 10, manual gears, iPad layout prepared, pearl paint, pigeon fix, garage header fix; later commits add one test (203/203) and change `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, tests pass, build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok, qa_flow pay PASS on its retry, budget PASS Galata night. Each earlier item was checked the same way when it went in (list above).
+- **Last checked on main:** `14aeb706` (code: gap-list items 1 to 10, manual gears, iPad layout prepared, pearl paint, pigeon and garage-header fixes, 18 career races by day; later commits change only `web/docs/`), cloud CPU renderer, not an iPhone: tsc clean, 203/203 tests, build OK, first60 PASS at 852x393 in TR and EN, qa_results all ok (on its second run: the first had 1 failed line, as before under load), qa_flow pay PASS, budget PASS Kyoto by day. Each earlier item was checked the same way when it went in (list above).
 
 # Paving, tunnel echo, bad pixels, finish shot (branch se/picture, 2026-12-29 last)
 
