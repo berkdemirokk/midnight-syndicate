@@ -30,7 +30,7 @@ test('one pass of the first two seasons pays for three cars, fully tuned, and no
   assert.ok(s.money < 1_600_000, `left ${s.money}`);
 });
 test('the night league opens with the finale, counts its own stars, and a class limit holds everyone', () => {
-  const s = newSave(), league = EVENTS.slice(20, 40); assert.equal(league.length, 20); assert.ok(league.every(e => e.time === 'night'));
+  const s = newSave(), league = EVENTS.slice(20, 40); assert.equal(league.length, 20); assert.ok(league.every(e => e.time === 'night' || e.time === 'day')); assert.ok(league.some(e => e.time === 'day')); // one race a chapter or so by daylight
   for (const e of EVENTS.slice(0, 19)) settle(s, e, 1, 90, 0); assert.equal(isOpen(s, league[0]), false); settle(s, EVENTS[19], 1, 90, 0); assert.ok(isOpen(s, league[0]));
   assert.equal(starCount(s, 1), 0); assert.equal(lockReason(s, league[3])!.stars, 3);
   const e = league.find(x => x.cap)!; for (const car of eventSpecs(e, FLEET.vantaro.spec, RIVALS)) assert.ok(rating(car) <= e.cap! + 1, `${rating(car)}`);
@@ -124,36 +124,43 @@ test('the cup opens with the league finale and is run on the new roads in the su
   const s = newSave(), cup = EVENTS.slice(40, 60); assert.equal(cup.length, 20); for (const e of EVENTS.slice(0, 40)) { assert.equal(isOpen(s, cup[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, cup[0]));
   assert.ok(cup.filter(e => e.place === 'galata' || e.place === 'bagdat').length >= 15); assert.equal(new Set(EVENTS.map(e => e.id)).size, 115); assert.ok(cup.every(e => e.name && e.laps));
 });
-test('the quarter cup opens with the cup finale, is run in Yildirim at night and in the rain, and every timed race there has targets', () => {
+test('the quarter cup opens with the cup finale, is run in Yildirim at night and in the rain (one race by day), and every timed race there has targets', () => {
   const s = newSave(), quarter = EVENTS.slice(60, 70); assert.equal(quarter.length, 10); for (const e of EVENTS.slice(0, 60)) { assert.equal(isOpen(s, quarter[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, quarter[0]));
-  assert.ok(quarter.filter(e => e.place === 'yildirim').length >= 8); assert.ok(quarter.every(e => e.time === 'night' && e.name && e.laps && e.chapter >= 12));
+  assert.ok(quarter.filter(e => e.place === 'yildirim').length >= 8); assert.ok(quarter.every(e => (e.time === 'night' || (e.time === 'day' && !e.rain)) && e.name && e.laps && e.chapter >= 12));
   for (const e of quarter.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
   for (const mode of ['time', 'drift'] as const) assert.equal(targetsOf({ ...EVENTS[0], mode, place: 'yildirim', car: 'funke' }).length, 3, mode);
 });
 test('Balat: five races on its cobbles, mostly wet, opened by the Yildirim finale, the last a boss, every timed race with targets', () => {
-  const s = newSave(), balat = EVENTS.slice(70, 75); assert.equal(balat.length, 5); assert.ok(balat.every(e => e.place === 'balat' && e.chapter === 14 && e.time === 'night' && e.name && e.laps));
+  const s = newSave(), balat = EVENTS.slice(70, 75); assert.equal(balat.length, 5); assert.ok(balat.every(e => e.place === 'balat' && e.chapter === 14 && (e.time === 'night' || (e.time === 'day' && !e.rain)) && e.name && e.laps));
   assert.ok(balat.filter(e => e.rain).length >= 3); assert.equal(balat[4].mode, 'duel'); assert.equal(EVENTS[74], balat[4]);
   for (const e of EVENTS.slice(0, 70)) { assert.equal(isOpen(s, balat[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, balat[0]));
   for (const e of balat.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
   for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place: 'balat', car: 'funke' }).length, 3, mode);
 });
-test('Tokyo closes the cup on its neon: five races at night, mostly wet, opened by the Balat finale, the last a boss, every timed race with targets', () => {
-  const s = newSave(), tokyo = EVENTS.slice(75, 80); assert.equal(tokyo.length, 5); assert.ok(tokyo.every(e => e.place === 'tokyo' && e.chapter === 15 && e.time === 'night' && e.name && e.laps));
-  assert.ok(tokyo.filter(e => e.rain).length >= 3); assert.equal(tokyo[4].mode, 'duel');
-  for (const e of EVENTS.slice(0, 75)) { assert.equal(isOpen(s, tokyo[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, tokyo[0])); assert.equal(lockReason(s, tokyo[0]), null);
-  for (const e of tokyo.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
-  for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place: 'tokyo', car: 'funke' }).length, 3, mode);
-});
-test('the world tour: Naples and Como, five races each, never by day, opened in order, each closed by a boss; timed races have targets', () => {
-  const s = newSave(), tour = EVENTS.slice(80, 90); assert.equal(tour.length, 10); tour.forEach((e, i) => { assert.equal(e.place, i < 5 ? 'napoli' : 'como'); assert.equal(e.chapter, i < 5 ? 16 : 17); assert.notEqual(e.time, 'day'); assert.ok(e.name && e.laps); if (isSolo(e.mode)) assert.equal(targetsOf(e).length, 3, e.id); });
+test('Tokyo closes the cup on its neon: five races at night, mostly wet, opened by the Balat finale, the last a boss, every timed race with targets', () => {
+
+  const s = newSave(), tokyo = EVENTS.slice(75, 80); assert.equal(tokyo.length, 5); assert.ok(tokyo.every(e => e.place === 'tokyo' && e.chapter === 15 && e.time === 'night' && e.name && e.laps));
+
+  assert.ok(tokyo.filter(e => e.rain).length >= 3); assert.equal(tokyo[4].mode, 'duel');
+
+  for (const e of EVENTS.slice(0, 75)) { assert.equal(isOpen(s, tokyo[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, tokyo[0])); assert.equal(lockReason(s, tokyo[0]), null);
+
+  for (const e of tokyo.filter(x => isSolo(x.mode))) assert.equal(targetsOf(e).length, 3, e.id);
+
+  for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place: 'tokyo', car: 'funke' }).length, 3, mode);
+
+});
+
+test('the world tour: Naples and Como, five races each, never wet by day, opened in order, each closed by a boss; timed races have targets', () => {
+  const s = newSave(), tour = EVENTS.slice(80, 90); assert.equal(tour.length, 10); tour.forEach((e, i) => { assert.equal(e.place, i < 5 ? 'napoli' : 'como'); assert.equal(e.chapter, i < 5 ? 16 : 17); assert.ok(e.time !== 'day' || !e.rain, e.id); assert.ok(e.name && e.laps); if (isSolo(e.mode)) assert.equal(targetsOf(e).length, 3, e.id); });
   for (const i of [4, 9]) assert.equal(tour[i].mode, 'duel');
   for (const e of EVENTS.slice(0, 80)) { assert.equal(isOpen(s, tour[0]), false); settle(s, e, 1, 90, 0); } assert.ok(isOpen(s, tour[0])); assert.equal(isOpen(s, tour[5]), false);
   for (const place of ['napoli', 'como'] as const) for (const mode of ['time', 'drift'] as const) for (const rain of [false, true]) assert.equal(targetsOf({ ...EVENTS[0], mode, rain, place, car: 'funke' }).length, 3, `${place} ${mode}`);
 });
-test('Rome, Osaka, Kyoto, Izmir and Ankara: five races each in order, chapters 18 to 22, never by day, each block ends in a duel, solo races have three targets, each block opens after the finale before it, the first is closed until EVENTS[89] is done', () => {
+test('Rome, Osaka, Kyoto, Izmir and Ankara: five races each in order, chapters 18 to 22, never wet by day, never Osaka by day, each block ends in a duel, solo races have three targets, each block opens after the finale before it, the first is closed until EVENTS[89] is done', () => {
   const blocks = ['roma', 'osaka', 'kyoto', 'izmir', 'ankara'] as const, road = EVENTS.slice(90); assert.equal(road.length, 25); assert.equal(new Set(EVENTS.map(e => e.id)).size, EVENTS.length);
   road.forEach((e, i) => {
-    const b = Math.floor(i / 5); assert.equal(e.place, blocks[b], e.id); assert.equal(e.chapter, 18 + b, e.id); assert.notEqual(e.time, 'day'); assert.ok(e.name && e.laps);
+    const b = Math.floor(i / 5); assert.equal(e.place, blocks[b], e.id); assert.equal(e.chapter, 18 + b, e.id); assert.ok(e.time !== 'day' || (!e.rain && e.place !== 'osaka'), e.id); assert.ok(e.name && e.laps);
     if (i % 5 === 4) assert.equal(e.mode, 'duel', e.id); if (isSolo(e.mode)) assert.equal(targetsOf(e).length, 3, e.id);
   });
   assert.equal(isOpen(newSave(), road[0]), false);

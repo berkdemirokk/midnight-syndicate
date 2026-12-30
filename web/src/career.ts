@@ -84,7 +84,7 @@ const WHERE: PlaceId[][] = [
   ['coast', 'coast', 'coast', 'coast', 'coast'], ['beyoglu', 'beyoglu', 'coast', 'beyoglu', 'beyoglu'],
   ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
 ];
-/** s: sunset, n: night, r: night in the rain. Nobody races by day. */
+/** s: sunset, n: night, r: night in the rain. By day: the races in DAY below. */
 const WHEN = ['nnnrn', 'nrnsr', 'rnrnn', 'rnnsr'];
 /** The first two are plain circuits to learn on; each chapter mixes at least three kinds and ends in a duel with its boss. */
 const MODES: Mode[][] = [
@@ -134,6 +134,8 @@ const DUEL_EASE = 0.045;
 /** Chapter bosses carry winds too: nobody's name. */
 const BOSSES = ['Samyeli', 'Keşişleme', 'Kıble', 'Boran'];
 export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSSES[e.chapter % 4]] : WINDS);
+/** Races by daylight, about one a chapter, where the name fits the sun (never a wet one, never Tokyo's or Osaka's neon): the city reads differently by day. */
+const DAY = new Set(['c1e2', 'c3e2', 'c4e3', 'c5e2', 'c6e2', 'c7e2', 'c8e2', 'c9e3', 'c10e3', 'c11e4', 'c13e3', 'c15e3', 'c17e4', 'c18e3', 'c19e2', 'c21e4', 'c22e4', 'c23e1']);
 export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map((name, i): RaceEvent => {
   const n = c * 5 + i, boss = i === 4, best = (n < 3 ? 0.86 : n < 5 ? 0.89 : 0.891 + n * 0.0022) + (boss ? 0.005 : 0), tail = 0.715 + n * 0.0012, win = Math.round((9_000 + n * 2_600 + n * n * 190) * (boss ? 1.8 : 1) / 500) * 500;
   const mode = MODES[c][i];
@@ -143,7 +145,7 @@ export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map
   const c = 4 + up * 4 + Math.floor(k / 5), boss = k % 5 === 4, far = up * 20 + k - 70, best = far < 0 ? 0.924 + up * 0.008 + k * 0.001 : 0.946 + far * 0.0004, win = Math.round((50_000 + k * 3_000 + k * k * 190) * (boss ? 1.8 : 1) / 500) * 500;
   return { mode, traffic: !isSolo(mode), police: mode === 'chase' ? 3 : undefined, id: `c${c + 1}e${(k % 5) + 1}`, chapter: c, name: NAMES[c][k % 5], laps, place, time: w === 's' ? 'sunset' : 'night', rain: w === 'r', cap,
     skills: [best - (mode === 'duel' ? DUEL_EASE : 0), best - 0.06, 0.735 + k * 0.001], power: far < 0 ? 1.12 + up * 0.03 + k * 0.004 : 1.215 + far * 0.001, purse: [win, Math.round(win * 0.6), Math.round(win * 0.4), Math.round(win * 0.2)], stars: k, clean: 2 };
-})));
+}))).map(e => (DAY.has(e.id) ? { ...e, time: 'day' as Time } : e));
 /** A chase lost twice sends one police car fewer (and so no roadblocks).
  *  A boss eases with every race lost to it, four steps at most: the duel is the one gate with no third place. Only between races, never during one. */
 export const eased = (e: RaceEvent, missed = 0): RaceEvent => (e.mode === 'chase' && missed >= 2 ? { ...e, police: Math.min(e.police!, missed >= 4 ? 1 : 2) } : e.mode === 'duel' && missed >= 1 ? { ...e, skills: e.skills.map(k => k - 0.06 * Math.min(4, missed)) as RaceEvent['skills'] } : e);
