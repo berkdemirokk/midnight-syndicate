@@ -21,6 +21,8 @@ import { PLACES, type PlaceId, type Time } from './race/place';
 import { Drama } from './race/drama';
 import { Drifter, FIELD, readGhost } from './race/modes';
 import { Race, Rival } from './race/sim';
+import { Director, SHOTS, Tape } from './race/replay';
+import { sharePhoto } from './photo';
 import { RaceView, type Entrant } from './race/view';
 import { Screens } from './screens/screens';
 import { ONLINE_SPEC, type Session } from './net';
@@ -44,7 +46,9 @@ const card = (e?: RaceEvent): void => {
   $('#l-art').style.setProperty('--art', `url("${new URL(`places/${e.place}.webp`, document.baseURI)}")`); $('#l-title').textContent = say(e.name); $('#l-sub').textContent = `${say(PLACES[e.place].name)} · ${T.mode[e.mode]}`; $('#l-tip').textContent = T.tips[tip++ % T.tips.length];
 };
 const showGarage = async (to?: 'tune'): Promise<void> => { if (cloudNewer) return location.reload(); if (mode === 'load') return; alive('garage'); offline(); race = undefined; card(); mode = 'load'; sound.play(false); await garage.enter(); look.uBlur.value = look.uGrade.value = look.uSharp.value = look.uSoft.value = look.uLens.value = look.uGrain.value = 0; quality(); mode = 'garage'; document.body.dataset.mode = 'garage'; ui.open(to); };
-const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); };
+const step = (dt: number, inp: Parameters<Race['step']>[1]): void => { if (net) net.step(dt, inp); else race!.step(dt, inp); walls.step(dt, race!.player.scrape); tape?.tick(); };
+// The race on tape, for the replay after the flag (not online: the others' cars arrive from the network)
+let tape: Tape | undefined, replay: { t: number; speed: number; playing: boolean; idle: number } | undefined;
 const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   if (mode === 'load') return; if (online !== net) offline(); net = online; if (net) net.onleft = n => note(T.playerLeft(n)); mode = 'load'; document.body.dataset.mode = 'load'; $('#load').textContent = T.loading; card(e); void sound.start(); event = e; paid = false; walls = wallCounter(); mark('start', { e: e?.id ?? (online ? 'online' : 'quick') }); alive('race'); garage.shift(0); document.body.classList.toggle('career', !!e);
   // Rivals drive every finished car; the simulation gives them the player's spec so the race stays fair.
@@ -52,6 +56,7 @@ const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
   const place = e?.place ?? PLACE, time = e?.time ?? TIME, rain = e ? !!e.rain : q.has('rain'), snowing = e ? !!e.snow : q.has('snow');
   if (net) who.splice(0, who.length, ...net.grid().map(g => ({ id: g.car, paint: g.paint, look: g.look })));
   sound.cars(who.map(e => e.id)); race = new Race(net ? Array(4).fill({ ...ONLINE_SPEC, wet: rain || snowing }) : e ? eventSpecs(e, spec(ui.save), who.map(w => w.id)) : who.map(() => ({ ...mine.spec, wet: rain || snowing })), net ? net.setup!.seed : test ? 1 : 1 + Math.floor(Math.random() * 1e6), e?.skills, e?.laps, place, e ? { mode: e.mode, reverse: e.reverse, traffic: e.traffic, police: e.police, targets: targetsOf(e, ui.save.miss[e.id]), names: net ? net.grid().slice(0, 3).map(g => g.name) : rivalNames(e), models: who.map(w => FLEET[w.id].name), ghost: e.mode === 'time' ? readGhost(store, e.id) : undefined } : {}); auto = race.mode === 'drift' ? new Drifter(race.player, 0.9) : new Rival(race.player, 0.98, 3.2); if (!net && !test && settings.help === 'strong') Object.assign(race.player, { assist: 0.72, guard: 1 }); race.player.manual = !net && !test && settings.gears === 'manual'; if (view && (view.time !== time || view.rain !== rain || view.snow !== snowing || view.world.track.place !== place)) { view.dispose(); view = undefined; } view ??= new RaceView(race, time, rain, snowing); await view.enter(race, who); acc = 0; drama = new Drama(); resetHud(); net?.attach(race);;
+  tape = net ? undefined : new Tape(race); replay = undefined; $('#f-replay').hidden = !!net; $('#f-photo').hidden = !net; // the replay has the photo button: one square button on the result
   if (test && !net) for (const end = Number(q.get('skip') ?? 0); race.clock < end && !(race.phase === 'finish' && race.clock > race.endAt + 1.5);) step(1 / 120, auto.drive(race.track, race.live, race.player, race.clock));
   view.settle(race); shot = 0; document.body.classList.remove('moment'); applied = -1; quality();
   // one picture behind the loading text uploads what the first frame would otherwise stall on
@@ -60,7 +65,7 @@ const startRace = async (e?: RaceEvent, online?: Session): Promise<void> => {
 const ui = new Screens(garage, sound, (e, online) => void startRace(e, online), to => void showGarage(to));
 progressFrom(() => ({ races: ui.save.races, chapter: EVENTS.reduce((m, e) => (ui.save.stars[e.id] ? Math.max(m, e.chapter) : m), 0) }));
 // Pausing freezes the race on its last picture. Closing the menu any other way than by a button goes on racing.
-const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || menu.open || race!.phase === 'finish') return; release(); sound.play(false); $('#p-again').hidden = !!net; /* others are still driving: no starting over */ $('#p-quit').textContent = race!.mode === 'free' && race!.phase === 'race' ? T.freeEnd : T.quitMenu; menu.returnValue = ''; menu.showModal(); };
+const menu = $<HTMLDialogElement>('#d-pause'), pause = (): void => { if (mode !== 'race' || replay || menu.open || race!.phase === 'finish') return; release(); sound.play(false); $('#p-again').hidden = !!net; /* others are still driving: no starting over */ $('#p-quit').textContent = race!.mode === 'free' && race!.phase === 'race' ? T.freeEnd : T.quitMenu; menu.returnValue = ''; menu.showModal(); };
 $('#pause').onclick = () => pause();
 addEventListener('keydown', e => { if (e.code === 'Escape' && mode === 'race' && !document.querySelector('dialog[open]')) { e.preventDefault(); pause(); } });
 for (const [id, to] of [['#p-go', 'go'], ['#p-again', 'again'], ['#p-quit', 'quit']]) $(id).onclick = () => menu.close(to);
@@ -106,14 +111,44 @@ const raceFrame = (real: number, wall: number): void => {
   view!.frame(R, dt); sound.race(R, inp.throttle); hud(R, sound, dt);
   if (event && !paid && R.phase === 'finish' && (!net || R.clock > R.endAt + 1)) { paid = true; if (net) R.result = R.position(); /* a second for the others' finishes to arrive */ ui.finish(event, R, walls.hits); }
 };
+/** The replay: the tape writes the cars, the view draws them, the director picks the shots. Its bar hides after a few seconds untouched. */
+const SPEEDS = [1, 0.5, 0.25], bar = $('#replay'), seek = $<HTMLInputElement>('#rp-seek');
+const replayFrame = (wall: number): void => {
+  const P = replay!, T0 = tape!.start, T1 = tape!.end, dt = P.playing ? wall * P.speed : 0;
+  if (P.playing) { P.t += dt; if (P.t >= T1) { P.t = T1; P.playing = false; replayBar(); } }
+  tape!.show(P.t); view!.frame(race!, dt); sound.race(race!, race!.player.throttle);
+  seek.value = String(Math.round(((P.t - T0) / Math.max(0.1, T1 - T0)) * 1000));
+  if (P.playing && (P.idle += wall) > 3) bar.classList.add('idle');
+};
+const replayBar = (): void => {
+  const P = replay; if (!P) return; const play = $('#rp-play'); play.ariaLabel = P.playing ? T.replay.pause : T.replay.play; play.dataset.on = String(P.playing);
+  $('#rp-slow').textContent = `${P.speed === 1 ? '1' : P.speed === 0.5 ? '½' : '¼'}×`; $('#rp-cam').textContent = T.replay.shots[SHOTS.indexOf(view!.director!.shot)];
+};
+const watch = (): void => {
+  if (!race || !view || !tape || tape.count < 20 || net) return;
+  tape.begin(); view.director = new Director(); replay = { t: tape.start, speed: 1, playing: true, idle: 0 }; tape.show(replay.t); view.settle(race);
+  document.body.dataset.mode = 'replay'; bar.classList.remove('idle'); replayBar(); mark('replay', { e: event?.id ?? 'quick' });
+};
+const unwatch = (): void => { if (!replay || !race || !view) return; tape!.finish(); view.director = undefined; replay = undefined; view.settle(race); document.body.dataset.mode = 'done'; };
+const restart = (): void => { if (!replay) return; replay.t = tape!.start; replay.playing = true; view!.director!.reset(); tape!.show(replay.t); view!.settle(race!); replayBar(); };
+$('#rp-tag span').textContent = T.replay.tag; $('#rp-close').textContent = T.replay.back; $('#f-replay').ariaLabel = T.replay.watch; $('#rp-again').ariaLabel = T.replay.again; $('#rp-photo').ariaLabel = T.photo; $('#rp-cam').ariaLabel = T.replay.cam; seek.ariaLabel = T.replay.seek;
+$('#f-replay').onclick = () => watch(); $('#rp-close').onclick = () => unwatch(); $('#rp-again').onclick = () => restart();
+$('#rp-play').onclick = () => { const P = replay; if (!P) return; if (!P.playing && P.t >= tape!.end - 0.05) return restart(); P.playing = !P.playing; replayBar(); };
+$('#rp-slow').onclick = () => { const P = replay; if (!P) return; P.speed = SPEEDS[(SPEEDS.indexOf(P.speed) + 1) % SPEEDS.length]; replayBar(); };
+$('#rp-cam').onclick = () => { const d = view?.director; if (!d) return; d.shot = SHOTS[(SHOTS.indexOf(d.shot) + 1) % SHOTS.length]; d.reset(); replayBar(); };
+$('#rp-photo').onclick = () => void sharePhoto(event ? `${say(event.name)} · ${T.replay.tag}` : T.replay.tag);
+seek.oninput = () => { const P = replay; if (!P) return; const was = P.t; P.t = tape!.start + (Number(seek.value) / 1000) * (tape!.end - tape!.start); if (P.t < was - 1) { view!.director!.reset(); tape!.show(P.t); view!.settle(race!); } };
+// any touch brings the bar back
+bar.addEventListener('pointerdown', () => { if (replay) { replay.idle = 0; bar.classList.remove('idle'); } }, true);
+addEventListener('keydown', e => { if (!replay) return; if (e.code === 'Escape') { e.preventDefault(); unwatch(); } else if (e.code === 'Space') { e.preventDefault(); $('#rp-play').click(); } });
 const frame = (now: number): void => {
   requestAnimationFrame(frame); const music = sound.bus.music; if (music) music.gain.value = settings.music ? 0.42 : 0; // 0.42: its level in audio.ts
   if (!due(now, fps) && !test) return;
   const dt = Math.min(0.1, (now - last) / 1000); last = now; quality(dt);
   if (menu.open && !net) return; // an online race does not wait for a menu
-  if (mode === 'race') raceFrame(test && !net ? 1 / 30 : dt, dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
+  if (mode === 'race' && replay) replayFrame(test ? 1 / 30 : dt); else if (mode === 'race') raceFrame(test && !net ? 1 / 30 : dt, dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
   r.info.reset(); if (mode === 'race' && frames % every === 0) view!.drawMirror(); fx.render(dt); afterDraw(r.domElement);
-  Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap, s: race.player.s, block: race.police?.block[0] && ((race.police.block[0].s - race.player.s + race.track.length * 1.5) % race.track.length) - race.track.length / 2 /* metres to the roadblock, for the store pictures */, gap: Math.min(99, ...race.cars.filter(c => c !== race!.player).map(c => Math.hypot(c.x - race!.player.x, c.z - race!.player.z))) /* to the nearest car, so a picture can wait for clear road */ }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
+  Object.assign(window, { __replay: replay && { t: replay.t, start: tape!.start, end: tape!.end, playing: replay.playing, frames: tape!.count }, __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap, s: race.player.s, block: race.police?.block[0] && ((race.police.block[0].s - race.player.s + race.track.length * 1.5) % race.track.length) - race.track.length / 2 /* metres to the roadblock, for the store pictures */, gap: Math.min(99, ...race.cars.filter(c => c !== race!.player).map(c => Math.hypot(c.x - race!.player.x, c.z - race!.player.z))) /* to the nearest car, so a picture can wait for clear road */ }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
   if (!test && mode === 'race' && settings.picture === 'auto' && !settings.battery) share = govern(dt, fps);
 };
 // A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen

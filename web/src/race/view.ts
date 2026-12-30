@@ -1,6 +1,7 @@
 /** What a race looks like: cars, chase camera, lights that follow the player, effects. Reads the simulation, never writes it. */
 import { seen } from './world/hills';
 import { GhostCar } from './ghost';
+import type { Director } from './replay';
 import { PoliceView } from './police_view';
 import { BANK, RampView } from './ramp_view';
 import { ROLLS, launch, type RampKind } from './ramps';
@@ -74,6 +75,8 @@ export class RaceView {
   private readonly aim = new THREE.Vector3(); private readonly fwd = new THREE.Vector3(); private readonly near: Near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }; private readonly edge: [number, number, number] = [0, 0, 0];
   private camYaw = 0; private fov = 52; private lag = 0; private side = 0; private doneAt = 0; private into = 0; private lift = 0; private t = 0;
   private readonly punch = spring(); private readonly dice = seeded(23); private shake = 0; private boosted = false; private hit = 0; private seenSkill = 0; private seenDrift = 0;
+  /** while a replay plays: who picks the shots */
+  director?: Director; private directed = false;
   /** how far the camera has followed the car off the road */
   private hop = 0; /** 0 to 1: how far into the lower, wider look of a long jump */
   private flying = 0; private seenBurst = 0;
@@ -363,17 +366,21 @@ export class RaceView {
       const k = this.moment / 2.5, yaw = me.h + this.orbit * (0.7 + 1.7 * k), far = 7.2 - 0.9 * k;
       px = me.x + Math.sin(yaw) * far; pz = me.z + Math.cos(yaw) * far; py = 0.5 + 0.35 * k + me.y * 0.6; ax = me.x; az = me.z; ay = 0.6 + me.y; fov = 38; this.fov = 0;
     }
+    // The replay: the director's shot in place of the chase seat
+    const shot = this.director?.frame(R, dt, LIMIT, s => tunnelAt(T.place, T.fwd(s)));
+    if (shot) { px = shot.px; py = shot.py; pz = shot.pz; ax = shot.ax; ay = shot.ay; az = shot.az; fov = shot.fov; } else if (this.directed) this.fov = 0; // back in the chase seat: a cut, not a zoom
+    this.directed = !!shot;
     // Never through a wall or a post
     const n = T.near(px, pz, me.idx, this.near), way = T.way(n.s); if (way) { const [lo, hi] = between(way, n.s, me.d * way.side, this.edge), e = n.d * way.side, o = e > hi + 0.3 ? e - hi - 0.3 : e < lo - 0.3 ? e - lo + 0.3 : 0; px += n.tz * o * way.side; pz -= n.tx * o * way.side; } else if (Math.abs(n.d) > LIMIT) { const o = Math.abs(n.d) - LIMIT, g = Math.sign(n.d); px += n.tz * g * o; pz -= n.tx * g * o; }
     // Road buzz above 200 km/h and a jolt away from whatever was struck
-    if (!calm && u >= 1 && !this.moment) {
+    if (!calm && u >= 1 && !this.moment && !shot) {
       const buzz = clamp((v - 36) / 36, 0, 1) * 0.016 + (me.boosting ? 0.007 : 0), jolt = this.shake * 0.11, x = Math.sin(t * 43) * jolt * -me.hitSide;
       px += yz * x; pz -= yx * x; py += buzz * (Math.sin(t * 71) + Math.sin(t * 113) * 0.6) + Math.sin(t * 57) * jolt * 0.5; ax += yz * x * 0.5 + buzz * Math.sin(t * 89); az -= yx * x * 0.5;
     }
     cam.position.set(px, py, pz); this.aim.set(ax, ay, az); cam.lookAt(this.aim);
     // A small lean in bends
-    this.lean += ((calm || u < 1 || this.moment || me.done ? 0 : clamp(me.latG * 0.014, -0.024, 0.024)) - this.lean) * ease(3, dt); cam.rotateZ(this.lean);
-    this.fov = this.fov ? this.fov + (fov - this.fov) * ease(u < 1 || this.skip ? 30 : 5, dt) : fov; if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    this.lean += ((calm || u < 1 || this.moment || me.done || shot ? 0 : clamp(me.latG * 0.014, -0.024, 0.024)) - this.lean) * ease(3, dt); cam.rotateZ(this.lean);
+    this.fov = this.fov && !shot ? this.fov + (fov - this.fov) * ease(u < 1 || this.skip ? 30 : 5, dt) : fov; if (Math.abs(cam.fov - this.fov) > 0.02) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     cam.updateMatrixWorld();
   }
   /** Which model each car draws. Rivals within 11 m (13 m to keep it) take the race model, the nearest first, while the frame stays under its budget: the one that waits is the farther one. */

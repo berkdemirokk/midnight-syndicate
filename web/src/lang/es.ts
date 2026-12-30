@@ -21,7 +21,7 @@ export const ui: UI = {
   won: 'Has ganado', finished: n => `Has quedado ${n}.º`, earned: 'Premio', starsWon: k => (k ? `${k} ${k === 1 ? 'estrella nueva' : 'estrellas nuevas'}` : 'Sin estrellas nuevas'), record: 'Nuevo récord', time: 'Tu tiempo',
   clean: k => `3.ª estrella: gana y no toques el muro más de ${k} veces`, newRace: name => `Nueva carrera abierta: ${name}`, newCar: name => `Ya puedes comprar: ${name}`, next: 'Siguiente carrera', retry: 'Repetir',
   behind: (gap, hits) => `A ${gap} s del ganador${hits ? `, ${hits} ${hits > 1 ? 'choques' : 'choque'} contra el muro` : ''}`, topThree: 'Queda entre los tres primeros para abrir la próxima carrera', upgradeNow: 'Mejorar el coche', third: k => `★★★ con ${k} golpes al muro como máximo`, scored: p => `${p} puntos`, timed: t => `Tu tiempo ${t}`,
-  capped: k => `Límite de potencia ${k}`, reversed: 'Sentido inverso',
+  capped: k => `Límite de potencia ${k}`, reversed: 'Sentido inverso', replay: { watch: 'Ver repetición', tag: 'Repetición', play: 'Reproducir', pause: 'Pausa', again: 'Desde el principio', back: 'Resultados', cam: 'Cámara', shots: ['Automática', 'Persecución', 'Borde de pista', 'Desde arriba', 'Rueda', 'Giro'], seek: 'Punto de la repetición' },
   feats: 'Logros', feat: n => `Logro: ${n}`,
   starRule: k => `3.ª estrella: gana (o supera el objetivo de oro) con ${k} golpes al muro como máximo`,
   sound: 'Sonido', music: 'Música', lang: 'Idioma', on: 'Sí', off: 'No', credits: 'Créditos', reset: 'Borrar partida', resetAsk: 'Se borrarán todo tu dinero, coches y estrellas. No se puede deshacer.', resetYes: 'Sí, borrar', close: 'Cerrar',

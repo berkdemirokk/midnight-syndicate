@@ -30,8 +30,8 @@ button:focus-visible,summary:focus-visible{outline:2px solid #ffffffb3;outline-o
 #g-wallet{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 #g-wallet p{padding:2px 12px;border-right:1px solid var(--line);white-space:nowrap}
 #g-wallet p:last-of-type{border-right:0}#w-stars::before{content:"★ ";color:var(--gold)}
-#g-photo{flex:none;width:44px;height:44px;display:grid;place-items:center}#garage:not([data-screen=home],[data-screen=style],[data-screen=menu]) #g-photo{display:none}#f-actions>#f-photo{flex:0 0 52px;width:52px;min-width:52px;padding:0;display:grid;place-items:center;grid-column:auto}
-#g-gear{flex:none;width:44px;height:44px;display:grid;place-items:center}#f-photo svg,#g-photo svg,#g-gear svg{width:23px;fill:none;stroke:var(--ivory);stroke-width:1.6;stroke-linejoin:round}
+#g-photo{flex:none;width:44px;height:44px;display:grid;place-items:center}#garage:not([data-screen=home],[data-screen=style],[data-screen=menu]) #g-photo{display:none}#f-actions>:is(#f-photo,#f-replay){flex:0 0 52px;width:52px;min-width:52px;padding:0;display:grid;place-items:center;grid-column:auto}#f-actions>[hidden]{display:none}
+#g-gear{flex:none;width:44px;height:44px;display:grid;place-items:center}#f-photo svg,#f-replay svg,#g-photo svg,#g-gear svg,#rp-bar svg{width:23px;fill:none;stroke:var(--ivory);stroke-width:1.6;stroke-linejoin:round}
 #g-car{position:absolute;right:max(24px,var(--sr));top:clamp(80px,12%,150px);width:clamp(290px,25vw,390px);padding:16px 18px;border-radius:var(--r-l);background:var(--glass);box-shadow:var(--edge)}
 #g-maker{font-size:16px;line-height:1;color:var(--mute)}
 #garage h1{font-size:clamp(34px,3.4vw,56px);font-weight:800;line-height:1;text-transform:uppercase;white-space:nowrap}
@@ -317,3 +317,15 @@ body.cb #set-reset{color:#ffb347}body.cb .main.erase{background:#c4661a}
 #f-offer{position:fixed;left:max(16px,var(--sl));bottom:max(14px,var(--sb));width:min(400px,calc(100vw - 480px));min-width:300px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--glass,#101117e6);box-shadow:var(--edge);z-index:3}#f-offer[hidden]{display:none}
 #f-offer p{flex:1;min-width:0;margin:0;line-height:1.2}#f-offer small{display:block;color:var(--gold,#e8b84a);font-size:12px}#f-offer b{margin-right:6px}#f-offer span{color:var(--mute);font-size:13px}
 #f-offer #o-buy{flex:none;padding:8px 12px;font-size:15px;min-height:40px}#f-offer #o-close{flex:none;width:40px;min-height:40px;padding:0;font-size:20px}
+
+/* The replay: a tag in the corner and one bar along the foot that steps aside after a few seconds untouched */
+[data-mode=replay] #replay{display:block;pointer-events:auto}
+#rp-tag{position:absolute;left:max(20px,var(--sl));top:max(14px,var(--st));display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ivory)}
+#rp-tag i{width:11px;height:11px;border-radius:50%;background:#e5383b;box-shadow:0 0 10px #e5383bb0;animation:rec 1.6s ease-in-out infinite}@keyframes rec{50%{opacity:.35}}
+#rp-bar{position:absolute;left:max(16px,var(--sl));right:max(16px,var(--sr));bottom:max(12px,var(--sb));display:flex;align-items:center;gap:8px;padding:8px;border-radius:var(--r-xl);background:var(--glass);box-shadow:var(--edge);transition:opacity .35s,transform .35s}
+#replay.idle #rp-bar{opacity:0;transform:translateY(14px);pointer-events:none}#replay.idle{cursor:none}
+#rp-bar>button{flex:none;height:44px;min-width:44px;padding:0 12px;display:grid;place-items:center;font-size:17px}
+#rp-bar>:is(#rp-play,#rp-again,#rp-photo){width:44px;padding:0}#rp-bar svg{width:22px}#rp-play svg.off,#rp-play[data-on=false] svg.on{display:none}#rp-play[data-on=false] svg.off{display:block}#rp-play svg path{fill:var(--ivory);stroke:none}
+#rp-cam{min-width:128px}#rp-seek{flex:1 1 auto;min-width:60px;accent-color:#eec77e;height:44px;pointer-events:auto}
+@media(max-width:760px){#rp-bar{gap:5px;padding:6px}#rp-bar>button{padding:0 8px;font-size:15px}#rp-cam{min-width:96px}}
+@media(prefers-reduced-motion:reduce){#rp-tag i{animation:none}#rp-bar{transition:none}}
