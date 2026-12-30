@@ -4,12 +4,12 @@ import { mark } from '../measure';
 import { FLEET } from '../car/fleet';
 import { $, q, test } from '../ctx';
 import { say } from '../lang';
-import { PACKS, grant, iap, nothingNew, isSku, onWord, shopReady, type Sku } from '../iap';
+import { PACKS, grant, iap, nothingNew, isSku, onWord, shopReady, starterDue, type Sku } from '../iap';
 import { show } from './motion';
 import { store } from './settings';
 import { T } from './text';
 
-const KEY = 'se.iap';
+const KEY = 'se.iap', SEEN = 'se.offer.starter';
 /** What is owned, as last heard: kept so that a start without a network still knows. */
 export const ownedPacks = (): Sku[] => { try { const x = JSON.parse(store.getItem(KEY) ?? '[]') as unknown; return Array.isArray(x) ? x.filter(isSku) : []; } catch { return []; } };
 export class Shop {
@@ -28,6 +28,14 @@ export class Shop {
     // Opened without a network: ask again when the player comes back to the game
     if (shopReady()) document.addEventListener('visibilitychange', () => { if (!document.hidden && !Object.keys(this.prices).length) iap('load'); });
     if (shopReady()) iap('load'); else if (test && q.has('shop')) { this.prices = { starter_pack: 'ÖRNEK', premium_car_collection: 'ÖRNEK', legendary_collection: 'ÖRNEK', exclusive_paint_pack: 'ÖRNEK', vip_collection: 'ÖRNEK', rainy_night_pack: 'ÖRNEK', supporter_pack: 'ÖRNEK' }; $('#g-shop').hidden = false; } // for looking at the layout; no real price is made up
+  }
+  /** The one-time card on the result screen after a win (iap.ts starterDue). Hidden whenever it is not due. */
+  offer(won: boolean): void {
+    const card = $('#f-offer'), p = PACKS[0], s = this.save(), due = starterDue(won, this.prices.starter_pack, ownedPacks(), !!store.getItem(SEEN), s); card.hidden = !due; if (!due) return;
+    store.setItem(SEEN, '1'); mark('offer');
+    $('#o-head').textContent = T.offerHead; $('#o-name').textContent = say(p.name); $('#o-what').textContent = [...p.cars.map(c => FLEET[c].name), T.nPaints(p.paints.length)].join(' + ');
+    const buy = $<HTMLButtonElement>('#o-buy'), close = $<HTMLButtonElement>('#o-close'); buy.textContent = this.prices.starter_pack!; buy.ariaLabel = `${say(p.name)}, ${buy.textContent}`; close.ariaLabel = T.close;
+    buy.onclick = () => { card.hidden = true; this.waiting = true; this.note = ''; iap('buy', p.sku); this.paint(); show($<HTMLDialogElement>('#d-shop')); }; close.onclick = () => { card.hidden = true; };
   }
   private open(): void { mark('shop'); this.note = ''; this.paint(); show($<HTMLDialogElement>('#d-shop')); }
   private paint(): void {

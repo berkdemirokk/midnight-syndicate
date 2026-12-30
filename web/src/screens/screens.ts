@@ -55,7 +55,7 @@ const links = (): HTMLElement[] => { const out = ([[T.privacy, LINKS.privacy], [
 
 export class Screens {
   readonly save = loadSave(store);
-  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; /** beaten with money for a part in hand: the result leads to the workshop */ private short = false; /** when the first race's controls card came up */ private cardAt = 0; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
+  private screen: View = 'menu'; private racesFrom: View = 'menu'; private readonly menu: Menu; private readonly shop: Shop; private cat: Cat = 'paint'; private tried?: { key: LookKey; value: number | string }; /** what the car wore when the styling tab was opened, for undo */ private before?: { paint: string; look?: Look }; private part: Part = 'engine'; private chapter = 0; private raced?: RaceEvent; /** beaten with money for a part in hand: the result leads to the workshop */ private short = false; /** when the first race's controls card came up */ private cardAt = 0; private unlockTimer = 0; /** sounds and the prize count of the result, started when it shows */ private cues: [CueName, number][] = []; private prize = 0; /** refreshes the finishing order while the others come in */ private tableTimer?: ReturnType<typeof setInterval>;
   constructor(private readonly garage: Garage, private readonly sound: Sound, private readonly go: (e: RaceEvent, net?: Session) => void, toMenu: (to?: 'tune') => void) {
     edge($('#f-news')); edge($('#r-list')); edge($('#h-list'), 'x'); edge($('#set-scroll'));
     garage.car = this.save.car; garage.paint = this.save.cars[this.save.car]!.paint; garage.look = this.save.cars[this.save.car]!.look; garage.onpick = id => this.pick(id);
@@ -71,7 +71,7 @@ export class Screens {
     $('#set-reset').onclick = () => void this.ask(T.reset, T.resetAsk, T.resetYes).then(yes => { if (!yes) return; for (const k of [SAVE_KEY, 'se.car', 'se.paint', ...EVENTS.map(e => `se.ghost.${e.id}`)]) store.removeItem(k); location.reload(); });
     $('#unlock').onclick = () => this.closeUnlock();
     this.menu = new Menu(this, garage);
-    new Shop(() => this.save, bought => { this.commit(); if (bought) { this.sound.ui('unlock'); mark('buy'); } if (document.body.dataset.mode === 'garage') { if (this.screen === 'menu') this.wallet(); else this.panel(); } }); $('#r-chapters').className = 'seg';
+    this.shop = new Shop(() => this.save, bought => { this.commit(); if (bought) { this.sound.ui('unlock'); mark('buy'); } if (document.body.dataset.mode === 'garage') { if (this.screen === 'menu') this.wallet(); else this.panel(); } }); $('#r-chapters').className = 'seg';
     const seasons = el('div', '', 'seg'); seasons.id = 'r-season'; seasons.role = 'group'; seasons.ariaLabel = T.season;
     SEASONS.forEach((n, i) => { const b = el('button', `<span>${say(n)}</span><small></small>`); b.onclick = () => { const next = this.nextEvent(); this.chapter = i === seasonOf(next) ? next.chapter : i * 4; this.races(); }; seasons.append(b); });
     edge(seasons, 'x'); $('#r-chapters').before(seasons);
@@ -357,7 +357,7 @@ export class Screens {
     ].map(t => `<li>${t}</li>`);
     if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && place <= 3 && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${isSolo(e.mode) ? T.third(e.clean) : T.clean(e.clean)}</li>`);
     const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' || e.mode === 'drag' ? T.lost : T.finished(place);
-    $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(this.prize)}`);
+    $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); this.shop.offer(place === 1 && !race.police); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(this.prize)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${won(out.stars, out.newStars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : follow, tune = s.cars[s.car]!.tune; $('#f-next').hidden = !next || !isOpen(s, next);
     this.short = !today && place > 3 && $('#f-next').hidden && PARTS.some(p => tune[p] < MAX_LEVEL && partPrice(s.car, tune[p]) <= s.money); if (this.short) $('#f-next').hidden = false; put('#f-next', this.short ? T.upgradeNow : T.next);

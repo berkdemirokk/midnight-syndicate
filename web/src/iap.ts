@@ -17,6 +17,10 @@ export const PACKS: Pack[] = [
   { sku: 'rainy_night_pack', name: { tr: 'Yağmurlu gece', en: 'Rainy night' }, cars: [], paints: [['#16324a', 'Islak asfalt mavisi', 'Wet asphalt blue'], ['#7fd4ff', 'Neon buz', 'Neon ice'], ['#ff5fa2', 'Tabela pembesi', 'Sign pink'], ['#2b2f36', 'Yağmur grisi', 'Rain grey'], ['#ffb347', 'Sokak lambası', 'Street lamp'], ['#0e5e5a', 'Gece yeşili', 'Night green']] },
   { sku: 'supporter_pack', name: { tr: 'Destekçi paketi', en: 'Supporter pack' }, cars: [], paints: [['#8e6bff', 'Destekçi moru', 'Supporter violet'], ['#f5e6c8', 'Krem altın', 'Cream gold'], ['#101018', 'Gece siyahı', 'Night black']] },
 ];
+/** The starter pack is offered once in the game's life: after a win, while the App Store has named its price, and only if nothing in it is owned yet.
+ *  It is never offered again once seen, whatever the player did with it, and never as a screen of its own: it is a card on the result. */
+export const starterDue = (won: boolean, price: string | undefined, owned: readonly Sku[], seen: boolean, s: Save): boolean =>
+  won && !!price && !seen && !owned.includes('starter_pack') && !nothingNew(s, PACKS[0]);
 export const isSku = (x: unknown): x is Sku => PACKS.some(p => p.sku === x);
 /** Puts what was paid for into the garage. Safe to repeat at every start; never takes anything away. True when something was new. */
 export const grant = (s: Save, owned: readonly Sku[]): boolean => {
