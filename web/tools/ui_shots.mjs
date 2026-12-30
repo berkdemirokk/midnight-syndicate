@@ -1,5 +1,6 @@
 // Interface pictures at iPhone point sizes, with notch and home-bar insets faked, against a running dev server.
 // usage (cwd web/): npx vite --port 5182 & node tools/ui_shots.mjs <outdir> <WxH> <tr|en|it|de|fr|es> <screen> [screen ...]
+// SET='{...}' merges into the saved settings first (large text, clear colours...).
 // screens: menu quick garage store settings hud pause result races online rank weekhud weekresult. SE_URL picks another server. A desktop browser, not an iPhone: sizes and insets only.
 import { launch } from './browser.mjs';
 const [out, size, lang, ...screens] = process.argv.slice(2), [W, H] = size.split('x').map(Number), url = process.env.SE_URL ?? 'http://localhost:5182/';
@@ -8,6 +9,7 @@ const b = await launch(), errors = [];
 const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: { en: 'en-US', it: 'it-IT', de: 'de-DE', fr: 'fr-FR', es: 'es-ES' }[lang] ?? 'tr-TR' });
 // the same insets the ?insets= flag sets, also for builds without it
 await c.addInitScript(i => { addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = `:root{--st:${i[0]}px!important;--sr:${i[1]}px!important;--sb:${i[2]}px!important;--sl:${i[3]}px!important}`; document.head.append(s); }); }, inset);
+if (process.env.SET) await c.addInitScript(j => { const s = JSON.parse(localStorage.getItem('se.settings') ?? '{}'); localStorage.setItem('se.settings', JSON.stringify({ ...s, ...JSON.parse(j) })); }, process.env.SET); // e.g. SET='{"text":"large"}'
 const p = await c.newPage(); p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
 const wait = (f, t = 300000) => p.waitForFunction(f, null, { timeout: t, polling: 200 });
 const go = async q => { await p.goto(`${url}?auto&touch&scale=0.5&insets=${inset}&${q}`, { timeout: 300000 }); await wait('window.__frames>2'); await p.waitForTimeout(1500); };

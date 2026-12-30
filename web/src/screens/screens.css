@@ -310,3 +310,6 @@ body.cb #set-reset{color:#ffb347}body.cb .main.erase{background:#c4661a}
 .touch .pad.gear{display:none}body.manual.touch .pad.gear{display:grid}
 .pad.gear{width:58px;height:42px;border-radius:var(--r);font-size:26px;font-weight:700;color:var(--ivory);right:calc(40px + 94px*var(--k,1))}
 #gup{bottom:calc(84px + 78px*var(--k,1))}#gdn{bottom:calc(34px + 78px*var(--k,1))}.swap .pad.gear{right:auto;left:calc(40px + 94px*var(--k,1))}
+/* The logo keeps its width: squeezed, its words ran over the Menu chip once the photo button joined the garage header */
+#g-logo{flex:none}
+@media(max-height:560px) and (orientation:landscape){#garage header{gap:10px}#g-photo,#g-gear{width:36px}}
