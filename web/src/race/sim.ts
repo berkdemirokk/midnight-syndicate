@@ -92,6 +92,8 @@ export const KAGERO: Spec = { engine: 9.6, top: 74, grip: 16.5, mass: 1450, drif
 const GEARS = 6, GEAR_TOP = [0, 0.24, 0.36, 0.49, 0.64, 0.81, 1.12]; // share of top speed where each gear hands over
 const KNEE = 31;          // m/s: below it the tyres limit the pull, above it engine power does
 const ASSIST = 0.5;            // share of the road's own curve the car follows by itself: never enough to take a bend flat out
+/** ...and less of it in a tight lane or a hairpin (radius under 60 m, down to a fifth by 20 m): there the driver has to turn the wheel, and a car left to the walls loses out. */
+export const tight = (k: number): number => clamp(1 - (Math.abs(k) - 1 / 60) * 30, 0.2, 1);
 const BITE = 0.72;             // share of a spec's brake figure the tyres deliver: 100-0 in about 32 m
 /** What rain leaves of the tyres: braking and cornering. Longer stops and longer slides, never ice. */
 const WET_BITE = 0.8, WET_GRIP = 0.93;
@@ -100,7 +102,7 @@ const GRAVITY = 9.81, TRIM = 0.15, AIR_DRAG = 0.8;
 const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
 const EDGE: [number, number, number] = [0, 0, 0];
 /** What a barrier takes: speed lost per m/s of the blow above `from`, and the share of the speed the first touch costs (at most `first`, reached at 45 m/s). Strong enough that a car left to bounce round tight lanes is well behind one driven round them (tests/walls.test.ts). */
-export const WALL = { from: 2, blow: 1.0, first: 0.18 };
+export const WALL = { from: 2, blow: 1.0, first: 0.18, stun: 0.8 }; // stun: share of the throttle a hard knock takes away while it fades (a third of a second)
 /** Seconds a full bar lasts when let go all at once, and its pull, m/s². */
 const BURST = 2.2, BURST_PULL = 9.8; // worth what holding the bar down is worth, so times before and after it compare (tests/sim.test.ts)
 /** The full turn on the ground: seconds it takes, the nitro it costs and the wait before another. */
@@ -195,7 +197,7 @@ export class CarSim {
     // Along the road: tyre-limited off the line, then engine power against air drag; a short torque cut on each change.
     const e = sp.engine, aero = sp.aero ?? 1, roll = 0.35, spin = v < 14 && inp.throttle > 0.5 ? 1 - v / 14 : 0;
     if (this.manual) { if (inp.gearUp) this.ask = 1; else if (inp.gearDown) this.ask = -1; }
-    let a = inp.throttle * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1) * (this.manual ? this.pull(v) : 1);
+    let a = inp.throttle * (1 - WALL.stun * this.hit) * Math.min(e * (1 - 0.1 * spin), (e * KNEE) / Math.max(v, 1)) * (this.shift < 0.13 && this.gear > 1 ? 0.2 : 1) * (this.manual ? this.pull(v) : 1);
     if (this.sliding) a *= Math.max(0.3, 1 - 1.05 * Math.abs(beta));
     else if (sp.wet && v < 45) a *= 1 - 0.13 * Math.abs(this.steer); // rear tyres spin a little out of a corner
     a += this.draft * 1.4 * inp.throttle;
@@ -231,7 +233,7 @@ export class CarSim {
         const load = clamp(-this.longG, 0, 1.2);
         const top = Math.min(limit * (1 + 0.14 * load), Math.abs(v) * 0.11);
         // Two buttons are all or nothing, so the car takes a share of the bend itself; the thumbs choose the line.
-        const n = t.k.length, bend = t.k[(this.idx + Math.round(v * 0.1)) % n] * v * this.assist;
+        const n = t.k.length, kk = t.k[(this.idx + Math.round(v * 0.1)) % n], bend = kk * v * this.assist * tight(kk);
         // Strong help eases the car back from the edge of the road while the thumbs are off (never in a side lane, where the edge is not a wall)
         const edge = this.guard && Math.abs(this.steer) < 0.3 && !t.way(this.s) ? clamp((Math.abs(this.d) - (ROAD / 2 - 3.4)) / 2.4, 0, 1) * -Math.sign(this.d) * this.guard * 0.45 * top : 0;
         let cmd = clamp(this.steer * top + bend * (1 - 0.5 * Math.abs(this.steer)) + edge, -top, top);
@@ -512,7 +514,7 @@ export class Rival {
     if (over > 0) vmax *= 1 - Math.min(0.12, over * 0.05);
     vmax = Math.max(8, Math.min(vmax, hold));
     // Never full lock: that with the brake is the player's drift button.
-    const max = Math.max(0.05, turnLimit(v, c.spec)), free = v * t.k[(c.idx + Math.round(v * 0.1)) % t.n] * ASSIST, raw = (turn - free) / max; // the car already takes a share of the bend
+    const max = Math.max(0.05, turnLimit(v, c.spec)), kk = t.k[(c.idx + Math.round(v * 0.1)) % t.n], free = v * kk * ASSIST * tight(kk), raw = (turn - free) / max; // the car already takes a share of the bend
     const o = this.out; o.steer = clamp((turn - free * (1 - 0.5 * Math.min(1, Math.abs(raw)))) / max - Math.sign(drifting) * over * 0.22 + push * 0.35, -0.93, 0.93); o.throttle = v < vmax ? 1 : 0.2; o.brake = v > vmax + 0.8 ? Math.min(1, (v - vmax) / 5) : 0; o.nitro = straight && c.nitro > (c.boosting ? 0.1 : 0.55) && v > 30 && v < vmax - 4 && lead < 40;
     // The drifter sets up wide, flicks in and dabs the brake at a bend with room on the way out, then holds the slide on its line: tail out, seen from behind
     if (this.style === 'drifter') {

@@ -44,6 +44,10 @@ export class Layout {
   /** Is there a terrace of shops on this side here? */
   houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45)) && !this.lot(s, side) && !this.open(s, side); }
   /** What lies beyond this side where nothing is built: water, a drop, forest or rock (place.open). */
+  /** Over open water on both sides: the road is on a bridge here, with only a ledge beside it and nothing standing on it. */
+  bridge(s: number): boolean { const L = this.t.length, q = ((s % L) + L) % L; return this.open(q, 1) === 'water' && this.open(q, -1) === 'water'; }
+  /** The pavement's width at s: the place's own, narrowed to a ledge over a bridge (eased in over 24 m either end). */
+  ledge(s: number): number { let k = 0; for (let o = -24; o <= 24; o += 6) k = Math.max(k, this.bridge(s + o) ? 1 - Math.abs(o) / 30 : 0); return this.walk + (1.4 - this.walk) * Math.min(1, k * 1.25); }
   open(s: number, side: number): 'water' | 'drop' | 'forest' | 'rock' | undefined { for (const [a, b, sd, what] of this.place.open ?? []) if (sd === Math.sign(side) && s > a && s < b) return what; return undefined; }
   /** Light arriving at a point: night sky, the six nearest lamps, shop windows on that side. */
   light(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: number, d: number, out: number[]): void {

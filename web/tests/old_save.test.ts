@@ -9,8 +9,8 @@ const text = readFileSync(new URL('./fixtures/save-1.3.1.json', import.meta.url)
 test('a 1.3.1 save opens unchanged in this version', () => {
   const was = JSON.parse(text), s = readSave(text);
   for (const k of ['money', 'races', 'wins', 'stars', 'place', 'car', 'daily', 'weekly', 'ach']) assert.deepEqual(s[k as keyof typeof s], was[k], k);
-  // bests set on the old laps of the rebuilt roads are dropped once; every other best is kept as it was
-  const rebuilt = new Set(EVENTS.filter(e => MAP_REV[e.place]).map(e => e.id)), kept = Object.fromEntries(Object.entries(was.best as Record<string, number>).filter(([id]) => !rebuilt.has(id)));
+  // bests and drift scores set on the old laps of the rebuilt roads are dropped once; every other best is kept as it was
+  const rebuilt = new Set([...EVENTS.filter(e => MAP_REV[e.place]).map(e => e.id), 'c1e4', 'c2e3', 'c7e4' /* the drifts moved off the rebuilt Bosphorus */]), kept = Object.fromEntries(Object.entries(was.best as Record<string, number>).filter(([id]) => !rebuilt.has(id)));
   assert.deepEqual(s.best, kept, 'best'); assert.ok(Object.keys(was.best).some(id => rebuilt.has(id)), 'the old save has a best on a rebuilt road to drop');
   assert.deepEqual(readSave(JSON.stringify(s)).best, s.best, 'read again, nothing more is dropped');
   assert.deepEqual(s.cars.kagero, was.cars.kagero); assert.equal(starCount(s), 90);

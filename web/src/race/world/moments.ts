@@ -20,7 +20,7 @@ type What = 'wave' | 'birds' | 'petals' | 'train' | 'heli' | 'boat' | 'tram';
 /** [what, metres round the lap] */
 const PLAN: Record<PlaceId, [What, number][]> = {
   // Bosphorus shore: the south-wester throws the sea over the quay road; pigeons on the pavements (gulls and ferries are already out there)
-  coast: [['wave', 210], ['wave', 530], ['birds', 1000]],
+  coast: [['wave', 150], ['wave', 330], ['birds', 1000]],
   // Uludag: birds lift out of the forest on the climb
   uludag: [['birds', 700], ['birds', 1700]],
   // Beyoglu: the pigeons of the squares; a police helicopter at night. Its red tram runs on the race road, so none is driven through the cars

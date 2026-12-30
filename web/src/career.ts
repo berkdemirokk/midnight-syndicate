@@ -31,7 +31,7 @@ export const partPrice = (car: CarId, level: number): number => Math.round((2_50
 /** chase: get away from the police before the clock or the meter runs out. circuit: first over the line. knockout: the last car of each lap is out. duel: one strong rival. time: alone against three target times. drift: points for sliding against three target scores. free: no rivals, no clock, no end: drive until you have had enough. drag: two cars side by side, 402 m from the line on the start straight, first to the end wins. */
 export type Mode = 'circuit' | 'knockout' | 'duel' | 'time' | 'drift' | 'chase' | 'free' | 'drag';
 /** Roads whose start straight runs on for the whole drag strip (no bend tighter than 350 m in radius from the grid to the end). */
-export const DRAG_ROADS: readonly PlaceId[] = ['coast', 'beyoglu', 'galata', 'bagdat', 'balat', 'osaka', 'kyoto', 'izmir'];
+export const DRAG_ROADS: readonly PlaceId[] = ['coast', 'beyoglu', 'galata', 'bagdat', 'osaka', 'kyoto', 'izmir']; // Balat's quay is too short since the lanes begin at once (Dec 30)
 /** How a car is dressed. Never changes how it drives. Missing: as it left the factory. */
 export interface Look { rim?: number; rimColor?: string; wing?: number; /** body kit: 1 lip, 2 lip and skirts, 3 the full kit */ kit?: number; stripe?: number; stripeColor?: string; tint?: number; plate?: string; /** light under the car: one of NEON_COLORS */ neon?: number; }
 export interface RaceEvent {
@@ -83,8 +83,10 @@ const NAMES: Text[][] = [
   [{ tr: 'Bozkır Ayazı', en: 'Frost off the Plain' }, { tr: 'Bulvar', en: 'The Boulevard' }, { tr: 'Kale Yolu', en: 'Citadel Road' }, { tr: 'Gece Mesaisi', en: 'Late Shift' }, { tr: 'Son Düello', en: 'The Last Duel' }],
 ];
 /** Where each chapter's five races are run. */
+/** Where an event raced before the Dec 30 rebuild, if it moved. */
+const MOVED: Record<string, PlaceId> = { c1e4: 'coast', c2e3: 'coast', c7e4: 'coast' };
 const WHERE: PlaceId[][] = [
-  ['coast', 'coast', 'coast', 'coast', 'coast'], ['beyoglu', 'beyoglu', 'coast', 'beyoglu', 'beyoglu'],
+  ['coast', 'coast', 'coast', 'galata', 'coast'], ['beyoglu', 'beyoglu', 'beyoglu', 'beyoglu', 'beyoglu'], // the drifts leave the rebuilt Bosphorus: its bends are too wide to hold a slide
   ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
 ];
 /** s: sunset, n: night, r: night in the rain. By day: the races in DAY below. */
@@ -102,7 +104,7 @@ type Leg = [Mode, number, PlaceId, 'n' | 'r' | 's', number?];
 const LEAGUE: Leg[] = [
   ['circuit', 3, 'coast', 'r'], ['knockout', 3, 'beyoglu', 'n'], ['time', 3, 'coast', 'r', 600], ['circuit', 4, 'nisantasi', 'n'], ['duel', 4, 'coast', 'r'],
   ['chase', 99, 'beyoglu', 'r'], ['drift', 3, 'nisantasi', 'n'], ['circuit', 3, 'beyoglu', 'r', 620], ['knockout', 3, 'coast', 'r'], ['duel', 4, 'beyoglu', 'n'],
-  ['time', 3, 'nisantasi', 'r'], ['circuit', 4, 'coast', 'n', 640], ['chase', 99, 'nisantasi', 'n'], ['drift', 3, 'coast', 'r'], ['duel', 4, 'nisantasi', 'r'],
+  ['time', 3, 'nisantasi', 'r'], ['circuit', 4, 'coast', 'n', 640], ['chase', 99, 'nisantasi', 'n'], ['drift', 3, 'beyoglu', 'r'], ['duel', 4, 'nisantasi', 'r'],
   ['knockout', 3, 'nisantasi', 'r'], ['time', 3, 'beyoglu', 'n', 660], ['chase', 99, 'coast', 'r'], ['circuit', 5, 'coast', 'r'], ['duel', 5, 'coast', 'r'],
 ];
 /** The cup's twenty, mostly on the two newest roads. */
@@ -140,7 +142,7 @@ export const rivalNames = (e: RaceEvent): string[] => (e.mode === 'duel' ? [BOSS
 /** Races by daylight, about one a chapter, where the name fits the sun (never a wet one, never Tokyo's or Osaka's neon): the city reads differently by day. */
 const DAY = new Set(['c1e2', 'c3e2', 'c4e3', 'c5e2', 'c6e2', 'c7e2', 'c8e2', 'c9e3', 'c10e3', 'c11e4', 'c13e3', 'c15e3', 'c17e4', 'c18e3', 'c19e2', 'c21e4', 'c22e4', 'c23e1']);
 /** Knockouts on a road with a long enough start straight that are now drag races: one in a chapter here and there, from the second season on. */
-const DRAG = new Set(['c5e2', 'c6e4', 'c10e2', 'c15e4', 'c22e3']);
+const DRAG = new Set(['c5e2', 'c6e4', 'c10e2', 'c22e3']); // c15e4 on Balat is a knockout again: its quay no longer runs 402 m
 /** Longer circuit races (never the two-lap ones the boards rank) driven the other way round: the bends you know come at you backwards. */
 const REVERSE = new Set(['c5e4', 'c6e3', 'c8e4', 'c11e1', 'c14e2', 'c23e1']);
 export const EVENTS: RaceEvent[] = NAMES.slice(0, 4).flatMap((row, c) => row.map((name, i): RaceEvent => {
@@ -209,9 +211,11 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
   const stars = table(raw.stars), best = table(raw.best), place = table(raw.place), maps = table(raw.maps);
   // a best set on a road's old lap is no best on its rebuilt one: dropped once, the stars and places stay
   const old = (p: PlaceId): boolean => !!MAP_REV[p] && whole(maps[p], 99) < MAP_REV[p]!;
-  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0 && !old(e.place)) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
+  /** Events that moved off a rebuilt road: what they kept from it is dropped the same way. */
+  const was = (e: RaceEvent): boolean => old(e.place) || old(MOVED[e.id] ?? e.place);
+  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0 && !was(e)) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
   const score = table(raw.score), day = table(raw.daily);
-  for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
+  for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n && !was(e)) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
   const wk = table(raw.weekly); if (typeof wk.week === 'string' && WEEK_RE.test(wk.week)) s.weekly = { week: wk.week, tier: whole(wk.tier, 3), best: typeof wk.best === 'number' && Number.isFinite(wk.best) && wk.best > 0 ? wk.best : 0, before: whole(wk.before, 1e4), seen: typeof wk.seen === 'string' && WEEK_RE.test(wk.seen) && wk.seen >= wk.week ? wk.seen : wk.week };
   const roam = table(raw.free); if (typeof roam.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(roam.day)) s.free = { day: roam.day, paid: whole(roam.paid, FREE_DAY) };

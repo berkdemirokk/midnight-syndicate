@@ -8,6 +8,7 @@ import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { CITIES } from './cities';
 import { island, outer, wallAt } from '../bypass';
+import { straitLands } from './hills';
 
 export interface Reflect { tex: { value: THREE.Texture | null }; mat: { value: THREE.Matrix4 }; on: { value: number }; }
 type Kind = 'road' | 'pave' | 'mark' | 'sea';
@@ -142,12 +143,12 @@ const load = (u: string, srgb: boolean): THREE.Texture => { const t = new THREE.
 /** For the road, trk.z marks the metres before a bend, where the cars brake: 0 to 1. */
 const braking = (lay: Layout, g: THREE.BufferGeometry): THREE.BufferGeometry => { const k = g.getAttribute('trk'); for (let i = 0; i < k.count; i++) { const s = k.getY(i), ahead = Math.max(lay.bend(s + 22, 14), lay.bend(s + 48, 10)); k.setZ(i, Math.min(1, Math.max(0, (ahead - BEND) * 200))); } return g; };
 export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
-  const L = lay.t.length, out: THREE.Mesh[] = [], road = wet({ map: load('tex/asphalt_basecolor.jpg', true), normalMap: load('tex/asphalt_normal.jpg', false), normalScale: new THREE.Vector2(0.9, 0.9) }, 'road', lay, ref, roadMask()), h = lay.place.houses, stone = !!h.italy || lay.t.place === 'kyoto', /* no yellow guide strip on Italian or old Kyoto pavements */ pave = wet({ map: paveMap(!stone), color: h.italy ? 0xd6cbbd : stone ? 0xeae6da : 0xffffff }, 'pave', lay, ref);
+  const L = lay.t.length, out: THREE.Mesh[] = [], road = wet({ map: load('tex/asphalt_basecolor.jpg', true), normalMap: load('tex/asphalt_normal.jpg', false), normalScale: new THREE.Vector2(0.9, 0.9) }, 'road', lay, ref, roadMask()), h = lay.place.houses, stone = !!h.italy || lay.t.place === 'kyoto', /* no yellow guide strip on Italian or old Kyoto pavements */ wild = !!lay.place.street.wild, pave = wet({ map: paveMap(!stone && !wild), color: wild ? 0x6e675c : h.italy ? 0xd6cbbd : stone ? 0xeae6da : 0xffffff }, 'pave', lay, ref); // a mountain road has a gravel verge, level with the asphalt
   const along = L / Math.round(L / 4), pv = L / Math.round(L / 11.4), parts = tier === 'phone' ? 3 : 10;
   for (let i = 0; i < parts; i++) {
     const a = (i * L) / parts, b = ((i + 1) * L) / parts; out.push(new THREE.Mesh(braking(lay, strip(lay, [[-H, 0, -H / 4], [H, 0, H / 4]], a, b, along)), road));
     const lanes = lay.t.bypass.filter(w => w.b > a && w.a < b), walks: THREE.BufferGeometry[] = [];
-    for (const sd of [-1, 1]) { const cuts = [a, ...lanes.filter(w => w.side === sd).sort((x, y) => x.a - y.a).flatMap(w => [Math.max(a, w.a), Math.min(b, w.b)]), b]; for (let c = 0; c < cuts.length; c += 2) if (cuts[c + 1] > cuts[c]) walks.push(strip(lay, ([[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + lay.walk + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const), cuts[c], cuts[c + 1], pv)); }
+    for (const sd of [-1, 1]) { const cuts = [a, ...lanes.filter(w => w.side === sd).sort((x, y) => x.a - y.a).flatMap(w => [Math.max(a, w.a), Math.min(b, w.b)]), b]; for (let c = 0; c < cuts.length; c += 2) if (cuts[c + 1] > cuts[c]) walks.push(strip(lay, q => { const w = lay.ledge(q); return (wild ? [[H, 0, 0], [H + w + 0.4, -0.04, 5.8]] as const : [[H, 0, 0], [H, 0.13, 0.13], [H + 0.03, KERB, 0.16], [H + w + 0.4, KERB + 0.04, 5.8]] as const).map(([d, y, u]) => [d * sd, y, u / 5.8] as const); }, cuts[c], cuts[c + 1], pv)); }
     for (const w of lanes) if (w.a >= a) { // the side lane goes with the stretch it begins in: its road, the pavement behind it and the island between
       const sd = w.side, mid = (H + w.near) / 2, flip = (p: Across): Across => p.map(([d, y, u]) => [d * sd, y, u] as const), first = w.a + 57, last = w.b - 57;
       const old = out.pop()!; out.push(new THREE.Mesh(mergeGeometries([old.geometry, strip(lay, s => { const o = outer(w, s); return [[H * sd, 0, (H * sd) / 4], [o * sd, 0, (o * sd) / 4]]; }, w.a, w.b, along)])!, road));
@@ -161,12 +162,13 @@ export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
   if (lay.t.place === 'tokyo') for (const way of [1, -1]) marks.push(strip(lay, s => { const c = way * (s - 309) / 9 * (H - 2); return [[c - 2, 0.007 + way * 0.001, 0], [c + 2, 0.007 + way * 0.001, 0.13]]; }, 300, 318, 1, 1.5));
   const m = new THREE.Mesh(mergeGeometries(marks)!, mark); m.renderOrder = -1; out.push(m);
   if (!lay.sea) return out;
-  const sea = new THREE.PlaneGeometry(3000, 3000, 1, 1).rotateX(-Math.PI / 2); sea.setAttribute('trk', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); const s = new THREE.Mesh(sea, wet({ color: 0x03070d }, 'sea', lay, ref)); s.position.set(-1240, -1.7, 0); out.push(s); return out;
+  const strait = !!lay.place.strait, sea = new THREE.PlaneGeometry(strait ? 7000 : 3000, strait ? 7000 : 3000, 1, 1).rotateX(-Math.PI / 2); sea.setAttribute('trk', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); const s = new THREE.Mesh(sea, wet({ color: 0x03070d }, 'sea', lay, ref)); if (strait) s.position.set(-300, -1.7, 0); else s.position.set(-1240, -1.7, 0); out.push(s); return out;
 };
 
 /** Dark land behind the pavements, cut along the quay. */
 export const land = (lay: Layout): THREE.BufferGeometry => {
   if (!lay.sea) return new THREE.PlaneGeometry(2400, 2400).rotateX(Math.PI / 2).translate(0, -0.06, 0); // inland: ground everywhere
+  if (lay.place.strait) return mergeGeometries(straitLands(lay.t).map(p => new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, z)))).rotateX(Math.PI / 2).translate(0, -0.06, 0)))!; // a land on each side of the water
   const t = lay.t, quay = -H - lay.walk, SEA_TO = lay.sea, sh = new THREE.Shape(), a = t.at(-40, quay); sh.moveTo(a.x, a.z + 700); for (let s = -40; s <= SEA_TO; s += 8) { const p = t.at(s, quay); sh.lineTo(p.x, p.z); } const e = t.at(SEA_TO, quay); sh.lineTo(e.x + 60, e.z - 500); sh.lineTo(900, e.z - 500); sh.lineTo(900, a.z + 700);
   return new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2).translate(0, -0.06, 0);
 };

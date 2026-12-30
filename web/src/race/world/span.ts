@@ -1,24 +1,26 @@
-/** The 1973 Bosphorus bridge at Ortaköy, built here: two steel portal towers, a slim box deck, parabolic cables, hair-thin hangers and the lamps on
+/** A suspension bridge in the manner of the 1973 Bosphorus bridge, carrying the lap over the strait: two steel portal towers, a slim box deck, parabolic cables, hair-thin hangers and the lamps on
  *  them. Two draws: the solid steel and concrete, and every line of light as one instanced ribbon that does its own antialiasing. */
 import * as THREE from 'three';
 import type { Glow } from './dress';
-import { H, seeded, type Layout, type RGB } from './kit';
+import type { Layout, RGB } from './kit';
 import { hr } from './hour';
 import { bridgeMaterial, HAZE, time } from './shader';
 import type { Shine } from './quay';
 
 /** The bridge is red, as on the night of the Republic holiday; its life is a slow wave of brightness along the span. p: metres from the near tower / 1074. */
 export const HUE = `vec3 hue(float p,float t){ return vec3(1.,.006,.008)*(.8+.2*sin(p*9.-t*.7)); }`;
-const phase = (x: number): number => x / 1074;
+const phase = (x: number): number => x / 430;
 
-/** Metres: main span, back span, tower top, deck top, lateral place of the legs and of the cables. */
-const SPAN = 1074, BACK = 231, TOP = 165, DECK = 64, LEG = 19.3, CAB = 18.6, LOW = 68.5;
-/** Near tower: on the water left of the mosque. The far one lands on the Asian shore, far enough round to be in the picture from the grid. */
-const NEAR = [-128, -285] as const, TURN = (37 * Math.PI) / 180, UX = -Math.cos(TURN), UZ = -Math.sin(TURN);
-/** x metres from the near tower towards Asia, z across the deck. */
-const W = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(NEAR[0] + UX * x - UZ * z, y, NEAR[1] + UZ * x + UX * z);
-/** The town approach comes down on its piers, far behind the buildings. */
-const deckY = (x: number): number => (x < -BACK ? Math.max(18, DECK + (x + BACK) * 0.12) : DECK);
+/** Metres: main span, back span, tower top, deck top (the road itself: it crosses the strait on this deck), lateral place of the legs and of
+ *  the cables, the cables' lowest point. All heights above the water: the land under them is taken off again (see W). */
+const SPAN = 430, BACK = 150, TOP = 112, DECK = 40, LEG = 19.3, CAB = 18.6, LOW = 44.5;
+/** Near tower: at the European water's edge where the lap's bridge straight leaves the shore; the far one at the Asian edge, due west. */
+const NEAR = [-110, -480] as const, TURN = 0, UX = -Math.cos(TURN), UZ = -Math.sin(TURN);
+let rise: (x: number, z: number) => number = () => 0;
+/** x metres from the near tower towards Asia, z across the deck, y above the water. */
+const W = (x: number, y: number, z: number): THREE.Vector3 => { const v = new THREE.Vector3(NEAR[0] + UX * x - UZ * z, y, NEAR[1] + UZ * x + UX * z); v.y -= rise(v.x, v.z); return v; };
+/** The deck is the road's own, over the water only. */
+const deckY = (_x: number): number => DECK - 0.15;
 const cableY = (x: number): number => LOW + (TOP - LOW) * ((2 * x) / SPAN - 1) ** 2;
 
 export interface Span { steel: THREE.BufferGeometry; lines: Line[]; }
@@ -27,6 +29,7 @@ interface Line { a: THREE.Vector3; b: THREE.Vector3; c?: RGB; x0?: number; x1?: 
 
 /** Everything of the bridge; its moving lamps, beacons and images on water and wet road go into the city's own lists. */
 export const bridge = (lay: Layout, glow: Glow[], shine: Shine[]): Span => {
+  rise = lay.rise ?? (() => 0); const ground = (x: number): number => { const v = W(x, 0, 0); return -v.y; };
   const pos: number[] = [], nor: number[] = [], kind: number[] = [], lines: Line[] = [], e = new THREE.Vector3(), n = new THREE.Vector3();
   /** k: 0 tower steel, 1 deck, 2 concrete. u: metres across the face, for its seams and edges. */
   const quad = (v: THREE.Vector3[], k: number, u0 = 0, u1 = 0): void => { n.subVectors(v[1], v[0]).cross(e.subVectors(v[3], v[0])).normalize(); for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(v[i].x, v[i].y, v[i].z); nor.push(n.x, n.y, n.z); kind.push(k, i === 0 || i === 3 ? u0 : u1, i === 0 || i === 3 ? u1 - u0 : u1 - u0); } };
@@ -43,18 +46,16 @@ export const bridge = (lay: Layout, glow: Glow[], shine: Shine[]): Span => {
       glow.push({ p: W(x, TOP + 3.9, z + Math.sign(z) * 1.6), c: [5, 0.08, 0.04], size: 4.5 });
       for (const s of [-1, 1]) glow.push({ p: W(x + s * 6.5, 4.4, z), c: [1.1, 0.05, 0.03], size: 2.2 }); // the floods at the foot
     }
-    for (const [y, d] of [[49, 9], [110, 5.5], [154, 7.5]] as const) block(x, 0, y, y + d, 2.3, LEG - 2.4, 0);
+    for (const [y, d] of [[DECK - 12, 6], [DECK + (TOP - DECK) * 0.55, 4.5], [TOP - 10, 6]] as const) block(x, 0, y, y + d, 2.3, LEG - 2.4, 0);
   }
   // Deck: an aerodynamic box, 33 wide and 3 deep, chamfered, carried on over the town on slender piers
   const P = [[-16.5, 0], [-16.5, -0.8], [-11, -3], [11, -3], [16.5, -0.8], [16.5, 0], [-16.5, 0]];
-  const cuts = [-640, -(BACK + (DECK - 18) / 0.12), -330, -BACK]; for (let x = -BACK + 43; x < SPAN + 520; x += 43) cuts.push(x); cuts.sort((a, b) => a - b);
+  const cuts = [-20]; for (let x = 23; x < SPAN + 20; x += 43) cuts.push(x); cuts.push(SPAN + 20);
   for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i]; for (let j = 1; j < P.length; j++) quad([W(a, deckY(a) + P[j - 1][1], P[j - 1][0]), W(b, deckY(b) + P[j - 1][1], P[j - 1][0]), W(b, deckY(b) + P[j][1], P[j][0]), W(a, deckY(a) + P[j][1], P[j][0])], 1, 0, Math.hypot(P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1])); }
-  const onRoad = (x: number): boolean => { const q = W(x, 0, 0); return Math.abs(lay.t.near(q.x, q.z, -1).d) < H + lay.walk + 12 && Math.hypot(q.x, q.z) < 700; };
-  for (const x of [-105, -300, -450, -600, SPAN + 100]) if (!onRoad(x)) for (const z of [-8, 8]) block(x, z, -2, deckY(x) - 3, 2.8, 2.6, 2, 2, 1.8);
   // Anchorages: where the back stays go into the ground
-  for (const x of [-BACK - 6, SPAN + BACK + 6]) for (const z of [-CAB, CAB]) block(x, z, -2, 24, 17, 5, 2, 8, 3.5);
+  for (const x of [-BACK - 6, SPAN + BACK + 6]) for (const z of [-CAB, CAB]) block(x, z, ground(x) - 2, ground(x) + 24, 17, 5, 2, 8, 3.5);
   // Main cables: true parabolas, lamps every 9 m, continuous from anchorage to anchorage
-  const N = 72, cable: [number, number][] = [[-BACK, 23]]; for (let i = 0; i <= N; i++) cable.push([(SPAN * i) / N, i % N ? cableY((SPAN * i) / N) : TOP + 2]); cable.push([SPAN + BACK, 23]);
+  const N = 72, cable: [number, number][] = [[-BACK, ground(-BACK) + 23]]; for (let i = 0; i <= N; i++) cable.push([(SPAN * i) / N, i % N ? cableY((SPAN * i) / N) : TOP + 2]); cable.push([SPAN + BACK, ground(SPAN + BACK) + 23]);
   for (const z of [-CAB, CAB]) { let s = 0; for (let i = 1; i < cable.length; i++) { const [x0, y0] = cable[i - 1], [x1, y1] = cable[i], l = Math.hypot(x1 - x0, y1 - y0), a = W(x0, y0, z), b = W(x1, y1, z);
       lines.push({ a, b, x0, x1, w: 0.7, px: 0.9, k0: 0.22 }, { a, b, x0, x1, w: 0.7, px: 1.2, k0: 1.35, u0: s / 9, u1: (s + l) / 9 }); s += l; }
     // Hangers: main span only
@@ -64,15 +65,13 @@ export const bridge = (lay: Layout, glow: Glow[], shine: Shine[]): Span => {
   for (let i = 1; i < cuts.length; i++) { const a = cuts[i - 1], b = cuts[i]; for (const z of [-16.6, 16.6]) {
     lines.push({ a: W(a, deckY(a) - 0.7, z), b: W(b, deckY(b) - 0.7, z), x0: a, x1: b, w: 0.5, px: 1.1, k0: 1 }, { a: W(a, deckY(a) + 1.3, z), b: W(b, deckY(b) + 1.3, z), c: [0.09, 0.1, 0.14], w: 0.15, px: 0.8, k0: 1 });
     lines.push({ a: W(a, deckY(a) + 5.6, z * 0.86), b: W(b, deckY(b) + 5.6, z * 0.86), c: [1.15, 0.85, 0.55], w: 0.9, px: 1.8, k0: 1.3, u0: a / 30, u1: b / 30 }); } }
-  for (let x = -600; x < SPAN + 450; x += 30) for (const z of [-14.3, 14.3]) lines.push({ a: W(x + 15, deckY(x), z), b: W(x + 15, deckY(x) + 5.6, z), c: [0.1, 0.075, 0.05], w: 0.18, px: 0.7, k0: 1 });
-  // Traffic on the deck: head lamps one way, tail lamps the other
-  const r = seeded(31), run = SPAN + 2 * BACK; for (let i = 0; i < 90; i++) { const f = i % 2 === 0, from = f ? -BACK : SPAN + BACK, to = f ? run : -run;
-    glow.push({ p: W(from, DECK + 1, f ? -8 - (i % 3) * 3 : 8 + (i % 3) * 3), c: f ? [2.6, 2.3, 1.9] : [2.4, 0.09, 0.04], size: 1.6, mv: [UX * to, 0, UZ * to, 0.008 + r() * 0.003], fx: [0, r()] }); }
+  for (let x = -15; x < SPAN; x += 30) for (const z of [-14.3, 14.3]) lines.push({ a: W(x + 15, deckY(x), z), b: W(x + 15, deckY(x) + 5.6, z), c: [0.1, 0.075, 0.05], w: 0.18, px: 0.7, k0: 1 });
+  // No traffic of its own: the deck is the race's road
   // Images on the water: tall columns under the towers, a broken row under deck and cables; and a hint of them on the wet road
   for (const x of [0, SPAN]) for (const z of [-LEG, LEG]) shine.push({ p: W(x, 30, z), c: [1.3, 1.3, 1.3], show: phase(x), k: 3.2 }, { p: W(x, 120, z), c: [1, 1, 1], show: phase(x), k: 2.4 });
   for (let x = 25, i = 0; x < SPAN; x += 27, i++) shine.push(i % 3 ? { p: W(x, DECK, 0), c: [0.55, 0.55, 0.55], show: phase(x), k: 1.1 } : { p: W(x, DECK + 5, 12), c: [0.3, 0.18, 0.08], k: 0.7 });
   for (let x = 45; x < SPAN; x += 90) shine.push({ p: W(x, cableY(x), -CAB), c: [0.6, 0.6, 0.6], show: phase(x), k: 1.3 });
-  for (let x = -200; x <= 500; x += 70) shine.push({ p: W(x, x < 0 ? DECK : cableY(x), 0), c: [0.13, 0.13, 0.13], show: phase(x), k: 2, road: true });
+  for (let x = 0; x <= SPAN; x += 70) shine.push({ p: W(x, cableY(x), 0), c: [0.13, 0.13, 0.13], show: phase(x), k: 2, road: true });
   const steel = new THREE.BufferGeometry(); steel.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); steel.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); steel.setAttribute('aK', new THREE.Float32BufferAttribute(kind, 3)); steel.computeBoundingSphere();
   return { steel, lines };
 };

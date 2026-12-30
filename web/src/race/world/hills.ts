@@ -4,8 +4,9 @@
  * the vertex on screen by H(there) - H(camera). The wet road's mirror is drawn flat: its picture is laid on the road and rides with it.
  */
 import * as THREE from 'three';
-import { PLACES, type PlaceId } from '../place';
+import { PLACES, climbAt, type Edge, type PlaceId } from '../place';
 import { rampSpots } from '../ramps';
+import { hr } from './hour';
 import type { Track } from '../sim';
 
 /**
@@ -17,10 +18,11 @@ import type { Track } from '../sim';
 /** 'road': the land follows the road's own climb (profile: [distance, metres] eased between marks) and rises or falls away beside it:
  *  where place.open says 'drop' it falls steeply, 'rock' it rises steeply, elsewhere it rises gently. No gradient limit: the road climbs
  *  at its own grade and a hairpin's legs stand on terraces, as on a mountain. */
-interface Land { profile?: [number, number][]; shape: 'shore' | 'peak' | 'side' | 'ridge' | 'roll' | 'road'; top: number; steep: number; swell?: number; /** Length of the swell's waves against the usual: short ones make crests the road drops out of sight behind. */ wave?: number; from?: number; run?: number; s?: number }
+interface Land { shape: 'shore' | 'peak' | 'side' | 'ridge' | 'roll' | 'road'; top: number; steep: number; swell?: number; /** Length of the swell's waves against the usual: short ones make crests the road drops out of sight behind. */ wave?: number; from?: number; run?: number; s?: number }
 const LAND: Record<PlaceId, Land> = {
   // Ortakoy and Besiktas: the Bosphorus road is level with the water, the slopes of Yildiz stand behind it
-  coast: { shape: 'shore', top: 16, steep: 0.066, from: 45, run: 210 },
+  // the European shore at the water, a climb to the bridge 40 m over the strait, the long fall back to the Asian shore, the low bridge home
+  coast: { shape: 'road', top: 0, steep: 0 },
   // Istiklal runs level along its ridge; the side streets drop steeply towards Tophane and Kasimpasa
   beyoglu: { shape: 'ridge', top: -30, steep: 0.11, from: 36, run: 170, swell: 0 },
   // Nisantasi sits on a broad ridge in Sisli, falling to the Ihlamur and Dolapdere valleys
@@ -32,9 +34,9 @@ const LAND: Record<PlaceId, Land> = {
   // Yildirim lies on the foot of Uludag (about 150 m up): one long climb towards the mountain
   yildirim: { shape: 'side', top: 36, steep: 0.122, from: 40, run: 300, swell: 4.5, wave: 0.55 },
   // Balat and Fener climb very steeply straight from the Golden Horn
-  balat: { shape: 'road', top: 0, steep: 0, profile: [[0, 0], [620, 0], [780, 12], [900, 14], [1060, 27], [1300, 34], [1500, 32], [1720, 13], [1950, 3], [2080, 0]] }, // level again before the grid (from 150 m behind the line)
+  balat: { shape: 'road', top: 0, steep: 0 }, // along the Golden Horn level, then steep up the lanes and down again to the water
   // Uludag: flat on the grid, up the hairpins at about 9 %, over the crest and down the far side
-  uludag: { shape: 'road', top: 0, steep: 0, profile: [[0, 0], [430, 0], [1300, 62], [1450, 66], [2250, 5], [2340, 0]] },
+  uludag: { shape: 'road', top: 0, steep: 0 },
   // Central Tokyo: low plateaus cut by small valleys, short gentle slopes
   tokyo: { shape: 'roll', top: 0, steep: 0.045, swell: 4 },
   // Osaka is flat but for the low Uemachi plateau (highest 38 m) behind the waterfront
@@ -52,14 +54,26 @@ const LAND: Record<PlaceId, Land> = {
   // Ankara is hilly: the citadel hill over Ulus, and rolling slopes round it
   ankara: { shape: 'peak', top: 30, steep: 0.122, s: 415, from: 50, run: 280, swell: 6, wave: 0.6 },
 };
+/** The two lands either side of a strait, as polygons [x, z], each closed far out on its own side. */
+export const straitLands = (t: Track): [number, number][][] => {
+  t = t.base; const place = PLACES[t.place], L = t.length, quay = -7.5 - place.walk; if (!place.strait) return [];
+  const walk = (edges: Edge[]): [number, number][] => edges.flatMap(e => { if (Array.isArray(e)) return [e];
+    const [a, b] = e.s, way = b >= a ? 1 : -1, out: [number, number][] = []; for (let q = a; way > 0 ? q <= b : q >= b; q += way * 6) { const p = t.at(((q % L) + L) % L, quay); out.push([p.x, p.z]); } return out; });
+  const e = walk(place.strait.east), w = walk(place.strait.west), N = e[0][1], S = e[e.length - 1][1];
+  return [[...e, [4000, S], [4000, N]], ...(w.length ? [[...w, [-4000, w[w.length - 1][1]], [-4000, w[0][1]]] as [number, number][]] : [])]; // a shore with no far side: water all the way out
+};
+export const inside = (poly: [number, number][], x: number, z: number): boolean => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+
 /** Whether the land here follows the road (a mountain road, steep lanes): its ground between the legs is steep by design. */
 export const followsRoad = (id: PlaceId): boolean => LAND[id].shape === 'road';
 /** Grid step, how far the grid reaches past the road, and how far round a flat stretch nothing rises: road and pavements. */
 export const CELL = 6, MARGIN = 190, FLAT = 21;
 
 export class Field {
-  readonly low: number; readonly x0: number; readonly z0: number; readonly nx: number; readonly nz: number; readonly h: Float32Array;
-  constructor(t: Track) {
+  readonly low: number; /** 1: open water; 2: the road's own deck over it */ readonly wet: Uint8Array; /** the land follows the road: drawn everywhere but on open water */ readonly follows: boolean; readonly x0: number; readonly z0: number; readonly nx: number; readonly nz: number; readonly h: Float32Array;
+  constructor(tr: Track) {
+    this.follows = LAND[tr.place].shape === 'road' && (!PLACES[tr.place].sea || !!PLACES[tr.place].strait); // a shore of its own lets its level water show through
+    const t = tr.base; // the town is laid out along the forward road, whichever way the race runs
     const place = PLACES[t.place], land = LAND[t.place], L = t.length;
     const x0 = (this.x0 = Math.min(...t.x) - MARGIN), z0 = (this.z0 = Math.min(...t.z) - MARGIN);
     const nx = (this.nx = Math.ceil((Math.max(...t.x) + MARGIN - x0) / CELL) + 1), nz = (this.nz = Math.ceil((Math.max(...t.z) + MARGIN - z0) / CELL) + 1);
@@ -70,13 +84,12 @@ export class Field {
     const waves = [[430, 0.5], [270, 0.33], [180, 0.17]].map(([long, a]) => { const q = rnd() * Math.PI * 2, len = long * (land.wave ?? 1); return [(Math.cos(q) * 2 * Math.PI) / len, (Math.sin(q) * 2 * Math.PI) / len, rnd() * 7, a]; });
     const fixed = new Uint8Array(nx * nz), near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }, wet = (place.open ?? []).some(o => o[3] === 'water');
     const openAt = (sf: number, side: number): string | undefined => { for (const [a, b, sd, what] of place.open ?? []) if (sd === side && sf > a && sf < b) return what; return undefined; };
-    const marks = [...(land.profile ?? [[0, 0]])].sort((p, q) => p[0] - q[0]);
-    const rise = (sf: number): number => { let a = marks[marks.length - 1], sa = a[0] - L, b = marks[0], sb = b[0]; for (let k = 0; k < marks.length; k++) if (marks[k][0] <= sf) { a = marks[k]; sa = a[0]; b = marks[(k + 1) % marks.length]; sb = k + 1 < marks.length ? b[0] : b[0] + L; } const u = sb > sa ? (sf - sa) / (sb - sa) : 0; return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u); };
+    const rise = (sf: number): number => climbAt(t.place, sf, L);
     /** Cells on the water side of a shore: kept at 0 to the end. */
-    const water = new Uint8Array(nx * nz);
+    const water = (this.wet = new Uint8Array(nx * nz)), lands = straitLands(t), deck = lands.length ? 9 : 2;
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
       const x = x0 + i * CELL, z = z0 + j * CELL, k = j * nx + i; let v = 0;
-      if (shore.length) { let best = 1e18, side = 0; for (const [px, pz, tx, tz] of shore) { const d = (x - px) ** 2 + (z - pz) ** 2; if (d < best) { best = d; side = (x - px) * -tz + (z - pz) * tx; } }
+      if (shore.length && !lands.length) { let best = 1e18, side = 0; for (const [px, pz, tx, tz] of shore) { const d = (x - px) ** 2 + (z - pz) ** 2; if (d < best) { best = d; side = (x - px) * -tz + (z - pz) * tx; } }
         // The water lies left of the road up to `sea`: all of that side is level, however far out
         if (side < -6 && this.nearest(t, x, z) > best - 100) water[k] = 1;
         if (land.shape === 'shore') v = land.top * ease((Math.sqrt(best) - land.from!) / land.run!); }
@@ -87,15 +100,15 @@ export class Field {
       if (land.shape === 'road' || wet) {
         t.near(x, z, -1, near); // the whole lap each time: the legs of a hairpin lie close on the ground and far apart along the road
         const sf = t.fwd(near.s), side = Math.sign(near.d) || 1, beyond = Math.abs(near.d) - 7.5 - place.walk, what = openAt(sf, side);
-        if (what === 'water' && beyond > 0) water[k] = 1;
-        if (land.shape === 'road' && beyond <= 2) fixed[k] = 1;
-        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-34, Math.min(34, beyond * (what === 'drop' ? -0.85 : what === 'rock' ? 0.9 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge
+        if (lands.length ? !lands.some(p => inside(p, x, z)) : what === 'water' && beyond > 0) water[k] = 1;
+        if (land.shape === 'road' && beyond <= deck) { fixed[k] = 1; if (water[k]) water[k] = 2; }
+        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-55, Math.min(34, beyond * (what === 'drop' ? -1.1 : what === 'rock' ? 1 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge
       }
-      h[k] = water[k] ? 0 : v;
+      h[k] = water[k] === 1 ? 0 : v;
     }
-    const pin = (s: number): void => { const p = t.at(((s % L) + L) % L, 0), r = Math.ceil(FLAT / CELL), ci = Math.round((p.x - x0) / CELL), cj = Math.round((p.z - z0) / CELL);
-      for (let j = Math.max(0, cj - r); j <= Math.min(nz - 1, cj + r); j++) for (let i = Math.max(0, ci - r); i <= Math.min(nx - 1, ci + r); i++) if (Math.hypot(x0 + i * CELL - p.x, z0 + j * CELL - p.z) <= FLAT) { h[j * nx + i] = 0; fixed[j * nx + i] = 1; } };
-    for (const [a, b] of flats(t)) for (let s = a; s <= b; s += 4) pin(s);
+    const pin = (s: number, level = land.shape === 'road' ? rise(tr.fwd(((s % L) + L) % L)) : 0): void => { const p = tr.at(((s % L) + L) % L, 0), r = Math.ceil(FLAT / CELL), ci = Math.round((p.x - x0) / CELL), cj = Math.round((p.z - z0) / CELL);
+      for (let j = Math.max(0, cj - r); j <= Math.min(nz - 1, cj + r); j++) for (let i = Math.max(0, ci - r); i <= Math.min(nx - 1, ci + r); i++) if (Math.hypot(x0 + i * CELL - p.x, z0 + j * CELL - p.z) <= FLAT) { h[j * nx + i] = level; fixed[j * nx + i] = 1; } };
+    for (const [a, b] of flats(tr)) for (let s = a; s <= b; s += 4) pin(s);
     // Nowhere steeper than the limit: each point is at most its neighbour plus the rise between them (two sweeps each way)
     if (land.shape !== 'road') {
     const a = land.steep * CELL, d = a * Math.SQRT2, rises = h.map(v => Math.max(0, v)), falls = h.map(v => Math.max(0, -v)); let g = rises; const low = (k: number, i: number, j: number, di: number, dj: number, up: number): void => { const u = i + di, v = j + dj; if (u >= 0 && v >= 0 && u < nx && v < nz && g[v * nx + u] + up < g[k]) g[k] = g[v * nx + u] + up; };
@@ -104,7 +117,7 @@ export class Field {
     for (let k = 0; k < h.length; k++) h[k] = rises[k] - falls[k];
     }
     // A mountain road: the road and its verge keep the road's own climb; the ground between the legs of a hairpin is eased into a slope
-    if (land.shape === 'road') { const tmp = new Float32Array(h.length); for (let pass = 0; pass < 14; pass++) { tmp.set(h); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (!fixed[k] && !water[k]) h[k] = 0.2 * tmp[k] + 0.2 * (tmp[k - 1] + tmp[k + 1] + tmp[k - nx] + tmp[k + nx]); } } }
+    if (land.shape === 'road') { const tmp = new Float32Array(h.length); for (let pass = 0; pass < 14; pass++) { tmp.set(h); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (!fixed[k] && water[k] !== 1) h[k] = 0.2 * tmp[k] + 0.2 * (tmp[k - 1] + tmp[k + 1] + tmp[k - nx] + tmp[k + nx]); } } }
     // Round the crests and the feet; what was level stays level
     const tmp = new Float32Array(h.length), level = h.map(v => (v === 0 ? 0 : 1));
     for (let pass = 0; pass < (land.shape === 'road' ? 0 : 4); pass++) { tmp.set(h); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; h[k] = level[k] * (4 * tmp[k] + 2 * (tmp[k - 1] + tmp[k + 1] + tmp[k - nx] + tmp[k + nx]) + tmp[k - nx - 1] + tmp[k - nx + 1] + tmp[k + nx - 1] + tmp[k + nx + 1]) / 16; } }
@@ -234,16 +247,26 @@ export const drape = (g: THREE.BufferGeometry, at: THREE.Vector3, field: Field, 
   g.setIndex(new THREE.BufferAttribute(x.length < 65536 ? new Uint16Array(out) : new Uint32Array(out), 1));
 };
 
-/** Ground under the raised quarters: the flat land of the place stays where it was, this follows the hills just under the street. */
-export const slopes = (field: Field, material: THREE.Material): THREE.Mesh[] => {
-  const STEP = 3, tiles = new Map<string, number[]>(), up = (i: number, j: number): number => field.h[j * field.nx + i];
+/** Ground under the raised quarters: the flat land of the place stays where it was, this follows the hills just under the street.
+ *  Where the land follows the road it is the whole ground, so it carries its own light: each corner is shaded by the slope it stands on
+ *  against the sun, and turns from grass or earth to bare rock where it is steep (tint: [ground, rock]). */
+export const slopes = (field: Field, material: THREE.Material, tint?: [number, number]): THREE.Mesh[] => {
+  const STEP = field.follows ? 2 : 3, tiles = new Map<string, { p: number[]; c: number[] }>(), sun = new THREE.Vector3(...hr.dir).normalize(), night = new THREE.Color(hr.land);
+  const g = new THREE.Color(tint?.[0] ?? hr.land), rock = new THREE.Color(tint?.[1] ?? hr.land), warm = hr.sun && hr.lamp > 0 ? [0.95, 0.72, 0.6] : [1, 1, 1], c = new THREE.Color();
+  const shade = (x: number, z: number): THREE.Color => {
+    const dx = (field.at(x + 3, z) - field.at(x - 3, z)) / 6, dz = (field.at(x, z + 3) - field.at(x, z - 3)) / 6, l = Math.hypot(dx, 1, dz), up = 1 / l, lit = (-dx * sun.x + sun.y - dz * sun.z) / l;
+    if (!hr.sun) return c.copy(night).multiplyScalar(0.6 + 0.4 * up);
+    c.copy(g).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))).multiplyScalar(0.5 + 0.75 * Math.max(0, lit)); return c.setRGB(c.r * warm[0], c.g * warm[1], c.b * warm[2]);
+  };
   for (let j = 0; j + STEP < field.nz; j += STEP) for (let i = 0; i + STEP < field.nx; i += STEP) {
-    let most = 0; for (let v = 0; v <= STEP; v++) for (let u = 0; u <= STEP; u++) most = Math.max(most, Math.abs(up(i + u, j + v))); if (most < 0.05) continue;
-    const key = `${Math.floor(i / 48)},${Math.floor(j / 48)}`; let p = tiles.get(key); if (!p) tiles.set(key, (p = []));
+    let most = 0, dry = 0, deck = 0; for (let v = 0; v <= STEP; v++) for (let u = 0; u <= STEP; u++) { const k = (j + v) * field.nx + i + u; most = Math.max(most, Math.abs(field.h[k])); dry += field.wet[k] ? 0 : 1; deck += field.wet[k] === 2 ? 1 : 0; }
+    if (field.follows ? !dry || deck : most < 0.05) continue; // over the water a bridge carries the road; nothing stands under it
+    const key = `${Math.floor(i / 48)},${Math.floor(j / 48)}`; let p = tiles.get(key); if (!p) tiles.set(key, (p = { p: [], c: [] }));
     const x = field.x0 + i * CELL, z = field.z0 + j * CELL, s = STEP * CELL, y = -0.55; // deep: in a hollow these wide triangles run above the land they stand for
-    p.push(x, y, z, x, y, z + s, x + s, y, z, x + s, y, z, x, y, z + s, x + s, y, z + s);
+    for (const [a, b] of [[0, 0], [0, s], [s, 0], [s, 0], [0, s], [s, s]]) { p.p.push(x + a, y, z + b); if (field.follows && tint) { const k = shade(x + a, z + b); p.c.push(k.r, k.g, k.b); } }
   }
-  return [...tiles.values()].map(p => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeBoundingSphere(); return new THREE.Mesh(g, material); });
+  const own = field.follows && tint ? new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }) : material;
+  return [...tiles.values()].map(p => { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p.p, 3)); if (p.c.length) geo.setAttribute('color', new THREE.Float32BufferAttribute(p.c, 3)); geo.computeBoundingSphere(); return new THREE.Mesh(geo, own); });
 };
 
 /** Keeps a mesh's culling sphere where the shader will draw it: raised by the land under it, less the camera's own height. */

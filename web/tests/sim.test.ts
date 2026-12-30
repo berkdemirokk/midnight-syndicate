@@ -8,7 +8,7 @@ import { PLACES, type PlaceId } from '../src/race/place';
 const DT = 1 / 120, go: Input = { steer: 0, throttle: 1, brake: 0, nitro: false };
 
 test('track is a closed loop wide enough for its bends', () => {
-  const t = new Track(); assert.ok(t.length > 1800 && t.length < 3000, `length ${t.length}`);
+  const t = new Track(); assert.ok(t.length > 1800 && t.length < 3200, `length ${t.length}`); // the Bosphorus lap crosses the strait twice
   const k = Math.max(...t.k.map(Math.abs)); assert.ok(1 / k > ROAD * 1.6, `tightest radius ${1 / k}`);
   for (const s of [10, 500, 1500]) { const p = t.at(s, 3), n = t.near(p.x, p.z, -1); assert.ok(Math.abs(n.d - 3) < 0.15 && Math.abs(n.s - s) < 1.5, `${s}: ${n.s} ${n.d}`); }
 });
@@ -81,7 +81,7 @@ test('ramps: the same on every phone, one to three a lap, on a straight, clear o
     for (const a of t.ramps) for (const b of t.ramps) if (a !== b) assert.ok(Math.abs(road(a.s, b.s, t.length)) > 300, `${id}: two ramps in a row`);
     console.log(id, 'ramps', t.ramps.map(r => Math.round(r.s)).join(' '));
   }
-  assert.ok(roads >= 12, `only ${roads} roads have a ramp`);
+  assert.ok(roads >= 11, `only ${roads} roads have a ramp`); // none on the steep lanes or the mountain: ramps stand only where the road is level
 });
 test('ramps: none in a time trial, a drift event or a chase', () => {
   for (const mode of ['time', 'drift', 'chase'] as const) assert.equal(new Race([KAGERO], 1, [], 1, 'coast', { mode }).track.ramps.length, 0, mode);
@@ -148,8 +148,8 @@ test('long jumps: every ramp on every road at 25, 45 and top speed lands on the 
   }
   assert.ok(big >= 4 && twist >= 4, `${big} big, ${twist} twisted`);
 });
-test('burst: only a full bar, only on the second tap; faster, shorter, and it eases a rival aside without wrecking it', () => {
-  const r = jumpRace(), me = r.player, o = r.cars[0]; r.phase = 'race'; r.clock = 10; me.place(r.track, 80, 1.5); o.place(r.track, 79, -1.6); r.track.ramps.length = 0;
+test('burst: only a full bar, only on the second tap; faster, shorter, and it eases a rival aside without wrecking it', () => { // on a plain city straight: the Bosphorus racing line already leans for the climb ahead, and most rivals hold their line
+  const r = jumpRace('yildirim'), me = r.player, o = r.cars[0]; r.phase = 'race'; r.clock = 10; me.place(r.track, 80, 1.5); o.place(r.track, 79, -1.6); r.track.ramps.length = 0;
   const v = (c: CarSim, s: number): void => { const i = c.idx % r.track.n; c.vx = r.track.tx[i] * s; c.vz = r.track.tz[i] * s; }; v(me, 50); v(o, 49);
   me.nitro = 0.8; r.step(DT, { ...flat, nitro: true, burst: true }); assert.equal(me.bursts, 0, 'not from a part bar');
   me.nitro = 1; r.step(DT, { ...flat, nitro: true }); for (let i = 0; i < 24; i++) r.step(DT, flat); const d = o.d; r.step(DT, { ...flat, nitro: true, burst: true });

@@ -76,7 +76,7 @@ const L = (at: number, what: Hung, n: number, gap: number, cols?: number[]): Pie
 const T = (at: number, tint: number, n = 4): Piece => ({ at, len: n * 8, each: 8, make: (o, full) => crowns(o, hex(tint), full, o.b.lay.t.place === 'kyoto') });
 const E = (at: number, steel: number, lit: number): Piece => ({ at, solid: true, make: o => entrance(o, hex(steel), hex(lit)) });
 const PIECES: Record<PlaceId, Piece[]> = {
-  coast: [T(0.08, 0xffffff, 5), F(0.42, 0x7a5a3a, 0xd8c8a0), T(0.72, 0xf4ffd8)],
+  coast: [T(0.08, 0xffffff, 5), F(0.62, 0x7a5a3a, 0xd8c8a0), T(0.72, 0xf4ffd8)],
   uludag: [],
   beyoglu: [L(0.14, 'flag', 7, 4), L(0.74, 'lantern', 5, 6, [0xf0c060, 0xe8e0c8]), L(0.45, 'banner', 3, 13, [0x8a2028, 0xe8e0d0])],
   nisantasi: [T(0.1, 0xffffff, 6), L(0.42, 'banner', 3, 14, [0x1c3a5a, 0xe8e0d0]), T(0.7, 0xffe8b0)],

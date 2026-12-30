@@ -14,6 +14,7 @@ import { FERRY, horn, landmarks, lots } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
 import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/shader';
 import { bakeShadow, hr } from './world/hour';
+import { terraces, wild } from './world/wild';
 import { PLACES, hasTunnel } from './place';
 import type { Time } from './place';
 import { farShore, mountain, sky } from './world/sky';
@@ -69,7 +70,7 @@ export class World {
     this.field = new Field(t); if (!q.has('flat')) lay.rise = (x, z) => this.field.at(x, z), hills(this.group, this.field, () => inMirror.value > 0); // ?flat: review only, the picture without them
     const free = (o: THREE.Mesh, mirror: boolean, tol = 0.08, min = 6): void => { this.lift(o, tol, min); this.group.add(o); if (!mirror) this.wet.push(o); };
     free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); if (t.place === 'yildirim') free(mountain(), true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false, 0.004, 3); // road and paint lie within 6 mm of each other
-    const earth = new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide }); const flatLand = new THREE.Mesh(land(lay), earth); if (!lay.sea && !q.has('flat')) flatLand.position.y = this.field.low; /* under the deepest hollow */ free(flatLand, false); for (const m of q.has('flat') ? [] : slopes(this.field, earth)) free(m, false, 1e9);
+    const earth = new THREE.MeshBasicMaterial({ color: hr.land, side: THREE.DoubleSide }); const flatLand = new THREE.Mesh(land(lay), earth); if (!lay.sea && !q.has('flat')) flatLand.position.y = this.field.low; /* under the deepest hollow */ free(flatLand, false); const tint: [number, number] | undefined = lay.place.street.wild ? [0x55613c, 0x7c776c] : lay.place.street.terraces ? [0x857b6c, 0x7a7266] : lay.place.strait ? [0x66704c, 0x7c776c] : undefined; /* the whole ground where the land follows the road */ for (const m of q.has('flat') ? [] : slopes(this.field, earth, tint)) free(m, false, 1e9);
     const atlas = dressAtlas(); const pen = (atlas.image as HTMLCanvasElement).getContext('2d')!, neon = lay.place.houses.tokyo, italy = lay.place.houses.italy, city = CITIES[t.place]; if (neon) tokyoSigns(pen); else { signs(pen); if (italy) italianSigns(pen); city?.signs?.(pen); }
     const home = PLACES[t.place]; district(pen, home.name.tr.toLocaleUpperCase(home.country === 'tr' ? 'tr' : 'it'));
     const mat = dressMaterial(atlas), front = frontMaterial(lay), n = Math.ceil(t.length / D.chunk), houses = plan(lay), at = (s: number): number => Math.min(n - 1, Math.floor((((s % t.length) + t.length) % t.length) / D.chunk));
@@ -77,7 +78,7 @@ export class World {
     const dense = lay.place.street.edge === 'kerb', cut = dense ? 2 : 1, atN = (s: number): number => Math.min(n * cut - 1, Math.floor((((s % t.length) + t.length) % t.length) / (D.chunk / cut)));
     const pairs: Pair[] = Array.from({ length: n }, () => ({ near: new Bag(lay), far: new Bag(lay) })), halves: Pair[] = Array.from({ length: n * cut }, (_, k) => (cut === 1 ? pairs[k] : { near: new Bag(lay), far: pairs[Math.floor(k / cut)].far })), body = pairs.map(() => new Bag(lay)), lit = pairs.map(() => new Bag(lay)), fronts = pairs.map(() => new Fronts(lay)), used = new Set<number>();
     for (const h of houses) { const c = at(h.s); used.add(c); if (!h.block) fronts[c].house(h); shell(body[c], h, fronts[c], lit[c]); }
-    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars); sideLane(lay, s => halves[atN(s)], this.lights, spots, wisps, cars);
+    const spots: Spot[] = [], wisps: Wisp[] = [], cars: Parked[] = []; dress(lay, s => halves[atN(s)], houses, this.lights, spots, wisps, cars); sideLane(lay, s => halves[atN(s)], this.lights, spots, wisps, cars); wild(lay, s => halves[atN(s)]); terraces(lay, s => halves[atN(s)]);
     // The sun's shade: houses from the plan, tree crowns from the leaf sprays just built
     // Parked cars arrive later, so their shade is laid here from where they will stand; the lots add their own buildings
     const parked = cars.map(c => { const p = t.at(c.s, c.d); return { x: p.x - Math.sin(p.h) * 2.2, z: p.z - Math.cos(p.h) * 2.2, turn: p.h, half: 0.9, deep: 4.4, high: 1.5 }; });

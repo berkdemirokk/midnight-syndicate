@@ -21,7 +21,7 @@ const KERBSIDE: Record<PlaceId, number[]> = {
   coast: [TEA, CART, BINS, NEWS], beyoglu: [CART, TEA, NEWS, BINS], galata: [TEA, CART, NEWS, BINS], balat: [TEA, MARKET, CART, BINS], yildirim: [CART, MARKET, TEA, BINS],
   nisantasi: [CAFE, CART, BINS, NEWS], bagdat: [CAFE, CART, NEWS, BINS], izmir: [CAFE, CART, BINS, NEWS], ankara: [CART, TEA, NEWS, BINS],
   tokyo: [VENDING, BINS, VENDING], osaka: [VENDING, MARKET, VENDING], kyoto: [PARASOL, VENDING, PARASOL],
-  napoli: [SCOOTER, CAFE, MARKET, SCOOTER], uludag: [BINS], como: [CAFE, SCOOTER, MARKET], roma: [NASONE, CAFE, SCOOTER],
+  napoli: [SCOOTER, CAFE, MARKET, SCOOTER], uludag: [], como: [CAFE, SCOOTER, MARKET], roma: [NASONE, CAFE, SCOOTER],
 };
 /** A thing on the pavement: what it is, where, and which of the pieces below are its own. */
 export interface Thing { what: number; s: number; d: number; rot: number; first: number; n: number; }
@@ -58,7 +58,7 @@ export class Smash {
     }
     // The pavement: the free spot at the end of each stretch between two lamps (after the parked cars, before the next post), about one every 300 m
     const sp = L / Math.round(L / 26), place = PLACES[t.place], turn = KERBSIDE[t.place];
-    for (let i = 3, k = 0, last = -999; (i + 1) * sp < L && list.length <= 112; i++) {
+    for (let i = 3, k = 0, last = -999; turn.length && (i + 1) * sp < L && list.length <= 112; i++) {
       const side = k % 2 ? -1 : 1, s = 6 + (side > 0 ? sp / 2 : 0) + i * sp + 23.9 - sp;
       if (s < 70 || s - last < 300 || (t.fwd(s) > TUNNEL[t.place][0] - 3 && t.fwd(s) < TUNNEL[t.place][1] + 3) || [-10, 0, 10].some(o => Math.abs(t.k[Math.floor((s + o) / t.step) % t.n]) > 0.0045) || [-6, 0, 6].some(o => t.way(s + o)?.side === side) || t.ramps.some(r => Math.abs(r.s - s) < 45) || place.lots.some(l => l.side === (t.reverse ? -side : side) && t.fwd(s) > l.s - 3 && t.fwd(s) < l.s + l.len + 3) /* the town's lots are kept along the forward road */) continue;
       const what = turn[k++ % turn.length], [back, faces, pieces] = THING[what], d = side * (H + back), rot = faces ? (-side * Math.PI) / 2 : 0, c = Math.cos(rot), q = Math.sin(rot);

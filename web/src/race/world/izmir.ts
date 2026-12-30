@@ -6,7 +6,7 @@ import type { City, Shore } from './cities';
 import type { Glow } from './dress';
 import type { House } from './houses';
 import { Bag, H, KERB, hex, mul, seeded, type Layout, type Look, type RGB, type Rnd } from './kit';
-import { SQUARE } from './quay';
+import { square } from './quay';
 import { buoy } from './props';
 import { hr } from './hour';
 
@@ -245,7 +245,7 @@ const bay = (lay: Layout, glow: Glow[]): Shore => {
   const ferries = ([[-125, 150, 0.12, 170], [-210, -180, 0.3, 200], [-330, 60, 2.9, 230]] as const).map(([x, z, rot, reach]) => { const b = new Bag(lay), way = new THREE.Vector3(Math.sin(rot) * reach, 0, Math.cos(rot) * reach); ferry(b, x, z, rot); if (on) for (let k = -10; k <= 10; k += 5) glow.push({ p: new THREE.Vector3(x + Math.sin(rot) * k, 7.3, z + Math.cos(rot) * k), c: [1.4, 1, 0.6], size: 1.5, mv: [way.x, 0, way.z, -0.03] }); return { b, at: new THREE.Vector3(), way }; });
   // Along the quay: grass with a stone edge, palms lit from below
   const edge = -(H + lay.walk), sea = lay.sea, P = (s: number, d: number, y: number): RGB => { const p = lay.t.at(s, d); return [p.x, y, p.z]; };
-  for (let s = 16; s < sea - 20; s += 6) { if (s + 6 > SQUARE[0] && s < SQUARE[1]) continue; const e = s + ((s / 6) % 7 < 1 ? 3 : 6); shore.origin(s, edge + 1);
+  const SQ = square(lay); for (let s = 16; s < sea - 20; s += 6) { if (s + 6 > SQ[0] && s < SQ[1]) continue; const e = s + ((s / 6) % 7 < 1 ? 3 : 6); shore.origin(s, edge + 1);
     shore.quad(P(s, edge + 2.1, KERB + 0.035), P(e, edge + 2.1, KERB + 0.035), P(e, edge + 0.5, KERB + 0.035), P(s, edge + 0.5, KERB + 0.035), { c: hex((s / 6) % 2 < 1 ? 0x364a2e : 0x30432a), soft: true }); shore.quad(P(e, edge + 2.1, KERB), P(s, edge + 2.1, KERB), P(s, edge + 2.1, KERB + 0.1), P(e, edge + 2.1, KERB + 0.1), { c: hex(0xc0b498) }); }
   for (let s = 24; s < sea - 30; s += 17 + r() * 4) { shore.at(s, edge + 1.25, 0, r() * 6); palm(shore, r, 0, 0, 5.6 + r() * 2.2, glow); }
   const s = 640; mosque.at(s, edge - 28, 0, Math.PI / 2); pier(mosque, 28, glow, shine);

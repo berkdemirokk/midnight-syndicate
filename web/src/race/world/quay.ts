@@ -8,10 +8,11 @@ import { noise, time } from './shader';
 import { HUE } from './span';
 
 /** Distances along the lap the square covers; the quay's rails and moored boats leave it free. */
-export const SQUARE: readonly [number, number] = [436, 524];
+/** The square on the water: its stretch of the quay. The Bosphorus shore is short since the climb to the bridge, so it stands earlier there. */
+export const square = (lay: Layout): readonly [number, number] => (lay.t.place === 'coast' ? [236, 324] : [436, 524]);
 
 export const quaySquare = (lay: Layout, glow: Glow[], spots: Spot[], wisps: Wisp[]): Bag => {
-  const b = new Bag(lay), r = seeded(612), edge = -(H + lay.walk + 0.4), far = edge - 13, [from, to] = SQUARE;
+  const b = new Bag(lay), r = seeded(612), edge = -(H + lay.walk + 0.4), far = edge - 13, [from, to] = square(lay);
   const P = (s: number, d: number, y: number): RGB => { const p = lay.t.at(s, d); return [p.x, y, p.z]; };
   const light = (p: RGB, i: number, c: RGB): void => { b.extra.push({ p: new THREE.Vector3(...p), i, c }); };
   for (let s = from + 6; s < to; s += 12) light(P(s, edge - 7, 3.2), 22, [1, 0.62, 0.28]);

@@ -1,5 +1,5 @@
 /** Where the jump ramps stand and what kind each is: a pure function of the road, so every phone has the same ones. No DOM. */
-import { PLACES } from './place';
+import { PLACES, climbAt } from './place';
 import type { Track } from './sim';
 
 /** low: a hop. big: a long flight. twist: the deck banks, and the car rolls once round in the air. */
@@ -27,6 +27,7 @@ export function rampSpots(t: Track): Ramp[] {
     const { len, before, after, flight, sway } = need;
     if (s < 170 || s > L - Math.max(150, flight + 40)) return false; // the grid and the run to the line
     if (place.tram && s - before < place.tram) return false; // under its wire
+    if (place.climb) { const h0 = climbAt(t.place, t.fwd(((s - before) % L + L) % L), L); for (let m = -before; m <= len + flight + 40; m += 10) if (Math.abs(climbAt(t.place, t.fwd((((s + m) % L) + L) % L), L) - h0) > 0.4) return false; } // only where the road is level: the flight is drawn flat
     if (place.lots.some(l => l.what === 'rail' && s > l.s - after && s < l.s + l.len + before)) return false; // a bridge over the road
     if (t.bypass.some(b => b.b > s - 30 && b.a < s + flight + 5)) return false; // never at a side lane's mouth
     for (let m = -before; m <= after; m += 3) { const i = at(s + m); if (Math.abs(t.k[i]) > 0.003 || (m >= 0 && t.v[i] < 42)) return false; }
