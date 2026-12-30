@@ -33,7 +33,7 @@ test('rivals get round the traffic', () => {
   assert.ok(crawl < 18, `rival hits in nine drives: ${crawl}`); assert.ok(slow < 120, `${slow}`);
 });
 test('a hard blow from the side spins a rival for two seconds; a rival never does it to the player', () => {
-  const r = new Race(); r.clock = 10; r.phase = 'race'; const [o, , , me] = r.cars; r.cars.forEach((c, i) => c.place(r.track, 300 + i * 300, 0));
+  const r = new Race(undefined, undefined, undefined, undefined, 'nisantasi'); /* a road of the usual width: the blow is measured across it */ r.clock = 10; r.phase = 'race'; const [o, , , me] = r.cars; r.cars.forEach((c, i) => c.place(r.track, 300 + i * 300, 0));
   const set = (mine: number, theirs: number): void => { o.place(r.track, 300, 2); me.place(r.track, 300, 0.1); const t = r.track.at(300, 0); for (const [c, lat] of [[me, mine], [o, theirs]] as const) { c.vx = -Math.sin(t.h) * 40 + Math.cos(t.h) * lat; c.vz = -Math.cos(t.h) * 40 - Math.sin(t.h) * lat; } };
   set(0, -12); r.step(1 / 120, go); assert.equal(o.spin, 0, 'their blow'); assert.equal(me.spin, 0);
   set(12, 0); const nitro = me.nitro; r.step(1 / 120, go); assert.ok(o.spin > 1.9); assert.equal(me.spin, 0); assert.ok(me.nitro > nitro + 0.1); assert.equal(r.skills.last, 'wreck');

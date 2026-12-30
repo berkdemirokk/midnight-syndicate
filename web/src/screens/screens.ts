@@ -343,7 +343,7 @@ export class Screens {
     if ([20, 40, 60].some(i => !open.includes(EVENTS[i]) && isOpen(s, EVENTS[i]))) this.cues.push(['unlock', 2.2]); // a new season opens
     this.prize = out.money + jobs.reduce((a, j) => a + j.pay, 0); if (jobs.length) this.cues.push(['achievement', 1.6 + out.newStars * 0.3]);
     // Your best time trial run becomes the ghost to beat
-    if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record);
+    if (e.mode === 'time' && !today && out.record) writeGhost(store, e.id, race.record, e.place);
     const follow = EVENTS[EVENTS.findIndex(x => x.id === e.id) + 1];
     const news = [
       ...EVENTS.filter(x => isOpen(s, x) && !open.includes(x)).map(x => T.newRace(say(x.name))), // what comes next stands first: the list scrolls
@@ -373,7 +373,7 @@ export class Screens {
     const s = this.save, week = e.id.slice(5), was = s.weekly?.week, time = race.player.done, tier = race.result <= 3 ? 4 - race.result : 0, out = settleWeekly(s, week, tier, time); this.raced = e;
     const k = race.skills, feat = { place: race.result, mode: e.mode, wallHits, cleanLap: k.cleanLap || (!!time && !k.rubbed), near: k.tally.near, wreck: k.tally.wreck, launch: k.tally.launch > 0, score: 0, peak: 1 }, got = out.stale ? [] : award(s, feat), jobs = out.stale ? [] : countTasks(s, dayKey(), feat, e.time);
     this.commit(); mark('week', { e: e.id, tier, stale: out.stale });
-    if (out.best && !out.stale) { if (was && was !== week) store.removeItem(`se.ghost.week-${was}`); writeGhost(store, e.id, race.record); postWeekly(time, week >= POOL_WEEK ? 'weekly2' : 'weekly'); }
+    if (out.best && !out.stale) { if (was && was !== week) store.removeItem(`se.ghost.week-${was}`); writeGhost(store, e.id, race.record, e.place); postWeekly(time, week >= POOL_WEEK ? 'weekly2' : 'weekly'); }
     if (out.money) this.cues.push(['star', 0.62]); if (out.best) this.cues.push(['best', 0.9]); if (got.length) this.cues.push(['achievement', 1.3]);
     this.prize = out.money + jobs.reduce((a, j) => a + j.pay, 0); if (jobs.length) this.cues.push(['achievement', 1.6]);
     const news = [...got.map(a => T.feat(say(a.name))), ...jobs.map(j => this.jobDone(j)), ...(out.best ? [`${T.record}: ${clock(time)}`] : time ? [`${T.time}: ${clock(time)}`] : []), ...(out.tier && !out.stale ? [T.weekTier(T.tiers[out.tier])] : []), ...(out.stale ? [T.weekStale] : out.tier >= 3 ? [T.weekDone] : [T.weekNext(this.goals(e))])].map(t => `<li>${t}</li>`);

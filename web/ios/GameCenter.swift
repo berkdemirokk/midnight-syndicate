@@ -21,9 +21,10 @@ final class GameCenter: NSObject, WKScriptMessageHandler, GKMatchmakerViewContro
     private var sheet: UIViewController?
     private var waiting: [(Bool) -> Void] = []
     // These must be created in App Store Connect (format: elapsed time to 1/100 s, lower is better).
-    private let boards = ["coast": "se.best.coast", "beyoglu": "se.best.beyoglu", "nisantasi": "se.best.nisantasi",
+    // coast and balat were rebuilt to new laps (src/race/place.ts MAP_REV): their times go to new boards, the old ones keep the old laps
+    private let boards = ["coast": "se.best.coast2", "beyoglu": "se.best.beyoglu", "nisantasi": "se.best.nisantasi",
                           "galata": "se.best.galata", "bagdat": "se.best.bagdat", "yildirim": "se.best.yildirim",
-                          "balat": "se.best.balat", "tokyo": "se.best.tokyo", "napoli": "se.best.napoli", "como": "se.best.como", "roma": "se.best.roma", "osaka": "se.best.osaka",
+                          "balat": "se.best.balat2", "uludag": "se.best.uludag", "tokyo": "se.best.tokyo", "napoli": "se.best.napoli", "como": "se.best.como", "roma": "se.best.roma", "osaka": "se.best.osaka",
         "kyoto": "se.best.kyoto", "izmir": "se.best.izmir", "ankara": "se.best.ankara",
                           // the weekly trial: a recurring leaderboard that starts on a Monday 00:00 UTC and resets every 7 days
                           "weekly": "se.weekly",

@@ -21,6 +21,8 @@ type What = 'wave' | 'birds' | 'petals' | 'train' | 'heli' | 'boat' | 'tram';
 const PLAN: Record<PlaceId, [What, number][]> = {
   // Bosphorus shore: the south-wester throws the sea over the quay road; pigeons on the pavements (gulls and ferries are already out there)
   coast: [['wave', 210], ['wave', 530], ['birds', 1000]],
+  // Uludag: birds lift out of the forest on the climb
+  uludag: [['birds', 700], ['birds', 1700]],
   // Beyoglu: the pigeons of the squares; a police helicopter at night. Its red tram runs on the race road, so none is driven through the cars
   beyoglu: [['birds', 300], ['heli', 900]],
   // Nisantasi: plane leaves off the avenue's trees, pigeons

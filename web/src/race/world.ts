@@ -14,7 +14,7 @@ import { FERRY, horn, landmarks, lots } from './world/landmarks';
 import { ground, land, type Reflect } from './world/road';
 import { dressMaterial, glowMaterial, inMirror, setHour, time } from './world/shader';
 import { bakeShadow, hr } from './world/hour';
-import { PLACES } from './place';
+import { PLACES, hasTunnel } from './place';
 import type { Time } from './place';
 import { farShore, mountain, sky } from './world/sky';
 import { quaySquare, streaks } from './world/quay';
@@ -88,7 +88,7 @@ export class World {
     bakeShadow([...shade, ...parked, ...over, ...tunnelShade(lay)], leaves, this.lamps);
     if (hr.rain) { const drips: number[] = []; for (const h of houses) if (!h.arcade && (!h.block || h.top)) { const eave = h.top ?? 0, wide = eave ? h.w / 2 - 0.25 : 2.6; /* an old row house drips off its eaves, the rest off the awnings */ for (let x = -wide; x <= wide; x += 0.65) { const o = Math.sin(h.turn), c = Math.cos(h.turn), out = eave ? (h.eave ?? 0.6) - 0.04 : 1.25; drips.push(h.x + c * x + o * out, eave || 3.1, h.z - o * x + c * out); } } for (const o of rainfall(this.lamps, drips)) { free(o as THREE.Mesh, false); this.drops.push(o); } }
     if (hr.snow) for (const o of snowfall(this.lamps)) { free(o as THREE.Mesh, false); this.drops.push(o); }
-    streetTube.value.copy(tube(lay)); for (const m of tunnel(lay)) free(m, m.renderOrder === 0);
+    if (hasTunnel(t.place)) { streetTube.value.copy(tube(lay)); for (const m of tunnel(lay)) free(m, m.renderOrder === 0); } else streetTube.value.set(1e6, 1e6, 0); // no tunnel: nowhere is inside one
     this.life = new Life(lay, spots, wisps, s => this.nearAt[atN(s)]?.visible ?? false); for (const o of this.life.objects) free(o as THREE.Mesh, !!o.userData.mirror);
     for (const o of [...moments(lay).children]) free(o as THREE.Mesh, false); // waves, pigeons, a train: src/race/world/moments.ts
     this.ready = Promise.all([lay.sea ? city?.shore ? city.shore(lay, this.lights) : italy ? italianShore(lay, this.lights) : (lay.place.inlet ? horn(lay, this.lights) : landmarks(lay, this.lights)) : undefined, traffic()]).then(([l, park]) => {

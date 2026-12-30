@@ -14,7 +14,10 @@ import type { Track } from '../sim';
  * side: climbs towards +x (east, a lap starting northwards). ridge: the start straight runs along a crest, the land falls either side.
  * Real streets here are often steeper (12 to 20 % in Galata, Balat, Naples); ours reach about 13-14 %, and heights are a fraction of the real ones.
  */
-interface Land { shape: 'shore' | 'peak' | 'side' | 'ridge' | 'roll'; top: number; steep: number; swell?: number; /** Length of the swell's waves against the usual: short ones make crests the road drops out of sight behind. */ wave?: number; from?: number; run?: number; s?: number }
+/** 'road': the land follows the road's own climb (profile: [distance, metres] eased between marks) and rises or falls away beside it:
+ *  where place.open says 'drop' it falls steeply, 'rock' it rises steeply, elsewhere it rises gently. No gradient limit: the road climbs
+ *  at its own grade and a hairpin's legs stand on terraces, as on a mountain. */
+interface Land { profile?: [number, number][]; shape: 'shore' | 'peak' | 'side' | 'ridge' | 'roll' | 'road'; top: number; steep: number; swell?: number; /** Length of the swell's waves against the usual: short ones make crests the road drops out of sight behind. */ wave?: number; from?: number; run?: number; s?: number }
 const LAND: Record<PlaceId, Land> = {
   // Ortakoy and Besiktas: the Bosphorus road is level with the water, the slopes of Yildiz stand behind it
   coast: { shape: 'shore', top: 16, steep: 0.066, from: 45, run: 210 },
@@ -29,7 +32,9 @@ const LAND: Record<PlaceId, Land> = {
   // Yildirim lies on the foot of Uludag (about 150 m up): one long climb towards the mountain
   yildirim: { shape: 'side', top: 36, steep: 0.122, from: 40, run: 300, swell: 4.5, wave: 0.55 },
   // Balat and Fener climb very steeply straight from the Golden Horn
-  balat: { shape: 'shore', top: 30, steep: 0.122, from: 24, run: 140, swell: 5, wave: 0.55 },
+  balat: { shape: 'road', top: 0, steep: 0, profile: [[0, 0], [620, 0], [780, 12], [900, 14], [1060, 27], [1300, 34], [1500, 32], [1720, 13], [1950, 3], [2080, 0]] }, // level again before the grid (from 150 m behind the line)
+  // Uludag: flat on the grid, up the hairpins at about 9 %, over the crest and down the far side
+  uludag: { shape: 'road', top: 0, steep: 0, profile: [[0, 0], [430, 0], [1300, 62], [1450, 66], [2250, 5], [2340, 0]] },
   // Central Tokyo: low plateaus cut by small valleys, short gentle slopes
   tokyo: { shape: 'roll', top: 0, steep: 0.045, swell: 4 },
   // Osaka is flat but for the low Uemachi plateau (highest 38 m) behind the waterfront
@@ -47,6 +52,8 @@ const LAND: Record<PlaceId, Land> = {
   // Ankara is hilly: the citadel hill over Ulus, and rolling slopes round it
   ankara: { shape: 'peak', top: 30, steep: 0.122, s: 415, from: 50, run: 280, swell: 6, wave: 0.6 },
 };
+/** Whether the land here follows the road (a mountain road, steep lanes): its ground between the legs is steep by design. */
+export const followsRoad = (id: PlaceId): boolean => LAND[id].shape === 'road';
 /** Grid step, how far the grid reaches past the road, and how far round a flat stretch nothing rises: road and pavements. */
 export const CELL = 6, MARGIN = 190, FLAT = 21;
 
@@ -61,6 +68,10 @@ export class Field {
     const peak = land.s === undefined ? undefined : t.at(land.s, 0), line = t.at(0, 0).x, ease = (v: number): number => { const k = Math.max(0, Math.min(1, v)); return k * k * (3 - 2 * k); };
     let seed = ([...t.place].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 2147483646) + 1; const rnd = (): number => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const waves = [[430, 0.5], [270, 0.33], [180, 0.17]].map(([long, a]) => { const q = rnd() * Math.PI * 2, len = long * (land.wave ?? 1); return [(Math.cos(q) * 2 * Math.PI) / len, (Math.sin(q) * 2 * Math.PI) / len, rnd() * 7, a]; });
+    const fixed = new Uint8Array(nx * nz), near = { i: 0, s: 0, d: 0, tx: 0, tz: 0 }, wet = (place.open ?? []).some(o => o[3] === 'water');
+    const openAt = (sf: number, side: number): string | undefined => { for (const [a, b, sd, what] of place.open ?? []) if (sd === side && sf > a && sf < b) return what; return undefined; };
+    const marks = [...(land.profile ?? [[0, 0]])].sort((p, q) => p[0] - q[0]);
+    const rise = (sf: number): number => { let a = marks[marks.length - 1], sa = a[0] - L, b = marks[0], sb = b[0]; for (let k = 0; k < marks.length; k++) if (marks[k][0] <= sf) { a = marks[k]; sa = a[0]; b = marks[(k + 1) % marks.length]; sb = k + 1 < marks.length ? b[0] : b[0] + L; } const u = sb > sa ? (sf - sa) / (sb - sa) : 0; return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u); };
     /** Cells on the water side of a shore: kept at 0 to the end. */
     const water = new Uint8Array(nx * nz);
     for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) {
@@ -73,19 +84,30 @@ export class Field {
       else if (land.shape === 'side') v = land.top * ease((x - line - land.from!) / land.run!);
       else if (land.shape === 'ridge') v = land.top * ease((Math.abs(x - line) - land.from!) / land.run!);
       if (swell) for (const [kx, kz, ph, a] of waves) v += swell * 2 * a * Math.sin(kx * x + kz * z + ph);
+      if (land.shape === 'road' || wet) {
+        t.near(x, z, -1, near); // the whole lap each time: the legs of a hairpin lie close on the ground and far apart along the road
+        const sf = t.fwd(near.s), side = Math.sign(near.d) || 1, beyond = Math.abs(near.d) - 7.5 - place.walk, what = openAt(sf, side);
+        if (what === 'water' && beyond > 0) water[k] = 1;
+        if (land.shape === 'road' && beyond <= 2) fixed[k] = 1;
+        if (land.shape === 'road') v = (rise(sf) + (beyond > 0 ? Math.max(-34, Math.min(34, beyond * (what === 'drop' ? -0.85 : what === 'rock' ? 0.9 : what === 'water' ? 0 : 0.22))) : 0)) * Math.min(1, Math.min(i, j, nx - 1 - i, nz - 1 - j) / 16); // down to nothing at the grid's edge
+      }
       h[k] = water[k] ? 0 : v;
     }
     const pin = (s: number): void => { const p = t.at(((s % L) + L) % L, 0), r = Math.ceil(FLAT / CELL), ci = Math.round((p.x - x0) / CELL), cj = Math.round((p.z - z0) / CELL);
-      for (let j = Math.max(0, cj - r); j <= Math.min(nz - 1, cj + r); j++) for (let i = Math.max(0, ci - r); i <= Math.min(nx - 1, ci + r); i++) if (Math.hypot(x0 + i * CELL - p.x, z0 + j * CELL - p.z) <= FLAT) h[j * nx + i] = 0; };
+      for (let j = Math.max(0, cj - r); j <= Math.min(nz - 1, cj + r); j++) for (let i = Math.max(0, ci - r); i <= Math.min(nx - 1, ci + r); i++) if (Math.hypot(x0 + i * CELL - p.x, z0 + j * CELL - p.z) <= FLAT) { h[j * nx + i] = 0; fixed[j * nx + i] = 1; } };
     for (const [a, b] of flats(t)) for (let s = a; s <= b; s += 4) pin(s);
     // Nowhere steeper than the limit: each point is at most its neighbour plus the rise between them (two sweeps each way)
+    if (land.shape !== 'road') {
     const a = land.steep * CELL, d = a * Math.SQRT2, rises = h.map(v => Math.max(0, v)), falls = h.map(v => Math.max(0, -v)); let g = rises; const low = (k: number, i: number, j: number, di: number, dj: number, up: number): void => { const u = i + di, v = j + dj; if (u >= 0 && v >= 0 && u < nx && v < nz && g[v * nx + u] + up < g[k]) g[k] = g[v * nx + u] + up; };
     // Hills and hollows are limited each on their own
     for (g of [rises, falls]) for (let pass = 0; pass < 2; pass++) for (const e of [1, -1]) for (let jj = 0; jj < nz; jj++) for (let ii = 0; ii < nx; ii++) { const i = e > 0 ? ii : nx - 1 - ii, j = e > 0 ? jj : nz - 1 - jj, k = j * nx + i; low(k, i, j, -e, 0, a); low(k, i, j, 0, -e, a); low(k, i, j, -e, -e, d); low(k, i, j, e, -e, d); }
     for (let k = 0; k < h.length; k++) h[k] = rises[k] - falls[k];
+    }
+    // A mountain road: the road and its verge keep the road's own climb; the ground between the legs of a hairpin is eased into a slope
+    if (land.shape === 'road') { const tmp = new Float32Array(h.length); for (let pass = 0; pass < 14; pass++) { tmp.set(h); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; if (!fixed[k] && !water[k]) h[k] = 0.2 * tmp[k] + 0.2 * (tmp[k - 1] + tmp[k + 1] + tmp[k - nx] + tmp[k + nx]); } } }
     // Round the crests and the feet; what was level stays level
     const tmp = new Float32Array(h.length), level = h.map(v => (v === 0 ? 0 : 1));
-    for (let pass = 0; pass < 4; pass++) { tmp.set(h); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; h[k] = level[k] * (4 * tmp[k] + 2 * (tmp[k - 1] + tmp[k + 1] + tmp[k - nx] + tmp[k + nx]) + tmp[k - nx - 1] + tmp[k - nx + 1] + tmp[k + nx - 1] + tmp[k + nx + 1]) / 16; } }
+    for (let pass = 0; pass < (land.shape === 'road' ? 0 : 4); pass++) { tmp.set(h); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) { const k = j * nx + i; h[k] = level[k] * (4 * tmp[k] + 2 * (tmp[k - 1] + tmp[k + 1] + tmp[k - nx] + tmp[k + nx]) + tmp[k - nx - 1] + tmp[k - nx + 1] + tmp[k + nx - 1] + tmp[k + nx + 1]) / 16; } }
     this.low = h.reduce((m, v) => Math.min(m, v), 0);
   }
   private nearest(t: Track, x: number, z: number): number { let best = 1e18; for (let i = 0; i < t.x.length; i += 4) { const d = (t.x[i] - x) ** 2 + (t.z[i] - z) ** 2; if (d < best) best = d; } return best; }

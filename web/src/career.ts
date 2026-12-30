@@ -3,7 +3,7 @@ import { readTasks, type Tasks } from './tasks';
 import { FLEET, READY, type CarId } from './car/fleet';
 import { FIELD, soloRun } from './race/modes';
 import { TARGETS } from './race/targets';
-import type { PlaceId, Time } from './race/place';
+import { MAP_REV, type PlaceId, type Time } from './race/place';
 import { WINDS, type Spec } from './race/sim';
 
 type Text = { tr: string; en: string };
@@ -190,9 +190,9 @@ export const targetsOf = (e: RaceEvent, missed = 0): number[] => {
 };
 
 export interface Owned { tune: Tune; paint: string; look?: Look; }
-export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** online races paid today */ online?: { day: string; paid: number }; /** achievements earned */ ach: string[]; /** today's three tasks (src/tasks.ts) */ tasks?: Tasks; }
+export interface Save { v: 1; money: number; car: CarId; cars: Partial<Record<CarId, Owned>>; stars: Record<string, number>; best: Record<string, number>; races: number; wins: number; place: Record<string, number>; /** drift events: best score */ score: Record<string, number>; /** time and drift: targets missed in a row */ miss: Record<string, number>; daily?: { day: string; streak: number }; /** the weekly time trial: the week last raced, the prize tier reached in it (1 bronze to 3 gold), its best time, weeks in a row before it, and the latest week seen */ weekly?: Weekly; /** free driving: what the day has paid so far */ free?: { day: string; paid: number }; /** online races paid today */ online?: { day: string; paid: number }; /** achievements earned */ ach: string[]; /** today's three tasks (src/tasks.ts) */ tasks?: Tasks; /** the lap revision of each rebuilt road the bests were set on (place.ts MAP_REV) */ maps?: Partial<Record<PlaceId, number>>; }
 export const newTune = (): Tune => ({ engine: 0, tyres: 0, brakes: 0, aero: 0 });
-export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [] });
+export const newSave = (starter: CarId = 'funke'): Save => ({ v: 1, money: 6_000, car: starter, cars: { [starter]: { tune: newTune(), paint: FLEET[starter].paint } }, stars: {}, best: {}, races: 0, wins: 0, place: {}, score: {}, miss: {}, ach: [], maps: { ...MAP_REV } });
 
 const whole = (x: unknown, max: number): number => (typeof x === 'number' && Number.isFinite(x) ? Math.min(max, Math.max(0, Math.floor(x))) : 0);
 const table = (x: unknown): Record<string, unknown> => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, unknown>) : {});
@@ -206,8 +206,10 @@ export const readSave = (text: string | null, starter: CarId = 'funke'): Save =>
     if (!Object.hasOwn(FLEET, id)) continue; const own = table(o), t = table(own.tune), tune = newTune(); for (const p of PARTS) tune[p] = whole(t[p], MAX_LEVEL);
     s.cars[id as CarId] = { tune, paint: typeof own.paint === 'string' && /^#[0-9a-f]{6}$/i.test(own.paint) ? own.paint : FLEET[id as CarId].paint, ...readLook(own.look) };
   }
-  const stars = table(raw.stars), best = table(raw.best), place = table(raw.place);
-  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
+  const stars = table(raw.stars), best = table(raw.best), place = table(raw.place), maps = table(raw.maps);
+  // a best set on a road's old lap is no best on its rebuilt one: dropped once, the stars and places stay
+  const old = (p: PlaceId): boolean => !!MAP_REV[p] && whole(maps[p], 99) < MAP_REV[p]!;
+  for (const e of EVENTS) { const n = whole(stars[e.id], 3); if (n) s.stars[e.id] = n; const b = best[e.id]; if (typeof b === 'number' && Number.isFinite(b) && b > 0 && !old(e.place)) s.best[e.id] = b; const p = whole(place[e.id], 4); if (p) s.place[e.id] = p; }
   const score = table(raw.score), day = table(raw.daily);
   for (const e of EVENTS) { const n = whole(score[e.id], 1e9); if (n) s.score[e.id] = n; const m = whole(table(raw.miss)[e.id], 99); if (m) s.miss[e.id] = m; }
   if (typeof day.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day.day)) s.daily = { day: day.day, streak: whole(day.streak, 1e6) };
@@ -281,7 +283,7 @@ const ISTANBUL: PlaceId[] = ['coast', 'beyoglu', 'nisantasi', 'galata', 'bagdat'
  *  Fixed lists, never read off the fleet: a later version with more cars must still draw the same race as this one. A phone on 1.3.1
  *  keeps the old pool after the date, so its weekly time goes to the old board and this one's to se.weekly2. */
 export const POOL_DAY = '2027-01-11', POOL_WEEK = '2027-W02';
-const ROADS_ALL: PlaceId[] = [...ISTANBUL, 'izmir', 'ankara', 'tokyo', 'osaka', 'kyoto', 'napoli', 'roma', 'como'];
+const ROADS_ALL: PlaceId[] = [...ISTANBUL, 'izmir', 'ankara', 'tokyo', 'osaka', 'kyoto', 'napoli', 'roma', 'como', 'uludag']; // uludag joined before any version with this pool went out
 const LENT_ALL: CarId[] = [...LENT, 'corsaro', 'vesper', 'solara'];
 const pool = (fresh: boolean): { roads: PlaceId[]; cars: CarId[] } => (fresh ? { roads: ROADS_ALL, cars: LENT_ALL } : { roads: ISTANBUL, cars: LENT });
 // ---------- the daily race: built from the date alone, so it is the same everywhere and needs no network

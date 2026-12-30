@@ -21,7 +21,7 @@ const KERBSIDE: Record<PlaceId, number[]> = {
   coast: [TEA, CART, BINS, NEWS], beyoglu: [CART, TEA, NEWS, BINS], galata: [TEA, CART, NEWS, BINS], balat: [TEA, MARKET, CART, BINS], yildirim: [CART, MARKET, TEA, BINS],
   nisantasi: [CAFE, CART, BINS, NEWS], bagdat: [CAFE, CART, NEWS, BINS], izmir: [CAFE, CART, BINS, NEWS], ankara: [CART, TEA, NEWS, BINS],
   tokyo: [VENDING, BINS, VENDING], osaka: [VENDING, MARKET, VENDING], kyoto: [PARASOL, VENDING, PARASOL],
-  napoli: [SCOOTER, CAFE, MARKET, SCOOTER], como: [CAFE, SCOOTER, MARKET], roma: [NASONE, CAFE, SCOOTER],
+  napoli: [SCOOTER, CAFE, MARKET, SCOOTER], uludag: [BINS], como: [CAFE, SCOOTER, MARKET], roma: [NASONE, CAFE, SCOOTER],
 };
 /** A thing on the pavement: what it is, where, and which of the pieces below are its own. */
 export interface Thing { what: number; s: number; d: number; rot: number; first: number; n: number; }

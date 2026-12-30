@@ -40,7 +40,7 @@ test('every place: a closed loop of the right length, clear of itself, every ben
   for (const id of Object.keys(PLACES) as PlaceId[]) {
     const t = new Track(id); assert.ok(t.length > 1800 && t.length < 3200, `${id} length ${t.length}`);
     assert.ok(Math.hypot(t.x[0] - t.x[t.n - 1], t.z[0] - t.z[t.n - 1]) < t.step * 1.5, `${id} open`);
-    assert.ok(1 / Math.max(...t.k.map(Math.abs)) > ROAD * 1.6, `${id} bend too tight`);
+    assert.ok(1 / Math.max(...t.k.map(Math.abs)) > 12, `${id} bend too tight`); // Balat's lanes and the Uludag hairpins go down to 14 and 23 m: the rival below has to get round them
     // stretches more than 140 m apart along the lap keep room for two rows of houses between them
     for (let i = 0; i < t.n; i += 3) for (let j = i + 70; j < t.n; j += 3) { if (t.n - (j - i) < 70) continue; const d = Math.hypot(t.x[i] - t.x[j], t.z[i] - t.z[j]); assert.ok(d >= 45, `${id}: ${d.toFixed(0)} m between ${i * 2} and ${j * 2}`); }
     const r = new Race(undefined, 1, undefined, 1, id), auto = new Rival(r.player, 0.97, 3.2); let slow = 0;
@@ -157,15 +157,15 @@ test('burst: only a full bar, only on the second tap; faster, shorter, and it ea
   let t = 0; while (me.burst > 0) { r.step(DT, flat); t += DT; } assert.ok(t > 1.5 && t < 2.5, `${t} s`); assert.equal(o.spin, 0); assert.ok(o.d < d - 0.3, `pushed ${d} to ${o.d}`);
 });
 test('full turn: at speed on a straight, costs nitro, keeps most of the speed, comes back straight, wrecks what it touches; never into a bend or a drift', () => {
-  const make = (s: number, v: number): Race => { const r = jumpRace(), me = r.player; r.phase = 'race'; r.clock = 10; r.track.ramps.length = 0; r.cars.forEach((c, i) => c.place(r.track, 900 + i * 40, 0)); me.place(r.track, s, 1.6); const i = me.idx % r.track.n; me.vx = r.track.tx[i] * v; me.vz = r.track.tz[i] * v; me.nitro = 0.5; return r; };
+  const make = (s: number, v: number, at?: PlaceId): Race => { const r = jumpRace(at), me = r.player; r.phase = 'race'; r.clock = 10; r.track.ramps.length = 0; r.cars.forEach((c, i) => c.place(r.track, 900 + i * 40, 0)); me.place(r.track, s, 1.6); const i = me.idx % r.track.n; me.vx = r.track.tx[i] * v; me.vz = r.track.tz[i] * v; me.nitro = 0.5; return r; };
   const r = make(80, 44), me = r.player, o = r.cars[0]; o.place(r.track, 82, -1); r.step(DT, { ...flat, brake: 1, turn: true }); assert.equal(me.turns, 1); assert.ok(me.nitro < 0.4, `cost: ${me.nitro}`); let most = 0;
   let t = 0; while (me.turning > 0) { r.step(DT, flat); most = Math.max(most, Math.abs(me.whirl)); t += DT; }
   assert.ok(t > 0.8 && t < 1 && most > 6 && me.whirl === 0, `${t} ${most}`); assert.ok(me.speed > 40, `${me.speed}`); assert.ok(o.spin > 0 || o.spun > 0); assert.equal(me.spin, 0);
   r.step(DT, { ...flat, turn: true }); assert.equal(me.turns, 1, 'cooldown');
   const slow = make(80, 20); slow.step(DT, { ...flat, turn: true }); assert.equal(slow.player.turns, 0, 'too slow');
   const wheel = make(80, 44); wheel.step(DT, { ...flat, steer: 1, turn: true }); assert.equal(wheel.player.turns, 0, 'wheel over');
-  let bends = 0; const T = jumpRace().track;
-  for (let s = 200; s < T.length - 200; s += 25) { if (Math.abs(T.k[Math.floor((s + 25) / T.step) % T.n]) < 0.01) continue; const b = make(s, 40); b.step(DT, { ...flat, brake: 1, turn: true }); assert.equal(b.player.turns, 0, `before a bend at ${s}`); bends++; }
+  let bends = 0; const T = jumpRace('nisantasi').track; // a road with tight bends: the rebuilt Bosphorus has only wide fast ones
+  for (let s = 200; s < T.length - 200; s += 25) { if (Math.abs(T.k[Math.floor((s + 25) / T.step) % T.n]) < 0.01) continue; const b = make(s, 40, 'nisantasi'); b.step(DT, { ...flat, brake: 1, turn: true }); assert.equal(b.player.turns, 0, `before a bend at ${s}`); bends++; }
   assert.ok(bends > 3);
 });
 test('a full turn begun before a ramp comes round in the air without a jerk', () => {

@@ -17,6 +17,7 @@ const STYLE: Record<PlaceId, Style> = {
   balat: S(0xffa04a, 0xffb050, 0x86604c, 0x8e8270, true), tokyo: S(0xe4eeff, 0xff3a90, 0xb4bcc4, 0x70747c), osaka: S(0xffd8a8, 0x38d8ff, 0xb0b4bc, 0x7c7a78),
   kyoto: S(0xffb870, 0xffa050, 0x7c4a3c, 0x86786a, true), napoli: S(0xffb45c, 0xffc060, 0xb09a78, 0xa08c70), como: S(0xffc888, 0x80d0ff, 0xa8a49a, 0x8c8a84),
   roma: S(0xffbc6c, 0xffa858, 0xc0ae90, 0xb09c80), izmir: S(0xfff0e0, 0x30c0e0, 0xc4c8c8, 0xb0a898), ankara: S(0xf4f0ff, 0xff5040, 0xb8b4b0, 0x9a9288),
+  uludag: S(0xffc070, 0xffa040, 0x6e665c, 0x7a7266, true),
 };
 
 /** Half the cross-section, from the foot of the wall to the crown: [x, y, normal x, normal y], the normal looking into the tunnel. */
@@ -27,7 +28,7 @@ const PROFILE: [number, number, number, number][] = [[W, 0, -1, 0], [W, FOOT, -1
 export const tube = (lay: Layout): THREE.Vector3 => { const [a, b] = TUNNEL[lay.t.place], p = lay.t.at((a + b) / 2, 0), q = lay.t.at(a, 0); return new THREE.Vector3(p.x, p.z, Math.hypot(p.x - q.x, p.z - q.z)); };
 
 /** What the tunnel's mass keeps the sun off. */
-export const tunnelShade = (lay: Layout): Block[] => { const [a, b] = TUNNEL[lay.t.place], out: Block[] = []; for (let s = a + 3; s < b; s += 6) { const p = lay.t.at(s, 0); out.push({ x: p.x + Math.sin(p.h) * 3.4, z: p.z + Math.cos(p.h) * 3.4, turn: p.h, half: W + 1, deep: 6.8, high: TOP }); } return out; };
+export const tunnelShade = (lay: Layout): Block[] => { const [a, b] = TUNNEL[lay.t.place], out: Block[] = []; if (b <= a) return out; for (let s = a + 3; s < b; s += 6) { const p = lay.t.at(s, 0); out.push({ x: p.x + Math.sin(p.h) * 3.4, z: p.z + Math.cos(p.h) * 3.4, turn: p.h, half: W + 1, deep: 6.8, high: TOP }); } return out; };
 
 export const tunnel = (lay: Layout): THREE.Mesh[] => {
   const t = lay.t, [a, b] = TUNNEL[t.place], st = STYLE[t.place], n = Math.round((b - a) / STEP), pos: number[] = [], nor: number[] = [], at: number[] = [], idx: number[] = [];

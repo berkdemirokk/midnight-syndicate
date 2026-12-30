@@ -2,7 +2,7 @@
 import type { Mode } from '../career';
 import { island } from './bypass';
 import { CarSim, Race, Rival, type Input, type Spec, type Track } from './sim';
-import type { PlaceId } from './place';
+import { MAP_REV, type PlaceId } from './place';
 import { ROLLS } from './ramps';
 
 /** Rivals on the road in each mode. */
@@ -94,15 +94,16 @@ export class Skills {
 /** Your own best run: metres from the start line and decimetres across, every half second. */
 export interface Ghost { t: number; p: number[]; d: number[] }
 export const GHOST_DT = 0.5;
-const ghostKey = (id: string): string => `se.ghost.${id}`;
+/** A rebuilt road's ghosts are kept apart from the old lap's (place.ts MAP_REV), so an old one is never raced against. */
+const ghostKey = (id: string, place?: PlaceId): string => `se.ghost.${id}${place && MAP_REV[place] ? `@${MAP_REV[place]}` : ''}`;
 const ints = (a: unknown): a is number[] => Array.isArray(a) && a.length > 1 && a.length <= 1200 && a.every(v => Number.isInteger(v) && Math.abs(v as number) < 1e6);
 /** Anything that does not read as a ghost is no ghost. It lives under its own key, apart from the save. */
-export const readGhost = (store: { getItem(k: string): string | null }, id: string): Ghost | undefined => {
-  try { const g = JSON.parse(store.getItem(ghostKey(id)) ?? 'null') as Partial<Ghost> & { v?: number };
+export const readGhost = (store: { getItem(k: string): string | null }, id: string, place?: PlaceId): Ghost | undefined => {
+  try { const g = JSON.parse(store.getItem(ghostKey(id, place)) ?? 'null') as Partial<Ghost> & { v?: number };
     return g && g.v === 1 && typeof g.t === 'number' && g.t > 0 && g.t < 1200 && ints(g.p) && ints(g.d) && g.p.length === g.d.length ? { t: g.t, p: g.p, d: g.d } : undefined;
   } catch { return undefined; }
 };
-export const writeGhost = (store: { setItem(k: string, v: string): void }, id: string, g: Ghost): void => { try { store.setItem(ghostKey(id), JSON.stringify({ v: 1, ...g })); } catch { /* storage full or blocked: race on without it */ } };
+export const writeGhost = (store: { setItem(k: string, v: string): void }, id: string, g: Ghost, place?: PlaceId): void => { try { store.setItem(ghostKey(id, place), JSON.stringify({ v: 1, ...g })); } catch { /* storage full or blocked: race on without it */ } };
 /** When the ghost was this far along, seconds. Undefined past its end. */
 export const ghostTime = (g: Ghost, progress: number): number | undefined => {
   const i = g.p.findIndex(p => p >= progress); if (i < 0) return undefined; if (i === 0) return 0;

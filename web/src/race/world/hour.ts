@@ -32,7 +32,7 @@ let grid = { x: 0, z: 0, w: 0, h: 0, d: new Uint8Array(0) };
 /** House footprint: front centre, turn, half width, depth behind the front, height. */
 export interface Block { x: number; z: number; turn: number; half: number; deep: number; high: number; }
 export const bakeShadow = (blocks: Block[], leaves: number[], lamps: readonly THREE.Vector3[] = []): void => { // leaves: x, y, z triples
-  if (!hr.sun) return pools(lamps);
+  if (!hr.sun || !blocks.length) return pools(lamps); // a road with no houses (Uludag) casts no house shade
   let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const b of blocks) { x0 = Math.min(x0, b.x - 70); x1 = Math.max(x1, b.x + 70); z0 = Math.min(z0, b.z - 70); z1 = Math.max(z1, b.z + 70); }
   const w = Math.ceil((x1 - x0) / CELL), h = Math.ceil((z1 - z0) / CELL), solid = new Float32Array(w * h), leaf = new Float32Array(w * h);
   for (const b of blocks) { const c = Math.cos(b.turn), s = Math.sin(b.turn), R = Math.hypot(b.half, b.deep) + 1;

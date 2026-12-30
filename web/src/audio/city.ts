@@ -171,6 +171,7 @@ export interface Air { wall: number; ring: number; talk: number; gulls?: boolean
 const TOWN: Air = { wall: 13, ring: 1, talk: 14 };
 export const AIR: Record<PlaceId, Air> = {
   coast: TOWN,
+  uludag: { wall: 40, ring: 0.5, talk: 0 }, // a forest mountainside: no walls to ring, nobody talking
   beyoglu: { wall: 11, ring: 1.3, talk: 20 }, // tall old fronts close to the tram street, a crowd that carries; its own tram runs on the street itself
   nisantasi: { wall: 13.5, ring: 0.85, talk: 15 }, // shop fronts behind trees and awnings: softer than bare stone, a little wider
   galata: { wall: 9.5, ring: 1.5, talk: 24, gulls: true, bell: true, square: [492, ROAD / 2 + 16] }, // close stone, people round the tower

@@ -89,8 +89,8 @@ export function human(kind: Kind, seed: number): (r: Race) => Input {
 }
 
 export interface Result { place: number; time: number; margin: number; gaps: number[]; wallHits: number; carHits: number; rivalWall: number; rivalCar: number; overlap: number; stuck: number; }
-export function race(kind: Kind, seed: number, spec: Spec = KAGERO): Result {
-  const r = new (Race as unknown as new (s: Spec[], seed: number) => Race)([spec, spec, spec, spec], seed), drive = human(kind, seed), prev = [0, 0, 0, 0], cool = [0, 0, 0, 0], rub = [0, 0, 0, 0], landed = [0, 0, 0, 0];
+export function race(kind: Kind, seed: number, spec: Spec = KAGERO, place: PlaceId = 'coast'): Result {
+  const r = new Race([spec, spec, spec, spec], seed, undefined, undefined, place), drive = human(kind, seed), prev = [0, 0, 0, 0], cool = [0, 0, 0, 0], rub = [0, 0, 0, 0], landed = [0, 0, 0, 0];
   const out: Result = { place: 0, time: 0, margin: 0, gaps: [], wallHits: 0, carHits: 0, rivalWall: 0, rivalCar: 0, overlap: 0, stuck: 0 };
   while (r.cars.some(c => !c.done) && r.clock < 200) {
     r.step(DT, drive(r));

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PLACES, type PlaceId } from '../src/race/place';
 import { Track } from '../src/race/sim';
-import { CELL, Field, flats } from '../src/race/world/hills';
+import { CELL, Field, flats , followsRoad } from '../src/race/world/hills';
 
 for (const id of Object.keys(PLACES) as PlaceId[]) test(`hills of ${id}: level where it must be, never steep, no steps`, () => {
   const t = new Track(id), f = new Field(t), L = t.length;
@@ -15,7 +15,7 @@ for (const id of Object.keys(PLACES) as PlaceId[]) test(`hills of ${id}: level w
   }
   let road = 0, roadTop = 0, roadLow = 0, up = 0; for (let s = 0; s < L; s += 4) { const p = t.at(s, 0), q = t.at((s + 4) % L, 0), a = f.at(p.x, p.z), b = f.at(q.x, q.z); road = Math.max(road, Math.abs(b - a) / 4); roadTop = Math.max(roadTop, a); roadLow = Math.min(roadLow, a); up += Math.max(0, b - a); }
   console.log(`${id}: land to ${top.toFixed(1)} m, road ${roadLow.toFixed(1)} to ${roadTop.toFixed(1)} m, climbs ${up.toFixed(0)} m a lap, steepest ${(steep * 100).toFixed(1)} % (on the road ${(road * 100).toFixed(1)} %)`);
-  assert.ok(road < 0.145, `road ${road}`); assert.ok(steep < 0.2, `steep ${steep}`); // off the road a sharp corner of level ground may tip a little more
-  assert.ok(jump < 0.003, `step ${jump}`);
+  assert.ok(road < 0.145, `road ${road}`); assert.ok(steep < (followsRoad(id) ? 3 : 0.2), `steep ${steep}`); /* where the land follows the road, the ground between a hairpin's legs, a drop or a rock face is steep by design */ // off the road a sharp corner of level ground may tip a little more
+  assert.ok(jump < (followsRoad(id) ? 0.045 : 0.003), `step ${jump}`);
   assert.equal(f.at(f.x0 - 50, f.z0 - 50), 0);
 });

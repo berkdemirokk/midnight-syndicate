@@ -31,13 +31,14 @@ export const between = (b: Bypass, s: number, e: number, out: [number, number, n
 };
 /** One to four a road, as [a, b, side]; the order decides what is built over each (world/lane.ts). Found by driving each bend that has room behind its houses both ways (tools/bypass_find.ts): taken cleanly one is worth up to a second. */
 const AT: Record<PlaceId, [number, number, 1 | -1][]> = {
-  coast: [[1262, 1522, -1], [1886, 2116, 1]],
+  coast: [], // rebuilt Dec 30: the shore road has no side lanes (water on the left, the bridge, the tunnel)
+  uludag: [],
   beyoglu: [[1610, 1870, 1], [986, 1186, -1], [674, 874, 1]],
   nisantasi: [[1598, 1858, 1], [1202, 1462, -1]],
   galata: [[1034, 1264, -1], [1886, 2116, -1], [1358, 1588, 1]],
   bagdat: [[2582, 2782, 1]],
   yildirim: [[1538, 1768, -1], [698, 928, -1], [1106, 1366, 1]],
-  balat: [[938, 1198, 1], [1514, 1714, -1], [578, 838, 1]],
+  balat: [], // rebuilt Dec 30: the lanes are too narrow for side lanes
   tokyo: [[1550, 1810, 1], [1982, 2212, -1], [1178, 1438, -1], [758, 1018, 1]],
   osaka: [[1118, 1348, -1], [2054, 2284, -1]],
   kyoto: [[842, 1072, 1], [1730, 1960, -1], [1166, 1396, -1]],

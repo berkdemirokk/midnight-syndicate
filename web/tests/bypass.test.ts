@@ -3,7 +3,9 @@ import { between, into, island, LANE_W, outer, wallAt } from '../src/race/bypass
 import { PLACES, type PlaceId } from '../src/race/place';
 import { rampSpots } from '../src/race/ramps';
 import { CarSim, KAGERO, Race, Rival, Track } from '../src/race/sim';
-const ids = Object.keys(PLACES) as PlaceId[], DT = 1 / 60;
+/** The Bosphorus (water, bridge, tunnel), Balat's narrow lanes and the Uludag mountain road have no side lanes since their rebuild. */
+const NONE: PlaceId[] = ['coast', 'balat', 'uludag'];
+const ids = (Object.keys(PLACES) as PlaceId[]).filter(id => !NONE.includes(id)), DT = 1 / 60;
 /** Every lane of every road. */
 const each = (f: (id: PlaceId, n: number) => void): void => { for (const id of ids) for (let n = 0; n < new Track(id).bypass.length; n++) f(id, n); };
 

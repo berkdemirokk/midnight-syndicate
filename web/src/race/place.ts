@@ -15,6 +15,10 @@ export interface Place {
   sea: number;
   /** Pavement width, metres. */
   walk: number;
+  /** The carriageway's half width along the lap: [distance, metres from the centre line to the kerb], eased between marks and round the line. Default 7.5 everywhere. */
+  width?: [number, number][];
+  /** Stretches with nothing built on one side, open to what lies beyond: [from, to, side (-1 left, 1 right), what]. */
+  open?: [number, number, 1 | -1, 'water' | 'drop' | 'forest' | 'rock'][];
   /** floors(s, x): floors of the house standing at s, x in [0, 1). kinds: which photographic fronts. tall: storey height.
    *  block: share of rounded apartment blocks. arcade: every n-th front opens into a passage. plain: the blocks are later, square-cornered
    *  concrete flats in paint, with balconies, a grocer or a door below and a tiled roof, not the early-modern kind over smart shops. */
@@ -60,12 +64,15 @@ const blocks = (corners: ([number, number] | [number, number, number])[], r0: nu
   for (let k = 0, i = 0, acc = 0; k < n; k++) { const s = (k * total) / n; while (acc + L[i] < s) acc += L[i++]; const f = (s - acc) / L[i], p = path[i], q = path[(i + 1) % path.length]; out.push([Math.round((p[0] + (q[0] - p[0]) * f) * 100) / 100, Math.round((p[1] + (q[1] - p[1]) * f) * 100) / 100]); }
   return out;
 };
-export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo' | 'napoli' | 'como' | 'roma' | 'osaka' | 'kyoto' | 'izmir' | 'ankara', Place> = {
+export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagdat' | 'yildirim' | 'balat' | 'tokyo' | 'napoli' | 'como' | 'roma' | 'osaka' | 'kyoto' | 'izmir' | 'ankara' | 'uludag', Place> = {
   /** Coast road (sea on the left), inland turn, shop street back. */
-  coast: { country: 'tr', name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' }, pts: [[0, 300], [0, 100], [-12, -100], [6, -300], [0, -470], [38, -575], [128, -598], [192, -530], [182, -400], [122, -300], [130, -180], [200, -80], [212, 60], [162, 170], [172, 290], [130, 388], [52, 402], [6, 365]],
-    sea: 760, walk: 5.5, lots: [],
-    houses: { kinds: [0, 1, 2, 3, 4, 5, 6, 7], floors: (s, x) => (s > 760 ? (x < 0.3 ? 2 : x < 0.75 ? 3 : 4) : x < 0.55 ? 2 : 3), tall: 1, block: 0, arcade: 0 },
-    street: { parked: 0.15, trees: 0.75, cafe: 0.34, scooter: 0.15, people: 1, garland: 27 } },
+  coast: { country: 'tr', name: { tr: 'Boğaz Sahili', en: 'Bosphorus Shore' },
+    pts: blocks([[0, 200], [0, -440, 170], [-640, -440, 170], [-600, 40, 260], [-640, 520, 170], [0, 520, 150]], 170),
+    sea: 2160, walk: 6.5, lots: [], width: [[0, 10.5], [2110, 10.5], [2180, 8.5], [2470, 8.5], [2540, 10.5]],
+    // the strait fills the inside of the lap: the shore road, the bridge (water on both sides) and the far shore have it on the left, and so does the bend out of the tunnel
+    open: [[700, 1060, 1, 'water'], [2470, 1e5, -1, 'water']],
+    houses: { kinds: [0, 1, 2, 3, 4, 5, 6, 7], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.75 ? 4 : 5), tall: 1, block: 0.3, arcade: 0 },
+    street: { parked: 0.1, trees: 0.75, cafe: 0.2, scooter: 0.1, people: 0.8, garland: 0 } },
   /** İstiklal and Taksim: one long tram street between tall old fronts, then tight turns back through the quarter. */
   beyoglu: { country: 'tr', name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: [[0, 350], [0, 150], [0, -80], [0, -300], [-4, -390], [30, -450], [100, -450], [130, -390], [125, -300], [170, -230], [240, -220], [265, -150], [230, -80], [150, -60], [110, -5], [125, 70], [200, 90], [238, 155], [214, 232], [150, 250], [112, 300], [135, 375], [102, 436], [40, 436], [5, 400]],
     sea: 0, walk: 5.5, tram: 660,
@@ -98,12 +105,18 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   /** Balat: the Golden Horn shore road, water on the left, then up into the quarter's narrow cobbled lanes, bend after bend between rows of bay-windowed
    *  houses in strong paint, past the red-brick school on its terrace. */
   balat: { country: 'tr', name: { tr: 'Balat', en: 'Balat' },
-    pts: [[0, 300], [0, 120], [3, -60], [-2, -230], [25, -325], [95, -348], [145, -302], [158, -228], [212, -190], [283, -214], [345, -178], [348, -102], [292, -62], [246, -5], [268, 62], [318, 104], [310, 172], [240, 194], [192, 236], [198, 300], [152, 360], [90, 397], [30, 382], [5, 345]],
-    sea: 560, walk: 4, setts: [585, 1975], inlet: 640, lots: [{ what: 'school', s: 318, len: 72, side: 1, set: 18 }],
-    // The footings rise and fall along each lane, one side uphill of the other, and which side changes from lane to lane
-    houses: { kinds: [0, 4], floors: (_s, x) => (x < 0.3 ? 2 : x < 0.8 ? 3 : 4), tall: 0.95, block: 0, arcade: 0,
-      cumba: { climb: (s, side) => { if (s < 600 || s > 1950) return 0; const k = Math.min(1, (s - 600) / 80, (1950 - s) / 80), up = Math.sin(s / 140 + 0.6) * side > 0 ? 1 : 0.25; return k * up * Math.max(0, 1 + 0.55 * Math.sin(s / 37) + 0.25 * Math.sin(s / 13 + side * 2)); } } },
-    street: { parked: 0.12, trees: 0.06, cafe: 0.3, scooter: 0.3, people: 1.1, garland: 0, edge: 'kerb', laundry: 27 } },
+    pts: blocks([[0, 300], [0, -260, 30], [80, -260, 22], [80, -340, 18], [160, -330, 18], [160, -250, 16], [230, -250, 14], [230, -150, 16], [150, -150, 16], [150, -60, 18], [260, -60, 20], [260, 60, 16], [180, 60, 16], [180, 150, 20], [250, 150, 18], [250, 250, 30], [60, 250, 30], [60, 480, 30], [0, 480, 30]], 20, 6),
+    sea: 560, walk: 3, setts: [600, 2300], inlet: 640, lots: [], width: [[0, 6.5], [560, 6.5], [720, 4.4], [2200, 4.4], [2300, 6.5]],
+    houses: { kinds: [0, 4], floors: (_s, x) => (x < 0.3 ? 2 : x < 0.8 ? 3 : 4), tall: 0.95, block: 0, arcade: 0, cumba: { climb: () => 0 } },
+    street: { parked: 0.05, trees: 0.04, cafe: 0.2, scooter: 0.3, people: 0.9, garland: 0, edge: 'kerb', laundry: 21 } },
+  /** Uludağ: no town at all. Up a forest mountainside on a ladder of hairpins, over the crest, and down the far side on long fast bends with the valley falling away on the right. */
+  uludag: { country: 'tr', name: { tr: 'Uludağ', en: 'Uludag' },
+    pts: blocks([[0, 300], [0, -210, 24], [48, -210, 24], [48, -70, 24], [96, -70, 24], [96, -250, 24], [144, -250, 24], [144, -110, 24], [192, -110, 24], [192, -330, 60], [340, -330, 70], [380, -170, 90], [330, 0, 90], [400, 160, 80], [330, 330, 80], [160, 400, 90], [0, 440, 60]], 40, 6),
+    sea: 0, walk: 1.5, lots: [], width: [[0, 6.5], [480, 6.5], [540, 5.2], [1250, 5.2], [1400, 6]],
+    // a northbound leg of the ladder has the valley on its left, a southbound one on its right; down the far side the drop is on the left
+    open: [[0, 480, -1, 'drop'], [0, 480, 1, 'forest'], [480, 1400, -1, 'forest'], [480, 1400, 1, 'forest'], [1400, 2380, -1, 'drop'], [1400, 2380, 1, 'rock'], [2380, 1e5, -1, 'forest'], [2380, 1e5, 1, 'forest']],
+    houses: { kinds: [0], floors: () => 2, tall: 1, block: 0, arcade: 0 },
+    street: { parked: 0, trees: 0, cafe: 0, scooter: 0, people: 0, garland: 0, edge: 'kerb' } },
   /** Tokyo: a neon avenue past a crossing under giant screens, then block after block of narrow buildings with a sign for every floor. */
   tokyo: { country: 'jp', name: { tr: 'Tokyo', en: 'Tokyo' },
     pts: blocks([[0, 320], [0, 40], [-34, -130], [-34, -330], [110, -400], [240, -330], [240, -180], [120, -90], [120, 40], [250, 90], [370, 10], [450, 130], [400, 270], [260, 250], [150, 300], [120, 420], [20, 420]], 52),
@@ -154,10 +167,16 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0.22, trees: 0.9, cafe: 0.25, scooter: 0.08, people: 1.2, garland: 0 } },
 };
 export type PlaceId = keyof typeof PLACES;
+/** Roads rebuilt to a new lap (2026-12-30: the Bosphorus and Balat). A time set on the old lap is not a time on this one: their saved bests
+ *  and ghosts are dropped once (career.ts readSave, modes.ts ghostKey), and the app posts their times to new boards (se.best.coast2 and
+ *  se.best.balat2 in ios/GameCenter.swift), so an older version's times on the old lap stay on the old boards. */
+export const MAP_REV: Partial<Record<PlaceId, number>> = { coast: 2, balat: 2 };
 /** The road tunnel of each lap, from and to along it (world/tunnel.ts). Look only. Clear of the water, the landmarks, the ramps and the side lanes. */
 export const TUNNEL: Record<PlaceId, [number, number]> = {
-  coast: [1640, 1780], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [1718, 1858], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [1228, 1368], tokyo: [1840, 1950],
+  coast: [2180, 2470], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [1718, 1858], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [0, 0], tokyo: [1840, 1950], uludag: [0, 0],
   napoli: [1020, 1160], como: [1692, 1832], roma: [1052, 1192], osaka: [2478, 2618], kyoto: [2166, 2306], izmir: [2300, 2440], ankara: [1140, 1280],
 };
 /** How deep in the tunnel this distance along the lap is: 0 outside, 1 from 14 m behind a portal. */
-export const tunnelAt = (place: PlaceId, s: number): number => { const [a, b] = TUNNEL[place]; return Math.max(0, Math.min(1, (s - a) / 14, (b - s) / 14)); };
+/** Places with no tunnel have [0, 0]. */
+export const hasTunnel = (place: PlaceId): boolean => TUNNEL[place][1] > TUNNEL[place][0];
+export const tunnelAt = (place: PlaceId, s: number): number => { const [a, b] = TUNNEL[place]; if (b <= a) return 0; return Math.max(0, Math.min(1, (s - a) / 14, (b - s) / 14)); };

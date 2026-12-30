@@ -42,7 +42,7 @@ test('walls scrape and slide; head-on costs; the car is never stuck', () => {
   }
 });
 test('slipstream pulls a following car', () => {
-  const r = new Race(); r.clock = 0; const [a, , , me] = r.cars; for (const c of r.cars) c.place(r.track, 1000 + r.cars.indexOf(c) * 200, 0);
+  const r = new Race(undefined, undefined, undefined, undefined, 'nisantasi'); r.clock = 0; const [a, , , me] = r.cars; for (const c of r.cars) c.place(r.track, 1000 + r.cars.indexOf(c) * 200, 0);
   a.place(r.track, 60, 0); me.place(r.track, 48, 0); for (const c of [a, me]) { c.vz = -50; } for (let i = 0; i < 120; i++) r.step(DT, go); assert.ok(me.draft > 0.4 && a.draft === 0, `${me.draft} ${a.draft}`);
 });
 test('car to car: weight counts, nothing overlaps or flies off', () => {
@@ -57,7 +57,8 @@ test('cars with different specs feel different', () => {
   assert.ok(sprint(big).to100 < sprint().to100 - 0.2 && sprint(big).top > sprint().top + 20); assert.ok(braking(40, big).dist < braking(40).dist - 3); assert.ok(drift(big).angle < drift().angle - 3); assert.ok(sprint({ ...KAGERO, aero: 1.6 }).top < sprint().top - 15);
 });
 test('balance with a two-button driver who sees late: throttle loses, ordinary places, good wins, rivals race cleanly', () => {
-  const seeds = [1, 2, 3, 4, 5, 6], all = { throttle: seeds.map(s => race('throttle', s)), ordinary: seeds.map(s => race('ordinary', s)), good: seeds.map(s => race('good', s)) };
+  // on Como, a road of the usual width with fast and slow bends (the Bosphorus, where the balance was first set, is now wide and fast)
+  const seeds = [1, 2, 3, 4, 5, 6], at = 'como' as const, all = { throttle: seeds.map(s => race('throttle', s, undefined, at)), ordinary: seeds.map(s => race('ordinary', s, undefined, at)), good: seeds.map(s => race('good', s, undefined, at)) };
   assert.ok(all.throttle.every(r => r.place > 1), 'throttle never wins');
   within(all.ordinary.filter(r => r.place === 2 || r.place === 3).length, 3, 6, 'ordinary 2nd or 3rd');
   assert.ok(all.good.every(r => r.place === 1)); within(all.good.reduce((s, r) => s + r.margin, 0) / 6, 1.5, 9, 'good margin');

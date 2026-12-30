@@ -33,7 +33,7 @@ export const plan = (lay: Layout): House[] => {
   let shato = lay.place.shato;
   for (const side of [1, -1] as const) for (let s = 0, k = side > 0 ? 0 : 3; s < t.length - 4; k++) {
     const lot = lay.lot(s + 3.5, side);
-    if ((side < 0 && lay.sea && !lay.houses(s, -1)) || (lot && lot.what !== 'square' && lot.what !== 'tower' && lot.what !== 'mosque')) { s += 4; continue; }
+    if ((side < 0 && lay.sea && !lay.houses(s, -1)) || lay.open(s + 3.5, side) || (lot && lot.what !== 'square' && lot.what !== 'tower' && lot.what !== 'mosque')) { s += 4; continue; }
     const foot = (q: number): number => side * (lay.wall(q, side) + (lot?.set ?? 0)), off = foot(s), room = lay.lane(s, side) ? 40 : 9, extra = r(), tall = (0.9 + r() * 0.22) * mix.tall, seed = r(), near = out.slice(-2).map(o => o.kind); let kind = mix.kinds[(k * 3 + Math.floor(r() * 2)) % mix.kinds.length]; for (let n = 1; n < 6 && near.includes(kind); n++) kind = mix.kinds[(k * 3 + n) % mix.kinds.length];
     const mine = side > 0 && shato !== undefined && s >= shato && !lot, block = (seed < mix.block && !lot && !mine) || !!mix.cumba, width = mix.cumba ? 4.4 + r() * 2.6 : mix.tokyo ? 5.6 + r() * 5 : mix.front ? mix.front[0] + r() * mix.front[1] : block ? 11 + r() * 4.5 : 6.5 + r() * 1.9, a = t.at(s, off); let e = s + 3, c = t.at(e, foot(e)); while (Math.hypot(c.x - a.x, c.z - a.z) < width && e < s + width + room) { e += 0.1; c = t.at(e, foot(e)); }
     const mid = (s + e) / 2, back = t.at(mid, foot(mid) + side * 9);

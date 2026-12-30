@@ -24,6 +24,12 @@ export class Track {
   /** The one whose kerb is open at s. */
   way(s: number): Bypass | undefined { for (const b of this.bypass) if (s > b.a && s < b.b) return b; return undefined; }
   readonly x: Float32Array; readonly z: Float32Array; readonly tx: Float32Array; readonly tz: Float32Array; readonly k: Float32Array; readonly v: Float32Array;
+  /** Half the carriageway's width at each sample, metres. Everything else is laid out for a road of ROAD: at() and near() stretch or squeeze
+   *  across the road to this width, and move what stands beside it out or in by the difference, so walls, racing lines, traffic, ramps,
+   *  pavements and houses all follow a road that narrows to a lane or opens to a boulevard. */
+  readonly half: Float32Array;
+  /** Half width at s: metres from the centre line to the kerb. */
+  halfAt(s: number): number { const f = (((s % this.length) + this.length) % this.length) / this.step, i = Math.floor(f) % this.n; return this.half[i] + (this.half[(i + 1) % this.n] - this.half[i]) * (f - Math.floor(f)); }
   /** Driven the other way round: the same road and town, s counted back from the line and d to the other side. */
   readonly reverse: boolean;
   /** The road as the town was laid out along it: itself, or for a reversed race the forward road. */
@@ -41,7 +47,14 @@ export class Track {
     }
     const acc = [0]; for (let i = 1; i <= raw.length; i++) { const a = raw[i - 1], b = raw[i % raw.length]; acc.push(acc[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
     this.length = acc[raw.length]; const n = (this.n = Math.round(this.length / 2)); this.step = this.length / n;
-    const F = () => new Float32Array(n); this.x = F(); this.z = F(); this.tx = F(); this.tz = F(); this.k = F(); this.v = F();
+    const F = () => new Float32Array(n); this.x = F(); this.z = F(); this.tx = F(); this.tz = F(); this.k = F(); this.v = F(); this.half = F();
+    // the width, eased between the place's marks (forward distances; a reversed road reads them back)
+    const marks = [...(PLACES[place].width ?? [[0, ROAD / 2]])].sort((a, b) => a[0] - b[0]), L0 = this.length;
+    for (let i = 0; i < n; i++) {
+      const s = reverse ? (L0 - i * this.step) % L0 : i * this.step; let a = marks[marks.length - 1], b = marks[0], sa = a[0] - L0, sb = b[0];
+      for (let k = 0; k < marks.length; k++) if (marks[k][0] <= s) { a = marks[k]; sa = a[0]; b = marks[(k + 1) % marks.length]; sb = k + 1 < marks.length ? b[0] : b[0] + L0; }
+      const u = sb > sa ? (s - sa) / (sb - sa) : 0, e = u * u * (3 - 2 * u); this.half[i] = a[1] + (b[1] - a[1]) * e;
+    }
     for (let i = 0, j = 0; i < n; i++) {
       const s = i * this.step; while (acc[j + 1] < s) j++;
       const f = (s - acc[j]) / (acc[j + 1] - acc[j]), a = raw[j], b = raw[(j + 1) % raw.length]; this.x[i] = a[0] + (b[0] - a[0]) * f; this.z[i] = a[1] + (b[1] - a[1]) * f;
@@ -60,12 +73,15 @@ export class Track {
     let b = 0, bd = Infinity; const n = this.n, all = hint < 0, r = all ? Math.ceil(n / 2) : 14;
     for (let o = -r; o < r; o++) { const i = ((Math.round(hint < 0 ? 0 : hint) + o) % n + n) % n, d = (this.x[i] - x) ** 2 + (this.z[i] - z) ** 2; if (d < bd) { bd = d; b = i; } }
     const dx = x - this.x[b], dz = z - this.z[b], tx = this.tx[b], tz = this.tz[b];
-    out.i = b; out.s = (b * this.step + dx * tx + dz * tz + this.length) % this.length; out.d = -dx * tz + dz * tx; out.tx = tx; out.tz = tz; return out;
+    out.i = b; out.s = (b * this.step + dx * tx + dz * tz + this.length) % this.length; out.tx = tx; out.tz = tz;
+    // from metres on the ground back to the road as laid out (ROAD wide): inside the kerbs scaled, beyond them shifted
+    const w = -dx * tz + dz * tx, hw = this.halfAt(out.s), H = ROAD / 2, a = Math.abs(w); out.d = a <= hw ? (w * H) / hw : Math.sign(w) * (a - hw + H); return out;
   }
   at(s: number, d: number, out: { x: number; z: number; h: number } = { x: 0, z: 0, h: 0 }): { x: number; z: number; h: number } {
     const f = (((s % this.length) + this.length) % this.length) / this.step, i = Math.floor(f) % this.n, j = (i + 1) % this.n, t = f - Math.floor(f);
     const tx = this.tx[i] + (this.tx[j] - this.tx[i]) * t, tz = this.tz[i] + (this.tz[j] - this.tz[i]) * t;
-    out.x = this.x[i] + (this.x[j] - this.x[i]) * t - tz * d; out.z = this.z[i] + (this.z[j] - this.z[i]) * t + tx * d; out.h = Math.atan2(-tx, -tz); return out;
+    const hw = this.half[i] + (this.half[j] - this.half[i]) * t, H = ROAD / 2, a = Math.abs(d), w = a <= H ? (d * hw) / H : Math.sign(d) * (a - H + hw);
+    out.x = this.x[i] + (this.x[j] - this.x[i]) * t - tz * w; out.z = this.z[i] + (this.z[j] - this.z[i]) * t + tx * w; out.h = Math.atan2(-tx, -tz); return out;
   }
 }
 
@@ -83,6 +99,8 @@ const WET_BITE = 0.8, WET_GRIP = 0.93;
 const GRAVITY = 9.81, TRIM = 0.15, AIR_DRAG = 0.8;
 const CIRCLE = 0.98, AXLE = 1.25; // a car is three circles, front, middle and rear: two alone left a waist another car could slot into
 const EDGE: [number, number, number] = [0, 0, 0];
+/** What a barrier takes: speed lost per m/s of the blow above `from`, and the share of the speed the first touch costs (at most `first`, reached at 45 m/s). Strong enough that a car left to bounce round tight lanes is well behind one driven round them (tests/walls.test.ts). */
+export const WALL = { from: 2, blow: 1.0, first: 0.18 };
 /** Seconds a full bar lasts when let go all at once, and its pull, m/s². */
 const BURST = 2.2, BURST_PULL = 9.8; // worth what holding the bar down is worth, so times before and after it compare (tests/sim.test.ts)
 /** The full turn on the ground: seconds it takes, the nitro it costs and the wait before another. */
@@ -319,13 +337,13 @@ export class CarSim {
       for (const p of SPINE) { const e = (n.d + p * across) * sd, m = p ? 0.9 : 1.05, a = e - hi + (split && !lane ? m * nose : m), b = lo + (lane ? m * nose : m) - e; if (a > over) { over = a; sg = sd; } if (b > over) { over = b; sg = -sd; } }
       if (sg === sd) lean = split && !lane ? island(way, n.s) - island(way, n.s + 1) : outer(way, n.s + 1) - outer(way, n.s); else if (sg && lane) lean = island(way, n.s + 1) - island(way, n.s);
       lean *= sd; // how far that edge moves to the right for each metre of road
-    } else for (const p of SPINE) { const d = n.d + p * across, o = Math.abs(d) - (ROAD / 2 - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } }
+    } else { const hw = typeof t.halfAt === 'function' ? t.halfAt(n.s) : ROAD / 2 /* a test's bare straight */, k = hw / (ROAD / 2); for (const p of SPINE) { const d = n.d * k + p * across, o = Math.abs(d) - (hw - (p ? 0.9 : 1.05)); if (o > over) { over = o; sg = Math.sign(d); } } } // in metres on the ground, where the kerb stands at this width
     if (!sg) return;
     const unit = 1 / Math.hypot(1, lean), wx = (n.tx - n.tz * lean) * unit, wz = (n.tz + n.tx * lean) * unit; // the way the barrier runs
     const nx = -wz * sg, nz = wx * sg, deep = Math.max(0, over); this.x -= nx * deep; this.z -= nz * deep; this.d -= deep * sg;
     const out = this.vx * nx + this.vz * nz; let ax = this.vx - nx * out, az = this.vz - nz * out; const along = Math.hypot(ax, az);
     // Friction: a share of the blow plus a steady rub; a square hit costs much more than a glance.
-    const blow = out > 1.5 ? out : 0, lost = Math.min(along * 0.82, Math.max(0, blow - 3) * 0.6 + Math.max(0, blow - 10) * 0.3 + (this.scrape < 0.1 && blow ? along * Math.min(0.1, along * 0.0025) : 0) + (1.5 + Math.min(14, along * 0.4)) * dt), keep = along > 0.01 ? (along - lost) / along : 0; ax *= keep; az *= keep;
+    const blow = out > 1.5 ? out : 0, lost = Math.min(along * 0.82, Math.max(0, blow - WALL.from) * WALL.blow + Math.max(0, blow - 10) * 0.3 + (this.scrape < 0.1 && blow ? along * Math.min(WALL.first, along * 0.004) : 0) + (1.5 + Math.min(14, along * 0.4)) * dt), keep = along > 0.01 ? (along - lost) / along : 0; ax *= keep; az *= keep;
     const rest = out > 0 ? -out * 0.12 : out; this.vx = ax + nx * rest; this.vz = az + nz * rest;
     // The barrier turns the nose along the road, so a car can never stay pinned to it.
     const dh = wrap(Math.atan2(-wx, -wz) - this.h);
@@ -549,7 +567,7 @@ export class Race {
     this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? WINDS; this.models = o.models ?? [];
     this.track = new Track(place, !!o.reverse);
     if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase' && this.mode !== 'drag' && !o.reverse /* the jumps were placed for the forward run */) this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
-    if (this.mode === 'chase') this.track.bypass.length = 1; // one way out is a trick, four are an escape
+    if (this.mode === 'chase') this.track.bypass.length = Math.min(1, this.track.bypass.length); // one way out is a trick, four are an escape
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2], [-52, -3.2], [-59, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {
       const [s, d] = this.mode === 'drag' ? [-10, i === n ? 2.8 : -2.8] /* side by side on the line */ : slots[i === n ? Math.min(n, 5) : i < 5 ? i : i + 1] /* the player starts sixth at the furthest: in a full field two line up behind */, c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);

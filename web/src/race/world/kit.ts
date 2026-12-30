@@ -42,7 +42,9 @@ export class Layout {
   tunnel(s: number): boolean { const [a, b] = TUNNEL[this.t.place]; return s > a && s < b; }
   lot(s: number, side: number): Lot | undefined { const [a, b] = TUNNEL[this.t.place]; return this.tunnel(s) ? { what: 'tunnel', s: a, len: b - a, side: side > 0 ? 1 : -1, set: 0 } : this.place.lots.find(l => l.side === side && s > l.s && s < l.s + l.len); }
   /** Is there a terrace of shops on this side here? */
-  houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45)) && !this.lot(s, side); }
+  houses(s: number, side: number): boolean { return (!this.sea || side > 0 || (s > this.sea + 12 && s < this.t.length - 45)) && !this.lot(s, side) && !this.open(s, side); }
+  /** What lies beyond this side where nothing is built: water, a drop, forest or rock (place.open). */
+  open(s: number, side: number): 'water' | 'drop' | 'forest' | 'rock' | undefined { for (const [a, b, sd, what] of this.place.open ?? []) if (sd === Math.sign(side) && s > a && s < b) return what; return undefined; }
   /** Light arriving at a point: night sky, the six nearest lamps, shop windows on that side. */
   light(x: number, y: number, z: number, nx: number, ny: number, nz: number, s: number, d: number, out: number[]): void {
     const sky = 0.55 + 0.45 * ny; let r = 0.036 * sky + 0.030, g = 0.043 * sky + 0.022, b = 0.080 * sky + 0.022;
