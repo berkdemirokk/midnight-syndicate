@@ -168,19 +168,21 @@ export const moments = (lay: Layout): THREE.Group => {
   const o = new THREE.Object3D(), c = new THREE.Color(), at = { x: 0, z: 0, h: 0 }, near: Near = { i: -1, s: 0, d: 0, tx: 0, tz: 0 }, face = new THREE.Quaternion(), up = new THREE.Vector3(), side = new THREE.Vector3(), toEye = new THREE.Vector3(), basis = new THREE.Matrix4(), eye = new THREE.Vector3();
   const blow = BLOW[t.place] ?? LEAVES, bright = night ? 0.6 : 1.2;
   /** One particle: at s metres round the lap, d right of the centre line, y up. */
-  const put = (m: THREE.InstancedMesh, s: number, d: number, y: number, w: number, h: number, hex: number, k: number): void => {
-    if (m.count >= m.instanceMatrix.count) return; t.at(s, d, at); o.position.set(at.x, y, at.z); o.scale.set(w, h, w); o.updateMatrix(); m.setMatrixAt(m.count, o.matrix); m.setColorAt(m.count, c.setHex(hex).multiplyScalar(k)); m.count++;
+  const put = (m: THREE.InstancedMesh, s: number, d: number, y: number, w: number, h: number, hex: number, k: number, shy = false): void => {
+    if (m.count >= m.instanceMatrix.count) return; t.at(s, d, at); o.position.set(at.x, y, at.z); o.scale.set(w, h, w);
+    if (shy) { const dd = o.position.distanceTo(eye); if (dd < 4.5) o.scale.multiplyScalar(Math.max(0, (dd - 1.5) / 3)); } // a bird past the lens is a grey sheet over the picture: it shrinks away instead
+    o.updateMatrix(); m.setMatrixAt(m.count, o.matrix); m.setColorAt(m.count, c.setHex(hex).multiplyScalar(k)); m.count++;
   };
   const flat = (): void => { o.quaternion.copy(face); };
   const sea = (e: Event, age: number): void => { // three seas in a row break on the quay wall and fall across the pavement
     flat(); for (let i = 0; i < 108; i++) { const a = age - (i % 3) * 0.45 - rnd(i * 4) * 0.25; if (a <= 0 || a > 1.7) continue; const vy = 5 + rnd(i * 4 + 1) * 7, y = vy * a - 5.5 * a * a; if (y < -0.2) continue;
       const size = (0.7 + rnd(i * 4 + 2) * 1.4) * (0.6 + a) * Math.min(1, (1.7 - a) * 2.5); put(puffs, e.s + (i % 3) * 7 + rnd(i * 4 + 3) * 6, -(H + lay.walk + 0.3) + a * (1 + rnd(i * 4 + 2) * lay.walk * 0.75), y + 0.3, size * 1.3, size * 1.6, 0xf0f8ff, 1); }
   };
-  const birds = (e: Event, age: number): void => { // they peck on the pavement until the car is on them
+  const birds = (e: Event, age: number): void => { // they peck on the pavement until the car is on them, then go up and away from the road
     const sd = e.s < lay.sea ? -1 : 1;
-    for (let i = 0; i < 44; i++) { const a = e.t0 < 0 ? 0 : Math.max(0, age - rnd(i * 4) * 0.7), flap = a ? Math.sin(a * 19 + i) : 0, out = Math.min(lay.walk - 0.6, -1.6 + rnd(i * 4 + 1) * 4 + a * rnd(i * 4 + 2) * 1.2);
+    for (let i = 0; i < 44; i++) { const a = e.t0 < 0 ? 0 : Math.max(0, age - rnd(i * 4) * 0.7), flap = a ? Math.sin(a * 19 + i) : 0, out = Math.min(lay.walk - 0.6, -1.6 + rnd(i * 4 + 1) * 4 + a * (1.5 + rnd(i * 4 + 2) * 2.5));
       o.rotation.set(a ? -0.35 : 0, (a ? sd * 0.5 : rnd(i * 4 + 3) * 6.28) + t.at(e.s, 0, at).h, 0);
-      put(flakes, e.s + rnd(i * 4 + 3) * 9 + a * (rnd(i * 4 + 2) * 8 - 2), sd * (H + out), (out < 0 ? 0.08 : 0.24) + a * (1.6 + rnd(i * 4 + 1) * 2.6), a ? 0.85 : 0.42, a ? 0.85 * (0.4 + flap * 1.4) : 0.6, i % 5 ? 0x4c5260 : 0xf0f0f4, bright); }
+      put(flakes, e.s + rnd(i * 4 + 3) * 9 + a * (rnd(i * 4 + 2) * 8 - 2), sd * (H + out), (out < 0 ? 0.08 : 0.24) + a * (1.6 + rnd(i * 4 + 1) * 2.6), a ? 0.62 : 0.42, a ? 0.62 * (0.4 + flap * 1.4) : 0.6, i % 5 ? 0x4c5260 : 0xf0f0f4, night ? 0.3 : 1, true); } // unlit: at night they would glow against the dark fronts
   };
   const petals = (e: Event, now: number): void => { // down both pavements, and high across the road
     for (let i = 0; i < 90; i++) { const over = i % 3 === 0, f = (now * (0.12 + rnd(i * 4) * 0.1) + rnd(i * 4 + 1)) % 1, sd = i % 2 ? 1 : -1;
