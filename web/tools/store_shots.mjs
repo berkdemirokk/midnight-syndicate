@@ -19,7 +19,7 @@ const SCENES = {
   nisantasi: { n: 8, q: 'race&car=halcyon&place=nisantasi&time=night&skip=10', until: 'window.__race.clock >= 11.5', tr: 'Nişantaşı\'nda gece', en: 'Nisantasi after dark' },
   // 1.4.0 set, in the order the plan puts them: rain, chase, the garage with neon, then Tokyo, snow, daylight and the weekly trial
   streets: { n: 11, q: 'race&car=funke&place=beyoglu&time=night&rain&skip=9', until: 'window.__race.clock >= 10.5', tr: 'İstanbul sokaklarında yarış', en: 'Race the streets of Istanbul' },
-  police: { n: 12, q: 'event=c2e2&skip=14', until: 'window.__race.clock >= 16', tr: 'Polisten kaç', en: 'Outrun the police' },
+  police: { n: 12, q: 'event=c6e1&skip=27', until: 'window.__race.clock >= 29', /* three cars, their lights over the wet street */ tr: 'Polisten kaç', en: 'Outrun the police' },
   neon: { n: 13, q: 'menu', save: { car: 'funke', look: { neon: 2, stripe: 5, finish: 3 }, paint: '#1f4fd8' }, tr: 'Arabana sen karar ver', en: 'Make the car yours' },
   tokyo: { n: 14, q: 'race&car=lumessa&place=tokyo&time=night&skip=12', until: 'window.__race.clock >= 13.5', tr: 'Tokyo neonları', en: 'Tokyo neon nights' },
   snow: { n: 15, q: 'race&car=kagero&place=beyoglu&time=night&snow&skip=20', until: 'window.__race.clock >= 21.5', tr: 'Karda yarış', en: 'Race in the snow' },
