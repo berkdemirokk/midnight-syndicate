@@ -110,13 +110,17 @@ export const duomo = (b: Bag, half: number, set: number, glow: Glow[]): void => 
 
 /** A mountain side facing the road, painted with the air in front of it already in its colours: crest(u) metres high for u from -1 to 1,
  *  wide metres half across, its foot in the water; rocky: how far spurs and saddles break the line. */
-const ridge = (out: { p: number[]; c: number[]; i: number[] }, x: number, z: number, wide: number, deep: number, crest: (u: number) => number, seed: number, rocky: number, air: number): void => {
+const STONE_C = [128, 120, 108], SNOW_C = [232, 236, 242];
+/** snowy: metres above which the crests carry snow, 0 for none. */
+const ridge = (out: { p: number[]; c: number[]; i: number[] }, x: number, z: number, wide: number, deep: number, crest: (u: number) => number, seed: number, rocky: number, air: number, snowy = 0): void => {
   const r = seeded(seed), N = 110, M = 12, d = Math.hypot(x, z), fx = -x / d, fz = -z / d, rx = -fz, rz = fx, o = out.p.length / 3; // f: towards the road, r: to the right seen from it
   const w = (u: number, f: number, k: number): number => 1 - Math.abs(Math.sin(u * f + k + seed)), jag = (u: number, v: number): number => w(u, 5, v * 0.8) * 0.62 + w(u, 13, 2 - v) * 0.27 + w(u, 41, 5 + v * 3) * 0.11 - 0.36;
   const [low, high, far] = (hr.time === 'night' ? [[7, 10, 18], [17, 20, 36], [32, 32, 56]] : hr.time === 'sunset' ? [[38, 28, 46], [92, 56, 72], [150, 88, 104]] : [[62, 88, 62], [116, 122, 116], [150, 178, 210]]) as [RGB, RGB, RGB], col = new THREE.Color();
   const Y = (u: number, v: number): number => crest(u) * (1 + rocky * jag(u, v) * (0.4 + 0.6 * v)) * v ** 1.15;
-  for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const u = (i / N) * 2 - 1, v = j / M, y = Y(u, v), s = -u * wide, back = v * deep, lit = Math.max(-1, Math.min(1, (Y(u + 0.012, v) - Y(u - 0.012, v)) / 26)), k = 0.82 + 0.3 * lit + (r() - 0.5) * 0.07, a = air * (1 - v * 0.35);
-    out.p.push(x + rx * s - fx * back, y - 3, z + rz * s - fz * back); const q = [0, 1, 2].map(n => ((low[n] + (high[n] - low[n]) * v ** 1.6) * k * (1 - a) + far[n] * a) / 255); col.setRGB(q[0], q[1], q[2], THREE.SRGBColorSpace); out.c.push(col.r, col.g, col.b); }
+  for (let j = 0; j <= M; j++) for (let i = 0; i <= N; i++) { const u = (i / N) * 2 - 1, v = j / M, y = Y(u, v), s = -u * wide, back = v * deep, lit = Math.max(-1, Math.min(1, (Y(u + 0.012, v) - Y(u - 0.012, v)) / 26)), k = 0.8 + 0.42 * lit + (r() - 0.5) * (0.07 + 0.16 * (1 - v)), a = air * (1 - v * 0.35) * (hr.sun ? 0.72 : 1);
+    // woods in clumps low down, bare rock where it is steep or high, snow on the highest crests of the Alps
+    const rock = Math.min(1, Math.max(0, (v - 0.55) * 2.2 + Math.abs(lit) * 0.6 + (r() - 0.5) * 0.3)), snow = snowy ? Math.max(0, Math.min(1, (y - snowy) / 40 + (jag(u, v) - 0.1) * 1.2)) * (hr.time === 'night' ? 0.25 : 1) : 0;
+    out.p.push(x + rx * s - fx * back, y - 3, z + rz * s - fz * back); const q = [0, 1, 2].map(n => { const ground = low[n] + (high[n] - low[n]) * v ** 1.6, stone = ground * 0.55 + STONE_C[n] * 0.45 * (high[n] / 122); return (((ground + (stone - ground) * rock) * (1 - snow) + SNOW_C[n] * (high[n] / 122) * snow) * k * (1 - a) + far[n] * a) / 255; }); col.setRGB(q[0], q[1], q[2], THREE.SRGBColorSpace); out.c.push(col.r, col.g, col.b); }
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const a = o + j * (N + 1) + i; out.i.push(a, a + 1, a + N + 2, a, a + N + 2, a + N + 1); }
 };
 
@@ -127,7 +131,7 @@ export const italianShore = (lay: Layout, glow: Glow[]): Shore => {
   const bump = (u: number, c: number, w: number, h: number, p: number): number => h * Math.max(0, 1 - Math.abs(u - c) / w) ** p;
   const m = { p: [] as number[], c: [] as number[], i: [] as number[] };
   if (napoli) ridge(m, -1000, -1330, 1150, 380, u => 14 + Math.max(Math.min(bump(u, -0.1, 0.8, 330, 1.45), 262 + Math.abs(u + 0.1) * 120), bump(u, 0.24, 0.72, 250, 1.35)), 11, 0.12, 0.45);
-  else { ridge(m, -240, -1120, 700, 380, u => 40 + 360 * (0.7 + 0.3 * Math.cos(u * 3)) * (1 - u * u * 0.7), 23, 0.5, 0.6); ridge(m, -800, 320, 760, 320, u => 30 + 300 * (0.62 + 0.2 * Math.sin(u * 4 + 3)) * (1 - u * u * 0.5), 22, 0.42, 0.36); ridge(m, -830, -650, 760, 320, u => 30 + 330 * (0.62 + 0.2 * Math.sin(u * 3 + 1)) * (1 - u * u * 0.6), 21, 0.45, 0.46); }
+  else { ridge(m, -240, -1120, 700, 380, u => 40 + 360 * (0.7 + 0.3 * Math.cos(u * 3)) * (1 - u * u * 0.7), 23, 0.5, 0.6, 300); ridge(m, -800, 320, 760, 320, u => 30 + 300 * (0.62 + 0.2 * Math.sin(u * 4 + 3)) * (1 - u * u * 0.5), 22, 0.42, 0.36); ridge(m, -830, -650, 760, 320, u => 30 + 330 * (0.62 + 0.2 * Math.sin(u * 3 + 1)) * (1 - u * u * 0.6), 21, 0.45, 0.46); }
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(m.p, 3)).setAttribute('color', new THREE.Float32BufferAttribute(m.c, 3)); g.setIndex(m.i); const far = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }));
   // Lamps along the far water, thinning out up the slopes
   const reach = napoli ? 1180 : 760; if (on) for (let i = 0; i < (napoli ? 1100 : 620); i++) { const low = i < 200, a = 3.05 + (low ? i / 200 : r()) * 3, w = r(); glow.push({ p: at(a, reach, low ? 3 + r() * 3 : 6 + r() ** (napoli ? 1.7 : 2.4) * (napoli ? 70 : 90)), c: w < 0.78 ? [2.2, 1.25, 0.55] : w < 0.93 ? [1.9, 1.7, 1.4] : [0.8, 1.3, 2.2], size: low ? 5 + r() * 3 : 2 + r() * 2.4 }); }
