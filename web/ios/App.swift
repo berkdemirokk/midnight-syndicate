@@ -139,6 +139,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         if name == "ready" { return sendHeat() }
         if name == "review" { return askReview() }
         if name == "share", let d = body["d"] as? String { return share(d) }
+        if name == "video", let d = body["d"] as? String { return shareVideo(d, type: body["t"] as? String ?? "video/mp4") }
         haptics.play(name, strength: CGFloat((body["k"] as? NSNumber)?.doubleValue ?? 1))
     }
 
@@ -157,6 +158,19 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         let sheet = UIActivityViewController(activityItems: [image], applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = view
         sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        present(sheet, animated: true)
+    }
+
+    /// A video of a replay (src/clip.ts, an MP4 as base64): written to a file the share sheet can hand on or save to Photos.
+    /// Not yet built on a Mac: check the share sheet offers Save Video and that the file plays.
+    private func shareVideo(_ base64: String, type: String) {
+        guard presentedViewController == nil, let data = Data(base64Encoded: base64) else { return }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(type.contains("webm") ? "street-empire-replay.webm" : "street-empire-replay.mp4")
+        do { try data.write(to: file, options: .atomic) } catch { return }
+        let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        sheet.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+        sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: file) }
         present(sheet, animated: true)
     }
 

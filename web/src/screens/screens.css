@@ -326,6 +326,6 @@ body.cb #set-reset{color:#ffb347}body.cb .main.erase{background:#c4661a}
 #replay.idle #rp-bar{opacity:0;transform:translateY(14px);pointer-events:none}#replay.idle{cursor:none}
 #rp-bar>button{flex:none;height:44px;min-width:44px;padding:0 12px;display:grid;place-items:center;font-size:17px}
 #rp-bar>:is(#rp-play,#rp-again,#rp-photo){width:44px;padding:0}#rp-bar svg{width:22px}#rp-play svg.off,#rp-play[data-on=false] svg.on{display:none}#rp-play[data-on=false] svg.off{display:block}#rp-play svg path{fill:var(--ivory);stroke:none}
-#rp-cam{min-width:128px}#rp-seek{flex:1 1 auto;min-width:60px;accent-color:#eec77e;height:44px;pointer-events:auto}
+#rp-cam{min-width:128px}#rp-rec{display:flex!important;gap:7px;align-items:center;min-width:88px}#rp-rec[hidden]{display:none!important}#rp-rec i{width:12px;height:12px;border-radius:50%;background:#e5383b}#replay.rec #rp-rec{box-shadow:inset 0 0 0 2px #e5383b}#replay.rec #rp-rec i{border-radius:2px;animation:rec 1.2s ease-in-out infinite}#replay:not(.rec) #rp-tag i{animation:none}#rp-seek{flex:1 1 auto;min-width:60px;accent-color:#eec77e;height:44px;pointer-events:auto}
 @media(max-width:760px){#rp-bar{gap:5px;padding:6px}#rp-bar>button{padding:0 8px;font-size:15px}#rp-cam{min-width:96px}}
 @media(prefers-reduced-motion:reduce){#rp-tag i{animation:none}#rp-bar{transition:none}}

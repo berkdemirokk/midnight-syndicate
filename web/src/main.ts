@@ -23,6 +23,7 @@ import { Drifter, FIELD, readGhost } from './race/modes';
 import { Race, Rival } from './race/sim';
 import { Director, SHOTS, Tape } from './race/replay';
 import { sharePhoto } from './photo';
+import { CLIP_MOST, Clip, canRecord, shareClip } from './clip';
 import { RaceView, type Entrant } from './race/view';
 import { Screens } from './screens/screens';
 import { ONLINE_SPEC, type Session } from './net';
@@ -119,6 +120,13 @@ const replayFrame = (wall: number): void => {
   tape!.show(P.t); view!.frame(race!, dt); sound.race(race!, race!.player.throttle);
   seek.value = String(Math.round(((P.t - T0) / Math.max(0.1, T1 - T0)) * 1000));
   if (P.playing && (P.idle += wall) > 3) bar.classList.add('idle');
+  if (clip) { const s = Math.floor(clip.seconds); $('#rp-rec span').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; if (clip.seconds >= CLIP_MOST || !P.playing) void endClip(true); }
+};
+// A video of the replay: from where it stands, until the button again, the end of the tape or half a minute
+let clip: Clip | undefined;
+const endClip = async (keep: boolean): Promise<void> => {
+  const c = clip; if (!c) return; clip = undefined; $('#replay').classList.remove('rec'); $('#rp-rec span').textContent = T.replay.video; $('#rp-rec').ariaLabel = T.replay.record;
+  const b = await c.stop(); if (b && keep) { mark('clip', { s: Math.round(c.seconds) }); await shareClip(b); }
 };
 const replayBar = (): void => {
   const P = replay; if (!P) return; const play = $('#rp-play'); play.ariaLabel = P.playing ? T.replay.pause : T.replay.play; play.dataset.on = String(P.playing);
@@ -129,10 +137,15 @@ const watch = (): void => {
   tape.begin(); view.director = new Director(); replay = { t: tape.start, speed: 1, playing: true, idle: 0 }; tape.show(replay.t); view.settle(race);
   document.body.dataset.mode = 'replay'; bar.classList.remove('idle'); replayBar(); mark('replay', { e: event?.id ?? 'quick' });
 };
-const unwatch = (): void => { if (!replay || !race || !view) return; tape!.finish(); view.director = undefined; replay = undefined; view.settle(race); document.body.dataset.mode = 'done'; };
+const unwatch = (): void => { if (!replay || !race || !view) return; void endClip(false); tape!.finish(); view.director = undefined; replay = undefined; view.settle(race); document.body.dataset.mode = 'done'; };
 const restart = (): void => { if (!replay) return; replay.t = tape!.start; replay.playing = true; view!.director!.reset(); tape!.show(replay.t); view!.settle(race!); replayBar(); };
 $('#rp-tag span').textContent = T.replay.tag; $('#rp-close').textContent = T.replay.back; $('#f-replay').ariaLabel = T.replay.watch; $('#rp-again').ariaLabel = T.replay.again; $('#rp-photo').ariaLabel = T.photo; $('#rp-cam').ariaLabel = T.replay.cam; seek.ariaLabel = T.replay.seek;
-$('#f-replay').onclick = () => watch(); $('#rp-close').onclick = () => unwatch(); $('#rp-again').onclick = () => restart();
+$('#f-replay').onclick = () => watch(); $('#rp-rec').hidden = !canRecord(); $('#rp-rec span').textContent = T.replay.video; $('#rp-rec').ariaLabel = T.replay.record;
+$('#rp-rec').onclick = () => {
+  const P = replay; if (!P) return; if (clip) return void endClip(true);
+  if (P.t >= tape!.end - 0.5) restart(); P.playing = true; replayBar();
+  clip = new Clip(event ? `${say(event.name)} · ${T.replay.tag}` : T.replay.tag, settings.sound ? sound.tap() : undefined); $('#replay').classList.add('rec'); $('#rp-rec').ariaLabel = T.replay.stop;
+}; $('#rp-close').onclick = () => unwatch(); $('#rp-again').onclick = () => restart();
 $('#rp-play').onclick = () => { const P = replay; if (!P) return; if (!P.playing && P.t >= tape!.end - 0.05) return restart(); P.playing = !P.playing; replayBar(); };
 $('#rp-slow').onclick = () => { const P = replay; if (!P) return; P.speed = SPEEDS[(SPEEDS.indexOf(P.speed) + 1) % SPEEDS.length]; replayBar(); };
 $('#rp-cam').onclick = () => { const d = view?.director; if (!d) return; d.shot = SHOTS[(SHOTS.indexOf(d.shot) + 1) % SHOTS.length]; d.reset(); replayBar(); };

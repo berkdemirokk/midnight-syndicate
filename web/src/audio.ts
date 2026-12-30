@@ -128,6 +128,13 @@ export class Sound {
     return b;
   }
 
+  private tapped?: MediaStreamAudioDestinationNode;
+  /** The game's sound as a stream, for a video of the replay (src/clip.ts); none before the sound has started. */
+  tap(): MediaStream | undefined {
+    const c = this.c; if (!this.out || !c || !('createMediaStreamDestination' in c)) return undefined;
+    if (!this.tapped) { this.tapped = (c as AudioContext).createMediaStreamDestination(); this.out.connect(this.tapped); }
+    return this.tapped.stream;
+  }
   private fade(v: number): void { if (this.c && this.out) this.out.gain.setTargetAtTime(v, this.c.currentTime, 0.02); }
   setMuted(m: boolean): void {
     this.muted = m; this.fade(m ? 0 : 1); if (this.file) this.file.muted = m;
