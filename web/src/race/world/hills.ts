@@ -124,6 +124,8 @@ export class Field {
     this.low = h.reduce((m, v) => Math.min(m, v), 0);
   }
   private nearest(t: Track, x: number, z: number): number { let best = 1e18; for (let i = 0; i < t.x.length; i += 4) { const d = (t.x[i] - x) ** 2 + (t.z[i] - z) ** 2; if (d < best) best = d; } return best; }
+  /** Whether the nearest cell is land (or a deck), not open water. */
+  dry(x: number, z: number): boolean { const i = Math.round((x - this.x0) / CELL), j = Math.round((z - this.z0) / CELL); return i < 0 || j < 0 || i >= this.nx || j >= this.nz || this.wet[j * this.nx + i] !== 1; }
   /** Metres of rise at a point, the same bilinear reading the shaders make. 0 outside the grid. */
   at(x: number, z: number): number {
     const u = Math.max(0, Math.min(this.nx - 1.001, (x - this.x0) / CELL)), v = Math.max(0, Math.min(this.nz - 1.001, (z - this.z0) / CELL)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * this.nx + i, h = this.h;
@@ -172,7 +174,9 @@ const AHEAD = 24;
 let TIP = 0.55;
 let live: Field | undefined;
 const dir = new THREE.Vector3(), flat = new THREE.Quaternion();
-const tip = (cam: THREE.Camera): number => { cam.getWorldDirection(dir); const l = Math.hypot(dir.x, dir.z) || 1, x = cam.position.x, z = cam.position.z; return Math.atan((live!.at(x + (dir.x / l) * AHEAD, z + (dir.z / l) * AHEAD) - live!.at(x, z)) / AHEAD) * TIP; };
+const tip = (cam: THREE.Camera): number => { cam.getWorldDirection(dir); const l = Math.hypot(dir.x, dir.z) || 1, x = cam.position.x, z = cam.position.z, ax = x + (dir.x / l) * AHEAD, az = z + (dir.z / l) * AHEAD, here = live!.at(x, z);
+  // over open water (a bridge's side, the strait beyond a bend) the land ahead is no guide: keep level; and never more than a steep street's pitch
+  const ahead = live!.dry(ax, az) ? live!.at(ax, az) : here; return Math.atan(Math.max(-0.25, Math.min(0.25, (ahead - here) / AHEAD))) * TIP; };
 /** For marks placed on the screen by hand (name tags): moves a point of the flat world to where it is seen. Call before .project(cam). */
 export const seen = (p: THREE.Vector3, cam: THREE.Camera): THREE.Vector3 => {
   if (!live) return p; const a = tip(cam), right = dir.set(1, 0, 0).applyQuaternion(cam.quaternion);

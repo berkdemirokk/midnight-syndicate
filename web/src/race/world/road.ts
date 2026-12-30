@@ -8,7 +8,7 @@ import { HAZE, lampGLSL, noise, shBox, shMap, sunGLSL, time } from './shader';
 import { hr } from './hour';
 import { CITIES } from './cities';
 import { island, outer, wallAt } from '../bypass';
-import { straitLands } from './hills';
+import { CELL, MARGIN, inside, straitLands } from './hills';
 
 export interface Reflect { tex: { value: THREE.Texture | null }; mat: { value: THREE.Matrix4 }; on: { value: number }; }
 type Kind = 'road' | 'pave' | 'mark' | 'sea';
@@ -168,7 +168,10 @@ export const ground = (lay: Layout, ref: Reflect): THREE.Mesh[] => {
 /** Dark land behind the pavements, cut along the quay. */
 export const land = (lay: Layout): THREE.BufferGeometry => {
   if (!lay.sea) return new THREE.PlaneGeometry(2400, 2400).rotateX(Math.PI / 2).translate(0, -0.06, 0); // inland: ground everywhere
-  if (lay.place.strait) return mergeGeometries(straitLands(lay.t).map(p => new THREE.ShapeGeometry(new THREE.Shape(p.map(([x, z]) => new THREE.Vector2(x, z)))).rotateX(Math.PI / 2).translate(0, -0.06, 0)))!; // a land on each side of the water
+  if (lay.place.strait) { // a land on each side of the water, out past the hills' grid: inside it the hills draw the ground themselves
+    const t = lay.t, lands = straitLands(t), x0 = Math.min(...t.x) - MARGIN + 2 * CELL, x1 = Math.max(...t.x) + MARGIN - 2 * CELL, z0 = Math.min(...t.z) - MARGIN + 2 * CELL, z1 = Math.max(...t.z) + MARGIN - 2 * CELL, S = 40, p: number[] = [];
+    for (let z = -2600; z < 2600; z += S) for (let x = -2900; x < 2300; x += S) { const cx = x + S / 2, cz = z + S / 2; if ((cx > x0 && cx < x1 && cz > z0 && cz < z1) || !lands.some(l => inside(l, cx, cz))) continue; p.push(x, -0.06, z, x, -0.06, z + S, x + S, -0.06, z, x + S, -0.06, z, x, -0.06, z + S, x + S, -0.06, z + S); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
   const t = lay.t, quay = -H - lay.walk, SEA_TO = lay.sea, sh = new THREE.Shape(), a = t.at(-40, quay); sh.moveTo(a.x, a.z + 700); for (let s = -40; s <= SEA_TO; s += 8) { const p = t.at(s, quay); sh.lineTo(p.x, p.z); } const e = t.at(SEA_TO, quay); sh.lineTo(e.x + 60, e.z - 500); sh.lineTo(900, e.z - 500); sh.lineTo(900, a.z + 700);
   return new THREE.ShapeGeometry(sh).rotateX(Math.PI / 2).translate(0, -0.06, 0);
 };
