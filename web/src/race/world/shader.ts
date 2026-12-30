@@ -62,7 +62,7 @@ export const lampGLSL = (l: Layout): string => `
 
 /** Detail drawn onto the dressing itself, no triangle or texel added: relief, courses, wear and wet on plain walls, a room behind shop glass, blinds in dark panes. */
 /** Snow lying on whatever faces up (sills, kerbs, roofs, awnings, the tops of things), thinner in patches; glass and gloss stay clear. */
-const SNOW_DUST = `{ float up=smoothstep(.55,.88,Nf.y)*(1.-step(.02,vG))*(1.-room), patch=smoothstep(.32,.62,texture2D(nz,wP.xz*.19).g*.7+texture2D(nz,wP.xz*.031).r*.5); c=mix(c,vec3(.80,.84,.93)*max(vC,vec3(.05,.055,.07)),up*patch*.92); }`;
+const SNOW_DUST = `{ float up=smoothstep(.55,.88,Nf.y)*(1.-step(.02,vG))*(1.-room), dab=smoothstep(.32,.62,texture2D(nz,wP.xz*.19).g*.7+texture2D(nz,wP.xz*.031).r*.5); c=mix(c,vec3(.80,.84,.93)*max(vC,vec3(.05,.055,.07)),up*dab*.92); }`;
 const box = (c: Cell): string => `vec4(${c.map(x => x.toFixed(5)).join()})`;
 const surfaceGLSL = (): string => `
   float inCell(vec4 c){ vec2 s=step(c.xy-.0002,vU)*step(vU,c.zw+.0002); return s.x*s.y; }

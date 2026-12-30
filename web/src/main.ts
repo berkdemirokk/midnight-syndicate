@@ -113,7 +113,7 @@ const frame = (now: number): void => {
   if (menu.open && !net) return; // an online race does not wait for a menu
   if (mode === 'race') raceFrame(test && !net ? 1 / 30 : dt, dt); else if (mode === 'garage') { garage.frame(dt); sound.garage(); } else return;
   r.info.reset(); if (mode === 'race' && frames % every === 0) view!.drawMirror(); fx.render(dt); afterDraw(r.domElement);
-  Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
+  Object.assign(window, { __frames: ++frames, __race: race && { phase: race.phase, clock: race.clock, pos: race.position(), d: race.player.d, kmh: race.player.speed * 3.6, lap: race.player.lap, s: race.player.s, block: race.police?.block[0] && ((race.police.block[0].s - race.player.s + race.track.length * 1.5) % race.track.length) - race.track.length / 2 /* metres to the roadblock, for the store pictures */ }, __info: { calls: r.info.render.calls, tris: r.info.render.triangles, textures: r.info.memory.textures } });
   if (!test && mode === 'race' && settings.picture === 'auto' && !settings.battery) share = govern(dt, fps);
 };
 // A lost graphics context (memory pressure, driver reset) takes the baked light with it: start again from the save instead of racing on behind a black screen

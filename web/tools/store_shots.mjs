@@ -1,6 +1,7 @@
 // App Store pictures from the built game: real frames driven by the autopilot, full bleed with a headline over a dark fade.
 // At most 4 pictures a run, one GPU page at a time, JPEG (no alpha). Stops on a black frame.
 // WAIT=ms lengthens every wait (a CPU renderer in the cloud draws a 3x frame in seconds).
+// css: a scene's own rule, for what would sit under the headline.
 // usage: npx vite build && node tools/store_shots.mjs <tr|en|tr,en> <scene...> [--medium]
 // 6.9" iPhone (2868x1320 / 1320x2868) by default; --medium gives 6.3" (2622x1206 / 1206x2622), which Apple's page lists as required.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -19,10 +20,10 @@ const SCENES = {
   nisantasi: { n: 8, q: 'race&car=halcyon&place=nisantasi&time=night&skip=10', until: 'window.__race.clock >= 11.5', tr: 'Nişantaşı\'nda gece', en: 'Nisantasi after dark' },
   // 1.4.0 set, in the order the plan puts them: rain, chase, the garage with neon, then Tokyo, snow, daylight and the weekly trial
   streets: { n: 11, q: 'race&car=funke&place=beyoglu&time=night&rain&skip=9', until: 'window.__race.clock >= 10.5', tr: 'İstanbul sokaklarında yarış', en: 'Race the streets of Istanbul' },
-  police: { n: 12, q: 'event=c6e1&skip=27', until: 'window.__race.clock >= 29', /* three cars, their lights over the wet street */ tr: 'Polisten kaç', en: 'Outrun the police' },
-  neon: { n: 13, q: 'menu', save: { car: 'funke', look: { neon: 2, stripe: 5, finish: 3 }, paint: '#1f4fd8' }, tr: 'Arabana sen karar ver', en: 'Make the car yours' },
+  police: { n: 12, q: 'event=c6e1&skip=27', until: 'window.__race.block > 12 && window.__race.block < 26' /* the roadblock across the street ahead */, css: '#chase{visibility:hidden}' /* the chase clock and meter sat under the headline */, tr: 'Polisten kaç', en: 'Outrun the police' },
+  neon: { n: 13, q: 'menu', save: { car: 'funke', look: { neon: 2, stripe: 5, finish: 3 }, paint: '#1f4fd8' }, css: '#garage header{visibility:hidden}', tr: 'Arabana sen karar ver', en: 'Make the car yours' },
   tokyo: { n: 14, q: 'race&car=lumessa&place=tokyo&time=night&skip=12', until: 'window.__race.clock >= 13.5', tr: 'Tokyo neonları', en: 'Tokyo neon nights' },
-  snow: { n: 15, q: 'race&car=kagero&place=beyoglu&time=night&snow&skip=20', until: 'window.__race.clock >= 21.5', tr: 'Karda yarış', en: 'Race in the snow' },
+  snow: { n: 15, q: 'race&car=kagero&place=beyoglu&time=night&snow&skip=20', until: 'window.__race.clock >= 23', tr: 'Karda yarış', en: 'Race in the snow' },
   day: { n: 16, q: 'race&car=vantaro&place=como&time=day&skip=10', until: 'window.__race.clock >= 11.5', tr: 'Güneşte Como Gölü', en: 'Lake Como in the sun' },
   weekly: { n: 17, q: 'event=weekly&skip=12', until: 'window.__race.clock >= 13.5', tr: 'Her hafta yeni yarış', en: 'A new race every week' },
 };
@@ -49,7 +50,7 @@ try {
     }, { online: name === 'online', save: s.save });
     await p.goto(`${url}?auto&${s.q}`); await p.waitForFunction('window.__frames>9', null, { timeout: Number(process.env.WAIT ?? 90000) });
     await p.addStyleTag({ content: `#d-pause,.pad,#pause,#mute,#map,#top,#lapinfo{display:none!important}
-      dialog.full{padding-top:66px!important}#d-online h2,#o-close,#o-rank{visibility:hidden}` }); // touch buttons and corner clutter off, speed and nitro stay
+      dialog.full{padding-top:66px!important}#d-online h2,#o-close,#o-rank{visibility:hidden}${s.css ?? ''}` }); // touch buttons and corner clutter off, speed and nitro stay
     if (s.until) await p.waitForFunction(`(${s.until}) ? (document.querySelector('#pause').click(), true) : false`, null, { timeout: Number(process.env.WAIT ?? 90000), polling: 'raf' });
     if (name === 'garage' || name === 'neon') await p.tap('#m-garage');
     if (name === 'online') { await p.tap('#m-online'); await p.evaluate(me => window.__gc({ type: 'me', me: 'm', name: me }), l === 'tr' ? 'Sen' : 'You'); }
