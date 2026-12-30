@@ -11,7 +11,7 @@ final class Store: NSObject, WKScriptMessageHandler {
     static let shared = Store()
     weak var web: WKWebView?
     private let prefix = "com.berkdemirok.midnightsyndicate."
-    private let skus = ["starter_pack", "premium_car_collection", "legendary_collection", "exclusive_paint_pack", "vip_collection", "rainy_night_pack", "supporter_pack"]
+    private let skus = ["starter_pack", "premium_car_collection", "legendary_collection", "exclusive_paint_pack", "vip_collection", "rainy_night_pack", "supporter_pack", "bosphorus_night_pack"]
     private var products: [String: Product] = [:]
     private var updates: Task<Void, Never>?
     private var busy = false

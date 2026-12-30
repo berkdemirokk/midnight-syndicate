@@ -406,9 +406,14 @@ export type LookKey = Exclude<keyof Look, 'had'>;
 export const RIM_COLORS = ['#c9ccd1', '#55595f', '#0c0d0f', '#8c6a3f', '#c49a45', '#e8e8e4'];
 export const STRIPE_COLORS = ['#e9e9e4', '#0b0c0e', '#c41420', '#e2b62c', '#1d4fc4', '#17a06a', '#e8660f', '#8f949a'];
 /** How many choices besides the factory one (0). */
-export const LOOK_MAX = { finish: 3, rim: 4, wing: 3, stripe: 7, tint: 3, neon: 5 } as const;
+export const LOOK_MAX = { finish: 3, rim: 4, wing: 3, stripe: 7, tint: 3, neon: 6 } as const;
 /** The light under the car (neon 1 to 5). */
-export const NEON_COLORS = ['#2f7bff', '#e0249a', '#18d17a', '#ff8a1a', '#e9e9e4'] as const;
+export const NEON_COLORS = ['#2f7bff', '#e0249a', '#18d17a', '#ff8a1a', '#e9e9e4', '#19d3d0'] as const;
+/** The Bosphorus night pack (iap.ts THEME): owned, every neon, the stickers and pearl cost nothing on every car, and the sixth neon colour is its own. Set by the shop from what the App Store says is owned. */
+export const theme = { owned: false };
+const THEMED = (key: LookKey, value: number | string | undefined): boolean => (key === 'neon' && typeof value === 'number') || (key === 'stripe' && typeof value === 'number' && value >= 5) || (key === 'finish' && value === 3);
+/** The pack's own neon colour: not for sale on its own. */
+export const packOnly = (key: LookKey, value: number | string | undefined): boolean => key === 'neon' && value === 6 && !theme.owned;
 export const LOOK_PRICE: Record<LookKey, number> = { finish: 3_000, rim: 6_000, rimColor: 2_000, wing: 5_000, stripe: 3_500, stripeColor: 0, tint: 1_500, plate: 1_500, neon: 4_000 };
 /** An Istanbul plate: 34, one to three letters, one to four digits. Anything else is refused. */
 export const plateText = (x: unknown): string | undefined => (typeof x === 'string' && /^34 [A-Z]{1,3} \d{1,4}$/.test(x) ? x : undefined);
@@ -427,9 +432,9 @@ export const withLook = (look: Look | undefined, key: LookKey, value: number | s
   const next: Record<string, unknown> = { ...look }, v = lookValue(key, value); if (v === undefined) delete next[key]; else next[key] = v; return next as Look;
 };
 export const lookCost = (look: Look | undefined, key: LookKey, value: number | string | undefined): number =>
-  lookValue(key, value) === undefined || look?.had?.includes(`${key}:${value}`) ? 0 : LOOK_PRICE[key];
+  lookValue(key, value) === undefined || look?.had?.includes(`${key}:${value}`) || (theme.owned && THEMED(key, value)) ? 0 : LOOK_PRICE[key];
 /** Buys (or, if owned or factory, just puts on) one change, and keeps it. */
 export const buyLook = (s: Save, key: LookKey, value: number | string | undefined, car: CarId = s.car): Refusal | null => {
-  const o = s.cars[car]; if (!o) return 'missing'; const cost = lookCost(o.look, key, value); if (s.money < cost) return 'money';
+  const o = s.cars[car]; if (!o || packOnly(key, value)) return 'missing'; const cost = lookCost(o.look, key, value); if (s.money < cost) return 'money';
   s.money -= cost; const next = withLook(o.look, key, value); if (cost) next.had = [...(next.had ?? []), `${key}:${value}`]; o.look = next; return null;
 };

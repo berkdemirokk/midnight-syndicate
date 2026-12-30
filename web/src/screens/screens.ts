@@ -12,7 +12,7 @@ import type { CueName } from '../audio/cues';
 import { FLEET, READY, type CarId } from '../car/fleet';
 import { paintsOf } from '../iap';
 import { Shop, ownedPacks } from './shop';
-import { CHAPTERS, EVENTS, NEON_COLORS, POOL_WEEK, settleOnline, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
+import { CHAPTERS, EVENTS, NEON_COLORS, packOnly, POOL_WEEK, settleOnline, WEEKLY_PRIZE, isWeekly, seeWeek, settleWeekly, weekEnds, weekKey, weekly, weeklyBonus, weeksInRow, weekStreak, freePay, seasonOf, settleFree, MAX_LEVEL, PARTS, PART_NAME, PRICE, SAVE_KEY, buyCar, buyLook, buyPart, daily, dailyDone, dayKey, difficulty, eased, isOpen, isSolo, loadSave, lockReason, award, dailyPrize, nextStreak, onRoad, SEASONS, newTune, partPrice, rating, rivalNames, rivalSpec, settle, settleDaily, spec, starCount, targetsOf, tuned, lookCost, withLook, plateText, LOOK_MAX, RIM_COLORS, STRIPE_COLORS, type Look, type LookKey, type Part, type RaceEvent } from '../career';
 import { $, q, test, touch } from '../ctx';
 import { LANG, say } from '../lang';
 import { LANGS, type Lang } from '../lang/pick';
@@ -156,7 +156,7 @@ export class Screens {
     else if (c === 'plate') { if (row.dataset.cat === c) return; out = [this.plateForm(look)]; }
     else {
       const names = { finish: T.finishes, rim: T.rims, wing: T.wings, stripe: T.stripes, tint: T.tints, neon: T.neons }[c];
-      out = Array.from({ length: LOOK_MAX[c] + 1 }, (_, i) => chip((look[c] ?? 0) === i, names[i], priced(c, i || undefined, names[i]), () => this.tryOn(c, i || undefined)));
+      out = Array.from({ length: LOOK_MAX[c] + 1 }, (_, i) => i).filter(i => !packOnly(c, i) || look[c] === i /* the pack's own neon shows only to its owner */).map(i => chip((look[c] ?? 0) === i, names[i], priced(c, i || undefined, names[i]), () => this.tryOn(c, i || undefined)));
     }
     row.dataset.cat = c; row.replaceChildren(...out); row.scrollLeft = at;
   }
