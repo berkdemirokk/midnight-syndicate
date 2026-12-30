@@ -21,6 +21,8 @@ export class Layout {
   readonly sp: number; readonly count: number; readonly left: THREE.Vector3[] = []; readonly right: THREE.Vector3[] = [];
   /** This place's data; pavement width, and how far the water reaches along the left side (0: inland). */
   readonly place: Place; readonly walk: number; readonly sea: number;
+  /** The race runs the other way round: arrows that show the way point back along s. */
+  reverse = false;
   /** Rise of the land at a point (world/hills.ts); not set: flat. */
   rise?: (x: number, z: number) => number;
   constructor(readonly t: Track) {

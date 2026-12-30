@@ -24,7 +24,14 @@ export class Track {
   /** The one whose kerb is open at s. */
   way(s: number): Bypass | undefined { for (const b of this.bypass) if (s > b.a && s < b.b) return b; return undefined; }
   readonly x: Float32Array; readonly z: Float32Array; readonly tx: Float32Array; readonly tz: Float32Array; readonly k: Float32Array; readonly v: Float32Array;
-  constructor(readonly place: PlaceId = 'coast') {
+  /** Driven the other way round: the same road and town, s counted back from the line and d to the other side. */
+  readonly reverse: boolean;
+  /** The road as the town was laid out along it: itself, or for a reversed race the forward road. */
+  readonly base: Track;
+  /** Where s on this road lies on the forward one, which is how the town's own data (tunnels, quays, lots) is kept. */
+  fwd(s: number): number { return this.reverse ? (((this.length - s) % this.length) + this.length) % this.length : s; }
+  constructor(readonly place: PlaceId = 'coast', reverse = false) {
+    this.reverse = reverse; this.base = reverse ? new Track(place) : this;
     this.bypass.push(...bypassesOf(place));
     const PTS: [number, number][] = PLACES[place].pts as [number, number][], raw: [number, number][] = [], m = PTS.length;
     for (let i = 0; i < m; i++) for (let j = 0; j < 60; j++) {
@@ -38,6 +45,10 @@ export class Track {
     for (let i = 0, j = 0; i < n; i++) {
       const s = i * this.step; while (acc[j + 1] < s) j++;
       const f = (s - acc[j]) / (acc[j + 1] - acc[j]), a = raw[j], b = raw[(j + 1) % raw.length]; this.x[i] = a[0] + (b[0] - a[0]) * f; this.z[i] = a[1] + (b[1] - a[1]) * f;
+    }
+    if (reverse) { // the same points taken the other way: i here is (n - i) there, and each bypass keeps its place on the ground
+      const x = this.x.slice(), z = this.z.slice(); for (let i = 0; i < n; i++) { this.x[i] = x[(n - i) % n]; this.z[i] = z[(n - i) % n]; }
+      const L = this.length; for (const b of this.bypass) { const a = b.a; b.a = L - b.b; b.b = L - a; b.side = -b.side as 1 | -1; }
     }
     for (let i = 0; i < n; i++) { const a = (i + n - 1) % n, b = (i + 1) % n, dx = this.x[b] - this.x[a], dz = this.z[b] - this.z[a], l = Math.hypot(dx, dz); this.tx[i] = dx / l; this.tz[i] = dz / l; }
     for (let i = 0; i < n; i++) { const a = (i + n - 4) % n, b = (i + 4) % n; this.k[i] = Math.asin(Math.max(-1, Math.min(1, this.tx[a] * this.tz[b] - this.tz[a] * this.tx[b]))) / (8 * this.step); }
@@ -523,7 +534,7 @@ const NONE: CarSim[] = [];
 export const WINDS = ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat', 'Yıldız', 'Samyeli'];
 export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
-export interface RaceOptions { mode?: Mode; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; /** car names, in car order with the player last, for the result table */ models?: string[]; }
+export interface RaceOptions { mode?: Mode; /** driven the other way round */ reverse?: boolean; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; /** car names, in car order with the player last, for the result table */ models?: string[]; }
 /** The drag strip: metres from the line to the end, on the start straight. */
 export const DRAG = 402;
 export class Race {
@@ -536,8 +547,8 @@ export class Race {
   /** specs: the rivals, then the player. seed: the rivals' form and mistakes on the day. skills: the rivals, quickest first. */
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
     this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? WINDS; this.models = o.models ?? [];
-    this.track = new Track(place);
-    if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase' && this.mode !== 'drag') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
+    this.track = new Track(place, !!o.reverse);
+    if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase' && this.mode !== 'drag' && !o.reverse /* the jumps were placed for the forward run */) this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
     if (this.mode === 'chase') this.track.bypass.length = 1; // one way out is a trick, four are an escape
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2], [-52, -3.2], [-59, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {

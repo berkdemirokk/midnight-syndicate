@@ -23,7 +23,7 @@ export const ui: UI = {
   won: 'Gagné', finished: n => `Tu finis ${rang(n)}`, earned: 'Prix', starsWon: k => (k ? `${k} ${k === 1 ? 'nouvelle étoile' : 'nouvelles étoiles'}` : 'Aucune nouvelle étoile'), record: 'Nouveau record', time: 'Ton temps',
   clean: k => `3e étoile : gagne sans toucher le mur plus de ${k} fois`, newRace: name => `Nouvelle course : ${name}`, newCar: name => `Tu peux acheter : ${name}`, next: 'Course suivante', retry: 'Rejouer',
   behind: (gap, hits) => `À ${gap} s du vainqueur${hits ? `, ${hits} ${hits > 1 ? 'chocs' : 'choc'} contre le mur` : ''}`, topThree: 'Finis dans les trois premiers pour ouvrir la course suivante', upgradeNow: 'Améliorer la voiture', third: k => `★★★ : ${k} chocs au mur au maximum`, scored: p => `${p} points`, timed: t => `Ton temps ${t}`,
-  capped: k => `Puissance limitée à ${k}`,
+  capped: k => `Puissance limitée à ${k}`, reversed: 'Sens inverse',
   feats: 'Succès', feat: n => `Succès : ${n}`,
   starRule: k => `3e étoile : gagne (ou bats l’objectif or) avec ${k} chocs au mur au maximum`,
   sound: 'Son', music: 'Musique', lang: 'Langue', on: 'Oui', off: 'Non', credits: 'Crédits', reset: 'Effacer la partie', resetAsk: 'Tout ton argent, tes voitures et tes étoiles seront effacés. C’est irréversible.', resetYes: 'Oui, effacer', close: 'Fermer',

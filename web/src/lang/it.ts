@@ -21,7 +21,7 @@ export const ui: UI = {
   won: 'Hai vinto', finished: n => `Sei arrivato ${n}º`, earned: 'Premio', starsWon: k => (k ? `${k} ${k === 1 ? 'nuova stella' : 'nuove stelle'}` : 'Nessuna nuova stella'), record: 'Nuovo record', time: 'Il tuo tempo',
   clean: k => `Terza stella: vinci e tocca il muro al massimo ${k} volte`, newRace: name => `Nuova gara aperta: ${name}`, newCar: name => `Ora puoi comprare: ${name}`, next: 'Prossima gara', retry: 'Rigioca',
   behind: (gap, hits) => `A ${gap} s dal vincitore${hits ? `, ${hits} ${hits > 1 ? 'urti' : 'urto'} contro il muro` : ''}`, topThree: 'Arriva nei primi tre per aprire la prossima gara', upgradeNow: 'Potenzia l’auto', third: k => `★★★ con al massimo ${k} colpi al muro`, scored: p => `${p} punti`, timed: t => `Il tuo tempo ${t}`,
-  capped: k => `Limite di potenza ${k}`,
+  capped: k => `Limite di potenza ${k}`, reversed: 'Senso inverso',
   feats: 'Trofei', feat: n => `Trofeo: ${n}`,
   starRule: k => `Terza stella: vinci (o batti l’obiettivo oro) con al massimo ${k} colpi al muro`,
   sound: 'Suoni', music: 'Musica', lang: 'Lingua', on: 'Sì', off: 'No', credits: 'Crediti', reset: 'Azzera salvataggio', resetAsk: 'Soldi, auto e stelle verranno cancellati. Non si può annullare.', resetYes: 'Sì, cancella', close: 'Chiudi',

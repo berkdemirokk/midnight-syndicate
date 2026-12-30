@@ -252,7 +252,7 @@ export class Sound {
     set('squeal', ramp(skid, 0.3, 0.85) * 1.1 * dry, (0.82 + rs * 0.28 + skid * 0.1 + this.wob * 0.05) * (wet ? 0.86 : 1)); // wet rubber sings lower and weaker
     // Air and road: quiet in town, the loudest thing after the engine at full speed.
     set('road', 0.55 * rs ** 1.1, 0.65 + rs * 0.7); set('wind', 0.75 * rs * rs * (1 - me.draft * 0.45), 0.75 + rs * 0.85); set('hiss', 0.22 * rs ** 1.4 + 0.12 * skid, 0.8 + rs * 0.4);
-    set('spray', wet ? 0.5 * rs + 0.35 * skid : 0, 0.7 + rs * 0.6); set('rain', wet ? (0.3 + 0.12 * rs) * (1 - 0.85 * tunnelAt(R.track.place, me.s)) : 0, 0.9 + rs * 0.25);
+    set('spray', wet ? 0.5 * rs + 0.35 * skid : 0, 0.7 + rs * 0.6); set('rain', wet ? (0.3 + 0.12 * rs) * (1 - 0.85 * tunnelAt(R.track.place, R.track.fwd(me.s))) : 0, 0.9 + rs * 0.25);
     // The people at the start: loud on the grid, left behind in a few seconds.
     set('crowd', R.clock < 5 ? 0.4 * clamp((5 - R.clock) / 5) : 0);
     // Wall: the model's scrape already grows with the speed along the barrier.
@@ -263,8 +263,8 @@ export class Sound {
     if (me.bursts !== this.bursts) { this.bursts = me.bursts; V.shot(this.hits.thud, this.bus.fx, 0.9, 0.55); V.shot(this.hits.surge, this.bus.fx, 0.95, 0.7); V.shot(this.hits.whoosh, this.bus.air, 1, 0.45); }
     if (me.turns !== this.turns) { this.turns = me.turns; V.shot(this.hits.whoosh, this.bus.air, 0.9, 0.7); }
     // The town: what stands around the car, and what its walls throw back.
-    this.city!.update(R.track, me, me.s, R.clock); const air = AIR[R.track.place], tube = tunnelAt(R.track.place, me.s); this.space!.update(placeAt(me.s, R.track.length, PLACES[R.track.place].sea), me.d, air.wall + (10 - air.wall) * tube, air.ring + (1 - air.ring) * tube, tube); set('room', 0); // between the tunnel's walls everything rings
-    this.passing(V, me.s, me.d, v);
+    const fs = R.track.fwd(me.s), fd = R.track.reverse ? -me.d : me.d; /* the town's sounds are kept along the forward road */ this.city!.update(R.track.base, me, fs, R.clock); const air = AIR[R.track.place], tube = tunnelAt(R.track.place, fs); this.space!.update(placeAt(fs, R.track.length, PLACES[R.track.place].sea), fd, air.wall + (10 - air.wall) * tube, air.ring + (1 - air.ring) * tube, tube); set('room', 0); // between the tunnel's walls everything rings
+    this.passing(V, fs, fd, v);
 
     this.moments(R, dt, now);
     const last = !R.police && R.laps > 1 && me.lap >= R.laps - 1, track = this.paused ? undefined : trackFor(R, { sun: hr.sun, neon: PLACES[R.track.place].country === 'jp' });

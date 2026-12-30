@@ -88,7 +88,7 @@ export class RaceView {
   private rest = NaN; private readonly seen: number[] = []; private spent = 0; private blind = 2; private readonly was = new THREE.Vector3(0, -1e6, 0); private readonly frustum = new THREE.Frustum(); private readonly pv = new THREE.Matrix4(); private readonly ball = new THREE.Sphere(); private readonly order: View[] = [];
   constructor(race: Race, readonly time: Time, readonly rain = false, readonly snow = false) {
     addEventListener('pointerdown', this.tap); addEventListener('keydown', this.tap);
-    this.world = new World(race.track, time, rain, snow); this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
+    this.world = new World(race.track.base, time, rain, snow, race.track.reverse); /* the town is laid out along the forward road, whichever way the race runs */ this.env = raceEnv(); this.fx = new Fx(tier === 'phone'); this.moon.position.set(-6, 5, -7);
     if (!hr.sun) return;
     // By day the moon is the sun and the lamps are out or only just lit. Intensities are pi times the street shaders' own light
     const top = Math.max(...hr.col); this.moon.position.set(...hr.dir).multiplyScalar(10); this.moon.color.setRGB(...(hr.col.map(v => v / top) as [number, number, number])); this.moon.intensity = top * Math.PI;
@@ -320,7 +320,7 @@ export class RaceView {
     this.hop += (me.y - this.hop) * ease(7, dt);
     let px = me.x + yx * back + yz * this.side, py = high + this.hop * (0.4 + this.flying * 0.18), pz = me.z + yz * back - yx * this.side;
     let ax = me.x - yx * 7 + yz * this.into, ay = 0.92 - fast * 0.1 + this.hop * (0.8 + this.flying * 0.2), az = me.z - yz * 7 - yx * this.into;
-    let fov = 51 + (calm ? 0 : 5 * tunnelAt(T.place, me.s) * fast) /* a tunnel stretches past the lens */ + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
+    let fov = 51 + (calm ? 0 : 5 * tunnelAt(T.place, T.fwd(me.s)) * fast) /* a tunnel stretches past the lens */ + rush * (calm ? 6 : 17) + (me.boosting ? (calm ? 2 : 6) : 0) + (me.burst > 0 && !calm ? 6 : 0) + this.flying * 8 + this.punch.x * 5;
 
     // Before the start, two shots with a cut, so the lens never passes a body: down the grid from ahead of it into the cars' lamps, then up behind our car into the chase seat
     let u = this.introFor ? (R.clock - this.gridAt) / this.introFor : 1;
