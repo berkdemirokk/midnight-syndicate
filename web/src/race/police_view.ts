@@ -105,7 +105,7 @@ export class PoliceView {
       if (!lens) this.glow.shade(c.x, c.z, this.wide * 2.5, this.half * 2.3, c.h + Math.PI);
       this.glow.put(c.x, 0.06, c.z, 17, 17, cr * 0.42, cg * 0.42, cb * 0.42);
       for (const side of [-1, 1]) {
-        if (side < 0 && placeAt(c.s, t.length, sea).left < 0.5) continue; // open water has no wall to catch it
+        if ((t.reverse ? -side : side) < 0 && placeAt(t.fwd(c.s), t.length, sea).left < 0.5) continue; // open water has no wall to catch it
         const w = t.at(c.s, side * WALL, this.spot); this.q.setFromAxisAngle(this.up, w.h + Math.PI / 2); this.glow.put(w.x, 3.6, w.z, 21, 10, cr * 0.4, cg * 0.4, cb * 0.4, this.q);
       }
       if (!lens) this.glow.put(c.x, this.roof + 0.2, c.z, 2.6, 1.3, cr * 0.3, cg * 0.3, cb * 0.3, cam.quaternion);

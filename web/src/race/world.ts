@@ -62,10 +62,10 @@ export class World {
   private readonly items: Item[] = []; private readonly lights: Glow[] = []; private readonly life: Life; private readonly nearAt: THREE.Mesh[] = [];
   /** The hills of this place (world/hills.ts) and the culling spheres that have to ride them. */
   readonly field: Field; private readonly raised: ((camH: number) => void)[] = [];
-  constructor(readonly track: Track, hour: Time = 'night', rain = false, snowing = false) {
+  constructor(readonly track: Track, hour: Time = 'night', rain = false, snowing = false, reverse = false) {
     setHour(hour, rain, snowing); // before anything is built: shaders and baked vertices read it
     const t = track;
-    const lay = new Layout(t); this.lamps.push(...lay.left, ...lay.right);
+    const lay = new Layout(t); lay.reverse = reverse; this.lamps.push(...lay.left, ...lay.right);
     this.field = new Field(t); if (!q.has('flat')) lay.rise = (x, z) => this.field.at(x, z), hills(this.group, this.field, () => inMirror.value > 0); // ?flat: review only, the picture without them
     const free = (o: THREE.Mesh, mirror: boolean, tol = 0.08, min = 6): void => { this.lift(o, tol, min); this.group.add(o); if (!mirror) this.wet.push(o); };
     free(sky(), true); if (lay.sea) for (const h of farShore(lay.place.inlet ? 0.5 : 1)) free(h, true); if (t.place === 'yildirim') free(mountain(), true); /* inland the streets themselves are the horizon */ for (const m of ground(lay, this.reflect)) free(m, false, 0.004, 3); // road and paint lie within 6 mm of each other

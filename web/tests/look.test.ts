@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { FLEET, type CarId } from '../src/car/fleet';
-import { buyLook, LOOK_MAX, lookCost, newSave, plateText, readSave, RIM_COLORS, spec, STRIPE_COLORS, type LookKey } from '../src/career';
+import { buyLook, LOOK_MAX, lookCost, newSave, packOnly, plateText, readSave, RIM_COLORS, spec, STRIPE_COLORS, theme, type LookKey } from '../src/career';
 import { compare } from '../src/garage/compare';
 import { noWing } from '../src/car/look';
 import { parseModel } from '../src/car/model';
@@ -20,7 +20,7 @@ test('taking a factory wing off removes the wing and nothing low on the tail', (
 test('looks never change how a car drives', () => {
   const s = newSave(); s.money = 1e9; const before = JSON.stringify(spec(s));
   const all: [LookKey, number | string][] = [...Object.entries(LOOK_MAX).flatMap(([k, n]) => Array.from({ length: n }, (_, i): [LookKey, number] => [k as LookKey, i + 1])), ['rimColor', RIM_COLORS[2]], ['stripeColor', STRIPE_COLORS[1]], ['plate', '34 ABC 1234']];
-  for (const [k, v] of all) { assert.equal(buyLook(s, k, v), null); assert.equal(JSON.stringify(spec(s)), before, k); }
+  for (const [k, v] of all) { assert.equal(buyLook(s, k, v), packOnly(k, v) ? 'missing' : null); assert.equal(JSON.stringify(spec(s)), before, k); }
 });
 test('a bought look is kept and free to put back on; poor or bad values do nothing', () => {
   const s = newSave(); s.money = 6_000; assert.equal(buyLook(s, 'wing', 2), null); assert.equal(s.money, 1_000);
@@ -38,4 +38,15 @@ test('a damaged look falls back to factory', () => {
 test('the shop says when a car is slower today but has more room', () => {
   const s = newSave(); for (const k of ['engine', 'tyres', 'brakes', 'aero'] as const) s.cars.funke!.tune[k] = 5;
   const v = compare(s, 'kagero' as CarId); assert.ok(v.today < 0 && v.full > 0, JSON.stringify(v)); assert.ok(FLEET.kagero);
+});
+
+test('the Bosphorus night pack: neon, stickers and pearl free on every car while owned, its teal neon only with it; without it all of them still cost game cash', () => {
+  const s = newSave(); s.money = 50_000; theme.owned = false;
+  assert.ok(lookCost(undefined, 'neon', 1) > 0 && lookCost(undefined, 'stripe', 5) > 0 && lookCost(undefined, 'finish', 3) > 0);
+  assert.equal(buyLook(s, 'neon', 6), 'missing');
+  theme.owned = true;
+  assert.equal(lookCost(undefined, 'neon', 2), 0); assert.equal(lookCost(undefined, 'stripe', 6), 0); assert.equal(lookCost(undefined, 'finish', 3), 0);
+  assert.ok(lookCost(undefined, 'wing', 2) > 0 && lookCost(undefined, 'stripe', 2) > 0 && lookCost(undefined, 'finish', 1) > 0, 'nothing else is free');
+  assert.equal(buyLook(s, 'neon', 6), null); assert.equal(s.money, 50_000);
+  theme.owned = false;
 });

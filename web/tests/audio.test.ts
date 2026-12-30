@@ -73,6 +73,7 @@ test('city sources stand where the world draws them', () => {
 test('music: the road picks its tune, the pace and the last lap push it, loops have no seam', () => {
   const r = (over: object) => trackFor({ phase: 'race', clock: 10, endAt: 0, player: { spec: {} }, ...over });
   assert.deepEqual([r({}), r({ player: { spec: { wet: true } } }), r({ police: {} }), r({ phase: 'finish', clock: 9, endAt: 2 })], ['raceway', 'rain', 'chase', 'menu']);
+  assert.deepEqual([trackFor({ phase: 'race', clock: 10, endAt: 0, player: { spec: {} } }, { sun: true }), trackFor({ phase: 'race', clock: 10, endAt: 0, player: { spec: {} } }, { neon: true }), trackFor({ phase: 'race', clock: 10, endAt: 0, player: { spec: { wet: true } } }, { neon: true }), trackFor({ phase: 'race', clock: 10, endAt: 0, player: { spec: {} }, police: {} }, { sun: true })], ['sun', 'neon', 'rain', 'chase']);
   assert.ok(heatFor(10, false, false, false) < heatFor(60, false, false, false) && heatFor(60, false, false, false) < heatFor(60, true, false, false) && heatFor(60, false, true, false) === 1);
   for (const t of TUNES) { const x = tuneLoop(t, 0); assert.ok(seam(x) <= 1, `${t} ${seam(x)}`); assert.ok(peak(x) <= 0.8 && rms(x) > 0.1, t); }
 });

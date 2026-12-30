@@ -313,3 +313,7 @@ body.cb #set-reset{color:#ffb347}body.cb .main.erase{background:#c4661a}
 /* The logo keeps its width: squeezed, its words ran over the Menu chip once the photo button joined the garage header */
 #g-logo{flex:none}
 @media(max-height:560px) and (orientation:landscape){#garage header{gap:10px}#g-photo,#g-gear{width:36px}}
+/* The starter pack card on a won result, once in the game: small, over the car on the left so the result and its buttons stay as they are, closed with one tap */
+#f-offer{position:fixed;left:max(16px,var(--sl));bottom:max(14px,var(--sb));width:min(400px,calc(100vw - 480px));min-width:300px;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--glass,#101117e6);box-shadow:var(--edge);z-index:3}#f-offer[hidden]{display:none}
+#f-offer p{flex:1;min-width:0;margin:0;line-height:1.2}#f-offer small{display:block;color:var(--gold,#e8b84a);font-size:12px}#f-offer b{margin-right:6px}#f-offer span{color:var(--mute);font-size:13px}
+#f-offer #o-buy{flex:none;padding:8px 12px;font-size:15px;min-height:40px}#f-offer #o-close{flex:none;width:40px;min-height:40px;padding:0;font-size:20px}

@@ -2,7 +2,7 @@
 import { HUE } from './span';
 import * as THREE from 'three';
 import { LAMP_D, LAMP_I, LAMP_RGB, LAMP_Y, WHITE, type Cell, type Layout } from './kit';
-import { BRICK, CONCRETE, PANE, ROOM } from './atlas';
+import { BOARD, BRICK, CONCRETE, PANE, ROOM } from './atlas';
 import { hourOf, hr, shBox, shMap, vec } from './hour';
 import type { Time } from '../place';
 export { shBox, shMap };
@@ -62,7 +62,7 @@ export const lampGLSL = (l: Layout): string => `
 
 /** Detail drawn onto the dressing itself, no triangle or texel added: relief, courses, wear and wet on plain walls, a room behind shop glass, blinds in dark panes. */
 /** Snow lying on whatever faces up (sills, kerbs, roofs, awnings, the tops of things), thinner in patches; glass and gloss stay clear. */
-const SNOW_DUST = `{ float up=smoothstep(.55,.88,Nf.y)*(1.-step(.02,vG))*(1.-room), patch=smoothstep(.32,.62,texture2D(nz,wP.xz*.19).g*.7+texture2D(nz,wP.xz*.031).r*.5); c=mix(c,vec3(.80,.84,.93)*max(vC,vec3(.05,.055,.07)),up*patch*.92); }`;
+const SNOW_DUST = `{ float up=smoothstep(.55,.88,Nf.y)*(1.-step(.02,vG))*(1.-room), dab=smoothstep(.32,.62,texture2D(nz,wP.xz*.19).g*.7+texture2D(nz,wP.xz*.031).r*.5); c=mix(c,vec3(.80,.84,.93)*max(vC,vec3(.05,.055,.07)),up*dab*.92); }`;
 const box = (c: Cell): string => `vec4(${c.map(x => x.toFixed(5)).join()})`;
 const surfaceGLSL = (): string => `
   float inCell(vec4 c){ vec2 s=step(c.xy-.0002,vU)*step(vU,c.zw+.0002); return s.x*s.y; }
@@ -76,7 +76,10 @@ const surfaceGLSL = (): string => `
     float low=(1.-smoothstep(3.6,3.9,q.y))*near, row=floor(q.y/.44); // the street floor is laid in blocks
     f*=1.+low*(.22*groove(q.y-.035,.44)-.28*max(groove(q.y,.44),groove(q.x+row*.47,.94))+(fract(sin(row*17.3+floor((q.x+row*.47)/.94)*41.7)*437.5)-.5)*.09);
     float foot=1.-smoothstep(.25,1.3,q.y+(a.g-.5)*.9); f*=1.-${hr.rain ? '.42' : '.24'}*foot;
-    return mix(vec3(1.),f*k,w*(1.-.72*pale)); } // white paint shows every stain at full strength, so it gets few
+    float fade=smoothstep(.42,.78,texture2D(nz,q*.031).b)*near; k*=mix(vec3(1.),vec3(1.05,1.03,.99),fade*.55); f*=1.-.10*smoothstep(.55,.8,texture2D(nz,q*vec2(.9,.05)).r)*smoothstep(1.5,6.,q.y)*near; // paint washed out in patches, thin streaks run down from the sills
+    // the grain of the render and big soft mottling, on pale paint and painted boards too (the noise is soft, so it is pushed hard)
+    float up=1.-smoothstep(.2,.4,abs(N.y)),mw=up*max(w,inCell(${box(BOARD)}))*near, grain=clamp((.82+.36*texture2D(nz,q*.83).g)*(.72+.56*texture2D(nz,q*.047).r),.7,1.2);
+    return mix(vec3(1.),f*k,w*(1.-.5*pale))*mix(1.,grain,mw); } // white paint shows every stain at full strength, so it gets fewer
   // Old brick keeps its size on any wall: the picture is 1.2 by 2.4 metres, repeated, however large the face it is put on
   vec4 face(vec3 N){ vec4 c=${box(BRICK)}; if(inCell(c)<.5||abs(N.y)>.5) return texture2D(map,vU); vec2 k=vec2(1.2,2.4), q=vec2(dot(wP.xz,normalize(vec2(-N.z,N.x))),wP.y)/k; return textureGrad(map,c.xy+(.03+.94*fract(q))*(c.zw-c.xy),dFdx(q)*(c.zw-c.xy),dFdy(q)*(c.zw-c.xy)); }
   // Shop glass: the drawn room stands a metre behind it, so it slides as the car goes by; past its edge is the side of the room
@@ -99,7 +102,7 @@ const sunVertex = `attribute vec4 color; attribute vec4 gloss; ${LEVEL} uniform 
 const sunFragment = (): string => `uniform sampler2D map; varying vec2 vU; varying vec3 vC,vN,wP; varying float vG,vE,vO; ${HAZE} ${sunGLSL()} ${surfaceGLSL()}
   void main(){ if(vO>0.){ gl_FragColor=vec4(haze(vec3(.022,.021,.032),wP),vO); return; } vec3 Nf=normalize(vN+1e-3); float room,edge; vec4 t=behind(Nf,room,edge); t.rgb*=1.-.55*edge; float shade=blind(Nf); float a=clamp((t.a-.42)/max(fwidth(t.a),.001)+.5,0.,1.); if(a<.04) discard; vec3 A=t.rgb*min(vC,vec3(.74)); vec4 gr=texture2D(nz,vec2(wP.x+wP.z,wP.y*1.7)*.043); float pale=smoothstep(.34,.62,dot(vC,vec3(.3333))); A*=mix(.66+.38*gr.g+.30*gr.r,1.,max(max(smoothstep(120.,300.,distance(cameraPosition,wP)),min(1.,vG*1.5)),pale*.75));
     vec3 V=normalize(cameraPosition-wP),N=normalize(vN+1e-3); if(dot(N,V)<0.) N=-N; float leaf=step(.4375,vU.x)*step(vU.x,.6875)*step(.25,vU.y)*step(vU.y,.5);
-    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); A*=wall(Nf,pale)*(1.-.28*room*(1.-vE))*(1.-.42*room*smoothstep(2.1,3.5,wP.y)); /* the head of a shop window lies in the shade of what hangs over it */ A*=mix(vec3(1.),vec3(.87,.82,.75),pale*(1.-leaf)*(1.-.5*abs(Nf.y))); /* white walls bleach flat under this sun */ A=mix(A,vec3(.42,.38,.30),shade); float gl=max(vG*(1.-shade),room*.62); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
+    A*=mix(vec3(1.),vec3(.74,.92,.72),leaf); A=mix(A,vec3(dot(A,vec3(.3333)))*vec3(1.,.96,.9),.35*room*(1.-vE)); A*=wall(Nf,pale)*(1.-.5*room*(1.-vE))*(1.-.42*room*smoothstep(2.1,3.5,wP.y)); /* by day a shop is darker than the street: its glass shows more of the street than of the room */ /* the head of a shop window lies in the shade of what hangs over it */ A*=mix(vec3(1.),vec3(.87,.82,.75),pale*(1.-leaf)*(1.-.5*abs(Nf.y))); /* white walls bleach flat under this sun */ A=mix(A,vec3(.42,.38,.30),shade); float gl=max(vG*(1.-shade),room*.74); float lit=sunLit(wP+N*.35),ndl=max((dot(N,SUND)+.45*vG)/(1.+.45*vG),0.); /* paint and sheet metal turn into shade gradually */ ndl=mix(ndl,.35+.45*abs(dot(N,SUND))+.5*pow(max(dot(-V,SUND),0.),3.),leaf);
     vec3 c=A*(ambient(N)*(.5+.5*smoothstep(0.,3.2,wP.y))+SUNC*ndl*lit*(.82+.18*smoothstep(.1,1.1,wP.y)));
     if(gl>.01){ vec3 R=reflect(-V,N); float fr=.05+.95*pow(1.-clamp(dot(N,V),0.,1.),4.); fr=max(fr,.3*step(.75,gl)); /* a pane shows the sky over the roofs opposite, and their shaded fronts below that */ c+=mix(GNDA*.6,skyBase(R),smoothstep(-.02,.3,R.y+(gr.b-.5)*.35*(1.-.85*step(.75,gl))))*fr*gl*.7+SUNC*pow(max(dot(R,SUND),0.),60.)*lit*gl*.15;
       c+=SKYA*room*.22*smoothstep(.62,.95,texture2D(nz,vec2(wP.x+wP.z+wP.y*.8,wP.y*.1)*.06).g); /* the glass itself: bright patches that lie on it, not in the room */ }
