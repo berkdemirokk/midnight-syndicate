@@ -20,7 +20,7 @@ import { demo } from './demo';
 import { settings } from '../screens/settings';
 import { fittings } from './fittings';
 import { Fx, fxCar, type FxCar } from './fx';
-import type { CarSim, Near, Race } from './sim'; import { PLACES, tunnelAt } from './place';
+import { DRAG, ROAD, type CarSim, type Near, type Race } from './sim'; import { PLACES, tunnelAt } from './place';
 import type { Time } from './place';
 import { Mirror, World } from './world';
 import { raceEnv, sunShadow } from '../env';
@@ -51,6 +51,19 @@ const LIMIT = 7.8;
 const STRIKE = 0.6;
 /** Shares of a wide screen the player's car keeps between, from behind: [least, most]. The far camera is the player's own choice, so it has its own. */
 const SHARE = { chase: [0.175, 0.194], far: [0.138, 0.15] } as const;
+/** The drag strip's ends: a chequered band across the road and a chequered banner over it on two posts, seen from the line. Four draws, a small canvas. */
+const stripLine = (race: Race, s: number): THREE.Group => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 8; const g = c.getContext('2d')!;
+  for (let x = 0; x < 16; x++) for (let y = 0; y < 2; y++) { g.fillStyle = (x + y) % 2 ? '#111' : '#eee'; g.fillRect(x * 4, y * 4, 4, 4); }
+  const tex = new THREE.CanvasTexture(c); tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  const root = new THREE.Group(), p = race.track.at(s, 0), w = ROAD + 1.6;
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(ROAD, ROAD / 8), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  band.rotation.x = -Math.PI / 2; band.position.y = 0.03; band.renderOrder = 1;
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 8), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, color: 0xbbbbbb })); banner.position.y = 5.6;
+  const post = new THREE.BoxGeometry(0.22, 6.3, 0.22), steel = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5, metalness: 0.6 });
+  for (const x of [-w / 2, w / 2]) { const m = new THREE.Mesh(post, steel); m.position.set(x, 3.15, 0); root.add(m); }
+  root.add(band, banner); root.position.set(p.x, 0, p.z); root.rotation.y = p.h; return root;
+};
 export class RaceView {
   readonly world: World; private readonly mirror = new Mirror(Q.mirror); private readonly env: THREE.WebGLRenderTarget; private views: View[] = []; private extras: { ready?: Promise<void>; update(R: Race, dt: number): void; dispose(): void }[] = []; private list: FxCar[] = [];
   private readonly lampA = new THREE.PointLight(0xffa552, 24, 22, 1.7); private readonly lampB = this.lampA.clone(); private readonly head = new THREE.SpotLight(0xe6eeff, 11, 75, 0.42, 0.7, 0.5);
@@ -96,6 +109,7 @@ export class RaceView {
     for (const [near, far] of models) { const p = near.body.get('plate'); if (p) far.body.set('plate', p); } // the far bodies are baked without a plate: a rival a few lengths ahead showed an empty black recess
     streetRain.value = this.rain ? 1 : this.snow ? 0.4 : 0; scene.clear(); scene.environment = this.env.texture; scene.environmentIntensity = hr.sun ? 0.85 : 1.5; scene.background = null; scene.fog = new THREE.FogExp2(hr.fog, hr.sun ? hr.hz * 1.1 : 0.0021); r.toneMappingExposure = hr.exposure; bloom.strength = hr.bloom;
     scene.add(this.world.group, this.hemi, this.moon, this.lampA, this.lampB, this.head, this.head.target, this.burner, this.fx.group);
+    if (race.mode === 'drag') for (const at of [0, DRAG]) scene.add(stripLine(race, at)); // the drag strip's two ends, chequered across the road
     this.leave();
     if (race.ghost) this.extras.push(new GhostCar(scene, who[who.length - 1].id)); if (race.traffic) this.extras.push(new TrafficView(scene, PLACES[race.track.place].country)); if (race.police) this.extras.push(new PoliceView(scene)); if (race.track.ramps.length) this.extras.push(new RampView(scene, race.track, () => this.calm)); if (race.smash) this.extras.push(new SmashView(scene, race.smash));
     this.views = race.cars.map((sim, i) => {

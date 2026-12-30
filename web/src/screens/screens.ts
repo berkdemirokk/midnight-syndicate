@@ -25,7 +25,7 @@ import { PLACES } from '../race/place';
 import { CHASE_TIME } from '../race/police';
 import { writeGhost } from '../race/modes';
 import { standings, type Standing } from '../race/standings';
-import type { Race, Spec } from '../race/sim';
+import { DRAG, type Race, type Spec } from '../race/sim';
 import { keep, settings, store } from './settings';
 import { T, clock, lira, num, ordinal } from './text';
 import { Menu, weather } from '../menu';
@@ -258,7 +258,7 @@ export class Screens {
       const why = lock && [lock.after && T.after(say(lock.after.name)), lock.stars && T.needStars(lock.stars)].filter(Boolean).join(' · ');
       const was = e.mode === 'drift' ? score && num(score) : best && clock(best);
       // second line: where, how long, how hard; solo targets under it
-      const info = why || `${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}${isSolo(e.mode) ? `<br>${this.goals(e)}` : ''}`;
+      const info = why || `${say(PLACES[e.place].name)}, ${weather(e)} · ${e.mode === 'chase' ? T.seconds(CHASE_TIME) : e.mode === 'drag' ? `${DRAG} m` : T.laps(e.laps)} · <u>${[T.easy, T.even, T.hard, T.brutal][difficulty(s, e)]}</u>${e.mode === 'time' || e.mode === 'drift' || e.mode === 'chase' ? '' : ` · ${T.rivals} ${rating(onRoad(rivalSpec('kagero', e), e))}`}${e.cap ? ` · ${T.capped(e.cap)}` : ''}${was ? ` · ${T.best} ${place && !isSolo(e.mode) ? `${ordinal(place)} ` : ''}${was}` : ''}${isSolo(e.mode) ? `<br>${this.goals(e)}` : ''}`;
       return this.row(e, String((e.chapter % 4) * 5 + i + 1), info, `${lira(e.purse[0])}<small>${stars(s.stars[e.id] ?? 0)}</small>`, !!lock, e === next);
     }));
     $('#r-list .next')?.scrollIntoView({ block: 'nearest' });
@@ -349,14 +349,14 @@ export class Screens {
       ...EVENTS.filter(x => isOpen(s, x) && !open.includes(x)).map(x => T.newRace(say(x.name))), // what comes next stands first: the list scrolls
       ...READY().filter(c => !s.cars[c.id] && PRICE[c.id] <= s.money && PRICE[c.id] > had).map(c => T.newCar(c.name)),
       ...(e.mode === 'circuit' && place > 1 && time && race.order[0].done ? [T.behind(num(time - race.order[0].done, 1), wallHits)] : []),
-      ...(!today && place > 3 && follow && !isOpen(s, follow) && !race.police && !isSolo(e.mode) ? [T.topThree] : []),
+      ...(!today && place > 3 && follow && !isOpen(s, follow) && !race.police && !isSolo(e.mode) && e.mode !== 'duel' && e.mode !== 'drag' ? [T.topThree] : []), // one on one there is no third place: the line below says by how much
       ...this.decided(e, race),
       ...got.map(a => T.feat(say(a.name))),
       ...jobs.map(j => this.jobDone(j)),
       ...(out.record ? [e.mode === 'drift' ? T.newScore(num(score)) : `${T.record}: ${clock(time)}`] : []),
     ].map(t => `<li>${t}</li>`);
     if (!out.record && time && e.mode !== 'time' && !race.police) news.push(`<li class="dim">${T.time}: ${clock(time)}</li>`); if (!today && place <= 3 && (s.stars[e.id] ?? 0) < 3) news.push(`<li class="dim">${isSolo(e.mode) ? T.third(e.clean) : T.clean(e.clean)}</li>`);
-    const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' ? T.lost : T.finished(place);
+    const title = race.police ? (place > 3 ? T.busted : T.escaped) : isSolo(e.mode) ? this.soloTitle(e, race) : place === 1 ? T.won : race.player.out ? T.out : e.mode === 'duel' || e.mode === 'drag' ? T.lost : T.finished(place);
     $('#f-retry').hidden = false; put('#f-title', title); $('#s-result').classList.toggle('won', place === 1); put('#f-event', `${say(e.name)} · ${T.mode[e.mode]}`); put('#f-money', `+${lira(this.prize)}`);
     $('#f-stars').innerHTML = today ? `<span>${s.daily ? T.streak(s.daily.streak) : ''}${dailyDone(s, dayKey()) && !out.money ? ` · ${T.taken}` : ''}</span>` : `${won(out.stars, out.newStars)}<span>${T.starsWon(out.newStars)}</span>`; $('#f-news').innerHTML = news.join('');
     const next = today ? undefined : follow, tune = s.cars[s.car]!.tune; $('#f-next').hidden = !next || !isOpen(s, next);
@@ -417,7 +417,7 @@ export class Screens {
     if (e.mode === 'time') return [...(race.result > 3 ? [`${T.time}: ${clock(me.done)}`] : []), ...(t.length ? [`${T.target}: ${list(clock)}`] : [])];
     if (e.mode === 'drift') return [...(race.result > 3 ? [T.score(num(race.drift.score))] : []), ...(t.length ? [`${T.target}: ${list(num)}`] : [])];
     if (e.mode === 'knockout') return race.fallen.map((c, i) => T.fell(i + 1, c === me ? T.you : race.names[race.cars.indexOf(c)]));
-    if (e.mode === 'duel') { const o = race.cars[0]; return [race.result === 1 ? T.wonDuel(race.names[0]) : T.gapDuel(race.names[0], num(me.done - o.done, 1))]; }
+    if (e.mode === 'duel' || e.mode === 'drag') { const o = race.cars[0]; return [race.result === 1 ? T.wonDuel(race.names[0]) : T.gapDuel(race.names[0], num(me.done - o.done, 1))]; }
     return [];
   }
 

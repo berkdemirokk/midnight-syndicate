@@ -524,6 +524,8 @@ export const WINDS = ['Poyraz', 'Lodos', 'Karayel', 'Meltem', 'İmbat', 'Yıldı
 export const SKILLS = [0.945, 0.92, 0.89];
 export type Phase = 'grid' | 'race' | 'finish';
 export interface RaceOptions { mode?: Mode; /** everyday vehicles on the road */ traffic?: boolean; /** chase: police cars */ police?: number; /** time and drift: gold, silver, bronze */ targets?: number[]; ghost?: Ghost; /** rivals, in car order */ names?: string[]; /** how each rival drives */ styles?: Style[]; /** car names, in car order with the player last, for the result table */ models?: string[]; }
+/** The drag strip: metres from the line to the end, on the start straight. */
+export const DRAG = 402;
 export class Race {
   readonly mode: Mode; readonly targets: number[]; readonly ghost?: Ghost; readonly names: string[]; readonly models: string[];
   readonly traffic?: Traffic; readonly police?: Police; /** cones and crates; none where a target is measured */ readonly smash?: Smash; readonly drift = new DriftScore(); readonly skills = new Skills();
@@ -535,14 +537,14 @@ export class Race {
   constructor(specs: Spec[] = [KAGERO, KAGERO, KAGERO, KAGERO], seed = 1, skills: readonly number[] = SKILLS, readonly laps = LAPS, place: PlaceId = 'coast', o: RaceOptions = {}) {
     this.mode = o.mode ?? 'circuit'; this.targets = o.targets ?? []; this.ghost = o.ghost; this.names = o.names ?? WINDS; this.models = o.models ?? [];
     this.track = new Track(place);
-    if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
+    if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'chase' && this.mode !== 'drag') this.track.ramps.push(...rampSpots(this.track)); // targets are measured flat, and a roadblock needs clear road
     if (this.mode === 'chase') this.track.bypass.length = 1; // one way out is a trick, four are an escape
     const slots = [[-10, -3.2], [-17, 3.2], [-24, -3.2], [-31, 3.2], [-38, -3.2], [-45, 3.2], [-52, -3.2], [-59, 3.2]], n = specs.length - 1;
     specs.forEach((sp, i) => {
-      const [s, d] = slots[i === n ? Math.min(n, 5) : i < 5 ? i : i + 1] /* the player starts sixth at the furthest: in a full field two line up behind */, c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
+      const [s, d] = this.mode === 'drag' ? [-10, i === n ? 2.8 : -2.8] /* side by side on the line */ : slots[i === n ? Math.min(n, 5) : i < 5 ? i : i + 1] /* the player starts sixth at the furthest: in a full field two line up behind */, c = new CarSim(sp); c.place(this.track, s, n ? d : 0); c.lap = -1; this.cars.push(c);
       if (i < n) this.rivals.push(new Rival(c, (skills[i] ?? skills[2] - 0.025 * Math.min(2, i - 2)) /* from the fourth on they follow a little slower than the third */ + 0.008 * Math.sin(seed * 12.9 + i * 4.1), d, seed * 31 + i + 1, o.styles?.[i] ?? STYLES[i % STYLES.length]));
     });
-    if (this.mode !== 'time' && this.mode !== 'drift') this.smash = new Smash(this.track);
+    if (this.mode !== 'time' && this.mode !== 'drift' && this.mode !== 'drag') this.smash = new Smash(this.track);
     if (o.traffic) this.traffic = new Traffic(this.track, seed);
     this.player = this.cars[n]; if (this.mode === 'chase') this.police = new Police(this.track, specs[n], o.police ?? 2); this.live = [...this.cars]; this.order = [...this.cars]; this.rank();
   }
@@ -560,7 +562,7 @@ export class Race {
     this.contacts(); for (const c of this.live) c.walls(this.track); this.contacts();
     this.ring(); this.whirled();
     this.smash?.step(dt, this.track, this.cars, this.player);
-    for (const c of this.live) if (!c.done && c.lap >= this.laps) c.done = this.clock;
+    for (const c of this.live) if (!c.done && (this.mode === 'drag' ? c.progress(this.track) >= DRAG : c.lap >= this.laps)) c.done = this.clock;
     if (this.phase === 'race') {
       this.drift.step(this.player, dt);
       if (this.mode === 'time' && this.clock >= this.record.p.length * GHOST_DT && this.record.p.length < 1200) { this.record.p.push(Math.round(this.player.progress(this.track))); this.record.d.push(Math.round(this.player.d * 10)); }
@@ -580,7 +582,7 @@ export class Race {
   private end(): void {
     const me = this.player; this.phase = 'finish'; this.endAt = this.clock; this.drift.finish();
     this.record.t = me.done;
-    this.result = this.police ? chasePlace(this.police.peak) : this.mode === 'time' ? targetPlace(me.done, this.targets, false) : this.mode === 'drift' ? targetPlace(this.drift.score, this.targets, true) : this.mode === 'duel' && this.position() > 1 ? 4 : this.position();
+    this.result = this.police ? chasePlace(this.police.peak) : this.mode === 'time' ? targetPlace(me.done, this.targets, false) : this.mode === 'drift' ? targetPlace(this.drift.score, this.targets, true) : (this.mode === 'duel' || this.mode === 'drag') && this.position() > 1 ? 4 : this.position();
     if (((this.mode === 'time' || this.mode === 'drift') && !this.targets.length) || this.mode === 'free') this.result = 1;
   }
   /** A car that is out pulls to the kerb, and leaves the road once nobody can see it go. */

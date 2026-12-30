@@ -1,5 +1,5 @@
 /** The main menu over the garage's hall and the quick race setup; the waiting room and the ranking are screens/. Rules are career.ts and net.ts. */
-import { EVENTS, WEEKLY_PRIZE, daily, dayKey, weekKey, weekly, weeklyBonus, weekStreak, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, type Mode, type RaceEvent } from './career';
+import { EVENTS, WEEKLY_PRIZE, daily, dayKey, weekKey, weekly, weeklyBonus, weekStreak, dailyDone, dailyPrize, nextStreak, rating, rivalSpec, spec, LAPS_BY_MODE, DRAG_ROADS, type Mode, type RaceEvent } from './career';
 import { $ } from './ctx';
 import { say } from './lang';
 import type { Garage } from './garage';
@@ -14,7 +14,7 @@ import type { Screens } from './screens/screens';
 import { T, clock, lira } from './screens/text';
 
 const set = (id: string, title: string, sub = ''): void => { $(`${id} b`).textContent = title; const s = document.querySelector(`${id} span`); if (s) s.textContent = sub; };
-const MODE: Mode[] = ['circuit', 'knockout', 'duel', 'time', 'drift', 'chase', 'free'];
+const MODE: Mode[] = ['circuit', 'knockout', 'duel', 'drag', 'time', 'drift', 'chase', 'free'];
 /** How an event's weather reads. */
 export const weather = (e: RaceEvent): string => (e.snow ? T.snow : e.rain ? T.rain : T[e.time]);
 /** One labelled row of choices. Built once: a new choice only moves the pressed mark, so focus stays where it was. */
@@ -61,17 +61,17 @@ export class Menu {
   private quickSheet(): () => void {
     const p = this.pick, paint = (): void => {
       $('#d-quick h2').textContent = p.mode === 'free' ? T.freeRide : T.quick;
-      this.roads.paint(p.place); sky.paint(p.sky); mode.paint(p.mode); laps.paint(p.laps, p.mode === 'knockout' ? 3 : undefined); laps.el.hidden = p.mode === 'chase' || p.mode === 'free'; // a chase is run against the clock, not laps
+      this.roads.paint(p.place); sky.paint(p.sky); mode.paint(p.mode); laps.paint(p.laps, p.mode === 'knockout' ? 3 : undefined); laps.el.hidden = p.mode === 'chase' || p.mode === 'free' || p.mode === 'drag'; // a chase is run against the clock, a drag over 402 m, not laps
     };
-    this.roads = placePicker(v => { p.place = v; paint(); });
-    const sky = row(T.weather, SKIES, v => T.skies[v], v => { p.sky = v; paint(); }), mode = row(T.modeL, MODE, v => T.mode[v], v => { p.mode = v; if (v === 'knockout') p.laps = 3; paint(); }), laps = row(T.lapsL, [1, 2, 3, 5], String, v => { p.laps = v; paint(); });
+    this.roads = placePicker(v => { p.place = v; if (p.mode === 'drag' && !DRAG_ROADS.includes(v)) p.mode = 'circuit'; paint(); });
+    const sky = row(T.weather, SKIES, v => T.skies[v], v => { p.sky = v; paint(); }), mode = row(T.modeL, MODE, v => T.mode[v], v => { p.mode = v; if (v === 'knockout') p.laps = 3; if (v === 'drag' && !DRAG_ROADS.includes(p.place)) { p.place = 'coast'; this.roads.show(p.place); } paint(); }) /* a drag needs a long start straight */, laps = row(T.lapsL, [1, 2, 3, 5], String, v => { p.laps = v; paint(); });
     const where = document.createElement('div'), label = document.createElement('span'), two = document.createElement('div'); where.className = 'qr'; label.textContent = T.place_; where.append(label, this.roads.tabs); two.className = 'two'; two.append(sky.el, laps.el);
     $('#q-rows').append(where, this.roads.tiles, two, mode.el);
     return paint;
   }
   /** Rivals as strong as the car in hand, whatever it is. */
   private quickEvent(): RaceEvent {
-    const { place, sky, mode, laps } = this.pick, w = onlineEvent(place, sky), e: RaceEvent = { mode, traffic: mode === 'chase' || mode === 'free', police: mode === 'chase' ? 2 : undefined, id: 'quick', chapter: 0, name: { tr: 'Hızlı Yarış', en: 'Quick Race' }, laps: mode === 'chase' || mode === 'free' ? LAPS_BY_MODE[mode] : laps, place, time: w.time, rain: w.rain, skills: [0.925, 0.9, 0.875], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 };
+    const { place, sky, mode, laps } = this.pick, w = onlineEvent(place, sky), e: RaceEvent = { mode, traffic: mode === 'chase' || mode === 'free', police: mode === 'chase' ? 2 : undefined, id: 'quick', chapter: 0, name: { tr: 'Hızlı Yarış', en: 'Quick Race' }, laps: mode === 'chase' || mode === 'free' || mode === 'drag' ? LAPS_BY_MODE[mode] : laps, place, time: w.time, rain: w.rain, skills: [0.925, 0.9, 0.875], power: 1, purse: [0, 0, 0, 0], stars: 0, clean: 2 };
     e.power = rating(spec(this.ui.save)) / rating(rivalSpec('kagero', e)); return e;
   }
 }
