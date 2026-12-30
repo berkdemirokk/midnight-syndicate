@@ -12,6 +12,7 @@ import { Maker } from './audio/maker';
 import SynthWorker from './audio/worker?worker&inline'; // inline: the app's own app:// scheme need not serve a second script
 import { BANDS, ENGINES, HITS, type Engine, type Hit, type Noise } from './audio/synth';
 import { PLACES, tunnelAt } from './race/place';
+import { hr } from './race/world/hour';
 import { AIR, CITY, City, placeAt } from './audio/city';
 import { Space } from './audio/space';
 import { Voices, toBuffer, type Loop } from './audio/voices';
@@ -266,7 +267,7 @@ export class Sound {
     this.passing(V, me.s, me.d, v);
 
     this.moments(R, dt, now);
-    const last = !R.police && R.laps > 1 && me.lap >= R.laps - 1, track = this.paused ? undefined : trackFor(R);
+    const last = !R.police && R.laps > 1 && me.lap >= R.laps - 1, track = this.paused ? undefined : trackFor(R, { sun: hr.sun, neon: PLACES[R.track.place].country === 'jp' });
     this.score(track, track === 'menu' ? 0 : heatFor(v, me.boosting, last, grid));
 
     // Room for what matters: music gives way to the engine, everything to the countdown and a crash.
