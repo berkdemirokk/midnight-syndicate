@@ -87,26 +87,30 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     houses: { kinds: [0, 1, 2, 3, 4, 5, 6, 7], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.75 ? 4 : 5), tall: 1, block: 0.3, arcade: 0 },
     street: { parked: 0.1, trees: 0.75, cafe: 0.2, scooter: 0.1, people: 0.8, garland: 0 } },
   /** İstiklal and Taksim: one long tram street between tall old fronts, then tight turns back through the quarter. */
-  beyoglu: { country: 'tr', name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: [[0, 350], [0, 150], [0, -80], [0, -300], [-4, -390], [30, -450], [100, -450], [130, -390], [125, -300], [170, -230], [240, -220], [265, -150], [230, -80], [150, -60], [110, -5], [125, 70], [200, 90], [238, 155], [214, 232], [150, 250], [112, 300], [135, 375], [102, 436], [40, 436], [5, 400]],
-    sea: 0, walk: 5.5, tram: 660,
+  beyoglu: { country: 'tr', name: { tr: 'Beyoğlu', en: 'Beyoglu' }, pts: blocks([[0, 300], [0, -360, 40], [200, -360, 40], [260, -210, 60], [190, -70, 50], [300, 60, 60], [420, 140, 90], [420, 360, 70], [100, 390, 50], [0, 390, 30]], 40),
+    sea: 0, walk: 5.5, tram: 660, width: [[0, 6]],
     lots: [{ what: 'square', s: 55, len: 96, side: 1, set: 26 }, { what: 'church', s: 392, len: 30, side: -1, set: 9 }, { what: 'consulate', s: 560, len: 40, side: 1, set: 10 }],
     paving: { from: 0, to: 660, stone: 'granite' },
     houses: { kinds: [1, 3, 5, 7, 4, 1, 6, 5, 0, 3, 2], floors: (_s, x) => (x < 0.25 ? 3 : x < 0.75 ? 4 : 5), tall: 1.08, block: 0, arcade: 9 },
     street: { parked: 0.05, trees: 0, cafe: 0.14, scooter: 0.1, people: 1.7, garland: 15 } },
   /** Nişantaşı: a flowing boulevard, wide pavements, plane trees, rounded apartment blocks over bright shop windows. */
-  nisantasi: { country: 'tr', name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: [[0, 300], [0, 120], [22, -40], [-6, -200], [8, -340], [90, -430], [220, -440], [320, -370], [330, -250], [270, -150], [290, -20], [370, 80], [380, 210], [300, 300], [200, 290], [130, 360], [60, 420], [10, 380]],
-    sea: 0, walk: 7.5, shato: 90, lots: [],
+  nisantasi: { country: 'tr', name: { tr: 'Nişantaşı', en: 'Nisantasi' }, pts: blocks([[0, 350], [0, -160, 60], [-340, -160, 60], [-340, 20, 150], [-230, 170, 90], [-360, 310, 90], [-230, 450, 60], [-150, 450, 36], [-150, 320, 40], [-56, 320, 40], [-56, 470, 28], [0, 470, 28]], 40),
+    sea: 0, walk: 7.5, shato: 90, lots: [], width: [[0, 6.4]],
     houses: { kinds: [1, 4, 7, 1], floors: (_s, x) => (x < 0.5 ? 4 : 5), tall: 1, block: 0.62, arcade: 0 },
     street: { parked: 0.15, trees: 1, cafe: 0.4, scooter: 0.1, people: 1.1, garland: 0, smart: true } },
   /** Galata: the old tower over its little square, then one bend after another through close, tall streets. */
-  galata: { country: 'tr', name: { tr: 'Galata', en: 'Galata' }, pts: [[0, 320], [0, 160], [4, 0], [-8, -140], [-50, -240], [-36, -350], [50, -400], [130, -350], [140, -240], [100, -140], [140, -50], [240, -60], [320, -130], [410, -90], [420, 20], [350, 90], [240, 70], [150, 100], [130, 200], [200, 270], [230, 370], [150, 440], [50, 430], [5, 385]],
-    sea: 0, walk: 5, lots: [{ what: 'tower', s: 462, len: 60, side: 1, set: 33 }],
-    houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.35 ? 3 : x < 0.8 ? 4 : 5), tall: 1.02, block: 0, arcade: 13 },
+  galata: { country: 'tr', name: { tr: 'Galata', en: 'Galata' }, pts: blocks([[0, 330], [0, -140, 50], [160, -280, 70], [360, -220, 70], [420, -40, 60], [290, 40, 32], [440, 110, 32], [290, 180, 32], [440, 250, 32], [290, 320, 32], [260, 420, 60], [0, 420, 40]], 40),
+    sea: 0, walk: 5, lots: [{ what: 'tower', s: 1810, len: 60, side: 1, set: 33 }], width: [[0, 5.6]],
+    // from a terrace above the quays down to the water, up the zigzag of lanes to the tower and back along the hill
+    climb: [[0, 20], [440, 20], [700, 14], [1150, 10], [1640, 40], [1740, 40], [1870, 20], [2045, 20]],
+    // the start terrace stands over the Golden Horn: nothing on its left but a wall and the drop to the water
+    open: [[0, 470, -1, 'drop'], [1880, 1e5, -1, 'drop']], strait: { east: [[-75, -1600], [-75, 1600]], west: [] },
+    houses: { kinds: [3, 5, 0, 7, 2, 6, 1, 4], floors: (_s, x) => (x < 0.4 ? 2 : x < 0.85 ? 3 : 4), tall: 1.02, block: 0, arcade: 13 }, // low old houses on the steep lanes
     street: { parked: 0.08, trees: 0.12, cafe: 0.46, scooter: 0.3, people: 1.5, garland: 19 } },
   /** Bağdat Caddesi: the longest and quickest road, wide pavements under plane trees, apartment blocks over the shops. */
-  bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: [[0, 480], [0, 240], [14, 0], [-10, -240], [4, -470], [60, -600], [180, -630], [270, -540], [255, -400], [190, -270], [170, -120], [230, 20], [330, 130], [350, 280], [280, 400], [190, 480], [150, 600], [80, 650], [15, 590]],
-    sea: 0, walk: 8, lots: [],
-    houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.3 ? 3 : x < 0.8 ? 4 : 5), tall: 0.98, block: 0.85, arcade: 0 },
+  bagdat: { country: 'tr', name: { tr: 'Bağdat Caddesi', en: 'Bagdat Avenue' }, pts: blocks([[0, 500], [0, -600, 70], [300, -600, 70], [340, -420, 220], [395, -180, 300], [335, 70, 300], [390, 330, 260], [330, 600, 80], [0, 600, 70]], 70),
+    sea: 0, walk: 8, lots: [], width: [[0, 9]], // the widest city street: two lanes each way under the plane trees
+    houses: { kinds: [4, 1, 7, 2], floors: (_s, x) => (x < 0.3 ? 6 : x < 0.75 ? 7 : 8), tall: 1, block: 1, arcade: 0 }, // tall blocks of flats from the 1970s on, unlike the old town
     street: { parked: 0.2, trees: 1, cafe: 0.5, scooter: 0.15, people: 1.3, garland: 0, smart: true } },
   /** Yıldırım Mahallesi: one long avenue past the mosque square, then right angle after right angle round the blocks of flats, cars on both kerbs, wires overhead.
    *  The corners are rounded wide (55 m): with tighter ones a car left alone, bounced round by the barriers, ran as fast as a careful driver. */
@@ -186,10 +190,10 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
     street: { parked: 0.22, trees: 0.9, cafe: 0.25, scooter: 0.08, people: 1.2, garland: 0 } },
 };
 export type PlaceId = keyof typeof PLACES;
-/** Roads rebuilt to a new lap (2026-12-30: the Bosphorus and Balat). A time set on the old lap is not a time on this one: their saved bests
- *  and ghosts are dropped once (career.ts readSave, modes.ts ghostKey), and the app posts their times to new boards (se.best.coast2 and
- *  se.best.balat2 in ios/GameCenter.swift), so an older version's times on the old lap stay on the old boards. */
-export const MAP_REV: Partial<Record<PlaceId, number>> = { coast: 2, balat: 2 };
+/** Roads rebuilt to a new lap (2026-12-30: the Bosphorus and Balat; 2026-12-31: Beyoglu, Nisantasi, Galata and Bagdat). A time set on the old lap is not a time on this one: their saved bests
+ *  and ghosts are dropped once (career.ts readSave, modes.ts ghostKey), and the app posts their times to new boards (se.best.coast2,
+ *  se.best.balat2 and the others ending in 2 in ios/GameCenter.swift), so an older version's times on the old lap stay on the old boards. */
+export const MAP_REV: Partial<Record<PlaceId, number>> = { coast: 2, balat: 2, beyoglu: 2, nisantasi: 2, galata: 2, bagdat: 2 };
 /** The road tunnel of each lap, from and to along it (world/tunnel.ts). Look only. Clear of the water, the landmarks, the ramps and the side lanes. */
 /** The height of the climb at s (see Place.climb): 0 where the place has none. */
 export const climbAt = (id: PlaceId, s: number, L: number): number => {
@@ -198,7 +202,7 @@ export const climbAt = (id: PlaceId, s: number, L: number): number => {
   const u = sb > sa ? (s - sa) / (sb - sa) : 0; return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u);
 };
 export const TUNNEL: Record<PlaceId, [number, number]> = {
-  coast: [0, 0], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [1718, 1858], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [0, 0], tokyo: [1840, 1950], uludag: [0, 0],
+  coast: [0, 0], beyoglu: [1396, 1536], nisantasi: [816, 956], galata: [0, 0], bagdat: [1560, 1700], yildirim: [1894, 2034], balat: [0, 0], tokyo: [1840, 1950], uludag: [0, 0],
   napoli: [1020, 1160], como: [1692, 1832], roma: [1052, 1192], osaka: [2478, 2618], kyoto: [2166, 2306], izmir: [2300, 2440], ankara: [1140, 1280],
 };
 /** How deep in the tunnel this distance along the lap is: 0 outside, 1 from 14 m behind a portal. */

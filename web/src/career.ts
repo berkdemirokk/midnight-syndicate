@@ -84,10 +84,10 @@ const NAMES: Text[][] = [
 ];
 /** Where each chapter's five races are run. */
 /** Where an event raced before the Dec 30 rebuild, if it moved. */
-const MOVED: Record<string, PlaceId> = { c1e4: 'coast', c2e3: 'coast', c7e4: 'coast' };
+const MOVED: Record<string, PlaceId> = { c1e4: 'coast', c2e3: 'coast', c7e4: 'coast', c4e4: 'beyoglu', c6e1: 'beyoglu', c11e3: 'bagdat' };
 const WHERE: PlaceId[][] = [
   ['coast', 'coast', 'coast', 'galata', 'coast'], ['beyoglu', 'beyoglu', 'beyoglu', 'beyoglu', 'beyoglu'], // the drifts leave the rebuilt Bosphorus: its bends are too wide to hold a slide
-  ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'beyoglu', 'coast'],
+  ['coast', 'nisantasi', 'coast', 'nisantasi', 'coast'], ['nisantasi', 'beyoglu', 'nisantasi', 'bagdat', 'coast'], // the chapter's chase with three police cars runs on Bagdat Avenue: rebuilt Dec 31, Beyoglu is a street too narrow to slip them
 ];
 /** s: sunset, n: night, r: night in the rain. By day: the races in DAY below. */
 const WHEN = ['nnnrn', 'nrnsr', 'rnrnn', 'rnnsr'];
@@ -103,7 +103,7 @@ export const isSolo = (m: Mode): boolean => m === 'time' || m === 'drift';
 type Leg = [Mode, number, PlaceId, 'n' | 'r' | 's', number?];
 const LEAGUE: Leg[] = [
   ['circuit', 3, 'coast', 'r'], ['knockout', 3, 'beyoglu', 'n'], ['time', 3, 'coast', 'r', 600], ['circuit', 4, 'nisantasi', 'n'], ['duel', 4, 'coast', 'r'],
-  ['chase', 99, 'beyoglu', 'r'], ['drift', 3, 'nisantasi', 'n'], ['circuit', 3, 'beyoglu', 'r', 620], ['knockout', 3, 'coast', 'r'], ['duel', 4, 'beyoglu', 'n'],
+  ['chase', 99, 'nisantasi', 'r'], ['drift', 3, 'nisantasi', 'n'], ['circuit', 3, 'beyoglu', 'r', 620], ['knockout', 3, 'coast', 'r'], ['duel', 4, 'beyoglu', 'n'],
   ['time', 3, 'nisantasi', 'r'], ['circuit', 4, 'coast', 'n', 640], ['chase', 99, 'nisantasi', 'n'], ['drift', 3, 'beyoglu', 'r'], ['duel', 4, 'nisantasi', 'r'],
   ['knockout', 3, 'nisantasi', 'r'], ['time', 3, 'beyoglu', 'n', 660], ['chase', 99, 'coast', 'r'], ['circuit', 5, 'coast', 'r'], ['duel', 5, 'coast', 'r'],
 ];
@@ -111,7 +111,7 @@ const LEAGUE: Leg[] = [
 const CUP: Leg[] = [
   ['circuit', 2, 'galata', 's'], ['drift', 2, 'galata', 'n'], ['time', 2, 'galata', 'n'], ['knockout', 3, 'galata', 'r'], ['duel', 3, 'galata', 's'],
   ['circuit', 2, 'bagdat', 's'], ['knockout', 3, 'bagdat', 'n'], ['time', 2, 'bagdat', 'n'], ['chase', 99, 'bagdat', 's'], ['duel', 3, 'bagdat', 'n'],
-  ['circuit', 3, 'bagdat', 'r', 640], ['chase', 99, 'galata', 'n'], ['drift', 3, 'bagdat', 'r'], ['circuit', 4, 'galata', 'n', 660], ['duel', 3, 'galata', 'r'],
+  ['circuit', 3, 'bagdat', 'r', 640], ['chase', 99, 'galata', 'n'], ['drift', 3, 'nisantasi', 'r'], ['circuit', 4, 'galata', 'n', 660], ['duel', 3, 'galata', 'r'],
   ['knockout', 3, 'nisantasi', 's'], ['chase', 99, 'bagdat', 'r'], ['time', 3, 'galata', 'r', 680], ['knockout', 3, 'bagdat', 'r'], ['duel', 4, 'bagdat', 's'],
 ];
 /** The quarter's twenty: Yildirim's square corners in the night and the rain, one trip back to Galata; then Balat's cobbled lanes, mostly wet; then Tokyo's neon, at night and in the rain. */

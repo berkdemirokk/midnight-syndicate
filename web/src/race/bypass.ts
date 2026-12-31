@@ -33,10 +33,10 @@ export const between = (b: Bypass, s: number, e: number, out: [number, number, n
 const AT: Record<PlaceId, [number, number, 1 | -1][]> = {
   coast: [], // rebuilt Dec 30: the shore road has no side lanes (water on the left, the bridge, the tunnel)
   uludag: [],
-  beyoglu: [[1610, 1870, 1], [986, 1186, -1], [674, 874, 1]],
-  nisantasi: [[1598, 1858, 1], [1202, 1462, -1]],
-  galata: [[1034, 1264, -1], [1886, 2116, -1], [1358, 1588, 1]],
-  bagdat: [[2582, 2782, 1]],
+  beyoglu: [], // rebuilt Dec 31: an 11 m street, too narrow for side lanes
+  nisantasi: [],
+  galata: [],
+  bagdat: [], // rebuilt Dec 31: no bend left where a side lane wins time
   yildirim: [[1538, 1768, -1], [698, 928, -1], [1106, 1366, 1]],
   balat: [], // rebuilt Dec 30: the lanes are too narrow for side lanes
   tokyo: [[1550, 1810, 1], [1982, 2212, -1], [1178, 1438, -1], [758, 1018, 1]],

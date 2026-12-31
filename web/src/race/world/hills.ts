@@ -28,7 +28,7 @@ const LAND: Record<PlaceId, Land> = {
   // Nisantasi sits on a broad ridge in Sisli, falling to the Ihlamur and Dolapdere valleys
   nisantasi: { shape: 'ridge', top: -12, steep: 0.06, from: 70, run: 240 },
   // Galata climbs from the quays to the tower (ground about 35 to 60 m above the sea within a few hundred metres)
-  galata: { shape: 'peak', top: 34, steep: 0.11, s: 492, from: 40, run: 300, swell: 5, wave: 0.55 },
+  galata: { shape: 'road', top: 0, steep: 0 },
   // Bagdat Avenue follows the low coastal plain of Kadikoy: nearly flat
   bagdat: { shape: 'roll', top: 0, steep: 0.04, swell: 2.5 },
   // Yildirim lies on the foot of Uludag (about 150 m up): one long climb towards the mountain
