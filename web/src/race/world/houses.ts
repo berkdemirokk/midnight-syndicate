@@ -84,6 +84,16 @@ const relief = (): string => `float bump=dot(a-texture2D(day,vU+vec2(0.,.0016)).
  *  lime plaster, warm terracotta, ochre and rose, streaked by the rain. Elsewhere the paint stays as it is. */
 const WEAR: Partial<Record<string, string>> = {
   beyoglu: '{ float g=dot(a,vec3(.3,.45,.25)); a=mix(a,mix(vec3(g)*vec3(.96,.90,.82),a,.3)*(.6+.12*z.r),up); }',
+  // Yildirim: blocks of flats in plain plaster, off-white, salmon, pale green, butter, grey; rain streaks under the sills
+  yildirim: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.24?vec3(1.06,1.02,.94):hs.y<.42?vec3(1.16,.9,.8):hs.y<.58?vec3(.96,1.05,.92):hs.y<.74?vec3(1.12,1.06,.8):vec3(.95,.96,.98); a=mix(a,max(g,.46)*hue*(.92+.26*z.b*z2.g),up*.9); a*=1.-.2*up*smoothstep(.55,0.,fract(vF.x*.43+z.r*.7))*smoothstep(2.,9.,y); }',
+  // Ankara: offices faced in pale cut stone, sand to honey, with darker joints between the courses
+  ankara: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=mix(vec3(1.12,1.02,.84),vec3(1.2,.98,.74),hs.y); a=mix(a,max(g,.5)*hue*(.9+.2*z.g),up*.92); a*=1.-.16*up*step(.9,fract(y*1.1)); }',
+  // Izmir: the quay's white and cream flats, sun-bleached, a few in pale blue or ochre
+  izmir: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.55?vec3(1.1,1.08,1.04):hs.y<.75?vec3(1.12,1.04,.88):hs.y<.88?vec3(.92,1.0,1.08):vec3(1.16,.98,.76); a=mix(a,max(g,.56)*hue*(.95+.18*z.b),up*.9); }',
+  // Kyoto: dark timber and lattice on the upper floor, the plaster between it pale
+  kyoto: '{ float g=dot(a,vec3(.3,.45,.25)); float beam=step(.82,fract(vF.x*1.6))+step(.86,fract(y*.9)); a=mix(a,mix(vec3(.92,.88,.8)*max(g,.5),vec3(.2,.13,.08)*(.8+.4*z.g),clamp(beam,0.,1.)*.9+.25*step(.5,hs.x)),up*.9); }',
+  // Rome: ochre, burnt sienna, rose and old yellow palaces, the plaster worn patchy
+  roma: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.3?vec3(1.3,.86,.5):hs.y<.55?vec3(1.24,.7,.46):hs.y<.78?vec3(1.24,.92,.66):vec3(1.26,1.04,.6); a=mix(a,max(g,.45)*hue*(.9+.34*z.b*z2.g),up*.88); }',
   galata: '{ float g=dot(a,vec3(.3,.45,.25)); vec3 hue=hs.y<.3?vec3(1.3,.68,.42):hs.y<.55?vec3(1.3,1.02,.5):hs.y<.8?vec3(1.22,.8,.72):vec3(1.22,1.14,.9); a=mix(a,max(g,.42)*hue*(1.05+.3*z.b*z2.g),up*.85); a*=1.-.22*up*smoothstep(.5,0.,fract(vF.x*.31+z.r*.6))*smoothstep(1.5,9.,y); }', // warm lime plaster in terracotta, ochre, rose and cream, worn and streaked
 };
 const sunFront = (wear = ''): string => `uniform sampler2D day,night; varying vec2 vU,vA; varying vec4 vF; varying vec3 wP; ${HAZE} ${sunGLSL()}

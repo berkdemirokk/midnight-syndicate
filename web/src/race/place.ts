@@ -152,13 +152,13 @@ export const PLACES: Record<'coast' | 'beyoglu' | 'nisantasi' | 'galata' | 'bagd
   napoli: { country: 'it', name: { tr: 'Napoli', en: 'Naples' }, pts: [[0, 320], [-26, 150], [-78, 0], [-92, -170], [-56, -330], [4, -450], [70, -540], [170, -560], [240, -490], [236, -380], [170, -300], [180, -190], [270, -130], [350, -60], [340, 60], [240, 90], [190, 170], [230, 270], [200, 370], [110, 410], [30, 400]],
     width: [[0, 8], [710, 8], [770, 6], [1174, 6], [1254, 7.5], [1524, 7.5], [1604, 6], [1726, 6], [1806, 7.5], [2076, 7.5], [2156, 6]], sea: 740, walk: 5.5, lots: [{ what: 'basilica', s: 1210, len: 64, side: 1, set: 30 }],
     paving: { from: 740, to: 1e5, stone: 'basalt' },
-    houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 3 : x < 0.85 ? 4 : 5), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
+    houses: { kinds: [1], floors: (s, x) => (s < 740 ? (x < 0.6 ? 3 : 4) : x < 0.4 ? 4 : x < 0.85 ? 5 : 6), tall: 1, block: 1, arcade: 0, italy: 'napoli' },
     street: { parked: 0.14, trees: 0.3, cafe: 0.4, scooter: 0.6, people: 1.5, garland: 0, laundry: 34 } },
   /** Como: the lake shore under dark mountains, a round hall on the water, then the old town and its cathedral square. */
   como: { country: 'it', name: { tr: 'Como', en: 'Como' }, pts: [[0, 340], [0, 200], [28, 120], [-22, 30], [-34, -70], [24, -170], [30, -300], [-6, -380], [24, -440], [110, -490], [210, -450], [240, -340], [180, -240], [190, -120], [280, -50], [290, 70], [200, 130], [170, 230], [220, 330], [160, 430], [50, 430]],
     width: [[0, 6.4], [1114, 6.4], [1194, 7.5], [1494, 7.5], [1574, 6.4], [1594, 6.4], [1674, 7.5], [1944, 7.5], [2024, 6.4]], sea: 720, walk: 5.5, lots: [{ what: 'duomo', s: 1180, len: 56, side: 1, set: 26 }],
     houses: { kinds: [1], floors: (_s, x) => (x < 0.55 ? 2 : x < 0.9 ? 3 : 4), tall: 1, block: 1, arcade: 0, italy: 'como' },
-    street: { parked: 0.12, trees: 0.8, cafe: 0.45, scooter: 0.3, people: 1.1, garland: 24 } },
+    street: { parked: 0.12, trees: 0.8, cafe: 0.45, scooter: 0.3, people: 1.1, garland: 24, edge: 'kerb' } }, // a town street: a stone kerb, no racing kerb
   /** Rome: past the great arena, then round the old centre between ochre palaces to a fountain square. */
   roma: { country: 'it', name: { tr: 'Roma', en: 'Rome' },
     pts: blocks([[0, 340], [0, 190], [70, 150, 40], [70, 10, 40], [-30, -60, 45], [-30, -340, 50], [150, -440, 70], [340, -330, 110], [350, -110, 110], [210, -10, 40], [250, 120, 40], [430, 150, 100], [440, 380, 100], [120, 440, 60], [20, 430]], 52),

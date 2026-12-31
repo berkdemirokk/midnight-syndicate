@@ -175,6 +175,8 @@ export const dress = (lay: Layout, pick: (s: number) => Pair, houses: House[], g
   for (let i = 0; i < lay.count * 2; i++) for (const sd of [1, -1]) {
     const base = 6 + (sd > 0 ? lay.sp / 2 : 0) + i * (lay.sp / 2), first = i % 2 === 0; if (!first) continue; if (st.wild || lay.bridge(base + 13) || lay.bridge(base)) continue; /* nothing stands on a bridge ledge */ const S = (o: number): number => (base + o) % L, straight = lay.bend(base + lay.sp / 2, 24) < 0.0045, house = lay.houses(S(13), sd), out = lay.curve(S(13)) * sd < 0;
     // Rome and Naples keep their avenue trees close; İzmir's palms stand on the city side of the quay road only
+    // Como's lake front: an avenue of limes along the water, the promenade under them
+    if (place === 'como' && sd < 0 && S(13) < SEA_TO && !lay.bridge(S(13))) for (const o of [4, 17]) plant(S(o), sd * (H + 1.6), 1.15);
     const trees = place === 'roma' || place === 'napoli' ? Math.max(st.trees, 0.7) : place === 'izmir' && sd > 0 && S(13) < SEA_TO ? 0.45 : st.trees;
     // In a residential quarter the kerbs of the block streets are lined too, behind the bollards; gaps where the bend begins and ends and at the doors
     if (kerbs && !straight && house) { const parked = !!st.parked && r() < Math.min(0.85, st.parked + 0.15); /* a lane too narrow to park in stays clear */ let n = 0;

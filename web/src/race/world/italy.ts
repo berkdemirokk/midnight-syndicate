@@ -28,7 +28,8 @@ export const italianSigns = (c: CanvasRenderingContext2D): void => {
 };
 
 /** Lime render as the sun leaves it: Naples in ochre, brick red and faded rose, Como paler. */
-const RENDER = { napoli: [0xd6a05e, 0xc4694a, 0xe0b878, 0xd08a68, 0xe2cc9c, 0xb85c48, 0xc99a7a, 0xb88a50].map(hex), como: [0xe0c088, 0xe6d8b4, 0xd8a070, 0xe2b8a0, 0xd6c8a4, 0xc88a5c, 0xe8dcc4, 0xd4b478].map(hex) };
+// Naples: tall tenements in faded, sooty tufa yellows, greys and dull reds; Como: clean lake-town pastels
+const RENDER = { napoli: [0xb89a68, 0x9c8a72, 0xc0a47c, 0xa8664c, 0xb4a890, 0x8e5a44, 0xa89478, 0x9a8458].map(hex), como: [0xf0d494, 0xf2e6c8, 0xeeb48a, 0xf0c8b8, 0xe0dcc0, 0xe8a878, 0xf6ecd8, 0xe6cc8e].map(hex) };
 const GREEN = [0x2c5a40, 0x24483a, 0x3a5a34, 0x4a3a2c].map(hex), PALE = hex(0xd6cab0), IRON = hex(0x1c1e20), DARK: Look = { c: hex(0x100d0a) };
 
 /** A town house: arched shops and a street door in a stone ground floor, tall shuttered windows, balconies, a cornice. */

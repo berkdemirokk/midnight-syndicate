@@ -269,7 +269,10 @@ export const slopes = (field: Field, material: THREE.Material, tint?: [number, n
     const woods = 0.5 + 0.5 * Math.sin(x * 0.019 + Math.sin(z * 0.013 + x * 0.004) * 2.6) * Math.cos(z * 0.017 - x * 0.006 + Math.sin(x * 0.011) * 1.7), wood = Math.max(0, Math.min(1, (woods - 0.56) * 5)) * Math.max(0, Math.min(1, (up - 0.72) * 6));
     c.copy(g).lerp(dry, patch * patch * 0.8).lerp(rock, Math.min(1, Math.max(0, (1 - up - 0.18) * 3))); if (tint?.[2] !== undefined) c.lerp(snow, Math.min(1, 1.7 * Math.min(1, Math.max(0, (field.at(x, z) - tint[2]) / 10)) * Math.max(0, up * 1.3 - 0.35) * (patch < 0.62 ? 1 : 0.25) * (0.7 + 0.4 * n))); // in patches, and not on the steep
     // then the trees over all of it, snow or grass: the blotches of wood, and single dark trees scattered over the open ground between
-    if (tint) c.lerp(WOOD, Math.min(0.92, wood * (0.7 + 0.3 * n) + (n > 0.78 ? 0.55 : 0) * Math.max(0, Math.min(1, (up - 0.8) * 8))));
+    // (not on the verge itself, where the trees stand as trees and the ground is gravel and grass)
+    const ci = Math.round((x - field.x0) / CELL), cj = Math.round((z - field.z0) / CELL), verge = ci >= 0 && cj >= 0 && ci < field.nx && cj < field.nz && field.close[cj * field.nx + ci] === 1;
+    if (tint && !verge) c.lerp(WOOD, Math.min(0.92, wood * (0.7 + 0.3 * n) + (n > 0.78 ? 0.55 : 0) * Math.max(0, Math.min(1, (up - 0.8) * 8))));
+    else if (tint) c.multiplyScalar(0.86 + 0.28 * Math.abs(Math.sin(x * 1.7 + z * 2.3) * Math.cos(x * 2.9 - z * 1.3))); // gravel and tufts on the verge: no flat sheet
     c.multiplyScalar((0.5 + 0.75 * Math.max(0, lit)) * (0.78 + 0.44 * n)); return c.setRGB(c.r * warm[0], c.g * warm[1], c.b * warm[2]);
   };
   // Near the road, where the land follows it, the tiles are one cell (6 m), so a slope rising from the verge never lies over the road's
